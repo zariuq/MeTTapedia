@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.BitFamilyUniformRecoveryBinary
-import Init.Omega
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyUniformRecoveryBinary
+public import Init.Omega
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP background theory: lower bounds forced by finite recovery gaps
@@ -16,6 +18,8 @@ This file records the converse inequality on every finite input domain with at
 least two points: the same counting threshold can only hold when the bit budget
 is strictly smaller than the sample length.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

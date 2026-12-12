@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-! Authored structural transitions for the indexed Erlang machine. Program
 dispatch and positive pattern rules are installed by the arena compiler.
 Primitive, guard and exhausted-pattern services have declared query ports;
 their source/native correspondence is a separate qualification obligation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

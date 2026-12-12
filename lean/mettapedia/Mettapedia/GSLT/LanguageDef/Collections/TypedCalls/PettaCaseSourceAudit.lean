@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseExecution
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturnControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseExecution
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturnControls
 
 /-! Kernel audit of committed case selection and its actual source entrance. -/
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.Bridges
 

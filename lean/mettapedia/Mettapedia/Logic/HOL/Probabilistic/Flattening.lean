@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Probabilistic.HierarchicalState
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.KyburgFlattening
+module
+
+public import Mettapedia.Logic.HOL.Probabilistic.HierarchicalState
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.KyburgFlattening
 
 /-!
 # Flattening for Hierarchical Probabilistic HOL
@@ -18,6 +20,8 @@ formalized elsewhere in the repository and documented by:
   *A Consistent Set of Infinite-Order Probabilities* (2013)
 - Michèle Giry, *A categorical approach to probability theory* (1982)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Probabilistic
 

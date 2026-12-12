@@ -1,0 +1,4 @@
+(exercise (given b Bool)
+  (prove negb_negb (= (negb (negb b)) b) (cases b)))
+(exercise
+  (prove double_two (= (double 2) 4) refl))

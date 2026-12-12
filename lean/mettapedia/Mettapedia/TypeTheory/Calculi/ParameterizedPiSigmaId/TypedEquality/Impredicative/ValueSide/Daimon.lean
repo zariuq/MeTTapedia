@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Realizers
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Realizers
 
 /-!
 # The daimon, the shapes of numbers, and the values of data carriers
@@ -26,6 +28,8 @@ every carrier has a meaning (`point`): a given meaning of codes, the point of a
 rigid type, the daimon at a data carrier, and a constant function into a
 generic carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

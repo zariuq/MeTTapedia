@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawFunctionFrames
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawFunctionFrames
+
+@[expose] public section
 
 /-!
 # Function sections of an installed HE stack
@@ -83,3 +87,5 @@ theorem Sections.saved_parent_of_split (outside : Option SavedParent) (frames : 
   simp only [savedParent,first_frame_exact,frames_split]
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawFunctionFrames
+
+end

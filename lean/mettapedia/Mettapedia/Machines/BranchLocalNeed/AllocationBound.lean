@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
 
 /-!
 # Fresh allocation and protected Need heap simulation
@@ -21,6 +23,9 @@ frontier theorem proves resumption equivalence at every finite budget.
 Observers that dereference discarded receipt targets or inspect heap update
 history require stronger retention; physical collection cost is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

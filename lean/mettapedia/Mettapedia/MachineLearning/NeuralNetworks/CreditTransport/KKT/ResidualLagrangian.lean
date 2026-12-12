@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.OccurrenceAdjoint
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Analysis.Calculus.FDeriv.Comp
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.OccurrenceAdjoint
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+public import Mathlib.Analysis.Calculus.FDeriv.Comp
 
 /-!
 # Residual Lagrangians on heterogeneous finite state families
@@ -14,6 +16,8 @@ and every node operator.  No reverse recursion is assumed.  The subsequent
 occurrence-decomposition theorem identifies its coordinate coefficients with
 the metric-free reverse covectors of `OccurrenceAdjoint`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT
 

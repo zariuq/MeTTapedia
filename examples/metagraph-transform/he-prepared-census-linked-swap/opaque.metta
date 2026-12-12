@@ -1,0 +1,8 @@
+!(import! &self middle)
+!(import! &edit leaf)
+!(import-as! &self leaf renamed)
+(= (linked-swap sample) root)
+!(collapse (linked-swap sample))
+!(remove-atom &edit (= (linked-swap sample) leaf-a))
+!(collapse (linked-swap sample))
+!(collapse (renamed:linked-swap sample))

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredDeclarationSignature
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareFormedTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredDeclarationSignature
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareFormedTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # cumulative-tower candidate judgments indexed by an authored declaration host
@@ -21,6 +23,9 @@ host.  Conversely, a host may form declared constants unavailable to the bare
 fragment.  Both facts use the same `HasType`, contexts, and syntactic CwF; no
 parallel object language or checker is introduced.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -254,9 +259,9 @@ theorem missing_constant_has_no_hosted_type
 
 /-! ## Empty-host control -/
 
-private def emptySource : SourceDocument := sourceCodec.quote []
+def emptySource : SourceDocument := sourceCodec.quote []
 
-private def emptyHost : FormationHost where
+def emptyHost : FormationHost where
   source := emptySource
   formed := by
     have noEntry :

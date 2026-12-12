@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationNeed
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationNeed
 
 /-!
 # Kernel-checked runs of the authored-equation Need machine
@@ -7,6 +9,9 @@ Concrete answer, closure and budget checks for the authored equation programs of
 `NativeEquationNeed.Controls`. Each run is reduced by the kernel; the 3000-step
 runs are certified through kernel-checked checkpoints of the existing core runner.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

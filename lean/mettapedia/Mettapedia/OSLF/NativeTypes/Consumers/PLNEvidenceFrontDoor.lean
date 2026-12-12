@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.PLNEvidenceControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.PLNEvidenceControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
 
 /-!
 # Evidence revision through the front door
@@ -16,6 +18,9 @@ the run is observed).
   revised (by exploration) and completes with every answer observed (by a closed region), that the request with
   shared evidence is not revised (a closed region), and that the request with an absent origin does not complete.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

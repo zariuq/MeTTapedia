@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceCategory
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentControls
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceCategory
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentControls
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!+# Complete mixed-coordinate source contexts and partial-reading boundaries
 
@@ -11,6 +13,8 @@ genuine observer-bearing native value at an empty original source sort;
 its hereditary count is positive, while every embedded source has zero
 support. No global erasure or source-sort inhabitation is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

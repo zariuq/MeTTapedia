@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityGrowth
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityGrowth
 
 /-!
 # BKM residual-curl expansion defect
@@ -9,6 +11,8 @@ equation additionally needs the vector-calculus expansion of that curl.  This
 module names the exact defect and proves the algebraic bridge from a vanishing
 defect to `concreteVorticityEquationOn`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

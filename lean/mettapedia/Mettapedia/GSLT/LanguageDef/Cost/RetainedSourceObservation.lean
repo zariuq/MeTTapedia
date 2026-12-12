@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticSection
-import Mettapedia.CategoryTheory.WriterActionTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticSection
+public import Mettapedia.CategoryTheory.WriterActionTransport
 
 /-!
 # Observed free accounts on existing retained semantic fibres
@@ -17,6 +19,9 @@ frame partition, or occurrence identity.  The observed free account model uses
 the complete existing retained elaboration as its generator.  It supplies no
 substitution operation or iteration of the authored Cost transformer.
 -/
+
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Category
 

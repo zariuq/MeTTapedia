@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraTransport
-import Mettapedia.TypeTheory.ContextualKernelQuotients
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraTransport
+public import Mettapedia.TypeTheory.ContextualKernelQuotients
 
 /-!
 # A natural quotient of complete observed contextual behavior
@@ -15,6 +17,9 @@ natural maps are exactly the source maps that respect the observed kernel;
 this gives exact predicate/term factorization without choosing a receipt.
 Dependent families still need their family and term compatibility evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

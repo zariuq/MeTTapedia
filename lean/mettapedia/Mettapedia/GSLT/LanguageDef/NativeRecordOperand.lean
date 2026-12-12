@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordAccess
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordAccess
 
 /-!
 The ordered native operand guard. A poisoned view stops before its record is
@@ -8,6 +10,8 @@ kind. These calls do not test allocator ownership. Record fields use the
 declared logical profile; physical size_t, enum and pointer layout remain
 concrete ABI obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

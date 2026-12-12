@@ -1,4 +1,6 @@
-import Mettapedia.Computability.FramedWordValidation
+module
+
+public import Mettapedia.Computability.FramedWordValidation
 
 /-!
 # Executed mapping of complete framed words
@@ -10,6 +12,8 @@ The cost charges every input copy, subroutine run and output transfer. The
 execution theorem concerns the existing framing of encoded words; arbitrary
 malformed byte admission is a separate obligation.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 

@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRecursiveSiteGeneration
-import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRecursiveSiteGeneration
+public import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRecursiveSiteGeneration
+import all Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Recursive successor formation of an infinite observed family
@@ -104,13 +118,12 @@ theorem dependent_body_still_varies :
 theorem all_present_results_inhabited
     (argument : raisedInput.result.family.obj (raisePoint (observedPoint model worldCoding oldRaw))) :
     Nonempty ((Translation.bodyResult raisedInput raisedBody).family.obj
-      ⟨(raisePoint (observedPoint model worldCoding oldRaw)).1,
-        ⟨(raisePoint (observedPoint model worldCoding oldRaw)).2, argument⟩⟩) := by
+      { obj := (raisePoint (observedPoint model worldCoding oldRaw)).1, val := ⟨(raisePoint (observedPoint model worldCoding oldRaw)).2, argument⟩ }) := by
   let point := raisePoint (observedPoint model worldCoding oldRaw)
   let lowerArgument := semantic sourceSeeds sourceModels arrowCoding sourceInput point argument
   obtain ⟨witness⟩ := initial_results_inhabited lowerArgument
   exact ⟨((Translation.bodyComparison raisedInput raisedBody).fibre
-    ⟨point.1, ⟨point.2, argument⟩⟩).symm (ULift.up witness)⟩
+    { obj := point.1, val := ⟨point.2, argument⟩ }).symm (ULift.up witness)⟩
 
 theorem full_future_product_empty :
     (raisedPi.result.model (raisePoint (observedPoint model worldCoding oldRaw))).carrier = ∅ :=
@@ -148,3 +161,5 @@ theorem actual_parallel_labels_preserved {first second : Nat} (different : first
   exact parallel_labels_distinct different (HSet.lift_injective same)
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRecursiveSiteGenerationControls
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.PrivilegedView
-import Mettapedia.Logic.HostingStyles.Observers
+module
+
+public import Mettapedia.GSLT.Logic.PrivilegedView
+public import Mettapedia.Logic.HostingStyles.Observers
 
 /-!
 # The three hostings as folds, and what is final
@@ -69,6 +71,8 @@ the word behaviour keeps every claim apart (`wordBehaviour_claim_injective`).
 So the native observer is initial, as syntax; the provability observer is
 final, as the behaviour for its purpose.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

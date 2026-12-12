@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
 
 /-!
 # A bag with no declared algebra
@@ -16,6 +18,9 @@ representative.  A singleton bag and its component have different
 representatives, hence are not equivalent: what identifies them in a process
 calculus is the declared algebra, not the bag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

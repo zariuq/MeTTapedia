@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.DispatchMachine
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Control.DispatchMachine
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-! # Sufficient store views during effectful dispatch
 
@@ -10,6 +12,9 @@ discard a private write even if its projection differs. Local certificates
 imply exact future observations at every budget, including from transitions
 already taken inside the program.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.GuardedResolution.DispatchMachine.StoreView
 variable {N W V A : Type*}

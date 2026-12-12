@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
 
 /-!
 # Restricting a rule presentation to admitted judgments
@@ -15,6 +17,8 @@ particular, instantiating it with endpoint typing does not itself prove that
 every authored rewrite preserves typing; that is a separate source-to-model
 obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

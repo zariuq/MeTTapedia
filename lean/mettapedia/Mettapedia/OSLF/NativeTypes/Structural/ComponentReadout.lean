@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Structural.PropositionalReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.PropositionalReadout
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

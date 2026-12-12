@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureSameTerms
-import Mettapedia.GSLT.Parsing.GrammarPresentationTransport
-import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureSameTerms
+public import Mettapedia.GSLT.Parsing.GrammarPresentationTransport
+public import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
 
 /-!
 # Concrete notation changes preserve the generated binding syntax
@@ -14,6 +16,9 @@ The corresponding context functor preserves finite products. This is syntax
 transport; preservation of an equation quotient or of operational firing must
 add the relevant equation or rule-transport laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -37,7 +42,7 @@ def mapOperator (tokens : String ≃ String) {language : LanguageDef} :
   | _, .subst domain codomain => .subst domain codomain
   | _, .collection kind element count => .collection kind element count
 
-private theorem inverse_member (tokens : String ≃ String) {language : LanguageDef}
+theorem inverse_member (tokens : String ≃ String) {language : LanguageDef}
     {rule : GrammarRule} (member : rule ∈ (mapLanguage tokens language).terms) :
     mapRule tokens.symm rule ∈ language.terms := by
   obtain ⟨original, belongs, same⟩ := List.mem_map.mp member

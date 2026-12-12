@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FusionExpressivity
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.OverlapCalibration
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NonstationaryFusion
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.DistortionCalibration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FusionExpressivity
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.OverlapCalibration
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NonstationaryFusion
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.DistortionCalibration
 
 /-!
 # Content accounting for the boundary theory of hardwired fusion
@@ -10,6 +12,9 @@ This family-level ledger distinguishes direct theorem reuse, new formal
 content, and explicit scope boundaries for the four completed rungs.  Counts
 are computed by the kernel rather than reported manually.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

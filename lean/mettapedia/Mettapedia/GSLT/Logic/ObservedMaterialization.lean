@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
-import Mettapedia.GSLT.Logic.ObservationSpans
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+public import Mettapedia.GSLT.Logic.ObservationSpans
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
 
 /-!
 # Material readings of observed labelled GSLTs
@@ -23,6 +25,9 @@ uses the existing classical separator argument. Authored event identities
 remain in type-valued fibres; observing them as labels is a separate profile.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.ObservedMaterialization
@@ -33,7 +38,7 @@ universe u
 
 variable {S : GSLT.{u}}
 
-private def singletonGraph (graph : AccessiblePointedGraph.{u}) : AccessiblePointedGraph.{u} :=
+def singletonGraph (graph : AccessiblePointedGraph.{u}) : AccessiblePointedGraph.{u} :=
   AccessiblePointedGraph.sup (fun _ : PUnit.{u + 1} => graph)
 
 private theorem mk_singletonGraph (graph : AccessiblePointedGraph.{u}) :
@@ -43,7 +48,7 @@ private theorem mk_singletonGraph (graph : AccessiblePointedGraph.{u}) :
   rw [HSet.mem_range, HSet.mem_singleton]
   exact ⟨fun ⟨_, equal⟩ => equal.symm, fun equal => ⟨PUnit.unit, equal.symm⟩⟩
 
-private def pairGraph (left right : AccessiblePointedGraph.{u}) : AccessiblePointedGraph.{u} :=
+def pairGraph (left right : AccessiblePointedGraph.{u}) : AccessiblePointedGraph.{u} :=
   AccessiblePointedGraph.sup (fun b : ULift.{u} Bool => if b.down then left else right)
 
 private theorem mk_pairGraph (left right : AccessiblePointedGraph.{u}) :
@@ -225,7 +230,7 @@ theorem materialSat_value (readings : LabelReadings M) (faithful : readings.Fait
           (readings.action_iff faithful term label _).mpr ⟨next, step, rfl⟩,
           (materialSat_value readings faithful inner next).mpr holds⟩
 
-private def extendRelation (relation : S.Term → S.Term → Prop) :
+def extendRelation (relation : S.Term → S.Term → Prop) :
     Option S.Term → Option S.Term → Prop
   | none, none => True
   | some left, some right => relation left right
@@ -824,10 +829,10 @@ inductive State : Type u where
 
 def step (source target : State.{u}) : Prop := source ≠ .done ∧ target = .done
 
-private theorem single_ne_done : State.single ≠ (State.done : State.{u}) :=
+theorem single_ne_done : State.single ≠ (State.done : State.{u}) :=
   fun impossible => State.noConfusion impossible
 
-private theorem double_ne_done : State.double ≠ (State.done : State.{u}) :=
+theorem double_ne_done : State.double ≠ (State.done : State.{u}) :=
   fun impossible => State.noConfusion impossible
 
 def theory : GSLT.{u} where

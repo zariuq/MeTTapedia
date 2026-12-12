@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.MatchWithSpec
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.MatchWithSpec
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-!
 # Relational specification of rule-aware reflective matching
@@ -10,6 +12,8 @@ meaning.  A selected reflective rule uses the equivalence-parameterized
 relation; missing or ambiguous declarations use the established structural
 `MatchRel`.  Neither branch is defined by executable-result membership.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalSpec
 

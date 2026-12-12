@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.Shift
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.Shift
 
 /-!
 # MQ-Calculus: Structural Congruence
@@ -14,6 +16,8 @@ P | Q  ≡  Q | P
 ν (shift(0,P) | Q)  ≡  P | ν Q
 ```
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 

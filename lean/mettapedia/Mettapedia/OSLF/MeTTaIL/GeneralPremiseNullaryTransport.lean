@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
-import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+public import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
 
 /-!
 # Capture transport for nullary provider guards
@@ -8,6 +10,9 @@ A nullary query reads no captured value and produces no binding. Its selected
 provider occurrence and complete event history therefore survive replacement
 of the captures by any other typed assignment in the same rule context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

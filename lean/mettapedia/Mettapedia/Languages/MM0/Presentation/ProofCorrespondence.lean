@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.ProofExecution
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ProofExecution
 
 /-!
 # Complete supplied-proof correspondence for authored MM0 equations
@@ -8,6 +10,9 @@ witness agrees with independent derivability; refusal of one submitted
 witness says nothing about other proofs. Every canonical finite input
 eventually has a stable completed result, including invalid evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

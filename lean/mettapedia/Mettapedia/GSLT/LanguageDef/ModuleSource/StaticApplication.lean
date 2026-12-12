@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.LanguageDef.SortedStepInclusion
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepInclusion
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.LanguageDef.SortedStepInclusion
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepInclusion
 
 /-! # Static evidence at theory application
 
@@ -10,6 +12,9 @@ checked without adding a purported instance to the provenance of the
 actual argument. The hypotheses here describe which source metadata can
 be used as a formation-only interface.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplication

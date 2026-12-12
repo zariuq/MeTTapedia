@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+module
+
+public import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 
 /-!
 # OSLF -> NTT Theory Closure
@@ -14,6 +16,9 @@ Closure-oriented bridge layer over the canonical formula endpoint:
 - transport derivations to WM strength obligations through an explicit interface,
 - package one-step/star derivations as WM consequence rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
 

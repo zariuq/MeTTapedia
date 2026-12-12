@@ -1,5 +1,7 @@
-import Mathlib.Order.Concept
-import Mettapedia.KR.ConceptOntology.Basic
+module
+
+public import Mathlib.Order.Concept
+public import Mettapedia.KR.ConceptOntology.Basic
 
 /-!
 # Crisp FCA View of Evidence-Valued Ontology
@@ -8,6 +10,8 @@ This module derives a late crisp view from evidence-valued membership by
 gating evidence into a `Prop` relation and then reusing mathlib's `Concept`
 infrastructure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexYonedaExtension
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexYonedaExtension
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Descent of representable presheaf extensions to the target category
@@ -9,6 +11,8 @@ of Yoneda therefore lets its objectwise representation assemble into a
 functor in the target category. Its finite-limit preservation and
 restriction comparison are established through the Yoneda embedding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

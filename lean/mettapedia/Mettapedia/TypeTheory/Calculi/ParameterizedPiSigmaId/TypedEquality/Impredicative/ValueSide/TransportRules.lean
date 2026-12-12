@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TransportTable
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TransportTable
 
 /-!
 # The rows of the transport table hold
@@ -22,6 +24,8 @@ about weak-head reduction (`CoeTable.coeRules`):
 The table is a property of a consistency model with a daimon; its rows hold on
 every value side over such a model (`CoeTable.coeRules`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

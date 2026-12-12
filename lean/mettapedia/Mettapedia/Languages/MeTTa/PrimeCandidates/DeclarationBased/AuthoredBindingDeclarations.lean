@@ -1,18 +1,69 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
-import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
-import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
-import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
-import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceChecking
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeJoins
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+public import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+public import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeJoins
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+public meta import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+public meta import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+public meta import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
+public meta import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
+public meta import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public meta import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceChecking
+public meta import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureInterpretation
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeJoins
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public meta import Mettapedia.OSLF.Syntax.SignatureMorphism
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+import all Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+import all Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+import all Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
+import all Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+import all Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceChecking
+import all Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureInterpretation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeJoins
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+import all Init.Prelude
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+
+public section
 
 /-!
 # Finite authored binding declarations in the cumulative native calculus
@@ -40,6 +91,7 @@ source judgments; declaration formation does not supply those facts.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations
 
@@ -50,7 +102,7 @@ open Presentation Presentation.Declaration
 open BindingSignatureEmbedding
 
 /-- Finite declaration positions determine structural native names. -/
-def sortDeclName (language : LanguageDef) (position : Fin language.types.length) : DeclName :=
+@[expose] def sortDeclName (language : LanguageDef) (position : Fin language.types.length) : DeclName :=
   .num (.str (.str .anonymous language.name) "GSLT.authored.sort") position.val
 
 def constructorDeclName (language : LanguageDef) (position : Fin language.terms.length) : DeclName :=
@@ -303,13 +355,13 @@ namespace Source
 
 abbrev CarrierSort (language : LanguageDef) := Fin language.types.length
 
-def sortName (language : LanguageDef) (position : CarrierSort language) : String :=
+@[expose] def sortName (language : LanguageDef) (position : CarrierSort language) : String :=
   language.types[position.val].name
 
 abbrev signature (language : LanguageDef) :=
   (CurriedBindingLanguage.signature language).reindexSorts (sortName language)
 
-def projection (language : LanguageDef) :=
+@[expose] def projection (language : LanguageDef) :=
   (CurriedBindingLanguage.signature language).reindexProjection (sortName language)
 
 theorem sortName_injective {language : LanguageDef} (unique : language.typeNames.Nodup) :
@@ -567,7 +619,7 @@ theorem context?_roundtrip {language : LanguageDef} (unique : language.typeNames
   Binding.SortArityDecoder.mapM_roundtrip (sortName language) (NativeSignature.findSort? language)
     (findSort_roundtrip unique) bound
 
-def readback {language : LanguageDef} {bound : Binding.Ctx (signature language)}
+@[expose] def readback {language : LanguageDef} {bound : Binding.Ctx (signature language)}
     {sort : CarrierSort language} (term : Binding.Term (signature language) bound sort) : Pattern :=
   CurriedBindingLanguage.toPattern ((projection language).onTerm term)
 
@@ -1166,7 +1218,7 @@ abbrev Carrier (language : LanguageDef) := NativeSignature.Carrier language
 abbrev signature (language : LanguageDef) :=
   (signatureOf language).reindexSorts (NativeSignature.Carrier.source (language := language))
 
-def projection (language : LanguageDef) :=
+@[expose] def projection (language : LanguageDef) :=
   (signatureOf language).reindexProjection (NativeSignature.Carrier.source (language := language))
 
 theorem decodeType_source {language : LanguageDef} (unique : language.typeNames.Nodup)
@@ -1644,7 +1696,7 @@ theorem compile_abstraction (source : NativeSignature.Installation language)
     (body : Binding.Term (signature language) (domain :: bound) result) :
     ClosedOperators.compile (images source) (abstraction body) =
       .app (liftClosed ClosedOperators.Derived.identity)
-        (.lam (ClosedOperators.compile (images source) body)) := rfl
+        (.lam (ClosedOperators.compile (images source) body)) := by rfl
 
 theorem compile_substitution (source : NativeSignature.Installation language)
     {bound : List (Carrier language)} {domain result : Carrier language}
@@ -1653,7 +1705,7 @@ theorem compile_substitution (source : NativeSignature.Installation language)
     ClosedOperators.compile (images source) (substitution body argument) =
       .app (.app (liftClosed ClosedOperators.Derived.identity)
         (.lam (ClosedOperators.compile (images source) body)))
-        (ClosedOperators.compile (images source) argument) := rfl
+        (ClosedOperators.compile (images source) argument) := by rfl
 
 /-- A directed native execution exposes the supplied source abstraction. -/
 theorem abstraction_steps (source : NativeSignature.Installation language)
@@ -1852,86 +1904,86 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration
 open SchemaElaboration
 
-private abbrev L := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
-private abbrev letRule := Mettapedia.OSLF.NativeTypes.Instances.LetCase.letRule
-private abbrev caseRule := Mettapedia.OSLF.NativeTypes.Instances.LetCase.caseRule
-private abbrev V := Mettapedia.OSLF.NativeTypes.Instances.LetCase.value
-private abbrev C := Mettapedia.OSLF.NativeTypes.Instances.LetCase.computation
-private def letSpec : RuleBindingSpec := letRule.bindings.get (by decide)
-private def caseSpec : RuleBindingSpec := caseRule.bindings.get (by decide)
-private def letOutput := (outputAssembly L letRule letSpec .right).walk
+abbrev L := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
+abbrev letRule := Mettapedia.OSLF.NativeTypes.Instances.LetCase.letRule
+abbrev caseRule := Mettapedia.OSLF.NativeTypes.Instances.LetCase.caseRule
+abbrev V := Mettapedia.OSLF.NativeTypes.Instances.LetCase.value
+abbrev C := Mettapedia.OSLF.NativeTypes.Instances.LetCase.computation
+def letSpec : RuleBindingSpec := letRule.bindings.get (by decide)
+def caseSpec : RuleBindingSpec := caseRule.bindings.get (by decide)
+def letOutput := (outputAssembly L letRule letSpec .right).walk
   (sourceHeight letRule.right) [] [] letRule.right C
-private def caseOutput := (outputAssembly L caseRule caseSpec .right).walk
+def caseOutput := (outputAssembly L caseRule caseSpec .right).walk
   (sourceHeight caseRule.right) [] [] caseRule.right C
 
-private def unitOp : (signatureOf L).Op V :=
+def unitOp : (signatureOf L).Op V :=
   .constructor L.terms[0] (by decide)
     (by simp [Mettapedia.GSLT.LanguageDef.WellSorted.UsesBareCollection, L,
       Mettapedia.OSLF.NativeTypes.Instances.LetCase.language]) .nil
-private def returnOp : (signatureOf L).Op C :=
+def returnOp : (signatureOf L).Op C :=
   .constructor L.terms[2] (by decide)
     (by simp [Mettapedia.GSLT.LanguageDef.WellSorted.UsesBareCollection, L,
       Mettapedia.OSLF.NativeTypes.Instances.LetCase.language,
       Mettapedia.OSLF.NativeTypes.Instances.LetCase.value])
     (.cons (.simple "value" V) .nil)
-private def letBodies : (index : Fin (metaArities (language := L) letRule letSpec).length) →
+def letBodies : (index : Fin (metaArities (language := L) letRule letSpec).length) →
     Term (signatureOf L) ((metaArities letRule letSpec).get index).1
       ((metaArities letRule letSpec).get index).2 :=
   Fin.cases (.op unitOp .nil)
     (Fin.cases (.op returnOp (.cons (.var .zero) .nil)) (fun index => Fin.elim0 index))
-private def caseBodies : (index : Fin (metaArities (language := L) caseRule caseSpec).length) →
+def caseBodies : (index : Fin (metaArities (language := L) caseRule caseSpec).length) →
     Term (signatureOf L) ((metaArities caseRule caseSpec).get index).1
       ((metaArities caseRule caseSpec).get index).2 :=
   Fin.cases (.op unitOp .nil)
     (Fin.cases (.op unitOp .nil)
       (Fin.cases (.op returnOp (.cons (.var (.succ .zero)) .nil)) (fun index => Fin.elim0 index)))
-private def letRaw : Assignment :=
+def letRaw : Assignment :=
   [("V", ⟨[], 0, .apply "Unit" []⟩), ("B", ⟨[V], 0, .apply "Return" [.bvar 0]⟩)]
-private def caseRaw : Assignment :=
+def caseRaw : Assignment :=
   [("L", ⟨[], 0, .apply "Unit" []⟩), ("R", ⟨[], 0, .apply "Unit" []⟩),
    ("B", ⟨[V,V], 0, .apply "Return" [.bvar 1]⟩)]
 
-private def pairOp : (signatureOf L).Op V :=
+def pairOp : (signatureOf L).Op V :=
   .constructor L.terms[1] (by decide)
     (by simp [Mettapedia.GSLT.LanguageDef.WellSorted.UsesBareCollection, L,
       Mettapedia.OSLF.NativeTypes.Instances.LetCase.language,
       Mettapedia.OSLF.NativeTypes.Instances.LetCase.value])
     (.cons (.simple "left" V) (.cons (.simple "right" V) .nil))
-private def unitValue {context : List TypeExpr} : Term (signatureOf L) context V := .op unitOp .nil
-private def pairValue {context : List TypeExpr} : Term (signatureOf L) context V :=
+def unitValue {context : List TypeExpr} : Term (signatureOf L) context V := .op unitOp .nil
+def pairValue {context : List TypeExpr} : Term (signatureOf L) context V :=
   .op pairOp (.cons unitValue (.cons unitValue .nil))
-private def caseDistinctBodies : (index : Fin (metaArities (language := L) caseRule caseSpec).length) →
+def caseDistinctBodies : (index : Fin (metaArities (language := L) caseRule caseSpec).length) →
     Term (signatureOf L) ((metaArities caseRule caseSpec).get index).1
       ((metaArities caseRule caseSpec).get index).2 :=
   Fin.cases unitValue (Fin.cases pairValue
     (Fin.cases (.op returnOp (.cons (.var .zero) .nil)) (fun index => Fin.elim0 index)))
-private def caseDistinctRaw : Assignment :=
+def caseDistinctRaw : Assignment :=
   [("L", ⟨[], 0, .apply "Unit" []⟩),
    ("R", ⟨[], 0, .apply "Pair" [.apply "Unit" [], .apply "Unit" []]⟩),
    ("B", ⟨[V,V], 0, .apply "Return" [.bvar 0]⟩)]
-private def letOpenBodies : AmbientCorrespondence.AmbientBodies L letRule letSpec [V] :=
+def letOpenBodies : AmbientCorrespondence.AmbientBodies L letRule letSpec [V] :=
   Fin.cases (.var .zero)
     (Fin.cases (.op returnOp (.cons (.var (.succ .zero)) .nil)) (fun index => Fin.elim0 index))
-private def letOpenRaw : Assignment :=
+def letOpenRaw : Assignment :=
   [("V", ⟨[], 1, .bvar 0⟩), ("B", ⟨[V], 1, .apply "Return" [.bvar 1]⟩)]
-private def caseOpenBodies : AmbientCorrespondence.AmbientBodies L caseRule caseSpec [V] :=
+def caseOpenBodies : AmbientCorrespondence.AmbientBodies L caseRule caseSpec [V] :=
   Fin.cases unitValue (Fin.cases pairValue
     (Fin.cases (.op returnOp (.cons (.var (.succ (.succ .zero))) .nil)) (fun index => Fin.elim0 index)))
-private def caseOpenRaw : Assignment :=
+def caseOpenRaw : Assignment :=
   [("L", ⟨[], 1, .apply "Unit" []⟩),
    ("R", ⟨[], 1, .apply "Pair" [.apply "Unit" [], .apply "Unit" []]⟩),
    ("B", ⟨[V,V], 1, .apply "Return" [.bvar 2]⟩)]
-private def repeatedSpec : RuleBindingSpec := { caseSpec with
+def repeatedSpec : RuleBindingSpec := { caseSpec with
   occurrences := caseSpec.occurrences.map fun occurrence =>
     if occurrence.site == .right then { occurrence with arguments := [.bvar 0, .bvar 0] }
     else occurrence }
-private def repeatedRule : RewriteRule := { caseRule with bindings := some repeatedSpec }
-private def repeatedOutput := (outputAssembly L repeatedRule repeatedSpec .right).walk
+def repeatedRule : RewriteRule := { caseRule with bindings := some repeatedSpec }
+def repeatedOutput := (outputAssembly L repeatedRule repeatedSpec .right).walk
   (sourceHeight repeatedRule.right) [] [] repeatedRule.right C
-private def repeatedBodies : (index : Fin (metaArities (language := L) repeatedRule repeatedSpec).length) →
+def repeatedBodies : (index : Fin (metaArities (language := L) repeatedRule repeatedSpec).length) →
     Term (signatureOf L) ((metaArities repeatedRule repeatedSpec).get index).1
       ((metaArities repeatedRule repeatedSpec).get index).2 := caseDistinctBodies
-private def repeatedLanguage : LanguageDef := { L with rewrites := [repeatedRule] }
+def repeatedLanguage : LanguageDef := { L with rewrites := [repeatedRule] }
 
 
 /-- Independent source and target observations for the actual LetCase declarations. -/
@@ -1994,40 +2046,40 @@ open Presentation BindingSignatureEmbedding ClosedOperators
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations.Functional
 
-private abbrev language := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
-private abbrev V : Functional.Carrier language := .sort ⟨0, by decide⟩
-private abbrev C : Functional.Carrier language := .sort ⟨1, by decide⟩
-private abbrev Sig := Functional.signature language
-private def source : NativeSignature.Installation language := (NativeSignature.install? language).get (by decide)
+abbrev language := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
+abbrev V : Functional.Carrier language := .sort ⟨0, by decide⟩
+abbrev C : Functional.Carrier language := .sort ⟨1, by decide⟩
+abbrev Sig := Functional.signature language
+def source : NativeSignature.Installation language := (NativeSignature.install? language).get (by decide)
 private theorem unique : language.typeNames.Nodup := by decide
 
-private def returnOp : Sig.Op C :=
+def returnOp : Sig.Op C :=
   ⟨.constructor language.terms[2] (by decide)
     (by simp [Mettapedia.GSLT.LanguageDef.WellSorted.UsesBareCollection, language, Mettapedia.OSLF.NativeTypes.Instances.LetCase.language,
       Mettapedia.OSLF.NativeTypes.Instances.LetCase.value])
     (.cons (.simple "value" V.source) .nil), [([], V)], rfl⟩
-private def caseOp : Sig.Op C :=
+def caseOp : Sig.Op C :=
   ⟨.constructor language.terms[4] (by decide)
     (by simp [Mettapedia.GSLT.LanguageDef.WellSorted.UsesBareCollection, language, Mettapedia.OSLF.NativeTypes.Instances.LetCase.language])
     (.cons (.simple "value" V.source) (.cons (.abstraction none "body" V.source (.arrow V.source C.source)) .nil)),
     [([], V), ([V], .function V C)], rfl⟩
-private def abstractionOp : Sig.Op (.function V C) :=
+def abstractionOp : Sig.Op (.function V C) :=
   ⟨.lambda V.source C.source, [([V], C)], rfl⟩
-private def substitutionOp : Sig.Op C :=
+def substitutionOp : Sig.Op C :=
   ⟨.subst V.source C.source, [([V], C), ([], V)], rfl⟩
-private abbrev metas : List (Binding.MetaArity Sig) := [([V, V], C)]
-private def bodies : Binding.ContextualAssignment Sig metas [V] :=
+abbrev metas : List (Binding.MetaArity Sig) := [([V, V], C)]
+def bodies : Binding.ContextualAssignment Sig metas [V] :=
   Fin.cases (.op returnOp (.cons (.var (.succ (.succ .zero))) .nil)) (fun index => Fin.elim0 index)
-private def identity : Binding.Sub Sig [V] [V] := fun _ position => .var position
-private def call : Binding.Term (Binding.withMetas Sig metas) [V, V, V] C :=
+def identity : Binding.Sub Sig [V] [V] := fun _ position => .var position
+def call : Binding.Term (Binding.withMetas Sig metas) [V, V, V] C :=
   .op (.inr (.mk 0)) (.cons (.var (.succ .zero)) (.cons (.var .zero) .nil))
-private def schema : Binding.Term (Binding.withMetas Sig metas) [V] C :=
+def schema : Binding.Term (Binding.withMetas Sig metas) [V] C :=
   .op (.inl caseOp) (.cons (.var .zero)
     (.cons (.op (.inl abstractionOp) (.cons call .nil)) .nil))
-private def expected : Binding.Term Sig [V] C :=
+def expected : Binding.Term Sig [V] C :=
   .op caseOp (.cons (.var .zero)
     (.cons (abstraction (.op returnOp (.cons (.var (.succ (.succ .zero))) .nil))) .nil))
-private def captured : Binding.Term Sig [V] C :=
+def captured : Binding.Term Sig [V] C :=
   .op caseOp (.cons (.var .zero)
     (.cons (abstraction (.op returnOp (.cons (.var .zero) .nil))) .nil))
 
@@ -2038,11 +2090,11 @@ example : FormationSensitive.Judgment (Headers.rules source) (typeContext carrie
     (schemaProgram source bodies identity identity schema) (liftClosed (carrierType C)) :=
   schemaProgram_judgment source unique _ _ _ _
 
-private def nestedSchema : Binding.Term (Binding.withMetas Sig metas) [V] C :=
+def nestedSchema : Binding.Term (Binding.withMetas Sig metas) [V] C :=
   .op (.inl substitutionOp)
     (.cons (.op (.inl returnOp) (.cons (.var (.succ .zero)) .nil))
       (.cons (.var .zero) .nil))
-private def instantiatedNested : Binding.Term Sig [V] C :=
+def instantiatedNested : Binding.Term Sig [V] C :=
   substitution (.op returnOp (.cons (.var (.succ .zero)) .nil)) (.var .zero)
 
 example : FormationSensitive.Judgment (Headers.rules source) (typeContext carrierType [V])
@@ -2379,7 +2431,7 @@ theorem RuleMetavariables.positions_constructor (metadata : RuleMetavariables la
 
 theorem RuleMetavariables.positions_identity (metadata : RuleMetavariables language rule spec)
     (ruleIndex : Nat) (ambient : List (Carrier language)) :
-    metadata.positions ruleIndex ambient (identityName language) = none := rfl
+    metadata.positions ruleIndex ambient (identityName language) = none := by rfl
 
 def RuleMetavariables.entry (metadata : RuleMetavariables language rule spec)
     (ambient : List (Carrier language)) (index : Fin metadata.entries.length) : Entry Tower.Head :=
@@ -2894,15 +2946,15 @@ namespace Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBi
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration
-private abbrev V : TypeExpr := .base "Value"
-private def step : ScopedStepPremise := {
+abbrev V : TypeExpr := .base "Value"
+def step : ScopedStepPremise := {
   binders := [V], resultType := V,
   source := .subst (.bvar 1) (.bvar 0), target := .bvar 0 }
-private def rule : RewriteRule := {
+def rule : RewriteRule := {
   name := "ScopedOutput", typeContext := [], premises := [.scopedStep step],
   left := .apply "Unit" [], right := .apply "Unit" [],
   bindings := some { dependencies := [] } }
-private def language : LanguageDef :=
+def language : LanguageDef :=
   { Mettapedia.OSLF.NativeTypes.Instances.LetCase.language with rewrites := [rule] }
 
 def checks : List (String × Bool) := [
@@ -2952,32 +3004,32 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration
-private abbrev V : TypeExpr := .base "Value"
-private abbrev C : TypeExpr := .base "Computation"
-private def unit : Pattern := .apply "Unit" []
-private def pair : Pattern := .apply "Pair" [unit, unit]
-private def spec (argument : Pattern) : RuleBindingSpec := {
+abbrev V : TypeExpr := .base "Value"
+abbrev C : TypeExpr := .base "Computation"
+def unit : Pattern := .apply "Unit" []
+def pair : Pattern := .apply "Pair" [unit, unit]
+def spec (argument : Pattern) : RuleBindingSpec := {
   dependencies := [("B", [V])]
   occurrences := [
     { name := "B", site := .left, path := [1, 0], arguments := [.bvar 0] },
     { name := "B", site := .right, path := [], arguments := [argument] } ] }
-private def rule (argument : Pattern) : RewriteRule := {
+def rule (argument : Pattern) : RewriteRule := {
   name := "GroundDependency", typeContext := [("B", C)], premises := [],
   left := .apply "Let" [.apply "Return" [unit], .lambda none (.fvar "B")],
   right := .fvar "B", bindings := some (spec argument) }
-private def language (argument : Pattern) : LanguageDef :=
+def language (argument : Pattern) : LanguageDef :=
   { Mettapedia.OSLF.NativeTypes.Instances.LetCase.language with rewrites := [rule argument] }
-private def ground? (source : Pattern) (sort : TypeExpr) :=
+def ground? (source : Pattern) (sort : TypeExpr) :=
   groundOutputTerm? (language pair) (rule pair) (spec pair) .right [] source sort
-private def occurrence? (argument : Pattern) :=
+def occurrence? (argument : Pattern) :=
   elaborateOutputOccurrence? (language argument) (rule argument) (spec argument)
     [] .right [] "B" C
-private def output? (argument : Pattern) :=
+def output? (argument : Pattern) :=
   (outputAssembly (language argument) (rule argument) (spec argument) .right).walk
     (sourceHeight (.fvar "B")) [] [] (.fvar "B") C
-private def raw : Assignment := [
+def raw : Assignment := [
   ("B", { dependencies := [V], ambient := 0, body := .apply "Return" [.bvar 0] }) ]
-private def explicit : Pattern := .subst (.bvar 0) unit
+def explicit : Pattern := .subst (.bvar 0) unit
 
 def checks : List (String × Bool) := [
   ("original-ground-metadata-admitted", admittedFor (rule pair) (spec pair)),
@@ -3033,29 +3085,29 @@ open Presentation Presentation.Declaration BindingSignatureEmbedding ClosedOpera
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations.Functional
 
-private abbrev language := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
-private abbrev rule := Mettapedia.OSLF.NativeTypes.Instances.LetCase.caseRule
-private def spec : RuleBindingSpec := rule.bindings.getD { dependencies := [] }
-private abbrev V : Functional.Carrier language := .sort ⟨0, by decide⟩
-private abbrev C : Functional.Carrier language := .sort ⟨1, by decide⟩
-private abbrev Sig := Functional.signature language
-private def source : NativeSignature.Installation language :=
+abbrev language := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
+abbrev rule := Mettapedia.OSLF.NativeTypes.Instances.LetCase.caseRule
+def spec : RuleBindingSpec := rule.bindings.getD { dependencies := [] }
+abbrev V : Functional.Carrier language := .sort ⟨0, by decide⟩
+abbrev C : Functional.Carrier language := .sort ⟨1, by decide⟩
+abbrev Sig := Functional.signature language
+def source : NativeSignature.Installation language :=
   (NativeSignature.install? language).get (by decide)
 private theorem unique : language.typeNames.Nodup := by decide
-private def metadata : RuleMetavariables language rule spec :=
+def metadata : RuleMetavariables language rule spec :=
   (ruleMetavariables? language rule spec).get (by decide +kernel)
-private def bodyIndex : Fin metadata.entries.length := ⟨2, by decide⟩
-private def call : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C :=
+def bodyIndex : Fin metadata.entries.length := ⟨2, by decide⟩
+def call : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C :=
   .op (.inr (.mk bodyIndex)) (.cons (.var (.succ .zero)) (.cons (.var .zero) .nil))
-private def reversed : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C :=
+def reversed : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C :=
   .op (.inr (.mk bodyIndex)) (.cons (.var .zero) (.cons (.var (.succ .zero)) .nil))
 
-private def codeNames : Names (Binding.withMetas Sig metadata.entries) where
+def codeNames : Names (Binding.withMetas Sig metadata.entries) where
   sort := (virtualNames source).sort
   operator operator := match operator with
     | .inl primitive => (virtualNames source).operator primitive
     | .inr (.mk index) => metadata.declarationName 1 index
-private def code {bound : Binding.Ctx Sig} {sort : Sig.Srt}
+def code {bound : Binding.Ctx Sig} {sort : Sig.Srt}
     (term : Binding.Term (Binding.withMetas Sig metadata.entries) bound sort) : Tower.Tm bound.length :=
   encode codeNames term
 
@@ -3510,43 +3562,43 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation BindingSignatureEmbedding
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations.Functional
 
-private abbrev language := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
-private abbrev rule := Mettapedia.OSLF.NativeTypes.Instances.LetCase.caseRule
-private def spec : RuleBindingSpec := rule.bindings.getD { dependencies := [] }
-private abbrev V : Carrier language := .sort ⟨0, by decide⟩
-private abbrev C : Carrier language := .sort ⟨1, by decide⟩
-private abbrev Sig := signature language
-private def source : NativeSignature.Installation language :=
+abbrev language := Mettapedia.OSLF.NativeTypes.Instances.LetCase.language
+abbrev rule := Mettapedia.OSLF.NativeTypes.Instances.LetCase.caseRule
+def spec : RuleBindingSpec := rule.bindings.getD { dependencies := [] }
+abbrev V : Carrier language := .sort ⟨0, by decide⟩
+abbrev C : Carrier language := .sort ⟨1, by decide⟩
+abbrev Sig := signature language
+def source : NativeSignature.Installation language :=
   (NativeSignature.install? language).get (by decide)
 private theorem unique : language.typeNames.Nodup := by decide
-private def metadata : RuleMetavariables language rule spec :=
+def metadata : RuleMetavariables language rule spec :=
   (ruleMetavariables? language rule spec).get (by decide +kernel)
-private def returnOp : Sig.Op C :=
+def returnOp : Sig.Op C :=
   ⟨.constructor language.terms[2] (by decide)
     (by simp [Mettapedia.GSLT.LanguageDef.WellSorted.UsesBareCollection, language,
       Mettapedia.OSLF.NativeTypes.Instances.LetCase.language,
       Mettapedia.OSLF.NativeTypes.Instances.LetCase.value])
     (.cons (.simple "value" V.source) .nil), [([], V)], rfl⟩
-private def first : Fin metadata.entries.length := ⟨0, by decide⟩
-private def last : Fin metadata.entries.length := ⟨2, by decide⟩
-private def call : Binding.Term (Binding.withMetas Sig metadata.entries) [] V := .op (.inr (.mk first)) .nil
-private def dependencyCall : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C :=
+def first : Fin metadata.entries.length := ⟨0, by decide⟩
+def last : Fin metadata.entries.length := ⟨2, by decide⟩
+def call : Binding.Term (Binding.withMetas Sig metadata.entries) [] V := .op (.inr (.mk first)) .nil
+def dependencyCall : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C :=
   .op (.inr (.mk last)) (.cons (.var (.succ .zero)) (.cons (.var .zero) .nil))
-private def reversedCall : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C :=
+def reversedCall : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C :=
   .op (.inr (.mk last)) (.cons (.var .zero) (.cons (.var (.succ .zero)) .nil))
-private def bodies : Binding.ContextualAssignment Sig metadata.entries [V, V] :=
+def bodies : Binding.ContextualAssignment Sig metadata.entries [V, V] :=
   Fin.cases (.var .zero) (Fin.cases (.var (.succ .zero))
     (Fin.cases (.op returnOp (.cons (.var .zero) .nil)) (fun position => Fin.elim0 position)))
-private def ambientBodies : Binding.ContextualAssignment Sig metadata.entries [V, V] :=
+def ambientBodies : Binding.ContextualAssignment Sig metadata.entries [V, V] :=
   Fin.cases (.var .zero) (Fin.cases (.var (.succ .zero))
     (Fin.cases (.op returnOp (.cons (.var (.succ (.succ .zero))) .nil))
       (fun position => Fin.elim0 position)))
-private def environment : Binding.Sub Sig [V, V] [V, V] := fun _ position => .var position
-private def swapped : Binding.Sub Sig [V, V] [V, V] := fun _ position =>
+def environment : Binding.Sub Sig [V, V] [V, V] := fun _ position => .var position
+def swapped : Binding.Sub Sig [V, V] [V, V] := fun _ position =>
   match position with
   | .zero => .var (.succ .zero)
   | .succ .zero => .var .zero
-private def empty : Binding.Sub Sig [] [V, V] := fun _ position => nomatch position
+def empty : Binding.Sub Sig [] [V, V] := fun _ position => nomatch position
 
 example : FormationSensitive.Typing (Headers.rules source) .nil
     (metadata.parameterProgram source 1 call)
@@ -3560,25 +3612,25 @@ example : FormationSensitive.CtxMor (Headers.rules source) (metadata.parameterCo
     (ClosedOperators.typeContext carrierType [V, V]) (metadata.bodyFunctionValues source bodies swapped) :=
   metadata.bodyFunctionValues_typed source unique 1 bodies swapped
 
-private def application (env : Binding.Sub Sig [V, V] [V, V]) : Tower.Tm 2 :=
+def application (env : Binding.Sub Sig [V, V] [V, V]) : Tower.Tm 2 :=
   TelescopeAbstraction.applyClosed (metadata.parameterContext [])
     (metadata.bodyFunctionValues source bodies env) (liftClosed (metadata.parameterProgram source 1 call))
-private def parameterCode (env : Binding.Sub Sig [V, V] [V, V]) :
+def parameterCode (env : Binding.Sub Sig [V, V] [V, V]) :
     StructuralConversionCode.Code Tower.Head (fun _ => Empty) 2 :=
   FormationCheckedTelescopePrograms.applicationCode (metadata.parameterContext [])
     (metadata.bodyFunctionValues source bodies env)
     (ConstantSubstitution.parameterTerm (metadata.positions 1 []) (metadata.closedTemplate source 1 call))
-private def specialized (env : Binding.Sub Sig [V, V] [V, V]) : Tower.Tm 2 :=
+def specialized (env : Binding.Sub Sig [V, V] [V, V]) : Tower.Tm 2 :=
   ConstantSubstitution.interpret
     (ConstantSubstitution.specializedValues (metadata.positions 1 [])
       (metadata.bodyFunctionValues source bodies env)) Fin.elim0 (metadata.closedTemplate source 1 call)
-private def wrongProgram : Tower.Tm 2 :=
+def wrongProgram : Tower.Tm 2 :=
   TelescopeAbstraction.applyClosed (metadata.parameterContext [])
     (metadata.bodyFunctionValues source bodies environment)
     (liftClosed (ConstantSubstitution.parameterProgram (metadata.parameterContext [])
       (metadata.positions 2 []) (metadata.closedTemplate source 1 call)))
 
-private def replay (term : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C)
+def replay (term : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C)
     («given» : Binding.ContextualAssignment Sig metadata.entries [V, V])
     (expected : Tower.Tm 2) : Bool :=
   (schemaEvidence source «given» environment environment term).check (fun _ _ => False)

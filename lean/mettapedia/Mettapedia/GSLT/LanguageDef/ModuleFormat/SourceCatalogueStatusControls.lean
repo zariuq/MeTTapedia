@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueStatus
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIOControls
-import Mettapedia.GSLT.Parsing.ClassAwareCatalogueControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueStatus
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIOControls
+public import Mettapedia.GSLT.Parsing.ClassAwareCatalogueControls
 
 /-! Invalid input is separate from unfinished or differing catalogues. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Data.Set.Finite.Lattice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Spice Calculus: n-Step Lookahead for ρ-Calculus
@@ -40,6 +42,8 @@ When n>0: agents get precognitive ability
 - Meredith, L.G. (2026): "How the Agents Got Their Present Moment"
 - Meredith & Radestock (2005): "A Reflective Higher-Order Calculus"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Spice
 

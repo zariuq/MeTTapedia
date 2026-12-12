@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.ThatsAll
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.NumberLens
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ParityBoundary
-import Mettapedia.Cybernetics.DistinctionCalculus.ExclusionLearning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.ThatsAll
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.NumberLens
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ParityBoundary
+public import Mettapedia.Cybernetics.DistinctionCalculus.ExclusionLearning
 
 /-!
 # Two ways to be a type, and what destroys each
@@ -45,6 +47,9 @@ is any type between the type the positives generate and the exclusion of the neg
   sets exist (`countingKnowledge_separated_example`). Control: on `Bool` with the identity reading one
   positive and one negative example determine the type (`bool_collapses`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

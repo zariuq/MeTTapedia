@@ -1,7 +1,24 @@
-import Mettapedia.GSLT.Dedukti.ConfluenceApplied
-import Mettapedia.GSLT.Dedukti.TableEvaluator
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.Dedukti.ConfluenceApplied
+import all Mettapedia.GSLT.Dedukti.ConfluenceApplied
+public import Mettapedia.GSLT.Dedukti.TableEvaluator
+import all Mettapedia.GSLT.Dedukti.TableEvaluator
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+public import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Nat.ToString
 
 /-!
 # Engine data as terms of the calculus
@@ -35,6 +52,9 @@ two names (`datum_injective`).  A datum is a passive term: it has no variable
 and no binder, and no part of it is a call (`passive_datum`).  A passive term
 has no step in any theory whose rules rewrite calls (`passive_normal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

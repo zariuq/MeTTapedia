@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
 
 /-!
 # Prepared effects and semantic knowledge contracts
@@ -9,6 +11,8 @@ extension, and the result refines information along settlement. Exactness is
 an additional property. The existing step supplies an interpretation into
 this interface; migration of its consumers can therefore be checked locally.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

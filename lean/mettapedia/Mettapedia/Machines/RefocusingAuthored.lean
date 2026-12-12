@@ -1,6 +1,8 @@
-import Mettapedia.Machines.RefocusingQueries
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Machines.RefocusingQueries
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Authored MeTTaIL contexts as the frames of a refocusing machine
@@ -11,6 +13,9 @@ contextual rewriting engine is an ordered candidate scan over the language's rul
 (`Authored.ruleScan_simulation`), and its query-stage emissions are those of `RefocusingQueries`
 (`Authored.queryEmission_simulation`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

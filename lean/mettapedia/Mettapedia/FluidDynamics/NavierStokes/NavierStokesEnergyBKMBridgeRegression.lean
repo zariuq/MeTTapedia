@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyBKMBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyBKMBridge
 
 /-!
 # Navier-Stokes Energy/BKM Bridge Regression
@@ -7,6 +9,8 @@ Small theorem-level checks for the bridge that packages corrected energy
 identity hypotheses and vorticity control into the repaired BKM continuation
 surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

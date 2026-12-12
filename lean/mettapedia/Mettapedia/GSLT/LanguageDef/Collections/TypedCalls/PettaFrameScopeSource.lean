@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopes
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopes
 
 /-!
 # Existing source execution preserves indexed typed-frame scope bounds
@@ -8,6 +10,9 @@ weakens active bounds by one while saving the caller at the parent depth;
 collection return restores that saved context. Surface macro handlers use their
 existing local-context evidence rather than a second body semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

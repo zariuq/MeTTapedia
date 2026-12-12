@@ -1,4 +1,9 @@
-import MeTTailCore
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Backend.SpaceIndex
 
@@ -9,13 +14,13 @@ structure HeadFacts where
   ctor : String
   arity : Nat
   facts : List Pattern := []
-deriving Repr
+derive_repr_matchers _root_.Algorithms.MeTTa.Simple.Backend.SpaceIndex.HeadFacts
 
 structure TypeHeadFacts where
   ctor : String
   arity : Nat
   entries : List (Pattern × Pattern) := []
-deriving Repr
+derive_repr_matchers _root_.Algorithms.MeTTa.Simple.Backend.SpaceIndex.TypeHeadFacts
 
 structure View where
   selfFacts : List Pattern := []
@@ -24,11 +29,11 @@ structure View where
   typeFacts : List (Pattern × Pattern) := []
   typeFactsNonApplyHead : List (Pattern × Pattern) := []
   typeByHeadArity : List TypeHeadFacts := []
-deriving Repr
+derive_repr_matchers _root_.Algorithms.MeTTa.Simple.Backend.SpaceIndex.View
 
 def empty : View := {}
 
-private def upsertHeadFact (rows : List HeadFacts)
+def upsertHeadFact (rows : List HeadFacts)
     (ctor : String) (arity : Nat) (fact : Pattern) : List HeadFacts :=
   match rows with
   | [] => [{ ctor := ctor, arity := arity, facts := [fact] }]
@@ -38,7 +43,7 @@ private def upsertHeadFact (rows : List HeadFacts)
       else
         r :: upsertHeadFact rs ctor arity fact
 
-private def upsertTypeHeadFact (rows : List TypeHeadFacts)
+def upsertTypeHeadFact (rows : List TypeHeadFacts)
     (ctor : String) (arity : Nat) (entry : Pattern × Pattern) : List TypeHeadFacts :=
   match rows with
   | [] => [{ ctor := ctor, arity := arity, entries := [entry] }]
@@ -48,12 +53,12 @@ private def upsertTypeHeadFact (rows : List TypeHeadFacts)
       else
         r :: upsertTypeHeadFact rs ctor arity entry
 
-private def findHeadFacts (rows : List HeadFacts) (ctor : String) (arity : Nat) : List Pattern :=
+def findHeadFacts (rows : List HeadFacts) (ctor : String) (arity : Nat) : List Pattern :=
   match rows.find? (fun r => r.ctor == ctor && r.arity == arity) with
   | some r => r.facts
   | none => []
 
-private def findTypeHeadFacts (rows : List TypeHeadFacts)
+def findTypeHeadFacts (rows : List TypeHeadFacts)
     (ctor : String) (arity : Nat) : List (Pattern × Pattern) :=
   match rows.find? (fun r => r.ctor == ctor && r.arity == arity) with
   | some r => r.entries
@@ -105,7 +110,7 @@ def candidateSelfFacts (v : View) (pat : Pattern) : List Pattern :=
           headFacts ++ v.nonApplyFacts
   | _ => v.selfFacts
 
-private def dedupPatterns (xs : List Pattern) : List Pattern :=
+def dedupPatterns (xs : List Pattern) : List Pattern :=
   (xs.foldl (fun acc x => if acc.contains x then acc else acc ++ [x]) [])
 
 /-- Candidate type annotations `(: lhs ty)` for a query term in self space. -/

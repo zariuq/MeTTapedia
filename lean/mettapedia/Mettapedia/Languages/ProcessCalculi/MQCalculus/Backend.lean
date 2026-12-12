@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.CommRule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.CommRule
 
 /-!
 # MQ-Calculus: Semantic Backend Interface
@@ -11,6 +13,8 @@ This layer supports:
 - measurement branch probabilities,
 - post-measurement collapse.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 
@@ -27,7 +31,7 @@ structure QState where
 def QState.mkOf (n : ℕ) (ψ : QVec n) : QState := ⟨n, ψ⟩
 
 /-- `2^n < 2^(n+1)`: used for fresh-wire embedding. -/
-private theorem pow2_lt_pow2_succ (n : ℕ) : 2 ^ n < 2 ^ (n + 1) := by
+theorem pow2_lt_pow2_succ (n : ℕ) : 2 ^ n < 2 ^ (n + 1) := by
   calc
     2 ^ n < 2 ^ n + 2 ^ n := Nat.lt_add_of_pos_right (pow_pos (by decide : 0 < (2:ℕ)) n)
     _ = 2 ^ (n + 1) := by

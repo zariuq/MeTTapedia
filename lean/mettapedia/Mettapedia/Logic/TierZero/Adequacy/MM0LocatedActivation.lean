@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedProcess
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedRequest
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedProcess
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedRequest
+
+@[expose] public section
 
 /-!
 # Located natural MM0 activation retains its installed source origin
@@ -96,3 +100,5 @@ theorem request_instance_stays_data (signature : TermSignature) (definitions : D
     exact False.elim (requestTag_ne_conversion name tags)
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0LocatedActivation
+
+end

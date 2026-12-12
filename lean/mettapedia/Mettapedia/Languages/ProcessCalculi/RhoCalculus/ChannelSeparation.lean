@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 
 /-!
 # A term whose outputs and inputs are on separated channels does not reduce
@@ -16,6 +18,8 @@ So a term in which every top-level output is on a channel that mentions one
 of the names, and every top-level input is on a channel that mentions none,
 has no reduction, whatever structural congruence does to it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

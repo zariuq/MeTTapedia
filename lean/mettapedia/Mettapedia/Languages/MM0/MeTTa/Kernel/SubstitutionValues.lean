@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
 
 /-!
 # Native containers converted to MM0 substitution images
@@ -7,6 +9,9 @@ The retained source converts one ordinary list into its internal linked image
 list. Elements are captured data: a callable-looking element is not evaluated.
 Order, repetitions and empty lists are preserved, with no store changes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,11 +24,11 @@ open Eval
 open Effects (State)
 open ListAccess (listValue linkedValue viewValue)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 63)[62]'(by decide)
 private def viewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 64)[63]'(by decide)
-private def environment (values : List Atom) : Subst := [("values", listValue values)]
+def environment (values : List Atom) : Subst := [("values", listValue values)]
 private def viewEnvironment (values : List Atom) : Subst := [("valueInput", viewValue values)]
 private def cases : SpaceSemantics.Cases :=
   match viewEquation.body with
@@ -116,9 +121,9 @@ theorem captured_returns (bindings : Subst) (state : State) (values : List Atom)
 
 /-! ## Dummy variable images -/
 
-private def imagesEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 73)[72]'(by decide)
+def imagesEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 73)[72]'(by decide)
 private def imagesViewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 74)[73]'(by decide)
-private def imagesEnvironment (images : List Nat) : Subst := [("images", listValue (images.map Store.natural))]
+def imagesEnvironment (images : List Nat) : Subst := [("images", listValue (images.map Store.natural))]
 private def imagesViewEnvironment (images : List Nat) : Subst := [("valueInput", viewValue (images.map Store.natural))]
 private def imagesCases : SpaceSemantics.Cases :=
   match imagesViewEquation.body with

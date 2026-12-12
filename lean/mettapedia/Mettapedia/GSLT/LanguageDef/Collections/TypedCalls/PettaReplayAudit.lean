@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplayControls
-import Mettapedia.Tools.CbvPositiveUnificationControls
-import Mettapedia.Machines.ReplaySlices
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTerminalReplayControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnGuardEntry
-import Mettapedia.Tools.CbvDestinationSupportControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedRootRuns.Bad
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplayControls
+public import Mettapedia.Tools.CbvPositiveUnificationControls
+public import Mettapedia.Machines.ReplaySlices
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTerminalReplayControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnGuardEntry
+public import Mettapedia.Tools.CbvDestinationSupportControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedRootRuns.Bad
 
 /-!
 # Dependency audit for checked finite execution certificates
@@ -13,6 +15,8 @@ The scope is the certificate machinery, its trust-boundary controls and the
 checked short source prefix. Whole caller-return fixture execution remains
 a separate qualification target.
 -/
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -41,7 +45,9 @@ private def roots : List Name :=
     for (name, info) in env.constants.toList do
       if root.isPrefixOf name then
         match info with
-        | .thmInfo _ =>
+        -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+        -- still reports their recorded axioms, so both kinds are audited the same way.
+        | .thmInfo _ | .axiomInfo _ =>
             checked := checked + 1
             let axioms ← liftCoreM (collectAxioms name)
             let bad := axioms.filter (· ∉ allowed)

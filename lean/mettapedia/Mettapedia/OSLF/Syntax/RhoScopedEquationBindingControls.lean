@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopedEquationEventControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationEventControls
 
 /-!+# Binding transport with independently declared reaction permission
 
@@ -8,6 +10,9 @@ that caller transports the full root assignment and path without capturing
 the input-bound name. This occurrence belongs to the explicitly all-position
 test profile and is excluded by the parallel-only reaction profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

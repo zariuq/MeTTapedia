@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.CurriedExistentialProofs
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+module
+
+public import Mettapedia.Logic.HOL.CurriedExistentialProofs
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
 
 /-!
 # Logical inhabitance of an indexed motive
@@ -9,6 +11,8 @@ uses the proposition that such a value exists. Introduction retains the
 produced value; elimination opens one result witness for the continuation.
 The result carrier stays explicit and an empty predicate fibre stays empty.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

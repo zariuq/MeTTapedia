@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.ConstrainedChoice
-import Mathlib.Data.List.Sections
+module
+
+public import Mettapedia.Algorithms.ConstrainedChoice
+public import Mathlib.Data.List.Sections
 
 /-!
 # Complete finite repair enumeration and admissible optimization
@@ -10,6 +12,8 @@ existing checker filters. Every solution is represented with the same lookup
 at every declared variable. Scores must depend on those lookups to obtain
 optimality over all solutions, including differently ordered assignments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.CompleteConstraintChoice
 

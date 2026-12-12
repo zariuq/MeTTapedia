@@ -1,5 +1,9 @@
-import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
-import Mettapedia.Computability.PNP.PNPSteelmanConditional
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+public import Mettapedia.Computability.PNP.PNPSteelmanConditional
+
+@[expose] public section
 
 /-!
 # PNP v13 real rung two: bit-junta and parity observers
@@ -11038,3 +11042,5 @@ theorem v13RealLinearParityObserver_correct_card_eq_incorrect_card_of_not_blocke
     observer.toBitJunta A i₀ hnot
 
 end Mettapedia.Computability.PNP
+
+end

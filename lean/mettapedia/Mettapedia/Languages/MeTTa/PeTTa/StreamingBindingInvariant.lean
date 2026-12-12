@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
-import Mettapedia.Data.List.FirstSelectionInvariant
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+public import Mettapedia.Data.List.FirstSelectionInvariant
 
 /-!
 # Binding invariants across the complete streaming frontier
@@ -10,6 +12,8 @@ answer retains idempotent bindings refining the original record. Marker-only
 frames contain no substitution. The predicates describe construction laws;
 they introduce no runtime validation pass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

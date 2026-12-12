@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaProjection
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCaptureRepresentations
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaProjection
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCaptureRepresentations
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping
 
 /-!
 # Static representation admission for total premise execution
@@ -11,6 +13,9 @@ Finite collections originate in actual rest captures or checked provider
 values. Atomic names originate in checked provider outputs. Quantifier
 parameters are lexical, and an empty quantifier grants no new outer names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

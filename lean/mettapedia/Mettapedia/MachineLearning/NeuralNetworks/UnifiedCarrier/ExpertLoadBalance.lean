@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Expert-load balance objectives
@@ -19,6 +21,8 @@ fixture has equal total gate weight for two experts but routes one token to the
 first and two tokens to the second, matching the boundary that motivates a
 separate load objective.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

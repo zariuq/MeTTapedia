@@ -1,5 +1,7 @@
-import Mathlib.Logic.Equiv.Basic
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
+module
+
+public import Mathlib.Logic.Equiv.Basic
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
 
 /-!
 # Reading the Prime draft's surface syntax
@@ -22,6 +24,8 @@ symbol, so unknown names stay data.
 change the quotation. The examples reproduce lines of the draft's fixture
 `lambda_names.metta` and show where the calculus and the draft part ways.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

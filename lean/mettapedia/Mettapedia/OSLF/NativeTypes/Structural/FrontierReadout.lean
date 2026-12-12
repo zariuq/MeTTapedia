@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Structural.Execution
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificateSound
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFiniteCarrier
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.Execution
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificateSound
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFiniteCarrier
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

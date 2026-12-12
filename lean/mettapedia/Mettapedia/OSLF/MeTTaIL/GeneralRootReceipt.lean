@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
 
 /-! An actual typed root firing yields a receipt at the root occurrence.
 The selected declaration is recovered from its indexed plan entry. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

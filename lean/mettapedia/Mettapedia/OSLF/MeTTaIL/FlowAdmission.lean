@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Binding-flow admission for rules with one reduction hypothesis
@@ -17,6 +19,8 @@ the variables of the rule.
 A language whose rules have these shapes and which authors no equation passes
 the gate for any table of relation modes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

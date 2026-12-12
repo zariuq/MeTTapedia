@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.Languages.ProbLog.MassSemantics
-import Mettapedia.PLN.Comparisons.StructuralAdvantages
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.MassSemantics
+public import Mettapedia.PLN.Comparisons.StructuralAdvantages
 
 /-!
 # What a distribution semantics cannot say about confidence
@@ -40,6 +42,8 @@ Not claimed: any deficiency of ProbLog for its own purposes. A distribution
 semantics is a semantics for probabilities, and this says what such a semantics
 does not additionally carry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

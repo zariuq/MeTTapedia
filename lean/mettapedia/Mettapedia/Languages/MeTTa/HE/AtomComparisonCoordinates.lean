@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.AtomComparison
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadWorlds
+module
+
+public import Mettapedia.Languages.MeTTa.HE.AtomComparison
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadWorlds
 
 /-!
 # Coordinates of source-grounded type comparisons
@@ -8,6 +10,9 @@ Renaming variables leaves the grounded equality provider untouched.
 Literal comparisons use the same paired names, and the ancestor test
 still requires one functional, injective pairing for the whole term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

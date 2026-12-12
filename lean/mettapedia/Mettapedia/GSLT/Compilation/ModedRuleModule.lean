@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Runs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreTimedOutcomes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Runs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreTimedOutcomes
 
 /-!
 # A moded clause as a tcalc rule module
@@ -15,6 +17,8 @@ its demand, stage, and value rules. Only the result of a completed run
 is compared; this is neither an evaluation-order equation nor a native
 compiler proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -171,8 +175,8 @@ theorem compiled_completed_outcomes_agree (slots : σ.vars ≃ Nat)
       (P := ModuleReading.reading (lower clauses)) right) : left = right :=
   SetStoreSyntax.completed_outcomes_agree (signature := Signature)
     (P := ModuleReading.reading (lower clauses)) slots first second leftTiming rightTiming
-    (module_propagates clauses modeSafe) (ModuleReading.readingRules (lower clauses))
-    ModuleReading.readingRules_covers (ModuleReading.seed_ground ground factsGround)
+    (module_propagates clauses modeSafe) (ModuleReading.readingSites (lower clauses))
+    ModuleReading.readingSites_covers (ModuleReading.seed_ground ground factsGround)
     runLeft runRight endLeft endRight uniqueLeft uniqueRight
 
 end Every

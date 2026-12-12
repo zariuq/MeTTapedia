@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AcknowledgedExploration
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AcknowledgedExploration
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AcknowledgedExploration
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.StructuralBreadthFirst
 /-! # An optional store capability on a bounded exploration
 
 Permission belongs to one run. Its *use* is an observation of states already
@@ -7,6 +12,9 @@ published, not of program syntax or only of states removed from the queue.
 The key predicate classifies a whole state (e.g. whether its bag contains
 an open atom). Other causes of refusal, such as allocation failure, are not
 part of this comparison. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EffectiveStoreAdmission
 open Search.StructuralBreadthFirst AcknowledgedExploration
 variable {K : Type} [LinearOrder K]
@@ -120,7 +128,7 @@ theorem presentations_agree (left right : K → List K)
       cases permit <;> cases h : (right k).any needs <;>
         simp [run,q,reader,hit,h,step,ih]
 
-private def chain : Nat → List Nat | 0 => [1] | 1 => [2,2] | _ => []
+def chain : Nat → List Nat | 0 => [1] | 1 => [2,2] | _ => []
 
 /-- At the second cut state 2 has not been expanded, but already had to be
 stored. At the first cut it did not. State 3 is never published. -/

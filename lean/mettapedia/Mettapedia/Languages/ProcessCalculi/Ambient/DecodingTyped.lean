@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingLaws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingLaws
 
 /-!
 # Read-backs are typed
@@ -8,6 +10,9 @@ sorts, so a typed located block reads back as a typed ambient block in the same 
 position holding a variable keeps its type, a message keeps its type (`message_typed`), and every ambient constructor
 the reading builds takes typed arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -69,8 +74,8 @@ or an output at a name of a message of its sort. -/
 theorem pair_inv {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {first second : Pattern}
     (typed : HasType locatedCalc free bound (.apply label [first, second]) procType) :
     HasType locatedCalc free bound first nameType ∧
-      ((∃ sort body, (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")] ∧ second = .lambda none body ∧
-          HasType locatedCalc free (.base sort :: bound) body procType) ∨
+      ((∃ sort binder body, (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")] ∧
+          second = .lambda binder body ∧ HasType locatedCalc free (.base sort :: bound) body procType) ∨
         (∃ sort, (label, sort) ∈ [("LOutName", "Name"), ("LOutCap", "Cap")] ∧
           HasType locatedCalc free bound second (.base sort))) := by
   obtain ⟨rule, member, rfl, notBare, typeIs, arguments⟩ := hasType_apply_inversion typed
@@ -97,12 +102,12 @@ theorem pair_inv {free : FreeTypeContext} {bound : List TypeExpr} {label : Strin
                 subst firstParameter
                 refine ⟨firstTyped, ?_⟩
                 first
-                  | obtain ⟨body, rfl⟩ :=
+                  | obtain ⟨binder, body, rfl⟩ :=
                       (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp secondRepresentation
                     simp only [parameterType?, Option.some.injEq] at secondParameter
                     subst secondParameter
                     cases secondTyped with
-                    | lambda bodyTyped => exact .inl ⟨_, body, by simp, rfl, bodyTyped⟩
+                    | lambda bodyTyped => exact .inl ⟨_, binder, body, by simp, rfl, bodyTyped⟩
                   | simp only [parameterType?, Option.some.injEq] at secondParameter
                     subst secondParameter
                     exact .inr ⟨_, by simp, secondTyped⟩
@@ -273,7 +278,8 @@ theorem decode_typed {free : FreeTypeContext} : ∀ (fuel : Nat),
                 · exact Mettapedia.Languages.ProcessCalculi.Ambient.Comm.coreSignature.unit_typed
             | [], _ => exact Mettapedia.Languages.ProcessCalculi.Ambient.Comm.coreSignature.unit_typed
             | [_, second], typed =>
-                obtain ⟨-, ⟨sort, body, listed, rfl, bodyTyped⟩ | ⟨sort, listed, messageTyped⟩⟩ := pair_inv typed
+                obtain ⟨-, ⟨sort, binder, body, listed, rfl, bodyTyped⟩ | ⟨sort, listed, messageTyped⟩⟩ :=
+                  pair_inv typed
                 · have isInput : label ∈ inputs := by
                     simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
                     rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp

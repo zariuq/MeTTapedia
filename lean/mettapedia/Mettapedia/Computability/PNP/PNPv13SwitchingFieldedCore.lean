@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryConcretePrefix
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryConcretePrefix
 
 /-!
 # PNP v13 fielded switching instantiation
 
 Recursive switching obligations whose steps carry externally supplied history fields.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

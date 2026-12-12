@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.TailSummary
-import Mettapedia.Machines.UnboundSubtermSubstitution
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Cursor.TailSummary
+public import Mettapedia.Machines.UnboundSubtermSubstitution
+public import Mathlib.Tactic
 
 /-!
 # Reusing singleton support inside an ordered frame inventory
@@ -16,6 +18,8 @@ excludes summary construction, native set probes, allocation and frame-store
 updates. Native metadata truthfulness, immutable DAG representation and C
 lifetimes remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

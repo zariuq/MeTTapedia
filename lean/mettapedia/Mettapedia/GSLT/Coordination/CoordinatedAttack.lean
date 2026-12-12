@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.KnowledgeBasedPrograms
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Logic.KnowledgeBasedPrograms
+public import Mathlib.Logic.Relation
 
 /-!
 # Coordinated attack over lossy links
@@ -55,6 +57,8 @@ bound (`common`).
   lost.
 * **One lost message breaks it** (`Controls.exchange_loses_agreement`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

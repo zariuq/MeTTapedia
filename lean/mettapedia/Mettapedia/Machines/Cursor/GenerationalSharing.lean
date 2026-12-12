@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.TailSummary
+module
+
+public import Mettapedia.Machines.Cursor.TailSummary
 
 /-!
 # Sharing across generations
@@ -44,6 +46,8 @@ destination does not reach strands the result, and a child two generations
 older is not admitted by the one-link test, which is conservative: such a
 child is copied, not lost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

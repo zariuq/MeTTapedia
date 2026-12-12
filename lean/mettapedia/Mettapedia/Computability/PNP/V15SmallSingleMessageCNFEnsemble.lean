@@ -1,5 +1,9 @@
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
-import Mettapedia.Computability.PNP.V15RealEnsembleSpine
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
+public import Mettapedia.Computability.PNP.V15RealEnsembleSpine
+
+@[expose] public section
 
 /-!
 # PNP v15: small single-message CNF regression carrier
@@ -3154,3 +3158,5 @@ theorem xorGaugeSingleMessage_selfReductionUpperHypothesis_givenPNP
     exact R.floor_dominates_decoder
 
 end Mettapedia.Computability.PNP
+
+end

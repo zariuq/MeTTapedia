@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.DistributiveLaws
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DistributiveLaws
 
 /-!
 # Reading a distributive declaration off a language
@@ -17,6 +19,9 @@ language of a sort:
 `recognize_valid`: a recognized declaration is valid. Each recognized equation holds in the model of
 the declaration for every instance (`absorbs_equal`, `distributes_equal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

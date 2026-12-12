@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContracts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContracts
 
 /-!
 # Controls for membership contracts as firings
@@ -21,6 +23,8 @@ name: type helpers may not take it.
 * **A guard at a shared parameter** (`guard_refuses_shared_parameter`). Asking `1 ∈ $a` and `2 ∈ $a` as
   guards refuses `(same 1 2)`, because some solution gives `$a` the type `String`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

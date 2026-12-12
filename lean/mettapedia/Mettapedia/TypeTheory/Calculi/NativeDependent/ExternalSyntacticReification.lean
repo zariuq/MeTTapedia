@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticVariables
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticVariables
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalInterpretation
 
 /-!
 # Source value and substitution reification
@@ -11,6 +13,9 @@ value at an equal family earns a generated conversion. Successful telescope
 assembly then reconstructs an admitted source substitution with every supplied
 argument in its original position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

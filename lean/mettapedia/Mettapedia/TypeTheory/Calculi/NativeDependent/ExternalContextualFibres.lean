@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.CategoryTheory.Opposites
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualQuotient
+module
+
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.CategoryTheory.Opposites
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualQuotient
 
 /-!
 # External generated type and term fibres
@@ -10,6 +12,8 @@ equation retains both the annotation equation and the term equation at the
 first annotation. Actual conversion and typed substitution congruence earn
 the resulting presheaves over the contextual arrow quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

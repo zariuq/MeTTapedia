@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86PlacedMemory
-import Mettapedia.Machines.TIsa.X86CanonicalSpan
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedMemory
+public import Mettapedia.Machines.TIsa.X86CanonicalSpan
 
 /-! # Bounded qword cells in a canonical memory region -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,7 +21,7 @@ structure Region (length : ℕ) where
   area : Area pointer (8 * length)
   shortOffset : 8 * length ≤ 2 ^ 31
 
-private theorem displacement_extends {n : ℕ} (small : n < 2 ^ 31) :
+theorem displacement_extends {n : ℕ} (small : n < 2 ^ 31) :
     (BitVec.ofNat 32 n).signExtend 64 = BitVec.ofNat 64 n := by
   have bound : n < 2 ^ 32 := by omega
   have low : (BitVec.ofNat 32 n).msb = false := by
@@ -31,12 +36,12 @@ variable {length : ℕ}
 
 def offset (slot : Fin length) : ℕ := 8 * slot.val
 
-private theorem within (slot : Fin length) : offset slot + 8 ≤ 8 * length := by
+theorem within (slot : Fin length) : offset slot + 8 ≤ 8 * length := by
   have inside := slot.isLt
   unfold offset
   omega
 
-private theorem positive (slot : Fin length) : 0 < 8 * length := by have := slot.isLt; omega
+theorem positive (slot : Fin length) : 0 < 8 * length := by have := slot.isLt; omega
 
 def Region.cell (bank : Region length) (slot : Fin length) :
     Cell bank.pointer (BitVec.ofNat 32 (offset slot)) := by

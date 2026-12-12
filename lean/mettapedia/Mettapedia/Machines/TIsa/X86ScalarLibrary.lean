@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86LibrarySum
-import Mettapedia.Machines.TIsa.X86LogicalLibrary
-import Mettapedia.Machines.TIsa.X86Conditional
+module
+
+public import Mettapedia.Machines.TIsa.X86LibrarySum
+public import Mettapedia.Machines.TIsa.X86LogicalLibrary
+public import Mettapedia.Machines.TIsa.X86Conditional
 
 /-!
 # Mixed arithmetic and logical native components
@@ -17,6 +19,9 @@ gate. Wrong results, changed opcodes and a non-Boolean condition have separate
 controls. Nested control, bounded-loop integration, other widths and the
 public ABI remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -130,19 +135,19 @@ theorem conditional_wp (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
     (correct (X86Conditional.handlers other extra) vector) progress yes no source native input choice chosen post wp
 
 namespace Controls
-private def copy : Instruction := .inl (.copy ⟨1,2,by decide⟩)
-private def mask : Instruction := .inr ⟨.and,3,2,by decide⟩
-private def add : Instruction := .inl (.binary 0 4 2 3 (by decide))
-private def program : Program := Prog.bind (Prog.prim copy) fun _ =>
+def copy : Instruction := .inl (.copy ⟨1,2,by decide⟩)
+def mask : Instruction := .inr ⟨.and,3,2,by decide⟩
+def add : Instruction := .inl (.binary 0 4 2 3 (by decide))
+def program : Program := Prog.bind (Prog.prim copy) fun _ =>
   Prog.bind (Prog.prim mask) fun _ => Prog.prim add
-private def value : Word := 0x80000001000000ff#64
-private def maskWord : Word := 0xffffffff000000f0#64
-private def values (register : Fin 12) : Word :=
+def value : Word := 0x80000001000000ff#64
+def maskWord : Word := 0xffffffff000000f0#64
+def values (register : Fin 12) : Word :=
   if register = 1 then value else if register = 3 then maskWord else 0
 private def copied : Fin 12 → Word := Function.update values 2 value
 private def masked : Fin 12 → Word := Function.update copied 2 (value &&& maskWord)
 private def finalValues : Fin 12 → Word := Function.update masked 4 ((value &&& maskWord) + maskWord)
-private def raw : List Nat :=
+def raw : List Nat :=
   [0x48,0x89,0xf2,0x48,0x21,0xca,0x49,0x89,0xd6,0x49,0x01,0xce,0x4d,0x89,0xf0]
 
 theorem compiled_bytes : X86BlockCompiler.code spec program = raw := by
@@ -156,13 +161,13 @@ theorem compiled_bytes : X86BlockCompiler.code spec program = raw := by
 
 theorem compiled_steps : X86BlockCompiler.steps spec program = 5 := rfl
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 15).map fun index => (4096 + index,BitVec.ofNat 8 ((raw[index]?).getD 0))
-private def before : State :=
+def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -291,15 +296,15 @@ theorem changed_opcode_rejected :
   rw [actual] at expected
   contradiction
 
-private def fallback : Program := Prog.prim (.inl (.copy ⟨1,4,by decide⟩))
-private def branchValues (choice : Bool) (register : Fin 12) : Word :=
+def fallback : Program := Prog.prim (.inl (.copy ⟨1,4,by decide⟩))
+def branchValues (choice : Bool) (register : Fin 12) : Word :=
   if register = 7 then booleanWord choice else values register
 private def branchFinal (choice : Bool) : Fin 12 → Word :=
   if choice then
     Function.update (Function.update (Function.update (branchValues choice) 2 value) 2 (value &&& maskWord))
       4 ((value &&& maskWord) + maskWord)
   else Function.update (branchValues choice) 4 value
-private def branchRaw : List Nat :=
+def branchRaw : List Nat :=
   [0x4d,0x85,0xdb,0x0f,0x84,20,0,0,0] ++ raw ++ [0xe9,3,0,0,0,0x49,0x89,0xf0]
 
 theorem branch_compiled_bytes : X86Conditional.code (compatible 7).condition

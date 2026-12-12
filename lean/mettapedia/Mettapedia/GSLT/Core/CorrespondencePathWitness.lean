@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalReadback
-import Mettapedia.CategoryTheory.GeneralizedOpenMaps
+module
+
+public import Mettapedia.GSLT.Core.OperationalReadback
+public import Mettapedia.CategoryTheory.GeneralizedOpenMaps
 
 /-!
 # An operational correspondence is a path bisimulation of the sum of the two systems
@@ -37,6 +39,9 @@ source path of length at most one, and its realization lifts each source step to
 it is closer to the weak notion, and strict only on the target side. This module proves the statements above
 about the minimal path-bisimulation core; it constructs no category of models and no open map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

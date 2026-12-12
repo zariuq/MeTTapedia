@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.TopDownTraceLegality
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.TopDownTraceLegality
 
 /-!
 # Verifier-certified hindsight replay
@@ -7,6 +9,8 @@ Replay evidence is an atomic provenance fact.  Root-normalized weighting,
 target-first sampling, and importance correction are proved separately so that
 none of their support assumptions are hidden in an aggregate count.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 
@@ -182,7 +186,7 @@ def SampleSpace
   Σ target : plan.TargetChoice,
     Σ root : plan.RootChoice target, plan.FactChoice target root
 
-private noncomputable def uniformFintypePMF (α : Type*) [Fintype α] [Nonempty α] : PMF α :=
+noncomputable def uniformFintypePMF (α : Type*) [Fintype α] [Nonempty α] : PMF α :=
   PMF.ofFintype (fun _ : α => (Fintype.card α : ENNReal)⁻¹) (by
     simp [ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
       (ENNReal.natCast_ne_top _)])

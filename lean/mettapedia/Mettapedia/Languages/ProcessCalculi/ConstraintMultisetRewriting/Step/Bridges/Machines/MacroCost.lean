@@ -1,4 +1,6 @@
-import Mettapedia.Languages.PartrecMachine.Realization
+module
+
+public import Mettapedia.Languages.PartrecMachine.Realization
 
 /-!
 # Finite costs of the existing eager-to-small-step realization
@@ -9,6 +11,9 @@ are nonempty and bounded by the code/continuation structure. These bounds
 depend on the supplied program, not on a global execution cap, and do not
 assume that the whole program terminates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

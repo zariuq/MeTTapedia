@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangSequentialMachine
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox
-import Mettapedia.Languages.Erlang.Scope
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangSequentialMachine
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox
+public import Mettapedia.Languages.Erlang.Scope
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! Static instruction and clause compilation for the indexed Erlang arena.
 Code references, definition slots and clause origins remain explicit. Pattern
@@ -9,6 +11,9 @@ success uses the existing shared matcher; exhausted matching and primitive
 answers have separate declared service ports. No program results or execution
 traces are computed during preparation. Source/target adequacy and the native
 service controller remain separate qualification obligations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

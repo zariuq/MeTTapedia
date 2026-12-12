@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.PreparedJoinLedger
-import Mettapedia.Algorithms.Compression.ParameterRegionCost
+module
+
+public import Mettapedia.GSLT.Dynamics.PreparedJoinLedger
+public import Mettapedia.Algorithms.Compression.ParameterRegionCost
 
 /-!
 # Occurrence-preserving indexed join materialization
@@ -16,6 +18,8 @@ empty-domain screening, frontier dispatch and copied prefix cells. The first
 descent allowance includes all factors even when existence short-circuits.
 This is abstract work, not native instructions or allocator bytes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

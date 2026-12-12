@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.CandidateSentence
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.CandidateSentence
 
 /-!
 # A candidate in which atoms reduce
@@ -67,6 +69,9 @@ a name nor a space has a transition (`name_static`, `space_static`).
   presentation under that evaluator is a presented candidate
   (`atomsReduceProbe`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

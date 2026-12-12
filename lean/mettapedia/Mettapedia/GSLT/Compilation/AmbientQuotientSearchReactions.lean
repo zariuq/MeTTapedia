@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.AmbientQuotientSearchLabels
+module
+
+public import Mettapedia.GSLT.Compilation.AmbientQuotientSearchLabels
 
 /-!
 # Searching for a primitive reaction at an unspecified ambient location
@@ -9,6 +11,9 @@ under parallel, restriction and ambient congruence. This search expands each
 requested primitive into its possible site paths up to the budget. Every
 specified primitive still consumes exactly one reaction, at any nesting depth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.AmbientQuotientSearch.Reactions
@@ -111,7 +116,7 @@ theorem search_exact (states : ∀ {x}, F.domain x = true → IsState x) (refere
     exact ⟨max b c,List.mem_eraseDups.mpr (List.mem_flatMap.mpr ⟨labels,offered _ (le_max_left ..),
       checked _ (le_max_right ..)⟩)⟩
 
-private def inPremise (congruences : List Nat) (read : Witness → Bool) : Witness → Bool
+def inPremise (congruences : List Nat) (read : Witness → Bool) : Witness → Bool
   | .rule i _ premises => congruences.contains i && (premiseStepsList premises).any read
   | _ => false
 

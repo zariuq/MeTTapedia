@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExitSupport
-import Mettapedia.Languages.MeTTa.HE.RawBindingRecordSupport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScope
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReportScope
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExitSupport
+public import Mettapedia.Languages.MeTTa.HE.RawBindingRecordSupport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScope
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReportScope
 
 /-!
 # Names carried by the reached range reports
@@ -11,6 +13,8 @@ saved readback preserve known support, including the private result
 slot when its read is cyclic. Public observation adds only the
 explicitly requested readout keys.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,7 +56,7 @@ namespace Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
 open Mettapedia.Languages.MeTTa.HE
 open Spec.Eval.Entry (Value)
 open RawBindingReconciliation (termSupport frameSupport)
-open private privateBinding from Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation (privateBinding)
 
 theorem resultSlot_supported (name : String) (value : Value) {live : List String}
     (keyKnown : name ∈ live) (input : termSupport value ⊆ live) : termSupport (resultSlot name value) ⊆ live := by

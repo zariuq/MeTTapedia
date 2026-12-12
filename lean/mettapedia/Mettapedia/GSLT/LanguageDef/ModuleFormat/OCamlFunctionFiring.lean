@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionShapes
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionSource
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionShapes
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionSource
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootReadout
 
 /-! Actual shared function-dispatch receipts recover the source closure,
 body and captured environment. Administrative dispatch is distinguished
 from the source machine step completed by pattern entry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

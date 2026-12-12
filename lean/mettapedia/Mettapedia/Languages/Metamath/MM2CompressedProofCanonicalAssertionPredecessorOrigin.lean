@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorDataOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorDirectOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorSchedulerOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorDataOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorDirectOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorSchedulerOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
 
 /-!
 # Canonical assertion-frame predecessor origin
@@ -11,6 +13,9 @@ The finite compiler-produced assertion frame contains exactly one pending row
 and one heap-lookup row.  Executable shells are excluded through their strict
 syntax-decoder receipts, without unfolding their rule payloads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

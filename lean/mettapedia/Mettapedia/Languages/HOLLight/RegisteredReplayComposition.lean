@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ProofExecution
+module
+
+public import Mettapedia.Languages.HOLLight.ProofExecution
 
 /-!
 # Composition of registered proof and declaration histories
@@ -7,6 +9,9 @@ Appending a checked suffix to a checked prefix retains the actual intermediate
 declaration context and theorem cache. The law includes constant and type
 definitions, whose effects cannot be replaced by proof-graph concatenation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

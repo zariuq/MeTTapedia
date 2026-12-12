@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.DirectionalMatching
-import Mettapedia.Logic.LP.StructuralTestRenaming
+module
+
+public import Mettapedia.Logic.LP.DirectionalMatching
+public import Mettapedia.Logic.LP.StructuralTestRenaming
 
 /-!
 # Lossless scope transport for directional matching
@@ -9,6 +11,8 @@ freshen two occurrences of an intentional alias independently. Theorems use
 the existing first-order representation, not an encoding of higher-order
 binders. A native frame/graph transport must establish the stated left inverse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

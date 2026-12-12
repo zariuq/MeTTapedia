@@ -1,7 +1,17 @@
-import Mettapedia.Logic.ASP.Enumeration
-import Mettapedia.Logic.ASP.CheckerAgreement
-import Mettapedia.Logic.ASP.BooleanControls
-import Mettapedia.Logic.ASP.PropagationControls
+module
+
+public import Mettapedia.Logic.ASP.Enumeration
+public meta import Mettapedia.Logic.ASP.Enumeration
+public import Mettapedia.Logic.ASP.CheckerAgreement
+public meta import Mettapedia.Logic.ASP.CheckerAgreement
+public import Mettapedia.Logic.ASP.BooleanControls
+public meta import Mettapedia.Logic.ASP.BooleanControls
+public import Mettapedia.Logic.ASP.PropagationControls
+public meta import Mettapedia.Logic.ASP.PropagationControls
+public import Mettapedia.Logic.ASP.Driver
+public meta import Mettapedia.Logic.ASP.Driver
+
+@[expose] public section
 
 /-!
 # Controls for the reference driver
@@ -247,3 +257,5 @@ theorem choiceFamily_agrees : (choiceFamily.take 6).all agrees = true := by deci
 #eval (choice.solveWF.model?, oddLoop.solveWF.model?, tightTwo.solveWF.model?)
 
 end Mettapedia.Logic.ASP.DriverControls
+
+end

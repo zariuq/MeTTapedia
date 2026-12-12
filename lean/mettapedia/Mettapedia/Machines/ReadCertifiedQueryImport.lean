@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadCertifiedQueryReuse
-import Mettapedia.Machines.ReadOnlyQuery.RecordedReplay
+module
+
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
+public import Mettapedia.Machines.ReadOnlyQuery.RecordedReplay
 
 /-!
 # Importing a read-certified query entry
@@ -8,6 +10,8 @@ An external entry gains historical provenance by checking its full observation
 against the program identified by the supplied authority and the recorded
 snapshot. The result is a captured entry for the existing reuse interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

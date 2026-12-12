@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWMaterialLiftCoherence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWReadout
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWMaterialLiftCoherence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWReadout
 
 /-!
 # Generated W enclosure decoding and actual upper material formation
@@ -11,6 +13,9 @@ future tree. Material observations commute through that decoder and the
 constructed upper/lower W comparison; the enclosure's receipt-only graph
 is not confused with the declared material body reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

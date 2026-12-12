@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationSourceResumes
-import Mathlib.Data.List.Sigma
-import Init.Data.Nat.ToString
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSourceResumes
+public import Mathlib.Data.List.Sigma
+public import Init.Data.Nat.ToString
 
 /-! # Source-only coverage of every generated traversal table
 
@@ -9,6 +11,9 @@ may themselves contain underscores. The suffix recovers the stage, and
 cancellation then recovers the entire guest label. Consequently every return
 catalogue key is unique in a validated presentation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax

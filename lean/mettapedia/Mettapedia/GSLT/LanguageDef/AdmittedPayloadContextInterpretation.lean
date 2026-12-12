@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedSourceCasePremises
-import Mettapedia.Logic.HOL.IndexedContainerPayloadContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedSourceCasePremises
+public import Mettapedia.Logic.HOL.IndexedContainerPayloadContexts
+
+@[expose] public section
 
 /-!
 # Payload contexts from the actual scoped constructor cases
@@ -33,7 +37,7 @@ variable {I : Interface.{u}} {source : PositiveInductiveBlock.Registry} {paramet
     (bottomCode : Term Const Γ space) (predicate : Term Const Γ (space ⇒ .prop))
     (assumptions : List (Formula Const Γ))
 
-private theorem comp_assoc {Ω Φ : Ctx Base}
+theorem comp_assoc {Ω Φ : Ctx Base}
     (last : Subst Const Ω Ξ) (middle : Subst Const Φ Ω) (first : Subst Const Γ Φ) :
     @Eq (Subst Const Γ Ξ) (Subst.comp last (Subst.comp middle first))
       (Subst.comp (Subst.comp last middle) first) := by
@@ -92,3 +96,5 @@ theorem scopedSourcePayloadRealizer_free
 #print axioms scopedSourcePayloadRealizer_free
 
 end Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
+
+end

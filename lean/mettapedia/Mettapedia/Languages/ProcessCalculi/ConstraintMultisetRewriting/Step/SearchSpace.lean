@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
-import Mathlib.Data.Set.Card
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
+public import Mathlib.Data.Set.Card
 
 /-!
 # Search spaces and the soundness of bounded search
@@ -37,6 +39,8 @@ unexplored state is `unknown`, and a state with budget left is the choice of its
   unbounded semantics (`refuted_sound`); a commit is sound at every status (`commit_sound`); a
   definite readout never changes with more budget (`verdict_run_eq_of_le`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ContinuingRevision
-import Mathlib.Data.Nat.BitIndices
+module
+
+public import Mettapedia.CognitiveArchitecture.ContinuingRevision
+public import Mathlib.Data.Nat.BitIndices
 
 /-! # A changing electorate at the Transform step
 
@@ -9,6 +11,9 @@ incoming member's endorsement. A member can resign on its own signature.
 A vacant institution needs a separate founding rule. Signatures are ground
 rows supplied by an authorized issuer and tied to the exact charter version.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.CharterRevision
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -152,20 +157,20 @@ theorem ledger {s t : Conf} {log} (run : History s log t) (e : Nat) (c : Charter
 
 namespace Controls
 
-private def both : Charter := ⟨0,3⟩
-private def solo : Charter := ⟨0,1⟩
-private def exitMotion := Motion.resign 1
-private def rejoin := Motion.amend both
-private def leaveVote : Occ := (ballot exitMotion 1 (both.key 0) (solo.key 1),0)
-private def returnVote (p : Nat) : Occ := (ballot rejoin p (solo.key 1) (both.key 2),0)
-private def debt : Occ := (promise 1 4,25)
-private def before : Conf := ⟨[],{(purpose (both.key 0),0),leaveVote,returnVote 0,returnVote 1,debt}⟩
-private def leaving : Selection Occ := ⟨[(purpose (both.key 0),0),leaveVote],[],
+def both : Charter := ⟨0,3⟩
+def solo : Charter := ⟨0,1⟩
+def exitMotion := Motion.resign 1
+def rejoin := Motion.amend both
+def leaveVote : Occ := (ballot exitMotion 1 (both.key 0) (solo.key 1),0)
+def returnVote (p : Nat) : Occ := (ballot rejoin p (solo.key 1) (both.key 2),0)
+def debt : Occ := (promise 1 4,25)
+def before : Conf := ⟨[],{(purpose (both.key 0),0),leaveVote,returnVote 0,returnVote 1,debt}⟩
+def leaving : Selection Occ := ⟨[(purpose (both.key 0),0),leaveVote],[],
   [(purpose (solo.key 1),0),(receipt exitMotion (both.key 0) (solo.key 1),0)]⟩
-private def left := leaving.result Prod.fst (ballotRule 0 both exitMotion) before
-private def joining : Selection Occ := ⟨[(purpose (solo.key 1),0),returnVote 0,returnVote 1],[],
+def left := leaving.result Prod.fst (ballotRule 0 both exitMotion) before
+def joining : Selection Occ := ⟨[(purpose (solo.key 1),0),returnVote 0,returnVote 1],[],
   [(purpose (both.key 2),0),(receipt rejoin (solo.key 1) (both.key 2),0)]⟩
-private def restored := joining.result Prod.fst (ballotRule 1 solo rejoin) left
+def restored := joining.result Prod.fst (ballotRule 1 solo rejoin) left
 
 theorem exit_and_readmission :
     History before [(0,both,exitMotion),(1,solo,rejoin)] restored ∧

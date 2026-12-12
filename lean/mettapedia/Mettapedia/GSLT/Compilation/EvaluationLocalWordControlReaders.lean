@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordPlanKeys
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPlanKeys
 
 /-! # Exhaustive readers of six native control states
 
@@ -7,6 +9,9 @@ template. For each of the six states below the complete emitted program
 has a fixed list of possible reader instructions. The two published
 states have no readers. Frame visits use their separate constructor table.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.ControlReaders
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -64,7 +69,7 @@ theorem instruction {c : Cmd} {rs out} (step : Instruction c.syntax rs out) :
   obtain rfl := Option.some.inj (read.symm.trans same)
   exact rest
 
-private def mayMatch (tag : String) : Atom → Bool
+def mayMatch (tag : String) : Atom → Bool
   | .expression (.symbol k :: _) => k == tag
   | _ => true
 

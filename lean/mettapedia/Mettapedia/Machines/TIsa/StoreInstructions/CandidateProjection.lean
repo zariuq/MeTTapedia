@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPlan
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPlan
 
 /-!
 # A packed projection at the pattern's observation demand
@@ -9,6 +11,9 @@ shape. Tags, presence, and term codes are separate observations.
 The row directory is indexed by occurrence ordinal, so equal values
 do not erase distinct occurrence identities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -123,7 +128,7 @@ theorem selected_projection (tags : Codes (Option (MatchPlan.Symbol σ))) (codes
 
 namespace Examples
 
-private abbrev atoms : LPSignature where
+abbrev atoms : LPSignature where
   constants := Unit
   vars := Unit
   relationSymbols := Empty
@@ -131,9 +136,9 @@ private abbrev atoms : LPSignature where
   functionSymbols := Empty
   functionArity := fun _ => 0
 
-private def value : GroundTerm atoms := .const ()
+def value : GroundTerm atoms := .const ()
 
-private def atomCodes : Codes (GroundTerm atoms) where
+def atomCodes : Codes (GroundTerm atoms) where
   encode := fun _ => some 0
   decode := fun w => if w = 0 then some value else none
   reads := by
@@ -144,12 +149,12 @@ private def atomCodes : Codes (GroundTerm atoms) where
     | const c => cases c; decide +kernel
     | app f _ => cases f
 
-private def headCode : Option (MatchPlan.Symbol atoms) → Word
+def headCode : Option (MatchPlan.Symbol atoms) → Word
   | none => 0
   | some (.inl _) => 1
   | some (.inr f) => nomatch f
 
-private def tags : Codes (Option (MatchPlan.Symbol atoms)) where
+def tags : Codes (Option (MatchPlan.Symbol atoms)) where
   encode := some ∘ headCode
   decode := fun w => if w = 0 then some none else if w = 1 then some (some (.inl ())) else none
   reads := by
@@ -163,7 +168,7 @@ private def tags : Codes (Option (MatchPlan.Symbol atoms)) where
       | inl c => cases c; decide +kernel
       | inr f => cases f
 
-private def tests : List (Test atoms) :=
+def tests : List (Test atoms) :=
   [.shape [] (.inl ()), .shape [] (.inl ()), .bind [] (), .bind [0] ()]
 
 theorem repeat_test_reuses_column :
@@ -172,7 +177,7 @@ theorem repeat_test_reuses_column :
 theorem present_zero_is_not_absent :
     project tags atomCodes tests value = some #[1, 1, 0, 0, 0] := by decide +kernel
 
-private def duplicates : Derivation.Store (GroundTerm atoms) := ⟨[(2, value), (9, value)], 10⟩
+def duplicates : Derivation.Store (GroundTerm atoms) := ⟨[(2, value), (9, value)], 10⟩
 
 theorem equal_projections_keep_occurrence_ordinals :
     ((PackedOccurrences.pack atomCodes duplicates).bind (prepare tags atomCodes tests)).map Array.size = some 2 := by

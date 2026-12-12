@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.CousineauDowek
+module
+
+public import Mettapedia.GSLT.Dedukti.CousineauDowek
 
 /-!
 # The Cousineau–Dowek embedding as a map of theories
@@ -44,6 +46,8 @@ The translation is a map of theories (`cdRunMap`) that
 So soundness of the embedding is hosting at the level of conversion, and a
 simulation, not hosting, at the level of single steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

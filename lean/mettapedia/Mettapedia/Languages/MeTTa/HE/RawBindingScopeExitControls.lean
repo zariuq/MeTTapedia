@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
 
 /-!
 # Scope exit controls
@@ -9,21 +11,24 @@ Detachment order can change a later read even when the delivered term is
 literally identical.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit.Controls
 
 open Spec.Eval.Entry (Value)
 
-private def live (name : String) : Bool := name == "keep"
-private def held : Value := .expression .held [.symbol "Value"]
-private def before : Frame :=
+def live (name : String) : Bool := name == "keep"
+def held : Value := .expression .held [.symbol "Value"]
+def before : Frame :=
   [⟨["old", "keep"], "old", none⟩, ⟨["temporary"], "temporary", some held⟩]
-private def priority : List String := ["old", "keep", "temporary"]
-private def order : Schedule := ⟨priority, [⟨"old", priority⟩, ⟨"temporary", priority⟩]⟩
-private def incoming : Value := .expression .held [.symbol "Result", .var "old", .var "temporary", .var "keep"]
-private def delivered : Value := .expression .held [.symbol "Result", .var "keep", held, .var "keep"]
-private def after : Frame := [⟨["keep"], "keep", none⟩]
+def priority : List String := ["old", "keep", "temporary"]
+def order : Schedule := ⟨priority, [⟨"old", priority⟩, ⟨"temporary", priority⟩]⟩
+def incoming : Value := .expression .held [.symbol "Result", .var "old", .var "temporary", .var "keep"]
+def delivered : Value := .expression .held [.symbol "Result", .var "keep", held, .var "keep"]
+def after : Frame := [⟨["keep"], "keep", none⟩]
 
 theorem exposing_locals_reselects_the_alias_without_reopening_its_parent :
     Exits before live order incoming delivered after := by
@@ -34,7 +39,7 @@ theorem the_parent_has_exactly_its_visible_members :
     ∀ name, name ∈ names after ↔ name ∈ names before ∧ live name = true :=
   exposing_locals_reselects_the_alias_without_reopening_its_parent.visible_members (by decide +kernel)
 
-private def missingRemoval : Schedule := ⟨priority, [⟨"old", priority⟩]⟩
+def missingRemoval : Schedule := ⟨priority, [⟨"old", priority⟩]⟩
 
 theorem skipping_one_departing_name_is_not_a_completed_exit :
     ¬ ∃ out kept, Exits before live missingRemoval incoming out kept := by
@@ -44,11 +49,11 @@ theorem skipping_one_departing_name_is_not_a_completed_exit :
   rw [incomplete] at checked
   cases checked
 
-private def multi : Frame := [⟨["old", "left", "right"], "old", none⟩]
-private def both (name : String) : Bool := name != "old"
-private def leftFirst : List String := ["old", "left", "right"]
-private def rightFirst : List String := ["old", "right", "left"]
-private def removeOld (names : List String) : Schedule := ⟨names, [⟨"old", names⟩]⟩
+def multi : Frame := [⟨["old", "left", "right"], "old", none⟩]
+def both (name : String) : Bool := name != "old"
+def leftFirst : List String := ["old", "left", "right"]
+def rightFirst : List String := ["old", "right", "left"]
+def removeOld (names : List String) : Schedule := ⟨names, [⟨"old", names⟩]⟩
 
 theorem two_eligible_surviving_aliases_are_not_a_single_spelling :
     Exits multi both (removeOld leftFirst) (.var "old") (.var "left")
@@ -61,15 +66,15 @@ theorem two_eligible_surviving_aliases_are_not_a_single_spelling :
   · cbv
   · simpa only [Value.erase] using (show OSLFCore.Atom.var "left" ≠ OSLFCore.Atom.var "right" by decide +kernel)
 
-private def waiting : Value := .expression .held [.symbol "Wrap", .var "a"]
-private def rewritten : Value := .expression .active [.symbol "Wrap", .symbol "Found"]
-private def mixed : Frame :=
+def waiting : Value := .expression .held [.symbol "Wrap", .var "a"]
+def rewritten : Value := .expression .active [.symbol "Wrap", .symbol "Found"]
+def mixed : Frame :=
   [⟨["keep"], "keep", some waiting⟩, ⟨["a", "b"], "a", some (.symbol "Found")⟩]
-private def closes (first second : String) : Schedule :=
+def closes (first second : String) : Schedule :=
   let all := ["keep", "a", "b"]
   ⟨all, [⟨first, all⟩, ⟨second, all⟩]⟩
-private def firstAfter : Frame := [⟨["keep"], "keep", some waiting⟩]
-private def secondAfter : Frame := [⟨["keep"], "keep", some rewritten⟩]
+def firstAfter : Frame := [⟨["keep"], "keep", some waiting⟩]
+def secondAfter : Frame := [⟨["keep"], "keep", some rewritten⟩]
 
 /-- Both executions return `$keep` unchanged. The first deposits `Found`
 under `$b` and the second under `$a`. Only the second revises `$keep`'s
@@ -91,12 +96,12 @@ theorem the_legal_schedule_has_a_source_run :
     simp only [closes, List.mem_cons, List.not_mem_nil, or_false] at present
     rcases present with rfl | rfl <;> exact member
 
-private def linkedNames : Frame := [⟨["exiting","retained"],"exiting",none⟩]
-private def retainedName : Frame := [⟨["retained"],"retained",none⟩]
-private def heldName (name : String) : Value := .expression .held [.symbol "Reply",.var name]
-private def firstExit : Schedule := ⟨["exiting","retained"],[⟨"exiting",["retained"]⟩]⟩
-private def lastExit : Schedule := ⟨["retained"],[⟨"retained",[]⟩]⟩
-private def oneExit : Schedule := ⟨["exiting","retained"],[⟨"exiting",["retained"]⟩,⟨"retained",[]⟩]⟩
+def linkedNames : Frame := [⟨["exiting","retained"],"exiting",none⟩]
+def retainedName : Frame := [⟨["retained"],"retained",none⟩]
+def heldName (name : String) : Value := .expression .held [.symbol "Reply",.var name]
+def firstExit : Schedule := ⟨["exiting","retained"],[⟨"exiting",["retained"]⟩]⟩
+def lastExit : Schedule := ⟨["retained"],[⟨"retained",[]⟩]⟩
+def oneExit : Schedule := ⟨["exiting","retained"],[⟨"exiting",["retained"]⟩,⟨"retained",[]⟩]⟩
 
 /-- Both routes discard the same names, but the intermediate handler
 can select an alias that is no longer available at the outer handler. -/

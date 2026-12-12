@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLExtensionalConservativity
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLExtensionalConservativity
 
 /-!
 # Native applications of the extensional HOL declarations
@@ -9,6 +11,9 @@ explicit proof arguments.  The result is a proof inhabitant of native
 Leibniz equality; no conversion rule or meta-level implication is used to
 manufacture the conclusion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.NullaryGuards
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.NullaryGuards
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

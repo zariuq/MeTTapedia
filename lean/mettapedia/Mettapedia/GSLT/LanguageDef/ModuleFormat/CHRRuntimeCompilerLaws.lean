@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompiler
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgramCodecLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompiler
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgramCodecLaws
 
 /-! Boundary laws of the CHR package provider: the program payload is
 transported exactly, and the occurrence transformation it asks for leaves
 the declared constraints of the Space equal, as a multiset, to the final
 CHR store. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

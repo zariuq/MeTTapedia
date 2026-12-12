@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
 
 /-!
 # Executing a source application with prescribed physical premise reads
@@ -8,6 +10,9 @@ selected firing witnesses and the supplied ordered read list. No distinctness
 condition is imposed on reads. The same physical protected occurrence may
 therefore serve several equal-judgment premise ports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

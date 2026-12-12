@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemTermLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemTermLanguageDef
 
 /-!
 # Exact execution of the authored Skolem term substrate
@@ -9,6 +11,9 @@ source-term translation has exactly one authored `LanguageDef` reduct.  The
 relation below does not call the rewrite engine; the execution theorem is the
 bridge between the two independently defined authorities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

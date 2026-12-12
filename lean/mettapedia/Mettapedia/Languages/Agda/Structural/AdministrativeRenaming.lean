@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
 
 /-!
 # Renaming of administrative static derivations
@@ -7,6 +9,9 @@ The prior twenty-four cases use their checked algebra. The twelve new cases
 transform all recursive children into the enlarged family, keeping equality
 at its left substituted type and retaining every conversion premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

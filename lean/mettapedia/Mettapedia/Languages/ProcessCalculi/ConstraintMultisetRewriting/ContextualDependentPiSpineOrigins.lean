@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineVariables
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineVariables
 
 /-!
 # Outer and rigid-variable origins in a dependent Pi spine
@@ -8,6 +10,9 @@ introduced by the telescope. The origin equivalence is computed from the
 actual spine. Reindexing preserves the local origins and their declaration
 types, while outer variables follow the supplied substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +27,7 @@ open TypedContextual.QuotientComprehensionSyntax
 
 variable {Head : Type} {rules : Rules Head}
 
-private def moveFirst {n : Nat} (Tail : Type) : (Fin n ⊕ (Unit ⊕ Tail)) ≃ (Fin (n + 1) ⊕ Tail) where
+def moveFirst {n : Nat} (Tail : Type) : (Fin n ⊕ (Unit ⊕ Tail)) ≃ (Fin (n + 1) ⊕ Tail) where
   toFun
     | .inl index => .inl index.succ
     | .inr (.inl _) => .inl 0

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeak
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeak
 
 /-!
 # The weak determinate fragment: internal firings are inert
@@ -23,6 +25,8 @@ The controls are in `RaceWeakControls`: a program of the fragment whose internal
 weakly bisimilar configurations that are not bisimilar (`Inert.inert_control`), and the private-token
 race pair, which leaves the fragment because its internal firings race (`Private.not_fragment`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

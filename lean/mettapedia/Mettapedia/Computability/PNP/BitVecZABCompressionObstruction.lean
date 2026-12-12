@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
-import Mettapedia.Computability.PNP.ExactZABTargetInterface
-import Mettapedia.Computability.PNP.BitVecZABERMInterface
-import Init.Omega
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+public import Mettapedia.Computability.PNP.ExactZABTargetInterface
+public import Mettapedia.Computability.PNP.BitVecZABERMInterface
+public import Init.Omega
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP crux: bit-valued exact `(z, a, b)` routes still face truth-table explosion
@@ -17,6 +19,8 @@ This file records two concrete consequences:
 * therefore any exact `(z, a, b)` route using only the linear budget
   `r + 2k + 1` cannot realize the full exact rule class once `r + 2k ≥ 2`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

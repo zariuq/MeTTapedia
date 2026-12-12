@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
 
 /-!
 # Programs a user writes, elaborated by value, against the run theorems' hypotheses
@@ -15,6 +17,8 @@ A call through a function variable, `($f …)`, has an elaboration clause of its
 is not a symbol); programs whose text contains one (such as `map` applying a received function, or
 `twice`) are not among these examples.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

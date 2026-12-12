@@ -1,5 +1,12 @@
-import MeTTailCore
-import Mettapedia.Languages.MinskyLite.LanguageDef
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.MinskyLite.LanguageDef
+public meta import Mettapedia.Languages.MinskyLite.LanguageDef
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MinskyLite.LookupPlan
 
@@ -7,7 +14,7 @@ open MeTTailCore.MeTTaIL.LookupPlan
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.MinskyLite.LanguageDef
 
-private def hasLookupPremises : Bool :=
+def hasLookupPremises : Bool :=
   minskyLite.rewrites.any (fun rw =>
     rw.premises.any (fun
       | .relationQuery _ _ => true

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native.Derivation
+module
+
+public import Mettapedia.Languages.SUMO.Native.Derivation
 
 /-!
 # Soundness of native SUMO derivations
@@ -8,6 +10,8 @@ world-indexed semantics.  The theorem covers arbitrary term heads, formula
 arguments, ordinary quantification, exact-row quantification, and Leibniz
 equality.  Ontology-specific and modal doctrines remain separate extensions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocation
 
 /-!
 # Retained finite service runs of the core rho allocator
@@ -13,6 +15,9 @@ The theorem constructs executions of the existing core reduction relation.
 It does not assert that every target schedule selects this request order or
 that an observer cannot interfere with the server's channels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

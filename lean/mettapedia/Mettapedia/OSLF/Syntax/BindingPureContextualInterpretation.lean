@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingCloneFoldSubstitution
-import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
+module
+
+public import Mettapedia.OSLF.Syntax.BindingCloneFoldSubstitution
+public import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
 
 /-!
 # Pure schemas at arbitrary semantic environments
@@ -12,6 +14,8 @@ available, but cannot affect an embedded term without metavariables.
 The argument proof retains every declared binding prefix and uses the actual
 semantic lift of the supplied environment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

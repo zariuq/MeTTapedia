@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.LoopConjectureScrutability
+module
+
+public import Mettapedia.KR.ConceptOntology.LoopConjectureScrutability
 
 /-!
 # Construction Base
@@ -19,6 +21,8 @@ reframing layer:
 On the credal side, `thatsAllConcept` and `openWorldConcept` repackage the
 already-proved lower/upper concept-family gap and its envelope-width theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

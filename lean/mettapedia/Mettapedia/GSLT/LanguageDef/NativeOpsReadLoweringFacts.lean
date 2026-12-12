@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReadFragments
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReadFragments
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarProfiles
 
 /-!
 # Actual read lowering and declared field types
@@ -9,6 +11,8 @@ operand order, guards and private result. Declared field lists supply result
 tags; a nominal record tag alone does not. These facts grant neither missing
 cell contents nor arbitrary allocator or call behavior.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

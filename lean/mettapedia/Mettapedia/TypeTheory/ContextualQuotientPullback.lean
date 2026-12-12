@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualImageFactorization
+module
+
+public import Mettapedia.TypeTheory.ContextualImageFactorization
 
 /-!
 # Effective quotient projections remain effective after pullback
@@ -9,6 +11,8 @@ class, not a selected occurrence. The compatibility proof identifies all
 possible receipts of that argument. The resulting factor has exact beta
 and uniqueness laws, so pointwise surjectivity is not the only evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +28,7 @@ variable {Z : D ⥤ Type z} (change : NaturalHom Z (quotient operation))
 abbrev source := pullback (projection operation) change
 abbrev onto := pullbackSecond (projection operation) change
 
-private theorem evidenceFunction_heq {Q : Type v} {X : Type z} {Y : Type t}
+theorem evidenceFunction_heq {Q : Type v} {X : Type z} {Y : Type t}
     (reading : X → Q) {first second : Q} (same : first = second)
     (left : ∀ value, first = reading value → Y) (right : ∀ value, second = reading value → Y)
     (pointwise : ∀ value available other, left value available = right value other) : HEq left right := by

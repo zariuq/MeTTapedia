@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type
 
 /-!
 # Named runtime refinements of the published spec type layer
@@ -18,6 +20,9 @@ is stated first; R1 uses the observation language introduced at the end.
 The refined argument check below compares every position with an actual type,
 including the positions that the core admits by kind.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
 
@@ -514,7 +519,7 @@ end
 
 /-! ## R1 boundary examples -/
 
-private def r1Space : Space :=
+def r1Space : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "f",
       .expression [.symbol "->", .symbol "A", .symbol "B"]],
@@ -626,13 +631,13 @@ theorem r1_nullary_f_does_not_infer_B :
 
 /-! ## Parametric R1 canaries -/
 
-private def r1ParametricSpace : Space :=
+def r1ParametricSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "id",
       .expression [.symbol "->", .var "t", .var "t"]],
     .expression [.symbol ":", .symbol "a", .symbol "A"]]
 
-private def r1TBinding : Bindings :=
+def r1TBinding : Bindings :=
   Bindings.empty.assign "t" (.symbol "A")
 
 private theorem r1TBinding_satisfied_iff (valuation : String → Atom) :
@@ -754,12 +759,12 @@ private def r1IdOperatorPackage : RuntimeTypePackage :=
 private def r1AArgumentPackage : RuntimeTypePackage :=
   RuntimeTypePackage.published (.symbol "A")
 
-private def r1ATheory : RuntimeTypeTheory where
+def r1ATheory : RuntimeTypeTheory where
   Holds := fun valuation => valuation "t" = .symbol "A"
   satisfiable :=
     ⟨fun name => if name = "t" then .symbol "A" else .var name, by simp⟩
 
-private def r1IdResultPackage : RuntimeTypePackage :=
+def r1IdResultPackage : RuntimeTypePackage :=
   ⟨r1ATheory, .var "t"⟩
 
 private theorem r1_id_operator_package_evidence :
@@ -820,7 +825,7 @@ theorem r1_id_a_constraint_package_rejects_B :
     exact hmodel
   · rfl
 
-private def r1TBindingB : Bindings :=
+def r1TBindingB : Bindings :=
   Bindings.empty.assign "t" (.symbol "B")
 
 private theorem r1TBindingB_satisfied_iff (valuation : String → Atom) :
@@ -874,21 +879,21 @@ theorem r1_observation_not_match_invariant_canary :
 
 /-! ## Runtime-applicability strictness canaries -/
 
-private def runtimeApplicabilitySpace : Space :=
+def runtimeApplicabilitySpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "xs",
       .expression [.symbol "List", .symbol "Number"]]]
 
-private def runtimeListExpected : Atom :=
+def runtimeListExpected : Atom :=
   .expression [.symbol "List", Atom.undefinedType]
 
 private def runtimeListActual : Atom :=
   .expression [.symbol "List", .symbol "Number"]
 
-private def runtimeFunctionType : Atom :=
+def runtimeFunctionType : Atom :=
   .expression [.symbol "->", runtimeListExpected, .symbol "R"]
 
-private def runtimeCall : Atom :=
+def runtimeCall : Atom :=
   .expression [.symbol "accept-list", .symbol "xs"]
 
 private theorem runtime_xs_type :

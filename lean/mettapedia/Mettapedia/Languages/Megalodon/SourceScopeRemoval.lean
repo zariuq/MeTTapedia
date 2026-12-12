@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.SourceScopeInvariant
+module
+
+public import Mettapedia.Languages.Megalodon.SourceScopeInvariant
 
 /-! # Scope and protected polymorphic regions through unused-binder removal -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

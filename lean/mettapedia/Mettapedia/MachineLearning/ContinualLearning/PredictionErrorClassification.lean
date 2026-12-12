@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Prediction-error classification and its no-forgetting boundary
@@ -25,6 +27,8 @@ The results concern exact modular function updates.  They do not establish
 the source's Gaussian-process approximation, empirical accuracy, or
 generalization from class training data to unseen inputs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SemanticService
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticService
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Megalodon native proof objects at the checker boundary
@@ -17,6 +19,9 @@ resource failures are not convertible.
 Formerly `Mettapedia.Languages.Megalodon.NIKNativeProof`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.Megalodon.NIKNativeProof`; it is now `Mettapedia.Languages.Megalodon.IntrinsicProofChecker`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentFiring
-import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentFiring
+public import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
 
 /-!
 # Complete sorted AC1 frame and observer controls
@@ -10,6 +12,8 @@ exists. A proper Cut has equal source classes with two unequal ordered ask
 targets; actual IPO steps retain both matches and origins. Get keeps its
 selected coordinate and nullary ask keeps its genuine fresh bundle sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionVisitCost
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundProviderBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionVisitCost
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundProviderBoundary
 
 /-! # A successful physical count is not evidence that an add committed
 Reuse the checked projection. A refused single-operation callback may leave
 even the projection's physical contents unusable. Its observer must fall
 back to the independently authoritative state. This is not a transaction
 implementation for writes to the authoritative space. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedProjectionVisit
 open NativeProviderContracts.ProjectionMove
 open ProjectionMoveCost (Op run step tariff)

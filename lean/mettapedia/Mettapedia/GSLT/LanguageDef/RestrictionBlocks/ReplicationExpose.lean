@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlign
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlign
 
 /-!
 # Exposing a redex in an unfolding of the canonical form
@@ -26,6 +28,9 @@ Each part costs at most a ceiling on the heights of the replicated components, t
 canonical forms (`weight`): a copy group holds only lower replicated components, and unfolding it is paid by the
 parts and anchors it holds (`step_weights`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

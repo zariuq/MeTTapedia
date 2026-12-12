@@ -1,13 +1,15 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
-import Mettapedia.Combinatorics.Matching.GHZ.SingleFlip
-import Mettapedia.Combinatorics.Matching.GHZ.Degenerate
-import Mettapedia.Combinatorics.Matching.GHZ.StarStructure
-import Mettapedia.Combinatorics.Matching.GHZ.MinimalSupport
-import Mettapedia.Combinatorics.Matching.GHZ.LiveDegree
-import Mettapedia.Combinatorics.Matching.GHZ.Separation
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
+public import Mettapedia.Combinatorics.Matching.GHZ.SingleFlip
+public import Mettapedia.Combinatorics.Matching.GHZ.Degenerate
+public import Mettapedia.Combinatorics.Matching.GHZ.StarStructure
+public import Mettapedia.Combinatorics.Matching.GHZ.MinimalSupport
+public import Mettapedia.Combinatorics.Matching.GHZ.LiveDegree
+public import Mettapedia.Combinatorics.Matching.GHZ.Separation
 
 /-!
 # The hard case, with its hypotheses discharged
@@ -22,6 +24,8 @@ rather than assumed: diagonality of the named blocks from the vanishing constant
 the certificate from minimality.  What comes out is a colouring that pins the named partner
 of every live row of the extra block.
 -/
+
+@[expose] public section
 
 namespace GHZ.HardCase
 

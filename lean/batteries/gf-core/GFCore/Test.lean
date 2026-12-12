@@ -3,11 +3,18 @@
 
 Verifies JSON round-trip, check, and erase on a tiny grammar fragment.
 -/
+module
 
-import GFCore.Syntax
-import GFCore.Json
-import GFCore.Check
-import GFCore.Export
+public import GFCore.Syntax
+public meta import GFCore.Syntax
+public import GFCore.Json
+public meta import GFCore.Json
+public import GFCore.Check
+public meta import GFCore.Check
+public import GFCore.Export
+public meta import GFCore.Export
+
+@[expose] public section
 
 open GFCore
 

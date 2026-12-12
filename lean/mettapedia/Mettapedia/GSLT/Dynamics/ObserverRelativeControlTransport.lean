@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ObservationTransport
-import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationTransport
+public import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
 
 /-!
 # Observer-relative control transport along event maps
@@ -15,6 +17,9 @@ An admitted source transformation maps to an admitted target transformation
 with its complete removal ledger.  Exact occurrence identity is deliberately
 separate: it pulls back precisely when the event map is injective.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

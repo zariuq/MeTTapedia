@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingBridge
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingBridge
 
 /-!
 # Tiny Exactness Theorems for Abstract Belief Propagation
@@ -11,6 +13,8 @@ The first result is the minimal nontrivial case: a three-node factor-graph tree
 the neutral message state, the BP message `f -> v` agrees exactly with
 eliminating `u` from the factor by VE.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

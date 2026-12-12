@@ -1,6 +1,11 @@
-import Mettapedia.Protocols.Nostr.Paging
-import Mettapedia.Protocols.Nostr.Filter
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.Protocols.Nostr.Paging
+import all Mettapedia.Protocols.Nostr.Paging
+public import Mettapedia.Protocols.Nostr.Filter
+import all Mettapedia.Protocols.Nostr.Filter
+public import Mathlib.Logic.Function.Basic
+import all Mathlib.Data.List.Nodup
 
 /-!
 # Resynchronising by state token, and paging by identifier
@@ -57,6 +62,9 @@ Not modelled: records changed during a client's paging, ids deleted between
 pages (XEP-0059 §2.4), flags as values of their own, and the cost of keeping
 history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

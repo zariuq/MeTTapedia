@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
 
 /-!
 # Contextual Data over the selected language region
@@ -15,6 +17,9 @@ indices, their types, object shape, canonical binder metadata, and scope by
 construction.  This is the formal contextual-data boundary behind contextual boxes;
 evaluation or admission authority is deliberately not manufactured here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

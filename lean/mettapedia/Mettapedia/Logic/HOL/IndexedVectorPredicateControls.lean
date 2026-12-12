@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedVectorPredicate
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPredicate
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
 
 /-!
 # Nonconstant models and separating controls for indexed membership
@@ -9,6 +11,9 @@ The derived induction program proves length and element-admissibility
 invariants of the actual HOL least predicate. Incorrect indices and forbidden
 heads are consequently refuted, including empty element predicates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

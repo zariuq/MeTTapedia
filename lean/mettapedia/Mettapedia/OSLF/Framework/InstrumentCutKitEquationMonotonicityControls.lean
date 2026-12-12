@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitEquationMonotonicity
-import Mettapedia.OSLF.Framework.InstrumentCutKitEquationControls
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitEquationMonotonicity
+public import Mettapedia.OSLF.Framework.InstrumentCutKitEquationControls
 
 /-!
 # Binary firing, complete old targets and a genuinely new quotient label
@@ -10,6 +12,8 @@ actual Ask label recovers the same complete quotient target in the old kit.
 The expansion also admits a nullary leaf Ask with a real firing; that whole
 label has no preimage in the smaller category, even modulo padding equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

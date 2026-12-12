@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleStagePoints
-import Mettapedia.OSLF.Syntax.BoundPrefixProjection
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleStagePoints
+public import Mettapedia.OSLF.Syntax.BoundPrefixProjection
 
 /-!
 # Rule occurrences commute with actual contextual substitutions
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Syntax.BoundPrefixProjection
 Substituting each complete declared body beneath its dependency prefix agrees
 with evaluating the original occurrence through its actual context arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +36,7 @@ section Generic
 variable {D : Type u} [Category.{v} D] [CartesianMonoidalCategory D]
 variable (M : Model S D)
 
-private abbrev joinedEnv {W : D} {bs Γ : Ctx S}
+abbrev joinedEnv {W : D} {bs Γ : Ctx S}
     (arguments : M.Env W bs) (ambient : M.Env W Γ) : M.Env W (bs ++ Γ) :=
   SemanticContextualMetavariables.joinEnvironment
     (F := fun _ s => W ⟶ M.sort s) (Δ := []) arguments ambient

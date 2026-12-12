@@ -1,6 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralIf
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
+module
 
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralIf
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralIf
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
+import all Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Constructed mixed execution of typed HE source regions
 
@@ -20,6 +28,9 @@ operands are leaves, and literal-Boolean conditionals at closed expected
 types. Open typed calls remain canonical: written-range equality is not a
 substitution-transport certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,7 +75,7 @@ structure Compiled (space : Space) (dispatch : GroundedDispatch) (request : Requ
   plan : Plan
   sound : plan.execute (canonical space dispatch) = canonical space dispatch request
 
-private def plainReply : Atom → Bool
+def plainReply : Atom → Bool
   | .expression [.symbol "function", _] => false
   | _ => true
 
@@ -86,7 +97,7 @@ private theorem leafFields {space : Space} : ∀ params args,
       exact .cons ⟨h.1.2, HEConstructorAdmission.checkOnce_sound h.1.1⟩
         (leafFields params args h.2)
 
-private def callGuard (space : Space) (dispatch : GroundedDispatch) (head : String)
+def callGuard (space : Space) (dispatch : GroundedDispatch) (head : String)
     (params args : List Atom) (range expected : Atom) (bindings : Bindings) (fuel : Nat) : Prop :=
   getAtomTypes space (.symbol head) = [arrowType params range] ∧
   atomVariables (arrowType params range) = [] ∧ head ≠ "Empty" ∧ head ≠ "Error" ∧
@@ -98,7 +109,7 @@ private def callGuard (space : Space) (dispatch : GroundedDispatch) (head : Stri
   checkIfFunctionTypeIsApplicable (.expression (.symbol head :: args))
     (arrowType params range) expected space bindings (fuel + 2) = .inr [bindings]
 
-private instance (space : Space) (dispatch : GroundedDispatch) (head : String)
+instance (space : Space) (dispatch : GroundedDispatch) (head : String)
     (params args : List Atom) (range expected : Atom) (bindings : Bindings) (fuel : Nat) :
     Decidable (callGuard space dispatch head params args range expected bindings fuel) := by
   unfold callGuard
@@ -106,7 +117,7 @@ private instance (space : Space) (dispatch : GroundedDispatch) (head : String)
 
 /-- The source guard derives operand interpretation from checked leaf syntax;
 the remaining source operation is query plus ordinary return. -/
-private theorem guardedCall {space : Space} {dispatch : GroundedDispatch} {head : String}
+theorem guardedCall {space : Space} {dispatch : GroundedDispatch} {head : String}
     {params args : List Atom} {range expected : Atom} {bindings : Bindings} {fuel : Nat}
     {live : List Atom}
     (guard : callGuard space dispatch head params args range expected bindings fuel)
@@ -170,7 +181,7 @@ def compileCall (space : Space) (dispatch : GroundedDispatch) (head : String)
     else none
   else none
 
-private def ifGuard (space : Space) (dispatch : GroundedDispatch) (name : String) (truth : Bool)
+def ifGuard (space : Space) (dispatch : GroundedDispatch) (name : String) (truth : Bool)
     (chosen other expected : Atom) (bindings : Bindings) (fuel : Nat) : Prop :=
   getAtomTypes space (.symbol "if") = [ifArrow name] ∧
   dispatch.isExecutable (.symbol "if") = false ∧
@@ -181,7 +192,7 @@ private def ifGuard (space : Space) (dispatch : GroundedDispatch) (name : String
   HEConstructorAdmission.checkOnce space Atom.atomType other = true ∧
   bindings.lookup name = none ∧ bindings.equalities = [] ∧ 9 ≤ fuel
 
-private instance (space : Space) (dispatch : GroundedDispatch) (name : String) (truth : Bool)
+instance (space : Space) (dispatch : GroundedDispatch) (name : String) (truth : Bool)
     (chosen other expected : Atom) (bindings : Bindings) (fuel : Nat) :
     Decidable (ifGuard space dispatch name truth chosen other expected bindings fuel) := by
   unfold ifGuard

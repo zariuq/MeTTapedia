@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpine
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCompilerReadbackControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredPresentationControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoQuotedCompilerObserverControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpine
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCompilerReadbackControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredPresentationControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoQuotedCompilerObserverControls
 
 /-!
 # A returned function, a blocked reference and a repeated-definition loop
@@ -13,6 +15,9 @@ being a value, and a retained self-application definition repeatedly fetches
 and calls. Their core-rho runs follow from actual operational correspondence,
 without unfolding an unbounded interpreter inside a proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

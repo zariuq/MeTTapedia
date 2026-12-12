@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReachedRawTypeCycle
-import Mettapedia.Languages.MeTTa.HE.RawSingletonCast
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReachedRawTypeCycle
+public import Mettapedia.Languages.MeTTa.HE.RawSingletonCast
+
+@[expose] public section
 
 /-!
 # From the cyclic applicability frame to the reached operand demands
@@ -29,17 +33,17 @@ open Spec.Match.Merge
 open RawBindingScopeExit (Exits graph)
 
 private abbrev matcher := equalityGroundedSemantic
-private abbrev selectedArrow := HEReachedRawTypeCycle.arrow
+abbrev selectedArrow := HEReachedRawTypeCycle.arrow
 
-private def f (name : String) := unary "F" (.var name)
-private def g (name : String) := unary "G" (.var name)
+def f (name : String) := unary "F" (.var name)
+def g (name : String) := unary "G" (.var name)
 
 def copiedArrow : Atom := .expression
   [.symbol "->", pair (.var "hx") (.var "hy"), pair (.var "hy") (.var "hx"), Atom.atomType]
 def headRecord : Bindings := (cyclic.addEquality "x" "hx").addEquality "y" "hy"
 
 private def candidateA : Atom := pair (f "au") (.var "au")
-private def candidateB : Atom := pair (g "bv") (.var "bv")
+def candidateB : Atom := pair (g "bv") (.var "bv")
 def exposedFirst : Atom := pair (f "u") (g "v")
 def savedSecond : Atom := pair (g "v") (f "u")
 def reachedSecond : Atom := pair (g "v") (unary "F" (g "v"))
@@ -360,7 +364,7 @@ theorem every_completed_second_cast_keeps_the_frame_empty {scope : List String} 
     obtain ⟨_,_,rfl⟩ := List.mem_map.mp present
     rfl
 
-private def reachedFamily : TypeLookup := fun _ _ _ => [candidateB]
+def reachedFamily : TypeLookup := fun _ _ _ => [candidateB]
 
 theorem the_late_error_is_not_a_budget_artifact (extra : Nat) :
     typeCastCovered (.symbol "b") reachedSecond space Bindings.empty 16 reachedFamily = true ∧
@@ -370,8 +374,8 @@ theorem the_late_error_is_not_a_budget_artifact (extra : Nat) :
   refine ⟨covered, (typeCastCovered_stable (.symbol "b") reachedSecond space Bindings.empty 16 extra covered).trans ?_⟩
   decide +kernel
 
-private abbrev Scope := RawBindingScopeExit.Frame
-private abbrev ExitOrder := RawBindingScopeExit.Schedule
+abbrev Scope := RawBindingScopeExit.Frame
+abbrev ExitOrder := RawBindingScopeExit.Schedule
 
 def beforeHeadReturn : Scope :=
   [⟨["x", "v", "hx"], "x", some (.ofAtom (f "u"))⟩,
@@ -439,10 +443,10 @@ theorem first_scope_reads_the_actual_first_cast (name : String) :
   · exact .swap _ _ []
   · decide +kernel
 
-private def keepsDomains (name : String) : Bool := name == "x" || name == "y"
-private def keepsTail (name : String) : Bool := name == "u"
-private def nothing (_ : String) : Bool := false
-private def order (names retiring : List String) : ExitOrder :=
+def keepsDomains (name : String) : Bool := name == "x" || name == "y"
+def keepsTail (name : String) : Bool := name == "u"
+def nothing (_ : String) : Bool := false
+def order (names retiring : List String) : ExitOrder :=
   ⟨names, retiring.map fun name => ⟨name, names⟩⟩
 
 def headReturn : ExitOrder := order ["x", "v", "hx", "y", "u", "hy"] ["hx", "hy", "u", "v"]
@@ -450,10 +454,10 @@ def argumentsReturn : ExitOrder := order ["x", "y"] ["x", "y"]
 def firstReturn : ExitOrder := order ["u", "au"] ["au"]
 def tailReturn : ExitOrder := order ["u"] ["u"]
 
-private def plannedArguments : Value := .ofAtom (.expression [firstDomain, secondDomain, Atom.atomType])
-private def exposedArguments : Value := .ofAtom (.expression [exposedFirst, savedSecond, Atom.atomType])
-private def pendingTail : Value := .ofAtom (.expression [savedSecond, Atom.atomType])
-private def exposedTail : Value := .ofAtom (.expression [reachedSecond, Atom.atomType])
+def plannedArguments : Value := .ofAtom (.expression [firstDomain, secondDomain, Atom.atomType])
+def exposedArguments : Value := .ofAtom (.expression [exposedFirst, savedSecond, Atom.atomType])
+def pendingTail : Value := .ofAtom (.expression [savedSecond, Atom.atomType])
+def exposedTail : Value := .ofAtom (.expression [reachedSecond, Atom.atomType])
 
 theorem head_return_prunes_the_cycle_before_exposing_the_domains :
     RawBindingReadout.Resolves (RawBindingReadout.ofRecord headRecord) ⟨[], "x"⟩ .cycle ∧
@@ -527,3 +531,5 @@ theorem the_late_diagnostic_stops_the_dependent_call :
 #print axioms the_late_diagnostic_stops_the_dependent_call
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReachedRawTypeReturn
+
+end

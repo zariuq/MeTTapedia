@@ -1,0 +1,1 @@
+(world sets (accepted (union-ok union-dup remove-ok drop-own drop-declared)) (rules (hs-a hs-bc join drop union-ok union-dup remove-ok drop-declared)))

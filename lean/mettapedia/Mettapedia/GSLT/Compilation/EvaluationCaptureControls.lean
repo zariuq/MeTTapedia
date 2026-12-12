@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationAddressedExecution
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedExecution
+public meta import Mettapedia.GSLT.Compilation.EvaluationAddressedExecution
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public meta import Mettapedia.GSLT.Control.EvaluationAnswerDemand
 
 /-! # Body and argument reads in the authored beta rule -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses.CaptureControls
 open Mettapedia.OSLF.MeTTaIL.Syntax

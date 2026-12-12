@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureStable
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureStable
 
 /-!
 # Closure of the cumulative round: R110's prune-and-solve rule
@@ -9,6 +11,9 @@ The prune-and-solve rule (`ContextualDependentPruneSolve.pruneSolveRule`) prunes
 search for `F` (`searchStore_stable`), at the two newest declarations as they are or after exchanging them. Each step is
 stable, so the rule keeps the permuted class (`pruneSolveRule_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

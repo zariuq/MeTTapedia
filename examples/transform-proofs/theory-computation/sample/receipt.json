@@ -1,0 +1,1 @@
+["checked","odd",["=",["flipN",["s",["s",["s",["s",["s","z"]]]]],"false"],"true"],["refl",["flipN",["s",["s",["s",["s",["s","z"]]]]],"false"]],["via","true",["zero",["succ-false",["succ-true",["succ-false",["succ-true",["succ-false","end"]]]]]],"end",["zero",["succ-false",["succ-true",["succ-false",["succ-true",["succ-false","end"]]]]]]]]

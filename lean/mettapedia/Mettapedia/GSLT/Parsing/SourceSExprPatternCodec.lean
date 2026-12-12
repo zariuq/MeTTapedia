@@ -1,5 +1,7 @@
-import Algorithms.MeTTa.Simple.Parser
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Algorithms.MeTTa.Simple.Parser
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Lossless source S-expression data in the existing Pattern carrier
@@ -12,6 +14,8 @@ it is never a pattern variable, even if its text starts with `?` or `$`.
 These are ground data codecs, not source-rule elaboration or an evaluator.
 The inverse rejects every Pattern outside the encoded image.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.SourceSExprPatternCodec
 

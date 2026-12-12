@@ -1,4 +1,30 @@
-import Mettapedia.Languages.HOLLight.PointedPredicate
+module
+
+public import Mettapedia.Languages.HOLLight.PointedPredicate
+
+public meta import Mettapedia.Languages.HOLLight.PointedPredicate
+import all Mettapedia.Languages.HOLLight.PointedPredicate
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Native instantiation of a generic pointed-predicate witness
@@ -21,20 +47,26 @@ open Mettapedia.Languages.OpenTheory Mettapedia.Logic
 open DefinitionAdapters SignatureFormation ReverseTranslation
 local instance : DecidablePred emptyAxiomPolicy := fun _ => isFalse id
 
-private abbrev alphaName : Name := Name.global "PointedCarrierElement"
-private def alpha : AtomicTy := ⟨.var alphaName,by exact ⟨rfl,rfl⟩⟩
-private abbrev element : HOL.Ty AtomicTy := .base alpha
+protected abbrev alphaName : Name := Name.global "PointedCarrierElement"
+open Mettapedia.Languages.HOLLight.PointedPredicateInstantiation (alphaName)
+protected def alpha : AtomicTy := ⟨.var alphaName,by exact ⟨rfl,rfl⟩⟩
+open Mettapedia.Languages.HOLLight.PointedPredicateInstantiation (alpha)
+protected abbrev element : HOL.Ty AtomicTy := .base alpha
+open Mettapedia.Languages.HOLLight.PointedPredicateInstantiation (element)
 
-private def propertyVariable : SourceVar :=
+protected def propertyVariable : SourceVar :=
   ⟨Name.global "pointedCarrierProperty",Ty.function (.var alphaName) Ty.bool⟩
+open Mettapedia.Languages.HOLLight.PointedPredicateInstantiation (propertyVariable)
 
-private def property : HOL.ClosedTerm Symbol (.arr element .prop) :=
+protected def property : HOL.ClosedTerm Symbol (.arr element .prop) :=
   .const (.variable propertyVariable (by
     change (Ty.function (.var alphaName) Ty.bool).toHOL = HOL.Ty.arr (HOL.Ty.base alpha) HOL.Ty.prop
     rw [Ty.toHOL_function,Ty.toHOL_bool]
     exact congrArg (fun source => HOL.Ty.arr source HOL.Ty.prop) (Ty.toHOL_of_isAtomic alpha.property)))
+open Mettapedia.Languages.HOLLight.PointedPredicateInstantiation (property)
 
-private def template := PointedPredicate.compileWitness property
+protected def template := PointedPredicate.compileWitness property
+open Mettapedia.Languages.HOLLight.PointedPredicateInstantiation (template)
 
 private theorem accepted_other_instance (policy : AxiomPolicy) (first second : DecidablePred policy)
     (proof : @RetainedCompilation.CheckedProof policy first) :
@@ -45,7 +77,8 @@ private theorem accepted_other_instance (policy : AxiomPolicy) (first second : D
   cases same
   exact @RetainedCompilation.CheckedProof.accepted policy first proof
 
-private def specializationTypes (target : Ty) : TypeSubst := ⟨[(alphaName,target)]⟩
+protected def specializationTypes (target : Ty) : TypeSubst := ⟨[(alphaName,target)]⟩
+open Mettapedia.Languages.HOLLight.PointedPredicateInstantiation (specializationTypes)
 
 def specialization {target : HOL.Ty AtomicTy}
     (property : HOL.ClosedTerm Symbol (.arr target .prop)) : TypeCorrectTermSubstitution :=
@@ -202,3 +235,5 @@ end Controls
 #print axioms Controls.empty_predicate_has_pointed_witness
 #print axioms Controls.changed_conclusion_refused
 end Mettapedia.Languages.HOLLight.PointedPredicateInstantiation
+
+end

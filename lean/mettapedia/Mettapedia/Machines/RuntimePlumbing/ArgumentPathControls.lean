@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RuntimePlumbing.ContextualArgumentPaths
+module
+
+public import Mettapedia.Machines.RuntimePlumbing.ContextualArgumentPaths
 
 /-!
 # Caller-bound nested arguments and distinct local variables
@@ -11,6 +13,8 @@ the syntax in the callee's frame changes a ground comparison's result.
 These controls isolate lexical and current-binding obligations. They do not
 assert that this is the exact cause of any particular native regression.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

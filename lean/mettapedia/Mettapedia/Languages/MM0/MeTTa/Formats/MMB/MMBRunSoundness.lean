@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBStateScopeSoundness
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBStateScopeSoundness
 
 /-!
 # MMB run preservation from available declarations
@@ -7,6 +9,9 @@ Store preservation follows the retained execution, with a fixed context whose
 dummies occur in actual proof-command order. Term-table entries must decode to
 declarations independently available in the existing kernel signature.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -196,21 +201,21 @@ theorem step_hyp_preserves_scope_of_run (signature : TermSignature) (definitions
 
 namespace Controls
 
-private def type : ExprType := ⟨0, false, ∅⟩
-private def args : List ExprType := [type, ⟨0, true, {0}⟩]
-private def constant : TermEntry := ⟨0, [], type, none⟩
-private def identityEntry : TermEntry := ⟨0, [⟨0, true, {0}⟩], ⟨0, false, {0}⟩, some [.ref 0]⟩
-private def constantDecl : TermDecl := ⟨[], 0, ∅⟩
-private def identityDecl : TermDecl := ⟨[.bound 0], 0, {0}⟩
+def type : ExprType := ⟨0, false, ∅⟩
+def args : List ExprType := [type, ⟨0, true, {0}⟩]
+def constant : TermEntry := ⟨0, [], type, none⟩
+def identityEntry : TermEntry := ⟨0, [⟨0, true, {0}⟩], ⟨0, false, {0}⟩, some [.ref 0]⟩
+def constantDecl : TermDecl := ⟨[], 0, ∅⟩
+def identityDecl : TermDecl := ⟨[.bound 0], 0, {0}⟩
 private def identityBody : Definition.Body := ⟨[], .var 0⟩
-private def signature : TermSignature := fun term =>
+def signature : TermSignature := fun term =>
   if term = 0 then some constantDecl else if term = 1 then some identityDecl else none
-private def tables : Tables := ⟨[⟨false, false, true, false⟩], [constant, identityEntry], []⟩
-private def commands : List ProofCmd := [.dummy 0, .termSave 1, .hyp, .ref 2, .ref 4,
+def tables : Tables := ⟨[⟨false, false, true, false⟩], [constant, identityEntry], []⟩
+def commands : List ProofCmd := [.dummy 0, .termSave 1, .hyp, .ref 2, .ref 4,
   .conv, .symm, .ref 2, .unfold, .refl, .save, .dummy 0]
-private def initial : Formats.MMB.State :=
+def initial : Formats.MMB.State :=
   ⟨[⟨.var 0, type⟩, ⟨.var 1, ⟨0, true, {0}⟩⟩], [], [.expr 0, .expr 1], [], 1, 2⟩
-private def finalState : Formats.MMB.State :=
+def finalState : Formats.MMB.State :=
   ⟨initial.store ++ [⟨.var 2, ⟨0, true, {1}⟩⟩, ⟨.app 1 [2], ⟨0, false, {1}⟩⟩, ⟨.var 3, ⟨0, true, {2}⟩⟩],
     [.expr 4, .proof 2], [.expr 0, .expr 1, .expr 2, .expr 3, .proof 3, .proof 2, .expr 4], [3], 3, 4⟩
 
@@ -268,16 +273,16 @@ theorem well_typed_run_still_requires_original_hypothesis_matching :
 
 namespace ScopedHypothesis
 
-private def entry : ThmEntry := ⟨args, [.term 1, .ref 1, .hyp, .term 1, .ref 1]⟩
-private def declaration : TheoremDecl :=
+def entry : ThmEntry := ⟨args, [.term 1, .ref 1, .hyp, .term 1, .ref 1]⟩
+def declaration : TheoremDecl :=
   ⟨Statements.context args, [.app (.term 1) (.var 1)], .app (.term 1) (.var 1)⟩
-private def commands : List ProofCmd := [.ref 1, .termSave 1, .hyp, .ref 3]
-private def before : Formats.MMB.State :=
+def commands : List ProofCmd := [.ref 1, .termSave 1, .hyp, .ref 3]
+def before : Formats.MMB.State :=
   { initial with
     store := initial.store ++ [⟨.app 1 [1], ⟨0, false, {0}⟩⟩]
     stack := [.expr 2], heap := [.expr 0, .expr 1, .expr 2] }
-private def after : Formats.MMB.State := { before with stack := [], heap := before.heap ++ [.proof 2], hyps := [2] }
-private def finalState : Formats.MMB.State := { after with stack := [.proof 2] }
+def after : Formats.MMB.State := { before with stack := [], heap := before.heap ++ [.proof 2], hyps := [2] }
+def finalState : Formats.MMB.State := { after with stack := [.proof 2] }
 private def unified : Unifier := ⟨[], [(0, false), (1, false)], [], []⟩
 
 private theorem arities (term : Nat) (termDecl : TermDecl) (known : signature term = some termDecl) :

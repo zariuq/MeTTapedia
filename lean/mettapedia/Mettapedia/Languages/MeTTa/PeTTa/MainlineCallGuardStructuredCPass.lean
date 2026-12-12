@@ -1,6 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardMatchMachinePass
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCTotalRealization
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCProgram
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardMatchMachinePass
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardMatchMachinePass
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCTotalRealization
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCTotalRealization
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCProgram
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+@[expose] public section
 
 /-!
 # The cold call-guard lowering to StructuredC as a pass
@@ -444,7 +454,7 @@ def targetControl : CompileLanguageControl :=
   .halted (.compiled ⟨⟨0⟩, 0, "f", 0, []⟩)
 
 theorem source_steps : compileLanguageStep? sourceControl = some targetControl :=
-  rfl
+  by rfl
 
 /-- Positive: a real cold step is an admitted cold step. -/
 theorem admitted_step :
@@ -517,3 +527,5 @@ end Canary
 #print axioms Canary.negative_canary
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCPass
+
+end

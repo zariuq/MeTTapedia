@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mathlib.Data.Multiset.Count
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mathlib.Data.Multiset.Count
 
 /-!
 # Framed answer displays and explicit answer observations
@@ -19,6 +21,8 @@ This is a structural display protocol, not a proof about existing CLI text
 formatters. Mapping the event markers and payload codec to concrete bytes is
 a separate implementation obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedPremiseFrameLists
-import Mettapedia.OSLF.Syntax.ScopedStepShapes
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedPremiseFrameLists
+public import Mettapedia.OSLF.Syntax.ScopedStepShapes
 
 /-!
 # Oracle-independent signatures of conditional premise lists
@@ -10,6 +12,9 @@ retain their selected base evidence. A recursive premise retains its ordinal,
 which distinguishes repeated oracle occurrences with equal endpoints. A whole
 ordered skeleton records the intermediate assignments and finite child list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

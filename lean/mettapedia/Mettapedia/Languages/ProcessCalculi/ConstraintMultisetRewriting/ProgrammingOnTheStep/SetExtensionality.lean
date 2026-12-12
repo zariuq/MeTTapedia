@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulative
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulative
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # Sets as predicates: comprehension is native, extensionality is not knowledge
@@ -20,6 +22,9 @@ two abstractions are not convertible, since their bodies are different dependent
 equality decided by proof, has to be a proposition or a quotient carried by the program, not an
 equation of the knowledge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTLayers
-import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTLayers
+public import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite (RewriteResults)
 
@@ -253,14 +257,14 @@ def v2Source : GSLTSource where
   profiles := v2Profiles
   definition := TypeSystemGSLT.definition
 
-private theorem v2Identity_valid : v2Identity.isValid = true := by
+theorem v2Identity_valid : v2Identity.isValid = true := by
   decide
 
-private theorem v2Assumptions_valid :
+theorem v2Assumptions_valid :
     v2Source.assumptions.isValid = true := by
   decide
 
-private theorem v2Profiles_valid : v2Profiles.isValid = true := by
+theorem v2Profiles_valid : v2Profiles.isValid = true := by
   decide
 
 /-- The generic checker consumes the exact authored 21-rule definition
@@ -386,3 +390,5 @@ theorem v2_vTrue_operates_without_number_proof :
   · exact v2_wrong_base_proof_rejected
 
 end Mettapedia.Languages.MeTTa.PeTTa.TypedOperationalGSLT
+
+end

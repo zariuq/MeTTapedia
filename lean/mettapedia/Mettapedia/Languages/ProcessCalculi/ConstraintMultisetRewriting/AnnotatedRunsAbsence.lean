@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
 
 /-!
 # Predicate queries make traces finer than bags: restored absence
@@ -28,6 +30,8 @@ No two of the three firings form a round at any configuration (`no_round_maker_r
 round, round equivalence on the reorderings of the run is equality (`RoundEquiv.eq_of_no_round`),
 the word-level form of `EventConcurrency.TraceEq.eq_of_no_tile`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

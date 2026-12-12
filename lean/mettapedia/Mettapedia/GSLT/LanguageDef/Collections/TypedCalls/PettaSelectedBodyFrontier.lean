@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyDeclarations
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyDeclarations
 
 /-!
 # Literal body modes at the actual fresh-clause frontier
@@ -12,6 +14,9 @@ caller suffix. It does not evaluate an operand or match a clause twice.
 This is a source-to-existing-machine scheduling component. Native driver
 installation and the optional explicit-function escape are not asserted here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

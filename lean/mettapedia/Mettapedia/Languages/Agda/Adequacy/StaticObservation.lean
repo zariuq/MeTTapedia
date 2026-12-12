@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticEmbedding
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticEmbedding
 
 /-!
 # Recursive observation of administrative structural syntax
@@ -9,6 +11,8 @@ concatenation, and elimination as the source's unreduced ordered applications.
 It also traverses bodies and annotated types. Syntax outside the finite-Set
 fragment has no observation. Successful observation does not assert typing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

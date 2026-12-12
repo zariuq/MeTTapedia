@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.Presentation
+module
+
+public import Mettapedia.OSLF.Syntax.Presentation
 
 /-!
 # Disjoint predicates do not determine a unique parallel split
@@ -22,6 +24,8 @@ the three-output AC1 quotient is a free commutative monoid, and disjoint prime
 support determines its split. Cancellation alone does not establish unique
 factorization in an arbitrary commutative monoid.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

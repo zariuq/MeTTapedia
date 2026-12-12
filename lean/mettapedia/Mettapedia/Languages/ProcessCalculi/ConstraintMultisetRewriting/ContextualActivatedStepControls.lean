@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveStepProfile
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViewControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveStepProfile
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViewControls
 
 /-!
 # Computed occurrence firings across contextual declaration frames
@@ -11,6 +13,8 @@ the schema by a shared shared value refuses that firing. Further controls
 retain repeated aliases, reject duplicate consumption and keep guards outside
 the declared positive profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,7 @@
+; Two cases for one rule. Refused.
+(theorem dup-arm-false ((s (step (app $v (app $x $y)) $u)) (vv (value $v))) (eq base (arrow base base))
+  (induct s
+    (ST_AppAbs (val) (invert val () nope))
+    (ST_App1 (s1) (invert vv () (invert s1 () nope)))
+    (ST_App2 (a b) (invert a () nope))
+    (ST_App2 (b a) nope)))

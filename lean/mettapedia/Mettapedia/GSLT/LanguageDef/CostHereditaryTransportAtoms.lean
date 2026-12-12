@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomTreeAlignment
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanPairAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomTreeAlignment
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanPairAlignment
 
 /-!
 # Semantic atoms transported by a lawful static-plan edge
@@ -15,6 +17,9 @@ This is the finite child-to-parent joint required before a static transport
 can be closed at the common restoration apex.  It does not assume that the
 two parent skeletons, inventories, or final normal forms are equal.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadouts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadouts
 
 /-!
 # Controls for the class readout
@@ -32,6 +34,8 @@ Two firings take `x` or `y` together with a gate `g` whose label differs. Every 
 renaming fixes the gate and permutes `x, y`, so the program is equivariant, and the starts `{x, g}`
 and `{y, g}` have equal class sets at their finished budgets (`classSet_eq_of_renamingIso`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

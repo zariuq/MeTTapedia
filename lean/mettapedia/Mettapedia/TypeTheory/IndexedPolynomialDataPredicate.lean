@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialDataRepresentation
-import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpacePredicate
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialDataRepresentation
+public import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpacePredicate
 
 /-!
 # Constructor-data forms of indexed predicate guards
@@ -9,6 +11,8 @@ indices directly from their environment-independent data tuples. The equations
 below identify these computations with the shape-based guards, retaining the
 original telescope evaluation. No native source representation is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

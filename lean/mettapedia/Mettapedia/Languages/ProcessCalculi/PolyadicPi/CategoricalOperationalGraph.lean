@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheaf
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
-import Mettapedia.CategoryTheory.InternalCategoryPathMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheaf
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
+public import Mettapedia.CategoryTheory.InternalCategoryPathMaps
 
 /-!
 # Retained COMM evidence over the actual pi equation clone
@@ -12,6 +14,9 @@ the same represented program object as the complete native function bodies.
 The free path category retains individual firings; its endpoint image and
 the raw runtime comparison are separate readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelation
 
 /-!
 # The core weak-head reduction
@@ -10,6 +12,8 @@ decoder. Every weak-head reduction the relation reads takes these steps
 canonical forms, and they form a weak-head reduction themselves (`HeadReduction.core`).
 It takes no step at an argument that a computing constant inspects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

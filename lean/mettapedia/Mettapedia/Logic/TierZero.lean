@@ -1,26 +1,28 @@
-import Mettapedia.Logic.TierZero.Kernel
-import Mettapedia.Logic.TierZero.Dataflow
-import Mettapedia.Logic.TierZero.Rights
-import Mettapedia.Logic.TierZero.Extension
-import Mettapedia.Logic.TierZero.Hilbert
-import Mettapedia.Logic.TierZero.Criteria
-import Mettapedia.Logic.TierZero.ChildBound
-import Mettapedia.Logic.TierZero.ComputedConversion
-import Mettapedia.Logic.TierZero.ContextualInstantiation
-import Mettapedia.Logic.TierZero.ComputedConversionControls
-import Mettapedia.Logic.TierZero.PresentationPushout
-import Mettapedia.Logic.TierZero.FiniteTranslations
-import Mettapedia.Logic.TierZero.WitnessGraph
-import Mettapedia.Logic.TierZero.LeastProofSlice
-import Mettapedia.Logic.TierZero.DeclarationSlice
-import Mettapedia.Logic.TierZero.ScopedOptions
-import Mettapedia.Logic.TierZero.ScopedSpecialization
-import Mettapedia.Logic.TierZero.AuthoredAgenda
-import Mettapedia.Logic.TierZero.AuthoredEvaluation
-import Mettapedia.Logic.TierZero.OverlayEpoch
-import Mettapedia.Logic.TierZero.OverlayRebase
-import Mettapedia.Logic.TierZero.InterpretationFiring
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphImports
+module
+
+public import Mettapedia.Logic.TierZero.Kernel
+public import Mettapedia.Logic.TierZero.Dataflow
+public import Mettapedia.Logic.TierZero.Rights
+public import Mettapedia.Logic.TierZero.Extension
+public import Mettapedia.Logic.TierZero.Hilbert
+public import Mettapedia.Logic.TierZero.Criteria
+public import Mettapedia.Logic.TierZero.ChildBound
+public import Mettapedia.Logic.TierZero.ComputedConversion
+public import Mettapedia.Logic.TierZero.ContextualInstantiation
+public import Mettapedia.Logic.TierZero.ComputedConversionControls
+public import Mettapedia.Logic.TierZero.PresentationPushout
+public import Mettapedia.Logic.TierZero.FiniteTranslations
+public import Mettapedia.Logic.TierZero.WitnessGraph
+public import Mettapedia.Logic.TierZero.LeastProofSlice
+public import Mettapedia.Logic.TierZero.DeclarationSlice
+public import Mettapedia.Logic.TierZero.ScopedOptions
+public import Mettapedia.Logic.TierZero.ScopedSpecialization
+public import Mettapedia.Logic.TierZero.AuthoredAgenda
+public import Mettapedia.Logic.TierZero.AuthoredEvaluation
+public import Mettapedia.Logic.TierZero.OverlayEpoch
+public import Mettapedia.Logic.TierZero.OverlayRebase
+public import Mettapedia.Logic.TierZero.InterpretationFiring
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphImports
 
 /-!
 # MeTTa Prime's tier-0 kernel built from steps
@@ -69,3 +71,5 @@ import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphImports
 * `InterpretationFiring` realizes consequence-preserving interpretations by persistent
   Transform reads. The composed and staged routes agree on their final publication.
 -/
+
+@[expose] public section

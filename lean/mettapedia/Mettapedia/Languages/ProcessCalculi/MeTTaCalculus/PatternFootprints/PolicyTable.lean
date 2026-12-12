@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Validations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Validations
 
 /-!
 # The policies at an observation, at the grain of kinds: one table of instances
@@ -37,6 +39,9 @@ All the answers of a match are a complete read: an addition of a kind of the
 pattern adds an answer (`Region.matchKinds_answers_grow`).  Both on one instance:
 `Probes.match_observed`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationCache
+module
+
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationCache
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationCache
 
 /-! # Exact lexical requirements of shared HOL graph rows
 
@@ -8,6 +11,9 @@ A loose slot is witnessed by an actual path ending at a bound variable.
 Crossing a lambda discharges slot zero. Two occurrences meeting at a shared
 application must agree on every common slot in their enclosing scope.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeTermGraph.SummaryChecker
 open HOLNativeCompleteness HOLNativeInference

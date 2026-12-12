@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedSuffixObstructions
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedSuffixObstructions
 
 /-!
 # PNP v13 fielded switching instantiation

@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Parsing.EbnfHelperNameSource
-import Mathlib.Tactic.FinCases
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mettapedia.GSLT.Parsing.EbnfHelperNameSource
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fintype.Basic
+import all Init.Data.Repr
+import all Mettapedia.GSLT.Parsing.EbnfHelperNameSource
+
+@[expose] public section
 
 /-!
 # The authored EBNF width scan bounds occupied names
@@ -430,3 +436,5 @@ theorem literal_contents_are_not_names (word : List Nat) (span : SExpr) :
     width (app "bnf-v1:literal" [text word, span]) = 0 := rfl
 
 end Mettapedia.GSLT.Parsing.EbnfWidthSource
+
+end

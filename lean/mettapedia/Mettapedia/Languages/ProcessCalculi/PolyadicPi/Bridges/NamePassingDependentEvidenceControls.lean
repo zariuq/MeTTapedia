@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverControls
 
 /-!
 # Actual caller-origin certificates survive native compilation
@@ -9,6 +11,9 @@ program's element category. Two distinct insertion witnesses can produce the
 same program. Their transported certificates remain distinct, and both
 certify the actual public-return execution of that compiled program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

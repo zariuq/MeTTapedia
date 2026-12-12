@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingLocalValues
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalHeaders
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingLocalValues
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalHeaders
 
 /-!
 # Computed semantic admission for native operational projections
@@ -9,6 +11,9 @@ prefixes are independently decoded into base-sort binder scopes, and each
 complete native carrier must have a binding spine. These checks distinguish
 formation of native arrow syntax from its earned authored-body reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

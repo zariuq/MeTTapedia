@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSigmaEliminationComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSigmaEliminationComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
 
 /-!
 # Dependent sum packing under generated annotation equations
@@ -8,6 +10,9 @@ The domain and body equations give an actual typed isomorphism of the two
 component contexts. Packing retains both component positions; its comparison
 uses the mixed pair rule, since its pair annotations need not be equal syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

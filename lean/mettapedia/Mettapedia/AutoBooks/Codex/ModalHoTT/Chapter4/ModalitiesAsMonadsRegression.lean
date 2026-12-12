@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.ModalHoTT.Chapter4.ModalitiesAsMonads
+module
+
+public import Mettapedia.AutoBooks.Codex.ModalHoTT.Chapter4.ModalitiesAsMonads
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.ModalHoTT.Chapter4
 

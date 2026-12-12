@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionFiring
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildReadout
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClauseDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionFiring
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildReadout
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClauseDispatch
 
 /-! Function dispatch, clause selection and value construction finish
 work for the same source state. Each actual administrative firing lowers
 the control-point rank; source formation follows from the source result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

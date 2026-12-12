@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
-import Mettapedia.TypeTheory.DisplayedPresheafSigma
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
+public import Mettapedia.TypeTheory.DisplayedPresheafSigma
 
 /-!
 # Dependent sums through the family--slice equivalence
@@ -8,6 +10,9 @@ The existing displayed CwF's dependent sum corresponds to composition of
 the two comprehension projections. The comparison reassociates the base,
 first dependent value, and second dependent value; none is truncated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

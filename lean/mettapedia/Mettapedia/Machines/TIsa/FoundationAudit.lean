@@ -1,4 +1,9 @@
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Logic.KernelFoundationManifest
+public import Lean.Data.Name
+public meta import Mettapedia.Logic.KernelFoundationManifest
+public meta import Lean.Data.Name
 
 /-!
 # Enforced dependency audit for the machine-profile mathematics
@@ -8,11 +13,14 @@ and the audit implementation have nonlogical checking roles. Unsafe runtime
 counterparts are counted separately and receive no mathematical proof credit.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 open Lean Elab Command
 
-private def tisaMathematics (name : Name) : Bool :=
+private meta def tisaMathematics (name : Name) : Bool :=
   (`Mettapedia.Machines.TIsa).isPrefixOf name &&
     name != `Mettapedia.Machines.TIsa.JsonImport &&
     name != `Mettapedia.Machines.TIsa.BundleJsonImport &&

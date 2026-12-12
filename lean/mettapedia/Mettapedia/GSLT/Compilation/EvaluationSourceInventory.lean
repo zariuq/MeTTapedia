@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationSortedProfile
-import Mettapedia.Data.List.ExceptMapM
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSortedProfile
+public import Mettapedia.Data.List.ExceptMapM
 
 /-! # The evaluator inventory determined by a source grammar
 
@@ -8,6 +10,9 @@ sorts determine the number, order and sort of the contraction wrappers. The
 identity below compares both inventories to the actual emitted module's final
 rewrite block, with multiplicities and no target-side admission test.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax

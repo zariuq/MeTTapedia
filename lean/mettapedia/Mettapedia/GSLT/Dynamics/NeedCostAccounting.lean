@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
-import Mettapedia.GSLT.Causality.TraceCostValuation
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
+public import Mettapedia.GSLT.Causality.TraceCostValuation
 
 /-!
 # What demand costs
@@ -27,6 +29,8 @@ Concrete controls on a one-cell run separate the channels:
 * `resample_is_fresh_work` — resampling allocates a distinct cell whose
   evaluation is new work, unlike observing a cached one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

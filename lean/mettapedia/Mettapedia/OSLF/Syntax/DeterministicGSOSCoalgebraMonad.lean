@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSOperational
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSOperational
 
 /-!
 # The actual free monad lifted to deterministic coalgebras
@@ -9,6 +11,8 @@ morphisms. Their categorical monad laws follow from the original free
 monad while their coalgebra compatibility is earned from the natural law.
 No cofree-history comonad or lookahead law is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

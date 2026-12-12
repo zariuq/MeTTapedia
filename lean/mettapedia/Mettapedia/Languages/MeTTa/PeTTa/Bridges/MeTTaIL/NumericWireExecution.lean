@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
 
 /-! Integer target primitives and nonnegative subtraction at the physical
 number boundary. No floating conversion is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

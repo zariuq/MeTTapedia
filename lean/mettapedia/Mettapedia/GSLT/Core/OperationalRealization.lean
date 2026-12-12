@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Path-valued operational realizations
@@ -16,6 +18,8 @@ existing execution categories.  Complete source paths map compositionally,
 strict operational translations embed, and realizations compose.  The direct
 term map remains separate from the retained path justification.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.IndexedOperational
 

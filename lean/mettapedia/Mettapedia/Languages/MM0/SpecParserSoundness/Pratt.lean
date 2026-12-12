@@ -1,4 +1,30 @@
-import Mettapedia.Languages.MM0.SpecParserSoundness.CheckAndCoercion
+module
+
+public import Mettapedia.Languages.MM0.SpecParserSoundness.CheckAndCoercion
+
+public meta import Mettapedia.Languages.MM0.SpecParserSoundness.CheckAndCoercion
+import all Mettapedia.Languages.MM0.SpecParserSoundness.CheckAndCoercion
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # `MM0Spec.module` Soundness: Iterative Pratt / Notation Parser (`FramesOk`)
@@ -987,7 +1013,7 @@ private theorem env_args_of_coerced
   exact hees
 
 /-- Prefix-slice of notation items already parsed in an `f.nota` frame. -/
-private def NotaPrefixDone (env : Env) (sortIdx : List (String × Nat))
+def NotaPrefixDone (env : Env) (sortIdx : List (String × Nat))
     (scope : List Var) (varIdx termIdx : List (String × Nat)) (ts : TermSig)
     (doneLits : List Lit) (doneToks : List String) (doneTrees : List Tree)
     (built : List (Nat × SExpr)) : Prop :=
@@ -1444,7 +1470,7 @@ private theorem orderNamedArgs_getElem {nargs : Nat} {built : List (Nat × SExpr
   have h' := hget i (by rw [List.length_range]; exact hi) hio
   simpa [List.getElem_range] using h'
 
-private abbrev StepPost (env : Env) (sortIdx : List (String × Nat)) (scope : List Var)
+abbrev StepPost (env : Env) (sortIdx : List (String × Nat)) (scope : List Var)
     (varIdx : List (String × Nat)) (nsorts nterms : Nat) (ctx : SpecParseCtx)
     (prec0 : Prec) (allInner after : List UInt8) (res : ParseStepRes) : Prop :=
   match res with
@@ -2978,3 +3004,5 @@ theorem parseFormula_provable_sound
 
 
 end Mettapedia.Languages.MM0.SpecParserSoundness
+
+end

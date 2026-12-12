@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryNative
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryNormalization
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryOperationalNative
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalizationAgreement
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredNativeTypes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryNative
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryNormalization
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryOperationalNative
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalizationAgreement
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredNativeTypes
 
 /-!
 # The name-passing lambda, scoped pi and core-rho execution spine
@@ -19,6 +21,9 @@ structure and arbitrary target contexts are additional observations. The
 accounts count actual primitive communications, including allocation and
 server rearming, rather than physical time or funded purse expenditure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

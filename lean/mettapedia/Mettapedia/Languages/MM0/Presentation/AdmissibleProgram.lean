@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.ArgumentCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ArgumentCorrespondence
 
 /-!
 # Authored MM0 admissible-substitution checking
@@ -8,6 +10,9 @@ entries retain the formal binder, its actual replacement and its formal
 position. Every bound image is checked against all entries, including entries
 preceding it. The traversal uses the existing authored dependency-pair check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,8 +26,6 @@ def encodeEntry (entry : Substitution.Entry) : Term :=
 
 def encodeEntries (entries : List Substitution.Entry) : Term := .list (entries.map encodeEntry)
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
 
 def admissibleEquations : Program := [
   ⟨"entries", "mm0:entries", [v "formal", v "expressions", v "index"],

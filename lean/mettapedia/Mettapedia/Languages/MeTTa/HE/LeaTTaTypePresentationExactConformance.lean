@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
-import MettaHyperonFull.Proofs.TypeInferenceFreshening
-import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
-import Mettapedia.Languages.MeTTa.HE.EquationScope
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+public import MettaHyperonFull.Proofs.TypeInferenceFreshening
+public import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
+public import Mettapedia.Languages.MeTTa.HE.EquationScope
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -405,3 +409,5 @@ theorem freshRule_alphaVariant (live : List Atom) (query lhs rhs : Atom)
 
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance.EquationFreshening
+
+end

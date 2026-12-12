@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # A predicate check reads only the rows its pattern matches
@@ -8,6 +10,8 @@ set of present rows that the solution equates with `p` (`checkHolds_predicate_if
 transports the matched rows (renaming of identities, rows equivalent at the solution, shared rows read
 as regions) transports every predicate query at once.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

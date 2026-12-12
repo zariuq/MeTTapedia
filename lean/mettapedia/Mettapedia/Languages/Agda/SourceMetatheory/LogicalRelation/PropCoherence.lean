@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropPiParts
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropPiParts
 
 /-!
 Coherence of semantic packs over the same raw source type. Determinism of
@@ -7,6 +9,8 @@ induction compares every Pi domain and every instantiated codomain. The
 canonical pack below is formed from predicates, without selecting a witness
 from a proposition into Type.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

@@ -1,6 +1,36 @@
+module
+
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostMachine
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostMachine
+
+import all Mettapedia.Languages.MeTTa.PLeaTTa.HostMachine
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 namespace HostReplay
@@ -31,7 +61,7 @@ def StepAligned (transcript : List HostExchange) {Binding : Type}
 def clearPending (session : HostSession) : HostSession :=
   { session with pending := none, ready := none }
 
-private def completeRecordedStep (engine : SubstEngine) (prog : Prog)
+def completeRecordedStep (engine : SubstEngine) (prog : Prog)
     (gt : GroundingTable) (transcript : List HostExchange) (fuel : Nat) :
     HostMachine.StepOutcome engine.State → HostMachine.StepOutcome engine.State
   | .requested suspended request =>
@@ -1065,3 +1095,5 @@ theorem fixedTranscript_replay_observation (engine : SubstEngine)
 
 end HostReplay
 end Mettapedia.Languages.MeTTa.PLeaTTa
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.NativeRuleCoding
-import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
-import Mettapedia.OSLF.NativeTypes.Certificates.SeededSearch
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.NativeRuleCoding
+public import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+public import Mettapedia.OSLF.NativeTypes.Certificates.SeededSearch
 
 /-!
 # Constructive enumeration and fair search of the complete native grammar
@@ -11,6 +13,9 @@ candidate-stream completeness is supplied as a premise. Negative certificate
 checks do not become refutations of native semantic membership.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
@@ -18,7 +23,28 @@ namespace Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
 open Mettapedia.OSLF.Binding.WireCodec
 open Mettapedia.TypeTheory.Calculi
 
-deriving instance Encodable for Data
+private def encodeData : Data → Nat
+  | .atom n => 2 * n
+  | .pair a b => 2 * Nat.pair (encodeData a) (encodeData b) + 1
+
+private def decodeData (n : Nat) : Option Data :=
+  if _ : n % 2 = 0 then some (.atom (n / 2))
+  else
+    let p := n / 2
+    have : p.unpair.1 < n := by have := Nat.unpair_left_le p; omega
+    have : p.unpair.2 < n := by have := Nat.unpair_right_le p; omega
+    (decodeData p.unpair.1).bind fun a => (decodeData p.unpair.2).map fun b => .pair a b
+
+private theorem decodeData_encodeData (d : Data) : decodeData (encodeData d) = some d := by
+  induction d with
+  | atom n => unfold encodeData decodeData; simp
+  | pair a b iha ihb =>
+      conv => lhs; unfold encodeData decodeData
+      have hmod : (2 * Nat.pair (encodeData a) (encodeData b) + 1) % 2 ≠ 0 := by omega
+      have hdiv : (2 * Nat.pair (encodeData a) (encodeData b) + 1) / 2 = Nat.pair (encodeData a) (encodeData b) := by omega
+      simp [hmod, hdiv, Nat.unpair_pair, iha, ihb]
+
+@[no_expose] instance instEncodableData : Encodable Data := ⟨encodeData, decodeData, decodeData_encodeData⟩
 
 def atomicCodec {α : Type} [Encodable α] : Codec α :=
   Codec.nat.mapped Encodable.encode Encodable.decode Encodable.encodek

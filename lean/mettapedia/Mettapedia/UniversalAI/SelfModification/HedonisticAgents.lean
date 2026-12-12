@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.SelfModification.ValueFunctions
+module
+
+public import Mettapedia.UniversalAI.SelfModification.ValueFunctions
 
 /-!
 # Monotonicity in a fixed future utility
@@ -7,6 +9,8 @@ For the fixed-utility hedonistic specialization, pointwise larger utility gives
 larger finite return. This does not construct a utility-modifying optimal policy
 or prove the full utility-modification dynamics of Everitt et al., Theorem 14.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 

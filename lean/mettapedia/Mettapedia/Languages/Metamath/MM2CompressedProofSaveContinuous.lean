@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Continuous compressed-proof save square
@@ -16,6 +21,9 @@ display: every canonical row is present, both obsolete controls are consumed,
 and every dynamic output of every successful matcher assignment is recovered
 from the source stack, node table, and occurrence ledger.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -548,20 +556,20 @@ def canonicalSaveMatchSpaceFor
         item := by
   rfl
 
-private def saveSelfInput : Atom :=
+def saveSelfInput : Atom :=
   match compressedSaveDirective.atom with
   | .expression [.symbol "exec", _location, input, _output] => input
   | _ => .symbol "mm-impossible-save-input"
 
-private def saveSelfOutput : Atom :=
+def saveSelfOutput : Atom :=
   match compressedSaveDirective.atom with
   | .expression [.symbol "exec", _location, _input, output] => output
   | _ => .symbol "mm-impossible-save-output"
 
-private def saveSelfSubst : Subst :=
+def saveSelfSubst : Subst :=
   [("save-output", saveSelfOutput), ("save-input", saveSelfInput)]
 
-private def saveScanSubst (context : BoundaryContext)
+def saveScanSubst (context : BoundaryContext)
     (before after : ScannerBoundary) : Subst :=
   [("remaining-bytes",
       listAtom natAtom (after.remainingBytes.map UInt8.toNat)),
@@ -569,7 +577,7 @@ private def saveScanSubst (context : BoundaryContext)
    ("proof-owner", context.proofOwner),
    ("scope-owner", context.scopeOwner)] ++ saveSelfSubst
 
-private def saveMachineSubst
+def saveMachineSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary) : Subst :=
@@ -578,7 +586,7 @@ private def saveMachineSubst
    ("heap-next", (CompressedIndexCode.ofNat before.heap.length).atom)] ++
     saveScanSubst context scannerBefore scannerAfter
 
-private def saveStackSuccessorSubst
+def saveStackSuccessorSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -586,7 +594,7 @@ private def saveStackSuccessorSubst
   [("stack-top", (CompressedIndexCode.ofNat stackTopPosition).atom)] ++
     saveMachineSubst context before scannerBefore scannerAfter
 
-private def saveStackCellSubst
+def saveStackCellSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -595,7 +603,7 @@ private def saveStackCellSubst
     saveStackSuccessorSubst context before scannerBefore scannerAfter
       stackTopPosition
 
-private def saveNodeSubst
+def saveNodeSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -605,7 +613,7 @@ private def saveNodeSubst
     saveStackCellSubst context before scannerBefore scannerAfter
       stackTopPosition item
 
-private def saveHeapSuccessorSubst
+def saveHeapSuccessorSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -614,7 +622,7 @@ private def saveHeapSuccessorSubst
       (CompressedIndexCode.ofNat (before.heap.length + 1)).atom)] ++
     saveNodeSubst context before scannerBefore scannerAfter stackTopPosition item
 
-private def savePrefixSubst
+def savePrefixSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -623,7 +631,7 @@ private def savePrefixSubst
     saveHeapSuccessorSubst context before scannerBefore scannerAfter
       stackTopPosition item
 
-private def saveTerminalSubst
+def saveTerminalSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -631,7 +639,7 @@ private def saveTerminalSubst
   [("compressed-terminal-rule", compressedTerminalRule)] ++
     savePrefixSubst context before scannerBefore scannerAfter stackTopPosition item
 
-private def saveProofSubst
+def saveProofSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -639,7 +647,7 @@ private def saveProofSubst
   [("compressed-proof-rule", compressedProofStepRule)] ++
     saveTerminalSubst context before scannerBefore scannerAfter stackTopPosition item
 
-private def saveInvalidSubst
+def saveInvalidSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -647,7 +655,7 @@ private def saveInvalidSubst
   [("compressed-invalid-byte-rule", compressedInvalidByteRule)] ++
     saveProofSubst context before scannerBefore scannerAfter stackTopPosition item
 
-private def saveQuestionSubst
+def saveQuestionSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -655,7 +663,7 @@ private def saveQuestionSubst
   [("compressed-question-rule", compressedQuestionRule)] ++
     saveInvalidSubst context before scannerBefore scannerAfter stackTopPosition item
 
-private def saveFinalSubst
+def saveFinalSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore scannerAfter : ScannerBoundary)
@@ -665,7 +673,7 @@ private def saveFinalSubst
 
 /-- First presentation-selected runtime binding, following the source-derived
 heap-successor portion of the save matcher. -/
-private def saveRuntimePrefixSubst
+def saveRuntimePrefixSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (rules : SaveRuntimeRuleBundle) (context : BoundaryContext)
     (before : MachineState source target)
@@ -675,7 +683,7 @@ private def saveRuntimePrefixSubst
     saveHeapSuccessorSubst context before scannerBefore scannerAfter
       stackTopPosition item
 
-private def saveRuntimeTerminalSubst
+def saveRuntimeTerminalSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (rules : SaveRuntimeRuleBundle) (context : BoundaryContext)
     (before : MachineState source target)
@@ -685,7 +693,7 @@ private def saveRuntimeTerminalSubst
     saveRuntimePrefixSubst rules context before scannerBefore scannerAfter
       stackTopPosition item
 
-private def saveRuntimeProofSubst
+def saveRuntimeProofSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (rules : SaveRuntimeRuleBundle) (context : BoundaryContext)
     (before : MachineState source target)
@@ -695,7 +703,7 @@ private def saveRuntimeProofSubst
     saveRuntimeTerminalSubst rules context before scannerBefore scannerAfter
       stackTopPosition item
 
-private def saveRuntimeInvalidSubst
+def saveRuntimeInvalidSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (rules : SaveRuntimeRuleBundle) (context : BoundaryContext)
     (before : MachineState source target)
@@ -705,7 +713,7 @@ private def saveRuntimeInvalidSubst
     saveRuntimeProofSubst rules context before scannerBefore scannerAfter
       stackTopPosition item
 
-private def saveRuntimeQuestionSubst
+def saveRuntimeQuestionSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (rules : SaveRuntimeRuleBundle) (context : BoundaryContext)
     (before : MachineState source target)
@@ -718,7 +726,7 @@ private def saveRuntimeQuestionSubst
 /-- Final substitution produced after matching the six presentation-selected
 runtime carriers.  Their bindings are kept separate from the source-derived
 machine portion of the substitution. -/
-private def saveRuntimeFinalSubst
+def saveRuntimeFinalSubst
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (rules : SaveRuntimeRuleBundle) (context : BoundaryContext)
     (before : MachineState source target)
@@ -889,7 +897,7 @@ private theorem cmatchPattern_go_cons_of_selected
   rw [List.mem_filterMap]
   exact ⟨concrete, present, by rw [matched]; rfl⟩
 
-private def canonicalSaveConsumed
+def canonicalSaveConsumed
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (context : BoundaryContext) (before : MachineState source target)
     (scannerBefore : ScannerBoundary) (stackTopPosition : Nat)
@@ -912,7 +920,7 @@ private def canonicalSaveConsumed
    machineRow context before, scannerRow context scannerBefore,
    compressedSaveDirective.atom]
 
-private def canonicalSaveConsumedFor
+def canonicalSaveConsumedFor
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     (rules : SaveRuntimeRuleBundle) (context : BoundaryContext)
     (before : MachineState source target) (scannerBefore : ScannerBoundary)
@@ -1702,7 +1710,7 @@ theorem canonicalSaveStaticFrame_authority
     · change next = (CompressedIndexCode.ofNat before.heap.length).next.atom
       exact exactNext
 
-private def forgedSavePrefixCarrier : Atom :=
+def forgedSavePrefixCarrier : Atom :=
   compressedOwnedRuntimeRuleRow "prefix" compressedTerminalRule
 
 /-- Negative frame control: appending a genuine executable rule under the
@@ -1813,7 +1821,8 @@ private theorem save_matchAtomList_variable_lookup
                 | var_fresh _ => simp [Subst.lookup]
                 | var_bound lookup => exact lookup
               exact
-                (matchAtom_lookupExtends.matchAtomList_lookupExtends matched)
+                (matchAtom_lookupExtends (pat := .expression suffixPatterns)
+                  (conc := .expression suffixAtoms) (by simpa only [matchAtom] using matched))
                   variableName value bound
       | cons atom atoms => simp at prefixLength
   | cons pattern patterns induction =>

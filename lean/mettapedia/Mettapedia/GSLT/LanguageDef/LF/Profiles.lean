@@ -21,8 +21,11 @@ MettaKernel curriculum checkers.
 
 This module makes that difference an explicit point in a profile lattice.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.LF
+public import Mettapedia.GSLT.LanguageDef.LF
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFProfile
 

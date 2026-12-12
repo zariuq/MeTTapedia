@@ -1,6 +1,11 @@
-import Mettapedia.Logic.InstitutionCategory
-import Mettapedia.GSLT.LanguageDef.PiInstitutionCategory
-import Mettapedia.GSLT.LanguageDef.OperationalModel
+module
+
+public import Mettapedia.Logic.InstitutionCategory
+public import Mettapedia.GSLT.LanguageDef.PiInstitutionCategory
+public import Mettapedia.GSLT.LanguageDef.OperationalModel
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

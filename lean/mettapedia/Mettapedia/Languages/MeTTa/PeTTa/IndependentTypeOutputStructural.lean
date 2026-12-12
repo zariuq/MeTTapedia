@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputAdmission
 
 /-!
 # Independent structural type fields
@@ -9,6 +11,8 @@ other row fields or answers allocated by another field. These frame laws
 supply the independence needed to compare sequential bound traversal with
 the ordered fresh Cartesian product.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -256,7 +260,7 @@ def fieldRows (library : List Declaration) (fuel : Nat) (path : Path) (position 
       collect first fun candidate =>
         (fieldRows library fuel path (position + 1) rest).map (List.map (candidate :: ·))
 
-private def SupportedRow (path : Path) (position : Nat) : List TypeTerm → Prop
+def SupportedRow (path : Path) (position : Nat) : List TypeTerm → Prop
   | [] => True
   | candidate :: rest => (∀ name ∈ candidate.freeVars, FieldName path position name) ∧
       SupportedRow path (position + 1) rest

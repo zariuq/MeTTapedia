@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationReadSignature
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationReadSignature
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # The evaluator's equation-free observation and relation environment -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -10,7 +16,7 @@ open LanguageDef.ModuleSource
 open LanguageDef.LanguageSortInference
 open DeclarationKeys (allTerms)
 open Administration (rawRows operationalRow)
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 theorem read_row_shape {m : Machine} (src : OrdinarySource m.language) (fo : FirstOrderRows m.language)
     {c : Code} (em : emit m = .ok c) {entry : ModuleProgram.Entry}
@@ -26,7 +32,7 @@ theorem read_row_shape {m : Machine} (src : OrdinarySource m.language) (fo : Fir
   exact ⟨(congrArg RewriteRule.bindings eq).symm.trans binding,(congrArg RewriteRule.premises eq).symm.trans shape.1,
     (congrArg RewriteRule.left eq) ▸ shape.2.1,(congrArg RewriteRule.right eq) ▸ shape.2.2⟩
 
-private theorem no_algebras {m : Machine} {g : GrammarRule} (inside : g ∈ allTerms m.language m.spec) :
+protected theorem no_algebras {m : Machine} {g : GrammarRule} (inside : g ∈ allTerms m.language m.spec) :
     g.algebra?.isSome = false := by
   have none := LanguageDef.EquationSemantics.hasAlgebraDeclarations_eq_false_of_isEquationFree m.admitted.equationFree
   rcases List.mem_append.mp inside with before | frame
@@ -38,6 +44,8 @@ private theorem no_algebras {m : Machine} {g : GrammarRule} (inside : g ∈ allT
   · obtain ⟨g,_,ins⟩ := List.mem_flatMap.mp frame
     obtain ⟨⟨_,_⟩,_,rfl⟩ := List.mem_map.mp ins
     rfl
+
+open SourceInventory (no_algebras)
 
 theorem read_equationFree {m : Machine} (src : OrdinarySource m.language) {c : Code} (em : emit m = .ok c)
     {entry : ModuleProgram.Entry} (read : ModuleProgram.read [] c.module_ = .ok entry) :

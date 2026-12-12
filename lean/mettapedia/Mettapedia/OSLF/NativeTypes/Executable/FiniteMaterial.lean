@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Executable.Finite
-import Mettapedia.OSLF.NativeTypes.Semantics.ObservedModalFormula
-import Mettapedia.OSLF.NativeTypes.Semantics.BuchiTransport
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.Finite
+public import Mettapedia.OSLF.NativeTypes.Semantics.ObservedModalFormula
+public import Mettapedia.OSLF.NativeTypes.Semantics.BuchiTransport
 
 /-!
 # Finite execution of actual observed native types
@@ -16,6 +18,9 @@ finite material quotient for an arbitrary source language. The source
 carrier itself need not be finite. Occurrence receipts remain distinct from
 the predicate truth computed by the Boolean transition table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

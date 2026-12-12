@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ArgumentChecking
-import Mettapedia.Languages.MM0.MeTTa.Kernel.DependencyMatrix
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ArgumentChecking
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.DependencyMatrix
 
 /-!
 # Complete admissible substitution in the retained MM0 source
@@ -9,6 +11,9 @@ supplies the defined-support premises of independence automatically. Source
 checking computes both Boolean results, retains the scoped inference cache,
 and leaves every other table unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,14 +31,14 @@ open TableAccess (tableValue declarationRows)
 open SubstitutionEntries (entriesValue)
 open Presentation.ComputationalTyping (signatureOf)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 55)[54]'(by decide)
 private def typedEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 56)[55]'(by decide)
 private def entriesEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 57)[56]'(by decide)
-private def expressionsValue (expressions : List Preterm) : Atom := listValue (expressions.map Data.preterm)
-private def environment (terms : Atom) (formal target : Context) (expressions : List Preterm) : Subst :=
+def expressionsValue (expressions : List Preterm) : Atom := listValue (expressions.map Data.preterm)
+def environment (terms : Atom) (formal target : Context) (expressions : List Preterm) : Subst :=
   [("expressions", expressionsValue expressions), ("target", Data.context target), ("formal", Data.context formal), ("table", terms)]
 private def typedEnvironment (answer : Bool) (formal target : Context) (expressions : List Preterm) : Subst :=
   [("expressions", expressionsValue expressions), ("formal", Data.context formal), ("target", Data.context target), ("conditionInput", boolean answer)]

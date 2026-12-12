@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnOwned
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnTransitions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnOwned
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnTransitions
 
 /-!
 # All-phase retained return invariants for the actual typed source overlay
@@ -12,6 +14,9 @@ that invariant in each retained state, including suspension and exhaustion.
 This is not yet a theorem about every emitted packet: typed-frame scope bounds
 and the outer call-frame embedding remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

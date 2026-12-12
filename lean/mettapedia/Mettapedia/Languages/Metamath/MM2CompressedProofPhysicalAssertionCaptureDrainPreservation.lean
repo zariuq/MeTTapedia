@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionDataDrainPreservation
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoffCaptureFrame
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionDataDrainPreservation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoffCaptureFrame
 
 /-!
 # Normal-handoff capture preservation across the assertion drain
@@ -8,6 +10,9 @@ The compiler-owned loader and finish captures are ordinary data rows.  They
 therefore survive the four obsolete executable probes without exposing the
 captured rules to the drain proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

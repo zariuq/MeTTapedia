@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarCopyCapacity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarCopyCapacity
 
 /-!
 # Resource-sufficient completion of a reached EU publication leaf
@@ -9,6 +11,9 @@ targets. A usable copy identity services a held witness. Static admission is
 constructed from the actual guard declaration and reached principal frame;
 no completed source execution or successful future publication is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

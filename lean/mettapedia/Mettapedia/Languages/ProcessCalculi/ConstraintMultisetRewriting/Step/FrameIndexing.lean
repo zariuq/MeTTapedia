@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
 
 /-!
 # Reindexing frames and retaining copy identities
@@ -8,6 +10,8 @@ retains the native actions. Copy indices permit distinct occurrences of the
 same original context; a source copy supplies its own index for lifting any
 native future, so no global inhabitant or fresh-index axiom is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

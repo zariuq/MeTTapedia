@@ -1,7 +1,40 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceAnswer
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSearch
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceAnswer
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSearch
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
+
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceAnswer
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSearch
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Reached source producers for PeTTa typed calls
@@ -153,3 +186,5 @@ def body (schedule : Schedule Fault Result) (prepare : CompileBody) (reply : Typ
       readWorld fun session => yieldOne ⟨reply found.value, session.world, found.bindings⟩
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSource
+
+end

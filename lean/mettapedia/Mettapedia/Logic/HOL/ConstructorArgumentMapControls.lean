@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ConstructorArgumentMap
-import Mettapedia.Logic.HOL.ConstructorPredicateRepresentationSemantics
-import Mettapedia.Logic.HOL.ContextualConstructorAdmissionSemantics
+module
+
+public import Mettapedia.Logic.HOL.ConstructorArgumentMap
+public import Mettapedia.Logic.HOL.ConstructorPredicateRepresentationSemantics
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmissionSemantics
 
 /-!
 # Two admitted arguments are necessary for reflected constructor equality
@@ -12,6 +14,9 @@ constructor pairs the lowered bit with its child bit. The generic retained
 reflection theorem applies to two admitted inputs; retaining only the first
 admission admits an explicit collision with the identity function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -51,14 +56,14 @@ theorem image_subst {Γ Ξ : Ctx Base} (images : Subst Const Γ Ξ) : subst imag
   rw [image,ConstructorPredicateRepresentation.lift_subst,raise_subst]
   rfl
 
-private def domainBody {Γ : Ctx Base} (guard : Term Const Γ (S ⇒ .prop)) :
+def domainBody {Γ : Ctx Base} (guard : Term Const Γ (S ⇒ .prop)) :
     FieldBody Const Γ [B,S,B] .prop := fun images arguments => .app (subst images guard) arguments.2.1
-private theorem domainBody_natural {Γ : Ctx Base} (guard : Term Const Γ (S ⇒ .prop)) :
+theorem domainBody_natural {Γ : Ctx Base} (guard : Term Const Γ (S ⇒ .prop)) :
     NaturalFieldBody (domainBody guard) := by
   intro Ξ Ω earlier later arguments
   simp only [domainBody,HOL.subst,HOL.subst_comp]
   rfl
-private def domainOf {Γ : Ctx Base} (guard : Term Const Γ (S ⇒ .prop)) :
+def domainOf {Γ : Ctx Base} (guard : Term Const Γ (S ⇒ .prop)) :
     Term Const Γ (GuardedConstructorProjections.Admission B S B) := abstractFields [B,S,B] (domainBody guard)
 private theorem domainOf_subst {Γ Ξ : Ctx Base} (guard : Term Const Γ (S ⇒ .prop)) (images : Subst Const Γ Ξ) :
     subst images (domainOf guard) = domainOf (subst images guard) := by
@@ -73,7 +78,7 @@ theorem domain_subst {Γ Ξ : Ctx Base} (images : Subst Const Γ Ξ) : subst ima
   rw [domain,domainOf_subst,image_subst]
   rfl
 
-private def domain_beta {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
+def domain_beta {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
     (tag : Term Const Γ B) (payload : Term Const Γ S) (children : Term Const Γ B) :
     ProofSyntax Const Δ (.eq (GuardedConstructorProjections.admitted domain tag payload children) (.app image payload)) := by
   apply ProofSyntax.castIndices rfl ?_ (abstractFields_beta [B,S,B] (domainBody image)
@@ -81,10 +86,10 @@ private def domain_beta {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
   simp only [domainBody]
   rfl
 
-private def lower_beta {Γ : Ctx Base} {Δ : List (Formula Const Γ)} (function : Term Const Γ S) :
+def lower_beta {Γ : Ctx Base} {Δ : List (Formula Const Γ)} (function : Term Const Γ S) :
     ProofSyntax Const Δ (.eq (.app lower function) (.app function (.const (.bit false)))) :=
   .beta function (.app (.var .vz) (.const (.bit false)))
-private def raise_beta {Γ : Ctx Base} {Δ : List (Formula Const Γ)} (bit : Term Const Γ B) :
+def raise_beta {Γ : Ctx Base} {Δ : List (Formula Const Γ)} (bit : Term Const Γ B) :
     ProofSyntax Const Δ (.eq (.app raise bit) (.lam (weaken bit))) :=
   .beta bit (.lam (.var (.vs .vz)))
 

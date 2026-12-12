@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Cost
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Cost
 
 /-!
 # Three questions, three buckets, and hints
@@ -44,6 +46,9 @@ none on the uncertified instances (`ambient_program`).
 **A region with a computable bound is exactly the case where the hint is computed from the instance**
 (`boundsOn_iff_hinted`); there "not found within the hint" is a no (`not_certified_of_hinted_false`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

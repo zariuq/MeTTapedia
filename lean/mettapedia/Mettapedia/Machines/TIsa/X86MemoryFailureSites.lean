@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86MemoryFailure
-import Mettapedia.Machines.TIsa.X86MemoryContinuation
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryFailure
+public import Mettapedia.Machines.TIsa.X86MemoryContinuation
+
+@[expose] public section
 
 /-!
 # Error-control edges at actual emitted load and store sites
@@ -212,3 +216,5 @@ theorem store_refuses (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
 #print axioms load_refuses
 #print axioms store_refuses
 end Mettapedia.Machines.TIsa.X86MemoryFailureSites
+
+end

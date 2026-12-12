@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
 
 /-!
 # Scoped function-service protocol contexts
@@ -9,6 +11,8 @@ definitions and one-shot carriers. This grammar is authored with pi operations;
 it contains neither quotation inspection nor arbitrary competing parallel code.
 The name-passing compiler comparison is in a separate bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

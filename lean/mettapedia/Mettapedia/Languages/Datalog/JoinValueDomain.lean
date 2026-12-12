@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.ProgramGrounding
+module
+
+public import Mettapedia.Languages.Datalog.ProgramGrounding
 
 /-! A finite join cannot invent environment values. Ground clause witnesses
 therefore use only values already present in their positive input facts. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

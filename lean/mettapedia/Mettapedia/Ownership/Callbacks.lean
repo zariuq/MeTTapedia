@@ -1,4 +1,6 @@
-import Mettapedia.Ownership.InterfaceRefinement
+module
+
+public import Mettapedia.Ownership.InterfaceRefinement
 
 /-!
 # Callable interfaces
@@ -13,6 +15,8 @@ model. They do not model general C execution or prove the native checker.
 Open interfaces instead compare a named implementation's contract to the
 field-derived expected contract, with bounded result-nullability refinement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Ownership.Callbacks
 

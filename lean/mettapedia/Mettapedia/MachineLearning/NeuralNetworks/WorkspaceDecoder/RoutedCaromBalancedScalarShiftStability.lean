@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromScalarShiftStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromScalarShiftStability
 
 /-!
 # Routed CAROM: balanced scalar-shift stability
@@ -12,6 +14,9 @@ resulting Young-type estimate lets the scalar contribution stay arbitrarily
 close to its exact squared modulus while the jointly nilpotent residual is
 suppressed by scaling its recursive word metric.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

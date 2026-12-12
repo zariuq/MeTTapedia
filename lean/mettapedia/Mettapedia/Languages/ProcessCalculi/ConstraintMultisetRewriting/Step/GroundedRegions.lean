@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # Binding-sensitive query regions, decided at a principal answer
@@ -26,6 +28,8 @@ unification and one evaluation (`firstOrder_ask_matching_iff`). The unifier also
 with the information `X = 1`, the region of `X` is written by a maker of `1` and not by a maker of
 `0`, and both verdicts are read at the answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

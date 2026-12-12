@@ -1,4 +1,9 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.WalleyConstructorProfiles
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.WalleyConstructorProfiles
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

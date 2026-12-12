@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationRetainedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationRetainedRuns
 
 /-!
 # Composition of executions preserving an entry interpretation
@@ -8,6 +10,9 @@ and equality on the entry store's retained context. The composition proof uses
 the fact that transported context terms remain in the intermediate store. It
 does not combine models of unrelated singleton executions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

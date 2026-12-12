@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.FixedCoreStatements
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.Languages.C11.FixedCoreStatements
+public import Mettapedia.GSLT.Distinction.SimulationComposition
 
 /-!
 # Host services of the fixed C core
@@ -14,6 +16,9 @@ Running each service as a machine is a compilation stage from the atomic
 closure in which every request is answered in one step: finite observations
 agree and completed runs are reflected (`servedStage`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

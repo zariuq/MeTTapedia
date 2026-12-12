@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticContextReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractRankedSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticContextReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractRankedSoundness
 
 /-!
 # Realization of independently formed mixed declaration headers
@@ -10,6 +12,9 @@ their values with the independently constructed primitive meanings. Strong
 rank induction earns all four declaration-local realization equations,
 including predicate headers. No source realization callback is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

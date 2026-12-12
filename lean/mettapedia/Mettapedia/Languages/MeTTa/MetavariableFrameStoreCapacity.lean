@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.MetavariableFrameStore
-import Init.Data.List.Nat.Count
+module
+
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStore
+public import Init.Data.List.Nat.Count
 
 /-!
 # Usable capacity of the finite-generation shared allocator
@@ -9,6 +11,9 @@ is below the bound. Retired cells do not count as spare space. The statements
 concern the existing allocator operation, independently of any language's
 choice of a free handle or any physical allocator implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

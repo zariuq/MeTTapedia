@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Examples
 
 /-!
 # Rules added and removed at run time: rows that gate rules of a program fixed in advance
@@ -36,6 +38,8 @@ program never changes either.
   separates the gated `second` from the ungated one, and says nothing against fixed programs, since
   `Stored InstallFragment`, which adds `second` at run time, is itself a fixed program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -422,7 +426,7 @@ def bare : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => obj (Examples.seen f
 
 /-- `second` as a rule of the fixed program `{second}`. -/
 def fixedFiring : Firing ℕ Ext ({second} : Program Tm) bare.frame :=
-  ⟨second, rfl, PUnit.unit, shift 10, ⟨[0], [], [1]⟩, []⟩
+  ⟨second, Program.singletonOccurrence _, PUnit.unit, shift 10, ⟨[0], [], [1]⟩, []⟩
 
 /-- **The ungated program `{second}` fires `second` with no code in the store.** The control drops one
 hypothesis, the gate: the stored `second` reads its own code, this rule does not. -/

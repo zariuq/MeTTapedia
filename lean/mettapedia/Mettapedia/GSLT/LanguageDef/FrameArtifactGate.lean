@@ -27,7 +27,11 @@ their remaining task is not to duplicate this wrapper mechanically, but to
 connect the canonical serialized carrier, typed admission, and runtime loader
 with checked correspondence.
 -/
-import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FrameArtifactGate
 

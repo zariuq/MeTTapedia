@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Modulo
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.ProgramLaws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Modulo
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.ProgramLaws
 
 /-!
 # A told equation that the rule already entails is a no-op
@@ -17,6 +19,8 @@ its own unknown that its results do not otherwise keep, entails that equation ye
 it is opened as, which a context can then see (`AtOneFrame.tell_unkept_separated`). An instance:
 `AtOneFrame.tell_example`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,7 +66,7 @@ theorem entailedTell_congruent
     {r : Rule Tm} {e : Equation (Tm r.locals)}
     (entailed : X.Entails r.body.tell (fun _ h => X.E (X.act h e.1) (X.act h e.2)))
     (leftKept : e.1 ∈ keptTerms r) (rightKept : e.2 ∈ keptTerms r) (Q : Program Tm)
-    (s : State Tm O) : Congruent X O E obs ⟨Q ∪ {withTell r e}, s⟩ ⟨Q ∪ {r}, s⟩ := by
+    (s : State Tm O) : Congruent X O E obs ⟨Q + {withTell r e}, s⟩ ⟨Q + {r}, s⟩ := by
   have termsCases : ∀ u : Tm r.locals, u ∈ (withTell r e).terms → u ∈ r.terms ∨ u = e.1 ∨ u = e.2 := by
     intro u inside
     simp only [Rule.terms, List.mem_append, List.map_cons, List.mem_cons] at inside ⊢
@@ -105,21 +109,21 @@ theorem entailedTell_congruent
   have step : ∀ (s : State Tm O) (ext : E.Ext s.frame) (ι : Hom r.locals (E.target ext))
       (selection : Selection O) (seen : List (Finset O)),
       ((step X O E ({withTell r e} : Program Tm)).Admits (s := s)
-          (⟨withTell r e, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+          (⟨withTell r e, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
             Firing O E ({withTell r e} : Program Tm) s.frame) ↔
         (step X O E ({r} : Program Tm)).Admits (s := s)
-          (⟨r, Set.mem_singleton _, ext, ι, selection, seen⟩ : Firing O E ({r} : Program Tm) s.frame)) ∧
+          (⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩ : Firing O E ({r} : Program Tm) s.frame)) ∧
       ((step X O E ({withTell r e} : Program Tm)).Admits (s := s)
-          (⟨withTell r e, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+          (⟨withTell r e, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
             Firing O E ({withTell r e} : Program Tm) s.frame) →
-        Modulo X ((⟨withTell r e, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+        Modulo X ((⟨withTell r e, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
             Firing O E ({withTell r e} : Program Tm) s.frame).result X s)
-          ((⟨r, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+          ((⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
             Firing O E ({r} : Program Tm) s.frame).result X s)) := by
     intro s ext ι selection seen
     let f : Firing O E ({withTell r e} : Program Tm) s.frame :=
-      ⟨withTell r e, Set.mem_singleton _, ext, ι, selection, seen⟩
-    let g : Firing O E ({r} : Program Tm) s.frame := ⟨r, Set.mem_singleton _, ext, ι, selection, seen⟩
+      ⟨withTell r e, Program.singletonOccurrence _, ext, ι, selection, seen⟩
+    let g : Firing O E ({r} : Program Tm) s.frame := ⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩
     -- The informations have the same solutions.
     have equivalent : X.Equivalent (f.information X s) (g.information X s) := by
       intro b σ
@@ -171,23 +175,23 @@ theorem entailedTell_congruent
     exact (supports_result admitted.1 admitted.2.1 φ ψ).trans
       ((and_congr Iff.rfl sameTerms).trans (supports_result admittedG.1 admittedG.2.1 φ ψ).symm)
   have forward : Answers X O E obs ({withTell r e} : Program Tm) {r} := by
-    rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    have isRule : rule = withTell r e := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ admitted
+    have isRule : rule = withTell r e := member.symm
     subst rule
     obtain ⟨admitsIff, results⟩ := step s ext ι selection seen
-    exact ⟨⟨r, Set.mem_singleton _, ext, ι, selection, seen⟩, admitsIff.mp admitted,
+    exact ⟨⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩, admitsIff.mp admitted,
       fun P => modulo_congruent invariant P (results admitted)⟩
   have backward : Answers X O E obs ({r} : Program Tm) {withTell r e} := by
-    rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    have isRule : rule = r := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ admitted
+    have isRule : rule = r := member.symm
     subst rule
     obtain ⟨admitsIff, results⟩ := step s ext ι selection seen
     have admittedF := admitsIff.mpr admitted
-    exact ⟨⟨withTell r e, Set.mem_singleton _, ext, ι, selection, seen⟩, admittedF,
+    exact ⟨⟨withTell r e, Program.singletonOccurrence _, ext, ι, selection, seen⟩, admittedF,
       fun P => modulo_congruent invariant P (results admittedF).symm⟩
   have replaced := replace_congruent forward backward Q s
-  rw [Set.union_comm, Set.union_comm ({r} : Program Tm)] at replaced
-  exact replaced
+  exact ((congruent_of_support (by simp [Set.union_comm]) s).trans replaced).trans
+    (congruent_of_support (by simp [Set.union_comm]) s)
 
 end Law
 

@@ -1,5 +1,47 @@
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofToNnfAgreement
-import Mettapedia.GSLT.LanguageDef.TptpFofClausificationPipelineAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofToNnfAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpFofClausificationPipelineAgreement
+
+public meta import Mettapedia.GSLT.LanguageDef.TptpNamedFofToNnfAgreement
+import all Mettapedia.GSLT.LanguageDef.TptpNamedFofToNnfAgreement
+public meta import Mettapedia.GSLT.LanguageDef.TptpFofClausificationPipelineAgreement
+import all Mettapedia.GSLT.LanguageDef.TptpFofClausificationPipelineAgreement
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Official TPTP FOF through authored clausification
@@ -145,16 +187,16 @@ noncomputable def pipelineDerivation (input : PreparedInput)
       (nnfFormula input polarity) namingFrontier
 
 theorem official_named_payload_exact (input : PreparedInput) :
-    namedPattern input = TptpNamedFofLanguageDef.encodeFormula input.named := rfl
+    namedPattern input = TptpNamedFofLanguageDef.encodeFormula input.named := by rfl
 
 theorem resolver_nnf_payload_exact (input : PreparedInput) :
     resolvedPattern input =
-      TptpResolvedFofLanguageDef.encodeFormula input.resolved := rfl
+      TptpResolvedFofLanguageDef.encodeFormula input.resolved := by rfl
 
 theorem nnf_clausification_payload_exact (input : PreparedInput)
     (polarity : Bool) :
     nnfPattern input polarity =
-      TptpFofNnfLanguageDef.encodeFormula (nnfFormula input polarity) := rfl
+      TptpFofNnfLanguageDef.encodeFormula (nnfFormula input polarity) := by rfl
 
 /-- Exact singleton execution for every authored stage from the official FOF
 AST through definitional CNF. -/
@@ -381,3 +423,5 @@ end Canary
 #print axioms Canary.free_variable_still_fails_before_normalization
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialFofClausificationPipelineAgreement
+
+end

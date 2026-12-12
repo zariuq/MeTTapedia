@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.BooleanAlgebra
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.BooleanAlgebra
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # What the generated formulas mean
@@ -27,6 +29,8 @@ the fixed-point environment is complemented. It needs no monotonicity, since the
 greatest fixed points is purely logical. For closed formulas the dual is negation (`sat_dual_closed`),
 and `imp` is implication (`sat_imp`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

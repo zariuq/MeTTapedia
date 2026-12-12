@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.AdmittedConstructorCompilation
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLRealization
-import Mettapedia.GSLT.LanguageDef.ArithmeticReadingInterpretation
-import Mettapedia.Logic.HOL.CurriedPredicateInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.AdmittedConstructorCompilation
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLRealization
+public import Mettapedia.GSLT.LanguageDef.ArithmeticReadingInterpretation
+public import Mettapedia.Logic.HOL.CurriedPredicateInterpretation
 
 /-!
 # Agreement of interpreted and generated admitted Vector programs
@@ -11,6 +13,9 @@ inventory. Their agreement with the original retained proof is checked at
 arbitrary closed arithmetic operations, including compound numeral wrappers.
 This is the admitted Bool Vector panel, not a claim about all datatype blocks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

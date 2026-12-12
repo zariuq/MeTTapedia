@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.Binding
+module
+
+public import Mettapedia.Languages.OpenTheory.Binding
 
 /-! # Address-only HOL syntax
 
@@ -6,6 +8,9 @@ Symbol numbers belong to a receiving signature. A typed de Bruijn node is a
 shareable syntax template. Open uses carry a physical lexical scope and only
 compose in that scope. Closed proof operands use their canonical term IDs.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory
 
@@ -161,7 +166,7 @@ def pushScope (g : Graph) (parent domain : Id) : Option (Graph × Id) := do
   guard (validScope g parent && domain < g.types.size)
   return ({g with scopes := g.scopes.push ⟨parent,domain⟩},g.scopes.size+1)
 
-private def binderIndex (g : Graph) (owner : Id) : Nat → Id → Option (Nat × Id)
+def binderIndex (g : Graph) (owner : Id) : Nat → Id → Option (Nat × Id)
   | 0, _ | _, 0 => none
   | fuel+1, current+1 => do
     let s ← g.scopes[current]?

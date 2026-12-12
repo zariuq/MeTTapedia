@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedSharing
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionSyntax
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedSharing
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionSyntax
 
 /-!
 # Gradual execution plans for MeTTa Native
@@ -30,6 +32,9 @@ The design follows four distinctions from gradual typing:
 * a failed gradual check is explicit stable blame, not kernel conversion;
 * an unknown or unchecked term keeps its raw execution path.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.GradualExecutionPlan

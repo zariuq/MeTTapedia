@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Pack
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Pack
 
 /-!
 # Inductive families: the laws of the pack
@@ -20,6 +22,8 @@ fields (`RecursiveExt`), the counterpart of the codomain law of dependent pair t
 Constructor forms are rigid (`FormsRigid`): weak-head normal, not neutral, and a normal
 form is at most one constructor with one list of fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

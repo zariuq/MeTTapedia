@@ -1,5 +1,7 @@
-import Mettapedia.Machines.DeterministicTail.Ordered
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+module
+
+public import Mettapedia.Machines.DeterministicTail.Ordered
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
 
 /-!
 # Ordered deterministic tail regions of the conditions machine
@@ -9,6 +11,9 @@ exactly one firing occurrence. Its arithmetic update must represent that firing'
 The loop returns the same store and the same ordered log. No assertion about an arbitrary store,
 or about two distinct occurrences with the same result, is made by this lowering.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

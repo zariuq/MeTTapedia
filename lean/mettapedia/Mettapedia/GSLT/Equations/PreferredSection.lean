@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Equations.Preference
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Quot
+module
+
+public import Mettapedia.GSLT.Equations.Preference
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Quot
 
 /-!
 # A preferred section from finitely many written representatives
@@ -12,6 +14,8 @@ sink component is eligible; a score resolves preferences between eligible
 candidates, without changing the quotient. Classes with no written
 representative admit the usual quotient section.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

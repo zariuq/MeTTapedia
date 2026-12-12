@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
 
 /-!
 # Adding an equation whose head is only held as data changes no answer
@@ -21,6 +23,8 @@ unsolvable), and related configurations have the same bag of answers.
 **The control** (where the text is held as code) is in `ExampleExtension`: a program that runs held
 text whose head is `e`'s head has a different bag with `e` than without it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

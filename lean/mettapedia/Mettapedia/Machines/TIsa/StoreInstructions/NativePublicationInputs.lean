@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverScratch
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverScratch
+
+@[expose] public section
 
 /-!
 # Load the prior snapshot, successor, and allowance at the handoff
@@ -207,3 +211,5 @@ theorem fetched_decline (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
     (second.lookup 14 (by decide)).trans value, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationInputs
+
+end

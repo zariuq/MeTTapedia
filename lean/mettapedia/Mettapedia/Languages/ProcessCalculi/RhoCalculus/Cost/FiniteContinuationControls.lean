@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationValidation
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationValidation
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
 
 /-!
 # Synchronous rho finite-continuation and binder controls
@@ -15,6 +17,9 @@ both the consumed binder and an ambient name that survives its elimination.
 These are signature, sorting, and substitution results.  They do not assert
 that the generated funded interaction or its operational adequacy is built.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

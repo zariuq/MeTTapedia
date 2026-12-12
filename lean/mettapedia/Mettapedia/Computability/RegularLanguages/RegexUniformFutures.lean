@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexMemoizedSearch
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexMemoizedSearch
 
 /-!
 # Capture-event replay and uniform futures
@@ -8,6 +10,8 @@ of incoming capture registers and choice history. Capture events are replayed
 on each incoming register snapshot; the snapshots themselves need not agree.
 Terminal eligibility is required to depend only on the control point.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -353,10 +357,10 @@ theorem leastSimple_exists_iff (graph : State → Node State Class Assertion Tag
 
 namespace Controls
 
-private def probe : Probe Unit Unit 1 :=
+def probe : Probe Unit Unit 1 :=
   ⟨fun _ position => position.val = 0, fun _ _ => false⟩
 
-private def savedBranch : Fin 5 → Node (Fin 5) Unit Unit Nat := fun state =>
+def savedBranch : Fin 5 → Node (Fin 5) Unit Unit Nat := fun state =>
   match state.val with
   | 0 => .choice 1 4
   | 1 => .save 0 2
@@ -365,7 +369,7 @@ private def savedBranch : Fin 5 → Node (Fin 5) Unit Unit Nat := fun state =>
   | _ => .dead
 
 private def emptyThread : Thread (Fin 5) 1 := ⟨(0, 0), fun _ => none, []⟩
-private def populatedThread : Thread (Fin 5) 1 := ⟨(0, 0), fun _ => some 1, [true, true]⟩
+def populatedThread : Thread (Fin 5) 1 := ⟨(0, 0), fun _ => some 1, [true, true]⟩
 
 private def emptyLast : Thread (Fin 5) 1 :=
   { (emptyThread.branch 1 false).saved 2 0 with point := (3, 1) }
@@ -393,10 +397,10 @@ theorem discarded_branch_writes_are_not_carried_into_the_chosen_branch :
       replay (discarded ++ chosen) registers 4 = some 1 := by
   simp [replay, write]
 
-private def accepting : Unit → Node Unit Unit Unit Unit := fun _ => .accept ()
-private def withCapture : Thread Unit 1 := ⟨((), 0), fun _ => some 0, []⟩
-private def withoutCapture : Thread Unit 1 := ⟨((), 0), fun _ => none, []⟩
-private def inspectsCapture (thread : Thread Unit 1) : Bool := (thread.registers 0).isSome
+def accepting : Unit → Node Unit Unit Unit Unit := fun _ => .accept ()
+def withCapture : Thread Unit 1 := ⟨((), 0), fun _ => some 0, []⟩
+def withoutCapture : Thread Unit 1 := ⟨((), 0), fun _ => none, []⟩
+def inspectsCapture (thread : Thread Unit 1) : Bool := (thread.registers 0).isSome
 
 /-- Equal control points cannot justify merging when acceptance reads an
 incoming capture. This is a counterexample, not a rejected regex syntax. -/

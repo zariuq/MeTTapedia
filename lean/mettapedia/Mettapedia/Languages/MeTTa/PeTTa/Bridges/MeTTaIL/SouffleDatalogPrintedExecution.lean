@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogCatalogueExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterDomain
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrintedSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogCatalogueExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterDomain
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrintedSelection
 
 /-! Total admitted source printing composes with independent source meaning
 and retained MeTTa execution. Re-reading a printed program through a complete
 checked singleton catalogue recovers the exact program, including order and
 duplicate statements. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

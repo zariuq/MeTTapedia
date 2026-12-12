@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingClosedPredicateGuard
-import Mettapedia.OSLF.Framework.RhoScopeMinimumReceiptTransport
-import Mettapedia.OSLF.Framework.RhoScopeProbeRounds
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedPredicateGuard
+public import Mettapedia.OSLF.Framework.RhoScopeMinimumReceiptTransport
+public import Mettapedia.OSLF.Framework.RhoScopeProbeRounds
 
 /-!
 # Ground-origin admission for native complementary scope guards
@@ -17,6 +19,9 @@ closed origin and its stronger native verdict. This is a resource-GSLT
 join; it does not lower a guarded receiver to a rho executor or price the
 scope search's host computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

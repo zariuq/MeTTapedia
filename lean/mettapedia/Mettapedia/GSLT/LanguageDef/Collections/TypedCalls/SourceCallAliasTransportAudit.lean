@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceCallAliasTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceCallAliasTransport
 
 /-! # Source caller-substitution transport: complete theorem audit -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Unifying.unifyLists_refines
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Unifying.unifyPattern_refines

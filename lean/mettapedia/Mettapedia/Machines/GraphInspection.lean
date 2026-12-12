@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Checked inspection of a finite graph
@@ -14,6 +16,8 @@ The projection laws justify those storage decisions. Pointer validity,
 predicate stability, native allocation and word bounds remain C obligations.
 The run's step bound is a proof-level finite observation, not source fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

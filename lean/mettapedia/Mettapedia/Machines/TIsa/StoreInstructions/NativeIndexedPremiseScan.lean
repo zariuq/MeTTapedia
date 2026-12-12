@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingOpen
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingEnumeration
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingOpen
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingEnumeration
 
 /-!
 # The fetched packed scan refines symbolic candidate selection
@@ -10,6 +12,9 @@ original occurrence array, and exhausts the window. Its
 native order is posting order. The permutation statement
 compares that order with the plain symbolic filter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2200000
@@ -60,7 +65,7 @@ theorem placed_of_emitted (layout : Placement packed) (image : NativeImage.View)
 abbrev clobbers := NativePostingOpen.clobbers ∪ NativePostingVisit.clobbers
 noncomputable abbrev handlers := X86IndexedAddress.handlers
 
-private theorem pair_in {area : Region dirCap} {state : Native} (directory : Directory area index state)
+theorem pair_in {area : Region dirCap} {state : Native} (directory : Directory area index state)
     (window : Window index queryKey) : 2 * queryKey + 2 ≤ dirCap := by
   have live := (Array.getElem?_eq_some_iff.mp window.located).1
   have capacity := directory.fits

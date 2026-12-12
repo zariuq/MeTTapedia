@@ -9,8 +9,13 @@ Main exports: FindallFramePayloadAgrees, FindallExitPayloadAgrees,
   ContextualFindallExitPayloadRelates,
   ContextualFindallExitPayloadRelates.bounded_copy_rejoin_exact
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallCopyBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallCopyBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallExitPayloadBridge
 

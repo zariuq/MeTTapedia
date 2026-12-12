@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingClosedTargetChange
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingClosedTargetChange
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # A limit-preserving target change that does not preserve function objects
@@ -9,6 +11,8 @@ preserves all limits, including products and the pullbacks used by event
 contexts. Its exponential comparison cannot represent a function that
 exchanges the two Boolean coordinates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

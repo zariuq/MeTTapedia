@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestAdmission
+module
 
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestAdmission
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestAdmission
 /-!
 # Independent source and target checks for the solved constructor.
 
 The producer, checker, source requests and proof limits are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

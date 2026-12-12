@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualTypeOperations
+module
+
+public import Mettapedia.TypeTheory.ContextualTypeOperations
 
 /-!
 # Generic-variable eta for dependent products
@@ -8,6 +10,8 @@ function and applying it to the newest variable. The comprehension equations
 identify its result type with the original codomain. Eta is a separate local
 equation on those operations; no source interpretation is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

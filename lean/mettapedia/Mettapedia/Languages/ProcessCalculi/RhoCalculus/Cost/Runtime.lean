@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSyntax
 
 /-!
 # Independent executable cost-rho frontier
@@ -8,6 +10,9 @@ The functions below inspect raw syntax directly.  They do not enumerate
 occurrence indices; public frontier deduplication happens only after those
 occurrence-sensitive candidates have been constructed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

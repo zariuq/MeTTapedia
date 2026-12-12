@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-! Builders for declarations whose explicit type annotations are base sorts. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

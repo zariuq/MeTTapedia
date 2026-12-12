@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.CheckerAuthority
-import Mettapedia.Languages.OpenTheory.TheoryReplayCanary
+module
+
+public import Mettapedia.Languages.OpenTheory.CheckerAuthority
+public import Mettapedia.Languages.OpenTheory.TheoryReplayCanary
 
 /-!
 # Controls for the policy-qualified OpenTheory checker authority
@@ -10,6 +12,9 @@ tagged by the rejected axiom has no certificate in the same authority object.
 Formerly `Mettapedia.Languages.OpenTheory.NIKAuthorityCanary`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.OpenTheory.NIKAuthorityCanary`; it is now `Mettapedia.Languages.OpenTheory.CheckerAuthorityControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveSystem
-import Mettapedia.OSLF.Syntax.RhoOperationalClosure
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveSystem
+public import Mettapedia.OSLF.Syntax.RhoOperationalClosure
 
 /-!
 # Original rho parallel-rule adequacy for least-context transitions
@@ -11,6 +13,9 @@ labels of the derived relative-pushout transition system. This comparison
 concerns parallel reaction contexts; it does not add reduction permission
 under an input binder or in a quoted or output payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

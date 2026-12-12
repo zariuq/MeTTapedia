@@ -1,12 +1,16 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic.NormNum
 
 /-! A finite joint weight table factors exactly when every rectangular
 observation has the corresponding product weight. Positivity, normalization,
 and provenance labels are unnecessary for this algebraic characterization;
 they are separate requirements of a probabilistic realization. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

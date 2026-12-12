@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationArithmetic
+module
+
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationArithmetic
 
 /-!
 # Integer authoring, representation and arithmetic boundary controls
@@ -9,6 +11,9 @@ general finite-format laws; they do not assert C character arithmetic before
 integer promotion. No textual `.module` parser or native implementation is
 used as proof evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

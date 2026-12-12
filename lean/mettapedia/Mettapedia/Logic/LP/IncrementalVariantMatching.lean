@@ -1,10 +1,14 @@
-import Mettapedia.Logic.LP.VariantMatching
-import Mettapedia.Util.IncrementalNameAlignment
+module
+
+public import Mettapedia.Logic.LP.VariantMatching
+public import Mettapedia.Util.IncrementalNameAlignment
 
 /-! # One variant substitution for all fields and all earlier observations
 Use the existing structural variant matcher to collect obligations. Keep
 field boundaries: moving a value between the caller and its environment
 must not pass just because their concatenations coincide. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Logic.LP.IncrementalVariantMatching
 open Mettapedia.Util.IncrementalNameAlignment

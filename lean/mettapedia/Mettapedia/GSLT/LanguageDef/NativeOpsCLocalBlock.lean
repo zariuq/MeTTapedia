@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalStore
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalStore
 
 /-!
 # Local retained-source control over typed identity arrays
@@ -16,6 +18,9 @@ Physical pointer, lifetime, layout and synchronized-read realization remain
 outside the typed field/array service. Statement proof fuel and invalid reads
 are not allocation failure or a completed C false return.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

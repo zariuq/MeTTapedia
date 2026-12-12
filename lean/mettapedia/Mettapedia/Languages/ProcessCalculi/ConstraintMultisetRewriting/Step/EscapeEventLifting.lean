@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeEvents
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeEvents
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
 
 /-!
 # Existing escaping runs are the unique observer lifts
@@ -9,6 +11,8 @@ data, including the transported public terms and appended relations. Their
 maps agree on complete firing words. The existing escaping run therefore
 constructs the unique decorated path above its original forgotten run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

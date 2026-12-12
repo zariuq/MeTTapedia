@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RetainedWordExecution
-import Mettapedia.Computability.WordTemplateMachine
+module
+
+public import Mettapedia.Computability.RetainedWordExecution
+public import Mettapedia.Computability.WordTemplateMachine
 
 /-!
 # Executing a validator on every framed word
@@ -11,6 +13,8 @@ indexed-template framing; the subroutine supplies its original image-domain
 execution law. This caller introduces neither a field parser nor a semantic
 validation judgment.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 

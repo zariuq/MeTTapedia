@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.StructuralModels
+module
+
+public import Mettapedia.GSLT.Causality.StructuralModels
 
 /-!
 # Mechanisms with one solution under every surgery
@@ -33,6 +35,8 @@ setting of endogenous keys is a surgery.
   solution of a surgery if and only if it holds of every solution, and each
   key has one counterfactual value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

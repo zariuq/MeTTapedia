@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ConjunctiveClosedTheory
-import Mettapedia.CategoryTheory.ProgramReductionTheoryIsoClasses
+module
+
+public import Mettapedia.CategoryTheory.ConjunctiveClosedTheory
+public import Mettapedia.CategoryTheory.ProgramReductionTheoryIsoClasses
 
 /-!
 # Conjunctive program theories and complete compatible maps
@@ -13,6 +15,9 @@ Only maps are identified by compatible natural isomorphisms; every raw theory
 object is retained. Both local object readings are data. Naturality and the
 joint monicity of reduction endpoints determine the entire event comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -154,7 +159,7 @@ def mapSetoid (source target : ConjunctiveProgramTheory.{k}) : Setoid (Map sourc
     fun ⟨change⟩ => ⟨change.symm⟩,
     fun ⟨before⟩ ⟨after⟩ => ⟨before.trans after⟩⟩
 
-private theorem compose_compatible {source middle target : ConjunctiveProgramTheory.{k}}
+theorem compose_compatible {source middle target : ConjunctiveProgramTheory.{k}}
     {before before' : Map source middle} {after after' : Map middle target}
     (first : Nonempty (MapIso before before')) (second : Nonempty (MapIso after after')) :
     Nonempty (MapIso (Map.compose before after) (Map.compose before' after')) := by

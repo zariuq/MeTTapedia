@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Logic.DerivationGraph.CheckedCursor
+module
+
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Logic.DerivationGraph.CheckedCursor
+
+@[expose] public section
 
 /-!
 # Checking a stored HOL proof graph through a borrowed cursor
@@ -293,3 +297,5 @@ theorem returned_root_derivable : Derives (Rule emptyAxiomPolicy) reflexivityThe
 end Controls
 
 end Mettapedia.Languages.HOLLight.BorrowedProofCursor
+
+end

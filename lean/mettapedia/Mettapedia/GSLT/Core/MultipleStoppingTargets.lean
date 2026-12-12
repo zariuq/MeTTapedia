@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StoppingMonitor
-import Mettapedia.GSLT.Core.InevitableObservation
-import Mettapedia.GSLT.Core.IndexedCommandBlocks
-import Mathlib.Data.Fintype.Powerset
+module
+
+public import Mettapedia.GSLT.Core.StoppingMonitor
+public import Mettapedia.GSLT.Core.InevitableObservation
+public import Mettapedia.GSLT.Core.IndexedCommandBlocks
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Several stopping targets and the scope of their witnesses
@@ -10,6 +12,9 @@ A single observation letter can mark several target identifiers. The shared-run
 observer remembers the subset seen on its own path. An across-runs query takes
 one reachability witness for each target. Both readings include the start.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.MultipleStoppingTargets

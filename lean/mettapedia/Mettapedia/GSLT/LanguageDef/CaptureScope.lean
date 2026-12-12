@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SortedStep
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedStep
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-!
 # One capture context for every metavariable
@@ -23,6 +25,9 @@ theory reads it sorted, as the binder scope of a typing (`BinderScope`, read by 
   (`StepPremiseTyping.captureDepth_target`); and a quantified parameter, whose scope a premise typing makes its
   collection's, is captured at its scope's length (`PremiseTyping.captureDepth_parameter`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
 
 /-!
 # The number lens: one value, two storages
@@ -41,6 +43,8 @@ value classes and storage is invisible. **Strict** means that some admitted obse
 here the storage lens separates a stored integer from the fraction of the same value exactly when
 that value is not zero, so converting the storage of a nonzero number changes its type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

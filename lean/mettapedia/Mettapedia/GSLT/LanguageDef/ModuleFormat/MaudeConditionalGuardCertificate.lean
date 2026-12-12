@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalRowReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalRowReflection
 
 /-! Exact guard availability inside the input-derived envelope. The
 statement distinguishes missing evidence outside the envelope from false
 comparisons within it; it does not grant imported-module admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

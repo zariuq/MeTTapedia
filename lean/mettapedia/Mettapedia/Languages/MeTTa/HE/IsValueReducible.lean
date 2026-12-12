@@ -8,7 +8,9 @@
 -- Error atoms ARE values even if their subterms are reducible (errors
 -- propagate unchanged per EvalSpec.EvalAtom.empty_or_error).
 
-import Mettapedia.Languages.MeTTa.HE.Space
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Space
 
 /-!
 # IsValue / IsReducible for MeTTa Dispatch
@@ -39,6 +41,9 @@ ARE reducible. This file makes the distinction formal.
 - Peyton Jones, "Implementing lazy functional languages" (1992)
   — constructor vs function distinction by tag
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

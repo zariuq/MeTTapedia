@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
 
 /-!
 # Installed schema origins and publication rights on ordinary firings
@@ -13,6 +15,9 @@ derives the publication boundary. This package does not establish guest logic
 adequacy, premise routing, read/take/binding rights, schema promotion or native
 enforcement; these remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

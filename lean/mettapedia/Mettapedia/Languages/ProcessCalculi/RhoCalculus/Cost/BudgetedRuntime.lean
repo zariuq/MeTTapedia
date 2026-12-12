@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCover
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCover
 
 /-!
 # Budgeted occurrence-sensitive cost-rho execution
@@ -8,6 +10,9 @@ order.  Reduction fuel and cover-search work are separate resources.  No
 frontier search is attempted after reduction fuel reaches zero, and exhausting
 search work is represented independently from quiescence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

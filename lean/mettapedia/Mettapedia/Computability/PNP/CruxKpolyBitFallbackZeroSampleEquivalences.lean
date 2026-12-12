@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleObstructions
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleObstructions
 
 /-!
 # PNP `Kpoly` bit-fallback zero-sample equivalence anchors
@@ -8,6 +10,8 @@ This module isolates the zero-sample equivalences between the bounded-sample
 wrapper and the raw fallback decoder family for covers, compression,
 realization, and clocked finite-learning payloads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

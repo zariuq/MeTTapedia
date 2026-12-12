@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.IndexedContainerInduction
-import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
-import Mettapedia.TypeTheory.PositiveInductiveScenarios
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
+module
+
+public import Mettapedia.TypeTheory.IndexedContainerInduction
+public import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
+public import Mettapedia.TypeTheory.PositiveInductiveScenarios
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
 
 /-!
 # Why the direct guest compiler cannot encode a nested recursive field
@@ -18,6 +20,8 @@ An object-language guest adapter must next realize that bundle with formed
 syntax and substitution laws before it may publish nested recursor or iota
 receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

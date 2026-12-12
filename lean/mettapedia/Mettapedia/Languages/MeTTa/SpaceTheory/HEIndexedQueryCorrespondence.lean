@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWholeIndexRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWholeIndexRenaming
+
+@[expose] public section
 
 /-!
 # The public indexed word in corresponding coordinates
@@ -91,3 +95,5 @@ theorem query_related (alphabet : Alphabet) (trie : Trie) (depth : Nat) (target 
 #print axioms query_related
 
 end Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
+
+end

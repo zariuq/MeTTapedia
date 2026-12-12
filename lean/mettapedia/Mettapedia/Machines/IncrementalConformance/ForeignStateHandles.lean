@@ -1,4 +1,6 @@
-import Mettapedia.Machines.IncrementalConformance.ForeignState
+module
+
+public import Mettapedia.Machines.IncrementalConformance.ForeignState
 
 /-!
 # Mutable foreign handles realizing branch-owned sessions
@@ -13,6 +15,8 @@ This is a finite-action semantic adapter, not a model of physical allocation,
 foreign frame lifetimes, thread affinity, SWI query nesting or concurrent access.
 No exported raw handle is modeled: all access goes through the live owner map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

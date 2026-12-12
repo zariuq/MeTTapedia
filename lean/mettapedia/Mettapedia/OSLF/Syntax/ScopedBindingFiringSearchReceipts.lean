@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearch
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearch
 
 /-!
 # Actual complete firing receipts from the executable search
@@ -8,6 +10,8 @@ original declaration-list position and the entire independently computed
 target. Conversely, every independently supplied admitted raw firing has
 a corresponding receipt with its full declaration and reaction path.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

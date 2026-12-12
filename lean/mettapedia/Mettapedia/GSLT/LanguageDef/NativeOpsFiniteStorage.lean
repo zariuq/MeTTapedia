@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceFunctions
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetFunctions
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceFunctions
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetFunctions
 
 /-!
 # Finite storage support and fresh invocation frames
@@ -12,6 +14,8 @@ The preservation laws concern the defined memory operations and parameter
 binding. Arbitrary abstract allocator and external-call relations need their
 own support laws; they cannot obtain them from the evaluator's type alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

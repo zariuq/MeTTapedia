@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedMeaning
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalReadout
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageCoherent
-import Mettapedia.CategoryTheory.InternalConjunctiveFunctorComparison
-import Mettapedia.CategoryTheory.ImplicativeProgramTheory
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedMeaning
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalReadout
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageCoherent
+public import Mettapedia.CategoryTheory.InternalConjunctiveFunctorComparison
+public import Mettapedia.CategoryTheory.ImplicativeProgramTheory
 
 /-!
 # Primitive object comparisons from a completed logical interpretation
@@ -13,6 +15,9 @@ comparison then supplies the fresh logical object; the original program
 functor supplies the entire base comparison. Both are earned from the
 candidate, without an extra primitive-admission field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RevisionedAdmission
-import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.RevisionedAdmission
+public import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
 
 /-!
 # Semantically qualified service interfaces
@@ -22,6 +24,9 @@ construction establishes that every inference system has such a realization.
 Formerly `Mettapedia.GSLT.LanguageDef.NIK`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIK`; it is now `Mettapedia.GSLT.LanguageDef.SemanticService`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

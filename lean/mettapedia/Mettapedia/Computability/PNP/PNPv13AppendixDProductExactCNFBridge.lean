@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDProductCNFBridge
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDProductCNFBridge
 
 /-!
 # PNP v13: exact CNF realization of Appendix D product witnesses
@@ -13,6 +15,8 @@ turns them into two satisfying assignments with different fixed projections,
 which rules out arbitrary-output SAT-search correctness and refutes the D.8
 rigidity needed by the product route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

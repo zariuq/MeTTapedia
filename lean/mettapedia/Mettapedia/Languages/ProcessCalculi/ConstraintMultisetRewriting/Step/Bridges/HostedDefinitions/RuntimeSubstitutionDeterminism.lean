@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionSteps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.LiteralPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionSteps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.LiteralPaths
 
 /-!
 # Checked clause and environment uniqueness for the finite helper
@@ -10,6 +12,9 @@ clause. Together these give uniqueness of the actual next source term.
 Neither condition is imposed on a surrounding language or its nondeterministic
 main reduction rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +36,7 @@ theorem rules_separated (first second : Fin rules.length) (different : first ≠
     separated probes (rules.get first) (rules.get second) = true := by
   have row := List.all_eq_true.mp pairs_checked first (by simp)
   have pair := List.all_eq_true.mp row second (by simp)
-  simpa only [if_neg different] using pair
+  simpa only [ite_eq_right different] using pair
 
 theorem rules_deterministic : ∀ rule ∈ rules, EquationDeterministic rule := by
   intro rule inside

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
-import Mettapedia.OSLF.NativeTypes.Generation.Checking
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEvidence
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
+public import Mettapedia.OSLF.NativeTypes.Generation.Checking
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEvidence
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

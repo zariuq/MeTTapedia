@@ -1,4 +1,7 @@
-import Mettapedia.Machines.NativeStoreTransactions
+module
+
+public import Mettapedia.Machines.NativeStoreTransactions
+import all Batteries.Data.Except
 
 /-!
 # Scoped validation for native stores
@@ -14,6 +17,9 @@ storage owner must validate and publish without an intervening mutation.
 The mutation model is the `native-ordered` profile. Unordered bag removal
 has different sequence observations and is not modeled by `List.erase`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NativeStoreScopes
 

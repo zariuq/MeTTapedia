@@ -1,16 +1,21 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativePattern
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativePattern
 
 /-! Live Dedukti declarations and staged first-order algebraic rewrite rules.
 An opaque theorem needs a closed proof of its asserted type. Only a
 definition supplies a body to delta conversion. A staged rule has no
 reduction authority until both sides are checked and installed together. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative
 open Mettapedia.GSLT.LanguageDef LF LFTyping
 open Mettapedia.GSLT.Dedukti (HasType Theory algebraic patternVars headConst)
 
 inductive Declaration where | constant | definable | definition | theoremDecl deriving DecidableEq, Repr
 
-private def enter (s : Session) (entry : Entry) (fresh : s.world.find entry.name = none)
+def enter (s : Session) (entry : Entry) (fresh : s.world.find entry.name = none)
     (typeLive : entry.type < s.arena.rows.size) (bodyLive : ∀ i, entry.body? = some i → i < s.arena.rows.size) :
     Session :=
   let w := {s.world with declarations := entry :: s.world.declarations}
@@ -26,14 +31,14 @@ private def enter (s : Session) (entry : Entry) (fresh : s.world.find entry.name
     | inr old => exact s.registryLive.decl d old, s.registryLive.rule⟩
     (by simpa [w,World.Unique] using And.intro freshName s.unique) (s.world.add_decl _ entry fresh)
 
-private def definitionBody (s : Session) (id type : Nat) :
+def definitionBody (s : Session) (id type : Nat) :
     Option { b : Nat // b < s.arena.rows.size ∧ HasType profile (s.world.source s.arena) [] (den s.arena b) (den s.arena type) } := do
   let ⟨.typing ctx tm ty,valid⟩ ← s.parent id | none
   if ok : ctx = [] ∧ ty = type then
     return ⟨tm,valid.live.2.1,by simpa only [Judgment.Holds,ok.1,List.map_nil,ok.2] using valid.holds⟩
   else none
 
-private def declaredRole (s : Session) (role : Declaration) (name : String) (type : Nat) (body : Option Nat) :
+def declaredRole (s : Session) (role : Declaration) (name : String) (type : Nat) (body : Option Nat) :
     Option {r : Role // ∀ i, (⟨name,type,r⟩ : Entry).body? = some i → i < s.arena.rows.size} :=
   match role,body with
   | .constant,none => some ⟨.opaque,by intro i h; contradiction⟩
@@ -127,6 +132,8 @@ theorem installed {s out : Session} {slot : Nat} (yes : s.install c = some (out,
       (s.world.source s.arena).Extends (out.world.source out.arena) := by
   obtain ⟨p,_,ret⟩ := Option.bind_eq_some_iff.mp yes
   cases Option.some.inj ret
+  -- the installed world is a `have`-built record, matched only at default transparency
+  erw [Session.installWorld_world,Session.installWorld_arena,Session.installWorld_proofs]
   exact ⟨rfl,rfl,rfl,p.law,Array.getElem?_push_size,p.admission,s.world.add_law s.arena p.law⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.DeduktiNative

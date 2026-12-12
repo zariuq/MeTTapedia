@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.KeyedParserDispatch
-import Mettapedia.GSLT.Parsing.TokenReadDependencies
-import Mettapedia.GSLT.Parsing.ParserAttemptSelection
-import Mettapedia.GSLT.Parsing.GrammarCacheReuseControls
+module
+
+public import Mettapedia.GSLT.Parsing.KeyedParserDispatch
+public import Mettapedia.GSLT.Parsing.TokenReadDependencies
+public import Mettapedia.GSLT.Parsing.ParserAttemptSelection
+public import Mettapedia.GSLT.Parsing.GrammarCacheReuseControls
 
 /-!
 # Front-end evolution controls
@@ -10,6 +12,9 @@ The controls separate token-table reads, candidate dispatch, attempt selection
 and nesting fuel. They do not identify this portable model with Lean's whole
 parser. Host-specific correspondence is a separate adapter obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

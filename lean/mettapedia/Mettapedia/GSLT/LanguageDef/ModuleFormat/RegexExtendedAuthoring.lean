@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
-import Mettapedia.GSLT.LanguageDef.RegexSelectionEquationExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionEquationExecution
+
+@[expose] public section
 
 /-!
 # Authored context- and capture-dependent regex compilation
@@ -17,7 +21,7 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexExtendedAuthoring
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def op (label : String) (parameters : List String) : GrammarRule where
+def op (label : String) (parameters : List String) : GrammarRule where
   label := label
   category := "ReValue"
   params := parameters.map fun name => .simple name (.base "ReValue")
@@ -34,21 +38,21 @@ def addedTerms : List GrammarRule := [
   op "Ahead" [], op "NotAhead" [], op "Behind" [], op "NotBehind" [],
   op "ReverseBehind" [], op "ReverseNotBehind" [], op "re:reverse" ["body"]]
 
-private def v (name : String) : Pattern := .fvar name
-private def a (name : String) (arguments : List Pattern := []) : Pattern := .apply name arguments
-private def eqn (name : String) (parameters : List String) (left right : Pattern) : Equation where
+def v (name : String) : Pattern := .fvar name
+def a (name : String) (arguments : List Pattern := []) : Pattern := .apply name arguments
+def eqn (name : String) (parameters : List String) (left right : Pattern) : Equation where
   name := name
   typeContext := parameters.map fun name => (name, .base "ReValue")
   premises := []
   left := left
   right := right
 
-private def emit (body k origin : Pattern) := a "re:emit" [body, k, origin]
-private def emitAcc (body k origin tail : Pattern) := a "re:emit-acc" [body, k, origin, tail]
-private def cons (head tail : Pattern) := a "LCons" [head, tail]
-private def reverse (body : Pattern) := a "re:reverse" [body]
+def emit (body k origin : Pattern) := a "re:emit" [body, k, origin]
+def emitAcc (body k origin tail : Pattern) := a "re:emit-acc" [body, k, origin, tail]
+def cons (head tail : Pattern) := a "LCons" [head, tail]
+def reverse (body : Pattern) := a "re:reverse" [body]
 
-private def emitLook (name source kind : String) (direction : Option String := none)
+def emitLook (name source kind : String) (direction : Option String := none)
     (accumulator : Bool := false) : Equation :=
   let body := v "p"
   let pattern := a source (direction.toList.map a ++ [v "p"])
@@ -62,7 +66,7 @@ private def emitLook (name source kind : String) (direction : Option String := n
       (cons (a "re:match" [finish])
         (if accumulator then emitAcc body finish entry tail else emit body finish entry)))
 
-private def lookEquations (accumulator : Bool) : List Equation :=
+def lookEquations (accumulator : Bool) : List Equation :=
   let stem := if accumulator then "emit-acc-" else "emit-"
   [emitLook (stem ++ "lookahead") "re:lookahead" "Ahead" none accumulator,
    emitLook (stem ++ "not-lookahead") "re:not-lookahead" "NotAhead" none accumulator,
@@ -71,11 +75,11 @@ private def lookEquations (accumulator : Bool) : List Equation :=
    emitLook (stem ++ "lookbehind-reverse") "re:lookbehind" "ReverseBehind" (some "Reverse") accumulator,
    emitLook (stem ++ "not-lookbehind-reverse") "re:not-lookbehind" "ReverseNotBehind" (some "Reverse") accumulator]
 
-private def lowerUnary (name source : String) : Equation :=
+def lowerUnary (name source : String) : Equation :=
   eqn name ["p"] (a "re:lower" [a source [v "p"]])
     (a source [a "re:lower" [v "p"]])
 
-private def reverseUnary (name source : String) : Equation :=
+def reverseUnary (name source : String) : Equation :=
   eqn name ["p", "g"] (reverse (a source [v "p", v "g"]))
     (a source [reverse (v "p"), v "g"])
 
@@ -170,3 +174,5 @@ theorem term_count : theory.terms.length = 71 := by decide
 theorem equation_count : theory.equations.length = 99 := by decide
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexExtendedAuthoring
+
+end

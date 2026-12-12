@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.PurePackages
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAnnotated
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SystemFNormalization
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.PurePackages
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAnnotated
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SystemFNormalization
 
 /-!
 # Elaboration of the cumulative tower: the Church–Curry correspondence
@@ -29,6 +31,9 @@ Consequences: the injectivity and no-confusion of the annotated type formers
 contexts, typings, types and equations of types (`tower_lift_ctxFormed`, `tower_lift_typed`,
 `tower_lift_isType`, `tower_lift_typeEq`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
-import Mettapedia.GSLT.Core.RouteTrace
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+public import Mettapedia.GSLT.Core.RouteTrace
 
 /-!
 # Proof-relevant operational search for open CertificateGSLT derivations
@@ -11,6 +13,9 @@ open derivation has a finite execution with its actual rule and assumption
 steps retained. It is not an executable proof-search decision procedure:
 the machine route is constructed from an already given derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

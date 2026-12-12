@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeRigidProbeValues
-import Mettapedia.GSLT.Logic.HigherOrderBisimulation
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeRigidProbeValues
+public import Mettapedia.GSLT.Logic.HigherOrderBisimulation
 
 /-!
 # Process-bearing labels for actual sorted context classes
@@ -10,6 +12,8 @@ residue becomes one complete AC1 process payload. Empty residues contribute
 no position, and the independently proved rigid probe values remain in the
 skeleton. Reading these labels reconstructs the actual context class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

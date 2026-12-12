@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Executable guard controls for open bindings and duplicate occurrences
@@ -9,6 +11,8 @@ and counts remain unaccepted; a genuine incompatibility establishes absence.
 An ordinary consumption retains its binding equation and leaves the second
 equal-valued occurrence. An inconsistent store never licenses a firing check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

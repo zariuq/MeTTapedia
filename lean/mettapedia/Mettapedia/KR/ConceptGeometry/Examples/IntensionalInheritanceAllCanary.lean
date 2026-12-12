@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.IntensionalInheritanceAll
-import Mettapedia.KR.ConceptOntology.Examples
+module
+
+public import Mettapedia.KR.ConceptGeometry.IntensionalInheritanceAll
+public import Mettapedia.KR.ConceptOntology.Examples
 
 /-!
 # Intensional Inheritance Entry-Point Canary
@@ -8,6 +10,8 @@ This file exercises the focused `IntensionalInheritanceAll` import interface by
 pulling the tiny empirical 2x2 inheritance object through the new factor-graph /
 VE / BP bridge theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.Examples.IntensionalInheritanceAllCanary
 

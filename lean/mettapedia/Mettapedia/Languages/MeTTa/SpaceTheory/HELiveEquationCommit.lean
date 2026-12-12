@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAddressedEquationBranch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedAddressedCommit
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAddressedEquationBranch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RetainedTransferPublication
 
 /-! # Publishing one original HE equation alternative after a store edit
 
@@ -7,6 +9,9 @@ The frontier belongs to the lookup that produced it. The selected declaration
 must retain its occurrence identity. The pending control, its readiness and
 the permission for the proposed output are properties of the reached store.
 No check here executes a body or obtains an alternative by rerunning it. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HELiveEquationCommit
 open Mettapedia.Languages.MeTTa.HE
@@ -66,28 +71,9 @@ theorem transfer_exact (b : Branch) (origin : Nat) (dst : Address Nat)
     by_contra absent
     simp [Store.read,absent] at pin
   have atSrc : s.label origin = b.decl := by simpa [Store.read,part?,source] using pin
-  have seen := TracedFiringPolicy.decision_exact strategy s dst
-  have focus' := (congrArg Prod.snd seen).symm.trans focus
-  dsimp only at focus'
-  have target : dst.1 ∈ s.live := by
-    by_contra absent
-    simp [absent] at focus'
-  simp only [ite_eq_left target] at focus'
-  have atDst := Option.eq_some_of_filter_eq_some focus'
-  have selected := ScopedTransferFiring.receipt_admitted s (origin,[]) dst b.decl b.old b.next
-    (TracedFiringPolicy.placement strategy s) k consistent source target
-    (fun e => apart (congrArg Prod.fst e)) (by simpa [RulePositions.probe] using atSrc) atDst
-  constructor
-  · intro commit
-    have result := (batch_exact ..).mpr commit.writes
-    change stage _ s [.put dst b.next] = some t at result
-    simpa [stage,LiveAddressed.grant,candidate] using result
-  · rintro ⟨right,edit⟩
-    refine ⟨by simp [candidate,ScopedTransferFiring.prepared,ScopedTransferFiring.receipt],
-      ?_,⟨⟨by simp [candidate,ScopedTransferFiring.prepared,ScopedTransferFiring.clause],.nil⟩,selected.1⟩,
-      .cons right ((one_exact ..).mp edit) .nil⟩
-    change (TracedFiringPolicy.decision strategy s dst).answer.2.isSome
-    simp [focus]
+  have exact_ := LiveAddressed.Transfer.commit_exact b.decl b.old b.next (origin,[]) dst strategy writer s t k
+    source (fun h => apart (congrArg Prod.fst h)) (by simpa [RulePositions.probe] using atSrc) consistent
+  exact ⟨fun h => (exact_.mp h).2,fun h => exact_.mpr ⟨focus,h⟩⟩
 
 /-- No origin certificate, checked but not published, or a published result.
 On the first outcome a client needs the retained original, not another

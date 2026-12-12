@@ -1,94 +1,96 @@
-import Mettapedia.Logic.HOL.Syntax.Type
-import Mettapedia.Logic.HOL.Syntax.Term
-import Mettapedia.Logic.HOL.GuardedRetraction
-import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
-import Mettapedia.Logic.HOL.Embedding.WeakTypeComprehension
-import Mettapedia.Logic.HOL.Embedding.ConversionPrice
-import Mettapedia.Logic.HOL.Embedding.ConversionEvidenceBridge
-import Mettapedia.Logic.HOL.Embedding.ContextualStructure
-import Mettapedia.Logic.HOL.Embedding.ContextualHenkinSemantics
-import Mettapedia.Logic.HOL.Syntax.Subst
-import Mettapedia.Logic.HOL.Syntax.Closed
-import Mettapedia.Logic.HOL.Syntax.ConstMap
-import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
-import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
-import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitutionComposition
-import Mettapedia.Logic.HOL.TypeSubstitutionCompositionSemantics
-import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
-import Mettapedia.Logic.HOL.FullDomainInstitution
-import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
-import Mettapedia.Logic.HOL.TypeDerivedSignature
-import Mettapedia.Logic.HOL.TypeDerivedSignatureExamples
-import Mettapedia.Logic.HOL.Derivation
-import Mettapedia.Logic.HOL.TransitionInvariant
-import Mettapedia.Logic.HOL.DerivationExtensionality
-import Mettapedia.Logic.HOL.ProofSyntax
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.BetaNormalization
-import Mettapedia.Logic.HOL.ConversionTiers
-import Mettapedia.Logic.HOL.CheckableFragment
-import Mettapedia.Logic.HOL.Semantics.StandardTransport
-import Mettapedia.Logic.HOL.TwoMembershipModels
-import Mettapedia.Logic.HOL.StandardSemanticsBubbles
-import Mettapedia.Logic.HOL.InstitutionTrinity
-import Mettapedia.Logic.HOL.ProofSyntaxModulo
-import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
-import Mettapedia.Logic.HOL.ProofSyntaxModuloKripke
-import Mettapedia.Logic.HOL.ProofSyntaxModuloConservativity
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
-import Mettapedia.Logic.HOL.ImpredicativeKripke
-import Mettapedia.Logic.HOL.PublishedFacts
-import Mettapedia.Logic.HOL.HornConsequence
-import Mettapedia.Logic.HOL.Embedding.InferenceRuleInstances
-import Mettapedia.Logic.HOL.ProofCarryingPipeline
-import Mettapedia.Logic.HOL.UniformListMapFusion
-import Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalProofSyntax
-import Mettapedia.Logic.HOL.Lindenbaum
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.LindenbaumSet
-import Mettapedia.Logic.HOL.PrimeHenkinExtension
-import Mettapedia.Logic.HOL.Syntax.FreshConst
-import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
-import Mettapedia.Logic.HOL.WitnessedExtension
-import Mettapedia.Logic.HOL.WitnessedSaturation
-import Mettapedia.Logic.HOL.MaximalConsistent
-import Mettapedia.Logic.HOL.WitnessedWorld
-import Mettapedia.Logic.HOL.IntuitionisticWorld
-import Mettapedia.Logic.HOL.WorldEquality
-import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
-import Mettapedia.Logic.HOL.ClassicalWorld
-import Mettapedia.Logic.HOL.Semantics.Satisfaction
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
-import Mettapedia.Logic.HOL.StandardAxiomProperties
-import Mettapedia.Logic.HOL.HenkinInstitution
-import Mettapedia.Logic.HOL.HenkinInstitutionDerivation
-import Mettapedia.Logic.HOL.HenkinInstitutionCanary
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
-import Mettapedia.Logic.HOL.Semantics.ForkedFrameCountermodel
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonicalGeneral
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
-import Mettapedia.Logic.HOL.Semantics.HeytingCompleteness
-import Mettapedia.Logic.HOL.Semantics.GoedelDummett
-import Mettapedia.Logic.HOL.Semantics.GoedelDummettCountermodel
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinBridge
-import Mettapedia.Logic.HOL.TermModel.Domain
-import Mettapedia.Logic.HOL.TermModel.Truth
-import Mettapedia.Logic.HOL.TermModel.Realize
-import Mettapedia.Logic.HOL.TermModel.Denote
-import Mettapedia.Logic.HOL.TermModel.PreModelWrapper
-import Mettapedia.Logic.HOL.TermModel.Fundamental
-import Mettapedia.Logic.HOL.TermModel.HenkinCompleteness
-import Mettapedia.Logic.HOL.Semantics.KripkeFrameModel
-import Mettapedia.Logic.HOL.Semantics.ProofSyntaxModuloKripkeHenkin
-import Mettapedia.Logic.HOL.Semantics.ImpredicativeKripkeHenkin
-import Mettapedia.Logic.HOL.PropositionalSlice
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Type
+public import Mettapedia.Logic.HOL.Syntax.Term
+public import Mettapedia.Logic.HOL.GuardedRetraction
+public import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
+public import Mettapedia.Logic.HOL.Embedding.WeakTypeComprehension
+public import Mettapedia.Logic.HOL.Embedding.ConversionPrice
+public import Mettapedia.Logic.HOL.Embedding.ConversionEvidenceBridge
+public import Mettapedia.Logic.HOL.Embedding.ContextualStructure
+public import Mettapedia.Logic.HOL.Embedding.ContextualHenkinSemantics
+public import Mettapedia.Logic.HOL.Syntax.Subst
+public import Mettapedia.Logic.HOL.Syntax.Closed
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
+public import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+public import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
+public import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitutionComposition
+public import Mettapedia.Logic.HOL.TypeSubstitutionCompositionSemantics
+public import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
+public import Mettapedia.Logic.HOL.FullDomainInstitution
+public import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
+public import Mettapedia.Logic.HOL.TypeDerivedSignature
+public import Mettapedia.Logic.HOL.TypeDerivedSignatureExamples
+public import Mettapedia.Logic.HOL.Derivation
+public import Mettapedia.Logic.HOL.TransitionInvariant
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+public import Mettapedia.Logic.HOL.ProofSyntax
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.BetaNormalization
+public import Mettapedia.Logic.HOL.ConversionTiers
+public import Mettapedia.Logic.HOL.CheckableFragment
+public import Mettapedia.Logic.HOL.Semantics.StandardTransport
+public import Mettapedia.Logic.HOL.TwoMembershipModels
+public import Mettapedia.Logic.HOL.StandardSemanticsBubbles
+public import Mettapedia.Logic.HOL.InstitutionTrinity
+public import Mettapedia.Logic.HOL.ProofSyntaxModulo
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloKripke
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloConservativity
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+public import Mettapedia.Logic.HOL.ImpredicativeKripke
+public import Mettapedia.Logic.HOL.PublishedFacts
+public import Mettapedia.Logic.HOL.HornConsequence
+public import Mettapedia.Logic.HOL.Embedding.InferenceRuleInstances
+public import Mettapedia.Logic.HOL.ProofCarryingPipeline
+public import Mettapedia.Logic.HOL.UniformListMapFusion
+public import Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalProofSyntax
+public import Mettapedia.Logic.HOL.Lindenbaum
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.LindenbaumSet
+public import Mettapedia.Logic.HOL.PrimeHenkinExtension
+public import Mettapedia.Logic.HOL.Syntax.FreshConst
+public import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
+public import Mettapedia.Logic.HOL.WitnessedExtension
+public import Mettapedia.Logic.HOL.WitnessedSaturation
+public import Mettapedia.Logic.HOL.MaximalConsistent
+public import Mettapedia.Logic.HOL.WitnessedWorld
+public import Mettapedia.Logic.HOL.IntuitionisticWorld
+public import Mettapedia.Logic.HOL.WorldEquality
+public import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
+public import Mettapedia.Logic.HOL.ClassicalWorld
+public import Mettapedia.Logic.HOL.Semantics.Satisfaction
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
+public import Mettapedia.Logic.HOL.StandardAxiomProperties
+public import Mettapedia.Logic.HOL.HenkinInstitution
+public import Mettapedia.Logic.HOL.HenkinInstitutionDerivation
+public import Mettapedia.Logic.HOL.HenkinInstitutionCanary
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
+public import Mettapedia.Logic.HOL.Semantics.ForkedFrameCountermodel
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonicalGeneral
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+public import Mettapedia.Logic.HOL.Semantics.HeytingCompleteness
+public import Mettapedia.Logic.HOL.Semantics.GoedelDummett
+public import Mettapedia.Logic.HOL.Semantics.GoedelDummettCountermodel
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinBridge
+public import Mettapedia.Logic.HOL.TermModel.Domain
+public import Mettapedia.Logic.HOL.TermModel.Truth
+public import Mettapedia.Logic.HOL.TermModel.Realize
+public import Mettapedia.Logic.HOL.TermModel.Denote
+public import Mettapedia.Logic.HOL.TermModel.PreModelWrapper
+public import Mettapedia.Logic.HOL.TermModel.Fundamental
+public import Mettapedia.Logic.HOL.TermModel.HenkinCompleteness
+public import Mettapedia.Logic.HOL.Semantics.KripkeFrameModel
+public import Mettapedia.Logic.HOL.Semantics.ProofSyntaxModuloKripkeHenkin
+public import Mettapedia.Logic.HOL.Semantics.ImpredicativeKripkeHenkin
+public import Mettapedia.Logic.HOL.PropositionalSlice
 
 /-!
 # Higher-Order Logic Core
@@ -139,3 +141,5 @@ Kripke models and the propositional slice:
 Legacy `WorldModelCompleteness.lean` (hypothesis-parameterised) is retained but is not
 the active completeness interface.
 -/
+
+@[expose] public section

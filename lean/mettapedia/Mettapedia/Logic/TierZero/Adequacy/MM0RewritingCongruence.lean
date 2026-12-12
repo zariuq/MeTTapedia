@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingSpines
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingConversionJudgments
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingSpines
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingConversionJudgments
 
 /-!
 # Constructor congruence uses shared conversion reads
@@ -9,6 +11,8 @@ sort. The two argument tuples are checked against the actual constructor
 binders. This includes the bound-variable restriction, without adding the
 independence conditions of theorem substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

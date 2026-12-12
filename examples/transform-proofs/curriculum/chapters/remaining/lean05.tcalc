@@ -1,0 +1,2 @@
+(define myAdd (-> M M M) (intro (a b) (mrec a (intro (k ih) (ms ih)) b)))
+(define myLength (forall ((A Type)) (-> (L A) N)) (intro (A) (lrec A z (intro (x l ih) (plus ih (s z))))))

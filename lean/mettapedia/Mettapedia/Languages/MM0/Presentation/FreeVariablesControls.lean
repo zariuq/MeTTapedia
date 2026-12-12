@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesCorrespondence
 
 /-! # Binding, malformed-child and outcome controls for authored MM0 computation -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,11 +18,11 @@ local notation "P" => freeVariablesProgram
 local notation "H" => computationalHost
 local notation "R" => ComputationalSupport.encodeResult
 
-private def context : Context := [.bound 0, .bound 0, .regular 1 {0, 1}]
-private def table (bindings : Finset Nat) : SignatureTable :=
+def context : Context := [.bound 0, .bound 0, .regular 1 {0, 1}]
+def table (bindings : Finset Nat) : SignatureTable :=
   [(0, ⟨[.bound 0, .regular 1 bindings], 1, ∅⟩),
    (1, ⟨[.bound 0], 1, {0}⟩), (2, ⟨[], 1, ∅⟩)]
-private def body : Preterm := .applyArgs (.term 0) [.var 0, .var 2]
+def body : Preterm := .applyArgs (.term 0) [.var 0, .var 2]
 
 private theorem checked (declarations : SignatureTable) (target : Context) (source : Preterm) (result : Finset Nat)
     (known : Preterm.freeVariables? (signatureOf declarations) target source = some result) :

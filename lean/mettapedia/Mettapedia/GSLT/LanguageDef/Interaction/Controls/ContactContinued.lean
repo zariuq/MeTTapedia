@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
-import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
-import Mettapedia.GSLT.LanguageDef.Continued.Forget
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+public import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+public import Mettapedia.GSLT.LanguageDef.Continued.Forget
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
 
 /-!
 # The law-free contact theory is continued, and its key-collapsing map does not lift
@@ -18,6 +20,9 @@ two canonical keys with one image.  The forgetful functor is therefore not
 full, whether morphisms are taken as defined or up to their underlying
 theory map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

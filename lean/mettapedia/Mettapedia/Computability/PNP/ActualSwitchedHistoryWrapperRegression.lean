@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedHistoryWrapper
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedHistoryWrapper
 
 /-!
 # Regression checks for actual switched-history wrappers
@@ -9,6 +11,8 @@ already lives in the bounded exact ZAB class, or any genuinely admissible
 fielded switching proof still cannot feed a fully expressive exact-visible
 family through the wrapper.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

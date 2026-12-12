@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationTreeReindex
-import Mettapedia.GSLT.LanguageDef.CostElaborationDecorationReindex
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTreeReindex
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDecorationReindex
 
 /-!
 # Naturality of proof-relevant Cost tree reindexing
@@ -10,6 +12,9 @@ This module relates them.  The comparison retains every plan choice and
 ordered boundary occurrence; only proof terms and dependent equality casts
 are ignored by the decoration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

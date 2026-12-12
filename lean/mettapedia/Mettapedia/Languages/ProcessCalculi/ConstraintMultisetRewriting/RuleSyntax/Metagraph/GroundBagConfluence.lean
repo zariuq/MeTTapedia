@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
-import Mettapedia.Logic.Relation.Normalization
-import Mathlib.Data.Multiset.Lattice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
+public import Mettapedia.Logic.Relation.Normalization
+public import Mathlib.Data.Multiset.Lattice
 /-! # A decidable critical-pair test for rank-decreasing ground bag rules
 Two ground inputs can coexist precisely above their pointwise maximum.
 Rejoining at that minimum lifts to every larger bag by keeping its surplus.
@@ -8,6 +10,9 @@ The finite fragment decreasing for an additive natural-number ranking admits an 
 A rule may preserve or increase the number of atoms. A rejected ranking is not a nonconfluence witness. This is
 not an order-independence test for unrestricted graph rules, effects or
 the sequence of answers published by an evaluator. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundBagConfluence
 open Relation
 open Mettapedia.Logic.Relation (Confluent IsNormal)

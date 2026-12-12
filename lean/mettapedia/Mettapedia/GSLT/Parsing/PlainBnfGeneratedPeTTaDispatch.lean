@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaSyntax
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaEquationDispatch
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaSyntax
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaEquationDispatch
 
 /-!
 # Dispatch isolation in the whole generated plain-BNF program
@@ -8,6 +10,9 @@ The actual generated fixture discharges the literal-head condition for the
 existing raw-equation scan. This proves no body-execution or dynamic-extension
 claim and retains all ordered source occurrences.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaDispatch
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesNoVisiblePairBalancing
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesNoVisiblePairBalancing
 
 /-!
 # P vs NP crux: supported residual obstruction packages

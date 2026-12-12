@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementCanonicalModelMap
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementCanonicalModelMap
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapReadout
 
 /-!
 # Complete comparisons on chosen mixed source scopes
@@ -15,6 +17,9 @@ These comparisons concern finite mixed scopes. The retained raw context
 objects obtain their coherent comparison through the separate presentation
 isomorphisms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

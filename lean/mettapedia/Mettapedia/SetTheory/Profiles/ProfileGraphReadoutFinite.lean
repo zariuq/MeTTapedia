@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
-import Mettapedia.SetTheory.Profiles.ProfileConstructiveFinite
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
+public import Mettapedia.SetTheory.Profiles.ProfileConstructiveFinite
+
+@[expose] public section
 
 /-!
 # Computable bisimulation of arbitrary finite graphs
@@ -144,3 +148,5 @@ theorem equivalent_material_kernel (first : α) (second : γ) :
 end Material
 
 end Mettapedia.SetTheory.Profiles.ProfileGraphReadout.Finite
+
+end

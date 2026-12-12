@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalCompilation
-import Mettapedia.Languages.Maude.ConditionalMaxBounds
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalCompilation
+public import Mettapedia.Languages.Maude.ConditionalMaxBounds
 
 /-! A comparison reached in a forward normalization path stays inside the
 input's successor-count envelope. The finite service covers every true
 numeral guard in that envelope, with source equality evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

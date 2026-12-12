@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentEvidence
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedPresheafRestriction
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentEvidence
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedPresheafRestriction
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedSubstitution
 
 /-!
 # Generated dependent types for actual compiler receipts
@@ -14,6 +16,9 @@ The generated model is over the explicitly lifted category of presheaves.
 The comparison at represented observation worlds does not identify the two
 ambient presheaf toposes or add dependent constructs to the lambda compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

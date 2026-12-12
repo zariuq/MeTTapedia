@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Henkin1950.Syntax
-import Mettapedia.Logic.HOL.DerivationExtensionality
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.Syntax
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

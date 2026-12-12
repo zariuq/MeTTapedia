@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMapEvidence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionReplay
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMapEvidence
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMapEvidence
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Evidence maps for native Vector All at neutral vectors
@@ -10,6 +16,9 @@ typed substitution and application transport inhabitants at arbitrary inputs.
 The resulting equivalence concerns inhabitation. Judgmental equality, inverse
 laws and preservation of witness identity are separate statements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

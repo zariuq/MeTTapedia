@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ReadExpressionSyntax
-import Mettapedia.Languages.C11.IntegerStep
+module
+
+public import Mettapedia.Languages.C11.ReadExpressionSyntax
+public import Mettapedia.Languages.C11.IntegerStep
 
 /-!
 # Independent head reductions for nonvolatile integer expressions
@@ -16,6 +18,8 @@ Conditional result types are supplied by elaboration; this module does not
 claim the missing source conditional-type elaboration theorem. The events
 describe semantic reductions, not committed host reads or publication rights.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RewriteEventHistory
+module
+
+public import Mettapedia.OSLF.Syntax.RewriteEventHistory
 
 /-!
 # Rewrite histories over equation classes
@@ -14,6 +16,9 @@ This is the operational graph and its free history category.  The stronger
 finite-limit/cartesian-closed classifying construction of Chapter 7 requires
 additional structure and remains separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -151,8 +156,8 @@ open Mettapedia.OSLF.Binding.RhoSchema
 abbrev system : Mettapedia.GSLT.ProofRelevant.ProofRelevantGSLT :=
   authoredSystem duplicatedCommunication Srt.pr
 
-private def rawSource : State system := ⟨parT commInput commOutput⟩
-private def rawTarget : State system := ⟨commTarget⟩
+def rawSource : State system := ⟨parT commInput commOutput⟩
+def rawTarget : State system := ⟨commTarget⟩
 
 def classSource : ClassState system :=
   (quotientGenerators system).obj rawSource

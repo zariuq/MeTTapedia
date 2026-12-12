@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredPipeline
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredPipeline
 
 /-!
 # Retained search catalogues for generated native judgments
@@ -7,6 +9,9 @@ Preparation keeps the generated factories across queries. The fair wire search
 continues after those factories, and budget exhaustion retains unknown. Search
 certifies derivability in the selected native grammar, not all semantic truth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

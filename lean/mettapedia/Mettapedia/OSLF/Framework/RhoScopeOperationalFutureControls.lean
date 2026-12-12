@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeOperationalFutures
-import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsenceControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeOperationalFutures
+public import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsenceControls
 
 /-!
 # Productive original scope atoms and their fresh-context grades
@@ -9,6 +11,9 @@ scope has minimum depth zero, and its transported certificate retains two
 ordered occurrences after fresh-variable extension. An empty original rule
 profile supplies no atoms and cannot fabricate a generated scope certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

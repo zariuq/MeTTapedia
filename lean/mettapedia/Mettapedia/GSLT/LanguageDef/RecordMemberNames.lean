@@ -1,4 +1,6 @@
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Record-qualified member names
@@ -11,6 +13,8 @@ requiring distinct fields within each record to remain distinguishable.
 This is a model of declaration-template binding. C layout, receiver typing
 and executable function bodies have separate compiler checks.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RecordMemberNames
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.PathMapBridge
-import Mettapedia.OSLF.PathMap.WorldModelBridge
-import Mettapedia.OSLF.PathMap.PLNBridge
+module
+
+public import Mettapedia.Logic.LP.PathMapBridge
+public import Mettapedia.OSLF.PathMap.WorldModelBridge
+public import Mettapedia.OSLF.PathMap.PLNBridge
 
 /-!
 # LP ↔ BinaryWorldModel Bridge
@@ -21,6 +23,8 @@ BinaryEvidence for a conjunctive query `q : Finset (GroundAtom σ)` against the 
 - `lpEvidence_monotone` — larger knowledge base ⇒ more positive evidence
 - `lpEDB_posEvidence` — a non-empty EDB fact in the query yields pos > 0
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.LPWorldModelBridge
 

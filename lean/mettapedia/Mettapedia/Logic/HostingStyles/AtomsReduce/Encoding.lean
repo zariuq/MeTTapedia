@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Language
-import Mettapedia.Logic.HostingStyles.ContextReadings.Conservation
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Language
+public import Mettapedia.Logic.HostingStyles.ContextReadings.Conservation
 
 /-!
 # λΠ terms as atoms of the candidate in which atoms reduce
@@ -25,6 +27,9 @@ binders.
 free variable to a loose bound variable, which is no closed term
 (`encode_var_not_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Channel roles derived for the name-passing compiler
@@ -17,6 +19,8 @@ silently imposed on arbitrary untyped target processes. Distinct reference
 names may still be identified by a role-preserving environment, so roles alone
 do not establish faithful name transport or arbitrary-schedule reflection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

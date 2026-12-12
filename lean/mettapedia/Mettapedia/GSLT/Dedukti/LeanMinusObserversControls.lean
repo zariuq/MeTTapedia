@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusObservers
-import Mettapedia.GSLT.Dedukti.LeanMinusRuleOrder
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusObservers
+public import Mettapedia.GSLT.Dedukti.LeanMinusRuleOrder
 
 /-!
 # Controls for the observer reading of the level translations
@@ -97,6 +99,9 @@ hypotheses are used.
   on a frozen parameter are independent events, and their two routes are one
   trace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.NetworkBackpressure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationExecution
+module
+
+public import Mettapedia.Machines.NetworkBackpressure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationExecution
 
 /-!
 # The byte-service model at the authored tcalc boundary
@@ -12,6 +14,9 @@ The execution theorem relates actual module rewriting to admitted abstract
 steps. This binds the mathematical counterexample to the structured model;
 it does not refine an OS, lwIP, or a compiler implementation to that model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

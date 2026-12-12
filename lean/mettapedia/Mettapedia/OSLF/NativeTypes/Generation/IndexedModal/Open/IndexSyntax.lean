@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ClassifierFormation
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeKindEncoding
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ClassifierFormation
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeKindEncoding
 
 /-! # The classified index value and membership are original native projections -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

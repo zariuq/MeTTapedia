@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.ArgumentListRendering
-import Mettapedia.Languages.HOLLight.ArgumentVectorProgram
-import Mettapedia.Computability.StackMachineDispatchProgram
+module
+
+public import Mettapedia.Languages.HOLLight.ArgumentListRendering
+public import Mettapedia.Languages.HOLLight.ArgumentVectorProgram
+public import Mettapedia.Computability.StackMachineDispatchProgram
+
+@[expose] public section
 
 /-!
 # Executable table for original argument-list rendering

@@ -1,6 +1,38 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
-import Mettapedia.GSLT.Compilation.EvaluationTypedFormation
-import Mettapedia.GSLT.LanguageDef.RewriteValidationTransport
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
+public import Mettapedia.GSLT.Compilation.EvaluationTypedFormation
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationTransport
+
+import all Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
+import all Mettapedia.GSLT.Compilation.EvaluationTypedFormation
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationTransport
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Structural validation of a generated guest contraction
 
@@ -16,8 +48,7 @@ open Control.AuthoredEvaluation (Spec Machine)
 open SourceInventory
 open LanguageDef.ModuleSource
 open LanguageDef.RewriteValidationCertificate
-open private ref_head from Mettapedia.GSLT.Compilation.EvaluationTypedFormation
-open private sortCtors app var_ from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ref_head)
 
 theorem actual_constructors {m : Machine} {c : Code} (em : emit m = .ok c) :
     constructors c = (rowPresentation m.language m.spec).terms := by
@@ -71,7 +102,7 @@ theorem guest_valid_in_signature {m : Machine} {c : Code} (em : emit m = .ok c)
     simp only [schemaIdentifiers,ruleNames,List.mem_append]
     tauto
 
-private theorem outer_refs {sig : LanguageDef} {h : String} {x : Pattern} {k : String}
+protected theorem outer_refs {sig : LanguageDef} {h : String} {x : Pattern} {k : String}
     (header : (h,2) ∈ constructorSignatures sig) (body : x.constructorRefs ⊆ constructorSignatures sig) :
     (Pattern.apply h [x,.fvar k]).constructorRefs ⊆ constructorSignatures sig := by
   intro ref mem
@@ -79,6 +110,7 @@ private theorem outer_refs {sig : LanguageDef} {h : String} {x : Pattern} {k : S
   · exact same ▸ header
   · apply body
     simpa [Pattern.constructorRefsList,Pattern.constructorRefs] using below
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (outer_refs)
 
 theorem wrapped_validation {m : Machine} {c : Code} (em : emit m = .ok c)
     {r : RewriteRule} (present : r ∈ m.language.rewrites) (quiet : r.premises = [])
@@ -140,3 +172,5 @@ theorem wrapped_validation {m : Machine} {c : Code} (em : emit m = .ok c)
 
 #print axioms wrapped_validation
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
+
+end

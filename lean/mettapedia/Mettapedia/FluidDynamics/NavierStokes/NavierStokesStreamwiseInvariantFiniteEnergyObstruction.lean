@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Finite-Energy Obstruction for Streamwise-Invariant Data
@@ -15,6 +17,8 @@ determinant-`2` scaling that stretches only the streamwise direction, leaving
 the kinetic-energy density unchanged under the translation-invariance
 hypothesis while rescaling Haar measure by `1 / 2`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

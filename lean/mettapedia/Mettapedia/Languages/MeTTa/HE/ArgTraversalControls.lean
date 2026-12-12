@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.ArgTraversal
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgTraversal
 
 /-!
 # Argument traversal controls
@@ -8,6 +10,9 @@ threading and ordered resumption of the argument-product traversal. The raw
 argument example uses an explicit argument policy, rather than claiming an
 implementation correspondence for the complete HE type dispatcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

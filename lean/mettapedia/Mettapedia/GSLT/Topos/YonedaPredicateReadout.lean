@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.YonedaPredicateExponential
+module
+
+public import Mettapedia.GSLT.Topos.YonedaPredicateExponential
 
 /-!
 # Complete generalized-element readings of Yoneda predicate exponentials
@@ -7,6 +9,8 @@ The canonical representing map is tied to the base's actual evaluation.
 Consequently the exponential predicate tests the supplied base function at
 every future generalized element, rather than only at its present arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

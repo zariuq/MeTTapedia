@@ -1,5 +1,9 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSoundness
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSoundness
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence
 

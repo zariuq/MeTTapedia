@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceMaterial
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceDependence
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceMaterial
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceDependence
 
 /-!
 # Material controls for actual reachability receipts and their consumers
@@ -11,6 +13,9 @@ recovery supports a destination-indexed whole section. Route selection does
 not descend, even though its constant family does.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.ProgrammableSpaceEvidence.Controls
@@ -21,7 +26,7 @@ open Mettapedia.TypeTheory.MaterialSets.Hypersets
 open Mettapedia.TypeTheory.DependentFamilyObserverFactorization
 open Mettapedia.TypeTheory.DependentFamilySectionDescent
 
-private def atomParts : Atom → Nat × Nat × Nat
+def atomParts : Atom → Nat × Nat × Nat
   | .selected start finish => (0, start, finish)
   | .edge start finish => (1, start, finish)
   | .reaches start finish => (2, start, finish)
@@ -46,14 +51,14 @@ def atomCoding : ArgumentCoding Atom where
       (Prod.ext ((ArgumentCoding.ofEncodable Nat).injective inner.1)
         ((ArgumentCoding.ofEncodable Nat).injective inner.2))
 
-private def originNumber : Origin → Nat
+def originNumber : Origin → Nat
   | .nearQuery => 0
   | .farQuery => 1
   | .firstEdge => 2
   | .secondEdge => 3
   | .directEdge => 4
 
-private theorem originNumber_injective : Function.Injective originNumber := by
+theorem originNumber_injective : Function.Injective originNumber := by
   intro first second same
   cases first <;> cases second <;> simp_all [originNumber]
 

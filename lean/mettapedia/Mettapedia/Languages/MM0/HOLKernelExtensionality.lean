@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MM0.HOLKernelCongruence
-import Mettapedia.Languages.MM0.HOLKernelQuantifierProofs
-import Mettapedia.Languages.MM0.HOLKernelTypeSupport
-import Mettapedia.Languages.MM0.HOLKernelTypingProofs
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelCongruence
+public import Mettapedia.Languages.MM0.HOLKernelQuantifierProofs
+public import Mettapedia.Languages.MM0.HOLKernelTypeSupport
+public import Mettapedia.Languages.MM0.HOLKernelTypingProofs
+
+@[expose] public section
 
 /-!
 # Checked function extensionality in maintained MM0 HOL
@@ -145,3 +149,5 @@ def functionExtensionality (signature : Signature sorts terms)
 
 #print axioms functionExtensionality
 end Mettapedia.Languages.MM0.HOLKernelExtensionality
+
+end

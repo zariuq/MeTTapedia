@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
-import Mathlib.CategoryTheory.Limits.Types.Pushouts
+module
+
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+public import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 /-!
 # Interface-changing IPO congruence in the category of types
@@ -13,6 +15,8 @@ The separate terminal-redex control distinguishes an identity-labelled
 reaction from one requiring interface collapse. It makes no claim that an
 agent unable to take that label is globally unable to react.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

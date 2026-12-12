@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Context-indexed rho communication
@@ -13,6 +15,8 @@ The result is a raw pattern. Admitting an open payload as a newly constructed
 name requires a separate contextual-name representation; `NQuote` alone is a
 literal and cannot supply that representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

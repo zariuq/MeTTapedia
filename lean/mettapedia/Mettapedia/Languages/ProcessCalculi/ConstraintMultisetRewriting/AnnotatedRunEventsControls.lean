@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEventsOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAbsence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEventsOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAbsence
 
 /-!
 # Controls for the events of the unfolding
@@ -25,6 +27,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Annotated
 * **Positive count control** (`count_one_configuration`): a count of one persistent atom and a
   writer outside its region; both orders are configurations, and they are one configuration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Affine feature linkage for certificate-GSLT components
@@ -14,6 +16,8 @@ components.  Ordering and closure are checked on the completed component
 sequence, so they cannot make a bracketing inadmissible merely because an
 enclosing component supplies an input.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.FeatureLinkage
 
@@ -190,10 +194,10 @@ section Canaries
 
 variable (feature : Feature)
 
-private def writer : Endpoints Feature :=
+def writer : Endpoints Feature :=
   { producers := {feature}, consumers := ∅ }
 
-private def reader : Endpoints Feature :=
+def reader : Endpoints Feature :=
   { producers := ∅, consumers := {feature} }
 
 /-- An open reader is legal linkage data; closure is intentionally deferred. -/

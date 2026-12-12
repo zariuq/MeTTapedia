@@ -1,4 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaFixedHeadSafety
+
+import all Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+
+@[expose] public section
 
 /-!
 # Native `$d` declaration execution in ordinary MM2
@@ -88,269 +96,332 @@ def dvCommitControlAtom (owner : Atom)
 
 /-! ## Ordinary MM2 templates -/
 
-private def location (priority name : String) : Atom :=
+protected def location (priority name : String) : Atom :=
   .expression [.symbol priority, .symbol name]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (location)
 
-private def startLocation :=
+protected def startLocation :=
   location "02" "mm-source-dv-declaration-start"
-private def namesCompleteLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (startLocation)
+protected def namesCompleteLocation :=
   location "04" "mm-source-dv-declaration-names-complete"
-private def classificationStartLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (namesCompleteLocation)
+protected def classificationStartLocation :=
   location "05" "mm-source-dv-classification-start"
-private def classificationMoreLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationStartLocation)
+protected def classificationMoreLocation :=
   location "05" "mm-source-dv-classification-more"
-private def classificationLastLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationMoreLocation)
+protected def classificationLastLocation :=
   location "05" "mm-source-dv-classification-last"
-private def cleanupStartLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationLastLocation)
+protected def cleanupStartLocation :=
   location "06" "mm-source-dv-cleanup-start"
-private def cleanupMoreLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupStartLocation)
+protected def cleanupMoreLocation :=
   location "06" "mm-source-dv-cleanup-more"
-private def cleanupLastLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupMoreLocation)
+protected def cleanupLastLocation :=
   location "06" "mm-source-dv-cleanup-last"
-private def commitStartLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupLastLocation)
+protected def commitStartLocation :=
   location "07" "mm-source-dv-commit-start"
-private def commitMoreLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitStartLocation)
+protected def commitMoreLocation :=
   location "07" "mm-source-dv-commit-more"
-private def commitLastLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitMoreLocation)
+protected def commitLastLocation :=
   location "07" "mm-source-dv-commit-last"
-private def nameFaultLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitLastLocation)
+protected def nameFaultLocation :=
   location "04" "mm-source-dv-name-fault"
-private def pairFaultLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nameFaultLocation)
+protected def pairFaultLocation :=
   location "05" "mm-source-dv-pair-fault"
-private def reloadLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairFaultLocation)
+protected def reloadLocation :=
   location "37" "mm-source-dv-declaration-reload"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (reloadLocation)
 
-private def nilTemplate : Atom := .expression [.symbol "mm-nil"]
+protected def nilTemplate : Atom := .expression [.symbol "mm-nil"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nilTemplate)
 
-private def locatedNameTemplate (stem : String) : Atom :=
+protected def locatedNameTemplate (stem : String) : Atom :=
   .expression
     [.symbol "mm-source-name", .var (stem ++ "-span"),
       .var (stem ++ "-name")]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (locatedNameTemplate)
 
-private def firstNameTemplate : Atom := locatedNameTemplate "first"
-private def secondNameTemplate : Atom := locatedNameTemplate "second"
-private def cleanupNameTemplate : Atom := locatedNameTemplate "cleanup"
+protected def firstNameTemplate : Atom := locatedNameTemplate "first"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstNameTemplate)
+protected def secondNameTemplate : Atom := locatedNameTemplate "second"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (secondNameTemplate)
+protected def cleanupNameTemplate : Atom := locatedNameTemplate "cleanup"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupNameTemplate)
 
-private def namesTemplate : Atom :=
+protected def namesTemplate : Atom :=
   .expression
     [.symbol "mm-cons", firstNameTemplate,
       .expression
         [.symbol "mm-cons", secondNameTemplate,
           .var "after-second-names"]]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (namesTemplate)
 
-private def statementTemplate : Atom :=
+protected def statementTemplate : Atom :=
   .expression
     [.symbol "mm-source-dv", .var "declaration-site", namesTemplate,
       .var "declaration-terminator"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (statementTemplate)
 
-private def currentTemplate : Atom :=
+protected def currentTemplate : Atom :=
   .expression
     [.symbol "mm-source-current", .var "source",
       .var "statement-position", .var "next-statement-position",
       statementTemplate, .var "dispatch-input", .var "dispatch-output"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (currentTemplate)
 
-private def planOwnerTemplate : Atom :=
+protected def planOwnerTemplate : Atom :=
   .expression
     [.symbol "mm-source-dv-pair-plan-owner", .var "source",
       .var "statement-position"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (planOwnerTemplate)
 
-private def planHeaderTemplate : Atom :=
+protected def planHeaderTemplate : Atom :=
   .expression
     [.symbol "mm-source-dv-pair-plan-header", .var "source",
       .var "statement-position", statementTemplate, .var "pair-count"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (planHeaderTemplate)
 
-private def pairTemplate (stem : String) : Atom :=
+protected def pairTemplate (stem : String) : Atom :=
   .expression
     [.symbol "mm-pair", .var (stem ++ "-left"),
       .var (stem ++ "-right")]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairTemplate)
 
-private def currentPairTemplate : Atom := pairTemplate "current-pair"
-private def nextPairTemplate : Atom := pairTemplate "next-pair"
+protected def currentPairTemplate : Atom := pairTemplate "current-pair"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (currentPairTemplate)
+protected def nextPairTemplate : Atom := pairTemplate "next-pair"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextPairTemplate)
 
-private def planLinkTemplate (position next pair : Atom) : Atom :=
+protected def planLinkTemplate (position next pair : Atom) : Atom :=
   .expression
     [.symbol "mm-linked-row", planOwnerTemplate,
       .symbol "source-dv-pair-plan", position, next, pair]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (planLinkTemplate)
 
-private def planFrontierTemplate : Atom :=
+protected def planFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-dv-pair-plan-frontier", planOwnerTemplate,
       .var "pair-count"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (planFrontierTemplate)
 
-private def namesCompleteTemplate : Atom :=
+protected def namesCompleteTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validation-complete",
       .var "source", .var "statement-position"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (namesCompleteTemplate)
 
-private def nameValidatedTemplate (name : Atom) : Atom :=
+protected def nameValidatedTemplate (name : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validated", .var "source",
       .var "statement-position", name]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nameValidatedTemplate)
 
-private def pairValidationCompleteTemplate : Atom :=
+protected def pairValidationCompleteTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validation-complete",
       .var "source", .var "statement-position", .var "pair-count"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairValidationCompleteTemplate)
 
-private def pairDerivedTemplate (position pair : Atom) : Atom :=
+protected def pairDerivedTemplate (position pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-derived", .var "source",
       .var "statement-position", position, pair]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairDerivedTemplate)
 
-private def pairValidatedTemplate (position pair : Atom) : Atom :=
+protected def pairValidatedTemplate (position pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validated", .var "source",
       .var "statement-position", position, pair,
       .var "validated-left", .var "validated-right"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairValidatedTemplate)
 
-private def endpointStatusTemplate (position pair : Atom) : Atom :=
+protected def endpointStatusTemplate (position pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-endpoint-status", .var "source",
       .var "statement-position", position, pair,
       .var "endpoint-status"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (endpointStatusTemplate)
 
-private def endpointRequestTemplate (position pair : Atom) : Atom :=
+protected def endpointRequestTemplate (position pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-endpoint-request", .var "source",
       .var "statement-position", .var "pair-count", position, pair]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (endpointRequestTemplate)
 
-private def classificationControlTemplate
+protected def classificationControlTemplate
     (position next pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-classification", .var "source",
       .var "statement-position", .var "pair-count", position, next, pair]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationControlTemplate)
 
-private def classificationCompleteTemplate : Atom :=
+protected def classificationCompleteTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-classification-complete",
       .var "source", .var "statement-position", .var "pair-count"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationCompleteTemplate)
 
-private def cleanupControlTemplate (names : Atom) : Atom :=
+protected def cleanupControlTemplate (names : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-cleanup", .var "source",
       .var "statement-position", .var "pair-count", names]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupControlTemplate)
 
-private def cleanupInitialControlTemplate : Atom :=
+protected def cleanupInitialControlTemplate : Atom :=
   cleanupControlTemplate namesTemplate
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupInitialControlTemplate)
 
-private def cleanupMoreControlTemplate : Atom :=
+protected def cleanupMoreControlTemplate : Atom :=
   cleanupControlTemplate
     (.expression
       [.symbol "mm-cons", cleanupNameTemplate,
         .expression
           [.symbol "mm-cons", .var "cleanup-next",
             .var "cleanup-after-next"]])
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupMoreControlTemplate)
 
-private def cleanupMoreNextControlTemplate : Atom :=
+protected def cleanupMoreNextControlTemplate : Atom :=
   cleanupControlTemplate
     (.expression
       [.symbol "mm-cons", .var "cleanup-next",
         .var "cleanup-after-next"])
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupMoreNextControlTemplate)
 
-private def cleanupLastControlTemplate : Atom :=
+protected def cleanupLastControlTemplate : Atom :=
   cleanupControlTemplate
     (.expression [.symbol "mm-cons", cleanupNameTemplate, nilTemplate])
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupLastControlTemplate)
 
-private def commitReadyTemplate : Atom :=
+protected def commitReadyTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-commit-ready", .var "source",
       .var "statement-position", .var "pair-count"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitReadyTemplate)
 
-private def authorizationTemplate (position pair : Atom) : Atom :=
+protected def authorizationTemplate (position pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-authorized", .var "source",
       .var "statement-position", position, pair,
       .var "endpoint-status"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (authorizationTemplate)
 
-private def occurrenceFrontierTemplate : Atom :=
+protected def occurrenceFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-dv-occurrence-frontier", .var "source",
       .var "occurrence-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (occurrenceFrontierTemplate)
 
-private def occurrenceLookupTemplate (authorization pair : Atom) :
+protected def occurrenceLookupTemplate (authorization pair : Atom) :
     Atom :=
   .expression
     [.symbol "mm-source-dv-occurrence-lookup", .var "source",
       authorization, pair, natAtom 0, .var "occurrence-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (occurrenceLookupTemplate)
 
-private def commitControlTemplate (position next pair : Atom) : Atom :=
+protected def commitControlTemplate (position next pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-commit", .var "source",
       .var "statement-position", .var "pair-count", position, next, pair]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitControlTemplate)
 
-private def committedTemplate (position pair : Atom) : Atom :=
+protected def committedTemplate (position pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-committed", .var "source",
       .var "statement-position", position, pair]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (committedTemplate)
 
-private def sourceReloadCaptureTemplate : Atom :=
+protected def sourceReloadCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-reload",
       .var "source-verifier-reload-rule"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (sourceReloadCaptureTemplate)
 
 def dvSourceReloadCaptureRow : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-reload", sourceVerifierReloadRule]
 
-private def nextSourceControlTemplate : Atom :=
+protected def nextSourceControlTemplate : Atom :=
   .expression
     [.symbol "mm-source-control", .var "source",
       .var "next-statement-position"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextSourceControlTemplate)
 
-private def statementAppliedTemplate : Atom :=
+protected def statementAppliedTemplate : Atom :=
   .expression
     [.symbol "mm-source-statement-applied", .var "source",
       .var "statement-position", statementTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (statementAppliedTemplate)
 
-private def sourceReloadTemplate : Atom :=
+protected def sourceReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-source-verifier", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (sourceReloadTemplate)
 
-private def nameValidationRequestTemplate : Atom :=
+protected def nameValidationRequestTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validation-request",
       .var "source", .var "statement-position"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nameValidationRequestTemplate)
 
-private def pairValidationRequestTemplate : Atom :=
+protected def pairValidationRequestTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validation-request",
       .var "source", .var "statement-position"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairValidationRequestTemplate)
 
-private def endpointReloadTemplate : Atom :=
+protected def endpointReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-source-dv-endpoint", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (endpointReloadTemplate)
 
-private def occurrenceLookupReloadTemplate : Atom :=
+protected def occurrenceLookupReloadTemplate : Atom :=
   .expression
     [.symbol "mm-reload-source-dv-occurrence-lookup", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (occurrenceLookupReloadTemplate)
 
-private def ownReloadTriggerTemplate : Atom :=
+protected def ownReloadTriggerTemplate : Atom :=
   .expression [.symbol "mm-reload-source-dv-declaration", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (ownReloadTriggerTemplate)
 
 def dvDeclarationReloadTriggerAtom (owner : Atom) : Atom :=
   .expression [.symbol "mm-reload-source-dv-declaration", owner]
 
-private def rejectedTemplate (reason evidence : Atom) : Atom :=
+protected def rejectedTemplate (reason evidence : Atom) : Atom :=
   .expression
     [.symbol "mm-source-statement-rejected", .var "source",
       .var "statement-position", statementTemplate, reason, evidence]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (rejectedTemplate)
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+protected def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (selfTemplate)
 
-private def sinkAtom : Sink -> Atom
+protected def sinkAtom : Sink -> Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom => .expression [.symbol "head", natAtom count, atom]
   | .tail count atom => .expression [.symbol "tail", natAtom count, atom]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (sinkAtom)
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
       .expression (.symbol "O" :: sinks.map sinkAtom)]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (mkRule)
 
-private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
+protected def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
     (patterns : List Atom) (sinks : List Sink) : SourceExecFact :=
   { atom
     loc
@@ -360,28 +431,35 @@ private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
         input := .compat (mkPattern patterns)
         guards := []
         tmpl := mkTemplate sinks } }
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (mkDirective)
 
 /-! ## Validation and classification phase -/
 
-private def startSelf := selfTemplate startLocation "dv-declaration-start"
-private def startPatterns : List Atom :=
+protected def startSelf := selfTemplate startLocation "dv-declaration-start"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (startSelf)
+protected def startPatterns : List Atom :=
   [startSelf, currentTemplate, planHeaderTemplate]
-private def startSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (startPatterns)
+protected def startSinks : List Sink :=
   [.remove startSelf, .add nameValidationRequestTemplate,
     .add MM2SourceDVNameValidation.validationStartRule]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (startSinks)
 
 def declarationStartRule : Atom := mkRule startLocation startPatterns startSinks
 def declarationStartDirective : SourceExecFact :=
   mkDirective declarationStartRule startLocation 2
     "mm-source-dv-declaration-start" startPatterns startSinks
 
-private def namesCompleteSelf :=
+protected def namesCompleteSelf :=
   selfTemplate namesCompleteLocation "dv-declaration-names-complete"
-private def namesCompletePatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (namesCompleteSelf)
+protected def namesCompletePatterns : List Atom :=
   [namesCompleteSelf, namesCompleteTemplate]
-private def namesCompleteSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (namesCompletePatterns)
+protected def namesCompleteSinks : List Sink :=
   [.remove namesCompleteSelf, .add pairValidationRequestTemplate,
     .add MM2SourceDVPairValidation.validationStartRule]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (namesCompleteSinks)
 
 def namesCompleteRule : Atom :=
   mkRule namesCompleteLocation namesCompletePatterns namesCompleteSinks
@@ -390,28 +468,36 @@ def namesCompleteDirective : SourceExecFact :=
     "mm-source-dv-declaration-names-complete" namesCompletePatterns
     namesCompleteSinks
 
-private def firstPlanLinkTemplate : Atom :=
+protected def firstPlanLinkTemplate : Atom :=
   planLinkTemplate (natAtom 0) (.var "next-pair-position")
     currentPairTemplate
-private def firstDerivedTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstPlanLinkTemplate)
+protected def firstDerivedTemplate : Atom :=
   pairDerivedTemplate (natAtom 0) currentPairTemplate
-private def firstValidatedTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstDerivedTemplate)
+protected def firstValidatedTemplate : Atom :=
   pairValidatedTemplate (natAtom 0) currentPairTemplate
-private def firstEndpointRequestTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstValidatedTemplate)
+protected def firstEndpointRequestTemplate : Atom :=
   endpointRequestTemplate (natAtom 0) currentPairTemplate
-private def firstClassificationControlTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstEndpointRequestTemplate)
+protected def firstClassificationControlTemplate : Atom :=
   classificationControlTemplate (natAtom 0) (.var "next-pair-position")
     currentPairTemplate
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstClassificationControlTemplate)
 
-private def classificationStartSelf :=
+protected def classificationStartSelf :=
   selfTemplate classificationStartLocation "dv-classification-start"
-private def classificationStartPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationStartSelf)
+protected def classificationStartPatterns : List Atom :=
   [classificationStartSelf, pairValidationCompleteTemplate,
     firstPlanLinkTemplate, firstDerivedTemplate, firstValidatedTemplate]
-private def classificationStartSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationStartPatterns)
+protected def classificationStartSinks : List Sink :=
   [.remove classificationStartSelf, .add firstEndpointRequestTemplate,
     .add firstClassificationControlTemplate,
     .add endpointReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationStartSinks)
 
 def classificationStartRule : Atom :=
   mkRule classificationStartLocation classificationStartPatterns
@@ -421,39 +507,50 @@ def classificationStartDirective : SourceExecFact :=
     "mm-source-dv-classification-start" classificationStartPatterns
     classificationStartSinks
 
-private def currentStatusTemplate : Atom :=
+protected def currentStatusTemplate : Atom :=
   endpointStatusTemplate (.var "pair-position") currentPairTemplate
-private def currentClassificationControlTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (currentStatusTemplate)
+protected def currentClassificationControlTemplate : Atom :=
   classificationControlTemplate (.var "pair-position")
     (.var "next-pair-position") currentPairTemplate
-private def lastClassificationControlTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (currentClassificationControlTemplate)
+protected def lastClassificationControlTemplate : Atom :=
   classificationControlTemplate (.var "pair-position")
     (.var "pair-count") currentPairTemplate
-private def nextPlanLinkTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (lastClassificationControlTemplate)
+protected def nextPlanLinkTemplate : Atom :=
   planLinkTemplate (.var "next-pair-position")
     (.var "after-next-pair-position") nextPairTemplate
-private def nextDerivedTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextPlanLinkTemplate)
+protected def nextDerivedTemplate : Atom :=
   pairDerivedTemplate (.var "next-pair-position") nextPairTemplate
-private def nextValidatedTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextDerivedTemplate)
+protected def nextValidatedTemplate : Atom :=
   pairValidatedTemplate (.var "next-pair-position") nextPairTemplate
-private def nextEndpointRequestTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextValidatedTemplate)
+protected def nextEndpointRequestTemplate : Atom :=
   endpointRequestTemplate (.var "next-pair-position") nextPairTemplate
-private def nextClassificationControlTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextEndpointRequestTemplate)
+protected def nextClassificationControlTemplate : Atom :=
   classificationControlTemplate (.var "next-pair-position")
     (.var "after-next-pair-position") nextPairTemplate
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextClassificationControlTemplate)
 
-private def classificationMoreSelf :=
+protected def classificationMoreSelf :=
   selfTemplate classificationMoreLocation "dv-classification-more"
-private def classificationMorePatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationMoreSelf)
+protected def classificationMorePatterns : List Atom :=
   [classificationMoreSelf, currentClassificationControlTemplate,
     currentStatusTemplate, nextPlanLinkTemplate, nextDerivedTemplate,
     nextValidatedTemplate]
-private def classificationMoreSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationMorePatterns)
+protected def classificationMoreSinks : List Sink :=
   [.remove classificationMoreSelf,
     .remove currentClassificationControlTemplate,
     .add nextEndpointRequestTemplate,
     .add nextClassificationControlTemplate,
     .add endpointReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationMoreSinks)
 
 def classificationMoreRule : Atom :=
   mkRule classificationMoreLocation classificationMorePatterns
@@ -463,15 +560,18 @@ def classificationMoreDirective : SourceExecFact :=
     "mm-source-dv-classification-more" classificationMorePatterns
     classificationMoreSinks
 
-private def classificationLastSelf :=
+protected def classificationLastSelf :=
   selfTemplate classificationLastLocation "dv-classification-last"
-private def classificationLastPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationLastSelf)
+protected def classificationLastPatterns : List Atom :=
   [classificationLastSelf, lastClassificationControlTemplate,
     currentStatusTemplate, planFrontierTemplate]
-private def classificationLastSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationLastPatterns)
+protected def classificationLastSinks : List Sink :=
   [.remove classificationLastSelf,
     .remove lastClassificationControlTemplate,
     .add classificationCompleteTemplate, .add ownReloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (classificationLastSinks)
 
 def classificationLastRule : Atom :=
   mkRule classificationLastLocation classificationLastPatterns
@@ -483,14 +583,17 @@ def classificationLastDirective : SourceExecFact :=
 
 /-! ## Receipt cleanup -/
 
-private def cleanupStartSelf :=
+protected def cleanupStartSelf :=
   selfTemplate cleanupStartLocation "dv-cleanup-start"
-private def cleanupStartPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupStartSelf)
+protected def cleanupStartPatterns : List Atom :=
   [cleanupStartSelf, classificationCompleteTemplate,
     pairValidationCompleteTemplate, namesCompleteTemplate, currentTemplate]
-private def cleanupStartSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupStartPatterns)
+protected def cleanupStartSinks : List Sink :=
   [.remove cleanupStartSelf, .remove namesCompleteTemplate,
     .add cleanupInitialControlTemplate, .add ownReloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupStartSinks)
 
 def cleanupStartRule : Atom :=
   mkRule cleanupStartLocation cleanupStartPatterns cleanupStartSinks
@@ -498,15 +601,18 @@ def cleanupStartDirective : SourceExecFact :=
   mkDirective cleanupStartRule cleanupStartLocation 6
     "mm-source-dv-cleanup-start" cleanupStartPatterns cleanupStartSinks
 
-private def cleanupMoreSelf :=
+protected def cleanupMoreSelf :=
   selfTemplate cleanupMoreLocation "dv-cleanup-more"
-private def cleanupMorePatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupMoreSelf)
+protected def cleanupMorePatterns : List Atom :=
   [cleanupMoreSelf, cleanupMoreControlTemplate,
     nameValidatedTemplate cleanupNameTemplate]
-private def cleanupMoreSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupMorePatterns)
+protected def cleanupMoreSinks : List Sink :=
   [.remove cleanupMoreSelf, .remove cleanupMoreControlTemplate,
     .remove (nameValidatedTemplate cleanupNameTemplate),
     .add cleanupMoreNextControlTemplate, .add ownReloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupMoreSinks)
 
 def cleanupMoreRule : Atom :=
   mkRule cleanupMoreLocation cleanupMorePatterns cleanupMoreSinks
@@ -514,15 +620,18 @@ def cleanupMoreDirective : SourceExecFact :=
   mkDirective cleanupMoreRule cleanupMoreLocation 6
     "mm-source-dv-cleanup-more" cleanupMorePatterns cleanupMoreSinks
 
-private def cleanupLastSelf :=
+protected def cleanupLastSelf :=
   selfTemplate cleanupLastLocation "dv-cleanup-last"
-private def cleanupLastPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupLastSelf)
+protected def cleanupLastPatterns : List Atom :=
   [cleanupLastSelf, cleanupLastControlTemplate,
     nameValidatedTemplate cleanupNameTemplate]
-private def cleanupLastSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupLastPatterns)
+protected def cleanupLastSinks : List Sink :=
   [.remove cleanupLastSelf, .remove cleanupLastControlTemplate,
     .remove (nameValidatedTemplate cleanupNameTemplate),
     .add commitReadyTemplate, .add ownReloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (cleanupLastSinks)
 
 def cleanupLastRule : Atom :=
   mkRule cleanupLastLocation cleanupLastPatterns cleanupLastSinks
@@ -532,28 +641,35 @@ def cleanupLastDirective : SourceExecFact :=
 
 /-! ## Source-derived commit walk -/
 
-private def firstStatusTemplate : Atom :=
+protected def firstStatusTemplate : Atom :=
   endpointStatusTemplate (natAtom 0) currentPairTemplate
-private def firstAuthorizationTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstStatusTemplate)
+protected def firstAuthorizationTemplate : Atom :=
   authorizationTemplate (natAtom 0) currentPairTemplate
-private def firstLookupTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstAuthorizationTemplate)
+protected def firstLookupTemplate : Atom :=
   occurrenceLookupTemplate firstAuthorizationTemplate currentPairTemplate
-private def firstCommitControlTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstLookupTemplate)
+protected def firstCommitControlTemplate : Atom :=
   commitControlTemplate (natAtom 0) (.var "next-pair-position")
     currentPairTemplate
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (firstCommitControlTemplate)
 
-private def commitStartSelf :=
+protected def commitStartSelf :=
   selfTemplate commitStartLocation "dv-commit-start"
-private def commitStartPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitStartSelf)
+protected def commitStartPatterns : List Atom :=
   [commitStartSelf, commitReadyTemplate, firstPlanLinkTemplate,
     firstDerivedTemplate, firstValidatedTemplate, firstStatusTemplate,
     occurrenceFrontierTemplate]
-private def commitStartSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitStartPatterns)
+protected def commitStartSinks : List Sink :=
   [.remove commitStartSelf, .remove commitReadyTemplate,
     .remove firstDerivedTemplate, .remove firstValidatedTemplate,
     .remove firstStatusTemplate, .add firstAuthorizationTemplate,
     .add firstLookupTemplate, .add firstCommitControlTemplate,
     .add occurrenceLookupReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitStartSinks)
 
 def commitStartRule : Atom :=
   mkRule commitStartLocation commitStartPatterns commitStartSinks
@@ -561,35 +677,45 @@ def commitStartDirective : SourceExecFact :=
   mkDirective commitStartRule commitStartLocation 7
     "mm-source-dv-commit-start" commitStartPatterns commitStartSinks
 
-private def currentCommittedTemplate : Atom :=
+protected def currentCommittedTemplate : Atom :=
   committedTemplate (.var "pair-position") currentPairTemplate
-private def currentCommitControlTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (currentCommittedTemplate)
+protected def currentCommitControlTemplate : Atom :=
   commitControlTemplate (.var "pair-position")
     (.var "next-pair-position") currentPairTemplate
-private def lastCommitControlTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (currentCommitControlTemplate)
+protected def lastCommitControlTemplate : Atom :=
   commitControlTemplate (.var "pair-position")
     (.var "pair-count") currentPairTemplate
-private def nextStatusTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (lastCommitControlTemplate)
+protected def nextStatusTemplate : Atom :=
   endpointStatusTemplate (.var "next-pair-position") nextPairTemplate
-private def nextAuthorizationTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextStatusTemplate)
+protected def nextAuthorizationTemplate : Atom :=
   authorizationTemplate (.var "next-pair-position") nextPairTemplate
-private def nextLookupTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextAuthorizationTemplate)
+protected def nextLookupTemplate : Atom :=
   occurrenceLookupTemplate nextAuthorizationTemplate nextPairTemplate
-private def nextCommitControlTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextLookupTemplate)
+protected def nextCommitControlTemplate : Atom :=
   commitControlTemplate (.var "next-pair-position")
     (.var "after-next-pair-position") nextPairTemplate
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nextCommitControlTemplate)
 
-private def commitMoreSelf := selfTemplate commitMoreLocation "dv-commit-more"
-private def commitMorePatterns : List Atom :=
+protected def commitMoreSelf := selfTemplate commitMoreLocation "dv-commit-more"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitMoreSelf)
+protected def commitMorePatterns : List Atom :=
   [commitMoreSelf, currentCommitControlTemplate, currentCommittedTemplate,
     nextPlanLinkTemplate, nextDerivedTemplate, nextValidatedTemplate,
     nextStatusTemplate, occurrenceFrontierTemplate]
-private def commitMoreSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitMorePatterns)
+protected def commitMoreSinks : List Sink :=
   [.remove commitMoreSelf, .remove currentCommitControlTemplate,
     .remove currentCommittedTemplate, .remove nextDerivedTemplate,
     .remove nextValidatedTemplate, .remove nextStatusTemplate,
     .add nextAuthorizationTemplate, .add nextLookupTemplate,
     .add nextCommitControlTemplate, .add occurrenceLookupReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitMoreSinks)
 
 def commitMoreRule : Atom :=
   mkRule commitMoreLocation commitMorePatterns commitMoreSinks
@@ -597,18 +723,21 @@ def commitMoreDirective : SourceExecFact :=
   mkDirective commitMoreRule commitMoreLocation 7
     "mm-source-dv-commit-more" commitMorePatterns commitMoreSinks
 
-private def commitLastSelf := selfTemplate commitLastLocation "dv-commit-last"
-private def commitLastPatterns : List Atom :=
+protected def commitLastSelf := selfTemplate commitLastLocation "dv-commit-last"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitLastSelf)
+protected def commitLastPatterns : List Atom :=
   [commitLastSelf, lastCommitControlTemplate, currentCommittedTemplate,
     planFrontierTemplate, classificationCompleteTemplate,
     pairValidationCompleteTemplate, currentTemplate,
     sourceReloadCaptureTemplate]
-private def commitLastSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitLastPatterns)
+protected def commitLastSinks : List Sink :=
   [.remove commitLastSelf, .remove lastCommitControlTemplate,
     .remove currentCommittedTemplate, .remove classificationCompleteTemplate,
     .remove pairValidationCompleteTemplate, .remove currentTemplate,
     .add nextSourceControlTemplate, .add statementAppliedTemplate,
     .add sourceReloadTemplate, .add (.var "source-verifier-reload-rule")]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (commitLastSinks)
 
 def commitLastRule : Atom :=
   mkRule commitLastLocation commitLastPatterns commitLastSinks
@@ -618,18 +747,22 @@ def commitLastDirective : SourceExecFact :=
 
 /-! ## Fault translation -/
 
-private def nameFaultTemplate : Atom :=
+protected def nameFaultTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validation-fault", .var "source",
       .var "statement-position", .var "fault-reason"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nameFaultTemplate)
 
-private def nameFaultSelf := selfTemplate nameFaultLocation "dv-name-fault"
-private def nameFaultPatterns : List Atom :=
+protected def nameFaultSelf := selfTemplate nameFaultLocation "dv-name-fault"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nameFaultSelf)
+protected def nameFaultPatterns : List Atom :=
   [nameFaultSelf, nameFaultTemplate, currentTemplate]
-private def nameFaultSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nameFaultPatterns)
+protected def nameFaultSinks : List Sink :=
   [.remove nameFaultSelf, .remove nameFaultTemplate, .remove currentTemplate,
     .add (rejectedTemplate (.symbol "invalid-dv-name")
       (.var "fault-reason"))]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (nameFaultSinks)
 
 def nameFaultRule : Atom :=
   mkRule nameFaultLocation nameFaultPatterns nameFaultSinks
@@ -637,21 +770,25 @@ def nameFaultDirective : SourceExecFact :=
   mkDirective nameFaultRule nameFaultLocation 4 "mm-source-dv-name-fault"
     nameFaultPatterns nameFaultSinks
 
-private def pairFaultTemplate : Atom :=
+protected def pairFaultTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validation-fault", .var "source",
       .var "statement-position", .var "fault-pair-position",
       .var "fault-reason"]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairFaultTemplate)
 
-private def pairFaultSelf := selfTemplate pairFaultLocation "dv-pair-fault"
-private def pairFaultPatterns : List Atom :=
+protected def pairFaultSelf := selfTemplate pairFaultLocation "dv-pair-fault"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairFaultSelf)
+protected def pairFaultPatterns : List Atom :=
   [pairFaultSelf, pairFaultTemplate, currentTemplate]
-private def pairFaultSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairFaultPatterns)
+protected def pairFaultSinks : List Sink :=
   [.remove pairFaultSelf, .remove pairFaultTemplate, .remove currentTemplate,
     .add (rejectedTemplate (.symbol "invalid-dv-pair")
       (.expression
         [.symbol "mm-source-dv-pair-fault-evidence",
           .var "fault-pair-position", .var "fault-reason"]))]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (pairFaultSinks)
 
 def pairFaultRule : Atom :=
   mkRule pairFaultLocation pairFaultPatterns pairFaultSinks
@@ -674,16 +811,20 @@ def dvDeclarationOwnStaticRows : List Atom :=
   [cleanupStartRule, cleanupMoreRule, cleanupLastRule, commitStartRule,
     MM2SourceDVOccurrenceLookup.lookupReloadRule].map dvDeclarationRuleRow
 
-private def reloadSelf := selfTemplate reloadLocation "dv-declaration-reload"
-private def reloadRuleTemplate : Atom :=
+protected def reloadSelf := selfTemplate reloadLocation "dv-declaration-reload"
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (reloadSelf)
+protected def reloadRuleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-declaration-rule",
       .var "dv-declaration-rule"]
-private def reloadPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (reloadRuleTemplate)
+protected def reloadPatterns : List Atom :=
   [reloadSelf, ownReloadTriggerTemplate, reloadRuleTemplate]
-private def reloadSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (reloadPatterns)
+protected def reloadSinks : List Sink :=
   [.add reloadSelf, .remove ownReloadTriggerTemplate,
     .add (.var "dv-declaration-rule")]
+open Mettapedia.Languages.Metamath.MM2SourceDVDeclaration (reloadSinks)
 
 def dvDeclarationReloadRule : Atom :=
   mkRule reloadLocation reloadPatterns reloadSinks
@@ -713,6 +854,16 @@ def dvDeclarationExtensionRules : List Atom :=
     MM2SourceDVEndpointClassification.endpointRules ++
     MM2SourceDVOccurrenceLookup.lookupRules ++
     MM2SourceDVPairCommit.dvPairCommitRules
+
+/-- No distinct-variable declaration rule is a normal body cursor. -/
+theorem dvDeclarationExtensionRules_no_normal_body_carrier :
+    dvDeclarationExtensionRules.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No distinct-variable declaration rule contains a variable-headed expression. -/
+theorem dvDeclarationExtensionRules_fixedExpressionHeads :
+    dvDeclarationExtensionRules.all fixedExpressionHeads = true := by
+  decide +kernel
 
 def dvDeclarationExtensionDirectives : List SourceExecFact :=
   dvDeclarationOwnDirectives ++
@@ -765,6 +916,16 @@ def dvDeclarationExtensionStaticRows : List Atom :=
       MM2SourceDVPairCommit.dvPairCommitRuleRow commitMoreRule,
       MM2SourceDVPairCommit.dvPairCommitRuleRow commitLastRule,
       dvSourceReloadCaptureRow]
+
+/-- No distinct-variable declaration static row is a normal body cursor. -/
+theorem dvDeclarationExtensionStaticRows_no_normal_body_carrier :
+    dvDeclarationExtensionStaticRows.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No distinct-variable declaration static row contains a variable-headed expression. -/
+theorem dvDeclarationExtensionStaticRows_fixedExpressionHeads :
+    dvDeclarationExtensionStaticRows.all fixedExpressionHeads = true := by
+  decide +kernel
 
 def dvDeclarationStaticRows : List Atom :=
   MM2SourceObjectLookup.objectLookupStaticRows ++
@@ -913,80 +1074,80 @@ theorem dvDeclarationRules_extract_exact :
 
 /-! ## Small positive and negative controls -/
 
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+protected def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "dv-declaration.mm", start, stop }
-private def xName : LocatedName :=
-  { span := fixtureSpan 3 4, name := "x" }
-private def yName : LocatedName :=
-  { span := fixtureSpan 5 6, name := "y" }
-private def fixtureStatement : RawStatement :=
-  .djDecl (fixtureSpan 0 2) [xName, yName] (fixtureSpan 7 9)
-private def fixturePlan : SourceDVPairPlan :=
+protected def xName : LocatedName :=
+  { span := MM2SourceDVDeclaration.fixtureSpan 3 4, name := "x" }
+protected def yName : LocatedName :=
+  { span := MM2SourceDVDeclaration.fixtureSpan 5 6, name := "y" }
+protected def fixtureStatement : RawStatement :=
+  .djDecl (MM2SourceDVDeclaration.fixtureSpan 0 2) [MM2SourceDVDeclaration.xName, MM2SourceDVDeclaration.yName] (MM2SourceDVDeclaration.fixtureSpan 7 9)
+protected def fixturePlan : SourceDVPairPlan :=
   { position := 0
-    statement := fixtureStatement
+    statement := MM2SourceDVDeclaration.fixtureStatement
     pairs := [("x", "y")] }
-private def fixtureOwner : Atom := .symbol "dv-declaration-source"
-private def fixtureCurrent : Atom :=
-  sourceCurrentAtom fixtureOwner 0 1 fixtureStatement
+protected def fixtureOwner : Atom := .symbol "dv-declaration-source"
+protected def fixtureCurrent : Atom :=
+  sourceCurrentAtom MM2SourceDVDeclaration.fixtureOwner 0 1 MM2SourceDVDeclaration.fixtureStatement
 
-private def startCanaryAtoms : List Atom :=
-  [declarationStartRule, fixtureCurrent,
-    sourceDVPairPlanHeaderAtom fixtureOwner fixturePlan]
-private def startCanarySpace : Space := startCanaryAtoms.toFinset
-private theorem startCanaryAtoms_nodup : startCanaryAtoms.Nodup := by
+protected def startCanaryAtoms : List Atom :=
+  [declarationStartRule, MM2SourceDVDeclaration.fixtureCurrent,
+    sourceDVPairPlanHeaderAtom MM2SourceDVDeclaration.fixtureOwner MM2SourceDVDeclaration.fixturePlan]
+protected def startCanarySpace : Space := MM2SourceDVDeclaration.startCanaryAtoms.toFinset
+private theorem startCanaryAtoms_nodup : MM2SourceDVDeclaration.startCanaryAtoms.Nodup := by
   decide +kernel
 private theorem startCanaryAtoms_supported :
-    cSupportedSourceExecFacts startCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceDVDeclaration.startCanaryAtoms =
       [declarationStartDirective] := by rfl
 
 theorem startCanary_selects_directive :
-    selectNextScheduled (supportedSourceExecFactsOfSpace startCanarySpace) =
+    selectNextScheduled (supportedSourceExecFactsOfSpace MM2SourceDVDeclaration.startCanarySpace) =
       some declarationStartDirective := by
   exact reflective_selects_of_computable_supported_singleton
-    startCanaryAtoms declarationStartDirective startCanaryAtoms_nodup
+    MM2SourceDVDeclaration.startCanaryAtoms declarationStartDirective startCanaryAtoms_nodup
     startCanaryAtoms_supported
 
 theorem startCanary_inhabits_target_native_type :
     (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltOSLF
-      (reflectiveSourceExecGSLT .leaveInert)).satisfies startCanarySpace
+      (reflectiveSourceExecGSLT .leaveInert)).satisfies MM2SourceDVDeclaration.startCanarySpace
       (reflectiveSourceExecExactTargetNativeType
-        (fireReflectiveSourceExecFact startCanarySpace
+        (fireReflectiveSourceExecFact MM2SourceDVDeclaration.startCanarySpace
           declarationStartDirective)).pred := by
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected startCanary_selects_directive)
 
 theorem startCanary_emits_validation_without_consuming_current :
     let final :=
-      cFireReflectiveSourceExecFact startCanaryAtoms declarationStartDirective
-    MM2SourceDVNameValidation.dvNameValidationRequestAtom fixtureOwner 0 ∈
+      cFireReflectiveSourceExecFact MM2SourceDVDeclaration.startCanaryAtoms declarationStartDirective
+    MM2SourceDVNameValidation.dvNameValidationRequestAtom MM2SourceDVDeclaration.fixtureOwner 0 ∈
         final /\
-      fixtureCurrent ∈ final := by
+      MM2SourceDVDeclaration.fixtureCurrent ∈ final := by
   decide +kernel
 
-private def wrongPlan : SourceDVPairPlan :=
+protected def wrongPlan : SourceDVPairPlan :=
   { position := 0
-    statement := .djDecl (fixtureSpan 0 2) [yName, xName] (fixtureSpan 7 9)
+    statement := .djDecl (MM2SourceDVDeclaration.fixtureSpan 0 2) [MM2SourceDVDeclaration.yName, MM2SourceDVDeclaration.xName] (MM2SourceDVDeclaration.fixtureSpan 7 9)
     pairs := [("x", "y")] }
 
 theorem startRule_rejects_mismatched_source_plan :
     (cmatchInputSpec []
-      [declarationStartRule, fixtureCurrent,
-        sourceDVPairPlanHeaderAtom fixtureOwner wrongPlan]
+      [declarationStartRule, MM2SourceDVDeclaration.fixtureCurrent,
+        sourceDVPairPlanHeaderAtom MM2SourceDVDeclaration.fixtureOwner MM2SourceDVDeclaration.wrongPlan]
       declarationStartDirective.rule.input).isEmpty = true := by
   decide +kernel
 
-private def commitNotReadyAtoms : List Atom :=
+protected def commitNotReadyAtoms : List Atom :=
   [commitStartRule,
-    sourceDVPairPlanLinkAtom fixtureOwner 0 0 ("x", "y"),
-    MM2SourceDVPairValidation.dvPairDerivedAtom fixtureOwner 0 0 ("x", "y"),
-    MM2SourceDVPairValidation.dvPairValidatedAtom fixtureOwner 0 0
-      ("x", "y") xName yName,
+    sourceDVPairPlanLinkAtom MM2SourceDVDeclaration.fixtureOwner 0 0 ("x", "y"),
+    MM2SourceDVPairValidation.dvPairDerivedAtom MM2SourceDVDeclaration.fixtureOwner 0 0 ("x", "y"),
+    MM2SourceDVPairValidation.dvPairValidatedAtom MM2SourceDVDeclaration.fixtureOwner 0 0
+      ("x", "y") MM2SourceDVDeclaration.xName MM2SourceDVDeclaration.yName,
     MM2SourceDVEndpointClassification.dvEndpointClassificationAtom
-      fixtureOwner 0 0 ("x", "y") .live,
-    MM2SourceDVOccurrenceLookup.dvOccurrenceFrontierAtom fixtureOwner 0]
+      MM2SourceDVDeclaration.fixtureOwner 0 0 ("x", "y") .live,
+    MM2SourceDVOccurrenceLookup.dvOccurrenceFrontierAtom MM2SourceDVDeclaration.fixtureOwner 0]
 
 theorem commitRule_rejects_without_statement_wide_readiness :
-    (cmatchInputSpec [] commitNotReadyAtoms
+    (cmatchInputSpec [] MM2SourceDVDeclaration.commitNotReadyAtoms
       commitStartDirective.rule.input).isEmpty = true := by
   decide +kernel
 

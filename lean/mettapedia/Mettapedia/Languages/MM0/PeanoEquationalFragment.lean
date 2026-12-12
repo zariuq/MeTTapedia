@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
 
 /-!
 # The equational fragment of `peano.mm0` in the MM0 kernel
@@ -35,6 +37,8 @@ The native numerals `d1`, ..., `d10` and the definition `ne` are not part of
 the fragment: numerals are iterated `suc`, and the fragment has no
 definitions, so its MM0 conversion is syntactic identity (`converts_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

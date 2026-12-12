@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaElimination
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaElimination
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
 
 /-!
 # Solution-preserving dependent solver updates
@@ -11,6 +13,8 @@ terms. Composition and transport of surrounding equations preserve both
 directions. Actual definition elimination and bounded eta conversion produce
 updates of this form. A completed update yields a principal answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.HenkinDeltaSemantics
-import Mettapedia.Languages.Megalodon.HenkinDeltaTyping
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinDeltaSemantics
+public import Mettapedia.Languages.Megalodon.HenkinDeltaTyping
+
+@[expose] public section
 
 /-!
 # A native definition environment and its satisfying Henkin models
@@ -306,3 +310,5 @@ theorem typing_does_not_imply_definition_equations :
 #print axioms altered_meaning_breaks_preservation
 
 end Mettapedia.Languages.Megalodon.NativeDefinitionModel
+
+end

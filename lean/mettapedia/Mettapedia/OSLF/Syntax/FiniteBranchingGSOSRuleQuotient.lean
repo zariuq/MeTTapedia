@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCorrespondence
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCorrespondence
 
 /-!
 # Finite GSOS rules modulo their independently authored firing denotation
@@ -9,6 +11,8 @@ equivalent to that relation. With finite action carriers the actual law
 reconstruction supplies both inverse laws of the quotient equivalence.
 Authored clause identifiers and firing receipts are outside this quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

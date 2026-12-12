@@ -1,190 +1,194 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Machines.TIsa.Audit
-import Mettapedia.Machines.TIsa.RV64Model
-import Mettapedia.Machines.TIsa.ImportedTheory
-import Mettapedia.Machines.TIsa.ImportedBoundary
-import Mettapedia.Machines.TIsa.ImportedImages
-import Mettapedia.Machines.TIsa.ImportedBundle
-import Mettapedia.Machines.TIsa.X86RegisterRefinement
-import Mettapedia.Machines.TIsa.X86RegisterEncoding
-import Mettapedia.Machines.TIsa.X86Move
-import Mettapedia.Machines.TIsa.X86OpcodeDispatch
-import Mettapedia.Machines.TIsa.X86Prefix
-import Mettapedia.Machines.TIsa.X86FetchMemory
-import Mettapedia.Machines.TIsa.X86EffectiveFetch
-import Mettapedia.Machines.TIsa.X86InstructionFetch
-import Mettapedia.Machines.TIsa.X86ResourceCopy
-import Mettapedia.Machines.TIsa.X86MovCapture
-import Mettapedia.Machines.TIsa.X86Alu
-import Mettapedia.Machines.TIsa.X86LegacyFetch
-import Mettapedia.Machines.TIsa.X86Flags
-import Mettapedia.Machines.TIsa.X86Arithmetic
-import Mettapedia.Machines.TIsa.X86ResourceBinary
-import Mettapedia.Machines.TIsa.X86BinCapture
-import Mettapedia.Machines.TIsa.X86Execution
-import Mettapedia.Machines.TIsa.X86BinBlock
-import Mettapedia.Machines.TIsa.SailRange
-import Mettapedia.Machines.TIsa.X86ReadWords
-import Mettapedia.Machines.TIsa.X86FrameLoad
-import Mettapedia.Machines.TIsa.X86FrameLoadCapture
-import Mettapedia.Machines.TIsa.X86DwordLoad
-import Mettapedia.Machines.TIsa.X86Alignment
-import Mettapedia.Machines.TIsa.X86SubImmediate
-import Mettapedia.Machines.TIsa.X86LoadBounds
-import Mettapedia.Machines.TIsa.X86LoadCapture
-import Mettapedia.Machines.TIsa.X86TagCompare
-import Mettapedia.Machines.TIsa.X86ConditionByte
-import Mettapedia.Machines.TIsa.X86CompareCapture
-import Mettapedia.Machines.TIsa.X86IfCapture
-import Mettapedia.Machines.TIsa.X86RefusedCapture
-import Mettapedia.Machines.TIsa.NativeRefinement
-import Mettapedia.Machines.TIsa.X86CopyBlock
-import Mettapedia.Machines.TIsa.X86BlockCompiler
-import Mettapedia.Machines.TIsa.X86WordLibrary
-import Mettapedia.Machines.TIsa.X86BranchGate
-import Mettapedia.Machines.TIsa.X86Conditional
-import Mettapedia.Machines.TIsa.X86RegisterIncrement
-import Mettapedia.Machines.TIsa.X86LoopHeader
-import Mettapedia.Machines.TIsa.X86LoopLatch
-import Mettapedia.Machines.TIsa.X86LoopCapture
-import Mettapedia.Machines.TIsa.X86WordBody
-import Mettapedia.Machines.TIsa.X86CountedWordLoop
-import Mettapedia.Machines.TIsa.X86Immediate32
-import Mettapedia.Machines.TIsa.X86Zero32
-import Mettapedia.Machines.TIsa.X86CapGate
-import Mettapedia.Machines.TIsa.X86LoopEntry
-import Mettapedia.Machines.TIsa.X86LoopEntryCapture
-import Mettapedia.Machines.TIsa.X86CountedWordProgram
-import Mettapedia.Machines.TIsa.X86QwordLoad
-import Mettapedia.Machines.TIsa.X86AddImmediate
-import Mettapedia.Machines.TIsa.X86SubByteImmediate
-import Mettapedia.Machines.TIsa.X86QwordBounds
-import Mettapedia.Machines.TIsa.X86QwordLoadCapture
-import Mettapedia.Machines.TIsa.X86QwordZero
-import Mettapedia.Machines.TIsa.X86QwordCompareCapture
-import Mettapedia.Machines.TIsa.X86QwordGuardCapture
-import Mettapedia.Machines.TIsa.X86PositiveImmediate
-import Mettapedia.Machines.TIsa.X86DataStore
-import Mettapedia.Machines.TIsa.X86SibStore
-import Mettapedia.Machines.TIsa.X86SibStoreCapture
-import Mettapedia.Machines.TIsa.X86IndexedAddress
-import Mettapedia.Machines.TIsa.X86UnalignedWords
-import Mettapedia.Machines.TIsa.X86Readiness
-import Mettapedia.Machines.TIsa.X86ControlFlags
-import Mettapedia.Machines.TIsa.X86LoopReadiness
-import Mettapedia.Machines.TIsa.X86MemoryView
-import Mettapedia.Machines.TIsa.X86MemoryScalarLibrary
-import Mettapedia.Machines.TIsa.X86MemoryReadback
-import Mettapedia.Machines.TIsa.X86MemoryBounds
-import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
-import Mettapedia.Machines.TIsa.X86MemoryStore
-import Mettapedia.Machines.TIsa.X86MemoryAdapterStore
-import Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure
-import Mettapedia.Machines.TIsa.X86Assembler
-import Mettapedia.Machines.TIsa.X86AssemblerExecution
-import Mettapedia.Machines.TIsa.X86AssemblerCapture
-import Mettapedia.Machines.TIsa.X86BranchCompiler
-import Mettapedia.Machines.TIsa.X86BranchCompilerControls
-import Mettapedia.Machines.TIsa.X86BranchRegion
-import Mettapedia.Machines.TIsa.X86BranchRegionControls
-import Mettapedia.Machines.TIsa.X86BranchGraph
-import Mettapedia.Machines.TIsa.X86BranchGraphControls
-import Mettapedia.Machines.TIsa.X86WordPrimitive
-import Mettapedia.Machines.TIsa.X86MixedRegion
-import Mettapedia.Machines.TIsa.X86MixedRegionControls
-import Mettapedia.Machines.TIsa.X86MaskedFlags
-import Mettapedia.Machines.TIsa.X86Shift
-import Mettapedia.Machines.TIsa.X86ShiftControls
-import Mettapedia.Machines.TIsa.X86SignExtension
-import Mettapedia.Machines.TIsa.X86ShiftBlock
-import Mettapedia.Machines.TIsa.X86ShiftBlockControls
-import Mettapedia.Machines.TIsa.X86DataPrimitive
-import Mettapedia.Machines.TIsa.X86MixedShiftControls
-import Mettapedia.Machines.TIsa.X86BareFetch
-import Mettapedia.Machines.TIsa.X86Shift32
-import Mettapedia.Machines.TIsa.X86Shift32Instruction
-import Mettapedia.Machines.TIsa.X86Shift32Controls
-import Mettapedia.Machines.TIsa.X86Move32
-import Mettapedia.Machines.TIsa.X86Extend32
-import Mettapedia.Machines.TIsa.X86FetchEntry
-import Mettapedia.Machines.TIsa.X86Normalize32
-import Mettapedia.Machines.TIsa.X86DwordShift
-import Mettapedia.Machines.TIsa.X86TypedShiftBlock
-import Mettapedia.Machines.TIsa.X86TypedShiftBlockControls
-import Mettapedia.Machines.TIsa.X86ShiftLibrary
-import Mettapedia.Machines.TIsa.X86TypedScalarLibrary
-import Mettapedia.Machines.TIsa.X86TypedScalarControls
-import Mettapedia.Machines.TIsa.X86ArithmeticCapture
-import Mettapedia.Machines.TIsa.X86PreferredScalarReadiness
-import Mettapedia.Machines.TIsa.X86PreferredScalarControls
-import Mettapedia.Machines.TIsa.X86BoundedLoadControls
-import Mettapedia.Machines.TIsa.X86BoundedStoreControls
-import Mettapedia.Machines.TIsa.X86MemoryContinuation
-import Mettapedia.Machines.TIsa.X86MemoryFailureControls
-import Mettapedia.Machines.TIsa.LibraryLoweringControls
-import Mettapedia.Machines.TIsa.RowTableViewControls
-import Mettapedia.Machines.TIsa.RowTableInitialization
-import Mettapedia.Machines.TIsa.BufferPublication
-import Mettapedia.Machines.TIsa.X86StoreCapture
-import Mettapedia.Machines.TIsa.X86BoundsArithmetic
-import Mettapedia.Machines.TIsa.X86Bounds
-import Mettapedia.Machines.TIsa.X86BoundsPrefixes
-import Mettapedia.Machines.TIsa.X86FieldLoadCapture
-import Mettapedia.Machines.TIsa.X86OutputCapture
-import Mettapedia.Machines.TIsa.X86SuccessCapture
-import Mettapedia.Machines.TIsa.X86RejectionCapture
-import Mettapedia.Machines.TIsa.X86PropRefinement
-import Mettapedia.Machines.TIsa.CheckedAdmission
-import Mettapedia.Machines.TIsa.X86LogicalWord
-import Mettapedia.Machines.TIsa.X86LogicalLibrary
-import Mettapedia.Machines.TIsa.X86LibrarySum
-import Mettapedia.Machines.TIsa.X86ScalarLibrary
-import Mettapedia.Machines.TIsa.X86LogicalRecipes
-import Mettapedia.Machines.TIsa.RegisterCodeLowering
-import Mettapedia.Machines.TIsa.X86RegisterCodeLogical
-import Mettapedia.Machines.TIsa.X86RegisterCodeScalar
-import Mettapedia.Machines.TIsa.X86RowTableMark
-import Mettapedia.Machines.TIsa.X86BinaryCallbackBody
-import Mettapedia.Machines.TIsa.X86CanonicalSpan
-import Mettapedia.Machines.TIsa.X86BinaryCallbackContract
-import Mettapedia.Machines.TIsa.X86ScalarProducer
-import Mettapedia.Machines.TIsa.X86InvalidCapture
-import Mettapedia.Machines.TIsa.X86BoundsFailureSource
-import Mettapedia.Machines.TIsa.X86LogicalFlags
-import Mettapedia.Machines.TIsa.X86Comparison
-import Mettapedia.Machines.TIsa.X86BranchCondition
-import Mettapedia.Machines.TIsa.X86NearBranch
-import Mettapedia.Machines.TIsa.X86TwoByteDispatch
-import Mettapedia.Machines.TIsa.X86EscapeFetch
-import Mettapedia.Machines.TIsa.NativeBranchProfile
-import Mettapedia.Machines.TIsa.X86UnconditionalJump
-import Mettapedia.Machines.TIsa.X86StateFrame
-import Mettapedia.Machines.TIsa.X86WriteWords
-import Mettapedia.Machines.TIsa.X86FrameIncrement
-import Mettapedia.Machines.TIsa.NativeFuelProfile
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86CodePlacement
-import Mettapedia.Machines.TIsa.NativeFuelRefinement
-import Mettapedia.Machines.TIsa.X86FueledBin
-import Mettapedia.Machines.TIsa.NativeFueledBin
-import Mettapedia.Machines.TIsa.X86FrameStore
-import Mettapedia.Machines.TIsa.X86OutcomeLoad
-import Mettapedia.Machines.TIsa.X86FailureHandler
-import Mettapedia.Machines.TIsa.X86ReturnPath
-import Mettapedia.Machines.TIsa.NativeFailureProfile
-import Mettapedia.Machines.TIsa.NativeFailureRefinement
-import Mettapedia.Machines.TIsa.NativeExhaustion
-import Mettapedia.Machines.TIsa.X86PlainFetch
-import Mettapedia.Machines.TIsa.X86Stack
-import Mettapedia.Machines.TIsa.X86Epilogue
-import Mettapedia.Machines.TIsa.X86Prologue
-import Mettapedia.Machines.TIsa.X86CallWrapper
-import Mettapedia.Machines.TIsa.X86FundCall
-import Mettapedia.Machines.TIsa.NativeEpilogueRefinement
-import Mettapedia.Machines.TIsa.X86Symbolic
-import Mettapedia.Machines.TIsa.X86Funding
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Machines.TIsa.Audit
+public import Mettapedia.Machines.TIsa.RV64Model
+public import Mettapedia.Machines.TIsa.ImportedTheory
+public import Mettapedia.Machines.TIsa.ImportedBoundary
+public import Mettapedia.Machines.TIsa.ImportedImages
+public import Mettapedia.Machines.TIsa.ImportedBundle
+public import Mettapedia.Machines.TIsa.X86RegisterRefinement
+public import Mettapedia.Machines.TIsa.X86RegisterEncoding
+public import Mettapedia.Machines.TIsa.X86Move
+public import Mettapedia.Machines.TIsa.X86OpcodeDispatch
+public import Mettapedia.Machines.TIsa.X86Prefix
+public import Mettapedia.Machines.TIsa.X86FetchMemory
+public import Mettapedia.Machines.TIsa.X86EffectiveFetch
+public import Mettapedia.Machines.TIsa.X86InstructionFetch
+public import Mettapedia.Machines.TIsa.X86ResourceCopy
+public import Mettapedia.Machines.TIsa.X86MovCapture
+public import Mettapedia.Machines.TIsa.X86Alu
+public import Mettapedia.Machines.TIsa.X86LegacyFetch
+public import Mettapedia.Machines.TIsa.X86Flags
+public import Mettapedia.Machines.TIsa.X86Arithmetic
+public import Mettapedia.Machines.TIsa.X86ResourceBinary
+public import Mettapedia.Machines.TIsa.X86BinCapture
+public import Mettapedia.Machines.TIsa.X86Execution
+public import Mettapedia.Machines.TIsa.X86BinBlock
+public import Mettapedia.Machines.TIsa.SailRange
+public import Mettapedia.Machines.TIsa.X86ReadWords
+public import Mettapedia.Machines.TIsa.X86FrameLoad
+public import Mettapedia.Machines.TIsa.X86FrameLoadCapture
+public import Mettapedia.Machines.TIsa.X86DwordLoad
+public import Mettapedia.Machines.TIsa.X86Alignment
+public import Mettapedia.Machines.TIsa.X86SubImmediate
+public import Mettapedia.Machines.TIsa.X86LoadBounds
+public import Mettapedia.Machines.TIsa.X86LoadCapture
+public import Mettapedia.Machines.TIsa.X86TagCompare
+public import Mettapedia.Machines.TIsa.X86ConditionByte
+public import Mettapedia.Machines.TIsa.X86CompareCapture
+public import Mettapedia.Machines.TIsa.X86IfCapture
+public import Mettapedia.Machines.TIsa.X86RefusedCapture
+public import Mettapedia.Machines.TIsa.NativeRefinement
+public import Mettapedia.Machines.TIsa.X86CopyBlock
+public import Mettapedia.Machines.TIsa.X86BlockCompiler
+public import Mettapedia.Machines.TIsa.X86WordLibrary
+public import Mettapedia.Machines.TIsa.X86BranchGate
+public import Mettapedia.Machines.TIsa.X86Conditional
+public import Mettapedia.Machines.TIsa.X86RegisterIncrement
+public import Mettapedia.Machines.TIsa.X86LoopHeader
+public import Mettapedia.Machines.TIsa.X86LoopLatch
+public import Mettapedia.Machines.TIsa.X86LoopCapture
+public import Mettapedia.Machines.TIsa.X86WordBody
+public import Mettapedia.Machines.TIsa.X86CountedWordLoop
+public import Mettapedia.Machines.TIsa.X86Immediate32
+public import Mettapedia.Machines.TIsa.X86Zero32
+public import Mettapedia.Machines.TIsa.X86CapGate
+public import Mettapedia.Machines.TIsa.X86LoopEntry
+public import Mettapedia.Machines.TIsa.X86LoopEntryCapture
+public import Mettapedia.Machines.TIsa.X86CountedWordProgram
+public import Mettapedia.Machines.TIsa.X86QwordLoad
+public import Mettapedia.Machines.TIsa.X86AddImmediate
+public import Mettapedia.Machines.TIsa.X86SubByteImmediate
+public import Mettapedia.Machines.TIsa.X86QwordBounds
+public import Mettapedia.Machines.TIsa.X86QwordLoadCapture
+public import Mettapedia.Machines.TIsa.X86QwordZero
+public import Mettapedia.Machines.TIsa.X86QwordCompareCapture
+public import Mettapedia.Machines.TIsa.X86QwordGuardCapture
+public import Mettapedia.Machines.TIsa.X86PositiveImmediate
+public import Mettapedia.Machines.TIsa.X86DataStore
+public import Mettapedia.Machines.TIsa.X86SibStore
+public import Mettapedia.Machines.TIsa.X86SibStoreCapture
+public import Mettapedia.Machines.TIsa.X86IndexedAddress
+public import Mettapedia.Machines.TIsa.X86UnalignedWords
+public import Mettapedia.Machines.TIsa.X86Readiness
+public import Mettapedia.Machines.TIsa.X86ControlFlags
+public import Mettapedia.Machines.TIsa.X86LoopReadiness
+public import Mettapedia.Machines.TIsa.X86MemoryView
+public import Mettapedia.Machines.TIsa.X86MemoryScalarLibrary
+public import Mettapedia.Machines.TIsa.X86MemoryReadback
+public import Mettapedia.Machines.TIsa.X86MemoryBounds
+public import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
+public import Mettapedia.Machines.TIsa.X86MemoryStore
+public import Mettapedia.Machines.TIsa.X86MemoryAdapterStore
+public import Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure
+public import Mettapedia.Machines.TIsa.X86Assembler
+public import Mettapedia.Machines.TIsa.X86AssemblerExecution
+public import Mettapedia.Machines.TIsa.X86AssemblerCapture
+public import Mettapedia.Machines.TIsa.X86BranchCompiler
+public import Mettapedia.Machines.TIsa.X86BranchCompilerControls
+public import Mettapedia.Machines.TIsa.X86BranchRegion
+public import Mettapedia.Machines.TIsa.X86BranchRegionControls
+public import Mettapedia.Machines.TIsa.X86BranchGraph
+public import Mettapedia.Machines.TIsa.X86BranchGraphControls
+public import Mettapedia.Machines.TIsa.X86WordPrimitive
+public import Mettapedia.Machines.TIsa.X86MixedRegion
+public import Mettapedia.Machines.TIsa.X86MixedRegionControls
+public import Mettapedia.Machines.TIsa.X86MaskedFlags
+public import Mettapedia.Machines.TIsa.X86Shift
+public import Mettapedia.Machines.TIsa.X86ShiftControls
+public import Mettapedia.Machines.TIsa.X86SignExtension
+public import Mettapedia.Machines.TIsa.X86ShiftBlock
+public import Mettapedia.Machines.TIsa.X86ShiftBlockControls
+public import Mettapedia.Machines.TIsa.X86DataPrimitive
+public import Mettapedia.Machines.TIsa.X86MixedShiftControls
+public import Mettapedia.Machines.TIsa.X86BareFetch
+public import Mettapedia.Machines.TIsa.X86Shift32
+public import Mettapedia.Machines.TIsa.X86Shift32Instruction
+public import Mettapedia.Machines.TIsa.X86Shift32Controls
+public import Mettapedia.Machines.TIsa.X86Move32
+public import Mettapedia.Machines.TIsa.X86Extend32
+public import Mettapedia.Machines.TIsa.X86FetchEntry
+public import Mettapedia.Machines.TIsa.X86Normalize32
+public import Mettapedia.Machines.TIsa.X86DwordShift
+public import Mettapedia.Machines.TIsa.X86TypedShiftBlock
+public import Mettapedia.Machines.TIsa.X86TypedShiftBlockControls
+public import Mettapedia.Machines.TIsa.X86ShiftLibrary
+public import Mettapedia.Machines.TIsa.X86TypedScalarLibrary
+public import Mettapedia.Machines.TIsa.X86TypedScalarControls
+public import Mettapedia.Machines.TIsa.X86ArithmeticCapture
+public import Mettapedia.Machines.TIsa.X86PreferredScalarReadiness
+public import Mettapedia.Machines.TIsa.X86PreferredScalarControls
+public import Mettapedia.Machines.TIsa.X86BoundedLoadControls
+public import Mettapedia.Machines.TIsa.X86BoundedStoreControls
+public import Mettapedia.Machines.TIsa.X86MemoryContinuation
+public import Mettapedia.Machines.TIsa.X86MemoryFailureControls
+public import Mettapedia.Machines.TIsa.LibraryLoweringControls
+public import Mettapedia.Machines.TIsa.RowTableViewControls
+public import Mettapedia.Machines.TIsa.RowTableInitialization
+public import Mettapedia.Machines.TIsa.BufferPublication
+public import Mettapedia.Machines.TIsa.X86StoreCapture
+public import Mettapedia.Machines.TIsa.X86BoundsArithmetic
+public import Mettapedia.Machines.TIsa.X86Bounds
+public import Mettapedia.Machines.TIsa.X86BoundsPrefixes
+public import Mettapedia.Machines.TIsa.X86FieldLoadCapture
+public import Mettapedia.Machines.TIsa.X86OutputCapture
+public import Mettapedia.Machines.TIsa.X86SuccessCapture
+public import Mettapedia.Machines.TIsa.X86RejectionCapture
+public import Mettapedia.Machines.TIsa.X86PropRefinement
+public import Mettapedia.Machines.TIsa.CheckedAdmission
+public import Mettapedia.Machines.TIsa.X86LogicalWord
+public import Mettapedia.Machines.TIsa.X86LogicalLibrary
+public import Mettapedia.Machines.TIsa.X86LibrarySum
+public import Mettapedia.Machines.TIsa.X86ScalarLibrary
+public import Mettapedia.Machines.TIsa.X86LogicalRecipes
+public import Mettapedia.Machines.TIsa.RegisterCodeLowering
+public import Mettapedia.Machines.TIsa.X86RegisterCodeLogical
+public import Mettapedia.Machines.TIsa.X86RegisterCodeScalar
+public import Mettapedia.Machines.TIsa.X86RowTableMark
+public import Mettapedia.Machines.TIsa.X86BinaryCallbackBody
+public import Mettapedia.Machines.TIsa.X86CanonicalSpan
+public import Mettapedia.Machines.TIsa.X86BinaryCallbackContract
+public import Mettapedia.Machines.TIsa.X86ScalarProducer
+public import Mettapedia.Machines.TIsa.X86InvalidCapture
+public import Mettapedia.Machines.TIsa.X86BoundsFailureSource
+public import Mettapedia.Machines.TIsa.X86LogicalFlags
+public import Mettapedia.Machines.TIsa.X86Comparison
+public import Mettapedia.Machines.TIsa.X86BranchCondition
+public import Mettapedia.Machines.TIsa.X86NearBranch
+public import Mettapedia.Machines.TIsa.X86TwoByteDispatch
+public import Mettapedia.Machines.TIsa.X86EscapeFetch
+public import Mettapedia.Machines.TIsa.NativeBranchProfile
+public import Mettapedia.Machines.TIsa.X86UnconditionalJump
+public import Mettapedia.Machines.TIsa.X86StateFrame
+public import Mettapedia.Machines.TIsa.X86WriteWords
+public import Mettapedia.Machines.TIsa.X86FrameIncrement
+public import Mettapedia.Machines.TIsa.NativeFuelProfile
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86CodePlacement
+public import Mettapedia.Machines.TIsa.NativeFuelRefinement
+public import Mettapedia.Machines.TIsa.X86FueledBin
+public import Mettapedia.Machines.TIsa.NativeFueledBin
+public import Mettapedia.Machines.TIsa.X86FrameStore
+public import Mettapedia.Machines.TIsa.X86OutcomeLoad
+public import Mettapedia.Machines.TIsa.X86FailureHandler
+public import Mettapedia.Machines.TIsa.X86ReturnPath
+public import Mettapedia.Machines.TIsa.NativeFailureProfile
+public import Mettapedia.Machines.TIsa.NativeFailureRefinement
+public import Mettapedia.Machines.TIsa.NativeExhaustion
+public import Mettapedia.Machines.TIsa.X86PlainFetch
+public import Mettapedia.Machines.TIsa.X86Stack
+public import Mettapedia.Machines.TIsa.X86Epilogue
+public import Mettapedia.Machines.TIsa.X86Prologue
+public import Mettapedia.Machines.TIsa.X86CallWrapper
+public import Mettapedia.Machines.TIsa.X86FundCall
+public import Mettapedia.Machines.TIsa.NativeEpilogueRefinement
+public import Mettapedia.Machines.TIsa.X86Symbolic
+public import Mettapedia.Machines.TIsa.X86Funding
 
 /-! The architecture adapter and actual native imports join the dependency audit. -/
+
+@[expose] public section
 
 #tisa_foundations
 

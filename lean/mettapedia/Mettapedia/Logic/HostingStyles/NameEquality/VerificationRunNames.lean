@@ -1,4 +1,9 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+-- kernel evaluation of numeral literals (Nat.ofDigitChars); later home: the natStr route
+-- (rename map row 4)
+import all Init.Data.Nat.ToString
 
 /-!
 # The verification of one development against its specification, run with names as constants
@@ -39,6 +44,8 @@ The refused verification is replayed in its own module, for the memory that a
 replay takes: `verificationNames_refusal_replays`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.HostingStyles.NameEquality
@@ -72,7 +79,7 @@ theorem restatedSpecification_data :
     Mettapedia.Languages.MM0.Presentation.ComputationalDeclaration.encodeSort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals,
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeTheorem,
     Mettapedia.Languages.MM0.Presentation.ComputationalArguments.encodeExpressions,
@@ -100,7 +107,7 @@ theorem restatedDeclarations_data :
     Mettapedia.Languages.MM0.Presentation.ComputationalDeclaration.encodeSort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals,
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeTheorem,
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeProof,

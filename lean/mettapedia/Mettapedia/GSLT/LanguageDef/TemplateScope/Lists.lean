@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
 
 /-!
 # Template scope, part 8: every option is a default plus a list
@@ -53,6 +55,8 @@ rule that owns what nothing outside writes keeps it owned, and patterns in
 the region constrain it implicitly; the corpus (`ListsCorpus`) checks both
 properties on such names.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

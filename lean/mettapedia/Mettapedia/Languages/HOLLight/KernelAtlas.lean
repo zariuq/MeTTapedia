@@ -1,9 +1,11 @@
-import Mettapedia.Languages.HOLLight.MM0Meaning
-import Mettapedia.Languages.HOLLight.CheckingDiscipline
-import Mettapedia.GSLT.LanguageDef.HeuristicEvidence
-import Mettapedia.Languages.HOLLight.IncrementalExecution
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.Languages.HOLLight.MM0Meaning
+public import Mettapedia.Languages.HOLLight.CheckingDiscipline
+public import Mettapedia.GSLT.LanguageDef.HeuristicEvidence
+public import Mettapedia.Languages.HOLLight.IncrementalExecution
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.GSLT.Distinction.SimulationComposition
 
 /-!
 # HOL Light in the kernel atlas
@@ -20,6 +22,8 @@ model's standard commitments. In that configuration eta is model-valid yet
 unprovable; adding ETA as an axiom changes the presentation. Hosting exactness
 therefore does not mean completeness for the chosen models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

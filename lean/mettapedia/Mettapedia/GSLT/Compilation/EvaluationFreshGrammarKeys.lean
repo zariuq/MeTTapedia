@@ -1,13 +1,19 @@
-import Mettapedia.GSLT.Compilation.EvaluationDeclarationKeys
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationDeclarationKeys
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Distinct grammar headers and their actual emitted field signatures -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.DeclarationKeys
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Control.AuthoredEvaluation (Spec)
 open SourceInventory (slots frames)
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 def allTypes (l : LanguageDef) : List TypeDecl :=
   let n := layout l

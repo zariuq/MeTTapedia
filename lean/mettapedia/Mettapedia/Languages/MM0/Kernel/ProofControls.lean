@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
 
 /-! # Ordered theorem application, dependency and conversion proof controls -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,7 +12,7 @@ namespace Mettapedia.Languages.MM0.Kernel.ProofControls
 
 open Preterm ProofWitness
 
-private def signature : TermSignature
+def signature : TermSignature
   | 0 => some ⟨[.regular 1 ∅, .regular 1 ∅], 1, ∅⟩
   | 1 => some ⟨[.regular 1 ∅], 1, ∅⟩
   | 2 => some ⟨[], 1, ∅⟩
@@ -17,20 +21,20 @@ private def signature : TermSignature
   | 5 => some ⟨[], 0, ∅⟩
   | _ => none
 
-private def definitions : Definition.Signature
+def definitions : Definition.Signature
   | 1 => some ⟨[], .var 0⟩
   | _ => none
 
-private def context : Context :=
+def context : Context :=
   [.regular 1 ∅, .regular 1 ∅, .bound 0, .regular 1 {2}, .bound 0]
 
-private def implies (first second : Preterm) : Preterm :=
+def implies (first second : Preterm) : Preterm :=
   applyArgs (.term 0) [first, second]
 
-private def modusPonens : TheoremDecl :=
+def modusPonens : TheoremDecl :=
   ⟨[.regular 1 ∅, .regular 1 ∅], [.var 0, implies (.var 0) (.var 1)], .var 1⟩
 
-private def theorems : TheoremSignature
+def theorems : TheoremSignature
   | 0 => some modusPonens
   | 1 => some ⟨[], [], .term 2⟩
   | 2 => some ⟨[.bound 0, .regular 1 ∅], [], .term 2⟩
@@ -39,8 +43,8 @@ private def theorems : TheoremSignature
   | 5 => some ⟨[], [], .var 0⟩
   | _ => none
 
-private def hypotheses : List Preterm := [.var 0, implies (.var 0) (.var 1)]
-private def mp : ProofWitness := .theoremApp 0 [.var 0, .var 1] [.hyp 0, .hyp 1]
+def hypotheses : List Preterm := [.var 0, implies (.var 0) (.var 1)]
+def mp : ProofWitness := .theoremApp 0 [.var 0, .var 1] [.hyp 0, .hyp 1]
 
 theorem local_hypothesis_lookup_accepts :
     check signature definitions theorems context hypotheses (.hyp 0) (.var 0) = true := by decide +kernel
@@ -165,7 +169,7 @@ theorem malformed_conversion_witness_rejected :
     proof? signature definitions theorems context hypotheses
       (.conversion (.trans (.refl (.var 0)) (.refl (.var 1))) (.hyp 0)) = none := by decide +kernel
 
-private def reorderedTheorems : TheoremSignature
+def reorderedTheorems : TheoremSignature
   | 0 => some ⟨modusPonens.arguments, modusPonens.hypotheses.reverse, modusPonens.conclusion⟩
   | index => theorems index
 
@@ -176,7 +180,7 @@ theorem mutated_premises_accept_corresponding_ordered_article :
     check signature definitions reorderedTheorems context hypotheses
       (.theoremApp 0 [.var 0, .var 1] [.hyp 1, .hyp 0]) (.var 1) = true := by decide +kernel
 
-private def foreignTheorems : TheoremSignature
+def foreignTheorems : TheoremSignature
   | 1 => some ⟨[], [], .term 3⟩
   | index => theorems index
 

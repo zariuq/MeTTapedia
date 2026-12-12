@@ -1,11 +1,13 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
-import Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
 
 /-!
 # PLN → BN Compilation (Query Plans + Structural Side Conditions)
@@ -24,6 +26,9 @@ References:
 - Koller & Friedman, *Probabilistic Graphical Models*, Ch. 3
 - Goertzel et al., *Probabilistic Logic Networks* (PLN rule patterns)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
 
@@ -1309,7 +1314,7 @@ abbrev Judgment (bn : BayesianNetwork V) :=
 abbrev Context (bn : BayesianNetwork V) :=
   Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Context (Atom bn)
 
-private def vertex (a : Atom bn) : V := a.1
+def vertex (a : Atom bn) : V := a.1
 
 def DedSideAtom
     (A B C : Atom bn) (tA tB tC tAB tBC : Mettapedia.PLN.TruthValues.PLNWeightTV.WTV) : Prop :=

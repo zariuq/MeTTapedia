@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Meaning
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Meaning
+public import Mathlib.Tactic.Ring
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-!
 # Every rule of HOL Light's calculus preserves the meaning of its judgments
@@ -8,6 +12,9 @@ A rule built by `rule` with first-order schemas instantiates by plain substituti
 arguments for its names (`rule_application`). Each group of rules is then checked against
 `holMeaning`, the conclusion's meaning from the premises' meanings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -295,32 +302,32 @@ mutual
           checkSchema_toPatternList names rest]
 end
 
-theorem bitNames_eq : bitNames = ["b15", "b14", "b13", "b12", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"] := rfl
+theorem bitNames_eq : bitNames = ["b15", "b14", "b13", "b12", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"] := by rfl
 
 theorem planeZeroRule_15_eq : planeZeroRule 15 0 =
     rule "hol.wf-char-zero-15" ["b14", "b13", "b12", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"]
       (["b14", "b13", "b12", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"].map fun name => wfJ "Bit" (mv name))
-      (wfJ "Char" (charP (groundP (encodeUnary 0)) [bitP 0, mv "b14", mv "b13", mv "b12", mv "b11", mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := rfl
+      (wfJ "Char" (charP (groundP (encodeUnary 0)) [bitP 0, mv "b14", mv "b13", mv "b12", mv "b11", mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := by rfl
 
 theorem planeZeroRule_14_eq : planeZeroRule 14 0 =
     rule "hol.wf-char-zero-14" ["b15", "b13", "b12", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"]
       (["b15", "b13", "b12", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"].map fun name => wfJ "Bit" (mv name))
-      (wfJ "Char" (charP (groundP (encodeUnary 0)) [mv "b15", bitP 0, mv "b13", mv "b12", mv "b11", mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := rfl
+      (wfJ "Char" (charP (groundP (encodeUnary 0)) [mv "b15", bitP 0, mv "b13", mv "b12", mv "b11", mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := by rfl
 
 theorem planeZeroRule_13_eq : planeZeroRule 13 1 =
     rule "hol.wf-char-zero-13" ["b15", "b14", "b12", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"]
       (["b15", "b14", "b12", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"].map fun name => wfJ "Bit" (mv name))
-      (wfJ "Char" (charP (groundP (encodeUnary 0)) [mv "b15", mv "b14", bitP 1, mv "b12", mv "b11", mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := rfl
+      (wfJ "Char" (charP (groundP (encodeUnary 0)) [mv "b15", mv "b14", bitP 1, mv "b12", mv "b11", mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := by rfl
 
 theorem planeZeroRule_12_eq : planeZeroRule 12 0 =
     rule "hol.wf-char-zero-12" ["b15", "b14", "b13", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"]
       (["b15", "b14", "b13", "b11", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"].map fun name => wfJ "Bit" (mv name))
-      (wfJ "Char" (charP (groundP (encodeUnary 0)) [mv "b15", mv "b14", mv "b13", bitP 0, mv "b11", mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := rfl
+      (wfJ "Char" (charP (groundP (encodeUnary 0)) [mv "b15", mv "b14", mv "b13", bitP 0, mv "b11", mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := by rfl
 
 theorem planeZeroRule_11_eq : planeZeroRule 11 0 =
     rule "hol.wf-char-zero-11" ["b15", "b14", "b13", "b12", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"]
       (["b15", "b14", "b13", "b12", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1", "b0"].map fun name => wfJ "Bit" (mv name))
-      (wfJ "Char" (charP (groundP (encodeUnary 0)) [mv "b15", mv "b14", mv "b13", mv "b12", bitP 0, mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := rfl
+      (wfJ "Char" (charP (groundP (encodeUnary 0)) [mv "b15", mv "b14", mv "b13", mv "b12", bitP 0, mv "b10", mv "b9", mv "b8", mv "b7", mv "b6", mv "b5", mv "b4", mv "b3", mv "b2", mv "b1", mv "b0"])) := by rfl
 
 theorem bit_digit {pattern : Pattern} (bit : pattern = bitP 0 ∨ pattern = bitP 1) :
     ∃ digit, digit < 2 ∧ pattern = bitP digit := by
@@ -635,7 +642,7 @@ theorem nthRules_closed (policy : AxiomPolicy) {r : RuleSchema} (member : r ∈ 
 
 theorem groundP_encodeTy_function (domain codomain : Ty) :
     groundP (encodeTy (Ty.function domain codomain)) =
-      functionTyP (groundP (encodeTy domain)) (groundP (encodeTy codomain)) := rfl
+      functionTyP (groundP (encodeTy domain)) (groundP (encodeTy codomain)) := by rfl
 
 theorem typeRules_closed (policy : AxiomPolicy) {r : RuleSchema} (member : r ∈ typeRules)
     {arguments premises : List Pattern} {conclusion : Pattern}
@@ -693,7 +700,7 @@ theorem freeVarP_injective : Function.Injective freeVarP := by
   simpa using terms
 
 theorem freeTermP_eq_freeVarP (name : Name) (typeValue : Ty) :
-    freeTermP (groundP (encodeName name)) (groundP (encodeTy typeValue)) = freeVarP ⟨name, typeValue⟩ := rfl
+    freeTermP (groundP (encodeName name)) (groundP (encodeTy typeValue)) = freeVarP ⟨name, typeValue⟩ := by rfl
 
 theorem bindersP_eq_consP {binders : List SourceVar} {head tail : Pattern}
     (same : consP head tail = bindersP binders) :
@@ -725,9 +732,9 @@ theorem termsP_eq_nilP {terms : List DBTerm} (same : nilP = termsP terms) : term
   | cons _ _ => simp [termsP, listP, nilP, consP] at same
 
 theorem unarySuccP_encode (count : Nat) :
-    unarySuccP (groundP (encodeUnary count)) = groundP (encodeUnary (count + 1)) := rfl
+    unarySuccP (groundP (encodeUnary count)) = groundP (encodeUnary (count + 1)) := by rfl
 
-theorem unaryZeroP_encode : unaryZeroP = groundP (encodeUnary 0) := rfl
+theorem unaryZeroP_encode : unaryZeroP = groundP (encodeUnary 0) := by rfl
 
 theorem binderRules_closed (policy : AxiomPolicy) {r : RuleSchema} (member : r ∈ binderRules)
     {arguments premises : List Pattern} {conclusion : Pattern}

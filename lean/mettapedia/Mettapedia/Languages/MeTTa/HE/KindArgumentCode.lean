@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.TypeCheck
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeCheck
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
 
 /-!
 # Executing HE's structural argument check
@@ -10,6 +12,9 @@ checks in both profiles. On a structural parameter it supplies the unchanged bin
 calling the inferred-type lookup. Other parameters still run the historical query. This does
 not replace the historical service: the two differ where a kind makes that query unnecessary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
-import Mettapedia.Languages.LazyArithPair.Semantics
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+public import Mettapedia.Languages.LazyArithPair.Semantics
 
 
 /-!
@@ -38,6 +40,9 @@ not from a special case.  `rcar` of a demanded pair allocates a fresh
 cell for the *first* component only and demands it: one layer at a
 time, exactly the `Eval.rcar` rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 
@@ -101,7 +106,7 @@ abbrev Outcome := Produced Term Unit Nat
 
 /-- Continue an `add` sub-demand: numerals advance the chain; any other
 value is a stuck position (a stable fault); faults propagate. -/
-private def continueNumeral (outcome : Outcome) (next : Nat → Local) :
+def continueNumeral (outcome : Outcome) (next : Nat → Local) :
     Local :=
   match outcome with
   | .value v =>

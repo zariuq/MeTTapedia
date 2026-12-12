@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Unifying
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Unifying
 
 /-!
 # Scoped selection for all-match removal
@@ -8,6 +10,8 @@ rows and exhaustion. Each row is tested independently after renaming. No shared
 unifier across the selected rows is assumed. The return-value policy of the older
 `Unifying.removeRows` model is not imported as a contract for current CeTTa.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

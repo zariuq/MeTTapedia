@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWorldPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedPublication
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWorldPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedPublication
 
 /-!
 # Funded publication of a symbolic world
@@ -10,6 +12,8 @@ world. A funded execution installs the exact source firing,
 with its original residual equations and occurrence index
 selected by the same physical root.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2500000

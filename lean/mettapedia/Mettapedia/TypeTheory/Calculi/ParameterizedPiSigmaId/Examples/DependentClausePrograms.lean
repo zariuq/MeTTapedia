@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.Telescopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.Telescopes
 
 /-!
 # Dependent application and identity-evidence equations
@@ -11,6 +13,8 @@ result. The execution laws retain the actual substituted function or witness.
 The typing laws require a typed context morphism. They do not promote an
 arbitrary raw match, or a C implementation, to that evidence.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

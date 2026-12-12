@@ -1,6 +1,8 @@
-import Mettapedia.Computability.RegularLanguages.Search
-import Mathlib.Data.List.Enum
-import Mathlib.Tactic.SplitIfs
+module
+
+public import Mettapedia.Computability.RegularLanguages.Search
+public import Mathlib.Data.List.Enum
+public import Mathlib.Tactic.SplitIfs
 
 /-!
 # Maximal-munch lexing with authored rule priority
@@ -9,6 +11,9 @@ Each executable rule is related to an independently specified language.
 Selection considers each rule's longest prefix, excludes empty prefixes,
 and prefers longer options before earlier rule positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,7 +73,7 @@ private theorem dominates_antisymm {a b : LexerMatch}
   cases b
   simp_all
 
-private def chooseMatch (a b : LexerMatch) : LexerMatch :=
+def chooseMatch (a b : LexerMatch) : LexerMatch :=
   if a.length < b.length then b
   else if b.length < a.length then a
   else if a.ruleIndex ≤ b.ruleIndex then a else b
@@ -85,7 +90,7 @@ private theorem chooseMatch_right (a b : LexerMatch) : (chooseMatch a b).Dominat
   unfold chooseMatch LexerMatch.Dominates
   split_ifs <;> constructor <;> (try intro equal) <;> omega
 
-private def bestMatch : List LexerMatch → Option LexerMatch
+def bestMatch : List LexerMatch → Option LexerMatch
   | [] => none
   | candidate :: rest =>
     match bestMatch rest with

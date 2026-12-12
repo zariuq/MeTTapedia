@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCPostIndex
-import Mettapedia.Machines.OrderedDependencyCapacity
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCPostIndex
+public import Mettapedia.Machines.OrderedDependencyCapacity
+
+@[expose] public section
 
 /-!
 # Fallible reservation of a counted array
@@ -175,7 +179,6 @@ theorem spare_capacity_growth_preserves_active_values :
     List.length_nil, Nat.reduceAdd, show ¬ (3 ≤ 2) by omega, ↓reduceIte]
   simp only [show chosenCapacity (⟨[10, 20], 2⟩ : Array32 Nat) 3 = 4 from chosen_three]
   norm_num [paddingAllocator, Array32.active]
-  decide
 
 theorem allocation_failure_has_no_publication :
     reserve (paddingAllocator 99 false) 8 1024 old 3 = (false, old) := by
@@ -213,9 +216,10 @@ theorem resetting_allocator_loses_active_values :
       List.length_nil, Nat.reduceAdd, show ¬ (3 ≤ 2) by omega, ↓reduceIte]
     simp only [show chosenCapacity (⟨[10, 20], 2⟩ : Array32 Nat) 3 = 4 from chosen_three]
     norm_num [resettingAllocator, Array32.active]
-    decide
 
 end Controls
 
 
 end Mettapedia.Machines.CountedArrayReserve
+
+end

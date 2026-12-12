@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProtectedTermVariants
-import Mettapedia.Logic.LP.StandardizeApart
-import Mathlib.Data.List.Permutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProtectedTermVariants
+public import Mettapedia.Logic.LP.StandardizeApart
+public import Mathlib.Data.List.Permutation
 
 /-! # The identity of an open bag of already-instantiated atoms
 Roots form a bag, but all their unknowns share one namespace. Equality
@@ -8,6 +10,8 @@ allows one simultaneous permutation fixing caller-visible names. It
 does not identify open stores with different outstanding knowledge.
 Neither occurrence IDs, which this observer forgets, nor the order of
 enumeration should be recovered from this equivalence. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagVariants
 open Mettapedia.Logic.LP UnificationRenaming NameAlignment
 variable {σ : LPSignature}

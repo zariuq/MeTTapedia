@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RegexSourceProjection
-import Mettapedia.Data.String.UnicodeDecimal
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSourceProjection
+public import Mettapedia.Data.String.UnicodeDecimal
 
 /-!
 # One Unicode decimal-value interpretation for counts and references
@@ -9,6 +11,9 @@ lexical profile and CST count projection. Every recognized value is proved
 to be in `0..9`; the generic positional arithmetic therefore applies without
 requiring adjacent digits to share a script or decimal block.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

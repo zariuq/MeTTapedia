@@ -1,6 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedExecution
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedExecution
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaExecution
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedExecution
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaExecution
+
+@[expose] public section
 
 /-!
 # Exact agreement for named-to-resolved FOF
@@ -28,6 +35,7 @@ attribute [local simp]
   applyRuleBindings_eq_applyBindings
   ruleDepthAligned depthAligned depthAlignedList captureDepth captureDepthList
   TptpFofSymbolLanguageDef.a
+  TptpResolvedFofLanguageDef.a
   TptpFofSymbolLanguageDef.encodeFunctionHead
   TptpFofSymbolLanguageDef.encodePredicateHead
 
@@ -91,7 +99,6 @@ theorem encodeTerm_function {depth : Nat} (head : FunctionHead)
   unfold TptpResolvedFofLanguageDef.encodeTerms
   unfold TptpResolvedFofLanguageDef.encodeTerm
   simp [targetFunction, a]
-  rfl
 
 theorem encodeNamedTerm_variable (name : String) :
     TptpNamedFofLanguageDef.encodeTerm (.variable name) =
@@ -1769,7 +1776,7 @@ theorem lookupBinder?_eventuallyExact (name : String)
                 (TptpResolvedFofLanguageDef.encodeIndex predecessor)
                 patternDifferent recursive
 
-private def TermAgreement (environment : List String)
+def TermAgreement (environment : List String)
     (source : TptpFofBinderResolution.NamedTerm) : Prop :=
   ∀ result,
     TptpFofBinderResolution.resolveTerm? environment source = some result →
@@ -1778,7 +1785,7 @@ private def TermAgreement (environment : List String)
           (TptpNamedFofLanguageDef.encodeTerm source))
         (TptpResolvedFofLanguageDef.encodeTerm result)
 
-private def TermsAgreement (environment : List String)
+def TermsAgreement (environment : List String)
     (sources : List TptpFofBinderResolution.NamedTerm) : Prop :=
   ∀ results,
     sources.mapM (TptpFofBinderResolution.resolveTerm? environment) =
@@ -1903,7 +1910,7 @@ theorem resolveTerms?_eventuallyExact (environment : List String)
     (consAgreement environment)
     sources
 
-private def FormulaAgreement (environment : List String)
+def FormulaAgreement (environment : List String)
     (source : TptpFofBinderResolution.NamedFormula) : Prop :=
   ∀ result,
     TptpFofBinderResolution.resolveFormula? environment source = some result →
@@ -2552,14 +2559,14 @@ theorem lookupBinder?_none_alwaysEmpty (name : String)
                     (encodeEnvironment environment) patternDifferent
                     recursiveStep)
 
-private def TermFailure (environment : List String)
+def TermFailure (environment : List String)
     (source : TptpFofBinderResolution.NamedTerm) : Prop :=
   TptpFofBinderResolution.resolveTerm? environment source = none →
     AlwaysEmpty
       (resolveTerm (encodeEnvironment environment)
         (TptpNamedFofLanguageDef.encodeTerm source))
 
-private def TermsFailure (environment : List String)
+def TermsFailure (environment : List String)
     (sources : List TptpFofBinderResolution.NamedTerm) : Prop :=
   sources.mapM (TptpFofBinderResolution.resolveTerm? environment) = none →
     AlwaysEmpty
@@ -2932,3 +2939,5 @@ theorem resolveClosedFormula?_none_alwaysEmpty
 #print axioms resolveClosedFormula?_none_alwaysEmpty
 
 end Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedLanguageDef
+
+end

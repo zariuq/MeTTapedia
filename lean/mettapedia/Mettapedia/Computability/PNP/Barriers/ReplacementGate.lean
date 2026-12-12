@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.AllBarrierObstruction
+module
+
+public import Mettapedia.Computability.PNP.Barriers.AllBarrierObstruction
 
 /-!
 # PNP replacement-route promotion gate
@@ -8,6 +10,8 @@ to replace the currently blocked local Kpoly ledger.  It does not construct a
 separation route; it proves what any candidate must supply before the existing
 barrier gate can clear.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
 
 /-!
 # Single-occurrence routes through hereditary Cost trees
@@ -10,6 +12,9 @@ contains the occurrence, routing stops: the complete selected frame is
 compared by a semantic-atom root bridge.  In particular, a foreign-colour
 boundary is never recursively exposed to the parent canonicalizer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

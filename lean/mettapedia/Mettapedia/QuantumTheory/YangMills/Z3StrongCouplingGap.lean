@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic
-import Mettapedia.QuantumTheory.YangMills.FiniteOSReconstruction
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic
+public import Mettapedia.QuantumTheory.YangMills.FiniteOSReconstruction
 
 /-!
 # Finite `Z3` strong-coupling lattice gap
@@ -13,6 +15,8 @@ transfer gap is `1`.
 The final theorems are finite-lattice and scaling diagnostics only.  They do
 not claim the continuum Yang-Mills mass gap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

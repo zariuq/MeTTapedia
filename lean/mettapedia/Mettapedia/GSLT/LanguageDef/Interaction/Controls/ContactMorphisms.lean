@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
-import Mettapedia.GSLT.LanguageDef.TypingInversion
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
-import Mettapedia.GSLT.Core.FunctionalBisimulation
-import Mettapedia.OSLF.MeTTaIL.RuleInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+public import Mettapedia.GSLT.Core.FunctionalBisimulation
+public import Mettapedia.OSLF.MeTTaIL.RuleInstances
 
 /-!
 # Morphisms of interactive theories on the contact family
@@ -23,6 +25,9 @@ Two maps out of it show what a morphism of iGSLTs is and is not.
   and rule.  It is not a morphism of iGSLTs: `A` and `B` are bisimilar where
   neither moves, and are not where `B` does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

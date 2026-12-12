@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicOperations
-import Mettapedia.CategoryTheory.InternalPredicateQuantifier
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicOperations
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifier
 
 /-!
 # Complete function readouts of the authored predicate presentation
@@ -10,6 +12,9 @@ both supplied functions at the complete argument and parameter context.
 It also retains the exchange between raw context-first abstraction and
 categorical argument-first evaluation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

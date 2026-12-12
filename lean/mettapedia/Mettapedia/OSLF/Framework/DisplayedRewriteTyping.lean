@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.DisplayedRewriteSiteTransport
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedRewriteSiteTransport
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-!
 # Typing evidence at displayed rewrite occurrences
@@ -21,6 +23,9 @@ The evidence transports along structural language morphisms.  No
 principal-typing claim is made: when a language admits several typings,
 they remain distinct possible generator inputs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -210,53 +215,53 @@ theorem map_comp
 
 namespace Canary
 
-private def termType : TypeDecl :=
+def termType : TypeDecl :=
   TypeDecl.plain "displayed-rewrite-typing:Term"
 
-private def valueType : TypeDecl :=
+def valueType : TypeDecl :=
   TypeDecl.plain "displayed-rewrite-typing:Value"
 
-private def termConstant : GrammarRule where
+def termConstant : GrammarRule where
   label := "displayed-rewrite-typing:term"
   category := termType.name
   params := []
   syntaxPattern := []
 
-private def valueConstant : GrammarRule where
+def valueConstant : GrammarRule where
   label := "displayed-rewrite-typing:value"
   category := valueType.name
   params := []
   syntaxPattern := []
 
-private def identityRewrite : RewriteRule where
+def identityRewrite : RewriteRule where
   name := "displayed-rewrite-typing:identity"
   typeContext := []
   premises := []
   left := .apply termConstant.label []
   right := .apply termConstant.label []
 
-private def mismatchedRewrite : RewriteRule where
+def mismatchedRewrite : RewriteRule where
   name := "displayed-rewrite-typing:mismatch"
   typeContext := []
   premises := []
   left := .apply termConstant.label []
   right := .apply valueConstant.label []
 
-private def positiveLanguage : LanguageDef :=
+def positiveLanguage : LanguageDef :=
   { name := "displayed-rewrite-typing-positive"
     types := [termType]
     terms := [termConstant]
     equations := []
     rewrites := [identityRewrite] }
 
-private def negativeLanguage : LanguageDef :=
+def negativeLanguage : LanguageDef :=
   { name := "displayed-rewrite-typing-negative"
     types := [termType, valueType]
     terms := [termConstant, valueConstant]
     equations := []
     rewrites := [mismatchedRewrite] }
 
-private theorem positiveLanguage_valid : positiveLanguage.validate = [] := by
+theorem positiveLanguage_valid : positiveLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide
@@ -305,13 +310,13 @@ private theorem negativeLanguage_valid : negativeLanguage.validate = [] := by
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt, TypeDecl.plain]
 
-private def positiveDefinition : ValidatedLanguageDef :=
+def positiveDefinition : ValidatedLanguageDef :=
   ⟨positiveLanguage, positiveLanguage_valid⟩
 
 private def negativeDefinition : ValidatedLanguageDef :=
   ⟨negativeLanguage, negativeLanguage_valid⟩
 
-private def positiveSite : DisplayedRewriteSite positiveLanguage :=
+def positiveSite : DisplayedRewriteSite positiveLanguage :=
   DisplayedRewriteSite.root positiveLanguage ⟨0, by decide⟩
 
 private theorem termConstantTypedPositive :

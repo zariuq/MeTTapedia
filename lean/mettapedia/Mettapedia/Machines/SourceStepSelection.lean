@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SourceWordAdmission
+module
+
+public import Mettapedia.Machines.SourceWordAdmission
 
 /-!
 # Selecting source receipts from retained goals
@@ -13,6 +15,8 @@ the contextual source-word machine preserves whole states, bounded prefixes
 and split execution. Native controls qualify the corresponding C selection;
 this does not prove C memory safety or complete dialect elaboration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

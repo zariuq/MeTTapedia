@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
 
 /-! # Placed comparisons against a sign-extended immediate -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

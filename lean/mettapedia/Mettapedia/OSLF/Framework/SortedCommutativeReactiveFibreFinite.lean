@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorAllSorts
-import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
-import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
-import Mathlib.Data.Set.Finite.Range
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorAllSorts
+public import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
+public import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
+public import Mathlib.Data.Set.Finite.Range
 
 /-!
 # Finite primitive reactum fibres earn all-interface modal completeness
@@ -14,6 +16,8 @@ interface labels and original unit rules. No IPO branching or modal adequacy
 is supplied as a model field. Finite authored rule images discharge the local
 condition; possibly infinite administrative families need their own fibre proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

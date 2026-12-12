@@ -1,7 +1,45 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenTypeGuard
-import Mettapedia.Logic.Prolog.RuntimeClauseDecode
-import Mettapedia.Logic.LP.RuntimeQuery
-import Mettapedia.Logic.LP.FiniteNameFloor
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenTypeGuard
+public import Mettapedia.Logic.Prolog.RuntimeClauseDecode
+public import Mettapedia.Logic.LP.RuntimeQuery
+public import Mettapedia.Logic.LP.FiniteNameFloor
+
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenTypeGuard
+import all Mettapedia.Logic.Prolog.RuntimeClauseDecode
+import all Mettapedia.Logic.LP.RuntimeQuery
+import all Mettapedia.Logic.LP.FiniteNameFloor
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Init.Control.Basic
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+@[expose] public section
 
 /-!
 # Joint source answers at the PeTTa typed boundary
@@ -122,7 +160,7 @@ theorem decode_cons (names : Key → Nat) (scope : Nat) (first tail : SourceSign
     match elements decodedTail with
     | some members => pure (row (head :: members))
     | none => .error .nonListTail) = _
-  simp [readHead, readTail, Bind.bind, Except.bind, elements, row]
+  simp [readHead, readTail, Bind.bind, Except.bind, pure, Except.pure, elements, row]
 
 private theorem decode_vector {arity : Nat} (names : Key → Nat) (scope : Nat)
     (children : Fin arity → TypeTerm) (indices : List (Fin arity)) (word : List SourceSignature.Term)
@@ -359,3 +397,5 @@ def observeAt (scope next : Nat) (live : List TypeTerm) (ports : List Nat)
   refine scope next live ports raw
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceAnswer
+
+end

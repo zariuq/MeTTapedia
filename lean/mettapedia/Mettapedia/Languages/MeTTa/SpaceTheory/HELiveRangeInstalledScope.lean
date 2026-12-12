@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScope
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeResumeRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScope
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeResumeRenaming
 
 /-!
 # Names carried by an installed range check
@@ -9,6 +11,8 @@ original and reached scopes, and two private return names. Its support
 is part of the actual check allocation's protected list. The outer
 parent's visibility is read separately, not replaced by this list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,9 +24,10 @@ open HERawFunctionFrames (shared)
 open RawBindingReconciliation (termSupport)
 open RawBindingScopeExit (Frame)
 
-private theorem mem_shared_return {name binder : String} {body : Value} :
+protected theorem mem_shared_return {name binder : String} {body : Value} :
     name ∈ shared body (returnAtom (.var binder)) ↔ name ∈ termSupport body ∧ name = binder := by
   simp [shared,termSupport,returnAtom,Value.erase,atomVariables,atomListVariables]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation (mem_shared_return)
 
 theorem checked_readback_supported (resumed : Resumption) (original reached : List String) (frame : Frame)
     (binder : String) :

@@ -1,12 +1,16 @@
-import Mettapedia.Logic.Relation.Normalization
-import Mathlib.Data.Finset.Basic
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.Logic.Relation.Normalization
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Logic.Function.Basic
 
 /-! # Independent changes to finitely many stored occurrences
 A finite sequence of one-occurrence edits is exactly a sequence at each
 live occurrence, with every other label untouched. This uses no rank,
 normal form, or scheduling choice. Equal-valued occurrences are independent
 coordinates; the theorem does not deduplicate them. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrencewiseRuns
 open Relation
 variable {O A : Type} [DecidableEq O] (D : Finset O) (R : A → A → Prop)

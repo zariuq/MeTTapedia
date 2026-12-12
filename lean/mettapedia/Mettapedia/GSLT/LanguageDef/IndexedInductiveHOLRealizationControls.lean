@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLRealization
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTermControls
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLRealization
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTermControls
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
 
 /-!
 # Admitted natural arithmetic and empty-element controls
@@ -9,6 +11,8 @@ The positive model evaluates the actual admitted Natural operations. The
 Vector source syntax keeps its real length expressions; source elements are
 mapped through primitive image guards, including an empty source sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.PathPrefixRestrictRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.PathPrefixRestrictRefinement
 
 /-!
 # Path-Prefix Restrict Desiderata
@@ -24,6 +26,8 @@ Then we prove:
 This is the theorem slice that can guide how Rust should settle the meaning of
 `PathMap::restrict`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PathMap
 

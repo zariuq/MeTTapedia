@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.WorldEquality
+module
+
+public import Mettapedia.Logic.HOL.WorldEquality
 
 /-!
 # The canonical term-model domains
@@ -10,6 +12,8 @@ under `eqRefl/eqSymm/eqTrans`), and application descends to the quotient (closed
 under `eqApp`/`eqAppArg`).  This `TermDom`/`appQ` pair is the applicative skeleton
 of the model; the `HenkinModel` wrapper is built on top of it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace ClosedTheorySet

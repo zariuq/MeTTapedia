@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Rules
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Rules
 
 /-!
 # Valid types, one usable at the other
@@ -12,6 +14,8 @@ by cumulativity, and it composes. The dependent function and pair cases are
 the fundamental lemma's, where the codomain's inclusion is available at every
 reducible argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

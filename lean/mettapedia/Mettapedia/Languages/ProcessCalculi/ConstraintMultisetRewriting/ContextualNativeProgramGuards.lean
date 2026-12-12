@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeResourceQueries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeResourceQueries
 
 /-!
 # Every authored guard compiles to the native program's query list
@@ -9,6 +11,8 @@ and a count have no fixed answer: they validate a conditional input table, add a
 creations, and accept a nonzero total or the stated number. The finite query list
 is computed from all authored cuts before successful admission is known.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

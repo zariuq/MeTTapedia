@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Carrier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Carrier
 
 /-!
 # Compilation and readback on the whole clean target domain
@@ -9,6 +11,9 @@ semantic membership uses choice. Equality of meanings is the source's actual
 equations, not raw target-state equality and not an arbitrary relation that
 identifies all states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Lifecycle
-import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
-import Mettapedia.GSLT.Causality.OccurrenceHistory
+module
+
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Lifecycle
+public import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
+public import Mettapedia.GSLT.Causality.OccurrenceHistory
 
 /-!
 # Typed operational presentation of a collective
@@ -16,6 +18,8 @@ native-runtime realization. The complete coalition is itself an agent at this
 interface. Products below apply to genuinely separate states and resources;
 physical resource sharing instead requires the arbitration in `Swarm`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

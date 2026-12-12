@@ -1,4 +1,6 @@
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mathlib.Data.Multiset.AddSub
 
 /-!
 # Locally nameless rho syntax and the literal-slot profile
@@ -19,6 +21,8 @@ A drop activates the received process only on a whole-name hit. This
 file does not assert named-source alpha adequacy or correspondence for
 arbitrary open-payload communication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -247,7 +251,7 @@ inductive Mark where
   | drop (bit : Bool)
   deriving DecidableEq
 
-private def readCode (marks : Multiset Mark) : Bool :=
+def readCode (marks : Multiset Mark) : Bool :=
   if marks = {Mark.drop true} then true else decide (Mark.output true ∈ marks)
 
 mutual
@@ -314,7 +318,7 @@ theorem alias_communicates :
   .comm (.literal (.drop (.literal .zero))) (.literal .zero) .zero
     (.drop (.bound (by decide))) (.quote_drop _) (.drop_hit (.refl _))
 
-private def underParallelUnit : Name := .quote (.par (.drop (.bound 0)) .zero)
+def underParallelUnit : Name := .quote (.par (.drop (.bound 0)) .zero)
 
 theorem whole_name_under_unit_receives_payload :
     Reduces (.par (.send base (.send base .zero)) (.receive base (.drop underParallelUnit)))
@@ -323,7 +327,7 @@ theorem whole_name_under_unit_receives_payload :
     (.drop (.binderAlias (by decide : 0 < 1) (quote_drop_with_unit (.bound 0))))
     (.refl _) (.drop_hit (quote_drop_with_unit (.bound 0)))
 
-private def inertCode : Name := .quote (.send wrapped .zero)
+def inertCode : Name := .quote (.send wrapped .zero)
 
 private theorem inertCode_misses : ¬ NameEq inertCode (.bound 0) := by
   intro same

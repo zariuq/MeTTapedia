@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelBindingProofs
-import Mettapedia.Languages.MM0.HOLKernelTypingProofs
-import Mettapedia.Languages.MM0.HOLKernelQuantifierProofs
-import Mettapedia.Languages.MM0.HOLKernelInferenceProofs
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelBindingProofs
+public import Mettapedia.Languages.MM0.HOLKernelTypingProofs
+public import Mettapedia.Languages.MM0.HOLKernelQuantifierProofs
+public import Mettapedia.Languages.MM0.HOLKernelInferenceProofs
 
 /-!
 # Distinct dependency policies of maintained HOL binder rules
@@ -12,6 +14,8 @@ typing proof is assembled from identity abstraction, context weakening and
 variable typing, with no external logical hypotheses. Two-name abstraction
 renaming also refuses identification of its bound images.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

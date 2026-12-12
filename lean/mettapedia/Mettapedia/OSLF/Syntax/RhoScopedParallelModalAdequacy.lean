@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelSourceAdequacy
-import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelSourceAdequacy
+public import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
 
 /-!
 # Modal adequacy of original scoped rho least-context observations
@@ -14,6 +16,9 @@ These are literal parallel-context labels on the original equation quotient.
 Behavioral matching of reflective payloads and a wider observer context
 class retain their separate admission obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

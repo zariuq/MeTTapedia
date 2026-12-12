@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
-import Mettapedia.Machines.TIsa.X86ResourceCopy
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
+public import Mettapedia.Machines.TIsa.X86ResourceCopy
 
 /-! # A word copy at a placed instruction boundary -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13BoolPairCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13BoolPairCore
 
 /-!
 # PNP v13 Bool-pair: prefix obstructions
 
 Concrete counts and one-step fixed-field blockers separating generic half-steps from fixed-field certificates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

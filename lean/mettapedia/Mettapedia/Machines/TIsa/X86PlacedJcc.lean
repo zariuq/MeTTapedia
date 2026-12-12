@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
 
 /-! # Conditional jumps between placed instruction boundaries -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

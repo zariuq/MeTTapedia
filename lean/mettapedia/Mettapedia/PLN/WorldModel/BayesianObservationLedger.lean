@@ -1,8 +1,10 @@
-import Mathlib.MeasureTheory.Measure.WithDensity
-import Mathlib.Probability.Kernel.WithDensity
-import Mathlib.Probability.Kernel.Posterior
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.Probability.Kernel.WithDensity
+public import Mathlib.Probability.Kernel.Posterior
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
 
 /-!
 # Bayesian observation ledgers over measurable worlds
@@ -16,6 +18,8 @@ finite mass. Kernel scoring gives the same interpretation for an input-indexed
 program. Regular conditional distributions handle observations with zero
 singleton mass without conditioning on a null event by division.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -148,6 +152,16 @@ theorem kernel_score {Input : Type*} [MeasurableSpace Input]
       (program input).withDensity (likelihood input) :=
   ProbabilityTheory.Kernel.withDensity_apply program measurable input
 
+theorem measurable_kernelLikelihood {Y : Type*} [MeasurableSpace Y]
+    [MeasurableSpace.CountableOrCountablyGenerated Ω Y]
+    (program reference : ProbabilityTheory.Kernel Ω Y) (observation : Y) :
+    Measurable (fun world => program.rnDeriv reference world observation) := by
+  exact @Measurable.comp Ω (Ω × Y) ℝ≥0∞ inferInstance inferInstance inferInstance
+    (fun pair => program.rnDeriv reference pair.1 pair.2)
+    (fun world => (world, observation))
+    (ProbabilityTheory.Kernel.measurable_rnDeriv program reference)
+    (measurable_prodMk_right (y := observation))
+
 /-- Likelihood ratios relative to the observation marginal give a ledger
 interpretation of regular conditioning. Unlike a fixed base density, this
 ratio already includes the Bayes normalizing factor almost everywhere. -/
@@ -157,9 +171,9 @@ def kernelModel {Y : Type*} [MeasurableSpace Y]
     (prior : Measure Ω) [IsFiniteMeasure prior] : ObservationModel Ω Y where
   likelihood _ observation world := program.rnDeriv
     (ProbabilityTheory.Kernel.const Ω (program ∘ₘ prior)) world observation
-  measurable _ _observation :=
-    (ProbabilityTheory.Kernel.measurable_rnDeriv program _).comp
-      (measurable_id.prodMk measurable_const)
+  measurable _ observation :=
+    measurable_kernelLikelihood program (ProbabilityTheory.Kernel.const Ω (program ∘ₘ prior))
+      observation
 
 /-- The ledger posterior is the independently constructed regular conditional
 kernel, almost everywhere under the observation marginal. No uniqueness at

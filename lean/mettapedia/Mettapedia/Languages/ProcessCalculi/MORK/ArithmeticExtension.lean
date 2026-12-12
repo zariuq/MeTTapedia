@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
+-- Kernel evaluation of the integer sink examples needs the upstream integer printing bodies.
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
 
 /-!
 # MORK Arithmetic / Comparison Extension Interface
@@ -38,6 +43,8 @@ Negative example:
 - this file does not pretend `Float.toString` is the exact runtime rendering that
   Rust uses for `f64`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

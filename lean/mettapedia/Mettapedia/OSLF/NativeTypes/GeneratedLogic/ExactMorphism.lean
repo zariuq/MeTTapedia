@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
 
 /-!
 # Exact morphisms
@@ -10,6 +12,9 @@ it holds at its image (`ExactMorphism.sat_iff`): the past modalities and the cou
 predecessors, the quantifiers over a type through the elements onto which it maps, and the hom formers through the
 values onto which it maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

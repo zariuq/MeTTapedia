@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.Framework.RhoScopeGeneratorInterpretation
-import Mettapedia.OSLF.Framework.RhoScopeExpressionLaws
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeInventory
-import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeGeneratorInterpretation
+public import Mettapedia.OSLF.Framework.RhoScopeExpressionLaws
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeInventory
+public import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Atomic parts and atomic name seeds give different scope readings
@@ -19,6 +21,9 @@ generator excludes at every finite depth. Consequently a counting recurrence
 starting with two distinct atomic name seeds cannot be transferred to the
 displayed generator without an additional comparison or a revised generator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafCwf
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestriction
-import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafCwf
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestriction
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
 
 /-!
 # Theory restriction as a structured native CwF morphism
@@ -12,6 +14,9 @@ the chosen terminal context, comprehension, projections and generic variables.
 The strict morphism consequently supplies the existing coherent pseudo-CwF
 action, rather than independently assuming its preservation fields.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

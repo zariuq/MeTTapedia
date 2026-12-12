@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentTestDecision
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentTestDecision
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Structural inspection with an explicit traversal account
@@ -14,6 +16,8 @@ and traversal account. This account specifies this inspection procedure;
 it does not measure host instructions or prescribe costs for other test
 implementations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

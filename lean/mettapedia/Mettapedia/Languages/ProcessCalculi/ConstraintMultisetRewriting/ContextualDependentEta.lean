@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualSums
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualSums
 
 /-!
 # The transform frame with typed function and pair eta
@@ -14,6 +16,8 @@ same dependent telescope grammar as the raw-conversion frame; its formation
 and substitution certificates are the stronger typed judgments. No untyped
 conversion path is silently promoted to a typed equality certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

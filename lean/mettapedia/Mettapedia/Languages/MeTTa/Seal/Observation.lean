@@ -1,8 +1,11 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Multiset.MapFold
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Insert
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.MapFold
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Insert
 
 /-!
 # What a client without the unsealer can observe
@@ -59,6 +62,8 @@ which depends on the client's later question, and unordered delivery lets the
 runtime choose late.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.Seal
@@ -71,7 +76,8 @@ inductive Shown where
   | nil
   | cons (head tail : Shown)
   | boxed (nick : String) (handle : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.Seal.Shown
 
 namespace Shown
 

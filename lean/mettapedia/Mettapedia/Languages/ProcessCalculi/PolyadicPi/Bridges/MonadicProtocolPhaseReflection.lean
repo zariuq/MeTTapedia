@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolUnaryInvariant
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolUnaryInvariant
 
 /-!
 # Inversion of the actual private tuple communications
@@ -9,6 +11,9 @@ The scope and parallel equations then identify that endpoint with the next
 displayed phase. The distinction between raw firing inversion and inversion
 through arbitrary structural representatives is retained explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

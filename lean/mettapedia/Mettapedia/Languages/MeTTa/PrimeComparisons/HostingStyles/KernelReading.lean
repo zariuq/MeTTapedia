@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.Language
-import Mettapedia.Logic.HostingStyles.ReductionRank
-import Mettapedia.Logic.HostingStyles.TermsAloneHosting
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.Language
+public import Mettapedia.Logic.HostingStyles.ReductionRank
+public import Mettapedia.Logic.HostingStyles.TermsAloneHosting
 
 /-!
 # The kernel reading of the candidate
@@ -32,6 +34,9 @@ its terms.  Read through its contexts it has the hole alone
   the reflection layer have no step, for every model (`kernelValues`,
   `kernelNames`): they are inert data indexed by all patterns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

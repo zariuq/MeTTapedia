@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyConversionSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyConversionSubstitution
+import all Init.Prelude
 
 /-!
 # Open Nat/Vec computation trees and retained certificate controls
@@ -10,6 +13,9 @@ including a disabled row and a forged endpoint. Weakening changes the open
 arguments while retaining the row. A round trip keeps two step occurrences,
 and two equal schema rows keep different citations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

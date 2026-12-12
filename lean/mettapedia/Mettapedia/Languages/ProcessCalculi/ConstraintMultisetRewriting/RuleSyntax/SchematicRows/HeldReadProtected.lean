@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericAgreement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ProtectedTwoStageCoherence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericAgreement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ProtectedTwoStageCoherence
 
 /-!
 # Actual schematic reads as protected two-stage plans
@@ -10,6 +12,8 @@ access are per-request licences. The realizer derives both actual primitive
 admissions from direct admission. Public firings use only the original
 extension branch and the stated original ambient program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

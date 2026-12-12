@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Perfect matchings on four vertices
@@ -8,6 +10,8 @@ The classification applies both to `pairingsOn` and to a global fixed-point-free
 involution that preserves the four-vertex set. The final lemmas turn the
 classification into reusable zero-edge criteria.
 -/
+
+@[expose] public section
 
 namespace MatchingFourVertices
 

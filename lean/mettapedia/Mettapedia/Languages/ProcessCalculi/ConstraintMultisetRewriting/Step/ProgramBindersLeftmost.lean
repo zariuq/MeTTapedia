@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStrategyControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStrategyControls
 
 /-!
 # Leftmost-innermost reduction under binders, with `Atom` positions
@@ -26,6 +28,8 @@ inside matches.
 - `leftmost_innermost_of_none`: with no declarations, a leftmost-innermost reduction is one of R100's
   innermost reductions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

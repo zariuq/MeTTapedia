@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeVariables
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeVariables
 
 /-!
 # Actual native-list conversion and type-parameter sorting
@@ -8,6 +10,9 @@ calls the closed string-list sorting primitive, and converts the result back.
 The primitive preserves occurrences; distinctness comes from the variable
 collector, not from sorting. A primitive call does not assert bounded work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

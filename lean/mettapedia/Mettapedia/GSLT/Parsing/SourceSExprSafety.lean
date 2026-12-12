@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Parsing.SExprTokenRoundTrip
+module
+
+public import Mettapedia.GSLT.Parsing.SExprTokenRoundTrip
 
 /-! Constructive checking of the original parser's token round-trip side condition. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mathlib.Data.List.GetD
-import Mathlib.Data.List.InsertIdx
-import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
-import Mettapedia.GSLT.LanguageDef.StructuralPatternScope
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+module
+
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.List.InsertIdx
+public import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
+public import Mettapedia.GSLT.LanguageDef.StructuralPatternScope
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
 
 /-!
 # Declared equations along constructor maps
@@ -16,6 +18,9 @@ equation (`applyEquationAt_mapEquation`).
 The transport goes one way.  A map that identifies two constructors creates
 matches the source does not have (`identifying_map_creates_instance`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

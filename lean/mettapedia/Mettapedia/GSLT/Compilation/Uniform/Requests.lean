@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.Instantiation
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.Instantiation
 
 /-!
 # What a query asks, as a row
@@ -22,6 +24,9 @@ fresh unknown a goal of instantiation computes from the rows of its body and its
 Controls: `Controls.spliced_lowers`, `Controls.opened_lowers`, `Controls.vectorSpliced_lowers`,
 `Controls.vectorOpened_lowers`, `Controls.lambda_lowers`, `Controls.vectorRest_refused`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

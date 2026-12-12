@@ -1,6 +1,8 @@
-import Mettapedia.Languages.C11.ScopedLvalues
-import Mettapedia.Languages.C11.IntegerObjectControls
-import Mettapedia.Languages.C11.CestaObjectAccess
+module
+
+public import Mettapedia.Languages.C11.ScopedLvalues
+public import Mettapedia.Languages.C11.IntegerObjectControls
+public import Mettapedia.Languages.C11.CestaObjectAccess
 
 /-!
 # Object type, alias, qualifier and scoped-access controls
@@ -11,6 +13,9 @@ Negative controls reject unrelated types, false aggregate character aliases,
 readonly writes, volatile pure accesses, misalignment and ended lifetimes.
 These controls supplement the general lookup and memory correspondence laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,12 @@
-import Mettapedia.OSLF.Framework.RhoContextualWorldModel
+module
+
+public import Mettapedia.OSLF.Framework.RhoContextualWorldModel
+import all Mettapedia.OSLF.Framework.RhoContextualWorldModel
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.OSLF.Framework.GSLTWorldModel
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
+import all Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
+@[expose] public section
 
 /-!
 # A cue, a performer, and a world model of their interaction
@@ -243,3 +251,5 @@ theorem no_exact_prediction_after_forgetting {View : Type}
   exact silence_does_not_enable_note ((exactPrediction closedNil).mp predictsCue)
 
 end Mettapedia.OSLF.Framework.RhoScoreWorldModel
+
+end

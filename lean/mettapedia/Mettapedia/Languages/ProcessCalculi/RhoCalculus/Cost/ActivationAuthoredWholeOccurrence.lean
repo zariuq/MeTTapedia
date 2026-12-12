@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredWholeInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredWholeInversion
 
 /-!
 # Same-occurrence realization of admitted authored whole firings
@@ -8,6 +10,9 @@ locations and the selected physical purse are checked independently. The
 existing collector and exact-cover catalogue are then derived, retaining the
 same code index, purse occurrence and complete ordered tail.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

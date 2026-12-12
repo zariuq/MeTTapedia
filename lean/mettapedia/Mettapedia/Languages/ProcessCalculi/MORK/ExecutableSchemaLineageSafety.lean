@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaSafety
 
 /-!
 # Lineage-safe executable schemas
@@ -8,6 +10,9 @@ is copied through source-derived substitutions.  This module records both the
 recursive fixed-head discipline and the finite schema lineage of every
 executable shell.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

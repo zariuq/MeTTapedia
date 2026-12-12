@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesSupported
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesSupported
 
 /-!
 # PNP residual-side-information anchors: visible-pair balancing sharpenings
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentia
 This module adds the no-visible-pair-balancing burden to the existential
 supported-obstruction-package equivalences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

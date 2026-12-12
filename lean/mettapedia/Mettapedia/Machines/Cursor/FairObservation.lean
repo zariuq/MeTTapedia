@@ -1,13 +1,16 @@
-import Mettapedia.Machines.Cursor.Scheduling
-import Mettapedia.Machines.Cursor.Fold
-import Mettapedia.Machines.CooperativeQueue
-import Mettapedia.Machines.ReadyQueue
-import Mettapedia.Machines.ResumableRegion
-import Mettapedia.Machines.BindingPublication
-import Mettapedia.Machines.EventPump
-import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
-import Mettapedia.GSLT.Core.SearchStreamProductivity
-import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+module
+
+public import Mettapedia.Machines.Cursor.Scheduling
+public import Mettapedia.Machines.Cursor.Fold
+public import Mettapedia.Machines.CooperativeQueue
+public import Mettapedia.Machines.ReadyQueue
+public import Mettapedia.Machines.ResumableRegion
+public import Mettapedia.Machines.BindingPublication
+public import Mettapedia.Machines.EventPump
+public import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
+public import Mettapedia.GSLT.Core.SearchStreamProductivity
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+import all Batteries.Data.Except
 
 /-!
 # Fair scheduling of finite observations of ongoing cursors
@@ -23,6 +26,9 @@ transition must itself return; a blocking native call cannot acquire a wall
 clock fairness guarantee from these laws. Reordering shared effects requires
 a separate commuting-effects argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1670,7 +1676,7 @@ namespace Controls
 
 open CallbackControls
 
-private def currentHooks : Hooks finalWarming where
+def currentHooks : Hooks finalWarming where
   compatible state := (true, state)
   finalMarker := terminalMarker
   finalCurrent := some fun state => state.remaining.isEmpty
@@ -1691,7 +1697,7 @@ theorem refusal_retry_exact_calls :
   repeat' apply And.intro
   all_goals rfl
 
-private def preparingHooks : Hooks finalWarming where
+def preparingHooks : Hooks finalWarming where
   compatible state := if state.warmed then (true, state)
     else (false, { state with warmed := true })
   finalMarker := terminalMarker
@@ -1715,7 +1721,7 @@ theorem precheck_preparation_does_not_poll :
 
 /-- The consumer changes the source after its last-item marker was issued.
 The current check must see this post-consumer state. -/
-private abbrev changedSource : Provider (protocol (Nat × Bool) String) where
+abbrev changedSource : Provider (protocol (Nat × Bool) String) where
   State _ _ := Cache
   step := fun state request => match request with
     | .next => finalWarming.step (base := ()) (index := ()) state .next
@@ -1723,7 +1729,7 @@ private abbrev changedSource : Provider (protocol (Nat × Bool) String) where
         let reply := finalWarming.step (base := ()) (index := ()) state (.accept item)
         ⟨reply.1, if reply.1 then { reply.2 with remaining := [9] } else reply.2⟩
 
-private def changedHooks (check : Bool) : Hooks changedSource where
+def changedHooks (check : Bool) : Hooks changedSource where
   compatible state := (true, state)
   finalMarker := terminalMarker
   finalCurrent := if check then some fun state => state.remaining.isEmpty else none
@@ -1869,7 +1875,7 @@ def cycle : Env :=
     | 1 => some ⟨none, .var 0⟩
     | _ => none, BindingPublication.Examples.empty.metadata⟩
 
-private def resetAllowance : State → State
+def resetAllowance : State → State
   | .running _ value => .running 2 value
   | .complete result => .complete result
 

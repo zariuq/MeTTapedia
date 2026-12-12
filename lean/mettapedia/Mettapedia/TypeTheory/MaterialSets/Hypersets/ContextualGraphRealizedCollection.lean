@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFormulaRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
 
 /-!
 # Full Strong Collection in the varying realized graph model
@@ -16,6 +18,8 @@ are transported using the realized logical persistence theorem. The
 collector's node carrier stays in the original universe; its index never
 ranges over all graph values or all full-formula realizers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

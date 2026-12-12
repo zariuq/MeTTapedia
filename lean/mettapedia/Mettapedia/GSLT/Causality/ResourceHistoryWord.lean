@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Causality.ResourceRuns
-import Mettapedia.Machines.TraceObservationBoundary
-import Mettapedia.GSLT.Distinction.CausalGluing
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.GSLT.Causality.ResourceRuns
+public import Mettapedia.Machines.TraceObservationBoundary
+public import Mettapedia.GSLT.Distinction.CausalGluing
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Complete resource histories are determined by their firing words
@@ -22,6 +24,9 @@ The causal observation of a recovered path is the Mazurkiewicz trace `Trace.mk`
 on `System.concurrency.tiles` (Mazurkiewicz 1977, *Concurrent program schemes
 and their interpretations*; Mazurkiewicz 1987, *Trace theory*, LNCS 255).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -588,7 +593,7 @@ def leftKey : Key := [1]
 def rightKey : Key := [2]
 def threeRows : Multiset Key := {token, leftKey, rightKey}
 
-private def mkFootprint (site : Key) (takes reads : List Key) (outputs : ℕ)
+def mkFootprint (site : Key) (takes reads : List Key) (outputs : ℕ)
     (own_once : site ∉ takes := by decide) (not_read : site ∉ reads := by decide)
     (takes_apart : ∀ taken ∈ takes, taken ∉ reads := by decide) : Footprint site :=
   ⟨takes, reads, outputs, own_once, not_read, takes_apart⟩

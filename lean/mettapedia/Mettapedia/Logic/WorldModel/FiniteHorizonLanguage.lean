@@ -1,5 +1,7 @@
-import Mettapedia.Logic.FinitaryRuleSystem.DirectedUnion
-import Mettapedia.Logic.WorldModel.OpenEnded
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.DirectedUnion
+public import Mettapedia.Logic.WorldModel.OpenEnded
 
 /-!
 # Finite-horizon languages over open-ended worlds
@@ -23,6 +25,8 @@ finite-horizon representation, although the first-bit property does.  Thus
 finite certified work can remain stable under extension without identifying
 the open-ended semantic whole with any fixed finite view.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

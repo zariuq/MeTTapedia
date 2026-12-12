@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GSOSProfile
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebraControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GSOSProfile
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebraControls
 
 /-! # Compositional behaviour of the admitted transform profile
 
@@ -11,6 +13,9 @@ apply to this profile. Two independently distinguishable futures survive.
 The observation records finite sets of successors per action. It deliberately
 forgets candidate multiplicity; the free event category retains that data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxEmissionAgreement
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangValueCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxEmissionAgreement
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangValueCanonical
+-- Kernel decide reduction needs Nat.repr and ToString Nat from Init.Data.Repr and Init.Data.ToString.Basic.
+import all Init.Data.Repr
+import all Init.Data.ToString.Basic
 
 /-! Source-order, duplicate-occurrence, closure-payload and local-wait
 controls for the joined mailbox proofs. Wrong normal answers are rejected
 by universal completed-target reflection, not only bounded exploration. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

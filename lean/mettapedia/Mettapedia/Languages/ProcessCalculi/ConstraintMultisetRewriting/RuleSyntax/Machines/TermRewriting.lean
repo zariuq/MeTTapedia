@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
 
 /-!
 # A machine whose configurations are terms and whose steps are root rewrites is a positive program
@@ -17,6 +19,9 @@ this kind when their transition table is finitely many such schemas.
 * **As a correspondence** (`rootCorrespondence`): an `OperationalCorrespondence` from the machine
   (`rootSystem`) to the step of its program, the composite of `rootHosted` with `Machines.correspondence`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -111,7 +116,7 @@ variable {O : Type uO} [DecidableEq O] {schemas : List (Tm × Tm)}
 result reads as the rewritten row. -/
 theorem firing_of_rootStep [Infinite O] (closed : ∀ p ∈ schemas, ∀ x ∈ unknowns p.2, x ∈ unknowns p.1)
     {s : SState O} {e e' : Expr} (reads : ReadsBag s {e}) (rooted : RootStep schemas e e') :
-    ∃ (g : Firing O E {r | r ∈ rootRules schemas} s.frame)
+    ∃ (g : Firing O E (Program.ofList (rootRules schemas)) s.frame)
       (admitted : (schematicStep O (rootRules schemas)).Admits (s := s) g),
       ReadsBag ((schematicStep O (rootRules schemas)).result g admitted) {e'} :=
   readsBag_forward (rootRules_fragment closed) reads
@@ -120,7 +125,7 @@ theorem firing_of_rootStep [Infinite O] (closed : ∀ p ∈ schemas, ∀ x ∈ u
 /-- **Every admitted firing of the program is a root rewrite**, at a state that reads as a row, and its
 result reads as the rewritten row. -/
 theorem rootStep_of_firing (closed : ∀ p ∈ schemas, ∀ x ∈ unknowns p.2, x ∈ unknowns p.1)
-    {s : SState O} {e : Expr} (reads : ReadsBag s {e}) (g : Firing O E {r | r ∈ rootRules schemas} s.frame)
+    {s : SState O} {e : Expr} (reads : ReadsBag s {e}) (g : Firing O E (Program.ofList (rootRules schemas)) s.frame)
     (admitted : (schematicStep O (rootRules schemas)).Admits (s := s) g) :
     ∃ e', RootStep schemas e e' ∧
       ReadsBag ((schematicStep O (rootRules schemas)).result g admitted) {e'} := by

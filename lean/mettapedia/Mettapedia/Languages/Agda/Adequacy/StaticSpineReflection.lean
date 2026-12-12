@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticReflection
-import Mettapedia.Languages.Agda.Structural.SpineContextRegularity
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticReflection
+public import Mettapedia.Languages.Agda.Structural.SpineContextRegularity
 
 /-!
 # Reflection of the recursively extended spine presentation
@@ -10,6 +12,9 @@ action is interpreted conditionally on an observed input type, and returns
 successful observation of its spine and output together with a source typing
 transformer. It does not infer formation from an empty action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

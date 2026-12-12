@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ConversionRuns
-import Mettapedia.Logic.Relation.NormalFormDecision
+module
+
+public import Mettapedia.TypeTheory.ConversionRuns
+public import Mettapedia.Logic.Relation.NormalFormDecision
 
 /-!
 # What a decided bubble buys: evidence that can be computed
@@ -25,6 +27,8 @@ shape that needs no search for peaks: run both sides forwards.
 Scope: one bubble and one fibre. Confluence and the decision by normal forms are hypotheses here;
 `PromotionAdmission` is where the tree establishes them for first-order rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

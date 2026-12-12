@@ -9,9 +9,14 @@ Main exports: ActiveFindallAnswer,
   ContextualFindallCollectionAnswerRelates,
   ContextualFindallAnswerRelates
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallResidualVariantBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerOriginBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallResidualVariantBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerOriginBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallAnswerBridge
 

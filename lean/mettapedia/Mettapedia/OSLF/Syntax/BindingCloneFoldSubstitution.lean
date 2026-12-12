@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingCloneAlgebra
+module
+
+public import Mettapedia.OSLF.Syntax.BindingCloneAlgebra
 
 /-!
 # The free binding fold respects semantic substitution
@@ -11,6 +13,8 @@ follows by mutual induction over terms and argument vectors.
 
 No equation satisfaction or quotient universal property is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

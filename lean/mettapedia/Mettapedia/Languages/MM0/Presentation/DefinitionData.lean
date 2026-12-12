@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MM0.Presentation.ContextData
-import Mettapedia.Languages.MM0.Kernel.Unfolding
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ContextData
+public import Mettapedia.Languages.MM0.Kernel.Unfolding
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
 
 /-! # MM0 definition bodies retain dummy sorts and the authored expression -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableRetention
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableExamples
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableRetention
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableExamples
 
 /-!
 The table's four derivations of the entered call are kept across an
 unrelated change. Editing the continuation reduces eight outcomes to four
 without invalidating the table. Editing the entered call invalidates it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,27 +27,27 @@ open ScopedTableExamples
 open VersionedValidation AnswerTable
 
 local notation "RTm" => RuleSyntax.Presentation.Schematic.Tm
-private abbrev Cell := List Expr
-private abbrev Key := Fin 3
+abbrev Cell := List Expr
+abbrev Key := Fin 3
 
-private def first : Cut 1 := 0
-private def later : Cut 1 := 1
+def first : Cut 1 := 0
+def later : Cut 1 := 1
 
-private def base : Key → Cell
+def base : Key → Cell
   | 0 => [.sym 7, .sym 7, .sym 7, .sym 7]
   | 1 => [.sym 2, .sym 3]
   | _ => []
 
-private def history (changed : Key) (replacement : Cell) : History 1 Key Cell :=
+def history (changed : Key) (replacement : Cell) : History 1 Key Cell :=
   fun now => if now.val = 0 then base else Function.update base changed replacement
 
-private def lookup (request : Request rowSig Nat Nat) : ReadOnlyQuery.Program Key Cell (List Expr) :=
+def lookup (request : Request rowSig Nat Nat) : ReadOnlyQuery.Program Key Cell (List Expr) :=
   match request.function, request.batch with
   | 17, [.const (.sym 11), .var _] => .read 0 .pure
   | 18, [.const (.sym 7), .var _] => .read 1 .pure
   | _, _ => .pure []
 
-private def readQuestion : Query Nat RTm Bindings Expr Key Cell :=
+def readQuestion : Query Nat RTm Bindings Expr Key Cell :=
   fun key => lookup (Request.ofCondition 5 key.condition key.2)
 
 private theorem read_base (request : Request rowSig Nat Nat) :
@@ -59,15 +64,15 @@ private theorem answers_at_first (changed : Key) (replacement : Cell) :
   funext c θ
   exact read_base _
 
-private def saved (changed : Key) (replacement : Cell) :=
+def saved (changed : Key) (replacement : Cell) :=
   let facts := history changed replacement
   capture readQuestion facts id (countingVersion facts id) first (.ofCondition entered started.base.bindings)
 
-private def answer (changed : Key) (replacement : Cell) : Option Nat :=
+def answer (changed : Key) (replacement : Cell) : Option Nat :=
   offer (saved changed replacement) later finiteEntries 5 payload source.table matcher store entered started suffix
     (countMachine finite 2) (presenceMachine finite 2) .count
 
-private def actual (changed : Key) (replacement : Cell) : Nat :=
+def actual (changed : Key) (replacement : Cell) : Nat :=
   (solve matcher (snapshotAnswers source.table readQuestion (history changed replacement later))
     store (.condition entered :: suffix) started).length
 
@@ -105,7 +110,7 @@ theorem retaining_the_table_does_not_supply_first :
       (countMachine finite 2) (presenceMachine finite 2) .first = none := by
   decide +kernel
 
-private def supported (changed : Key) (replacement : Cell) : Option Bool :=
+def supported (changed : Key) (replacement : Cell) : Option Bool :=
   offer (saved changed replacement) later cyclicEntries 5 payload source.table matcher store entered started suffix
     (countMachine cyclic 4) (presenceMachine cyclic 1) .presence
 

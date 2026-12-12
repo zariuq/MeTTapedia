@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportCells
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportCells
 
 /-!
 # Unit and composition comparisons of the weak model action
@@ -9,6 +11,9 @@ whisker the first comparison through the supplied second functor. Naturality
 is proved from real mapped isomorphism cancellation. The unit comparison
 retains the independent assignment and the earned identity calibration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -51,7 +56,7 @@ variable (second : E ⥤ H) [PreservesFiniteLimits second] [MonoidalClosedFuncto
 private instance composite_lex : PreservesFiniteLimits (first ⋙ second) :=
   comp_preservesFiniteLimits first second
 
-private instance composite_closed : MonoidalClosedFunctor (first ⋙ second) :=
+instance composite_closed : MonoidalClosedFunctor (first ⋙ second) :=
   CartesianClosedFunctorCoherence.closed_composition first second
 
 def compositionAt (model : Model signature D) :

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceConsumers
-import Mettapedia.GSLT.Core.ProgrammableSpaceInference
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceConsumers
+public import Mettapedia.GSLT.Core.ProgrammableSpaceInference
 
 /-!
 # Retained derivations have exactly the persistent inference support
@@ -14,6 +16,8 @@ retained derivations. This support theorem says nothing about how many proofs
 were generated, which proof was generated first, or whether their origins are
 disjoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

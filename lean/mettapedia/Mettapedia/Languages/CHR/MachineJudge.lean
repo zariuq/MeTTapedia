@@ -1,9 +1,13 @@
-import Mettapedia.Languages.CHR.MachineSearchPhase
+module
+
+public import Mettapedia.Languages.CHR.MachineSearchPhase
 
 /-! What a search decision means. A chosen selection is pending, fresh and
 passes its guards; an exhausted search rejected every pending selection as
 already fired or failing its guards; a fault comes from a pending fresh
 selection whose guards fault. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

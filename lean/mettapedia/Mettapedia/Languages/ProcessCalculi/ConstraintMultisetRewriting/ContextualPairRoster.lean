@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSumRoster
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSumRoster
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Two selected declaration ports and their actual finite roster
@@ -9,6 +11,8 @@ exactly those two ports together with the active unselected declarations.
 Splitting the image potential uses only the finite pair, not a finite
 ambient declaration carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

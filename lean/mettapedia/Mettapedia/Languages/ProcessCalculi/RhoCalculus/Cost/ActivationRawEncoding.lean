@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLiteralEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLiteralEncoding
 
 /-!
 # Existing raw encoding commutes with communication substitution
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLiteralEnc
 These laws concern the actual encoder and actual raw substitution. Neither
 normalization nor a new operational rule is inserted into communication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

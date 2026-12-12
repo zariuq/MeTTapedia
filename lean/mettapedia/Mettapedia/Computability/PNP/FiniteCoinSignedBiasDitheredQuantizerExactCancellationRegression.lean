@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerExactCancellation
-import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstructionRegression
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerExactCancellation
+public import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstructionRegression
 
 /-!
 # Regression checks for exact dithered quantizer cancellation
@@ -8,6 +10,8 @@ These wrappers pin the exact zero-tolerance boundary for independent finite
 dither: every dithered quantizer bucket must have zero total signed bias on the
 expanded `(output, seed)` support.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerExactCancellationRegression
 

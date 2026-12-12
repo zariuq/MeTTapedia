@@ -1,7 +1,40 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSource
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceRegistry
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceArityFacts
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceRegistry
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceArityFacts
+
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSource
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceRegistry
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceArityFacts
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # PeTTa call planning from source declaration queries
@@ -37,7 +70,7 @@ def request (space : String) (head : SourceSignature.Term) : Request :=
 
 variable {Code Fault Result : Type}
 
-private def sourceCollection (schedule : Schedule Fault Result) (lookup : Request) (live : List TypeTerm) :
+def sourceCollection (schedule : Schedule Fault Result) (lookup : Request) (live : List TypeTerm) :
     Flow MainlineSourceAnswer.Refined World Fault Result :=
   fun success pending _ fault pause current =>
     let stopped : MainlineRetainedGraph.Fault → Exit World Fault := fun issue => .source (schedule.sourceIssue (.source issue))
@@ -102,3 +135,5 @@ theorem no_plan_from_a_faulted_collection (window : Nat) (entry : Call) (live : 
     planAfter (Result := Result) (raise reason) window entry live headGoals ordinary = raise reason := rfl
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceDeclarations
+
+end

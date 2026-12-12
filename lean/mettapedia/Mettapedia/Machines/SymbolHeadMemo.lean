@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SymbolTableHeadCache
-import Mettapedia.Machines.BoundedAdmissionCache
+module
+
+public import Mettapedia.Machines.SymbolTableHeadCache
+public import Mettapedia.Machines.BoundedAdmissionCache
 
 /-!
 # Exact-key memoization of scoped head classifications
@@ -10,6 +12,8 @@ hash chooses storage; the complete head ID still decides a hit. Rebuilding a
 symbol-table cache resets these banks, so no classification from an old ID
 interpretation is reused under a new one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

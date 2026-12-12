@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedStrategy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedStrategy
 
 /-!
 # Renaming scopes
@@ -15,6 +17,8 @@ laws.
 * The renamings act on expressions, frames, evaluation contexts and source rows, and commute with
   filling and unloading (`fill_subst`, `ctxOf_subst`, `epat_at_sren`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

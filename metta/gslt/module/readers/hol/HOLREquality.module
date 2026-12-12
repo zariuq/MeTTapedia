@@ -3,13 +3,8 @@ import "../bytes/ByteRecords.module" as records
 import "../bytes/ByteScalars.module" as scalars
 
 Module HOLREquality {
-  Theory Signature(s: scalars.Values) {
-    s Terms {
-      BytesEqual . Bit ::= "bytes_equal" "(" Bytes "," Bytes ")";
-      BytesEqualNext . Bit ::= "bytes_equal_next" "(" Ordering "," Bytes "," Bytes ")";
-    }
-  }
-  Theory Format(r: Signature) {
+  Theory Signature(s: scalars.Values) { data.EqualityNames(s) }
+  Theory Rules(r: data.EqualityNames) {
     r Rewrites {
       BytesEqualEmpty: (BytesEqual (BNil) (BNil)) ~> (Bit1);
       BytesLeftEmpty: (BytesEqual (BNil) (BCons b xs)) ~> (Bit0);
@@ -20,5 +15,6 @@ Module HOLREquality {
       BytesGreaterMismatch: (BytesEqualNext (Greater) xs ys) ~> (Bit0);
     }
   }
+  Theory Format(r: Signature) { Rules(r) }
   theory Format(Signature(scalars.Values()))
 }

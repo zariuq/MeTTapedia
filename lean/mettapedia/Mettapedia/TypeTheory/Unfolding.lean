@@ -1,13 +1,15 @@
-import Mettapedia.TypeTheory.Unfolding.ConversionTransport
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Syntax
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Judgments
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Decision
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Divergence
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Semantics
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Soundness
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Controls
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Checker
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.ObserverLink
+module
+
+public import Mettapedia.TypeTheory.Unfolding.ConversionTransport
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Syntax
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Judgments
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Decision
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Divergence
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Semantics
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Soundness
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Controls
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Checker
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.ObserverLink
 
 /-!
 # Definitional and propositional unfolding
@@ -39,3 +41,5 @@ over the one-ground simple calculus and an accessibility recursor:
 * carved definitional equality as the relative equivalence of the normal-form
   readout (`ObserverLink`).
 -/
+
+@[expose] public section

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerInventoryProofs
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeInventoryControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerInventoryProofs
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeInventoryControls
 
 /-!
 # Retained constructor membership over the complete indexed Vector-tree inventory
@@ -10,6 +12,9 @@ explicit hypothesis. The existing standard model realizes that contract
 independently: solved has no active positions and its children are bottom.
 Wrong result indices and omitted inactive padding are refused separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

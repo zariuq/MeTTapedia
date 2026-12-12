@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
-import Mettapedia.GSLT.LanguageDef.IndexedCheckerOperational
-import Mettapedia.Languages.Metamath.SourceInferenceDeclarativeAdequacy
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
+public import Mettapedia.GSLT.LanguageDef.IndexedCheckerOperational
+public import Mettapedia.Languages.Metamath.SourceInferenceDeclarativeAdequacy
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -49,63 +54,63 @@ proof states.  Native replay nevertheless needs a decidable endpoint check.
 The following private structural views derive exactly that instance without
 changing the upstream checker API. -/
 
-private def posView (position : Metamath.Verify.Pos) : Nat × Nat :=
+def posView (position : Metamath.Verify.Pos) : Nat × Nat :=
   (position.line, position.col)
 
-private theorem posView_injective : Function.Injective posView := by
+theorem posView_injective : Function.Injective posView := by
   intro left right equal
   cases left
   cases right
   simpa [posView] using equal
 
-private instance : DecidableEq Metamath.Verify.Pos :=
+instance : DecidableEq Metamath.Verify.Pos :=
   posView_injective.decidableEq
 
-private instance : DecidableEq Metamath.Verify.DJ :=
+instance : DecidableEq Metamath.Verify.DJ :=
   inferInstanceAs (DecidableEq (String × String))
 
-private def frameView (frame : RuntimeFrame) :
+def frameView (frame : RuntimeFrame) :
     Array Metamath.Verify.DJ × Array String :=
   (frame.dj, frame.hyps)
 
-private theorem frameView_injective : Function.Injective frameView := by
+theorem frameView_injective : Function.Injective frameView := by
   intro left right equal
   cases left
   cases right
   simpa [frameView] using equal
 
-private instance : DecidableEq RuntimeFrame :=
+instance : DecidableEq RuntimeFrame :=
   frameView_injective.decidableEq
 
-private def proofTokenParserView :
+def proofTokenParserView :
     Metamath.Verify.ProofTokenParser → Sum Nat Metamath.Verify.CompressedPhase
   | .start => .inl 0
   | .preload => .inl 1
   | .normal => .inl 2
   | .compressed phase => .inr phase
 
-private theorem proofTokenParserView_injective :
+theorem proofTokenParserView_injective :
     Function.Injective proofTokenParserView := by
   intro left right equal
   cases left <;> cases right <;> simp_all [proofTokenParserView]
 
-private instance : DecidableEq Metamath.Verify.ProofTokenParser :=
+instance : DecidableEq Metamath.Verify.ProofTokenParser :=
   proofTokenParserView_injective.decidableEq
 
-private def heapElementView : Metamath.Verify.HeapEl →
+def heapElementView : Metamath.Verify.HeapEl →
     Sum RuntimeFormula (RuntimeFormula × RuntimeFrame)
   | .fmla formula => .inl formula
   | .assert formula frame => .inr (formula, frame)
 
-private theorem heapElementView_injective :
+theorem heapElementView_injective :
     Function.Injective heapElementView := by
   intro left right equal
   cases left <;> cases right <;> simp_all [heapElementView]
 
-private instance : DecidableEq Metamath.Verify.HeapEl :=
+instance : DecidableEq Metamath.Verify.HeapEl :=
   heapElementView_injective.decidableEq
 
-private instance : DecidableEq RuntimeProofState :=
+instance : DecidableEq RuntimeProofState :=
   fun left right =>
     decidable_of_iff
       (left.pos = right.pos ∧
@@ -169,7 +174,7 @@ def FoldAccepted (scope : SourceScope) (claim : Claim scope)
       (fun state label => scope.database.stepNormal state label) scope.base =
     Except.ok (scope.base.push claim.formula.toRuntime)
 
-private instance foldAcceptedDecidable
+instance foldAcceptedDecidable
     (scope : SourceScope) (claim : Claim scope) (labels : List String) :
     Decidable (FoldAccepted scope claim labels) := by
   unfold FoldAccepted

@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.BiformTheory
-import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformTheory
+public import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

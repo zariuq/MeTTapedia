@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
+module
+
+public import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
 
 /-!
 # Weak types, predicate guards, and the boundary of simple type theory
@@ -20,6 +22,8 @@ genuine reasons to use dependent types.
 This module specifies the semantic elaboration boundary only.  It does not
 define a controlled-language parser or identify proof evidence with truth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

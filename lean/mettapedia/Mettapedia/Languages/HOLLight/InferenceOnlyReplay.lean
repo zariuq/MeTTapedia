@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ProofSystem
+module
+
+public import Mettapedia.Languages.HOLLight.ProofSystem
 
 /-!
 # Policy independence of inference-only HOL Light replay
@@ -8,6 +10,9 @@ every physical node is an inference therefore has exactly the same replay,
 including its cache and selected root, under any two policies. Merely having
 an axiom-free root theorem does not supply this whole-graph condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.InferenceOnlyReplay

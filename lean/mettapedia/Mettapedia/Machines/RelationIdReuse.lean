@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RelationColumnOwnership
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Machines.RelationColumnOwnership
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Dead numbering entries and current identifier meaning
@@ -14,6 +16,8 @@ Missing IDs remain explicit `none` values in the denotation; they are never
 silently filtered out. Native number arrays, side indexes, finite-word bounds
 and the discovery of the complete protected set are implementation duties.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

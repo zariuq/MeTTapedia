@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.QuotedLambdaRetained
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.QuotedLambdaRetained
 
 /-!
 # Retained quotation and activation controls
@@ -8,6 +10,8 @@ inner lambda. The first actual transform leaves that code quoted; the second
 activates it in the retained state. Both equations and both solver returns
 are retained, and the final variable still refers to the caller.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

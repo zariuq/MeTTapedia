@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemand
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemand
 
 /-! Literal library functions with evaluated numeric arguments use the
 same checked ownership discipline as raw functions. Argument collection is
 proved independently according to the actual target declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

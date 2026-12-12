@@ -1,8 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAttemptOutcomes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualQueryAnswersControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffectsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAttemptOutcomes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualQueryAnswersControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffectsControls
 
 /-! # Complete none, refusal without residue, unfinished search and vacuous every -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

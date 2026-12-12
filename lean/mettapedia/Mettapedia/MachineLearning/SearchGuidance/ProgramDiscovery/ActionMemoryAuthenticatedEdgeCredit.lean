@@ -1,4 +1,10 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryEdgeConservedRouteCredit
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryEdgeConservedRouteCredit
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCredit
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryEdgeConservedRouteCredit
+
+@[expose] public section
 
 /-!
 # Authenticated direct route credit and quarantined hindsight evidence
@@ -116,7 +122,7 @@ def AuthenticatedEdgeCreditState.redeemedReceiptIds
     Finset ReceiptId :=
   state.creditState.redeemedReceipts
 
-def AuthenticatedEdgeCreditState.total
+@[expose] def AuthenticatedEdgeCreditState.total
     {Query : Type uQ} {Target : Type uT} {Root : Type uR}
     {ReceiptId : Type uI}
     [Fintype Query] [Fintype Target] [Fintype Root]
@@ -1399,3 +1405,5 @@ theorem exact_state_root_projection_collision :
 end
 
 end Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
+
+end

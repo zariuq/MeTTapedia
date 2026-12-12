@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GeneratedTwoCellUniversal
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptCoherenceCandidates
+module
+
+public import Mettapedia.GSLT.Core.GeneratedTwoCellUniversal
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptCoherenceCandidates
 
 /-!
 # Dependent conversion receipts as a raw two-computad boundary
@@ -17,6 +19,9 @@ constructors extends uniquely.  Unit, associativity, interchange,
 substitution, observation, and all higher coherences remain explicit
 additional obligations of a later completion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialGeneratedRepresentation
-import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialGeneratedRepresentation
+public import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
 
 /-!
 # Generated constructor families without ambient induction
@@ -14,6 +16,8 @@ The root guard permits arbitrary child functions. Payload faithfulness still
 makes its result index unique, which lets a shared family predicate retain
 the indices of recursive children. Canonical padding remains explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

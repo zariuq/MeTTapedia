@@ -1,7 +1,9 @@
-import Mettapedia.Machines.MachineRefinement
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.GSLT.Distinction.SpanTransport
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.Machines.MachineRefinement
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.GSLT.Distinction.SpanTransport
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # Deterministic control cores in the common finite-run interface
@@ -17,6 +19,8 @@ relate those traces and reachability to the existing productive-block runner,
 exact residuals and cost accounts. The adapters do not classify arbitrary
 control computation as silent administration or assume termination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

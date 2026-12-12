@@ -1,14 +1,19 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceCrosscheck
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceCrosscheck
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphControls
 
 /-! Regression controls for warm validation on physical HOL inference histories. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation.Controls
 open HOLNativeTermGraph HOLNativeInference
 
 /-- Two genuine intern operations propose bad data. Previous rows remain
 usable; the failed extension produces no certificate for either proposal. -/
-private def proposals : Option (Bool × Bool × Bool) := do
+def proposals : Option (Bool × Bool × Bool) := do
   let (g,ty) := boolTy {}
   let c ← start g
   let malformed : TermNode := ⟨.bound 0 ty,ty,0⟩
@@ -35,7 +40,7 @@ def fixtureAgreement : Option (Nat × Nat × Nat × Bool) := do
     out.store.proofs == direct.proofs && out.store.sequents == direct.sequents &&
     out.store.graph.terms == direct.graph.terms && out.cache.rows == cold)
 
-private def interleaved : Option Bool := do
+def interleaved : Option Bool := do
   let g : Graph := {}
   let c ← start g
   let type ← c.buildType (.op g.ops.boolOp [])

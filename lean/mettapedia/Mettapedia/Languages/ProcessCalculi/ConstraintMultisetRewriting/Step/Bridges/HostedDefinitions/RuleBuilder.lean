@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.DataEmbedding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBinders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.DataEmbedding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBinders
 
 /-!
 # Finite first-order templates in the existing binder-equation language
@@ -8,6 +10,9 @@ Templates are ordinary binding terms over a finite family of zero-argument
 holes. A constructed rule is an actual `ProgramBinders.Equation`. Instantiation
 uses the existing contextual assignment operation, with literals retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

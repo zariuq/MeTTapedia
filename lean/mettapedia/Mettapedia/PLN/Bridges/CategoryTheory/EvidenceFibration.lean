@@ -1,9 +1,11 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Functor.Category
-import Mathlib.Order.Heyting.Basic
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.CategoryTheory.PLNInstance
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Functor.Category
+public import Mathlib.Order.Heyting.Basic
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.CategoryTheory.PLNInstance
 
 /-!
 # PLN evidence fibration via a Grothendieck-style construction
@@ -43,6 +45,8 @@ Grothendieck machinery from mathlib, which requires bicategories.
 - Meredith & Stay, "Operational Semantics in Logical Form" (oslf.pdf)
 - Stay & Wells, "Generating Hypercubes of Type Systems" (hypercube.pdf)
 -/
+
+@[expose] public section
 
 
 namespace Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration

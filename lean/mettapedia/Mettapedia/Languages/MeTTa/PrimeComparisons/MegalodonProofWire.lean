@@ -1,7 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceService
-import Mettapedia.Languages.Megalodon.IntrinsicProofChecker
-import Mettapedia.Languages.Megalodon.NativeSyntaxWire
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceService
+public import Mettapedia.Languages.Megalodon.IntrinsicProofChecker
+public import Mettapedia.Languages.Megalodon.NativeSyntaxWire
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 

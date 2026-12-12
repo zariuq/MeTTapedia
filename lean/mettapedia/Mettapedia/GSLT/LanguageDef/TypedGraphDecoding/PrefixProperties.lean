@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.RefinementInterface
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.RefinementInterface
 
 /-!
 # Prefix properties for typed and semantic decoding
@@ -13,6 +15,8 @@ The definitions are intentionally independent of a particular traversal or
 guest language.  A later GSLT-derived root can therefore state exactly which
 prefix theorem it supplies without changing the neural policy interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -178,7 +182,7 @@ omit laws
 
 /-- Every state is terminal, but no trace decodes.  The system is structurally
 productive while no prefix has an accepted completion. -/
-private def terminalWithoutDecodeRoot : RefinementInterface where
+def terminalWithoutDecodeRoot : RefinementInterface where
   State := Unit
   Hole := Unit
   Action := Unit
@@ -223,7 +227,7 @@ theorem acceptanceSoundness_does_not_imply_canonicalCompleteness :
 
 /-- Canonical admitted output coexists with an extra accepted invalid trace.
 Completeness therefore does not imply soundness. -/
-private def extraInvalidDecodeRoot : RefinementInterface where
+def extraInvalidDecodeRoot : RefinementInterface where
   State := Unit
   Hole := Unit
   Action := Unit

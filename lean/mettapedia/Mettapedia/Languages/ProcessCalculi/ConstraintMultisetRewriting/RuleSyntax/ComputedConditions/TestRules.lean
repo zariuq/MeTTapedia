@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.MachineRule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Evaluation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.MachineRule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Evaluation
 
 /-!
 # Two more rules of the machine of transform rules, with their helpers as tables
@@ -39,6 +41,9 @@ admitted, at any state, with any choices. A function of ground arguments cannot 
 condition is no condition of the five kinds read as tables; what it asks of the store is stated in
 `OpenValues`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -97,7 +102,7 @@ def choice : Choice ℕ (Subst rowSig) := ⟨Subst.id rowSig, [0], [], [1], [2],
 /-- The rule at the point fires. -/
 theorem retPartial_point_admitted :
     (step X ℕ E {retPartial.at rows (retPartial.pointRows points)}).Admits (s := machine)
-      (pointFiring (A := Presentation.Schematic.A) retPartial (retPartial.pointRows points) (Set.mem_singleton _)
+      (pointFiring (A := Presentation.Schematic.A) retPartial (retPartial.pointRows points) (Program.singletonOccurrence _)
         choice) := by
   refine (admits_iff _).mpr ⟨identity_fresh machine_ground rfl _ rfl, ⟨by decide, by decide, rfl, rfl, rfl, rfl⟩,
     ?_, ⟨PUnit.unit, lift θ, models_lift machine_ground (fun _ inside => absurd inside List.not_mem_nil) _ rfl θ
@@ -122,9 +127,9 @@ theorem retPartial_point_admitted :
 /-- **The table read fires**, from the point reading through `tableFiring_admits_iff`. -/
 theorem retPartial_table_admitted :
     (step X ℕ E {retPartial.tableRule rows}).Admits (s := machine)
-      (tableFiring (A := Presentation.Schematic.A) retPartial (Set.mem_singleton _) choice) :=
-  (tableFiring_admits_iff machine retPartial (Set.mem_singleton _) (retPartial.pointRows points)
-    (Set.mem_singleton _) choice rfl rfl (fun g inside => by
+      (tableFiring (A := Presentation.Schematic.A) retPartial (Program.singletonOccurrence _) choice) :=
+  (tableFiring_admits_iff machine retPartial (Program.singletonOccurrence _) (retPartial.pointRows points)
+    (Program.singletonOccurrence _) choice rfl rfl (fun g inside => by
       obtain ⟨q, -, rfl⟩ := List.mem_map.mp inside
       exact fixed_toTerm _)).mpr
     ⟨retPartial_point_admitted, fun o inside => by
@@ -135,7 +140,8 @@ theorem retPartial_table_admitted :
 /-- **At a point whose value is `False` the rule is admitted at no state.** -/
 theorem retPartial_refuses_false {O : Type} [DecidableEq O] (s : SState O) (argument : Expr)
     {Q : Program (OneFrame.Terms Tm)}
-    (mP : retPartial.at rows (retPartial.pointRows [([argument], .sym 125)]) ∈ Q) (c : Choice O (Subst rowSig)) :
+    (mP : Q.Occurrences (retPartial.at rows (retPartial.pointRows [([argument], .sym 125)])))
+    (c : Choice O (Subst rowSig)) :
     ¬ (step X O E Q).Admits (s := s)
       (pointFiring (A := Presentation.Schematic.A) retPartial (retPartial.pointRows [([argument], .sym 125)])
         mP c) := by
@@ -168,7 +174,7 @@ include closedOnly answers oneArgument in
 /-- **The rule at points of the graph is admitted at no state**, when `pm:open-items` answers `closed` at
 every ground argument. -/
 theorem primOpen_never_fires {Q : Program (OneFrame.Terms Tm)}
-    (mP : primOpen.at rows (primOpen.pointRows [first, second]) ∈ Q) :
+    (mP : Q.Occurrences (primOpen.at rows (primOpen.pointRows [first, second]))) :
     ¬ (step X O E Q).Admits (s := s)
       (pointFiring (A := Presentation.Schematic.A) primOpen (primOpen.pointRows [first, second]) mP c) := by
   intro admitted
@@ -181,11 +187,11 @@ theorem primOpen_never_fires {Q : Program (OneFrame.Terms Tm)}
 
 include closedOnly answers oneArgument in
 /-- **The table read over rows of the graph is admitted at no state**, through `tableFiring_admits_iff`. -/
-theorem primOpen_table_never_fires {P : Program (OneFrame.Terms Tm)} (mT : primOpen.tableRule rows ∈ P)
+theorem primOpen_table_never_fires {P : Program (OneFrame.Terms Tm)} (mT : P.Occurrences (primOpen.tableRule rows))
     (labels : c.tables.map s.label = primOpen.pointRows [first, second]) :
     ¬ (step X O E P).Admits (s := s) (tableFiring (A := Presentation.Schematic.A) primOpen mT c) := fun admitted =>
-  primOpen_never_fires I closedOnly s first second answers oneArgument c (Set.mem_singleton _)
-    ((tableFiring_admits_iff s primOpen mT (primOpen.pointRows [first, second]) (Set.mem_singleton _) c labels rfl
+  primOpen_never_fires I closedOnly s first second answers oneArgument c (Program.singletonOccurrence _)
+    ((tableFiring_admits_iff s primOpen mT (primOpen.pointRows [first, second]) (Program.singletonOccurrence _) c labels rfl
       (fun g inside => by
         obtain ⟨q, -, rfl⟩ := List.mem_map.mp inside
         exact fixed_toTerm _)).mp admitted).1

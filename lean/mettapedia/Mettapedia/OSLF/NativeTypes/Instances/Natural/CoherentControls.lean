@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Coherent
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.RepresentationControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Coherent
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.RepresentationControls
 
 /-!
 # Coherent dependent payloads and native verdicts
@@ -9,6 +11,9 @@ The dependent payload is a finite index below the represented successor.
 Equal lengths do not erase different payloads. A zero query budget remains
 Unknown, even when the represented source has an accepting infinite path.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

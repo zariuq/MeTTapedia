@@ -1,6 +1,8 @@
-import Mathlib.Logic.Hydra
-import Mathlib.Order.WellFounded
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Systems
+module
+
+public import Mathlib.Logic.Hydra
+public import Mathlib.Order.WellFounded
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Systems
 
 /-!
 # Divergence preserved: an infinite run of the source gives an infinite run of the step
@@ -25,6 +27,9 @@ With `Divergence.Systems.arrow_divergence_reflected` and `divergence_reflected`:
 from a query exactly when the translated program diverges from its start
 (`arrow_diverges_iff`, `diverges_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

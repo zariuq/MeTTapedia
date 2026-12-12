@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Tensor sequents with declared transition rules
@@ -16,6 +18,8 @@ must explicitly quantify a residual tensor; the tensor unit is an exact
 empty boundary and does not discard resources. No transition, execution or
 reachability relation is used to define these logical proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

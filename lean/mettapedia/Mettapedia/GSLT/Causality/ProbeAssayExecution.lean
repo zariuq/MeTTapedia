@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.FundedProbeCompletion
+module
+
+public import Mettapedia.GSLT.Causality.FundedProbeCompletion
 
 /-!
 # Attempted probe handling and independently read assay outputs
@@ -12,6 +14,8 @@ An absent offer, unaffordable delivery and unaffordable testing are distinct
 resource states. Their common empty verdict readout licenses none of the
 positive or negative hypothesis certificates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

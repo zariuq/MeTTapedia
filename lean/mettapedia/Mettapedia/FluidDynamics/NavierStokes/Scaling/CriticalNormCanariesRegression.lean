@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalNormCanaries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalNormCanaries
 
 /-!
 # Navier-Stokes critical-norm canary regressions
 
 Regression aliases for the finite critical-norm canaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

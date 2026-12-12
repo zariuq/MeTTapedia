@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeParameterOrdering
-import Mettapedia.Languages.HOLLight.MeTTa.DefinitionExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeParameterOrdering
+public import Mettapedia.Languages.HOLLight.MeTTa.DefinitionExecution
 
 /-!
 # Constructed type admission from retained source evidence
@@ -10,6 +12,9 @@ existing derivation invariant. The two returned formulas retain the source
 pointwise presentation and dependencies. Execution of the enclosing source
 type-definition event and publication of both new records are separate laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

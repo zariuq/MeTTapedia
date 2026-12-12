@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.ContextReadings.ProbeReadings
+module
+
+public import Mettapedia.Logic.HostingStyles.ContextReadings.ProbeReadings
 
 /-!
 # Runs under a hosting map, and the length of the runs of the candidate
@@ -29,6 +31,9 @@ the argument from a cyclic reduction, this applies to sources that terminate.
 Three steps are attained by the candidate (existing `probe_steps_three`), so
 the bound of the statement cannot be lowered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

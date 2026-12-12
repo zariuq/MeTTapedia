@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureRotate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureRotate
 
 /-!
 # Closure of the cumulative round: R110's cumulative rule
@@ -14,6 +16,9 @@ then drops the equation (`cumulativeActive_drops`), and the rule keeps the permu
 is derived; `oneBinder_sides` cases on the inner spine through `Spine.casesOn` with an explicit motive that remembers
 the index by equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

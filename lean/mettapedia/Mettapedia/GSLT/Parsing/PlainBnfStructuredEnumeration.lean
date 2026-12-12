@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfEnumerationSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfWakeGraphInitialization
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfEnumerationSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeGraphInitialization
 
 /-!
 # Structured definitions through the authored source enumeration
@@ -11,6 +13,9 @@ only on actual returned candidates; no default coordinate for malformed
 ranked values is constructed. Source execution and graph initialization are
 composed at their existing observations, without a native-runtime claim.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
 

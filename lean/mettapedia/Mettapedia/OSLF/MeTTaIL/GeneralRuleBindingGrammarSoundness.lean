@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammar
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammar
 
 /-!
 # Independent grammar origins of inferred rule contexts
@@ -8,6 +10,8 @@ metavariable site without referring to the inference algorithm. Successful
 context inference retains an independently derived grammar location, including
 the full binder prefix and the collection type at remainder positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

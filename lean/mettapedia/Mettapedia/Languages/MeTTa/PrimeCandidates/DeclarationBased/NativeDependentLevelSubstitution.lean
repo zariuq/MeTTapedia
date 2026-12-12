@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceWire
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedHeadMapping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLevelSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSourceTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceWire
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedHeadMapping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLevelSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSourceTransport
 
 /-!
 # Level substitution on physical annotated-source wires
@@ -12,6 +14,8 @@ agreement retains lambda domains and commutes with local binder substitution.
 The source fragment here has monomorphic declaration names. Bound parameters
 in declaration schemas and admission of such schemas are separate contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

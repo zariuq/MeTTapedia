@@ -1,0 +1,9 @@
+; Megalodon/03_sets.mg: Theorem Subq_tra : forall X Y Z:set, X c= Y -> Y c= Z -> X c= Z.
+;   let X Y Z. assume H1. assume H2. let x. assume H: x :e X. exact (H2 x (H1 x H)).
+(binary in)
+(claim Subq-tra
+  (forall X (forall Y (forall Z
+    (implies (forall x (implies (in x X) (in x Y)))
+      (implies (forall x (implies (in x Y) (in x Z)))
+        (forall x (implies (in x X) (in x Z))))))))
+  (intro X (intro Y (intro Z (intro H1 (intro H2 (intro x (intro H (apply (apply H2 x) (apply (apply H1 x) H))))))))))

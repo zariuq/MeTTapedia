@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetTheory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDeclarationLists
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetTheory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDeclarationLists
+import all Init.Prelude
 
 /-!
 # Declared datatypes are sets
@@ -48,6 +51,9 @@ is the set of the data term: the code of the name `cons` paired with the tuple o
 not typed, its arguments do not fit the fields of `cons`, and its value is the empty set and
 not the set of the data term (`Declared.nilList_value`, `Declared.nilList_value_ne_toSet`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

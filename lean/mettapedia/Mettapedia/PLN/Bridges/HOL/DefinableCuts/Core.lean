@@ -1,8 +1,12 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCompletenessTightness
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCompletenessTightness
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
+public import Mettapedia.GSLT.Core.NonFactorization
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 

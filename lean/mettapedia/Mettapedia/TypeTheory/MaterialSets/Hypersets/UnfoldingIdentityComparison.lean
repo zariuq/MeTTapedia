@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentationIdentityComparison
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentationIdentityComparison
 
 /-!
 # Unfolding-tree identity and anti-foundation comparison
@@ -15,6 +17,8 @@ graph exists in the Aczel hyperset model. This proves a difference between
 the two anti-foundation requirements; it does not claim a complete Scott
 model from a graph-isomorphism quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

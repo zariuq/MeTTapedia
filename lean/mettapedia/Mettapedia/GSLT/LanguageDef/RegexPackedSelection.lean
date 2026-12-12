@@ -1,5 +1,38 @@
-import Mettapedia.GSLT.Parsing.PackedForestSelection
-import Mettapedia.GSLT.LanguageDef.RegexDependentProjection
+module
+
+public import Mettapedia.GSLT.Parsing.PackedForestSelection
+public import Mettapedia.GSLT.LanguageDef.RegexDependentProjection
+
+public meta import Mettapedia.GSLT.Parsing.PackedForestSelection
+import all Mettapedia.GSLT.Parsing.PackedForestSelection
+public meta import Mettapedia.GSLT.LanguageDef.RegexDependentProjection
+import all Mettapedia.GSLT.LanguageDef.RegexDependentProjection
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Early maximal-decimal selection and physical regex CSTs
@@ -205,16 +238,16 @@ theorem native_family_policy_exact {view : ForestView} {table : IdentityTable}
 
 namespace Controls
 
-private def families : Nat → List Nat
+def families : Nat → List Nat
   | 0 => [0]
   | 1 => [1, 2]
   | _ => []
 
-private def children : Nat → List Nat
+def children : Nat → List Nat
   | 0 => [1, 1, 1, 1]
   | _ => []
 
-private def frames : Nat → Frame
+def frames : Nat → Frame
   | 1 => .cst "re-src:backref" 0 2
   | 2 => .cst "re-src:backref" 0 3
   | _ => .cst "re-src:sequence" 0 3
@@ -239,3 +272,5 @@ theorem declared_prefix_cannot_license_shorter_numeric_family :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexPackedSelection
+
+end

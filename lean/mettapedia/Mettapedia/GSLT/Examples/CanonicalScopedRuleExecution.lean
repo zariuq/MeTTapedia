@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
-import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
+public import Mettapedia.GSLT.Examples.ScopedLamCongExecution
 
 /-!
 # The authored lambda rule through checked canonical execution
@@ -8,6 +10,9 @@ The actual LamCong declaration elaborates to one explicitly scoped premise.
 Its full open-variable firing survives the canonical executor. A premise
 whose target escapes its local binder is rejected before execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,7 +64,7 @@ theorem lamCong_compiled_in_ambient
   exact applyCompiledRuleAt?_eq oracle RelationEnv.empty language
     lamCongRule [.base "Term"] source [.step localStep] compiled
 
-private def escapingRule : RewriteRule :=
+def escapingRule : RewriteRule :=
   { lamCongRule with
     premises := [.scopedStep { localStep with target := .bvar 1 }] }
 
@@ -111,7 +116,7 @@ theorem lambda_language_compiled_firings
   exact applyCompiledLanguageAt?_eq oracle RelationEnv.empty language []
     source _ lambda_rules_compile
 
-private def rejectedLanguage : LanguageDef :=
+def rejectedLanguage : LanguageDef :=
   { language with «rewrites» := [betaRule, escapingRule] }
 
 /-- One bad scoped declaration rejects the entire canonical rule list; it

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Renaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.CompositionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Renaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.CompositionControls
 
 /-!
 # Controls for scope: the side condition of scope extension, and extrusion through a row
@@ -22,6 +24,8 @@ Over the program and states of `CompositionControls`.
   side. What fails: privacy is not kept by firings that read rows of both sides; a present row
   mentioning an unknown is a channel to every reader of it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -160,14 +164,14 @@ theorem together_eq : beside ownRow request = together := by
 
 /-- The read-and-tell of the extrusion program, at row `0`. -/
 def tellZero : Firing ℕ E extrusionProgram PUnit.unit :=
-  ⟨tellRule, Or.inl rfl, PUnit.unit, shift, ⟨[], [0], [1]⟩, []⟩
+  ⟨tellRule, ⟨none, rfl⟩, PUnit.unit, shift, ⟨[], [0], [1]⟩, []⟩
 
 /-- The opening that renames each unknown `n` to `n + 4`. -/
 def shiftFour : Subst atoms := fun v => Term.var (v + 4)
 
 /-- The cross reader at rows `0` and `7`, its unknowns opened as `x₄` and `x₅`. -/
 def joinAt : Firing ℕ E extrusionProgram PUnit.unit :=
-  ⟨joinRule, Or.inr rfl, PUnit.unit, shiftFour, ⟨[], [0, 7], []⟩, []⟩
+  ⟨joinRule, ⟨some PUnit.unit, rfl⟩, PUnit.unit, shiftFour, ⟨[], [0, 7], []⟩, []⟩
 
 theorem ownRow_unknowns {v : ℕ} (inside : UnknownsOf ownRow.Mentions v) : v = 3 := by
   obtain ⟨t, mentioned, member⟩ := inside

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
-import Mettapedia.PLN.Evidence.EvidentialLedger
-import Mathlib.Data.Complex.Basic
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
+public import Mettapedia.PLN.Evidence.EvidentialLedger
+public import Mathlib.Data.Complex.Basic
 
 /-!
 # PLN evidence as a resolution algebra: the layered lock-in
@@ -54,6 +56,9 @@ exactly for pairwise-disjoint evidence stamps.
 The `CommSemiring` instance lives here (a leaf module) pending adoption into
 the core evidence module, so no existing typeclass resolution changes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
 

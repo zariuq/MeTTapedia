@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Rho operational constructors over semantic binding clones
@@ -11,6 +13,9 @@ payload into a process in the name-extended context. Rule shapes retain that
 context and the recursive premise address. The canonical hash-bag language
 still needs a separate comparison to this intrinsic presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -329,11 +334,11 @@ theorem map_parCong_premise (h : FreeBindingClone.Hom A B)
 
 /-! ## The authored communication schema in the raw term model -/
 
-private abbrev raw := BindingCloneAlgebra.terms sig
+abbrev raw := BindingCloneAlgebra.terms sig
 
 /-- Place a source metavariable body under the input's ambient context while
 retaining its one dependency on the newly bound name. -/
-private def boundNameRen : Ren sig [Srt.nm] (.nm :: G) :=
+def boundNameRen : Ren sig [Srt.nm] (.nm :: G) :=
   fun (sort : Srt) (index : Var [Srt.nm] sort) =>
     match index with
     | .zero => (Var.zero : Var (Srt.nm :: G) Srt.nm)
@@ -453,7 +458,7 @@ theorem source_equation_model_drop_shape :
     (FreeBindingClone.interpretHom
       (FreeBindingEquationModel.presented rhoSourceE).algebra) shape⟩
 
-private def openUnquote : Proc raw (.nm :: G) :=
+def openUnquote : Proc raw (.nm :: G) :=
   Term.op Op.drp (.cons (.var .zero) .nil)
 
 /-- The schema instantiated with the continuation that uses its bound name

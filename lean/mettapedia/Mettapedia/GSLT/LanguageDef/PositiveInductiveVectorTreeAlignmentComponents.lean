@@ -1,6 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProducerChecks
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProducerChecks
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProducerChecks
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Actual Vector-tree alignment gates
 
@@ -8,6 +16,9 @@ The bounded normalization and non-reflexive alignment retain original target
 formation, universe and cumulative policies, and conversion-code validation.
 The endpoint acceptance of the complete branch bundle is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.KernelFlipInvolution
+module
+
+public import Mettapedia.Computability.PNP.KernelFlipInvolution
 
 /-!
 # PNP v13 real rung one: admissible linear public surface
@@ -12,6 +14,8 @@ spare coordinate.
 
 The hard adaptive row-observer counting theorem is not asserted here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

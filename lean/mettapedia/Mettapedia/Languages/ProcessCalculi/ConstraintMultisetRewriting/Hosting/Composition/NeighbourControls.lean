@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.AlongRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.AlongRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Controls
 
 /-!
 # A neighbour's rules in both directions: the instance, and the control that meets one direction only
@@ -27,6 +29,9 @@ So the condition of the reflected direction does not keep the moves of the hoste
 further clause is what does.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -52,7 +57,7 @@ theorem spawn_made_quiet {w : HostState S}
       ({spawnRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) w.frame)
     (admitted : f.Admits (Interface.Frames.contextual S) w) :
     NeverReads (IsEquationRow N) (f.result (Interface.Frames.contextual S) w) f.selection.made.toFinset := by
-  have rule : f.rule = spawnRule N := f.member
+  have rule : f.rule = spawnRule N := RuleSyntax.Program.mem_singleton.mp f.member
   obtain ⟨rl, member, ext, opening, selection, seen⟩ := f
   simp only at rule
   subst rule
@@ -92,7 +97,7 @@ apart from the hosted rows, and the row it makes never reads as an alternative's
 theorem spawnEqn_disciplined :
     Disciplined N P ({spawnEqnRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) := by
   intro n b w a others f beside _ admitted
-  have rule : f.rule = spawnEqnRule N := f.member
+  have rule : f.rule = spawnEqnRule N := RuleSyntax.Program.mem_singleton.mp f.member
   obtain ⟨rl, member, ext, opening, selection, seen⟩ := f
   simp only at rule
   subst rule
@@ -134,10 +139,11 @@ theorem spawnEqn_not_both_ways (q : Comp κ Γ star D.Ty)
   intro both
   let f : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations S)
       ({spawnEqnRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) (start N P q).frame :=
-    RuleSyntax.Contextual.canonical (F := (start N P q).frame) (spawnEqnRule N) (Set.mem_singleton _)
-      ⟨[], [], [freshId (start N P q)]⟩ []
+    RuleSyntax.Contextual.canonical (F := (start N P q).frame) (spawnEqnRule N)
+      (RuleSyntax.Program.singletonOccurrence _) ⟨[], [], [freshId (start N P q)]⟩ []
   have fresh : f.Fresh (Interface.Frames.contextual S) (start N P q) :=
-    RuleSyntax.Contextual.canonical_fresh (start N P q) (spawnEqnRule N) (Set.mem_singleton _) _ _
+    RuleSyntax.Contextual.canonical_fresh (start N P q) (spawnEqnRule N)
+      (RuleSyntax.Program.singletonOccurrence _) _ _
   obtain ⟨u, solved, _⟩ :=
     RuleSyntax.information_amalgamates (X := Interface.Frames.contextual S) f fresh rfl rfl
       (b := startFrame κ) (fun x => generator (startArity κ) x)
@@ -196,12 +202,13 @@ abbrev eqnNeighbour : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig) := {
 /-- The firing of the neighbour's rule at the start of the query `(g)`. -/
 def spawnFiring : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) eqnNeighbour
     (Hosting.start N P0 q).frame :=
-  RuleSyntax.Contextual.canonical (F := (Hosting.start N P0 q).frame) eqnMaker (Set.mem_singleton _)
-    ⟨[], [], [freshId (Hosting.start N P0 q)]⟩ []
+  RuleSyntax.Contextual.canonical (F := (Hosting.start N P0 q).frame) eqnMaker
+    (RuleSyntax.Program.singletonOccurrence _) ⟨[], [], [freshId (Hosting.start N P0 q)]⟩ []
 
 theorem spawnFiring_fresh :
     spawnFiring.Fresh (Interface.Frames.contextual MSig) (Hosting.start N P0 q) :=
-  RuleSyntax.Contextual.canonical_fresh (Hosting.start N P0 q) eqnMaker (Set.mem_singleton _) _ _
+  RuleSyntax.Contextual.canonical_fresh (Hosting.start N P0 q) eqnMaker
+    (RuleSyntax.Program.singletonOccurrence _) _ _
 
 theorem no_tell {B : Interface.Frames.Frame MSig} (h : Assignment (unknownArity (S := MSig) [] ()) B.arity) :
     (Interface.Frames.contextual MSig).Models h eqnMaker.body.tell := by
@@ -308,8 +315,8 @@ theorem switched_off (w' : HostState MSig) : ¬ Fires N P0 after w' :=
 /-- **Every firing of the union from such a state is the neighbour's and leaves the call switched
 off.** -/
 theorem blocked_step {w w' : HostState MSig} (blocked : Blocked w)
-    (fires : FiresIn (translate N P0 ∪ eqnNeighbour) w w') : Blocked w' := by
-  rcases (firesIn_union _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
+    (fires : FiresIn (translate N P0 + eqnNeighbour) w w') : Blocked w' := by
+  rcases (firesIn_add _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
   · exact absurd hosted (blocked_still blocked w')
   · obtain ⟨others, beside, quiet, matching⟩ := blocked
     obtain ⟨apart, made⟩ := spawnEqn_disciplined N (D := D) (P := P0) f beside quiet admitted
@@ -318,7 +325,7 @@ theorem blocked_step {w w' : HostState MSig} (blocked : Blocked w)
     intro noRow
     apply matching
     intro o inO B σ known x y readsA sameRow
-    have isRule : f.rule = eqnMaker := f.member
+    have isRule : f.rule = eqnMaker := RuleSyntax.Program.mem_singleton.mp f.member
     obtain ⟨rl, member, ext, opening, selection, seen⟩ := f
     simp only at isRule
     subst isRule
@@ -348,7 +355,7 @@ theorem blocked_step {w w' : HostState MSig} (blocked : Blocked w)
 /-- **From the state the neighbour's firing makes, no run of the union reaches a finished present
 row**: the hosted program never answers again. -/
 theorem never_answers {w : HostState MSig}
-    (run : Relation.ReflTransGen (FiresIn (translate N P0 ∪ eqnNeighbour)) after w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P0 + eqnNeighbour)) after w) :
     ∀ a ∈ w.present, ¬ StateFinished N w a := by
   have blocked : Blocked w := by
     induction run with

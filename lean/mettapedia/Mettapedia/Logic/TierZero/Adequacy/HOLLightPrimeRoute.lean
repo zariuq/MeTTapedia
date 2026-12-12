@@ -1,15 +1,20 @@
-import Mettapedia.Logic.HOL.Embedding.ContextualSimpleSlice
-import Mettapedia.TypeTheory.BubbleBetaTyping
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
-import Mettapedia.Languages.HOLLight.ExportReplay
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
-import Mettapedia.Languages.HOLLight.FirstOrder.Encoding
-import Mettapedia.GSLT.LanguageDef.GSLTILSyntax
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ContextualSimpleSlice
+public import Mettapedia.TypeTheory.BubbleBetaTyping
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
+public import Mettapedia.Languages.HOLLight.FirstOrder.Encoding
+public import Mettapedia.GSLT.LanguageDef.GSLTILSyntax
 
 /-! A forward GSLT-IL route from a registered HOL Light signature to the simple
 slice of the dependent core. The source kernel checks the entire proof graph
 in the selected theory. The target contains the translated sequent and the
 original claim and receipt. Only the former is interpreted as target syntax. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -167,10 +172,10 @@ theorem lower_substituteBound (σ : Nat → DBTerm) (t : DBTerm) :
 
 /-- A closed, self-delimiting payload in a MeTTaIL command. The codec retains
 typed free names, primitive declarations, proof parents, root and origins. -/
-private def atom {α} (codec : Codec α) (v : α) : Pattern :=
+def atom {α} (codec : Codec α) (v : α) : Pattern :=
   .apply (Binary.Text.render (Binary.encodeWith codec v)) []
 
-private def readAtom {α} (codec : Codec α) : Pattern → Option α
+def readAtom {α} (codec : Codec α) : Pattern → Option α
   | .apply text [] => (Binary.Text.parse text).bind (Binary.canonicalDecodeWith codec)
   | _ => none
 
@@ -209,7 +214,7 @@ open DefinitionAdapters ProofExecution
 
 /-- Signature and axiom policy come from the receiving service. The sender
 can propose a graph and a conclusion, but cannot install a declaration. -/
-private def commands (ctx : TheoryContext) (cert : ProofSystem.Certificate) : List Registered.Command :=
+def commands (ctx : TheoryContext) (cert : ProofSystem.Certificate) : List Registered.Command :=
   cert.1.map fun n => .proof n (ExportReplay.instanceCertificates ctx.signature)
 
 def root? (ctx : TheoryContext) (policy : AxiomPolicy) [DecidablePred policy]
@@ -255,7 +260,7 @@ def termImage (Γ : List Ty) (t : DBTerm) (a : Ty) : Pattern :=
   .apply "Prime.term" [.apply "context" (Γ.map (fun ty => expression (tyToExpr ty.toHOL))),
     expression (tyToExpr a.toHOL), expression (lower t)]
 
-private abbrev formed (ctx : TheoryContext) :=
+abbrev formed (ctx : TheoryContext) :=
   SignatureFormation.annotationsFormedB ctx.signature (ExportReplay.instanceCertificates ctx.signature)
 
 def termType? (ctx : TheoryContext) (Γ : List Ty) (t : DBTerm) : Option Ty := do
@@ -442,7 +447,7 @@ theorem returned_iff (registry : Registry) {source : Pattern} {a : Authority}
   rw [execute_registered registry found, cross_request]
   split <;> simp_all [atPattern, viaPattern]
 
-private def inspectReceipt : Pattern → Option (Pattern × Theorem × ProofSystem.Certificate)
+def inspectReceipt : Pattern → Option (Pattern × Theorem × ProofSystem.Certificate)
   | .apply "Prime.import" [_, .apply "HOLLight.receipt" [source, .apply "HOLLight.request" [f, g]]] =>
     return (source, ← readAtom theoremCodec f, ← readAtom ProofDataEncoding.certificateCodec g)
   | _ => none

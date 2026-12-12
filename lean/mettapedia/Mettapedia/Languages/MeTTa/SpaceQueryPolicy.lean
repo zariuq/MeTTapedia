@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
 
 /-!
 # Queries over annotated spaces: multiplicity policies, freezing, dictionaries
@@ -43,6 +45,9 @@ one atom does.
   (`keyFilter_add`). A key that the matcher does not respect loses answers
   (`Controls.unsound_key_loses_answers`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

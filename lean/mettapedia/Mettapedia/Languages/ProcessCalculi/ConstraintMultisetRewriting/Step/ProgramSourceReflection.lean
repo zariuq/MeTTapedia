@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramReflection
 
 /-!
 # A reflection query as a source construct
@@ -20,6 +22,9 @@ syntax. As a source construct it is a firing of the answer schema (take the thre
 * **Admission** (`reflect_valid_iff`): the reflection firing is admitted exactly when the plain
   answer firing is and the raw query holds at the firing's cut.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -123,17 +128,17 @@ theorem held_represents' : Represents held (collisionRows : Multiset Sx) 1 := by
     rcases List.mem_cons.mp (List.mem_toFinset.mp member) with rfl | member
     · show σ.applyTerm threadOcc.label =
         embed (if threadOcc = threadOcc then ev reflectE nil nil else ret quotedValue nil)
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact apply_embed σ _
     · rw [List.mem_singleton.mp member]
       show σ.applyTerm heldOcc'.label =
         embed (if heldOcc' = threadOcc then ev reflectE nil nil else ret quotedValue nil)
-      rw [if_neg (Ne.symm threadOcc_ne_heldOcc')]
+      rw [ite_eq_right (Ne.symm threadOcc_ne_heldOcc')]
       exact held_observed σ solved
   · change Multiset.map _ (([threadOcc, heldOcc'] : List Occ).toFinset).val = _
     rw [List.toFinset_val, List.Nodup.dedup (List.nodup_cons.mpr
       ⟨fun h => threadOcc_ne_heldOcc' (List.mem_singleton.mp h), List.nodup_singleton _⟩), Multiset.map_coe]
-    simp only [List.map_cons, List.map_nil, if_neg (Ne.symm threadOcc_ne_heldOcc'), ↓reduceIte]
+    simp only [List.map_cons, List.map_nil, ite_eq_right (Ne.symm threadOcc_ne_heldOcc'), ↓reduceIte]
     rfl
 
 /-- The no-firing at the thread occurrence. -/

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.DeFinettiKernelInterface
-import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiKernelInterface
+public import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
 
 /-!
 # Lightweight Limit-Cone Package for Categorical de Finetti
@@ -12,6 +14,8 @@ The package is intentionally proposition-level and reuses the existing
 mediator API (`KernelRepresentsLatentTheta` and associated existence-uniqueness
 theorems) as its semantic core.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

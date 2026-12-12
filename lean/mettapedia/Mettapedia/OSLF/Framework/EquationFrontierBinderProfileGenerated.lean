@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileExecution
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.MeTTaIL.ContextualBindingExtension
-import Mettapedia.OSLF.MeTTaIL.ScopedMatchingInversion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileExecution
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.ContextualBindingExtension
+public import Mettapedia.OSLF.MeTTaIL.ScopedMatchingInversion
 
 /-!
 # Generated presentation and alpha admission for the finite binder profile
@@ -16,6 +18,9 @@ erasure retains all binding indices, keys, constructor shapes and observations.
 The comparison below is with the authored equation and operational relations,
 not a definition of those relations from the finite executor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

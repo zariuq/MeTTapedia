@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Kernel
+module
+
+public import Mettapedia.Logic.TierZero.Kernel
 
 /-!
 # The dataflow kernel: any schedule, one verdict
@@ -19,6 +21,8 @@ dataflow kernel accepts exactly what the sequential kernel accepts.
   (`DAccepts`). `daccepts_iff_derivable`: some proof is accepted exactly for the derivable
   judgments, the same set as the sequential kernel's (`check_iff_derivable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

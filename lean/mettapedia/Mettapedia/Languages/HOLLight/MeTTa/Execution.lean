@@ -1,14 +1,16 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Lookup
-import Mettapedia.Languages.HOLLight.MeTTa.TermSubstitution
-import Mettapedia.Languages.HOLLight.MeTTa.TermInstantiation
-import Mettapedia.Languages.HOLLight.MeTTa.TermJudgment
-import Mettapedia.Languages.HOLLight.MeTTa.ContextLookup
-import Mettapedia.Languages.HOLLight.MeTTa.TypeFormation
-import Mettapedia.Languages.HOLLight.MeTTa.Initialization
-import Mettapedia.Languages.HOLLight.MeTTa.Equality
-import Mettapedia.Languages.HOLLight.MeTTa.TypeMatching
-import Mettapedia.Languages.HOLLight.MeTTa.TermReading
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Lookup
+public import Mettapedia.Languages.HOLLight.MeTTa.TermSubstitution
+public import Mettapedia.Languages.HOLLight.MeTTa.TermInstantiation
+public import Mettapedia.Languages.HOLLight.MeTTa.TermJudgment
+public import Mettapedia.Languages.HOLLight.MeTTa.ContextLookup
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeFormation
+public import Mettapedia.Languages.HOLLight.MeTTa.Initialization
+public import Mettapedia.Languages.HOLLight.MeTTa.Equality
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeMatching
+public import Mettapedia.Languages.HOLLight.MeTTa.TermReading
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
 
 /-!
 # Authored HOL operations in the existing generated MeTTa language
@@ -18,6 +20,9 @@ language, with its actual control and continuation rules. The resulting paths
 retain the complete store and the ordered answers. No HOL-checking primitive
 is added to the generated language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

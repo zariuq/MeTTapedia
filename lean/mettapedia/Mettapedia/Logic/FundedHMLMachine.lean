@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HMLStackComparison
-import Mettapedia.GSLT.Causality.OccurrenceHistory
+module
+
+public import Mettapedia.Logic.HMLStackComparison
+public import Mettapedia.GSLT.Causality.OccurrenceHistory
 
 /-!
 # Funded modal stack instructions and retained occurrence prefixes
@@ -13,6 +15,8 @@ The accounting unit is one successful instruction in this machine. Compilation,
 primitive environment implementations and physical elapsed time require their
 own accounts; they are not identified with this unit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
 
 /-! # Existing escape publications as an admitted-event observer
 
@@ -8,6 +10,8 @@ event and transports the previous public names before appending its publications
 and relations. Its update agrees with the existing escaping step. This does not
 assert transport laws for newly admitted events of a different profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

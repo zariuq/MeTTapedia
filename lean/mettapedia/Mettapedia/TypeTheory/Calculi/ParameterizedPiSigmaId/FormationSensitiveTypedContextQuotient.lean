@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedQuotient
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ContextualSubstitutionEquality
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedQuotient
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ContextualSubstitutionEquality
 
 /-!
 # Typed substitution quotient of formed contexts
@@ -14,6 +16,8 @@ raw conversion entails typed substitution equality. No converse is used.
 This constructs a base and displayed families; comprehension representability
 and a classifying universal property are separate properties.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

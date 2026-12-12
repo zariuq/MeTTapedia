@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.CellEffects
+module
+
+public import Mettapedia.Machines.TIsa.CellEffects
 
 /-!
 # Guarded instruction admission over storage-carrier rules
@@ -8,6 +10,8 @@ by its actual guard on the listed old/new words. Restricting carrier firings
 by that guard gives exactly the guarded resource profile, on arbitrary worlds.
 The unrestricted carrier deliberately permits incorrect arithmetic results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingSelectionProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternImages
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternProblems
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingSelectionProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternImages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternProblems
 
 /-!
 # Actual recovered bindings preserve the structural equation fragment
@@ -10,6 +12,8 @@ image therefore stays in the fragment, including all unselected declarations.
 Mapping the actual retained queue preserves its pattern property; no finite
 ambient roster or additional restriction on the term language is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

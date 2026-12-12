@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
 
 /-!
 # Renaming recursive assignment resolution
@@ -7,6 +9,9 @@ Assignment-key renaming commutes with recursive resolution when it fixes the
 stored values. The fuel and visited-variable list are transported explicitly;
 compound values may contain references to other assignments.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -136,7 +141,7 @@ theorem apply_keysRenamed
 
 namespace ResolutionCanary
 
-private def chain : Bindings :=
+def chain : Bindings :=
   { assignments := [("y", .symbol "A"),
       ("x", .expression [.symbol "f", .var "y"])], equalities := [] }
 
@@ -150,7 +155,7 @@ theorem expression_only_fuel_is_insufficient :
     chain.apply (.var "x") 2 = .var "x" := by
   decide +kernel
 
-private def cycle : Bindings :=
+def cycle : Bindings :=
   { assignments := [("x", .expression [.symbol "f", .var "x"])], equalities := [] }
 
 /-- Recursive resolution rejects a cyclic compound assignment. -/

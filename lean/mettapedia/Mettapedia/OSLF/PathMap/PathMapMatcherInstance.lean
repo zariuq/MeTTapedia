@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.CandidateArchitecture
-import Mettapedia.Languages.MeTTa.HE.Matching
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+module
+
+public import Mettapedia.OSLF.PathMap.CandidateArchitecture
+public import Mettapedia.Languages.MeTTa.HE.Matching
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
 
 /-!
 # PathMap Matcher Instance: Connecting HE matchAtoms to CandidateArchitecture
@@ -40,6 +42,9 @@ CandidateArchitecture then says:
 
 This file instantiates that abstract theorem with the real HE matcher.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.PathMapMatcherInstance
 

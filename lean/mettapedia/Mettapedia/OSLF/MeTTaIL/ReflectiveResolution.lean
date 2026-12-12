@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Perm.Basic
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCoherentSubstitution
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCoherentSubstitution
 
 /-!
 # Resolving quotations of drops: fiber closure and congruence
@@ -13,6 +15,8 @@ Two facts about `resolveQuotes`, the first stage of reflective substitution.
   The congruence is a parameter (`QuoteDropCongruence`); no particular
   relation is fixed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveResolution
 

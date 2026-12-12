@@ -1,5 +1,9 @@
-import Mettapedia.Machines.Cursor.ReaderOrderedMergeUpdates
-import Mettapedia.Machines.Cursor.ReaderOrderedMergeCursor
+module
+
+public import Mettapedia.Machines.Cursor.ReaderOrderedMergeUpdates
+public import Mettapedia.Machines.Cursor.ReaderOrderedMergeCursor
+-- Kernel evaluation of `retire` needs List.orderedInsert body from Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Sort
 
 /-!
 # Controls for stamped ordered readers and retirement transfer
@@ -8,6 +12,8 @@ The source stores are modified by the actual stamped add/remove operations.
 Negative mechanisms lose a retired occurrence, duplicate it across streams,
 forget priority ordering, adopt a later entry view, or replay a rejected prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

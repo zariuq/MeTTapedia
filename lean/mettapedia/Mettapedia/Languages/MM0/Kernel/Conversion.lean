@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.Unfolding
-import Mettapedia.Languages.MM0.Kernel.FreeVariables
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Unfolding
+public import Mettapedia.Languages.MM0.Kernel.FreeVariables
 
 /-!
 # Typed MM0 conversion and submitted conversion witnesses
@@ -16,6 +18,8 @@ proof search or a fixed recursion bound. Definition admission is separate;
 the result typing guard also refuses malformed bodies in an unadmitted
 definition environment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

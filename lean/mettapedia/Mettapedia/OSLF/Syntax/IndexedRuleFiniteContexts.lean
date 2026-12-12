@@ -1,10 +1,12 @@
-import Mettapedia.TypeTheory.IndexedPolynomialFree
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Shapes.Products
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
-import Mathlib.Data.Finite.Sum
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialFree
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Limits.Shapes.Products
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+public import Mathlib.Data.Finite.Sum
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Finite contexts of event generators for an indexed rule presentation
@@ -15,6 +17,8 @@ hole-filling operation, so it retains constructor occurrences and ordered
 recursive positions. This is the contextual syntactic category underlying
 the free operational theory at a fixed family of judgments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedEvidence
-import Mettapedia.TypeTheory.ContextualComputationKleisli
-import Mettapedia.GSLT.Dynamics.ContextualEffectValuation
+module
+
+public import Mettapedia.TypeTheory.DisplayedEvidence
+public import Mettapedia.TypeTheory.ContextualComputationKleisli
+public import Mettapedia.GSLT.Dynamics.ContextualEffectValuation
 
 /-!
 # Contextual computations carrying displayed exact evidence
@@ -20,6 +22,8 @@ and distinct evidence observations.  Thus effects do not make an
 evidence-sensitive observer gradual, and raw execution cannot reconstruct
 the displayed evidence layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

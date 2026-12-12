@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAlgebra.EquationalLogic
+module
+
+public import Mettapedia.UniversalAlgebra.EquationalLogic
 
 /-!
 # Replay witnesses for equational consequence
@@ -8,6 +10,8 @@ application has finite, directly checkable data.  This gives every equation
 system the same generic derivation-certificate format without attaching a
 semantic model to the checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

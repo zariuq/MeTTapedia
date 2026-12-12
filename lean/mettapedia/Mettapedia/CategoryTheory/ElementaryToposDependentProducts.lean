@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.ElementaryToposSliceExponentials
-import Mettapedia.CategoryTheory.OverPullbackFrobenius
-import Mathlib.CategoryTheory.LocallyCartesianClosed.Sections
-import Mathlib.CategoryTheory.LocallyCartesianClosed.ExponentiableMorphism
-import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposSliceExponentials
+public import Mettapedia.CategoryTheory.OverPullbackFrobenius
+public import Mathlib.CategoryTheory.LocallyCartesianClosed.Sections
+public import Mathlib.CategoryTheory.LocallyCartesianClosed.ExponentiableMorphism
+public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
 
 /-!
 # Dependent products in elementary topoi
@@ -13,6 +15,8 @@ in the earned cartesian closed slice supplies its right adjoint. Thus the
 dependent product requires no pre-existing local closedness or pullback
 right-adjoint capability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

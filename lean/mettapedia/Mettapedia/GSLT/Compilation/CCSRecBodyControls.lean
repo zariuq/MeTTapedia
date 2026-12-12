@@ -1,6 +1,14 @@
-import Mettapedia.GSLT.Compilation.AuthoredProcessCorrespondence
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
-import Mettapedia.Languages.ProcessCalculi.CCS.RecursiveSteps
+module
+
+public import Mettapedia.GSLT.Compilation.AuthoredProcessCorrespondence
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public import Mettapedia.Languages.ProcessCalculi.CCS.RecursiveSteps
+public meta import Mettapedia.GSLT.Compilation.AuthoredProcessCorrespondence
+public meta import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public meta import Mettapedia.Languages.ProcessCalculi.CCS.RecursiveSteps
+-- the kernel decision that reads the CCSRec module (`emitted`) renders row indices with
+-- Nat.repr, which is not exposed upstream
+import all Init.Data.Repr
 
 /-! # A recursive CCS call through the authored compiler entry
 
@@ -8,6 +16,8 @@ The sole guarded definition is A₀() = τ.A₁(). Looking up A₀ returns
 that body, while looking up A₁ or consulting an empty definition list
 returns no body. The query below observes the single CallTau move.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
@@ -30,7 +40,8 @@ open Uniform.TypedCorrespondenceModules (procSort)
 
 def start := Recursive.call 0 []
 def continuation := Recursive.call 1 []
-private def definition : Recursive.Definition := ⟨0,[tau continuation]⟩
+protected def definition : Recursive.Definition := ⟨0,[tau continuation]⟩
+open Mettapedia.GSLT.Compilation.CCSRecBodyControls (definition)
 def definitions := [definition]
 def provider := Recursive.definitionsEnv definitions
 

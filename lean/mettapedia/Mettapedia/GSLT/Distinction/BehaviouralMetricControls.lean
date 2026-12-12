@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Distinction.BehaviouralMetric
-import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Distinction.BehaviouralMetric
+public import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Controls for the behavioural distance
@@ -21,6 +23,8 @@ import Mettapedia.GSLT.Core.NonFactorization
   (`threshold_not_transitive`). With readings `0`, `2/5`, `4/5` and no steps,
   the pairs at distance at most `1/2` do not form a transitive relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixModels
 
 /-!
 # Explicit common extensions for unused contextual declarations
@@ -8,6 +10,8 @@ unused names to a matching witness keeps its original target declaration
 family and gives the new names a separate summand. The assignment squares
 are proved from the existing reindexing and capture transport operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

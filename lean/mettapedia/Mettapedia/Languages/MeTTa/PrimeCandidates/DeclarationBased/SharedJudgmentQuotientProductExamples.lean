@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentQuotientProducts
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentQuotientProducts
 
 /-!
 # A dependent shared-quotient product workload
@@ -12,6 +14,9 @@ component of a dependent pair whose two projections use those same clauses.
 This is a connected constructor workload, not a full shared model or a
 claim that arbitrary failed proof submissions make their propositions false.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedModels
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelPredicates
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedModels
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelPredicates
 
 /-!
 # Actual unit and weak-map quantifier extension
@@ -11,6 +13,9 @@ the quantified target model. Its earned local predicate interpretation and
 the original proposition isomorphism give the complete extended weak map.
 Restriction recovers the supplied full base functor, including every arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

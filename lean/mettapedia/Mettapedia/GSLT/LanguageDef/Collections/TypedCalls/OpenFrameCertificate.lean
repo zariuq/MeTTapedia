@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameSourceAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameSourceAdmission
 
 /-!
 # Executable source certificates for open captured frames
@@ -15,6 +17,9 @@ where the separate return-position scan can recognize their tail syntax.
 The native contract analyzer uses a different fact representation; its
 correspondence and hidden resource support remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

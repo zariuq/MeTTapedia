@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-! Intersections of supported vocabularies preserve code support, including
 the helper operations introduced by native control forms. These laws concern
 the code representation; program agreement and execution transport are
 separate consumers. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

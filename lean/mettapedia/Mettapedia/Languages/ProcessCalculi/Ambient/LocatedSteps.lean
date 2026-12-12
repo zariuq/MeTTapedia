@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Presentations
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Presentations
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
 
 /-!
 # Steps of the located calculus
@@ -18,6 +20,9 @@ from `RestrictionBlocks.GuardedSums`, encoding the located flat presentation of 
 Ambients with communication (Cardelli & Gordon 2000, *Mobile Ambients*, Theoretical Computer Science 240(1):177–213;
 Meredith & Stay 2020–2023).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -102,10 +107,11 @@ end LocRedex
 /-! ## Communication -/
 
 /-- **A located communication**: an input of a name, or of a capability term when `capability`, at `place`, binding a
-variable in `body`, receives the message of an output at `place`. -/
+variable in `body` (under the display name `binder`), receives the message of an output at `place`. -/
 structure LocComm where
   capability : Bool
   place : Pattern
+  binder : Option String
   body : Pattern
   message : Pattern
 
@@ -121,7 +127,7 @@ def outputLabel (capability : Bool) : String := if capability then "LOutCap" els
 def sort (capability : Bool) : String := if capability then "Cap" else "Name"
 
 /-- The input. -/
-def input (comm : LocComm) : Pattern := .apply (inputLabel comm.capability) [comm.place, .lambda none comm.body]
+def input (comm : LocComm) : Pattern := .apply (inputLabel comm.capability) [comm.place, .lambda comm.binder comm.body]
 
 /-- The output. -/
 def output (comm : LocComm) : Pattern := .apply (outputLabel comm.capability) [comm.place, comm.message]
@@ -134,7 +140,8 @@ def result (comm : LocComm) : List Pattern := [instantiateBVar comm.message comm
 
 /-- Renaming a communication's variables. -/
 def relabel (relabel : Nat → Nat) (comm : LocComm) : LocComm :=
-  ⟨comm.capability, rename relabel comm.place, rename (liftIndex 1 relabel) comm.body, rename relabel comm.message⟩
+  ⟨comm.capability, rename relabel comm.place, comm.binder, rename (liftIndex 1 relabel) comm.body,
+    rename relabel comm.message⟩
 
 theorem parts_relabel (relabel : Nat → Nat) (comm : LocComm) :
     (comm.relabel relabel).parts = comm.parts.map (rename relabel) := by
@@ -727,13 +734,13 @@ theorem outputLabel_ne_restrict (capability : Bool) : outputLabel capability ≠
 /-- **A typed located input**: its place a name, its body a process binding a variable of the sort it receives. -/
 theorem input_inv {bound : List TypeExpr} {capability : Bool} {place second : Pattern}
     (typed : HasType locatedCalc free bound (.apply (inputLabel capability) [place, second]) procType) :
-    HasType locatedCalc free bound place nameType ∧ ∃ body, second = .lambda none body ∧
+    HasType locatedCalc free bound place nameType ∧ ∃ binder body, second = .lambda binder body ∧
       HasType locatedCalc free (.base (sort capability) :: bound) body procType := by
   obtain ⟨placeTyped, inputCase | outputCase⟩ := pair_inv typed
-  · obtain ⟨sort', body, listed, rfl, bodyTyped⟩ := inputCase
+  · obtain ⟨sort', binder, body, listed, rfl, bodyTyped⟩ := inputCase
     have same : sort' = sort capability := by cases capability <;> simpa [inputLabel, sort] using listed
     subst same
-    exact ⟨placeTyped, body, rfl, bodyTyped⟩
+    exact ⟨placeTyped, binder, body, rfl, bodyTyped⟩
   · obtain ⟨_, listed, -⟩ := outputCase
     cases capability <;> simp [inputLabel] at listed
 
@@ -743,7 +750,7 @@ theorem output_inv {bound : List TypeExpr} {capability : Bool} {place message : 
     HasType locatedCalc free bound place nameType ∧
       HasType locatedCalc free bound message (.base (sort capability)) := by
   obtain ⟨placeTyped, inputCase | outputCase⟩ := pair_inv typed
-  · obtain ⟨_, _, listed, -, -⟩ := inputCase
+  · obtain ⟨_, _, _, listed, -, -⟩ := inputCase
     cases capability <;> simp [outputLabel] at listed
   · obtain ⟨sort', listed, messageTyped⟩ := outputCase
     have same : sort' = sort capability := by cases capability <;> simpa [outputLabel, sort] using listed
@@ -763,13 +770,14 @@ theorem result_members {bound : List TypeExpr} (comm : LocComm)
     (members : Members locatedCalc locatedBlock free bound comm.parts) :
     Members locatedCalc locatedBlock free bound comm.result := by
   have inputTyped : HasType locatedCalc free bound
-      (.apply (inputLabel comm.capability) [comm.place, .lambda none comm.body]) procType :=
+      (.apply (inputLabel comm.capability) [comm.place, .lambda comm.binder comm.body]) procType :=
     members _ (by simp [parts, input])
   have outputTyped : HasType locatedCalc free bound
       (.apply (outputLabel comm.capability) [comm.place, comm.message]) procType :=
     members _ (by simp [parts, output])
-  obtain ⟨-, body, same, bodyTyped⟩ := input_inv inputTyped
-  simp only [Pattern.lambda.injEq, true_and] at same
+  obtain ⟨-, binder, body, same, bodyTyped⟩ := input_inv inputTyped
+  simp only [Pattern.lambda.injEq] at same
+  obtain ⟨-, same⟩ := same
   subst same
   have messageTyped := (output_inv outputTyped).2
   intro element member
@@ -793,7 +801,8 @@ theorem freeIn_result (comm : LocComm) {index : Nat} {element : Pattern} (member
   rw [result, List.mem_singleton] at member
   subst member
   rcases freeIn_instantiate free with inBody | inMessage
-  · exact ⟨comm.input, by simp [parts], freeIn_apply.mpr ⟨.lambda none comm.body, by simp, freeIn_lambda.mpr inBody⟩⟩
+  · exact ⟨comm.input, by simp [parts],
+      freeIn_apply.mpr ⟨.lambda comm.binder comm.body, by simp [input], freeIn_lambda.mpr inBody⟩⟩
   · exact ⟨comm.output, by simp [parts], freeIn_apply.mpr ⟨comm.message, by simp, inMessage⟩⟩
 
 /-- **Components read alike to the canonical forms of a communication's parts are a communication**, its body
@@ -807,25 +816,26 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (comm :
       shown comm.parts) :
     ∃ comm' : LocComm, comm'.parts = shown ∧
       List.Forall₂ (EquationEquiv (engineBasePremises RelationEnv.empty) locatedCalc) comm'.result comm.result := by
-  obtain ⟨capability, place, body, message⟩ := comm
+  obtain ⟨capability, place, binder, body, message⟩ := comm
   simp only [parts, input, output] at partsMembers partsObjects related
   cases related with | cons inputAlike rest =>
   cases rest with | cons outputAlike last =>
   cases last
   rename_i inputShown outputShown
-  have inputTyped := partsMembers (.apply (inputLabel capability) [place, .lambda none body]) (by simp)
+  have inputTyped := partsMembers (.apply (inputLabel capability) [place, .lambda binder body]) (by simp)
   have outputTyped := partsMembers (.apply (outputLabel capability) [place, message]) (by simp)
-  have inputObject := partsObjects (.apply (inputLabel capability) [place, .lambda none body]) (by simp)
+  have inputObject := partsObjects (.apply (inputLabel capability) [place, .lambda binder body]) (by simp)
   have outputObject := partsObjects (.apply (outputLabel capability) [place, message]) (by simp)
   simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at inputObject outputObject
-  obtain ⟨placeTyped, body₀, same, bodyTyped⟩ := input_inv inputTyped
-  simp only [Pattern.lambda.injEq, true_and] at same
+  obtain ⟨placeTyped, binder₀, body₀, same, bodyTyped⟩ := input_inv inputTyped
+  simp only [Pattern.lambda.injEq] at same
+  obtain ⟨-, same⟩ := same
   subst same
   have messageTyped := (output_inv outputTyped).2
   have placeVar := name_variable placeTyped inputObject.1
   have messageIs := message_of_typed messageTyped outputObject.2
-  have inputCanon : canonR locatedRepBlock (.apply (inputLabel capability) [place, .lambda none body]) =
-      .apply (inputLabel capability) [place, .lambda none (canonR locatedRepBlock body)] := by
+  have inputCanon : canonR locatedRepBlock (.apply (inputLabel capability) [place, .lambda binder body]) =
+      .apply (inputLabel capability) [place, .lambda binder (canonR locatedRepBlock body)] := by
     rw [canonR, canonP_input (inputLabel_mem capability) placeVar inputObject.2]; rfl
   have inputRead := recanon_eq_of_alike inputAlike
   rw [inputCanon, recanon_input (inputLabel_mem capability) placeVar] at inputRead
@@ -833,11 +843,12 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (comm :
   have inputShownObject := shownObjects inputShown (by simp)
   obtain ⟨first', second', rfl, firstIs, secondIs⟩ :=
     shown_pair inputShownTyped (inputLabel_ne_restrict capability) inputRead
-  obtain ⟨firstTyped, body', rfl, body'Typed⟩ := input_inv inputShownTyped
+  obtain ⟨firstTyped, binder', body', rfl, body'Typed⟩ := input_inv inputShownTyped
   simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at inputShownObject
   rw [canonArgument_variable (name_variable firstTyped inputShownObject.1)] at firstIs
   subst first'
-  simp only [canonArgument, Pattern.lambda.injEq, true_and] at secondIs
+  simp only [canonArgument, Pattern.lambda.injEq] at secondIs
+  obtain ⟨rfl, secondIs⟩ := secondIs
   have outputCanon : canonR locatedRepBlock (.apply (outputLabel capability) [place, message]) =
       .apply (outputLabel capability) [place, message] := by
     rw [canonR, canonP_output (outputLabel_mem capability) placeVar messageIs]; rfl
@@ -853,7 +864,7 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (comm :
   subst first''
   rw [canonArgument_message (message_of_typed message'Typed outputShownObject.2)] at messageIs'
   subst message'
-  refine ⟨⟨capability, place, body', message⟩, rfl, ?_⟩
+  refine ⟨⟨capability, place, _, body', message⟩, rfl, ?_⟩
   have chain := canonicalOf_canonR_equivalent (block := locatedRepBlock) (context.cons (sort capability))
     body'Typed bodyTyped secondIs
   exact .cons (sortedEquiv_instantiate_replication (block := locatedRepBlock) context message'Typed outputShownObject.2

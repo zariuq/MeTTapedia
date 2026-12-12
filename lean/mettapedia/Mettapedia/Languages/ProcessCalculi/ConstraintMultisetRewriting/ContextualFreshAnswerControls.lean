@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshAnswer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshAnswer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
 
 /-!
 # A fresh contextual answer fires an ordinary occurrence step
@@ -10,6 +12,8 @@ occurrence keeps its contextual declaration, and a fresh output has its own
 occurrence identity. The retained principal interface includes that frame.
 A guard on the unrelated frame value is not justified by solving the pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

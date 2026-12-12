@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # A public copy of a theorem value does not grant publication rights
@@ -9,6 +11,9 @@ valid producer cannot publish at the protected occurrence. A two-actor run
 interleaves that public write with the installed kernel rule. Every protected
 value then has provenance from the original hypotheses and kernel rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

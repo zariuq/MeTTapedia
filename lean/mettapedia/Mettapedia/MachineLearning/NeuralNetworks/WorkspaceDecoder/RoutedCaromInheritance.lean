@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromStability
 
 /-!
 # Routed CAROM: convex step closure and legal-action inheritance
@@ -13,6 +15,9 @@ workspace steps while retaining the sealed checker-owned action support.
 Consequently routing may change scores and search order, but cannot add an
 illegal action, change accepted-language semantics, or remove in-budget recall.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

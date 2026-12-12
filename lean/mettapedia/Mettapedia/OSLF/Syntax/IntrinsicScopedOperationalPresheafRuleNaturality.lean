@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleFirings
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleStagePoints
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleFirings
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleStagePoints
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
 
 /-!
 # Actual rule firings commute with every generalized stage map
@@ -9,6 +11,9 @@ All contextual bodies and individual bound premise functions are retained under
 restaging. The resulting natural rule function agrees with precomposition by
 the original ordinary-context and stage map at every clone context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

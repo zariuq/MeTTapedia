@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.OSLF.Framework.CarrierUniverseSignature
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.OSLF.Framework.CarrierUniverseSignature
 
 /-!
 # A complete single-rely contextual modal calculus
@@ -20,6 +22,9 @@ unchanged.
 This is the arity-one base case for the list-indexed occurrence generator. It
 does not claim that every displayed rewrite occurrence has one rely.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.SingleRelyContextualModalInference
 
@@ -124,16 +129,16 @@ def resultAt (resultBody parameter : Pattern) : Pattern :=
 def contextPlug (parameter focus : Pattern) : Pattern :=
   .apply contextPlugTerm.label [parameter, focus]
 
-private def gamma : ContextSchema := .hole "Gamma"
-private def delta : ContextSchema := .hole "Delta"
+def gamma : ContextSchema := .hole "Gamma"
+def delta : ContextSchema := .hole "Delta"
 
-private def ruleId (name : String) : RuleId := ⟨name⟩
+protected def ruleId (name : String) : RuleId := ⟨name⟩
 
 /-! ## Profile-sensitive rules -/
 
 /-- The carrier universe axiom is polymorphic in the two ambient contexts. -/
 def universeRule : ContextualInference.Rule where
-  id := ruleId "$oslf:single-rely:universe"
+  id := SingleRelyContextualModalInference.ruleId "$oslf:single-rely:universe"
   metavariables := [("Gamma", 0), ("Delta", 0)]
   premises := []
   conclusion :=
@@ -145,7 +150,7 @@ def universeRule : ContextualInference.Rule where
 result body under the rely parameter assumption. -/
 def formationRule (relySort resultSort : CarrierUniverseSignature.Code) :
     ContextualInference.Rule where
-  id := ruleId "$oslf:single-rely:formation"
+  id := SingleRelyContextualModalInference.ruleId "$oslf:single-rely:formation"
   metavariables :=
     [("Gamma", 0), ("Delta", 0), ("relyType", 0),
      ("resultBody", 1), ("parameter", 0)]
@@ -174,7 +179,7 @@ the fixed context, one authored step reaches a reduct inhabiting the dependent
 result family. -/
 def introductionRule (relySort resultSort : CarrierUniverseSignature.Code) :
     ContextualInference.Rule where
-  id := ruleId "$oslf:single-rely:introduction"
+  id := SingleRelyContextualModalInference.ruleId "$oslf:single-rely:introduction"
   metavariables :=
     [("Gamma", 0), ("Delta", 0), ("relyType", 0),
      ("resultBody", 1), ("parameter", 0), ("focus", 0),
@@ -217,7 +222,7 @@ typing evidence; the conclusion transfers that predicate to an inhabitant of
 the modal type. -/
 def eliminationRule (relySort resultSort : CarrierUniverseSignature.Code) :
     ContextualInference.Rule where
-  id := ruleId "$oslf:single-rely:elimination"
+  id := SingleRelyContextualModalInference.ruleId "$oslf:single-rely:elimination"
   metavariables :=
     [("Gamma", 0), ("Delta", 0), ("relyType", 0),
      ("resultBody", 1), ("parameter", 0), ("genericFocus", 0),
@@ -295,7 +300,7 @@ theorem definition_valid (relySort resultSort : CarrierUniverseSignature.Code) :
     simp [definition, profileExtension, signature, profiledRules,
       universeRule, formationRule, introductionRule, eliminationRule,
       lowerRule, lowerSequent, encodeContext, ContextSchema.prepend,
-      gamma, delta, ruleId, sortCode, variableClaim, typingClaim,
+      gamma, delta, SingleRelyContextualModalInference.ruleId, sortCode, variableClaim, typingClaim,
       reductionClaim, modalType, resultAt, contextPlug,
       universeTerms, termType, formulaType, contextType, modalTerm,
       contextPlugTerm, variableClaimTerm, typingClaimTerm,

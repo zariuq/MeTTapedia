@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.TrieLiteralSelection
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.GSLT.Parsing.TrieLiteralSelection
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Negative prefix observations for token-table evolution
@@ -13,6 +15,8 @@ This conservative reference reads beyond a trie's first missing edge. A
 compressed edge-walk certificate needs a separate proof. Symbols are generic;
 byte decoding, identifier fallback and source positions are adapter obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

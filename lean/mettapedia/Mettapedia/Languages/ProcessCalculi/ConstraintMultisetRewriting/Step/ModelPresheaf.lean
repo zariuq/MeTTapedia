@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelGuards
 
 /-!
 # Presheaf semantics of knowledge and asks
@@ -26,6 +28,8 @@ The solutions of a frame `a` are the morphisms out of it, `Hom a -`: the represe
   a guard at every solution equals forcing it at every solution. Disjunction of non-positive guards
   leaves the fragment; the controls are in `ModelControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.FirstHalf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.FirstHalf
 
 /-!
 # `encode` is not compositional at output or input in Gorla's sense
@@ -26,6 +28,9 @@ applied to it, which is Gorla's two-level form, and is not homomorphic on parall
 (`encodeRow_not_homomorphic`). So the translation that is homomorphic on `|` is not compositional at
 the prefixes, and the one built from a compositional translation of the prefixes is not homomorphic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -25,8 +25,13 @@ Correct implementation: 10 dimensions:
 - Cai, Goertzel et al., "OpenPsi: Realizing Dörner's 'Psi' Cognitive Model" (AGI 2011)
 -/
 
-import Mettapedia.CognitiveArchitecture.MetaMo.Main
-import Mettapedia.CognitiveArchitecture.OpenPsi.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Main
+public import Mettapedia.CognitiveArchitecture.OpenPsi.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.OpenPsi
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.IndexedFamilyModels
-import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
+module
+
+public import Mettapedia.Languages.HOLLight.IndexedFamilyModels
+public import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
 
 /-!
 # Admitted ordered container families in a received source model
@@ -10,6 +12,9 @@ algebra constructed from source replay and exact root readings. Every result
 index retains its guard, including empty fibers.
 Ordered finitarity is required separately from positivity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

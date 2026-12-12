@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MeetGroups
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FitControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MeetGroups
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FitControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Controls for the true meet, in the tree's tower
@@ -23,6 +26,9 @@ All stores are in the tree's cumulative tower, with the solver of meet groups at
   `U0`. The store is solvable and has no principal answer (the tree's `cross_no_principal`); it lies outside the
   fragment, the solver is stuck on it, and every run stops postponed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderScopeNoninterference
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtensionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderScopeNoninterference
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtensionControls
 
 /-!
 # A passed alias exposes its old caller component
@@ -9,6 +11,8 @@ mentions only y, yet restricts the possible values of x. New-equation support
 avoids x but the singleton component around x was not closed. This is a
 counterexample to textual-name isolation, not to scope-based sharing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

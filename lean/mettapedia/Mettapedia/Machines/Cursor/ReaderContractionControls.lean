@@ -1,8 +1,12 @@
-import Mettapedia.Machines.Cursor.ReaderContraction
+module
+
+public import Mettapedia.Machines.Cursor.ReaderContraction
 
 /-!
 # Contraction controls: complete captures, positions, rewind rights and costs
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

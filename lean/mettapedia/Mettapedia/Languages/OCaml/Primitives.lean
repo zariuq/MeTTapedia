@@ -1,12 +1,16 @@
-import Mettapedia.Languages.OCaml.Syntax
-import Mathlib.Tactic.NormNum
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Languages.OCaml.Syntax
+public import Mathlib.Tactic.NormNum
+public import Lean.Elab.Tactic.Omega
 
 /-! The pinned 64-bit OCaml profile has 63-bit signed integers. Division and
 remainder truncate toward zero; arithmetic wraps. Data comparison follows
 typed OCaml values, including constant-before-block variant ordering. A
 functional value encountered during comparison raises an ordinary fault.
 Malformed IR arguments are reported separately from language faults. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -37,13 +41,13 @@ theorem wrapInteger_fixed (value : Int) (low : -integerHalf ≤ value) (high : v
 theorem wrapInteger_idempotent (value : Int) : wrapInteger (wrapInteger value) = wrapInteger value :=
   wrapInteger_fixed _ (wrapInteger_bounds value).1 (wrapInteger_bounds value).2
 
-private def compareInt (left right : Int) : Ordering :=
+def compareInt (left right : Int) : Ordering :=
   if left < right then .lt else if left = right then .eq else .gt
 
-private def compareNat (left right : Nat) : Ordering :=
+def compareNat (left right : Nat) : Ordering :=
   if left < right then .lt else if left = right then .eq else .gt
 
-private def compareBytes : List UInt8 → List UInt8 → Ordering
+def compareBytes : List UInt8 → List UInt8 → Ordering
   | [], [] => .eq
   | [], _ :: _ => .lt
   | _ :: _, [] => .gt

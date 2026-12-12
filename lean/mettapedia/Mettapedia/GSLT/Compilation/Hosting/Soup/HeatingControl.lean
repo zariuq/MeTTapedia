@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Necessity
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Necessity
 
 /-!
 # Heating whose made members are not determined
@@ -17,6 +19,9 @@ A control for the condition `heat_determined` of admissible presentations, for t
   (`Presentation.Admissible.reading_correspondence`).
 * Not shown here: that no weak correspondence at all relates the bag to its initial state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -116,7 +121,7 @@ theorem heatUnlike_others : (∀ s : sig.Srt, Nonempty (ClosedTerm sig s)) ∧
 
 /-- The firing of heating at the initial state of the bag of `c` then `e`, making the occurrences `1` and `2`. -/
 noncomputable abbrev heating : SoupFiring (compile heatUnlike) (initialState former bagCE) :=
-  reactionFiring former (initialState former bagCE) former.heat heatUnlike.heat_mem [0] [1, 2]
+  reactionFiring former (initialState former bagCE) former.heat heatUnlike.heatSite [0] [1, 2]
 
 /-- The state it reaches. -/
 noncomputable abbrev heated : SoupState sig :=
@@ -140,7 +145,7 @@ theorem heatUnlike_matched (g₀ : Grounding sig (initialState former bagCE).fra
 /-- The firing is admitted. -/
 theorem heatUnlike_admits : heating.Admits (knowledgeOf heatUnlike.similarity) (initialState former bagCE) := by
   obtain ⟨g₀, known⟩ := (heatUnlike.initial_reads bagCE).solvable
-  exact reactionFiring_admits heatUnlike.similarity former former.heat heatUnlike.heat_mem known
+  exact reactionFiring_admits heatUnlike.similarity former former.heat heatUnlike.heatSite known
     (former.heatGrounding cT (former.consT eT former.nilT)) (List.nodup_singleton 0)
     (fun o inside => by
       obtain rfl : o = 0 := List.mem_singleton.mp inside
@@ -158,9 +163,9 @@ theorem heatUnlike_first (a : ClosedTerm sig former.proc) (l : ClosedTerm sig fo
     {value : ℕ → ClosedTerm sig former.proc} (reads : heatUnlike.Reads heated value) :
     heatUnlike.Similar a (value 1) := by
   obtain ⟨g₀, known⟩ := (heatUnlike.initial_reads bagCE).solvable
-  have solved := reactionFiring_solves heatUnlike.similarity former former.heat heatUnlike.heat_mem known
+  have solved := reactionFiring_solves heatUnlike.similarity former former.heat heatUnlike.heatSite known
     (former.heatGrounding a l) [1, 2] (heatUnlike_matched g₀ a l similar)
-  have labels := (reactionFiring_labels heatUnlike.similarity former former.heat heatUnlike.heat_mem g₀
+  have labels := (reactionFiring_labels heatUnlike.similarity former former.heat heatUnlike.heatSite g₀
     (former.heatGrounding a l) heatUnlike_admits.1).2
   have made : former.heat.make.map (fun u => former.obs (instantiate (former.heatGrounding a l) u)) =
       [former.obs a, former.obs (former.bagT l)] := by

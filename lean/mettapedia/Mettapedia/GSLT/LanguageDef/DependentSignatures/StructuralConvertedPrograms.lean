@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
 
 /-! # Fixed dependent root programs at a requested display
 
@@ -7,6 +9,9 @@ unknown occurs in the input and the output. A receipt checks conversion
 from the rule's principal type to that requested display; the condition
 returns only argument transports needed by the structural result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +27,7 @@ open RuleSyntax.Presentation.Schematic (inst inst_congr)
 open RuleSyntax.ComputedConditions
 open StructuralOpenGuards (schema ready needed table match_iff inst_eq_of_same_fields)
 open StructuralOpenPrograms (lowerAt transport inst_lower)
-private abbrev Row := RuleSyntax.Presentation.Schematic.Tm
+abbrev Row := RuleSyntax.Presentation.Schematic.Tm
 
 /-- The fresh tag number depends only on the two lowered templates. -/
 def tag (l r : Row) := (l.freeVars ∪ r.freeVars).sup id + 1
@@ -34,8 +39,8 @@ theorem tag_fresh (l r : Row) : tag l r ∉ l.freeVars ∧ tag l r ∉ r.freeVar
     exact (Nat.not_succ_le_self _) upper
   exact ⟨fun h => absent (Finset.mem_union_left _ h),fun h => absent (Finset.mem_union_right _ h)⟩
 
-private def subject (l r : Row) := appTerm (.var (tag l r)) l
-private def result (l r : Row) := appTerm (.var (tag l r)) r
+def subject (l r : Row) := appTerm (.var (tag l r)) l
+def result (l r : Row) := appTerm (.var (tag l r)) r
 
 /-- The returned transport table never contains the display itself:
 the left row already binds that field. -/
@@ -43,7 +48,7 @@ theorem tag_not_requested (l r : Row) : tag l r ∉ needed (subject l r) (result
   simp [needed,subject,Compilation.RootRewritesOnTheStep.unknowns_appTerm,RuleSyntax.Machines.unknowns]
 
 /-- Extend the slot/depth assignment with the requested encoded type. -/
-private def tagged (l r : Row) (sort : Expr) (assignment : Nat → Expr) (x : Nat) : Expr :=
+def tagged (l r : Row) (sort : Expr) (assignment : Nat → Expr) (x : Nat) : Expr :=
   if x = tag l r then sort else assignment x
 
 private theorem tagged_lhs (l r : Row) (sort : Expr) (θ : Nat → Expr) :
@@ -67,15 +72,15 @@ variable (scalars : PatternCodec.ScalarCodecs) (D : StructuralConversionCode.Roo
 variable (P : List (Schema H)) (Γ : Ctx H n)
 abbrev wire := InferredRootPrograms.typedEncoding (Hosting.termEncoding codec n scalars)
 
-private abbrev lpat (s : Schema H) := lowerAt codec scalars 0 s.left
-private abbrev rpat (s : Schema H) := lowerAt codec scalars 0 s.right
-private abbrev lhs (s : Schema H) := subject (lpat codec scalars s) (rpat codec scalars s)
-private abbrev rhs (s : Schema H) := result (lpat codec scalars s) (rpat codec scalars s)
+abbrev lpat (s : Schema H) := lowerAt codec scalars 0 s.left
+abbrev rpat (s : Schema H) := lowerAt codec scalars 0 s.right
+abbrev lhs (s : Schema H) := subject (lpat codec scalars s) (rpat codec scalars s)
+abbrev rhs (s : Schema H) := result (lpat codec scalars s) (rpat codec scalars s)
 
 def emitted := (List.finRange P.length).map fun (i : Fin P.length) =>
   schema i (lhs codec scalars P[i]) (rhs codec scalars P[i])
 
-private abbrev θfor (c : Receipts.Instance D P Γ) (a : Tm H n) :=
+abbrev θfor (c : Receipts.Instance D P Γ) (a : Tm H n) :=
   tagged (lpat codec scalars P[c.index]) (rpat codec scalars P[c.index])
     ((Hosting.termEncoding codec n scalars).store a) (transport codec scalars c.assignment)
 
@@ -106,7 +111,7 @@ theorem endpoints_iff (a s t : Tm H n) (c : Receipts.Instance D P Γ) :
   change (if accepts D P Γ a c then some _ else none) = some _ ↔ _
   cases ok : accepts D P Γ a c <;> simp
 
-private def answer (a : Tm H n) (c : Receipts.Instance D P Γ) : Expr :=
+def answer (a : Tm H n) (c : Receipts.Instance D P Γ) : Expr :=
   inst (θfor codec scalars D P Γ c a) (table (needed (lhs codec scalars P[c.index]) (rhs codec scalars P[c.index])))
 
 /-- The supplied receipt chooses an assignment but may authorize only

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryExtension
 
 /-!
 # Scalar array contents are separate from root record contents
@@ -7,6 +9,8 @@ Replacing a record cell preserves scalar views whose addresses have no field
 path. Each scalar decoder must actually reject records. A borrowed view into a
 record field does not meet the address premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

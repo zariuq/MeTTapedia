@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Restricting perfect matchings to invariant subsets
@@ -8,6 +10,8 @@ subset and to its complement. The restriction preserves its matching edges and
 therefore preserves nonzero edge products. The same viewpoint also bounds how
 many vertices of a subset any perfect matching must pair internally.
 -/
+
+@[expose] public section
 
 namespace MatchingRestriction
 

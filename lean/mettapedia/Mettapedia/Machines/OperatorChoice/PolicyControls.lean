@@ -1,9 +1,11 @@
-import Mettapedia.Machines.OperatorChoice.HeadRoleBridge
-import Mettapedia.Machines.OperatorChoice.AtomHeadDispatch
-import Mettapedia.Machines.OperatorChoice.PrivateMachineViews
-import Mettapedia.Machines.OperatorChoice.ClosureObservations
-import Mettapedia.Machines.OperatorChoice.OverApplicationResume
-import Mettapedia.Machines.OperatorChoice.ArityChoices
+module
+
+public import Mettapedia.Machines.OperatorChoice.HeadRoleBridge
+public import Mettapedia.Machines.OperatorChoice.AtomHeadDispatch
+public import Mettapedia.Machines.OperatorChoice.PrivateMachineViews
+public import Mettapedia.Machines.OperatorChoice.ClosureObservations
+public import Mettapedia.Machines.OperatorChoice.OverApplicationResume
+public import Mettapedia.Machines.OperatorChoice.ArityChoices
 
 /-!
 # Executable observations of the operator-policy comparisons
@@ -13,6 +15,9 @@ rows are independent component controls, not native conformance results. Their
 reference theorems retain scope, payload multiplicity, effect history, captured
 authority and pending work at the observation boundaries named in each module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

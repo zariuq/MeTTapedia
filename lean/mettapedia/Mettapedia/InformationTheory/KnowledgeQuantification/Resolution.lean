@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.KnowledgeQuantification.Entropic
+module
+
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Entropic
 
 /-!
 # Resolution and data processing
@@ -25,6 +27,8 @@ The paper's further claims that every empirical system has a unique optimal reso
 appendix D) are not theorems: over finitely many resolutions a best one exists trivially but
 need not be unique, and eq. 2.29 defines the decline rate `λ` rather than proving a law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

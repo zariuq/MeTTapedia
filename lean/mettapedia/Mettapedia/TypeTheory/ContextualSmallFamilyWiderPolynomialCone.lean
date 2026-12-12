@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderPolynomial
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderPolynomial
 
 /-!
 # Wider contextual polynomial readouts on complete future cones
@@ -7,6 +9,9 @@ The constructed future inverses compare whole polynomial branch tables,
 including arbitrary wider values, with the independently formed family
 at the transported parameter. Forward and inverse readouts are natural.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

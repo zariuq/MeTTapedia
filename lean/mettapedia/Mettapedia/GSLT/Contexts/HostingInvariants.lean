@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.TransitionProfile
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.GSLT.Contexts.TransitionProfile
+public import Mettapedia.Logic.Relation.Normalization
 
 /-!
 # What a hosting map carries back from the host
@@ -26,6 +28,8 @@ with it.
 The properties are stated for one theory and for all its interfaces; nothing
 is assumed about how the theory is presented.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

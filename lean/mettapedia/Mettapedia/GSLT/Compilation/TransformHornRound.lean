@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.FiniteHornRounds
-import Mettapedia.GSLT.Compilation.HornFactEncoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
-import Mettapedia.Languages.MeTTa.PeTTa.ReadSourceAfterRender
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteHornRounds
+public import Mettapedia.GSLT.Compilation.HornFactEncoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadSourceAfterRender
 
 /-! # Compiling a finite Horn round to Transform
 
@@ -9,6 +11,9 @@ The emitted rules read an immutable snapshot and publish their conclusions to
 a separate relation. The abstract execution is the existing positive set
 store semantics, specialized to first-order matching on ground observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

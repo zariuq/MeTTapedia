@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeObservations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeDrain
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingValueNative
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLoweredValueNative
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeObservations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeDrain
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingValueNative
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLoweredValueNative
 
 /-!
 # Returned functions in every witnessed tuple phase
@@ -13,6 +15,9 @@ runtime's outstanding private debt completes to the actual lowered source;
 that finite completion realizes each returned function without executing its
 body or choosing a new source communication partner.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

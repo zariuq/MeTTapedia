@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTypes
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTypes
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
 
 /-!
 # Formers decided by the members' types
@@ -20,6 +22,9 @@ A closure is local when each of its formulas is decided by the types of a set's 
 A larger closure decides what a smaller one does (`Determined.mono`). The closures of fixed points are built and shown
 local in `SetMembershipFixedPoints`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

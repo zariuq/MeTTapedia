@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantDiscovery
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantPruningTower
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantDiscovery
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantPruningTower
 
 /-!
 # Applying principal constant pruning to an actual equation queue
@@ -9,6 +11,9 @@ compared with the computed closed independence equation, in both orientations.
 Successful recognition applies the principal rule and transports every other
 equation. Unrecognized or unfinished candidates remain in the queue.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

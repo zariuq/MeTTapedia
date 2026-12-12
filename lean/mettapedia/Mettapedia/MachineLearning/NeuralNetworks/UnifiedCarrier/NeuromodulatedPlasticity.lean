@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.DifferentiablePlasticity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.DifferentiablePlasticity
 
 /-!
 # Neuromodulated plasticity
@@ -26,6 +28,9 @@ The modulation signal is supplied.  No theorem claims that a learned network
 discovers useful modulators, prevents catastrophic forgetting, or reproduces
 the source's empirical results.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

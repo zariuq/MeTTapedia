@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationRelayoutQueries
-import Mettapedia.GSLT.Control.StructuralTermImage
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRelayoutQueries
+public import Mettapedia.GSLT.Control.StructuralTermImage
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
 
 /-! # Reconstructing first-order captures after a field permutation
 
@@ -10,6 +12,9 @@ Each variable has a destination value wherever the matched source object
 has an image. The destination matcher reconstructs its own ordered list
 of bindings; repeated variables enforce the same equality on both sides.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout.Captures
 open Mettapedia.OSLF.MeTTaIL Syntax Match MatchSpec ReferenceStep GeneralFirstOrderProjection

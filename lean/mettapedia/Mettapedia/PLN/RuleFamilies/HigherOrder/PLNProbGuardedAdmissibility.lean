@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProofCarryingContractionDemo
-import Mettapedia.PLN.Comparisons.ErrorCharacterization
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProofCarryingContractionDemo
+public import Mettapedia.PLN.Comparisons.ErrorCharacterization
 
 /-!
 # Probabilistically Guarded Admissibility
@@ -14,6 +16,9 @@ This module adds a minimal carried-object layer for guarded PLN-style chaining.
 The design is intentionally small and demo-oriented.  It extends the existing
 proof-carrying contraction example rather than replacing it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibility
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.VariableIndex
+module
+
+public import Mettapedia.Machines.VariableIndex
 
 /-!
 # Indexed inventories preserve the first payload and occurrence order
@@ -12,6 +14,8 @@ or a reference to the mapped variable. Neither payload equality nor spelling
 determines key identity. Hash tables propose positions only; the ordered
 entry array remains authoritative for the payload.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

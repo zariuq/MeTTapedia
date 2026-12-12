@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosurePieces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosurePieces
 
 /-!
 # Miller sides are a syntactic, depth-free condition on normal codes
@@ -17,6 +19,9 @@ For a normal code `c`, the Miller condition on the normal forms of `c` opened at
 So on stores whose side codes are normal, the side condition of the stratified Miller class does not depend on the
 opening depth (`fragmentSidesMiller_iff_closed`): it is the decidable check `miller (fun _ => true)` on the two codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

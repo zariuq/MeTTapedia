@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Ultrainfinite
-import Mettapedia.Languages.FiniteChoice.CollapseSuperposeRoundTrip
+module
+
+public import Mettapedia.GSLT.Core.Ultrainfinite
+public import Mettapedia.Languages.FiniteChoice.CollapseSuperposeRoundTrip
 
 /-!
 # The observational retraction, instantiated and justified
@@ -34,6 +36,8 @@ compiling a superposed collection returns it exactly
 retraction is exact in one direction and observational in the other, and the
 asymmetry is the same one the round-trip module measures.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.UltrainfiniteInstance
 

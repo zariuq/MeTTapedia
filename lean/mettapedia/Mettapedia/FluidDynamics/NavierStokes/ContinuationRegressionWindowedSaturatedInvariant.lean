@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedInvariantCandidate
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedInvariantBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedInvariantCandidate
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedInvariantBridge
 
 /-!
 # Saturated shift-kernel invariant candidate and bridge regression checks

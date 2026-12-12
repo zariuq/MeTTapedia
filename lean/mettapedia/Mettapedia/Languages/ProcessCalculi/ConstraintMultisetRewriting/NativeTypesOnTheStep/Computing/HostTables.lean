@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.TwoReadings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.TwoReadings
+import all Init.Prelude
 
 /-!
 # Host operations in types: when a host table may enter conversion
@@ -25,6 +28,9 @@ ground values `a`, `b`, `c` (`hostComputation`). Read definitionally, the table 
 pattern position, so it is no constructor pattern (`host_call_not_pattern`): matching it would have
 to invert the table, which conversion never does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingOpen
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMolecular
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingOpen
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMolecular
 
 /-!
 # Every step of an ambient process is a located reaction
@@ -10,6 +12,9 @@ react to the located form of the contractum itself; opening reacts to the contin
 reads back as the continuation beside the ambient's content; a step inside a bag, under a restriction or inside an
 ambient reacts in the located form around it, which reads back around the contractum's reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -168,10 +173,17 @@ theorem located_res (names : NameContext free) {reactions : ReplicationReactions
             exact namesApart index (by omega))
       (fun name => by simpa [underName] using fvarsApart name)
       (by simpa [List.replicate_succ] using bodyTyped) bodyObject
+  -- the located body is typed under the restriction's name, whatever its display name
+  have hereTyped : HasType locatedCalc free (List.replicate count' nameType) (.bvar here) nameType :=
+    .bvar (by simp [hereBelow])
+  have encodedTyped := encode_typed names _ (Nat.lt_succ_self _) inside hereTyped rfl typed object
+  rw [Mettapedia.Languages.ProcessCalculi.Ambient.Encoding.encode_nu] at encodedTyped
+  obtain ⟨encodedBodyTyped, -⟩ := signature.restriction_typed encodedTyped
   refine ⟨.apply "LNu" [.lambda none located'],
     restricts_typed (language := locatedCalc) (block := locatedBlock) 1 locatedTyped',
     by simpa [isObjectPattern, isObjectPatternList] using locatedObject',
-    reacts_res ⟨reactionCount, redex, rest, by rw [shiftName_bvar]; exact reached⟩, ?_⟩
+    reacts_res (binder := binder) encodedBodyTyped
+      ⟨reactionCount, redex, rest, by rw [shiftName_bvar]; exact reached⟩, ?_⟩
   rw [canonP_located_restrict, rename_apply, List.map_cons, List.map_nil, rename_lambda]
   exact (encodeFacts_close facts').normal (names_base names count') locVariables
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryPlanStop
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryPlanStop
 
 /-!
 # The Quote and bare-parallel cells of the non-boundary plan-stop residual
@@ -94,6 +96,9 @@ depth family only for an already fixed pair.  The certified-boundary
 producers escape this because ambient reinsertion is the identity on a free
 variable, which is exactly the escape unavailable here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

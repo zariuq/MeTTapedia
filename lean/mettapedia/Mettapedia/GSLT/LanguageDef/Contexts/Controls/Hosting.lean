@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.OverObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.OverObservation
 
 /-!
 # Hosting and exhausting, separated
@@ -25,6 +27,9 @@ units that collection algebras declare, so the reflection of reductions is
 the one condition left.  The renaming of `B` to `A`, which is not injective,
 is an instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

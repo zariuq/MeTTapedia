@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.UnitDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.BoolDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.NatDecl
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.UnitDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.BoolDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.NatDecl
+import all Init.Prelude
 
 /-! LLM primer:
 - `DeclName := Lean.Name` has `DecidableEq` and `BEq`
@@ -10,6 +13,9 @@ import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.NatDecl
 - No telescopes yet — this handles non-parametric, non-indexed families (Unit, Bool, Nat)
 - Recursors are a separate concern (see RecursorDecl.lean)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.IndDecl
 

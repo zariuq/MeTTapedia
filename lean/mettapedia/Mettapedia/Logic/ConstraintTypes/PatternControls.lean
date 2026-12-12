@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.PatternContracts
-import Mettapedia.Logic.ConstraintTypes.Controls
+module
+
+public import Mettapedia.Logic.ConstraintTypes.PatternContracts
+public import Mettapedia.Logic.ConstraintTypes.Controls
 
 /-!
 # Controls for explicit wildcards, proper witnesses and exact indices
@@ -8,6 +10,8 @@ Proper membership is the existing declaration judgment. Checking operators add
 pointwise list requirements and decoded type indices, without a universal
 proper type or additional typing derivations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

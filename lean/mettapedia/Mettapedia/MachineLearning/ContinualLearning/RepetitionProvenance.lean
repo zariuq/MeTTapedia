@@ -1,4 +1,7 @@
-import Mathlib
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib
 
 /-!
 # Provenance of environmental repetition and learner-controlled replay
@@ -23,6 +26,8 @@ claim that environmental repetition or replay is preferable, nor that
 observed payloads are statistically independent.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.ContinualLearning
 
 namespace RepetitionProvenance
@@ -32,14 +37,16 @@ replay decision made by the learning strategy. -/
 inductive OccurrenceOrigin where
   | environment
   | replay
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.ContinualLearning.RepetitionProvenance.OccurrenceOrigin
 
 /-- An observed payload together with the provenance needed for causal
 accounting. -/
 structure TaggedOccurrence (Payload : Type*) where
   payload : Payload
   origin : OccurrenceOrigin
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.ContinualLearning.RepetitionProvenance.TaggedOccurrence
 
 /-- Remove provenance, retaining only what an untagged learner observes. -/
 def eraseOrigin {Payload : Type*}

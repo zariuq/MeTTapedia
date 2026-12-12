@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ProbabilisticTM
-import Mathlib.Computability.PartrecCode
+module
+
+public import Mettapedia.Computability.ProbabilisticTM
+public import Mathlib.Computability.PartrecCode
 
 /-!
 # Oracle Turing Machines
@@ -29,6 +31,8 @@ The oracle O answers queries of the form "Is P(M outputs 1 on x) > p?" for
 * Turing, "On Computable Numbers", 1936 (original oracle machines)
 
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Filter
 open scoped ENNReal NNReal

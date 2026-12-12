@@ -1,6 +1,8 @@
-import Mathlib.Data.Real.Basic
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
-import KnuthSkilling.Probability.BooleanRepresentation
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+public import KnuthSkilling.Probability.BooleanRepresentation
 
 /-!
 # PLN Indefinite Truth Bridge
@@ -11,6 +13,8 @@ into the live PLN indefinite-truth-value interface.
 The bridge is conceptually PLN-facing: it packages lower/upper probability
 bounds as a `PLNIndefiniteTruth.ITV` with an explicit external credibility.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNIndefiniteTruthBridge
 

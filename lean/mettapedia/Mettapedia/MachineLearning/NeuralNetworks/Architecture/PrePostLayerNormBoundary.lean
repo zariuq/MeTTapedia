@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ResidualTransport
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LayerNormalizationBoundary
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ResidualTransport
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LayerNormalizationBoundary
 
 /-!
 # Pre-LN and Post-LN residual boundaries
@@ -22,6 +24,9 @@ has rate `N` and the branch has rate `B`, the Pre-LN block has rate at most
 about optimization, gradient concentration, or warm-up removal follows
 without the additional hypotheses used by the source.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 
@@ -192,7 +197,7 @@ theorem runZeroPostNorm_cons
 
 /-! ## Exact layer-normalization fixture -/
 
-private def nonNormalizedPair (index : Fin 2) : ℝ :=
+def nonNormalizedPair (index : Fin 2) : ℝ :=
   if index = 0 then 1 else 3
 
 theorem nonNormalizedPair_mean :

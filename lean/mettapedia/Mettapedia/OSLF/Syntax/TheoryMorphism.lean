@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SignatureMorphism
+module
+
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
 
 /-!
 # Positioned-rule morphisms and modality transport
@@ -38,6 +40,8 @@ correcting an earlier claim of this file, which read non-transport off exactly
 that vacuity and was an artifact of indexing the modality by closing
 substitutions of the whole variable context rather than by the reliance set.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

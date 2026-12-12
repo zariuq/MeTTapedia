@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.RuleData
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.RuleData
 
 /-!
 # Programmable HOL command lists with retained inference history
@@ -9,6 +11,9 @@ An admitted plan earns its final cache and ordered receipts by executing the
 ten existing primitive rules. List composition then executes the same source
 replay loop, with the complete intermediate state retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

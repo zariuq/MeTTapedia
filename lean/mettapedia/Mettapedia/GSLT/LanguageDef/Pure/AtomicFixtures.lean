@@ -5,9 +5,12 @@ Schema v2 persists only `Refine(hole, head)` actions.  Claimed spine lengths
 and claimed terminality are audit attestations, not policy actions.  Every row
 is translated from the v1 Lean fixtures and replayed by the atomic checker.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.AtomicRefinement
-import Mettapedia.GSLT.LanguageDef.Pure.DTTBench31
+public import Mettapedia.GSLT.LanguageDef.Pure.AtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Pure.DTTBench31
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureAtomicFixtures
 
@@ -284,7 +287,7 @@ def atomicTransitionCountOK : Bool := transitionFixtures.length == 3
 
 /-! ## Deterministic JSONL rendering -/
 
-private def jsonEscapeChar : Char → String
+def jsonEscapeChar : Char → String
   | '"' => "\\\""
   | '\\' => "\\\\"
   | '\n' => "\\n"
@@ -292,68 +295,68 @@ private def jsonEscapeChar : Char → String
   | '\t' => "\\t"
   | c => c.toString
 
-private def jsonString (value : String) : String :=
+def jsonString (value : String) : String :=
   "\"" ++ String.join (value.toList.map jsonEscapeChar) ++ "\""
 
-private def jsonBool (value : Bool) : String := if value then "true" else "false"
+def jsonBool (value : Bool) : String := if value then "true" else "false"
 
-private def jsonArray (values : List String) : String :=
+def jsonArray (values : List String) : String :=
   "[" ++ String.intercalate "," values ++ "]"
 
-private def renderNatArray (values : List Nat) : String :=
+def renderNatArray (values : List Nat) : String :=
   jsonArray (values.map toString)
 
-private def renderOptionNat : Option Nat → String
+def renderOptionNat : Option Nat → String
   | none => "null"
   | some value => toString value
 
-private def renderOptionString : Option String → String
+def renderOptionString : Option String → String
   | none => "null"
   | some value => jsonString value
 
-private def renderAction (action : AtomicAction) : String :=
+def renderAction (action : AtomicAction) : String :=
   "{" ++
     "\"kind\":\"refine\"," ++
     "\"hole\":" ++ toString action.hole ++ "," ++
     "\"head\":" ++ toString action.head ++
   "}"
 
-private def renderEffectClaim (step : Nat) (claim : Option Nat) : Option String :=
+def renderEffectClaim (step : Nat) (claim : Option Nat) : Option String :=
   claim.map fun arity =>
     "{" ++
       "\"step\":" ++ toString step ++ "," ++
       "\"claimed_spine_length\":" ++ toString arity ++
     "}"
 
-private def renderEffectClaims : Nat → List (Option Nat) → List String
+def renderEffectClaims : Nat → List (Option Nat) → List String
   | _, [] => []
   | index, claim :: rest =>
       match renderEffectClaim index claim with
       | none => renderEffectClaims (index + 1) rest
       | some rendered => rendered :: renderEffectClaims (index + 1) rest
 
-private def phaseName : Core → String
+def phaseName : Core → String
   | .needHole .. => "need_hole"
   | .needHead .. => "internal_need_head"
   | .needSpine .. => "internal_need_spine"
   | .done .. => "done"
   | .finished .. => "legacy_finished"
 
-private def coreContextLength : Core → Nat
+def coreContextLength : Core → Nat
   | .needHole _ context _ _ => context.length
   | .needHead _ context _ _ => context.length
   | .needSpine _ context _ _ _ _ => context.length
   | .done _ => 0
   | .finished _ => 0
 
-private def coreTarget? : Core → Option Expr
+def coreTarget? : Core → Option Expr
   | .needHole _ _ target _ => some target
   | .needHead _ _ target _ => some target
   | .needSpine _ _ target _ _ _ => some target
   | .done _ => none
   | .finished _ => none
 
-private def renderState (goal : Expr) (maxRefinements : Nat) (state : State) : String :=
+def renderState (goal : Expr) (maxRefinements : Nat) (state : State) : String :=
   let targetCode := match coreTarget? state.core with
     | none => "null"
     | some target => renderNatArray target.encode
@@ -369,7 +372,7 @@ private def renderState (goal : Expr) (maxRefinements : Nat) (state : State) : S
       jsonArray ((root.legalActions state).map renderAction) ++
   "}"
 
-private def renderTransition (fixture : TransitionFixture) : String :=
+def renderTransition (fixture : TransitionFixture) : String :=
   "{" ++
     "\"kind\":\"transition\"," ++
     "\"trace_name\":" ++ jsonString fixture.traceName ++ "," ++
@@ -381,7 +384,7 @@ private def renderTransition (fixture : TransitionFixture) : String :=
     "\"next_state\":" ++ renderState fixture.goal fixture.maxRefinements fixture.next ++
   "}"
 
-private def renderTrace (fixture : AtomicTraceFixture) : String :=
+def renderTrace (fixture : AtomicTraceFixture) : String :=
   let effectClaims := renderEffectClaims 0 fixture.translation.claimedSpineLengths
   let isAccepted := accepted fixture.goal fixture.maxRefinements fixture.translation
   "{" ++
@@ -403,7 +406,7 @@ private def renderTrace (fixture : AtomicTraceFixture) : String :=
         fixture.translation) ++
   "}"
 
-private def renderStatement (statement : Statement) : String :=
+def renderStatement (statement : Statement) : String :=
   let roundTrips := Expr.decode statement.goal.encode == some statement.goal
   "{" ++
     "\"kind\":\"statement\"," ++
@@ -423,13 +426,13 @@ structure SourcePin where
   path : String
   sha256 : String
 
-private def renderSourcePin (source : SourcePin) : String :=
+def renderSourcePin (source : SourcePin) : String :=
   "{" ++
     "\"path\":" ++ jsonString source.path ++ "," ++
     "\"sha256\":" ++ jsonString source.sha256 ++
   "}"
 
-private def metaFixture (sources : List SourcePin) (fixtureGeneratorSha : String) : String :=
+def metaFixture (sources : List SourcePin) (fixtureGeneratorSha : String) : String :=
   "{" ++
     "\"kind\":\"meta\"," ++
     "\"schema\":\"gslt.pure.atomic_refinement.parity.v2\"," ++
@@ -453,14 +456,14 @@ def renderFixtures (sources : List SourcePin) (fixtureGeneratorSha : String) : S
       transitionFixtures.map renderTransition ++
       atomicTraceFixtures.map renderTrace) ++ "\n"
 
-private def isLowerHex (character : Char) : Bool :=
+def isLowerHex (character : Char) : Bool :=
   ('0' ≤ character && character ≤ '9') ||
     ('a' ≤ character && character ≤ 'f')
 
-private def validSha256 (digest : String) : Bool :=
+def validSha256 (digest : String) : Bool :=
   digest.length == 64 && digest.toList.all isLowerHex
 
-private def sourcePaths : List String :=
+def sourcePaths : List String :=
   [ "Mettapedia/GSLT/LanguageDef/RefinementInterface.lean"
   , "Mettapedia/GSLT/LanguageDef/AtomicRefinement.lean"
   , "Mettapedia/GSLT/LanguageDef/Pure/Statics.lean"
@@ -473,7 +476,7 @@ private def sourcePaths : List String :=
   , "Mettapedia/GSLT/LanguageDef/Pure/AtomicFixturesMain.lean"
   ]
 
-private def sourcePins (hashes : List String) : List SourcePin :=
+def sourcePins (hashes : List String) : List SourcePin :=
   (List.zip sourcePaths hashes).map fun (path, sha256) => ⟨path, sha256⟩
 
 def main (arguments : List String) : IO UInt32 := do

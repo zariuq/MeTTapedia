@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResult
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchangeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResult
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchangeControls
 
 /-!
 # A fresh helper must not capture an existing context's helper
@@ -8,6 +10,8 @@ The local result and the context have the same declaration-frame shape. Their
 placements nevertheless distinguish the fresh helper from the pre-existing
 one. Both values remain jointly consistent in the actual native result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

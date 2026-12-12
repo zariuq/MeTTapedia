@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.ConjunctiveUnification
-import Mettapedia.Logic.LP.TermEquality
-import Mettapedia.Data.List.OrderedPrefilter
+module
+
+public import Mettapedia.Logic.LP.ConjunctiveUnification
+public import Mettapedia.Logic.LP.TermEquality
+public import Mettapedia.Data.List.OrderedPrefilter
 
 /-!
 # Bound argument indexing retains schematic candidates
@@ -10,6 +12,8 @@ key with the open-argument bucket. We specify it by stable filtering of
 the original occurrence word. Matching still checks the whole row after
 selection; this theorem does not replace unification with key equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

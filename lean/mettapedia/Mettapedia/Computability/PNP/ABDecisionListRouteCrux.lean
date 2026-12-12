@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ABDecisionListObstruction
+module
+
+public import Mettapedia.Computability.PNP.ABDecisionListObstruction
 
 /-!
 # PNP crux: the `(a,b)` decision-list route cannot keep full reduced expressivity
@@ -13,6 +15,8 @@ This file makes the matching contradiction explicit.  When the reduced
 reduced truth-table threshold for every positive width `k`.  So the named
 decision-list route assumptions are inconsistent on that route surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

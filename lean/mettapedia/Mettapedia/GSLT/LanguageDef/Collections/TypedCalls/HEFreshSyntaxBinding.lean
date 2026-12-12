@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEHeldSourceArguments
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeFrame
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEHeldSourceArguments
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeFrame
 
 /-!
 # Fresh bindings retain complete annotated branch values
@@ -8,6 +10,8 @@ Source equation matching binds branch syntax, not merely its bare erasure.
 The existing contextual binding operation and source certificate are used
 directly, so nested evaluation marks survive capture in a fresh variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

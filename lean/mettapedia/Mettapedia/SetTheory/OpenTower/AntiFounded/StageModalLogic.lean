@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Hosting
-import Mettapedia.SetTheory.OpenTower.Potentialism.Transfer
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Hosting
+public import Mettapedia.SetTheory.OpenTower.Potentialism.Transfer
 
 /-!
 # The modal logic of the closed stages: buttons
@@ -32,6 +34,9 @@ lies below some `B_ν`, and above every stage there is a closed stage that is no
 The exact logic is not identified here. Hamkins and Löwe show that independent buttons together
 with *switches* bound the validities by S4.2; switches are not constructed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

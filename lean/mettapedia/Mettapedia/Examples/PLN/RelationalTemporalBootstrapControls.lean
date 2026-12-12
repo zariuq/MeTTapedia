@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.RelationalTemporalBootstrap
+module
+
+public import Mettapedia.PLN.WorldModel.RelationalTemporalBootstrap
 
 /-!
 # Learning a two-period feature through a relation
@@ -7,6 +9,9 @@ A route's blockage label depends on a station it uses. A station's storm
 and delay are observed at different lags. The proposal uses one station
 for both tests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,7 +40,7 @@ def delay : Probe Signal := ⟨.delay, 0⟩
 
 def joined : Feature Link Signal := .related .uses [storm, delay]
 
-private def history : History Entity Link Signal where
+def history : History Entity Link Signal where
   neighbors := fun _ entity _ =>
     match entity with
     | .route index => [.station index false]
@@ -47,20 +52,20 @@ private def history : History Entity Link Signal where
     | .station _ _, _, _ => some false
     | .route _, _, _ => none
 
-private def forecast (index : Nat) : Forecast Entity := ⟨.route index, 2⟩
+def forecast (index : Nat) : Forecast Entity := ⟨.route index, 2⟩
 
-private def registry : Option (Feature Link Signal) → Candidate (Forecast Entity)
+def registry : Option (Feature Link Signal) → Candidate (Forecast Entity)
   | none => ⟨1, fun _ => 0, 1, by decide +kernel⟩
   | some feature => feature.partition history (1 / 8) (by decide +kernel)
 
-private abbrev Learner := LearningState Nat (Forecast Entity) (Option (Feature Link Signal))
+abbrev Learner := LearningState Nat (Forecast Entity) (Option (Feature Link Signal))
 
-private def learn (size : Nat) : Option Learner :=
+def learn (size : Nat) : Option Learner :=
   (List.range size).foldlM (m := Option) (fun state index =>
     (state.revise index (forecast index) (index % 4 = 3)).toOption.map Prod.snd)
     ⟨EvidenceLedger.empty, none⟩
 
-private def offered : List (Option (Feature Link Signal)) :=
+def offered : List (Option (Feature Link Signal)) :=
   (proposals [.storm, .delay] [1, 0] [Link.uses] 2).map some
 
 theorem discovered_from_the_vocabulary :
@@ -71,7 +76,7 @@ theorem small_sample_leaves_the_baseline :
     (learn 4).map (fun state => (state.search registry offered).incumbent) = some none := by
   decide +kernel
 
-private def differentWitnesses : History Entity Link Signal where
+def differentWitnesses : History Entity Link Signal where
   neighbors := fun _ _ _ => [.station 0 false, .station 0 true]
   value := fun signal entity time =>
     some (match signal, entity, time with

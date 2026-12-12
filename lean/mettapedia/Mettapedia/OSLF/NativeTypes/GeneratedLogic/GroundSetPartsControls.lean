@@ -1,5 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetParts
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetParts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetParts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
 /-!
 # Controls: splits of ground sets
 
@@ -15,6 +24,9 @@ parts regions decide these splits, with the parts of each covering.
 - The front door with the parts decider proves the overlapping split (`ask_ab_overlapping_split`) and refutes the
   every-split (`ask_ab_not_every_first_fires`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

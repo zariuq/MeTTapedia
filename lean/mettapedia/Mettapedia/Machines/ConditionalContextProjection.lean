@@ -1,6 +1,8 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Machines.ContextualCarrierSupport
-import Mettapedia.Machines.ConstraintPropagation
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Machines.ContextualCarrierSupport
+public import Mettapedia.Machines.ConstraintPropagation
 
 /-!
 # Reachable context for conditional returns
@@ -14,6 +16,8 @@ directions. Unreachable cycles do not require an acyclicity premise.
 This concerns logical substitution support. Native relocation, attributed
 variables, ownership and mutable-store synchronization require separate checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ConjunctiveBindingDomain
-import Mettapedia.GSLT.Dynamics.IndexedJoinDelivery
+module
+
+public import Mettapedia.GSLT.Dynamics.ConjunctiveBindingDomain
+public import Mettapedia.GSLT.Dynamics.IndexedJoinDelivery
 
 /-!
 # Source binding enumeration and indexed join counts
@@ -9,6 +11,8 @@ variable-at-a-time join. Binding keys partition the source answers; each key
 retains all of its occurrence witnesses. Counting keys alone is not counting
 answers. No equality of traversal order is claimed by this commutative route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

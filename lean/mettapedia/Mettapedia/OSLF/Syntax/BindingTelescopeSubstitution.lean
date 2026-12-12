@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingTelescope
+module
+
+public import Mettapedia.OSLF.Syntax.BindingTelescope
 
 /-!
 # Raw substitution geometry for telescopes
@@ -8,6 +10,8 @@ extends an arbitrary arrow by its newest component; projection and newest
 variable recover both components. Their laws and precomposition naturality
 are syntactic equalities, before any formation or typing admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

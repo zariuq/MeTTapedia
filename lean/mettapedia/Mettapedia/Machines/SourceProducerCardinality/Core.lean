@@ -1,13 +1,15 @@
-import Mettapedia.Machines.AnswerCardinality
-import Mettapedia.Machines.SourceProducerAdmission
-import Mettapedia.Machines.RevisionedOccurrenceStore
-import Mettapedia.Machines.OrderedDependencyStore
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.Cursor.Fold
-import Mettapedia.GSLT.Contracts.IndexedAuthority
-import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
-import Mettapedia.Algebra.SharedCoefficientLedger
-import Mettapedia.GSLT.LanguageDef.NativeControlCursor
+module
+
+public import Mettapedia.Machines.AnswerCardinality
+public import Mettapedia.Machines.SourceProducerAdmission
+public import Mettapedia.Machines.RevisionedOccurrenceStore
+public import Mettapedia.Machines.OrderedDependencyStore
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.Cursor.Fold
+public import Mettapedia.GSLT.Contracts.IndexedAuthority
+public import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
+public import Mettapedia.Algebra.SharedCoefficientLedger
+public import Mettapedia.GSLT.LanguageDef.NativeControlCursor
 
 /-!
 # Cardinality, worker selection, body/call protocol and admission
@@ -16,6 +18,9 @@ Grades and conservative preparation bounds, worker selection, mutable-equation r
 read-only frontier completion, the body/call protocol, runs, owned sequence and admission,
 and the space-snapshot worker, native retained invocation and calling modes built on them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

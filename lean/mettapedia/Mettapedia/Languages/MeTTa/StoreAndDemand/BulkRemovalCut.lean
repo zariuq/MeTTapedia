@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.StoreAndDemand.StoreEffects
+module
+
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.StoreEffects
 
 /-!
 # Retraction on a captured prefix
@@ -8,6 +10,8 @@ For an exact predicate removal in the current store, the predicate must still
 select the same old occurrences and reject every new occurrence. These laws
 state that comparison for ordered rows and for occurrence commits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

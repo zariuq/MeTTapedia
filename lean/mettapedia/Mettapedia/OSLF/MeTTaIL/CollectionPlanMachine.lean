@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
 
 /-!
 # Resumable batches for every root-collection rule in a plan
@@ -7,6 +9,9 @@ Each job retains its source-derived request and independent matcher state.
 Rules are resumed uniformly; publication keeps the rule request beside every
 checked source receipt and authored target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

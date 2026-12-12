@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRun
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRun
 
 /-!
 # Template scope: related runs, the converse direction
@@ -12,6 +14,8 @@ activations), and a `new` block runs on the second side at the same fuel as
 its body; the induction is on the second side's fuel, then on the size of the
 first side's term (`tmSize`, which renaming does not change).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

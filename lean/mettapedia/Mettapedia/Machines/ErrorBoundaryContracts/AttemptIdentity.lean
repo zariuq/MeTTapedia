@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ErrorBoundaryContracts.Supervision
-import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
-import Mettapedia.Logic.GovernanceReasoning.TreatyKernel
+module
+
+public import Mettapedia.Machines.ErrorBoundaryContracts.Supervision
+public import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+public import Mettapedia.Logic.GovernanceReasoning.TreatyKernel
 
 /-!
 # Task and attempt identity at a supervision boundary
@@ -17,6 +19,8 @@ Generation persistence, unbounded mathematical counters, and atomic transitions
 are modeled; storage durability, bounded-counter rollover, concurrent dispatch,
 and physical exactly-once execution are separate implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

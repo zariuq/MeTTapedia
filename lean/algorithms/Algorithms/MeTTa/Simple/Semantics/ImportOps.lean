@@ -1,4 +1,8 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.ImportOps
 
@@ -19,11 +23,11 @@ def unquoteToken (tok : String) : String :=
       | _ => tok
   | _ => tok
 
-private def normalizeModuleName (name : String) : Option String :=
+def normalizeModuleName (name : String) : Option String :=
   let n := name.trimAscii.toString
   if n.isEmpty then none else some n
 
-private def basenameOfPathLike (name : String) : String :=
+def basenameOfPathLike (name : String) : String :=
   match name.splitOn "/" with
   | [] => name
   | parts =>
@@ -38,7 +42,7 @@ def canonicalModuleKey (name : String) : String :=
   else
     stripMettaExt (basenameOfPathLike n)
 
-private def moduleNameOfPathPattern? : Pattern → Option String
+def moduleNameOfPathPattern? : Pattern → Option String
   | .apply "library" [name] =>
       match name with
       | .apply tok [] => normalizeModuleName (unquoteToken tok)
@@ -60,7 +64,7 @@ def moduleNameOfStmt? : SyntaxCommand → Option String
   | .eval term => moduleNameOfTerm? term
   | _ => none
 
-private def moduleLookupKeys (name : String) : List String :=
+def moduleLookupKeys (name : String) : List String :=
   let pushUnique (acc : List String) (k : String) : List String :=
     let k' := k.trimAscii.toString
     if k'.isEmpty || acc.contains k' then acc else acc ++ [k']

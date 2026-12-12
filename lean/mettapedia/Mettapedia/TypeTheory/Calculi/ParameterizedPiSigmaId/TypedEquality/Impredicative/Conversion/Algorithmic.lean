@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Candidates
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Instance
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Candidates
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Instance
 
 /-!
 # The algorithmic equality respects typed weak-head reduction
@@ -12,6 +14,8 @@ equality relates the reducts of terms it relates (`algorithmic_convTm_reduce`),
 the property a realizer side of the conversion model asks of its generic
 equality besides its laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

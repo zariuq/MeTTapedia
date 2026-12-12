@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SequentialSelectivity
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.WeightedEvidenceDynamics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SequentialSelectivity
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.WeightedEvidenceDynamics
 
 /-!
 # Weighted-evidence selective belief-decoder contract
@@ -20,6 +22,9 @@ architectural inheritance theorem is unconditional; the Bayesian conclusion
 is explicitly linear-Gaussian.  No trained nonlinear performance claim is
 made here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

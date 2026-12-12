@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DoCalculus.FrontDoorDerivation
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.FrontDoorDerivation
 
 /-!
 # Shpitser-Pearl ID, relative to `idFragment`
@@ -12,6 +14,9 @@ What remains is the back-door sum over every observed covariate, or a recursion
 on c-components. A hedge from that recursion has a trunk and a canopy that are
 themselves c-components. Fuel only bounds the recursion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

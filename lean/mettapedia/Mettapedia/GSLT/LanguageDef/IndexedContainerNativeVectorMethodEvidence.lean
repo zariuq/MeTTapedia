@@ -1,5 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodReading
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodReading
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodReading
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllEvidence
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllEvidence
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+@[expose] public section
 
 /-!
 # Evidence at the original mixed method's queued hypothesis positions
@@ -222,3 +230,5 @@ theorem cons_decoded_free (choiceFree : choice.FunctionExtensionalityFree) (recu
 #print axioms actual_guards_free
 
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodEvidence
+
+end

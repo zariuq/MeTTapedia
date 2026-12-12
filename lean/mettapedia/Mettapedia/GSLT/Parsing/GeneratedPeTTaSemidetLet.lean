@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
 
 /-!
 # Occurrence-bounded generated result-tag lets
@@ -14,6 +16,9 @@ No answer provider replaces that evaluation. This does not prove a particular
 callee meets the obligation, or that native first-answer pruning over an
 effectful or infinite generator has these finite-model semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaSemidetLet
 
@@ -115,14 +120,14 @@ theorem transported_literal_once_let (depth : Nat) (program : List (Nat × SExpr
   rw [literal_once_let depth program dataHeads env schema original continuation semidet]
   simp only [eval, once, same]
 
-private def resultSchema : SExpr := .list [.atom "Result", .atom "$value"]
-private def resultValue : SExpr := .list [.atom "Result", .atom "value"]
-private def quoted (value : SExpr) : SExpr := .list [.atom "quote", value]
-private def letResult (value continuation : SExpr) : SExpr :=
+def resultSchema : SExpr := .list [.atom "Result", .atom "$value"]
+def resultValue : SExpr := .list [.atom "Result", .atom "value"]
+def quoted (value : SExpr) : SExpr := .list [.atom "quote", value]
+def letResult (value continuation : SExpr) : SExpr :=
   .list [.atom "let", resultSchema, value, continuation]
-private def repeatResult : SExpr :=
+def repeatResult : SExpr :=
   .list [.atom "superpose", .list [quoted resultValue, quoted resultValue]]
-private def repeatContinuation : SExpr :=
+def repeatContinuation : SExpr :=
   .list [.atom "superpose", .list [quoted (.atom "$value"), quoted (.atom "$value")]]
 
 /-- The worker is single-valued, but the continuation deliberately returns

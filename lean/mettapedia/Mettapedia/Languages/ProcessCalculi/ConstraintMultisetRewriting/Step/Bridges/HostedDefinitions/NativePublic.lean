@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramScope
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramScope
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowRuns
 
 /-!
 # The public hosted query reaches the existing native frontier
@@ -9,6 +11,9 @@ premises of the established whole-frontier correspondence. The observation
 here is membership in its bag of reading sets; no multiplicity of native
 reduction strategies is identified with that bag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,6 +25,8 @@ open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open SourceLanguage SourceLanguage.Elaboration Hosting
 open PublicQuery (rows keys query)
+open SourceLanguage.HeadSeparation
+open SourceLanguage.TerminalAnswers
 
 def Contains (bag : Multiset (Set MClosed)) (value : MClosed) : Prop :=
   ∃ answers ∈ bag, value ∈ answers

@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveEquationCommit
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEStampedEquationOrigins
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RetainedDeclarationSpace
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveEquationCommit
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEStampedEquationOrigins
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RetainedDeclarationSpace
 
 /-! # Resuming an original equation alternative after its declaration is gone
 The branch comes from the already opened offer word, not from re-running the
 matcher at retry. A sparse source slot and the emitted ordinal are separate.
 Only the private retained read is added to the physical checker; the guest
 sees exactly its current storage, including later additions and removals. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEPinnedEquationCommit
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -48,27 +53,7 @@ theorem original_focus {b : Branch} {i dst s t k} {q : TracedFiringPolicy.Strate
     {permit : Write Nat → StrategyReads.Q Nat Bool}
     (commit : LiveAddressed.Commit s k (candidate b i dst q permit) t) :
     (TracedFiringPolicy.decision q s dst).answer.2 = some b.old := by
-  let f := candidate b i dst q permit
-  let mode := TracedFiringPolicy.placement q s
-  let view := entered mode () k s
-  obtain ⟨scope,action,sol⟩ := commit.ready.2.2.2.1
-  have matched := Firing.take_solved (s:=view) f.plan.event sol
-    (p:=b.old) (o:=Slot.site dst) (by exact List.mem_cons_self)
-  change b.old = (RulePositions.probe mode (s.label dst.1) dst.2).getD _ at matched
-  have demand := commit.demanded
-  change (TracedFiringPolicy.decision q s dst).answer.2.isSome = true at demand
-  rw [TracedFiringPolicy.decision_exact] at demand ⊢
-  dsimp only at demand ⊢
-  split at demand <;> rename_i mem
-  · rw [ite_eq_left mem]
-    change ((RulePositions.probe mode _ _).filter _).isSome = true at demand
-    change (RulePositions.probe mode _ _).filter _ = some _
-    cases h : RulePositions.probe mode (s.label dst.1) dst.2 with
-    | none => simp [h] at demand
-    | some v => simp only [h,Option.getD_some] at matched
-                rw [h] at demand
-                simp_all [Option.filter_some]
-  · cases demand
+  exact LiveAddressed.Transfer.old_packet commit
 
 /-- Use a single original per-branch HE unifier and a selected physical
 firing. The checker reads the saved original at its own address. -/

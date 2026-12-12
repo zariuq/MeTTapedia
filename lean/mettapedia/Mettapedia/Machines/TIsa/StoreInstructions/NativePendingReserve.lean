@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingCount
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaReserve
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingCount
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaReserve
 
 /-!
 # Reserving the remapped agenda suffix
@@ -9,6 +11,9 @@ then compare guards the new extent before any writes or
 addition. Two copies of the resulting ordinal serve different
 roles: the retained final extent and the descending write cursor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

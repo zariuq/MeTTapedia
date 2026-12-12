@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ClosedOriginAccountInterpretation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedRHS
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ClosedOriginAccountInterpretation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedRHS
 
 /-!
 # Full process readout before outer signing
@@ -10,6 +12,9 @@ constructs an admitted closed source origin. The canonical commitment is
 therefore computed from the authored erased pair, with no auxiliary signature
 inserted to make the code decoder accept it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

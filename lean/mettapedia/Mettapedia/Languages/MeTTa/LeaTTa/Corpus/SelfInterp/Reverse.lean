@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.Reverse
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.Reverse
+
+@[expose] public section
 
 /-!
 # Self-interpreter reverse check

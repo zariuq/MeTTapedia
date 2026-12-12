@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalCheckRegions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalCheckRegions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # Executable first-order licences for universal occurrence observations
@@ -15,6 +17,8 @@ Profile: one finite occurrence store (bag multiplicity), first-order equations,
 rules beside the store. The observations apply at the caller's chosen ask
 problem; they choose neither guard timing nor a single/bag firing discipline.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

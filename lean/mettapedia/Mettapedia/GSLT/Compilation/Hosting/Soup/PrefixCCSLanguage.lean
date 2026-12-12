@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSPatterns
-import Mettapedia.GSLT.Compilation.Hosting.Soup.SourceBisimulation
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSPatterns
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.SourceBisimulation
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Prefix CCS: the compiled program hosts the language's own semantics
@@ -26,6 +28,9 @@ module compares the two and carries the hosting to the language's own semantics.
   answers by silent firings and one firing. Negative example: the class of `0` has no step
   (`Ccs.language_null_has_no_step`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

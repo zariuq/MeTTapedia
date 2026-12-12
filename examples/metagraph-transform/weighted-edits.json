@@ -1,0 +1,9 @@
+[
+  {"name":"same premise twice","atoms":[{"label":"a","weight":2,"old":true,"new":true},{"label":"a","weight":3,"old":true,"new":false},{"label":"a","weight":5,"old":false,"new":true}],"takes":[],"reads":["a","a"],"expected":[4,21,45]},
+  {"name":"two takes of the same kind","atoms":[{"label":"a","weight":2,"old":true,"new":true},{"label":"a","weight":3,"old":true,"new":false},{"label":"a","weight":5,"old":false,"new":true}],"takes":["a","a"],"reads":[],"expected":[0,12,20]},
+  {"name":"a take removes its only read","atoms":[{"label":"a","weight":7,"old":true,"new":true}],"takes":["a"],"reads":["a"],"expected":[0,0,0]},
+  {"name":"no mixed-version proof","atoms":[{"label":"a","weight":3,"old":true,"new":false},{"label":"b","weight":5,"old":false,"new":true}],"takes":[],"reads":["a","b"],"expected":[0,0,0]},
+  {"name":"no input has one witness","atoms":[],"takes":[],"reads":[],"expected":[1,0,0]},
+  {"name":"zero weight is still an occurrence","atoms":[{"label":"a","weight":0,"old":false,"new":true}],"takes":["a"],"reads":[],"expected":[0,0,0]},
+  {"name":"equal total different witnesses","atoms":[{"label":"a","weight":8,"old":true,"new":false},{"label":"a","weight":8,"old":false,"new":true}],"takes":[],"reads":["a"],"expected":[0,8,8]}
+]

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0Complete
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0Complete
 
 /-!
 # MM0 adequacy of the tier-0 kernel on thinned terms
@@ -20,6 +22,8 @@ independent of `x`) is accepted for a `ψ` that does not depend on `x`, and refu
 does (the independence check asks whether the formula's value mentions `x`'s name).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.MM0
@@ -28,7 +32,7 @@ open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
 open Mettapedia.Logic.TierZero
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.MM0.Kernel
 
 /-! ## Variables of patterns -/
@@ -649,7 +653,7 @@ theorem mm0Claim_stmtOk (deps : DepsBound Γ) (hH : ∀ h ∈ H, Preterm.VarsBel
         obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp mb
         simp only [kindOf, Claim.kindOk, List.all_eq_true, beq_iff_eq]
         intro d md
-        have mdD : d ∈ D := by simpa [depList] using md
+        have mdD : d ∈ D := by simpa [mem_depList] using md
         obtain ⟨s', hs'⟩ := deps i s D hi d mdD
         simp [Claim.kindOf, mm0Claim, List.getElem?_map, hs', kindOf]
   simp only [Claim.stmtOk, Bool.and_eq_true, decide_eq_true_eq]

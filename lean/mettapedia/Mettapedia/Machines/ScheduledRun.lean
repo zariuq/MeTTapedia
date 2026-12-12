@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScheduledRun.LocalControls
-import Mettapedia.Machines.ScheduledRun.BoundedClock
+module
+
+public import Mettapedia.Machines.ScheduledRun.LocalControls
+public import Mettapedia.Machines.ScheduledRun.BoundedClock
 
 /-!
 # Scheduled runs, live-return certificates and period-reset detection

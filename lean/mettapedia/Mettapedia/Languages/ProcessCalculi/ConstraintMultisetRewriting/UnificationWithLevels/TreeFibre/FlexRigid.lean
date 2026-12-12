@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeet
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursCheck
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeet
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursCheck
 
 /-!
 # Flex-rigid equations with meet narrowing: arrow codes, narrowing and solving in one exact step
@@ -18,6 +20,9 @@ arrow code occurs along its domains (`holdsVar_of_mem`), so the tree's meet narr
   declared again at `U_u` (`lowerSet`), and `X := t`. Every solution factors: it sends each such unknown to a type
   equal to a type of `U_u` (`HoldsVar.small`), and `X` to a type equal to its instance of `t`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

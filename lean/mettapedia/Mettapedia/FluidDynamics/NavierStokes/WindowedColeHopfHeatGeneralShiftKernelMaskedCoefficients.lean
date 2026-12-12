@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientSums
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatMaskedShiftKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientSums
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatMaskedShiftKernelObstruction
 
 /-!
 # Masked Common-Shift Coefficient Identities
@@ -8,6 +10,8 @@ This module was split out of
 `WindowedColeHopfHeatGeneralShiftKernelMaskedSpecialization.lean` to keep the
 masked common-shift specialization organized by mathematical role.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

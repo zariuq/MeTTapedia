@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
-import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+module
+
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+public import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
 
 /-!
 # Presheaf Native Type Theory
@@ -16,3 +18,5 @@ The umbrella deliberately names both sides.  Neither the external presheaf
 semantics nor the internal dependent language is an implementation detail of
 the other.
 -/
+
+@[expose] public section

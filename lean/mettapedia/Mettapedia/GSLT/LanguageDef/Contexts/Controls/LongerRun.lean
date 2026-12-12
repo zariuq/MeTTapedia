@@ -1,5 +1,7 @@
-import Mettapedia.Languages.TransitionSystem.Extension
-import Mettapedia.Languages.TransitionSystem.Runs
+module
+
+public import Mettapedia.Languages.TransitionSystem.Extension
+public import Mettapedia.Languages.TransitionSystem.Runs
 
 /-!
 # A morphism of theories that does not preserve trace equivalence
@@ -20,6 +22,9 @@ the target, along a map that preserves bisimilarity for every probe.  The
 map preserves transitions and does not reflect them; a map that does both
 preserves trace equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

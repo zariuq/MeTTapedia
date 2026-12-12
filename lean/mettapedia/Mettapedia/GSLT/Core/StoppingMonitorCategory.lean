@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StoppingMonitor
-import Mathlib.CategoryTheory.FiberedCategory.Fibered
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.GSLT.Core.StoppingMonitor
+public import Mathlib.CategoryTheory.FiberedCategory.Fibered
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-! # Observation alphabets and change of alphabet
 
@@ -9,6 +11,9 @@ and preserves and reflects acceptance. Precomposing the reading of letters
 gives a Cartesian lift along every alphabet function. The fibration here
 is specifically for deterministic monitors of finite observed words.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.StoppingMonitor
 

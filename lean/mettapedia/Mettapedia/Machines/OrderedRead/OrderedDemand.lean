@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Order.RentOrBuy
-import Mettapedia.Machines.PortfolioReach.Race
-import Mettapedia.Machines.OrderedRead.Sequences
+module
+
+public import Mettapedia.Machines.Order.RentOrBuy
+public import Mettapedia.Machines.PortfolioReach.Race
+public import Mettapedia.Machines.OrderedRead.Sequences
 
 /-!
 # Ordered demand: prepaid acquisition and resumable prefix racing
@@ -16,6 +18,8 @@ occurrence prefix; that condition also makes changing winners at successive
 demands coherent. Costs count the declared provider work units, not native
 instructions or scheduling overhead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

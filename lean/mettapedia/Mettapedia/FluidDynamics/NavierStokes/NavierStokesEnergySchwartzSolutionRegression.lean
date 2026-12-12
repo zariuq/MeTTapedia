@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolution
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolution
 
 /-!
 # Regression checks for slice-Schwartz concrete Navier-Stokes energy identity
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

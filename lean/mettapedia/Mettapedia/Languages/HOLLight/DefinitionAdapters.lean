@@ -1,10 +1,12 @@
-import Mettapedia.Languages.HOLLight.Rules
-import Mettapedia.Languages.OpenTheory.PackageDefinitionOwnership
-import Mettapedia.Languages.OpenTheory.SignatureFormation
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.List.Lex
-import Mathlib.Data.Prod.Lex
-import Mathlib.Data.String.Basic
+module
+
+public import Mettapedia.Languages.HOLLight.Rules
+public import Mettapedia.Languages.OpenTheory.PackageDefinitionOwnership
+public import Mettapedia.Languages.OpenTheory.SignatureFormation
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.List.Lex
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Data.String.Basic
 
 /-!
 # HOL Light definition-name and parameter admission
@@ -18,6 +20,9 @@ The type parameters are canonically sorted, as in the source kernel. These
 adapters concern successful operations; they make no rollback claim about a
 source operation that fails after changing the source declaration tables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,17 +56,17 @@ theorem sourceOperatorName_injective : Function.Injective sourceOperatorName :=
 Typed signature formation is a further condition at declaration ingress. -/
 abbrev NameContext := Finset DefinedSymbolName
 
-private def nameKey (name : Name) : List String ×ₗ String :=
+def nameKey (name : Name) : List String ×ₗ String :=
   toLex (name.namespaceComponents, name.component)
 
-private theorem nameKey_injective : Function.Injective nameKey := by
+theorem nameKey_injective : Function.Injective nameKey := by
   intro left right equal
   cases left
   cases right
   cases equal
   rfl
 
-private instance nameOrder : LinearOrder Name :=
+instance nameOrder : LinearOrder Name :=
   LinearOrder.lift' nameKey nameKey_injective
 
 /-- On the source's global names this is the lexicographic string ordering

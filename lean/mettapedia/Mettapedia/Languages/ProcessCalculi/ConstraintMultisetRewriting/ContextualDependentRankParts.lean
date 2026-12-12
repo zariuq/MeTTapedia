@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRank
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRank
 
 /-!
 # Every decomposition lowers the normal weight
@@ -8,6 +10,9 @@ pairs), the pieces weigh exactly two less than the decomposed equation (`IdShape
 `BinderShape.weight`, `PairShape.weight`, collected in `formerParts_weight`). The conversion scan
 lowers the weight whenever it removes an equation (`scan_weight_lt`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

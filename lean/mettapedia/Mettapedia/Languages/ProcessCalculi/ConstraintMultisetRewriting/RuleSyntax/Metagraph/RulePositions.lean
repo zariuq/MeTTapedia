@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextHosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextHosting
 
 /-! # Where a local rule can fire
 A presentation chooses allowed child ports. The choice can inspect siblings;
 a static replacement map is the special case that sees just a head and a port.
 A readable address, an allowed address, and a redex are different judgments. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 namespace RulePositions
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -64,6 +68,19 @@ theorem anywhere_exact (t : Tree) (p : Path) : probe anywhere t p = part? t p :=
     cases t with
     | leaf => rfl
     | node tag xs => simp only [probe,anywhere,ite_true,part?]; cases xs[i]? <;> simp [ih]
+
+/-- A strategy can block a read, but cannot change the value reached
+at that address. -/
+theorem probe_value (m : Policy) (t : Tree) (p : Path) {v : Tree}
+    (found : probe m t p = some v) : part? t p = some v := by
+  induction p generalizing t with
+  | nil => exact found
+  | cons i ps ih =>
+    cases t with
+    | leaf => cases found
+    | node tag xs =>
+      cases allow : m tag xs i <;> cases at_ : xs[i]? <;> simp [probe,allow,at_] at found
+      simpa [part?,at_] using ih _ found
 
 mutual
 /-- Enumerate each *path*, not each distinct interned value. The finite set

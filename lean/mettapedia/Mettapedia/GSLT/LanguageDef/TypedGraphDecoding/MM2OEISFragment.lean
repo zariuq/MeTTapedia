@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.BoundedCompletion
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ReflectiveMM2Bridge
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.SemanticObserver
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.BoundedCompletion
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ReflectiveMM2Bridge
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.SemanticObserver
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+public import Mathlib.Tactic
 
 /-!
 # MM2 OEIS fragment obligations for typed graph decoding
@@ -18,6 +20,9 @@ The producer analysis is intentionally fragment-specific.  It recognizes the
 translator.  It is not presented as a decision procedure for unrestricted
 MM2 saturation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -108,7 +113,7 @@ theorem quotedWorker_preserves_outer_binding_state
     State.observe state (.opaqueCapture 1 worker.encode) = state := by
   rfl
 
-private def incompleteClockSubstitution (worker : QuotedWorker) : Subst :=
+def incompleteClockSubstitution (worker : QuotedWorker) : Subst :=
   [("k", worker.key), ("pp", worker.pattern)]
 
 /-- Missing an outer clock binding fails before a worker event is emitted.
@@ -215,7 +220,7 @@ theorem mem_generatedExecInventory_iff_clock_instantiation
     rw [clockLiftTemplate_instantiates worker] at instantiated
     exact Option.some.inj instantiated
 
-private def workerFixture : QuotedWorker := {
+def workerFixture : QuotedWorker := {
   key := .symbol "worker"
   pattern := .expression [.symbol ",", .expression
     [.symbol "w", .symbol "r", .var "x", .var "y"]]
@@ -361,7 +366,7 @@ end Observer
 
 /-! ## Scheduler-sensitive and scheduler-insensitive names -/
 
-private def schedulerExec (schedulerName payload : String) : Atom :=
+def schedulerExec (schedulerName payload : String) : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "0", .symbol schedulerName],
       .expression [.symbol ","],
@@ -369,19 +374,19 @@ private def schedulerExec (schedulerName payload : String) : Atom :=
         [.symbol "g", .symbol payload, .symbol "0", .symbol "0",
           .symbol "1"]]]
 
-private def lowPayloadFact : SourceExecFact :=
+def lowPayloadFact : SourceExecFact :=
   (extractSupportedSourceExecFact (schedulerExec "a" "left")).get
     (by decide)
 
-private def highPayloadFact : SourceExecFact :=
+def highPayloadFact : SourceExecFact :=
   (extractSupportedSourceExecFact (schedulerExec "z" "right")).get
     (by decide)
 
-private def renamedLowPayloadFact : SourceExecFact :=
+def renamedLowPayloadFact : SourceExecFact :=
   (extractSupportedSourceExecFact (schedulerExec "z" "left")).get
     (by decide)
 
-private def renamedHighPayloadFact : SourceExecFact :=
+def renamedHighPayloadFact : SourceExecFact :=
   (extractSupportedSourceExecFact (schedulerExec "a" "right")).get
     (by decide)
 
@@ -394,23 +399,23 @@ theorem scheduler_name_swap_changes_first_directive :
         some renamedHighPayloadFact := by
   decide +kernel
 
-private def alphaLeft : Atom :=
+def oeisAlphaLeft : Atom :=
   .expression [.symbol "pair", .var "x", .var "x"]
 
-private def alphaRight : Atom :=
+def oeisAlphaRight : Atom :=
   .expression [.symbol "pair", .var "renamed", .var "renamed"]
 
 /-- In contrast, consistent variable spelling changes are erased by the
 physical compact key on this non-scheduler fixture. -/
 theorem alpha_spelling_fixture_has_same_physical_key :
-    morkSupportKey alphaLeft = morkSupportKey alphaRight := by
+    morkSupportKey oeisAlphaLeft = morkSupportKey oeisAlphaRight := by
   decide +kernel
 
 /-- The physical support layer therefore coalesces the alpha-spelling
 fixture, while the scheduler-name theorem above forbids a general key
 canonicalization claim. -/
 theorem alpha_spelling_fixture_coalesces :
-    morkInsertSupport [alphaLeft] alphaRight = [alphaLeft] := by
+    morkInsertSupport [oeisAlphaLeft] oeisAlphaRight = [oeisAlphaLeft] := by
   decide +kernel
 
 #print axioms clockLiftTemplate_instantiates

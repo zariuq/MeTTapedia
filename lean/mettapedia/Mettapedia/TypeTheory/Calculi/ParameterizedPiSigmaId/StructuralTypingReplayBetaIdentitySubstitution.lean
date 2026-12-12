@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaIdentityConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaIdentityConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
 
 /-!
 # Substitution of checked beta-expanded identity evidence
@@ -10,6 +12,8 @@ decoder for a new conversion step. Substitution of the enclosing typing tree
 therefore retains the original reflexivity proof, substituted argument proof,
 substituted target formation, and the same beta constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

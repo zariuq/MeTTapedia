@@ -1,106 +1,108 @@
-import Mettapedia.GSLT.Dynamics.RegionObservations
-import Mettapedia.GSLT.Dynamics.RegionInformationTransport
-import Mettapedia.GSLT.Dynamics.RegionDescriptionFloors
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.GSLT.Dynamics.PreparedRegion
-import Mettapedia.GSLT.Dynamics.RegionCountInstances
-import Mettapedia.GSLT.Dynamics.RegionModeInformation
-import Mettapedia.GSLT.Dynamics.RegionRepresentation
-import Mettapedia.GSLT.Dynamics.RegionProtocolBridge
-import Mettapedia.GSLT.Dynamics.SymbolicRegionPortfolio
-import Mettapedia.GSLT.Dynamics.ClosureRegionPortfolio
-import Mettapedia.GSLT.Dynamics.ImprovementRegionPortfolio
-import Mettapedia.GSLT.Dynamics.ConjunctiveRegionProvenance
-import Mettapedia.GSLT.Dynamics.GenericJoinRegions
-import Mettapedia.GSLT.Dynamics.IndexedJoinRegions
-import Mettapedia.GSLT.Dynamics.IndexedTriangleCost
-import Mettapedia.GSLT.Dynamics.CyclicJoinRegions
-import Mettapedia.GSLT.Dynamics.PreparedFactorIndex
-import Mettapedia.GSLT.Dynamics.PreparedJoinLedger
-import Mettapedia.GSLT.Dynamics.IndexedJoinDelivery
-import Mettapedia.Machines.Cursor.PreparedKeyRuns
-import Mettapedia.Machines.StoredIdCandidateRetrieval
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationPortfolio
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryRegionControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryIndexedSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QuerySetMaterializationControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryMaterializationControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryPhaseControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionContinuationControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshConstructorControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryOutputControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedPortfolioControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementRowsControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedImprovementControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierDriverControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationEntryControls
-import Mettapedia.Languages.MeTTa.PeTTa.StreamSourceControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedSourceQualification
-import Mettapedia.Machines.ShortestPathRoundsControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PreparedEffectfulQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OnceQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardContinuationControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLPreimageControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLFrontierCleanupControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuationControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedPresenceControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSourceControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPresenceControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryScanStability
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRowsControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditionalControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatchControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowthControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundPublication
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilWordUpdateControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmissionControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundCompletionControls
-import Mettapedia.Machines.CTLUntilFrontierControls
-import Mettapedia.Machines.CTLUntilCandidateBagControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldSurfaceControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldRegionEntryControls
-import Mettapedia.GSLT.Dynamics.NestedCTLRegion
-import Mettapedia.Logic.BDD.NestedCTLControls
-import Mettapedia.Logic.BDD.OperationCache
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLInstructionCodec
-import Mettapedia.Languages.OCaml.CompiledDispatchControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OCamlRegionSourceBridge
-import Mettapedia.GSLT.Dynamics.CanonicalStorageRegion
-import Mettapedia.GSLT.Dynamics.CollectedReadRegion
-import Mettapedia.GSLT.Dynamics.CollectedReadInformation
-import Mettapedia.Machines.RegionReadCollectionControls
-import Mettapedia.Machines.RootRetirementControls
-import Mettapedia.GSLT.Dynamics.RootRetirementInformation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeSourceControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModePortfolioControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldAlgebraPortfolio
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AccountedFoldControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldPortfolio
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IntegerSortEntry
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionObservations
+public import Mettapedia.GSLT.Dynamics.RegionInformationTransport
+public import Mettapedia.GSLT.Dynamics.RegionDescriptionFloors
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.GSLT.Dynamics.PreparedRegion
+public import Mettapedia.GSLT.Dynamics.RegionCountInstances
+public import Mettapedia.GSLT.Dynamics.RegionModeInformation
+public import Mettapedia.GSLT.Dynamics.RegionRepresentation
+public import Mettapedia.GSLT.Dynamics.RegionProtocolBridge
+public import Mettapedia.GSLT.Dynamics.SymbolicRegionPortfolio
+public import Mettapedia.GSLT.Dynamics.ClosureRegionPortfolio
+public import Mettapedia.GSLT.Dynamics.ImprovementRegionPortfolio
+public import Mettapedia.GSLT.Dynamics.ConjunctiveRegionProvenance
+public import Mettapedia.GSLT.Dynamics.GenericJoinRegions
+public import Mettapedia.GSLT.Dynamics.IndexedJoinRegions
+public import Mettapedia.GSLT.Dynamics.IndexedTriangleCost
+public import Mettapedia.GSLT.Dynamics.CyclicJoinRegions
+public import Mettapedia.GSLT.Dynamics.PreparedFactorIndex
+public import Mettapedia.GSLT.Dynamics.PreparedJoinLedger
+public import Mettapedia.GSLT.Dynamics.IndexedJoinDelivery
+public import Mettapedia.Machines.Cursor.PreparedKeyRuns
+public import Mettapedia.Machines.StoredIdCandidateRetrieval
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationPortfolio
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryRegionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryIndexedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QuerySetMaterializationControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryMaterializationControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryPhaseControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionContinuationControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshConstructorControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryOutputControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedPortfolioControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementRowsControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedImprovementControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierDriverControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationEntryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamSourceControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedSourceQualification
+public import Mettapedia.Machines.ShortestPathRoundsControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PreparedEffectfulQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OnceQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardContinuationControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLPreimageControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLFrontierCleanupControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuationControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedPresenceControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSourceControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPresenceControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryScanStability
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRowsControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditionalControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatchControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowthControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundPublication
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilWordUpdateControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmissionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundCompletionControls
+public import Mettapedia.Machines.CTLUntilFrontierControls
+public import Mettapedia.Machines.CTLUntilCandidateBagControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldSurfaceControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldRegionEntryControls
+public import Mettapedia.GSLT.Dynamics.NestedCTLRegion
+public import Mettapedia.Logic.BDD.NestedCTLControls
+public import Mettapedia.Logic.BDD.OperationCache
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLInstructionCodec
+public import Mettapedia.Languages.OCaml.CompiledDispatchControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OCamlRegionSourceBridge
+public import Mettapedia.GSLT.Dynamics.CanonicalStorageRegion
+public import Mettapedia.GSLT.Dynamics.CollectedReadRegion
+public import Mettapedia.GSLT.Dynamics.CollectedReadInformation
+public import Mettapedia.Machines.RegionReadCollectionControls
+public import Mettapedia.Machines.RootRetirementControls
+public import Mettapedia.GSLT.Dynamics.RootRetirementInformation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeSourceControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModePortfolioControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldAlgebraPortfolio
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AccountedFoldControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldPortfolio
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IntegerSortEntry
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-!
 # Foundation audit for the first observation-qualified region tranche
@@ -674,6 +676,8 @@ concurrency. The prepared-region check validates a supplied root inventory;
 it does not prove that native code supplied every required root. Runtime
 speedups and current C qualification are not consequences of this audit.
 -/
+
+@[expose] public section
 
 #foundation_manifest_module Mettapedia.GSLT.Dynamics.RegionObservations
 #foundation_manifest_module Mettapedia.InformationTheory.FiniteInterfaceCoding

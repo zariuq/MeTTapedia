@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTRhoInternalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTRhoInternalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
 
 /-!
 # The conserved-credit compiler through the concrete Cost construction
@@ -18,6 +20,9 @@ Cost wrappers are not used as a second store for learning state here.  Linear
 credit remains explicit process structure; the Cost layer accounts for the
 same administrative communication without changing its pure-rho image.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTCostImage

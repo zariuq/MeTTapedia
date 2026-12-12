@@ -1,6 +1,10 @@
-import Mettapedia.Logic.WMControlledFiniteHiddenMarkovCredal
-import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovBridge
-import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
+module
+
+public import Mettapedia.Logic.WMControlledFiniteHiddenMarkovCredal
+public import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovBridge
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
+
+@[expose] public section
 
 /-!
 # Controlled Finite HMM Trace-Mass Planning Examples
@@ -34,7 +38,7 @@ open Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovBridge
 open scoped ENNReal
 
 /-- Tiny local Dirac helper for finite planning examples. -/
-private def diracPM {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
+def diracPM {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     (a : α) : MeasureTheory.ProbabilityMeasure α :=
   ⟨MeasureTheory.Measure.dirac a, MeasureTheory.Measure.dirac.isProbabilityMeasure⟩
 
@@ -912,3 +916,5 @@ example :
     _ = 1 := controlledSwitch_qValue_act1
 
 end Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovPlanningExamples
+
+end

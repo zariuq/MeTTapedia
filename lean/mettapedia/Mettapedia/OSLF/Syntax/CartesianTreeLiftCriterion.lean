@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
 
 /-!
 # Local criterion for lifting complete rule trees
@@ -9,6 +11,8 @@ when its root constructor has a source constructor and every selected child
 has a lift at the index specified by that constructor. This criterion keeps
 the same premise occurrence even when two children have equal endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -143,24 +147,24 @@ open Mettapedia.OSLF.Binding.CartesianTreeLiftCriterion
 
 /-- A source with one nullary constructor and a target with two distinct
 nullary constructors. The source can interpret only the first target label. -/
-private def source : IndexedPolynomial Unit (fun _ => Unit) where
+def source : IndexedPolynomial Unit (fun _ => Unit) where
   Shape := fun _ _ => Unit
   Position := fun _ => Empty
   next := fun _ position => nomatch position
 
-private def target : IndexedPolynomial Unit (fun _ => Unit) where
+def target : IndexedPolynomial Unit (fun _ => Unit) where
   Shape := fun _ _ => Bool
   Position := fun _ => Empty
   next := fun _ position => nomatch position
 
-private def inclusion : Hom source target (fun _ _ => ()) where
+def inclusion : Hom source target (fun _ _ => ()) where
   onShape := fun _ _ _ => false
   onPosition := fun _ _ _ => Equiv.refl Empty
   onNext := by
     intro _ _ _ position
     cases position
 
-private def missing : target.Fix () () :=
+def missing : target.Fix () () :=
   .roll true (fun position => nomatch position)
 
 private def rootLabel : target.Fix () () → Bool

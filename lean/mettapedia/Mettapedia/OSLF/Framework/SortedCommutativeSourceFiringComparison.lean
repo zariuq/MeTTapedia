@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceRPOComparison
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceRPOComparison
 
 /-!
 # Source-rule firing with exact reaction-context and target recovery
@@ -12,6 +14,8 @@ not for the administrative observer reaction family.
 Occurrence-indexed evidence separately retains the supplied declaration
 origin, agent, label and complete reaction context through the inclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

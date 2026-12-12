@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCarrierSupport
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedOccurrenceSemantics
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSemanticDecoding
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCarrierSupport
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedOccurrenceSemantics
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSemanticDecoding
 
 /-!
 # Occurrence-indexed step claims for selected native types
@@ -14,6 +16,9 @@ independent meaning in terms of the exact proof-relevant occurrence step.
 The wire label is intentionally compact.  Occurrence identity lives in the
 typed view and its decoding theorem rather than in a long repeated string.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

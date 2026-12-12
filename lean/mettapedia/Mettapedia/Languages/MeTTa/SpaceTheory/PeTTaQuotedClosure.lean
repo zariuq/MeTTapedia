@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaQuotedEquationSelection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedSaturationRounds
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaQuotedEquationSelection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedSaturationRounds
 
 /-! # Explicit positive closure with rules returned by an equation
 This client accepts exactly one read group and one make group, in that
 order. The caller supplies its fact decoder, so any restrictions on the
 accepted data constructors stay explicit. Grammar or fact decoding
 failure declines the whole call; it does not discard an alternative. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaQuotedClosure
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

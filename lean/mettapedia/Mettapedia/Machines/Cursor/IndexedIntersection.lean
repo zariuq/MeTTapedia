@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.OrderedIntersection
-import Mettapedia.GSLT.Dynamics.RelationalKeyRanges
+module
+
+public import Mettapedia.Machines.Cursor.OrderedIntersection
+public import Mettapedia.GSLT.Dynamics.RelationalKeyRanges
 
 /-!
 # Indexed realization of ordered key intersection
@@ -13,6 +15,8 @@ The reader's access cost, index construction, lifetime and publication are
 separate realization obligations. In particular, implementing `read` by a
 linear list lookup does not have the constant-access cost used by this model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

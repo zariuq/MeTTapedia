@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationIntrinsicBinding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualABTPreparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationIntrinsicBinding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualABTPreparation
 
 /-! # Stored-schema preparation through authored, typed readback
 
@@ -8,6 +10,9 @@ Its values have exact intrinsic readback through the authored scalar grammar.
 The head presentation is a named interpretation parameter. Prepared values
 alone do not record their opening origin, nor certify permission to execute.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutMatching
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadout
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodySubstitution
-import Mettapedia.TypeTheory.ContextualSmallFamilyWObservedSubstitution
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutMatching
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodySubstitution
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWObservedSubstitution
 
 /-!
 # Independently rebuilt material W readings under substitution
@@ -13,6 +15,9 @@ readings therefore agree at every future context, even for parameter
 maps which forget coordinates. The attached W carriers and their whole
 sections retain the same native decoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

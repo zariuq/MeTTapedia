@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenSyntaxBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenSyntaxBinding
 
 /-! Two fresh variable-valued fold parameters are captured by actual
 left-variable unification. Their independent canonical representatives remain
 free; unrelated closed captures and the caller's constraints are retained. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

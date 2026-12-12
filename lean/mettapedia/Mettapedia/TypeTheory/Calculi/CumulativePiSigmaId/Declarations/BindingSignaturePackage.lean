@@ -1,11 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
-import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
-import Mathlib.Data.List.Dedup
-import Mathlib.Data.List.Nodup
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+public import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Finite native declarations for an arbitrary binding signature
@@ -16,6 +18,9 @@ sorts and every result and binder sort used by its constructors. Literal
 lookups in that inventory earn the existing formation-sensitive judgment.
 The entries are opaque and introduce no declared root computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

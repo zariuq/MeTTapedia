@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
 
 /-!
 # The empty equation quotient keeps every original term
@@ -7,6 +9,8 @@ The two genuine initiality theorems construct inverse binding-clone maps.
 This comparison preserves all contexts, substitutions and binder operations,
 without a second term traversal or an assumption of quotient injectivity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

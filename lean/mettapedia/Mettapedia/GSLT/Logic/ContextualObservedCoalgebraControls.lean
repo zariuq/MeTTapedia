@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotientControls
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotientControls
 
 /-!
 # Declared readings on infinite growing contextual executions
@@ -14,6 +16,9 @@ but distinguishes them after context transport. Its full observed values
 are different already at the initial context. Thus present reading
 agreement intersected with ordinary bisimilarity is not sufficient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

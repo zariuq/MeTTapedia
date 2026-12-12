@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedObjectStore
-import Mettapedia.OSLF.Syntax.ScopedPartTransfer
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedObjectStore
+public import Mettapedia.OSLF.Syntax.ScopedPartTransfer
 
 /-! # Capture positions survive instantiation of a typed input template
 
@@ -7,6 +9,9 @@ A metavariable consumes its whole subject subtree. Its formal arguments
 describe how to recover a body there. The captured positions descend
 only through rigid source constructors.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationCapturePaths
 open Mettapedia.OSLF.Binding
@@ -26,10 +31,10 @@ end
 
 abbrev Body (S : Signature) (M : List (MetaArity S)) := (i : Fin M.length) → Term S (M.get i).1 (M.get i).2
 
-private abbrev obj {Γ : Ctx S} {s : S.Srt} (t : Term S Γ s) :=
+abbrev obj {Γ : Ctx S} {s : S.Srt} (t : Term S Γ s) :=
   toFamily (embed (M := []) t)
 
-private abbrev objs {Γ : Ctx S} {as : List (Ctx S × S.Srt)} (xs : Args S as Γ) :=
+abbrev objs {Γ : Ctx S} {as : List (Ctx S × S.Srt)} (xs : Args S as Γ) :=
   toFamilyArgs (embedArgs (M := []) xs)
 
 private theorem at_zero {T : Signature} {Γ : Ctx T} {bs : Ctx T} {s : T.Srt} {as : List (Ctx T × T.Srt)}

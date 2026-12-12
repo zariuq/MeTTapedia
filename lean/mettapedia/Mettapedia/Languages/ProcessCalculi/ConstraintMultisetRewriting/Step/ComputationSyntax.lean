@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
 
 /-!
 # Scoped redex descriptions for a declared computation presentation
@@ -8,6 +10,8 @@ open equation, and the actual substitution. Its endpoints are computed from
 those data. Soundness and coverage refer to the existing package reduction.
 The inner arity changes at binders; it is not an unscoped list of offsets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

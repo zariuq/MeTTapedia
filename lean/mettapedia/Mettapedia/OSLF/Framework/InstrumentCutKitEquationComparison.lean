@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitEquationCategory
-import Mettapedia.OSLF.Framework.InstrumentCutKitCategoryObservations
-import Mettapedia.GSLT.Logic.ReactiveSystemFunctor
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitEquationCategory
+public import Mettapedia.OSLF.Framework.InstrumentCutKitCategoryObservations
+public import Mettapedia.GSLT.Logic.ReactiveSystemFunctor
 
 /-!
 # All-label kit transitions and bisimulation on the unit quotient
@@ -12,6 +14,8 @@ RPOs and contextual congruence. Partial structural tests and fully opened
 source reconstruction apply to the complete retained normal source readings.
 This is the admitted unary-unit equation language, not arbitrary equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

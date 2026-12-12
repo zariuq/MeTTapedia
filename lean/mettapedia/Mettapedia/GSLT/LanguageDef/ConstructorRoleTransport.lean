@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MapLanguageDef
-import Mettapedia.OSLF.Framework.DerivedTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.MapLanguageDef
+public import Mettapedia.OSLF.Framework.DerivedTyping
 
 /-!
 # Transport of constructor roles along presentation-symbol actions
@@ -30,6 +32,9 @@ language with one quoting, one reflecting, and one neutral crossing:
   action identifies a crossing's domain with its codomain, erasing every
   crossing of the image, so the crossing-table equality fails.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -197,7 +202,7 @@ A three-sort language with reduction sort `"Act"` and crossings
 `Freeze : Act → Sig` (quoting), `Thaw : Sig → Act` (reflecting), and
 `Pack : Sig → Tok` (neutral). -/
 
-private def tinyLang : LanguageDef :=
+def tinyLang : LanguageDef :=
   { name := "constructor-role-transport-canary"
     types := [TypeDecl.plain "Act", TypeDecl.plain "Sig", TypeDecl.plain "Tok"]
     terms :=
@@ -213,24 +218,24 @@ private def tinyLang : LanguageDef :=
     equations := []
     rewrites := [] }
 
-private def actSort : LangSort tinyLang := ⟨"Act", by decide⟩
-private def sigSort : LangSort tinyLang := ⟨"Sig", by decide⟩
-private def tokSort : LangSort tinyLang := ⟨"Tok", by decide⟩
+def actSort : LangSort tinyLang := ⟨"Act", by decide⟩
+def sigSort : LangSort tinyLang := ⟨"Sig", by decide⟩
+def tokSort : LangSort tinyLang := ⟨"Tok", by decide⟩
 
-private def freezeArrow : SortArrow tinyLang actSort sigSort :=
+def freezeArrow : SortArrow tinyLang actSort sigSort :=
   ⟨"Freeze", by decide⟩
-private def thawArrow : SortArrow tinyLang sigSort actSort :=
+def thawArrow : SortArrow tinyLang sigSort actSort :=
   ⟨"Thaw", by decide⟩
-private def packArrow : SortArrow tinyLang sigSort tokSort :=
+def packArrow : SortArrow tinyLang sigSort tokSort :=
   ⟨"Pack", by decide⟩
 
 /-- An injective sort action: swap `"Act"` and `"Sig"`, fix everything else. -/
-private def swapActSig (sortName : String) : String :=
+def swapActSig (sortName : String) : String :=
   if sortName = "Act" then "Sig"
   else if sortName = "Sig" then "Act"
   else sortName
 
-private def swapSymbols : LanguageDefSymbolMap :=
+def swapSymbols : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with
     sort := swapActSig
     constructor := fun constructorName => constructorName ++ "'" }
@@ -240,7 +245,7 @@ private theorem swapActSig_injective : Function.Injective swapActSig := by
   unfold swapActSig at equal
   split_ifs at equal <;> simp_all
 
-private theorem swapSymbols_sort_injective :
+theorem swapSymbols_sort_injective :
     Function.Injective swapSymbols.sort := swapActSig_injective
 
 /-- The swap reflects the reduction sort: the image reduction sort is
@@ -305,7 +310,7 @@ theorem classifyArrow_not_preserved_without_reduction_reflection :
 
 /-! ## Negative canary (b): sort injectivity is necessary -/
 
-private def collapseSymbols : LanguageDefSymbolMap :=
+def collapseSymbols : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with sort := fun _ => "Pt" }
 
 private theorem collapseSymbols_sort_not_injective :

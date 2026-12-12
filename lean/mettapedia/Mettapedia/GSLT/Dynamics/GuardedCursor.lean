@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.GuardedWork
-import Mettapedia.Machines.Cursor.Scheduling
-import Mettapedia.Machines.Cursor.Fold
+module
+
+public import Mettapedia.GSLT.Dynamics.GuardedWork
+public import Mettapedia.Machines.Cursor.Scheduling
+public import Mettapedia.Machines.Cursor.Fold
 
 /-!
 # Guarded dispatch of an existing cursor
@@ -17,6 +19,9 @@ operations alone. The accounting law relates the two without refunding earlier
 work or counting it twice. Guard cost is not confused with the inspection
 quantum, and may be greater than the cost of the admitted work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

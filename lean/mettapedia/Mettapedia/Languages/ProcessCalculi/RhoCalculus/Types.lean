@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Semantics
+module
+
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Semantics
 
 /-!
 # ρ-Calculus Native Types
@@ -43,6 +45,8 @@ For ρ-calculus, we define:
 - Meredith & Radestock, "A Reflective Higher-Order Calculus"
 - Milner, "Communicating and Mobile Systems: the π-Calculus"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

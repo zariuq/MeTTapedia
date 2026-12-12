@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.SimpleAgreement
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.SimpleAgreement
 
 /-!
 # Where HE's specified type relation and its grounding part
@@ -25,6 +27,9 @@ the grounded reading, not with the specification.
   because it is an expression, and assigns `R`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.TypeGrounding.SpecBoundary
 
 open Mettapedia.Languages.MeTTa.HE
@@ -35,7 +40,7 @@ open Spec.Type.Presentation.Exact
 
 /-! ## Helpers for small concrete spaces -/
 
-private def arrow (arguments : List Atom) (result : Atom) : Atom :=
+def arrow (arguments : List Atom) (result : Atom) : Atom :=
   .expression (.symbol "->" :: (arguments ++ [result]))
 
 /-- The declaration `(: name type)`. -/
@@ -77,13 +82,13 @@ private theorem published_observed (types : List Atom) :
 
 /-! ## Gradual recovery from an ill-typed argument -/
 
-private def recoverySpace : Space :=
+def recoverySpace : Space :=
   Space.ofList [annotation "g" (arrow [.symbol "A"] (.symbol "B")),
     annotation "f" (arrow [.symbol "B"] (.symbol "R")),
     annotation "b" (.symbol "C")]
 
-private def illTypedInner : Atom := .expression [.symbol "g", .symbol "b"]
-private def recoveredOuter : Atom := .expression [.symbol "f", illTypedInner]
+def illTypedInner : Atom := .expression [.symbol "g", .symbol "b"]
+def recoveredOuter : Atom := .expression [.symbol "f", illTypedInner]
 
 private theorem recovery_g : declaredType? recoverySpace (.symbol "g") =
     some (arrow [.symbol "A"] (.symbol "B")) := by
@@ -195,7 +200,7 @@ theorem spec_tuple_is_undefined :
 
 /-! ## Meta-typed parameters -/
 
-private def metaSpace : Space :=
+def metaSpace : Space :=
   Space.ofList [annotation "f" (arrow [Atom.expressionType] (.symbol "R")),
     annotation "g" (arrow [.symbol "A"] (.symbol "B")),
     annotation "a" (.symbol "A")]
@@ -250,7 +255,7 @@ theorem spec_meta_parameter_is_undefined :
 
 /-! ## A typed static application -/
 
-private def applicationSpace : Space :=
+def applicationSpace : Space :=
   Space.ofList [annotation "g" (arrow [.symbol "A"] (.symbol "B")),
     annotation "a" (.symbol "A")]
 

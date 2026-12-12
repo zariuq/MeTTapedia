@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelDefinitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedDisjunction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLOccurrenceCoding
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelDefinitions
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelDefinitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedDisjunction
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedDisjunction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLOccurrenceCoding
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLOccurrenceCoding
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Exact readback and meanings of the loaded parallel operations
 
@@ -10,6 +15,9 @@ equations. Their disjunction uses the already interpreted source connective.
 The meaning theorem applies to every full-domain model of the extended
 definition cache, whose existence follows from conservative replay.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

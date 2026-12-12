@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
 
 /-! Successfully encoded source states have no free pattern metavariables.
 This follows from their declaration-derived typing in the empty free context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

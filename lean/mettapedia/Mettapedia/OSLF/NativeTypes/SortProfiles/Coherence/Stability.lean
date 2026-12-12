@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Boundaries
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Boundaries
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

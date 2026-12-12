@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalExactZAB
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalExactZAB
 
 /-!
 # PNP crux current Kpoly bridge status
@@ -9,6 +11,8 @@ states which current packet entries are covered, which named gaps remain, and
 the strongest honest status available without adding an artificial
 gap-completed packet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

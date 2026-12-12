@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
 
 /-!
 # Mixed-universe W algebra substitution over arbitrary parameters
@@ -7,6 +9,9 @@ The independently formed polynomial and W fibres are compared through
 whole future signatures. Transported algebras and their folds retain
 original target values, including under noninjective parameter maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

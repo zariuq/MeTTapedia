@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPlan
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPlan
 
 /-!
 # Published levels with separately represented bindings
@@ -8,6 +10,9 @@ the occurrence bookkeeping and the address of the binding bank,
 not the values that an unfinished match will write to that bank.
 Thus the descriptor can already exist while the level is private.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

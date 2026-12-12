@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoherentDescent
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedCollectionControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoherentDescent
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedCollectionControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoherentDescent
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedCollectionControls
+@[expose] public section
 
 /-!
 # Coherent material descent preserves values and forgets raw tags
@@ -72,8 +78,8 @@ theorem recovered_cyclic_value :
   have decoded := congrArg (fun termSection : sourceFamily.sections => (termSection.val newPoint).val) whole_section_recovered
   exact decoded.trans (positiveSection_value newRaw)
 
-def originalCode : receiverModel.family.obj ⟨old, PUnit.unit⟩ :=
-  (receiverModel.decoder ⟨old, PUnit.unit⟩).symm ⟨emptyMemberSection.val old, rfl⟩
+def originalCode : receiverModel.family.obj { obj := old, val := PUnit.unit } :=
+  (receiverModel.decoder { obj := old, val := PUnit.unit }).symm ⟨emptyMemberSection.val old, rfl⟩
 
 theorem duplicate_tag_receipts_have_same_material_value :
     (ContextualMaterialCoherentDescent.enumeration
@@ -103,3 +109,5 @@ theorem raw_tag_does_not_descend :
   exact Bool.false_ne_true (first.symm.trans second)
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoherentDescentControls
+
+end

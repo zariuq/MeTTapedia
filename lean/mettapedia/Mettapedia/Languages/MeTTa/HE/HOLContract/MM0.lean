@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
-import Mettapedia.Languages.MM0.Translation.FiniteApplicative
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
+public import Mettapedia.Languages.MM0.Translation.FiniteApplicative
 
 /-!
 # The flat HE contract in MM0's native sort checker
@@ -13,6 +15,9 @@ the requested typing conclusion.
 As in the Mathdata realization, this covers `FirstOrderType`. It does not
 identify that static relation with all gradual or mode-sensitive HE queries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

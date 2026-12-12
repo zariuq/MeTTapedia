@@ -1,5 +1,7 @@
-import Mathlib.SetTheory.Cardinal.Cofinality.Club
-import Mettapedia.SetTheory.OpenTower.Strength.InaccessibleLevels
+module
+
+public import Mathlib.SetTheory.Cardinal.Cofinality.Club
+public import Mettapedia.SetTheory.OpenTower.Strength.InaccessibleLevels
 
 /-!
 # Mahlo cardinals
@@ -25,6 +27,8 @@ level (`IsLeastInaccessibleLimit.not_isMahlo`, `IsLeastInaccessibleLimit.univers
 No positive instance of `IsMahlo` is constructed: a Mahlo cardinal exceeds the consistency
 strength of the foundations used here, so every positive statement takes it as a hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

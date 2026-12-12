@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+import all Batteries.Data.Except
+public import Mathlib.Tactic
 
 /-!
 # One render per request: the value route and the text route
@@ -30,6 +33,8 @@ Two counterexamples mark the hypotheses:
 This is an abstract contract, not a refinement proof of `lib/llm.metta` or
 `src/provider_request_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

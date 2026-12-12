@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
-import Mettapedia.Combinatorics.Matching.EvenCycle
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
+public import Mettapedia.Combinatorics.Matching.EvenCycle
 
 /-!
 # Two colours at every even vertex count
@@ -14,6 +16,8 @@ matching all of whose edges are coloured is cyclic, hence one of the two
 alternating ones, hence monochromatic; and each colour is worn by exactly that one
 matching.  So the bound of two colours is attained, not merely permitted.
 -/
+
+@[expose] public section
 
 namespace GHZ.TwoColorCycle
 

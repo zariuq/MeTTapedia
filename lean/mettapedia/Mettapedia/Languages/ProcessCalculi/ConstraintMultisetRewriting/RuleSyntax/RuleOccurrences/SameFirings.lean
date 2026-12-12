@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.OwnUnknowns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.OwnUnknowns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
 
 /-!
 # The same firings without being renamings of each other
@@ -22,6 +24,8 @@ The sufficient test has an instance here: `echo` takes a row `x` and makes `9`; 
 unknown shifted is another rule (`echo_renamed_ne`) with the same transitions beside every program
 (`echo_renamed_succ`, by `undo_shift`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -54,9 +58,9 @@ theorem silent_same (s t : State Tm ℕ) :
     Succ (step X ℕ E {silent 1}).toStep s t ↔ Succ (step X ℕ E {silent 2}).toStep s t := by
   constructor
   · rintro ⟨g, admitted, -⟩
-    exact absurd admitted (silent_refused g g.member)
+    exact absurd admitted (silent_refused g (Program.mem_singleton.mp g.member))
   · rintro ⟨g, admitted, -⟩
-    exact absurd admitted (silent_refused g g.member)
+    exact absurd admitted (silent_refused g (Program.mem_singleton.mp g.member))
 
 /-- **They are not renamings of each other**: no morphism out of the unknowns of the first carries
 it to the second. -/
@@ -89,8 +93,8 @@ theorem undo_shift : ∀ t ∈ echo.terms,
 /-- **The rule and its copy with the unknown renamed have the same transitions**, beside every
 program: `renamed_succ` at this rule. -/
 theorem echo_renamed_succ (Q : Program Tm) (s t : State Tm ℕ) :
-    Succ (step X ℕ E (Q ∪ {echo})).toStep s t ↔
-      Succ (step X ℕ E (Q ∪ {renamed X echo (b := PUnit.unit) shift})).toStep s t :=
+    Succ (step X ℕ E (Q + {echo})).toStep s t ↔
+      Succ (step X ℕ E (Q + {renamed X echo (b := PUnit.unit) shift})).toStep s t :=
   renamed_succ X Q echo (b := PUnit.unit) shift unshift undo_shift s t
 
 /-- **The copy is another rule**: its take pattern is another unknown. -/

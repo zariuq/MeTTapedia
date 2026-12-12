@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFactors
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFactors
 
 /-!
 # Complete raw factors through capture-avoiding substitution
@@ -8,6 +10,8 @@ inherited hole-variable substitution and whole path are computed by the
 existing binder-context operation. This preservation theorem does not
 assert that substitution creates no additional constructor positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

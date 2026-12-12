@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTrace
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTrace
 
 /-!
 # Recursive positional ancestry through keyed canonicalization
@@ -12,6 +14,9 @@ authored source pattern.
 obtained by classical choice from a proved `Nonempty` statement; all chosen
 zipper data is then retained in `Type` by the resulting occurrence carrier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

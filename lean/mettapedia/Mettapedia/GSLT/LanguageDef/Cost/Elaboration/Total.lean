@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationDisplayed
-import Mettapedia.GSLT.LanguageDef.CostElaborationTreeReindexLaws
-import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDisplayed
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTreeReindexLaws
+public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
 
 /-!
 # The lawful one-step Cost elaboration total category
@@ -16,6 +18,9 @@ projection exposes the already-defined compact one-step Cost functor.  Its
 structural fibre transport gives strongly cocartesian lifts.  No closure under
 a second Cost step is asserted.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

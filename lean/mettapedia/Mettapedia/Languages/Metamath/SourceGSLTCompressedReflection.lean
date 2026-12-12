@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedExecutionMMLean4
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedExecutionMMLean4
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -387,7 +392,7 @@ noncomputable def headerStep_runtimeReflected
 
 /-! ## The reflected header build -/
 
-private theorem optionExceptOk_inj {ε α : Type _} {a b : α}
+theorem optionExceptOk_inj {ε α : Type _} {a b : α}
     (h : (Except.ok a : Except ε α) = .ok b) : a = b :=
   Except.ok.inj h
 

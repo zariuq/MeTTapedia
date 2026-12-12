@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarCopyCapacity
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarCopyCapacity
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
 
 /-!
 # One identity of consumed or reserved capacity per guarded candidate
@@ -9,6 +11,9 @@ A fresh publication consumes no copy identity yet and emits one packet.
 The exact balance follows from the executed publication receipt. Existing
 collected packets are counted without assuming their later copy can succeed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

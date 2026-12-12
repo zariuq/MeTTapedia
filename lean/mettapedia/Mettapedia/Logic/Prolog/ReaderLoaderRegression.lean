@@ -1,23 +1,29 @@
-import Mettapedia.Logic.Prolog.ReaderSWIProfile
+module
+
+public import Mettapedia.Logic.Prolog.ReaderSWIProfile
+public meta import Mettapedia.Logic.Prolog.ReaderSWIProfile
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderLoaderRegression
 
 open ReaderDirective ReaderLoader ReaderOperator ReaderSource SourceSignature
 
-private def emptyImports : ReaderDirective.ImportProfile Unit :=
+def emptyImports : ReaderDirective.ImportProfile Unit :=
   fun _ => .ok []
 
-private def hasDeclaration (table : ReaderOperator.Table) (name : String)
+def hasDeclaration (table : ReaderOperator.Table) (name : String)
     (priority : Nat) (specifier : ReaderOperator.Specifier) : Bool :=
   table.any fun declaration =>
     declaration.name = name && declaration.priority.value = priority &&
       declaration.specifier = specifier
 
-private def isAtom (expected : String) : SourceSignature.Term -> Bool
+def isAtom (expected : String) : SourceSignature.Term -> Bool
   | .const (.atom actual) => actual = expected
   | _ => false
 
-private def isRightAssociatedLikes : ReaderSource.Form -> Bool
+def isRightAssociatedLikes : ReaderSource.Form -> Bool
   | .clause clause =>
       match clause.head.symbol.name, List.ofFn clause.head.args, clause.body with
       | "likes", [left, right], .succeed =>

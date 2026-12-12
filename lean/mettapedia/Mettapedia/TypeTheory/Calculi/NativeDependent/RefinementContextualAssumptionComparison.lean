@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionModel
 
 /-!
 # Equal predicates compare their retained assumption contexts
@@ -9,6 +11,8 @@ assumption inclusion. Their naturality, composition and uniqueness follow
 from the complete typed substitution and monic inclusion laws. The raw
 predicate presentations and their context objects remain retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

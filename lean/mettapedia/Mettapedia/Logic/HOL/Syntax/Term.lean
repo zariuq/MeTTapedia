@@ -1,4 +1,9 @@
-import Mettapedia.Logic.HOL.Syntax.Type
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.HOL.Syntax.Type
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 
@@ -10,7 +15,8 @@ variable {Base : Type u}
 inductive Var : Ctx Base → Ty Base → Type u where
   | vz : Var (τ :: Γ) τ
   | vs : Var Γ τ → Var (σ :: Γ) τ
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.HOL.Var
 
 /-- Intrinsically typed HOL terms. -/
 inductive Term (Const : Ty Base → Type v) : Ctx Base → Ty Base → Type (max u v) where

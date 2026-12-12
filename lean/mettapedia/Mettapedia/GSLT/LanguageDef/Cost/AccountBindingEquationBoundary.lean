@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingCloneEquationTransport
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingAlgebra
+module
+
+public import Mettapedia.OSLF.Syntax.BindingCloneEquationTransport
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingAlgebra
 
 /-!
 # Source equations constrain incoming accounted clone maps
@@ -13,6 +15,9 @@ The existing raw marker model is a nontrivial positive observation model
 receiving the raw term clone. Its literal constructor distinctions prevent
 an incoming clone map from the full rho equation quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

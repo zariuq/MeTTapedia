@@ -6,8 +6,11 @@ and proof-oriented annotations.
 
 Phase C of the GF-aligned English plan.
 -/
+module
 
-import Mettapedia.Languages.GF.OntologyCNL
+public import Mettapedia.Languages.GF.OntologyCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.CommentCNL
 

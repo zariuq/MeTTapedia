@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationSupport
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationSupport
 
 /-!
 # Canonical alpha admission for generic scoped execution
@@ -8,6 +10,9 @@ constructor labels, free names and multi-binder arities remain intact. Scoped
 matching runs on that canonical representative; it is not claimed that the
 literal repeated-capture comparison is invariant on noncanonical raw inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

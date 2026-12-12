@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualData
-import Mettapedia.Languages.MM0.MeTTa.Admission.SpecificationMatching
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualData
+public import Mettapedia.Languages.MM0.MeTTa.Admission.SpecificationMatching
 
 /-!
 # Ordered MM0 frontend projection
@@ -12,6 +14,9 @@ binders and contexts. Kernel declaration admission remains separate.
 These are structural data laws. Correspondence with an authored MeTTa
 projection program requires an additional execution proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -681,8 +686,8 @@ theorem decoded_context_projects_to_existing_codec (sorts : List SortEntry) (bin
 
 /-! ## Dense namespace and scope controls -/
 
-private def setSort : SortEntry := ⟨"set", {}, 4⟩
-private def propositionSort : SortEntry := ⟨"prop", ⟨false, false, true, false⟩, 17⟩
+def setSort : SortEntry := ⟨"set", {}, 4⟩
+def propositionSort : SortEntry := ⟨"prop", ⟨false, false, true, false⟩, 17⟩
 
 theorem trace_positions_do_not_become_sort_ids :
     sortIndex? [setSort, propositionSort] "set" = some 0 ∧
@@ -704,11 +709,11 @@ theorem source_trace_scope_preserves_dense_sort_id :
       sortIndexBefore? [setSort, propositionSort] 17 "prop" = none ∧
       sortIndexBefore? [setSort, propositionSort] 18 "prop" = some 1 := by decide +kernel
 
-private def anonymousRegular : SourceBinder := ⟨false, none, ⟨"set", []⟩⟩
-private def namedBoundX : SourceBinder := ⟨true, some "x", ⟨"set", []⟩⟩
-private def namedRegularU : SourceBinder := ⟨false, some "u", ⟨"set", ["x"]⟩⟩
-private def namedBoundY : SourceBinder := ⟨true, some "y", ⟨"set", []⟩⟩
-private def dependentAnonymous : SourceBinder := ⟨false, none, ⟨"set", ["y", "x", "y"]⟩⟩
+def anonymousRegular : SourceBinder := ⟨false, none, ⟨"set", []⟩⟩
+def namedBoundX : SourceBinder := ⟨true, some "x", ⟨"set", []⟩⟩
+def namedRegularU : SourceBinder := ⟨false, some "u", ⟨"set", ["x"]⟩⟩
+def namedBoundY : SourceBinder := ⟨true, some "y", ⟨"set", []⟩⟩
+def dependentAnonymous : SourceBinder := ⟨false, none, ⟨"set", ["y", "x", "y"]⟩⟩
 
 theorem mixed_context_dependencies_use_full_positions :
     dependencyIndices? [anonymousRegular, namedBoundX, namedRegularU, namedBoundY] ["y", "x", "y"] =

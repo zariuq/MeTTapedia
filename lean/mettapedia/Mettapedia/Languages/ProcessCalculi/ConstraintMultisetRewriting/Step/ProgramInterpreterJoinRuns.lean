@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramMGURenaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledInterpreter
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedMatcher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramMGURenaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledInterpreter
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedMatcher
 
 /-!
 # An interpreter for calls with variables: renaming apart by allocation, unification by the store
@@ -24,6 +26,9 @@ matcher is a most general unifier binding only the rule's fresh variables (`meta
 proves the administrative runs; `ProgramInterpreterJoin` joins the last firing with the compiled
 answer up to renaming.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -98,7 +103,7 @@ theorem bounded_thread {n : ℕ} {t : Tm} (h : Bounded n t) : Bounded n (thread 
 
 section Rules
 
-private def pv (i : ℕ) : Pat := .var i
+def pv (i : ℕ) : Pat := .var i
 def pkons (a l : Pat) : Pat := ptup 90 [a, l]
 def pnil : Pat := ptup 91 []
 def pz : Pat := ptup 96 []

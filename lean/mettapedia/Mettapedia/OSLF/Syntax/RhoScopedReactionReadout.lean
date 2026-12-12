@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopedConstructorInventory
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedConstructorInventory
 
 /-!
 # Complete dependent endpoint readings of the original rho rules
@@ -9,6 +11,9 @@ quotation. Each reading is realized by an original contextual root instance,
 and every original instance has these independently constructed endpoints.
 The original receipt remains separate from this endpoint reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

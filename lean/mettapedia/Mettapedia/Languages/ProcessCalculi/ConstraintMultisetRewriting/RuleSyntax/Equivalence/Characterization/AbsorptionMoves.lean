@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.AbsorptionCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.AbsorptionCore
 
 /-!
 # Answers across one more row `5`, by positive rules
@@ -17,6 +19,8 @@ Both answers are positive rules. So a program containing every positive rule nev
 rows `5`: it contains a rule doing exactly what the other side's firing did, with one row `5` more or
 less.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,7 +144,7 @@ theorem answer_forward {a : State Tm ℕ} (f : Firing ℕ E everyRule a.frame) (
     solvable, -⟩ := admitted
   let b₀ := fiveMore a d
   let g : Firing ℕ E everyRule b₀.frame :=
-    ⟨plusFive f.rule, Set.mem_univ _, f.ext, f.opening,
+    ⟨plusFive f.rule, Program.ofSetOccurrence (Set.mem_univ _), f.ext, f.opening,
       ⟨f.selection.taken ++ [d], f.selection.read, f.selection.made⟩, []⟩
   have takenPresent : ∀ o ∈ f.selection.taken, o ∈ a.present := fun o member =>
     enabled.taken_subset (by simpa [Selection.commit] using member)

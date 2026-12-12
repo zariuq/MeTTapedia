@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwice
 
 /-!
 # A function returned by a function: the head of a tuple is a call
@@ -16,6 +18,8 @@ The head of the tuple `((get) Z)` is itself a call.
 * **As it stands** (`asWritten_answers`): the tuple is called as written; no equation's left-hand side
   fits `((get) Z)`, so it is returned as data: the bag is `{((get) Z)}`. The head is never computed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

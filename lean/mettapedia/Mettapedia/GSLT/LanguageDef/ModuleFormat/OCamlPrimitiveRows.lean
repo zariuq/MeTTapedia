@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
-import Mettapedia.OSLF.MeTTaIL.ProviderAppend
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
+public import Mettapedia.OSLF.MeTTaIL.ProviderAppend
 
 /-! Primitive cache rows retain source evaluation evidence independently
 of their provider typing. Reuse of a row cannot authorize another result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

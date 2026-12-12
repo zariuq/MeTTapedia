@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Checked rational Bayesian updates
@@ -10,6 +12,8 @@ likelihood signs and evidence before returning a normalized posterior. It
 refuses invalid distributions and impossible observations. Its distribution
 predicate is the existing finite, ordered-field probability interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteBayes
 

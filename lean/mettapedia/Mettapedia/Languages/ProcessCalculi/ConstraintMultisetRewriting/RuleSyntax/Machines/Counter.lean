@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
 
 /-!
 # A counter machine is a finite positive program of the step, with a row for the control and a row per register
@@ -38,6 +40,9 @@ the rows of a firing in a large store.
 * A jump that does not test for zero (`jumpUntested`) fires when the register is not zero, and its result is not
   the configuration the machine reaches (`jumpUntested_wrong`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -474,7 +479,7 @@ theorem rewrites_iff (program : List (Instruction k)) (c : Config k) (bag' : Mul
 the configuration, and the result reads as the bag of the next configuration. -/
 theorem firing_of_step (program : List (Instruction k)) {c c' : Config k} {s : SState ℕ}
     (reads : ReadsBag s (bagOf c)) (stepped : Steps program c c') :
-    ∃ (g : Firing ℕ E {r | r ∈ counterRules program} s.frame)
+    ∃ (g : Firing ℕ E (Program.ofList (counterRules program)) s.frame)
       (admitted : (schematicStep ℕ (counterRules program)).Admits (s := s) g),
       ReadsBag ((schematicStep ℕ (counterRules program)).result g admitted) (bagOf c') :=
   readsBag_forward (counterRules_fragment program) reads
@@ -483,7 +488,7 @@ theorem firing_of_step (program : List (Instruction k)) {c c' : Config k} {s : S
 /-- **Every admitted firing of the program is the step of the machine**: at a state that reads as the bag of
 a configuration, the result of an admitted firing reads as the bag of a configuration the machine steps to. -/
 theorem step_of_firing (program : List (Instruction k)) {c : Config k} {s : SState ℕ}
-    (reads : ReadsBag s (bagOf c)) (g : Firing ℕ E {r | r ∈ counterRules program} s.frame)
+    (reads : ReadsBag s (bagOf c)) (g : Firing ℕ E (Program.ofList (counterRules program)) s.frame)
     (admitted : (schematicStep ℕ (counterRules program)).Admits (s := s) g) :
     ∃ c', Steps program c c' ∧
       ReadsBag ((schematicStep ℕ (counterRules program)).result g admitted) (bagOf c') := by
@@ -494,7 +499,7 @@ theorem step_of_firing (program : List (Instruction k)) {c : Config k} {s : SSta
 /-- **The runs are determined up to the made identities and the openings**: two admitted firings at a state
 that reads as a configuration have results that read as one and the same configuration. -/
 theorem deterministic (program : List (Instruction k)) {c : Config k} {s : SState ℕ}
-    (reads : ReadsBag s (bagOf c)) (g g' : Firing ℕ E {r | r ∈ counterRules program} s.frame)
+    (reads : ReadsBag s (bagOf c)) (g g' : Firing ℕ E (Program.ofList (counterRules program)) s.frame)
     (admitted : (schematicStep ℕ (counterRules program)).Admits (s := s) g)
     (admitted' : (schematicStep ℕ (counterRules program)).Admits (s := s) g') :
     ∃ c' : Config k, ReadsBag ((schematicStep ℕ (counterRules program)).result g admitted) (bagOf c') ∧
@@ -507,7 +512,7 @@ theorem deterministic (program : List (Instruction k)) {c : Config k} {s : SStat
 /-- **At a halt label no firing is admitted.** -/
 theorem halted_stuck (program : List (Instruction k)) {c : Config k} {s : SState ℕ}
     (reads : ReadsBag s (bagOf c)) (halted : instructionAt program c.label = .halt)
-    (g : Firing ℕ E {r | r ∈ counterRules program} s.frame) :
+    (g : Firing ℕ E (Program.ofList (counterRules program)) s.frame) :
     ¬ (schematicStep ℕ (counterRules program)).Admits (s := s) g := by
   intro admitted
   obtain ⟨c', stepped, -⟩ := step_of_firing program reads g admitted

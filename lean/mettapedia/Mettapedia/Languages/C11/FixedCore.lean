@@ -1,6 +1,8 @@
-import Mettapedia.Languages.C11.AutomaticObjectScopes
-import Mettapedia.Languages.C11.IntegerOperators
-import Mettapedia.Languages.C11.IntegerAssignment
+module
+
+public import Mettapedia.Languages.C11.AutomaticObjectScopes
+public import Mettapedia.Languages.C11.IntegerOperators
+public import Mettapedia.Languages.C11.IntegerAssignment
 
 /-!
 # The fixed C core: names, pure expressions and places
@@ -26,6 +28,9 @@ undefined; an out-of-range signed conversion raises the implementation-defined
 signal of the selected policy. Unbound names and operands of the wrong kind are
 constraint violations of the program, not runtime behavior.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.SharedPayloadTransform
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
+module
+
+public import Mettapedia.Logic.TierZero.SharedPayloadTransform
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
 
 /-! Lossless exchange of complete primitive HOL certificates as addressed atom
 and pair nodes. Constructor incidences include the terms in the premises,
 source names, type annotations, origin and symbol provenance. The receiver
 supplies the theory, axiom policy, expected proof root and theorem. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLSharedCertificate
 
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.Examples.PLN.MapleCourtDemo
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.Examples.PLN.MapleCourtDemo
 
 /-!
 # Maple Court Evidence Conformance: Full Semantic Coherence
@@ -22,6 +24,9 @@ checker that returns `true` for everything would fail these.
 
 No `native_decide`.  No `sorry`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Conformance.MapleCourtEvidenceConformance
 

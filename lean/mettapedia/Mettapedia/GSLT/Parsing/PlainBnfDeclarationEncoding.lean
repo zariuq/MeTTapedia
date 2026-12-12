@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationSemantics
-import Mettapedia.GSLT.Parsing.HornCertificate
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationSemantics
+public import Mettapedia.GSLT.Parsing.HornCertificate
 
 /-!
 # Declaration data encoded for the current source-certificate bridge
@@ -9,6 +11,8 @@ source certificate's ground terms. It owns all source-specific constructor
 spellings and injective encodings; the generic declaration algorithms do not
 import this representation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDeclarationEncoding
 

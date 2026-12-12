@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicFunctionReadout
-import Mettapedia.CategoryTheory.InternalPredicateExistential
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicFunctionReadout
+public import Mettapedia.CategoryTheory.InternalPredicateExistential
 
 /-!
 # The generated predicate presentation earns its quantifier adjunctions
@@ -11,6 +13,9 @@ then earn universal and existential Galois connections in every generated
 parameter context. Quantifier indices remain actual arrows of the declared
 base; this does not introduce indices for all newly generated arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

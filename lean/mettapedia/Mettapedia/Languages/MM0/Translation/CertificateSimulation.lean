@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ProofSystems
-import Mettapedia.Languages.MM0.Kernel.ProofComplexity
-import Mettapedia.Languages.MM0.Translation.FirstOrderCertificates
-import Mettapedia.Languages.MM0.Translation.FirstOrderPropositionalMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProofSystems
+public import Mettapedia.Languages.MM0.Kernel.ProofComplexity
+public import Mettapedia.Languages.MM0.Translation.FirstOrderCertificates
+public import Mettapedia.Languages.MM0.Translation.FirstOrderPropositionalMeaning
 
 /-!
 # MM0 p-simulates the tree checkers of first-order presentations
@@ -27,6 +29,9 @@ systems in tree form (`fregeSimulation`).
 
 Sizes count nodes, and a name lookup is charged per entry, comparing names as atoms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

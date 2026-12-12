@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.CheckableFragment
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
-import Mettapedia.Logic.HOL.PredicateProducts
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.CheckableFragment
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+public import Mettapedia.Logic.HOL.PredicateProducts
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Predicate-guarded HOL contexts
@@ -12,6 +14,8 @@ realizer supplies proofs only for these variable guards; hypothesis
 substitution then transports arbitrary retained derivations. Empty guards
 are allowed and do not imply an inhabited context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

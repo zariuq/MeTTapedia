@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfPairingHeapObservation
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfPairingHeapObservation
+import all Batteries.Data.PairingHeap
 
 /-!
 # Two-heap observations of plain-BNF ordered discovery
@@ -13,6 +16,9 @@ to positions is used only for scheduling; uniqueness obligations are explicit
 where removal must not silently collapse two occurrences. The source GSLT
 execution and live name/rank correspondence require their separate bridges.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfTwoHeapWorklist
 

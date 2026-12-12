@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionUnfolding
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionArguments
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionUnfolding
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionArguments
 
 /-!
 # Supplied conversion witnesses in the retained MM0 source
@@ -9,6 +11,9 @@ actual conversion function, including declaration lookup, cache-aware inference
 and both endpoints' binder checks. It preserves and reflects the independent
 MM0 witness judgment, including completed refusals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,8 +53,8 @@ def Call (terms definitions : Atom) (context : Context) (witness : ConvWitness)
     PureReturns program bindings before
       (.expression [.symbol "mm0:conversion", .var termsName, .var definitionsName, .var contextName, .var witnessName]) after (resultValue result)
 
-private def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 19)[18]'(by decide)
-private def environment (terms definitions : Atom) (context : Context) (witness : ConvWitness) : Subst :=
+def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 19)[18]'(by decide)
+def environment (terms definitions : Atom) (context : Context) (witness : ConvWitness) : Subst :=
   [("witness", witnessValue witness), ("context", Data.context context), ("definitions", definitions), ("table", terms)]
 private def cases : SpaceSemantics.Cases :=
   match equation.body with

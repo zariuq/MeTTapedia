@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Order.MinMax
+module
+
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Order.MinMax
 
 /-!
 # Derived results under dependency sets
@@ -65,6 +67,8 @@ which the inputs are sound exactly when:
 * Two alternatives under `{a}` and `{b}`: either is publishable, their intersection is not
   (`Controls.intersection_of_alternatives_unsound`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

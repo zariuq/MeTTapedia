@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstraintPropagation
+module
+
+public import Mettapedia.Machines.ConstraintPropagation
 
 /-!
 # Static schedules for constraint propagation
@@ -14,6 +16,8 @@ all programs that admit one-pass evaluation.
 The store here has set semantics. The result does not license deduplication of
 answer occurrences, deletion of effects, or reordering arbitrary foreign hooks.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.ConstraintPropagation.PropagationSchedule
 

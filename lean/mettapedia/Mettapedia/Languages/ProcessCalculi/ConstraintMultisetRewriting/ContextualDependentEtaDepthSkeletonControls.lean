@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeletonFamily
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthGap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeletonFamily
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthGap
 
 /-!
 # Controls for the η-long prepared family and the skeleton family
@@ -11,6 +13,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
   (`flexible_unsolvable`), and keeps the other outcomes.
 * Both families decide R119's 44 classification stores as the in-place family does (`eta_of_final`, `skeleton_of_final`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

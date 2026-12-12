@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Context preparation: accounting and representation boundaries
@@ -22,13 +25,16 @@ Separating runtime witnesses: the request-index boundary regression in
 regression in `tests/test_native_task_context.py` in the agent runtime.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.Agent.ContextPreparation
 
 structure Costs where
   fixed : Nat
   history : Nat
   requestIndex : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ContextPreparation.Costs
 
 def legacyCost (c : Costs) : Nat := c.fixed + c.history
 def renderedCost (c : Costs) : Nat := c.fixed + c.history + c.requestIndex
@@ -36,7 +42,8 @@ def sharedCost (c : Costs) : Nat := renderedCost c
 
 inductive Decision where
   | ready | compact
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ContextPreparation.Decision
 
 def decide (cost capacity : Nat) : Decision :=
   if cost ≤ capacity then .ready else .compact
@@ -73,7 +80,8 @@ theorem repaired_ready_fits (c : Costs) (capacity : Nat)
 
 inductive Preparation where
   | ready | needsCompaction | unchangedRetry
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ContextPreparation.Preparation
 
 /-- The old control path can refuse rendering after it skipped maintenance. -/
 def legacyPrepare (c : Costs) (capacity : Nat) : Preparation :=
@@ -131,7 +139,8 @@ theorem preparation_failure_preserves_pending_input :
 inductive HostText where
   | string (text : String)
   | symbol (text : String)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ContextPreparation.HostText
 
 def textKey : HostText → String
   | .string s | .symbol s => s

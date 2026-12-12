@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryThresholdVisibleBudgetObstruction
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdActualLocal
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryThresholdVisibleBudgetObstruction
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdActualLocal
 
 /-!
 # PNP `Kpoly` visible-width threshold anchors
@@ -8,6 +10,8 @@ This module packages the direct visible-width consequences of the actual-local
 threshold barriers for full-rule and bounded-sample plug-in-majority endpoints,
 including sharpened slack bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

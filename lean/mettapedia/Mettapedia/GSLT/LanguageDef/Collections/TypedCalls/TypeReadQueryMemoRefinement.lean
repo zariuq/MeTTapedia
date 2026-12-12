@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemo
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedSaturation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemo
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedSaturation
 
 /-!
 # Recursive retained-reply memoization agrees with fresh source reads
@@ -16,6 +18,9 @@ allocation counters, primitive read traces, or physical work budgets. The
 authority stamp is fixed during the comparison; native invalidation and
 address-key correspondence remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

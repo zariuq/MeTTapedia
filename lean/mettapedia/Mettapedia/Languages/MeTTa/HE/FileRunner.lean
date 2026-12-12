@@ -1,5 +1,9 @@
-import Algorithms.MeTTa.Simple.Session
-import Algorithms.MeTTa.Simple.RuntimeProfile
+module
+
+public import Algorithms.MeTTa.Simple.Session
+public import Algorithms.MeTTa.Simple.RuntimeProfile
+
+public section
 
 /-!
 # LeanHE Real-File Runner
@@ -112,3 +116,5 @@ def resolveCoreFile (name : String) : IO System.FilePath := do
   pure ((← defaultCettaTestDir) / name)
 
 end Mettapedia.Languages.MeTTa.HE
+
+end

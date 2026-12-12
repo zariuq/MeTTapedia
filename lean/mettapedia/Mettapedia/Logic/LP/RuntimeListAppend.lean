@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeListCompletion
+module
+
+public import Mettapedia.Logic.LP.RuntimeListCompletion
 
 /-!
 # Relational append with a fresh result and a reached right argument
@@ -10,6 +12,9 @@ introduced at its free end is visible to every original alias. Neither the
 recognized failure on an improper first argument nor a cyclic recursive
 prefix is the list type exception of `length`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

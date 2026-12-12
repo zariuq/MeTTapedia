@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
 
 /-!
 # The per-declaration typed call protocol
@@ -34,6 +36,9 @@ the number of producer and body occurrences.
   `BadArgType` (`HE.typedCall_of_none`), and otherwise HE's answers are the
   admitted rows' (`HE.typedCall_of_some`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

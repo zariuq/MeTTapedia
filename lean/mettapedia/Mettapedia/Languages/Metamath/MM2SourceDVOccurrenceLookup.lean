@@ -1,6 +1,20 @@
-import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
-import Mettapedia.Languages.Metamath.MM2SourceActionExecution
-import Mettapedia.Languages.Metamath.MM2SourceDVLicenseProjection
+module
+
+public import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+import all Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+public import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+import all Mettapedia.Languages.Metamath.MM2SourceActionExecution
+public import Mettapedia.Languages.Metamath.MM2SourceDVLicenseProjection
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaSafety
+import all Mettapedia.Languages.Metamath.MM2SourceDVLicenseProjection
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Finset.Defs
+public section
 
 /-!
 # Source-derived DV-occurrence lookup in ordinary MM2
@@ -48,7 +62,7 @@ def semanticInventory (projection : DVLicenseProjection) :
 abbrev SemanticState :=
   FiniteOccurrenceLookup.State DVPair MarkedDVOccurrence
 
-def semanticGSLT : GSLT :=
+@[expose] def semanticGSLT : GSLT :=
   FiniteOccurrenceLookup.gslt DVPair MarkedDVOccurrence
 
 /-- The occurrence lookup passes through OSLF before native-type use. -/
@@ -158,12 +172,12 @@ def dvOccurrenceFrontierAtom (owner : Atom) (position : Nat) : Atom :=
     (occurrence : MarkedDVOccurrence) :
     dvOccurrenceLinkAtom owner position occurrence =
       dvOccurrenceLinkAtAtom owner (natAtom position) (natAtom (position + 1))
-        occurrence := rfl
+        occurrence := by rfl
 
 @[simp] theorem dvOccurrenceFrontierAtom_eq_at (owner : Atom)
     (position : Nat) :
     dvOccurrenceFrontierAtom owner position =
-      dvOccurrenceFrontierAtAtom owner (natAtom position) := rfl
+      dvOccurrenceFrontierAtAtom owner (natAtom position) := by rfl
 
 def dvOccurrenceRowsFrom (owner : Atom) (position : Nat) :
     List MarkedDVOccurrence → List Atom
@@ -175,6 +189,20 @@ def dvOccurrenceRowsFrom (owner : Atom) (position : Nat) :
 def dvOccurrenceRows (owner : Atom)
     (occurrences : List MarkedDVOccurrence) : List Atom :=
   dvOccurrenceRowsFrom owner 0 occurrences
+
+/-- The empty distinct-variable occurrence ledger of a ground owner consists of ground rows. -/
+theorem dvOccurrenceRows_nil_all_ground {owner : Atom}
+    (ground : isGroundAtom owner = true) :
+    (dvOccurrenceRows owner []).all isGroundAtom = true := by
+  simp [dvOccurrenceRows, dvOccurrenceRowsFrom, dvOccurrenceFrontierAtAtom,
+    isGroundAtom, isGroundAtom.isGroundList, ground]
+
+/-- The empty distinct-variable occurrence ledger of a schema-safe owner is schema-safe. -/
+theorem dvOccurrenceRows_nil_all_schemaSafe (schemas : List RawExecFact) {owner : Atom}
+    (safe : executableSchemaTemplateSafe schemas owner = true) :
+    (dvOccurrenceRows owner []).all (executableSchemaTemplateSafe schemas) = true := by
+  simp [dvOccurrenceRows, dvOccurrenceRowsFrom, dvOccurrenceFrontierAtAtom, natAtom, natTag,
+    executableSchemaTemplateSafe, executableSchemaTemplatesSafe, safe]
 
 def projectionRows (owner : Atom) (projection : DVLicenseProjection) :
     List Atom :=
@@ -229,7 +257,10 @@ def decodeDVOccurrenceRows (owner : Atom) (rows : List Atom) :
           simp [decodeDVOccurrenceRowsFrom, dvOccurrenceRowsFrom,
             decodeDVOccurrenceLinkAtom, dvOccurrenceLinkAtom,
             dvOccurrenceLinkAtAtom]
-          exact induction (position + 1)
+          have ih := induction (position + 1)
+          simp only [dvOccurrenceRowsFrom, dvOccurrenceLinkAtom, dvOccurrenceLinkAtAtom] at ih
+          rw [ih]
+          rfl
 
 @[simp] theorem decodeDVOccurrenceRows_dvOccurrenceRows
     (owner : Atom) (occurrences : List MarkedDVOccurrence) :
@@ -617,22 +648,22 @@ def lookupMissingAtom (owner request : Atom) (pair : DVPair) : Atom :=
     [.symbol "mm-source-dv-occurrence-missing", owner, request,
       stringPairAtom pair]
 
-private def canaryOwner : Atom := .symbol "dv-occurrence-source"
-private def canaryRequest : Atom := .symbol "dv-declaration-request"
+def canaryOwner : Atom := .symbol "dv-occurrence-source"
+def canaryRequest : Atom := .symbol "dv-declaration-request"
 
-private def firstXY : MarkedDVOccurrence :=
+def firstXY : MarkedDVOccurrence :=
   { pair := ("x", "y"), kind := .first }
 
 private def duplicateXY : MarkedDVOccurrence :=
   { pair := ("x", "y"), kind := .duplicate }
 
-private def firstUV : MarkedDVOccurrence :=
+def firstUV : MarkedDVOccurrence :=
   { pair := ("u", "v"), kind := .first }
 
-private def canaryOccurrences : List MarkedDVOccurrence :=
+def canaryOccurrences : List MarkedDVOccurrence :=
   [firstXY, duplicateXY, firstUV]
 
-private def canaryProjection : DVLicenseProjection :=
+def canaryProjection : DVLicenseProjection :=
   { activeFloatingVariables := ["x", "y", "u", "v"]
     distinctOccurrences := [("x", "y"), ("x", "y"), ("u", "v")] }
 
@@ -671,7 +702,7 @@ private def hitCanaryAtoms : List Atom :=
     lookupAtom canaryOwner canaryRequest ("x", "y") 0 3,
     dvOccurrenceLinkAtom canaryOwner 0 firstXY]
 
-private def hitCanarySpace : Space := hitCanaryAtoms.toFinset
+def hitCanarySpace : Space := hitCanaryAtoms.toFinset
 
 private theorem hitCanaryAtoms_nodup : hitCanaryAtoms.Nodup := by
   decide +kernel
@@ -718,7 +749,7 @@ private def advanceCanaryAtoms : List Atom :=
     lookupAtom canaryOwner canaryRequest ("u", "v") 0 3,
     dvOccurrenceLinkAtom canaryOwner 0 firstXY]
 
-private def advanceCanarySpace : Space := advanceCanaryAtoms.toFinset
+def advanceCanarySpace : Space := advanceCanaryAtoms.toFinset
 
 private theorem advanceCanaryAtoms_nodup : advanceCanaryAtoms.Nodup := by
   decide +kernel
@@ -767,7 +798,7 @@ private def missingCanaryAtoms : List Atom :=
     lookupAtom canaryOwner canaryRequest ("q", "r") 3 3,
     dvOccurrenceFrontierAtom canaryOwner 3]
 
-private def missingCanarySpace : Space := missingCanaryAtoms.toFinset
+def missingCanarySpace : Space := missingCanaryAtoms.toFinset
 
 private theorem missingCanaryAtoms_nodup : missingCanaryAtoms.Nodup := by
   decide +kernel
@@ -835,7 +866,7 @@ theorem hitRule_rejects_wrong_owner :
 private def reloadCanaryAtoms : List Atom :=
   [lookupReloadRule, lookupReloadTriggerAtom canaryOwner] ++ lookupStaticRows
 
-private def reloadCanarySpace : Space := reloadCanaryAtoms.toFinset
+def reloadCanarySpace : Space := reloadCanaryAtoms.toFinset
 
 private theorem reloadCanaryAtoms_nodup : reloadCanaryAtoms.Nodup := by
   decide +kernel
@@ -896,7 +927,7 @@ theorem reloadCanary_inhabits_target_native_type :
 
 /-! ## Continuous source-derived scans -/
 
-private def continuousHitProgram : List Atom :=
+def continuousHitProgram : List Atom :=
   lookupRules ++ lookupStaticRows ++
     [lookupAtom canaryOwner canaryRequest ("u", "v") 0 3] ++
       projectionRows canaryOwner canaryProjection
@@ -922,7 +953,7 @@ def continuousHitProgram_has_oslf_native_trace :
   cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 9
     continuousHitProgram
 
-private def continuousMissingProgram : List Atom :=
+def continuousMissingProgram : List Atom :=
   lookupRules ++ lookupStaticRows ++
     [lookupAtom canaryOwner canaryRequest ("q", "r") 0 3] ++
       projectionRows canaryOwner canaryProjection
@@ -976,3 +1007,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
+
+end

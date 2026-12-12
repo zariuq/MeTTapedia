@@ -1,7 +1,11 @@
-import Mettapedia.Logic.ASP.Projection
-import Mettapedia.Logic.ASP.Circuits
-import Mettapedia.Logic.ASP.BooleanControls
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mettapedia.Logic.ASP.Projection
+public import Mettapedia.Logic.ASP.Circuits
+public import Mettapedia.Logic.ASP.BooleanControls
+public import Mathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 /-!
 # Controls for projected counting and circuits
@@ -177,3 +181,5 @@ theorem unsmooth_normalized :
 theorem unsmooth_normalized_value : unsmooth.amc (fun _ _ => (3 : ZMod 5)) = 2 := by decide
 
 end Mettapedia.Logic.ASP.CountingControls
+
+end

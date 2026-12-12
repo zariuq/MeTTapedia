@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
-import Mettapedia.PLN.WorldModel.LedgerRetraction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
+public import Mettapedia.PLN.WorldModel.LedgerRetraction
 
 /-!
 # Retraction along runs: causal deletion as a firing, and the two forgetting laws
@@ -41,6 +43,9 @@ ledger is its relevant part (`support`); its evidence is the evidence of that su
   supports a single observation would be zero (`LedgerRetraction.no_sound_allBases_exactInverse`).
   The library interface asks the inverse only of clean bases.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

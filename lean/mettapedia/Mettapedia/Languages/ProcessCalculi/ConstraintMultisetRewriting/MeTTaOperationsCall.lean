@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsCollapse
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsCollapse
 
 /-!
 # A function call as a fresh read of a stored equation
@@ -32,6 +34,8 @@ not unification with caller variables. The first-order Horn modules
 cover per-use activation and unification with logic variables, without
 evaluation order, sharing or effects. Their composition is not yet proved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -97,7 +101,7 @@ theorem first_equation_answer :
     have equation := solved (eqn (f zero) (.var "r"), label r 0)
       (by simp [Selection.result, problem_eq, before, callRule])
     change subst σ (eqn (f zero) (.var "r")) = subst σ (label r 0) at equation
-    simp only [label, if_true, subst_eqn, f, g, Insertion.subst_wrap] at equation
+    simp only [label, ite_true, subst_eqn, f, g, Insertion.subst_wrap] at equation
     obtain ⟨heads, bodies⟩ := eqn_inj equation
     have argument : subst σ zero = subst σ (.var "x1") := by simpa [wrap] using heads
     rw [show subst σ zero = zero from rfl] at argument
@@ -120,7 +124,7 @@ theorem second_equation_answer :
     have equation := solved (eqn (f zero) (.var "r"), label r 1)
       (by simp [Selection.result, problem_eq, before, callRule])
     change subst σ (eqn (f zero) (.var "r")) = subst σ (label r 1) at equation
-    simp only [label, show (1 : Nat) ≠ 0 by decide, if_false, if_true, subst_eqn] at equation
+    simp only [label, show (1 : Nat) ≠ 0 by decide, ite_false, ite_true, subst_eqn] at equation
     exact (eqn_inj equation).2
 
 /-- The call `(f 0)` has exactly two valid answer firings, one per equation. -/
@@ -156,7 +160,7 @@ theorem open_call_binds_caller :
     have equation := solved (eqn (f y) (.var "r"), label (pair y r) 1)
       (by simp [Selection.result, problem_eq, before, callRule])
     change subst σ (eqn (f y) (.var "r")) = subst σ (label (pair y r) 1) at equation
-    simp only [label, show (1 : Nat) ≠ 0 by decide, if_false, if_true, subst_eqn, f,
+    simp only [label, show (1 : Nat) ≠ 0 by decide, ite_false, ite_true, subst_eqn, f,
       Insertion.subst_wrap] at equation
     obtain ⟨heads, bodies⟩ := eqn_inj equation
     have argument : subst σ y = zero := by simpa [wrap, zero, subst] using heads
@@ -183,7 +187,7 @@ theorem open_call_keeps_variable :
     have equation := solved (eqn (f y) (.var "r"), label (pair y r) 0)
       (by simp [Selection.result, problem_eq, before, callRule])
     change subst σ (eqn (f y) (.var "r")) = subst σ (label (pair y r) 0) at equation
-    simp only [label, if_true, subst_eqn, f, g, Insertion.subst_wrap] at equation
+    simp only [label, ite_true, subst_eqn, f, g, Insertion.subst_wrap] at equation
     obtain ⟨heads, bodies⟩ := eqn_inj equation
     have argument : subst σ y = subst σ (.var "x1") := by simpa [wrap] using heads
     simp only [pair, subst, subst.substList]
@@ -214,7 +218,7 @@ theorem shared_equation_conflates_calls :
       (by simp [Selection.result, problem_eq, before, callRule])
     change subst σ (eqn (f three) (.var "r")) = subst σ (label r 0) at first
     change subst σ (eqn (f four) (.var "s")) = subst σ (label r 0) at second
-    simp only [label, if_true, subst_eqn, f, Insertion.subst_wrap] at first second
+    simp only [label, ite_true, subst_eqn, f, Insertion.subst_wrap] at first second
     have one := (eqn_inj first).1
     have two := (eqn_inj second).1
     simp only [wrap, Atom.expression.injEq, List.cons.injEq, true_and, and_true] at one two

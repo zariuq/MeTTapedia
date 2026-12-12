@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Elaboration of authored premises into a scoped rule interface
@@ -10,6 +12,9 @@ give exactly one checked base sort. The explicit `scopedStep` form carries its
 local binders and sort and is checked directly. Distinct rule-premise forms
 remain distinct, including their order under collection quantification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

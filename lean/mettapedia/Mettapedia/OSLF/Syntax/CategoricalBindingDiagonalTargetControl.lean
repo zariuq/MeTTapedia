@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetCoherence
-import Mettapedia.OSLF.Syntax.CategoricalBindingClosedTargetChange
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
-import Mathlib.CategoryTheory.Limits.Preserves.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetCoherence
+public import Mettapedia.OSLF.Syntax.CategoricalBindingClosedTargetChange
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 
 /-!
 # Diagonal change of target
@@ -11,6 +13,8 @@ limits and every selected exponential. The exponential universal property is
 verified at arbitrary pairs of stages, including pairs outside the image of
 this functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

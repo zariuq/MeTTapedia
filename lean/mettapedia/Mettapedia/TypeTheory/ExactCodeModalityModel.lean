@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualCode
+module
+
+public import Mettapedia.TypeTheory.ContextualCode
 
 /-!
 # A nonidentity exact-code modality model
@@ -15,6 +17,8 @@ execution, dependent products, and a small Tarski universe can coexist.  The
 separate constant-token counterexample in `ContextualCode` proves that merely
 having a code token cannot provide the same execution laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

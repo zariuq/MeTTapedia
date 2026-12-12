@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RevisionedQueryFacts
+module
+
+public import Mettapedia.Machines.RevisionedQueryFacts
 
 /-!
 # Bounded banks of revision-scoped admission facts
@@ -15,6 +17,8 @@ slots. Native stamp completeness, truthful classification, locking, slot
 layout and replacement-policy correspondence remain C obligations. The cost
 bound counts exact entry comparisons; it is not a runtime optimality claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

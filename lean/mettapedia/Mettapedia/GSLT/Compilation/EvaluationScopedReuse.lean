@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUseControls
-import Mettapedia.OSLF.Syntax.BoundPrefixProjection
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUseControls
+public import Mettapedia.OSLF.Syntax.BoundPrefixProjection
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.OSLF.Syntax.ScopedPartTransfer
 
 /-! # Reusing a captured body at different scoped use spines
 
@@ -10,6 +13,9 @@ spine must first have recovered a body. Use spines may repeat variables or
 contain compound expressions. In the contextual rule their arguments receive
 the inferred metavariable assignment before this comparison.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedReuse
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
@@ -110,7 +116,7 @@ open RuleSyntax.Metagraph.ScopedRuleUse.Tests
 local instance : DecidableEq base.Srt := inferInstanceAs (DecidableEq Unit)
 local instance : DecidableEq extended.Srt := inferInstanceAs (DecidableEq Unit)
 
-private def constant : Term extended two () := .op (.inl .constant) .nil
+def constant : Term extended two () := .op (.inl .constant) .nil
 
 /-- Entire and reverse differ at both parameters, while the bound zero
 inside this closed lambda is local to it and never sees either argument. -/
@@ -120,8 +126,8 @@ theorem constant_and_bound_use :
     argsToSub entire () .zero ≠ argsToSub reverse_ () .zero := by
   exact ⟨rfl,rfl,rfl,by intro h; cases h⟩
 
-private def projection : Term extended two () := .var .zero
-private def throughProjection : Spine extended two two :=
+def projection : Term extended two () := .var .zero
+def throughProjection : Spine extended two two :=
   .cons (.op (.inr (.mk fId)) entire) (.cons (.var (.succ .zero)) .nil)
 
 /-- A different raw argument at a used slot can give the same answer: the

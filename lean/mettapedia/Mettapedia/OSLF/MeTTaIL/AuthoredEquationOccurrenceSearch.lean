@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
-import Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
+public import Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier
 
 /-!
 # Authored typed conditional equations in the resumable occurrence search
@@ -14,6 +16,9 @@ exhaustiveness is earned on admitted presentations, not inferred from empty
 runtime lists. The queue explores equation representatives, while primitive
 receipts retain distinct authored declaration and query occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

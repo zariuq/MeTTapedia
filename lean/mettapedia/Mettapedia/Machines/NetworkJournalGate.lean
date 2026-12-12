@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NetworkBackpressureTrace
+module
+
+public import Mettapedia.Machines.NetworkBackpressureTrace
 
 /-!+# Concrete batch counters at the service-model boundary
 
@@ -9,6 +11,9 @@ earlier debt-only model is an overapproximation during that phase.
 These arithmetic refinements and finite observation checks do not prove the C
 observer, block device, FIFO implementation, eventual fairness, or hardware.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

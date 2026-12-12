@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
-import Mettapedia.OSLF.Bridges.TypeTheory.ContextualObservedNativeTypes
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
+public import Mettapedia.OSLF.Bridges.TypeTheory.ContextualObservedNativeTypes
 
 /-!
 # Native predicate classification through an actual observed quotient
@@ -13,6 +15,9 @@ For any displayed family on the quotient, the actual reindexed family has
 the same full native support image. This identifies comprehension predicates
 without replacing inhabited fibres by selected dependent sections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

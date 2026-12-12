@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.RuleCompiler
+module
+
+public import Mettapedia.Machines.TIsa.RuleCompiler
 
 /-!
 # Data and acceptance for reflected native rule tables
@@ -7,6 +9,8 @@ JSON is an external adapter. This module and the matching proofs operate only
 on ordinary data. Privileged publishers are accounted for without asserting
 that arbitrary published typing or conversion facts are true.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

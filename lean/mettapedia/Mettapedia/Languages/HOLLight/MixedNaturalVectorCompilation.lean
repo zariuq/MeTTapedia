@@ -1,5 +1,26 @@
-import Mettapedia.Languages.HOLLight.OpenVectorCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalVectorProfileControls
+module
+
+public import Mettapedia.Languages.HOLLight.OpenVectorCompilation
+import all Mettapedia.Languages.HOLLight.OpenVectorCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalVectorProfileControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalVectorProfileControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+@[expose] public section
 
 /-!
 # Native compilation of the original mixed Nat/Vec conversion
@@ -12,6 +33,7 @@ source history discharges them.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.MixedNaturalVectorCompilation
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory
@@ -101,3 +123,5 @@ theorem reader_agrees : readEquality? target = some (compile target).proof.resul
 #print axioms accepted
 #print axioms reader_agrees
 end Mettapedia.Languages.HOLLight.MixedNaturalVectorCompilation
+
+end

@@ -1,5 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceEdits
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceEdits
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+@[expose] public section
 
 /-!
 # Controls for ordered raw space replies
@@ -24,14 +31,14 @@ open HERawEquationEntry (Call)
 open RawBindingScopeExit (Frame names graph)
 open RawBindingReconciliation (Profile Partition newlyAssigned evaluate structural looping)
 
-private def held : Value := .expression .held [.symbol "quoted"]
-private def caller : Frame := [newlyAssigned "kept" (.expression .held [.var "query-result#0"])]
-private def call : Call := ⟨.expression .active [.symbol "get",held],Atom.atomType,[],[],caller⟩
-private def before : Supply := ⟨[],0⟩
-private def target := queryTarget call before
-private def row : Value := .expression .active [.symbol "=",.expression .active [.symbol "get",.var "arg"],.var "arg"]
-private def rawFrame : Frame := [⟨["arg",target.output],"arg",some held⟩]
-private def roots : List String := atomVariables target.term.erase
+def held : Value := .expression .held [.symbol "quoted"]
+def caller : Frame := [newlyAssigned "kept" (.expression .held [.var "query-result#0"])]
+def call : Call := ⟨.expression .active [.symbol "get",held],Atom.atomType,[],[],caller⟩
+def before : Supply := ⟨[],0⟩
+def target := queryTarget call before
+def row : Value := .expression .active [.symbol "=",.expression .active [.symbol "get",.var "arg"],.var "arg"]
+def rawFrame : Frame := [⟨["arg",target.output],"arg",some held⟩]
+def roots : List String := atomVariables target.term.erase
 
 theorem a_payload_name_is_fenced_even_when_absent_from_the_input :
     "query-result#0" ∈ protectedNames call before ∧ target.output ≠ "query-result#0" ∧
@@ -52,7 +59,7 @@ theorem a_payload_name_is_fenced_even_when_absent_from_the_input :
 theorem the_held_operand_enters_the_stored_left_match :
     evaluate structural 24 (.atoms row target.term) = some [rawFrame] := by cbv
 
-private theorem partition : Partition rawFrame := by
+theorem partition : Partition rawFrame := by
   constructor
   · have namesDistinct : ("arg" : String) ≠ target.output := by cbv
     simp [names,rawFrame,namesDistinct]
@@ -60,10 +67,10 @@ private theorem partition : Partition rawFrame := by
     obtain rfl := List.mem_singleton.mp listed
     exact List.mem_cons_self
 
-private def occurrence (position : Nat) : IndexedMatch roots :=
+def occurrence (position : Nat) : IndexedMatch roots :=
   ⟨position,rawFrame,partition,RawBindingNarrowing.supportOrder rawFrame roots⟩
-private def offered := narrowOffers [occurrence 8,occurrence 2,occurrence 8]
-private def projected : Frame := [newlyAssigned target.output held]
+def offered := narrowOffers [occurrence 8,occurrence 2,occurrence 8]
+def projected : Frame := [newlyAssigned target.output held]
 
 theorem narrowing_copies_the_held_value_to_the_query_representative :
     (occurrence 8).offer.frame = projected := by cbv
@@ -80,22 +87,22 @@ theorem an_unfinished_space_read_is_not_a_confirmed_absence :
 theorem missing_output_is_a_completed_rejection :
     capture structural 20 [] "wanted" (some [⟨7,[newlyAssigned "other" held]⟩]) = some [] := by cbv
 
-private def cycle : Frame := [newlyAssigned target.output held,
+def cycle : Frame := [newlyAssigned target.output held,
   newlyAssigned "loop" (.expression .held [.var "loop"])]
 
 theorem a_resolved_output_can_still_be_refused_at_the_loop_check :
     RawBindingReadout.resolve (graph cycle) ⟨[],target.output⟩ = .value held ∧ looping cycle = true ∧
       capture structural 10 [] target.output (some [⟨7,cycle⟩]) = some [] := by cbv
 
-private def openGrounded : Profile := {structural with sameAtom := fun _ _ => none}
+def openGrounded : Profile := {structural with sameAtom := fun _ _ => none}
 
 theorem custom_offers_are_not_loop_filtered_before_their_merge :
     capture openGrounded 20 [newlyAssigned "loop" (.symbol "new")] target.output (some [⟨7,cycle⟩]) = none := by cbv
 
-private def equationKeys : IndexedSpaceEdits.Capabilities :=
+def equationKeys : IndexedSpaceEdits.Capabilities :=
   ⟨fun _ => .localEquality,fun left right => some (left.erase == right.erase),fun left right => left.erase == right.erase⟩
 
-private def rules : Option IndexedSpaceEdits.Snapshot :=
+def rules : Option IndexedSpaceEdits.Snapshot :=
   IndexedSpaceEdits.replay equationKeys [.add row,.add row,.erase 0,.add row] .empty
 
 theorem default_index_feeds_the_same_ordered_caller_boundary :
@@ -117,3 +124,5 @@ theorem default_index_feeds_the_same_ordered_caller_boundary :
 #print axioms default_index_feeds_the_same_ordered_caller_boundary
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery.Controls
+
+end

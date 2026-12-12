@@ -1,6 +1,9 @@
-import Mettapedia.Languages.PartrecMachine.Rice
-import Mettapedia.OSLF.Framework.GeneratedModalFamily
-import Mettapedia.OSLF.Framework.RuleRestriction
+module
+
+public import Mettapedia.Languages.PartrecMachine.Rice
+public import Mettapedia.OSLF.Framework.GeneratedModalFamily
+public import Mettapedia.OSLF.Framework.RuleRestriction
+import all Init.Data.Repr
 
 /-!
 # Choice points hosting machine agents
@@ -31,6 +34,9 @@ deliberation to `Did j s`.  The congruence rule is load-bearing: without it
 deliberation is stuck at its first machine configuration
 (`withoutDeliberationStep_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

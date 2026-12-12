@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InertTypeDependencies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InertTypeDependencies
 
 /-!
 # Resource-free normalization dependencies
@@ -16,6 +18,9 @@ have direct closure proofs below. Native arithmetic, ABT and collection
 codecs must instantiate their own primitive cases; a type-pure flag alone
 is not a proof of those cases.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

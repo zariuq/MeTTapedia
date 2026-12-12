@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalEventObject
-import Mettapedia.OSLF.Syntax.EventGraphModalTransport
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalEventObject
+public import Mettapedia.OSLF.Syntax.EventGraphModalTransport
 
 /-!
 # OSLF observations of authored equation-class firing events
@@ -10,6 +12,9 @@ relation for the generated OSLF modality. The observation asks whether a
 firing reaches a state with the stated property; it does not identify the
 individual events that witness this fact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

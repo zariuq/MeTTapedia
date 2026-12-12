@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReceiver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReceiver
 
 /-!
 # The receiver that returns what it receives
@@ -9,6 +11,9 @@ substitution into this body is the normalization of the payload (`receiverContra
 the communication result of its runtime term is the payload (`CostTerm.drop_bvar_commSubst`).
 Apparatus erasure compares the contractum with the funded endpoint for every admitted payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

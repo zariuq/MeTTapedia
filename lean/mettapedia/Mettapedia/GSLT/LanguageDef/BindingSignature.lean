@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Binding syntax derived from a language definition
@@ -17,6 +19,8 @@ to the separate metavariable extension, not to object operator names.
 Erasure is proved against the existing typing judgment. This module does not
 yet derive conditional rule instantiation or its executable matcher.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax
 
@@ -279,7 +283,7 @@ instance {parameters : List TermParam} {arity : List (List TypeExpr × TypeExpr)
 
 /-- A structural comparison projection; it retains all constructor metadata and
 actual binding arities. No raw erasure or semantic equality is consulted. -/
-private def operatorKey {language : LanguageDef} : {sort : TypeExpr} → Operator language sort →
+def operatorKey {language : LanguageDef} : {sort : TypeExpr} → Operator language sort →
     ((GrammarRule × List (List TypeExpr × TypeExpr)) ⊕
       (GrammarRule × String × CollType × TypeExpr × Nat)) ⊕
       (((TypeExpr × TypeExpr) ⊕ (TypeExpr × TypeExpr × Nat)) ⊕
@@ -292,7 +296,7 @@ private def operatorKey {language : LanguageDef} : {sort : TypeExpr} → Operato
   | _, .subst domain codomain => .inr (.inr (.inl (domain, codomain)))
   | _, .collection kind element count => .inr (.inr (.inr (kind, element, count)))
 
-private theorem operatorKey_heq {language : LanguageDef} {firstSort secondSort : TypeExpr}
+theorem operatorKey_heq {language : LanguageDef} {firstSort secondSort : TypeExpr}
     (first : Operator language firstSort) (second : Operator language secondSort)
     (same : operatorKey first = operatorKey second) : HEq first second := by
   cases first <;> cases second <;>
@@ -426,8 +430,13 @@ theorem typedObjectArguments_exists {language : LanguageDef} {bound : List TypeE
           exact ⟨([], expected) :: arity, .cons (.simple name expected) scopes,
             .cons value rest, congrArg₂ List.cons readback restRead⟩
       | abstractionNamed binder name type =>
-          obtain ⟨body, rfl⟩ :=
+          obtain ⟨label, body, rfl⟩ :=
             (matchesParameterRepresentation_abstractionNamed_iff binder name type source).mp representation
+          obtain rfl : label = none := by
+            have unlabelled := canonicalParts.1
+            simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true,
+              Option.isNone_iff_eq_none] at unlabelled
+            exact unlabelled.1
           cases type with
           | base sort =>
               cases Option.some.inj expectedType
@@ -452,8 +461,13 @@ theorem typedObjectArguments_exists {language : LanguageDef} {bound : List TypeE
           | multiBinder domain => cases expectedType
           | collection kind type => cases expectedType
       | multiAbstractionNamed names name type =>
-          obtain ⟨count, body, rfl⟩ :=
+          obtain ⟨count, labels, body, rfl⟩ :=
             (matchesParameterRepresentation_multiAbstractionNamed_iff names name type source).mp representation
+          obtain rfl : labels = [] := by
+            have unlabelled := canonicalParts.1
+            simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true,
+              List.isEmpty_iff] at unlabelled
+            exact unlabelled.1
           cases type with
           | base sort =>
               cases Option.some.inj expectedType
@@ -525,42 +539,65 @@ set_option autoImplicit false
 variable {language : LanguageDef}
 
 /-- Read the body of the actual declared binding slot. A simple slot retains
-its whole source value; binding slots require their established wrapper. -/
+its whole source value; binding slots require their established wrapper, with
+any display labels, which are presentation data. -/
 def readBody? {parameter : TermParam} {binders : List TypeExpr} {type : TypeExpr}
     (scope : ParameterScope parameter binders type) (source : Pattern) : Option Pattern :=
   match scope with
   | .simple _ _ => some source
   | .abstraction _ _ _ _ | .abstractionBase _ _ _ =>
       match source with
-      | .lambda none body => some body
+      | .lambda _ body => some body
       | _ => none
   | .multiAbstraction _ _ _ _ count | .multiAbstractionBase _ _ _ count =>
       match source with
-      | .multiLambda actual [] body => if count == actual then some body else none
+      | .multiLambda actual _ body => if count == actual then some body else none
       | _ => none
 
-theorem readBody_eq_wrap {parameter : TermParam} {binders : List TypeExpr} {type : TypeExpr}
+/-- A source the binding slot reads is represented and typed as the slot's
+wrapper of the body would be: the slot reads no label. -/
+theorem readBody_typed
+    {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
+    {parameter : TermParam} {binders : List TypeExpr} {type : TypeExpr}
     (scope : ParameterScope parameter binders type) {source body : Pattern}
-    (readback : readBody? scope source = some body) : source = scope.wrap body := by
+    (readback : readBody? scope source = some body)
+    (typed : HasType language free (binders ++ bound) body type) :
+    ∃ expected, MatchesParameterRepresentation parameter source ∧
+      parameterType? parameter = some expected ∧
+      HasType language free bound source expected := by
   cases scope with
-  | simple => exact Option.some.inj readback
-  | abstraction | abstractionBase =>
-      cases source <;> simp only [readBody?,reduceCtorEq] at readback
+  | simple name parameterType =>
+      cases Option.some.inj readback
+      exact ⟨_, trivial, rfl, typed⟩
+  | abstraction binder name domain codomain =>
+      cases source <;> simp only [readBody?, reduceCtorEq] at readback
       case lambda display pattern =>
-        cases display <;> simp only [reduceCtorEq] at readback
-        case none => cases readback; rfl
-  | multiAbstraction _ _ _ _ count | multiAbstractionBase _ _ _ count =>
-      cases source <;> simp only [readBody?,reduceCtorEq] at readback
+        cases Option.some.inj readback
+        exact ⟨_, trivial, rfl, HasType.lambda typed⟩
+  | abstractionBase binder name sort =>
+      cases source <;> simp only [readBody?, reduceCtorEq] at readback
+      case lambda display pattern =>
+        cases Option.some.inj readback
+        exact ⟨.arrow (.base sort) (.base sort), trivial, rfl, HasType.lambda typed⟩
+  | multiAbstraction binders name domain codomain count =>
+      cases source <;> simp only [readBody?, reduceCtorEq] at readback
       case multiLambda actual displays pattern =>
-        cases displays <;> simp only [reduceCtorEq] at readback
-        case nil =>
-          split at readback
-          next same =>
-            have countSame : count = actual := beq_iff_eq.mp same
-            cases countSame
-            cases Option.some.inj readback
-            rfl
-          next => cases readback
+        split at readback
+        next same =>
+          cases beq_iff_eq.mp same
+          cases Option.some.inj readback
+          exact ⟨_, trivial, rfl, HasType.multiLambda typed⟩
+        next => cases readback
+  | multiAbstractionBase binders name sort count =>
+      cases source <;> simp only [readBody?, reduceCtorEq] at readback
+      case multiLambda actual displays pattern =>
+        split at readback
+        next same =>
+          cases beq_iff_eq.mp same
+          cases Option.some.inj readback
+          exact ⟨.arrow (.multiBinder (.base sort)) (.base sort), trivial, rfl,
+            HasType.multiLambda typed⟩
+        next => cases readback
 
 mutual
 /-- Compare a checked intrinsic term with its submitted source presentation.
@@ -717,9 +754,8 @@ theorem constructorArgumentsTyped : ∀ {parameters : List TermParam}
           | some body =>
               rw [readback] at accepted
               obtain ⟨first,rest⟩ := Bool.and_eq_true_iff.mp accepted
-              obtain ⟨expected,representation,typeSame,bodyTyped⟩ := scope.wrap_typed (typed head body first)
-              have sourceSame := readBody_eq_wrap scope readback
-              rw [← sourceSame] at representation bodyTyped
+              obtain ⟨expected,representation,typeSame,bodyTyped⟩ :=
+                readBody_typed scope readback (typed head body first)
               exact .cons representation typeSame bodyTyped (constructorArgumentsTyped scopes tail sources rest)
 end
 
@@ -780,7 +816,7 @@ theorem arguments_exists {bound : List TypeExpr} {sources : List Pattern}
           exact ⟨([],expected)::arity,.cons (.simple paramName expected) scopes,.cons value rest,by
             simp only [checkConstructorArguments,readBody?,readback,restRead,Bool.and_self]⟩
       | abstractionNamed binder paramName type =>
-          obtain ⟨body,rfl⟩ :=
+          obtain ⟨_,body,rfl⟩ :=
             (matchesParameterRepresentation_abstractionNamed_iff binder paramName type source).mp representation
           cases type with
           | base category =>
@@ -802,7 +838,7 @@ theorem arguments_exists {bound : List TypeExpr} {sources : List Pattern}
           | multiBinder domain => cases expectedType
           | collection kind type => cases expectedType
       | multiAbstractionNamed displays paramName type =>
-          obtain ⟨count,body,rfl⟩ :=
+          obtain ⟨count,_,body,rfl⟩ :=
             (matchesParameterRepresentation_multiAbstractionNamed_iff displays paramName type source).mp representation
           cases type with
           | base category =>
@@ -912,7 +948,7 @@ theorem checkConstructorArguments_erase : ∀ {parameters : List TermParam}
         check_erase head,checkConstructorArguments_erase scopes tail,Bool.and_self]
 end
 
-#print axioms readBody_eq_wrap
+#print axioms readBody_typed
 #print axioms typed
 #print axioms argumentsTyped
 #print axioms constructorArgumentsTyped

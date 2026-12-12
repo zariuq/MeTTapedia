@@ -1,0 +1,8 @@
+def lift (a : hol.type) (b : hol.type) (f : hol.term (hol.arr a b))
+ (x : hol.term a) (y : hol.term a) (p : hol.proof (hol.eq a x y)) :
+ hol.proof (hol.eq b (f x) (f y)) :=
+ hol.APP_THM a b f f x y (hol.REFL (hol.arr a b) f) p.
+def atPoint (a : hol.type) (b : hol.type) (f : hol.term (hol.arr a b))
+ (g : hol.term (hol.arr a b)) (x : hol.term a) (p : hol.proof (hol.eq (hol.arr a b) f g)) :
+ hol.proof (hol.eq b (f x) (g x)) :=
+ hol.APP_THM a b f g x x p (hol.REFL a x).

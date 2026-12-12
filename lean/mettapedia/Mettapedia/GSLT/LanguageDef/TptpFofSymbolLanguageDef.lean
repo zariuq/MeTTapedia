@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Inert semantic symbol carrier for TPTP FOF
@@ -19,6 +21,9 @@ and binder-resolved FOF languages without adding a second operational
 authority.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpFofSymbolLanguageDef
@@ -30,7 +35,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity
 
-private def ctor (label category : String) : GrammarRule := {
+def ctor (label category : String) : GrammarRule := {
   label
   category
   params := [.simple "lexeme" (.base "String")]

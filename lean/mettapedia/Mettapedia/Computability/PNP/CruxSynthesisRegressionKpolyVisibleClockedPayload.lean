@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalExactZAB
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalExactZAB
 
 /-!
 # CruxSynthesisRegressionKpolyVisibleClockedPayload
 
 Clocked payload and exact-ZAB payload regressions for visible Kpoly anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

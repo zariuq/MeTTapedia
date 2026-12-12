@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingContextExtensionComparison
+module
+
+public import Mettapedia.OSLF.Syntax.BindingContextExtensionComparison
 
 /-!
 # Authored operator arguments as contextual function arguments
@@ -9,6 +11,9 @@ corresponding family of presheaf function objects, including reindexing by
 ambient substitution. No program equation or operational step is added by
 this comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

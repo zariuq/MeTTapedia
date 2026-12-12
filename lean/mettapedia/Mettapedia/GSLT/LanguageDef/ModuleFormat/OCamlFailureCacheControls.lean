@@ -1,9 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
 
 /-! Typed cache rows can still be semantically false. A successful pattern
 must never acquire a failure row. Genuine failure, append positions and
 admission preservation are exercised separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

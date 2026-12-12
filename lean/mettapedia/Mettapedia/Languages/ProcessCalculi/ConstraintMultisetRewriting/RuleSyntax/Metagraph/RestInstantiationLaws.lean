@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenMemberEdits
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenMemberEdits
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-! # The conditions for early collection edits on actual substitutions
 A local check detects exactly the extra aliases that matter. It does not
 run both edits and compare the results. Bound-variable substitution
 respects the existing canonical collection equations in the forward
 direction; it can still identify previously distinct members. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenMemberEdits
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.CanonicalBags
 open Mettapedia.OSLF.MeTTaIL

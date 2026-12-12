@@ -1,7 +1,11 @@
-import Mettapedia.Languages.OCaml.ExpressionGraph
+module
+
+public import Mettapedia.Languages.OCaml.ExpressionGraph
 
 /-! Code allocation is append-only. Constructor assembly transports earlier
 tree readings through later allocations before installing the parent row. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

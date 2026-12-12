@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
 
 /-!
 # Decided answers stay decided
@@ -19,6 +21,9 @@ no strategy: the region a term reaches (`ask_settled_of_explored`), a closed reg
 (`ask_settled_of_closed`), a closed canonical region (`ask_settled_of_canonical`), a backward search
 (`ask_settled_of_backward`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

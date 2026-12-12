@@ -1,0 +1,8 @@
+(= (append-witness seed) (seen seed))
+(= (append-witness seed) (seen seed))
+(= (append-witness next) (seen next))
+!(collapse (append-witness seed))
+!(add-atom &self (outside-projection only-data))
+!(collapse (append-witness next))
+!(add-atom &self (= (append-witness seed) (seen seed)))
+!(collapse (append-witness seed))

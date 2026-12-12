@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Quote-aware scope checking for locally nameless patterns
@@ -11,6 +13,8 @@ parameterized by the quotation constructor named by a language presentation.
 It therefore belongs to the representation layer rather than to any one
 process calculus.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
@@ -346,5 +350,11 @@ theorem lambda_does_not_bind_under_quote (quoteConstructor : String) :
     binderSafe quoteConstructor
         (.lambda none (.apply quoteConstructor [.bvar 0])) = false := by
   simp [binderSafe, binderSafeAt]
+
+theorem well_scoped_all (atDepth : Nat) (children : List Pattern) :
+    Pattern.isWellScopedListAt atDepth children = children.all (Pattern.isWellScopedAt atDepth) := by
+  induction children with
+  | nil => rfl
+  | cons child rest ih => simp only [Pattern.isWellScopedListAt,List.all_cons,ih]
 
 end Mettapedia.OSLF.MeTTaIL.ScopedPattern

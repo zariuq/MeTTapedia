@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ExecutionContract
+module
+
+public import Mettapedia.Languages.MeTTa.ExecutionContract
 
 /-!
 # MeTTa Scope Contract
@@ -18,6 +20,9 @@ Negative example:
 - this file does not describe MM2 text, and it does not assign executable
   backend ownership to source heads.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.ScopeContract
 
@@ -56,13 +61,13 @@ structure ScopeContractArtifact where
   entries : List ScopeContractEntry
 deriving Repr, DecidableEq, BEq
 
-private def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
+def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
   (xs.toArray.qsort (fun a b => key a < key b)).toList
 
-private def sortNatList (xs : List Nat) : List Nat :=
+def sortNatList (xs : List Nat) : List Nat :=
   (xs.toArray.qsort (fun a b => a < b)).toList
 
-private def jsonEscape (s : String) : String :=
+def jsonEscape (s : String) : String :=
   s.foldl
     (fun acc c =>
       acc ++
@@ -75,20 +80,20 @@ private def jsonEscape (s : String) : String :=
       | _ => String.singleton c)
     ""
 
-private def jsonStr (s : String) : String :=
+def jsonStr (s : String) : String :=
   "\"" ++ jsonEscape s ++ "\""
 
-private def jsonBool (b : Bool) : String :=
+def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
 
-private def jsonNat (n : Nat) : String :=
+def jsonNat (n : Nat) : String :=
   toString n
 
-private def jsonOptStr : Option String → String
+def jsonOptStr : Option String → String
   | some s => jsonStr s
   | none => "null"
 
-private def renderScopeKind : ScopeKind → String
+def renderScopeKind : ScopeKind → String
   | .letLike => "let_like"
   | .chainLike => "chain_like"
   | .letStarLike => "let_star_like"
@@ -97,7 +102,7 @@ private def renderScopeKind : ScopeKind → String
   | .caseLike => "case_like"
   | .sourceRulePayload => "source_rule_payload"
 
-private def renderPayloadPatternShapeKind : PayloadPatternShapeKind → String
+def renderPayloadPatternShapeKind : PayloadPatternShapeKind → String
   | .anyPattern => "any_pattern"
   | .nonRewritePattern => "non_rewrite_pattern"
   | .rewriteEqRule => "rewrite_eq_rule"
@@ -111,7 +116,7 @@ def ScopeContractEntry.sortKey (e : ScopeContractEntry) : String :=
     | none => "none"
   s!"{e.head}:{renderScopeKind e.scopeKind}:{payloadKey}:{e.arity}"
 
-private def normalizeEntry (e : ScopeContractEntry) : ScopeContractEntry :=
+def normalizeEntry (e : ScopeContractEntry) : ScopeContractEntry :=
   { e with
     binderPositions := sortNatList e.binderPositions |>.eraseDups
     valuePositions := sortNatList e.valuePositions |>.eraseDups
@@ -120,17 +125,17 @@ private def normalizeEntry (e : ScopeContractEntry) : ScopeContractEntry :=
     theoremRefs := sortListByKey e.theoremRefs id |>.eraseDups
   }
 
-private def normalizeArtifact (a : ScopeContractArtifact) : ScopeContractArtifact :=
+def normalizeArtifact (a : ScopeContractArtifact) : ScopeContractArtifact :=
   { a with
     entries := sortListByKey (a.entries.map normalizeEntry) ScopeContractEntry.sortKey
   }
 
-private def renderNatListField (name : String) (xs : List Nat) : String :=
+def renderNatListField (name : String) (xs : List Nat) : String :=
   "\"" ++ name ++ "\":["
     ++ String.intercalate "," (xs.map jsonNat)
     ++ "]"
 
-private def renderEntry (e : ScopeContractEntry) : String :=
+def renderEntry (e : ScopeContractEntry) : String :=
   "{"
     ++ "\"head\":" ++ jsonStr e.head ++ ","
     ++ "\"arity\":" ++ jsonNat e.arity ++ ","
@@ -156,7 +161,7 @@ def ScopeContractArtifact.renderJson (a : ScopeContractArtifact) : String :=
     ++ "\"entries\":[" ++ String.intercalate "," (norm.entries.map renderEntry) ++ "]"
   ++ "}"
 
-private def lintEntry (e : ScopeContractEntry) : List String :=
+def lintEntry (e : ScopeContractEntry) : List String :=
   let tag := s!"scope:{e.head}:{renderScopeKind e.scopeKind}:{e.arity}"
   let headErrs :=
     if e.head.isEmpty then

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CoarseProjectionObstruction
+module
+
+public import Mettapedia.Computability.PNP.CoarseProjectionObstruction
 
 /-!
 # Public-neutrality red-team checks for the PNP v13 interface
@@ -9,6 +11,8 @@ Neutral skeletons may agree across message-opposite pairs, but any
 target-determining use of the full public instance must appear through a
 charged safe or gauge evidence leaf.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferencePremiseReindexing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProjectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferencePremiseReindexing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProjectionControls
 
 /-! # Equal-valued rows still induce a nonidentity premise permutation -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

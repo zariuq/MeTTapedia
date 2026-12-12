@@ -1,5 +1,8 @@
-import Mathlib.Data.BitVec
-import Mathlib.Tactic.SplitIfs
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.BitVec
+public import Mathlib.Tactic.SplitIfs
 
 /-!
 # Unsigned primitives for the native operational fragment
@@ -15,6 +18,8 @@ it does not assert refinement by an ISO C implementation or by a processor.
 Returned placeholder values after a physical context fault are not successful
 results in this profile.  Storage and reference identity are separate profiles.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,17 +51,20 @@ inductive Fault where
   | divisionByZero
   | shiftOutOfRange
   | notOwned
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeWord64.Fault
 
 /-- Unsigned binary operations admitted on `u64` by the operational compiler. -/
 inductive WordOp where
   | add | sub | mul | div | mod | shl | shr | band | bor | bxor
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeWord64.WordOp
 
 /-- Comparisons admitted on either `u64` or `byte`. -/
 inductive Comparison where
   | eq | ne | lt | le | gt | ge
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeWord64.Comparison
 
 def sourceBinary (op : WordOp) (a b : Word) : Except Fault Word :=
   match op with

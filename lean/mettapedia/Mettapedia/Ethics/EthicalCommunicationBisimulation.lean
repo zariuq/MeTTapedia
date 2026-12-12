@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.CommunicationLanguage
-import Mettapedia.GSLT.Core.ObservedBisimulation
+module
+
+public import Mettapedia.Ethics.CommunicationLanguage
+public import Mettapedia.GSLT.Core.ObservedBisimulation
 
 /-!
 # Honest and true communication as observer-relative behavioral concepts
@@ -23,6 +25,9 @@ honesty is not a concept on the outcome-only quotient: an honest true message
 and a dishonest true message are outcome-bisimilar. This is a precise boundary
 on the claim that behavioral equivalence classes form a basis for ontology.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

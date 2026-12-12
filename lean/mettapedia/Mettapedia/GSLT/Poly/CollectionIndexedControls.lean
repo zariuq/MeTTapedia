@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Poly.CollectionIndexedAlgebra
-import Mettapedia.GSLT.Poly.CollectionIndexedEquiv
-import Mettapedia.GSLT.Poly.CollectionIndexedQuotient
-import Mettapedia.GSLT.Poly.CollectionIndexedRho
+module
+
+public import Mettapedia.GSLT.Poly.CollectionIndexedAlgebra
+public import Mettapedia.GSLT.Poly.CollectionIndexedEquiv
+public import Mettapedia.GSLT.Poly.CollectionIndexedQuotient
+public import Mettapedia.GSLT.Poly.CollectionIndexedRho
 
 /-!
 # Controls for indexed collection quotients
@@ -12,6 +14,8 @@ permutation identifies a swapped parallel pair and does not flatten or delete
 `PZero`. The parallel algebra does both, including under an input binder,
 and does not contract `QuoteDrop`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

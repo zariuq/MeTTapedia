@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
 /-!
 # Quiescent Outcomes for the ρ-Calculus
@@ -11,6 +13,8 @@ This file packages the semantic objects behind faithful run-to-quiescence:
 - `SinglePathSafe p`: quiescent outcomes are unique, so a single-path run
   cannot silently discard observable behavior
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

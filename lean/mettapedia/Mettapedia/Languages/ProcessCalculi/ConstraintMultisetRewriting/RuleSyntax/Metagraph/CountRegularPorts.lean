@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RegularParts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PathMultiplicity
-import Mathlib.Computability.DFA
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RegularParts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PathMultiplicity
+public import Mathlib.Computability.DFA
 
 /-! # Count regular port queries without enumerating paths
 The finite automaton is supplied, not constructed for free from a regex.
 Each record receives a materialized vector with one count per automaton
 state. Every port contributes, including duplicate references. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortCounts
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.Algorithms.Compression.CompactDag
@@ -46,7 +51,7 @@ def listNode (g : Query n) (tag : BinString) (xs : List (Fin n → List Path)) (
 
 def enumerate (g : Query n) (t : Tree) := fold (listLeaf g) (listNode g) t
 def countHeap (g : Query n) (h : Heap) := foldRecords (countLeaf g) (countNode g) h []
-private def lengths (f : Fin n → List Path) := Vector.ofFn fun q => (f q).length
+def lengths (f : Fin n → List Path) := Vector.ofFn fun q => (f q).length
 
 private theorem below_exact (g : Query n) (tag : BinString) (q : Fin n) (i : Nat)
     (xs : List (Fin n → List Path)) :

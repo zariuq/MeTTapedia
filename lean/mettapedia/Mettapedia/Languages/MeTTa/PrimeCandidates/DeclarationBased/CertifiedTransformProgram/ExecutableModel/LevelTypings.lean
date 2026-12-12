@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Typings
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Typings
 
 /-!
 # The recursor and the iterator at every level
@@ -19,6 +21,9 @@ declare the numbers: each part is typed at its own universe and raised by
 cumulativity to one universe; the level inequalities are those of the natural
 numbers under every valuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

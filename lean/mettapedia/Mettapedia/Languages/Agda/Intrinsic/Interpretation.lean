@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Intrinsic.Rules
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Rules
 
 /-!
 # Interpreting the authored Agda schemas in the free binding clone
@@ -7,6 +9,9 @@ These equations compute the endpoints and premise contexts of arbitrary
 open rule instances. In particular, a binder-dependent metavariable receives
 the newly opened variable while retaining its ambient dependencies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

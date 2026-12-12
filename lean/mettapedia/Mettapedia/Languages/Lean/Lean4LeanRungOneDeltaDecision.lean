@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+module
+
+public import Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+import all Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+@[expose] public section
 
 /-!
 # Executable finite-delta rung for the Lean GSLT family
@@ -468,18 +472,18 @@ theorem coreRawStepDecisionOfCatalog_accepts_iff_ntt
 
 namespace Canary
 
-private def definitionName : Name := `rungOnePolymorphic
+def definitionName : Name := `rungOnePolymorphic
 
-private def definition : VDefVal where
+def definition : VDefVal where
   name := definitionName
   uvars := 1
   type := .sort (.succ (.param 0))
   value := .sort (.param 0)
 
-private def environment : VEnv :=
+def environment : VEnv :=
   VEnv.empty.addDefEq definition.toDefEq
 
-private def catalog : DefinitionCatalog environment where
+def catalog : DefinitionCatalog environment where
   entries := [definition]
   lookupExact := by
     intro candidate member
@@ -497,19 +501,19 @@ private def catalog : DefinitionCatalog environment where
     · exact ⟨definition, by simp, equal⟩
     · exact impossible.elim
 
-private def deltaSource : VExpr :=
+def deltaSource : VExpr :=
   .const definitionName [.zero]
 
-private def deltaTarget : VExpr :=
+def deltaTarget : VExpr :=
   .sort .zero
 
-private def argument : VExpr :=
+def argument : VExpr :=
   .const `rungOneArgument []
 
-private def headContextSource : VExpr :=
+def headContextSource : VExpr :=
   .app deltaSource argument
 
-private def headContextTarget : VExpr :=
+def headContextTarget : VExpr :=
   .app deltaTarget argument
 
 theorem delta_computes_from_catalog :
@@ -616,3 +620,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
+
+end

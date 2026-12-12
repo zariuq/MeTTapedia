@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCast
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparisonCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCast
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparisonCoordinates
+
+@[expose] public section
 
 /-!
 # Coordinates of the actual raw cast request and replies
@@ -116,3 +120,5 @@ theorem comparison_at_enough_depth {First Second : Type} (p : Equiv.Perm String)
 #print axioms comparison_at_enough_depth
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCast
+
+end

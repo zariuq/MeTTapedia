@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # A calculator as a language definition
@@ -14,6 +16,9 @@ which nothing meets anything.
 The same four laws read as directed rules give a different presentation,
 `calculatorRewriting`, in which evaluation is reduction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

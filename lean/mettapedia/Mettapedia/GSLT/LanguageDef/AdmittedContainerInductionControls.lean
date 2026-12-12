@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerInduction
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicateControls
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerInduction
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicateControls
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Original admitted Vector induction with a recursive-tree profile
@@ -11,6 +14,9 @@ arbitrary open inputs. Injectivity and constructor separation remain visible
 in the proof context and are validated by the existing recursive-tree model.
 This is a source-interpretation control, not a native profile certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -47,13 +53,8 @@ def profile {Γ : Ctx BaseCode} (extra : Formula Symbol Γ) : List (Formula Symb
 
 variable {Γ : Ctx BaseCode} {assumptions : List (Formula Symbol Γ)}
 
-private theorem subst_vars {type : Ty BaseCode} (term : Term Symbol Γ type) :
+theorem subst_vars {type : Ty BaseCode} (term : Term Symbol Γ type) :
     HOL.subst (fun index => .var index) term = term :=
-  ProofSyntax.term_subst_of_identity (fun _ => rfl) term
-
-private theorem subst_drop_shift {domain type : Ty BaseCode}
-    (argument : Term Symbol Γ domain) (term : Term Symbol Γ type) :
-    HOL.subst (Subst.comp (Subst.single argument) (fun index => .var (.vs index))) term = term :=
   ProofSyntax.term_subst_of_identity (fun _ => rfl) term
 
 def motive_beta (value : Term Symbol Γ space) (index : Term Symbol Γ number) :

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherGeometry
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherGeometry
 
 /-!
 # Fisher-orthogonal diagnostics for observed neural updates
@@ -9,6 +11,8 @@ Fisher projection onto a nonzero reference direction and an orthogonal
 residual.  It proves uniqueness, the Fisher Pythagoras law, the induced local
 KL-budget split, and the corresponding quadratic predicted-loss split.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

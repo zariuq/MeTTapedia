@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalDoctrine
-import Mettapedia.GSLT.LanguageDef.HostGoalControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalDoctrine
+public import Mettapedia.GSLT.LanguageDef.HostGoalControls
 
 /-!
 # Controls for eager host frames and for `once` under the order doctrine
@@ -30,6 +32,8 @@ Runs over the substitution store, evaluated through
   (`loop_once`), a witness of the reference's bag.
 * **`GoalTreesModed` is needed** (`prim_trees_not_moded`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

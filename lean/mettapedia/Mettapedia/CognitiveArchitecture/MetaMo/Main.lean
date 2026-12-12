@@ -34,8 +34,12 @@ MetaMo is a mathematical framework for AGI motivational dynamics based on:
 - Banach, "Sur les opérations dans les ensembles abstraits" (1922)
 -/
 
-import Mettapedia.CognitiveArchitecture.MetaMo.Basic
-import Mettapedia.CognitiveArchitecture.MetaMo.Appraisal
-import Mettapedia.CognitiveArchitecture.MetaMo.Decision
-import Mettapedia.CognitiveArchitecture.MetaMo.Commutativity
-import Mettapedia.CognitiveArchitecture.MetaMo.Dynamics
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Basic
+public import Mettapedia.CognitiveArchitecture.MetaMo.Appraisal
+public import Mettapedia.CognitiveArchitecture.MetaMo.Decision
+public import Mettapedia.CognitiveArchitecture.MetaMo.Commutativity
+public import Mettapedia.CognitiveArchitecture.MetaMo.Dynamics
+
+@[expose] public section

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingScopedBodies
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingScopedBodies
 
 /-!
 # Actual typed source values opened into the generated binding clone
@@ -7,6 +9,9 @@ Canonical typed inhabitants of a base-domain arrow spine have exact source
 bodies below its reversed binder context. The comparison retains the entire
 source value and is compatible with ambient capture-avoiding substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

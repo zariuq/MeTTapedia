@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
 
 /-!
 # Typed graph frontier transitions
@@ -13,6 +15,9 @@ edge judgment.  Acyclic, guarded-recursive, linear, and reflective languages
 therefore instantiate the same transition with different judgments rather
 than selecting decoder-wide feature switches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -508,32 +513,32 @@ end Signature
 
 /-! ## Sharing, cycle, and rejection controls -/
 
-private inductive FixtureSort where
+inductive FrontierFixtureSort where
   | expr
   | nat
   deriving DecidableEq
 
-private inductive FixtureHead where
+inductive FrontierFixtureHead where
   | literal
   deriving DecidableEq
 
-private abbrev fixtureSignature : Signature where
-  SortType := FixtureSort
-  Head := FixtureHead
+abbrev fixtureSignature : Signature where
+  SortType := FrontierFixtureSort
+  Head := FrontierFixtureHead
   resultSort := fun _ => .expr
   childSorts := fun _ => []
 
-private def fixtureNodeSort : Nat → Option FixtureSort
+def fixtureNodeSort : Nat → Option FrontierFixtureSort
   | 0 => some .expr
   | _ => none
 
-private def rootPort : Port fixtureSignature :=
+def rootPort : Port fixtureSignature :=
   { owner := none, expected := .expr }
 
-private def selfPort : Port fixtureSignature :=
+def selfPort : Port fixtureSignature :=
   { owner := some 0, expected := .expr }
 
-private def baseState (port : Port fixtureSignature) :
+def baseState (port : Port fixtureSignature) :
     State fixtureSignature :=
   { nodeSort := fixtureNodeSort
     nextNode := 1
@@ -541,12 +546,12 @@ private def baseState (port : Port fixtureSignature) :
     edges := []
     remaining := 1 }
 
-private def unitCost : FixtureSort → Nat := fun _ => 1
+def unitCost : FrontierFixtureSort → Nat := fun _ => 1
 
-private def unrestrictedReuse : fixtureSignature.ReuseJudgment :=
+def unrestrictedReuse : fixtureSignature.ReuseJudgment :=
   fun _state _port _target => true
 
-private def noSelfReuse : fixtureSignature.ReuseJudgment :=
+def noSelfReuse : fixtureSignature.ReuseJudgment :=
   fun _state port target => decide (port.owner ≠ some target)
 
 theorem baseState_wellTyped (port : Port fixtureSignature) :
@@ -595,7 +600,7 @@ theorem typed_self_cycle_is_rejected_by_guarded_judgment :
       (.reuse 0 0) := by
   simp [Signature.Legal, noSelfReuse, baseState, selfPort]
 
-private def wrongSortState : State fixtureSignature :=
+def wrongSortState : State fixtureSignature :=
   { nodeSort := fun
       | 0 => some .nat
       | _ => none

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ClockedKpolyBridgeEquivalence
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyBridgeEquivalence
 
 /-!
 # PNP `Kpoly` bridge: bit budgets are finite predictor-image covers
@@ -13,6 +15,8 @@ This is intentionally not a broad `Kpoly` closure theorem.  It is a foundation
 result saying that any proposed bridge must prove a finite predictor-image bound
 for the actual switched family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

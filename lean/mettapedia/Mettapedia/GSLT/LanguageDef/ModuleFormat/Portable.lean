@@ -1,12 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Authoring
-import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.Parsing.ParserProfileWire
-import Mettapedia.GSLT.Parsing.ExactPresentation
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Authoring
+public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.Parsing.ParserProfileWire
+public import Mettapedia.GSLT.Parsing.ExactPresentation
+public import Std.Data.String.ToNat
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,15 +63,15 @@ names, numeral constructors and the shared `LNil`/`LCons` carrier. This adapter 
 data returned by an ordinary authored message. It does not reinterpret a
 grammar sort or production name as a lexical declaration. -/
 
-private def sourceString (value : String) : Pattern := .apply value []
+def sourceString (value : String) : Pattern := .apply value []
 
-private def sourceString? : Pattern → Option String
+def sourceString? : Pattern → Option String
   | .apply value [] => some value
   | _ => none
 
-private def sourceNatural (value : Nat) : Pattern := .apply (Nat.repr value) []
+def sourceNatural (value : Nat) : Pattern := .apply (Nat.repr value) []
 
-private def sourceNatural? (value : Pattern) : Option Nat := do
+def sourceNatural? (value : Pattern) : Option Nat := do
   let text ← sourceString? value
   let number ← text.toNat?
   if Nat.repr number = text then some number else none
@@ -76,11 +80,11 @@ private theorem sourceNatural_roundtrip (value : Nat) :
     sourceNatural? (sourceNatural value) = some value := by
   simp [sourceNatural?, sourceNatural, sourceString?, Nat.toNat?_repr]
 
-private def sourceList {α : Type} (encode : α → Pattern) : List α → Pattern
+def sourceList {α : Type} (encode : α → Pattern) : List α → Pattern
   | [] => .apply "LNil" []
   | value :: values => .apply "LCons" [encode value, sourceList encode values]
 
-private def readSourceList? {α : Type} (decode : Pattern → Option α) :
+def readSourceList? {α : Type} (decode : Pattern → Option α) :
     Pattern → Option (List α)
   | .apply "LNil" [] => some []
   | .apply "LCons" [value, values] => do
@@ -98,7 +102,7 @@ private theorem sourceList_roundtrip {α : Type}
   | nil => simp [sourceList, readSourceList?]
   | cons value values ih => simp [sourceList, readSourceList?, roundtrip, ih]
 
-private def sourceClass (declaration : Parsing.ParserProfileSemantics.LexicalClassDecl) :
+def sourceClass (declaration : Parsing.ParserProfileSemantics.LexicalClassDecl) :
     Pattern :=
   let constructor := match declaration.kind with
     | .points _ => "LexicalClassPoints"
@@ -109,7 +113,7 @@ private def sourceClass (declaration : Parsing.ParserProfileSemantics.LexicalCla
   .apply constructor [sourceString declaration.name,
     sourceList sourceNatural values]
 
-private def sourceClass? : Pattern → Option Parsing.ParserProfileSemantics.LexicalClassDecl
+def sourceClass? : Pattern → Option Parsing.ParserProfileSemantics.LexicalClassDecl
   | .apply "LexicalClassPoints" [name, points] => do
       let className ← sourceString? name
       let values ← readSourceList? sourceNatural? points
@@ -127,11 +131,11 @@ private theorem sourceClass_roundtrip
     simp [sourceClass?, sourceClass, sourceString?, sourceString,
       sourceList_roundtrip sourceNatural sourceNatural? sourceNatural_roundtrip]
 
-private def sourceState (state : Parsing.ParserProfileSemantics.LexicalStateDecl) : Pattern :=
+def sourceState (state : Parsing.ParserProfileSemantics.LexicalStateDecl) : Pattern :=
   .apply "LexicalState" [sourceString state.resultSort, sourceString state.className,
     sourceString state.ruleLabel]
 
-private def sourceState? : Pattern → Option Parsing.ParserProfileSemantics.LexicalStateDecl
+def sourceState? : Pattern → Option Parsing.ParserProfileSemantics.LexicalStateDecl
   | .apply "LexicalState" [result, className, ruleLabel] => do
       let resultSort ← sourceString? result
       let scalarClass ← sourceString? className
@@ -186,8 +190,21 @@ theorem lexicalData_noncanonical_natural_refused :
         .apply "LCons" [.apply "LexicalClassPoints"
           [.apply "Digit" [], .apply "LCons" [.apply "048" [], .apply "LNil" []]],
           .apply "LNil" []], .apply "LNil" []]) = none := by
-  have parsed : "048".toNat? = some 48 := by cbv
-  have different : Nat.repr 48 ≠ "048" := by cbv
+  have digits : "048".isNat = true :=
+    String.isNat_of_isDigit (by decide) (by
+      intro c member
+      change c ∈ ['0', '4', '8'] at member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl <;> decide)
+  have parsed : "048".toNat? = some 48 := by
+    rw [String.toNat?_eq_some_ofDigitChars digits, Nat.ofDigitChars_eq_foldl]
+    decide +kernel
+  have different : Nat.repr 48 ≠ "048" := by
+    intro same
+    have chars := congrArg String.toList same
+    rw [Nat.toList_repr, Nat.toDigits_of_base_le (by decide : 1 < 10) (by decide : 10 ≤ 48),
+      Nat.toDigits_of_lt_base (by decide : 48 / 10 < 10)] at chars
+    exact (by decide : (2 : Nat) ≠ 3) (congrArg List.length chars)
   simp [readLexicalData?, readSourceList?, sourceClass?, sourceString?, sourceNatural?, parsed, different]
 
 #print axioms lexicalData_roundtrip
@@ -536,7 +553,7 @@ theorem readCalculus_wrong_schema (schema : String) (different : schema ≠ "cal
     readCalculus? (renderTheory schema calculusCodec definition.toExtended) = none := by
   simp [readCalculus?, readTheory?, renderTheory, theory?, theoryTerm, different]
 
-private def string? : Term → Option String
+def string? : Term → Option String
   | .string value => some value
   | _ => none
 

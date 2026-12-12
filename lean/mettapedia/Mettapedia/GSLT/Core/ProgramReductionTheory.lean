@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LambdaTheoryBicategory
-import Mathlib.CategoryTheory.Subobject.Limits
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryBicategory
+public import Mathlib.CategoryTheory.Subobject.Limits
 
 /-!
 # Closed theories with an actual program reduction relation
@@ -12,6 +14,8 @@ target of reduction. The program comparison may be a nonidentity isomorphism.
 An authored occurrence of a rule is separate data: the monic relation records
 the endpoints, and does not distinguish two occurrences with equal endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

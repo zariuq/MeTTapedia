@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFieldGuards
-import Mettapedia.Logic.HOL.FiniteConstructorFieldEmbeddingControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFieldGuards
+public import Mettapedia.Logic.HOL.FiniteConstructorFieldEmbeddingControls
 
 /-!
 # Actual parsed field-guard controls
@@ -10,6 +12,9 @@ canonical zero shape or a noncanonical shape two. The numeric guard is also
 restrictive. The position-one program is left arbitrary: these controls
 observe field guards, rather than assigning it an arithmetic interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.DecodedCode
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticTelescopes
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.DecodedCode
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticTelescopes
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

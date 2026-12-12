@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # Semantic endpoint transport for authored rho communication
@@ -10,6 +12,8 @@ schema naturality law in every binding-clone interpretation. This is the
 endpoint part of transporting a firing event; preservation of the individual
 event witness is a separate operational requirement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

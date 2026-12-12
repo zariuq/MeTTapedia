@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Comparisons.EnsembleAveraging
+module
+
+public import Mettapedia.PLN.Comparisons.EnsembleAveraging
 
 /-!
 # Pooled conditional answers need not have a joint realization
@@ -14,6 +16,8 @@ Per-query model votes and population probabilities therefore require distinct
 interpretations; conditional-independence facts inside the components do not
 supply the missing bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.WeakestPrecondition
+module
+
+public import Mettapedia.GSLT.Logic.WeakestPrecondition
 
 /-!
 # Existing GSLT program proofs transferred to native execution
@@ -16,6 +18,8 @@ Counted certificates also retain the exact native step total through composition
 This does not establish arbitrary-run decomposition or certify an emitter:
 concrete templates, layouts, admission and boundary certificates are required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

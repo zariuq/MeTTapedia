@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.BindingSlots
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.BindingSlots
 
 /-!
 # Flat path tests for an open first-order premise
@@ -10,6 +12,9 @@ reads the entire subterm at its path and checks the corresponding
 variable slot. No later test can assume the success of an omitted
 constructor check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -239,7 +244,7 @@ theorem run_represents {table after : Table σ} {history result : Bindings σ}
 
 namespace Examples
 
-private abbrev atoms : LPSignature where
+abbrev atoms : LPSignature where
   constants := ℕ
   vars := ℕ
   relationSymbols := Empty
@@ -251,13 +256,13 @@ private instance : DecidableEq atoms.vars := inferInstanceAs (DecidableEq ℕ)
 private instance : DecidableEq atoms.constants := inferInstanceAs (DecidableEq ℕ)
 private instance : DecidableEq atoms.functionSymbols := inferInstanceAs (DecidableEq Bool)
 
-private def pattern : Term atoms :=
+def pattern : Term atoms :=
   .app true (fun i => if i.val = 0 then .var 0 else .app false (fun j => if j.val = 0 then .const 5 else .var 0))
 
-private def tree (inner : Bool) (second : ℕ) : GroundTerm atoms :=
+def tree (inner : Bool) (second : ℕ) : GroundTerm atoms :=
   .app true (fun i => if i.val = 0 then .const 7 else .app inner (fun j => if j.val = 0 then .const 5 else .const second))
 
-private def empty : Table atoms := fun _ => none
+def empty : Table atoms := fun _ => none
 
 theorem nested_repeated_variable_accepts : (run (observe (tree false 7)) (compile pattern) empty).isSome = true := by
   decide +kernel

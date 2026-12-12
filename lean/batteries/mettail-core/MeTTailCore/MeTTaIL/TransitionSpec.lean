@@ -1,4 +1,11 @@
-import MeTTailCore.ArtifactText
+module
+
+meta import MeTTailCore.Tools.EnumIndex
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.ArtifactText
+
+public section
+
 namespace MeTTailCore.MeTTaIL.TransitionSpec
 
 open MeTTailCore.ArtifactText (jsonStr jsonNat jsonOptStr)
@@ -10,9 +17,11 @@ inductive TransitionContract where
   | coreGroundEvalSafe
   | orderSensitive
   | nondeterministic
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionContract
+derive_enum_index _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionContract
+deriving instance @[expose] BEq for _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionContract
 
-private def renderContract : TransitionContract → String
+@[expose] def renderContract : TransitionContract → String
   | .deterministicReduction => "deterministic_reduction"
   | .memoizationSafe => "memoization_safe"
   | .specializationSafe => "specialization_safe"
@@ -27,7 +36,8 @@ structure TransitionSemanticKey where
   effectKind : String
   dialectExt : Option String := none
   contracts : List TransitionContract := []
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionSemanticKey
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionSemanticKey
 
 structure TransitionRule where
   logicalTransitionId : String
@@ -36,55 +46,58 @@ structure TransitionRule where
   ruleId : String
   semKey : TransitionSemanticKey
   priority : Nat
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionRule
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionRule
 
 structure TransitionSource where
   sourceInstr : String
   sourceLabel : String := ""
   orderedRules : List String
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionSource
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionSource
 
 structure TransitionSpecArtifact where
   schemaVersion : Nat := 2
   dialect : String
   sources : List TransitionSource
   rules : List TransitionRule
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionSpecArtifact
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.TransitionSpec.TransitionSpecArtifact
 
-private def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
+@[expose] def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
   (xs.toArray.qsort (fun a b => key a < key b)).toList
 
-private def normalizeSource (s : TransitionSource) : TransitionSource :=
+@[expose] def normalizeSource (s : TransitionSource) : TransitionSource :=
   { s with
     sourceLabel := if s.sourceLabel.isEmpty then s.sourceInstr else s.sourceLabel }
 
-private def normalizeContracts (xs : List TransitionContract) : List TransitionContract :=
+@[expose] def normalizeContracts (xs : List TransitionContract) : List TransitionContract :=
   let sorted := sortListByKey xs renderContract
   sorted.eraseDups
 
-private def normalizeSemKey (k : TransitionSemanticKey) : TransitionSemanticKey :=
+@[expose] def normalizeSemKey (k : TransitionSemanticKey) : TransitionSemanticKey :=
   { k with contracts := normalizeContracts k.contracts }
 
-private def normalizeRule (r : TransitionRule) : TransitionRule :=
+@[expose] def normalizeRule (r : TransitionRule) : TransitionRule :=
   { r with
     sourceLabel := if r.sourceLabel.isEmpty then r.sourceInstr else r.sourceLabel
     semKey := normalizeSemKey r.semKey }
 
-private def normalizeArtifact (a : TransitionSpecArtifact) : TransitionSpecArtifact :=
+@[expose] def normalizeArtifact (a : TransitionSpecArtifact) : TransitionSpecArtifact :=
   { a with
     sources := sortListByKey (a.sources.map normalizeSource)
       (fun s => s.sourceInstr)
     rules := sortListByKey (a.rules.map normalizeRule)
       (fun r => s!"{r.sourceInstr}:{r.priority}:{r.ruleId}:{r.logicalTransitionId}") }
 
-private def renderSource (s : TransitionSource) : String :=
+@[expose] def renderSource (s : TransitionSource) : String :=
   "{"
     ++ "\"source_instr\":" ++ jsonStr s.sourceInstr ++ ","
     ++ "\"source_label\":" ++ jsonStr s.sourceLabel ++ ","
     ++ "\"ordered_rules\":[" ++ String.intercalate "," (s.orderedRules.map jsonStr) ++ "]"
   ++ "}"
 
-private def renderSemKey (k : TransitionSemanticKey) : String :=
+@[expose] def renderSemKey (k : TransitionSemanticKey) : String :=
   "{"
     ++ "\"source_instr_class\":" ++ jsonStr k.sourceInstrClass ++ ","
     ++ "\"transition_kind\":" ++ jsonStr k.transitionKind ++ ","
@@ -94,7 +107,7 @@ private def renderSemKey (k : TransitionSemanticKey) : String :=
     ++ "\"contracts\":[" ++ String.intercalate "," (k.contracts.map (fun c => jsonStr (renderContract c))) ++ "]"
   ++ "}"
 
-private def renderRule (r : TransitionRule) : String :=
+@[expose] def renderRule (r : TransitionRule) : String :=
   "{"
     ++ "\"logical_transition_id\":" ++ jsonStr r.logicalTransitionId ++ ","
     ++ "\"source_instr\":" ++ jsonStr r.sourceInstr ++ ","
@@ -104,7 +117,7 @@ private def renderRule (r : TransitionRule) : String :=
     ++ "\"priority\":" ++ jsonNat r.priority
   ++ "}"
 
-def TransitionSpecArtifact.renderJson (a : TransitionSpecArtifact) : String :=
+@[expose] def TransitionSpecArtifact.renderJson (a : TransitionSpecArtifact) : String :=
   let norm := normalizeArtifact a
   "{"
     ++ "\"schema_version\":" ++ jsonNat norm.schemaVersion ++ ","
@@ -113,14 +126,14 @@ def TransitionSpecArtifact.renderJson (a : TransitionSpecArtifact) : String :=
     ++ "\"rules\":[" ++ String.intercalate "," (norm.rules.map renderRule) ++ "]"
   ++ "}"
 
-private def isRuleId (rule : String) : Bool :=
+@[expose] def isRuleId (rule : String) : Bool :=
   if !rule.startsWith "R" then
     false
   else
     let tail := (rule.drop 1).toString
     !tail.isEmpty && tail.toList.all Char.isDigit
 
-private def lintSource (s : TransitionSource) : List String :=
+@[expose] def lintSource (s : TransitionSource) : List String :=
   let sourceErrs :=
     if s.sourceInstr.isEmpty then
       ["source_instr must be non-empty"]
@@ -142,7 +155,7 @@ private def lintSource (s : TransitionSource) : List String :=
       [s!"{s.sourceInstr}: ordered_rules contains duplicates"]
   sourceErrs ++ orderErrs ++ badRuleErrs ++ dupRuleErrs
 
-private def lintSemKey (tid : String) (k : TransitionSemanticKey) : List String :=
+@[expose] def lintSemKey (tid : String) (k : TransitionSemanticKey) : List String :=
   let classErrs :=
     if k.sourceInstrClass.isEmpty then
       [s!"{tid}: sem_key.source_instr_class must be non-empty"]
@@ -170,7 +183,7 @@ private def lintSemKey (tid : String) (k : TransitionSemanticKey) : List String 
         [s!"{tid}: sem_key.contracts contains duplicates"]
   classErrs ++ kindErrs ++ guardErrs ++ effectErrs ++ contractsErrs
 
-private def lintRule (r : TransitionRule) : List String :=
+@[expose] def lintRule (r : TransitionRule) : List String :=
   let idErrs :=
     if r.logicalTransitionId.isEmpty then
       ["logical_transition_id must be non-empty"]
@@ -188,7 +201,7 @@ private def lintRule (r : TransitionRule) : List String :=
       [s!"{r.logicalTransitionId}: invalid rule_id '{r.ruleId}'"]
   idErrs ++ sourceErrs ++ ruleErrs ++ lintSemKey r.logicalTransitionId r.semKey
 
-def TransitionSpecArtifact.lintErrors (a : TransitionSpecArtifact) : List String :=
+@[expose] def TransitionSpecArtifact.lintErrors (a : TransitionSpecArtifact) : List String :=
   let norm := normalizeArtifact a
   let schemaErrs :=
     if norm.schemaVersion < 2 then
@@ -220,15 +233,15 @@ def TransitionSpecArtifact.lintErrors (a : TransitionSpecArtifact) : List String
     ++ (norm.sources.map lintSource).foldl (· ++ ·) []
     ++ (norm.rules.map lintRule).foldl (· ++ ·) []
 
-def TransitionSpecArtifact.isLintClean (a : TransitionSpecArtifact) : Bool :=
+@[expose] def TransitionSpecArtifact.isLintClean (a : TransitionSpecArtifact) : Bool :=
   a.lintErrors.isEmpty
 
-def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
+@[expose] def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
 
-def TransitionSpecArtifact.checksum (a : TransitionSpecArtifact) : UInt64 :=
+@[expose] def TransitionSpecArtifact.checksum (a : TransitionSpecArtifact) : UInt64 :=
   checksumText a.renderJson
 
-def TransitionSpecArtifact.checksumString (a : TransitionSpecArtifact) : String :=
+@[expose] def TransitionSpecArtifact.checksumString (a : TransitionSpecArtifact) : String :=
   toString a.checksum
 
 end MeTTailCore.MeTTaIL.TransitionSpec

@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.BPSubsumptionPartition
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FiniteSettlingGradientGap
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.AdapterReachability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.BPSubsumptionPartition
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FiniteSettlingGradientGap
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.AdapterReachability
 
 /-!
 # Certified online adaptation for frozen-network adapters
@@ -23,6 +25,9 @@ No theorem below promotes a Jacobian-local certificate to a global claim about
 a trained nonlinear Transformer.  Such a promotion requires an independently
 verified remainder bound or an empirical evaluation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

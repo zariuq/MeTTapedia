@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathModelRestriction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathModelRestriction
 
 /-!
 # Actual producer outputs become shared captures; retained schemas keep private locals
@@ -8,6 +10,8 @@ Future opening of a shared row does not freshen producer identities. Retained
 schemas still open their own locals at each use. Physical survival is stated
 separately from the total row-metadata function.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControl
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControl
 
 /-!
 # The complete retained argument-control component
@@ -12,6 +14,9 @@ This is executable argument administration with named services. It neither
 implements a fourth expression evaluator nor asserts native callback, Need,
 binding, allocation or exported-frame correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

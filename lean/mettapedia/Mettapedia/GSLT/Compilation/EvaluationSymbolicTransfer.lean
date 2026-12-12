@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
 
 /-! # Checking a forced transfer on a whole family of configurations
 
@@ -7,6 +9,9 @@ Matching the expected open template alone can miss an extra physical rule
 that specializes it. The checker reads the full table and requires every
 other candidate to have a provably disjoint constructor shape.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.SymbolicTransfer
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
@@ -80,7 +85,8 @@ def check (l : LanguageDef) (head : String) (args : List Pattern) (rhs : Pattern
 
 private theorem Certified.fires {l h xs out} (cert : Certified l h xs out) (env : Bindings) :
     outcomes cert.row (applyBindings env cert.row.left) = [applyBindings env cert.row.right] := by
-  rw [LinearRootPatterns.outcomes_plain _ _ cert.ordinary cert.capture cert.outputShape]
+  have kept := LinearRootPatterns.keepsCaptures_of_shape cert.inputShape cert.unconditional
+  rw [LinearRootPatterns.outcomes_plain _ _ cert.ordinary cert.capture kept cert.outputShape]
   obtain ⟨b,matched,_⟩ := matchPattern_applyBindings_complete (bs := env) cert.inputCorrect
   have restore := MatchSpec.matchPattern_correct matched cert.inputCorrect
   have same := applyBindings_eq_of_agree_isMatchCorrect cert.outputCorrect

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsCorrespondence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsCorrespondence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
 
 /-!
 # Future lifting for the pointed native-record observation
@@ -10,6 +12,9 @@ The observation is an open map of successor systems. This statement concerns
 the named pointed queue profile; it does not make the raw forget projection
 open, identify a native cost, or establish contextual equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -22,6 +27,8 @@ open Mettapedia.OSLF.Framework.DerivedModalities
 open FragmentsOfTheStep.TransitionMaps
 
 universe u v w
+
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
 
 theorem queue_step_pending {Observation : Type v} {Event : Type u}
     {edge : Observation → Event → Observation → Prop} {before after : QueueState Observation Event}
@@ -160,28 +167,28 @@ theorem observation_bisimilar_iff {Cell : Field → Type u} {Record : Type u} {E
 section Native
 
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
-open NativeClauseData ProofExecution TypeFamilySemantics
+open ProofExecution TypeFamilySemantics
 
-attribute [local irreducible] NativeClauseData.signature
+attribute [local irreducible] RecordSignature.signature
 
-variable {ops : Operations} (table : Fin 29 → Syntax ops)
-    (contract : NativeInstanceReadback.Signature (signature ops))
+variable {R : RecordSignature Field} (table : Fin n → Syntax R)
+    (contract : NativeInstanceReadback.Signature (R.signature))
     {received : Registered.State} (profile : SourceProfileModels.ProfileFrame.{w} received)
-    (logical : NativeFieldMeaning.LogicalOperations ops)
-    (casesReading : NativeClauseReadback.Reading (signature ops) (NativeFieldMeaning.clauses table) received)
+    (logical : NativeFieldMeaning.LogicalOperations R)
+    (casesReading : NativeClauseReadback.Reading (R.signature) (NativeFieldMeaning.clauses table) received)
     (instanceReading : NativeInstanceReadback.Reading contract received)
-    (products : NativeFieldPacking.Readings ops received)
+    (products : NativeFieldPacking.Readings R received)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w})
 
 include logical casesReading instanceReading products in
 theorem native_functional_bisimulation (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
     (domains : model.InhabitedDomains) (sameModel : model = profile.frame.model other assignment)
-    (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model) :
+    (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model) :
     FunctionalBisimulation (targetTheory (nativeClause table model domains contract allow)).Step
-      (sourceTheory (fun source (event : Event ops model) target =>
+      (sourceTheory (fun source (event : Event R model) target =>
         contract.instanceValue model allow source event.1 event.2 target)).Step
-      (observe (NativeFieldPacking.semanticPack ops model)) :=
-  functional_bisimulation (nativeClause table model domains contract allow) (NativeFieldPacking.semanticPack ops model)
+      (observe (NativeFieldPacking.semanticPack R model)) :=
+  functional_bisimulation (nativeClause table model domains contract allow) (NativeFieldPacking.semanticPack R model)
     (fun source event target => contract.instanceValue model allow source event.1 event.2 target)
     (nativeCorrespondence table contract profile logical casesReading instanceReading products other assignment
       model domains sameModel allow) (by intro source current; rfl)
@@ -194,16 +201,16 @@ abbrev received_functional_bisimulation :=
 include logical casesReading instanceReading products in
 theorem native_future_lift (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
     (domains : model.InhabitedDomains) (sameModel : model = profile.frame.model other assignment)
-    (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model)
+    (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model)
     {first : NativeRecordRunsCorrespondence.Configuration
-      (fun name => HOL.Ty.denote.{0,w+1} model.Carrier (name.type ops)) (Event ops model)}
-    {last : QueueState ((signature ops).State model) (Event ops model)}
+      (fun name => HOL.Ty.denote.{0,w+1} model.Carrier (R.fieldType name)) (Event R model)}
+    {last : QueueState ((R.signature).State model) (Event R model)}
     (path : Relation.ReflTransGen
-      (sourceTheory (fun source (event : Event ops model) target =>
+      (sourceTheory (fun source (event : Event R model) target =>
         contract.instanceValue model allow source event.1 event.2 target)).Step
-      (observe (NativeFieldPacking.semanticPack ops model) first) last) :
+      (observe (NativeFieldPacking.semanticPack R model) first) last) :
     ∃ finish, Relation.ReflTransGen (targetTheory (nativeClause table model domains contract allow)).Step first finish ∧
-      observe (NativeFieldPacking.semanticPack ops model) finish = last :=
+      observe (NativeFieldPacking.semanticPack R model) finish = last :=
   Zag.path (native_functional_bisimulation table contract profile logical casesReading instanceReading products other assignment
     model domains sameModel allow).zag path first rfl
 
@@ -215,26 +222,26 @@ abbrev received_future_lift :=
 include logical casesReading instanceReading products in
 theorem native_diamond (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
     (domains : model.InhabitedDomains) (sameModel : model = profile.frame.model other assignment)
-    (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model)
-    (predicate : QueueState ((signature ops).State model) (Event ops model) → Prop) :
-    pb (observe (NativeFieldPacking.semanticPack ops model))
-        (derivedDiamond (span (sourceTheory (fun source (event : Event ops model) target =>
+    (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model)
+    (predicate : QueueState ((R.signature).State model) (Event R model) → Prop) :
+    pb (observe (NativeFieldPacking.semanticPack R model))
+        (derivedDiamond (span (sourceTheory (fun source (event : Event R model) target =>
           contract.instanceValue model allow source event.1 event.2 target)).Step) predicate) =
       derivedDiamond (span (targetTheory (nativeClause table model domains contract allow)).Step)
-        (pb (observe (NativeFieldPacking.semanticPack ops model)) predicate) :=
+        (pb (observe (NativeFieldPacking.semanticPack R model)) predicate) :=
   pb_diamond (native_functional_bisimulation table contract profile logical casesReading instanceReading products
     other assignment model domains sameModel allow) predicate
 
 include logical casesReading instanceReading products in
 theorem native_forwardBox (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
     (domains : model.InhabitedDomains) (sameModel : model = profile.frame.model other assignment)
-    (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model)
-    (predicate : QueueState ((signature ops).State model) (Event ops model) → Prop) :
-    pb (observe (NativeFieldPacking.semanticPack ops model))
-        (derivedForwardBox (span (sourceTheory (fun source (event : Event ops model) target =>
+    (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model)
+    (predicate : QueueState ((R.signature).State model) (Event R model) → Prop) :
+    pb (observe (NativeFieldPacking.semanticPack R model))
+        (derivedForwardBox (span (sourceTheory (fun source (event : Event R model) target =>
           contract.instanceValue model allow source event.1 event.2 target)).Step) predicate) =
       derivedForwardBox (span (targetTheory (nativeClause table model domains contract allow)).Step)
-        (pb (observe (NativeFieldPacking.semanticPack ops model)) predicate) :=
+        (pb (observe (NativeFieldPacking.semanticPack R model)) predicate) :=
   pb_forwardBox (native_functional_bisimulation table contract profile logical casesReading instanceReading products
     other assignment model domains sameModel allow) predicate
 

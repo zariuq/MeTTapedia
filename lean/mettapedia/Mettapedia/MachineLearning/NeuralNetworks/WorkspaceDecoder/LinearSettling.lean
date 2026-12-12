@@ -1,8 +1,10 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.OperatorStability
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.EntropyTurnover
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.TrainedNonlinearTurnover
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.OperatorStability
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.EntropyTurnover
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.TrainedNonlinearTurnover
 
 /-!
 # Linear workspace settling transported from the predictive-coding spine
@@ -22,6 +24,8 @@ Transport accounting:
 * `TrainedNonlinearTurnover` supplies the explicit nonlinear scope boundary;
   none of its trained-model conclusions is generalized to workspace decoders.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

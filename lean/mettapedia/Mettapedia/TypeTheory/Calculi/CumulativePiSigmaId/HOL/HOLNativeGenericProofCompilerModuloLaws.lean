@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofCompilerCompleteness
-import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofCompilerCompleteness
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
 
 /-!
 # The laws of the generic proof compiler modulo conversion
@@ -36,6 +38,9 @@ hypotheses. Its laws, for every declared logical signature:
   assumption constant, the assumption constants of the linked term are
   exactly the used assumptions that are not published.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

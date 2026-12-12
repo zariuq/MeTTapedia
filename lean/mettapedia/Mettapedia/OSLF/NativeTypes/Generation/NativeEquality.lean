@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
 
 /-!
 # Logical equality in the common native grammar
@@ -8,6 +10,8 @@ Its syntax requires no new primitive relation. The scoped construction commutes
 with renaming and substitution, including the protected predicate binder.
 Agreement with diagonal predicates is a separate semantic comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

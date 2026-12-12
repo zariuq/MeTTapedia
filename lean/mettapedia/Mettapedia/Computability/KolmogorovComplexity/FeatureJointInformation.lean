@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeaturePrefixInformation
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveContainmentRepair
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalInformationTransport
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeaturePrefixInformation
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveContainmentRepair
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalInformationTransport
 
 /-!
 # Joint feature and residual information with uniform costs
@@ -13,6 +15,8 @@ precede the feature/source quantifiers.
 The pair is encoded in the explicit order `(residual, feature)`. No silent
 exchange of the two information directions or pair components is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

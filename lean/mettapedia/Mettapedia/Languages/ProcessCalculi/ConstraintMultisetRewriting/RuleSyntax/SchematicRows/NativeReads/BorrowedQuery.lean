@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.Boundary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.ContextualIndex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.Boundary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ContextualIndex
 
 /-!
 # One actual row links cursor delivery, retained storage and source execution
@@ -11,6 +13,9 @@ is supplied. Physical row decoding and the initial heap/cursor relation are
 the native implementation boundary. Captured-answer reopening is a distinct
 source policy, not silently identified with generative row copying.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,7 +47,7 @@ theorem native_row_handoff
     (Boundary.perform machine (Boundary.request current frontier holder view reader true true)).1 =
         .observed (.value occurrence row) ∧
       ((collect heap (BorrowedRoots.roots frontier)).lookup address).map Cell.value = some row ∧
-      ContextualIndex.permits pattern row.atom = true ∧
+      SourceLanguage.ContextualIndex.permits pattern row.atom = true ∧
       ∃ run : (RuleSyntax.step SourceLanguage.NativeQuery.MatchKernel.X Nat
           SourceLanguage.NativeQuery.MatchKernel.E SourceLanguage.NativeQuery.MatchKernel.program).toStep.Run
           (SourceLanguage.NativeQuery.MatchKernel.initial scope store pattern template row),
@@ -55,7 +60,7 @@ theorem native_row_handoff
     holder view address authorized reachable
   have admitted := SourceLanguage.NativeQuery.MatchKernel.admitted_of_source scope store pattern template row solvable
   refine ⟨native.trans (congrArg CursorProtocol.Reply.observed delivered), ?_,
-    ContextualIndex.row_problem_survives scope store pattern row solvable, ?_⟩
+    SourceLanguage.ContextualIndex.row_problem_survives scope store pattern row solvable, ?_⟩
   · rw [storage, found]
     exact congrArg some payload
   · exact ⟨.cons (SourceLanguage.NativeQuery.MatchKernel.firing scope store pattern template row) admitted

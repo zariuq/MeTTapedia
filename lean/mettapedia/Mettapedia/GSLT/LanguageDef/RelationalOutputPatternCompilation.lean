@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RelationalHeadSkeletonCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.RelationalHeadSkeletonCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectProgram
+
+@[expose] public section
 
 /-!
 # Output patterns and runtime phase barriers
@@ -457,15 +461,15 @@ theorem successful_output_gate_reconstructs [DecidableEq Var]
 
 namespace Canaries
 
-private abbrev Source := Expr String String
+abbrev Source := Expr String String
 
-private def pair (left right : Source) : Source :=
+def pair (left right : Source) : Source :=
   .node "pair" (.cons left (.cons right .nil))
 
-private def shared : Source := pair (.variable "x") (.variable "x")
-private def duplicated : Source := pair (.call "same") (.call "same")
-private def partialOutput : Source := pair (.call "child") (.atom "kept")
-private def rejected : LogicalTerm String :=
+def shared : Source := pair (.variable "x") (.variable "x")
+def duplicated : Source := pair (.call "same") (.call "same")
+def partialOutput : Source := pair (.call "child") (.atom "kept")
+def rejected : LogicalTerm String :=
   nodeTerm "pair" [.const "answer", .const "other"]
 
 theorem shared_source_variables_retained :
@@ -491,14 +495,14 @@ theorem empty_seal_does_not_expose_body :
 theorem callable_spelling_can_remain_structural :
     (project 3 (.node "same" (.cons (.atom "kept") .nil) : Source)).plan = [] := by decide
 
-private def noisyBody : Program (Emit String) String :=
+def noisyBody : Program (Emit String) String :=
   eventsThen ["rhs"] (.pure "answer")
 
 theorem static_sibling_mismatch_suppresses_prefix :
     runOutputPhase 20 0 partialOutput rejected ["input"] (fun _ => noisyBody) =
       (.constructorConflict, ⟨[], []⟩) := by decide
 
-private def runtimeBranch : Program (Emit String) String :=
+def runtimeBranch : Program (Emit String) String :=
   if (runTrace 20
     [(encode (project 1 partialOutput).skeleton, rejected)]).stop = .success
   then noisyBody else .zero
@@ -518,7 +522,7 @@ theorem correlated_output_mismatch_suppresses_prefix :
       ["input"] (fun _ => noisyBody) =
         (.constructorConflict, ⟨[], []⟩) := by decide
 
-private def reportsSharedPair : LogicalTerm String → Bool
+def reportsSharedPair : LogicalTerm String → Bool
   | .app (.node name 2) fields =>
       match fields 0, fields 1 with
       | .var first, .var second =>
@@ -532,7 +536,7 @@ theorem open_expected_receives_shared_structure :
         .pure (reportsSharedPair (substitution.applyTerm (callerVariable 0)))) =
         (.success, ⟨["input"], [true]⟩) := by decide
 
-private def duplicateAnswers : Program (Emit String) String :=
+def duplicateAnswers : Program (Emit String) String :=
   .choice (eventsThen ["same"] (.pure "answer"))
     (eventsThen ["same"] (.pure "answer"))
 
@@ -555,3 +559,5 @@ end Canaries
 #print axioms successful_output_gate_reconstructs
 
 end Mettapedia.GSLT.LanguageDef.RelationalOutputPatternCompilation
+
+end

@@ -9,9 +9,14 @@ Main exports:
   false_true_no_unifyResolution,
   SpinedActiveProductPayloadResourceRelatesAt.afterAssertionThenRetainedFailure
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionFailurePayloadTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionUnifyTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionFailurePayloadTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionUnifyTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCurrentSessionAssertionFailureTransitionBridge
 

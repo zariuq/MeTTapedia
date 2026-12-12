@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Kernel
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedPart
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Kernel
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedPart
 
 /-!
 # Stored programs and MM0's kernel inside the sealed part
@@ -24,6 +26,8 @@ what the candidate reaches from them, the sealed part reaches
   in this sense: its sealed terms are not closed under transitions
   (`sealedTerm_not_kept_at_quotingSpace`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

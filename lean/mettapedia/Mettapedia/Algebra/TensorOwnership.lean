@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.TensorShape
+module
+
+public import Mettapedia.Algebra.TensorShape
 
 /-!
 # Tensor ownership, immutable updates and exact value identity
@@ -10,6 +12,8 @@ a separate optimization requiring exclusive access and no outstanding readers,
 snapshots or published aliases. These are model contracts, not verification of
 the C allocator, reference counter, codec or numerical kernels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

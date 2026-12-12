@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
-import Mettapedia.SetTheory.CarveOuts.Sites.RegionReadingFiber
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
+public import Mettapedia.SetTheory.CarveOuts.Sites.RegionReadingFiber
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
 
 /-!
 # The product site on labelled context paths
@@ -18,6 +20,9 @@ general soundness theorem. Excluded middle of membership in the left half of Can
 forced on the whole space by the cover of the two halves, and is not forced by contextual
 forcing, which has no covers. Reflexivity of equality is forced by both readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

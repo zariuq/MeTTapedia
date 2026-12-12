@@ -17,9 +17,13 @@ typing is exactly universal image along the context projection, so the word
 `forall` is justified by the actual predicate-fibre right adjoint rather than
 by an analogy with `match`.
 -/
+module
 
-import Mathlib.Data.Multiset.Fintype
-import Mettapedia.Logic.Query.Coverage
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.Fintype
+public import Mettapedia.Logic.Query.Coverage
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Query.MultisetAscription
 
@@ -31,7 +35,8 @@ universe uContext uAtom uPattern uBinding
 /-- The semantic type former proposed for the syntax form `Space P`. -/
 structure SpaceType (Pattern : Type uPattern) where
   pattern : Pattern
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.Query.MultisetAscription.SpaceType
 
 /-- A matcher is indexed by the pattern being used as a space refinement. -/
 abbrev Matcher (Pattern : Type uPattern) (Atom : Type uAtom)

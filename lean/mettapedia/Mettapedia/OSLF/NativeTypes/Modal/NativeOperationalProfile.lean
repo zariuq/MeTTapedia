@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeRuleInstantiationSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeRuleInstantiationSubstitution
 
 /-!
 # Computed authored profile for positive operational reindexing
@@ -8,6 +10,9 @@ alongside positive premises, closed provider rows and structural descent.
 These checks expose the required operational profile independently of the
 executor's broader fixed-snapshot admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

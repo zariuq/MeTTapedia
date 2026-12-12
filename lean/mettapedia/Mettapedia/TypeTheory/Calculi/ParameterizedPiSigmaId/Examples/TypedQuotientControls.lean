@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedQuotient
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.RetainedContextualControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedQuotient
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.RetainedContextualControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
 
 /-!
 # Typed quotient controls with variable domains and retained certificates
@@ -12,6 +14,9 @@ and type as its reduct. A variable function and its eta expansion remain
 different raw conversion classes while the typed quotient identifies them.
 Finally, equal quotient points retain different supplied premise ledgers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

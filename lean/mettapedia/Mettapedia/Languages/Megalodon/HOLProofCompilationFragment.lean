@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.ProofCompilation
-import Mettapedia.Languages.Megalodon.HOLTermFormation
-import Mettapedia.Languages.Megalodon.MonomorphicProof
+module
+
+public import Mettapedia.Languages.Megalodon.ProofCompilation
+public import Mettapedia.Languages.Megalodon.HOLTermFormation
+public import Mettapedia.Languages.Megalodon.MonomorphicProof
+
+@[expose] public section
 
 /-!
 # The all-constructor compiler stays in the monomorphic replay fragment
@@ -61,3 +65,5 @@ theorem compile_fragment (functional : Tp → Tp → Pf) (propositional : Pf)
 #print axioms compile_fragment
 
 end Mettapedia.Languages.Megalodon.HOLProofCompilationFragment
+
+end

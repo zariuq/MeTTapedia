@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalInstantiation
-import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalInstantiation
+public import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveExecution
 
 /-!
 # Reflective substitution respects the collection laws
@@ -11,6 +13,9 @@ law-equal terms (`normalizeReflective_lawSame`). Reflective binder elimination a
 respects the laws when the collection laws preserve its whole-name test
 (`BinderLawCompatible`, `binderOperation_lawSame`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

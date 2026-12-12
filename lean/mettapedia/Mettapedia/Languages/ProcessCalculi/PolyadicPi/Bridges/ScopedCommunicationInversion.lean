@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
 
 /-!
 # Actual communication inversion in one common scoped world
@@ -14,6 +16,9 @@ new transition authority. Static changes of source and target representatives
 retain its class endpoints. Matching such occurrences to compiler origins
 is a further image-invariant obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.OccurrenceObservers
-import Mathlib.Data.Set.Basic
+module
+
+public import Mettapedia.GSLT.Contracts.OccurrenceObservers
+public import Mathlib.Data.Set.Basic
 
 /-!
 # What the set of returned atoms can recover
@@ -10,6 +12,8 @@ It does not preserve the count, first answer, or a stronger readout.
 This result concerns a readout of completed runs, not a claim that
 replacing a store by a set preserves the transitions of a program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,8 +44,8 @@ theorem empty_of_same_support {A : Type} {a b : Trace A} (same : support a = sup
     change x ∈ support a ↔ x ∈ support b
     rw [same]
 
-private def single : Trace Bool := [[false]]
-private def doubled : Trace Bool := [[false, false]]
+def single : Trace Bool := [[false]]
+def doubled : Trace Bool := [[false, false]]
 
 theorem doubling_erases_only_in_support :
     support single = support doubled ∧
@@ -52,8 +56,8 @@ theorem doubling_erases_only_in_support :
   · ext value; simp [support, single, doubled]
   · decide
 
-private def leftFirst : Trace Bool := [[false, true]]
-private def rightFirst : Trace Bool := [[true, false]]
+def leftFirst : Trace Bool := [[false, true]]
+def rightFirst : Trace Bool := [[true, false]]
 
 theorem order_erases_in_support_but_not_first :
     support leftFirst = support rightFirst ∧ observe .first leftFirst ≠ observe .first rightFirst := by

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryPhaseSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PreparedEffectfulQuery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryPhaseSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PreparedEffectfulQuery
 
 /-! Authored phases, dynamic inner reads, and false-quiescence controls. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

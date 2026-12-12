@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RegisteredReplayModels
-import Mettapedia.Languages.HOLLight.DefinitionReplayModels
+module
+
+public import Mettapedia.Languages.HOLLight.RegisteredReplayModels
+public import Mettapedia.Languages.HOLLight.DefinitionReplayModels
 
 /-!
 # A received constant history inside a mixed source model
@@ -9,6 +11,9 @@ be interpreted in a later model which also contains type definitions and proof
 steps. The old contexts are retained. Every source type instance is covered;
 the argument does not construct a separate model for the old declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -72,7 +77,7 @@ theorem reference_models {initial final : TheoryContext} {policy : AxiomPolicy} 
   obtain ⟨result, recordedMember, rfl⟩ := present
   exact history_models frame primitives history referencePrimitives allRecords other assignment recordedMember substitution
 
-private def select? (cache : Array Theorem) : (indices : List Nat) →
+def select? (cache : Array Theorem) : (indices : List Nat) →
     Option {facts : List Theorem // ∀ fact ∈ facts, fact ∈ cache}
   | [] => some ⟨[], by simp⟩
   | index :: rest => do

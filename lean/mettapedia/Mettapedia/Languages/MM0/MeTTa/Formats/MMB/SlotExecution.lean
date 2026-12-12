@@ -1,6 +1,20 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
-import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+module
 
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Execution of the original binary source slot update
 
@@ -8,6 +22,9 @@ The original `set-at` operation changes an existing physical slot, preserves
 every other slot and refuses an unavailable index. Its replacement is inert
 data. Decoder reservation and structural matching consume this same operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

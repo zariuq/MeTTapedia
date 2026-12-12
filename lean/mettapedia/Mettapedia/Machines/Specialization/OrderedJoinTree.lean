@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Specialization.PathJoin
+module
+
+public import Mettapedia.Machines.Specialization.PathJoin
 
 /-!
 # Ordered semijoin reduction on a join tree
@@ -10,6 +12,8 @@ the child witnesses. Branches may have different separators and arbitrary
 arity. The running-intersection law licenses interpreting these edge
 constraints as all the equalities of a conjunctive query.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

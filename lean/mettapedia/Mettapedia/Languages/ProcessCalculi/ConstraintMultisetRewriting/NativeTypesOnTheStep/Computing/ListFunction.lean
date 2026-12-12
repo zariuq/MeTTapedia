@@ -1,6 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DeclarationCheck
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Qualification
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerListAccumulators
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DeclarationCheck
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Qualification
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerListAccumulators
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerListAccumulators
+
+@[expose] public section
 
 /-!
 # A list function in the definitional class: the list package is qualified

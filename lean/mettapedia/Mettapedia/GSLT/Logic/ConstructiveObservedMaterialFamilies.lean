@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialInterpretation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeCumulativity
-import Mettapedia.TypeTheory.PresheafSiteLift
+module
+
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialInterpretation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeCumulativity
+public import Mettapedia.TypeTheory.PresheafSiteLift
 
 /-!
 # Actual constructive families of observed continuations
@@ -19,6 +21,9 @@ These constructions instantiate the common authored material CwF and its
 cover Collection class. The receipt bound is explicitly raised; full
 ambient finality and unrestricted witness Collection are separate claims.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

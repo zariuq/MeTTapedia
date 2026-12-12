@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingUniversal
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingUniversal
 
 /-!
 # Classification of structure-preserving functors by models
@@ -10,6 +12,8 @@ functor from its own model, this classifies structure-preserving functors by
 models up to isomorphism. An isomorphism of models induces a natural
 isomorphism of their classifying functors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

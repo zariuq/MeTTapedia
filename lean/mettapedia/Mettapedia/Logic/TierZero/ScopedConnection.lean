@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.ScopedFrames
-import Mettapedia.Logic.LP.PropositionalConnectionCore
+module
+
+public import Mettapedia.Logic.TierZero.ScopedFrames
+public import Mettapedia.Logic.LP.PropositionalConnectionCore
 
 /-! # Branch-local connection proofs and the independent agenda calculus
 
@@ -8,6 +10,8 @@ cites a complementary ancestor, and extension chooses a matrix clause and adds
 the current literal to the path of each new child. The equivalence holds for
 arbitrary agendas, so an extension may run in the presence of unrelated siblings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Connection

@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Defs
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Defs
+public import Mathlib.Tactic
 
 /-!
 # A sealed snapshot-transform-swap-commit epoch
@@ -13,6 +15,8 @@ This is the sequential single-core boundary used by the first Cesta kernel
 integration. Cross-core quiescence, device completion and whole-system replay
 remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

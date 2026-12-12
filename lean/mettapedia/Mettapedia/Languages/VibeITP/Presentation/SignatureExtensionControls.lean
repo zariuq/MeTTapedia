@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
 
 /-!
 # Signature-extension boundary controls
@@ -6,6 +8,9 @@ import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
 These are kernel-checked logical controls.  Execution observations are
 explicit inputs to derivability; no control claims to execute machine code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +38,7 @@ theorem before_after : SigExt before after := by
   | builtin builtin => simpa only [before, after, sigOf] using allocated
   | fresh index =>
       by_cases zero : index = 0
-      · simpa only [before, after, sigOf, zero, if_true] using allocated
+      · simpa only [before, after, sigOf, zero, ite_true] using allocated
       · simp [before, sigOf, zero] at allocated
 
 theorem after_later : SigExt after later := by
@@ -42,9 +47,9 @@ theorem after_later : SigExt after later := by
   | builtin builtin => simpa only [after, later, sigOf] using allocated
   | fresh index =>
       by_cases zero : index = 0
-      · simpa only [after, later, sigOf, zero, if_true] using allocated
+      · simpa only [after, later, sigOf, zero, ite_true] using allocated
       · by_cases one : index = 1
-        · simpa only [after, later, sigOf, zero, one, if_false, if_true] using allocated
+        · simpa only [after, later, sigOf, zero, one, ite_false, ite_true] using allocated
         · simp [after, sigOf, zero, one] at allocated
 
 def traversalTerm : Term := .app (.fresh 0) [.bvar 2, .bvar 0]
@@ -220,7 +225,7 @@ theorem source_hosted : Hosted sourceTheory 1 := by
   · intro index
     by_cases zero : index = 0
     · simp [sourceTheory, before, sigOf, zero]
-    · simp only [sourceTheory, before, sigOf, zero, if_false, Option.isSome_none, Bool.false_eq_true,
+    · simp only [sourceTheory, before, sigOf, zero, ite_false, Option.isSome_none, Bool.false_eq_true,
         false_iff]
       intro smaller
       exact zero (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ smaller))
@@ -232,7 +237,7 @@ theorem source_hosted : Hosted sourceTheory 1 := by
         simp [Builtin.info] at kind
     | fresh index =>
         by_cases zero : index = 0
-        · simp only [sourceTheory, before, sigOf, zero, if_true, Option.some.injEq] at allocated
+        · simp only [sourceTheory, before, sigOf, zero, ite_true, Option.some.injEq] at allocated
           subst info
           contradiction
         · simp [sourceTheory, before, sigOf, zero] at allocated

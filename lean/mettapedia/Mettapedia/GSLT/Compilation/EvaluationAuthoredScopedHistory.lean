@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRunLaws
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRunLaws
 
 /-! # Replaying scoped firings from consistent observation histories
 
@@ -7,6 +9,9 @@ another consistent prior history has the same ports, permission, reduct and
 store edit. Its resulting history retains the new prefix. No permutation
 or deduplication of observation equations is performed.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding

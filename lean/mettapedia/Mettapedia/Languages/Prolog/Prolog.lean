@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Prolog.Core
-import Mettapedia.Languages.Prolog.Eval
-import Mettapedia.Languages.Prolog.RuntimeErrorSpec
-import Mettapedia.Languages.Prolog.FixtureCorpus
+module
+
+public import Mettapedia.Languages.Prolog.Core
+public import Mettapedia.Languages.Prolog.Eval
+public import Mettapedia.Languages.Prolog.RuntimeErrorSpec
+public import Mettapedia.Languages.Prolog.FixtureCorpus
+
+@[expose] public section
 
 /-!
 # Prolog Semantics Barrel
@@ -52,3 +56,5 @@ Mettapedia.Languages.MeTTa.PeTTa.TranslateExpr ← translate_expr formalization 
 - Sterling & Shapiro, *The Art of Prolog*, 2nd ed. (1994)
 - PeTTa `translator.pl`: `translate_expr/3`, `call_goals/1`, `reduce/2`
 -/
+
+end

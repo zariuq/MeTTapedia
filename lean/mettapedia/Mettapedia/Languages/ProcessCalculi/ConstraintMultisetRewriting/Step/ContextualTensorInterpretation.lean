@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualRunInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualRunInterpretation
 
 /-!
 # Two local runs through one shared contextual interpretation
@@ -9,6 +11,8 @@ The selected tensor is built from local admission checks. No ambient scheduling
 policy or complete successful target run is assumed. Coherence of several
 tensors is a further law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

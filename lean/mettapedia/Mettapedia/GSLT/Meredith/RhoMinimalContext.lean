@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Meredith.RhoExample
-import Mettapedia.GSLT.Logic.MinimalContext
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.GSLT.Meredith.RhoExample
+public import Mettapedia.GSLT.Logic.MinimalContext
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
 /-!
 # Rho evaluation contexts are candidate labels, not proved minimal contexts
@@ -23,6 +25,8 @@ No `HasMinimalContexts rhoGSLT` instance is manufactured here.  Consequently
 these candidates cannot silently enter a context-HML adequacy theorem as if
 the missing universal property had been proved.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith.RhoExample
 

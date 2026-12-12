@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionPaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionPaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecution
 
 /-!
 # The entire native scoped inference receipt supplies a family-changing path
@@ -8,6 +10,9 @@ This presentation retains the caller equations and complete native inventory.
 It is separate from the protected logical view, which intentionally forgets
 external caller constraints. The edge recovers the exact existing FromRun.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

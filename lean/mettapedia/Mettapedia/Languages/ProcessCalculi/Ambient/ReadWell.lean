@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadRoot
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadRoot
 
 /-!
 # The reacted block is well-located
@@ -16,6 +18,9 @@ entry pushes the depths of everything inside the moving ambient past the target'
 - L. Gregory Meredith and Matthias Radestock, "Namespace Logic: A Logic for a Reflective
   Higher-Order Calculus", *ENTCS* 141(5):49–67 (2005) (spatial/located process blocks).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

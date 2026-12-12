@@ -1,10 +1,15 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 Small independent models of the review invariants. This is not a refinement
 proof of SWI's C implementation, its atomics, allocator, GC, or WAM.
 Clause occurrences are retained as list entries; equal payloads are not deduplicated.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Prolog.SWI.SnapshotContracts
@@ -52,7 +57,8 @@ end Coverage
 structure Clause where
   born : Nat
   erased : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.SnapshotContracts.Clause
 
 def visibleAt (g : Nat) (c : Clause) : Prop := c.born ≤ g ∧ g < c.erased
 
@@ -99,7 +105,8 @@ structure Roots where
   handle : Bool
   pending : Bool
   frame : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.SnapshotContracts.Roots
 
 def isRooted (s : Roots) : Bool := s.handle || s.pending || s.frame
 def acquirePending (s : Roots) : Roots := { s with pending := true }
@@ -129,7 +136,8 @@ structure Frame where
   captured : Nat
   generation : Nat
   frozen : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.SnapshotContracts.Frame
 
 def refresh (now : Nat) (f : Frame) : Frame :=
   if f.frozen then f else { f with generation := now }

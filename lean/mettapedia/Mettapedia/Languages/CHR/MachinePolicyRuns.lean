@@ -1,11 +1,16 @@
-import Mettapedia.Languages.CHR.MachineTick
-import Mettapedia.Languages.CHR.MachinePolicySteps
+module
+
+public import Mettapedia.Languages.CHR.MachineTick
+public import Mettapedia.Languages.CHR.MachinePolicySteps
 
 /-! Machine runs refine the newest-first policy. Every tick is a finite run
 of policy steps that keeps the simulation; the search case uses
 `search_simulates_policy`, and every run keeps each slot newest first. So
 every bounded machine run is a run of the policy-qualified refined
 semantics, with the operational outcome. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.Stratification
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mettapedia.Logic.LP.Stratification
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Grounding for First-Order Normal ProbLog Programs
@@ -19,6 +21,8 @@ Negative example:
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

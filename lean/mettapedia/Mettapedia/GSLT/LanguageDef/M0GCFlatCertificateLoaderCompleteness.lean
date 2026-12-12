@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCFlatCertificateLoaderCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCFlatCertificateLoaderCorrespondence
 
 /-!
 # Producer completeness of the M0GC flat loader
@@ -15,6 +17,8 @@ Maturity boundary: this remains a fully connected proof of concept for a
 byte-list loader algorithm.  It is not C source semantics, verified C,
 compiler correctness, object-code correctness, or official MM0/MMB.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCFlatCertificateLoaderCompleteness
 

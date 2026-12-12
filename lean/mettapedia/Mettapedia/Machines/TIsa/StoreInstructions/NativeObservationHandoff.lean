@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringObservation
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationState
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringObservation
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationState
+
+@[expose] public section
 
 /-!
 # From the observation tape to the funding continuation
@@ -169,3 +173,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       (loadFrame.lookup 13 (by decide)).trans one, (loadFrame.lookup 0 (by decide)).trans bit, fuel, by rwa [if_neg yes]⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationHandoff
+
+end

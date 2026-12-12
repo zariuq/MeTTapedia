@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
 
 /-!
 # The dependent full step: takes, reads, makes, tells, guards and predicate queries
@@ -37,6 +39,8 @@ take pattern with its row's label, in the dependent unifier's equality.
 knowledge, and relabels the made occurrences by their checked made rows; every other row is the old
 label read along the weakening. Every row of every state is a typed term of its frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

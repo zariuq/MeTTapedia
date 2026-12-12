@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
-import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeNativeCapability
+module
+
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
+public import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeNativeCapability
 
 /-!
 # Checked WM guards as proof-relevant relational answers
@@ -12,6 +14,9 @@ function. The connection is through decoded semantic values; it does not
 identify the forgetting WM language with the core WM language.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

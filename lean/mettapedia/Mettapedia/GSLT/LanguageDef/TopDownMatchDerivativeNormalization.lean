@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivatives
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Permutation
-import Mathlib.Data.List.Pairwise
+module
+
+public import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivatives
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Permutation
+public import Mathlib.Data.List.Pairwise
 
 /-!
 # Partitioning and relative controls for top-down match derivatives
@@ -17,6 +19,8 @@ instance retains its displacement and complete occurrence announcement.
 Derivative results can be shared only for an identical control and
 displacement. This preserves source order and duplicate occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

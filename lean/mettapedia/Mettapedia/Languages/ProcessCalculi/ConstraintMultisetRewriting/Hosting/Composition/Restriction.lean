@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
 
 /-!
 # A state and some of its rows: what a firing asks of the rows it does not select
@@ -24,6 +26,8 @@ For a positive rule the last clause is empty: only freshness and new identities 
 (`admits_extend_positive`). A rule with a count check or a collect pattern is outside these statements:
 its guard reads how many present rows match.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

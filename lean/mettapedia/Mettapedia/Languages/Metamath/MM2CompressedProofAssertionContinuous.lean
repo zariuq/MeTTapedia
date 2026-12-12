@@ -1,7 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-!
 # Continuous compressed assertion adapter
@@ -17,6 +22,9 @@ The normal assertion calculation remains an independently verified segment;
 the adapter neither repeats that calculation nor treats an asserted result as
 an input witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

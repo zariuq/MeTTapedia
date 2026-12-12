@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualParkedContinuations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingCodeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualParkedContinuations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingCodeControls
 
 /-!
 # Two source arms compete for one pending continuation
@@ -10,6 +12,8 @@ continuation. The actual first compiled firing removes the claim, retains
 both reusable code rows and leaves the second request untouched. No source
 arm can subsequently select the consumed logical continuation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

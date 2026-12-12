@@ -1,0 +1,6 @@
+; v.x and v.b are fields of the constructor obtained by opening v.
+(theorem canonical_arrow ()
+  ((v (value ?t)) (h (typed empty ?t (arrow ?a ?r))))
+  (exists ?x (exists ?body (eq ?t (abs ?x ?a ?body))))
+  (invert v () (invert h (body)
+    (witness ?v.x (witness ?v.b (refl ?t))))))

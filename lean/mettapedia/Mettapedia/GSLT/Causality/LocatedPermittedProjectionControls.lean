@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.LocatedPermittedProjection
-import Mettapedia.GSLT.Causality.LocatedPermittedHistoryControls
+module
+
+public import Mettapedia.GSLT.Causality.LocatedPermittedProjection
+public import Mettapedia.GSLT.Causality.LocatedPermittedHistoryControls
 
 /-!
 # Complete paid path projection and its funding boundary
@@ -9,6 +11,8 @@ the same complete original endpoint. A nonconstant original valuation is
 read identically on each supplied paid path and its projection. An enabled
 original receive cannot be lifted from the configuration with no purse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

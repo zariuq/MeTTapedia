@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Comparisons.EnumeratingPremiseReplay
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Comparisons.EnumeratingPremiseReplay
+public meta import Mettapedia.OSLF.MeTTaIL.Comparisons.EnumeratingPremiseReplay
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
 
 /-!
 # A regression witness for enumerate-then-filter replay
@@ -10,6 +14,9 @@ branches before selecting one guidance stream. Direct replay follows that
 stream alone. The counts are controls for these concrete inputs, not a
 physical-time complexity theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.GeneralPremise.EnumeratingReplay.Controls

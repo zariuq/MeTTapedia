@@ -1,5 +1,7 @@
-import Lean.Elab.Command
-import Lean.Util.CollectAxioms
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Util.CollectAxioms
 
 /-!
 # Checking axiom dependencies by imported module
@@ -8,6 +10,8 @@ An audit selects owned kernel declarations by their imported module names.
 Every selected safe declaration must rely only on Lean's standard axioms.
 Compiler-only and nonlogical entries are counted independently.
 -/
+
+public meta section
 
 set_option autoImplicit false
 

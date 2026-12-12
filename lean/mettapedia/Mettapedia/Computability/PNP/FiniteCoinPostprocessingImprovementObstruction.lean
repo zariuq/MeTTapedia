@@ -1,11 +1,13 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactTolerance
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCollision
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationBias
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationTolerance
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactTolerance
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCollision
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationBias
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationTolerance
 
 /-!
 # P vs NP grassroots: finite-coin postprocessing improvement obstruction
@@ -16,6 +18,8 @@ This file packages the contrapositive route consequence: if deterministic
 postprocessing strictly improves either surface, then it must merge distinct
 observed original outputs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

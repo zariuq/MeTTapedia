@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
 
 /-!
 # Proof-carrying finite-precision replay chains
@@ -17,6 +19,9 @@ The certificate does not assert a global Lipschitz bound, contraction, runtime
 schedule, or endpoint provenance.  Heterogeneous two- and three-stage chains
 remain available in `FinitePrecisionEvaluationError`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

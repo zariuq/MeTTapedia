@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceApproximationBridge
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceApproximationBridge
 
 /-!
 # Concrete Example: Self-Improving PLN Pattern-Miner Selector
@@ -20,6 +22,9 @@ Negative example:
 - if context mass or conditional floors collapse, the logarithmic selector score
   can amplify approximation error, so no uniform selector theorem is claimed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.PLNPatternMinerSelectorExample
 

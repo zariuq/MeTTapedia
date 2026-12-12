@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.GSLT.Meredith.LambdaTheory
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+module
+
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.GSLT.Meredith.LambdaTheory
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
 
 /-!
 # The ρ-Calculus as a GSLT Instance
@@ -37,6 +39,8 @@ The λ-theory Tρ has (paper §4.2):
 - Meredith & Radestock, "A Reflective Higher-Order Calculus" (2005)
 - Meredith, "Computation, Causality, and Consciousness" (2026), §2
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith.RhoExample
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequencing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedJoinControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequencing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedJoinControls
 
 /-!
 # A computed join feeds a second source clause
@@ -8,6 +10,9 @@ The first clause computes and publishes answer 7. The second uses the
 returned binding and reads the published schema twice. Both reads preserve
 its latent equations. A conflicting second demand for 9 cannot fire.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +49,7 @@ def privateImages : Assignment rowLocals captures
   | .inl impossible => nomatch impossible
   | .inr name => model captures name
 
-private theorem published_realizes_seven :
+theorem published_realizes_seven :
     Realizes rowLocals origin (model captures) (located 9 (symbol 7)) (afterFirst.rows 4) := by
   rw [published_row]
   apply (realizes_ordinary_iff locals origin origin (model captures) (fun name => nomatch name)

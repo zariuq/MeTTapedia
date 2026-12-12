@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
-import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+public import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Semantic models for calculus-generated OSLF
@@ -15,6 +17,8 @@ proves that every semantically valid judgment has a retained derivation.  The
 resulting theorems say exactly when the reachability native type is sound or
 adequate for that independent model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

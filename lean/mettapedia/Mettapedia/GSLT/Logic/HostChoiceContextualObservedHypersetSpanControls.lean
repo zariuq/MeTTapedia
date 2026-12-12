@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetHistory
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetControls
+module
+
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetHistory
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetControls
 
 /-!
 # Infinite history, predecessor and receipt controls for the joined model
@@ -16,6 +18,9 @@ replace the full receipt family. The same infinite history site also has
 an actual material member family that becomes inhabited after an authored
 script arrow. No occurrence inverse is extracted from modal endpoint laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

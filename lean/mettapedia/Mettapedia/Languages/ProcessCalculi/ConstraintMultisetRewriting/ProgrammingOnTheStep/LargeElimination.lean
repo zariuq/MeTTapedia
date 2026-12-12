@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.ConversionContrast
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.ConversionContrast
 
 /-!
 # Value types computed in conversion: the interpreter's answer meets its declared type
@@ -16,6 +18,9 @@ is a type for each `t : num`, and at `t = zero` it computes to `num` by the recu
 knowledge (`return_solvable`), where in the rigid package the same return is refused
 (`TypedInterpreter.return_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

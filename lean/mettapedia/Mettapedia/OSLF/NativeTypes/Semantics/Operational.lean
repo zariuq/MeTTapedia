@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.ReadoutSound
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.ReadoutSound
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

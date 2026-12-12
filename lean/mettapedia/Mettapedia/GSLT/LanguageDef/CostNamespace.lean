@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
 
 /-!
 # Typed generated namespaces for Cost
@@ -9,6 +11,9 @@ fixed apparatus names.  Rendering into the existing string-based
 `LanguageDef` is a proved-faithful serialization boundary, not the semantic
 definition of a generated name.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

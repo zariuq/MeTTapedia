@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.DisplayedOccurrenceLanguage
-import Mettapedia.OSLF.Framework.CarrierUniverseSignature
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedOccurrenceLanguage
+public import Mettapedia.OSLF.Framework.CarrierUniverseSignature
 
 /-!
 # Stable names for selected contextual modalities
@@ -9,6 +11,9 @@ module owns only the reversible private namespace and the slot-to-occurrence
 lookup; it is shared by the unary calibration skeleton and the contextual
 native-type generator.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

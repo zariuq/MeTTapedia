@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+import all Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
 
 /-!
 # PeTTa's evaluator as an input of the uniform compiler to transform
@@ -24,6 +27,9 @@ Control: with no output position declared, the presentation is refused
 (`without_outputs_refused`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep
@@ -43,8 +49,10 @@ open RuleSyntax.Presentation.Schematic (SState readsAs_unique)
 open RuleSyntax.Machines (ReadsBag)
 open RuleSyntax.ComputedConditions (programSystem specialized rows relationGraph)
 
-open private results encoded encodedList encodedControls from
-  Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+open Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef (encodedControls)
+open Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef (encodedList)
+open Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef (encoded)
+open Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef (results)
 
 /-- The positions a relation of the evaluator computes. -/
 def outputs : List (String × List ℕ) :=

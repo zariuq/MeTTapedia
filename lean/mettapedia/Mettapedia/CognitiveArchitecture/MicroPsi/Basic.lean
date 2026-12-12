@@ -28,9 +28,14 @@ MicroPsi consists of:
 - Mehrabian & Russell, "An Approach to Environmental Psychology" (1974) - PAD model
 -/
 
-import Mettapedia.CognitiveArchitecture.MetaMo.Main
-import Mettapedia.CognitiveArchitecture.OpenPsi.FuzzyLogic
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Main
+public import Mettapedia.CognitiveArchitecture.OpenPsi.FuzzyLogic
+public import Mathlib.Tactic.FinCases
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.MicroPsi
 

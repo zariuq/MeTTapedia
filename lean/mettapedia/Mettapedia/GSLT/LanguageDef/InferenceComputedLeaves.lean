@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Computed leaves in the shared inference checker
@@ -14,6 +16,8 @@ needed only in the correctness argument. A computation returning `none` means
 that this certificate supplies no evidence, not that the goal is underivable.
 The model does not establish correspondence with a particular C implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

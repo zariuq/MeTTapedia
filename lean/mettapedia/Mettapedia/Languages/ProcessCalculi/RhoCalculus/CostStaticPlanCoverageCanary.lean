@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanOccurrenceCoverage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageClosureFixture
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanOccurrenceCoverage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageClosureFixture
 
 /-!
 # Occurrence-tied coverage canaries: the breadth witness through the
@@ -16,6 +18,9 @@ respelling falsifier demands.  Negative canaries show that no coverage of
 this occurrence can be cell-free and that an equation-shaped cell edge can
 never tie to the reflective occurrence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCanary
 

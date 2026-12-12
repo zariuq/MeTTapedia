@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveSemantics
-import Mettapedia.ProbabilityTheory.FiniteLumpability
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveSemantics
+public import Mettapedia.ProbabilityTheory.FiniteLumpability
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Trace semantics of finite adaptive policies
@@ -11,6 +13,8 @@ Projecting this independently defined law recovers the terminal law. Compatible
 joint steps preserve the full trace law, hence every coarse-trace observation;
 terminal reward is one such observation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy
 

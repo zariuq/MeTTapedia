@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeRenaming
-import Mettapedia.Languages.Agda.Structural.SpineContextRegularity
-import Mettapedia.Languages.Agda.Structural.StaticContextRegularity
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeRenaming
+public import Mettapedia.Languages.Agda.Structural.SpineContextRegularity
+public import Mettapedia.Languages.Agda.Structural.StaticContextRegularity
 
 /-!
 # Context regularity for administrative static derivations
@@ -10,6 +12,9 @@ presentations. The new core equalities obtain context formation from an actual t
 head or head equality. A conditional spine action by itself need not have a formed context;
 in particular its empty rule provides no such evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

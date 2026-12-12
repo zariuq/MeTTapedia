@@ -1,16 +1,20 @@
-import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
-import Mettapedia.Languages.MM0.Kernel.ProofExtension
+module
+
+public import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+public import Mettapedia.Languages.MM0.Kernel.ProofExtension
 
 /-! # Whole-run admission and preservation controls -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel.TheoryInvariantControls
 
-private def claim : TheoremDecl := ⟨[], [], .term 7⟩
-private def setup : List Admission :=
+def claim : TheoremDecl := ⟨[], [], .term 7⟩
+def setup : List Admission :=
   [.sort 0 { provable := true }, .term 7 ⟨[], 0, ∅⟩, .axiomDecl 10 claim]
-private def initial : Theory :=
+def initial : Theory :=
   { sorts := [(0, { provable := true })]
     terms := [(7, ⟨[], 0, ∅⟩)]
     theorems := [(10, claim)] }
@@ -24,8 +28,8 @@ theorem setup_run : Theory.run? {} setup = some initial := by
 theorem setup_is_wellFormed : Theory.WellFormed initial :=
   Theory.run_from_empty_wellFormed setup_run
 
-private def extension : Admission := .definition 9 ⟨[], 0, ∅⟩ ⟨[], .term 7⟩
-private def extended : Theory := extension.insert initial
+def extension : Admission := .definition 9 ⟨[], 0, ∅⟩ ⟨[], .term 7⟩
+def extended : Theory := extension.insert initial
 
 theorem definition_admission : Theory.Step initial extension extended :=
   .intro ((Admission.check_iff _ _).mp (by decide +kernel))
@@ -66,7 +70,7 @@ theorem missing_term_previously_refused :
 theorem newly_declared_term_now_accepted :
     Preterm.infer extended.termSignature [] (.term 9) = some ([], 0) := by decide +kernel
 
-private def changedSort : Theory := Admission.insert initial (.sort 0 {})
+def changedSort : Theory := Admission.insert initial (.sort 0 {})
 
 theorem overwriting_sort_is_not_authorized :
     Admission.check initial (.sort 0 {}) = false := by decide +kernel
@@ -83,7 +87,7 @@ theorem unchecked_sort_overwrite_breaks_invariant : ¬ Theory.WellFormed changed
   rw [unchecked_sort_overwrite_breaks_statement] at accepted
   contradiction
 
-private def changedBody : Theory :=
+def changedBody : Theory :=
   { extended with definitions := [(9, ⟨[], .term 9⟩)] }
 
 theorem body_overwrite_would_change_conversion :

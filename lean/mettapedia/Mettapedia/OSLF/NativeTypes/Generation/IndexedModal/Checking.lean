@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Declarations
-import Mettapedia.OSLF.NativeTypes.Generation.NativeLogicFragment
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Declarations
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeLogicFragment
 
 /-! # Indexed modal formation through the existing native certificate checker -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

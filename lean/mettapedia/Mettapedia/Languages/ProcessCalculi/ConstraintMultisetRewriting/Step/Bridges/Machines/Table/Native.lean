@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Evaluator
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Evaluator
 
 /-!
 # Computed successors and actual root-rule firings
@@ -7,6 +9,9 @@ The executable matcher/table evaluator is sound and complete for the actual
 schematic step at every state that reads as the supplied row. A failed scan
 means that this finite, range-restricted table admits no firing there.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -24,7 +29,7 @@ include closed
 
 theorem successor_iff_firing {state : SState Nat} {row result : Expr} (reads : ReadsBag state {row}) :
     result ∈ successors schemas row ↔
-      ∃ firing : RuleSyntax.Firing Nat E {r | r ∈ rootRules schemas} state.frame,
+      ∃ firing : RuleSyntax.Firing Nat E (RuleSyntax.Program.ofList (rootRules schemas)) state.frame,
         ∃ admitted : (schematicStep Nat (rootRules schemas)).Admits firing,
           ReadsBag ((schematicStep Nat (rootRules schemas)).result firing admitted) {result} := by
   constructor
@@ -40,7 +45,7 @@ theorem successor_iff_firing {state : SState Nat} {row result : Expr} (reads : R
 
 theorem no_successors_iff_no_firing {state : SState Nat} {row : Expr} (reads : ReadsBag state {row}) :
     successors schemas row = [] ↔
-      ∀ firing : RuleSyntax.Firing Nat E {r | r ∈ rootRules schemas} state.frame,
+      ∀ firing : RuleSyntax.Firing Nat E (RuleSyntax.Program.ofList (rootRules schemas)) state.frame,
         ¬ (schematicStep Nat (rootRules schemas)).Admits firing := by
   constructor
   · intro empty firing admitted

@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.Syntax.CanonicalCompiledOneFuelAdmission
-import Mettapedia.OSLF.Syntax.LambdaAuthoredTypingComparison
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalCompiledOneFuelAdmission
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredTypingComparison
+
+@[expose] public section
 
 /-!
 # The authored beta execution is a result-sorted firing tree
@@ -29,7 +33,7 @@ open Mettapedia.OSLF.Binding.ScopedOperationalCertification
 open Mettapedia.OSLF.Binding.ResultSortedScopedFreeModel
 open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext)
 
-private abbrev termType : TypeExpr := .base "Term"
+private abbrev LambdaAuthoredTypingComparison.termType : TypeExpr := .base "Term"
 
 /-- The selected one-fuel beta event in the actual authored evaluator has a
 complete result-sorted free firing above it. The same depth-indexed tree
@@ -46,12 +50,12 @@ theorem beta_result_sorted_with_history {Γ : Ctx sig}
       ∃ sortedTree :
         (ResultSortedScopedOperationalPresentation.presentation
           RelationEnv.empty language FreeTypeContext.empty).Derivation ()
-          ⟨1, contextTypes Γ, termType,
+          ⟨1, contextTypes Γ, LambdaAuthoredTypingComparison.termType,
             encodeTerm (appT (lamT body) argument),
             encodeTerm (inst body argument)⟩,
         (toContextSortedFree RelationEnv.empty language
           FreeTypeContext.empty).toFun ()
-            ⟨1, contextTypes Γ, termType,
+            ⟨1, contextTypes Γ, LambdaAuthoredTypingComparison.termType,
               encodeTerm (appT (lamT body) argument),
               encodeTerm (inst body argument)⟩ sortedTree =
           Mettapedia.OSLF.Binding.SortIndexedScopedTreeLifting.liftTreeAt
@@ -72,7 +76,7 @@ theorem beta_result_sorted_with_history {Γ : Ctx sig}
     simp
   obtain ⟨rawTree, typedTree, _, history, erasure⟩ :=
     runtime_oneFuel_resultSorted RelationEnv.empty language
-      FreeTypeContext.empty (contextTypes Γ) termType _
+      FreeTypeContext.empty (contextTypes Γ) LambdaAuthoredTypingComparison.termType _
       (all_rules_compile (contextTypes Γ)) (.fire 0 []) executed
       (encodeTerm_hasType (appT (lamT body) argument))
       (encodeTerm_hasType (inst body argument))
@@ -81,3 +85,5 @@ theorem beta_result_sorted_with_history {Γ : Ctx sig}
 #print axioms beta_result_sorted_with_history
 
 end Mettapedia.OSLF.Binding.LambdaAuthoredOneFuelResultSorted
+
+end

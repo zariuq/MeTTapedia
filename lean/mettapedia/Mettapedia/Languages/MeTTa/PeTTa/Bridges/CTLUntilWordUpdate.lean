@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundPublication
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryWordRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundPublication
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryWordRefinement
 
 /-!
 # Exact fresh-word effects at source boundaries
@@ -10,6 +12,9 @@ chunks; a repeated node in a later chunk cannot be republished against a
 stale initial known set. The single-letter law is derived from the source
 leaf's exact live guard decision.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkUpdate
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTransitions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkUpdate
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTransitions
 
 /-!
 # Contracts for the deterministic annotation update
@@ -10,6 +12,9 @@ of an untracked layout. Local installation exposes the obligation each real
 generated occurrence must satisfy. The semantic operation laws discharge
 that obligation; this module alone is not dispatcher coverage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

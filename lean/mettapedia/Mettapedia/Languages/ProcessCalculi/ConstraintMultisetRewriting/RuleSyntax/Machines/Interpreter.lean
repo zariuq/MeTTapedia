@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
-import Mettapedia.Languages.PartrecMachine.Rice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
+public import Mettapedia.Languages.PartrecMachine.Rice
 
 /-!
 # A deterministic transition system with a partial recursive step is a finite positive program
@@ -47,6 +49,9 @@ firing of the program at a state that reads as the row of a point is that point'
 row in one step, so the successor of any number costs two reductions (`succ_cost`), while the size of a row is
 linear in the numbers it holds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -465,7 +470,7 @@ theorem firings_of_runFor (c : Code) : ∀ (k : ℕ) {p q : Point}, runFor k p =
 
 /-- **Every firing of the loop at the row of a point is the point's one move of the loop.** -/
 theorem loop_deterministic {c : Code} {p : Point} {s : SState ℕ} (reads : ReadsBag s {p.row})
-    (g : Firing ℕ E {r | r ∈ loopRules c} s.frame)
+    (g : Firing ℕ E (Program.ofList (loopRules c)) s.frame)
     (admitted : (schematicStep ℕ (loopRules c)).Admits (s := s) g) :
     ∃ p', Loops c p p' ∧ ReadsBag ((schematicStep ℕ (loopRules c)).result g admitted) {p'.row} := by
   obtain ⟨e', rooted, reads'⟩ := rootStep_of_firing (loopSchemas_closed c) reads g admitted

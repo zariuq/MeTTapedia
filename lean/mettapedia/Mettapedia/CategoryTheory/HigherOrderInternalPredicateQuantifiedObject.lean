@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObject
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObject
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
 
 /-!
 # Classifier construction of a locally quantified predicate object
@@ -8,6 +10,8 @@ The generic classifier and its independently earned quantifiers construct
 the truth, conjunction and complete function arrows. Their actual finite
 diagrams assemble the local structure used by arbitrary interpretations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

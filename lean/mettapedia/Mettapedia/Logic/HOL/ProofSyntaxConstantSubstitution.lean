@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
-import Mettapedia.Logic.HOL.Syntax.ConstantSubstitutionComposition
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
+public import Mettapedia.Logic.HOL.Syntax.ConstantSubstitutionComposition
 
 /-!
 # Closed definitions in retained HOL proofs
@@ -9,6 +11,8 @@ keeps ordered premises and the exact position of every hypothesis occurrence,
 including duplicate formulas which become identical after expansion. It does
 not obtain a new receipt from proposition-valued derivability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

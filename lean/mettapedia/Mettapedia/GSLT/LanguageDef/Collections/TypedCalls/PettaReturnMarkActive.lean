@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkInvocation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkScope
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkInvocation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkScope
 
 /-!
 # Deterministic marks through the focused source dispatcher
@@ -9,6 +11,9 @@ marked terminal cannot use the source's untyped publication rule: typed
 return dispatch must handle it first. Collection children keep independent
 work while the saved caller carries the outer obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

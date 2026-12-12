@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CompressionObstruction
-import Mettapedia.Hyperseed.Ultrainfinitism
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Computability.PNP.CompressionObstruction
+public import Mettapedia.Hyperseed.Ultrainfinitism
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # P vs NP background theory: encoded hypothesis classes
@@ -22,6 +24,8 @@ We also expose a Hyperseed-flavored data domain in which inputs are restricted t
 observer-relative available region.  This lets the same background theory speak
 about "what a decoder can see" using existing Mettapedia infrastructure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

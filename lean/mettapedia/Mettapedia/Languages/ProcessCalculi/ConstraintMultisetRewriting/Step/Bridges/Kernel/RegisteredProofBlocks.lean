@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.RegisteredProofGraph
-import Mettapedia.Languages.HOLLight.RegisteredReplayComposition
-import Mettapedia.Languages.HOLLight.GraphExpansion
-import Mettapedia.Logic.DerivationGraph.CheckedMaterialization
+module
+
+public import Mettapedia.Languages.HOLLight.RegisteredProofGraph
+public import Mettapedia.Languages.HOLLight.RegisteredReplayComposition
+public import Mettapedia.Languages.HOLLight.GraphExpansion
+public import Mettapedia.Logic.DerivationGraph.CheckedMaterialization
 
 /-!
 # Exact registered reception of checked local proof blocks
@@ -16,6 +18,9 @@ Declaration commands remain separate registered commands. These lemmas do
 not quote a native receiver run or supply an accepted history for a source
 packet whose individual blocks have not been checked.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

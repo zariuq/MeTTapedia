@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
-import Mettapedia.GSLT.LanguageDef.NativeOpsKnownSourceEvaluation
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceSwitchReturns
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
+public import Mettapedia.GSLT.LanguageDef.NativeOpsKnownSourceEvaluation
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceSwitchReturns
 
 /-! Live borrowed reads, exact refusals, undefined storage and stored-type controls. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

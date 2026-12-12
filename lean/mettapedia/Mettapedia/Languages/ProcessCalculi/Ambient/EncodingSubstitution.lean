@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingRename
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRename
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingRename
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRename
 
 /-!
 # The located form and substitution
@@ -11,6 +13,9 @@ messages — names and capability terms — is reading it with the composite ass
 located form of a continuation that received a message is the located continuation with the located message received
 (`encode_instantiate`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

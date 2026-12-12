@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphSemantics
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphSemantics
 
 /-! # Canonical IDs, relative to a receiving signature and binder context
 
@@ -6,6 +8,9 @@ Physical addresses need to be canonical before exact ID comparison reflects
 syntactic equality. For open terms the comparison also fixes the enclosing
 binder context; a bare bound index cannot identify an occurrence in a sibling.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory
 

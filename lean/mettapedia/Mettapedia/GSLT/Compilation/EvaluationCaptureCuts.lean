@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.LoweringStrengthening
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.LoweringStrengthening
 
 /-! # The finite sequence of lower goals for a restrictive capture
 
@@ -8,6 +10,9 @@ indices of every pending test intact. The sequence accepts exactly the
 image of restoring those binders. Its intermediate Transform rows can be
 arbitrary expressions; the two typed endpoints determine the compaction.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationCaptureCuts
 open Mettapedia.OSLF.MeTTaIL

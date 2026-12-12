@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierSourceOperations
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierSourceOperations
 
 /-!
 # Iterated quantifier admission with one retained proposition object
@@ -14,6 +16,9 @@ Each finite stage has genuine all-context quantifier adjunctions at the
 previous stage's routes. Forming a final closure category and proving its
 universal interpretation are separate from these finite-stage theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

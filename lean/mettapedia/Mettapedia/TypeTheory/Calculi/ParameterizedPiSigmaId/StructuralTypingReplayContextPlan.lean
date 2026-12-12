@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
-import Mettapedia.Data.List.CheckedUnion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+public import Mettapedia.Data.List.CheckedUnion
 
 /-! # The context requirements of structural replay
 
@@ -10,6 +12,8 @@ during preparation. Beneath a binder, an older lookup is weakened. A required
 type descends to the older scope precisely when it is recovered by weakening
 its opening. This retains the exact Boolean verdict even on ill-typed input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -102,7 +106,7 @@ def underBinder [DecidableEq Head] (A : Tm Head n) : ContextPlan Head (n + 1) �
 
 /-- Repeated demands for a slot can share one comparison if they agree on
 the type. Incompatible values for the same slot reject every context. -/
-private def compatible [DecidableEq Head] (x y : Fin n × Tm Head n) : Bool :=
+def compatible [DecidableEq Head] (x y : Fin n × Tm Head n) : Bool :=
   decide (x.1 = y.1 → x.2 = y.2)
 
 private theorem compatible_refl [DecidableEq Head] (x : Fin n × Tm Head n) : compatible x x = true := by

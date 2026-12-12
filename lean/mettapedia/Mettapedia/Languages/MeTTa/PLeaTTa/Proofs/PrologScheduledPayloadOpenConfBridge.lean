@@ -11,8 +11,13 @@ Main exports:
   ScheduledSelectedHeadTransition.fineBarrierCacheExact,
   ScheduledSelectedHeadTransition.fineBarrierCachePayloadExact
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadOpenConfBridge
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # The PeTTa typing tower as a validated definition extension
@@ -11,6 +13,9 @@ concludes a judgment head the core does not declare), composite validity,
 and derivation transport by construction.  The determinism layer joins
 the same tower next.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTComposition
 

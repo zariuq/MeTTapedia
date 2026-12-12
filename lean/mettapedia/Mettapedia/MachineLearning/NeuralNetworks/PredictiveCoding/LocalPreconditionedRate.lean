@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalityCeiling
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DepthPathology
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalityCeiling
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DepthPathology
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Rate ceilings for block-local preconditioned settling
@@ -15,6 +17,8 @@ quotient is the generalized quotient `xᴴ A x / xᴴ M x`.
 The block-local ceiling below uses the full class of positive-definite block
 metrics, not only diagonal or scalar Jacobi metrics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

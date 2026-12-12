@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.TensorSpaces
-import Mettapedia.GSLT.Dynamics.IncrementalSpaceInvariants
+module
+
+public import Mettapedia.Languages.MeTTa.TensorSpaces
+public import Mettapedia.GSLT.Dynamics.IncrementalSpaceInvariants
 
 /-!
 # Deltas, versions and incremental maintenance of answers
@@ -48,6 +50,9 @@ revision change, where the laws here update them instead;
 insertion-only case of `query_version_succ`; `HE.SnapshotPreservation` proves
 snapshot isolation for HE's list spaces, the counterpart of `version_append`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

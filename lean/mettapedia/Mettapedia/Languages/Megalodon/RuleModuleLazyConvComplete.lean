@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.RuleModuleLazyConv
-import Mettapedia.Languages.Megalodon.RuleModuleHolBridge
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleLazyConv
+public import Mettapedia.Languages.Megalodon.RuleModuleHolBridge
 
 /-!
 # Completeness of Lazy Conversion (`conv.lazy`) for Megalodon's Compiled Kernel
@@ -18,6 +20,9 @@ Building on `RuleModuleLazyConv.lean` (soundness + `normalizingGenEnv_of_wellTyp
    `convLazy_iff_normEq_plain`, `convLazy_iff_normEq_genProp`)**: `conv.lazy` accepts a well-typed
    pair if and only if they have the same full `β η δ` normal form under `tm.norm.tt`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

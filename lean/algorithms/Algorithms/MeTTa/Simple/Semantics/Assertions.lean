@@ -1,5 +1,9 @@
-import MeTTailCore
-import Algorithms.MeTTa.Simple.Relations
+module
+
+public import MeTTailCore
+public import Algorithms.MeTTa.Simple.Relations
+
+public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.Assertions
 
@@ -47,7 +51,7 @@ structure Preservation (I : Interface σ) (P : σ → Prop) where
   noteError_preserves :
     ∀ {s : σ} {msg : String}, P s → P (I.noteError s msg)
 
-private def renderPatternList (I : Interface σ) (xs : List Pattern) : String :=
+def renderPatternList (I : Interface σ) (xs : List Pattern) : String :=
   "[" ++ String.intercalate ", " (xs.map I.renderPattern) ++ "]"
 
 private def floatEqTol : Float := 0.000001
@@ -280,13 +284,21 @@ theorem runStrictTest_preserves
   let n2 := normalizeOutValues I n1.1 e2.2
   have h4 : P n2.1 := normalizeOutValues_preserves I P H n1.1 e2.2 h3
   have h5 : P (I.noteEval (I.noteEval n2.1)) := H.noteEval_preserves (H.noteEval_preserves h4)
-  by_cases hSame :
-      patternListSemEq n1.2 n2.2 ||
-        match n2.2 with
-        | [expOne] => patternSemEq (tupleOfElems n1.2) expOne
-        | _ => false
-  · simpa [runStrictTest, e1, e2, n1, n2, hSame] using H.withMessage_preserves h5
-  · simpa [runStrictTest, e1, e2, n1, n2, hSame] using H.noteError_preserves h5
+  cases hN2 : n2.2 with
+  | nil =>
+      by_cases hSame : patternListSemEq n1.2 []
+      · simpa [runStrictTest, e1, e2, n1, n2, hN2, hSame] using H.withMessage_preserves h5
+      · simpa [runStrictTest, e1, e2, n1, n2, hN2, hSame] using H.noteError_preserves h5
+  | cons expOne expRest =>
+      cases expRest with
+      | nil =>
+          by_cases hSame : (patternListSemEq n1.2 [expOne] || patternSemEq (tupleOfElems n1.2) expOne)
+          · simpa [runStrictTest, e1, e2, n1, n2, hN2, hSame] using H.withMessage_preserves h5
+          · simpa [runStrictTest, e1, e2, n1, n2, hN2, hSame] using H.noteError_preserves h5
+      | cons expTwo expTail =>
+          by_cases hSame : patternListSemEq n1.2 (expOne :: expTwo :: expTail)
+          · simpa [runStrictTest, e1, e2, n1, n2, hN2, hSame] using H.withMessage_preserves h5
+          · simpa [runStrictTest, e1, e2, n1, n2, hN2, hSame] using H.noteError_preserves h5
 
 theorem runStrictTestWithBool_preserves
     (I : Interface σ) (P : σ → Prop) (H : Preservation I P)
@@ -313,9 +325,21 @@ theorem runStrictTestWithBool_preserves
   let eBool := I.eval out0.1 expectedBool
   have h2 : P eBool.1 := H.eval_preserves rfl h1
   have h3 : P (I.noteEval eBool.1) := H.noteEval_preserves h2
-  by_cases hSame : eBool.2 = [actualBool]
-  · simpa [out0, actualBool, eBool, hSame] using H.withMessage_preserves h3
-  · simpa [out0, actualBool, eBool, hSame] using H.noteError_preserves h3
+  cases hOut0 : out0.2 with
+  | nil =>
+      by_cases hSame : eBool.2 = [I.falseAtom]
+      · simpa [out0, actualBool, eBool, hOut0, hSame] using H.withMessage_preserves h3
+      · simpa [out0, actualBool, eBool, hOut0, hSame] using H.noteError_preserves h3
+  | cons b brest =>
+      cases brest with
+      | nil =>
+          by_cases hSame : eBool.2 = [b]
+          · simpa [out0, actualBool, eBool, hOut0, hSame] using H.withMessage_preserves h3
+          · simpa [out0, actualBool, eBool, hOut0, hSame] using H.noteError_preserves h3
+      | cons b2 btail =>
+          by_cases hSame : eBool.2 = [I.falseAtom]
+          · simpa [out0, actualBool, eBool, hOut0, hSame] using H.withMessage_preserves h3
+          · simpa [out0, actualBool, eBool, hOut0, hSame] using H.noteError_preserves h3
 
 def runAssertTest (I : Interface σ) (policy : Policy) (s : σ)
     (actual expected : Pattern) : σ × List Pattern :=
@@ -606,8 +630,11 @@ theorem evalAssertionCommand?_preserves
                   | nil =>
                       by_cases hTest : ctor = "test"
                       · subst hTest
-                        simpa [evalAssertionCommand?] using
-                          runStrictTestWithBool_preserves I P H s a b c hP
+                        have hT := runStrictTestWithBool_preserves I P H s a b c hP
+                        cases hOut : (runStrictTest I s a b).2 with
+                        | nil => simpa [evalAssertionCommand?, hOut] using hT
+                        | cons x xs =>
+                            cases xs <;> simpa [evalAssertionCommand?, hOut] using hT
                       · by_cases hEqMsg : ctor = "assertEqualMsg"
                         · subst hEqMsg
                           simpa [evalAssertionCommand?] using
@@ -621,3 +648,5 @@ theorem evalAssertionCommand?_preserves
                       simp [evalAssertionCommand?]
 
 end Algorithms.MeTTa.Simple.Semantics.Assertions
+
+end

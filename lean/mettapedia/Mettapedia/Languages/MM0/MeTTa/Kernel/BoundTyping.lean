@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
 
 /-!
 # Bound arguments in the retained MM0 source
@@ -8,6 +10,9 @@ whose binder is bound. An application or a declared term is not a bound
 argument, even when it has the same sort. Every path below executes a body
 projected from the pinned source and leaves the source store unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,16 +27,16 @@ open Store (natural)
 open Kernel (Preterm Binder Context)
 open ListAccess (optionValue)
 
-private def sortCode (value : Option Nat) : Atom := optionValue (value.map natural)
+def sortCode (value : Option Nat) : Atom := optionValue (value.map natural)
 
 private def binderCode (value : Option Binder) : Atom := optionValue (value.map Data.binder)
 
 private def binderEnvironment (value : Option Binder) : Subst := [("valueInput", binderCode value)]
 
-private def environment (context : Context) (expression : Preterm) : Subst :=
+def environment (context : Context) (expression : Preterm) : Subst :=
   [("valueInput", Data.preterm expression), ("context", Data.context context)]
 
-private def boundSortEquation : SpaceSemantics.Equation :=
+def boundSortEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 138)[137]'(by decide +kernel)
 
 private def boundBinderEquation : SpaceSemantics.Equation :=

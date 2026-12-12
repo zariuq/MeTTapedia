@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisim
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimDerived
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.NameServerLemmas
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
-import Mettapedia.OSLF.Framework.LanguageMorphism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisim
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimDerived
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.NameServerLemmas
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+public import Mettapedia.OSLF.Framework.LanguageMorphism
 
 /-!
 # Encoding Morphism: π → ρ (Forward Direction)
@@ -45,6 +47,9 @@ Backward reflection is developed separately in
 - Lybech (2022), Section 6, pages 104-107
 - Gorla (2010), "Towards a Unified Approach to Encodability and Separation Results"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
 

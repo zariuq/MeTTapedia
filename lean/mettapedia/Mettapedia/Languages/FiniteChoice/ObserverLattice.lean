@@ -1,4 +1,6 @@
-import Mettapedia.Languages.FiniteChoice.CollapseSuperposeRoundTrip
+module
+
+public import Mettapedia.Languages.FiniteChoice.CollapseSuperposeRoundTrip
 
 /-!
 # Ordering observations by what they determine
@@ -28,6 +30,8 @@ That is the precise content of "exhaustion is never absence": it is not a
 discipline to remember but a fact about what an incomplete observation
 contains.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.ObserverLattice
 

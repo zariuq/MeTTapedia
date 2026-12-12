@@ -1,16 +1,21 @@
-import Mettapedia.Logic.Prolog.ReaderLexer
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Logic.Prolog.ReaderLexer
+import all Mettapedia.Logic.Prolog.ReaderLexer
+public import Batteries.Tactic.OpenPrivate
 
 /-! The lexer reads printed lexemes back. A quoted atom written with the
 canonical escapes lexes to exactly that atom; the other printed lexemes
 (variables, words, graphic operators, numbers, punctuation, layout) lex to
 their tokens, with spans that record which lexemes touch. -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.Prolog.ReaderLexer
 
-open private scanQuoted from Mettapedia.Logic.Prolog.ReaderLexer
 
 /-- The canonical spelling of one character inside a quoted atom. -/
 def quotedChars : Char → List Char
@@ -105,7 +110,6 @@ theorem scanQuoted_printed (start : Position) :
 
 section Steps
 
-open private scanAux takeWhile token fullStopFollows isIdentifierContinue takeNumberTail isNumberContinue from Mettapedia.Logic.Prolog.ReaderLexer
 
 theorem takeWhile_stops (predicate : Char → Bool) (rest : List Char)
     (stops : ∀ next, rest.head? = some next → predicate next = false) : takeWhile predicate rest = ([], rest) := by
@@ -372,7 +376,6 @@ end Steps
 
 /-! ## Printed lexeme sequences -/
 
-open private isIdentifierContinue fullStopFollows from Mettapedia.Logic.Prolog.ReaderLexer
 
 /-- A printed lexeme. -/
 inductive Lexeme where
@@ -441,7 +444,6 @@ def tokensOf : List Lexeme → Position → List Token
 
 section Sequences
 
-open private scanAux token from Mettapedia.Logic.Prolog.ReaderLexer
 
 /-- **Printed lexemes lex back.** -/
 theorem scanAux_lexemes : ∀ (lexemes : List Lexeme) (fuel : Nat) (position : Position), AllRead lexemes →

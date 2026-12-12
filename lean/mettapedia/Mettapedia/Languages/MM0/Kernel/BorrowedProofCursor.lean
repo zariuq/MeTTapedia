@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
-import Mettapedia.Machines.Cursor.ProofChecking
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
+import all Mettapedia.Languages.MM0.Kernel.ProofChecking
+public import Mettapedia.Machines.Cursor.ProofChecking
+import all Mettapedia.Machines.Cursor.ProofChecking
+@[expose] public section
 
 /-!
 # Local MM0 inferences on the shared proof cursor
@@ -219,7 +224,7 @@ namespace Controls
 
 open Preterm
 
-private def signature : TermSignature
+def signature : TermSignature
   | 0 => some ⟨[.regular 1 ∅, .regular 1 ∅], 1, ∅⟩
   | 1 => some ⟨[.regular 1 ∅], 1, ∅⟩
   | 2 => some ⟨[], 1, ∅⟩
@@ -228,38 +233,38 @@ private def signature : TermSignature
   | 5 => some ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
   | _ => none
 
-private def definitions : Definition.Signature
+def definitions : Definition.Signature
   | 1 => some ⟨[], .var 0⟩
   | 5 => some ⟨[0], applyArgs (.term 4)
       [.var 2, applyArgs (.term 4) [.var 0, .var 1]]⟩
   | _ => none
 
-private def context : Context :=
+def context : Context :=
   [.regular 1 ∅, .regular 1 ∅, .bound 0, .regular 1 {2}, .bound 0]
 
-private def implies (first second : Preterm) : Preterm := applyArgs (.term 0) [first, second]
-private def theorems : TheoremSignature
+def implies (first second : Preterm) : Preterm := applyArgs (.term 0) [first, second]
+def theorems : TheoremSignature
   | 0 => some ⟨[.regular 1 ∅, .regular 1 ∅], [.var 0, implies (.var 0) (.var 1)], .var 1⟩
   | 1 => some ⟨[.regular 1 ∅], [.var 0, .var 0], .var 0⟩
   | 2 => some ⟨[.bound 0, .regular 1 ∅], [], .term 2⟩
   | _ => none
 
-private def scope : Scope :=
+def scope : Scope :=
   ⟨signature, definitions, theorems, context, [.var 0, implies (.var 0) (.var 1)]⟩
 
-private def dummyCall : Preterm := applyArgs (.term 5) [.var 2, .var 3]
-private def dummyResult : Preterm := applyArgs (.term 4)
+def dummyCall : Preterm := applyArgs (.term 5) [.var 2, .var 3]
+def dummyResult : Preterm := applyArgs (.term 4)
   [.var 4, applyArgs (.term 4) [.var 2, .var 3]]
 
-private def dummyScope : Scope := { scope with hypotheses := [dummyCall] }
+def dummyScope : Scope := { scope with hypotheses := [dummyCall] }
 
-private def dummyStore : Source := ⟨2, fun address => match address with
+def dummyStore : Source := ⟨2, fun address => match address with
   | 80 => some ⟨dummyCall, .hypothesis 0, [], 80⟩
   | 90 => some ⟨dummyResult, .conversion (.unfold 5 [.var 2, .var 3] [4]), [80], 90⟩
   | 91 => some ⟨dummyResult, .conversion (.unfold 5 [.var 2, .var 3] [2]), [80], 91⟩
   | _ => none⟩
 
-private def store : Source := ⟨1, fun address => match address with
+def store : Source := ⟨1, fun address => match address with
   | 10 => some ⟨.var 0, .hypothesis 0, [], 10⟩
   | 11 => some ⟨implies (.var 0) (.var 1), .hypothesis 1, [], 11⟩
   | 20 => some ⟨.var 1, .theoremApp 0 [.var 0, .var 1], [10, 11], 20⟩
@@ -270,13 +275,13 @@ private def store : Source := ⟨1, fun address => match address with
   | 70 => some ⟨.var 1, .conversion (.refl (.var 1)), [10], 70⟩
   | _ => none⟩
 
-private def checkedRoot (s : Scope) (source : Source) (schedule : List Nat)
+def checkedRoot (s : Scope) (source : Source) (schedule : List Nat)
     (address : Nat) : Option Preterm := do
   let cursor ← (begin s source).advance schedule
   let checked ← cursor.root address
   pure checked.judgment
 
-private def workerVerdict (s : Scope) (source : Source) (schedule : List Nat) (fuel : Nat) : Option Bool :=
+def workerVerdict (s : Scope) (source : Source) (schedule : List Nat) (fuel : Nat) : Option Bool :=
   Mettapedia.Machines.Cursor.ProofChecking.completedVerdict
     (Mettapedia.Machines.OutcomeRunner.run
       (Mettapedia.Machines.Cursor.ProofChecking.machine (interface s) source) fuel
@@ -358,3 +363,5 @@ end Controls
 #print axioms Controls.capturing_dummy_cannot_reuse_the_same_proof_parent
 
 end Mettapedia.Languages.MM0.Kernel.BorrowedProofCursor
+
+end

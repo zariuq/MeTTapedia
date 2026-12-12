@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualLogicalMorphism
+module
+
+public import Mettapedia.TypeTheory.ContextualLogicalMorphism
 
 /-!
 # Full-motive sum elimination under contextual morphisms
@@ -8,6 +10,9 @@ equalities. Local formation and pairing preservation earn the packing
 square. The inverse square and elimination law follow from the proved
 packing inverse equations and term substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedMatching
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedMatching
 
 /-!
 # Scoped template reconstruction from partial captures
@@ -12,6 +14,8 @@ Contextual holes support the matcher's injective bound-variable profile,
 including subsets and permutations. Repeated or nonvariable spines may be
 declined; that is not a claim of general higher-order unsolvability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

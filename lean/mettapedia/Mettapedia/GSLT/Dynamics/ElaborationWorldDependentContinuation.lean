@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorlds
-import Mettapedia.TypeTheory.EffectfulFamilyObserverFactorization
-import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorlds
+public import Mettapedia.TypeTheory.EffectfulFamilyObserverFactorization
+public import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
+
+@[expose] public section
 
 /-!
 # Dependent continuations over elaboration worlds

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.SemanticTransport
-import Mettapedia.GSLT.Dynamics.ExactCodeProtocolPolynomial
+module
+
+public import Mettapedia.GSLT.Core.SemanticTransport
+public import Mettapedia.GSLT.Dynamics.ExactCodeProtocolPolynomial
 
 /-!
 # Dependent reflective protocol comparison
@@ -22,6 +24,8 @@ This is a comparison canary, not a language definition.  It does not choose a
 native calculus, scheduler, evaluation order, process equivalence, or cost
 algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

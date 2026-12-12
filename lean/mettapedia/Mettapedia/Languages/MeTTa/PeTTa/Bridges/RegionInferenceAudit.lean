@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationWordBridge
-import Mettapedia.Machines.FiniteModeInformation
-import Mettapedia.Machines.TropicalRegionInference
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationWordBridge
+public import Mettapedia.Machines.FiniteModeInformation
+public import Mettapedia.Machines.TropicalRegionInference
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Source-boundary audit for inferred algebras, observational quotients and
 live word realization. Native runtime correspondence remains separate. -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.ModeAggregation.FiniteInformation.sameFuture_iff_summary
 #print axioms Mettapedia.Machines.ModeAggregation.FiniteInformation.separator_none_iff

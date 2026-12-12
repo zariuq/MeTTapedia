@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFunctionRelations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFunctionRelations
 
 /-!
 # Substitution of checked, domain-indexed function observations
@@ -9,6 +11,8 @@ function relation is reindexed along the meanings of the supplied telescope
 images, with the resulting domains still witnessed by the transformed
 formation certificates. The two substitutions and contexts may differ.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

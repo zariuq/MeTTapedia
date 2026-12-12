@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityGeometry
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityGeometry
 
 /-!
 # Reindexing the formed quotient based-identity context
@@ -10,6 +12,9 @@ and reflexivity square do not require an identity eliminator.
 In particular, these maps make no claim about J descending from motive-body
 classes, and introduce no eta or identity conversion equation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

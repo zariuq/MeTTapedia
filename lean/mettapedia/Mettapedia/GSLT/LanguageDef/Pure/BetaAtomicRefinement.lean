@@ -6,9 +6,12 @@ introduction and dependent-spine construction remain deterministic elaborator
 effects.  Every conversion query is delegated to the proved, fuel-bounded
 decision path in `BetaConversion`; its exhaustion verdict is preserved.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.AtomicRefinement
-import Mettapedia.GSLT.LanguageDef.Pure.BetaConversion
+public import Mettapedia.GSLT.LanguageDef.Pure.AtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaConversion
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureBetaAtomicRefinement
 

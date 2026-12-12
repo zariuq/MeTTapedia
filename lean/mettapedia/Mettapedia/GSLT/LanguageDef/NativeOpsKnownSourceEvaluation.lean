@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
 
 /-!
 # Composing independently established source evaluations
@@ -6,6 +8,8 @@ import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
 These inversion laws consume exact evaluations of the actual operands. They
 retain the existing finite execution relations and introduce no evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadParameterizedRuntime
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.Core.OperationalReadback
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ActiveInputObservation
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadParameterizedRuntime
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.Core.OperationalReadback
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ActiveInputObservation
 
 /-!
 # Public input observations through the admitted payload comparison
@@ -11,6 +13,9 @@ query source termination or compilation success. On translated runtime states,
 the canonical readback and all finite public-input observations agree exactly
 with the authored executor, by equation comparison and local step coverage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

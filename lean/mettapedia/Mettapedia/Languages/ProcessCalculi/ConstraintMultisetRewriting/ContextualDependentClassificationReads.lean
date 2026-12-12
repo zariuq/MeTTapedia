@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPreparedTwins
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPreparedTwins
 
 /-!
 # The classification half of coverage: distinct rigid heads
@@ -25,6 +27,9 @@ terms are read by other readers. A right side with fewer abstractions than the l
 binders than the left side's abstractions, is not read by the clash row at all: `ContextualDependentEtaDepthGap`
 gives fragment stores of that shape on which the under-binder round is stuck.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

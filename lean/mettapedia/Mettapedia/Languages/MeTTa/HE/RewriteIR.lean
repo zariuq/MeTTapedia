@@ -1,12 +1,20 @@
-import MeTTailCore
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public meta import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+import Mathlib.Data.List.Nodup
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.RewriteIR
 
 open MeTTailCore.MeTTaIL.RewriteIR
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private structure DerivedRule where
+structure DerivedRule where
   ruleId : String
   ruleName : String
   sourceInstr : String
@@ -20,17 +28,17 @@ private structure DerivedRule where
   premisesJson : String
 deriving Repr
 
-private def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
+def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
   match rw.left with
   | .apply "State" (.apply instrLabel _ :: _) => some instrLabel
   | _ => none
 
-private def premiseRelations (rw : RewriteRule) : List String :=
+def premiseRelations (rw : RewriteRule) : List String :=
   rw.premises.filterMap (fun
     | .relationQuery rel _ => some rel
     | _ => none)
 
-private def foldRewriteRules
+def foldRewriteRules
     (rules : List RewriteRule)
     (idx : Nat)
     (acc : List DerivedRule) : Except String (List DerivedRule) := do
@@ -55,7 +63,7 @@ private def foldRewriteRules
                             premisesJson := "[" ++ String.intercalate "," premJsonList ++ "]" }]
       foldRewriteRules rest (idx + 1) next
 
-private def toArtifactRule (r : DerivedRule) : RewriteIRRule :=
+def toArtifactRule (r : DerivedRule) : RewriteIRRule :=
   { ruleId := r.ruleId
     ruleName := r.ruleName
     sourceInstr := r.sourceInstr
@@ -130,7 +138,7 @@ def checkHeRewriteIR (outDir : System.FilePath) : IO UInt32 := do
         IO.println s!"he rewrite-ir artifact check failed: {e}"
         pure 2
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "he rewrite-ir commands:"
     , "  export <out-dir>"
@@ -140,7 +148,7 @@ private def usage : String :=
     , "  (exports he.rewrite_ir.*)"
     ]
 
-private def defaultOutDir : System.FilePath :=
+def defaultOutDir : System.FilePath :=
   "artifacts/transition"
 
 def runCli (args : List String) : IO UInt32 := do

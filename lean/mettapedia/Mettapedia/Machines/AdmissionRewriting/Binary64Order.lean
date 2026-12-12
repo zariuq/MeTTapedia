@@ -1,6 +1,10 @@
-import Mettapedia.Machines.AdmissionRewriting.SortBySelection
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Logic.Prolog.SourceTermOrder
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.SortBySelection
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Logic.Prolog.SourceTermOrder
+import all Mettapedia.Logic.Prolog.SourceTermOrder
+import all Batteries.Data.Except
 
 /-!
 # Binary64 patterns: their numbers, IEEE 754's `totalOrder`, and SWI's order of floats
@@ -41,6 +45,9 @@ different NaN patterns, which SourceTermOrder orders by payload and which stand 
 doubles that binary64 does not, which the heap never stores.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.AdmissionRewriting.Binary64Order
@@ -49,9 +56,7 @@ open MinMaxSWI (XR ofQ Dbl Num isNaN)
 open MinMaxSelection (valOf)
 open SortBySelection (swiRank rankKey swiLE swiLT rankKey_lt)
 open Mettapedia.Logic.Prolog.SourceTermOrder (compareFloatBits)
-open private signBit exponentBits fractionBits isNaNBits isInfinityBits finiteFloatRat
-  compareRat compareInt compareFloatInt compareConstants reverseOrdering
-  from Mettapedia.Logic.Prolog.SourceTermOrder
+open Mettapedia.Logic.Prolog.SourceTermOrder (signBit exponentBits fractionBits isNaNBits isInfinityBits finiteFloatRat compareRat compareInt compareFloatInt compareConstants reverseOrdering)
 
 /-! ## The fields of a pattern -/
 
@@ -537,7 +542,7 @@ theorem totalKey_nans {b c : UInt64} (hb : isNaNBits b = true) (hc : isNaNBits c
 
 /-! ## NaN payloads -/
 
-open private nanPayloadRat from Mettapedia.Logic.Prolog.SourceTermOrder
+open Mettapedia.Logic.Prolog.SourceTermOrder (nanPayloadRat)
 
 theorem testBit_payloadMask (i : ℕ) :
     (0x800fffffffffffff : ℕ).testBit i = (decide (i < 52) || decide (i = 63)) := by

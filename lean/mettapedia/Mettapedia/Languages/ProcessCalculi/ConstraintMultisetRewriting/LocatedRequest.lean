@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedProjection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedProjection
 
 /-!
 # Request, premise and output locations on existing rule instances
@@ -10,6 +12,8 @@ different physical spaces. Projection reconstructs every original field.
 Equality asks retain their payload meaning. No claim projects absence/count
 observations away from their physical regions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

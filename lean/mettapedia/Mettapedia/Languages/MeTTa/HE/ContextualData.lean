@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveTasks
-import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveTasks
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
 
 /-!
 # Data of contextual HE values and activations
@@ -10,6 +12,9 @@ encodes the annotated value, not just its erased atom. An activation
 retains both its logical bindings and its annotated environment; reading
 those fields does not grant the proof of their logical compatibility.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -334,10 +339,10 @@ theorem stackData_injective : Function.Injective stackData :=
 
 /-! ## Controls -/
 
-private def unmarked : Entry.Value :=
+def unmarked : Entry.Value :=
   .expression .active [.expression .active [.symbol "answer"]]
 
-private def markedChild : Entry.Value :=
+def markedChild : Entry.Value :=
   .expression .active [.expression .held [.symbol "answer"]]
 
 theorem same_print_separates_retained_values :

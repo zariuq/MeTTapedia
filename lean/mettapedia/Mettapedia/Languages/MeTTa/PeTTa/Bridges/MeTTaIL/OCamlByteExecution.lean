@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlNibbleDecode
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlScalarReading
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlNibbleDecode
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlScalarReading
 
 /-! The existing byte decoder combines the compiler's two bounded nibbles
 using exact target arithmetic. This helper is shared with string comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

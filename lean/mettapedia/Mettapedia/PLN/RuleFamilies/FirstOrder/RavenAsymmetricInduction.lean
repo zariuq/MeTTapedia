@@ -1,6 +1,9 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mathlib.Data.List.Count
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mathlib.Data.List.Count
 
 /-!
 # RavenAsymmetricInduction — learning "ravens are black", *not* "black things are ravens"
@@ -36,6 +39,8 @@ This file gives both:
 `sorry`-free, `axiom`-free.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAsymmetricInduction
 
 open scoped ENNReal
@@ -56,7 +61,8 @@ private theorem add_neg' (x y : BinaryEvidence) : (x + y).neg = x.neg + y.neg :=
 inductive Observation where
   | blackRaven
   | blackNonRaven
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAsymmetricInduction.Observation
 
 /-- One observed raven, which is black: positive evidence for *both*
 `raven → black` and `black → raven`. -/

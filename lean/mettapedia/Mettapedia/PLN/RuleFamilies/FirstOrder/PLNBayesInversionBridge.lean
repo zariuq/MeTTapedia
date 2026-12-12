@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 
 /-!
 # PLN Bayes / Inversion Bridge
@@ -12,6 +14,8 @@ This file exposes the WM-facing Bayes version as a small guarded bridge.  It is
 the same `bayesInversion` already used by induction and abduction; no new
 inference semantics are introduced here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder
 

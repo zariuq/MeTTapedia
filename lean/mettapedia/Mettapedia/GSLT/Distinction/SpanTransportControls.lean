@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Distinction.SpanTransport
-import Mettapedia.GSLT.Logic.ObservationSpanControls
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.Machines.ProductiveCoreAdapters
+module
+
+public import Mettapedia.GSLT.Distinction.SpanTransport
+public import Mettapedia.GSLT.Logic.ObservationSpanControls
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.Machines.ProductiveCoreAdapters
 
 /-!
 # Controls for two-sided span transport
@@ -15,6 +17,8 @@ import Mettapedia.Machines.ProductiveCoreAdapters
 | Incoming events: what endpoints, labels and occurrences keep | `endpoints_agree`, `different_labels_distinguished`, `duplicates_agree`, `duplicates_counted` |
 | An added parallel occurrence | `added_occurrence_modal_laws`, `added_occurrence_not_matched` |
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

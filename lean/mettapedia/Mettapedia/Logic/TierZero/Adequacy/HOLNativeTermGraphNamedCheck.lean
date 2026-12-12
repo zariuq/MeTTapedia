@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamedMeaning
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamedMeaning
 
 /-! # Cold validation of a submitted named HOL graph
 
@@ -6,6 +8,9 @@ Each named key is compiled using the actual address-only constructor, and its
 stored canonical handle is compared with the submitted one. All canonical
 type and term rows required by the submitted snapshot must already exist.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory
 
@@ -19,16 +24,16 @@ private theorem sameRows {a b : Array α} (size : a.size = b.size)
   · have no : b.size ≤ i := by omega
     simp [Array.getElem?_eq_none_iff.mpr (by omega : a.size ≤ i),Array.getElem?_eq_none_iff.mpr no]
 
-private def frozen (g : Graph) (names : Array NamedNode) : Graph := {g with named := names}
+def frozen (g : Graph) (names : Array NamedNode) : Graph := {g with named := names}
 
-private structure NamePrefix (g : Graph) where
+structure NamePrefix (g : Graph) where
   rows : Array NamedNode
   proof : ∀ τ κ, FaithfulTypes g τ → NamedWF (frozen g rows) τ κ
 
-private def NamePrefix.start (g : Graph) : NamePrefix g :=
+def NamePrefix.start (g : Graph) : NamePrefix g :=
   ⟨#[],fun _ _ _ _ _ read => by simp [frozen] at read⟩
 
-private def NamePrefix.step (g : Graph) (s : NamePrefix g) (n : NamedNode) : Option (NamePrefix g) := do
+def NamePrefix.step (g : Graph) (s : NamePrefix g) (n : NamedNode) : Option (NamePrefix g) := do
   let before := frozen g s.rows
   match issued : pushNamed before n.key with
   | none => none
@@ -55,7 +60,7 @@ private def NamePrefix.step (g : Graph) (s : NamePrefix g) (n : NamedNode) : Opt
         exact ⟨t,nt.later e (fun _ _ h => h),ct.later e⟩⟩
     else none
 
-private def validateNames (g : Graph) (s : NamePrefix g) : List NamedNode → Option (NamePrefix g)
+def validateNames (g : Graph) (s : NamePrefix g) : List NamedNode → Option (NamePrefix g)
   | [] => some s
   | n::rest => do validateNames g (← s.step g n) rest
 

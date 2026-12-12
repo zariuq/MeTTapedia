@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingClosedSchemaClassification
-import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquations
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaClassification
+public import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquations
 
 /-!
 # Schema-family equality and every contextual equation instance
@@ -12,6 +14,9 @@ uses the genuine generic metavariables and the earned instantiation unit law.
 Consequently the generated contextual equation closure preserves the complete
 interpretations, including captured ambient parameters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

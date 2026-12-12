@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeMeasurement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeMeasurement
 
 /-!
 # When amplitude grades are the right grade: records, cross terms and four aggregations
@@ -53,6 +55,9 @@ cross terms sum to zero (`born_sum_eq_classical_iff`).
   records (`no_weight_readout_after_publication`); `AnnotatedRunsAmplitudeMeasurement` shows that
   no readout of published Born weights computes the coherent weight.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

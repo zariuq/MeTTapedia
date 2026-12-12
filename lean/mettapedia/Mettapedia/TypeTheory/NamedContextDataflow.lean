@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NamedValueContexts
-import Mettapedia.Languages.Dataflow.Operational
+module
+
+public import Mettapedia.TypeTheory.NamedValueContexts
+public import Mettapedia.Languages.Dataflow.Operational
 
 /-!
 # Named value contexts consumed by existing dataflow instructions
@@ -17,6 +19,8 @@ retains the code and requested bindings without firing the instruction.
 No closure calling convention, live-handle effect semantics, or reference
 default is selected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

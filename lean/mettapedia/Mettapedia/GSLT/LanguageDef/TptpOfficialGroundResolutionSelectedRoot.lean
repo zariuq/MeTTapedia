@@ -1,8 +1,42 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationProgram
-import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
-import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionVerifier
-import Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
-import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationProgram
+public import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionVerifier
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationProgram
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationProgram
+public meta import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
+import all Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionVerifier
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionVerifier
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Official ground resolution as one selected-root TSTP service
@@ -851,3 +885,5 @@ end Canary
 #print axioms Canary.invented_result_is_rejected
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
+
+end

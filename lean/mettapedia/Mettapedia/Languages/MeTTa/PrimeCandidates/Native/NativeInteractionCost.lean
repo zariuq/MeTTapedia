@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteraction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.WorkSpan
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
-import Mettapedia.Machines.Cursor.Fold
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteraction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.WorkSpan
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+public import Mettapedia.Machines.Cursor.Fold
 
 /-!
 # Work and span for ordered interaction histories
@@ -20,6 +22,9 @@ its executable work/span value is computed from the schedule, never from a
 proof in `Prop`.  This keeps logical reachability, scheduling, and accounting
 at their proper abstraction boundaries.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionCost

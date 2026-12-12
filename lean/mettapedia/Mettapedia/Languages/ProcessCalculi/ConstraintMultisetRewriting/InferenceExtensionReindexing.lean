@@ -1,8 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferencePremiseReindexing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProtectedProjection
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTContextMapProducts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferencePremiseReindexing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProtectedProjection
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTContextMapProducts
 
 /-! # Physical reindexing extends through an actual protected publication -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

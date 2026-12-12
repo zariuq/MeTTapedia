@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Translators
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Translators
 
 /-!
 # The translator from rule M in the identity model, and the degrees of the explicit form
@@ -30,6 +32,8 @@ programs on a domain: `queryWide_hosted_by_explicit` and
 `lexicalFresh_hosted_by_explicit` on programs whose lambdas carry no crossing
 set, `mercury_hosted_by_explicit` on admissible such programs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

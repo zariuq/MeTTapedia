@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionShapes
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionBindingProperties
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionShapes
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionBindingProperties
 
 /-! Every generated instruction row reads an evaluation configuration and
 retains its caller continuation. Environment lookup adds a finite prefix;
 all other instructions read the complete captured environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

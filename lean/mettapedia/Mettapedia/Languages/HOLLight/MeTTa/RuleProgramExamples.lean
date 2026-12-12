@@ -1,8 +1,10 @@
-import Mettapedia.Languages.HOLLight.MeTTa.RulePrograms
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceScheduleControls
-import Mettapedia.Languages.HOLLight.MeTTa.DefinitionHistory
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionCacheHistory
-import Mettapedia.Languages.HOLLight.ExportReplayComposition
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.RulePrograms
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceScheduleControls
+public import Mettapedia.Languages.HOLLight.MeTTa.DefinitionHistory
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionCacheHistory
+public import Mettapedia.Languages.HOLLight.ExportReplayComposition
 
 /-!
 # Programmable primitive and extension examples from the HOL reference
@@ -12,6 +14,9 @@ declaration renderers. The executable corpus evaluates the maintained MeTTa
 checker in CeTTa, including whole-state resumption and policy controls. Its
 serialized theorem records remain data, distinct from native owned handles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

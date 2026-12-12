@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleTransition
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicRegistry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleTransition
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicRegistry
 
 /-!
 # Reconstructing the witness at the actual public rendezvous
@@ -9,6 +11,9 @@ owner to its actual receiver guard. Pending bodies stay suspended, and the
 original source scope, all other owners, and literal residual idle occurrences
 remain in the witness. That selected owner gains three private receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

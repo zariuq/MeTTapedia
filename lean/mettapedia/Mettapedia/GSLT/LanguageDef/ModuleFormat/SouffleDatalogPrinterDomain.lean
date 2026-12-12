@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionReflection
+
+@[expose] public section
 
 /-! Exact agreement between the independent source-admission checker and
 the actual whole-program printer. Admission preserves its existing domain. -/
@@ -119,3 +123,5 @@ theorem checkProgram_iff_prints (program : Program) :
 #print axioms checkProgram_iff_prints
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter
+
+end

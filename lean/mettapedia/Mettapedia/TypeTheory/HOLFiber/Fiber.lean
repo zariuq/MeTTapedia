@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReading
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReading
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
 
 /-!
 # The HOL fiber of the impredicative code package
@@ -34,6 +36,8 @@ while the concrete `DeclarationBased.SetProfile` instantiation lives in
   choice at that sort. A type of the package that may be empty therefore
   enters the fiber as a predicate on a carrier, not as a sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

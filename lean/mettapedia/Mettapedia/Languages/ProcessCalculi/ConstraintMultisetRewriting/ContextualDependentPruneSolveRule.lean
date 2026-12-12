@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSolve
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionRound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSolve
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionRound
 
 /-!
 # The prune-and-solve rule under rigid binder contexts
@@ -23,6 +25,9 @@ exchanged first (`exchangeSolve`), an isomorphism of contexts.
 
 The **prune-and-solve round** is the intersection round, and when that round is stuck, the rule (`pruneSolveRound`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

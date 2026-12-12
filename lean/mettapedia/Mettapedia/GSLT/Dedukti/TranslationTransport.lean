@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dedukti.ConfluenceApplied
-import Mettapedia.GSLT.Dedukti.NormalFormFiber
-import Mettapedia.GSLT.Dedukti.TwoRoutes
+module
+
+public import Mettapedia.GSLT.Dedukti.ConfluenceApplied
+public import Mettapedia.GSLT.Dedukti.NormalFormFiber
+public import Mettapedia.GSLT.Dedukti.TwoRoutes
 
 /-!
 # Transporting the checker's decision along a translation into Dedukti
@@ -59,6 +61,9 @@ symmetric conversion between terms with free variables: a theory that
 converts `f x y` with `f y x` and keeps `f u x` apart from `f v x` decides no
 set containing both by normal forms (`Commutativity.not_decidedOn_of_commutative`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionReadback
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternShapes
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionReadback
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternShapes
 
 /-! Generated lambda and recursive dispatch rows fit the shared
 constructor/vector root fragment, with no premises or hidden binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

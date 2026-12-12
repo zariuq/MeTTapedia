@@ -1,6 +1,8 @@
-import Mettapedia.Languages.SUMO.Native.ProofSearch
-import Mettapedia.Languages.KIF.DeclarationDecode
-import Std.Data.HashMap.Basic
+module
+
+public import Mettapedia.Languages.SUMO.Native.ProofSearch
+public import Mettapedia.Languages.KIF.DeclarationDecode
+public import Std.Data.HashMap.Basic
 
 /-!
 # Direct SUO-KIF elaboration into the native SUMO calculus
@@ -20,6 +22,9 @@ whose class is `Formula`.  The source tree alone cannot distinguish a formula
 argument from an ordinary functional term, so the declaration environment is
 an explicit input rather than a heuristic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,27 +71,27 @@ namespace SourceSignature
 def empty : SourceSignature :=
   {}
 
-private def parents (edges : List (String × String)) (child : String) :
+def parents (edges : List (String × String)) (child : String) :
     List String :=
   edges.filterMap fun edge => if edge.1 = child then some edge.2 else none
 
-private def reachable
+def reachable
     (edges : List (String × String)) : Nat -> String -> String -> Bool
   | 0, child, parent => child = parent
   | fuel + 1, child, parent =>
       child = parent ||
         (parents edges child).any (reachable edges fuel · parent)
 
-private structure ClosurePass where
+structure ClosurePass where
   ancestors : Std.HashMap String (List String)
   changed : Bool
 
-private def insertDirectParent
+def insertDirectParent
     (ancestors : Std.HashMap String (List String))
     (edge : String × String) : Std.HashMap String (List String) :=
   ancestors.insert edge.1 ((edge.2 :: ancestors.getD edge.1 []).eraseDups)
 
-private def propagateEdge
+def propagateEdge
     (state : ClosurePass) (edge : String × String) : ClosurePass :=
   let current := state.ancestors.getD edge.1 []
   let inherited := state.ancestors.getD edge.2 []
@@ -94,7 +99,7 @@ private def propagateEdge
   if expanded = current then state
   else ⟨state.ancestors.insert edge.1 expanded, true⟩
 
-private def closeEdges :
+def closeEdges :
     Nat -> List (String × String) -> Std.HashMap String (List String) ->
       Std.HashMap String (List String)
   | 0, _, ancestors => ancestors
@@ -103,11 +108,11 @@ private def closeEdges :
       if pass.changed then closeEdges fuel edges pass.ancestors
       else pass.ancestors
 
-private def closureMap (edges : List (String × String)) :
+def closureMap (edges : List (String × String)) :
     Std.HashMap String (List String) :=
   closeEdges (edges.length + 1) edges (edges.foldl insertDirectParent {})
 
-private def inClosure
+def inClosure
     (ancestors : Std.HashMap String (List String))
     (child parent : String) : Bool :=
   child = parent || (ancestors.getD child []).contains parent
@@ -215,7 +220,7 @@ def argumentRestrictions
 This follows SUMO-K's rule: positions are read from one upward and the first
 missing position ends the declared sequence.  A later declaration after a gap
 does not silently fill that gap. -/
-private def computeDeclaredArity
+def computeDeclaredArity
     (signature : SourceSignature) (operator : String) : Nat :=
   let applicable := signature.applicableRestrictions operator
   let upper := finalDeclaredPosition applicable
@@ -234,7 +239,7 @@ def declaredArity
   else
     signature.operatorArityCache.getD operator 0
 
-private def normalizedRestrictions
+def normalizedRestrictions
     (operator : String) (position : Nat)
     (restrictions : List DomainRestriction) : List DomainRestriction :=
   restrictions.map fun restriction =>
@@ -279,7 +284,7 @@ def declaredOperators (signature : SourceSignature) : List String :=
     (signature.operatorClasses.map (·.1)) ++
     (signature.subrelationEdges.flatMap fun edge => [edge.1, edge.2])).eraseDups
 
-private def directSubrelation? (source : KIF.Term) :
+def directSubrelation? (source : KIF.Term) :
     Option (String × String) :=
   match source with
   | .list _ [head, child, parent] =>
@@ -291,7 +296,7 @@ private def directSubrelation? (source : KIF.Term) :
       | _, _, _ => none
   | _ => none
 
-private def compileCaches (signature : SourceSignature) : SourceSignature :=
+def compileCaches (signature : SourceSignature) : SourceSignature :=
   let subclassAncestors := closureMap signature.subclassEdges
   let subrelationAncestors := closureMap signature.subrelationEdges
   let operators := signature.declaredOperators
@@ -397,45 +402,45 @@ structure ElaborationIssue where
   span : KIF.SourceSpan
   deriving DecidableEq, Repr
 
-private abbrev NativeTerm (ordinary rows : Nat) :=
+abbrev NativeTerm (ordinary rows : Nat) :=
   Term String String ordinary rows
 
-private abbrev NativeSpine (ordinary rows : Nat) :=
+abbrev NativeSpine (ordinary rows : Nat) :=
   Spine String String ordinary rows
 
-private abbrev NativeFormula (ordinary rows : Nat) :=
+abbrev NativeFormula (ordinary rows : Nat) :=
   Formula String String ordinary rows
 
-private def lookupName (name : String) :
+def lookupName (name : String) :
     (names : List String) -> Option (Fin names.length)
   | [] => none
   | current :: rest =>
       if name = current then some 0
       else (lookupName name rest).map Fin.succ
 
-private def symbolText? : KIF.Term -> Option String
+def symbolText? : KIF.Term -> Option String
   | .atom value =>
       if value.kind = .symbol then some value.text else none
   | .list _ _ => none
 
 mutual
   /-- Number of source nodes in one KIF tree. -/
-  private def sourceWeight : KIF.Term -> Nat
+  def sourceWeight : KIF.Term -> Nat
     | .atom _ => 1
     | .list _ children => 1 + sourceWeights children
 
   /-- Number of source nodes in a forest. -/
-  private def sourceWeights : List KIF.Term -> Nat
+  def sourceWeights : List KIF.Term -> Nat
     | [] => 0
     | source :: rest => sourceWeight source + sourceWeights rest
 end
 
-private def wrongArity {α : Type}
+def wrongArity {α : Type}
     (head : KIF.Atom) (expected actual : Nat) :
     Except ElaborationIssue α :=
   .error ⟨.wrongLogicalArity head.text expected actual, head.span⟩
 
-private inductive QuantifierKind
+inductive QuantifierKind
   | universal
   | existential
 
@@ -467,14 +472,14 @@ private def disjunction
     NativeFormula ordinary rows :=
   formulas.foldr Formula.or .bottom
 
-private structure SourceName where
+structure SourceName where
   kind : KIF.AtomKind
   text : String
   span : KIF.SourceSpan
   deriving DecidableEq, Repr
 
 mutual
-  private inductive NamedTerm where
+  inductive NamedTerm where
     | variable (name : SourceName)
     | constant (name : String)
     | literal (value : String)
@@ -482,12 +487,12 @@ mutual
     | quote (body : NamedFormula)
     | kappa (binder : SourceName) (body : NamedFormula)
 
-  private inductive NamedSpine where
+  inductive NamedSpine where
     | nil
     | term (value : NamedTerm) (rest : NamedSpine)
     | row (name : SourceName) (rest : NamedSpine)
 
-  private inductive NamedFormula where
+  inductive NamedFormula where
     | top
     | bottom
     | atom (operator : NamedTerm) (arguments : NamedSpine)
@@ -504,17 +509,17 @@ mutual
     | someRow (binder : SourceName) (body : NamedFormula)
 end
 
-private inductive ClassSort
+inductive ClassSort
   | term
   | spine
   | formula
 
-private def ClassResult : ClassSort -> Type
+def ClassResult : ClassSort -> Type
   | .term => NamedTerm
   | .spine => NamedSpine
   | .formula => NamedFormula
 
-private inductive ClassRequest : ClassSort -> Type
+inductive ClassRequest : ClassSort -> Type
   | term (source : KIF.Term) : ClassRequest .term
   | arguments (staticHead : Option String) (position : Nat)
       (sources : List KIF.Term) : ClassRequest .spine
@@ -524,7 +529,7 @@ private inductive ClassRequest : ClassSort -> Type
       (binders : List KIF.Term) (body : KIF.Term) : ClassRequest .formula
   | formula (source : KIF.Term) : ClassRequest .formula
 
-private def requestSpan : {sort : ClassSort} -> ClassRequest sort -> KIF.SourceSpan
+def requestSpan : {sort : ClassSort} -> ClassRequest sort -> KIF.SourceSpan
   | _, .term source | _, .formula source => source.span
   | _, .arguments _ _ sources | _, .conjunction sources |
       _, .disjunction sources =>
@@ -533,7 +538,7 @@ private def requestSpan : {sort : ClassSort} -> ClassRequest sort -> KIF.SourceS
       | [] => ⟨KIF.SourcePos.start, KIF.SourcePos.start⟩
   | _, .quantified _ _ _ body => body.span
 
-private def classify (signature : SourceSignature) :
+def classify (signature : SourceSignature) :
     (fuel : Nat) -> {sort : ClassSort} -> (request : ClassRequest sort) ->
       Except ElaborationIssue (ClassResult sort)
   | 0, _, request => .error ⟨.internalFuelExhausted, requestSpan request⟩
@@ -701,7 +706,7 @@ private def classify (signature : SourceSignature) :
               pure (.atom operator spine)
 
 mutual
-  private def resolveTerm (objects rows : List String) : NamedTerm ->
+  def resolveTerm (objects rows : List String) : NamedTerm ->
       Except ElaborationIssue (NativeTerm objects.length rows.length)
     | .variable name =>
         match lookupName name.text objects with
@@ -717,7 +722,7 @@ mutual
     | .kappa binder body =>
         (resolveFormula (binder.text :: objects) rows body).map .kappa
 
-  private def resolveSpine (objects rows : List String) : NamedSpine ->
+  def resolveSpine (objects rows : List String) : NamedSpine ->
       Except ElaborationIssue (NativeSpine objects.length rows.length)
     | .nil => .ok .nil
     | .term value rest => do
@@ -729,7 +734,7 @@ mutual
         | none => .error ⟨.unboundRowVariable name.text, name.span⟩
         | some index => (resolveSpine objects rows rest).map (.row index)
 
-  private def resolveFormula (objects rows : List String) : NamedFormula ->
+  def resolveFormula (objects rows : List String) : NamedFormula ->
       Except ElaborationIssue (NativeFormula objects.length rows.length)
     | .top => .ok .top
     | .bottom => .ok .bottom
@@ -769,22 +774,22 @@ mutual
         (resolveFormula objects (binder.text :: rows) body).map .someRow
 end
 
-private def sameSourceName (left right : SourceName) : Bool :=
+def sameSourceName (left right : SourceName) : Bool :=
   left.kind = right.kind && left.text = right.text
 
-private def addSourceName (names : List SourceName) (name : SourceName) :
+def addSourceName (names : List SourceName) (name : SourceName) :
     List SourceName :=
   if names.any (sameSourceName name) then names else names ++ [name]
 
-private def mergeSourceNames (left right : List SourceName) : List SourceName :=
+def mergeSourceNames (left right : List SourceName) : List SourceName :=
   right.foldl addSourceName left
 
-private def removeSourceName (binder : SourceName) (names : List SourceName) :
+def removeSourceName (binder : SourceName) (names : List SourceName) :
     List SourceName :=
   names.filter fun name => !sameSourceName binder name
 
 mutual
-  private def freeTermNames : NamedTerm -> List SourceName
+  def freeTermNames : NamedTerm -> List SourceName
     | .variable name => [name]
     | .constant _ | .literal _ => []
     | .application operator arguments =>
@@ -792,13 +797,13 @@ mutual
     | .quote body => freeFormulaNames body
     | .kappa binder body => removeSourceName binder (freeFormulaNames body)
 
-  private def freeSpineNames : NamedSpine -> List SourceName
+  def freeSpineNames : NamedSpine -> List SourceName
     | .nil => []
     | .term value rest =>
         mergeSourceNames (freeTermNames value) (freeSpineNames rest)
     | .row name rest => addSourceName (freeSpineNames rest) name
 
-  private def freeFormulaNames : NamedFormula -> List SourceName
+  def freeFormulaNames : NamedFormula -> List SourceName
     | .top | .bottom => []
     | .atom operator arguments =>
         mergeSourceNames (freeTermNames operator) (freeSpineNames arguments)
@@ -812,7 +817,7 @@ mutual
         removeSourceName binder (freeFormulaNames body)
 end
 
-private def universallyClose : List SourceName -> NamedFormula -> NamedFormula
+def universallyClose : List SourceName -> NamedFormula -> NamedFormula
   | [], body => body
   | name :: rest, body =>
       match name.kind with

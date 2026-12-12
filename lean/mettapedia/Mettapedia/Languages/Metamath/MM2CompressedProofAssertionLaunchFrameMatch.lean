@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchFrame
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchFrame
 
 /-!
 # Matcher extension for the compressed assertion launch frame
@@ -7,6 +9,9 @@ The canonical local match is transported into the assembled scheduler frame.
 This is kept separate from row construction so the generic matcher proof does
 not force re-elaboration of the source encoders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

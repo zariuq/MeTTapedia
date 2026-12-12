@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
 
 /-!
 # Controls for exact type and success observations
@@ -7,6 +9,9 @@ These checks retain the actual producer and its inputs. They cover an open
 variable, unchanged alignment, malformed target formation and exhausted fuel.
 Producer success alone carries no context-formation or replay claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

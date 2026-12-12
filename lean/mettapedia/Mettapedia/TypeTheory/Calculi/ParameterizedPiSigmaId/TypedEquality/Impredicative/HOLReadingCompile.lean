@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReading
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReading
 
 /-!
 # Compiling HOL proofs modulo conversion into the selected typed judgment
@@ -25,6 +27,8 @@ reading that interprets every constant, every article stays inside the read
 terms (`ArticlesRead.of_total`), and the typing theorem needs no side
 condition (`Laws.compile_typed_of_total`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

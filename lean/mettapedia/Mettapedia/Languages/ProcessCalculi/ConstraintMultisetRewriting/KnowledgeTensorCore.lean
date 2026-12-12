@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualTensorInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualTensorInterpretation
 
 /-!
 # Runs are graded proofs, on the step itself
@@ -30,6 +32,8 @@ computed rule by rule.
 * `tensor_execution`, `tensorChecks_iff`: the parallel composition of two runs is the cut of two
   framed runs, and its grade is the conjunction of the two grades.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

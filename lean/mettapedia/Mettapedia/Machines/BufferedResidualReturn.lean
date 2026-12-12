@@ -1,5 +1,8 @@
-import Mettapedia.Machines.OwnedBind
-import Mettapedia.Machines.ContextualCBPV
+module
+
+public import Mettapedia.Machines.OwnedBind
+public import Mettapedia.Machines.ContextualCBPV
+import all Batteries.Data.Except
 
 /-!
 # Completion before publication of an ordinary residual's private buffer
@@ -38,6 +41,9 @@ The law does not erase effects made by a declined provider. Flag truthfulness,
 unused-storage safety and evaluator-to-callback correspondence remain native
 contracts, separate from this disposition algorithm.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.BufferedResidualReturn

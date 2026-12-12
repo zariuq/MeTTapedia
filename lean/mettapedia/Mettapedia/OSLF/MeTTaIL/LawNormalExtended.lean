@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalAbsorb
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalAbsorb
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
 
 /-!
 # Extended rules absorb flattened siblings
@@ -13,6 +15,9 @@ condition of rewriting modulo associativity and commutativity (Peterson and Stic
 - `captureRest?_root`: a rest without dependencies at the root captures its residual collection;
 - `bag_siblings`: a bag match with a rest also matches with siblings added, the rest absorbing them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

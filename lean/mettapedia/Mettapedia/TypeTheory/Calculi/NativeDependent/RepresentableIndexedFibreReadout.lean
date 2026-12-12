@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedInterpretation
 
 /-!
 # Complete fibre witnesses, comprehension and restriction
@@ -8,6 +10,9 @@ arrow fibre. Its complete comprehension is isomorphic to the original
 representable source, with the actual original arrow as projection.
 Restriction transports the supplied witness by precomposition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

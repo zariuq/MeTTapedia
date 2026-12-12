@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StableCountGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StableCountGuards
 
 /-! # Runs with possibly negative tests on invariant counts
 The source and the specialized positive rules have identical transitions
 in the chosen class. Conversely a fork found by the positive checker
 outside the class can be replayed inside it: change only the protected
 counts, preserving every enabled transition of the specialized program. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StableCountRuns
 open StableCountGuards (Agrees balanced watched residual counts_exact)
 open Relation

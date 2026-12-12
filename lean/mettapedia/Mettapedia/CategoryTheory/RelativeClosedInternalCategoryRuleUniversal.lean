@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRuleInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRuleInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
 
 /-!
 # Coherent classification of actual operational rule declarations
@@ -11,6 +13,8 @@ its unique admitted natural comparison. The whole original interpretation
 is recovered through the comparison. No operational equation or whole
 generated-arrow comparison is supplied as a model field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
 
 /-!
 # Full HOL term encoding using Megalodon's binary-relation equality
@@ -14,6 +16,8 @@ Actual values agree in full-domain Henkin models. Native inference additionally
 checks the formed binder annotations at the selected type-variable depth.
 This term translation does not supply the full forward proof compiler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Megalodon.HOLTermEncoding

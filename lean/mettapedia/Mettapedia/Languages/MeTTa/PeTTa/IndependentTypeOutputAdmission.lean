@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeTraversal
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeTraversal
 
 /-!
 # Independent output admission for recursive intrinsic type queries
@@ -16,6 +18,8 @@ projected answer families. Independent structural products are treated in
 `IndependentTypeOutputStructural`. The completed recursive root comparison,
 including its fuel relation, is proved in `IndependentTypeOutputRoot`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

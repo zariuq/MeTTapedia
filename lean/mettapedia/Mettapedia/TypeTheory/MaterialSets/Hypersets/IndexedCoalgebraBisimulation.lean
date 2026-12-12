@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPower
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
-import Mettapedia.TypeTheory.ContextualKernelQuotients
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPower
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
+public import Mettapedia.TypeTheory.ContextualKernelQuotients
 
 /-!
 # Bisimulation retaining a contextual base parameter
@@ -17,6 +19,9 @@ No dictionary or representative of the independently larger parameter
 type is selected. Indexed finality is not inferred from this quotient
 relation alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

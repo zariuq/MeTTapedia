@@ -1,0 +1,4 @@
+; Megalodon/02_tactics.mg: Theorem test_witness : forall P:prop->prop, P True -> exists x:prop, P x.
+;   let P. assume H: P True. witness True. exact H.
+(prop True)
+(claim test-witness (forall P (implies (P True) (exists x (P x)))) (intro P (intro H (witness True H))))

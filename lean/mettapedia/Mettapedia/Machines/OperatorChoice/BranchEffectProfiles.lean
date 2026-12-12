@@ -1,8 +1,11 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Relation
-import Mathlib.Tactic.NormNum
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Ordered effects, branch summaries and independent reorderings
@@ -18,6 +21,8 @@ The examples use finite completed executions. They do not fix PeTTa or HE's
 scheduler, buffer effects, or erase interaction and interruption boundaries.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.OperatorChoice.BranchEffectProfiles
@@ -27,7 +32,8 @@ open Mettapedia.GSLT.Core.NonFactorization
 structure Event where
   branch : Nat
   message : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.OperatorChoice.BranchEffectProfiles.Event
 
 def stdout (trace : List Event) : List Nat := trace.map Event.message
 

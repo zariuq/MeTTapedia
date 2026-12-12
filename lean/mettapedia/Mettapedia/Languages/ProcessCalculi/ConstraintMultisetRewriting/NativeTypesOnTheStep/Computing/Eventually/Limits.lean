@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Instances
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Instances
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Where a fixed budget fails, and what no budget can do
@@ -307,9 +312,9 @@ theorem u0_ne_u1 :
   obtain ⟨h', same, headSame⟩ :=
     ((Vectors.vq level1).facts.forms typeEq .nil (.inl ⟨_, rfl⟩) (.inl ⟨_, rfl⟩)).head_left
   cases same
-  revert headSame
-  unfold HeadSame
-  decide
+  have levels := (HeadSame.level vecS.levels headSame).2
+  change (0 : Nat) = 1 at levels
+  exact Nat.noConfusion levels
 
 /-- **No budget refuses them**: the comparison returns nothing for `U₀` and `U₁` at every budget. -/
 theorem u0_u1_unanswered (k : Nat) :

@@ -1,9 +1,18 @@
-import Mettapedia.Languages.Maude.ACUFold
-import Mettapedia.Languages.Maude.Examples
+module
+
+public import Mettapedia.Languages.Maude.ACUFold
+public meta import Mettapedia.Languages.Maude.ACUFold
+public import Mettapedia.Languages.Maude.Examples
+public meta import Mettapedia.Languages.Maude.Examples
+public import Mettapedia.Languages.Maude.DecidableEquality
+public meta import Mettapedia.Languages.Maude.DecidableEquality
 
 /-! Source-level ACU controls over the standard vending-machine theory.
 Duplicate coins remain separate resources; unrelated constructor identities
 and undeclared empty terms do not disappear during flattening. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

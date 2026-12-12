@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RegexClassMaterialization
-import Mettapedia.GSLT.LanguageDef.RegexClassSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexClassMaterialization
+public import Mettapedia.GSLT.LanguageDef.RegexClassSyntax
 
 /-!
 # Unicode interpretation of the actual regex CST family
@@ -14,6 +16,9 @@ unchanged. Extended-mode source preparation precedes this CST boundary.
 The catalog is supplied data. The generic lowerer is proved correct; no claim
 about a particular external Unicode file follows from choosing its version.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -261,7 +266,7 @@ theorem unicode_off_preserves_explicit_properties (catalog : Catalog) (flags : F
 
 namespace Controls
 
-private def catalog : Catalog where
+def catalog : Catalog where
   version := "example"
   properties := fun name => if name = "Nd" then some [(1632, 1641)]
     else if name = "Alphabetic" then some [(65, 90), (97, 122), (955, 955)]
@@ -271,8 +276,8 @@ private def catalog : Catalog where
     else if name = "White_Space" then some [(9, 13), (32, 32), (160, 160)] else none
   folds := [[65, 97], [75, 107, 8490]]
 
-private def escape (point : Nat) : Term := cst "re-src:escape" [cst "re-src:lex-escaped" [cp point]]
-private def scalar (point : Nat) : Term := cst "re-src:lex-class" [cp point]
+def escape (point : Nat) : Term := cst "re-src:escape" [cst "re-src:lex-escaped" [cp point]]
+def scalar (point : Nat) : Term := cst "re-src:lex-class" [cp point]
 
 theorem unicode_and_ascii_digits_have_distinct_declared_meanings :
     ((shorthand {} 'd').bind (classPattern? catalog {} false)).map
@@ -295,7 +300,7 @@ theorem hexadecimal_digit_profile_is_explicit :
     hexDigit? 1633 = none ∧ hexDigit? 71 = none ∧
     (hexAux? 8 (cst "re-src:hex-one" [cp 70]) 0) = some 15 := by decide
 
-private def hexDigits : List Nat → Term
+def hexDigits : List Nat → Term
   | [] => cst "re-src:hex-one" [cp 48]
   | [point] => cst "re-src:hex-one" [cp point]
   | point :: rest => cst "re-src:hex-more" [cp point, hexDigits rest]

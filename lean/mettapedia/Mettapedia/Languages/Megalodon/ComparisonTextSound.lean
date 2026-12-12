@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Megalodon.ComparisonText
-import Mettapedia.Languages.Megalodon.AuthoredConversion
+module
 
+public import Mettapedia.Languages.Megalodon.ComparisonText
+import all Mettapedia.Languages.Megalodon.ComparisonText
+public import Mettapedia.Languages.Megalodon.AuthoredConversion
+import all Mettapedia.Languages.Megalodon.AuthoredConversion
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
 /-!
 # What the emitted comparison says is true
 
@@ -11,6 +16,9 @@ where it is said to end, two terms compare as they are said to.
 **Every rule of the program keeps the facts** (`machine_true`, `parts_true`, `questions_true`, `etas_true`,
 `common_true`): what it makes of true atoms is true.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

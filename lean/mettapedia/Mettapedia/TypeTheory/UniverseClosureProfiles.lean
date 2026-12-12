@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.FamilyEnclosingUniverse
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic
+module
+
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverse
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic
 
 /-!
 # Closure profiles for type-theoretic universes
@@ -29,6 +31,8 @@ whole-subuniverse closure under arbitrary operators, and Mahlo reflection holds
 or fails in one and the same finite universe according to the predicate that
 selects the ordinary subuniverses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

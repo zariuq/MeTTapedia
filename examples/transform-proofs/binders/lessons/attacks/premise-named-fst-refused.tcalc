@@ -1,0 +1,10 @@
+; A premise of a case named fst, a word of the proof language: (ih (fst p)) then read as the first of a pair that
+; holds s twice. Refused, by the name and because fst is no premise "for every x" used on a variable's assumption.
+; (w11, 2026-12-05.)
+(theorem fst-atom-false ((s (step $t $u))) (implies (and (step $t $u) (step $t $u)) (eq base (arrow base base)))
+  (induct s
+    (ST_AppAbs (fst) (intro p (apply (ih (fst p)) p)))
+    (ST_App1 (s1) (intro p (apply (ih s1) (pair s1 s1))))
+    (ST_App2 (v s2) (intro p (apply (ih s2) (pair s2 s2))))))
+(theorem fst-atom-absurd ((s (step $t $u))) (eq base (arrow base base))
+  (apply (fst-atom-false s) (pair s s)))

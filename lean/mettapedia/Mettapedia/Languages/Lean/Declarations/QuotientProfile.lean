@@ -1,4 +1,6 @@
-import Lean
+module
+
+public import Lean
 
 /-!
 # Quotient primitives in the Type-carrier interpretation
@@ -12,6 +14,8 @@ A reading of syntax alone, Lean back to Lean, interprets nothing: it reads
 every instance and records, with `outside`, the instances a set reading of the
 same data must refuse.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Declarations.QuotientProfile
 

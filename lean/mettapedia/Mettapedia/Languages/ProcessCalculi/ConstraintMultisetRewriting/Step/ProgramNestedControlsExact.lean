@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedComplete
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedComplete
 
 /-!
 # Two nested calls multiply their answers: exactly four
@@ -15,6 +17,8 @@ reaches each of `(x x)`, `(x y)`, `(y x)`, `(y y)`. Here no other value is reach
   a value to the empty stack returns one of the four. With `answers_multiply` the answers are
   exactly the four.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

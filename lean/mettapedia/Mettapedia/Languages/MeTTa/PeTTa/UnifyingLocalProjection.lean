@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingCompilerLocals
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingCompilerLocals
 
 /-!
 # Projection of compiler-local bindings
@@ -7,6 +9,8 @@ Erasing a local key preserves resolution of source terms. Ordinary bindings
 at other keys commute with projection. Bound values must avoid the local;
 otherwise subsequent source unification could read a hidden dependency.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

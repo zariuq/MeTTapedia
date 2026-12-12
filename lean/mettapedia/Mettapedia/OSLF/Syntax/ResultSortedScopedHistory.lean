@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
-import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
-import Mettapedia.OSLF.Syntax.ScopedOperationalHistory
+module
+
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
+public import Mettapedia.OSLF.Syntax.ScopedOperationalHistory
 
 /-!
 # Reading selected histories through result-sort erasure
@@ -11,6 +13,9 @@ two cartesian erasures therefore obeys the same constructor equation as the
 raw history decoder. This is a positional law: equal child endpoints do not
 permit exchanging their distinct firing witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,14 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Requirements
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MatchedIndexDependentTransport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OpaqueRelatorScopedComputation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Requirements
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Requirements
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MatchedIndexDependentTransport
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MatchedIndexDependentTransport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OpaqueRelatorScopedComputation
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OpaqueRelatorScopedComputation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
+import all Init.Prelude
 
 /-!
 # One declaration-based assembly of shared native judgments
@@ -24,6 +32,9 @@ Set interpretation, universe adequacy, OSLF, unrestricted evaluation and a
 joint specification of all those families remain outside this assembly.
 Its inhabitant is a compatibility example, not a selected final language.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

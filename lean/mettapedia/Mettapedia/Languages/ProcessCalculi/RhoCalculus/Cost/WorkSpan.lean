@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudget
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudget
 
 /-!
 # Work/span readout for parallel Cost–rho traces
@@ -21,6 +23,8 @@ waves and therefore have different span.  Their erasures remain ordinary
 `ParallelCostTrace` proofs, so the existing serialization theorem ensures that
 the extra data records scheduling without adding computational outcomes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

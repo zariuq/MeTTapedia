@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Derivation
-import Mettapedia.GSLT.Causality.DoCalculus.LatentMargin
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Derivation
+public import Mettapedia.GSLT.Causality.DoCalculus.LatentMargin
 
 /-!
 # Front door inside the derivation tree
@@ -10,6 +12,9 @@ collects, and the positive smoking and tar rows of `frontDoor`, that
 expression denotes `frontDoorOf`. The formula reads the joint only through
 the margin of `S, T, C`, so the query `Factors` through that margin.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

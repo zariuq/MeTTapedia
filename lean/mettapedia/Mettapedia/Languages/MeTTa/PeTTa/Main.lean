@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution
-import Mettapedia.Languages.GuardedAtomRule.Services
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution
+public import Mettapedia.Languages.GuardedAtomRule.Services
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
 
 /-!
 # Running pinned and live-store Atom profiles
@@ -37,13 +39,16 @@ statuses. Input reading remains the original reader boundary. The driver
 performs native execution without receiving or replaying a submitted proof.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 open Mettapedia.Languages.MeTTa.PeTTa
 open Mettapedia.Languages.MeTTa.PeTTa.Eval
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def readProgram (paths : List String) : IO SpaceSemantics.Program := do
+def readProgram (paths : List String) : IO SpaceSemantics.Program := do
   let mut loaded : SpaceSemantics.Program := { equations := [], declarations := [] }
   for path in paths do
     match SpaceSemantics.readProgram (← IO.FS.readFile path) with
@@ -51,7 +56,7 @@ private def readProgram (paths : List String) : IO SpaceSemantics.Program := do
     | .error reason => throw (IO.userError s!"{path}: {reason}")
   return loaded
 
-private def readRequests (path : String) : IO (List Atom) := do
+def readRequests (path : String) : IO (List Atom) := do
   let mut requests := []
   for line in (← IO.FS.readFile path).splitOn "\n" do
     if line.trimAscii.toString.isEmpty then continue
@@ -61,13 +66,13 @@ private def readRequests (path : String) : IO (List Atom) := do
     | .error reason => throw (IO.userError s!"request: {reason}")
   return requests.reverse
 
-private def printAnswer (answer : Atom) : IO Unit :=
+def printAnswer (answer : Atom) : IO Unit :=
   match answer with
   | .grounded (.bool true) => IO.println "true"
   | .grounded (.bool false) => IO.println "false"
   | _ => IO.println answer
 
-private def runStream (program : SpaceSemantics.Program) (fuel : Nat)
+def runStream (program : SpaceSemantics.Program) (fuel : Nat)
     (requests : List Atom) : IO UInt32 := do
   let initial : Configuration := {
     state := Effects.loaded program
@@ -86,7 +91,7 @@ private def runStream (program : SpaceSemantics.Program) (fuel : Nat)
       IO.eprintln s!"exhausted: {repr configuration.control}"
       return 2
 
-private def runRequests (program : SpaceSemantics.Program) (fuel : Nat)
+def runRequests (program : SpaceSemantics.Program) (fuel : Nat)
     (requests : List Atom) : IO UInt32 := do
   let mut state := Effects.loaded program
   for request in requests do
@@ -103,7 +108,7 @@ private def runRequests (program : SpaceSemantics.Program) (fuel : Nat)
         return 2
   return 0
 
-private def runLiveRequests (program : SpaceSemantics.Program) (budgets : List Nat)
+def runLiveRequests (program : SpaceSemantics.Program) (budgets : List Nat)
     (requests : List Atom) : IO UInt32 := do
   let mut retained := ProgramReplay.snapshot []
     { state := Effects.loaded program, control := .returned [] }
@@ -123,23 +128,23 @@ private def runLiveRequests (program : SpaceSemantics.Program) (budgets : List N
         return 2
   return 0
 
-private def runAtomServices (requests : List Atom) : IO UInt32 := do
+def runAtomServices (requests : List Atom) : IO UInt32 := do
   for request in requests do
     printAnswer (Mettapedia.Languages.GuardedAtomRule.Services.Article.onAtom request)
   return 0
 
 
-private def readAuthored (path : String) : IO (Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation.Program Atom) := do
+def readAuthored (path : String) : IO (Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation.Program Atom) := do
   match Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution.Text.parse (← IO.FS.readFile path) with
   | .ok program => return program
   | .error reason => throw (IO.userError s!"{path}: {reason}")
 
-private def readProvidedModules (paths : List String) :
+def readProvidedModules (paths : List String) :
     IO Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval.AuthoredActivation.AtomCommands.ProvidedModules := do
   paths.mapM fun path => do
     return (.grounded (.string path), ← readAuthored path)
 
-private def printAuthoredObservation
+def printAuthoredObservation
     (observation : Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution.ProgramExecution.Observation) : IO Unit := do
   match observation.answer with
   | .values answers => for answer in answers do printAnswer answer
@@ -153,7 +158,7 @@ private def printAuthoredObservation
 /-- Drive the same retained source controller, printing new source I/O before
 new command answers at each actual transition. Budget chunks retain all
 cursors and state; they do not replay a completed command or output. -/
-private def authoredTicks
+def authoredTicks
     (settings : Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution.ProgramExecution.Settings) :
     Nat → Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution.ProgramExecution.Session → Nat → Nat →
       IO (Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution.ProgramExecution.Session × Nat × Nat)
@@ -167,7 +172,7 @@ private def authoredTicks
           for answer in next.observations.drop observed do printAuthoredObservation answer
           authoredTicks settings fuel next world.packet.output.length next.observations.length
 
-private def runAuthoredProgram (policy path : String) (budgets : List Nat)
+def runAuthoredProgram (policy path : String) (budgets : List Nat)
     (modules : List String) : IO UInt32 := do
   let activation ← match policy with
     | "pinned" => pure Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution.Search.ActivationPolicy.pinnedEntry

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingUniversal
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingUniversal
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
 /-!
 # Transport of selected binding function objects
@@ -10,6 +12,8 @@ binding models. Preservation of a selected function object requires the
 mapped evaluation to satisfy the exponential universal property at every
 stage of the new target. The new target need not have all exponentials.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

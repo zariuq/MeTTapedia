@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ExternalCallMachine
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExternalCallMachine
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 
 /-!
 # Constructive transition admission for the external-call machine
@@ -9,6 +11,9 @@ transitions.  They are parameterized by opaque programs, stores, labels, and
 values, so downstream compiler proofs do not unfold a generated program while
 proving generic matcher and premise plumbing.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExternalCallMachineTransitionAdmission
 

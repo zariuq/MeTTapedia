@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceRequestExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceRequestExecution
 
 /-!
 # Exact inference derivability through actual protected authority-system runs
@@ -9,6 +11,9 @@ extracts an existing source derivation. The acceptance relation mentions only
 physical occurrences, actual authority-system steps, and their equation model.
 No proof interpreter participates in runtime activation or acceptance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

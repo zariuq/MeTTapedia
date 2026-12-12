@@ -1,7 +1,9 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Counting is a semiring homomorphism from derivation bags
@@ -34,6 +36,8 @@ exact for *whether* an atom is derivable, and only loses *how many ways*.  That
 pair is the precise statement of what a set-valued backend does and does not
 implement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.AnnotatedHorn
 
@@ -148,7 +152,7 @@ theorem stepCount_mono (rules : List (DefiniteRule Atom))
 
 /-! ## What a set-valued backend loses -/
 
-private def twoWaysRule (atom : Atom) : DefiniteRule Atom :=
+def twoWaysRule (atom : Atom) : DefiniteRule Atom :=
   { body := [], head := atom }
 
 /-- **The support quotient forgets multiplicity.**  Two rules deriving one atom

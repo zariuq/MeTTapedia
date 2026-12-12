@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.Rules
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Languages.HOLLight.Rules
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # A basis-relative view of the original HOL Light inference interface
@@ -17,6 +19,9 @@ requires separate executed-machine results.
 Axioms and declaration-history extensions are not among these ten inference
 operations and are not classified by this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropNeutral
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropNeutral
 
 /-!
 Semantic Pi shape and component extraction. These theorems require actual
@@ -6,6 +8,8 @@ logical-relation evidence and semantic type equality. They do not promote
 arbitrary source TypeEq to semantic equality; that needs the still separate
 fundamental theorem. Fresh-variable reflection is derived in PropNeutral.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

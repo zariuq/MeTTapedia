@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Maude.Substitution
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.Maude.Substitution
+public import Mathlib.Data.List.Forall2
 
 /-! An independent rewriting-logic specification for M0. Axioms A are tied
 to the selected operator declaration; conditional equations E are distinct
 from rules R. Rule execution is modulo the symmetric equation theory, not a
 single oriented normalization step. Termination, confluence and coherence
 certificates are required separately for an executable realization. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

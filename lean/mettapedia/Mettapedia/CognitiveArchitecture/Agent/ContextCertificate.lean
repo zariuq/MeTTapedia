@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
 
 /-!
 # Context certificates
@@ -13,6 +15,8 @@ policy but does not select an action, a model, a context size, or a scheduling
 strategy.  Recoverable evidence remains outside the bounded view, following
 the dynamic weakest-sufficient-view construction in `OpenEndedContext`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

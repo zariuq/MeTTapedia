@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedTerms
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedTerms
 
 /-!
 # An occurs check on the packed acyclic term graph
@@ -8,6 +10,9 @@ Variables compare symbol words, constants contribute false,
 and compound terms take the disjunction of their child bits.
 The scan never expands a shared subgraph into a tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -146,12 +151,12 @@ theorem find_exact (symbols : Symbols σ) (arena : Arena) (v : σ.vars) (query :
 
 namespace Examples
 
-private def positive : Arena := ⟨#[⟨⟨0, 9⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 1⟩], #[0]⟩
+def positive : Arena := ⟨#[⟨⟨0, 9⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 1⟩], #[0]⟩
 
 theorem an_occurrence_in_a_child_is_seen : find 9 positive 1 = some true := by decide +kernel
 theorem an_unrelated_variable_is_absent : find 7 positive 1 = some false := by decide +kernel
 
-private def cyclic : Arena := ⟨#[⟨⟨2, 1⟩, 0, 1⟩], #[0]⟩
+def cyclic : Arena := ⟨#[⟨⟨2, 1⟩, 0, 1⟩], #[0]⟩
 
 theorem a_forward_link_is_not_a_negative_answer : find 9 cyclic 0 = none := by decide +kernel
 

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.TuringMachine.LanguageDef
-import Mettapedia.OSLF.MeTTaIL.UnaryNumeralMatching
-import Mettapedia.OSLF.Framework.RuleInstanceSteps
-import Mettapedia.GSLT.LanguageDef.UnaryNumeralSorting
-import Mettapedia.GSLT.LanguageDef.TypingInversion
+module
+
+public import Mettapedia.Languages.TuringMachine.LanguageDef
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumeralMatching
+public import Mettapedia.OSLF.Framework.RuleInstanceSteps
+public import Mettapedia.GSLT.LanguageDef.UnaryNumeralSorting
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
 
 /-!
 # The steps of a Turing machine, and their sorts
@@ -18,6 +20,9 @@ one typing, numerals of states and symbols are terms of their sorts, and the
 reduct of each shape is assembled from the sorted parts of its redex.  A term
 of any interface therefore reduces only to terms of that interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

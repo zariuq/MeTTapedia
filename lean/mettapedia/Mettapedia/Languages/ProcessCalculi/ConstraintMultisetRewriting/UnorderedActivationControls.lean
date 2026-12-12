@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedTensorProofs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderHornActivationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedTensorProofs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderHornActivationControls
 
 /-!
 # Computed occurrence order retains two fresh schema activation origins
@@ -9,6 +11,8 @@ Their independently indexed graph is ordered by Kahn's service; the resulting
 conventional tensor proof retains the two computed activation receipts and
 the complete physical residual boundary under one shared assignment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

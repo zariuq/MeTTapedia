@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CanonicalConditionalRuleFrames
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalConditionalRuleFrames
 
 /-!
 # Retaining the source of a relation-query premise
@@ -12,6 +14,9 @@ argument match, including their positions in the two ordered lists.
 Forgetting an event gives exactly an existing engine result. Distinct tuple
 positions are not identified even when they produce equal assignments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

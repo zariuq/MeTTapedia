@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
-import Mettapedia.GSLT.LanguageDef.CompositionCapabilitySelection
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptSubstitutionTransport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptGeneratorSubstitutionAction
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptSubstitutionFunctoriality
+module
+
+public import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
+public import Mettapedia.GSLT.LanguageDef.CompositionCapabilitySelection
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptSubstitutionTransport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptGeneratorSubstitutionAction
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptSubstitutionFunctoriality
 
 /-!
 # Capability selection of strict dependent-receipt substitution
@@ -23,6 +25,9 @@ An empty target-generator fibre supplies the refusing control.
 
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeDependentReceiptSubstitutionNIKSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

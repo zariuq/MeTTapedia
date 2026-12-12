@@ -1,7 +1,40 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeReconstructionRegressionObstructions
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeUniformAccelerationExample
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLocalExistence
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureMomentumClosure
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeReconstructionRegressionObstructions
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeUniformAccelerationExample
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLocalExistence
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureMomentumClosure
+
+import all Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeReconstructionRegressionObstructions
+import all Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeUniformAccelerationExample
+import all Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLocalExistence
+import all Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureMomentumClosure
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Local Momentum Regression Tests for Finite-Mode Reconstruction
@@ -411,3 +444,5 @@ end FiniteModeReconstructionRegression
 end NavierStokes
 end FluidDynamics
 end Mettapedia
+
+end

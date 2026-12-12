@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.OrbitNeutralityObstruction
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Computability.PNP.OrbitNeutralityObstruction
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # P vs NP crux: unresolved symmetric slices stay at chance
@@ -13,6 +15,8 @@ retained features are still involution-invariant remains exactly at chance under
 any involution-invariant weighting.  So such a repair only helps insofar as it
 proves the unresolved slice has negligible mass.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Correctness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Correctness
 
 /-!
 # Negative control for T0 and T1: a right side with an unbound variable
@@ -14,6 +16,8 @@ The module `tests/tcalc/modules/refused_unbound.module` of CeTTa: `next-any. |- 
 * T1 fails without range restriction: the semantics gives `n:next(a)` every term as a value
   (`derives_any`), while the closure holds no value row at all (`no_value_rows`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -79,8 +83,9 @@ theorem not_boundOk : ¬ BoundOk (module .nextAny).lhs.freeVars (module .nextAny
 theorem readRule_eq : (readRule .nextAny (module .nextAny)).map Prod.snd =
     [makeRule [demandRow (next x)] [valueRow (next x) w]] := rfl
 
-theorem reading_eq : reading module = {makeRule [demandRow (next x)] [valueRow (next x) w]} := by
+theorem reading_eq : (reading module).support = {makeRule [demandRow (next x)] [valueRow (next x) w]} := by
   ext rule
+  rw [Program.mem_support, mem_reading]
   constructor
   · rintro ⟨l, inside⟩
     cases l
@@ -115,7 +120,7 @@ theorem derives_any (t : T) : Derives module ↑rows (next a) t :=
 
 /-- No ground instance of the reading exists: its one rule is not `Propagates`. -/
 theorem no_match (m : SetStoreSyntax.GroundMatch (reading module)) : False := by
-  have member := (Set.ext_iff.mp reading_eq m.rule).mp m.member
+  have member := (Set.ext_iff.mp reading_eq m.rule).mp (Program.mem_support.mpr m.member)
   exact final_not_propagates (Set.mem_singleton_iff.mp member ▸ m.propagates)
 
 /-- **T1 fails without range restriction**: `n:next(a)` is demanded and has every value, but the

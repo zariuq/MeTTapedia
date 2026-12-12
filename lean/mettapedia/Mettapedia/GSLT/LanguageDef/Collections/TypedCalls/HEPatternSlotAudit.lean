@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPatternSlotControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPatternSlotControls
 
 /-! # Source pattern emission and slot provenance audit -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

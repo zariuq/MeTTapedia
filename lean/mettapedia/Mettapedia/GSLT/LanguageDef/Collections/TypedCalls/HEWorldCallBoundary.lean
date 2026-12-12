@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECallOffers
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEWorldCallModes
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECallOffers
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEWorldCallModes
 
 /-!
 # Stateful completion of HE call offers
@@ -9,6 +11,9 @@ invocation commits; exhaustion may run the tuple fallback before reporting
 the captured diagnostics. Only the complete batch is filtered and published;
 filtering a result has no effect on the reached world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

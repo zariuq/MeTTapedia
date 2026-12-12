@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
 
 /-!
 # Controls for the generic retained execution machine
@@ -11,6 +15,9 @@ construction. Initial emptiness leaves pending work and permits no absence
 claim.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.StructuralDescent.Scheduled.Controls
@@ -18,7 +25,7 @@ namespace Mettapedia.OSLF.MeTTaIL.StructuralDescent.Scheduled.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax GeneralPremise
 open StructuralDescent.Controls
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 def lambdaStart := begin lambdaEnvironment [] term nestedRedex
 

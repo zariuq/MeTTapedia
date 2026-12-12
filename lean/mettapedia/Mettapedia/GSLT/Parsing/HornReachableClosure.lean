@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornChildDiscovery
+module
+
+public import Mettapedia.GSLT.Parsing.HornChildDiscovery
 
 /-!
 # Constructive finite closure of root-reachable parser grammars
@@ -16,6 +18,8 @@ When the child relation is `HornChildDiscovery.semanticChildren`, the previous
 module proves that semantic recursive parser calls arise from the admitted
 Horn bodies and follow exactly these edges.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornReachableClosure
 

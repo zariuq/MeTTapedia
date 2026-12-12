@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingInduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingInduction
 
 /-!
 # Hosted profiles and the facts they publish
@@ -24,6 +26,8 @@ the decoding of the code of its formula (`Published.typed`).
 articles stay inside the read terms, compiled against the realizations, is a
 closed term of the package at the decoding of the code of its theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

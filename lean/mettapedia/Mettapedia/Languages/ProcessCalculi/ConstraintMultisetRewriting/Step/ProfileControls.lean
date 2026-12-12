@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectStore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectStore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
 
 /-! # General steps beyond the literal-store construction profile
 
@@ -8,6 +10,9 @@ syntax. Adding a genuine consistent constraint is a strict refinement.
 Both are ordinary steps. Restriction changes permission without deleting
 the preparation or changing its effect.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

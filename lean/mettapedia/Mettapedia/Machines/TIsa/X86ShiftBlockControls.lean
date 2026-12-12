@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86ShiftBlock
-import Mettapedia.Machines.TIsa.X86ShiftControls
+module
+
+public import Mettapedia.Machines.TIsa.X86ShiftBlock
+public import Mettapedia.Machines.TIsa.X86ShiftControls
 
 /-! In-place compilation uses the single encoded shift and retains explicit range refusals. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86ShiftBlock.Controls

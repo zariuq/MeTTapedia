@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticQualification
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticQualification
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapReadout
 
 /-!
 # Complete source images at common external carrier levels
@@ -11,6 +13,9 @@ the earned original evaluator readback. Arbitrary lifted family, section and
 substitution classes are lowered before selecting their actual syntactic
 representatives. No size restriction on the original model is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

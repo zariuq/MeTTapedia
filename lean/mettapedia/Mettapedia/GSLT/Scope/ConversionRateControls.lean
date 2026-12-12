@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Scope.MonoidalConversionRates
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.GSLT.Scope.MonoidalConversionRates
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Positive common measures and an actual three-edge obstruction
@@ -10,6 +12,8 @@ rate to two makes a closed walk yield eight and prevents every common measure
 and log potential. Reversible transport uses the inverse rate on a backward
 edge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

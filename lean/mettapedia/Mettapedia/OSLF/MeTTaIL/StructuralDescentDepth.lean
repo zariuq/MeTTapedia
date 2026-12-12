@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentExecution
 
 /-!
 # Readable depth of actual recursive firing certificates
@@ -8,6 +10,9 @@ binders. Provider rows, freshness checks, and equation administration do not
 create additional directed firings. Ordered history remains separate from
 this maximum-depth readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

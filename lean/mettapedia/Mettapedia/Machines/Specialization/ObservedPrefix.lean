@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Observations of an executed prefix
@@ -8,6 +10,8 @@ transition. The current state is not yet in the prefix. A recorder uses
 the machine's own step; it does not choose again or replay the prefix
 when a later policy asks what has been observed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

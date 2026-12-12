@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Universal
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.StepSpace
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Universal
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.StepSpace
 
 /-!
 # Universality from consensus objects, and from steps
@@ -41,6 +43,8 @@ an injective `enc`).
 * `Controls.claim_blocked`: a claim of a decided place does not fire (positive), a claim of an
   undecided place does (`Controls.claim_fires`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

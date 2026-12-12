@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.SourceRegionExtraction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.SourceRegionExtraction
 
 /-!
 # Indexed-query leaves for source-region inference
@@ -10,6 +12,8 @@ and prepares indexed factors. Generic source composition then follows authored
 wrappers and surrounding consumers. Unsupported bodies remain unsupported;
 they are never interpreted as empty queries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

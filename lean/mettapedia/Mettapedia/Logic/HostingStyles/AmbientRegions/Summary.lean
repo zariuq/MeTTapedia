@@ -1,7 +1,11 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.InRuns
-import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeadedHosting
-import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedScoped
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.Summary
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.InRuns
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeadedHosting
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedScoped
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.Summary
+
+@[expose] public section
 
 /-!
 # The ambient space with a run as a region, beside the ambient member and located atoms
@@ -373,3 +377,5 @@ theorem spaceStep_row :
 #print axioms located_headedIn_atom
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

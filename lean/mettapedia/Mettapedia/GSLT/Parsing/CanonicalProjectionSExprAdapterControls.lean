@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.CanonicalProjectionSExprAdapter
-import Mettapedia.GSLT.Parsing.NonemptySeparatorRefactoringControls
-import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodecControls
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalProjectionSExprAdapter
+public import Mettapedia.GSLT.Parsing.NonemptySeparatorRefactoringControls
+public import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodecControls
 
 /-!
 # Canonical projection adapter controls
@@ -11,6 +13,9 @@ extracted from the modern theory-quotation fixture. That fixture is not a byte
 reader for historical metta-venus syntax. No native LR, compiler or byte-escape
 claim is made here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

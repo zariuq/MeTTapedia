@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Kernel.Term
-import Mettapedia.Languages.MM0.Kernel.Typing
-import Mettapedia.Languages.MM0.MeTTa.Data.ListAccess
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Term
+public import Mettapedia.Languages.MM0.Kernel.Typing
+public import Mettapedia.Languages.MM0.MeTTa.Data.ListAccess
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # MM0 typed data in the native source carrier
@@ -10,6 +12,8 @@ The retained service uses native numeric atoms and constructor expressions.
 This representation is distinct from the string-literal carrier of the
 equation programs. The map below encodes data, not checking computations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

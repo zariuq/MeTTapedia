@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.Calculus
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
+module
+
+public import Mettapedia.Languages.MM0.Presentation.Calculus
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
 
 /-!
 # Submitted MM0 witnesses as certificates
@@ -21,6 +23,9 @@ programs. A uniform fuel for the computed leaves is the only annotation it adds.
 The kernel checks a witness for an expression exactly when, with enough fuel,
 the shared checker accepts its translation for the corresponding judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.ModuleReachability
-import Mettapedia.GSLT.Compilation.CompiledObjectRunnerControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleReachability
+public import Mettapedia.GSLT.Compilation.CompiledObjectRunnerControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 /-! # Admitting and running the retry process from its source file
 
@@ -8,6 +10,9 @@ The independent five-row presentation fixes the expected transitions.
 Only the enclosing theory's qualified display name is supplied by the
 module loader. The same compiled value answers all three queries.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.ModuleProgramControls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
@@ -18,9 +23,9 @@ section
 #module_file "../../../../../metta/gslt/examples/RetryProcess.module"
 end
 
-private def state : TypeExpr := .base "State"
+def state : TypeExpr := .base "State"
 def program := ModuleProgram.compileAt RetryProcess.library RetryProcess.module state []
-private def node (s : String) : Pattern := .apply s []
+def node (s : String) : Pattern := .apply s []
 
 theorem source_is_five_rows : RetryProcess.language.toOption =
     some {FiniteInference.RetryProcess.language with name := "RetryProcess.Machine"} := by decide +kernel

@@ -1,10 +1,27 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mathlib.Data.List.Nodup
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-! Source-bound admission contracts for the GSLT implementation of Megalodon.
 The four definition admission rows are checked as typed patterns. The observer
 also surveys every rule of a judgment returning Thy to account for mutations
 of the term declaration store. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -19,7 +36,7 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../../../metta/gslt/module/MegalodonKernel.module"
 end
 
-private def linearBlocks : Expr → Option (List Block)
+def linearBlocks : Expr → Option (List Block)
   | .extend none blocks => some blocks
   | .extend (some base) blocks => (linearBlocks base).map (· ++ blocks)
   | _ => none
@@ -49,7 +66,7 @@ def lawOf (r : RewriteRule) : Law := ⟨r.left,r.premises,r.right⟩
 
 inductive StoreKind | list | index deriving DecidableEq, Repr
 
-private def expected (k : StoreKind) (realizes : Bool) (vars : List Pattern) : Option Law := do
+def expected (k : StoreKind) (realizes : Bool) (vars : List Pattern) : Option Law := do
   let zero := unitP "nat.z"
   let empty := unitP "tps.nil"
   let yes := unitP "bool.t"
@@ -138,18 +155,18 @@ theorem all_theory_writers {r : RewriteRule} (inKernel : r ∈ rows) (writes : (
   List.all_eq_true.mp (congrArg Prod.snd writer_census) r (List.mem_filter.mpr ⟨inKernel,writes⟩)
 
 mutual
-  private def containsHead (name : String) : Pattern → Bool
+  def containsHead (name : String) : Pattern → Bool
     | .apply h xs => name == h || containsHeadList name xs
     | .lambda _ t | .multiLambda _ _ t => containsHead name t
     | .subst l r => containsHead name l || containsHead name r
     | .collection _ xs _ => containsHeadList name xs
     | _ => false
-  private def containsHeadList (name : String) : List Pattern → Bool
+  def containsHeadList (name : String) : List Pattern → Bool
     | [] => false
     | x :: xs => containsHead name x || containsHeadList name xs
 end
 
-private def callsPut : Premise → Bool
+def callsPut : Premise → Bool
   | .congruence lhs _ => head? lhs == some "tt.put"
   | _ => false
 
@@ -167,7 +184,7 @@ theorem list_realization_writers :
 /-- Both stores run the same reachability control. A named reference first
 tests its identity, then consults the visited set, then reads the entry from
 the same store. Only definition entries recurse into their bodies. -/
-private def reachProgram (store : StoreKind) : List Law := Id.run do
+def reachProgram (store : StoreKind) : List Law := Id.run do
   let (stem,env,lookup) := match store with
     | .list => ("tm.reaches.ds",varP "ds","ds.term")
     | .index => ("tm.reaches.tt",varP "tt","tt.get")
@@ -209,18 +226,18 @@ private def reachProgram (store : StoreKind) : List Law := Id.run do
     ⟨entry seen (unitP "te.absent"),[],miss⟩, ⟨entry seen (op "te.param" [a]),[],miss⟩,
     ⟨entry seen (op "te.def" [a,b]),[stepP (go seen b) r],r⟩]
 
-private def reachOutput : List Law :=
+def reachOutput : List Law :=
   [⟨op "reach.bool" [unitP "reach.hit"],[],unitP "bool.t"⟩,
    ⟨op "reach.bool" [op "reach.miss" [varP "seen"]],[],unitP "bool.f"⟩]
 
-private def isReach (r : RewriteRule) := (head? r.left).any fun s =>
+def isReach (r : RewriteRule) := (head? r.left).any fun s =>
     s == "reach.bool" || s.startsWith "tm.reaches.ds" || s.startsWith "tm.reaches.tt"
 
 theorem reachability_clauses :
     ((rows.filter isReach).map lawOf) = reachOutput ++ reachProgram .list ++ reachProgram .index := by
   decide +kernel
 
-private def alterReach (replace : Bool) (r : RewriteRule) : RewriteRule :=
+def alterReach (replace : Bool) (r : RewriteRule) : RewriteRule :=
   { r with premises := r.premises.filterMap fun premise => match premise with
     | .congruence (.apply h [env,_,b]) value =>
       if h == "tm.reaches.ds" || h == "tm.reaches.tt" then
@@ -248,7 +265,7 @@ def reachCall (k : StoreKind) := match k with
   | .list => op "tm.reaches.ds" [varP "ds",varP "n",varP "b"]
   | .index => op "tm.reaches.tt" [varP "tt",varP "n",varP "b"]
 
-private def realizationLabel (k : StoreKind) := match k with
+def realizationLabel (k : StoreKind) := match k with
   | .list => "ADMIT-DEF-REALIZE"
   | .index => "ADMIT-DEF-REALIZE-IDX"
 

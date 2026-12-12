@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldExpression
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldExpression
 
 /-!
 # State and temporary frames of reference-field reads
@@ -6,6 +8,9 @@ import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldExpression
 These laws retain the existing checked-reference operation and the actual
 emitted fresh names. They do not infer a loaded value's type from a pointer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

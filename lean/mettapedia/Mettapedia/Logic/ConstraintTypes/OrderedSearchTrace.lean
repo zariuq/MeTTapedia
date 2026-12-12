@@ -1,9 +1,13 @@
-import Mettapedia.Logic.ConstraintTypes.OrderedSearch
-import Mettapedia.Logic.ConstraintTypes.Execution
+module
+
+public import Mettapedia.Logic.ConstraintTypes.OrderedSearch
+public import Mettapedia.Logic.ConstraintTypes.Execution
 
 /-! Adequacy of the ordered word rules for the compositional trace
 operations. The source rules need not inspect an executable evaluator.
 The only parameter of the comparison is the contract for atomic actions. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,7 +17,7 @@ variable {Atom Frame Issue : Type}
 
 abbrev Search (Frame Issue : Type) := Trace Frame Issue Empty
 
-private def emit (frames : List Frame) (after : Search Frame Issue) : Search Frame Issue :=
+def emit (frames : List Frame) (after : Search Frame Issue) : Search Frame Issue :=
   match frames with
   | [] => after
   | first :: rest => .answer first (emit rest after)

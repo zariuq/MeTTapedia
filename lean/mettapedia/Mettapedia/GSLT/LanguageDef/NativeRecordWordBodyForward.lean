@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordWordFinish
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordWordFinish
 
 /-! Forward preservation for every defined branch of the word-iterator body. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

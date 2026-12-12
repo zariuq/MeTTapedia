@@ -1,6 +1,8 @@
-import Mathlib.Logic.Encodable.Basic
-import Mettapedia.GSLT.Logic.CircularPropositions
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
+module
+
+public import Mathlib.Logic.Encodable.Basic
+public import Mettapedia.GSLT.Logic.CircularPropositions
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
 
 /-!
 # Circular propositions as hypersets
@@ -32,6 +34,8 @@ proposition" is held, so the truth set has a non-well-founded member and is itse
 well-founded (`Controls.truthSet_not_wf`).  Groundedness is a property of evidence, not of
 the shape of what is true.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

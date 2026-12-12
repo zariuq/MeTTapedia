@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTypeInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTypeInterpretation
 
 /-!
 # Structural HOL interpretation in material simple-type codes
@@ -9,6 +11,8 @@ over actual members of the type code. The interpreter is independent of a
 Henkin decoding. A separate induction proves agreement when the base carriers
 and constants have the stated value comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

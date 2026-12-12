@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MacroExportStateful
+module
+
+public import Mettapedia.GSLT.LanguageDef.MacroExportStateful
 
 /-!
 # Where the export's evaluation order is unobservable
@@ -16,6 +18,8 @@ simple reads has, evaluated alone from the initial state, the value the
 left-to-right evaluation gives it. So every order a compiler may choose
 computes the same values with the same effects.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroExportOrder
 

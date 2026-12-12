@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+import all Batteries.Data.Except
 
 /-!
 # Token profiles: the lexical layer of a two-level reader, as data in a `.module`
@@ -21,6 +24,8 @@ A byte set `B` is `Range(lo, hi)`, `Points(b, …)`, `Union(B, …)` or `Minus(B
 lexical fault. Example: under Metamath's profile the bytes of `$( a $) $c x $.` give the tokens
 `$c`, `x`, `$.`. Negative example: `$( a $( b $)` is refused (`nestedCommentOpen`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -208,7 +213,7 @@ def tokenize (profile : Profile) (bytes : List Nat) : Except Fault (List (Nat ×
 
 /-! ## Controls -/
 
-private def demoProfile : Profile :=
+def demoProfile : Profile :=
   { start := "s", admissible := .range 33 126, separator := .points [32, 9, 10],
     classes := [("sym", .minus (.range 33 126) (.points [36]))],
     commentOpen := "$(", commentClose := "$)" }

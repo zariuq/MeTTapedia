@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
-import Mettapedia.OSLF.Syntax.EquationalQuotient
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
 
 /-!
 # Congruence of contextual metavariable instantiation
@@ -9,6 +11,8 @@ related instantiations. The dependency prefix and ambient suffix use one joined
 substitution, and every binding argument lifts the variable environment while
 weakening ambient values. These laws use the existing equation closure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

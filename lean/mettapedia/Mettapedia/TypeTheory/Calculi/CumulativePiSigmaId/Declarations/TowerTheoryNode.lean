@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TheoryGraphModels
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.CwfInhabitationInstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TheoryGraphModels
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.CwfInhabitationInstitution
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassing
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassing
 
 /-!
 # Persistent environments for the nonrecursive name-passing fragment
@@ -17,6 +19,8 @@ condition structural. The retained definition supports further fetches.
 The full recursive blue calculus and its locality discipline are separate
 from this nonrecursive fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

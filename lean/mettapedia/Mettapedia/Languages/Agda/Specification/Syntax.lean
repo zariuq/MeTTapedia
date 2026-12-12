@@ -1,4 +1,6 @@
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # The closed-level, application-only Agda spine fragment
@@ -26,6 +28,8 @@ The independent scope precedent is Cockx's Agda Core, `Syntax.agda` at commit
 Those are references for scope discipline, not an assertion that their larger
 languages or metatheorems have been represented here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.Specification
 

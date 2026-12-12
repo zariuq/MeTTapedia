@@ -1,4 +1,6 @@
-import Mettapedia.Languages.KIF.Parser
+module
+
+public import Mettapedia.Languages.KIF.Parser
 
 /-!
 # Source-layout audit for KIF nesting
@@ -11,6 +13,9 @@ It is a source-convention diagnostic, not a theorem that every KIF text must
 use this layout.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.KIF
@@ -20,7 +25,7 @@ structure NestingIssue where
   enclosingDepth : Nat
   deriving DecidableEq, Repr
 
-private def auditTokens : List Token → Nat → List NestingIssue → List NestingIssue
+def auditTokens : List Token → Nat → List NestingIssue → List NestingIssue
   | [], _, reversed => reversed.reverse
   | token :: rest, depth, reversed =>
       match token.kind with

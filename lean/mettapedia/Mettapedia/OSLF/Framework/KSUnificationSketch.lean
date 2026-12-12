@@ -1,13 +1,15 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.PLN.Evidence.PLN_KS_Bridge
-import KnuthSkilling.Core.HeytingBounds
-import KnuthSkilling.Core.TotalityImprecision
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+public import KnuthSkilling.Core.HeytingBounds
+public import KnuthSkilling.Core.TotalityImprecision
 
 /-!
 # OSLF × KS × WM Unification
@@ -24,6 +26,9 @@ Core unification theorems connecting three layers:
    from both
 
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.KSUnificationSketch
 
@@ -481,7 +486,7 @@ theorem nameIdentity_not_mem_rhoQuotePredicate :
   simp [nquoteMor, SortArrow.toPath, SortPath.comp] at hh
 
 /-- The real-valued indicator of a proposition. -/
-private noncomputable def truthIndicator (p : Prop) : ℝ :=
+noncomputable def truthIndicator (p : Prop) : ℝ :=
   by
     classical
     exact if p then 1 else 0

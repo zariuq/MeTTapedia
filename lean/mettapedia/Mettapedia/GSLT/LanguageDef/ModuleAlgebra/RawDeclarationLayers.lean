@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
-import Mettapedia.GSLT.LanguageDef.CettaWireEquality
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OriginView
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.CettaWireEquality
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OriginView
 
 /-!
 # Exact module-authored raw declaration layers
@@ -13,6 +15,8 @@ Its compositional GSLT is the established declaration-document construction,
 not a new primitive in LanguageDef. Two independently authored layers compose
 using the existing product authoring GSLT.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

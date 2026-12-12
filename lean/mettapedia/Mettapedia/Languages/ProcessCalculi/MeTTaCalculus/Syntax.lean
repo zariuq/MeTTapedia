@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RelationNames
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RelationNames
 
 /-!
 # MeTTa-Calculus Syntax and LanguageDef
@@ -15,6 +17,8 @@ This formalization follows the calculus specification in:
 especially the `COMM` and `REFL` rules in the "A symmetric reflective
 higher order concurrent calculus with backchaining" section.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 
@@ -71,7 +75,7 @@ def commSymRule : RewriteRule := {
   right := .collection .hashBag [.fvar "pOut", .fvar "qOut"] (some "rest")
 }
 
-private def reflRule : RewriteRule := {
+def reflRule : RewriteRule := {
   name := "Refl"
   typeContext := [("x", .base "Name"), ("p", .base "Proc"), ("pNext", .base "Proc")]
   premises := [.relationQuery relMettaStepNoReflect [.fvar "p", .fvar "pNext"]]
@@ -81,7 +85,7 @@ private def reflRule : RewriteRule := {
 
 /-- Parallel contextual closure is an authored semantic rule.  The bag
     representation by itself does not grant reduction beneath it. -/
-private def parCongRule : RewriteRule := {
+def parCongRule : RewriteRule := {
   name := "ParCong"
   typeContext := [("p", .base "Proc"), ("pNext", .base "Proc")]
   premises := [.congruence (.fvar "p") (.fvar "pNext")]

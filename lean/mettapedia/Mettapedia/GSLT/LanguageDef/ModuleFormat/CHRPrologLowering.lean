@@ -1,15 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSyntax
-import Mettapedia.Logic.Prolog.ReaderTerm
-import Mettapedia.Logic.LP.TermEquality
-import Mettapedia.Languages.CHR.Admission
-import Mettapedia.Languages.CHR.Instantiation
-import Mettapedia.Data.List.IndexAllocation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSyntax
+public import Mettapedia.Logic.Prolog.ReaderTerm
+public import Mettapedia.Logic.LP.TermEquality
+public import Mettapedia.Languages.CHR.Admission
+public import Mettapedia.Languages.CHR.Instantiation
+public import Mettapedia.Data.List.IndexAllocation
 
 /-! Interpret Prolog sentence data into ground CHR's independent IR. Rule
 sourceVariables have a local allocation; neither source names nor source terms
 execute as MeTTa code. Declarations, rules and explicit ground queries are
 separate source forms. Host Prolog clauses and arbitrary directives are not
 implicitly turned into CHR constraints or executed by the frontend. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

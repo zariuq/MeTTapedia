@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelInstancesSound
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Inversion
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelInstancesSound
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Inversion
+import all Init.Prelude
 
 /-!
 # One term with two instances of identity elimination
@@ -38,6 +41,9 @@ then a value of the pack of `U0`, which it is not. Every branch in which a type
 along the way is hereditarily total is refuted by the numbers, the lowest
 universe or the lowest type of identity elimination, none of which is.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

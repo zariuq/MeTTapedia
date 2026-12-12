@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalParameters
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalParameters
 
 /-!
 # Typed native modal headers read from the generated schema catalogue
@@ -9,6 +11,9 @@ Each entry keeps its original schema index and independently decoded authored
 program, focus and binder types. A focus beneath binders is exposed as an
 ordered function parameter, rather than a raw term in the ambient context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

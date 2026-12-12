@@ -1,7 +1,26 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingReturnSorts
-import Mettapedia.GSLT.Control.EvaluationObservationControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingReturnSorts
+public import Mettapedia.GSLT.Control.EvaluationObservationControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingReturnSorts
+public meta import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+public meta import Mettapedia.GSLT.Control.EvaluationObservationControls
+public meta import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
+-- decide_cbv evaluates the generated layout and register names (String.startsWith, Nat.repr and helpers are not exposed upstream)
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Slice
 
 /-! # Body sort, binder domain, and continuation in the actual value row -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls
 open Mettapedia.OSLF.MeTTaIL
@@ -14,19 +33,30 @@ open LanguageDef.WellSorted
 open SourceInventory
 open ValueDeclaration (row)
 
-private def domain := TypeExpr.base "Name"
-private def codomain := TypeExpr.base "Body"
-private def parameter := TermParam.abstractionNamed (some "bound") "contents" (.arrow domain codomain)
-private def closureCtor := constructorRow "Close" "Expr" [parameter]
-private def grammar : LanguageDef :=
+protected def domain := TypeExpr.base "Name"
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (domain)
+protected def codomain := TypeExpr.base "Body"
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (codomain)
+protected def parameter := TermParam.abstractionNamed (some "bound") "contents" (.arrow domain codomain)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (parameter)
+protected def closureCtor := constructorRow "Close" "Expr" [parameter]
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (closureCtor)
+protected def grammar : LanguageDef :=
   { name := "BindingValueExample", types := ["Name","Body","Expr"].map TypeDecl.plain,
     terms := [closureCtor,constructorRow "operand0" "Name" [],constructorRow "continuation" "Expr" []], equations := [], rewrites := [] }
-private def strategy : Spec := ⟨["Close"],[]⟩
-private def sig := rowPresentation grammar strategy
-private def n := layout grammar
-private def x := register n.forbidden 1 (argName 0)
-private def k := register n.forbidden 1 "continuation"
-private def name := n.stem ++ "Value_Close"
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (grammar)
+protected def strategy : Spec := ⟨["Close"],[]⟩
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (strategy)
+protected def sig := rowPresentation grammar strategy
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (sig)
+protected def n := layout grammar
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (n)
+protected def x := register n.forbidden 1 (argName 0)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (x)
+protected def k := register n.forbidden 1 "continuation"
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (k)
+protected def name := n.stem ++ "Value_Close"
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (name)
 
 private theorem checked : grammar.validate = [] := by decide_cbv
 
@@ -61,8 +91,10 @@ theorem wrong_continuation :
   have bad : domain ≠ .base ((layout grammar).kont "Expr") := by decide_cbv
   simpa only [closureCtor,constructorRow,n,bad,ite_false] using law
 
-private def noDemand : Spec := ⟨[],[]⟩
-private def demandBinder : Spec := ⟨[],[⟨"Close",[0]⟩]⟩
+protected def noDemand : Spec := ⟨[],[]⟩
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (noDemand)
+protected def demandBinder : Spec := ⟨[],[⟨"Close",[0]⟩]⟩
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts.Controls (demandBinder)
 
 theorem binder_cannot_be_demanded : ¬ BaseSlotsFor grammar demandBinder := by
   intro base

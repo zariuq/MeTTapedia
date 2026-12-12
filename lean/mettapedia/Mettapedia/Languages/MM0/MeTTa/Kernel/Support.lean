@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
-import Mettapedia.Languages.MM0.Presentation.SupportData
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
+public import Mettapedia.Languages.MM0.Presentation.SupportData
 
 /-!
 # Occurrence support computed by the retained MeTTa program
@@ -9,6 +11,9 @@ is MM0's independent bound-variable support judgment. Missing variables cause
 refusal; successful empty support is a distinct result. All paths below read
 the pinned source bodies and preserve the store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ def indicesValue (values : List Nat) : Atom := listValue (values.map natural)
 
 def resultValue (result : Option (List Nat)) : Atom := optionValue (result.map indicesValue)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 146)[145]'(by decide +kernel)
 
 private def binderEquation : SpaceSemantics.Equation :=
@@ -40,7 +45,7 @@ private def functionEquation : SpaceSemantics.Equation :=
 private def argumentEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 149)[148]'(by decide +kernel)
 
-private def environment (context : Context) (expression : Preterm) : Subst :=
+def environment (context : Context) (expression : Preterm) : Subst :=
   [("expression", Data.preterm expression), ("context", Data.context context)]
 
 private def binderEnvironment (entry : Option Kernel.Binder) (index : Nat) : Subst :=

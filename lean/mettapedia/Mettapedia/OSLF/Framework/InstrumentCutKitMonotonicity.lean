@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitTransitions
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitTransitions
 
 /-!
 # Instrument-set monotonicity for the actual supported IPO systems
@@ -9,6 +11,8 @@ Matched larger-kit firings along an old supported label recover their old
 permission and complete old target. Restricting the bisimulation family then
 proves the downward implication for every old label and interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

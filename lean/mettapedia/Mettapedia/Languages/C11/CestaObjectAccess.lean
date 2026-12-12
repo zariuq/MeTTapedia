@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ScopedLvalues
-import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodec
+module
+
+public import Mettapedia.Languages.C11.ScopedLvalues
+public import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodec
 
 /-!
 # Sorted C identifier data connected to object accesses
@@ -16,6 +18,9 @@ machine and implementation fidelity of the exported schema are separate
 obligations. Stores receive an already evaluated, admitted integer value;
 they do not erase evaluation of a C assignment's other operands.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

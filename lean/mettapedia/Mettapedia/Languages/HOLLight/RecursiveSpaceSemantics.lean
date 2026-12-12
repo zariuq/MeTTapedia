@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.RecursiveSpace
-import Mettapedia.Logic.HOL.Semantics.IndexedPolynomialPredicate
-import Mathlib.Data.Nat.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.TypeTheory.RecursiveSpace
+public import Mettapedia.Logic.HOL.Semantics.IndexedPolynomialPredicate
+public import Mathlib.Data.Nat.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Relational semantics of the HOL Light recursive-space construction
@@ -19,6 +21,8 @@ syntax in a full-function-space model. Reading a retained native declaration
 and proof history into that model remains a separate correspondence obligation.
 No executable decoder or native implementation refinement follows here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics

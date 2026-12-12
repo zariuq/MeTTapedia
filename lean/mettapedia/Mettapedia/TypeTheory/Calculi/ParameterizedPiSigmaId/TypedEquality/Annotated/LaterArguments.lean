@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RecursionEquations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.TelescopeAbstractions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RecursionEquations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.TelescopeAbstractions
 
 /-!
 # Definitions by structural recursion with later arguments on the left
@@ -48,6 +50,9 @@ body, and the written equation is the equation of `RecursionEquations.lean`
 a function declared with one later argument has no equation with two
 (`CTele.endAt_cons_nil`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

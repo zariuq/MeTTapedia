@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventAction
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventAction
 
 /-!
 # Selected execution receipts over the original authored binding language
@@ -8,6 +10,9 @@ change constructor semantics. The comparison below uses the earned original
 grammar equality to type actual substitutions and targets. The original
 constructor alphabet and complete operational receipt remain independent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

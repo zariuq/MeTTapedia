@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionBindingIso
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassification
+module
+
+public import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionBindingIso
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassification
 
 /-!
 # Isomorphism transport of the classifier's chosen structure
@@ -8,6 +10,9 @@ Chosen binding structure and event-projection pullbacks transport along
 natural isomorphisms of the actual classifier functors. No preservation
 law is imposed as an extra hypothesis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

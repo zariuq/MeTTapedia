@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayRenaming
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayRenaming
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
 
 /-!
 # Valid environments for the supplied context-formation tree
@@ -11,6 +13,8 @@ existing weakening operation. The variable-membership theorem therefore
 uses the actual executable lookupFormation result, not an independently
 chosen formation proof whose coherence has been assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

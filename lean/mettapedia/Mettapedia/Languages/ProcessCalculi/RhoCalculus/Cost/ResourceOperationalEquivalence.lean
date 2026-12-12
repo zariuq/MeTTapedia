@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoin
 
 /-!
 # Exact operational meaning of located resource events
@@ -9,6 +11,8 @@ transitions. The comparison retains the event's location, exact debit and
 residual configuration. Resource enablement supplies support for a scheduler;
 it does not specify priorities, rates or a complete candidate catalogue.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

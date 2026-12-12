@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramChoice
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramChoice
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
 
 /-!
 # Effects and suspension
@@ -40,6 +42,9 @@ resumption **takes the demand and reads the suspended continuation**.
 * **Control** (`replay_unbounded`): a resumption that only reads the demand replays it without
   bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # External Space adapter boundaries
@@ -15,6 +18,8 @@ equal counters from different peers do not establish a global snapshot.
 See also `Machines.SourceSnapshot` for captured versus reopened source reads.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Machines.ExternalSpaceAdapter
 
 /-! ## Content identity cannot replace occurrence identity -/
@@ -22,7 +27,8 @@ namespace Mettapedia.Machines.ExternalSpaceAdapter
 structure Occurrence where
   id : Nat
   content : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ExternalSpaceAdapter.Occurrence
 
 def contentSet (rows : List Occurrence) : List Nat :=
   (rows.map Occurrence.content).eraseDups
@@ -60,7 +66,8 @@ theorem occurrence_projection_separates_the_witness :
 
 inductive Revision where
   | before | after
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ExternalSpaceAdapter.Revision
 
 def leftPresent : Revision → Bool
   | .before => true
@@ -101,21 +108,24 @@ theorem unknown_revision_is_not_captured : admitsCaptured none = false := rfl
 
 inductive Terminal where
   | completed | aborted | failed
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ExternalSpaceAdapter.Terminal
 
 structure StreamState where
   received : Nat := 0
   connected : Bool := true
   cancelRequested : Bool := false
   terminal : Option Terminal := none
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ExternalSpaceAdapter.StreamState
 
 inductive Event where
   | rows (count : Nat)
   | socketClosed
   | requestCancel
   | terminal (result : Terminal)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ExternalSpaceAdapter.Event
 
 def step (state : StreamState) : Event → StreamState
   | .rows count => { state with received := state.received + count }

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.Megalodon.KernelExactAdmission
+module
+
+public import Mettapedia.Languages.Megalodon.KernelExactAdmission
 
 /-! Terminating evaluations of the indexed Megalodon definition-reachability guard.
 The judgment below gives the named, binary, seen and entry helpers their own
 configurations. For the set-union helper we compose its dispatch row with
 each possible return from `ns.union.ne`. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Megalodon.IndexedReachabilityGuard
 
@@ -330,12 +335,12 @@ theorem target_before_seen (tt : TermTrie) (t : Name) (s : NameSet) :
     Eval tt t (.go s (.named t)) .hit :=
   .named (nameEq_iff.mpr (by simp)) .equal
 
-private abbrev leaf : Name := .i .nil
-private abbrev unrelated : Name := .o .nil
-private abbrev aliases : TermTrie := .node (.defn .prop (.named leaf)) .z .nil .nil
-private abbrev sharedBody : Tm := .imp (.named .nil) (.lam .prop (.named .nil))
-private abbrev seenRoot := nsUnionFn .nil (nsSingleFn .nil)
-private abbrev seenBoth := nsUnionFn seenRoot (nsSingleFn leaf)
+abbrev leaf : Name := .i .nil
+abbrev unrelated : Name := .o .nil
+abbrev aliases : TermTrie := .node (.defn .prop (.named leaf)) .z .nil .nil
+abbrev sharedBody : Tm := .imp (.named .nil) (.lam .prop (.named .nil))
+abbrev seenRoot := nsUnionFn .nil (nsSingleFn .nil)
+abbrev seenBoth := nsUnionFn seenRoot (nsSingleFn leaf)
 
 /-- Two branches refer to the same definition. The first visits it and its
 absent leaf, and the second reuses the accumulated set under a binder. -/

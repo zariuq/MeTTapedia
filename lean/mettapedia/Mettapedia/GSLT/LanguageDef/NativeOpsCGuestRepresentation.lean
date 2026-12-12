@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestHeaderSnapshot
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestHeaderSnapshot
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

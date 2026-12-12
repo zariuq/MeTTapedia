@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RuntimePlumbing.SuccessPriority
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.RuntimePlumbing.SuccessPriority
+public import Mathlib.Tactic
 
 /-!
 # Weighted counting, including success-priority fallback
@@ -10,6 +12,8 @@ Its preferred readout is proved equal to counting the expanded boundary's
 success-priority replies. Keeping only the raw total is not sufficient.
 Fixed-width overflow and the native reply classifier are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

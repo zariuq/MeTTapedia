@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Occurs checks at a fresh activation frame
@@ -38,6 +40,8 @@ CeTTa's summary is `rhs_variable_bloom`, consulted by `bindings_bind_evidence`,
 so every write of a bound value, to a row or to a frame slot, adds that
 value's variables (`bind_preserves_covers`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -160,9 +164,9 @@ theorem bindAll_frame_preserves {frame : Var → Prop} :
 
 /-! ## The premise is necessary -/
 
-private def fixtureFrame : Var → Prop := fun y => y = "x"
+def fixtureFrame : Var → Prop := fun y => y = "x"
 
-private def cycleValue : Atom :=
+def cycleValue : Atom :=
   .expression [.symbol "h", .var "x"]
 
 /-- After the outer write `q := (h x)`, a value mentioning only `q` reaches
@@ -287,7 +291,7 @@ theorem bind_preserves_covers {summary : Var → Prop} {σ : Subst}
   · rw [bind_other σ t same] at bound
     exact cover y u bound
 
-private def publishedSlot : Atom := .expression [.symbol "h", .var "c"]
+def publishedSlot : Atom := .expression [.symbol "h", .var "c"]
 
 /-- A slot `a := (h c)` written without adding `c` to the summary: the
 summary misses `c` and the value `(w a)` does not mention it, yet `(w a)`

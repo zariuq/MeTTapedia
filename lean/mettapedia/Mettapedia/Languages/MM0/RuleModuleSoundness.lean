@@ -1,6 +1,13 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution
-import Mettapedia.Languages.MM0.RuleModuleBindings
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution
+public import Mettapedia.Languages.MM0.RuleModuleBindings
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution
+import all Mettapedia.Languages.MM0.RuleModuleBindings
+
+@[expose] public section
 
 /-!
 # Soundness of `MM0Kernel.module` (Phase A MMB Execution)
@@ -2765,15 +2772,15 @@ theorem kmVerify_strict_theorem_derives
 
 section Examples
 
-private def exSorts : List Mettapedia.Languages.MM0.Kernel.SortInfo :=
+def exSorts : List Mettapedia.Languages.MM0.Kernel.SortInfo :=
   [{ pure := false, strict := false, provable := true, free := false }]
 
-private def exBoundTy : ExprType := ⟨0, true, {0}⟩
+def exBoundTy : ExprType := ⟨0, true, {0}⟩
 
-private def exTables : Tables :=
+def exTables : Tables :=
   ⟨exSorts, [], [⟨[exBoundTy], [.ref 0]⟩]⟩
 
-private def exEntry : ThmEntry := ⟨[exBoundTy], [.ref 0]⟩
+def exEntry : ThmEntry := ⟨[exBoundTy], [.ref 0]⟩
 
 /-- Positive: `kmCheckAssertion` in strict mode accepts a proof citing axiom 0 (`[ref 0, ref 0, thm 0]`). -/
 theorem ex_strict_thm_accepted :
@@ -2792,7 +2799,7 @@ theorem ex_dv_violation_refused :
       thmArgsDisjoint [⟨0, true, {0}⟩, ⟨0, true, {1}⟩] [⟨0, true, {0}⟩, ⟨0, true, {0}⟩] = false := by
   decide
 
-private def exFileTables : Tables :=
+def exFileTables : Tables :=
   { sorts := [{ pure := false, strict := false, provable := true, free := false }]
     terms :=
       [ { sort := 0, args := [⟨0, true, {0}⟩, ⟨0, false, {0}⟩], ret := ⟨0, false, ∅⟩, value := none }
@@ -2802,13 +2809,13 @@ private def exFileTables : Tables :=
       [ { args := [⟨0, false, ∅⟩], unify := [.term 1, .ref 0] }
       , { args := [⟨0, false, ∅⟩], unify := [.term 1, .ref 0] } ] }
 
-private def exFilePreceding : List KStatement :=
+def exFilePreceding : List KStatement :=
   [ { kind := .sort, proof := [] }
   , { kind := .term, proof := [] }
   , { kind := .term, proof := [.dummy 0, .ref 1, .term 0] }
   , { kind := .axiomDecl, proof := [.ref 0, .term 1] } ]
 
-private def exFileTheorem : KStatement :=
+def exFileTheorem : KStatement :=
   { kind := .theoremDecl, proof := [.ref 0, .ref 0, .term 1, .thm 0] }
 
 /-- Positive whole-file example: invokes the closed `kmVerify_strict_theorem_derives` directly on
@@ -2832,3 +2839,5 @@ theorem ex_whole_file_strict_derives :
 end Examples
 
 end Mettapedia.Languages.MM0.RuleModuleSoundness
+
+end

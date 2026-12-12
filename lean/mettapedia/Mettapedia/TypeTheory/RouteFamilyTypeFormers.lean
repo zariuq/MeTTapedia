@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.ContextualTypeReindexing
-import Mettapedia.TypeTheory.ContextualIdentityTypes
-import Mettapedia.TypeTheory.ContextualSumComparison
-import Mettapedia.TypeTheory.RouteQuotientDependentRightAdjoint
+module
+
+public import Mettapedia.GSLT.Core.ContextualTypeReindexing
+public import Mettapedia.TypeTheory.ContextualIdentityTypes
+public import Mettapedia.TypeTheory.ContextualSumComparison
+public import Mettapedia.TypeTheory.RouteQuotientDependentRightAdjoint
 
 /-!
 # Dependent type formers for route families
@@ -16,6 +18,8 @@ pulled back from the extensional route quotient.
 This module keeps that boundary explicit.  It does not install a dependent
 product on arbitrary covariant route families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

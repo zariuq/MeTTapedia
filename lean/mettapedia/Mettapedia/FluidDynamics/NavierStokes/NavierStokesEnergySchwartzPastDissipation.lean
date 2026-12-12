@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzZeroRestartObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzZeroRestartObstruction
 
 /-!
 # Slice-Schwartz Past-Dissipation Ray
@@ -11,6 +13,8 @@ normalized-energy derivative.  Consequently, before that witness time the
 normalized kinetic energy is strictly decreasing along every nontrivial forward
 time interval.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.WaveTranslation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.WaveTranslation
 
 /-!
 # An observation is a trial with its outcome
@@ -11,6 +13,8 @@ outcomes. Without it the count exceeds the set count by the number of repeated
 publications. A policy that keeps one proposal per trial counts each
 observation once on every wave, whichever sibling it keeps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,9 +48,9 @@ theorem absorb_nodup (kept : List Observation) (observation : Observation)
     ((absorb kept observation).map (·.trial)).Nodup := by
   unfold absorb
   by_cases duplicate : kept.any (fun earlier => earlier.trial == observation.trial) = true
-  · rw [if_pos duplicate]
+  · rw [ite_eq_left duplicate]
     exact nodup
-  · rw [if_neg duplicate, List.map_append, List.map_singleton]
+  · rw [ite_eq_right duplicate, List.map_append, List.map_singleton]
     refine List.nodup_append.mpr ⟨nodup, List.nodup_singleton _, ?_⟩
     intro a inKept b inNew hab
     have hb : b = observation.trial := List.eq_of_mem_singleton inNew
@@ -96,7 +100,7 @@ theorem foldl_absorb_eq (observations kept : List Observation)
       intro marked
       obtain ⟨earlier, member, same⟩ := List.any_eq_true.mp marked
       exact headFresh (List.mem_map.mpr ⟨earlier, member, beq_iff_eq.mp same⟩)
-    rw [List.foldl_cons, absorb, if_neg notMarked]
+    rw [List.foldl_cons, absorb, ite_eq_right notMarked]
     have restNodup : (((kept ++ [observation]) ++ rest).map (·.trial)).Nodup := by
       rw [List.append_assoc, List.singleton_append]
       simpa [List.map_append, List.map_cons] using nodup
@@ -130,21 +134,21 @@ theorem count_length (observations : List Bool) :
     | true =>
       rw [List.length_cons, List.count_cons, List.count_cons,
         show (true == true) = true from rfl, show (true == false) = false from rfl,
-        if_pos rfl, if_neg Bool.false_ne_true]
+        ite_eq_left rfl, ite_eq_right Bool.false_ne_true]
       omega
     | false =>
       rw [List.length_cons, List.count_cons, List.count_cons,
         show (false == true) = false from rfl, show (false == false) = true from rfl,
-        if_neg Bool.false_ne_true, if_pos rfl]
+        ite_eq_right Bool.false_ne_true, ite_eq_left rfl]
       omega
 
 theorem absorb_length_le (kept : List Observation) (observation : Observation) :
     (absorb kept observation).length ≤ kept.length + 1 := by
   unfold absorb
   by_cases duplicate : kept.any (fun earlier => earlier.trial == observation.trial) = true
-  · rw [if_pos duplicate]
+  · rw [ite_eq_left duplicate]
     exact Nat.le_add_right _ _
-  · rw [if_neg duplicate, List.length_append, List.length_singleton]
+  · rw [ite_eq_right duplicate, List.length_append, List.length_singleton]
 
 theorem foldl_absorb_length_le (observations kept : List Observation) :
     (observations.foldl absorb kept).length ≤ kept.length + observations.length := by

@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationSideRetainedBalance
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationSideRetainedBalance
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

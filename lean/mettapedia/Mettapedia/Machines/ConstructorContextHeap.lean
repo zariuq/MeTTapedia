@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ConstructorContext
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.ConstructorContext
+public import Mathlib.Tactic
 
 /-!
 # Private constructor spines: filling, sealing and publication
@@ -17,6 +19,8 @@ invariant. Private updates preserve arbitrary observations whose reads avoid
 the changed cells. Collectors may inspect draft shape without consulting a
 summary; normal atom observers may not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

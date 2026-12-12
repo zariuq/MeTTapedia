@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCaptureCanary
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCaptureCanary
 
 /-!
 # The executable reflective model, presented as a binding signature
@@ -23,6 +25,8 @@ translated calculus, which is what it means for it not to be a function there.
 What this module is not: the migration.  The tree still runs on the named
 model; moving it is what retires the defect rather than measuring it.
 -/
+
+@[expose] public section
 
 
 namespace Mettapedia.OSLF.Binding

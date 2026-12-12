@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
-import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayPlan
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
+public import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayPlan
 
 /-!
 # Native preparation of a snapshot and its index
@@ -9,6 +11,9 @@ loaded by a copy. Its execution gives a new representation of the
 entire data array and the entire index at a disjoint destination.
 The result is still private; publication is a separate instruction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

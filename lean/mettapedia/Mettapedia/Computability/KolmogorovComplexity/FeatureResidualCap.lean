@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureConstrainedSearch
-import Mathlib.Algebra.Order.Floor.Semiring
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureConstrainedSearch
+public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
 # Finite residual caps and real compression factors
@@ -8,6 +10,8 @@ A real compression factor is a mathematical observation, not an executable
 comparison oracle. Its constraint on natural residual lengths is exactly a
 finite natural cap. Algorithms receive that cap as explicit data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

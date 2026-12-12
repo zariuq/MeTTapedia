@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDProductExactCNFBridge
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDProductExactCNFBridge
 
 /-!
 # PNP v13: bijective CNF realization of Appendix D product witnesses
@@ -12,6 +14,8 @@ is exactly single-message constancy for valid product witnesses.  Adding
 round-trip bijectivity does not create that constancy; it only prevents blaming
 the compiler for losing witnesses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

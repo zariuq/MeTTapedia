@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCGeneratedProfileQualification
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCGeneratedProfileQualification
 
 /-!
 # Source-level adequacy boundary for the native M0GC replay loop
@@ -18,6 +20,9 @@ explicitly non-endgame mechanisms.  Later optimized implementations must
 replace them behind the same decoding, chronology, and source-derivation
 obligations rather than inheriting their layout accidentally.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

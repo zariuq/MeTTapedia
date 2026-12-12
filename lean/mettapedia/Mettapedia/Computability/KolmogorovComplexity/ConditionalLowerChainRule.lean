@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalOutputSemimeasure
-import Mettapedia.Computability.KolmogorovComplexity.SaturatedKraftChaitin
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalOutputSemimeasure
+public import Mettapedia.Computability.KolmogorovComplexity.SaturatedKraftChaitin
 
 /-!
 # Effective lower conditional chain rule
@@ -19,6 +21,8 @@ The first three stages are completed below.  They isolate the inner coding
 machine and its exact additive constant before the outer Kraft--Chaitin
 allocation is introduced.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Conversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Conversion
 
 /-!
 # Constructing typed code and its extensionality boundary
@@ -13,6 +15,8 @@ language that keeps code and ordinary values distinct. These results concern
 the simple function fragment; they do not certify an external evaluator or a
 full dependent staged calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

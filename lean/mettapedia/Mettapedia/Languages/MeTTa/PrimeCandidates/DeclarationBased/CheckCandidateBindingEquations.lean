@@ -1,4 +1,44 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices
+
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Executable source-faithful authored binding-equation requests
@@ -18,7 +58,7 @@ namespace Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CheckCandi
 open Mettapedia.OSLF.Binding.WireCodec
 open AuthoredBindingEquationServices
 
-private def checkFile (profileFile requestFile : System.FilePath)
+def checkFile (profileFile requestFile : System.FilePath)
     (replyFile : Option System.FilePath) : IO UInt32 := do
   match Binary.Text.parse (← IO.FS.readFile profileFile) with
   | none => IO.eprintln "invalid profile alphabet"; return 2
@@ -49,3 +89,5 @@ end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CheckCandidateBi
 
 def main (arguments : List String) : IO UInt32 :=
   Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CheckCandidateBindingEquations.run arguments
+
+end

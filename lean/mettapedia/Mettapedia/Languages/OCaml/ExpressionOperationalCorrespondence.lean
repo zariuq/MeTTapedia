@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.TreeEvaluationEquivalence
-import Mettapedia.Languages.OCaml.ExpressionAssemblyCorrectness
+module
+
+public import Mettapedia.Languages.OCaml.TreeEvaluationEquivalence
+public import Mettapedia.Languages.OCaml.ExpressionAssemblyCorrectness
 
 /-! Two-sided finite operational correspondence for the actual assembler.
 Closure results are related by body readings and captures. Literal and fault
 observations agree exactly, independent of internal code addresses. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

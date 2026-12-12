@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationSpecification
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationSpecification
 
 /-!
 # Admission and continuation consumers of scoped execution views
@@ -17,6 +19,9 @@ but an absent answer need not be absent from the whole execution.
 These are separate consumers and views of the same scoped computations, not
 one globally sufficient observer or a choice of final evaluation strategy.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

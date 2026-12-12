@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusLevels
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusLevels
 
 /-!
 # The two rules on `v` tried in order: the delimited strategy
@@ -62,6 +64,9 @@ the earlier audit (`ordered_inst_step`, `ordered_fallback_step`).
   (`frozenCorrected_separates_max_one_var`) and joins the pair of D2
   (`frozenCorrected_joins_add_pair`), as the explicit substitution does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

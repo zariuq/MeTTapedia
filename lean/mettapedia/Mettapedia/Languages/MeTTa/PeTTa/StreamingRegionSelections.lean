@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegions
-import Mettapedia.Data.List.FirstSelectionInvariant
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegions
+public import Mettapedia.Data.List.FirstSelectionInvariant
 
 /-!
 # Exact marker selection and collection association
@@ -8,6 +10,8 @@ First-demand cuts reach the marker named by the saved frame. Updating an
 answer bank retains that marker's identity, original bindings and exact
 caller. Untouched older jobs keep their links to later markers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

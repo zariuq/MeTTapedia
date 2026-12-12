@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionExactObstructions
+module
+
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionExactObstructions
 /-!
 # P vs NP crux: clocked-payload bridge obstructions
 
 Clocked finite-learning payload obstruction corollaries, reduced back to the exact-visible bridge obstruction layer where appropriate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

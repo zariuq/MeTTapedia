@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ObservedVariety
-import Mettapedia.GSLT.Core.LooseRelationEquipment
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
 
 /-!
 # Relational coordination in a world of views
@@ -21,6 +23,8 @@ Reference:
 - V. Veitas and D. Weinbaum, *A World of Views: A World of Interacting
   Post-human Intelligences* (2014), arXiv:1410.6915.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

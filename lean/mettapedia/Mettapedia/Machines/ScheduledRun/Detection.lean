@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScheduledRun.Monitor
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mettapedia.Machines.ScheduledRun.Monitor
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Eventual detection by the period-reset prefix procedure
@@ -10,6 +12,8 @@ stops growing. The record is complete for visits after that stable epoch;
 pigeonhole on state/phase configurations forces a report. Neither fairness
 nor an assumed eventual loop is an input to this argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

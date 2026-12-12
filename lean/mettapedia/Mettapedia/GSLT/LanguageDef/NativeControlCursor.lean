@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
-import Mettapedia.Machines.Cursor.Fold
-import Mettapedia.Machines.Cursor.Relational
-import Mettapedia.Machines.Cursor.ClientMap
-import Mettapedia.OSLF.Syntax.RewriteEventHistoryForward
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
+public import Mettapedia.Machines.Cursor.Fold
+public import Mettapedia.Machines.Cursor.Relational
+public import Mettapedia.Machines.Cursor.ClientMap
+public import Mettapedia.OSLF.Syntax.RewriteEventHistoryForward
 
 /-!
 # Host answer controls as providers of the common cursor protocol
@@ -21,6 +23,9 @@ not runtime instructions or wall time. This internal polling protocol does not
 model handle allocation, affine ownership, disposal, faults, or exceptions.
 Those are additional interface obligations, not implied by the adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofPrenexNormalizationLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationSemanticAgreement
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalPipelineAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofPrenexNormalizationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationSemanticAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalPipelineAgreement
 
 /-!
 # Exact authored FOF clausification pipeline
@@ -17,6 +19,9 @@ The input here is canonical closed NNF.  Official TPTP syntax, role changes,
 formula identities, and provenance belong to the surrounding document-level
 transformation and are not invented by this formula-level pipeline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

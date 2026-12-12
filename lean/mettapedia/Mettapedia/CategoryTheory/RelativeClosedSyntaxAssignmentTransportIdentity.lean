@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransport
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransport
 
 /-!
 # Identity coherence of weak assignment transport
@@ -8,6 +10,9 @@ complete primitive arrows. The actual parser calibration proves that its
 constructor normalization recovers the supplied assignment. The resulting
 comparison is the identity on the entire interpreted category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -27,7 +32,7 @@ variable {D : Type w} [Category.{k} D]
 variable [CartesianMonoidalCategory D] [MonoidalClosed D] [HasFiniteLimits D]
 variable (meanings : Assignment C symbols D) (realization : Realization signature meanings)
 
-private instance identity_closed : MonoidalClosedFunctor (𝟭 D) where
+instance identity_closed : MonoidalClosedFunctor (𝟭 D) where
   comparison_iso argument := by
     suffices ∀ result : D, IsIso ((expComparison (𝟭 D) argument).natTrans.app result) from
       NatIso.isIso_of_isIso_app _

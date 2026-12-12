@@ -1,7 +1,9 @@
-import Mettapedia.Coalgebra.InitialFinal.QPFMeet
-import Mettapedia.Coalgebra.StreamFinality
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Poly.CollectionLanguage
+module
+
+public import Mettapedia.Coalgebra.InitialFinal.QPFMeet
+public import Mettapedia.Coalgebra.StreamFinality
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Poly.CollectionLanguage
 
 /-!
 # Streams, lists, and finite collections
@@ -21,6 +23,8 @@ For the multiset and finite-set quotients of the list polynomial, the meeting
 map of a uniform quotient embeds the initial algebra into the final coalgebra,
 and its image is the accessible part.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

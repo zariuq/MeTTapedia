@@ -1,7 +1,10 @@
-import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic
 
 /-!
 # Fisher geometry of precision-weighted predictive coding
@@ -17,6 +20,8 @@ The second half records the approximation ladder and proves a relative-metric
 perturbation bound for natural directions.  No nonlinear network is identified
 with its local Gaussian model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 
@@ -155,7 +160,8 @@ inductive FisherApproximationLevel
   | activationOnly
   | diagonal
   | scalarPrecision
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.FisherApproximationLevel
 
 /-- A numerical rank used only to state the strict refinement order; it makes
 no claim about the error of a particular estimator. -/

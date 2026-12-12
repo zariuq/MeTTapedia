@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Optional recording of admitted store runs
@@ -9,6 +11,8 @@ receipt list. Their state observations agree; receipt-sensitive observations
 need not. The result does not erase a record that an evaluator consults to
 choose its next step, nor does it certify native storage or machine code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

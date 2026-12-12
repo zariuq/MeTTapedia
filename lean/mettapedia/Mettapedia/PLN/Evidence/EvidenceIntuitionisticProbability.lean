@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Evidence.EvidenceKSBridge
-import KnuthSkilling.Core.Basic
-import Mathlib.Data.ENNReal.Inv
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.EvidenceKSBridge
+public import KnuthSkilling.Core.Basic
+public import Mathlib.Data.ENNReal.Inv
 
 /-!
 # Intuitionistic Probability on BinaryEvidence
@@ -23,6 +25,8 @@ K&S at Heyting level:   P(¬A) ≤ 1 - P(A)         (inequality - less precise!)
 
 PLN's 2D BinaryEvidence keeps BOTH (n⁺, n⁻), avoiding the precision loss.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.EvidenceIntuitionisticProbability
 

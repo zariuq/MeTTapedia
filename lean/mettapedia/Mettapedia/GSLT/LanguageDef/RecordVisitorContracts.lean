@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Development laws for Cesta record-visitor contracts
@@ -8,6 +10,8 @@ nominal owner-role compatibility and visitor access. Native policy behavior,
 C declaration projection, generated C execution and collector root discovery
 remain separate boundaries. Cesta never loads this development module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RecordVisitors
 
@@ -145,12 +149,12 @@ theorem admitted_reference_owner {e : Environment} {r : Record}
   obtain ⟨f, member, same, valid⟩ := admitted_field_coverage accepted declared
   exact ⟨f, member, same, checkField_owner valid reference⟩
 
-private def atoms : Policy := ⟨"move", "atoms", true, true, false,
+def atoms : Policy := ⟨"move", "atoms", true, true, false,
   "Native relocation preserves sharing and obeys the declared owner role."⟩
-private def environment : Environment := ⟨["atoms", "episode"], [atoms]⟩
-private def left : Field := ⟨"left", .borrow, "atoms", false, some "move", false, false⟩
-private def right : Field := { left with name := "right" }
-private def pair : Record := ⟨[⟨"left",true⟩, ⟨"right",true⟩], [left,right], true⟩
+def environment : Environment := ⟨["atoms", "episode"], [atoms]⟩
+def left : Field := ⟨"left", .borrow, "atoms", false, some "move", false, false⟩
+def right : Field := { left with name := "right" }
+def pair : Record := ⟨[⟨"left",true⟩, ⟨"right",true⟩], [left,right], true⟩
 
 theorem shared_borrows_admitted : checkRecord environment pair = true := by decide
 theorem missing_field_refused : checkRecord environment { pair with fields := [left] } = false := by decide

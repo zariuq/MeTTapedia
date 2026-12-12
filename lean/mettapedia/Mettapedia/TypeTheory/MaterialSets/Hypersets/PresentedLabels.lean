@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
 
 /-!
 # Labelled decoration from small presentations
@@ -12,6 +14,8 @@ The graphs of labels are supplied data. The construction and its uniqueness
 proof use no selection of quotient representatives. Nodes and labels lie in
 `Type u`; their material readings lie in `HSet.{u} : Type (u + 1)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

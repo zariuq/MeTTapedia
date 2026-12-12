@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CertificateSchemaInstantiation
-import Mettapedia.Languages.HOLLight.InferenceCompiler
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateSchemaInstantiation
+public import Mettapedia.Languages.HOLLight.InferenceCompiler
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Executed local source-rule instantiation for the direct HOL compiler
@@ -18,6 +23,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Languages.HOLLight.RuleInstantiationExecution
+
+open scoped Mettapedia.Tools.IdentityHandoff
 open Turing Polynomial
 open Mettapedia.Computability Mettapedia.Computability.WordTemplateMachine
 open Mettapedia.OSLF.Binding.WireCodec Mettapedia.OSLF.Binding.WireCodec.Binary
@@ -54,10 +61,7 @@ noncomputable def testedOutputs (definition : CalculusLanguageDef) (ruleInstance
   rw [saved_project] at projected
   have joined := StackMachineComposition.outputs (savedMachine definition) (WordHomomorphismMachine.machine project)
     (Equiv.refl (Alphabet ⊕ Bool)) (inputWire ruleInstance) (savedOutput definition ruleInstance)
-    (testedWire definition ruleInstance) _ _ (savedOutputs definition ruleInstance) (by
-      change TM2OutputsInTime (WordHomomorphismMachine.machine project)
-        ((savedOutput definition ruleInstance).map id) _ _
-      simpa only [List.map_id] using projected)
+    (testedWire definition ruleInstance) _ _ (savedOutputs definition ruleInstance) (identity_handoff% (projected))
   apply WordEqualityMachine.within joined
   have linear : (inputWire ruleInstance).length + 1 ≤ ((inputWire ruleInstance).length + 1)^2 :=
     le_self_pow (by omega) (by decide)
@@ -124,9 +128,7 @@ noncomputable def guardedWholeOutputs (definition : CalculusLanguageDef) (ruleIn
       (coefficient definition * ((inputWire ruleInstance).length + 1)^2) := by
   have joined := StackMachineComposition.outputs (testedMachine definition) (guardedMachine definition)
     (Equiv.refl Alphabet) (inputWire ruleInstance) (testedWire definition ruleInstance)
-    (guardedOutput definition ruleInstance) _ _ (testedOutputs definition ruleInstance) (by
-      change TM2OutputsInTime (guardedMachine definition) ((testedWire definition ruleInstance).map id) _ _
-      simpa only [List.map_id] using guardedOutputs definition ruleInstance)
+    (guardedOutput definition ruleInstance) _ _ (testedOutputs definition ruleInstance) (identity_handoff% (guardedOutputs definition ruleInstance))
   apply WordEqualityMachine.within joined
   have linear : (inputWire ruleInstance).length + 1 ≤ ((inputWire ruleInstance).length + 1)^2 :=
     le_self_pow (by omega) (by decide)

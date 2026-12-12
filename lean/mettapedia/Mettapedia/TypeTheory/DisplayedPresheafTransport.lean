@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.Equivalence
-import Mettapedia.TypeTheory.CwfTermJointObservation
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.Equivalence
+public import Mettapedia.TypeTheory.CwfTermJointObservation
 
 /-!
 # Transport of displayed families along contextual equivalence
@@ -17,6 +19,8 @@ their substitution action.  The construction does not by itself transport
 context comprehension, dependent products, dependent sums, identity
 elimination, conversion, or operational effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternCells
-import Mettapedia.Languages.MeTTa.PeTTa.PatternUnifierByCells
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternCells
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternUnifierByCells
 
 /-! # What two original cell-unification attempts have in common
 Two clauses matching a fixed cell word is stronger than both clauses
 being possible on one open call: an open caller can bind differently
 in the two original alternatives. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage.Cells
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Stream
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Backend
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Stream
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Backend
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

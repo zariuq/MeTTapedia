@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureExpanded
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureExpanded
 
 /-!
 # Closure of the cumulative round: R99's committed decomposition
@@ -16,6 +18,9 @@ have such reducts too (`underParts_reducts`), whatever the reducts of the codes 
 among themselves (R116's `underParts_internal`), so the replacement keeps the permuted class
 (`PermutedMiller.splice_underReducts`, `weighedParts_keeps`, `underWeighed_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.DependentFibre
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.DependentFibre
 
 /-!
 # Postponing fragments of the tree's driver: decided, or stuck only where no principal answer exists
@@ -30,6 +32,9 @@ What this module does not do is the progress lemma by shape itself: that the rou
 class kept by their rules, are stuck only where no principal answer exists. That lemma replaces the hypotheses
 `uncovered` and `firing` of the conditional decisions, which ask for no stuck store at all.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

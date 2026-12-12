@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMaps
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMaps
+import all Init.Prelude
 
 /-!
 # Intrinsic proof-relevant List relator
@@ -15,6 +18,9 @@ without identifying relational evidence with Boolean support.  A semantic-CwF
 interpretation of raw the cumulative Π/Σ/Id profile syntax is not constructed here, so this module does
 not yet identify the intrinsic declaration with that target by model adequacy.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

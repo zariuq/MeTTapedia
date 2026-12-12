@@ -1,11 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientCwf
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualQuotient
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedQuotientControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionFibres
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedFibreControls
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientCwf
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualQuotient
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedQuotientControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionFibres
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedFibreControls
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-! # Concrete controls for comprehension over formed conversion classes -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

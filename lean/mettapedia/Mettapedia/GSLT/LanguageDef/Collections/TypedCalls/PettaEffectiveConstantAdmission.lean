@@ -1,5 +1,88 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaConstantRowResidual
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypeQueryReplies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaConstantRowResidual
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaConstantRowResidual
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypeQueryReplies
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypeQueryReplies
+import all Batteries.Data.Except
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ConstantInstances
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContractRowIsolation
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+import all Mettapedia.Logic.LP.ConjunctiveUnification
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedTypeRelation
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeRows
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TwoWayTypedVersions
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationSolver
+import all Mettapedia.Logic.LP.StandardizeApart
+import all Mettapedia.Logic.LP.TotalUnification
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundUninterpretedVersions
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRelation
+import all Mettapedia.Languages.MeTTa.HE.Space
+import all Mettapedia.Logic.LP.Core
+import all Mettapedia.Logic.LP.MMMeasure
+import all Mettapedia.Logic.LP.UnificationComplete
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedAliasControls
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCertificates
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+import all Mettapedia.Languages.MeTTa.HE.Matching
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.Logic.LP.Unification
+import all Mettapedia.Logic.LP.UnificationMGU
+import all Mettapedia.OSLF.MeTTaIL.DecimalNames
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ContractBindingFacts
+import all Mettapedia.GSLT.LanguageDef.Collections.Presentations
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseSource
+import all Mettapedia.Languages.MeTTa.HE.SimpleMatch
+import all Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+import all Mettapedia.Logic.LP.Substitution
+import all Mettapedia.Machines.ReadOnlyQuery
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameCertificate
+import all Mettapedia.GSLT.LanguageDef.Collections.Layouts
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedQueryAdmission
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.OnceQuerySource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseSelection
+import all Mettapedia.Languages.MeTTa.HE.EqualityClosure
+import all Mettapedia.Languages.MeTTa.HE.ListManifestation
+import all Mettapedia.Languages.MeTTa.HE.Types
+import all Mettapedia.Algebra.Collections.Ornaments
+import all Mettapedia.Coalgebra.CoherentPrefixTower
+import all Mettapedia.Logic.ArrayInvariants.UpdateTrace
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameSourceAdmission
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.GSLT.LanguageDef.Collections.CoreList.Contract
+import all Mettapedia.Languages.MeTTa.OSLFCore.Bindings
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.ConstantQuerySource
+import all Mettapedia.Languages.MeTTa.PeTTa.DestinationProtectedSlots
+import all Mettapedia.Languages.MeTTa.PeTTa.Effects
+import all Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+import all Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+import all Mettapedia.Coalgebra.StreamFinality
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CapturedUninterpretedRegions
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameEffects
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.Answers
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.FirstQueryCursor
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.OncePrimitiveSource
+import all Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
+import all Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
+import all Mettapedia.GSLT.LanguageDef.FiniteGraphCompletionCacheCompilation
+import all Mettapedia.Algebra.WorkSpan
+import all Mettapedia.Algorithms.WellFoundedServices.MeasuredLoop
+import all Mettapedia.Coalgebra.FiniteViewSystem
+import all Mettapedia.Machines.ResumableRegion
 
 /-!
 # Effective query evidence for constant-parameter admission
@@ -11,6 +94,9 @@ source query and recovers the exact guard derivation for named source leaves.
 The source/native value codec and intrinsic registry remain separate ports;
 in particular an internal C truth symbol denotes a grounded source value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

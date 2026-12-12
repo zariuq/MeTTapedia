@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitutionComposition
-import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
-import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitutionComposition
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
+public import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
 
 /-!
 # Occurrence-indexed support for hereditary rho Cost normalization
@@ -17,6 +19,9 @@ The support of a semantic atom is the greatest suffix common to all of its
 occurrence contexts.  Merely choosing an arbitrary common suffix is too weak:
 it can discard binders on which the atom depends.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -266,18 +271,18 @@ end OccurrenceClassSupport
 
 /-- Two semantic classes, each with two positional occurrences and a distinct
 nonempty greatest common suffix. -/
-private def twoClassAvailable : Bool × Bool → List Bool
+def twoClassAvailable : Bool × Bool → List Bool
   | (false, false) => [false, true]
   | (false, true) => [true]
   | (true, false) => [true, false]
   | (true, true) => [false]
 
-private theorem twoClass_surjective :
+theorem twoClass_surjective :
     Function.Surjective (Prod.fst : Bool × Bool → Bool) := by
   intro semanticClass
   exact ⟨(semanticClass, false), rfl⟩
 
-private noncomputable def twoClassSupport :
+noncomputable def twoClassSupport :
     OccurrenceClassSupport (Item := Bool)
       (Prod.fst : Bool × Bool → Bool) :=
   OccurrenceClassSupport.ofSurjective twoClassAvailable twoClass_surjective
@@ -331,7 +336,7 @@ theorem twoClassSupport_retains_distinct_greatestSuffixes :
 
 /-- Two occurrence contexts sharing a nonempty tail.  The second occurrence
 is exactly that tail, so it witnesses maximality directly. -/
-private def suffixCanaryAvailable {Item : Type} (head tail : Item) :
+def suffixCanaryAvailable {Item : Type} (head tail : Item) :
     Bool → List Item
   | false => [head, tail]
   | true => [tail]
@@ -2189,7 +2194,7 @@ end
 
 /-! ### Carrier-erasure canary -/
 
-private def planOccurrenceAvailabilityCanary (source : CIGSLT)
+def planOccurrenceAvailabilityCanary (source : CIGSLT)
     (available : List TypeExpr) : CostStaticPlanDecoration source :=
   .mk [] [] available .hole (.fvar "target") (.base "Canary") []
     (.fvar "source")

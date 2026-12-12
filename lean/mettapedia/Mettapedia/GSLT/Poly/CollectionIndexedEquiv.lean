@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Poly.CollectionIndexed
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.GSLT.Poly.CollectionIndexed
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Closed object patterns as indexed trees
@@ -11,6 +13,9 @@ polynomial. `vec` parameters contribute no quotient. Bags and sets are then
 quotiented by the tree congruence: permutation of one bag or set parameter,
 and deletion of a duplicate set child.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -567,15 +572,20 @@ theorem toPattern_hasType {index : List String × String} (tree : Tree language 
                   (not_bare_of_fragment operator.1.2.2.1 shape) argsTyped
               simpa [operator.1.2.2.2] using typed
 
-theorem assemblePrinted_isObject {total : Nat}
+/-- A property of the printed directions that printing an argument and forming a closed collection keep holds
+of every assembled argument. -/
+theorem assemblePrinted_all (P : Pattern → Prop)
+    (printP : ∀ parameter count body, P body → P (printArgument parameter count body))
+    (collectionP : ∀ kind {count : Nat} (children : Fin count → Pattern), (∀ index, P (children index)) →
+      P (.collection kind (List.ofFn children) none))
+    {total : Nat}
     (printed : Fin total → Pattern) (offset : Nat) (parameters : List TermParam)
     (counts lengths : List Nat)
     (countsLength : counts.length = parameters.length)
     (lengthsLength : lengths.length = parameters.length)
     (objects : ∀ index : Fin (slotCount parameters counts lengths),
-      isObjectPattern (nthPrinted printed (offset + index.val)) = true) :
-    ∀ pattern ∈ assemblePrinted printed offset parameters counts lengths,
-      isObjectPattern pattern = true := by
+      P (nthPrinted printed (offset + index.val))) :
+    ∀ pattern ∈ assemblePrinted printed offset parameters counts lengths, P pattern := by
   induction parameters generalizing counts lengths offset with
   | nil => simp [assemblePrinted]
   | cons parameter parameters inductionHypothesis =>
@@ -598,8 +608,7 @@ theorem assemblePrinted_isObject {total : Nat}
                   subst parameterEq
                   simp only [assemblePrinted, baseCollection?, List.mem_cons, forall_eq_or_imp]
                   refine ⟨?_, ?_⟩
-                  · simp only [isObjectPattern, Option.isNone, Bool.true_and]
-                    refine ofFn_elements_object _ ?_
+                  · refine collectionP kind _ ?_
                     intro index
                     have slotBound : index.val <
                         slotCount
@@ -618,8 +627,7 @@ theorem assemblePrinted_isObject {total : Nat}
                     exact raw
                   · have tailObjects :
                         ∀ index : Fin (slotCount parameters counts lengths),
-                          isObjectPattern
-                            (nthPrinted printed (offset + length + index.val)) = true := by
+                          P (nthPrinted printed (offset + length + index.val)) := by
                       intro index
                       have slotBound : length + index.val <
                           slotCount
@@ -662,10 +670,10 @@ theorem assemblePrinted_isObject {total : Nat}
                       have valEq : slotIndex.val = 0 := by simp [slotIndex]
                       rw [valEq, Nat.add_zero]
                     rw [patternEq] at raw
-                    exact printArgument_isObject parameter count raw
+                    exact printP parameter count _ raw
                   · have tailObjects :
                         ∀ index : Fin (slotCount parameters counts lengths),
-                          isObjectPattern (nthPrinted printed (offset + 1 + index.val)) = true := by
+                          P (nthPrinted printed (offset + 1 + index.val)) := by
                       intro index
                       have slotBound : 1 + index.val <
                           slotCount (parameter :: parameters) (count :: counts)
@@ -690,27 +698,48 @@ theorem assemblePrinted_isObject {total : Nat}
                     exact inductionHypothesis (offset + 1) counts lengths tailCounts tailLengths
                       tailObjects
 
-theorem toPattern_isObject {index : List String × String} (tree : Tree language index) :
-    isObjectPattern (toPattern tree) = true := by
+theorem assemblePrinted_isObject {total : Nat}
+    (printed : Fin total → Pattern) (offset : Nat) (parameters : List TermParam)
+    (counts lengths : List Nat)
+    (countsLength : counts.length = parameters.length)
+    (lengthsLength : lengths.length = parameters.length)
+    (objects : ∀ index : Fin (slotCount parameters counts lengths),
+      isObjectPattern (nthPrinted printed (offset + index.val)) = true) :
+    ∀ pattern ∈ assemblePrinted printed offset parameters counts lengths,
+      isObjectPattern pattern = true :=
+  assemblePrinted_all (fun pattern => isObjectPattern pattern = true)
+    (fun parameter count _ object => printArgument_isObject parameter count object)
+    (fun _ _ children objects => by
+      simp only [isObjectPattern, Option.isNone, Bool.true_and]
+      exact ofFn_elements_object children objects)
+    printed offset parameters counts lengths countsLength lengthsLength objects
+
+/-- A property that variables have, that applications and closed collections of patterns having it have, and that
+printing an argument keeps, holds of every printed tree. -/
+theorem toPattern_all (P : Pattern → Prop) (bvarP : ∀ index, P (.bvar index))
+    (applyP : ∀ label (patterns : List Pattern), (∀ pattern ∈ patterns, P pattern) → P (.apply label patterns))
+    (collectionP : ∀ kind {count : Nat} (children : Fin count → Pattern), (∀ index, P (children index)) →
+      P (.collection kind (List.ofFn children) none))
+    (printP : ∀ parameter count body, P body → P (printArgument parameter count body))
+    {index : List String × String} (tree : Tree language index) : P (toPattern tree) := by
   induction tree using IFreeM.inductionOn with
   | pure _ _ =>
       rw [toPattern_pure]
-      rfl
+      exact bvarP _
   | liftBind index operator children childObject =>
       cases index with
       | mk Γ sort =>
           rw [toPattern_liftBind]
           cases shape : bareCollection? operator.1.1 with
           | some _ =>
-              simp only [nodeOf, shape, isObjectPattern, Option.isNone, Bool.true_and]
-              exact ofFn_elements_object _ childObject
+              simp only [nodeOf, shape]
+              exact collectionP _ _ childObject
           | none =>
-              simp only [nodeOf, shape, isObjectPattern]
-              rw [isObjectPatternList_eq_true_iff]
-              refine assemblePrinted_isObject
+              simp only [nodeOf, shape]
+              refine applyP _ _ (assemblePrinted_all P printP collectionP
                 (fun direction => toPattern (children direction)) 0
                 operator.1.1.params operator.2.counts operator.2.lengths
-                operator.2.counts_length operator.2.lengths_length ?_
+                operator.2.counts_length operator.2.lengths_length ?_)
               intro index
               let direction :=
                 slotFin' operator.1.1.params operator.2.counts operator.2.lengths index
@@ -732,6 +761,32 @@ theorem toPattern_isObject {index : List String × String} (tree : Tree language
                 exact toPattern_direction_eq children finEq
               rw [patternEq]
               exact childObject direction
+
+theorem toPattern_isObject {index : List String × String} (tree : Tree language index) :
+    isObjectPattern (toPattern tree) = true :=
+  toPattern_all (fun pattern => isObjectPattern pattern = true) (fun _ => rfl)
+    (fun _ patterns objects => by
+      simp only [isObjectPattern]
+      exact (isObjectPatternList_eq_true_iff patterns).mpr objects)
+    (fun _ _ children objects => by
+      simp only [isObjectPattern, Option.isNone, Bool.true_and]
+      exact ofFn_elements_object children objects)
+    (fun parameter count _ object => printArgument_isObject parameter count object) tree
+
+/-- **The printer writes no binder label.** -/
+theorem toPattern_hasCanonicalBinderMetadata {index : List String × String} (tree : Tree language index) :
+    (toPattern tree).hasCanonicalBinderMetadata = true :=
+  toPattern_all (fun pattern => pattern.hasCanonicalBinderMetadata = true) (fun _ => rfl)
+    (fun _ patterns canonicals => by
+      simp only [Pattern.hasCanonicalBinderMetadata]
+      exact (Pattern.hasCanonicalBinderMetadataList_eq_true_iff patterns).mpr canonicals)
+    (fun _ _ children canonicals => by
+      simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList_eq_true_iff,
+        List.mem_ofFn]
+      rintro _ ⟨index, rfl⟩
+      exact canonicals index)
+    (fun parameter count body canonical =>
+      (printArgument_hasCanonicalBinderMetadata parameter count body).trans canonical) tree
 
 /-- Patterns modulo permutation of one bag or set, and deletion of one duplicate
 set child. -/
@@ -851,12 +906,13 @@ theorem exists_list_trees {bound : Nat}
       ∀ {Γ : List String} {sort : String} (pattern : Pattern),
         sizeOf pattern < bound →
         HasType language FreeTypeContext.empty (typeContext Γ) pattern (.base sort) →
-        isObjectPattern pattern = true →
+        isObjectPattern pattern = true → pattern.hasCanonicalBinderMetadata = true →
         ∃ tree : Tree language (Γ, sort), CollectionIndexed.toPattern tree = pattern)
     {Γ : List String} {element : String} (elements : List Pattern)
     (typed : ElementsHaveType language FreeTypeContext.empty (typeContext Γ) elements
       (.base element))
     (objects : ∀ pattern ∈ elements, isObjectPattern pattern = true)
+    (canonicals : ∀ pattern ∈ elements, pattern.hasCanonicalBinderMetadata = true)
     (smaller : ∀ pattern ∈ elements, sizeOf pattern < bound) :
     ∃ trees : List (Tree language (Γ, element)),
       trees.map CollectionIndexed.toPattern = elements := by
@@ -869,10 +925,11 @@ theorem exists_list_trees {bound : Nat}
       | cons headTyped tailTyped =>
           obtain ⟨headTree, headPrinted⟩ :=
             recurse head (smaller head List.mem_cons_self) headTyped
-              (objects head List.mem_cons_self)
+              (objects head List.mem_cons_self) (canonicals head List.mem_cons_self)
           obtain ⟨tailTrees, tailPrinted⟩ :=
             inductionHypothesis tailTyped
               (fun pattern member => objects pattern (List.mem_cons_of_mem _ member))
+              (fun pattern member => canonicals pattern (List.mem_cons_of_mem _ member))
               (fun pattern member => smaller pattern (List.mem_cons_of_mem _ member))
           exact ⟨headTree :: tailTrees, by simp [List.map_cons, headPrinted, tailPrinted]⟩
 
@@ -911,12 +968,13 @@ theorem exists_collection_tree
       ∀ {Γ : List String} {sort : String} (pattern : Pattern),
         sizeOf pattern < bound →
         HasType language FreeTypeContext.empty (typeContext Γ) pattern (.base sort) →
-        isObjectPattern pattern = true →
+        isObjectPattern pattern = true → pattern.hasCanonicalBinderMetadata = true →
         ∃ tree : Tree language (Γ, sort), CollectionIndexed.toPattern tree = pattern)
     {Γ : List String} {sort : String} {kind : CollType} {elements : List Pattern}
     (typed : HasType language FreeTypeContext.empty (typeContext Γ)
       (.collection kind elements none) (.base sort))
     (objects : ∀ pattern ∈ elements, isObjectPattern pattern = true)
+    (canonicals : ∀ pattern ∈ elements, pattern.hasCanonicalBinderMetadata = true)
     (smaller : ∀ pattern ∈ elements, sizeOf pattern < bound) :
     ∃ tree : Tree language (Γ, sort),
       CollectionIndexed.toPattern tree = .collection kind elements none := by
@@ -928,7 +986,7 @@ theorem exists_collection_tree
         element_base_of_fragment fragment member paramsEq
       subst elementEq
       obtain ⟨trees, treesPrinted⟩ :=
-        exists_list_trees recurse elements elementsTyped objects smaller
+        exists_list_trees recurse elements elementsTyped objects canonicals smaller
       let data : HeadData rule.params :=
         { counts := [0]
           lengths := [elements.length]
@@ -1031,7 +1089,7 @@ theorem exists_param_opening {bound : Nat}
       ∀ {Γ : List String} {sort : String} (pattern : Pattern),
         sizeOf pattern < bound →
         HasType language FreeTypeContext.empty (typeContext Γ) pattern (.base sort) →
-        isObjectPattern pattern = true →
+        isObjectPattern pattern = true → pattern.hasCanonicalBinderMetadata = true →
         ∃ tree : Tree language (Γ, sort), CollectionIndexed.toPattern tree = pattern)
     {Γ : List String} (parameter : TermParam)
     (fragmentParam : (bindingDecl? parameter).isSome ∨ (baseCollection? parameter).isSome)
@@ -1041,6 +1099,7 @@ theorem exists_param_opening {bound : Nat}
     (expectedEq : parameterType? parameter = some expected)
     (typed : HasType language FreeTypeContext.empty (typeContext Γ) argument expected)
     (object : isObjectPattern argument = true)
+    (canonical : argument.hasCanonicalBinderMetadata = true)
     (small : sizeOf argument < bound) :
     Nonempty (ParamOpening language Γ parameter argument) := by
   cases fragmentParam with
@@ -1049,7 +1108,7 @@ theorem exists_param_opening {bound : Nat}
       | simple name sort =>
           simp only [parameterType?, Option.some.injEq] at expectedEq
           subst expectedEq
-          obtain ⟨tree, printed⟩ := recurse argument small typed object
+          obtain ⟨tree, printed⟩ := recurse argument small typed object canonical
           refine ⟨{
             count := 0
             length := 0
@@ -1064,10 +1123,11 @@ theorem exists_param_opening {bound : Nat}
       | abstraction binderName bodyName domain bodySort =>
           simp only [parameterType?, Option.some.injEq] at expectedEq
           subst expectedEq
-          obtain ⟨body, argumentEq⟩ :=
+          obtain ⟨label, body, argumentEq⟩ :=
             (matchesParameterRepresentation_abstractionNamed_iff _ _ _ argument).mp
               representation
           subst argumentEq
+          obtain ⟨rfl, bodyCanonical⟩ := lambda_canonical_iff.mp canonical
           cases typed with
           | lambda bodyTyped =>
               have bodySmall : sizeOf body < bound := by
@@ -1081,6 +1141,7 @@ theorem exists_param_opening {bound : Nat}
                 simpa [typeContext] using bodyTyped
               obtain ⟨tree, printed⟩ :=
                 recurse (Γ := domain :: Γ) (sort := bodySort) body bodySmall bodyTyped' bodyObject
+                  bodyCanonical
               refine ⟨{
                 count := 0
                 length := 0
@@ -1095,10 +1156,11 @@ theorem exists_param_opening {bound : Nat}
       | shorthand binderName bodyName sort =>
           simp only [parameterType?, Option.some.injEq] at expectedEq
           subst expectedEq
-          obtain ⟨body, argumentEq⟩ :=
+          obtain ⟨label, body, argumentEq⟩ :=
             (matchesParameterRepresentation_abstractionNamed_iff _ _ _ argument).mp
               representation
           subst argumentEq
+          obtain ⟨rfl, bodyCanonical⟩ := lambda_canonical_iff.mp canonical
           cases typed with
           | lambda bodyTyped =>
               have bodySmall : sizeOf body < bound := by
@@ -1112,6 +1174,7 @@ theorem exists_param_opening {bound : Nat}
                 simpa [typeContext] using bodyTyped
               obtain ⟨tree, printed⟩ :=
                 recurse (Γ := sort :: Γ) (sort := sort) body bodySmall bodyTyped' bodyObject
+                  bodyCanonical
               refine ⟨{
                 count := 0
                 length := 0
@@ -1126,10 +1189,11 @@ theorem exists_param_opening {bound : Nat}
       | multiShorthand binderNames bodyName sort =>
           simp only [parameterType?, Option.some.injEq] at expectedEq
           subst expectedEq
-          obtain ⟨arity, body, argumentEq⟩ :=
+          obtain ⟨arity, labels, body, argumentEq⟩ :=
             (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ argument).mp
               representation
           subst argumentEq
+          obtain ⟨rfl, bodyCanonical⟩ := multiLambda_canonical_iff.mp canonical
           cases typed with
           | multiLambda bodyTyped =>
               have bodySmall : sizeOf body < bound := by
@@ -1143,7 +1207,7 @@ theorem exists_param_opening {bound : Nat}
                 simpa [typeContext, List.map_append, List.map_replicate] using bodyTyped
               obtain ⟨tree, printed⟩ :=
                 recurse (Γ := List.replicate arity sort ++ Γ) (sort := sort) body bodySmall
-                  bodyTyped' bodyObject
+                  bodyTyped' bodyObject bodyCanonical
               refine ⟨{
                 count := arity
                 length := 0
@@ -1161,10 +1225,11 @@ theorem exists_param_opening {bound : Nat}
       | multi binderNames bodyName domain bodySort =>
           simp only [parameterType?, Option.some.injEq] at expectedEq
           subst expectedEq
-          obtain ⟨arity, body, argumentEq⟩ :=
+          obtain ⟨arity, labels, body, argumentEq⟩ :=
             (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ argument).mp
               representation
           subst argumentEq
+          obtain ⟨rfl, bodyCanonical⟩ := multiLambda_canonical_iff.mp canonical
           cases typed with
           | multiLambda bodyTyped =>
               have bodySmall : sizeOf body < bound := by
@@ -1178,7 +1243,7 @@ theorem exists_param_opening {bound : Nat}
                 simpa [typeContext, List.map_append, List.map_replicate] using bodyTyped
               obtain ⟨tree, printed⟩ :=
                 recurse (Γ := List.replicate arity domain ++ Γ) (sort := bodySort) body bodySmall
-                  bodyTyped' bodyObject
+                  bodyTyped' bodyObject bodyCanonical
               refine ⟨{
                 count := arity
                 length := 0
@@ -1216,6 +1281,10 @@ theorem exists_param_opening {bound : Nat}
                     have listObject : isObjectPatternList argumentElements = true := by
                       simpa [isObjectPattern, Option.isNone] using object
                     exact (isObjectPatternList_eq_true_iff argumentElements).mp listObject
+                  have elementCanonicals :
+                      ∀ pattern ∈ argumentElements, pattern.hasCanonicalBinderMetadata = true := by
+                    simpa only [Pattern.hasCanonicalBinderMetadata,
+                      Pattern.hasCanonicalBinderMetadataList_eq_true_iff] using canonical
                   have elementSmaller :
                       ∀ pattern ∈ argumentElements, sizeOf pattern < bound := by
                     intro pattern member
@@ -1224,7 +1293,7 @@ theorem exists_param_opening {bound : Nat}
                     omega
                   obtain ⟨trees, treesPrinted⟩ :=
                     exists_list_trees recurse argumentElements elementsTyped elementObjects
-                      elementSmaller
+                      elementCanonicals elementSmaller
                   refine ⟨{
                     count := 0
                     length := argumentElements.length
@@ -1595,7 +1664,7 @@ theorem exists_arguments_opening {bound : Nat}
       ∀ {Γ : List String} {sort : String} (pattern : Pattern),
         sizeOf pattern < bound →
         HasType language FreeTypeContext.empty (typeContext Γ) pattern (.base sort) →
-        isObjectPattern pattern = true →
+        isObjectPattern pattern = true → pattern.hasCanonicalBinderMetadata = true →
         ∃ tree : Tree language (Γ, sort), CollectionIndexed.toPattern tree = pattern) :
     (parameters : List TermParam) →
     (fragmentParams : ∀ parameter ∈ parameters,
@@ -1606,8 +1675,9 @@ theorem exists_arguments_opening {bound : Nat}
       arguments parameters) →
     (smaller : ∀ pattern ∈ arguments, sizeOf pattern < bound) →
     (objects : ∀ pattern ∈ arguments, isObjectPattern pattern = true) →
+    (canonicals : ∀ pattern ∈ arguments, pattern.hasCanonicalBinderMetadata = true) →
     Nonempty (ArgumentsOpening language Γ parameters arguments)
-  | [], _, _, _, typed, _, _ => by
+  | [], _, _, _, typed, _, _, _ => by
       cases typed
       exact ⟨{
         data := headEmpty
@@ -1616,7 +1686,7 @@ theorem exists_arguments_opening {bound : Nat}
         declsEq := by simp [expandSlots]
         assembled := by simp [assemblePrinted]
       }⟩
-  | parameter :: parameters, fragmentParams, Γ, _, typed, smaller, objects => by
+  | parameter :: parameters, fragmentParams, Γ, _, typed, smaller, objects, canonicals => by
       cases typed with
       | cons representation expectedEq argumentTyped restTyped =>
           rename_i argument arguments _
@@ -1624,7 +1694,7 @@ theorem exists_arguments_opening {bound : Nat}
             exists_param_opening recurse parameter
               (fragmentParams parameter (List.mem_cons_self)) argument representation _
               expectedEq argumentTyped
-              (objects argument (List.mem_cons_self))
+              (objects argument (List.mem_cons_self)) (canonicals argument (List.mem_cons_self))
               (smaller argument (List.mem_cons_self))
           obtain ⟨tail⟩ :=
             exists_arguments_opening recurse parameters
@@ -1633,6 +1703,7 @@ theorem exists_arguments_opening {bound : Nat}
               arguments restTyped
               (fun pattern member => smaller pattern (List.mem_cons_of_mem _ member))
               (fun pattern member => objects pattern (List.mem_cons_of_mem _ member))
+              (fun pattern member => canonicals pattern (List.mem_cons_of_mem _ member))
           exact ⟨{
             data := headCons head.count head.length head.countOk head.lengthOk tail.data
             opened := head.opened ++ tail.opened
@@ -1724,10 +1795,10 @@ theorem exists_toPattern_of_size
     (bound : Nat) → (Γ : List String) → (pattern : Pattern) → sizeOf pattern < bound →
       (sort : String) →
       HasType language FreeTypeContext.empty (typeContext Γ) pattern (.base sort) →
-      isObjectPattern pattern = true →
+      isObjectPattern pattern = true → pattern.hasCanonicalBinderMetadata = true →
       ∃ tree : Tree language (Γ, sort), CollectionIndexed.toPattern tree = pattern
-  | 0, _, _, small, _, _, _ => absurd small (Nat.not_lt_zero _)
-  | bound + 1, Γ, pattern, small, sort, typed, object => by
+  | 0, _, _, small, _, _, _, _ => absurd small (Nat.not_lt_zero _)
+  | bound + 1, Γ, pattern, small, sort, typed, object, canonical => by
       cases pattern with
       | bvar index =>
           cases typed with
@@ -1750,13 +1821,18 @@ theorem exists_toPattern_of_size
               have argumentObjects :
                   ∀ pattern ∈ arguments, isObjectPattern pattern = true := by
                 simpa [isObjectPattern, isObjectPatternList_eq_true_iff] using object
+              have argumentCanonicals :
+                  ∀ pattern ∈ arguments, pattern.hasCanonicalBinderMetadata = true := by
+                simpa only [Pattern.hasCanonicalBinderMetadata,
+                  Pattern.hasCanonicalBinderMetadataList_eq_true_iff] using canonical
               obtain ⟨opening⟩ :=
                 exists_arguments_opening
-                  (fun {Δ} {argumentSort} pattern smallPattern typedPattern objectPattern =>
+                  (fun {Δ} {argumentSort} pattern smallPattern typedPattern objectPattern
+                      canonicalPattern =>
                     exists_toPattern_of_size fragment bound Δ pattern smallPattern
-                      argumentSort typedPattern objectPattern)
+                      argumentSort typedPattern objectPattern canonicalPattern)
                   rule.params (fragment rule member) arguments argumentsTyped smaller
-                  argumentObjects
+                  argumentObjects argumentCanonicals
               simpa using
                 exists_apply_tree member (fragment rule member) notBare opening
       | lambda _ _ => cases typed
@@ -1773,6 +1849,10 @@ theorem exists_toPattern_of_size
                     have listObject : isObjectPatternList elements = true := by
                       simpa [isObjectPattern, Option.isNone] using object
                     exact (isObjectPatternList_eq_true_iff elements).mp listObject
+                  have elementCanonicals :
+                      ∀ pattern ∈ elements, pattern.hasCanonicalBinderMetadata = true := by
+                    simpa only [Pattern.hasCanonicalBinderMetadata,
+                      Pattern.hasCanonicalBinderMetadataList_eq_true_iff] using canonical
                   have elementSmaller : ∀ pattern ∈ elements, sizeOf pattern < bound := by
                     intro pattern memberPattern
                     have memSmall := List.sizeOf_lt_of_mem memberPattern
@@ -1780,11 +1860,12 @@ theorem exists_toPattern_of_size
                     omega
                   simpa using
                     exists_collection_tree fragment
-                      (fun {Δ} {argumentSort} pattern smallPattern typedPattern objectPattern =>
+                      (fun {Δ} {argumentSort} pattern smallPattern typedPattern objectPattern
+                          canonicalPattern =>
                         exists_toPattern_of_size fragment bound Δ pattern smallPattern
-                          argumentSort typedPattern objectPattern)
+                          argumentSort typedPattern objectPattern canonicalPattern)
                       (HasType.collectionConstructor member paramsEq elementsTyped)
-                      elementObjects elementSmaller
+                      elementObjects elementCanonicals elementSmaller
 
 /-! ## Printing is injective -/
 
@@ -2185,13 +2266,13 @@ noncomputable def closedIndexedEquiv
   Equiv.ofBijective
     (fun tree =>
       ⟨CollectionIndexed.toPattern tree,
-        ⟨toPattern_hasType tree, toPattern_isObject tree⟩⟩)
+        ⟨toPattern_hasType tree, toPattern_isObject tree, toPattern_hasCanonicalBinderMetadata tree⟩⟩)
     ⟨fun left right same =>
       toPattern_injective labels uniqueBare left right (congrArg Subtype.val same),
       fun object => by
         obtain ⟨tree, printed⟩ :=
           exists_toPattern_of_size fragment (sizeOf object.1 + 1) [] object.1
-            (Nat.lt_succ_self _) sort object.2.1 object.2.2
+            (Nat.lt_succ_self _) sort object.2.1 object.2.2.1 object.2.2.2
         exact ⟨tree, Subtype.ext printed⟩⟩
 
 /-- Every collection node is a `vec`. -/
@@ -2433,7 +2514,7 @@ theorem closed_vecShaped
     VecShaped object.1 := by
   obtain ⟨tree, printed⟩ :=
     exists_toPattern_of_size fragment (sizeOf object.1 + 1) [] object.1 (Nat.lt_succ_self _)
-      sort object.2.1 object.2.2
+      sort object.2.1 object.2.2.1 object.2.2.2
   rw [← printed]
   exact toPattern_vecShaped vecOnly tree
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModelRetraction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsNeighborhood
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModelRetraction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsNeighborhood
 
 /-!
 # The retracted sighting
@@ -26,6 +28,9 @@ claims rest on them: "ravens are black" on `{s1, s2, s3}`, "crows are black" on 
   (`NeighborhoodRuns.ledgerEvidence_invariant`); the retraction is not such a run
   (`retract_not_keeper`), and after it the evidence is gone (`crow_evidence_after`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -193,11 +198,11 @@ theorem reset_rows :
   obtain ⟨r, c, b⟩ := before_rows
   refine ⟨?_, ?_, ?_⟩
   · simp only [reset, r]
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
   · simp only [reset, c]
-    rw [if_pos (by decide)]
+    rw [ite_eq_left (by decide)]
   · simp only [reset, b]
-    rw [if_pos (by decide)]
+    rw [ite_eq_left (by decide)]
 
 theorem zero_rows :
     zero before .ravens = (⟨3, 0⟩, {1, 2, 3}) ∧ zero before .crows = (0, ∅) ∧
@@ -205,11 +210,11 @@ theorem zero_rows :
   obtain ⟨r, c, b⟩ := before_rows
   refine ⟨?_, ?_, ?_⟩
   · simp only [zero, r]
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
   · simp only [zero, c]
-    rw [if_pos (by decide)]
+    rw [ite_eq_left (by decide)]
   · simp only [zero, b]
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
 
 /-- **Reset to a prior manufactures evidence**: the crow claim gains a negative count. -/
 theorem reset_manufactures : ¬ NoManufactured before (reset before) := by
@@ -257,11 +262,11 @@ theorem reset_idempotent : ∀ q, reset (reset before) q = reset before q := by
   rw [reset_apply (reset before) q]
   cases q
   · rw [reset_rows.1]
-    exact if_neg (by decide)
+    exact ite_eq_right (by decide)
   · rw [reset_rows.2.1]
-    exact if_neg (by decide)
+    exact ite_eq_right (by decide)
   · rw [reset_rows.2.2]
-    exact if_neg (by decide)
+    exact ite_eq_right (by decide)
 
 /-- Zeroing is idempotent on this table. -/
 theorem zero_idempotent : ∀ q, zero (zero before) q = zero before q := by
@@ -269,11 +274,11 @@ theorem zero_idempotent : ∀ q, zero (zero before) q = zero before q := by
   rw [zero_apply (zero before) q]
   cases q
   · rw [zero_rows.1]
-    exact if_neg (by decide)
+    exact ite_eq_right (by decide)
   · rw [zero_rows.2.1]
-    exact if_pos (by decide)
+    exact ite_eq_left (by decide)
   · rw [zero_rows.2.2]
-    exact if_neg (by decide)
+    exact ite_eq_right (by decide)
 
 /-- **Outside the scope nothing changes**, under all three policies: the ravens claim. -/
 theorem outside_unchanged :

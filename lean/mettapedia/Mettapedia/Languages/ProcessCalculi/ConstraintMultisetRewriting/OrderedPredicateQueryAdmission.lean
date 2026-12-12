@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQuerySourceCompilation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQuerySourceCompilation
 
 /-!
 # Ordered query transcripts at the candidate firing cut
@@ -14,6 +16,8 @@ evaluator. It carries validated cached source answers into actual candidate
 firings with their original produced bags. Matching and computation retain
 that compiler's declared profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

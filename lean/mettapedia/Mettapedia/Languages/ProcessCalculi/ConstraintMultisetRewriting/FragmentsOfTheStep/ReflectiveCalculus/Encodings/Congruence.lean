@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Barbed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Barbed
 
 /-!
 # Weak barbed bisimilarity and the tensor: not a congruence; the laws of the tensor
@@ -24,6 +26,9 @@ On the nose the tensor is neither commutative, associative nor unital (`tensor_n
 weak barbed bisimilarity, on represented states, it commutes and associates (`tensor_comm_bisimilar`,
 `tensor_assoc_bisimilar`): both sides represent the same process.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CandidateSupersetVerificationAlgebra
+module
+
+public import Mettapedia.GSLT.LanguageDef.CandidateSupersetVerificationAlgebra
 
 /-!
 # Revision-keyed structural-verification receipts
@@ -15,6 +17,8 @@ The canonical matcher is deliberately not removed.  A receipt avoids only a
 second application of the same refutation-only structural predicate; binding,
 occurs checking, rollback, and result construction remain authoritative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

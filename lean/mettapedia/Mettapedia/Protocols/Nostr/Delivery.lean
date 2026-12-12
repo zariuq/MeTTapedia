@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Nostr.Mailbox
-import Mettapedia.Protocols.Options.Weakest
+module
+
+public import Mettapedia.Protocols.Nostr.Mailbox
+public import Mettapedia.Protocols.Options.Weakest
 
 /-!
 # Delivery evidence: what a sender and a reader can know
@@ -34,6 +36,8 @@ When receipts travel in NIP-17 gift wraps, `receipt_composed` applies to the inn
 Not modelled: timing and liveness, the network between relays, and readers that read only some of
 the relays.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectPrograms
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectAdditionInduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationPreservation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectPrograms
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectAdditionInduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationPreservation
+import all Init.Prelude
 
 /-!
 # The shared graded identity, typed
@@ -87,6 +90,9 @@ machine's intermediate states, and a refutation of ill-typed raw terms in the
 formation-sensitive judgment (the Boolean control is stated in the annotated judgment, through
 its set model).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

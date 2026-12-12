@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
 
 /-!
 # Residual side-information resolution cost: visible-balancing witness boundaries
 
 Proof-relevant residual witnesses sharpened by the absence of supportwise visible-pair balancing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

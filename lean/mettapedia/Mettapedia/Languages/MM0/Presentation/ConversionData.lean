@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MM0.Kernel.Conversion
-import Mettapedia.Languages.MM0.Presentation.UnfoldingCorrespondence
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Conversion
+public import Mettapedia.Languages.MM0.Presentation.UnfoldingCorrespondence
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
 
 /-! # Submitted MM0 conversion witnesses and their exact result data -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

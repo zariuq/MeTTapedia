@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.LambdaLexExponentialComparison
-import Mettapedia.OSLF.Syntax.EventGraphImageTransport
-import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaLexExponentialComparison
+public import Mettapedia.OSLF.Syntax.EventGraphImageTransport
+public import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
 
 /-!
 # Authored lambda firing events in the generated program interpretation
@@ -12,6 +14,9 @@ generated reduction subobject, and retain the two distinct firings of an
 omega self-loop. The result connects the function-object comparison and the
 operational graph at the same Chapter 7 program carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLexAccumulator
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLexAccumulator
 
 /-! An original native header character block and its exact lexer transition. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

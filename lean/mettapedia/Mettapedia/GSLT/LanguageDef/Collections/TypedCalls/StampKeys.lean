@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViewsControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViewsControls
 
 /-!
 # Shape keys of the type-stamp store
@@ -41,6 +43,9 @@ observation (`fixed_key_adequate`), so its table is exact
 (`fixed_table_exact`); a native handle must key its literal kind by value or
 read no shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

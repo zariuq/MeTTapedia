@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Isometry
-import Mettapedia.GSLT.Distinction.BehaviouralMetricControls
+module
+
+public import Mettapedia.GSLT.Distinction.Isometry
+public import Mettapedia.GSLT.Distinction.BehaviouralMetricControls
 
 /-!
 # Controls for the isometry theorem
@@ -24,6 +26,8 @@ import Mettapedia.GSLT.Distinction.BehaviouralMetricControls
   requirement of `ObservationBisimulation` holds, the translation of
   observation names is not surjective, and the distance grows from `0` to `1`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

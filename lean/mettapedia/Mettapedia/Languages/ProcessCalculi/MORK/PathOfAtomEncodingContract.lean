@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.DescendUntilRefinement
-import Mettapedia.Languages.ProcessCalculi.MORK.Syntax
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.DescendUntilRefinement
+public import Mettapedia.Languages.ProcessCalculi.MORK.Syntax
 
 /-!
 # Path-of-Atom Encoding Contract
@@ -17,6 +19,8 @@ The live bridge does not guess a symbolic path. It:
 This file captures the theorem content of that pipeline without pretending Lean
 already contains the exact Rust parser/renderer implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

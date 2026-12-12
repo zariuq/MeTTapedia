@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.ConstructorTrees
+module
+
+public import Mettapedia.Algorithms.Compression.ConstructorTrees
 
 /-!
 # Reifying fixed library bodies as ranked templates
@@ -13,6 +15,8 @@ Physical source decoding, ready/delayed classification and the source-context
 walker are separate interfaces. No text label or declared type supplies the
 marker function's permission, and this is not a C-refinement theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

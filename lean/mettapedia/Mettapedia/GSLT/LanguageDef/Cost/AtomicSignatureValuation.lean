@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.AtomicSignatureInterpretation
-import Mettapedia.GSLT.LanguageDef.Cost.BindingValuationAction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.AtomicSignatureInterpretation
+public import Mettapedia.GSLT.LanguageDef.Cost.BindingValuationAction
 
 /-!
 # Atomic signature meanings in open declaration-derived models
@@ -14,6 +16,9 @@ Signature meaning is a monoid observation, so literal product boundaries and
 exact authority remain in the original syntax and its separate evidence.
 Source equation satisfaction and runtime funding are not asserted here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

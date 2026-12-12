@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PartrecDriverReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
-import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PartrecDriverReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+public import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Controls
 
 /-!
 # Controls: the partial-recursive machine through both front doors
@@ -27,6 +30,9 @@ formula. The two front doors agree at every budget (`FrontDoorAgreement.Agrees`)
 At budget zero the runtime suspends "some step reaches a `Ret`"; the generated front door answers yes, which more
 budget gives the runtime too.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-! # Authored labelled-BNF rows inside a module
 
@@ -6,6 +9,8 @@ Concrete directives retain their order and the token expression's individual
 names, literals and punctuation. The abstract projection assigns positional
 arguments to productions. A list category contributes a vector argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationRows
@@ -16,7 +21,8 @@ inductive RegexItem where
   | stringLit (value : String)
   | name (value : String)
   | punctuation (value : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationRows.RegexItem
 
 inductive Directive where
   | comment (start : String) (stop : Option String)
@@ -27,19 +33,21 @@ inductive Directive where
   | layout (words : List String)
   | layoutStop (words : List String)
   | layoutToplevel
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationRows.Directive
 
 inductive Part where
   | literal (text : String)
   | category (name : String)
   | listCategory (name : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationRows.Part
 
 inductive Row where
   | directive (value : Directive)
   | production (label category : String) (items : List Part)
   | constructor (rule : GrammarRule) (declaredBare : Bool)
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationRows.Row
 
 def production (label category : String) (items : List Part) : GrammarRule := Id.run do
   let mut params : Array TermParam := #[]

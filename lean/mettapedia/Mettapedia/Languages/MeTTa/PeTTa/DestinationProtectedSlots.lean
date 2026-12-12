@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
-import Mettapedia.Logic.LP.ConjunctiveUnification
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
+public import Mettapedia.Logic.LP.ConjunctiveUnification
 
 /-!
 # Protected observations in actual Destination scopes
@@ -9,6 +11,9 @@ The scoped refinement theorem then transports it through actual choices,
 calls, primitives and collection return. Ground values may differ between
 occurrences carrying the same context; their witnesses are branch-local.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.Logic.HostingStyles.Weighted.CountEvidence
-import Mettapedia.Logic.HostingStyles.Weighted.OccurrenceLevel
-import Mettapedia.Logic.HostingStyles.Weighted.SupportHosting
-import Mettapedia.Logic.HostingStyles.Weighted.TwoBody
+module
+
+public import Mettapedia.Logic.HostingStyles.Weighted.CountEvidence
+public import Mettapedia.Logic.HostingStyles.Weighted.OccurrenceLevel
+public import Mettapedia.Logic.HostingStyles.Weighted.SupportHosting
+public import Mettapedia.Logic.HostingStyles.Weighted.TwoBody
+
+@[expose] public section
 
 /-!
 # Equal fibres, and a candidate that hosts weighted theories
@@ -96,10 +100,10 @@ theorem groupSum_of_zero_weights {Event Copy : Type*} [DecidableEq Event] {K : T
   | cons head tail tailSum =>
       rw [groupSum_cons]
       by_cases hit : key head = event
-      · rw [if_pos hit, zero head ((List.mem_cons_self : head ∈ head :: tail)) hit, zero_add]
+      · rw [ite_eq_left hit, zero head ((List.mem_cons_self : head ∈ head :: tail)) hit, zero_add]
         exact tailSum fun copy member keyEq =>
           zero copy (List.mem_cons_of_mem head member) keyEq
-      · rw [if_neg hit, zero_add]
+      · rw [ite_eq_right hit, zero_add]
         exact tailSum fun copy member keyEq =>
           zero copy (List.mem_cons_of_mem head member) keyEq
 
@@ -117,15 +121,15 @@ theorem groupSum_of_constant_fibre {Event Copy : Type*} [DecidableEq Event] {K :
         fun copy member keyEq => same copy (List.mem_cons_of_mem head member) keyEq
       by_cases hit : key head = event
       · have headWeight : weight head = common := same head ((List.mem_cons_self : head ∈ head :: tail)) hit
-        rw [if_pos hit, headWeight, tailSum tailSame, countP_cons_match key head tail event hit,
+        rw [ite_eq_left hit, headWeight, tailSum tailSame, countP_cons_match key head tail event hit,
           Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_comm]
-      · rw [if_neg hit, zero_add, tailSum tailSame, countP_cons_miss key head tail event hit]
+      · rw [ite_eq_right hit, zero_add, tailSum tailSame, countP_cons_miss key head tail event hit]
 
 theorem tilt_find_head {Event Copy : Type*} [DecidableEq Event] [DecidableEq Copy]
     {K : Type*} [CommSemiring K] (key : Copy → Event) (head : Copy) (tail : List Copy)
     (sourceWeight : Event → K) :
     tilt key (head :: tail) sourceWeight head = sourceWeight (key head) := by
-  rw [tilt, find_cons_match key head head tail rfl, if_pos rfl]
+  rw [tilt, find_cons_match key head head tail rfl, ite_eq_left rfl]
 
 theorem tilt_skip_head {Event Copy : Type*} [DecidableEq Event] [DecidableEq Copy]
     {K : Type*} [CommSemiring K] (key : Copy → Event) (head : Copy) (tail : List Copy)
@@ -143,11 +147,11 @@ theorem groupSum_congr_on_fibre {Event Copy : Type*} [DecidableEq Event] {K : Ty
   | cons head tail tailSum =>
       rw [groupSum_cons, groupSum_cons]
       by_cases hit : key head = event
-      · rw [if_pos hit, if_pos hit, agree head ((List.mem_cons_self : head ∈ head :: tail)) hit]
+      · rw [ite_eq_left hit, ite_eq_left hit, agree head ((List.mem_cons_self : head ∈ head :: tail)) hit]
         exact congrArg (fun value => second head + value)
           (tailSum fun copy member keyEq =>
             agree copy (List.mem_cons_of_mem head member) keyEq)
-      · rw [if_neg hit, if_neg hit, zero_add, zero_add]
+      · rw [ite_eq_right hit, ite_eq_right hit, zero_add, zero_add]
         exact tailSum fun copy member keyEq =>
           agree copy (List.mem_cons_of_mem head member) keyEq
 
@@ -162,7 +166,7 @@ theorem groupSum_tilt {Event Copy : Type*} [DecidableEq Event] [DecidableEq Copy
       rw [groupSum_cons]
       have tailNodup : tail.Nodup := (List.nodup_cons.mp nodup).2
       by_cases hit : key head = event
-      · rw [if_pos hit, tilt_find_head, hit]
+      · rw [ite_eq_left hit, tilt_find_head, hit]
         have laterZero :
             groupSum key (tilt key (head :: tail) sourceWeight) tail event = 0 := by
           apply groupSum_of_zero_weights
@@ -172,10 +176,10 @@ theorem groupSum_tilt {Event Copy : Type*} [DecidableEq Event] [DecidableEq Copy
             exact (List.nodup_cons.mp nodup).1 (same ▸ member)
           have keyHead : key head = key copy := hit.trans keyEq.symm
           rw [tilt, find_cons_match key head copy tail keyHead]
-          exact if_neg fun same => distinct (Option.some_injective Copy same).symm
+          exact ite_eq_right fun same => distinct (Option.some_injective Copy same).symm
         rw [laterZero, add_zero, countP_cons_match key head tail event hit,
-          if_neg (Nat.succ_ne_zero _)]
-      · rw [if_neg hit, zero_add]
+          ite_eq_right (Nat.succ_ne_zero _)]
+      · rw [ite_eq_right hit, zero_add]
         have agree :
             groupSum key (tilt key (head :: tail) sourceWeight) tail event =
               groupSum key (tilt key tail sourceWeight) tail event :=
@@ -248,13 +252,13 @@ theorem tilt_not_uniformFibre {Event Copy : Type*} [DecidableEq Event] [Decidabl
   obtain ⟨first, second, firstMem, secondMem, distinct, keyFirst, keySecond, found⟩ :=
     exists_two_matches key copies event nodup wide
   have firstWeight : tilt key copies sourceWeight first = sourceWeight event := by
-    rw [tilt, keyFirst, found, if_pos rfl]
+    rw [tilt, keyFirst, found, ite_eq_left rfl]
   have secondWeight : tilt key copies sourceWeight second = 0 := by
     have foundSecond :
         copies.find? (fun copy => key copy = key second) = some first := by
       simpa [keySecond] using found
     rw [tilt, foundSecond]
-    exact if_neg fun same => distinct (Option.some_injective Copy same)
+    exact ite_eq_right fun same => distinct (Option.some_injective Copy same)
   have same := uniform firstMem secondMem (keyFirst.trans keySecond.symm)
   rw [firstWeight, secondWeight] at same
   exact nonzero same
@@ -502,3 +506,5 @@ theorem doubledNatural_supportHosting_not_weight :
   · exact absurd (sourceOne.symm.trans (bridge.trans four)) (by decide)
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

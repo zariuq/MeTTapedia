@@ -1,0 +1,9 @@
+; The public outcome shows which occurrences share an unknown, not the
+; allocator's private names or the order in which the independent jobs ran.
+(step one)
+(seed a)
+(seed b)
+(seed c)
+(rule job (take (seed $id)) (absent (blocked)) (make (product $id $v)) (make (receipt $id $v)))
+(rule consume-a (take (product a $v)) (make (finished a $v)))
+

@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeCoiteration
-import Mathlib.CategoryTheory.Endofunctor.Algebra
-import Mathlib.CategoryTheory.Monad.Adjunction
-import Mathlib.CategoryTheory.Pi.Basic
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeCoiteration
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
+public import Mathlib.CategoryTheory.Monad.Adjunction
+public import Mathlib.CategoryTheory.Pi.Basic
 
 /-!
 # The constructed cofree adjunction and finite-action-tree comonad
@@ -13,6 +15,8 @@ The adjunction derives an actual comonad whose comultiplication labels each
 node by its whole subtree. Base and sort indices have independent sizes;
 actions are arbitrary and no total finite-support restriction is present.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

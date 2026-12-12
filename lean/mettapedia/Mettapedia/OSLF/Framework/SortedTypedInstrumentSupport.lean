@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProfile
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProfile
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!+# Hereditary observer support and genuinely sorted source reconstruction
 
@@ -9,6 +11,8 @@ original source term at the same declared sort, including its full tuple of
 children. The reconstruction uses no inhabitant of an arbitrary source sort
 and does not erase arbitrary observer-bearing native values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

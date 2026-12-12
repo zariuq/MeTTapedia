@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionCore
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionCore
 
 /-!
 # First-order connection search on branch-local agendas
@@ -8,6 +10,8 @@ preserve each sibling's stored path. The correspondence theorems concern
 the supplied fixed-variable clause profile; they do not assert fresh clause
 instances or first-order model-theoretic soundness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

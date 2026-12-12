@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyIdentityControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyIdentityControls
 
 /-!
 # Growing upper identity motives and material collision controls
@@ -9,6 +11,9 @@ returns the retained endpoint and preserves a cyclic-versus-terminal
 material reading. Distinct positive endpoints still have matching material
 readings while their actual native identity carrier has no member.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

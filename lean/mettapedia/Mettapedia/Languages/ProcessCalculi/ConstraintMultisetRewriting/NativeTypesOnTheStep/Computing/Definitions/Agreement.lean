@@ -1,5 +1,25 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.ExtensionRuns
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.ExtensionRuns
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+public import Mettapedia.Tools.KernelReflexivity
+import all Init.Prelude
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.ExtensionRuns
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+import all Mettapedia.Tools.KernelReflexivity
+
+@[expose] public section
 
 /-!
 # The declared constant and its compiled term: reading the rows, and where they agree
@@ -371,7 +391,7 @@ theorem atZero_subst {m q j : Nat} (σ : Sub Tower.Head (q + 1 + j) m) (index : 
       congr 1
       apply Fin.ext
       have notLess : ¬ x.val - 1 < q := by omega
-      simp only [skipIndex, notLess, if_false]
+      simp only [skipIndex, notLess, ite_false]
       omega
 
 /-- The instance with the predecessor `k` at the call index. -/
@@ -680,8 +700,146 @@ theorem Recursive.agrees {dev : Development} {rows : SchemaTable Tower.Head} {bo
 /-- The reading of the development of addition and append: their compiled terms. -/
 abbrev addAppendReading : Bodies Tower.Head := reading [(addName, addTerm), (appendName, appendRTerm)]
 
-/-- **Every rule of addition and of append, read at the compiled terms, joins.** -/
-theorem addAppend_read : rulesRead 40 addAppendReading addAppendRows = true := by decide +kernel
+/-- **Two terms join when each normalizes to one given term.** Each side is one kernel evaluation;
+no decision of equality between two computed normal forms is evaluated. -/
+theorem joins_of_normal {fuel n : Nat} {t u : Tower.Tm n} (v : Tower.Tm n)
+    (left : Vectors.vecNormalize level1 fuel t = some v)
+    (right : Vectors.vecNormalize level1 fuel u = some v) : joins fuel t u = true := by
+  simp [joins, left, right]
+
+/-- The normal form of both sides of addition's rule at `zero`, read at the compiled terms. -/
+def readAddZeroNormal : Tower.Tm 1 :=
+  .var 0
+
+/-- The normal form of both sides of addition's rule at `succ k`, read at the compiled terms. -/
+def readAddSuccNormal : Tower.Tm 2 :=
+  .app
+    (.const `succ)
+    (.app
+      (.app
+        (.app
+          (.app
+            (.app
+              (.const `«num-rec»)
+              (.lam
+                (.pi
+                  (.const `num)
+                  (.const `num))))
+            (.lam
+              (.var 0)))
+          (.lam
+            (.lam
+              (.lam
+                (.app
+                  (.const `succ)
+                  (.app
+                    (.var 1)
+                    (.var 0)))))))
+        (.var 1))
+      (.var 0))
+
+/-- The normal form of both sides of append's rule at `nil`, read at the compiled terms. -/
+def readAppendNilNormal : Tower.Tm 4 :=
+  .var 0
+
+/-- The normal form of both sides of append's rule at `cons`, read at the compiled terms of addition
+and append, and also at the compiled term of append alone. -/
+def readAppendConsNormal : Tower.Tm 5 :=
+  .pair
+    (.fst
+      (.var 1))
+    (.app
+      (.app
+        (.app
+          (.app
+            (.app
+              (.app
+                (.app
+                  (.const `«num-rec»)
+                  (.lam
+                    (.pi
+                      (.const `num)
+                      (.pi
+                        (.app
+                          (.app
+                            (.const `vec)
+                            (.var 6))
+                          (.var 1))
+                        (.pi
+                          (.app
+                            (.app
+                              (.const `vec)
+                              (.var 7))
+                            (.var 1))
+                          (.app
+                            (.app
+                              (.const `vec)
+                              (.var 8))
+                            (.app
+                              (.app
+                                (.app
+                                  (.app
+                                    (.app
+                                      (.const
+                                        `«num-rec»)
+                                      (.lam
+                                        (.pi
+                                          (.const
+                                            `num)
+                                          (.const
+                                            `num))))
+                                    (.lam
+                                      (.var 0)))
+                                  (.lam
+                                    (.lam
+                                      (.lam
+                                        (.app
+                                          (.const
+                                            `succ)
+                                          (.app
+                                            (.var 1)
+                                            (.var
+                                              0)))))))
+                                (.var 3))
+                              (.var 2))))))))
+                (.lam
+                  (.lam
+                    (.lam
+                      (.var 0)))))
+              (.lam
+                (.lam
+                  (.lam
+                    (.lam
+                      (.lam
+                        (.pair
+                          (.fst
+                            (.var 1))
+                          (.app
+                            (.app
+                              (.app
+                                (.var 3)
+                                (.var 2))
+                              (.snd
+                                (.var 1)))
+                            (.var 0)))))))))
+            (.var 3))
+          (.var 2))
+        (.snd
+          (.var 1)))
+      (.var 0))
+
+/-- **Every rule of addition and of append, read at the compiled terms, joins**: each side of each
+rule normalizes to the given normal form. -/
+theorem addAppend_read : rulesRead 40 addAppendReading addAppendRows = true := by
+  unfold rulesRead
+  rw [List.all_eq_true]
+  intro rule member
+  simp only [addAppendRows, List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with rfl | rfl | rfl | rfl
+  · exact joins_of_normal readAddZeroNormal (by kernel_reflexivity) (by kernel_reflexivity)
+  · exact joins_of_normal readAddSuccNormal (by kernel_reflexivity) (by kernel_reflexivity)
+  · exact joins_of_normal readAppendNilNormal (by kernel_reflexivity) (by kernel_reflexivity)
+  · exact joins_of_normal readAppendConsNormal (by kernel_reflexivity) (by kernel_reflexivity)
 
 /-- The reading reads every constant outside the development as itself. -/
 theorem addAppend_others (d : DeclName) (absent : ∀ e ∈ addAppendDev, e.1 ≠ d) :
@@ -726,10 +884,10 @@ theorem append_recursive :
   others := fun d ne => reading_single_other appendRTerm ne
   notZero := by decide
   notSucc := by decide
-  zeroReads := ⟨40, by decide +kernel⟩
-  succReads := ⟨40, by decide +kernel⟩
+  zeroReads := ⟨40, by kernel_reflexivity⟩
+  succReads := ⟨40, joins_of_normal readAppendConsNormal (by kernel_reflexivity) (by kernel_reflexivity)⟩
   zeroFree := rfl
-  saturated := ⟨8, by decide +kernel⟩
+  saturated := ⟨8, by kernel_reflexivity⟩
 
 /-! ## Map -/
 
@@ -922,3 +1080,5 @@ open NativeTypesOnTheStep.Computing.Definitions
 end Audit
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
+
+end

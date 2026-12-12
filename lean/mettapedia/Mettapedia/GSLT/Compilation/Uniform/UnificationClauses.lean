@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+public import Mettapedia.Logic.LP.UnificationComplete
 
 /-!
 # First-order unification as clauses
@@ -13,6 +15,9 @@ variables have rows (`Codes`); two variables are told apart by a relation that t
 The clauses derive a list of equations exactly when the logic-programming kernel's derivations do
 (`derives_solve_iff`), and those lists are exactly the unifiable ones (`solve_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

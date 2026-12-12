@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Operational
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Operational
 
 /-!
 # The reduction graph after finite administration
@@ -8,6 +10,9 @@ one communication. It is not an arbitrary nonempty run: a run made only of
 administration must not count as a source reduction. The source and target
 equation quotients have isomorphic reduction graphs with this convention.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

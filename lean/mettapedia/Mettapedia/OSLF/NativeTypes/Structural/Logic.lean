@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Structural.SpatialDeclarations
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.SpatialDeclarations
+public import Mettapedia.OSLF.Syntax.BindingSignature
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

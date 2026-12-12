@@ -1,7 +1,33 @@
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.ComputedOpenAnswerFamily
-import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeNativeCapability
-import Mettapedia.OSLF.Framework.WMCalculusCheckedExecutableOccurrence
-import Mettapedia.OSLF.Framework.EngineOccurrenceGSLT
+module
+
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.ComputedOpenAnswerFamily
+public import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeNativeCapability
+public import Mettapedia.OSLF.Framework.WMCalculusCheckedExecutableOccurrence
+public import Mettapedia.OSLF.Framework.EngineOccurrenceGSLT
+
+import all Mettapedia.TypeTheory.Models.RevisionedFamilies.ComputedOpenAnswerFamily
+import all Mettapedia.OSLF.Framework.WMCalculusCheckedScopeNativeCapability
+import all Mettapedia.OSLF.Framework.WMCalculusCheckedExecutableOccurrence
+import all Mettapedia.OSLF.Framework.EngineOccurrenceGSLT
+import all Mettapedia.GSLT.Core.InteractionEvent
+import all Mettapedia.GSLT.Core.ProofRelevantJudgment
+import all Mettapedia.OSLF.Framework.PremiseAwareOccurrence
+import all Mettapedia.OSLF.Framework.WMCalculusCombinedGenericOpenCodec
+import all Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
+import all Mettapedia.OSLF.Framework.WMCalculusContextClosure
+import all Mettapedia.OSLF.Framework.WMCalculusCountScopeRelationProvider
+import all Mettapedia.OSLF.Framework.WMCalculusNativeCapability
+import all Mettapedia.OSLF.Framework.WMCalculusSupportedContextCategory
+import all Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
+import all Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+@[expose] public section
 
 /-!
 # Checked open extraction, guarded execution, and dependent answer use
@@ -46,10 +72,10 @@ open Mettapedia.OSLF.Framework.WMCalculusCountScopeRelationProvider (singletonX)
 open Mettapedia.OSLF.Framework.WeightedOccurrence
 open Mettapedia.OSLF.Framework.PremiseAwareOccurrence
 open Mettapedia.OSLF.Framework.EngineOccurrenceGSLT
-open Mettapedia.TypeTheory.Models.RevisionedFamilies.ComputedOpenAnswerFamily
+open Mettapedia.TypeTheory.Models.RevisionedFamilies.ComputedOpenAnswerFamily hiding EvidenceSort CombinedLang evidenceHandleFree EmptyContext emptyEnvironment
 
-private abbrev EvidenceSort := TypeExpr.base "BinaryEvidence"
-private abbrev CombinedLang := wmExtVertexLanguageDef combinedVertex
+protected abbrev EvidenceSort := TypeExpr.base "BinaryEvidence"
+protected abbrev CombinedLang := wmExtVertexLanguageDef combinedVertex
 
 def extractSchema : Pattern := pExtract (.fvar "W") (.fvar "q")
 
@@ -66,14 +92,14 @@ theorem extractEntries_fromUsed :
 
 abbrev ExtractContext := contextSorts extractEntries
 
-def extractTerm : Term CombinedSignature ExtractContext EvidenceSort :=
+def extractTerm : Term CombinedSignature ExtractContext CheckedOpenScopeExecution.EvidenceSort :=
   extract (.var .zero) (.var (.succ .zero))
 
 def extractFragment : FirstOrder extractTerm :=
   .extract (.variable .zero) (.variable (.succ .zero))
 
 theorem extractSchema_computes :
-    reifyOpen? CombinedLang extractEntries extractSchema EvidenceSort =
+    reifyOpen? CheckedOpenScopeExecution.CombinedLang extractEntries extractSchema CheckedOpenScopeExecution.EvidenceSort =
       some extractTerm := by
   cbv
 
@@ -86,7 +112,7 @@ structure CheckedExtract (entries : List (String × TypeExpr)) (bindings : Bindi
     (world query : Pattern) where
   sigma : Sub CombinedSignature ExtractContext
     (contextSorts entries)
-  computed : reifyOpenImages? CombinedLang entries
+  computed : reifyOpenImages? CheckedOpenScopeExecution.CombinedLang entries
     bindings extractEntries = some sigma
   supported : ∀ sort position, FirstOrder (sigma sort position)
   targetNamed : namedErase (names entries)
@@ -97,16 +123,16 @@ substitution without choosing a model or inventing alternative images. -/
 theorem checkedExtract_of_answers
     (free : FreeTypeContext) (bindings : Bindings) (world query : Pattern)
     (returned : bindings ∈ checkedOpenAnswers extractFree free extractSchema
-      EvidenceSort (pExtract world query)) :
+      CheckedOpenScopeExecution.EvidenceSort (pExtract world query)) :
     Nonempty (CheckedExtract (targetEntries free bindings) bindings world query) := by
   have images :=
     checkedOpenAnswers_all_images_supported_receipt extractFree free
-      extractSchema EvidenceSort (pExtract world query) bindings returned
+      extractSchema CheckedOpenScopeExecution.EvidenceSort (pExtract world query) bindings returned
   dsimp only at images
   rw [extractEntries_fromUsed] at images
   obtain ⟨sigma, computed, supported, variableReceipt⟩ := images
   obtain ⟨plan, _, _, compiled, planReturned⟩ :=
-    (checkedOpenAnswers_mem_iff extractFree free extractSchema EvidenceSort
+    (checkedOpenAnswers_mem_iff extractFree free extractSchema CheckedOpenScopeExecution.EvidenceSort
       (pExtract world query) bindings).mp returned
   obtain ⟨ran, _⟩ :=
     (checkedPlanAnswersFromPattern_mem_iff extractFree free extractSchema plan
@@ -183,7 +209,7 @@ structure ExecutedAnswer {State Query Ev Ov Scope : Type}
     some (receipt.queryValue reading environment)
   occurrence : RewriteOccurrence
   admitted : occurrence ∈ rewriteAtOccurrences
-    (engineBasePremises (relationEnv provider)) CombinedLang 1
+    (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang 1
     (pExtract (pForget scopeHandle world) query)
   rule : occurrence.ruleName = "WM_ForgetOutside"
   target : occurrence.target = pExtract world query
@@ -207,8 +233,8 @@ def ExecutedAnswer.proofRelevantEvent
       (Ev := Ev) (Ov := Ov) (Scope := Scope) (contextSorts entries)}
     {scopeHandle : Pattern} {scope : Scope} {answer : Ev}
     (execution : ExecutedAnswer reading provider receipt environment scopeHandle scope answer) :
-    (system (engineBasePremises (relationEnv provider)) CombinedLang 1).Event :=
-  acceptedEvent (engineBasePremises (relationEnv provider)) CombinedLang 1
+    (system (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang 1).Event :=
+  acceptedEvent (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang 1
     (pExtract (pForget scopeHandle world) query) (pExtract world query)
     execution.occurrence execution.admitted execution.target
 
@@ -222,7 +248,7 @@ def ExecutedAnswer.proofRelevantEvent
       (Ev := Ev) (Ov := Ov) (Scope := Scope) (contextSorts entries)}
     {scopeHandle : Pattern} {scope : Scope} {answer : Ev}
     (execution : ExecutedAnswer reading provider receipt environment scopeHandle scope answer) :
-    eventOccurrence (engineBasePremises (relationEnv provider)) CombinedLang 1
+    eventOccurrence (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang 1
       execution.proofRelevantEvent = execution.occurrence := rfl
 
 @[simp] theorem ExecutedAnswer.proofRelevantEvent_site
@@ -235,7 +261,7 @@ def ExecutedAnswer.proofRelevantEvent
       (Ev := Ev) (Ov := Ov) (Scope := Scope) (contextSorts entries)}
     {scopeHandle : Pattern} {scope : Scope} {answer : Ev}
     (execution : ExecutedAnswer reading provider receipt environment scopeHandle scope answer) :
-    eventSite (engineBasePremises (relationEnv provider)) CombinedLang 1
+    eventSite (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang 1
       execution.proofRelevantEvent =
         (execution.occurrence.ruleIndex, "WM_ForgetOutside",
           execution.occurrence.alternativeIndex) := by
@@ -254,15 +280,15 @@ theorem ExecutedAnswer.authoredRuleSelected
     {scopeHandle : Pattern} {scope : Scope} {answer : Ev}
     (execution : ExecutedAnswer reading provider receipt environment scopeHandle scope answer) :
     ∃ rule,
-      CombinedLang.rewrites[execution.occurrence.ruleIndex]? = some rule ∧
+      CheckedOpenScopeExecution.CombinedLang.rewrites[execution.occurrence.ruleIndex]? = some rule ∧
       rule.name = "WM_ForgetOutside" ∧
-      (applyRuleUsing (engineBasePremises (relationEnv provider)) CombinedLang
-        (rewriteAt (engineBasePremises (relationEnv provider)) CombinedLang 0)
+      (applyRuleUsing (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang
+        (rewriteAt (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang 0)
         rule (pExtract (pForget scopeHandle world) query))[execution.occurrence.alternativeIndex]? =
           some (pExtract world query) := by
   obtain ⟨rule, selected, nameEq, alternative⟩ :=
     rewriteAtOccurrences_selected (engineBasePremises (relationEnv provider))
-      CombinedLang 0 (pExtract (pForget scopeHandle world) query)
+      CheckedOpenScopeExecution.CombinedLang 0 (pExtract (pForget scopeHandle world) query)
       execution.occurrence execution.admitted
   refine ⟨rule, selected, nameEq.symm.trans execution.rule, ?_⟩
   simpa only [execution.target] using alternative
@@ -282,7 +308,7 @@ theorem execute_checked_extract {State Query Ev Ov Scope : Type}
     (queryDecode : lookupHandle provider.handles.queries query =
       some (receipt.queryValue reading environment))
     (success : [("q", query), ("W", world), ("S", scopeHandle)] ∈
-      applyPremisesWithEnv (relationEnv provider) CombinedLang
+      applyPremisesWithEnv (relationEnv provider) CheckedOpenScopeExecution.CombinedLang
         ruleForgetOutside.premises
         [("q", query), ("W", world), ("S", scopeHandle)]) :
     Nonempty (ExecutedAnswer reading provider receipt environment scopeHandle scope
@@ -291,7 +317,7 @@ theorem execute_checked_extract {State Query Ev Ov Scope : Type}
   obtain ⟨occurrence, admitted, target, rule⟩ :=
     checked_forget_named_occurrence (relationEnv provider)
       scopeHandle world query success
-  have supported := checked_premise_supports reading provider CombinedLang
+  have supported := checked_premise_supports reading provider CheckedOpenScopeExecution.CombinedLang
     scopeHandle world query scope (receipt.queryValue reading environment)
     (receipt.worldValue reading environment) scopeDecode queryDecode success
   exact ⟨⟨scopeDecode, queryDecode, occurrence, admitted, rule, target,
@@ -309,7 +335,7 @@ theorem checkedOpenAnswers_execute
     (provider : CheckedProvider Scope Query reading.inScope)
     (free : FreeTypeContext) (bindings : Bindings) (world query : Pattern)
     (returned : bindings ∈ checkedOpenAnswers extractFree free extractSchema
-      EvidenceSort (pExtract world query)) :
+      CheckedOpenScopeExecution.EvidenceSort (pExtract world query)) :
     ∃ receipt : CheckedExtract (targetEntries free bindings) bindings world query,
       ∀ environment : Environment (State := State) (Query := Query)
           (Ev := Ev) (Ov := Ov) (Scope := Scope)
@@ -319,7 +345,7 @@ theorem checkedOpenAnswers_execute
           lookupHandle provider.handles.queries query =
             some (receipt.queryValue reading environment) →
           [("q", query), ("W", world), ("S", scopeHandle)] ∈
-            applyPremisesWithEnv (relationEnv provider) CombinedLang
+            applyPremisesWithEnv (relationEnv provider) CheckedOpenScopeExecution.CombinedLang
               ruleForgetOutside.premises
               [("q", query), ("W", world), ("S", scopeHandle)] →
           Nonempty (ExecutedAnswer reading provider receipt environment scopeHandle scope
@@ -556,7 +582,7 @@ def query : Pattern := .fvar "q2"
 def bindings : Bindings := [("q", query), ("W", world)]
 
 theorem match_accepted : bindings ∈
-    checkedOpenAnswers extractFree free extractSchema EvidenceSort
+    checkedOpenAnswers extractFree free extractSchema CheckedOpenScopeExecution.EvidenceSort
       (pExtract world query) := by
   unfold checkedOpenAnswers checkedPlanAnswersFromPattern
   rw [extractEntries_fromUsed]
@@ -663,7 +689,7 @@ def provider (queryValue : String) :
       queries := [(query, queryValue)] }
 
 theorem outside_premise : [("q", query), ("W", world), ("S", scopeHandle)] ∈
-    applyPremisesWithEnv (relationEnv (provider "y")) CombinedLang
+    applyPremisesWithEnv (relationEnv (provider "y")) CheckedOpenScopeExecution.CombinedLang
       ruleForgetOutside.premises
       [("q", query), ("W", world), ("S", scopeHandle)] := by
   decide +kernel
@@ -688,12 +714,12 @@ theorem repartitioned_execution :
 /-- The compound checked capture yields an actual operational GSLT step,
 while `counted_execution` still carries its intrinsic and guarded answer. -/
 theorem counted_operational_step :
-    (system (engineBasePremises (relationEnv (provider "y"))) CombinedLang 1).theory.Step
+    (system (engineBasePremises (relationEnv (provider "y"))) CheckedOpenScopeExecution.CombinedLang 1).theory.Step
       (.query (pExtract (pForget scopeHandle world) query))
       (.answer (pExtract (pForget scopeHandle world) query)
         (pExtract world query)) := by
   obtain ⟨execution⟩ := counted_execution
-  exact (system (engineBasePremises (relationEnv (provider "y"))) CombinedLang 1).steps.erase
+  exact (system (engineBasePremises (relationEnv (provider "y"))) CheckedOpenScopeExecution.CombinedLang 1).steps.erase
     execution.proofRelevantEvent.evidence
 
 theorem wrong_answer_rejected :
@@ -704,7 +730,7 @@ theorem wrong_answer_rejected :
   omega
 
 theorem inside_premise_rejected :
-    applyPremisesWithEnv (relationEnv (provider "x")) CombinedLang
+    applyPremisesWithEnv (relationEnv (provider "x")) CheckedOpenScopeExecution.CombinedLang
       ruleForgetOutside.premises
       [("q", query), ("W", world), ("S", scopeHandle)] = [] := by
   decide +kernel
@@ -786,3 +812,5 @@ end CountedExample
 #print axioms CountedExample.consumeCounted_value
 
 end Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedOpenScopeExecution
+
+end

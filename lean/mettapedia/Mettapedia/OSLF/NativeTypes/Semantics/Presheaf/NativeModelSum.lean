@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSum
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSum
 
 /-!
 # Native models use the common disjoint signature interpretation
@@ -9,6 +11,9 @@ The general native dependent implementation owns model composition and
 preservation through both syntax inclusions. These OSLF readouts retain
 its existing public interfaces while sharing that one implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

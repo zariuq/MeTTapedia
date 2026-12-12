@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.Regex
-import Mettapedia.Algebra.Collections.SequencePatterns
+module
+
+public import Mettapedia.Computability.RegularLanguages.Regex
+public import Mettapedia.Algebra.Collections.SequencePatterns
 
 /-!
 # Regular patterns over the elements of a list
@@ -18,6 +20,8 @@ language of its erasure (`instantiate_mem_erase`). The converse needs each
 variable to occur once: a repeated variable is an equality between parts of
 the list, which no regular pattern states (`Controls.repeated_variable_not_regular_reading`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

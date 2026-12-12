@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Limits
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Limits
 
 /-!
 # Absence and count queries of stored rules, through the interpreter
@@ -19,6 +21,8 @@ no row could be a token of any value.
   (`interpreter_single`).
 * With two keys five, the same firing is refused (`single_refused`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

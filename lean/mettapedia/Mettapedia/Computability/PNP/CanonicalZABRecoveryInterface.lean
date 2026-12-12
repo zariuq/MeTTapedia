@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CanonicalZABCodeWitness
+module
+
+public import Mettapedia.Computability.PNP.CanonicalZABCodeWitness
 
 /-!
 # P vs NP grassroots: final recovery interface for the canonical exact `(zfeat(z), a, b)` route
@@ -13,6 +15,8 @@ route:
 Once those data are supplied, both the exact visible compression target and the
 weighted exact-recovery lower bound follow automatically.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

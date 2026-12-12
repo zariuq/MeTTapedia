@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ResourceAwareControl
-import Mettapedia.GSLT.LanguageDef.GSLTILContextualDeltaRouteBridge
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
+module
+
+public import Mettapedia.GSLT.Core.ResourceAwareControl
+public import Mettapedia.GSLT.LanguageDef.GSLTILContextualDeltaRouteBridge
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
 
 /-!
 # Footprint-derived wave admission for retained GSLT-IL routes
@@ -22,6 +24,9 @@ independent `BatchSeparation` witness; without it, no certified batch is
 constructed.  Likewise, this module licenses parallel evaluation of isolated
 route deltas but grants neither state-commit nor external-intent authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

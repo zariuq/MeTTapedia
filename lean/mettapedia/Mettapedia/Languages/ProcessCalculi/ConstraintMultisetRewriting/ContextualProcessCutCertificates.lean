@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessGuardCuts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessResources
-import Mathlib.Data.Fin.Tuple.Take
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessGuardCuts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessResources
+public import Mathlib.Data.Fin.Tuple.Take
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Finite contextual event certificates with explicit equation cuts
@@ -16,6 +18,9 @@ original source endpoint when the cuts are accepted. Arbitrary event
 enumeration is allowed for checking; constructing a different contextual
 execution order still requires transporting activations and helper families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

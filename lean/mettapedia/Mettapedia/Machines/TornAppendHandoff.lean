@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Torn appends in a shared log, and when a writer must wait
@@ -43,6 +45,8 @@ loops: `Whole`, `Torn` and `Lost` are the states of
 `AppendForeignV1`); `complete` is its completion branch; the writers' refusal
 on a record that cannot be read is `unread_intent_forces_wait`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.TornAppendHandoff
 

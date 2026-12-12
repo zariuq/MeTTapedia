@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Definitions on definitions: append on the addition by rows
 
@@ -15,12 +18,17 @@ with nothing generalized: the package, the row checker and the validation are th
 
 Steps two and three are checked **component by component** (`Checked`), one kernel evaluation per
 component, each with its own budget: one evaluation of a whole verdict exceeds the memory the gate
-allows. The guarantee is the same generic theorem (`Checked.guarantee`).
+allows. Step two's rows are checked row by row, the `cons` row's two sides normalized one theorem
+each (`appendR_cons_left`, `appendR_cons_right`). The guarantee is the same generic theorem
+(`Checked.guarantee`).
 
 | definition | rows admitted | compiled | typed | rows convert |
 |---|---|---|---|---|
 | `append` on addition by rows | budget 32 | `appendR_compiles` | budget 40 | budget 24 |
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +39,9 @@ open Mettapedia.TypeTheory
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation TypedEquality TypedEquality.Normalization
 open TowerVectorsModel (U0 numC zeroC succC ttC vecC)
-open ProgrammingOnTheStep.IndexedFamilies.Eliminator (pkg)
+open ProgrammingOnTheStep.IndexedFamilies.Eliminator (pkg level1)
+open Vectors (numRecAt vecNormalize)
+open Vectors.Checker (nilRow consRow)
 
 theorem appendR_rows_admitted : Vectors.Checker.checkDefinition 32 appendRDef = .admitted := by
   decide +kernel
@@ -40,7 +50,41 @@ theorem appendR_typed_certified :
     (typed? 40 (baseCtx appendRDef 0) appendRTerm (liftClosed appendRDef.type)).isSome = true := by
   decide +kernel
 
-theorem appendR_rows_convert : rowsConvert 24 0 appendRDef appendRTerm = true := by decide +kernel
+theorem appendR_shapes :
+    shapesOf appendRDef = some [(nilRow, false, appendNilSlots), (consRow, true, appendConsSlots)] :=
+  by rfl
+
+theorem appendR_nil_converts : rowConverts 24 0 appendRTerm nilRow appendNilSlots false = true := by
+  decide +kernel
+
+/-- **The `cons` row's two sides meet** at `pair a (num-rec P (λ m xs ys. ys) S k m v ys)`, where the
+addition in `P` is the addition by rows at the variable `n`, as `num-rec` stuck on it. -/
+def appendRConsNormal : Tower.Tm 7 :=
+  .pair (.var 2) (spine (numRecAt
+      (.lam (.pi numC (.pi (vecC (.var 8) (.var 1)) (.pi (vecC (.var 9) (.var 1))
+        (vecC (.var 10) (spine (numRecAt (.lam (.pi numC numC)) (.lam (.var 0))
+          (.lam (.lam (.lam (succC (.app (.var 1) (.var 0)))))) (.var 3)) [.var 2]))))))
+      (.lam (.lam (.lam (.var 0))))
+      (.lam (.lam (.lam (.lam (.lam (.pair (.fst (.var 1))
+        (.app (.app (.app (.var 3) (.var 2)) (.snd (.var 1))) (.var 0))))))))
+      (.var 3))
+    [.var 4, .var 1, .var 0])
+
+theorem appendR_cons_left :
+    ((lhs 0 appendRTerm consRow appendConsSlots true).bind (vecNormalize level1 24) :
+      Option (Tower.Tm 7)) = some appendRConsNormal := by
+  decide +kernel
+
+theorem appendR_cons_right :
+    (vecNormalize level1 24 (rhs 0 appendRTerm consRow appendConsSlots true) : Option (Tower.Tm 7)) =
+      some appendRConsNormal := by
+  decide +kernel
+
+theorem appendR_rows_convert : rowsConvert 24 0 appendRDef appendRTerm = true := by
+  unfold rowsConvert
+  rw [appendR_shapes]
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨appendR_nil_converts, rowConverts_of_normal appendR_cons_left appendR_cons_right⟩
 
 theorem appendR_stuck : stuckConvert 0 0 appendRDef appendRTerm = true := by decide +kernel
 

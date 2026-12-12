@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.PathMap.CanonicalUniverse
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.PathMapMatcherInstance
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.OSLF.PathMap.CanonicalUniverse
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.PathMapMatcherInstance
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # VarId Bridge Interface
@@ -22,6 +24,9 @@ The future locally nameless shape is connected to the existing MeTTaIL open/clos
 theorems: bound variables are de Bruijn indices, while free/meta variables remain
 named at the interface.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.VarIdBridge
 

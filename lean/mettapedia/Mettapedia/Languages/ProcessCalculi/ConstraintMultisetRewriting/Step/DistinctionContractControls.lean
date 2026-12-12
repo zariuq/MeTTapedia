@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionContracts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMachine
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionContracts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMachine
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionControls
 
 /-!
 # Scope changes and contextual observation controls
@@ -10,6 +12,8 @@ the dynamics unchanged. There is no observer-refinement witness licensing
 that invalid transport. A context that swaps two bits similarly reveals the
 bit that the original reading ignored; saturation retains both distinctions.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionObserver.Controls

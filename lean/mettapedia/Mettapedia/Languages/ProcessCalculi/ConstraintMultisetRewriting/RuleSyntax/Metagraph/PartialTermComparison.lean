@@ -1,11 +1,15 @@
-import Mettapedia.Logic.LP.TermEquality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+module
+
+public import Mettapedia.Logic.LP.TermEquality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
 
 /-! # The substitution-stable domain of a structural stored comparison
 A partial value class classifies a literal when comparison can succeed.
 No class means definite incomparability, not an unknown answer, a
 wildcard or failure to construct an index key. All atoms can still be
 stored. Only the use of this comparison as logical equality is regional. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartialTermComparison
 open Mettapedia.Logic.LP
 variable {σ : LPSignature.{0,0,0,0}} {K : Type}

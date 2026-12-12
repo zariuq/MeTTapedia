@@ -1,8 +1,10 @@
-import Mathlib.Data.ENNReal.Real
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mettapedia.GSLT.Causality.DoCalculus.AdjustCounts
-import Mettapedia.GSLT.Causality.DoCalculus.Distinctions
+module
+
+public import Mathlib.Data.ENNReal.Real
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mettapedia.GSLT.Causality.DoCalculus.AdjustCounts
+public import Mettapedia.GSLT.Causality.DoCalculus.Distinctions
 
 /-!
 # The front-door weight is the interventional count
@@ -11,6 +13,9 @@ import Mettapedia.GSLT.Causality.DoCalculus.Distinctions
 reads the front-door formula off that joint. The value is `3 / 5`, and that
 is the strength of `frontDoorCounts`, the canonical count of the same ratio.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

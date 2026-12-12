@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.Util.LinearHash
-import Std.Data.HashMap.Lemmas
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.Util.LinearHash
+public import Std.Data.HashMap.Lemmas
 
 /-!
 # Monotone unique-key index compilation
@@ -20,6 +23,8 @@ claim that open addressing performs one physical probe: collision and growth
 accounting belong to the concrete realization refinement.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
 
 universe uKey uValue
@@ -30,19 +35,22 @@ inductive Effect where
   | insertFresh
   | overwrite
   | erase
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation.Effect
 
 /-- The portion of a generated table description inspected by this pass. -/
 structure TableShape where
   keyBits : Nat
   effects : List Effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation.TableShape
 
 /-- Persistent certificate payload emitted by successful recognition. -/
 structure Plan where
   keyBits : Nat
   effects : List Effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation.Plan
 
 def effectSupported : Effect → Bool
   | .lookup | .insertFresh => true

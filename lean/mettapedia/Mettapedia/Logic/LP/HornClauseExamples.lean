@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Semantics
+module
+
+public import Mettapedia.Logic.LP.Semantics
 
 /-!
 # First-order Horn-clause examples with Prolog-style syntax
@@ -49,6 +51,8 @@ exercise first-order LP without asserting complete Prolog-language coverage.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.HornClauseExamples
 

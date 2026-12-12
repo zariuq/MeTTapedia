@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
-import Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+public import Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
 
 /-!
 # Conformance: closed terms keep their sort, match without junk, and are the only terms admitted
@@ -22,6 +24,9 @@ with canonical binder metadata, and in scope. Conformance at a sort is decided b
 * **The entry.** A term is admitted at a sort exactly when it is a closed term of that sort (`admit`,
   `admit_eq_ok_iff`); any other term is refused as ill-formed, and nothing is stepped from it.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.Conformance

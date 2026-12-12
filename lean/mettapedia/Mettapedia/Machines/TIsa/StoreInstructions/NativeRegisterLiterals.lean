@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterCopies
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterCopies
 
 /-!
 # Fetched initialization of a continuation's registers
@@ -8,6 +10,9 @@ need. Literal initialization installs those inputs without
 relying on their earlier register values. Later writes to
 the same register take precedence, exactly as in the image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

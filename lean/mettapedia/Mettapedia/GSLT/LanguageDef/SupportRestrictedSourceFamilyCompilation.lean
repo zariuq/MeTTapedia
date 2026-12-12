@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
+
+@[expose] public section
 
 /-!
 # Support-restricted finite source families
@@ -344,3 +348,5 @@ end Canaries
 #print axioms familySupportInventory_width_minimal_of_universal_agreement
 
 end Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceFamilyCompilation
+
+end

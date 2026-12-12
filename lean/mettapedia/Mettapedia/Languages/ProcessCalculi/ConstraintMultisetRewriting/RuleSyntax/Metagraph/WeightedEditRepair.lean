@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditStages
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditStages
 
 /-! # Reusing bounded stages after an edit
 
@@ -7,6 +9,9 @@ read/produce incidence, not equality of the old and new final answers.
 A clean cell can reuse its scalar cache. A marked cell is recomputed;
 marking is conservative when other inputs block a rule. The bound is
 derivation depth, not the number of machine instructions. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEdits.Repair
 open Mettapedia.GSLT.Causality.ResourceInteraction
 section
@@ -92,15 +97,15 @@ end
 
 namespace Controls
 
-private def system : System Nat where
+def system : System Nat where
   Site := Unit
   Instance := fun _ => Bool
   consume := fun _ => 0
   read := fun cross => if cross then {0,2} else {0}
   produce := fun cross => if cross then {3} else {1}
-private def rules : List system.Entry := [⟨(),false⟩,⟨(),true⟩]
-private def seed : Nat → Change Nat | 0 => ⟨0,4,4⟩ | 7 => ⟨2,0,0⟩ | _ => 0
-private def weight : system.Entry → Change Nat := fun _ => 1
+def rules : List system.Entry := [⟨(),false⟩,⟨(),true⟩]
+def seed : Nat → Change Nat | 0 => ⟨0,4,4⟩ | 7 => ⟨2,0,0⟩ | _ => 0
+def weight : system.Entry → Change Nat := fun _ => 1
 
 /-- Two equal counts at atom 1 conceal complete replacement of its support;
 atom 7 stays reusable. The effect reaches the read result only at depth 2. -/

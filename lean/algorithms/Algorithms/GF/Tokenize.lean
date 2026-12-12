@@ -1,22 +1,26 @@
-import Algorithms.GF.CompiledIR
+module
+
+public import Algorithms.GF.CompiledIR
+
+@[expose] public section
 
 namespace Algorithms.GF.Tokenize
 
 open Algorithms.GF.CompiledIR
 
-private def isSeparator (c : Char) : Bool :=
+def isSeparator (c : Char) : Bool :=
   c.isWhitespace || c ∈ [',', '.', ';', ':', '!', '?', '(', ')', '[', ']', '{', '}', '"']
 
-private def isWordChar (c : Char) : Bool :=
+def isWordChar (c : Char) : Bool :=
   !isSeparator c
 
-private def flushToken (currRev : List Char) (accRev : List Tok) : List Tok :=
+def flushToken (currRev : List Char) (accRev : List Tok) : List Tok :=
   if currRev.isEmpty then
     accRev
   else
     String.ofList currRev.reverse :: accRev
 
-private def tokenizeAux : List Char → List Char → List Tok → List Tok
+def tokenizeAux : List Char → List Char → List Tok → List Tok
   | [], currRev, accRev => (flushToken currRev accRev).reverse
   | c :: cs, currRev, accRev =>
       let c := c.toLower

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.Properties
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.Properties
 
 /-!
 # HE MeTTa Declarative Core Spec (Grammar-Style)
@@ -77,6 +79,9 @@ mirroring the style of `PeTTa/DeclarativeSpec.lean`. It is simultaneously:
 - `cons_decons_roundtrip` — cons-atom/decons-atom round-trip
 - `EvalAtomFiltered` — Success-priority filtering (spec lines 129-136)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.PatternTerms
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
+module
+
+public import Mettapedia.GSLT.Control.PatternTerms
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
 
 /-! # Authored value and strict-position declarations
 
@@ -12,6 +14,9 @@ The source conditions quantify over grammar and declaration rows independently
 of refocusing. The executable validator reports the offending row; coverage
 and reflection relate these diagnostics to the source conditions.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -28,11 +33,11 @@ structure Spec where
   orders : List Order
   deriving Repr, DecidableEq
 
-private def label : Atom → Except String String
+def label : Atom → Except String String
   | .gnd (.str name) => .ok name
   | _ => .error "expected a quoted constructor label"
 
-private def position : Atom → Except String Nat
+def position : Atom → Except String Nat
   | .gnd (.int (.ofNat i)) => .ok i
   | _ => .error "expected a nonnegative argument position"
 
@@ -41,27 +46,27 @@ inductive Field where
   | strict (row : Order)
   deriving Repr, DecidableEq
 
-private def nameAtom (c : String) := Atom.gnd (.str c)
-private def indexAtom (i : Nat) := Atom.gnd (.int (.ofNat i))
+def nameAtom (c : String) := Atom.gnd (.str c)
+def indexAtom (i : Nat) := Atom.gnd (.int (.ofNat i))
 
 def Field.atom : Field → Atom
   | .values cs => .expr (.sym "values" :: cs.map nameAtom)
   | .strict row => .expr (.sym "strict" :: nameAtom row.head :: row.positions.map indexAtom)
 
-private def readField : Atom → Except String Field
+def readField : Atom → Except String Field
   | .expr (.sym "values" :: names) => return .values (← names.mapM label)
   | .expr (.sym "strict" :: c :: ps) => return .strict ⟨← label c,← ps.mapM position⟩
   | _ => .error "expected a values or strict declaration"
 
-private def Field.valueRow : Field → Option (List String)
+def Field.valueRow : Field → Option (List String)
   | .values names => some names
   | .strict _ => none
 
-private def Field.orderRow : Field → Option Order
+def Field.orderRow : Field → Option Order
   | .values _ => none
   | .strict row => some row
 
-private def collect (fields : List Field) : Except String Spec :=
+def collect (fields : List Field) : Except String Spec :=
   match fields.filterMap Field.valueRow with
   | [] => .error "missing values declaration"
   | [values] => .ok ⟨values,fields.filterMap Field.orderRow⟩
@@ -211,7 +216,7 @@ theorem Spec.dropEmpty_declaration (s : Spec) (unique : (s.orders.map Order.head
   funext head
   exact dropEmpty_order s.orders head unique
 
-private def ordinary : TermParam → Bool
+def ordinary : TermParam → Bool
   | .simple _ _ => true
   | _ => false
 

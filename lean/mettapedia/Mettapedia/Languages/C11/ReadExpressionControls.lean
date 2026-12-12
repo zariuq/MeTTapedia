@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ReadExpressionData
-import Mettapedia.Languages.C11.ObjectAccessControls
+module
+
+public import Mettapedia.Languages.C11.ReadExpressionData
+public import Mettapedia.Languages.C11.ObjectAccessControls
 
 /-!
 # Contextual integer expression and complete residual controls
@@ -13,6 +15,9 @@ attempts to use a volatile object through the pure profile.
 These examples supplement general contextual and history correspondence.
 They do not establish full C source elaboration or native compiler refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,13 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.Data.Finset.BooleanAlgebra
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Basic.Unique
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.Data.Finset.BooleanAlgebra
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Basic.Unique
 
 /-!
 # Matrix-free candidates for a process-molecule fibre
@@ -21,6 +23,8 @@ For one fixed ordering, the fibre of an outcome is equivalent to the families,
 indexed by the atoms that occur, of matrices of naturals with those row and
 column sums. The candidate itself is not a matrix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

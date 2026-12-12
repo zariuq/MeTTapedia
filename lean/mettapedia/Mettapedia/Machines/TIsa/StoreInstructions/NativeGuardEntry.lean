@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardState
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardState
+
+@[expose] public section
 
 /-!
 # Starting a guard at its first occurrence
@@ -96,3 +100,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       cursor.preserved countFrame (frame.separate_words (by decide)), count⟩, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardEntry
+
+end

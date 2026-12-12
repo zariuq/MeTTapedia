@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureDecompositionInformation
-import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionRatio
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureDecompositionInformation
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionRatio
 
 /-!
 # Short descriptive maps from bounded features
@@ -18,6 +20,8 @@ These are unrestricted descriptive maps. A ratio-restricted map must retain
 its extra residual condition; minimum b-features do not erase that distinction.
 Plain and prefix complexities are kept separate throughout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

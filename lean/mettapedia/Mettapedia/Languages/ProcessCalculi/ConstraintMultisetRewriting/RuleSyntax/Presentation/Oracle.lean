@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Boundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Boundary
 
 /-!
 # A premise over the whole store presents every question of the store
@@ -16,6 +18,9 @@ oracle on the store: what it shows about absence it shows about every collect qu
 The boundary of `Boundary` is a boundary of presentations whose rewrites ask nothing of the store beyond what they
 match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

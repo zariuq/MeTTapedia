@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.NamedStrategyFieldTransport
-import Mathlib.Data.List.NodupEquivFin
+module
+
+public import Mettapedia.GSLT.Control.NamedStrategyFieldTransport
+public import Mathlib.Data.List.NodupEquivFin
 
 /-! # Reordering a constructor's fields across two binding signatures
 
@@ -7,6 +9,9 @@ A field correspondence preserves the full parameter. It acts on every
 vector indexed by those parameters, including terms, recursive value
 marks and the holes and guards of a visual evaluation context.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Named
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeElaboration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeElaboration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
 
 /-! # Transporting vector-tree evidence to another fold caller
 
@@ -9,6 +11,9 @@ The existing contextual certificates for the constant-result VectorTree
 fold can be instantiated with new index and vector terms. The operations
 below carry their actual finite conversion codes through substitution.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralFoldCaseTransport
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -20,13 +25,13 @@ open DeclarationConversionCode (RootCode)
 local instance : DecidableRel checkingRules.headEq :=
   fun x y => inferInstanceAs (Decidable (Tower.rules.headEq x y))
 
-private def emptyMap {n m : Nat} (_ : Sub Tower.Head n m) : Empty → Empty := id
+def emptyMap {n m : Nat} (_ : Sub Tower.Head n m) : Empty → Empty := id
 
-private def naturalRoot {n m : Nat} (σ : Sub Tower.Head n m) (c : NativeVectorAll.decoder.Code n) :
+def naturalRoot {n m : Nat} (σ : Sub Tower.Head n m) (c : NativeVectorAll.decoder.Code n) :
     NativeVectorAll.decoder.Code m :=
   c.substitute emptyMap SchemaTableConversionCode.Code.substitute σ
 
-private def root {n m : Nat} (σ : Sub Tower.Head n m) (c : checkingDecoder.Code n) : checkingDecoder.Code m :=
+def root {n m : Nat} (σ : Sub Tower.Head n m) (c : checkingDecoder.Code n) : checkingDecoder.Code m :=
   c.substitute naturalRoot emptyMap σ
 
 private theorem base_natural {n m : Nat} (σ : Sub Tower.Head n m) (c : NativeVectorAll.decoder.Code n) :

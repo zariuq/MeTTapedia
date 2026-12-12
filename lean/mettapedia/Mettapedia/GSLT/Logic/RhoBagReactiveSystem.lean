@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Logic.BagRelativePushout
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
+module
+
+public import Mettapedia.GSLT.Logic.BagRelativePushout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
+
+@[expose] public section
 
 /-!
 # Rho as a bag reactive system
@@ -730,3 +734,5 @@ theorem guardedComm_not_step (target : RhoProcess) :
 #print axioms guardedComm_not_step
 
 end Mettapedia.GSLT.RhoBagReactiveSystem
+
+end

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationProtectedSlots
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationProtectedSlots
 
 /-! Actual scoped refusal with a distinct saved branch and reached effects. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearFiniteWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearFiniteWitnesses
 
 /-!
 # Uniform-vorticity continuation regression: constant and linear-shear exactness checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

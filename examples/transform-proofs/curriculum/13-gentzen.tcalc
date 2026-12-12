@@ -1,0 +1,3 @@
+; Read this backwards: introduce the implication, open the assumption, split the goal.
+(prop P) (prop Q)
+(show swap (sequent nil (implies (and P Q) (and Q P))) (right (open (both ax ax))))

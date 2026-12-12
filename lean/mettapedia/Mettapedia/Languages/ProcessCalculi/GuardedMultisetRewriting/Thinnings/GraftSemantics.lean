@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
-import Mettapedia.GSLT.LanguageDef.ContextualABTPrefixApplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
+public import Mettapedia.GSLT.LanguageDef.ContextualABTPrefixApplication
 
 /-!
 # Sequential opening implements simultaneous contextual application
@@ -9,6 +11,8 @@ parameters. The prefix-application composition law then proves that repeating
 this operation gives the simultaneous graft, including reordered or repeated
 arguments. These laws justify reuse of the existing shared-store opening.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

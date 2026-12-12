@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.SuNSineBracketCurvature
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.SuNSineBracketCurvature
 
 /-!
 # Regression checks for bi-invariant su(N) trace-metric curvature rows
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

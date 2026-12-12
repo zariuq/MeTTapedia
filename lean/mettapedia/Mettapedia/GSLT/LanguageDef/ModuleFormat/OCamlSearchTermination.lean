@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowDependencies
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentNonrecursiveAdmission
-import Mettapedia.OSLF.MeTTaIL.Complete.CompletionBound
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowDependencies
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentNonrecursiveAdmission
+public import Mettapedia.OSLF.MeTTaIL.Complete.CompletionBound
 
 /-! O0's actual prepared declarations have only nonrecursive provider
 queries. Every finite search therefore settles under any positive quantum;
 this is derived from the declarations, not a new admission assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

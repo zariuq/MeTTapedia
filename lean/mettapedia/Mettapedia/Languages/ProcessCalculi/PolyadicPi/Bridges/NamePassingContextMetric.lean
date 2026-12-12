@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.BudgetedObservations
-import Mettapedia.Languages.LambdaCalculus.NamePassingContextBudget
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
+module
+
+public import Mettapedia.GSLT.Logic.BudgetedObservations
+public import Mettapedia.Languages.LambdaCalculus.NamePassingContextBudget
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
 
 /-!
 # Contextual distance preserved by certified protocol clients
@@ -12,6 +14,9 @@ pi program through the actual unary/rho pipeline. Every admitted client has
 such a certificate. This gives a nontrivial contextual ultrapseudometric,
 not a claim that primitive rho communication distance equals lambda distance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

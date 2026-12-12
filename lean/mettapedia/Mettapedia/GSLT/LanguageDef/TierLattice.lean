@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.VerificationTiers
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.VerificationTiers
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # The tier lattice
@@ -42,6 +44,8 @@ stands for at least one step underneath, and any nonempty path is a single coars
 step (`coarse_stepsIn_load`, `coarse_step_of_stepsIn`). That count of steps underneath
 is the computational load that the higher tier recomputes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

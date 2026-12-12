@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.OrthogonalGradientRetention
-import Mettapedia.GSLT.Dynamics.OrderedListFold
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.OrthogonalGradientRetention
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
 
 /-!
 # Ordered execution and retention observations
@@ -10,6 +12,8 @@ observations interpret the result; they need not distinguish the intermediate
 states or histories. These are exact algebraic semantics, independent of a
 numerical representation or a native training implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning.RetentionExecution
 

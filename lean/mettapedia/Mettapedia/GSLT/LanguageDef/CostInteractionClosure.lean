@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostInteraction
 
 /-!
 # Sorting and validation closure for the generic Cost interaction
@@ -8,6 +10,9 @@ boundary as every authored calculus.  Its sorting derivation is transported
 from the selected continued interaction; the funding apparatus contributes
 only ordinary constructor applications in disjoint schema namespaces.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

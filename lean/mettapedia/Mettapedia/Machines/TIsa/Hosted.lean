@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Cells
-import Mettapedia.OSLF.Bridges.GSLT.ResourceSeparation
+module
+
+public import Mettapedia.Machines.TIsa.Cells
+public import Mettapedia.OSLF.Bridges.GSLT.ResourceSeparation
 
 /-!
 # The scalar profile's GSLT and generated native logic
@@ -8,6 +10,8 @@ The operational theory is the existing resource transform system. Theorems
 below connect its bag execution to scalar readback in both directions. No
 separate ISA state machine is used as the definition of the calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

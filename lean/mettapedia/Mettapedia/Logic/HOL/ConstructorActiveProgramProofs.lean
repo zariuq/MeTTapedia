@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorPositionProgramProofs
-import Mettapedia.Logic.HOL.CurriedExistentialProofs
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionProgramProofs
+public import Mettapedia.Logic.HOL.CurriedExistentialProofs
 
 /-!
 # Activity derived from an original constructor-row relation
@@ -8,6 +10,9 @@ A concrete row relation supplies its existential child-index witness.
 The retained query computation then establishes activity at the encoded
 payload, preserving the row guard and all supplied assumptions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -30,7 +35,7 @@ theorem activeGuard_subst (images : Subst Const Γ Ξ)
   simp only [activeCondition, conjoin_subst, existsValue_subst, HOL.subst,
     PositionPrograms.subst, ConstructorPrograms.subst]
 
-private theorem cancel_two {first second type : Ty Base}
+theorem cancel_two {first second type : Ty Base}
     (a : Term Const Γ first) (b : Term Const Γ second) (term : Term Const Γ type) :
     HOL.subst (Subst.single b) (HOL.subst (Subst.lift (Subst.single a))
       (HOL.subst beneathTwo term)) = term := by

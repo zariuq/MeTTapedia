@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeGradualDependentNaturality
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeGradualDependentNaturality
 
 /-!
 # Higher-coherence candidates for dependent conversion receipts
@@ -25,6 +27,9 @@ is candidate two-dimensional syntax, not a semantic adequacy theorem and not
 the selected candidate bicategory.  Selection still requires reviewed unit,
 associativity, interchange, substitution, and observation laws.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

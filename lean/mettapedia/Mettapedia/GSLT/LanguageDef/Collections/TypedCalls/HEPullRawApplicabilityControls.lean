@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawApplicability
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReachedRawTypeCycle
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawApplicability
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReachedRawTypeCycle
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+@[expose] public section
 
 /-!
 # Imported raw HE applicability controls
@@ -32,24 +39,24 @@ open HEPullApplicability (Task Witness inspectOn holdsByKind beginComparison)
 open HEImportedPullApplicability (Cursor)
 open TypeReadSupply (Supply)
 
-private def visible (local_ imported : List Atom) : HEImportedSymbolTypes.Snapshot :=
+def visible (local_ imported : List Atom) : HEImportedSymbolTypes.Snapshot :=
   ⟨⟨⟨Space.ofList local_, [7]⟩, fun _ => Space.ofList imported⟩, 1⟩
 
-private def cycleWorld :=
+def cycleWorld :=
   visible [decl "weave" HEReachedRawTypeCycle.arrow, decl "weave" (.symbol "Other")]
     [decl "a" firstType, decl "b" secondType]
 
-private def cycle : Request := ⟨[], [], .symbol "weave", [.symbol "a", .symbol "b"], Atom.undefinedType, Bindings.empty⟩
+def cycle : Request := ⟨[], [], .symbol "weave", [.symbol "a", .symbol "b"], Atom.undefinedType, Bindings.empty⟩
 
-private def firstDomain := pair (.var "x#4") (.var "y#5")
-private def secondDomain := pair (.var "y#5") (.var "x#4")
-private def selected : SelectedTypePolicy :=
+def firstDomain := pair (.var "x#4") (.var "y#5")
+def secondDomain := pair (.var "y#5") (.var "x#4")
+def selected : SelectedTypePolicy :=
   ⟨.expression [.symbol "->", firstDomain, secondDomain, Atom.atomType], [firstDomain,secondDomain], Atom.atomType, rfl⟩
 
-private def afterFirst : Bindings :=
+def afterFirst : Bindings :=
   (Bindings.empty.assign "x#4" (unary "F" (.var "u#8"))).addEquality "y#5" "u#8"
 
-private def closedCycle : Bindings :=
+def closedCycle : Bindings :=
   (afterFirst.assign "y#5" (unary "G" (.var "v#9"))).addEquality "x#4" "v#9"
 
 private def freshFirst := pair (unary "F" (.var "u#8")) (.var "u#8")
@@ -216,15 +223,15 @@ theorem the_selected_raw_record_has_no_finite_frame :
   exact HEReachedRawTypeCycle.record_has_no_finite_model
     ⟨valuation ∘ rename, (renameBindings_typeBindingSatisfied _ _ _).mp fits⟩
 
-private def wanted := Atom.var "wanted"
-private def form := Atom.expression [.symbol "->", wanted, wanted, Atom.atomType]
-private def a := Atom.symbol "A"
-private def b := Atom.symbol "B"
-private def mismatchWorld := visible [decl "compare" form, decl "compare" (.symbol "Other")]
+def wanted := Atom.var "wanted"
+def form := Atom.expression [.symbol "->", wanted, wanted, Atom.atomType]
+def a := Atom.symbol "A"
+def b := Atom.symbol "B"
+def mismatchWorld := visible [decl "compare" form, decl "compare" (.symbol "Other")]
   [decl "a" a, decl "b" b]
-private def mismatch : Request := ⟨[], [], .symbol "compare", [.symbol "a", .symbol "b"], Atom.undefinedType, Bindings.empty⟩
-private def known := Bindings.empty.assign "wanted#4" a
-private def badArgument := mkError mismatch.input.expression (.badArgType 2 a b)
+def mismatch : Request := ⟨[], [], .symbol "compare", [.symbol "a", .symbol "b"], Atom.undefinedType, Bindings.empty⟩
+def known := Bindings.empty.assign "wanted#4" a
+def badArgument := mkError mismatch.input.expression (.badArgType 2 a b)
 
 /-- The second argument fails against the type reached by the first. A
 separate viable tuple route precedes the diagnostic on actual exhaustion. -/
@@ -243,3 +250,5 @@ theorem an_unfinished_comparison_is_neither_tuple_nor_bad_argument :
 #print axioms an_unfinished_comparison_is_neither_tuple_nor_bad_argument
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawApplicabilityControls
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTrace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTrace
 
 /-!
 # Complete runs under the event-to-trace interpretation
@@ -8,6 +10,8 @@ the trace quotient. This identifies the whole path image, not only the
 singleton generators. Every lawful quotient readout therefore commutes with
 the run/path comparison, including the concrete event-count readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

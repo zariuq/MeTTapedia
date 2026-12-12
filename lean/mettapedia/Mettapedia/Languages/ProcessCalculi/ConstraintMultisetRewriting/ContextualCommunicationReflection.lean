@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationAdequacy
 
 /-!
 # Name reflection and process Drop remain different declarations
@@ -8,6 +10,9 @@ drop-after-quote is an admitted operational source event only in the extended
 profile. These statements hold at every ambient context, and their occurrence
 realizations use the same contextual source compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketResultReadouts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRoundsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketResultReadouts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRoundsControls
 
 /-!
 # Produced readings in an actual generative family
@@ -8,6 +10,9 @@ The two native firings independently open the same schema, retain its nonempty l
 and share symbolic captures. Both actual output ports return the false literal. A different literal
 is refused at those ports. Empty residual-family data does not supply a model of global knowledge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

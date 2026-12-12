@@ -1,5 +1,22 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfComposition
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfComposition
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
+
+import all Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfComposition
+import all Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
+import all Mettapedia.GSLT.Core.ContextualPseudoCwfBicategory
+import all Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfControls
+import all Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherence
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Discrete.Basic
+import all Mathlib.CategoryTheory.Bicategory.Basic
+@[expose] public section
 
 /-!
 # Nonidentity controls for native CwF composition coherence
@@ -64,7 +81,7 @@ theorem horizontal_increment_becomes_reset (number : Nat) :
 theorem direct_horizontal_increment_becomes_reset (number : Nat) :
     ((((correctedTransformation (increment ◫ 𝟙 exchange)).family base
       ⟨witnesses⟩).substitution).app (Opposite.op (Discrete.mk ()))
-        (horizontalReceipt number)).2 = (1 : Nat) := rfl
+        (horizontalReceipt number)).2 = (1 : Nat) := by rfl
 
 /-- The actual structured horizontal composite has a different result
 from applying the unwhiskered increment to the supplied witness. -/
@@ -86,3 +103,5 @@ theorem coherent_horizontal_reset_is_not_injective :
   exact Nat.zero_ne_one numbers
 
 end Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfCompositionControls
+
+end

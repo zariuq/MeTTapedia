@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationSelection
-import Mettapedia.GSLT.LanguageDef.GSLTILObserverRelativeControl
+module
+
+public import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationSelection
+public import Mettapedia.GSLT.LanguageDef.GSLTILObserverRelativeControl
 
 /-!
 # GSLT-IL bridge for observer-relative transformation capabilities
@@ -24,6 +26,9 @@ Together these bridges place elaboration selection, operational translation,
 activation, and pruning under one observer-relative law while retaining their
 distinct capability types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.FirstOrderRewriting
-import Mettapedia.Logic.LP.UnificationMGU
+module
+
+public import Mettapedia.Logic.LP.FirstOrderRewriting
+public import Mettapedia.Logic.LP.UnificationMGU
 
 /-!
 # Narrowing, rewriting, and paramodulation
@@ -23,6 +25,8 @@ never stops, and no well-founded order compatible with contexts and
 substitutions decreases along that direction. The same equation from right to
 left always stops.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

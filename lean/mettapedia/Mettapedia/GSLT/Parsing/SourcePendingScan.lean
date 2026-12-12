@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
+public import Batteries.Tactic.OpenPrivate
 
 /-! Prefix checking for scanner steps that retain the pending form.
 The history extension theorem supplies the universal statement for a closed
 check on each recorded prefix. Form completion is checked separately. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -11,13 +15,13 @@ set_option maxHeartbeats 1500000
 namespace Mettapedia.GSLT.Parsing.SourceAccumulatorScan
 
 open SourceScanSegments
-open private ProgramScanState stepScan parserDialectOf
-  pushChar markStarted grammarLineCommentStartChar? grammarSExprOpenChar
-  grammarSExprCloseChar from Algorithms.MeTTa.Simple.Parser
-open private ProgramScanState.line ProgramScanState.depth
-  ProgramScanState.inComment ProgramScanState.inString ProgramScanState.escaped
-  ProgramScanState.started ProgramScanState.startLine ProgramScanState.currRev
-  ProgramScanState.formsRev ProgramScanState.err from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser
+  (ProgramScanState stepScan parserDialectOf pushChar markStarted grammarLineCommentStartChar?
+    grammarSExprOpenChar grammarSExprCloseChar)
+open Algorithms.MeTTa.Simple.Parser
+  (ProgramScanState.line ProgramScanState.depth ProgramScanState.inComment ProgramScanState.inString
+    ProgramScanState.escaped ProgramScanState.started ProgramScanState.startLine ProgramScanState.currRev
+    ProgramScanState.formsRev ProgramScanState.err)
 
 /-- Reattach previously accumulated characters and earlier forms. -/
 def appendHistory (state : ScanState) (chars : List Char) (forms : List (Nat × String)) : ScanState :=

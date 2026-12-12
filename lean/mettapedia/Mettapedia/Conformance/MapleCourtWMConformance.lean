@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
 
 /-!
 # Maple Court WM Conformance: Kernel-Checked Rewrite Verification
@@ -13,6 +15,9 @@ terms.  Uses the Ramsey36 reflection pattern:
 
 All proofs are kernel-checked.  No `native_decide`, no `sorry`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Conformance.MapleCourtWMConformance
 

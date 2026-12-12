@@ -1,4 +1,7 @@
-import Mettapedia.Machines.CMemory.WP
+module
+
+public import Mettapedia.Machines.CMemory.WP
+public meta import Lean.Elab.Tactic
 
 /-!
 # Tactics for C programs: symbolic execution against the weakest precondition
@@ -58,6 +61,8 @@ extension produces is checked by the kernel like any other proof, so an
 extension can make the tactics succeed more often, never prove something
 false.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -138,7 +143,7 @@ section Syntax
 open Lean
 
 /-- Extra lemmas for the normalization `simp` set. -/
-def simpLemmas (extra : Array Term) :
+meta def simpLemmas (extra : Array Term) :
     MacroM (Syntax.TSepArray [`Lean.Parser.Tactic.simpStar, `Lean.Parser.Tactic.simpErase,
       `Lean.Parser.Tactic.simpLemma] ",") := do
   let lemmas ← extra.mapM fun t => `(Lean.Parser.Tactic.simpLemma| $t:term)
@@ -165,7 +170,7 @@ the state `σ`, with `h` its hypothesis. -/
 macro "cmem_start " σ:ident h:ident : tactic =>
   `(tactic| (apply triple_of_wp; intro $σ:ident $h:ident))
 
-section Meta
+public meta section Meta
 
 open Lean Elab Tactic Meta
 

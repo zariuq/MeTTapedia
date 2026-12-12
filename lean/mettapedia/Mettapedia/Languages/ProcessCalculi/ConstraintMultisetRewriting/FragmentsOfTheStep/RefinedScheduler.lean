@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.MonotoneInference
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.MonotoneInference
 
 /-!
 # Refined schedulers: refinements of the step, sound by construction
@@ -34,6 +36,9 @@ are not modelled; the instance keeps rule priority and the propagation history.
   holding `right`, and no path of the scheduler ever does. A refinement is sound, not complete: the
   scheduler's states are among the step's, and the converse fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

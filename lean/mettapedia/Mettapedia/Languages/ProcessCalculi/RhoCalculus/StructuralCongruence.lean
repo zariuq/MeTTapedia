@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Structural Congruence for ρ-Calculus (Locally Nameless)
@@ -33,6 +35,8 @@ This eliminates:
 - Meredith & Stay, "Operational Semantics in Logical Form"
 - Aydemir et al., "Engineering Formal Metatheory" (POPL 2008)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

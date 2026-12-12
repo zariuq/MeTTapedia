@@ -1,8 +1,13 @@
-import Mettapedia.Examples.PLN.ChainerGameReferenceControls
-import Mettapedia.Examples.PLN.ProofWriterEvidenceReplay
-import Lean.Data.Json.FromToJson
+module
+
+public import Mettapedia.Examples.PLN.ChainerGameReferenceControls
+public import Mettapedia.Examples.PLN.ProofWriterEvidenceReplay
+public import Lean.Data.Json.FromToJson
 
 /-! # Export exact rational reference controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,14 +17,14 @@ open Lean ChainerGameReferenceControls
 open ProofWriterEvidenceReplay (readout initial premiseGivenProof)
 open Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorReadout (Masses)
 
-private def ratio (q : ℚ) : Json := toJson (q.num, q.den)
+def ratio (q : ℚ) : Json := toJson (q.num, q.den)
 
-private def optionalRatio (q : Option ℚ) : Json := q.elim Json.null ratio
+def optionalRatio (q : Option ℚ) : Json := q.elim Json.null ratio
 
-private def named (names : List String) (values : List (Option ℚ)) : Json :=
+def named (names : List String) (values : List (Option ℚ)) : Json :=
   Json.mkObj (names.zip (values.map optionalRatio))
 
-private def sharedEvidence : Json :=
+def sharedEvidence : Json :=
   named ["prior", "independent", "shared_reliability", "replayed",
     "alternative_given_proof_independent", "alternative_given_proof_shared"]
     ([readout false [], readout false initial, readout true initial,

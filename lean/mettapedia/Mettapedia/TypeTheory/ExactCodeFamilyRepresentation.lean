@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ReflectiveCode
-import Mettapedia.TypeTheory.ExactCodeModalityModel
+module
+
+public import Mettapedia.Computability.ReflectiveCode
+public import Mettapedia.TypeTheory.ExactCodeModalityModel
 
 /-!
 # Universe-polymorphic exact code for dependent families
@@ -13,6 +15,8 @@ universes.  It does not supply a mode theory, locking discipline, operational
 communication rule, or cost interpretation.  Those are separate structures
 even when they later use this exact representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

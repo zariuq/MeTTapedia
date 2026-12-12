@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Core.CompletePLN
-import Mettapedia.PLN.Comparisons.DeductionReadout
-import Mettapedia.PLN.Comparisons.BalancedScreeningInformationError
-import Mettapedia.PLN.Comparisons.ErrorCharacterization
+module
+
+public import Mettapedia.PLN.Core.CompletePLN
+public import Mettapedia.PLN.Comparisons.DeductionReadout
+public import Mettapedia.PLN.Comparisons.BalancedScreeningInformationError
+public import Mettapedia.PLN.Comparisons.ErrorCharacterization
 
 /-!
 # Finite PLN observations and information certificates
@@ -11,6 +13,8 @@ Their named four-input readouts, Boolean conditionals and CMI observations
 instantiate the shared recovery certificate. The balanced bound implies the
 ordinary bound. A query can be exact despite positive dependence information.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open Mettapedia.InformationTheory Mettapedia.InformationTheory.FiniteRV

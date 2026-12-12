@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitude
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModelRules
-import Mettapedia.PLN.TruthValues.PLNAmplitudePhase
-import Mettapedia.QuantumTheory.AmplitudeSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitude
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModelRules
+public import Mettapedia.PLN.TruthValues.PLNAmplitudePhase
+public import Mettapedia.QuantumTheory.AmplitudeSemantics
 
 /-!
 # Measurement, publication and waveform guards over runs
@@ -85,6 +87,9 @@ execution (`born_runAmplitude_complex`, from `rational_execution_readout`).
 * The cancellation guard (`cancellationFiring`) produces the row of amplitude zero
   (`cancellation_adequate`); the reinforcement guard is `reinforcementFiring`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

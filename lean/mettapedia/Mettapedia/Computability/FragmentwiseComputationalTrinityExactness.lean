@@ -1,5 +1,7 @@
-import Mettapedia.Computability.FragmentwiseComputationalTrinity
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.Computability.FragmentwiseComputationalTrinity
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Exactness on selected computational-trinity fragments
@@ -22,6 +24,8 @@ interpretation is exact on a singleton fragment, while on the complete source
 and target it is sound and complete but not faithful.  Thus agreement about
 which judgments hold does not by itself preserve program or proof identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -297,9 +301,6 @@ namespace FirstBit
 
 open ComputationalTrinity.FirstBitObservation
 
-private def here : ComputationalTrinity.FirstBitObservation.Contextᵒᵖ :=
-  Opposite.op (Discrete.mk PUnit.unit)
-
 /-- A singleton operational slice on which the otherwise lossy first-bit map
 becomes faithful. -/
 def onlyFalseFalse : Constraint comparison.program where
@@ -359,8 +360,8 @@ def selectedExact : ExactFragmentwiseComparison comparison where
   logicSpace := logicSpaceExact
 
 theorem selected_programSpace_bijective :
-    Function.Bijective (selectedExact.programSpace.restrictedMap here) :=
-  selectedExact.programSpace_bijective here
+    Function.Bijective (selectedExact.programSpace.restrictedMap (Opposite.op (Discrete.mk PUnit.unit))) :=
+  selectedExact.programSpace_bijective (Opposite.op (Discrete.mk PUnit.unit))
 
 /-- Globally, the first-bit map is sound on the complete fragments. -/
 theorem total_programLogic_sound :
@@ -388,7 +389,7 @@ theorem no_total_programLogic_exact :
         (Constraint.total comparison.logic)) := by
   rintro ⟨bridge⟩
   have equalPairs : (false, false) = (false, true) :=
-    bridge.faithful here trivial trivial rfl
+    bridge.faithful (Opposite.op (Discrete.mk PUnit.unit)) trivial trivial rfl
   have equalSeconds := congrArg Prod.snd equalPairs
   simp at equalSeconds
 

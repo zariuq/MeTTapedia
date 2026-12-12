@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureAnswer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureAnswer
 
 /-!
 # Closure of the cumulative round: R107's conversion pattern rule
@@ -16,6 +18,9 @@ permuted class (`patternRuleConv_keeps`):
 * **the update drops the equation**: the residual is the rest of the store, instantiated, and the answer makes the
   equation valid (`combine_drops`), through both orientations, the store search and the newest declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

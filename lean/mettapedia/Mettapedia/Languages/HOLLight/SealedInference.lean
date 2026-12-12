@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Languages.MeTTa.Seal.NativeContract
+module
+
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Languages.MeTTa.Seal.NativeContract
+
+@[expose] public section
 
 /-!
 # HOL Light inference through the shared seal contract
@@ -83,3 +87,5 @@ theorem source_impossible_excludes_capsule (policy : AxiomPolicy)
 #print axioms source_impossible_excludes_capsule
 
 end Mettapedia.Languages.HOLLight.SealedInference
+
+end

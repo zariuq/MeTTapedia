@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCorePrepared
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreTraceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCorePrepared
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreTraceControls
 
 /-!
 # The first-order step: every native run is a cut of framed prepared leaves
@@ -27,6 +29,9 @@ predicate queries, is the grade. Nothing here restricts the checks or the querie
   footprint, is a prepared leaf there, and the two occurrences beside it are in its grade.
 * `the_empty_context_is_not_in_its_grade`: beside nothing it is not permitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

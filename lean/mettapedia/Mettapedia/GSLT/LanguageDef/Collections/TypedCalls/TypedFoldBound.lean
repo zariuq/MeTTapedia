@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CertifiedSpines
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CertifiedSpines
 
 /-!
 # In PeTTa a typed fold costs at least the best untyped fold
@@ -72,6 +74,9 @@ is a spine, and the held `(build 1 Nil)` is not typed there
 `(toint (add (fromint n) (fromint n)))` 1688.8 untyped and 1688.5 typed. The
 typed programs tie, each with a constant cost for its declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

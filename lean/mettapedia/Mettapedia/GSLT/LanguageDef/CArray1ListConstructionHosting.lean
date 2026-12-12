@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
+module
+
+public import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
 
 /-!
 # List construction hosted by an allocating C-like array machine
@@ -14,6 +16,9 @@ and deallocation.  Those belong to the next memory rung.  In particular, this
 module does not claim that a live C allocator is infallible; it isolates the
 successful-allocation fibre that a later outcome-aware target must embed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CArray1ListConstructionHosting
 
@@ -51,12 +56,12 @@ inductive SourceMeaning : SourceTerm α → Prop
   | request (program : ListConstruction α) : SourceMeaning (.request program)
   | done (program : ListConstruction α) : SourceMeaning (.done program)
 
-private def eqSetoid (β : Type) : Setoid β :=
+protected def eqSetoid (β : Type) : Setoid β :=
   ⟨Eq, ⟨fun _ => rfl, Eq.symm, Eq.trans⟩⟩
 
 def sourceGSLT (α : Type) : GSLT where
   Term := SourceTerm α
-  equations := eqSetoid (SourceTerm α)
+  equations := CArray1ListConstructionHosting.eqSetoid (SourceTerm α)
   rewrites := SourceStep
   rewrites_resp_left := by
     intro first first' last equal step
@@ -155,7 +160,7 @@ inductive TargetMeaning (allocator : AllocatorSpec α) : TargetTerm α → Prop
 
 def targetGSLT (α : Type) (allocator : AllocatorSpec α) : GSLT where
   Term := TargetTerm α
-  equations := eqSetoid (TargetTerm α)
+  equations := CArray1ListConstructionHosting.eqSetoid (TargetTerm α)
   rewrites := TargetStep allocator
   rewrites_resp_left := by
     intro first first' last equal step
@@ -190,7 +195,7 @@ private def one {allocator : AllocatorSpec α} {source target : TargetTerm α}
     ExecutionPath (targetGSLT α allocator) source target :=
   .cons ⟨step⟩ (.refl _)
 
-private def two {allocator : AllocatorSpec α}
+def two {allocator : AllocatorSpec α}
     {first middle last : TargetTerm α}
     (firstStep : TargetStep allocator first middle)
     (secondStep : TargetStep allocator middle last) :

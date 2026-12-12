@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Comm
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReference
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Comm
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReference
 
 /-!
 # The core of the ambient calculus with communication
@@ -12,6 +14,9 @@ capability variables, prefixes no law reads.
 The core has the signature of the restriction-block theory and of replication (`coreSignature`,
 `coreReplicationSignature`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

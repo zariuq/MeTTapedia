@@ -1,3 +1,5 @@
+module
+
 /-!
 # Shared MeTTa atom structure
 
@@ -12,6 +14,8 @@ control policies are specified by its clients. The constructors are retained
 from the existing atom carrier so all clients use one type, without aliases
 or a second implementation-specific copy.
 -/
+
+@[expose] public section
 
 namespace Metta
 

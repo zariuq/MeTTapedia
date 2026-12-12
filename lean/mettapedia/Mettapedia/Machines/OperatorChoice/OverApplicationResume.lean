@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OperatorChoice.OverApplication
+module
+
+public import Mettapedia.Machines.OperatorChoice.OverApplication
 
 /-!
 # Resuming callable chaining without replaying its prefix
@@ -9,6 +11,8 @@ effects and work exactly once. This supplies the missing operational
 qualification of the arity-controller comparison, rather than equating only
 fully drained answer values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

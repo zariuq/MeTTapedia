@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
 
 /-!
 # Finite local codes for the annotated declarative judgment
@@ -8,6 +10,8 @@ ordered rule premises. Only primitive universe/declaration policies and an
 explicit root decoder are consulted. Child derivations are separate replay
 inputs; no typing or equality proof is stored in a code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

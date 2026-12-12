@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.VectorChildArraySuffix
+module
+
+public import Mettapedia.Logic.HOL.VectorChildArraySuffix
 
 /-!
 # Trailing fields and padding of constructed mixed child arrays
@@ -9,6 +11,9 @@ at an explicitly related positive suffix offset; its sum witness retains the
 absolute address. This does not silently replace a source inactivity guard by
 an assumed arithmetic witness or prove a decoder for arbitrary carriers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Resources.StateIndexed
+module
+
+public import Mettapedia.Machines.Resources.StateIndexed
 
 /-!+# Persistent jobs and one-use effect authority
 
@@ -8,6 +10,8 @@ parking retain a single entry; an effect consumes its permission before a
 terminal result can be reported. Scheduler fairness is not a consequence of
 registering a wake source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

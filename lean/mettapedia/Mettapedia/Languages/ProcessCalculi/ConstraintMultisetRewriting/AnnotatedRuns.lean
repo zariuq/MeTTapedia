@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
-import Mettapedia.GSLT.Distinction.CausalGluing
-import Mettapedia.GSLT.Causality.HistoryMonad
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
+public import Mettapedia.GSLT.Distinction.CausalGluing
+public import Mettapedia.GSLT.Causality.HistoryMonad
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Runs of the candidate step: the base of every annotation
@@ -85,6 +87,8 @@ histories of the writer theory of `HistoryMonad` (`eventLabels`,
   (`Controls.acceptance_reading_the_solution_one_order`): the static fragment asks
   that what a query accepts does not depend on the solution either.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

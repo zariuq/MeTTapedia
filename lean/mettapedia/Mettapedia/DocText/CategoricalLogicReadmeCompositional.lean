@@ -1,8 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.CategoricalLogicReadmeCompositional
 
@@ -12,16 +20,16 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
 private def port_N := regN "port"
-private def directory_N := regN "directory"
+def directory_N := regN "directory"
 private def structure_N := regN "structure"
 private def system_N := regN "system"
 private def model_N := regN "model"
-private def formalization_N := regN "formalization"
+def formalization_N := regN "formalization"
 
 inductive CatLogicClaim where
   | formalizesCategoricalLogicInLean
@@ -152,7 +160,7 @@ theorem categoricalLogic_heading_image_witness
     parseCatLogicHeadingLine? renderCatLogicHeading categoricalLogicReadmeBlocks
     categoricalLogic_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List CatLogicClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List CatLogicClaim)) (rendered : String)
     (c : CatLogicClaim) : List (String × List CatLogicClaim) :=
   match acc with
   | [] => [(rendered, [c])]

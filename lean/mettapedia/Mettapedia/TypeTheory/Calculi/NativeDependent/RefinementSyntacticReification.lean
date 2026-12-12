@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticVariables
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticVariables
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
 
 /-!
 # Source value and substitution reification
@@ -13,6 +15,9 @@ argument in its original position. Assumption steps additionally recover
 the actual pulled predicate guard, rather than treating data components as
 unrestricted context admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

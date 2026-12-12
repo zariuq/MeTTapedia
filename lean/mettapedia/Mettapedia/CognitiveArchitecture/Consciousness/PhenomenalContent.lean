@@ -1,6 +1,9 @@
-import Mettapedia.Cybernetics.ReflexiveValence
-import Mettapedia.CategoryTheory.PartialSections
-import Mathlib.CategoryTheory.Yoneda
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Cybernetics.ReflexiveValence
+public import Mettapedia.CategoryTheory.PartialSections
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Rooted content presentations and their partial descriptions
@@ -41,6 +44,8 @@ https://doi.org/10.3389/fpsyg.2022.1053977.  The assignment adjunction in
 Experiential adequacy and a physical or experiential interpretation remain
 additional hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -154,7 +159,8 @@ inductive Facet
   | joy
   | globalSuffering
   | globalHappiness
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalContent.Facet
 
 /-- Four separately named structural propositions; none entails an actual
 experience assignment merely by being a predicate of this presentation. -/

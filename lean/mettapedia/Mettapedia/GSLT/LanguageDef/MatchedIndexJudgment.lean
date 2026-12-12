@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.JudgmentComposition
-import Mettapedia.GSLT.LanguageDef.BindingDecisionAdequacy
+module
+
+public import Mettapedia.GSLT.Core.JudgmentComposition
+public import Mettapedia.GSLT.LanguageDef.BindingDecisionAdequacy
 
 /-!
 # Pattern selection followed by a dependent index judgment
@@ -16,6 +18,9 @@ stated separately at its existing result-support boundary.
 This is a concrete judgment-integration contract, not a general DTT checker,
 an implementation of source parsing, or a CeTTa C realization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

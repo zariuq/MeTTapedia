@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
-import Mettapedia.Computability.PNP.ExactAffineRecovery
+module
+
+public import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
+public import Mettapedia.Computability.PNP.ExactAffineRecovery
 
 /-!
 # P vs NP grassroots: affine candidate families on the exact `(zfeat(z), a, b)` surface
@@ -17,6 +19,8 @@ candidate ladders on the full visible bit surface:
 Unlike the shared-basis route, these families keep the full non-shared code
 budgets explicit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

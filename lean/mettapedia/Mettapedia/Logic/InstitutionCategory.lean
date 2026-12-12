@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Institution
+module
+
+public import Mettapedia.Logic.Institution
 
 /-!
 # The heterogeneous category of model-valued institutions
@@ -15,6 +17,8 @@ is not constructed here.  The category does not impose a common syntax and it
 does not give a logic an artificial operational semantics.  GSLTs may be
 attached later as independently justified operational faces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

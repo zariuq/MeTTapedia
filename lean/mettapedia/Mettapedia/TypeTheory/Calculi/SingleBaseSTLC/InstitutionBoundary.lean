@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CwfMorphism
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ErasureBoundary
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.CwfInhabitationInstitution
-import Mettapedia.TypeTheory.GlobalPointReduct
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CwfMorphism
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ErasureBoundary
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.CwfInhabitationInstitution
+public import Mettapedia.TypeTheory.GlobalPointReduct
 
 /-!
 # The model-reduct obstruction for raw simple syntax
@@ -16,6 +18,8 @@ The obstruction fixes both raw context categories and their signature functor.
 It does not refute conservativity of typing or comparisons after quotienting
 conversion, and it does not concern the separate constant-family semantics.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
 
 /-!
 # Structural qualification of canonical source inventories
@@ -8,6 +10,9 @@ equation below is available only after the complete source has decoded;
 `filterMap` therefore discards no occurrence. These lemmas normalize proof
 computation without introducing a second source representation or parser.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

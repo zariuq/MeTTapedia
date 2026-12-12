@@ -55,7 +55,11 @@ exact for communication on received names, and communication on a literal
 quotation needs the subject interned — which is a statement about the
 translation's name allocation, not about the calculus.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SourceSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SourceSemantics
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCSTToCore
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackOutput
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCSTToCore
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackOutput
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
 
 /-! Checked finite ParserPack certificates reach the actual source grammar
 and the composed Core. Compilation agreement is derived for this authored
 grammar/profile, not supplied by a caller. Complete native forest production,
 ambiguity selection and semantic ProgramData lowering remain separate joins. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

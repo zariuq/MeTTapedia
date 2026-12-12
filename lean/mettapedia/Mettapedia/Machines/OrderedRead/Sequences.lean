@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ObserverLicence.Table
-import Mettapedia.Machines.Order.PrefixInterval
-import Mettapedia.Machines.Cursor.JoinOrderProfiles
-import Mathlib.Data.Multiset.Sort
+module
+
+public import Mettapedia.Machines.ObserverLicence.Table
+public import Mettapedia.Machines.Order.PrefixInterval
+public import Mettapedia.Machines.Cursor.JoinOrderProfiles
+public import Mathlib.Data.Multiset.Sort
 
 /-!
 # Declared-order reads and their lazy reference cursor
@@ -15,6 +17,8 @@ The order is a parameter. An implementation's semantic term view must supply
 its order and matching adapters; a token encoding is not silently identified
 with the native term comparator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

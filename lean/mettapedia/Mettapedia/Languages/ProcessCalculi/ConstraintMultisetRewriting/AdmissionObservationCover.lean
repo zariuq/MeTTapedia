@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Admission from covers of individual guard observations
@@ -9,6 +11,8 @@ positive guards. Reachability of listed observations licenses counterexamples
 and the converse. Correlations between observations need not be discarded or
 assumed absent. A separate solvability witness prevents vacuous admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

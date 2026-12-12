@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicAbstract
-import Mettapedia.PLN.Comparisons.StructuralAdvantages
+module
+
+public import Mettapedia.Logic.MarkovLogicAbstract
+public import Mettapedia.PLN.Comparisons.StructuralAdvantages
 
 /-!
 # What a mass semantics cannot say about confidence
@@ -37,6 +39,8 @@ proposition readouts with `binaryMass`; the theorem therefore applies there
 as well. It does not apply to a model augmented with query-specific
 observation counts merely because that model also has query probabilities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

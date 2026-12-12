@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionFacts
 
 /-!
 # Exact outcomes of recursive guarded scalar lowering
@@ -7,6 +9,8 @@ The source relation evaluates bounded natural values. The target relation
 executes the actual emitted instruction lists. Numeric refusals retain their
 early return and sticky context fault, with complete memory and caller state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

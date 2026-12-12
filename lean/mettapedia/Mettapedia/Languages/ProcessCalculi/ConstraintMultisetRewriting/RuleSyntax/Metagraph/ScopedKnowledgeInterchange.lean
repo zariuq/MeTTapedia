@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgePublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgePublication
 
 /-! # Independence of two live knowledge requests
 Disjoint data writes do not establish joint consistency. Start from two
 individually licensed requests and a model of their joint information.
 Their guards remain entailed at either declared residual cut and the two
 terminal theories admit exactly the same subsequent assignments. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Cut
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

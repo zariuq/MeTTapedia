@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
-import Mettapedia.Machines.FirstAppearanceOrdinal
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
+public import Mettapedia.Machines.FirstAppearanceOrdinal
 
 /-!
 # Run-ordinal HE reports
@@ -9,6 +11,9 @@ tick. The report retains value structure, evaluated marks, and the
 ordered logical readout environment. It does not serialize an
 implementation of the logically equivalent binding constraints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

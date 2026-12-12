@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.EvaluationAnswerDemand
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
+module
+
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
 
 /-! # Ordered evidence from finite extensional relation providers
 
@@ -9,6 +11,9 @@ premise order. Erasing row identifiers recovers its actual ordered witness
 list, including every repeated answer. For ordinary constructor patterns
 there is at most one match per row; the row identifiers then suffice.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.QueryOccurrences
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -26,7 +31,7 @@ private def offered (facts : List Fact) (name : String) : List (List Pattern) :=
 
 def provider (facts : List Fact) : RelationEnv := providerRelEnv {signatures := [],rows := facts}
 
-private def extensions (seed : Bindings) (args row : List Pattern) :=
+def extensions (seed : Bindings) (args row : List Pattern) :=
   (matchRelationArgs seed args row).filterMap (mergeBindings seed)
 
 /-- Each successful row is kept once per source match. The typing of the
@@ -120,7 +125,7 @@ structure Evidence where
   final : Bindings
   deriving Repr
 
-private def extend (index : Nat) (b : Bindings) (e : Evidence) : Evidence :=
+def extend (index : Nat) (b : Bindings) (e : Evidence) : Evidence :=
   ⟨index :: e.indices,.base b :: e.witnesses,e.final⟩
 
 def derive (facts : List Fact) : List Call → Bindings → List Evidence

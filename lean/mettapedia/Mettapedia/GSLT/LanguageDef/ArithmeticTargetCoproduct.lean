@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ExternalCallMachine
-import Mettapedia.GSLT.LanguageDef.RadixDigitLanguageDef
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.StructuralCoproductTyping
-import Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
-import Mettapedia.GSLT.LanguageDef.StructuralCoproductOperational
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExternalCallMachine
+public import Mettapedia.GSLT.LanguageDef.RadixDigitLanguageDef
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproductTyping
+public import Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproductOperational
 
 /-!
 # Conservative composition of the arithmetic target machines
@@ -15,6 +17,9 @@ the common target object used when legalization selects different target
 machines for different operations.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ArithmeticTargetCoproduct
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -22,7 +27,7 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.StructuralCoproduct
 
-private def tag (prefixText source : String) : String := prefixText ++ source
+def tag (prefixText source : String) : String := prefixText ++ source
 
 private theorem tag_injective (prefixText : String) :
     Function.Injective (tag prefixText) := by

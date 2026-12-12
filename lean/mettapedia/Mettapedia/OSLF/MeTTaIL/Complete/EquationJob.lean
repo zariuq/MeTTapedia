@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Rounds
-import Mettapedia.OSLF.MeTTaIL.Complete.EquationDepth
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Rounds
+public import Mettapedia.OSLF.MeTTaIL.Complete.EquationDepth
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
 
 /-!
 # The equation steps of a term, complete in the limit
@@ -20,6 +22,9 @@ A lane is a job with one accepted match; all lanes of a term run in fair rounds 
   many rounds;
 - `exact_of_complete`: once every lane is certified, the log holds every completed instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

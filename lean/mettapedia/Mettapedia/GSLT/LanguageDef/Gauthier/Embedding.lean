@@ -7,7 +7,13 @@ with `one`, and by preserving the scalar loop shape.  The theorem is semantic: t
 evaluator agrees after translation for all fuel, scalar configurations, and stores.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+public meta import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierEmbedding
 

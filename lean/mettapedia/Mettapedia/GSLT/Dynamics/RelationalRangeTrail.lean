@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstraintPropagation
+module
+
+public import Mettapedia.Machines.ConstraintPropagation
 
 /-!
 # Packed factor-range trails
@@ -12,6 +14,8 @@ These are laws of indexed writes and their saved values, including their
 connection to the existing undo service. They do not by themselves prove
 which row ranges the native intersection navigator should select.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,7 +68,7 @@ theorem restore_after_narrowing (parent : Index → Value) (slots : List Index)
   rw [captured_lookup]
   by_cases present : slot ∈ slots
   · simp [present]
-  · simp only [if_neg present]
+  · simp only [ite_eq_right present]
     apply write_outside
     intro changed
     obtain ⟨entry, member, equal⟩ := List.mem_map.mp changed

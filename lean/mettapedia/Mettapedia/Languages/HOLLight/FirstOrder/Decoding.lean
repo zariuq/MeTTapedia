@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Calculus
-import Mettapedia.Languages.OpenTheory.CoreTerm
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Calculus
+public import Mettapedia.Languages.OpenTheory.CoreTerm
 
 /-!
 # Reading encoded syntax back from rule patterns
@@ -10,6 +12,9 @@ the encodings of its fields. These lemmas recover the datum: one per constructor
 de Bruijn terms and types that the inference rules inspect, and the exact shape of encoded
 equalities (`groundP_encodeTerm_eq_equalityTermP`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

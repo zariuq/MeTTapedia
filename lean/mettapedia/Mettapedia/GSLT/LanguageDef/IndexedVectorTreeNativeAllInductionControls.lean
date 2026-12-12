@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditionsControls
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeReflexiveAllMotive
-import Mettapedia.Logic.HOL.ContextualChildPredicateMonotonicity
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditionsControls
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeReflexiveAllMotive
+public import Mettapedia.Logic.HOL.ContextualChildPredicateMonotonicity
 
 /-!
 # Actual nonempty induction contracts for value-dependent All evidence
@@ -11,6 +13,9 @@ motive e = w, using the actual element as witness. A false motive cannot
 supply the induction contract for that Vector. Distinct evidence values
 cannot be substituted merely because their source indices agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

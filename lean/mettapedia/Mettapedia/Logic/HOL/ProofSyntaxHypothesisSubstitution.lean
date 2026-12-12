@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ProofSyntaxAppend
-import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
-import Mettapedia.Logic.HOL.ProofSyntaxSharedRenaming
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxAppend
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Logic.HOL.ProofSyntaxSharedRenaming
 
 /-!
 # Supplied hypothesis proofs through every retained HOL rule
@@ -14,6 +16,8 @@ Replacing a hypothesis can add nodes or duplicate a supplied proof tree.
 The input proofs remain the provenance of that operation; the output tree
 alone does not establish that its branches are independent observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

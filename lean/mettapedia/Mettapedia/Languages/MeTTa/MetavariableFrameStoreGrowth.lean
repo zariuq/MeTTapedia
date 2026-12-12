@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback
+module
+
+public import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback
 
 /-!
 # A growing store of class-prefixed frame identities
@@ -39,6 +41,8 @@ is one atomic transition, and the model follows one thread's cache. It is the se
 memory orders, or the caches of other threads, and it gives references no
 upper bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

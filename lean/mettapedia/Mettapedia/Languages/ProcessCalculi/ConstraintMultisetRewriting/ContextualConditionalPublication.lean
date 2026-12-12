@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationInventory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationInventory
 
 /-!
 # Conditional answers become independently reusable stored rows
@@ -9,6 +11,8 @@ names in the stored row. Opening a row can therefore neither forget a
 condition nor constrain another use's private variables. Extending the
 private bank retains all previous row matching, including latent equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

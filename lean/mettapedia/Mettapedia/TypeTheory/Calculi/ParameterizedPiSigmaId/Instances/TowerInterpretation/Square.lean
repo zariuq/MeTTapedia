@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Controls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Membership
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Controls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Membership
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
 
 /-!
 # The reading square: model SN's truth reading and the tower's truth values
@@ -40,6 +42,9 @@ singletons, as `carrierSet` does.
 Scope: this square is between readings of carriers and code formers. Its lift
 to code *terms* needs the proposition layer inside the annotated judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
-import Mettapedia.Languages.MeTTa.HE.RawBindingSnapshots
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSnapshots
 
 /-!
 # Restoring HE binding snapshots using the reached classes
@@ -10,6 +12,9 @@ then discard looping results. A successful return includes the stored
 atom itself, not the result of reading that atom through the merged frame.
 The caller's subsequent continuation owns any scope exit or readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

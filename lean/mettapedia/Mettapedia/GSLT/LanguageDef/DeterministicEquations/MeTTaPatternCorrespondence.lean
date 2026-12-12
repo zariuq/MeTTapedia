@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
-import Mettapedia.Languages.MeTTa.HE.SimpleMatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
+public import Mettapedia.Languages.MeTTa.HE.SimpleMatch
 
 /-!
 # The emitted MeTTa patterns and their bindings
@@ -10,6 +12,9 @@ pattern occurrence. These laws connect those patterns to HE's existing
 one-way control-form matcher. Equation-query matching, ordered control
 evaluation and native execution remain separate boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

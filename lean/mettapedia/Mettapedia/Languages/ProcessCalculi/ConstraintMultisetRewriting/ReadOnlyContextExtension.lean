@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
 
 /-!
 # Read-only steps as context extension in the classifying category
@@ -15,6 +17,9 @@ derived by a rule from the occurrences its match picks: `⟨𝟙 Γ, picked ≫ 
 This is the classifying-category half of the correspondence only. No functor from occurrence
 stores and selections of the constraint rewriting step into this category is defined here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

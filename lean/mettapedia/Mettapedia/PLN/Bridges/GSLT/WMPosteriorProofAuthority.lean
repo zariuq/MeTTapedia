@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.WMQueryProofAuthority
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.WMQueryProofAuthority
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
 
 /-!
 # Posterior-valued WM query authority
@@ -16,6 +18,9 @@ estimators may instead carry normalization, factorization, or error-bound
 certificates.  No extensional equality decision for arbitrary measures is
 assumed here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.WMPosteriorProofAuthority
 

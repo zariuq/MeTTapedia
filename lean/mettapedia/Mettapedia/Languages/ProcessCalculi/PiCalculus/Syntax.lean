@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Basic
-import Mettapedia.Data.FreshString
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mettapedia.Data.FreshString
 
 /-!
 # π-Calculus Syntax
@@ -14,6 +16,8 @@ not structured/quoted processes.
 ## References
 - Lybech (2022): "Encodability and Separation for a Reflective Higher-Order Calculus", Section 3, page 98
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceTrackedState
-import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
+module
+
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceTrackedState
+public import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
 
 /-!
 # PLN world-model provenance package

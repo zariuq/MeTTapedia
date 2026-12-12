@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
 
 /-!
 # Principal preparation of a schema's private equations
@@ -11,6 +13,8 @@ Every reading at every caller point is preserved.
 The statement concerns a prepared view. It does not identify raw code keys,
 origins, occurrence identities or fixed-extension freshness requirements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.BitFamilyUniformRecovery
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyUniformRecovery
 
 /-!
 # P vs NP grassroots: binary-input bit-family recovery
@@ -10,6 +12,8 @@ input domains.  On such domains the abstract cardinality obligation
 
 collapses to the simple sample-size obligation `s < m`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

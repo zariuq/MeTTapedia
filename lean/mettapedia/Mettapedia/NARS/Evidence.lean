@@ -1,4 +1,6 @@
-import Mettapedia.NARS.Evidence.EvidenceScopeIncoherence
+module
+
+public import Mettapedia.NARS.Evidence.EvidenceScopeIncoherence
 
 /-!
 # NARS evidence semantics

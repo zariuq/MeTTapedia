@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
-import Mettapedia.GSLT.LanguageDef.Contexts.Presented
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Core
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
+public import Mettapedia.GSLT.LanguageDef.Contexts.Presented
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Core
 
 /-!
 # The lexical-fresh core as a five-field language definition
@@ -45,6 +47,9 @@ reduction of `lexicalFreshTheory` is the part on closed, sorted terms; a slot
 is a free variable, so a configuration with a slot is not a term of
 `lexicalFreshTheory` (`slot_not_presented_term`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierSourceOperations
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierSourceOperations
 
 /-!
 # Local raw quantifier diagrams and their actual transport
@@ -9,6 +11,9 @@ quantifier qualification. Generated signature maps transport those equations
 through the independently constructed quotient functor. No all-context
 adjunction or expression compatibility is assumed by this local interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

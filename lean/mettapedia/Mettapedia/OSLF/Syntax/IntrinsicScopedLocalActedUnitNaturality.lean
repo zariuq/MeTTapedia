@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedUniversalProperty
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCounitNaturality
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedUniversalProperty
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCounitNaturality
 
 /-!
 # Naturality of the recovered program and event components
@@ -8,6 +10,9 @@ The classifying transformation of a model map moves represented valuations
 by that map. Its program projections and generic event projections therefore
 give the naturality squares of the recovered program and event components.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

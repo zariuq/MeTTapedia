@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Interp
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Interp
 
 /-!
 # The realizers of the conversion model
@@ -28,6 +30,8 @@ and how realizers are included in one another, is the conversion model's own:
   endpoints, which the renaming keeps. Every other clause realizes all of its
   values alike.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

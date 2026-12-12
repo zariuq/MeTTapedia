@@ -1,9 +1,11 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.ModernHopfieldRetrieval
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RouterPerturbation
-import Mettapedia.MachineLearning.ContinualLearning.PathNet
-import Mettapedia.MachineLearning.ContinualLearning.OnlineLowRankConsolidation
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CommonAncestorIndependence
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.ModernHopfieldRetrieval
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RouterPerturbation
+public import Mettapedia.MachineLearning.ContinualLearning.PathNet
+public import Mettapedia.MachineLearning.ContinualLearning.OnlineLowRankConsolidation
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CommonAncestorIndependence
 
 /-!
 # Virtually addressed parameter memory
@@ -28,6 +30,8 @@ The central distinctions are:
 Every positive guarantee is paired with an executable boundary.  No theorem
 identifies router entropy with a calibrated correctness probability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

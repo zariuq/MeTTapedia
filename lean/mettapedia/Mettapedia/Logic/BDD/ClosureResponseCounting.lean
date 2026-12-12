@@ -1,6 +1,8 @@
-import Mettapedia.Logic.RandomClosure
-import Mettapedia.Logic.BDD.CertifiedProgramProbability
-import Mettapedia.ProbabilityTheory.BayesianNetworks.SeparatorFactorization
+module
+
+public import Mettapedia.Logic.RandomClosure
+public import Mettapedia.Logic.BDD.CertifiedProgramProbability
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.SeparatorFactorization
 
 /-!
 # Closure responses of positive probabilistic programs
@@ -14,6 +16,8 @@ Negation is outside this closure representation. Shared random choices must
 remain a conditioning separator; disjoint private labels alone are not a
 probabilistic independence certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -235,9 +239,9 @@ theorem projectionCount_eq_queryProb (prog : ProbMeTTaSourceProgram σ n) (posit
     change ENNReal.ofReal (if query ∈ projectionResponse prog boundary choice ∅ then sourceWeight prog choice else 0) =
       if sourceEvent prog (positiveStrata σ) [.pos query.val] choice = true then assignmentWeight prog.probs choice else 0
     by_cases holds : query ∈ projectionResponse prog boundary choice ∅
-    · simp only [if_pos holds, if_pos (agrees.mpr holds), sourceWeight, ENNReal.ofReal_coe_nnreal,
+    · simp only [ite_eq_left holds, ite_eq_left (agrees.mpr holds), sourceWeight, ENNReal.ofReal_coe_nnreal,
         TseitinCounting.coe_productWeight, coe_choiceProbability]
-    · simp only [if_neg holds, if_neg (fun h => holds (agrees.mp h)), ENNReal.ofReal_zero]
+    · simp only [ite_eq_right holds, ite_eq_right (fun h => holds (agrees.mp h)), ENNReal.ofReal_zero]
   · intro choice _
     split_ifs <;> first | exact NNReal.coe_nonneg _ | exact le_rfl
 
@@ -384,7 +388,7 @@ theorem sourceProbability_correct (prog : ProbMeTTaSourceProgram σ n) (positive
       (Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics.queryProb prog.probs
         (fun world => sourceEvent (addSeeds prog (seed.image Subtype.val)) (positiveStrata σ) [.pos query.val]
           (WMPLNBDDWMCExact.worldAssignmentEquiv n world))) := by
-  rw [sourceProbability, if_pos ((checkPositive_correct _).mpr positive), seededProjectionCount_eq_queryProb _ positive]
+  rw [sourceProbability, ite_eq_left ((checkPositive_correct _).mpr positive), seededProjectionCount_eq_queryProb _ positive]
 
 section ConditionalObservation
 variable {B Ω : Type*} [Fintype B] [Fintype Ω]

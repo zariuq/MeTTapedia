@@ -1,8 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalChecking
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConversionBudget
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCategory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalChecking
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConversionBudget
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCategory
 
 /-! # Premises for the contextual dependent solver -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

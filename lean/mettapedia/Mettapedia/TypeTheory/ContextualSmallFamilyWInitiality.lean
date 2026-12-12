@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWRecursion
-import Mettapedia.TypeTheory.ContextualSmallFamilyWConstructor
-import Mettapedia.TypeTheory.ContextualSmallFamilyWAction
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWRecursion
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWConstructor
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWAction
 
 /-!
 # Initiality of the constructed original-bound contextual W family
@@ -9,6 +11,9 @@ The fold satisfies the full future constructor equation. Every natural
 algebra morphism is this fold, by indexed recursion on the actual cone
 trees. The parameter presheaf may occupy a larger host universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

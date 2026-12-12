@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Agent.WorldState
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WorldState
 
 /-!
 # Interruptible task context
@@ -26,6 +28,8 @@ The model does not claim that a model responds correctly or that retrieval
 returns relevant memories.  It proves scheduling, visibility, and separation
 properties below that epistemic boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Agent.ContextAttention
 

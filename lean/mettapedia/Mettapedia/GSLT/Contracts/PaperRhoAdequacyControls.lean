@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.PaperRhoAdequacy
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRhoAdequacy
 
 /-!
 # Controls for rho step adequacy
@@ -15,6 +17,9 @@ adequacy theorems is needed:
   because the paper's COMM rule admits only closed communication;
 * exact substitution fails outside the resolved fiber.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

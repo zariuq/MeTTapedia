@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
 
 /-!
 # Freshness at declaration frames speaks only of what the state mentions
@@ -26,6 +28,8 @@ frame with one name `m`.
   label of a present row, whatever the equation says. And "fresh" is not "new": the admitted firing
   opens a rule unknown as the old name `m`, which the state does not mention.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -71,7 +75,7 @@ def couplingOpening : Assignment twoNames.arity (extend tiny oneName newName).ar
 
 /-- The firing of the rule with the coupling opening and the empty selection. -/
 def coupling : Firing ℕ (declarations tiny) program oneName :=
-  ⟨tellRule, Set.mem_singleton tellRule, newName, couplingOpening, ⟨[], [], []⟩, []⟩
+  ⟨tellRule, Program.singletonOccurrence tellRule, newName, couplingOpening, ⟨[], [], []⟩, []⟩
 
 /-- The rule's terms are `x` and `y`. -/
 theorem rule_terms : tellRule.terms = [nameAt twoNames true, nameAt twoNames false] := rfl

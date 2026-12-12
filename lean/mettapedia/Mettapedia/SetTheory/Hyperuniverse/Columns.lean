@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.Hyperuniverse.Finite
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
-import Mathlib.SetTheory.ZFC.Basic
+module
+
+public import Mettapedia.SetTheory.Hyperuniverse.Finite
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+public import Mathlib.SetTheory.ZFC.Basic
 
 /-!
 # The other two columns
@@ -13,6 +15,8 @@ A finite presentation of the Quine atom is a self-member, so finite
 presentations have no membership-preserving map into an irreflexive
 membership, including the members of a `ZFSet`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

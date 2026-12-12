@@ -1,5 +1,7 @@
-import Foundation.Modal.Kripke.Logic.K
-import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+module
+
+public import Foundation.Modal.Kripke.Logic.K
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
 
 /-!
 # Intrinsic Foundation proof authorities for SemanticService
@@ -18,6 +20,8 @@ own semantic oracle.
 Formerly `Mettapedia.Logic.Bridges.FoundationNIKAuthority`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Logic.Bridges.FoundationNIKAuthority`; it is now `Mettapedia.Logic.Bridges.FoundationProofAuthority`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Bridges.FoundationProofAuthority
 

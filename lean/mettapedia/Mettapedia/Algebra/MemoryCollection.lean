@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 # Revision-bound memory collections
@@ -12,6 +15,8 @@ This model specifies the adapter boundary. Faithful key lookup/removal, tensor
 validation, synchronized storage and numerical ranking are host obligations;
 these theorems do not prove the C implementation or an embedding's relevance.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Algebra.MemoryCollection
 
@@ -19,7 +24,8 @@ structure Record where
   profile : Nat
   embedding : List Int
   document : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.MemoryCollection.Record
 
 structure Store where
   revision : Nat
@@ -48,7 +54,8 @@ def usable (s : Store) (v : View) : Bool :=
 inductive Observation where
   | unavailable
   | rows (values : List Record)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.MemoryCollection.Observation
 
 /-- Refusal is distinct from a successful empty result. -/
 def observe (s : Store) (v : View) (select : (Nat → Option Record) → List Record) :

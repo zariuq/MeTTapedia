@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mathlib.Data.List.Enum
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mathlib.Data.List.Enum
 
 /-!
 # Relational specification of equivalence-parameterized matching
@@ -9,6 +11,8 @@ binding sets assign the same metavariable.  The relations below specify its
 recursive search independently of list enumeration and prove both directions
 of agreement with `matchPatternWith`, `matchArgsWith`, and `matchBagWith`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.MatchWithSpec
 

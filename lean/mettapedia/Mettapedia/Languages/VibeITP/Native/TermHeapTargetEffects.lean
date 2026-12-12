@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Native.TermHeapCountFrames
-import Mettapedia.Languages.VibeITP.Native.TermHeapAllocation
+module
+
+public import Mettapedia.Languages.VibeITP.Native.TermHeapCountFrames
+public import Mettapedia.Languages.VibeITP.Native.TermHeapAllocation
 
 /-!
 # Independent target-memory effects preserve represented Vibe terms
@@ -9,6 +11,8 @@ Their backward correspondence constructs source post-memory before applying
 the term-meaning laws. This boundary concerns the admitted IR memory model;
 physical pointers and ABI execution require their own realization relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

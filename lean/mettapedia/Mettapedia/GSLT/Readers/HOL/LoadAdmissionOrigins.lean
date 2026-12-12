@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Readers.HOL.LoadWorld
-import Mettapedia.Logic.TierZero.Kernel2.AdmissionOrigins
+module
+
+public import Mettapedia.GSLT.Readers.HOL.LoadWorld
+public import Mettapedia.Logic.TierZero.LogicalFramework.AdmissionOrigins
+
+@[expose] public section
 
 /-!
 # Accepted HOL records derive from the actual admissions
@@ -19,8 +23,8 @@ namespace Mettapedia.GSLT.Readers.HOL.Load
 
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.Logic.TierZero
-open Mettapedia.Logic.TierZero.Kernel2
-open Mettapedia.Logic.TierZero.Kernel2.AdmissionOrigins
+open Mettapedia.Logic.TierZero.LogicalFramework
+open Mettapedia.Logic.TierZero.LogicalFramework.AdmissionOrigins
 open Mettapedia.Logic.TierZero.Adequacy.HOL
 
 /-- Successful rule admissions observed during the loader's exact run. -/
@@ -76,3 +80,5 @@ theorem load_accepted_from_admissions (steps : Array (Option PTStep))
   · exact extraGiven term additional
 
 end Mettapedia.GSLT.Readers.HOL.Load
+
+end

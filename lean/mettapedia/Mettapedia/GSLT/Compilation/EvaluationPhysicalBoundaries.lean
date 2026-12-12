@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.Compilation.EvaluationLayoutRegisters
-import Mettapedia.GSLT.Compilation.EvaluationBindingProfile
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLayoutRegisters
+public import Mettapedia.GSLT.Compilation.EvaluationBindingProfile
 
 /-! # Reading binder-preserving transfers and publication from emitted rules -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 
-private def binderRegisters : Pattern → Option (String × String)
+def binderRegisters : Pattern → Option (String × String)
   | .apply _ [.apply _ [.lambda none (.fvar x)],.fvar k] => some (x,k)
   | _ => none
 
@@ -34,7 +39,7 @@ theorem binder_step_iff {l : LanguageDef} {src dst head : String} (ok : binderMo
       rw [←fires_ignores_context r,eq]
       exact binderTransfer_fires _ _ _ _ _ _ apart body k out
 
-private def haltRegister : Pattern → Option String
+def haltRegister : Pattern → Option String
   | .apply _ [.fvar x,_] => some x
   | _ => none
 

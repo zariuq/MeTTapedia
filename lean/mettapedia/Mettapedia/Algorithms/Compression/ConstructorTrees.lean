@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.TreeArchive
+module
+
+public import Mettapedia.Algorithms.Compression.TreeArchive
 
 /-!
 # Constructor-aware ranked trees
@@ -11,6 +13,8 @@ The dictionary is complete source data; any interning order is allowed.
 These are representation and matching laws. The executable text-tag view
 separately checks UTF-8 and never invokes the decoded constructor label.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

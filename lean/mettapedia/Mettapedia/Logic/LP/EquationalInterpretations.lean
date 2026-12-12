@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.FirstOrderRewriting
-import Mathlib.ModelTheory.Quotients
+module
+
+public import Mettapedia.Logic.LP.FirstOrderRewriting
+public import Mathlib.ModelTheory.Quotients
 
 /-!
 # Interpretations that respect an equational theory
@@ -29,6 +31,8 @@ The free Herbrand structure is the case of the trivial congruence: rules
 valid in it identify no two ground terms, and every interpretation respects
 them (`respects_of_valid_herbrand`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

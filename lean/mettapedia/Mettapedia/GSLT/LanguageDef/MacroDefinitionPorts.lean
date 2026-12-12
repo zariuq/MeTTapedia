@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MacroTemplateNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.MacroTemplateNames
 
 /-!
 # Definition-site ports and caller shadowing
@@ -13,6 +15,8 @@ This is the binding-resolver contract for native-symbol ports. It does not
 prove C pointer representation, compiler preprocessing, source-to-C printing,
 native namespace admission or arbitrary program effects.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroDefinitionPorts
 

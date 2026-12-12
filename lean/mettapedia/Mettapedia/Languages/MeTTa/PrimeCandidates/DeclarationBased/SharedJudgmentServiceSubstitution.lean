@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServices
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServices
+import all Init.Prelude
 
 /-!
 # Capture-safe substitution through shared service requests
@@ -14,6 +17,9 @@ substitution theorem; it assumes no naturality between handlers at different
 scopes. Request formation and result admission remain independent judgments.
 This module does not add recursive service composition or a raw proof codec.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

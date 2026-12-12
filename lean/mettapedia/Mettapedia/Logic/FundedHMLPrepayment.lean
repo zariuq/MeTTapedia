@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HMLPrepaidProgram
-import Mettapedia.Logic.HMLResidualEvidence
+module
+
+public import Mettapedia.Logic.HMLPrepaidProgram
+public import Mettapedia.Logic.HMLResidualEvidence
 
 /-!
 # Current prepayment evidence and progress of every actual prefix
@@ -14,6 +16,8 @@ The theorem is conditional on an independently generated prepayment
 derivation and maximality. A controller may interrupt early; no theorem here
 identifies silence with a Boolean answer or supplies external purse authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

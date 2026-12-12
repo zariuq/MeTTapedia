@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.BoundQueryPattern
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionContinuation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.BoundQueryPattern
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionContinuation
 
 /-!
 # Fresh constructor rows at the actual source boundary
@@ -13,6 +15,9 @@ Preparation checks a complete read and refuses relevant open rows or program
 declarations. These laws concern completed stateful, no-I/O execution. They
 do not by themselves authorize native publication or recursive dispatch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

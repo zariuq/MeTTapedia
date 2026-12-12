@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LayoutBitVec
-import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaVariableFreshening
+module
+
+public import Mettapedia.GSLT.LanguageDef.LayoutBitVec
+public import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaVariableFreshening
 
 /-!
 # Current declared 64-bit frame identity codec
@@ -15,6 +17,8 @@ parts helper additionally exclude it. Both predicates are kept distinct.
 The native variable carrier is the current pair of 64-bit words. Allocation,
 ownership, concurrency and C source-text extraction remain separate layers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

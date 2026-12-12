@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornCategoryTable
+module
+
+public import Mettapedia.GSLT.Parsing.HornCategoryTable
 
 /-!
 # Fail-closed finite root universes for Horn parser compilation
@@ -13,6 +15,8 @@ The child extractor remains a parameter here.  Its correspondence with body
 specialization is the next layer; this module does not assume that arbitrary
 children are source-derived.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornRootUniverse
 

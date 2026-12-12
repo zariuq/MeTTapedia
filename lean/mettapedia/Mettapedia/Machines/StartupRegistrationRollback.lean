@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Dynamics.StoreReachability
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Dynamics.StoreReachability
+public import Std
 
 /-!
 # Canceling an unpublished root-registration prefix
@@ -18,6 +21,8 @@ fresh complete callback/context identity, discovery of every strong root,
 synchronization and the empty-constructor invariant remain native obligations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Machines.StartupRegistrationRollback
 
@@ -26,21 +31,25 @@ variable {Owner Cell : Type} [DecidableEq Owner]
 
 inductive Role where
   | observer | counted | ordinary
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.StartupRegistrationRollback.Role
 
 inductive Mode where
   | off | shadow | reclaim
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.StartupRegistrationRollback.Mode
 
 inductive Outcome where
   | accepted | cancelled | stopped
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.StartupRegistrationRollback.Outcome
 
 structure Registry (Owner : Type) where
   observers : List Owner
   providers : List (Owner × Role)
   mode : Mode
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.StartupRegistrationRollback.Registry
 
 structure Holder (Owner Cell : Type) where
   owner : Owner
@@ -57,7 +66,8 @@ structure Plan where
   observer : Bool
   counted : Bool
   ordinary : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.StartupRegistrationRollback.Plan
 
 def Plan.allow (plan : Plan) : Role → Bool
   | .observer => plan.observer
@@ -69,7 +79,8 @@ def Plan.all (plan : Plan) : Bool := plan.observer && plan.counted && plan.ordin
 structure Result (Owner : Type) where
   registry : Registry Owner
   outcome : Outcome
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.StartupRegistrationRollback.Result
 
 namespace Reference
 

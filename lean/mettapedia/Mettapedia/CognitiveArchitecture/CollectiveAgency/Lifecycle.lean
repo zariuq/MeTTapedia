@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Memory
-import Mettapedia.CognitiveArchitecture.Agent.GoalCommitment
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Memory
+public import Mettapedia.CognitiveArchitecture.Agent.GoalCommitment
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Voluntary coalitions with persistent commitments
@@ -21,6 +23,8 @@ not claims that the motivating essays supply a formal protocol:
 https://theanarchistlibrary.org/library/hakim-bey-immediatism
 https://theanarchistlibrary.org/library/hakim-bey-the-periodic-autonomous-zone
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

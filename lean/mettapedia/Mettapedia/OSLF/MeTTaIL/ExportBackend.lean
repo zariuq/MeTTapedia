@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+import Mathlib.Data.List.Nodup
 
 /-!
 # Backend Renderers for PremiseProgram
@@ -29,6 +34,9 @@ renderLanguageFull(lang, premises) =
 ```
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.MeTTaIL.ExportBackend
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -36,20 +44,20 @@ open Mettapedia.OSLF.MeTTaIL.PremiseDatalog
 open Mettapedia.OSLF.MeTTaIL.Export (renderLanguage)
 
 /-- Zip a list with 0-based indices. -/
-private def zipWithIdx {α : Type} (xs : List α) : List (Nat × α) :=
+def zipWithIdx {α : Type} (xs : List α) : List (Nat × α) :=
   (List.range xs.length).zipWith (fun a b => (a, b)) xs
 
 /-- Local list flatMap helper (keeps compatibility across Lean versions). -/
-private def listFlatMap {α β : Type} (xs : List α) (f : α → List β) : List β :=
+def listFlatMap {α β : Type} (xs : List α) (f : α → List β) : List β :=
   xs.foldr (fun x acc => f x ++ acc) []
 
-private def ctorCategoryFor (lang : LanguageDef) (ctorName : String) : Option String :=
+def ctorCategoryFor (lang : LanguageDef) (ctorName : String) : Option String :=
   (lang.terms.find? (fun t => t.label == ctorName)).map (·.category)
 
-private def lookupVarSubst (subst : List (String × PExpr)) (name : String) : Option PExpr :=
+def lookupVarSubst (subst : List (String × PExpr)) (name : String) : Option PExpr :=
   (subst.find? (fun (n, _) => n == name)).map (·.2)
 
-private def substExpr (subst : List (String × PExpr)) : PExpr → PExpr
+def substExpr (subst : List (String × PExpr)) : PExpr → PExpr
   | .var n =>
       match lookupVarSubst subst n with
       | some e => e
@@ -59,11 +67,11 @@ private def substExpr (subst : List (String × PExpr)) : PExpr → PExpr
   | .call fn args => .call fn (args.map (substExpr subst))
   | .wild => .wild
 
-private inductive WitnessCall where
+inductive WitnessCall where
   | one (fnName : String) (args : List PExpr)
   | many (fnName : String) (args : List PExpr)
 
-private def computeWitnessEmptyGuard? (prog : PremiseProgram) (rel : String)
+def computeWitnessEmptyGuard? (prog : PremiseProgram) (rel : String)
     (negArgs : List PExpr) : Option WitnessCall := do
   -- Expected witness shape:
   --   hasRel(head...) :- relQuery rawRel(head..., _)
@@ -207,18 +215,18 @@ def renderAscentGuard (lang : LanguageDef) (prog : PremiseProgram)
 
 /-! ## 3. Ascent Rule Rendering -/
 
-private def varsInPattern : Pattern → List String
+def varsInPattern : Pattern → List String
   | .apply _ args => args.flatMap varsInPattern
   | .fvar x => [x]
   | _ => []
 
-private def varsInExpr : PExpr → List String
+def varsInExpr : PExpr → List String
   | .var n => [n]
   | .ctor _ args | .call _ args => args.flatMap varsInExpr
   | .literal pat => varsInPattern pat
   | .wild => []
 
-private def varsUsedInGuard : PGuard → List String
+def varsUsedInGuard : PGuard → List String
   | .eq l r | .neq l r => varsInExpr l ++ varsInExpr r
   | .deconstruct e _ _ => varsInExpr e
   | .compute _ args _ | .computeMany _ args _ =>
@@ -230,7 +238,7 @@ private def varsUsedInGuard : PGuard → List String
   | .collIter e _ _ => varsInExpr e
   | .trueGuard => []
 
-private def varsIntroducedByGuard : PGuard → List String
+def varsIntroducedByGuard : PGuard → List String
   | .deconstruct _ _ fields =>
       fields.filter (fun n => n != "_" && !n.startsWith "_")
   | .relQuery _ args =>
@@ -241,7 +249,7 @@ private def varsIntroducedByGuard : PGuard → List String
       [elem]
   | _ => []
 
-private def headVarTypes (prog : PremiseProgram) (rule : PRule) : List (String × String) :=
+def headVarTypes (prog : PremiseProgram) (rule : PRule) : List (String × String) :=
   let declTy : List String :=
     match prog.relations.find? (fun d => d.name == rule.headRel) with
     | some d => d.paramTypes
@@ -251,7 +259,7 @@ private def headVarTypes (prog : PremiseProgram) (rule : PRule) : List (String �
     | .var n => some (n, ty)
     | _ => none
 
-private def atomOrSpaceBinder (varTyMap : List (String × String)) (v : String) : String :=
+def atomOrSpaceBinder (varTyMap : List (String × String)) (v : String) : String :=
   let ty? := (varTyMap.find? (fun (n, _) => n == v)).map (·.2)
   match ty? with
   | some "Space" => s!"space({v})"
@@ -314,24 +322,24 @@ For each instruction variant → extract each Atom-typed field.
 These seed the Ascent relations so premise rules can bind values. -/
 
 /-- Get the category type of a TermParam. -/
-private def paramCategory : TermParam → String
+def paramCategory : TermParam → String
   | .simple _ ty | .abstractionNamed _ _ ty | .multiAbstractionNamed _ _ ty =>
       match ty with | .base c => c | _ => ""
 
 /-- Find the state constructor (category == first type in lang.types). -/
-private def findStateRule (lang : LanguageDef) : Option GrammarRule :=
+def findStateRule (lang : LanguageDef) : Option GrammarRule :=
   match LanguageDef.typeNames lang with
   | stateType :: _ => lang.terms.find? (·.category == stateType)
   | _ => none
 
 /-- Find all instruction-category constructors. -/
-private def findInstrRules (lang : LanguageDef) : List GrammarRule :=
+def findInstrRules (lang : LanguageDef) : List GrammarRule :=
   match LanguageDef.typeNames lang with
   | _ :: instrType :: _ => lang.terms.filter (·.category == instrType)
   | _ => []
 
 /-- Type names for state, instr, atom from lang.types. -/
-private def langTypeNames (lang : LanguageDef) : String × String × String :=
+def langTypeNames (lang : LanguageDef) : String × String × String :=
   match LanguageDef.typeNames lang with
   | st :: instr :: atom :: _ => (st, instr, atom)
   | st :: instr :: _ => (st, instr, "Atom")
@@ -339,7 +347,7 @@ private def langTypeNames (lang : LanguageDef) : String × String × String :=
   | _ => ("State", "Instr", "Atom")
 
 /-- Generate domain extraction rules for the state constructor fields. -/
-private def renderStateDomainRules (lang : LanguageDef) : List String :=
+def renderStateDomainRules (lang : LanguageDef) : List String :=
   let (stateType, instrType, _atomType) := langTypeNames lang
   match findStateRule lang with
   | none => []
@@ -361,7 +369,7 @@ private def renderStateDomainRules (lang : LanguageDef) : List String :=
         else none
 
 /-- Generate domain extraction rules for Space field of state (if present). -/
-private def renderSpaceDomainRule (lang : LanguageDef) : List String :=
+def renderSpaceDomainRule (lang : LanguageDef) : List String :=
   let (stateType, _, _) := langTypeNames lang
   match findStateRule lang with
   | none => []
@@ -380,7 +388,7 @@ private def renderSpaceDomainRule (lang : LanguageDef) : List String :=
         else none
 
 /-- Generate domain extraction rules for each Atom-typed field of each Instr variant. -/
-private def renderInstrAtomDomainRules (lang : LanguageDef) : List String :=
+def renderInstrAtomDomainRules (lang : LanguageDef) : List String :=
   let (stateType, instrType, atomType) := langTypeNames lang
   let instrRules := findInstrRules lang
   -- Find which state field is the Instr (for the nested match pattern)
@@ -431,7 +439,7 @@ a query-scoping rule that restricts R to the actual arguments from the
 instruction that triggers it. This prevents materialization explosion. -/
 
 /-- Collect all (relation, arity, triggering-instruction-patterns) from rewrites. -/
-private def collectPremiseQueries (lang : LanguageDef) :
+def collectPremiseQueries (lang : LanguageDef) :
     List (String × Nat × String) :=
   lang.rewrites.flatMap fun rw =>
     rw.premises.filterMap fun

@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
-import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
+module
+
+public import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
+public import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
 
 /-!
 # Joint evidence, native observation, and compiled BDD readouts
@@ -16,6 +18,9 @@ inhabitant of that type for the compiled ProbLog state.
 No probability-additivity law is asserted: the additive evidence is mass,
 while the normalized strength and BDD WMC live in the readout layer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,7 +50,7 @@ open Mettapedia.Logic.BDDCore.WMPLNBDDWMCExact
 open Mettapedia.PLN.Core.CompletePLN
 open Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
 
-private abbrev wmLanguage : LanguageDef :=
+protected abbrev wmLanguage : LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 variable {n : ℕ}
@@ -124,7 +129,7 @@ noncomputable def propositionStrengthNativeType
     (world : String → JointEvidence n)
     (queryName : String → Fin (2 ^ n) → Bool)
     (A : Fin n) (value : ℝ≥0∞) :
-    FullPresheafGrothendieckObj wmLanguage :=
+    FullPresheafGrothendieckObj WMCalculusJointEvidenceNative.wmLanguage :=
   observationNativeType (additiveReading (Ev := ℝ≥0∞) world queryName)
     .state (fun state => (state.propEvidence A).toStrength = value)
 
@@ -135,10 +140,10 @@ noncomputable def propositionStrengthRewriteTransport
     (world : String → JointEvidence n)
     (queryName : String → Fin (2 ^ n) → Bool)
     (A : Fin n) (value : ℝ≥0∞)
-    {Γ : languagePresheafObj wmLanguage}
-    {source target : Γ ⟶ languageProgramObj wmLanguage}
-    (step : (languageOperationalLambdaTheory wmLanguage).rewriteRel source target) :
-    FullPresheafGrothendieckHom wmLanguage
+    {Γ : languagePresheafObj WMCalculusJointEvidenceNative.wmLanguage}
+    {source target : Γ ⟶ languageProgramObj WMCalculusJointEvidenceNative.wmLanguage}
+    (step : (languageOperationalLambdaTheory WMCalculusJointEvidenceNative.wmLanguage).rewriteRel source target) :
+    FullPresheafGrothendieckHom WMCalculusJointEvidenceNative.wmLanguage
       (observationInContext
         (additiveReading (Ev := ℝ≥0∞) world queryName) .state
         (fun state => (state.propEvidence A).toStrength = value) Γ source)
@@ -163,9 +168,9 @@ theorem bddWmc_native_member
       f.eval (worldAssignmentEquiv n numberedWorld) =
         worldToAssignment n numberedWorld A)
     (compiled : world "facts" = probLogToJointEvidence p)
-    (X : Opposite (ConstructorObj wmLanguage)) :
+    (X : Opposite (ConstructorObj WMCalculusJointEvidenceNative.wmLanguage)) :
     (ULift.up (encodeWM (WMTerm.state "facts")) :
-      (languageProgramObj wmLanguage).obj X) ∈
+      (languageProgramObj WMCalculusJointEvidenceNative.wmLanguage).obj X) ∈
       (observationPredicate
         (additiveReading (Ev := ℝ≥0∞) world queryName) .state
         (fun state => (state.propEvidence A).toStrength = bdd_wmc f p)).obj X := by

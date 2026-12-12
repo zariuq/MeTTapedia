@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Operational
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Operational
 
 /-!
 # Parallel composition on the clean rho fragment
@@ -10,6 +12,9 @@ homomorphic, and its equational meaning respects parallel contexts. This
 sharing policy keeps contextual unknowns apart; it does not model arbitrary
 shared unification variables or arbitrary transform contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

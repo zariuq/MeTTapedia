@@ -1,5 +1,8 @@
-import Mettapedia.Computability.ExecutionSpace
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mettapedia.Computability.ExecutionSpace
+public import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Physical stack growth along original TM2 executions
@@ -13,6 +16,9 @@ Cells alone do not bound bits when an internal stack alphabet is infinite.
 A finite-alphabet representation must be supplied for a bit-space reading.
 The statements here count physical stack cells, including temporary stacks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -188,10 +194,10 @@ theorem output_length_le (machine : FinTM2)
 
 namespace Controls
 
-private def batch : TM2.Stmt (fun _ : Unit => Bool) Unit Unit :=
+def batch : TM2.Stmt (fun _ : Unit => Bool) Unit Unit :=
   .push () (fun _ => true) (.push () (fun _ => true) (.push () (fun _ => false) .halt))
 
-private def machine : FinTM2 where
+def machine : FinTM2 where
   K := Unit
   k₀ := ()
   k₁ := ()
@@ -202,8 +208,8 @@ private def machine : FinTM2 where
   initialState := ()
   m := fun _ => batch
 
-private def empty : machine.Cfg := initList machine []
-private def full : machine.Cfg := haltList machine [false, true, true]
+noncomputable def empty : machine.Cfg := initList machine []
+def full : machine.Cfg := haltList machine [false, true, true]
 
 /-- One original macrostep can perform several sequential pushes. -/
 theorem three_pushes_in_one_transition : machine.step empty = some full := by

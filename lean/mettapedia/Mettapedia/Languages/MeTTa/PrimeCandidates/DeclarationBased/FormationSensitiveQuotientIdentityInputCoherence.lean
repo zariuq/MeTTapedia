@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityGeometry
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientBasedJRepresentation
-import Mettapedia.TypeTheory.ContextualBasedIdentityScope
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityGeometry
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientBasedJRepresentation
+public import Mettapedia.TypeTheory.ContextualBasedIdentityScope
 
 /-!
 # Semantic input coherence and the retained motive-function boundary
@@ -13,6 +15,9 @@ inputs in one fixed formed context. It does not add eta, change the
 declaration environment, or identify an arbitrary semantic body with a
 submitted native function.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -32,7 +37,7 @@ open NativeIndexedFamilies.Intrinsic
 variable {signature : Declaration.Signature Tower.Head}
 variable {context : Context (OpaqueRelatorExtension.rules signature)}
 
-private theorem method_at_body (input : Based.Admitted context) :
+theorem method_at_body (input : Based.Admitted context) :
     Typing (OpaqueRelatorExtension.rules signature) context.raw input.method
       (subst (FormationSensitiveBasedIdentity.reflexivitySub input.left) input.motiveType.code) := by
   change Typing _ _ _ (subst (FormationSensitiveBasedIdentity.reflexivitySub input.left)
@@ -120,7 +125,7 @@ theorem abstracted_semantic_input (input : Based.Admitted context) :
 
 /-! ## Retaining the submitted semantic function -/
 
-private theorem motive_function_formed :
+theorem motive_function_formed :
     Typing NativeIndexedFamilies.IntrinsicRelator.rules contextAXPD
       (rename wk (rename wk identityMotiveType)) (sortTm identityMotiveLevel) :=
   FormationSensitiveNativeIdentity.identityMotiveType_hasType.weaken.weaken

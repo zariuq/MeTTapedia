@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Projection through opaque binding ports
@@ -13,6 +15,8 @@ coordinate inventory; it is not a bound on the runtime's variable-id supply.
 Native support construction, C storage/ownership, constraints and opaque-value
 application remain separate correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

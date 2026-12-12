@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Lean.ParserDescriptorLowering
+module
+
+public import Mettapedia.Languages.Lean.ParserDescriptorLowering
 
 /-!
 # Progress of token-led declarative parser bodies
@@ -7,6 +9,9 @@ A token-led body must consume a nonempty literal before its category calls.
 This is a conservative, executable admission condition, not a claim that
 input length bounds the recursion of arbitrary parser callbacks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

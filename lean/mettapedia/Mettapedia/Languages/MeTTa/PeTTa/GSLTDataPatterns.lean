@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PatternUnifierByCells
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternUnifierByCells
 
 /-!
 # Structural data patterns for the full Atom carrier
@@ -13,6 +15,9 @@ native spelling such as `cons-atom` reaches it through a checked spine decode.
 The host's interpretation of that primitive, whole-rule compilation and
 administrative execution are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

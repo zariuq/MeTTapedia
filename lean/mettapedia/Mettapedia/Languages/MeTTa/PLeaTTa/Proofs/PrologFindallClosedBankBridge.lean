@@ -11,8 +11,13 @@ Main exports: ClosedLiteralFindallReadyRelates,
   ClosedLiteralFindallReadyRelates.schedule,
   ClosedAnswerOriginResourceAgrees.classifyPull
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallClosedBankBridge
 

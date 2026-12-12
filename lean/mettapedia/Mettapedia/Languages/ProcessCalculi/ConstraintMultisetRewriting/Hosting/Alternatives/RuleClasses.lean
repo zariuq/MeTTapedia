@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Classes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Classes
 
 /-!
 # Classes by words of rules: the step of a program alone, when its equations have distinct schemas
@@ -21,6 +23,8 @@ state with no firing (`CompleteRuleClass`).
   finished classes: **the bag is determined by the step of the translated program alone**. With two
   equations of one schema it is not (`Controls.duplicate_two_classes_one_rule_word`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

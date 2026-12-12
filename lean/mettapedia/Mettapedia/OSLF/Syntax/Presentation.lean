@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.EquationalQuotient
+module
+
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
 
 /-!
 # Scoped closed rewrite presentations
@@ -15,6 +17,8 @@ relations. Their common equations support the equational quotient unchanged.
 The unpositioned unconditional presentation below exposes exactly the data
 which the step relation uses; forgetting selected positions preserves steps.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedImplication
-import Mettapedia.CategoryTheory.InternalPredicatePositionedModalMaps
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedImplication
+public import Mettapedia.CategoryTheory.InternalPredicatePositionedModalMaps
 
 /-!
 # Positioned-modal operators in the actual quantified completion
@@ -10,6 +12,9 @@ out of the completion preserves the complete operator, every supplied pair
 of predicate functions, and changes of their parameter context. The maps
 are supplied by a rule consumer; they do not alone provide a firing origin.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

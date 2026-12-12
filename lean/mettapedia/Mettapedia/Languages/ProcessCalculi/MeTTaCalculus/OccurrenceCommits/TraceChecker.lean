@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SplitPhaseRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SplitPhaseRuns
 
 /-!
 # A verified checker for the traces a scheduler prints
@@ -53,6 +55,8 @@ history serializable; the same run validated in `serializable` mode is refused; 
 read fails at a store holding an occurrence of its region; a facet is opaque to patterns; rows of
 an `every` that share a take are refused, rows that take apart pass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

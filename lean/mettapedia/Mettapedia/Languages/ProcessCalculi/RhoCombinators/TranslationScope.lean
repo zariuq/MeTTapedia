@@ -62,8 +62,12 @@ about less than the published one.
 Stating this is worth more than closing the bisimulation on an object whose
 scope was unrecorded.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.EnvironmentSimulation
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.EnvironmentSimulation
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
+
+@[expose] public section
 
 set_option autoImplicit false
 

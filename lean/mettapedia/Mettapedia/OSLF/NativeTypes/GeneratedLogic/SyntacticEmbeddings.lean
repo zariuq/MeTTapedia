@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.OSLF.StructuralModal.Formula
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.OSLF.StructuralModal.Formula
+public import Mettapedia.OSLF.Formula
 
 /-!
 # Embedding the syntactic formula languages
@@ -22,6 +24,9 @@ equivalence.
   fixed-point bodies. Without that condition the two readings differ, since the generated logic has
   no negated variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

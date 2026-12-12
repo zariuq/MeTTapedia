@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.FiniteServiceReplies
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteServiceReplies
 
 /-! # Exact domain of exhaustive reply enumeration
 
@@ -8,6 +10,9 @@ before a reply characterize successful exhaustive enumeration. Different
 children can need different amounts of work. Their finite common bound is
 constructed inductively, and every larger budget returns the same list.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteServiceReplies
 open InevitableObservation (Inevitable)

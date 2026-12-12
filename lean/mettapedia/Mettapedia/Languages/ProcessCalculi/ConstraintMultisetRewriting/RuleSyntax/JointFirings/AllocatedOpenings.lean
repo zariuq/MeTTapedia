@@ -1,8 +1,10 @@
-import Mettapedia.Machines.NameSupplies.PortableNames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.FreshNamespaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricOpenControls
-import Mathlib.Logic.Encodable.Basic
+module
+
+public import Mettapedia.Machines.NameSupplies.PortableNames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.FreshNamespaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricOpenControls
+public import Mathlib.Logic.Encodable.Basic
 
 /-!
 # Allocating joint openings from live supplies
@@ -12,6 +14,9 @@ first-order unknowns above the caller's retained variables. The ranges need
 only an exact code, so replacing a wire representation by exact local
 interning has the same freshness criterion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,17 +117,17 @@ open Mettapedia.Machines.NameSupplies (wholeSupply wellShared_whole wellShared_s
 open SymmetricMatches.OpenControls (source source_term spawnProgram spawnRule)
 open FirstOrderLicence.Controls (signature c x)
 
-private def allocatedSpawn (supply : ShareSupply) (made : ℕ) :
+def allocatedSpawn (supply : ShareSupply) (made : ℕ) :
     OneMember (FirstOrder.action signature) ℕ spawnProgram :=
-  ⟨spawnRule, rfl, openFrom (Equiv.refl ℕ) 0 41 supply, ⟨[], [], [made]⟩, []⟩
+  ⟨spawnRule, ⟨PUnit.unit, rfl⟩, openFrom (Equiv.refl ℕ) 0 41 supply, ⟨[], [], [made]⟩, []⟩
 
-private def forkLeft : ShareSupply := shareDiscipline.piece wholeSupply 2 0
-private def forkRight : ShareSupply := shareDiscipline.piece wholeSupply 2 1
+def forkLeft : ShareSupply := shareDiscipline.piece wholeSupply 2 0
+def forkRight : ShareSupply := shareDiscipline.piece wholeSupply 2 1
 
 private def forked : Pool ShareSupply ShareName :=
   (⟨{wholeSupply}, []⟩ : Pool ShareSupply ShareName).step shareDiscipline (.fork wholeSupply 2)
 
-private def pair (left right : ShareSupply) : Bag ℕ (E (signature := signature)) spawnProgram PUnit.unit :=
+def pair (left right : ShareSupply) : Bag ℕ (E (signature := signature)) spawnProgram PUnit.unit :=
   ⟨PUnit.unit, [allocatedSpawn left 10, allocatedSpawn right 11]⟩
 
 /-- Two forked workers can allocate independent variables and publish both

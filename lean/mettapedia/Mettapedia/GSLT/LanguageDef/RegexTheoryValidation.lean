@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RegexTheory
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexTheory
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-!
 # Admission of the authored regex constructor presentation
@@ -9,6 +11,9 @@ string letters are checked through the declared Scalar carrier, while regex
 and word structure uses the authored constructor rows. This admits structured
 input values; it is not a regex-text parser.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

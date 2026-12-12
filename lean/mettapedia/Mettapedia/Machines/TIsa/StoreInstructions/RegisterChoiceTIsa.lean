@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterChoiceFrame
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterChoiceFrame
 
 /-! SourceSyntax installs a frame only for the actual choice exit. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

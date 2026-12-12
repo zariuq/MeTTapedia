@@ -1,5 +1,10 @@
-import Mettapedia.Machines.TIsa.JsonImport
-import Mettapedia.Machines.TIsa.ProgramCapture
+module
+
+public import Mettapedia.Machines.TIsa.JsonImport
+public meta import Mettapedia.Machines.TIsa.JsonImport
+public import Mettapedia.Machines.TIsa.ProgramCapture
+public meta import Mettapedia.Machines.TIsa.ProgramCapture
+public meta import Lean
 
 /-!
 # Elaboration adapter for actual t-ISA source programs and emitted images
@@ -11,6 +16,8 @@ artifacts, not semantics. Missing p0 branch records are never fabricated.
 -/
 
 set_option autoImplicit false
+
+public meta section
 
 namespace Mettapedia.Machines.TIsa.BundleJsonImport
 
@@ -199,3 +206,5 @@ elab "tisa_source_forms% " file:str : term => do
   | .ok forms => return toExpr (forms.map Prod.snd)
 
 end Mettapedia.Machines.TIsa.BundleJsonImport
+
+end

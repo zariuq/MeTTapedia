@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleAnnotated
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleAnnotated
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
 
 /-!
 # The transfer law applied to the annotated program
@@ -14,6 +16,8 @@ to the run under every other (`annotated_runs_transferred`).
 its dereferencing by the store, fails at the same configuration, because `(f a)` is an instance of
 `X0` and the readings by value and by name read it differently.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

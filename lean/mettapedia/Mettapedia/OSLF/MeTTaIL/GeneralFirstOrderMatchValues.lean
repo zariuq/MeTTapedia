@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
 
 /-! Captures of a first-order match against a first-order subject remain
 first-order. A successful merge introduces no value outside its two input
 binding maps. This is independent of any language's term codec. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

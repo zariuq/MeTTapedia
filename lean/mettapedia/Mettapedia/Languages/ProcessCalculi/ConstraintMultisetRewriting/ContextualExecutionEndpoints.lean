@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
 
 /-!
 # Full inventory endpoints of actual family-changing contextual executions
@@ -8,6 +10,8 @@ coverage ledger. A selected firing retains the original admission, actual
 worklist result and completed update. Its target is computed by the existing
 activation/inventory operations. This adds no transition semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

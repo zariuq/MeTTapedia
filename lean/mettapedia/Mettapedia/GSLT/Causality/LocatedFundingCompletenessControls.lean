@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.LocatedFundingCompleteness
-import Mettapedia.GSLT.Causality.LocatedPermittedProjectionControls
+module
+
+public import Mettapedia.GSLT.Causality.LocatedFundingCompleteness
+public import Mettapedia.GSLT.Causality.LocatedPermittedProjectionControls
 
 /-!
 # Ordered funding distinguishes complete histories with the same endpoint
@@ -9,6 +11,9 @@ purse with different successive keys funds precisely the declared first
 order. The reverse order has the same endpoint, number of firings and bag
 of required keys, but cannot use that purse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

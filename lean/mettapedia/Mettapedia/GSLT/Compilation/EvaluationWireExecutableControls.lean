@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireAllocatedCommit
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireAllocatedCommit
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
 
 /-! # Execution on a loaded heap with duplicate declarations and data roots
 
@@ -8,6 +10,9 @@ retain distinct ordinal and read addresses. Publishing either receipt edits
 one value-equal subject, preserves the other, and leaves both declarations
 available. A second rule assembles an answer that was not preloaded.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths.ExecutableControls
 open Mettapedia.OSLF.MeTTaIL
@@ -29,9 +34,10 @@ theorem spectator : start.sees 3 = some (wire Controls.input) := loadProgram_obj
 theorem equal_declaration_handles : start.roots.target 0 = start.roots.target 1 :=
   (loadProgram_duplicate Controls.machine [Controls.input,Controls.input] (⟨0,by decide⟩ : Fin 2) (⟨1,by decide⟩ : Fin 2) (fun eq => Nat.noConfusion (congrArg Fin.val eq)) rfl).2
 
-private theorem apart : ∀ i, (directory Controls.machine).occurrence i ≠ 2 := by
+protected theorem apart : ∀ i, (directory Controls.machine).occurrence i ≠ 2 := by
   change ∀ i : Fin 2,i.val ≠ 2
   exact fun i => Nat.ne_of_lt i.isLt
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths.ExecutableControls (apart)
 
 theorem actual_issues (r : Receipt Nat) : r ∈ issueAt Controls.machine (directory Controls.machine) start 2 ↔ r = Controls.offered 0 ∨ r = Controls.offered 1 := by
   obtain ⟨ordinary,fo⟩ := (ordinarySourceCheck_iff Controls.machine.language).mp (by decide_cbv)
@@ -62,10 +68,12 @@ theorem denied :
     commitAllocated? Controls.machine (directory Controls.machine) start 2 (Controls.offered 0) (fun _ => false) = none := by
   simp [commitAllocated?,guard]
 
-open private model boolLanguage from Mettapedia.GSLT.Control.EvaluationObservationControls
-private def repeatRule : RewriteRule :=
+open Mettapedia.GSLT.Control.AuthoredEvaluation (model boolLanguage)
+protected def repeatRule : RewriteRule :=
   {name := "Repeat",typeContext := [("y",.base "Exp")],premises := [],left := Controls.lhs,right := Controls.both Controls.rhs Controls.rhs}
-private def repeatLanguage := {boolLanguage with «rewrites» := [repeatRule]}
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths.ExecutableControls (repeatRule)
+protected def repeatLanguage := {boolLanguage with «rewrites» := [repeatRule]}
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths.ExecutableControls (repeatLanguage)
 def repeatMachine : Machine := model repeatLanguage ⟨["True","False","Boom"],[⟨"And",[0]⟩]⟩
   (by decide_cbv) (by decide_cbv) (by decide_cbv) (by decide_cbv)
 def repeatStart := loadProgram repeatMachine [Controls.redex]

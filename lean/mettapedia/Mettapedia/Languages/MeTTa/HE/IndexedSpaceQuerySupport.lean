@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
 
 /-!
 # Name protection along an ordered index query
@@ -8,6 +10,9 @@ protects the names in the request and its entire reply before the scan
 continues. The protection composes over the actual reads, even when a reply
 contains no surviving frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ open IndexedQueryTrie (Trie Below unpack unifyingChildren)
 def candidateSupport (word : List Candidate) : List String :=
   word.flatMap (fun (_,frame) => frameSupport frame)
 
-private theorem reads_of_completed_traversal {A B : Type} (read : Request → Reply)
+protected theorem reads_of_completed_traversal {A B : Type} (read : Request → Reply)
     {items : List A} (visit : A → Query (Option (List B))) {word : List B}
     (completed : (run read (traverseWord items visit)).answer = some word)
     {item : A} (present : item ∈ items) :
@@ -40,6 +45,7 @@ private theorem reads_of_completed_traversal {A B : Type} (read : Request → Re
       rcases List.mem_cons.mp present with rfl | later
       · exact fun _ member => List.mem_append_left _ member
       · exact fun _ member => List.mem_append_right _ (ih continued later member)
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery (reads_of_completed_traversal)
 
 /-- The merge does not invent an output coordinate. Every retained
 frame is taken from one of its actual comparison replies. -/

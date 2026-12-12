@@ -1,9 +1,11 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCInference
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ErrorStateReparameterization
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.TrustRegion
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ProspectiveInterference
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.FrozenAdapterConditionalAdvantage
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCInference
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ErrorStateReparameterization
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.TrustRegion
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ProspectiveInterference
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.FrozenAdapterConditionalAdvantage
 
 /-!
 # Predictive-coding plasticity frontier
@@ -23,6 +25,9 @@ factors have nonnegative product.  Unit trust bounds imply this H5 condition,
 so the frozen-adapter source-forgetting comparison follows from a step bound
 rather than being imposed as an unexplained premise.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

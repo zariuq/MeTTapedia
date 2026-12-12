@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceNativeReceipts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceNativeReceipts
 
 /-!
 # General typed equation-aware occurrence frontier
@@ -11,6 +13,9 @@ and visiting their inverse adjacency. Every pause keeps matcher, premise,
 provider and child cursors. An equation path is administrative evidence;
 only a completed rule job emits a primitive occurrence receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

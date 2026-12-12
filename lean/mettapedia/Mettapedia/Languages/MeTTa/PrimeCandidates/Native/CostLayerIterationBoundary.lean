@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostElaborationKeyTransport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationPolicyCorollary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostElaborationKeyTransport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationPolicyCorollary
 
 /-!
 # The reflective-rho instance of the candidate cost-layer iteration boundary
@@ -13,6 +15,9 @@ The compact term remains an admissible key for fibre-invariant observations,
 but the rho cost-layer iteration witness proves that it cannot replay arbitrary retained
 elaborations.  The proof-relevant elaboration key remains exact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

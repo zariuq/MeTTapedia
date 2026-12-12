@@ -1,7 +1,9 @@
-import Mettapedia.SetTheory.OpenTower.Potentialism.Modal
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.SetTheory.OpenTower.Potentialism.Modal
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # A transitive filtration that keeps a total preorder total
@@ -11,6 +13,9 @@ subformulas are identified, and the Lemmon relation on those truth sets is
 reflexive, transitive and total whenever the original relation is. A formula
 that fails on the original frame fails on this finite frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

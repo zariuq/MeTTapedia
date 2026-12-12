@@ -1,5 +1,26 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefix
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateFreeInterpreter
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefix
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateFreeInterpreter
+
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefix
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateFreeInterpreter
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedPrograms
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedAppend
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedConversion
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Init.Data.List.Sort.Basic
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.InductivePackage
+@[expose] public section
+
+set_option maxHeartbeats 800000
 
 /-!
 # Two original cons computations over a neutral tail
@@ -264,3 +285,5 @@ theorem neutral_tail_no_root (target : Tower.Tm 8) :
 #print axioms interpreted
 end Conversion
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorOpenPrefix
+
+end

@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
 
@@ -7,7 +11,7 @@ open Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
 open Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationEnv
 open Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
 
-private abbrev declReductionReadoutAt (E : DeclEnv) (n : Nat) (tail : Prop) : Prop :=
+abbrev declReductionReadoutAt (E : DeclEnv) (n : Nat) (tail : Prop) : Prop :=
   (∀ {Γ : Ctx n} {t u A : ScopedTerm n},
       HasTypeDecl E Γ t A → RedStarDecl E t u → HasTypeDecl E Γ u A) ∧
   (∀ {s t₁ t₂ : ScopedTerm n}, RedStarDecl E s t₁ → RedStarDecl E s t₂ →
@@ -16,7 +20,7 @@ private abbrev declReductionReadoutAt (E : DeclEnv) (n : Nat) (tail : Prop) : Pr
   (∀ {A A' : ScopedTerm n} {B B' : ScopedTerm (n + 1)},
       ConvDecl E (.pi A B) (.pi A' B') → ConvDecl E A A' ∧ ConvDecl E B B') ∧ tail
 
-private abbrev declSigmaInjectivityAt (E : DeclEnv) (n : Nat) : Prop :=
+abbrev declSigmaInjectivityAt (E : DeclEnv) (n : Nat) : Prop :=
   ∀ {A A' : ScopedTerm n} {B B' : ScopedTerm (n + 1)},
     ConvDecl E (.sigma A B) (.sigma A' B') → ConvDecl E A A' ∧ ConvDecl E B B'
 

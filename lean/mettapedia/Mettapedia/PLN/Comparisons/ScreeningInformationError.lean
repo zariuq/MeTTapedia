@@ -1,8 +1,10 @@
-import Mettapedia.ProbabilityTheory.BooleanPairMass
-import Mettapedia.PLN.Comparisons.ChainLoss
-import Mettapedia.ProbabilityTheory.BayesianInference.BalancedEventConditioning
-import Mettapedia.InformationTheory.MarkovRecovery
-import Mettapedia.InformationTheory.MarkovProjectionMarginals
+module
+
+public import Mettapedia.ProbabilityTheory.BooleanPairMass
+public import Mettapedia.PLN.Comparisons.ChainLoss
+public import Mettapedia.ProbabilityTheory.BayesianInference.BalancedEventConditioning
+public import Mettapedia.InformationTheory.MarkovRecovery
+public import Mettapedia.InformationTheory.MarkovProjectionMarginals
 
 /-!
 # Conditional mutual information bounds PLN query error
@@ -12,6 +14,8 @@ marginal. Its actual divergence is conditional mutual information. Combining
 that identity with conditional Pinsker bounds the error of the PLN query,
 including empty internal branches. Logarithms use the natural-log convention.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open Mettapedia.InformationTheory

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PropagationHistory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PropagationHistory
 
 /-!
 # Atomic results of the joined schematic-space admission
@@ -12,6 +14,8 @@ profile; a source construct that stores a reusable template must supply the
 ordinary schema storage entry rather than silently convert it to a shared
 reference. Source-level publication classification is not inferred here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

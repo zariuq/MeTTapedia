@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulliHorizon
+module
+
+public import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulliHorizon
 
 /-!
 # The two-parameter Chinese restaurant process
@@ -21,6 +23,8 @@ With dishes on the tables, drawn from a base distribution, the probability that 
 given dish is a martingale (`DishState.pred_martingale`), so the dish's expected number of draws
 among the next `M` is `M` times that probability (`DishState.expectedUses_eq`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory
 namespace PitmanYor

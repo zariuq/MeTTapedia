@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Agda.Native.SpineRuleCodec
+module
+
+public import Mettapedia.Languages.Agda.Native.SpineRuleCodec
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

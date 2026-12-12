@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
-import Mettapedia.Languages.MeTTa.HE.RecursiveScope
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+public import Mettapedia.Languages.MeTTa.HE.RecursiveScope
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -204,8 +209,8 @@ theorem ruleResults_sound_witness {live : List Atom} {query lhs rhs : Atom}
       swappedShape, next.runtime⟩
   refine ⟨matched, specMatched, swapped, matchMember, mergeMember, loopFree, rfl,
     ⟨freshRule_alphaVariant live query specIncoming incoming counter lhs rhs, matchDerivation⟩,
-    ⟨reversed.logicalMerge ⟨_,
-      specTypeBindingSatisfied_of_heBindingSatisfied swappedSatisfied⟩, ?_⟩,
+    ⟨⟨reversed.logicalMerge ⟨_,
+      specTypeBindingSatisfied_of_heBindingSatisfied swappedSatisfied⟩, swappedShape⟩, ?_⟩,
       ⟨nextSwapped, mergedImage⟩⟩
   intro valuation outputSatisfied
   unfold HEAtomEquationSatisfied
@@ -448,3 +453,5 @@ theorem occurrence_arbitrary_alpha_complete {space : Space} {live : List Atom}
   exact (observed valuation satisfied).trans (target.result.2 valuation satisfied)
 
 end Mettapedia.Languages.MeTTa.HE.ScopedEquationQuery
+
+end

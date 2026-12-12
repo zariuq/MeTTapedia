@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.OpenTower.ZFCStages
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedFormulaComparison
+module
+
+public import Mettapedia.SetTheory.OpenTower.ZFCStages
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedFormulaComparison
 
 /-!
 # What is stable along the tower, and what changes
@@ -31,6 +33,8 @@ index set. Nothing here makes it the theory of the union of the stages, or compl
 ω-tower it contains `𝗭𝗙𝗖` (`zfc_subset_eventualTheory`) and the axiom of infinity, which the
 first stage over `∅` refutes (`infinity_changes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

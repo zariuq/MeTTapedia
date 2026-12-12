@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SchemaSortInference
-import Mettapedia.Data.List.EraseDups
+module
+
+public import Mettapedia.GSLT.LanguageDef.SchemaSortInference
+public import Mettapedia.Data.List.EraseDups
 
 /-!
 # The sorts of a language's relations, inferred with those of its variables
@@ -45,6 +47,9 @@ once per relation and arity:
 
 All definitions recurse structurally, so they evaluate by `decide` and `rfl` on concrete presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

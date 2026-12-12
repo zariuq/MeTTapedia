@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
 
 /-!
 # Argument checks decided when the call is compiled
@@ -61,6 +63,9 @@ its type tests answer (`structKnown_accepts`), so skipping it changes no outcome
 was compiled for (`frame->head == lowering->head`), which holds for equation
 bodies, the root body and producer steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

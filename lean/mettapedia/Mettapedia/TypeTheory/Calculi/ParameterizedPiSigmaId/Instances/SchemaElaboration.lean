@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
 
 /-!
 # Schema binders elaborate to lexical dependent products
@@ -17,6 +19,8 @@ the present theorem licenses the Russell tower schema while documenting the
 precise extension still required before a first-class Tarski core may replace
 it.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

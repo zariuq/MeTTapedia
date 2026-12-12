@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ContextualRigidReflection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternCompleteness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualRigidReflection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternCompleteness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
 
 /-!
 # Pattern equations under binders: the reference semantics
@@ -23,6 +25,8 @@ higher-order pattern unification with a ground side.
 `principal_answers`: for a Miller-pattern left-hand side, the actual worklist solves the problem
 completely, and the answers of the branch are exactly the ground instances of one open answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

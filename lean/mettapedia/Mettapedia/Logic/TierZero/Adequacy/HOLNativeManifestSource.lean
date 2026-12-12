@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestOrigins
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestReplay
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestOrigins
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestReplay
+-- `guarded` unfolds StateT.failure (a refused build step is `none`); its body is not exposed upstream
+import all Init.Control.State
 
 /-! # A source-authorized HOL certificate licenses its real prepared receiver
 
@@ -7,6 +11,9 @@ Formation refers exclusively to source types, constants, requests, signed
 theorems, and declared schema lists. All physical-row origins and native
 matching witnesses are recovered along the ordinary compiler execution.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestSignature
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open Mettapedia.OSLF.Binding.WireCodec.Binary HOLNativeTermGraph HOLNativeCompleteness

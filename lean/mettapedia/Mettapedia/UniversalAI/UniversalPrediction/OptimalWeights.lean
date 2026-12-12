@@ -1,12 +1,14 @@
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Find
-import Mathlib.Data.ENNReal.Real
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-import Mettapedia.UniversalAI.SolomonoffPrior
-import Mettapedia.UniversalAI.UniversalPrediction
-import Mettapedia.UniversalAI.UniversalPrediction.EffectiveWeights
+module
+
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Data.ENNReal.Real
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mettapedia.UniversalAI.SolomonoffPrior
+public import Mettapedia.UniversalAI.UniversalPrediction
+public import Mettapedia.UniversalAI.UniversalPrediction.EffectiveWeights
 
 /-!
 # Optimal Weights (Coding-Theorem Utilities)
@@ -19,6 +21,8 @@ set-theoretic prefix codes. Comparison with effective reference-machine weights
 The main proof is carried out in `Mettapedia/UniversalAI/UniversalPrediction/Optimality.lean`; this
 file provides reusable dyadic / encoding lemmas to keep that file from ballooning further.
 -/
+
+@[expose] public section
 
 noncomputable section
 

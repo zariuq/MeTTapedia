@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
 
 /-!
 # Constructive material interpretation of originally small observed executions
@@ -18,6 +20,9 @@ representative or branch enumeration is selected from mere existence.
 This source-class universal property does not assert full ambient or
 slice-indexed finality, or unrestricted witness Collection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventAccount
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluationControls
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventAccount
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluationControls
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-! # Accounts retain event identity unless their grading forgets it
 
@@ -8,6 +10,9 @@ The existing evaluator produces two different admitted candidates with the
 same nonidentity store effect. Word grading distinguishes them. A coarser
 monoid homomorphism deliberately retains only the per-event cost.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedNamedFirstOrder
-import Mettapedia.GSLT.LanguageDef.NamedFreeContext
-import Mettapedia.GSLT.LanguageDef.BindingSignatureOpenReification
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedNamedFirstOrder
+public import Mettapedia.GSLT.LanguageDef.NamedFreeContext
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureOpenReification
 
 /-!
 # Open first-order WM patterns and intrinsic certificates
@@ -10,6 +12,9 @@ The authored combined language has only one closed first-order generator,
 context. This module gives the converse to named erasure for that open
 first-order fragment, without adding another constructor declaration list.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedOpenReification
 
@@ -33,7 +38,7 @@ open Mettapedia.OSLF.Framework.WMCalculusCombinedNamedFirstOrder
 
 set_option autoImplicit false
 
-private abbrev CombinedLang : LanguageDef :=
+protected abbrev CombinedLang : LanguageDef :=
   wmExtVertexLanguageDef combinedVertex
 
 /-- Check that every free name actually used by one open pattern has a base
@@ -134,7 +139,7 @@ theorem typedOpen_reifies
       free variableName = some sort →
         ∃ position : Var Γ sort, names sort position = variableName)
     (pattern : Pattern) {sort : TypeExpr}
-    (typed : HasType CombinedLang free [] pattern sort)
+    (typed : HasType WMCalculusCombinedOpenReification.CombinedLang free [] pattern sort)
     (compiled : compilePattern? pattern ≠ none) :
     ∃ (term : Term CombinedSignature Γ sort) (fragment : FirstOrder term),
       namedErase names fragment = pattern := by
@@ -276,7 +281,7 @@ theorem checkedOpen_reifies
       free variableName = some sort →
         ∃ position : Var Γ sort, names sort position = variableName)
     (pattern : Pattern) {sort : TypeExpr}
-    (checked : checkHasType CombinedLang free [] pattern sort = true)
+    (checked : checkHasType WMCalculusCombinedOpenReification.CombinedLang free [] pattern sort = true)
     (compiled : compilePattern? pattern ≠ none) :
     ∃ (term : Term CombinedSignature Γ sort) (fragment : FirstOrder term),
       namedErase names fragment = pattern :=
@@ -294,12 +299,12 @@ theorem checkedOpen_reifies_on_used_names
       free variableName = some variableSort →
         ∃ position : Var Γ variableSort,
           names variableSort position = variableName)
-    (checked : checkHasType CombinedLang free [] pattern sort = true)
+    (checked : checkHasType WMCalculusCombinedOpenReification.CombinedLang free [] pattern sort = true)
     (compiled : compilePattern? pattern ≠ none) :
     ∃ (term : Term CombinedSignature Γ sort) (fragment : FirstOrder term),
       namedErase names fragment = pattern := by
   let relevant := free.restrictTo pattern.freeFvarNames
-  have typed : HasType CombinedLang relevant [] pattern sort :=
+  have typed : HasType WMCalculusCombinedOpenReification.CombinedLang relevant [] pattern sort :=
     (checkHasType_sound checked).recontextualizeFree
       (fun membership lookup => by
         simpa [relevant, FreeTypeContext.restrictTo, membership] using lookup)
@@ -321,7 +326,7 @@ caller-supplied source resolver or ambient unused position is needed. The
 term witness remains propositional rather than a computed elaboration. -/
 theorem checkedOpen_reifies_canonical
     (free : FreeTypeContext) (pattern : Pattern) {sort : TypeExpr}
-    (checked : checkHasType CombinedLang free [] pattern sort = true)
+    (checked : checkHasType WMCalculusCombinedOpenReification.CombinedLang free [] pattern sort = true)
     (compiled : compilePattern? pattern ≠ none) :
     ∃ (term : Term CombinedSignature
         (contextSorts (fromUsed free pattern.freeFvarNames)) sort)
@@ -501,29 +506,29 @@ theorem reifyVariableImages?_complete_of_resolved
               simp [reifyVariableImages?, headImage, targetLookup, tailResult,
                 Option.isSome]
 
-private abbrev OpenHandleContext : Ctx CombinedSignature :=
+abbrev OpenHandleContext : Ctx CombinedSignature :=
   [.base "State", .base "Query"]
 
-private def openHandleNames :
+def openHandleNames :
     (sort : TypeExpr) → Var OpenHandleContext sort → String :=
   fun _ position => match position with
     | .zero => "w"
     | .succ .zero => "q"
     | .succ (.succ earlier) => nomatch earlier
 
-private def openTargetNames :
+def openTargetNames :
     (sort : TypeExpr) → Var OpenHandleContext sort → String :=
   fun _ position => match position with
     | .zero => "w2"
     | .succ .zero => "q2"
     | .succ (.succ earlier) => nomatch earlier
 
-private def openSourceFree : FreeTypeContext :=
+def openSourceFree : FreeTypeContext :=
   fun variableName =>
     if variableName == "w" then some (.base "State")
     else if variableName == "q" then some (.base "Query") else none
 
-private def openTargetFree : FreeTypeContext :=
+def openTargetFree : FreeTypeContext :=
   fun variableName =>
     if variableName == "w2" then some (.base "State")
     else if variableName == "q2" then some (.base "Query") else none
@@ -571,7 +576,7 @@ authored checker accepts it, the actual matcher compiler accepts it, and an
 intrinsic supported term names back to the same raw pattern. The closed
 non-Evidence impossibility theorem shows why the handles must stay open. -/
 theorem open_extract_checked_compiled_reifies :
-    checkHasType CombinedLang
+    checkHasType WMCalculusCombinedOpenReification.CombinedLang
       (FreeTypeContext.ofList
         [("w", .base "State"), ("q", .base "Query")]) []
       (pExtract (.fvar "w") (.fvar "q")) (.base "BinaryEvidence") = true ∧
@@ -590,29 +595,29 @@ that an externally supplied sort belongs to the WM declaration list. The
 declared-sort condition is therefore a separate requirement for an inhabited
 semantic environment or a Prime capability boundary. -/
 theorem externally_assigned_sort_checks :
-    checkHasType CombinedLang
+    checkHasType WMCalculusCombinedOpenReification.CombinedLang
       (FreeTypeContext.ofList [("ghost", .base "NotDeclared")]) []
       (.fvar "ghost") (.base "NotDeclared") = true ∧
-    "NotDeclared" ∉ CombinedLang.types := by
+    "NotDeclared" ∉ WMCalculusCombinedOpenReification.CombinedLang.types := by
   constructor <;> decide +kernel
 
 /-- The actual State/Query handle example passes the additional declaration
 check that the base typing checker intentionally leaves to its caller. -/
 theorem open_extract_used_sorts_declared :
-    checkUsedFreeSortsDeclared CombinedLang
+    checkUsedFreeSortsDeclared WMCalculusCombinedOpenReification.CombinedLang
       (FreeTypeContext.ofList
         [("w", .base "State"), ("q", .base "Query")])
       (pExtract (.fvar "w") (.fvar "q")) = true := by
-  simp [checkUsedFreeSortsDeclared, FreeTypeContext.ofList, CombinedLang,
+  simp [checkUsedFreeSortsDeclared, FreeTypeContext.ofList, WMCalculusCombinedOpenReification.CombinedLang,
     combined_types, pExtract, Pattern.freeFvarNames, TypeDecl.plain]
 
 /-- The same executable declaration check rejects the externally assigned
 but undeclared sort accepted by the base context lookup. -/
 theorem undeclared_free_sort_rejected :
-    checkUsedFreeSortsDeclared CombinedLang
+    checkUsedFreeSortsDeclared WMCalculusCombinedOpenReification.CombinedLang
       (FreeTypeContext.ofList [("ghost", .base "NotDeclared")])
       (.fvar "ghost") = false := by
-  simp [checkUsedFreeSortsDeclared, FreeTypeContext.ofList, CombinedLang,
+  simp [checkUsedFreeSortsDeclared, FreeTypeContext.ofList, WMCalculusCombinedOpenReification.CombinedLang,
     combined_types, Pattern.freeFvarNames, TypeDecl.plain]
 
 /-- An actually checked, compiled open WM schema no longer needs a
@@ -633,7 +638,7 @@ theorem checkedOpen_match_denotes
       free variableName = some variableSort →
         ∃ position : Var Γ variableSort,
           sourceNames variableSort position = variableName)
-    (checked : checkHasType CombinedLang free [] pattern sort = true)
+    (checked : checkHasType WMCalculusCombinedOpenReification.CombinedLang free [] pattern sort = true)
     (compiled : compilePattern? pattern ≠ none)
     (bindings : Bindings)
     (sigma : Sub CombinedSignature Γ Δ)
@@ -678,7 +683,7 @@ theorem checkedBindingImages_reify
           targetNames variableSort position = variableName)
     (bindings : Bindings)
     (imagesChecked : ∀ variableSort (position : Var Γ variableSort),
-      checkHasType CombinedLang targetFree []
+      checkHasType WMCalculusCombinedOpenReification.CombinedLang targetFree []
         (applyBindings bindings (.fvar (sourceNames variableSort position)))
         variableSort = true)
     (imagesCompiled : ∀ variableSort (position : Var Γ variableSort),
@@ -716,9 +721,9 @@ def checkBindingImage
     (sourceNames : (sort : TypeExpr) → Var Γ sort → String)
     (sort : TypeExpr) (position : Var Γ sort) : Bool :=
   let image := applyBindings bindings (.fvar (sourceNames sort position))
-  checkHasType CombinedLang targetFree [] image sort &&
+  checkHasType WMCalculusCombinedOpenReification.CombinedLang targetFree [] image sort &&
     (compilePattern? image).isSome &&
-    checkUsedFreeSortsDeclared CombinedLang targetFree image
+    checkUsedFreeSortsDeclared WMCalculusCombinedOpenReification.CombinedLang targetFree image
 
 /-- A finite, executable scan of every sorted source-context position. It
 does not enumerate constructors or introduce another WM type inventory. -/
@@ -739,11 +744,11 @@ theorem checkBindingImage_iff
     (sourceNames : (sort : TypeExpr) → Var Γ sort → String)
     (sort : TypeExpr) (position : Var Γ sort) :
     checkBindingImage targetFree bindings sourceNames sort position = true ↔
-      checkHasType CombinedLang targetFree []
+      checkHasType WMCalculusCombinedOpenReification.CombinedLang targetFree []
         (applyBindings bindings (.fvar (sourceNames sort position))) sort = true ∧
       (compilePattern?
         (applyBindings bindings (.fvar (sourceNames sort position)))).isSome = true ∧
-      checkUsedFreeSortsDeclared CombinedLang targetFree
+      checkUsedFreeSortsDeclared WMCalculusCombinedOpenReification.CombinedLang targetFree
         (applyBindings bindings (.fvar (sourceNames sort position))) = true := by
   simp [checkBindingImage, Bool.and_eq_true, and_assoc]
 
@@ -935,12 +940,12 @@ theorem checkBindingImages_used_sorts_declared
     (used : variableName ∈
       (applyBindings bindings (.fvar (sourceNames sort position))).freeFvarNames) :
     ∃ tag, targetFree variableName = some (.base tag) ∧
-      tag ∈ CombinedLang.types := by
+      tag ∈ WMCalculusCombinedOpenReification.CombinedLang.types := by
   have image := (checkBindingImages_iff_all targetFree bindings Γ sourceNames).mp
     admitted sort position
   have declared := ((checkBindingImage_iff targetFree bindings sourceNames
     sort position).mp image).2.2
-  exact (checkUsedFreeSortsDeclared_iff CombinedLang targetFree _).mp declared
+  exact (checkUsedFreeSortsDeclared_iff WMCalculusCombinedOpenReification.CombinedLang targetFree _).mp declared
     variableName used
 
 /-- A checked source match whose captured target images separately pass the
@@ -966,12 +971,12 @@ theorem checkedOpen_match_denotes_of_checked_images
       targetFree variableName = some variableSort →
         ∃ position : Var Δ variableSort,
           targetNames variableSort position = variableName)
-    (sourceChecked : checkHasType CombinedLang sourceFree [] pattern sort = true)
+    (sourceChecked : checkHasType WMCalculusCombinedOpenReification.CombinedLang sourceFree [] pattern sort = true)
     (sourceCompiled : compilePattern? pattern ≠ none)
     (bindings : Bindings) (concrete : Pattern)
     (matched : bindings ∈ matchPattern pattern concrete)
     (imagesChecked : ∀ variableSort (position : Var Γ variableSort),
-      checkHasType CombinedLang targetFree []
+      checkHasType WMCalculusCombinedOpenReification.CombinedLang targetFree []
         (applyBindings bindings (.fvar (sourceNames variableSort position)))
         variableSort = true)
     (imagesCompiled : ∀ variableSort (position : Var Γ variableSort),
@@ -1020,7 +1025,7 @@ theorem checkedOpen_match_denotes_of_gate
       targetFree variableName = some variableSort →
         ∃ position : Var Δ variableSort,
           targetNames variableSort position = variableName)
-    (sourceChecked : checkHasType CombinedLang sourceFree [] pattern sort = true)
+    (sourceChecked : checkHasType WMCalculusCombinedOpenReification.CombinedLang sourceFree [] pattern sort = true)
     (sourceCompiled : compilePattern? pattern ≠ none)
     (bindings : Bindings) (concrete : Pattern)
     (matched : bindings ∈ matchPattern pattern concrete)
@@ -1091,7 +1096,7 @@ theorem checkedPlanAnswers_denotes
       targetFree variableName = some variableSort →
         ∃ position : Var Δ variableSort,
           targetNames variableSort position = variableName)
-    (sourceChecked : checkHasType CombinedLang sourceFree [] pattern sort = true)
+    (sourceChecked : checkHasType WMCalculusCombinedOpenReification.CombinedLang sourceFree [] pattern sort = true)
     (plan : PatternPlan)
     (compiled : compilePattern? pattern = some plan)
     (bindings : Bindings) (concrete : Pattern)
@@ -1164,7 +1169,7 @@ theorem checkedPlanAnswersFromPattern_denotes
       targetFree variableName = some variableSort →
         ∃ position : Var Δ variableSort,
           targetNames variableSort position = variableName)
-    (sourceChecked : checkHasType CombinedLang sourceFree [] pattern sort = true)
+    (sourceChecked : checkHasType WMCalculusCombinedOpenReification.CombinedLang sourceFree [] pattern sort = true)
     (plan : PatternPlan)
     (compiled : compilePattern? pattern = some plan)
     (bindings : Bindings) (concrete : Pattern)
@@ -1204,8 +1209,8 @@ supplies the expected result sort, not a pre-accepted plan. -/
 def checkedOpenAnswers
     (sourceFree targetFree : FreeTypeContext)
     (pattern : Pattern) (sort : TypeExpr) (concrete : Pattern) : List Bindings :=
-  if checkHasType CombinedLang sourceFree [] pattern sort &&
-      checkUsedFreeSortsDeclared CombinedLang sourceFree pattern then
+  if checkHasType WMCalculusCombinedOpenReification.CombinedLang sourceFree [] pattern sort &&
+      checkUsedFreeSortsDeclared WMCalculusCombinedOpenReification.CombinedLang sourceFree pattern then
     match compilePattern? pattern with
     | some plan =>
         checkedPlanAnswersFromPattern sourceFree targetFree pattern plan concrete
@@ -1220,16 +1225,16 @@ theorem checkedOpenAnswers_mem_iff
     (pattern : Pattern) (sort : TypeExpr) (concrete : Pattern)
     (bindings : Bindings) :
     bindings ∈ checkedOpenAnswers sourceFree targetFree pattern sort concrete ↔
-      ∃ plan, checkHasType CombinedLang sourceFree [] pattern sort = true ∧
-        checkUsedFreeSortsDeclared CombinedLang sourceFree pattern = true ∧
+      ∃ plan, checkHasType WMCalculusCombinedOpenReification.CombinedLang sourceFree [] pattern sort = true ∧
+        checkUsedFreeSortsDeclared WMCalculusCombinedOpenReification.CombinedLang sourceFree pattern = true ∧
         compilePattern? pattern = some plan ∧
         bindings ∈ checkedPlanAnswersFromPattern
           sourceFree targetFree pattern plan concrete := by
   constructor
   · intro returned
-    by_cases typed : checkHasType CombinedLang sourceFree [] pattern sort = true
+    by_cases typed : checkHasType WMCalculusCombinedOpenReification.CombinedLang sourceFree [] pattern sort = true
     · by_cases declared :
-          checkUsedFreeSortsDeclared CombinedLang sourceFree pattern = true
+          checkUsedFreeSortsDeclared WMCalculusCombinedOpenReification.CombinedLang sourceFree pattern = true
       · cases compiled : compilePattern? pattern with
         | none =>
             simp [checkedOpenAnswers, typed, declared, compiled] at returned
@@ -1253,7 +1258,7 @@ theorem checkedOpenAnswers_source_computes
       checkedOpenAnswers sourceFree targetFree pattern sort concrete) :
     ∃ term : Term CombinedSignature
         (contextSorts (fromUsed sourceFree pattern.freeFvarNames)) sort,
-      reifyOpen? CombinedLang
+      reifyOpen? WMCalculusCombinedOpenReification.CombinedLang
         (fromUsed sourceFree pattern.freeFvarNames) pattern sort = some term ∧
       namedFirstOrderErase?
         (names (fromUsed sourceFree pattern.freeFvarNames)) term =
@@ -1277,7 +1282,7 @@ theorem checkedOpenAnswers_all_images_compute
     let sourceEntries := fromUsed sourceFree pattern.freeFvarNames
     let targetEntries := fromUsed targetFree
       (capturedTargetNames sourceEntries bindings)
-    (reifyOpenImages? CombinedLang targetEntries bindings
+    (reifyOpenImages? WMCalculusCombinedOpenReification.CombinedLang targetEntries bindings
       sourceEntries).isSome = true := by
   let sourceEntries := fromUsed sourceFree pattern.freeFvarNames
   let targetEntries := fromUsed targetFree
@@ -1322,7 +1327,7 @@ theorem checkedOpenAnswers_all_images_receipt
       (capturedTargetNames sourceEntries bindings)
     ∃ sigma : Sub CombinedSignature
         (contextSorts sourceEntries) (contextSorts targetEntries),
-      reifyOpenImages? CombinedLang targetEntries bindings sourceEntries =
+      reifyOpenImages? WMCalculusCombinedOpenReification.CombinedLang targetEntries bindings sourceEntries =
         some sigma ∧
       ∀ imageSort (position : Var (contextSorts sourceEntries) imageSort),
         namedFirstOrderErase? (names targetEntries)
@@ -1334,23 +1339,23 @@ theorem checkedOpenAnswers_all_images_receipt
     (capturedTargetNames sourceEntries bindings)
   have found := checkedOpenAnswers_all_images_compute sourceFree targetFree
     pattern sort concrete bindings returned
-  change (reifyOpenImages? CombinedLang targetEntries bindings
+  change (reifyOpenImages? WMCalculusCombinedOpenReification.CombinedLang targetEntries bindings
     sourceEntries).isSome = true at found
   change ∃ sigma : Sub CombinedSignature (contextSorts sourceEntries)
       (contextSorts targetEntries),
-    reifyOpenImages? CombinedLang targetEntries bindings sourceEntries =
+    reifyOpenImages? WMCalculusCombinedOpenReification.CombinedLang targetEntries bindings sourceEntries =
       some sigma ∧
     ∀ imageSort (position : Var (contextSorts sourceEntries) imageSort),
       namedFirstOrderErase? (names targetEntries)
         (sigma imageSort position) =
           some (applyBindings bindings
             (.fvar (names sourceEntries imageSort position)))
-  cases computed : reifyOpenImages? CombinedLang targetEntries bindings
+  cases computed : reifyOpenImages? WMCalculusCombinedOpenReification.CombinedLang targetEntries bindings
       sourceEntries with
   | none => simp [computed] at found
   | some sigma =>
       exact ⟨sigma, rfl,
-        reifyOpenImages?_named CombinedLang targetEntries bindings
+        reifyOpenImages?_named WMCalculusCombinedOpenReification.CombinedLang targetEntries bindings
           sourceEntries computed⟩
 
 /-- An answer returned by the actual checked executor has a computed
@@ -1567,7 +1572,7 @@ theorem checkedOpen_match_complete_for_substitution
       free variableName = some variableSort →
         ∃ position : Var Γ variableSort,
           sourceNames variableSort position = variableName)
-    (checked : checkHasType CombinedLang free [] pattern sort = true)
+    (checked : checkHasType WMCalculusCombinedOpenReification.CombinedLang free [] pattern sort = true)
     (compiled : compilePattern? pattern ≠ none)
     (bindings : Bindings)
     (sigma : Sub CombinedSignature Γ Δ)
@@ -1591,20 +1596,20 @@ theorem checkedOpen_match_complete_for_substitution
   exact ⟨term, fragment, returned, sourceNamed,
     by simpa only [sourceNamed] using matched, valued⟩
 
-private abbrev EvidenceHandleContext : Ctx CombinedSignature :=
+abbrev EvidenceHandleContext : Ctx CombinedSignature :=
   [.base "BinaryEvidence"]
 
-private def evidenceHandleName :
+def evidenceHandleName :
     (sort : TypeExpr) → Var EvidenceHandleContext sort → String :=
   fun _ position => match position with
     | .zero => "e"
     | .succ earlier => nomatch earlier
 
-private def noTargetNames :
+def noTargetNames :
     (sort : TypeExpr) → Var ([] : Ctx CombinedSignature) sort → String :=
   fun _ position => nomatch position
 
-private def evidenceHandleFree : FreeTypeContext :=
+def evidenceHandleFree : FreeTypeContext :=
   fun variableName =>
     if variableName == "e" then some (.base "BinaryEvidence") else none
 
@@ -1624,14 +1629,14 @@ theorem checked_evidence_plan_returns_capture :
       (.metavariable "e") pEvidenceZero = [[("e", pEvidenceZero)]] := by
   simp [checkedPlanAnswers, PatternPlan.run, evidence_capture_image_gate_passes]
 
-private def evidenceTree : Pattern :=
+def evidenceTree : Pattern :=
   pCombine pEvidenceZero pEvidenceZero
 
-private def evidenceTreeBindings : Bindings :=
+def evidenceTreeBindings : Bindings :=
   [("e", evidenceTree)]
 
 private theorem evidence_tree_target_checks :
-    checkHasType CombinedLang FreeTypeContext.empty [] evidenceTree
+    checkHasType WMCalculusCombinedOpenReification.CombinedLang FreeTypeContext.empty [] evidenceTree
         (.base "BinaryEvidence") = true ∧
       (compilePattern? evidenceTree).isSome = true := by
   decide +kernel
@@ -1656,7 +1661,7 @@ theorem checked_evidence_tree_answers_returns_capture :
     evidenceTreeBindings).mpr
   refine ⟨.metavariable "e", ?_, ?_, rfl, ?_⟩
   · decide +kernel
-  · simp [checkUsedFreeSortsDeclared, evidenceHandleFree, CombinedLang,
+  · simp [checkUsedFreeSortsDeclared, evidenceHandleFree, WMCalculusCombinedOpenReification.CombinedLang,
       combined_types, TypeDecl.plain, Pattern.freeFvarNames]
   · unfold checkedPlanAnswersFromPattern
     have sourceEntries : fromUsed evidenceHandleFree
@@ -1708,7 +1713,7 @@ theorem checked_evidence_tree_computes_intrinsic_substitution :
       (capturedTargetNames sourceEntries evidenceTreeBindings)
     ∃ sigma : Sub CombinedSignature (contextSorts sourceEntries)
         (contextSorts targetEntries),
-      reifyOpenImages? CombinedLang targetEntries evidenceTreeBindings
+      reifyOpenImages? WMCalculusCombinedOpenReification.CombinedLang targetEntries evidenceTreeBindings
         sourceEntries = some sigma ∧
       ∀ imageSort (position : Var (contextSorts sourceEntries) imageSort),
         namedFirstOrderErase? (names targetEntries)
@@ -1723,16 +1728,16 @@ theorem checked_evidence_tree_computes_intrinsic_substitution :
 /-- The generic open codec rejects an undeclared constructor label and a
 cross-sort source image; neither can masquerade as a typed WM capture. -/
 theorem generic_open_reifier_negative_controls :
-    (reifyOpen? CombinedLang [] (.apply "UnknownWMConstructor" [])
+    (reifyOpen? WMCalculusCombinedOpenReification.CombinedLang [] (.apply "UnknownWMConstructor" [])
       (.base "BinaryEvidence")).isSome = false ∧
-    (reifyOpenImages? CombinedLang []
+    (reifyOpenImages? WMCalculusCombinedOpenReification.CombinedLang []
       [("w", pEvidenceZero)] [("w", .base "State")]).isSome = false := by
   decide +kernel
 
-private def openHandlePlan : PatternPlan :=
+def openHandlePlan : PatternPlan :=
   .application "Extract" [.metavariable "w", .metavariable "q"]
 
-private def openHandleBindings : Bindings :=
+def openHandleBindings : Bindings :=
   [("q", .fvar "q2"), ("w", .fvar "w2")]
 
 /-- Renamed open State and Query handles pass the same finite image gate;
@@ -1742,14 +1747,14 @@ theorem open_handle_image_gate_passes :
       OpenHandleContext openHandleNames = true := by
   simp [checkBindingImages, checkBindingImage, openHandleNames,
     openHandleBindings, openTargetFree, checkUsedFreeSortsDeclared,
-    Pattern.freeFvarNames, CombinedLang, combined_types, TypeDecl.plain,
+    Pattern.freeFvarNames, WMCalculusCombinedOpenReification.CombinedLang, combined_types, TypeDecl.plain,
     applyBindings]
   all_goals decide +kernel
 
 /-- The authored checker accepts the open source at Evidence sort, and the
 existing first-order compiler produces this exact executable plan. -/
 theorem open_handle_source_checks_and_compiles :
-    checkHasType CombinedLang openSourceFree []
+    checkHasType WMCalculusCombinedOpenReification.CombinedLang openSourceFree []
       (pExtract (.fvar "w") (.fvar "q")) (.base "BinaryEvidence") = true ∧
     compilePattern? (pExtract (.fvar "w") (.fvar "q")) =
       some openHandlePlan := by
@@ -1760,10 +1765,10 @@ theorem open_handle_source_checks_and_compiles :
 /-- The same open source uses only base sorts declared by the authored
 combined WM language. -/
 theorem open_handle_source_declared :
-    checkUsedFreeSortsDeclared CombinedLang openSourceFree
+    checkUsedFreeSortsDeclared WMCalculusCombinedOpenReification.CombinedLang openSourceFree
       (pExtract (.fvar "w") (.fvar "q")) = true := by
   simp [checkUsedFreeSortsDeclared, openSourceFree, pExtract,
-    Pattern.freeFvarNames, CombinedLang, combined_types, TypeDecl.plain]
+    Pattern.freeFvarNames, WMCalculusCombinedOpenReification.CombinedLang, combined_types, TypeDecl.plain]
 
 /-- Executing and filtering the actual compiled plan retains the renamed,
 well-sorted open State/Query capture. -/
@@ -1941,7 +1946,7 @@ theorem checked_evidence_capture_denotes
   · decide +kernel
   · exact evidence_capture_image_gate_passes
 
-private def extraEvidenceContextNames :
+def extraEvidenceContextNames :
     (sort : TypeExpr) →
       Var ([.base "BinaryEvidence", .base "State"] : Ctx CombinedSignature) sort →
         String :=
@@ -1960,7 +1965,7 @@ the wrong source sort, even if its raw matcher plan could bind a term. -/
 theorem checked_evidence_wrong_source_sort_returns_no_answers :
     checkedOpenAnswers evidenceHandleFree FreeTypeContext.empty
       (.fvar "e") (.base "State") pEvidenceZero = [] := by
-  have rejected : checkHasType CombinedLang evidenceHandleFree []
+  have rejected : checkHasType WMCalculusCombinedOpenReification.CombinedLang evidenceHandleFree []
       (.fvar "e") (.base "State") = false := by
     decide +kernel
   simp [checkedOpenAnswers, rejected]
@@ -2003,7 +2008,7 @@ the target image checker rejects that capture at its requested sort. -/
 theorem cross_sort_capture_rejected_by_image_check :
     matchPattern (.fvar "e")
       (pRevise (.fvar "w1") (.fvar "w2")) ≠ [] ∧
-    checkHasType CombinedLang
+    checkHasType WMCalculusCombinedOpenReification.CombinedLang
       (FreeTypeContext.ofList
         [("w1", .base "State"), ("w2", .base "State")]) []
       (pRevise (.fvar "w1") (.fvar "w2"))

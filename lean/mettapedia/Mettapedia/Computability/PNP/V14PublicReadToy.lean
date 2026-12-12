@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.V13ConditionalClash
-import Mettapedia.Computability.PNP.V13InterfaceBattery
+module
+
+public import Mettapedia.Computability.PNP.V13ConditionalClash
+public import Mettapedia.Computability.PNP.V13InterfaceBattery
 
 /-!
 # PNP v14 public-read red-team regression toy
@@ -16,6 +18,8 @@ isolation while their composition computes the XOR target exactly.  The weak
 legacy structural fields and three scalar analytic fields remain packaged only
 to test old interface plumbing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

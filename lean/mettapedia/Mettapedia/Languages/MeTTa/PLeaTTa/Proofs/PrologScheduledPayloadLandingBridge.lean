@@ -13,8 +13,13 @@ Main exports:
   ScheduledPayloadPullOutcome,
   ScheduledPayloadAlignment.classifyPull
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedAnswerBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureExhaustedResourceTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedAnswerBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureExhaustedResourceTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadLandingBridge
 
@@ -276,7 +281,7 @@ inductive ScheduledCellBankPull
 /-- A non-branch at the head of an owned local alternative bank is
 impossible.  The existential branch spelling is eliminated only into
 `False`; no branch payload is chosen from a proposition. -/
-private theorem owned_nonbranch_head_impossible
+theorem owned_nonbranch_head_impossible
     {alpha : List (LogicVar × String)}
     (cell : ScheduledHistoryCell alpha)
     {alt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt} {tail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
@@ -373,7 +378,7 @@ def classifyScheduledCellBank
 goals, binding, and residual alternative suffix.  Classification of the
 Prop-valued source zipper is used only to prove this proposition; it chooses
 no Type-valued payload coordinate. -/
-private theorem sourceLanding_of_pull
+theorem sourceLanding_of_pull
     {alpha : List (LogicVar × String)}
     {source next : Search}
     {history : ScheduledAnswerHistory alpha source next}
@@ -403,7 +408,7 @@ private theorem sourceLanding_of_pull
 
 /-- A computed empty local bank forces source fall-through to the literal
 empty endpoint. -/
-private theorem sourceFallsThrough_of_pull_none
+theorem sourceFallsThrough_of_pull_none
     {alpha : List (LogicVar × String)}
     {source next : Search}
     {history : ScheduledAnswerHistory alpha source next}

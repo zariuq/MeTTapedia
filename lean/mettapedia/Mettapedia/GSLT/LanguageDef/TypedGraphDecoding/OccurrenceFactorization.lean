@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ProbabilityAlignment
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ProbabilityAlignment
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Exact factorization of finite candidate occurrences
@@ -21,6 +23,8 @@ When several occurrences share a pair, pair sampling additionally needs a
 conditional occurrence selection; choosing the first occurrence is not that
 selection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

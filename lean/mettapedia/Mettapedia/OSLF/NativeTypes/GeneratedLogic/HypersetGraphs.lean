@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
 
 /-!
 # Native types of finite membership graphs, decided against hypersets
@@ -25,6 +27,9 @@ cycles: the node that is its own only member pictures Ω = {Ω}.
 The parts of a node are not nodes, so the graph structure has no splits, and separating formulas are outside the
 transfer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSemanticModels
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportIdentity
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSemanticModels
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportIdentity
 
 /-!
 # Weak closed functors act on independently realized presentations
@@ -13,6 +15,9 @@ every actual model cell.
 The model category uses ordinary natural transformations of the derived
 diagrams; it does not assume that arbitrary local primitive maps extend.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

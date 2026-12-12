@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTerms
-import Mettapedia.Logic.HOL.IndexedConstructorGuardCompilation
-import Mettapedia.Logic.HOL.IndexedConstructorGuardPrograms
-import Mettapedia.Logic.HOL.FixedConstructorPositionPrograms
-import Mettapedia.TypeTheory.RecursiveSpace
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTerms
+public import Mettapedia.Logic.HOL.IndexedConstructorGuardCompilation
+public import Mettapedia.Logic.HOL.IndexedConstructorGuardPrograms
+public import Mettapedia.Logic.HOL.FixedConstructorPositionPrograms
+public import Mettapedia.TypeTheory.RecursiveSpace
 
 /-!
 # Generated root and edge guards in a recursive-tree model
@@ -13,6 +15,8 @@ canonical bottom padding. The generated root program recognizes their
 indices, refuses bottom and a wrong index, and the edge program refuses
 inactive slots and children at the wrong index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

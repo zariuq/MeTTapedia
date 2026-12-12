@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
-import Mettapedia.Logic.LP.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
+public import Mettapedia.Logic.LP.Substitution
 
 /-!
 # Native collection and element frames
@@ -22,6 +24,8 @@ The element frame enumerates an already evaluated list.  PeTTa's translator
 instead evaluates each alternative of a syntactically literal `superpose`; those
 two paths must remain distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

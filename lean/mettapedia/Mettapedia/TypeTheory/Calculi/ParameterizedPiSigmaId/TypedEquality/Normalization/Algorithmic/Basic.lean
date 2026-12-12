@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.TypeForms
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.TypeForms
 
 /-!
 # Typings and soundness of the algorithmic equality
@@ -9,6 +11,8 @@ is an equality of the typed equality: for types and terms through the
 kernel's conversion relation, which it refines, and for spines directly, with
 the left spine's head assigning the type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

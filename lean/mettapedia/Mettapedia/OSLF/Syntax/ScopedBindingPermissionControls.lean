@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingContextPermission
-import Mettapedia.CategoryTheory.GroundPathFramePermissionFiring
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextPermission
+public import Mettapedia.CategoryTheory.GroundPathFramePermissionFiring
 
 /-!
 # Permitted binding and excluded quotation firings
@@ -10,6 +12,8 @@ Two origins have the same value readouts but different receipts. A real
 ambient firing under quotation has an identity label; the label alone
 therefore cannot justify restricting that supplied firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

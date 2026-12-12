@@ -1,6 +1,9 @@
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Finset.Card
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Finset.Card
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
 
 /-!
 # Occurrence-preserving contextual world merge
@@ -17,6 +20,8 @@ forgets world conditions.  Both are useful views, but neither is the source of
 truth.  The negative control shows why: naked support contains both `heads`
 and `tails`, while their contextual intersection is empty.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ContextualWorldMerge
 
@@ -181,7 +186,8 @@ inductive Fact where
   | heads
   | tails
   | wet
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.ContextualWorldMerge.Canary.Fact
 
 /-- `false` and `true` are two mutually exclusive retained worlds. -/
 def occurrences : Carrier Fact Bool :=

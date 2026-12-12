@@ -1,4 +1,6 @@
-import Mettapedia.NARS.Logic.Inheritance
+module
+
+public import Mettapedia.NARS.Logic.Inheritance
 
 /-!
 # Non-Axiomatic Logic

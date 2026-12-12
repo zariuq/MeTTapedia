@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
-import Mettapedia.Machines.ExecutionHints
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
+public import Mettapedia.Machines.ExecutionHints
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+
+@[expose] public section
 
 /-!
 # Reproducible hints for the Lean4Lean head-reduction profile
@@ -259,3 +263,5 @@ theorem omega_certificate_refused (target : VExpr)
 
 end Controls
 end Mettapedia.Languages.Lean.HintedHeadConversion
+
+end

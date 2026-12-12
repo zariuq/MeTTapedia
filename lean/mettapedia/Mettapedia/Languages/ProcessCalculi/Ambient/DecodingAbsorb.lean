@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingReach
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingReach
 
 /-!
 # Reading back an absorbed copy
@@ -13,6 +15,9 @@ This file gathers the ambient equivalences the argument takes:
 - restrictions used by one member of a bag move onto it (`restricts_body_extract`);
 - a copy beside its replication is absorbed (`absorb_body`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

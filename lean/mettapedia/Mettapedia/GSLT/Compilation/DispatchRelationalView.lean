@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchSourceResolution
-import Mettapedia.GSLT.Control.DispatchView
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchSourceResolution
+public import Mettapedia.GSLT.Control.DispatchView
 
 /-! # Store projections for nondeterministic authored dispatch
 
@@ -9,6 +11,9 @@ enough to project the entire set of publications. Reflection holds at each
 admitted concrete world separately. A union of replies collected from
 different worlds with the same view could invent a continuation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchRelationalView
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

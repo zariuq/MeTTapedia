@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.SliceDependentProductComparison
+module
+
+public import Mettapedia.TypeTheory.SliceDependentProductComparison
 
 /-!
 # Earned compatibility of the complete dependent-product comparison
@@ -9,6 +11,8 @@ without reconstructing their chosen products during each pointwise proof.
 Its fields are proved from the two adjunctions and the actual pullback
 comparison; they are not additional conditions on either model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

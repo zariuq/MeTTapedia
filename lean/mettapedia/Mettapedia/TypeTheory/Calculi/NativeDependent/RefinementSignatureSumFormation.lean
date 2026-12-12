@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumDerivations
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumDerivations
 
 /-!
 # Earlier-symbol formation survives native signature inclusion
@@ -6,6 +8,8 @@ import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumDeriv
 Both declaration alphabets retain their original ranks. The complete
 translated derivation retains every earlier-symbol obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

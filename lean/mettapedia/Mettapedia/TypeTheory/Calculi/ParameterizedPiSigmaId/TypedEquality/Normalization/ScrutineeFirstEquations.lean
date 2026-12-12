@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstDefinition
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstDefinition
 
 /-!
 # The equations of a definition admitted through its scrutinee-first form
@@ -23,6 +25,8 @@ The telescopes are arbitrary: the entries before the scrutinee may depend on
 each other and the later entries on everything before them. Only the typings
 the two declarations carry are used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

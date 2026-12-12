@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSignature
-import Mettapedia.TypeTheory.ContextualWSignatureReindexing
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSignature
+public import Mettapedia.TypeTheory.ContextualWSignatureReindexing
 
 /-!
 # Whole compatible W families under natural signature equivalences
@@ -8,6 +10,9 @@ The small complete future signature comparison commutes with parameter
 substitution. Both directions act on actual trees, and therefore on whole
 compatible sections, while retaining the original tree universe bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

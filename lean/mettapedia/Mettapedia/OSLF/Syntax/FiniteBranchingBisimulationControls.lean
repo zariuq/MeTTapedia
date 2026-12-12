@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviourControls
-import Mettapedia.OSLF.Syntax.FiniteBranchingBisimulation
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviourControls
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBisimulation
 
 /-!
 # Many-to-one labelled bisimulation controls
@@ -10,6 +12,8 @@ behaviors, and the constructed relation coalgebra retains both successor
 pairs. Replacing the partner by a stopped state invalidates the same
 relation's transition condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

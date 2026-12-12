@@ -1,12 +1,14 @@
-import Mettapedia.Logic.NonPerception
-import Mettapedia.GSLT.Topos.PresheafEventAbsence
-import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsence
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
-import Mettapedia.GSLT.Logic.ObserverBubble
-import Mettapedia.Logic.Propositions.Totality
-import Mettapedia.KR.ConceptOntology.ConstructionBase
-import Mettapedia.GSLT.Dynamics.CacheCoherence
-import Mettapedia.GSLT.Causality.FundedAssayCompletion
+module
+
+public import Mettapedia.Logic.NonPerception
+public import Mettapedia.GSLT.Topos.PresheafEventAbsence
+public import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsence
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public import Mettapedia.GSLT.Logic.ObserverBubble
+public import Mettapedia.Logic.Propositions.Totality
+public import Mettapedia.KR.ConceptOntology.ConstructionBase
+public import Mettapedia.GSLT.Dynamics.CacheCoherence
+public import Mettapedia.GSLT.Causality.FundedAssayCompletion
 
 /-!
 # The non-perception law at work
@@ -43,6 +45,9 @@ reflection proofs, its membership characterizations).
    (`underfunded_doubt`), and at the cost it becomes perceptible
    (`funded_perceptible`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

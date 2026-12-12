@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Source terms for the standard collection path
@@ -9,6 +11,9 @@ record effective signatures; they are kept separate from authored rows.
 The definitions specify source terms, not a text-parser or native-code
 correspondence theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingObjects
-import Mettapedia.GSLT.Compilation.EvaluationStrictTraversal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingObjects
+public import Mettapedia.GSLT.Compilation.EvaluationStrictTraversal
 
 /-! # Check a same-sort evaluator with unary abstraction values
 
@@ -9,6 +11,9 @@ accepts capture-readable, premise-free guest clauses with arbitrary scoped
 right sides, including explicit substitution, whenever the actual target
 table checks. Bare collections are excluded from this object carrier.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionFormation
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionFormation
 
 /-!
 # The actual two-publication tail of a type-definition event
@@ -9,6 +11,9 @@ occurrence. The local first insertion cannot escape a refused second insertion.
 These paths do not yet establish execution of the helper's preceding guards,
 parameter collection or equation construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,15 +26,15 @@ open Eval (read_cases_encoded)
 open Effects (State)
 open TypeDefinitionFormation (command representationKey)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (definitionsSource.program.equations.filter (fun row => row.head == "hol-light:extend-type"))[0]'(by decide)
 
-private def third (atom : Atom) : Atom :=
+def third (atom : Atom) : Atom :=
   match atom with
   | .expression [_, _, value] => value
   | _ => .symbol "None"
 
-private def firstArm (atom : Atom) : Atom :=
+def firstArm (atom : Atom) : Atom :=
   match atom with
   | .expression [_, _, .expression (.expression [_, body] :: _)] => body
   | _ => .symbol "None"
@@ -37,17 +42,17 @@ private def firstArm (atom : Atom) : Atom :=
 /-- The actual retained source tail, following the three equation constructions. -/
 def sourceTail : Atom := firstArm (firstArm (third equation.body))
 
-private def supplied (conclusion : String) : Atom := .expression [.symbol "Some",
+def supplied (conclusion : String) : Atom := .expression [.symbol "Some",
   .expression [.symbol "HOL:Thm", .symbol "HOL:Nil", .var conclusion,
     .var "dependencies", .symbol "TYPE_DEFINITION"]]
 
-private def firstCall : Atom := .expression [.symbol "hol-light:publish", .var "extended",
+def firstCall : Atom := .expression [.symbol "hol-light:publish", .var "extended",
   .var "key", .var "request", supplied "first"]
 
-private def secondCall : Atom := .expression [.symbol "hol-light:publish", .var "withFirst",
+def secondCall : Atom := .expression [.symbol "hol-light:publish", .var "withFirst",
   .expression [.symbol "HOL:RepKey", .var "key"], .var "request", supplied "second"]
 
-private def cases : SpaceSemantics.Cases :=
+def cases : SpaceSemantics.Cases :=
   [(.expression [.symbol "Some", .var "withFirst"], secondCall), (.var "duplicate", .symbol "None")]
 
 theorem source_tail_shape : sourceTail = .expression [.symbol "case", firstCall,

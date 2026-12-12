@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Eliminator
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Eliminator
 
 /-!
 # Declarations of simple inductive types
@@ -23,6 +25,8 @@ The declaration record lists the obligations under which the constants are
 semantic: roles, the stages of the rule package at which the field types, the
 constructor types and the recursor type are typed, and the computation rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

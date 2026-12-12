@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.PartialViewIndex
+module
+
+public import Mettapedia.Machines.Cursor.PartialViewIndex
 
 /-!
 # An observation cache is indexed by its interpretation
@@ -13,6 +15,8 @@ claim that it is CeTTa's complete quote/closure semantics. Actual boundaries
 may choose different views for different children. Their descriptor and
 source dependencies belong to the observation key or its enclosing scope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

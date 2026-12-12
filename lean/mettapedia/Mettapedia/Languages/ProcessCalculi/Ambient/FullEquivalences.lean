@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSteps
 
 /-!
 # Equivalences of mobile ambients
@@ -10,6 +12,9 @@ equivalences hold for it. Here are the ones of its own constructors:
   (`amb_fill`, `prefix_fill`, `acap_fill`, `input_fill`);
 - **the boundary law as an equivalence** (`boundary_equivalent`): `m[(νx) P] ≡ (νx) m↑[P]`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -97,11 +102,12 @@ theorem acap_typed {free : FreeTypeContext} {bound : List TypeExpr} {capability 
     (by simp [UsesBareCollection, GrammarRule.bareParams, ambientCoreCalc, terms, commTerms])
     (.cons trivial rfl capabilityTyped (.cons trivial rfl processTyped .nil))
 
-/-- **An input of a name or of a capability, over a process binding it, is a process.** -/
+/-- **An input of a name or of a capability, over a process binding it, is a process**, whatever the display name of
+its bound variable. -/
 theorem input_typed {free : FreeTypeContext} {bound : List TypeExpr} {label sort : String}
-    (listed : (label, sort) ∈ [("AInName", "Name"), ("AInCap", "Cap")]) {body : Pattern}
+    (listed : (label, sort) ∈ [("AInName", "Name"), ("AInCap", "Cap")]) {binder : Option String} {body : Pattern}
     (bodyTyped : HasType ambientCoreCalc free (.base sort :: bound) body procType) :
-    HasType ambientCoreCalc free bound (.apply label [.lambda none body]) procType := by
+    HasType ambientCoreCalc free bound (.apply label [.lambda binder body]) procType := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
   rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact .constructor (rule := ambientCoreCalc.terms[14]) (List.getElem_mem (by decide))
@@ -153,10 +159,11 @@ theorem acap_fill {free : FreeTypeContext} {bound : List TypeExpr} {capability f
 /-- **An input carries chains through its body**, under its binder. -/
 theorem input_fill {free : FreeTypeContext} {bound : List TypeExpr} {label sort : String}
     (listed : (label, sort) ∈ [("AInName", "Name"), ("AInCap", "Cap")]) {first second : Pattern}
-    (equivalent : ProcEquiv ambientCoreCalc ambientBlock free (.base sort :: bound) first second) :
-    ProcEquiv ambientCoreCalc ambientBlock free bound (.apply label [.lambda none first])
-      (.apply label [.lambda none second]) :=
-  SortedEquiv.fill (.apply label [] (.lambda none .hole) []) (fun _ typed => input_typed listed typed) equivalent
+    (equivalent : ProcEquiv ambientCoreCalc ambientBlock free (.base sort :: bound) first second)
+    (binder : Option String := none) :
+    ProcEquiv ambientCoreCalc ambientBlock free bound (.apply label [.lambda binder first])
+      (.apply label [.lambda binder second]) :=
+  SortedEquiv.fill (.apply label [] (.lambda binder .hole) []) (fun _ typed => input_typed listed typed) equivalent
 
 /-! ## The boundary law -/
 

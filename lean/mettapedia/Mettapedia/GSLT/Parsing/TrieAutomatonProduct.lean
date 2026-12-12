@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGraphNameTrie
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGraphNameTrie
+public import Mathlib.Data.List.Sort
 
 /-!
 # Exact finite-trie and deterministic-automaton product traversal
@@ -9,6 +11,8 @@ per complete name. It returns precisely the independent flat-entry filter.
 Terminal payloads are not sets: repeated values and empty names survive.
 This reuses the generic scalar trie used by the authored BNF name index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -150,10 +154,10 @@ theorem stable_ids_exact (machine : Automaton Scalar State) (state : State)
 
 namespace Controls
 
-private def containsA : Automaton Nat Bool :=
+def containsA : Automaton Nat Bool :=
   ⟨fun seen scalar => seen || scalar == 97, id⟩
 
-private def names : Trie (List Nat) Nat :=
+def names : Trie (List Nat) Nat :=
   .node (some [0]) [(97, .node (some [1, 2]) [(955, .node (some [3]) [])]),
     (98, .node (some [4]) [])]
 

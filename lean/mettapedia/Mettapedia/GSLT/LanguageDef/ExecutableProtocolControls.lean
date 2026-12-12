@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocolComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolComposition
 
 /-! Finite protocol controls keep complete replies, state and ordered calls.
 Recorded target mutations demonstrate that source admission alone cannot
 justify an independently emitted program. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

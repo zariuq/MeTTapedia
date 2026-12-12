@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.ProperSubsetFrontier
+module
+
+public import Mettapedia.Computability.PNP.Barriers.ProperSubsetFrontier
 
 /-!
 # PNP barrier-subset lab canaries
@@ -7,6 +9,8 @@ Finite canaries for the PNP barrier-promotion gate.  The full three-barrier
 toy route clears the finite gate, while every proper subset of the
 relativization, natural-proof, and algebrization layers fails promotion.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

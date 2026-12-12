@@ -1,4 +1,9 @@
-import Mettapedia.Algorithms.Compression.SharedObservation
+module
+
+public import Mettapedia.Algorithms.Compression.SharedObservation
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -6,11 +11,11 @@ namespace Mettapedia.Examples.Compression.SharedObservationControls
 
 open Mettapedia.Algorithms.Compression.SharedObservation
 
-private def read (value : Nat) : Option Nat := if value = 99 then none else some (value / 10)
-private def exactPolicy (source candidate : Nat) : Bool := source == candidate
-private def near (source candidate : Nat) : Bool :=
+def read (value : Nat) : Option Nat := if value = 99 then none else some (value / 10)
+def exactPolicy (source candidate : Nat) : Bool := source == candidate
+def near (source candidate : Nat) : Bool :=
   decide (source ≤ candidate + 1 ∧ candidate ≤ source + 1)
-private def cost (value : Nat) : Nat := 100 - value
+def cost (value : Nat) : Nat := 100 - value
 
 theorem three_equal_artifacts_read_once : (shared read 10 10 10).reads = 1 := by decide
 

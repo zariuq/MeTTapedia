@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.LocalStrategyRuns
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyRuns
 
 /-! # Evaluation indexed by the nesting depth of term calls
 
@@ -7,6 +9,9 @@ remaining local word uses the same depth as its parent. This gives
 equational proofs a common induction parameter independent of the number
 of frame-machine steps. A successful answer retains the entire event word.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy.Depth
 variable {T M F E : Type}

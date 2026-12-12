@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixAsks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixModelControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixAsks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixModelControls
 
 /-!
 # Schema counts and shared caller bindings survive unused future scopes
@@ -9,6 +11,8 @@ One schematic physical row still counts once, and a nonbinding check cannot
 instantiate an unbound shared caller. An actual caller binding can change that
 match later. Names-only extension preserves each observation separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

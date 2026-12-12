@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
-import Mettapedia.Languages.OpenTheory.DefinedConnectives
+module
+
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
+public import Mettapedia.Languages.OpenTheory.DefinedConnectives
 
 /-!
 # Natural-deduction rules for the defined connectives
@@ -44,6 +46,9 @@ that HOL Light abstracts (`f` in `CONJ`, `t` in `DISJ1`, `Q` in `EXISTS`)
 become variables chosen fresh for the hypotheses and the terms involved
 (`exists_fresh_var`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

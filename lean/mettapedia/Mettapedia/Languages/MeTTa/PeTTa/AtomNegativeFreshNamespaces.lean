@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AtomFreshNamespaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Disequality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomFreshNamespaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Disequality
 
 /-!
 # Fresh Atom namespaces as morphisms of disequation frames
@@ -9,6 +11,8 @@ entire retained negative frame. It realizes independent assignments in fresh
 namespaces. Preservation holds after every later separating substitution, so
 the construction is a morphism of the existing disequation-frame category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCheckerDAG
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCheckerDAG
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 
 /-!
 # Hash-consed compilation of raw proof trees
@@ -16,6 +18,9 @@ arguments remain visible to the checker.  A compiler defect can only produce
 a DAG rejected by the existing checker; no theorem depends on compiler output
 without rechecking it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceProofDAGCompilation
 
@@ -134,25 +139,25 @@ def renderDAGChunks : List (List DAGNode) → String
 
 /-! ## Executable sharing boundary -/
 
-private def fixturePattern : Pattern := .apply "Fixture" []
+def fixturePattern : Pattern := .apply "Fixture" []
 
-private def fixtureLeaf : RawProof :=
+def fixtureLeaf : RawProof :=
   .node { ruleId := ⟨"fixture-leaf"⟩, arguments := [fixturePattern] } []
 
-private def fixtureDuplicatedTree : RawProof :=
+def fixtureDuplicatedTree : RawProof :=
   .node
     { ruleId := ⟨"fixture-pair"⟩
       arguments := [fixturePattern, fixturePattern] }
     [fixtureLeaf, fixtureLeaf]
 
 /-- Distinct child arguments are not merged merely because their rules agree. -/
-private def fixtureOtherLeaf : RawProof :=
+def fixtureOtherLeaf : RawProof :=
   .node
     { ruleId := ⟨"fixture-leaf"⟩
       arguments := [.apply "Other" []] }
     []
 
-private def fixtureDistinctTree : RawProof :=
+def fixtureDistinctTree : RawProof :=
   .node
     { ruleId := ⟨"fixture-pair"⟩
       arguments := [fixturePattern, .apply "Other" []] }

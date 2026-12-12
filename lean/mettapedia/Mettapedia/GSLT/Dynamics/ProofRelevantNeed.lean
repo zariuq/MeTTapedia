@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.InteractionEvent
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.InteractionEvent
 
 /-!
 # A proof-relevant call-by-need cell protocol
@@ -13,6 +16,8 @@ cached observation, stable faults, retryable faults, and explicit resampling.
 Its events are `Type`-valued evidence and therefore retain occurrence identity
 after endpoint erasure to a GSLT.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ProofRelevantNeed
 
@@ -29,7 +34,8 @@ inductive Outcome
   | value (value : Value)
   | stableFault (fault : StableFault)
   | retryableFault (fault : RetryableFault)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.ProofRelevantNeed.Outcome
 
 /-- The local state of one named suspension cell.  Every live state retains
 the immutable origin needed by non-forcing inspection. -/
@@ -41,7 +47,8 @@ inductive CellState
   | evaluating (origin : Origin)
   | cachedValue (origin : Origin) (value : Value)
   | cachedStableFault (origin : Origin) (fault : StableFault)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.ProofRelevantNeed.CellState
 
 namespace CellState
 
@@ -99,7 +106,8 @@ inductive Event
   | observeStableFault
       (cell : Cell) (origin : Origin) (fault : StableFault)
   | inspectOrigin (cell : Cell) (origin : Origin)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.ProofRelevantNeed.Event
 
 namespace Event
 

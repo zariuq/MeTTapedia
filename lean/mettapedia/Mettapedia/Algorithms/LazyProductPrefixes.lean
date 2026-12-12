@@ -1,6 +1,8 @@
-import Mettapedia.Algorithms.DerivationPrefix
-import Mathlib.Data.List.Pairwise
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Algorithms.DerivationPrefix
+public import Mathlib.Data.List.Pairwise
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Lazy combination of bounded child caches
@@ -13,6 +15,8 @@ at most k rank expansions on a request for k parent candidates.
 Its global prefix theorem is against independent child source predicates.
 The child-cache truncation law supplies the omitted-parent dominance proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

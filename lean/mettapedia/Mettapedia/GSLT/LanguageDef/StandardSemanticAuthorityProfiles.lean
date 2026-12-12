@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRootBuchiAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
-import Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
-import Mettapedia.Logic.PresburgerUniversal
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRootBuchiAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
+public import Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
+public import Mettapedia.Logic.PresburgerUniversal
 
 /-!
 # Two concrete standard-semantic authorities in one dependent family
@@ -17,6 +19,9 @@ that every selected transition is a genuine source step.  The certificate
 scope remembers acceptance of those particular local witnesses; arbitrary
 true source edges do not make invalid supplied witnesses acceptable.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StandardSemanticAuthorityProfiles
 

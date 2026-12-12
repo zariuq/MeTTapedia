@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Prefix
+module
+
+public import Mettapedia.Machines.TIsa.X86Prefix
 
 /-!
 # Byte-read facts for the pinned Sail fetch path
@@ -12,6 +14,9 @@ The model's app-view path uses its 52-bit physical-address convention.
 Linking those indices to native virtual addresses and composing the complete
 instruction-fetch/decode operation remain separate refinement obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -210,7 +215,7 @@ theorem rb_one_missing (state : State) (address : BitVec 48) (access : String)
 
 namespace Controls
 
-private def mapped : State :=
+def mapped : State :=
   ⟨((∅ : Std.ExtDHashMap Register RegisterType).insert .app_view true).insert .rip (0x1000#64),
     (), (∅ : Std.ExtHashMap Nat (BitVec 8)).insert 4096 (0x89#8), (), 0, #[]⟩
 
@@ -228,7 +233,7 @@ theorem wrong_opcode_refused : (Functions.rb 1 (0x1000#64) ":X").run mapped ≠
   have bytes := (EStateM.Result.ok.inj wrong).1
   exact (by decide : (0x89#8) ≠ (0x88#8)) bytes
 
-private def unmapped : State := { mapped with mem := ∅ }
+def unmapped : State := { mapped with mem := ∅ }
 
 theorem missing_opcode : (Functions.rb 1 (0x1000#64) ":X").run unmapped =
     .error (.OutOfMemoryRange 4096) unmapped := by

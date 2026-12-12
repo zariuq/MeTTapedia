@@ -1,8 +1,10 @@
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Init.Data.Vector.OfFn
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Init.Data.Vector.OfFn
 
 /-!
 # Answer tables retain derivations, not just distinct answers
@@ -17,6 +19,8 @@ One table layer stores a count per key, without expanding the product of
 the prerequisite proofs. A separate set computation answers existence.
 Neither computation claims to have detected completion at a finite depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

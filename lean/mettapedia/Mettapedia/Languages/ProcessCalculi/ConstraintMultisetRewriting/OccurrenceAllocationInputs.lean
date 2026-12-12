@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationRenaming
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationRenaming
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
 
 /-!
 # Entry uses survive allocation renaming exactly
@@ -8,6 +10,8 @@ A later use refers to an entry occurrence only if no earlier selection
 created that logical identifier. This statement depends on selections and
 the allocation cursor, not on source values or solver models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

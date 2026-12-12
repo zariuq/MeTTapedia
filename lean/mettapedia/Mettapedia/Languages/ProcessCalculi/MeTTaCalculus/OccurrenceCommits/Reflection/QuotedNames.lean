@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScopeExtrusion
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelCalculus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScopeExtrusion
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelCalculus
 
 /-!
 # Quoted names and fresh names: what a name is, and who can build it
@@ -77,6 +79,9 @@ a delayed quote:
 * **Extrusion on a public channel** (`NameControls.public_send_extrudes`): a process with no rights takes
   a message on a public name carrying a fresh atom and then sends on that atom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

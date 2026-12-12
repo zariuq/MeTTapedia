@@ -1,13 +1,15 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicsFormulaWMBridge
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ConflictLane
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.HyperseedBridge
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.GewirthTrustTriangleExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsTrustTriangleExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblemCaseStudies
-import Mettapedia.Ethics.FOETCore
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicsFormulaWMBridge
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ConflictLane
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.HyperseedBridge
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.GewirthTrustTriangleExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsTrustTriangleExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblemCaseStudies
+public import Mettapedia.Ethics.FOETCore
 
 /-!
 # GodelClaw Ethics WM Grounding
@@ -33,6 +35,9 @@ Architecture:
 This is the intended public interface for a SUMO-light, ontology-respecting
 extraction path.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

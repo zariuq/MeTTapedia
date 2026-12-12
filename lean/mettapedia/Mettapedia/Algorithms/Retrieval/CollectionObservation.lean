@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Collections.Folds
-import Mettapedia.Algorithms.Retrieval.OrderedGroupedFold
+module
+
+public import Mettapedia.Algebra.Collections.Folds
+public import Mettapedia.Algorithms.Retrieval.OrderedGroupedFold
 
 /-!
 # Occurrence observations and indexed lookup
@@ -13,6 +15,8 @@ Keyed lookup retains every matching occurrence. A functional map requires an
 additional uniqueness contract; it is not implied by the use of a hash index.
 Snapshots are values of the observation, not authority to mutate a source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.StagedReflectiveInstances
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.StagedReflectiveInstances
 
 /-!
 # Language change as an indexed admitted operation
@@ -22,6 +24,9 @@ This is a typed extension of the returned fragment, not an implementation
 extracted from it.  In particular, it does not infer a runtime backend,
 scheduler, or dialect calculus from the fragment alone.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.IndexedLanguageChange

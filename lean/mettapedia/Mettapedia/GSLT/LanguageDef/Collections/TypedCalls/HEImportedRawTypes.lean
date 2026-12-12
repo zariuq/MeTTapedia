@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullApplicability
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullApplicability
+
+@[expose] public section
 
 /-!
 # Ordered and witnessed import lookup for HE type queries
@@ -135,3 +139,5 @@ theorem unfinished_local_read_stops (snapshot : Snapshot) (kind : Kind) (demand 
 #print axioms unfinished_local_read_stops
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRawTypes
+
+end

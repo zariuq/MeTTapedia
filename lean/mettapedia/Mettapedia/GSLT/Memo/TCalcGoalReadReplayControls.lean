@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadCertifiedQueryImport
+module
+
+public import Mettapedia.Machines.ReadCertifiedQueryImport
 
 /-!
 # Read receipts for a finite tcalc goal lookup
@@ -8,6 +10,8 @@ native tcalc test. A nonempty candidate list triggers a declaration read.
 An empty candidate list is itself a recorded observation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Memo.TCalcGoalReadReplayControls
@@ -15,21 +19,21 @@ namespace Mettapedia.GSLT.Memo.TCalcGoalReadReplayControls
 open Mettapedia.Machines.ReadOnlyQuery
 open Mettapedia.Machines.ReadCertifiedQueryReuse
 
-private inductive Atom where
+inductive Atom where
   | known | missing | goal | other
   deriving DecidableEq
 
-private structure Rule where
+structure Rule where
   key : Nat
   premise : Atom
   conclusion : Atom
   deriving DecidableEq
 
-private inductive ReadKey where
+inductive ReadKey where
   | candidates | declarations
   deriving DecidableEq
 
-private inductive Value where
+inductive Value where
   | rules (rows : List Rule)
   | facts (available : List Atom)
   deriving DecidableEq

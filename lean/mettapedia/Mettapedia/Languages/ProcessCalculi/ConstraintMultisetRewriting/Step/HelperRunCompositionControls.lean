@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementBlocks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunRebaseControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementBlocks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunRebaseControls
 
 /-! # The native helper consumer of sequential contextual interpretation -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

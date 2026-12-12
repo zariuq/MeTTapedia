@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphWorld
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphWorld
 
 /-!
 # World independence of recursive source inference
@@ -10,6 +12,9 @@ reached matching and normalization operations. Both unavailable and completed
 results retain their distinctions, and nested primitive certificates keep
 their execution order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

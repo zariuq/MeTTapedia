@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetContinuations
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+module
+
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetContinuations
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
 
 /-!
 # Growing observed execution, member and continuation controls
@@ -14,6 +16,9 @@ A shrinking declared atom has no natural membership encoding. These
 controls concern the actual optional set interpretation over the same
 site, with its original small continuation and member fibres.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

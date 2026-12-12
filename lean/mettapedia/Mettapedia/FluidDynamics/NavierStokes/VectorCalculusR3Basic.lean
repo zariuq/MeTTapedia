@@ -1,22 +1,26 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKits
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationFiniteEnergy
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationComponentBridge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKitIff
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKits
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationFiniteEnergy
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationComponentBridge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKitIff
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Vector Calculus R3: Basic
 
 Basic coordinates, concrete Navier-Stokes seed fields, and the concrete curl operator on R^3.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

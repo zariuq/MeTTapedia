@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderRules
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderRules
 
 /-!
 # The base presentation: unfold first, then check without definitions
@@ -14,6 +16,9 @@ other unfolds everything first and checks the result in the definition-free
 theory. The two agree: MM0 derivability with the definitions is MM0
 derivability of the unfolding without them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

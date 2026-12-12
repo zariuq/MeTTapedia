@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadings
 
 /-!
 # Guarded packet rounds preserve the existing hosted answer observation
@@ -13,6 +15,9 @@ Rigid source origins are retained by named histories separately. Atomic own
 bags require their additional independence licence before these serial laws
 apply. Finished status and complete answer bags have separate contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

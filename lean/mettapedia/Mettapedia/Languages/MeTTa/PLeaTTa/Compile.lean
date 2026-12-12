@@ -10,10 +10,15 @@ syntactically (PeTTa's compile-time evaluation-point commitment).
 
 Unsupported forms are loud `Except.error`s: each is a spec gap to close HERE.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Types
-import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaUnification
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Types
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaUnification
+public import Std.Data.String.ToNat
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -214,12 +219,12 @@ def compileBinArity : String → Option Nat
 def partialValue (f : String) (args : List Atom) : Atom :=
   partialC f (chainOf args)
 
-private def chainListC : Atom → Option (List Atom)
+def chainListC : Atom → Option (List Atom)
   | Atom.gnd (.external "Mettapedia.Languages.MeTTa.PLeaTTa.internal" "nil") => some []
   | Atom.expr [Atom.sym "#c", h, t] => (chainListC t).map (h :: ·)
   | _ => none
 
-private def partialValue? (a : Atom) : Option (String × List Atom) :=
+def partialValue? (a : Atom) : Option (String × List Atom) :=
   match partialView? a with
   | some (f, boundList) =>
       (chainListC boundList).map (fun bound => (f, bound))
@@ -376,7 +381,7 @@ def desugarLetStar? : List Atom → Atom → Option Atom
         Atom.expr [Atom.sym "let", pattern, value, nested]
   | _, _ => none
 
-private def specialHead : String → Bool
+def specialHead : String → Bool
   | "quote" | "unquote" | "empty" | "cut" | "if" | "let" | "let*" | "case"
   | "and-then" | "or-else"
   | "collapse" | "once" | "superpose" | "hyperpose" | "unify" | "chain"
@@ -389,7 +394,7 @@ private def specialHead : String → Bool
   | "succeedsPredicate" | "for" | "test" | "trace!" | "cons" | "#+" | "#-" => true
   | _ => false
 
-private def staticDataHead (env : CEnv) : Atom → Bool
+def staticDataHead (env : CEnv) : Atom → Bool
   | Atom.expr (Atom.sym h :: _) =>
       !(env.defined.contains h) && !(env.isBin h) && !specialHead h
   | _ => false

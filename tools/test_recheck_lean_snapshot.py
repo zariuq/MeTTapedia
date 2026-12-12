@@ -1,4 +1,6 @@
+from contextlib import contextmanager, redirect_stderr
 from hashlib import sha256
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -8,9 +10,13 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from freeze_lean_imports import import_graph, literal_elaboration_inputs, stamp
-from recheck_lean_snapshot import (equivalent_reference_imports, hold_reference_imports,
-                                   plan, plan_unchanged_sources, recheck as check_snapshot,
+from freeze_lean_imports import (compiled_export_interfaces, export_forwarder_fingerprints,
+                                 import_graph, import_only_fingerprints, literal_elaboration_inputs,
+                                 main as capture_snapshot, repair_source_inputs, stamp)
+from lean_lake_trace import (_lake_target_outputs, fresh_module_dependencies, fresh_olean_paths,
+                             lake_dependency_statuses)
+from recheck_lean_snapshot import (check_streamed_header, equivalent_reference_imports, hold_reference_imports,
+                                   load_reader_checkpoint, plan, plan_unchanged_sources, recheck as check_snapshot,
                                    seal_displaced_reference_imports)
 
 
@@ -18,6 +24,399 @@ TOOLS = Path(__file__).resolve().parent
 
 
 class SnapshotRecheckTest(unittest.TestCase):
+    def test_reader_checkpoint_verifies_all_artifact_facets(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            objects = root / "objects"
+            objects.mkdir()
+            artifact = objects / "Reader.olean"
+            artifact.write_bytes(b"checked product")
+            capture = json.dumps({"source_only_modules": ["Reader"]}).encode()
+            capture_hash = sha256(capture).hexdigest()
+            receipt = json.dumps({"snapshotSha256": capture_hash, "providers": {},
+                                  "readerStatus": {"Reader": {"status": "passed"}}}).encode()
+            (root / "manifest.json").write_bytes(capture)
+            (root / "result.json").write_bytes(receipt)
+            (root / "verified.json").write_text(json.dumps({
+                "manifestSha256": capture_hash, "receiptSha256": sha256(receipt).hexdigest(),
+                "parts": {"Reader": {artifact.name: sha256(artifact.read_bytes()).hexdigest()}},
+            }))
+            self.assertEqual(load_reader_checkpoint(root)[2], {"Reader": artifact})
+            extra = artifact.with_suffix(".ir")
+            extra.write_bytes(b"unexpected runtime artifact")
+            with self.assertRaisesRegex(ValueError, "facets differ"):
+                load_reader_checkpoint(root)
+            extra.unlink()
+            artifact.write_bytes(b"modified product")
+            with self.assertRaisesRegex(ValueError, "artifact changed"):
+                load_reader_checkpoint(root)
+
+    def test_import_only_gate_distinguishes_comments_commands_and_source_changes(self):
+        with TemporaryDirectory() as work:
+            path = Path(work) / "Aggregate.lean"
+            original = b"module\npublic import Init\n/-! Notes /- nested -/ -/\n-- end\n"
+            path.write_bytes(original)
+            self.assertEqual(import_only_fingerprints([path]), {path: sha256(original).hexdigest()})
+            path.write_bytes(original + b"example : True := trivial\n")
+            with self.assertRaisesRegex(ValueError, "commands after the import header"):
+                import_only_fingerprints([path])
+            other = path.with_name("OtherAggregate.lean")
+            other.write_bytes(original)
+            self.assertEqual(import_only_fingerprints([path, other], require_all=False),
+                             {other: sha256(original).hexdigest()})
+            path.write_bytes(original)
+
+            def changed(_):
+                path.write_bytes(original + b"example : True := trivial\n")
+                return "[0]"
+
+            with patch("freeze_lean_imports.run_text", side_effect=changed):
+                with self.assertRaisesRegex(ValueError, "source changed during aggregate classification"):
+                    import_only_fingerprints([path], require_all=False)
+
+    def test_export_forwarder_gate_detects_alias_changes_and_stale_artifacts(self):
+        toolchain = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip())
+        lean, lake = toolchain / "bin/lean", toolchain / "bin/lake"
+        with TemporaryDirectory() as work, patch.dict(os.environ, {"LEAN_PATH": ""}):
+            root = Path(work)
+            (root / "lakefile.toml").write_text('name = "exports"\n[[lean_lib]]\nname = "Forwarder"\n')
+            source = root / "Forwarder.lean"
+            obj = root / ".lake/build/lib/lean/Forwarder.olean"
+            program = "import Init\n/-! Fixture. -/\nnamespace Forwarded\nexport Nat ({})\nend Forwarded\n"
+            source.write_text(program.format("succ"))
+            expected_source_hash = sha256(source.read_bytes()).hexdigest()
+            self.assertEqual(export_forwarder_fingerprints([source], lean), {source: expected_source_hash})
+            subprocess.check_output([lake, "build", "Forwarder"], cwd=root, stderr=subprocess.STDOUT)
+            old = compiled_export_interfaces({source: obj}, lean)[source]["aliases"]
+            self.assertEqual(old, [[{"str": [{"str": [None, "Forwarded"]}, "succ"]},
+                                    {"str": [{"str": [None, "Nat"]}, "succ"]}]])
+            source.write_text(program.format("zero"))
+            with self.assertRaisesRegex(ValueError, "no matching Lake source input"):
+                compiled_export_interfaces({source: obj}, lean)
+            subprocess.check_output([lake, "build", "Forwarder"], cwd=root, stderr=subprocess.STDOUT)
+            self.assertNotEqual(compiled_export_interfaces({source: obj}, lean)[source]["aliases"], old)
+            source.write_text(program.format("zero") + "theorem extra : True := trivial\n")
+            with self.assertRaisesRegex(ValueError, "outside the export-forwarder scope"):
+                export_forwarder_fingerprints([source], lean)
+            other = root / "Other.lean"
+            other.write_text(program.format("zero"))
+            self.assertEqual(export_forwarder_fingerprints([source, other], lean, require_all=False),
+                             {other: sha256(other.read_bytes()).hexdigest()})
+
+    def test_batch_freshness_retains_siblings_of_a_stale_target(self):
+        with TemporaryDirectory() as work, patch.dict(os.environ, {"LEAN_PATH": ""}):
+            root = Path(work)
+            (root / "lean-toolchain").write_bytes((TOOLS.parent / "lean/mettapedia/lean-toolchain").read_bytes())
+            (root / "lakefile.toml").write_text('name = "batch"\n[[lean_lib]]\nname = "Fixture"\n')
+            package = root / "Fixture"
+            package.mkdir()
+            names = ["Fixture.A", "Fixture.B", "Fixture.C"]
+            for character in "ABC":
+                (package / f"{character}.lean").write_text(f"def value{character} : Nat := 1\n")
+            subprocess.check_output(["lake", "build", *[f"+{name}:olean" for name in names]],
+                                    cwd=root, stderr=subprocess.STDOUT)
+            expected = {name: root / ".lake/build/lib/lean/Fixture" / f"{name[-1]}.olean" for name in names}
+            self.assertEqual(fresh_olean_paths(root, names), expected)
+            (package / "B.lean").write_text("def valueB : Nat := 2\n")
+            selected = [names[0], "Fixture.Missing", names[1], names[2]]
+            self.assertEqual(fresh_olean_paths(root, selected), {name: expected[name] for name in names[::2]})
+            prefix = Path(subprocess.check_output(["lean", "--print-prefix"], cwd=root, text=True).strip())
+            if (prefix / "lib/lean/libLake_shared.so").is_file():
+                outputs = _lake_target_outputs(root, selected, "olean")
+                self.assertIsNotNone(outputs)
+                self.assertEqual([(root / json.loads(value)).resolve() if value is not None else None
+                                  for value in outputs], [expected[names[0]], None, None, expected[names[2]]])
+
+    def test_dependency_freshness_allows_unbuilt_readers_and_checks_changed_imports(self):
+        with TemporaryDirectory() as work, patch.dict(os.environ, {"LEAN_PATH": ""}):
+            root = Path(work)
+            (root / "lean-toolchain").write_bytes((TOOLS.parent / "lean/mettapedia/lean-toolchain").read_bytes())
+            (root / "lakefile.toml").write_text('name = "inputs"\n[[lean_lib]]\nname = "Fixture"\n')
+            package = root / "Fixture"
+            package.mkdir()
+            provider = package / "Provider.lean"
+            reader = package / "Reader.lean"
+            provider.write_text("module\npublic def value : Nat := 1\n")
+            reader.write_text("module\nimport Fixture.Provider\ndef copy : Nat := value\n")
+            name = "Fixture.Reader"
+            subprocess.check_output(["lake", "build", "+Fixture.Provider:olean"],
+                                    cwd=root, stderr=subprocess.STDOUT)
+            self.assertEqual(fresh_olean_paths(root, [name]), {})
+            self.assertEqual(fresh_module_dependencies(root, [name]), {name})
+            self.assertFalse((root / ".lake/build/lib/lean/Fixture/Reader.olean").exists())
+            provider.write_text("module\npublic def value : Nat := 2\n")
+            sibling = "Fixture.Sibling"
+            (package / "Sibling.lean").write_text("module\nexample : True := trivial\n")
+            self.assertEqual(fresh_module_dependencies(root, [name, sibling]), {sibling})
+            prefix = Path(subprocess.check_output(["lean", "--print-prefix"], cwd=root, text=True).strip())
+            if (prefix / "lib/lean/libLake_shared.so").is_file():
+                self.assertEqual(lake_dependency_statuses(root, [name, sibling]), [False, True])
+
+            provider.write_text("module\npublic meta def value : Nat := 7\n")
+            reader.write_text("module\nmeta import Fixture.Provider\n#eval value\n")
+            subprocess.check_output(["lake", "build", "+Fixture.Provider:leanArts"],
+                                    cwd=root, stderr=subprocess.STDOUT)
+            self.assertEqual(fresh_module_dependencies(root, [name]), {name})
+            (root / ".lake/build/lib/lean/Fixture/Provider.ir").unlink()
+            self.assertEqual(fresh_module_dependencies(root, [name]), set())
+
+    def test_launcher_refusal_preserves_completed_checks_and_stops_queue(self):
+        lean = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "bin/lean"
+        with TemporaryDirectory() as temporary, patch.dict(os.environ, {"LEAN_PATH": ""}):
+            root = Path(temporary)
+            names = ("Completed", "Refused", "Waiting")
+            paths = [root / f"{name}.lean" for name in names]
+            for path in paths:
+                path.write_text("example : 1 = 1 := rfl\n")
+            snapshot, out = root / "snapshot", root / "replay"
+            self.assertEqual(capture_snapshot([
+                str(snapshot), *map(str, paths), "--lean", str(lean), "--source-root", str(root),
+                "--reference-sources", "--reference-imports"]), 0)
+            attempted = []
+
+            def refuse(command, **options):
+                name = Path(command[command.index("-o") + 1]).stem
+                attempted.append(name)
+                if name == "Refused":
+                    return subprocess.CompletedProcess(command, 75)
+                return subprocess.run(command, **options)
+
+            self.assertEqual(check_snapshot(snapshot, out, set(names), None, measure=True,
+                                            run_command=refuse, stop_on_returncode=(75,)), 75)
+            self.assertEqual(attempted, ["Completed", "Refused"])
+            receipt = json.loads((out / "receipt.json").read_bytes())
+            self.assertEqual(receipt["stopped"], {"module": "Refused", "returncode": 75})
+            self.assertEqual({name: row["status"] for name, row in receipt["results"].items()},
+                             dict(zip(names, ("passed", "stopped", "not_run"))))
+
+    def test_source_change_after_compilation_keeps_independent_snapshot_results(self):
+        lean = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "bin/lean"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            provider, reader, other = (root / f"{n}.lean" for n in ("Provider", "Reader", "Other"))
+            provider.write_text("def witness : Nat := 7\n")
+            reader.write_text("import Provider\nexample : witness = 7 := rfl\n")
+            other.write_text("example : (3 : Nat) + 4 = 7 := rfl\n")
+            snapshot, out = root / "snapshot", root / "replay"
+            names = {"Provider", "Reader", "Other"}
+            with patch.dict(os.environ, {"LEAN_PATH": ""}):
+                self.assertEqual(capture_snapshot([
+                    str(snapshot), *map(str, (provider, reader, other)), "--lean", str(lean),
+                    "--source-root", str(root), "--repair-source-closure", "--reference-sources",
+                    "--reference-imports"]), 0)
+                run = subprocess.run
+                limits = {"Provider": 1700, "Reader": 1800, "Other": 1900}
+                used_limits = {}
+
+                def edit_after_reader(args, **kwargs):
+                    if "-o" in args:
+                        module = Path(args[args.index("-o") + 1]).stem
+                        used_limits[module] = int(args[args.index("-M") + 1])
+                    result = run(args, **kwargs)
+                    if reader in args and "-o" in args and result.returncode == 0:
+                        provider.write_text("def witness : Nat := 8\n")
+                    return result
+
+                with patch("recheck_lean_snapshot.subprocess.run", side_effect=edit_after_reader):
+                    with self.assertRaisesRegex(ValueError, "referenced source changed during replay: Provider"):
+                        check_snapshot(snapshot, out, names, limits.__getitem__, project_imports=True)
+            self.assertEqual(used_limits, limits)
+            self.assertFalse((out / "receipt.json").exists())
+            partial = json.loads((out / "partial-receipt.json").read_bytes())
+            self.assertEqual(partial["changed_referenced_sources"], ["Provider"])
+            self.assertEqual(partial["results"]["Other"]["status"], "passed")
+            for name in ("Provider", "Reader"):
+                self.assertEqual(partial["results"][name]["status"], "invalidated")
+                self.assertEqual(partial["results"][name]["observed_status"], "passed")
+
+    def test_source_edit_before_dispatch_skips_its_reader_branch(self):
+        lean = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "bin/lean"
+        with TemporaryDirectory() as temporary, patch.dict(os.environ, {"LEAN_PATH": ""}):
+            root = Path(temporary)
+            provider, reader, consumer, other = (root / f"{n}.lean" for n in
+                                                  ("Provider", "Reader", "Consumer", "Other"))
+            provider.write_text("def witness : Nat := 7\n")
+            reader.write_text("import Provider\ndef copy : Nat := witness\n")
+            consumer.write_text("import Reader\nexample : copy = 7 := rfl\n")
+            other.write_text("example : (3 : Nat) + 4 = 7 := rfl\n")
+            snapshot, out = root / "snapshot", root / "replay"
+            paths = [provider, reader, consumer, other]
+            self.assertEqual(capture_snapshot([
+                str(snapshot), *map(str, paths), "--lean", str(lean), "--source-root", str(root),
+                "--repair-source-closure", "--reference-sources", "--reference-imports"]), 0)
+            attempted = set()
+
+            def edit_reader_after_provider(command, **options):
+                name = Path(command[command.index("-o") + 1]).stem
+                attempted.add(name)
+                result = subprocess.run(command, **options)
+                if name == "Provider" and result.returncode == 0:
+                    reader.write_text("import NewProvider\ndef copy : Nat := witness\n")
+                return result
+
+            with self.assertRaisesRegex(ValueError, "referenced source changed during replay: Reader"):
+                check_snapshot(snapshot, out, {path.stem for path in paths}, None,
+                               project_imports=True, run_command=edit_reader_after_provider)
+            self.assertEqual(attempted, {"Provider", "Other"})
+            receipt = json.loads((out / "partial-receipt.json").read_bytes())
+            self.assertEqual(receipt["changed_referenced_sources"], ["Reader"])
+            self.assertEqual(receipt["results"]["Reader"]["observed_status"], "not_run")
+            self.assertEqual(receipt["results"]["Consumer"]["observed_status"], "blocked")
+            self.assertEqual(receipt["results"]["Other"]["status"], "passed")
+
+    def test_streamed_reexport_edit_binds_the_exact_header_position(self):
+        lean = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "bin/lean"
+        with TemporaryDirectory() as tmp:
+            src = Path(tmp) / "Reader.lean"
+            original = "module\nprelude\npublic import A\npublic meta import A\n"
+            src.write_text(original)
+            header, = json.loads(subprocess.check_output([lean, "--deps-json", src]))["imports"]
+
+            def edit(text, positions):
+                return check_streamed_header(lean, "Reader", src, text.encode(), header,
+                                             os.environ, private_positions=positions)["result"]["imports"]
+
+            candidate = original.replace("public meta", "meta")
+            self.assertEqual([(edge["isExported"], edge["isMeta"]) for edge in edit(candidate, [1])],
+                             [(True, False), (False, True)])
+            for bad in [original.replace("public import", "import"), candidate.replace("meta ", ""),
+                        candidate.replace("meta import A", "meta import B")]:
+                with self.assertRaisesRegex(ValueError, "changed its import header"):
+                    edit(bad, [1])
+            with self.assertRaisesRegex(ValueError, "no public import at position"):
+                edit(candidate, [1, 1])
+
+    def test_repair_rechecks_intermediate_on_missing_quoted_provider(self):
+        lean = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "bin/lean"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Graph").mkdir()
+            objects = root / "lib"
+            (objects / "Graph").mkdir(parents=True)
+            provider = root / "Graph/Public.Token.lean"
+            bridge = root / "Graph/Bridge.lean"
+            reader = root / "Graph/Reader.lean"
+            provider.write_text("module\n@[expose] public def value := 1\n")
+            bridge.write_text("module\npublic import Graph.«Public.Token»\n@[expose] public def result := value + 1\n")
+            reader.write_text("module\nimport Graph.Bridge\nexample : result = 4 := rfl\n")
+            with patch.dict(os.environ, {"LEAN_PATH": str(objects)}):
+                for src in (provider, bridge):
+                    obj = objects / src.relative_to(root).with_suffix(".olean")
+                    subprocess.run([lean, "--root", root, "-o", obj, src], check=True)
+                (objects / "Graph/Public.Token.olean").unlink()
+                provider.write_text("module\n@[expose] public def value := 3\n")
+                options = [str(reader), "--lean", str(lean), "--source-root", str(root),
+                           "--reference-sources", "--reference-imports", "--repair-source-closure"]
+                snapshot = root / "captured"
+                self.assertEqual(capture_snapshot([str(snapshot), *options]), 0)
+                manifest = json.loads((snapshot / "snapshot.json").read_bytes())
+                names = {"Graph.Reader", "Graph.Bridge", "Graph.«Public.Token»"}
+                self.assertEqual(set(manifest["source_only_modules"]), names)
+                self.assertEqual(check_snapshot(snapshot, root / "checked", names, 1800, project_imports=True), 0)
+                provider.unlink()
+                with redirect_stderr(StringIO()) as errors:
+                    self.assertEqual(capture_snapshot([str(root / "absent"), *options]), 1)
+                self.assertIn("Graph.«Public.Token» in the supplied source root", errors.getvalue())
+                self.assertFalse((root / "absent").exists())
+
+    def test_repair_rejects_an_override_that_disappears_during_capture(self):
+        observed = {"modules": [], "missing": ["Provider"]}
+        with patch("freeze_lean_imports.read_import_graph", return_value=observed):
+            with self.assertRaisesRegex(ValueError, "unavailable compiled inputs: Provider"):
+                repair_source_inputs("lean", TOOLS / "lean_import_graph.lean",
+                                     {"Reader": Path("Reader.lean")}, Path("."), {},
+                                     object_overrides={"Provider": Path("Provider.olean")})
+
+    def test_source_repair_can_cross_package_roots_and_refuses_duplicate_providers(self):
+        lean = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "bin/lean"
+        with TemporaryDirectory() as work, patch.dict(os.environ, {"LEAN_PATH": ""}):
+            root = Path(work)
+            primary, dependency = root / "primary", root / "dependency"
+            reader = primary / "Client/Reader.lean"
+            provider = dependency / "Owned/Provider.lean"
+            reader.parent.mkdir(parents=True)
+            provider.parent.mkdir(parents=True)
+            reader.write_text("import Owned.Provider\nexample : witness = 7 := rfl\n")
+            provider.write_text("def witness : Nat := 7\n")
+            options = [str(reader), "--lean", str(lean), "--source-root", str(primary),
+                       "--additional-source-root", str(dependency), "--workspace-root", str(root),
+                       "--reference-sources", "--reference-imports", "--repair-source-closure"]
+            snapshot = root / "snapshot"
+            self.assertEqual(capture_snapshot([str(snapshot), *options]), 0)
+            manifest = json.loads((snapshot / "snapshot.json").read_bytes())
+            captured = {row["module"]: row["reference"]["root"] for row in manifest["sources"]}
+            self.assertEqual(captured, {"Client.Reader": str(primary), "Owned.Provider": str(dependency)})
+            self.assertEqual(check_snapshot(snapshot, root / "replay", set(captured), 1800,
+                                            project_imports=True), 0)
+            duplicate = primary / "Owned/Provider.lean"
+            duplicate.parent.mkdir()
+            duplicate.write_text(provider.read_text())
+            with redirect_stderr(StringIO()) as errors:
+                self.assertEqual(capture_snapshot([str(root / "ambiguous"), *options]), 1)
+            self.assertIn("multiple source providers for Owned.Provider", errors.getvalue())
+            self.assertFalse((root / "ambiguous").exists())
+
+    def test_capture_guard_refuses_before_copying_lean_source(self):
+        prefix = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip())
+        with TemporaryDirectory(prefix="lean-snapshot-guard-") as directory:
+            root = Path(directory)
+            source = root / "Provider.lean"
+            source.write_text("def witness : Nat := 7\n")
+            output = root / "captured"
+
+            @contextmanager
+            def refuse(data):
+                self.assertEqual(data, source.read_bytes())
+                self.assertFalse(any(output.glob("sources/**/*.lean")))
+                if data:
+                    raise ValueError("source copy denied")
+                yield
+
+            with redirect_stderr(StringIO()) as errors, patch.dict(os.environ, {"LEAN_PATH": ""}):
+                status = capture_snapshot([str(output), str(source), "--lean", str(prefix / "bin/lean"),
+                                           "--source-root", str(root), "--reference-imports"],
+                                          guard_source_copy=refuse)
+            self.assertEqual(status, 1)
+            self.assertIn("source copy denied", errors.getvalue())
+            self.assertFalse(any(output.glob("sources/**/*.lean")))
+
+    def test_repair_rechecks_intermediate_on_replaced_compiled_import(self):
+        lean = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "bin/lean"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            alternate = root / "alternate"
+            alternate.mkdir()
+            provider = root / "Provider.lean"
+            bridge = root / "Bridge.lean"
+            reader = root / "Reader.lean"
+            replacement = alternate / "Provider.lean"
+            provider.write_text("module\n@[expose] public def payload : Nat := 1\n")
+            bridge.write_text("module\npublic import Provider\npublic theorem accepted : payload = 1 := rfl\n")
+            reader.write_text("module\nimport Bridge\nexample : payload = 1 := accepted\n")
+            replacement.write_text("module\n@[expose] public def payload : Nat := 3\n")
+            replacement_object = replacement.with_suffix(".olean")
+            with patch.dict(os.environ, {"LEAN_PATH": str(root)}):
+                for source in (provider, bridge, replacement):
+                    subprocess.run([lean, "--root", source.parent, "-o", source.with_suffix(".olean"), source],
+                                   check=True)
+                options = [str(reader), "--lean", str(lean), "--source-root", str(root),
+                           "--reference-sources", "--reference-imports", "--repair-source-closure"]
+                for label, obj, expected in (("matching", provider.with_suffix(".olean"), 0),
+                                             ("replaced", replacement_object, 1)):
+                    with self.subTest(label=label):
+                        snapshot = root / f"snapshot-{label}"
+                        checked = root / f"checked-{label}"
+                        self.assertEqual(capture_snapshot([
+                            str(snapshot), *options, "--object-override", "Provider", str(obj),
+                        ]), 0)
+                        manifest = json.loads((snapshot / "snapshot.json").read_bytes())
+                        self.assertEqual(set(manifest["source_only_modules"]), {"Bridge", "Reader"})
+                        self.assertEqual(check_snapshot(snapshot, checked, {"Bridge", "Reader"},
+                                                        1800, project_imports=True), expected)
+                        results = json.loads((checked / "receipt.json").read_bytes())["results"]
+                        self.assertEqual(results["Bridge"]["status"], "failed" if expected else "passed")
+                        self.assertEqual(results["Reader"]["status"], "blocked" if expected else "passed")
+
     def test_plan_keeps_independent_sources_when_a_live_branch_changes(self):
         with TemporaryDirectory(prefix="lean-source-freshness-") as temporary:
             root = Path(temporary)
@@ -65,6 +464,7 @@ class SnapshotRecheckTest(unittest.TestCase):
                 "lean": sys.executable,
                 "reference_imports": {"lean_identity": stamp(Path(sys.executable))},
                 "files": [{"path": live.name, "root": str(root), "identity": baseline_identity}],
+                "source_only_modules": [],
             }
             captured = json.dumps(manifest).encode()
             replacement = root / "replacement.olean"
@@ -80,8 +480,19 @@ class SnapshotRecheckTest(unittest.TestCase):
             matches = equivalent_reference_imports(captured, {live}, seal)
             self.assertEqual(matches, {live: {"from": list(baseline_identity), "to": list(stamp(live)),
                                               "sha256": sha256(data).hexdigest()}})
-            rebound = json.loads(captured)
-            rebound["files"][0]["identity"] = matches[live]["to"]
+            checkpoint = root / "checkpoint"
+            (checkpoint / "objects").mkdir(parents=True)
+            (checkpoint / "manifest.json").write_bytes(captured)
+            capture_digest = sha256(captured).hexdigest()
+            receipt = json.dumps({"snapshotSha256": capture_digest, "providers": {},
+                                  "readerStatus": {}, "displacedImportSeal": seal}).encode()
+            (checkpoint / "result.json").write_bytes(receipt)
+            (checkpoint / "verified.json").write_text(json.dumps({
+                "manifestSha256": capture_digest, "receiptSha256": sha256(receipt).hexdigest(),
+                "parts": {},
+            }))
+            rebound, _, _ = load_reader_checkpoint(checkpoint)
+            self.assertEqual(rebound["files"][0]["identity"], matches[live]["to"])
             with hold_reference_imports(rebound) as retained:
                 self.assertEqual(retained[live].read_bytes(), data)
             with self.assertRaisesRegex(ValueError, "different snapshot"):
@@ -90,6 +501,8 @@ class SnapshotRecheckTest(unittest.TestCase):
             self.assertEqual(len(changed), len(data))
             live.write_bytes(changed)
             self.assertEqual(equivalent_reference_imports(captured, {live}, seal), {})
+            displaced, _, _ = load_reader_checkpoint(checkpoint)
+            self.assertEqual(displaced["files"][0]["identity"], list(baseline_identity))
             live.unlink()
             self.assertEqual(equivalent_reference_imports(captured, {live}, seal), {})
 
@@ -365,6 +778,44 @@ class SnapshotRecheckTest(unittest.TestCase):
             self.assertEqual([(row["name"], row["object"]) for row in unchanged],
                              [("Batch.A", str(base / "Batch/A.olean"))])
 
+            with patch.dict(os.environ, {"LEAN_PATH": str(base)}):
+                for referenced in (False, True):
+                    with self.subTest(referenced=referenced):
+                        snapshot = root / f"capture-{referenced}"
+                        args = [str(snapshot), str(consumer), "--source-root", str(root), "--lean", str(lean),
+                                "--from-source", "Consumer", "--object-override", "Batch.A",
+                                str(alternate / "Batch/A.olean")]
+                        if referenced:
+                            args.extend(["--reference-imports", "--reference-sources"])
+                        self.assertEqual(capture_snapshot(args), 0)
+                        manifest = json.loads((snapshot / "snapshot.json").read_bytes())
+                        self.assertEqual(manifest["modules"], result)
+                        self.assertEqual(check_snapshot(snapshot, root / f"replayed-{referenced}",
+                                                        {"Consumer"}, 1800, project_imports=referenced), 0)
+
+    def test_compiled_header_keeps_escaped_name_components_and_repeated_occurrences(self):
+        prefix = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip())
+        lean = prefix/"bin/lean"
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            directory = root/"Batch"
+            directory.mkdir()
+            env = {**os.environ, "LEAN_PATH": str(root), "LEAN_SYSROOT": str(prefix)}
+            leaf = directory/"空.色.lean"
+            leaf.write_text("module\nprelude\n")
+            middle = directory/"Middle.lean"
+            middle.write_text("module\nprelude\npublic import Batch.«空.色»\nmeta import Batch.«空.色»\n")
+            for f in [leaf, middle]:
+                subprocess.run([lean, "--root", root, "-o", f.with_suffix(".olean"), f], check=True,
+                               env=env, capture_output=True)
+            reader = root/"Top.lean"
+            reader.write_text("module\nprelude\nimport Batch.Middle\n")
+            graph = {r["name"]: r for r in import_graph(lean, TOOLS/"lean_import_graph.lean", [reader], env)}
+            self.assertEqual(graph["Batch.«空.色»"]["object"], str(leaf.with_suffix(".olean")))
+            edges = graph["Batch.Middle"]["importEdges"]
+            self.assertEqual([(r["module"], r["order"], r["isExported"], r["isMeta"]) for r in edges],
+                             [("Batch.«空.色»", 0, True, False), ("Batch.«空.色»", 1, False, True)])
+
     def test_elaboration_input_keeps_relative_path_and_original_bytes(self):
         prefix = subprocess.check_output(["lean", "--print-prefix"], text=True).strip()
         env = {**os.environ, "PATH": str(Path(prefix) / "bin") + os.pathsep + os.environ["PATH"],
@@ -473,21 +924,43 @@ class SnapshotRecheckTest(unittest.TestCase):
             output = root / "checked"
             native_run = subprocess.run
             observed = []
+            guarded = []
+
+            @contextmanager
+            def note_source_copy(payload):
+                self.assertEqual(list(snapshot.glob("sources/**/*.lean")), [])
+                guarded.append(payload)
+                yield
 
             def check_reader_copy(command, *args, **kwargs):
                 if "--root" in command and "-o" in command:
                     live = list(snapshot.glob("sources/**/*.lean"))
-                    self.assertEqual(live, [Path(command[-2])])
+                    supplied = [Path(arg) for arg in command if os.fspath(arg).endswith(".lean")]
+                    self.assertEqual(live, supplied)
                     observed.append(live[0].stem)
                 return native_run(command, *args, **kwargs)
 
             with patch("recheck_lean_snapshot.subprocess.run", side_effect=check_reader_copy):
-                self.assertEqual(check_snapshot(snapshot, output, {"Reader", "Failing"}, None, jobs=2), 1)
+                status = check_snapshot(snapshot, output, {"Reader", "Failing"}, None, jobs=2,
+                                        guard_source_copy=note_source_copy)
+                self.assertEqual(status, 1)
             self.assertCountEqual(observed, ["Reader", "Failing"])
+            self.assertCountEqual(guarded, [reader.read_bytes(), failing.read_bytes()])
             receipts = json.loads((output / "receipt.json").read_text())["results"]
             self.assertEqual(receipts["Reader"]["status"], "passed")
             self.assertEqual(receipts["Failing"]["status"], "failed")
             self.assertEqual(list(snapshot.glob("sources/**/*.lean")), [])
+
+            revised = root / "revised"
+            self.assertEqual(check_snapshot(snapshot, revised, {"Failing"}, None,
+                                            source_overrides={"Failing": text.encode()}), 0)
+            receipt = json.loads((revised / "receipt.json").read_text())
+            self.assertEqual(receipt["streamed_source_sha256"], {"Failing": sha256(text.encode()).hexdigest()})
+            self.assertEqual(failing.read_text(), text.replace('"original"', '"different"'))
+            self.assertEqual(list(snapshot.glob("sources/**/*.lean")), [])
+            with self.assertRaisesRegex(ValueError, "variant changed its elaboration file requests"):
+                check_snapshot(snapshot, root / "different-input", {"Failing"}, None,
+                               source_overrides={"Failing": text.replace("data.txt", "other.txt").encode()})
 
             interrupted = snapshot / "sources/project/Reader.lean"
             interrupted.write_text(text)
@@ -520,8 +993,17 @@ class SnapshotRecheckTest(unittest.TestCase):
             modules = {"Provider", "Reader"}
             revised = b"def value : Nat := 2\n"
             output = root / "checked"
-            status = check_snapshot(snapshot, output, modules, None, measure=True,
-                                    source_overrides={"Provider": revised})
+            run_command = subprocess.run
+
+            def observe_streamed_source(command, **kwargs):
+                if "--stdin" in command and "-o" in command:
+                    self.assertNotIn("input", kwargs)
+                    self.assertEqual(os.pread(kwargs["stdin"].fileno(), len(revised) + 1, 0), revised)
+                return run_command(command, **kwargs)
+
+            with patch("recheck_lean_snapshot.subprocess.run", side_effect=observe_streamed_source):
+                status = check_snapshot(snapshot, output, modules, None, measure=True,
+                                        source_overrides={"Provider": revised})
             receipt = json.loads((output / "receipt.json").read_text())
             self.assertEqual(status, 0, receipt["results"])
             self.assertEqual(receipt["streamed_source_sha256"], {"Provider": sha256(revised).hexdigest()})
@@ -559,8 +1041,14 @@ class SnapshotRecheckTest(unittest.TestCase):
                            cwd=root, env=env, check=True, capture_output=True)
             manifest_path = snapshot / "snapshot.json"
             manifest = json.loads(manifest_path.read_text())
+            baseline = {"Reader": original.encode()}
+            self.assertEqual(check_snapshot(snapshot, root / "baseline", modules, None,
+                                            source_overrides=baseline, project_imports=True), 0)
             manifest["streamed_source_import_additions"] = {"Reader": ["Provider"]}
             manifest_path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, "streamed source changed its import header: Reader"):
+                check_snapshot(snapshot, root / "baseline-with-proposal-policy", modules, None,
+                               source_overrides=baseline)
             conclusion = "theorem recorded : baseValue + otherValue = supplied := rfl\n"
             revised = ("import Provider\n" + header + conclusion).encode()
             overrides = {"Reader": revised}
@@ -674,6 +1162,34 @@ class SnapshotRecheckTest(unittest.TestCase):
                               root / "pinned.metta", root / "commands.metta", root / "chunks.metta",
                               root / "lines.metta", root / "parser.abi", root / "grammar.bin"])
 
+    def test_module_tree_inputs_follow_using_roots_and_refuse_ambiguity(self):
+        with TemporaryDirectory(prefix="lean-tree-roots-") as temporary:
+            root = Path(temporary)
+            first, second = root / "first", root / "second"
+            first.mkdir()
+            second.mkdir()
+            parent = root / "Root.module"
+            parent.write_text('import "Child.module" as child\nModule Root {}\n')
+            child, grandchild = first / "Child.module", second / "Leaf.module"
+            child.write_text('import "Leaf.module" as leaf\nModule Child {}\n')
+            grandchild.write_text('Module Leaf {}\n')
+            source = root / "Reader.lean"
+            source.write_text('#module_tree "Root.module" /- comment -/ as A.«Tree Alias»\n'
+                              '  using ["first", -- fallback\n "second"]\n')
+            self.assertEqual(list(literal_elaboration_inputs(source, root)),
+                             [parent, child, grandchild])
+            same = second / "Child.module"
+            same.symlink_to(child)
+            self.assertEqual(list(literal_elaboration_inputs(source, root)),
+                             [parent, child, grandchild, same])
+            same.unlink()
+            same.write_text('Module Other {}\n')
+            with self.assertRaisesRegex(ValueError, "ambiguous module import.*Child.module"):
+                list(literal_elaboration_inputs(source, root))
+            local = root / "Child.module"
+            local.write_text('Module Local {}\n')
+            self.assertEqual(list(literal_elaboration_inputs(source, root)), [parent, local])
+
     def test_rebuilt_chain_uses_frozen_siblings_and_blocks_dependents(self):
         prefix = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip())
         lean = prefix / "bin" / "lean"
@@ -786,8 +1302,14 @@ class SnapshotRecheckTest(unittest.TestCase):
             run_command = subprocess.run
 
             def observe_setup(command, *args, **kwargs):
-                if "--setup=/dev/stdin" in command:
-                    setup = json.loads(kwargs["input"])
+                if "-o" in command:
+                    option, = (arg for arg in command if isinstance(arg, str) and arg.startswith("--setup="))
+                    settings = Path(option.removeprefix("--setup="))
+                    self.assertTrue(settings.is_file())
+                    if settings.parent == Path("/proc/self/fd"):
+                        self.assertIn(int(settings.name), kwargs["pass_fds"])
+                    self.assertNotIn("input", kwargs)
+                    setup = json.loads(settings.read_bytes())
                     supplied[setup["name"]] = set(setup["importArts"])
                 return run_command(command, *args, **kwargs)
 
@@ -808,9 +1330,11 @@ class SnapshotRecheckTest(unittest.TestCase):
             )
 
             supplied.clear()
+            tracked = {"Batch.Provider", "Batch.Sibling"}
             with patch("recheck_lean_snapshot.subprocess.run", side_effect=observe_setup):
                 self.assertEqual(check_snapshot(root / "sealed", root / "projected",
-                                                rebuilt_names, None, project_imports=True), 0)
+                                                rebuilt_names, None, project_imports=True,
+                                                tracked_imports=tracked), 0)
             self.assertEqual({name: imports & rebuilt_names for name, imports in supplied.items()},
                              expected_providers)
             self.assertEqual({name for name, imports in supplied.items() if "Batch.Sibling" in imports},
@@ -819,6 +1343,9 @@ class SnapshotRecheckTest(unittest.TestCase):
             projected_receipt = json.loads((root / "projected/receipt.json").read_text())
             self.assertEqual(projected_receipt["projected_import_modules"],
                              {name: len(imports - rebuilt_names) for name, imports in supplied.items()})
+            self.assertEqual(projected_receipt["projected_tracked_imports"],
+                             {name: sorted(imports & tracked) for name, imports in supplied.items()})
+            self.assertEqual(projected_receipt["projected_tracked_imports"]["Batch.Independent"], [])
             for name in modules:
                 for suffix in (".olean", ".olean.private", ".olean.server"):
                     relative = Path("objects/Batch") / f"{name}{suffix}"

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.RankedReachability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteComm
+module
+
+public import Mettapedia.Logic.Relation.RankedReachability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteComm
 
 /-!
 # The manuscript's calculus on the one-match step by a finite program: the correspondence
@@ -54,6 +56,9 @@ continuations without inner binders (`Hosted`). The program is finite (`program_
 Continuations that bind again (`FiniteNested`); REFL; parallel bags other than binary compositions with
 `0`; renaming a process into the variable convention; the converse of `FiniteBridge`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,13 +125,13 @@ theorem pFor_ne_pZero (t x k : Pattern) : pFor t x k ≠ pZero := by
   simp [pFor, pZero]
 
 theorem parts_pZero : parts pZero = [] := by
-  rw [parts_of_not_par not_par_pZero, if_pos rfl]
+  rw [parts_of_not_par not_par_pZero, ite_eq_left rfl]
 
 theorem weight_pZero : weight pZero = 1 := by
-  rw [weight_of_not_par not_par_pZero, if_pos rfl]
+  rw [weight_of_not_par not_par_pZero, ite_eq_left rfl]
 
 theorem parts_pFor (t x k : Pattern) : parts (pFor t x k) = [pFor t x k] := by
-  rw [parts_of_not_par (not_par_pFor t x k), if_neg (pFor_ne_pZero t x k)]
+  rw [parts_of_not_par (not_par_pFor t x k), ite_eq_right (pFor_ne_pZero t x k)]
 
 /-- A process of weight zero is its own only part. -/
 theorem parts_of_light {p : Pattern} (light : weight p = 0) : parts p = [p] := by
@@ -137,7 +142,7 @@ theorem parts_of_light {p : Pattern} (light : weight p = 0) : parts p = [p] := b
   · rw [weight_of_not_par isPar] at light
     rw [parts_of_not_par isPar]
     split_ifs with zero
-    · rw [if_pos zero] at light
+    · rw [ite_eq_left zero] at light
       exact absurd light one_ne_zero
     · rfl
 
@@ -162,7 +167,7 @@ theorem parts_self_of_not_par {p c : Pattern} (notPar : ¬ IsPar p) (member : c 
   · exact absurd member List.not_mem_nil
   · rw [List.mem_singleton] at member
     subst member
-    rw [parts_of_not_par notPar, if_neg zero]
+    rw [parts_of_not_par notPar, ite_eq_right zero]
 
 /-- **Every part of a process is its own only part.** -/
 theorem parts_of_mem_parts (p : Pattern) : ∀ c ∈ parts p, parts c = [c] := by
@@ -601,11 +606,11 @@ theorem succ_iff (s s' : State Tm ℕ) :
 
 /-- **The heating firing**: the heating rule opened by `ρ`, taking `o`, making `m₁` and `m₂`. -/
 def heatAt (ρ : PSubst) (o m₁ m₂ : ℕ) : Firing ℕ E program PUnit.unit :=
-  ⟨heatRule, heatRule_mem, PUnit.unit, ρ, ⟨[o], [], [m₁, m₂]⟩, []⟩
+  ⟨heatRule, heatOccurrence, PUnit.unit, ρ, ⟨[o], [], [m₁, m₂]⟩, []⟩
 
 /-- **The clearing firing**: the clearing rule opened by `ρ`, taking `o`. -/
 def clearAt (ρ : PSubst) (o : ℕ) : Firing ℕ E program PUnit.unit :=
-  ⟨clearRule, clearRule_mem, PUnit.unit, ρ, ⟨[o], [], []⟩, []⟩
+  ⟨clearRule, clearOccurrence, PUnit.unit, ρ, ⟨[o], [], []⟩, []⟩
 
 theorem comm_normal {s : State Tm ℕ} (f : Firing ℕ E program s.frame) (isComm : f.rule = commRule)
     (admitted : f.Admits X s) :
@@ -614,6 +619,7 @@ theorem comm_normal {s : State Tm ℕ} (f : Firing ℕ E program s.frame) (isCom
   obtain ⟨rule, member, ext, opening, ⟨taken, readSel, made⟩, seen⟩ := f
   change rule = commRule at isComm
   subst isComm
+  obtain rfl : member = commOccurrence := Subsingleton.elim _ _
   obtain ⟨⟨-, takenNodup, madeNodup, takeLen, readLen, produceLen, collectLen⟩, enabled, -, -⟩ := admitted
   change 2 = taken.length at takeLen
   change 0 = readSel.length at readLen
@@ -637,6 +643,7 @@ theorem heat_normal {s : State Tm ℕ} (f : Firing ℕ E program s.frame) (isHea
   obtain ⟨rule, member, ext, opening, ⟨taken, readSel, made⟩, seen⟩ := f
   change rule = heatRule at isHeat
   subst isHeat
+  obtain rfl : member = heatOccurrence := Subsingleton.elim _ _
   obtain ⟨⟨-, -, madeNodup, takeLen, readLen, produceLen, collectLen⟩, enabled, -, -⟩ := admitted
   change 1 = taken.length at takeLen
   change 0 = readSel.length at readLen
@@ -657,6 +664,7 @@ theorem clear_normal {s : State Tm ℕ} (f : Firing ℕ E program s.frame) (isCl
   obtain ⟨rule, member, ext, opening, ⟨taken, readSel, made⟩, seen⟩ := f
   change rule = clearRule at isClear
   subst isClear
+  obtain rfl : member = clearOccurrence := Subsingleton.elim _ _
   obtain ⟨⟨-, -, -, takeLen, readLen, produceLen, collectLen⟩, enabled, -, -⟩ := admitted
   change 1 = taken.length at takeLen
   change 0 = readSel.length at readLen
@@ -691,12 +699,12 @@ theorem clearAt_info (ρ : PSubst) (o : ℕ) :
 theorem heatAt_label₁ (ρ : PSubst) (o m₁ m₂ : ℕ) :
     ((heatAt ρ o m₁ m₂).result X s).label m₁ = psubst ρ leftPart := by
   show (if m₁ = m₁ then psubst ρ leftPart else _) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem heatAt_label₂ (ρ : PSubst) (o : ℕ) {m₁ m₂ : ℕ} (madeDistinct : m₁ ≠ m₂) :
     ((heatAt ρ o m₁ m₂).result X s).label m₂ = psubst ρ rightPart := by
   show (if m₂ = m₁ then _ else if m₂ = m₂ then psubst ρ rightPart else _) = _
-  rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+  rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
 
 theorem result_label_kept {f : Firing ℕ E program s.frame} {o : ℕ} (absent : o ∉ f.selection.made) :
     (f.result X s).label o = s.label o :=
@@ -1450,7 +1458,7 @@ substitution on patterns. Through `Represents`, with the bag of parallel parts a
 6. a run of `k` housekeeping firings from a state represented through `comp` has `k` at most the spine
    weight of its parts. -/
 theorem manuscript_calculus_by_a_finite_program :
-    program.Finite ∧
+    Finite program.Site ∧
     (∀ P : Pattern, HostedProcess P → ∃ s, Represents s (parts P)) ∧
     (∀ s s' : State Tm ℕ,
       Succ (RuleSyntax.step X ℕ E program).toStep s s' ↔ Communicates s s' ∨ Administers s s') ∧

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedCarrier
+module
+
+public import Mettapedia.Logic.HOL.IndexedCarrier
 
 /-! # Indexed preparation witnesses in raw HOL carriers
 
@@ -6,6 +8,8 @@ Witnesses retain their source state and firing. Empty witness fibres stay
 empty; the extra raw inhabitant is invalid. Result and permission operations
 read the retained witness, while the preparation relation checks its indices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

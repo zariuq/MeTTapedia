@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.Arithmetic
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteBelief
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.Arithmetic
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteBelief
 
 /-!
 # Arithmetic programs for finite probability and belief
@@ -8,6 +10,8 @@ Finite queries expand into scalar programs over their supplied tables.
 Normalization is represented by guarded division. Interpreting rational
 literals as reals commutes with evaluation, including the undefined case.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.FiniteInference
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
 
 /-!
 # Subject reduction for the regular two-sort kernel
@@ -8,6 +10,9 @@ their heads.  This is sound only if regular formation is preserved along the
 normalization path.  This module proves that prerequisite for the
 presupposition-closed `RegularHasType` judgment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

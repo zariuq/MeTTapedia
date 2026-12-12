@@ -1,4 +1,13 @@
-import Mettapedia.Languages.Agda.SourceEvidence.ProofControls
+module
+
+meta import Mettapedia.Languages.Agda.SourceEvidence.JudgmentCode
+meta import Mettapedia.Languages.Agda.StaticSpecification.Context
+meta import Mettapedia.Languages.Agda.StaticSpecification.Examples
+meta import Mettapedia.Languages.Agda.StaticSpecification.Syntax
+public import Mettapedia.Languages.Agda.SourceEvidence.ProofControls
+public meta import Mettapedia.Languages.Agda.SourceEvidence.ProofControls
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceEvidence.Codec.Execution
 open Mettapedia.Languages.Agda.StaticSpecification

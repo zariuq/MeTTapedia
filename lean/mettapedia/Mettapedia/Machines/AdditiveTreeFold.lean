@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # A frontier machine for additive structural folds
@@ -13,6 +15,8 @@ and constructor admission, scoped pointers, interruption and C conformance
 remain implementation obligations. Visits count the expanded call tree;
 physical DAG sharing may admit a stronger algorithmic bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.AdditiveTreeFold

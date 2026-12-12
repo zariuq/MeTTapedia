@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotionTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotionTransport
 
 /-!
 # A common-frame catalogue retaining every contextual event's original cut
@@ -11,6 +13,9 @@ terminal declaration family. The catalogue can be enumerated in a different
 order for checking: its guard conjunction is unchanged. This does not by
 itself permit reordering the original source execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ProjectionIndexedComprehension
-import Mettapedia.CategoryTheory.FibrationCodomainAction
-import Mettapedia.CategoryTheory.CodomainSliceFibres
+module
+
+public import Mettapedia.TypeTheory.ProjectionIndexedComprehension
+public import Mettapedia.CategoryTheory.FibrationCodomainAction
+public import Mettapedia.CategoryTheory.CodomainSliceFibres
 
 /-!
 # Actual monomorphism slices as predicate fibres
@@ -9,6 +11,8 @@ The fibre objects are actual monomorphisms into the fixed base. Its full
 slice maps retain their entire domain maps. The inclusion is proved fully
 faithful and essentially surjective onto the actual categorical fibre.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Joined
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Joined
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSubstitution
 
 /-!
 # Substitution through indexed modal parameter telescopes
@@ -9,6 +11,9 @@ parameter protects both its supplied value and its membership witness. The
 continuation operation below extends the existing renaming-based operation to
 term substitutions, with a proved agreement on variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

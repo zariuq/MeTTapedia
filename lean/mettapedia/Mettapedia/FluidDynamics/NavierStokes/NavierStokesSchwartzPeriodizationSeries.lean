@@ -1,11 +1,15 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLattice
-import Mathlib.Algebra.Module.ZLattice.Summable
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLattice
+public import Mathlib.Algebra.Module.ZLattice.Summable
 
 /-!
 # Navier-Stokes: Schwartz Periodization Series
 
 Semantic layer split from `NavierStokesSchwartzPeriodizationConvergence`.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false
@@ -57,16 +61,12 @@ theorem add_periodizationScale_eq_smul_sub
 theorem finite_nsCoordinateLatticePoints_mem_closedBall
     (y : NSSpace) (r : ℝ) :
     Set.Finite {z : NSCoordinateLattice | ‖(z : NSSpace) - y‖ ≤ r} := by
-  convert
-    (ZSpan.setFinite_inter (b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis)
-      (s := Metric.closedBall y r)
-      (hs := Metric.isBounded_closedBall)).preimage_embedding (.subtype _)
-  ext z
-  constructor
-  · intro hz
-    exact ⟨by simpa [Metric.mem_closedBall, dist_eq_norm] using hz, z.property⟩
-  · intro hz
-    simpa [Metric.mem_closedBall, dist_eq_norm] using hz.1
+  refine ((ZSpan.setFinite_inter (b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis)
+    (s := Metric.closedBall y r)
+    (hs := Metric.isBounded_closedBall)).preimage_embedding
+      (Function.Embedding.subtype (fun x => x ∈ NSCoordinateLattice))).subset ?_
+  intro z hz
+  exact ⟨by simpa [Metric.mem_closedBall, dist_eq_norm] using hz, z.property⟩
 
 /-- Off the small exceptional ball around `-(c⁻¹) • x`, a Schwartz translate is
 dominated by the rank-3 lattice `‖·‖^{-4}` majorant needed for comparison. -/

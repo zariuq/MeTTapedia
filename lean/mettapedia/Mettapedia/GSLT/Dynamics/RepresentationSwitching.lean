@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RegionHoleRealizationTransformation
-import Mettapedia.GraphTheory.Representation.CostModel
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionHoleRealizationTransformation
+public import Mettapedia.GraphTheory.Representation.CostModel
 
 /-!
 # Switching realizations during an ordered computation
@@ -15,6 +17,8 @@ In particular, equality of the latest returned value is not an adequate
 decoder for a suspended search. Conversion costs are retained separately:
 erasing a switch from the semantic plan does not erase its resource receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

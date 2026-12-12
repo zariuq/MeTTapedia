@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.HeytingPushforward
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.Logic.HOL.Semantics.HeytingPushforward
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Evidence-valued models and the Gödel–Dummett characterization
@@ -16,6 +18,8 @@ evidence values enter intuitionistic HOL as monotone *readouts* (`WMReadout`),
 not as the primitive truth algebra; using them as truth values is legitimate
 but changes the logic, and must be labeled as such.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.EvidenceValuedModels
 

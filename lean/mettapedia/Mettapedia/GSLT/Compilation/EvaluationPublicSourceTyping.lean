@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationContextValidation
-import Mettapedia.GSLT.Compilation.EvaluationLocalInference
-import Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
-import Mettapedia.GSLT.LanguageDef.SortedStepInclusion
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationContextValidation
+public import Mettapedia.GSLT.Compilation.EvaluationLocalInference
+public import Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
+import all Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
+public import Mettapedia.GSLT.LanguageDef.SortedStepInclusion
+import all Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
 
 /-! # Public preparation from declaratively typed evaluator schemata
 
@@ -11,6 +15,9 @@ extending its written declarations. The reader reconstructs the principal
 context from the positions in the two sides. This establishes existence of
 the source read, the emitted program, and the complete operational directory.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL

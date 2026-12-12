@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
 
 /-!
 # Actual contextual graph decoration and future matching uniqueness
@@ -13,6 +15,8 @@ it is not native equality reflection. This proves the graph-realized
 anti-foundation profile at the stated graph bound, not a choice-free
 conversion from arbitrary erased covering propositions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

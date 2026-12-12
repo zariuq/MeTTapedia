@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResourceOwnership
+module
+
+public import Mettapedia.Machines.ResourceOwnership
 
 /-!
 # A resource sweep from indexed store roots
@@ -30,6 +32,8 @@ sweep then runs over the stores' roots alone (`sweep_after_close`).  This is a
 sequential contract over one heap; it does not model concurrent mutators, and
 enumerating every store's roots is the runtime's obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

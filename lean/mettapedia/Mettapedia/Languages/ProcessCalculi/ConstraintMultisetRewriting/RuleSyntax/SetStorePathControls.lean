@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOpenControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOpenControls
 
 /-!
 # A finite ground instance of transitive closure through the actual disciplines
@@ -8,6 +10,8 @@ Rows 0--2 are the edges of a three-edge chain. Rows 3--5 are their paths;
 6 and 7 join adjacent paths to an edge, and 8 joins the length-two path
 to the final edge. The ground rule instances retain their read conjunctions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,7 +33,7 @@ def ports : Fin 6 → List ℕ × List ℕ
 
 def ruleAt (i : Fin 6) : Rule (Terms (Term atoms)) :=
   ⟨PUnit.unit, ⟨[], (ports i).1.map c, [], [], (ports i).2.map c⟩, []⟩
-def program : Program (Terms (Term atoms)) := Set.range ruleAt
+def program : Program (Terms (Term atoms)) := ⟨Fin 6, ruleAt⟩
 
 theorem constants_have_no_variables (numbers : List ℕ) : varsIn (numbers.map c) = ∅ := by
   induction numbers with
@@ -50,7 +54,7 @@ theorem program_pure : ∀ rule ∈ program, Propagates rule := by
 
 def matchAt (i : Fin 6) : GroundMatch program where
   rule := ruleAt i
-  member := ⟨i, rfl⟩
+  occurrence := ⟨i, rfl⟩
   propagates := rule_propagates i
   assignment := Subst.id atoms
   groundReads term inside := by
@@ -69,10 +73,10 @@ theorem rows_ground (numbers : Finset ℕ) : GroundRows (rows numbers) := by
 
 theorem paths_closed : SetStoreClosure.Closed (consequence (P := program)) paths := by
   intro match_ _
-  obtain ⟨i, isRule⟩ := match_.member
+  obtain ⟨(i : Fin 6), isRule⟩ := match_.member
   change (match_.rule.body.produce.map match_.assignment.applyTerm).toFinset ⊆ paths
   rw [← isRule]
-  fin_cases i <;> simp [ruleAt, ports, paths, rows, c, Subst.applyTerm]
+  fin_cases i <;> simp [program, ruleAt, ports, paths, rows, c, Subst.applyTerm]
 
 theorem paths_reached (timing : SetStore.AskTiming) :
     Relation.ReflTransGen (SetStore.Step timing program) seed paths := by
@@ -98,11 +102,9 @@ theorem all_six_profiles_finish_at_paths (discipline : Discipline) (notUnique : 
     (timing : SetStore.AskTiming) :
     ∃ after, Relation.ReflTransGen (DisciplinedStep discipline timing program) seed after ∧
       TerminalWith discipline timing program after ∧ after = paths := by
-  have covers : ∀ rule ∈ program, rule ∈ List.ofFn ruleAt := by
-    rintro rule ⟨i, rfl⟩
-    exact List.mem_ofFn.mpr ⟨i, rfl⟩
   obtain ⟨after, run, terminal, least, _⟩ := discipline_has_least_outcome (Equiv.refl ℕ)
-    discipline timing program_pure (List.ofFn ruleAt) covers paths seed paths_closed (by decide +kernel) (rows_ground _)
+    discipline timing program_pure (List.finRange 6) List.mem_finRange paths seed paths_closed (by decide +kernel)
+    (rows_ground _)
     (fun impossible => False.elim (notUnique impossible))
   exact ⟨after, run, terminal, Finset.coe_injective (least.trans paths_least.symm)⟩
 

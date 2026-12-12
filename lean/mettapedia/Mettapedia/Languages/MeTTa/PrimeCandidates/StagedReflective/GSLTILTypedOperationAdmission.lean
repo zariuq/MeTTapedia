@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILUniversalStructure
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILLayeredCrown
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILUniversalStructure
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILLayeredCrown
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
 
 /-!
 # Typed candidate operations through GSLT-IL elaboration and SemanticService admission
@@ -24,6 +26,9 @@ may retain several elaboration worlds, and distinct candidate spellings remain
 distinct occurrences even when the spelling quotient gives them the same
 decoded execution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILTypedOperationAdmission
 

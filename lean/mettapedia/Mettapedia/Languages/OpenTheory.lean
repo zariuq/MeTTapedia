@@ -1,33 +1,35 @@
-import Mettapedia.Languages.OpenTheory.Substitution
-import Mettapedia.Languages.OpenTheory.CoreRules
-import Mettapedia.Languages.OpenTheory.Binding
-import Mettapedia.Languages.OpenTheory.BindingRules
-import Mettapedia.Languages.OpenTheory.TheoremSubstitutionRule
-import Mettapedia.Languages.OpenTheory.PrimitiveRules
-import Mettapedia.Languages.OpenTheory.AxiomPolicy
-import Mettapedia.Languages.OpenTheory.AxiomPolicyCanary
-import Mettapedia.Languages.OpenTheory.TheoryClosure
-import Mettapedia.Languages.OpenTheory.TheoryClosureCanary
-import Mettapedia.Languages.OpenTheory.TheoryReplay
-import Mettapedia.Languages.OpenTheory.TheoryReplayCanary
-import Mettapedia.Languages.OpenTheory.Definitions
-import Mettapedia.Languages.OpenTheory.DefinitionsCanary
-import Mettapedia.Languages.OpenTheory.PackageDefinitionOwnership
-import Mettapedia.Languages.OpenTheory.PackageDefinitionOwnershipCanary
-import Mettapedia.Languages.OpenTheory.NominalProvenanceBoundary
-import Mettapedia.Languages.OpenTheory.NominalProvenanceBoundaryCanary
-import Mettapedia.Languages.OpenTheory.CheckedSourceTheorem
-import Mettapedia.Languages.OpenTheory.CheckedSourceTheoremCanary
-import Mettapedia.Languages.OpenTheory.CheckerAuthority
-import Mettapedia.Languages.OpenTheory.CheckerAuthorityControls
-import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
-import Mettapedia.Languages.OpenTheory.ExcludedMiddleNotDerivable
-import Mettapedia.Languages.OpenTheory.EtaNotDerivable
-import Mettapedia.Languages.OpenTheory.DefinedConnectives
-import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
-import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
-import Mettapedia.Languages.OpenTheory.DerivedRulesEta
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
+module
+
+public import Mettapedia.Languages.OpenTheory.Substitution
+public import Mettapedia.Languages.OpenTheory.CoreRules
+public import Mettapedia.Languages.OpenTheory.Binding
+public import Mettapedia.Languages.OpenTheory.BindingRules
+public import Mettapedia.Languages.OpenTheory.TheoremSubstitutionRule
+public import Mettapedia.Languages.OpenTheory.PrimitiveRules
+public import Mettapedia.Languages.OpenTheory.AxiomPolicy
+public import Mettapedia.Languages.OpenTheory.AxiomPolicyCanary
+public import Mettapedia.Languages.OpenTheory.TheoryClosure
+public import Mettapedia.Languages.OpenTheory.TheoryClosureCanary
+public import Mettapedia.Languages.OpenTheory.TheoryReplay
+public import Mettapedia.Languages.OpenTheory.TheoryReplayCanary
+public import Mettapedia.Languages.OpenTheory.Definitions
+public import Mettapedia.Languages.OpenTheory.DefinitionsCanary
+public import Mettapedia.Languages.OpenTheory.PackageDefinitionOwnership
+public import Mettapedia.Languages.OpenTheory.PackageDefinitionOwnershipCanary
+public import Mettapedia.Languages.OpenTheory.NominalProvenanceBoundary
+public import Mettapedia.Languages.OpenTheory.NominalProvenanceBoundaryCanary
+public import Mettapedia.Languages.OpenTheory.CheckedSourceTheorem
+public import Mettapedia.Languages.OpenTheory.CheckedSourceTheoremCanary
+public import Mettapedia.Languages.OpenTheory.CheckerAuthority
+public import Mettapedia.Languages.OpenTheory.CheckerAuthorityControls
+public import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
+public import Mettapedia.Languages.OpenTheory.ExcludedMiddleNotDerivable
+public import Mettapedia.Languages.OpenTheory.EtaNotDerivable
+public import Mettapedia.Languages.OpenTheory.DefinedConnectives
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
+public import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEta
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
 
 /-!
 # The OpenTheory kernel: syntax, primitive rules, theories, and semantics
@@ -84,3 +86,5 @@ Remaining obligations:
   layer;
 * adequacy for OpenTheory, HOL Light, or HOL4 artifacts.
 -/
+
+@[expose] public section

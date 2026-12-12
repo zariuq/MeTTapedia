@@ -1,4 +1,8 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+public section
 
 /-! # PeTTaCore Space Operations
 
@@ -383,63 +387,48 @@ theorem findBindingsInSpace_eval_irrelevant
       rw [hFacts]
       rw [← matchFactsAgainstSpace_eval_irrelevant
         (I := I0) (eval' := eval') (facts := factsForSpace I0 P s space) (pat := pat)]
-      have hRule :
-          (match P.relationNameOfSpace? space, I0.normalizePattern pat with
-            | some rel, .apply "=" [lhs, rhs] =>
-                if rel == P.selfRelationName then
-                  eqBindingsFromRules I0 lhs rhs (I0.rewrites s)
-                else
-                  []
-            | _, _ => []) =
-          (match P.relationNameOfSpace? space, I1.normalizePattern pat with
-            | some rel, .apply "=" [lhs, rhs] =>
-                if rel == P.selfRelationName then
-                  eqBindingsFromRules I1 lhs rhs (I1.rewrites s)
-                else
-                  []
-            | _, _ => []) := by
-        by_cases hRel : P.relationNameOfSpace? space = none
-        · simp [hRel]
-        · cases hSpace : P.relationNameOfSpace? space with
-          | none =>
-              contradiction
-          | some rel =>
-              cases hNorm : I0.normalizePattern pat with
-              | bvar n =>
-                  simp
-              | fvar x =>
-                  simp
-              | lambda body =>
-                  simp
-              | multiLambda n body =>
-                  simp
-              | subst body repl =>
-                  simp
-              | collection ct elems rest =>
-                  simp
-              | apply ctor args =>
-                  cases args with
-                  | nil =>
-                      simp
-                  | cons a rest =>
-                      cases rest with
-                      | nil =>
-                          simp
-                      | cons b rest2 =>
-                          cases rest2 with
-                          | nil =>
-                              by_cases hEqCtor : ctor = "="
-                              · subst hEqCtor
-                                by_cases hEq : rel == P.selfRelationName
-                                · simp [hEq]
-                                  exact eqBindingsFromRules_eval_irrelevant
-                                    (I := I0) (eval' := eval') (lhs := a) (rhs := b)
-                                    (rules := I0.rewrites s)
-                                · simp [hEq]
-                              · simp [hEqCtor]
-                          | cons c rest3 =>
-                              simp
-      rw [hRule]
+      dsimp only
+      by_cases hRel : P.relationNameOfSpace? space = none
+      · simp [hRel]
+      · cases hSpace : P.relationNameOfSpace? space with
+        | none =>
+            contradiction
+        | some rel =>
+            cases hNorm : I0.normalizePattern pat with
+            | bvar n =>
+                simp [I1, I0, hSpace, hNorm]
+            | fvar x =>
+                simp [I1, I0, hSpace, hNorm]
+            | lambda body =>
+                simp [I1, I0, hSpace, hNorm]
+            | multiLambda n body =>
+                simp [I1, I0, hSpace, hNorm]
+            | subst body repl =>
+                simp [I1, I0, hSpace, hNorm]
+            | collection ct elems rest =>
+                simp [I1, I0, hSpace, hNorm]
+            | apply ctor args =>
+                cases args with
+                | nil =>
+                    simp [I1, I0, hSpace, hNorm]
+                | cons a rest =>
+                    cases rest with
+                    | nil =>
+                        simp [I1, I0, hSpace, hNorm]
+                    | cons b rest2 =>
+                        cases rest2 with
+                        | nil =>
+                            by_cases hEqCtor : ctor = "="
+                            · subst hEqCtor
+                              by_cases hEq : rel == P.selfRelationName
+                              · simp [I1, I0, hSpace, hNorm, hEq]
+                                rw [eqBindingsFromRules_eval_irrelevant
+                                  (I := I0) (eval' := eval') (lhs := a) (rhs := b)
+                                  (rules := I0.rewrites s)]
+                              · simp [I1, I0, hSpace, hNorm, hEq]
+                            · simp [I1, I0, hSpace, hNorm, hEqCtor]
+                        | cons c rest3 =>
+                            simp [I1, I0, hSpace, hNorm]
 
 /-- Find bindings using an externally provided candidate fact list.
     Semantics are unchanged; only fact enumeration can differ. -/
@@ -686,7 +675,8 @@ theorem evalMatchIntrinsic_predicate_template
   apply Prod.ext
   · exact hState
   · rw [hState, hOutRev]
-    simp [bindings]
+    simp only [bindings, List.reverse_reverse]
+    congr 1
 
 private theorem evalMatchIntrinsic_fold_eq_of_evalMatchedTemplate_agreement
     (I₁ I₂ : Interface σ) (s : σ) (bindings : List Bindings) (tmpl : Pattern)
@@ -882,3 +872,5 @@ theorem getAtoms_preserves
   simp [getAtoms, hP]
 
 end Algorithms.MeTTa.Simple.Semantics.SpaceOps
+
+end

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveChecking
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveChecking
+
+@[expose] public section
 
 /-! # Checking dependent rewrite and equation witnesses
 

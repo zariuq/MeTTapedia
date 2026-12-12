@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Profile
-import Mettapedia.OSLF.NativeTypes.Runtime.Session
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Profile
+public import Mettapedia.OSLF.NativeTypes.Runtime.Session
 
 /-!
 # Native meaning in the independent authored equation semantics
@@ -9,6 +11,9 @@ step encodings. Their comparison extends through every supported logical
 connective and outgoing modality, and hence to actual native membership.
 Observations retain their explicit normal-form interpretation throughout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

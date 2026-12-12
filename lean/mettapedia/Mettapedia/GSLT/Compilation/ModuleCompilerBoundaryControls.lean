@@ -1,6 +1,38 @@
-import Mettapedia.GSLT.Compilation.ModuleCompilerBoundary
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleCompilerBoundary
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+
+import all Mettapedia.GSLT.Compilation.ModuleCompilerBoundary
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Authored presentations outside the ordinary compiler fragment
@@ -67,12 +99,12 @@ Module CompilerBoundary {
   theory Equation()
 }
 
-private def atEntry (name : String) : ModuleData :=
+def atEntry (name : String) : ModuleData :=
   { CompilerBoundary.module with entry := some ([name], []) }
 
-private def procSort : TypeExpr := .base "Proc"
+def procSort : TypeExpr := .base "Proc"
 
-private def prepare (name : String) := ModuleProgram.compileAt [] (atEntry name) procSort []
+def prepare (name : String) := ModuleProgram.compileAt [] (atEntry name) procSort []
 
 private def inventory (name : String) : Option (List LogicRelationDecl × LanguageDef) :=
   (ModuleProgram.read [] (atEntry name)).toOption.map fun entry => (entry.signatures, entry.language)
@@ -121,7 +153,7 @@ theorem declared_forms_refused :
   ⟨refused (language := rewriteLanguage) (by decide +kernel) (by decide_cbv),
     refused (language := conditionalLanguage) (by decide +kernel) (by decide_cbv)⟩
 
-private def nu (p : Pattern) : Pattern := .apply "Nu" [.lambda none p]
+def nu (p : Pattern) : Pattern := .apply "Nu" [.lambda none p]
 
 def before : Pattern := nu (nu (.apply "Out" [.bvar 0, .bvar 1]))
 def after : Pattern := nu (nu (.apply "Out" [.bvar 1, .bvar 0]))
@@ -202,12 +234,12 @@ theorem conditional_has_no_sorted_instance (base : BasePremiseEvaluator)
       have isRow := List.mem_singleton.mp (inventory ▸ member)
       exact guarded (isRow ▸ premiseFree)
 
-private def guardedOrientation : LanguageDef :=
+def guardedOrientation : LanguageDef :=
   let language := conditionalLanguage.eraseBinderMetadata
   let row := language.equations[0]'(by decide_cbv)
   { language with equations := [], rewrites := [orientedRule row .forward] }
 
-private def ready : RelationEnv :=
+def ready : RelationEnv :=
   ⟨fun name _ => if name = "Ready" then [[.apply "Nil" []]] else []⟩
 
 /-- In the reference rule relation, the guarded orientation exchanges the
@@ -234,3 +266,5 @@ theorem binder_at_unrelated_sort_is_only_failed_gate :
         !checkBindersClosed language procSort).getD false = true := by decide_cbv
 
 end Mettapedia.GSLT.Compilation.ModuleCompilerBoundaryControls
+
+end

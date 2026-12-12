@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationRecursiveExact
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationRecursiveExact
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -416,3 +420,5 @@ example : ¬PreparedPackagesPresent identityPreparation Space.empty
     exact packagesRel.nonempty packagesEmpty) present
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaSpecTypeService
+
+end

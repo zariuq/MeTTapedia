@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RhoContinuation
-import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RhoContinuation
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
 
 /-!
 # Quotation safety of the two-view continuation interpretation
@@ -9,6 +11,9 @@ can affect the interpretation. In particular, an admitted literal quotation
 is independent of the surrounding receiver environment, including its active
 process views. Its own nested input binders remain available.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -69,7 +74,7 @@ theorem compileName_agrees {Γ Δ : Ctx base} (first second : Environment declar
       rw [compileName,compileName,
         compileProcess_agrees first second 0 (Environment.agrees_zero first second) body bodySafe]
 termination_by name => termSize name
-decreasing_by all_goals (simp only [termSize,argsSize]; omega)
+decreasing_by simp only [termSize,argsSize]; omega
 
 theorem compileProcess_agrees {Γ Δ : Ctx base} (first second : Environment declaration Γ Δ)
     (depth : Nat) (agree : Environment.AgreesBelow depth first second) :

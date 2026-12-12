@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CountedSourceEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturn
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CountedSourceEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturn
 
 /-!
 # Caller frames after a counted collection returns
@@ -8,6 +10,9 @@ The tuple and numeric result equations extend, rather than replace, the
 caller. An originally unbound output still admits the numeric result after
 the generated tuple slot is refined. Other fresh retained names remain free.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

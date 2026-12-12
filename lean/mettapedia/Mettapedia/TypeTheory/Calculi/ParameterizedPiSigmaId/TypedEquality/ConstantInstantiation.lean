@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
 
 /-!
 # Instantiating declared constants by closed terms
@@ -23,6 +25,8 @@ the renaming theorem for derivations follows (`Derivable.mapConst_by_instConsts`
 Strong normalization pulls back along an instantiation that sends root steps
 to root steps (`SN.of_instConsts`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

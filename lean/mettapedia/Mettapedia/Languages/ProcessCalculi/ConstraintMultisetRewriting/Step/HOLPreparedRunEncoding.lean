@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedEffectEncoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
-import Mettapedia.Languages.HOLLight.RunModelCorrespondence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedEffectEncoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+public import Mettapedia.Languages.HOLLight.RunModelCorrespondence
 
 /-!
 # Complete prepared-event words and native paths
@@ -10,6 +12,9 @@ relation checks source and result indices and the selected admission profile.
 Finite words between valid encoded endpoints correspond in both directions
 to paths of the native admitted-event quiver.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

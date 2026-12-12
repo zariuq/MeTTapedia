@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86DataStore
-import Mettapedia.Machines.TIsa.X86BareFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86DataStore
+public import Mettapedia.Machines.TIsa.X86BareFetch
 
 /-!
 # Original dword register MOV with optional REX
@@ -8,6 +10,9 @@ The source register is read at width 32 and the destination is zero extended.
 The source and destination may alias; the MOV remains necessary in that case.
 Both the bare and REX-prefixed emitted forms use the original decoder/handler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86Move32
@@ -84,6 +89,7 @@ theorem handler (state : State) (source destination : Fin 16) (value : Word)
   rw [diagnostic_put]
   exact quiet
 
+set_option maxRecDepth 8192 in
 theorem dispatch [OtherOpcodeHandlers] (mode : proc_mode) (start next : BitVec 48)
     (rexByte modrm sib : BitVec 8) (prefixCount : BitVec 4) :
     Functions.one_byte_opcode_execute mode start next (X86PlainFetch.packet (0x89#8) prefixCount)

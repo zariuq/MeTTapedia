@@ -1,7 +1,11 @@
-import Mathlib.Data.List.Sort
-import Mettapedia.Machines.Cursor.Protocol
-import Mathlib.Data.Nat.Digits.Lemmas
-import Mettapedia.Machines.CMemory.Primitives
+module
+
+import all Init.Data.List.Sort.Basic
+public import Mathlib.Data.List.Sort
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mathlib.Data.Nat.Digits.Lemmas
+import all Mathlib.Data.Nat.Digits.Lemmas
+public import Mettapedia.Machines.CMemory.Primitives
 
 /-!
 # Executable storage for the scalar-cell ownership model
@@ -30,6 +34,8 @@ so success at any fresh identity and allocation failure remain distinct.
 - N. Niu & D. I. Spivak (2023), *Polynomial Functors: A Mathematical Theory of Interaction*
   (indexed polynomial protocols and stateful cursor providers).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

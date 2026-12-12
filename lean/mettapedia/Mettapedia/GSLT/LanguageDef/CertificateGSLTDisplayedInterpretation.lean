@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingInterpretation
-import Mettapedia.TypeTheory.ModeIndexedFamilyTermsAndComprehension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingInterpretation
+public import Mettapedia.TypeTheory.ModeIndexedFamilyTermsAndComprehension
 
 /-!
 # Theory translation of displayed open derivations
@@ -13,6 +15,9 @@ not merely the proposition that some target proof exists.
 This is a translation of the common-judgment, ordered-premise fragment. It
 does not assert preservation of implication or arbitrary internal types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

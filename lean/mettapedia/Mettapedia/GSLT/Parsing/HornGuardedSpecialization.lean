@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornSpecializationBody
-import Mettapedia.GSLT.Parsing.GuardCorrespondence
+module
+
+public import Mettapedia.GSLT.Parsing.HornSpecializationBody
+public import Mettapedia.GSLT.Parsing.GuardCorrespondence
 
 /-!
 # Guard-preserving specialization of Horn parser rules
@@ -11,6 +13,9 @@ those shapes generically from a checked `StreamProduction` and retains them as
 ordinary normalized guards.  It does not inspect grammar constructors or
 guest-language names.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornGuardedSpecialization
 

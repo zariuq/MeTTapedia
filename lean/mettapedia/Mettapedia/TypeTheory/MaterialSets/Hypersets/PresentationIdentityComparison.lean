@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
-import Mettapedia.TypeTheory.GroupoidIdentityElimination
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
+public import Mettapedia.TypeTheory.GroupoidIdentityElimination
 
 /-!
 # Presentation identity and material extensional equality
@@ -16,6 +18,8 @@ this comparison neither supplies equality reflection nor identifies parallel
 witnesses. It is a presentation identity profile, distinct from bisimilarity
 and from a completed interpretation of native type-theory syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

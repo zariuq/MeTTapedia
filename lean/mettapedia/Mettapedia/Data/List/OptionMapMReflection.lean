@@ -1,6 +1,10 @@
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.Data.List.OptionMapM
 
 /-! Reflection of successful optional traversals from ordered relations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,5 +46,21 @@ theorem option_mapM_relation {α : Type u} {β : Type v} (emit : α → Option �
     induction graph with
     | nil => exact .nil
     | cons head tail ih => exact .cons ((each _ _).mpr head) ih
+
+theorem mem_option_mapM {α : Type u} {β : Type v} {emit : α → Option β}
+    {inputs : List α} {outputs : List β} (read : inputs.mapM emit = some outputs) (value : β) :
+    value ∈ outputs ↔ ∃ input ∈ inputs, emit input = some value := by
+  rw [option_mapM_iff_forall₂] at read
+  induction read with
+  | nil => simp
+  | @cons input output inputs outputs first _ ih =>
+    simp only [List.mem_cons, ih]
+    constructor
+    · rintro (rfl | ⟨x, present, key⟩)
+      · exact ⟨input, .inl rfl, first⟩
+      · exact ⟨x, .inr present, key⟩
+    · rintro ⟨x, rfl | present, key⟩
+      · exact .inl (Option.some.inj (key.symm.trans first))
+      · exact .inr ⟨x, present, key⟩
 
 end Mettapedia.Data.List

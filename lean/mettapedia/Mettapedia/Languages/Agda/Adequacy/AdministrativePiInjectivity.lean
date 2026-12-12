@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeCanonizationComponents
-import Mettapedia.Languages.Agda.SourceMetatheory.PiInjectivity
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeCanonizationComponents
+public import Mettapedia.Languages.Agda.SourceMetatheory.PiInjectivity
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

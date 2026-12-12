@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
 
 /-! Completeness of the existing root-input binding inference for declared
 first-order vector schemas with unique metavariable declarations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

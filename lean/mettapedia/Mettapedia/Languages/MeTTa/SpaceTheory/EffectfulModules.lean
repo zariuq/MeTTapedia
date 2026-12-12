@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution
 
 /-!
 # A provided module executes in the reached PeTTa world
@@ -13,6 +15,9 @@ boundary law below describes a once-only *completed acquisition*, for
 a fixed provider catalog and destination. It does not change the source
 judgment inside an initializer or impose a cycle policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -228,18 +233,18 @@ theorem repeat_acquisition_order {settings : Settings} {order : List Instance} {
 
 section Controls
 
-private def label : Atom := .symbol "provided"
-private def old : Atom := .expression [.symbol "=", .expression [.symbol "old", .var "x"], .var "x"]
-private def new : Atom := .expression [.symbol "=", .expression [.symbol "new", .var "x"], .var "x"]
+def label : Atom := .symbol "provided"
+def old : Atom := .expression [.symbol "=", .expression [.symbol "old", .var "x"], .var "x"]
+def new : Atom := .expression [.symbol "=", .expression [.symbol "new", .var "x"], .var "x"]
 
-private def emptyWorld : StateCode where
+def emptyWorld : StateCode where
   packet := { core := [], spaces := [], cells := [], control := .returned [], frames := [], input := [], output := [] }
   fuel := 16
 
-private def importer : Program Atom :=
+def importer : Program Atom :=
   [(1, .import (.symbol "&self") label), (2, .import (.symbol "&self") label)]
 
-private def offered : Settings := { modules := [(label, [(1, .fact new)])] }
+def offered : Settings := { modules := [(label, [(1, .fact new)])] }
 
 private def repeated : Session := advance offered 16 (initial emptyWorld importer)
 
@@ -250,13 +255,13 @@ theorem source_reexecutes_the_module :
       reached.world.packet.core = [new, new] ∧ reached.imports.length = 2 ∧ status reached = .complete := by
   exact ⟨repeated, Source.advance_trace _ _ _, by decide +kernel⟩
 
-private def effectful : Program Atom :=
+def effectful : Program Atom :=
   [(1, .removeAtom (.symbol "&self") old), (2, .fact new),
     (3, .eval (.expression [.symbol "println!", .symbol "initialized"]))]
 
-private def effectfulModules : Settings := { modules := [(label, effectful)] }
-private def loaded : StateCode := { emptyWorld with packet := {emptyWorld.packet with core := [old]} }
-private def loading : Session := initial loaded [(1, .import (.symbol "&self") label)]
+def effectfulModules : Settings := { modules := [(label, effectful)] }
+def loaded : StateCode := { emptyWorld with packet := {emptyWorld.packet with core := [old]} }
+def loading : Session := initial loaded [(1, .import (.symbol "&self") label)]
 private def reached : Session := advance effectfulModules 32 loading
 
 /-- Even a successful module import need not include the old theory.
@@ -268,10 +273,10 @@ theorem initializer_can_retract_and_publish :
       final.world.packet.output = [.symbol "initialized"] ∧ final.world.current = loaded.current := by
   exact ⟨reached, Source.advance_trace _ _ _, by decide +kernel⟩
 
-private def request : Instance := ⟨.self, label⟩
-private def beforeImport : Acquisitions := ⟨loaded, []⟩
-private def completedBody : Session := advance effectfulModules 32 (initial loaded effectful)
-private def acquired : Acquisitions := ⟨{completedBody.world with current := loaded.current}, [request]⟩
+def request : Instance := ⟨.self, label⟩
+def beforeImport : Acquisitions := ⟨loaded, []⟩
+def completedBody : Session := advance effectfulModules 32 (initial loaded effectful)
+def acquired : Acquisitions := ⟨{completedBody.world with current := loaded.current}, [request]⟩
 
 theorem chosen_once_policy_preserves_first_effects :
     Once effectfulModules request beforeImport acquired ∧

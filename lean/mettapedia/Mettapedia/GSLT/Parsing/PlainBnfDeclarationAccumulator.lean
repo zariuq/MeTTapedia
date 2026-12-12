@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationSemantics
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationSemantics
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Append-free declaration accumulation
@@ -14,6 +16,8 @@ authored match, not the first match in the reversed representation. Consequently
 this repairs repeated append work; it is not a linear-time admission algorithm.
 No authored GSLT or native implementation is replaced by this module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDeclarationAccumulator
 

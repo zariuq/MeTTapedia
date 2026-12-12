@@ -1,4 +1,6 @@
-import Mettapedia.Logic.GovernanceReasoning.Core
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.Core
 
 /-!
 # Controls for the Deontic Traditional Scheme
@@ -15,6 +17,8 @@ it is about (`ob_implies_pe_tt`, …, `classify_optional_tf`).
 Negative: obligation in this scheme is not trivial: `(true, false)` is not obligatory and
 `(true, true)` is not optional (`not_ob_tf`, `not_op_tt`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateTypePublication
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypeContinuationScope
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateTypePublication
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypeContinuationScope
 
 /-!
 # Scoped publication of the pending function-argument program
@@ -13,6 +15,8 @@ the authored function type before this operation.
 The proved retirement fragment is an isolated fresh closed type assignment.
 The full native alias-class projection is not identified with this fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

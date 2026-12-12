@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineBinary
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineBinary
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationProgram
 
 /-!
 # Authenticated finite-word artifacts from official TSTP derivations
@@ -16,6 +18,9 @@ records which admitted derivation, root, and declared calculus projection
 produced the words.  The word layer remains representation only: it neither
 selects an inference calculus nor changes the semantic acceptance condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

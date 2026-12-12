@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMarkTable
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
-import Mettapedia.Machines.TIsa.X86PlacedArithmetic
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMarkTable
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
+public import Mettapedia.Machines.TIsa.X86PlacedArithmetic
 
 /-!
 # A fetched, data-dependent disjunction over child marks
@@ -10,6 +12,9 @@ checks that it names an earlier term, and only then reads the
 mark. It can stop on the first set bit. Unlike an inlined list
 of reads, these bytes are independent of the arity and edges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

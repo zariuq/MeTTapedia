@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFrames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFrames
 
 /-!
 # Respect: what an observer observes is invariant under the automorphisms of its record
@@ -21,6 +23,8 @@ that every automorphism of its record carries to itself: the probe is **supporte
   full abstraction of pointwise equivalence (`pointwiseEquivalent_iff_observes`) is full abstraction
   for the probes such a record supports (`pointwiseEquivalent_iff_supported`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

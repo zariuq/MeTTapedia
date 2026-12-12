@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutSupport
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryOpeningRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleOfferRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutSupport
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryOpeningRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleOfferRenaming
 
 /-!
 # Support of the reached call and its equation request
@@ -11,6 +13,8 @@ and caller frame. Their names cannot change meaning when the equation
 query extends its map, even when the materialized input no longer
 mentions some of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,8 +35,8 @@ open Mettapedia.Machines.FirstAppearanceOrdinal (mem_scan)
 open HERawSpaceQuery (protectedNames queryTarget query_keeps_the_annotated_input output_avoids_the_reached_scope)
 open IndexedSpaceQuery (NameExtension)
 open OrderedSpaceReads (RelatedRequest)
-open private chosen_output_related equation_preserves_supply from Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryOpeningRenaming
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryOpeningRenaming (chosen_output_related equation_preserves_supply)
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 def Call.support (call : Call) : List String :=
   call.scope ++ (termSupport call.reduced ++ (atomVariables call.range ++

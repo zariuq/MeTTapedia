@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareMorphism
-import Mettapedia.GSLT.LanguageDef.MappedPresentationMorphism
-import Mettapedia.GSLT.LanguageDef.RestAwareChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareMorphism
+public import Mettapedia.GSLT.LanguageDef.MappedPresentationMorphism
+public import Mettapedia.GSLT.LanguageDef.RestAwareChecker
 
 /-!
 # A mapped authored collection-rest schema
@@ -10,6 +12,8 @@ contains a collection rest at the result sort and an element constructor
 crossing from the other sort. Renaming both sorts and both constructors
 preserves its schema typing. Collapsing the two sorts fails validation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Examples.RestAwareMorphism
 

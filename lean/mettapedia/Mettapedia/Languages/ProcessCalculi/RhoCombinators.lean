@@ -1,43 +1,45 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Admissibility
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Basic
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Blowup
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CollapsedConstructor
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.HereditaryCongruence
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Characteristic
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Compositionality
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CongruenceScope
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CostNotSaturated
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Encoding
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.EncodingLinearity
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.EnvironmentSimulation
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.FanOut
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.FreshReads
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.MetavariableRouting
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.MeTTaFragment
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.MinimalLabel
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NameGrowth
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ObservationBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.OSLFComparison
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Occupancy
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.OccurrenceClassification
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.OccurrenceDispatch
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ReactiveSystem
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RedexDecomposition
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ScopedContextSwitching
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Seeds
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Separation
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SkeletonExtraction
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SoupInstance
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SourceCongruence
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SourceSemantics
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Sufficiency
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Termination
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Translation
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.TranslationScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Admissibility
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Basic
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Blowup
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CollapsedConstructor
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.HereditaryCongruence
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Characteristic
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Compositionality
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CongruenceScope
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CostNotSaturated
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Encoding
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.EncodingLinearity
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.EnvironmentSimulation
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.FanOut
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.FreshReads
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.MetavariableRouting
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.MeTTaFragment
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.MinimalLabel
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NameGrowth
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ObservationBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.OSLFComparison
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Occupancy
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.OccurrenceClassification
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.OccurrenceDispatch
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ReactiveSystem
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RedexDecomposition
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ScopedContextSwitching
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Seeds
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Separation
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SkeletonExtraction
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SoupInstance
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SourceCongruence
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SourceSemantics
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Sufficiency
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Termination
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Translation
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.TranslationScope
 
 /-!
 # Process Calculi: the rho combinators
@@ -81,3 +83,5 @@ sub-calculi are closed under their own reduction.
 - `Separation.lean`, `Sufficiency.lean`, `Admissibility.lean` — what the
   calculus can and cannot do, and which presentations admit a name-free target.
 -/
+
+@[expose] public section

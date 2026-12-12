@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.BoundedProductSubstitution
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.BoundedProductSubstitution
 
 /-!
 # Constructed material pullbacks and dependent-product Beck--Chevalley
@@ -13,6 +15,8 @@ The new graph arguments are pullback pairs; their encodings need not equal
 the old graph arguments. The comparison transports actual dependent terms
 through the fibre equivalence while preserving each codomain material value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedReturnBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedReturnBoundary
 
 /-!
 # The matched-occurrence flag at an HE prepared cursor boundary
@@ -22,6 +24,9 @@ resource coverage, effects, or recursive return-provenance analyzer. Scanning
 the finite executable query is not proof that a bounded source query was
 complete; source coverage is a separate admission boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

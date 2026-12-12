@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWeakHead
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWeakHead
 
 /-!
 # Constructed weak-head checking over the cumulative natural-number model
@@ -11,6 +13,8 @@ execution witness. Both checking and conversion use the constructed shared-
 budget weak-head reducer. The model's declaration, preservation and formation
 proofs discharge the checking soundness obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

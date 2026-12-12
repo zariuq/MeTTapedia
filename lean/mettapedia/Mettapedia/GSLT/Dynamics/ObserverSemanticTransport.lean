@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.SemanticTransport
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
+module
+
+public import Mettapedia.GSLT.Core.SemanticTransport
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
 
 /-!
 # Observer-relative form of semantic transport
@@ -16,6 +18,9 @@ to an observer-preserving map deliberately exposes only its term map and the
 declared view.  No injectivity, reflection, or preservation of a finer observer
 is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

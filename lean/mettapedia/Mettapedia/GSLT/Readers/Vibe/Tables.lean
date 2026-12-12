@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Readers.Vibe.Syntax
+module
+
+public import Mettapedia.GSLT.Readers.Vibe.Syntax
+public meta import Mettapedia.GSLT.Readers.Vibe.Syntax
+public import Mettapedia.GSLT.Readers.BinaryTokens
+public meta import Mettapedia.GSLT.Readers.BinaryTokens
 
 /-!
 # The reader's tables for Vibe's checker input: the specification `gen-tables` mirrors
@@ -10,6 +15,9 @@ terminals could both be cut at one byte position (`BinaryTokens.Spec.conflictFre
 of an instruction only the 27 one-byte opcode sorts and the end of the file have actions, and in the
 middle of an instruction exactly one operand sort does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedQueryTrie
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedQueryTrie
 
 /-!
 # Edits of an ordered grounding-space token trie
@@ -9,6 +11,9 @@ updates an existing edge in place or appends a new edge. Deleting a
 named occurrence prunes prefixes that no longer have descendants,
 without rebuilding their surviving siblings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

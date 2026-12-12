@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: the π-calculus through the front door, modulo its restriction laws
 
@@ -31,6 +37,9 @@ same processes in the same reading.
   while a server with one client does not (`serving_ends`).
 - **A private server stays private** (negative): `(νa) !a(y).0 | x⟨w⟩` has no step (`private_server_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

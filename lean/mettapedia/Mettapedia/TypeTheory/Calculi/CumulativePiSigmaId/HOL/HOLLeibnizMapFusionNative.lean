@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeProofTranslation
-import Mettapedia.Logic.HOL.UniformListMapFusion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeProofTranslation
+public import Mettapedia.Logic.HOL.UniformListMapFusion
 
 /-!
 # The retained uniform map-fusion proof becomes a native proof
@@ -12,6 +14,9 @@ quantified statement, including the source proof's induction application.
 This is a conditional theorem over the existing opaque list signature. It
 does not claim native list computation or construct the induction principle.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

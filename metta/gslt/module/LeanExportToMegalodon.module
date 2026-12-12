@@ -26,7 +26,7 @@ Module LeanExportToMegalodon {
   Theory MgSig() {
     Empty
     Types {
-      Nat; Bool; Cmp; Yes; Name; Names; Tp; Tm; Pf; TpList; Thy;
+      Nat; Bool; Cmp; Yes; Name; Names; Tp; Tm; Pf; TpList; TmList; Thy;
     }
     Terms {
       "nat.z". |- "nat.z" : Nat;
@@ -55,6 +55,8 @@ Module LeanExportToMegalodon {
       "Tp.arr". a:Tp, b:Tp |- "Tp.arr" a b : Tp;
       "tps.nil". |- "tps.nil" : TpList;
       "tps.cons". a:Tp, rest:TpList |- "tps.cons" a rest : TpList;
+      "tms.nil". |- "tms.nil" : TmList;
+      "tms.cons". m:Tm, rest:TmList |- "tms.cons" m rest : TmList;
       "Tm.db". i:Nat |- "Tm.db" i : Tm;
       "Tm.named". n:Name |- "Tm.named" n : Tm;
       "Tm.app". f:Tm, x:Tm |- "Tm.app" f x : Tm;
@@ -76,6 +78,7 @@ Module LeanExportToMegalodon {
     le.AST(base)
     Types {
       LMode; LNames; LNamesA; LNamesB; LNamesC; LReading; LPair; LEqStep;
+      LPfPair; LBridgePair; LTmTriple; LPfArg; LPfArgs; LOptBridge; LGuardList; LTypeStep;
     }
     Terms {
       -- reading mode for beta redexes
@@ -146,9 +149,47 @@ Module LeanExportToMegalodon {
       "lstep.projcong". idx:Tm, e:Tm, se:LEqStep |- "lstep.projcong" idx e se : LEqStep;
       "lstep.beta". bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf |- "lstep.beta" bthm dom fn arg ha : LEqStep;
       "lstep.forallcong". pthm:Name, doms:LPair, cods:LPair, sd:LEqStep, pc:Pf |- "lstep.forallcong" pthm doms cods sd pc : LEqStep;
+      "lstep.sigmacong". sthm:Name, doms:LPair, cods:LPair, sd:LEqStep, pc:Pf |- "lstep.sigmacong" sthm doms cods sd pc : LEqStep;
       "lstep.known". p:Pf |- "lstep.known" p : LEqStep;
 
+      -- Phase B: pairing helpers, mixed theorem args, appCong bridges, iota/projRed, and telescopic guards
+      "lpfpair.mk". p1:Pf, p2:Pf |- "lpfpair.mk" p1 p2 : LPfPair;
+      "lbrpair.mk". b1:LOptBridge, b2:LOptBridge |- "lbrpair.mk" b1 b2 : LBridgePair;
+      "ltm3.mk". a:Tm, b:Tm, c:Tm |- "ltm3.mk" a b c : LTmTriple;
+
+      "lpa.tm". m:Tm |- "lpa.tm" m : LPfArg;
+      "lpa.pf". p:Pf |- "lpa.pf" p : LPfArg;
+      "lpas.nil". |- "lpas.nil" : LPfArgs;
+      "lpas.cons". a:LPfArg, rest:LPfArgs |- "lpas.cons" a rest : LPfArgs;
+
+      "lbr.none". |- "lbr.none" : LOptBridge;
+      "lbr.beta". bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf |- "lbr.beta" bthm dom fn arg ha : LOptBridge;
+
+      "lgs.nil". |- "lgs.nil" : LGuardList;
+      "lgs.cons". guard:Tm, rest:LGuardList |- "lgs.cons" guard rest : LGuardList;
+
+      "lstep.appcong-bridged". fs:LPair, al:Tm, ps:LPfPair, brs:LBridgePair |- "lstep.appcong-bridged" fs al ps brs : LEqStep;
+      "lstep.projred". fthm:Name, args:LPfArgs |- "lstep.projred" fthm args : LEqStep;
+      "lstep.iota". ithm:Name, args:LPfArgs, base:Tm, extras:TmList |- "lstep.iota" ithm args base extras : LEqStep;
+
+      -- Phase C: HasType (8 rules) + ValidDeclStep.addThm proof-step AST (all <= 6 children)
+      "ltstep.sort". sthm:Name, u:Tm, hu:Pf |- "ltstep.sort" sthm u hu : LTypeStep;
+      "ltstep.natlit". nthm:Name, n:Tm, hn:Pf |- "ltstep.natlit" nthm n hn : LTypeStep;
+      "ltstep.fvar-data". hidx:Nat |- "ltstep.fvar-data" hidx : LTypeStep;
+      "ltstep.fvar-prop". p0thm:Name, prop:Tm, hprop:Pf, fv:Tm, hfv:Pf |- "ltstep.fvar-prop" p0thm prop hprop fv hfv : LTypeStep;
+      "ltstep.const". cthm:Name, args:LPfArgs |- "ltstep.const" cthm args : LTypeStep;
+      "ltstep.conv". cthm:Name, e:Tm, ts:LPair, ps:LPfPair |- "ltstep.conv" cthm e ts ps : LTypeStep;
+      "ltstep.app-ap". athm:Name, dc:LPair, f:Tm, hf:Pf, a:Tm, ha:Pf |- "ltstep.app-ap" athm dc f hf a ha : LTypeStep;
+      "ltstep.app-sigma". athm:Name, bthm:Name, lthm:Name, dcf:LTmTriple, a:Tm, ps:LPfPair |- "ltstep.app-sigma" athm bthm lthm dcf a ps : LTypeStep;
+      "ltstep.app-prop". pthm:Name, dom:Tm, cod:Tm, hf:Pf, a:Tm, ha:Pf |- "ltstep.app-prop" pthm dom cod hf a ha : LTypeStep;
+      "ltstep.lam-data". lthm:Name, dom:Tm, cod:Tm, body:Tm, hbody:Pf |- "ltstep.lam-data" lthm dom cod body hbody : LTypeStep;
+      "ltstep.lam-prop". pthm:Name, dom:Tm, cod:Tm, hbody:Pf |- "ltstep.lam-prop" pthm dom cod hbody : LTypeStep;
+      "ltstep.forall-prop". pthm:Name, dom:Tm, cod:Tm, hcod:Pf |- "ltstep.forall-prop" pthm dom cod hcod : LTypeStep;
+      "ltstep.forall-sort". sthm:Name, uv:LPair, huv:LPfPair, dc:LPair, hdc:LPfPair |- "ltstep.forall-sort" sthm uv huv dc hdc : LTypeStep;
+      "ltstep.addthm". cthm:Name, val:Tm, ts:LPair, ps:LPfPair |- "ltstep.addthm" cthm val ts ps : LTypeStep;
+
       "lm.eq-prop". lhs:Tm, rhs:Tm |- "lm.eq-prop" lhs rhs : Tm;
+      "lm.in-prop". inm:Tm, e:Tm, ty:Tm |- "lm.in-prop" inm e ty : Tm;
       "lm.pf-refl". x:Tm |- "lm.pf-refl" x : Pf;
       "lm.pf-symm". x:Tm, pxy:Pf |- "lm.pf-symm" x pxy : Pf;
       "lm.pf-trans". x:Tm, pxy:Pf, pyz:Pf |- "lm.pf-trans" x pxy pyz : Pf;
@@ -156,11 +197,20 @@ Module LeanExportToMegalodon {
       "lm.pf-bincong". op:Tm, x:Tm, x2:Tm, y:Tm, pxx:Pf, pyy:Pf |- "lm.pf-bincong" op x x2 y pxx pyy : Pf;
       "lm.pf-beta". bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf |- "lm.pf-beta" bthm dom fn arg ha : Pf;
       "lm.pf-forallcong". pthm:Name, pi:Tm, dom:Tm, dom2:Tm, cod:Tm, cod2:Tm, pdd:Pf, pc:Pf |- "lm.pf-forallcong" pthm pi dom dom2 cod cod2 pdd pc : Pf;
+      "lm.pf-sigmacong". sthm:Name, sig:Tm, dom:Tm, dom2:Tm, cod:Tm, cod2:Tm, pdd:Pf, pc:Pf |- "lm.pf-sigmacong" sthm sig dom dom2 cod cod2 pdd pc : Pf;
+      "lm.pf-apply". p:Pf, args:LPfArgs |- "lm.pf-apply" p args : Pf;
+      "lm.pf-lift-ap". ap:Tm, base:Tm, p:Pf, extras:TmList |- "lm.pf-lift-ap" ap base p extras : Pf;
+      "lm.pf-bridge-l". ap:Tm, fl:Tm, al:Tm, lbr:LOptBridge, pmid:Pf |- "lm.pf-bridge-l" ap fl al lbr pmid : Pf;
+      "lm.pf-bridge-r". ltm:Tm, rbr:LOptBridge, pleft:Pf |- "lm.pf-bridge-r" ltm rbr pleft : Pf;
       "lm.pf-step". r:LReading, s:LEqStep |- "lm.pf-step" r s : Pf;
+      "lm.pf-type-step". r:LReading, s:LTypeStep |- "lm.pf-type-step" r s : Pf;
       "lm.close-eq". ts:TpList, claim:Tm |- "lm.close-eq" ts claim : Tm;
       "lm.close-pf". ts:TpList, p:Pf |- "lm.close-pf" ts p : Pf;
+      "lm.close-ctx-prop". gs:LGuardList, claim:Tm |- "lm.close-ctx-prop" gs claim : Tm;
+      "lm.close-ctx-pf". gs:LGuardList, p:Pf |- "lm.close-ctx-pf" gs p : Pf;
       "lm.check-eq". t:Thy, lhs:Tm, rhs:Tm, p:Pf |- "lm.check-eq" t lhs rhs p : Yes;
       "lm.check-open-eq". t:Thy, ts:TpList, lhs:Tm, rhs:Tm, p:Pf |- "lm.check-open-eq" t ts lhs rhs p : Yes;
+      "lm.check-ctx-prop". t:Thy, gs:LGuardList, claim:Tm, p:Pf |- "lm.check-ctx-prop" t gs claim p : Yes;
     }
     Rewrites {
       -- extend LeanExport's lx.read-is-proof for Megalodon LRead constructors
@@ -280,7 +330,7 @@ Module LeanExportToMegalodon {
       "PF-TRANS". x:Tm, pxy:Pf, pyz:Pf, x1:Tm, eqbody:Tm | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), x) ~> x1, "lm.eq-prop"(x1, "Tm.db"("nat.z"())) ~> eqbody |- "lm.pf-trans"(x, pxy, pyz) ~> "Pf.proofApp"("Pf.termApp"(pyz, "Tm.lam"("Tp.base"("nat.z"()), eqbody)), pxy);
 
       -- unary context congruence: from pab : a = b, prove (ctx a) = (ctx b)
-      "PF-CONGR1". ctx:Tm, a:Tm, pab:Pf, fa1:Tm, ctx1:Tm, eqbody:Tm, rfa:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), "Tm.app"(ctx, a)) ~> fa1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), ctx) ~> ctx1, "lm.eq-prop"(fa1, "Tm.app"(ctx1, "Tm.db"("nat.z"()))) ~> eqbody, "lm.pf-refl"("Tm.app"(ctx, a)) ~> rfa |- "lm.pf-congr1"(ctx, a, pab) ~> "Pf.proofApp"("Pf.termApp"(pab, "Tm.lam"("Tp.base"("nat.z"()), eqbody)), rfa);
+      "PF-CONGR1". contextFn:Tm, a:Tm, pab:Pf, fa1:Tm, ctx1:Tm, eqbody:Tm, rfa:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), "Tm.app"(contextFn, a)) ~> fa1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), contextFn) ~> ctx1, "lm.eq-prop"(fa1, "Tm.app"(ctx1, "Tm.db"("nat.z"()))) ~> eqbody, "lm.pf-refl"("Tm.app"(contextFn, a)) ~> rfa |- "lm.pf-congr1"(contextFn, a, pab) ~> "Pf.proofApp"("Pf.termApp"(pab, "Tm.lam"("Tp.base"("nat.z"()), eqbody)), rfa);
 
       -- binary operator congruence: from pxx : x = x2 and pyy : y = y2, prove (op x y) = (op x2 y2)
       "PF-BINCONG". op:Tm, x:Tm, x2:Tm, y:Tm, pxx:Pf, pyy:Pf, op1:Tm, y1:Tm, p1:Pf, p2:Pf, p:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), op) ~> op1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), y) ~> y1, "lm.pf-congr1"("Tm.lam"("Tp.base"("nat.z"()), "Tm.app"("Tm.app"(op1, "Tm.db"("nat.z"())), y1)), x, pxx) ~> p1, "lm.pf-congr1"("Tm.app"(op, x2), y, pyy) ~> p2, "lm.pf-trans"("Tm.app"("Tm.app"(op, x), y), p1, p2) ~> p |- "lm.pf-bincong"(op, x, x2, y, pxx, pyy) ~> p;
@@ -291,25 +341,73 @@ Module LeanExportToMegalodon {
       -- Egal Pi congruence: Pi A B = Pi A' B' from pdd : A = A' and pc : forall x :e A', B x = B' x
       "PF-FORALLCONG". pthm:Name, pi:Tm, dom:Tm, dom2:Tm, cod:Tm, cod2:Tm, pdd:Pf, pc:Pf, pi1:Tm, cod1:Tm, p1:Pf, p:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), pi) ~> pi1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), cod) ~> cod1, "lm.pf-congr1"("Tm.lam"("Tp.base"("nat.z"()), "Tm.app"("Tm.app"(pi1, "Tm.db"("nat.z"())), cod1)), dom, pdd) ~> p1, "lm.pf-trans"("Tm.app"("Tm.app"(pi, dom), cod), p1, "Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.termApp"("Pf.known"(pthm), dom2), cod), cod2), pc)) ~> p |- "lm.pf-forallcong"(pthm, pi, dom, dom2, cod, cod2, pdd, pc) ~> p;
 
-      -- derivation-step proof interpreter
+      -- Egal Sigma congruence: Sigma A B = Sigma A' B' from pdd : A = A' and pc : forall x :e A', B x = B' x
+      "PF-SIGMACONG". sthm:Name, sig:Tm, dom:Tm, dom2:Tm, cod:Tm, cod2:Tm, pdd:Pf, pc:Pf, sig1:Tm, cod1:Tm, p1:Pf, p:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), sig) ~> sig1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), cod) ~> cod1, "lm.pf-congr1"("Tm.lam"("Tp.base"("nat.z"()), "Tm.app"("Tm.app"(sig1, "Tm.db"("nat.z"())), cod1)), dom, pdd) ~> p1, "lm.pf-trans"("Tm.app"("Tm.app"(sig, dom), cod), p1, "Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.termApp"("Pf.known"(sthm), dom2), cod), cod2), pc)) ~> p |- "lm.pf-sigmacong"(sthm, sig, dom, dom2, cod, cod2, pdd, pc) ~> p;
+
+      -- Membership proposition: In e ty
+      "PF-IN-PROP". inm:Tm, e:Tm, ty:Tm |- "lm.in-prop"(inm, e, ty) ~> "Tm.app"("Tm.app"(inm, e), ty);
+
+      -- Mixed term/proof application fold over any Megalodon theorem or proof term
+      "PF-APPLY-NIL". p:Pf |- "lm.pf-apply"(p, "lpas.nil"()) ~> p;
+      "PF-APPLY-TM". p:Pf, m:Tm, rest:LPfArgs, r:Pf | "lm.pf-apply"("Pf.termApp"(p, m), rest) ~> r |- "lm.pf-apply"(p, "lpas.cons"("lpa.tm"(m), rest)) ~> r;
+      "PF-APPLY-PF". p:Pf, q:Pf, rest:LPfArgs, r:Pf | "lm.pf-apply"("Pf.proofApp"(p, q), rest) ~> r |- "lm.pf-apply"(p, "lpas.cons"("lpa.pf"(q), rest)) ~> r;
+
+      -- Lift an equality proof `p : base = rhs` through trailing `ap _ extra` applications (iota with extra args)
+      "PF-LIFT-AP-NIL". ap:Tm, base:Tm, p:Pf |- "lm.pf-lift-ap"(ap, base, p, "tms.nil"()) ~> p;
+      "PF-LIFT-AP-CONS". ap:Tm, base:Tm, p:Pf, x:Tm, rest:TmList, ap1:Tm, x1:Tm, p1:Pf, r:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), ap) ~> ap1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), x) ~> x1, "lm.pf-congr1"("Tm.lam"("Tp.base"("nat.z"()), "Tm.app"("Tm.app"(ap1, "Tm.db"("nat.z"())), x1)), base, p) ~> p1, "lm.pf-lift-ap"(ap, "Tm.app"("Tm.app"(ap, base), x), p1, rest) ~> r |- "lm.pf-lift-ap"(ap, base, p, "tms.cons"(x, rest)) ~> r;
+
+      -- Bridged appCong helpers: connect beta-collapsed HO spines to `ap fl al = ap fr ar`
+      "PF-BRIDGE-L-NONE". ap:Tm, fl:Tm, al:Tm, pmid:Pf |- "lm.pf-bridge-l"(ap, fl, al, "lbr.none"(), pmid) ~> pmid;
+      "PF-BRIDGE-L-BETA". ap:Tm, fl:Tm, al:Tm, bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf, pmid:Pf, pb:Pf, ps:Pf, p:Pf | "lm.pf-beta"(bthm, dom, fn, arg, ha) ~> pb, "lm.pf-symm"("Tm.app"("Tm.app"(ap, fl), al), pb) ~> ps, "lm.pf-trans"("Tm.app"(fn, arg), ps, pmid) ~> p |- "lm.pf-bridge-l"(ap, fl, al, "lbr.beta"(bthm, dom, fn, arg, ha), pmid) ~> p;
+      "PF-BRIDGE-R-NONE". ltm:Tm, pleft:Pf |- "lm.pf-bridge-r"(ltm, "lbr.none"(), pleft) ~> pleft;
+      "PF-BRIDGE-R-BETA". ltm:Tm, bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf, pleft:Pf, pb:Pf, p:Pf | "lm.pf-beta"(bthm, dom, fn, arg, ha) ~> pb, "lm.pf-trans"(ltm, pleft, pb) ~> p |- "lm.pf-bridge-r"(ltm, "lbr.beta"(bthm, dom, fn, arg, ha), pleft) ~> p;
+
+      -- derivation-step proof interpreter (Phase B: all 10 IsDefEq rules)
       "PF-STEP-REFL". r:LReading, x:Tm, p:Pf | "lm.pf-refl"(x) ~> p |- "lm.pf-step"(r, "lstep.refl"(x)) ~> p;
       "PF-STEP-SYMM". r:LReading, x:Tm, y:Tm, s:LEqStep, ps:Pf, p:Pf | "lm.pf-step"(r, s) ~> ps, "lm.pf-symm"(x, ps) ~> p |- "lm.pf-step"(r, "lstep.symm"(x, y, s)) ~> p;
       "PF-STEP-TRANS". r:LReading, x:Tm, s1:LEqStep, s2:LEqStep, p1:Pf, p2:Pf, p:Pf | "lm.pf-step"(r, s1) ~> p1, "lm.pf-step"(r, s2) ~> p2, "lm.pf-trans"(x, p1, p2) ~> p |- "lm.pf-step"(r, "lstep.trans"(x, s1, s2)) ~> p;
-      "PF-STEP-CONGR1". r:LReading, ctx:Tm, a:Tm, s:LEqStep, ps:Pf, p:Pf | "lm.pf-step"(r, s) ~> ps, "lm.pf-congr1"(ctx, a, ps) ~> p |- "lm.pf-step"(r, "lstep.congr1"(ctx, a, s)) ~> p;
+      "PF-STEP-CONGR1". r:LReading, contextFn:Tm, a:Tm, s:LEqStep, ps:Pf, p:Pf | "lm.pf-step"(r, s) ~> ps, "lm.pf-congr1"(contextFn, a, ps) ~> p |- "lm.pf-step"(r, "lstep.congr1"(contextFn, a, s)) ~> p;
       "PF-STEP-BINCONG". r:LReading, op:Tm, x:Tm, x2:Tm, y:Tm, sx:LEqStep, sy:LEqStep, px:Pf, py:Pf, p:Pf | "lm.pf-step"(r, sx) ~> px, "lm.pf-step"(r, sy) ~> py, "lm.pf-bincong"(op, x, x2, y, px, py) ~> p |- "lm.pf-step"(r, "lstep.bincong"(op, x, x2, y, sx, sy)) ~> p;
       "PF-STEP-APPCONG". r:LReading, f:Tm, f2:Tm, a:Tm, sf:LEqStep, sa:LEqStep, ns:LNames, ap:Tm, pf:Pf, pa:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-ap"(ns) ~> ap, "lm.pf-step"(r, sf) ~> pf, "lm.pf-step"(r, sa) ~> pa, "lm.pf-bincong"(ap, f, f2, a, pf, pa) ~> p |- "lm.pf-step"(r, "lstep.appcong"(f, f2, a, sf, sa)) ~> p;
+      "PF-STEP-APPCONG-BRIDGED-N". r:LReading, fl:Tm, fr:Tm, al:Tm, pf:Pf, pa:Pf, rbr:LOptBridge, ns:LNames, ap:Tm, pmid:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-ap"(ns) ~> ap, "lm.pf-bincong"(ap, fl, fr, al, pf, pa) ~> pmid, "lm.pf-bridge-r"("Tm.app"("Tm.app"(ap, fl), al), rbr, pmid) ~> p |- "lm.pf-step"(r, "lstep.appcong-bridged"("lpair.mk"(fl, fr), al, "lpfpair.mk"(pf, pa), "lbrpair.mk"("lbr.none"(), rbr))) ~> p;
+      "PF-STEP-APPCONG-BRIDGED-B". r:LReading, fl:Tm, fr:Tm, al:Tm, pf:Pf, pa:Pf, bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf, rbr:LOptBridge, ns:LNames, ap:Tm, pmid:Pf, pl:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-ap"(ns) ~> ap, "lm.pf-bincong"(ap, fl, fr, al, pf, pa) ~> pmid, "lm.pf-bridge-l"(ap, fl, al, "lbr.beta"(bthm, dom, fn, arg, ha), pmid) ~> pl, "lm.pf-bridge-r"("Tm.app"(fn, arg), rbr, pl) ~> p |- "lm.pf-step"(r, "lstep.appcong-bridged"("lpair.mk"(fl, fr), al, "lpfpair.mk"(pf, pa), "lbrpair.mk"("lbr.beta"(bthm, dom, fn, arg, ha), rbr))) ~> p;
       "PF-STEP-PROJCONG". r:LReading, idx:Tm, e:Tm, se:LEqStep, ns:LNames, fld:Tm, pe:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-field"(ns) ~> fld, "lm.pf-step"(r, se) ~> pe, "lm.pf-congr1"("Tm.app"(fld, idx), e, pe) ~> p |- "lm.pf-step"(r, "lstep.projcong"(idx, e, se)) ~> p;
+      "PF-STEP-PROJRED". r:LReading, fthm:Name, args:LPfArgs, p:Pf | "lm.pf-apply"("Pf.known"(fthm), args) ~> p |- "lm.pf-step"(r, "lstep.projred"(fthm, args)) ~> p;
+      "PF-STEP-IOTA". r:LReading, ithm:Name, args:LPfArgs, base:Tm, extras:TmList, ns:LNames, ap:Tm, p0:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-ap"(ns) ~> ap, "lm.pf-apply"("Pf.known"(ithm), args) ~> p0, "lm.pf-lift-ap"(ap, base, p0, extras) ~> p |- "lm.pf-step"(r, "lstep.iota"(ithm, args, base, extras)) ~> p;
       "PF-STEP-BETA". r:LReading, bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf, p:Pf | "lm.pf-beta"(bthm, dom, fn, arg, ha) ~> p |- "lm.pf-step"(r, "lstep.beta"(bthm, dom, fn, arg, ha)) ~> p;
       "PF-STEP-FORALLCONG". r:LReading, pthm:Name, dom:Tm, dom2:Tm, cod:Tm, cod2:Tm, sd:LEqStep, pc:Pf, ns:LNames, pi:Tm, pdd:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-pi"(ns) ~> pi, "lm.pf-step"(r, sd) ~> pdd, "lm.pf-forallcong"(pthm, pi, dom, dom2, cod, cod2, pdd, pc) ~> p |- "lm.pf-step"(r, "lstep.forallcong"(pthm, "lpair.mk"(dom, dom2), "lpair.mk"(cod, cod2), sd, pc)) ~> p;
+      "PF-STEP-SIGMACONG". r:LReading, sthm:Name, dom:Tm, dom2:Tm, cod:Tm, cod2:Tm, sd:LEqStep, pc:Pf, ns:LNames, sig:Tm, pdd:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-sigma"(ns) ~> sig, "lm.pf-step"(r, sd) ~> pdd, "lm.pf-sigmacong"(sthm, sig, dom, dom2, cod, cod2, pdd, pc) ~> p |- "lm.pf-step"(r, "lstep.sigmacong"(sthm, "lpair.mk"(dom, dom2), "lpair.mk"(cod, cod2), sd, pc)) ~> p;
       "PF-STEP-KNOWN". r:LReading, p:Pf |- "lm.pf-step"(r, "lstep.known"(p)) ~> p;
+
+      -- Phase C: HasType (all 8 rules) + ValidDeclStep.addThm proof-term interpreter
+      "PF-HT-SORT". r:LReading, sthm:Name, u:Tm, hu:Pf |- "lm.pf-type-step"(r, "ltstep.sort"(sthm, u, hu)) ~> "Pf.proofApp"("Pf.termApp"("Pf.known"(sthm), u), hu);
+      "PF-HT-NATLIT". r:LReading, nthm:Name, n:Tm, hn:Pf |- "lm.pf-type-step"(r, "ltstep.natlit"(nthm, n, hn)) ~> "Pf.proofApp"("Pf.termApp"("Pf.known"(nthm), n), hn);
+      "PF-HT-FVAR-DATA". r:LReading, hidx:Nat |- "lm.pf-type-step"(r, "ltstep.fvar-data"(hidx)) ~> "Pf.hyp"(hidx);
+      "PF-HT-FVAR-PROP". r:LReading, p0thm:Name, prop:Tm, hprop:Pf, fv:Tm, hfv:Pf |- "lm.pf-type-step"(r, "ltstep.fvar-prop"(p0thm, prop, hprop, fv, hfv)) ~> "Pf.proofApp"("Pf.termApp"("Pf.proofApp"("Pf.termApp"("Pf.known"(p0thm), prop), hprop), fv), hfv);
+      "PF-HT-CONST". r:LReading, cthm:Name, args:LPfArgs, p:Pf | "lm.pf-apply"("Pf.known"(cthm), args) ~> p |- "lm.pf-type-step"(r, "ltstep.const"(cthm, args)) ~> p;
+      "PF-HT-CONV". r:LReading, cthm:Name, e:Tm, t1:Tm, t2:Tm, heq:Pf, hty:Pf |- "lm.pf-type-step"(r, "ltstep.conv"(cthm, e, "lpair.mk"(t1, t2), "lpfpair.mk"(heq, hty))) ~> "Pf.proofApp"("Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.termApp"("Pf.known"(cthm), e), t1), t2), heq), hty);
+      "PF-HT-APP-AP". r:LReading, athm:Name, dom:Tm, cod:Tm, f:Tm, hf:Pf, a:Tm, ha:Pf |- "lm.pf-type-step"(r, "ltstep.app-ap"(athm, "lpair.mk"(dom, cod), f, hf, a, ha)) ~> "Pf.proofApp"("Pf.termApp"("Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.termApp"("Pf.known"(athm), dom), cod), f), hf), a), ha);
+      "PF-HT-APP-SIGMA". r:LReading, athm:Name, bthm:Name, lthm:Name, dom:Tm, cod:Tm, fn:Tm, a:Tm, hf:Pf, ha:Pf, ns:LNames, sig:Tm, ap:Tm, pb:Pf, pa:Pf | "lm.names-of"(r) ~> ns, "lm.n-sigma"(ns) ~> sig, "lm.n-ap"(ns) ~> ap, "lm.pf-beta"(bthm, dom, fn, a, ha) ~> pb, "lm.pf-type-step"(r, "ltstep.app-ap"(athm, "lpair.mk"(dom, cod), "Tm.app"("Tm.app"(sig, dom), fn), hf, a, ha)) ~> pa |- "lm.pf-type-step"(r, "ltstep.app-sigma"(athm, bthm, lthm, "ltm3.mk"(dom, cod, fn), a, "lpfpair.mk"(hf, ha))) ~> "Pf.proofApp"("Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.termApp"("Pf.known"(lthm), "Tm.app"("Tm.app"(ap, "Tm.app"("Tm.app"(sig, dom), fn)), a)), "Tm.app"(fn, a)), "Tm.app"(cod, a)), pb), pa);
+      "PF-HT-APP-PROP". r:LReading, pthm:Name, dom:Tm, cod:Tm, hf:Pf, a:Tm, ha:Pf |- "lm.pf-type-step"(r, "ltstep.app-prop"(pthm, dom, cod, hf, a, ha)) ~> "Pf.proofApp"("Pf.termApp"("Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.known"(pthm), dom), cod), hf), a), ha);
+      "PF-HT-LAM-DATA". r:LReading, lthm:Name, dom:Tm, cod:Tm, body:Tm, hbody:Pf |- "lm.pf-type-step"(r, "ltstep.lam-data"(lthm, dom, cod, body, hbody)) ~> "Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.termApp"("Pf.known"(lthm), dom), cod), body), hbody);
+      "PF-HT-LAM-PROP". r:LReading, pthm:Name, dom:Tm, cod:Tm, hbody:Pf |- "lm.pf-type-step"(r, "ltstep.lam-prop"(pthm, dom, cod, hbody)) ~> "Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.known"(pthm), dom), cod), hbody);
+      "PF-HT-FORALL-PROP". r:LReading, pthm:Name, dom:Tm, cod:Tm, hcod:Pf |- "lm.pf-type-step"(r, "ltstep.forall-prop"(pthm, dom, cod, hcod)) ~> "Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.known"(pthm), dom), cod), hcod);
+      "PF-HT-FORALL-SORT". r:LReading, sthm:Name, u:Tm, v:Tm, hu:Pf, hv:Pf, dom:Tm, cod:Tm, hdom:Pf, hcod:Pf |- "lm.pf-type-step"(r, "ltstep.forall-sort"(sthm, "lpair.mk"(u, v), "lpfpair.mk"(hu, hv), "lpair.mk"(dom, cod), "lpfpair.mk"(hdom, hcod))) ~> "Pf.proofApp"("Pf.termApp"("Pf.proofApp"("Pf.termApp"("Pf.proofApp"("Pf.termApp"("Pf.proofApp"("Pf.termApp"("Pf.known"(sthm), u), hu), v), hv), dom), hdom), cod), hcod);
+      "PF-HT-ADDTHM". r:LReading, cthm:Name, val:Tm, t1:Tm, t2:Tm, heq:Pf, hval:Pf |- "lm.pf-type-step"(r, "ltstep.addthm"(cthm, val, "lpair.mk"(t1, t2), "lpfpair.mk"(heq, hval))) ~> "Pf.proofApp"("Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.termApp"("Pf.known"(cthm), val), t1), t2), heq), hval);
 
       -- universal closure of open equality judgments + Megalodon kernel theorem checking
       "LM-CLOSE-EQ-NIL". c:Tm |- "lm.close-eq"("tps.nil"(), c) ~> c;
       "LM-CLOSE-EQ-CONS". a:Tp, rest:TpList, c:Tm, r:Tm | "lm.close-eq"(rest, "Tm.all"(a, c)) ~> r |- "lm.close-eq"("tps.cons"(a, rest), c) ~> r;
       "LM-CLOSE-PF-NIL". p:Pf |- "lm.close-pf"("tps.nil"(), p) ~> p;
       "LM-CLOSE-PF-CONS". a:Tp, rest:TpList, p:Pf, r:Pf | "lm.close-pf"(rest, "Pf.termLam"(a, p)) ~> r |- "lm.close-pf"("tps.cons"(a, rest), p) ~> r;
+      -- guarded telescopic closure: forall x : set, guard -> claim
+      "LM-CLOSE-CTX-PROP-NIL". c:Tm |- "lm.close-ctx-prop"("lgs.nil"(), c) ~> c;
+      "LM-CLOSE-CTX-PROP-CONS". g:Tm, rest:LGuardList, c:Tm, r:Tm | "lm.close-ctx-prop"(rest, "Tm.all"("Tp.base"("nat.z"()), "Tm.imp"(g, c))) ~> r |- "lm.close-ctx-prop"("lgs.cons"(g, rest), c) ~> r;
+      "LM-CLOSE-CTX-PF-NIL". p:Pf |- "lm.close-ctx-pf"("lgs.nil"(), p) ~> p;
+      "LM-CLOSE-CTX-PF-CONS". g:Tm, rest:LGuardList, p:Pf, r:Pf | "lm.close-ctx-pf"(rest, "Pf.termLam"("Tp.base"("nat.z"()), "Pf.proofLam"(g, p))) ~> r |- "lm.close-ctx-pf"("lgs.cons"(g, rest), p) ~> r;
       "LM-CHECK-EQ". t:Thy, lhs:Tm, rhs:Tm, p:Pf, claim:Tm, ok:Yes | "lm.eq-prop"(lhs, rhs) ~> claim, "thm.check"(t, claim, p) ~> ok |- "lm.check-eq"(t, lhs, rhs, p) ~> ok;
       "LM-CHECK-OPEN-EQ". t:Thy, ts:TpList, lhs:Tm, rhs:Tm, p:Pf, c0:Tm, c:Tm, p1:Pf, ok:Yes | "lm.eq-prop"(lhs, rhs) ~> c0, "lm.close-eq"(ts, c0) ~> c, "lm.close-pf"(ts, p) ~> p1, "thm.check"(t, c, p1) ~> ok |- "lm.check-open-eq"(t, ts, lhs, rhs, p) ~> ok;
+      "LM-CHECK-CTX-PROP". t:Thy, gs:LGuardList, claim:Tm, p:Pf, c:Tm, p1:Pf, ok:Yes | "lm.close-ctx-prop"(gs, claim) ~> c, "lm.close-ctx-pf"(gs, p) ~> p1, "thm.check"(t, c, p1) ~> ok |- "lm.check-ctx-prop"(t, gs, claim, p) ~> ok;
     }
   }
   Theory Reading() {

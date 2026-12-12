@@ -1,0 +1,42 @@
+[
+  {
+    "edit": 3,
+    "issued": [
+      {
+        "slot": 0,
+        "schema": "(= (port-origin outer) (quote editor))"
+      }
+    ]
+  },
+  {
+    "edit": 5,
+    "issued": [
+      {
+        "slot": 1,
+        "schema": "(= (port-origin inner) (quote nested))"
+      }
+    ]
+  },
+  {
+    "edit": 3,
+    "issued": [
+      {
+        "slot": 1,
+        "schema": "(= (port-origin outer) (quote retained))"
+      }
+    ]
+  },
+  {
+    "edit": 5,
+    "issued": [
+      {
+        "slot": 0,
+        "schema": "(= (port-origin outer) (quote editor))"
+      },
+      {
+        "slot": 2,
+        "schema": "(= (port-origin outer) (quote replacement))"
+      }
+    ]
+  }
+]

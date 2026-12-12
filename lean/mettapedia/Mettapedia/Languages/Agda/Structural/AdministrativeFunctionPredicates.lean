@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativePresheaf
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionPredicates
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativePresheaf
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionPredicates
 
 /-!
 # Application and internal function predicates over formed Agda contexts
@@ -10,6 +12,9 @@ implies the internal function predicate for its domain and codomain fibres.
 Neither this map nor that implication identifies conversion classes or
 asserts a converse characterization of Agda typing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

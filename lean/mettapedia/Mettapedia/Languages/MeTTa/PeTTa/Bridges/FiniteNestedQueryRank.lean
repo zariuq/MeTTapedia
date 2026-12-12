@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryCompletion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryCompletion
 
 /-!
 # Exact remaining-head balance for dynamic insertion phases
@@ -8,6 +10,8 @@ insertion consumes one previously absent catalogue head; a held head consumes
 nothing. The source answer count therefore accounts for the rank decrease
 through every nested read and ordered body traversal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalComposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SafetyControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalComposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SafetyControls
 
 /-!
 # A later binding cannot discharge an earlier blocking guard retroactively
@@ -8,6 +10,8 @@ These are state guards (asks). A language may separately retain a type
 obligation on a conditional answer; that policy is not identified with
 executing a rule whose blocking precondition has not been established.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

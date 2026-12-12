@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.TrustRegion
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Normed.Module.Normalize
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.TrustRegion
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Normed.Module.Normalize
 
 /-!
 # Arbitrary-depth strict origin by line restriction
@@ -22,6 +24,8 @@ All spaces are real Hilbert spaces.  A list of continuous linear maps is the
 coordinate-free form of a same-width matrix chain; no scalar-weight
 specialization is used in the depth argument.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

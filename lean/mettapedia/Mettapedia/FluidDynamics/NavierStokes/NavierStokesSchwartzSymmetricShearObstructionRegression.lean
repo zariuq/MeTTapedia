@@ -1,8 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzSymmetricShearObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzSymmetricShearObstruction
 
 /-!
 # Regression checks for the symmetric-shear Schwartz obstruction
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedRestriction
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedRestriction
 
 /-!
 # Independent comparisons on the original program theory
@@ -9,6 +11,9 @@ base comparison; the named predicate map supplies the proposition
 comparison. Neither input presupposes the interpretation of primitive
 logical, modal or constructor declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

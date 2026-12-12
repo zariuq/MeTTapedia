@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.Machines.RentOrBuyIndex
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Machines.RentOrBuyIndex
 
 /-!
 # Indexes restricted to one head: built from the head's rows
@@ -23,6 +25,8 @@ set.  This file proves:
   every row, `N` from the heads' rows;
 * `heads_competitive`: the rent-or-buy rule per head, summed over the heads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

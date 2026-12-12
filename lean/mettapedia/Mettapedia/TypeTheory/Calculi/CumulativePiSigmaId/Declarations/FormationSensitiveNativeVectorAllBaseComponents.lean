@@ -1,6 +1,18 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllAlignmentComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllAlignmentComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
 
 /-!
 # Original native Vector All production through its base argument
@@ -10,6 +22,8 @@ evidence. Its assembled code is identified with the original bounded
 producer result and independently replayed. Closed code receipts are proof
 data. The original executable producer and checker are unchanged.
 -/
+
+@[expose] public section
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
 set_option autoImplicit false
@@ -31,7 +45,7 @@ local instance : DecidableRel NativeVectorAll.rules.headEq :=
 
 
 def baseApplication : Tower.Tm 5 := .app ReplayComponents.motiveApplication unitEvidence
-private def candidateType3 : Tower.Tm 5 :=
+def candidateType3 : Tower.Tm 5 :=
   (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.var 5) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 6)) (.var 1)) (.pi (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.var 7)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.var 10) (.var 2)) (.var 1))))))) (.var 2)) (.var 0)) (.sigma (.app (.var 7) (.var 2)) (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.var 9)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.var 12) (.var 2)) (.var 1))))))) (.var 4)) (.var 2))))))) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 6)) (.var 0)) (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.var 7)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.var 10) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))))
 
 
@@ -44,13 +58,13 @@ private theorem third_alignment_accepted :
       (congrArg₂ Bool.and ReplayComponents.motiveApplication_replay ReplayComponents.motiveApplication_alignmentGuard)
 
 
-private theorem third_alignment_present :
+theorem third_alignment_present :
     (FormationSensitiveElaboration.align NativeVectorAll.rules NativeVectorAll.choices
       123 contextAPWNV ReplayComponents.motiveApplication ReplayComponents.motiveApplicationType ReplayComponents.motiveApplicationView ReplayComponents.motiveApplicationCode).isSome = true := by
   exact FormationSensitiveElaboration.alignment_produced_of_replay NativeVectorAll.rules NativeVectorAll.decoder NativeVectorAll.choices
     123 contextAPWNV ReplayComponents.motiveApplication ReplayComponents.motiveApplicationType ReplayComponents.motiveApplicationView ReplayComponents.motiveApplicationCode third_alignment_accepted
 
-private noncomputable def actualAlignment2 :=
+noncomputable def actualAlignment2 :=
   FormationSensitiveElaboration.producedAlignmentCode NativeVectorAll.rules NativeVectorAll.choices
     123 contextAPWNV ReplayComponents.motiveApplication ReplayComponents.motiveApplicationType ReplayComponents.motiveApplicationView ReplayComponents.motiveApplicationCode third_alignment_present
 
@@ -72,22 +86,22 @@ private theorem actualAlignment2_replay :
     third_alignment_present).symm.trans third_alignment_accepted
 
 
-private def thirdDomain : Tower.Tm 5 :=
+def thirdDomain : Tower.Tm 5 :=
   match ReplayComponents.motiveApplicationView with | .pi domain _ => domain | _ => .head .legacyGround
-private def thirdBody : Tower.Tm 6 :=
+def thirdBody : Tower.Tm 6 :=
   match ReplayComponents.motiveApplicationView with | .pi _ body => body | _ => .head .legacyGround
 
 private theorem motiveView_shape : ReplayComponents.motiveApplicationView = .pi thirdDomain thirdBody := rfl
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 3000000 in
-private theorem base_present :
+theorem base_present :
     (FormationSensitiveElaboration.check NativeVectorAll.rules NativeVectorAll.choices
       123 contextAPWNV unitEvidence thirdDomain).isSome = true := by
   rw [FormationSensitiveElaboration.check_success,ReplayComponents.choices_for_proof_evaluation]
   decide +kernel
 
-private noncomputable def actualBaseCode := FormationSensitiveElaboration.producedTermCode NativeVectorAll.rules
+noncomputable def actualBaseCode := FormationSensitiveElaboration.producedTermCode NativeVectorAll.rules
   NativeVectorAll.choices 123 contextAPWNV unitEvidence thirdDomain base_present
 
 private theorem actualBaseCode_origin :
@@ -110,7 +124,7 @@ private theorem actualBaseCode_replay :
   decide +kernel
 
 
-private noncomputable def actualCode3 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
+noncomputable def actualCode3 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
   .appElim thirdDomain thirdBody actualAlignment2 actualBaseCode
 
 set_option maxRecDepth 10000 in

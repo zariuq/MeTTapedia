@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.BooleanFacts
-import Mettapedia.Languages.HOLLight.HOLSyntaxWire
+module
+
+public import Mettapedia.Logic.HOL.BooleanFacts
+public import Mettapedia.Languages.HOLLight.HOLSyntaxWire
 
 /-!
 # Native HOL Light presentation of the typed Boolean facts
@@ -7,6 +9,8 @@ import Mettapedia.Languages.HOLLight.HOLSyntaxWire
 These are typed claims for independent replay. Their source-data meaning is
 qualified by the selected Boolean reading; printing a claim is not a proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

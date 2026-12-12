@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.ScopedTheoryImports
-import Mettapedia.Logic.LP.FiniteDependencyClosure
+module
+
+public import Mettapedia.GSLT.Contracts.ScopedTheoryImports
+public import Mettapedia.Logic.LP.FiniteDependencyClosure
 
 /-!
 # Protecting transitive definition imports
@@ -15,6 +17,9 @@ Untyped reflective code cannot certify its own complete dependency
 list merely by advertising one. Module programs over a restricted
 slot interface enforce the restriction for every branch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -71,13 +76,13 @@ theorem protected_import [DecidableEq Payload] {pinned incoming : Catalog Name P
 
 namespace Controls
 
-private def testCatalog : Catalog (Fin 3) Nat :=
+def testCatalog : Catalog (Fin 3) Nat :=
   fun name => if name = 0 then some ⟨4, {1}⟩ else if name = 1 then some ⟨5, ∅⟩ else none
 
-private def changesUnused : Catalog (Fin 3) Nat :=
+def changesUnused : Catalog (Fin 3) Nat :=
   fun name => if name = 2 then some ⟨6, ∅⟩ else testCatalog name
 
-private def changesHelper : Catalog (Fin 3) Nat :=
+def changesHelper : Catalog (Fin 3) Nat :=
   fun name => if name = 1 then some ⟨6, ∅⟩ else testCatalog name
 
 theorem unrelated_definition_is_admitted :

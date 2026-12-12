@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BoundCallComposition
-import Mettapedia.Languages.MeTTa.PeTTa.PureData
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BoundCallComposition
+public import Mettapedia.Languages.MeTTa.PeTTa.PureData
 
 /-!
 # Source execution certificates shared by the two call fragments
@@ -10,6 +12,8 @@ construct certificates from source operations. One certificate therefore
 provides both the original execution and its conservative captured-call
 execution, without asserting whole-program evaluator equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

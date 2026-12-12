@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactABCompressionObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ExactABCompressionObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Exact `(a, b)` Route Regression
@@ -10,6 +12,8 @@ These fixtures consume the concrete `BitVec` obstruction endpoints directly on
 small parameter choices, so the manuscript-facing recovery wrappers remain
 connected to the intended truth-table contradictions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

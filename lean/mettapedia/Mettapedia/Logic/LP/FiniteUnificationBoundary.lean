@@ -1,11 +1,15 @@
-import Mettapedia.Logic.LP.TotalUnificationStructural
-import Mettapedia.Logic.LP.RuntimeUnification
+module
+
+public import Mettapedia.Logic.LP.TotalUnificationStructural
+public import Mettapedia.Logic.LP.RuntimeUnification
 
 /-! A finite substitution is useful at boundaries whose continuation
 accepts finite terms. An occurs-check failure alone cannot authorize
 logical refusal when the source unifier also accepts rational trees.
 The existing graph execution supplies an independent refusal witness or
 leaves the branch unresolved. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

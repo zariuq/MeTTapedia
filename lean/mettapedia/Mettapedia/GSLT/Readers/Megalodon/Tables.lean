@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Readers.Megalodon.Syntax
-import Mettapedia.GSLT.Readers.Export
+module
+
+public import Mettapedia.GSLT.Readers.Megalodon.Syntax
+public meta import Mettapedia.GSLT.Readers.Megalodon.Syntax
+public import Mettapedia.GSLT.Readers.Export
+public meta import Mettapedia.GSLT.Readers.Export
 
 /-!
 # The reader's tables for Megalodon's record: the specification `gen-tables` mirrors
@@ -10,6 +14,9 @@ and no token two terminals could both read with different actions in one state. 
 declaration line and a term, and the theorem lines are followed by four kinds of lines that all
 begin with `(`, so this is also the check that one token of look-ahead decides every step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

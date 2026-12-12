@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86EffectiveFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86EffectiveFetch
 
 /-!
 # The pinned Sail x86 instruction-fetch definition
@@ -9,6 +11,9 @@ path does not invoke them. Shadowed type names are qualified. Host IR
 generation is omitted for the fetch definition, leaving kernel checking and
 reduction unchanged. Execution and native-byte linkage are separate proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

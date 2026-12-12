@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.GSLT.Parsing.ExactDecimalLexeme
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.GSLT.Parsing.ExactDecimalLexeme
 
 /-!
 # Complete consumption by the exact decimal parser
@@ -9,6 +11,8 @@ do not claim a floating-point conversion law or native C correspondence.
 Successful parsing accounts for every input character, including characters
 after an otherwise valid numeric prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

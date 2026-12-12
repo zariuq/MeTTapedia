@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.PredicateContextInstantiation
-import Mettapedia.GSLT.LanguageDef.AdmittedSourceCasePremiseControls
+module
+
+public import Mettapedia.Logic.HOL.PredicateContextInstantiation
+public import Mettapedia.GSLT.LanguageDef.AdmittedSourceCasePremiseControls
+
+@[expose] public section
 
 /-!
 # Original Cons premises instantiate a dependent predicate context
@@ -283,3 +287,5 @@ theorem distinct_source_occurrences :
 
 end
 end Mettapedia.GSLT.LanguageDef.AdmittedContextRealizationControls
+
+end

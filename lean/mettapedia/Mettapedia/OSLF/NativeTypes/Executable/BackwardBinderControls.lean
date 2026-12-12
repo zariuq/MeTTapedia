@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.Framework.BackwardBinders
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelBinderControls
+module
+
+public import Mettapedia.OSLF.Framework.BackwardBinders
+public meta import Mettapedia.OSLF.Framework.BackwardBinders
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelBinderControls
+public meta import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelBinderControls
 
 /-!
 # Controls: predecessors under β, name passing and a two-variable let
@@ -19,6 +23,9 @@ import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelBinderControls
   from a dirty bag (`err_bag_needs_dirt`); a clean result can come from a dirty bag that sends `Err`
   and drops it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

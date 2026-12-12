@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceAffine
+module
+
+public import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceAffine
 
 /-!
 # Shared raw exact `(a,b)` sparse-threshold recovery interface
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceAffine
 This module packages the sparse-threshold recovery data and derives the
 compression and exact-recovery consequences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

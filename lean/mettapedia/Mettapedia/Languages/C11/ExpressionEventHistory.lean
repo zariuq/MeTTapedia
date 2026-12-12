@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ExpressionEventExecution
-import Mettapedia.Languages.C11.ExpressionPlanConstruction
+module
+
+public import Mettapedia.Languages.C11.ExpressionEventExecution
+public import Mettapedia.Languages.C11.ExpressionPlanConstruction
 
 /-!
 # Connected expression histories and exact residual execution
@@ -23,6 +25,8 @@ store account ties the pending store to unchanged memory and the consumed
 store to the independent owned-write judgment, so arbitrary completed legal
 schedules cannot invent a value or bypass the write.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

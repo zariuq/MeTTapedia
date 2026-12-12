@@ -1,4 +1,7 @@
-import Mettapedia.Languages.Megalodon.AuthoredTheory
+module
+
+public import Mettapedia.Languages.Megalodon.AuthoredTheory
+public meta import Mettapedia.Languages.Megalodon.AuthoredTheory
 
 /-!
 # Controls: Megalodon's conversion, read from its module
@@ -7,6 +10,9 @@ import Mettapedia.Languages.Megalodon.AuthoredTheory
 comparison derived from it gives these answers. Without the etas, or without the definitions, it gives others, and
 the order of the declarations changes none.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

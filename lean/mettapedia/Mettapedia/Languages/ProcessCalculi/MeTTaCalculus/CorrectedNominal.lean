@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedResidual
 
 /-!
 # Patterns that quote guards: alpha-unification on closed forms
@@ -22,6 +24,9 @@ that a quoted guard binds, which no value can denote: the variable would
 escape its scope. Such a pair has no capture-free unifier at all
 (`NominalControls.escaping_code_has_no_unifier`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

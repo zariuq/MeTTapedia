@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PreparedStoreProtocol
+module
+
+public import Mettapedia.Machines.PreparedStoreProtocol
 
 /-!
 # Executable counterexamples for prepared-store publication defects
@@ -8,6 +10,8 @@ dense-selection metadata, repeated physical deletion, retagging before a busy
 check, and association by kind/space alone. They are not translations of C.
 Each negative control is paired with a result of the corrected protocol.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

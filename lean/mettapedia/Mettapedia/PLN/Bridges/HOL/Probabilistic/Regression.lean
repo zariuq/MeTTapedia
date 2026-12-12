@@ -1,6 +1,8 @@
-import Mathlib.Probability.Distributions.Geometric
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.EmpiricalSpecialCase
-import Mettapedia.Logic.HOL.Probabilistic.IndexedSpaces
+module
+
+public import Mathlib.Probability.Distributions.Geometric
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.EmpiricalSpecialCase
+public import Mettapedia.Logic.HOL.Probabilistic.IndexedSpaces
 
 /-!
 # Regression Interface for Probabilistic HOL Semantics
@@ -17,6 +19,8 @@ This semantic layer remains distinct from the dynamic belief-process overlay
 motivated by Garrabrant, Benson-Tilsen, Critch, Soares, and Taylor,
 *Logical Induction*, arXiv:1609.03543v5 (2020).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 

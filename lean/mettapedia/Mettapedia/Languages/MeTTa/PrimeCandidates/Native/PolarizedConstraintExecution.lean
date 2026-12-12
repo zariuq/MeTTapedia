@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedConstraintEffects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedConstraintEffects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # First-class source computation with persistent open equation effects
@@ -21,6 +23,9 @@ There are no asks, named crossing elaboration or irreversible host effects in
 this profile. Native symbols carrying open terms in examples are explicitly
 interpreted symbolic data, not a new native conversion or formation policy.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,10 +1,12 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Instantiation
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Conversion
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Check
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Inventory
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Obstruction
-import Mettapedia.Logic.HostingStyles.StoredPrograms.OneTable
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Verification
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Instantiation
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Conversion
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Check
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Inventory
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Obstruction
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.OneTable
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Verification
 
 /-!
 # The candidate runs stored programs: the table
@@ -93,6 +95,8 @@ one), right sides bound, and the host handles a head that a right side calls
 exactly when the head is one of the primitives that the table computes.  One
 arity for a head is not asked: a call carries its arguments in cells.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

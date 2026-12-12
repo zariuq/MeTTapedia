@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoinRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoinRuns
 
 /-!
 # The two-way interpreter join, up to renaming
@@ -24,6 +26,9 @@ No range restriction is needed: the interpreter allocates a slot for every varia
 equation, those of the right-hand side alone included, so `(= g $y)` (which the matching
 interpreter of `ProgramCompiledInterpreter` cannot answer) is answered here, by a fresh variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

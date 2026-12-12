@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryMaterialization
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryMaterialization
 
 /-!
 # Fresh insertion through dynamically read nested queries
@@ -10,6 +12,8 @@ state and saturation of this complete query schema in that state. It does
 not assert that other rules have been visited or that an entire driver has
 terminated. Missing access remains refusal, not a zero result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

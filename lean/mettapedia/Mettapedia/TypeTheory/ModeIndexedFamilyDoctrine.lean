@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Bicategory.Yoneda
-import Mettapedia.CategoryTheory.PseudofunctorOneCellOpposite
-import Mettapedia.TypeTheory.CategoryIndexedFamilyTwoCellAction
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalSemanticThinness
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Yoneda
+public import Mettapedia.CategoryTheory.PseudofunctorOneCellOpposite
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyTwoCellAction
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalSemanticThinness
 
 /-!
 # A mode-indexed doctrine of covariant dependent families
@@ -27,6 +29,8 @@ reindexing functors, while the two modality paths remain distinct.  This is
 the required non-collapse boundary: coherent comparison is not equality of
 routes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

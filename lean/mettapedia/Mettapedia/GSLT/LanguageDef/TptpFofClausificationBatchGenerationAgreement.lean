@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchGenerationLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchGenerationLanguageDef
 
 /-!
 # Exact execution of source-indexed clausification-batch generation
@@ -8,6 +10,9 @@ independent inductive derivation.  The exact execution theorem proves that
 the rules traverse the complete CNF clause list, preserve order and
 multiplicity, and assign each clause its source occurrence plus local index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

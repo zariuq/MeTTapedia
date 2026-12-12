@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceMachine
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceRenaming
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceMachine
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceRenaming
 
 /-!
 # Spec stores and machine heaps
@@ -20,6 +22,9 @@ names the specification's cells: spec cell `ℓ` is machine cell `φ[ℓ]`.
 Machine cells outside `φ` are private to the machine: the cells that carry a
 sequencing or call continuation and the fresh cells of resampling.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

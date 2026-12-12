@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
 
 /-! # Shown-constructor applicability counterexample audit -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
 

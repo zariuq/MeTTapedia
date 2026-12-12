@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderPolynomialCone
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitution
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderPolynomialCone
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitution
 
 /-!
 # Wider natural algebras on the original contextual W family
@@ -8,6 +10,9 @@ The full future constructor operates on the unchanged small tree carrier.
 An algebra with independent result universe induces an actual wider algebra
 on each small future cone. Root evaluation uses a proved parameter cast.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

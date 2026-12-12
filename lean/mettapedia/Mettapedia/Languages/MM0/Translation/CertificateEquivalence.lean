@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Translation.CertificateSimulation
-import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
+module
+
+public import Mettapedia.Languages.MM0.Translation.CertificateSimulation
+public import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
 
 /-!
 # MM0 and a presentation without definitions are p-equivalent
@@ -23,6 +25,9 @@ send each rule back to its own position. So compiling the decompiled tree gives 
 witness with its conversion steps removed (`compile_decompile`), which the kernel
 still accepts (`strip_checks`), and `checks_iff_compiled` transfers acceptance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

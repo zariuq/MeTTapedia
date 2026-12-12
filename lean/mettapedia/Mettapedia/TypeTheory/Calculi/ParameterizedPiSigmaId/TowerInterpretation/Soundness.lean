@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetModel
 
 /-!
 # Soundness of the set interpretation for the annotated judgment
@@ -40,6 +42,8 @@ candidate statements that are erasures of annotated derivations. Every
 annotated derivation erases to a candidate derivation (`Annotated.CDerivable.erase`),
 so the candidate judgment contains the fragment (`inAnnotatedImage_derivable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

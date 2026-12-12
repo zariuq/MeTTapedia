@@ -1,5 +1,7 @@
-import Foundation.FirstOrder.Ultraproduct
-import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
+module
+
+public import Foundation.FirstOrder.Ultraproduct
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
 
 /-!
 # Łoś transfer for ultrainfinitist truth
@@ -12,6 +14,8 @@ structure is elementarily equivalent to every ultrapower of itself
 `UltrainfinitismCore` because the first-order library declares global syntax
 tokens that the operational core must not inherit.
 -/
+
+@[expose] public section
 
 universe u
 

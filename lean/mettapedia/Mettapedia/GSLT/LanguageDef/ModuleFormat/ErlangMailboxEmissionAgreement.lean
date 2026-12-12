@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxRunnerAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxRunnerAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
 
 /-! The emitted mailbox entry implements the same canonical class runner
 used by the queue-operation readback. Source results are supplied by the
 independent queue theorems, not by evaluating a program during emission. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSaturation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSaturation
 
 /-!
 # Fixed answers, actual progress, and a stopping saturation policy
@@ -12,6 +14,9 @@ This does not declare the underlying occurrence-bag machine terminal: it may
 still admit duplicate-producing applications, observable through counts or
 history rather than the reading-set observer used here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

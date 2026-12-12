@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedRemapCoordinates
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedRemapCoordinates
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
 
 /-!
 # Normalizing the roots that a guard will inspect
@@ -10,6 +12,9 @@ Append-only storage preserves those meanings. Replaying the
 trail in chronological order transports the pattern and the
 occurrence vector together, using one graph map per binding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -188,7 +193,7 @@ theorem replay_exact (symbols : Symbols σ) (snapshot : Arena) (raw : PackedWork
 
 namespace Examples
 
-private def snapshot : Arena :=
+def snapshot : Arena :=
   ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 9⟩, 0, 0⟩], #[]⟩
 
 theorem two_occurrences_can_share_one_normalized_handle :

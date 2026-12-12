@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpace
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaZero.FrontDoor
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpace
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaZero.FrontDoor
 
 /-!
 # The Zero / PeTTa space boundary through the front door
@@ -10,6 +12,9 @@ consumer's own decider is a corollary: its check of the first copy of an answer 
 native type does (`checkOccurrence_iff_frontDoor`). Copies beyond the first are counted by the consumer's
 occurrence-labelled query, which the authored language does not label.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

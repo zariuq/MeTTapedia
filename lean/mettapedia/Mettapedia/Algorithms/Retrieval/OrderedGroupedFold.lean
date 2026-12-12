@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Retrieval.GroupedFold
+module
+
+public import Mettapedia.Algorithms.Retrieval.GroupedFold
 
 /-!
 Ordered keyed aggregation with a concrete first-occurrence list state.
@@ -7,6 +9,8 @@ The update function is arbitrary: no associativity or commutativity is used.
 This is an algorithmic observation law, separate from native implementation
 qualification.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Retrieval.OrderedGroupedFold
 

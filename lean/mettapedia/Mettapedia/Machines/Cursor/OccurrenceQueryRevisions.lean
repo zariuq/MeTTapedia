@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.StampedSnapshotsIndex
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshotsIndex
 
 /-!
 # Versioning ordered column queries
@@ -8,6 +10,8 @@ revision counts matching insertions and live retirements on the same history.
 An edit is classified from the written tuple or retired slot, not by scanning
 either query result. Old readers keep their entry observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.Cursor.OccurrenceQueryRevisions

@@ -1,10 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InstantiationSupportExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InstantiationSupportExtraction
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
+-- kernel evaluation of numeral literals (natural n = .lit n.repr); later home: the natStr route (rename map row 4)
+import all Init.Data.Repr
 
 /-! # Full source-derived dependency admission
 
 Argument typing precedes the entire ordered independence matrix. Internal row
 fallbacks are retained, while the public check also enforces exact arity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,6 +40,11 @@ run_cmd Lean.Elab.Command.liftTermElabM do
     programName := ``rowProgram
     certificateName := ``row_computes }
 
+/-- Control: a numbered entry's index reaches its literal definitionally, as the
+`entries` certificate below requires. -/
+example {α : Type} (left : α → Term) (x : α) :
+    encodePair left natural (x, 0) = named "Pair" [left x, .lit "0"] := rfl
+
 extract_candidate entriesProgram from MM0.Kernel.Substitution.entries
 prepare_extraction entriesProgram
 certify_extraction entriesProgram from MM0.Kernel.Substitution.entries as entries_computes
@@ -50,6 +62,11 @@ run_cmd Lean.Elab.Command.liftTermElabM do
 
 extract_specialized_candidate admissibleProgram from MM0.Kernel.Substitution.checkAdmissible
   using Inference.termTable
+-- `admissibleProgram` has 135 equations under 82 heads of up to 123 characters that share a prefix of
+-- about 90. Its selection facts decide head equality in `whnf` byte by byte, which exceeds the default
+-- budgets; selecting equations by a head index instead of by string comparison removes this cost.
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 20000000 in
 prepare_extraction admissibleProgram
 certify_specialized_extraction admissibleProgram from MM0.Kernel.Substitution.checkAdmissible
   using Inference.termTable as admissible_computes

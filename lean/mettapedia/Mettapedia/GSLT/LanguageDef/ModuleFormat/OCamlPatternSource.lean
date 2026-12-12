@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternFiring
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionInstantiation
-import Mettapedia.Languages.OCaml.PatternProperties
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternFiring
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionInstantiation
+public import Mettapedia.Languages.OCaml.PatternProperties
 
 /-! Pattern-rule observations agree with source let/function entry and
 ordered clause selection. Earlier clause failures remain explicit evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

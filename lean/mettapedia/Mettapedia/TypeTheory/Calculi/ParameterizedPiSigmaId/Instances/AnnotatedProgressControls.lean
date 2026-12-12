@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Progress
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Elaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Progress
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Elaboration
 
 /-!
 # Progress for a package with no constants
@@ -9,6 +11,9 @@ obligations of progress hold vacuously once the type formers are injective and
 do not confuse. Progress for annotated types of the tower is the generic
 theorem at that instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

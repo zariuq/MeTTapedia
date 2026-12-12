@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.FirstOrderADTranslation
-import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
+module
+
+public import Mettapedia.Logic.BDD.FirstOrderADTranslation
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
 
 /-!
 # ProbMeTTa Source Syntax
@@ -29,6 +31,8 @@ Negative example:
 - this file does **not** model `new-id` or mutable MeTTa spaces literally.
   Instead it formalizes the normalized source semantics they compute.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

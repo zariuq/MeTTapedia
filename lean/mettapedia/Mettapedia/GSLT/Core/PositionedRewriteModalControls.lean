@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PositionedRewriteModal
-import Mettapedia.CategoryTheory.ElementaryTypePredicateReadout
+module
+
+public import Mettapedia.GSLT.Core.PositionedRewriteModal
+public import Mettapedia.CategoryTheory.ElementaryTypePredicateReadout
 
 /-!
 # Proper rely guards and a typed reduct without source conversion
@@ -11,6 +13,8 @@ event goes from two to three: its reduct satisfies the postcondition and
 its source does not. A zero focus is rejected although a zero rely input
 makes the conditional premise vacuous.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,0 +1,271 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -243,6 +243,10 @@
+ 
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+ #define TCALC_OBSERVE_FIRST ((CettaTcalcObservation)(CETTA_TCALC_OBSERVE_MULTISET_AUTO + 1))
++#define TCALC_OBSERVE_FIRST_RESIDENT ((CettaTcalcObservation)(CETTA_TCALC_OBSERVE_MULTISET_AUTO + 2))
++static inline bool tcalc_first_observation(CettaTcalcObservation observation) {
++    return observation == TCALC_OBSERVE_FIRST || observation == TCALC_OBSERVE_FIRST_RESIDENT;
++}
+ #endif
+ #define TCALC_SPACE_MAX_SLG_CALLS 262144u
+ #define TCALC_SPACE_MAX_SLG_DERIVS 524288u
+@@ -2830,7 +2834,9 @@
+        TCALC_FACT_KEY_OWNED, TCALC_FACT_NATIVE_DISPATCH, TCALC_FACT_OWNED_DISPATCH,
+        TCALC_FACT_OWNED_HIT, TCALC_FACT_SHAPE_HIT, TCALC_FACT_FIRST_ATTEMPT,
+        TCALC_FACT_FIRST_CLAUSE, TCALC_FACT_FIRST_ANSWER, TCALC_FACT_FIRST_REFUSED,
+-       TCALC_FACT_FIRST_OP, TCALC_FACT_FIRST_CALL };
++       TCALC_FACT_FIRST_OP, TCALC_FACT_FIRST_CALL,
++       TCALC_FACT_FIRST_PLAN_MISS, TCALC_FACT_FIRST_PLAN_HIT,
++       TCALC_FACT_PLAN_BUILD };
+ void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
+ #define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
+ 
+@@ -3937,26 +3943,35 @@
+     return true;
+ }
+ 
++static inline TcalcSpaceCacheEntry *tcalc_space_entry_find(
++        TcalcSpaceCache *cache, Space *space, uint64_t inst, SymbolId entry_head,
++        CettaLanguageId language_id, bool presence_only) {
++    for (size_t i = 0u; i < cache->len; i++) {
++        TcalcSpaceCacheEntry *e = &cache->entries[i];
++        if (e->entry_head == entry_head && e->space == space &&
++            e->space_instance_id == inst && e->language_id == language_id &&
++            e->presence_only == presence_only)
++            return e;
++    }
++    return NULL;
++}
++
++static inline bool tcalc_space_entry_current(TcalcSpaceCacheEntry *entry, Space *space) {
++    return entry && entry->terms && !entry->terms_need_reset && entry->rule_stamp.active &&
++        space_theory_head_set_clock_current(
++            space, entry->rule_dep_heads, entry->rule_dep_len, &entry->rule_stamp) &&
++        tcalc_entry_extensions_unchanged(entry);
++}
++
+ static TcalcSpaceCacheEntry *tcalc_space_acquire_locked(
+         TcalcSpaceCache *cache, Space *space, SymbolId entry_head,
+         CettaLanguageId language_id, bool presence_only,
+         bool count_hit, char *err, size_t err_cap) {
+     uint64_t inst = space_instance_id(space);
+-    TcalcSpaceCacheEntry *slot = NULL;
+-    for (size_t i = 0u; i < cache->len; i++) {
+-        TcalcSpaceCacheEntry *e = &cache->entries[i];
+-        if (e->space == space && e->space_instance_id == inst &&
+-            e->entry_head == entry_head && e->language_id == language_id &&
+-            e->presence_only == presence_only) {
+-            slot = e;
+-            break;
+-        }
+-    }
++    TcalcSpaceCacheEntry *slot = tcalc_space_entry_find(
++        cache, space, inst, entry_head, language_id, presence_only);
+     if (slot) {
+-        if (slot->terms && !slot->terms_need_reset && slot->rule_stamp.active &&
+-            space_theory_head_set_clock_current(
+-                space, slot->rule_dep_heads, slot->rule_dep_len, &slot->rule_stamp) &&
+-            tcalc_entry_extensions_unchanged(slot)) {
++        if (tcalc_space_entry_current(slot, space)) {
+             if (count_hit) slot->hit_count++;
+             return slot;
+         }
+@@ -3987,6 +4002,7 @@
+     }
+     uint64_t prev_compiles = slot->compile_count;
+     bool was_reset = slot->terms_need_reset;
++    TCALC_FACT_EVENT(TCALC_FACT_PLAN_BUILD, 1u);
+     if (!tcalc_space_compile_into(slot, space, entry_head, language_id,
+                                   presence_only, err, err_cap)) {
+         slot->space = space;
+@@ -4335,7 +4351,7 @@
+                                              CettaTcalcObservation observation) {
+     if (!entry) return false;
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+-    if (observation == TCALC_OBSERVE_FIRST) return language_id == CETTA_LANGUAGE_HE;
++    if (tcalc_first_observation(observation)) return language_id == CETTA_LANGUAGE_HE;
+ #endif
+     if (observation == CETTA_TCALC_OBSERVE_MULTISET ||
+         observation == CETTA_TCALC_OBSERVE_PRESENCE ||
+@@ -4766,13 +4782,51 @@
+     bool is_auto_early = (observation == CETTA_TCALC_OBSERVE_MULTISET_AUTO_EARLY);
+     bool is_auto = is_auto_early || (observation == CETTA_TCALC_OBSERVE_MULTISET_AUTO);
+     bool presence_only = (observation == CETTA_TCALC_OBSERVE_PRESENCE);
++    TcalcSpaceCache *cache;
++    TcalcSpaceCacheEntry *entry;
++    Atom *ready_call = call;
++    bool was_already_compiled = false;
++    bool handled = false;
++    char message[256] = {0};
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+-    bool first_only = observation == TCALC_OBSERVE_FIRST;
++    bool first_only = tcalc_first_observation(observation);
++    bool resident_only = observation == TCALC_OBSERVE_FIRST_RESIDENT;
+     if (first_only && (language_id != CETTA_LANGUAGE_HE ||
+         CETTA_COORDINATION_ACTIVE() || space->overlay_base || space_has_dependencies(space) ||
+         (space->match_backend.kind != SPACE_ENGINE_NATIVE &&
+          space->match_backend.kind != SPACE_ENGINE_NATIVE_CANDIDATE_EXACT)))
+         return false;
++    /* A first request must not create even an empty table. Check for an
++     * exact live plan before the producer's syntax/argument preflight,
++     * keeping the usual cache lock across the successful borrow. */
++    if (resident_only) {
++        cache = (TcalcSpaceCache *)ctx->tcalc_space_cache;
++        if (!cache) {
++            TCALC_FACT_EVENT(TCALC_FACT_FIRST_PLAN_MISS, 1u);
++            return false;
++        }
++        pthread_mutex_lock(&cache->lock);
++        entry = tcalc_space_entry_find(cache, space, space_instance_id(space),
++                                      entry_head, language_id, false);
++        if (!tcalc_space_entry_current(entry, space)) {
++            TCALC_FACT_EVENT(TCALC_FACT_FIRST_PLAN_MISS, 1u);
++            pthread_mutex_unlock(&cache->lock);
++            return false;
++        }
++        bool applicable = !tcalc_space_head_is_reserved_op(entry_head, language_id) &&
++            space_equations_may_match_known_head(space, entry_head) &&
++            !tcalc_head_has_effectful_definition(space, entry_head);
++        for (CettaExprLen i = 1u; applicable && i < call->expr.len; i++)
++            applicable = tcalc_atom_is_inert_value(space, call->expr.elems[i], language_id, 0u);
++        if (!applicable) {
++            pthread_mutex_unlock(&cache->lock);
++            return false;
++        }
++        TCALC_FACT_EVENT(TCALC_FACT_FIRST_PLAN_HIT, 1u);
++        was_already_compiled = true;
++        g_tcalc_space_eval_depth++;
++        goto execute_checked_plan;
++    }
+ #endif
+     TcalcBranchProbeSlot *probe_slot = NULL;
+     if (!presence_only && !space->overlay_base) {
+@@ -4817,11 +4871,9 @@
+             return false;
+     }
+ 
+-    TcalcSpaceCache *cache = tcalc_space_cache_get(ctx);
++    cache = tcalc_space_cache_get(ctx);
+     if (!cache) return false;
+ 
+-    char message[256] = {0};
+-
+     /* Fast single-lock path when all arguments are already inert values. */
+     bool all_inert = true;
+     for (CettaExprLen i = 1u; i < call->expr.len; i++) {
+@@ -4831,28 +4883,15 @@
+         }
+     }
+ 
+-    Atom *ready_call = call;
+-    bool was_already_compiled = false;
+     if (!all_inert) {
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+         /* Looking for a compiled prefix does not evaluate an operand. */
+         if (first_only) return false;
+ #endif
+         pthread_mutex_lock(&cache->lock);
+-        uint64_t inst = space_instance_id(space);
+-        for (size_t i = 0u; i < cache->len; i++) {
+-            TcalcSpaceCacheEntry *e = &cache->entries[i];
+-            if (e->space == space && e->space_instance_id == inst &&
+-                e->entry_head == entry_head && e->language_id == language_id &&
+-                e->presence_only == presence_only && e->terms &&
+-                !e->terms_need_reset && e->rule_stamp.active &&
+-                space_theory_head_set_clock_current(
+-                    space, e->rule_dep_heads, e->rule_dep_len, &e->rule_stamp) &&
+-                tcalc_entry_extensions_unchanged(e)) {
+-                was_already_compiled = true;
+-                break;
+-            }
+-        }
++        was_already_compiled = tcalc_space_entry_current(tcalc_space_entry_find(
++            cache, space, space_instance_id(space), entry_head, language_id, presence_only),
++            space);
+         TcalcSpaceCacheEntry *probe = tcalc_space_acquire_locked(
+             cache, space, entry_head, language_id, presence_only,
+             false, message, sizeof message);
+@@ -4867,30 +4906,18 @@
+         if (!ready_call) return false;
+     }
+ 
+-    bool handled = false;
+     g_tcalc_space_eval_depth++;
+     pthread_mutex_lock(&cache->lock);
+-    if (all_inert) {
+-        uint64_t inst = space_instance_id(space);
+-        for (size_t i = 0u; i < cache->len; i++) {
+-            TcalcSpaceCacheEntry *e = &cache->entries[i];
+-            if (e->space == space && e->space_instance_id == inst &&
+-                e->entry_head == entry_head && e->language_id == language_id &&
+-                e->presence_only == presence_only && e->terms &&
+-                !e->terms_need_reset && e->rule_stamp.active &&
+-                space_theory_head_set_clock_current(
+-                    space, e->rule_dep_heads, e->rule_dep_len, &e->rule_stamp) &&
+-                tcalc_entry_extensions_unchanged(e)) {
+-                was_already_compiled = true;
+-                break;
+-            }
+-        }
+-    }
+-    TcalcSpaceCacheEntry *entry = tcalc_space_acquire_locked(
+-        cache, space, entry_head, language_id, presence_only,
+-        false, message, sizeof message);
++    if (all_inert)
++        was_already_compiled = tcalc_space_entry_current(tcalc_space_entry_find(
++            cache, space, space_instance_id(space), entry_head, language_id, presence_only), space);
++    entry = tcalc_space_acquire_locked(cache, space, entry_head,
++        language_id, presence_only, false, message, sizeof message);
+     if (!entry && probe_slot)
+         probe_slot->flags |= TCALC_PROBE_DECLINED;
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++execute_checked_plan:
++#endif
+     if (tcalc_entry_auto_eligible(entry, language_id, observation)) {
+         if (was_already_compiled)
+             entry->hit_count++;
+@@ -4971,9 +4998,10 @@
+ 
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+ bool cetta_tcalc_space_try_first(struct CettaLibraryContext *ctx, Space *space,
+-                                Arena *a, Atom *call, CettaCallOutcome *out) {
++                                Arena *a, Atom *call, bool resident_only,
++                                CettaCallOutcome *out) {
+     return cetta_tcalc_space_try_eval(ctx, space, a, call, CETTA_LANGUAGE_HE,
+-                                    TCALC_OBSERVE_FIRST, out);
++        resident_only ? TCALC_OBSERVE_FIRST_RESIDENT : TCALC_OBSERVE_FIRST, out);
+ }
+ #endif
+ 
+--- a/src/eval_he_canonical.inc
++++ b/src/eval_he_canonical.inc
+@@ -3436,14 +3436,15 @@
+ 
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+ extern bool cetta_tcalc_space_try_first(CettaLibraryContext *, Space *, Arena *,
+-                                      Atom *, CettaCallOutcome *) __attribute__((weak));
++                                      Atom *, bool, CettaCallOutcome *) __attribute__((weak));
+ 
+ static bool he_first_compiled_try(Space *s, Arena *a, Atom *call, int fuel,
+     const CettaEvalSession *session, OutcomeSet *returns) {
+     static _Thread_local int prefer_compiled = -1;
+     if (prefer_compiled < 0) {
+         const char *selected = getenv("CETTA_TCALC_FIRST_DEMAND");
+-        prefer_compiled = selected && strcmp(selected, "1") == 0;
++        prefer_compiled = selected && strcmp(selected, "resident") == 0 ? 2 :
++            (selected && strcmp(selected, "1") == 0);
+     }
+     if (!prefer_compiled || !cetta_tcalc_space_try_first || !g_library_context ||
+         !cetta_eval_episode_allows_unmetered(g_eval_completion_tracker, fuel) ||
+@@ -3452,7 +3453,8 @@
+         eval_cancel_check() || atom_has_vars(call))
+         return false;
+     CettaCallOutcome outcome;
+-    if (!cetta_tcalc_space_try_first(g_library_context, s, a, call, &outcome))
++    if (!cetta_tcalc_space_try_first(g_library_context, s, a, call,
++                                    prefer_compiled == 2, &outcome))
+         return false;
+     if (outcome.kind == CETTA_CALL_VALUE && outcome.term) {
+         Bindings empty;

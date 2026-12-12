@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresheafReading
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresheafReading
 
 /-!
 # Open terms: contexts, valuations and the judgment `Γ ⊢ t : φ`
@@ -20,6 +22,9 @@ substituting closed terms for free variables captures nothing.
 - **Forcing at a context** (`ForcesOpen`): the presheaf reading of the open judgment, sound for it (`openHolds_of_forces`)
   and equal to it on negative formulas (`forcesOpen_iff_of_negative`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

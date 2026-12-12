@@ -1,4 +1,6 @@
-import Mettapedia.NARS.Bridges.ProbabilityTheory.WalleyInterval
+module
+
+public import Mettapedia.NARS.Bridges.ProbabilityTheory.WalleyInterval
 
 /-!
 # NARS and probability theory

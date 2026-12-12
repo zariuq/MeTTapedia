@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
-import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
+public import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Allocation and ownership established by the retained session driver
@@ -10,6 +12,9 @@ and theorem spaces and installs its three owned cells. The expected store
 below uses the existing allocation and cell operations. Execution agreement
 is proved against the retained source equation, not a replacement driver.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,7 +55,7 @@ def stateValue (spaces : Spaces) (pending : Atom) : Atom :=
 def sessionValue (spaces : Spaces) (specification : Atom) : Atom :=
   .expression [.symbol "Some", stateValue spaces specification]
 
-private def stage (before : State) (specification : Atom) : Nat → State
+def stage (before : State) (specification : Atom) : Nat → State
   | 0 => before
   | 1 => (before.allocate []).2
   | 2 => (stage before specification 1).putCell InferenceCache.cell

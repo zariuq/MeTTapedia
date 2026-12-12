@@ -1,4 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.Contracts
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.ConstraintTypes.Contracts
 
 /-!
 # Ordered execution at a predicate-type boundary
@@ -9,6 +12,8 @@ faults. Each result carries the world in which its membership check is entered;
 the boundary does not snapshot a global type world.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.ConstraintTypes
@@ -18,7 +23,8 @@ inductive Trace (Answer Fault Effect : Type) where
   | answer (value : Answer) (rest : Trace Answer Fault Effect)
   | fault (error : Fault)
   | effect (event : Effect) (rest : Trace Answer Fault Effect)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.ConstraintTypes.Trace
 
 namespace Trace
 

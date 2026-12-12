@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleGrammar
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleGrammar
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
 
 /-! # Authored rule payloads interpreted by the actual occurrence step
 
@@ -10,6 +12,9 @@ of the existing first-order interface instance, with its real resource,
 equation and check obligations. The profile has no extra predicate queries.
 Parsing supplies data; it neither assumes nor manufactures admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

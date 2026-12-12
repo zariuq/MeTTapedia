@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquivalence
 
 /-!
 # Relative categorical classification with authored equations
@@ -10,6 +12,8 @@ equivalence between these categories, including noninvertible interpretation
 maps. The separately proved quotient universal property then identifies the
 target functors with interpretations of equation-class contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

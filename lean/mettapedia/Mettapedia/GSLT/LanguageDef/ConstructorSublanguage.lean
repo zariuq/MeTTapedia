@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
 
 /-!
 # Typing in a sublanguage
@@ -13,6 +15,8 @@ on labels, so no particular way of selecting declarations is built in. The
 derivation, and not the raw pattern, is what is compared: a bare collection
 constructor leaves no label in the pattern it types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.ExactFirstPassage
-import Mettapedia.GSLT.Compilation.FiniteInference.FocalPayoffs
-import Mettapedia.ProbabilityTheory.Hypercube.RectangularEventualMixtures
-import Mettapedia.ProbabilityTheory.Hypercube.RectangularPathLaw
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.ExactFirstPassage
+public import Mettapedia.GSLT.Compilation.FiniteInference.FocalPayoffs
+public import Mettapedia.ProbabilityTheory.Hypercube.RectangularEventualMixtures
+public import Mettapedia.ProbabilityTheory.Hypercube.RectangularPathLaw
 
 /-! # Exact arithmetic queries for unbounded rectangular reachability
 
@@ -11,6 +13,8 @@ take their minimum or maximum. Stationary extremality certifies these
 endpoints even against randomized policies depending on the whole past.
 The exhaustive program is a reference implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.FiniteInference.RectangularReach
 

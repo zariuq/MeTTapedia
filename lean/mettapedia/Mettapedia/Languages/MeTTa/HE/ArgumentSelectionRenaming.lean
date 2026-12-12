@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
 
 /-!
 # Argument-role selection commutes with renaming
@@ -8,6 +10,9 @@ The role consults an inferred-type service only where its formal does not admit 
 by kind. Transport applies to both cases, then to the whole left-to-right scan, preserving
 its first successful signature and the order of diagnostic occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

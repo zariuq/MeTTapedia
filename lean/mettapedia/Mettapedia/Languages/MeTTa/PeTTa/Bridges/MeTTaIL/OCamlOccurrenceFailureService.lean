@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControlPointFailureInstall
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledServiceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledTick
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSettledPatternFailure
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControlPointFailureInstall
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledServiceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledTick
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSettledPatternFailure
 
 /-! Actual failure ticks work at every retained source pattern occurrence.
 Exhaustion supplies failure authorization, and the current control point
 supplies fresh-runner typing without a first-occurrence lookup assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

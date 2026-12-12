@@ -1,4 +1,6 @@
-import Mettapedia.Machines.VisiblePrefixAdapter
+module
+
+public import Mettapedia.Machines.VisiblePrefixAdapter
 
 /-!
 # The inspected prefix of an answer adapter
@@ -8,6 +10,8 @@ use up an answer slot. The inspected part and the untouched suffix
 partition the input. A later observation may use the inspected part,
 without extending the inspection or attributing an event to the suffix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

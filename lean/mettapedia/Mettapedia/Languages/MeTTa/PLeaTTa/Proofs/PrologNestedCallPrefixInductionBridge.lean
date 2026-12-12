@@ -11,7 +11,12 @@ Main exports:
   NestedCallPushes.fineSteps,
   RepresentativeRootCallSuccessorFacts.extend_nested_prefix
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologNestedCallPrefixInductionBridge
 

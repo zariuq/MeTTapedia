@@ -1,8 +1,28 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Ambients
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadReactions
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSteps
+module
 
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Ambients
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.Ambients
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
+import all Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadReactions
+import all Mettapedia.Languages.ProcessCalculi.Ambient.ReadReactions
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSteps
+import all Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSteps
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.Placement
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.Store
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
+import all Mettapedia.Languages.ProcessCalculi.Ambient.EncodingLaws
+import all Mettapedia.Languages.ProcessCalculi.Ambient.LocatedReacts
 /-!
 # The processes of nested worlds
 
@@ -23,6 +43,9 @@ Each firing is read at its arranged form (`Fire.arranged`): the world it fires a
 first and the worlds it takes first, written exactly as the rule writes them. A world is the same as its arranged form up
 to order, so the two read back as equivalent processes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

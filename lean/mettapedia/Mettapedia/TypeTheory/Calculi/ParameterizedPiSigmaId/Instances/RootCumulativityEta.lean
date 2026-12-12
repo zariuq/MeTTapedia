@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PairSpine
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PairSpine
 /-!
 # A family into a universe is a family into every higher universe
 
@@ -12,6 +14,8 @@ codomain `𝒰₀` is below `𝒰₁`. So `F` itself is typed at `Π (x : A). �
 `Π (x : A). 𝒰₀`, are equal at `Π (x : A). 𝒰₁` too. Usable at is not equal to:
 the two function types are not equal types (`Below.pi_codomain_raise`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.OwnedLifecycle
-import Mettapedia.Machines.ResourceTraceWork
-import Mettapedia.Machines.ResourceCollectionSchedule
+module
+
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
+public import Mettapedia.Machines.ResourceTraceWork
+public import Mettapedia.Machines.ResourceCollectionSchedule
 
 /-!
 # Live resources over an unbounded session
@@ -28,6 +30,9 @@ enumerate every strong root, and refine each allocation event without hiding
 an unbounded internal peak. Keeping an unbounded published history legitimately
 violates the bounded-footprint hypothesis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

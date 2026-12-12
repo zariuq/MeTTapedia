@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectBinaryFiring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectBinaryFiring
 
 /-!
 # Recovering the physical fields of a unique binary offer
@@ -9,6 +11,9 @@ that output's actual subject and ordered fields. Fresh scopes are read by a
 separate key, so observing an old ambient name recovers that name exactly.
 Together with linearity on the subject this determines the supplied endpoint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

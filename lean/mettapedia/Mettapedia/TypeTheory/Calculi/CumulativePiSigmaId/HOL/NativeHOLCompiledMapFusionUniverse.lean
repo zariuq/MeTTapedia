@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionTrace
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionTrace
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
 
 /-!
 # Universe bounds for the compiled map-fusion crossing
@@ -14,6 +16,9 @@ The finite-universe control is retained: closure under the elementary set
 operations and containment of every individual list do not by themselves
 make the whole list type small.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

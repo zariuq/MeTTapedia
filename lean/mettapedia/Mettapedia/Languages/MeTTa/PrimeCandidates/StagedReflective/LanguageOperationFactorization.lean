@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationSyntax
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationSyntax
 
 /-!
 # The selected language routes and their compiled Data actions
@@ -19,6 +21,9 @@ This is a selected-fragment initial-factorization theorem.  It does not claim
 that every authored GSLT-IL relation is functional or that every future
 language operation belongs to a finite signature.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageOperationFactorization

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolScopeReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolScopeReflection
 
 /-!
 # Opening a selected private binder through actual static equations
@@ -9,6 +11,9 @@ scopes. Input guards remain opaque. Used private scopes inside an autonomous
 replicated body require a different treatment from guarded input servers;
 this boundary is recorded by an invariant of the existing static equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

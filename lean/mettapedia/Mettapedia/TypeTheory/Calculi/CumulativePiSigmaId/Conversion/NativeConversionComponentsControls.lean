@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionComponents
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionComponents
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionComponents
+import all Init.Prelude
 
 /-!
 # Computation and rejection controls for native conversion decomposition
@@ -8,6 +12,9 @@ not just through function and pair constructors. Both components change, and
 the codomain refers to both its bound variable and the outer context. These
 are tests of conversion on scoped syntax, not typing-admission claims.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -42,14 +49,14 @@ def piDetour : Certificate (.pi sourceDomain sourceCodomain) (.pi domain codomai
 def sigmaDetour : Certificate (.sigma sourceDomain sourceCodomain) (.sigma domain codomain) :=
   listDetour (.var 0) ((Controls.identityBeta domain).sigma (Controls.identityBeta codomain))
 
-theorem pi_detour_has_four_steps : (certificatePath piDetour).length = 4 := rfl
-theorem sigma_detour_has_four_steps : (certificatePath sigmaDetour).length = 4 := rfl
+theorem pi_detour_has_four_steps : (certificatePath piDetour).length = 4 := by rfl
+theorem sigma_detour_has_four_steps : (certificatePath sigmaDetour).length = 4 := by rfl
 
 theorem pi_detour_computes_common :
-    (joinCertificate piDetour).common = .pi domain codomain := rfl
+    (joinCertificate piDetour).common = .pi domain codomain := by rfl
 
 theorem sigma_detour_computes_common :
-    (joinCertificate sigmaDetour).common = .sigma domain codomain := rfl
+    (joinCertificate sigmaDetour).common = .sigma domain codomain := by rfl
 
 def piComponentChecks : Bool :=
   let parts := piComponents piDetour
@@ -111,7 +118,7 @@ theorem reversed_root_keeps_direction :
 
 theorem cancellation_keeps_both_directions :
     Mettapedia.Logic.Relation.PathConfluence.directions (V := ReceiptGraph 12)
-      (ingressPath NativeConversionPaths.Controls.cancellationPath) = (1, 1) := rfl
+      (ingressPath NativeConversionPaths.Controls.cancellationPath) = (1, 1) := by rfl
 
 theorem malformed_transitivity_rejected :
     (checkedJoin NativeRelatorConversionChecking.Examples.brokenJoin

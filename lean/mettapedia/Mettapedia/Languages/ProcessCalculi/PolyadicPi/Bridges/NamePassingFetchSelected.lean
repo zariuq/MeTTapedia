@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchOwnership
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchOwnership
 
 /-!
 # The selected declaration and lookup belong to the same source event
@@ -9,6 +11,9 @@ certificate whose declaration and lookup are the supplied actors. The result
 retains occurrence identity as well as source authorization; equal channels
 and equal guard bodies do not identify distinct declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.EvidenceIndexedBranchingRealization
-import Mettapedia.TypeTheory.DependentExactCodeCommonModel
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+module
+
+public import Mettapedia.GSLT.Dynamics.EvidenceIndexedBranchingRealization
+public import Mettapedia.TypeTheory.DependentExactCodeCommonModel
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
 
 /-!
 # A contextual-family interpretation of proof-relevant branching evidence
@@ -21,6 +23,9 @@ This is a fragmentwise operational/intensional/extensional comparison.  It
 does not identify execution histories with dependent terms, make cost part of
 truth, or select a language calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,29 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.Compilation.ModuleTyping
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
 /-! # The channel and datum of the authored output constructor -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.SpellingsControls
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
@@ -14,10 +35,7 @@ end
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 private def language : LanguageDef := module_language_view% Spellings.language.toOption
 
-set_option maxHeartbeats 6000000 in
-set_option cbv.maxSteps 4000000 in
-set_option maxRecDepth 8192 in
-private theorem loaded : Spellings.language.toOption = some language := by decide +kernel
+private theorem loaded : Spellings.language.toOption = some language := by kernel_reflexivity
 
 /-- The output used by both Self and Comm has two Name arguments and
 returns a process. A null process in a name position is rejected. -/

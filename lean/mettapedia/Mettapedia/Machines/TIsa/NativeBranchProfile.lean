@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.ImportedImages
-import Mettapedia.Machines.TIsa.X86BranchCondition
+module
+
+public import Mettapedia.Machines.TIsa.ImportedImages
+public import Mettapedia.Machines.TIsa.X86BranchCondition
 
 /-!
 # Conditional-branch coverage of the imported native images
@@ -9,6 +11,9 @@ proved flag-condition family. Unconditional E9 branches are classified
 separately. This coverage result joins actual image certificates; full
 execution refinement and source control-flow composition remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

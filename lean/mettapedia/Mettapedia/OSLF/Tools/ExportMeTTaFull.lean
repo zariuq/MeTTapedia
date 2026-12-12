@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ExportBackend
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
-import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ExportBackend
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
 
 /-!
 # MeTTa Full Export Tool
@@ -13,6 +15,9 @@ Usage:
 
 Or print to stdout for inspection.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.MeTTaIL.ExportBackend
 open Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef (mettaFull)

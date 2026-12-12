@@ -1,9 +1,11 @@
-import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
-import Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
-import Mettapedia.Logic.MarkovLogicInfiniteGlobalDLR
-import Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
-import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
+public import Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
+public import Mettapedia.Logic.MarkovLogicInfiniteGlobalDLR
+public import Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
 
 /-!
 # Infinite MLN Credal Bridge
@@ -17,6 +19,9 @@ Walley-style conservative value for a finite query.  Under Dobrushin uniqueness
 the envelope collapses to a point; when two completions disagree, the envelope
 is nontrivial.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
 

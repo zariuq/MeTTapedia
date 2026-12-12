@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.CwfYonedaProductEvaluation
-import Mettapedia.TypeTheory.ContextualComprehensionTypeEquality
-import Mettapedia.TypeTheory.ContextualProductSectionTypeEquality
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaProductEvaluation
+public import Mettapedia.TypeTheory.ContextualComprehensionTypeEquality
+public import Mettapedia.TypeTheory.ContextualProductSectionTypeEquality
 
 /-!
 # Generic evaluation of represented source functions
@@ -10,6 +12,9 @@ two-stage comprehension lift with its canonical equality comparison.
 This records the source of the whole function-fibre comparison, including
 the actual context changes induced by non-definitional substitution laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

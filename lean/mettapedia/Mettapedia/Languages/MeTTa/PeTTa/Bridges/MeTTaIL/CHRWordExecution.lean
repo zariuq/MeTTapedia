@@ -1,11 +1,30 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
-import Mathlib.Data.Nat.Digits.Defs
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
+public import Mathlib.Data.Nat.Digits.Defs
+public import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! The controller reads canonical occurrence and integer digits using
 its actual loaded source. The value is numeric, rather than an ordering of
 the printed nibble names. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinSignedBiasQuantizerObstruction
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinSignedBiasQuantizerObstruction
 
 /-!
 # Regression checks for signed-bias quantizer obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinSignedBiasQuantizerObstruction
 These wrappers pin the finite-coin statement that one-sided quantizers of the
 signed boundary bias cannot improve approximate source/output independence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinSignedBiasQuantizerObstructionRegression
 

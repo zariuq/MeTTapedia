@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mathlib.Data.List.Range
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mathlib.Data.List.Range
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Translation-time identity of PeTTa callable values
@@ -26,6 +28,8 @@ counters, capture-layout agreement with reference free-variable discovery,
 and every native copy/substitution path remain integration obligations.
 Nothing here decides extensional equality of higher-order functions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

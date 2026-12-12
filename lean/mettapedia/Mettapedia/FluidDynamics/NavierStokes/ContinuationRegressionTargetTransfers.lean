@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionTargetTransfersPart2
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionTargetTransfersPart2
 
 /-!
 # ContinuationRegressionTargetTransfers

@@ -1,5 +1,8 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
 
 /-!
 # Approximate Ethical Learning and Decision Margins
@@ -13,6 +16,8 @@ action beats every alternative by more than twice the uniform approximation
 error, then the learned score has the same unique maximizer.  A two-action
 counterexample shows that no such conclusion is available at a tie.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -86,7 +91,8 @@ theorem maximizer_preserved_of_error_lt_half_margin
 inductive TwoAction : Type
   | left
   | right
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Ethics.EthicalLearningApproximation.TwoAction
 
 def tiedTrueScore : TwoAction → ℝ :=
   fun _ => 0

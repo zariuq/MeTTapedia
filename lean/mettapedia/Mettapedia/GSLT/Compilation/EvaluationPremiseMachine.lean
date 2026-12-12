@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
-import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
-import Mettapedia.Data.List.OptionMapM
-import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
+import all Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+public import Mettapedia.Data.List.OptionMapM
+public import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
 
 /-! # Compiling structurally descending guest-step premises
 
@@ -10,6 +13,9 @@ pattern. On each child reply its output is matched and merged with the branch's
 bindings before the remaining requests resume. Distinct child proofs remain
 separate even when they return the same term.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationPremiseMachine
 open Mettapedia.OSLF.MeTTaIL
@@ -135,17 +141,15 @@ theorem requests_iff (r : RewriteRule) (qs : List Request) :
     · rfl
     · simp [(descending_iff ..).mpr d]
 
-open private input_at_capture from Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
-
 theorem resume_eq (l : LanguageDef) (env : Engine.RelationEnv) (sites : Pattern) (call : Pattern → Answers)
     (qs : List Request) (b : Bindings) :
     resume call b qs = premisesAtUsing env l call sites b (qs.map Request.premise) := by
   induction qs generalizing b with
   | nil => rfl
   | cons q qs ih =>
-    have input := input_at_capture sites b (.fvar q.input) q.target rfl
+    have input := instantiate_source sites b (premise := .congruence (.fvar q.input) q.target) rfl rfl
     simp only [resume,replies,List.map_cons,premisesAtUsing,Request.premise,premiseAtUsing,isBase,
-      Bool.false_eq_true,ite_false,stepEndpoints,input,ih]
+      Bool.false_eq_true,ite_false,stepEndpoints,input,ih,Option.toList_some,List.flatMap_singleton]
 
 theorem scan_eq (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l) (call : Pattern → Answers) (s : Pattern) :
     scan (table l) call s = (List.range l.rewrites.length).flatMap fun i =>
@@ -169,5 +173,26 @@ theorem runAt_eq (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l
   induction n generalizing s with
   | zero => rfl
   | succ n ih => rw [runAt,funext ih]; exact scan_eq l env good _ s
+
+/-- Scanning a term whose matching rules are unconditional needs no
+assumption on the premises of the other rules. -/
+theorem runAt_eq_of_unconditional (l : LanguageDef) (env : Engine.RelationEnv) (fuel : Nat) (s : Pattern)
+    (ready : ∀ r ∈ l.rewrites, ∀ b ∈ matchRule r s, r.premises = []) :
+    runAt (table l) fuel s = stepsAt env l fuel s := by
+  cases fuel with
+  | zero => rfl
+  | succ n =>
+    simp only [runAt, stepsAt, scan, table, List.length_map, List.getElem?_map]
+    apply List.flatMap_congr
+    intro i _
+    cases found : l.rewrites[i]? with
+    | none => rfl
+    | some rule =>
+      by_cases empty : matchRule rule s = []
+      · cases requests : requests? rule <;> simp [row?, requests, Clause.fire, empty]
+      · obtain ⟨bindings, matched⟩ := List.exists_mem_of_ne_nil _ empty
+        have premises := ready rule (List.mem_of_getElem? found) bindings matched
+        have requests : requests? rule = some [] := by simp [requests?, premises, pure]
+        simp [row?, requests, Clause.fire, resume, premisesAtUsing, premises]
 
 end Mettapedia.GSLT.Compilation.EvaluationPremiseMachine

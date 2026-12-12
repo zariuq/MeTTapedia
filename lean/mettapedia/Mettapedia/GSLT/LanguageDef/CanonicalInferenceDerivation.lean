@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalPremiseClosure
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalPremiseClosure
 
 /-!
 # Canonically indexed inference derivations
@@ -19,6 +21,8 @@ ordinary derivation into a canonical derivation.  Without that law, the
 nodewise carrier remains available and prevents a hidden noncanonical premise
 from being smuggled beneath a canonical conclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireCommit
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireCommit
 
 /-! # Withdrawing live declarations from an encoded rule store
 
@@ -6,6 +8,9 @@ Removing some occurrences leaves shared heap nodes available to the roots
 that still point to them. For a surviving data occurrence the complete
 ordered receipt word loses precisely the entries citing a withdrawn rule.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,5 +1,8 @@
-import Mathlib.CategoryTheory.Monad.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.CategoryTheory.Monad.Basic
+public import Mathlib.Tactic
 
 /-!
 # Contextual candidate valuations
@@ -29,6 +32,8 @@ The sidecar theorems isolate a load-bearing condition: distinct occurrences
 whose values may differ require distinct keys.  Equal atoms are therefore
 not sufficient keys when occurrence identity is observable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -271,7 +276,8 @@ end Resolver
     (Occurrence : Type uCandidate) (Value : Type uValue) where
   occurrence : Occurrence
   value : Value
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.ContextualCandidateValuation.ValuedOccurrence
 
 /-- Materialize a valuation beside every occurrence. -/
 def attachValues
@@ -423,7 +429,8 @@ inductive ExampleChannel
   | semantic
   | features
   | evidence
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.ContextualCandidateValuation.ExampleChannel
 
 def exampleSchema : AnnotationSchema where
   Channel := ExampleChannel

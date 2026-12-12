@@ -1,5 +1,8 @@
-import Mettapedia.Cybernetics.MultiscaleGoal
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Cybernetics.MultiscaleGoal
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
 
 /-!
 # Multiscale goal and cost control
@@ -16,6 +19,8 @@ factor through the observer.  This is an information boundary only; it does
 not mint transitions, funding, or parallel-wave authority.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Cybernetics.MultiscaleGoalCostControl
@@ -30,7 +35,8 @@ universe uState uView uCost
 inductive GoalCostPolicy where
   | preferred
   | cost
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Cybernetics.MultiscaleGoalCostControl.GoalCostPolicy
 
 /-- A cost readout is visible at a scale when it factors through that scale's
 observer. -/

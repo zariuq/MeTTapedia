@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
 
 /-!
 # Polymorphic signatures
@@ -114,6 +116,9 @@ version that `inc`'s declaration fixes (`Controls.fold_version`). `len` is
 accepted at its private formal (`Controls.len_accepted`, `Controls.len_version`)
 and a list of strings meets its entry fact (`Controls.len_strings`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Machines.ReadOnlyQueryDemand
+module
+
+public import Mettapedia.Machines.ReadOnlyQueryDemand
 
 /-! # Sequential composition of partially available query observations -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

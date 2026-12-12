@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ScopedGrammarState
+module
+
+public import Mettapedia.GSLT.Parsing.ScopedGrammarState
 
 /-!
 # Transporting scoped grammar effects through a compiler
@@ -8,6 +10,8 @@ scope stacks, registrations and activation. They do not postulate parser
 correctness: the entry equation and the parsing interpretation are separate
 obligations of each concrete compiler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

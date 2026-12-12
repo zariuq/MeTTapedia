@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.MonoArrowImageCartesian
-import Mettapedia.CategoryTheory.ElementaryToposImageControls
+module
+
+public import Mettapedia.CategoryTheory.MonoArrowImageCartesian
+public import Mettapedia.CategoryTheory.ElementaryToposImageControls
 
 /-!
 # Nonidentity pullbacks and dependent image receipts
@@ -9,6 +11,8 @@ inhabitants at every base value, while the odd map has no inhabitants.
 The image square is a genuine pullback in both cases. Different positions
 remain distinct in the even display and are identified by its image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

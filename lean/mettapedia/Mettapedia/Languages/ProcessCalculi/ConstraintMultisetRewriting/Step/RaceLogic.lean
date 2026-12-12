@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
-import Mathlib.Data.Set.Finite.List
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
+public import Mathlib.Data.Set.Finite.List
 
 /-!
 # Step and history logics: image-finiteness and Hennessy–Milner
@@ -34,6 +36,8 @@ without bound in one step: one configuration then has a step under every multise
 firing is independent of itself (`AnnotatedRuns.independent_self_iff`), the firings of a step are
 distinct, and the steps at a configuration are finitely many.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

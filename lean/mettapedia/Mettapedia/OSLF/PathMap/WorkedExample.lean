@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.PathMap.CandidateArchitecture
-import Mettapedia.OSLF.PathMap.PathMapMatcherInstance
-import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
-import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
-import Mettapedia.OSLF.PathMap.Trie.SortedPreservation
-import Mettapedia.OSLF.PathMap.Trie.UnitBridge
+module
+
+public import Mettapedia.OSLF.PathMap.CandidateArchitecture
+public import Mettapedia.OSLF.PathMap.PathMapMatcherInstance
+public import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
+public import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
+public import Mettapedia.OSLF.PathMap.Trie.SortedPreservation
+public import Mettapedia.OSLF.PathMap.Trie.UnitBridge
 
 /-!
 # Worked Example: 5 Atoms, Encode, Trie, Query, Two-Phase = Direct
@@ -36,6 +38,9 @@ This example models the simplest case in CeTTa:
 - PathMap returns all 5 as candidates (correct, no false negatives)
 - Native match confirms all 5 (no false positives)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.WorkedExample
 

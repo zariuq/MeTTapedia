@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
 
 /-!
 # Literal-run and hole-program compilation
@@ -17,6 +19,8 @@ representation and dispatch-cost refinements are exposed.  The admission
 procedure refers only to local layout, lifetime, and region properties; parser
 patterns and rewrite patterns instantiate the same boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LiteralHoleRunCompilation
 

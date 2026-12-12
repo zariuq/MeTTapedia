@@ -1,15 +1,20 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Names
-import Mettapedia.Logic.TierZero.Adequacy.HOLWorlds
-import Mettapedia.Languages.OpenTheory.EtaNotDerivable
-import Mettapedia.Languages.OpenTheory.Definitions
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Names
+public import Mettapedia.Logic.TierZero.Adequacy.HOLWorlds
+public import Mettapedia.Languages.OpenTheory.EtaNotDerivable
+public import Mettapedia.Languages.OpenTheory.Definitions
 
 /-! Names and authority at the boundary with an indexed OpenTheory signature.
 A Boolean assumption and an underivable source sequent have the same encoded
 goal if two namespace-qualified variables share their last component. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleIdentity
 
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Logic (Derives)
 open TaggedFunctions
 
@@ -65,7 +70,7 @@ its conclusion. The checked Boolean profile excludes this input. -/
 def idTerm : CanonicalTerm :=
   ⟨.abs Ty.bool (.bound 0), Ty.function Ty.bool Ty.bool, by simp [DBTerm.inferType]⟩
 
-private abbrev emptySetTerm := setT []
+abbrev emptySetTerm := setT []
 def nonBooleanInput : Sequent := ⟨∅, idTerm⟩
 def malformedEquality := eqT boolT (encCT idTerm) (encCT idTerm)
 
@@ -113,8 +118,8 @@ theorem raw_output_has_no_preimage (t : CanonicalTerm) : encCT t ≠ malformedEq
 
 open Mettapedia.Logic.TierZero
 
-private def pvar (n : Name) : SourceVar := ⟨n,Ty.bool⟩
-private def propFor (n : Name) : CanonicalTerm := CanonicalTerm.free (pvar n)
+def pvar (n : Name) : SourceVar := ⟨n,Ty.bool⟩
+def propFor (n : Name) : CanonicalTerm := CanonicalTerm.free (pvar n)
 private def propSymbol (n : Name) : Symbol .prop := .variable (pvar n) Ty.toHOL_bool
 
 private def onlyName (n : Name) : Interpretation (fun _ : AtomicTy => Unit) Symbol :=
@@ -151,10 +156,10 @@ theorem source_names_iff (a b : Name) :
     · apply (checkAssume_eq_some_iff _ _).mpr
       exact ⟨rfl,(theorem_emptyResult_eq_iff_hasParts _ _ _).mp rfl⟩
 
-private abbrev fr : Frame := ⟨0,[]⟩
-private def varAtom (key : String) := varT key boolT
-private def singletonSet (key : String) := setT [varAtom key]
-private def encodedAssume (x y : String) := jd "hol.thm" [singletonSet x,varAtom y]
+abbrev fr : Frame := ⟨0,[]⟩
+def varAtom (key : String) := varT key boolT
+def singletonSet (key : String) := setT [varAtom key]
+def encodedAssume (x y : String) := jd "hol.thm" [singletonSet x,varAtom y]
 
 private theorem fromInstance {r : Rule} {args ps : List Tm} {c : Tm}
     (det : r.determinedB = true) (ok : r.instance fr args = some (ps,c)) :

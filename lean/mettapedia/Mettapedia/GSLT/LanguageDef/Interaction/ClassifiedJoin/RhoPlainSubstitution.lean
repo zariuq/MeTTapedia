@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadTranslation
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadTranslation
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # The authored binder elimination in the payload presentation
@@ -26,6 +28,9 @@ Three facts are proved.
 * The translation of the authored communication result is the continuation
   instantiated at the dropped name of the payload, up to the equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

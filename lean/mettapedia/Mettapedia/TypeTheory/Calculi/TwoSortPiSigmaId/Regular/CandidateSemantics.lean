@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.KripkeCandidates
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.KripkeCandidates
 
 /-!
 # Candidate-respecting contexts and substitutions
@@ -14,6 +16,9 @@ The resulting substitutions compose and candidate types reindex
 contravariantly.  This is genuine dependent-context infrastructure, but it does
 not yet interpret the syntactic type formers or prove the fundamental lemma.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

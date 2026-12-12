@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Reaching marked carriers through immutable variable support
@@ -12,6 +14,8 @@ Cell identities may include a lexical frame or generation.
 This models the semantic reduction used by list-carrier admission. It does not
 verify native metadata construction, frame lookup, allocation or C execution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.ContextualCarrierSupport
 

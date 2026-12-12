@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationDecorationReindex
-import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDecorationReindex
+public import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
 
 /-!
 # The displayed total category of proof-relevant Cost elaborations
@@ -15,6 +17,9 @@ asserted here.  Lawful cost layer objects form a later restriction of this base;
 requiring those laws here would make the structural total category depend on
 the still-separate normalization theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

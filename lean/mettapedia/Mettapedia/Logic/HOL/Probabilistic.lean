@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.Probabilistic.ModelSpace
-import Mettapedia.Logic.HOL.Probabilistic.Semantics
-import Mettapedia.Logic.HOL.Probabilistic.IndexedSpaces
-import Mettapedia.Logic.HOL.Probabilistic.HierarchicalState
-import Mettapedia.Logic.HOL.Probabilistic.Flattening
+module
+
+public import Mettapedia.Logic.HOL.Probabilistic.ModelSpace
+public import Mettapedia.Logic.HOL.Probabilistic.Semantics
+public import Mettapedia.Logic.HOL.Probabilistic.IndexedSpaces
+public import Mettapedia.Logic.HOL.Probabilistic.HierarchicalState
+public import Mettapedia.Logic.HOL.Probabilistic.Flattening
 
 /-!
 # Probabilistic HOL Semantics

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AdaptivePortfolio
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AdaptivePortfolio
+public import Mathlib.Tactic
 
 /-!
 # Greedy guarantees for verified-union portfolios
@@ -18,6 +20,8 @@ Primary source DOI: `10.1017/CBO9781139177801.004`.
 Primary source artifact SHA-256:
 `93dfd854e959acb6e62fb1de414d2bca30c21c1f82f56aac867b4ffc094913d9`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AdaptivePortfolio
 

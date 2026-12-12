@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ContextualRealization
-import Mettapedia.GSLT.Causality.ScriptedExecution
+module
+
+public import Mettapedia.GSLT.Causality.ContextualRealization
+public import Mettapedia.GSLT.Causality.ScriptedExecution
 
 /-!
 # Representation change retaining component interventions
@@ -21,6 +23,8 @@ admit even a functional interpretation of one declared component intervention.
 The positive control changes Boolean machine states to `Fin 2` and retains the
 intervention that separates direct execution from a recorded backup.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

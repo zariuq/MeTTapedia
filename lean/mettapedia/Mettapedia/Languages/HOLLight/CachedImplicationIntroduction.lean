@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ImplicationIntroduction
+module
+
+public import Mettapedia.Languages.HOLLight.ImplicationIntroduction
 
 /-!
 # Implication introduction over a retained theorem
@@ -9,6 +11,9 @@ existing primitive DISCH expansion. The result removes only the discharged
 premise and retains all axiom provenance.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.HOLLight.CachedImplicationIntroduction
@@ -18,13 +23,13 @@ structure Prepared where
   result : Theorem
   certificate : ProofSystem.Certificate
 
-private theorem absentPremise (premise : CanonicalTerm) (input : Theorem) (binder : SourceVar)
+theorem absentPremise (premise : CanonicalTerm) (input : Theorem) (binder : SourceVar)
     (fresh : ¬ FreeInHypotheses binder ({premise} ∪ input.sequent.hyp)) :
     ¬ DBTerm.FreeOccurrence binder premise.term := by
   intro occurs
   exact fresh ⟨premise,by simp,occurs⟩
 
-private theorem absentConclusion (input : Theorem) (binder : SourceVar)
+theorem absentConclusion (input : Theorem) (binder : SourceVar)
     (absent : DBTerm.hasFree binder input.sequent.concl.term = false) :
     ¬ DBTerm.FreeOccurrence binder input.sequent.concl.term := by
   intro occurs

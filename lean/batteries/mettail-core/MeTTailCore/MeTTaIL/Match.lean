@@ -1,6 +1,12 @@
-import MeTTailCore.MeTTaIL.Syntax
-import MeTTailCore.MeTTaIL.Substitution
-import Init.Data.String.Lemmas
+module
+
+public import MeTTailCore.MeTTaIL.Syntax
+public meta import MeTTailCore.MeTTaIL.Syntax
+public import MeTTailCore.MeTTaIL.Substitution
+public meta import MeTTailCore.MeTTaIL.Substitution
+public import Init.Data.String.Lemmas
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaIL.Match
 
@@ -42,7 +48,12 @@ def tupleOfElems : List Pattern → Pattern
       | .apply ctor [] => .apply ctor tl
       | _ => .apply "Expr" (h :: tl)
 
-private def dollarVarName? : Pattern → Option String
+/-- Reduction law for string-head matching using the public string interface. -/
+theorem startsWithChars (s pat : String) : s.startsWith pat = pat.toList.isPrefixOf s.toList := by
+  apply Bool.eq_iff_iff.mpr
+  rw [String.startsWith_string_iff, List.isPrefixOf_iff_prefix]
+
+def dollarVarName? : Pattern → Option String
   | .apply ctor [] =>
       if ctor.startsWith "$" then
         let name := (ctor.drop 1).toString

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFinitePresentation
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFinitePresentation
 
 /-!
 # The finite-premise correspondence modulo rule equivalence
@@ -10,6 +12,8 @@ readouts have finite observation support. An image-finite presentation
 instead corresponds to a uniform finite observation bound. These bounds
 are distinguished even when the action alphabet is infinite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

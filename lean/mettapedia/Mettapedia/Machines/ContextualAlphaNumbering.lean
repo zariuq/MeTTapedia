@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # First-occurrence numbering under a retained caller context
@@ -12,6 +14,8 @@ to the independent numbered-stream result, including the outgoing context.
 This proves the variable-numbering boundary, not the runtime traversal's
 coverage, cell/frame identity construction, or the full term alpha codec.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

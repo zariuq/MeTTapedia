@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
-import Mettapedia.GSLT.LanguageDef.MatchStepControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
+public import Mettapedia.GSLT.LanguageDef.MatchStepControls
 
 /-!
 # Mutation between a host goal's answers
@@ -70,6 +72,8 @@ unify being a suspension here, not its answers; that is not stated.  The stateme
 goal: the machine with host goals has no space, so a run of the machine over a shared space is not
 stated.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

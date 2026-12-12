@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Logic.ConstraintTypes
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Runtime predicate contracts for PeTTa calls
@@ -12,6 +14,8 @@ Captured values are not evaluated again. The evaluator, equation worker and
 membership environment remain parameters: this is a call protocol specification,
 not a proof of the Prolog translator or the complete PeTTa evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # Exact residual information is not merely transported source information
@@ -9,6 +11,9 @@ retaining an old value p : Ground. Every old model extends and its p is
 unchanged. The residual equation nevertheless restricts the new variable:
 dropping it would admit target interpretations that the update excluded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

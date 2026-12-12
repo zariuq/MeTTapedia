@@ -1,7 +1,22 @@
-import Mettapedia.Tools.DeclarationScope
-import Mettapedia.Computability.KolmogorovComplexity.FeatureBChain
-import Mettapedia.Examples.Compression.FeatureIncrementalControls
-import Mettapedia.Examples.Compression.FeatureConstrainedSearchControls
+module
+
+public import Mettapedia.Tools.DeclarationScope
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureBChain
+public import Mettapedia.Examples.Compression.FeatureIncrementalControls
+public import Mettapedia.Examples.Compression.FeatureConstrainedSearchControls
+
+public meta import Mettapedia.Tools.DeclarationScope
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json.Printer
+public meta import Lean.Elab.Command
+import all Mettapedia.Computability.KolmogorovComplexity.FeatureResidualCap
+import all Mettapedia.Computability.KolmogorovComplexity.FeatureBInformation
+import all Mettapedia.Computability.KolmogorovComplexity.FeatureBDecomposition
+import all Mettapedia.Computability.KolmogorovComplexity.FeatureBChain
+import all Mettapedia.Examples.Compression.FeatureIncrementalControls
+import all Mettapedia.Examples.Compression.FeatureConstrainedSearchControls
+
+@[expose] public section
 
 /-!
 # Shortest b-feature information controls

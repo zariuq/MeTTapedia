@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaSemantics
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaSemantics
 
 /-! # Emitting ordinary HOL syntax into a checked arena
 
@@ -6,6 +8,9 @@ Every emitted edge carries its source address. The compiler constructs rows
 against a growing verified prefix, including the scope which disambiguates a
 de Bruijn term. Arbitrary initial caches may be extended.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArena
 open Mettapedia.Languages.OpenTheory
@@ -87,12 +92,12 @@ abbrev Finder := Cache → Value → Option Nat
 local instance : DecidableEq Ty := fun a b =>
   decidable_of_iff (Ty.same a b = true) (Ty.same_eq_true_iff a b)
 
-private def sameSyntax : Value → Value → Bool
+def sameSyntax : Value → Value → Bool
   | .ty a, .ty b => Ty.same a b
   | .term s t, .term u a => decide (s = u) && DBTerm.same t a
   | _, _ => false
 
-private theorem sameSyntax_sound (a b : Value) (ok : sameSyntax a b = true) : a = b := by
+theorem sameSyntax_sound (a b : Value) (ok : sameSyntax a b = true) : a = b := by
   cases a <;> cases b <;> simp_all [sameSyntax]
 
 /-- The baseline finder does a structural scan. A space index may be supplied
@@ -106,7 +111,7 @@ def validateHit (find : Finder) (s : Cache) (expected : Value) : Option (Ref s e
   | some v => if h : sameSyntax expected v then
       some ⟨i,found.trans (congrArg some (sameSyntax_sound _ _ h).symm)⟩ else none
 
-private def cached (find : Finder) (s : Cache) (v : Value) (miss : Unit → Emitted s v) :
+def cached (find : Finder) (s : Cache) (v : Value) (miss : Unit → Emitted s v) :
     Emitted s v :=
   match validateHit find s v with
   | some r => ⟨Growth.stay s,r⟩
@@ -147,7 +152,7 @@ def BinderScope.later (r : BinderScope s Γ) (g : Growth s) : BinderScope g.targ
   distinct := r.distinct
   earlier i h := lt_of_lt_of_le (r.earlier i h) g.size_le
 
-private theorem index_at (scope : BinderScope s Γ) (i : Nat) (bound : i < Γ.length) :
+theorem index_at (scope : BinderScope s Γ) (i : Nat) (bound : i < Γ.length) :
     (Γ.map Prod.fst).idxOf? Γ[i].1 = some i := by
   have len : i < (Γ.map Prod.fst).length := by simpa using bound
   apply List.idxOf?_eq_some_iff.mpr ⟨len, by simp, ?_⟩
@@ -158,7 +163,7 @@ private theorem index_at (scope : BinderScope s Γ) (i : Nat) (bound : i < Γ.le
   have read : (Γ.map Prod.fst)[i] = Γ[i].1 := @List.getElem_map _ _ Prod.fst Γ i len
   exact fun eq => neq (eq.trans read.symm)
 
-private def childScope (scope : BinderScope s Γ) (domain : Ref s (.ty t)) :
+def childScope (scope : BinderScope s Γ) (domain : Ref s (.ty t)) :
     (g : Growth s) × BinderScope g.target ((s.size,t)::Γ) :=
   let e := emit s .binder (.cons scope.toRef (.cons domain .nil)) _ rfl
   ⟨e.growth,{
@@ -175,7 +180,7 @@ private def childScope (scope : BinderScope s Γ) (domain : Ref s (.ty t)) :
       · omega
       · exact Nat.lt_succ_of_lt (scope.earlier i hi) }⟩
 
-private theorem app_typed {s : Scope} {f x : DBTerm}
+theorem app_typed {s : Scope} {f x : DBTerm}
     (ok : ((DBTerm.app f x).inferType (s.map Prod.snd)).isSome) :
     (f.inferType (s.map Prod.snd)).isSome ∧ (x.inferType (s.map Prod.snd)).isSome := by
   obtain ⟨_,h⟩ := Option.isSome_iff_exists.mp ok

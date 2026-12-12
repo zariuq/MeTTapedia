@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Bridges.WMMeTTaSpaceAlgebra
-import Mettapedia.Logic.Bridges.WMIndexedBindingSpaceAlgebra
-import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
+module
+
+public import Mettapedia.Logic.Bridges.WMMeTTaSpaceAlgebra
+public import Mettapedia.Logic.Bridges.WMIndexedBindingSpaceAlgebra
+public import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
 
 /-!
 # MeTTa space equality as dependent observational transport
@@ -13,6 +15,9 @@ particular backends the same relation also coincides with transport of every
 family indexed by raw storage states. That last fact is not generic for world
 models with hidden histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.QuantumTheory.YangMills.ProofState
-import Mettapedia.QuantumTheory.YangMills.Z3StrongCouplingGap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ProofState
+public import Mettapedia.QuantumTheory.YangMills.Z3StrongCouplingGap
 
 /-!
 # Yang-Mills finite `Z3` strong-coupling proof state
@@ -8,6 +10,8 @@ This module records the checked three-configuration finite-lattice landmark and
 its one-step refinement diagnostic.  The finite theorem is unconditional and
 non-vacuous; the continuum endpoint remains open.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.PerRule
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Replacing
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.PerRule
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Replacing
 
 /-!
 # Rewrites with premises on nested worlds: a move leaves nothing behind
@@ -33,6 +35,9 @@ the image of `f(b)` (`Controls.nested_reaches_image`); on the bag every state at
 `f(a)` still holds the instance of the congruence started at `f(a)`, so none is the image of `f(b)`
 (`Controls.flat_keeps_instance`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

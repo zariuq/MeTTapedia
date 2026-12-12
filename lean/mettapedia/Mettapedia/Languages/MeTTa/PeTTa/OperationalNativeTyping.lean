@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
-import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
+public import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite (RewriteResults)
 
@@ -97,7 +101,7 @@ theorem producesBareSymbol_implies_producesAtom :
 
 /-! ## Positive operational witness -/
 
-private def foo : Pattern := .apply "foo" []
+def foo : Pattern := .apply "foo" []
 
 /-- Evaluating a bare symbol provides a concrete inhabitant of the generated
 native type. -/
@@ -115,14 +119,14 @@ theorem groundFoo_producesAuthoredAtom :
 
 /-! ## Negative information: authored declarations are not reduction alone -/
 
-private def appliedFoo : Pattern := .apply "foo" [.apply "x" []]
+def appliedFoo : Pattern := .apply "foo" [.apply "x" []]
 
-private def annotatedApplicationState : EvalState :=
+def annotatedApplicationState : EvalState :=
   { space :=
       { facts := [typeAnnotationPat appliedFoo atomType]
         rules := [] } }
 
-private def annotatedApplicationSuperpose : Pattern :=
+def annotatedApplicationSuperpose : Pattern :=
   .apply "superpose" [.collection .vec [appliedFoo] none]
 
 /-- An explicit space declaration may assign `Atom` to a non-symbol. -/
@@ -161,3 +165,5 @@ theorem authoredAtom_not_subtype_bareSymbol :
       annotatedApplicationState appliedFoo annotatedApplication_has_authoredAtom)
 
 end Mettapedia.Languages.MeTTa.PeTTa.OperationalNativeTyping
+
+end

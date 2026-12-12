@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.JudgmentPresheafEvidence
-import Mettapedia.TypeTheory.JudgmentPresentationControls
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.TypeTheory.JudgmentPresheafEvidence
+public import Mettapedia.TypeTheory.JudgmentPresentationControls
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Contextual proof interpretation and literal receipt readouts
@@ -11,6 +13,9 @@ than an unrelated assignment of values. Native compiler receipts retain two
 different trees at the same emitted program; the ordered readout continues
 to distinguish them even when a premise-dropping translation would not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

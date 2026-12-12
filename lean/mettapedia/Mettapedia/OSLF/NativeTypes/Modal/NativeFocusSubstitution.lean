@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Instantiation
-import Mettapedia.OSLF.NativeTypes.Modal.NativeRuleInstantiationSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Instantiation
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeRuleInstantiationSubstitution
 
 /-!
 # Authored scoped focus witnesses respect contextual substitution
@@ -8,6 +10,9 @@ The focus follows the authored pattern and its exact occurrence depth.
 Binding, explicit substitution and collection matching do not justify
 replacing that evidence with a raw target-tree address.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

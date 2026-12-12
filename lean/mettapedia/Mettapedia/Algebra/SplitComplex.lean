@@ -1,7 +1,11 @@
-import Algebra.SplitComplex
+module
+
+public import Algebra.SplitComplex
 
 /-! The quadratic algebra construction and its preservation laws live in the
 standalone inference foundation. This module exposes that canonical API. -/
+
+@[expose] public section
 namespace Mettapedia.Algebra
 export _root_.Algebra
   (SplitComplex SplitComplex.conj SplitComplex.conj.eq_1 SplitComplex.conj_eq_star

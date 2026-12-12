@@ -1,5 +1,25 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedPublicExecution
-import Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedPublicExecution
+public import Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+-- decide_cbv of the PLeaTTa S-expression reader and Except comparison reach these upstream bodies (same set as EvaluationCaptureAdmission)
+import all Init.Data.Iterators.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Defs
+import all Init.Data.String.FindPos
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.WFExtrinsicFix
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Iterate
+import all Batteries.Data.Except
 
 /-! # Public term-query ports on the authored exchange and its declared core
 
@@ -7,6 +27,9 @@ The core module has the same theory and constructors as the source, with
 its declared occurrence arguments retained as data. The ordinary term API
 is exercised on both readings.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls
 open Mettapedia.OSLF.MeTTaIL
@@ -15,10 +38,12 @@ open Control.AuthoredEvaluation (Spec deriveModule derive_iff deriveModule_iff r
 open DeclaredRewriteRuleControls (start swapped captured)
 open LanguageDef.ModuleSource
 open scoped LanguageDef.ModuleSource.ComputedViews
-open private guest strategy guest_read from Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (guest strategy guest_read)
 
-private abbrev original := DeclaredRewriteRuleControls.PermutingRule.module
-private def text := "(evaluation (values \"Result\" \"Nu\"))"
+protected abbrev original := DeclaredRewriteRuleControls.PermutingRule.module
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (original)
+protected def text := "(evaluation (values \"Result\" \"Nu\"))"
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (text)
 
 /-- Re-embed the canonical, source-certified exchange in its original
 module and theory. The rules carry the original binding declarations. -/
@@ -55,7 +80,7 @@ theorem core_checked : authoredForwardCheck [] coreModule text = true := by
 
 /-- The selected ordinary term boundary is used to load the object. The
 alternative terminal value changes exactly the order of the two indices. -/
-private def query (src : Module) : Option (List PrefixVerdicts.Verdict) := do
+protected def query (src : Module) : Option (List PrefixVerdicts.Verdict) := do
   let out ← (DerivedEvaluator.compile [] src text []).toOption
   match h : out.boundary with
   | .term =>
@@ -63,6 +88,7 @@ private def query (src : Module) : Option (List PrefixVerdicts.Verdict) := do
     let ask := fun t => out.target.reach Engine.RelationEnv.empty [] begin_ (value out.code.layout "Proc" t) 80 7
     return [ask swapped,ask captured]
   | .dispatch _ => none
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (query)
 
 def observation := (query original,query coreModule)
 

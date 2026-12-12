@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.OrientationWords
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mathlib.Data.Int.Cast.Lemmas
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrientationWords
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mathlib.Data.Int.Cast.Lemmas
 
 /-!
 # The frame-normal action
@@ -38,6 +40,8 @@ both in normal form (`frameNormal`: data and decorations in the normal form of `
 occurrence decorated), for a language whose action does not act on data, on terms whose data and
 decorations are data words (`WordsParse`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

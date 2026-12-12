@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.ProbMeTTaBridge
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaBridge
 
 /-!
 # Annotated Disjunction Translation
@@ -22,6 +24,8 @@ such that `P(auxᵢ ∧ ¬aux₁ ∧ ... ∧ ¬aux_{i-1}) = pᵢ`.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

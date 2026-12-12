@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Simulation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Simulation
 
 /-!
 # Conservativity: the repair changes only incoherent evaluations
@@ -31,6 +33,8 @@ with two refusing equations for `fr`, the old rule returns `(fr a)` twice, and
 evaluating `(fr a)` again returns it twice: `(fr a)` is not stable, and the
 old rule disagrees with the others on `(g (fr a))` (see `Probes`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 

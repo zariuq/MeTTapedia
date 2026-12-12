@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalColimits
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimits
 
 /-!
 # A common stage for a finite ordered list of ambient terms
@@ -12,6 +14,8 @@ and equation witnesses to transport. Finite-presentability of an authored
 presentation, its compiler realization and negative observations require
 their own laws; none is asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

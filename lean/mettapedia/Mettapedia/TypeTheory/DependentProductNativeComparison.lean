@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.DependentProductRestriction
-import Mettapedia.TypeTheory.DependentProductRestrictionCoverage
-import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
-import Mathlib.CategoryTheory.Adjunction.Unique
+module
+
+public import Mettapedia.TypeTheory.DependentProductRestriction
+public import Mettapedia.TypeTheory.DependentProductRestrictionCoverage
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
+public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
 # Concrete dependent sections and the chosen native product
@@ -12,6 +14,8 @@ Their canonical comparison commutes with evaluation and abstraction. Thus
 change-of-world comparisons apply to the existing native model, rather than
 selecting a second dependent-product interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

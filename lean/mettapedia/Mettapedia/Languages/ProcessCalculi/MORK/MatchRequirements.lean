@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchLookupLocality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchLookupLocality
 
 /-!
 # Structural matching as simultaneous binding requirements
@@ -8,6 +10,8 @@ occurrence requires the variable's lookup to equal the subject at that
 position. Solving the requirements preserves earlier bindings. Solving in
 another order can change the table's order while preserving every lookup.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

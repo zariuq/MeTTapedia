@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Category.Preorder
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorZoned
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorLending
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrameGrades
+module
+
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorZoned
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorLending
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrameGrades
 
 /-!
 # The fragments of the whole calculus
@@ -18,6 +20,8 @@ that instance.
 With `ZonedSystem.run_iff_proves`, every one of these runs is a graded proof of the whole
 calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

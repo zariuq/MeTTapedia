@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
 
 /-!
 # Lookup locality of structural matching
@@ -7,6 +9,8 @@ A successful match changes no lookup whose name is absent from the pattern.
 This includes preservation of absence, not just preservation of already bound
 values. It therefore licenses fresh local names in later source continuations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

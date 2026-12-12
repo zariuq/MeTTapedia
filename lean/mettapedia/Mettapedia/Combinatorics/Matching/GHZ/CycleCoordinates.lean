@@ -1,5 +1,7 @@
-import Mettapedia.Combinatorics.Matching.FourthMatchingCoordinates
-import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
+module
+
+public import Mettapedia.Combinatorics.Matching.FourthMatchingCoordinates
+public import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
 
 /-!
 # Krenn-specific consequence of the abstract fourth-matching theorem
@@ -8,6 +10,8 @@ The reusable construction of a mixed fourth matching from three involutions
 lives in `Mettapedia.Combinatorics.Matching.FourthMatchingCoordinates`.
 This file retains only its consequence for three-regular GHZ configurations.
 -/
+
+@[expose] public section
 
 namespace GHZ.CycleCoordinates
 

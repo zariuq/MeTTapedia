@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseWeakInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseWeakInterpretation
 
 /-!
 # Uniqueness of the actual base inverse declarations
@@ -10,6 +12,8 @@ product inverse. Thus independently realized comparison assignments over
 the same actual base functor agree on every declaration, including its
 endpoints. No interpretation or whole-expression comparison is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -67,7 +71,7 @@ theorem inverse_read (choice : Choice C) : meanings.evaluateArrow (.name choice)
 
 omit [CartesianMonoidalCategory C] [MonoidalClosed C]
   [CartesianMonoidalCategory D] [MonoidalClosed D] [HasFiniteLimits D] in
-private theorem mapped_equalizer_condition {before after : C} (first second : before ⟶ after) :
+theorem mapped_equalizer_condition {before after : C} (first second : before ⟶ after) :
     meanings.base.map (equalizer.ι first second) ≫ meanings.base.map first =
       meanings.base.map (equalizer.ι first second) ≫ meanings.base.map second := by
   rw [← meanings.base.map_comp, ← meanings.base.map_comp, equalizer.condition]

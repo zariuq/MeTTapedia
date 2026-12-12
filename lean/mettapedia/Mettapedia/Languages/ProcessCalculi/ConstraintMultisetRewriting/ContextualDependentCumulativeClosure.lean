@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4
 
 /-!
 # Closure of the cumulative round, layer by layer: the views and the lower layers
@@ -14,6 +16,9 @@ This file proves that for an arbitrary class `holds` and the lower layers, which
 occurs checks, the spine and deep decompositions, R107's recognition and the full occurs round
 (`occursFullRound_keeps`). Each lemma states exactly which rule must keep the class.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceSemantics
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedIntroduction
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileBindingCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceSemantics
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedIntroduction
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileBindingCoverage
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Coherent guarded-context semantics for the cold PeTTa call guard
@@ -19,6 +22,9 @@ The resulting guarded-support relation is proved equivalent to the existing
 occurrence-indexed cold behavior.  Generated derivability and checker
 acceptance do not occur in these definitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

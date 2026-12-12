@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetTheorySoundness
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedFormulaComparison
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetTheorySoundness
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedFormulaComparison
 
 /-!
 # Logical comparison for the actual successor-site set embedding
@@ -12,6 +14,9 @@ and reflects every bounded formula. Its membership hypotheses are proved
 from the full coalgebra square, not supplied as a compatibility interface.
 External host dependencies come from the actual two contextual set models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

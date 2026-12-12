@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.MaximalConsistent
-import Mettapedia.Logic.HOL.WitnessedExtension
-import Mettapedia.Logic.HOL.Syntax.FreshConst
+module
+
+public import Mettapedia.Logic.HOL.MaximalConsistent
+public import Mettapedia.Logic.HOL.WitnessedExtension
+public import Mettapedia.Logic.HOL.Syntax.FreshConst
 
 /-!
 # The excluded-middle schema and its classical `∀`-lifts
@@ -15,6 +17,8 @@ two `Provable`-level classical lifts used in the world's `all_counterexample`:
 * `provable_all_of_emAll_dne`    : `∀x.(φ∨¬φ), ∀x.¬¬φ ⊢ ∀x.φ` (over `WithParams`, via a
   fresh parameter for `emdne_all`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

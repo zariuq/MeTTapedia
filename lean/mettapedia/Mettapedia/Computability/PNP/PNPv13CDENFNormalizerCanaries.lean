@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13EvidenceNormalization
+module
+
+public import Mettapedia.Computability.PNP.PNPv13EvidenceNormalization
 
 /-!
 # PNP v13 CD-ENF normalizer canaries
@@ -8,6 +10,8 @@ normalizer.  A target-relevant raw leaf must normalize to a neutral, safe, or
 hidden-gauge class.  Any target-relevant residual leaf is a concrete proof
 obligation, recorded with the raw atom, source, and branch context.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

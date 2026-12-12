@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Monad.Limits
-import Mathlib.CategoryTheory.Limits.Types.Products
-import Mettapedia.TypeTheory.ContextualKleisliAdjunction
+module
+
+public import Mathlib.CategoryTheory.Monad.Limits
+public import Mathlib.CategoryTheory.Limits.Types.Products
+public import Mettapedia.TypeTheory.ContextualKleisliAdjunction
 
 /-!
 # Products of contextual computation algebras
@@ -18,6 +20,8 @@ programs modulo their effects. These interfaces do not supply arbitrary
 dependent sequencing or select a full dependent CBPV profile.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.ContextualComputationAlgebraProducts
@@ -33,7 +37,7 @@ abbrev Computation (State Intent : Type u) :=
 
 variable {State Intent Index : Type u}
 
-private def carrierDiagramIso (family : Index → Computation State Intent) :=
+def carrierDiagramIso (family : Index → Computation State Intent) :=
   Discrete.compNatIsoDiscrete family
     (CategoryTheory.Monad.forget (ContextualKleisliAdjunction.inducedMonad State Intent))
 

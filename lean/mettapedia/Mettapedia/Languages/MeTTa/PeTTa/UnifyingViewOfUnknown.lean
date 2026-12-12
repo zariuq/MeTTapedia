@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Unifying
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Unifying
 
 /-!
 # A list view of an unknown, met again: where the model and the hosts differ
@@ -25,6 +27,8 @@ solvable against the values cannot be read off the frames for values with an unk
 On values whose lists are known where a view meets them, the selection is the one the
 hosts make.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

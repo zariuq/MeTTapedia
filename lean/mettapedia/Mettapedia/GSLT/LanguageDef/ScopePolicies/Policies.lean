@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Core
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Core
 
 /-!
 # A scope policy as a language, in two presentations
@@ -46,6 +48,8 @@ discipline, a judgment whose query is contextual code, which no elaboration
 writes at its root (`kernelElaboration_not_exhausting`, from
 `elabCfg_ne_ctx`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

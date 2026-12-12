@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.Names
-import Mathlib.Order.Heyting.Regular
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.Names
+public import Mathlib.Order.Heyting.Regular
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # The double-negation part, and a constructive witness
@@ -27,6 +29,8 @@ instance has value `m ≠ ⊤` (`chain_lem_value`, `chain_lem_ne_top`). The elem
 The Boolean statements use the regular elements' complete Boolean algebra, which is
 choice-free; the constructive witness is choice-free.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

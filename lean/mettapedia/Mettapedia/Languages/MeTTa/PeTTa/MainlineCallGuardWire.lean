@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPlan
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPlan
 
 /-!
 # Revision-bound structural wire for mainline PeTTa call guards
@@ -14,6 +16,9 @@ only when it is exactly produced by the G2 compiler at the current owner and
 revision.  Structurally plausible, stale, reordered, omitted, duplicated, or
 forged inputs therefore fail closed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardWire
 
@@ -516,36 +521,36 @@ theorem decoded_execution_exact
 
 /-! ## Canonical text rendering -/
 
-private def quote (text : String) : String :=
+def quote (text : String) : String :=
   "\"" ++ (text.replace "\\" "\\\\").replace "\"" "\\\"" ++ "\""
 
-private def renderList (entries : List String) : String :=
+def renderList (entries : List String) : String :=
   entries.foldr (fun entry rest => s!"(LCons {entry} {rest})") "LNil"
 
-private def renderTerm : Term → String
+def renderTerm : Term → String
   | .variable name => s!"(Variable {quote name})"
   | .number lexeme => s!"(Number {quote lexeme})"
   | .string value => s!"(String {quote value})"
   | .atom name => s!"(Atom {quote name})"
   | .list elements => s!"(List {renderList (elements.map renderTerm)})"
 
-private def renderArgMode : WireArgMode → String
+def renderArgMode : WireArgMode → String
   | .rawAtom => "RawAtom"
   | .evalUnchecked => "EvalUnchecked"
   | .evalSoftcutType expected =>
       s!"(EvalSoftcutType {renderTerm expected})"
 
-private def renderResultMode : WireResultMode → String
+def renderResultMode : WireResultMode → String
   | .resultUnchecked => "ResultUnchecked"
   | .resultSoftcutType expected =>
       s!"(ResultSoftcutType {renderTerm expected})"
 
-private def renderPlan (plan : WireGuardPlan) : String :=
+def renderPlan (plan : WireGuardPlan) : String :=
   s!"(Plan {plan.occurrence} " ++
     s!"{renderList (plan.argumentModes.map renderArgMode)} " ++
     s!"{renderResultMode plan.resultMode})"
 
-private def renderResult : WireCompilationResult → String
+def renderResult : WireCompilationResult → String
   | .outsideFragment => "OutsideFragment"
   | .compiled plans => s!"(Compiled {renderList (plans.map renderPlan)})"
 

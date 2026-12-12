@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CanonicalConditionalOperationalClassification
-import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalConditionalOperationalClassification
+public import Mettapedia.GSLT.Examples.ScopedLamCongExecution
 
 /-!
 # A scoped operational event missing from the earlier raw classifier
@@ -9,6 +11,9 @@ authored LamCong premise has one local binder, and the contextual executor
 fires it. The following comparison proves that the old polynomial does not
 classify that firing; a scoped, context-indexed rule polynomial is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

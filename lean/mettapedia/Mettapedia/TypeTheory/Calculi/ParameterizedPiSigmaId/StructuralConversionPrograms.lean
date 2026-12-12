@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCertificate
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionChecking
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCertificate
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionChecking
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Programmable conversion results with exact endpoints
@@ -11,6 +13,8 @@ outcome retains unsuccessful search as incomplete; no inequality is inferred.
 Retyping additionally requires the source judgment and the target's formation.
 An identity proof is not an input to the structural conversion decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

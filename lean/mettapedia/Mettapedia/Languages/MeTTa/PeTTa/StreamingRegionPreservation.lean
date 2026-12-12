@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionSelections
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionSelections
 
 /-!
 # Region ownership survives every actual streaming transition
@@ -8,6 +10,8 @@ Opening a region earns a fresh marker; alternatives share the ordered older
 markers. Cuts retain a valid suffix, and collection updates keep association.
 No assumption about source termination or completed operand batches is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

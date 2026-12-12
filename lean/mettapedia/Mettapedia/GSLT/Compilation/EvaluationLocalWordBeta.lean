@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWords
-import Mettapedia.GSLT.Compilation.EvaluationAddressedSource
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWords
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedSource
 
 /-! # The root test for local words over a beta presentation
 
@@ -8,6 +10,9 @@ their use in the reduct. Reading a complete root frontier then requires
 only a shape test. A successful attempt recovers the ordered reference
 witness and uses the ordinary capture-avoiding substitution under binders.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Beta
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep Substitution
@@ -28,7 +33,7 @@ def Names.right (n : Names) := Pattern.subst (.fvar n.body) (.fvar n.arg)
 def Names.captures (n : Names) (b a : Pattern) : Bindings :=
   if n.functionLast then [(n.body,b),(n.arg,a)] else [(n.arg,a),(n.body,b)]
 
-private def shape : Pattern → Option Names
+def shape : Pattern → Option Names
   | .apply f [.apply g [.lambda none (.fvar b)],.fvar a] => some ⟨f,g,b,a,false⟩
   | .apply f [.fvar a,.apply g [.lambda none (.fvar b)]] => some ⟨f,g,b,a,true⟩
   | _ => none
@@ -61,7 +66,7 @@ theorem read_iff (r : RewriteRule) (n : Names) : read r = some n ↔ Recognizes 
   · rintro ⟨lhs,rhs,labels,keys,empty,cap⟩
     exact Option.bind_eq_some_iff.mpr ⟨n,(shape_iff ..).mpr lhs,ite_eq_left ⟨labels,keys,rhs,empty,cap⟩⟩
 
-private def body? (label : String) : Pattern → Option (Option String × Pattern)
+def body? (label : String) : Pattern → Option (Option String × Pattern)
   | .apply h [.lambda display body] => if label = h then some (display,body) else none
   | _ => none
 
@@ -226,7 +231,17 @@ theorem scan (p : Program) {r : RewriteRule} {n : Names} (rows : p.presentation.
   have ok := (read_iff ..).mp recognized
   have empty := ok.2.2.2.2.1
   have depth : 0 < sourceHeight t := by cases t <;> simp [sourceHeight]
-  change EvaluationPremiseMachine.run (EvaluationPremiseMachine.table _) t = _
+  have ordinary : EvaluationPremiseMachine.Admitted p.presentation := by
+    intro rule member
+    rw [rows,List.mem_singleton] at member
+    subst rule
+    simp [EvaluationPremiseMachine.requests?,empty]
+  have same : p.source.roots.run t = EvaluationPremiseMachine.run (EvaluationPremiseMachine.table p.presentation) t := by
+    cases p.source.roots with
+    | ordinary => rfl
+    | captured => exact (EvaluationPremiseMachine.runAt_eq _ .empty ordinary _ _).symm
+  change p.source.roots.run t = _
+  rw [same]
   unfold EvaluationPremiseMachine.run
   cases fuel : sourceHeight t with
   | zero => omega

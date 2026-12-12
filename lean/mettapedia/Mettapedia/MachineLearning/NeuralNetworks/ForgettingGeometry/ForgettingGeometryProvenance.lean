@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
 
 /-!
 # Provenance for coupling, curvature, and forgetting geometry
@@ -8,6 +10,9 @@ continual-learning, evidence, predictive-coding, and Mathlib spines;
 genuinely new content including refutations; theorem restatements; and scope
 boundaries.  Counts are computed by the kernel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MM0.Presentation.CalculusProgramCorrespondence
-import Mettapedia.Languages.MM0.Presentation.CalculusWitness
+module
+
+public import Mettapedia.Languages.MM0.Presentation.CalculusProgramCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.CalculusProgramCorrespondence
+public import Mettapedia.Languages.MM0.Presentation.CalculusWitness
+import all Mettapedia.Languages.MM0.Presentation.CalculusWitness
+@[expose] public section
 
 /-!
 # The contract of the checker of the MM0 calculus
@@ -489,3 +494,5 @@ theorem witness_refused_iff (fuel : Nat) (context : Context) (hypotheses : List 
     (Witness.translate T fuel context hypotheses witness) <;> simp [boolean]
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalCalculus
+
+end

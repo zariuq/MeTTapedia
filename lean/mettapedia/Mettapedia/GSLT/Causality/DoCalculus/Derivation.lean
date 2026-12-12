@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
-import Mettapedia.GSLT.Causality.DoCalculus.CheckerSoundness
-import Mettapedia.GSLT.Causality.DoCalculus.Soundness
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
+public import Mettapedia.GSLT.Causality.DoCalculus.CheckerSoundness
+public import Mettapedia.GSLT.Causality.DoCalculus.Soundness
 
 /-!
 # Derivation trees for the seven authored rules
@@ -17,6 +19,9 @@ the tree collects, both ends have one
 `gDenote`, and those values agree by the existing soundness theorem for the
 step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

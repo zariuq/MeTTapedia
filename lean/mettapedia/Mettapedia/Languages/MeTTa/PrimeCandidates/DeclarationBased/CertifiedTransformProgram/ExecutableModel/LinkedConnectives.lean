@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LinkedProofs
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.IntuitionisticImport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.PublishedTheorems
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.FalsumConservativity
-import Mettapedia.Logic.HOL.ProofSyntaxModuloKripke
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingConnectives
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LinkedProofs
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.IntuitionisticImport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.PublishedTheorems
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.FalsumConservativity
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloKripke
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingConnectives
+
+@[expose] public section
 
 /-!
 # Linked proofs with the derived connectives
@@ -820,3 +824,5 @@ theorem falsum_revision_not_conservative :
 end CodeModel
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel
+
+end

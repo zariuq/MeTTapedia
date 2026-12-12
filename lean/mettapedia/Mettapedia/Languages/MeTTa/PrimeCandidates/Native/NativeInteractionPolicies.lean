@@ -1,7 +1,9 @@
-import Mettapedia.Algebra.FootprintQuantale
-import Mettapedia.GSLT.Core.WeightedMuScheduler
-import Mettapedia.GSLT.Dynamics.InteractionEventValuation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
+module
+
+public import Mettapedia.Algebra.FootprintQuantale
+public import Mettapedia.GSLT.Core.WeightedMuScheduler
+public import Mettapedia.GSLT.Dynamics.InteractionEventValuation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
 
 /-!
 # Typed scheduler observations for native interaction
@@ -27,6 +29,9 @@ This is the policy/readout boundary for native interaction.  Policies reorder
 already-authorized occurrences and inherit the generic scheduler safety
 theorem; none of them creates a rho step or a candidate inhabitant.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionPolicies

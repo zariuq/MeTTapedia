@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
 
 /-!
 # Executable admission of closed HE constructor values
@@ -14,6 +16,9 @@ This is the closed, single-applicability fragment. Open declaration variables
 and first-success selection among several typing paths are not identified
 with the interpreter's all-candidate relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

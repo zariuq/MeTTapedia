@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Megalodon.ComparisonRecordedPaths
-import Mettapedia.GSLT.Control.FinitePathSearch
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonRecordedPaths
+public import Mettapedia.GSLT.Control.FinitePathSearch
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 /-! # Finite search for a transcript made of recorded firings
 
@@ -13,7 +18,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open RecordedMeaning (sides)
 open RecordedMeaning.Wire
 
-private def children : Atom → List (Frame × Atom)
+def children : Atom → List (Frame × Atom)
   | binary "App" f x => [(.function x,f),(.argument f,x)]
   | binary "TypeApp" f a => [(.typeFunction a,f)]
   | binary "Lam" a (record "lam" [.symbol "none",b]) => [(.lambdaBody a,b)]
@@ -36,7 +41,7 @@ private theorem child_smaller (f : Frame) (t : Atom) : sizeOf t < sizeOf (f.fill
     Mettapedia.GSLT.Compilation.EvaluationLocalWords.PortRules.cells,
     Mettapedia.GSLT.Compilation.EvaluationLocalWords.Publication.form] <;> omega
 
-private def sites (t : Atom) : List (List Frame × Atom) :=
+def sites (t : Atom) : List (List Frame × Atom) :=
   ([],t) :: (children t).attach.flatMap fun p =>
     (sites p.val.2).map fun (ctx,u) => (ctx ++ [p.val.1],u)
 termination_by sizeOf t
@@ -71,14 +76,16 @@ structure Move where
   record : Atom
   backwards : Bool
   context : List Frame
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.ComparisonText.RecordedPaths.Move
 
 def Move.ends (m : Move) : Option (Atom × Atom) := do
   let (a,b) ← sides m.record
   let (x,y) := if m.backwards then (b,a) else (a,b)
   return (fill m.context x,fill m.context y)
 
-private def atSite (record : Atom) (backwards : Bool) (c : List Frame) (t : Atom) : Option (Move × Atom) := do
+def atSite (record : Atom) (backwards : Bool) (c : List Frame) (t : Atom) : Option (Move × Atom) := do
   let (a,b) ← sides record
   let (x,y) := if backwards then (b,a) else (a,b)
   guard (x == t)

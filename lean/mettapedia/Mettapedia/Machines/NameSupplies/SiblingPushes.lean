@@ -1,5 +1,7 @@
-import Mettapedia.Machines.NameSupplies.BalancedPieces
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.NameSupplies.BalancedPieces
+public import Mathlib.Tactic
 
 /-!
 # Pushing siblings one at a time
@@ -25,6 +27,8 @@ part `i` does not depend on the number of parts can hand its parts out one push 
   `2⁻ᶜ(1 + M/2)` (`no_balanced_pushes`).  So the `⌈log₂ k⌉` of a balanced fork needs the count `k`
   in advance; counted pushes are within a factor of two of it without the count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

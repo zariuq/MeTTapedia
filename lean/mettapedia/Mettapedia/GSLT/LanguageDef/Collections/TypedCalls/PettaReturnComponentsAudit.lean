@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDepth
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDepth
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnEntry
 
 /-! Audit of return-syntax, fresh-entry and nested-caller components.
 The all-transition compound return theorem is not supplied by this module. -/
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.Bridges
 

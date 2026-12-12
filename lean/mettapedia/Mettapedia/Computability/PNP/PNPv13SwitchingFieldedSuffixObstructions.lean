@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedFailureLocalization
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedFailureLocalization
 
 /-!
 # PNP v13 fielded switching: suffix blockers
 
 Fielded-switching suffix blockers from failed prefix certificates, missing same-cell failures, and success-determining fields.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

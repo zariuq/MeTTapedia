@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrame
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrame
 
 /-!
 # Local operands and dispatch for a register instruction
@@ -9,6 +11,9 @@ any store change. The register instruction chooses an exit by the actual
 candidate count. A many-answer condition leaves the original bindings
 and the entire candidate list at its choice exit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

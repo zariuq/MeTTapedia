@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
 
 /-!
 # Typed normalization of proof-relevant Cost regions
@@ -7,6 +9,8 @@ This module keeps semantic normalization proofs separate from the executable
 region planner and compiler.  Its primary relation is the typed, split-binder
 equation setoid; raw contextual equivalence is only an erasure of that path.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -614,7 +618,7 @@ end CostRegionElementTrees
 namespace TypedCostRegionBoundaryTable.Values
 
 /-- The exact original open value carried by one proof-relevant boundary. -/
-private def boundaryOriginalValue
+def boundaryOriginalValue
     {source : CIGSLT} {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (boundary : TypedCostRegionBoundary source color targetFree) :
@@ -1296,7 +1300,7 @@ mutual
         | abstractionNamed binderName bodyName declared =>
             cases binder with
             | some display =>
-                simp [WellSorted.MatchesParameterRepresentation] at representation
+                simp [Pattern.hasCanonicalBinderMetadata] at canonical
             | none =>
                 have bodyCanonical :
                     body.hasCanonicalBinderMetadata = true := by
@@ -1372,7 +1376,7 @@ mutual
         | multiAbstractionNamed binderNames bodyName declared =>
             cases binders with
             | cons display displays =>
-                simp [WellSorted.MatchesParameterRepresentation] at representation
+                simp [Pattern.hasCanonicalBinderMetadata] at canonical
             | nil =>
                 have bodyCanonical :
                     body.hasCanonicalBinderMetadata = true := by

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
 
 /-!
 # What a configuration shows: answers, refusals, and waiting as a typed absence
@@ -29,6 +31,8 @@ typed absence in what a configuration shows.
 * **The renaming law holds with the reasons renamed** (`ObservationRenaming.observe_rConfig`). The laws
   about runs relate configurations and hold unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OccurrenceMachine
+module
+
+public import Mettapedia.Machines.OccurrenceMachine
 
 /-!
 # Chronological observations of actual occurrence transitions
@@ -7,6 +9,8 @@ The underlying successor list is computed unchanged. Each selected transition
 appends the observation of its input state to a separate chronological log.
 No observation is emitted merely by loading or inspecting a halted state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

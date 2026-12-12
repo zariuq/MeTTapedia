@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Readers.Rho.Syntax
-import Mettapedia.GSLT.Readers.Export
+module
+
+public import Mettapedia.GSLT.Readers.Rho.Syntax
+public meta import Mettapedia.GSLT.Readers.Rho.Syntax
+public import Mettapedia.GSLT.Readers.Export
+public meta import Mettapedia.GSLT.Readers.Export
 
 /-!
 # The mrho reader's tables: the specification `gen-tables` mirrors
@@ -10,6 +14,9 @@ token two terminals could both read with different actions in one state. A name 
 begin with `(`, and a parallel composition's components run until its `)`, so this is also the check
 that one token of look-ahead decides every step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

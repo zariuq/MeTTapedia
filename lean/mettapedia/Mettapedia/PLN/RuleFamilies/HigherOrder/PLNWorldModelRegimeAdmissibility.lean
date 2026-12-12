@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.Hyperseed.Ultrainfinitism
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.Hyperseed.Ultrainfinitism
 
 /-!
 # WM Regime Admissibility
@@ -13,6 +15,8 @@ This module bridges Route 2 Hyperseed regimes into the WM layer.
 The result is a small, theorem-friendly notion of regime-sensitive admissibility
 for WM queries.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
 

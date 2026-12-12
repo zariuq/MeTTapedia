@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Specification.Renaming
+module
+
+public import Mettapedia.Languages.Agda.Specification.Renaming
 
 /-!
 # Composition of finite spine computations
@@ -6,6 +8,8 @@ import Mettapedia.Languages.Agda.Specification.Renaming
 Application concatenates the pending eliminations in their source order.
 Substitution traverses the two parts of a concatenated spine independently.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.Specification
 

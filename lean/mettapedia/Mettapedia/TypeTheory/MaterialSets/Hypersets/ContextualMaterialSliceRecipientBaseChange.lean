@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerBaseChange
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerBaseChange
 
 /-!
 # Base change of the material parameter-slice recipient
@@ -15,6 +17,9 @@ noninjective substitutions. Originally small sources have a unique map
 over the pulled parameter. Cover existence remains propositional; no
 uniform original-bound enumeration or raw quotient inverse is selected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

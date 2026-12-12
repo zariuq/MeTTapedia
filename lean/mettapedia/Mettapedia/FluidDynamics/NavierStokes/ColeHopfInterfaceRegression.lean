@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.ColeHopfInterface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ColeHopfInterface
 
 /-!
 # Regression Tests for Explicit Finite-Frame Vorticity Constants
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

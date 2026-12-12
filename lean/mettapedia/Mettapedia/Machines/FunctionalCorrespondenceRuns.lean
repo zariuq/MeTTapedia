@@ -1,5 +1,7 @@
-import Mettapedia.Machines.FunctionalCorrespondence
-import Mettapedia.Machines.BoundedDeterministicRun
+module
+
+public import Mettapedia.Machines.FunctionalCorrespondence
+public import Mettapedia.Machines.BoundedDeterministicRun
 
 /-!
 # Executable, classified runs of the source CEK and Krivine machines
@@ -9,6 +11,8 @@ state. A terminal literal with a pending Krivine argument is stuck, rather
 than a successful result. A live transition at zero remaining fuel is
 exhaustion. Fuel is a transition budget, not the reference evaluator's depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

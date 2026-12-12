@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OriginView
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OriginView
 
 /-! # Separating controls for origin-coherent and origin-view composition -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,20 +13,20 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OriginViewControls
 
 open Mettapedia.GSLT.LanguageDef.Extension
 
-private abbrev Spec := Nat × Nat
-private abbrev Coherent := ModuleAlgebra.Presentation Nat String Spec
-private abbrev View := OriginView.Presentation Nat String Spec
+abbrev Spec := Nat × Nat
+abbrev Coherent := ModuleAlgebra.Presentation Nat String Spec
+abbrev View := OriginView.Presentation Nat String Spec
 
-private def source : Entry Nat String Spec := ⟨1, "Foo", (0, 1)⟩
-private def renamedSource : Entry Nat String Spec := ⟨1, "Bar", (0, 1)⟩
-private def independentlyCopied : Entry Nat String Spec := ⟨2, "Foo", (0, 1)⟩
-private def independentRule : Entry Nat String Spec := ⟨2, "Other", (1, 2)⟩
+def source : Entry Nat String Spec := ⟨1, "Foo", (0, 1)⟩
+def renamedSource : Entry Nat String Spec := ⟨1, "Bar", (0, 1)⟩
+def independentlyCopied : Entry Nat String Spec := ⟨2, "Foo", (0, 1)⟩
+def independentRule : Entry Nat String Spec := ⟨2, "Other", (1, 2)⟩
 
-private def original : Coherent := ⟨{source}, by decide⟩
-private def renamed : Coherent := ⟨{renamedSource}, by decide⟩
-private def copied : Coherent := ⟨{independentlyCopied}, by decide⟩
-private def independent : Coherent := ⟨{independentRule}, by decide⟩
-private def mixed : View := ⟨{source, renamedSource}, by decide⟩
+def original : Coherent := ⟨{source}, by decide⟩
+def renamed : Coherent := ⟨{renamedSource}, by decide⟩
+def copied : Coherent := ⟨{independentlyCopied}, by decide⟩
+def independent : Coherent := ⟨{independentRule}, by decide⟩
+def mixed : View := ⟨{source, renamedSource}, by decide⟩
 
 /-- This is a real origin-preserving replacement of the existing coherent algebra. -/
 theorem replacement_builds_renamed : ModuleAlgebra.replace original 1 "Bar" (0, 1) = some renamed := by
@@ -95,10 +100,10 @@ theorem independent_same_label_view_join_rejected :
 theorem independent_same_label_coherent_join_rejected : ModuleAlgebra.join original copied = none := by
   decide
 
-private def originalOccurrence : OriginView.Member mixed :=
+def originalOccurrence : OriginView.Member mixed :=
   OriginView.includeLeft view_rename_join_retains_both ⟨source, by decide⟩
 
-private def renamedOccurrence : OriginView.Member mixed :=
+def renamedOccurrence : OriginView.Member mixed :=
   OriginView.includeRight view_rename_join_retains_both ⟨renamedSource, by decide⟩
 
 /-- Both occurrences survive despite having identical origin and semantic body. -/
@@ -111,7 +116,7 @@ theorem renamed_occurrences_remain_distinct : originalOccurrence ≠ renamedOccu
 theorem same_origin_occurrences : originalOccurrence.val.origin = renamedOccurrence.val.origin := rfl
 theorem same_body_occurrences : originalOccurrence.val.body = renamedOccurrence.val.body := rfl
 
-private def independentWhole : Coherent := ⟨{source, independentRule}, by decide⟩
+def independentWhole : Coherent := ⟨{source, independentRule}, by decide⟩
 
 theorem independent_union_single :
     OriginView.OneRepresentativePerOrigin (original.val ∪ independent.val) := by decide

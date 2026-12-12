@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicate
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerGeneratedControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicate
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerGeneratedControls
 
 /-!
 # Full recursive membership and open-parameter controls
@@ -9,6 +11,9 @@ Parent-only evidence, invalid children and wrong indices remain distinguishable.
 A separate open signature retains all operation variables under the generated
 binders and responds to changes in its shape parameter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

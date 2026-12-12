@@ -1,9 +1,32 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendElaboration
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorComputationProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendElaboration
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendElaboration
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorComputationProfiles
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorComputationProfiles
+import all Init.Prelude
+import all Init.Data.Repr
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # A textual Nat/Vec/append input to the existing checking target
@@ -19,6 +42,9 @@ producer for every module, general packed-parse completeness, dependent
 function-signature syntax, full computation admission or native execution.
 The requested dependent function type is supplied by the checking query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

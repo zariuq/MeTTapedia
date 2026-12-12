@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedInvocationEvents
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedInvocationEvents
 
 /-!
 # Invocation-labelled segments of the existing polarized execution
@@ -7,6 +9,9 @@ Every edge is an actual Need/local transition. Labels are read from the
 transition's original source control. Segment composition concatenates those
 chronological observations while preserving complete worlds and controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

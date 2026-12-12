@@ -1,5 +1,25 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbers
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAccumulators
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSyntax
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableRawChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbers
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallReordering
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DeclaredComputations
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RootReflection
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstEquations
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.WrittenDomains
 
 /-!
 # Executable checking and scope controls
@@ -9,6 +29,9 @@ proof trees. Both dependent binders and the number recursor are exercised. A
 false observation means this fuel-bounded test found no derivation; separate
 model theorems distinguish genuine ill-typedness where stated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

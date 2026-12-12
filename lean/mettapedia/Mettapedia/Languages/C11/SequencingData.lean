@@ -1,5 +1,8 @@
-import Mettapedia.Languages.C11.Sequencing
-import Mathlib.Data.List.OfFn
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.C11.Sequencing
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Plain finite data for C occurrence sequencing
@@ -15,6 +18,8 @@ This data interface describes an already constructed evaluation. Native
 Cesta syntax and source object identity must be connected separately. A
 decoded graph does not authenticate its execution history or commit effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -77,7 +82,8 @@ theorem encodeOrder_decode (count : Nat) (matrix : Matrix) (order : Order (Fin c
 structure EvaluationData where
   matrix : Matrix
   accesses : List (Access Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.C11.SequencingData.EvaluationData
 
 def encodeEvaluation {count : Nat} (evaluation : Evaluation (Fin count) Nat) : EvaluationData :=
   ⟨encodeOrder evaluation.order, List.ofFn evaluation.access⟩

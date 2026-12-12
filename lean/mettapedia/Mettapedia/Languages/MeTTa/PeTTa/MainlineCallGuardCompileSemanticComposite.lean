@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTypedOperational
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSelectedAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTypedOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSelectedAdequacy
 
 /-!
 # Semantic composite for the typed PeTTa call-guard compiler
@@ -13,6 +16,9 @@ independently defined displayed meaning.
 The two authorities remain separate: object execution cannot enter proof
 search, and proof derivability cannot manufacture an object transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

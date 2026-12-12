@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleArithChecker
+module
+
+public import Mettapedia.TypeTheory.BubbleArithChecker
 
 /-!
 # A frame that knows a definition is the instantiated frame, for typing too
@@ -27,6 +29,8 @@ carried out.
 * `Controls.vec_one_refused_at_frame`: there `v` is not typed at `Vec 1`; the checker refuses the
   instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ReusableRevisionViewAuthority
-import Mettapedia.GSLT.Dynamics.StableOccurrenceIdentityIndex
+module
+
+public import Mettapedia.GSLT.Dynamics.ReusableRevisionViewAuthority
+public import Mettapedia.GSLT.Dynamics.StableOccurrenceIdentityIndex
 
 /-!
 # Product law for revision-view realizations
@@ -17,6 +19,8 @@ It deliberately does not identify reference counting, epoch reclamation, or
 owned copying with a payload encoding.  Those are alternative lifetime
 policies for the same immutable value law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

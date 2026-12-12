@@ -11,8 +11,13 @@ deliberately layered above these pure equations.
 
 [SPEC specializer.pl:14-58, translator.pl:18-24]
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -499,7 +504,7 @@ def guardedClauseShapeValid (binding : Subst) (parent guarded : Clause) :
     callableHeadsRewriteValid binding parent.body
       (guarded.body.drop binding.length)
 
-private def registeredChildRewrite (records : List SpecRecord)
+def registeredChildRewrite (records : List SpecRecord)
     (parent child : String) : Bool :=
   parent == child || records.any (fun record =>
     record.name == child && record.key.parent == parent)
@@ -568,7 +573,7 @@ def cleanSpecAtom : Atom → Atom
   | Atom.expr xs => Atom.expr (xs.map cleanSpecAtom)
   | a => a
 
-private def renderSpecAtomFuel : Nat → Atom → String
+def renderSpecAtomFuel : Nat → Atom → String
   | 0, a => Mettapedia.Languages.MeTTa.PLeaTTa.Source.Pretty.atom a
   | _ + 1, Atom.var _ => "VAR"
   | fuel + 1, Atom.expr

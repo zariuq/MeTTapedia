@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+module
+
+public import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
 
 /-!
 # Disjoint name scopes can retain distinct process decompositions
@@ -15,6 +17,9 @@ encoding and channel inventory. The control isolates the missing faithfulness
 of quotation: the name eta equation does not imply process beta. It also
 shows that equality of quoted codes need not survive adjoining a process.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

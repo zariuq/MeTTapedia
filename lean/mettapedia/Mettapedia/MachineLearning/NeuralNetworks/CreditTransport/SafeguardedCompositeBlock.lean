@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SpectralPolynomialAcceleration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SpectralPolynomialAcceleration
 
 /-!
 # Safeguarded acceptance for composite settling blocks
@@ -19,6 +21,9 @@ The endpoint fixture uses the existing `[1,9]` two-rate polynomial: its first
 high-curvature sweep expands error by a factor of two, while the complete
 block contracts it by `4/7` and is accepted by the safeguard.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

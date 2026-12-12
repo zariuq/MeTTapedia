@@ -1,7 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Canonical
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.QuoteDropNormal
-import Mettapedia.OSLF.MeTTaIL.WrapperLaws
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Canonical
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.QuoteDropNormal
+public import Mettapedia.OSLF.MeTTaIL.WrapperLaws
+-- Kernel evaluation of String.startsWith needs Init String bodies that are not exposed to modules.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-!
 # The model normal form, in MeTTa
@@ -16,6 +23,8 @@ in canonical form once each (`gslt:canon:set-form`), then the wrapper collapse (
 The model normal form adds no name but the units of the declared laws (`names_modelNormal`), so a name
 table that holds those units keeps covering it (`covered_modelNormal`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

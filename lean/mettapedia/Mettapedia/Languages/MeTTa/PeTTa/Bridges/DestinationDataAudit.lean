@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataControls
 
 /-!
 # Dependency audit for source constructor-leaf regions
@@ -7,6 +9,9 @@ The actual preparer, local steps, bounded checkpoint runner and fresh clause
 entry are covered. Native control-plan classification and complete compound
 return-body integration are separate obligations.
 -/
+
+
+@[expose] public section
 
 open Lean Elab Command
 

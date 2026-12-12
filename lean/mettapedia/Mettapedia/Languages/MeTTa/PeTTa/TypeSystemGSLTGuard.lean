@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
 
 /-!
 # PeTTa typecheck-v2 guard judgments (stage: dynamic checker root, phase 3)
@@ -35,6 +37,9 @@ Fuel (`FZ`/`FS`) bounds declaration-resolution recursion (cyclic
 realization it replaces.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -45,76 +50,76 @@ open Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
 
 /-! ## Guard-layer constructors -/
 
-private def fz : Pattern := .apply "FZ" []
-private def fs (fuel : Pattern) : Pattern := .apply "FS" [fuel]
-private def dNil : Pattern := .apply "DNil" []
-private def dCons (head tail : Pattern) : Pattern := .apply "DCons" [head, tail]
+def fz : Pattern := .apply "FZ" []
+def fs (fuel : Pattern) : Pattern := .apply "FS" [fuel]
+def dNil : Pattern := .apply "DNil" []
+def dCons (head tail : Pattern) : Pattern := .apply "DCons" [head, tail]
 /-- One reified declaration `(: name type)`. -/
-private def declOf (name type : Pattern) : Pattern := .apply "Decl" [name, type]
+def declOf (name type : Pattern) : Pattern := .apply "Decl" [name, type]
 private def verRefuted : Pattern := .apply "VerRefuted" []
 private def verEstablished : Pattern := .apply "VerEstablished" []
 private def verUndetermined : Pattern := .apply "VerUndetermined" []
 private def verIncomplete : Pattern := .apply "VerIncomplete" []
 /-- A nominal type NAME occurrence (resolved through the environment). -/
-private def tNominal (name : Pattern) : Pattern := .apply "TNominal" [name]
+def tNominal (name : Pattern) : Pattern := .apply "TNominal" [name]
 /-- Declaration bodies: `(Newtype R)` and `(Alias R)`. -/
-private def tNewtype (repr : Pattern) : Pattern := .apply "TNewtype" [repr]
-private def tAlias (repr : Pattern) : Pattern := .apply "TAlias" [repr]
+def tNewtype (repr : Pattern) : Pattern := .apply "TNewtype" [repr]
+def tAlias (repr : Pattern) : Pattern := .apply "TAlias" [repr]
 /-- A constructor-shaped type member (fixed head and arity). -/
-private def tCtor (name arity : Pattern) : Pattern := .apply "TCtor" [name, arity]
+def tCtor (name arity : Pattern) : Pattern := .apply "TCtor" [name, arity]
 /-- A nominal symbol VALUE and an applied-head value (head + arity; the
 mismatch judgment needs no field content). -/
-private def vSym (name : Pattern) : Pattern := .apply "VSym" [name]
-private def vApp (head arity : Pattern) : Pattern := .apply "VApp" [head, arity]
+def vSym (name : Pattern) : Pattern := .apply "VSym" [name]
+def vApp (head arity : Pattern) : Pattern := .apply "VApp" [head, arity]
 /-- Witness atoms for receipts. -/
-private def nomA : Pattern := .apply "NomA" []
-private def nomB : Pattern := .apply "NomB" []
-private def symA : Pattern := .apply "SymA" []
+def nomA : Pattern := .apply "NomA" []
+def nomB : Pattern := .apply "NomB" []
+def symA : Pattern := .apply "SymA" []
 
 /-! ## Judgment applications -/
 
-private def baseSortOf (v s : Pattern) : Pattern := .apply "BaseSortOf" [v, s]
-private def sortConflicts (f s t : Pattern) : Pattern :=
+def baseSortOf (v s : Pattern) : Pattern := .apply "BaseSortOf" [v, s]
+def sortConflicts (f s t : Pattern) : Pattern :=
   .apply "SortConflicts" [f, s, t]
-private def conflictsAll (f s ms : Pattern) : Pattern :=
+def conflictsAll (f s ms : Pattern) : Pattern :=
   .apply "ConflictsAll" [f, s, ms]
-private def conflictsAllL (f ms t : Pattern) : Pattern :=
+def conflictsAllL (f ms t : Pattern) : Pattern :=
   .apply "ConflictsAllL" [f, ms, t]
-private def definiteMismatch (f v t : Pattern) : Pattern :=
+def definiteMismatch (f v t : Pattern) : Pattern :=
   .apply "DefiniteMismatch" [f, v, t]
-private def mismatchAll (f v ms : Pattern) : Pattern :=
+def mismatchAll (f v ms : Pattern) : Pattern :=
   .apply "MismatchAll" [f, v, ms]
-private def declaredConflictSome (f ds t : Pattern) : Pattern :=
+def declaredConflictSome (f ds t : Pattern) : Pattern :=
   .apply "DeclaredConflictSome" [f, ds, t]
-private def declaredConflictRest (f ds t : Pattern) : Pattern :=
+def declaredConflictRest (f ds t : Pattern) : Pattern :=
   .apply "DeclaredConflictRest" [f, ds, t]
-private def headConflictSome (f ds k t : Pattern) : Pattern :=
+def headConflictSome (f ds k t : Pattern) : Pattern :=
   .apply "HeadConflictSome" [f, ds, k, t]
-private def headConflictRest (f ds k t : Pattern) : Pattern :=
+def headConflictRest (f ds k t : Pattern) : Pattern :=
   .apply "HeadConflictRest" [f, ds, k, t]
-private def argListLen (as k : Pattern) : Pattern :=
+def argListLen (as k : Pattern) : Pattern :=
   .apply "ArgListLen" [as, k]
-private def argListLenDiffers (as k : Pattern) : Pattern :=
+def argListLenDiffers (as k : Pattern) : Pattern :=
   .apply "ArgListLenDiffers" [as, k]
-private def boundnessRefuted (m t : Pattern) : Pattern :=
+def boundnessRefuted (m t : Pattern) : Pattern :=
   .apply "BoundnessRefuted" [m, t]
-private def envDeclared (n d : Pattern) : Pattern :=
+def envDeclared (n d : Pattern) : Pattern :=
   .apply "EnvDeclared" [n, d]
-private def envDeclaredList (n ds : Pattern) : Pattern :=
+def envDeclaredList (n ds : Pattern) : Pattern :=
   .apply "EnvDeclaredList" [n, ds]
 
 /-! ## Base sorts of literal witnesses (`value_checks.pl:497-499`) -/
 
-private def baseSortNum : RuleSchema :=
+def baseSortNum : RuleSchema :=
   { id := ruleId "base-sort-num", metavariables := [], premises := []
     conclusion := baseSortOf vNum tNum }
-private def baseSortStr : RuleSchema :=
+def baseSortStr : RuleSchema :=
   { id := ruleId "base-sort-str", metavariables := [], premises := []
     conclusion := baseSortOf vStr tStr }
-private def baseSortTrue : RuleSchema :=
+def baseSortTrue : RuleSchema :=
   { id := ruleId "base-sort-true", metavariables := [], premises := []
     conclusion := baseSortOf vTrue tBool }
-private def baseSortFalse : RuleSchema :=
+def baseSortFalse : RuleSchema :=
   { id := ruleId "base-sort-false", metavariables := [], premises := []
     conclusion := baseSortOf vFalse tBool }
 
@@ -122,57 +127,57 @@ private def baseSortFalse : RuleSchema :=
 conflict when every member conflicts; nominal names resolve through the
 environment with fuel.  Nominal-vs-nominal and base-vs-undeclared-nominal
 have NO rules (open world). -/
-private def scNumStr : RuleSchema :=
+def scNumStr : RuleSchema :=
   { id := ruleId "sc-num-str"
     metavariables := [("f", 0)]
     premises := []
     conclusion := sortConflicts (.fvar "f") tNum tStr }
 
-private def scNumBool : RuleSchema :=
+def scNumBool : RuleSchema :=
   { id := ruleId "sc-num-bool"
     metavariables := [("f", 0)]
     premises := []
     conclusion := sortConflicts (.fvar "f") tNum tBool }
 
-private def scStrNum : RuleSchema :=
+def scStrNum : RuleSchema :=
   { id := ruleId "sc-str-num"
     metavariables := [("f", 0)]
     premises := []
     conclusion := sortConflicts (.fvar "f") tStr tNum }
 
-private def scStrBool : RuleSchema :=
+def scStrBool : RuleSchema :=
   { id := ruleId "sc-str-bool"
     metavariables := [("f", 0)]
     premises := []
     conclusion := sortConflicts (.fvar "f") tStr tBool }
 
-private def scBoolNum : RuleSchema :=
+def scBoolNum : RuleSchema :=
   { id := ruleId "sc-bool-num"
     metavariables := [("f", 0)]
     premises := []
     conclusion := sortConflicts (.fvar "f") tBool tNum }
 
-private def scBoolStr : RuleSchema :=
+def scBoolStr : RuleSchema :=
   { id := ruleId "sc-bool-str"
     metavariables := [("f", 0)]
     premises := []
     conclusion := sortConflicts (.fvar "f") tBool tStr }
 
-private def scUnionRight : RuleSchema :=
+def scUnionRight : RuleSchema :=
   { id := ruleId "sc-union-right"
     metavariables := [("f", 0), ("s", 0), ("ms", 0)]
     premises :=
       [ conflictsAll (.fvar "f") (.fvar "s") (.fvar "ms") ]
     conclusion := sortConflicts (fs (.fvar "f")) (.fvar "s") (tUnion (.fvar "ms")) }
 
-private def scUnionLeft : RuleSchema :=
+def scUnionLeft : RuleSchema :=
   { id := ruleId "sc-union-left"
     metavariables := [("f", 0), ("ms", 0), ("t", 0)]
     premises :=
       [ conflictsAllL (.fvar "f") (.fvar "ms") (.fvar "t") ]
     conclusion := sortConflicts (fs (.fvar "f")) (tUnion (.fvar "ms")) (.fvar "t") }
 
-private def scNewtypeFormal : RuleSchema :=
+def scNewtypeFormal : RuleSchema :=
   { id := ruleId "sc-newtype-formal"
     metavariables := [("f", 0), ("s", 0), ("n", 0), ("r", 0)]
     premises :=
@@ -180,7 +185,7 @@ private def scNewtypeFormal : RuleSchema :=
         sortConflicts (.fvar "f") (.fvar "s") (.fvar "r") ]
     conclusion := sortConflicts (fs (.fvar "f")) (.fvar "s") (tNominal (.fvar "n")) }
 
-private def scAliasFormal : RuleSchema :=
+def scAliasFormal : RuleSchema :=
   { id := ruleId "sc-alias-formal"
     metavariables := [("f", 0), ("s", 0), ("n", 0), ("r", 0)]
     premises :=
@@ -188,7 +193,7 @@ private def scAliasFormal : RuleSchema :=
         sortConflicts (.fvar "f") (.fvar "s") (.fvar "r") ]
     conclusion := sortConflicts (fs (.fvar "f")) (.fvar "s") (tNominal (.fvar "n")) }
 
-private def scNewtypeSort : RuleSchema :=
+def scNewtypeSort : RuleSchema :=
   { id := ruleId "sc-newtype-sort"
     metavariables := [("f", 0), ("n", 0), ("r", 0), ("t", 0)]
     premises :=
@@ -196,7 +201,7 @@ private def scNewtypeSort : RuleSchema :=
         sortConflicts (.fvar "f") (.fvar "r") (.fvar "t") ]
     conclusion := sortConflicts (fs (.fvar "f")) (tNominal (.fvar "n")) (.fvar "t") }
 
-private def scAliasSort : RuleSchema :=
+def scAliasSort : RuleSchema :=
   { id := ruleId "sc-alias-sort"
     metavariables := [("f", 0), ("n", 0), ("r", 0), ("t", 0)]
     premises :=
@@ -204,13 +209,13 @@ private def scAliasSort : RuleSchema :=
         sortConflicts (.fvar "f") (.fvar "r") (.fvar "t") ]
     conclusion := sortConflicts (fs (.fvar "f")) (tNominal (.fvar "n")) (.fvar "t") }
 
-private def caNil : RuleSchema :=
+def caNil : RuleSchema :=
   { id := ruleId "ca-nil"
     metavariables := [("f", 0), ("s", 0)]
     premises := []
     conclusion := conflictsAll (.fvar "f") (.fvar "s") tNil }
 
-private def caCons : RuleSchema :=
+def caCons : RuleSchema :=
   { id := ruleId "ca-cons"
     metavariables := [("f", 0), ("s", 0), ("m", 0), ("ms", 0)]
     premises :=
@@ -218,13 +223,13 @@ private def caCons : RuleSchema :=
         conflictsAll (.fvar "f") (.fvar "s") (.fvar "ms") ]
     conclusion := conflictsAll (.fvar "f") (.fvar "s") (tCons (.fvar "m") (.fvar "ms")) }
 
-private def calNil : RuleSchema :=
+def calNil : RuleSchema :=
   { id := ruleId "cal-nil"
     metavariables := [("f", 0), ("t", 0)]
     premises := []
     conclusion := conflictsAllL (.fvar "f") tNil (.fvar "t") }
 
-private def calCons : RuleSchema :=
+def calCons : RuleSchema :=
   { id := ruleId "cal-cons"
     metavariables := [("f", 0), ("m", 0), ("ms", 0), ("t", 0)]
     premises :=
@@ -235,7 +240,7 @@ private def calCons : RuleSchema :=
 /-! ## Definite mismatch of reified values (`runtime_type_ok`'s refutation
 face; the condemned C realization's semantics as authored rules) -/
 
-private def dmBase : RuleSchema :=
+def dmBase : RuleSchema :=
   { id := ruleId "dm-base"
     metavariables := [("f", 0), ("v", 0), ("s", 0), ("t", 0)]
     premises :=
@@ -243,42 +248,42 @@ private def dmBase : RuleSchema :=
         sortConflicts (.fvar "f") (.fvar "s") (.fvar "t") ]
     conclusion := definiteMismatch (fs (.fvar "f")) (.fvar "v") (.fvar "t") }
 
-private def dmCtor : RuleSchema :=
+def dmCtor : RuleSchema :=
   { id := ruleId "dm-ctor"
     metavariables := [("f", 0), ("v", 0), ("s", 0), ("n", 0), ("k", 0)]
     premises :=
       [ baseSortOf (.fvar "v") (.fvar "s") ]
     conclusion := definiteMismatch (fs (.fvar "f")) (.fvar "v") (tCtor (.fvar "n") (.fvar "k")) }
 
-private def dmUnion : RuleSchema :=
+def dmUnion : RuleSchema :=
   { id := ruleId "dm-union"
     metavariables := [("f", 0), ("v", 0), ("ms", 0)]
     premises :=
       [ mismatchAll (.fvar "f") (.fvar "v") (.fvar "ms") ]
     conclusion := definiteMismatch (fs (.fvar "f")) (.fvar "v") (tUnion (.fvar "ms")) }
 
-private def dmListLiteral : RuleSchema :=
+def dmListLiteral : RuleSchema :=
   { id := ruleId "dm-list-literal"
     metavariables := [("f", 0), ("v", 0), ("s", 0), ("t", 0)]
     premises :=
       [ baseSortOf (.fvar "v") (.fvar "s") ]
     conclusion := definiteMismatch (fs (.fvar "f")) (.fvar "v") (tList (.fvar "t")) }
 
-private def dmListHere : RuleSchema :=
+def dmListHere : RuleSchema :=
   { id := ruleId "dm-list-here"
     metavariables := [("f", 0), ("v", 0), ("vs", 0), ("t", 0)]
     premises :=
       [ definiteMismatch (.fvar "f") (.fvar "v") (.fvar "t") ]
     conclusion := definiteMismatch (fs (.fvar "f")) (vCons (.fvar "v") (.fvar "vs")) (tList (.fvar "t")) }
 
-private def dmListThere : RuleSchema :=
+def dmListThere : RuleSchema :=
   { id := ruleId "dm-list-there"
     metavariables := [("f", 0), ("v", 0), ("vs", 0), ("t", 0)]
     premises :=
       [ definiteMismatch (.fvar "f") (.fvar "vs") (tList (.fvar "t")) ]
     conclusion := definiteMismatch (fs (.fvar "f")) (vCons (.fvar "v") (.fvar "vs")) (tList (.fvar "t")) }
 
-private def dmNewtypeFormal : RuleSchema :=
+def dmNewtypeFormal : RuleSchema :=
   { id := ruleId "dm-newtype-formal"
     metavariables := [("f", 0), ("v", 0), ("n", 0), ("r", 0)]
     premises :=
@@ -286,7 +291,7 @@ private def dmNewtypeFormal : RuleSchema :=
         definiteMismatch (.fvar "f") (.fvar "v") (.fvar "r") ]
     conclusion := definiteMismatch (fs (.fvar "f")) (.fvar "v") (tNominal (.fvar "n")) }
 
-private def dmAliasFormal : RuleSchema :=
+def dmAliasFormal : RuleSchema :=
   { id := ruleId "dm-alias-formal"
     metavariables := [("f", 0), ("v", 0), ("n", 0), ("r", 0)]
     premises :=
@@ -294,7 +299,7 @@ private def dmAliasFormal : RuleSchema :=
         definiteMismatch (.fvar "f") (.fvar "v") (.fvar "r") ]
     conclusion := definiteMismatch (fs (.fvar "f")) (.fvar "v") (tNominal (.fvar "n")) }
 
-private def dmDeclaredSymbol : RuleSchema :=
+def dmDeclaredSymbol : RuleSchema :=
   { id := ruleId "dm-declared-symbol"
     metavariables := [("f", 0), ("n", 0), ("ds", 0), ("t", 0)]
     premises :=
@@ -302,7 +307,7 @@ private def dmDeclaredSymbol : RuleSchema :=
         declaredConflictSome (.fvar "f") (.fvar "ds") (.fvar "t") ]
     conclusion := definiteMismatch (fs (.fvar "f")) (vSym (.fvar "n")) (.fvar "t") }
 
-private def dmAppliedHead : RuleSchema :=
+def dmAppliedHead : RuleSchema :=
   { id := ruleId "dm-applied-head"
     metavariables := [("f", 0), ("h", 0), ("k", 0), ("ds", 0), ("t", 0)]
     premises :=
@@ -310,13 +315,13 @@ private def dmAppliedHead : RuleSchema :=
         headConflictSome (.fvar "f") (.fvar "ds") (.fvar "k") (.fvar "t") ]
     conclusion := definiteMismatch (fs (.fvar "f")) (vApp (.fvar "h") (.fvar "k")) (.fvar "t") }
 
-private def maNil : RuleSchema :=
+def maNil : RuleSchema :=
   { id := ruleId "ma-nil"
     metavariables := [("f", 0), ("v", 0)]
     premises := []
     conclusion := mismatchAll (.fvar "f") (.fvar "v") tNil }
 
-private def maCons : RuleSchema :=
+def maCons : RuleSchema :=
   { id := ruleId "ma-cons"
     metavariables := [("f", 0), ("v", 0), ("m", 0), ("ms", 0)]
     premises :=
@@ -330,7 +335,7 @@ conflicting head declaration and a conforming rest; a declaration whose
 sort cannot be judged has no applicable rule, so the whole derivation
 fails — the veto is non-derivability, matching the humility contract. -/
 
-private def dcsCons : RuleSchema :=
+def dcsCons : RuleSchema :=
   { id := ruleId "dcs-cons"
     metavariables := [("f", 0), ("n", 0), ("d", 0), ("ds", 0), ("t", 0)]
     premises :=
@@ -338,13 +343,13 @@ private def dcsCons : RuleSchema :=
         declaredConflictRest (.fvar "f") (.fvar "ds") (.fvar "t") ]
     conclusion := declaredConflictSome (.fvar "f") (dCons (declOf (.fvar "n") (.fvar "d")) (.fvar "ds")) (.fvar "t") }
 
-private def dcrNil : RuleSchema :=
+def dcrNil : RuleSchema :=
   { id := ruleId "dcr-nil"
     metavariables := [("f", 0), ("t", 0)]
     premises := []
     conclusion := declaredConflictRest (.fvar "f") dNil (.fvar "t") }
 
-private def dcrCons : RuleSchema :=
+def dcrCons : RuleSchema :=
   { id := ruleId "dcr-cons"
     metavariables := [("f", 0), ("n", 0), ("d", 0), ("ds", 0), ("t", 0)]
     premises :=
@@ -352,7 +357,7 @@ private def dcrCons : RuleSchema :=
         declaredConflictRest (.fvar "f") (.fvar "ds") (.fvar "t") ]
     conclusion := declaredConflictRest (.fvar "f") (dCons (declOf (.fvar "n") (.fvar "d")) (.fvar "ds")) (.fvar "t") }
 
-private def hcsHere : RuleSchema :=
+def hcsHere : RuleSchema :=
   { id := ruleId "hcs-here"
     metavariables := [("f", 0), ("n", 0), ("m", 0), ("as", 0), ("r", 0), ("ds", 0), ("k", 0), ("t", 0)]
     premises :=
@@ -361,7 +366,7 @@ private def hcsHere : RuleSchema :=
         headConflictRest (.fvar "f") (.fvar "ds") (.fvar "k") (.fvar "t") ]
     conclusion := headConflictSome (.fvar "f") (dCons (declOf (.fvar "n") (tArrow (.fvar "m") (.fvar "as") (.fvar "r"))) (.fvar "ds")) (.fvar "k") (.fvar "t") }
 
-private def hcsSkip : RuleSchema :=
+def hcsSkip : RuleSchema :=
   { id := ruleId "hcs-skip"
     metavariables := [("f", 0), ("n", 0), ("m", 0), ("as", 0), ("r", 0), ("ds", 0), ("k", 0), ("t", 0)]
     premises :=
@@ -369,13 +374,13 @@ private def hcsSkip : RuleSchema :=
         headConflictSome (.fvar "f") (.fvar "ds") (.fvar "k") (.fvar "t") ]
     conclusion := headConflictSome (.fvar "f") (dCons (declOf (.fvar "n") (tArrow (.fvar "m") (.fvar "as") (.fvar "r"))) (.fvar "ds")) (.fvar "k") (.fvar "t") }
 
-private def hcrNil : RuleSchema :=
+def hcrNil : RuleSchema :=
   { id := ruleId "hcr-nil"
     metavariables := [("f", 0), ("k", 0), ("t", 0)]
     premises := []
     conclusion := headConflictRest (.fvar "f") dNil (.fvar "k") (.fvar "t") }
 
-private def hcrCons : RuleSchema :=
+def hcrCons : RuleSchema :=
   { id := ruleId "hcr-cons"
     metavariables := [("f", 0), ("n", 0), ("m", 0), ("as", 0), ("r", 0), ("ds", 0), ("k", 0), ("t", 0)]
     premises :=
@@ -384,7 +389,7 @@ private def hcrCons : RuleSchema :=
         headConflictRest (.fvar "f") (.fvar "ds") (.fvar "k") (.fvar "t") ]
     conclusion := headConflictRest (.fvar "f") (dCons (declOf (.fvar "n") (tArrow (.fvar "m") (.fvar "as") (.fvar "r"))) (.fvar "ds")) (.fvar "k") (.fvar "t") }
 
-private def hcrSkip : RuleSchema :=
+def hcrSkip : RuleSchema :=
   { id := ruleId "hcr-skip"
     metavariables := [("f", 0), ("n", 0), ("m", 0), ("as", 0), ("r", 0), ("ds", 0), ("k", 0), ("t", 0)]
     premises :=
@@ -392,32 +397,32 @@ private def hcrSkip : RuleSchema :=
         headConflictRest (.fvar "f") (.fvar "ds") (.fvar "k") (.fvar "t") ]
     conclusion := headConflictRest (.fvar "f") (dCons (declOf (.fvar "n") (tArrow (.fvar "m") (.fvar "as") (.fvar "r"))) (.fvar "ds")) (.fvar "k") (.fvar "t") }
 
-private def allNil : RuleSchema :=
+def allNil : RuleSchema :=
   { id := ruleId "all-nil"
     metavariables := []
     premises := []
     conclusion := argListLen tNil fz }
 
-private def allCons : RuleSchema :=
+def allCons : RuleSchema :=
   { id := ruleId "all-cons"
     metavariables := [("a", 0), ("as", 0), ("k", 0)]
     premises :=
       [ argListLen (.fvar "as") (.fvar "k") ]
     conclusion := argListLen (tCons (.fvar "a") (.fvar "as")) (fs (.fvar "k")) }
 
-private def aldNilSucc : RuleSchema :=
+def aldNilSucc : RuleSchema :=
   { id := ruleId "ald-nil-succ"
     metavariables := [("k", 0)]
     premises := []
     conclusion := argListLenDiffers tNil (fs (.fvar "k")) }
 
-private def aldConsZero : RuleSchema :=
+def aldConsZero : RuleSchema :=
   { id := ruleId "ald-cons-zero"
     metavariables := [("a", 0), ("as", 0)]
     premises := []
     conclusion := argListLenDiffers (tCons (.fvar "a") (.fvar "as")) fz }
 
-private def aldConsRec : RuleSchema :=
+def aldConsRec : RuleSchema :=
   { id := ruleId "ald-cons-rec"
     metavariables := [("a", 0), ("as", 0), ("k", 0)]
     premises :=
@@ -427,40 +432,40 @@ private def aldConsRec : RuleSchema :=
 /-! ## Boundness proviso (`translator.pl:200-219`): a committed arrow with
 a base-literal formal demands a bound argument. -/
 
-private def brDetNum : RuleSchema :=
+def brDetNum : RuleSchema :=
   { id := ruleId "br-det-num", metavariables := [], premises := []
     conclusion := boundnessRefuted mDet tNum }
 
-private def brDetStr : RuleSchema :=
+def brDetStr : RuleSchema :=
   { id := ruleId "br-det-str", metavariables := [], premises := []
     conclusion := boundnessRefuted mDet tStr }
 
-private def brDetBool : RuleSchema :=
+def brDetBool : RuleSchema :=
   { id := ruleId "br-det-bool", metavariables := [], premises := []
     conclusion := boundnessRefuted mDet tBool }
 
-private def brSemidetNum : RuleSchema :=
+def brSemidetNum : RuleSchema :=
   { id := ruleId "br-semidet-num", metavariables := [], premises := []
     conclusion := boundnessRefuted mSemidet tNum }
 
-private def brSemidetStr : RuleSchema :=
+def brSemidetStr : RuleSchema :=
   { id := ruleId "br-semidet-str", metavariables := [], premises := []
     conclusion := boundnessRefuted mSemidet tStr }
 
-private def brSemidetBool : RuleSchema :=
+def brSemidetBool : RuleSchema :=
   { id := ruleId "br-semidet-bool", metavariables := [], premises := []
     conclusion := boundnessRefuted mSemidet tBool }
 
 /-! ## Receipt fixtures (NOT exported): environment facts exercising the
 resolution paths.  The export/receipt delta is pinned below. -/
 
-private def fixtureNomNewtype : RuleSchema :=
+def fixtureNomNewtype : RuleSchema :=
   { id := ruleId "fixture-nom-newtype", metavariables := [], premises := []
     conclusion := envDeclared nomA (tNewtype tNum) }
-private def fixtureNomAlias : RuleSchema :=
+def fixtureNomAlias : RuleSchema :=
   { id := ruleId "fixture-nom-alias", metavariables := [], premises := []
     conclusion := envDeclared nomB (tAlias tStr) }
-private def fixtureSymDecls : RuleSchema :=
+def fixtureSymDecls : RuleSchema :=
   { id := ruleId "fixture-sym-decls", metavariables := [], premises := []
     conclusion :=
       envDeclaredList symA (dCons (declOf symA tStr) dNil) }
@@ -508,7 +513,7 @@ def exportRules : List RuleSchema :=
     brDetNum, brDetStr, brDetBool, brSemidetNum, brSemidetStr,
     brSemidetBool ]
 
-private def fixtureRules : List RuleSchema :=
+def fixtureRules : List RuleSchema :=
   [ fixtureNomNewtype, fixtureNomAlias, fixtureSymDecls ]
 
 /-- The complete EXPORT definition consumed by the artifact generator.  The
@@ -529,14 +534,14 @@ abbrev guardCalculus :
   guardDefinition.toCalculus
 
 /-- The RECEIPT definition adds only the environment fixtures. -/
-private abbrev receiptDefinition : CalculusLanguageDef :=
+abbrev receiptDefinition : CalculusLanguageDef :=
   { guardDefinition with
     rules := guardDefinition.rules ++ fixtureRules }
 
-private abbrev receiptLanguage : LanguageDef :=
+abbrev receiptLanguage : LanguageDef :=
   receiptDefinition.toLanguageDef
 
-private abbrev receiptCalculus :
+abbrev receiptCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   receiptDefinition.toCalculus
 
@@ -686,16 +691,16 @@ theorem receipt_definition_valid : receiptDefinition.isValid = true := by
 
 def guardChecked : ValidatedCalculusLanguageDef :=
   ⟨guardDefinition, guard_definition_valid⟩
-private def receiptChecked : ValidatedCalculusLanguageDef :=
+def receiptChecked : ValidatedCalculusLanguageDef :=
   ⟨receiptDefinition, receipt_definition_valid⟩
 
 private def sortNumStrProof : RawProof :=
   .node { ruleId := ruleId "sc-num-str", arguments := [fz] } []
 
-private def baseStrProof : RawProof :=
+def baseStrProof : RawProof :=
   .node { ruleId := ruleId "base-sort-str", arguments := [] } []
 
-private def strNotNumProof : RawProof :=
+def strNotNumProof : RawProof :=
   .node
     { ruleId := ruleId "dm-base", arguments := [fz, vStr, tStr, tNum] }
     [baseStrProof,
@@ -741,10 +746,10 @@ theorem string_literal_mismatches_number :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def baseNumProof : RawProof :=
+def baseNumProof : RawProof :=
   .node { ruleId := ruleId "base-sort-num", arguments := [] } []
 
-private def literalCtorProof : RawProof :=
+def literalCtorProof : RawProof :=
   .node
     { ruleId := ruleId "dm-ctor", arguments := [fz, vNum, tNum, nomA, fs fz] }
     [baseNumProof]
@@ -788,28 +793,28 @@ theorem literal_never_constructor_shaped :
     Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def unionMembers : Pattern := tCons tStr (tCons tBool tNil)
+def unionMembers : Pattern := tCons tStr (tCons tBool tNil)
 
-private def numStrMismatchProof : RawProof :=
+def numStrMismatchProof : RawProof :=
   .node
     { ruleId := ruleId "dm-base", arguments := [fz, vNum, tNum, tStr] }
     [baseNumProof,
      .node { ruleId := ruleId "sc-num-str", arguments := [fz] } []]
 
-private def numBoolMismatchProof : RawProof :=
+def numBoolMismatchProof : RawProof :=
   .node
     { ruleId := ruleId "dm-base", arguments := [fz, vNum, tNum, tBool] }
     [baseNumProof,
      .node { ruleId := ruleId "sc-num-bool", arguments := [fz] } []]
 
-private def maTailProof : RawProof :=
+def maTailProof : RawProof :=
   .node
     { ruleId := ruleId "ma-cons"
       arguments := [fs fz, vNum, tBool, tNil] }
     [numBoolMismatchProof,
      .node { ruleId := ruleId "ma-nil", arguments := [fs fz, vNum] } []]
 
-private def unionAllProof : RawProof :=
+def unionAllProof : RawProof :=
   .node
     { ruleId := ruleId "dm-union", arguments := [fs fz, vNum, unionMembers] }
     [.node
@@ -857,10 +862,10 @@ theorem union_all_members_mismatch :
     Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def fixtureNewtypeProof : RawProof :=
+def fixtureNewtypeProof : RawProof :=
   .node { ruleId := ruleId "fixture-nom-newtype", arguments := [] } []
 
-private def newtypeResolvedProof : RawProof :=
+def newtypeResolvedProof : RawProof :=
   .node
     { ruleId := ruleId "dm-newtype-formal"
       arguments := [fs fz, vStr, nomA, tNum] }
@@ -906,17 +911,17 @@ theorem newtype_resolves_before_judging :
     Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def fixtureSymProof : RawProof :=
+def fixtureSymProof : RawProof :=
   .node { ruleId := ruleId "fixture-sym-decls", arguments := [] } []
 
-private def symDeclConflictProof : RawProof :=
+def symDeclConflictProof : RawProof :=
   .node
     { ruleId := ruleId "dcs-cons"
       arguments := [fz, symA, tStr, dNil, tNum] }
     [.node { ruleId := ruleId "sc-str-num", arguments := [fz] } [],
      .node { ruleId := ruleId "dcr-nil", arguments := [fz, tNum] } []]
 
-private def declaredSymbolProof : RawProof :=
+def declaredSymbolProof : RawProof :=
   .node
     { ruleId := ruleId "dm-declared-symbol"
       arguments := [fz, symA, dCons (declOf symA tStr) dNil, tNum] }
@@ -962,7 +967,7 @@ theorem declared_symbol_conflict :
     Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def boundnessProof : RawProof :=
+def boundnessProof : RawProof :=
   .node { ruleId := ruleId "br-det-bool", arguments := [] } []
 
 /-- A `-[det]->` Bool formal demands a bound argument (the\n`fail_unbound_det_argument` class). -/
@@ -1005,7 +1010,7 @@ theorem committed_bool_requires_bound :
 /-! ## Negative receipts: humility preserved.  Exhaustive impossibility
 remains the stage-2 soundness layer's obligation. -/
 
-private def undeclaredNominalCandidate : RawProof :=
+def undeclaredNominalCandidate : RawProof :=
   .node
     { ruleId := ruleId "dm-newtype-formal"
       arguments := [fz, vNum, nomB, tNum] }
@@ -1051,7 +1056,7 @@ theorem undeclared_nominal_stays_open :
     Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def sameBaseCandidate : RawProof :=
+def sameBaseCandidate : RawProof :=
   .node
     { ruleId := ruleId "dm-base", arguments := [fz, vNum, tNum, tNum] }
     [.node { ruleId := ruleId "base-sort-num", arguments := [] } [],
@@ -1096,7 +1101,7 @@ theorem same_base_sort_never_mismatches :
     Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def vetoCandidate : RawProof :=
+def vetoCandidate : RawProof :=
   .node
     { ruleId := ruleId "dcs-cons"
       arguments := [fz, symA, tUndefined, dNil, tNum] }

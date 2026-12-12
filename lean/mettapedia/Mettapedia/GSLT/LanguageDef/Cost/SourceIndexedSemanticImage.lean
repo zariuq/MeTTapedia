@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticSection
-import Mettapedia.GSLT.LanguageDef.CostAuthoredAtom
-import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
-import Mettapedia.CategoryTheory.WriterActionSlice
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticSection
+public import Mettapedia.GSLT.LanguageDef.CostAuthoredAtom
+public import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
+public import Mettapedia.CategoryTheory.WriterActionSlice
 
 /-!
 # Original source commitments on a retained compiler image
@@ -19,6 +21,9 @@ of account wrappers.  Recovering an original source from an arbitrary Cost
 term, covering interaction principals, constructing origin-grafting open
 substitution, and applying the next Cost layer remain separate obligations.
 -/
+
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Category
 

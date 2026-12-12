@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
 
 /-!
 # Proof-carrying finite-precision expression certificates
@@ -23,6 +25,9 @@ No floating-point evaluation order or rounding constant is assumed here.
 Those remain source-specific leaves of the certificate.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
 namespace FinitePrecisionExpressionCertificate
@@ -46,12 +51,12 @@ inductive ScalarExpr (Variable : Type u) where
   | unary (map : ℝ → ℝ) (body : ScalarExpr Variable)
 
 /-- Real scalar represented by a Boolean mask. -/
-def boolScalar : Bool → ℝ
+@[expose] def boolScalar : Bool → ℝ
   | false => 0
   | true => 1
 
 /-- Exact real semantics of a scalar expression. -/
-def ScalarExpr.realEval {Variable : Type u}
+@[expose] def ScalarExpr.realEval {Variable : Type u}
     (environment : Variable → ℝ) : ScalarExpr Variable → ℝ
   | .variable name => environment name
   | .constant value => value
@@ -400,13 +405,13 @@ end EvaluationErrorCertificate
 
 /-! ## Positive and negative fixtures -/
 
-private abbrev OneVariable := Fin 1
+@[expose] abbrev OneVariable := Fin 1
 
-private def exactEnvironment : OneVariable → ℝ := fun _ => 2
+@[expose] def exactEnvironment : OneVariable → ℝ := fun _ => 2
 
-private def inputExpr : ScalarExpr OneVariable := .variable 0
+@[expose] def inputExpr : ScalarExpr OneVariable := .variable 0
 
-private def squarePlusOne : ScalarExpr OneVariable :=
+@[expose] def squarePlusOne : ScalarExpr OneVariable :=
   .add (.multiply inputExpr inputExpr) (.constant 1)
 
 private def inputRange : ExactRangeCertificate exactEnvironment inputExpr 2 :=
@@ -445,7 +450,7 @@ theorem false_mask_suppresses_input_error :
     (by norm_num) (by norm_num [boolScalar]) using 1;
     norm_num [boolScalar]
 
-private def squareMap (value : ℝ) : ℝ := value ^ 2
+@[expose] def squareMap (value : ℝ) : ℝ := value ^ 2
 
 /-- Unary nonlinear nodes are admitted only with an explicit pairwise-rate and
 local-evaluation certificate. -/
@@ -468,10 +473,10 @@ theorem zero_error_corrupt_certificate_rejected :
   have hsound := certificate.sound
   norm_num [ScalarExpr.realEval, inputExpr, exactEnvironment] at hsound
 
-private def tenTimesInput : ScalarExpr OneVariable :=
+@[expose] def tenTimesInput : ScalarExpr OneVariable :=
   .multiply (.constant 10) inputExpr
 
-private def zeroEnvironment : OneVariable → ℝ := fun _ => 0
+@[expose] def zeroEnvironment : OneVariable → ℝ := fun _ => 0
 
 /-- Multiplication may amplify a child error by an operand range; merely
 copying the child radius is unsound. -/

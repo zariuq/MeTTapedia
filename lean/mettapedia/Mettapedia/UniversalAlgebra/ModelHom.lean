@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAlgebra.Model
+module
+
+public import Mettapedia.UniversalAlgebra.Model
 
 /-!
 # Homomorphisms of universal-algebra models
@@ -6,6 +8,8 @@ import Mettapedia.UniversalAlgebra.Model
 A model homomorphism preserves every operation in the selected finitary
 signature.  No equation system is needed for the definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

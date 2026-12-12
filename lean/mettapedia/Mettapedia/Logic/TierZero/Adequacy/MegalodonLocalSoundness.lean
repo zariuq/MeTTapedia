@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.MegalodonLazyLocal
-import Mettapedia.Languages.Megalodon.KernelSemanticSoundness
-import Mettapedia.Languages.Megalodon.IndexedReachabilityGuard
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonLazyLocal
+public import Mettapedia.Languages.Megalodon.KernelSemanticSoundness
+public import Mettapedia.Languages.Megalodon.IndexedReachabilityGuard
 
 /-! Connect finite composition of proof-free local instructions to model truth
 in theories reachable by the repaired Megalodon admission relation. Protection
 of source terms is checked at the instruction where each term enters. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.MegalodonLocalSoundness
 
 open Mettapedia.Logic

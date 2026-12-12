@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingClosedContextSemantics
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedContextSemantics
 
 /-!
 # Simultaneous substitution in the closed binding interpretation
@@ -9,6 +11,8 @@ the natural-family binding model and its established substitution theorem.
 The resulting context arrows obey identity and composition with their
 contravariant orientation explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

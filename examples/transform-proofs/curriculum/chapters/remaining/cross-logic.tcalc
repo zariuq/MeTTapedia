@@ -1,0 +1,7 @@
+(prove imp_id (forall ((P Prop)) (-> P P)) (intro (P h) h))
+(prove and_elim_l (forall ((P Prop) (Q Prop)) (-> (both P Q) P)) first-proof)
+(prove ex_falso (forall ((P Prop)) (-> absurd P)) abort)
+(prove eq_refl_ex (forall ((A Type) (a A)) (Eq A a a)) refl)
+(prove cong (forall ((A Type) (B0 Type) (f (-> A B0)) (x A) (y A)) (-> (Eq A x y) (Eq B0 (f x) (f y)))) cong-map)
+(prove pair_proj (forall ((A Type) (B0 Type) (a A) (b B0)) (Eq A (first A B0 (pair A B0 a b)) a))
+ (intro (A B0 a b) (refl A a)))

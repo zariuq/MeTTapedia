@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedTruthProofs
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.AnnotatedPredicatePolymorphism
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedTruthProofs
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.AnnotatedPredicatePolymorphism
 
 /-!
 # Retained truth-code proofs and a distinct-code refusal
@@ -9,6 +11,9 @@ actual-set interpretation satisfies them and rejects a truth code of an
 equation between two distinct sets. This does not install those hypotheses
 as native axioms or identify intensional source identity with set equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

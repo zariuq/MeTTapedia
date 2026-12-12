@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmittedFiniteEvaluation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceTreeEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmittedFiniteEvaluation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceTreeEvaluation
 
 /-! Actual source lowering, expression-tree evaluation and named emitted
 execution compose. Completed readout agrees with any finite tree evaluation;
 general target termination reflection remains a separate obligation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

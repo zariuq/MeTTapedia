@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Languages.OpenTheory.EtaCompleteness
+module
+
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Languages.OpenTheory.EtaCompleteness
 
 /-!
 # Source-judgment readback from HOL Light certificate acceptance
@@ -15,6 +17,9 @@ equality: the native checker gives that symbol its logical meaning. Assumption
 sets can be read back into the supplied list, but their original occurrence or
 proof identity cannot be reconstructed by this proposition-valued theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

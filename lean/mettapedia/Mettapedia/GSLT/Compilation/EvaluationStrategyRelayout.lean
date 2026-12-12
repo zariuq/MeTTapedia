@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.StructuralFieldLayout
-import Mettapedia.GSLT.Compilation.EvaluationStructuralSource
+module
+
+public import Mettapedia.GSLT.Control.StructuralFieldLayout
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralSource
 
 /-! # Transporting authored value patterns and focus clauses
 
@@ -8,13 +10,16 @@ parameters. Positional marks in the value grammar and visual contexts
 move to the destination layout. Both source and destination declarations
 are checked by the ordinary structural reader.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout
 open Control.AuthoredEvaluation (Order)
 open Control.AuthoredEvaluation.Named
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def fields (head : String) (ps qs : List TermParam) : Except String (FieldIso ps qs) :=
+def fields (head : String) (ps qs : List TermParam) : Except String (FieldIso ps qs) :=
   (inferFields ps qs).elim (.error s!"no unambiguous parameter-preserving field layout for {head}") .ok
 
 def marks {α : Type} (src dst : LanguageDef) (row : String × List α) : Except String (String × List α) := do
@@ -75,15 +80,15 @@ theorem required_iff {src dst : LanguageDef} {h : String} {xs ys : List Bool} {a
   obtain ⟨ps,qs,f,one,two,found,_,_,_,slots⟩ := marks_iff.mp moved
   exact ⟨ps,qs,f,one,two,found,fun i => by rw [value_required right,value_required left,slots i]⟩
 
-private def checkNamed (src dst : LanguageDef) (row : String × List String) : Except String Unit := do
+def checkNamed (src dst : LanguageDef) (row : String × List String) : Except String Unit := do
   let ps ← parameters src row.1
   let qs ← parameters dst row.1
   let _ ← fields row.1 ps qs
 
-private def checked (target : String) (l : LanguageDef) (b : StrategyBlock) : Except String Unit := do
+def checked (target : String) (l : LanguageDef) (b : StrategyBlock) : Except String Unit := do
   let code ← readCode target l b
   code.checkScope l
-  code.checkOrders
+  code.checkOrders l
 
 /-- Return a printable, module-local strategy for a changed signature. The
 source and target guest rewrite tables are independently qualified on compilation. -/
@@ -95,7 +100,8 @@ def transportBlock (source target : String) (src dst : LanguageDef) (block : Str
       rs.forM (checkNamed src dst)
       pure (Directives.seq rs)
     | .focus rs => Directives.focus <$> rs.mapM (marks src dst)
-    | .words finish rows => pure (.words finish rows)
+    | .words finish rows fallback =>
+      pure (.words finish (Control.LocalStrategy.expandFallback src rows fallback))
   let result := StrategyBlock.ofPatterns block.label target values body
   checked target dst result
   return result

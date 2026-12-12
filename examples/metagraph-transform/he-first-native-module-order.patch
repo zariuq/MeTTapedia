@@ -1,0 +1,247 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -404,6 +404,10 @@
+     TcTerm rel_tc;
+     SpaceHeadSetStamp head_stamp;
+     uint64_t he_eq_rev;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++    CettaIndex he_prefix_at_capture;
++    uint32_t prefix_occurrences;
++#endif
+     bool ready;
+     TcTerm *atoms;
+     uint32_t atom_len;
+@@ -621,6 +625,10 @@
+     free(rel->atoms);
+     rel->atoms = NULL;
+     rel->atom_len = rel->atom_cap = 0u;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++    rel->he_prefix_at_capture = 0u;
++    rel->prefix_occurrences = 0u;
++#endif
+     rel->min_arity = UINT32_MAX;
+     rel->max_arity = 0u;
+     for (uint32_t p = 0u; p < TCALC_DATA_IDX_COLS; p++) {
+@@ -2640,7 +2648,11 @@
+ 
+ static bool tcalc_data_rel_ingest_atom(TcalcSpaceCacheEntry *entry,
+                                        Space *space, TcalcDataRelIndex *rel,
+-                                       Atom *atom, char *err, size_t err_cap) {
++                                       Atom *atom, char *err, size_t err_cap
++#ifdef TCALC_FIRST_NATIVE_SCAN
++                                       , bool imported
++#endif
++                                       ) {
+     if (!atom || atom->kind != ATOM_EXPR || atom->expr.len == 0u ||
+         atom->expr.elems[0]->kind != ATOM_SYMBOL ||
+         atom->expr.elems[0]->sym_id != rel->rel_sym)
+@@ -2669,6 +2681,9 @@
+         rel->atom_cap = next;
+     }
+     rel->atoms[rel->atom_len++] = atom_tc;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++    if (imported) rel->prefix_occurrences++;
++#endif
+     uint32_t ar = tc_length(entry->terms, atom_tc);
+     if (ar < rel->min_arity) rel->min_arity = ar;
+     if (ar > rel->max_arity) rel->max_arity = ar;
+@@ -2891,7 +2906,8 @@
+        TCALC_FACT_FIRST_SCAN_OFFER, TCALC_FACT_FIRST_SCAN_REFUSED,
+        TCALC_FACT_FIRST_SCAN_DECODE, TCALC_FACT_FIRST_SCAN_NONPLAIN,
+        TCALC_FACT_FIRST_SCAN_CALLABLE, TCALC_FACT_FIRST_SCAN_MATCH_FAILED,
+-       TCALC_FACT_FIRST_SCAN_MATCHED, TCALC_FACT_FIRST_CURRENT_PROJECTION };
++       TCALC_FACT_FIRST_SCAN_MATCHED, TCALC_FACT_FIRST_CURRENT_PROJECTION,
++       TCALC_FACT_HE_PROJECTION_MODULE_ORDER };
+ void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
+ #define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
+ 
+@@ -3003,7 +3019,11 @@
+ 
+ static bool tcalc_resident_capture(TcalcSpaceCacheEntry *entry, Space *space,
+                                    TcalcDataRelIndex *rel,
+-                                   const SpaceHeadSnapshot *snap, TcalcResidentRead read) {
++                                   const SpaceHeadSnapshot *snap, TcalcResidentRead read
++#ifdef TCALC_FIRST_NATIVE_SCAN
++                                   , CettaIndex imported_prefix
++#endif
++                                   ) {
+     SpaceOccurrenceCursor cur;
+     space_occurrence_cursor_init_empty(&cur);
+     bool ok = space_head_snapshot_select(snap, &rel->rel_sym, 1u, &cur);
+@@ -3014,7 +3034,13 @@
+     const bool he = entry->language_id == CETTA_LANGUAGE_HE;
+     while (ok) {
+         AtomId id = CETTA_ATOM_ID_NONE;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++        CettaIndex coordinate = UINT64_MAX;
++        SpaceOccurrenceCursorStep step = space_occurrence_cursor_next_id(
++            &cur, imported_prefix ? &coordinate : NULL, &id);
++#else
+         SpaceOccurrenceCursorStep step = space_occurrence_cursor_next_id(&cur, NULL, &id);
++#endif
+         if (step == SPACE_OCCURRENCE_CURSOR_END) break;
+         if (step != SPACE_OCCURRENCE_CURSOR_ITEM) { ok = false; break; }
+         const CettaTermHdr *hdr = tu_hdr(u, id);
+@@ -3038,6 +3064,9 @@
+             rel->atom_cap = next;
+         }
+         rel->resident.roots[rel->atom_len++] = id;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++        if (coordinate < imported_prefix) rel->prefix_occurrences++;
++#endif
+         if (arity < rel->min_arity) rel->min_arity = arity;
+         if (arity > rel->max_arity) rel->max_arity = arity;
+     }
+@@ -3300,12 +3329,49 @@
+ #endif
+ }
+ 
++#ifdef TCALC_FIRST_NATIVE_SCAN
++/* The serial native case has no further module segments. Its HE reader
++ * offers own occurrences before the imported prefix. The head snapshot
++ * and raw storage reader both collect in physical slot order instead. */
++static CettaIndex tcalc_data_order_prefix(const TcalcSpaceCacheEntry *entry, const Space *space) {
++    return entry->language_id == CETTA_LANGUAGE_HE && !space->overlay_base &&
++        !space_has_dependencies(space) &&
++        (space->match_backend.kind == SPACE_ENGINE_NATIVE ||
++         space->match_backend.kind == SPACE_ENGINE_NATIVE_CANDIDATE_EXACT)
++        ? space_imported_length(space) : 0u;
++}
++
++static bool tcalc_data_set_module_order(TcalcDataRelIndex *rel, char *err, size_t capacity) {
++    if (!rel->prefix_occurrences || rel->prefix_occurrences == rel->atom_len)
++        return true;
++    size_t width = rel->resident.owner ? sizeof(AtomId) : sizeof(TcTerm);
++    uint8_t *word = rel->resident.owner ?
++        (uint8_t *)rel->resident.roots : (uint8_t *)rel->atoms;
++    size_t prefix_bytes = (size_t)rel->prefix_occurrences * width;
++    size_t own_bytes = (size_t)(rel->atom_len - rel->prefix_occurrences) * width;
++    uint8_t *prefix = malloc(prefix_bytes);
++    if (!prefix) {
++        snprintf(err, capacity, "out of memory ordering imported occurrences");
++        return false;
++    }
++    memcpy(prefix, word, prefix_bytes);
++    memmove(word, word + prefix_bytes, own_bytes);
++    memcpy(word + own_bytes, prefix, prefix_bytes);
++    free(prefix);
++    TCALC_FACT_EVENT(TCALC_FACT_HE_PROJECTION_MODULE_ORDER, 1u);
++    return true;
++}
++#endif
++
+ static inline bool tcalc_data_projection_current(
+         const TcalcSpaceCacheEntry *entry, Space *space, const TcalcDataRelIndex *rel,
+         uint64_t eq_rev
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+         , TcalcResidentRead read
+ #endif
++#ifdef TCALC_FIRST_NATIVE_SCAN
++        , CettaIndex imported_prefix
++#endif
+         ) {
+     bool current = rel->ready && rel->head_stamp.active &&
+         (entry->language_id != CETTA_LANGUAGE_HE || rel->he_eq_rev == eq_rev) &&
+@@ -3316,6 +3382,9 @@
+         current = false;
+     }
+ #endif
++#ifdef TCALC_FIRST_NATIVE_SCAN
++    current = current && rel->he_prefix_at_capture == imported_prefix;
++#endif
+     return current;
+ }
+ 
+@@ -3341,6 +3410,9 @@
+ #endif
+     uint64_t eq_rev = entry->language_id == CETTA_LANGUAGE_HE
+         ? space_equation_revision(space) : 0u;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++    CettaIndex imported_prefix = tcalc_data_order_prefix(entry, space);
++#endif
+ 
+     uint32_t stale_count = 0u;
+     bool stale_flags[TCALC_SPACE_MAX_HEADS];
+@@ -3350,6 +3422,9 @@
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+                                                  , read
+ #endif
++#ifdef TCALC_FIRST_NATIVE_SCAN
++                                                 , imported_prefix
++#endif
+                                                  );
+         stale_flags[r] = !cur;
+         if (!cur) stale_count++;
+@@ -3387,7 +3462,11 @@
+             if (!stale_flags[r]) continue;
+             TcalcDataRelIndex *rel = &entry->data_rels[r];
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+-            if (read.owner && tcalc_resident_capture(entry, space, rel, &snap, read))
++            if (read.owner && tcalc_resident_capture(entry, space, rel, &snap, read
++#ifdef TCALC_FIRST_NATIVE_SCAN
++                                                      , imported_prefix
++#endif
++                                                      ))
+                 continue;
+ #endif
+             SpaceOccurrenceCursor cur;
+@@ -3398,10 +3477,19 @@
+                 break;
+             }
+             Atom *atom = NULL;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++            CettaIndex coordinate = UINT64_MAX;
++            while (space_occurrence_cursor_next(&cur, imported_prefix ? &coordinate : NULL, &atom) ==
++#else
+             while (space_occurrence_cursor_next(&cur, NULL, &atom) ==
++#endif
+                    SPACE_OCCURRENCE_CURSOR_ITEM) {
+                 if (!tcalc_data_rel_ingest_atom(entry, space, rel, atom,
+-                                                err, err_cap)) {
++                                                err, err_cap
++#ifdef TCALC_FIRST_NATIVE_SCAN
++                                                , coordinate < imported_prefix
++#endif
++                                                )) {
+                     ok = false;
+                     break;
+                 }
+@@ -3421,7 +3509,11 @@
+                 if (!stale_flags[r] || entry->data_rels[r].rel_sym != h)
+                     continue;
+                 ok = tcalc_data_rel_ingest_atom(entry, space, &entry->data_rels[r],
+-                                                atom, err, err_cap);
++                                                atom, err, err_cap
++#ifdef TCALC_FIRST_NATIVE_SCAN
++                                                , i < imported_prefix
++#endif
++                                                );
+                 break;
+             }
+         }
+@@ -3430,6 +3522,13 @@
+     for (uint32_t r = lower; ok && r < upper; r++) {
+         if (!stale_flags[r]) continue;
+         TcalcDataRelIndex *rel = &entry->data_rels[r];
++#ifdef TCALC_FIRST_NATIVE_SCAN
++        if (!tcalc_data_set_module_order(rel, err, err_cap)) {
++            ok = false;
++            break;
++        }
++        rel->he_prefix_at_capture = imported_prefix;
++#endif
+         if (!tcalc_data_rel_build_indexes(entry, rel, err, err_cap)) {
+             ok = false;
+             break;
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -1694,7 +1694,8 @@
+         if (!(*checked & mask)) {
+             Space *space = entry->space;
+             if (facts->prefer_current && tcalc_data_projection_current(entry, space,
+-                    &entry->data_rels[rel_idx], space_equation_revision(space), facts->resident)) {
++                    &entry->data_rels[rel_idx], space_equation_revision(space), facts->resident,
++                    tcalc_data_order_prefix(entry, space))) {
+                 TCALC_FACT_EVENT(TCALC_FACT_FIRST_CURRENT_PROJECTION, 1u);
+                 *checked |= mask;
+             } else if (tcalc_first_try_scan(st, caller_id, clause_idx, branch_ord, next_pc, locals,

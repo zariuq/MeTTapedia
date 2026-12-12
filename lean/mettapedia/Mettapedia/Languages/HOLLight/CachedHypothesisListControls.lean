@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.CachedHypothesisList
+module
+
+public import Mettapedia.Languages.HOLLight.CachedHypothesisList
 
 /-!
 # Publication controls for cached source premises
@@ -7,6 +9,9 @@ Two different proved equalities close a theorem with both as hypotheses.
 Repeating one source, citing a missing cache entry, or supplying an open
 assumption cannot publish the conditional result as a closed theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

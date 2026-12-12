@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Determinacy
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.SearchScheduling
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Chain
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.TopLevel
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Success
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.JustWorks
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.SequentialBubble
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Determinacy
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.SearchScheduling
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Chain
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.TopLevel
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Success
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.JustWorks
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.SequentialBubble
 
 /-!
 # Programs as processes
@@ -21,3 +23,5 @@ A program runs as a system of commits over the occurrence store of the interacti
 * `JustWorks`: correctness without confluence; a first-come server and a race.
 * `SequentialBubble`: sequential code as a bubble with its verdict theorem.
 -/
+
+@[expose] public section

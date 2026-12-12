@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+
+@[expose] public section
 
 /-!
 # Checked replay rejects false proposals and unsupported store changes
@@ -68,3 +73,5 @@ kernel_petta_run actualPrefix using
     PettaCallerReturnRunFixtures.ordinary)
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplayControls
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyAdmission
 
 /-!
 # An executable inert source-dependency gate
@@ -22,6 +24,9 @@ imported row to these source operations remains a separate correspondence
 obligation. Computed arithmetic type expressions are intentionally outside
 this conservative slice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

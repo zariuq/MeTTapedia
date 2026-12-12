@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaDataBindings
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaDataBindings
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -33,7 +37,7 @@ theorem candidate_solution_iff {target pattern : Atom} {incoming output : Bindin
     HEBindingSatisfied valuation output ↔
       HEBindingSatisfied valuation incoming ∧ HEAtomEquationSatisfied valuation target pattern := by
   obtain ⟨matched, matching, merged⟩ := candidate
-  rw [Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions merged valuation,
+  rw [Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions merged.logical valuation,
     Spec.Match.SolutionTheory.matchRel_solution_iff matching valuation]
   exact and_comm
 
@@ -174,3 +178,5 @@ theorem captured_chain_binder_counterexample :
     applyClassSolution, assigned]
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit.Control
+
+end

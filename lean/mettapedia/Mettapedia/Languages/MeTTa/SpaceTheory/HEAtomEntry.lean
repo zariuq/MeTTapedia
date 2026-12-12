@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
 
 /-!
 # HE's typed atom-entry boundary
@@ -9,6 +11,9 @@ space. Casts and interpretation use the reached context's declarations.
 The code that schedules the next request is determined by which
 independent primitive judgment supplied the reply.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

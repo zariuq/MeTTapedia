@@ -1,15 +1,17 @@
-import Mathlib.Algebra.Group.End
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-import Mathlib.CategoryTheory.Products.Basic
-import Mathlib.CategoryTheory.SingleObj
-import Mettapedia.GSLT.LanguageDef.ExtensionGluing
-import Mettapedia.GSLT.LanguageDef.SourcePreservingCalculusCoproduct
-import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.RawDeclarationLayers
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
-import Mettapedia.GSLT.LanguageDef.StructuralPatternScope
+module
+
+public import Mathlib.Algebra.Group.End
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mathlib.CategoryTheory.Products.Basic
+public import Mathlib.CategoryTheory.SingleObj
+public import Mettapedia.GSLT.LanguageDef.ExtensionGluing
+public import Mettapedia.GSLT.LanguageDef.SourcePreservingCalculusCoproduct
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.RawDeclarationLayers
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
+public import Mettapedia.GSLT.LanguageDef.StructuralPatternScope
 
 /-!
 # Extension layers along morphisms of their cores
@@ -66,6 +68,9 @@ missing action and the union it permits.
   the same cores (`toCalculusLanguageDef`); a renaming over an identity core
   morphism becomes a vertical structural map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

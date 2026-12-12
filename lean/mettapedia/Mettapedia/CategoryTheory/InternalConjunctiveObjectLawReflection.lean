@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
+module
+
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
 
 /-!
 # Reflecting finite conjunctive laws through a faithful interpretation
@@ -9,6 +11,8 @@ proposition isomorphism make that action injective. The four target finite
 laws therefore reflect to their complete source diagrams. No source law
 or whole-expression reflection premise is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

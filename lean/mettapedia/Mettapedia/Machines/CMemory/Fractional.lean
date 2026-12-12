@@ -1,7 +1,9 @@
-import Mettapedia.Machines.CMemory.Examples
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Linarith
+module
+
+public import Mettapedia.Machines.CMemory.Examples
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Fractional permissions for shared reading
@@ -25,6 +27,8 @@ permission algebra.
   and the whole are not separate (`half_not_separate_whole`); two halves that
   see different contents are not separate (`halves_disagree_not_separate`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

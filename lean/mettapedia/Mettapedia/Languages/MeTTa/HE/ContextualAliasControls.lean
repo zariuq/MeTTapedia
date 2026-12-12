@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.ContextualAlias
-import Mettapedia.Languages.MeTTa.HE.ContextualUnificationFrame
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ContextualAlias
+public import Mettapedia.Languages.MeTTa.HE.ContextualUnificationFrame
 
 /-! # Supported unassigned variables, old held values and earned source frames -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

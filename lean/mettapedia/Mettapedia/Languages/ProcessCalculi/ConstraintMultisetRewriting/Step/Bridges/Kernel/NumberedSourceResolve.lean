@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeterminism
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceRegistry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeterminism
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceRegistry
 
 /-!
 # Total reference queries on numbered source DAGs
@@ -9,6 +11,9 @@ row decoders. Type annotations use their independent type-index space. The
 reference is separate from memoized cache execution and has no search fuel.
 Syntax and signature/theorem checking retain their separate roles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,8 +62,8 @@ theorem type_sound (symbols : ExportCodec.Symbols) (rows : Nat → Option Json) 
             intro child value actual
             by_cases before : child < index
             · apply ih child before value
-              simpa only [if_pos before] using actual
-            · simp only [if_neg before] at actual
+              simpa only [ite_eq_left before] using actual
+            · simp only [ite_eq_right before] at actual
               cases actual
           apply typeStep_sound symbols rows _ correct index raw type atRow
           simpa [atRow] using found
@@ -78,8 +83,8 @@ theorem term_sound (symbols : ExportCodec.Symbols) (types terms : Nat → Option
             intro child value actual
             by_cases before : child < index
             · apply ih child before value
-              simpa only [if_pos before] using actual
-            · simp only [if_neg before] at actual
+              simpa only [ite_eq_left before] using actual
+            · simp only [ite_eq_right before] at actual
               cases actual
           apply termStep_sound symbols types terms (type? symbols types) _ (type_sound symbols types) correct
             index raw term atRow
@@ -150,7 +155,7 @@ theorem type_complete (symbols : ExportCodec.Symbols) (rows : Nat → Option Jso
           TypeAt symbols rows child value →
             (if child < index then type? symbols rows child else none) = some value := by
         intro child before value source
-        simpa only [if_pos before] using ih child before value source
+        simpa only [ite_eq_left before] using ih child before value source
       have rawExists : ∃ raw, rows index = some raw := by
         cases read with
         | «variable» atRow _ => exact ⟨_,atRow⟩
@@ -169,7 +174,7 @@ theorem term_complete (symbols : ExportCodec.Symbols) (types terms : Nat → Opt
           TermAt symbols types terms child value →
             (if child < index then term? symbols types terms child else none) = some value := by
         intro child before value source
-        simpa only [if_pos before] using ih child before value source
+        simpa only [ite_eq_left before] using ih child before value source
       have rawExists : ∃ raw, terms index = some raw := by
         cases read with
         | «variable» atRow _ _ => exact ⟨_,atRow⟩

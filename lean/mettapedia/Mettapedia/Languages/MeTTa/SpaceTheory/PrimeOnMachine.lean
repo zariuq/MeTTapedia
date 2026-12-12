@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransform
-import Mettapedia.Machines.TIsa.Derivation.Conditions.GroundAtomFiring
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransform
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.GroundAtomFiring
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
 
 /-!
 # Prime's selected rules on the shared conditions machine
@@ -10,6 +12,9 @@ store. The common search machine matches and publishes that rule.
 An open copy is settled by further firings of the same machine.
 Nothing in the machine states carries a source derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -249,14 +254,14 @@ theorem shows_determined {p : Program} {state : State}
   obtain ⟨right, showsRight, rfl⟩ := two
   exact decode_of_representation showsLeft showsRight
 
-private def openingOccurrences (store : Store) (control : NeedControl.Control Nat) : List Occurrence :=
+def openingOccurrences (store : Store) (control : NeedControl.Control Nat) : List Occurrence :=
   (store.cells.length + 3, .control 1 control) ::
   (0, .heap (.allocated 0)) ::
   (1, .heap (.ready 0)) ::
   (2, .heap (.metadata 0 store.cells.length store.trace)) ::
   List.ofFn (fun i : Fin store.cells.length => (i.val + 3, .heap (.cell 0 i.val store.cells[i.val])))
 
-private theorem opening_wellFormed (store : Store) (control : NeedControl.Control Nat) :
+theorem opening_wellFormed (store : Store) (control : NeedControl.Control Nat) :
     (⟨openingOccurrences store control, store.cells.length + 4⟩ : TIsa.Derivation.Store Row).WellFormed := by
   constructor
   · have ids : (List.ofFn (fun i : Fin store.cells.length => i.val + 3)) =

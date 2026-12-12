@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.Type
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ConversionDecision
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Type
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ConversionDecision
 
 /-!
 # Church simple types versus a sealed one-ground dependent calculus
@@ -21,6 +23,9 @@ vocabulary without adding distinguishable type codes or ground types.  This
 is a comparison of type formation and conversion only; it does not claim an
 embedding of HOL terms, axioms, extensionality, choice, or infinity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

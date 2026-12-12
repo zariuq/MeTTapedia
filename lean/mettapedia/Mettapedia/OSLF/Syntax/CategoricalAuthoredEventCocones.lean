@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramRestriction
-import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramRestriction
+public import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
 
 /-!
 # Event objects over classified program carriers
@@ -9,6 +11,8 @@ object with source and target maps is a second comma construction over its
 pair object. Existing binding-equation equivalences transport this actual
 event arrow and all its maps. Rule actions remain independent structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Lean.Recursion.AccessibleRecipe
+module
+
+public import Mettapedia.Languages.Lean.Recursion.AccessibleRecipe
 
 /-!
 # Natural-number course-of-values recursion through accessibility
@@ -8,6 +10,8 @@ an independent accessible interpretation of Lean's compiled `Nat.brecOn`,
 including motives whose results accept invariant proofs. Equality is proved
 by the source recursor's equation and accessibility uniqueness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

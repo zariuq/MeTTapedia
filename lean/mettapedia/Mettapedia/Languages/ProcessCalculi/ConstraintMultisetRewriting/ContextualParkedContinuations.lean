@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingScheduler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingScheduler
 
 /-!
 # Linear parked continuations shared by competing source arms
@@ -13,6 +15,8 @@ continuation. No fairness premise is needed for the at-most-once law.
 Logical occurrence identities are not reused, as required by the existing
 born ledger. Fresh physical allocations may implement fresh logical names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

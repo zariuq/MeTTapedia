@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalExecPrefixOrder
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalExecPrefixOrder
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 
 /-!
 # Physical support distinguishes ground expression heads
@@ -10,6 +12,9 @@ runtime rows have a stronger property: two expressions whose leading symbols
 differ cannot share a physical support key.  This module isolates the small
 compact-encoding fact needed by source-derived MM2 simulations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

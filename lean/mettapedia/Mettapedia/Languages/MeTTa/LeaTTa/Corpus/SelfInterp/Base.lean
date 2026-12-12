@@ -1,4 +1,6 @@
-import MeTTaIL.Semantics.Eval
+module
+
+public import MeTTaIL.Semantics.Eval
 
 /-!
 # Shared self-interpreter encoding for verified finite corpus checks
@@ -19,6 +21,8 @@ finite immutable fact-table query only; it is not general spaces/state.
 The finite checks live in sibling modules and reduce this shared encoding through
 `MeTTaIL.eval`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp
 

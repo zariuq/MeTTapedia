@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.StraightLine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.StraightLine
 
 /-!
 # The theory that `lexicalFreshCore` presents has no reduction
@@ -29,6 +31,9 @@ slots, and about no term of `lexicalFreshTheory`.
 Positive, for contrast: `letFresh_fires` and `letFresh_step` are steps of that
 reduction on patterns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

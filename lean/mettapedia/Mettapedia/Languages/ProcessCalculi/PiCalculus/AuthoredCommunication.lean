@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BindingAgreement
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BindingAgreement
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Authored pi communication and named substitution
@@ -10,6 +12,9 @@ exactly the substituted continuation and the untouched parallel residue.
 The comparison uses the general named-to-locally-nameless binding laws,
 including colliding and shadowing binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

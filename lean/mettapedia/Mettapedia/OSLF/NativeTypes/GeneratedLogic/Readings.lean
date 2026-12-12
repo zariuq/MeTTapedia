@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
 
 /-!
 # Readings: a language's rules fired at a chosen presentation
@@ -30,6 +32,9 @@ matched as presented, and a relation is asked about presented arguments (the pre
   presents as the term itself (`{x, x}` of `{x}`, read at canonical forms) lets derivations nest without bound: no
   fuel lists them all, and the table does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

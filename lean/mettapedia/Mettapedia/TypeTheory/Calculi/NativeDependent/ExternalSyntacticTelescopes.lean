@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
 
 /-!
 # Telescopes in the generated contextual model
@@ -9,6 +11,8 @@ family class. In this particular model a finite telescope over a fixed object
 is unique. This is a property of the generated presentation, rather than an
 assumption about arbitrary dependent models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarSource
 
 /-!
 # Scalar callback bodies with flat tuples and selected branches
@@ -8,6 +10,8 @@ the live output-head test are separate: a variable-headed source tuple may
 produce a symbol whose callability depends on the captured program. A failed
 test declines privately rather than publishing a partial tuple.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

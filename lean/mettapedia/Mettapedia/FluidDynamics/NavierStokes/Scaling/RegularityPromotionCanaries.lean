@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 
 /-!
 # Navier-Stokes regularity-promotion canaries
@@ -8,6 +10,8 @@ scaling verdicts, challenge-world interfaces, and averaged-equation
 compatibility separate because no one layer, and no pair of layers, is a global
 regularity-promotion certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

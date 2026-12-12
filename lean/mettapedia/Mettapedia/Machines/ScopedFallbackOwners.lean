@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.Machines.NestedSafePoints
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Machines.NestedSafePoints
 
 /-!
 # Owners of pointer-backed stored values
@@ -12,6 +14,8 @@ does not invalidate the borrower. Dropping the final hold permits reclamation.
 This model concerns image lifetime, not the encoding or copying of its value,
 nor permission to transport an opaque resource to a different host context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

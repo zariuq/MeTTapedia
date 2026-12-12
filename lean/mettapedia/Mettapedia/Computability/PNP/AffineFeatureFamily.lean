@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.AffineColumnFamily
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Computability.PNP.AffineColumnFamily
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # P vs NP grassroots: bounded affine-feature predictors on the VV column view
@@ -18,6 +20,8 @@ The resulting family is still explicitly encodable.  Its raw bit budget is
 So any switched family that collapses to `r` affine VV-column features inherits
 this budget automatically.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

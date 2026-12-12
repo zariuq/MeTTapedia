@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.Expressions
-import Mettapedia.Languages.TuringMachine.Configurations
+module
+
+public import Mettapedia.Languages.Chaitin.Expressions
+public import Mettapedia.Languages.TuringMachine.Configurations
 
 /-!
 # A Turing-table interpreter written in Chaitin's Lisp
@@ -13,6 +15,9 @@ Configurations retain both finite half-tapes, including their trailing blank
 cells. The data lemmas compare this representation with the existing table
 semantics. Operational correctness belongs to the evaluator comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

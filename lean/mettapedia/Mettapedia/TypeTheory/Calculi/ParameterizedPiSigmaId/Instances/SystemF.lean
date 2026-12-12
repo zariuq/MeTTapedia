@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerCodes
-import Metatheory.SystemF.Typing
-import Metatheory.SystemF.StrongReduction
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerCodes
+public import Metatheory.SystemF.Typing
+public import Metatheory.SystemF.StrongReduction
 
 /-!
 # System F in the impredicative package of proposition codes
@@ -41,6 +44,8 @@ quantifier's binder turns `holds ((λ α. τ) x)` back into `holds τ`.
 Hence strong normalization of the package's reduction on typed terms implies strong
 normalization of System F.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

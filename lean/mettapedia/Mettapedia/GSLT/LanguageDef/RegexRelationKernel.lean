@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexRelationCursor
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexRelationCursor
+
+@[expose] public section
 
 /-!
 # Regular and intrinsic-observation occurrence profiles
@@ -139,3 +143,5 @@ theorem intrinsic_occurrences_certificate_independent {states groups length : Na
   rw [intrinsic_step_certificate_independent interpretation input direction code first second root]
 
 end Mettapedia.GSLT.LanguageDef.RegexRelationKernel
+
+end

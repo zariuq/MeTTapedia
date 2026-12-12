@@ -1,6 +1,9 @@
-import Mettapedia.ProbabilityTheory.Common.OrderedCombination
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.ToyFreeMonoid2
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.ProbabilityTheory.Common.OrderedCombination
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.ToyFreeMonoid2
 
 /-!
 # Representations, shrinking intervals and a toy diagram
@@ -10,6 +13,8 @@ The final three-vertex graph is an authored diagram: its edges supply no model
 translations. In particular, its reachability facts do not construct an additive
 representation or a probability measure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Proofs
@@ -56,7 +61,8 @@ theorem path2_intervals_collapse_to_points {α : Type*} (R : RefinedCredalAlgebr
 /-- Labels of an authored diagram; they carry no semantic model data. -/
 inductive ToyPathVertex where
   | V0 | V2 | V3
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Proofs.ToyPathVertex
 
 /-- The two stipulated edges are not interpretations between model categories. -/
 inductive ToyPathEdge : ToyPathVertex → ToyPathVertex → Prop where

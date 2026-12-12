@@ -1,8 +1,10 @@
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
-import Mettapedia.Logic.HOL.TermModel.HenkinCompleteness
-import Mettapedia.Logic.HOL.SevenVirtues.Completeness
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+public import Mettapedia.Logic.HOL.TermModel.HenkinCompleteness
+public import Mettapedia.Logic.HOL.SevenVirtues.Completeness
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Classical HOL theories over the Henkin world model
@@ -20,6 +22,8 @@ provability and supplies singleton states of consistent theories:
 The theory-free consequence theorems are the generic ones of
 `PLNWorldModelCrispSpecialization` at `holSatisfies`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
 

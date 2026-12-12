@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
 
 /-! Executable controls use the actual authored O0 module, its selected
 plan and the existing complete root search. The general root-search theorems
@@ -12,6 +16,9 @@ so each selected rule is read by its root inputs
 binder, which is the capture convention at depth zero. The plan reads no other
 sort reading of the rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

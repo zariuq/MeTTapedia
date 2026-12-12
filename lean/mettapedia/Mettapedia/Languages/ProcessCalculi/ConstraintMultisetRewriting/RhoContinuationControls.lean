@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RhoContinuationSealing
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RhoContinuationSealing
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
 
 /-!
 # Name, activation and sealing controls for compiled rho continuations
@@ -13,6 +15,9 @@ the source's sealed boundary is rejected by its existing admission check.
 These controls do not replace a general source-substitution or core-execution
 adequacy theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

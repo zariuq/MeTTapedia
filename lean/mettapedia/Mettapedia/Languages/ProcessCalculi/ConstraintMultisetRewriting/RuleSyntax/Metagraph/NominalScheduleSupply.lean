@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleOpenings
-import Mettapedia.Logic.LP.VariantMatchingEquivalence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleOpenings
+public import Mettapedia.Logic.LP.VariantMatchingEquivalence
 
 /-! # A stronger optional observer: never reissue an observed private name
 Fixing a name in a comparison is not the same as excluding it from the
 allocator. Clients that keep a name after its final store occurrence
 can reserve it explicitly. Ordinary state-local freshness is unchanged.
 Only names in the actual opened rule are charged to the supply. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleSupply
 open Mettapedia.Logic.LP

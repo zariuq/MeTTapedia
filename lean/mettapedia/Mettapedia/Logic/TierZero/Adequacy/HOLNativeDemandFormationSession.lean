@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationTypes
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationTypes
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness
 
 /-! # Source formation discharges graph validation for every HOL primitive
 
@@ -7,6 +9,9 @@ Each public proof step obtains typed binder demands from the independently
 accepted source event. The receiving signature checks each newly encountered
 operator arity and constant type instance under its own declaration policy.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight Mettapedia.Logic.DerivationGraph
 open HOLNativeTermGraph HOLNativeCompleteness HOLNativeInference

@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedPublication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedPublication
 
 /-! # Initialization from one explicit root context and public request data -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

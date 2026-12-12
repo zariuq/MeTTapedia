@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.InferenceSupportIndexedABTLowering
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ScopedApplication
-import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceSupportIndexedABTLowering
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ScopedApplication
+public import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
 
 /-!
 # Authored patterns on the common ABT carrier
@@ -12,6 +14,8 @@ scope and substitution to the shared term operations. Raw lowering retains
 display metadata; canonical lowering erases it using the source's existing
 alpha-equivalence relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

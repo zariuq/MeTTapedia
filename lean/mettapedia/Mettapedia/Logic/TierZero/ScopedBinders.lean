@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.ScopedFlat
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.LocallyNameless
+module
+
+public import Mettapedia.Logic.TierZero.ScopedFlat
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.LocallyNameless
 
 /-! # Scoped typing with a fresh name per lambda premise
 
@@ -8,6 +10,8 @@ operation. A rule witness proposes a name. The kernel checks freshness for both
 the caller and the body before opening the latter. The reference typing relation
 independently states its variable, application and abstraction rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Binders

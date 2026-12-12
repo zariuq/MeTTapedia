@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleFirings
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleSubstitutionPoints
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBaseAdapter
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafCategoricalModel
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleFirings
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleSubstitutionPoints
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBaseAdapter
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafCategoricalModel
 
 /-!
 # A genuine binder-local firing through the categorical presheaf model
@@ -12,6 +14,9 @@ the actual binding-clone adapter. Its retained child is represented beneath
 the declared term binder, and the implemented categorical rule action keeps
 the original distinct false and true endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

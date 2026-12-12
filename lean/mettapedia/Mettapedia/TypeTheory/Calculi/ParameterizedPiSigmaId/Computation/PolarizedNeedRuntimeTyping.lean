@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedTypedSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedTypedSubstitution
 
 /-!
 # Source-backed typing of first-class lexical runtime values
@@ -14,6 +16,9 @@ store extension transports their typing before new arguments are supplied.
 These are value, closure and opening invariants for the actual candidate
 machine. Fault and whole-control preservation belong to subsequent modules.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

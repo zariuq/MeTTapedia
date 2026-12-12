@@ -1,0 +1,9 @@
+; Preservation whose false-branch case returns the typing of the true branch. Refused.
+(theorem preservation ((s (step $t $u)) (h (typed $t $T))) (typed $u $T)
+  (induct s
+    (arm ST_AppAbs (val) (invert h (fn arg) (invert fn (body) (body arg)))
+    (arm ST_App1 (left) (invert h (fn arg) (T_App (ih left fn) arg))
+    (arm ST_App2 (val right) (invert h (fn arg) (T_App fn (ih right arg)))
+    (arm ST_TestTru () (invert h (c t e) t)
+    (arm ST_TestFls () (invert h (c t e) t)
+    (arm ST_Test (cs) (invert h (c t e) (T_Test (ih cs c) t e)) end))))))))

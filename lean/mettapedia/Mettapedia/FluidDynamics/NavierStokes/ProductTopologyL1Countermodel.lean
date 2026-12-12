@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ColeHopfTopology
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ColeHopfTopology
 
 /-!
 # Product-Topology `ℓ¹` Countermodel for the NS Grassroots Lane
@@ -9,6 +11,8 @@ mode truncations converge coordinatewise in that topology, but the stronger
 tail-sensitive observable `∑' n, |x n|` is not continuous there. The induced
 Cole-Hopf datum is therefore not continuous either.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

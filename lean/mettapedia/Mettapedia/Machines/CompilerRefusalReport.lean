@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PreparedRefusalCache
+module
+
+public import Mettapedia.Machines.PreparedRefusalCache
 
 /-!
 # Compiler reports and demand-specific refusal publication
@@ -15,6 +17,8 @@ nothing unless a separate demand certificate was established. This verifies
 the reporting/publication algorithm, not the C implementation or a complete
 classification of all native compiler failures.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

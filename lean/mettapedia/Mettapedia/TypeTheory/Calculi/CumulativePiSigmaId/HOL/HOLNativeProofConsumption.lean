@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
-import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
+public import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
 
 /-!
 # Consuming actual compiled evidence in another retained HOL proof
@@ -15,6 +17,9 @@ This is a native proof-attachment law. It retains the two source trees and
 their connecting formula; it does not claim source-tree cut elimination or a
 byte-level verification of the C implementation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

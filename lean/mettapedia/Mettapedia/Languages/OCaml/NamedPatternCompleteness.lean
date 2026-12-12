@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.NamedPattern
+module
+
+public import Mettapedia.Languages.OCaml.NamedPattern
 
 /-! Anonymous matcher answers reconstruct named source bindings. Together
 with soundness this preserves both failure and every successful binding
 sequence, including nested tuples, lists and constructor patterns. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

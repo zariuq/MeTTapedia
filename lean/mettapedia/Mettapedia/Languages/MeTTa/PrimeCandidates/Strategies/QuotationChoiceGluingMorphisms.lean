@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DialectGluingMorphisms
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.QuotationChoiceGluing
+module
+
+public import Mettapedia.GSLT.LanguageDef.DialectGluingMorphisms
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.QuotationChoiceGluing
 
 /-!
 # Structural cocone for the quotation-and-choice gluing candidate
@@ -16,6 +18,9 @@ the gluing filter.  A quotation-label clash satisfies base-collision coverage
 but fails validation.  These specimens do not establish a pushout universal
 property or select a final language.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.QuotationChoiceGluingMorphisms
 

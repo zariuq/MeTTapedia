@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mathlib.Order.CompleteBooleanAlgebra
+module
+
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mathlib.Order.CompleteBooleanAlgebra
 
 /-!
 # Keys, the partition discipline and classification
@@ -22,6 +24,8 @@ representative need not be.
 A pairwise exclusive family becomes a partition by adjoining the rest of the
 left-hand side as one more key.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

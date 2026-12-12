@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceRuns
+module
+
+public import Mettapedia.GSLT.Causality.ResourceRuns
 
 /-!
 # Complementary guarded assays with linear messages
@@ -13,6 +15,8 @@ enabled receiver does not assert that an unfinished schedule has fired it.
 These are operational resource rules, without a claim of lowering a guarded
 rho language or implementing an arbitrary predicate decider.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

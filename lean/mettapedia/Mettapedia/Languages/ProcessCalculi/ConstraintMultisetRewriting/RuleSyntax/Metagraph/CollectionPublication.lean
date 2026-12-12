@@ -1,12 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionWire
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundDomain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionWire
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundDomain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringInterchange
 
 /-! # Publish collection reactions as one existing Transform firing
 An admitted local contraction is staged as one replacement of the *enclosing*
 collection. This preserves constructor arities without introducing temporary
 members of the space. The exposed footprint is that collection, not an
 unproved fine-grained right to replay all edits to disjoint members. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
 open RuleDomains RulePositions Publication Interface
 open RuleDomains.ClosedValues (ground)
@@ -38,7 +43,7 @@ theorem putLiteral {O : Type} [DecidableEq O] (s : Store O) (k : EquationStore T
   let members := expose m source
   have decl : c ∈ rules.clauses := allowed
   let f : Firing (Slot O) E (rulesOf rules) () :=
-    ⟨c.core,⟨c,decl,[],rfl⟩,PUnit.unit,(),⟨[.site dst],[],[.output dst]⟩,[]⟩
+    ⟨c.core,⟨⟨(c,[]),decl⟩,rfl⟩,PUnit.unit,(),⟨[.site dst],[],[.output dst]⟩,[]⟩
   have atD : probe m (s.label dst.1) dst.2 = some a := read
   have member : Slot.site dst ∈ members.present :=
     (site_iff m source dst.1 dst.2).mpr ⟨live,by simp [source,atD]⟩

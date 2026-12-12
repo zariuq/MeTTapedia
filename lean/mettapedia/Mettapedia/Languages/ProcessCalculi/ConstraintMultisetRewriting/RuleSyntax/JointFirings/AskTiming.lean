@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
 
 /-!
 # Asking a bag's guards before its tells
@@ -7,6 +9,8 @@ The incoming knowledge and all selected-port equations form the ask problem.
 Every tell must still be jointly consistent, but no tell may justify a guard.
 This is a separate admission contract; the existing admission is unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

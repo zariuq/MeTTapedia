@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Dynamics.ObservationControlDiscipline
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dynamics.ObservationControlDiscipline
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
 
 /-!
 # Observation-control contracts along represented GSLT-IL routes
@@ -15,6 +17,9 @@ postcomposition of observer views and agrees with the established pullback of
 GSLT observation disciplines.  No route receives serializability, filtering,
 pruning, or stopping authority merely by being represented.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

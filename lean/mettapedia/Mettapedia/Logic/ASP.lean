@@ -1,49 +1,51 @@
-import Mettapedia.Logic.ASP.Kernel
-import Mettapedia.Logic.ASP.Checker
-import Mettapedia.Logic.ASP.CheckerControls
-import Mettapedia.Logic.ASP.Approximation
-import Mettapedia.Logic.ASP.WellFounded
-import Mettapedia.Logic.ASP.WellFoundedControls
-import Mettapedia.Logic.ASP.Nogoods
-import Mettapedia.Logic.ASP.Solver
-import Mettapedia.Logic.ASP.SolverControls
-import Mettapedia.Logic.ASP.CNF
-import Mettapedia.Logic.ASP.ProgramCNF
-import Mettapedia.Logic.ASP.LRAT
-import Mettapedia.Logic.ASP.FirstUIP
-import Mettapedia.Logic.ASP.Counting
-import Mettapedia.Logic.ASP.Borrowing
-import Mettapedia.Logic.ASP.BooleanControls
-import Mettapedia.Logic.ASP.RUP
-import Mettapedia.Logic.ASP.HallStep
-import Mettapedia.Logic.ASP.Certificate
-import Mettapedia.Logic.ASP.Emission
-import Mettapedia.Logic.ASP.Freshness
-import Mettapedia.Logic.ASP.Watches
-import Mettapedia.Logic.ASP.SourcePointers
-import Mettapedia.Logic.ASP.CertificateControls
-import Mettapedia.Logic.ASP.HallStepControls
-import Mettapedia.Logic.ASP.PropagationControls
-import Mettapedia.Logic.ASP.Projection
-import Mettapedia.Logic.ASP.Circuits
-import Mettapedia.Logic.ASP.CountingControls
-import Mettapedia.Logic.ASP.Propagation
-import Mettapedia.Logic.ASP.Driver
-import Mettapedia.Logic.ASP.Enumeration
-import Mettapedia.Logic.ASP.CheckerAgreement
-import Mettapedia.Logic.ASP.DriverControls
-import Mettapedia.Logic.ASP.CPOG
-import Mettapedia.Logic.ASP.CPOGControls
-import Mettapedia.Logic.ASP.WeightRulesControls
-import Mettapedia.Logic.ASP.SatCertificateControls
-import Mettapedia.Logic.ASP.WeightDefs
-import Mettapedia.Logic.ASP.WeightStep
-import Mettapedia.Logic.ASP.WeightCertificate
-import Mettapedia.Logic.ASP.WeightDefsNormalize
-import Mettapedia.Logic.ASP.WeightStepControls
-import Mettapedia.Logic.ASP.FalsumControls
-import Mettapedia.Logic.ASP.UnitBodyControls
-import Mettapedia.Logic.ASP.InputStepControls
+module
+
+public import Mettapedia.Logic.ASP.Kernel
+public import Mettapedia.Logic.ASP.Checker
+public import Mettapedia.Logic.ASP.CheckerControls
+public import Mettapedia.Logic.ASP.Approximation
+public import Mettapedia.Logic.ASP.WellFounded
+public import Mettapedia.Logic.ASP.WellFoundedControls
+public import Mettapedia.Logic.ASP.Nogoods
+public import Mettapedia.Logic.ASP.Solver
+public import Mettapedia.Logic.ASP.SolverControls
+public import Mettapedia.Logic.ASP.CNF
+public import Mettapedia.Logic.ASP.ProgramCNF
+public import Mettapedia.Logic.ASP.LRAT
+public import Mettapedia.Logic.ASP.FirstUIP
+public import Mettapedia.Logic.ASP.Counting
+public import Mettapedia.Logic.ASP.Borrowing
+public import Mettapedia.Logic.ASP.BooleanControls
+public import Mettapedia.Logic.ASP.RUP
+public import Mettapedia.Logic.ASP.HallStep
+public import Mettapedia.Logic.ASP.Certificate
+public import Mettapedia.Logic.ASP.Emission
+public import Mettapedia.Logic.ASP.Freshness
+public import Mettapedia.Logic.ASP.Watches
+public import Mettapedia.Logic.ASP.SourcePointers
+public import Mettapedia.Logic.ASP.CertificateControls
+public import Mettapedia.Logic.ASP.HallStepControls
+public import Mettapedia.Logic.ASP.PropagationControls
+public import Mettapedia.Logic.ASP.Projection
+public import Mettapedia.Logic.ASP.Circuits
+public import Mettapedia.Logic.ASP.CountingControls
+public import Mettapedia.Logic.ASP.Propagation
+public import Mettapedia.Logic.ASP.Driver
+public import Mettapedia.Logic.ASP.Enumeration
+public import Mettapedia.Logic.ASP.CheckerAgreement
+public import Mettapedia.Logic.ASP.DriverControls
+public import Mettapedia.Logic.ASP.CPOG
+public import Mettapedia.Logic.ASP.CPOGControls
+public import Mettapedia.Logic.ASP.WeightRulesControls
+public import Mettapedia.Logic.ASP.SatCertificateControls
+public import Mettapedia.Logic.ASP.WeightDefs
+public import Mettapedia.Logic.ASP.WeightStep
+public import Mettapedia.Logic.ASP.WeightCertificate
+public import Mettapedia.Logic.ASP.WeightDefsNormalize
+public import Mettapedia.Logic.ASP.WeightStepControls
+public import Mettapedia.Logic.ASP.FalsumControls
+public import Mettapedia.Logic.ASP.UnitBodyControls
+public import Mettapedia.Logic.ASP.InputStepControls
 
 /-!
 # Answer set programming
@@ -150,3 +152,5 @@ Certified knowledge compilation:
   the input CNF, hence its weighted and unweighted model counts, computed on the
   graph.
 -/
+
+@[expose] public section

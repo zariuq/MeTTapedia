@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.Checker
+module
+
+public import Mettapedia.Logic.ASP.Checker
 
 /-!
 # Nogoods: the constraint representation of a conflict-driven solver
@@ -74,6 +76,8 @@ and loop nogoods are exactly the stable models (`solution_iff_stable`).
   nogood itself is the reason for `F a`; its size is at most one more than the
   number of rules (`loopNogood_length_le`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

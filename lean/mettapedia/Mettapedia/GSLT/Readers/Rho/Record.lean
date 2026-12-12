@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.Rho.Correspondence
-import Mettapedia.GSLT.Readers.Megalodon.Record
+module
+
+public import Mettapedia.GSLT.Readers.Rho.Correspondence
+public import Mettapedia.GSLT.Readers.Megalodon.Record
 
 /-!
 # Reading the reference's printing of a rho process gives back that process
@@ -19,6 +21,9 @@ accepts other bytes in a name (a known gap of the lexical layer, refused by the 
 The printer lemmas `printItems_lit`, `printItems_nt`, `printItems_tok`, `printItems_nil` and
 `printTree_node` hold for every grammar; they are taken from the Megalodon reader's record file.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -121,8 +126,8 @@ abbrev G : Grammar := setting.grammar
 
 theorem tokenSorts_G : G.tokenSorts = ["var_tok"] := by decide +kernel
 
-private abbrev l (s : String) : Sym := .lit s
-private abbrev n (s : String) : Sym := .nt s
+abbrev l (s : String) : Sym := .lit s
+abbrev n (s : String) : Sym := .nt s
 
 theorem prod_name_quote :
     G.prodOf? "name_quote" = some ⟨"name_quote", "rho_name", [l "(", l "rho:quote", n "rho_proc", l ")"]⟩ := by

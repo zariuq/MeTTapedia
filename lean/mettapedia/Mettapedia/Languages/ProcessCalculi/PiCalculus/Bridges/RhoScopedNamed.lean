@@ -1,6 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedServers
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedServers
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+meta import Batteries.Tactic.OpenPrivate
+
+@[expose] public section
 
 /-!
 # Persistent named pi receivers realized by reflective rho servers
@@ -165,11 +171,13 @@ def namedHandler {body : Process} (free : RestrictionFree body)
   term := closeFVar 0 binder (encode body namespaceName valueName)
   typed := close_encode_procWellSorted free binder namespaceName valueName
   safe := close_encode_binderSafe free binder namespaceName valueName
-  normalized := normalize_proc_quoteFree
-    (close_encode_procWellSorted free binder namespaceName valueName)
-    (by rw [rhoNoLiteralQuote_closeFVar]; exact encode_rf_rhoNoLiteralQuote free _ _)
-  literal := literal_of_noLiteralQuote _
-    (by rw [rhoNoLiteralQuote_closeFVar]; exact encode_rf_rhoNoLiteralQuote free _ _)
+  normalized := by
+    exact normalize_proc_quoteFree
+      (close_encode_procWellSorted free binder namespaceName valueName)
+      (by rw [rhoNoLiteralQuote_closeFVar]; exact encode_rf_rhoNoLiteralQuote free _ _)
+  literal := by
+    exact literal_of_noLiteralQuote _
+      (by rw [rhoNoLiteralQuote_closeFVar]; exact encode_rf_rhoNoLiteralQuote free _ _)
 
 /-- The installed persistent receiver uses only authored core rho syntax. -/
 def namedServer {body : Process} (free : RestrictionFree body)

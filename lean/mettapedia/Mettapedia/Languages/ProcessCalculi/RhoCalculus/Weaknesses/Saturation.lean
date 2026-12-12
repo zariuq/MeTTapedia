@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
 
 /-!
 # Two ways rho programs fail to come to rest
@@ -23,6 +25,8 @@ rests at once (`pattern_rests`). Both show the same barbs: no path ever appears
 (`checkAfterTake_no_path`). The difference is only in coming to rest. Rholang-rs's `where` guards
 (2026) check before taking, which removes this failure for guards over the received values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.StampedSnapshots
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshots
 
 /-!
 # Pending-aware physical residency over a logical slot store
@@ -13,6 +15,8 @@ Writes invalidate only their edited cache slot. A loaded read either agrees
 with the stamped reader step or reports pending without advancing. Native I/O,
 concurrent fetch/publication, packed layouts and memory costs are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

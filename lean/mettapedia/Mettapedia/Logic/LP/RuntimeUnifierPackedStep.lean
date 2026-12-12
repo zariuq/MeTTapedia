@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeUnifierPacking
+module
+
+public import Mettapedia.Logic.LP.RuntimeUnifierPacking
 
 /-!
 # An actual unifier step on a packed source heap
@@ -8,6 +10,9 @@ This keeps both the younger-to-older choice and the ordered visited
 pair test. Dereference stops at the same logical root with each heap's
 own budget. Compound children may include a rational back edge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

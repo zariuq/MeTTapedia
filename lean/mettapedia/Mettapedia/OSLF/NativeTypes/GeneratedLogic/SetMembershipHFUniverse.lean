@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExactMorphism
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
-import Mathlib.SetTheory.ZFC.VonNeumann
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExactMorphism
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
+public import Mathlib.SetTheory.ZFC.VonNeumann
+
+@[expose] public section
 
 /-!
 # The hereditarily finite sets as a structure of their own

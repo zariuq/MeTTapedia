@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.GSLT.LanguageDef.PatternSpanExecution
-import Mettapedia.Computability.BinaryWordAddition
-import Mettapedia.Computability.BinaryWordComparison
-import Mettapedia.Computability.WordHomomorphismMachine
-import Mathlib.Data.Fintype.Sum
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.GSLT.LanguageDef.PatternSpanExecution
+public import Mettapedia.Computability.BinaryWordAddition
+public import Mettapedia.Computability.BinaryWordComparison
+public import Mettapedia.Computability.WordHomomorphismMachine
+public import Mathlib.Data.Fintype.Sum
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 /-!
 # Scope checks on structural pattern traversal
@@ -25,13 +30,17 @@ inductive Event where
   | enter (arity : Nat)
   | leave
   | refuse
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.PatternScopeExecution.Event
 
 structure Context where
   depth : Nat
   saved : List Nat
   accepted : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.PatternScopeExecution.Context
 
 def step : Event → Context → Option Context
   | .bound index, state => some { state with accepted := state.accepted && decide (index < state.depth) }

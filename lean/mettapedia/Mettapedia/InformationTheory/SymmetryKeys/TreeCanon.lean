@@ -1,4 +1,7 @@
-import Mettapedia.InformationTheory.SymmetryKeys.Orbits
+module
+
+public import Mettapedia.InformationTheory.SymmetryKeys.Orbits
+import all Mathlib.Data.List.Sort
 
 /-!
 # Keys computed bottom-up by sorting the arguments of declared heads
@@ -21,6 +24,9 @@ every declared head by the keys of the arguments, already arranged (`arrangeBy k
     there the converse fails: `(k (bag (g $y) (g $x)) $y)` is in the same orbit with another key
     (`TreeCanonControls`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.SymmetryKeys
 

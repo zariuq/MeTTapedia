@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Dual
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Layers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Dual
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Layers
 
 /-!
 # Controls: the checkers on a leaking chain, by kernel evaluation
@@ -46,6 +48,9 @@ distance at the leak pair is exactly `261/400` (`approxMetric_two_safe_leaky`). 
 lowered to `2/5` at the leak pair is refused (`smallLayers_refused`), and that claim is false: the
 depth-one test already gives `9/20` there (`smallLayers_wrong`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

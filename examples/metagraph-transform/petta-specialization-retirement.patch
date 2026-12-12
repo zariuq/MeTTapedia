@@ -1,0 +1,26 @@
+--- a/src/petta_specializer.c
++++ b/src/petta_specializer.c
+@@ -5027,9 +5027,20 @@
+             space_instance_id(record->space)) {
+         for (size_t artifact = record->artifact_len;
+              artifact > 0u; artifact--) {
+-            (void)space_remove(
+-                record->space,
+-                record->artifacts[artifact - 1u].atom);
++            Atom *atom = record->artifacts[artifact - 1u].atom;
++            if (space_remove(record->space, atom) || !atom_has_vars(atom))
++                continue;
++            /* The store may have removed the generated frame on admission.
++             * Unique-alpha removal cannot decide between duplicate copies.
++             * Try the published spelling, so one exact copy leaves for
++             * each artifact. Backends that retain frames took the first path. */
++            Arena spelling;
++            arena_init(&spelling);
++            arena_set_hashcons(&spelling, NULL);
++            Atom *stored = term_universe_canonicalize_atom(&spelling, atom);
++            if (stored)
++                (void)space_remove(record->space, stored);
++            arena_free(&spelling);
+         }
+     }
+     petta_record_release_owned(record);

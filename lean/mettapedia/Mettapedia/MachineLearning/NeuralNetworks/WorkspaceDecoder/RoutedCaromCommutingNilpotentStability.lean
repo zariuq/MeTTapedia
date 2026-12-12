@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromStability
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromStability
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Routed CAROM: a constructed common metric for commuting nilpotent commands
@@ -15,6 +17,9 @@ forward, while square-zero nilpotence kills the boundary.  With geometric
 weights `1, 2, 4`, both commands contract the same positive-definite quadratic
 energy by a factor of `1/2`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentExecutionBraid
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentExecutionBraid
 
 /-!
 # Finite certificates retaining event movement and helper transport once
@@ -9,6 +11,8 @@ independently of either execution comparison route. The certificate checks
 both actual routes against those retained data. Its type fixes the theory,
 source and target executions and the observation being certified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

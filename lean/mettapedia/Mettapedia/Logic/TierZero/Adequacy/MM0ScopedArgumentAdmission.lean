@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedArgumentInterfaces
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedArgumentInterfaces
 
 /-!
 # Exact MM0 argument admission by constructing restricted contextual bodies
@@ -12,6 +14,8 @@ The resulting admission is equivalent to independent MM0 admissible
 substitution. It does not call the old pairwise dependency Boolean checker.
 Binder-sensitive definition-body and dummy obligations remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,8 +32,11 @@ private theorem collect_isSome_iff {A B : Type} (function : A → Option B) (inp
   induction inputs with
   | nil => simp
   | cons input inputs earlier =>
+      rw [List.forall_mem_cons]
+      simp only [List.mapM_cons]
       cases head : function input <;> cases tail : inputs.mapM function <;>
-        simp_all [List.mapM_cons]
+        simp only [tail, Option.bind_none, Option.bind_some] at earlier ⊢ <;>
+        simp_all
 
 private theorem collect_iff {A B : Type} (function : A → Option B) (inputs : List A) (outputs : List B) :
     inputs.mapM function = some outputs ↔ List.Forall₂ (fun input output => function input = some output) inputs outputs := by

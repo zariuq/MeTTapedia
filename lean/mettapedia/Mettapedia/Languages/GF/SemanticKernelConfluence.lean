@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.Framework.ObservationalQuotient
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.Framework.ObservationalQuotient
+public import Mathlib.Logic.Relation
 
 /-!
 # GF Semantic Kernel: Top-Step Joinability + Quotient Instantiation
@@ -23,6 +25,8 @@ OSLF bridge and proves:
 This is the "critical-pair/top-step" layer designed to extend naturally to
 full context-closure confluence proofs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SemanticKernelConfluence
 
@@ -717,13 +721,13 @@ def gfObservableKernelCtx : ObservableKernel GFRewriteLabel PUnit Pattern where
   symm := gfIdentitySymmetry
   equivariant := gf_context_equivariant
 
-private abbrev useNSeed (p : Pattern) : Pattern := .apply "UseN" [p]
-private abbrev pastSeed (cl : Pattern) : Pattern :=
+abbrev useNSeed (p : Pattern) : Pattern := .apply "UseN" [p]
+abbrev pastSeed (cl : Pattern) : Pattern :=
   .apply "UseCl"
     [ .apply "TTAnt" [.apply "TPast" [], .apply "ASimul" []]
     , .apply "PPos" []
     , cl ]
-private abbrev pastOut (cl : Pattern) : Pattern :=
+abbrev pastOut (cl : Pattern) : Pattern :=
   .apply "⊛temporal" [cl, .apply "-1" []]
 
 private abbrev commuteWitnessSource : Pattern :=
@@ -737,7 +741,7 @@ private abbrev commuteWitnessZ : Pattern :=
 
 private abbrev activeSeed (v np1 np2 : Pattern) : Pattern :=
   .apply "PredVP" [np1, .apply "ComplSlash" [.apply "SlashV2a" [v], np2]]
-private abbrev activeOut (v np2 : Pattern) : Pattern :=
+abbrev activeOut (v np2 : Pattern) : Pattern :=
   .apply "PredVP" [np2, .apply "PassV2" [v]]
 
 private abbrev voiceWitnessSource : Pattern :=
@@ -1216,7 +1220,7 @@ private abbrev activeCounterSrc : Pattern :=
   activeSeed (.fvar "v") (useNSeed (.fvar "n")) (.fvar "np2")
 private abbrev activeCounterYUse : Pattern :=
   activeSeed (.fvar "v") (.fvar "n") (.fvar "np2")
-private abbrev activeCounterYAct : Pattern :=
+abbrev activeCounterYAct : Pattern :=
   activeOut (.fvar "v") (.fvar "np2")
 
 lemma no_useN_step_fvar {n : String} {y : Pattern} :

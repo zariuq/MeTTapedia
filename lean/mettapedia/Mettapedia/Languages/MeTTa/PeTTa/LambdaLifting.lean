@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PrivateCode
-import Mettapedia.Languages.MeTTa.PeTTa.ScopedSource
-import Mettapedia.Data.FirstFreshName
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PrivateCode
+public import Mettapedia.Languages.MeTTa.PeTTa.ScopedSource
+public import Mettapedia.Data.FirstFreshName
+public import Std.Data.String.ToNat
 
 /-!
 # One staged lambda: exact name, ordered captures and private code
@@ -15,6 +17,8 @@ The supplied body is the body installed at this boundary. A recursive source
 translator must first translate nested bodies and preserve raw/quoted syntax;
 eta expansion and recursive source-compiler adequacy remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

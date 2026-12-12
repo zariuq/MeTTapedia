@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLRetainedInputs
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLRetainedInputs
 
 /-!
 # Native substitution of exact-input proof-plan trees
@@ -9,6 +11,9 @@ that moved input with the actual target child input. No tree representation or
 recursive compiler is added. Substitution here is syntax, not an assertion of
 native typing for arbitrary input maps.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

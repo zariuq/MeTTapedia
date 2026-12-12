@@ -1,5 +1,11 @@
-import MeTTailCore
-import Mettapedia.Languages.MM0Lite.LanguageDef
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.MM0Lite.LanguageDef
+public meta import Mettapedia.Languages.MM0Lite.LanguageDef
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MM0Lite.LookupPlan
 
@@ -7,13 +13,13 @@ open MeTTailCore.MeTTaIL.LookupPlan
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.MM0Lite.LanguageDef
 
-private def argB (pos : Nat) : SignatureArg :=
+def argB (pos : Nat) : SignatureArg :=
   { position := pos, mode := .bound }
 
-private def argF (pos : Nat) : SignatureArg :=
+def argF (pos : Nat) : SignatureArg :=
   { position := pos, mode := .free }
 
-private def hasUseRuleWithThmConcl : Bool :=
+def hasUseRuleWithThmConcl : Bool :=
   mm0Lite.rewrites.any fun rw =>
     rw.name == "R_Use" &&
       rw.premises.any (fun
@@ -21,7 +27,7 @@ private def hasUseRuleWithThmConcl : Bool :=
             rel == "thmConcl" && args.length == 2
         | _ => false)
 
-private def mkThmConclFamily : LookupFamilyPlan :=
+def mkThmConclFamily : LookupFamilyPlan :=
   { family := "thmConcl"
     logicalRelationId := "mm0lite.thm_concl"
     factRelation := "theoremFact"

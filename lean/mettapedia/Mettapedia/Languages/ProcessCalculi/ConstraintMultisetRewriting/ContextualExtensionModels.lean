@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
 
 /-!
 # Prefix models lift through actual injective declaration extensions
@@ -8,6 +10,8 @@ Off-image names keep separate fresh generators. The assignment square
 relates the old model to the lifted one, and model existence is reflected
 in both directions without adding future equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextNormalization
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextNormalization
 
 /-!
 # Raw reconstruction of complete mixed context normal forms
@@ -8,6 +10,8 @@ from the independently formed equation classes. Reification retains every
 free frame and every supplied sibling class. Its complete normalization
 roundtrip is earned from the ground inventory theorem and local context laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

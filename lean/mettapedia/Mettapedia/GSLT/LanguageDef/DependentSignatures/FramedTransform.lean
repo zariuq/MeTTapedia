@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseRules
 
 /-! # Saving a caller around a Transform subprogram
 
@@ -7,6 +9,9 @@ Each lifted rule matches and produces the same saved field. The register used
 for this purpose is fresh for the entire child schema, including its guards.
 Two boundary rules enter and leave the child through ordinary Transform firings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.FramedTransform
@@ -53,9 +58,9 @@ private theorem single_iff (b : Executable.Builtins) (r : Executable.Schema) (x 
       by simp [Executable.Schema.rule,rowRule,RuleSyntax.Presentation.Schematic.equationsOf],g,
       by simp [Executable.Schema.rule,rowRule]⟩
 
-private def terms (r : Executable.Schema) := r.left :: r.right :: (r.conditions.flatMap fun c => c.value :: c.arguments)
-private def used (r : Executable.Schema) : Finset Nat := ((terms r).flatMap unknowns).toFinset
-private def saved (r : Executable.Schema) := (used r).sup id + 1
+def terms (r : Executable.Schema) := r.left :: r.right :: (r.conditions.flatMap fun c => c.value :: c.arguments)
+def used (r : Executable.Schema) : Finset Nat := ((terms r).flatMap unknowns).toFinset
+def saved (r : Executable.Schema) := (used r).sup id + 1
 
 private theorem fresh {r : Executable.Schema} {t : Tm} (h : t ∈ terms r) : saved r ∉ t.freeVars := by
   intro contains
@@ -68,7 +73,7 @@ private theorem preserved (r : Executable.Schema) (θ : Nat → Expr) (arg : Exp
     have ne : i ≠ saved r := fun eq => fresh h (eq ▸ hi)
     exact Function.update_of_ne ne _ _
 
-private def liftCondition (c : Condition Nat Tm) : Condition Nat Tm := {c with name := c.name+2}
+def liftCondition (c : Condition Nat Tm) : Condition Nat Tm := {c with name := c.name+2}
 
 def carry (r : Executable.Schema) : Executable.Schema :=
   ⟨bracket (.var (saved r)) r.left,r.conditions.map liftCondition,bracket (.var (saved r)) r.right⟩

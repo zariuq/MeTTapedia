@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Std.Data.String.ToInt
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Std.Data.String.ToInt
 
 /-!
 # Authored presentation of the derivation-check machine
@@ -16,6 +18,8 @@ shape checking, final semantic checking, and final relevance checking.  A closed
 instance must supply every relation from separately validated components;
 there is no undifferentiated execute-instruction relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

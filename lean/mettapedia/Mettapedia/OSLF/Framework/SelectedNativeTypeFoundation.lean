@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.CarrierObjectLanguageDef
-import Mettapedia.OSLF.Framework.DisplayedContextProfile
-import Mettapedia.OSLF.Framework.DisplayedOccurrenceLanguage
+module
+
+public import Mettapedia.OSLF.Framework.CarrierObjectLanguageDef
+public import Mettapedia.OSLF.Framework.DisplayedContextProfile
+public import Mettapedia.OSLF.Framework.DisplayedOccurrenceLanguage
 
 /-!
 # Carrier foundation selected by typed rewrite occurrences
@@ -17,6 +19,9 @@ carrier-indexed typing judgments, and universe axioms. It contains no modal
 constructor and chooses no hypercube vertex. Contextual modal signatures and
 their proof calculus are later extensions of this one flat GSLT.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarExpressionLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarExpressionLowering
 
 /-! Actual recursive lowering controls at unsigned-word and byte boundaries. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

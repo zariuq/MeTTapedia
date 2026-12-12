@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterTextLaws
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSymbolLaws
-import Mettapedia.Languages.Datalog.NumericPrinting
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterTextLaws
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSymbolLaws
+public import Mettapedia.Languages.Datalog.NumericPrinting
 
 /-! Every successfully printed scalar recovers the same independent value
 through source projection and literal interpretation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

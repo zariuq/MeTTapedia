@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
 
 /-! The four authored primitive type projections agree with their independent
 structural reading. Unknown constructors and non-nullary forms have no result. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

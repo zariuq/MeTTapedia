@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+public meta import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-! # A rule variable and a constructor with the same spelling
 
@@ -6,13 +11,16 @@ A type-correct rule is still refused when its schema variable collides
 with a constructor label in the combined signature. Alpha-renaming the
 variable preserves the rule's pattern while avoiding that ambiguity.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.SharedLabelAdmission
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open LanguageDef.ModuleSource
 
-private def fixture (v : String) : ModuleData :=
+def fixture (v : String) : ModuleData :=
   let t := TypeExpr.base "Tm"
   let ctx : GrammarRule := { label := "ctx", category := "Ctx", params := [.simple "t" t], syntaxPattern := [] }
   let tag : GrammarRule := { label := "tag", category := "Tm", params := [.simple "t" t], syntaxPattern := [] }
@@ -21,7 +29,7 @@ private def fixture (v : String) : ModuleData :=
   { imports := [], name := "Shared", theories := [⟨"Theory",[],.extend none
     [.types [⟨"Tm",.ast⟩,⟨"Ctx",.ast⟩],.terms [ctx,tag],.rewrites [r]]⟩], entry := some (["Theory"],[]) }
 
-private def diagnostics (v : String) : Option (List String) :=
+def diagnostics (v : String) : Option (List String) :=
   (elaborate [] (fixture v)).toOption.map (fun l => l.validate.map (·.message))
 
 theorem shared_label :

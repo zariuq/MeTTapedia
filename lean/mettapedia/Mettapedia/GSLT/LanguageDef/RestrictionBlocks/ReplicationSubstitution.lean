@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Closing
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Closing
 
 /-!
 # Substitution in calculi with replication
@@ -14,6 +16,9 @@ object terms stay equivalent under a substitution of object terms of their varia
 (`sortedEquiv_instantiate_replication`). Closing a free name into a new innermost variable keeps every shape too, so
 the theory is closed under binding a free name (`equationEquiv_close_replication`), as a named translation binds one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Local readout of raw HE bindings
@@ -9,6 +11,9 @@ prevents delivery of that binding, not of an enclosing public expression.
 Expression marks depend on actual replacements, even a representative with
 the same spelling, not on comparison of the erased expressions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

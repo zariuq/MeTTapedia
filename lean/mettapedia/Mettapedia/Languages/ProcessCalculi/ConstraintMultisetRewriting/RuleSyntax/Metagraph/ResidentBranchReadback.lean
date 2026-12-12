@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagReadback
 
 /-! # What one branch materializes: an unordered store and ordered caller terms
 Apply one solution across *both*. A successful fresh principal solution
 and a successful extension of an entry solution need not choose the same
 residual variable names, but present precisely the original observations.
 Solving two alternatives does not conjoin their equations. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ResidentBranchReadback
 open Mettapedia.Logic.LP ConjunctiveUnification UnificationRenaming NameAlignment OpenBagVariants PrincipalPart
 variable {σ : LPSignature}

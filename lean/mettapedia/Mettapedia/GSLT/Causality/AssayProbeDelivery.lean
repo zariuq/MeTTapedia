@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceAlternatives
-import Mettapedia.GSLT.Causality.FundedAssayCompletion
+module
+
+public import Mettapedia.GSLT.Causality.ResourceAlternatives
+public import Mettapedia.GSLT.Causality.FundedAssayCompletion
 
 /-!
 # Probe delivery followed by a complementary assay
@@ -15,6 +17,8 @@ every step is the admitted complementary guard firing. Both rules retain their
 own origins. No claim identifies this resource protocol with a compiled rho
 probe context or grants access to an external provider.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

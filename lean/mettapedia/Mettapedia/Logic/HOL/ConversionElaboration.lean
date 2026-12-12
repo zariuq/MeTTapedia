@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ProofSyntaxModuloConservativity
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloConservativity
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
 
 /-!
 # Elaborating licensed conversion into retained HOL proofs
@@ -21,6 +23,9 @@ HOL base sorts and constants. It does not assert conservativity of a larger
 dependent theory, permit arbitrary equations, or equate checking costs.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.HOL
@@ -31,15 +36,15 @@ variable {Base : Type u} {Const : Ty Base → Type v}
 
 namespace DefiningEquation
 
-private def code (equation : DefiningEquation Const) :
+def code (equation : DefiningEquation Const) :
     Σ Γ : Ctx Base, Σ τ : Ty Base, Term Const Γ τ × Term Const Γ τ :=
   ⟨equation.context, equation.type, equation.left, equation.right⟩
 
-private def decode (coded : Σ Γ : Ctx Base, Σ τ : Ty Base, Term Const Γ τ × Term Const Γ τ) :
+def decode (coded : Σ Γ : Ctx Base, Σ τ : Ty Base, Term Const Γ τ × Term Const Γ τ) :
     DefiningEquation Const :=
   ⟨coded.1, coded.2.1, coded.2.2.1, coded.2.2.2⟩
 
-private theorem decode_code (equation : DefiningEquation Const) : decode (code equation) = equation :=
+theorem decode_code (equation : DefiningEquation Const) : decode (code equation) = equation :=
   by cases equation; rfl
 
 /-- Equation identity checks the telescope and type as well as both sides.

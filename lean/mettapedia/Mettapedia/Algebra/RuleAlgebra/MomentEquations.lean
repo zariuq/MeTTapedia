@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.RuleAlgebra.OwnershipGluing
+module
+
+public import Mettapedia.Algebra.RuleAlgebra.OwnershipGluing
 
 /-!
 # Statistical mechanics & exact syntactic Ehrenfest moment equations (`Q3.2`)
@@ -33,6 +35,8 @@ and prove that time-derivatives of expected pattern & absence observables reduce
    Demonstrates explicitly that `IsObservable` cannot be dropped: for mutating
    `M = H = [take ()]` on `|1⟩`, `(expectation M) (generator H |1⟩) = -1 ≠ 0 = expectation [M, H]_⋆ |1⟩`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

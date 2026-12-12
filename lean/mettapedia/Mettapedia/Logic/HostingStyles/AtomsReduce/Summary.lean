@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Defects
-import Mettapedia.Logic.HostingStyles.AtomsReduce.ScopedContexts
-import Mettapedia.Logic.HostingStyles.AtomsReduce.FreeRightSide
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Defects
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.ScopedContexts
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.FreeRightSide
 
 /-!
 # The candidate in which atoms reduce, beside the four presented candidates
@@ -32,6 +34,9 @@ and under every evaluator (`release_not_rank`).
 The rows of the candidate are also two theorems: `atomsReduce_terms_row` and
 `atomsReduce_contexts_row`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

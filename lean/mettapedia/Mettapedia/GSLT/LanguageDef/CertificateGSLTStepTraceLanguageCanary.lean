@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepTraceLanguage
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepTraceLanguage
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # The generated trace checker, its faithfulness boundary, and the judgment it cannot speak
@@ -21,6 +23,9 @@ The fixture language has one ground rewrite `a → b` and constructors `f`,
   uniform trace checking.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.StepTraceLanguageCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -33,63 +38,63 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 /-! ## A language, not a proof system -/
 
-private def genType : TypeDecl := TypeDecl.plain "GP"
+def genType : TypeDecl := TypeDecl.plain "GP"
 
-private def genA : GrammarRule :=
+def genA : GrammarRule :=
   { label := "gen-a", category := "GP", params := []
     syntaxPattern := [] }
 
-private def genB : GrammarRule :=
+def genB : GrammarRule :=
   { label := "gen-b", category := "GP", params := []
     syntaxPattern := [] }
 
-private def genF : GrammarRule :=
+def genF : GrammarRule :=
   { label := "gen-f", category := "GP"
     params := [.simple "arg" (.base "GP")]
     syntaxPattern := [] }
 
-private def genG : GrammarRule :=
+def genG : GrammarRule :=
   { label := "gen-g", category := "GP"
     params := [.simple "left" (.base "GP"), .simple "right" (.base "GP")]
     syntaxPattern := [] }
 
-private def termA : Pattern := .apply "gen-a" []
-private def termB : Pattern := .apply "gen-b" []
-private def termF (argument : Pattern) : Pattern := .apply "gen-f" [argument]
+def termA : Pattern := .apply "gen-a" []
+def termB : Pattern := .apply "gen-b" []
+def termF (argument : Pattern) : Pattern := .apply "gen-f" [argument]
 
-private def rewriteAB : RewriteRule :=
+def rewriteAB : RewriteRule :=
   { name := "ab"
     typeContext := []
     premises := []
     left := termA
     right := termB }
 
-private def genLanguage : LanguageDef :=
+def genLanguage : LanguageDef :=
   { name := "certificate-gslt-generated-step-fixture"
     types := [genType]
     terms := [genA, genB, genF, genG]
     equations := []
     rewrites := [rewriteAB] }
 
-private theorem genPremisesSupported :
+theorem genPremisesSupported :
     languageDirectTraceSupported genLanguage = true := by
   rfl
 
-private def genTraceLanguage : DirectTraceLanguage :=
+def genTraceLanguage : DirectTraceLanguage :=
   ⟨genLanguage, genPremisesSupported⟩
 
 theorem supported_language_admitted :
     DirectTraceLanguage.ofLanguage? genLanguage = some genTraceLanguage :=
   DirectTraceLanguage.ofLanguage?_eq_some genTraceLanguage
 
-private def relationPremiseRule : RewriteRule :=
+def relationPremiseRule : RewriteRule :=
   { name := "requires-relation"
     typeContext := []
     premises := [.relationQuery "Available" []]
     left := termA
     right := termB }
 
-private def unsupportedLanguage : LanguageDef :=
+def unsupportedLanguage : LanguageDef :=
   { genLanguage with rewrites := [relationPremiseRule] }
 
 /-- Unsupported premise kinds fail before a trace definition can be
@@ -99,14 +104,14 @@ theorem relation_premise_language_rejected :
   apply DirectTraceLanguage.ofLanguage?_eq_none_of_unsupported
   rfl
 
-private def equationAB : Equation where
+def equationAB : Equation where
   name := "ab-equation"
   typeContext := []
   premises := []
   left := termA
   right := termB
 
-private def equationLanguage : LanguageDef :=
+def equationLanguage : LanguageDef :=
   { genLanguage with equations := [equationAB] }
 
 /-- An authored equation may expose a rewrite redex, so the equation-free
@@ -116,12 +121,12 @@ theorem authored_equation_language_rejected :
   apply DirectTraceLanguage.ofLanguage?_eq_none_of_unsupported
   rfl
 
-private def genBag : GrammarRule :=
+def genBag : GrammarRule :=
   { label := "gen-bag", category := "GP"
     params := [.simple "items" (.collection .hashBag (.base "GP"))]
     syntaxPattern := [] }
 
-private def derivedEquationLanguage : LanguageDef :=
+def derivedEquationLanguage : LanguageDef :=
   { genLanguage with terms := genLanguage.terms ++ [genBag] }
 
 /-- A bag declaration generates permutation equations even when the authored
@@ -165,12 +170,12 @@ theorem generated_step_trace_definition_valid :
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def genValidated : ValidatedCalculusLanguageDef :=
+def genValidated : ValidatedCalculusLanguageDef :=
   ⟨stepTraceDefinition genTraceLanguage, generated_step_trace_definition_valid⟩
 
-private def abInstance : RuleInstance := ⟨⟨"step-rewrite-ab"⟩, []⟩
+def abInstance : RuleInstance := ⟨⟨"step-rewrite-ab"⟩, []⟩
 
-private theorem ab_instantiates :
+theorem ab_instantiates :
     instantiateRule? genValidated abInstance =
       some ([], .apply "Step" [termA, termB]) := by
   simp [instantiateRule?, genValidated, stepTraceDefinition, genTraceLanguage, genLanguage,
@@ -216,13 +221,13 @@ theorem congruence_is_not_free :
 
 /-! ## The judgment no trace checker declares -/
 
-private def truthRule : RuleSchema :=
+def truthRule : RuleSchema :=
   { id := ⟨"truth-intro"⟩
     metavariables := []
     premises := []
     conclusion := .apply "Truth" [] }
 
-private def truthDefinition : CalculusLanguageDef :=
+def truthDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     (LanguageDef.empty "certificate-gslt-truth-fixture")
     { judgments := [{ head := "Truth", arity := 0 }]
@@ -233,7 +238,7 @@ private theorem emptyLanguage_validate (name : String) :
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [LanguageDef.empty, LanguageDef.typeNames]
 
-private theorem truthDefinition_valid :
+theorem truthDefinition_valid :
     truthDefinition.isValid = true := by
   simp [truthDefinition, CalculusLanguageDef.isValid,
     CalculusLanguageDef.judgmentSignatureValid, CalculusLanguageDef.judgmentHeads,
@@ -250,10 +255,10 @@ private theorem truthDefinition_valid :
     Pattern.hasCanonicalBinderMetadataList]
   decide
 
-private def truthValidated : ValidatedCalculusLanguageDef :=
+def truthValidated : ValidatedCalculusLanguageDef :=
   ⟨truthDefinition, truthDefinition_valid⟩
 
-private theorem truth_instantiates :
+theorem truth_instantiates :
     instantiateRule? truthValidated ⟨⟨"truth-intro"⟩, []⟩ =
       some ([], .apply "Truth" []) := by
   simp [instantiateRule?, truthValidated, truthDefinition, truthRule,

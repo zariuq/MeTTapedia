@@ -1,10 +1,12 @@
-import Mettapedia.TypeTheory.IndexedPolynomialFree
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialFree
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Finite occurrence bounds and support of free indexed trees
@@ -15,6 +17,8 @@ while a finite support records the independently supplied reading of its
 leaves. Agreement on that support suffices for equality of relabeled trees.
 The bound counts occurrences rather than distinct variable values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

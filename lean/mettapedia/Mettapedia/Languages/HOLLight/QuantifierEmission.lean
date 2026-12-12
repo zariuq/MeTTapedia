@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.QuantifierExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.QuantifierExpansion
+
+@[expose] public section
 
 /-!
 # Executed serialization of original HOL universal instantiation

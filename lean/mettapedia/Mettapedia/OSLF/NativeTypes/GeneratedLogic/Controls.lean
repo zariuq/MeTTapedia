@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Controls: the generated logic
@@ -29,6 +31,9 @@ Two small languages. `tiny` has processes `Nil`, `Out p`, `Par p q` and an abstr
 - **Φ(L).** Each language generates its own formers and not the other's; a bag carrier is read through
   the collection formers, not as a constructor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -185,12 +190,13 @@ theorem parLeft_premise {first second target : Pattern} {initial : Bindings} {wi
       cases rest
       cases premise with
       | base based _ => simp [Mettapedia.OSLF.MeTTaIL.ReferenceStep.isBase] at based
-      | @step _ _ _ _ _ _ _ candidate innerStep endpoints innerValid _ _ =>
+      | @step _ _ _ _ _ _ _ instantiated candidate innerStep endpoints moved innerValid _ _ =>
         simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
         obtain ⟨rfl, rfl⟩ := endpoints
-        refine ⟨innerStep, candidate, _, _, rfl, candidate, ?_⟩
-        simpa [Mettapedia.OSLF.MeTTaIL.Match.applyBindingsScoped, stepDepth, inPlaceDepth, depth,
-          Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero] using innerValid
+        simp [Mettapedia.OSLF.MeTTaIL.ReferenceStep.applyBindingsMoved?, stepDepth, inPlaceDepth, depth,
+          Mettapedia.OSLF.MeTTaIL.ReferenceStep.moveBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero] at moved
+        subst moved
+        exact ⟨innerStep, candidate, _, _, rfl, candidate, innerValid⟩
 
 /-! ## Sites -/
 

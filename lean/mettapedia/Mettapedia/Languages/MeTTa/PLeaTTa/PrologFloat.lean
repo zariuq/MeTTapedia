@@ -8,7 +8,11 @@ Trusted boundary: none
 Main exports: PrologFloatIdentity, PrologFloatIdentity.ofFloat,
   prologGroundIdentical
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

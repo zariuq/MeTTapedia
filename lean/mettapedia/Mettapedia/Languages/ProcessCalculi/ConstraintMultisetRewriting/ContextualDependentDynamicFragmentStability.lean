@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragment
 
 /-!
 # Stability of Miller occurrences under pattern instantiation
@@ -13,6 +15,8 @@ renamed injectively, respecting the marking.
 normal form is reached explicitly: every occurrence `F ȳ` collapses to the renaming `u[ȳ/z̄]`, and
 every other spine is renamed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

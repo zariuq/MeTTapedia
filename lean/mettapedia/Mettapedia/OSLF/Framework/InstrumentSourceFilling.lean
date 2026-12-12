@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentSourceRelativePushout
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentSourceRelativePushout
 
 /-!
 # Recovering a source context from its complete constructor readout
@@ -8,6 +10,8 @@ from that actual tree, including its selected position and all siblings.
 This permits reaction-context reflection without assuming faithful ground
 action: distinct positions may still produce the same filled ground value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.PeanoEquationalFragment
-import Mettapedia.TypeTheory.BubbleElaboration
+module
+
+public import Mettapedia.Languages.MM0.PeanoEquationalFragment
+public import Mettapedia.TypeTheory.BubbleElaboration
 
 /-!
 # A justified rewriting conversion over Peano terms, as a rung on MM0
@@ -42,6 +44,8 @@ it may then claim.
   added axiom, it makes the root derive every formula
   (`Controls.collapse_derives_every_formula`): false is the top.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

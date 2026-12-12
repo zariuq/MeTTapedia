@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsShallowRecordReads
-import Mettapedia.Languages.VibeITP.Native.HeapArrayDiscipline
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsShallowRecordReads
+public import Mettapedia.Languages.VibeITP.Native.HeapArrayDiscipline
 
 /-! Actual count stores preserve semantic record fields at every readable address. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

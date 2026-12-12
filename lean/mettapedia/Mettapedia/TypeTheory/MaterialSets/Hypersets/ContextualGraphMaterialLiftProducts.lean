@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftSums
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftSums
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
 
 /-!
 # Complete future products across the material universe embedding
@@ -9,6 +11,9 @@ The native comparison retains every future context, arrow and argument.
 Application readings and the full material function bodies are compared
 using their actual ordered pairs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

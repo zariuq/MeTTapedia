@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.FiberNeutralityObstruction
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Computability.PNP.FiberNeutralityObstruction
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # P vs NP crux: orbit-symmetric weights still force zero conditional margin
@@ -13,6 +15,8 @@ involution-invariant weights.  So the same zero-margin conclusion holds not only
 for the raw finite orbit space, but also for any weighted empirical sample or
 finite distribution that respects the involution symmetry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

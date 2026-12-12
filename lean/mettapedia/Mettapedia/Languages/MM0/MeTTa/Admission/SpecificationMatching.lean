@@ -1,10 +1,172 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UpstreamAgreement
-import Mettapedia.Languages.MM0.Kernel.SpecificationAdmission
-import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionChecks
-import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Unfolding
-import Mettapedia.Languages.MM0.MeTTa.Kernel.TheoremInstantiation
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.UpstreamAgreement
+import all Mettapedia.Languages.MeTTa.PeTTa.UpstreamAgreement
+public import Mettapedia.Languages.MM0.Kernel.SpecificationAdmission
+import all Mettapedia.Languages.MM0.Kernel.SpecificationAdmission
+public import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionChecks
+import all Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionChecks
+public import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
+import all Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Unfolding
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Unfolding
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.TheoremInstantiation
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.TheoremInstantiation
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.MM0.MeTTa.Admission.SessionInitialization
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.AdmissibleSubstitution
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.ArgumentChecking
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.FreshDummies
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.ListSubstitution
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Substitution
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.SubstitutionValues
+import all Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
+import all Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+import all Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+import all Mettapedia.Languages.MM0.Kernel.Unfolding
+import all Mettapedia.Languages.MM0.MeTTa.Data.TableAccess
+import all Mettapedia.Languages.MM0.MeTTa.Formation.BodyFormation
+import all Mettapedia.Languages.MM0.MeTTa.Formation.TermFormation
+import all Mettapedia.Languages.MM0.MeTTa.Formation.TheoremFormation
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.BinderChecking
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.DependencyMatrix
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.FreeVariables
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Freshness
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Inference
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.NaturalDifference
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
+import all Mettapedia.Languages.MM0.Kernel.FreshDummies
+import all Mettapedia.Languages.MM0.Kernel.Proof
+import all Mettapedia.Languages.MM0.Kernel.ProofChecking
+import all Mettapedia.Languages.MM0.Kernel.SignatureExtension
+import all Mettapedia.Languages.MM0.MeTTa.Data.Data
+import all Mettapedia.Languages.MM0.MeTTa.Data.Lookup
+import all Mettapedia.Languages.MM0.MeTTa.Formation.ContextFormation
+import all Mettapedia.Languages.MM0.MeTTa.Formation.DummyFormation
+import all Mettapedia.Languages.MM0.MeTTa.Formation.StatementFormation
+import all Mettapedia.Languages.MM0.Presentation.FreeVariablesData
+import all Mettapedia.Languages.MM0.ServiceInferenceCache
+import all Mettapedia.Languages.MM0.Upstream.Lean3Dependencies
+import all Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.BoundTyping
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Conversion
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.FreeVariableContributions
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.ProofResults
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.SubstitutionEntries
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Support
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.TypingResults
+import all Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+import all Mettapedia.Languages.MM0.Kernel.Conversion
+import all Mettapedia.Languages.MM0.Kernel.FreeVariables
+import all Mettapedia.Languages.MM0.Kernel.SubstitutionTyping
+import all Mettapedia.Languages.MM0.Kernel.Term
+import all Mettapedia.Languages.MM0.Kernel.Typing
+import all Mettapedia.Languages.MM0.MeTTa.Data.InferenceCache
+import all Mettapedia.Languages.MM0.MeTTa.Data.ListAccess
+import all Mettapedia.Languages.MM0.MeTTa.Data.Scalar
+import all Mettapedia.Languages.MM0.Presentation.CalculusWitness
+import all Mettapedia.Languages.MM0.Presentation.FreeVariablesCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.InstantiationComputation
+import all Mettapedia.Languages.MM0.Presentation.SubstitutionCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.SupportData
+import all Mettapedia.Languages.MM0.Presentation.TypingProgram
+import all Mettapedia.Languages.MM0.Upstream.Lean3Typing
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLib
+import all Mettapedia.GSLT.Dynamics.CacheCoherenceContract
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionArguments
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionResults
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionUnfolding
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.FreeVariableImages
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Hypothesis
+import all Mettapedia.Languages.MM0.Kernel.Context
+import all Mettapedia.Languages.MM0.MeTTa.Data.SpaceClearing
+import all Mettapedia.Languages.MM0.MeTTa.Data.Store
+import all Mettapedia.Languages.MM0.MeTTa.Program
+import all Mettapedia.Languages.MeTTa.PeTTa.Effects
+import all Mettapedia.Languages.MM0.Presentation.Calculus
+import all Mettapedia.Languages.MM0.Presentation.ContextData
+import all Mettapedia.Languages.MM0.Presentation.FreeVariablesContributions
+import all Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.SubstitutionProgram
+import all Mettapedia.Languages.MM0.Presentation.TypingTheory
+import all Mettapedia.Languages.MeTTa.OSLFCore.ByteString
+import all Mettapedia.GSLT.Dynamics.CacheCoherence
+import all Mettapedia.GSLT.Dynamics.MemoizationObserver
+import all Mettapedia.GSLT.LanguageDef.ComputationContract
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Application
+import all Mettapedia.Languages.MM0.Kernel.ProofSharing
+import all Mettapedia.Languages.MM0.Kernel.Support
+import all Mettapedia.Languages.MM0.MeTTa.Data.VectorAccess
+import all Mettapedia.Languages.MM0.MeTTa.Data.VectorPublication
+import all Mettapedia.Languages.MM0.Presentation.AdmissionData
+import all Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.Data
+import all Mettapedia.Languages.MM0.Presentation.FreeVariablesImages
+import all Mettapedia.Languages.MM0.Presentation.InstantiationProgram
+import all Mettapedia.Languages.MM0.Presentation.ProofInstantiation
+import all Mettapedia.Languages.MM0.Presentation.TypingCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.UnfoldingTheory
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Languages.MeTTa.PeTTa.Answers
+import all Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mettapedia.Data.String.Utf8
+import all Mettapedia.GSLT.Core.NonFactorization
+import all Mettapedia.GSLT.LanguageDef.AuthoredComputation
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalArithmetic
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
+import all Mettapedia.GSLT.LanguageDef.FirstOrderRules
+import all Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
+import all Mettapedia.Machines.RevisionDependencySet
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.Languages.MM0.Kernel.ProofExtension
+import all Mettapedia.Languages.MM0.Presentation.AdmissibleCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.ConversionChildren
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.FreeVariablesProgram
+import all Mettapedia.Languages.MM0.Presentation.ProofProgram
+import all Mettapedia.Languages.MM0.Presentation.TypingLookup
+import all Mettapedia.Languages.MM0.Presentation.UnfoldingCorrespondence
+import all Mettapedia.Languages.MeTTa.PeTTa.StringLiteral
+import all Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+import all Mettapedia.Data.FreshString
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.HostExtension
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Termination
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker
+import all Mettapedia.OSLF.MeTTaIL.PatternTokens
+import all Mettapedia.Machines.RevisionedOccurrenceStore
+import all Mettapedia.Machines.ReadOnlyQuery
+import all Mettapedia.Machines.LinkedScopeStack
+import all Mettapedia.Machines.Cursor.OwnedLifecycle
+import all Mettapedia.Machines.BindingPublication
+import all Mettapedia.GSLT.Parsing.ExactDecimalLexeme
+import all Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
+import all Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
 /-!
 # Specification matching in the retained MM0 program
 
@@ -14,6 +176,9 @@ definitions and proved theorems consume no entry. A missing specification
 body permits an admitted body, whereas a supplied body must agree exactly.
 The computations below use the bodies read from the pinned program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -247,7 +412,7 @@ private def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 122)[121]'(by decide +kernel)
 private def cases := casesOf equation.body
 private def arm (index : Nat) : Atom := (cases[index]?.map Prod.snd).getD (.symbol "MM0:Malformed")
-private def environment (entry : SpecificationEntry) (admission : Admission) : Subst :=
+def environment (entry : SpecificationEntry) (admission : Admission) : Subst :=
   [("admissionInput", AdmissionChecks.admissionValue admission), ("entryInput", entryValue entry)]
 private def branch : SpecificationEntry → Admission → Atom
   | .sort .., .sort .. => arm 0
@@ -542,7 +707,7 @@ private def pendingEquation : SpaceSemantics.Equation :=
 private def pendingCases := casesOf pendingEquation.body
 private def localBody : Atom := (pendingCases[0]'(by decide)).2
 private def publicBody : Atom := (pendingCases[1]'(by decide)).2
-private def pendingEnvironment (entries : List SpecificationEntry) (declaration : Kernel.ProofDeclaration) : Subst :=
+def pendingEnvironment (entries : List SpecificationEntry) (declaration : Kernel.ProofDeclaration) : Subst :=
   [("admission", AdmissionChecks.admissionValue declaration.admission), ("pending", pendingValue entries),
     ("conditionInput", boolean declaration.isLocal)]
 private theorem pending_unique :
@@ -727,8 +892,8 @@ theorem completed_pending_preserves_store (state after : State) (entries : List 
 
 /-! ## Specification boundary controls on the source machine -/
 
-private def controlDeclaration : TermDecl := ⟨[], 0, ∅⟩
-private def controlBody : Kernel.Definition.Body := ⟨[], .term 0⟩
+def controlDeclaration : TermDecl := ⟨[], 0, ∅⟩
+def controlBody : Kernel.Definition.Body := ⟨[], .term 0⟩
 
 theorem omitted_body_source_accepts :
     UpstreamAgreement.answersOf (run program 400 (matchRequestConfiguration Effects.empty

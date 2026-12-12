@@ -12,8 +12,10 @@
 -- * `cases` on `Completed` solves its index; for `CompletedArguments` at concrete
 --   parameters use `checked_head` / `head_cases`, since string literals in indices
 --   do not unify.
-import Mettapedia.Languages.MeTTa.HE.Eval
-import Mettapedia.Machines.SharedSpineCost
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Eval
+public import Mettapedia.Machines.SharedSpineCost
 
 /-!
 # Completed values deliver themselves
@@ -77,6 +79,9 @@ that projection; without them the incoming bindings come back extended
 condition is stated statically: a leaf with two accepted types passes its check
 twice (`argumentChecked_once_required`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.CompletedDelivery
 

@@ -1,14 +1,16 @@
-import Mettapedia.GSLT.ProofPlans.Plan
-import Mettapedia.GSLT.ProofPlans.Contexts
-import Mettapedia.GSLT.ProofPlans.Fixture
-import Mettapedia.GSLT.ProofPlans.Derivations
-import Mettapedia.GSLT.ProofPlans.Execution
-import Mettapedia.GSLT.ProofPlans.Search
-import Mettapedia.GSLT.ProofPlans.Composition
-import Mettapedia.GSLT.ProofPlans.Transforms
-import Mettapedia.GSLT.ProofPlans.Generalization
-import Mettapedia.GSLT.ProofPlans.Evidence
-import Mettapedia.GSLT.ProofPlans.WorkPlans
+module
+
+public import Mettapedia.GSLT.ProofPlans.Plan
+public import Mettapedia.GSLT.ProofPlans.Contexts
+public import Mettapedia.GSLT.ProofPlans.Fixture
+public import Mettapedia.GSLT.ProofPlans.Derivations
+public import Mettapedia.GSLT.ProofPlans.Execution
+public import Mettapedia.GSLT.ProofPlans.Search
+public import Mettapedia.GSLT.ProofPlans.Composition
+public import Mettapedia.GSLT.ProofPlans.Transforms
+public import Mettapedia.GSLT.ProofPlans.Generalization
+public import Mettapedia.GSLT.ProofPlans.Evidence
+public import Mettapedia.GSLT.ProofPlans.WorkPlans
 
 /-!
 # Proof plans as partial programs
@@ -43,3 +45,5 @@ discharging them.  For a validated proof definition, plans are
   substitution; provenance and double counting.
 * `ProofPlans.WorkPlans`: plans whose steps act; what receipts must provide.
 -/
+
+@[expose] public section

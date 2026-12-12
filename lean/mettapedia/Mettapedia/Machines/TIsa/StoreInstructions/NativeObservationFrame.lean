@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
+
+@[expose] public section
 
 /-!
 # Memory outside the observation tape
@@ -94,3 +98,5 @@ theorem Protected.resolution {rc : ℕ} {roots : Region rc} {kept work rootWrite
   exact Finset.disjoint_union_right.mpr ⟨safe.solver (same ▸ writes), rootAway.disjoint rooted⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationFrame
+
+end

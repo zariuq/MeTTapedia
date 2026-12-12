@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Readouts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Controls.Progress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Readouts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Controls.Progress
 
 /-!
 # Delivered success through computation and initialization
@@ -9,6 +11,9 @@ source success before its result is delivered. The boot implementation adds
 another phase. The delivery laws compose through those actual phases;
 reporting success during boot instead violates reflection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

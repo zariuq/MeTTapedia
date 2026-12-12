@@ -1,15 +1,20 @@
-import Mettapedia.GSLT.Control.FilteredEvaluationSearch
-import Mettapedia.GSLT.Core.OperationalColimitSupportControls
+module
+
+public import Mettapedia.GSLT.Control.FilteredEvaluationSearch
+public import Mettapedia.GSLT.Core.OperationalColimitSupportControls
 
 /-! # A reduction first available at the next stage -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Control.FilteredEvaluationSearch.Controls
 open IndexedOperational.OperationalColimits
 open IndexedOperational.OperationalColimits.Controls (growing growingTheory)
 
-private def probe (n fuel : Nat) (x y : Bool) :=
+def probe (n fuel : Nat) (x y : Bool) :=
   decide (x = y ∨ 0 < fuel ∧ 0 < n ∧ x = false ∧ y = true)
 
-private def test : StageTest growing := fun n x y fuel => probe n fuel x y
+def test : StageTest growing := fun n x y fuel => probe n fuel x y
 
 private theorem test_exact (n : Nat) (x y : Bool) :
     (growing.obj n).theory.MultiStep x y ↔ ∃ k, test n x y k = true := by

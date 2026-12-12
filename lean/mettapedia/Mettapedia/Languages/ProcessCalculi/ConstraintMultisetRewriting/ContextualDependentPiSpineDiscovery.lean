@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineScopes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineScopes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
 
 /-!
 # Checked discovery of a requested dependent argument spine
@@ -9,6 +11,8 @@ Each domain and dependent codomain is checked in its proper prefix. The
 whole annotation at every discovered binder is retained. Unrecognized or
 unfinished formation returns none; a zero-argument view retains its input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

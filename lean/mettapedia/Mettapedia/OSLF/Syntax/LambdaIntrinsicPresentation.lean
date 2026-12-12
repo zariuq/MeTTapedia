@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
-import Mettapedia.OSLF.Syntax.ContextualRootEvents
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
+public import Mettapedia.OSLF.Syntax.ContextualRootEvents
 
 /-!
 # Lambda beta as an intrinsic rewrite presentation
@@ -13,6 +15,9 @@ unpositioned presentation's old `Step` remains closed-term-only and is not
 identified with LamCong on open bodies.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.LambdaIntrinsicPresentation
@@ -24,21 +29,21 @@ abbrev metas : List (MetaArity sig) :=
 
 abbrev schemaSig : Signature := withMetas sig metas
 
-private def schemaApp {Γ : Ctx schemaSig}
+def schemaApp {Γ : Ctx schemaSig}
     (funTerm arg : Term schemaSig Γ .term) : Term schemaSig Γ .term :=
   .op (Sum.inl Op.app) (.cons funTerm (.cons arg .nil))
 
-private def schemaLam {Γ : Ctx schemaSig}
+def schemaLam {Γ : Ctx schemaSig}
     (body : Term schemaSig (.term :: Γ) .term) : Term schemaSig Γ .term :=
   .op (Sum.inl Op.lam) (.cons body .nil)
 
 /-- The body metavariable is applied to its allowed bound argument. -/
-private def bodyAt {Γ : Ctx schemaSig} (arg : Term schemaSig Γ .term) :
+def bodyAt {Γ : Ctx schemaSig} (arg : Term schemaSig Γ .term) :
     Term schemaSig Γ .term :=
   .op (Sum.inr (MetaOp.mk (M := metas) 0)) (.cons arg .nil)
 
 /-- The application argument is a metavariable with no bound dependencies. -/
-private def argAt {Γ : Ctx schemaSig} : Term schemaSig Γ .term :=
+def argAt {Γ : Ctx schemaSig} : Term schemaSig Γ .term :=
   .op (Sum.inr (MetaOp.mk (M := metas) 1)) .nil
 
 /-- `App (Lam (F x)) A` -- both metavariable arities are explicit. -/

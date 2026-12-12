@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.SupportData
-import Mettapedia.Languages.MM0.Kernel.FreeVariables
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SupportData
+public import Mettapedia.Languages.MM0.Kernel.FreeVariables
 
 /-!
 # Computational lists for MM0's binder-sensitive free variables
@@ -9,6 +11,8 @@ with the independent free-variable rules, including dependency images and
 per-argument binding. This representation does not sort every computed union.
 The authored execution connection is a separate theorem over these data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -293,9 +297,9 @@ theorem binding_does_not_remove_other_variables :
   simp only [contributions?, Finset.sort_singleton]
   decide
 
-private def context : Context := [.bound 0, .bound 0, .regular 1 {0, 1}]
+def context : Context := [.bound 0, .bound 0, .regular 1 {0, 1}]
 
-private def signature : TermSignature
+def signature : TermSignature
   | 0 => some ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
   | 1 => some ⟨[.bound 0, .regular 1 ∅], 1, ∅⟩
   | 2 => some ⟨[.bound 0], 1, {0}⟩

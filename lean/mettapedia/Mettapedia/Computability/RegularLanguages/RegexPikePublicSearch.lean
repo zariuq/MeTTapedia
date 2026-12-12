@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeCorrespondence
-import Mettapedia.Computability.RegularLanguages.RegexPublicSearch
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeCorrespondence
+public import Mettapedia.Computability.RegularLanguages.RegexPublicSearch
 
 /-!
 # Actual Pike execution at ordered original-input search entries
@@ -10,6 +12,9 @@ the existing short-circuiting start observer therefore preserves minimum
 successful start and original assertion context. This is not a refinement
 proof for a native implementation which injects new starts into one frontier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -103,16 +108,16 @@ theorem absent_iff [DecidableEq State] [Fintype State]
 
 namespace Controls
 
-private def probe : Probe Unit Unit 2 :=
+def probe : Probe Unit Unit 2 :=
   ⟨fun _ position => position.val < 2, fun _ position => position.val == 1⟩
-private def graph : Fin 4 → Node (Fin 4) Unit Unit Nat := fun state =>
+def graph : Fin 4 → Node (Fin 4) Unit Unit Nat := fun state =>
   match state.val with
   | 0 => .assertion () 1
   | 1 => .save 0 2
   | 2 => .consume () 3
   | _ => .accept 7
 
-private def observed : RegexPikeVM.Result (Fin 3 × Thread (Fin 4) 2) Nat →
+def observed : RegexPikeVM.Result (Fin 3 × Thread (Fin 4) 2) Nat →
     Option (Nat × Nat × Option Nat)
   | .finished (some ((start, last), _)) =>
       some (start.val, last.point.2.val, (last.registers 0).map Fin.val)

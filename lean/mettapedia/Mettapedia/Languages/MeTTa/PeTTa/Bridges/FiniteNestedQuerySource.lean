@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryDomainInvariant
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshNestedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryDomainInvariant
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshNestedQuerySource
 
 /-!
 # Domain-preserving fresh insertion through dynamic nested source queries
@@ -13,6 +15,8 @@ Failure is a private-worker refusal, not permission to erase an already
 published native prefix. These are completed, no-I/O source laws, not exact
 evaluator-page or whole recursive-dispatch correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

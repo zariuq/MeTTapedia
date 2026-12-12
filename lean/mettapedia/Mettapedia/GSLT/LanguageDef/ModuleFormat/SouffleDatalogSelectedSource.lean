@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontendMeaning
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontendMeaning
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueMeaning
 
 /-! Datalog's declared source profile composes with its independent program
 meaning. Native singleton/empty catalogue claims range over the selected
 grammar, including reserved identifiers, rather than an unfiltered surrogate. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

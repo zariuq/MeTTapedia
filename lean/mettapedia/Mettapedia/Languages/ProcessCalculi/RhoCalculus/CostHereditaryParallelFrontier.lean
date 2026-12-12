@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryQuoteBoundaryAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryQuoteBoundaryAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
 
 /-!
 # Current/authored parallel-frontier correspondence with admissions
@@ -9,6 +11,9 @@ corresponds pointwise, in occurrence order, to `parallelLeaves` of the plan's
 authored abstract: each pair carries a reached subplan at the leaf, its raw
 admission, and an entry embedding into the enclosing table.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 namespace ParallelFrontier

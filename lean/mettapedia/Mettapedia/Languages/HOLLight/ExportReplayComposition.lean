@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ExportReplay
-import Mettapedia.Languages.HOLLight.RegisteredReplayComposition
+module
+
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public import Mettapedia.Languages.HOLLight.RegisteredReplayComposition
 
 /-!
 # Composition and policy-sensitive reuse of source export programs
@@ -10,6 +12,9 @@ Constant and type definitions therefore compose through their actual
 admission operations. A policy comparison observes each explicitly requested
 axiom; it preserves both acceptance and refusal, not merely accepted roots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

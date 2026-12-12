@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.GSLT
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 
@@ -884,7 +888,7 @@ end InteractionElaboration
 
 /-! ### Interaction canaries -/
 
-private def oneWayCanaryInteraction :
+protected def oneWayCanaryInteraction :
     Interaction (GSLT.stepFree Bool) (GSLT.stepFree Unit) where
   leftToRight := fun source _ => source = true
   rightToLeft := fun _ _ => False
@@ -903,10 +907,12 @@ private def oneWayCanaryInteraction :
     intro source target target' crossing equivalent
     exact crossing.elim
 
+open Mettapedia.GSLT.GSLT (oneWayCanaryInteraction)
+
 /-- A nonconstant interpretation of the one-way canary: the left Boolean is
 retained, and the right-hand unit denotes the only Boolean that can cross to
 it. -/
-private def oneWayCanaryElaboration :
+protected def oneWayCanaryElaboration :
     InteractionElaboration oneWayCanaryInteraction Bool where
   left :=
     { elaborate := some
@@ -923,6 +929,8 @@ private def oneWayCanaryElaboration :
   rightToLeft := by
     intro source target impossible
     exact impossible.elim
+
+open Mettapedia.GSLT.GSLT (oneWayCanaryElaboration)
 
 /-- Positive canary: the explicit left-to-right rewrite preserves the common
 interpretation. -/
@@ -1360,7 +1368,7 @@ def compositeDocumentsRight (left right : GSLT) :
 
 namespace CompositionalElaboration
 
-private def productInterpret {Left : Type u} {Right : Type v}
+protected def productInterpret {Left : Type u} {Right : Type v}
     (left : CompositionalElaboration Left)
     (right : CompositionalElaboration Right) :
     left.authoring.theory.Term ⊕ right.authoring.theory.Term →
@@ -1371,13 +1379,17 @@ private def productInterpret {Left : Type u} {Right : Type v}
     (fun source => (right.elaboration.elaborate source).map
       fun value => (left.emptyPayload, value))
 
-private def productElaborate {Left : Type u} {Right : Type v}
+open Mettapedia.GSLT.GSLT.CompositionalElaboration (productInterpret)
+
+protected def productElaborate {Left : Type u} {Right : Type v}
     (left : CompositionalElaboration Left)
     (right : CompositionalElaboration Right) :
     List (left.authoring.theory.Term ⊕ right.authoring.theory.Term) →
       Option (Left × Right) :=
   (left.toPartialMonoid.prod right.toPartialMonoid).foldOption
     (productInterpret left right)
+
+open Mettapedia.GSLT.GSLT.CompositionalElaboration (productElaborate)
 
 private theorem foldOption_equation {Carrier : Type u} {system : GSLT}
     (monoid : PartialMonoid Carrier)
@@ -1463,13 +1475,15 @@ def product {Left : Type u} {Right : Type v}
   authoring := compositeDocuments left.authoring.theory right.authoring.theory
   elaboration :=
     { elaborate := productElaborate left right
-      equation := foldOption_equation
-        (system := disjointSum left.authoring.theory right.authoring.theory)
-        _ _ (productInterpret_equation left right)
-      rewrite := foldOption_step
-        (system := disjointSum left.authoring.theory right.authoring.theory)
-        _ _ (productInterpret_equation left right)
-        (productInterpret_step left right)
+      equation := by
+        exact foldOption_equation
+          (system := disjointSum left.authoring.theory right.authoring.theory)
+          _ _ (productInterpret_equation left right)
+      rewrite := by
+        exact foldOption_step
+          (system := disjointSum left.authoring.theory right.authoring.theory)
+          _ _ (productInterpret_equation left right)
+          (productInterpret_step left right)
       quote := fun value =>
         [Sum.inl (left.elaboration.quote value.1),
           Sum.inr (right.elaboration.quote value.2)]
@@ -1625,12 +1639,14 @@ end ContextualAdmission
 
 /-! ## Positive and negative canaries -/
 
-private inductive CanaryLeft where
+protected inductive CanaryLeft where
   | before
   | after
 deriving DecidableEq
 
-private def canaryLeft : GSLT where
+open Mettapedia.GSLT.GSLT (CanaryLeft)
+
+protected def canaryLeft : GSLT where
   Term := CanaryLeft
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun source target => source = .before ∧ target = .after
@@ -1643,8 +1659,10 @@ private def canaryLeft : GSLT where
     subst target'
     exact step
 
-private def canaryRight : GSLT :=
+protected def canaryRight : GSLT :=
   GSLT.stepFree (Bool)
+
+open Mettapedia.GSLT.GSLT (canaryLeft canaryRight)
 
 /-- A component rewrite remains a rewrite inside a mixed document and under
 both document contexts. -/

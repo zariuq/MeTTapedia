@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainPrograms
+-- `decide` on admission rows evaluates `List.Forall₂` through its Batteries decidability instance.
+import all Batteries.Data.List.Basic
 
 /-!
 # Checked activation boundaries for independently typed call chains
@@ -15,6 +19,8 @@ shown-range elision. The boundary-local fallback is an explicit realization;
 it is not a claim that the native machine currently retains this boundary
 when its preflight or dynamic checks refuse a call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundation
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundation
 
 /-!
 # Admission of the selected carrier foundation
@@ -7,6 +9,9 @@ The selected foundation is a specialization of the generic sparse
 carrier-object calculus. Its validity therefore follows from that generic
 construction rather than a duplicate row-by-row validator proof.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalSchedule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Provenance
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalSchedule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Provenance
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroComposition
 
 /-!
 # Logical hypothesis use inferred from actual occurrence selections
@@ -16,6 +18,9 @@ It does not generalize beyond permitted solutions or certify an unchecked
 installation. These dependency sets express logical assumption use; they do
 not replace the occurrence engine's resource accounting.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

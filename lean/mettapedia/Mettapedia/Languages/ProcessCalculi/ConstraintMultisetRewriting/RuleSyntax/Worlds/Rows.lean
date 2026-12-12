@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Rows that arrive in what a world sees: a positive firing does not read them
@@ -18,6 +20,8 @@ The control for positivity is `Worlds.Controls.shared_row_blocks`: an absence ch
 row is shared and is refused after. So with located rows that checks read, a positive firing is
 switched off by no row that arrives, and a firing with an absence check can be.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

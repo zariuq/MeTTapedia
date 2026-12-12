@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
-import Mettapedia.Logic.HOL.OrderedPositionProofControls
+module
+
+public import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
+public import Mettapedia.Logic.HOL.OrderedPositionProofControls
 
 /-!
 # Shared-position witnesses and independent existential queries
@@ -9,6 +11,9 @@ has a retained existential proof, but their two position requirements cannot
 be conjoined under one slot. The natural model independently refutes that
 conjunction and therefore prevents existential witness identification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

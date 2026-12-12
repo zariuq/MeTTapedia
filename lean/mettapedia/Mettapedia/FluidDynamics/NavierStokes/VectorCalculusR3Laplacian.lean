@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
 
 /-!
 # Vector Calculus R3: Laplacian
 
 Concrete Laplacian identities for linear and heat-shear velocity fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.GSLT.InferenceControl
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.InferenceControl
 
 /-!
 # Semantics-preserving guidance reductions
@@ -22,6 +24,9 @@ The results are deliberately representation-independent:
 None of these results authorizes an inference step.  They refine only the
 controller that chooses among already-live occurrences.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.GuidanceOptimization
 

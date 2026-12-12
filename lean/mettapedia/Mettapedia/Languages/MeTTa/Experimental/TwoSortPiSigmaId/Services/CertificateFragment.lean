@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.ElaboratedCoreBase
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+module
+
+public import Mettapedia.Languages.MeTTa.ElaboratedCoreBase
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
 
 /-!
 # Restricted two-sort certificate fragment
@@ -18,6 +20,9 @@ classifier:
 This is intentionally small and closed. It is not a general theorem-proving
 syntax yet.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services
 

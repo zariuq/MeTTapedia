@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.StopAtObservation
+module
+
+public import Mettapedia.GSLT.Core.StopAtObservation
 
 /-! # When making observed states terminal is conservative
 
@@ -6,6 +8,9 @@ Preserving every one-step move and preserving every reachable endpoint are
 different requirements. For an identity-on-terms inclusion, the equivalent
 local conditions differ exactly on self-loops at observed states.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.StopAtObservation
 

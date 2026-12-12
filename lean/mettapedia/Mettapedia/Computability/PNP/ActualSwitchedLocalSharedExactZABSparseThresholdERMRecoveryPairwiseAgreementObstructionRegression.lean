@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPairwiseAgreementObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPayloadObstructionRegression
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPairwiseAgreementObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPayloadObstructionRegression
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -47,7 +51,7 @@ theorem fin5ProbeActualSwitchedLocalInterfaceActualSparseRecoveryPayload_agreeme
     fin5ProbeActualSwitchedLocalInterfaceActualSparseRecoveryPayload,
     fin5ProbeFamilyActualSparseRecoveryPayload]
 
-private noncomputable def fin5ProbeActualSparseRecoveryPayloadThreeQuarters : ℝ≥0∞ :=
+noncomputable def fin5ProbeActualSparseRecoveryPayloadThreeQuarters : ℝ≥0∞ :=
   (3 : ℝ≥0∞) / 4
 
 private theorem fin5ProbeActualSparseRecoveryPayloadThreeQuarters_lt_one :

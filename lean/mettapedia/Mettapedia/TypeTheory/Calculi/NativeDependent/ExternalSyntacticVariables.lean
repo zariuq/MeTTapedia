@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticTelescopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticTelescopes
 
 /-!
 # Source telescope variables retain authored positions
@@ -8,6 +10,8 @@ generated variable classes at their original positions. Weakening preserves
 the position and its dependent annotation. This connects model component
 checking to the authored source substitution arrays.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

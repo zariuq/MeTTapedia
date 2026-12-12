@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ControlledHOLProofSearch
-import Mettapedia.Logic.HOL.BoundedLogicalSearch
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ControlledHOLProofSearch
+public import Mettapedia.Logic.HOL.BoundedLogicalSearch
 
 /-!
 # Bounded higher-order search as an evidence-producing inference provider
@@ -13,6 +15,9 @@ This atomic provider model retains the internal search-event receipt on the
 same controlled expansion. It is not a microstep model of a C prover or a
 claim that arbitrary ATP certificates have already been reconstructed.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Logic

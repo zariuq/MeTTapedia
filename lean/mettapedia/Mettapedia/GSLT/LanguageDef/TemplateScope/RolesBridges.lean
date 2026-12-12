@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesCollection
-import Mettapedia.Languages.MeTTa.PeTTa.ScopeContract
-import Mettapedia.Languages.MeTTa.HE.ScopeContract
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesCollection
+public import Mettapedia.Languages.MeTTa.PeTTa.ScopeContract
+public import Mettapedia.Languages.MeTTa.HE.ScopeContract
 
 /-!
 # Binding by role: bridges and divergences
@@ -53,6 +55,9 @@ import Mettapedia.Languages.MeTTa.HE.ScopeContract
   metavariables that occur and nothing else) is the rule-level form of
   `ann_congr`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Roles.Bridges
 

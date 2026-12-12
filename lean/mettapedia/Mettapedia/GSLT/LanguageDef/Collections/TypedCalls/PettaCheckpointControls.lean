@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointReturn
-import Mettapedia.Logic.LP.TotalUnificationStructural
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
-import Mettapedia.Tools.KernelReducibleCopies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointReturn
+public import Mettapedia.Logic.LP.TotalUnificationStructural
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
+public import Mettapedia.Tools.KernelReducibleCopies
 
 /-! # Full named-call controls for result checking and retained resumption -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

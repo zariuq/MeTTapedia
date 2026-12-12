@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DestinationPassingRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.DestinationPassingRefinement
 
 /-!
 # Controls for destination passing
@@ -47,6 +49,8 @@ theorems are about and evaluated through this equality.
   hypothesis of `outputFirst_terminates` holds, so the run is not moded
   (`prim_counterexample_not_moded`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

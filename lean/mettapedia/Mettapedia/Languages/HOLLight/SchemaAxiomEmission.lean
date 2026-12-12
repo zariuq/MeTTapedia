@@ -1,10 +1,12 @@
-import Mettapedia.Languages.HOLLight.InferenceCompiler
-import Mettapedia.Computability.CommonArenaDispatch
-import Mettapedia.Computability.FiniteWordClassifier
-import Mettapedia.Computability.WordTemplateMachine
-import Mettapedia.Computability.FramedWordMapping
-import Mettapedia.Computability.FramedWordDecoding
-import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceCompiler
+public import Mettapedia.Computability.CommonArenaDispatch
+public import Mettapedia.Computability.FiniteWordClassifier
+public import Mettapedia.Computability.WordTemplateMachine
+public import Mettapedia.Computability.FramedWordMapping
+public import Mettapedia.Computability.FramedWordDecoding
+public import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
 
 /-!
 # Executed generation of the fixed authored HOL axiom prefix
@@ -23,6 +25,9 @@ This stage specializes one fixed calculus. Its finite program contains the
 complete authored and generated payloads. It does not establish a compiler
 which interprets arbitrary calculus specifications supplied at run time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

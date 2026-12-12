@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReader
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReader
 
 /-! Reading a finite certificate and independently printing its constructed
 Core term recovers the input. Rejection remains rejection, without evaluating
 the retained source proof to manufacture output text. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

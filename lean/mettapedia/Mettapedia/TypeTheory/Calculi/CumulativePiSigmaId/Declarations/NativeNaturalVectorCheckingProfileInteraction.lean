@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorCheckingProfiles
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorCheckingProfiles
 
 /-!
 # Interaction evidence for the natural-intensional checking profile
@@ -14,6 +16,9 @@ exact enabled-row function.  It does not infer interaction evidence from
 feature union, prove total normalization, or extend the result to the full
 raw vector profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,33 @@
-import Mettapedia.Machines.ICSourceCalls
-import Mettapedia.Computability.NaturalWordMachine
+module
+
+public import Mettapedia.Machines.ICSourceCalls
+public import Mettapedia.Computability.NaturalWordMachine
+
+public meta import Mettapedia.Machines.ICSourceCalls
+import all Mettapedia.Machines.ICSourceCalls
+public meta import Mettapedia.Computability.NaturalWordMachine
+import all Mettapedia.Computability.NaturalWordMachine
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Dependent calls to one fixed conditional interpreter
@@ -58,7 +86,7 @@ local instance (source : ConditionalSourceMachine.Presentation codec algorithm) 
     Inhabited ((ConditionalSourceMachine.machine source).Γ (ConditionalSourceMachine.machine source).k₁) :=
   inferInstanceAs (Inhabited Γ')
 
-def machine (source : ConditionalSourceMachine.Presentation codec algorithm) : FinTM2 :=
+@[expose] def machine (source : ConditionalSourceMachine.Presentation codec algorithm) : FinTM2 :=
   ICSourceCalls.machine (ConditionalSourceMachine.machine source) (Equiv.refl Γ')
 
 attribute [local implicit_reducible] machine
@@ -193,3 +221,5 @@ theorem dense_overhead_bound (descriptive feature original residual rebuilt : Bi
   omega
 
 end Mettapedia.Machines.ICConditionalCalls
+
+end

@@ -1,7 +1,9 @@
-import Mathlib.Computability.Partrec
-import Mathlib.Data.Bool.Basic
-import Mettapedia.Computability.HutterComputability
-import Mettapedia.Computability.KolmogorovComplexity.Basic
+module
+
+public import Mathlib.Computability.Partrec
+public import Mathlib.Data.Bool.Basic
+public import Mettapedia.Computability.HutterComputability
+public import Mettapedia.Computability.KolmogorovComplexity.Basic
 
 /-!
 # (Non)computability of Kolmogorov complexity (Hutter 2005, Theorem 2.13)
@@ -19,6 +21,8 @@ Proof idea (standard, via incompressible strings):
    (up to an additive constant), giving `K(x) ≤ n + c`.
 3. Incompressibility gives `K(x) ≥ 2^n - 1`, contradiction for `n = c + 2`.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.DependentFibre
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.DependentFibre
 
 /-!
 # Solver outcomes at the typed publication boundary
@@ -9,6 +11,9 @@ outcomes. Only a solved residual earns a principal application. Stuck and
 budget outcomes retain their certified update, including all residual
 solutions. They are not interpreted as absent answers or admitted firings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

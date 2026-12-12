@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.ElaboratedCoreBase
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CertificateFragment
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
-import Mettapedia.Languages.MeTTa.RuntimeExec
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.RuntimeFrontier
+module
+
+public import Mettapedia.Languages.MeTTa.ElaboratedCoreBase
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CertificateFragment
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
+public import Mettapedia.Languages.MeTTa.RuntimeExec
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.RuntimeFrontier
 
 /-!
 # Elaborated MeTTa-Core
@@ -24,6 +26,9 @@ core: it has a ground type and formation marker, not cumulative universes.
 The classification does not establish adequacy of a runtime or select the
 calculus as a language foundation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.ElaboratedCore
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TheorySimulation
-import Mettapedia.UniversalAlgebra.EquationSystemInterpretation
-import Mettapedia.UniversalAlgebra.SemanticService.Simulation
+module
+
+public import Mettapedia.Logic.TheorySimulation
+public import Mettapedia.UniversalAlgebra.EquationSystemInterpretation
+public import Mettapedia.UniversalAlgebra.SemanticService.Simulation
 
 /-!
 # Algebraic interpretations as SemanticService semantic translations
@@ -13,6 +15,9 @@ an exact translation of the concrete replay-certificate representation.
 Formerly `Mettapedia.UniversalAlgebra.NIK.Interpretation`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.UniversalAlgebra.NIK`; it is now `Mettapedia.UniversalAlgebra.SemanticService`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

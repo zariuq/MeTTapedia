@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.Catamorphisms
+module
+
+public import Mettapedia.Logic.HostingStyles.Catamorphisms
 
 /-!
 # Universal hosts: top degrees of the hosting preorder
@@ -38,6 +40,8 @@ between the images (`HostsExhaustively`).
   (`native_hostsExhaustively`).  No single host object is involved: the
   construction is generic over the category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

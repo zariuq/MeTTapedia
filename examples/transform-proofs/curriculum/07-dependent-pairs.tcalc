@@ -1,0 +1,2 @@
+; Supply the witness; the property is checked with n replaced by that witness.
+(prove four-witness (sigma n Nat (= (+ n n) 4)) (witness 2))

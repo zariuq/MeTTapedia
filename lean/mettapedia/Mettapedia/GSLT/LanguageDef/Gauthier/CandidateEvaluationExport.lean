@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.FrozenCandidates49
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.FrozenCandidates49
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierCandidateEvaluationExport
 
@@ -6,13 +11,13 @@ open Mettapedia.GSLT.LanguageDef.GauthierE2
 open Mettapedia.GSLT.LanguageDef.GauthierSkeleton
 open Mettapedia.GSLT.LanguageDef.GauthierFrozenCandidates49
 
-private def evaluationFuel : Nat := 4096
+def evaluationFuel : Nat := 4096
 
-private def renderActual : Option Int → String
+def renderActual : Option Int → String
   | none => "none"
   | some value => toString value
 
-private def renderPosition (target : AdjudicationTarget) (position : Nat) : String :=
+def renderPosition (target : AdjudicationTarget) (position : Nat) : String :=
   let index := target.spec.index position
   let expected := target.spec.value index
   let actual := term evaluationFuel orgMemoSignature target.candidate.program (Int.ofNat position)
@@ -26,7 +31,7 @@ private def renderPosition (target : AdjudicationTarget) (position : Nat) : Stri
     , if position < target.publishedTermCount then "published" else "generated"
     ]
 
-private def exportTarget (target : AdjudicationTarget) : IO Unit := do
+def exportTarget (target : AdjudicationTarget) : IO Unit := do
   for position in List.range (max (target.publishedTermCount + 10) 140) do
     IO.println (renderPosition target position)
 

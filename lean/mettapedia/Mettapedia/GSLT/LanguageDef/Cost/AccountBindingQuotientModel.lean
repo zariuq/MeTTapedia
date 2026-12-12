@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingQuotientSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingQuotientSubstitution
 
 /-!
 # Binding operators on relative account classes
@@ -8,6 +10,9 @@ The operation/substitution law compares the raw full environment beneath
 each binder with the actual lift in the quotient substitution clone.
 Accounts remain local to their supplied expression positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramRuns
 
 /-!
 # No infinite value administration in the compiled program
@@ -9,6 +11,9 @@ step and lowers its potential. Its only additional outgoing step is the
 actual finish clause, whose done endpoint admits no further program rewrite.
 Thus the containing program adds no infinite administrative value episode.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +30,7 @@ theorem compiled_accessible {dev : Definitions.Development} (built : Compiled de
       Acc (fun after before => ProgramBinders.Rewrites built.rules.get before after) cursor.view := by
     intro bound
     induction bound using Nat.strong_induction_on with
-    | h bound smaller =>
+    | ind bound smaller =>
         intro cursor atBound before
         refine .intro cursor.view ?_
         intro next edge

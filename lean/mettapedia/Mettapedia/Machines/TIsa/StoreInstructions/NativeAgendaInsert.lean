@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
 
 /-!
 # One fetched insertion into a private agenda extension
@@ -10,6 +12,9 @@ derives the new record address from the length, writes the
 three words, and then updates the provisional root. The live
 length in metadata remains unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

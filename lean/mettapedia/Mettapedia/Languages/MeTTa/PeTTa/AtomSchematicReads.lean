@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AtomFreshNamespaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericProtocol
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomFreshNamespaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericProtocol
 
 /-!
 # Constructed Atom openings for direct and held schematic reads
@@ -10,6 +12,8 @@ including open ordinary rows, retained equations and captured arguments.
 The datum's private variables do not become caller variables merely because
 the schema is stored. Matching and admission remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,9 +46,9 @@ theorem direct_fresh (selected : R) (output : O) :
   let ordinary : RuleSyntax.State (Terms Atom) O := ⟨PUnit.unit, knowledge, present, label⟩
   let source := (mixed ordinary rows closures).scope
   let firing := direct ordinary rows closures selected output
-  let datumMember : OneMember atomAction Atom (Set.univ : Program (Terms Atom)) :=
-    ⟨RowUse.scopeRule (closures selected), Set.mem_univ _, opening (bound ordinary rows closures) 1,
-      ⟨[], [], []⟩, []⟩
+  let datumMember : OneMember atomAction Atom (Program.ofSet Set.univ : Program (Terms Atom)) :=
+    ⟨RowUse.scopeRule (closures selected), Program.ofSetOccurrence (Set.mem_univ _),
+      opening (bound ordinary rows closures) 1, ⟨[], [], []⟩, []⟩
   let family := [(0, firing.scopeMember), (1, datumMember)]
   have distinct : (family.map Prod.fst).Nodup := by
     change ([0, 1] : List Nat).Nodup
@@ -61,7 +65,7 @@ theorem direct_fresh (selected : R) (output : O) :
     simp [firing, direct, HeldReadGenericFirings.direct, Firing.scopeBag, Firing.scopeMember,
       Firing.uses, Firing.takenUses, Firing.readUses, RowUse.scopeMember, datumMember, family]
   change (⟨PUnit.unit, firing.scopeBag.members⟩ :
-    Bag Atom E (Set.univ : Program (Terms Atom)) PUnit.unit).Fresh X source
+    Bag Atom E (Program.ofSet Set.univ : Program (Terms Atom)) PUnit.unit).Fresh X source
   rw [members]
   exact fresh
 

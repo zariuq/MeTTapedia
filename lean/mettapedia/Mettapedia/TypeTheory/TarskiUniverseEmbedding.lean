@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
-import Mettapedia.TypeTheory.UniverseClosureProfiles
+module
+
+public import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
+public import Mettapedia.TypeTheory.UniverseClosureProfiles
 
 /-!
 # Cross-level universe coding in a Tarski family
@@ -14,6 +16,8 @@ cannot interpret two consecutive universe-formation steps within its fixed
 two levels. This is a boundary of that semantic model, not a proposed ceiling
 on a dependent calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

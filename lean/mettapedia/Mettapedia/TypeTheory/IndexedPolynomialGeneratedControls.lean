@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalAlgebraRepresentation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalAlgebraRepresentation
 
 /-!
 # Generation, constructor faithfulness and empty-fibre controls
@@ -7,6 +9,8 @@ A collapsed natural algebra is generated but fails no-confusion. A
 recursive-only algebra has an injective constructor but no generated values.
 The material natural comparison preserves and reflects actual natural values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

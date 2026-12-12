@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicBatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundEveryOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MaximalOneExtension
-import Mathlib.Data.List.Permutation
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicBatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundEveryOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MaximalOneExtension
+public import Mathlib.Data.List.Permutation
 
 /-!
 # One snapshot is not a round
@@ -12,6 +14,9 @@ symbolic firing evaluator, inspecting the state produced by preceding
 firings. Admission at the entry snapshot alone cannot justify this:
 one member can make a value another member required to be absent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,13 +33,13 @@ open SymbolicFiring (World act)
 variable {signature : LPSignature} {O : Type} [DecidableEq O]
   {program : RuleSyntax.Program (Terms (Term signature))}
 
-private abbrev Action (signature : LPSignature) := FirstOrder.action signature
+abbrev Action (signature : LPSignature) := FirstOrder.action signature
 abbrev Member (signature : LPSignature) (O : Type) (program : RuleSyntax.Program (Terms (Term signature))) :=
   OneMember (Action signature) O program
 
-private abbrev bag (members : List (Member signature O program)) := bagOf (Action signature) members
+abbrev bag (members : List (Member signature O program)) := bagOf (Action signature) members
 
-private def selectedAt {before : World signature O} {member : Member signature O program}
+def selectedAt {before : World signature O} {member : Member signature O program}
     {available : List (Member signature O program)} (inside : member ∈ available)
     (fits : (bag available).Fits (act signature) before)
     (enabled : Enabled (fun _ : O => ()) before.present ((bag available).selection.commit (T := Unit))) :
@@ -46,14 +51,14 @@ private def selectedAt {before : World signature O} {member : Member signature O
       fits.2.2.2 member inside⟩,
     Bag.enabled_member (m := member) enabled inside⟩
 
-private abbrev selected {before : World signature O} {member : Member signature O program}
+abbrev selected {before : World signature O} {member : Member signature O program}
     {rest : List (Member signature O program)}
     (fits : (bag (member :: rest)).Fits (act signature) before)
     (enabled : Enabled (fun _ : O => ()) before.present ((bag (member :: rest)).selection.commit (T := Unit))) :
     SymbolicFiring.Selection (program := program) before :=
   selectedAt List.mem_cons_self fits enabled
 
-private theorem tail_fits {before : World signature O} {member : Member signature O program}
+theorem tail_fits {before : World signature O} {member : Member signature O program}
     {rest : List (Member signature O program)}
     (fits : (bag (member :: rest)).Fits (act signature) before)
     (enabled : Enabled (fun _ : O => ()) before.present ((bag (member :: rest)).selection.commit (T := Unit))) :
@@ -229,7 +234,7 @@ end Examples
 end Partitions
 
 omit [DecidableEq signature.vars] [DecidableEq signature.constants] [DecidableEq signature.functionSymbols] in
-private theorem fits_after (source : World signature O) (done remaining : List (Member signature O program))
+theorem fits_after (source : World signature O) (done remaining : List (Member signature O program))
     (fits : (bag (done ++ remaining)).Fits (act signature) source)
     (enabled : Enabled (fun _ : O => ()) source.present ((bag (done ++ remaining)).selection.commit (T := Unit))) :
     (bag remaining).Fits (act signature) (stateAfter (Action signature) source done) ∧
@@ -263,7 +268,7 @@ private theorem suffix_of_fires (source : World signature O) (done rest : List (
   | nil => exact legal
   | cons first tail ih => exact ih (first.firing.result (act signature) source) legal.2
 
-private def prefixOK (source : World signature O) {members : List (Member signature O program)}
+def prefixOK (source : World signature O) {members : List (Member signature O program)}
     (own : (bag members).AdmitsOwn (act signature) source)
     (p : { part // part ∈ prefixParts members }) : Bool :=
   let current := stateAfter (Action signature) source p.val.1
@@ -340,7 +345,7 @@ theorem prefixesOK_exact (source : World signature O) (members : List (Member si
       exact prefixParts_sound p.property
     exact (suffix_of_fires source p.val.1 _ (round.2 _ order).1).1
 
-private def equationCheck : Check (Term signature) → Bool
+def equationCheck : Check (Term signature) → Bool
   | .equal .. => true
   | _ => false
 
@@ -349,7 +354,7 @@ private theorem equationCheck_exact (c : Check (Term signature)) :
     equationCheck c = true ↔ ∃ l r, c = Check.equal l r := by
   cases c <;> simp [equationCheck]
 
-private def positiveRule (rule : RuleSyntax.Rule (Terms (Term signature))) : Bool :=
+def positiveRule (rule : RuleSyntax.Rule (Terms (Term signature))) : Bool :=
   rule.body.checks.all equationCheck && rule.collect.isEmpty
 
 omit [DecidableEq signature.vars] [DecidableEq signature.constants] [DecidableEq signature.functionSymbols] in

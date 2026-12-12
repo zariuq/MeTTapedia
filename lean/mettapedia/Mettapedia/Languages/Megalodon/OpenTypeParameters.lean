@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.SourceTypeParameters
+module
+
+public import Mettapedia.Languages.Megalodon.SourceTypeParameters
 
 /-!
 # Simultaneous source specialization with open type arguments
@@ -9,6 +11,8 @@ then substitute into an argument inserted earlier. Simultaneous substitution
 and reversal into nested binders avoid that capture. No closed-argument
 restriction or fixed number of type parameters is imposed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

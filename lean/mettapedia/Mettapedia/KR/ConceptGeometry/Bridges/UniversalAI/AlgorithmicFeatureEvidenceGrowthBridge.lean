@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceBridge
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.OpenEndedAlgorithmicConceptFormationBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceBridge
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.OpenEndedAlgorithmicConceptFormationBridge
 
 /-!
 # Growing finite evidence for algorithmic feature concepts
@@ -21,6 +23,8 @@ The final control makes the last point nonvacuous: the premise occurs at both
 stages, the early stage has perfect finite strength, and the later stage adds
 one source that refutes the provisional implication.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 

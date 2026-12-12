@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.ReflectiveOracles.FixedPoints
+module
+
+public import Mettapedia.UniversalAI.ReflectiveOracles.FixedPoints
 
 /-!
 # Reflective oracles: worked systems
@@ -27,6 +29,8 @@ Five small query systems, each solved completely.
   is not reflective for it, although it answers `1` only when the probability
   exceeds the threshold (`never_one_not_reflective`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

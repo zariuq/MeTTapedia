@@ -1,6 +1,8 @@
-import Init.Omega
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Card
+module
+
+public import Init.Omega
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # P vs NP crux: invariant soft scores have zero signed signal
@@ -14,6 +16,8 @@ with the target under involution-symmetric weights.  So no downstream nonlinear
 use of such a score can create signal unless some genuinely non-invariant mass
 is present.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

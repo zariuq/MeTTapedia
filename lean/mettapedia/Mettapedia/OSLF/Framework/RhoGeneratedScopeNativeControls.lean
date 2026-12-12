@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeInventory
-import Mettapedia.OSLF.Syntax.BindingConstructorPredicatePresheaf
+module
+
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeInventory
+public import Mettapedia.OSLF.Syntax.BindingConstructorPredicatePresheaf
 
 /-!
 # A varying native scope and its complete future certificate
@@ -15,6 +17,9 @@ all quotient-clone contexts. Null is excluded by the independent inventory
 invariant. No runtime execution or scope decision procedure is inferred from
 these native calculations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

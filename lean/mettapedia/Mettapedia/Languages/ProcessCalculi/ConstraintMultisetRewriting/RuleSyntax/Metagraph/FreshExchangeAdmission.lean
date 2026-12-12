@@ -1,12 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshOpeningAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
-import Mettapedia.Logic.LP.TotalUnificationStructural
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshOpeningAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
+public import Mettapedia.Logic.LP.TotalUnificationStructural
 
 /-! # Check the sufficient guarded exchange region on actual receipts
 For the first-order term model every test of the regional replay diamond
 is finite. Moving an occurrence through a guard is checked against all
 joint solutions, not only syntactic inequality of the two written terms.
 This decides that region, not independence of all possible programs. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeAdmission
 open Mettapedia.Logic.LP
 open JointFirings

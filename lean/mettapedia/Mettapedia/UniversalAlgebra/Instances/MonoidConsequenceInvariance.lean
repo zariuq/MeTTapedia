@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAlgebra.Instances.MonoidConservativeExtension
-import Mettapedia.UniversalAlgebra.SemanticService.ConsequenceInvariance
-import Mettapedia.UniversalAlgebra.SemanticService.Simulation
+module
+
+public import Mettapedia.UniversalAlgebra.Instances.MonoidConservativeExtension
+public import Mettapedia.UniversalAlgebra.SemanticService.ConsequenceInvariance
+public import Mettapedia.UniversalAlgebra.SemanticService.Simulation
 
 /-!
 # Monoid controls for consequence and authority invariance
@@ -13,6 +15,9 @@ different numbers of equation occurrences.
 The extension identifying two distinct variables is the negative control: it
 does not preserve generated consequence or accepted claims.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.HidingFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.HidingFirstOrder
 
 /-!
 # Controls for hiding
@@ -15,6 +17,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   hidden store has a solution with `h = 7`, which the original refuses. Knowledge, after hiding, does
   not only grow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

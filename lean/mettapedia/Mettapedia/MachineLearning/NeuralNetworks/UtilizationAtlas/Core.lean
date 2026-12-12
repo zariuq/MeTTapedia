@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.Regime
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.Regime
 
 /-!
 # Concrete outcome semantics for the utilization atlas
@@ -17,6 +19,8 @@ here is a finite deterministic trace with real-valued losses and natural-number
 resource accounting; later files instantiate it with linear, quadratic,
 linear-Gaussian, and finite-mixture models.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

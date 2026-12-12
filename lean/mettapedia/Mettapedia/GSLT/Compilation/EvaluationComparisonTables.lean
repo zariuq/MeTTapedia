@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationComparison
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationComparison
 
 /-! # The tables installed by a comparison question
 
@@ -7,6 +9,9 @@ row order selects the body. The rank travels with the row and is consulted
 later when two *different* heads compete. Membership tests on just a prefix
 of a row lose both the relation and the position of its final body.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationComparison.Tables
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -94,7 +99,7 @@ theorem firstRow_result (tab : String) (key : List Pattern) (n) (len : key.lengt
         simpa [firstRow,table,same,ok,miss,List.findSome?_cons] using ih
     · simpa [firstRow,table,same] using ih
 
-private def describe (r : RewriteRule) := (table? r).map fun (h,t) =>
+def describe (r : RewriteRule) := (table? r).map fun (h,t) =>
   LookupRule.mk h t (match r.left with | .apply _ xs => xs.length | _ => 0)
 
 def declarations (source : LanguageDef) := source.rewrites.filterMap describe

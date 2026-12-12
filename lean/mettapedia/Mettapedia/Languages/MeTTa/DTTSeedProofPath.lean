@@ -1,10 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypedEval
-import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.NatDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.RecursorDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.InductiveDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypedEval
+public import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.NatDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.RecursorDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.InductiveDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
+import all Init.Prelude
 
 /-!
 # DTT Seed Proof Path
@@ -20,6 +23,9 @@ A tiny, executable proof path for the he-prime DTT tranche:
 This file is intentionally small. It records the first reusable proof shape for
 the typed-example corpus without claiming an end-to-end CeTTa runtime theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.DTTSeedProofPath
 

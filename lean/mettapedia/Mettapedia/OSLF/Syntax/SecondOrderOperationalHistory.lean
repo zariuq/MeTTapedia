@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalEventObject
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelHistory
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalEventObject
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelHistory
 
 /-!
 # Authored event histories over equation-class contexts
@@ -10,6 +12,9 @@ states and each individual firing, preserving the empty history and ordered
 composition. This is the history structure associated with the same
 operational presheaf that supplies the Chapter 7 event graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

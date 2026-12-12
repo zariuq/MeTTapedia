@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualComprehensionSyntax
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextualControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualComprehensionSyntax
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextualControls
 
 /-!
 # Typed annotation comparison and binder-action controls
@@ -11,6 +13,9 @@ remains a different code until retyping is applied. A nonidentity projection
 under a fresh binder retains both the new variable and the older variable
 shift, detecting omission of the lift.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationFrames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModulo
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationFrames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModulo
 
 /-!
 # Rows modulo the knowledge over a category of frames
@@ -28,6 +30,8 @@ holes are equal, the state holding the first hole and the state holding the seco
 the knowledge (`held_holes_modulo`) and by no row isomorphism (`held_holes_not_rowIso`): an
 isomorphism of frames that fixes the public hole cannot carry it to the other hole.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

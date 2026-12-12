@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
 
 /-!
 # Soundness of all generated relative closed judgments
@@ -13,6 +15,8 @@ local formation, arrow and equation rule from independently supplied primitive
 header/equation realization. Equalizer uniqueness uses the actual evaluated
 equalizer and its monic inclusion; no semantic soundness field is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

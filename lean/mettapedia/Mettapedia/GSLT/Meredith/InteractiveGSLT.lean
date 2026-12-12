@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.GSLT.Dynamics.PathIntegral
-import Mettapedia.GSLT.Synthesis.MainConservation
-import Mettapedia.GSLT.Dynamics.WeightCost
-import Mettapedia.GSLT.Meredith.RhoExample
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.GSLT.Dynamics.PathIntegral
+public import Mettapedia.GSLT.Synthesis.MainConservation
+public import Mettapedia.GSLT.Dynamics.WeightCost
+public import Mettapedia.GSLT.Meredith.RhoExample
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Tactic
 
 /-!
 # Interaction-Cut Presentations
@@ -23,6 +25,8 @@ interactive GSLTs:
 The wrapping / cost endofunctor layer belongs on top of this presentation once
 cost-accounted terms themselves are formalized in Lean.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith
 
@@ -380,7 +384,7 @@ inductive RhoDirectTerm where
   | par (items : List RhoDirectTerm)
   | stack (tokens : RhoDirectStack)
 
-private def rhoSignatureOfList : List Pattern → RhoSignature
+def rhoSignatureOfList : List Pattern → RhoSignature
   | [] => 0
   | p :: rest => ({p} : RhoSignature) + rhoSignatureOfList rest
 
@@ -399,7 +403,7 @@ def RhoDirectSignature.toPublicPattern : RhoDirectSignature → Pattern
   | .atom p => .apply "rho:cost:sig-atom" [p]
   | .mul left right => .apply "rho:cost:sig-mul" [left.toPublicPattern, right.toPublicPattern]
 
-private def RhoDirectSignature.ofPatternList : List Pattern → RhoDirectSignature
+def RhoDirectSignature.ofPatternList : List Pattern → RhoDirectSignature
   | [] => .unit
   | [p] => .atom p
   | p :: rest => .mul (.atom p) (ofPatternList rest)
@@ -883,7 +887,7 @@ theorem RhoDirectCutWitness_ofAccountedStep_spent_ledger
       RhoDirectStack_toLedger_depth_eq_temporalLength]
     simp
 
-private def rhoSignatureToSpentSyntaxList : List Pattern → Pattern
+def rhoSignatureToSpentSyntaxList : List Pattern → Pattern
   | [] => .apply "rho:cost:stack-empty" []
   | [p] => .apply "rho:cost:sig-atom" [p]
   | p :: rest => .apply "rho:cost:sig-mul" [.apply "rho:cost:sig-atom" [p], rhoSignatureToSpentSyntaxList rest]
@@ -1297,16 +1301,16 @@ theorem rhoIntrinsicCommSignature_mem_width_one
   · change (1 : Nat) = 1
     rfl
 
-private def rhoContact (p q : Pattern) : Pattern :=
+def rhoContact (p q : Pattern) : Pattern :=
   .collection .hashBag [p, q] none
 
-private def rhoIntroP (chan body : Pattern) : Pattern :=
+def rhoIntroP (chan body : Pattern) : Pattern :=
   .apply "PInput" [chan, .lambda none body]
 
-private def rhoIntroE (chan payload : Pattern) : Pattern :=
+def rhoIntroE (chan payload : Pattern) : Pattern :=
   .apply "POutput" [chan, payload]
 
-private def rhoNil : Pattern :=
+def rhoNil : Pattern :=
   .apply "PZero" []
 
 /-- The ρ-calculus interaction-cut presentation:

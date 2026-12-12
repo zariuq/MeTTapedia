@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingOperationalDiagram
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.OperationalDiagram
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenEquations
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingOperationalDiagram
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.OperationalDiagram
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenEquations
 
 /-!
 # Actual target event trees for every open source occurrence
@@ -12,6 +14,8 @@ the independently defined parallel and scope descent trees. The endpoint
 comparisons use the existing opening and structural laws, rather than an
 assumed compiler simulation or equality of constructors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

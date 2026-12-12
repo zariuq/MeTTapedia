@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ArbitraryGraphReverseRecursion
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ErrorStateReparameterization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ArbitraryGraphReverseRecursion
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ErrorStateReparameterization
 
 /-!
 # Finite ranked-DAG tensor substitution
@@ -16,6 +18,8 @@ both coordinate inverse laws, exact energy transport, critical-point
 correspondence, and detached local-credit transport without a scalar
 surrogate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

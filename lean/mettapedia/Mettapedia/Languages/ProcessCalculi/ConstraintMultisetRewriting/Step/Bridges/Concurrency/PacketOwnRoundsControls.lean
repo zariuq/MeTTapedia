@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketOwnRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRoundsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketOwnRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRoundsControls
 
 /-!
 # Actual symbolic schema families exercise the own-bag comparison
@@ -11,6 +13,9 @@ actual joint own bag. The positive bag yields actual native runs in every
 order, with exact event count and selections.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Concurrency.PacketOwnRounds.Controls
@@ -21,7 +26,7 @@ open RuleSyntax RuleSyntax.JointFirings
 open NativeResidualExample (tiny)
 open NativePacketRoundsControls (members state reader_shapes)
 
-private abbrev action := NativePacketStep.packetAction (S := tiny) (O := Nat) (Γ := []) (sort := ())
+abbrev action := NativePacketStep.packetAction (S := tiny) (O := Nat) (Γ := []) (sort := ())
 
 theorem generative_own_bag :
     (bagOf action (NativePacketRounds.memberList (members false))).AdmitsOwn

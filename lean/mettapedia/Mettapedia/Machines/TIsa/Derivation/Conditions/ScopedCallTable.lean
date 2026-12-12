@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.VariantMatching
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
+module
+
+public import Mettapedia.Logic.LP.VariantMatching
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
 
 /-!
 # Scoped variant keys for computed conditions
@@ -9,6 +11,9 @@ on the whole open argument and result batch. Scope, the function, and ground ter
 rigid, including name constants. Freshening a cached *open answer* is a separate operation;
 the finite answer table's ground rows need no such freshening.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

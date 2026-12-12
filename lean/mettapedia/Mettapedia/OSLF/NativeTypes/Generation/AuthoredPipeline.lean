@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeCubeProfile
-import Mettapedia.OSLF.NativeTypes.Certificates.DeferredSeededSearch
-import Mettapedia.OSLF.NativeTypes.Generation.BindingNativeSearch
-import Mettapedia.OSLF.NativeTypes.Generation.ConstructorOrigins
-import Mettapedia.OSLF.NativeTypes.Generation.NativeStructuralTypes
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalContinuation
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeKindSearch
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalAdmission
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingTreeAdmission
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeCubeProfile
+public import Mettapedia.OSLF.NativeTypes.Certificates.DeferredSeededSearch
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingNativeSearch
+public import Mettapedia.OSLF.NativeTypes.Generation.ConstructorOrigins
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeStructuralTypes
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalContinuation
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeKindSearch
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalAdmission
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingTreeAdmission
 
 /-!
 # Authored execution and cube-enriched native judgments
@@ -17,6 +19,9 @@ result types. The common finite checker and fair search consume this enriched
 signature; the operational scheduler retains its independently checked scoped
 semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualPredicateModel
-import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateModel
+public import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
 
 /-!
 # External carrier lifts of complete local predicate models
@@ -11,6 +13,9 @@ and refinement witnesses retain their original readouts. All local
 equations are transported from the supplied model. This changes external
 carrier sizes and introduces no internal universe or extra data choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

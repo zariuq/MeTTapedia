@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerGrounding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerGrounding
 
 /-!
 # Canonical native children of the actual scanner jobs
@@ -9,6 +11,9 @@ Normality of the complete child list is exactly the native constructor's
 child-normality condition. Prefix laws describe partial completion of that
 same list; they do not execute the scanner or supply a normality oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,9 +53,7 @@ theorem child_of_job {n : Nat} (term : Tower.Tm n) (job : Job)
     ∃ selected : Child, child term job.2 = some selected := by
   cases term <;>
     simp only [kind, childJobs, List.mem_cons, List.not_mem_nil, or_false] at inside
-  all_goals first
-    | contradiction
-    | rcases inside with rfl | rfl | rfl <;> exact ⟨_, rfl⟩
+  all_goals rcases inside with rfl | rfl | rfl <;> exact ⟨_, rfl⟩
 
 theorem child_of_job_encoded {n : Nat} (term : Tower.Tm n) (job : Job)
     (inside : job ∈ childJobs (kind term)) :

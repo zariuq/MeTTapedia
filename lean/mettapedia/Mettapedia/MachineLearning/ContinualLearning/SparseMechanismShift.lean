@@ -1,4 +1,6 @@
-import Mathlib.Probability.Independence.Basic
+module
+
+public import Mathlib.Probability.Independence.Basic
 
 /-!
 # Sparse mechanism shifts: finite-pair identification rates
@@ -26,6 +28,8 @@ theorem: applying it to the Mechanism Shift Score still requires the source's
 faithfulness, shared-mechanism, independent-causal-mechanism, and
 pseudo-causal-sufficiency assumptions to establish the per-pair failure bound.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

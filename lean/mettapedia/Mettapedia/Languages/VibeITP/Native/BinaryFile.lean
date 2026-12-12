@@ -1,4 +1,7 @@
-import Mettapedia.Languages.VibeITP.Native.BinaryInstruction
+module
+
+public import Mettapedia.Languages.VibeITP.Native.BinaryInstruction
+import all Batteries.Data.Except
 
 /-!
 # Complete byte-stream correspondence
@@ -8,6 +11,9 @@ the end of a file. The recursion bound is the number of input bytes, justified
 by consumption of an opcode on every iteration; it is not a guest limit.
 Malformed input returns one failure for the whole file.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

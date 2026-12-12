@@ -1,4 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.IdentityEnergy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.IdentityEnergy
+
+@[expose] public section
 
 namespace Mettapedia
 namespace FluidDynamics

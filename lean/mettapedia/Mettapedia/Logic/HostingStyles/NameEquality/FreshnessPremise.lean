@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.WeakEvaluators
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Language
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.WeakEvaluators
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Language
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.OSLF.MeTTaIL.Engine
+
+@[expose] public section
 
 /-!
 # The test of two names as a premise
@@ -76,7 +81,7 @@ open Mettapedia.Logic.HostingStyles.AuthoredEvaluators
   (AnswersByStoredRules AnswersRunBy runEvaluator matching_answersByStoredRules
     runEvaluator_contracting_respectsStatics)
 
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName)
 
 /-! ## The premise holds exactly when the names differ -/
 
@@ -554,3 +559,5 @@ theorem answersWithTest_not_weak : ¬ AnswersByStoredRules answersWithTest := by
 #print axioms answersWithTest_not_weak
 
 end Mettapedia.Logic.HostingStyles.NameEquality
+
+end

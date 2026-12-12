@@ -11,8 +11,13 @@ Main exports:
   decodeRuntimeAtom_eq_of_equivalent,
   CanonicalRuntimeReading.decodeRuntimeAtom
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalRuntimeReading
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguExecutableOpenFactor
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalRuntimeReading
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguExecutableOpenFactor
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRuntimeDecode
 
@@ -842,7 +847,7 @@ theorem unifyResolution_exists_of_runtime_mgu
 
 /-! ## Anti-vacuity at the three reserved encodings -/
 
-private def identityVariable (name : String) : LogicVar := .source name
+def identityVariable (name : String) : LogicVar := .source name
 
 /-- Runtime boolean normalization is real: the decoder does not preserve the
 literal executable spelling. -/

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedFree
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitutionModel
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedFree
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitutionModel
 
 /-!
 # Rule-local trees with substitution-closed event variables
@@ -10,6 +12,9 @@ leaves retain their origin and ordinary-variable substitution arrow. This
 joins the rule-local constructor family with the substitution-closed event
 interface without adding assignments to unrelated rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

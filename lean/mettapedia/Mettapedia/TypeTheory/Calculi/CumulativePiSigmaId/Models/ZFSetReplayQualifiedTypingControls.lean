@@ -1,8 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayResultQualification
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayResultQualification
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedComputation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Prelude
 
 /-!
 # Computed higher-order values with qualified result formations
@@ -13,6 +17,9 @@ both projections, reflexivity and a type value. Checking and formation
 qualification are tested separately. An accepted reflexivity certificate
 with a computed endpoint remains outside this qualification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,12 +36,12 @@ open ZFSetInterpretation
 open ZFSetTraceUniverseInterpretation (interpretHead)
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayUniverseModel
 
-private abbrev u0 : Tower.Head := .sort Tower.zero
-private abbrev u1 : Tower.Head := .sort (.succ Tower.zero)
-private abbrev u2 : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev u3 : Tower.Head := .sort (.succ (.succ (.succ Tower.zero)))
-private abbrev functionLevel : Tower.Head := .sort (.max (.succ Tower.zero) (.succ Tower.zero))
-private abbrev compoundLevel : Tower.Head := .sort
+abbrev u0 : Tower.Head := .sort Tower.zero
+abbrev u1 : Tower.Head := .sort (.succ Tower.zero)
+abbrev u2 : Tower.Head := .sort (.succ (.succ Tower.zero))
+abbrev u3 : Tower.Head := .sort (.succ (.succ (.succ Tower.zero)))
+abbrev functionLevel : Tower.Head := .sort (.max (.succ Tower.zero) (.succ Tower.zero))
+abbrev compoundLevel : Tower.Head := .sort
   (.max (.max (.succ Tower.zero) (.succ Tower.zero))
     (.max (.succ Tower.zero) (.succ Tower.zero)))
 
@@ -72,16 +79,16 @@ def identityFormation : Code Tower.Head NoConversion 0 :=
   .idForm functionLevel functionFormation identityCode identityCode
 def reflexivityCode : Code Tower.Head NoConversion 0 := .reflIntro functionType identityCode
 
-private abbrev typeComputationLevel : Tower.Head :=
+abbrev typeComputationLevel : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
 def computedType : Tower.Tm 0 := .app identity (.head u0)
 def computedTypeCode : Code Tower.Head NoConversion 0 :=
   .appElim (.head u1) (.head u1)
     (.lamIntro typeComputationLevel (.piForm u2 u2 .headType .headType) .var) .headType
 
-private abbrev lowerConsumerLevel : Tower.Head := .sort
+abbrev lowerConsumerLevel : Tower.Head := .sort
   (.max (.succ (.succ Tower.zero)) (.max (.succ Tower.zero) (.succ Tower.zero)))
-private abbrev upperConsumerLevel : Tower.Head := .sort
+abbrev upperConsumerLevel : Tower.Head := .sort
   (.max (.succ (.succ (.succ Tower.zero))) (.max (.succ Tower.zero) (.succ Tower.zero)))
 
 /-- The retained domain of the unused outer parameter differs between the
@@ -141,7 +148,7 @@ theorem computed_type_checked_and_qualified :
 function space of the selected type, not a fixed second-component type. -/
 def dependentPairType : Tower.Tm 0 :=
   .sigma (.head u1) (.pi (.var 0) (.var 1))
-private abbrev dependentPairLevel : Tower.Head := .sort
+abbrev dependentPairLevel : Tower.Head := .sort
   (.max (.succ (.succ Tower.zero)) (.max (.succ Tower.zero) (.succ Tower.zero)))
 def dependentPairFormation : Code Tower.Head NoConversion 0 :=
   .sigmaForm u2 functionLevel .headType (.piForm u1 u1 .var .var)

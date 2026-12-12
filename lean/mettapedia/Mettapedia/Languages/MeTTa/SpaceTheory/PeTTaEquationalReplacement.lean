@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
-import Mettapedia.Languages.MeTTa.SpaceTheory.EquationalLookupProtection
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EquationalLookupProtection
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
 
 /-!
 # Snapshot replacement for an equation-aware PeTTa call
@@ -10,6 +12,9 @@ heads that can be its representatives. No older answer, store or
 continuation is installed. The fixed and live entry programs produce
 the same sequence of alternatives and leave all later steps live.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

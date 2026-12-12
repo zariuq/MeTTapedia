@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordWordIteration
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordWordIteration
 
 /-! Preservation and reflection of iterator failure and ordered publication. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

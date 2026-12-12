@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.RepairEvidence
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.BipartitePortfolio
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.RepairEvidence
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.BipartitePortfolio
 
 /-!
 # Target-guided, corpus-wide, and hybrid search
@@ -10,6 +12,9 @@ coverage.  This statement must not be confused with a finite-budget allocation
 claim: splitting a fixed budget can be strictly worse than the best single
 arm.  Complementarity, not standalone yield alone, determines portfolio value.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Tables
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Firings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Tables
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Firings
 
 /-!
 # Tables of rows with unknowns: one row former per function, and range restriction
@@ -25,6 +27,9 @@ condition.
   rule (`Schematic.fires_beside`) hold for the table reads. The converse fails for an unknown that only
   an argument mentions (`Evaluation.argumentOnly`): the table read enumerates the table there.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

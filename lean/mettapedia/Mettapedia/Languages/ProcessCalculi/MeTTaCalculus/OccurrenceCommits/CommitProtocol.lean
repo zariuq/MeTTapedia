@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
 
 /-!
 # The commit protocol a runtime implements, and why it refines the atomic semantics
@@ -89,6 +91,8 @@ and its claims, expiries and effects each fire one commit of the occurrence stor
   exact; keeps need no lock because a kept occurrence can only disappear through a commit that takes
   it, and that commit must hold its claim.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

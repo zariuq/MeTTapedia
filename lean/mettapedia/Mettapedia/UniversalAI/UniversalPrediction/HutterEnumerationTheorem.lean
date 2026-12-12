@@ -1,5 +1,7 @@
-import Mathlib.Computability.PartrecCode
-import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumeration
+module
+
+public import Mathlib.Computability.PartrecCode
+public import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumeration
 
 /-!
 # Levin/Hutter Enumeration Theorem (Lower-Semicomputable Prefix Measures)
@@ -21,6 +23,8 @@ we do **not** yet prove a full representation theorem by monotone machines or pr
 The code `c` is a concrete computational witness for the dyadic approximation, which is the
 effective content required by `LowerSemicomputable`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

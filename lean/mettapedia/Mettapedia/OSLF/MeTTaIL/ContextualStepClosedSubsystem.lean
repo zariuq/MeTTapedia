@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Closed operation subsystems of contextual rule execution
@@ -8,6 +10,9 @@ has exactly the same results after disjoint operation rules are added. This
 is a result about the actual recursive interpreter, including output order
 and multiplicity, not an assumed equivalence of services.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ContextualStep
 

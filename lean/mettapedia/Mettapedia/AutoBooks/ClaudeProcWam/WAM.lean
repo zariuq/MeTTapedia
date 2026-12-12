@@ -56,13 +56,17 @@ Verification-focused:
 4. **Completeness**: Coverage of all WAM instruction effects
 -/
 
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Basic
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Heap
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Instructions
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Machine
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Unification
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Semantics
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Compiler
+module
+
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Basic
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Heap
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Instructions
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Machine
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Unification
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Semantics
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Compiler
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.WAM
 

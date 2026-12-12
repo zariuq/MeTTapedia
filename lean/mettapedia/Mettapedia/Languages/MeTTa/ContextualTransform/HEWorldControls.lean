@@ -1,10 +1,12 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEReturnAndSpaces
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
-import Mettapedia.Languages.MeTTa.HE.EquationFrontierExtension
-import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
-import Mettapedia.Languages.MeTTa.HE.ContextualUnificationFrame
-import Mettapedia.Languages.MeTTa.HE.DeliveredArgumentPackets
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEReturnAndSpaces
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+public import Mettapedia.Languages.MeTTa.HE.EquationFrontierExtension
+public import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
+public import Mettapedia.Languages.MeTTa.HE.ContextualUnificationFrame
+public import Mettapedia.Languages.MeTTa.HE.DeliveredArgumentPackets
 
 /-!
 # Stateful source controls with named stores
@@ -15,6 +17,9 @@ to the independent HE source judgments; it receives no evaluator continuation.
 The controls distinguish source sequencing from rollback and space labels from
 their host representations. They are not conformance proofs for CeTTa natives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -204,16 +209,17 @@ open Spec.Eval.Steps
 open Spec.Match.Merge Spec.Bindings.ScopeObservation Spec.Type.RuntimeRefinement
 open Spec.Type Spec.Type.Presentation Spec.Type.Presentation.BindingTheory HEReturnAndSpaces
 open Mettapedia.Machines.OrderedProtocol.Completion (SuccessPriorityRel)
+open Spec.Match.SolutionTheory (HEAssignmentsNonVariable)
 
 def quote (value : Atom) : Atom := .expression [.symbol "quote", value]
 def unquote (value : Atom) : Atom := .expression [.symbol "unquote", quote value]
 
-private def form (release : Bool) : Atom → Atom := if release then unquote else quote
-private def rhs (release : Bool) (key : String := "atom") : Atom :=
+def form (release : Bool) : Atom → Atom := if release then unquote else quote
+def rhs (release : Bool) (key : String := "atom") : Atom :=
   if release then .var key else Atom.notReducible
-private def row (release : Bool) : Atom := .expression [.symbol "=", form release (.var "atom"), rhs release]
+def row (release : Bool) : Atom := .expression [.symbol "=", form release (.var "atom"), rhs release]
 
-private def signature (release : Bool) : Atom :=
+def signature (release : Bool) : Atom :=
   let demand := if release then Atom.undefinedType else Atom.atomType
   .expression [.symbol ":", .symbol (if release then "unquote" else "quote"),
     .expression [.symbol "->", demand, demand]]
@@ -222,7 +228,7 @@ private def signature (release : Bool) : Atom :=
 existing world host, not an evaluator for quotation. -/
 def libraryWorld : World := fun _ => [signature false, row false, signature true, row true]
 
-private def assignment (value : Atom) (key : String := "atom") : Bindings := Bindings.empty.assign key value
+def assignment (value : Atom) (key : String := "atom") : Bindings := Bindings.empty.assign key value
 
 private def opened (release : Bool) (value : Atom) (key : String := "atom")
     (before : Bindings := Bindings.empty) : EquationWork :=
@@ -293,9 +299,10 @@ private theorem matches_rule (release : Bool) (value : Atom) (key : String)
   · exact quoted
   · exact unary_match "unquote" quoted loopFree
 
-private theorem merge_logical (value : Atom) (frame : Frame) (key : String)
+private theorem merge_he (value : Atom) (frame : Frame) (key : String)
+    (shape : HEAssignmentsNonVariable frame.bindings) (nonvar : isVariableB value = false)
     (fresh : key ∉ specBindingVars frame.bindings) (absent : key ∉ TypeSubst.typeVars value) :
-    LogicalMergeRel (assignment value key) frame.bindings (frame.bindings.assign key value) := by
+    HEMergeRel (assignment value key) frame.bindings (frame.bindings.assign key value) := by
   have unbound : frame.bindings.lookup key = none := by
     apply List.lookup_eq_none_iff.mpr
     intro entry member
@@ -305,12 +312,16 @@ private theorem merge_logical (value : Atom) (frame : Frame) (key : String)
   have appended : frame.bindings.assign key value =
       ⟨frame.bindings.assignments ++ [(key, value)], frame.bindings.equalities⟩ := by
     simp [Bindings.assign, Bindings.isBound, unbound]
-  refine ⟨BindingSourceAgreement.of_recordPerm ?_,
-    (frame.certified.fresh_assignment key value fresh absent).satisfiable⟩
+  refine ⟨⟨BindingSourceAgreement.of_recordPerm ?_,
+    (frame.certified.fresh_assignment key value fresh absent).satisfiable⟩, shape.assign nonvar⟩
   rw [appended]
   exact ⟨List.perm_append_comm, .refl _⟩
 
+private theorem empty_shape : HEAssignmentsNonVariable Bindings.empty :=
+  fun _ _ stored => by simp [Bindings.empty] at stored
+
 private theorem hits (release : Bool) (live : List Atom) (value : Atom) (frame : Frame) (key : String)
+    (shape : HEAssignmentsNonVariable frame.bindings)
     (nonvar : isVariableB value = false) (absent : ¬AtomOccurs value key)
     (fresh : ¬QueryVisibleName live (form release value) frame.bindings key)
     (freshFrame : key ∉ specBindingVars frame.bindings) :
@@ -318,7 +329,8 @@ private theorem hits (release : Bool) (live : List Atom) (value : Atom) (frame :
       (row release) [opened release value key frame.bindings] :=
   .hit _ _ _ _ _ _ _ (fresh_rule release live (form release value) frame.bindings key fresh)
     (matches_rule release value key nonvar absent)
-    (merge_logical value frame key freshFrame (fun member => absent ((atomOccurs_iff_mem_typeVars _ _).mpr member)))
+    (merge_he value frame key shape nonvar freshFrame
+      (fun member => absent ((atomOccurs_iff_mem_typeVars _ _).mpr member)))
 
 private theorem misses (release : Bool) (live : List Atom) (value : Atom) (position : Nat)
     (before : Bindings) (key : String)
@@ -353,14 +365,14 @@ private theorem declaration_irrelevant (release : Bool) (left right : Atom) :
 /-- The prepared call selects exactly the physical authored row, including the matched
 payload binding. The other quotation operation is not an alternative. -/
 private theorem scoped_frontier (release : Bool) (label : Bool) (live : List Atom) (value : Atom)
-    (frame : Frame) (key : String)
+    (frame : Frame) (key : String) (shape : HEAssignmentsNonVariable frame.bindings)
     (nonvar : isVariableB value = false) (absent : ¬AtomOccurs value key)
     (fresh : ¬QueryVisibleName live (form release value) frame.bindings key)
     (freshFrame : key ∉ specBindingVars frame.bindings) :
     EquationFrontierRel (environment.view libraryWorld label) live (form release value)
       frame.bindings [opened release value key frame.bindings] := by
   let work := opened release value key frame.bindings
-  have hit := hits release live value frame key nonvar absent fresh freshFrame
+  have hit := hits release live value frame key shape nonvar absent fresh freshFrame
   have miss := fun position => misses release live value position frame.bindings key fresh
   cases release
   · apply EquationFrontierRel.completed (blocks := [[], [work], [], []])
@@ -375,10 +387,10 @@ private theorem frontier (release : Bool) (label : Bool) (live : List Atom) (val
     (saved : ∀ atom ∈ live, ∀ name, ¬AtomOccurs atom name) :
     EquationFrontierRel (environment.view libraryWorld label) live (form release value)
       Bindings.empty [opened release value] :=
-  scoped_frontier release label live value Frame.empty "atom" nonvar (closed "atom")
+  scoped_frontier release label live value Frame.empty "atom" empty_shape nonvar (closed "atom")
     (visible_none closed saved "atom") (by simp [Frame.empty, specBindingVars, Bindings.empty])
 
-private def matchedFrame (value : Atom) (fresh : "atom" ∉ TypeSubst.typeVars value) : Frame :=
+def matchedFrame (value : Atom) (fresh : "atom" ∉ TypeSubst.typeVars value) : Frame :=
   ⟨assignment value, [("atom", Entry.Value.ofAtom value)], by
     simpa [assignment, Bindings.assign, Bindings.empty, Bindings.isBound, Bindings.lookup,
       Entry.Value.eraseEnvironment, Entry.Value.erase_ofAtom]
@@ -722,13 +734,14 @@ private theorem read_open_quote :
     Entry.Value.substitute, Entry.Value.resolve, Entry.Value.rebuildStatus, Policy.unmarked]
 
 private theorem scoped_quote (label : Bool) (live : List Atom) (frame : Frame) (key : String) (value : Atom)
+    (shape : HEAssignmentsNonVariable frame.bindings)
     (nonvariable : isVariableB value = false) (absent : ¬AtomOccurs value key)
     (fresh : ¬QueryVisibleName (Atom.atomType :: live) (quote value) frame.bindings key)
     (freshFrame : key ∉ specBindingVars frame.bindings) :
     ∃ reached : Frame, reached.bindings = frame.bindings.assign key value ∧
       CallRel environment label libraryWorld live [] (Entry.Value.ofAtom (quote value)) Atom.atomType
         frame [(Entry.Value.ofAtom (quote value), reached)] libraryWorld := by
-  have front := scoped_frontier false label (Atom.atomType :: live) value frame key nonvariable absent
+  have front := scoped_frontier false label (Atom.atomType :: live) value frame key shape nonvariable absent
     (by simpa [form] using fresh) freshFrame
   apply marker_equation_call (work := opened false value key frame.bindings)
   · simpa [Entry.Value.erase_ofAtom, form] using not_error false value
@@ -740,7 +753,7 @@ private theorem scoped_quote_call (label : Bool) :
     ∃ reached : Frame, reached.bindings = quoteCaller.bindings.assign "quote#local" callerPair ∧
       CallRel environment label libraryWorld [] [] (Entry.Value.ofAtom (quote callerPair)) Atom.atomType
         quoteCaller [(Entry.Value.ofAtom (quote callerPair), reached)] libraryWorld :=
-  scoped_quote label [] quoteCaller "quote#local" callerPair rfl
+  scoped_quote label [] quoteCaller "quote#local" callerPair (empty_shape.assign rfl) rfl
     (by simp [atomOccurs_iff_mem_typeVars, callerPair, TypeSubst.typeVars, TypeSubst.typeVarsList])
     (by simp [QueryVisibleName, atomOccurs_iff_mem_typeVars, quote, callerPair,
       TypeSubst.typeVars, TypeSubst.typeVarsList, quoteCaller, matchedFrame, assignment, Bindings.assign,
@@ -765,11 +778,11 @@ theorem raw_quote_binder_rejected :
     simp [quote, TypeSubst.typeVars, TypeSubst.typeVarsList]
   exact fresh "atom" (Or.inl occurs) (same.symm ▸ visible)
 
-private def libraryName (release : Bool) : String := if release then "unquote" else "quote"
-private def demandName (release : Bool) : String := if release then "%Undefined%" else "Atom"
-private def argumentDemand (release : Bool) : Atom := .symbol (demandName release)
+def libraryName (release : Bool) : String := if release then "unquote" else "quote"
+def demandName (release : Bool) : String := if release then "%Undefined%" else "Atom"
+def argumentDemand (release : Bool) : Atom := .symbol (demandName release)
 
-private def librarySignature (release : Bool) : SelectedTypePolicy :=
+def librarySignature (release : Bool) : SelectedTypePolicy :=
   ⟨.expression [.symbol "->", argumentDemand release, argumentDemand release],
     [argumentDemand release], argumentDemand release, rfl⟩
 
@@ -966,6 +979,7 @@ theorem open_quote_retains_frame (label : Bool) :
 runs the ordinary return boundary in the reached frame. The caller may already carry
 bindings introduced by evaluating the argument. -/
 private theorem scoped_release (label : Bool) (live : List Atom) (before : Frame) (key : String) (value : Atom)
+    (shape : HEAssignmentsNonVariable before.bindings)
     (closed : ∀ name, ¬AtomOccurs value name) (nonvar : isVariableB value = false)
     (fresh : key ∉ specBindingVars before.bindings)
     (localKey : key ∉ TypeSubst.typeVars (Entry.Value.ofAtom value).erase)
@@ -987,7 +1001,8 @@ private theorem scoped_release (label : Bool) (live : List Atom) (before : Frame
   have selected : EquationFrontierRel (environment.view libraryWorld label)
       (Atom.undefinedType :: live) call.erase before.bindings [work] := by
     simpa [call, Entry.Value.erase_ofAtom, form, work] using scoped_frontier true label
-      (Atom.undefinedType :: live) value before key nonvar (closed key) (by simpa [form] using scopeFresh) fresh
+      (Atom.undefinedType :: live) value before key shape nonvar (closed key) (by simpa [form] using scopeFresh)
+      fresh
   have binds : Entry.Value.UnifyRel Policy.unmarked.rebuilding before.environment payload (.var key)
       next.environment := by
     apply assignFresh_unifies
@@ -1039,7 +1054,8 @@ theorem open_unquote_executes (label : Bool) :
   let operand := Entry.Value.ofAtom (quote contextQuery)
   let live := [Atom.symbol "unquote", Atom.undefinedType]
   obtain ⟨inner, innerBindings, quotedCall⟩ :=
-    scoped_quote label live releaseCaller "quote#local" contextQuery rfl (contextQuery_closed _)
+    scoped_quote label live releaseCaller "quote#local" contextQuery (empty_shape.assign rfl) rfl
+      (contextQuery_closed _)
       (by simp [QueryVisibleName, atomOccurs_iff_mem_typeVars, live, quote, contextQuery, TypeSubst.typeVars,
         TypeSubst.typeVarsList, releaseCaller, matchedFrame, assignment, Bindings.assign, Bindings.empty,
         Bindings.isBound, Bindings.lookup, Atom.atomType, Atom.undefinedType])
@@ -1082,7 +1098,11 @@ theorem open_unquote_executes (label : Bool) :
     rw [Entry.Value.erase_ofAtom]
     decide
   let next := assignFresh .unmarked inner "release#local" (Entry.Value.ofAtom contextQuery) fresh localKey
-  have released := scoped_release label [] inner "release#local" contextQuery contextQuery_closed rfl fresh localKey
+  have innerShape : HEAssignmentsNonVariable inner.bindings := by
+    rw [innerBindings]
+    exact (empty_shape.assign rfl).assign rfl
+  have released := scoped_release label [] inner "release#local" contextQuery innerShape contextQuery_closed rfl
+    fresh localKey
     (by rw [innerBindings]
         simp [QueryVisibleName, atomOccurs_iff_mem_typeVars, quote, unquote, contextQuery, TypeSubst.typeVars,
           TypeSubst.typeVarsList, releaseCaller, matchedFrame, assignment, Bindings.assign, Bindings.empty,
@@ -1175,7 +1195,7 @@ def demandPut : Entry.Value := command "put" (.symbol "written-by-demand")
 def demandWritten (label : Bool) : World :=
   Function.update libraryWorld label (libraryWorld label ++ [.symbol "written-by-demand"])
 
-private def unitReply : Entry.Value := .expression .active []
+def unitReply : Entry.Value := .expression .active []
 
 private theorem evaluate_unit {before : World} (label : Bool) (live : List Atom) (scope : List String)
     (frame : Frame) :
@@ -1316,7 +1336,7 @@ def letTemplate : Entry.Value := command "take" (.var "picked")
 
 def letPrepared : Entry.Value := .expression .active [.symbol "let", .var "picked", unitReply, letTemplate]
 
-private def letSignature : SelectedTypePolicy :=
+def letSignature : SelectedTypePolicy :=
   ⟨CollectionStdlibSource.letType, _, _, CollectionStdlibSource.let_declared_arguments⟩
 
 private def unifySignature : SelectedTypePolicy :=
@@ -1372,13 +1392,13 @@ theorem authored_let_prepares_from_reached_world (label : Bool) (live : List Ato
 
 private def letLocal (name : String) : String := "let#" ++ name
 
-private def letCaptured : Entry.Value := command "take" (.var "let#pattern")
-private def letInstruction : Entry.Value :=
+def letCaptured : Entry.Value := command "take" (.var "let#pattern")
+def letInstruction : Entry.Value :=
   .expression .active [.symbol "unify", unitReply, .var "let#pattern", letCaptured, .symbol "Empty"]
 
-private def letAliasEnv : Entry.Value.Environment := [("picked", .var "let#pattern")]
-private def letDataEnv : Entry.Value.Environment := ("let#atom", unitReply) :: letAliasEnv
-private def letRuleEnv : Entry.Value.Environment := ("let#template", letCaptured) :: letDataEnv
+def letAliasEnv : Entry.Value.Environment := [("picked", .var "let#pattern")]
+def letDataEnv : Entry.Value.Environment := ("let#atom", unitReply) :: letAliasEnv
+def letRuleEnv : Entry.Value.Environment := ("let#template", letCaptured) :: letDataEnv
 
 private theorem let_capture_trace :
     Entry.Value.UnifyRel Policy.unmarked.rebuilding Frame.empty.environment letPrepared
@@ -1624,7 +1644,7 @@ private theorem bound_template_executes (label : Bool) (frame : Frame) (environm
       (by simp [command, native, Entry.Value.erase, Atom.notReducible])
       (by simp [command, native, Entry.Value.erase, IsEmptyOrErrorRel, IsErrorRel, Atom.empty]) taken)
 
-private def letOperands : List Entry.Value := [.var "picked", letOperand, letTemplate]
+def letOperands : List Entry.Value := [.var "picked", letOperand, letTemplate]
 def letInput : Entry.Value := .expression .active (.symbol "let" :: letOperands)
 
 open RecursiveTasks.Contextual (WorldConfiguration Control Continuation)
@@ -1634,10 +1654,10 @@ open RecursiveExecution.Contextual.Stateful (function_complete local_steps_lift)
 def letEntry (label : Bool) : WorldConfiguration Bool World :=
   ⟨letWorld, label, .work (.atom [] [] letInput Atom.undefinedType Frame.empty), [], []⟩
 
-private def letRemaining : RecursiveTasks.Contextual.Task :=
+def letRemaining : RecursiveTasks.Contextual.Task :=
   .invocations [] [] Atom.undefinedType letSignature (.symbol "let") letOperands []
 
-private def letSaved : List Continuation :=
+def letSaved : List Continuation :=
   [.calls [] [] Atom.undefinedType, .append letRemaining, .publish letInput.erase]
 
 /-- The prepared application is returning to its saved call site. There
@@ -2009,20 +2029,20 @@ def operator : Atom := .symbol "size-atom"
 def size (argument : Atom) : Atom := .expression [operator, argument]
 def counted (n : Nat) : Entry.Value := .grounded (.int n)
 
-private def numberType : Atom := .symbol "Number"
+def numberType : Atom := .symbol "Number"
 
-private def signature : SelectedTypePolicy :=
+def signature : SelectedTypePolicy :=
   ⟨.expression [.symbol "->", Atom.expressionType, numberType], [Atom.expressionType], numberType, rfl⟩
 
-private def declaration : Atom := .expression [.symbol ":", operator, signature.functionType]
+def declaration : Atom := .expression [.symbol ":", operator, signature.functionType]
 
-private def dispatch : Spec.Eval.GroundedDispatch where
+def dispatch : Spec.Eval.GroundedDispatch where
   executable head := head = operator
   outcome := fun _ _ _ => False
   valueProvenance := fun _ _ => .completed
   bindingMode := fun _ _ => .raw
 
-private def report (items : List Atom) : GroundedResult Entry.Value :=
+def report (items : List Atom) : GroundedResult Entry.Value :=
   .ok [(counted items.length, Bindings.empty)]
 
 /-- The registered size primitive inspects the children of its prepared
@@ -2199,28 +2219,28 @@ open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-- Concrete native model-store operations at the execution-entry boundary. No
 source answer is supplied to the driver as an opaque input. -/
-private def initialWorld : World :=
+def initialWorld : World :=
   fun label => if label then [failure (.symbol "first")] else [.symbol "outside"]
 
-private def writtenWorld : World :=
+def writtenWorld : World :=
   Function.update initialWorld true [failure (.symbol "first"), .symbol "inserted"]
 
-private def writeSilently : Task :=
+def writeSilently : Task :=
   .minimal [] [] none (command "silent-put" (.symbol "inserted")) Frame.empty
 
-private def inspect : Task :=
+def inspect : Task :=
   .minimal [] [] none (command "read" (.symbol "ignored")) Frame.empty
 
-private def lateWrite : Task :=
+def lateWrite : Task :=
   .minimal [] [] none (command "put" (.symbol "too-late")) Frame.empty
 
-private def request (world : World) (task : Task) : WorldConfiguration Bool World :=
+def request (world : World) (task : Task) : WorldConfiguration Bool World :=
   ⟨world, true, .work task, [], []⟩
 
-private def badRow : Result := (Entry.Value.ofAtom (failure (.symbol "first")), Frame.empty)
-private def laterRow : Result := (.symbol "inserted", Frame.empty)
-private def batch : List Result := [badRow, laterRow]
-private def midBatch : WorldConfiguration Bool World :=
+def badRow : Result := (Entry.Value.ofAtom (failure (.symbol "first")), Frame.empty)
+def laterRow : Result := (.symbol "inserted", Frame.empty)
+def batch : List Result := [badRow, laterRow]
+def midBatch : WorldConfiguration Bool World :=
   ⟨writtenWorld, true, .returning [laterRow], [], [badRow]⟩
 
 private theorem silent_source :

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Datalog.Syntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsExec
+module
+
+public import Mettapedia.Languages.Datalog.Syntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsExec
 
 /-!
 # Datalog atom matching is the `match` reference on encoded facts
@@ -22,6 +24,8 @@ arguments:
 
 Anonymous arguments are excluded; Datalog reads each one as a fresh variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,7 +99,7 @@ noncomputable def decodeValue (a : Atom) : Option Mettapedia.Languages.Datalog.V
 theorem decode_encode (v : Mettapedia.Languages.Datalog.Value) : decodeValue (encValue v) = some v := by
   classical
   unfold decodeValue
-  rw [dif_pos ⟨v, rfl⟩]
+  rw [dite_eq_left ⟨v, rfl⟩]
   exact congrArg some (encValue_injective (Classical.choose_spec (⟨v, rfl⟩ : ∃ w, encValue w = encValue v)))
 
 noncomputable def toModel (σ : Subst) : Mettapedia.Languages.Datalog.Assignment := fun name => (σ name).bind decodeValue

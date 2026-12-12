@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Interp
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Interp
 
 /-!
 # Controls for the interpretation
@@ -18,6 +20,8 @@ of Carneiro, Coquand, Frabetti Mathieu, Lennon-Bertrand, Melliès and Weirich,
 *Definitional Inversion, Without Normalisation* (Theorem 2.31), does for
 functions that carry their domain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

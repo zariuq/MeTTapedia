@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.BranchProgress
-import Mathlib.SetTheory.Ordinal.Rank
-import Mathlib.Data.Multiset.DershowitzManna
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.BranchProgress
+public import Mathlib.SetTheory.Ordinal.Rank
+public import Mathlib.Data.Multiset.DershowitzManna
 
 /-!
 # Finite source configurations retain branch termination
@@ -11,6 +13,9 @@ children have equal readings. Dead branches cannot run and contribute no
 live task. The ordinal ranks are proof evidence, not a runtime counter or a
 bound on physical execution cost.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,7 +43,7 @@ theorem branchRank_of_acc {branch : Branch (BinderCore.keys rows) [] () D.Ty}
     (accessible : Acc (Descends rows D supply) branch) :
     branchRank rows D supply branch = accessible.rank := by
   classical
-  rw [branchRank, dif_pos accessible]
+  rw [branchRank, dite_eq_left accessible]
 
 theorem child_rank_lt {before after : Branch (BinderCore.keys rows) [] () D.Ty}
     (accessible : Acc (Descends rows D supply) before) (child : Descends rows D supply after before) :

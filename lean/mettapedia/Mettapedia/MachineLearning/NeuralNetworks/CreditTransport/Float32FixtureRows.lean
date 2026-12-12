@@ -1,7 +1,12 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
 
 /-! A fixture row states a raw binary32 word and its exact rational readout.
 The word and its decode theorem keep the names used by the replay certificate. -/
+
+
+@[expose] public section
 
 open Lean Elab Command
 open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport

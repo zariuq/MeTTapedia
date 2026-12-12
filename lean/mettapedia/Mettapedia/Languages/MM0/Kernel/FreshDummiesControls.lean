@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MM0.Kernel.FreshDummies
+module
+
+public import Mettapedia.Languages.MM0.Kernel.FreshDummies
 
 /-! # Fresh unfolding controls: parameters, dependency support and distinct dummies -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel.FreshDummiesControls
 
-private def target : Context := [.bound 0, .bound 0, .bound 0, .regular 1 {0}, .bound 1]
+def target : Context := [.bound 0, .bound 0, .bound 0, .regular 1 {0}, .bound 1]
 
 theorem distinct_fresh_images_accepted :
     Definition.checkDummies target [.var 0] [0, 0] [1, 2] = true := by decide

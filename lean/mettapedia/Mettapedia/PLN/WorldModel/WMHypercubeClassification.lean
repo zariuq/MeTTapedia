@@ -1,6 +1,8 @@
-import KnuthSkilling.Core.Hypercube
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
+module
+
+public import KnuthSkilling.Core.Hypercube
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
 
 /-!
 # WM Regime Classification via the KS Probability Hypercube
@@ -33,6 +35,8 @@ interfaces fit those choices. The WM calculus instantiates each vertex.
 - WM regimes: `PLNWorldModelGeneric.lean` (additive) + `WorldModelOverlap.lean` (overlap)
 - WM-PLN book, Ch 4 (Evidence Carriers), Ch 18 (Future: Probability Hypercube)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WMHypercubeClassification
 

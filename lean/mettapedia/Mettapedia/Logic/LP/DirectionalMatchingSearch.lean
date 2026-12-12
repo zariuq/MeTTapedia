@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.DirectionalMatchingScope
-import Mettapedia.Data.List.OrderedOccurrenceCursor
+module
+
+public import Mettapedia.Logic.LP.DirectionalMatchingScope
+public import Mettapedia.Data.List.OrderedOccurrenceCursor
 
 /-!
 # Ordered directional joins and their residuals
@@ -13,6 +15,8 @@ with exhaustive enumeration, not with a second spelling of the same algorithm.
 The bounded cursor counts candidate inspections. It is not a model of the C
 machine's finer transition budget or a claim of whole-program C verification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

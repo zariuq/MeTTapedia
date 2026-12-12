@@ -1,10 +1,30 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticAnswers
-import Mettapedia.OSLF.Framework.CongruenceInstanceSteps
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticAnswers
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticAnswers
+public import Mettapedia.OSLF.Framework.CongruenceInstanceSteps
+import all Mettapedia.OSLF.Framework.CongruenceInstanceSteps
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
 /-!
 # The loaded radix-16 arithmetic module satisfies its closure structure
 
@@ -22,6 +42,9 @@ kernel evaluation. Each field of `Rules` instantiates one of them; the two field
 take the member at the digit, and the field for division by a nonzero order takes the rule for `R16Eq` or `R16Gt`.
 Every language authoring these rules is closed under them (`rules_of_authors`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

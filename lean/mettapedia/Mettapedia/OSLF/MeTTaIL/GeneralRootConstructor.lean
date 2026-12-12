@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleMatchingHeads
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleMatchingHeads
 
 /-! Actual scoped root firings preserve an authored constructor head.
 This classifies enabled declarations without assuming that only an
 expected rule family can match the source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

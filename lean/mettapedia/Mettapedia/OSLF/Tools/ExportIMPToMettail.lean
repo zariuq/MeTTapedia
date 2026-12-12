@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.Languages.IMP.LanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.Languages.IMP.LanguageDef
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.MeTTaIL.Export
 open Mettapedia.Languages.IMP.LanguageDef
 
-private def withIMPLogicStub (src : String) : String :=
+def withIMPLogicStub (src : String) : String :=
   if src.endsWith "}" then
     (src.dropEnd 1).toString
       ++ "\n\n    logic {\n"

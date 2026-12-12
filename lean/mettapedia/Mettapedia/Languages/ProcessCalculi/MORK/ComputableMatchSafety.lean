@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 
 /-!
 # Hereditary safety for computable matching
@@ -11,6 +13,9 @@ invariant must pass from an expression to each of its immediate children.
 The result is independent of executable syntax and can be reused for
 capability origin, typing, provenance, and representation invariants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -229,7 +234,7 @@ theorem cmatchInputSpec_compat_substitutionValuesWithin
 
 /-! ## Controls -/
 
-private def forbidsUnsafeSymbol : Atom → Prop
+def forbidsUnsafeSymbol : Atom → Prop
   | .symbol "unsafe" => False
   | .expression children => ∀ child ∈ children, forbidsUnsafeSymbol child
   | _ => True
@@ -255,7 +260,7 @@ theorem nested_match_preserves_hereditary_safety :
     (substitutionValuesWithin_nil forbidsUnsafeSymbol)
     (by simp [forbidsUnsafeSymbol]) matched
 
-private def rootOnlySafe : Atom → Prop
+def rootOnlySafe : Atom → Prop
   | .symbol "unsafe" => False
   | _ => True
 

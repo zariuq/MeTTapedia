@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.IndexedQueryInstances
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+module
+
+public import Mettapedia.GSLT.Compilation.IndexedQueryInstances
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
 
 /-! # Indexed fact reads on the Transform step
 
@@ -9,6 +11,9 @@ different source positions. A single firing makes one edge labelled with
 the complete ordered list of positions. All input and output templates
 share one substitution. The clause itself is independent of the snapshot.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.IndexedFactFirings
 open Mettapedia.Logic.LP (Subst)
@@ -42,11 +47,11 @@ theorem rowList_injective : Function.Injective rowList := by
       obtain ⟨rfl,same⟩ := Expr.app.inj h
       rw [ih same]
 
-private def seedTerm (origin input : Tm) := appTerm (symTerm 50) (appTerm origin input)
-private def factTerm (name : String) (i vs : Tm) := appTerm (symTerm 51) (appTerm (symTerm (labelCode name)) (appTerm i vs))
-private def outTerm (ordinal : Nat) (ids origin target : Tm) :=
+def seedTerm (origin input : Tm) := appTerm (symTerm 50) (appTerm origin input)
+def factTerm (name : String) (i vs : Tm) := appTerm (symTerm 51) (appTerm (symTerm (labelCode name)) (appTerm i vs))
+def outTerm (ordinal : Nat) (ids origin target : Tm) :=
   appTerm (symTerm 52) (appTerm (symTerm ordinal) (appTerm ids (appTerm origin target)))
-private def tupleTerm : List Tm → Tm
+def tupleTerm : List Tm → Tm
   | [] => symTerm 0
   | v::vs => appTerm v (tupleTerm vs)
 

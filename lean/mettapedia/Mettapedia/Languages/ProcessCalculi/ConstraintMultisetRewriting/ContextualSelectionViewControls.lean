@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViews
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViews
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
 
 /-!
 # Repeated physical reads, private instances and shared aliases
@@ -9,6 +11,8 @@ shared variable instead stays linked across both ports. Repeated occurrences
 of a schema variable within one whole row stay linked as well; freshening
 separate holes would accept an invalid mixed instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

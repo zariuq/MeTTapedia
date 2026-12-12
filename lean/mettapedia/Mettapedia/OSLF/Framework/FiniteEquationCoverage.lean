@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.Framework.SuccessorFrontier
-import Mathlib.Logic.Relation
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.OSLF.Framework.SuccessorFrontier
+public import Mathlib.Logic.Relation
 
 /-!
 # Checked finite equation classes and occurrence frontiers
@@ -15,6 +18,8 @@ Equation proof detours justify a representative and do not increment the count
 of primitive occurrences. The modalities below concern outgoing successors,
 not the incoming adjoint OSLF box.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,7 +43,8 @@ def checkWalk [DecidableEq Term] (neighbors : Term → List Term)
 /-- A finite certificate retains equation walks, rather than merely endpoints. -/
 structure Certificate (Term : Type u) where
   walks : List (List Term)
-  deriving Repr
+
+derive_exposed_repr Certificate
 
 /-- The original source and all endpoints witnessed by the certificate. -/
 def Certificate.representatives (certificate : Certificate Term)

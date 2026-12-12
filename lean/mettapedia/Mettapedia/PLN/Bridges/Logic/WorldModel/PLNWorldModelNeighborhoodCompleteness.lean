@@ -1,10 +1,12 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhood
-import Foundation.Modal.Neighborhood.Logic.E
-import Foundation.Modal.Neighborhood.Logic.EMN
-import Foundation.Modal.Neighborhood.Logic.EMT
-import Foundation.Modal.Neighborhood.Logic.ED
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhood
+public import Foundation.Modal.Neighborhood.Logic.E
+public import Foundation.Modal.Neighborhood.Logic.EMN
+public import Foundation.Modal.Neighborhood.Logic.EMT
+public import Foundation.Modal.Neighborhood.Logic.ED
 
 /-!
 # Neighborhood WM Proof-Theoretic Closure (Implication Fragment)
@@ -12,6 +14,8 @@ import Foundation.Modal.Neighborhood.Logic.ED
 This module connects class-indexed neighborhood proof theory (`Sound`/`Complete`)
 to WM singleton/multiset consequence inequalities for implication queries.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhoodCompleteness
 

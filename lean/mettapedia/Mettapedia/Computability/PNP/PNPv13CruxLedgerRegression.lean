@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolReadoutCounterexample
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolPairProduct
-import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolReadoutCounterexample
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolPairProduct
+public import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
 
 /-!
 # Regression checks for the PNP v13 crux ledger
@@ -13,6 +15,8 @@ single-message/readout-constancy theorem for arbitrary satisfying SAT-search
 outputs, and unconditional half-success marginals do not imply product decay
 without a sequential conditional hypothesis.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13CruxLedgerRegression
 

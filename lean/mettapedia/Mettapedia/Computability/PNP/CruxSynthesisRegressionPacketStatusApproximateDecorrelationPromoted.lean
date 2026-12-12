@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxApproximateDecorrelationPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxApproximateDecorrelationPromotedPacket
 
 /-!
 # Regression checks for the approximate-decorrelation promoted PNP crux packet
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxApproximateDecorrelationPromotedPacket
 Approximate-decorrelation promoted-packet status wrappers extracted from the
 historical packet-status regression module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

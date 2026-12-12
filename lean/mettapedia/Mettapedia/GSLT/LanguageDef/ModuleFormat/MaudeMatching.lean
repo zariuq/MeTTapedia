@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSubstitutionEncoding
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSubstitutionEncoding
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
 
 /-! The shared first-order matcher covers source substitution instances,
 including repeated variables. Its returned bindings reconstruct the source
 instance and every right-hand side whose variables occur on the left. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

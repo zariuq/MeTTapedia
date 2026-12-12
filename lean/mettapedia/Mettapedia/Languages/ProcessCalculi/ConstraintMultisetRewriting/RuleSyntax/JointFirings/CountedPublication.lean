@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.CountedPorts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.CountedPorts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderChecks
 
 /-! # Exact first-order publication from counted rows
 The counted source bag and counted target bag are specified independently
@@ -7,6 +9,9 @@ of occurrence choices. This is the after-tells reading: target knowledge
 must be consistent and there must be fresh output identities of each label.
 A set of particular seen identities is not a counted observation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CountedPorts
 open KnowledgeTensorFirstOrder

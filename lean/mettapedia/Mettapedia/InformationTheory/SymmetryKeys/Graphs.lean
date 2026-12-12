@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.SymmetryKeys.TreeCanon
+module
+
+public import Mettapedia.InformationTheory.SymmetryKeys.TreeCanon
 
 /-!
 # The hard class: a set of two-element sets of variables is a graph
@@ -18,6 +20,9 @@ A graph on the variables is written as the term `(E (P $u $v) …)`, one `(P $u 
   vertices, are not isomorphic (one has a triangle), so their terms are in two orbits; a relabeled
   six-cycle is in the orbit of the six-cycle.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.SymmetryKeys
 

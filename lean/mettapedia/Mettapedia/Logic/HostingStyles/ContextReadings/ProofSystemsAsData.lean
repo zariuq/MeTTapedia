@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.ContextReadings.ProbeReadings
+module
+
+public import Mettapedia.Logic.HostingStyles.ContextReadings.ProbeReadings
 
 /-!
 # Proof systems with their derived rules, hosted as data
@@ -32,6 +34,9 @@ reading (`cartesianProbe_hostOf_numberedProofSystem_contexts`).
 The three readings are separated by this one class of sources
 (`numberedProofSystems_separate_readings`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

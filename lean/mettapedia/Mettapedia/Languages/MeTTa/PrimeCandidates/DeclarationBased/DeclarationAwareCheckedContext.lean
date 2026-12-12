@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareStructuralTyping
-import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareStructuralTyping
+public import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
 
 /-!
 # Checked context formation for declaration-aware cumulative-tower candidate
@@ -16,6 +18,9 @@ already represented by the finite presentation.  It maps into the full cumulativ
 `ContextWellFormed` judgment, while unsupported full-calculus derivations stay
 outside this checked fragment rather than being rejected.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -274,16 +279,16 @@ def contextFormationDelta : CalculusLanguageExtension :=
     newJudgments := [{ head := "prime-context-formed", arity := 3 }]
     newRules := [contextNilRule, contextSnocRule] }
 
-private theorem contextFormationDelta_disjoint :
+theorem contextFormationDelta_disjoint :
     contextFormationDelta.disjointFrom Structural.checked.1 = true := by
   decide
 
-private theorem contextFormationDelta_policy :
+theorem contextFormationDelta_policy :
     contextFormationDelta.policyHolds Structural.checked.1
       .newJudgmentsOnly = true := by
   decide
 
-private theorem contextFormationTarget_valid :
+theorem contextFormationTarget_valid :
     (contextFormationDelta.apply Structural.checked.1).isValid = true := by
   have validatedLanguage :
       (contextFormationDelta.apply Structural.checked.1).toLanguageDef.validate =
@@ -353,7 +358,7 @@ def contextFormationExtension : ValidatedCalculusLanguageExtension Structural.ch
 
 /-! ## The retained structural calculus in the heterogeneous meaning -/
 
-private theorem contextEncoding_not_baseShape
+theorem contextEncoding_not_baseShape
     (query : ContextFormationQuery) :
     Structural.checked.1.hasJudgmentShape
         (encodeContextFormationQuery query) = false := by
@@ -365,7 +370,7 @@ private theorem contextEncoding_not_baseShape
     CalculusLanguageDef.hasJudgmentShape, CalculusLanguageDef.lookupJudgment?,
     encodeContextFormationQuery, contextFormedPattern]
 
-private def contextMeaning_of_baseApplication
+def contextMeaning_of_baseApplication
     {ruleInstance : RuleInstance} {premises : List Pattern}
     {conclusion : Pattern}
     (application :
@@ -410,7 +415,7 @@ def towerBaseSemantics :
           (premiseEvidence.map (fun _ evidence => evidence.1)),
         contextMeaning_of_baseApplication application⟩
 
-private def towerMeaningOfContextEvidence
+def towerMeaningOfContextEvidence
     (query : ContextFormationQuery)
     (evidence : StructuralContextFormation query.context query.levels) :
     TowerMeaning (encodeContextFormationQuery query) :=
@@ -422,7 +427,7 @@ private def towerMeaningOfContextEvidence
       subst otherQuery
       exact evidence⟩
 
-private def contextSnocConclusion_reflects
+def contextSnocConclusion_reflects
     (query : ContextFormationQuery)
     (arityPattern contextPattern levelsPattern typePattern levelPattern : Pattern)
     (contextMeaning :
@@ -511,7 +516,7 @@ private def contextSnocConclusion_reflects
                         contextEquality.2, encodedSort⟩)
               exact .snoc priorEvidence typeEvidence
 
-private def contextNilAddedMeaning
+def contextNilAddedMeaning
     (ruleInstance : RuleInstance) (premises : List Pattern)
     (conclusion : Pattern)
     (lookup :
@@ -541,7 +546,7 @@ private def contextNilAddedMeaning
       simp [instantiateRule?, lookup, contextNilRule, argumentsValidAt]
         at instantiated
 
-private def contextSnocAddedMeaning
+def contextSnocAddedMeaning
     (ruleInstance : RuleInstance) (premises : List Pattern)
     (conclusion : Pattern)
     (lookup :

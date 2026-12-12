@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
-import Mettapedia.Machines.ConeDuality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
+public import Mettapedia.Machines.ConeDuality
 
 /-!
 # Causal interaction beyond forward reachability
@@ -22,6 +24,9 @@ Positive and negative controls establish the boundary:
 
 Thus forward reachability alone cannot recover conflict or parallel safety.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CausalInteraction
 

@@ -1,10 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntaxModule
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSyntax
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
-import Mettapedia.Logic.Prolog.ReaderTermRegression
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntaxModule
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntaxModule
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSyntax
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSyntax
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
+public import Mettapedia.Logic.Prolog.ReaderTermRegression
+public meta import Mettapedia.Logic.Prolog.ReaderTermRegression
 
 /-! Profile separation and shared .module loading controls. These qualify
 the declared sentence grammar; they do not assert full ISO/SWI coverage. -/
+
+
+@[expose] public section
 
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000

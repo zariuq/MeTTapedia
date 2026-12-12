@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedHistoryWrapper
-import Mettapedia.Computability.PNP.ActualSwitchedLocalERMConstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedHistoryWrapper
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalERMConstruction
 
 /-!
 # PNP route bridge: switched-history wrappers from concrete local packets
@@ -12,6 +14,8 @@ Once the actual switched family is instantiated by this ERM construction, the
 switched-history exact-visible and clocked wrappers are immediate.  The
 fielded switching premise no longer carries any independent positive work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

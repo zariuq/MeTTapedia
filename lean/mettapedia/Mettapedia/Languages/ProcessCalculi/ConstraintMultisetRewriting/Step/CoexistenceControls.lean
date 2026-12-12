@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedStep
 
 /-! # Coexistence, inconsistent knowledge, and the native-carrier boundary -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

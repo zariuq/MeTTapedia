@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedObjectStore
-import Mettapedia.GSLT.Compilation.PositionedEvaluation
-import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedObjectStore
+public import Mettapedia.GSLT.Compilation.PositionedEvaluation
+public import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
 
 /-! # A strategy-directed machine of source-derived addressed clauses
 
@@ -8,6 +10,9 @@ A module scan preserves all rule ordinals and each possible root sort.
 Every row is checked before execution. The guest strategy chooses the
 redex; the physical observer keeps its exact address and occurrence.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.MeTTaIL

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.CollapseObservationContract
+module
+
+public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
 
 /-!
 # Bounded observation after occurrence adaptation
@@ -19,6 +21,8 @@ pointwise projection: a later success can invalidate a provisional error.
 The final controls prove that obstruction. This module does not assign one
 universal error policy to HE, PeTTa or their enclosing handlers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

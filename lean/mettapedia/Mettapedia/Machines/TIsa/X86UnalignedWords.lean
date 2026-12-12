@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Alignment
-import Mettapedia.Machines.TIsa.X86DataStore
+module
+
+public import Mettapedia.Machines.TIsa.X86Alignment
+public import Mettapedia.Machines.TIsa.X86DataStore
 
 /-!
 # Unaligned word data accesses in the original x86 model
@@ -13,6 +15,9 @@ store keeps its suffix, and a control rejects an eight-byte effect. Enabled chec
 rejects this successful-entry profile; no fault outcome is assumed.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86UnalignedWords
 open _root_.X86Registers X86RegisterRefinement X86RegisterEncoding X86Execution X86DwordLoad
@@ -20,14 +25,14 @@ local instance : MemoryPrimitives := X86Memory.ordinary
 
 namespace Load
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def controls : Vector (BitVec 64) 17 := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
-private def visible : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
+def controls : Vector (BitVec 64) 17 := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
+def visible : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
 
-private def mapped (destination : Fin 16) (value : Word) : State :=
+def mapped (destination : Fin 16) (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control
@@ -130,14 +135,14 @@ end Load
 
 namespace Store
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def controls : Vector (BitVec 64) 17 := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
-private def visible : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
+def controls : Vector (BitVec 64) 17 := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
+def visible : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
 
-private def mapped (destination : Fin 16) (value : Word) : State :=
+def mapped (destination : Fin 16) (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control
@@ -221,14 +226,14 @@ end Store
 
 namespace StoreDword
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def controls : Vector (BitVec 64) 17 := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
-private def visible : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
+def controls : Vector (BitVec 64) 17 := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
+def visible : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
 
-private def mapped (destination : Fin 16) (value : Word) : State :=
+def mapped (destination : Fin 16) (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

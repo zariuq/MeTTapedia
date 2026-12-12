@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.ProofTheory
+module
+
+public import Mettapedia.Logic.HostingStyles.ProofTheory
 
 /-!
 # Native and shallow semantic hosting, as maps of theories
@@ -44,6 +46,8 @@ theorem, and the two non-degeneracy conditions read as follows.
   (`derivable_iff_valid`).  A host that validates more than the proof system
   derives is not exhausted (`not_exhausting_of_valid_underivable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

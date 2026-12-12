@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
-import Mettapedia.OSLF.MeTTaIL.PatternCoded
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
+public import Mettapedia.OSLF.MeTTaIL.PatternCoded
 
 /-!
 # The block of a process is computable on codes
@@ -11,6 +13,9 @@ blocks side by side (`Prenex.par`) and closed by one more restriction (`Prenex.c
 the argument of a named multiset whose empty instance is inaction, and the members of a closed bag, read through
 one-level tests of a pattern's shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

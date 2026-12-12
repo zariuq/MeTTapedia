@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.DerivedTyping
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public meta import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public meta import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.DerivedTyping
+public meta import Mettapedia.OSLF.Framework.DerivedTyping
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # OSLF-derived modal typing of the query-first presentation
@@ -29,6 +36,9 @@ What the readout establishes:
   presentation names nondeterminism without generating it;
 * the diamond/box Galois connection holds for any relation environment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NucleusDerivedModalTyping
 
@@ -240,7 +250,7 @@ design decision (`Q-TT-001`/`Q-TT-002` of the research-spec draft).
   classifier reads it as **quoting** (`◇`): collecting is the monadic unit
   seen through OSLF, and no `classifyArrow` extension is required for it. -/
 
-private def constructor (label category : String)
+protected def constructor (label category : String)
     (parameters : List (String × TypeExpr)) : GrammarRule :=
   { label
     category
@@ -248,11 +258,11 @@ private def constructor (label category : String)
     syntaxPattern := [] }
 
 def chooseConstructor : GrammarRule :=
-  constructor "prime-choose" "Process"
+  NucleusDerivedModalTyping.constructor "prime-choose" "Process"
     [("left", .base "Process"), ("right", .base "Process")]
 
 def collectConstructor : GrammarRule :=
-  constructor "prime-collect" "Alternatives" [("process", .base "Process")]
+  NucleusDerivedModalTyping.constructor "prime-collect" "Alternatives" [("process", .base "Process")]
 
 def chooseLeftRewrite : RewriteRule :=
   { name := "prime-choose-left"
@@ -308,7 +318,7 @@ theorem collect_is_quoting :
 def noFacts : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv where
   tuples := fun _ _ => []
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 /-- Choice reduces to either branch in one step, and to nothing else. -/

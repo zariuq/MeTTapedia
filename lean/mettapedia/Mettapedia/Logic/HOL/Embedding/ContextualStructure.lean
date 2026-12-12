@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.Logic.HOL.Syntax.Subst
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.Logic.HOL.Syntax.Subst
 
 /-!
 # The live HOL syntax as a simply typed category with families
@@ -19,6 +21,8 @@ a genuinely dependent presentation therefore additionally requires an
 authored interpretation of base types and constants; the contextual ladder
 alone does not manufacture one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

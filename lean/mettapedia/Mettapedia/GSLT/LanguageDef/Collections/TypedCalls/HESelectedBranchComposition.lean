@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInvocationBranchComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInvocationBranchComposition
 
 /-!
 # Selected HE expression entry and publication around arbitrary branch batches
@@ -11,6 +13,8 @@ All worker continuations and emitted prefixes remain concrete parameters.
 This composes a selected invocation region; it does not identify native
 callback implementations with their source services.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

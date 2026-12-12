@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
 
 /-!
 # Two blocks side by side are one block
@@ -13,6 +15,9 @@ block with both fronts (`ReactsAt.pair`):
 
 This is scope extrusion twice (`bag_two_blocks_equivalent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

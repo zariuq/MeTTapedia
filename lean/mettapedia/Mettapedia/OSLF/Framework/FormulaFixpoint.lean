@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Formula
-import Mathlib.Order.FixedPoints
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mathlib.Order.FixedPoints
 
 /-!
 # Least fixpoints over the predicate frame
@@ -31,6 +33,9 @@ have.  And a transformer has no symbols, so generator length — the number of
 symbols in a generator, set against the size of its extension — is not a
 function of an object of this type at all.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

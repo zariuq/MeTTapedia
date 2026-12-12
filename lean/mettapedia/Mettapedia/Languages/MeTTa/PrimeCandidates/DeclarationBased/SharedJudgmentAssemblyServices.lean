@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceRegistry
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentProofEvidence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceRegistry
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentProofEvidence
 
 /-!
 # Service adapters driven by the actual assembly producers
@@ -22,6 +24,9 @@ assembly callbacks. Native formation, interpreted meaning, proof provenance
 and revision freshness remain distinct. Intrinsic proofs are not unchecked
 external bytes, and a represented HOL proposition is not its native proof.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

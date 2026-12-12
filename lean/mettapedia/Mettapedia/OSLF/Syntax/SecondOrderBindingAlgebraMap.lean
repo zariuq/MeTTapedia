@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SecondOrderContextCategory
-import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
-import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderContextCategory
+public import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
+public import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
 
 /-!
 # Second-order substitution as a binding-algebra map
@@ -11,6 +13,8 @@ Instantiating those metavariables preserves all of that structure. This map
 connects the second-order context category to the existing semantic
 naturality theorem for authored higher-order schemas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

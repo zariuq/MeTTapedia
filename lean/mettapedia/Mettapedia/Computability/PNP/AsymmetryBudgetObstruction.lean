@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ResidualSymmetryObstruction
-import Init.Omega
+module
+
+public import Mettapedia.Computability.PNP.ResidualSymmetryObstruction
+public import Init.Omega
 
 /-!
 # P vs NP crux: advantage is bounded by symmetry-breaking mass
@@ -13,6 +15,8 @@ must come from the mass where the symmetry is genuinely broken.  So a proof that
 keeps only a little non-invariant information must also prove that almost all
 relevant mass lies outside the unresolved symmetric slice.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

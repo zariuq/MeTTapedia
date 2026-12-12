@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOutputControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOutputControls
 
 /-!
 # Typed equality does not erase code-origin observations
@@ -8,6 +10,9 @@ The two actual beta-equal readings of a Ground endofunction realize the
 same typed value, with different raw codes. A source or runtime observer
 that inspects those codes cannot be identified with a typed-equality observer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

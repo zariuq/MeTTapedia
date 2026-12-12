@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordPortRules
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestReadback
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestWire
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPortRules
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestReadback
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestWire
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
 
 /-! # Register-independent readback of generated local strategy frames
 
@@ -9,19 +11,22 @@ The constructor signature fixes every sibling slot and binder wrapper.
 The push, test and return templates save a hole and restore the specified
 child there. Register spelling can vary bijectively within each rule.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Frames
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def vars : Atom → List String
+def vars : Atom → List String
   | .var x => [x]
   | .expression xs => xs.attach.flatMap fun x => vars x.val
   | _ => []
 termination_by a => sizeOf a
 decreasing_by have := List.sizeOf_lt_of_mem x.property; simp_wf; omega
 
-private def rename (f : String → String) : Atom → Atom
+def rename (f : String → String) : Atom → Atom
   | .var x => .var (f x)
   | .expression xs => .expression (xs.attach.map fun x => rename f x.val)
   | a => a
@@ -106,7 +111,7 @@ private theorem canonical_instances (a : Atom) : Instances (canonical a) = Insta
   have back := rename_subset restore (canonical a)
   rwa [eq] at back
 
-private def frameRow : Atom → Bool
+def frameRow : Atom → Bool
   | .expression (.symbol "rule" :: .symbol label :: _) =>
     ["words.push.","words.pop.","words.guard."].any (fun stem => label.startsWith stem)
   | _ => false
@@ -239,7 +244,7 @@ theorem Inspected.named_instance {p n text} (image : Inspected p n text) {genera
     change cmd ∈ Instances src
     rwa [variants]
 
-private def inspectText (p : Program) (n : Beta.Names) (text description : String) : Except String (Inspected p n text) :=
+def inspectText (p : Program) (n : Beta.Names) (text description : String) : Except String (Inspected p n text) :=
   match parsed : Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics.readSource text with
   | .error msg => .error msg
   | .ok rows =>
@@ -260,7 +265,7 @@ private def inspectText (p : Program) (n : Beta.Names) (text description : Strin
       else .error s!"{description}: emitted field frames differ"
     else .error s!"{description}: emitted plans or root discriminator differ"
 
-private def rootNames (p : Program) (theoryName : String) : Except String Beta.Names := do
+def rootNames (p : Program) (theoryName : String) : Except String Beta.Names := do
   let [r] := p.presentation.rewrites | throw s!"{theoryName}: expected one beta rule"
   let some n := Beta.read r | throw s!"{theoryName}: unrecognized beta rule"
   return n

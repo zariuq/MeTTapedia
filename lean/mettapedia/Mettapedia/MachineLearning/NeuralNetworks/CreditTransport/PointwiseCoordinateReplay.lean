@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.GammaImportanceSampling
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.GammaImportanceSampling
 
 /-!
 # Pointwise replay for weighted coordinate proposals
@@ -18,6 +20,8 @@ weighted benefit to the same proposal table.
 These are pointwise statements.  They do not imply a future geometric rate,
 regional curvature, or wall-time improvement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

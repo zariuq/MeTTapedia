@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
 
 /-!
 # Context-indexed step evidence for canonical scoped premises
@@ -9,6 +11,9 @@ followed by the ambient context to every recursive step query. Forgetting the
 sort list to its length recovers the existing scoped executor exactly,
 including the order and multiplicity of firing evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationContractionSelection
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationContractionSelection
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances
 
 /-! # Continuation transport for capture-readable scoped rewrites
 
@@ -8,6 +10,9 @@ depth unchanged. This works beneath binders, under explicit substitution,
 and at collection rests. Both left readings are checked against the actual
 reference matcher. No substitution law of the guest rule is assumed.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace ScopedContraction
@@ -16,7 +21,7 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Administration (Fires)
-open Uniform.StepPremises (captureCompatible captureCompatible_match captureCompatible_reduct)
+open Uniform.StepPremises (captureCompatible captureCompatible_match)
 
 private def oldSites (p : Pattern) := captureSitesOf p []
 private def newSites (head : String) (p : Pattern) (k : String) :=
@@ -106,19 +111,22 @@ theorem match_outer (head : String) (lhs s outer : Pattern) (k : String) (fresh 
       simp [merge_kont outer fresh member]
     _ = _ := List.map_eq_flatMap.symm
 
-/-- Both readable ends may use binders and explicit substitution. The
-readability test also checks consistency of repeated left occurrences at
-different depths. -/
+/-- Both readable ends may use binders and explicit substitution, each value
+at least as deep as its capture (`readsByCapture`), so the scope-correct
+applier reads both. The readability test also checks consistency of repeated
+left occurrences at different depths. -/
 def reads (n : Layout) (rule : RewriteRule) (index : Nat) (sort : String) : Bool :=
-  rule.premises.isEmpty && captureCompatible rule &&
-    captureCompatible (contractionRule n rule index sort (n.wrapperName rule))
+  rule.premises.isEmpty && (captureCompatible rule && readsByCapture rule) &&
+    (captureCompatible (contractionRule n rule index sort (n.wrapperName rule)) &&
+      readsByCapture (contractionRule n rule index sort (n.wrapperName rule)))
 
 theorem match_list (n : Layout) (r : RewriteRule) (index : Nat) (sort : String)
     (ok : reads n r index sort = true) (s outer : Pattern) :
     matchRule (contractionRule n r index sort (n.wrapperName r)) (.apply (n.reduce sort) [s,outer]) =
       (matchRule r s).map (fun b => (n.wrapperName r,outer)::b) := by
-  obtain ⟨⟨_,guest⟩,lifted⟩ := (by simpa only [reads,Bool.and_eq_true] using ok :
-    (r.premises.isEmpty = true ∧ captureCompatible r = true) ∧ _)
+  obtain ⟨⟨_,guest,-⟩,lifted,-⟩ := (by simpa only [reads,Bool.and_eq_true] using ok :
+    (r.premises.isEmpty = true ∧ captureCompatible r = true ∧ readsByCapture r = true) ∧
+      captureCompatible (contractionRule n r index sort (n.wrapperName r)) = true ∧ _)
   rw [captureCompatible_match lifted,captureCompatible_match guest]
   exact match_outer _ r.left s outer (n.wrapperName r) (names_fresh n r).1
 
@@ -126,10 +134,10 @@ theorem reduct (n : Layout) (r : RewriteRule) (index : Nat) (sort : String)
     (ok : reads n r index sort = true) (bs : Bindings) (outer : Pattern) :
     ruleReduct? (contractionRule n r index sort (n.wrapperName r)) ((n.wrapperName r,outer)::bs) =
       (ruleReduct? r bs).map (fun u => Pattern.apply (n.eval sort) [u,outer]) := by
-  obtain ⟨⟨emp,guest⟩,lifted⟩ := (by simpa only [reads,Bool.and_eq_true,List.isEmpty_iff] using ok :
-    (r.premises = [] ∧ captureCompatible r = true) ∧ _)
-  rw [ruleReduct?_of_readsByCapture (captureCompatible_reduct lifted),
-      ruleReduct?_of_readsByCapture (captureCompatible_reduct guest)]
+  obtain ⟨⟨emp,-,guest⟩,-,lifted⟩ := (by simpa only [reads,Bool.and_eq_true,List.isEmpty_iff] using ok :
+    (r.premises = [] ∧ captureCompatible r = true ∧ readsByCapture r = true) ∧
+      captureCompatible (contractionRule n r index sort (n.wrapperName r)) = true ∧ _)
+  rw [ruleReduct?_of_readsByCapture lifted, ruleReduct?_of_readsByCapture guest]
   change some (applyBindingsScoped (captureSites (contractionRule n r index sort (n.wrapperName r)))
       ((n.wrapperName r,outer)::bs) 0 (.apply (n.eval sort) [r.right,.fvar (n.wrapperName r)])) = _
   have site : captureSites (contractionRule n r index sort (n.wrapperName r)) =

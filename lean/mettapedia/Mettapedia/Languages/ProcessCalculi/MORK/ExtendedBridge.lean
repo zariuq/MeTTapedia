@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
 
 /-!
 # MORK bridge for fully applied authored rules
@@ -8,6 +10,9 @@ variables need no extra reduction law.  Once the ordinary MeTTaIL rule
 matcher, premise relation, and reflective substitution have produced a
 bounded authored step, the generic contextual compiler emits the MORK rule.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.ExtendedBridge
 

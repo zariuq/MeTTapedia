@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedGSOSOperational
-import Mettapedia.CategoryTheory.CoalgebraMonadDistributive
+module
+
+public import Mettapedia.TypeTheory.IndexedGSOSOperational
+public import Mettapedia.CategoryTheory.CoalgebraMonadDistributive
 
 /-!
 # The actual free monad lifted to arbitrary behavior coalgebras
@@ -12,6 +14,8 @@ lifted categorical monad retains the original free-algebra adjunction's
 carrier and substitution. This does not assert a cofree adjunction for an
 arbitrary behavior functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

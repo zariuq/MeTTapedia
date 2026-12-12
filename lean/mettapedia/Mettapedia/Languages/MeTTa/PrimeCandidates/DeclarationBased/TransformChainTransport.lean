@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.InferenceRelationComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceRelationComposition
 
 /-! # A checked transport composition with distinct premise judgments -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,14 +25,14 @@ inductive Leg where
   | rail | ferry
   deriving DecidableEq
 
-private def stopLabel : Stop → String
+def stopLabel : Stop → String
   | .east => "East"
   | .hub => "Hub"
   | .west => "West"
 
 def stopTerm (stop : Stop) : Pattern := .apply (stopLabel stop) []
 
-private def grammar : LanguageDef := {
+def grammar : LanguageDef := {
   name := "transport-chain"
   types := [TypeDecl.plain "Stop"]
   terms := ([.east, .hub, .west] : List Stop).map fun stop =>
@@ -35,17 +40,17 @@ private def grammar : LanguageDef := {
   equations := []
   rewrites := [] }
 
-private def rail (first second : Pattern) : Pattern := .apply "Transport.Rail" [first, second]
-private def ferry (first second : Pattern) : Pattern := .apply "Transport.Ferry" [first, second]
-private def ride (first second : Pattern) : Pattern := .apply "Transport.Ride" [first, second]
+def rail (first second : Pattern) : Pattern := .apply "Transport.Rail" [first, second]
+def ferry (first second : Pattern) : Pattern := .apply "Transport.Ferry" [first, second]
+def ride (first second : Pattern) : Pattern := .apply "Transport.Ride" [first, second]
 
-private def railRule : RuleSchema := {
+def railRule : RuleSchema := {
   id := ⟨"rail-east-hub"⟩
   metavariables := []
   premises := []
   conclusion := rail (stopTerm .east) (stopTerm .hub) }
 
-private def ferryRule : RuleSchema := {
+def ferryRule : RuleSchema := {
   id := ⟨"ferry-hub-west"⟩
   metavariables := []
   premises := []
@@ -57,7 +62,7 @@ def rideRule : RuleSchema := {
   premises := [ferry (.fvar "middle") (.fvar "target"), rail (.fvar "source") (.fvar "middle")]
   conclusion := ride (.fvar "source") (.fvar "target") }
 
-private def authored : CalculusLanguageDef := CalculusLanguageDef.extend grammar {
+def authored : CalculusLanguageDef := CalculusLanguageDef.extend grammar {
   judgments := [⟨"Transport.Rail", 2⟩, ⟨"Transport.Ferry", 2⟩, ⟨"Transport.Ride", 2⟩]
   rules := [railRule, ferryRule, rideRule] }
 
@@ -95,13 +100,13 @@ private theorem ride_checked :
 
 abbrev Ticket := String × RawProof
 
-private def railTickets : List (Row Stop Ticket) :=
+def railTickets : List (Row Stop Ticket) :=
   [⟨.east, .hub, ("rail-1", railProof)⟩, ⟨.east, .hub, ("rail-2", railProof)⟩]
 
-private def ferryTickets : List (Row Stop Ticket) :=
+def ferryTickets : List (Row Stop Ticket) :=
   [⟨.hub, .west, ("ferry-1", ferryProof)⟩]
 
-private def materializedTicket (left right : Row Stop Ticket) : String × String × Option RawProof :=
+def materializedTicket (left right : Row Stop Ticket) : String × String × Option RawProof :=
   let row := link (liftRow left) (liftRow right)
   (left.evidence.1, right.evidence.1,
     (schema.materialize? definition Prod.snd journey row).map Derivation.erase)

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.ContextReadings.Readings
-import Mettapedia.Logic.HostingStyles.ReductionRank
+module
+
+public import Mettapedia.Logic.HostingStyles.ContextReadings.Readings
+public import Mettapedia.Logic.HostingStyles.ReductionRank
 
 /-!
 # What a reading conserves, and what it cannot receive
@@ -44,6 +46,9 @@ data receives from a source that discards, it receives as data.
 A rank of a theory is a rank of each of its readings (`Rank.regionReading`):
 the readings have the terms and the steps of the theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

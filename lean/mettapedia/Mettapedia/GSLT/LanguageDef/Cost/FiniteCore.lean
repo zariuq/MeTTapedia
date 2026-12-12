@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostInteraction
 
 /-!
 # Typing in the core language of a decoration profile
@@ -8,6 +10,9 @@ it adds. Here are the two typing facts that need the typing lemmas for
 signature extension: decorated terms keep their types in the core, and adding
 the apparatus cannot give an unwrapped source constructor the wrapped sort.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcomposition
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcomposition
 
 /-!
 # Program maps under qualified target change
@@ -7,6 +9,9 @@ Recovering a program map from a postcomposed natural transformation gives the
 actual image of its sort and binding function-object components. The proof
 uses the canonical family comparisons and applies to noninvertible maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

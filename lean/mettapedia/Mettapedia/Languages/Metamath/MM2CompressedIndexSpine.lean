@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
 
 /-!
 # Exact finite cursor spine for compressed MM2 indices
@@ -8,6 +10,9 @@ successor rows.  This module characterizes those rows by natural-number
 occurrence, connecting the logarithmic Appendix-B atom representation to the
 finite cursor GSLTs used by the semantic transformations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

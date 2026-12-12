@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Equations.ReadoutDeltas
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.GSLT.Equations.ReadoutDeltas
+public import Mathlib.Data.Finset.Card
 
 /-! # Count the occurrences, not the classes or proof paths
 
@@ -9,6 +11,8 @@ removing one identity has a single-key effect on the histogram. The
 capture of a current occurrence set and the authorization to edit it
 are separate from this algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

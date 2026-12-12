@@ -1,9 +1,13 @@
-import Mettapedia.Logic.TierZero.OrdinaryCommitGuard
-import Mettapedia.Logic.TierZero.OverlayEpoch
+module
+
+public import Mettapedia.Logic.TierZero.OrdinaryCommitGuard
+public import Mettapedia.Logic.TierZero.OverlayEpoch
 
 /-! The linked live-space guard scans the prefix and module epoch of each
 ancestor. Its word result is compared to the logical observation at the
 publication cut. The stock machine theorem uses a stable memory snapshot. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.OverlayCommitGuard
 open OverlayEpoch
 open TransactionalControl.Resumable.OrdinaryCommitGuard (Saved Live)

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Calculus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Calculus
 
 /-!
 # The core tier-zero theorem on the shared term store
@@ -9,6 +11,9 @@ binding trees. The core tier-zero theorem then preserves derivability at the
 theorem space. Store growth, canonicality and reference validity are retained
 at the same boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

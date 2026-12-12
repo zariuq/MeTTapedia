@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PredicateFixedPoint
-import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
+public import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
 
 /-!
 # Reachable and unreachable points, and a non-monotone operator
@@ -9,6 +11,8 @@ closure on a three-element carrier. The third point remains outside it.
 Complement reverses predicate inclusion and has no fixed point; its model
 therefore refutes dropping the monotonicity premise from the logical schema.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.PredicateFixedPoint.Controls

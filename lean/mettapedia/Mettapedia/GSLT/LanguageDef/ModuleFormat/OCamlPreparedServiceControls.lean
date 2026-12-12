@@ -1,9 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitivePath
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedFailurePaths
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitivePath
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedFailurePaths
+public import Mettapedia.Languages.OCaml.Scope
+public meta import Mettapedia.Languages.OCaml.Scope
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public import Mettapedia.Languages.OCaml.Machine
+public meta import Mettapedia.Languages.OCaml.Machine
 
 /-! Source values and faults exercise the composed query paths. Negative
 controls exclude an invented primitive answer and entering a failed body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Parsing.SourceSExprPatternMatching
-import Mettapedia.GSLT.Parsing.PlainBnfTrieDeclarationCollector
-import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.Parsing.SourceSExprPatternMatching
+public import Mettapedia.GSLT.Parsing.PlainBnfTrieDeclarationCollector
+public import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
 
 /-!
 # Authored declaration-collector execution in the existing contextual relation
@@ -14,6 +18,9 @@ source translation, not a new evaluator or a native compiler correctness claim.
 Source quotation remains an executable reader boundary. The kernel checks the
 quoted structured data and the theorems below, not the reader's byte semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceExecution
 
@@ -30,7 +37,7 @@ open SourceSExprPatternInstantiation (pattern patternList applyBindings_encode
   applyRuleBindings_of_binderFree binderFree_pattern)
 open scoped Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 
-private def discoverySyntax : SExpr :=
+def discoverySyntax : SExpr :=
   metta_sexpr_file% petta "../../../../../metta/cetta/langdef/bnf/plain_bnf_graph_discovery_v1.metta"
 
 /-- Input and output arities of the selected declaration/trie call family. -/
@@ -72,7 +79,7 @@ def lowerRule? (source : Rewrite) : Option RewriteRule := do
     left := pattern input
     right := pattern output }
 
-private def sourceRule? (index : Nat) : Option Rewrite :=
+def sourceRule? (index : Nat) : Option Rewrite :=
   Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT.rawRewriteAt? discoverySyntax index
 
 /-- Actual occurrence positions 47 and 48, not hand-written target rules. -/
@@ -265,7 +272,7 @@ theorem signed_name_retains_negative_atom :
     name ([-3, 0, 7] : List Int) = .list [.atom "bnf-v1:text-cons", .atom "-3",
       .list [.atom "bnf-v1:text-cons", .atom "0",
         .list [.atom "bnf-v1:text-cons", .atom "7",
-          .list [.atom "bnf-v1:text-nil"]]]] := rfl
+          .list [.atom "bnf-v1:text-nil"]]]] := by rfl
 
 theorem opposite_signed_names_are_distinct :
     name ([-3, 0] : List Int) ≠ name ([3, 0] : List Int) := by
@@ -273,14 +280,14 @@ theorem opposite_signed_names_are_distinct :
   have decoded := name_injective same
   simp at decoded
 
-private def nilLeft : SExpr :=
+def nilLeft : SExpr :=
   .list [.atom "BNFDiscoveryReverseDefinitionsV1", .atom "BNFDefinitionsNilV1", .atom "?result"]
 
-private def consLeft : SExpr :=
+def consLeft : SExpr :=
   .list [.atom "BNFDiscoveryReverseDefinitionsV1",
     .list [.atom "BNFDefinitionsConsV1", .atom "?head", .atom "?tail"], .atom "?before"]
 
-private def recursiveCall : SExpr :=
+def recursiveCall : SExpr :=
   .list [.atom "BNFDiscoveryReverseDefinitionsV1", .atom "?tail",
     .list [.atom "BNFDefinitionsConsV1", .atom "?head", .atom "?before"]]
 
@@ -457,15 +464,15 @@ def collectorBaseLanguage : LanguageDef :=
     name := "PlainBnfAuthoredCollectorBase"
     rewrites := (sourceRule? 41 >>= lowerRule?).toList ++ reversalLanguage.rewrites }
 
-private def collectorNilLeft : SExpr :=
+def collectorNilLeft : SExpr :=
   .list [.atom "BNFDiscoveryCollectLoopV1",
     .list [.atom "bnf-v1:entries-nil"],
     .atom "?index", .atom "?reversed"]
 
-private def collectorNilRight : SExpr :=
+def collectorNilRight : SExpr :=
   .list [.atom "?definitions", .atom "BNFDiagnosticsNilV1", .atom "?index"]
 
-private def collectorNilPremise : SExpr :=
+def collectorNilPremise : SExpr :=
   .list [.atom "BNFDiscoveryReverseDefinitionsV1", .atom "?reversed",
     .atom "BNFDefinitionsNilV1"]
 

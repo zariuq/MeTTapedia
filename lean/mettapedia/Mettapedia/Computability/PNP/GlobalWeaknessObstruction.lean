@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Meredith.WeaknessBridge
+module
+
+public import Mettapedia.GSLT.Meredith.WeaknessBridge
 
 /-!
 # P vs NP crux: the current weakness bridge is globally constant data
@@ -13,6 +15,8 @@ This does not refute a richer GSLT/weakness repair.  It does show that the
 currently formalized bridge is too coarse, by itself, to instantiate the
 per-instance encoded-family interface used by the switching/ERM route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklistControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklistControls
 
 /-!
 # Actual worklist outcomes consumed by publication
@@ -10,6 +12,9 @@ The actual driver's solved certificate constructs the application. Refutation,
 postponement and budget exhaustion remain different outcomes. The cumulative
 cross store remains a nonprincipal family with an exact nonempty residual.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

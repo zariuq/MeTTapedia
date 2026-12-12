@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
 
 /-!
 # Replay interpretation agreement on structural expressions and their instances
@@ -14,6 +16,8 @@ These comparisons retain exact assembly receipts. They do not compare
 arbitrary certificates selected after erasure or establish unrestricted
 certificate independence on arbitrary environments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostElaboratedCarrier
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaboratedCarrier
 
 /-!
 # Structural decorations retained by Cost elaboration
@@ -10,6 +12,9 @@ nondependent decoration data.  The projection records the structural choices;
 it does not parse, typecheck, or admit terms and is therefore not a second
 syntax authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

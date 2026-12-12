@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.BayesianLearningDynamics
-import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli
+module
+
+public import Mettapedia.PLN.WorldModel.BayesianLearningDynamics
+public import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli
 
 /-!
 # Exact resumption and failures of prediction-only memory
@@ -10,6 +12,8 @@ plus one failure predict the same next outcome but update differently. Kernel
 drift and numerical projection have concrete nonzero errors. Delayed parameter
 deployment leaves assimilation and retained evidence separately observable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

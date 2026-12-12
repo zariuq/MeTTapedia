@@ -1,5 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLProofListIntegration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLProofListIntegration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLProofListIntegration
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+
+@[expose] public section
 
 /-!
 # Closed native List images of the uniform HOL declarations
@@ -179,9 +188,11 @@ theorem map_typed {element : Tower.Tm 0}
       subst sigma element = rename (wk : Ren 0 1) element := by
     have same : sigma = renSub wk := by funext index; exact Fin.elim0 index
     rw [same, subst_renSub]
+  have idSubEq : subst (fun i => Tm.var i) element = element :=
+    (congrArg (fun σ => subst σ element) (funext (fun i => Fin.elim0 i))).trans (subst_ids element)
   simpa [mapBody, nativeMapType, arrow, inst0, subst, subst0, liftSub,
     rename, liftRen, wk, Intrinsic.listApp, subst_rename, rename_subst,
-    Fin.cases, Fin.induction, Fin.induction.go, closedSub] using second
+    Fin.cases, Fin.induction, Fin.induction.go, closedSub, idSubEq] using second
 
 theorem pi_zero {n : Nat} {Γ : Tower.Ctx n} {A : Tower.Tm n} {B : Tower.Tm (n + 1)}
     (domain : Typing Γ A (sortTm Tower.zero))
@@ -258,7 +269,7 @@ theorem lengthStep_typed {n : Nat} {Γ : Tower.Ctx n} {element : Tower.Tm n}
 
 theorem interpreted_sequence_is_native (element : Tower.Tm 0) :
     expand (bodies element) (.const `HOLUniformList.sequence : Tower.Tm 0) =
-      Intrinsic.listApp (liftClosed element) := rfl
+      Intrinsic.listApp (liftClosed element) := by rfl
 
 theorem interpreted_sequence_not_opaque (element : Tower.Tm 0) :
     expand (bodies element) (.const `HOLUniformList.sequence : Tower.Tm 0) ≠

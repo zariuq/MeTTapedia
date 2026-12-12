@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeet
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.LeastUniverse
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeet
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.LeastUniverse
 
 /-!
 # Incomparable codomains: the greatest lower bound
@@ -23,6 +25,9 @@ normal form (`least_universe`).
 * **The true meet is the comparable case** (`glbMeets_of_meets`): when `cA ≤ cB` and `pB ≤ cA`, the smaller codomain
   is a greatest lower bound and the conditions hold.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusSemantics
-import Mathlib.Data.Multiset.Fold
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusSemantics
+public import Mathlib.Data.Multiset.Fold
 
 /-!
 # A separating free semantic reading of the WM core
@@ -14,6 +16,9 @@ lawful reading exactly when their normal forms agree. This is semantic
 separation, not yet completeness of the authored directed rewrite relation:
 the latter omits a syntactic `Combine` associativity law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

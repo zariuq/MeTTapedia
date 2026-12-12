@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEvents
-import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEvents
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 
 /-!
 # The actual represented pair of generic programs
@@ -12,6 +14,9 @@ The generic endpoint map is the existing event projection followed by this
 comparison. A semantic extension can therefore compare its transported pair
 object through its structured Yoneda restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

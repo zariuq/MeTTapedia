@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.ScopedFrames
-import Mettapedia.Logic.LP.BackwardViaForward
+module
+
+public import Mettapedia.Logic.TierZero.ScopedFrames
+public import Mettapedia.Logic.LP.BackwardViaForward
 
 /-! # One stored-clause application, read in either direction
 
@@ -9,6 +11,8 @@ replay checks this application as one graph node. A backward frame requests exac
 the same ordered premises. In the finite propositional fragment, both compute the
 same judgments as the existing saturation and backward-via-forward demand engines.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Chaining

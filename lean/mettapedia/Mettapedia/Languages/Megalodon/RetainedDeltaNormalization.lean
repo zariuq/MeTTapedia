@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Megalodon.HenkinDeltaInterpretation
-import Mettapedia.Languages.Megalodon.RetainedNormalization
-import Mettapedia.Logic.HOL.ConstantExpansionProofs
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinDeltaInterpretation
+public import Mettapedia.Languages.Megalodon.RetainedNormalization
+public import Mettapedia.Logic.HOL.ConstantExpansionProofs
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+
+@[expose] public section
 
 /-!
 # Retained equality evidence for checked definition unfolding
@@ -122,3 +126,5 @@ def normalize (checked : CheckedPlainDefinitions environment)
           (second.val.proof.mono (ProofSyntax.emptyOccurrenceMap _))⟩
 
 end Mettapedia.Languages.Megalodon.RetainedDeltaNormalization
+
+end

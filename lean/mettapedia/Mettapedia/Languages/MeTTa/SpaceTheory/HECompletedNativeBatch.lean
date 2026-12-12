@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchCode
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchCode
 
 /-!
 # Executable offers for already completed raw producer occurrences
@@ -8,6 +10,9 @@ catalogue supplies each local plan, including the append and prepend
 continuations, without invoking the producer again or evaluating the
 completed values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerObjectConstruction
+module
+
+public import Mettapedia.Languages.C11.IntegerObjectConstruction
 
 /-!
 # Finite declaration reservations over constructed owned memory
@@ -14,6 +16,8 @@ The independent rule composes heap creation judgments rather than trusting
 the returned list of lvalues. General correspondence covers arbitrary finite
 sequences, not a bounded number of declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

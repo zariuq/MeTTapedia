@@ -1,25 +1,29 @@
-import Mettapedia.OSLF.MeTTaIL.Export
-import GFCore.Json
-import GFCore.SigGen
-import Algorithms.GF.Generated.PaperAmbiguitySig
-import Mettapedia.Languages.GF.GFRealSyntaxBridge
-import Mettapedia.Languages.Metamath.LanguageDefDSL
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Export
+public import GFCore.Json
+public import GFCore.SigGen
+public import Algorithms.GF.Generated.PaperAmbiguitySig
+public import Mettapedia.Languages.GF.GFRealSyntaxBridge
+public import Mettapedia.Languages.Metamath.LanguageDefDSL
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+
+@[expose] public section
 
 open Mettapedia.OSLF.MeTTaIL
 
 namespace Mettapedia.Tools.WriteLanguageFixtures
 
-private def fixtureBase : IO System.FilePath := do
+def fixtureBase : IO System.FilePath := do
   match (← IO.getEnv "METTAIL_RUST_LEAN_EXPORT_DIR") with
   | some path => pure path
   | none => pure "../externals/mettail-rust/macros/tests/fixtures/lean_export"
 
-private def gfPaperSyntaxLang :=
+def gfPaperSyntaxLang :=
   Mettapedia.Languages.GF.GFCoreOSLFBridge.gfSyntaxLanguageDef
     Algorithms.GF.Generated.PaperAmbiguitySig.sig
 
-private def gfProjectCoreEngPath : System.FilePath :=
+def gfProjectCoreEngPath : System.FilePath :=
   "../algorithms/gf_fragments/generated/GrammarEng.project_core.json"
 
 def writeLanguageFixtures : IO Unit := do

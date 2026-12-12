@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.Kernel.FreeVariables
+module
+
+public import Mettapedia.Languages.MM0.Kernel.FreeVariables
 
 /-! # Binding, dependency and saturation controls for MM0 free variables -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,11 +12,11 @@ namespace Mettapedia.Languages.MM0.Kernel.FreeVariablesControls
 
 open Preterm
 
-private def context : Context :=
+def context : Context :=
   [.bound 0, .bound 0, .bound 0, .regular 1 {0, 1, 2}, .regular 1 ∅,
     .bound 1, .regular 0 ∅]
 
-private def signature : TermSignature
+def signature : TermSignature
   | 0 => some ⟨[.regular 1 ∅], 1, ∅⟩
   | 1 => some ⟨[.bound 0], 1, {0}⟩
   | 2 => some ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
@@ -23,9 +27,9 @@ private def signature : TermSignature
   | 7 => some ⟨[], 0, ∅⟩
   | _ => none
 
-private def negation : Preterm := .applyArgs (.term 0) [.var 3]
-private def quantified : Preterm := .applyArgs (.term 2) [.var 0, .var 3]
-private def selective : Preterm := .applyArgs (.term 4) [.var 0, .var 1, .var 3]
+def negation : Preterm := .applyArgs (.term 0) [.var 3]
+def quantified : Preterm := .applyArgs (.term 2) [.var 0, .var 3]
+def selective : Preterm := .applyArgs (.term 4) [.var 0, .var 1, .var 3]
 
 /-- A surviving regular argument does not need a returned bound dependency. -/
 theorem regular_contribution_without_return_dependency :
@@ -112,7 +116,7 @@ theorem partial_application_has_no_free_variable_derivation :
     ¬ ∃ free, FreeVars signature context (.app (.term 2) (.var 0)) free :=
   (freeVariables_none_iff _ _ _).mp partial_application_rejected
 
-private def invalidSignature : TermSignature
+def invalidSignature : TermSignature
   | 0 => some ⟨[.bound 0], 1, {1}⟩
   | 1 => some ⟨[.regular 1 ∅], 1, {0}⟩
   | 2 => some ⟨[.bound 0, .regular 1 {1}], 1, ∅⟩

@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.Gunky
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicControls
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.Gunky
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicControls
 
 /-!
 # The two projections of the product site, and Cantor space
@@ -37,6 +39,8 @@ holds on the regions inside a fixed open set.
   isolated point (`puncture_excluded_middle_not_forced`). The internal logic of the product
   site is not classical, whatever the host's logic is.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

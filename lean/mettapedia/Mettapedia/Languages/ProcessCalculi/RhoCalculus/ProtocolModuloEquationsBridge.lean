@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ProtocolModuloEquations
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.TypedCommunicationProtocol
+module
+
+public import Mettapedia.GSLT.Dynamics.ProtocolModuloEquations
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.TypedCommunicationProtocol
 
 /-!
 # The rho calculus as a dependent protocol modulo equations
@@ -16,6 +18,9 @@ retaining its independent native typing evidence.  Static equations, dynamic
 receipts, and typing therefore meet through explicit maps rather than one
 combined judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

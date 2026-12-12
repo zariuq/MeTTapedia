@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.Kernel.Conversion
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Conversion
 
 /-! # Exact witness, congruence and fresh unfolding controls for MM0 conversion -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,7 +12,7 @@ namespace Mettapedia.Languages.MM0.Kernel.ConversionControls
 
 open Preterm ConvWitness
 
-private def signature : TermSignature
+def signature : TermSignature
   | 0 => some ⟨[.regular 1 ∅], 1, ∅⟩
   | 1 => some ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
   | 2 => some ⟨[.regular 1 ∅], 1, ∅⟩
@@ -19,7 +23,7 @@ private def signature : TermSignature
   | 7 => some ⟨[], 0, ∅⟩
   | _ => none
 
-private def definitions : Definition.Signature
+def definitions : Definition.Signature
   | 2 => some ⟨[], .app (.term 0) (.var 0)⟩
   | 3 => some ⟨[0], .applyArgs (.term 1)
       [.var 2, .applyArgs (.term 1) [.var 0, .var 1]]⟩
@@ -27,12 +31,12 @@ private def definitions : Definition.Signature
   | 6 => some ⟨[], .term 7⟩
   | _ => none
 
-private def context : Context :=
+def context : Context :=
   [.bound 0, .bound 0, .regular 1 {0}, .regular 1 ∅, .bound 0, .bound 0, .bound 1]
 
-private def definedCall : Preterm := .app (.term 2) (.var 2)
-private def expanded : Preterm := .app (.term 0) (.var 2)
-private def aliasWitness : ConvWitness := .unfold 2 [.var 2] []
+def definedCall : Preterm := .app (.term 2) (.var 2)
+def expanded : Preterm := .app (.term 0) (.var 2)
+def aliasWitness : ConvWitness := .unfold 2 [.var 2] []
 
 theorem typed_reflexivity_accepts :
     check signature definitions context (.refl (.var 2)) (.var 2) (.var 2) 1 = true := by decide +kernel

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.HOLProofTemplates
+module
+
+public import Mettapedia.Languages.Megalodon.HOLProofTemplates
+
+@[expose] public section
 
 /-!
 # Instantiating the native logical proof programs
@@ -238,3 +242,5 @@ theorem orE {casesProgram leftProgram rightProgram : Pf}
 #print axioms orE
 
 end Mettapedia.Languages.Megalodon.HOLLogicalProofInference
+
+end

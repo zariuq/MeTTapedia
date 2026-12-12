@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScheduledRun.Certificates
-import Mettapedia.Machines.ScheduledRun.Detection
+module
+
+public import Mettapedia.Machines.ScheduledRun.Certificates
+public import Mettapedia.Machines.ScheduledRun.Detection
 
 /-!
 # Sound local-interval detection and a conservative detector portfolio
@@ -11,6 +13,8 @@ a correctness prototype, not a claimed efficient native candidate enumerator.
 Combining its sound claims with the global monitor retains the latter's
 finite-state completeness without choosing a new runtime default.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedOperations
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedOperations
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnControls
 
 /-!
 # Physical-position controls for compound typed-prefix obligations
@@ -8,6 +10,9 @@ These local controls use the actual row-work and phase operations. They do
 not assert complete host reachability for an invented row. The existing
 named-call controls separately execute source-produced frames and guards.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

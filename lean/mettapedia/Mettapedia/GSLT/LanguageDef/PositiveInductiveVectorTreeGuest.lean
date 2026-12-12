@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResults
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResults
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
 
 /-!
 # A length-indexed VectorTree guest in the cumulative calculus
@@ -22,6 +24,9 @@ The declaration and endpoint checkers are executable data here.  Their
 proof-producing qualification and typed receipts live in the companion
 controls module.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

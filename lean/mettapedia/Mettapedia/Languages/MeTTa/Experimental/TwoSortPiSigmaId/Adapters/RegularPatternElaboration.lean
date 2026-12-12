@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.BidirectionalCompleteness
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PresentationTypingBridge
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.BidirectionalCompleteness
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PresentationTypingBridge
 
 /-!
 # Strict Pattern elaboration for the regular two-sort kernel
@@ -15,6 +17,9 @@ Binder bodies are opened with the established fresh-name policy before their
 recursive elaboration.  This makes the executable elaborator a partial inverse
 of contextual quotation while preserving locally nameless hygiene.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

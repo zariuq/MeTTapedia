@@ -1,21 +1,25 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencySound
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Comparison
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILLayeredCrown
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.HazardControl
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TransportReadout
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.GSLT.Core.SearchStreamProductivity
-import Mettapedia.GSLT.Dynamics.RegionHolePlan
-import Mettapedia.GSLT.Dynamics.GuardRevision
-import Mettapedia.TypeTheory.UniverseLevel.Notation
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalDependentFactorization
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalSemanticThinness
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalLocalTruncation
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalTransportDiscriminator
-import Mettapedia.TypeTheory.ListSuffixCostComparison
-import Mettapedia.TypeTheory.ObserverTransportCompatibility
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Confluence.ReceiverRace
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencySound
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Comparison
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILLayeredCrown
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.HazardControl
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TransportReadout
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.GSLT.Core.SearchStreamProductivity
+public import Mettapedia.GSLT.Dynamics.RegionHolePlan
+public import Mettapedia.GSLT.Dynamics.GuardRevision
+public import Mettapedia.TypeTheory.UniverseLevel.Notation
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalDependentFactorization
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalSemanticThinness
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalLocalTruncation
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalTransportDiscriminator
+public import Mettapedia.TypeTheory.ListSuffixCostComparison
+public import Mettapedia.TypeTheory.ObserverTransportCompatibility
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Confluence.ReceiverRace
+
+@[expose] public section
 
 /-!
 # The ledger of qualified normalization and compositional observation
@@ -359,3 +363,5 @@ alias transportedTermNotObserver :=
 end Erasure
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.NormalizationLedger
+
+end

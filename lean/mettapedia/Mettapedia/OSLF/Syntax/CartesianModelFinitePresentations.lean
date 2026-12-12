@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLocalPresentability
-import Mathlib.CategoryTheory.Presentable.Limits
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLocalPresentability
+public import Mathlib.CategoryTheory.Presentable.Limits
 
 /-!
 # Finite presentations over authored cartesian contexts
@@ -11,6 +13,8 @@ finite-limit object category, with the existing context-product equations
 already imposed. A universal extension theorem and the operational/logic
 generators are further constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

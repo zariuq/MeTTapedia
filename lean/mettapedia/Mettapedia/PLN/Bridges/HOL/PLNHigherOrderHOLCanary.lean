@@ -1,12 +1,16 @@
-import Mathlib.Probability.UniformOn
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLLinkBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDeductionBridge
+module
+
+public import Mathlib.Probability.UniformOn
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLLinkBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDeductionBridge
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCanary
 

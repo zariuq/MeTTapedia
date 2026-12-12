@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Authoring
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Authoring
 
 /-!
 # Composition of distinct structural views at shared origins
@@ -14,6 +16,8 @@ about any historical implementation's module semantics. Origins are retained.
 Ordered builder occurrences, source spans, and rule realizations require their
 own interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

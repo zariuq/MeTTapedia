@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
-import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
+public import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
 
 /-!
 # The independently authored all-arity polyadic binding signature
@@ -14,6 +16,8 @@ The structural equation declarations are the original seven scope and
 parallel schemas transported through that map. No behavioral equation or
 operational correspondence is presumed by these declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,33 @@
-import Mettapedia.Languages.Metamath.MM2NormalStackCorrespondence
-import Mettapedia.Languages.Metamath.SourceInferenceExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2NormalStackCorrespondence
+public import Mettapedia.Languages.Metamath.SourceInferenceExecution
+
+public meta import Mettapedia.Languages.Metamath.MM2NormalStackCorrespondence
+import all Mettapedia.Languages.Metamath.MM2NormalStackCorrespondence
+public meta import Mettapedia.Languages.Metamath.SourceInferenceExecution
+import all Mettapedia.Languages.Metamath.SourceInferenceExecution
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -361,3 +389,5 @@ theorem normalFold_accepts_iff_sourceTree_with_phaseLocalMM2Trace
 #print axioms normalFold_accepts_iff_sourceTree_with_phaseLocalMM2Trace
 
 end Mettapedia.Languages.Metamath.MM2NormalProofCorrespondence
+
+end

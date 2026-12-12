@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareTyping
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareTyping
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Second-order schema typing
@@ -19,6 +21,8 @@ a rule (`RuleTyping`) reads both sides so.
 A collection rest of a schema is a splice: its value must be a collection value
 (`RestsSpliced`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

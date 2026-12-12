@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Henkin1950.RepresentativeIndependence
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.RepresentativeIndependence
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

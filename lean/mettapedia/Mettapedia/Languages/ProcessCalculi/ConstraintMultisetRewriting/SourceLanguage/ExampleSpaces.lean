@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # Spaces: creation, addition seen by a later query, removal, multiplicity
@@ -11,6 +13,8 @@ removed by unification; the query then sees the two rows added before it and not
 The bag of answers is `{2, 2}`: the additions are seen, the removal is seen, and the multiplicity of the
 stored rows is kept (`spaces_example`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

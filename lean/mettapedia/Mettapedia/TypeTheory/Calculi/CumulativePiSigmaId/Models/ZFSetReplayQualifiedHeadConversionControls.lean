@@ -1,6 +1,36 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHeadConversion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplaySupportedLambdaControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHeadConversion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplaySupportedLambdaControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseFormation
+
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHeadConversion
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHeadConversion
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplaySupportedLambdaControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplaySupportedLambdaControls
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseFormation
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseFormation
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Computed dependent argument across a checked universe-head conversion
@@ -50,7 +80,7 @@ theorem heads_related : Tower.HeadEq SourceHead TargetHead := by decide +kernel
 
 theorem heads_syntactically_different : SourceHead ≠ TargetHead := by decide
 
-private def divergentHeads : Tower.Head → ZFSet.{u} :=
+def divergentHeads : Tower.Head → ZFSet.{u} :=
   fun head => if head = SourceHead then ∅ else ZFSet.powerset ∅
 
 /-- A checked head step by itself cannot constrain an arbitrary interpretation
@@ -116,3 +146,5 @@ theorem computed_argument_head_converted (h : CofinalInaccessibles.{u})
 #print axioms computed_argument_head_converted
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayQualifiedHeadConversionControls
+
+end

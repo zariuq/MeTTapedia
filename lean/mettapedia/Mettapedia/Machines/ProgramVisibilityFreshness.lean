@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ProgramVisibility
+module
+
+public import Mettapedia.Machines.ProgramVisibility
 
 /-!
 # What a fresher reading of the program requires
@@ -22,6 +24,8 @@ read of the actual path (`ProgramVisibility.run`). Two limits follow.
 Every change of grain is observable: moving some reads to another grain
 preserves every run exactly when it moves none of them (`retime_exact_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

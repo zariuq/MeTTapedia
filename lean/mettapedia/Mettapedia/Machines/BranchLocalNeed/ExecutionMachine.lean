@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
 
 /-!
 # Reference Need execution with optional causal receipts
@@ -19,6 +21,9 @@ interpreter or compiled tier may omit storage only under an observer that does
 not demand those histories. The semantic work account still counts the receipt
 operations; these laws make no claim about the physical cost of recording.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedExecution
 
@@ -198,7 +203,7 @@ variable {keepReceipts : Bool}
 variable {Origin Local Resume Rule Value StableFault RetryableFault Effect :
   Type*}
 
-private def finished
+def finished
     (machine :
       CoreMachine Origin Local Resume Rule Value StableFault RetryableFault
         Effect)
@@ -212,7 +217,7 @@ private def finished
     control := control
     work := machine.work.bump lookups updates receipts allocations }
 
-private def retryMachine
+def retryMachine
     (machine :
       CoreMachine Origin Local Resume Rule Value StableFault RetryableFault
         Effect)

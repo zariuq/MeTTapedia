@@ -1,10 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextOnTransform
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomOnTransform
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOnTransform
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyReturnOnTransform
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalEntry
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextOnTransform
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomOnTransform
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOnTransform
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyReturnOnTransform
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalEntry
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Focused HE evaluation on one Transform program
@@ -16,6 +18,9 @@ complete batch; publication instead takes one occurrence at the root.
 The history is reversed so a publication adds one constructor regardless
 of the length of the already published history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,17 +52,17 @@ variable {Context World : Type}
 
 /-! ## The two structural rules -/
 
-private def resumeInput : Tm :=
+def resumeInput : Tm :=
   pattern 2 [.var 0, .var 1, symTerm 0, appTerm (appTerm (.var 2) (.var 3)) (.var 4), .var 5, .var 6]
 
-private def resumeOutput : Tm := pattern 2 ([0, 2, 3, 4, 5, 6].map .var)
+def resumeOutput : Tm := pattern 2 ([0, 2, 3, 4, 5, 6].map .var)
 
 def resumeRule : RuleWithCondition Nat Tm := StateRulesOnTheStep.rule resumeInput resumeOutput []
 
-private def publishInput : Tm :=
+def publishInput : Tm :=
   pattern 2 [.var 0, .var 1, symTerm 0, symTerm 0, .var 2, appTerm (.var 3) (.var 4)]
 
-private def publishOutput : Tm :=
+def publishOutput : Tm :=
   pattern 2 [.var 0, .var 1, symTerm 0, symTerm 0, appTerm (.var 3) (.var 2), .var 4]
 
 def publishRule : RuleWithCondition Nat Tm := StateRulesOnTheStep.rule publishInput publishOutput []
@@ -1115,7 +1120,7 @@ theorem relation_step_iff (code : Presentation Context World)
             refine ⟨publishRule, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), ?_⟩
             exact (publish_rewrite_iff code _ _ _ _ _ _ _ _).mpr ⟨first, rest, rfl, rfl, rfl, result⟩
 
-private abbrev program (code : Presentation Context World) (environment : WorldEnvironment Context World) (policy : Policy) :=
+abbrev program (code : Presentation Context World) (environment : WorldEnvironment Context World) (policy : Policy) :=
   specialized rows (relationGraph (operations code environment policy)) {r | r ∈ rules}
 
 def theory (O : Type) [DecidableEq O] (code : Presentation Context World)

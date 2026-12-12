@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryPathMaps
-import Mathlib.CategoryTheory.Adjunction.Whiskering
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryPathMaps
+public import Mathlib.CategoryTheory.Adjunction.Whiskering
 
 /-!
 # Universal interpretation of retained paths
@@ -11,6 +13,8 @@ Its complete internal functor acts on identities, matching composition and
 all future maps. The target is an arbitrary category-valued diagram; no
 behavioral equation or recovery of erased occurrences is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

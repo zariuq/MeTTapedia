@@ -1,7 +1,13 @@
-import Mathlib.SetTheory.Ordinal.Notation
-import Mathlib.Order.Compare
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Ordering.Lemmas
+public import Mathlib.SetTheory.Ordinal.Notation
+public import Mathlib.Order.Compare
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Tactic
+
+import all Mathlib.Data.Ordering.Lemmas
+@[expose] public section
 
 /-!
 # Checked ordinal priorities in finite Cantor normal form
@@ -189,3 +195,5 @@ theorem coefficient_precedes_tail : compare [(2, 3)] [(2, 2), (1, 100)] = .gt :=
 theorem tail_breaks_tie : compare [(2, 3), (0, 1)] [(2, 3)] = .gt := by decide +kernel
 
 end Mettapedia.Algorithms.OrdinalPriority
+
+end

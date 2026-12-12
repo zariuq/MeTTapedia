@@ -1,6 +1,10 @@
-import Mathlib.Computability.Partrec
-import Mathlib.Data.Nat.Basic
-import Mathlib.Tactic.Push
+module
+
+public import Mathlib.Computability.Partrec
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Tactic.Push
+
+@[expose] public section
 
 -- Helper lemma: Boolean negation is computable
 -- Proof: not is Primrec (from Mathlib), and Primrec → Computable

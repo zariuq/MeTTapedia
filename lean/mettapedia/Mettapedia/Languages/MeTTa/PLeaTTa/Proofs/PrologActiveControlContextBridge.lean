@@ -10,7 +10,12 @@ Main exports: ActiveControlFrame, ActiveControlContext,
   ActiveControlContext.plug_activeCollectionCells,
   ActiveControlContext.enterFindallResult
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallFrameZipperBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallFrameZipperBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologActiveControlContextBridge
 

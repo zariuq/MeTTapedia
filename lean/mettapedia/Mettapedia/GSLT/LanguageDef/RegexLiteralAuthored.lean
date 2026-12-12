@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.RegexLiteralOrdinal
-import Mettapedia.GSLT.LanguageDef.RegexSourceObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexLiteralOrdinal
+public import Mettapedia.GSLT.LanguageDef.RegexSourceObservation
+
+import all Mettapedia.GSLT.LanguageDef.RegexLiteralOrdinal
+import all Mettapedia.GSLT.LanguageDef.RegexSourceObservation
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Authored-source authority for the admitted literal-trie realization
@@ -46,11 +77,11 @@ theorem trie_selected_source_iff {request : Term} {pattern : Pattern}
 
 namespace Controls
 
-private def alternatives : Pattern := .alt (.literal 97) (.seq (.literal 97) (.literal 98))
-private def compiled := Graph.checkedCompile alternatives
-private def pc (address : Address) : Graph.Owned compiled.program := Graph.resolve compiled address
+def alternatives : Pattern := .alt (.literal 97) (.seq (.literal 97) (.literal 98))
+def compiled := Graph.checkedCompile alternatives
+def pc (address : Address) : Graph.Owned compiled.program := Graph.resolve compiled address
 
-private def admitted : Plan (Graph.Owned compiled.program) :=
+def admitted : Plan (Graph.Owned compiled.program) :=
   .branch (pc .root) (.scalar (pc (.left .root)) 97 (.accept (pc .ending)))
     (.jump (pc (.right .root))
       (.scalar (pc (.left (.right .root))) 97
@@ -64,13 +95,13 @@ private theorem admitted_acyclic : Acyclic admitted := by
   simp only [admitted, Acyclic, states]
   decide
 
-private def initial : Thread (Graph.Owned compiled.program) 2 :=
+def initial : Thread (Graph.Owned compiled.program) 2 :=
   ⟨(pc .root, 0), CaptureObservation.initialRegisters 0, []⟩
 
-private def observe (thread : Thread (Graph.Owned compiled.program) 2) :=
+def observe (thread : Thread (Graph.Owned compiled.program) 2) :=
   CaptureObservation.observe initial.point.2 thread 1
 
-private def prefixWinner : Thread (Graph.Owned compiled.program) 2 :=
+def prefixWinner : Thread (Graph.Owned compiled.program) 2 :=
   ⟨(pc .ending, 1), initial.registers, [false]⟩
 
 theorem actual_authored_source_prefers_shorter_first_alternative :
@@ -111,3 +142,5 @@ theorem unicode_span_uses_original_utf8_bytes :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexLiteralAuthored
+
+end

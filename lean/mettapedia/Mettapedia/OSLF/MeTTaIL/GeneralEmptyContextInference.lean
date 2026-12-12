@@ -1,9 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
 
 /-! A nonempty capture schema with no authored capture context uses the
 existing grammar-inference branch. This theorem exposes that branch without
 evaluating unrelated root-admission tests.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

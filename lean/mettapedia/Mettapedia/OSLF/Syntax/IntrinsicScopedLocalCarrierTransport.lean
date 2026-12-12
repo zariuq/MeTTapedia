@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
 
 /-!
 # Transport of operational evidence through fiber equivalences
@@ -7,6 +9,9 @@ An equivalence of evidence carriers transports substitution and authored rule
 actions together. The rule occurrence, binder-local judgments and ordered
 premise positions are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

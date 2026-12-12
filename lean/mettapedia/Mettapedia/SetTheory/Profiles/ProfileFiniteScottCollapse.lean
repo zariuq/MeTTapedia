@@ -1,4 +1,8 @@
-import Mettapedia.SetTheory.Profiles.ProfileFiniteScottReadout
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileFiniteScottReadout
+
+@[expose] public section
 
 /-!
 # Constructed finite quotient and recount
@@ -1061,3 +1065,5 @@ theorem global_origin_is_a_different_readout :
 end Controls
 
 end Mettapedia.SetTheory.Profiles.ProfileFiniteScottCollapse
+
+end

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.TwoReadings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.TwoReadings
+import all Init.Prelude
 
 /-!
 # A value type that computes: the numbers with their recursor are qualified at every level
@@ -21,6 +24,9 @@ value type of a typed interpreter whose codes are numerals is one: `val 0 = num`
 answer; at level one the qualified package then gives subject reduction and decided conversion for
 every typed instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

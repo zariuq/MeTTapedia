@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.Regex
+module
+
+public import Mettapedia.Computability.RegularLanguages.Regex
 
 /-!
 # Literal words and finite character classes
@@ -7,6 +9,8 @@ These are elaborations into Mathlib's existing expression structure. Their
 languages are specified directly as singleton words and sets of one-letter
 words; no matching procedure occurs in either specification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

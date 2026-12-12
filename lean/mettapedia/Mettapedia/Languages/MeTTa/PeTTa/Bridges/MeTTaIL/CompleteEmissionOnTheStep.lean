@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
-import Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep
 
 /-!
 # An emitted language, through PeTTa, on the transform step
@@ -15,6 +17,8 @@ evaluator to the transform step. This is the composite.
 The plan is any one the emitter accepts in the class profile. Nothing here is proved
 per language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

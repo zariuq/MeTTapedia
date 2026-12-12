@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PagedFold
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PagedFold
 
 /-!
 # Completion and exact callback accounting for admitted folds
@@ -8,6 +10,8 @@ those slices with host entry/return steps yields a completed fold, its exact
 accumulator trace, and separate source/host debits. The callback debit is
 derived from the actual evaluator, never supplied by a profitability estimate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

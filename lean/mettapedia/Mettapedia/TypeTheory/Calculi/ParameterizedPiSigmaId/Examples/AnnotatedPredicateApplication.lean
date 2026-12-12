@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateApplication
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateApplication
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
 
 /-!
 # Dependent product application with a guarded Boolean domain
@@ -9,6 +11,8 @@ The identity method has a family that depends on its input and output.
 Applying it retains the exact substituted source family. False arguments
 fail the domain guard, and a false result fails the specialized family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

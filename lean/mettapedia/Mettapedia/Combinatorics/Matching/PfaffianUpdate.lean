@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Pfaffian
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Pfaffian
 
 /-!
 # A rank-two update of a signed matching sum
@@ -14,6 +16,8 @@ commutative ring.
 The unsigned matching sum has no such identity: there the doubly used terms add up instead of
 cancelling, and only vanish when `2 = 0`.
 -/
+
+@[expose] public section
 
 namespace MatchingPfaffian
 

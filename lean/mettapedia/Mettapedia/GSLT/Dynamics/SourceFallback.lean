@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.EmptyDemandCoherence
+module
+
+public import Mettapedia.GSLT.LanguageDef.EmptyDemandCoherence
 
 /-!
 # Source-local zero observation for `case`
@@ -23,6 +25,8 @@ Coverage, faults, receipts, and resumable frontiers are extra report
 coordinates; observing an open or faulty report as completed zero would be a
 separate error, not a different `case` law.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.SourceFallback
 

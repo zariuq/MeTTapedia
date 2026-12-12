@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ScopedFundedAssays
-import Mettapedia.OSLF.Syntax.ParallelScopeDecisionControls
+module
+
+public import Mettapedia.OSLF.Framework.ScopedFundedAssays
+public import Mettapedia.OSLF.Syntax.ParallelScopeDecisionControls
 
 /-!
 # Actual quotient payloads through funded scope assays
@@ -11,6 +13,8 @@ payload earns neither verdict. Distinct origins remain in the receipts.
 The selected price is the classifier-query fee, not a complete predicate
 evaluation account.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

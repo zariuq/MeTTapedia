@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetTraceProofs
-import Mettapedia.Logic.HOL.SetSumProjectionProofs
+module
+
+public import Mettapedia.Logic.HOL.SetTraceProofs
+public import Mettapedia.Logic.HOL.SetSumProjectionProofs
 
 /-!
 # Retained dependent products of set traces
@@ -9,6 +11,9 @@ possible output sets. Separation keeps exactly the traces whose application
 has the required fibre type. Abstraction and application typing are retained
 proof programs; the body-typing and argument-domain premises are explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Presentation
-import Mathlib.Data.List.Monad
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Presentation
+public import Mathlib.Data.List.Monad
 
 /-!
 # Scoped lexical binding with effects
@@ -13,6 +15,8 @@ Lowering removes every let by lambda application. Its proof preserves the
 entire monadic meaning, including higher-order results and captured variables.
 It does not identify relational pattern matching with lexical binding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

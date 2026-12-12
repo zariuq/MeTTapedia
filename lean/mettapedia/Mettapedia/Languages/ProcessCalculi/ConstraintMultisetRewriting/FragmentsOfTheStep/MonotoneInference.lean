@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.GroundFirings
-import Mathlib.Order.FixedPoints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.GroundFirings
+public import Mathlib.Order.FixedPoints
 
 /-!
 # Monotone inference: runs reach Datalog's least model
@@ -35,6 +37,9 @@ present, as in Datalog's set semantics.
   fails once rules check absence, and the two outcomes are two minimal stable stores rather than one
   least model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

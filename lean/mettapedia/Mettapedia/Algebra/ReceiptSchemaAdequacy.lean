@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.WorkSpanInformationLoss
+module
+
+public import Mettapedia.Algebra.WorkSpanInformationLoss
 
 /-!
 # What a receipt must carry to support exact replay
@@ -21,6 +23,8 @@ colour, declaration identity, boundary evidence, or elaboration path
 cannot detect a swap in that field.  The provenance-swap fixture is
 therefore a genuine tamper test, not a formality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 

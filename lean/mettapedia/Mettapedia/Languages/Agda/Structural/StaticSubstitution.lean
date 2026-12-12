@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticSyntax
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticSyntax
 
 /-!
 # Substitution on structural static rule parameters
@@ -8,6 +10,8 @@ the actual raw terms occurring in the static rules; they do not assume that an
 arbitrary substitution preserves typing. The latter needs typed images for its
 variables and a separate induction on derivations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

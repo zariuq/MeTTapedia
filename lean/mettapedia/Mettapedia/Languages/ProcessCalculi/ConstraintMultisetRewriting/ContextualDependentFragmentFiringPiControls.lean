@@ -1,5 +1,23 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringPi
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringForeignControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringPi
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringForeignControls
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringPi
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringForeignControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # The Π solver on a Π-former store and on the earlier witnesses
@@ -14,6 +32,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
 
 Every run is the actual solver in the actual driver, evaluated by the kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,7 +72,7 @@ def constantType : TypeOver twoTypes :=
     TowerModel.algebra ContextualDependentInversion.Controls.declarations_formed ExecutableTowerChoices.choices
     ContextualDependentInversion.Controls.reducer 16 twoTypes (.pi (.var 1) (.var 2))).get constant_formed).val
 
-theorem function_levels : constantType.level = familyType.level := by decide +kernel
+theorem function_levels : constantType.level = familyType.level := by kernel_reflexivity
 
 theorem functionUniverse_formed : (ContextualDependentPruning.formType (S := setting) TowerModel.facts TowerModel.roots
     TowerModel.heads TowerModel.algebra ContextualDependentInversion.Controls.declarations_formed
@@ -82,7 +103,7 @@ def towardA : Term twoTypes functionUniverse :=
 def piStore : EquationStore (TotalTerm twoTypes) :=
   closeStore ((Spine.stop functionUniverse).toScoped ⟨functionUniverse, towardX, towardA⟩)
 
-theorem piStore_length : piStore.length = 1 := by decide +kernel
+theorem piStore_length : piStore.length = 1 := by kernel_reflexivity
 
 def piEquation : Equation (TotalTerm twoTypes) :=
   piStore.head (List.ne_nil_of_length_pos (by rw [piStore_length]; decide))
@@ -109,13 +130,13 @@ theorem pi_in_fragment : InFragmentStore piStore := by
 /-! ## Runs -/
 
 /-- **The fragment solver leaves it suspended.** -/
-theorem pi_fragment_suspended : (run fragmentOnly piStore 4).readout = .suspended := by decide +kernel
+theorem pi_fragment_suspended : (run fragmentOnly piStore 4).readout = .suspended := by kernel_reflexivity
 
 /-- **The identity solver leaves it suspended.** -/
-theorem pi_identity_suspended : (run identityOnly piStore 4).readout = .suspended := by decide +kernel
+theorem pi_identity_suspended : (run identityOnly piStore 4).readout = .suspended := by kernel_reflexivity
 
 /-- **The Π solver commits on it**, with a principal answer. -/
-theorem pi_solved : (run piOnly piStore 2).readout = .commit := by decide +kernel
+theorem pi_solved : (run piOnly piStore 2).readout = .commit := by kernel_reflexivity
 
 theorem pi_principal :
     ∃ state finished, run piOnly piStore 2 = .solved state finished ∧
@@ -147,8 +168,8 @@ def pairAType : TypeOver twoTypes :=
     TowerModel.algebra ContextualDependentInversion.Controls.declarations_formed ExecutableTowerChoices.choices
     ContextualDependentInversion.Controls.reducer 16 twoTypes (.sigma (.var 1) (.var 2))).get pairA_formed).val
 
-theorem pairX_level : pairXType.level = familyType.level := by decide +kernel
-theorem pairA_level : pairAType.level = familyType.level := by decide +kernel
+theorem pairX_level : pairXType.level = familyType.level := by kernel_reflexivity
+theorem pairA_level : pairAType.level = familyType.level := by kernel_reflexivity
 
 /-- `Σ A X ≐ Σ A A` over `A X : U0`. -/
 def sigmaStore : EquationStore (TotalTerm twoTypes) :=
@@ -158,21 +179,21 @@ def sigmaStore : EquationStore (TotalTerm twoTypes) :=
 
 /-- **The Π solver decomposes Σ types too**: `Σ A X ≐ Σ A A` commits with `X := A`; the identity
 solver leaves it suspended. -/
-theorem sigma_solved : (run piOnly sigmaStore 2).readout = .commit := by decide +kernel
+theorem sigma_solved : (run piOnly sigmaStore 2).readout = .commit := by kernel_reflexivity
 
-theorem sigma_identity_suspended : (run identityOnly sigmaStore 4).readout = .suspended := by decide +kernel
+theorem sigma_identity_suspended : (run identityOnly sigmaStore 4).readout = .suspended := by kernel_reflexivity
 
 /-! ## No regression on the earlier stores -/
 
-theorem flexFlex_pi_solved : (run piOnly flexFlexStore 2).readout = .commit := by decide +kernel
+theorem flexFlex_pi_solved : (run piOnly flexFlexStore 2).readout = .commit := by kernel_reflexivity
 
-theorem crossed_pi_solved : (run piOnly crossedStore 2).readout = .commit := by decide +kernel
+theorem crossed_pi_solved : (run piOnly crossedStore 2).readout = .commit := by kernel_reflexivity
 
-theorem id_pi_refuted : (run piOnly idStore 2).readout = .refuted := by decide +kernel
+theorem id_pi_refuted : (run piOnly idStore 2).readout = .refuted := by kernel_reflexivity
 
-theorem repeated_pi_suspended : (run piOnly repeatedStore 4).readout = .suspended := by decide +kernel
+theorem repeated_pi_suspended : (run piOnly repeatedStore 4).readout = .suspended := by kernel_reflexivity
 
-theorem blocked_pi_suspended : (run piOnly blockedStore 4).readout = .suspended := by decide +kernel
+theorem blocked_pi_suspended : (run piOnly blockedStore 4).readout = .suspended := by kernel_reflexivity
 
 /-! ## The solving-in-place witness stays undecided -/
 

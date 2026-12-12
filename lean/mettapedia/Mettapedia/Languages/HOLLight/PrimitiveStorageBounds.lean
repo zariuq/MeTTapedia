@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
-import Mettapedia.Languages.OpenTheory.StorageSize
-import Mettapedia.Languages.HOLLight.StorageSize
+module
+
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public import Mettapedia.Languages.OpenTheory.StorageSize
+public import Mettapedia.Languages.HOLLight.StorageSize
 
 /-!
 # Storage growth of computed HOL Light primitive expansions
@@ -10,6 +12,9 @@ are produced by the actual fresh-namespace algorithm; instantiation uses the
 existing capture-avoiding operation. These are payload bounds, independently
 of a running-time account.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.PrimitiveStorageBounds
 open Mettapedia.Languages.OpenTheory PrimitiveTransport
@@ -440,8 +445,7 @@ theorem betaExpansion_conclusion_size (domain : Ty) (body : DBTerm) (codomain : 
   have equalitySize := equalityOfSameType_size
     (betaRedex domain body codomain checkedBody argument argumentType)
     (betaReduced domain body codomain checkedBody argument argumentType) (by rfl)
-  simp only [betaRedex, betaReduced] at equalitySize ⊢
-  rw [equalitySize]
+  erw [equalitySize]
   change 3 + 1 + (48 + OpenTheory.StorageSize.canonical (betaRedex domain body codomain checkedBody argument argumentType) +
     OpenTheory.StorageSize.canonical (betaReduced domain body codomain checkedBody argument argumentType)) ≤ _
   rw [redexBound]

@@ -1,9 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.TypedInterpreter
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.RecursiveRun
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.SigmaIdentity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Readback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.TypedInterpreter
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.RecursiveRun
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.SigmaIdentity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Readback
+import all Init.Prelude
 
 /-!
 # Readback for the dependent programs: rigid spines determine their arguments
@@ -54,6 +57,9 @@ weak-head normal form (`head_type`). So:
 The tree already refutes equal rigid spines with different heads (`not_equal_of_rigid_heads`); this
 module supplies the same-head, argument-wise half for the constants these programs match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

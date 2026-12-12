@@ -1,6 +1,50 @@
-import Mettapedia.GSLT.LanguageDef.DerivabilitySemanticQualification
-import Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker
-import Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivabilitySemanticQualification
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker
+public import Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
+
+public meta import Mettapedia.GSLT.LanguageDef.DerivabilitySemanticQualification
+import all Mettapedia.GSLT.LanguageDef.DerivabilitySemanticQualification
+public meta import Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker
+import all Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker
+public meta import Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
+import all Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The base checker extended with a selected set-operation lane
@@ -30,19 +74,19 @@ open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 open Mettapedia.GSLT.LanguageDef.SemanticEvidence
 open Mettapedia.GSLT.LanguageDef
 
-private abbrev priorStatement :=
+abbrev priorStatement :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker.Statement
 
-private abbrev priorCertificate :=
+abbrev priorCertificate :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker.Certificate
 
-private abbrev priorLayer :=
+abbrev priorLayer :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker.layer
 
-private abbrev operationTheory :=
+abbrev operationTheory :=
   Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority.theory
 
-private abbrev operationContract :=
+abbrev operationContract :=
   Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority.contract
 
 /-! ## Extended statements, meanings, and evidence -/
@@ -191,3 +235,5 @@ end Canary
 #print axioms Canary.universalMembership_not_meaning
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetOperationChecker
+
+end

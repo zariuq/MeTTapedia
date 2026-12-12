@@ -1,9 +1,11 @@
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Logic.Relation
-import Mathlib.Order.Closure
-import Mathlib.Order.Monotone.Basic
-import Mettapedia.Ethics.RecipientCenteredCare
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Logic.Relation
+public import Mathlib.Order.Closure
+public import Mathlib.Order.Monotone.Basic
+public import Mettapedia.Ethics.RecipientCenteredCare
 
 /-!
 # Development of care scopes by relational expansion
@@ -28,6 +30,8 @@ Finite-set scopes can enter this interface by the ordinary coercion to sets.
 
 Reference: Garden of Minds, "Good and Evil".
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

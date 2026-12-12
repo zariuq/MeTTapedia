@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnGather
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBranches
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnGather
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBranches
 
 /-! Ordinary instances of the remaining terminal, argument and branch rows.
 They use the actual authored field projections rather than a parallel rule set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

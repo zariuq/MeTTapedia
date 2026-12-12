@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Spines
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Spines
 
 /-!
 # The based identity eliminator
@@ -19,6 +21,8 @@ The eliminator is semantic: at a reducible path it reduces to its method, and
 at a neutral path it is neutral. Its computation rule preserves typing given the
 facts about the weak-head forms of types, by injectivity of identity types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

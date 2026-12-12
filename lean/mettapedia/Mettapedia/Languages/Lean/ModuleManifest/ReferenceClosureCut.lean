@@ -12,7 +12,7 @@ also covers deleted edges. The prefix to the first edited declaration uses
 only edges that agree in both graphs.
 -/
 
-public section
+@[expose] public section
 
 set_option autoImplicit false
 

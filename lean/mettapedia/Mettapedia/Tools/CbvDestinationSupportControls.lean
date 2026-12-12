@@ -1,6 +1,11 @@
-import Mettapedia.Tools.CbvDestinationSupport
+module
+
+public import Mettapedia.Tools.CbvDestinationSupport
 
 /-! # The support shortcut works without executing the codec -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

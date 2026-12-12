@@ -1,5 +1,7 @@
-import Mettapedia.LearningTheory.FiniteClass
-import Mettapedia.Ethics.HostVirtuePossession
+module
+
+public import Mettapedia.LearningTheory.FiniteClass
+public import Mettapedia.Ethics.HostVirtuePossession
 
 /-!
 # Virtue as learning
@@ -44,6 +46,9 @@ situations, when the exemplar's disposition is in the class.
   samples, relative to one distribution, and the overfit agent is what the
   difference allows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

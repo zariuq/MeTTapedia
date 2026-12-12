@@ -1,6 +1,8 @@
-import Mettapedia.Languages.OpenTheory.WorldModelQueryGSLT
-import Mettapedia.OSLF.Framework.WMCalculusFreeSemanticModel
-import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
+module
+
+public import Mettapedia.Languages.OpenTheory.WorldModelQueryGSLT
+public import Mettapedia.OSLF.Framework.WMCalculusFreeSemanticModel
+public import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
 
 /-!
 # Semantic separation is not strict initiality of WM readings
@@ -12,6 +14,9 @@ arrows preserve raw state operations strictly. The OpenTheory theorem-list
 reading gives a concrete counterexample: append remembers order even though
 membership observations do not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

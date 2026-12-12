@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Random Fourier features and online class means
@@ -22,6 +24,8 @@ in feature dimension, invertibility or estimation quality of the empirical
 covariance, classification accuracy, or the paper's empirical comparison
 with learned representations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

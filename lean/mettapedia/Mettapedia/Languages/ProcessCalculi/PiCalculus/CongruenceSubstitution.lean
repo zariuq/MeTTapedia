@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceKeys
-import Mettapedia.OSLF.MeTTaIL.FreeNameMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceKeys
+public import Mettapedia.OSLF.MeTTaIL.FreeNameMaps
 
 /-!
 # Structural congruence is closed under substitution
@@ -11,6 +13,9 @@ through them unchanged (`substList_input_fresh`, `substList_nu_fresh`, `substLis
 binder can be renamed so first (`substList_input`, `substList_nu`, `substList_replicate`). With these, each law of
 structural congruence survives substitution (`congruent_substList`, `congruent_substitute`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

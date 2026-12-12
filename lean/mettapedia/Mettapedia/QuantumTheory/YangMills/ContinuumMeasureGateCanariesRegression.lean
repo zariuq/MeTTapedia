@@ -1,8 +1,12 @@
-import Mettapedia.QuantumTheory.YangMills.ContinuumMeasureGateCanaries
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ContinuumMeasureGateCanaries
 
 /-!
 # Yang-Mills continuum-measure gate canary regression
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

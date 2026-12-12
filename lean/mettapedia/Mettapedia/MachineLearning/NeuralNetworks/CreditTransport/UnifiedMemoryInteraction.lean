@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.EvidenceMemoryDynamics
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RetrievalAddressedAcceleration
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AddressableEvidenceMemory
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.EvidenceMemoryDynamics
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RetrievalAddressedAcceleration
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AddressableEvidenceMemory
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
 
 /-!
 # Unified memory, credit, and finite-intervention identification
@@ -14,6 +16,9 @@ optimizer inheritance are explicit factors rather than hidden parts of a
 endpoint; program discovery requires an additional bridge and is not inferred
 from credit geometry alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

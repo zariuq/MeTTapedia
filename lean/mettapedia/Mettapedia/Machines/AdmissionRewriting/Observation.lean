@@ -1,4 +1,6 @@
-import Mettapedia.Machines.AdmissionRewriting.Invariance
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.Invariance
 
 /-!
 # What a rewrite must preserve: `collapse`, empty scrutinees, and every fuel prefix
@@ -29,6 +31,8 @@ prints and answers (`charge_afterwards_insufficient`).  Nor is an equal answer b
 equal effects enough: two orders of one `superpose` answer and print alike, and `once`
 tells them apart (`bag_and_effects_insufficient`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

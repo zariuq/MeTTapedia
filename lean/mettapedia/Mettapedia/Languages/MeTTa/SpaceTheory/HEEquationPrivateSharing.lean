@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEStampedEquationOrigins
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEStampedEquationOrigins
 
 /-! # When can opening each candidate share an allocation by stored name?
 The observer sees a finite ordered sequence of private-variable uses and
 their aliasing, fixing the caller's names. This is not a licence to change
 an equation evaluator or to ignore identities in a retained continuation.
 Add such uses to the observation when the client can see them. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationPrivateSharing
 open Mettapedia.Languages.MeTTa.HE.EquationBatchAllocation (Allocation)

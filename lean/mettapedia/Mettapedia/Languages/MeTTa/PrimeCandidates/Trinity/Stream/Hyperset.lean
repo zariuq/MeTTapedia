@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
-import Mettapedia.GSLT.Dynamics.DemandAgreement
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
+public import Mettapedia.GSLT.Dynamics.DemandAgreement
 
 /-!
 # What a hyperset keeps of a running program
@@ -17,6 +19,8 @@ cycle.
   loop are one hyperset, while the cycle returns after two steps and the loop after one
   (`shape_forgotten`). Read at `Ω`, both are `Ω` (`shape_forgotten_omega`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

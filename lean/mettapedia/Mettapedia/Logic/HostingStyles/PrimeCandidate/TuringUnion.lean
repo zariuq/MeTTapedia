@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.PresentedSteps
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.PresentedSteps
 
 /-!
 # Hosting by rewrites of the candidate's own: the union with the universal Turing theory
@@ -30,6 +32,9 @@ carry no premise.
   only to its rearrangements.
 * The map is not exhausting (`turingMap_not_exhausting`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

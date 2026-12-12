@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SuccessorOrderPrefixSums
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderPrefixSums
 
 /-!
 # Successor-offset witnesses from successor-closure order
@@ -8,6 +10,9 @@ successor. This is positive offset in the natural-number profile. The generic
 construction uses the two least closure relations and requires no separate
 induction, injectivity or separation premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
-import Mettapedia.PLN.Bridges.PredictiveCoding.EvidenceRegisterBridge
-import Mettapedia.PLN.Evidence.BinEvNat
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
+public import Mettapedia.PLN.Bridges.PredictiveCoding.EvidenceRegisterBridge
+public import Mettapedia.PLN.Evidence.BinEvNat
 
 /-!
 # Exact belief-register instance
@@ -14,6 +16,8 @@ The identity readout below is intentional: the claimed output is the complete
 register state itself, not an unrestricted neural prediction.  The existing
 evidence-register bridge supplies the nontrivial decoded Gaussian/PLN readout.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

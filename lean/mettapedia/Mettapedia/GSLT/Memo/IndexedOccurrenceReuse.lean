@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.ReadFootprints
-import Mettapedia.Machines.Cursor.OccurrenceQueryRevisions
+module
+
+public import Mettapedia.GSLT.Memo.ReadFootprints
+public import Mettapedia.Machines.Cursor.OccurrenceQueryRevisions
 
 /-!
 # Retaining ordered observations of a changing space
@@ -9,6 +11,9 @@ a predicate, not a list of visited slots. Revisions are scoped to a single
 store history. A partial index cannot issue a receipt. A reader already
 entered on that history continues at its entry cut.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Memo.IndexedOccurrenceReuse
@@ -105,9 +110,9 @@ theorem nested_at_revisions {C A B : Type} (outer : Calls C A B)
         ReadFootprints.nestedReads outer inner (observe s.store) :=
   ReadFootprints.nested_agrees _ _ _ _ fun q mem => (validate s q es h).2 (same q mem)
 
-private def graph : State Nat := run initial [.put [0,1], .put [0,1]]
-private def q₀ : Request Nat := (0,0)
-private def q₁ : Request Nat := (0,1)
+def graph : State Nat := run initial [.put [0,1], .put [0,1]]
+def q₀ : Request Nat := (0,0)
+def q₁ : Request Nat := (0,1)
 
 theorem duplicate_and_negative_controls :
     observe graph.store q₀ = [(0,[0,1]),(1,[0,1])] ∧

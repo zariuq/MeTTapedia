@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
 
 /-!
 # Equation-class covers and operational implementations
@@ -20,6 +22,8 @@ reflection of steps.  Thus a parser table, chart, or VM record may implement a
 pipeline stage, but it is never itself an additional semantic intermediate
 language: the public endpoints remain GSLTs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

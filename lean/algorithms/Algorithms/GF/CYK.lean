@@ -1,6 +1,12 @@
-import Algorithms.GF.CompiledIR
-import Algorithms.GF.Tokenize
-import Std.Data.HashMap
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.ExposedHashable
+public import Algorithms.GF.CompiledIR
+public import Algorithms.GF.Tokenize
+public import Std.Data.HashMap
+
+@[expose] public section
 
 namespace Algorithms.GF.CYK
 
@@ -10,13 +16,18 @@ structure SpanCatKey where
   cat : CatId
   startPos : Nat
   endPos : Nat
-  deriving Repr, DecidableEq, BEq, Hashable, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_repr_matchers _root_.Algorithms.GF.CYK.SpanCatKey
+derive_exposed_hashable _root_.Algorithms.GF.CYK.SpanCatKey
 
 inductive ParseTree where
   | leaf : CatId → FunId → Tok → ParseTree
   | unary : CatId → FunId → ParseTree → ParseTree
   | node : CatId → FunId → ParseTree → ParseTree → ParseTree
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_repr_matchers _root_.Algorithms.GF.CYK.ParseTree
 
 namespace ParseTree
 
@@ -30,23 +41,25 @@ end ParseTree
 structure Parsed where
   derivation : ParseTree
   recovered : ExportedTree
-  deriving Repr, DecidableEq, Inhabited
+  deriving DecidableEq, Inhabited
+
+derive_repr_matchers _root_.Algorithms.GF.CYK.Parsed
 
 abbrev ParseTable := Std.HashMap SpanCatKey (Array Parsed)
 
-private def tableGet? (table : ParseTable) (key : SpanCatKey) : Option (Array Parsed) :=
+def tableGet? (table : ParseTable) (key : SpanCatKey) : Option (Array Parsed) :=
   Std.HashMap.get? table key
 
-private def tableGetD (table : ParseTable) (key : SpanCatKey) : Array Parsed :=
+def tableGetD (table : ParseTable) (key : SpanCatKey) : Array Parsed :=
   Std.HashMap.getD table key #[]
 
-private def containsParsed (xs : Array Parsed) (y : Parsed) : Bool :=
+def containsParsed (xs : Array Parsed) (y : Parsed) : Bool :=
   xs.any (fun x => decide (x = y))
 
-private def appendUnique (xs ys : Array Parsed) : Array Parsed :=
+def appendUnique (xs ys : Array Parsed) : Array Parsed :=
   ys.foldl (fun acc y => if containsParsed acc y then acc else acc.push y) xs
 
-private def insertParses (table : ParseTable) (key : SpanCatKey) (newParses : Array Parsed) : ParseTable × Bool :=
+def insertParses (table : ParseTable) (key : SpanCatKey) (newParses : Array Parsed) : ParseTable × Bool :=
   let old := tableGetD table key
   let merged := appendUnique old newParses
   if merged.size = old.size then
@@ -54,16 +67,16 @@ private def insertParses (table : ParseTable) (key : SpanCatKey) (newParses : Ar
   else
     (table.insert key merged, true)
 
-private def singletonLeaf (lhs : CatId) (funName : FunId) (tok : Tok) (recovered : ExportedTree) : Array Parsed :=
+def singletonLeaf (lhs : CatId) (funName : FunId) (tok : Tok) (recovered : ExportedTree) : Array Parsed :=
   #[{ derivation := ParseTree.leaf lhs funName tok, recovered := recovered }]
 
-private def singletonUnary (lhs : CatId) (funName : FunId) (child : Parsed) (recovered : ExportedTree) : Array Parsed :=
+def singletonUnary (lhs : CatId) (funName : FunId) (child : Parsed) (recovered : ExportedTree) : Array Parsed :=
   #[{ derivation := ParseTree.unary lhs funName child.derivation, recovered := recovered }]
 
-private def singletonNode (lhs : CatId) (funName : FunId) (left right : Parsed) (recovered : ExportedTree) : Array Parsed :=
+def singletonNode (lhs : CatId) (funName : FunId) (left right : Parsed) (recovered : ExportedTree) : Array Parsed :=
   #[{ derivation := ParseTree.node lhs funName left.derivation right.derivation, recovered := recovered }]
 
-private def unaryParents (g : NormalizedGrammar) (childCat : CatId) : List NormalizedProduction :=
+def unaryParents (g : NormalizedGrammar) (childCat : CatId) : List NormalizedProduction :=
   g.unaryProductions.foldr
     (fun (_, prod) acc =>
       match prod.rhs with
@@ -71,7 +84,7 @@ private def unaryParents (g : NormalizedGrammar) (childCat : CatId) : List Norma
       | _ => acc)
     []
 
-private partial def closeUnary (g : NormalizedGrammar) (table : ParseTable) (seedKeys : List SpanCatKey) : ParseTable := Id.run do
+partial def closeUnary (g : NormalizedGrammar) (table : ParseTable) (seedKeys : List SpanCatKey) : ParseTable := Id.run do
   let mut table := table
   let mut work := seedKeys
   while !work.isEmpty do

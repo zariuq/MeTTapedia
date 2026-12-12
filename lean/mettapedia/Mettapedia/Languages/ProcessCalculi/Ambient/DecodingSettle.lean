@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingNormal
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSettle
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingNormal
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSettle
 
 /-!
 # Enough fuel settles the reading
@@ -10,6 +12,9 @@ input or a replication to its own block.
 With fuel past three times the weight, more fuel changes nothing (`decode_settle`), so two readings with enough fuel
 agree (`decodeForm_settled`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

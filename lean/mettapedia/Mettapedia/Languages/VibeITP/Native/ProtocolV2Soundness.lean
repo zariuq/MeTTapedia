@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Native.ProtocolV2Bounds
-import Mettapedia.Languages.VibeITP.Spec.ProtocolV2Invariant
-import Mettapedia.Languages.VibeITP.Spec.ProtocolRegistrations
+module
+
+public import Mettapedia.Languages.VibeITP.Native.ProtocolV2Bounds
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolV2Invariant
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolRegistrations
 
 /-!
 # Decoded v2 runs retain proof-calculus evidence
@@ -10,6 +12,9 @@ preserve logical evidence and the original registered-goal tracking. Closing
 every pending challenge therefore supplies a v2 derivation for each previously
 registered goal. Native storage/process refinement remains a separate claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Native.ProtocolV2Soundness

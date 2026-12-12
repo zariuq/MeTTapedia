@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Binding naturality of structural language translations
@@ -16,6 +18,9 @@ translated through `CalculusLanguageSymbols.judgment`.  Naturality for
 opening and instantiation is consequently stated for judgment-shaped claims;
 an explicit counterexample shows why it is false for arbitrary raw patterns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.Logic.LP.VariantMatching
+module
+
+public import Mettapedia.Logic.LP.VariantMatching
 
 /-! The variant solver compares an entire tuple of terms with one shared
 renaming. Exact success of that solver is an equivalence relation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
 
 /-!
 # ρ-Calculus Semantic COMM Substitution
@@ -18,6 +20,8 @@ syntactic substitution, while providing the operational substitution used by the
 - drop-of-quote collapses only when the COMM substitution itself revealed the
   quoted process under the drop.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

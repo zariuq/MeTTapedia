@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ResourcePreorder
-import Mettapedia.GSLT.LanguageDef.ResourceComputation
-import Mettapedia.GSLT.LanguageDef.ResourceExecutionControls
-import Mathlib.Order.Preorder.Finite
+module
+
+public import Mettapedia.GSLT.LanguageDef.ResourcePreorder
+public import Mettapedia.GSLT.LanguageDef.ResourceComputation
+public import Mettapedia.GSLT.LanguageDef.ResourceExecutionControls
+public import Mathlib.Order.Preorder.Finite
 
 /-!
 # Resource frontiers of qualified checking routes
@@ -18,6 +20,9 @@ the chosen abstract machine and encodings, not native elapsed time or bytes.
 The frontier is mathematical: no bound on computing or discovering these
 costs is inferred. In particular, measuring a run's peak can require that run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

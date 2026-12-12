@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorMailboxCall
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorWorldStoreExecution
-import Mettapedia.Languages.Erlang.ActorMailboxReplies
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorMailboxCall
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorWorldStoreExecution
+public import Mettapedia.Languages.Erlang.ActorMailboxReplies
 
 /-! The loaded pending callback preserves every carried field. A waiting
 reply commits only its administrative account while retaining the source
 world. This covers these callback branches, not value-returning callbacks,
 generated kernel linkage or complete actor scheduling. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Lists
-import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Lists
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
 
 /-!
 # Template scope, part 9: lexical inventory, stored lists, criterion 10
@@ -26,6 +28,8 @@ import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
   (ii) needs a crossing set that leaves the private name out.
 * Criterion 10 (rows 24–28): `crit10_matrix`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.ListsCorpus
 

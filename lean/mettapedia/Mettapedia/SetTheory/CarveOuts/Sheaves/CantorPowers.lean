@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Representability
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Naturals
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Cantor
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Representability
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Naturals
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Cantor
 
 /-!
 # The basic small-map axioms on sheaves over Cantor space
@@ -27,6 +29,8 @@ degenerate form of a class of all maps, and representability fails by Cantor's t
 `Sheaves.Cantor`, which assumes (R) for these sheaves, has an unsatisfiable hypothesis
 (`cantor_sheaf_not_basicSmallMapAxioms`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuns
 
 /-!
 # Explicit submission and administrative lowering
@@ -9,6 +11,9 @@ does not change the observed store or grant permission. A complete boundary
 event lowers to precisely these two steps. Every ready-to-ready finite run
 reflects to the boundary events, retaining their firing identities and order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplay
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeExamples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplay
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplay
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeExamples
+import all Init.Data.ByteArray.Basic
+@[expose] public section
 
 /-!
 # Executable receipt-replay examples
@@ -85,3 +91,5 @@ theorem malformed_source_rejected :
 
 end ReceiptReplayExamples
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HigherOrderContextClosure
-import Mettapedia.Order.PredicateFixedPointEncodings
+module
+
+public import Mettapedia.GSLT.Logic.HigherOrderContextClosure
+public import Mettapedia.Order.PredicateFixedPointEncodings
 
 /-!
 # Quantified predicates for the existing higher-order progression operator
@@ -11,6 +13,8 @@ coinduction compare these independently formed formulas with the existing
 lattice construction. Literal IPO labels recover the original reactive
 system's bisimilarity without a branching assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

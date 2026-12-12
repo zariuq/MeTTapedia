@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.Sequence
-import Mettapedia.Machines.Cursor.Composition
+module
+
+public import Mettapedia.Machines.Cursor.Sequence
+public import Mettapedia.Machines.Cursor.Composition
 
 /-!
 # Executable controls for the cursor algebra
@@ -9,6 +11,8 @@ early stopping, live representation transfer, and a nonterminating client.
 Negative controls expose replay and speculative work. An indexed protocol
 also makes a pull after terminal exhaustion unrepresentable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -202,7 +206,7 @@ def expense (_ : List Bool) : Operation → Nat
 def twoRecords : Prog Operation response Nat :=
   .call (.record true) fun _ => .call (.record false) fun _ => .ret 7
 
-private def oneRecord (bit : Bool) : Prog Operation response Nat :=
+def oneRecord (bit : Bool) : Prog Operation response Nat :=
   .call (.record bit) fun _ => .ret 7
 
 /-- An inspection cut retains the actual next operation and its performed
@@ -266,7 +270,7 @@ theorem a_paused_return_is_not_a_completed_answer :
 
 /-- The independent action declares the whole history update, not just the
 returned value. Refusal has no safe success execution. -/
-private def action : (op : Operation) → Action (List Bool) (response op)
+def action : (op : Operation) → Action (List Bool) (response op)
   | .record bit => ⟨fun _ => True, fun before _ after => after = before ++ [bit]⟩
   | .refuse => ⟨fun _ => False, fun _ value _ => Empty.elim value⟩
 

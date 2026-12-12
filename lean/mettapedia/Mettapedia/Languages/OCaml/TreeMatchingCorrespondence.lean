@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.TreeValueCorrespondence
-import Mettapedia.Languages.OCaml.TreePatternMatching
-import Mettapedia.Languages.OCaml.PatternMatching
+module
+
+public import Mettapedia.Languages.OCaml.TreeValueCorrespondence
+public import Mettapedia.Languages.OCaml.TreePatternMatching
+public import Mettapedia.Languages.OCaml.PatternMatching
 
 /-! Both successful bindings and failure are preserved by code allocation.
 Clause correspondence retains the first successful clause and its body. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

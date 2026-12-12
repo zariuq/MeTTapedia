@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86LegacyFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86LegacyFetch
 
 /-!
 # Full fetch and decode for opcodes without a ModRM byte
@@ -12,6 +14,9 @@ and a REX byte treated as an opcode are refused.
 Instruction effects, emitted-byte identity and program/ABI composition are
 separate contracts. The theorem does not assign new instruction semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

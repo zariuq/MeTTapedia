@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.VectorFunction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.VectorFunction
 
 /-!
 # The rows of `append`, typed after their match
@@ -17,6 +19,9 @@ teaches. For `append`, whose length argument is inaccessible, the match teaches 
 So both rows of the vector function pass the typing check of the definitional class, in the step's own
 package with addition and append declared computing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

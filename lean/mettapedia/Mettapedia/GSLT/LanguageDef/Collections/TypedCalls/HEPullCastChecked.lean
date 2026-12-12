@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastTrace
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullStructuralComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastTrace
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullStructuralComparison
+
+@[expose] public section
 
 /-!
 # The matching law for a cast's imported cursor
@@ -45,3 +49,5 @@ theorem licensed {Presentation : Type} (source : TypeSource Presentation) (polic
 #print axioms licensed
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastChecked
+
+end

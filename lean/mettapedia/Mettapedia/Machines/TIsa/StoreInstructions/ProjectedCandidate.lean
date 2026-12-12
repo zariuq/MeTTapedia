@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.CandidateProjection
-import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.CandidateProjection
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
 
 /-!
 # Native placement of a candidate projection
@@ -9,6 +11,9 @@ of a word read recovers exactly the corresponding observation. For a
 field outside the demand the total address map may use a default
 cell, which no instruction in the compiled plan reads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

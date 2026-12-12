@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NativeLocalPiEta
-import Mettapedia.TypeTheory.ContextualLocalUniversesDecoding
+module
+
+public import Mettapedia.TypeTheory.NativeLocalPiEta
+public import Mettapedia.TypeTheory.ContextualLocalUniversesDecoding
 
 /-!
 # Computational decoding of native local type formers
@@ -9,6 +11,9 @@ through its canonical base-change comparison. That comparison carries
 the actual abstraction and evaluation sections. Dependent pairs decode
 through the proved family equality without changing either witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

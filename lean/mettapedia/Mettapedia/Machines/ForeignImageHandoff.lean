@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Scoped handoff of an already decoded foreign image
@@ -26,6 +29,8 @@ model counts decoded nodes and candidate inspections, not C instructions,
 physical allocations, allocation failures or total-runtime optimality.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ForeignImageHandoff
@@ -36,7 +41,8 @@ inductive Source where
   | openVar (name : Nat)
   | resource (token : Nat)
   | marked (value : Source)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ForeignImageHandoff.Source
 
 def Source.nodes : Source → Nat
   | .datum _ | .openVar _ | .resource _ => 1
@@ -84,7 +90,8 @@ inductive Image where
   | openVar (identity name : Nat)
   | resource (position token : Nat)
   | marked (position : Nat) (value : Image)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ForeignImageHandoff.Image
 
 inductive View where
   | datum (value : Nat)
@@ -92,7 +99,8 @@ inductive View where
   | openVar (identity name : Nat)
   | resource (identity token : Nat)
   | marked (identity : Nat) (value : View)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ForeignImageHandoff.View
 
 def Image.observe : Image → View
   | .datum _ value => .datum value
@@ -150,7 +158,8 @@ structure Scope where
   presentation : Nat
   owner : Nat
   variableMap : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ForeignImageHandoff.Scope
 
 abbrev Heap := Scope → Nat → Source
 
@@ -159,7 +168,8 @@ structure Record where
   source : Nat
   image : Image
   registrations : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ForeignImageHandoff.Record
 
 def readRecord (heap : Heap) (scope : Scope) (source start : Nat) : Record :=
   ⟨scope, source, decode (heap scope source) start, (heap scope source).registrations⟩

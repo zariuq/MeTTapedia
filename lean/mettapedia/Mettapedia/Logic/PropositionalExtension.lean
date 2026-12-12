@@ -1,5 +1,9 @@
-import Mettapedia.Logic.PropositionalHilbertChecking
-import Foundation.Propositional.ClassicalSemantics.Hilbert
+module
+
+public import Mettapedia.Logic.PropositionalHilbertChecking
+public import Foundation.Propositional.ClassicalSemantics.Hilbert
+
+@[expose] public section
 
 /-!
 # Fresh definitions in classical propositional proof checking
@@ -485,3 +489,5 @@ example : checkDAG oldClaim { worked with definitions := [] } = false := by deci
 end Controls
 
 end Mettapedia.Logic.PropositionalExtension
+
+end

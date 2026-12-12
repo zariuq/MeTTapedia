@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Dynamics.JoinAggregation
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
+module
+
+public import Mettapedia.GSLT.Dynamics.JoinAggregation
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+
+@[expose] public section
 
 /-!
 # Signed differences of a stored-row join
@@ -210,3 +214,5 @@ end Controls
 end
 
 end Mettapedia.GSLT.Dynamics.SignedJoinDeltas
+
+end

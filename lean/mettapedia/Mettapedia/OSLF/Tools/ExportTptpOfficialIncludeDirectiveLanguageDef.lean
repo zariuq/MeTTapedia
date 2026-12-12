@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
+
+@[expose] public section
 
 /-!
 # Export the official TPTP include-directive LanguageDef
@@ -35,3 +39,5 @@ end Mettapedia.OSLF.Tools.ExportTptpOfficialIncludeDirectiveLanguageDef
 def main (arguments : List String) : IO UInt32 :=
   Mettapedia.OSLF.Tools.ExportTptpOfficialIncludeDirectiveLanguageDef.runCli
     arguments
+
+end

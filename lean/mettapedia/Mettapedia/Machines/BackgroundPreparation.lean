@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadCertifiedQueryReuse
-import Mettapedia.Machines.TierUpReplayCost
+module
+
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
+public import Mettapedia.Machines.TierUpReplayCost
 
 /-!
 # Availability and validity are different
@@ -10,6 +12,8 @@ Scheduling completion does not give a worker authority to publish a
 live effect. The cost model separately accounts for a spare core and
 for compiler work consumed by a request that finishes too soon.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -77,11 +81,11 @@ theorem completion_order_irrelevant (family : Family State Authority Query Key V
 
 namespace Controls
 
-private def choices : Family Bool Bool Unit Empty Unit Nat :=
+def choices : Family Bool Bool Unit Empty Unit Nat :=
   ofDerivation (fun current _ => if current then 7 else 3)
 
-private def oldProposal : Finished choices := ⟨0, capture choices false ()⟩
-private def currentProposal : Finished choices := ⟨2, capture choices true ()⟩
+def oldProposal : Finished choices := ⟨0, capture choices false ()⟩
+def currentProposal : Finished choices := ⟨2, capture choices true ()⟩
 
 /-- Staleness and not-yet-ready are independent ways to skip a proposal. -/
 theorem stale_fast_candidate_is_skipped :

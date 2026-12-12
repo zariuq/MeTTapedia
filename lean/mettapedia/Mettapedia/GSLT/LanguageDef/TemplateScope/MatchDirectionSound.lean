@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionUnify
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionUnify
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # Template scope: a both-sides match is a ground unifier
@@ -33,6 +35,8 @@ intrinsically scoped terms of a binding signature, with no store.  The
 both-sides code rule (`holeFill`) is the mirror image of its `setMeta` step, in
 another term language.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 
@@ -121,10 +125,10 @@ theorem refineStep_dataStore {σ σ' : GStore S X} (hσ : DataStore σ) {n : Nm 
       subst h
       intro m w hw
       by_cases hm : m = n
-      · simp only [hm, if_true, Option.some.injEq] at hw
+      · simp only [hm, ite_true, Option.some.injEq] at hw
         rw [← hw]
         exact hg
-      · simp only [hm, if_false] at hw
+      · simp only [hm, ite_false] at hw
         exact hσ m w hw
   | some w =>
       simp only [hs] at h

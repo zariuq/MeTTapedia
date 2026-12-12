@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingDecides
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingDecides
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
 
 /-!
 # The pattern unifier decides within its fuel
@@ -30,6 +32,8 @@ is bound to a variable, met again inside a later argument, and the unifier decid
 used); `Controls.cyclic_binding_pattern_runs_out` (on a substitution that is not idempotent
 the pattern unifier runs out with the fuel it is given: the hypothesis is used).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

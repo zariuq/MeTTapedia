@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Gradual
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Gradual
 
 /-!
 # Gradual typing beside the contract
@@ -33,6 +35,9 @@ leaves a variable free (`numberIndexedFamily_unknown_argument`); a typed
 argument inconsistent with a parameter the valuation does not reach blocks
 the rule (`numberIndexedFamily_string_index`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

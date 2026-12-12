@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Qualification
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.RootDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Qualification
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.RootDeterminism
 
 /-!
 # One `=`, two readings: where they agree and the smallest places where they cannot
@@ -37,6 +39,9 @@ decisions' terms, a row that may enter conversion has the discipline of an `Atom
 deterministic, closed under substitution, independent of the store), and any other row is a `Proc`
 (a computation): it runs by firings and the knowledge treats its calls as rigid.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

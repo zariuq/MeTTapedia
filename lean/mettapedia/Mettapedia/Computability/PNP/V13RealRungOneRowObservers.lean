@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.V13RealRungOneLinear
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungOneLinear
 
 /-!
 # PNP v13 real rung one: row-observer hard core
@@ -13,6 +15,8 @@ The remaining hard core is the span-counting statement that a q-row adaptive
 observer hits the blocking event with probability at most about `2^(q-m)` under
 the sampled invertible linear map.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

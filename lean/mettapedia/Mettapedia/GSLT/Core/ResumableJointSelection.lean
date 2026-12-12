@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.JointDemand
-import Mettapedia.GSLT.Core.WellFoundedSearch
-import Mettapedia.GSLT.Core.WeightOrderedSelection
+module
+
+public import Mettapedia.GSLT.Core.JointDemand
+public import Mettapedia.GSLT.Core.WellFoundedSearch
+public import Mettapedia.GSLT.Core.WeightOrderedSelection
 
 /-!
 # Resumable include/exclude search for joint witnesses
@@ -14,6 +16,9 @@ The source observation is independently specified by `List.sublistsLen`.
 Structural descent proves closure, and the denotation theorem proves exact
 collection multiplicity for every lawful controller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

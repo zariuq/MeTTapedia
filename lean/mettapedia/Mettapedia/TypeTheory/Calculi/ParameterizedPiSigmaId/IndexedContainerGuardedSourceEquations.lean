@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedMethodContexts
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedMethodContexts
 
 /-!
 # Equations for a generated method telescope
@@ -7,6 +9,9 @@ Normalize the complete dependent pair of size and source context before
 transporting its context component. This retains the original generator and
 does not require unfolding its size proofs inside a dependent cast.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

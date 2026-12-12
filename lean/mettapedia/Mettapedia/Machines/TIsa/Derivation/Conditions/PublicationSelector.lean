@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
-import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredAsks
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredAsks
 
 /-!
 # Selecting a publication with an ordinary or specialized poll
@@ -9,6 +11,9 @@ specialized route builds code from the rule entries of the supplied
 store and uses the supplied condition service, not an earlier one.
 The exactness certificate includes refusal and insufficient allowance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

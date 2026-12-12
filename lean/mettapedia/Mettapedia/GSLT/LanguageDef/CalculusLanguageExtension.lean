@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Flat calculus-language extensions
@@ -22,6 +24,9 @@ the base's own judgments at the root of any derivation
 executable-checkable; the full derivation-level conservativity theorem
 builds on it in the correspondence arc).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -215,30 +220,30 @@ theorem residual_apply {source target : CalculusLanguageDef}
 
 namespace Canary
 
-private def firstType : TypeDecl :=
+def firstType : TypeDecl :=
   TypeDecl.plain "append-only-calculus:first"
 
-private def secondType : TypeDecl :=
+def secondType : TypeDecl :=
   TypeDecl.plain "append-only-calculus:second"
 
-private def insertedType : TypeDecl :=
+def insertedType : TypeDecl :=
   TypeDecl.plain "append-only-calculus:inserted"
 
-private def source : CalculusLanguageDef :=
+def source : CalculusLanguageDef :=
   { name := "append-only-calculus:source"
     types := [firstType, secondType]
     terms := []
     equations := []
     rewrites := [] }
 
-private def appendedTarget : CalculusLanguageDef :=
+def appendedTarget : CalculusLanguageDef :=
   { name := "append-only-calculus:target"
     types := [firstType, secondType, insertedType]
     terms := []
     equations := []
     rewrites := [] }
 
-private theorem appended : AppendOnlyCalculusRefinement source appendedTarget where
+theorem appended : AppendOnlyCalculusRefinement source appendedTarget where
   types := by simp [source, appendedTarget]
   terms := by simp [source, appendedTarget]
   equations := by simp [source, appendedTarget]
@@ -253,7 +258,7 @@ theorem appended_target_reconstructed :
     appended.residual.apply source = appendedTarget :=
   appended.residual_apply
 
-private def middleInsertion : CalculusLanguageDef :=
+def middleInsertion : CalculusLanguageDef :=
   { name := "append-only-calculus:middle-insertion"
     types := [firstType, insertedType, secondType]
     terms := []
@@ -278,13 +283,13 @@ end AppendOnlyCalculusRefinement
 
 namespace Canary
 
-private def firstType : TypeDecl := TypeDecl.plain "extension-order:first"
-private def secondType : TypeDecl := TypeDecl.plain "extension-order:second"
+def firstType : TypeDecl := TypeDecl.plain "extension-order:first"
+def secondType : TypeDecl := TypeDecl.plain "extension-order:second"
 
-private def first : CalculusLanguageExtension :=
+def first : CalculusLanguageExtension :=
   { newTypes := [firstType] }
 
-private def second : CalculusLanguageExtension :=
+def second : CalculusLanguageExtension :=
   { newTypes := [secondType] }
 
 /-- Composition retains authored order in every row family. -/

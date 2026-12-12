@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.V13FaithfulnessAudit
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulnessAudit
 
 /-!
 # PNP v13 Phase E: small locked SAT smoke instance
@@ -9,6 +11,8 @@ contains the locked unit CNF and the Valiant-Vazirani-style row `x = rhs`;
 the neutral skeleton hides `rhs`.  Each ledger obligation is discharged as a
 separate lemma, with the expected safe-QSSM and boundary-mixing checks last.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

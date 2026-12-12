@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Hierarchy
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Hierarchy
 
 /-!
 # The hierarchy theorem for general implementations
@@ -35,6 +37,8 @@ read); the composed protocol calls it at those moments.
 - Maurice P. Herlihy and Jeannette M. Wing, "Linearizability: A Correctness Condition for
   Concurrent Objects", *ACM TOPLAS* 12(3):463–492 (1990) (linearizability and history replay).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

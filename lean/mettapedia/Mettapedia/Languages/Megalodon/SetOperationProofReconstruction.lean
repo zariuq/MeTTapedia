@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.ExtensionalityAxiomProofs
-import Mettapedia.Languages.Megalodon.SetOperationCompilerAcceptance
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitutionComposition
+module
+
+public import Mettapedia.Languages.Megalodon.ExtensionalityAxiomProofs
+public import Mettapedia.Languages.Megalodon.SetOperationCompilerAcceptance
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitutionComposition
+
+@[expose] public section
 
 /-!
 # Retained reconstruction under the common material declaration profile
@@ -19,7 +23,7 @@ open MathdataKernel HenkinTermInterpretation
 open HenkinTermInterpretation.NativeProof
 open SetOperationExtensionality
 
-private def knownPosition (declarations : List KnownDecl) (name : Name) (raw : Tm)
+def knownPosition (declarations : List KnownDecl) (name : Name) (raw : Tm)
     (found : lookupKnownList? declarations name = some raw) :
     {index : Fin declarations.length // (declarations.get index).proposition = raw} := by
   match declarations with
@@ -188,7 +192,7 @@ theorem term_roundTrip (instances : List (Ty Base × Ty Base)) {gamma : Ctx Unit
     | exact variable_roundTrip _
     | exact materialConstant_symbol instances _
 
-private def changeContext {gamma delta : Ctx Unit} (same : gamma = delta)
+def changeContext {gamma delta : Ctx Unit} (same : gamma = delta)
     {assumptions : List (Formula Symbol gamma)} {goal : Formula Symbol gamma}
     (proof : ProofSyntax Symbol assumptions goal) : ProofSyntax Symbol (same ▸ assumptions) (same ▸ goal) := by
   cases same
@@ -197,7 +201,7 @@ private def changeContext {gamma delta : Ctx Unit} (same : gamma = delta)
 private theorem contextCast_heq {gamma delta : Ctx Unit} (same : gamma = delta) (formula : Formula Symbol gamma) :
     HEq (same ▸ formula) formula := by cases same; rfl
 
-private theorem contextCast_map {gamma delta source : Ctx Unit} (same : gamma = delta)
+theorem contextCast_map {gamma delta source : Ctx Unit} (same : gamma = delta)
     (interpret : Formula Symbol source → Formula Symbol gamma) (inputs : List (Formula Symbol source)) :
     (same ▸ inputs.map interpret) = inputs.map (fun formula => same ▸ interpret formula) := by cases same; rfl
 
@@ -308,3 +312,5 @@ theorem accepted_meaning (instances : List (Ty Base × Ty Base)) (fuel depth : N
 #print axioms withoutGlobalFacts
 #print axioms nativeSource
 end Mettapedia.Languages.Megalodon.SetOperationProofReconstruction
+
+end

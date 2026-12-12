@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchResults
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchResults
 
 /-!
 # Correlated output words of a jointly fresh first-order CMR bag
@@ -8,6 +10,8 @@ own information after tells. A common source assignment correlates all
 members. The member word order is retained here; bag observers may forget it
 only through the separate permutation laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

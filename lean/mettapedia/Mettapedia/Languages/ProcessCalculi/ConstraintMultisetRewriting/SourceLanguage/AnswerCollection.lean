@@ -1,10 +1,12 @@
-import Mathlib.Data.List.Permutation
-import Mathlib.Data.Prod.Lex
-import Mathlib.Order.WithBot
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Data.Multiset.Sort
+module
+
+public import Mathlib.Data.List.Permutation
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Order.WithBot
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Data.Multiset.Sort
 
 /-!
 # Finite constrained answer collection
@@ -22,6 +24,8 @@ the answer bag. A live pending branch prevents completion, and reopening checks
 the selected answer's constraints together with the caller's constraints rather
 than conjoining sibling alternatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

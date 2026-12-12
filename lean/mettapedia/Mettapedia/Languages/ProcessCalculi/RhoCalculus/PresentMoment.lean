@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
 
 /-!
 # The Present Moment for ρ-Calculus Agents
@@ -31,6 +33,8 @@ internally with itself."
 - `presentMoment_subset_futureStates`: Present moment is subset of 1-step future
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.GSLT.Core.SemanticInvariant
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.GSLT.Core.SemanticInvariant
 
 /-!
 # Semantic transport along operational realizations
@@ -15,6 +17,8 @@ domain.  Graph representations may use finite graphs, compilers may use source
 and target observations, and logical languages may use model-theoretic
 denotations.  The operational map and semantic comparison remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

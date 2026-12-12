@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Representation
-import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Representation
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
 
 /-!
 # Shared HOL typing computed by the authored MeTTa library
@@ -10,6 +12,9 @@ context, and its function constructor uses the registered HOL Light name.
 This computation does not admit constants, operators or axioms: their
 declaration formation remains a separate obligation at the source boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

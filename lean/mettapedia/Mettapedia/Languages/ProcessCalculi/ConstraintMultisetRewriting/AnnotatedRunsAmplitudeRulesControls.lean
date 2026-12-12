@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeGather
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeGather
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeControls
 
 /-!
 # Controls for waveform guards as transform rules
@@ -36,6 +38,9 @@ A store holds path rows: `30` and `32` carry the path `1`, `31` carries `-1`.
   gathered with its status row, its rows cancel at the new cut, yet the certified guard reading that
   row is refused at every cut.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

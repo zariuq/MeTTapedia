@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Subst
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Subst
 
 /-!
 # Binder names over an intrinsic HOL context
@@ -7,6 +9,8 @@ Names decorate already scoped variables. Extending that decoration commutes
 with a typed renaming. Concrete exporters still establish freshness of the
 names they choose; this interface supplies no theorem authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

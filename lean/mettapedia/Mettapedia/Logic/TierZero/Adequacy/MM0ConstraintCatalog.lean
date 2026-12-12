@@ -1,4 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintTheoremApplication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintTheoremApplication
+
+@[expose] public section
 
 /-!
 # Source-origin activation of the complete MM0 rule-key catalog
@@ -186,3 +190,5 @@ theorem bounded_arguments_bind_only_the_request (target : Context) (name : Strin
   exact theoremRequest_contains_formal target.length schema.arity name index inside
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintCatalog
+
+end

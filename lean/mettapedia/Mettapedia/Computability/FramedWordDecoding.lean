@@ -1,4 +1,6 @@
-import Mettapedia.Computability.WordTemplateMachine
+module
+
+public import Mettapedia.Computability.WordTemplateMachine
 
 /-!
 # Independent decoding of complete framed words
@@ -8,6 +10,8 @@ The decoder retains empty fields and duplicate occurrences and refuses an
 unterminated final field. It operates on the emitted word, without access to
 the values from which that word was generated.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 
 namespace Mettapedia.Computability.WordTemplateMachine.Indexed

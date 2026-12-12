@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
 
 /-!
 # Structural metatheory of the annotated judgment
@@ -18,6 +20,8 @@ Generation: a typing ends with the rule of the term's former followed by
 conversions and subtyping steps (`CTypeLe`), and `CGenerationAt` states what the
 rule of each former needs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

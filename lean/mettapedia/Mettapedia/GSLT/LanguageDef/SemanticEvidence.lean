@@ -1,10 +1,12 @@
-import Mettapedia.Logic.Consequence.PiInstitution
-import Mathlib.Order.Closure
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.Data.Finset.Max
-import Mettapedia.GSLT.LanguageDef.IndexedCheckerOperational
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClone
-import Mettapedia.OSLF.NativeTypes.Certificates.Coding
+module
+
+public import Mettapedia.Logic.Consequence.PiInstitution
+public import Mathlib.Order.Closure
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.Data.Finset.Max
+public import Mettapedia.GSLT.LanguageDef.IndexedCheckerOperational
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClone
+public import Mettapedia.OSLF.NativeTypes.Certificates.Coding
 
 /-!
 # Semantic evidence, proof fibres, and meaning-preserving interpretations
@@ -23,6 +25,9 @@ Formerly `Mettapedia.GSLT.LanguageDef.NIKMetalogic`, part of the native inferenc
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKMetalogic`; it is now `Mettapedia.GSLT.LanguageDef.SemanticEvidence`.
 Its consequence-relation part (`PiInstitution`, `Derives`, `Theory`, `theorems`) was extracted to `Mettapedia.Logic.Consequence.PiInstitution`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.SemanticEvidence
 

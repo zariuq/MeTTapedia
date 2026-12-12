@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
 
 /-!
 # PNP v13 crux ledger: ambiguous SAT readouts
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
 Two satisfying witnesses with distinct readouts separate selected-output
 correctness from the arbitrary-output contract needed by SAT search.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

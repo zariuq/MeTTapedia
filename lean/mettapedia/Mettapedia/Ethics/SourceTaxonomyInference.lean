@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.SourceHierarchyConcordance
-import Mettapedia.Languages.KIF.TaxonomyInference
+module
+
+public import Mettapedia.Ethics.SourceHierarchyConcordance
+public import Mettapedia.Languages.KIF.TaxonomyInference
 
 /-!
 # Certified taxonomy consequences of the Formal Ethics source
@@ -15,6 +17,9 @@ two source subclass assertions.  The second derives that the source
 individual `KDT` is an instance of `EthicalTheory` through three subclass
 levels.  A reversed source leaf is retained as a rejection control.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

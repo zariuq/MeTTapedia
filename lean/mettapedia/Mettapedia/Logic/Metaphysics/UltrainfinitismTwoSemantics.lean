@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Metaphysics.MonadicSecondOrder
-import Mettapedia.Logic.GunkyMereology
-import Mettapedia.Logic.StoneGunkDuality
+module
+
+public import Mettapedia.Logic.Metaphysics.MonadicSecondOrder
+public import Mettapedia.Logic.GunkyMereology
+public import Mettapedia.Logic.StoneGunkDuality
 
 /-!
 # The ultrainfinitist theory is satisfiable under both standard and Henkin semantics
@@ -24,6 +26,8 @@ exactly the up-sets of its atoms (`isUltraSet_principalUp`, `isAtom_of_least`).
 These are *satisfiability* (model-existence) theorems relative to Lean's metatheory;
 no proof calculus is in scope and no proof-theoretic consistency claim is made.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Metaphysics
 

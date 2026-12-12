@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Correspondence
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Correspondence
 
 /-!
 # Mobile ambients on nested worlds, measured
@@ -20,6 +22,9 @@ key.
   stuck: it is also held by the union of the first state with the state of `(νm)open m.0`, in which nothing fires
   (`Controls.apart_stuck`). Two states that issued one name for two restrictions identify them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

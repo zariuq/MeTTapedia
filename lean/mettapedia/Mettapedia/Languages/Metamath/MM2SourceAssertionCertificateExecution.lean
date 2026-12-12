@@ -1,5 +1,13 @@
-import Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2FiniteListMembership
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2FiniteListMembership
+
+import all Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2FiniteListMembership
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+
+@[expose] public section
 
 /-!
 # Native assertion-certificate execution
@@ -102,24 +110,24 @@ def assertionCertificateFaultAtom (owner : Atom)
 
 /-! ## Ordinary-MM2 templates -/
 
-private def nilTemplate : Atom :=
+protected def nilTemplate : Atom :=
   .expression [.symbol "mm-nil"]
 
-private def consTemplate (head tail : Atom) : Atom :=
+protected def consTemplate (head tail : Atom) : Atom :=
   .expression [.symbol "mm-cons", head, tail]
 
-private def location (name : String) : Atom :=
+protected def location (name : String) : Atom :=
   .expression [.symbol "07", .symbol name]
 
-private def reloadLocation : Atom :=
+protected def reloadLocation : Atom :=
   .expression [.symbol "36", .symbol "mm-source-assertion-certificate-reload"]
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+protected def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
 
-private def sinkAtom : Sink → Atom
+protected def sinkAtom : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom =>
@@ -127,13 +135,13 @@ private def sinkAtom : Sink → Atom
   | .tail count atom =>
       .expression [.symbol "tail", natAtom count, atom]
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
-      .expression (.symbol "O" :: sinks.map sinkAtom)]
+      .expression (.symbol "O" :: sinks.map MM2SourceAssertionCertificateExecution.sinkAtom)]
 
-private def mkDirective (atom loc : Atom) (name : String)
+protected def mkDirective (atom loc : Atom) (name : String)
     (patterns : List Atom) (sinks : List Sink) : SourceExecFact :=
   { atom
     loc
@@ -144,34 +152,38 @@ private def mkDirective (atom loc : Atom) (name : String)
         guards := []
         tmpl := mkTemplate sinks } }
 
-private def certificateReloadRuleCaptureTemplate : Atom :=
+protected def certificateReloadRuleCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-reloader",
       .var "assertion-certificate-reload-rule"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (certificateReloadRuleCaptureTemplate)
 
-private def rulePair (name stem : String) (patterns : List Atom)
+protected def rulePair (name stem : String) (patterns : List Atom)
     (sinks : List Sink) : Atom × SourceExecFact :=
-  let loc := location name
-  let self := selfTemplate loc stem
+  let loc := MM2SourceAssertionCertificateExecution.location name
+  let self := MM2SourceAssertionCertificateExecution.selfTemplate loc stem
   let allPatterns := self :: certificateReloadRuleCaptureTemplate :: patterns
   let allSinks := .add (.var "assertion-certificate-reload-rule") :: sinks
-  let atom := mkRule loc allPatterns allSinks
-  (atom, mkDirective atom loc name allPatterns allSinks)
+  let atom := MM2SourceAssertionCertificateExecution.mkRule loc allPatterns allSinks
+  (atom, MM2SourceAssertionCertificateExecution.mkDirective atom loc name allPatterns allSinks)
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (rulePair)
 
 /-! ## Shared transaction fields -/
 
-private def formulaShapeTemplate : Atom :=
+protected def formulaShapeTemplate : Atom :=
   .expression
     [.symbol "mm-formula", .var "certificate-typecode",
       .var "certificate-formula-body"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (formulaShapeTemplate)
 
-private def assertionShapeTemplate : Atom :=
+protected def assertionShapeTemplate : Atom :=
   .expression
     [.symbol "mm-assertion", .var "certificate-assertion-label",
       formulaShapeTemplate, .var "certificate-candidate-frame",
       .var "certificate-candidate-hypotheses"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (assertionShapeTemplate)
 
-private def contextShapeTemplate : Atom :=
+protected def contextShapeTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-context",
       .var "certificate-position", .var "certificate-next-position",
@@ -179,64 +191,73 @@ private def contextShapeTemplate : Atom :=
       .var "certificate-assertion-position",
       .var "certificate-next-assertion-position",
       .var "certificate-mandatory-variables", assertionShapeTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (contextShapeTemplate)
 
-private def detailedSnapshotTemplate : Atom :=
+protected def detailedSnapshotTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-snapshot",
       .var "certificate-source", contextShapeTemplate,
       .var "certificate-hypotheses", .var "certificate-distinct"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (detailedSnapshotTemplate)
 
-private def formulaControlTemplate (body occurrences : Atom) : Atom :=
+protected def formulaControlTemplate (body occurrences : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-formula",
       .var "certificate-source", contextShapeTemplate,
       .var "certificate-hypotheses", .var "certificate-distinct", body,
       occurrences, .var "certificate-mandatory-variables"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (formulaControlTemplate)
 
-private def hypothesisControlTemplate
+protected def hypothesisControlTemplate
     (allHypotheses hypotheses occurrences : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-hypotheses",
       .var "certificate-source", contextShapeTemplate,
       allHypotheses, hypotheses, .var "certificate-distinct", occurrences,
       .var "certificate-mandatory-variables"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (hypothesisControlTemplate)
 
-private def essentialControlTemplate (hypotheses body occurrences : Atom) :
+protected def essentialControlTemplate (hypotheses body occurrences : Atom) :
     Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-essential",
       .var "certificate-source", contextShapeTemplate, hypotheses,
       .var "certificate-all-hypotheses", .var "certificate-distinct", body,
       occurrences, .var "certificate-mandatory-variables"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (essentialControlTemplate)
 
-private def requiredControlTemplate (occurrences remaining : Atom) : Atom :=
+protected def requiredControlTemplate (occurrences remaining : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-required",
       .var "certificate-source", contextShapeTemplate,
       .var "certificate-all-hypotheses", .var "certificate-distinct",
       occurrences, remaining, .var "certificate-mandatory-variables"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (requiredControlTemplate)
 
-private def certificateControlTemplate (occurrences certificate : Atom) : Atom :=
+protected def certificateControlTemplate (occurrences certificate : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-entries",
       .var "certificate-source", contextShapeTemplate,
       .var "certificate-all-hypotheses", .var "certificate-distinct",
       occurrences, certificate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (certificateControlTemplate)
 
-private def faultTemplate (reason evidence : Atom) : Atom :=
+protected def faultTemplate (reason evidence : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-fault",
       .var "certificate-source", contextShapeTemplate, reason,
       evidence]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (faultTemplate)
 
-private def validTemplate : Atom :=
+protected def validTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-valid",
       .var "certificate-source", contextShapeTemplate,
       .var "certificate-all-hypotheses", .var "certificate-distinct",
       .var "certificate-occurrences"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (validTemplate)
 
-private def reloadTriggerTemplate : Atom :=
+protected def reloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-source-assertion-certificate",
       .var "certificate-source"]
@@ -250,30 +271,33 @@ def assertionFrameSelectionReloadCapabilityRow (rule : Atom) : Atom :=
 
 /-! ## Occurrence extraction -/
 
-private def startPair : Atom × SourceExecFact :=
+protected def startPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-certificate-start"
     "assertion-certificate-start"
     [detailedSnapshotTemplate]
     [.remove detailedSnapshotTemplate,
       .add (formulaControlTemplate (.var "certificate-formula-body")
-        nilTemplate),
-      .add reloadTriggerTemplate]
+        MM2SourceAssertionCertificateExecution.nilTemplate),
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (startPair)
 
 def assertionCertificateStartRule : Atom := startPair.1
 def assertionCertificateStartDirective : SourceExecFact := startPair.2
 
-private def formulaConstHead : Atom :=
+protected def formulaConstHead : Atom :=
   .expression
     [.symbol constTag, .var "certificate-formula-constant"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (formulaConstHead)
 
-private def formulaVariableHead : Atom :=
+protected def formulaVariableHead : Atom :=
   .expression
     [.symbol variableTag, .var "certificate-formula-variable"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (formulaVariableHead)
 
-private def formulaConstPair : Atom × SourceExecFact :=
+protected def formulaConstPair : Atom × SourceExecFact :=
   let control :=
     formulaControlTemplate
-      (consTemplate formulaConstHead (.var "certificate-formula-tail"))
+      (MM2SourceAssertionCertificateExecution.consTemplate formulaConstHead (.var "certificate-formula-tail"))
       (.var "certificate-occurrences")
   rulePair "mm-source-assertion-certificate-formula-constant"
     "assertion-certificate-formula-constant"
@@ -281,33 +305,35 @@ private def formulaConstPair : Atom × SourceExecFact :=
     [.remove control,
       .add (formulaControlTemplate (.var "certificate-formula-tail")
         (.var "certificate-occurrences")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (formulaConstPair)
 
 def assertionCertificateFormulaConstantRule : Atom := formulaConstPair.1
 def assertionCertificateFormulaConstantDirective : SourceExecFact :=
   formulaConstPair.2
 
-private def formulaVariablePair : Atom × SourceExecFact :=
+protected def formulaVariablePair : Atom × SourceExecFact :=
   let control :=
     formulaControlTemplate
-      (consTemplate formulaVariableHead (.var "certificate-formula-tail"))
+      (MM2SourceAssertionCertificateExecution.consTemplate formulaVariableHead (.var "certificate-formula-tail"))
       (.var "certificate-occurrences")
   rulePair "mm-source-assertion-certificate-formula-variable"
     "assertion-certificate-formula-variable"
     [control]
     [.remove control,
       .add (formulaControlTemplate (.var "certificate-formula-tail")
-        (consTemplate (.var "certificate-formula-variable")
+        (MM2SourceAssertionCertificateExecution.consTemplate (.var "certificate-formula-variable")
           (.var "certificate-occurrences"))),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (formulaVariablePair)
 
 def assertionCertificateFormulaVariableRule : Atom := formulaVariablePair.1
 def assertionCertificateFormulaVariableDirective : SourceExecFact :=
   formulaVariablePair.2
 
-private def formulaDonePair : Atom × SourceExecFact :=
+protected def formulaDonePair : Atom × SourceExecFact :=
   let control :=
-    formulaControlTemplate nilTemplate (.var "certificate-occurrences")
+    formulaControlTemplate MM2SourceAssertionCertificateExecution.nilTemplate (.var "certificate-occurrences")
   rulePair "mm-source-assertion-certificate-formula-done"
     "assertion-certificate-formula-done"
     [control]
@@ -315,30 +341,33 @@ private def formulaDonePair : Atom × SourceExecFact :=
       .add (hypothesisControlTemplate (.var "certificate-hypotheses")
         (.var "certificate-hypotheses")
         (.var "certificate-occurrences")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (formulaDonePair)
 
 def assertionCertificateFormulaDoneRule : Atom := formulaDonePair.1
 def assertionCertificateFormulaDoneDirective : SourceExecFact :=
   formulaDonePair.2
 
-private def floatingHypothesisHead : Atom :=
+protected def floatingHypothesisHead : Atom :=
   .expression
     [.symbol "mm-floating", .var "certificate-floating-label",
       .var "certificate-floating-typecode",
       .var "certificate-floating-variable"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (floatingHypothesisHead)
 
-private def essentialHypothesisHead : Atom :=
+protected def essentialHypothesisHead : Atom :=
   .expression
     [.symbol "mm-essential", .var "certificate-essential-label",
       .expression
         [.symbol "mm-formula", .var "certificate-essential-typecode",
           .var "certificate-essential-body"]]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (essentialHypothesisHead)
 
-private def hypothesisFloatingPair : Atom × SourceExecFact :=
+protected def hypothesisFloatingPair : Atom × SourceExecFact :=
   let control :=
     hypothesisControlTemplate
       (.var "certificate-all-hypotheses")
-      (consTemplate floatingHypothesisHead
+      (MM2SourceAssertionCertificateExecution.consTemplate floatingHypothesisHead
         (.var "certificate-hypothesis-tail"))
       (.var "certificate-occurrences")
   rulePair "mm-source-assertion-certificate-hypothesis-floating"
@@ -349,18 +378,19 @@ private def hypothesisFloatingPair : Atom × SourceExecFact :=
         (.var "certificate-all-hypotheses")
         (.var "certificate-hypothesis-tail")
         (.var "certificate-occurrences")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (hypothesisFloatingPair)
 
 def assertionCertificateHypothesisFloatingRule : Atom :=
   hypothesisFloatingPair.1
 def assertionCertificateHypothesisFloatingDirective : SourceExecFact :=
   hypothesisFloatingPair.2
 
-private def hypothesisEssentialPair : Atom × SourceExecFact :=
+protected def hypothesisEssentialPair : Atom × SourceExecFact :=
   let control :=
     hypothesisControlTemplate
       (.var "certificate-all-hypotheses")
-      (consTemplate essentialHypothesisHead
+      (MM2SourceAssertionCertificateExecution.consTemplate essentialHypothesisHead
         (.var "certificate-hypothesis-tail"))
       (.var "certificate-occurrences")
   rulePair "mm-source-assertion-certificate-hypothesis-essential"
@@ -371,33 +401,35 @@ private def hypothesisEssentialPair : Atom × SourceExecFact :=
         (.var "certificate-hypothesis-tail")
         (.var "certificate-essential-body")
         (.var "certificate-occurrences")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (hypothesisEssentialPair)
 
 def assertionCertificateHypothesisEssentialRule : Atom :=
   hypothesisEssentialPair.1
 def assertionCertificateHypothesisEssentialDirective : SourceExecFact :=
   hypothesisEssentialPair.2
 
-private def hypothesisDonePair : Atom × SourceExecFact :=
+protected def hypothesisDonePair : Atom × SourceExecFact :=
   let control :=
     hypothesisControlTemplate (.var "certificate-all-hypotheses")
-      nilTemplate (.var "certificate-occurrences")
+      MM2SourceAssertionCertificateExecution.nilTemplate (.var "certificate-occurrences")
   rulePair "mm-source-assertion-certificate-hypothesis-done"
     "assertion-certificate-hypothesis-done"
     [control]
     [.remove control,
       .add (requiredControlTemplate (.var "certificate-occurrences")
         (.var "certificate-occurrences")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (hypothesisDonePair)
 
 def assertionCertificateHypothesisDoneRule : Atom := hypothesisDonePair.1
 def assertionCertificateHypothesisDoneDirective : SourceExecFact :=
   hypothesisDonePair.2
 
-private def essentialConstPair : Atom × SourceExecFact :=
+protected def essentialConstPair : Atom × SourceExecFact :=
   let control :=
     essentialControlTemplate (.var "certificate-remaining-hypotheses")
-      (consTemplate formulaConstHead (.var "certificate-essential-tail"))
+      (MM2SourceAssertionCertificateExecution.consTemplate formulaConstHead (.var "certificate-essential-tail"))
       (.var "certificate-occurrences")
   rulePair "mm-source-assertion-certificate-essential-constant"
     "assertion-certificate-essential-constant"
@@ -407,16 +439,17 @@ private def essentialConstPair : Atom × SourceExecFact :=
         (.var "certificate-remaining-hypotheses")
         (.var "certificate-essential-tail")
         (.var "certificate-occurrences")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (essentialConstPair)
 
 def assertionCertificateEssentialConstantRule : Atom := essentialConstPair.1
 def assertionCertificateEssentialConstantDirective : SourceExecFact :=
   essentialConstPair.2
 
-private def essentialVariablePair : Atom × SourceExecFact :=
+protected def essentialVariablePair : Atom × SourceExecFact :=
   let control :=
     essentialControlTemplate (.var "certificate-remaining-hypotheses")
-      (consTemplate formulaVariableHead (.var "certificate-essential-tail"))
+      (MM2SourceAssertionCertificateExecution.consTemplate formulaVariableHead (.var "certificate-essential-tail"))
       (.var "certificate-occurrences")
   rulePair "mm-source-assertion-certificate-essential-variable"
     "assertion-certificate-essential-variable"
@@ -425,18 +458,19 @@ private def essentialVariablePair : Atom × SourceExecFact :=
       .add (essentialControlTemplate
         (.var "certificate-remaining-hypotheses")
         (.var "certificate-essential-tail")
-        (consTemplate (.var "certificate-formula-variable")
+        (MM2SourceAssertionCertificateExecution.consTemplate (.var "certificate-formula-variable")
           (.var "certificate-occurrences"))),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (essentialVariablePair)
 
 def assertionCertificateEssentialVariableRule : Atom := essentialVariablePair.1
 def assertionCertificateEssentialVariableDirective : SourceExecFact :=
   essentialVariablePair.2
 
-private def essentialDonePair : Atom × SourceExecFact :=
+protected def essentialDonePair : Atom × SourceExecFact :=
   let control :=
     essentialControlTemplate (.var "certificate-remaining-hypotheses")
-      nilTemplate (.var "certificate-occurrences")
+      MM2SourceAssertionCertificateExecution.nilTemplate (.var "certificate-occurrences")
   rulePair "mm-source-assertion-certificate-essential-done"
     "assertion-certificate-essential-done"
     [control]
@@ -445,7 +479,8 @@ private def essentialDonePair : Atom × SourceExecFact :=
         (.var "certificate-all-hypotheses")
         (.var "certificate-remaining-hypotheses")
         (.var "certificate-occurrences")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (essentialDonePair)
 
 def assertionCertificateEssentialDoneRule : Atom := essentialDonePair.1
 def assertionCertificateEssentialDoneDirective : SourceExecFact :=
@@ -453,46 +488,54 @@ def assertionCertificateEssentialDoneDirective : SourceExecFact :=
 
 /-! ## Two-sided certificate checks through finite membership -/
 
-private def requiredTicketTemplate (remaining target : Atom) : Atom :=
+protected def requiredTicketTemplate (remaining target : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-required-ticket",
       .var "certificate-source", contextShapeTemplate,
       .var "certificate-all-hypotheses", .var "certificate-distinct",
       .var "certificate-occurrences", remaining,
       .var "certificate-mandatory-variables", target]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (requiredTicketTemplate)
 
-private def currentRequiredTicketTemplate : Atom :=
+protected def currentRequiredTicketTemplate : Atom :=
   requiredTicketTemplate (.var "certificate-required-tail")
     (.var "certificate-required-name")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (currentRequiredTicketTemplate)
 
-private def membershipRequestTemplate (ticket target remaining : Atom) : Atom :=
+protected def membershipRequestTemplate (ticket target remaining : Atom) : Atom :=
   membershipRequestRawAtom (.var "certificate-source") ticket target
-    nilTemplate remaining
+    MM2SourceAssertionCertificateExecution.nilTemplate remaining
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (membershipRequestTemplate)
 
-private def membershipFoundTemplate (ticket target : Atom) : Atom :=
+protected def membershipFoundTemplate (ticket target : Atom) : Atom :=
   membershipFoundRawAtom (.var "certificate-source") ticket target
     (.var "certificate-membership-visited")
     (.var "certificate-membership-remaining")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (membershipFoundTemplate)
 
-private def membershipMissingTemplate (ticket target : Atom) : Atom :=
+protected def membershipMissingTemplate (ticket target : Atom) : Atom :=
   membershipMissingRawAtom (.var "certificate-source") ticket target
     (.var "certificate-membership-visited")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (membershipMissingTemplate)
 
-private def membershipReloadTemplate : Atom :=
+protected def membershipReloadTemplate : Atom :=
   .expression
     [.symbol "mm-reload-list-membership", .var "certificate-source"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (membershipReloadTemplate)
 
-private def membershipReloadRuleCaptureTemplate : Atom :=
+protected def membershipReloadRuleCaptureTemplate : Atom :=
   membershipReloadCapabilityRow (.var "membership-reload-rule")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (membershipReloadRuleCaptureTemplate)
 
-private def membershipReturnTemplate (ticket : Atom) : Atom :=
+protected def membershipReturnTemplate (ticket : Atom) : Atom :=
   membershipReturnCapabilityRow (.var "certificate-source") ticket
-    (.var "assertion-certificate-reload-rule") reloadTriggerTemplate
+    (.var "assertion-certificate-reload-rule") MM2SourceAssertionCertificateExecution.reloadTriggerTemplate
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (membershipReturnTemplate)
 
-private def requiredLaunchPair : Atom × SourceExecFact :=
+protected def requiredLaunchPair : Atom × SourceExecFact :=
   let control :=
     requiredControlTemplate (.var "certificate-occurrences")
-      (consTemplate (.var "certificate-required-name")
+      (MM2SourceAssertionCertificateExecution.consTemplate (.var "certificate-required-name")
         (.var "certificate-required-tail"))
   rulePair "mm-source-assertion-certificate-required-launch"
     "assertion-certificate-required-launch"
@@ -504,12 +547,13 @@ private def requiredLaunchPair : Atom × SourceExecFact :=
         (.var "certificate-mandatory-variables")),
       .add (membershipReturnTemplate currentRequiredTicketTemplate),
       .add membershipReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (requiredLaunchPair)
 
 def assertionCertificateRequiredLaunchRule : Atom := requiredLaunchPair.1
 def assertionCertificateRequiredLaunchDirective : SourceExecFact :=
   requiredLaunchPair.2
 
-private def requiredFoundPair : Atom × SourceExecFact :=
+protected def requiredFoundPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-certificate-required-found"
     "assertion-certificate-required-found"
     [membershipFoundTemplate currentRequiredTicketTemplate
@@ -518,13 +562,14 @@ private def requiredFoundPair : Atom × SourceExecFact :=
       (.var "certificate-required-name")),
       .add (requiredControlTemplate (.var "certificate-occurrences")
         (.var "certificate-required-tail")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (requiredFoundPair)
 
 def assertionCertificateRequiredFoundRule : Atom := requiredFoundPair.1
 def assertionCertificateRequiredFoundDirective : SourceExecFact :=
   requiredFoundPair.2
 
-private def requiredMissingPair : Atom × SourceExecFact :=
+protected def requiredMissingPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-certificate-required-missing"
     "assertion-certificate-required-missing"
     [membershipMissingTemplate currentRequiredTicketTemplate
@@ -533,52 +578,58 @@ private def requiredMissingPair : Atom × SourceExecFact :=
       (.var "certificate-required-name")),
       .add (faultTemplate (.symbol "missing-mandatory-variable")
         (.var "certificate-required-name"))]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (requiredMissingPair)
 
 def assertionCertificateRequiredMissingRule : Atom := requiredMissingPair.1
 def assertionCertificateRequiredMissingDirective : SourceExecFact :=
   requiredMissingPair.2
 
-private def requiredDonePair : Atom × SourceExecFact :=
+protected def requiredDonePair : Atom × SourceExecFact :=
   let control :=
-    requiredControlTemplate (.var "certificate-occurrences") nilTemplate
+    requiredControlTemplate (.var "certificate-occurrences") MM2SourceAssertionCertificateExecution.nilTemplate
   rulePair "mm-source-assertion-certificate-required-done"
     "assertion-certificate-required-done"
     [control]
     [.remove control,
       .add (certificateControlTemplate (.var "certificate-occurrences")
         (.var "certificate-mandatory-variables")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (requiredDonePair)
 
 def assertionCertificateRequiredDoneRule : Atom := requiredDonePair.1
 def assertionCertificateRequiredDoneDirective : SourceExecFact :=
   requiredDonePair.2
 
-private def coverageTicketTemplate (tail target : Atom) : Atom :=
+protected def coverageTicketTemplate (tail target : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-coverage-ticket",
       .var "certificate-source", contextShapeTemplate,
       .var "certificate-all-hypotheses", .var "certificate-distinct",
       .var "certificate-occurrences", tail, target]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (coverageTicketTemplate)
 
-private def currentCoverageTicketTemplate : Atom :=
+protected def currentCoverageTicketTemplate : Atom :=
   coverageTicketTemplate (.var "certificate-entry-tail")
     (.var "certificate-entry-name")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (currentCoverageTicketTemplate)
 
-private def duplicateTicketTemplate (tail target : Atom) : Atom :=
+protected def duplicateTicketTemplate (tail target : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-duplicate-ticket",
       .var "certificate-source", contextShapeTemplate,
       .var "certificate-all-hypotheses", .var "certificate-distinct",
       .var "certificate-occurrences", tail, target]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (duplicateTicketTemplate)
 
-private def currentDuplicateTicketTemplate : Atom :=
+protected def currentDuplicateTicketTemplate : Atom :=
   duplicateTicketTemplate (.var "certificate-entry-tail")
     (.var "certificate-entry-name")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (currentDuplicateTicketTemplate)
 
-private def certificateLaunchPair : Atom × SourceExecFact :=
+protected def certificateLaunchPair : Atom × SourceExecFact :=
   let control :=
     certificateControlTemplate (.var "certificate-occurrences")
-      (consTemplate (.var "certificate-entry-name")
+      (MM2SourceAssertionCertificateExecution.consTemplate (.var "certificate-entry-name")
         (.var "certificate-entry-tail"))
   rulePair "mm-source-assertion-certificate-entry-launch"
     "assertion-certificate-entry-launch"
@@ -590,12 +641,13 @@ private def certificateLaunchPair : Atom × SourceExecFact :=
         (.var "certificate-occurrences")),
       .add (membershipReturnTemplate currentCoverageTicketTemplate),
       .add membershipReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (certificateLaunchPair)
 
 def assertionCertificateEntryLaunchRule : Atom := certificateLaunchPair.1
 def assertionCertificateEntryLaunchDirective : SourceExecFact :=
   certificateLaunchPair.2
 
-private def coverageFoundPair : Atom × SourceExecFact :=
+protected def coverageFoundPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-certificate-entry-covered"
     "assertion-certificate-entry-covered"
     [membershipFoundTemplate currentCoverageTicketTemplate
@@ -609,12 +661,13 @@ private def coverageFoundPair : Atom × SourceExecFact :=
         (.var "certificate-entry-tail")),
       .add (membershipReturnTemplate currentDuplicateTicketTemplate),
       .add membershipReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (coverageFoundPair)
 
 def assertionCertificateEntryCoveredRule : Atom := coverageFoundPair.1
 def assertionCertificateEntryCoveredDirective : SourceExecFact :=
   coverageFoundPair.2
 
-private def coverageMissingPair : Atom × SourceExecFact :=
+protected def coverageMissingPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-certificate-entry-extra"
     "assertion-certificate-entry-extra"
     [membershipMissingTemplate currentCoverageTicketTemplate
@@ -623,12 +676,13 @@ private def coverageMissingPair : Atom × SourceExecFact :=
       (.var "certificate-entry-name")),
       .add (faultTemplate (.symbol "extra-mandatory-variable")
         (.var "certificate-entry-name"))]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (coverageMissingPair)
 
 def assertionCertificateEntryExtraRule : Atom := coverageMissingPair.1
 def assertionCertificateEntryExtraDirective : SourceExecFact :=
   coverageMissingPair.2
 
-private def duplicateFoundPair : Atom × SourceExecFact :=
+protected def duplicateFoundPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-certificate-entry-duplicate"
     "assertion-certificate-entry-duplicate"
     [membershipFoundTemplate currentDuplicateTicketTemplate
@@ -637,12 +691,13 @@ private def duplicateFoundPair : Atom × SourceExecFact :=
       (.var "certificate-entry-name")),
       .add (faultTemplate (.symbol "duplicate-mandatory-variable")
         (.var "certificate-entry-name"))]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (duplicateFoundPair)
 
 def assertionCertificateEntryDuplicateRule : Atom := duplicateFoundPair.1
 def assertionCertificateEntryDuplicateDirective : SourceExecFact :=
   duplicateFoundPair.2
 
-private def duplicateMissingPair : Atom × SourceExecFact :=
+protected def duplicateMissingPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-certificate-entry-unique"
     "assertion-certificate-entry-unique"
     [membershipMissingTemplate currentDuplicateTicketTemplate
@@ -651,15 +706,16 @@ private def duplicateMissingPair : Atom × SourceExecFact :=
       (.var "certificate-entry-name")),
       .add (certificateControlTemplate (.var "certificate-occurrences")
         (.var "certificate-entry-tail")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionCertificateExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (duplicateMissingPair)
 
 def assertionCertificateEntryUniqueRule : Atom := duplicateMissingPair.1
 def assertionCertificateEntryUniqueDirective : SourceExecFact :=
   duplicateMissingPair.2
 
-private def certificateDonePair : Atom × SourceExecFact :=
+protected def certificateDonePair : Atom × SourceExecFact :=
   let control :=
-    certificateControlTemplate (.var "certificate-occurrences") nilTemplate
+    certificateControlTemplate (.var "certificate-occurrences") MM2SourceAssertionCertificateExecution.nilTemplate
   rulePair "mm-source-assertion-certificate-entries-done"
     "assertion-certificate-entries-done"
     [control,
@@ -669,6 +725,7 @@ private def certificateDonePair : Atom × SourceExecFact :=
       .add (.var "assertion-frame-selection-reload-rule"),
       .add (assertionPhaseReloadTriggerAtom "frame-selection"
         (.var "certificate-source"))]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (certificateDonePair)
 
 def assertionCertificateEntriesDoneRule : Atom := certificateDonePair.1
 def assertionCertificateEntriesDoneDirective : SourceExecFact :=
@@ -734,15 +791,16 @@ theorem assertionCertificateRules_extract_exact :
       assertionCertificateDirectives := by
   rfl
 
-private def ruleKinds : List String :=
+protected def ruleKinds : List String :=
   ["start", "formula-constant", "formula-variable", "formula-done",
    "hypothesis-floating", "hypothesis-essential", "hypothesis-done",
    "essential-constant", "essential-variable", "essential-done",
    "required-launch", "required-found", "required-missing",
    "required-done", "entry-launch", "entry-covered", "entry-extra",
    "entry-duplicate", "entry-unique", "entries-done"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (ruleKinds)
 
-private def ruleVariables : List String :=
+protected def ruleVariables : List String :=
   ["certificate-rule-start", "certificate-rule-formula-constant",
    "certificate-rule-formula-variable", "certificate-rule-formula-done",
    "certificate-rule-hypothesis-floating",
@@ -756,43 +814,45 @@ private def ruleVariables : List String :=
    "certificate-rule-entry-launch", "certificate-rule-entry-covered",
    "certificate-rule-entry-extra", "certificate-rule-entry-duplicate",
    "certificate-rule-entry-unique", "certificate-rule-entries-done"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (ruleVariables)
 
 def assertionCertificateRuleCaptureRow (kind : String) (rule : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-rule",
       .symbol kind, rule]
 
-private def assertionCertificateRuleCaptureTemplate
+protected def assertionCertificateRuleCaptureTemplate
     (kind variableName : String) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-rule",
       .symbol kind, .var variableName]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution (assertionCertificateRuleCaptureTemplate)
 
 def assertionCertificateRuleCaptureRows : List Atom :=
   List.zipWith assertionCertificateRuleCaptureRow ruleKinds
     assertionCertificateRules
 
-private def reloadPatterns : List Atom :=
-  reloadTriggerTemplate ::
+protected def reloadPatterns : List Atom :=
+  MM2SourceAssertionCertificateExecution.reloadTriggerTemplate ::
     List.zipWith assertionCertificateRuleCaptureTemplate ruleKinds
       ruleVariables
 
-private def reloadSinks : List Sink :=
-  [.remove reloadTriggerTemplate] ++
+protected def reloadSinks : List Sink :=
+  [.remove MM2SourceAssertionCertificateExecution.reloadTriggerTemplate] ++
     ruleVariables.map fun variableName => .add (.var variableName)
 
 def assertionCertificateReloadRule : Atom :=
-  mkRule reloadLocation reloadPatterns reloadSinks
+  MM2SourceAssertionCertificateExecution.mkRule MM2SourceAssertionCertificateExecution.reloadLocation MM2SourceAssertionCertificateExecution.reloadPatterns MM2SourceAssertionCertificateExecution.reloadSinks
 
 def assertionCertificateReloadDirective : SourceExecFact :=
   { atom := assertionCertificateReloadRule
-    loc := reloadLocation
+    loc := MM2SourceAssertionCertificateExecution.reloadLocation
     rule :=
       { priority := 36
         name := "mm-source-assertion-certificate-reload"
-        input := .compat (mkPattern reloadPatterns)
+        input := .compat (mkPattern MM2SourceAssertionCertificateExecution.reloadPatterns)
         guards := []
-        tmpl := mkTemplate reloadSinks } }
+        tmpl := mkTemplate MM2SourceAssertionCertificateExecution.reloadSinks } }
 
 theorem extract_assertionCertificateReloadRule_exact :
     extractSupportedSourceExecFact assertionCertificateReloadRule =
@@ -804,191 +864,191 @@ def assertionCertificateReloadRuleCaptureRow : Atom :=
 
 /-! ## Focused semantic and executable controls -/
 
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+protected def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "assertion-certificate.mm", start, stop }
 
-private def fixtureName (name : String) (start stop : Nat) : LocatedName :=
-  { span := fixtureSpan start stop, name }
+protected def fixtureName (name : String) (start stop : Nat) : LocatedName :=
+  { span := MM2SourceAssertionCertificateExecution.fixtureSpan start stop, name }
 
-private def fixtureStatement : RawStatement :=
-  .axiomatic (fixtureSpan 0 2) (fixtureName "ax" 3 5)
-    (fixtureName "wff" 6 9)
-    [fixtureName "x" 10 11] (fixtureSpan 12 14)
+protected def fixtureStatement : RawStatement :=
+  .axiomatic (MM2SourceAssertionCertificateExecution.fixtureSpan 0 2) (MM2SourceAssertionCertificateExecution.fixtureName "ax" 3 5)
+    (MM2SourceAssertionCertificateExecution.fixtureName "wff" 6 9)
+    [MM2SourceAssertionCertificateExecution.fixtureName "x" 10 11] (MM2SourceAssertionCertificateExecution.fixtureSpan 12 14)
 
-private def fixtureFormula : ConstantHeadedFormula :=
+protected def fixtureFormula : ConstantHeadedFormula :=
   { typecode := "wff", body := [.var "x"] }
 
-private def fixtureHypothesis : HypothesisView :=
+protected def fixtureHypothesis : HypothesisView :=
   .essential "e1" { typecode := "wff", body := [.var "y"] }
 
-private def fixtureAssertion : SourceAssertion :=
+protected def fixtureAssertion : SourceAssertion :=
   { label := "ax"
-    formula := fixtureFormula
+    formula := MM2SourceAssertionCertificateExecution.fixtureFormula
     frame := { distinctVariables := [], hypothesisLabels := ["e1"] }
-    hypotheses := [fixtureHypothesis] }
+    hypotheses := [MM2SourceAssertionCertificateExecution.fixtureHypothesis] }
 
-private def fixtureContext : AssertionFrameContext :=
+protected def fixtureContext : AssertionFrameContext :=
   { position := 2
     nextPosition := 3
-    statement := fixtureStatement
+    statement := MM2SourceAssertionCertificateExecution.fixtureStatement
     assertionPosition := 0
     nextAssertionPosition := 1
     certificate := ["x", "y"]
-    assertion := fixtureAssertion }
+    assertion := MM2SourceAssertionCertificateExecution.fixtureAssertion }
 
-private def fixtureOwner : Atom := .symbol "assertion-certificate-source"
+protected def fixtureOwner : Atom := .symbol "assertion-certificate-source"
 
-private def fixtureSnapshot : Atom :=
-  assertionFrameSnapshotAtom fixtureOwner
-    (listAtom hypothesisAtom [fixtureHypothesis])
-    (listAtom stringPairAtom []) fixtureContext
+protected def fixtureSnapshot : Atom :=
+  assertionFrameSnapshotAtom MM2SourceAssertionCertificateExecution.fixtureOwner
+    (listAtom hypothesisAtom [MM2SourceAssertionCertificateExecution.fixtureHypothesis])
+    (listAtom stringPairAtom []) MM2SourceAssertionCertificateExecution.fixtureContext
 
-private def fixtureFormulaControl (body occurrences : Atom) : Atom :=
+protected def fixtureFormulaControl (body occurrences : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-formula",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom [fixtureHypothesis], listAtom stringPairAtom [],
-      body, occurrences, listAtom stringAtom fixtureContext.certificate]
+      MM2SourceAssertionCertificateExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionCertificateExecution.fixtureContext,
+      listAtom hypothesisAtom [MM2SourceAssertionCertificateExecution.fixtureHypothesis], listAtom stringPairAtom [],
+      body, occurrences, listAtom stringAtom MM2SourceAssertionCertificateExecution.fixtureContext.certificate]
 
-private def fixtureRequiredControl (occurrences remaining : Atom) : Atom :=
+protected def fixtureRequiredControl (occurrences remaining : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-required",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom [fixtureHypothesis], listAtom stringPairAtom [],
-      occurrences, remaining, listAtom stringAtom fixtureContext.certificate]
+      MM2SourceAssertionCertificateExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionCertificateExecution.fixtureContext,
+      listAtom hypothesisAtom [MM2SourceAssertionCertificateExecution.fixtureHypothesis], listAtom stringPairAtom [],
+      occurrences, remaining, listAtom stringAtom MM2SourceAssertionCertificateExecution.fixtureContext.certificate]
 
-private def fixtureCertificateControl
+protected def fixtureCertificateControl
     (occurrences certificate : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-entries",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom [fixtureHypothesis], listAtom stringPairAtom [],
+      MM2SourceAssertionCertificateExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionCertificateExecution.fixtureContext,
+      listAtom hypothesisAtom [MM2SourceAssertionCertificateExecution.fixtureHypothesis], listAtom stringPairAtom [],
       occurrences, certificate]
 
-private def fixtureRequiredTicket (remaining target : Atom) : Atom :=
+protected def fixtureRequiredTicket (remaining target : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-required-ticket",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom [fixtureHypothesis], listAtom stringPairAtom [],
+      MM2SourceAssertionCertificateExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionCertificateExecution.fixtureContext,
+      listAtom hypothesisAtom [MM2SourceAssertionCertificateExecution.fixtureHypothesis], listAtom stringPairAtom [],
       listAtom stringAtom ["x", "y"], remaining,
-      listAtom stringAtom fixtureContext.certificate, target]
+      listAtom stringAtom MM2SourceAssertionCertificateExecution.fixtureContext.certificate, target]
 
-private def fixtureDuplicateTicket (tail target : Atom) : Atom :=
+protected def fixtureDuplicateTicket (tail target : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-duplicate-ticket",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom [fixtureHypothesis], listAtom stringPairAtom [],
+      MM2SourceAssertionCertificateExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionCertificateExecution.fixtureContext,
+      listAtom hypothesisAtom [MM2SourceAssertionCertificateExecution.fixtureHypothesis], listAtom stringPairAtom [],
       listAtom stringAtom ["x", "y"], tail, target]
 
-private def fixtureFault (reason evidence : Atom) : Atom :=
+protected def fixtureFault (reason evidence : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-fault",
-      fixtureOwner, assertionFrameContextAtom fixtureContext, reason, evidence]
+      MM2SourceAssertionCertificateExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionCertificateExecution.fixtureContext, reason, evidence]
 
-private def startCanaryProgram : List Atom :=
+protected def startCanaryProgram : List Atom :=
   [assertionCertificateStartRule, assertionCertificateReloadRuleCaptureRow,
-   fixtureSnapshot]
+   MM2SourceAssertionCertificateExecution.fixtureSnapshot]
 
 def startCanaryTarget : List Atom :=
-  cFireReflectiveSourceExecFact startCanaryProgram
+  cFireReflectiveSourceExecFact MM2SourceAssertionCertificateExecution.startCanaryProgram
     assertionCertificateStartDirective
 
 theorem startCanary_begins_from_checked_formula :
-    fixtureFormulaControl (listAtom runtimeSymAtom fixtureFormula.body)
-        nilTemplate ∈ startCanaryTarget := by
+    MM2SourceAssertionCertificateExecution.fixtureFormulaControl (listAtom runtimeSymAtom MM2SourceAssertionCertificateExecution.fixtureFormula.body)
+        MM2SourceAssertionCertificateExecution.nilTemplate ∈ startCanaryTarget := by
   decide +kernel
 
 theorem startCanary_inhabits_exact_native_target :
     (gsltOSLF (reflectiveNativeListExecGSLT .leaveInert)).satisfies
-      startCanaryProgram
+      MM2SourceAssertionCertificateExecution.startCanaryProgram
       (reflectiveNativeListExactTargetNativeType .leaveInert
         startCanaryTarget).pred := by
   apply
     (satisfies_reflectiveNativeListExactTargetNativeType_iff_step
-      .leaveInert startCanaryProgram startCanaryTarget).2
+      .leaveInert MM2SourceAssertionCertificateExecution.startCanaryProgram startCanaryTarget).2
   rfl
 
-private def formulaVariableCanaryProgram : List Atom :=
+protected def formulaVariableCanaryProgram : List Atom :=
   [assertionCertificateFormulaVariableRule,
    assertionCertificateReloadRuleCaptureRow,
-   fixtureFormulaControl (listAtom runtimeSymAtom [.var "x"])
-     nilTemplate]
+   MM2SourceAssertionCertificateExecution.fixtureFormulaControl (listAtom runtimeSymAtom [.var "x"])
+     MM2SourceAssertionCertificateExecution.nilTemplate]
 
 theorem formulaVariableCanary_retains_occurrence :
-    fixtureFormulaControl nilTemplate
+    MM2SourceAssertionCertificateExecution.fixtureFormulaControl MM2SourceAssertionCertificateExecution.nilTemplate
         (listAtom stringAtom ["x"]) ∈
-      cFireReflectiveSourceExecFact formulaVariableCanaryProgram
+      cFireReflectiveSourceExecFact MM2SourceAssertionCertificateExecution.formulaVariableCanaryProgram
         assertionCertificateFormulaVariableDirective := by
   decide +kernel
 
-private def requiredLaunchCanaryProgram : List Atom :=
+protected def requiredLaunchCanaryProgram : List Atom :=
   [assertionCertificateRequiredLaunchRule,
    assertionCertificateReloadRuleCaptureRow,
    membershipReloadRuleCaptureRow,
-   fixtureRequiredControl (listAtom stringAtom ["x", "y"])
+   MM2SourceAssertionCertificateExecution.fixtureRequiredControl (listAtom stringAtom ["x", "y"])
      (listAtom stringAtom ["x", "y"])]
 
 theorem requiredLaunchCanary_queries_exact_certificate :
-    membershipRequestRawAtom fixtureOwner
-        (fixtureRequiredTicket (listAtom stringAtom ["y"])
+    membershipRequestRawAtom MM2SourceAssertionCertificateExecution.fixtureOwner
+        (MM2SourceAssertionCertificateExecution.fixtureRequiredTicket (listAtom stringAtom ["y"])
           (stringAtom "x"))
-        (stringAtom "x") nilTemplate
+        (stringAtom "x") MM2SourceAssertionCertificateExecution.nilTemplate
         (listAtom stringAtom ["x", "y"]) ∈
-      cFireReflectiveSourceExecFact requiredLaunchCanaryProgram
+      cFireReflectiveSourceExecFact MM2SourceAssertionCertificateExecution.requiredLaunchCanaryProgram
         assertionCertificateRequiredLaunchDirective := by
   decide +kernel
 
-private def duplicateTicketCanary : Atom :=
-  fixtureDuplicateTicket (listAtom stringAtom ["x"])
+protected def duplicateTicketCanary : Atom :=
+  MM2SourceAssertionCertificateExecution.fixtureDuplicateTicket (listAtom stringAtom ["x"])
     (stringAtom "x")
 
-private def duplicateFoundCanaryProgram : List Atom :=
+protected def duplicateFoundCanaryProgram : List Atom :=
   [assertionCertificateEntryDuplicateRule,
    assertionCertificateReloadRuleCaptureRow,
-   membershipFoundRawAtom fixtureOwner duplicateTicketCanary
-     (stringAtom "x") nilTemplate nilTemplate]
+   membershipFoundRawAtom MM2SourceAssertionCertificateExecution.fixtureOwner MM2SourceAssertionCertificateExecution.duplicateTicketCanary
+     (stringAtom "x") MM2SourceAssertionCertificateExecution.nilTemplate MM2SourceAssertionCertificateExecution.nilTemplate]
 
 theorem duplicateFoundCanary_emits_fault :
-    fixtureFault (.symbol "duplicate-mandatory-variable")
+    MM2SourceAssertionCertificateExecution.fixtureFault (.symbol "duplicate-mandatory-variable")
         (stringAtom "x") ∈
-      cFireReflectiveSourceExecFact duplicateFoundCanaryProgram
+      cFireReflectiveSourceExecFact MM2SourceAssertionCertificateExecution.duplicateFoundCanaryProgram
         assertionCertificateEntryDuplicateDirective := by
   decide +kernel
 
-private def fixtureEvidence : AssertionCertificateEvidence :=
-  { context := fixtureContext
-    activeHypotheses := [fixtureHypothesis]
+protected def fixtureEvidence : AssertionCertificateEvidence :=
+  { context := MM2SourceAssertionCertificateExecution.fixtureContext
+    activeHypotheses := [MM2SourceAssertionCertificateExecution.fixtureHypothesis]
     activeDistinctVariables := []
     requiredOccurrences := ["y", "x"] }
 
-private def doneCanaryProgram : List Atom :=
+protected def doneCanaryProgram : List Atom :=
   [assertionCertificateEntriesDoneRule,
    assertionCertificateReloadRuleCaptureRow,
    assertionFrameSelectionReloadCapabilityRow
      (.symbol "frame-selection-reload-rule"),
-   fixtureCertificateControl
-     (listAtom stringAtom fixtureEvidence.requiredOccurrences) nilTemplate]
+   MM2SourceAssertionCertificateExecution.fixtureCertificateControl
+     (listAtom stringAtom MM2SourceAssertionCertificateExecution.fixtureEvidence.requiredOccurrences) MM2SourceAssertionCertificateExecution.nilTemplate]
 
 theorem doneCanary_emits_typed_evidence :
-    assertionCertificateEvidenceAtom fixtureOwner fixtureEvidence ∈
-      cFireReflectiveSourceExecFact doneCanaryProgram
+    assertionCertificateEvidenceAtom MM2SourceAssertionCertificateExecution.fixtureOwner MM2SourceAssertionCertificateExecution.fixtureEvidence ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionCertificateExecution.doneCanaryProgram
         assertionCertificateEntriesDoneDirective := by
   decide +kernel
 
-private def fixtureSemanticState : SourceState :=
-  { initialState with activeHypotheses := [fixtureHypothesis] }
+protected def fixtureSemanticState : SourceState :=
+  { initialState with activeHypotheses := [MM2SourceAssertionCertificateExecution.fixtureHypothesis] }
 
 theorem fixture_finite_check_is_exact_certificate :
-    certificateChecksOccurrences fixtureContext.certificate
-        (requiredVariableOccurrences fixtureFormula
-          fixtureSemanticState.activeHypotheses) = true /\
-      MandatoryVariableCertificate fixtureSemanticState fixtureFormula
-        fixtureContext.certificate := by
+    certificateChecksOccurrences MM2SourceAssertionCertificateExecution.fixtureContext.certificate
+        (requiredVariableOccurrences MM2SourceAssertionCertificateExecution.fixtureFormula
+          MM2SourceAssertionCertificateExecution.fixtureSemanticState.activeHypotheses) = true /\
+      MandatoryVariableCertificate MM2SourceAssertionCertificateExecution.fixtureSemanticState MM2SourceAssertionCertificateExecution.fixtureFormula
+        MM2SourceAssertionCertificateExecution.fixtureContext.certificate := by
   constructor
   · decide +kernel
   · exact
-      (certificateChecksRequiredOccurrences_iff fixtureSemanticState
-        fixtureFormula fixtureContext.certificate).mp (by decide +kernel)
+      (certificateChecksRequiredOccurrences_iff MM2SourceAssertionCertificateExecution.fixtureSemanticState
+        MM2SourceAssertionCertificateExecution.fixtureFormula MM2SourceAssertionCertificateExecution.fixtureContext.certificate).mp (by decide +kernel)
 
 #print axioms decodeAssertionCertificateEvidenceAtom_encoded
 #print axioms assertionCertificateEvidenceAtom_injective

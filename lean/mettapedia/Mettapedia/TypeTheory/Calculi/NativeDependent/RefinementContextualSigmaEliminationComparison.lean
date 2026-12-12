@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSumElimination
-import Mettapedia.TypeTheory.ContextualSumPairReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSumElimination
+public import Mettapedia.TypeTheory.ContextualSumPairReadout
 
 /-!
 # Generated refinement sum elimination and contextual comprehension
@@ -11,6 +13,9 @@ The comparison uses the full refinement term classes, typed annotation
 transport and the earned context isomorphism of its actual stable sum
 operations. Motives may depend on the complete pair and its evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

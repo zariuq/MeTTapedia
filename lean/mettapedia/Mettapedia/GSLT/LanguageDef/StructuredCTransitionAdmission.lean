@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.StructuredC
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuredC
 
 /-!
 # Constructive transition admission for StructuredC
@@ -7,6 +9,9 @@ These lemmas isolate the generic matcher and premise plumbing of the authored
 StructuredC rules.  A host supplies exact primitive-query fibres; the results
 below turn those fibres into exact target-language transition fibres.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
 
@@ -533,12 +538,12 @@ theorem switchValueTransition_rewriteAt_exact
   rw [selectionExact]
   simp
 
-private def expressionBindings
+def expressionBindings
     (expression rest environment receipt : Pattern) : Bindings := [
   ("environment", environment), ("receipt", receipt), ("rest", rest),
   ("expression", expression)]
 
-private def expressionValueBindings
+def expressionValueBindings
     (expression rest environment receipt value
       evaluatedEnvironment evaluatedReceipt : Pattern) : Bindings := [
   ("evaluatedEnvironment", evaluatedEnvironment),

@@ -1,5 +1,7 @@
-import Mathlib.Order.Concept
-import Mettapedia.KR.ConceptOntology.FCA
+module
+
+public import Mathlib.Order.Concept
+public import Mettapedia.KR.ConceptOntology.FCA
 
 /-!
 # Abstract Dual Inheritance
@@ -18,6 +20,8 @@ it explicitly below rather than redefining FCA structure in parallel.
 This module is the foundational dual inheritance layer for NARS-style dual
 inheritance and the extensional slices derived from WM-PLN concept ontology.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.AbstractInheritance
 

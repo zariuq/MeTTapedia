@@ -1,8 +1,27 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyReplay
-import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestFunction041
-import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestRepresentation
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyReplay
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCBodyReplay
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestFunction041
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCGuestFunction041
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestRepresentation
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCGuestRepresentation
+import all Batteries.Data.Except
+import all Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCBodyTextAgreement
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCGuestHeaderSnapshot
+import all Mettapedia.GSLT.LanguageDef.NativeOpsAdmissionLaws
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCBodyAgreement
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
+import all Mettapedia.GSLT.LanguageDef.NativeOpsDeclarationReplay
+import all Mettapedia.GSLT.Parsing.SourceCharacterViews
+import all Mettapedia.GSLT.Parsing.VibeGuestSourceSlices
 
 /-! Generated original-character/body certificate; execution correspondence is separate. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

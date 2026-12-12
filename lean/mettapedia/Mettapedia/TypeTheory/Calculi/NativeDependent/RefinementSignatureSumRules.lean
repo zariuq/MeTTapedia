@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSum
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSubstitution
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSum
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSubstitution
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
 
 /-!
 # Complete native rule inclusions into a disjoint signature
@@ -8,6 +10,8 @@ import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
 All original local rules and their payloads are transported. Assumption
 membership keeps its ordered position, and premise occurrences are unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

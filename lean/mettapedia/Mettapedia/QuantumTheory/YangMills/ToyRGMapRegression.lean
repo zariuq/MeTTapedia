@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ToyRGMap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ToyRGMap
 
 /-!
 # Toy RG dynamics regression checks
@@ -10,6 +12,8 @@ dynamical sharpness of the `1/3` threshold), and the nonlinearity witness.
 Axiom audits are guarded so any future `sorry` or extra axiom fails the
 build.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13RealRungThreeGaugeSwitch
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungThreeGaugeSwitch
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -34,3 +38,5 @@ example (observer : V13RealLinearColumnSketchRhsObserver 3 1)
   v13RealLinearColumnSketchRhs_success_bound observer i
 
 end Mettapedia.Computability.PNP
+
+end

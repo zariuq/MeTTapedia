@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.GSLT.LanguageDef.ExtensionGluing
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.GSLT.LanguageDef.ExtensionGluing
 
 /-!
 # Conservative finite ground-fact extensions
@@ -13,6 +15,8 @@ The construction authenticates facts only.  It does not turn encoded data into
 an open object-language rule, perform substitution, or grant conversion
 authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

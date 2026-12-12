@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeReactionContexts
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeSourceReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeReactionContexts
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeSourceReadout
 
 /-!
 # Whole-family reconstruction of complete three-head assays
@@ -11,6 +13,8 @@ are reconstructed as actual source terms. The conclusion retains the
 supplied origin, every argument and the whole result. Minimality is supplied
 by the inspected actual firing; it is not inferred from matching alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

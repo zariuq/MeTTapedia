@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRuns
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedNamed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRuns
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedNamed
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 /-!
 # Scoped core-rho code for unary name passing
@@ -30,7 +35,8 @@ open Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocation
 /-- Reserved infrastructure channels are distinct from public source atoms. -/
 inductive Reserved where
   | code | state | request | reply
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCode.Reserved
 
 def Reserved.label : Reserved → String
   | .code => "rho-spine:code"
@@ -45,7 +51,8 @@ inductive NameValue (depth : Nat) where
   | atom (label : String)
   | allocated (index : Nat)
   | reserved (channel : Reserved)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCode.NameValue
 
 def NameValue.term {depth : Nat} : NameValue depth → Pattern
   | .bound index => .bvar index

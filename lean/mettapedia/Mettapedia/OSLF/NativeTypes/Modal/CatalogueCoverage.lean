@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Schemas
-import Mettapedia.OSLF.NativeTypes.Modal.SourceCarriers
-import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Schemas
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceCarriers
+public import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

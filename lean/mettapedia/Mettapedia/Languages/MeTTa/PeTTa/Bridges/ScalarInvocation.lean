@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBody
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBody
 
 /-!
 # Extraction after actual callback clause selection
@@ -9,6 +11,8 @@ Registers are read from that body's captured scalar bindings, including
 bindings obtained from tuple patterns. The result theorem concerns an actual
 two-variable source call whose arguments are already captured values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

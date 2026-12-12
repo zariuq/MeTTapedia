@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
-import Mettapedia.Logic.HOL.HenkinInstitutionDerivation
+module
+
+public import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
+public import Mettapedia.Logic.HOL.HenkinInstitutionDerivation
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

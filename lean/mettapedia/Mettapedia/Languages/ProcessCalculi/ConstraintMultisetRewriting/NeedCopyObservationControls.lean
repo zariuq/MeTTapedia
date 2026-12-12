@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedCopyObservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineProjectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedCopyObservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineProjectionControls
 
 /-!
 # Actual copy modalities and the boundary of name reuse
@@ -9,6 +11,9 @@ reachability formula. The same initial world separates OSLF's past box
 from a universal future box. Local continuation decoding admits source-name
 reuse, but an additional source-level reader can distinguish that placement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

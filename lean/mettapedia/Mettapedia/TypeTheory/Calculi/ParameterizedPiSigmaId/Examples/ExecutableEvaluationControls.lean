@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableEvaluation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableCheckingControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableEvaluation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableCheckingControls
+import all Init.Prelude
 
 /-! # Computing and checking proposed readback in the natural-number instance
 
@@ -7,6 +10,9 @@ These controls run the actual finite procedures. They include dependent
 results, open contexts, a lying readback, an undeclared source and exhausted
 fuel. No source proof or claimed normal form is passed to the evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

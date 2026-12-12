@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Amplitude.Configurations
+module
+
+public import Mettapedia.GSLT.Amplitude.Configurations
+
+@[expose] public section
 
 /-!
 # What is normalized: four conventions on five configurations
@@ -319,3 +323,5 @@ theorem twoRaces_conventions :
     norm_num
 
 end Mettapedia.GSLT.Amplitude.Conventions
+
+end

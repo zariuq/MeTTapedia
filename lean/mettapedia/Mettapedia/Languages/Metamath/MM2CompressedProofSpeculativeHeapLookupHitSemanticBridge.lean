@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupRepresentation
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupRepresentation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
 
 /-!
 # Semantic/concrete bridge for one generated speculative proof hit
@@ -11,6 +13,9 @@ handler.  The representation relations are general in the semantic state and
 concrete space; the final theorem instantiates them at the smallest complete
 direct-hit execution.  It is not yet an arbitrary-heap realization theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

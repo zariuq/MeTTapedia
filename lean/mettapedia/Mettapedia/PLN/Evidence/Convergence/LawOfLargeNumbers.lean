@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Evidence.Convergence.IIDBernoulli
-import Mettapedia.PLN.Evidence.Convergence.ConfidenceConvergence
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Topology.Order.Basic
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Mettapedia.PLN.Evidence.Convergence.IIDBernoulli
+public import Mettapedia.PLN.Evidence.Convergence.ConfidenceConvergence
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Law of Large Numbers for PLN BinaryEvidence
@@ -32,6 +34,8 @@ PLN strength equals empirical frequency, which converges to θ by LLN.
 - `IIDBernoulli.lean` for observation structure
 - `ConfidenceConvergence.lean` for confidence → 1
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.Convergence
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViews
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViews
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Native type-view counterexamples and corrected descriptors
@@ -10,6 +12,9 @@ Their child values are symbols or scalar leaves. The single subtype edge has
 one closure round; there is no claim that this fixture implements general
 subtype inference. Both key failures also have executable native probes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

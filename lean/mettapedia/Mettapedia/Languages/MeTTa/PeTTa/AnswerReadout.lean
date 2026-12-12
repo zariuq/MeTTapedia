@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixScopes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixScopes
 
 /-!
 # Readout and inverse transport of actual source answers
@@ -10,6 +12,8 @@ Displayed labels are not executable logical identities: inverse transport
 recovers the original sharing before continuation in the originating world.
 Readout construction is not asserted to be free or part of evaluator fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

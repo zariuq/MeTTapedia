@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GrammarHeadElectionActions
-import Mettapedia.GSLT.Parsing.MeTTaAtomActionReflection
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarHeadElectionActions
+public import Mettapedia.GSLT.Parsing.MeTTaAtomActionReflection
 
 /-!
 # First-order compilation of grammar head-election plans
@@ -11,6 +13,9 @@ dependent route for every grammar production.  The generic correspondence
 with the typed compiler is established below; grammar instances therefore
 remain ordinary first-order computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

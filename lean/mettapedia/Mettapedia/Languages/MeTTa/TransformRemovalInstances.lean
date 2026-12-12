@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.TransformQuantifiers
-import Mettapedia.GSLT.Causality.SpaceRemovalContracts
+module
+
+public import Mettapedia.Languages.MeTTa.TransformQuantifiers
+public import Mettapedia.GSLT.Causality.SpaceRemovalContracts
 
 /-!
 # The removal contracts as transforms
@@ -15,6 +17,8 @@ are the two quantifiers over it:
   exists exactly when the contract succeeds, with the same result, and the absence of the atom leaves
   no firing (`each_take_none_of_absent`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

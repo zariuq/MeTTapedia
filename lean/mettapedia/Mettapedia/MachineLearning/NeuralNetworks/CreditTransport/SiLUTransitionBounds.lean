@@ -1,9 +1,11 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.FDeriv.WithLp
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.EncoderEquivariance
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CompositionalJacobianBounds
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SpectralPolynomialAcceleration
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Calculus.FDeriv.WithLp
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.EncoderEquivariance
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CompositionalJacobianBounds
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SpectralPolynomialAcceleration
 
 /-!
 # Regional derivative budgets for SiLU transitions
@@ -15,6 +17,9 @@ of radius `a`, SiLU has derivative norm at most `1 + a / 4` and
 derivative-variation rate at most `1 / 2 + a / 4`.  The final sections
 transport those bounds through affine layers.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

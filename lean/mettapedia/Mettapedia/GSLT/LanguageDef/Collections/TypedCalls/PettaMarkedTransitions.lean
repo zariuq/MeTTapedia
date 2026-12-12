@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkUpdate
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkUpdate
 
 /-!
 # The actual mark update transports parameterized scope obligations
@@ -7,6 +9,9 @@ The returned annotation is exactly the existing `advance` result. It is not
 chosen afterwards to erase obligations. Semantic operation laws must earn
 the obligation on every actual generated occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

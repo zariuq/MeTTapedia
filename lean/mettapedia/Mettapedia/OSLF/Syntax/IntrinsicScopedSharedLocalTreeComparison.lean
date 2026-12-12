@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalPolynomialComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalPolynomialComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
 
 /-!
 # Firing histories of the unpruned shared-to-local adapter
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
 The cartesian rule-polynomial comparison acts on the existing indexed W-types.
 It retains each complete occurrence and every ordered binder-local child.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

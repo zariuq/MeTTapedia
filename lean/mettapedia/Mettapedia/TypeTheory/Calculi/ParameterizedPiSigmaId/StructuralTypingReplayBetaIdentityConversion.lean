@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
 
 /-!
 # Checked one-sided beta conversion in an identity family
@@ -10,6 +12,8 @@ of the selected declaration-specific root decoder. Admission of a proof at
 the expanded type still requires both a checked source and an independently
 checked target formation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryOccurrenceSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryOccurrenceSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
 
 /-!
 # Total occurrence-support profiles for hereditary rho Cost frames
@@ -10,6 +12,9 @@ recursive safety certificates of its boundary values.  The construction
 retains positional occurrences until each semantic atom class receives its
 greatest common reflective suffix.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

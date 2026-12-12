@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerInduction
-import Mettapedia.Logic.HOL.ConstructorNonbottom
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerInduction
+public import Mettapedia.Logic.HOL.ConstructorNonbottom
 
 /-!
 # A uniform retained induction client for admitted families
@@ -9,6 +11,9 @@ computed indices and complete recursive-child conditions remain in scope.
 The two representation laws are explicit premises, and the generic admitted
 induction program builds the layer closure rather than assuming it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -32,7 +37,7 @@ variable {I : Interface.{u}} {source : PositiveInductiveBlock.Registry} {paramet
     (constructorCode : Term Const Γ (reading.number ⇒
       payloadType ((codes block registered).map reading.fields) ⇒ (reading.number ⇒ space) ⇒ space))
 
-private theorem scope_subst (signature : RecursiveSpacePredicate.Contextual Const Γ)
+theorem scope_subst (signature : RecursiveSpacePredicate.Contextual Const Γ)
     {type : Ty Base} (term : Term Const Γ type) {Ξ : Ctx Base}
     (images : Subst Const signature.constructorContext Ξ) :
     HOL.subst images (weaken (weaken (weaken term))) =

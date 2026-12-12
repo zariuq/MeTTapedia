@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMap
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMap
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
 
 /-!
 # Successful dependent checks under local predicate model maps
@@ -10,6 +12,9 @@ complete inhabitant; forgetting computes the image of the supplied refined
 value. These are local checker comparisons. They do not assert reflection
 of failed checks or compatibility of whole expressions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

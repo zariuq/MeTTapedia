@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.TermModel.Realize
-import Mettapedia.Logic.HOL.TermModel.Truth
-import Mettapedia.Logic.HOL.Syntax.FreshConst
+module
+
+public import Mettapedia.Logic.HOL.TermModel.Realize
+public import Mettapedia.Logic.HOL.TermModel.Truth
+public import Mettapedia.Logic.HOL.Syntax.FreshConst
 
 /-!
 # Term denotation and reification for the canonical general model
@@ -12,6 +14,8 @@ chosen by `Classical.choice`).  The key correctness facts —
 `Rep (tval τ t) t` and the uniqueness/`eq`-respecting lemmas — are proved together by
 induction on the type.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace ClosedTheorySet

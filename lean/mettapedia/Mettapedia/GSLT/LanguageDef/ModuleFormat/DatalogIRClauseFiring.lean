@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClausePremises
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClausePremises
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstantiation
 
 /-! A successful source-clause join and its guards construct a complete
 typed root firing, from the actual request to the encoded conclusion.
 Elaborated rule metadata may extend the context; authored endpoints and
 premises are preserved explicitly. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

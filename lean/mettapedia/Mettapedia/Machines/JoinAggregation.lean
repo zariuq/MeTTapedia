@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Collections.Free
-import Mathlib.Algebra.Group.Pi.Basic
+module
+
+public import Mettapedia.Algebra.Collections.Free
+public import Mathlib.Algebra.Group.Pi.Basic
 
 /-!
 # Aggregates computed inside a join
@@ -27,6 +29,9 @@ Controls: counting the answers after merging equal instances counts fewer
 taking the first answer does, depends on the enumeration
 (`Controls.order_kept_depends_on_enumeration`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

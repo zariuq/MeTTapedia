@@ -1,0 +1,3 @@
+; An index declared as a constant and given as the witness: "some y is equal to every x". This claim is refused.
+(given (var 0) object)
+(claim one-for-all (exists y (forall x (= y x))) (witness (var 0) (intro x refl)))

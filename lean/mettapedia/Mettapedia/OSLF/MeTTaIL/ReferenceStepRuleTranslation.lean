@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-! Rule-index transport on a domain closed under congruence children.
 Every selected target row is the original row. Witness transport preserves
 bindings, candidates and premise order while changing only rule indices. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +39,9 @@ mutual
       simp only [Witness.mapRules, Witness.mapRulesList_comp first second premises, Function.comp_apply]
     | forAll bodies => simp only [Witness.mapRules, Witness.mapRulesList_comp first second bodies]
   termination_by sizeOf witness
-  decreasing_by all_goals simp_all <;> omega
+  decreasing_by
+    all_goals simp_all
+    omega
 
   theorem Witness.mapRulesList_comp (first second : Nat → Nat) (witnesses : List Witness) :
       Witness.mapRulesList second (Witness.mapRulesList first witnesses) =
@@ -45,7 +52,9 @@ mutual
       simp only [Witness.mapRulesList, Witness.mapRules_comp first second witness,
         Witness.mapRulesList_comp first second rest]
   termination_by sizeOf witnesses
-  decreasing_by all_goals simp_all <;> omega
+  decreasing_by
+    all_goals simp_all
+    omega
 end
 
 mutual
@@ -56,14 +65,18 @@ mutual
     | rule index initial premises => simp only [Witness.mapRules, Witness.mapRulesList_id premises, id_eq]
     | forAll bodies => simp only [Witness.mapRules, Witness.mapRulesList_id bodies]
   termination_by sizeOf witness
-  decreasing_by all_goals simp_all <;> omega
+  decreasing_by
+    all_goals simp_all
+    omega
 
   theorem Witness.mapRulesList_id (witnesses : List Witness) : Witness.mapRulesList id witnesses = witnesses := by
     cases witnesses with
     | nil => rfl
     | cons witness rest => simp only [Witness.mapRulesList, Witness.mapRules_id witness, Witness.mapRulesList_id rest]
   termination_by sizeOf witnesses
-  decreasing_by all_goals simp_all <;> omega
+  decreasing_by
+    all_goals simp_all
+    omega
 end
 
 theorem Witness.mapRules_add_sub (offset : Nat) (witness : Witness) :
@@ -82,7 +95,8 @@ theorem Witness.mapRules_add_injective (offset : Nat) : Function.Injective (Witn
 /-- Congruence children stay in the domain at their actual capture depth. -/
 def CongruenceClosed (domain : Pattern → Prop) (sites : Pattern) (premise : Premise) : Prop :=
   ∃ source target, premise = .congruence source target ∧
-    ∀ bindings, domain (applyBindingsScoped sites bindings (stepDepth sites premise) source)
+    ∀ bindings instantiated, applyBindingsMoved? sites bindings (stepDepth sites premise) source = some instantiated →
+      domain instantiated
 
 /-- A rule selection with unchanged rows and a checked child-closed domain. -/
 structure RuleTranslation (source target : LanguageDef) (domain : Pattern → Prop) where
@@ -110,9 +124,9 @@ mutual
           (translation.children redex inside index rule found initial matched) premises) reduced
   termination_by sizeOf witness
   decreasing_by
-    all_goals subst_vars
-    all_goals simp only [Witness.rule.sizeOf_spec]
-    all_goals omega
+    subst_vars
+    simp only [Witness.rule.sizeOf_spec]
+    omega
 
   theorem premisesValid_mapRules (translation : RuleTranslation source target domain)
       (environment : RelationEnv) (sites : Pattern) (initial final : Bindings) (premises : List Premise)
@@ -130,11 +144,11 @@ mutual
           (witness.mapRules translation.indices) middle := by
         cases first with
         | base base _ => cases base
-        | step endpoints child matched merged =>
+        | step endpoints moved child matched merged =>
           simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
           obtain ⟨rfl,rfl⟩ := endpoints
-          exact .step rfl
-            (stepValid_mapRules translation environment _ (childClosed initial) child) matched merged
+          exact .step rfl moved
+            (stepValid_mapRules translation environment _ (childClosed initial _ moved) child) matched merged
       exact .cons translated
         (premisesValid_mapRules translation environment sites middle final premises
           (fun premise member => closed premise (List.mem_cons_of_mem _ member)) rest)

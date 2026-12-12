@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
-import Mettapedia.GSLT.Control.PatternTerms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
+public import Mettapedia.GSLT.Control.PatternTerms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
 
 /-!
 # Unknowns of two sorts on tree values
@@ -18,6 +20,9 @@ value constructor of an evaluation declaration.
 
 Positive: `instantiate σ (unknown b n) = σ b n`. Negative: `tag s ≠ [b]`, so no constructor node is an unknown.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

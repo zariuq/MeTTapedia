@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenChains
-import Mettapedia.Logic.ConstraintTypes.TraceAnswers
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenChains
+public import Mettapedia.Logic.ConstraintTypes.TraceAnswers
 
 /-! Publication groups type witnesses to one result occurrence. A producer
 or body occurrence is not itself put in a global variant table. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

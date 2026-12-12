@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Causality.SemiringFactPostingCost
-import Mettapedia.GSLT.Causality.SemiringFactPublication
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactPostingCost
+public import Mettapedia.GSLT.Causality.SemiringFactPublication
 
 /-! # Dense and posted evaluations of the same positive rule batch
 The dense path actually prices every rule. The posted path qualifies its
 read keys and visits each applicable rule ordinal once. Publishing either
 batch has the same scalar effect. Cost ceilings can select a route, but
 are not needed to justify its correctness. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas.Routing
 open Postings.Cost Resident
@@ -92,12 +97,12 @@ theorem break_even (setup : Nat) (upkeep : List Nat) (jobs : List Bill) :
   rw [bal]; omega
 
 namespace Controls
-private def tariff : Tariff := ⟨1,1,1,1⟩
-private def premises (i : Nat) := [i]
-private def names : List Nat := List.range 8
-private def key (x : Nat) : Fin 8 := ⟨x%8,Nat.mod_lt _ (by decide)⟩
-private def collision (_ : Nat) : Fin 1 := 0
-private def cost (_ : Nat) := 10
+def tariff : Tariff := ⟨1,1,1,1⟩
+def premises (i : Nat) := [i]
+def names : List Nat := List.range 8
+def key (x : Nat) : Fin 8 := ⟨x%8,Nat.mod_lt _ (by decide)⟩
+def collision (_ : Nat) : Fin 1 := 0
+def cost (_ : Nat) := 10
 
 private theorem number {w : Nat} (h : Nat → Fin w) (xs : List Nat) :
     mass cost (Postings.visits h (Postings.prepare h premises names) xs) =

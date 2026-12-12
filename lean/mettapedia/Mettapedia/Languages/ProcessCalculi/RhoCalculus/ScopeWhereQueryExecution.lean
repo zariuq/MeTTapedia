@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWherePresentation
-import Mettapedia.OSLF.MeTTaIL.FocusedRelationQueryExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWherePresentation
+public import Mettapedia.OSLF.MeTTaIL.FocusedRelationQueryExecution
 
 /-!
 # Readouts of actual scoped where-query firings
@@ -10,6 +12,9 @@ The root projection condition describes the actual captured output value;
 it does not supply a guard result. That result is recovered from the
 successful interpreter run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

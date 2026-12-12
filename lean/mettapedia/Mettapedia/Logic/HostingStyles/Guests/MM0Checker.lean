@@ -1,8 +1,42 @@
-import Mettapedia.Languages.MM0.Presentation.ObligationGSLT
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.Logic.HostingStyles.Guests.CheckerContexts
-import Mettapedia.Logic.HostingStyles.Guests.CheckerSimulation
-import Mettapedia.Logic.HostingStyles.Guests.MM0Derivations
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.Logic.HostingStyles.Guests.CheckerContexts
+public import Mettapedia.Logic.HostingStyles.Guests.CheckerSimulation
+public import Mettapedia.Logic.HostingStyles.Guests.MM0Derivations
+
+public meta import Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+import all Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+public meta import Mettapedia.GSLT.Meredith.GSLT
+import all Mettapedia.GSLT.Meredith.GSLT
+public meta import Mettapedia.Logic.HostingStyles.Guests.CheckerContexts
+import all Mettapedia.Logic.HostingStyles.Guests.CheckerContexts
+public meta import Mettapedia.Logic.HostingStyles.Guests.CheckerSimulation
+import all Mettapedia.Logic.HostingStyles.Guests.CheckerSimulation
+public meta import Mettapedia.Logic.HostingStyles.Guests.MM0Derivations
+import all Mettapedia.Logic.HostingStyles.Guests.MM0Derivations
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The checker of an MM0 theory as it runs, and what a host of it has
@@ -811,3 +845,5 @@ theorem obligations_reaches_image_iff_derives {candidate : ContextTheory.{0}} (T
 #print axioms obligations_reaches_image_iff_derives
 
 end Mettapedia.Logic.HostingStyles.Guests
+
+end

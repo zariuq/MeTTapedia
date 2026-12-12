@@ -1,6 +1,9 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.AnytimeConditional
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalCertificates
-import Lean.Data.Json.FromToJson
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.AnytimeConditional
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalCertificates
+public import Lean.Data.Json.FromToJson
+public import Lean.Data.Json.Parser
 
 /-!
 # Rational credal query replay
@@ -13,6 +16,9 @@ weights. A refutation instead combines rows to the positive constant one.
 Its optional consistency witness supplies a model of the original base
 for an unsupported-evidence claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,16 +58,16 @@ structure Packet where
   refutation : Option Refutation := none
   deriving FromJson
 
-private def eventAt (worlds : Nat) (raw : Array Bool) : Except String (Event (Fin worlds)) :=
+def eventAt (worlds : Nat) (raw : Array Bool) : Except String (Event (Fin worlds)) :=
   if len : raw.size = worlds then
     .ok (fun index => raw[index.val]'(by rw [len]; exact index.isLt))
   else .error s!"Expected truth table with {worlds} worlds"
 
-private def asRational (pair : Int × Nat) : Except String ℚ :=
+def asRational (pair : Int × Nat) : Except String ℚ :=
   if pair.2 > 0 then .ok ((pair.1 : ℚ) / pair.2)
   else .error "A rational endpoint needs a positive denominator"
 
-private def checked (worlds : Nat) (r : Reading) : Except String (Constraint (Fin worlds)) := do
+def checked (worlds : Nat) (r : Reading) : Except String (Constraint (Fin worlds)) := do
   let event ← eventAt worlds r.event
   let condition ← eventAt worlds r.condition
   let lower ← asRational r.lower
@@ -70,22 +76,22 @@ private def checked (worlds : Nat) (r : Reading) : Except String (Constraint (Fi
     pure ⟨event, condition, lower, upper, h.1, h.2.1, h.2.2⟩
   else throw "A conditional interval must be ordered and lie in [0,1]"
 
-private def encode (p : ℚ) : Json := toJson (p.num, p.den)
+def encode (p : ℚ) : Json := toJson (p.num, p.den)
 
-private def decodeModel (worlds : Nat) (raw : Array (Int × Nat)) : Except String (Fin worlds → ℚ) := do
+def decodeModel (worlds : Nat) (raw : Array (Int × Nat)) : Except String (Fin worlds → ℚ) := do
   let witness ← raw.mapM asRational
   if h : witness.size = worlds then
     pure (fun index => witness[index.val]'(by rw [h]; exact index.isLt))
   else throw s!"Expected {worlds} witness coordinates"
 
-private def decodeCertificate (worlds : Nat) (certificate : Certificate) :
+def decodeCertificate (worlds : Nat) (certificate : Certificate) :
     Except String (ConditionalCertificates.Endpoint × (Fin worlds → ℚ)) := do
   let value ← asRational certificate.value
   let weights ← certificate.weights.mapM asRational
   let witness ← decodeModel worlds certificate.witness
   pure (⟨value, weights⟩, witness)
 
-private def classifyRefutation {worlds : Nat} (base : KnowledgeBase (Fin worlds))
+def classifyRefutation {worlds : Nat} (base : KnowledgeBase (Fin worlds))
     (event condition : Event (Fin worlds)) (refutation : Refutation) : Except String String := do
   let weights ← refutation.weights.mapM asRational
   match refutation.consistencyWitness with

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPurseImage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPurseImage
 
 /-!
 # Structural admission of the existing serialized parser image
@@ -10,6 +12,9 @@ binary tree: the original parser inserts trailing nils, while normalization
 removes them. A later readback therefore compares normalized configurations
 instead of asserting literal parser-image closure of normal forms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

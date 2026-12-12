@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionOrigins
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionConstantTerm
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionOrigins
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionConstantTerm
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProgramProjection
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProgramProjection
 
 /-! Structural projection controls: grouped declaration order, duplicate
 occurrences, exact payload copying and separating refusal cases. These
 controls do not grant lexical, static or native execution admission. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
 
 /-!
 # Finite-Mode BKM Clause Packaging
@@ -12,6 +14,8 @@ ansatz, the existing finite-mode bounded-energy module already gives explicit
 global output on `ℝ^3`.  Here we repackage that exact global output as concrete
 BKM continuation clauses on every time horizon.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

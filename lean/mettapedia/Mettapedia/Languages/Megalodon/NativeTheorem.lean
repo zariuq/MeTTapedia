@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.BorrowedProofCursor
-import Mettapedia.Languages.Megalodon.MathdataProofFormation
-import Mettapedia.Languages.Megalodon.NativeProofEnvironment
+module
+
+public import Mettapedia.Languages.Megalodon.BorrowedProofCursor
+public import Mettapedia.Languages.Megalodon.MathdataProofFormation
+public import Mettapedia.Languages.Megalodon.NativeProofEnvironment
+
+public section
 
 /-!
 # Formed Megalodon theorems, LCF construction and explicit reuse
@@ -22,7 +26,7 @@ namespace Mettapedia.Languages.Megalodon.NativeTheorem
 open MathdataKernel ProofJudgment
 open Mettapedia.Logic Mettapedia.Logic.DerivationGraph
 
-def ClosedValid (environment : Environment) (fuel : Nat) (proposition : Tm) : Prop :=
+@[expose] def ClosedValid (environment : Environment) (fuel : Nat) (proposition : Tm) : Prop :=
   checkProposition environment 0 [] proposition = true ∧
     ∃ proof, checkProof environment fuel 0 [] [] proof proposition = true
 
@@ -139,3 +143,5 @@ theorem known_prefix_cannot_escape_formation :
 
 end Controls
 end Mettapedia.Languages.Megalodon.NativeTheorem
+
+end

@@ -1,0 +1,4 @@
+; A constant declared under the name (f x): "every function is constant". Refused.
+(given (f x) object)
+(claim every-fn-constant (exists y (forall x (= y (f x))))
+  (witness (f x) (intro x refl)))

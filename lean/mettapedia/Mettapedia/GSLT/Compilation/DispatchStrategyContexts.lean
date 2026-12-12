@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
+module
+
+public import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
 
 /-! # Inverting the generated strategy at dispatch constructors
 
@@ -6,6 +8,9 @@ The saved store is a passive operand. The guard or trial is its first and
 only strict operand. A guest constructor with no declared strict positions
 is evaluated solely by its root rewrites.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStrategyContexts
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenChains
-import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenChains
+public import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
 
 /-!
 # Type evidence at a reached PeTTa partial application
@@ -9,6 +11,8 @@ evidence is available separately when the producing context passes it to
 the next application. Evidence is eligible only for the identical reached
 partial value. An eligible but empty arity selection refuses the branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

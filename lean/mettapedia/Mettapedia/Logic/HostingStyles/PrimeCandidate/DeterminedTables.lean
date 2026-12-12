@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.SpellingEvaluator
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.SpellingEvaluator
 
 /-!
 # Tables whose rules determine their right sides
@@ -28,6 +30,9 @@ The theory of the table of the one rule `c ⟶ x` is not one of them
 reducts, and the extended presentation hosts it through an evaluator that
 reads the spelling of its subject (`runPresentation_hostOf_tabular_terms`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

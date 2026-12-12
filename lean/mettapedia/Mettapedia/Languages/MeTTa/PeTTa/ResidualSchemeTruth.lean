@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SchematicCallTyping
-import Mettapedia.Machines.ConstraintPropagation.ResidualChecks
-import Mettapedia.Machines.ConstraintPropagation.FirstPending
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SchematicCallTyping
+public import Mettapedia.Machines.ConstraintPropagation.ResidualChecks
+public import Mettapedia.Machines.ConstraintPropagation.FirstPending
 
 /-!
 # Reified truth for residual schematic questions
@@ -15,6 +17,8 @@ The observation slots here stand for generated type constraints. Source
 term classification and a correspondence for SWI's attributed slots are
 separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

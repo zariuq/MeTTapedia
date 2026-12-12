@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.FiniteERM
-import Mettapedia.Computability.PNP.ExactSwitchedFamily
+module
+
+public import Mettapedia.Computability.PNP.FiniteERM
+public import Mettapedia.Computability.PNP.ExactSwitchedFamily
 
 /-!
 # P vs NP grassroots: ERM on bit-encoded local families
@@ -15,6 +17,8 @@ The point is simple.  Once a switched wrapper is honestly specified as "ERM over
 this one local hypothesis class", the code witness is no longer a separate
 burden: it is exactly the ERM-selected code.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

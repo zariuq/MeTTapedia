@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
 
 /-! # Scope checks on canonical shared references -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

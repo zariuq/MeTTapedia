@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFamilyUniversal
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.ProfitabilityFrontierSelection
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFamilyUniversal
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.ProfitabilityFrontierSelection
 
 /-!
 # Policy-family capabilities in maximal-native Capability selection
@@ -25,6 +27,9 @@ calculi.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKPolicyFamilyCapabilitySelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKPolicyFamilyCapabilitySelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.PolicyFamilyCapabilitySelection`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

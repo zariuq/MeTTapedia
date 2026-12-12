@@ -1,7 +1,9 @@
-import Mettapedia.UniversalAI.GodelMachine.Basic
-import Mettapedia.Logic.MarkovLogicIndividuation
-import Mettapedia.Logic.MarkovLogicDynamicTranscendence
-import Mettapedia.Logic.MarkovLogicDynamicIndividuation
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.Basic
+public import Mettapedia.Logic.MarkovLogicIndividuation
+public import Mettapedia.Logic.MarkovLogicDynamicTranscendence
+public import Mettapedia.Logic.MarkovLogicDynamicIndividuation
 
 /-!
 # Meta-Goal Shell Preservation for Proof-Backed Self-Modification
@@ -35,6 +37,9 @@ or if the Dobrushin budget fails, this module gives no stability guarantee.
 - D. R. Weinbaum & V. Veitas, *Open-Ended Intelligence*, 2015.
 - B. Goertzel, *MetaGoal Stability*, 2026.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation
 
@@ -240,7 +245,7 @@ theorem validModification_preserves_operatorDeference_of_dynamicIndividuationClo
     (measures := measures)
     (q := operatorDeferenceQuery) hq
 
-private noncomputable def chosenUniformConstant
+protected noncomputable def chosenUniformConstant
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
     (hM : M.PaperUniformSmallTotalInfluence) : ℝ :=
   Classical.choose (M.finiteRegionPairwiseDobrushinConstant_le_uniform hM)
@@ -248,26 +253,26 @@ private noncomputable def chosenUniformConstant
 private theorem chosenUniformConstant_nonneg
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
     (hM : M.PaperUniformSmallTotalInfluence) :
-    0 ≤ chosenUniformConstant M hM :=
+    0 ≤ MetaGoalShellPreservation.chosenUniformConstant M hM :=
   (Classical.choose_spec (M.finiteRegionPairwiseDobrushinConstant_le_uniform hM)).1
 
 private theorem chosenUniformConstant_lt_one
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
     (hM : M.PaperUniformSmallTotalInfluence) :
-    chosenUniformConstant M hM < 1 :=
+    MetaGoalShellPreservation.chosenUniformConstant M hM < 1 :=
   (Classical.choose_spec (M.finiteRegionPairwiseDobrushinConstant_le_uniform hM)).2.1
 
 private theorem finiteRegionPairwiseDobrushinConstant_le_chosenUniformConstant
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
     (hM : M.PaperUniformSmallTotalInfluence) :
     ∀ Δ : Region Atom,
-      M.finiteRegionPairwiseDobrushinConstant Δ ≤ chosenUniformConstant M hM :=
+      M.finiteRegionPairwiseDobrushinConstant Δ ≤ MetaGoalShellPreservation.chosenUniformConstant M hM :=
   (Classical.choose_spec (M.finiteRegionPairwiseDobrushinConstant_le_uniform hM)).2.2
 
 noncomputable def MetaGoalShellPreservationStep.contractionConstant
     (step : MetaGoalShellPreservationStep (Atom := Atom) (ClauseId := ClauseId)) : ℝ :=
-  max (chosenUniformConstant step.oldSpec step.semanticStep.budget₁)
-    (chosenUniformConstant step.newSpec step.semanticStep.budget₂)
+  max (MetaGoalShellPreservation.chosenUniformConstant step.oldSpec step.semanticStep.budget₁)
+    (MetaGoalShellPreservation.chosenUniformConstant step.newSpec step.semanticStep.budget₂)
 
 theorem MetaGoalShellPreservationStep.contractionConstant_nonneg
     (step : MetaGoalShellPreservationStep (Atom := Atom) (ClauseId := ClauseId)) :

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueMeaning
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPacketCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueMeaning
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPacketCoverage
+
+@[expose] public section
 
 /-! Complete unfiltered catalogues cover the raw Datalog grammar and its
 independent program IR. The declared source profile additionally rejects
@@ -55,3 +59,5 @@ theorem source_program_returned {input : String} {forestBytes identityBytes : Li
 #print axioms source_program_returned
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.CatalogueCoverage
+
+end

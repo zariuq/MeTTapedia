@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedResolution
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedResolution
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
 
 /-!
 # Residual knowledge in a packed snapshot
@@ -10,6 +12,9 @@ The original chains can be kept as segments: newest first
 inside a segment, chronological across segments. No
 substitution into source terms is involved in adding one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,9 +92,9 @@ theorem selected_knowledge (trial : Attempt rules before)
 
 namespace Examples
 
-private def codes : Codes Word := ⟨some, some, fun known => known.symm⟩
-private def bank : Arena := #[⟨0, 9, 1⟩, ⟨0, 4, 9⟩, ⟨2, 8, 4⟩]
-private def known : Tape := ⟨bank, [1]⟩
+def codes : Codes Word := ⟨some, some, fun known => known.symm⟩
+def bank : Arena := #[⟨0, 9, 1⟩, ⟨0, 4, 9⟩, ⟨2, 8, 4⟩]
+def known : Tape := ⟨bank, [1]⟩
 
 theorem extends_without_replacing_an_old_equation :
     (known.extend 3).read codes = some [(9, 1), (4, 9), (8, 4)] := by decide +kernel

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
-import Mettapedia.Languages.TPTP.ProblemAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+public import Mettapedia.Languages.TPTP.ProblemAuthority
 
 /-!
 # A concrete ground-CNF authority for TPTP/TSTP
@@ -22,6 +24,9 @@ authorities project to independent Boolean-model semantics.  Consequently a
 derivation of the empty clause establishes unsatisfiability of the parsed
 problem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.TPTP.GroundCNFAuthority
 
@@ -130,7 +135,7 @@ def InitialMatches {Atom : Type uAtom}
     (claim : LeafClaim (ParsedProblem Atom) (Formula Atom)) : Prop :=
   claim.initial = claim.problem.initialEntries
 
-private def entryEqB {Atom : Type uAtom} [DecidableEq Atom]
+def entryEqB {Atom : Type uAtom} [DecidableEq Atom]
     (left right : Entry (Formula Atom)) : Bool :=
   decide (left.id = right.id) && decide (left.formula = right.formula)
 
@@ -152,7 +157,7 @@ private theorem entryEqB_eq_true_iff
             cases equal
             exact ⟨rfl, rfl⟩
 
-private def entryListEqB {Atom : Type uAtom} [DecidableEq Atom] :
+def entryListEqB {Atom : Type uAtom} [DecidableEq Atom] :
     List (Entry (Formula Atom)) -> List (Entry (Formula Atom)) -> Bool
   | [], [] => true
   | left :: leftRest, right :: rightRest =>

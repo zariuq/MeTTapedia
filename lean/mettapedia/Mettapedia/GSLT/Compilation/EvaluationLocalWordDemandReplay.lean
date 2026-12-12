@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordReplySoundness
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordReplySoundness
 
 /-! # Constructing native replies by replaying the rendered scope clauses
 
@@ -7,6 +9,9 @@ permits the next stage with the same assignment, until the exit publishes
 the requested output. The resulting fact is present at a finite physical
 round, also when the surrounding store is doing other work.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.DemandReplay
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

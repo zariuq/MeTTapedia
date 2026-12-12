@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILElaborationSelection
-import Mettapedia.GSLT.LanguageDef.GSLTILOccurrenceCells
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILElaborationSelection
+public import Mettapedia.GSLT.LanguageDef.GSLTILOccurrenceCells
+
+@[expose] public section
 
 /-!
 # Proof-relevant elaboration worlds for GSLT-IL
@@ -218,7 +222,7 @@ def occurrenceProfile (program : Program) (source target : Boundary) :
     Profile program where
   Command := Unit
   surface := fun _ => source.1
-  Evidence := fun _ internal => OccurrenceHistory source target internal
+  Evidence := fun _ internal => @OccurrenceHistory program source target internal
   sound := by
     intro command internal history
     cases history with
@@ -286,41 +290,31 @@ theorem exists_program_occurrence_history_nonrepresentable :
 
 namespace Canary
 
-private def atom (name : String) : Pattern := .apply name []
-private def sourceSpace : Pattern := atom "source"
-private def targetSpace : Pattern := atom "target"
-private def state : Pattern := atom "state"
+local notation "canaryAtom" => (fun (name : String) => Pattern.apply name [])
+local notation "canaryState" => (Pattern.apply "state" [])
+set_option quotPrecheck false in
+local notation "canaryRoute" => (show RouteDecl from
+  { occurrence := canaryAtom "route-occurrence", name := "route",
+    sourceSpace := canaryAtom "source", targetSpace := canaryAtom "target" })
+set_option quotPrecheck false in
+local notation "canaryProgram" => (show Program from
+  { spaceRules := [], routes := [canaryRoute], routeRules := [] })
+local notation "canarySurface" => (routeCall (RouteDecl.name canaryRoute) canaryState)
+local notation "canaryInternal" => (viaPattern forwardKind (routeIdentity canaryRoute)
+  (RouteDecl.sourceSpace canaryRoute) (RouteDecl.targetSpace canaryRoute) canaryState)
 
-private def route : RouteDecl where
-  occurrence := atom "route-occurrence"
-  name := "route"
-  sourceSpace := sourceSpace
-  targetSpace := targetSpace
-
-private def program : Program where
-  spaceRules := []
-  routes := [route]
-  routeRules := []
-
-private def surface : Pattern := routeCall route.name state
-private def internal : Pattern :=
-  viaPattern forwardKind (routeIdentity route)
-    route.sourceSpace route.targetSpace state
-
-private theorem elaborates : Elaborates program surface internal := by
-  simpa [program, surface, internal, route] using
-    (Elaborates.route (program := program) (route := route)
-      (by simp [program]) state)
+private theorem elaborates : Elaborates canaryProgram canarySurface canaryInternal :=
+  Elaborates.route (program := canaryProgram) (route := canaryRoute) (by simp) canaryState
 
 /-- Two independently retained histories can justify the same internal
 command. -/
 inductive DuplicateHistory : Pattern -> Type
-  | first : DuplicateHistory internal
-  | second : DuplicateHistory internal
+  | first : DuplicateHistory canaryInternal
+  | second : DuplicateHistory canaryInternal
 
-def duplicateHistoryProfile : Profile program where
+def duplicateHistoryProfile : Profile canaryProgram where
   Command := Unit
-  surface := fun _ => surface
+  surface := fun _ => canarySurface
   Evidence := fun _ result => DuplicateHistory result
   sound := by
     intro command result evidence
@@ -328,7 +322,7 @@ def duplicateHistoryProfile : Profile program where
 
 theorem duplicateHistory_covered : duplicateHistoryProfile.Covered := by
   intro command
-  exact ⟨internal, DuplicateHistory.first⟩
+  exact ⟨canaryInternal, DuplicateHistory.first⟩
 
 theorem duplicateHistory_outcomeDeterminate :
     duplicateHistoryProfile.OutcomeDeterminate := by
@@ -341,7 +335,7 @@ theorem duplicateHistory_not_historyThin :
     ¬ duplicateHistoryProfile.HistoryThin := by
   intro thin
   have same : DuplicateHistory.first = DuplicateHistory.second :=
-    (thin () internal).allEq _ _
+    (thin () canaryInternal).allEq _ _
   cases same
 
 /-- A unique visible elaboration with two proof histories is not a companion
@@ -353,11 +347,11 @@ theorem duplicateHistory_not_representable :
 
 /-- The same authored command with one retained history is an exact profile. -/
 inductive UniqueHistory : Pattern -> Type
-  | only : UniqueHistory internal
+  | only : UniqueHistory canaryInternal
 
-def uniqueHistoryProfile : Profile program where
+def uniqueHistoryProfile : Profile canaryProgram where
   Command := Unit
-  surface := fun _ => surface
+  surface := fun _ => canarySurface
   Evidence := fun _ result => UniqueHistory result
   sound := by
     intro command result evidence
@@ -366,7 +360,7 @@ def uniqueHistoryProfile : Profile program where
 
 theorem uniqueHistory_covered : uniqueHistoryProfile.Covered := by
   intro command
-  exact ⟨internal, UniqueHistory.only⟩
+  exact ⟨canaryInternal, UniqueHistory.only⟩
 
 theorem uniqueHistory_outcomeDeterminate :
     uniqueHistoryProfile.OutcomeDeterminate := by
@@ -395,9 +389,9 @@ theorem uniqueHistory_representable :
 internal command. -/
 theorem uniqueHistory_selected_internal
     (representation : Representation uniqueHistoryProfile.related) :
-    representation.map () = internal := by
-  let witness : uniqueHistoryProfile.related () internal := UniqueHistory.only
-  exact (representation.exact () internal witness).down.down
+    representation.map () = canaryInternal := by
+  let witness : uniqueHistoryProfile.related () canaryInternal := UniqueHistory.only
+  exact (representation.exact () canaryInternal witness).down.down
 
 end Canary
 

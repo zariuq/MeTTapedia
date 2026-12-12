@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # The actual total category of Yoneda predicates
@@ -10,6 +12,8 @@ objects and maps, retaining precisely the entailment along the corresponding
 representable map. Its embedding in the unrestricted predicate category is
 fully faithful by the Yoneda lemma, rather than by identifying the objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

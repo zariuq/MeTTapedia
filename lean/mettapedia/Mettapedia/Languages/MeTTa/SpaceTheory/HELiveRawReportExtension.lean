@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReportScope
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReportScope
 
 /-!
 # Publishing another word after a name extension
@@ -8,6 +10,8 @@ Earlier readout and later readout use the same authored interface.
 Only the latter can mention names opened by a later operation. The
 run-wide ordinal book observes both words together.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

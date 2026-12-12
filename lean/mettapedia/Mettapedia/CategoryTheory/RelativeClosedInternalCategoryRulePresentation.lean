@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryNativeCategory
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowExtension
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryNativeCategory
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowExtension
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
 
 /-!
 # Operational evidence generators with independently authored endpoints
@@ -12,6 +14,8 @@ The original operational category survives through the actual generated
 inclusions. No selected-edge product, target behavior or semantic rule
 satisfaction is assumed as part of the syntax construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

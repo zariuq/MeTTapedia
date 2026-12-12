@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.NaturalRecursionProofs
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.NaturalRecursionProofs
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # An inhabited recursion profile with a nonconstant Boolean result
@@ -11,6 +13,8 @@ existence statement. The retained proofs apply to Boolean recursion starting
 at false and negating the preceding result. Thus their premises are jointly
 realizable, and the result changes between zero and its successor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

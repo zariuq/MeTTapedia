@@ -43,7 +43,11 @@ occurrences — its length is the direct count of the bound index, quotation
 positions included. So nothing is missed and nothing is double-counted, which is
 what a dispatch needs before it can be trusted to install one router per use.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.OccurrenceDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.OccurrenceDispatch
+
+@[expose] public section
 
 set_option autoImplicit false
 

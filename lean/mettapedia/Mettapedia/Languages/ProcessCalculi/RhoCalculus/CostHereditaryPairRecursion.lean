@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
 
 /-! Strict descent for canonical rho pairs with colour-specific presentations. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

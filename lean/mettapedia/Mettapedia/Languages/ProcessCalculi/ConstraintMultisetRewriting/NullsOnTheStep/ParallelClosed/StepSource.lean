@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
 
 /-!
 # The step under a program, as a calculus with a parallel composition
@@ -44,6 +46,9 @@ The program `program`: `spawn` (make `T` where `U` is absent) and `tick` (read `
 * `source_switchable`: the step under this program is switchable: the empty store and the store
   holding `U` are composable, the first succeeds, their union does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

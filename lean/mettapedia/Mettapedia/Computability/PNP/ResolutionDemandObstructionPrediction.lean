@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
+module
+
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
 
 /-!
 # P vs NP crux: prediction invariance obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
 If the final Boolean prediction remains invariant on supported involution
 pairs, it cannot carry positive doubled advantage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

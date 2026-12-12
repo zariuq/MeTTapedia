@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentEmbedding
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentEmbedding
 
 /-!
 # Heterogeneous semantic authority generation for CertificateGSLTs
@@ -24,6 +26,9 @@ semantic predicate is defined from checker acceptance.
 This remains the ground action of a future binding-signature translation.  It
 does not claim to translate ABT constructors or binding signatures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

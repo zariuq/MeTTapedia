@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Machine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Machine
 
 /-!
 # The store's invariants, as properties of the bag a state reads as
@@ -20,6 +22,9 @@ the bag is stated here by itself, since it is part of what is trusted beside the
 What is not proved: that the invariants alone, for a bag that also holds rows that are not the store's, give the
 theorems of `Machine`; they are proved for bags that are exactly the rows of a store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

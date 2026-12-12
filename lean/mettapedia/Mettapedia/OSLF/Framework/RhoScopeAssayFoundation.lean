@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoScopeProbeLearnerControls
-import Mettapedia.OSLF.Framework.RhoScopeAssayFutureControls
-import Mettapedia.OSLF.Framework.RhoScopeMinimumReceiptTransport
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeProbeLearnerControls
+public import Mettapedia.OSLF.Framework.RhoScopeAssayFutureControls
+public import Mettapedia.OSLF.Framework.RhoScopeMinimumReceiptTransport
 
 /-!
 # Generated-scope receipts, paid assays and finite learning on intrinsic names
@@ -12,3 +14,5 @@ are supplied schedules. The interaction presentation is the resource GSLT;
 guarded rho lowering, external-provider admission and host execution require
 their own comparisons.
 -/
+
+@[expose] public section

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
 
 /-!
 # PNP bounded sample-majority fallback-family interfaces
 
 Structured fallback-family interfaces, radius-cover characterizations, and the generic fallback-code lower bound.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

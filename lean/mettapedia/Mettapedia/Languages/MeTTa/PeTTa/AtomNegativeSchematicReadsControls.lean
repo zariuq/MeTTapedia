@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeSchematicReads
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeSchematicReads
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,19 +16,19 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaCo
 open RuleSyntax SchematicRows
 open AtomNegativeFreshNamespaces (Frame Hom X)
 
-private def integer (value : Int) : Atom := .grounded (.int value)
-private def source : Frame := ⟨[(.var "x", integer 7)], by
+def integer (value : Int) : Atom := .grounded (.int value)
+def source : Frame := ⟨[(.var "x", integer 7)], by
   intro equation member
   obtain rfl := List.mem_singleton.mp member
   change Atom.var "x" ≠ integer 7
   decide +kernel⟩
 
-private def ordinary : RuleSyntax.State Terms Nat :=
+def ordinary : RuleSyntax.State Terms Nat :=
   ⟨source, [], {0}, fun _ => .expression [.symbol "Saved", .var "x"]⟩
-private def rows : Finset Nat := {0}
-private def openData (_ : Nat) : RowData :=
+def rows : Finset Nat := {0}
+def openData (_ : Nat) : RowData :=
   ⟨[], [.var "capture"], .expression [.symbol "Pair", .var "local", .var "capture"]⟩
-private def arguments (_ : Nat) : List Atom := [.var "x"]
+def arguments (_ : Nat) : List Atom := [.var "x"]
 
 theorem open_row_and_caller_have_constructed_freshness :
     (direct ordinary rows openData arguments 0 2).Fresh X :=
@@ -48,8 +53,8 @@ theorem malformed_capture_arity_is_not_a_well_formed_closure :
   change ¬ (1 : Nat) = 0
   decide +kernel
 
-private def constantData (_ : Nat) : RowData := ⟨[], [], integer 7⟩
-private def noArguments (_ : Nat) : List Atom := []
+def constantData (_ : Nat) : RowData := ⟨[], [], integer 7⟩
+def noArguments (_ : Nat) : List Atom := []
 
 private theorem constant_solvable :
     X.Solvable (a := source) ((direct ordinary rows constantData noArguments 0 2).information X) := by

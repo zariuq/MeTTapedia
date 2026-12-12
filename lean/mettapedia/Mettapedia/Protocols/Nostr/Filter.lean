@@ -1,5 +1,9 @@
-import Mettapedia.Protocols.Nostr.Event
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.Protocols.Nostr.Event
+import all Mettapedia.Protocols.Nostr.Event
+public import Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Sort
 
 /-!
 # Nostr filters (NIP-01)
@@ -17,6 +21,9 @@ the matches fit under the limit. `select_truncates` shows that past it, older
 matches are not returned at all, so a reader that never narrows its filter by
 time stops seeing older mail once newer mail fills the cap.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Nostr
 

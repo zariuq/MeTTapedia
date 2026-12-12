@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadAliasRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadResourceCounterexamples
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadAliasRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadResourceCounterexamples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
 
 /-!
 # Read aliases, exclusive consumption and one shared caller binding
@@ -10,6 +12,8 @@ Two equal-valued physical rows remain two read classes. Two ports reading
 one class demand one row. A take and a read demand separate physical rows.
 Fresh duplicate outputs and retained caller syntax use the same final model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

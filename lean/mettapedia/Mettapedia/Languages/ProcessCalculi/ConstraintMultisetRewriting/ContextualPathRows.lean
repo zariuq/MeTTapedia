@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRowOrigins
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRowOrigins
 
 /-!
 # Persistent physical rows transport along actual contextual paths
@@ -8,6 +10,8 @@ Fresh-output admission then prevents reusing its identity, and its original
 schema/shared metadata follows the pure composed capture inclusion. Consumed
 and later reused identities are deliberately outside this theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

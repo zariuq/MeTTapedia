@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationCompanions
-import Mettapedia.GSLT.LanguageDef.GSLTILCoherentCompilation
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationCompanions
+public import Mettapedia.GSLT.LanguageDef.GSLTILCoherentCompilation
 
 /-!
 # Typed selection policies for relational GSLT-IL elaboration
@@ -21,6 +23,9 @@ occurrence-indexed profile is exact.  Thus a deterministic implementation is
 a declared refinement capability, not the global semantics of authored
 commands.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.ElaborationSelection
 
@@ -322,45 +327,45 @@ theorem exact_raw_selection_compiles_every_path
 
 namespace RouteOccurrenceCanary
 
-private def atom (name : String) : Pattern := .apply name []
-private def sourceSpace := atom "source-space"
-private def targetA := atom "target-a"
-private def targetB := atom "target-b"
-private def state := atom "state"
+def atom (name : String) : Pattern := .apply name []
+def sourceSpace := atom "source-space"
+def targetA := atom "target-a"
+def targetB := atom "target-b"
+def state := atom "state"
 
-private def routeA : RouteDecl :=
+def routeA : RouteDecl :=
   { occurrence := atom "route-a"
     name := "shared"
     sourceSpace := sourceSpace
     targetSpace := targetA }
 
-private def routeB : RouteDecl :=
+def routeB : RouteDecl :=
   { occurrence := atom "route-b"
     name := "shared"
     sourceSpace := sourceSpace
     targetSpace := targetB }
 
-private def program : Program :=
+def program : Program :=
   { spaceRules := []
     routes := [routeA, routeB]
     routeRules := [] }
 
-private def surface : Pattern := routeCall "shared" state
+def surface : Pattern := routeCall "shared" state
 
-private def internalA : Pattern :=
+def internalA : Pattern :=
   viaPattern forwardKind (routeIdentity routeA)
     routeA.sourceSpace routeA.targetSpace state
 
-private def internalB : Pattern :=
+def internalB : Pattern :=
   viaPattern forwardKind (routeIdentity routeB)
     routeB.sourceSpace routeB.targetSpace state
 
-private theorem elaboratesA : Elaborates program surface internalA := by
+theorem elaboratesA : Elaborates program surface internalA := by
   simpa [surface, internalA, routeA] using
     (Elaborates.route (program := program) (route := routeA)
       (by simp [program]) state)
 
-private theorem elaboratesB : Elaborates program surface internalB := by
+theorem elaboratesB : Elaborates program surface internalB := by
   simpa [surface, internalB, routeB] using
     (Elaborates.route (program := program) (route := routeB)
       (by simp [program]) state)
@@ -370,15 +375,15 @@ private theorem internals_distinct : internalA ≠ internalB := by
     viaPattern, Pattern.apply.injEq]
 
 /-- The raw singleton profile retains both declaration occurrences. -/
-private def rawProfile : Profile program where
+def rawProfile : Profile program where
   Command := Unit
   surface := fun _ => surface
   Accepts := fun _ internal => Elaborates program surface internal
   sound := _root_.id
 
-private def worldA : rawProfile.World () := ⟨internalA, elaboratesA⟩
+def worldA : rawProfile.World () := ⟨internalA, elaboratesA⟩
 
-private def worldB : rawProfile.World () := ⟨internalB, elaboratesB⟩
+def worldB : rawProfile.World () := ⟨internalB, elaboratesB⟩
 
 /-- The ambiguous command has two genuinely distinct elaboration worlds.
 The relational semantics retains both before any policy selects one. -/
@@ -412,7 +417,7 @@ theorem raw_profile_has_no_exact_selection :
 
 /-- Adding the declaration occurrence to the typed profile makes the intended
 fragment exact without changing the authored surface command. -/
-private def routeAProfile : Profile program where
+def routeAProfile : Profile program where
   Command := Unit
   surface := fun _ => surface
   Accepts := fun _ internal => internal = internalA

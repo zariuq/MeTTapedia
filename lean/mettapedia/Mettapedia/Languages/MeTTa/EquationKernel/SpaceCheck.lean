@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
 
 /-!
 # Checking certificates held as atoms of a space
@@ -28,6 +30,8 @@ own number. Together they cover stale names, changed theories, failures and
 retries, forward roots and injected entries; the controls at the end replay
 each case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

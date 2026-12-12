@@ -1,12 +1,17 @@
-import Mettapedia.Languages.CHR.MachineSearchSteps
-import Mettapedia.Languages.CHR.MachinePolicy
-import Mettapedia.Languages.CHR.PolicyStep
+module
+
+public import Mettapedia.Languages.CHR.MachineSearchSteps
+public import Mettapedia.Languages.CHR.MachinePolicy
+public import Mettapedia.Languages.CHR.PolicyStep
 
 /-! The machine's search refines the newest-first policy. The search
 simulation of `MachineSearchSteps` produces policy steps: when the machine
 fires a selection or faults at one, no matching, fresh selection not rejected
 by its guards is newer, because the enumeration is newest first and every
 selection the search passed over was rejected. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

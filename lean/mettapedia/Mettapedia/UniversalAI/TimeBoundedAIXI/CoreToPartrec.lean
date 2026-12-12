@@ -1,8 +1,11 @@
-import Mathlib.Computability.TuringMachine.Config
-import Mettapedia.UniversalAI.TimeBoundedAIXI.StepCounting
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ToPartrecEncodable
-import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
-import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
+module
+
+public import Mathlib.Computability.TuringMachine.Config
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.StepCounting
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ToPartrecEncodable
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
+import all Mathlib.Tactic.DeriveEncodable
 
 /-!
 # Chapter 7 (core-generic): Step-3 time-bounded execution via `ToPartrec`
@@ -15,6 +18,9 @@ This module instantiates the missing **Step 3** ingredient by providing:
 - time-bounded execution (`evalWithin`) with a total default output,
 - an “eventual stabilization as `t → ∞`” lemma for fixed programs/histories.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.TimeBoundedAIXI.Core
 

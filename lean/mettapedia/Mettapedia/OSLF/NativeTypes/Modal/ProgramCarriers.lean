@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.SourceCarriers
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceCarriers
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

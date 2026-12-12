@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedChildHypotheses
+module
+
+public import Mettapedia.Logic.HOL.IndexedChildHypotheses
 
 /-!
 # Guarded child components before choosing an index witness
@@ -7,6 +9,9 @@ The active obligation yields its edge, least membership and lifted motive.
 This generic decomposition keeps the concrete datatype's fixed-point syntax
 out of proofs about how these three pieces are assembled.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

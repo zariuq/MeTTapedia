@@ -1,4 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory

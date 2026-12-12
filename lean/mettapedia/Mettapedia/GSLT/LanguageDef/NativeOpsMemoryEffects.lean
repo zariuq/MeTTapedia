@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
 
 /-!
 Observable cell effects of successful native writes. Nested record paths read
@@ -7,6 +9,8 @@ Pointer aliases name the same logical address, so caller-visible writes remain
 visible to a later read. This file concerns defined writes and does not turn a
 dangling or incorrectly typed pointer into a runtime context fault.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,16 +144,16 @@ theorem target_write_preserves_other_reads (source : SourceMemory) (target : Tar
     source_write_preserves_other_reads source address replacement sourcePost sourceWrote otherAddress other,
     memory_read_correspondence source target related]
 
-private def callerSlot : Address := ⟨4, 0, []⟩
-private def nestedSlot : Address := ⟨4, 0, [1, 0]⟩
-private def untouchedSlot : Address := ⟨5, 0, []⟩
-private def completedHandle : Address := ⟨9, 0, []⟩
-private def borrowedCallerMemory : SourceMemory :=
+def callerSlot : Address := ⟨4, 0, []⟩
+def nestedSlot : Address := ⟨4, 0, [1, 0]⟩
+def untouchedSlot : Address := ⟨5, 0, []⟩
+def completedHandle : Address := ⟨9, 0, []⟩
+def borrowedCallerMemory : SourceMemory :=
   ⟨fun storage index =>
     if storage = 4 ∧ index = 0 then some (.reference none)
     else if storage = 5 ∧ index = 0 then some (.word 42) else none,
     fun _ => none⟩
-private def nestedMemory : SourceMemory :=
+def nestedMemory : SourceMemory :=
   ⟨fun storage index => if storage = 4 ∧ index = 0 then
       some (.record "outer" [.word 7, .record "inner" [.reference none, .bool true]]) else none,
     fun _ => none⟩

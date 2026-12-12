@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
 
 /-!
 # The CwF of operationally indexed families
@@ -15,6 +17,8 @@ that its chosen transport reaches the target value.  The construction is the
 dependent operational counterpart of `RouteFamilyCwf`; keeping the two
 separate makes the extra reflexivity law at the intensional pole visible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexPropertyTransport
-import Mathlib.CategoryTheory.Limits.Yoneda
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPropertyTransport
+public import Mathlib.CategoryTheory.Limits.Yoneda
 
 /-!
 # Representability of generated presheaf interpretations
@@ -9,6 +11,8 @@ are representable has representable values on every relative finite
 presentation. This is the objectwise step needed to descend a presheaf
 extension back to an arbitrary finitely complete target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

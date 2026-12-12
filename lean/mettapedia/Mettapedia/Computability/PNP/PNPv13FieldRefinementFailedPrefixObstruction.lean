@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13FieldRefinement
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FieldRefinement
 
 /-!
 # PNP v13 field-refinement obstruction for failed coarse prefixes
@@ -10,6 +12,8 @@ already fails the fixed-field prefix obligation at a given accumulated history,
 no genuine refinement of that field can rescue the prefix or the whole fixed
 field route at that position.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.Data.String.Countability
-import Mathlib.Tactic.DeriveCountable
-import Mathlib.Data.Countable.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.Data.String.Countability
+public import Mathlib.Tactic.DeriveCountable
+public import Mathlib.Data.Countable.Basic
 
 /-!
 # Countability of the complete authored pattern syntax
@@ -12,6 +14,8 @@ collection kind and collection remainder. Decoding recovers the original
 pattern and each ordered argument list, earning an injection into a
 countable carrier without changing the authored syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

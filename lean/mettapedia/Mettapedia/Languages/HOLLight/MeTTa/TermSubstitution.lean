@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Representation
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Representation
 
 /-!
 # Capture-free term substitution by the authored HOL Light library
@@ -9,6 +11,9 @@ lookup and contextual representations. Stored checked replacements retain their
 free variables beneath abstractions and are not substituted a second time.
 Type correctness of maplets is a separate admission obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

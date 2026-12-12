@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
 
 /-!
 # Actual set-indexed anti-foundation at the original graph bound
@@ -16,6 +18,8 @@ natural-set instance. It does not construct original-bound Collection for
 arbitrary material-valued relations. Plain membership decoration also does
 not retain an indexing state's identity or an undeclared observable label.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraBisimulation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerWeakPullback
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraBisimulation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerWeakPullback
 
 /-!
 # Constructed pullback coalgebras through complete future matching
@@ -15,6 +17,9 @@ No counterpart is selected, and uniqueness of this pullback coalgebra or
 indexed finality is not asserted. On originally small argument families
 the actual pullback argument carrier is still small.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

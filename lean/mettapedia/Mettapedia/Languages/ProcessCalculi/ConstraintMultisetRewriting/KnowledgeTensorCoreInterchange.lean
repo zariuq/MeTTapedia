@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchange
 
 /-!
 # The interchange law of proofs is the four-block law of runs
@@ -20,6 +22,9 @@ The interchange law is not a consequence of the three grades alone for every adm
 controls file has two native runs that exchange a block of two firings with one counting firing
 and are not one trace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

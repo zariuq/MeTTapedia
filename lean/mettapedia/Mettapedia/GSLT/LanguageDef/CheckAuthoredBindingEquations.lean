@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.AuthoredBindingEquationServices
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthoredBindingEquationServices
 
 /-!
 # Executable source-faithful authored binding-equation requests
@@ -12,13 +14,16 @@ which must match that fixed profile. Both files use the shared `0`, `1`, `e`,
 request and checked service result.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.CheckAuthoredBindingEquations
 
 open Mettapedia.OSLF.Binding.WireCodec
 open AuthoredBindingEquationServices
 
-private def checkFile (profileFile requestFile : System.FilePath)
+def checkFile (profileFile requestFile : System.FilePath)
     (replyFile : Option System.FilePath) : IO UInt32 := do
   match Binary.Text.parse (← IO.FS.readFile profileFile) with
   | none => IO.eprintln "invalid profile alphabet"; return 2

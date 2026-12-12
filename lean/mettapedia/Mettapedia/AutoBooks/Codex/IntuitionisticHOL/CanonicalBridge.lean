@@ -1,7 +1,11 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.DerivationExtensionality
-import Mettapedia.Logic.HOL.PrimeHenkinExtension
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+public import Mettapedia.Logic.HOL.PrimeHenkinExtension
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -228,7 +232,12 @@ namespace CompletenessFrontier
 
 /-- Closed-theory-set view of the antecedents of a closed native frontier. -/
 abbrev antecedentTheorySet (F : CompletenessFrontier Const []) : ClosedTheorySet Const :=
-  fun φ => φ ∈ F.antecedents
+  {φ | φ ∈ F.antecedents}
+
+@[simp] theorem mem_antecedentTheorySet_iff
+    {F : CompletenessFrontier Const []} {φ : ClosedFormula Const} :
+    φ ∈ F.antecedentTheorySet ↔ φ ∈ F.antecedents :=
+  Set.mem_setOf
 
 /-- A prime deductively closed consistent closed-theory-set extending the
 antecedents of a closed frontier while omitting its succedent. This packages the
@@ -259,7 +268,7 @@ theorem mem_of_setProvable
       (U := U)
       (hTU := by
         intro ψ hψ
-        exact hFU.contains_antecedents hψ)
+        exact hFU.contains_antecedents (mem_antecedentTheorySet_iff.mp hψ))
       hφ
 
 theorem not_setProvable_succedent
@@ -313,7 +322,7 @@ theorem not_closedTheorySetProvable_of_world_counterexample
       (U := W.carrier)
       (hTU := by
         intro φ hφ
-        exact hAnte φ hφ)
+        exact hAnte φ (mem_antecedentTheorySet_iff.mp hφ))
       hProv
   exact hSucc (W.mem_of_provable hProvW)
 
@@ -340,14 +349,14 @@ theorem closedNonconflicting_of_not_closedTheorySetProvable
           cases hξ)
         (hφ := ClosedTheory.Provable.bot_imp
           (Δ := []) (Const := Const) (φ := F.succedent)))
-      (ClosedTheorySet.provable_of_mem (Const := Const) hBot)
+      (ClosedTheorySet.provable_of_mem (Const := Const) (mem_antecedentTheorySet_iff.mpr hBot))
   · intro hTop
     apply hNot
     simpa [hTop] using
       (ClosedTheorySet.provable_top (Const := Const) F.antecedentTheorySet)
   · intro hSuccMem
     apply hNot
-    exact ClosedTheorySet.provable_of_mem (Const := Const) hSuccMem
+    exact ClosedTheorySet.provable_of_mem (Const := Const) (mem_antecedentTheorySet_iff.mpr hSuccMem)
 
 /-- The prime-extension layer produces a paper-facing separating closed theory
 set for any closed frontier whose succedent is not set-provable from its
@@ -361,7 +370,7 @@ theorem exists_primeSeparatingExtension_of_not_closedTheorySetProvable
     ⟨U, hExt, hClosed, hCons, hPrime, hOmit⟩
   exact ⟨U, ⟨by
       intro φ hφ
-      exact hExt hφ,
+      exact hExt (mem_antecedentTheorySet_iff.mpr hφ),
     hClosed, hCons, hPrime, hOmit⟩⟩
 
 /-- Any closed canonical world counterexample yields a prime separating closed

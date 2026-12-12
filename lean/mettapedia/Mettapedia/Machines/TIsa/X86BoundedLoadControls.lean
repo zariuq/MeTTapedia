@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.X86BoundedLoadSites
+module
+
+public import Mettapedia.Machines.TIsa.X86BoundedLoadSites
+
+@[expose] public section
 
 /-! A bounds refusal with absent destination and absent data memory. -/
 
@@ -7,17 +11,17 @@ namespace Mettapedia.Machines.TIsa.X86BoundedLoad.Controls
 open _root_.X86Registers X86RegisterRefinement X86Execution
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def instruction : Instruction := ⟨true,6,1,0,⟨0,by decide⟩,256,by decide,by decide,by decide⟩
-private def modeControl : Vector (BitVec 64) 7 := Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
-private def cells : List (Nat × BitVec 8) :=
+def instruction : Instruction := ⟨true,6,1,0,⟨0,by decide⟩,256,by decide,by decide,by decide⟩
+def modeControl : Vector (BitVec 64) 7 := Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
+def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
+def cells : List (Nat × BitVec 8) :=
   (List.range (bytes instruction).length).map (fun index =>
     (4096 + index,BitVec.ofNat 8 (((bytes instruction)[index]?).getD 0))) ++
   (List.range 16).map (fun index => (8192 + index,if index < 8 then (12288#64).extractLsb' (8 * index) 8 else 0))
 
-private def before : State :=
+def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -131,3 +135,5 @@ theorem rejects_before_data_read (other : OtherOpcodeHandlers) (extra : OtherTwo
 
 #print axioms rejects_before_data_read
 end Mettapedia.Machines.TIsa.X86BoundedLoad.Controls
+
+end

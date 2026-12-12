@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.IndexedIntersection
-import Mettapedia.Machines.Cursor.CyclicProgress
+module
+
+public import Mettapedia.Machines.Cursor.IndexedIntersection
+public import Mettapedia.Machines.Cursor.CyclicProgress
 
 /-!
 # Binary-seeking cyclic intersection of a finite cursor family
@@ -14,6 +16,8 @@ The ranges use the existing random-access binary partition. List rotation
 and last-cursor lookup have an explicit family-width overhead; no constant
 time circular-buffer implementation is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

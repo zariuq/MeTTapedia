@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryWordRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryWordRefinement
 
 /-!
 # Reserve-aware completion of the existing scoped query traversal
@@ -9,6 +11,9 @@ reserve. Capture partitions words using actual selected controls, so the
 induction constructs completion without assuming a future successful run.
 The measures are abstract source resources, not a native memory cost bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

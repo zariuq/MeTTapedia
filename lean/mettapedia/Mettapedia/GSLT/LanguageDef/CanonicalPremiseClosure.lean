@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalPartialCodec
-import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalPartialCodec
+public import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
 
 /-!
 # Canonical premise closure for proof-relevant inference semantics
@@ -25,6 +27,8 @@ rule semantics plus canonical-premise closure induces a total definition
 semantics.  Noncanonical raw conclusions remain relationally meaningful, but
 they cannot be mistaken for native evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

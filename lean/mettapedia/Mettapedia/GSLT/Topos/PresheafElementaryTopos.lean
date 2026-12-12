@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Topos.SubobjectClassifier
-import Mettapedia.CategoryTheory.ElementaryToposGeometric
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
+module
+
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
+public import Mettapedia.CategoryTheory.ElementaryToposGeometric
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
 
 /-!
 # Presheaf elementary topoi at a common universe bound
@@ -13,6 +15,8 @@ bound. The actual category equivalence with the corresponding small
 category transports the constructed sieve classifier. Cartesian closure
 is the complete functor-to-types construction on the original category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

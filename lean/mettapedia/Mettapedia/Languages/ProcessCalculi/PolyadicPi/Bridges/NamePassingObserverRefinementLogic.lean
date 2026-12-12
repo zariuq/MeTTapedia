@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.PresheafNativeRefinementCells
-import Mettapedia.TypeTheory.PresheafNativePropositionRestriction
-import Mettapedia.TypeTheory.PresheafNativePredicateLogicalRestriction
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverNativeImage
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeRefinementCells
+public import Mettapedia.TypeTheory.PresheafNativePropositionRestriction
+public import Mettapedia.TypeTheory.PresheafNativePredicateLogicalRestriction
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverNativeImage
 
 /-!
 # Native propositions and refinements on admitted observer origins
@@ -12,6 +14,9 @@ native proposition comparison is invertible, and chosen predicate
 comprehension and quantified judgments commute with the same native theory
 action. These judgments range over this retained observer image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

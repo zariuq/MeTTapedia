@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadWorlds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadWorlds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadSafety
 
 /-!
 # Coordinates of actual subtype-result extraction
@@ -9,6 +11,9 @@ filter all commute with the same variable permutation. The fresh output
 name is aligned while preserving the retained input interface. These laws
 are for the existing subtype query, not an assumed completed closure oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

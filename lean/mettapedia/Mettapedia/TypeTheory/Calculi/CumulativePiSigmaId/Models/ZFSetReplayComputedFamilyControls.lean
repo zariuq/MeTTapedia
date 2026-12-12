@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # A computed higher-order argument in a dependent family
@@ -11,6 +14,9 @@ expressions yields different raw types, but checked formation certificates
 with equal set meanings. The two family certificates also use different
 cumulative universe levels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,20 +35,20 @@ open ZFSetReplayQualifiedTypingControls
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayUniverseModel
 
 private abbrev u1 : Tower.Head := .sort (.succ Tower.zero)
-private abbrev u2 : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev functionLevel : Tower.Head := .sort (.max (.succ Tower.zero) (.succ Tower.zero))
+protected abbrev u2 : Tower.Head := .sort (.succ (.succ Tower.zero))
+protected abbrev functionLevel : Tower.Head := .sort (.max (.succ Tower.zero) (.succ Tower.zero))
 
 def identityFamily : Tower.Tm 1 := .id functionType (.var 0) identity
 def lowerFamily : Code Tower.Head NoConversion 1 :=
-  .idForm functionLevel functionFormation .var identityCode
-def upperFamily : Code Tower.Head NoConversion 1 := .cumul functionLevel lowerFamily
+  .idForm ZFSetReplayComputedFamilyControls.functionLevel functionFormation .var identityCode
+def upperFamily : Code Tower.Head NoConversion 1 := .cumul ZFSetReplayComputedFamilyControls.functionLevel lowerFamily
 
 theorem family_checked :
     check Tower.rules noConversionCheck (.snoc .nil functionType) identityFamily
-      (.head functionLevel) lowerFamily = true ∧
+      (.head ZFSetReplayComputedFamilyControls.functionLevel) lowerFamily = true ∧
     check Tower.rules noConversionCheck (.snoc .nil functionType) identityFamily
-      (.head u2) upperFamily = true ∧
-    lowerFamily.neutralEliminations identityFamily (.head functionLevel) = true := by
+      (.head ZFSetReplayComputedFamilyControls.u2) upperFamily = true ∧
+    lowerFamily.neutralEliminations identityFamily (.head ZFSetReplayComputedFamilyControls.functionLevel) = true := by
   decide +kernel
 
 theorem source_contracts_to_identity :
@@ -95,18 +101,18 @@ theorem computed_family_values
     (h : CofinalInaccessibles.{u}) (seed ground : ZFSet.{u}) (valuation : Nat → Nat)
     (groundTyped : ground ∈ universeSet h seed 0) (constants : DeclName → ZFSet.{u}) :
     let leftFormation := Code.instantiate noConversionRename noConversionSubstitute
-      identityFamily (.head functionLevel) independentFunction lowerFamily lowerIndependentCode
+      identityFamily (.head ZFSetReplayComputedFamilyControls.functionLevel) independentFunction lowerFamily lowerIndependentCode
     let rightFormation := Code.instantiate noConversionRename noConversionSubstitute
-      identityFamily (.head u2) identity upperFamily identityCode
+      identityFamily (.head ZFSetReplayComputedFamilyControls.u2) identity upperFamily identityCode
     check Tower.rules noConversionCheck .nil (inst0 independentFunction identityFamily)
-      (.head functionLevel) leftFormation = true ∧
+      (.head ZFSetReplayComputedFamilyControls.functionLevel) leftFormation = true ∧
     check Tower.rules noConversionCheck .nil (inst0 identity identityFamily)
-      (.head u2) rightFormation = true ∧
+      (.head ZFSetReplayComputedFamilyControls.u2) rightFormation = true ∧
     ∃ left right,
       assemble (interpretHead h seed ground valuation) constants leftFormation
-        (inst0 independentFunction identityFamily) (.head functionLevel) = some left ∧
+        (inst0 independentFunction identityFamily) (.head ZFSetReplayComputedFamilyControls.functionLevel) = some left ∧
       assemble (interpretHead h seed ground valuation) constants rightFormation
-        (inst0 identity identityFamily) (.head u2) = some right ∧
+        (inst0 identity identityFamily) (.head ZFSetReplayComputedFamilyControls.u2) = some right ∧
       ∀ env : Environment.{u} 0, left.value env = right.value env := by
   obtain ⟨computed, normal, atComputed, atNormal, equal⟩ :=
     computed_equals_normal h seed ground valuation groundTyped constants
@@ -115,7 +121,7 @@ theorem computed_family_values
     Tower.rules lowerIndependentCode identityCode computed normal
     independent_functions_checked_and_qualified.1 functions_checked.1 atComputed atNormal
     (valid := fun _ => True) (fun env _ => equal env)
-    identityFamily functionLevel u2 lowerFamily upperFamily family_checked.1
+    identityFamily ZFSetReplayComputedFamilyControls.functionLevel ZFSetReplayComputedFamilyControls.u2 lowerFamily upperFamily family_checked.1
     family_checked.2.1 family_checked.2.2)
 
 /-- Distinct accepted certificates for the same computed source, with
@@ -125,18 +131,18 @@ theorem independent_source_family_values
     (h : CofinalInaccessibles.{u}) (seed ground : ZFSet.{u}) (valuation : Nat → Nat)
     (groundTyped : ground ∈ universeSet h seed 0) (constants : DeclName → ZFSet.{u}) :
     let leftFormation := Code.instantiate noConversionRename noConversionSubstitute
-      identityFamily (.head functionLevel) independentFunction lowerFamily lowerIndependentCode
+      identityFamily (.head ZFSetReplayComputedFamilyControls.functionLevel) independentFunction lowerFamily lowerIndependentCode
     let rightFormation := Code.instantiate noConversionRename noConversionSubstitute
-      identityFamily (.head u2) independentFunction upperFamily upperIndependentCode
+      identityFamily (.head ZFSetReplayComputedFamilyControls.u2) independentFunction upperFamily upperIndependentCode
     check Tower.rules noConversionCheck .nil (inst0 independentFunction identityFamily)
-      (.head functionLevel) leftFormation = true ∧
+      (.head ZFSetReplayComputedFamilyControls.functionLevel) leftFormation = true ∧
     check Tower.rules noConversionCheck .nil (inst0 independentFunction identityFamily)
-      (.head u2) rightFormation = true ∧
+      (.head ZFSetReplayComputedFamilyControls.u2) rightFormation = true ∧
     ∃ left right,
       assemble (interpretHead h seed ground valuation) constants leftFormation
-        (inst0 independentFunction identityFamily) (.head functionLevel) = some left ∧
+        (inst0 independentFunction identityFamily) (.head ZFSetReplayComputedFamilyControls.functionLevel) = some left ∧
       assemble (interpretHead h seed ground valuation) constants rightFormation
-        (inst0 independentFunction identityFamily) (.head u2) = some right ∧
+        (inst0 independentFunction identityFamily) (.head ZFSetReplayComputedFamilyControls.u2) = some right ∧
       ∀ env : Environment.{u} 0, left.value env = right.value env := by
   obtain ⟨left, atLeft, _⟩ := accepted_assembles
     (interpretHead h seed ground valuation) constants Tower.rules noConversionCheck
@@ -158,7 +164,7 @@ theorem independent_source_family_values
       independent_functions_checked_and_qualified.2.2.1
       independent_functions_checked_and_qualified.2.2.2
       rfl atLeft atRight functions_checked.1 (by decide +kernel) atNormal
-      identityFamily functionLevel u2 lowerFamily upperFamily
+      identityFamily ZFSetReplayComputedFamilyControls.functionLevel ZFSetReplayComputedFamilyControls.u2 lowerFamily upperFamily
       family_checked.1 family_checked.2.1 family_checked.2.2)
 
 /-- The syntactically different dependent last types define the same set of
@@ -167,19 +173,19 @@ theorem computed_family_contexts
     (h : CofinalInaccessibles.{u}) (seed ground : ZFSet.{u}) (valuation : Nat → Nat)
     (groundTyped : ground ∈ universeSet h seed 0) (constants : DeclName → ZFSet.{u}) :
     let leftFormation := Code.instantiate noConversionRename noConversionSubstitute
-      identityFamily (.head functionLevel) independentFunction lowerFamily lowerIndependentCode
+      identityFamily (.head ZFSetReplayComputedFamilyControls.functionLevel) independentFunction lowerFamily lowerIndependentCode
     let rightFormation := Code.instantiate noConversionRename noConversionSubstitute
-      identityFamily (.head u2) identity upperFamily identityCode
+      identityFamily (.head ZFSetReplayComputedFamilyControls.u2) identity upperFamily identityCode
     checkContext Tower.rules noConversionCheck (.snoc .nil (inst0 independentFunction identityFamily))
-      (.snoc .nil functionLevel leftFormation) = true ∧
+      (.snoc .nil ZFSetReplayComputedFamilyControls.functionLevel leftFormation) = true ∧
     checkContext Tower.rules noConversionCheck (.snoc .nil (inst0 identity identityFamily))
-      (.snoc .nil u2 rightFormation) = true ∧
+      (.snoc .nil ZFSetReplayComputedFamilyControls.u2 rightFormation) = true ∧
     ∃ leftValid rightValid,
       assembleContext (interpretHead h seed ground valuation) constants
-        (.snoc .nil functionLevel leftFormation)
+        (.snoc .nil ZFSetReplayComputedFamilyControls.functionLevel leftFormation)
         (.snoc .nil (inst0 independentFunction identityFamily)) = some leftValid ∧
       assembleContext (interpretHead h seed ground valuation) constants
-        (.snoc .nil u2 rightFormation)
+        (.snoc .nil ZFSetReplayComputedFamilyControls.u2 rightFormation)
         (.snoc .nil (inst0 identity identityFamily)) = some rightValid ∧
       leftValid = rightValid := by
   obtain ⟨computed, normal, atComputed, atNormal, equal⟩ :=
@@ -188,7 +194,7 @@ theorem computed_family_contexts
     Tower.rules .nil lowerIndependentCode identityCode computed normal
     (valid := fun _ => True) rfl rfl
     independent_functions_checked_and_qualified.1 functions_checked.1 atComputed atNormal
-    (fun env _ => equal env) identityFamily functionLevel u2
+    (fun env _ => equal env) identityFamily ZFSetReplayComputedFamilyControls.functionLevel ZFSetReplayComputedFamilyControls.u2
     (by decide +kernel) (by decide +kernel)
     lowerFamily upperFamily family_checked.1 family_checked.2.1 family_checked.2.2
 
@@ -201,12 +207,12 @@ theorem computed_family_inhabited
     ∃ left right,
       assemble (interpretHead h seed ground valuation) constants
         (Code.instantiate noConversionRename noConversionSubstitute
-          identityFamily (.head functionLevel) independentFunction lowerFamily lowerIndependentCode)
-        (inst0 independentFunction identityFamily) (.head functionLevel) = some left ∧
+          identityFamily (.head ZFSetReplayComputedFamilyControls.functionLevel) independentFunction lowerFamily lowerIndependentCode)
+        (inst0 independentFunction identityFamily) (.head ZFSetReplayComputedFamilyControls.functionLevel) = some left ∧
       assemble (interpretHead h seed ground valuation) constants
         (Code.instantiate noConversionRename noConversionSubstitute
-          identityFamily (.head u2) identity upperFamily identityCode)
-        (inst0 identity identityFamily) (.head u2) = some right ∧
+          identityFamily (.head ZFSetReplayComputedFamilyControls.u2) identity upperFamily identityCode)
+        (inst0 identity identityFamily) (.head ZFSetReplayComputedFamilyControls.u2) = some right ∧
       ∀ env : Environment.{u} 0, ∅ ∈ left.value env ∧ ∅ ∈ right.value env := by
   obtain ⟨_, _, left, right, atLeft, atRight, equal⟩ :=
     computed_family_values h seed ground valuation groundTyped constants
@@ -226,19 +232,19 @@ theorem independent_source_contexts_inhabited
     (h : CofinalInaccessibles.{u}) (seed ground : ZFSet.{u}) (valuation : Nat → Nat)
     (groundTyped : ground ∈ universeSet h seed 0) (constants : DeclName → ZFSet.{u}) :
     let leftFormation := Code.instantiate noConversionRename noConversionSubstitute
-      identityFamily (.head functionLevel) independentFunction lowerFamily lowerIndependentCode
+      identityFamily (.head ZFSetReplayComputedFamilyControls.functionLevel) independentFunction lowerFamily lowerIndependentCode
     let rightFormation := Code.instantiate noConversionRename noConversionSubstitute
-      identityFamily (.head u2) independentFunction upperFamily upperIndependentCode
+      identityFamily (.head ZFSetReplayComputedFamilyControls.u2) independentFunction upperFamily upperIndependentCode
     checkContext Tower.rules noConversionCheck (.snoc .nil (inst0 independentFunction identityFamily))
-      (.snoc .nil functionLevel leftFormation) = true ∧
+      (.snoc .nil ZFSetReplayComputedFamilyControls.functionLevel leftFormation) = true ∧
     checkContext Tower.rules noConversionCheck (.snoc .nil (inst0 independentFunction identityFamily))
-      (.snoc .nil u2 rightFormation) = true ∧
+      (.snoc .nil ZFSetReplayComputedFamilyControls.u2 rightFormation) = true ∧
     ∃ leftValid rightValid : Environment.{u} 1 → Prop,
       assembleContext (interpretHead h seed ground valuation) constants
-        (.snoc .nil functionLevel leftFormation)
+        (.snoc .nil ZFSetReplayComputedFamilyControls.functionLevel leftFormation)
         (.snoc .nil (inst0 independentFunction identityFamily)) = some leftValid ∧
       assembleContext (interpretHead h seed ground valuation) constants
-        (.snoc .nil u2 rightFormation)
+        (.snoc .nil ZFSetReplayComputedFamilyControls.u2 rightFormation)
         (.snoc .nil (inst0 independentFunction identityFamily)) = some rightValid ∧
       leftValid = rightValid ∧
       ∃ env : Environment.{u} 1, leftValid env ∧ rightValid env := by
@@ -265,7 +271,7 @@ theorem independent_source_contexts_inhabited
         independent_functions_checked_and_qualified.2.2.1
         independent_functions_checked_and_qualified.2.2.2
         rfl atLeft atRight functions_checked.1 (by decide +kernel) atNormal
-        identityFamily functionLevel u2 (by decide +kernel) (by decide +kernel)
+        identityFamily ZFSetReplayComputedFamilyControls.functionLevel ZFSetReplayComputedFamilyControls.u2 (by decide +kernel) (by decide +kernel)
         lowerFamily upperFamily family_checked.1 family_checked.2.1 family_checked.2.2)
   obtain ⟨leftType, _, atLeftType, _, inhabited⟩ :=
     computed_family_inhabited h seed ground valuation groundTyped constants
@@ -274,12 +280,12 @@ theorem independent_source_contexts_inhabited
   let emptyEnv : Environment.{u} 0 := fun index => Fin.elim0 index
   refine ⟨ZFSetTypeExpressionInterpretation.extend emptyEnv (∅ : ZFSet.{u}), ?_, ?_⟩
   · exact (context_extension_valid_iff (interpretHead h seed ground valuation) constants
-      .nil (inst0 independentFunction identityFamily) .nil functionLevel _
+      .nil (inst0 independentFunction identityFamily) .nil ZFSetReplayComputedFamilyControls.functionLevel _
       (fun _ => True) leftValid leftType rfl atLeftType atLeftContext emptyEnv ∅).mpr
         ⟨True.intro, (inhabited emptyEnv).1⟩
   · rw [← sameValid]
     exact (context_extension_valid_iff (interpretHead h seed ground valuation) constants
-      .nil (inst0 independentFunction identityFamily) .nil functionLevel _
+      .nil (inst0 independentFunction identityFamily) .nil ZFSetReplayComputedFamilyControls.functionLevel _
       (fun _ => True) leftValid leftType rfl atLeftType atLeftContext emptyEnv ∅).mpr
         ⟨True.intro, (inhabited emptyEnv).1⟩
 

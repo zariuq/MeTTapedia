@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+module
+
+public import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
 
 /-!
 # Finite list membership with a reverse cursor
@@ -13,6 +15,9 @@ reverse-cursor step, and every step leaving a translated state lifts back to
 an exact source step.  Both machines are interpreted through OSLF before the
 native modal transport is exposed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeInvocation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProducerProgram
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeInvocation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProducerProgram
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldComparison
 
 /-!
 # The constructed native producer preserves visible source rows and bindings
@@ -10,6 +12,8 @@ The explicit control row is excluded by the declared source observation.
 Ordinary, shared and retained rows are compared at each present source
 occurrence under the same returned caller assignment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

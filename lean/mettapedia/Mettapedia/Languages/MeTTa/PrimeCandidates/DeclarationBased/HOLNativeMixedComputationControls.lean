@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedPreservation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedPreservation
 
 /-!
 # Mixed decoder/native overlap and admitted binder computations
@@ -8,6 +10,9 @@ the exact List-iota matcher. The two authored branches nevertheless have an
 explicit finite join. A separate formed example places the real nonempty map
 calculation beneath a HOL proof-family binder.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILMultiworldObservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCurrentSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILMultiworldObservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCurrentSelection
 
 /-!
 # Capability selection over proof-relevant GSLT-IL worlds
@@ -26,6 +28,9 @@ elaboration relation has no functional representation.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILMultiworldPolicyNIKSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILMultiworldPolicyNIKSelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILMultiworldPolicySelection`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Topos.YonedaPredicateTotal
-import Mettapedia.GSLT.Topos.PresheafPredicateLimits
-import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
+module
+
+public import Mettapedia.GSLT.Topos.YonedaPredicateTotal
+public import Mettapedia.GSLT.Topos.PresheafPredicateLimits
+public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
 
 /-!
 # Limits in the Yoneda-restricted predicate category
@@ -11,6 +13,8 @@ its cone. The complete universal map satisfies this predicate because its
 components are the supplied admitted cone maps. This constructs finite limits
 when the base has them, and earns their preservation by the projection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

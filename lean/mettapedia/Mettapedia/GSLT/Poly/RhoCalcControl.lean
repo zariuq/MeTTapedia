@@ -1,7 +1,9 @@
-import Mathlib.Logic.Relation
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalBag
+module
+
+public import Mathlib.Logic.Relation
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalBag
 
 /-!
 # Permutation of parallel ρ processes
@@ -11,6 +13,9 @@ Permuting the elements of one bag does not change the multiset reading in
 `CanonicalBag`. Flattening a nested bag and deleting `PZero` do change that
 reading, and neither step is a permutation of bag elements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -203,11 +208,11 @@ theorem orderedPar_object : isObjectPattern orderedPar = true := by
 theorem swappedPar_object : isObjectPattern swappedPar = true := by
   simp [swappedPar, procDrop, procOutput, procZero, isObjectPattern, isObjectPatternList]
 
-/-- Closed object patterns of `rhoCalc` at `Proc`. -/
+/-- Closed object patterns of `rhoCalc` at `Proc`, without binder labels. -/
 abbrev ClosedRhoProc :=
   { pattern : Pattern //
       HasType rhoCalc FreeTypeContext.empty [] pattern (.base "Proc") ∧
-        isObjectPattern pattern = true }
+        isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true }
 
 /-- One hash bag is a permutation of another. No other equation is a step. -/
 inductive RhoBagStep : Pattern → Pattern → Prop where
@@ -245,10 +250,10 @@ def rhoBagSetoid : Setoid ClosedRhoProc where
       trans := fun h k => Relation.EqvGen.trans _ _ _ h k }
 
 def orderedClosed : ClosedRhoProc :=
-  ⟨orderedPar, orderedPar_typed, orderedPar_object⟩
+  ⟨orderedPar, orderedPar_typed, orderedPar_object, by decide⟩
 
 def swappedClosed : ClosedRhoProc :=
-  ⟨swappedPar, swappedPar_typed, swappedPar_object⟩
+  ⟨swappedPar, swappedPar_typed, swappedPar_object, by decide⟩
 
 theorem parallel_swap_related : rhoBagSetoid.r orderedClosed swappedClosed := by
   show Relation.EqvGen RhoBagStep orderedPar swappedPar
@@ -411,10 +416,8 @@ theorem canonicalize_orderedPar :
     simp [canonicalizeList, canonicalize_eq_of_isCanonical procDrop_canonical,
       canonicalize_eq_of_isCanonical procOutput_canonical]
   have sortedLength : 2 ≤ (sortPatterns [procDrop, procOutput]).length := by
-    have permutation := List.mergeSort_perm [procDrop, procOutput]
-      (fun left right => decide (patternCode left ≤ patternCode right))
-    have lengths := List.Perm.length_eq permutation
-    simp [sortPatterns, lengths]
+    simpa only [sortPatterns, List.length_mergeSort, List.length_cons, List.length_nil]
+      using Nat.le_refl 2
   unfold orderedPar
   change collapseBag (normalizeBagElements (canonicalizeList [procDrop, procOutput])) = _
   rw [canonList, normalizeBagElements_eq_sort_bagContents, bagContents_pair]

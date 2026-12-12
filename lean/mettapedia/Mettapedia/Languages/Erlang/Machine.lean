@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Erlang.PatternMatching
-import Mettapedia.Languages.Erlang.Primitives
+module
+
+public import Mettapedia.Languages.Erlang.PatternMatching
+public import Mettapedia.Languages.Erlang.Primitives
 
 /-! Resumable sequential Core Erlang machine. This profile evaluates the
 function before its arguments and gathers arguments/fields left to right.
@@ -13,6 +15,8 @@ the identity profile, its guard runs on the bindings every completion shares,
 and a guard that is not true passes to the next clause. Ordinary body faults escape
 the guard attempt. Source adequacy and the emitted realization are separate
 obligations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

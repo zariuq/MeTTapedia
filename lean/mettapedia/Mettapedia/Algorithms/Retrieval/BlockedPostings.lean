@@ -1,4 +1,7 @@
-import Mettapedia.Algorithms.Retrieval.PrefixSearch
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Algorithms.Retrieval.PrefixSearch
 
 /-!
 # Blocked occurrence postings
@@ -13,6 +16,8 @@ These are representation and observation laws.  They do not assert that a
 particular native implementation realizes the representation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algorithms.Retrieval.BlockedPostings
@@ -21,7 +26,8 @@ structure Block (Outer Group Position : Type*) where
   keys : List Outer
   group : Group
   position : Position
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algorithms.Retrieval.BlockedPostings.Block
+deriving instance DecidableEq for _root_.Mettapedia.Algorithms.Retrieval.BlockedPostings.Block
 
 variable {Outer Group Position Premise Event : Type*}
 
@@ -112,7 +118,8 @@ theorem compiled_count_eq_direct [DecidableEq Outer] [DecidableEq Group]
 structure LocalLedger (Premise Event : Type*) where
   premise : Premise
   events : List Event
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algorithms.Retrieval.BlockedPostings.LocalLedger
+deriving instance DecidableEq for _root_.Mettapedia.Algorithms.Retrieval.BlockedPostings.LocalLedger
 
 def flattenLedgers (ledgers : List (LocalLedger Premise Event)) :
     List (Premise × Event) :=

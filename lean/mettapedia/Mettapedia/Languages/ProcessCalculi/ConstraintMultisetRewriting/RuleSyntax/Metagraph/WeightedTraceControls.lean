@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedTraceExplorer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFiringExplorer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedTraceExplorer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFiringExplorer
 
 /-! # Two words in one class can have different accumulated weights
 The event prices form an explicit observer: the right take costs three
 while the left token is still present, eleven otherwise. This does not
 reinterpret the existential alarm as choosing or counting witnesses. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedTraceControls
 open TraceClassWeights WeightedTraceExplorer TraceFiringExplorer JointRound
 

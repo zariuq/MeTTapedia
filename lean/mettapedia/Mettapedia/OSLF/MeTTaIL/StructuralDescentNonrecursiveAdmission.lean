@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
 
 /-! Declarations whose premises do not invoke child execution satisfy the
 structural descent check. Relation queries, freshness and quantified
 nonrecursive premises retain their existing admission requirements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

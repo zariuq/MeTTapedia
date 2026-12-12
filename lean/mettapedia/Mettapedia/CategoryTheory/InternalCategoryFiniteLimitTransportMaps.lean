@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransport
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransport
 
 /-!
 # Complete internal category maps through preserved pullbacks
@@ -8,6 +10,8 @@ functor. Its composition square is earned from both pullback projections,
 then combined with the original composition square. Edge and vertex maps
 retain the complete supplied arrows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

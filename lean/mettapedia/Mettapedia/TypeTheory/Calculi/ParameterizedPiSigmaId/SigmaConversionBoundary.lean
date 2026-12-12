@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DefinitionalExpansion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DefinitionalExpansion
 
 /-!
 # Dependent-pair conversion qualification
@@ -8,6 +10,8 @@ from universe heads. Qualified closed constant expansions transfer these
 facts to nonempty definition packages. These are the constructor laws needed
 for projection preservation, not a termination theorem.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

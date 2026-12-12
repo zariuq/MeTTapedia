@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IncrementalCalculusGenerator
-import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
+module
+
+public import Mettapedia.GSLT.LanguageDef.IncrementalCalculusGenerator
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
 
 /-!
 # Incremental compilation of selected native-type calculi
@@ -17,6 +19,9 @@ Shared contextual rows are emitted by the first nonempty step rather than by
 the empty generator, so an empty request generates no unused type-theory
 scaffolding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

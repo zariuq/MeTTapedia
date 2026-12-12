@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitCategory
-import Mettapedia.OSLF.Syntax.SortedConstructorPaddingRelativePushout
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitCategory
+public import Mettapedia.OSLF.Syntax.SortedConstructorPaddingRelativePushout
 
 /-!
 # The supported kit category on actual unary-unit equation classes
@@ -10,6 +12,8 @@ supplied padding representative. Complete normalization and embedding
 roundtrips construct a full faithful based equivalence with the actual kit
 category. Original constructors and distinct hole positions remain intact.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

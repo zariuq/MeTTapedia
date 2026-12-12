@@ -1,8 +1,12 @@
-import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
-import Mettapedia.OSLF.Syntax.BindingWireData
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
+public import Mettapedia.OSLF.Syntax.BindingWireData
 
 /-! Structural transport of ordered proof wires using binary wire data.
 No natural-number pairing expansion is needed for either labels or trees. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.Binding.FiniteRuleLabelledProofWire

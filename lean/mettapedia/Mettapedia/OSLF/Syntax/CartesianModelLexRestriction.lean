@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CartesianModelSetSemantics
-import Mathlib.CategoryTheory.Functor.TypeValuedFlat
-import Mathlib.CategoryTheory.Limits.Presheaf
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelSetSemantics
+public import Mathlib.CategoryTheory.Functor.TypeValuedFlat
+public import Mathlib.CategoryTheory.Limits.Presheaf
 
 /-!
 # Restricting left-exact set semantics to authored contexts
@@ -12,6 +14,8 @@ extends by solution sets. The proved comparison in this file recovers a model
 after extension and restriction. The category-of-elements reconstruction
 proves the converse and yields an equivalence of model categories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

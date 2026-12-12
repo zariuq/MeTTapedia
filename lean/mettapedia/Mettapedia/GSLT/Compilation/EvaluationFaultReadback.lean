@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
+import all Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
 
 /-! # Terminal outcomes of a qualified evaluator
 
@@ -7,6 +10,9 @@ terminal precisely when its redex has no contraction. The latter reports
 the entire plugged guest term. A blocked traversal cannot arise from an
 invariant loaded state because each reachable scan has a represented move.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)

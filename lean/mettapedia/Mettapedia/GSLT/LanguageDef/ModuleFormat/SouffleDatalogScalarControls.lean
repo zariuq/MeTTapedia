@@ -1,7 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterValueLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterValueLaws
+import all Init.Data.Int.Repr
+import all Batteries.Data.Except
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! Source constructor controls distinguish numeric spelling from magnitude,
 retain the signed width boundary, and reject malformed scalar categories. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

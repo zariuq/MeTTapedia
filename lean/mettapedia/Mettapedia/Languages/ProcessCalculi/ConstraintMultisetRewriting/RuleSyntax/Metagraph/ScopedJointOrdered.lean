@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointCertificate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointCertificate
 
 /-! # The additional check for a visitor that observes original emission order
 A safe exchange for bags need not preserve a visitor's sequence. Once the
@@ -6,6 +8,9 @@ execution certificate supplies the actual receipts and fresh alignment,
 comparing just the selected ticket words decides *exactly* whether all
 those receipts agree in order. Never use ticket comparison by itself as
 evidence of an emission or of the contents of a receipt. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Activations
 open Mettapedia.OSLF.Binding

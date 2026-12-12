@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Neural Turing Machine memory algebra
@@ -22,6 +24,8 @@ memories.  An unnormalized read can also leave the convex hull.  These
 boundaries separate the verified memory algebra from learned addressing,
 controller behavior, capacity, and empirical algorithm induction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

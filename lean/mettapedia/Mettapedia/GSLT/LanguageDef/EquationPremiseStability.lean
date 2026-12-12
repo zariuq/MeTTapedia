@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Equation meaning depends on its premise environment
@@ -22,6 +24,9 @@ addition. These are statements about the actual LanguageDef semantics, not
 claims about a C implementation, a selected mathematical theory, or automatic
 promotion of an experimental rewrite into native judgmental conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

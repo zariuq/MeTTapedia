@@ -1,7 +1,9 @@
-import Mettapedia.Computability.OriginalMachineTraceEncoding
-import Mathlib.Computability.PartrecCode
-import Mettapedia.Computability.UniversalEffectiveEvidence
-import Mathlib.Data.Nat.Size
+module
+
+public import Mettapedia.Computability.OriginalMachineTraceEncoding
+public import Mathlib.Computability.PartrecCode
+public import Mettapedia.Computability.UniversalEffectiveEvidence
+public import Mathlib.Data.Nat.Size
 
 /-!
 # Executable finite codes for original-machine trace data
@@ -10,6 +12,9 @@ The constructors below build actual `Nat.Partrec.Code` syntax. Their evaluation
 theorems are proved from the code evaluator, without choosing codes from an
 existential computability theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

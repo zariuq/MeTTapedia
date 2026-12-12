@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.ArgumentVectorRendering
-import Mettapedia.Computability.FramedWordMappingProgram
+module
+
+public import Mettapedia.Languages.HOLLight.ArgumentVectorRendering
+public import Mettapedia.Computability.FramedWordMappingProgram
+
+@[expose] public section
 
 /-!
 # Executable table for the complete argument vector renderer

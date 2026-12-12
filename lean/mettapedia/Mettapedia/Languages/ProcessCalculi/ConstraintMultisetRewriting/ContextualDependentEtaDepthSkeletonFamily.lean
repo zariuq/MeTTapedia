@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeleton
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeleton
 
 /-!
 # The skeleton family
@@ -19,6 +21,9 @@ hypothesis fails, since the conclusion would decide `crossStore`, solvable and w
 `crossStore` they stop postponed (`UnificationWithLevels.DependentFibre.cross_postponed`). A classified head whose
 η-expanded sides have distinct skeletons, at any base type, is read (`tower_skeletonReads_of_clash`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

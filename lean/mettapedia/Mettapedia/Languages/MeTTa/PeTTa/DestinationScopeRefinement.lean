@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationRefinement
 
 /-!
 # Refinement of retained Destination scopes
@@ -8,6 +10,9 @@ constraints. Collected answers retain their producing context's certificate.
 The proofs use the complete source rule family,
 including independently selected equation frontiers and collection return.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Rules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Typing.Programs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Rules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Typing.Programs
 
 /-!
 # The typed vector program crosses the actual rule-program bridge
@@ -9,6 +11,9 @@ The received dependent run has exactly two firings and the independently
 specified final state. The rigid-package control shows why the rule's answer
 typing certificate cannot be inferred from step admission alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

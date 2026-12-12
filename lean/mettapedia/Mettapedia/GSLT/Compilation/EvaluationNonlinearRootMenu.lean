@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationNonlinearRootTest
-import Mettapedia.Logic.Relation.BoundedReachability
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationNonlinearRootTest
+public import Mettapedia.Logic.Relation.BoundedReachability
+import all Mettapedia.GSLT.Compilation.EvaluationNativeRootFallback
+import all Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
 
 /-! # Selecting the complete root menu after constructor comparisons
 
@@ -8,13 +12,19 @@ positive transfers to all original wrappers in declaration order. A miss
 of the final test transfers to the unchanged return. Intermediate tests
 and comparison states are ordinary firings in the inspected table.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ConstructorEquality.Probe
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open NativeRootFallback (Wrapped edges scanEvents scanEvents_exact)
 open LinearRootPatterns (shape outcomes)
-open private deliver_list root_label label from Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
-open private wrap? wrap filter_edges from Mettapedia.GSLT.Compilation.EvaluationNativeRootFallback
+open private deliver_list root_label from Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
+open Mettapedia.GSLT.Compilation.NativeRootFallback (label)
+open private filter_edges from Mettapedia.GSLT.Compilation.EvaluationNativeRootFallback
+open Mettapedia.GSLT.Compilation.NativeRootFallback (wrap)
+open Mettapedia.GSLT.Compilation.NativeRootFallback (wrap?)
 
 inductive Chain (l target : LanguageDef) (sorts : List String) (head sort offer stop : String) (arity : Nat) :
     String → List RewriteRule → Type where
@@ -48,7 +58,7 @@ theorem Chain.settles {l target sorts head sort offer stop arity stage rows}
       have move : Forced l target rel m (state stage t k) (state next t k) := by simpa [t,decision] using here
       exact ⟨m+n,by simpa [anyMatch,t,decision] using move.append later⟩
 
-private def readChain (l target : LanguageDef) (sorts : List String) (head sort offer stop : String) (arity : Nat) :
+def readChain (l target : LanguageDef) (sorts : List String) (head sort offer stop : String) (arity : Nat) :
     (i : Nat) → (stage : String) → (rows : List RewriteRule) →
       Except String (Chain l target sorts head sort offer stop arity stage rows)
   | _,stage,[] => if eq : stage = stop then return eq ▸ .nil else throw s!"{head}: final miss changes the return stage"
@@ -65,23 +75,28 @@ structure Hit (offer dest : String) where
   parsed : shape source.right = some output
   implicit_ : source.bindings = none
   capture : leftByCapture source = true
+  keeps : readsByCapture source = true
   unconditional : source.premises = []
   physical : Wrapped offer dest source.left source.right
   name_eq : physical.row.name = source.name
 
-private def hit? (offer dest sort : String) (pair_ : RewriteRule × RewriteRule) : Option (Hit offer dest) := do
+def hit? (offer dest sort : String) (pair_ : RewriteRule × RewriteRule) : Option (Hit offer dest) := do
   let (r,row) := pair_
   let ⟨sh,parsed⟩ ← (shape r.right).attach
   let hit ← wrap? offer dest r.left r.right row
-  if valid : r.bindings = none ∧ leftByCapture r = true ∧ r.premises = [] ∧ hit.row.name = r.name ∧
+  if valid : r.bindings = none ∧ leftByCapture r = true ∧ readsByCapture r = true ∧
+      r.premises = [] ∧ hit.row.name = r.name ∧
       hit.row.typeContext.Perm (r.typeContext ++ [(hit.k,.base (EvaluationStructuralValues.NativeTable.layout.kont sort))]) then
-    return ⟨r,sh,parsed,valid.1,valid.2.1,valid.2.2.1,hit,valid.2.2.2.1⟩
+    let ⟨plain,capture,keeps,quiet,name,_⟩ := valid
+    return ⟨r,sh,parsed,plain,capture,keeps,quiet,hit,name⟩
   else none
 
 private theorem Hit.physical_menu {o d} (h : Hit o d) (t k : Pattern) :
     outcomes h.physical.row (state o t k) = (outcomes h.source t).map (fun v => state d v k) := by
   change outcomes h.physical.row (wrap o t k) = _
-  rw [h.physical.firings h.parsed,LinearRootPatterns.outcomes_plain _ _ h.implicit_ h.capture h.parsed,List.map_map]
+  rw [h.physical.firings h.parsed,
+    LinearRootPatterns.outcomes_plain _ _ h.implicit_ h.capture (keepsCaptures_of_readsByCapture h.keeps) h.parsed,
+    List.map_map]
   rfl
 
 structure Installed (p : EvaluationLocalWords.Program) (mode head : String) (table : EvaluationStructuralValues.NativeTable.Table) where
@@ -105,7 +120,7 @@ def repeatedSorts (rows : List RewriteRule) := (rows.flatMap fun r =>
 def childSorts (l : LanguageDef) (s : String) := (Wire.declarations l).flatMap fun entry =>
   if entry.2.1 == s then entry.2.2 else []
 
-private def carrier (l : LanguageDef) (seeds : List String) :=
+def carrier (l : LanguageDef) (seeds : List String) :=
   (seeds ++ (Wire.declarations l).flatMap (fun entry => entry.2.2)).toFinset
 
 /-- Derive the transitive comparison signature from the repeated variables
@@ -161,7 +176,8 @@ private theorem by_hits {o d} (hs : List (Hit o d)) (t : Pattern) :
   | nil => rfl
   | cons h hs ih =>
     simp only [edges,List.map_cons,List.flatMap_cons,List.isEmpty_append,List.isEmpty_map,
-      LinearRootPatterns.outcomes_plain _ _ h.implicit_ h.capture h.parsed] at ih ⊢
+      LinearRootPatterns.outcomes_plain _ _ h.implicit_ h.capture (keepsCaptures_of_readsByCapture h.keeps) h.parsed]
+      at ih ⊢
     simpa [anyMatch,edges] using congrArg (fun z => (matchPattern h.source.left t).isEmpty && z) ih
 
 /-- All source candidates are present at the shared offer, including two
@@ -245,7 +261,21 @@ theorem Installed.offer {p mode head table} (cert : Installed p mode head table)
   intro t l start yes sort
   have terminal := cert.settles xs arity typed k rel
   let f := label p.presentation (fun r => some r.name)
-  change ∃ n, Forced p.presentation l rel n start (if ((p.interface.roots t).filterMap f).isEmpty then _ else _) at terminal
+  have unconditional : ∀ r ∈ p.presentation.rewrites, ∀ b ∈ matchRule r t, r.premises = [] := by
+    intro r belongs b matched
+    have member : r ∈ p.presentation.rewrites.filter (Control.LocalStrategy.candidateAt head) :=
+      List.mem_filter.mpr ⟨belongs, EvaluationLocalWords.ValueRoots.matched_candidate matched⟩
+    rw [← cert.original] at member
+    obtain ⟨hit, _, rfl⟩ := List.mem_map.mp member
+    exact hit.unconditional
+  have roots : p.interface.roots t =
+      EvaluationPremiseMachine.run (EvaluationPremiseMachine.table p.presentation) t :=
+    EvaluationLocalWords.RootScan.run_eq_of_unconditional _ _ unconditional
+  have decoded : scanEvents p.presentation (fun r => some r.name) t = (p.interface.roots t).filterMap f :=
+    (congrArg (fun scan => scan.filterMap f) roots).symm
+  change ∃ n, Forced p.presentation l rel n start
+    (if (scanEvents p.presentation (fun r => some r.name) t).isEmpty then _ else _) at terminal
+  rw [decoded] at terminal
   have closed_ : p.interface.closed t = true := rfl
   have ready := cert.site.ready xs returned
   change p.interface.accepts mode t = true at ready
@@ -263,8 +293,8 @@ theorem Installed.offer {p mode head table} (cert : Installed p mode head table)
       simp [f,label,found]
     refine ⟨by simpa [h,nonempty] using terminal,?_⟩
     rw [(cert.menu xs k).1]
-    change List.Forall₂ _ _ (((p.interface.roots t).filterMap f).map _)
-    rw [h]; exact labels
+    change List.Forall₂ _ _ ((scanEvents p.presentation (fun r => some r.name) t).map _)
+    rw [decoded,h]; exact labels
 
 
 end Mettapedia.GSLT.Compilation.ConstructorEquality.Probe

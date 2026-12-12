@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
-import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
+module
+
+public import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
+public import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
 
 /-!
 # Native dependent sections and original-bound contextual products
@@ -14,6 +16,9 @@ The universal properties below accept consumers in arbitrary value
 universes. This is a comparison of constructed coherent families, not a
 selection of coherent presentations from merely pointwise small fibres.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

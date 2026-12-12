@@ -1,8 +1,13 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolStorage
-import Mettapedia.Languages.VibeITP.Spec.ProtocolSuccess
-import Mettapedia.Languages.VibeITP.Spec.InstructionBounds
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolStorage
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolSuccess
+public import Mettapedia.Languages.VibeITP.Spec.InstructionBounds
 
 /-! Independent derivations authorize every static theorem publication. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

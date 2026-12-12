@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # The finite graphs that separate the axioms
@@ -19,6 +21,8 @@ Five pictures carry the comparisons.
 Membership chains are written as inductive paths, so an isomorphism of unfoldings is a
 bijection of those paths sending a one-step extension to a one-step extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

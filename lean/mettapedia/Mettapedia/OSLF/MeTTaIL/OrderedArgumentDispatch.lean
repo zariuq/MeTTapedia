@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.Data.List.OrderedPrefilter
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.Data.List.OrderedPrefilter
 
 /-! Application and vector positions used to prefilter ordered rule lists. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -111,7 +116,7 @@ def observeLabels (paths : List (List ArgumentStep)) (term : Pattern) :
     List (List ArgumentStep × Option String) :=
   paths.map fun path => (path, applicationLabelAt path term)
 
-private def ruleFilter (observations : List (List ArgumentStep × Option String))
+def ruleFilter (observations : List (List ArgumentStep × Option String))
     (rule : RewriteRule) : Bool :=
   observations.all fun (path, label) => compatible path label rule
 
@@ -119,7 +124,7 @@ def selectRules (paths : List (List ArgumentStep)) (term : Pattern)
     (rules : List RewriteRule) : List RewriteRule :=
   rules.filter (ruleFilter (observeLabels paths term))
 
-private def selectObservedIndices (observations : List (List ArgumentStep × Option String))
+def selectObservedIndices (observations : List (List ArgumentStep × Option String))
     (rules : List RewriteRule) : List Nat :=
   rules.zipIdx.filterMap fun (rule, index) =>
     if ruleFilter observations rule then some index else none

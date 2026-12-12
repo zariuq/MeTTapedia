@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Common.OrderedCombination
+module
+
+public import Mettapedia.ProbabilityTheory.Common.OrderedCombination
 
 /-!
 # Sequential interpretation of combination

@@ -1,3 +1,5 @@
+module
+
 /-!
 # Channel access: one policy for every chat channel
 
@@ -66,6 +68,8 @@ The rewrites of `metta/gslt/module/godelclaw/AccessPolicy.module` are
 are protocol-level statements about an abstract state, not a refinement proof
 of the runtime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

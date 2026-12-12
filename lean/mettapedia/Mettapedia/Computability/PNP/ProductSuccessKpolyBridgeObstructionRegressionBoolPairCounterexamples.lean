@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
+module
+
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
 
 /-!
 # Bool-pair counterexample regressions for product-success/Kpoly bridges
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionRegression
 

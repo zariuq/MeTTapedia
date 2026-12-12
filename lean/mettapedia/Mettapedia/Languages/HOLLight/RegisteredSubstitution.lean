@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
-import Mettapedia.Languages.HOLLight.TypeInstantiationCertificates
+module
+
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public import Mettapedia.Languages.HOLLight.TypeInstantiationCertificates
 
 /-!
 # Registered native type and term instantiation
@@ -16,6 +18,9 @@ type and term maplets and a missing premise are refused. The OSLF observation
 asserts theorem reachability; execution costs and occurrence-sensitive
 observations remain separate. No native implementation refinement is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.DefinitionAdapters

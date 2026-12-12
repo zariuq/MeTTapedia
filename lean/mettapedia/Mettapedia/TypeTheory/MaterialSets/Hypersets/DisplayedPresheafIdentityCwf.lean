@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentity
 
 /-!
 # The actual displayed presheaf identity CwF
@@ -13,6 +15,9 @@ The CwF contains every small displayed family, with its actual restriction
 maps and natural sections. The discrete identity interpretation and its local
 reflection properties do not impose identity rules on a native syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

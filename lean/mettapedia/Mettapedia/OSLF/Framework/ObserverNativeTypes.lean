@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ObserverPresheafControls
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
-import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+module
+
+public import Mettapedia.GSLT.Logic.ObserverPresheafControls
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+public import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
 
 /-!
 # Native types relative to an observer, and over the observer site
@@ -46,6 +48,9 @@ Its generated OSLF is the OSLF that the observers of `D` can use.
   every predicate (`imageFamily_forgettingClosed`); interiors do not
   (`interiorFamily_not_forgettingClosed`, on the oracle tower).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

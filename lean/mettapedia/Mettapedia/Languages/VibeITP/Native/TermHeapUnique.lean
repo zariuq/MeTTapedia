@@ -1,6 +1,10 @@
-import Mettapedia.Languages.VibeITP.Native.TermHeap
+module
+
+public import Mettapedia.Languages.VibeITP.Native.TermHeap
 
 /-! A stored finite term graph has a unique independent term interpretation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

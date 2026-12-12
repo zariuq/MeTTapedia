@@ -1,9 +1,19 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CountingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Hints
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CountingControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CountingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Hints
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Hints
+
+@[expose] public section
 
 /-!
 # The acceptance matrix of the front door
@@ -276,3 +286,5 @@ def unwrapRows : List (Pattern × Formula 0 × String × String) := [
 end Unwrap
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.AcceptanceMatrix
+
+end

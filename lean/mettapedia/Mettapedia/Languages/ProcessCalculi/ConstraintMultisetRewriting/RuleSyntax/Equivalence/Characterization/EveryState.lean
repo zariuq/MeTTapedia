@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Instances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Instances
 
 /-!
 # Congruence of programs at the empty store is congruence at every state
@@ -9,6 +11,8 @@ congruent at the empty store exactly when they are congruent at every state (`co
 and, for bounded programs, exactly when they answer each other statically (`congruent_empty_iff_answers`).
 A firing without a static answer at `s` gives the separating context: `build s` (`separated_by_build`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

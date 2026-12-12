@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.OSLFBridge
-import Mettapedia.Languages.VibeITP.Presentation.KernelControls
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.OSLFBridge
+public import Mettapedia.Languages.VibeITP.Presentation.KernelControls
 
 /-!
 # Accepted and impossible behaviors in the Vibe proof-search OSLF
@@ -9,6 +11,9 @@ Division by zero has no operation derivation, hence no successful search
 trace or reachability-type inhabitant. This is a statement about the
 operation judgment, not consistency of the theory's declared axioms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

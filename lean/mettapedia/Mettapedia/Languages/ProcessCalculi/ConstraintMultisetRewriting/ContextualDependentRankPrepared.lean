@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankParts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankParts
 
 /-!
 # Preparation keeps the normal weight
@@ -11,6 +13,9 @@ substitution, then each annotation and side up to typed equality, so it keeps th
 every store (`prepare_weight`). A decomposition of the prepared store therefore lowers the weight rank
 of the original store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

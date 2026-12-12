@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationNormalizationReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationNormalizationReadout
 
 /-!
 # The independent interpretation satisfies canonical primitive admission
@@ -12,6 +14,8 @@ primitive arrow and the complete original assignment.
 This is the canonical interpretation's unit calculation. It supplies no
 free-extension action, biadjunction or monad law as an assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

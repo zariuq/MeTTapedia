@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationNormalization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationNormalization
 
 /-!
 # Constructive old-parser readback of serialized admission
@@ -9,6 +11,9 @@ their exact normalized readout agrees with the original raw syntax. Fixed
 funding locations remain explicit, and every stack preserves its ordered
 accepted whole-signature atoms. No raw-key injectivity assumption is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

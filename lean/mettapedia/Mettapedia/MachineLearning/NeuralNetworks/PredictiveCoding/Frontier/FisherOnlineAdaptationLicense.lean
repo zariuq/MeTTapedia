@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.NaturalGradientErrorBudget
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FrozenAdapterFisher
-import Mettapedia.MachineLearning.ContinualLearning.FisherRetentionBridge
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.NaturalGradientErrorBudget
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FrozenAdapterFisher
+public import Mettapedia.MachineLearning.ContinualLearning.FisherRetentionBridge
 
 /-!
 # Certified Fisher geometry for online neural adaptation
@@ -12,6 +14,8 @@ scalar precision is not a general Fisher inverse, nonlinear KL is not its local
 quadratic, projection order can matter, and a noninjective frozen parent gives
 a degenerate pullback.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

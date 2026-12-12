@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.QuoteDropLaws
-import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropLaws
+public import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
 
 /-!
 # Matching at quote-drop normal forms
@@ -10,6 +12,9 @@ form of every term it matches, with the normal forms of the original captures
 index and collection, and the order of collection elements; it commutes with the variable
 renamings by which captures are recovered (`recoverValue?_normal`), so equal captures stay equal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPredicateInterpretation
-import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
-import Mettapedia.TypeTheory.PresheafNativeRefinementTermSubstitution
-import Mettapedia.TypeTheory.PresheafNativePredicateQuantifierSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPredicateInterpretation
+public import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
+public import Mettapedia.TypeTheory.PresheafNativeRefinementTermSubstitution
+public import Mettapedia.TypeTheory.PresheafNativePredicateQuantifierSubstitution
 
 /-!
 # Actual proposition and refinement values under substitution
@@ -11,6 +13,9 @@ Propositions substitute by inverse image; refinement introduction substitutes
 its original inhabitant and earns the new predicate membership. The chosen
 native operations supply these laws independently of the syntax evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

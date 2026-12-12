@@ -1,4 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRuns.Missing
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRuns.Missing
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRuns.Missing
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRuns.Missing
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 64000000
@@ -26,3 +33,5 @@ theorem execution : replayed = some ([num 4, num 4, num 4], [num 7, num 7, num 7
   all_goals cbv
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRuns.Replayed
+
+end

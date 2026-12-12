@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeRootEvent
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredPlans
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeRootEvent
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredPlans
 
 /-!
 # Syntactic freshness bounds operational substitution transport
@@ -11,6 +13,9 @@ provider is closed and unchanged. Event presheaves for this profile therefore
 require a freshness-preserving action or an explicitly relative context base.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.Modal.NativeSubstitutionBoundary
@@ -18,7 +23,7 @@ namespace Mettapedia.OSLF.NativeTypes.Modal.NativeSubstitutionBoundary
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching GeneralPremise
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 def binding : RuleBindingSpec := { dependencies := [("X", [])], occurrences := [] }
 def condition : FreshnessCondition := ⟨"a", .fvar "X"⟩

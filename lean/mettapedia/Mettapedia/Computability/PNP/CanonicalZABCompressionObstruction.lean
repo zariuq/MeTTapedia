@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.CanonicalZABERMInterface
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.CanonicalZABERMInterface
 
 /-!
 # P vs NP crux: canonical exact `(zfeat(z), a, b)` routes still face truth-table explosion
@@ -14,6 +16,8 @@ has to pay for the full exact visible surface on `BitVec n`.
 So any canonical exact route with budget `r + 2k + 1` can only be surjective if
 that budget already reaches the truth-table threshold `2^(n + 2k)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

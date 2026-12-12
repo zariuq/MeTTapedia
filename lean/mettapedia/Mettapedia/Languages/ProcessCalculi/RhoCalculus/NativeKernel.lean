@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeFormation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeEvidence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitutionEvidence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeFormation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeEvidence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitutionEvidence
 
 /-!
 # Source-native rho proof admission
@@ -11,6 +13,9 @@ fields. The independent meaning is the original rho relation together with
 its source endpoint formation; structural congruence is not presumed to
 preserve arbitrary raw sorting.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -477,21 +482,21 @@ def computationResult : Codec SemanticSubstitutionEvidence.Result where
         all_goals rfl
 
 mutual
-  private def computationToWire : SemanticSubstitutionEvidence.Certificate →
+  def computationToWire : SemanticSubstitutionEvidence.Certificate →
       Mettapedia.OSLF.Binding.FiniteRuleLabelledProofWire.Wire SemanticSubstitutionEvidence.Result
     | .node result children => .node result (computationChildrenToWire children)
-  private def computationChildrenToWire : List SemanticSubstitutionEvidence.Certificate →
+  def computationChildrenToWire : List SemanticSubstitutionEvidence.Certificate →
       List (Mettapedia.OSLF.Binding.FiniteRuleLabelledProofWire.Wire SemanticSubstitutionEvidence.Result)
     | [] => []
     | child :: children => computationToWire child :: computationChildrenToWire children
 end
 
 mutual
-  private def computationFromWire :
+  def computationFromWire :
       Mettapedia.OSLF.Binding.FiniteRuleLabelledProofWire.Wire SemanticSubstitutionEvidence.Result →
       SemanticSubstitutionEvidence.Certificate
     | .node result children => .node result (computationChildrenFromWire children)
-  private def computationChildrenFromWire :
+  def computationChildrenFromWire :
       List (Mettapedia.OSLF.Binding.FiniteRuleLabelledProofWire.Wire SemanticSubstitutionEvidence.Result) →
       List SemanticSubstitutionEvidence.Certificate
     | [] => []
@@ -499,7 +504,7 @@ mutual
 end
 
 mutual
-  private theorem computationFromTo (evidence : SemanticSubstitutionEvidence.Certificate) :
+  theorem computationFromTo (evidence : SemanticSubstitutionEvidence.Certificate) :
       computationFromWire (computationToWire evidence) = evidence := by
     cases evidence with
     | node result children =>
@@ -525,7 +530,7 @@ def commReceipt : Codec Explicit.CommReceipt :=
     (fun value => (value.result, value.computation))
     (fun value => some ⟨value.1, value.2⟩) (by intro value; rfl)
 
-private def optionalCommReceipt : Codec (Option Explicit.CommReceipt) where
+def optionalCommReceipt : Codec (Option Explicit.CommReceipt) where
   put | none => .atom 0 | some receipt => .pair (.atom 1) (commReceipt.put receipt)
   get | .atom 0 => some none
       | .pair (.atom 1) raw => (commReceipt.get raw).map some
@@ -536,7 +541,7 @@ def explicitProof : Codec Explicit.Evidence :=
   Mettapedia.OSLF.Binding.FiniteRuleLabelledProofWire.wireCodec
     (Codec.prod NativeEvidence.Storage.rule optionalCommReceipt)
 
-private def header : String := "rho-kernel-formed-v1"
+def header : String := "rho-kernel-formed-v1"
 
 def rawRequest : Codec (Claim × Wire) :=
   (Codec.prod Codec.string (Codec.prod claim NativeEvidence.Storage.proof)).mapped
@@ -615,7 +620,7 @@ def requestGoal : Codec RequestGoal where
     | _ => none
   get_put goal := by cases goal <;> simp only [Codec.get_put, Option.map_some]
 
-private def explicitHeader : String := "rho-kernel-explicit-v1"
+def explicitHeader : String := "rho-kernel-explicit-v1"
 
 def explicitRequest : Codec (RequestGoal × Explicit.Evidence) :=
   (Codec.prod Codec.string (Codec.prod requestGoal explicitProof)).mapped

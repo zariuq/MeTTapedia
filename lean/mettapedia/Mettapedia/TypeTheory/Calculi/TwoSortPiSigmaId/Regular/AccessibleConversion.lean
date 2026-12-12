@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualSigma
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualSigma
 
 /-!
 # The accessibility guard on semantic conversion
@@ -12,6 +14,9 @@ has been earned, normally from the simultaneous formation theorem.
 This module packages that exact guard and proves that it is an equivalence on
 accessible constant-free terms.  It also gives positive and negative controls.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

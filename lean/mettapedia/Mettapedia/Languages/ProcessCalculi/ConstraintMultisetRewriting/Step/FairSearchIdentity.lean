@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FairSearch
-import Mettapedia.GSLT.Core.ObservedBisimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FairSearch
+public import Mettapedia.GSLT.Core.ObservedBisimulation
 
 /-!
 # Proof identity for fair search: reachability is too coarse, bisimulation sees what fairness needs
@@ -22,6 +24,8 @@ with the proof stays reachable"** (`AlwaysPossibly`, `AG EF`).
 to respect completeness under fairness cannot be the set of reachable configurations; observed
 bisimulation, the identity of `Race.Generic`, is fine enough to see the difference.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

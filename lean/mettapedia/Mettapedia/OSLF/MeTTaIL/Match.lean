@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public meta import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Generic Pattern Matching for MeTTaIL (Locally Nameless)
@@ -26,6 +29,8 @@ representation, while authored binder names remain display metadata.
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 - Aydemir et al., "Engineering Formal Metatheory" (POPL 2008)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.Match
 
@@ -460,7 +465,7 @@ binding must be a closed collection of the expected shape.  This remains
 distinct from context-correct substitution under binders. -/
 
 /-- Recursive worker for a binding map already known to have unique names. -/
-private def applyBindingsCore? (bindings : Bindings) (rhs : Pattern) : Option Pattern :=
+def applyBindingsCore? (bindings : Bindings) (rhs : Pattern) : Option Pattern :=
   match rhs with
   | .fvar x => bindings.lookup x
   | .bvar n => some (.bvar n)
@@ -940,19 +945,19 @@ end ApplyBindingsFixtures
 
 section BinderDepthCounterexample
 
-private def depthRelativeMatchPattern : Pattern :=
+def depthRelativeMatchPattern : Pattern :=
   .lambda none (.fvar "x")
 
-private def depthRelativeMatchTerm : Pattern :=
+def depthRelativeMatchTerm : Pattern :=
   .lambda none (.bvar 0)
 
-private def deeperBindingUse : Pattern :=
+def deeperBindingUse : Pattern :=
   .lambda none (.lambda none (.fvar "x"))
 
-private def depthBlindBindingResult : Pattern :=
+def depthBlindBindingResult : Pattern :=
   .lambda none (.lambda none (.bvar 0))
 
-private def depthShiftedBindingResult : Pattern :=
+def depthShiftedBindingResult : Pattern :=
   .lambda none (.lambda none (.bvar 1))
 
 -- Matching under one binder records only `x ↦ #0`.  Strict application under

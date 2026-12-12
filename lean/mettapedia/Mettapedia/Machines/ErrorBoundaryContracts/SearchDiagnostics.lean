@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ErrorBoundaryContracts.WitnessEvidence
+module
+
+public import Mettapedia.Machines.ErrorBoundaryContracts.WitnessEvidence
 
 /-!
 # Diagnostics from inspected occurrences
@@ -8,6 +10,9 @@ It can expose a diagnostic that the answer publication discarded;
 it cannot acquire an occurrence from the untouched suffix. Repeated
 diagnostics are distinguished by their occurrence positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

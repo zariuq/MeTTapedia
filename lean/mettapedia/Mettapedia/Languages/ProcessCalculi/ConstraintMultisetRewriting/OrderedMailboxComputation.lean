@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.MailboxSelection
+module
+
+public import Mettapedia.Languages.Erlang.MailboxSelection
 
 /-!
 # Computing the first accepted message of an explicitly ordered queue
@@ -8,6 +10,8 @@ against the independently defined Erlang `Mailbox.selectFirst`, including
 the residual queue. The selector supplies pure pattern and guard checking;
 implementing a source language's selector is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

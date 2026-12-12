@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentation
-import Mettapedia.TypeTheory.IndexedPolynomialFreeFiniteSupport
-import Mettapedia.CategoryTheory.FiniteSupportInterpolation
-import Mathlib.Data.Finite.Sigma
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentation
+public import Mettapedia.TypeTheory.IndexedPolynomialFreeFiniteSupport
+public import Mettapedia.CategoryTheory.FiniteSupportInterpolation
+public import Mathlib.Data.Finite.Sigma
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Distinct generic successors and finite target support
@@ -18,6 +20,8 @@ identifications preserve that occurrence count. This is the finite bound
 used later to interpolate complete successor assignments away from the
 names actually read by a target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

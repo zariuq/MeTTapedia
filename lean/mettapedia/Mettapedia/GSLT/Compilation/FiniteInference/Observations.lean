@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.Quantum
-import Mettapedia.OSLF.Framework.DerivedModalities
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.Quantum
+public import Mettapedia.OSLF.Framework.DerivedModalities
+
+@[expose] public section
 
 /-!
 # Possibility and event probabilities
@@ -46,3 +50,5 @@ theorem nonzero_paths_can_cancel (z : ℂ) (nonzero : z ≠ 0) :
   exact ⟨Complex.normSq_pos.mpr nonzero, Complex.normSq_pos.mpr (neg_ne_zero.mpr nonzero), by simp⟩
 
 end Mettapedia.GSLT.Compilation.FiniteInference
+
+end

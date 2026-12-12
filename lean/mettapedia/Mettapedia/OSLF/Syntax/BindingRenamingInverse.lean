@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingContextPositions
-import Mettapedia.OSLF.Syntax.Strengthening
+module
+
+public import Mettapedia.OSLF.Syntax.BindingContextPositions
+public import Mettapedia.OSLF.Syntax.Strengthening
 
 /-!
 # Executable partial inverses for injective typed variable maps
@@ -10,6 +12,8 @@ the common capture-avoiding strengthening operation applies to reordered
 spines as well as ordinary inclusions. This executable profile requires sort
 equality, but no finite sort carrier or global bound on declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

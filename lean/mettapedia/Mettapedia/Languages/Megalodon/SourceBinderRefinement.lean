@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Megalodon.SourceTermFragment
-import Mettapedia.Languages.Megalodon.SourceDefinitionInvariant
-import Mettapedia.Languages.Megalodon.SortedABTRefinement
-import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
-import Mathlib.Tactic.SplitIfs
+module
+
+public import Mettapedia.Languages.Megalodon.SourceTermFragment
+public import Mettapedia.Languages.Megalodon.SourceDefinitionInvariant
+public import Mettapedia.Languages.Megalodon.SortedABTRefinement
+public import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
+public import Mathlib.Tactic.SplitIfs
 
 /-!
 # Source substitution through the shared all-sort binder machinery
@@ -13,6 +15,9 @@ at every depth and for arbitrary replacements. This connects the source
 compatibility boundary to the general capture-avoiding operation rather than
 identifying the old selected-axis operation with that stronger operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -71,7 +76,7 @@ private theorem shift_add (term : Tm) (cutoff first second : Nat) :
 private theorem shift_zero (term : Tm) (cutoff : Nat) : Tm.shift cutoff 0 term = term := by
   induction term generalizing cutoff <;> simp_all [Tm.shift]
 
-private def substitution (depth : Nat) (replacement : Tm) : Term.Substitution VarSort Head
+def substitution (depth : Nat) (replacement : Tm) : Term.Substitution VarSort Head
   | .type, index => .idx .type index
   | .term, index => if index < depth then .idx .term index else
       if index = depth then encode (Tm.shift 0 depth replacement) else .idx .term (index - 1)

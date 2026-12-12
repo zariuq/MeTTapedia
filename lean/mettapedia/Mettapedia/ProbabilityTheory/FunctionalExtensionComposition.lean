@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
 
 /-!
 # Composing deterministic extensions under a declared observation view
@@ -8,6 +10,8 @@ output. The corresponding revision maps compose and preserve the complete
 final query-mass object. Prefix observations on the first output alone need
 not determine a continuation that reads the source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,10 +61,10 @@ theorem sequential_chronology (first : Source → Aux) (second : Source × Aux �
 
 namespace Controls
 
-private def leftWeight : Bool → ℝ≥0 := fun source => if source then 1 else 0
-private def rightWeight : Bool → ℝ≥0 := fun source => if source then 0 else 1
-private def first (_ : Bool) : Bool := false
-private def second (world : Bool × Bool) : Bool := world.1
+def leftWeight : Bool → ℝ≥0 := fun source => if source then 1 else 0
+def rightWeight : Bool → ℝ≥0 := fun source => if source then 0 else 1
+def first (_ : Bool) : Bool := false
+def second (world : Bool × Bool) : Bool := world.1
 
 theorem prefix_observations_identical :
     observationMass (extend first leftWeight) Prod.snd =

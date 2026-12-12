@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericFold
-import Mettapedia.Machines.PrivateScalarCompletion
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericFold
+public import Mettapedia.Machines.PrivateScalarCompletion
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
 
 /-!
 # A private checked-sum attempt refines the authored HE fold region
@@ -14,6 +16,8 @@ distinct and does not authorize replay or a successful source answer.
 This is a semantic instance, not a C recognizer, Int64 ABI, snapshot layout,
 instruction-cost or fuel-accounting theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

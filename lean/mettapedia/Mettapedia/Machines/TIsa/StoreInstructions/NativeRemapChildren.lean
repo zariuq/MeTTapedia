@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstLeaf
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstLeaf
 
 /-!
 # Checking for a changed compound before reserving a copy
@@ -8,6 +10,9 @@ word in the initialized remap prefix. It can leave at the first
 difference. If they all agree, the application can keep its
 old handle without reconstructing either the node or its edges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

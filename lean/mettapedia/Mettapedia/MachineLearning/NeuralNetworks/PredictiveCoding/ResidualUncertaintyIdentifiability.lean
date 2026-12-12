@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LearnedPrecisionDynamics
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LearnedPrecisionDynamics
 
 /-!
 # Information and residual-uncertainty boundaries
@@ -19,6 +21,8 @@ an inverse-residual penalty therefore does not identify aleatoric, epistemic,
 or distributional uncertainty without an additional statistical model and a
 calibration argument.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

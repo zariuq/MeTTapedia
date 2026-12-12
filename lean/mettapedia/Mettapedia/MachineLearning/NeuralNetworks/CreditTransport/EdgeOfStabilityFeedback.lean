@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Reduced edge-of-stability feedback dynamics
@@ -29,6 +31,8 @@ These results concern the reduced dynamics only.  They do not assert that an
 arbitrary neural-network loss satisfies the Taylor, eigengap, or remainder
 hypotheses used to derive the approximation in the source paper.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

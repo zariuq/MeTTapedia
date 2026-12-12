@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedHOL
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedCodedConstantSubstitution
-import Mettapedia.Logic.HOL.Embedding.ZFSetCodeOperatorsInterpretation
-import Mettapedia.Logic.HOL.SetCodeConstantMap
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedHOL
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedCodedConstantSubstitution
+public import Mettapedia.Logic.HOL.Embedding.ZFSetCodeOperatorsInterpretation
+public import Mettapedia.Logic.HOL.SetCodeConstantMap
 
 /-!
 # Expanding the coded source operations to primitive set syntax
@@ -11,6 +13,9 @@ and declaration codes. All eight derived code operations are closed lambda
 bodies. The independently chosen source model is their actual reduct;
 expansion preserves every source HOL term and generated judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

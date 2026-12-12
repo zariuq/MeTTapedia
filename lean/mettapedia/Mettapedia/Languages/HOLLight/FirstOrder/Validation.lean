@@ -1,6 +1,9 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Calculus
-import Std.Data.String.ToNat
-import Mathlib.Data.List.Sigma
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Calculus
+public import Std.Data.String.ToNat
+public import Mathlib.Data.List.Sigma
+import all Init.Data.Repr
 
 /-!
 # Admission of HOL Light's first-order calculus with finite axioms
@@ -9,6 +12,9 @@ The axiom sequents are ground encoded data. Their declarations satisfy the
 existing schema checks for every finite list, including repeated sequents.
 Declaration identifiers use list positions, so repetitions do not collide.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

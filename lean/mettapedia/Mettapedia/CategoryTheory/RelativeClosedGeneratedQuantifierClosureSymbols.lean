@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierIteration
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierIteration
 
 /-!
 # Authored names in the quantifier closure
@@ -9,6 +11,9 @@ through a successor stage does not create a second authored occurrence.
 The actual finite-stage object and arrow expressions are mapped recursively;
 their complete expressions commute with every successor inclusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

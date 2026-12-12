@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.OpenEnded.SufficientBubbles
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.OpenEnded.SufficientBubbles
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Carrier bubbles of a GSLT and reachability observers
@@ -36,6 +38,8 @@ carrier (`ReachSufficient`).
   proof has a finite least bubble (`RuleTables.least_bubble_finite`); an
   unbounded computation's least bubble can be infinite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

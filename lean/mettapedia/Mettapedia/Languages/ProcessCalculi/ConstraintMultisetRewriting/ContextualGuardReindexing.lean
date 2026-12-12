@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
 
 /-!
 # All-future contextual asks reflect invertible declaration reindexing
@@ -8,6 +10,8 @@ The inverse changes identities without adding equations. Schema locals and
 physical regions retain their original matching contract, including count
 and absence checks. The result quantifies over arbitrary later families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

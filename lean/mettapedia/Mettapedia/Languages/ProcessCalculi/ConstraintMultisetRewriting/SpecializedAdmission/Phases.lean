@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.MatchBuild
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.MatchBuild
 
 /-!
 # The phases of a compiled program
@@ -14,6 +16,8 @@ Each phase of `compile` decides one conjunct of admission:
 * `guards_phase`: the guards refuse at the first guard that fails at some solution;
 * `commit_phase`: the commit makes the result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,7 +74,7 @@ def testCond (c : Ctx) (m : Mach) : Instr → Prop
 
 theorem ite_ok_err {P : Prop} [Decidable P] {m : Mach} {r : Reason} {x : Except Reason Mach}
     (hx : x = if P then .ok m else .error r) : (P → x = .ok m) ∧ (¬ P → x = .error r) :=
-  ⟨fun h => hx.trans (if_pos h), fun h => hx.trans (if_neg h)⟩
+  ⟨fun h => hx.trans (ite_eq_left h), fun h => hx.trans (ite_eq_right h)⟩
 
 /-! ## Shapes -/
 
@@ -290,7 +294,7 @@ theorem orient_spec (E : Env) (b : List Nat) (hb : ∀ x, (E x).isSome = true �
     (∀ x, (x ∈ b ∨ Tm.loc x ∈ (orient E e).1.atoms) ↔ x ∈ b ++ e.1.locals ++ e.2.locals) := by
   unfold orient
   by_cases hd : determinedB E e.2 = true
-  · rw [if_pos hd]
+  · rw [ite_eq_left hd]
     have hd' := determinedB_iff.mp hd
     refine ⟨hd', fun _ _ => Iff.rfl, fun x => ?_⟩
     simp only [List.mem_append, Tm.mem_locals]
@@ -302,7 +306,7 @@ theorem orient_spec (E : Env) (b : List Nat) (hb : ∀ x, (E x).isSome = true �
       · exact Or.inl h1
       · exact Or.inr h1
       · exact Or.inl ((hb x).mp (hd' x h1))
-  · rw [if_neg hd]
+  · rw [ite_eq_right hd]
     have h1 : ∀ k ∈ e.1.locals, k ∈ b := by
       rcases h with h | h
       · exact h

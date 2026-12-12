@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptObservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyAdmission
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFamilyUniversal
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptObservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyAdmission
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFamilyUniversal
 
 /-!
 # SemanticService receipt-key admission for cost layer histories
@@ -29,6 +31,9 @@ a second execution authority.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeCostLayerReceiptPolicyNIKAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeCostLayerReceiptPolicyNIKAdmission`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeCostLayerReceiptPolicyAdmission`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

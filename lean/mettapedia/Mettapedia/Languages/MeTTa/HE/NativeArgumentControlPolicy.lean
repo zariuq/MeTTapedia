@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentProjection
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentProjection
 
 /-!
 # Profile-explicit demand for the native argument controller
@@ -20,6 +22,9 @@ spelled these `Data` and `Atom`, and held an `Atom` parameter only for grounded
 operations and for library declarations written in HE; that convention is
 gone, and holding no longer depends on who wrote the declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

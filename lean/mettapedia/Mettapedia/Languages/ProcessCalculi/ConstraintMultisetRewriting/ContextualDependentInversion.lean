@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
 
 /-!
 # Exact inversion of dependent syntax along an injective variable map
@@ -12,6 +14,8 @@ The resulting exact-image theorem concerns raw syntax. Failure is not a
 refutation modulo conversion: reduction may erase a forbidden occurrence.
 Typing of a recovered body is a separate checked obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

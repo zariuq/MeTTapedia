@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
-import Mettapedia.Logic.LP.TotalUnificationStructural
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
-import Mettapedia.Tools.KernelReducibleCopies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
+public import Mettapedia.Logic.LP.TotalUnificationStructural
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
+public import Mettapedia.Tools.KernelReducibleCopies
 
 /-!
 # Composed controller controls over independent source execution proofs
@@ -14,6 +16,9 @@ controls transport those independent results through the actual region machine,
 including retained guard resumption. The larger collapse/commit reduction suite
 is separate; no result from its diagnostic evaluation is assumed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

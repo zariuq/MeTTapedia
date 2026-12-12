@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAuthorizedCacheExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochPlanWire
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAuthorizedCacheExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochPlanWire
 
 /-! A loaded table append returns the exact plan wire for the next epoch,
 not merely an unclassified tuple of preserved metadata fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

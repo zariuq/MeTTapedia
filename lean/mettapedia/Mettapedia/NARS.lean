@@ -1,8 +1,10 @@
-import Mettapedia.NARS.Bridges
-import Mettapedia.NARS.Control
-import Mettapedia.NARS.Evidence
-import Mettapedia.NARS.Logic
-import Mettapedia.NARS.TruthFunctions
+module
+
+public import Mettapedia.NARS.Bridges
+public import Mettapedia.NARS.Control
+public import Mettapedia.NARS.Evidence
+public import Mettapedia.NARS.Logic
+public import Mettapedia.NARS.TruthFunctions
 
 /-!
 # Non-Axiomatic Reasoning System
@@ -12,3 +14,5 @@ and control architecture live in this top-level room.  Comparisons with PLN,
 imprecise probability, and cognitive-architecture interfaces are explicit
 bridge modules rather than part of NARS's definition.
 -/
+
+@[expose] public section

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Interp
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Interp
 
 /-!
 # Laws of the interpretation: expansion and determinism
@@ -7,6 +9,8 @@ A type has the interpretation of its weak-head reducts, and at most one
 interpretation at a level: every clause reads a weak-head normal form of its
 own shape.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

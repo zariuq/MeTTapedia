@@ -1,7 +1,9 @@
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mettapedia.Algebra.ReferenceClassQuality
-import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetInference
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mettapedia.Algebra.ReferenceClassQuality
+public import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetInference
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
 
 /-!
 # Stochastic Discovery from Persistent Exploration
@@ -22,6 +24,8 @@ Conceptual note:
   of discovering the latent transition, then repeated exploration converges to
   eventual discovery with probability `1`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochasticDiscovery
 

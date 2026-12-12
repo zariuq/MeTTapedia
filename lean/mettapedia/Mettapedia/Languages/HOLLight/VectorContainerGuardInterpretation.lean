@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.VectorContainerGuardSource
-import Mettapedia.GSLT.LanguageDef.IndexedVectorContainerFamilyReading
+module
+
+public import Mettapedia.Languages.HOLLight.VectorContainerGuardSource
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorContainerFamilyReading
 
 /-!
 # Vector-container position bounds in the received source model
@@ -9,6 +11,9 @@ accepted replay and exact Peano-root readings. The generated position program
 then relates exactly the slots below the stored length and the represented
 outer-family index. No order-interpretation field is supplied by the caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

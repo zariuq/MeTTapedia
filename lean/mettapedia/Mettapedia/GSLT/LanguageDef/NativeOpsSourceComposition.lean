@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
 
 /-!
 # Exact finite composition of source operands
@@ -8,6 +10,8 @@ states and first fault. Short-circuit branches contain only the calls they
 execute. These laws expose the existing source relations for operational
 lowering proofs; they do not add a guest evaluator or an execution bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHigherOrderApplication
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHigherOrderApplication
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
 
 /-!
 # Dependent families after independently computed higher-order applications
@@ -11,6 +13,8 @@ that agreement into an independently checked dependent family. The two raw
 application result types must coincide syntactically; this theorem does not
 add an implicit conversion rule or assert arbitrary certificate coherence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

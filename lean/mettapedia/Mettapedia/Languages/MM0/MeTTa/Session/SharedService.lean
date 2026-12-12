@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Admission.SpecificationStep
-import Mettapedia.Languages.MM0.MeTTa.Session.Sharing
-import Mettapedia.Languages.MM0.Kernel.SharedAdmission
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Admission.SpecificationStep
+public import Mettapedia.Languages.MM0.MeTTa.Session.Sharing
+public import Mettapedia.Languages.MM0.Kernel.SharedAdmission
 
 /-!
 # Fixed shared-theorem submissions in the retained MM0 service
@@ -11,6 +13,9 @@ Specification permission and independent theorem formation precede this
 execution. Publication follows only a successful fixed submission. Cut supplies
 ordinary logical evidence separately; it never replaces the submitted root.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -116,7 +121,7 @@ private def contextBody := letBody sharingBody
 private def checkedBody := letBody contextBody
 private def publishedBody := yesBody checkedBody
 
-private def environment (spaces : Spaces) (pending : List SpecificationEntry) (command : Command) : Subst :=
+def environment (spaces : Spaces) (pending : List SpecificationEntry) (command : Command) : Subst :=
   [("command", commandValue command), ("state", stateValue spaces (pendingValue pending))]
 
 private def boundEnvironment (spaces : Spaces) (pending : List SpecificationEntry) (command : Command) : Subst :=
@@ -926,17 +931,17 @@ namespace Controls
 
 open Kernel
 
-private def spaces : Spaces :=
+def spaces : Spaces :=
   ⟨.privateSpace 0, .privateSpace 1, .privateSpace 2, .privateSpace 3, .privateSpace 4, .privateSpace 5⟩
-private def info : SortInfo := { provable := true }
-private def primitive : TermDecl := ⟨[], 0, ∅⟩
-private def statement : TheoremDecl := ⟨[], [], .term 1⟩
-private def declarations : Theory :=
+def info : SortInfo := { provable := true }
+def primitive : TermDecl := ⟨[], 0, ∅⟩
+def statement : TheoremDecl := ⟨[], [], .term 1⟩
+def declarations : Theory :=
   { sorts := [(0, info)], terms := [(2, primitive), (1, primitive)], theorems := [(10, statement)] }
-private def logical : Kernel.SpecificationAdmission.State :=
+def logical : Kernel.SpecificationAdmission.State :=
   ⟨declarations, [.theoremDecl 12 statement]⟩
-private def obsoleteRows : List Atom := Store.rows [(99, .symbol "obsolete")]
-private def initial : State :=
+def obsoleteRows : List Atom := Store.rows [(99, .symbol "obsolete")]
+def initial : State :=
   { core := []
     next := 6
     spaces := fun index =>
@@ -971,7 +976,7 @@ private theorem input : Input spaces logical initial := by
   · simp [initial, spaces, InferenceCache.cell]
   · exact ⟨obsoleteRows, rfl, Store.rows_have_arity _⟩
 
-private def submitted : Command :=
+def submitted : Command :=
   ⟨false, 12, statement, [],
     [⟨some (.term 1), .theoremApp 10 [] []⟩, ⟨none, .hyp 0⟩], .hyp 1⟩
 

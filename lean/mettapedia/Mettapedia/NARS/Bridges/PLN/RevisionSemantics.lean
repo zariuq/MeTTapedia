@@ -1,5 +1,7 @@
-import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
-import Mettapedia.NARS.Evidence.EvidenceScopeIncoherence
+module
+
+public import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
+public import Mettapedia.NARS.Evidence.EvidenceScopeIncoherence
 
 /-!
 # NARS core revision: valid values, counts, and retained paths
@@ -10,6 +12,8 @@ that algebra on two evidence bodies; it is not a statistical independence
 assumption. Candidate constructors retain the complete histories and scopes.
 The capped runtime revision has a separate, observably different meaning.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

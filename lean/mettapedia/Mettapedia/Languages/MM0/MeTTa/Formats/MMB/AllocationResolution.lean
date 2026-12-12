@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MatchAuthority
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MatchAuthority
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MatchAuthority
+
+@[expose] public section
 
 /-!
 # Current constructor resolution for original allocated MMB expressions
@@ -170,3 +175,5 @@ theorem term_resolved_returns (bindings : Subst) (state : State) (published : At
   exact ⟨computed, constructed, after, resolved.application binary identifier arguments values lookup⟩
 
 end Mettapedia.Languages.MM0.MeTTa.MMBAllocationResolution
+
+end

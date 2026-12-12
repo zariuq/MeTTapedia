@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # The tier-0 kernel built from steps: presentations, checking, and the step machine
@@ -34,6 +37,8 @@ child (distinctness, non-occurrence, substitution results).
 premise, a proof whose root proves another judgment, and a proof citing a later node.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero
@@ -62,7 +67,8 @@ inductive Derivable (hyps : List P.J) : P.J → Prop
 inductive Kid where
   | hyp (i : ℕ)
   | node (n : ℕ)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.TierZero.Kid
 
 /-- A node: a rule name, its arguments, and its children in premise order. -/
 abbrev Node := P.R × P.A × List Kid
@@ -428,13 +434,15 @@ namespace Controls
 inductive F where
   | atom (n : ℕ)
   | imp (a b : F)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.TierZero.Controls.F
 
 /-- `k`: `a → b → a` with no premises; `mp`: from `a → b` and `a`, `b`. -/
 inductive Rl where
   | k
   | mp
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.TierZero.Controls.Rl
 
 abbrev pres : Presentation.{0} where
   J := F

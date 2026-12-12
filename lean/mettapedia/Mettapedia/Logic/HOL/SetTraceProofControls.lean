@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofInterpretation
 
 /-!
 # Guarded trace computation and separating controls
@@ -7,6 +9,9 @@ The value function is a genuine constant-one lambda. The guarded computation
 has retained proof data. The empty-domain interpretation refutes the same
 computation without its domain premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.SetTraceProofControls

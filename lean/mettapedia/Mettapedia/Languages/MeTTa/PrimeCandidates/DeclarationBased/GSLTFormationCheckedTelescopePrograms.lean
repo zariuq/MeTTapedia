@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CheckedTelescopeInstantiation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeJoins
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CheckedTelescopeInstantiation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeJoins
 
 /-! # GSLT certificate adapter for formed telescope programs -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolUnaryInvariant
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
-import Mettapedia.GSLT.Core.OperationalRealizationAccounts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolUnaryInvariant
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+public import Mettapedia.GSLT.Core.OperationalRealizationAccounts
 
 /-!
 # The unary protocol as an accounted operational realization
@@ -19,6 +21,9 @@ independently proves arbitrary-prefix reflection using actual arity roles
 and occurrence registries; NamePassingUnaryOperational applies it to the
 source-derived roles of the lambda compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

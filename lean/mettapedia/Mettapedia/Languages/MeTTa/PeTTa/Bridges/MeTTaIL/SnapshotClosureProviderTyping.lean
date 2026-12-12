@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureProviderExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotRows
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureProviderExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotRows
+
+@[expose] public section
 
 /-! Native snapshot row validation realizes the independent typing judgment.
 Datalog preparation supplies well-formed, unambiguous signatures, so its
@@ -86,3 +90,5 @@ theorem snapshot_check_rows_returns (state : State) (prepared : Executable.Prepa
 #print axioms snapshot_check_rows_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+
+end

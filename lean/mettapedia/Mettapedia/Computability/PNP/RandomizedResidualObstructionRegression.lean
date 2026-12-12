@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.RandomizedResidualObstruction
+module
+
+public import Mettapedia.Computability.PNP.RandomizedResidualObstruction
 
 /-!
 # Regression checks for randomized residual obstruction
@@ -7,6 +9,8 @@ These wrappers pin the product-space reduction: a randomized residual object is
 just an ordinary side channel on the finite sample/coin product, so positive
 advantage forces joint orbit-resolving mass.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.RandomizedResidualObstructionRegression
 

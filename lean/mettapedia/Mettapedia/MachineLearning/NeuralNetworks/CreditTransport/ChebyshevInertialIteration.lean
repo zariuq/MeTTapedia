@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SpectralPolynomialAcceleration
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
-import Mathlib.Algebra.Polynomial.Splits
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SpectralPolynomialAcceleration
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+public import Mathlib.Algebra.Polynomial.Splits
 
 /-!
 # Chebyshev inertial fixed-point iteration
@@ -26,6 +28,9 @@ mode even though the complete cycle contracts it, and changing the order of
 two inertial factors changes a nonlinear trajectory although it cannot change
 the exact linear residual polynomial.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

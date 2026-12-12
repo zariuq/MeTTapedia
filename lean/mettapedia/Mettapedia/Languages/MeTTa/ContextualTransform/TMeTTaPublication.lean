@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunInterchangeWitness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourcePublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunInterchangeWitness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourcePublication
 
 /-!
 # Atomic publication and independent payments
@@ -12,6 +14,9 @@ version. These private version occurrences model validation at publication.
 The public reading forgets version occurrences. This model covers one
 logical commit, including a commit touching several physical regions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,12 +55,12 @@ private theorem valid {s : Configuration Slot Occ} (space : Bool) (epoch : Nat)
   · exact consistent _ old
   all_goals rfl
 
-private theorem first (space : Bool) : P.Admits (s := initial) (payment space 0) := by
+theorem first (space : Bool) : P.Admits (s := initial) (payment space 0) := by
   apply valid
   · intro e he; cases he
   · cases space <;> decide
 
-private theorem after (space : Bool) : P.Admits
+theorem after (space : Bool) : P.Admits
     (s := P.result (payment (!space) 0) (first (!space))) (payment space 0) := by
   apply valid
   · exact (first (!space)).firing.consistent.choose_spec

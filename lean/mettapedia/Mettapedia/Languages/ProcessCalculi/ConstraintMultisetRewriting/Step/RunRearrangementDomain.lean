@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementGrades
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementGrades
 
 /-!
 # Context-qualified domains of comparison certificates
@@ -9,6 +11,8 @@ lifts exactly when every visited run is in grade. Existence of a qualified
 groupoid lift is a different, weaker question: it may use another raw
 certificate for the same comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

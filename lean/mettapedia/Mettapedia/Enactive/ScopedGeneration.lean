@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.Basic
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.Enactive.Basic
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Scoped task generations and scoped authority growth
@@ -18,6 +20,8 @@ No converse or canonical assignment is claimed.  The four-arm outcome
 extension of Bennett's theory, not a definition attributed to Bennett.
 Operational faults remain outside that semantic sum.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

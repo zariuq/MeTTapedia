@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
 
 /-!
 # Programs of several heads: the chain hypotheses from the analysis
@@ -41,6 +43,9 @@ position, and its untyped caller `top`, are accepted (`Controls.cnt_accepted`,
 helper computes is made where the callee's entry fact fails, and the analysis
 rejects it (`Controls.untyped_argument_breaks`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

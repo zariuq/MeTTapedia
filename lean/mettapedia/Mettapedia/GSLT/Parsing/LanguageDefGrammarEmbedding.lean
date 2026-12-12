@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GrammarDerives
-import Mathlib.Logic.Embedding.Basic
+module
+
+public import Mettapedia.OSLF.Framework.GrammarDerives
+public import Mathlib.Logic.Embedding.Basic
 
 /-! # Occurrence-preserving inclusions of authored grammar rows
 
@@ -8,6 +10,8 @@ whole row, including its parameter order and syntax. It preserves derivations;
 adding productions need not reflect them. Operational reflection is a separate
 obligation of an interpreted language extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

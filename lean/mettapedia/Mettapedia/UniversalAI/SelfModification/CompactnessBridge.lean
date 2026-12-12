@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.SelfModification.ValueFunctions
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Order.Basic
+module
+
+public import Mettapedia.UniversalAI.SelfModification.ValueFunctions
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Order.Basic
 
 /-!
 # Compactness Bridge for Optimal Policy Existence
@@ -33,6 +35,8 @@ We build on the compactness results in ValueUnderIgnorance.lean:
 - Lattimore & Hutter (2014), "General Time Consistent Discounting", Theorem 10
 - Everitt et al. (2016), Appendix A
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 

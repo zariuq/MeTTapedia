@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameReindex
-import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
-import Mathlib.Data.Fintype.Sum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameReindex
+public import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
+public import Mathlib.Data.Fintype.Sum
 
 /-!
 # Selecting one contextual declaration without losing its frame
@@ -10,6 +12,8 @@ retains its original identity, arity and context. The explicit equivalence
 supplies the sound and complete frame transformation used by solver cases.
 Only identity equality is needed; object sorts need not be decidable or finite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

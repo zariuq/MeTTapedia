@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HOL.Syntax.Subst
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Subst
 
 /-! Typed variable insertion before an existing HOL context. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.Rename

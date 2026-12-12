@@ -1,5 +1,9 @@
-import Mettapedia.Logic.LP.RuntimeCheckpointCollection
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Logic.LP.RuntimeCheckpointCollection
+public import Mathlib.Tactic.IntervalCases
+-- Upstream Init.Data.Array.Basic needed for kernel reduction of Array.all in cbv/decide
+import all Init.Data.Array.Basic
 
 /-!
 # A sparse collection between a PeTTa-style write and retry
@@ -10,6 +14,8 @@ previous link points to a persistent cell. The major collector must
 keep the previous link's target. Retry keeps the persistent cell without
 pinning the temporary one, using the moved persistent floor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2000
@@ -28,33 +34,44 @@ open RuntimeMemoryPacking (packMemory packHeap_size packHeap_read)
 open RuntimeCheckpointCollection
 open RuntimeRetainedCheckpoint (rewindSaved)
 
-private abbrev sig : LPSignature.{0,0,0,0} :=
+protected abbrev sig : LPSignature.{0,0,0,0} :=
   ⟨Nat,Nat,Unit,fun _ => 1,Unit,fun _ => 1⟩
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (sig)
 
-private def variableCell (target : Option Nat) : Cell sig := .var 7 target
-private def older : TrailEntry sig := ⟨0,variableCell none⟩
-private def newer : TrailEntry sig := ⟨0,variableCell (some 2)⟩
-private def saved : Memory sig := ⟨#[variableCell none,.const 11],#[]⟩
-private def before : Memory sig := ⟨#[variableCell (some 3),.const 11,.const 22,.const 41,.const 77],#[older,newer]⟩
-private def after : Memory sig := ⟨#[variableCell none,.const 11,.const 22],#[]⟩
+protected def variableCell (target : Option Nat) : Cell sig := .var 7 target
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (variableCell)
+protected def older : TrailEntry sig := ⟨0,variableCell none⟩
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (older)
+protected def newer : TrailEntry sig := ⟨0,variableCell (some 2)⟩
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (newer)
+protected def saved : Memory sig := ⟨#[variableCell none,.const 11],#[]⟩
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (saved)
+protected def before : Memory sig := ⟨#[variableCell (some 3),.const 11,.const 22,.const 41,.const 77],#[older,newer]⟩
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (before)
+protected def after : Memory sig := ⟨#[variableCell none,.const 11,.const 22],#[]⟩
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (after)
 private def staleAfter : Memory sig := ⟨#[variableCell none,.const 11,.const 22,.const 41],#[]⟩
-private def floor := 3
+protected def floor := 3
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (floor)
 
-private def writes : Except RuntimeTerm.MemoryError (Memory sig) := do
+protected def writes : Except RuntimeTerm.MemoryError (Memory sig) := do
   let (persistent, withPersistent) ← saved.allocate (.const 22)
   let (temporary, withTemporary) ← withPersistent.allocate (.const 41)
   let (_, working) ← withTemporary.allocate (.const 77)
   let first ← working.write 0 (variableCell (some persistent))
   first.write 0 (variableCell (some temporary))
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (writes)
 
 theorem both_saved_payloads_arise_from_source_writes : writes = .ok before := by cbv
 
 private theorem actual_retry : (rewindSaved before saved floor).map Subtype.val = .ok after := by cbv
 private theorem late_floor_retry : (rewindSaved before saved 4).map Subtype.val = .ok staleAfter := by cbv
 
-private def generation : Generations (TermNode (Label sig)) := ⟨⟨cells before.heap,[]⟩,2,{0}⟩
-private def roots : Roots := ⟨[],[],[0]⟩
-private def visibleRoots := protectUndo before roots
+protected def generation : Generations (TermNode (Label sig)) := ⟨⟨cells before.heap,[]⟩,2,{0}⟩
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (generation)
+protected def roots : Roots := ⟨[],[],[0]⟩
+protected def visibleRoots := protectUndo before RuntimeCheckpointCollectionControls.roots
+open Mettapedia.Logic.LP.RuntimeCheckpointCollectionControls (visibleRoots)
 private def retained : Finset Nat := {0,2,3}
 private abbrev edge := graph TermNode.children generation.machine.heap
 
@@ -106,13 +123,13 @@ private theorem reached_endpoints {start slot : Nat} (path : Reach edge start sl
 private theorem history_roots (slot : Nat) :
     visibleRoots.all TermNode.children generation.machine slot ↔ slot = 0 ∨ slot = 2 := by
   have history : undoRoots before = [0,0,2] := rfl
-  simp [visibleRoots,protectUndo,history,roots,Roots.all,Roots.current,CellHeapReachability.trailRoots,
+  simp [visibleRoots,protectUndo,history,RuntimeCheckpointCollectionControls.roots,Roots.all,Roots.current,CellHeapReachability.trailRoots,
     generation,CellHeapTrail.trail]
   tauto
 
 private theorem plain_roots (slot : Nat) :
-    roots.all TermNode.children generation.machine slot ↔ slot = 0 := by
-  simp [roots,Roots.all,Roots.current,CellHeapReachability.trailRoots,generation,CellHeapTrail.trail]
+    RuntimeCheckpointCollectionControls.roots.all TermNode.children generation.machine slot ↔ slot = 0 := by
+  simp [RuntimeCheckpointCollectionControls.roots,Roots.all,Roots.current,CellHeapReachability.trailRoots,generation,CellHeapTrail.trail]
 
 private theorem valid_barrier : generation.valid TermNode.children := by
   intro origin target followed _ _
@@ -152,11 +169,11 @@ private theorem major_keeps_three : (collect .major generation visibleRoots).ret
     · exact ⟨by decide,0,(history_roots 0).mpr (.inl rfl),.step ((graph_exact 0 3).mpr ⟨rfl,rfl⟩) (.refl _)⟩
 
 theorem history_only_target_is_not_a_current_graph_root :
-    2 ∉ (collect .major generation roots).retained ∧ 2 ∈ (collect .major generation visibleRoots).retained := by
+    2 ∉ (collect .major generation RuntimeCheckpointCollectionControls.roots).retained ∧ 2 ∈ (collect .major generation visibleRoots).retained := by
   constructor
   · intro kept
-    change 2 ∈ Mode.retained .major generation roots at kept
-    obtain ⟨_,start,root,path⟩ := (Mode.retained_iff .major generation roots 2).mp kept
+    change 2 ∈ Mode.retained .major generation RuntimeCheckpointCollectionControls.roots at kept
+    obtain ⟨_,start,root,path⟩ := (Mode.retained_iff .major generation RuntimeCheckpointCollectionControls.roots 2).mp kept
     obtain rfl := (plain_roots start).mp root
     rcases reached_endpoints path with impossible | ⟨_,impossible⟩ <;> cases impossible
   · rw [major_keeps_three]
@@ -182,7 +199,7 @@ theorem major_then_retry_keeps_only_the_moved_persistent_prefix :
     (rewindSaved moved (packMemory next.retained saved) (rank next.retained floor)).map Subtype.val = .ok recovered ∧
       recovered.heap.size = 2 ∧ recovered.heap[0]? = some (variableCell none) ∧
       recovered.heap[1]? = some (.const 22) ∧ recovered.heap[2]? = none ∧ recovered.trail.size = 0 := by
-  have physical := (rewind_after_collection .major before saved after floor generation roots
+  have physical := (rewind_after_collection .major before saved after floor generation RuntimeCheckpointCollectionControls.roots
     rfl valid_barrier valid_references valid_history actual_retry).2
   change (rewindSaved (packMemory (collect .major generation visibleRoots).retained before)
     (packMemory (collect .major generation visibleRoots).retained saved)
@@ -213,7 +230,7 @@ theorem using_the_unmoved_floor_keeps_the_temporary :
   dsimp only
   rw [major_keeps_three]
   refine ⟨packMemory retained staleAfter,?_,?_⟩
-  · have physical := (rewind_after_collection .major before saved staleAfter 4 generation roots
+  · have physical := (rewind_after_collection .major before saved staleAfter 4 generation RuntimeCheckpointCollectionControls.roots
       rfl valid_barrier valid_references valid_history late_floor_retry).2
     change (rewindSaved (packMemory (collect .major generation visibleRoots).retained before)
       (packMemory (collect .major generation visibleRoots).retained saved)

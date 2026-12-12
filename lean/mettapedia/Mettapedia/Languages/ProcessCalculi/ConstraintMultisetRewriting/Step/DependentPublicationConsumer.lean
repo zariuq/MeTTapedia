@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentStateGroupoid
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCoherenceModal
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOfferedCounts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentStateGroupoid
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCoherenceModal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOfferedCounts
 
 /-!
 # Typed publication continuations of native rearranged helper executions
@@ -10,6 +12,9 @@ isomorphism of output values. Its retained endpoint map transports a complete
 typed-publication continuation and its refinement. The same map licenses
 invariant modal observations and exact counts of origin-indexed offers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

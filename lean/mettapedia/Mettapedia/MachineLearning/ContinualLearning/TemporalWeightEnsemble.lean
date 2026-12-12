@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.StochasticSemanticMemory
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.StochasticSemanticMemory
 
 /-!
 # Temporal weight ensembles
@@ -23,6 +25,8 @@ those empirical claims follow merely from these identities.  In particular,
 the linear-readout theorem is an exact scope condition, not an approximation
 theorem for a nonlinear neural network.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

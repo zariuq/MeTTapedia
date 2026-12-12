@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPrediction.ChainRule
-import Mettapedia.UniversalAI.UniversalPrediction.Distances
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.ChainRule
+public import Mettapedia.UniversalAI.UniversalPrediction.Distances
 
 /-!
 # Convergence of ξ to μ (Hutter 2005, Theorem 3.19)
@@ -15,6 +17,8 @@ The key results are:
 
 This implies convergence: ξ(·|x₁:ₖ) → μ(·|x₁:ₖ) as k → ∞ in squared distance.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,19 @@
-import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
-import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+module
+
+public import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+import all Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+public import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaFixedHeadSafety
+import all Mettapedia.Languages.Metamath.MM2SourceActionExecution
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Mathlib.Data.List.Dedup
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Finset.Defs
+public section
 
 /-!
 # Source-object lookup for the MM2 Metamath verifier
@@ -186,6 +200,21 @@ def objectInventoryRows (owner : Atom)
     (entries : List ObjectOccurrence) : List Atom :=
   objectInventoryRowsFrom owner objectRootKey entries
 
+/-- The empty inventory of a ground owner consists of ground rows. -/
+theorem objectInventoryRows_nil_all_ground {owner : Atom}
+    (ground : isGroundAtom owner = true) :
+    (objectInventoryRows owner []).all isGroundAtom = true := by
+  simp [objectInventoryRows, objectInventoryRowsFrom, objectFrontierAtom, objectRootKey,
+    isGroundAtom, isGroundAtom.isGroundList, ground]
+
+/-- The empty inventory of an owner that passes the executable-schema check
+passes it as well, for any schema inventory. -/
+theorem objectInventoryRows_nil_all_schemaSafe (schemas : List RawExecFact) {owner : Atom}
+    (safe : executableSchemaTemplateSafe schemas owner = true) :
+    (objectInventoryRows owner []).all (executableSchemaTemplateSafe schemas) = true := by
+  simp [objectInventoryRows, objectInventoryRowsFrom, objectFrontierAtom, objectRootKey,
+    executableSchemaTemplateSafe, executableSchemaTemplatesSafe, safe]
+
 def decodeObjectLinkAtom (owner expectedPrevious : Atom) :
     Atom -> Option (Atom × ObjectOccurrence)
   | .expression
@@ -229,7 +258,10 @@ def decodeObjectInventoryRows (owner : Atom)
       | cons next rest =>
           simp [decodeObjectInventoryRowsFrom, objectInventoryRowsFrom,
             decodeObjectLinkAtom, objectLinkAtom]
-          exact induction (locatedNameAtom entry.occurrence)
+          have ih := induction (locatedNameAtom entry.occurrence)
+          simp only [objectInventoryRowsFrom, objectLinkAtom] at ih
+          rw [ih]
+          rfl
 
 @[simp] theorem decodeObjectInventoryRows_objectInventoryRows
     (owner : Atom) (entries : List ObjectOccurrence) :
@@ -846,6 +878,16 @@ theorem extract_objectLookupReloadRule_exact :
 def objectLookupStaticRows : List Atom :=
   objectLookupScanCaptureRows ++ lookupScanRules.map objectLookupRuleRow
 
+/-- No object-lookup static row is a normal body cursor. -/
+theorem objectLookupStaticRows_no_normal_body_carrier :
+    objectLookupStaticRows.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No object-lookup static row contains a variable-headed expression. -/
+theorem objectLookupStaticRows_fixedExpressionHeads :
+    objectLookupStaticRows.all fixedExpressionHeads = true := by
+  decide +kernel
+
 @[simp] theorem objectLookupRuleRow_not_proofNeutral (rule : Atom) :
     isProofNeutralInitialAtom (objectLookupRuleRow rule) = false := by
   exact verifier_owned_internal_prefix_not_proofNeutral
@@ -889,27 +931,27 @@ def lookupMissingAtom (owner request : Atom) (candidate : LocatedName) : Atom :=
 private def canarySpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "lookup.mm", start, stop }
 
-private def existingOccurrence : ObjectOccurrence :=
+def existingOccurrence : ObjectOccurrence :=
   { kind := .constant
     occurrence := { span := canarySpan 0 3, name := "wff" } }
 
-private def sameNameCandidate : LocatedName :=
+def sameNameCandidate : LocatedName :=
   { span := canarySpan 10 13, name := "wff" }
 
-private def absentCandidate : LocatedName :=
+def absentCandidate : LocatedName :=
   { span := canarySpan 20 21, name := "x" }
 
-private def canaryOwner : Atom := .symbol "source-owner"
-private def canaryRequest : Atom := .symbol "declaration-request"
-private def canaryNext : Atom := locatedNameAtom existingOccurrence.occurrence
+def canaryOwner : Atom := .symbol "source-owner"
+def canaryRequest : Atom := .symbol "declaration-request"
+def canaryNext : Atom := locatedNameAtom existingOccurrence.occurrence
 
-private def hitCanaryAtoms : List Atom :=
+def hitCanaryAtoms : List Atom :=
   [lookupHitRule,
    lookupAtom canaryOwner canaryRequest sameNameCandidate objectRootKey
      canaryNext,
    objectLinkAtom canaryOwner objectRootKey canaryNext existingOccurrence]
 
-private def hitCanarySpace : Space := hitCanaryAtoms.toFinset
+def hitCanarySpace : Space := hitCanaryAtoms.toFinset
 
 private theorem hitCanaryAtoms_nodup : hitCanaryAtoms.Nodup := by
   decide +kernel
@@ -960,7 +1002,7 @@ private def missingCanaryAtoms : List Atom :=
    lookupAtom canaryOwner canaryRequest absentCandidate canaryNext canaryNext,
    objectFrontierAtom canaryOwner canaryNext]
 
-private def missingCanarySpace : Space := missingCanaryAtoms.toFinset
+def missingCanarySpace : Space := missingCanaryAtoms.toFinset
 
 private theorem missingCanaryAtoms_nodup : missingCanaryAtoms.Nodup := by
   decide +kernel
@@ -1026,9 +1068,9 @@ theorem missingRule_rejects_wrong_frontier :
 
 /-! ## Ground-keyed continuation controls -/
 
-private def canaryLookupKey : Atom := .symbol "lookup-canary-key"
-private def wrongCanaryLookupKey : Atom := .symbol "wrong-lookup-canary-key"
-private def canaryContinuation : Atom := .symbol "lookup-canary-continuation"
+def canaryLookupKey : Atom := .symbol "lookup-canary-key"
+def wrongCanaryLookupKey : Atom := .symbol "wrong-lookup-canary-key"
+def canaryContinuation : Atom := .symbol "lookup-canary-continuation"
 
 private def keyedHitCanaryAtoms : List Atom :=
   [lookupHitContinuationRule,
@@ -1038,7 +1080,7 @@ private def keyedHitCanaryAtoms : List Atom :=
    objectLookupFoundContinuationRow canaryLookupKey .constant
      canaryContinuation]
 
-private def keyedHitCanarySpace : Space := keyedHitCanaryAtoms.toFinset
+def keyedHitCanarySpace : Space := keyedHitCanaryAtoms.toFinset
 
 private theorem keyedHitCanaryAtoms_nodup :
     keyedHitCanaryAtoms.Nodup := by decide +kernel
@@ -1098,7 +1140,7 @@ private def reloadCanaryAtoms : List Atom :=
   [objectLookupReloadRule, objectLookupReloadTriggerAtom canaryOwner] ++
     objectLookupStaticRows
 
-private def reloadCanarySpace : Space := reloadCanaryAtoms.toFinset
+def reloadCanarySpace : Space := reloadCanaryAtoms.toFinset
 
 private theorem reloadCanaryAtoms_nodup : reloadCanaryAtoms.Nodup := by
   decide +kernel
@@ -1179,3 +1221,5 @@ theorem reloadCanary_inhabits_target_native_type :
 #print axioms reloadCanary_inhabits_target_native_type
 
 end Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+
+end

@@ -1,6 +1,11 @@
-import Mettapedia.Computability.BinaryListAppend
-import Mettapedia.Languages.HOLLight.GraphExpansion
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
+module
+
+public import Mettapedia.Computability.BinaryListAppend
+public import Mettapedia.Languages.HOLLight.GraphExpansion
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Physical chronological receipt insertion
@@ -25,6 +30,8 @@ open Mettapedia.Computability Mettapedia.Computability.WordTemplateMachine
 open Mettapedia.OSLF.Binding.WireCodec Mettapedia.OSLF.Binding.WireCodec.Binary
 open Mettapedia.Languages.OpenTheory Mettapedia.Logic.DerivationGraph
 open ProofExecution ProofDataEncoding
+
+open scoped Mettapedia.Tools.IdentityHandoff
 
 abbrev Alphabet := Binary.Alphabet
 
@@ -86,10 +93,7 @@ noncomputable def appendedOutputs (earlier later : List Receipt) (root : Nat) :
     (FramedFieldSelection.machine (Γ := Alphabet) selector) BinaryListAppend.machine
     (Equiv.refl (Option Alphabet)) (inputWire earlier later root)
     (BinaryListAppend.inputWire receiptCodec earlier later)
-    (BinaryListAppend.resultWire receiptCodec (earlier ++ later)) _ _ selected (by
-      change TM2OutputsInTime BinaryListAppend.machine
-        ((BinaryListAppend.inputWire receiptCodec earlier later).map id) _ _
-      simpa only [List.map_id] using appended)
+    (BinaryListAppend.resultWire receiptCodec (earlier ++ later)) _ _ selected (identity_handoff% (appended))
   apply WordEqualityMachine.within joined
   have bound := selected_length earlier later root
   simp only [selector, List.length_cons, List.length_nil]
@@ -118,9 +122,7 @@ noncomputable def rawOutputs (earlier later : List Receipt) (root : Nat) :
     word word _ (by decide) identity
   have joined := StackMachineComposition.outputs appendedMachine BinaryListAppend.stripMachine
     (Equiv.refl Alphabet) (inputWire earlier later root)
-    ((1 : Alphabet) :: word) word _ _ (appendedOutputs earlier later root) (by
-      change TM2OutputsInTime BinaryListAppend.stripMachine ((1 :: word).map id) _ _
-      simpa only [List.map_id, BinaryListAppend.stripMachine] using stripped)
+    ((1 : Alphabet) :: word) word _ _ (appendedOutputs earlier later root) (identity_handoff% (stripped))
   apply WordEqualityMachine.within joined
   have length := joined_length earlier later root
   simp only [List.length_cons]
@@ -179,10 +181,7 @@ noncomputable def outputs (earlier later : List Receipt) (root : Nat) :
   have joined := StackMachineComposition.outputs retainedMachine (Indexed.machine pack)
     (Equiv.refl (Option Alphabet)) (inputWire earlier later root)
     (Indexed.argumentWire (retainedFields earlier later root))
-    (encodeCertificate (earlier ++ later, root)) _ _ retained (by
-      change TM2OutputsInTime (Indexed.machine pack)
-        ((Indexed.argumentWire (retainedFields earlier later root)).map id) _ _
-      simpa only [List.map_id] using packed)
+    (encodeCertificate (earlier ++ later, root)) _ _ retained (identity_handoff% (packed))
   apply WordEqualityMachine.within joined
   have joinedLength := joined_length earlier later root
   have retainedLength : (Indexed.argumentWire (retainedFields earlier later root)).length =

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedApplicationSpines
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedApplicationSpines
 
 /-!
 # Supplying actual guarded variables to dependent products
@@ -9,6 +11,9 @@ and constructs the existing guarded argument spine. Exact source-domain and
 carrier checks may refuse; general converted arguments still use the existing
 SuppliedArguments interface. No method-closure premise is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

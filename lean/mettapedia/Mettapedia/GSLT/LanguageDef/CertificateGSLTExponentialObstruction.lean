@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
 
 /-!
 # A criterion obstructing exponentials in certificate context categories
@@ -14,6 +16,9 @@ The obstruction rules out even objectwise equivalences of hom-types, a
 weaker demand than a natural exponential adjunction.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
@@ -22,7 +27,7 @@ open CategoryTheory
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 
-private def singletonContext (definition : ValidatedCalculusLanguageDef)
+def singletonContext (definition : ValidatedCalculusLanguageDef)
     (goal : Pattern) : ClassifyingContext definition := ⟨[goal]⟩
 
 private theorem empty_source_hom_target_empty
@@ -125,17 +130,17 @@ namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.ExponentialCanary
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 
-private def goal : Pattern := .apply "ExponentialCanary-A" []
+def goal : Pattern := .apply "ExponentialCanary-A" []
 
-private def presentation : CalculusLanguageDef :=
+def presentation : CalculusLanguageDef :=
   CalculusLanguageDef.extend (LanguageDef.empty "no-rules-exponential-canary")
     { judgments := [{ head := "ExponentialCanary-A", arity := 0 }]
       rules := [] }
 
-private theorem presentation_valid : presentation.isValid = true := by
+theorem presentation_valid : presentation.isValid = true := by
   decide +kernel
 
-private def validated : ValidatedCalculusLanguageDef :=
+def validated : ValidatedCalculusLanguageDef :=
   ⟨presentation, presentation_valid⟩
 
 /-- A rule-free calculus has no closed proof of any goal, even though its

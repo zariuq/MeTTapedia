@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeCoverage
-import Mettapedia.Computability.RegularLanguages.RegexPikePrefix
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeCoverage
+public import Mettapedia.Computability.RegularLanguages.RegexPikePrefix
 
 /-!
 # Independent evidence for preferred-root dominance
@@ -9,6 +11,8 @@ The actual driver then retains that root's complete selected snapshot when
 later roots or a provisional later candidate are present. This is a root-list
 priority result, not the full graph-path minimality theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

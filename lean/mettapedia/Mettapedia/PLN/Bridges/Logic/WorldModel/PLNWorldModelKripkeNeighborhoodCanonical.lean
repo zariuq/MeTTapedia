@@ -1,8 +1,10 @@
-import Foundation.Modal.Kripke.Basic
-import Foundation.Modal.Neighborhood.Basic
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodEmbedding
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhoodCompleteness
+module
+
+public import Foundation.Modal.Kripke.Basic
+public import Foundation.Modal.Neighborhood.Basic
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodEmbedding
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhoodCompleteness
 
 /-!
 # Canonical Kripke-to-Neighborhood WM Representation
@@ -12,6 +14,8 @@ neighborhood semantics, proves satisfaction preservation, and exports
 Kripke-to-neighborhood WM consequence corollaries without requiring an explicit
 user-supplied embedding argument.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodCanonical
 

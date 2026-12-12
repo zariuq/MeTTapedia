@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicClauseWorldModel
-import Mettapedia.Logic.MarkovLogicGrounding
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseWorldModel
+public import Mettapedia.Logic.MarkovLogicGrounding
 
 /-!
 # UW-CSE MLN Canary
@@ -41,6 +43,9 @@ Richardson & Domingos (2006), "Markov Logic Networks", Machine Learning 62(1-2).
 UW-CSE benchmark: https://alchemy.cs.washington.edu/data/uw-cse/
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.MarkovLogicUWCSE
 
 open scoped ENNReal BigOperators
@@ -77,14 +82,14 @@ private theorem uwPredArity : ∀ {n : ℕ}, UWPred n → n = 1 ∨ n = 2
   | _, .professor => Or.inl rfl
   | _, .advisedBy => Or.inr rfl
 
-private instance : Fintype (UWPred 1) :=
+instance : Fintype (UWPred 1) :=
   ⟨{.student, .professor}, fun p => by cases p <;> simp⟩
 
-private instance : Fintype (UWPred 2) :=
+instance : Fintype (UWPred 2) :=
   ⟨{.advisedBy}, fun p => by cases p; simp⟩
 
 /-- Ground atoms biject with the sum of unary and binary atoms. -/
-private noncomputable def uwGroundAtomEquiv :
+noncomputable def uwGroundAtomEquiv :
     GroundAtom UWPred UWPerson ≃ (UWPred 1 × UWPerson) ⊕ (UWPred 2 × UWPerson × UWPerson) where
   toFun a :=
     match h : a.n, a.pred with
@@ -103,7 +108,7 @@ private noncomputable def uwGroundAtomEquiv :
   right_inv b := by
     rcases b with ⟨p, d⟩ | ⟨p, d₁, d₂⟩ <;> simp
 
-private noncomputable instance : Fintype (GroundAtom UWPred UWPerson) :=
+noncomputable instance : Fintype (GroundAtom UWPred UWPerson) :=
   Fintype.ofEquiv _ uwGroundAtomEquiv.symm
 
 /-! ## Named ground atoms -/
@@ -112,17 +117,17 @@ section Atoms
 
 open UWPred UWPerson
 
-private def s335 : GroundAtom UWPred UWPerson := ⟨1, .student, fun _ => .p335⟩
-private def s429 : GroundAtom UWPred UWPerson := ⟨1, .student, fun _ => .p429⟩
-private def p335 : GroundAtom UWPred UWPerson := ⟨1, .professor, fun _ => .p335⟩
-private def p429 : GroundAtom UWPred UWPerson := ⟨1, .professor, fun _ => .p429⟩
-private def a33 : GroundAtom UWPred UWPerson :=
+def s335 : GroundAtom UWPred UWPerson := ⟨1, .student, fun _ => .p335⟩
+def s429 : GroundAtom UWPred UWPerson := ⟨1, .student, fun _ => .p429⟩
+def p335 : GroundAtom UWPred UWPerson := ⟨1, .professor, fun _ => .p335⟩
+def p429 : GroundAtom UWPred UWPerson := ⟨1, .professor, fun _ => .p429⟩
+def a33 : GroundAtom UWPred UWPerson :=
   ⟨2, .advisedBy, fun i => if i = 0 then .p335 else .p335⟩
-private def a34 : GroundAtom UWPred UWPerson :=
+def a34 : GroundAtom UWPred UWPerson :=
   ⟨2, .advisedBy, fun i => if i = 0 then .p335 else .p429⟩
-private def a43 : GroundAtom UWPred UWPerson :=
+def a43 : GroundAtom UWPred UWPerson :=
   ⟨2, .advisedBy, fun i => if i = 0 then .p429 else .p335⟩
-private def a44 : GroundAtom UWPred UWPerson :=
+def a44 : GroundAtom UWPred UWPerson :=
   ⟨2, .advisedBy, fun i => if i = 0 then .p429 else .p429⟩
 
 end Atoms

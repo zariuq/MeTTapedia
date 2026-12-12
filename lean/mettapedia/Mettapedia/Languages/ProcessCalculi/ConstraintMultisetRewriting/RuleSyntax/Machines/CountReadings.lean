@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Rows
-import Mettapedia.Logic.Supervaluation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Rows
+public import Mettapedia.Logic.Supervaluation
 
 /-!
 # Two readings of a count's own unknowns
@@ -26,6 +28,9 @@ none of `probe 0`, `probe 1`, `probe 2` there. Under the schematic reading the c
 (`probe_wildcard`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines
@@ -46,7 +51,7 @@ variable {O : Type uO} [DecidableEq O] {rules : List SRule}
 
 section Existential
 
-variable {s : SState O} (g : Firing O E {r | r ∈ rules} s.frame)
+variable {s : SState O} (g : Firing O E (Program.ofList rules) s.frame)
 
 /-- **The count a solution sees**: the present rows it equates with the opened pattern. -/
 noncomputable def seen (p : Tm) (σ : Subst rowSig) : ℕ :=
@@ -227,10 +232,10 @@ theorem probe_unbound (k : ℕ) (x : ℕ) : ¬ Bound (probe k) x := by
 /-- **Under the existential reading `probe k` never fires for `k ≠ 0`**, at every state that reads as the
 rows. -/
 theorem probe_refused {O : Type} [DecidableEq O] {s : SState O} (reads : ReadsBag s (rows : Multiset Expr))
-    {k : ℕ} (nonzero : k ≠ 0) (g : Firing O E {r | r ∈ [probe k]} s.frame) :
+    {k : ℕ} (nonzero : k ≠ 0) (g : Firing O E (Program.ofList [probe k]) s.frame) :
     ¬ (schematicStep O [probe k]).Admits (s := s) g := by
   obtain ⟨labels, readsRows, -⟩ := reads
-  have isProbe : g.rule = probe k := List.mem_singleton.mp g.member
+  have isProbe : g.rule = probe k := List.mem_singleton.mp (Program.mem_ofList.mp g.member)
   have inChecks : Check.count (tupleP 7 [.var 0]) k ∈ g.rule.body.checks := by
     rw [isProbe]
     exact List.mem_singleton_self _

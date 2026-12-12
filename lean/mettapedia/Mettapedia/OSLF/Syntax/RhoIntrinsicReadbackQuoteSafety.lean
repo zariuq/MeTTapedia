@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalEquivalence
 
 /-!
 # Quotation-safety readout and exact class admission
@@ -9,6 +11,9 @@ exactly when its earned canonical encoding passes the authored binder check.
 This is an equation-compatible admission criterion, rather than a test on an
 arbitrarily selected surface spelling.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

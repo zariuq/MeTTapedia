@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ProgressObservation
+module
+
+public import Mettapedia.Machines.ProgressObservation
 
 /-!
 # Canonical compression of administrative event prefixes
@@ -8,6 +10,8 @@ execution. The search follows that execution alone: it enumerates neither the
 event fibre nor alternative futures. Its certificate proves that every skipped
 event was erased. Repeated searches retain every observed event, in order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

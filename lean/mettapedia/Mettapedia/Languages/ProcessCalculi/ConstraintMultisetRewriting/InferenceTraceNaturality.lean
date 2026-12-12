@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceExtensionReindexing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadOnlyContextNaturality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceExtensionReindexing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadOnlyContextNaturality
 
 /-!
 # Whole selected traces are conjugate under physical board reindexing
@@ -10,6 +12,9 @@ only premise addresses. The terminal reindexing is the actual identity of
 physical occurrences in the two projected final boards, not an arbitrary
 comparison arrow supplied as an assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

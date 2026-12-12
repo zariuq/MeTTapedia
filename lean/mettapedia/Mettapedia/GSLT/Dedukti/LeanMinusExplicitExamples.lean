@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusExplicit
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusExplicit
 
 /-!
 # Examples in the theory with explicit level substitution
@@ -20,6 +22,9 @@ content.
 * **The positive example** of `LeanMinusExamples`: `fun (A : Prop) (a : A) => a`
   has the translation of `∀ A : Prop, A → A` (`identity_typed_explicit`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

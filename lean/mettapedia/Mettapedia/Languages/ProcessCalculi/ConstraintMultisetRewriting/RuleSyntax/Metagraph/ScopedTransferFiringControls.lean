@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUseControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUseControls
 
 /-! # One root, a read and a take beneath different binders
 The two equal lambda bodies are selected at different paths of one live
 atom. Decode the two typed contexts, run the actual two-port firing, and
 publish the swapped body on the left while the right body remains intact.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring.Tests
 open Mettapedia.OSLF.Binding
 open ContextualBinding.Controls
@@ -16,20 +21,20 @@ open RuleDomains.ClosedValues (ground)
 local instance : DecidableEq base.Srt := inferInstanceAs (DecidableEq Unit)
 local instance : DecidableEq extended.Srt := inferInstanceAs (DecidableEq Unit)
 
-private def pack : CommonABT.Head extended → Presentation.Payloads.Head
+def pack : CommonABT.Head extended → Presentation.Payloads.Head
   | ⟨(),.inl .pair⟩ => .symbol 0
   | ⟨(),.inl .lam⟩ => .symbol 1
   | ⟨(),.inl .constant⟩ => .symbol 2
   | ⟨(),.inr (.mk (n,m))⟩ => .hole (Nat.pair n m)
 
-private def unpack : Presentation.Payloads.Head → Option (CommonABT.Head extended)
+def unpack : Presentation.Payloads.Head → Option (CommonABT.Head extended)
   | .symbol 0 => some ⟨(),.inl .pair⟩
   | .symbol 1 => some ⟨(),.inl .lam⟩
   | .symbol 2 => some ⟨(),.inl .constant⟩
   | .hole k => some ⟨(),.inr (.mk (Nat.unpair k))⟩
   | _ => none
 
-private theorem roundtrip : ∀ h : CommonABT.Head extended, unpack (pack h) = some h
+theorem roundtrip : ∀ h : CommonABT.Head extended, unpack (pack h) = some h
   | ⟨(),.inl .pair⟩ => rfl
   | ⟨(),.inl .lam⟩ => rfl
   | ⟨(),.inl .constant⟩ => rfl

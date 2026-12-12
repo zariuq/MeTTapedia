@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.BinaryRecordCodec
-import Mettapedia.GSLT.LanguageDef.NativeWord64
+module
+
+public import Mettapedia.GSLT.Parsing.BinaryRecordCodec
+public import Mettapedia.GSLT.LanguageDef.NativeWord64
 
 /-!
 The unsigned native little-endian payload loop and its arithmetic meaning.
@@ -9,6 +11,8 @@ arbitrary accumulator whose lower byte positions are already populated.
 Native word decoding admits at most eight payload bytes, making every shift
 defined and the result exactly representable without modular truncation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

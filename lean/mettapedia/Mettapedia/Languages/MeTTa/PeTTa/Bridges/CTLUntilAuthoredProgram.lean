@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedRound
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedCleanup
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedSeed
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedLoop
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedRound
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedSeed
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedLoop
 
 /-! Syntactic admission facts for the existing authored five-clause EU
 program. These are declaration and argument-mode checks, not a premise
 asserting what the source body computes. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

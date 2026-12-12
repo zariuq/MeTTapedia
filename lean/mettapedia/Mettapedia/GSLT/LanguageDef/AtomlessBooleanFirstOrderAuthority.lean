@@ -1,5 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.AtomlessBooleanQuantifierElimination
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.AtomlessBooleanQuantifierElimination
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+
+import all Mettapedia.GSLT.LanguageDef.AtomlessBooleanQuantifierElimination
+import all Mettapedia.GSLT.LanguageDef.SemanticEvidence
+import all Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderDecision
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTClone
+import all Mettapedia.GSLT.LanguageDef.IndexedCheckerOperational
+import all Mettapedia.Logic.Consequence.PiInstitution
+import all Mettapedia.OSLF.NativeTypes.Certificates.Coding
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTStoneGunkSemanticAuthority
+import all Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentitySemanticBasis
+import all Mathlib.Topology.Sets.Closeds
+@[expose] public section
 
 /-!
 # An atomless Boolean first-order checker authority
@@ -146,3 +160,5 @@ end Canary
 #print axioms Canary.properPart_elimination_preserves_coldMeaning
 
 end Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderAuthority
+
+end

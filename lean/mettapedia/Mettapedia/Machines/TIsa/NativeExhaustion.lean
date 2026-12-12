@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.NativeFailureRefinement
+module
+
+public import Mettapedia.Machines.TIsa.NativeFailureRefinement
 
 /-!
 # Fuel exhaustion reaches the checked native outcome handler
@@ -18,6 +20,9 @@ This theorem ends at the public epilogue. Stack restoration, complete program
 source/ABI refinement, OS placement and actual hosting admission remain separate
 obligations. It introduces no new instruction semantics or runtime layer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -263,7 +268,7 @@ theorem any_run_refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
   simpa only [same] using correct
 
 namespace Controls
-private noncomputable def image : Image := ImportedImages.images[0]'(by rw [ImportedImages.image_count]; decide)
+noncomputable def image : Image := ImportedImages.images[0]'(by rw [ImportedImages.image_count]; decide)
 private noncomputable def fuelSpan : Span :=
   (image.spans.filter (fun span => span.kind == "FUEL_STEP"))[3]'(by decide)
 private def emptyPatch : Patch := ⟨0, 0, 0, 0, 0#8, false, 0, false⟩
@@ -272,19 +277,19 @@ private noncomputable def handlerSpan : Span :=
   (image.spans.find? (fun span => span.kind == "EXHAUSTED_HANDLER")).getD ⟨0, 0, ""⟩
 private noncomputable def handlerPatch : Patch := (NativeFailureProfile.exitPatch? image handlerSpan).getD emptyPatch
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
-private noncomputable def codeCells : List (Nat × Byte) :=
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+noncomputable def codeCells : List (Nat × Byte) :=
   (List.range image.size).map (fun index => (4096 + index, (image.view.read index).getD 0))
-private def wordCells (offset : Nat) (value : Word) : List (Nat × Byte) :=
+def wordCells (offset : Nat) (value : Word) : List (Nat × Byte) :=
   (List.range 8).map (fun index => (1048576 + offset + index, value.extractLsb' (8 * index) 8))
-private def frameCells : List (Nat × Byte) :=
+def frameCells : List (Nat × Byte) :=
   wordCells 144 (99#64) ++ wordCells 152 (77#64) ++ wordCells 160 (3#64) ++ wordCells 168 (3#64) ++ [(1048752, 42#8)]
-private noncomputable def cells : List (Nat × Byte) := codeCells ++ frameCells
+noncomputable def cells : List (Nat × Byte) := codeCells ++ frameCells
 
 private theorem frame_cell_bound (key : Nat) (present : key ∈ frameCells.map Prod.fst) : 1048576 ≤ key := by
   simp only [frameCells, wordCells, List.map_append, List.map_map, Function.comp_def, List.mem_append,
@@ -316,7 +321,7 @@ private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1)
     exact ⟨codeUnique, frameUnique, separated⟩
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using unique
 
-private noncomputable def before : State :=
+noncomputable def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

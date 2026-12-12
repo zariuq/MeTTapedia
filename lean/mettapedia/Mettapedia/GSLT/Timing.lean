@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Timing.ClockModels
-import Mettapedia.GSLT.Timing.WinnerRuleClocks
-import Mettapedia.GSLT.Timing.TimedLeases
-import Mettapedia.GSLT.Timing.TimedAwait
-import Mettapedia.GSLT.Timing.TimeoutUnknown
-import Mettapedia.GSLT.Timing.IdleWaitCost
+module
+
+public import Mettapedia.GSLT.Timing.ClockModels
+public import Mettapedia.GSLT.Timing.WinnerRuleClocks
+public import Mettapedia.GSLT.Timing.TimedLeases
+public import Mettapedia.GSLT.Timing.TimedAwait
+public import Mettapedia.GSLT.Timing.TimeoutUnknown
+public import Mettapedia.GSLT.Timing.IdleWaitCost
 
 /-!
 # Time: clock models and what each mechanism needs from them
@@ -28,3 +30,5 @@ messages take time. A timing model is a set of such timings.
   registrations a commit hits, memory bounded by the parked registrations, one event per armed
   deadline; polling, lazy withdrawal and ticks as messages are the controls.
 -/
+
+@[expose] public section

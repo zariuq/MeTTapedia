@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.OrientationCongruence
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrientationCongruence
 
 /-!
 # The action commutes with communication
@@ -25,6 +27,8 @@ instantiation of `δ` (`instDatumWalk_normal`, which needs the occurrences to av
 the acted side by reflection through the normal form, `frameAll_reflect`), and instantiates `δ`
 (`datum_equivariant`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

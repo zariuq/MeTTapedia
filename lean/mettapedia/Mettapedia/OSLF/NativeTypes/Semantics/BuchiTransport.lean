@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
-import Mettapedia.Logic.ModalMuCalculusBuchi
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
+public import Mettapedia.Logic.ModalMuCalculusBuchi
 
 /-!
 # Büchi path transport through covered observations
@@ -9,6 +11,9 @@ successor at each step. Accepting observations are pulled back along the
 state map. Neither carrier needs to be finite, and no predecessor-coverage
 or preservation of event multiplicities is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

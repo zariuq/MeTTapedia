@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
 
 /-!
 # Rewrite certificates from a local vocabulary
@@ -7,6 +9,9 @@ A caller can check a rule against a smaller declaration inventory. A proof
 that the inventory belongs to the language and that its schema names are
 fresh turns the local check into the existing structural certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

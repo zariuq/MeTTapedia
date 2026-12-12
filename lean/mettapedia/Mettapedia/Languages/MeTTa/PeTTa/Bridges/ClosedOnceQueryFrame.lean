@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # First-witness queries in retained source frames
@@ -9,6 +11,9 @@ root invocation. A fresh result extends any satisfiable inherited equations.
 The source name allocator supplies the separate location slot. Older scopes,
 answer occurrences and alternatives are retained by the existing scheduler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

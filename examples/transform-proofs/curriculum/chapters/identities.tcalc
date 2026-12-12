@@ -1,0 +1,7 @@
+(symbol zero N) (symbol s N N) (symbol true Bit) (symbol false Bit)
+(symbol falsehood Prop)
+(symbol sameBit Prop Bit Bit) (symbol sameN Prop N N)
+(free zero s true false)
+(family sameBit sameN)
+(ctor bit-refl () (sameBit ?x ?x))
+(ctor nat-refl () (sameN ?n ?n))

@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
-import Mettapedia.Logic.MarkovLogicTrustTriangleExample
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
+public import Mettapedia.Logic.MarkovLogicTrustTriangleExample
 
 /-!
 # Concrete Example: Proof-Backed Meta-Goal Shell Preservation
@@ -23,6 +25,9 @@ This is deliberately small.  The point is to exercise the bridge honestly,
 not to overfit a larger self-modifying agent before the surrounding
 Gödel-machine layer is complete.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
 

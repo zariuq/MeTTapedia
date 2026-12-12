@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Tokens
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Tokens
 
 /-!
 # The ambient space with a run as a region: two presentations and one family of evaluators
@@ -42,6 +44,9 @@ Every member respects the static equivalence of both presentations
 each presentation with each guard is a family of presented candidates indexed
 by the ambient space (`containedMember`, `scopedMember`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

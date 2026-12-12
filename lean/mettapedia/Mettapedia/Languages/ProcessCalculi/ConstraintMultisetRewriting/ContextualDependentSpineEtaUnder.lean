@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEta
 
 /-!
 # Elimination spines at a flexible base, under abstractions
@@ -14,6 +16,9 @@ every substitution that fixes the locals, the reading is exact (`elimAnyUnder_ex
 is kept (R107's `elimLocal_subst`) and the reader is exact at the instantiated type, whatever it is. The pieces are typed
 (`elimAnyUnder_typed`) and weigh at least two less than the two sides (`elimAnyUnder_weight`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,6 +117,37 @@ theorem locals_lift {n m : Nat} (σ : Sub Head n m) (D : Tm Head n) (locals : Li
   funext t
   exact subst_liftSub_wk σ t
 
+include facts in
+/-- The pieces read at a substitution are typed. -/
+theorem elimAnyUnder_exact_subst.elimAnyUnder_typed_subst : ∀ {n : Nat} (locals : List (Tm Head n)) (annotation left right : Tm Head n)
+    {pieces : List (Piece Head n)}, elimAnyUnder locals annotation left right = some pieces →
+    ∀ {m : Nat} (σ : Sub Head n m) {Γ : Ctx Head m}, Fixes σ locals.length → locals.length ≤ m →
+      CtxFormed S.R Γ → LocalTypes Γ (locals.map (Presentation.subst σ)) →
+      TypedEquality.Typed S.R Γ (Presentation.subst σ left) (Presentation.subst σ annotation) →
+      TypedEquality.Typed S.R Γ (Presentation.subst σ right) (Presentation.subst σ annotation) →
+      ∀ piece ∈ pieces, (piece.subst σ).Typed S.R Γ := by
+  intro n locals annotation left right pieces found m σ Γ fixes bound formed types tl tr
+  rcases elimAnyUnder_cases found with ⟨D, T, l, r, inner, rfl, rfl, rfl, computed, rfl⟩ | base
+  · change TypedEquality.Typed S.R Γ (.lam (Presentation.subst (liftSub σ) l))
+      (.pi (Presentation.subst σ D) (Presentation.subst (liftSub σ) T)) at tl
+    change TypedEquality.Typed S.R Γ (.lam (Presentation.subst (liftSub σ) r))
+      (.pi (Presentation.subst σ D) (Presentation.subst (liftSub σ) T)) at tr
+    obtain ⟨⟨u, hu, tD⟩, _⟩ := IsType.pi_parts (Typed.isType tl formed)
+    have isD : IsType S.R Γ (Presentation.subst σ D) := ⟨u, hu, tD⟩
+    have typesD := types.under (Presentation.subst σ D)
+    rw [← locals_lift] at typesD
+    have below := elimAnyUnder_exact_subst.elimAnyUnder_typed_subst _ T l r computed (liftSub σ) (by simpa using fixes.lift)
+      (by simp; omega) (formed.snoc isD) typesD (Typed.lam_inv facts tl formed) (Typed.lam_inv facts tr formed)
+    intro piece member
+    obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
+    rw [Piece.subst_under]
+    exact Piece.typed_under formed isD (below original inside)
+  · obtain ⟨_, TL, TR, read⟩ := elimAnyBase_spec base
+    have moved := elimLocal_subst σ fixes bound left right read
+    intro piece member
+    exact elimParts_pieces_typed facts formed (elimLocal_parts types _ _ moved) tl tr _
+      (List.mem_map.mpr ⟨piece, member, rfl⟩)
+
 include facts roots heads algebra rigid complete in
 /-- **The reading is exact at every substitution that fixes the locals**, whatever the instantiated base becomes. -/
 theorem elimAnyUnder_exact_subst : ∀ {n : Nat} (locals : List (Tm Head n)) (annotation left right : Tm Head n)
@@ -122,7 +158,7 @@ theorem elimAnyUnder_exact_subst : ∀ {n : Nat} (locals : List (Tm Head n)) (an
       TypedEquality.Typed S.R Γ (Presentation.subst σ right) (Presentation.subst σ annotation) →
       (Equal S.R Γ (Presentation.subst σ left) (Presentation.subst σ right) (Presentation.subst σ annotation) ↔
         ∀ piece ∈ pieces, (piece.subst σ).Holds S.R Γ) := by
-  intro locals annotation left right pieces found m σ Γ fixes bound formed types tl tr
+  intro n locals annotation left right pieces found m σ Γ fixes bound formed types tl tr
   rcases elimAnyUnder_cases found with ⟨D, T, l, r, inner, rfl, rfl, rfl, computed, rfl⟩ | base
   · change TypedEquality.Typed S.R Γ (.lam (Presentation.subst (liftSub σ) l))
       (.pi (Presentation.subst σ D) (Presentation.subst (liftSub σ) T)) at tl
@@ -139,7 +175,7 @@ theorem elimAnyUnder_exact_subst : ∀ {n : Nat} (locals : List (Tm Head n)) (an
       (by simp; omega) formedD typesD tl' tr'
     have typed : ∀ piece ∈ inner, (piece.subst (liftSub σ)).Typed S.R (.snoc Γ (Presentation.subst σ D)) := by
       intro piece member
-      have pieceTyped := elimAnyUnder_typed_subst _ T l r computed (liftSub σ) (by simpa using fixes.lift)
+      have pieceTyped := elimAnyUnder_exact_subst.elimAnyUnder_typed_subst facts _ T l r computed (liftSub σ) (by simpa using fixes.lift)
         (by simp; omega) formedD typesD tl' tr'
       exact pieceTyped piece member
     change Equal S.R Γ (.lam (Presentation.subst (liftSub σ) l)) (.lam (Presentation.subst (liftSub σ) r))
@@ -152,36 +188,6 @@ theorem elimAnyUnder_exact_subst : ∀ {n : Nat} (locals : List (Tm Head n)) (an
     have moved := elimLocal_subst σ fixes bound left right read
     exact (elim_exact_any facts roots heads algebra rigid complete formed (elimLocal_parts types _ _ moved) tl
       tr).trans List.forall_mem_map
-where
-  /-- The pieces read at a substitution are typed. -/
-  elimAnyUnder_typed_subst : ∀ {n : Nat} (locals : List (Tm Head n)) (annotation left right : Tm Head n)
-      {pieces : List (Piece Head n)}, elimAnyUnder locals annotation left right = some pieces →
-      ∀ {m : Nat} (σ : Sub Head n m) {Γ : Ctx Head m}, Fixes σ locals.length → locals.length ≤ m →
-        CtxFormed S.R Γ → LocalTypes Γ (locals.map (Presentation.subst σ)) →
-        TypedEquality.Typed S.R Γ (Presentation.subst σ left) (Presentation.subst σ annotation) →
-        TypedEquality.Typed S.R Γ (Presentation.subst σ right) (Presentation.subst σ annotation) →
-        ∀ piece ∈ pieces, (piece.subst σ).Typed S.R Γ := by
-    intro n locals annotation left right pieces found m σ Γ fixes bound formed types tl tr
-    rcases elimAnyUnder_cases found with ⟨D, T, l, r, inner, rfl, rfl, rfl, computed, rfl⟩ | base
-    · change TypedEquality.Typed S.R Γ (.lam (Presentation.subst (liftSub σ) l))
-        (.pi (Presentation.subst σ D) (Presentation.subst (liftSub σ) T)) at tl
-      change TypedEquality.Typed S.R Γ (.lam (Presentation.subst (liftSub σ) r))
-        (.pi (Presentation.subst σ D) (Presentation.subst (liftSub σ) T)) at tr
-      obtain ⟨⟨u, hu, tD⟩, _⟩ := IsType.pi_parts (Typed.isType tl formed)
-      have isD : IsType S.R Γ (Presentation.subst σ D) := ⟨u, hu, tD⟩
-      have typesD := types.under (Presentation.subst σ D)
-      rw [← locals_lift] at typesD
-      have below := elimAnyUnder_typed_subst _ T l r computed (liftSub σ) (by simpa using fixes.lift)
-        (by simp; omega) (formed.snoc isD) typesD (Typed.lam_inv facts tl formed) (Typed.lam_inv facts tr formed)
-      intro piece member
-      obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
-      rw [Piece.subst_under]
-      exact Piece.typed_under formed isD (below original inside)
-    · obtain ⟨_, TL, TR, read⟩ := elimAnyBase_spec base
-      have moved := elimLocal_subst σ fixes bound left right read
-      intro piece member
-      exact elimParts_pieces_typed facts formed (elimLocal_parts types _ _ moved) tl tr _
-        (List.mem_map.mpr ⟨piece, member, rfl⟩)
 
 include facts in
 /-- **The pieces of elimination spines at a base shape are typed.** -/

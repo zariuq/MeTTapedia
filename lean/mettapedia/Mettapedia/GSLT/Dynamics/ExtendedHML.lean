@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.ContextHML
-import Mettapedia.GSLT.Logic.WeightedAdequacy
-import Mettapedia.GSLT.Dynamics.WeightCost
-import Mettapedia.GSLT.Causality.Trace
+module
+
+public import Mettapedia.GSLT.Logic.ContextHML
+public import Mettapedia.GSLT.Logic.WeightedAdequacy
+public import Mettapedia.GSLT.Dynamics.WeightCost
+public import Mettapedia.GSLT.Causality.Trace
 
 /-!
 # Extended HML with Weights and Resources
@@ -32,6 +34,8 @@ Part I, §8.
 - van Glabbeek, "The Linear Time–Branching Time Spectrum"
 - Hennessy & Milner, "Algebraic Laws for Nondeterminism and Concurrency"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 

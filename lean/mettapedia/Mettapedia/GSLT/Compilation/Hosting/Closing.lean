@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Labels
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Closing
-import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Labels
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Closing
+public import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
 
 /-!
 # Closing the names of a store
@@ -18,6 +20,9 @@ inner names first (`closeNamesAt_append`), and closing keeps types, objects and 
 order (`closeNamesAt_perm`), and a name closed outside them, such as a root, keeps its variable
 (`closeNamesAt_outer_perm`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

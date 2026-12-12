@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalPredicateImplicationMaps
-import Mettapedia.CategoryTheory.InternalPredicateFunctionObjectMaps
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateImplicationMaps
+public import Mettapedia.CategoryTheory.InternalPredicateFunctionObjectMaps
 
 /-!
 # Implication on complete supplied predicate functions
@@ -9,6 +11,8 @@ parameter together. Implication commutes with that complete reading and
 with parameter substitution. The comparison uses two independently
 supplied function sections.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

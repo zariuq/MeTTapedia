@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.TreeValueCorrespondence
-import Mettapedia.Languages.OCaml.ExpressionDecoding
+module
+
+public import Mettapedia.Languages.OCaml.TreeValueCorrespondence
+public import Mettapedia.Languages.OCaml.ExpressionDecoding
 
 /-! A fixed indexed value has at most one related tree value. Physical code
 addresses may differ between related implementations, but reading one fixed
 address recovers a unique body, group and captured environment. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

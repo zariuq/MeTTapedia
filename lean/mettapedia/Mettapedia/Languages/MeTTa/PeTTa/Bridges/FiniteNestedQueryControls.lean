@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQuerySource
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQuerySource
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! Matching writes preserve a finite domain without preserving old query
 answers. Current-state nested reads and data-only refusal are explicit. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

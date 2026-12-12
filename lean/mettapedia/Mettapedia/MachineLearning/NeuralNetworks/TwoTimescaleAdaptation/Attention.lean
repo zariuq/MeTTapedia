@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
+public import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
 # Concrete attention instances and the softmax boundary
@@ -15,6 +17,8 @@ changes the shared normalizer, so its readout is a normalized mixture rather
 than a sum.  A two-token counterexample and a general two-context error bound
 make that failure explicit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

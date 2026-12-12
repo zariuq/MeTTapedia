@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexObservedInterpretations
-import Mettapedia.OSLF.Syntax.RhoSourceLexEventInterpretations
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexObservedInterpretations
+public import Mettapedia.OSLF.Syntax.RhoSourceLexEventInterpretations
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
 
 /-!
 # Observed source rho interpretation
@@ -10,6 +12,9 @@ raw substitution contexts. Its reduction predicate is the image of the
 endpoint map. The relative finite-limit comparison transports the same
 event object and chosen predicate back to authored contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

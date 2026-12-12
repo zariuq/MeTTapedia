@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.Logic.GovernanceReasoning.PeTTaRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.Logic.GovernanceReasoning.PeTTaRefinement
 
 /-!
 # HE MeTTa ↔ Governance DTS Bridge Correctness
@@ -13,6 +15,9 @@ spec (EvalSpec.lean) is fully stable. Governance DTS conformance through
 the PeTTa path (`PeTTaRefinement.lean`, `HERefinement.lean`) is already
 proven and is the primary conformance channel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.HECanonicalConformance
 

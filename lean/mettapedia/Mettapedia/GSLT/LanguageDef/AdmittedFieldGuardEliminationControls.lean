@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerGuardElimination
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerProofControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerGuardElimination
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerProofControls
 
 /-!
 # Guard recovery at the admitted Vector source telescope
@@ -8,6 +10,9 @@ Closed and open source arguments exercise both retained data-field guards.
 A false guard cannot yield a closed admitted field proof. Child conditions
 are not weakened or used as substitute data-field evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

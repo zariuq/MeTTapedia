@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mettapedia.Languages.GF.GFWMConnections
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+module
+
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mettapedia.Languages.GF.GFWMConnections
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
 
 /-!
 # GF → WM Obligation Adapter (Pure-Interface Aligned)
@@ -18,6 +20,9 @@ It provides:
    a faithful direction (always) and non-fullness witness under
    evidence-collapse assumptions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFWMObligationAdapter
 

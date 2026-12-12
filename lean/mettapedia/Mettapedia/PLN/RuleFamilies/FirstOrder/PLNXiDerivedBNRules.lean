@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesNetFastRules
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.WorldModel.WorldModelITV
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesNetFastRules
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.WorldModel.WorldModelITV
 
 /-!
 # PLN Xi Derived BN Rules (No-Sly Admissibility)
@@ -40,6 +42,9 @@ All building blocks are fully proved (0 sorry):
 
 0 sorry. All theorems fully proved.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
 
@@ -942,8 +947,8 @@ instance (v : Three) : Nonempty (forkBN.stateSpace v) :=
   inferInstanceAs (Nonempty Bool)
 
 -- Abbreviations for fork event sets (matching PLNBayesNetFastRules)
-private noncomputable abbrev fA' := eventEq (bn := forkBN) Three.A true
-private noncomputable abbrev fB' := eventEq (bn := forkBN) Three.B true
+noncomputable abbrev fA' := eventEq (bn := forkBN) Three.A true
+noncomputable abbrev fB' := eventEq (bn := forkBN) Three.B true
 private noncomputable abbrev fC' := eventEq (bn := forkBN) Three.C true
 
 -- Local bridge helpers (fork-specific, avoiding name clash with chain's private helpers)

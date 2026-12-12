@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabels
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabels
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
 
 /-!
 # Bisimilarity of explicitly presented labelled values
@@ -14,6 +16,8 @@ distinct fault tags. Their finite singleton chains have distinct material
 readings. Outcome transitions distinguish those readings, while one-node and
 two-node cycles agree exactly at the stated behavioural observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

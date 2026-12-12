@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
 
 /-!
 # Resolving an activated request firing back to its source recipe
@@ -13,6 +15,9 @@ The finite input-binding contract remains explicit. This is a resolved
 observation theorem; it does not identify an unbound raw store with its
 resolved observation or certify publication of a derived schema.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

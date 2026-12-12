@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeAlphaNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeAlphaNormalization
 
 /-!
 # Fresh row names in ordered type inference
@@ -9,6 +11,9 @@ renamed, and an admitted ground result is literally unchanged. This is a
 row-local reuse law, not a simulation of the recursive allocation supply or a
 proof of the native nested-wildcard matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

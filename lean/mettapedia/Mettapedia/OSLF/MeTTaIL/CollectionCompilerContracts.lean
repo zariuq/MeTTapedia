@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
-import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
-import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionInterpretation
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionCodec
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionInterpretation
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionCodec
 
 /-!
 # Collection compiler contract inventory
@@ -127,6 +129,9 @@ under flattening and compatible declared units. These are interpretation
 results; source-theory reflection, firing coverage and independent
 collection-data observations remain separate obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.CollectionCompilerContracts
 

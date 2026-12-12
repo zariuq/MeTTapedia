@@ -1,5 +1,7 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEquations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEquations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
 
 /-!
 # Compiling the independently authored Blue application scope laws
@@ -10,6 +12,8 @@ the two source equations at the supplied endpoints. The ordinary source
 communications then compile modulo these equations; administrative source
 equalities do not add communications to the account.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

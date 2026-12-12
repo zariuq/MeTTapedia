@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.Solvability
+module
+
+public import Mettapedia.GSLT.GraphTheory.Solvability
 
 /-!
 # Genericity of unsolvable terms
@@ -36,6 +38,8 @@ shifting.
 
 * H. P. Barendregt, *The Lambda Calculus: Its Syntax and Semantics*, §14.3.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

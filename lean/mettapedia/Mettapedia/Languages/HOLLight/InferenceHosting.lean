@@ -1,10 +1,12 @@
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
-import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
-import Mettapedia.Logic.HOL.Embedding.InferenceRules
-import Mettapedia.Logic.HOL.TypeDerivedSignature
-import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
-import Mettapedia.OSLF.MeTTaIL.PatternTokens
-import Mathlib.Data.Nat.Digits.Defs
+module
+
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
+public import Mettapedia.Logic.HOL.Embedding.InferenceRules
+public import Mettapedia.Logic.HOL.TypeDerivedSignature
+public import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
+public import Mettapedia.OSLF.MeTTaIL.PatternTokens
+public import Mathlib.Data.Nat.Digits.Defs
 
 /-!
 # Concrete HOL Light symbols for schematic inference presentations
@@ -14,6 +16,9 @@ arity; closed literal values retain a flat structural token encoding. Numeric
 fields use binary components; literal names have a proved linear storage bound. Every symbol denotes an
 ordinary undefined source constant, separate from primitive equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

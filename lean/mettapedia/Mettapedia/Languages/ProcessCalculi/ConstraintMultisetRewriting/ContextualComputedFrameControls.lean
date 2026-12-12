@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFrameAsks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferencePathControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFrameAsks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferencePathControls
 
 /-!
 # A real nonidentity solver answer distinguishes inclusion from binding
@@ -9,6 +11,9 @@ inclusion. An unconstrained caller question remains unentailed there.
 Applying the returned binding answer makes that question true, so it cannot
 be used to reflect questions about an earlier unconstrained prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

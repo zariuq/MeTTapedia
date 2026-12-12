@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.Audit.PLNWorldModelAudit
+module
+
+public import Mettapedia.PLN.WorldModel.Audit.PLNWorldModelAudit
 
 /-!
 # PLN world-model audit package

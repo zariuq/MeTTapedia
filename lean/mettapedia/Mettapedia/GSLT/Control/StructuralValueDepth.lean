@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.StructuralValueMachine
+module
+
+public import Mettapedia.GSLT.Control.StructuralValueMachine
 
 /-! # A bounded observation can miss a recursive value obligation
 
@@ -6,6 +8,9 @@ Following the inspected field of a constructor can require looking arbitrarily
 deep even when all other fields are fixed. An observer which truncates the tree
 at a fixed depth cannot decide whether to publish a returned value.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,11 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitivePresheafSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCwf
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionFibres
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedFibreControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationConversion
-import Mettapedia.TypeTheory.CwfYonedaCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitivePresheafSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCwf
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionFibres
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedFibreControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationConversion
+public import Mettapedia.TypeTheory.CwfYonedaCoherence
 
 /-! # Concrete controls for retained sections and conversion observation -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackReplay
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackReplay
 
 /-! A finite certificate determines its CST, not only the replay proof at an
 already fixed CST. This links executable replay output to independently
 constructed source derivations without choosing another parse. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
 
 /-!
 # Actual guarded occurrence execution beneath nested typed binders
@@ -8,6 +10,9 @@ origins. Every receipt below comes from the general occurrence frontier;
 source checking and site generation follow the actual grammar and the chosen
 operational permissions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -109,7 +114,7 @@ theorem compiled_rules (rows : List Pattern) (sites : OperationalPermissions) :
     show (snapshot rows).language = language from rfl, bindings_compiled.1,
     bindings_compiled.2, Option.bind_some, (elaborated_premises_admitted rows).1,
     (elaborated_premises_admitted rows).2, canonical_templates.1, canonical_templates.2.1,
-    canonical_templates.2.2.1, canonical_templates.2.2.2, Bool.and_self, ↓reduceIte]
+    canonical_templates.2.2.1, canonical_templates.2.2.2, Bool.and_self]
   rfl
 
 theorem compilation_complete (sites : OperationalPermissions) :
@@ -119,7 +124,7 @@ theorem compilation_complete (sites : OperationalPermissions) :
       LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
       LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns, LanguageDef.premiseForAllParams,
       language, guarded, Pattern.freeFvarNames]
-    all_goals decide +kernel
+    decide +kernel
   have reflected : Reflection.validate language (permissions sites).reflection = [] := rfl
   have providerChecked : GeneralPremise.checkProviderClosed language (snapshot [zero, zero]).free
       (snapshot [zero, zero]).provider = true := by decide +kernel
@@ -138,8 +143,8 @@ theorem compilation_complete (sites : OperationalPermissions) :
       show (snapshot [zero, zero]).language = language from rfl,
       bindings_compiled.1, bindings_compiled.2, (elaborated_premises_admitted [zero, zero]).1,
       (elaborated_premises_admitted [zero, zero]).2, canonical_templates.1, canonical_templates.2.1,
-      canonical_templates.2.2.1, canonical_templates.2.2.2, Bool.and_self, ↓reduceIte,
-      List.nil_append]
+      canonical_templates.2.2.1, canonical_templates.2.2.2, Bool.and_self, ↓reduceIte]
+    rfl
   apply List.isEmpty_iff.mpr
   change (compile (snapshot [zero, zero]) (permissions sites)).obligations = []
   dsimp only [compile]

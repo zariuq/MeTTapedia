@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedValuation
-import Mettapedia.GSLT.LanguageDef.InteractionEventAuthority
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedValuation
+public import Mettapedia.GSLT.LanguageDef.InteractionEventAuthority
 
 /-!
 # Proof-relevant Need checker authorities
@@ -16,6 +18,9 @@ adequacy is not asserted here.
 Formerly `Mettapedia.GSLT.Dynamics.ProofRelevantNeedNIK`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 Renamed declarations: `fragmentNIKStepAuthority` → `fragmentStepAuthority`, `fragmentNIKStepAuthority_complete` → `fragmentStepAuthority_complete`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ProofRelevantNeed
 

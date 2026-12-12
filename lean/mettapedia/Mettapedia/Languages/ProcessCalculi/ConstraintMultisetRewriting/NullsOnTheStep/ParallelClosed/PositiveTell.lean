@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Separation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Separation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # A program with no check that a neighbour switches off: a tell on a shared unknown
@@ -34,6 +36,9 @@ it can do so only when every run to success has a firing whose information menti
 neighbour's knowledge mentions (`SharedUnknown.switched_off_has_guard_or_shared`); over ground terms,
 where there are no unknowns, such a program is never switchable (`Monotone.not_switchable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

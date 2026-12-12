@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
-import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
+public import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
 
 /-!
 # MeTTa Zero at the front door
@@ -12,6 +14,9 @@ which a model of the space supplies (`semanticRelationEnv`). The language is ali
   (`sat_query_iff`): exactly the space's query results;
 - **an evaluation's results** likewise (`sat_evaluation_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

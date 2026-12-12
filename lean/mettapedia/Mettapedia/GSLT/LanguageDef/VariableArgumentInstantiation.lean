@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.VariableArgumentRecognition
-import Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiation
+module
+
+public import Mettapedia.OSLF.Syntax.VariableArgumentRecognition
+public import Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiation
 
 /-!
 # Recognized contextual arguments recover instantiating bodies
@@ -12,6 +14,8 @@ instead has pattern scope `bs ++ Γ` and target scope `bs ++ []`; integrating
 this operation requires an explicit bound-prefix projection, not erasure of
 the ordinary rule-variable context `Γ`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

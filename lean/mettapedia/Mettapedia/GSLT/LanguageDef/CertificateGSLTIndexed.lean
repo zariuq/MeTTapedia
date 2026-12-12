@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Elements
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemantics
+module
+
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Elements
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemantics
 
 /-!
 # Indexed proof semantics over CertificateGSLTs
@@ -15,6 +17,9 @@ Covariance is intentional.  A proof interpretation pushes derivations from
 the source definition to the target.  Context substitution inside an open
 derivation is a separate, contravariant-looking axis supplied by `bind`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
-import Mettapedia.GSLT.Compilation.DeterministicSegments
+module
+
+public import Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
+public import Mettapedia.GSLT.Compilation.DeterministicSegments
 
 /-! # The source reading of dispatch with authored operations
 
@@ -9,6 +11,9 @@ uses those operations and the declared commit mode, allowing their underlying
 reductions to take arbitrarily many steps. The finite checker records only
 reply searches for operations that were actually called.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchSourceResolution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
@@ -71,7 +76,7 @@ structure Plan where
   result : Result
   deriving Repr, DecidableEq
 
-private def Plan.prepend (p : Plan) (visits : List Point) : Plan :=
+def Plan.prepend (p : Plan) (visits : List Point) : Plan :=
   {p with visits := visits ++ p.visits}
 
 def Source.guard (s : Source) (proofDepth budget : Nat) (arm : String) (w : Pattern) :=

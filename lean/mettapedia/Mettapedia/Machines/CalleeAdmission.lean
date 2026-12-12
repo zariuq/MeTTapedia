@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SharedContinuation
+module
+
+public import Mettapedia.Machines.SharedContinuation
 
 /-!
 # Callee-local admission and the retained call frontier
@@ -15,6 +17,8 @@ register bytecode, pointer ownership or identify register work with source
 fuel. The candidate visitor is pure; committed effects precede this entrance
 and must not be repeated while the call is matched.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

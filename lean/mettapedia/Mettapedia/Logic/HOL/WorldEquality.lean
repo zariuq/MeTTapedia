@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
+module
+
+public import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
 
 /-!
 # Equality bridges over a world
@@ -13,6 +15,8 @@ one-liner `mem_of_provable ∘ <Provable eq-helper> ∘ provable_of_mem`:
 * application congruence in both positions (`eq_app_mem`, `eq_appArg_mem`);
 * functional extensionality (`eq_funext_mem`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace ClosedTheorySet

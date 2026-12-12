@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRawLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRawLaws
 
 /-!
 # Open tails, pending substitutions, and binding restrictions along a chain of laws
@@ -9,6 +11,9 @@ substitutions (`substFree`) reads as an object term (`isObject_closeTails`). Clo
 with filling a context, and keeps the restrictions binding; a context keeps pending substitutions and binding
 restrictions alike for fillings that have them alike and are not abstractions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

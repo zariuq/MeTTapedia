@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullKinds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullKinds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
 
 /-!
 # The emptinesses on the step are separated
@@ -35,6 +37,8 @@ controls run on the first-order step over ground terms, restricted to a four-rul
 "No verdict" is separated from admission and from refusal in `SchemaGuards`; the two nulls of
 absence (known absent, not known present) are separated by `KnowledgeTensorWeight.undetermined_separates`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Resumption
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Resumption
 
 /-!
 # Retained configuration resumption controls
@@ -7,6 +9,8 @@ The examples use the existing executable configuration machine. They retain
 a captured binding, repeated alternatives and an already performed output.
 Replacing a residual with an unrelated expression loses that information.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapePotential
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationActive
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairActive
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairActive
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualHeterogeneousFlexPair
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapePotential
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationActive
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairActive
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairActive
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualHeterogeneousFlexPair
 
 /-!
 # Fresh-helper progress from first-order shape models
@@ -12,6 +14,8 @@ pair shares one positive image, and same-hole pruning keeps the image while
 strictly reducing the parameter interface. Scope is handled by the actual
 typed answers; the weights require only their first-order shapes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

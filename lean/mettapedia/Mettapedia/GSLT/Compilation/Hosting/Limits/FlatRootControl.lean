@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.FlatRoot
-import Mettapedia.GSLT.Compilation.Hosting.Limits.Undecidable
-import Mettapedia.OSLF.MeTTaIL.PatternCoded
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.FlatRoot
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.Undecidable
+public import Mettapedia.OSLF.MeTTaIL.PatternCoded
 
 /-!
 # The flat root hosting meets every hypothesis of the decision theorem
@@ -21,6 +23,9 @@ The source steps of the ground program are exactly `A` to `B` (`groundProgram_st
 successors of rewriting by the compiled rules are listed by comparing the bag with the atom of `A`
 (`groundNext_spec`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

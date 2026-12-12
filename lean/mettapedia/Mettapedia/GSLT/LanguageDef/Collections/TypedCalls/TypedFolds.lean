@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCertificates
-import Mettapedia.GSLT.LanguageDef.Collections.StructureByProof
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCertificates
+public import Mettapedia.GSLT.LanguageDef.Collections.StructureByProof
 
 /-!
 # Typed folds are faster than untyped ones
@@ -32,6 +34,9 @@ or `Z`, the elements are grounded integers, and a numeral is its count
   is cheaper whenever the end call costs at least the lookup and the base
   (`Controls.measured_pass`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

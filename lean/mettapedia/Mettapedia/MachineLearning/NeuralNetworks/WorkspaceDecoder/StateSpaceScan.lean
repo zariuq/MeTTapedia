@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
 
 /-!
 # Linear state-space cells and associative scan
@@ -12,6 +14,8 @@ transitions therefore computes exactly the ordinary sequential trajectory.
 This is a correctness license for parallel prefix implementations, not a
 performance theorem and not a nonlinear selective-SSM claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

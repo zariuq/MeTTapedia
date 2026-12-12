@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MahloUniverses.MahloCardinals
-import Mettapedia.TypeTheory.MahloUniverses.SubuniverseReflection
+module
+
+public import Mettapedia.TypeTheory.MahloUniverses.MahloCardinals
+public import Mettapedia.TypeTheory.MahloUniverses.SubuniverseReflection
 
 /-!
 # The Tarski universe of `V_κ`
@@ -19,6 +21,8 @@ Two controls on the interface of `UniverseClosureProfiles`:
 * `mahloReflection_trivial`: the predicate admitting every family gives Mahlo reflection at every
   `κ > 0`, through the empty code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

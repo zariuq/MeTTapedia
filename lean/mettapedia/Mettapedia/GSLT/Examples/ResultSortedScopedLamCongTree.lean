@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Examples.SortIndexedScopedLamCong
-import Mettapedia.GSLT.Examples.ScopedLamCongExactFrame
+module
+
+public import Mettapedia.GSLT.Examples.SortIndexedScopedLamCong
+public import Mettapedia.GSLT.Examples.ScopedLamCongExactFrame
 
 /-!
 # Complete result-sorted LamCong firing under its binder
@@ -9,6 +11,9 @@ open beta judgment. The source declaration fixes that premise's binder and
 result sorts. The corresponding beta tree therefore fills the exact child
 position of a checked LamCong constructor in the result-sorted free model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,7 @@ open Mettapedia.GSLT.Examples.ScopedLamCongExecution
 open Mettapedia.GSLT.Examples.ScopedLamCongExactFrame
 open Mettapedia.GSLT.Examples.SortIndexedScopedLamCong
 
-private abbrev term : TypeExpr := .base "Term"
+protected abbrev term : TypeExpr := .base "Term"
 
 /-- The exact authored parent constructor has precisely the canonical
 result-sorted child needed by its selected beta premise. The endpoint
@@ -32,7 +37,7 @@ theorem canonical_exact_child
     (indexEq : raw.ruleIndex = 1)
     (exactChild : raw.children = [(1, openRedex, .bvar 0)]) :
     Mettapedia.OSLF.Binding.ResultSortedScopedPremises.RuleSkeleton.canonicalResultChildren?
-      [] raw = some [⟨[term], term, openRedex, .bvar 0⟩] := by
+      [] raw = some [⟨[ResultSortedScopedLamCongTree.term], ResultSortedScopedLamCongTree.term, openRedex, .bvar 0⟩] := by
   have ruleEq : raw.rule = lamCongRule := by
     have listed := raw.listed
     simp [language, indexEq] at listed
@@ -84,9 +89,9 @@ theorem canonical_exact_child
   rw [endpoints.1, endpoints.2] at accepted
   exact accepted
 
-private def root :
+def root :
     Mettapedia.OSLF.Binding.ResultSortedScopedOperationalPresentation.Judgment :=
-  ⟨2, [], term, wrappedRedex, wrappedTarget⟩
+  ⟨2, [], ResultSortedScopedLamCongTree.term, wrappedRedex, wrappedTarget⟩
 
 /-- The actual two-layer authored LamCong execution enters the complete
 result-sorted free rule algebra. Its child is the open beta tree under the
@@ -100,19 +105,19 @@ theorem authored_lamCong_result_sorted_tree :
   obtain ⟨raw, indexEq, exactChild⟩ := raw_exact_shape
   have sourceTyped : Mettapedia.GSLT.LanguageDef.WellSorted.HasType
       language Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.empty
-      [] wrappedRedex term := by
+      [] wrappedRedex ResultSortedScopedLamCongTree.term := by
     apply Mettapedia.GSLT.LanguageDef.WellSorted.checkHasType_sound
     decide +kernel
   have targetTyped : Mettapedia.GSLT.LanguageDef.WellSorted.HasType
       language Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.empty
-      [] wrappedTarget term := by
+      [] wrappedTarget ResultSortedScopedLamCongTree.term := by
     apply Mettapedia.GSLT.LanguageDef.WellSorted.checkHasType_sound
     decide +kernel
   let shape : Mettapedia.OSLF.Binding.ResultSortedScopedOperationalPresentation.RuleShape
       RelationEnv.empty language
       Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.empty
-      [] term wrappedRedex wrappedTarget :=
-    ⟨raw, [⟨[term], term, openRedex, .bvar 0⟩],
+      [] ResultSortedScopedLamCongTree.term wrappedRedex wrappedTarget :=
+    ⟨raw, [⟨[ResultSortedScopedLamCongTree.term], ResultSortedScopedLamCongTree.term, openRedex, .bvar 0⟩],
       canonical_exact_child raw indexEq exactChild,
       sourceTyped, targetTyped⟩
   obtain ⟨_, betaTree, _⟩ := authored_beta_result_sorted_tree
@@ -125,7 +130,7 @@ theorem authored_lamCong_result_sorted_tree :
     (Mettapedia.OSLF.Binding.ResultSortedScopedOperationalPresentation.presentation
       RelationEnv.empty language
       Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.empty).Derivation
-      () ⟨1, [term], term, openRedex, Pattern.bvar 0⟩
+      () ⟨1, [ResultSortedScopedLamCongTree.term], ResultSortedScopedLamCongTree.term, openRedex, Pattern.bvar 0⟩
   exact betaTree
 
 #print axioms canonical_exact_child

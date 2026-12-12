@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapLimits
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedReadout
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapLimits
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedReadout
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
 
 /-!
 # Actual closed preservation of the presentation functor
@@ -12,6 +14,8 @@ exponential comparison is therefore the identity on the retained formal
 function object; its isomorphism earns closed functoriality. The constructor
 and evaluation readouts keep independently sized bases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.ImplicationIntroduction
-import Mettapedia.Languages.HOLLight.ExtensionalityExpansion
-import Mettapedia.Languages.OpenTheory.EtaCompletenessRules
-import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
+module
+
+public import Mettapedia.Languages.HOLLight.ImplicationIntroduction
+public import Mettapedia.Languages.HOLLight.ExtensionalityExpansion
+public import Mettapedia.Languages.OpenTheory.EtaCompletenessRules
+public import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
 
 /-!
 # Constructive assembly of retained HOL proofs into native certificates
@@ -12,6 +14,9 @@ hypotheses are finite sets. The explicit hypothesis-padding construction
 retains exactly the target set while making no claim of proof-identity or
 occurrence-multiplicity reflection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -233,10 +238,10 @@ private theorem freeNames_toFinset (term : DBTerm) :
     (PrimitiveTransport.freeNames term).toFinset = term.freeNames := by
   induction term <;> simp_all [PrimitiveTransport.freeNames, DBTerm.freeNames]
 
-private def freshTermName (terms : List CanonicalTerm) : Name :=
+def freshTermName (terms : List CanonicalTerm) : Name :=
   freshName (terms.flatMap (fun term => PrimitiveTransport.freeNames term.term))
 
-private theorem freshTermName_absent (terms : List CanonicalTerm) (type : Ty)
+theorem freshTermName_absent (terms : List CanonicalTerm) (type : Ty)
     (term : CanonicalTerm) (member : term ∈ terms) :
     ¬ DBTerm.FreeOccurrence ⟨freshTermName terms, type⟩ term.term := by
   intro occurs
@@ -244,7 +249,7 @@ private theorem freshTermName_absent (terms : List CanonicalTerm) (type : Ty)
   rw [← freeNames_toFinset] at listed
   exact freshName_not_mem _ (List.mem_flatMap.mpr ⟨term, member, List.mem_toFinset.mp listed⟩)
 
-private theorem reverseBinder_checked {Γ : HOL.Ctx AtomicTy} (names : Naming Γ)
+theorem reverseBinder_checked {Γ : HOL.Ctx AtomicTy} (names : Naming Γ)
     {σ τ : HOL.Ty AtomicTy} (body : HOL.Term Symbol (σ :: Γ) τ) :
     (reverseTermWith (VarEnv.lift (Naming.env names)) body).inferType [reverseTy σ] = some (reverseTy τ) := by
   have typed := inferType_reverseTerm names [] (.lam body)

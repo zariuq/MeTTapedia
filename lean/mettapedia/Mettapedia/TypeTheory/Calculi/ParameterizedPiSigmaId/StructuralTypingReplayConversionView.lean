@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayGeneration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayGeneration
 
 /-!
 # Conversion evidence from an extracted principal typing rule
@@ -9,6 +11,8 @@ converted into equality. When the principal type is separated from every
 universe head by the conversion checker, accepted replay cannot contain such
 an adjustment, and the extraction succeeds with a checked conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SourceLexicalAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SourceLexicalAdequacy
 
 /-! # Executable named-binding controls
 
@@ -6,6 +8,8 @@ Repeated spelling is lexical shadowing unless the inner pattern explicitly
 crosses to the outer cell. The controls use the independent executable scope
 semantics, not a metadata classification of the source forms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ReductionViewIndexedModalities
-import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
+module
+
+public import Mettapedia.OSLF.Framework.ReductionViewIndexedModalities
+public import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
 
 /-!
 # Reduction views and activation policies over a common presentation
@@ -13,6 +15,9 @@ Concrete independence results require actual profiles and their firing
 evidence.  They are not supplied as assumptions of this record.
 -/
 
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 set_option autoImplicit false

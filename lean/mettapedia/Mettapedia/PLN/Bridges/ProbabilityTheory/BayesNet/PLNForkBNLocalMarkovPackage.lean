@@ -1,11 +1,16 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
 
 /-!
 # Fork-BN Local-Markov Package
 
 Semantic packaging for the fork BN (`A ← B → C`) local-Markov assumption family.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNForkBNLocalMarkovPackage
 

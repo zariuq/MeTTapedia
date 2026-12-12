@@ -1,7 +1,13 @@
-import Mettapedia.PLN.TruthValues.PLNClassicTruthFunctions
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.PLN.TruthValues.PLNClassicTruthFunctions
+public meta import Mettapedia.PLN.TruthValues.PLNClassicTruthFunctions
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
+public meta import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public meta import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+public meta import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
 
 /-!
 # Classic PLN v0.9 Examples — Formalized with Provenance
@@ -17,6 +23,9 @@ Each example:
 4. Proves stamp disjointness and forgetting properties via `decide` (kernel-checked)
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Examples.PLN.ClassicExamples
 
 open Mettapedia.Languages.MeTTa.PeTTa
@@ -25,9 +34,9 @@ open Mettapedia.OSLF.MeTTaIL.Match
 
 /-! ## Pattern constructors -/
 
-private def sym (s : String) : Pattern := .apply s []
-private def app (f : String) (args : List Pattern) : Pattern := .apply f args
-private def inh (a b : String) : Pattern := app "Inheritance" [sym a, sym b]
+def sym (s : String) : Pattern := .apply s []
+def app (f : String) (args : List Pattern) : Pattern := .apply f args
+def inh (a b : String) : Pattern := app "Inheritance" [sym a, sym b]
 
 -- ═══════════════════════════════════════════════════════════════════
 /-! ## Example 1: DeductionRevision
@@ -40,7 +49,7 @@ PLN v0.9 (`DeductionRevision.metta`):
 -/
 section DeductionRevision
 
-private def drKB : PeTTaSpace where
+def drKB : PeTTaSpace where
   facts := [inh "A" "B", inh "A" "C", inh "B" "D", inh "C" "D"]
   rules := []
 
@@ -63,9 +72,9 @@ def dr_AD_not_in_kb : Bool :=
 
 /-! ### Provenance stamps (4 observations) -/
 
-private def dr_stamp1 : Finset (Fin 4) := {⟨0, by omega⟩, ⟨2, by omega⟩}
-private def dr_stamp2 : Finset (Fin 4) := {⟨1, by omega⟩, ⟨3, by omega⟩}
-private def dr_stampAll : Finset (Fin 4) :=
+def dr_stamp1 : Finset (Fin 4) := {⟨0, by omega⟩, ⟨2, by omega⟩}
+def dr_stamp2 : Finset (Fin 4) := {⟨1, by omega⟩, ⟨3, by omega⟩}
+def dr_stampAll : Finset (Fin 4) :=
   {⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, ⟨3, by omega⟩}
 
 /-- StampDisjoint: two paths have disjoint provenance (kernel-checked). -/
@@ -102,7 +111,7 @@ PLN v0.9 (`RavenInduction.metta`):
 -/
 section RavenInduction
 
-private def riKB : PeTTaSpace where
+def riKB : PeTTaSpace where
   facts := [inh "rv1" "raven", inh "rv2" "raven",
             app "Inheritance" [sym "rv1", app "IntSet" [sym "black"]],
             app "Inheritance" [sym "rv2", app "IntSet" [sym "black"]]]
@@ -121,8 +130,8 @@ def ri_rv1_isa : Bool :=
 
 /-! ### Provenance: rv1 vs rv2 -/
 
-private def ri_rv1_stamp : Finset (Fin 4) := {⟨0, by omega⟩, ⟨2, by omega⟩}
-private def ri_rv2_stamp : Finset (Fin 4) := {⟨1, by omega⟩, ⟨3, by omega⟩}
+def ri_rv1_stamp : Finset (Fin 4) := {⟨0, by omega⟩, ⟨2, by omega⟩}
+def ri_rv2_stamp : Finset (Fin 4) := {⟨1, by omega⟩, ⟨3, by omega⟩}
 
 /-- Two ravens' data is independent. -/
 theorem ri_rv1_rv2_disjoint : Disjoint ri_rv1_stamp ri_rv2_stamp := by decide
@@ -148,7 +157,7 @@ PLN v0.9 (`FlyingRaven.metta`):
 -/
 section FlyingRaven
 
-private def frKB : PeTTaSpace where
+def frKB : PeTTaSpace where
   facts := [inh "Sam" "Raven", inh "Pingu" "Penguin",
             inh "Raven" "Bird",
             app "Inheritance" [sym "Bird", app "IntSet" [sym "flies"]]]
@@ -173,9 +182,9 @@ def fr_raven_to_bird : Bool :=
 
 /-! ### Provenance stamps (5 observations) -/
 
-private def fr_sam_stamp : Finset (Fin 5) :=
+def fr_sam_stamp : Finset (Fin 5) :=
   {⟨0, by omega⟩, ⟨3, by omega⟩, ⟨4, by omega⟩}
-private def fr_pingu_stamp : Finset (Fin 5) :=
+def fr_pingu_stamp : Finset (Fin 5) :=
   {⟨1, by omega⟩, ⟨2, by omega⟩}
 
 /-- Sam's and Pingu's chains are provenance-independent. -/

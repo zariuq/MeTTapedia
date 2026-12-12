@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.HEBridge
-import Mettapedia.OSLF.PathMap.CandidateArchitecture
-import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+module
+
+public import Mettapedia.OSLF.PathMap.HEBridge
+public import Mettapedia.OSLF.PathMap.CandidateArchitecture
+public import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
 
 /-!
 # HE ↔ PathMap Shared Interface
@@ -37,6 +39,9 @@ agree at the support (Finset) level.
 - HEBridge.lean: supportToTrie, same_support_same_trie
 - Stay (2021): monad morphism chains in NTT
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.HEInterface
 

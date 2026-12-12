@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Scope.MonoidalConversionRates
+module
+
+public import Mettapedia.GSLT.Scope.MonoidalConversionRates
 
 /-!
 # Multiplicative prices and their edge-admission separator
@@ -9,6 +11,8 @@ signature difference. In contrast, successor-sized prices give a perfectly
 consistent common measure, but their normalized prices are not monoidal and
 their graph has no rate-preserving multiplication action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

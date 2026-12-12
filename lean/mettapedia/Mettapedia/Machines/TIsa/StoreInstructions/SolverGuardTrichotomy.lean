@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicGuardScan
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingTrail
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicGuardScan
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingTrail
 
 /-!
 # One solver run distinguishes certain, possible, and impossible
@@ -9,6 +11,9 @@ pair of terms. An empty successful trail does more than say
 the terms unify: it says they were already equal. A nonempty
 successful trail says equality is possible but not forced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -183,7 +188,7 @@ theorem packed_trail_empty_iff_zero (arena : PackedEquations.Arena) (history : P
 
 namespace Examples
 
-private abbrev Atoms : LPSignature where
+abbrev Atoms : LPSignature where
   vars := ℕ
   constants := Bool
   functionSymbols := Empty

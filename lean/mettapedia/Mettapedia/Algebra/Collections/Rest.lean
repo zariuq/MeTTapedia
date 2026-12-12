@@ -81,6 +81,15 @@ theorem bag_rest_iff (named rest value : Multiset α) :
   · rintro ⟨contained, rfl⟩
     exact add_tsub_cancel_of_le contained
 
+/-- Mapping elements transports a bag subtraction whenever the named
+elements are present with their required multiplicities. -/
+theorem map_bag_remainder {β : Type*} [DecidableEq β] (f : α → β)
+    {named value : Multiset α} (contained : named ≤ value) :
+    (value - named).map f = value.map f - named.map f := by
+  have rebuild : named.map f + (value - named).map f = value.map f := by
+    rw [← Multiset.map_add, add_tsub_cancel_of_le contained]
+  exact ((bag_rest_iff _ _ _).mp rebuild).2
+
 /-- One element variable and a rest. -/
 theorem bag_select_iff (element : α) (rest value : Multiset α) :
     element ::ₘ rest = value ↔ element ∈ value ∧ rest = value.erase element := by
@@ -294,6 +303,30 @@ theorem set_disjoint_rest_iff (named rest value : Finset α) :
   · rintro ⟨contained, rfl⟩
     exact ⟨Finset.union_sdiff_of_subset contained, Finset.disjoint_sdiff⟩
 
+/-- The image of a set remainder is the new remainder exactly when
+mapping the elements keeps the selected part disjoint from the rest.
+Collisions within either part are allowed. -/
+theorem image_set_remainder_iff {β : Type*} [DecidableEq β] (f : α → β)
+    {named value : Finset α} (contained : named ⊆ value) :
+    (value \ named).image f = value.image f \ named.image f ↔
+      Disjoint (named.image f) ((value \ named).image f) := by
+  have rebuild : named.image f ∪ (value \ named).image f = value.image f := by
+    rw [← Finset.image_union, Finset.union_sdiff_of_subset contained]
+  constructor
+  · intro same
+    rw [same]
+    exact Finset.disjoint_sdiff
+  · intro apart
+    exact ((set_disjoint_rest_iff _ _ _).mp ⟨rebuild, apart⟩).2
+
+example : (({0, 1, 2} : Finset Nat) \ {1, 2}).image (min 1) =
+    ({0, 1, 2} : Finset Nat).image (min 1) \ ({1, 2} : Finset Nat).image (min 1) := by
+  decide
+
+example : (({0, 1} : Finset Nat) \ {0}).image (fun _ => 0) ≠
+    ({0, 1} : Finset Nat).image (fun _ => 0) \ ({0} : Finset Nat).image (fun _ => 0) := by
+  decide
+
 /-- Disjoint selection on a set is bag selection on its duplicate-free
 representative. -/
 theorem set_select_iff_bag_select (element : α) (rest value : Finset α) :
@@ -335,6 +368,82 @@ theorem set_selections_iff_bag_selections (named : List α) (rest value : Finset
     rw [← Finset.disjUnion_eq_union _ _ apart]
     change _ = named.toFinset.val + rest.val
     rw [List.toFinset_val, List.Nodup.dedup namedNodup]
+
+/-- Transporting a set match with one occurrence per named pattern
+also requires distinct images of the selected elements. -/
+theorem map_set_selections_iff {β : Type*} [DecidableEq β] (f : α → β)
+    {named : List α} {rest value : Finset α}
+    (selected : (named : Multiset α) + rest.val = value.val) :
+    ((named.map f : List β) : Multiset β) + (rest.image f).val = (value.image f).val ↔
+      (named.map f).Nodup ∧ Disjoint (named.toFinset.image f) (rest.image f) := by
+  have rebuild := ((set_selections_iff_bag_selections named rest value).mp selected).1
+  have joined : named.toFinset.image f ∪ rest.image f = value.image f := by
+    rw [← Finset.image_union, rebuild]
+  have mapped : (named.map f).toFinset = named.toFinset.image f := by
+    ext element
+    simp [List.mem_map, Finset.mem_image]
+  rw [set_selections_iff_bag_selections, mapped, joined]
+  simp
+
+omit [DecidableEq α] in
+/-- Selecting image classes removes every source element that maps to a
+selected class. The image of the remaining elements is the new rest. -/
+theorem image_filter_notMem_eq_sdiff {β : Type*} [DecidableEq β] (f : α → β)
+    (value : Finset α) (selected : Finset β) :
+    (value.filter (fun a => f a ∉ selected)).image f = value.image f \ selected := by
+  ext b
+  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_sdiff]
+  constructor
+  · rintro ⟨a, ⟨present, outside⟩, rfl⟩
+    exact ⟨⟨a, present, rfl⟩, outside⟩
+  · rintro ⟨⟨a, present, rfl⟩, outside⟩
+    exact ⟨a, ⟨present, outside⟩, rfl⟩
+
+omit [DecidableEq α] in
+/-- A set match after instantiation is exactly an ordered choice of
+distinct classes, with the full inverse image of those classes excluded
+from the residual. -/
+theorem set_selections_image_iff {β : Type*} [DecidableEq β] (f : α → β)
+    (value : Finset α) (selected : List β) (rest : Finset β) :
+    (selected : Multiset β) + rest.val = (value.image f).val ↔
+      selected.Nodup ∧ (∀ b ∈ selected, ∃ a ∈ value, f a = b) ∧
+        rest = (value.filter (fun a => f a ∉ selected.toFinset)).image f := by
+  rw [set_selections_iff_bag_selections, image_filter_notMem_eq_sdiff]
+  constructor
+  · rintro ⟨whole, distinct, apart⟩
+    obtain ⟨contained, rfl⟩ := (set_disjoint_rest_iff _ _ _).mp ⟨whole, apart⟩
+    exact ⟨distinct, fun b seen => Finset.mem_image.mp (contained (List.mem_toFinset.mpr seen)), rfl⟩
+  · rintro ⟨distinct, origins, rfl⟩
+    have contained : selected.toFinset ⊆ value.image f := fun b seen =>
+      Finset.mem_image.mpr (origins b (List.mem_toFinset.mp seen))
+    obtain ⟨whole, apart⟩ := (set_disjoint_rest_iff _ _ _).mpr ⟨contained, rfl⟩
+    exact ⟨whole, distinct, apart⟩
+
+example : (([1, 2].map (· + 1) : List Nat) : Multiset Nat) +
+    (({3} : Finset Nat).image (· + 1)).val = (({1, 2, 3} : Finset Nat).image (· + 1)).val := by
+  apply (map_set_selections_iff (· + 1) (named := [1, 2])
+    (rest := ({3} : Finset Nat)) (value := {1, 2, 3}) (by decide)).mpr
+  decide
+
+example : ¬ ((([1, 2].map (min 1) : List Nat) : Multiset Nat) +
+    ((∅ : Finset Nat).image (min 1)).val = (({1, 2} : Finset Nat).image (min 1)).val) := by
+  rw [map_set_selections_iff (min 1) (named := [1, 2]) (rest := ∅) (value := {1, 2}) (by decide)]
+  decide
+
+example : ([0] : Multiset Nat) + (∅ : Finset Nat).val =
+    (({1, 2} : Finset Nat).image (fun _ => 0)).val := by
+  apply (set_selections_image_iff (fun _ => 0) ({1, 2} : Finset Nat) [0] ∅).mpr
+  refine ⟨by decide, ?_, by decide⟩
+  intro b seen
+  have : b = 0 := List.mem_singleton.mp seen
+  subst b
+  exact ⟨1, by decide, rfl⟩
+
+example : ∀ a ∈ ({1, 2} : Finset Nat), ([0] : Multiset Nat) +
+    ((({1, 2} : Finset Nat).erase a).image (fun _ => 0)).val ≠
+      (({1, 2} : Finset Nat).image (fun _ => 0)).val := by
+  simp
+  decide
 
 end Sets
 

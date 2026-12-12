@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Interp
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Interp
 
 /-!
 # The components of dependent types, and the substitution laws of families
@@ -27,6 +29,8 @@ The laws, all without typing:
 * a dependent type of kind `k` has the tag `k` and no other
   (`former_mem_tag_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

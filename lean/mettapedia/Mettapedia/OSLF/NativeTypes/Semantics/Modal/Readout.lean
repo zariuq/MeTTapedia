@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Root
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Possibility
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Root
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Possibility
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

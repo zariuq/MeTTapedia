@@ -1,7 +1,9 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMomentProblem
-import Mettapedia.ProbabilityTheory.FiniteMeasureSupport
+module
+
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMomentProblem
+public import Mettapedia.ProbabilityTheory.FiniteMeasureSupport
 
 /-!
 # Controlled Finite Hidden Markov Models
@@ -24,6 +26,8 @@ Negative example:
 * this file does not yet include value functions, rewards, or the full POMDP
   planning bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

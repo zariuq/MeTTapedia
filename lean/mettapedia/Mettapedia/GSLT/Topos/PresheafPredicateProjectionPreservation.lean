@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.PresheafFunctionPredicateTransport
+module
+
+public import Mettapedia.GSLT.Topos.PresheafFunctionPredicateTransport
 
 /-!
 # The predicate projection preserves the cartesian closed structure strictly
@@ -35,6 +37,8 @@ constraint on which of the base's morphisms survive.
   (strict versus non-strict preservation by a fibration's projection).
 - Williams & Stay, "Native Type Theory" (ACT 2021), §3.
 -/
+
+@[expose] public section
 
 open _root_.CategoryTheory MonoidalCategory CartesianMonoidalCategory
 

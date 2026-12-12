@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
 
 /-! A terminal return receipt is exactly the source machine's successful
 halt transition. The result value cannot change during target publication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

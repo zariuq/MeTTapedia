@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationNeed
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationNeed
 
 /-!
 # Source preparation and finite native Need instructions
@@ -8,6 +10,9 @@ Finite candidate scans preserve physical row multiplicity. Local instructions
 allocate or demand one cell, retain a return, or publish one finite value;
 recursive body evaluation remains subsequent owned work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexRelationKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexRelationKernel
+
+@[expose] public section
 
 /-!
 # Exact occurrence multiplicity before public projection
@@ -89,3 +93,5 @@ theorem each_source_occurrence_has_one_position {State : Type u} {Key : Type v}
     exact List.getElem_mem _
 
 end Mettapedia.GSLT.LanguageDef.RegexRelationMultiplicity
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLifting
 
 /-!
 # The variable-overlap case is redundant, and every ground inference lifts or is redundant
@@ -28,6 +30,8 @@ So the conclusion follows from clauses of the set below the main premise.
 * `lift_unary`: a ground equality resolution or equality factoring of an instance lifts
   (`EqResLift`, `EqFactLift`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

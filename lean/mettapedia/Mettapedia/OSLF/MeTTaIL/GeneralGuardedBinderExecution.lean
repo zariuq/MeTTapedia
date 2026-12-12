@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceArchiveCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceArchiveCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
 
 /-!
 # Execution contracts for the original guarded binder language
@@ -10,6 +12,9 @@ declarations use the general typed occurrence executor. Contextual captures
 of the process body retain their Name dependency. The guard capture remains
 independent of that local binder and is projected at its actual query site.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

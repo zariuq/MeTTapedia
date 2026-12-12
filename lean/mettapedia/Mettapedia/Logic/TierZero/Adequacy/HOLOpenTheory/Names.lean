@@ -1,26 +1,31 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
 
 /-! Full names for article atoms. A dot separates two components, and a
 backslash quotes a literal dot or backslash *in a component*. The result is a
 string value: a source adapter must additionally quote it in the target
 language when emitting MeTTa text. The receiver separately resolves symbol
 provenance by full name. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleNames
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.HOLLight.DefinitionAdapters (sourceOperatorName)
 
-private def escape : List Char → List Char
+def escape : List Char → List Char
   | [] => []
   | c::cs => if c = '.' ∨ c = '\\' then '\\'::c::escape cs else c::escape cs
 
-private def join : List String → String → List Char
+def join : List String → String → List Char
   | [], s => escape s.toList
   | s::ss, last => escape s.toList ++ '.' :: join ss last
 
 def key (n : Name) : String := String.ofList (join n.namespaceComponents n.component)
 
-private def split : List Char → List Char × List (List Char)
+def split : List Char → List Char × List (List Char)
   | [] => ([],[])
   | '\\' :: c :: cs => let (h,t) := split cs; (c::h,t)
   | '.' :: cs => let (h,t) := split cs; ([],h::t)
@@ -37,7 +42,7 @@ private theorem split_escape (xs tail : List Char) :
     · subst c; simp [escape,split,ih]
     · simp [escape,dot,slash,split,ih]
 
-private def components (cs : List Char) :=
+def components (cs : List Char) :=
   ((split cs).1 :: (split cs).2).map String.ofList
 
 private theorem components_join (ns : List String) (s : String) :
@@ -57,7 +62,7 @@ theorem key_injective : Function.Injective key := by
   simp [key,components_join] at eq
   cases n; cases m; simp_all
 
-private def partsName (s : String) : Name :=
+def partsName (s : String) : Name :=
   match (components s.toList).reverse with
   | [] => .global ""
   | last :: rev => ⟨rev.reverse,last⟩
@@ -97,8 +102,8 @@ theorem reader_operatorKey (n : Name) :
 
 example : operatorKey (.global "->") = "fun" ∧ operatorKey (.global "fun") = "->" := by decide
 
-private def opname : TypeOp → Name | .mk n _ => n
-private def cname : Const → Name | .mk n _ => n
+def opname : TypeOp → Name | .mk n _ => n
+def cname : Const → Name | .mk n _ => n
 
 /-- The article permits at most one provenance for each full name in each of
 the two namespaces (constants and type operators). -/

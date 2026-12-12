@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRoots
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedGuardRoots
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRoots
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedGuardRoots
 
 /-!
 # Retargeting a whole live root vector
@@ -9,6 +11,9 @@ new view and its suffix is the old view. In particular each
 slot is mapped once, not repeatedly until it reaches a fixed
 point. This is the move associated with one binding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

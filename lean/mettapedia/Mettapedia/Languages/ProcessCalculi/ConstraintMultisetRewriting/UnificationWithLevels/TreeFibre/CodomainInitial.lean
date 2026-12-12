@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbJoinInitial
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbJoinInitial
 
 /-!
 # Initial solutions of answers with codomains
@@ -18,6 +20,9 @@ initial solution, through the widening covering of `GlbJoinInitial` at arity zer
   (`flexCod_solved_initial`), over a telescope of universe families; and every solvable store of its fragment over
   such a telescope has an initial solution (`flexCod_initial`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

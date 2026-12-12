@@ -1,5 +1,9 @@
-import Mettapedia.Logic.LP.RuntimeTrailClients
-import Mettapedia.Logic.LP.RuntimeUnification
+module
+
+public import Mettapedia.Logic.LP.RuntimeTrailClients
+public import Mettapedia.Logic.LP.RuntimeUnification
+-- `cbv` checks restored heaps with `Array.all`, whose core body its module keeps private.
+import all Init.Data.Array.Basic
 
 /-!
 # Nested writes, remapped trail positions, and the last cleanup client
@@ -8,6 +12,8 @@ The old position in the shortened trail need not be out of bounds.
 It can quietly unwind the wrong suffix. Separately, a real source cut
 can remove its last alternative without committing the query's heap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,16 +27,25 @@ open RuntimeTrailCompaction (compactIntervals checkpointAt mergeAfter restore_co
 open RuntimeQuery (StateCore cutStep closeMemory)
 open RuntimeTrailClients (cut_then_close_with_compacted_trail)
 
-private abbrev sig : LPSignature.{0,0,0,0} := ⟨Nat,Nat,Unit,fun _ => 1,Unit,fun _ => 1⟩
-private def initial : Memory sig.scoped := ⟨#[.const 10],#[]⟩
-private def heap : Heap sig.scoped := #[.const 33]
-private def entry (value : Nat) : TrailEntry sig.scoped := ⟨0,.const value⟩
-private def intervals : List (List (TrailEntry sig.scoped)) :=
+protected abbrev sig : LPSignature.{0,0,0,0} := ⟨Nat,Nat,Unit,fun _ => 1,Unit,fun _ => 1⟩
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (sig)
+protected def initial : Memory sig.scoped := ⟨#[.const 10],#[]⟩
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (initial)
+protected def heap : Heap sig.scoped := #[.const 33]
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (heap)
+protected def entry (value : Nat) : TrailEntry sig.scoped := ⟨0,.const value⟩
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (entry)
+protected def intervals : List (List (TrailEntry sig.scoped)) :=
   [[entry 10,entry 11],[entry 12,entry 21]]
-private def later : List (TrailEntry sig.scoped) := [entry 22]
-private def raw : Memory sig.scoped := withHistory heap intervals.flatten later
-private def compacted : List (List (TrailEntry sig.scoped)) := compactIntervals intervals
-private def swapped : Memory sig.scoped := withHistory heap compacted.flatten later
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (intervals)
+protected def later : List (TrailEntry sig.scoped) := [entry 22]
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (later)
+protected def raw : Memory sig.scoped := withHistory heap intervals.flatten later
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (raw)
+protected def compacted : List (List (TrailEntry sig.scoped)) := compactIntervals intervals
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (compacted)
+protected def swapped : Memory sig.scoped := withHistory heap compacted.flatten later
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (swapped)
 
 theorem the_log_is_produced_by_source_writes :
     (do
@@ -85,8 +100,10 @@ theorem translation_accepts_marks_but_not_interior_positions :
   · cbv
   · constructor <;> cbv
 
-private def heapBeforeLater : Heap sig.scoped := #[.const 22]
-private def trailBeforeLater : Memory sig.scoped := withHistory heapBeforeLater compacted.flatten []
+protected def heapBeforeLater : Heap sig.scoped := #[.const 22]
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (heapBeforeLater)
+protected def trailBeforeLater : Memory sig.scoped := withHistory heapBeforeLater compacted.flatten []
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (trailBeforeLater)
 
 theorem a_stale_mark_can_hide_a_forbidden_write :
     (withHistory heapBeforeLater intervals.flatten []).protectsHeapPrefixSince (boundaryMark intervals 1) 1 = false ∧
@@ -108,8 +125,9 @@ theorem a_checked_write_adds_history_without_allocating_a_cell :
     exact whole_history_is_live e (List.mem_append_left _ inLog)
   exact ⟨rfl,rfl,later_writes_have_their_own_history_bound heapBeforeLater intervals inside 1 1 swapped writes (by decide)⟩
 
-private def rollingBack (memory : Memory sig.scoped) : RuntimeUnification.Machine sig.scoped :=
+protected def rollingBack (memory : Memory sig.scoped) : RuntimeUnification.Machine sig.scoped :=
   .running ⟨memory,[],[],0,.rollback .unificationFailure⟩
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (rollingBack)
 
 /-- A raw pending rollback can have identical completed semantics and
 different bounded semantics. This example makes no reachability claim
@@ -126,7 +144,7 @@ theorem undo_record_coalescing_can_change_an_exact_unifier_budget :
   · cbv
   · constructor <;> cbv
 
-private def beforeCut : StateCore sig Unit Unit :=
+protected def beforeCut : StateCore sig Unit Unit :=
   { memory := raw
     control := ⟨[],0,[]⟩
     choices := [.branch ⟨checkpointAt intervals 1 1,⟨[],0,[]⟩⟩]
@@ -134,13 +152,17 @@ private def beforeCut : StateCore sig Unit Unit :=
     queryVarMap := []
     nextScope := 0
     phase := .dispatch }
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (beforeCut)
 
-private def afterCut : StateCore sig Unit Unit := {beforeCut with choices := []}
-private def merged : List (List (TrailEntry sig.scoped)) := compactIntervals (mergeAfter intervals 0)
-private def maintained : StateCore sig Unit Unit :=
+protected def afterCut : StateCore sig Unit Unit := {beforeCut with choices := []}
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (afterCut)
+protected def merged : List (List (TrailEntry sig.scoped)) := compactIntervals (mergeAfter intervals 0)
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (merged)
+protected def maintained : StateCore sig Unit Unit :=
   { afterCut with
     memory := withHistory heap merged.flatten later
     queryCheckpoint := checkpointAt merged 0 1 }
+open Mettapedia.Logic.LP.RuntimeTrailCompactionControls (maintained)
 
 theorem cut_with_no_remaining_alternative_still_owes_query_cleanup :
     cutStep beforeCut [] = .next afterCut none ∧ afterCut.choices = [] ∧

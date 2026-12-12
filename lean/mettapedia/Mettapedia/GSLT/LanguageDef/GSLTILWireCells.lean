@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILFreePath
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILFreePath
 
 /-!
 # GSLT-IL wire cells and path adequacy
@@ -14,6 +16,9 @@ authored events and wire cells, lifts that result to free paths, and gives a
 negative witness against silently treating arbitrary surface paths as strict
 wire paths.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.WireCells
 
@@ -185,49 +190,49 @@ end WireCellPath
 
 namespace AmbiguousIntermediateCanary
 
-private def atom (name : String) : Pattern := .apply name []
-private def spaceA := atom "space-a"
-private def spaceB := atom "space-b"
-private def targetA := atom "target-a"
-private def targetB := atom "target-b"
-private def input := atom "input"
-private def middle := atom "middle"
-private def output := atom "output"
+def atom (name : String) : Pattern := .apply name []
+def spaceA := atom "space-a"
+def spaceB := atom "space-b"
+def targetA := atom "target-a"
+def targetB := atom "target-b"
+def input := atom "input"
+def middle := atom "middle"
+def output := atom "output"
 
-private def routeA : RouteDecl :=
+def routeA : RouteDecl :=
   { occurrence := atom "route-a"
     name := "shared"
     sourceSpace := spaceA
     targetSpace := targetA }
 
-private def routeB : RouteDecl :=
+def routeB : RouteDecl :=
   { occurrence := atom "route-b"
     name := "shared"
     sourceSpace := spaceB
     targetSpace := targetB }
 
-private def localRule : SpaceRule :=
+def localRule : SpaceRule :=
   { occurrence := atom "local"
     space := spaceA
     source := input
     target := middle }
 
-private def transportRule : RouteRule :=
+def transportRule : RouteRule :=
   { occurrence := atom "transport"
     name := "shared"
     source := middle
     target := output }
 
-private def program : Program :=
+def program : Program :=
   { spaceRules := [localRule]
     routes := [routeA, routeB]
     routeRules := [transportRule] }
 
-private def firstEvent : ProgramEvent program
+def firstEvent : ProgramEvent program
     (routeCall "shared" input) (routeCall "shared" middle) :=
   .underRoute routeA localRule (by simp [program]) (by simp [program]) rfl
 
-private def secondEvent : ProgramEvent program
+def secondEvent : ProgramEvent program
     (routeCall "shared" middle) (inSpace targetB output) :=
   .applyRoute routeB transportRule (by simp [program]) (by simp [program]) rfl
 

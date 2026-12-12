@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpace
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpace
 
 /-! # Executable controls at the Zero / PeTTa reflective-space boundary -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

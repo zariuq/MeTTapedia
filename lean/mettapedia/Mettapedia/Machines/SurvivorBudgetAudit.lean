@@ -1,5 +1,9 @@
-import Mettapedia.Machines.SurvivorBudgetExecution
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.SurvivorBudgetExecution
+public import Mettapedia.Logic.KernelFoundationManifest
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.SurvivorBudget.accounted_peak
 #print axioms Mettapedia.Machines.SurvivorBudget.accounted_peak_with_roots

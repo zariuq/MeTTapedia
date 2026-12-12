@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.AuthoredPositionedRulePolynomial
-import Mettapedia.OSLF.Syntax.AuthoredPositionedRootComparison
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.AuthoredPositionedRulePolynomial
+public import Mettapedia.OSLF.Syntax.AuthoredPositionedRootComparison
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # The authored rho base rule in the semantic operational model
@@ -11,6 +13,9 @@ open continuation depending on the input name supplies a non-ground example.
 Duplicating the COMM declaration gives two different free firing witnesses
 at the same interpreted endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,8 +29,8 @@ open Mettapedia.OSLF.Binding.AuthoredPositionedRulePolynomial
 open Mettapedia.OSLF.Binding.SemanticContextualMetavariables
 open Mettapedia.OSLF.Binding.AuthoredPositionedRootComparison
 
-private noncomputable abbrev quotientModel := FreeBindingEquationModel.presented rhoE
-private noncomputable abbrev quotientAlgebra := quotientModel.algebra
+noncomputable abbrev quotientModel := FreeBindingEquationModel.presented rhoE
+noncomputable abbrev quotientAlgebra := quotientModel.algebra
 
 /-- The same open continuation as a genuine syntactic contextual assignment.
 Its body uses the received name and the ambient payload process. -/
@@ -135,17 +140,17 @@ noncomputable def rhoPresentedIsInitial : IsInitial rhoPresented :=
 
 /-- Deliberately duplicate the same authored rule while retaining its two
 declaration indices. -/
-private abbrev duplicateComm : List (PositionedRewrite schemaSig) :=
+abbrev duplicateComm : List (PositionedRewrite schemaSig) :=
   [comm, comm]
 
-private noncomputable def firstComm :
+noncomputable def firstComm :
     AuthoredPositionedRulePolynomial.RuleInstance duplicateComm quotientAlgebra where
   index := ⟨0, by decide⟩
   valuation := contextualContinuation
   ambient := G
   close := fun _ x => quotientAlgebra.substitution.injectVar x
 
-private noncomputable def secondComm :
+noncomputable def secondComm :
     AuthoredPositionedRulePolynomial.RuleInstance duplicateComm quotientAlgebra where
   index := ⟨1, by decide⟩
   valuation := contextualContinuation
@@ -158,12 +163,12 @@ theorem duplicate_comm_same_judgment :
       AuthoredPositionedRulePolynomial.judgmentOf duplicateComm quotientAlgebra secondComm := by
   rfl
 
-private noncomputable def firstShape :
+noncomputable def firstShape :
     AuthoredPositionedRulePolynomial.Shape duplicateComm quotientAlgebra
       (AuthoredPositionedRulePolynomial.judgmentOf duplicateComm quotientAlgebra firstComm) :=
   ⟨firstComm, rfl⟩
 
-private noncomputable def secondShape :
+noncomputable def secondShape :
     AuthoredPositionedRulePolynomial.Shape duplicateComm quotientAlgebra
       (AuthoredPositionedRulePolynomial.judgmentOf duplicateComm quotientAlgebra firstComm) :=
   ⟨secondComm, duplicate_comm_same_judgment.symm⟩

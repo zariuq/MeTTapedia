@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.PositionedEvaluationRunner
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+module
+
+public import Mettapedia.GSLT.Compilation.PositionedEvaluationRunner
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
 
 /-! # Operand access in the actual GSLT object rows
 
@@ -7,6 +9,9 @@ A constructor is encoded by a tag, a name and a list of encoded arguments.
 Opening its argument list requires checking the constructor tag. The other
 pattern forms can be matched or moved whole at this evaluation boundary.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationObjectPorts
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

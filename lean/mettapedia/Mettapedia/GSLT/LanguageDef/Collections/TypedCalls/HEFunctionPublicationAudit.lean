@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionClassPublication
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPublicationProvenance
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionClassPublication
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPublicationProvenance
 
 /-! Checks for the source-earned closed-class publication fragment. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

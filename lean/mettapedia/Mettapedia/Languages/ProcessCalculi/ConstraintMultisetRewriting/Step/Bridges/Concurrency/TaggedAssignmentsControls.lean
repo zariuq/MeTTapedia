@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.TaggedAssignments
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualExample
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.TaggedAssignments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualExample
 
 /-!
 # Contextual assignments that change frames and preserve distinct captures
@@ -8,6 +10,8 @@ The first inclusion adds an optional fresh name. The second adds another name
 and retains both original captures. Their composite is the actual contextual
 composite, at the second target frame, rather than a common collapsed value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

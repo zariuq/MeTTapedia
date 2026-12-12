@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Mail.Mailbox
+module
+
+public import Mettapedia.Protocols.Mail.Mailbox
 
 /-!
 # Input settlement: wakes, dispositions and delivery identity
@@ -68,6 +70,8 @@ projection is modelled without its focus row, and a request formed from several
 deliveries is modelled as one delivery: the repaired transaction settles each of
 them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

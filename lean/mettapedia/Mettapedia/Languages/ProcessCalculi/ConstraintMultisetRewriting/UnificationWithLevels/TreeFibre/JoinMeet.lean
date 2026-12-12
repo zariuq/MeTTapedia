@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinSolver
 
 /-!
 # The join with a meet: domains in any order, codomains comparable
@@ -17,6 +19,9 @@ crossing asks that `G`'s domains lie below `cF` (the true meet). The cross store
 of the two telescopes; over `F`'s telescope it is a type of `U_{cF}`, and the crossing makes `F`'s telescope a
 narrowing of the join below `cF`, so the body is a type of `U_{cF}` over the join (`typed_widen`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

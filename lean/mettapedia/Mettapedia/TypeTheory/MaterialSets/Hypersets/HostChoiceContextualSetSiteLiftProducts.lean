@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualFutureSiteProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftFamilies
+module
+
+public import Mettapedia.TypeTheory.ContextualFutureSiteProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftFamilies
 
 /-!
 # Actual dependent sums and complete future products across a model lift
@@ -16,6 +18,9 @@ of the model lift. The full-future comparisons do not select functions
 from pointwise existence and do not classify arbitrary upper bodies as
 lower bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

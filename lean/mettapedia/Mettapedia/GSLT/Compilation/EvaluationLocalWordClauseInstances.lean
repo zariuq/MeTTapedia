@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordDemandReplay
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordDemandReplay
 
 /-! # Specializing a rendered helper clause at ground register values
 
@@ -6,6 +8,9 @@ Rendering at a concrete assignment commutes with instantiating the emitted
 first-order template. In particular an assignment only fills variable slots;
 it never interprets the child's value as a branch of a template.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.DemandReplay
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

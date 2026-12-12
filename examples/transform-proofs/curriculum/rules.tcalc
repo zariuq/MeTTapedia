@@ -1,0 +1,18 @@
+(step every)
+(store set)
+(observe outcomes)
+
+; The claimed left endpoint determines the operand of bare refl.
+(rule infer-refl (read (prove $name (= $x $y) refl))
+  (make (check $name (= $x $y) (refl $x))))
+(rule written-refl (read (prove $name $goal (refl $x)))
+  (make (check $name $goal (refl $x))))
+(rule lesson-reflexivity (read (check $name (= $x $x) (refl $x)) (given $x $type))
+  (make (proved $name (= $x $x) (refl $x))))
+; Hypothesis citations are supplied by the lesson environment.
+(rule premise (read (premise $h (= $a $b)) (given $a $sort) (given $b $sort))
+  (make (available $h (= $a $b))))
+(rule transitive (read (prove $n (= $a $c) (trans $p $q)) (available $p (= $a $b)) (available $q (= $b $c)))
+  (make (proved $n (= $a $c) (trans $p $q))))
+(rule symmetric (read (allows symmetric-equality) (prove $n (= $b $a) (symm $p)) (available $p (= $a $b)))
+  (make (proved $n (= $b $a) (symm $p))))

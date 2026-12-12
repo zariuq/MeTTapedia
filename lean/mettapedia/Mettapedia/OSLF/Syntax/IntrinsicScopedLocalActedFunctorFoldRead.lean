@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassification
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassification
 /-!
 # Reading the free fold through a structured classifier functor
 
@@ -7,6 +9,9 @@ underlying arrow obtained by applying the functor to the tree representative.
 The comparison is proved for an abstract structured functor before it is
 specialized to a presheaf or another concrete semantic target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

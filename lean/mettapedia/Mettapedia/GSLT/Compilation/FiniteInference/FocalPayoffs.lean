@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.Probability
-import Mettapedia.ProbabilityTheory.Hypercube.FocalExpectations
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.Probability
+public import Mettapedia.ProbabilityTheory.Hypercube.FocalExpectations
 
 /-! # Sharp finite belief bounds as scalar programs
 
@@ -8,6 +10,9 @@ members describe the same focal set. Distinct rows describing that set
 contribute all their weights. The two programs compute the least and
 greatest expected payoff by taking an extremum within each focal row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteInference.FocalPayoffs
@@ -39,7 +44,7 @@ private theorem weighted_sum (rows : List (Row n)) (f : Finset (Fin n) → ℝ) 
     congr 1
     simp [apply_ite (fun v : ℚ => (v : ℝ)),ite_mul]
 
-private theorem mass_nonneg (rows : List (Row n)) (good : ∀ r ∈ rows, 0 ≤ r.weight) (a : Finset (Fin n)) :
+theorem mass_nonneg (rows : List (Row n)) (good : ∀ r ∈ rows, 0 ≤ r.weight) (a : Finset (Fin n)) :
     0 ≤ massAt rows a := by
   induction rows with
   | nil => rfl
@@ -101,7 +106,7 @@ inductive Bound
   | lower | upper
   deriving DecidableEq,Repr
 
-private def Bound.operation : Bound → Operation | .lower => .min | .upper => .max
+def Bound.operation : Bound → Operation | .lower => .min | .upper => .max
 
 /-- Empty rows have weighted contribution zero on every admitted input. -/
 def focal {X : Type*} (bound : Bound) (scores : X → Scalar ℚ) : List X → Scalar ℚ

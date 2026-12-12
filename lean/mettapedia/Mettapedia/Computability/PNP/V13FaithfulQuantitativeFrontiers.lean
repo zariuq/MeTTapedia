@@ -1,5 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mettapedia.Computability.PNP.V15RealEnsembleSpine
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mettapedia.Computability.PNP.V15RealEnsembleSpine
+
+@[expose] public section
 
 /-!
 # PNP v13 faithful quantitative frontier statements
@@ -693,3 +697,5 @@ structure V13FaithfulAnalyticFrontiers (E : V13QuantitativeEnsemble) where
   compressionStarSWHardness : V13GlobalMessageIncompressibilityFrontier E
 
 end Mettapedia.Computability.PNP
+
+end

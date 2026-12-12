@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.Readers.BinaryTokens
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.Readers.BinaryTokens
+import all Init.Data.Repr
 
 /-!
 # Vibe-ITP's checker input, read from its `.module` presentation
@@ -23,6 +26,9 @@ Results:
   one-byte value, 27 one-byte opcode sorts, the operand sorts by kind.
 * `token_controls`: which byte strings are tokens of which sorts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

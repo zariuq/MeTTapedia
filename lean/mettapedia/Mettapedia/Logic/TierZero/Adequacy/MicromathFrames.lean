@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MicromathTransport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MicromathTransport
 
 /-! # Uncached Tier-0 frames, round-trip decoding, and executable slot compilation for Micromath
 
@@ -11,6 +13,9 @@ This module complements `MicromathTransport` with:
    axiom-free verified Micromath Tier-0 certificate—including authored fresh definitions
    and opaque allocations—back into an executable `InstructionSemantics.Instruction` stream.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -165,7 +170,7 @@ def citedCommandCount (rs : List Receipt) : Nat :=
 
 /-! ## Round-trip decoding from scoped DAG, flat machine, and uncached frames -/
 
-private def nodeId : Kid → Option Nat
+def nodeId : Kid → Option Nat
   | .node i => some i
   | .hyp _ => none
 
@@ -174,7 +179,7 @@ private theorem parent_ids (ids : List Nat) : (ids.map Kid.node).mapM nodeId = s
   | nil => rfl
   | cons i is ih => simp [List.mapM_cons, nodeId, ih]
 
-private def readRow (n : Node (presentation (theory H axioms))) (origin : Origin) : Option Receipt :=
+def readRow (n : Node (presentation (theory H axioms))) (origin : Origin) : Option Receipt :=
   match n with
   | (.applyRule (request, claim), [], kids) =>
     (kids.mapM nodeId).map fun parents => ⟨claim, request, parents, origin⟩
@@ -290,12 +295,12 @@ theorem flat_round_trip {keys tape g} (link : Flat.Linked (theory H axioms) keys
     fromFlat? H axioms keys tape origins root claim = fromDAG? H axioms g origins root claim := by
   simp [fromFlat?, resolve_linked H axioms link]
 
-private structure Pending where
+structure Pending where
   request : RuleRequest
   claim : Claim
   parentsRev : List Nat
 
-private def reify (origin : Nat → Origin) :
+def reify (origin : Nat → Origin) :
     Tape → List Pending → Array Receipt → Option Certificate
   | .enter (.inference (.applyRule (r, c))) :: cs, stack, cache =>
       reify origin cs (⟨r, c, []⟩ :: stack) cache

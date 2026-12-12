@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
 
 /-!
 # Binding-flow guarantees of successful scoped premises
@@ -8,6 +10,9 @@ provider modes therefore justify the compiler's produced-name flow. This is
 a theorem about the actual scoped matching judgment, including collection
 rest bindings, rather than a claim based only on type signatures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

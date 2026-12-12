@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableAdmission
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationCategory
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableAdmission
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationCategory
 
 /-!
 # Original-category conservation in the complete dependent presentation
@@ -9,6 +11,9 @@ separate quotient confined to its represented object image. Complete native
 readouts of its arrows earn faithfulness by Yoneda. Type, section and
 predicate quotients are formed over the same generated category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

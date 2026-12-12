@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPatternDecides
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransform
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPatternDecides
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransform
 
 /-!
 # Compiling rigid tests for PeTTa heads
@@ -9,6 +11,8 @@ Compile ordinary constructor structure and written symbols once per equation.
 Surviving hits use the exact matcher, including the list view and repeated
 variables. Selection preserves the ordered list of entered bodies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -411,7 +415,7 @@ theorem reuse_compiled_head (initial current : SpaceSemantics.Program)
     simp only [compileHead, compileProgram, same]
   rw [currentHead, compileHead_exact]
 
-private def choiceBody (body : String) : SpaceSemantics.Equation :=
+def choiceBody (body : String) : SpaceSemantics.Equation :=
   ⟨"pick", [], .symbol body⟩
 
 /-- A permutation of a selected head's clauses changes its first answer. -/
@@ -427,7 +431,7 @@ theorem reordered_head_changes_first :
   simp [compileHead, compileProgram, run, Clause.run, compileClause, matchExact, choiceBody,
     compile.compileFields, admits.admitsFields, SpaceSemantics.matchValue.matchValues]
 
-private def nestedPattern : Atom := .expression [.symbol "Pair", .expression [.symbol "Left", .var "value"]]
+def nestedPattern : Atom := .expression [.symbol "Pair", .expression [.symbol "Left", .var "value"]]
 
 theorem nested_prefix_accepts :
     admits (compile nestedPattern) (.expression [.symbol "Pair", .expression [.symbol "Left", .symbol "seed"]]) = true := rfl
@@ -458,12 +462,12 @@ def referenceMatcherCalls (program : SpaceSemantics.Program) (head : String) : N
 def compiledMatcherCalls (clauses : List Clause) (head : String) (values : List Atom) : Nat :=
   (clauses.filter (fun clause => clause.source.head == head && admits.admitsFields clause.patterns values)).length
 
-private def rigidFamily (size : Nat) : SpaceSemantics.Program :=
+def rigidFamily (size : Nat) : SpaceSemantics.Program :=
   let rejected := Atom.expression [.symbol "Pair", .expression [.symbol "Right", .var "value"]]
   { equations := List.replicate size ⟨"pick", [rejected], .symbol "wrong"⟩ ++
       [⟨"pick", [nestedPattern], .var "value"⟩], declarations := [] }
 
-private def rigidInput : List Atom := [.expression [.symbol "Pair", .expression [.symbol "Left", .symbol "seed"]]]
+def rigidInput : List Atom := [.expression [.symbol "Pair", .expression [.symbol "Left", .symbol "seed"]]]
 
 /-- A growing run of disjoint nested heads uses one exact matcher call. The
 cheap shape tests still run on the rejected clauses. -/

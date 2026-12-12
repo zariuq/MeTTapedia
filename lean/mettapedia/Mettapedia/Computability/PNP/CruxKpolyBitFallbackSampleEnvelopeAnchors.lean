@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
 
 /-!
 # PNP `Kpoly` bit-fallback sample-envelope anchors
@@ -7,6 +9,8 @@ This file contains one- and two-sample support-envelope and bit-deficit anchors
 for bit-coded fallback endpoints in the `Kpoly` bridge. Sparse-threshold
 recovery barriers live in `CruxKpolyBitFallbackThresholdAnchors`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

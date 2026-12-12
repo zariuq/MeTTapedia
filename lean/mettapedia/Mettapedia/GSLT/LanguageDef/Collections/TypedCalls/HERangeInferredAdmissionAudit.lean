@@ -1,9 +1,13 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeAdmissionBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeArgumentOperationalTrace
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredSourcePackages
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeAdmissionBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeArgumentOperationalTrace
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredSourcePackages
 
 /-! Principal source-role, scoped-reader, exact-frame and worker-boundary checks. -/
+
+@[expose] public section
 
 #audit_standard_axioms [
   Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEArgumentMetatypeRole,

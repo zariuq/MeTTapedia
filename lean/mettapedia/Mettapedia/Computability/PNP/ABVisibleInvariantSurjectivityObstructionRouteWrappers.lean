@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionBoolZ
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSurjectivity
+module
+
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionBoolZ
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSurjectivity
 
 /-!
 # P vs NP crux: route wrappers for AB-invariance obstruction
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSur
 This module repackages the raw AB-invariance and hidden-`z` obstructions for the
 canonical shared-AB data records used by the crux route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

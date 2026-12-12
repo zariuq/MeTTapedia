@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
-import Mettapedia.GSLT.Parsing.ExactPresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+public import Mettapedia.GSLT.Parsing.ExactPresentation
 
 /-!
 # Interpretation of the authored event queries
@@ -13,6 +15,9 @@ prepared result. No row is granted authority merely by its relation name.
 Executable decisions are an explicit capability of a profile. The effect
 calculus itself does not require them, finite carriers, or an evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

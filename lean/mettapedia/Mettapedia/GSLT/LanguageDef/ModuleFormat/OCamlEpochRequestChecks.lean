@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesChecked
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesChecked
 
 /-! Encoded source match requests are checked in every provider epoch.
 Their closedness follows from declaration-derived typing in an empty free
 context, independently of provider cache contents.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

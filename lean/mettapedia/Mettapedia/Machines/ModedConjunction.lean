@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConjunctionOrder
+module
+
+public import Mettapedia.Machines.ConjunctionOrder
 
 /-!
 # Reordering a conjunction whose legs need their inputs
@@ -48,6 +50,8 @@ identity binds a different representative in another order
 (`Controls.representative_order`); a reflexive, symmetric, intransitive
 equality changes the verdict with the order (`Controls.intransitive_order`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -197,10 +201,10 @@ theorem guard_commute (test : S → Prop) [DecidablePred test] (enabled : S → 
     CommuteWhenEnabled (guard test enabled) b := by
   intro s hs _
   by_cases h : test s
-  · simp only [guard, h, if_true, Multiset.singleton_bind]
+  · simp only [guard, h, ite_true, Multiset.singleton_bind]
     calc b.run s = (b.run s).bind (fun t => {t}) := (bind_singleton_self _).symm
       _ = (b.run s).bind (fun t => if test t then {t} else 0) :=
-        Multiset.bind_congr fun t ht => by rw [if_pos ((stable s hs t ht).mpr h)]
+        Multiset.bind_congr fun t ht => by rw [ite_eq_left ((stable s hs t ht).mpr h)]
   · simp only [guard, h, if_false, Multiset.zero_bind]
     calc (0 : Multiset S) = (b.run s).bind (fun _ => 0) := by rw [Multiset.bind_zero]
       _ = (b.run s).bind (fun t => if test t then {t} else 0) :=

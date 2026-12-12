@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Elements
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.TypeTheory.RouteFamilyCwf
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.TypeTheory.RouteFamilyCwf
 
 /-!
 # The CwF of category-indexed families
@@ -16,6 +18,8 @@ model.  A category-indexed family descends to the support relation
 the family.  Thus proposition truncation is lawful for route-insensitive
 families and is provably unavailable for families that observe path identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.ReflectiveCode
-import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
-import Mettapedia.TypeTheory.ExactCodeModalityModel
+module
+
+public import Mettapedia.Computability.ReflectiveCode
+public import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
+public import Mettapedia.TypeTheory.ExactCodeModalityModel
 
 /-!
 # Exact command code for indexed-polynomial protocols
@@ -22,6 +24,8 @@ These are representation and operational correspondence results.  They do
 not make quotation an execution rule, identify rho name equations with
 contextual splicing, or choose a protocol scheduler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

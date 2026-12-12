@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.SubstitutionTranslation
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.SubstitutionTranslation
 
 /-!
 # Type information lost by the simple-fragment erasure
@@ -15,6 +17,8 @@ has no left inverse recovering intrinsic terms, even at a fixed closed type.
 This is a boundary for retaining typing information; it is not a failure of
 type preservation or an obstruction to comparisons modulo conversion.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

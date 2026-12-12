@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedContextQuotient
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualFibres
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedContextQuotient
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualFibres
 
 /-!
 # Formation-sensitive evidence in the full typed context model
@@ -14,6 +16,8 @@ The fibre maps are injective because the earned typed equations are the
 same at the supplied raw telescope. No coverage of all typed admissions or
 preservation of selected comprehension representatives is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

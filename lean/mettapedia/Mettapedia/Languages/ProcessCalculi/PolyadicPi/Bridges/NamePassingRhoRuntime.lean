@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRho
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentProtocol
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInitialRuntime
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRho
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentProtocol
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInitialRuntime
 
 /-!
 # The whole environment compiler enters the real core-rho runtime
@@ -14,6 +16,9 @@ lambda laws continue to be interpreted by the existing source protocol.
 Runtime initialization is distinct from arbitrary-schedule reflection and
 from the observation contract of a compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

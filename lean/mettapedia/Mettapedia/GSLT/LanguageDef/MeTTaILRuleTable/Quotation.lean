@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILRuleTable
-import Lean.Elab.SyntheticMVars
-import Lean.Meta.Eval
+module
+
+public meta import Lean.Elab.Term.TermElabM
+public import Mettapedia.GSLT.LanguageDef.MeTTaILRuleTable
+public meta import Mettapedia.GSLT.LanguageDef.MeTTaILRuleTable
+public import Lean.Elab.SyntheticMVars
+public meta import Lean.Elab.SyntheticMVars
+public import Lean.Meta.Eval
+public meta import Lean.Meta.Eval
 
 /-!
 # A literal rule table from a closed presentation
@@ -8,6 +14,8 @@ import Lean.Meta.Eval
 Elaboration prepares ordinary constructor data. Consumers check the
 resulting table against the rule list before using the replay theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

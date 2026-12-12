@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategory
 
 /-!
 # Cartesian structure of persistent proof observation
@@ -10,6 +12,9 @@ actual proof-realization construction. Product laws hold at the declared proof
 observation; no physical theorem occurrence is consumed by weakening or copied
 by contraction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

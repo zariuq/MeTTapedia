@@ -1,6 +1,9 @@
 module
 
 public import Lean
+import Lean.Elab.ParseImportsFast
+import Lake.Build.Trace
+meta import Lake.Build.Trace
 import all Lean.Elab.Idbg
 
 public section
@@ -75,12 +78,76 @@ private def readHeader (name : Name) (path : FilePath) : IO (String × List Name
     xs.toList.mapM Idbg.nameFromJson?
   return (row, imports)
 
+@[noinline] private unsafe def packDirectAliases (path : FilePath) : IO (String × CompactedRegion) := do
+  let (data, region) ← readModuleData path
+  let entries := (data.entries.find? (fun row => row.1 == aliasExtension.name)).map Prod.snd
+  let pairs := entries.getD #[] |>.map fun entry =>
+    let (alias, target) : AliasEntry := unsafeCast entry
+    Json.arr #[Idbg.nameToJson alias, Idbg.nameToJson target]
+  return ((Json.arr pairs).compress, region)
+
+private def readDirectAliases (path : FilePath) : IO Json := do
+  let (pairs, region) ← unsafe packDirectAliases path
+  unsafe region.free
+  IO.ofExcept (Json.parse pairs)
+
+/-- Identify sources that only introduce names through ordinary export commands. -/
+private def isExportForwarder (env : Environment) (path : String) : IO Bool := do
+  let input := Parser.mkInputContext (← IO.FS.readFile (FilePath.mk path)) path
+  let (_, header, messages) ← Parser.parseHeader input
+  if messages.hasErrors then return false
+  let mut cursor := header
+  let mut depth := 0
+  let mut hasExport := false
+  repeat
+    let (command, next, errors) := Parser.parseCommand input { env, options := {} } cursor messages
+    if errors.hasErrors then return false
+    if command.isOfKind ``Parser.Command.eoi then return hasExport && depth == 0
+    if next.pos.byteIdx <= cursor.pos.byteIdx then return false
+    if command.isOfKind ``Parser.Command.namespace then
+      depth := depth + 1
+    else if command.isOfKind ``Parser.Command.end then
+      if depth == 0 then return false
+      depth := depth - 1
+    else if command.isOfKind ``Parser.Command.export then
+      hasExport := true
+    else if !command.isOfKind ``Parser.Command.moduleDoc then
+      return false
+    cursor := next
+  return false
+
 /-- Read the same import headers and compiled import names that Lean uses. -/
 def main (args : List String) : IO Unit := do
+  if args == ["--stdin-header"] then
+    let header ← Lean.parseImports' (← (← IO.getStdin).readToEnd) "<stdin>"
+    IO.println (toJson header).compress
+    return
   if args == ["--path-names"] then
     let rows : Array (Array String) ← readJsonValue (← (← IO.getStdin).readToEnd)
     let names := rows.map fun parts => (parts.foldl Name.str .anonymous).toString
     IO.println (toJson names).compress
+    return
+  if let "--header-ends" :: paths := args then
+    let positions ← paths.mapM fun (path : String) => do
+      let input := Parser.mkInputContext (← IO.FS.readFile (FilePath.mk path)) path
+      let (_, state, messages) ← Parser.parseHeader input
+      if messages.hasErrors then
+        throw (IO.userError s!"could not parse import header of {path}")
+      return state.pos.byteIdx
+    IO.println (toJson positions).compress
+    return
+  if let "--export-forwarders" :: paths := args then
+    let env ← mkEmptyEnvironment
+    let forwarders ← paths.mapM (isExportForwarder env)
+    IO.println (toJson forwarders).compress
+    return
+  if let "--direct-aliases" :: paths := args then
+    let aliases ← paths.mapM (readDirectAliases ∘ FilePath.mk)
+    IO.println (toJson aliases).compress
+    return
+  if let "--lake-source-hashes" :: paths := args then
+    let hashes ← paths.mapM fun path => toString <$> Lake.computeTextFileHash (FilePath.mk path)
+    IO.println (toJson hashes).compress
     return
   let request ← readRequest args
   let reportMissing := request.reportMissing.getD false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolIdleFrame
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolIdleFrame
 
 /-!
 # Public channel roles recover the source arity of lowered listeners
@@ -12,6 +14,9 @@ though both lowered listeners have unary target headers.
 These are source-prefix compatibility results. They do not assume or provide
 an arbitrary-target operational reflection theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationContent
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationContent
+import all Mathlib.Data.List.Sort
 
 /-!
 # A component's parts read canonically
@@ -9,6 +12,9 @@ multiset's argument as the multiset of its canonical block (`multisetPart`), any
 `recanon_apply_other`, `recanon_lambda`, `recanon_multiLambda`, `recanon_collection`); variables and explicit
 substitutions stay. A lone atom is its own canonical block, its parts read again (`canonicalOf_atom`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

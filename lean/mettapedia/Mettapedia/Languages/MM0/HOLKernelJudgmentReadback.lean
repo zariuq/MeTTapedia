@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelTermReadbackCoherence
-import Mettapedia.Languages.MM0.HOLKernelJudgment
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTermReadbackCoherence
+public import Mettapedia.Languages.MM0.HOLKernelJudgment
 
 /-!
 # Intrinsic reading of mixed native HOL judgments
@@ -15,6 +17,8 @@ Assertions retain the actual source formula. Native context conjunction and
 consequence become source conjunction and implication. Reading a judgment
 does not supply a derivation of its logical reading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

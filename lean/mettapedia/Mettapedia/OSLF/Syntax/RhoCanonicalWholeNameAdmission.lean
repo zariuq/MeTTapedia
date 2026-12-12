@@ -1,7 +1,10 @@
-import Mettapedia.OSLF.Syntax.RhoWholeNameAdmission
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParameterizedRewriteSystem
+module
+
+public import Mettapedia.OSLF.Syntax.RhoWholeNameAdmission
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParameterizedRewriteSystem
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Rho whole-name admission after structural canonicalization
@@ -15,6 +18,9 @@ Well-sorted, canonically admitted surface firings execute in the existing
 rho theory. The unrestricted raw receipt relation can still choose an
 ill-sorted intermediate term. The executable surface parser is unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -278,17 +284,17 @@ namespace RawBoundary
 open Reduction (Reduces)
 open DerivedContextualStep (RhoStep RhoStepAt)
 
-private def zero : Pattern := .apply "PZero" []
-private def wire : Pattern := .apply "NQuote" [zero]
-private def payload : Pattern := .apply "POutput" [wire,zero]
-private def wrapped : Pattern :=
+def zero : Pattern := .apply "PZero" []
+def wire : Pattern := .apply "NQuote" [zero]
+def payload : Pattern := .apply "POutput" [wire,zero]
+def wrapped : Pattern :=
   .apply "NQuote" [.collection .hashBag [.apply "PDrop" [.bvar 0],zero] none]
-private def body (name : Pattern) : Pattern := .apply "PDrop" [name]
-private def out : Pattern := .apply "POutput" [wire,payload]
-private def receive (name : Pattern) : Pattern := .apply "PInput" [wire,.lambda none (body name)]
+def body (name : Pattern) : Pattern := .apply "PDrop" [name]
+def out : Pattern := .apply "POutput" [wire,payload]
+def receive (name : Pattern) : Pattern := .apply "PInput" [wire,.lambda none (body name)]
 def source : Pattern := .collection .hashBag [out,receive (.bvar 0)] none
 def surfaceSpelling : Pattern := .collection .hashBag [out,receive wrapped] none
-private def illSortedBody : Pattern := .apply "NQuote" [.apply "PDrop" [body (.bvar 0)]]
+def illSortedBody : Pattern := .apply "NQuote" [.apply "PDrop" [body (.bvar 0)]]
 def illSortedResidual : Pattern := .collection .hashBag [illSortedBody] none
 
 private theorem wireTyped {bound : List String} :

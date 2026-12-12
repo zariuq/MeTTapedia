@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
-import Mettapedia.Logic.LP.FiniteNameFloor
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
+public import Mettapedia.Logic.LP.FiniteNameFloor
 
 /-!
 # PeTTa's declaration choice before call execution
@@ -10,6 +12,8 @@ variable identities. Arity exclusion tests for a *literal* arrow of known
 length. Opening the selected declaration as an arrow is a later operation
 and can bind its head. A translation rejection is not an ordinary plan.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # Runs of one alternative beside dead ones
@@ -14,6 +16,8 @@ A store whose last equation sets two data with different operators at the root, 
 different operators at the root of their first elements, has no solution (`dead_of_roots`,
 `dead_of_heads`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutSiteMatching
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadoutSubstitution
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutSiteMatching
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadoutSubstitution
 
 /-!
 # Independent material W formation commutes with universe raising
@@ -11,6 +13,9 @@ raised lower readings. Native future-tree transport supplies both branch
 lifts for a constructed material matching, rather than equating carriers
 merely because their native fibres are equivalent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

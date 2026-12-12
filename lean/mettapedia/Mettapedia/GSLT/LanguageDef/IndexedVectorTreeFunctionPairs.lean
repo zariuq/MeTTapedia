@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorFunctionPairs
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditionsControls
+module
+
+public import Mettapedia.Logic.HOL.ConstructorFunctionPairs
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditionsControls
 
 /-!
 # Evidence pairs on the existing recursive-space/function-vector carrier
@@ -10,6 +12,9 @@ Retained projection laws use the existing element-selection and recursion
 premises plus the actual raw constructor field law. The chosen model realizes
 all ten joined premises and distinguishes swapped pair components.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

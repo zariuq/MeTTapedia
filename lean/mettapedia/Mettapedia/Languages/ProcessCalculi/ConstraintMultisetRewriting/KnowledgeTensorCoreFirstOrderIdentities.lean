@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrder
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorInitial
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrder
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorInitial
 
 /-!
 # The first-order step on occurrence identities: runs are zoned proofs
@@ -24,6 +26,9 @@ identities. Read on identities, the first-order step is a zoned system at one fr
   knowledge is consistent, with the same firings in the same order. Every kind of check and
   every region query, whatever it observes, is included, and no supply of occurrences is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

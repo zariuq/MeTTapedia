@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.Compilation
+module
+
+public import Mettapedia.Logic.BDD.Compilation
 
 /-!
 # ProbMeTTa Runtime Core
@@ -26,6 +28,8 @@ Negative example:
 - this file does not formalize program-construction macros like `::` or `::=>`;
   it isolates only the query/runtime fragment of `lib_prob.metta`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

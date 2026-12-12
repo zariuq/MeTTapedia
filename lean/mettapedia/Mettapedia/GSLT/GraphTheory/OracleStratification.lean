@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.GraphTheory.ReflectiveBetaBubble
-import Mettapedia.GSLT.Logic.ObserverDetermination
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.GraphTheory.ReflectiveBetaBubble
+public import Mettapedia.GSLT.Logic.ObserverDetermination
 
 /-!
 # The stratified escape: the next stage decides, and changes nothing it decides
@@ -38,6 +40,8 @@ The β-oracle is a parameter: any decision of β-conversion (an instance of
 exists classically (`classicalOracle`); no λ-term implements one
 (`no_lambda_decides_betaConv`).  The theorems hold for every oracle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

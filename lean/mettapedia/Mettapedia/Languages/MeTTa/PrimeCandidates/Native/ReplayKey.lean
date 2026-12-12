@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.FibreReplayKey
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateAbstractImplementationModel
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.FibreReplayKey
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateAbstractImplementationModel
 
 /-!
 # Replay-key consequences of candidate exact codecs
@@ -8,6 +10,9 @@ candidate's abstract exact codec supplies a recovering decoder and therefore an
 exact replay key.  Every observation of the retained state is consequently
 constant on the codec's key fibres.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates
 

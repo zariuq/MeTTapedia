@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Bool.Basic
-import Mathlib.Order.Irreducible
-import Mathlib.Order.WithBot
-import Mathlib.Tactic.Tauto
+module
+
+public import Mathlib.Algebra.Ring.Defs
+public import Mathlib.Data.Bool.Basic
+public import Mathlib.Order.Irreducible
+public import Mathlib.Order.WithBot
+public import Mathlib.Tactic.Tauto
 
 /-!
 # Confidentiality and integrity labels
@@ -18,6 +20,8 @@ appear observable when no derivation is observable. `InfPrime` is the precise
 clearance condition used below; the compartment counterexample shows why it
 cannot be omitted. At top clearance an empty meet also needs a presence bit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

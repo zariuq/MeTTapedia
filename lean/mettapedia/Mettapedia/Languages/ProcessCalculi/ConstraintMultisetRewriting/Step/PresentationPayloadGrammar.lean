@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloads
-import Mettapedia.GSLT.Parsing.LanguageDefGrammarAlgebra
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloads
+public import Mettapedia.GSLT.Parsing.LanguageDefGrammarAlgebra
 
 /-! # Binding-tree payloads constructed by the authored grammar
 
@@ -13,6 +15,9 @@ Every binding tree has an actual grammar derivation, at arbitrary finite depth.
 This is the printing-to-derivation direction and its structural readback law;
 uniqueness among all parses of the printed text is a separate result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

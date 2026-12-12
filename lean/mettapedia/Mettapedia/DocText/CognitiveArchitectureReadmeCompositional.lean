@@ -1,8 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.CognitiveArchitectureReadmeCompositional
 
@@ -12,13 +20,13 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
-private def framework_N := regN "framework"
-private def module_N := regN "module"
-private def result_N := regN "result"
+def framework_N := regN "framework"
+def module_N := regN "module"
+def result_N := regN "result"
 private def status_N := regN "status"
 
 inductive CognitiveArchitectureClaim where
@@ -238,7 +246,7 @@ def allCognitiveArchitectureHeadings : List CognitiveArchitectureHeading :=
 def parseCognitiveArchitectureHeadingLine? (line : String) : Option CognitiveArchitectureHeading :=
   allCognitiveArchitectureHeadings.find? (fun h => renderCognitiveArchitectureHeading h = line)
 
-private def claimBullet (c : CognitiveArchitectureClaim) : ClaimBullet :=
+def claimBullet (c : CognitiveArchitectureClaim) : ClaimBullet :=
   { text := renderCognitiveArchitectureClaim c }
 
 def cognitiveArchitectureReadmeBlocks : List ReadmeBlock :=
@@ -344,7 +352,7 @@ theorem cognitiveArchitecture_heading_image_witness
     parseCognitiveArchitectureHeadingLine? renderCognitiveArchitectureHeading cognitiveArchitectureReadmeBlocks
     cognitiveArchitecture_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List CognitiveArchitectureClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List CognitiveArchitectureClaim)) (rendered : String)
     (c : CognitiveArchitectureClaim) : List (String × List CognitiveArchitectureClaim) :=
   match acc with
   | [] => [(rendered, [c])]

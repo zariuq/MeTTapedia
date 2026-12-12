@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
-import Mettapedia.Languages.OCaml.Machine
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public import Mettapedia.Languages.OCaml.Machine
 
 /-! The indexed compiler's source-machine state boundary. Pattern and clause
 references must resolve in the prepared pool. Values, environments and code
 references reuse the compiler's existing representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

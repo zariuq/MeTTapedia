@@ -1,4 +1,6 @@
-import Mettapedia.Logic.GovernanceReasoning.TreatyKernel
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.TreatyKernel
 
 /-!
 # Occurrence MVP: Admitted Traces for Treaty Reasoning
@@ -29,6 +31,8 @@ connects evidence-based acceptance to treaty compliance.
 - GPT-5.2 Pro review (2026-03-02): admitted-trace architecture
 - Event Calculus: `happens(E,T)` style occurrence predicates
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.OccurrenceMVP
 

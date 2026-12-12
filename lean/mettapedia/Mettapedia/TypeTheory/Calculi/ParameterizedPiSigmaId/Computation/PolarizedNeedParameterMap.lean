@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
-import Mettapedia.Machines.BranchLocalNeed.Representation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
+public import Mettapedia.Machines.BranchLocalNeed.Representation
 
 /-!
 # Parameter maps through polarized computations and captured values
@@ -10,6 +12,9 @@ The existing representation map then transports heaps, caches and receipts.
 Native/value/Need variable indices and machine-owned identities stay fixed.
 This is parameter instantiation, not a source elaborator or a typing policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

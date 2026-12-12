@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Specialization.Driving
+module
+
+public import Mettapedia.Machines.Specialization.Driving
 
 /-!
 # Interleaving compiled segments and ordinary steps
@@ -8,6 +10,8 @@ after an ordinary step. Each successful dispatch spends the exact primitive debi
 unavailable or too-long segment leaves the source step in charge. The dispatch ledger counts
 engine transitions, not time or the expense of choosing a segment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

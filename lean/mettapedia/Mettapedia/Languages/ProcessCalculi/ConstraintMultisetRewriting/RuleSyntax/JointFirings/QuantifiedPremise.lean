@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Tensor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Tensor
 
 /-!
 # Conservative extension by resolved occurrence groups
@@ -10,6 +12,8 @@ group under those models. The same argument applies to read and take groups.
 An entry retains its occurrence identity and contributes an output block.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.QuantifiedPremise
@@ -18,7 +22,7 @@ open Interface (Frames)
 open MeTTaCalculus.OccurrenceCommits (Enabled)
 open OneFrame (Terms frames ext)
 
-universe uT uS uO
+universe uT uS uO uP
 
 variable {T : Type uT} {S : Type uS} {O : Type uO}
 
@@ -86,17 +90,20 @@ def extendSelection (group : Group O T) (mode : Mode) (base : Selection O) : Sel
   ⟨base.taken ++ (group.takes mode).map Entry.occurrence,
     base.read ++ (group.reads mode).map Entry.occurrence, base.made ++ group.made⟩
 
-/-- The raw catalog of finite expansions. Exactness is a premise of a
-quantified firing, and the raw catalog only supplies its physical rules. -/
-def expansions (P : Program (Terms T)) : Program (Terms T) :=
-  { rule | ∃ base ∈ P, ∃ (group : Group O T) (mode : Mode), rule = group.extendRule mode base }
+/-- The raw catalog of finite expansions: a site for every site of the program, every group and every
+mode, holding the extension of the rule at that site. Exactness is a premise of a quantified firing,
+and the raw catalog only supplies its physical rules. -/
+def expansions (P : Program.{_, _, uP} (Terms T)) : Program.{_, _, max uP uO uT} (Terms T) where
+  Site := P.Site × Group O T × Mode
+  rule site := site.2.1.extendRule site.2.2 (P.rule site.1)
 
 variable (A : SubstitutionAction T S) {P : Program (Terms T)}
   {s : State (Terms T) O}
 
 def elaborate (group : Group O T) (mode : Mode) (base : Firing O (ext A) P s.frame) :
     Firing O (ext A) (expansions (O := O) P) s.frame :=
-  ⟨group.extendRule mode base.rule, ⟨base.rule, base.member, group, mode, rfl⟩,
+  ⟨group.extendRule mode base.rule,
+    ⟨(base.site, group, mode), congrArg (group.extendRule mode) base.rule_site⟩,
     base.ext, base.opening, group.extendSelection mode base.selection, base.seen⟩
 
 private theorem mem_takes {group : Group O T} {mode : Mode} {entry : Entry O T}

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Structural.Generated
-import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Structural.Generated
+public import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Controls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

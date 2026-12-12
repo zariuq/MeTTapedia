@@ -1,0 +1,9 @@
+; The same, the abstraction case handing the checker's premise to the typing rule as it is. Refused.
+(theorem type_checking_sound ((d (checks $t $T))) (typed $t $T)
+  (induct d
+    (arm C_App (f a) (T_App (ih f) (ih a))
+    (arm C_Abs (body) (T_Abs body)
+    (arm C_Tru () (T_Tru)
+    (arm C_Fls () (T_Fls)
+    (arm C_Test (c t e) (T_Test (ih c) (ih t) (ih e))
+    (arm variable (dt) dt end))))))))

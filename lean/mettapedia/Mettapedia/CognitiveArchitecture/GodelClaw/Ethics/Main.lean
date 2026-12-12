@@ -1,22 +1,24 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Foundation
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsKernel
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsTrustTriangleExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.ProtectedGoals
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.ProtectedFreedomBridge
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalEthicsKernel
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalResolution
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalComplexity
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblems
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblemCaseStudies
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalResolutionTrustTriangleExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.WMGrounding
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.GewirthTrustTriangleExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ChoicePointTrustTriangleExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.CoupledCommunitiesMeaningAgencyExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Examples
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Foundation
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsKernel
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsTrustTriangleExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.ProtectedGoals
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.ProtectedFreedomBridge
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalEthicsKernel
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalResolution
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalComplexity
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblems
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblemCaseStudies
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalResolutionTrustTriangleExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.WMGrounding
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.GewirthTrustTriangleExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ChoicePointTrustTriangleExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.CoupledCommunitiesMeaningAgencyExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Examples
 
 /-!
 # GodelClaw Ethics
@@ -44,3 +46,5 @@ This keeps legacy modules in place while giving future work a proper folder:
 - `BodhisattvaExample` for the concrete trust-triangle ethics instantiation.
 - `Examples` for concrete trust-triangle instantiations.
 -/
+
+@[expose] public section

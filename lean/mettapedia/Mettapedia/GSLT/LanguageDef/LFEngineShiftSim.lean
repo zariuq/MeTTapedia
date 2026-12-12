@@ -8,8 +8,12 @@ reduces inside `Pi`/`Lam`/`App`/`shiftVar` contexts, so the proof adds a context
 
 Integrity: 0 sorry / 0 native_decide; `#print axioms` clean.
 -/
-import Mettapedia.GSLT.LanguageDef.LFEngineSim
-import Mettapedia.GSLT.LanguageDef.LFEngineCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.LFEngineSim
+public import Mettapedia.GSLT.LanguageDef.LFEngineCorrespondence
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFShiftSim
 

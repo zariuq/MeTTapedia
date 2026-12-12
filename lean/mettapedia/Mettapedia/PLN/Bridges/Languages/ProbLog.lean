@@ -1,10 +1,12 @@
-import Mettapedia.PLN.Bridges.Languages.ProbLog.FactorReadouts
-import Mettapedia.PLN.Bridges.Languages.ProbLog.ExtensionControls
-import Mettapedia.PLN.Bridges.Languages.ProbLog.MassSemantics
-import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Spec
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.FactorReadouts
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.ExtensionControls
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.MassSemantics
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Spec
 
 /-!
 # PLN bridges for ProbLog
@@ -12,3 +14,5 @@ import Mettapedia.PLN.Bridges.Languages.ProbLog.Spec
 ProbLog distribution-semantics and compilation correspondences routed through
 the PLN world-model and evidence interfaces.
 -/
+
+@[expose] public section

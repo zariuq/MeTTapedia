@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedTransport
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedTransport
 
 /-!
 # Renaming the original annotated All program
@@ -7,6 +9,9 @@ The source program, including its universe motive and branch annotations,
 commutes with every scoped renaming. This follows from its substitution law;
 it requires no computation rule or equality-reflection assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

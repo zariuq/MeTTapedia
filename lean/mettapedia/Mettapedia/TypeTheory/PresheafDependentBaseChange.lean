@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafDependentAdjunction
-import Mettapedia.TypeTheory.SliceBeckChevalley
+module
+
+public import Mettapedia.TypeTheory.PresheafDependentAdjunction
+public import Mettapedia.TypeTheory.SliceBeckChevalley
 
 /-!
 # Dependent-product base change on presheaf slices
@@ -12,6 +14,9 @@ Its evaluation and abstraction laws retain entire slice morphisms.
 This is change of context within one presheaf model. It does not assert
 that an arbitrary change of the underlying syntax category preserves Pi.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

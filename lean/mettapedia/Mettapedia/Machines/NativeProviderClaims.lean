@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Native transport resource claims
@@ -14,6 +16,8 @@ and the external executor are separate contracts. In particular, registering
 dispatch intent is not evidence of provider acceptance and does not itself
 perform a send. A replay grants no new execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

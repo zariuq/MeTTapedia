@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternProblems
-import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
-import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternProblems
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
+public import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # First-order shapes of contextual pattern equations
@@ -17,6 +19,8 @@ instantiation, even when the supplied images are arbitrary terms. Every
 higher-order model consequently supplies a first-order shape model. The
 pattern premise is essential for using shape failure as a refutation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

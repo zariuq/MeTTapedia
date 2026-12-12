@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 
 /-! # Interpretation of the address-only HOL term graph
 
 The interpretation is used in proofs. The native constructors neither unfold
 terms into trees nor consult an interpretation to compare two handles.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory
 

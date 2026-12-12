@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RegionObservations
-import Mettapedia.Machines.FiniteModeInformation
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionObservations
+public import Mettapedia.Machines.FiniteModeInformation
 
 /-!
 # Mode is an exact instance of the future-observation quotient
@@ -14,6 +16,9 @@ The count vectors are unbounded. Finitely many labels do not imply a finite
 summary alphabet or constant bit space. Extending the labels, observing mass,
 or allowing deletion changes the interface and invalidates this quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

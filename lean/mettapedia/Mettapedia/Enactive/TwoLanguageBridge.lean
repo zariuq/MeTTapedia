@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.Finite
-import Mettapedia.Evidence.TwoLanguage
+module
+
+public import Mettapedia.Enactive.Finite
+public import Mettapedia.Evidence.TwoLanguage
 
 /-!
 # Two-language evidence and enactive abstraction layers
@@ -21,6 +23,8 @@ References:
 * P. Wang, *Formalization of Evidence: A Comparative Study*, JAGI 1 (2009).
 * M. T. Bennett, *Is Complexity an Illusion?* (2024).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

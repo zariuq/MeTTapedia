@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Opening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Opening
 
 /-!
 # Deriving shared-interface amalgamation from actual fresh openings
@@ -9,6 +11,8 @@ captured parameters with ambient arguments. Thus compatibility over the shared
 interface is derived from the actual firing information, not added as a new
 freshness or solver axiom.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

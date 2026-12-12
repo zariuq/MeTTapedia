@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairControls
 
 /-!
 # A shared binder body is counted once after flexible-pair solving
@@ -10,6 +12,8 @@ An unrelated active contextual image contributes on both sides. Dropping the
 factorization requirement is unsound: the retained interface cannot repair
 a dependency on an unshared parameter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

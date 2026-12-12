@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
 
 /-!
 # Fetched selection of two term records by handle
@@ -8,6 +10,9 @@ count before any address arithmetic. A successful path leaves both
 handles intact. A failed path jumps to the malformed-input exit
 before calculating or loading either record.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

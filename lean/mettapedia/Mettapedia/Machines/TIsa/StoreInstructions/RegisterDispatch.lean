@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterInstruction
-import Mettapedia.Machines.TIsa.StoreInstructions.WordDecisionProgram
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterInstruction
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordDecisionProgram
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
 
 /-!
 # Register-code dispatch over resident operand words
@@ -9,6 +11,9 @@ The descriptor contains an operand, not a preselected exit. In
 particular the native block compares the candidate count before
 considering any singleton reply. It also checks the current match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

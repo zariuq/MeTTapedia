@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Walk or gather: the access-path choice of a lazy ordered read
@@ -28,6 +30,8 @@ Costs are natural numbers in units of one row walked. `walk` is the cost at
 which the walk alone would satisfy the demand (at most the rows of the
 order's ranges).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

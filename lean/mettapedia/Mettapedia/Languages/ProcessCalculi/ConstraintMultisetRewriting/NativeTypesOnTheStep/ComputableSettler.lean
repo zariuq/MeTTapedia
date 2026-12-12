@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionSettlingCore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Preservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionSettlingCore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Preservation
 
 /-!
 # A computable settler from decided solver families
@@ -31,6 +33,9 @@ declaration is usable at, so it converts along σ exactly when its declaration, 
 the row's type. Codes in general have no principal type here (an abstraction carries no domain), which is
 also why raw typing is not closed under agreement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypedCallLowering
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypedCallLowering
 
 /-!
 # A typed call is not its body
@@ -20,6 +22,8 @@ Controls on services that answer once per success:
 Inlining the emitted actions instead of the body alone is the source protocol, by
 `TypedCallLowering.compileCall_exact` and `TypedCallLowering.compileFamily_exact`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.ProbabilityTheory.MarkovChain.Restart
-import Mettapedia.ProbabilityTheory.MarkovChain.SuccessorRepresentation
+module
+
+public import Mettapedia.ProbabilityTheory.MarkovChain.Restart
+public import Mettapedia.ProbabilityTheory.MarkovChain.SuccessorRepresentation
 
 /-! Kernel dependencies of finite restart-walk bounds. -/
+
+@[expose] public section
 #print axioms Mettapedia.ProbabilityTheory.MarkovChain.Restart.l1_sub_comm
 #print axioms Mettapedia.ProbabilityTheory.MarkovChain.Restart.l1_triangle_sub
 #print axioms Mettapedia.ProbabilityTheory.MarkovChain.Restart.abs_coordinate_le_l1

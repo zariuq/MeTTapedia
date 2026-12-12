@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
 
 /-!
 # Which language definitions admit an interactive presentation
@@ -19,6 +21,9 @@ interactive theory asks for more: the selected rewrite is a base rule.  The
 difference is not cosmetic, since a theory all of whose rules ask for a
 reduction of a subterm has no reduction at all.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

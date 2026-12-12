@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
-import Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+public import Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation
 
 /-!
 # Prepared assertion-record compilation for Metamath inference
@@ -13,6 +15,8 @@ The source semantics remains the authored ordered scan.  A malformed snapshot
 with duplicate assertion labels can still be scanned, but it is not admitted
 to the indexed path; the negative example records the observable ambiguity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferencePreparedAssertionCompilation
 
@@ -185,19 +189,22 @@ theorem projected_preparedAssertionApplication
 
 namespace Examples
 
-private def emptyFrame : RuntimeFrame := ⟨#[], #[]⟩
+protected def emptyFrame : RuntimeFrame := ⟨#[], #[]⟩
+open Mettapedia.Languages.Metamath.InferencePreparedAssertionCompilation.Examples (emptyFrame)
 
-private def firstAssertion : AssertionView where
+protected def firstAssertion : AssertionView where
   label := "dup"
   formula := ⟨"|-", [.const "A"]⟩
   frame := emptyFrame
   hypotheses := []
+open Mettapedia.Languages.Metamath.InferencePreparedAssertionCompilation.Examples (firstAssertion)
 
-private def secondAssertion : AssertionView where
+protected def secondAssertion : AssertionView where
   label := "dup"
   formula := ⟨"|-", [.const "B"]⟩
   frame := emptyFrame
   hypotheses := []
+open Mettapedia.Languages.Metamath.InferencePreparedAssertionCompilation.Examples (secondAssertion)
 
 def duplicateProjection : PrefixProjection where
   declaredConstants := ["|-", "A", "B"]

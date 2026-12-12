@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAccumulator
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationReflection
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAccumulator
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationReflection
 
 /-!
 # Authored declaration results and the distinct-key accumulator
@@ -9,6 +11,9 @@ quotation client. These theorems connect its existing declaration operations
 to the independently proved accumulator result. They do not claim that new
 accumulator GSLT rules or a native lowering have been authored or generated.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDeclarationAccumulatorSource
 

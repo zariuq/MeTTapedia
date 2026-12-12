@@ -1,5 +1,7 @@
-import Mathlib.Order.Closure
-import Mettapedia.Cybernetics.ObservedVariety
+module
+
+public import Mathlib.Order.Closure
+public import Mettapedia.Cybernetics.ObservedVariety
 
 /-!
 # Relational closure with derivation receipts
@@ -24,6 +26,8 @@ Reference:
 - F. Heylighen, *Relational Closure: a mathematical concept for
   distinction-making and complexity analysis* (1990).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

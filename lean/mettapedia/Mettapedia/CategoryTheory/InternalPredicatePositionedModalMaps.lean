@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
-import Mettapedia.CategoryTheory.InternalPredicateImplicationFunctionMaps
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
+public import Mettapedia.CategoryTheory.InternalPredicateImplicationFunctionMaps
 
 /-!
 # Complete positioned-modal operators under weak theory maps
@@ -10,6 +12,8 @@ the complete instance context and existential quantification follows the
 focus map. Finite-limit closed maps preserving the local truth/conjunction
 data earn preservation of the entire operator and every supplied input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

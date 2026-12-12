@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
-import Mettapedia.OSLF.Syntax.BindingScopeEqualizerFinite
-import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
+public import Mettapedia.OSLF.Syntax.BindingScopeEqualizerFinite
+public import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
 
 /-!
 # One flexible hole at two parameter maps
@@ -10,6 +12,8 @@ equation. Every solution factors through that helper, while all unrelated
 declarations remain available. The construction uses the existing binding
 terms and applies to the declared structural-equality profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

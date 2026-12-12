@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.RefinementBridge
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementNativeDeclarationModels
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.RefinementBridge
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementNativeDeclarationModels
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Native evaluator controls for the generated intuitionistic fragment
@@ -9,6 +11,9 @@ An existing independently specified dependent scalar model supplies the atomic
 code and meaning. The embedded code runs through the shared native evaluator,
 retaining its scalar parameter; zero and a positive parameter are separated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

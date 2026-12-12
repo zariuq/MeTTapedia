@@ -1,10 +1,12 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosureRegression
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicy
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicyRegression
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointSPNBridge
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointSPNBridgeRegression
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosureRegression
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicy
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicyRegression
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointSPNBridge
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointSPNBridgeRegression
 
 /-!
 # PLN world-model fixpoint closure

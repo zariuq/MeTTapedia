@@ -6,16 +6,21 @@ Purpose: Exercise the Type-valued heterogeneous prefix zipper on two real
   source-administrative steps followed by the reachable non-ground q/1 call.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariantRenaming
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundNestedCallRegression
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariantRenaming
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundNestedCallRegression
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologHeterogeneousPrefixRegression
 
 /-- Explicit ingress for legacy producer fixtures; erasure is never inserted
 implicitly at a transition boundary. -/
-private abbrev legacyActive
+abbrev legacyActive
     (state : PrologNestedCallReadyBridge.RepresentativeActivePayloadState) :
     PrologHeterogeneousPrefixBridge.ProductPhaseState :=
   .active

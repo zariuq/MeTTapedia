@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Synthesis
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Synthesis
 
 /-!
 # The kernel's checking algorithm, as a relation
@@ -18,6 +20,8 @@ For a rule package with the facts about the weak-head forms of its types, whose
 declared constant types are types, a derivation in a formed context is a typing
 derivation (`CheckingAlgorithm.sound`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

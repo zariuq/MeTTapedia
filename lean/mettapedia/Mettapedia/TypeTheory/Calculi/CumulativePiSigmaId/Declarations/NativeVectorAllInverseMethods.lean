@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllInverseMotive
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIdentityPairApplication
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllInverseMotive
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIdentityPairApplication
+
+@[expose] public section
 
 /-!
 # Identity evidence for the All inverse induction methods
@@ -322,3 +326,5 @@ theorem expanded_cons_method_typed (direction : Direction) : Typed rules NativeV
 #print axioms expanded_cons_method_typed
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllInverseMethods
+
+end

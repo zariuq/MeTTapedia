@@ -1,8 +1,13 @@
-import Mettapedia.Languages.Maude.PeanoNormalizationPaths
+module
+
+public import Mettapedia.Languages.Maude.PeanoNormalizationPaths
 
 /-! A positive polynomial weight for the authored Peano equations. Every
 forward equation step, including steps in typed contexts, strictly lowers
 the weight. This proves termination of all oriented strategies. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -12,7 +17,7 @@ namespace Mettapedia.Languages.Maude.PeanoNormalization
 
 open PeanoEquationRules
 
-private def finishWeight (id : String) (arguments : List Nat) : Nat :=
+def finishWeight (id : String) (arguments : List Nat) : Nat :=
   match id, arguments with
   | "peano.zero", [] => 1
   | "peano.succ", [value] => value + 1

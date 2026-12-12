@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Chaitin.Syntax
+module
+
+public import Mettapedia.Languages.Chaitin.Syntax
 
 /-!
 # Dynamic binding laws for Chaitin's historical Lisp
@@ -7,6 +9,8 @@ The first occurrence of a parameter wins, matching the reference interpreter.
 Bindings of distinct names preserve lookup; unsigned integers evaluate to
 themselves even when present among the parameter names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

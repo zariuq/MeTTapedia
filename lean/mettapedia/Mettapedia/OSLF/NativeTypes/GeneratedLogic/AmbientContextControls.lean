@@ -1,5 +1,112 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
+import all Mettapedia.Languages.ProcessCalculi.Ambient.CommSuccessors
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSCanonicalForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
+import all Mettapedia.Languages.ProcessCalculi.Ambient.CommReflection
+import all Mettapedia.Languages.ProcessCalculi.Ambient.ReadComm
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Equivalence
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+import all Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
+import all Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+import all Mettapedia.Languages.ProcessCalculi.Ambient.Comm
+import all Mettapedia.Languages.ProcessCalculi.Ambient.DecodingWellSubstitution
+import all Mettapedia.Languages.ProcessCalculi.Ambient.FullReflection
+import all Mettapedia.Languages.ProcessCalculi.Ambient.LocatedComm
+import all Mettapedia.Languages.ProcessCalculi.Ambient.ReadCanon
+import all Mettapedia.Languages.ProcessCalculi.CCS.Steps
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Exploration
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+import all Mettapedia.OSLF.Framework.FiniteModelContextual
+import all Mettapedia.OSLF.Framework.FiniteModelSearch
+import all Mettapedia.OSLF.MeTTaIL.CanonicalBags
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStep
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.Data.List.OptionMapM
+import all Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.Languages.ProcessCalculi.Ambient.CommSteps
+import all Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonForm
+import all Mettapedia.Languages.ProcessCalculi.Ambient.DecodingSubstitution
+import all Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSubstitution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+import all Mettapedia.OSLF.Framework.ConstructorCategory
+import all Mettapedia.OSLF.Framework.FiniteModelContexts
+import all Mettapedia.OSLF.Framework.FiniteModels
+import all Mettapedia.OSLF.Framework.HerbrandBridge
+import all Mettapedia.OSLF.MeTTaIL.CanonicalTyping
+import all Mettapedia.OSLF.MeTTaIL.CollectionLaws
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+import all Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+import all Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
+import all Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.OSLF.MeTTaIL.SetFree
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.OSLF.Framework.BackwardNarrowing
+import all Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
+import all Mettapedia.OSLF.Framework.NativeBasis
+import all Mettapedia.OSLF.Framework.PredFiniteSufficient
+import all Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+import all Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.RuleBinding
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Data.List.CachedMergeSort
+import all Mettapedia.GSLT.LanguageDef.BagNormalForm
+import all Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.ReflectionExtension
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.DecomposeSubstitution
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ObjectSubstitution
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMultisets
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+import all Mettapedia.GSLT.LanguageDef.SchemaTyping
+import all Mettapedia.GSLT.LanguageDef.SortedEquationInstance
 /-!
 # Controls: two-level context labels of mobile ambients at the front door
 
@@ -19,6 +126,9 @@ context one of the four two-level families. Each family enables a step that the 
 finite family of contexts in which redexes are immediate, but a context enabling a step only after another step
 separates processes too: the grandparent family is not needed to tell `out b.0` from `0` by saturated bisimilarity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

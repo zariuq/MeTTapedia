@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
-import Mathlib.Order.Heyting.Basic
-import Mathlib.Order.CompleteLattice.Basic
+module
+
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.CompleteLattice.Basic
 
 /-!
 # Pushforward of Heyting-valued models along value-carrier morphisms
@@ -17,6 +19,8 @@ Models with a given value carrier `Ω'` arise exactly this way from existing
 models; the companion file on evidence-valued models uses this to show what
 algebraic constraints a carrier choice imposes on the logic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace HeytingSem

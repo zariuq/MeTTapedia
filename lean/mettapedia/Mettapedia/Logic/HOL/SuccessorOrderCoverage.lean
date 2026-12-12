@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SuccessorOrderPositionBounds
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderPositionBounds
 
 /-!
 # Comparison coverage for the successor-closure relation
@@ -7,6 +9,9 @@ The covering disjunction distinguishes less, equality and reverse less.
 Natural induction is explicit. Coverage does not assert that the branches
 are disjoint: injectivity and zero/successor separation are separate laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

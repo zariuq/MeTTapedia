@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.TriangleNavigationCost
-import Mettapedia.Machines.Cursor.IndexedIntersection
+module
+
+public import Mettapedia.GSLT.Dynamics.TriangleNavigationCost
+public import Mettapedia.Machines.Cursor.IndexedIntersection
 
 /-!
 # Binary-seeking triangle navigation
@@ -10,6 +12,8 @@ two-coordinate prefixes connects the degree account to a logarithmic seek
 cost. The support-triangle bound does not bound duplicate derivation output.
 Parent-prefix generation, range preparation and leaf weights remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

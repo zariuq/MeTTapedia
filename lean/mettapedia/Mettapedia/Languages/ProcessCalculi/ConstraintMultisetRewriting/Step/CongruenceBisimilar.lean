@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceParallel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceParallel
 
 /-!
 # Bisimilarity of the ordinary step is a congruence for disjoint parallel composition
@@ -42,6 +44,9 @@ every context itself; an open system can only receive contexts at its ports (`Ra
 from the second; the composites hold two rows against one, and the rule that takes two rows of `τ`
 fires only at the first.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

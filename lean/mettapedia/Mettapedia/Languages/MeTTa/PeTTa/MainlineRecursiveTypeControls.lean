@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeConservation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeProgress
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeConservation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeProgress
 
 /-! Executable source-clause controls for the binding-producing type query. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

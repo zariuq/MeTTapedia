@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.PartialPair
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPair
 
 /-!
 # One canonical-completion successor
@@ -9,6 +11,8 @@ from the old web. This file constructs one successor partial pair: inputs
 involving its new tokens remain undefined. It does not construct the limit
 graph model or establish weak-product theory properties.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.CompletionStep
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRename
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRename
 
 /-!
 # The canonical form of a renamed block
@@ -8,6 +10,9 @@ renamed (`pruneRelabel`) and its restrictions reordered (`prune_rename`), so the
 (`least_reading_prune_rename`). Under the original's laws and order-blind copy test, the renamed block absorbs the
 same places, so its canonical form is the least reading of the absorbed original renamed outside (`normal_rename`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

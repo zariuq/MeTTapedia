@@ -1,12 +1,18 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLEnc
-import Mettapedia.Logic.TierZero.Kernel2.Render
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLEnc
+public import Mettapedia.Logic.TierZero.LogicalFramework.Render
+import all Init.Data.Repr
 
 /-! Article formation uses the constructor name as an operand of the rule. A
 finite reader installs one type-formation schema for each argument count it
 supports. Constants carry their complete instance type at every occurrence. -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 def articleTypeOpRule (arity : Nat) : Rule :=
@@ -41,14 +47,14 @@ theorem arity_five_installed : (articleEnv 5 "ot:typeop.5").isSome = true := by 
 
 end Mettapedia.Logic.TierZero.Adequacy.HOL
 
-/-! Article formation as actual Kernel2 instances, for every schema arity.
+/-! Article formation as actual LogicalFramework instances, for every schema arity.
 An unrestricted article can collect the arities it uses before installing the
 family, including occurrences in annotations and in cited substitution maps. -/
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 private theorem typePat_inst {p : Pat} {t : Tm} {σ : Subst Nat Tm}

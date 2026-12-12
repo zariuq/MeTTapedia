@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActors
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolEntryRoles
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRegistryReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActors
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolEntryRoles
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRegistryReindex
 
 /-!
 # Source-derived witnesses for mixed tuple execution
@@ -10,6 +12,9 @@ process syntax. Both supplied endpoints are compared by its structural
 equations. Guards and channel roles come from the original source; the
 witness contains no assumed execution reflection or scheduler contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

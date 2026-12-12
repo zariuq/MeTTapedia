@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Index
-import Mettapedia.GSLT.Compilation.ModuleProgramControls
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Index
+public import Mettapedia.GSLT.Compilation.ModuleProgramControls
 
 /-!
 # Controls of the flat root entry on the sorted source
@@ -18,6 +20,8 @@ collection type, and the root compiler accepts it.
   with its relation (`pool_not_weak`): the bag `{Retry}` moves to itself by the identity permutation of its members
   (`pool_moves`), and no firing of the root program starts at its row (`pool_stuck`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

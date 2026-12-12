@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicInterpretation
 
 /-!
 # Independent readings of authored complete predicate functions
@@ -9,6 +11,9 @@ compared with the retained raw context-first construction. The ordered
 function and predicate scopes are the actual target equalizers of those
 independently computed arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

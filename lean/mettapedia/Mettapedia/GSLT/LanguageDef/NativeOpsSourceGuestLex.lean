@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
-import Mettapedia.GSLT.Parsing.SourceAccumulatorReplay
-import Mettapedia.GSLT.Parsing.SExprTokenRoundTrip
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
+public import Mettapedia.GSLT.Parsing.SourceAccumulatorReplay
+public import Mettapedia.GSLT.Parsing.SExprTokenRoundTrip
+public import Batteries.Tactic.OpenPrivate
+
+@[expose] public section
 
 /-! Original quoted-lexer transitions over arbitrary preceding tokens. -/
 
@@ -14,7 +18,7 @@ namespace Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestLex
 
 open Mettapedia.GSLT.Parsing.SourceAccumulatorLex
 open NativeOpsSourceGuestSnapshot
-open private tokenizeWith parserDialectOf from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (tokenizeWith parserDialectOf)
 
 def point_000 : Point := initialPoint
 
@@ -358,3 +362,5 @@ theorem tokenized_exact : tokenizeWith (parserDialectOf MeTTailCore.MeTTaSyntax.
     rfl input_characters_exact rfl rfl lexed_exact
 
 end Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestLex
+
+end

@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DelayedSourceBindingCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DelayedSourceBindingCompilation
+
+@[expose] public section
 
 /-!
 # Support-restricted source-view compilation
@@ -269,3 +273,5 @@ end Canaries
 #print axioms supportInventory_width_minimal_of_universal_agreement
 
 end Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
+
+end

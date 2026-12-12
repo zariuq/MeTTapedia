@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipe
-import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipe
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
 
 /-!
 # Native proof services for original authored occurrence receipts
@@ -11,6 +13,9 @@ The total validator checks each finite receipt without restricting recursive
 child declaration indices. No search-completeness or physical-time claim is
 inferred from total certificate validation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

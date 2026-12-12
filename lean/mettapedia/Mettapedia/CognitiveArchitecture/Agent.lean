@@ -1,31 +1,33 @@
-import Mettapedia.CognitiveArchitecture.Agent.WorldState
-import Mettapedia.CognitiveArchitecture.Agent.GoalCommitment
-import Mettapedia.CognitiveArchitecture.Agent.GoalContinuity
-import Mettapedia.CognitiveArchitecture.Agent.ChronologicalWorldModel
-import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
-import Mettapedia.CognitiveArchitecture.Agent.WorldModelRegimeSeparation
-import Mettapedia.CognitiveArchitecture.Agent.ContextEpoch
-import Mettapedia.CognitiveArchitecture.Agent.InstructionScope
-import Mettapedia.CognitiveArchitecture.Agent.ContextAttention
-import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
-import Mettapedia.CognitiveArchitecture.Agent.WorkReporting
-import Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference
-import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
-import Mettapedia.CognitiveArchitecture.Agent.WorldOfViewsBridge
-import Mettapedia.CognitiveArchitecture.Agent.ReproducibleBuildView
-import Mettapedia.CognitiveArchitecture.Agent.ReproducibleBuildReplay
-import Mettapedia.CognitiveArchitecture.Agent.RevisionLineage
-import Mettapedia.CognitiveArchitecture.Agent.ProtectedSelfRevision
-import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
-import Mettapedia.CognitiveArchitecture.Agent.WellbeingObserverTransformationBoundary
-import Mettapedia.CognitiveArchitecture.Agent.ContextCertificate
-import Mettapedia.CognitiveArchitecture.Agent.TaskPhase
-import Mettapedia.CognitiveArchitecture.Agent.PermissiveActionGraph
-import Mettapedia.CognitiveArchitecture.Agent.AddressedEffects
-import Mettapedia.CognitiveArchitecture.Agent.RelationalAtlas
-import Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation
-import Mettapedia.CognitiveArchitecture.Agent.WellbeingAssessment
-import Mettapedia.CognitiveArchitecture.Agent.CodingAgent
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WorldState
+public import Mettapedia.CognitiveArchitecture.Agent.GoalCommitment
+public import Mettapedia.CognitiveArchitecture.Agent.GoalContinuity
+public import Mettapedia.CognitiveArchitecture.Agent.ChronologicalWorldModel
+public import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
+public import Mettapedia.CognitiveArchitecture.Agent.WorldModelRegimeSeparation
+public import Mettapedia.CognitiveArchitecture.Agent.ContextEpoch
+public import Mettapedia.CognitiveArchitecture.Agent.InstructionScope
+public import Mettapedia.CognitiveArchitecture.Agent.ContextAttention
+public import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
+public import Mettapedia.CognitiveArchitecture.Agent.WorkReporting
+public import Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference
+public import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
+public import Mettapedia.CognitiveArchitecture.Agent.WorldOfViewsBridge
+public import Mettapedia.CognitiveArchitecture.Agent.ReproducibleBuildView
+public import Mettapedia.CognitiveArchitecture.Agent.ReproducibleBuildReplay
+public import Mettapedia.CognitiveArchitecture.Agent.RevisionLineage
+public import Mettapedia.CognitiveArchitecture.Agent.ProtectedSelfRevision
+public import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
+public import Mettapedia.CognitiveArchitecture.Agent.WellbeingObserverTransformationBoundary
+public import Mettapedia.CognitiveArchitecture.Agent.ContextCertificate
+public import Mettapedia.CognitiveArchitecture.Agent.TaskPhase
+public import Mettapedia.CognitiveArchitecture.Agent.PermissiveActionGraph
+public import Mettapedia.CognitiveArchitecture.Agent.AddressedEffects
+public import Mettapedia.CognitiveArchitecture.Agent.RelationalAtlas
+public import Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation
+public import Mettapedia.CognitiveArchitecture.Agent.WellbeingAssessment
+public import Mettapedia.CognitiveArchitecture.Agent.CodingAgent
 
 /-!
 # General agent-architecture interfaces
@@ -42,3 +44,5 @@ Assessment views retain occurrence, assessor, interpretation and quality keys
 alongside their actual typed evidence; restriction and compatible composition
 preserve that provenance without assigning patienthood or experienced wellbeing.
 -/
+
+@[expose] public section

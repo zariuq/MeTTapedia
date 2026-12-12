@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSumElimination
-import Mettapedia.TypeTheory.ContextualSumPairReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSumElimination
+public import Mettapedia.TypeTheory.ContextualSumPairReadout
 
 /-!
 # Authored full-motive sum elimination and contextual comprehension
@@ -9,6 +11,9 @@ substitution retains the two component positions and every older variable.
 The comparison uses complete term classes, typed annotation transport and the
 earned context isomorphism of the stable sum operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

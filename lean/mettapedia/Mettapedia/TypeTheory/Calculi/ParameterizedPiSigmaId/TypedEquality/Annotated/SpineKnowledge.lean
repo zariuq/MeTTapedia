@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RootPreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ComputationSchemas
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RootPreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ComputationSchemas
+
+@[expose] public section
 
 /-!
 # What a constant spine knows about its metavariables
@@ -549,14 +553,8 @@ theorem spine_knowledge {N : Nat} (ts : List (Tm Head N))
           (patternKnowledge_spine_expected decls f ts none expected v).trans ihv
         have ha0 : AlgebraicSchema.variableMultiplicity v a = 0 :=
           alone ts.length a hjne.symm (getElem?_concat_last ts a)
-        have haNone : patternKnowledge decls
-            (match (elaborate decls Knowledge.empty none none
-              (Normalization.appSpine (.const f) ts)).2 with
-              | some (.pi D _) => some D
-              | _ => none) a v = none :=
-          patternKnowledge_absent decls (t := a) v foA ha0
         rw [Normalization.appSpine_concat, patternKnowledge_app,
-          merge_right_of_none _ _ v haNone, hleft,
+          merge_right_of_none _ _ v (patternKnowledge_absent decls (t := a) v foA ha0), hleft,
           argType_append entry ts [a] j (Nat.le_of_lt hjlt)]
 
 /-- A metavariable standing alone as argument `j` is known at that entry's type. -/

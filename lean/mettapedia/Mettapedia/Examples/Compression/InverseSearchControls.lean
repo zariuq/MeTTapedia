@@ -1,10 +1,14 @@
-import Mettapedia.Algorithms.Compression.MaskedScalarInverse
-import Mettapedia.Algorithms.Compression.EvidenceSampling
+module
+
+public import Mettapedia.Algorithms.Compression.MaskedScalarInverse
+public import Mettapedia.Algorithms.Compression.EvidenceSampling
 
 /-! Exact field constraints and retained-sample fairness. These declarations
 do not establish rounded scalar identities, a physical packed decoder, or a
 complete inverse search over binary64 values. Native controls independently
 check candidate programs against their original observations. -/
+
+@[expose] public section
 
 open Mettapedia.Algorithms.Compression
 

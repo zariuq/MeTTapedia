@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationBoundary
 
 /-!
 # Accessibility-driven normalization for regular two-sort
@@ -9,6 +11,9 @@ exactly irreducibility, and instantiates the relation-level accessibility
 normalizer. The logical-relations development supplies accessibility of regular
 subjects and types separately in `Regular/Normalization.lean`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctor
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctor
 
 /-!
 # A genuine native model of the base comparison declarations
@@ -11,6 +13,8 @@ Product eta, function eta and equalizer monicity prove the authored inverse
 equations. This is a consistency interpretation of the local comparison
 presentation, not a type-former extension or an assumed universal property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Pipeline
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Pipeline
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
 
 /-!
 # Operational injection into a left-preserving indexed modal enrichment
@@ -9,6 +11,9 @@ A new injection consumes a value at its already formed authored carrier and
 returns a value of the freely adjoined code carrier. The old carrier is not
 silently replaced with a predicate power or an internal universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

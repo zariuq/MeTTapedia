@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.OrderedPositionActivityReadback
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionActivityReadback
 
 /-!
 # Child-index transport and selection for uniformly labelled position plans
@@ -8,6 +10,9 @@ equality changes the query target. A plan with one declared label recovers
 that label from any successful lookup, without arithmetic assumptions or an
 index-selection oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

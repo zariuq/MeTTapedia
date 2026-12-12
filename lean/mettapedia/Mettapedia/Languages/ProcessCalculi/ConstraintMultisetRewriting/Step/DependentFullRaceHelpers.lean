@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericWeak
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericWeak
 
 /-!
 # Firings that make helpers, placed in the generic races layer
@@ -33,6 +35,8 @@ transport-equivalent states are strongly, weakly and branching bisimilar.
 **Diamonds close** (`helper_closes`), so independence is the admission of both orders
 (`helper_independent_iff`); the two composites are related by the block exchange.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Parts at the front door
@@ -9,6 +11,9 @@ verdict of a closed parts region is exact (`decideParts_sound`), so it is a cert
 `askWith` consults before the generic search. An equation-free language has one for free (`equationFreeDecider`), its
 splits being the cuts of its collections. Certified deciders never disagree (`Decider.agree`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

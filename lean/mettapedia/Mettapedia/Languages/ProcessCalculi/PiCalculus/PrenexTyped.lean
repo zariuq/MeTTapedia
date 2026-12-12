@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCoherence
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Generators
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCoherence
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Generators
 
 /-!
 # π's static theory through processes
@@ -8,6 +10,9 @@ The typing facts and the chains through processes are the restriction-block theo
 (`RestrictionBlocks.fill_typed`, `RestrictionBlocks.generator_equiv`, `RestrictionBlocks.sortedEquiv_of_equationEquiv`).
 π's free names have the name sort, a base sort (`Blocks.piNameContext_base`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

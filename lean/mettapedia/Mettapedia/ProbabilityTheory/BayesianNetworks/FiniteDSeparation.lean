@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationMoralEquiv
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FiniteReachability
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationMoralEquiv
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FiniteReachability
 
 /-!
 # A finite exact d-separation decision profile
@@ -17,6 +19,8 @@ conjunction of support and semantic d-separation.  Conditions outside the
 profile are unsupported, not refuted.  The finite reachability subroutine is
 the exact unary-Horn least-model accelerator proved in `FiniteReachability`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

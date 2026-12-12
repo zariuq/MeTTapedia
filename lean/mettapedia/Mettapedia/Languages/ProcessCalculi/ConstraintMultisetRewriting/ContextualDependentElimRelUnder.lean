@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimRelPieces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimRelPieces
 
 /-!
 # Elimination spines of one local under abstractions, and the executable reading
@@ -19,6 +21,9 @@ contains R124's reading of application spines and of one projection above them (
 **The executable reading** (`elimPartsN`, `elimsUnderN`) takes the reducer's reduct of the type read at every step.
 It is a reading (`elimsUnderN_rel`), and eventually constant in the budget (`elimsUnderN_const`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

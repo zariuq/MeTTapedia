@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCompilerReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquationsNative
-import Mettapedia.GSLT.Core.OperationalReadbackAccounts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCompilerReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquationsNative
+public import Mettapedia.GSLT.Core.OperationalReadbackAccounts
 
 /-!
 # Operational correspondence on the entire name-passing compiler image
@@ -11,6 +13,9 @@ source beta or fetch, and each source step remains implementable from every
 related representative. The existing source and target GSLTs supply the path
 carriers and transition account; no separate operational authority is added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

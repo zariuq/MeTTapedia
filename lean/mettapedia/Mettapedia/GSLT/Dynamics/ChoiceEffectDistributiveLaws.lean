@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.ContextualControlSurface
-import Mettapedia.GSLT.Dynamics.InterventionalValueBoundary
-import Mettapedia.GSLT.Dynamics.SymmetryAwareResolution
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualControlSurface
+public import Mettapedia.GSLT.Dynamics.InterventionalValueBoundary
+public import Mettapedia.GSLT.Dynamics.SymmetryAwareResolution
+public import Mathlib.Tactic
 
 /-!
 # Distributive boundaries for value, choice, and effects
@@ -22,6 +24,9 @@ adds two effect laws:
 The result is a small distributive-law matrix suitable for later GSLT and
 space-policy instances.  It deliberately does not choose a default handler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

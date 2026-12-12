@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbControls
 
 /-!
 # The greatest lower bound of two universes of the tower
@@ -20,6 +22,9 @@ bound in the tower's cumulative order (`towerGlb_isGlb`), defined for every pair
 Positive examples: `U_a ⊓ U_b = U0` for different parameters, and `U_a ⊓ U_{a+1} = U_a` up to the order; a
 negative example: `U1` is not below `U_a` (`GlbGroupControls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

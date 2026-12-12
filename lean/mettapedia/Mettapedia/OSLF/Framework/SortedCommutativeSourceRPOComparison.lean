@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceArrowSupport
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceArrowSupport
 
 /-!
 # Complete RPO comparison for the conservative source inclusion
@@ -12,6 +14,8 @@ pushout universal property despite the inclusion not being full.
 The comparison concerns source spans and source bounds. Observer-labelled
 administrative bounds have auxiliary support and are not covered by it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

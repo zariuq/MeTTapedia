@@ -1,14 +1,16 @@
-import Mettapedia.Computability.StreamingComposition
-import Mettapedia.Languages.Chaitin.Frontend
-import Mettapedia.Languages.Chaitin.RuntimeControls
-import Mettapedia.Languages.Chaitin.EnvironmentLaws
-import Mettapedia.Languages.Chaitin.ExpressionLaws
-import Mettapedia.Languages.Chaitin.ProgramInput
-import Mettapedia.Languages.Chaitin.ProgramMass
-import Mettapedia.Languages.Chaitin.RowSearch
-import Mettapedia.Languages.Chaitin.TransitionEvaluation
-import Mettapedia.Languages.Chaitin.GSLT.Controls
-import Mettapedia.Languages.Chaitin.GSLT.CodePreparation
+module
+
+public import Mettapedia.Computability.StreamingComposition
+public import Mettapedia.Languages.Chaitin.Frontend
+public import Mettapedia.Languages.Chaitin.RuntimeControls
+public import Mettapedia.Languages.Chaitin.EnvironmentLaws
+public import Mettapedia.Languages.Chaitin.ExpressionLaws
+public import Mettapedia.Languages.Chaitin.ProgramInput
+public import Mettapedia.Languages.Chaitin.ProgramMass
+public import Mettapedia.Languages.Chaitin.RowSearch
+public import Mettapedia.Languages.Chaitin.TransitionEvaluation
+public import Mettapedia.Languages.Chaitin.GSLT.Controls
+public import Mettapedia.Languages.Chaitin.GSLT.CodePreparation
 
 /-!
 # Historical Chaitin Lisp
@@ -21,3 +23,5 @@ continuations. The existing finite universal table runs through those steps;
 input preparation is primitive recursive and successful return is undecidable
 under the framework's structural term numbering.
 -/
+
+@[expose] public section

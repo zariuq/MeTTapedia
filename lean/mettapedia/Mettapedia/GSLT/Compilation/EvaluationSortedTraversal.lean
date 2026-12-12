@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationSortedFrames
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSortedFrames
 
 /-! # Traversal and resumption at the sort of the focus
 
@@ -6,6 +8,9 @@ On entry, a frame remembers an enclosing, well-typed constructor. Returning
 a value checks the selected parameter, rebuilds that constructor, and either
 enters the next operand at its own sort or contracts at the result sort.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -137,8 +142,11 @@ theorem search_of_traversal {m : Machine} {n target root} (checked : TraversalLa
         cases xs with
         | nil => contradiction
         | cons arg rest => cases rest <;> simp_all
-      obtain ⟨body,rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff ..).mp
+      obtain ⟨display, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff ..).mp
         (typed_arrow_argument m.admitted.valid mem ps rfl obj.1)
+      have canonical := obj.2.1
+      simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList, Bool.and_true] at canonical
+      obtain rfl := (lambda_canonical_iff.mp canonical).1
       let term := Pattern.apply g.label [.lambda none body]
       by_cases valued : g.label ∈ m.spec.values
       · have val : m.spec.declaration.isValue term = true := by

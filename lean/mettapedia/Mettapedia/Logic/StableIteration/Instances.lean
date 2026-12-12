@@ -1,9 +1,11 @@
-import Mettapedia.Logic.StableIteration
-import Mettapedia.Logic.ASP.Checker
-import Mettapedia.GSLT.Parsing.FiniteHornSaturation
-import Mettapedia.Logic.LP.HypotheticalPropositional
-import Mettapedia.GSLT.Logic.KripkeFixedPoint
-import Mettapedia.Machines.CapturedBindingProjection
+module
+
+public import Mettapedia.Logic.StableIteration
+public import Mettapedia.Logic.ASP.Checker
+public import Mettapedia.GSLT.Parsing.FiniteHornSaturation
+public import Mettapedia.Logic.LP.HypotheticalPropositional
+public import Mettapedia.GSLT.Logic.KripkeFixedPoint
+public import Mettapedia.Machines.CapturedBindingProjection
 
 /-!
 # Seven stabilization theorems, one bounded ascent
@@ -21,6 +23,8 @@ Each of these was proved on its own; each is `StableIteration` with its own meas
 * `CapturedBindingProjection.saturate_fixed` (`captured_saturate_fixed`): reachability saturation over a finite key
   type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

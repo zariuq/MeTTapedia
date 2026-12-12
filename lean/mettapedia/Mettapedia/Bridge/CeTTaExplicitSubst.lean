@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Provenance.Util.ValueTypeString
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
-import Init.Data.List.Lemmas
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Provenance.Util.ValueTypeString
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+public import Init.Data.List.Lemmas
 
 /-!
 # CeTTa Explicit Substitution Bridge
@@ -47,6 +49,8 @@ the C representation and `Pattern`.
 - CeTTa: `hyperon/CeTTa/src/variant_shape.h`
 - Roadmap: `../../../../papers/cetta_roadmap.tex` §8 (Dual-Target Architecture)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Bridge.CeTTaExplicitSubst
 

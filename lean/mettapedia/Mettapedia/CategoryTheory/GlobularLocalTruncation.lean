@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.GlobularSet
+module
+
+public import Mettapedia.CategoryTheory.GlobularSet
 
 /-!
 # Local truncation certificates in an unbounded globular tower
@@ -21,6 +23,8 @@ does not claim to construct a weak omega-category, its compositions, or its
 coherences.  Those structures must be supplied by the selected higher
 categorical semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

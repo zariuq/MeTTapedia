@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLTraceSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLTraceSemantics
 
 /-!
 # Exact source readback for the generated trace operation
@@ -7,6 +9,8 @@ The operation carries its registered constant identity. The complete source
 meaning formula is checked against an accepted theorem-cache entry. Its
 interpretation is derived in that accepted history's constructed model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

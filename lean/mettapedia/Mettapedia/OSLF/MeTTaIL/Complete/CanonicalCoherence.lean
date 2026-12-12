@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
-import Mettapedia.OSLF.MeTTaIL.CanonicalSites
-import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
+public import Mettapedia.OSLF.MeTTaIL.CanonicalSites
+public import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
 
 /-!
 # The canonical explorer is complete for the presented GSLT
@@ -25,6 +27,9 @@ at any presentation to the canonical form: a licensed site has a licensed counte
   explored, up to equality in the model;
 - `presented_explores_of_admissible`: the same, for plans without declared collection laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

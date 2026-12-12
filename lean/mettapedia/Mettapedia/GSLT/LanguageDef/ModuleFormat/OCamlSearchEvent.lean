@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSearchTermination
-import Mettapedia.OSLF.MeTTaIL.Complete.NormalizedPhase
-import Mettapedia.Machines.ResumableSearchRunnerPrefix
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSearchTermination
+public import Mettapedia.OSLF.MeTTaIL.Complete.NormalizedPhase
+public import Mettapedia.Machines.ResumableSearchRunnerPrefix
 
 /-! A prepared O0 runner reaches a first stopping or committing event.
 Every earlier prefix remains running, so the loaded controller can execute
 the same page before its service dispatch becomes applicable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

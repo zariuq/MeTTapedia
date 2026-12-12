@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineClauseActivation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineClauseActivation
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -14,20 +19,20 @@ open RuleSyntax OneFrame SchematicRows
 open ListView Unifying UnifyingDisequality
 open AtomFreshNamespaces (X E)
 
-private def integer (value : Int) : Atom := .grounded (.int value)
-private def pair (first second : Atom) : Atom := .expression [.symbol "Pair", first, second]
-private def inputs : Subst := [("caller", integer 9)]
-private def source : Atom := MachineClauseReads.row (.symbol "f") (integer 0)
+def integer (value : Int) : Atom := .grounded (.int value)
+def pair (first second : Atom) : Atom := .expression [.symbol "Pair", first, second]
+def inputs : Subst := [("caller", integer 9)]
+def source : Atom := MachineClauseReads.row (.symbol "f") (integer 0)
   (MachineClauseReads.head (.expression [.var "x"])) (pair (.var "x") (.var "capture"))
-private def query : Atom := MachineClauseReads.row (.symbol "f") (integer 0)
+def query : Atom := MachineClauseReads.row (.symbol "f") (integer 0)
   (MachineClauseReads.head (.expression [integer 7])) (.var "out")
-private def parameters : List Atom := [.var "capture"]
-private def arguments : List Atom := [.var "caller"]
-private def scope : Nat := freshScope inputs query arguments
-private def result : Unified := unifyBinding inputs
+def parameters : List Atom := [.var "capture"]
+def arguments : List Atom := [.var "caller"]
+def scope : Nat := freshScope inputs query arguments
+def result : Unified := unifyBinding inputs
   (GSLTBindingPatterns.quoted (LibTransformStep.rename scope (packet source parameters)))
   (packet query arguments)
-private def answer : Subst := match result with | .ok bound => bound | _ => []
+def answer : Subst := match result with | .ok bound => bound | _ => []
 
 private theorem inputs_valid : Idempotent inputs := by
   change Idempotent (bindVar [] "caller" (integer 9))
@@ -63,10 +68,10 @@ theorem actual_computed_answer_is_a_closure_reading :
     (closure PUnit.unit source parameters arguments).ReadsAt X (b := PUnit.unit) (solved answer)
       (subst (solved answer) query) := computed_reading PUnit.unit inputs_valid computed_packet_succeeds
 
-private def ordinary : RuleSyntax.State (Terms Atom) Nat :=
+def ordinary : RuleSyntax.State (Terms Atom) Nat :=
   ⟨PUnit.unit, presentation inputs, {0}, fun _ => .expression [.symbol "Saved", .var "later"]⟩
-private def rows : Finset Nat := {0}
-private def closures (_ : Nat) := closure PUnit.unit source parameters arguments
+def rows : Finset Nat := {0}
+def closures (_ : Nat) := closure PUnit.unit source parameters arguments
 
 theorem actual_computed_packet_has_a_two_event_execution :
     ∃ (run : (HeldReadGenericFirings.protocolMachine (E := E) (O := Nat) (R := Nat) X Set.univ).Run

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.HenkinPredicateFamilyInterpretation
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.Embedding.HenkinPredicateFamilyInterpretation
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Coherent HOL proof actions on predicate families
@@ -15,6 +17,9 @@ their interpreted actions, not the retained derivation trees. The target is
 the admissible Henkin families interpretation, not native dependent syntax.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.HOL.Embedding.HenkinPredicateFamilyCoherence
@@ -26,7 +31,7 @@ universe u v w
 
 variable {Base : Type u} {Const : Ty Base → Type v}
 
-private theorem instantiate_bound_weaken {Γ : Ctx Base} {A B : Ty Base}
+theorem instantiate_bound_weaken {Γ : Ctx Base} {A B : Ty Base}
     (term : Term Const (A :: Γ) B) :
     instantiate (.var .vz) (HOL.rename (Rename.lift Rename.weaken) term) = term := by
   unfold instantiate

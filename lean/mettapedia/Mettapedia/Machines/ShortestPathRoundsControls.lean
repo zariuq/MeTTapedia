@@ -1,8 +1,12 @@
-import Mettapedia.Machines.ShortestPathRounds
-import Mettapedia.Machines.WeightedPathTransport
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Machines.ShortestPathRounds
+public import Mettapedia.Machines.WeightedPathTransport
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! Productive rounds, exact frontiers and order-sensitive counters. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

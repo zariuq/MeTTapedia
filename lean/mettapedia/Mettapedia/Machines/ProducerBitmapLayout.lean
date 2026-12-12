@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Base-64 producer bitmap layout
@@ -12,6 +14,8 @@ an allocated layout for reuse even when its frontier returns to a single rank.
 The laws bound initialized words and summary height, including padding. They
 account for the layout rather than a host allocator's metadata or page size.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

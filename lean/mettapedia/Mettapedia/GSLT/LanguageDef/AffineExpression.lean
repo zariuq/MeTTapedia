@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.AffineSummary
-import Mathlib.Tactic.Ring
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Algebra.AffineSummary
+public import Mathlib.Tactic.Ring
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # A scoped integer expression language and its affine compiler
@@ -16,6 +18,8 @@ does not discover cancellation of nonlinear subexpressions. Runtime effects,
 operator lookup, type promotion, and resource accounting are outside this
 pure source language and must be checked by its frontend.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.AffineExpression
 

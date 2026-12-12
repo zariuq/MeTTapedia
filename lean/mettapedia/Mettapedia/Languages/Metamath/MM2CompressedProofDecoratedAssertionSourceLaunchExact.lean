@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionConsumption
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSourceLaunch
-import Mettapedia.Languages.Metamath.MM2CompressedProofSourceAssertionRejoinCapability
-import Mettapedia.Languages.Metamath.MM2CompressedProofSourceNormalBridgeCapability
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionConsumption
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSourceLaunch
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSourceAssertionRejoinCapability
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSourceNormalBridgeCapability
 
 /-!
 # Exact source-derived decorated assertion launch
@@ -11,6 +13,9 @@ compiler-derived scheduled MM2 transition, exact publication of the normal
 handoff, role-indexed capability origin, and consumption of obsolete compact
 controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

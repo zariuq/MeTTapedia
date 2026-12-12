@@ -1,4 +1,6 @@
-import Mettapedia.Machines.IncrementalConformance.CallableObservationBoundary
+module
+
+public import Mettapedia.Machines.IncrementalConformance.CallableObservationBoundary
 
 /-!
 # Matching across the nominal callable boundary
@@ -18,6 +20,9 @@ and closed captured data. It does not prove C execution, runtime tag admission,
 foreign attributed-variable hooks, SWI unification of arbitrary open captures,
 or extensional function equality. No scheduling or complexity claim is made.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Lean.GSLTTranslationSoundness
+module
+
+public import Mettapedia.Languages.Lean.GSLTTranslationSoundness
 
 /-!
 # Live `.wire` AST Bridge for the GSLT Translation Category
@@ -23,6 +25,8 @@ Closes the model-to-`.module` trust gap for `GSLTTranslationSoundness.lean` by:
    automated verification parses the live `.wire` files on disk and checks exact structural AST
    equality against every canonical rule table (40 rules across all 4 directed arrows).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.GSLTModuleWireBridge
 
@@ -134,16 +138,16 @@ inductive Tok where
   | sym (s : String)
   deriving Repr
 
-private def readStringTok : List Char → List Char → List Char × List Char
+def readStringTok : List Char → List Char → List Char × List Char
   | [], acc => (acc.reverse, [])
   | '"' :: rest, acc => (acc.reverse, rest)
   | '\\' :: c :: rest, acc => readStringTok rest (c :: acc)
   | c :: rest, acc => readStringTok rest (c :: acc)
 
-private def isWs (c : Char) : Bool :=
+def isWs (c : Char) : Bool :=
   c == ' ' || c == '\t' || c == '\n' || c == '\r'
 
-private def readSymTok : List Char → List Char → List Char × List Char
+def readSymTok : List Char → List Char → List Char × List Char
   | [], acc => (acc.reverse, [])
   | c :: rest, acc =>
       if isWs c || c == '(' || c == ')' || c == '"' then
@@ -151,7 +155,7 @@ private def readSymTok : List Char → List Char → List Char × List Char
       else
         readSymTok rest (c :: acc)
 
-private def tokenizeLoop : Nat → List Char → List Tok → List Tok
+def tokenizeLoop : Nat → List Char → List Tok → List Tok
   | 0, _, acc => acc.reverse
   | _, [], acc => acc.reverse
   | fuel + 1, c :: rest, acc =>
@@ -172,7 +176,7 @@ def tokenize (s : String) : List Tok :=
   let cs := s.toList
   tokenizeLoop (cs.length + 1) cs []
 
-private def parseSExprs : Nat → List Tok → Option (SExpr × List Tok)
+def parseSExprs : Nat → List Tok → Option (SExpr × List Tok)
   | 0, _ => none
   | _, [] => none
   | _, .rparen :: _ => none
@@ -189,7 +193,7 @@ where
         | some (e, rest) => parseList fuel rest (e :: acc)
         | none => none
 
-private def decodeLList : Nat → SExpr → Option (List SExpr)
+def decodeLList : Nat → SExpr → Option (List SExpr)
   | 0, _ => none
   | _, .atom "LNil" => some []
   | fuel + 1, .list [.atom "LCons", hd, tl] =>
@@ -198,14 +202,14 @@ private def decodeLList : Nat → SExpr → Option (List SExpr)
       | none => none
   | _, _ => none
 
-private def decodeWirePats (f : SExpr → Option WirePat) : List SExpr → Option (List WirePat)
+def decodeWirePats (f : SExpr → Option WirePat) : List SExpr → Option (List WirePat)
   | [] => some []
   | a :: more =>
       match f a, decodeWirePats f more with
       | some p, some ps => some (p :: ps)
       | _, _ => none
 
-private def decodeWirePat : Nat → SExpr → Option WirePat
+def decodeWirePat : Nat → SExpr → Option WirePat
   | 0, _ => none
   | _, .list [.atom "FVar", .str v] => some (.fvar v)
   | fuel + 1, .list [.atom "PApp", .str op, argsExpr] =>
@@ -217,14 +221,14 @@ private def decodeWirePat : Nat → SExpr → Option WirePat
       | none => none
   | _, _ => none
 
-private def decodeWirePremise (fuel : Nat) : SExpr → Option WirePremise
+def decodeWirePremise (fuel : Nat) : SExpr → Option WirePremise
   | .list [.atom "Congruence", callExpr, .list [.atom "FVar", .str tgt]] =>
       match decodeWirePat fuel callExpr with
       | some callPat => some { call := callPat, target := tgt }
       | none => none
   | _ => none
 
-private def decodeWirePrems (fuel : Nat) : List SExpr → Option (List WirePremise)
+def decodeWirePrems (fuel : Nat) : List SExpr → Option (List WirePremise)
   | [] => some []
   | pe :: rest =>
       match decodeWirePremise fuel pe, decodeWirePrems fuel rest with
@@ -355,18 +359,18 @@ theorem verifyWireRules_sub {actual expected : List WireRule} {n : Nat}
 
 /-! ## 3. Canonical Rule Tables & Formal Simulation Theorems -/
 
-private abbrev fv (s : String) : WirePat := .fvar s
-private abbrev p0 (op : String) : WirePat := .app op []
-private abbrev p1 (op : String) (a : WirePat) : WirePat := .app op [a]
-private abbrev p2 (op : String) (a b : WirePat) : WirePat := .app op [a, b]
-private abbrev p3 (op : String) (a b c : WirePat) : WirePat := .app op [a, b, c]
+abbrev fv (s : String) : WirePat := .fvar s
+abbrev p0 (op : String) : WirePat := .app op []
+abbrev p1 (op : String) (a : WirePat) : WirePat := .app op [a]
+abbrev p2 (op : String) (a b : WirePat) : WirePat := .app op [a, b]
+abbrev p3 (op : String) (a b c : WirePat) : WirePat := .app op [a, b, c]
 private abbrev p4 (op : String) (a b c d : WirePat) : WirePat := .app op [a, b, c, d]
-private abbrev p6 (op : String) (a b c d e f : WirePat) : WirePat := .app op [a, b, c, d, e, f]
+abbrev p6 (op : String) (a b c d e f : WirePat) : WirePat := .app op [a, b, c, d, e, f]
 
-private abbrev t0 (op : String) : WireTerm := .app op []
-private abbrev t1 (op : String) (a : WireTerm) : WireTerm := .app op [a]
-private abbrev t2 (op : String) (a b : WireTerm) : WireTerm := .app op [a, b]
-private abbrev t3 (op : String) (a b c : WireTerm) : WireTerm := .app op [a, b, c]
+abbrev t0 (op : String) : WireTerm := .app op []
+abbrev t1 (op : String) (a : WireTerm) : WireTerm := .app op [a]
+abbrev t2 (op : String) (a b : WireTerm) : WireTerm := .app op [a, b]
+abbrev t3 (op : String) (a b c : WireTerm) : WireTerm := .app op [a, b, c]
 
 def encBool : Bool → WireTerm
   | true => t0 "bool.t"
@@ -706,11 +710,11 @@ theorem wire_analyzeFields_sound {rules : List WireRule}
 
 /-! ### 3.4 `LeanExportToMegalodon.wire` Leibniz Equality & Universal Closure (10 rules) -/
 
-private abbrev pTpSet : WirePat := p1 "Tp.base" (p0 "nat.z")
-private abbrev pTpPred : WirePat := p2 "Tp.arr" pTpSet (p0 "Tp.prop")
-private abbrev pNat0 : WirePat := p0 "nat.z"
-private abbrev pNat1 : WirePat := p1 "nat.s" (p0 "nat.z")
-private abbrev pDb0 : WirePat := p1 "Tm.db" pNat0
+abbrev pTpSet : WirePat := p1 "Tp.base" (p0 "nat.z")
+abbrev pTpPred : WirePat := p2 "Tp.arr" pTpSet (p0 "Tp.prop")
+abbrev pNat0 : WirePat := p0 "nat.z"
+abbrev pNat1 : WirePat := p1 "nat.s" (p0 "nat.z")
+abbrev pDb0 : WirePat := p1 "Tm.db" pNat0
 
 def rulePfEqProp : WireRule :=
   { name := "PF-EQ-PROP",
@@ -787,8 +791,8 @@ def canonicalLeibnizRules : List WireRule := [
   ruleCloseEqNil, ruleCloseEqCons, ruleClosePfNil, ruleClosePfCons
 ]
 
-private def tTpSet : WireTerm := t1 "Tp.base" (t0 "nat.z")
-private def tTpPred : WireTerm := t2 "Tp.arr" tTpSet (t0 "Tp.prop")
+def tTpSet : WireTerm := t1 "Tp.base" (t0 "nat.z")
+def tTpPred : WireTerm := t2 "Tp.arr" tTpSet (t0 "Tp.prop")
 
 def encMgTm : MgTm → WireTerm
   | .db i => t1 "Tm.db" (encNat i)

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.RunExtension
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.RunExtension
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
 
 /-!
 # The static equivalence of the candidate is "same contraction"
@@ -25,6 +27,9 @@ A second fact is about the sorts that quotation does not reach
 its own contraction (`contract_of_hasType`) and equal to no other term.  The
 sort `Space` of the probe is one; its sort `Atom` is not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

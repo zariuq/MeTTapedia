@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Megalodon.HOLEqualityProofInference
-import Mettapedia.Languages.Megalodon.HOLLogicalProofInference
-import Mettapedia.Languages.Megalodon.ExtensionalityAxioms
-import Mettapedia.Languages.Megalodon.HOLTermFormation
+module
+
+public import Mettapedia.Languages.Megalodon.HOLEqualityProofInference
+public import Mettapedia.Languages.Megalodon.HOLLogicalProofInference
+public import Mettapedia.Languages.Megalodon.ExtensionalityAxioms
+public import Mettapedia.Languages.Megalodon.HOLTermFormation
+
+@[expose] public section
 
 /-!
 # HOL equality introduction from explicit native extensionality programs
@@ -165,3 +169,5 @@ theorem eqPropI {axiomProgram leftProgram rightProgram : Pf}
 #print axioms eqPropI
 
 end Mettapedia.Languages.Megalodon.HOLExtensionalityProofInference
+
+end

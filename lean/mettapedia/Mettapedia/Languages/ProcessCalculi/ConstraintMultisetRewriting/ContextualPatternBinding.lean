@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
-import Mettapedia.OSLF.Syntax.PartialRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
+public import Mettapedia.OSLF.Syntax.PartialRenaming
 
 /-!
 # Principal binding along distinct-variable contextual spines
@@ -14,6 +16,8 @@ The exact success fragment is a structurally recoverable body without the
 hole being bound. Failure of recovery is not global unification failure:
 other flexible holes can lose dependencies when further instantiated.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

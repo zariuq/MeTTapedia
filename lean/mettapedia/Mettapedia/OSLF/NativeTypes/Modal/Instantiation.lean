@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.Framework.RedexPosition
-import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveExecution
+module
+
+public import Mettapedia.OSLF.Framework.RedexPosition
+public import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveExecution
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

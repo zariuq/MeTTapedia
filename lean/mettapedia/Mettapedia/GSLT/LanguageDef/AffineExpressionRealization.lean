@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AffineExpressionGSLT
-import Mettapedia.GSLT.Core.CertifiedPlanning
+module
+
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionGSLT
+public import Mettapedia.GSLT.Core.CertifiedPlanning
 
 /-!
 # An admitted affine artifact in the shared realization interface
@@ -10,6 +12,8 @@ zero. The certificate observes every environment and initial accumulator,
 rather than one benchmark instance. Numeric representation is a separate
 boundary: the checked evaluator below exposes intermediate overflow.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.AffineExpression
 

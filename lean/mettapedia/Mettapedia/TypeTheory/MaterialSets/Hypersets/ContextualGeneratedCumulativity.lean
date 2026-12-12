@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeCumulativity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeCumulativity
 
 /-!
 # Successor material readings of generated contextual families
@@ -17,6 +19,9 @@ independently rebuilt from their two lifted dependent coordinate dictionaries.
 These comparisons do not assert a translation into an internally small
 successor-world grammar or equate its additional codes with the original codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -160,7 +165,7 @@ def sectionEquiv : RaisedSection domain body point ≃
     rfl
   right_inv _ := rfl
 
-private def uliftEquiv {A B : Type u} (comparison : A ≃ B) : ULift.{u + 1, u} A ≃ ULift.{u + 1, u} B where
+def uliftEquiv {A B : Type u} (comparison : A ≃ B) : ULift.{u + 1, u} A ≃ ULift.{u + 1, u} B where
   toFun term := ULift.up (comparison term.down)
   invFun term := ULift.up (comparison.symm term.down)
   left_inv term := ULift.ext (comparison.symm_apply_apply term.down)
@@ -205,7 +210,7 @@ section FullSigma
 
 variable (domain : MaterialFamily context) (body : MaterialFamily domain.extension) (point : context.base.Elements)
 
-private def sigmaEquiv :
+def sigmaEquiv :
     (Σ first : ULift.{u + 1, u} (domain.family.obj point),
       ULift.{u + 1, u} (body.family.obj { obj := point.obj, val := ⟨point.val, first.down⟩ })) ≃
         ULift.{u + 1, u} ((domain.sigma body).family.obj point) where

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfSubstitution
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedForgetSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfSubstitution
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedForgetSubstitution
 
 /-!
 # Dependent generated bodies over original comprehension values
@@ -10,6 +12,9 @@ retaining both its original environment and its supplied witness. The raw
 sum and product expressions have independent typing trees and actual native
 readouts in the same generated declaration signature.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

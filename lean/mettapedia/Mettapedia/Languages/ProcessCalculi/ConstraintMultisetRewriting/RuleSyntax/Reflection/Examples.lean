@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Bisimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Bisimulation
 
 /-!
 # A program held in the store, run for two steps through the interpreter
@@ -28,6 +30,8 @@ selections, reach a state whose row `5` has the value `obj done` at every soluti
 * A wrong shape: an interpreter rule whose shape is not the shape of the code it reads is not admitted
   at a representing store (`shape_of_admitted`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

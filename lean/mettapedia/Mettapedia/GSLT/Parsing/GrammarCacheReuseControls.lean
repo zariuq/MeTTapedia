@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GrammarCacheReuse
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarCacheReuse
 
 /-!
 # Controls for grammar evolution and complete parse dependencies
@@ -7,6 +9,9 @@ These are executable guarded-grammar controls, not claims about Lean's surface
 syntax. They distinguish irrelevant extension, missed alternatives, lookahead,
 scope restoration, query changes, bounded emptiness and cache provenance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

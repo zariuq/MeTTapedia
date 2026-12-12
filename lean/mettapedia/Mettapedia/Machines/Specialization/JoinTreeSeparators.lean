@@ -1,6 +1,10 @@
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Relation
+-- decide sorts finite scopes with List.mergeSort, whose body Init hides.
+import all Init.Data.List.Sort.Basic
 
 /-!
 # The meaning of a join-tree separator
@@ -10,6 +14,8 @@ intersection says every variable can travel between its occurrences
 through edges carrying that variable. It licenses gluing a choice of
 local rows along the tree into one assignment of the source variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -73,13 +79,16 @@ theorem separators_iff_assignment (scope : Node → Finset Var) (edge : Node →
 
 namespace Controls
 
-private def scope (node : Fin 3) : Finset (Fin 3) :=
+protected def scope (node : Fin 3) : Finset (Fin 3) :=
   if node = 0 then {0, 1} else if node = 1 then {1, 2} else {0, 2}
+open Mettapedia.Machines.Specialization.JoinTreeSeparators.Controls (scope)
 
-private def path (left right : Fin 3) : Prop := left.val + 1 = right.val
+protected def path (left right : Fin 3) : Prop := left.val + 1 = right.val
+open Mettapedia.Machines.Specialization.JoinTreeSeparators.Controls (path)
 
-private def conflict (node name : Fin 3) : Nat :=
+protected def conflict (node name : Fin 3) : Nat :=
   if node = 2 ∧ name = 0 then 1 else 0
+open Mettapedia.Machines.Specialization.JoinTreeSeparators.Controls (conflict)
 
 theorem a_spanning_path_can_miss_a_cyclic_equality :
     EdgeAgreement scope path conflict ∧ ¬ RunningIntersection scope path := by

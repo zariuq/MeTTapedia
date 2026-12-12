@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
-import Mettapedia.OSLF.Framework.ContextualModalSignatureCompiler
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
+public import Mettapedia.OSLF.Framework.ContextualModalSignatureCompiler
 
 /-!
 # Construction provenance for contextual-modal generation
@@ -14,6 +16,9 @@ residual are different construction routes.  `batch_incremental_evaluate`
 proves that they evaluate to the same flat generated language, while
 `batch_incremental_routes_distinct` proves that route erasure is genuine.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ContextualModalConstructionProvenance
 

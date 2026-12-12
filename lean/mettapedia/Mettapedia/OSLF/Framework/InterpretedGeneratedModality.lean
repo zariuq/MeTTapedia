@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GeneratedModality
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedModality
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
 
 /-!
 # Generated contextual modalities under a declared rule interpretation
@@ -10,6 +12,9 @@ dependent rules retain a chosen target and its actual certificate. Their
 predicate erasure is an existential modal specification; it does not infer
 a coherent family of certificates from propositional inhabitation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

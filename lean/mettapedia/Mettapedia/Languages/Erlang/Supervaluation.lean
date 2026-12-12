@@ -1,5 +1,8 @@
-import Mettapedia.Languages.Erlang.PatternProperties
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.Erlang.PatternProperties
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.Languages.Erlang.Primitives
 
 /-!
 # Data equality, the term order and matching answer what every completion of the identity profile answers
@@ -19,11 +22,13 @@ Equality and matching combine their parts in no order (strong Kleene conjunction
 its first position that is not decided equal decides, or leaves the order to the profile.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Erlang
 
-open private compareInt compareNat rank from Mettapedia.Languages.Erlang.Primitives
 
 /-- **A completion of the identity profile**: a total preorder on closures and a total order on pids. -/
 structure Completion where

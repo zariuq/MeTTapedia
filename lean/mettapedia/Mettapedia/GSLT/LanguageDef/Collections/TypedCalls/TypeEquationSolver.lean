@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRelation
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRelation
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # Executable satisfiability of type equations
@@ -9,6 +11,9 @@ substitution, and a successful unifier is grounded to a solution of `Sat`.
 This supplies a decision procedure for the existing relation, not a second
 notion of type consistency.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

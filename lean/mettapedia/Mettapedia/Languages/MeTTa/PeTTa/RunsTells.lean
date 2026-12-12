@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RunsChained
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintRefusal
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RunsChained
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintRefusal
 
 /-!
 # What a read tells, in the step's own frames
@@ -49,6 +51,9 @@ Not proved: the segments built as runs of a step with tells; for calls, whose ar
 patterns have list views, the equivalence with solvability (their selection completing
 is in `RunsDecide`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

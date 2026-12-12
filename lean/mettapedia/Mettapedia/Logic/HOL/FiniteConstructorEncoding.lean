@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.FiniteConstructorEncoding
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.TypeTheory.FiniteConstructorEncoding
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Typed function encodings of constructor data
@@ -9,6 +11,8 @@ typed data terms. The construction uses lambda and application only. Weakening
 under handlers is shared across all fields; no constructor-specific de Bruijn
 offsets are supplied by a client.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

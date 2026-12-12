@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.OpenTower.NoIsolatedCompletion
-import Mettapedia.SetTheory.OpenTower.Stability
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.SetTheory.OpenTower.NoIsolatedCompletion
+public import Mettapedia.SetTheory.OpenTower.Stability
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # What one completion decides and the family of completions leaves open
@@ -48,6 +50,8 @@ model has exactly this shape (`structureTheory_completion_isolated`,
 (`NoIsolatedCompletion.no_isolated_completion`) is therefore a statement about effectively
 axiomatized theories, not about every base.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

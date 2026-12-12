@@ -1,8 +1,10 @@
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.E2ListSemantics
-import Mettapedia.Sequences.OEIS.HofstadterConway
-import Mettapedia.Sequences.OEIS.Kolakoski
-import Mettapedia.Sequences.OEIS.CyclotomicSieve
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E2ListSemantics
+public import Mettapedia.Sequences.OEIS.HofstadterConway
+public import Mettapedia.Sequences.OEIS.Kolakoski
+public import Mettapedia.Sequences.OEIS.CyclotomicSieve
 
 /-!
 # Reported sequence programs
@@ -12,6 +14,8 @@ integer-sequence synthesis work of Thibault Gauthier, Miroslav Olšák, and
 Josef Urban.  The digests below authenticate these transcriptions; they do not
 claim byte identity with an unavailable original artifact.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierReportedSequencePrograms
 
@@ -556,7 +560,7 @@ private theorem kolakoskiBitUpdate_eval (step : Nat) (counter : Int) :
     simp only [Int.ofNat_eq_natCast]
     rw [← Int.natCast_add]
     rw [Int.fmod_eq_emod]
-    simp only [show (0 : Int) ≤ 2 by norm_num, true_or, if_true, add_zero]
+    simp only [show (0 : Int) ≤ 2 by norm_num, true_or, ite_true, add_zero]
     change Int.ofNat ((packed + currentBit) % 2) = _
     exact congrArg Int.ofNat (by simpa [packed, currentBit] using transition)
   rw [headEquality] at reduced

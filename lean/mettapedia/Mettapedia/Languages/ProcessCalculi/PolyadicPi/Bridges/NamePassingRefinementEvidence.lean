@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafRefinementTransport
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafRefinementTransport
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
 
 /-!
 # Native refinement certificates on actual compiled execution prefixes
@@ -10,6 +12,9 @@ Every supplied core-rho prefix keeps the selected initial witness, its
 predicate membership, the computed target refinement and the exact operational
 history. The native certificate describes the supplied initial program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

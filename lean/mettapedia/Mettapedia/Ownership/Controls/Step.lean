@@ -1,10 +1,14 @@
-import Mettapedia.Ownership.Step
+module
+
+public import Mettapedia.Ownership.Step
 
 /-!
 # Controls: steps
 
 Plans admitted and refused by the step, run from the initial state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

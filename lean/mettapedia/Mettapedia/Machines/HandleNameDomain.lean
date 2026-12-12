@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 # Domain-relative names and native-handle authority
@@ -18,6 +21,8 @@ invalid even when their names decode correctly.  Borrowing a domain does not
 create a capability or resurrect an old one.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.HandleNameDomain
@@ -31,7 +36,8 @@ variable {Result : Type}
 structure WireHandle where
   name : Nat
   resource : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HandleNameDomain.WireHandle
 
 structure NameDomains (Domain : Type u) where
   spelling : Domain → Nat → Option String
@@ -39,7 +45,8 @@ structure NameDomains (Domain : Type u) where
 structure DecodedHandle where
   kind : String
   resource : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HandleNameDomain.DecodedHandle
 
 def decode (domains : NameDomains Domain) (domain : Domain) (wire : WireHandle) :
     Option DecodedHandle :=
@@ -48,7 +55,8 @@ def decode (domains : NameDomains Domain) (domain : Domain) (wire : WireHandle) 
 /-- The worker context before and after one borrowed operation. -/
 structure Context (Domain : Type u) where
   current : Domain
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HandleNameDomain.Context
 
 /-- Run with the originating domain, returning the untouched previous context. -/
 def withDomain (previous : Context Domain) (origin : Domain)
@@ -75,7 +83,8 @@ structure Entry (Domain Owner : Type u) where
   generation : Nat
   resource : Nat
   live : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HandleNameDomain.Entry
 
 structure Registry (Domain Owner : Type u) where
   owner : Owner
@@ -90,7 +99,8 @@ structure Capability (Domain Owner : Type u) where
   kind : String
   resource : Nat
   generation : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HandleNameDomain.Capability
 
 def acquire (domains : NameDomains Domain) (registry : Registry Domain Owner)
     (domain : Domain) (wire : WireHandle) (authority : Option (Capability Domain Owner)) :
@@ -186,13 +196,15 @@ namespace Controls
 
 inductive TwoDomains where
   | left | right
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HandleNameDomain.Controls.TwoDomains
 
 open TwoDomains
 
 inductive TwoOwners where
   | leftRegistry | rightRegistry
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HandleNameDomain.Controls.TwoOwners
 
 open TwoOwners
 

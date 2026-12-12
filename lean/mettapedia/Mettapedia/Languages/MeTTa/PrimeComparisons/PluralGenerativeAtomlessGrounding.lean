@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GenerativeCantorBootstrapGrounding
-import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.GenerativeCantorBootstrapGrounding
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison
 
 /-!
 # Finite-stage Cantor grounding in the candidate comparison
@@ -25,6 +27,8 @@ Formerly `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralNIKGenerativeAtomles
 The namespace was `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralNIKGenerativeAtomlessGrounding`; it is now `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralGenerativeAtomlessGrounding`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased
@@ -41,20 +45,25 @@ open Mettapedia.GSLT.Ultrainfinite.GenerativeCantorAtomlessness
 
 universe u v
 
-private abbrev finiteStageTheory :=
+protected abbrev finiteStageTheory :=
   Mettapedia.GSLT.LanguageDef.GenerativeCantorSemanticGrounding.stagedTheory
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralGenerativeAtomlessGrounding (finiteStageTheory)
 
-private abbrev finiteStageContract :=
+protected abbrev finiteStageContract :=
   Mettapedia.GSLT.LanguageDef.GenerativeCantorSemanticGrounding.stagedContract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralGenerativeAtomlessGrounding (finiteStageContract)
 
-private abbrev primeTheory :=
+protected abbrev primeTheory :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.theory.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralGenerativeAtomlessGrounding (primeTheory)
 
-private abbrev primeContract :=
+protected abbrev primeContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.contract.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralGenerativeAtomlessGrounding (primeContract)
 
-private abbrev primeAtomlessKind :=
+protected abbrev primeAtomlessKind :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.atomlessBooleanKind
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralGenerativeAtomlessGrounding (primeAtomlessKind)
 
 /-! ## Exact authority route into candidate -/
 

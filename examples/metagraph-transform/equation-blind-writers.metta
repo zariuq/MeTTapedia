@@ -1,0 +1,13 @@
+!(bind! &cell (new-state blank))
+(= (write-choice) (let $u (change-state! &cell first) done))
+(= (write-choice) (let $u (change-state! &cell last) done))
+!(collapse (write-choice))
+!(get-state &cell)
+; Control: the two original write requests now address private cells.
+!(bind! &left (new-state blank))
+!(bind! &right (new-state blank))
+(= (write-apart) (let $u (change-state! &left first) done))
+(= (write-apart) (let $u (change-state! &right last) done))
+!(collapse (write-apart))
+!(get-state &left)
+!(get-state &right)

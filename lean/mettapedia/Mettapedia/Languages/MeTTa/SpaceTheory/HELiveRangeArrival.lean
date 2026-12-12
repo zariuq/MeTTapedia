@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeResumeRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawCursorRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeResumeRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawCursorRenaming
 
 /-!
 # A range child arrives through its live scope
@@ -8,6 +10,8 @@ Arrival projects the returned value and bindings before filling the
 saved range template. The same address serves both operations.
 An unavailable handler is not a completed return with no answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

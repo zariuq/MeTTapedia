@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
 /-!
 # Uniform-vorticity concrete witnesses
 
@@ -6,6 +8,8 @@ Concrete finite-energy and zero-data witness clauses for the uniform-vorticity
 Navier-Stokes continuation surface.  Zero-output consequences and theorem-surface
 transfers live in later modules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

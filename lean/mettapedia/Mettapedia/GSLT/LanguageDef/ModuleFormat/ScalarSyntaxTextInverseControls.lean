@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIOControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIOControls
+import all Init.Data.Repr
 
 /-! Source existence and separating controls for the text-level inverse.
 Ambiguous constructors stay distinct even when they print the same text. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,7 +1,11 @@
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-! Variables forgotten by a relevant unifier already belong to its equation
 support. Reading a ground value does not justify forgetting that support. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

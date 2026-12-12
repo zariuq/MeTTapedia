@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical.Membership
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical.Membership
 
 /-!
 # Supported canonical frame atoms
@@ -23,6 +25,9 @@ level-monotone (`LevelLe`) Kripke truth clauses for `→`, `¬`, `∀`, and `∃
 while negation reduces directly to implication into `⊥`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.HOL
 
 universe u v w
@@ -38,7 +43,7 @@ namespace SupportedCanonicalFrame
 
 open ClosedTheorySet
 
-private abbrev World (Const : Ty Base → Type v) :=
+abbrev World (Const : Ty Base → Type v) :=
   ClosedTheorySet.SupportedPresentedIntuitionisticWorld Const
 
 /-- A supply of fair raw alternating schedulers at every parameter layer.  This

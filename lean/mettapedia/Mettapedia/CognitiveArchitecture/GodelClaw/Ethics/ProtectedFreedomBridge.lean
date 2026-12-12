@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.ProtectedFreedom
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
+module
+
+public import Mettapedia.Enactive.ProtectedFreedom
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
 
 /-!
 # Dynamic individuation as protected-family transport
@@ -14,6 +16,9 @@ The bridge does not identify expected utility with semantic freedom, and it
 does not infer current executable authority from world-model agreement.
 Those are separate obligations in `Enactive.ProtectedFreedom`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

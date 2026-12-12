@@ -1,4 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLRules
 

@@ -1,8 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ExternalCallMachine
-import Mettapedia.GSLT.LanguageDef.ExternalCallMachineTransitionAdmission
-import Mettapedia.GSLT.LanguageDef.ExactArithmeticNTT
-import Mettapedia.GSLT.LanguageDef.ArithmeticExternalCallPilot
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExternalCallMachine
+public import Mettapedia.GSLT.LanguageDef.ExternalCallMachineTransitionAdmission
+public import Mettapedia.GSLT.LanguageDef.ExactArithmeticNTT
+public import Mettapedia.GSLT.LanguageDef.ArithmeticExternalCallPilot
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Init.Data.Repr
 
 /-!
 # Exact-arithmetic lowering into the authored external-call machine
@@ -21,6 +24,9 @@ no-invention for both completion outcomes and exact ordered receipts.  C data
 structures, emitted C, GMP, linked execution, and SemanticService admission remain
 separate realization boundaries.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExactArithmeticToExternalCall
 
@@ -54,17 +60,17 @@ def external (index : Nat) : Pattern :=
   a "external-call:external-id" [natPattern index]
 
 /-- A builtin-string atom in the canonical theorem-side pattern carrier. -/
-private def stringAtom (value : String) : Pattern := a value
+def stringAtom (value : String) : Pattern := a value
 
 def fault (className : String) : Pattern :=
   a "external-call:fault" [stringAtom className]
 
-private def instructionList : List Pattern → Pattern
+def instructionList : List Pattern → Pattern
   | [] => a "external-call:instruction-nil"
   | instruction :: rest =>
       a "external-call:instruction-cons" [instruction, instructionList rest]
 
-private def externalList : List Pattern → Pattern
+def externalList : List Pattern → Pattern
   | [] => a "external-call:external-nil"
   | declaration :: rest =>
       a "external-call:external-cons" [declaration, externalList rest]
@@ -78,25 +84,25 @@ def targetLinkName : CoreOp → String
   | .trem => "cetta_external_call_exact_integer_trem_v1"
   | .frem => "cetta_external_call_exact_integer_frem_v1"
 
-private def binaryExternal (operation : CoreOp) : Pattern :=
+def binaryExternal (operation : CoreOp) : Pattern :=
   a "external-call:binary-external"
     [external 0, stringAtom (targetLinkName operation),
      slot 0, slot 1, slot 2]
 
-private def callExternal (value language engine resource : Nat) : Pattern :=
+def callExternal (value language engine resource : Nat) : Pattern :=
   a "external-call:call-binary"
     [external 0, label value, label language, label engine, label resource]
 
-private def returnValue : Pattern := a "external-call:return-value" [slot 2]
-private def returnDeclined : Pattern := a "external-call:return-declined"
-private def returnLanguageFault : Pattern :=
+def returnValue : Pattern := a "external-call:return-value" [slot 2]
+def returnDeclined : Pattern := a "external-call:return-declined"
+def returnLanguageFault : Pattern :=
   a "external-call:return-language-fault" [fault "language-fault"]
-private def returnEngineFault : Pattern :=
+def returnEngineFault : Pattern :=
   a "external-call:return-engine-fault" [fault "engine-fault"]
-private def returnResourceFault : Pattern :=
+def returnResourceFault : Pattern :=
   a "external-call:return-resource-fault" [fault "resource-fault"]
 
-private def totalProgram (operation : CoreOp) : Pattern :=
+def totalProgram (operation : CoreOp) : Pattern :=
   a "external-call:program"
     [instructionList [
        callExternal 1 2 3 4,
@@ -107,7 +113,7 @@ private def totalProgram (operation : CoreOp) : Pattern :=
      externalList [binaryExternal operation],
      label 0]
 
-private def guardedProgram (operation : CoreOp) : Pattern :=
+def guardedProgram (operation : CoreOp) : Pattern :=
   a "external-call:program"
     [instructionList [
        a "external-call:branch-zero" [slot 1, label 1, label 2],
@@ -342,7 +348,7 @@ relation environments state independent facts for one external call and one
 zero test; they are not a universal external-call adequacy theorem.
 -/
 
-private def exactInteger (name : String) : Pattern :=
+def exactInteger (name : String) : Pattern :=
   a "external-call:exact-integer" [a name]
 
 def slotEmpty : Pattern := a "external-call:slot-empty"
@@ -354,13 +360,13 @@ def storeCons (value rest : Pattern) : Pattern :=
 def store3 (first second third : Pattern) : Pattern :=
   storeCons first (storeCons second (storeCons third storeNil))
 
-private def fuelInfinite : Pattern := a "external-call:fuel-infinite"
+def fuelInfinite : Pattern := a "external-call:fuel-infinite"
 def receiptNil : Pattern := a "external-call:receipt-nil"
 
-private def run (program pc store receipt : Pattern) : Pattern :=
+def run (program pc store receipt : Pattern) : Pattern :=
   a "external-call:run" [program, pc, store, fuelInfinite, receipt]
 
-private def halted (outcome receipt : Pattern) : Pattern :=
+def halted (outcome receipt : Pattern) : Pattern :=
   a "external-call:halted" [outcome, receipt]
 
 def stepReceipt (pc receipt : Pattern) : Pattern :=
@@ -371,18 +377,18 @@ def externalReceipt
   a "external-call:receipt-cons"
     [a "external-call:external-event" [externalId, outcome], stepReceipt pc receipt]
 
-private def addTwo : Pattern := exactInteger "integer:2"
-private def addThree : Pattern := exactInteger "integer:3"
-private def addFive : Pattern := exactInteger "integer:5"
-private def zero : Pattern := exactInteger "integer:0"
+def addTwo : Pattern := exactInteger "integer:2"
+def addThree : Pattern := exactInteger "integer:3"
+def addFive : Pattern := exactInteger "integer:5"
+def zero : Pattern := exactInteger "integer:0"
 
-private def addStore : Pattern :=
+def addStore : Pattern :=
   store3 (slotValue addTwo) (slotValue addThree) slotEmpty
 
-private def addResultStore : Pattern :=
+def addResultStore : Pattern :=
   store3 (slotValue addTwo) (slotValue addThree) (slotValue addFive)
 
-private def addExternalOutcome : Pattern :=
+def addExternalOutcome : Pattern :=
   a "external-call:external-value" [addResultStore]
 
 def addDemoRelationEnv : RelationEnv where
@@ -399,10 +405,10 @@ def addDemoRelationEnv : RelationEnv where
     else
       []
 
-private def addStart : Pattern :=
+def addStart : Pattern :=
   run (compileCoreOperation .add) (label 0) addStore receiptNil
 
-private def addDone : Pattern :=
+def addDone : Pattern :=
   halted (a "external-call:outcome-value" [addFive])
     (stepReceipt (label 1)
       (externalReceipt (external 0) addExternalOutcome (label 0) receiptNil))
@@ -413,7 +419,7 @@ theorem compiled_add_executes_exactly :
     normalizeFirstUsing addDemoRelationEnv externalCallLanguage 1 2 addStart = addDone := by
   decide +kernel
 
-private def tquotStore : Pattern :=
+def tquotStore : Pattern :=
   store3 (slotValue addThree) (slotValue zero) slotEmpty
 
 def tquotZeroDemoRelationEnv : RelationEnv where
@@ -431,10 +437,10 @@ def tquotZeroDemoRelationEnv : RelationEnv where
     else
       []
 
-private def tquotZeroStart : Pattern :=
+def tquotZeroStart : Pattern :=
   run (compileCoreOperation .tquot) (label 0) tquotStore receiptNil
 
-private def tquotZeroDone : Pattern :=
+def tquotZeroDone : Pattern :=
   halted (a "external-call:outcome-declined")
     (stepReceipt (label 1) (stepReceipt (label 0) receiptNil))
 
@@ -466,14 +472,14 @@ external.  Language, engine, resource, and finite-fuel outcomes remain part of
 the authored ExternalCall GSLT and require their own realization contracts.
 -/
 
-private def targetOperation (operation : CoreOp) :
+def targetOperation (operation : CoreOp) :
     ArithmeticExternalCallPilot.CompiledOp :=
   ArithmeticExternalCallPilot.compileSyntax operation
 
 def targetUndefinedAt (operation : CoreOp) (second : Int) : Prop :=
   (targetOperation operation).undefinedAt second
 
-private instance targetUndefinedAtDecidable
+instance targetUndefinedAtDecidable
     (operation : CoreOp) (second : Int) :
     Decidable (targetUndefinedAt operation second) := by
   unfold targetUndefinedAt
@@ -499,7 +505,7 @@ def targetExternalValue
     (operation : CoreOp) (first second : Int) : Pattern :=
   a "external-call:external-value" [resultStore operation first second]
 
-private def totalFetchRows (operation : CoreOp) : List (List Pattern) :=
+def totalFetchRows (operation : CoreOp) : List (List Pattern) :=
   let program := compileCoreOperation operation
   [
     [program, label 0, callExternal 1 2 3 4],
@@ -509,7 +515,7 @@ private def totalFetchRows (operation : CoreOp) : List (List Pattern) :=
     [program, label 4, returnResourceFault]
   ]
 
-private def guardedFetchRows (operation : CoreOp) : List (List Pattern) :=
+def guardedFetchRows (operation : CoreOp) : List (List Pattern) :=
   let program := compileCoreOperation operation
   [
     [program, label 0, a "external-call:branch-zero" [slot 1, label 1, label 2]],
@@ -521,7 +527,7 @@ private def guardedFetchRows (operation : CoreOp) : List (List Pattern) :=
     [program, label 6, returnResourceFault]
   ]
 
-private def fetchRows (operation : CoreOp) : List (List Pattern) :=
+def fetchRows (operation : CoreOp) : List (List Pattern) :=
   if operation.isPartial then guardedFetchRows operation
   else totalFetchRows operation
 
@@ -2928,13 +2934,13 @@ theorem compiledExternalCall_cannot_invent_completion
 
 /-! ## Source execution and observation preservation -/
 
-private def sourceOutcomePattern
+def sourceOutcomePattern
     (operation : CoreOp) (first second : Int) : Pattern :=
   match coreSem operation first second with
   | .declined => a "arith:outcome-declined"
   | .val value => a "arith:outcome-value" [integerAtom value]
 
-private def sourceRelationName : CoreOp → String
+def sourceRelationName : CoreOp → String
   | .add => "ExactIntegerAdd"
   | .sub => "ExactIntegerSub"
   | .mul => "ExactIntegerMul"

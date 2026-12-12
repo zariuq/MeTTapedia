@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityFamilySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityFamilySubstitution
 
 /-!
 # Retained reflexivity after a computed universe substitution
@@ -10,6 +12,9 @@ interpretation fragment. The existing certificate-substitution algorithm
 still checks and assembles both the proof and its independent identity
 formation, and the proof inhabits that formation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,9 +35,9 @@ open ZFSetReplayQualifiedTypingControls (computedType computedTypeCode
 
 universe u
 
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def sourceContext : Tower.Ctx 1 := .snoc .nil (.head one)
 def sourceContextCode : ContextCode Tower.Head NoConversion 1 :=

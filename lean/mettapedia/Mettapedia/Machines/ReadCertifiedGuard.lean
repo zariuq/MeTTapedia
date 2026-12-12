@@ -1,5 +1,8 @@
-import Mettapedia.Machines.ReadCertifiedQueryReuse
-import Mettapedia.Machines.OrderedGuardPipeline
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
+public import Mettapedia.Machines.OrderedGuardPipeline
 
 /-!
 # Read-certified facts at an ordered guard boundary
@@ -16,6 +19,8 @@ This establishes the adapter law for an admitted pure query family. A source
 typing service must separately factor through that family; an authored
 classifier with effects cannot acquire that property merely from its outputs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -147,7 +152,8 @@ namespace Controls
 inductive Mode where
   | infer
   | check (required : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ReadCertifiedGuard.Controls.Mode
 
 /-- Inference and checking use different query keys. The immutable facts keep
 two equal occurrences instead of deduplicating successful declarations. -/

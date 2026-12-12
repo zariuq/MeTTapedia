@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.InstrumentCutContexts
-import Mettapedia.OSLF.Syntax.SortedConstructorContextFaithfulness
-import Mettapedia.GSLT.Logic.IPOSystem
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutContexts
+public import Mettapedia.OSLF.Syntax.SortedConstructorContextFaithfulness
+public import Mettapedia.GSLT.Logic.IPOSystem
 
 /-!
 # Actual probe-context minimality and administrative exposure
@@ -10,6 +12,8 @@ A nonidentity reaction context matching a probe cut supplies a removable
 common outer probe frame, contradicting IPO leastness. Nullary probe sorts
 exclude the other hole position. No faithfulness of ground filling is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

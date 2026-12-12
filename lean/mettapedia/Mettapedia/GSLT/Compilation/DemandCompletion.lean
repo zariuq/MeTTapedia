@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.DemandSaturation
+module
+
+public import Mettapedia.GSLT.Compilation.DemandSaturation
 
 /-!
 # Detecting completion of a demand run
@@ -8,6 +10,9 @@ made by the round is exhausted. Waiting on a lookup, even an empty one,
 keeps the run open. A finite closure and eventual exhaustion of the
 finitely many relevant lookups imply that some fuel bound completes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

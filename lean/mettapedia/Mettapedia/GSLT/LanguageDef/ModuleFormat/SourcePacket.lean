@@ -1,11 +1,16 @@
-import Mettapedia.OSLF.Framework.GrammarDerives
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.OSLF.Framework.GrammarDerives
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-! Readback of a selected native parser packet against its authored grammar
 and lexical profile. This boundary checks one retained tree; ambiguity policy,
 source-to-IR lowering and execution remain separate. Packets are frontend data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,12 +39,12 @@ def node? : Packet → Option (String × List Packet)
       (label, ·) <$> children? body
   | _ => none
 
-private def structuralRow? (grammar : LanguageDef) (label : String) : Option GrammarRule :=
+def structuralRow? (grammar : LanguageDef) (label : String) : Option GrammarRule :=
   match grammar.terms.filter (fun row => row.label == label) with
   | [row] => some row
   | _ => none
 
-private def lexicalRow? (profile : ParserProfileLayer) (label : String) : Option LexicalStateDecl :=
+def lexicalRow? (profile : ParserProfileLayer) (label : String) : Option LexicalStateDecl :=
   match profile.states.filter (fun row => row.ruleLabel == label) with
   | [row] => some row
   | _ => none

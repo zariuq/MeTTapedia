@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypedSupportSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedSupportSubstitution
 
 /-!
 # Support-sensitive substitution for rest-aware schemas
@@ -10,6 +12,9 @@ collections without discarding rest declarations. A partial occurrence
 spine can then recover a typed contextual value when its target uses only
 selected locals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

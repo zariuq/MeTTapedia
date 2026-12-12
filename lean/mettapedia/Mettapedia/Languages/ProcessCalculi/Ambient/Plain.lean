@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Labels
-import Mettapedia.Languages.ProcessCalculi.Ambient.Decoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Labels
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Decoding
 
 /-!
 # Plain located patterns
@@ -8,6 +10,9 @@ A located pattern is **plain** when it holds no opened marker and no replication
 closing keep a pattern plain, instantiating a plain pattern with a plain one is plain, and the components of a plain
 pattern's block are plain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

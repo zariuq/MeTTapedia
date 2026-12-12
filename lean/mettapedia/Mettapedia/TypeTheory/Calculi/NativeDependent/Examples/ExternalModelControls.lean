@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalDeclaredModel
-import Mettapedia.TypeTheory.ContextualSumComprehensionControls
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalDeclaredModel
+public import Mettapedia.TypeTheory.ContextualSumComprehensionControls
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Supplied generated certificates in a varying dependent model
@@ -11,6 +13,9 @@ motive depends on that function and its supplied second witness. Generated
 certificate extraction recovers the supplied branch exactly. Incompatible
 annotations fail checking instead of silently coercing a witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

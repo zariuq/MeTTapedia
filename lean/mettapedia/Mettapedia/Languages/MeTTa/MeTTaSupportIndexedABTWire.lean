@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.GSLT.LanguageDef.ContextSupportTransport
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
-import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.GSLT.LanguageDef.ContextSupportTransport
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+public import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
 
 /-!
 # Support-indexed ABT lowering at the MeTTa wire boundary
@@ -25,6 +27,9 @@ The packet codec uses the existing canonical `WireTerm` and `Pattern` codec.
 Consequently the wire theorem is about the same rich pattern universe as the
 Lean semantics rather than a hand-picked syntax fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaSupportIndexedABTWire
 

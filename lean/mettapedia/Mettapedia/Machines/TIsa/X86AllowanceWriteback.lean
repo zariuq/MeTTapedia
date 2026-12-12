@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.X86Sub1Fuel
+module
+
+public import Mettapedia.Machines.TIsa.X86Sub1Fuel
+
+@[expose] public section
 
 /-!
 # Receipt writeback at an admitted native epilogue
@@ -190,3 +194,5 @@ theorem writes_receipt (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandl
     exact X86WriteWords.store_word_byte _ _ _ entry.receiptUpper index inside
 
 end Mettapedia.Machines.TIsa.X86AllowanceWriteback
+
+end

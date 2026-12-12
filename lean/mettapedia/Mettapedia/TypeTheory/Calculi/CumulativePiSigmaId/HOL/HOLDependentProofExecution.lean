@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeProofCompilation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeProofCompilation
 
 /-!
 # Dependent execution with a computed retained HOL proof
@@ -13,6 +15,9 @@ proof constructor and every law-bearing host with the required equality
 operations. They do not claim termination of arbitrary declared computation
 rules or formal verification of a runtime normalizer.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -91,11 +96,11 @@ namespace Controls
 
 open HOL.UniformListInduction HOLNativeGenericProofCompiler.UniformList
 
-private def compiled : Tower.Tm 0 :=
+def compiled : Tower.Tm 0 :=
   translateProof FormationSensitiveHOLLeibnizInterface.signature proofName operations
     uniformList_total HOLImpredicativeProofCompilation.Controls.split Fin.elim0 Fin.elim0
 
-private def proofType : Tower.Tm 0 :=
+def proofType : Tower.Tm 0 :=
   FormationSensitiveHOLGenericProofFamily.proof proofName
     (HOLImpredicativeRepresentation.translate FormationSensitiveHOLLeibnizInterface.signature
       HOLImpredicativeProofCompilation.Controls.splitConclusion)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationPairRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationPairRuns
 
 /-!
 # Full-context capture has exponential unfolded interface length
@@ -12,6 +14,9 @@ The semantic saturation laws therefore do not license a claim of compact
 native representation. Sharing or interface minimization needs its own
 operational and observation-preservation refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

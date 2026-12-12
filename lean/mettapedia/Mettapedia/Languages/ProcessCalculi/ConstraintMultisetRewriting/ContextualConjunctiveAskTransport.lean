@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveCaptureTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAbsence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixAsks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveCaptureTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAbsence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixAsks
 
 /-!
 # Original joined-absence asks transport and reflect unused declarations
@@ -9,6 +11,8 @@ The port bijection transports every occupied tuple, including repeated rows
 and the empty tuple. Query-local images stay shared and row locals remain
 private per use. All quantifiers are the existing all-future ask contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

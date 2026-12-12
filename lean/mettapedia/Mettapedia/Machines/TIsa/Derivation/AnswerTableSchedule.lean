@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.AnswerTableLimits
-import Mettapedia.Machines.TIsa.Derivation.SnapshotMachine
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.AnswerTableLimits
+public import Mettapedia.Machines.TIsa.Derivation.SnapshotMachine
 
 /-!
 # Fixed-point evaluation on the shared snapshot machine
@@ -9,6 +11,9 @@ it would not change. Fuel pays for publications, not for detecting
 the fixed point. A quiescent count table gives complete multiplicities;
 an exhausted count table is only a finite-depth approximation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -204,14 +209,14 @@ theorem presence_trace_reaches_complete_table (program : List (Clause n)) :
 
 namespace ScheduleExamples
 
-private def duplicateChoices : List (Clause 2) := [⟨0, []⟩, ⟨0, []⟩, ⟨1, [0, 0]⟩]
+def duplicateChoices : List (Clause 2) := [⟨0, []⟩, ⟨0, []⟩, ⟨1, [0, 0]⟩]
 
 theorem four_answers_reach_quiescence : countMachine duplicateChoices 2 = .quiescent #v[2, 4] := by
   have stable : counts duplicateChoices 3 = counts duplicateChoices 2 := by decide +kernel
   have multiplicity : counts duplicateChoices 2 = #v[2, 4] := by decide +kernel
   rw [count_machine_exact, if_pos stable, multiplicity]
 
-private def productive : List (Clause 1) := [⟨0, []⟩, ⟨0, [0]⟩]
+def productive : List (Clause 1) := [⟨0, []⟩, ⟨0, [0]⟩]
 
 theorem productive_cycle_never_reports_finished_counts (fuel : ℕ) :
     countMachine productive fuel = .exhausted (counts productive fuel) :=

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.Binding
+module
+
+public import Mettapedia.Languages.OpenTheory.Binding
 
 /-!
 # Opening the final named binder
@@ -8,6 +10,9 @@ Opening its final context entry by the corresponding free variable recovers
 elaboration in the original context, including beneath shadowing binders.
 This connects positional opening to the named body returned by source BETA.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -78,8 +83,8 @@ end SourceTerm
 
 namespace SourceBindingControls
 
-private def x : SourceVar := ⟨.global "x", Ty.bool⟩
-private def y : SourceVar := ⟨.global "y", Ty.bool⟩
+def x : SourceVar := ⟨.global "x", Ty.bool⟩
+def y : SourceVar := ⟨.global "y", Ty.bool⟩
 
 /-- Opening the outer binder beneath a different binder retains the original
 free identity instead of making the occurrence refer to the inner binder. -/

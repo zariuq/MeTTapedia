@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.Family
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Obstruction
-import Mettapedia.GSLT.Dedukti.LeanMinusPaperNormalForm
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.Family
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Obstruction
+public import Mettapedia.GSLT.Dedukti.LeanMinusPaperNormalForm
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Locally a finite table
@@ -33,6 +35,9 @@ with the family, term by term.  No one list serves all terms: the family for
 the names of a list answers no test of a name outside it
 (`localTable_test_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

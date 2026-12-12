@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Firings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Firings
 
 /-!
 # Generated possibility is firing possibility, for programs with unknowns
@@ -22,6 +24,9 @@ The rule `pair` takes `(x x)` and makes the code of `x`: its unknown occurs twic
   the framework's matcher refuses the two occurrences of `x` at different rows, and the step's take
   equation `(x₁ x₁) = (1 2)` has no solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -53,7 +58,7 @@ theorem generated_possibility [Infinite O] (noEq : ∀ args, relEnv.tuples "eq" 
     (ground : GroundLabels s rows) (knowledge : TrivialKnowledge s.knowledge)
     (φ : EquationPredicate (langGSLTUsing relEnv (presentSchematic rules))) :
     (langDiamondUsing relEnv (presentSchematic rules) φ).1 (storeCode (s.present.toList.map rows)) ↔
-      ∃ (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
+      ∃ (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
         ∃ next : List Expr, ReadsAs ((schematicStep O rules).result g admitted) next ∧ φ.1 (storeCode next) := by
   refine (diamond_storeCode_iff noEq fragment φ _).trans ?_
   constructor
@@ -68,7 +73,7 @@ theorem generated_possibility [Infinite O] (noEq : ∀ args, relEnv.tuples "eq" 
     obtain ⟨θ, fires, readsResult⟩ := match_of_admitted ground fragment g admitted
     obtain ⟨-, -, -, solvable, -, -⟩ := (admits_iff g).mp admitted
     have same := readsAs_unique ((Frames.ofSubstitution_solvable_iff A _).mp solvable) reads readsResult
-    refine ⟨g.rule, g.member, θ, _, fires, (φ.2 ?_).mp holds⟩
+    refine ⟨g.rule, g.mem_ofList, θ, _, fires, (φ.2 ?_).mp holds⟩
     refine equationEquiv_storeCode_of_perm presentSchematic_formers presentSchematic_store
       (Multiset.coe_eq_coe.mp ?_)
     rw [same, ← Multiset.coe_add, ← Multiset.map_coe rows (s.present \ g.selection.taken.toFinset).toList,
@@ -142,7 +147,7 @@ theorem inst_pair (θ : ℕ → Expr) : inst θ (app x x) = .app (θ 0) (θ 0) :
 `RuleSyntax.step` has an admitted firing there whose result reads as a store with that property. -/
 theorem pair_fires (noEq : ∀ args, relEnv.tuples "eq" args = []) :
     (langDiamondUsing relEnv (presentSchematic pairProgram) (isCodeOne relEnv)).1 (storeCode [same]) ∧
-      ∃ (g : Firing ℕ E {r | r ∈ pairProgram} (single same).frame)
+      ∃ (g : Firing ℕ E (Program.ofList pairProgram) (single same).frame)
         (admitted : (schematicStep ℕ pairProgram).Admits (s := single same) g),
         ∃ next : List Expr, ReadsAs ((schematicStep ℕ pairProgram).result g admitted) next ∧
           (isCodeOne relEnv).1 (storeCode next) := by
@@ -170,14 +175,14 @@ theorem pair_no_match {θ : ℕ → Expr} {rest : List Expr} (fires : MatchFires
 firing. -/
 theorem pair_refused (noEq : ∀ args, relEnv.tuples "eq" args = []) :
     ¬ (langDiamondUsing relEnv (presentSchematic pairProgram) (everything relEnv)).1 (storeCode [different]) ∧
-      ¬ ∃ g : Firing ℕ E {r | r ∈ pairProgram} (single different).frame,
+      ¬ ∃ g : Firing ℕ E (Program.ofList pairProgram) (single different).frame,
         (schematicStep ℕ pairProgram).Admits (s := single different) g := by
   refine ⟨fun possible => ?_, fun ⟨g, admitted⟩ => ?_⟩
   · obtain ⟨r, member, θ, rest, fires, -⟩ := (diamond_storeCode_iff noEq pair_fragment _ _).mp possible
     rw [List.mem_singleton.mp member] at fires
     exact pair_no_match fires
   · obtain ⟨θ, fires, -⟩ := match_of_admitted (single_ground different) pair_fragment g admitted
-    have isPair : g.rule = pair := List.mem_singleton.mp g.member
+    have isPair : g.rule = pair := List.mem_singleton.mp g.mem_ofList
     rw [isPair, single_store different] at fires
     exact pair_no_match fires
 

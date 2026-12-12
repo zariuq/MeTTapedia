@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartialGraphComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartialGraphComparison
 
 /-! # Check only the graph pairs reached by a literal comparison
 The whole-product fixed point is an independent reference. The rooted
 worklist need not visit unrelated nodes; its entries are pairs rather
 than individual nodes. Edge enumeration and queue membership still cost
 work, so the bound on visited pairs is not a bound on execution time. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ReachedGraphComparison
 open Mettapedia.Machines.RationalTermGraph
 variable {A B L K : Type} [DecidableEq A] [DecidableEq B] [Fintype A] [Fintype B] [DecidableEq L]

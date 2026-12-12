@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.InstantiationSignature
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InstantiationSignature
+
+@[expose] public section
 
 /-!
 # Postorder instantiation controls
@@ -19,13 +23,13 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => instantiationProgram
 local notation "H" => computationalHost
 
-private def F : Spec.SymId := .fresh 13
-private def binder : Spec.SymId := .fresh 14
-private def other : Spec.SymId := .fresh 15
-private def unary : SignatureTable := [(F, ⟨.fvar, [0]⟩)]
-private def underBinder : SignatureTable := [(F, ⟨.fvar, [0]⟩), (binder, ⟨.constant, [1]⟩)]
-private def nullary : SignatureTable := [(F, ⟨.fvar, []⟩)]
-private def replacementBinder : SignatureTable := [(F, ⟨.fvar, []⟩), (binder, ⟨.constant, [1]⟩)]
+def F : Spec.SymId := .fresh 13
+def binder : Spec.SymId := .fresh 14
+def other : Spec.SymId := .fresh 15
+def unary : SignatureTable := [(F, ⟨.fvar, [0]⟩)]
+def underBinder : SignatureTable := [(F, ⟨.fvar, [0]⟩), (binder, ⟨.constant, [1]⟩)]
+def nullary : SignatureTable := [(F, ⟨.fvar, []⟩)]
+def replacementBinder : SignatureTable := [(F, ⟨.fvar, []⟩), (binder, ⟨.constant, [1]⟩)]
 
 theorem declared_free_variable_is_detected :
     Applies P H "vibe:is-fvar" [encodeTable unary, encodeSymbol F] (boolean true) :=
@@ -276,3 +280,5 @@ theorem malformed_scalar_arity_faults :
   exact bodyFailed
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalInstantiation.Controls
+
+end

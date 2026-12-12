@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.OccurrenceMerge
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Cursor.OccurrenceMerge
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Refutation indexes at term paths
@@ -20,6 +22,8 @@ carriers and promoted numeric equality need an uncertain projection in the
 native adapter. Hash-probe costs and native resource ownership are not proved
 by these structural laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

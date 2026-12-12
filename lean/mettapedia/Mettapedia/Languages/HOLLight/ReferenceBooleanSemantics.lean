@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.SourceProfileModels
+module
+
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+
+@[expose] public section
 
 /-!
 # Boolean meanings retained by source-profile replay

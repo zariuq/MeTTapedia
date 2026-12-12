@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPairwiseAgreementObstruction
-import Mettapedia.Computability.PNP.FiniteIIDAgreement
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPairwiseAgreementObstruction
+public import Mettapedia.Computability.PNP.FiniteIIDAgreement
 
 /-!
 # P vs NP route obstruction: a single heavy visible atom collapses any
@@ -20,6 +22,8 @@ supporting the recovery packet must have cardinality at most `2`.
 This is a genuine `q`-dependent family-size obstruction.  It does not appeal to
 the point-block bit budget, quotient budget, or finite-learning payload.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

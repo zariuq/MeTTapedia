@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNaturalDeductionNativeTranslation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceLambdaSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNaturalDeductionNativeTranslation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceLambdaSemantics
 
 /-!
 # The natural-deduction compiler lands in the trace lambda fragment
@@ -18,6 +20,9 @@ soundness claim for the uniform-list signature: that requires trace codes for
 its three base sorts and a proof that represented object terms denote their
 source meanings.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+
+@[expose] public section
 
 /-!
 # Semantic COMM substitution commutes with canonicalization

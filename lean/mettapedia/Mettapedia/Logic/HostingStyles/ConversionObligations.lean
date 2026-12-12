@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.JudgmentsAsTypes
+module
+
+public import Mettapedia.Logic.HostingStyles.JudgmentsAsTypes
 
 /-!
 # Where the obligations on a framework's conversion are used
@@ -26,6 +28,8 @@ logical relation; the statements here record what the usual route needs.
   hypothesis.  In a framework with untyped terms and a typing relation it is
   the hypothesis that the reduct of a typed term has the same type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.DemandSummary
-import Mettapedia.Machines.SubstitutionFold
+module
+
+public import Mettapedia.Machines.DemandSummary
+public import Mettapedia.Machines.SubstitutionFold
 
 /-!
 # Importing shared terms under one fixed name interpretation
@@ -17,6 +19,9 @@ The results concern term denotation, algebra combinations and graph requests.
 They do not prove C pointer relocation, allocation order, lifetime management,
 or an effectful fresh-cell allocator correct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

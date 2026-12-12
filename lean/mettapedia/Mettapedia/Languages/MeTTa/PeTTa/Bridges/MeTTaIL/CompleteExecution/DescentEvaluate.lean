@@ -1,8 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentHelpers
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentMachine
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledEvaluateEquations
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFootprint
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentHelpers
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentHelpers
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentMachine
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentMachine
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledEvaluateEquations
+import all Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledEvaluateEquations
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFootprint
+import all Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFootprint
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Evaluating goals in the descent machine
 
@@ -11,6 +27,9 @@ congruence step or a scoped step), a list of premises, a quantified element, a r
 of the children of a source. The environment's free-type table is its snapshot on a footprint
 that covers the goal, so each lookup it makes is the environment's own.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -159,28 +178,27 @@ theorem evaluate_congruence_returns (host : Effects.State) (environment : Enviro
           (.premise depth context (.congruence source target) initial) tail)))) := by
   have count := descent_length_returns InferenceCettaWire.AuthoredRule.rewriteTerm host environment.language.rewrites
   have typeRead := descent_source_type_returns host environment.language context.rule source
-  simp only [StructuralDescent.Scheduled.evaluate, StructuralDescent.Scheduled.evaluatePremise]
-  split
-  · rename_i found
-    have read := typeRead
-    simp only [found] at read
-    descent_interpreted_eval [view, count, read]
-  · rename_i type found
-    have read := typeRead
-    simp only [found] at read
+  cases found : sourceType? environment.language context.rule source with
+  | none =>
+    rw [StructuralDescent.Scheduled.evaluate_congruence_sort_none source target tail found]
+    simp only [found] at typeRead
+    descent_interpreted_eval [view, count, typeRead]
+  | some type =>
+    simp only [found] at typeRead
     have bound := descent_length_returns InferenceCettaWire.AuthoredRule.typeTerm host context.bound
     have instantiated := descent_instantiate_returns host context.rule context.spec context.bound.length (context.site 0) [] 0 initial source
-    split
-    · rename_i projected
-      have interpreted := instantiated
-      simp only [projected] at interpreted
-      descent_interpreted_eval [view, count, read, bound, interpreted]
+    cases projected : instantiateAt? context.rule context.spec context.bound.length
+        (context.site 0) [] 0 initial source with
+    | none =>
+      rw [StructuralDescent.Scheduled.evaluate_congruence_projection_none source target type tail found projected]
+      simp only [projected] at instantiated
+      descent_interpreted_eval [view, count, typeRead, bound, instantiated]
         unfolding [Context.site, InferenceCettaWire.AuthoredRule.siteTerm,
           MatchAutomataBindingExecution.patternOptionTerm]
-    · rename_i actualSource projected
-      have interpreted := instantiated
-      simp only [projected] at interpreted
-      descent_interpreted_eval [view, count, read, bound, interpreted]
+    | some actualSource =>
+      rw [StructuralDescent.Scheduled.evaluate_congruence_some source target actualSource type tail found projected]
+      simp only [projected] at instantiated
+      descent_interpreted_eval [view, count, typeRead, bound, instantiated]
         unfolding [Context.site, InferenceCettaWire.AuthoredRule.siteTerm,
           MatchAutomataBindingExecution.patternOptionTerm, PremiseOperationsExecution.GeneralExecution.Base.typesTerm]
 
@@ -204,20 +222,21 @@ theorem evaluate_scopedStep_returns (host : Effects.State) (environment : Enviro
   have localSize := descent_length_returns InferenceCettaWire.AuthoredRule.typeTerm host binders
   have joined := descent_append_returns InferenceCettaWire.AuthoredRule.typeTerm host binders context.bound
   have instantiated := descent_instantiate_returns host context.rule context.spec context.bound.length (context.site 0) [] binders.length initial source
-  simp only [StructuralDescent.Scheduled.evaluate, StructuralDescent.Scheduled.evaluatePremise]
-  split
-  · rename_i projected
-    have interpreted := instantiated
-    simp only [projected] at interpreted
-    descent_interpreted_eval [view, count, bound, localSize, joined, interpreted]
+  cases projected : instantiateAt? context.rule context.spec context.bound.length
+      (context.site 0) [] binders.length initial source with
+  | none =>
+    rw [StructuralDescent.Scheduled.evaluate_scopedStep_none _ tail projected]
+    simp only [projected] at instantiated
+    descent_interpreted_eval [view, count, bound, localSize, joined, instantiated]
       unfolding [Context.site, InferenceCettaWire.AuthoredRule.siteTerm,
           MatchAutomataBindingExecution.patternOptionTerm]
-  · rename_i actualSource projected
-    have interpreted := instantiated
-    simp only [projected] at interpreted
-    descent_interpreted_eval [view, count, bound, localSize, joined, interpreted]
+  | some actualSource =>
+    rw [StructuralDescent.Scheduled.evaluate_scopedStep_some _ actualSource tail projected]
+    simp only [projected] at instantiated
+    descent_interpreted_eval [view, count, bound, localSize, joined, instantiated]
       unfolding [Context.site, InferenceCettaWire.AuthoredRule.siteTerm,
-          MatchAutomataBindingExecution.patternOptionTerm, PremiseOperationsExecution.GeneralExecution.Base.typesTerm]
+          MatchAutomataBindingExecution.patternOptionTerm,
+          PremiseOperationsExecution.GeneralExecution.Base.typesTerm]
 
 end Interpreted
 

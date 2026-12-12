@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RevisionedAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILGradualNativeParallelism
+module
+
+public import Mettapedia.GSLT.LanguageDef.RevisionedAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILGradualNativeParallelism
 
 /-!
 # Abstract models of admitted execution
@@ -22,6 +24,9 @@ one rho execution.  Likewise a target-only receipt cannot recover the native
 schedule/provenance distinction.  Both failures are proved rather than left
 as serialization advice.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.CandidateAbstractImplementationModel
 

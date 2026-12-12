@@ -1,11 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeDemandEval
+module
+
+-- String prefix tests unfolded when the kernel decides the mailbox library's heads
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeDemandEval
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedSource
 
 /-! The actual generated mailbox begin/resume/kernel entries run the shared
 canonical class machine. Input conditions come from the source-value
 admission owner; incomplete work remains a complete pending machine. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

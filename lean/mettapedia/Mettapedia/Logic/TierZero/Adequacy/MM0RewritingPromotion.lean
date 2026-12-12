@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0Rewriting
-import Mettapedia.Languages.MM0.Kernel.DerivedTheoremExtension
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0Rewriting
+public import Mettapedia.Languages.MM0.Kernel.DerivedTheoremExtension
 
 /-!
 # Contextual cut and conservative MM0 schema installation from guarded rewriting runs
@@ -12,6 +14,9 @@ normal request/read/make rule; applications do not replay its original run.
 The result preserves reachable logical consequences. Computing a minimal
 proof-use interface and authorizing live publication are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

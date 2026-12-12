@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86FetchMemory
+module
+
+public import Mettapedia.Machines.TIsa.X86FetchMemory
 
 /-!
 # Effective-address reads on the Sail instruction-fetch path
@@ -9,6 +11,9 @@ those operations, retaining their state requirements and failure behavior.
 They provide a byte-fetch component; full instruction fetch/decode remains
 a separate composition theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -89,8 +94,8 @@ theorem effective_read_missing (state : State) (address : BitVec 48)
 
 namespace Controls
 
-private def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def mapped : State :=
+def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def mapped : State :=
   ⟨(((∅ : Std.ExtDHashMap Register RegisterType).insert .app_view true).insert .rip (0x1000#64)).insert
       .seg_hidden_attrs attributes,
     (), (∅ : Std.ExtHashMap Nat (BitVec 8)).insert 4096 (0x89#8), (), 0, #[]⟩
@@ -111,7 +116,7 @@ theorem wrong_opcode_refused :
   have bytes := (EStateM.Result.ok.inj wrong).1
   exact (by decide : (0x89#8) ≠ (0x88#8)) bytes
 
-private def unmapped : State := { mapped with mem := ∅ }
+def unmapped : State := { mapped with mem := ∅ }
 
 theorem missing_opcode :
     (Functions.rme08 .Mode_64bit 8 (0x1000#64) none 1 ":X").run unmapped =

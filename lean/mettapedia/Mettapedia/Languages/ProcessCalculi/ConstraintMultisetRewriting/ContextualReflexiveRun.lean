@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRunSelector
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRunSelector
 
 /-!
 # Actual worklist completion for arbitrary reflexive contextual equations
@@ -9,6 +11,8 @@ selector. The resulting declaration family and answer are proved to be
 the original family and its generator; the original nonempty queue is
 actually discharged, not assumed solved by a zero-fuel identity update.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

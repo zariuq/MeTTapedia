@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 Ordered map/flat-map ingestion with private staging. Each projection here is
@@ -7,6 +9,8 @@ pure and has that cardinality. Unsupported callbacks belong to the authored
 route. The law below connects incremental staging to materialize-then-append,
 not to the native implementation's memory management.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Collections.AtomicIngress
 

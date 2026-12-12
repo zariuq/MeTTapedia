@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Dialect truth at a completed native boundary
@@ -9,6 +11,8 @@ representation before an ordinary constructor matcher consumes the value.
 The conversion is shallow: expression-valued data is never interpreted.
 This models the value protocol, not native handler or C memory conformance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

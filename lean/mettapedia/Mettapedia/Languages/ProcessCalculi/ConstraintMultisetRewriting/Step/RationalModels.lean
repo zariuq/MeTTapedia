@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalUnification
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelHenkin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalCheckRegions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalUnification
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelHenkin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalCheckRegions
 
 /-!
 # The rational-tree check calculus and its free model
@@ -32,6 +34,8 @@ It follows from the model: a derivation would make `c = d` hold at a point of th
 The calculus reads the classical solved form; it is a proof logic with semantic premises. Its
 consistency premise is decidable on finite presentations (`RationalDecision`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

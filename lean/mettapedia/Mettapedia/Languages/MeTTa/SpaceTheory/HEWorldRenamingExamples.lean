@@ -1,6 +1,38 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldReportRenaming
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls
+module
 
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldReportRenaming
+import all Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldReportRenaming
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls
+import all Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldStepRenaming
+import all Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
+import all Mettapedia.Languages.MeTTa.ContextualTransform.HEReturnAndSpaces
+import all Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
+import all Mettapedia.Languages.MeTTa.HE.ContextualUnificationFrame
+import all Mettapedia.Languages.MeTTa.HE.DeliveredArgumentPackets
+import all Mettapedia.Languages.MeTTa.HE.EquationFrontierExtension
+import all Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+import all Mettapedia.Languages.MeTTa.HE.WorldObservations
+import all Mettapedia.GSLT.Contracts.OccurrenceExecution
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.Languages.MeTTa.ContextualTransform.HEStatefulContexts
+import all Mettapedia.Languages.MeTTa.HE.ArgumentSelectionRenaming
+import all Mettapedia.Languages.MeTTa.HE.ModuleSpace
+import all Mettapedia.Languages.MeTTa.HE.RecursiveCorrectness
+import all Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+import all Mettapedia.Languages.MeTTa.HE.Spec.Eval
+import all Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+import all Mettapedia.Languages.MeTTa.HE.WorldNativeRenaming
+import all Mettapedia.GSLT.Contracts.OccurrenceObservers
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.Core.OperationalPathFibration
+import all Mettapedia.GSLT.Distinction.SpanTransport
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.RewriteSystem
+import all Mettapedia.OSLF.Syntax.ObservationClosure
 /-!
 # A named HE world with equivariant effects and saved frames
 
@@ -9,6 +41,9 @@ service stores whole frames. A new name convention changes both, but not a conte
 snapshot index. The diagnostic renderer here is explicitly name-insensitive; the standard
 spelling-sensitive renderer is a negative control.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,12 @@
-import Mettapedia.Languages.MM0.Presentation.Calculus
-import Mettapedia.Languages.MM0.Kernel.BorrowedProofCursor
-import Mettapedia.Machines.Cursor.SealedInference
+module
+
+public import Mettapedia.Languages.MM0.Presentation.Calculus
+import all Mettapedia.Languages.MM0.Presentation.Calculus
+public import Mettapedia.Languages.MM0.Kernel.BorrowedProofCursor
+import all Mettapedia.Languages.MM0.Kernel.BorrowedProofCursor
+public import Mettapedia.Machines.Cursor.SealedInference
+import all Mettapedia.Machines.Cursor.SealedInference
+@[expose] public section
 
 /-!
 # One MM0 judgment through authored rules, cursors and protected inference
@@ -173,3 +179,5 @@ theorem absent_axiom_cannot_mint_same_claim : delivered withoutAxiom = none := b
 end Controls
 
 end Mettapedia.Languages.MM0.Presentation.BorrowedProofCursor
+
+end

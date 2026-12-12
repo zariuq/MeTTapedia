@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherence
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherence
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
 
 /-!
 # Dependent-sum coherence of theory transformations
@@ -9,6 +11,9 @@ The second coordinate follows the transported first witness through the
 actual comprehension map. Reassociation by the native sum comparison
 identifies this construction with transport of the original sum family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

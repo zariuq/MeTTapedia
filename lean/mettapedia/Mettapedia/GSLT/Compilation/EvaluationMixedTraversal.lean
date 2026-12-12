@@ -1,5 +1,39 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedControlSelection
-import Mettapedia.GSLT.Compilation.EvaluationSortedRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedControlSelection
+public import Mettapedia.GSLT.Compilation.EvaluationSortedRuns
+
+import all Mettapedia.GSLT.Compilation.EvaluationMixedControlSelection
+import all Mettapedia.GSLT.Compilation.EvaluationSortedRuns
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mettapedia.GSLT.Compilation.EvaluationArrowValue
+import all Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+import all Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+@[expose] public section
 
 /-! # Typed traversal through the complete read evaluator
 
@@ -16,9 +50,11 @@ open SourceInventory
 open Administration (operationalRow rawRows ControlShape possibleHead OperandView whole atSlot selectsLayout)
 open LanguageDef.WellSorted
 open ReferenceStep (Step ruleReduct? ruleReduct?_of_undeclared captureSites captureSitesOf)
-open private operand continuation apart filled from Mettapedia.GSLT.Compilation.EvaluationArrowValue
-open private rawInputFor selected_for represented_for from Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
-open private cooked changed from Mettapedia.GSLT.Compilation.EvaluationMixedControlSelection
+open Administration (operand continuation filled)
+open ValueSorts (rawInputFor)
+open private apart from Mettapedia.GSLT.Compilation.EvaluationArrowValue
+open private selected_for represented_for from Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+open private changed from Mettapedia.GSLT.Compilation.EvaluationMixedControlSelection
 
 private theorem agrees_any (f : RewriteRule → Bool) (respect : ∀ r, f (operationalRow r) = f r)
     {a b : Option RewriteRule} (h : a.map operationalRow = b.map operationalRow) :
@@ -98,7 +134,7 @@ private theorem binder_step (exit : ValueSorts.Exit) {m : Machine} (covered : Mi
     exact (q.step_iff sel env [.lambda none body] k out).trans
       ((Administration.same_firing pair.1 _ _).trans (transfer_fires exit n g.category g.label body k out))
 
-open private parameter_of_constructor from Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_of_constructor)
 
 /-- On the installed grammar, inspection, operand focus, resumption and halt
 have the strategy's meaning, including an open unary body at either exit. -/
@@ -139,3 +175,5 @@ theorem emitted_traversal {m : Machine} (covered : MixedSource m.language m.spec
       (halt_checked em m.admitted.valid decl)
 
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
+
+end

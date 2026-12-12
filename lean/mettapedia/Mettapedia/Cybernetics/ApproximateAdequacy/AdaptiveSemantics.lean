@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
-import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
 
 /-!
 # Finite policy semantics and sufficient representations
@@ -8,6 +10,8 @@ Joint state/observation compatibility transports the terminal distribution.
 Policy values are its expected rewards. Latent-state marginal agreement alone
 does not preserve the observations that select later actions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy
 

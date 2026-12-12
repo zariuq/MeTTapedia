@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureRoutesFamilies
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureRoutesFamilies
 
 /-!
 # Shared `(a,b)` feature route exact pullbacks
@@ -7,6 +9,8 @@ This module lifts reduced shared-AB feature realizations across exact visible
 families that factor through `abVisibleData`, including the invariant-family
 specialization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

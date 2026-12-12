@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
-import Mettapedia.Languages.Megalodon.MathdataTypeFormation
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
+public import Mettapedia.Languages.Megalodon.MathdataTypeFormation
 
 /-!
 # Native type specialization of intrinsic HOL terms
@@ -11,6 +13,8 @@ types must be stable or supplied by a compatible target environment. Closed
 monomorphic declarations give a canonical stable instance, even in a library
 that also contains prefix-polymorphic declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

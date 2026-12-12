@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedSingleton
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedSingleton
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Keyed and plain canonical forms agree up to bare-parallel order
@@ -18,6 +20,9 @@ element the parallel unit, what is the root constructor — is answered once
 by this relation's shape preservation, instead of case-by-case inside the
 recursion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactZABERMRoute
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABERMRoute
 
 /-!
 # P vs NP grassroots: final ERM interface for the shared-basis exact `(zfeat(z), a, b)` route
@@ -16,6 +18,8 @@ exact `z+a+b` ERM form:
 Once those are supplied, the shared-basis exact compression and recovery
 consequences follow automatically.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

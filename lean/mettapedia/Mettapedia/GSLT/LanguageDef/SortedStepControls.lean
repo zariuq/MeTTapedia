@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.SortedStep
-import Mettapedia.GSLT.LanguageDef.OpenSortedEquationInstance
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedStep
+public import Mettapedia.GSLT.LanguageDef.OpenSortedEquationInstance
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
 
 /-!
 # Controls for sorted rewriting
@@ -34,6 +38,9 @@ Positive and negative controls for `SortedRewriting`, all kernel-checked:
 * the singleton law at the algebra's category but not at the raw bag sort, and
   the empty bag as the unit only at the category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -438,6 +445,94 @@ theorem sortedStep_comm : SortedStep base rhoTyped FreeTypeContext.empty [] Type
     (finalBindings := commBindings) (by simp [rhoTyped]) (by decide +kernel) (.nil _)
     (ruleTyping_of_check (by decide +kernel)) (sortedBindings_of_check (by decide +kernel))
     (restsSpliced_of_check (by decide +kernel)) (by decide +kernel)⟩
+
+section ScopedCommunication
+
+open Mettapedia.OSLF.MeTTaIL.RuleBinding
+open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+open Mettapedia.OSLF.MeTTaIL.GeneralPremise (Context Environment MatchingInterpretation Event)
+
+private def commAtName : ScopedStepPremise := .root TypeExpr.name commSource commTarget
+
+private def commAtProc : ScopedStepPremise := .root TypeExpr.proc commSource commTarget
+
+/-- The communication judgment can discharge a premise at sort `Proc`. -/
+private theorem commAtProc_holds :
+    ∃ depth, SortedPremiseAt base rhoTyped FreeTypeContext.empty depth []
+      (.scopedStep commAtProc) [] := by
+  obtain ⟨depth, child⟩ := sortedStep_comm
+  refine ⟨depth, .scopedRoot (bound := []) (candidate := commTarget) (premiseBindings := [])
+    rfl (checkOpenPatternWellSorted_sound (by decide +kernel)) ?_ ?_ ?_⟩
+  · have source : applyBindings [] commAtProc.source = commSource := by decide +kernel
+    rw [source]
+    exact child
+  · decide +kernel
+  · decide +kernel
+
+private theorem commSource_not_name (bound : List TypeExpr) :
+    ¬ OpenPatternWellSorted rhoTyped FreeTypeContext.empty bound TypeExpr.name commSource := by
+  intro formed
+  have typed := formed.1
+  generalize same : TypeExpr.name = sort at typed
+  unfold commSource at typed
+  cases typed with
+  | collection => cases same
+  | collectionConstructor member shape _ =>
+      have category := TypeExpr.base.inj same.symm
+      have nameParameters : ∀ rule ∈ rhoTyped.terms, rule.category = "Name" →
+          rule.bareParams = [.simple "p" TypeExpr.proc] := by
+        decide +kernel
+      rw [nameParameters _ member category] at shape
+      cases shape
+
+/-- A process communication cannot discharge a premise at sort `Name`. -/
+private theorem commAtName_refused (depth : Nat) :
+    ¬ SortedPremiseAt base rhoTyped FreeTypeContext.empty depth [] (.scopedStep commAtName) [] := by
+  intro evidence
+  cases evidence with
+  | scopedRoot _ formed _ _ _ =>
+      have source : applyBindings [] commAtName.source = commSource := by decide +kernel
+      exact commSource_not_name _ (source ▸ formed)
+
+private def commContext : Context :=
+  let rule := { commTyped with premises := [.scopedStep commAtName] }
+  ⟨0, rule, Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference.inferredSpec rule, [], 0, 0⟩
+
+private def commEnvironment : Environment where
+  language := rhoTyped
+  free := FreeTypeContext.empty
+  provider := ⟨[], [], []⟩
+  specifications := []
+
+/-- The scoped premise judgment requires the actual source to have the written
+result sort, independently of the chosen matching interpretation. -/
+private theorem commAtName_scoped_refused {Choice : Type} (meaning : MatchingInterpretation Choice)
+    (final : Assignment) (event : Event Choice) :
+    ¬ Mettapedia.OSLF.MeTTaIL.GeneralPremise.Interpreted.PremiseHolds meaning commEnvironment commContext
+        (.scopedStep commAtName) [] final event := by
+  intro held
+  have formation :
+      ∃ actual, instantiateAt? commContext.rule commContext.spec commContext.bound.length
+        (commContext.site 0) [] commAtName.binders.length [] commAtName.source = some actual ∧
+        OpenPatternWellSorted rhoTyped FreeTypeContext.empty (commAtName.binders ++ commContext.bound)
+          commAtName.resultType actual := by
+    cases held with
+    | scopedStep input child _ _ =>
+      cases child with
+      | fire _ _ _ typed _ _ _ _ _ => exact ⟨_, input, typed⟩
+  obtain ⟨actual, read, formed⟩ := formation
+  have source : instantiateAt? commContext.rule commContext.spec commContext.bound.length
+      (commContext.site 0) [] commAtName.binders.length [] commAtName.source = some commSource := by
+    decide +kernel
+  have same := Option.some.inj (read.symm.trans source)
+  subst actual
+  exact commSource_not_name [] formed
+
+#print axioms commAtProc_holds
+#print axioms commAtName_refused
+#print axioms commAtName_scoped_refused
+
+end ScopedCommunication
 
 /-- **Negative.**  The closed discipline rejects the same instance. -/
 theorem closed_discipline_rejects_comm :

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Small, witness-retaining fibres of the polynomial List relator
@@ -15,6 +17,8 @@ This supplies a small semantic fibre for a declaration whose result universe
 is the relation universe; it neither imposes an order on the element and
 relation levels nor interprets an entire native calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

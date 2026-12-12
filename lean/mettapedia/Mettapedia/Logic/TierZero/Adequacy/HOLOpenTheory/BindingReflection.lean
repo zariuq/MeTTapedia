@@ -1,16 +1,21 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.BindingGeneral
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Core
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
-import Mettapedia.Languages.OpenTheory.CanonicalTyping
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
+module
 
-/-! Reconstruction of pinned binding steps from successful local Kernel2
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.BindingGeneral
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Core
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
+public import Mettapedia.Languages.OpenTheory.CanonicalTyping
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
+
+/-! Reconstruction of pinned binding steps from successful local LogicalFramework
 instances and independently represented children. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleBinding
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.Languages.HOLLight.PrimitiveTransport

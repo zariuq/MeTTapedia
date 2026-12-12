@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Distinction.Constructive.Scale
-import Mettapedia.GSLT.Distinction.Constructive.DepthBound
-import Mettapedia.GSLT.Distinction.Constructive.Transport
-import Mettapedia.GSLT.Distinction.Constructive.ClassicalBridge
-import Mettapedia.GSLT.Distinction.Constructive.Controls
-import Mettapedia.GSLT.Distinction.Constructive.ScaleTolerance
-import Mettapedia.GSLT.Distinction.Constructive.ScaleToleranceControls
+module
+
+public import Mettapedia.GSLT.Distinction.Constructive.Scale
+public import Mettapedia.GSLT.Distinction.Constructive.DepthBound
+public import Mettapedia.GSLT.Distinction.Constructive.Transport
+public import Mettapedia.GSLT.Distinction.Constructive.ClassicalBridge
+public import Mettapedia.GSLT.Distinction.Constructive.Controls
+public import Mettapedia.GSLT.Distinction.Constructive.ScaleTolerance
+public import Mettapedia.GSLT.Distinction.Constructive.ScaleToleranceControls
 
 /-!
 # A constructive, depth-indexed graded observation layer

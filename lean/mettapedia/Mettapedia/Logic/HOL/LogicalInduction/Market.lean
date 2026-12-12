@@ -1,7 +1,9 @@
-import Mathlib.Data.Rat.Lemmas
-import Mathlib.Data.Finset.Basic
-import Mathlib.Tactic
-import Mettapedia.Logic.HOL.LogicalInduction.DeductiveProcess
+module
+
+public import Mathlib.Data.Rat.Lemmas
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Tactic
+public import Mettapedia.Logic.HOL.LogicalInduction.DeductiveProcess
 
 /-!
 # Market-Style Belief States Over Closed HOL Formulas
@@ -15,6 +17,8 @@ time-indexed prices on closed formulas.  The present module deliberately keeps
 this layer separate from semantic truth in Henkin models and from the static
 HOL↔WM bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.LogicalInduction
 

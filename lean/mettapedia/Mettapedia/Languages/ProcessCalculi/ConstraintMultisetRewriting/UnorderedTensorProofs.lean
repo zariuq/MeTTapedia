@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedConnectionCompleteness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.TensorSequentAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedConnectionCompleteness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.TensorSequentAdequacy
 
 /-!
 # Unordered connections compute origin-retaining tensor proofs
@@ -12,6 +14,8 @@ source schema and computed activation receipt for each indexed use.
 No total order is supplied as a premise. Shared reads, guards, contextual
 schema views, native execution and a full mating equivalence remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

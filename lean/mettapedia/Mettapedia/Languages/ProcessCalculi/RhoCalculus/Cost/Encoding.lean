@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Runtime
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Runtime
 
 /-!
 # Cost-rho executable encoding boundary
@@ -9,6 +11,9 @@ typed/raw direction is intentionally not stated as literal equality: raw
 signatures may be presented in noncanonical list order, while typed
 signatures are multisets.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

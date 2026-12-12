@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoScopedNameSeparatedDecomposition
-import Mettapedia.OSLF.Syntax.RhoScopedScopeDecompositionControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedNameSeparatedDecomposition
+public import Mettapedia.OSLF.Syntax.RhoScopedScopeDecompositionControls
+-- decide reduces scoped bag contents, which are sorted with List.mergeSort (not exposed upstream)
+import all Init.Data.List.Sort.Basic
 
 /-!
 # An actual unnamed rho component can move between separated scopes
@@ -11,6 +15,8 @@ halves. Both scope name images are disjoint, and all the relevant process
 bodies have faithful quotation readback. Thus name separation alone does
 not earn the component-detection condition used by the positive theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-!
 # A transition inside a nested bag, guarded by a query: the certified view of `CollectionNestedGuardedPetri.module`
@@ -10,6 +12,9 @@ certified against the elaborated value (`guardedPetri_loaded`), with the relatio
 queries (`guardedPetriSignatures`, `guardedPetri_signatures`); its binders carry no display names, so it is its own
 canonical presentation (`guardedPetri_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

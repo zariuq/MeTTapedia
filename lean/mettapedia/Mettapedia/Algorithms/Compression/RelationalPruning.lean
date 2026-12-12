@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.CostedArtifact
+module
+
+public import Mettapedia.Algorithms.Compression.CostedArtifact
 
 /-!
 # Failure guards for finite relational completion families
@@ -15,6 +17,8 @@ from guard work. Purity and finite-answer admission of executable backgrounds
 are implementation obligations; the native library restricts these guards to
 physically validated closed fact tables and otherwise keeps its authored route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

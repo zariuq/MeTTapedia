@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
 
 /-! # Compiling a named theory in a module library
 
@@ -6,6 +8,9 @@ A library may intentionally omit its default entry. Supplying a theory path
 and its arguments selects an ordinary application in the same source scope.
 The file's imports and definitions determine that application.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ModuleProgram
 open Mettapedia.GSLT.LanguageDef.ModuleSource (Module Path Expr ApplicationPolicy applyTheory)

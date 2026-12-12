@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctivePresentation
-import Mettapedia.CategoryTheory.InternalConjunctiveObject
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctivePresentation
+public import Mettapedia.CategoryTheory.InternalConjunctiveObject
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
 
 /-!
 # Independent meanings and exact local logical admission
@@ -15,6 +17,9 @@ A weak finite-limit closed base then earns the native interpretation of the
 extended theory, retaining the original base functor and complete operation
 values. No whole-expression soundness or free-extension law is an input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

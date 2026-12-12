@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Counting visible answers
@@ -15,6 +17,8 @@ visible part.
 * If the hidden part is a function of the visible part (functional auxiliaries), projection
   preserves the count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownSlotReturn
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownSlotReturn
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
 
 /-! # Compact-slot provenance and completed-return controls -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

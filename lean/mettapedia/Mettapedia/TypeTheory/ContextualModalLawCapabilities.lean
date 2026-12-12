@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentProductCapabilities
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.TypeTheory.DependentProductCapabilities
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Independent law capabilities of a modal CwF
@@ -17,6 +19,8 @@ Semantic coherence is split a second time: terminal/comprehension coherence
 and Tarski-universe substitution laws are independent records.  This avoids
 making a selected universe part of the meaning of contextual structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

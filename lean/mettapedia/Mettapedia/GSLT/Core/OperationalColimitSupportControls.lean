@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalColimitStageFactorization
-import Mettapedia.GSLT.Core.OperationalColimitStageEqualityControls
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitStageFactorization
+public import Mettapedia.GSLT.Core.OperationalColimitStageEqualityControls
 
 /-!
 # Controls for finite support with a retained original stage
@@ -8,6 +10,8 @@ The growing diagram has no initial reduction, but its initial image
 reduces later. Factorization returns an actual route out of the original
 stage. A single-step witness necessarily uses a positive stage here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

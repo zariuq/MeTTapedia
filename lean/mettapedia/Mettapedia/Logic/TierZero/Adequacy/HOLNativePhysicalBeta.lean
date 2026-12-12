@@ -1,9 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysicalCore
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysicalCore
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
 
 /-! Ordinary Transform firing for HOL Light's spelling-sensitive primitive
 BETA. Four persistent named-syntax reads expose the application, binder,
 argument and body. The result equality uses the existing graph-port schema. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysicalBeta
 open Mettapedia.Languages.OpenTheory (Name)
 open HOLNativeTermGraph
@@ -96,16 +101,16 @@ theorem issues (n : HOLNativeInference.State) (gs : Array Id)
 
 namespace Controls
 
-private def x := Name.global "x"
-private def y := Name.global "y"
-private def g : Graph := {
+def x := Name.global "x"
+def y := Name.global "y"
+def g : Graph := {
   types := #[.op 1 [],.op 0 [0,0],.op 0 [0,1]]
   terms := #[⟨.free x 0,0,0⟩,⟨.bound 0 0,0,1⟩,⟨.lam 0 1,1,0⟩,
     ⟨.app 2 0,0,0⟩,⟨.const 0 2,2,0⟩,⟨.app 4 3,1,0⟩,⟨.app 5 0,0,0⟩,
     ⟨.free y 0,0,0⟩,⟨.app 2 7,0,0⟩]
   named := #[⟨.var x 0,0⟩,⟨.abs x 0 0,2⟩,⟨.app 1 0,3⟩,⟨.var y 0,7⟩,⟨.app 1 3,8⟩] }
 
-private def origin : Origin := ("beta",0)
+def origin : Origin := ("beta",0)
 private theorem staged : Staged g 6 3 0 := by
   refine ⟨.op 1 [],⟨5,4,2,0,1,0,0,0,0,.app 2 0,.free x 0⟩,?_⟩
   simp [stagePorts,HOLNativePhysical.ports,HOLNativePhysical.present,g]

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafPrograms
-import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
-import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafPrograms
+public import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
+public import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
 
 /-!
 # Pointwise interpretation of operational presheaf programs
@@ -8,6 +10,9 @@ import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
 Generalized elements of the categorical program model read back to the actual
 binding clone, retaining the ordinary context and the ambient stage context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

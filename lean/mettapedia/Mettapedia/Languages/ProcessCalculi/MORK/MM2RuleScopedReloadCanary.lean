@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
 
 /-!
 # End-to-end rule-scoped reload controls
@@ -9,26 +11,29 @@ only inside a newly emitted rule remains a local binder.  Compact-key support
 identity prevents an alpha-renamed copy of the loader from accumulating.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.GSLT
 open ReflectiveComputable
 
-private def loaderLocation : Atom :=
+def loaderLocation : Atom :=
   .expression [.symbol "0", .symbol "rule-scoped-loader"]
 
-private def loadTrigger : Atom :=
+def loadTrigger : Atom :=
   .expression [.symbol "load-rule"]
 
-private def loaderSelfPattern : Atom :=
+def loaderSelfPattern : Atom :=
   .expression [.symbol "exec", loaderLocation,
     .var "captured-input", .var "captured-output"]
 
-private def emittedRuleLocation : Atom :=
+def emittedRuleLocation : Atom :=
   .expression [.symbol "1", .symbol "emitted-local-rule"]
 
-private def emittedRule : Atom :=
+def emittedRule : Atom :=
   .expression [.symbol "exec", emittedRuleLocation,
     .expression [.symbol ",",
       .expression [.symbol "request", .var "item"]],
@@ -36,20 +41,20 @@ private def emittedRule : Atom :=
       .expression [.symbol "+",
         .expression [.symbol "response", .var "item", .var "fresh"]]]]
 
-private def loaderInputExpression : Atom :=
+def loaderInputExpression : Atom :=
   .expression [.symbol ",", loaderSelfPattern, loadTrigger]
 
-private def loaderOutputExpression : Atom :=
+def loaderOutputExpression : Atom :=
   .expression [.symbol "O",
     .expression [.symbol "+", loaderSelfPattern],
     .expression [.symbol "-", loadTrigger],
     .expression [.symbol "+", emittedRule]]
 
-private def loaderAtom : Atom :=
+def loaderAtom : Atom :=
   .expression [.symbol "exec", loaderLocation,
     loaderInputExpression, loaderOutputExpression]
 
-private def loaderDirective : SourceExecFact :=
+def loaderDirective : SourceExecFact :=
   { atom := loaderAtom
     loc := loaderLocation
     rule :=
@@ -90,10 +95,10 @@ theorem strictReflectiveExecution_loses_outputLocalRule :
       [loaderAtom] := by
   decide
 
-private def inheritedVariableInput : InputSpec :=
+def inheritedVariableInput : InputSpec :=
   .explicit [.neqConstraint (.var "inherited") (.var "witness")]
 
-private def inheritedVariableDirective : SourceExecFact :=
+def inheritedVariableDirective : SourceExecFact :=
   { atom := .expression [.symbol "exec",
       .expression [.symbol "0", .symbol "reject-unmatched"],
       .expression [.symbol "I",

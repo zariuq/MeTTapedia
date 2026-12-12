@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PredicateFixedPoint
-import Mettapedia.Logic.HOL.ContextualTrinity
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
+public import Mettapedia.Logic.HOL.ContextualTrinity
 
 /-!
 # Retained HOL proofs for selection from an inhabited specification
@@ -9,6 +11,8 @@ inputs. The output concerns the actual term obtained by applying the supplied
 selection operator to the specification. No choice principle or existence
 claim is added by the proof constructor itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InteractionFormation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InteractionFormation
 
 /-!
 # An ordinary located CMR firing needs each required physical location
@@ -8,6 +10,9 @@ location has no live occurrence, a take or read declared there has no valid
 selection. Data copied elsewhere cannot satisfy that physical requirement.
 There is no abstract fault semantics or new permit mechanism in this result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

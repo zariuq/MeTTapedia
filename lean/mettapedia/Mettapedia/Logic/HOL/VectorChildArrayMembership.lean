@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.VectorChildArrayBoundary
-import Mettapedia.Logic.HOL.IndexedVectorLookupCoverage
-import Mettapedia.Logic.HOL.OrderedMixedPositionReadback
-import Mettapedia.Logic.HOL.OrderedPositionActivityReadback
+module
+
+public import Mettapedia.Logic.HOL.VectorChildArrayBoundary
+public import Mettapedia.Logic.HOL.IndexedVectorLookupCoverage
+public import Mettapedia.Logic.HOL.OrderedMixedPositionReadback
+public import Mettapedia.Logic.HOL.OrderedPositionActivityReadback
 
 /-!
 # Membership of the actual mixed child array at canonical positions
@@ -11,6 +13,9 @@ constructs a scoped vector lookup witness, and the existing array lookup law
 transports the same element predicate to the actual array value. No lookup
 witness, array value, or global element choice is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

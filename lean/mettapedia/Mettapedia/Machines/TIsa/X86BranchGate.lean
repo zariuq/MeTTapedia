@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.X86Comparison
-import Mettapedia.Machines.TIsa.X86EscapeFetch
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.Branch
-import Mettapedia.Machines.TIsa.X86ControlFlags
+module
+
+public import Mettapedia.Machines.TIsa.X86Comparison
+public import Mettapedia.Machines.TIsa.X86EscapeFetch
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.Branch
+public import Mettapedia.Machines.TIsa.X86ControlFlags
 
 /-!
 # Generic fetched TEST/JZ gate and resource-branch realization
@@ -22,6 +24,9 @@ Backward/forward choice, all physical registers and altered register/displacemen
 controls are included. Branch-arm composition, loop lowering, full admission and
 public ABI composition remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -242,11 +247,11 @@ theorem realizes {Key : Type} [DecidableEq Key]
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells (condition : Fin 16) : List (Nat × BitVec 8) :=
+def cells (condition : Fin 16) : List (Nat × BitVec 8) :=
   (List.range 9).map fun index =>
     (4096 + index, BitVec.ofNat 8 (((code condition (-14#32))[index]?).getD 0))
 
@@ -257,7 +262,7 @@ private theorem distinct (condition : Fin 16) :
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private noncomputable def before (condition : Fin 16) (value : Word) : State :=
+noncomputable def before (condition : Fin 16) (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -272,7 +277,7 @@ private noncomputable def before (condition : Fin 16) (value : Word) : State :=
 private theorem point (offset : Nat) (within : offset < 9) :
     ((address 4096 offset).signExtend 52).toNat = 4096 + offset := by interval_cases offset <;> decide
 
-private theorem image (condition : Fin 16) (value : Word) :
+theorem image (condition : Fin 16) (value : Word) :
     codeLoaded (before condition value) 4096 (code condition (-14#32)) := by
   intro index byte present
   have within : index < 9 := by
@@ -284,7 +289,7 @@ private theorem image (condition : Fin 16) (value : Word) :
   rw [point index within]
   exact Std.ExtHashMap.getElem?_ofList_of_mem (by simp) (distinct condition) member
 
-private def input (condition : Fin 16) (value : Word) : Inputs (before condition value) condition where
+def input (condition : Fin 16) (value : Word) : Inputs (before condition value) condition where
   address := 4096#48
   opcodeAddress := 4097#48
   modrmAddress := 4098#48

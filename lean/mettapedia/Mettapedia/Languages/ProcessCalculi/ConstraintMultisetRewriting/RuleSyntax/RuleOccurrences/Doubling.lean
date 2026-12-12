@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.OwnUnknowns
-import Mathlib.SetTheory.Cardinal.Arithmetic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.OwnUnknowns
+public import Mathlib.SetTheory.Cardinal.Arithmetic
 
 /-!
 # Where a firing has free data, comparing firings does not count derivations
@@ -25,6 +27,8 @@ derivations exactly where a firing carries no data that its result does not depe
 * **`fibres_one_two`**: the count over one firing of the program still tells the two states apart
   here: one firing where the link is held once, two where it is held twice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -75,23 +79,23 @@ theorem offers_link (rules : Finset ℕ) {ρ : ℕ} (inside : ρ ∈ rules) : Of
   intro r
   constructor
   · intro member
-    exact ⟨ρ, inside, (Set.mem_singleton_iff.mp member).symm⟩
+    exact ⟨ρ, inside, (Program.mem_singleton.mp member).symm⟩
   · rintro ⟨_, _, same⟩
-    exact Set.mem_singleton_iff.mpr same.symm
+    exact Program.mem_singleton.mpr same.symm
 
 /-- The admitted firings of the program of the link. -/
 abbrev G (s : State Tm ℕ) : Type :=
-  {g : Firing ℕ E ((∅ : Program Tm) ∪ linkProgram) s.frame // g.Admits X s}
+  {g : Firing ℕ E (offeredRules (∅ : Program Tm) linkProgram) s.frame // g.Admits X s}
 
 /-- The admitted firings at the state that holds the link twice. -/
 abbrev C₂ (s : State Tm ℕ) : Type :=
-  {f : RFiring ℕ ℕ E (ofRules Unit) (twice s) // f.Admits X (∅ : Program Tm)}
+  {f : RFiring ℕ ℕ E (ofRules Unit) (twice s) // f.Admits X (∅ : Program Tm).support}
 
-theorem rule_eq {s : State Tm ℕ} (g : Firing ℕ E ((∅ : Program Tm) ∪ linkProgram) s.frame) :
+theorem rule_eq {s : State Tm ℕ} (g : Firing ℕ E (offeredRules (∅ : Program Tm) linkProgram) s.frame) :
     g.rule = theLink := by
-  rcases g.member with inside | inside
-  · exact absurd inside (Set.notMem_empty _)
-  · exact inside
+  rcases Program.mem_add.mp (mem_offeredRules.mp g.member) with inside | inside
+  · exact absurd inside Program.notMem_empty
+  · exact Program.mem_singleton.mp inside
 
 /-- Every two openings act alike on the terms of the link. -/
 theorem alike (r : Rule Tm) (isLink : r = theLink) (v v' : Subst atoms) :
@@ -107,14 +111,14 @@ theorem alike (r : Rule Tm) (isLink : r = theLink) (v v' : Subst atoms) :
 
 /-- **The same firing with another opening** is admitted too. -/
 def reopen {s : State Tm ℕ} (g : G s) (opening : Subst atoms) : G s :=
-  ⟨⟨g.1.rule, g.1.member, g.1.ext, opening, g.1.selection, g.1.seen⟩,
-    ((opening_congr X g.1.rule g.1.member g.1.member s g.1.ext g.1.opening opening
+  ⟨⟨g.1.rule, g.1.occurrence, g.1.ext, opening, g.1.selection, g.1.seen⟩,
+    ((opening_congr X g.1.rule g.1.occurrence g.1.occurrence s g.1.ext g.1.opening opening
       (alike g.1.rule (rule_eq g.1) g.1.opening opening) g.1.selection g.1.seen).1).mp g.2⟩
 
 /-- **It reaches the same state.** -/
 theorem reopen_result {s : State Tm ℕ} (g : G s) (opening : Subst atoms) :
     (reopen g opening).1.result X s = g.1.result X s :=
-  ((opening_congr X g.1.rule g.1.member g.1.member s g.1.ext g.1.opening opening
+  ((opening_congr X g.1.rule g.1.occurrence g.1.occurrence s g.1.ext g.1.opening opening
     (alike g.1.rule (rule_eq g.1) g.1.opening opening) g.1.selection g.1.seen).2).symm
 
 /-- **The firings of the link are in bijection with two copies of themselves**, by a bijection that
@@ -144,11 +148,11 @@ def second : Use (Rule Tm) ℕ → Bool
 /-- At the state that holds the link twice, an admitted firing uses identity `0` or identity `1`. -/
 theorem use_of_second {s : State Tm ℕ} (f : C₂ s) :
     f.1.use = Use.held (if second f.1.use then 1 else 0) := by
-  have admitted : f.1.Admits X (∅ : Program Tm) := f.2
+  have admitted : f.1.Admits X (∅ : Program Tm).support := f.2
   have available := admitted.1.2.2.available
   rcases used : f.1.use with r | ρ
   · rw [used] at available
-    exact absurd available (Set.notMem_empty r)
+    exact absurd (Program.mem_support.mp available) Program.notMem_empty
   · rw [used] at available
     have inside : ρ ∈ ({0, 1} : Finset ℕ) := available
     rcases Finset.mem_insert.mp inside with isZero | isOne
@@ -189,7 +193,7 @@ admitted firing at the state that holds the link twice, with the same rule and s
 corresponding result. -/
 noncomputable def realizesTwice (β : Subst atoms ≃ Subst atoms × Bool) :
     Realization
-      ((step X ℕ E ((∅ : Program Tm) ∪ linkProgram)).toStep.eventSystem
+      ((step X ℕ E (offeredRules (∅ : Program Tm) linkProgram)).toStep.eventSystem
         (Action := Rule Tm × Selection ℕ) (fun {_} g => (g.rule, g.selection)))
       (byRule ℕ Unit X E (∅ : Program Tm)) where
   state s := twice s
@@ -207,8 +211,8 @@ noncomputable def realizesTwice (β : Subst atoms ≃ Subst atoms × Bool) :
       ((Equiv.ofBijective (down s) (down_bijective s)).symm (doubleFirings β s g)).1.result X
     generalize (Equiv.ofBijective (down s) (down_bijective s)).symm (doubleFirings β s g) = f at back ⊢
     have offers := offers_link {0, 1} (Finset.mem_insert_self 0 {1})
-    have member := member_of_admits X offers zone f.2
-    have shapes := (admits_toProgram_iff X f.1 member (∅ : Program Tm)).mp f.2
+    let member := Program.ofSetOccurrence (Program.mem_support.mpr (member_of_admits X offers zone f.2))
+    have shapes := (admits_toProgram_iff X f.1 member (∅ : Program Tm).support).mp f.2
     have result := result_holding X f.1 member shapes.2.2.1 shapes.2.2.2.2.1
     have projected : toProgram f.1 member = (reopen g (β g.1.opening).1).1 :=
       congrArg (fun p : G s × Bool => p.1.1) back
@@ -224,7 +228,7 @@ theorem one_two_bisimilar (s : State Tm ℕ) :
       (byRule ℕ Unit X E (∅ : Program Tm)) (twice s) := by
   obtain ⟨β⟩ := doubled (Subst atoms)
   have once : Once (∅ : Program Tm) ({0} : Finset ℕ) code :=
-    ⟨fun ρ _ inside => absurd inside (Set.notMem_empty _),
+    ⟨fun _ _ inside => absurd inside Program.notMem_empty,
       fun ρ inside ρ' inside' _ =>
         (Finset.mem_singleton.mp inside).trans (Finset.mem_singleton.mp inside').symm⟩
   exact (bisimilar_program ℕ X E (offers_link {0} (Finset.mem_singleton_self 0)) once zone s).symm.trans
@@ -234,13 +238,13 @@ theorem one_two_bisimilar (s : State Tm ℕ) :
 held once, two where it is held twice. The count over a firing of the program does not see the free
 opening, which that firing fixes. -/
 theorem fibres_one_two (s : State Tm ℕ)
-    (g : {g : Firing ℕ E ((∅ : Program Tm) ∪ linkProgram) s.frame // g.Admits X s}) :
+    (g : {g : Firing ℕ E (offeredRules (∅ : Program Tm) linkProgram) s.frame // g.Admits X s}) :
     Nat.card {f // project X (offers_link {0} (Finset.mem_singleton_self 0)) zone s f = g} = 1 ∧
       Nat.card {f // project X (offers_link {0, 1} (Finset.mem_insert_self 0 {1})) zone s f = g} =
         2 := by
   have isLink : g.1.rule = theLink := rule_eq g.1
   have once : Once (∅ : Program Tm) ({0} : Finset ℕ) code :=
-    ⟨fun ρ _ inside => absurd inside (Set.notMem_empty _),
+    ⟨fun _ _ inside => absurd inside Program.notMem_empty,
       fun ρ inside ρ' inside' _ =>
         (Finset.mem_singleton.mp inside).trans (Finset.mem_singleton.mp inside').symm⟩
   exact ⟨fibre_card_one X _ once zone g,

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.HOLToTwoSortIntegrationContract
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
-import Mettapedia.Logic.HOL.LogicalInduction.Code
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.HOLToTwoSortIntegrationContract
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+public import Mettapedia.Logic.HOL.LogicalInduction.Code
 
 /-!
 # HOL Logical-Induction Codes and the two-sort Checking Boundary
@@ -25,6 +27,9 @@ This file therefore defines the exact artifact-level interface expected from any
 future HOL-to-two-sort encoder, while staying strictly inside the open contract
 gates.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.HOLLogicalInductionBridge
 

@@ -1,7 +1,39 @@
-import Mettapedia.Languages.HOLLight.DynamicModusPonensTemplates
-import Mettapedia.Languages.HOLLight.AuthoredAxiomUnion
-import Mettapedia.Computability.FramedFieldSelection
-import Mettapedia.Computability.RetainedWordExecution
+module
+
+public import Mettapedia.Languages.HOLLight.DynamicModusPonensTemplates
+public import Mettapedia.Languages.HOLLight.AuthoredAxiomUnion
+public import Mettapedia.Computability.FramedFieldSelection
+public import Mettapedia.Computability.RetainedWordExecution
+
+public meta import Mettapedia.Languages.HOLLight.DynamicModusPonensTemplates
+import all Mettapedia.Languages.HOLLight.DynamicModusPonensTemplates
+public meta import Mettapedia.Languages.HOLLight.AuthoredAxiomUnion
+import all Mettapedia.Languages.HOLLight.AuthoredAxiomUnion
+public meta import Mettapedia.Computability.FramedFieldSelection
+import all Mettapedia.Computability.FramedFieldSelection
+public meta import Mettapedia.Computability.RetainedWordExecution
+import all Mettapedia.Computability.RetainedWordExecution
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Original MP primitive fields from changing theorem objects
@@ -27,7 +59,7 @@ open ProofDataEncoding GraphExpansion PrimitiveTransport ImplicationExpansion Im
 abbrev projection := CertificateDataTraversal.ProductField.machine false
 local instance : Fintype (projection.Γ projection.k₁) := inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited (projection.Γ projection.k₁) := inferInstanceAs (Inhabited Alphabet)
-def axiomMachine := StackMachineComposition.machine projection SourceQuantifierEmission.stripStatus (Equiv.refl Alphabet)
+@[expose] def axiomMachine := StackMachineComposition.machine projection SourceQuantifierEmission.stripStatus (Equiv.refl Alphabet)
 local instance : Fintype (axiomMachine.Γ axiomMachine.k₁) := inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited (axiomMachine.Γ axiomMachine.k₁) := inferInstanceAs (Inhabited Alphabet)
 
@@ -78,7 +110,7 @@ local instance (index : Fin arity) : Fintype ((Indexed.machine (selector index))
   inferInstanceAs (Fintype Alphabet)
 local instance (index : Fin arity) : Inhabited ((Indexed.machine (selector index)).Γ (Indexed.machine (selector index)).k₁) :=
   inferInstanceAs (Inhabited Alphabet)
-def selectedAxiomMachine (index : Fin arity) := StackMachineComposition.machine (Indexed.machine (selector index))
+@[expose] def selectedAxiomMachine (index : Fin arity) := StackMachineComposition.machine (Indexed.machine (selector index))
   axiomMachine (Equiv.refl Alphabet)
 local instance (index : Fin arity) : Fintype ((selectedAxiomMachine index).Γ (selectedAxiomMachine index).k₁) :=
   inferInstanceAs (Fintype Alphabet)
@@ -87,7 +119,7 @@ local instance (index : Fin arity) : Inhabited ((selectedAxiomMachine index).Γ 
 local instance (index : Fin arity) : Inhabited ((selectedAxiomMachine index).Γ (selectedAxiomMachine index).k₀) :=
   inferInstanceAs (Inhabited (Option Alphabet))
 
-def retainedAxiomMachine (index : Fin arity) := RetainedWordExecution.WithOutput.Framed.machine (selectedAxiomMachine index)
+@[expose] def retainedAxiomMachine (index : Fin arity) := RetainedWordExecution.WithOutput.Framed.machine (selectedAxiomMachine index)
   (Equiv.refl (Option Alphabet)) (Equiv.refl Alphabet)
 
 def selectedAxiomClock (fields : Fin arity → List Alphabet) (index : Fin arity) : Nat :=
@@ -133,11 +165,11 @@ local instance (basis : AuthoredAxiomUnion.Basis) : Fintype ((AuthoredAxiomUnion
 local instance (basis : AuthoredAxiomUnion.Basis) : Inhabited ((AuthoredAxiomUnion.machine basis).Γ
     (AuthoredAxiomUnion.machine basis).k₁) := inferInstanceAs (Inhabited Alphabet)
 
-def unionStrip := StackMachineComposition.Dispatch.machine SourceQuantifierEmission.rawIdentity
+@[expose] def unionStrip := StackMachineComposition.Dispatch.machine SourceQuantifierEmission.rawIdentity
   AdmittedArgumentRendering.accept [(0 : Alphabet)]
 local instance : Fintype (unionStrip.Γ unionStrip.k₁) := inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited (unionStrip.Γ unionStrip.k₁) := inferInstanceAs (Inhabited Alphabet)
-def unionBody (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine (AuthoredAxiomUnion.machine basis)
+@[expose] def unionBody (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine (AuthoredAxiomUnion.machine basis)
   unionStrip (Equiv.refl Alphabet)
 local instance (basis : AuthoredAxiomUnion.Basis) : Fintype ((unionBody basis).Γ (unionBody basis).k₁) :=
   inferInstanceAs (Fintype Alphabet)
@@ -148,7 +180,7 @@ local instance : Fintype ((FramedFieldSelection.machine (Γ := Alphabet) ([9,10]
 local instance : Inhabited ((FramedFieldSelection.machine (Γ := Alphabet) ([9,10] : List (Fin 11))).Γ
     (FramedFieldSelection.machine (Γ := Alphabet) ([9,10] : List (Fin 11))).k₁) := inferInstanceAs (Inhabited (Option Alphabet))
 
-def selectedUnionMachine (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine
+@[expose] def selectedUnionMachine (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine
   (FramedFieldSelection.machine (Γ := Alphabet) ([9,10] : List (Fin 11))) (unionBody basis) (Equiv.refl (Option Alphabet))
 local instance (basis : AuthoredAxiomUnion.Basis) : Fintype ((selectedUnionMachine basis).Γ (selectedUnionMachine basis).k₁) :=
   inferInstanceAs (Fintype Alphabet)
@@ -156,7 +188,7 @@ local instance (basis : AuthoredAxiomUnion.Basis) : Inhabited ((selectedUnionMac
   inferInstanceAs (Inhabited Alphabet)
 local instance (basis : AuthoredAxiomUnion.Basis) : Inhabited ((selectedUnionMachine basis).Γ (selectedUnionMachine basis).k₀) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def retainedUnionMachine (basis : AuthoredAxiomUnion.Basis) :=
+@[expose] def retainedUnionMachine (basis : AuthoredAxiomUnion.Basis) :=
   RetainedWordExecution.WithOutput.Framed.machine (selectedUnionMachine basis)
     (Equiv.refl (Option Alphabet)) (Equiv.refl Alphabet)
 
@@ -260,23 +292,23 @@ local instance (basis : AuthoredAxiomUnion.Basis) : Fintype ((retainedUnionMachi
 local instance (basis : AuthoredAxiomUnion.Basis) : Inhabited ((retainedUnionMachine basis).Γ (retainedUnionMachine basis).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
 
-def theoremFieldsMachine := StackMachineComposition.machine (retainedAxiomMachine (0 : Fin 9))
+@[expose] def theoremFieldsMachine := StackMachineComposition.machine (retainedAxiomMachine (0 : Fin 9))
   (retainedAxiomMachine (1 : Fin 10)) (Equiv.refl (Option Alphabet))
 local instance : Fintype (theoremFieldsMachine.Γ theoremFieldsMachine.k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance : Inhabited (theoremFieldsMachine.Γ theoremFieldsMachine.k₁) := inferInstanceAs (Inhabited (Option Alphabet))
-def supportsMachine (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine theoremFieldsMachine
+@[expose] def supportsMachine (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine theoremFieldsMachine
   (retainedUnionMachine basis) (Equiv.refl (Option Alphabet))
 local instance (basis : AuthoredAxiomUnion.Basis) : Fintype ((supportsMachine basis).Γ (supportsMachine basis).k₁) :=
   inferInstanceAs (Fintype (Option Alphabet))
 local instance (basis : AuthoredAxiomUnion.Basis) : Inhabited ((supportsMachine basis).Γ (supportsMachine basis).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def routedMachine (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine (supportsMachine basis)
+@[expose] def routedMachine (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine (supportsMachine basis)
   (FramedFieldSelection.machine (Γ := Alphabet) routing) (Equiv.refl (Option Alphabet))
 local instance (basis : AuthoredAxiomUnion.Basis) : Fintype ((routedMachine basis).Γ (routedMachine basis).k₁) :=
   inferInstanceAs (Fintype (Option Alphabet))
 local instance (basis : AuthoredAxiomUnion.Basis) : Inhabited ((routedMachine basis).Γ (routedMachine basis).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def machine (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine (routedMachine basis)
+@[expose] def machine (basis : AuthoredAxiomUnion.Basis) := StackMachineComposition.machine (routedMachine basis)
   (Indexed.machine DynamicModusPonensTemplates.template) (Equiv.refl (Option Alphabet))
 
 attribute [local implicit_reducible] theoremFieldsMachine supportsMachine routedMachine machine
@@ -425,3 +457,5 @@ theorem result_parts (input premise : Theorem) (right : CanonicalTerm)
   simp [mpResult,Theorem.unionResult,inputHyp,premiseHyp]
 
 end Mettapedia.Languages.HOLLight.DynamicModusPonensEmission
+
+end

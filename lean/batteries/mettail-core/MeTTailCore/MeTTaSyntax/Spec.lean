@@ -1,4 +1,10 @@
-import MeTTailCore.ArtifactText
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.ArtifactText
+
+public section
+
 namespace MeTTailCore.MeTTaSyntax
 
 open MeTTailCore.ArtifactText (jsonStr jsonNat jsonBool jsonOptStr)
@@ -13,7 +19,8 @@ structure LexerSpec where
   allowHashInSymbol : Bool := true
   reserveHashInVariable : Bool := true
   trimAsciiWhitespace : Bool := true
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.LexerSpec
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.LexerSpec
 
 structure EvalPrefixPolicy where
   evalPrefixToken : String := "!"
@@ -21,44 +28,51 @@ structure EvalPrefixPolicy where
   allowNewlineAfterPrefix : Bool := true
   /-- Whether tokens like `!name` are parsed as symbol atoms (as in HE docs). -/
   bangPrefixedWordIsSymbol : Bool := true
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.EvalPrefixPolicy
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.EvalPrefixPolicy
 
 structure LoweringHeads where
   relationFactHead : String := "relation!"
   builtinFactHead : String := "builtin!"
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.LoweringHeads
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.LoweringHeads
 
 structure CommandDispatchPolicy where
   fallbackUnknownHeadToFact : Bool := true
   fallbackArityMismatchToFact : Bool := true
   fallbackUnsupportedCommandToFact : Bool := true
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.CommandDispatchPolicy
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.CommandDispatchPolicy
 
 structure ProgramPolicy where
   explicitQueryOnly : Bool := true
   allowImplicitLastQuery : Bool := false
   defaultSpace : String := "&self"
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.ProgramPolicy
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.ProgramPolicy
 
 structure CommandHead where
   head : String
   command : String
   arityMin : Nat := 0
   arityMax : Option Nat := none
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.CommandHead
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.CommandHead
 
 /-- Syntax sugar for command heads only; core Pattern constructors remain canonical. -/
 structure SugarAlias where
   alias : String
   canonical : String
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.SugarAlias
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.SugarAlias
 
 /-- `(head &space ...)` forms lowered to `(in-space &space (canonicalHead ...))`. -/
 structure EvalSpaceAlias where
   head : String
   canonicalHead : String
   arity : Nat
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.EvalSpaceAlias
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.EvalSpaceAlias
 
 structure SyntaxSpec where
   schemaVersion : Nat := 3
@@ -72,18 +86,21 @@ structure SyntaxSpec where
   headAliases : List SugarAlias := []
   evalSpaceAliases : List EvalSpaceAlias := []
   predicateSpecialHeads : List String := []
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.SyntaxSpec
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.SyntaxSpec
 
 structure GrammarToken where
   name : String
   pattern : String
   isRegex : Bool := false
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.GrammarToken
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.GrammarToken
 
 structure GrammarProduction where
   lhs : String
   rhs : List String
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.GrammarProduction
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.GrammarProduction
 
 structure GrammarSpec where
   schemaVersion : Nat := 2
@@ -95,16 +112,17 @@ structure GrammarSpec where
   sexprClose : String := ")"
   tokens : List GrammarToken := []
   productions : List GrammarProduction := []
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.GrammarSpec
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.GrammarSpec
 
-private def jsonOptNat (n : Option Nat) : String :=
+@[expose] def jsonOptNat (n : Option Nat) : String :=
   match n with
   | some x => jsonNat x
   | none => "null"
 
-private def charStr (c : Char) : String := String.singleton c
+@[expose] def charStr (c : Char) : String := String.singleton c
 
-private def renderCommandHead (h : CommandHead) : String :=
+@[expose] def renderCommandHead (h : CommandHead) : String :=
   "{"
   ++ "\"head\":" ++ jsonStr h.head ++ ","
   ++ "\"command\":" ++ jsonStr h.command ++ ","
@@ -112,33 +130,33 @@ private def renderCommandHead (h : CommandHead) : String :=
   ++ "\"arity_max\":" ++ jsonOptNat h.arityMax
   ++ "}"
 
-private def renderSugarAlias (a : SugarAlias) : String :=
+@[expose] def renderSugarAlias (a : SugarAlias) : String :=
   "{"
   ++ "\"alias\":" ++ jsonStr a.alias ++ ","
   ++ "\"canonical\":" ++ jsonStr a.canonical
   ++ "}"
 
-private def renderEvalSpaceAlias (a : EvalSpaceAlias) : String :=
+@[expose] def renderEvalSpaceAlias (a : EvalSpaceAlias) : String :=
   "{"
   ++ "\"head\":" ++ jsonStr a.head ++ ","
   ++ "\"canonical_head\":" ++ jsonStr a.canonicalHead ++ ","
   ++ "\"arity\":" ++ jsonNat a.arity
   ++ "}"
 
-private def renderGrammarToken (t : GrammarToken) : String :=
+@[expose] def renderGrammarToken (t : GrammarToken) : String :=
   "{"
   ++ "\"name\":" ++ jsonStr t.name ++ ","
   ++ "\"pattern\":" ++ jsonStr t.pattern ++ ","
   ++ "\"is_regex\":" ++ jsonBool t.isRegex
   ++ "}"
 
-private def renderGrammarProduction (p : GrammarProduction) : String :=
+@[expose] def renderGrammarProduction (p : GrammarProduction) : String :=
   "{"
   ++ "\"lhs\":" ++ jsonStr p.lhs ++ ","
   ++ "\"rhs\":[" ++ String.intercalate "," (p.rhs.map jsonStr) ++ "]"
   ++ "}"
 
-def SyntaxSpec.renderJson (s : SyntaxSpec) : String :=
+@[expose] def SyntaxSpec.renderJson (s : SyntaxSpec) : String :=
   let cmdJson := "[" ++ String.intercalate "," (s.commandHeads.map renderCommandHead) ++ "]"
   let aliasJson := "[" ++ String.intercalate "," (s.headAliases.map renderSugarAlias) ++ "]"
   let evalSpaceAliasJson := "[" ++ String.intercalate "," (s.evalSpaceAliases.map renderEvalSpaceAlias) ++ "]"
@@ -183,10 +201,10 @@ def SyntaxSpec.renderJson (s : SyntaxSpec) : String :=
   ++ "\"predicate_special_heads\":" ++ predSpecialJson
   ++ "}"
 
-private def lowerAscii (s : String) : String :=
+@[expose] def lowerAscii (s : String) : String :=
   String.ofList (s.toList.map Char.toLower)
 
-private def jsEscapeSingle (s : String) : String :=
+@[expose] def jsEscapeSingle (s : String) : String :=
   s.foldl
     (fun acc c =>
       acc ++
@@ -199,7 +217,7 @@ private def jsEscapeSingle (s : String) : String :=
       | _ => String.singleton c)
     ""
 
-def GrammarSpec.renderJson (g : GrammarSpec) : String :=
+@[expose] def GrammarSpec.renderJson (g : GrammarSpec) : String :=
   let toks := "[" ++ String.intercalate "," (g.tokens.map renderGrammarToken) ++ "]"
   let prods := "[" ++ String.intercalate "," (g.productions.map renderGrammarProduction) ++ "]"
   "{"
@@ -214,7 +232,7 @@ def GrammarSpec.renderJson (g : GrammarSpec) : String :=
   ++ "\"productions\":" ++ prods
   ++ "}"
 
-def GrammarSpec.renderTreeSitterJs (g : GrammarSpec) : String :=
+@[expose] def GrammarSpec.renderTreeSitterJs (g : GrammarSpec) : String :=
   let grammarName := "metta_" ++ lowerAscii g.dialect
   let extras :=
     match g.lineCommentStart with
@@ -240,13 +258,13 @@ def GrammarSpec.renderTreeSitterJs (g : GrammarSpec) : String :=
   ++ "  }\n"
   ++ "});\n"
 
-def GrammarSpec.checksum (g : GrammarSpec) : UInt64 :=
+@[expose] def GrammarSpec.checksum (g : GrammarSpec) : UInt64 :=
   MeTTailCore.ArtifactText.checksumText (g.renderJson ++ "\n---\n" ++ g.renderTreeSitterJs)
 
-def GrammarSpec.checksumString (g : GrammarSpec) : String :=
+@[expose] def GrammarSpec.checksumString (g : GrammarSpec) : String :=
   toString g.checksum
 
-def SyntaxSpec.toGrammarSpec (s : SyntaxSpec) : GrammarSpec :=
+@[expose] def SyntaxSpec.toGrammarSpec (s : SyntaxSpec) : GrammarSpec :=
   let lp := charStr s.lexer.sexprOpen
   let rp := charStr s.lexer.sexprClose
   let commandHeadChoices := s.commandHeads.map (fun h => h.head)
@@ -281,7 +299,7 @@ def SyntaxSpec.toGrammarSpec (s : SyntaxSpec) : GrammarSpec :=
       , { lhs := "command_head", rhs := commandHeadChoices }
       ] }
 
-def SyntaxSpec.canonicalHead (s : SyntaxSpec) (head : String) : String :=
+@[expose] def SyntaxSpec.canonicalHead (s : SyntaxSpec) (head : String) : String :=
   match s.headAliases.find? (fun a => a.alias == head) with
   | some a => a.canonical
   | none => head
@@ -306,7 +324,7 @@ theorem toGrammarSpec_sexprClose (s : SyntaxSpec) :
     s.toGrammarSpec.sexprClose = String.singleton s.lexer.sexprClose := by
   rfl
 
-def heCommandHeads : List CommandHead :=
+@[expose] def heCommandHeads : List CommandHead :=
   [ { head := "=", command := "defineEq", arityMin := 2, arityMax := some 2 }
   , { head := ":", command := "defineType", arityMin := 2, arityMax := some 2 }
   , { head := "add-atom!", command := "addAtom", arityMin := 1, arityMax := some 2 }
@@ -316,21 +334,21 @@ def heCommandHeads : List CommandHead :=
   , { head := "in-space", command := "inSpace", arityMin := 2, arityMax := some 2 }
   ]
 
-def heHeadAliases : List SugarAlias :=
+@[expose] def heHeadAliases : List SugarAlias :=
   [ { alias := "add-atom", canonical := "add-atom!" }
   , { alias := "remove-atom", canonical := "remove-atom!" }
   , { alias := "new-space", canonical := "new-space!" }
   , { alias := "declare-memoized", canonical := "declare-memoized!" }
   ]
 
-def heEvalSpaceAliases : List EvalSpaceAlias :=
+@[expose] def heEvalSpaceAliases : List EvalSpaceAlias :=
   [ { head := "match", canonicalHead := "match", arity := 2 }
   , { head := "unify", canonicalHead := "unify", arity := 2 }
   , { head := "type-check", canonicalHead := "type-check", arity := 2 }
   , { head := "cast", canonicalHead := "cast", arity := 2 }
   ]
 
-def commonPredicateSpecialHeads : List String :=
+@[expose] def commonPredicateSpecialHeads : List String :=
   [ "is", "+", "-", "*", "/", "%", "==", "!="
   , "<", ">", "<=", ">=", "and", "or", "not"
   , "if", "let", "let*", "match", "find"
@@ -340,7 +358,7 @@ def commonPredicateSpecialHeads : List String :=
   , "Expr", "quote"
   ]
 
-def he : SyntaxSpec :=
+@[expose] def he : SyntaxSpec :=
   { dialect := "HE"
     lexer := {}
     evalPrefix := { bangPrefixedWordIsSymbol := true }
@@ -349,10 +367,10 @@ def he : SyntaxSpec :=
     evalSpaceAliases := heEvalSpaceAliases
     predicateSpecialHeads := commonPredicateSpecialHeads }
 
-def heGrammar : GrammarSpec :=
+@[expose] def heGrammar : GrammarSpec :=
   he.toGrammarSpec
 
-def pettaCommandHeads : List CommandHead :=
+@[expose] def pettaCommandHeads : List CommandHead :=
   [ { head := "=", command := "defineEq", arityMin := 2, arityMax := some 2 }
   , { head := "rule!", command := "defineRule", arityMin := 2, arityMax := none }
   , { head := ":", command := "defineType", arityMin := 2, arityMax := some 2 }
@@ -366,7 +384,7 @@ def pettaCommandHeads : List CommandHead :=
 /-- PeTTa syntax spec — unified syntax authority (schema v3).
     Command heads include all recognized PeTTa source forms.
     Program policy: explicit query only (no implicit-last-query). -/
-def petta : SyntaxSpec :=
+@[expose] def petta : SyntaxSpec :=
   { dialect := "PeTTa"
     lexer := {}
     evalPrefix := { bangPrefixedWordIsSymbol := false }
@@ -376,15 +394,15 @@ def petta : SyntaxSpec :=
                        defaultSpace := "&self" }
     predicateSpecialHeads := commonPredicateSpecialHeads }
 
-def pettaGrammar : GrammarSpec :=
+@[expose] def pettaGrammar : GrammarSpec :=
   petta.toGrammarSpec
 
-def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
+@[expose] def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
 
-def SyntaxSpec.checksum (s : SyntaxSpec) : UInt64 :=
+@[expose] def SyntaxSpec.checksum (s : SyntaxSpec) : UInt64 :=
   checksumText (s.renderJson)
 
-def SyntaxSpec.checksumString (s : SyntaxSpec) : String :=
+@[expose] def SyntaxSpec.checksumString (s : SyntaxSpec) : String :=
   toString s.checksum
 
 -- ═══════════════════════════════════════════════════════════════════════
@@ -395,18 +413,21 @@ def SyntaxSpec.checksumString (s : SyntaxSpec) : String :=
 structure OperatorAlias where
   sourceSymbol : String
   constructorLabel : String
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.OperatorAlias
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.OperatorAlias
 
 /-- How integer literals are encoded as constructor-safe tokens. -/
 inductive IntEncoding where
   | prefixed (prefix_ : String) (negPrefix : String)
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.IntEncoding
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.IntEncoding
 
 /-- How string literals are encoded as constructor-safe tokens. -/
 inductive StringEncoding where
   | prefixed (prefix_ : String)
   | hexPrefixed (prefix_ : String)
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.StringEncoding
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.StringEncoding
 
 /-- Lowering rules from source S-expressions to core runtime constructors.
     Constructor labels reference `GrammarRule.label` in the `LanguageDef`. -/
@@ -422,6 +443,7 @@ structure AtomEncodingSpec where
   stringEncoding : StringEncoding
   operatorAliases : List OperatorAlias
   sugarForms : List (String × String × Nat) := []
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.AtomEncodingSpec
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.AtomEncodingSpec
 
 end MeTTailCore.MeTTaSyntax

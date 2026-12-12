@@ -1,0 +1,6 @@
+(sort wff provable)
+(sort set)
+(term weq ((x set) (y set)) (wff (x y)))
+(axiom refl ((x set)) () (weq x x))
+(axiom sym ((x set) (y set)) ((weq x y)) (weq y x))
+(theorem same ((z set)) () (weq z z) () (sym (z z) (refl (z))))

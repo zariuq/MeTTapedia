@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzMean
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzMean
 
 /-!
 # Navier-Stokes Energy: Pressure-Schwartz Linear Pressures
 
 Semantic layer split from `NavierStokesEnergyPressureSchwartz`.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

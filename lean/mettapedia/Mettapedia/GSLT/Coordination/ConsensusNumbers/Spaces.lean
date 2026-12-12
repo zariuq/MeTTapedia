@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Registers
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Registers
 
 /-!
 # A space with MeTTa's separate operations
@@ -53,6 +55,8 @@ Two versions differ only in what a removal answers:
 * `Controls.tas_race_solves`: the test-and-set race over natural-number atoms solves consensus for
   two processes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

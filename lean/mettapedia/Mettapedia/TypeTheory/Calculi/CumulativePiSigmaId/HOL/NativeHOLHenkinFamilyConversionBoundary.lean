@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLHenkinFamilySemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLHenkinFamilySemantics
 
 /-!
 # Arbitrary semantic recoding does not establish unique native denotation
@@ -13,6 +15,9 @@ This counterexample uses an inhabited two-element fibre and retains the
 different sections.  It neither refutes a source HOL theorem nor adds a
 conversion rule to the native checker.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

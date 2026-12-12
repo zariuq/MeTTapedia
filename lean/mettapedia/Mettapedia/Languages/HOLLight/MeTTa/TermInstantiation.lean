@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Representation
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Representation
 
 /-!
 # Authored type instantiation of shared HOL terms
@@ -8,6 +10,9 @@ their identities and positions. Bound annotations are reconstructed in the
 substituted context. The result is the existing shared substitution action,
 executed by the actual quoted MeTTa source, without a native HOL primitive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

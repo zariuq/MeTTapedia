@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalReadbackAccounts
+module
+
+public import Mettapedia.GSLT.Core.OperationalReadbackAccounts
 
 /-!
 # Controls for phase readback and allowed observations
@@ -10,6 +12,9 @@ Commitment is an aligned observation. Inspecting whether the second
 instruction has already finished is not aligned, even though the compiler
 has exact canonical endpoints and a valid operational correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalization
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalization
 
 /-!
 # Readouts of constructor-built native choices
@@ -8,6 +10,8 @@ with the supplied functor image. In particular, a displayed equalizer is
 normalized using its actual two authored arrows rather than replacing their
 raw presentations by independently selected representatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

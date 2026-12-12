@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.TemplateInstantiationMachine
+module
+
+public import Mettapedia.Languages.HOLLight.TemplateInstantiationMachine
 
 /-!
 # Named templates for changing scoped rule bodies
@@ -8,6 +10,9 @@ finite vector of closed data arguments. The original ordered instantiation and
 named representative remain authoritative, including binder names, escaping
 indices and repeated operands. Dynamic argument bytes do not enter finite control.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.ScopedNamedTemplates

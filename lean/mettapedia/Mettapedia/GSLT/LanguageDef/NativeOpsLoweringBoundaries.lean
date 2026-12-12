@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringComposition
 
 /-!
 # Supply and visible-label boundaries of actual expression lowering
@@ -8,6 +10,8 @@ ordered argument list. They use no runtime typing, heap, call or execution
 premise. A unit-valued call may consume no private identifier; its supply is
 still monotone. Statement execution adequacy remains a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

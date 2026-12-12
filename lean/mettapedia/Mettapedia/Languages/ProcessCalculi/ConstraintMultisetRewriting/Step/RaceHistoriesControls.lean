@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistories
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistories
 
 /-!
 # Controls for records that carry makes
@@ -32,6 +34,8 @@ nothing `d₀` made (`direct_provenance_differs`).
 A program where `t` takes `a` and makes `b`, and `u` takes `b` and makes `a`, is not reuse-free from
 `{a}`: after `t, u`, the identity `a` was taken and is made again.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

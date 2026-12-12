@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.Logic.Relation.Normalization
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.DefEq
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.Logic.Relation.Normalization
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.DefEq
 
 /-!
 # Exact normalization boundary for regular two-sort conversion
@@ -16,6 +18,9 @@ domain.  An inhabitant of `RegularNormalizationSpecification` additionally
 requires the strong-normalization theorem showing that the domain covers every
 regular subject and type.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

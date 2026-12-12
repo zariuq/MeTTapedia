@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-!
 # A Petri net over a bag of places: the certified view of `CollectionPetri.module`
@@ -9,6 +11,9 @@ import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 elaborated value (`petri_loaded`), with the relation signatures elaboration infers for its queries (`petriSignatures`,
 `petri_signatures`); its binders carry no display names, so it is its own canonical presentation (`petri_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

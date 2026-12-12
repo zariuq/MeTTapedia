@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.E2ScalarSemantics
-import Mettapedia.GSLT.LanguageDef.Gauthier.FrozenCandidates49
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E2ScalarSemantics
+public import Mettapedia.GSLT.LanguageDef.Gauthier.FrozenCandidates49
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierAdjudications33
 

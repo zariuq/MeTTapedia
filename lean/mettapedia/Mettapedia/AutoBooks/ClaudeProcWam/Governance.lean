@@ -15,7 +15,8 @@ Deontic and input-output logics for normative reasoning.
 - Benzmüller (2020): LogiKey Workbench
 - Robaldo (2024): Conflict-Tolerant Deontic RDF
 -/
+module
 
-import Mettapedia.AutoBooks.ClaudeProcWam.Governance.InputOutput
-import Mettapedia.AutoBooks.ClaudeProcWam.Governance.Deontic
-import Mettapedia.AutoBooks.ClaudeProcWam.Governance.ConflictTolerant
+public import Mettapedia.AutoBooks.ClaudeProcWam.Governance.InputOutput
+public import Mettapedia.AutoBooks.ClaudeProcWam.Governance.Deontic
+public import Mettapedia.AutoBooks.ClaudeProcWam.Governance.ConflictTolerant

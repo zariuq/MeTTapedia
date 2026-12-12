@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentInterpretation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedApplicationSpineControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentInterpretation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedApplicationSpineControls
+
+@[expose] public section
 
 /-!
 # Open typed programs interpreted in a closed target environment
@@ -123,3 +127,5 @@ theorem empty_guard_refused : ¬ Nonempty (valueContext.telescope.Realizes wrong
 #print axioms empty_guard_refused
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.GuardedEnvironmentInterpretationControls
+
+end

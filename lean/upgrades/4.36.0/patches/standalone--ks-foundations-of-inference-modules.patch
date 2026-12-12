@@ -1,0 +1,2235 @@
+--- /dev/null
++++ b/KnuthSkilling/Core/ExposedRepr.lean
+@@ -0,0 +1,32 @@
++module
++
++public meta import Lean.Elab.Deriving.Repr
++
++/-! Derive a `Repr` whose formatter is a reducible part of the public interface. -/
++
++public meta section
++
++namespace KnuthSkilling.Core
++open Lean Elab Command Deriving
++
++/-- Use Lean's `Repr` derivation for a public inductive and expose its total formatter.
++This also exposes the matchers that reduction of the formatter can require. -/
++elab "derive_ks_exposed_repr " id:ident : command => do
++  let decl ← liftCoreM (realizeGlobalConstNoOverloadWithInfo id)
++  let cmds ← liftTermElabM do
++    let ctx ← mkContext ``_root_.Repr "repr" decl
++    if ctx.typeInfos.any (fun t => isPrivateName t.name || t.ctors.any isPrivateName) then
++      throwErrorAt id "the representation requires public constructors"
++    if ctx.usePartial then
++      throwErrorAt id "the derived formatter is partial and has no public reduction rule"
++    let block ← Repr.mkMutualBlock ctx
++    let exposed ← block.replaceM fun stx => do
++      if stx matches `(Parser.Term.attrInstance| no_expose) then
++        return some (← `(Parser.Term.attrInstance| expose)).raw
++      return none
++    if exposed == block then
++      throwErrorAt id "unrecognized visibility of the derived formatter"
++    return #[exposed] ++ (← mkInstanceCmds ctx ``_root_.Repr #[decl])
++  withScope (fun sc => { sc with isPublic := true }) (cmds.forM elabCommand)
++
++end KnuthSkilling.Core
+--- a/Algebra/QuadraticPresentation.lean
++++ b/Algebra/QuadraticPresentation.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Algebra.QuadraticAlgebra.Basic
+-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
++module
++
++public import Mathlib.Algebra.QuadraticAlgebra.Basic
++public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+ 
+ /-!
+ # Quadratic presentations of two-dimensional unital algebras
+@@ -16,6 +18,8 @@
+ The construction is mathematical and noncomputable, not an algorithm for
+ discovering an algebra's basis from an external presentation.
+ -/
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 
+--- a/Algebra/SplitComplex.lean
++++ b/Algebra/SplitComplex.lean
+@@ -1,6 +1,8 @@
+-import Mathlib.Algebra.QuadraticAlgebra.Basic
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Algebra.QuadraticAlgebra.Basic
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Tactic
+ 
+ /-!
+ # Split-complex numbers and their idempotent decomposition
+@@ -10,6 +12,8 @@
+ indefinite quadratic norm is not a metric norm. The independent coordinate
+ maps to `ℝ × ℝ` give the nontrivial idempotent decomposition.
+ -/
++
++@[expose] public section
+ 
+ namespace Algebra
+ 
+@@ -82,15 +86,11 @@
+   map_zero' := by simp
+   map_add' z w := by ext <;> simp <;> ring
+ 
+-/-- Reconstruct a split-complex number from its idempotent coordinates. -/
+-private noncomputable def fromRealCoordinates (p : ℝ × ℝ) : SplitComplex :=
+-  ⟨(p.1 + p.2) / 2, (p.1 - p.2) / 2⟩
+-
+ noncomputable def equivRealProd : SplitComplex ≃+* ℝ × ℝ where
+   toFun := toRealProd
+-  invFun := fromRealCoordinates
+-  left_inv z := by ext <;> simp [toRealProd, fromRealCoordinates]
+-  right_inv p := by ext <;> simp [toRealProd, fromRealCoordinates] <;> ring
++  invFun p := ⟨(p.1 + p.2) / 2, (p.1 - p.2) / 2⟩
++  left_inv z := by ext <;> simp [toRealProd]
++  right_inv p := by ext <;> simp [toRealProd] <;> ring
+   map_mul' := toRealProd.map_mul'
+   map_add' := toRealProd.map_add'
+ 
+--- a/InformationTheory/Basic.lean
++++ b/InformationTheory/Basic.lean
+@@ -1,6 +1,8 @@
+-import Mathlib.Analysis.Convex.StdSimplex
+-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+-import Mathlib.Data.Fin.VecNotation
++module
++
++public import Mathlib.Analysis.Convex.StdSimplex
++public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
++public import Mathlib.Data.Fin.VecNotation
+ 
+ /-!
+ # Information Theory: Basic Definitions
+@@ -20,6 +22,8 @@
+ * Shannon, C.E. "A Mathematical Theory of Communication" (1948)
+ * Faddeev, D.K. "On the concept of entropy of a finite probabilistic scheme" (1956)
+ -/
++
++@[expose] public section
+ 
+ namespace InformationTheory
+ 
+--- a/ProbabilityTheory/Common/Lattice.lean
++++ b/ProbabilityTheory/Common/Lattice.lean
+@@ -5,11 +5,14 @@
+ This module provides ADDITIONAL lemmas beyond what mathlib provides,
+ specifically for probability theory applications.
+ -/
++module
+ 
+-import Mathlib.Order.Lattice
+-import Mathlib.Order.BooleanAlgebra.Basic
+-import Mathlib.Order.Hom.Lattice
+-import Mathlib.Tactic
++public import Mathlib.Order.Lattice
++public import Mathlib.Order.BooleanAlgebra.Basic
++public import Mathlib.Order.Hom.Lattice
++public import Mathlib.Tactic
++
++@[expose] public section
+ 
+ namespace ProbabilityTheory.Common.LatticeOps
+ 
+--- a/ProbabilityTheory/Structures/Valuation/Basic.lean
++++ b/ProbabilityTheory/Structures/Valuation/Basic.lean
+@@ -19,11 +19,14 @@
+ 
+ By proving these once, we avoid duplication across theories.
+ -/
+-
+-import Mathlib.Order.Lattice
+-import Mathlib.Order.BooleanAlgebra.Basic
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Order.Lattice
++public import Mathlib.Order.BooleanAlgebra.Basic
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Tactic
++
++@[expose] public section
+ 
+ namespace ProbabilityTheory.Common
+ 
+--- a/KnuthSkilling/Literature/FunctionalEquations.lean
++++ b/KnuthSkilling/Literature/FunctionalEquations.lean
+@@ -1,7 +1,9 @@
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Order.Hom.Basic
+-import Mathlib.Topology.Basic
+-import Mathlib.Topology.Algebra.Ring.Real
++module
++
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Order.Hom.Basic
++public import Mathlib.Topology.Basic
++public import Mathlib.Topology.Algebra.Ring.Real
+ 
+ /-!
+ # Functional equations background (Aczél / CDE method / worked examples)
+@@ -24,6 +26,8 @@
+ We record that implication as a fully proved lemma; deeper “existence of `Θ`” theorems
+ (e.g. Aczél-style representation theorems) are tracked as explicit `Prop` interfaces.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Literature
+ 
+--- a/KnuthSkilling/Multiplicative/FunctionalEquation.lean
++++ b/KnuthSkilling/Multiplicative/FunctionalEquation.lean
+@@ -1,10 +1,12 @@
+-import Mathlib.Algebra.Order.Archimedean.Basic
+-import Mathlib.Analysis.SpecialFunctions.Exp
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import Mathlib.Topology.Instances.RealVectorSpace
+-import Mathlib.Topology.Order.IntermediateValue
+-import Mathlib.Topology.Instances.Rat
+-import Mathlib.Algebra.BigOperators.Group.List.Basic
++module
++
++public import Mathlib.Algebra.Order.Archimedean.Basic
++public import Mathlib.Analysis.SpecialFunctions.Exp
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import Mathlib.Topology.Instances.RealVectorSpace
++public import Mathlib.Topology.Order.IntermediateValue
++public import Mathlib.Topology.Instances.Rat
++public import Mathlib.Algebra.BigOperators.Group.List.Basic
+ 
+ /-!
+ # Positive additive maps and the KS product equation
+@@ -15,6 +17,8 @@
+ continuity under its stronger product-equation assumptions. These are functional
+ equation results; a conjunction generator from Cox has different hypotheses.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Multiplicative
+ 
+--- a/KnuthSkilling/Probability/BooleanRepresentation.lean
++++ b/KnuthSkilling/Probability/BooleanRepresentation.lean
+@@ -1,6 +1,8 @@
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Order.BooleanAlgebra.Basic
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Order.BooleanAlgebra.Basic
++public import Mathlib.Tactic
+ 
+ /-!
+ # K&S Boolean Representation
+@@ -21,6 +23,8 @@
+ - Knuth & Skilling, "Foundations of Inference" (2012), Appendix A
+ - `ToProbDist.lean` for the direct K&S → `ProbDist` path
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Probability.BooleanRepresentation
+ 
+--- a/KnuthSkilling/Literature/HolderNonAbelian.lean
++++ b/KnuthSkilling/Literature/HolderNonAbelian.lean
+@@ -1,9 +1,11 @@
+-import Mathlib.Algebra.Group.Basic
+-import Mathlib.Algebra.Group.Int.Defs
+-import Mathlib.Data.Int.Basic
+-import Mathlib.Data.Nat.Find
+-import Mathlib.Order.Basic
+-import Mathlib.Tactic.Abel
++module
++
++public import Mathlib.Algebra.Group.Basic
++public import Mathlib.Algebra.Group.Int.Defs
++public import Mathlib.Data.Int.Basic
++public import Mathlib.Data.Nat.Find
++public import Mathlib.Order.Basic
++public import Mathlib.Tactic.Abel
+ 
+ /-!
+ # Hölder / Clay–Rolfsen (non-abelian direction): Archimedean bi-ordered groups are abelian
+@@ -23,6 +25,8 @@
+ Local PDF:
+ - `literature/KS_codex/Clay_Mann_2015_Ordered_Groups_Topology.pdf` (Ch.2, Lemmas 2.4–2.5)
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Literature
+ 
+--- a/KnuthSkilling/Literature/SemigroupRepresentations.lean
++++ b/KnuthSkilling/Literature/SemigroupRepresentations.lean
+@@ -1,6 +1,8 @@
+-import Mathlib.Algebra.Group.Subgroup.Basic
+-import Mathlib.Data.Real.Embedding
+-import Mathlib.RingTheory.HahnSeries.HahnEmbedding
++module
++
++public import Mathlib.Algebra.Group.Subgroup.Basic
++public import Mathlib.Data.Real.Embedding
++public import Mathlib.RingTheory.HahnSeries.HahnEmbedding
+ 
+ /-!
+ # Representation scaffolding for ordered groups/semigroups
+@@ -24,6 +26,8 @@
+ `[KSSeparation α]` should imply a small list of these hypotheses, which then implies an embedding
+ into an ordered abelian group / ℝ, making commutativity automatic.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Literature
+ 
+--- a/KnuthSkilling/Counterexamples/RegradeCounterexample.lean
++++ b/KnuthSkilling/Counterexamples/RegradeCounterexample.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Topology.Instances.RealVectorSpace
+-import Mathlib.Algebra.Order.Archimedean.Basic
++module
++
++public import Mathlib.Topology.Instances.RealVectorSpace
++public import Mathlib.Algebra.Order.Archimedean.Basic
+ 
+ /-!
+ # Regraduations preserving the same real addition
+@@ -10,6 +12,8 @@
+ may instead transport addition to a different operation. Without order or other
+ regularity, the additive pathology in `CauchyPathology` remains possible.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Counterexamples
+ 
+--- a/KnuthSkilling/Counterexamples/SigmaAdditivityNecessity.lean
++++ b/KnuthSkilling/Counterexamples/SigmaAdditivityNecessity.lean
+@@ -1,9 +1,11 @@
+-import Mathlib.Order.Filter.Ultrafilter.Basic
+-import Mathlib.NumberTheory.Real.Irrational
+-import Mathlib.Topology.Order.IsLUB
+-import Mathlib.Topology.Instances.Rat
+-import Mathlib.Topology.Algebra.InfiniteSum.Real
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Order.Filter.Ultrafilter.Basic
++public import Mathlib.NumberTheory.Real.Irrational
++public import Mathlib.Topology.Order.IsLUB
++public import Mathlib.Topology.Instances.Rat
++public import Mathlib.Topology.Algebra.InfiniteSum.Real
++public import Mathlib.Tactic
+ 
+ /-!
+ # Boundaries of countable observation
+@@ -16,6 +18,8 @@
+ The finite/infinite indicator is retained as a weaker discontinuity example;
+ it is not finitely additive on the full powerset.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Counterexamples.SigmaAdditivityNecessity
+ open scoped Classical
+--- a/ProbabilityTheory/Foundations/Distributions/ProbDist.lean
++++ b/ProbabilityTheory/Foundations/Distributions/ProbDist.lean
+@@ -1,14 +1,18 @@
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Data.Fintype.Basic
+-import Mathlib.Data.Finset.Basic
+-import Mathlib.Algebra.BigOperators.Ring.Finset
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Data.Fintype.Basic
++public import Mathlib.Data.Finset.Basic
++public import Mathlib.Algebra.BigOperators.Ring.Finset
++public import Mathlib.Tactic
+ 
+ /-!
+ # ProbDist: Finite Probability Distributions
+ 
+ A finite probability distribution on `Fin n` as a nonnegative vector summing to 1.
+ -/
++
++@[expose] public section
+ 
+ namespace ProbabilityTheory.Foundations.Distributions
+ 
+--- a/KnuthSkilling/Literature/Residuated.lean
++++ b/KnuthSkilling/Literature/Residuated.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Algebra.Group.Basic
+-import Mathlib.Order.Lattice
++module
++
++public import Mathlib.Algebra.Group.Basic
++public import Mathlib.Order.Lattice
+ 
+ /-!
+ # Residuated structures (Jenei 2019 / Hahn embedding for residuated semigroups)
+@@ -17,6 +19,8 @@
+ 
+ Deep representation theorems are tracked separately as explicit `Prop` interfaces (no `sorry`).
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Literature
+ 
+--- a/ProbabilityTheory/Cox/Basic.lean
++++ b/ProbabilityTheory/Cox/Basic.lean
+@@ -1,6 +1,8 @@
+-import Mathlib.Algebra.Order.Ring.Defs
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import Mathlib.Analysis.SpecialFunctions.Pow.Real
++module
++
++public import Mathlib.Algebra.Order.Ring.Defs
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+ 
+ /-!
+ # Supplied plausibility and scalar-rule data
+@@ -10,6 +12,8 @@
+ `ProductRuleDerivation`. Rule packaging alone does not construct an event model
+ or identify an arbitrary authored operation with ordinary multiplication.
+ -/
++
++@[expose] public section
+ 
+ namespace ProbabilityTheory.Cox
+ 
+--- a/Algebra/QuadraticPolynomialPresentation.lean
++++ b/Algebra/QuadraticPolynomialPresentation.lean
+@@ -1,7 +1,9 @@
+-import Mathlib.Algebra.QuadraticAlgebra.Basic
+-import Algebra.QuadraticPresentation
+-import Mathlib.RingTheory.AdjoinRoot
+-import Mathlib.Tactic.ComputeDegree
++module
++
++public import Mathlib.Algebra.QuadraticAlgebra.Basic
++public import Algebra.QuadraticPresentation
++public import Mathlib.RingTheory.AdjoinRoot
++public import Mathlib.Tactic.ComputeDegree
+ 
+ 
+ /-!
+@@ -23,6 +25,8 @@
+ a unital associative algebra admits such a quotient presentation exactly when
+ its dimension is two, with no restriction on characteristic.
+ -/
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ noncomputable section
+--- a/InformationTheory/ShannonEntropy/Properties.lean
++++ b/InformationTheory/ShannonEntropy/Properties.lean
+@@ -1,6 +1,8 @@
+-import InformationTheory.Basic
+-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+-import Mathlib.Topology.Algebra.Order.Field
++module
++
++public import InformationTheory.Basic
++public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
++public import Mathlib.Topology.Algebra.Order.Field
+ 
+ /-!
+ # Properties of Shannon Entropy
+@@ -24,6 +26,8 @@
+ 
+ * Shannon, C.E. "A Mathematical Theory of Communication" (1948)
+ -/
++
++@[expose] public section
+ 
+ namespace InformationTheory
+ 
+--- a/KnuthSkilling/Core/Basic.lean
++++ b/KnuthSkilling/Core/Basic.lean
+@@ -7,17 +7,20 @@
+ bounds reuse the common normalized-valuation laws. Representation existence
+ requires the additional hypotheses supplied by the additive development.
+ -/
+-
+-import Mathlib.Order.Lattice
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Tactic
+-import Mathlib.MeasureTheory.Measure.Count
+-import Mathlib.Data.Fintype.Prod
+-import Mathlib.Order.BoundedOrder.Basic
+-import Mathlib.Data.Prod.Lex
+-import Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice
+-import ProbabilityTheory.Structures.Valuation.Basic
+-import ProbabilityTheory.Common.Lattice
++module
++
++public import Mathlib.Order.Lattice
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Tactic
++public import Mathlib.MeasureTheory.Measure.Count
++public import Mathlib.Data.Fintype.Prod
++public import Mathlib.Order.BoundedOrder.Basic
++public import Mathlib.Data.Prod.Lex
++public import Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice
++public import ProbabilityTheory.Structures.Valuation.Basic
++public import ProbabilityTheory.Common.Lattice
++
++@[expose] public section
+ 
+ namespace KnuthSkilling
+ 
+@@ -300,17 +303,16 @@
+ 
+ end PositivityWithIdentity
+ 
+-/-- Helper: iterate operation n times starting from n=1.
+-    This is the ℕ-indexed version used internally. -/
+-private def iterate_op_pnat_aux [inst : KSSemigroupBase α] (x : α) : ℕ → α
++/-- Apply the left translation by `x` repeatedly, starting at `x`. -/
++def iterate_op_nat [inst : KSSemigroupBase α] (x : α) : ℕ → α
+   | 0 => x      -- n=0 maps to x^1 = x
+-  | n + 1 => inst.op x (iterate_op_pnat_aux x n)
++  | n + 1 => inst.op x (iterate_op_nat x n)
+ 
+ /-- Iterate operation n times for n ∈ ℕ+ (n ≥ 1). No identity needed.
+     - iterate_op_pnat x 1 = x
+     - iterate_op_pnat x (n+1) = op x (iterate_op_pnat x n) -/
+ def iterate_op_pnat [KSSemigroupBase α] (x : α) (n : ℕ+) : α :=
+-  iterate_op_pnat_aux x (n.val - 1)
++  iterate_op_nat x (n.val - 1)
+ 
+ section IteratePNat
+ variable {α : Type*} [KSSemigroupBase α]
+@@ -324,7 +326,7 @@
+     iterate_op_pnat x (n + 1) = op x (iterate_op_pnat x n) := by
+   simp only [iterate_op_pnat, PNat.add_coe, PNat.val_ofNat, Nat.add_sub_cancel]
+   obtain ⟨m, hm⟩ : ∃ m, n.val = m + 1 := ⟨n.val - 1, (Nat.sub_add_cancel n.pos).symm⟩
+-  simp only [hm, Nat.add_sub_cancel, iterate_op_pnat_aux]
++  simp only [hm, Nat.add_sub_cancel, iterate_op_nat]
+ 
+ /-- Associativity for ℕ+ iteration: x^(m+n) = x^m ⊕ x^n -/
+ theorem iterate_op_pnat_add (x : α) (m n : ℕ+) :
+--- a/KnuthSkilling/Core/HeytingValuation.lean
++++ b/KnuthSkilling/Core/HeytingValuation.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Order.Heyting.Basic
+-import ProbabilityTheory.Structures.Valuation.Basic
++module
++
++public import Mathlib.Order.Heyting.Basic
++public import ProbabilityTheory.Structures.Valuation.Basic
+ 
+ /-!
+ # Modular valuations and complement observations
+@@ -9,6 +11,8 @@
+ and defect laws. A zero numerical defect identifies excluded middle only when
+ the valuation detects equality with the top element.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Heyting
+ 
+--- a/KnuthSkilling/Multiplicative/Basic.lean
++++ b/KnuthSkilling/Multiplicative/Basic.lean
+@@ -1,6 +1,8 @@
+-import Mathlib.Topology.Order.MonotoneContinuity
+-import KnuthSkilling.Multiplicative.FunctionalEquation
+-import KnuthSkilling.Literature.FunctionalEquations
++module
++
++public import Mathlib.Topology.Order.MonotoneContinuity
++public import KnuthSkilling.Multiplicative.FunctionalEquation
++public import KnuthSkilling.Literature.FunctionalEquations
+ 
+ /-!
+ # From an additive order isomorphism to the product equation
+@@ -10,6 +12,8 @@
+ This file consumes the representation; it does not derive its existence from
+ Cox's interval axioms or from an arbitrary additive embedding.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Multiplicative
+ 
+--- a/KnuthSkilling/Multiplicative/StrictMonoSolution.lean
++++ b/KnuthSkilling/Multiplicative/StrictMonoSolution.lean
+@@ -1,9 +1,11 @@
+-import Mathlib.Analysis.SpecialFunctions.Exp
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+-import Mathlib.Topology.Algebra.Order.Floor
+-import Mathlib.Topology.Algebra.Order.Archimedean
+-import KnuthSkilling.Multiplicative.FunctionalEquation
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Exp
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import Mathlib.Analysis.SpecialFunctions.Pow.Real
++public import Mathlib.Topology.Algebra.Order.Floor
++public import Mathlib.Topology.Algebra.Order.Archimedean
++public import KnuthSkilling.Multiplicative.FunctionalEquation
+ 
+ /-!
+ # Continuity from order and translated addition
+@@ -13,6 +15,8 @@
+ monotone-continuity theorem rule out jumps. Continuity is a conclusion here;
+ Cox's independent generator construction assumes it.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Multiplicative
+ 
+--- a/KnuthSkilling/Variational/Main.lean
++++ b/KnuthSkilling/Variational/Main.lean
+@@ -1,12 +1,14 @@
+-import Mathlib.Analysis.SpecialFunctions.Exp
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+-import Mathlib.Analysis.Calculus.Deriv.Add
+-import Mathlib.Analysis.Calculus.Deriv.Mul
+-import Mathlib.Analysis.Calculus.LocalExtr.Basic
+-import Mathlib.Analysis.Calculus.FDeriv.Measurable
+-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+-import KnuthSkilling.Multiplicative.FunctionalEquation
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Exp
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
++public import Mathlib.Analysis.Calculus.Deriv.Add
++public import Mathlib.Analysis.Calculus.Deriv.Mul
++public import Mathlib.Analysis.Calculus.LocalExtr.Basic
++public import Mathlib.Analysis.Calculus.FDeriv.Measurable
++public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
++public import KnuthSkilling.Multiplicative.FunctionalEquation
+ 
+ /-!
+ # Knuth–Skilling Appendix C: Variational Theorem
+@@ -71,6 +73,8 @@
+ 
+ where `A, B, C` are constants.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Variational
+ 
+--- a/KnuthSkilling/Bridges/GoertzelGroupFix.lean
++++ b/KnuthSkilling/Bridges/GoertzelGroupFix.lean
+@@ -1,8 +1,10 @@
+-import KnuthSkilling.Literature.SemigroupRepresentations
+-import KnuthSkilling.Literature.HolderNonAbelian
+-import Mathlib.Algebra.Order.Archimedean.Basic
+-import Mathlib.Algebra.Order.Monoid.Defs
+-import Mathlib.Order.Monotone.Defs
++module
++
++public import KnuthSkilling.Literature.SemigroupRepresentations
++public import KnuthSkilling.Literature.HolderNonAbelian
++public import Mathlib.Algebra.Order.Archimedean.Basic
++public import Mathlib.Algebra.Order.Monoid.Defs
++public import Mathlib.Order.Monotone.Defs
+ 
+ /-!
+ # Goertzel v3 “Group Fix” (formalized)
+@@ -23,6 +25,8 @@
+ * Clay–Rolfsen (arXiv:1511.05088, Lemma 2.4): an Archimedean bi-ordered group is abelian.
+   We formalize this as `HolderNonAbelian.add_comm_of_biOrdered_archimedean`.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling
+ 
+--- a/ProbabilityTheory/Cox/Derivation.lean
++++ b/ProbabilityTheory/Cox/Derivation.lean
+@@ -6,10 +6,13 @@
+ alone does not supply additivity, normalization or imprecise-probability semantics.
+ `associativityGap` observes a single triple of the supplied operation.
+ -/
++module
+ 
+-import ProbabilityTheory.Cox.Basic
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import Mathlib.Analysis.SpecialFunctions.Pow.Real
++public import ProbabilityTheory.Cox.Basic
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import Mathlib.Analysis.SpecialFunctions.Pow.Real
++
++@[expose] public section
+ 
+ namespace ProbabilityTheory.Cox
+ 
+--- a/ProbabilityTheory/Cox/ProductRuleDerivation.lean
++++ b/ProbabilityTheory/Cox/ProductRuleDerivation.lean
+@@ -1,17 +1,19 @@
+-import ProbabilityTheory.Cox.Basic
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+-import Mathlib.Analysis.Calculus.Deriv.Comp
+-import Mathlib.Analysis.Calculus.Deriv.Mul
+-import Mathlib.Analysis.Calculus.Deriv.Inv
+-import Mathlib.Analysis.Calculus.Deriv.Slope
+-import Mathlib.Analysis.Calculus.MeanValue
+-import Mathlib.Topology.Order.IntermediateValue
+-import Mathlib.Topology.Order.MonotoneContinuity
+-import KnuthSkilling.Multiplicative.FunctionalEquation
++module
++
++public import ProbabilityTheory.Cox.Basic
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
++public import Mathlib.Analysis.SpecialFunctions.Pow.Real
++public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
++public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
++public import Mathlib.Analysis.Calculus.Deriv.Comp
++public import Mathlib.Analysis.Calculus.Deriv.Mul
++public import Mathlib.Analysis.Calculus.Deriv.Inv
++public import Mathlib.Analysis.Calculus.Deriv.Slope
++public import Mathlib.Analysis.Calculus.MeanValue
++public import Mathlib.Topology.Order.IntermediateValue
++public import Mathlib.Topology.Order.MonotoneContinuity
++public import KnuthSkilling.Multiplicative.FunctionalEquation
+ 
+ /-!
+ # Cox conjunction generators and negation equations
+@@ -26,6 +28,8 @@
+ hypotheses. Its power-family conclusion is restricted to the declared domain.
+ Neither result supplies event semantics or a countably additive measure.
+ -/
++
++@[expose] public section
+ 
+ namespace ProbabilityTheory.Cox
+ 
+@@ -504,7 +508,7 @@
+ This is the key sub-lemma for Lemma 14. -/
+ lemma iterate_i_nth_root_eq (c : ℝ) (hc_pos : 0 < c) (hc_lt : c < 1)
+     (n i : ℕ) (hn : 2 ≤ n) (hi : 1 ≤ i) :
+-    C.iterate i (C.nth_root (i * n) (le_two_i_mul_n i n hi hn) c hc_pos hc_lt) =
++    C.iterate i (C.nth_root (i * n) (hn.trans (Nat.le_mul_of_pos_left n hi)) c hc_pos hc_lt) =
+     C.nth_root n hn c hc_pos hc_lt := by
+   set r_in := C.nth_root (i * n) (le_two_i_mul_n i n hi hn) c hc_pos hc_lt with hr_in
+   set r_n := C.nth_root n hn c hc_pos hc_lt with hr_n
+@@ -548,7 +552,7 @@
+ lemma iterate_nth_root_scale (c : ℝ) (hc_pos : 0 < c) (hc_lt : c < 1)
+     (m n i : ℕ) (hn : 2 ≤ n) (_hm : 1 ≤ m) (hi : 1 ≤ i) :
+     C.iterate m (C.nth_root n hn c hc_pos hc_lt) =
+-    C.iterate (i * m) (C.nth_root (i * n) (le_two_i_mul_n i n hi hn) c hc_pos hc_lt) := by
++    C.iterate (i * m) (C.nth_root (i * n) (hn.trans (Nat.le_mul_of_pos_left n hi)) c hc_pos hc_lt) := by
+   have h_key := C.iterate_i_nth_root_eq c hc_pos hc_lt n i hn hi
+   calc C.iterate m (C.nth_root n hn c hc_pos hc_lt)
+       = C.iterate m (C.iterate i (C.nth_root (i * n) (le_two_i_mul_n i n hi hn) c hc_pos hc_lt)) := by
+@@ -645,7 +649,9 @@
+ lemma g_star_additive (c : ℝ) (hc_pos : 0 < c) (hc_lt : c < 1)
+     (m₁ n₁ m₂ n₂ : ℕ) (hm₁ : 1 ≤ m₁) (hn₁ : 2 ≤ n₁) (hm₂ : 1 ≤ m₂) (hn₂ : 2 ≤ n₂) :
+     C.F (C.g_star c hc_pos hc_lt m₁ n₁ hm₁ hn₁) (C.g_star c hc_pos hc_lt m₂ n₂ hm₂ hn₂) =
+-    C.g_star c hc_pos hc_lt (m₁ * n₂ + m₂ * n₁) (n₁ * n₂) (sum_prod_ge_one m₁ n₁ m₂ n₂ hm₁ hn₂) (prod_ge_two n₁ n₂ hn₁ hn₂) := by
++    C.g_star c hc_pos hc_lt (m₁ * n₂ + m₂ * n₁) (n₁ * n₂)
++      (Nat.le_add_right_of_le (Nat.mul_pos hm₁ (lt_of_lt_of_le (by decide : 0 < 2) hn₂)))
++      (hn₂.trans (Nat.le_mul_of_pos_left n₂ (lt_of_lt_of_le (by decide : 0 < 2) hn₁))) := by
+   unfold g_star
+   have hn₂' : 1 ≤ n₂ := Nat.one_le_of_lt hn₂
+   have hn₁' : 1 ≤ n₁ := Nat.one_le_of_lt hn₁
+--- a/Algebra/TwoDimClassification.lean
++++ b/Algebra/TwoDimClassification.lean
+@@ -28,15 +28,19 @@
+ 
+ - Skilling & Knuth (2018), "The Symmetrical Foundation of Measure, Probability, and Quantum Theories"
+ -/
+-
+-import Mathlib.Algebra.Ring.Basic
+-import Mathlib.Algebra.Algebra.Basic
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Data.Complex.Basic
+-import Mathlib.Algebra.DualNumber
+-import Algebra.SplitComplex
+-import Algebra.QuadraticPolynomialPresentation
+-import Mathlib.Tactic
++module
++
++meta import KnuthSkilling.Core.ExposedRepr
++public import Mathlib.Algebra.Ring.Basic
++public import Mathlib.Algebra.Algebra.Basic
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Data.Complex.Basic
++public import Mathlib.Algebra.DualNumber
++public import Algebra.SplitComplex
++public import Algebra.QuadraticPolynomialPresentation
++public import Mathlib.Tactic
++
++@[expose] public section
+ 
+ namespace Algebra.TwoDimClassification
+ 
+@@ -101,7 +105,9 @@
+   | complex      -- i² = -1
+   | dual         -- ε² = 0
+   | splitComplex -- j² = +1
+-deriving DecidableEq, Repr
++deriving DecidableEq
++
++derive_ks_exposed_repr _root_.Algebra.TwoDimClassification.TwoDimAlgebraClass
+ 
+ /-- Classification by the sign of μ. -/
+ noncomputable def classifyByMu (μ : ℝ) : TwoDimAlgebraClass :=
+--- a/InformationTheory/ShannonEntropy/Faddeev.lean
++++ b/InformationTheory/ShannonEntropy/Faddeev.lean
+@@ -1,13 +1,15 @@
+-import InformationTheory.Basic
+-import InformationTheory.ShannonEntropy.Properties
+-import Mathlib.Algebra.BigOperators.Fin
+-import Mathlib.Analysis.SpecificLimits.Basic
+-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+-import Mathlib.Data.Nat.Factorization.Basic
+-import Mathlib.Logic.Equiv.Fin.Rotate
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+-import Mathlib.Tactic.Convert
++module
++
++public import InformationTheory.Basic
++public import InformationTheory.ShannonEntropy.Properties
++public import Mathlib.Algebra.BigOperators.Fin
++public import Mathlib.Analysis.SpecificLimits.Basic
++public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
++public import Mathlib.Data.Nat.Factorization.Basic
++public import Mathlib.Logic.Equiv.Fin.Rotate
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
++public import Mathlib.Tactic.Convert
+ 
+ /-!
+ # Faddeev's binary-continuity characterization of Shannon entropy
+@@ -23,6 +25,8 @@
+ 
+ Reference: Faddeev, On the concept of entropy of a finite probabilistic scheme (1956).
+ -/
++
++@[expose] public section
+ 
+ namespace InformationTheory
+ 
+@@ -832,12 +836,12 @@
+ These definitions and theorems are needed by `faddeev_splitBoth_uniform` below.
+ -/
+ 
+-private theorem one_div_le_one_of_posNat {m : ℕ} (hm : 0 < m) : (1 : ℝ) / m ≤ 1 := by
++theorem one_div_le_one_of_posNat {m : ℕ} (hm : 0 < m) : (1 : ℝ) / m ≤ 1 := by
+   have hm1 : (1 : ℝ) ≤ m := by
+     exact_mod_cast (Nat.succ_le_iff.2 hm)
+   simpa [one_div] using (inv_le_one_of_one_le₀ hm1)
+ 
+-private noncomputable def binaryOneDiv (m : ℕ) (hm : 0 < m) : ProbVec 2 :=
++noncomputable def binaryOneDiv (m : ℕ) (hm : 0 < m) : ProbVec 2 :=
+   binaryDist ((1 : ℝ) / m) (by positivity) (one_div_le_one_of_posNat hm)
+ 
+ @[simp] private theorem binaryOneDiv_apply_zero (m : ℕ) (hm : 0 < m) :
+@@ -893,7 +897,7 @@
+     simpa using (Nat.cast_sub hm1le).symm
+   field_simp [hm0, hmn0, hcast]
+ 
+-private noncomputable def F (E : FaddeevEntropy) (n : ℕ) (hn : 0 < n) : ℝ :=
++noncomputable def F (E : FaddeevEntropy) (n : ℕ) (hn : 0 < n) : ℝ :=
+   E.H (uniformDist n hn)
+ 
+ @[simp] private theorem uniformDist_congr (n : ℕ) (hn hn' : 0 < n) :
+@@ -6146,7 +6150,7 @@
+       _ ≥ m + 1 + 3 := by omega
+ 
+ /-- Helper: 0 < 2^(k+1) - 1 for all k ∈ ℕ -/
+-private theorem pow2_pred_pos (k : ℕ) : 0 < 2 ^ (k + 1) - 1 := by
++theorem pow2_pred_pos (k : ℕ) : 0 < 2 ^ (k + 1) - 1 := by
+   have h : 2 ^ (k + 1) ≥ 2 := Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) (Nat.le_add_left 1 k)
+   omega
+ 
+--- a/InformationTheory/ShannonEntropy/ShannonKhinchin.lean
++++ b/InformationTheory/ShannonEntropy/ShannonKhinchin.lean
+@@ -1,6 +1,8 @@
+-import InformationTheory.Basic
+-import InformationTheory.ShannonEntropy.Properties
+-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
++module
++
++public import InformationTheory.Basic
++public import InformationTheory.ShannonEntropy.Properties
++public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+ 
+ /-!
+ # Shannon-Khinchin Axiomatic Characterization of Shannon Entropy
+@@ -48,6 +50,8 @@
+ * Shannon, C.E. "A Mathematical Theory of Communication" (1948)
+ * Faddeev, D.K. "On the concept of entropy" (1956) - Binary-continuity characterization
+ -/
++
++@[expose] public section
+ 
+ namespace InformationTheory
+ 
+--- a/KnuthSkilling/Core/Algebra.lean
++++ b/KnuthSkilling/Core/Algebra.lean
+@@ -5,9 +5,12 @@
+ - iterate_op function
+ - Commutativity for commutative operations
+ -/
+-
+-import KnuthSkilling.Core.Basic
+-import Mathlib.Algebra.Group.Commute.Basic
++module
++
++public import KnuthSkilling.Core.Basic
++public import Mathlib.Algebra.Group.Commute.Basic
++
++@[expose] public section
+ 
+ namespace KnuthSkilling
+ 
+--- a/KnuthSkilling/Core/TotalityImprecision.lean
++++ b/KnuthSkilling/Core/TotalityImprecision.lean
+@@ -10,11 +10,15 @@
+ allows touching endpoints; it is not a reflexive order on positive-width intervals.
+ The final finite labels describe representation choices, not probability models.
+ -/
+-
+-import KnuthSkilling.Core.Basic
+-import Mathlib.Order.Lattice
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Order.BoundedOrder.Basic
++module
++
++meta import KnuthSkilling.Core.ExposedRepr
++public import KnuthSkilling.Core.Basic
++public import Mathlib.Order.Lattice
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Order.BoundedOrder.Basic
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.TotalityImprecision
+ 
+@@ -246,7 +250,9 @@
+ inductive PrecisionAxis where
+   | precise : PrecisionAxis
+   | imprecise : PrecisionAxis
+-deriving DecidableEq, Repr
++deriving DecidableEq
++
++derive_ks_exposed_repr _root_.KnuthSkilling.TotalityImprecision.PrecisionAxis
+ 
+ /-- Map precision axis to order type requirement. -/
+ def PrecisionAxis.orderRequirement : PrecisionAxis → String
+--- a/KnuthSkilling/Multiplicative/DirectProduct.lean
++++ b/KnuthSkilling/Multiplicative/DirectProduct.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Data.Set.Prod
+-import KnuthSkilling.Core.Basic
++module
++
++public import Mathlib.Data.Set.Prod
++public import KnuthSkilling.Core.Basic
+ 
+ /-!
+ # Lattice-level direct product (K&S “Independence”)
+@@ -26,6 +28,8 @@
+ This is the lattice-level source of the scalar distributivity axiom
+ `(x ⊗ t) + (y ⊗ t) = (x + y) ⊗ t` used in Appendix B after Appendix A regrades `⊕` to `+`.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Multiplicative
+ 
+--- a/KnuthSkilling/Core/HeytingIntervalRepresentation.lean
++++ b/KnuthSkilling/Core/HeytingIntervalRepresentation.lean
+@@ -6,14 +6,17 @@
+ exact point readout; the complement-derived interval is supplied by
+ `IntervalValuation.ofHeyting` in `HeytingBounds`.
+ -/
++module
+ 
+-import Mathlib.Order.Lattice
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Order.BoundedOrder.Basic
+-import Mathlib.Order.Heyting.Basic
+-import Mathlib.Order.Interval.Set.Basic
+-import Mathlib.Tactic
+-import KnuthSkilling.Core.HeytingValuation
++public import Mathlib.Order.Lattice
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Order.BoundedOrder.Basic
++public import Mathlib.Order.Heyting.Basic
++public import Mathlib.Order.Interval.Set.Basic
++public import Mathlib.Tactic
++public import KnuthSkilling.Core.HeytingValuation
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Heyting
+ 
+--- a/KnuthSkilling/Multiplicative/ScaledMultRep.lean
++++ b/KnuthSkilling/Multiplicative/ScaledMultRep.lean
+@@ -1,4 +1,6 @@
+-import KnuthSkilling.Multiplicative.Basic
++module
++
++public import KnuthSkilling.Multiplicative.Basic
+ 
+ /-!
+ # Scaled multiplication and its faithful observations
+@@ -8,6 +10,8 @@
+ interpretations of the same supplied operation; it does not identify all Cox
+ regraduations or replace their independent calibration premises.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Multiplicative
+ 
+--- a/KnuthSkilling/Information/Divergence.lean
++++ b/KnuthSkilling/Information/Divergence.lean
+@@ -1,12 +1,14 @@
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+-import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
+-import Mathlib.Topology.Algebra.Order.LiminfLimsup
+-import Mathlib.Analysis.Calculus.MeanValue
+-import Mathlib.Analysis.Complex.ExponentialBounds
+-import Mathlib.InformationTheory.KullbackLeibler.KLFun
+-import KnuthSkilling.Variational.Main
+-import InformationTheory.Basic
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
++public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
++public import Mathlib.Topology.Algebra.Order.LiminfLimsup
++public import Mathlib.Analysis.Calculus.MeanValue
++public import Mathlib.Analysis.Complex.ExponentialBounds
++public import Mathlib.InformationTheory.KullbackLeibler.KLFun
++public import KnuthSkilling.Variational.Main
++public import InformationTheory.Basic
+ 
+ /-!
+ # Variational divergence and its KL interpretation
+@@ -25,6 +27,8 @@
+ The asymmetric and triangle-failure examples distinguish divergence from a metric.
+ Reference: Knuth and Skilling, “Foundations of Inference” (2012), Sections 6 and 8.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Information.Divergence
+ 
+--- a/InformationTheory/ShannonEntropy/Equivalence.lean
++++ b/InformationTheory/ShannonEntropy/Equivalence.lean
+@@ -1,5 +1,7 @@
+-import InformationTheory.ShannonEntropy.Faddeev
+-import InformationTheory.ShannonEntropy.ShannonKhinchin
++module
++
++public import InformationTheory.ShannonEntropy.Faddeev
++public import InformationTheory.ShannonEntropy.ShannonKhinchin
+ 
+ /-!
+ # Entropy-preserving equivalence of axiom records
+@@ -11,6 +13,8 @@
+ new entropy function. Inhabitedness is a separate corollary; clause counts alone
+ do not establish independence or minimality of either axiom system.
+ -/
++
++@[expose] public section
+ namespace InformationTheory
+ 
+ def FaddeevEntropy.toShannonKhinchin (E : FaddeevEntropy) : ShannonKhinchinEntropy where
+--- a/KnuthSkilling/Additive/Axioms/AnomalousPairs.lean
++++ b/KnuthSkilling/Additive/Axioms/AnomalousPairs.lean
+@@ -1,4 +1,8 @@
+-import KnuthSkilling.Core.Algebra
++module
++
++public import KnuthSkilling.Core.Algebra
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Axioms.AnomalousPairs
+ 
+--- a/KnuthSkilling/Additive/Axioms/SandwichSeparation.lean
++++ b/KnuthSkilling/Additive/Axioms/SandwichSeparation.lean
+@@ -10,8 +10,11 @@
+ that arbitrary rearrangements already have equal values. Separation contradicts
+ the inequality that would follow from unequal orders of the two products.
+ -/
+-
+-import KnuthSkilling.Core.Algebra
++module
++
++public import KnuthSkilling.Core.Algebra
++
++@[expose] public section
+ 
+ namespace KnuthSkilling
+ 
+--- a/KnuthSkilling/Additive/Counterexamples/ProductFailsSeparation.lean
++++ b/KnuthSkilling/Additive/Counterexamples/ProductFailsSeparation.lean
+@@ -1,5 +1,9 @@
+-import Mathlib.Algebra.Order.Monoid.Prod
+-import KnuthSkilling.Core.Algebra
++module
++
++public import Mathlib.Algebra.Order.Monoid.Prod
++public import KnuthSkilling.Core.Algebra
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Counterexamples
+ 
+--- a/KnuthSkilling/Additive/Counterexamples/RankObstructionLinear.lean
++++ b/KnuthSkilling/Additive/Counterexamples/RankObstructionLinear.lean
+@@ -1,4 +1,8 @@
+-import KnuthSkilling.Core.Algebra
++module
++
++public import KnuthSkilling.Core.Algebra
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Counterexamples
+ 
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/GlobalizationInterface.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/GlobalizationInterface.lean
+@@ -1,4 +1,8 @@
+-import KnuthSkilling.Core.Algebra
++module
++
++public import KnuthSkilling.Core.Algebra
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive
+ 
+--- a/KnuthSkilling/Additive/Representation.lean
++++ b/KnuthSkilling/Additive/Representation.lean
+@@ -1,6 +1,10 @@
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Tactic
+-import KnuthSkilling.Core.Algebra
++module
++
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Tactic
++public import KnuthSkilling.Core.Algebra
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive
+ 
+--- a/KnuthSkilling/Core/HeytingBounds.lean
++++ b/KnuthSkilling/Core/HeytingBounds.lean
+@@ -5,14 +5,17 @@
+ an observed complement defect. Negation refines reflection of this interval;
+ exactness depends on whether the valuation distinguishes a from ¬¬a.
+ -/
+-
+-import Mathlib.Order.Lattice
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Order.BoundedOrder.Basic
+-import Mathlib.Order.Heyting.Basic
+-import Mathlib.Tactic
+-import KnuthSkilling.Core.HeytingIntervalRepresentation
+-import Mathlib.Algebra.Order.Group.Pointwise.Interval
++module
++
++public import Mathlib.Order.Lattice
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Order.BoundedOrder.Basic
++public import Mathlib.Order.Heyting.Basic
++public import Mathlib.Tactic
++public import KnuthSkilling.Core.HeytingIntervalRepresentation
++public import Mathlib.Algebra.Order.Group.Pointwise.Interval
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Heyting
+ 
+--- a/KnuthSkilling/Multiplicative/DistributiveTensor.lean
++++ b/KnuthSkilling/Multiplicative/DistributiveTensor.lean
+@@ -1,7 +1,9 @@
+-import Mathlib.Analysis.SpecialFunctions.Exp
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import KnuthSkilling.Multiplicative.Basic
+-import KnuthSkilling.Multiplicative.ScaledMultRep
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Exp
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import KnuthSkilling.Multiplicative.Basic
++public import KnuthSkilling.Multiplicative.ScaledMultRep
+ 
+ /-!
+ # Distributive tensors on positive reals
+@@ -12,6 +14,8 @@
+ is a sufficient input to its regularity interface, not a conclusion of Cox's
+ interval representation theorem.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Multiplicative
+ 
+--- a/KnuthSkilling/Multiplicative/Main.lean
++++ b/KnuthSkilling/Multiplicative/Main.lean
+@@ -1,7 +1,9 @@
+-import Mathlib.Analysis.SpecialFunctions.Exp
+-import KnuthSkilling.Multiplicative.FunctionalEquation
+-import KnuthSkilling.Multiplicative.Basic
+-import KnuthSkilling.Multiplicative.ScaledMultRep
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Exp
++public import KnuthSkilling.Multiplicative.FunctionalEquation
++public import KnuthSkilling.Multiplicative.Basic
++public import KnuthSkilling.Multiplicative.ScaledMultRep
+ 
+ /-!
+ # The global inverse-representation route to scaled multiplication
+@@ -11,6 +13,8 @@
+ then provides the normalization laws. The separate direct tensor proof has
+ weaker algebraic premises and supplies the same output interface.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Multiplicative
+ 
+--- a/KnuthSkilling/Information/DivergenceMathlib.lean
++++ b/KnuthSkilling/Information/DivergenceMathlib.lean
+@@ -1,10 +1,12 @@
+-import KnuthSkilling.Information.Divergence
+-import Mathlib.Data.ENNReal.BigOperators
+-import Mathlib.InformationTheory.KullbackLeibler.Basic
+-import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+-import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
+-import Mathlib.MeasureTheory.Measure.Dirac
+-import Mathlib.MeasureTheory.Measure.WithDensity
++module
++
++public import KnuthSkilling.Information.Divergence
++public import Mathlib.Data.ENNReal.BigOperators
++public import Mathlib.InformationTheory.KullbackLeibler.Basic
++public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
++public import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
++public import Mathlib.MeasureTheory.Measure.Dirac
++public import Mathlib.MeasureTheory.Measure.WithDensity
+ 
+ /-!
+ # Countable weights, discrete measures and extended KL
+@@ -15,6 +17,8 @@
+ The real-valued series instead needs support compatibility and summability.
+ The explicit discrete natural-number interpretation is a specialization.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Information.Divergence
+ open scoped BigOperators ENNReal NNReal
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/GrowthRateTheory.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/GrowthRateTheory.lean
+@@ -1,5 +1,9 @@
+-import KnuthSkilling.Core.Algebra
+-import KnuthSkilling.Additive.Axioms.SandwichSeparation
++module
++
++public import KnuthSkilling.Core.Algebra
++public import KnuthSkilling.Additive.Axioms.SandwichSeparation
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Proofs.GridInduction.Core
+ 
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/OneDimensional.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/OneDimensional.lean
+@@ -1,5 +1,9 @@
+-import KnuthSkilling.Core.Algebra
+-import KnuthSkilling.Additive.Axioms.SandwichSeparation
++module
++
++public import KnuthSkilling.Core.Algebra
++public import KnuthSkilling.Additive.Axioms.SandwichSeparation
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive
+ 
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/Prelude.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/Prelude.lean
+@@ -30,10 +30,13 @@
+                     ├─ Additive/Proofs/GridInduction/Globalization + Main (grid path)
+                     └─ _archive/Separation/Derivation (experimental track; not used by the main chain)
+ -/
+-
+-import KnuthSkilling.Core.Algebra
+-import KnuthSkilling.Additive.Axioms.SandwichSeparation
+-import Batteries.Data.Fin.Fold
++module
++
++public import KnuthSkilling.Core.Algebra
++public import KnuthSkilling.Additive.Axioms.SandwichSeparation
++public import Batteries.Data.Fin.Fold
++
++@[expose] public section
+ 
+ 
+ namespace KnuthSkilling.Additive
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/SeparationImpliesCommutative.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/SeparationImpliesCommutative.lean
+@@ -1,5 +1,9 @@
+-import KnuthSkilling.Core.Algebra
+-import KnuthSkilling.Additive.Axioms.SandwichSeparation
++module
++
++public import KnuthSkilling.Core.Algebra
++public import KnuthSkilling.Additive.Axioms.SandwichSeparation
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Proofs.GridInduction.Core
+ 
+--- a/KnuthSkilling/Additive/Counterexamples/RankObstruction.lean
++++ b/KnuthSkilling/Additive/Counterexamples/RankObstruction.lean
+@@ -1,4 +1,8 @@
+-import KnuthSkilling.Additive.Counterexamples.RankObstructionLinear
++module
++
++public import KnuthSkilling.Additive.Counterexamples.RankObstructionLinear
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Counterexamples
+ 
+--- a/KnuthSkilling/Additive/Proofs/OrderedSemigroupEmbedding/HolderEmbedding.lean
++++ b/KnuthSkilling/Additive/Proofs/OrderedSemigroupEmbedding/HolderEmbedding.lean
+@@ -20,15 +20,18 @@
+ - Alimov, N. G. (1950). "On ordered semigroups." Izv. Akad. Nauk SSSR Ser. Mat. 14, 569–576.
+ 
+ -/
+-
+-import KnuthSkilling.Additive.Axioms.AnomalousPairs
+-import KnuthSkilling.Additive.Representation
+-import KnuthSkilling.Additive.Proofs.GridInduction.GlobalizationInterface
++module
++
++public import KnuthSkilling.Additive.Axioms.AnomalousPairs
++public import KnuthSkilling.Additive.Representation
++public import KnuthSkilling.Additive.Proofs.GridInduction.GlobalizationInterface
+ -- Import Eric's OrderedSemigroups
+-import OrderedSemigroups.Holder
++public import OrderedSemigroups.Holder
+ -- Import for Multiplicative type tag lemmas
+-import Mathlib.Algebra.Group.TypeTags.Basic
+-import Mathlib.Algebra.Group.Subsemigroup.Defs
++public import Mathlib.Algebra.Group.TypeTags.Basic
++public import Mathlib.Algebra.Group.Subsemigroup.Defs
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Proofs.OrderedSemigroupEmbedding.HolderEmbedding
+ 
+--- a/KnuthSkilling/Bridges/Model.lean
++++ b/KnuthSkilling/Bridges/Model.lean
+@@ -1,7 +1,9 @@
+-import KnuthSkilling.Core.Basic
+-import KnuthSkilling.Additive.Representation
+-import KnuthSkilling.Probability.BooleanRepresentation
+-import Mathlib.Data.NNReal.Basic
++module
++
++public import KnuthSkilling.Core.Basic
++public import KnuthSkilling.Additive.Representation
++public import KnuthSkilling.Probability.BooleanRepresentation
++public import Mathlib.Data.NNReal.Basic
+ 
+ /-!
+ # Event models and their probability observations
+@@ -11,6 +13,8 @@
+ positive total weight. Calibration changes units without changing event answers.
+ Finite weighted events and the non-Boolean three-element chain are concrete models.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling
+ open KnuthSkillingMonoidBase
+--- a/KnuthSkilling/Core/Interfaces.lean
++++ b/KnuthSkilling/Core/Interfaces.lean
+@@ -1,7 +1,9 @@
+-import KnuthSkilling.Literature.FunctionalEquations
+-import KnuthSkilling.Additive.Representation
+-import KnuthSkilling.Multiplicative.FunctionalEquation
+-import KnuthSkilling.Multiplicative.StrictMonoSolution
++module
++
++public import KnuthSkilling.Literature.FunctionalEquations
++public import KnuthSkilling.Additive.Representation
++public import KnuthSkilling.Multiplicative.FunctionalEquation
++public import KnuthSkilling.Multiplicative.StrictMonoSolution
+ 
+ /-!
+ # Stable additive and multiplicative interfaces
+@@ -10,6 +12,8 @@
+ stronger: it supplies an inverse on every real. The Appendix B product equation,
+ strict monotonicity and positivity imply continuity and an exponential form.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling
+ 
+--- a/KnuthSkilling/Probability/Regraduation.lean
++++ b/KnuthSkilling/Probability/Regraduation.lean
+@@ -1,4 +1,6 @@
+-import KnuthSkilling.Additive.Representation
++module
++
++public import KnuthSkilling.Additive.Representation
+ 
+ /-!
+ # Regraduation, rational calibration and compatible probability scales
+@@ -8,6 +10,8 @@
+ linearizer on the whole unit interval. Multiplication together with ordinary
+ complement also fixes a normalized monotone probability scale uniquely.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Probability
+ 
+--- a/KnuthSkilling/Core/Hypercube.lean
++++ b/KnuthSkilling/Core/Hypercube.lean
+@@ -10,13 +10,17 @@
+ can also occur on a non-Boolean algebra when the valuation loses distinctions.
+ See `HeytingBounds` for the three-chain controls and interval interpretation.
+ -/
++module
+ 
+-import Mathlib.Order.Lattice
+-import Mathlib.Order.BoundedOrder.Basic
+-import Mathlib.Order.Heyting.Basic
+-import Mathlib.Tactic
+-import KnuthSkilling.Core.HeytingValuation
+-import KnuthSkilling.Core.HeytingBounds
++meta import KnuthSkilling.Core.ExposedRepr
++public import Mathlib.Order.Lattice
++public import Mathlib.Order.BoundedOrder.Basic
++public import Mathlib.Order.Heyting.Basic
++public import Mathlib.Tactic
++public import KnuthSkilling.Core.HeytingValuation
++public import KnuthSkilling.Core.HeytingBounds
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Hypercube
+ 
+@@ -27,20 +31,26 @@
+ inductive LogicAxis
+   | boolean
+   | heyting
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++
++derive_ks_exposed_repr _root_.KnuthSkilling.Hypercube.LogicAxis
+ 
+ /-- The representation axis: point-valued vs bounds/2D-valued.
+     Independent of the logic axis! -/
+ inductive RepresentationAxis
+   | point
+   | bounds
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++
++derive_ks_exposed_repr _root_.KnuthSkilling.Hypercube.RepresentationAxis
+ 
+ /-- A pair of structural labels, without a model interpretation. -/
+ structure HypercubeVertex where
+   logic : LogicAxis
+   representation : RepresentationAxis
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++
++derive_ks_exposed_repr _root_.KnuthSkilling.Hypercube.HypercubeVertex
+ 
+ /-- In Boolean algebras, the complement rule gives ν(a) + ν(¬a) = 1. -/
+ theorem boolean_complement_equality {α : Type*} [BooleanAlgebra α]
+--- a/KnuthSkilling/Multiplicative/Proofs/Direct/DirectProof.lean
++++ b/KnuthSkilling/Multiplicative/Proofs/Direct/DirectProof.lean
+@@ -1 +1,3 @@
+-import KnuthSkilling.Multiplicative.DistributiveTensor
++module
++
++public import KnuthSkilling.Multiplicative.DistributiveTensor
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/MultiGrid.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/MultiGrid.lean
+@@ -1,5 +1,9 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Prelude
+-import KnuthSkilling.Additive.Axioms.SandwichSeparation
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Prelude
++public import KnuthSkilling.Additive.Axioms.SandwichSeparation
++
++@[expose] public section
+ 
+ 
+ namespace KnuthSkilling.Additive
+--- a/KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean
++++ b/KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean
+@@ -13,17 +13,20 @@
+ `Θ_cuts_eq_div_of_representation` compares any supplied faithful additive map
+ with the independent cuts after calibrating at the same positive anchor.
+ -/
+-
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Algebra.Order.Archimedean.Real.Hom
+-import Mathlib.Data.Rat.Cast.Order
+-import Mathlib.Order.ConditionallyCompleteLattice.Basic
+-import Mathlib.Tactic
+-import KnuthSkilling.Core.Basic
+-import KnuthSkilling.Core.Algebra
+-import KnuthSkilling.Additive.Representation
+-import KnuthSkilling.Additive.Axioms.SandwichSeparation
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.SeparationImpliesCommutative
++module
++
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Algebra.Order.Archimedean.Real.Hom
++public import Mathlib.Data.Rat.Cast.Order
++public import Mathlib.Order.ConditionallyCompleteLattice.Basic
++public import Mathlib.Tactic
++public import KnuthSkilling.Core.Basic
++public import KnuthSkilling.Core.Algebra
++public import KnuthSkilling.Additive.Representation
++public import KnuthSkilling.Additive.Axioms.SandwichSeparation
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.SeparationImpliesCommutative
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Proofs.DirectCuts
+ 
+--- a/KnuthSkilling/Additive/Counterexamples/SemidirectNoSeparation.lean
++++ b/KnuthSkilling/Additive/Counterexamples/SemidirectNoSeparation.lean
+@@ -1,5 +1,9 @@
+-import Mathlib.Order.WithBot
+-import KnuthSkilling.Additive.Counterexamples.RankObstruction
++module
++
++public import Mathlib.Order.WithBot
++public import KnuthSkilling.Additive.Counterexamples.RankObstruction
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Counterexamples
+ 
+--- a/KnuthSkilling/Additive/Axioms.lean
++++ b/KnuthSkilling/Additive/Axioms.lean
+@@ -17,7 +17,8 @@
+   earlier partial Alimov embedding attempt (superseded by HolderEmbedding.lean which uses Eric Luap's
+   proven theorems).
+ -/
++module
+ 
+-import KnuthSkilling.Additive.Axioms.SandwichSeparation
+-import KnuthSkilling.Additive.Axioms.AnomalousPairs
+-import KnuthSkilling.Additive.Proofs.OrderedSemigroupEmbedding.HolderEmbedding
++public import KnuthSkilling.Additive.Axioms.SandwichSeparation
++public import KnuthSkilling.Additive.Axioms.AnomalousPairs
++public import KnuthSkilling.Additive.Proofs.OrderedSemigroupEmbedding.HolderEmbedding
+--- a/KnuthSkilling/Additive/Proofs/OrderedSemigroupEmbedding/Main.lean
++++ b/KnuthSkilling/Additive/Proofs/OrderedSemigroupEmbedding/Main.lean
+@@ -1,4 +1,6 @@
+-import KnuthSkilling.Additive.Proofs.OrderedSemigroupEmbedding.HolderEmbedding
++module
++
++public import KnuthSkilling.Additive.Proofs.OrderedSemigroupEmbedding.HolderEmbedding
+ 
+ /-!
+ # Appendix A (Hölder Path): Entry Point
+--- a/KnuthSkilling/Core/ScaleCompleteness.lean
++++ b/KnuthSkilling/Core/ScaleCompleteness.lean
+@@ -8,16 +8,19 @@
+ The normalized scale then sends disjoint countable joins to convergent sums.
+ These hypotheses do not assert normalization at the top event.
+ -/
+-
+-import Mathlib.Order.Lattice
+-import Mathlib.Order.ConditionallyCompleteLattice.Basic
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Topology.Instances.Real.Lemmas
+-import Mathlib.Topology.Algebra.InfiniteSum.Real
+-import Mathlib.Tactic
+-import KnuthSkilling.Core.Basic
+-import KnuthSkilling.Bridges.Model
+-import KnuthSkilling.Additive.Representation
++module
++
++public import Mathlib.Order.Lattice
++public import Mathlib.Order.ConditionallyCompleteLattice.Basic
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Topology.Instances.Real.Lemmas
++public import Mathlib.Topology.Algebra.InfiniteSum.Real
++public import Mathlib.Tactic
++public import KnuthSkilling.Core.Basic
++public import KnuthSkilling.Bridges.Model
++public import KnuthSkilling.Additive.Representation
++
++@[expose] public section
+ 
+ namespace KnuthSkilling
+ 
+--- a/KnuthSkilling/Multiplicative.lean
++++ b/KnuthSkilling/Multiplicative.lean
+@@ -1,9 +1,11 @@
+-import KnuthSkilling.Multiplicative.FunctionalEquation
+-import KnuthSkilling.Multiplicative.DirectProduct
+-import KnuthSkilling.Multiplicative.ScaledMultRep
+-import KnuthSkilling.Multiplicative.Main
+-import KnuthSkilling.Multiplicative.Proofs.Direct.DirectProof
+-import KnuthSkilling.Multiplicative.StrictMonoSolution
++module
++
++public import KnuthSkilling.Multiplicative.FunctionalEquation
++public import KnuthSkilling.Multiplicative.DirectProduct
++public import KnuthSkilling.Multiplicative.ScaledMultRep
++public import KnuthSkilling.Multiplicative.Main
++public import KnuthSkilling.Multiplicative.Proofs.Direct.DirectProof
++public import KnuthSkilling.Multiplicative.StrictMonoSolution
+ 
+ /-!
+ # Product-equation and distributive-tensor routes
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/Construction.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/Construction.lean
+@@ -1,5 +1,7 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.MultiGrid
+-import KnuthSkilling.Additive.Representation
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.MultiGrid
++public import KnuthSkilling.Additive.Representation
+ 
+ /-!
+ # Extending a finite atom grid
+@@ -14,6 +16,8 @@
+ `DeltaSpec_unique` proves that this coefficient is determined by those comparisons.
+ Strict base admissibility, used in `ThetaPrime`, remains a separate premise.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive
+ 
+--- a/KnuthSkilling/Additive/Proofs/DirectCuts/Main.lean
++++ b/KnuthSkilling/Additive/Proofs/DirectCuts/Main.lean
+@@ -1,5 +1,9 @@
+-import KnuthSkilling.Core.Algebra
+-import KnuthSkilling.Additive.Proofs.DirectCuts.DirectCuts
++module
++
++public import KnuthSkilling.Core.Algebra
++public import KnuthSkilling.Additive.Proofs.DirectCuts.DirectCuts
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Proofs.DirectCuts
+ 
+--- a/KnuthSkilling/Probability/ConditionalProbability/Basic.lean
++++ b/KnuthSkilling/Probability/ConditionalProbability/Basic.lean
+@@ -1,13 +1,15 @@
+-import Mathlib.Order.BoundedOrder.Basic
+-import Mathlib.Order.BooleanAlgebra.Basic
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Topology.Order.Basic
+-import Mathlib.MeasureTheory.Measure.MeasureSpace
+-import Mathlib.MeasureTheory.MeasurableSpace.Basic
+-import Mathlib.Data.ENNReal.Basic
+-import KnuthSkilling.Core.Basic
+-import KnuthSkilling.Probability.BooleanRepresentation
+-import KnuthSkilling.Multiplicative
++module
++
++public import Mathlib.Order.BoundedOrder.Basic
++public import Mathlib.Order.BooleanAlgebra.Basic
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Topology.Order.Basic
++public import Mathlib.MeasureTheory.Measure.MeasureSpace
++public import Mathlib.MeasureTheory.MeasurableSpace.Basic
++public import Mathlib.Data.ENNReal.Basic
++public import KnuthSkilling.Core.Basic
++public import KnuthSkilling.Probability.BooleanRepresentation
++public import KnuthSkilling.Multiplicative
+ 
+ /-!
+ # Conditional event observations and ordered chaining
+@@ -26,6 +28,8 @@
+ valuation-based interface; these bivaluation statements have their own premises.
+ Reference: Knuth and Skilling, “Foundations of Inference” (2012), Section 7.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Probability.ConditionalProbability
+ 
+--- a/KnuthSkilling/Probability/ProbabilityDerivation.lean
++++ b/KnuthSkilling/Probability/ProbabilityDerivation.lean
+@@ -9,11 +9,14 @@
+ - WeakRegraduation and Regraduation structures
+ - Probability rules (sum rule, product rule, Bayes' theorem, complement rule)
+ -/
+-
+-import KnuthSkilling.Probability.Regraduation
+-import KnuthSkilling.Probability.BooleanRepresentation
+-import KnuthSkilling.Multiplicative
+-import KnuthSkilling.Multiplicative.DirectProduct
++module
++
++public import KnuthSkilling.Probability.Regraduation
++public import KnuthSkilling.Probability.BooleanRepresentation
++public import KnuthSkilling.Multiplicative
++public import KnuthSkilling.Multiplicative.DirectProduct
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Probability
+ 
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/DeltaShift.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/DeltaShift.lean
+@@ -1,4 +1,8 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.Construction
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.Construction
++
++@[expose] public section
+ 
+ 
+ namespace KnuthSkilling.Additive
+--- a/KnuthSkilling/Additive/Main.lean
++++ b/KnuthSkilling/Additive/Main.lean
+@@ -1,7 +1,9 @@
+-import KnuthSkilling.Core.Algebra
+-import KnuthSkilling.Additive.Representation
+-import KnuthSkilling.Additive.Proofs.DirectCuts.Main
+-import KnuthSkilling.Additive.Proofs.OrderedSemigroupEmbedding.Main
++module
++
++public import KnuthSkilling.Core.Algebra
++public import KnuthSkilling.Additive.Representation
++public import KnuthSkilling.Additive.Proofs.DirectCuts.Main
++public import KnuthSkilling.Additive.Proofs.OrderedSemigroupEmbedding.Main
+ 
+ /-!
+ This module is the public entry point for the Knuth–Skilling (Appendix A) *representation theorem*.
+@@ -31,6 +33,8 @@
+ For the full "three-path" comparison (including the grid/induction instance), import:
+ `KnuthSkilling.Additive.Proofs.GridInduction.Comparison`.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive
+ 
+--- a/KnuthSkilling/Information/InformationEntropy.lean
++++ b/KnuthSkilling/Information/InformationEntropy.lean
+@@ -1,12 +1,14 @@
+-import KnuthSkilling.Variational.Main
+-import KnuthSkilling.Information.Divergence
+-import KnuthSkilling.Probability.ConditionalProbability.Basic
+-import ProbabilityTheory.Foundations.Distributions.ProbDist
+-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+-import Mathlib.Algebra.BigOperators.Ring.Finset
+-import Mathlib.Data.ENNReal.Basic
+-import Mathlib.Topology.MetricSpace.Basic
++module
++
++public import KnuthSkilling.Variational.Main
++public import KnuthSkilling.Information.Divergence
++public import KnuthSkilling.Probability.ConditionalProbability.Basic
++public import ProbabilityTheory.Foundations.Distributions.ProbDist
++public import Mathlib.Analysis.SpecialFunctions.Log.Basic
++public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
++public import Mathlib.Algebra.BigOperators.Ring.Finset
++public import Mathlib.Data.ENNReal.Basic
++public import Mathlib.Topology.MetricSpace.Basic
+ 
+ /-!
+ # Variational entropy, finite distributions and information
+@@ -22,6 +24,8 @@
+ uniform and certain distributions connect these independently defined formulas.
+ Reference: Knuth and Skilling, “Foundations of Inference” (2012), Section 8.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Information.InformationEntropy
+ 
+--- a/KnuthSkilling/Probability/ConditionalProbability.lean
++++ b/KnuthSkilling/Probability/ConditionalProbability.lean
+@@ -1,4 +1,6 @@
+-import KnuthSkilling.Probability.ConditionalProbability.Basic
++module
++
++public import KnuthSkilling.Probability.ConditionalProbability.Basic
+ 
+ /-!
+ # K&S Section 7: Conditional Probability Module
+--- a/KnuthSkilling/Probability/Independence.lean
++++ b/KnuthSkilling/Probability/Independence.lean
+@@ -8,8 +8,11 @@
+ - ks_implies_kolmogorov
+ - Inclusion-exclusion for two events
+ -/
+-
+-import KnuthSkilling.Probability.ProbabilityDerivation
++module
++
++public import KnuthSkilling.Probability.ProbabilityDerivation
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Probability
+ 
+--- a/KnuthSkilling/Probability/ProbabilityCalculus.lean
++++ b/KnuthSkilling/Probability/ProbabilityCalculus.lean
+@@ -1,5 +1,7 @@
+-import KnuthSkilling.Core.Basic
+-import KnuthSkilling.Probability.ProbabilityDerivation
++module
++
++public import KnuthSkilling.Core.Basic
++public import KnuthSkilling.Probability.ProbabilityDerivation
+ 
+ /-!
+ # Probability Calculus: Common Interface for End-Results
+@@ -34,6 +36,8 @@
+ #check KnuthSkilling.Probability.ProbabilityCalculus.bayesTheorem
+ ```
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Probability.ProbabilityCalculus
+ 
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/ThetaPrime.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/ThetaPrime.lean
+@@ -1,4 +1,8 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.DeltaShift
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.DeltaShift
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive
+ 
+--- a/KnuthSkilling/Additive/Axioms/OpIsAddition.lean
++++ b/KnuthSkilling/Additive/Axioms/OpIsAddition.lean
+@@ -10,9 +10,12 @@
+ These algebraic laws support probability interpretations through separate event
+ and conditioning semantics.
+ -/
++module
+ 
+-import KnuthSkilling.Additive.Main
+-import KnuthSkilling.Additive.Axioms.SandwichSeparation
++public import KnuthSkilling.Additive.Main
++public import KnuthSkilling.Additive.Axioms.SandwichSeparation
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive.Axioms.OpIsAddition
+ 
+--- a/KnuthSkilling/Core.lean
++++ b/KnuthSkilling/Core.lean
+@@ -7,16 +7,18 @@
+ -/
+ 
+ -- Foundation layer
+-import KnuthSkilling.Core.Basic
+-import KnuthSkilling.Core.Algebra
+-import KnuthSkilling.Core.Interfaces
++module
++
++public import KnuthSkilling.Core.Basic
++public import KnuthSkilling.Core.Algebra
++public import KnuthSkilling.Core.Interfaces
+ 
+ -- Separation machinery (Alimov/Hölder path)
+-import KnuthSkilling.Additive.Axioms
++public import KnuthSkilling.Additive.Axioms
+ 
+ -- Main representation theorems
+-import KnuthSkilling.Additive.Main
+-import KnuthSkilling.Multiplicative
++public import KnuthSkilling.Additive.Main
++public import KnuthSkilling.Multiplicative
+ 
+ -- Variational theorem (functional equation → log form)
+-import KnuthSkilling.Variational.Main
++public import KnuthSkilling.Variational.Main
+--- a/KnuthSkilling/Core/SymmetricalFoundation.lean
++++ b/KnuthSkilling/Core/SymmetricalFoundation.lean
+@@ -13,12 +13,16 @@
+ 
+ Reference: Skilling and Knuth (2018), Annalen der Physik, 1800057.
+ -/
+-
+-import KnuthSkilling.Additive.Main
+-import Algebra.TwoDimClassification
+-import Mathlib.Analysis.Complex.Norm
+-import Mathlib.Analysis.Complex.Trigonometric
+-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
++module
++
++meta import KnuthSkilling.Core.ExposedRepr
++public import KnuthSkilling.Additive.Main
++public import Algebra.TwoDimClassification
++public import Mathlib.Analysis.Complex.Norm
++public import Mathlib.Analysis.Complex.Trigonometric
++public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.SymmetricalFoundation
+ 
+@@ -76,7 +80,9 @@
+   | complex
+   | dual
+   | split
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++
++derive_ks_exposed_repr _root_.KnuthSkilling.SymmetricalFoundation.PairProduct
+ 
+ /-- The general bilinear product with discriminant μ.
+ Setting μ = -1, 0, +1 gives the three cases. -/
+--- a/KnuthSkilling/Information/Entropy.lean
++++ b/KnuthSkilling/Information/Entropy.lean
+@@ -1,4 +1,6 @@
+-import KnuthSkilling.Information.InformationEntropy
++module
++
++public import KnuthSkilling.Information.InformationEntropy
+ 
+ /-!
+ # Entropy (K&S Section 8)
+--- a/KnuthSkilling/Information/InformationEntropyMathlib.lean
++++ b/KnuthSkilling/Information/InformationEntropyMathlib.lean
+@@ -1,5 +1,7 @@
+-import KnuthSkilling.Information.InformationEntropy
+-import KnuthSkilling.Information.DivergenceMathlib
++module
++
++public import KnuthSkilling.Information.InformationEntropy
++public import KnuthSkilling.Information.DivergenceMathlib
+ 
+ /-!
+ # Finite probability distributions as discrete measures
+@@ -9,6 +11,8 @@
+ handles supported and singular pairs. Real KL identities retain their support
+ premises, while the extended identity is unconditional.
+ -/
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Information.InformationEntropy
+ open scoped BigOperators ENNReal
+--- a/ProbabilityTheory/Cox/ProbabilityCalculusBridge.lean
++++ b/ProbabilityTheory/Cox/ProbabilityCalculusBridge.lean
+@@ -1,5 +1,7 @@
+-import ProbabilityTheory.Cox.ProductRuleDerivation
+-import KnuthSkilling.Probability.ProbabilityCalculus
++module
++
++public import ProbabilityTheory.Cox.ProductRuleDerivation
++public import KnuthSkilling.Probability.ProbabilityCalculus
+ 
+ /-!
+ # Product and complement conclusions on their declared domains
+@@ -7,6 +9,8 @@
+ The two connectors consume separate axiom packages. They neither identify the
+ two regraduations nor construct an event-level probability model.
+ -/
++
++@[expose] public section
+ 
+ namespace ProbabilityTheory.Cox
+ 
+--- a/ProbabilityTheory/Cox/ProbabilityCalculusIntegration.lean
++++ b/ProbabilityTheory/Cox/ProbabilityCalculusIntegration.lean
+@@ -1,4 +1,6 @@
+-import KnuthSkilling.Probability.ProbabilityCalculus
++module
++
++public import KnuthSkilling.Probability.ProbabilityCalculus
+ 
+ /-!
+ # Finite additivity of a supplied regraded event model
+@@ -8,6 +10,8 @@
+ interface. No construction of this model from an arbitrary scalar generator is
+ asserted here.
+ -/
++
++@[expose] public section
+ 
+ namespace ProbabilityTheory.Cox
+ 
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/Goertzel.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/Goertzel.lean
+@@ -1,5 +1,9 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.ThetaPrime
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.SeparationImpliesCommutative
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.ThetaPrime
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.SeparationImpliesCommutative
++
++@[expose] public section
+ 
+ 
+ namespace KnuthSkilling.Additive
+--- a/KnuthSkilling/Information/EntropyMathlib.lean
++++ b/KnuthSkilling/Information/EntropyMathlib.lean
+@@ -1,4 +1,6 @@
+-import KnuthSkilling.Information.InformationEntropyMathlib
++module
++
++public import KnuthSkilling.Information.InformationEntropyMathlib
+ 
+ /-!
+ # Entropy ↔ Mathlib bridge
+--- a/ProbabilityTheory/Cox.lean
++++ b/ProbabilityTheory/Cox.lean
+@@ -1,8 +1,10 @@
+-import ProbabilityTheory.Cox.Basic
+-import ProbabilityTheory.Cox.Derivation
+-import ProbabilityTheory.Cox.ProductRuleDerivation
+-import ProbabilityTheory.Cox.ProbabilityCalculusBridge
+-import ProbabilityTheory.Cox.ProbabilityCalculusIntegration
++module
++
++public import ProbabilityTheory.Cox.Basic
++public import ProbabilityTheory.Cox.Derivation
++public import ProbabilityTheory.Cox.ProductRuleDerivation
++public import ProbabilityTheory.Cox.ProbabilityCalculusBridge
++public import ProbabilityTheory.Cox.ProbabilityCalculusIntegration
+ 
+ /-!
+ # Cox's Theorem: Probability from Plausibility
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/KSSeparationBridge.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction/KSSeparationBridge.lean
+@@ -1,5 +1,9 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.Goertzel
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.SeparationImpliesCommutative
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.Goertzel
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.SeparationImpliesCommutative
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive
+ 
+--- a/KnuthSkilling/Information/Main.lean
++++ b/KnuthSkilling/Information/Main.lean
+@@ -1,7 +1,9 @@
+-import KnuthSkilling.Information.Divergence
+-import KnuthSkilling.Information.DivergenceMathlib
+-import KnuthSkilling.Information.Entropy
+-import KnuthSkilling.Information.EntropyMathlib
++module
++
++public import KnuthSkilling.Information.Divergence
++public import KnuthSkilling.Information.DivergenceMathlib
++public import KnuthSkilling.Information.Entropy
++public import KnuthSkilling.Information.EntropyMathlib
+ 
+ /-!
+ # Knuth-Skilling: Information Layer (Sections 6 and 8)
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/Induction.lean
+@@ -1,8 +1,10 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.Construction
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.DeltaShift
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.ThetaPrime
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.Goertzel
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.KSSeparationBridge
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.Construction
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.DeltaShift
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.ThetaPrime
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.Goertzel
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction.KSSeparationBridge
+ 
+ /-!
+ Dependency-ordered import bundle for the Phase 3 induction/extension machinery.
+--- a/KnuthSkilling/FoundationsOfInference.lean
++++ b/KnuthSkilling/FoundationsOfInference.lean
+@@ -1,11 +1,13 @@
+-import KnuthSkilling.Core
+-import KnuthSkilling.Core.ScaleCompleteness
+-import KnuthSkilling.Additive.Main
+-import KnuthSkilling.Multiplicative.Main
+-import KnuthSkilling.Variational.Main
+-import KnuthSkilling.Probability.ProbabilityDerivation
+-import KnuthSkilling.Probability.ProbabilityCalculus
+-import KnuthSkilling.Information.Main
++module
++
++public import KnuthSkilling.Core
++public import KnuthSkilling.Core.ScaleCompleteness
++public import KnuthSkilling.Additive.Main
++public import KnuthSkilling.Multiplicative.Main
++public import KnuthSkilling.Variational.Main
++public import KnuthSkilling.Probability.ProbabilityDerivation
++public import KnuthSkilling.Probability.ProbabilityCalculus
++public import KnuthSkilling.Information.Main
+ 
+ /-!
+ # Foundations of Inference
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core/All.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core/All.lean
+@@ -1,9 +1,11 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Prelude
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.MultiGrid
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.OneDimensional
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.GrowthRateTheory
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.SeparationImpliesCommutative
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Prelude
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.MultiGrid
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.Induction
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.OneDimensional
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.GrowthRateTheory
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.SeparationImpliesCommutative
+ 
+ /-!
+ Dependency-ordered import bundle for the full Appendix A core development.
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Core.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Core.lean
+@@ -1,4 +1,6 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core.All
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core.All
+ 
+ /-!
+ This module is a thin import shim that aggregates the full core development.
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Globalization.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Globalization.lean
+@@ -1,5 +1,9 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.GlobalizationInterface
+-import KnuthSkilling.Additive.Proofs.GridInduction.Core
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.GlobalizationInterface
++public import KnuthSkilling.Additive.Proofs.GridInduction.Core
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive
+ 
+--- a/KnuthSkilling/Additive/Proofs/GridInduction/Main.lean
++++ b/KnuthSkilling/Additive/Proofs/GridInduction/Main.lean
+@@ -1,5 +1,9 @@
+-import KnuthSkilling.Additive.Proofs.GridInduction.Globalization
+-import KnuthSkilling.Additive.Representation
++module
++
++public import KnuthSkilling.Additive.Proofs.GridInduction.Globalization
++public import KnuthSkilling.Additive.Representation
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Additive
+ 
+--- a/KnuthSkilling/Api.lean
++++ b/KnuthSkilling/Api.lean
+@@ -19,22 +19,26 @@
+ -/
+ 
+ -- Information theory (Shannon entropy axiomatics).
+-import InformationTheory.ShannonEntropy.Equivalence
++module
++
++public import InformationTheory.ShannonEntropy.Equivalence
+ 
+ -- Additive representation theorem + interfaces.
+-import KnuthSkilling.Additive.Main
+-import KnuthSkilling.Additive.Representation
++public import KnuthSkilling.Additive.Main
++public import KnuthSkilling.Additive.Representation
+ 
+ -- Multiplicative / Appendix B.
+-import KnuthSkilling.Multiplicative.Main
++public import KnuthSkilling.Multiplicative.Main
+ 
+ -- Probability derivation (representation theorem packaging).
+-import KnuthSkilling.Probability.ProbabilityDerivation
++public import KnuthSkilling.Probability.ProbabilityDerivation
+ 
+ -- The three additive-representation routes.
+-import KnuthSkilling.Additive.Proofs.OrderedSemigroupEmbedding.HolderEmbedding
+-import KnuthSkilling.Additive.Proofs.DirectCuts.Main
+-import KnuthSkilling.Additive.Proofs.GridInduction.Globalization
++public import KnuthSkilling.Additive.Proofs.OrderedSemigroupEmbedding.HolderEmbedding
++public import KnuthSkilling.Additive.Proofs.DirectCuts.Main
++public import KnuthSkilling.Additive.Proofs.GridInduction.Globalization
++
++@[expose] public section
+ 
+ namespace KnuthSkilling.Api
+ 
+--- a/KnuthSkilling/Overview.lean
++++ b/KnuthSkilling/Overview.lean
+@@ -52,10 +52,11 @@
+ The default entry point imports the core and interpretation layers below.
+ Shore--Johnson and the counterexample aggregate remain explicit imports.
+ -/
++module
+ 
+-import KnuthSkilling.Api
+-import KnuthSkilling.FoundationsOfInference
+-import KnuthSkilling.Bridges.GoertzelGroupFix
+-import KnuthSkilling.Probability.Independence
+-import KnuthSkilling.Probability.ConditionalProbability
+-import KnuthSkilling.Core.SymmetricalFoundation
++public import KnuthSkilling.Api
++public import KnuthSkilling.FoundationsOfInference
++public import KnuthSkilling.Bridges.GoertzelGroupFix
++public import KnuthSkilling.Probability.Independence
++public import KnuthSkilling.Probability.ConditionalProbability
++public import KnuthSkilling.Core.SymmetricalFoundation

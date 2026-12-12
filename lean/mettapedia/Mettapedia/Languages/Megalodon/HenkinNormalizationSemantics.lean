@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Megalodon.HenkinErasureInversion
-import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
-import Mettapedia.Languages.Megalodon.HenkinTermStrengthening
-import Mettapedia.Languages.Megalodon.HenkinDeltaSemantics
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinErasureInversion
+public import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
+public import Mettapedia.Languages.Megalodon.HenkinTermStrengthening
+public import Mettapedia.Languages.Megalodon.HenkinDeltaSemantics
+
+@[expose] public section
 
 /-!
 # Henkin semantics of native beta/eta normalization
@@ -254,3 +258,5 @@ theorem denote_nativeNormalize (checked : CheckedPlainDefinitions environment)
 #print axioms denote_nativeNormalize
 
 end Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalFrameTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NormalFrameTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerSyntax
 
 /-!
 # A pending frame can be removed from a move of a running arrow branch
@@ -10,6 +12,9 @@ A finished inner value is the boundary. Its appended frame may consume that
 value, although the inner branch itself has no move. This module proves the
 one-move law and that boundary, not an unrestricted inverse for whole runs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

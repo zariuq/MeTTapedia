@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.SharedPortEvaluation
-import Mettapedia.GSLT.Compilation.EvaluationPreparedMust
-import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
-import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
+module
+
+public import Mettapedia.GSLT.Compilation.SharedPortEvaluation
+public import Mettapedia.GSLT.Compilation.EvaluationPreparedMust
+public import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
 
 /-! # The public evaluator and a root of a persistent metagraph
 
@@ -10,6 +12,9 @@ realization. Every resulting root value reads back to a source term.
 Independent firings at other roots can be freely interleaved when only
 finite reach of the selected value is observed. Universal progress is
 compared at the scheduler that selects this root. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

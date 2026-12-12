@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86MemoryView
-import Mettapedia.Machines.TIsa.MemoryInstructions
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryView
+public import Mettapedia.Machines.TIsa.MemoryInstructions
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Inverting actual word and source-memory readbacks
@@ -14,6 +16,9 @@ update from a genuine resource firing, without an expected-value premise.
 These are representation and source-guard laws. Instruction execution,
 alignment, native admission and whole-program hosting remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

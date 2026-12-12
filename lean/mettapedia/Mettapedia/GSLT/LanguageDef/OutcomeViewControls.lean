@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.AuthorityOutcomeViews
-import Mettapedia.GSLT.LanguageDef.EvidenceConditionedBranching
+module
+
+public import Mettapedia.TypeTheory.AuthorityOutcomeViews
+public import Mettapedia.GSLT.LanguageDef.EvidenceConditionedBranching
 
 /-!
 # Consumer views of actual finite SAT attempts
@@ -17,6 +19,9 @@ sampler; it adds no checker, branch evaluator, global search, or storage policy.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKOutcomeViewControls`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKOutcomeViewControls`; it is now `Mettapedia.GSLT.LanguageDef.OutcomeViewControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

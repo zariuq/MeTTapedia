@@ -1,4 +1,10 @@
-import Mettapedia.Machines.Cursor.ProofChecking
+module
+
+public import Mettapedia.Machines.Cursor.ProofChecking
+import all Mettapedia.Machines.Cursor.ProofChecking
+import all Mettapedia.Machines.OutcomeRunner
+
+@[expose] public section
 
 /-!
 # Checked proof execution as a retained service
@@ -393,14 +399,14 @@ theorem check_only_deliveries_valid (interface : RuleWitness.{0, 0} rules)
 
 namespace Controls
 
-private inductive Rule where
+inductive Rule where
   | seed
   | pair
 
-private def controlRules (premises : List Nat) (conclusion : Nat) : Prop :=
+def controlRules (premises : List Nat) (conclusion : Nat) : Prop :=
   (premises = [] ∧ conclusion = 7) ∨ (premises = [7, 7] ∧ conclusion = 8)
 
-private def interface : RuleWitness controlRules where
+def interface : RuleWitness controlRules where
   W := Rule
   isInstance
     | .seed, premises, conclusion => decide (premises = [] ∧ conclusion = 7)
@@ -414,7 +420,7 @@ private def interface : RuleWitness controlRules where
     · exact ⟨.seed, decide_eq_true seed⟩
     · exact ⟨.pair, decide_eq_true pair⟩
 
-private def store : Store Nat interface.W String where
+def store : Store Nat interface.W String where
   revision := 41
   read source :=
     if source = 0 then some ⟨7, .seed, [], "seed"⟩ else
@@ -422,24 +428,24 @@ private def store : Store Nat interface.W String where
     if source = 2 then some ⟨9, .seed, [], "invalid-unused-row"⟩ else
     if source = 3 then some ⟨7, .seed, [], "second-seed"⟩ else none
 
-private def initial : CheckedCursor interface store := CheckedCursor.begin interface store
+def initial : CheckedCursor interface store := CheckedCursor.begin interface store
 
-private def request (ticket : Nat) (schedule : List NodeId) : Request interface store :=
+def request (ticket : Nat) (schedule : List NodeId) : Request interface store :=
   ⟨ticket, initial, schedule⟩
 
-private def readDelivered (delivery : Delivery interface store) :
+def readDelivered (delivery : Delivery interface store) :
     Nat × Bool × List NodeId × Nat × Option Nat :=
   (delivery.request.ticket, delivery.report.accepted, delivery.report.work.pending,
     delivery.report.work.accepted,
     (delivery.report.work.cursor.root 1).map CheckedJudgment.judgment)
 
-private def readFinished :
+def readFinished :
     Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome (State interface store) (List (Delivery interface store)) Empty →
       Option (List (Nat × Bool × List NodeId × Nat × Option Nat))
   | .finished delivered => some (delivered.map readDelivered)
   | _ => none
 
-private def readPaused :
+def readPaused :
     Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome (State interface store) (List (Delivery interface store)) Empty →
       Option (Nat × List NodeId × Nat × Nat × List Nat × Option Nat)
   | .exhausted (.handling active (.waiting saved later _) work) =>
@@ -466,7 +472,7 @@ theorem identical_requests_remain_two_deliveries :
       some [(11, true, [], 2, some 8), (11, true, [], 2, some 8)] := by
   rfl
 
-private def boundaryEvent : Event interface store → Option (Nat × Option Bool)
+def boundaryEvent : Event interface store → Option (Nat × Option Bool)
   | .called ticket => some (ticket, none)
   | .returned accepted => some (0, some accepted)
   | _ => none
@@ -501,14 +507,14 @@ theorem duplicate_schedule_address_is_not_a_second_valid_row :
       some [(11, false, [0], 1, none)] := by
   rfl
 
-private def deduplicatedStore : Store Nat interface.W String :=
+def deduplicatedStore : Store Nat interface.W String :=
   { store with read := fun source =>
     if source = 1 then some ⟨8, .pair, [0], "paired"⟩ else store.read source }
 
-private def invalidRequest : Request interface deduplicatedStore :=
+noncomputable def invalidRequest : Request interface deduplicatedStore :=
   ⟨11, CheckedCursor.begin interface deduplicatedStore, [0, 1]⟩
 
-private def refusalView :
+def refusalView :
     Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome (State interface deduplicatedStore) (List (Delivery interface deduplicatedStore)) Empty →
       Option (List (Bool × List NodeId × Nat))
   | .finished delivered => some (delivered.map fun item =>
@@ -520,7 +526,7 @@ theorem deleting_a_repeated_premise_changes_acceptance :
       (begin [invalidRequest])) = some [(false, [1], 1)] := by
   rfl
 
-private def cacheView :
+def cacheView :
     Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome (State interface store) (List (Delivery interface store)) Empty → Option (List (List Nat))
   | .finished delivered => some (delivered.map fun item => item.report.work.cursor.state.cache.toList)
   | _ => none
@@ -563,7 +569,7 @@ theorem cancelled_reply_does_not_create_a_delivery :
     (callback interface store).resume (.ready [] []) .cancelled = .invalidReply := by
   rfl
 
-private def producedReport : Option (ProofChecking.Report interface store) :=
+def producedReport : Option (ProofChecking.Report interface store) :=
   match OutcomeRunner.run (ProofChecking.machine interface store) 4 (load (request 11 [0, 1])) with
   | .finished report => some report
   | _ => none
@@ -577,3 +583,5 @@ theorem unsolicited_checked_report_does_not_create_a_delivery :
 end Controls
 
 end Mettapedia.Machines.Cursor.ProofCheckingService
+
+end

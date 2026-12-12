@@ -1,9 +1,11 @@
-import Mettapedia.UniversalAI.GodelMachine.Basic
-import Mettapedia.UniversalAI.GodelMachine.FoundationBridge
-import Mettapedia.UniversalAI.GodelMachine.ProofSystem
-import Mettapedia.UniversalAI.GodelMachine.SelfImprovement
-import Mettapedia.UniversalAI.GodelMachine.SolomonoffBridge
-import Mettapedia.UniversalAI.GodelMachine.PLNSpecialCase
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.Basic
+public import Mettapedia.UniversalAI.GodelMachine.FoundationBridge
+public import Mettapedia.UniversalAI.GodelMachine.ProofSystem
+public import Mettapedia.UniversalAI.GodelMachine.SelfImprovement
+public import Mettapedia.UniversalAI.GodelMachine.SolomonoffBridge
+public import Mettapedia.UniversalAI.GodelMachine.PLNSpecialCase
 -- NOTE: The external `Foundation` package is wired in via `lakefile.toml`. The bridge module
 -- above keeps GödelMachine changes minimal while ensuring the dependency stays buildable.
 
@@ -101,6 +103,9 @@ This MVP core builds on:
 - Wan & Mei (2025). "LLMs as Computable Approximations to Solomonoff Induction"
 
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.Main
 

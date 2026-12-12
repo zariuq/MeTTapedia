@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+module
+
+public import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
 
 /-!
 # Prefix-sharing compilation for match-decision observations
@@ -29,6 +31,8 @@ the bound strict, while disjoint one-edge paths provide a negative canary where
 it is an equality.  Constant metadata cost remains explicit in `selectedCost`;
 the cost-aware selector declines the trie whenever that cost erases the saving.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

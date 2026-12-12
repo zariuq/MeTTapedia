@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Evidence readouts for control policies
@@ -16,6 +18,8 @@ Thus no universal numeric weight is required.  A readout is admitted for a
 declared family exactly when it retains enough information to reproduce every
 decision in that family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

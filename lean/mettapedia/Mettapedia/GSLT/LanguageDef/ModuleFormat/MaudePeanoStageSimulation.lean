@@ -1,8 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeNormalizationFiring
-import Mettapedia.GSLT.LanguageDef.ReactiveContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeNormalizationFiring
+public import Mettapedia.GSLT.LanguageDef.ReactiveContexts
+import all Init.Data.Repr
 
 /-! Source Peano equation steps are steps of the actual emitted-stage input.
 Constructor descent uses the shared argument-congruence theorem. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

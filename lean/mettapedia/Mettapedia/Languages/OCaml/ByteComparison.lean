@@ -1,14 +1,14 @@
-import Mettapedia.Languages.OCaml.Primitives
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.OCaml.Primitives
 
 /-! Equations for the existing source byte-string comparison. No target
 encoding or implementation participates in these source laws.
 -/
 
-set_option autoImplicit false
+@[expose] public section
 
-open private Mettapedia.Languages.OCaml.compareBytes Mettapedia.Languages.OCaml.compareNat
-  from Mettapedia.Languages.OCaml.Primitives
+set_option autoImplicit false
 
 namespace Mettapedia.Languages.OCaml
 

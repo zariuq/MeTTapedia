@@ -1,5 +1,11 @@
-import Mettapedia.Languages.Lean.LeanSyntaxBootstrap
-import Mettapedia.Languages.Lean.CommandProfile4331
+module
+
+public import Mettapedia.Languages.Lean.LeanSyntaxBootstrap
+public import Mettapedia.Languages.Lean.CommandProfile4331
+public meta import Mettapedia.Languages.Lean.LeanSyntaxBootstrap
+public meta import Mettapedia.Languages.Lean.CommandProfile4331
+
+public meta section
 
 /-!
 # Lean 4.33.1 readback for the declarative command bootstrap
@@ -233,3 +239,5 @@ def commandSyntax (rows : List DynamicRow) : Command → Except String Syntax
       return node "Lean.Parser.Command.check" [atom "#check", ← termSyntax rows (treeDepth tree + 1) tree]
 
 end Mettapedia.Languages.Lean.LeanSyntaxReadback4331
+
+end

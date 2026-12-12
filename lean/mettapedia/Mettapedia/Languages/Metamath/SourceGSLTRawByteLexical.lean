@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Metamath.InferenceOneShotByteLog
-import Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
-import Mettapedia.GSLT.Parsing.SeparatorPlan
-import Mettapedia.GSLT.Parsing.PresentationExprSemantics
-import Mettapedia.GSLT.Parsing.SeparatorPlanCorrespondence
-import Init.Data.ByteArray.Lemmas
-import Metamath.Verify.ParserState
+module
+
+public import Mettapedia.Languages.Metamath.InferenceOneShotByteLog
+public import Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
+public import Mettapedia.GSLT.Parsing.SeparatorPlan
+public import Mettapedia.GSLT.Parsing.PresentationExprSemantics
+public import Mettapedia.GSLT.Parsing.SeparatorPlanCorrespondence
+public import Init.Data.ByteArray.Lemmas
+public import Metamath.Verify.ParserState
+import all Std.Data.ByteSlice
+import all Init.Data.ByteArray.Basic
 
 /-!
 # Raw-byte lexical characterization for the Metamath source GSLT
@@ -25,6 +29,9 @@ the default, zar, sound, and knife modes use the five book separators; exe and
 permissive additionally separate vertical tab.  Other parser-policy flags
 remain with the structural/comment checker rather than the byte scanner.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -455,7 +462,7 @@ def tokenizeFrom (fileId : String) (bytes : ByteArray)
     { spans : List LocatedByteSpan //
       TokenizesFrom fileId bytes config cursor mode spans } :=
   if inBounds : cursor < bytes.size then
-    if isSpace : sourceWhitespace bytes[cursor] config then
+    if isSpace : sourceWhitespace (bytes[cursor]'inBounds) config then
       match mode with
       | .separator =>
           let rest := tokenizeFrom fileId bytes (cursor + 1) .separator config
@@ -1140,7 +1147,7 @@ theorem verticalTab_extendedModes_separator :
     sourceWhitespace 11 .permissive = true := by
   decide +kernel
 
-private def verticalTabBetweenLetters : ByteArray := ByteArray.mk #[97, 11, 98]
+def verticalTabBetweenLetters : ByteArray := ByteArray.mk #[97, 11, 98]
 
 /-- A mode port changes actual source scanning, not merely its classifier:
 exe and permissive split the two letter spans around vertical tab. -/

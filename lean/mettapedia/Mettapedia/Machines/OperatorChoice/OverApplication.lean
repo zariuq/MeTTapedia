@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Batch arity admission, dynamic currying and qualified forwarding
@@ -18,6 +20,8 @@ delivered; early refusal concerns body effects, not prior argument effects.
 Qualification of forwarding, overload choice and the current program view
 remains explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

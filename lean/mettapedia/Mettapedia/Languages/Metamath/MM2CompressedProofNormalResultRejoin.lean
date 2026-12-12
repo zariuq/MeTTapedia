@@ -1,8 +1,30 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinSquare
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeCapability
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinSquare
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeCapability
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinSquare
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeCapability
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+
+@[expose] public section
 
 /-!
 # Normal-result to compressed-rejoin boundary
@@ -717,7 +739,7 @@ theorem normalToRejoinAfter_resume_capabilities
     (normalToRejoin_live_resume_capabilities context)
     (normalResult_added_resume_capabilities context)
 
-private def SupportedExecAtomOnly (expected : SourceExecFact)
+def SupportedExecAtomOnly (expected : SourceExecFact)
     (atom : Atom) : Prop :=
   ∀ candidate, extractSupportedSourceExecFact atom = some candidate →
     candidate = expected
@@ -1037,3 +1059,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
+
+end

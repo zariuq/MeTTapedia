@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotedParallel
-import Mettapedia.OSLF.Syntax.RhoDroppedNameReadout
-import Mettapedia.OSLF.Framework.RhoEquationGeneratedScope
+module
+
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotedParallel
+public import Mettapedia.OSLF.Syntax.RhoDroppedNameReadout
+public import Mettapedia.OSLF.Framework.RhoEquationGeneratedScope
 
 /-!
 # Exact finite testing of the actual atomic scope transformer
@@ -12,6 +14,9 @@ constructed finite catalogue. This provides a finite one-step decision for
 decidable atomic and candidate-name predicates; the least fixed point still
 requires its separate circular-dependency analysis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolStorage
-import Mettapedia.Languages.VibeITP.Spec.ProtocolSuccess
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolStorage
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolSuccess
 
 /-! Fresh checked definitions extend the theory before their equation is published. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTrees
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTrees
 
 /-!
 # Declaration-derived termination of the full premise machine
@@ -9,6 +11,9 @@ premise tails, nested quantified bodies and remaining collection elements
 decrease independently. No execution rank or complete child oracle is an
 input to the machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

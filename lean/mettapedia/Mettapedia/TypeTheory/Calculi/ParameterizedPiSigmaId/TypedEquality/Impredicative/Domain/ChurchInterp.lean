@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Continuity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Syntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Continuity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Syntax
 
 /-!
 # The interpretation of annotated terms, and constants that carry their declared types
@@ -43,6 +45,8 @@ the family there (`Ideal.SpineFacts.snoc`, from `Ideal.spine_snoc` and
 (`Ideal.SpineFacts.snoc_congr`); and they are kept by conversion
 (`Ideal.SpineFacts.conv`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

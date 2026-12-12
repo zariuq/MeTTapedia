@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Spec.Execution
-import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Execution
+public import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
 
 /-!
 # Derivability with simultaneous instantiation
@@ -10,6 +12,8 @@ replacement must be formed, including shadowed entries. Execution retains its
 actual observation and guard. This is a source-calculus extension, not a
 conservativity or denotational soundness theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Spec

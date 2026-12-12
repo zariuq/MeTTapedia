@@ -1,8 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayElimination
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayElimination
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+import all Init.Prelude
 
 /-!
 # A neutral program whose extracted formation contains beta redexes
@@ -18,6 +21,9 @@ Semantic membership uses the existing application law and the exact extracted
 formation, without imposing normality on that generated type or introducing
 an implicit conversion rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -37,14 +43,14 @@ open ZFSetTraceProducts (traceLam traceApp tracePiSet mem_tracePiSet traceApp_gr
 
 universe u
 
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev functionLevel : Tower.Head := .sort (.max Tower.zero (.succ Tower.zero))
-private abbrev identityLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
-private abbrev operatorLevel : Tower.Head :=
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev functionLevel : Tower.Head := .sort (.max Tower.zero (.succ Tower.zero))
+abbrev identityLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
+abbrev operatorLevel : Tower.Head :=
   .sort (.max (.max Tower.zero (.succ Tower.zero)) (.max Tower.zero Tower.zero))
-private abbrev ground {n : Nat} : Tower.Tm n := .head .legacyGround
+abbrev ground {n : Nat} : Tower.Tm n := .head .legacyGround
 
 def functionType {n : Nat} : Tower.Tm n := .pi ground (.head zero)
 def functionFormation {n : Nat} : Replay n := .piForm zero one .headType .headType

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypeFramePresentation
-import Mettapedia.Languages.MeTTa.HE.CheckedNativeOutcome
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeFramePresentation
+public import Mettapedia.Languages.MeTTa.HE.CheckedNativeOutcome
 
 /-!
 # An ordered cast across a change of frame presentation
@@ -10,6 +12,9 @@ input shape. The certificates carried by their emitted frames make each
 selected comparison finite-modelled, even for the raw matching policy.
 An incomplete scan is not a completed failure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

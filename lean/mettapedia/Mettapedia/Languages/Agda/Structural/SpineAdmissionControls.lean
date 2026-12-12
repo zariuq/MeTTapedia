@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.SpineAdmission
-import Mettapedia.Languages.Agda.Structural.SpineStaticControls
-import Mettapedia.Languages.Agda.Structural.StaticAdmissionControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.SpineAdmission
+public import Mettapedia.Languages.Agda.Structural.SpineStaticControls
+public import Mettapedia.Languages.Agda.Structural.StaticAdmissionControls
 
 /-!
 # Controls for admission by combined static trees
@@ -12,6 +14,9 @@ substitution changes a type annotation and supplies an administrative term
 as its newest image. The admitted syntax keeps those actual terms, while
 companion receipts still distinguish different conversion histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

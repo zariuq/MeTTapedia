@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.DependentFamilySectionDescent
-import Mettapedia.GSLT.Distinction.Isometry
-import Mettapedia.GSLT.Distinction.Constructive.Transport
-import Mettapedia.GSLT.Distinction.SpanTransport
+module
+
+public import Mettapedia.TypeTheory.DependentFamilySectionDescent
+public import Mettapedia.GSLT.Distinction.Isometry
+public import Mettapedia.GSLT.Distinction.Constructive.Transport
+public import Mettapedia.GSLT.Distinction.SpanTransport
 
 /-!
 # Coherent composition of observations with exact dependent transport
@@ -71,6 +73,8 @@ bounds on distances are never a substitute for the fibre equivalences.
 The controls are in `DependentCompositionControls`; the identity-type
 counterpart is `DependentCompositionIdentity`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

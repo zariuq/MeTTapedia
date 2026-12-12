@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormation
 
 /-!
 # Structural compiler preservation and reflection
@@ -8,6 +10,8 @@ rules, and every such bounded derivation is computed. This establishes the
 compiler/rule connection without a whole-source evaluator oracle. It is not
 yet the operational simulation of these plans against source execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
-import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+public meta import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+public meta import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
 
 /-!
 # Generic MeTTaIL Rewrite Engine
@@ -55,6 +60,8 @@ small rho-calculus corpus with `RhoCalculus.Engine.reduceStep`.  The comparison
 currently contains both agreements and disagreements; it is diagnostic output,
 not a validation or adequacy certificate for either engine.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
@@ -109,7 +116,7 @@ abbrev rewriteStepNoPremises (lang : LanguageDef) (term : Pattern) : List Patter
 
 /-- Resolve the freshness variable name. If `x` is bound to an `fvar y`, use `y`;
     otherwise fall back to the literal `x`. Non-name bindings fail the premise. -/
-private def resolveFreshVarName (bindings : Bindings) (x : String) : Option String :=
+def resolveFreshVarName (bindings : Bindings) (x : String) : Option String :=
   match bindings.lookup x with
   | some (.fvar y) => some y
   | some _ => none

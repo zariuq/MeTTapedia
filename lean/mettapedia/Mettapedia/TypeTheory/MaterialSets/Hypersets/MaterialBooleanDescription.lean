@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeOperations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeOperations
 
 /-!
 # A host Boolean decoder entails computational unique description
@@ -11,6 +13,8 @@ Neither a singleton predicate nor propositional existence alone supplies
 that decoder. This boundary is separate from universe size and from native
 material-valued dependent consumers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

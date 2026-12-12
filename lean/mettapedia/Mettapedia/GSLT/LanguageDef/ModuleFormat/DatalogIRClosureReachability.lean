@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
 
 /-! Every live epoch runs an actual prefix of the shared search. Resumption
 retains that prefix, and a new fact snapshot starts a new search at zero. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

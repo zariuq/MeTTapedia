@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstraintPropagation.Readiness
+module
+
+public import Mettapedia.Machines.ConstraintPropagation.Readiness
 
 /-!
 # Waiting on one completion signal
@@ -13,6 +15,8 @@ This module concerns completion signals, not logical variables or groundness.
 Propagation through term binding and foreign attributed-variable hooks are
 separate realization obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

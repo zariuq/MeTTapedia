@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRowCompilation
-import Mettapedia.Machines.TIsa.PreparedFrameAccess
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRowCompilation
+public import Mettapedia.Machines.TIsa.PreparedFrameAccess
 
 /-!
 # Loads from a prepared contextual declaration frame
@@ -8,6 +10,9 @@ An operand is a slot of a particular compiled row. In a prepared t-ISA frame
 that operand selects a constant displacement. The word representation of
 slot images and custody of the frame are inputs to the load theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

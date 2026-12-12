@@ -1,5 +1,8 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.List.Defs
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.List.Defs
 
 /-!
 # Credit-transport systems
@@ -14,6 +17,8 @@ event list is a licensed execution from the state actually reached by every
 prefix.  This keeps asynchronous order explicit without adding a choice of
 decidability for `enabled` to the mathematical interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -34,7 +39,8 @@ inductive OracleKind where
   | parameterUpdateTransform
   | localClosedForm
   | terminalVerifierReward
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OracleKind
 
 /-- An auditable declaration of oracle access.
 
@@ -44,7 +50,7 @@ oracle calls and are accounted for separately by `ResourceVector`.
 structure OracleAudit where
   accesses : List OracleKind
   teacherDependent : Bool := false
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OracleAudit
 
 namespace OracleAudit
 
@@ -69,7 +75,8 @@ inductive LocalityClass where
   | globalReverse
   | functionEvaluationGlobal
   | checkerTerminalGlobal
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LocalityClass
 
 namespace LocalityClass
 
@@ -127,7 +134,8 @@ and parallel composition laws live in `ResourceSemantics`.
   localDerivativeCalls : Nat := 0
   functionEvaluations : Nat := 0
   checkerEvaluations : Nat := 0
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ResourceVector
 
 namespace ResourceVector
 

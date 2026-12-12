@@ -1,6 +1,18 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalBase
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalMethod
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalFinalAlignment
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalBase
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalMethod
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalFinalAlignment
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
 
 /-!
 # Original two-position closed Vector All publication
@@ -9,6 +21,8 @@ Every application and final alignment retains the original bounded producer's
 full code. Its original independent replay and empty-telescope publication
 are checked for the unchanged two-position control at fuel 128.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -98,7 +112,7 @@ theorem view4 : NativeVectorAll.choices.normalize 125 type4 = .pi lengthDomain l
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 3000000 in
-private theorem length_present : (FormationSensitiveElaboration.check NativeVectorAll.rules NativeVectorAll.choices
+theorem length_present : (FormationSensitiveElaboration.check NativeVectorAll.rules NativeVectorAll.choices
     125 .nil (numeral values.length) lengthDomain).isSome = true := by
   rw [FormationSensitiveElaboration.check_success,ReplayComponents.choices_for_proof_evaluation]
   decide +kernel
@@ -171,7 +185,7 @@ theorem view5 : NativeVectorAll.choices.normalize 126 type5 = .pi vectorDomain v
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 3000000 in
-private theorem vector_present : (FormationSensitiveElaboration.check NativeVectorAll.rules NativeVectorAll.choices
+theorem vector_present : (FormationSensitiveElaboration.check NativeVectorAll.rules NativeVectorAll.choices
     126 .nil (encodeVector natTm values) vectorDomain).isSome = true := by
   rw [FormationSensitiveElaboration.check_success,ReplayComponents.choices_for_proof_evaluation]
   decide +kernel
@@ -250,7 +264,7 @@ private theorem final_accepted : FormationSensitiveElaboration.alignReplayAccept
     NativeVectorAll.choices 127 .nil source6 type6 CanonicalChecking.type code6).trans
       (congrArg₂ Bool.and replay6 guard)
 
-private theorem final_present : (FormationSensitiveElaboration.align NativeVectorAll.rules NativeVectorAll.choices
+theorem final_present : (FormationSensitiveElaboration.align NativeVectorAll.rules NativeVectorAll.choices
     127 .nil source6 type6 CanonicalChecking.type code6).isSome = true :=
   FormationSensitiveElaboration.alignment_produced_of_replay NativeVectorAll.rules NativeVectorAll.decoder NativeVectorAll.choices
     127 .nil source6 type6 CanonicalChecking.type code6 final_accepted

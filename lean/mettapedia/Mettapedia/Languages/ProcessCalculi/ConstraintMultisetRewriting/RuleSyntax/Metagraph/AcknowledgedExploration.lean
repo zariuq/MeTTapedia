@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.StructuralBreadthFirst
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.StructuralBreadthFirst
 
 /-! # A refused projection is not a terminal state
 A query that successfully returns no successors settles the current state.
@@ -6,6 +8,9 @@ Failure to make the current state readable settles nothing. Previous
 expansions remain observable. This is the one-unit-per-expansion profile;
 it makes no claim about failures inside graph allocation after an
 expansion has already started publishing edges. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AcknowledgedExploration
 open Search.StructuralBreadthFirst
 variable {K V : Type} [LinearOrder K]

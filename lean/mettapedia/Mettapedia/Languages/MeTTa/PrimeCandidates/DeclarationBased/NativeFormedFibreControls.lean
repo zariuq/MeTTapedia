@@ -1,11 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionFibres
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualComparison
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedContextComparisonControls
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveCompletedConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualQuotient
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedQuotientControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionFibres
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualComparison
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedContextComparisonControls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveCompletedConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualQuotient
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedQuotientControls
 
 /-! # Concrete controls for conversion classes of formed dependent fibres -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

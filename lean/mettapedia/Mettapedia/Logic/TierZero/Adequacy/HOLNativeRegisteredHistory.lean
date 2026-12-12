@@ -1,9 +1,15 @@
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredStore
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredPrimitive
+module
+
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredStore
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredPrimitive
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRefinement
 
 /-! Whole histories with interleaved primitive calls and conservative
 declarations. Source executions and interpretations erase from the live store. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredStore
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight DefinitionAdapters
 open HOLNativeTermGraph HOLNativeInference HOLNativePreservation HOLNativeDeclarations ProofExecution

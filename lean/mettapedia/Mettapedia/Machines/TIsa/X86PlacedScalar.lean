@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.X86PlacedInstruction
-import Mettapedia.Machines.TIsa.X86PreparedCompare
-import Mettapedia.Machines.TIsa.X86Immediate32
-import Mettapedia.Machines.TIsa.X86BareImmediate32
-import Mettapedia.Machines.TIsa.X86UnconditionalJump
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedInstruction
+public import Mettapedia.Machines.TIsa.X86PreparedCompare
+public import Mettapedia.Machines.TIsa.X86Immediate32
+public import Mettapedia.Machines.TIsa.X86BareImmediate32
+public import Mettapedia.Machines.TIsa.X86UnconditionalJump
 
 /-! # Scalar instructions and edges of a placed image
 
@@ -10,6 +12,9 @@ These refinements use the fetched instruction library at arbitrary
 certificate offsets. Placement and register frames supply the next fetch
 boundary. No source program or captured image is fixed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

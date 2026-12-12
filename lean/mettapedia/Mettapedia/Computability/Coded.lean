@@ -1,5 +1,7 @@
-import Mettapedia.Computability.FuelRecursion
-import Mettapedia.Computability.ComputableLists
+module
+
+public import Mettapedia.Computability.FuelRecursion
+public import Mettapedia.Computability.ComputableLists
 
 /-!
 # Functions computable on codes
@@ -14,6 +16,8 @@ Functions computable on codes are closed under the identity, constants, composit
 choices by a computable test, and the two recursions within a fuel (`fuel`, `rounds`), so a function given by such a
 definition is computable on codes by following its definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Spec.Basic
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Basic
 
 /-!
 # Vibe-ITP specification: certificate syntax
@@ -14,6 +16,8 @@ Decoding stops at the first malformed instruction.  The reference checker
 reads every file completely before executing any instruction, so a malformed
 file is reported before any semantic error of an earlier file.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

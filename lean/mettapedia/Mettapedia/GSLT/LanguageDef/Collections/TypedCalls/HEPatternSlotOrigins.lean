@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownSlotReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownSlotReturn
 
 /-!
 # Register origins emitted by ordinary equation patterns
@@ -10,6 +12,8 @@ This is the ordinary atom/constructor branch of native match-op emission.
 Dialect-specific pattern views and logical-list carriers retain their own
 admission and representation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

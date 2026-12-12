@@ -1,8 +1,20 @@
-import Mettapedia.GSLT.Dedukti.LanguageDefContextTheory
-import Mettapedia.GSLT.Dedukti.TwoRoutes
-import Mettapedia.GSLT.Dedukti.PureTypeSystem
-import Mettapedia.GSLT.Dedukti.CousineauDowek
+module
 
+public import Mettapedia.GSLT.Dedukti.LanguageDefContextTheory
+import all Mettapedia.GSLT.Dedukti.LanguageDefContextTheory
+public import Mettapedia.GSLT.Dedukti.TwoRoutes
+import all Mettapedia.GSLT.Dedukti.TwoRoutes
+public import Mettapedia.GSLT.Dedukti.PureTypeSystem
+import all Mettapedia.GSLT.Dedukti.PureTypeSystem
+public import Mettapedia.GSLT.Dedukti.CousineauDowek
+import all Mettapedia.GSLT.Dedukti.CousineauDowek
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # The generated context theory on two theories
 
@@ -22,6 +34,9 @@ The encoding covers part of the terms of `rewritingTheory` only: a variable
 beyond the scope (`not_encodedAt_var`) and a constant that is not declared
 (`not_encodedAt_undeclared`) have no encoding at the interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

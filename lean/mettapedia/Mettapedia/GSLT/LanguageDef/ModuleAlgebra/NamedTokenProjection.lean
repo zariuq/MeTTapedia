@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.BindingDeclarationElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.BindingDeclarationElaboration
 
 /-!
 # The named-token projection's scope interpretation
@@ -14,6 +16,8 @@ with injective renaming of source names. BindingDeclarationElaboration supplies
 the constructor-body wrapping law. These results do not prove the native AST
 slot decoder or the preceding lexical and parser implementation adequate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

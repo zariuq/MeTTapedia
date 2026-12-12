@@ -1,7 +1,9 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
-import Mettapedia.Cybernetics.ApproximateAdequacy.DefectLaws
-import Mettapedia.Cybernetics.ApproximateAdequacy.Hosting
-import Mettapedia.GSLT.Scope.RevisionWorkflow
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DefectLaws
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Hosting
+public import Mettapedia.GSLT.Scope.RevisionWorkflow
 
 /-!
 # Worked example: the road map under revision
@@ -46,6 +48,9 @@ and it predicts that no revision changes it.  Each notion, computed:
   (`keep_square`, `keep_not_square`); lane A's `answer_not_supports_close`
   shows no abstract update on answers does better.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

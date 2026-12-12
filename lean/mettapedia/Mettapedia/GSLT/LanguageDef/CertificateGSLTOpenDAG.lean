@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # Chronological DAG templates with premise holes
@@ -15,6 +17,9 @@ submitted DAG remains available for cost, provenance, and sharing-sensitive
 consumers.  The theorem does not identify DAG-node cost with expanded-tree
 cost.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

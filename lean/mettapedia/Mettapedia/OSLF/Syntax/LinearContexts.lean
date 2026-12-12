@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ContextCategory
-import Mettapedia.OSLF.Syntax.Strengthening
-import Mettapedia.OSLF.Syntax.PositionEnumeration
+module
+
+public import Mettapedia.OSLF.Syntax.ContextCategory
+public import Mettapedia.OSLF.Syntax.Strengthening
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
 
 /-!
 # One-hole contexts whose linearity is structural
@@ -34,6 +36,8 @@ use.  Composition then has to weaken the context being plugged in, into whatever
 binders the hole sits under, which is why renaming of structural contexts is
 developed alongside.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativePrograms
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeSearch
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativePrograms
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeSearch
 
 /-!
 # Checked MIL programs as exact native searches
@@ -15,6 +17,9 @@ The composition is intentionally capability-indexed.  Finite enumeration is
 strictly weaker than functional representability, while an infinite fibre
 remains a valid relational program without this native-search realization.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -160,7 +165,7 @@ after admission, the plan's run is the derived native provider verbatim. -/
 
 /-! ## Learned grandparent capabilities -/
 
-private theorem motherOccurrence_subsingleton (source : Pattern) :
+theorem motherOccurrence_subsingleton (source : Pattern) :
     Subsingleton
       (AnswerOccurrence
         (MILLearnedProofRelevantAdmission.vocabulary.meaning Primitive.mother)
@@ -171,7 +176,7 @@ private theorem motherOccurrence_subsingleton (source : Pattern) :
   cases rightEvidence
   rfl
 
-private theorem fatherOccurrence_subsingleton (source : Pattern) :
+theorem fatherOccurrence_subsingleton (source : Pattern) :
     Subsingleton
       (AnswerOccurrence
         (MILLearnedProofRelevantAdmission.vocabulary.meaning Primitive.father)

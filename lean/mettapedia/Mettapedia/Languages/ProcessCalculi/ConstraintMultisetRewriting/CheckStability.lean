@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Machines.ConstraintPropagation.ResidualChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Machines.ConstraintPropagation.ResidualChecks
 
 /-!
 # Certain checks, unresolved checks and constraint refinement
@@ -13,6 +15,8 @@ The count profile here counts resolved occurrences in every solution. Counting
 potential unification answers is a different observation and is not identified
 with this one. New arrivals or removals likewise change the occurrence world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.GalerkinBakryEmeryCurvature
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.GalerkinBakryEmeryCurvature
 
 /-!
 # Regression checks for finite Galerkin Bakry-Emery curvature certificates
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

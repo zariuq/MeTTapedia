@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
 
 /-!
 # Assertion reload binding
@@ -7,6 +9,9 @@ The pending input and reload output share one proof-owner variable.  This
 small inversion lemma records that connection independently of the generated
 assertion launcher and its complete physical workspace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

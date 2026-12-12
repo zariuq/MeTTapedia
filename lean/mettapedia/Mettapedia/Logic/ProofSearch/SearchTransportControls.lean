@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.SearchTransport
-import Mettapedia.GSLT.LanguageDef.ResourceExecutionControls
+module
+
+public import Mettapedia.Logic.ProofSearch.SearchTransport
+public import Mettapedia.GSLT.LanguageDef.ResourceExecutionControls
 
 /-!
 # Nonidentity executed search-transport controls
@@ -14,6 +16,9 @@ the successful-search stage.
 This is a control for packet transport, not a discovery algorithm for a larger
 logic or an instance of shortest-proof automatizability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

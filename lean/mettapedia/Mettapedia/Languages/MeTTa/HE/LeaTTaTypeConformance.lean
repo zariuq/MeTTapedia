@@ -1,14 +1,22 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSoundness
-import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeImage
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.TypeSoundness
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSoundness
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeImage
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.TypeSoundness
+public import Std.Data.HashMap.Lemmas
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSoundness
+import all MettaHyperonFull.Minimal.Interpreter
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
-open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory hiding encodeModelAtoms_eq_map
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 /-!
@@ -772,7 +780,7 @@ structure TypeBindingState (spec : Bindings) (lea : Metta.Bindings) : Prop where
 /-- List companion used internally by the reduced-type conformance induction.
 It carries exactly the conjunction of incoming binding theory and pointwise R2
 consistency. -/
-private structure R2ReducedTypeListMatchRel
+structure R2ReducedTypeListMatchRel
     (left right : List Atom) (incoming output : Bindings) : Prop where
   satisfiable : ∃ valuation, TypeBindingSatisfied valuation output
   solutions : ∀ valuation,
@@ -2467,3 +2475,5 @@ theorem getTypes_runtimeOutput_sound
       (leaAtomHEImage_encodeModelAtom atom) hmem
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+
+end

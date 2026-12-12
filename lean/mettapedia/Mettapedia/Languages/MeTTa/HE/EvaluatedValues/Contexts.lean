@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Laws
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Laws
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # Evaluation contexts and linear unfolding
@@ -36,6 +38,8 @@ context's result converges, so does the composite. In the other direction an
 argument without results makes the composite empty while a divergent sibling
 in the context makes `C[e]` diverge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 

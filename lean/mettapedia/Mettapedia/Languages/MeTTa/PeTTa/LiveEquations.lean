@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
 
 /-!
 # Equations that are live when a call is made
@@ -52,6 +54,8 @@ call gains its first equation or a new arity (the reference `e1db30d` does it at
 once; `b74af1b`, `fea8317` and CeTTa never do; here a body is classified
 against the registry of the request that runs it).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -679,13 +683,14 @@ SWI-PeTTa `e1db30d`, `b74af1b` and `fea8317` and of CeTTa's PeTTa lane for the
 same program, except where a control says otherwise.
 -/
 
-private def int (value : Int) : Atom := .grounded (.int value)
-private def sym (name : String) : Atom := .symbol name
-private def call (head : String) (arguments : List Atom) : Atom :=
-  .expression (.symbol head :: arguments)
-private def row (head : String) (arguments : List Atom) (body : Atom) : Atom :=
-  call "=" [call head arguments, body]
-private def truth : Atom := Effects.boolean true
+local notation "int" => (fun value : Int =>
+  Atom.grounded (_root_.Mettapedia.Languages.MeTTa.OSLFCore.GroundedValue.int value))
+local notation "sym" => Atom.symbol
+local notation "call" =>
+  (fun (head : String) (arguments : List Atom) => Atom.expression (Atom.symbol head :: arguments))
+local notation "row" =>
+  (fun (head : String) (arguments : List Atom) (body : Atom) => call "=" [call head arguments, body])
+local notation "truth" => (Effects.boolean true)
 
 /-- `(= (f $x) (a $x))` -/
 def redefined : Program where

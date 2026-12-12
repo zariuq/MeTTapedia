@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mathlib.Data.String.Basic
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mathlib.Data.String.Basic
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Presentation of an annotated activation
@@ -11,6 +13,9 @@ canonical record for this observation keeps both, including names that
 occur only in tautologies. The canonical record is not substituted for
 an argument to a host that can inspect physical binding records.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

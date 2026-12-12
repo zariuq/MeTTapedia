@@ -15,8 +15,12 @@ Main exports: GroundMatcher, Bindings.addVarBinding, Bindings.addVarEquality, Bi
   Bindings.merge, Bindings.ofSubst, matchAtomsWith, matchAll, matchAtoms, bindingsToSubst, instantiate
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Bindings
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Bindings
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

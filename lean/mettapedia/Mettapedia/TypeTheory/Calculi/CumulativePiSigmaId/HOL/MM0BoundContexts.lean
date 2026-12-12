@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialSemantics
-import Mettapedia.Languages.MM0.HOLContextRenaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialSemantics
+public import Mettapedia.Languages.MM0.HOLContextRenaming
 
 /-!
 # MM0 bound-name independence at the material DTT interface
@@ -14,6 +16,9 @@ These results retain the native MM0 guard as a separate condition. They do
 not interpret name inequality as inequality of sets or hypersets, and do not
 claim a full proof compiler for the maintained `hol.mm0` presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.MM0BoundContexts

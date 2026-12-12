@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSpine
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSubstitution
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSpine
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSubstitution
 
 /-!
 # Cofinal development of conversion-coherent native computation
@@ -9,6 +11,9 @@ construction is existential: coherence of duplicated metadata is used as a
 mathematical proposition, not as an executable runtime test. Rigid application
 spines recover the actual arguments of both native eliminator branches.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

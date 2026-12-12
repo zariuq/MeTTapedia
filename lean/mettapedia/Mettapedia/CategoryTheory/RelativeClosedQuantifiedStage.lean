@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.QuantifiedClosedTheory
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectLawReflection
-import Mettapedia.CategoryTheory.RelativeClosedBaseConservativity
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalCells
+module
+
+public import Mettapedia.CategoryTheory.QuantifiedClosedTheory
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectLawReflection
+public import Mettapedia.CategoryTheory.RelativeClosedBaseConservativity
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalCells
 
 /-!
 # An independent quantifier-completion stage for a conjunctive closed theory
@@ -13,6 +15,9 @@ constructed from the base operations. Its earned equivalence reflects the
 four finite conjunctive diagrams, giving the stage required by the complete
 quantifier closure. Raw formal contexts remain their original presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

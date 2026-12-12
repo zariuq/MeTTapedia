@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EquivalenceLadder
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EquivalenceLadder
 
 /-!
 # First-mismatch depth as a censored survival observation
@@ -9,6 +11,8 @@ the observation is right-censored at that limit.  Reaching the censoring limit
 means only that every observed term matched; it is not extensional program
 equality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping
 

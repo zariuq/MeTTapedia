@@ -23,15 +23,18 @@ valuation. The connection to KS probability is instead through:
 - See EvidenceIntervalBounds.lean for interval construction
 - See HeytingBounds.lean for the Heyting probability bounds construction
 -/
+module
 
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Operations
-import Mathlib.Data.Real.Basic
-import Mathlib.Order.Lattice
-import Mathlib.Tactic
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Evidence.EvidenceIntervalBounds
-import KnuthSkilling.Core.HeytingBounds
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Order.Lattice
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.EvidenceIntervalBounds
+public import KnuthSkilling.Core.HeytingBounds
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
 

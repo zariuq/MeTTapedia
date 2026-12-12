@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPaths
-import Mathlib.Algebra.Order.BigOperators.Group.Multiset
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPaths
+public import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 
 /-!
 # Physical authority implies ordered budget acceptance
@@ -10,6 +12,9 @@ spend. A nonnegative additive valuation therefore bounds every ordered spend
 prefix by the value of the initial inventory. Refund-valued accounts need a
 separate prefix condition; final balance alone does not establish it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

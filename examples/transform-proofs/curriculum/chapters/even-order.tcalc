@@ -1,0 +1,7 @@
+(symbol wf Prop N) (symbol even Prop N) (symbol le Prop N N)
+(symbol plus N N N) (symbol double N N)
+(family wf even le)
+(ctor WZ () (wf zero)) (ctor WS ((h (wf ?n))) (wf (s ?n)))
+(ctor ev0 () (even zero)) (ctor evSS ((h (even ?n))) (even (s (s ?n))))
+(ctor le_n () (le ?n ?n)) (ctor le_S ((h (le ?n ?m))) (le ?n (s ?m)))
+(law cast-even () ((h (even ?x)) (e (sameN ?x ?y))) (even ?y))

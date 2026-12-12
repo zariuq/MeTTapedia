@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullJoin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolverPrune
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullJoin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolverPrune
 
 /-!
 # The unconditional fibre join, where the full solver decides
@@ -22,6 +24,9 @@ their definitions. With the pattern rule and the worklist round (`DependentFullJ
 keeps translated telescopes (`full_keeps_translated`), so the fibre join is unconditional on every
 translated store the full solver decides (`decidedInFibre_of_full`, `fibre_admission_transfer_of_full`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

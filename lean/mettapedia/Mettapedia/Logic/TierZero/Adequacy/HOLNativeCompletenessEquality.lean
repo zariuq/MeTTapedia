@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessStore
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessStore
 
 /-! # Constructing native HOL equalities from resident operands -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness

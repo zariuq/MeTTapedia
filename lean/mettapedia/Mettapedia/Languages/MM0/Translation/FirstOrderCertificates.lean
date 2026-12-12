@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderRules
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderCertificates
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversionCertificates
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderRules
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderCertificates
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversionCertificates
 
 /-!
 # Translating named, open inference certificates to MM0
@@ -19,6 +21,9 @@ with conversion steps. The library's `RawOpenProof`, which has none, is the
 special case `checks_iff_compiled`; it holds for every presentation, with or
 without definitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

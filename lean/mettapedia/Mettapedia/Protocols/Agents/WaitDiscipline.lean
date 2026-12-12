@@ -1,4 +1,7 @@
-import Mathlib.Data.Finset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Observation, readiness and explicit waiting
@@ -26,6 +29,8 @@ The final countermodel describes continuation calls that spend one budget unit
 per status-only turn. It exhibits the linear cost that an explicit wait avoids.
 These are protocol-level results, not a refinement proof of the agent runtime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -183,7 +188,8 @@ theorem admissions_bound (s : Gate Task Run) (events : List (Event Task Run Obse
 structure PollBudget where
   fuel : Nat
   calls : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.WaitDiscipline.PollBudget
 
 /-- The old scheduling pattern: each continuation asks the model for another
 status decision while fuel remains, even with no new external evidence. -/

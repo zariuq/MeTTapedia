@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Firings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Embedding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Interaction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Firings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Embedding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Interaction
 
 /-!
 # Boundaries of the world correspondences
@@ -14,6 +16,9 @@ The concrete sharing control fires a published closed row at an otherwise
 rule-free reader. Erasing the shared rule space removes that transition.
 Thus a comparison must retain the shared rule environment it actually uses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -44,7 +49,7 @@ def oldWorldTranslation (program : Program Tm) (joining : Joining X O) :
 
 /-- Full moves can leave the singleton image immediately, independently
 of which rules the one world holds. -/
-theorem fork_outside_singleton (program shared : Program Tm) (joining : Joining X O)
+theorem fork_outside_singleton (program : Program Tm) (shared : Set (Rule Tm)) (joining : Joining X O)
     (state : State Tm O) :
     Move X joining (events X O E) (singleton program shared state)
       ⟨(⟨program, state⟩ : System Tm O) ::ₘ {(⟨program, state⟩ : System Tm O)}, shared⟩ ∧
@@ -55,9 +60,9 @@ theorem fork_outside_singleton (program shared : Program Tm) (joining : Joining 
   have counts := congrArg (fun bag : Bag Tm O => bag.worlds.card) same
   simp [singleton] at counts
 
-theorem singleton_full_moves_not_bisimulation (program shared : Program Tm)
+theorem singleton_full_moves_not_bisimulation (program : Program Tm) (shared : Set (Rule Tm))
     (joining : Joining X O) (state : State Tm O) :
-    ¬ FunctionalBisimulation (Steps X O E (program ∪ shared)) (Move X joining (events X O E))
+    ¬ FunctionalBisimulation (Steps X O E (program + Program.ofSet shared)) (Move X joining (events X O E))
       (singleton program shared) := by
   intro comparison
   obtain ⟨moved, outside⟩ := fork_outside_singleton X E program shared joining state
@@ -66,7 +71,7 @@ theorem singleton_full_moves_not_bisimulation (program shared : Program Tm)
 
 /-- The unrestricted layer can keep copying a world forever. This is an
 actual sequence of its fork moves, independent of that world's admission. -/
-theorem infinite_forks (program shared : Program Tm) (joining : Joining X O)
+theorem infinite_forks (program : Program Tm) (shared : Set (Rule Tm)) (joining : Joining X O)
     (state : State Tm O) :
     ∃ bags : Nat → Bag Tm O, bags 0 = singleton program shared state ∧
       ∀ n, Move X joining (events X O E) (bags n) (bags (n + 1)) := by
@@ -77,7 +82,7 @@ theorem infinite_forks (program shared : Program Tm) (joining : Joining X O)
     simpa only [Multiset.replicate_succ] using
       Move.fork (X := X) (J := joining) (family := events X O E) (Multiset.replicate n world) shared world
 
-theorem full_moves_not_normalizing (program shared : Program Tm) (joining : Joining X O)
+theorem full_moves_not_normalizing (program : Program Tm) (shared : Set (Rule Tm)) (joining : Joining X O)
     (state : State Tm O) :
     ¬ Acc (fun after before => Move X joining (events X O E) before after) (singleton program shared state) :=
   not_acc_iff_exists_descending_chain.mpr (infinite_forks X E program shared joining state)
@@ -88,15 +93,16 @@ theorem oldWorld_count_mono {program : Program Tm} {before after : WState Tm O}
   cases moved <;> simp
 
 /-- A legal merge between two identical worlds reaches an image with one
-world, which the old move system cannot reach in one step. -/
+world, which the old move system cannot reach in one step. The merged world
+holds both copies of the program. -/
 theorem merge_prevents_oldWorld_reflection (program : Program Tm) (joining : Joining X O)
     (state : State Tm O) (alive : X.Solvable (joining.join state state).knowledge) :
     ¬ FunctionalBisimulation (WStep X E program) (Move X joining (events X O E)) (ofWState program) := by
   intro comparison
   let before : WState Tm O := ⟨[state, state], []⟩
-  let after : Bag Tm O := ⟨{(⟨program, joining.join state state⟩ : System Tm O)}, ∅⟩
+  let after : Bag Tm O := ⟨{(⟨program + program, joining.join state state⟩ : System Tm O)}, ∅⟩
   have merged : Move X joining (events X O E) (ofWState program before) after := by
-    simpa [before, after, ofWState, Set.union_self, ← Multiset.cons_coe] using
+    simpa [before, after, ofWState, ← Multiset.cons_coe] using
       Move.merge (X := X) (family := events X O E) (J := joining) 0 ∅
         (⟨program, state⟩ : System Tm O) (⟨program, state⟩ : System Tm O) alive
   obtain ⟨next, moved, same⟩ := comparison.zag merged
@@ -116,10 +122,10 @@ open RuleSyntax.Examples (Tm X E shift everywhere)
 open RuleSyntax.Worlds.Controls (fiveRow emptyReader importFiring import_admitted besideJoining deadPublisher deadPublisher_dead)
 
 /-- The actual snapshot import, with the shared row as its only rule. -/
-def isolatedImport : Firing Nat E ((∅ : Program Tm) ∪ {fiveRow}) PUnit.unit :=
-  ⟨fiveRow, Set.mem_union_right _ (Set.mem_singleton _), PUnit.unit,
-    shift, ⟨[], [], [0]⟩, []⟩
+def isolatedImport : Firing Nat E ((∅ : Program Tm) + Program.ofSet {fiveRow}) PUnit.unit :=
+  importFiring.relocate ⟨Sum.inr ⟨fiveRow, Set.mem_singleton _⟩, rfl⟩
 
+/-- Admission does not read the site, so the relocated import is admitted. -/
 theorem isolatedImport_admitted : isolatedImport.Admits X emptyReader := import_admitted
 
 def sharedReader : Bag Tm Nat := singleton ∅ {fiveRow} emptyReader

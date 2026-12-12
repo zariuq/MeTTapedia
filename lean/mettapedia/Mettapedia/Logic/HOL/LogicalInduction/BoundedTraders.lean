@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.LogicalInduction.Criterion
+module
+
+public import Mettapedia.Logic.HOL.LogicalInduction.Criterion
 
 /-!
 # Bounded-Volume Traders Cannot Exploit
@@ -16,6 +18,8 @@ lies in `[-1, 1]`.  This module proves that fact over the existing
 unit-buyer counterexample that the bounded-volume class genuinely excludes
 real traders.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.LogicalInduction
 

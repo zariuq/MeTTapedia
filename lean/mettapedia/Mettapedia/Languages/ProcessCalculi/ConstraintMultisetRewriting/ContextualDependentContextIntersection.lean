@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentVariableFactorization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentVariableFactorization
 
 /-!
 # The computed common context is a typed variable intersection
@@ -8,6 +10,8 @@ contexts. Compatible variable inclusions into those contexts with equal
 ambient images factor through the selection, uniquely. The factor is
 computed by finite lookup and preserves declaration types exactly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

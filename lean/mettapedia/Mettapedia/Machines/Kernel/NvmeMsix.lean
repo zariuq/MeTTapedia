@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Kernel-owned NVMe MSI-X routing
@@ -7,6 +9,8 @@ An independent finite model of the capability/table checks used before the
 current kernel enables vector 34.  The PCI configuration and BAR readback are
 native evidence; this model captures the admitted planning law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

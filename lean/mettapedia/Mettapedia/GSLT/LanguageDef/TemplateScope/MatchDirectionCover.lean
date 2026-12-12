@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionExamples
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionExamples
 
 /-!
 # Template scope: rule M's covering patterns, with both sides
@@ -42,6 +44,8 @@ covering pattern.
 
 The kernel-checked programs are in `MatchDirectionCoverExamples`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

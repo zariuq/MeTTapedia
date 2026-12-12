@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryLocalPC
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryLocalPC
 
 /-!
 # A genuine local predictive-coding energy for routed action memory
@@ -11,6 +13,8 @@ After finite settling, parameter credit is the partial derivative of the same
 energy with the states detached.  It is therefore not reverse-mode
 differentiation through the finite inference unroll.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 namespace ActionMemoryLocalPC
@@ -204,6 +208,13 @@ private theorem hasDerivAt_tanh_localEnergy (input : ℝ) :
   simp only [tanhSlope]
   field_simp [(Real.cosh_pos input).ne']
   nlinarith [Real.cosh_sq_sub_sinh_sq input]
+
+private theorem hasDerivAt_sub_tanh (offset : ℝ) {f : ℝ → ℝ} {derivative point : ℝ}
+    (h : RealEnergyHasDerivAt f derivative point) :
+    RealEnergyHasDerivAt (fun value => offset - Real.tanh (f value))
+      (-(tanhSlope (f point) * derivative)) point := by
+  simpa only [Function.comp_def, sub_eq_add_neg, Pi.neg_apply] using
+    (((hasDerivAt_tanh_localEnergy (f point)).comp point h).neg.const_add offset)
 
 theorem tanhSlope_nonneg (input : ℝ) : 0 ≤ tanhSlope input := by
   exact div_nonneg (by norm_num) (sq_nonneg _)
@@ -959,23 +970,13 @@ theorem ScalarPCProblem.hasDerivAt_feedforwardEnergy_evidenceDrivePath
       (fun value => value + problem.evidenceCoupling * parent)
       1 problem.evidenceDrive :=
     (hasDerivAt_id problem.evidenceDrive).add_const _
-  have htanh := (hasDerivAt_tanh_localEnergy
-    (problem.evidenceDrive + problem.evidenceCoupling * parent)).comp
-      problem.evidenceDrive hinner
-  have htanh' : HasDerivAt
-      (fun value => Real.tanh
-        (value + problem.evidenceCoupling * parent))
-      (tanhSlope
-        (problem.evidenceDrive + problem.evidenceCoupling * parent))
-      problem.evidenceDrive := by
-    simpa [Function.comp_def] using htanh.congr_deriv (by ring)
   have hevidence : HasDerivAt
       (fun value => state.evidence -
         Real.tanh (value + problem.evidenceCoupling * parent))
       (-tanhSlope
         (problem.evidenceDrive + problem.evidenceCoupling * parent))
       problem.evidenceDrive := by
-    simpa [sub_eq_add_neg] using htanh'.neg.const_add state.evidence
+    simpa only [mul_one] using hasDerivAt_sub_tanh state.evidence hinner
   have henergy := hasDerivAt_weightedResidualEnergy
     problem.residualPrecision problem.taskPrecision problem.evidenceDrive
     (fun _value => problem.activeResidual state)
@@ -1050,22 +1051,13 @@ theorem ScalarPCProblem.hasDerivAt_feedforwardEnergy_evidenceCouplingPath
     simpa [add_comm] using
       ((hasDerivAt_id problem.evidenceCoupling).mul_const parent).const_add
         problem.evidenceDrive
-  have htanh := (hasDerivAt_tanh_localEnergy
-    (problem.evidenceDrive + problem.evidenceCoupling * parent)).comp
-      problem.evidenceCoupling hinner
-  have htanh' : HasDerivAt
-      (fun value => Real.tanh (problem.evidenceDrive + value * parent))
-      (tanhSlope
-          (problem.evidenceDrive + problem.evidenceCoupling * parent) * parent)
-      problem.evidenceCoupling := by
-    simpa [Function.comp_def] using htanh
   have hevidence : HasDerivAt
       (fun value => state.evidence -
         Real.tanh (problem.evidenceDrive + value * parent))
       (-(tanhSlope
           (problem.evidenceDrive + problem.evidenceCoupling * parent) * parent))
       problem.evidenceCoupling := by
-    simpa [sub_eq_add_neg] using htanh'.neg.const_add state.evidence
+    exact hasDerivAt_sub_tanh state.evidence hinner
   have henergy := hasDerivAt_weightedResidualEnergy
     problem.residualPrecision problem.taskPrecision problem.evidenceCoupling
     (fun _value => problem.activeResidual state)
@@ -1115,23 +1107,13 @@ theorem ScalarPCProblem.hasDerivAt_feedforwardEnergy_activeDrivePath
       (fun value => value + problem.activeCoupling * state.evidence)
       1 problem.activeDrive :=
     (hasDerivAt_id problem.activeDrive).add_const _
-  have hactiveTanh := (hasDerivAt_tanh_localEnergy
-    (problem.activeDrive + problem.activeCoupling * state.evidence)).comp
-      problem.activeDrive hactiveInner
-  have hactiveTanh' : HasDerivAt
-      (fun value => Real.tanh
-        (value + problem.activeCoupling * state.evidence))
-      (tanhSlope
-        (problem.activeDrive + problem.activeCoupling * state.evidence))
-      problem.activeDrive := by
-    simpa [Function.comp_def] using hactiveTanh.congr_deriv (by ring)
   have hactive : HasDerivAt
       (fun value => state.active -
         Real.tanh (value + problem.activeCoupling * state.evidence))
       (-tanhSlope
         (problem.activeDrive + problem.activeCoupling * state.evidence))
       problem.activeDrive := by
-    simpa [sub_eq_add_neg] using hactiveTanh'.neg.const_add state.active
+    simpa only [mul_one] using hasDerivAt_sub_tanh state.active hactiveInner
   have hparent := hasDerivAt_tanh_localEnergy problem.activeDrive
   have hevidenceInner : HasDerivAt
       (fun value => problem.evidenceDrive +
@@ -1141,20 +1123,6 @@ theorem ScalarPCProblem.hasDerivAt_feedforwardEnergy_activeDrivePath
     simpa [add_comm] using
       (hparent.const_mul problem.evidenceCoupling).const_add
         problem.evidenceDrive
-  have hevidenceTanh := (hasDerivAt_tanh_localEnergy
-    (problem.evidenceDrive +
-      problem.evidenceCoupling * Real.tanh problem.activeDrive)).comp
-      problem.activeDrive hevidenceInner
-  have hevidenceTanh' : HasDerivAt
-      (fun value => Real.tanh
-        (problem.evidenceDrive +
-          problem.evidenceCoupling * Real.tanh value))
-      (tanhSlope
-          (problem.evidenceDrive +
-            problem.evidenceCoupling * Real.tanh problem.activeDrive) *
-        (problem.evidenceCoupling * tanhSlope problem.activeDrive))
-      problem.activeDrive := by
-    simpa [Function.comp_def] using hevidenceTanh
   have hevidence : HasDerivAt
       (fun value => state.evidence - Real.tanh
         (problem.evidenceDrive + problem.evidenceCoupling * Real.tanh value))
@@ -1163,7 +1131,7 @@ theorem ScalarPCProblem.hasDerivAt_feedforwardEnergy_activeDrivePath
             problem.evidenceCoupling * Real.tanh problem.activeDrive) *
         (problem.evidenceCoupling * tanhSlope problem.activeDrive)))
       problem.activeDrive := by
-    simpa [sub_eq_add_neg] using hevidenceTanh'.neg.const_add state.evidence
+    exact hasDerivAt_sub_tanh state.evidence hevidenceInner
   have henergy := hasDerivAt_weightedResidualEnergy
     problem.residualPrecision problem.taskPrecision problem.activeDrive
     (fun value => state.active -

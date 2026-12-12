@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeStepBisim
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeStepBisim
 
 /-!
 # Controls for agreement up to dead names
@@ -15,6 +17,8 @@ knowledge) and the closed maker, which makes occurrence `0` publishing `false` a
   frame and rows, and its knowledge mentions its one name. No live firing is admitted there, while the
   closed maker is admitted at `initial`; the two neither agree up to dead names nor are bisimilar.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

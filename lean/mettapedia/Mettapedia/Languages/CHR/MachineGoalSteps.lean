@@ -1,9 +1,13 @@
-import Mettapedia.Languages.CHR.MachineRefinement
+module
+
+public import Mettapedia.Languages.CHR.MachineRefinement
 
 /-! Goal-list ticks. Finishing a seed or goal list ends the operational goal
 task; a seed or a tell introduces a constraint; an assignment binds, checks
 or faults; `fail` fails. Bindings agree up to `lookup`, so each tick is the
 operational step on the related environment. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

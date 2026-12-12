@@ -1,6 +1,55 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+module
 
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
+import all Mettapedia.GSLT.LanguageDef.BagNormalForm
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationKeeps
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+import all Mettapedia.GSLT.LanguageDef.EquationInvariant
+import all Mettapedia.GSLT.LanguageDef.SchemaTyping
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Generators
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawsCanon
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.OSLF.Framework.ConstructorCategory
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationTails
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Typed
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRawLaws
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStep
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationContext
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 /-!
 # A calculus with replication
 
@@ -11,6 +60,9 @@ canonical form with replication on object processes, and kernel controls read eq
 a copy beside a replication, `!!P`, `!0`, a replicated pair, and, apart, `!(νx)P` from `(νx)!P`, `!P` from `P`, a
 private name from a shared one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -126,12 +178,12 @@ def names : FreeTypeContext := fun _ => some (.base "Name")
 theorem names_base : BaseContext names [] :=
   ⟨fun _ _ found => ⟨"Name", by simpa [names] using found.symm⟩, fun _ member => by simp at member⟩
 
-private def a : Pattern := .fvar "a"
-private def b : Pattern := .fvar "b"
-private def out (channel datum : Pattern) : Pattern := .apply "ROut" [channel, datum]
-private def bang (process : Pattern) : Pattern := .apply "RRep" [process]
-private def par (processes : List Pattern) : Pattern := .collection .hashBag processes none
-private def nu (body : Pattern) : Pattern := .apply "RNu" [.lambda none body]
+def a : Pattern := .fvar "a"
+def b : Pattern := .fvar "b"
+def out (channel datum : Pattern) : Pattern := .apply "ROut" [channel, datum]
+def bang (process : Pattern) : Pattern := .apply "RRep" [process]
+def par (processes : List Pattern) : Pattern := .collection .hashBag processes none
+def nu (body : Pattern) : Pattern := .apply "RNu" [.lambda none body]
 private def nil : Pattern := .apply "RNil" []
 
 theorem name_typed {bound : List TypeExpr} (name : String) :

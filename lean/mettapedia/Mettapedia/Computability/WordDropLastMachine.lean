@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineComposition
+module
+
+public import Mettapedia.Computability.StackMachineComposition
 
 /-!
 # Dropping a final physical symbol with a finite buffer
@@ -7,6 +9,8 @@ One pending symbol delays publication until the next symbol arrives. At end
 of input the pending symbol is discarded, and the temporary stack is reversed
 back to the input/output port. No whole word enters the finite registers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

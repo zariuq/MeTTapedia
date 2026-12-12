@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolScopeReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolScopeReflection
 
 /-!
 # Exact communication exposure after removing unused private scopes
@@ -11,6 +13,9 @@ context. Closing its unchanged private telescope gives the supplied endpoint
 by the actual unused-scope equation, including scopes activated in a newly
 released continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Order.Heyting.Basic
-import Mettapedia.Logic.HOL.CanonicalTheory
+module
+
+public import Mathlib.Order.Heyting.Basic
+public import Mettapedia.Logic.HOL.CanonicalTheory
 
 /-!
 # Lindenbaum–Tarski Heyting algebra of a closed HOL theory set
@@ -17,6 +19,8 @@ its `PartialOrder`, `GeneralizedHeytingAlgebra`, and `HeytingAlgebra` structures
 - J. Lambek and P. J. Scott, *Introduction to Higher-Order Categorical Logic*,
   Cambridge University Press, 1986.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

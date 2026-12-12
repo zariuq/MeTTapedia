@@ -1,9 +1,14 @@
-import Algorithms.MeTTa.Simple.Parser
-import Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel
-import Mettapedia.GSLT.Core.BranchingTemporal
-import Mathlib.Data.List.Chain
+module
+
+public import Algorithms.MeTTa.Simple.Parser
+public import Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel
+public import Mettapedia.GSLT.Core.BranchingTemporal
+public import Mathlib.Data.List.Chain
 
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1946,7 +1951,7 @@ namespace Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution.Controller
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution.Search
 
-private def Phase.SearchReachable : Phase → Prop
+def Phase.SearchReachable : Phase → Prop
   | .running => True
   | .guarding context | .blocked context | .stale context _ _ => context.search.Reachable
 

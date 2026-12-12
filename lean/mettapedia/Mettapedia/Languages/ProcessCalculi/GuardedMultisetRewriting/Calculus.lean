@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Reflection
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.ValuesAndSpaces
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Matching
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedSharing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Reflection
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.ValuesAndSpaces
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Matching
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedSharing
 
 /-!
 # Guarded multiset rewriting, assembled
@@ -59,6 +61,9 @@ their equations (`sealed_bisimulation`); unrestricted syntax readers collapse th
   (`Process.Step.no_make_without_send`, new here at the level of the step; the run-level forms are
   `RegionPermissions.board_verdicts_derivable` and the tier-0 kernel's rights theorem).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

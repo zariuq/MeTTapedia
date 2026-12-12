@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeSourceContexts
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSourceContexts
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
 
 /-!
 # Complete-value erasure under genuinely embedded source contexts
@@ -10,6 +12,8 @@ earned on raw constructors and complete siblings and then on both equation
 quotients. It does not extend to arbitrary administrative contexts, whose
 erasure is already known to fail the complete-value action square.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

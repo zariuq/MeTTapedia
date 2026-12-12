@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedCreditReadout
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FiniteSettlingGradientGap
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedCreditReadout
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FiniteSettlingGradientGap
 
 /-!
 # Work-normalized certificates for truncated credit
@@ -10,6 +12,8 @@ relative to the direction actually observed. This module derives that
 observable alignment gate, composes it with the Hilbert finite-settling bound,
 and separates per-round task progress from fixed and per-sweep work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

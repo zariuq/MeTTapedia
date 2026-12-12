@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
+import all Init.Prelude
 
 /-!
 # The call-guard HOL invariant represented by a declared logical signature
@@ -17,6 +20,9 @@ Changing that model's predicate preserves all formation and the same HOL
 derivation but refutes validity. No HOL proof-as-inhabitant translation, native
 cumulative-tower candidate logic selection, or complete CeTTa correctness theorem is asserted.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -62,7 +68,7 @@ def rules : Rules Tower.Head := extendRules Tower.rules declarations
 private theorem proposition_lookup :
     rules.constantType `HOLInterface.prop = some (sortTm Tower.zero) := by decide
 
-private theorem implication_lookup : rules.constantType `HOLInterface.implication =
+theorem implication_lookup : rules.constantType `HOLInterface.implication =
     some (typeAt types 0 (.arr .prop (.arr .prop .prop))) := by decide
 
 private theorem universal_lookup :

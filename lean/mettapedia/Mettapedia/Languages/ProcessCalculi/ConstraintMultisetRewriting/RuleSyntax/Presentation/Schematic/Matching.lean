@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Language
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Language
 
 /-!
 # The framework's step of a program with unknowns, on stores of ground rows
@@ -20,6 +22,9 @@ builtin equality (`noEq`):
 * `semanticStep_beside`: **the parallel context rule holds**: a step of a store is a step of the store
   beside further rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

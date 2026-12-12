@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
-import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsValueDeterminism
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsValueDeterminism
 
 /-!
 # Declared field positions and independent record reads
@@ -10,6 +12,8 @@ reader separately chooses the emitted positional access. These laws compare
 the two traversals and the actual target value projection, without treating
 reference non-nullness as proof of a live dereference.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

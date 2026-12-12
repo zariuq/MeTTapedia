@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingParts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingParts
 
 /-!
 # Reading back one absorption
@@ -8,6 +10,9 @@ copy uses (`absorbOnce_shape`). Read back, the block with the copy is the block 
 come innermost (`decode_narrow`), they move down into the ambients holding the copy and the copy is absorbed by the
 replication there (`absorb_core`), and the restrictions left unused drop (`decode_drop`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

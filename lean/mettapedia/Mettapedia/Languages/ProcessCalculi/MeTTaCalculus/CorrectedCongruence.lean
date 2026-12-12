@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedAdequacy
 
 /-!
 # The corrected step modulo the bag laws
@@ -17,6 +19,9 @@ The laws act on the parallel composition being executed, not inside patterns:
 a pattern compared modulo commutativity would need unification modulo
 associativity and commutativity, which has no principal unifier in general.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

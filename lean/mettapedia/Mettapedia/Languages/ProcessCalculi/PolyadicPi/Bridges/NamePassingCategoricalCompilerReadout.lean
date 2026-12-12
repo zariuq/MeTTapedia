@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalConstructorReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalConstructorReadout
 
 /-!
 # The entire independently authored compiler in the categorical model
@@ -8,6 +10,9 @@ products, abstraction, evaluation and communication primitives. The
 comparison retains ordinary source program variables as full return
 functions and computes every represented future call.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

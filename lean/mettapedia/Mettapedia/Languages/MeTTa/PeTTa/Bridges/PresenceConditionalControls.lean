@@ -1,8 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalRegion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardContinuationControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalRegion
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalRegion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardContinuationControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardContinuationControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryRegion
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryRegion
 
 /-! Literal conditional controls: only the selected body runs, and a pause
 or allocation boundary retains the condition's effects and both branches. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
 
 /-!
 # Finite replay of selected algebraic schema instances
@@ -13,6 +15,8 @@ substitution. Equal equations in different rows remain different receipts.
 These are scoped term codes, not a byte parser or an inductive admission
 algorithm. A root decoder alone grants neither typing nor normalization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

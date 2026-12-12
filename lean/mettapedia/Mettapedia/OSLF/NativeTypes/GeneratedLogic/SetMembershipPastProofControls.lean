@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalityControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalityControls
+
+@[expose] public section
 
 /-!
 # Controls: past modalities and quantifiers over a type, as proof terms of the package
@@ -121,3 +125,5 @@ theorem refuted_controls :
 end Package
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

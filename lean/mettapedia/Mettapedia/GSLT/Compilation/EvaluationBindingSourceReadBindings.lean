@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadSorts
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadSorts
 
 /-! # Public binding installation on a generated declared contraction
 
@@ -6,6 +8,9 @@ An indexed guest row can carry its full binding declaration explicitly.
 The reader checks the added continuation dependency and both new occurrences
 and keeps the entire declaration, including every direction-specific use.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL

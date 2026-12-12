@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
 
 /-! Source Erlang values use only constructors and fixed vectors. In
 particular, closure captures introduce neither binding metadata nor open
 collection rests into an executable mailbox payload. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestContract
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestContract
+import Mathlib.Tactic.NormNum
 
 /-!
 # Canonical wire snapshot for a native packed forest
@@ -13,6 +16,9 @@ meaning remains in a separate `IdentityTable`; decoding bytes cannot create
 that authority.  Likewise, a decoded view must still satisfy `Represents`
 before it inherits the exact ParserPack proof-fibre theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -498,7 +504,7 @@ def Snapshot.completedView? (snapshot : Snapshot) : Option NativeForestView :=
 
 /-! ## Cross-runtime canaries and negative controls -/
 
-private def canaryNodeSymbol : RawNode := {
+def canaryNodeSymbol : RawNode := {
   kind := 2
   symbolId := 3
   productionIndex := noneIndex
@@ -515,7 +521,7 @@ private def canaryNodeSymbol : RawNode := {
   choiceCount := 1
 }
 
-private def canaryNodeTerminal : RawNode := {
+def canaryNodeTerminal : RawNode := {
   kind := 0
   symbolId := 10
   productionIndex := noneIndex
@@ -532,7 +538,7 @@ private def canaryNodeTerminal : RawNode := {
   choiceCount := 0
 }
 
-private def canaryChoice : RawChoice := {
+def canaryChoice : RawChoice := {
   parent := 0
   prefixNode := noneIndex
   childNode := 1
@@ -541,7 +547,7 @@ private def canaryChoice : RawChoice := {
   bytePivot := 0
 }
 
-private def canarySnapshot : Snapshot := {
+def canarySnapshot : Snapshot := {
   outcome := 0
   nodes := [canaryNodeSymbol, canaryNodeTerminal]
   choices := [canaryChoice]
@@ -566,7 +572,7 @@ theorem canarySnapshot_roundTrip :
     decodeSnapshot? (encodeSnapshot canarySnapshot) = some canarySnapshot :=
   decodeSnapshot?_encodeSnapshot canarySnapshot canarySnapshot_encodable
 
-private def canaryView : NativeForestView := {
+def canaryView : NativeForestView := {
   nodes := [
     { kind := .symbol 3
       scalarStart := 0
@@ -616,7 +622,7 @@ theorem unknown_node_kind_rejected :
       [{canaryNodeSymbol with kind := 4}, canaryNodeTerminal]} = none := by
   rfl
 
-private def canaryWitnessNode : NativeNode := {
+def canaryWitnessNode : NativeNode := {
   kind := .terminal 10 (.witness 37)
   scalarStart := 0
   scalarStop := 1
@@ -626,7 +632,7 @@ private def canaryWitnessNode : NativeNode := {
   choiceCount := 0
 }
 
-private def canaryRawWitnessNode : RawNode := {
+def canaryRawWitnessNode : RawNode := {
   canaryNodeTerminal with
   terminalValueKind := 2
   terminalWitnessId := 37

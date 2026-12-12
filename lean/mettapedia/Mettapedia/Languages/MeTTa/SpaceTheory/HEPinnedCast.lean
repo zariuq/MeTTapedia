@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.ScopedCastSearch
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETraceExtension
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ScopedCastSearch
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETraceExtension
 
 /-! Normalize the type lookup at a fixed reached world and annotated input. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

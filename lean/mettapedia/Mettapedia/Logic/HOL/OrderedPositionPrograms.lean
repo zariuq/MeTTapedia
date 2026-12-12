@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ConstructorPositionPrograms
-import Mettapedia.Logic.HOL.SuccessorOrder
-import Mettapedia.TypeTheory.OrderedPositionSegments
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionPrograms
+public import Mettapedia.Logic.HOL.SuccessorOrder
+public import Mettapedia.TypeTheory.OrderedPositionSegments
 
 /-!
 # Typed programs for ordered position segments
@@ -10,6 +12,8 @@ The compiled relation tests its first segment, then shifts later slots by that
 count. Arithmetic is defined by successor closure, without extra constants.
 The interpretation retains ordered lookup, including repeated child indices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

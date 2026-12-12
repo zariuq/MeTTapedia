@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
-import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+public import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
 
 /-!
 # Transporting retained rule occurrences along an authored rule extension
@@ -10,6 +12,8 @@ list. It induces a natural, endpoint-preserving graph map between the located
 event presheaves. Rule indices and structural firing locations survive this
 map; only the list of available rules is enlarged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

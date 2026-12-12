@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemantics
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsInf
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemantics
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsInf
 
 /-!
 # Finite fuzzy quantifiers as the counting instance of the arbitrary-domain semantics
@@ -11,6 +13,8 @@ The finite Chapter-11 fuzzy quantifier semantics lives in
 `FuzzyQuantifierSemanticsInf` under the normalized counting capacity
 (`nearOneMassInf_counting_eq_nearOneFraction` and its companions).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

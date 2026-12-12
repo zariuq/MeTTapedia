@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWithin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWithin
 
 /-!
 # Exact arguments: the pattern condition with the inclusion of universes written out
@@ -20,6 +22,9 @@ reading too.
 * `Problem.narrowsTo`, `sweepExact`: the sweep split by the test; a stuck exact problem is tagged when one of its
   unknowns' declarations, written one universe position lower, gives a problem that commits.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

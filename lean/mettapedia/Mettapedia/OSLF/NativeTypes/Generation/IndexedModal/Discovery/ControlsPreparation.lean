@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsParameters
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsParameters
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsParameters
 
 /-! # Independent generated-question preparation controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

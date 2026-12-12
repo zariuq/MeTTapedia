@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OwnedPullDriver
+module
+
+public import Mettapedia.Machines.OwnedPullDriver
 
 /-!
 # Transporting an entered job and its untried equation frontier
@@ -13,6 +15,8 @@ traces. It preserves duplicate equations and caller captures, including empty
 frames and split driver execution. Pointer ownership, snapshot validation,
 foreign solver correctness and C/source-fuel correspondence are separate duties.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

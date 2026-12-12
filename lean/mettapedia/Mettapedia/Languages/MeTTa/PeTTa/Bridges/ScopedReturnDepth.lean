@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedUnifyingQueryContinuation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedUnifyingQueryContinuation
 
 /-!
 # A retained return continuation at its owning collection depth
@@ -8,6 +10,9 @@ outer continuation belongs to its suspended caller. These operations reuse
 the existing protected-goal attachment and transport it through the actual
 collection-entry and returned-work constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

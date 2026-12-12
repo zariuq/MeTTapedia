@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DeclaredComputations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHeadNormalization
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DeclaredComputations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHeadNormalization
+import all Init.Prelude
 
 /-!
 # Vectors with their dependent eliminator in the cumulative tower
@@ -59,6 +62,9 @@ presentation without hypotheses. The declarations are stated at every generic eq
 laws of the model (`constantsAt`), so they hold for the algorithmic equality as well; completeness
 of the conversion algorithm and decided equality follow in `TowerVectorsConversion`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -338,27 +344,27 @@ def roles : Roles Tower.Head := fun name =>
   else if name = idElim then .computes 6 (.split 5 .constructor fun _ => .leaf)
   else TowerNumbersModel.roles name
 
-theorem roles_num : roles num = .inductive ctors := rfl
-theorem roles_zero : roles zero = .constructor 0 := rfl
-theorem roles_succ : roles succ = .constructor 1 := rfl
-theorem roles_numRec : roles numRec = .computes 4 (.split 3 .constructor fun _ => .leaf) := rfl
-theorem roles_unit : roles unit = .inductive unitCtors := rfl
-theorem roles_tt : roles tt = .constructor 0 := rfl
+theorem roles_num : roles num = .inductive ctors := by rfl
+theorem roles_zero : roles zero = .constructor 0 := by rfl
+theorem roles_succ : roles succ = .constructor 1 := by rfl
+theorem roles_numRec : roles numRec = .computes 4 (.split 3 .constructor fun _ => .leaf) := by rfl
+theorem roles_unit : roles unit = .inductive unitCtors := by rfl
+theorem roles_tt : roles tt = .constructor 0 := by rfl
 theorem roles_unitRec : roles unitRec =
-    .computes (unitCtors.length + 2) (.split (unitCtors.length + 1) .constructor fun _ => .leaf) := rfl
-theorem roles_vec : roles vec = .computes (1 + 1 + 0) (.split 1 .constructor fun _ => .leaf) := rfl
+    .computes (unitCtors.length + 2) (.split (unitCtors.length + 1) .constructor fun _ => .leaf) := by rfl
+theorem roles_vec : roles vec = .computes (1 + 1 + 0) (.split 1 .constructor fun _ => .leaf) := by rfl
 theorem roles_vecElim : roles vecElim = .computes (4 + 1 + 1) (.split 4 .constructor fun _ => .leaf) :=
-  rfl
-theorem roles_add : roles add = .computes (0 + 1 + 1) (.split 0 .constructor fun _ => .leaf) := rfl
-theorem roles_void : roles void = .inductive [] := rfl
+  by rfl
+theorem roles_add : roles add = .computes (0 + 1 + 1) (.split 0 .constructor fun _ => .leaf) := by rfl
+theorem roles_void : roles void = .inductive [] := by rfl
 theorem roles_voidRec : roles voidRec =
     .computes (([] : List (DeclName × List (Field Tower.Head))).length + 2)
       (.split (([] : List (DeclName × List (Field Tower.Head))).length + 1) .constructor
-        fun _ => .leaf) := rfl
+        fun _ => .leaf) := by rfl
 theorem roles_belowStep : roles belowStep =
-    .computes (1 + 1 + 0) (.split 1 .constructor fun _ => .leaf) := rfl
-theorem roles_below : roles below = .computes (0 + 1 + 1) (.split 0 .constructor fun _ => .leaf) := rfl
-theorem roles_idElim : roles idElim = .computes 6 (.split 5 .constructor fun _ => .leaf) := rfl
+    .computes (1 + 1 + 0) (.split 1 .constructor fun _ => .leaf) := by rfl
+theorem roles_below : roles below = .computes (0 + 1 + 1) (.split 0 .constructor fun _ => .leaf) := by rfl
+theorem roles_idElim : roles idElim = .computes 6 (.split 5 .constructor fun _ => .leaf) := by rfl
 
 /-- The inductive types are `num`, `unit` and `void`. -/
 theorem roles_inductive {T : DeclName} {cs : List (DeclName × List (Field Tower.Head))}

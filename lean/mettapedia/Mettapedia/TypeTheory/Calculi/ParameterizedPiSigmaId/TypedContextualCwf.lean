@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualFibres
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualFibres
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-!
 # Dependent comprehension on typed context equations
@@ -10,6 +12,8 @@ retyping of the supplied term using typed equality. The quotient substitution
 laws and comprehension beta and eta equations are proved for these choices;
 no equality of chosen raw annotations is imposed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

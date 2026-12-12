@@ -1,7 +1,9 @@
-import Mettapedia.Logic.LP.Core
-import Mathlib.Data.Multiset.DershowitzManna
-import Mathlib.Data.Prod.Lex
-import Mathlib.Data.Finset.Max
+module
+
+public import Mettapedia.Logic.LP.Core
+public import Mathlib.Data.Multiset.DershowitzManna
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Ground superposition: literals, clauses, orderings and the inference rules
@@ -35,6 +37,8 @@ lexicographic path orderings with a total precedence are such orderings on groun
 * **Redundancy** (`Redundant`, `RedundantInference`, `Saturated`): a clause, or an inference's
   conclusion, follows from clauses of the set smaller than the clause, or than the main premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -150,7 +154,7 @@ theorem key_injective : Function.Injective (key : Lit T → T ×ₗ (Bool ×ₗ 
 
 instance : LinearOrder (Lit T) := LinearOrder.lift' key key_injective
 
-instance [WellFoundedLT T] : WellFoundedLT (Lit T) := ⟨InvImage.wf key wellFounded_lt⟩
+instance [WellFoundedLT T] : WellFoundedLT (Lit T) := ⟨(InvImage.wf key wellFounded_lt).apply⟩
 
 theorem lt_iff {L M : Lit T} : L < M ↔ L.lhs < M.lhs ∨ L.lhs = M.lhs ∧
     (L.negative < M.negative ∨ L.negative = M.negative ∧ L.rhs < M.rhs) := by

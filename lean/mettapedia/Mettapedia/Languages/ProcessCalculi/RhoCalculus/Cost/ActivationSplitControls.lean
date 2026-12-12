@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitCanonicalEntry
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLocatedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitCanonicalEntry
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLocatedControls
 
 /-!
 # Discriminating split-funding controls
@@ -10,6 +12,9 @@ with two cells, retaining nonempty ordered tails. One product signature is
 still one exact literal authority atom and cannot supply a two-atom split
 demand from one cell.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsPrograms
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsPrograms
+import all Init.Prelude
 
 /-!
 # Finite indices, and lookup by the dependent eliminator
@@ -24,6 +27,9 @@ recursor, with no method. Its equations hold in conversion: `lookup A (succ k) (
 
 Every program is a judgment in the context of its variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

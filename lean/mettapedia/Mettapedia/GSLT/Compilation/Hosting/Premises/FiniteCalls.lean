@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentLimits
-import Mettapedia.GSLT.Compilation.Hosting.Premises.WeightedStages
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentLimits
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.WeightedStages
 
 /-!
 # Finitely many calls, and finitely many answers to each
@@ -16,6 +18,9 @@ term are still finite when finitely many calls are made from it and each has fin
   `perRule_saturates_iff_of_libraryAnswersCheck`): when the check passes, the run saturates at the terms from which
   finitely many calls are made, and at no others. This is the statement for an evaluator whose steps can run for ever.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DeepErrorCoordinateAcceleration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DeepErrorCoordinateAcceleration
 
 /-!
 # Canonical masked layout for three error sites
@@ -15,6 +17,9 @@ linear isometries, so padding removal and flat packing preserve the Euclidean
 norm exactly.  A different site order remains an isometry but is not the same
 layout; the final fixture records that distinction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

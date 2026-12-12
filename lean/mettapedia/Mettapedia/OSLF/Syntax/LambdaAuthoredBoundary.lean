@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-!
 # A binder-local premise boundary in the authored lambda rung
@@ -12,6 +14,9 @@ check. This is a bounded obstruction for that translation, not a theorem that
 no richer authored-premise interface can express LamCong.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.LambdaAuthoredBoundary
@@ -19,7 +24,7 @@ namespace Mettapedia.OSLF.Binding.LambdaAuthoredBoundary
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.RuleBinding
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 /-- The displayed LamCong shape translated into the current premise carrier.
 Its intended premise is under the lambda binder; the current carrier records

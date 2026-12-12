@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
-import Mettapedia.Computability.PNP.CruxKpolyCoverageExactVisibleBridge
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageExactVisibleBridge
 
 /-!
 # CruxSynthesisRegressionKpolyVisibleBridgeInterfaces
 
 Clocked/exact-visible interface and product/fielded bridge regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

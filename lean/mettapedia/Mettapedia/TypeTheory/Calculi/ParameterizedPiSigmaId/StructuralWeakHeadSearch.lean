@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
 
 /-!
 # Bounded structural weak-head conversion proposals
@@ -10,6 +12,8 @@ identity endpoints retain their authored syntax. The public comparison replays
 its proposed recipe with the independent conversion checker. Failure is not a
 non-convertibility result, and fuel bounds this producer rather than the logic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.StructuralWeakHeadSearch

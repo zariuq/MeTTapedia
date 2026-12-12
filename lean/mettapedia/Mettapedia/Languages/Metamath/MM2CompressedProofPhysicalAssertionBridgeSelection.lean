@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeOrder
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionPostDrainInventory
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalBridgeSupportedMembership
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeOrder
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionPostDrainInventory
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalBridgeSupportedMembership
 
 /-!
 # Normal-bridge selection after the assertion drain
@@ -9,6 +11,9 @@ After the four obsolete assertion-launch probes are erased, exact bridge
 membership determines the least scheduler candidate independently of physical
 list order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

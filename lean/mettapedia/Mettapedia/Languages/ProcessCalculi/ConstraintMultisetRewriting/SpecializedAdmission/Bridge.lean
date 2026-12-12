@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Correctness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
-import Mathlib.Data.List.GetD
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Correctness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+public import Mathlib.Data.List.GetD
 
 /-!
 # The reference is the first-order step's admission
@@ -23,6 +25,8 @@ So the verdict the program computes is the step's: `Shapes` is the frame conjunc
 `Shapes`, `Fits` is `Enabled`, `Solvable` is `Consistent`, and the guards are the step's checks
 at every solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -83,9 +87,9 @@ theorem apply_instTerm (R : Rule) (s : St) (p : List Tm) (hp : ∀ q ∈ p, q.cl
   apply Tm.inst_congr
   · intro k _
     by_cases hk : k < R.nparams
-    · simp only [paramSub, mix, if_pos hk]
+    · simp only [paramSub, mix, ite_eq_left hk]
       exact Tm.inst_closed (getD_closed hp k) σ Tm.fresh
-    · simp only [paramSub, mix, if_neg hk]
+    · simp only [paramSub, mix, ite_eq_right hk]
       rfl
   · intro j _
     rfl

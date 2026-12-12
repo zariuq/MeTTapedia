@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.TheoryGraph
-import Mettapedia.Logic.HOL.TypeDerivedSignatureExamples
-import Mettapedia.Logic.HOL.WitnessedSaturation
+module
+
+public import Mettapedia.GSLT.LanguageDef.TheoryGraph
+public import Mettapedia.Logic.HOL.TypeDerivedSignatureExamples
+public import Mettapedia.Logic.HOL.WitnessedSaturation
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

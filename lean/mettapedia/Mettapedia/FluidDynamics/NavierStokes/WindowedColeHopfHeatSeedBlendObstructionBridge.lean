@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionSelfCompatibility
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionSelfCompatibility
 
 /-!
 # Seed-Blend Bridge Obstructions
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstru
 Top-down bridge coefficient laws and their immediate no-bridge corollaries for
 the affine seed-blend route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingValueSorts
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingValueSorts
+import all Mettapedia.GSLT.Compilation.EvaluationArrowValue
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # The complete represented binding-value row in the public inventory
 
@@ -6,6 +11,9 @@ The emitted value control declares the outer continuation. Its operand
 becomes the body metavariable of an anonymous abstraction. The represented
 source contains this entire row, including its written type context.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts
 open Mettapedia.OSLF.MeTTaIL
@@ -15,9 +23,11 @@ open LanguageDef.ModuleSource
 open LanguageDef.WellSorted
 open SourceInventory
 open Administration (rawRows ControlShape)
-open private operand continuation rawArrowRule from Mettapedia.GSLT.Compilation.EvaluationArrowValue
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration (rawArrowRule)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration (continuation)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration (operand)
 open private expanded params_found from Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 def emittedFor (exit : Exit) (n : Layout) (sort head : String) : RewriteRule :=
   input (exit.label n head) (n.eval sort) (exit.target n sort) head
@@ -49,7 +59,7 @@ theorem order_empty {l : LanguageDef} {s : Spec} (base : BaseSlotsFor l s) {g : 
     cases depth
   | succ i => simp at member
 
-private def rawInputFor (exit : Exit) (n : Layout) (sort head : String) : RewriteRule :=
+def rawInputFor (exit : Exit) (n : Layout) (sort head : String) : RewriteRule :=
   let term := Pattern.apply head [.fvar (operand n)]
   let k := Pattern.fvar (continuation n)
   controlRule (exit.label n head) [(continuation n,.base (n.kont sort))]

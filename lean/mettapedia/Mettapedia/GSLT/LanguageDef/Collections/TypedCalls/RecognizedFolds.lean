@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
 
 /-!
 # Recognized folds: one walk of the spine for two equations
@@ -64,6 +66,9 @@ the exact fold where its right partial sums fit
 equations answer otherwise, which is why recognition requires none
 (`Controls.user_plus_breaks`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

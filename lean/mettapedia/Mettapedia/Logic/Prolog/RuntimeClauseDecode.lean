@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Prolog.ReaderSource
-import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
+module
+
+public import Mettapedia.Logic.Prolog.ReaderSource
+public import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
 
 /-!
 # Dynamic clause decoding on the canonical Prolog representation
@@ -14,6 +16,9 @@ It does not select or execute a clause and it has no database authority.  A
 later runtime-session transition may consume the resulting canonical
 `SourceSignature.Clause`; there is no second parser, goal decoder, or resolver.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.RuntimeClauseDecode
 

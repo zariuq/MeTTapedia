@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.TerminatingStreamingRowEmission
+module
+
+public import Mettapedia.GSLT.Core.TerminatingStreamingRowEmission
 
 /-!
 # Compact Appendix-B byte classifier as a GSLT stage
@@ -19,6 +21,9 @@ or MM2 runtime.  Those two later adapters owe exact comparison theorems:
 Keeping those adapters separate prevents either one from becoming the semantic
 definition of the other.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -422,12 +427,12 @@ theorem scannerStreamRow_actionCount_le_one
   exact dispatch_actionCount_le_one phase occurrence.byte
     (classify phase occurrence.byte)
 
-private def streamTerminalACanary : ByteOccurrence Unit where
+def streamTerminalACanary : ByteOccurrence Unit where
   owner := ()
   position := 0
   byte := UInt8.ofNat 65
 
-private def streamInvalidCanary : ByteOccurrence Unit where
+def streamInvalidCanary : ByteOccurrence Unit where
   owner := ()
   position := 1
   byte := UInt8.ofNat 48

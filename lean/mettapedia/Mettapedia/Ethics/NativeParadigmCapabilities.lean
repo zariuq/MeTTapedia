@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.MoralUndecidability
+module
+
+public import Mettapedia.Ethics.MoralUndecidability
 
 /-!
 # Native ethical paradigm capabilities
@@ -33,6 +35,8 @@ responsiveness code has neither a finite computable duty theory nor a finite
 computable conditional-target theory.  Its semantic embeddings remain valid,
 but they retain the source theory's undecidable content.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

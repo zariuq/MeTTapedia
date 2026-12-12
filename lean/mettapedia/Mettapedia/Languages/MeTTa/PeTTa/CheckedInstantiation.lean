@@ -1,5 +1,8 @@
-import Mettapedia.Logic.LP.Substitution
-import Mathlib.Tactic.DeriveFintype
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.LP.Substitution
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Instantiation entry contracts for relational calls
@@ -10,6 +13,8 @@ in the complete call vector. Thus aliases and nested sharing are visible;
 testing only the root with a variable predicate is insufficient.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.CheckedInstantiation
@@ -18,7 +23,8 @@ open Mettapedia.Logic.LP
 
 inductive Mode where
   | input | output | any
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CheckedInstantiation.Mode
 
 variable {σ : LPSignature} [DecidableEq σ.vars]
 

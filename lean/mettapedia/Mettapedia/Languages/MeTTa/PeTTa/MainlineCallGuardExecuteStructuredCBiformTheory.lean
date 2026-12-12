@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteBiformTheory
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCPass
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteBiformTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCPass
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

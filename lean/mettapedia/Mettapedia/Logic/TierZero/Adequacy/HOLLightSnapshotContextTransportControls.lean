@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotContextTransportSemantics
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublicationControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotContextTransportSemantics
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublicationControls
 
 /-!
 # Earned inclusion succeeds physically; public copies and unknown IDs fail
@@ -10,6 +12,9 @@ original proof through a fully formed ordinary CMR selection. Every private
 snapshot/metadata occurrence survives and the original independent source
 weakening justifies the exact full theorem at its target context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

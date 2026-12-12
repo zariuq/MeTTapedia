@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalNormalization
+module
+
+public import Mettapedia.GSLT.Core.OperationalNormalization
 
 /-!
 # Administrative progress for existing operational readbacks
@@ -12,6 +14,9 @@ composes the two proved accessibility transfers. It does not choose a new rank
 from an erased existential witness. No finite branching or computability of the
 systems or rank is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

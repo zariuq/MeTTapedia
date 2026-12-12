@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Encoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.HeadSeparation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Encoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.HeadSeparation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSyntax
 
 /-!
 # Literal control and continuation data of the hosted definition interpreter
@@ -11,12 +13,16 @@ result; the value invariant is proved by operation correspondence, not by this
 constructor alone. These tags do not impose authority on arbitrary extensions.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open SourceLanguage.Elaboration
+open SourceLanguage.HeadSeparation
 
 abbrev activeTag : String := "hd-active"
 abbrev doneTag : String := "hd-done"

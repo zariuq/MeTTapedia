@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicEmission
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicLookup
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicEmission
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicLookup
 
 /-!
 # Emitting symbolic premises into a contiguous image
@@ -9,6 +11,9 @@ All role refusals can share a single false-return endpoint.
 An invalid ordinal has its own endpoint, before any
 candidate memory is read. TELL has only a continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
-import Mettapedia.Logic.WitnessObservations
-import Mettapedia.Logic.ProjectedObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+public import Mettapedia.Logic.WitnessObservations
+public import Mettapedia.Logic.ProjectedObservations
 
 /-! Converses for the actual constraint-rewriting observation interfaces.
 Exact counts characterize occurrence coverage model by model; preservation
 of protected solution projections characterizes all observable queries. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

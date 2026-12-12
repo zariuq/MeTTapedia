@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.ReifiedActions
+module
+
+public import Mettapedia.GSLT.Contracts.ReifiedActions
 
 /-!
 # Rely–guarantee claims as authority
@@ -42,6 +44,8 @@ says what it may do to them.  The product of two separation algebras
 * An action outside its own guarantee breaks a coexisting frame
   (`outside_guarantee_not_preserves`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

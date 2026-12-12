@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.Core
+module
+
+public import Mettapedia.Ethics.Core
 
 /-!
 # Where deontic verdicts and value verdicts come apart
@@ -25,6 +27,8 @@ verdict equals the value verdict exactly when none of three divergences occurs
 
 No other combination separates the verdicts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

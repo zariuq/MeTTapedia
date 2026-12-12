@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeScopeRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeScopeRenaming
 
 /-!
 # Corresponding source cursors keep their scope addresses
@@ -7,6 +9,8 @@ Variable names in a saved template and addresses of live scopes
 are different coordinates. Changing the first does not change
 which scope a returning child reads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

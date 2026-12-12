@@ -16,8 +16,12 @@ This evidence feeds into the RepairLog decisions.
 - emotion.kif, FOET seed ontology lines cited where applicable
 - "axiom census" = grep of (instance ?X Concept) and similar patterns
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Core
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.GF.HandCrafted.Core
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SUMO.AxiomCensus
 
@@ -27,7 +31,7 @@ structure AxiomUsage where
   pattern : String       -- the axiom pattern, e.g., "(instance ?X Pain)"
   usageType : String     -- "process-like" | "attribute-like" | "relation-like" | "class-decl"
   note : String          -- explanation
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.GF.SUMO.AxiomCensus.AxiomUsage
 
 /-- Full usage evidence for a flagged concept. -/
 structure ConceptEvidence where
@@ -39,7 +43,7 @@ structure ConceptEvidence where
   causalRole : Option String       -- "cause" | "effect" | "neutral" | "meta"
   recommendation : String          -- our recommendation
   automatable : Bool               -- can the recommendation be automated?
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.GF.SUMO.AxiomCensus.ConceptEvidence
 
 instance : ToString ConceptEvidence where
   toString e :=

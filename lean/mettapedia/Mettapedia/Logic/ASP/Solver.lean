@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ASP.Nogoods
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
+module
+
+public import Mettapedia.Logic.ASP.Nogoods
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
 
 /-!
 # The conflict-driven solver as a transition system
@@ -85,6 +87,8 @@ the discarded trail suffix. Configurations read out as search outcomes
 (`Config.outcome`): a running configuration is cut off, never refuted
 (`outcome_status_cutOff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

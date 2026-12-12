@@ -3,11 +3,13 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.MeasurableSpace.Basic
-import Mathlib.MeasureTheory.MeasurableSpace.Defs
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Function.SimpleFunc
-import Mathlib.Topology.Instances.Real.Lemmas
+module
+
+public import Mathlib.MeasureTheory.MeasurableSpace.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Function.SimpleFunc
+public import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # Billingsley Chapter 2, Section 13: Measurable Functions and Mappings
@@ -32,6 +34,8 @@ measurable set is measurable — this is `Measurable` in mathlib.
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 13][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 

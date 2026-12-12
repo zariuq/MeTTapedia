@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaPatternSemantics
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaPatternSemantics
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -201,7 +205,7 @@ theorem alpha_patterns_binding_observation_observed (source values : List Term) 
     ∃ environment, matchTerms source values = some environment ∧
       ValuationFor (valuation ∘ rename) first environment := by
   obtain ⟨matched, matchProof, mergeProof⟩ := candidate
-  have inputs := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof valuation).mp satisfied
+  have inputs := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof.logical valuation).mp satisfied
   have same :=
     (Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory.matchRel_solution_iff
       matchProof valuation).mp inputs.1
@@ -275,7 +279,7 @@ theorem alpha_patterns_binding_observation (source values : List Term) (first : 
     ∃ environment, matchTerms source values = some environment ∧
       ValuationFor (valuation ∘ rename) first environment := by
   obtain ⟨matched, matchProof, mergeProof⟩ := viable
-  have inputSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof valuation).mp satisfied
+  have inputSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof.logical valuation).mp satisfied
   have same :=
     (Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory.matchRel_solution_iff
       matchProof valuation).mp inputSatisfied.1
@@ -310,9 +314,9 @@ theorem equation_variant_has_candidate {space : Space} {live : List Atom}
   exact ⟨output, freshLhs, freshRhs, matched,
     ⟨rawLhs, rawRhs, member,
       ⟨rename, injective, leftRenamed, rightRenamed, privateNames⟩, matchProof⟩,
-    mergeProof.logicalMerge
+    ⟨mergeProof.logicalMerge
       ⟨_, Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport.specTypeBindingSatisfied_of_heBindingSatisfied
-        outputSatisfied⟩, fun _ _ => rfl⟩
+        outputSatisfied⟩, outputValues⟩, fun _ _ => rfl⟩
 
 /-- Equation selection from a closed query cannot create a rule or invent a
 match by choosing private names or a redundant binding representation. -/
@@ -324,17 +328,17 @@ theorem equation_candidate_reflects_closed_query {space : Space} {live : List At
     ∃ rawLhs rawRhs, .expression [.symbol "=", rawLhs, rawRhs] ∈ space.atoms ∧
       ∃ model, HEAtomEquationSatisfied model query rawLhs := by
   obtain ⟨freshLhs, freshRhs, matched, ruleMatch, mergeProof, _⟩ := candidate
-  obtain ⟨valuation, satisfied⟩ := Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_model mergeProof
+  obtain ⟨valuation, satisfied⟩ := Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_model mergeProof.logical
   obtain ⟨rawLhs, rawRhs, member, variant, matchProof⟩ := ruleMatch
   obtain ⟨rename, _, leftRenamed, _, _⟩ := variant
-  have matchedSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof valuation).mp satisfied |>.1
+  have matchedSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof.logical valuation).mp satisfied |>.1
   have same :=
     (Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory.matchRel_solution_iff
       matchProof valuation).mp matchedSatisfied
   refine ⟨rawLhs, rawRhs, member, valuation ∘ rename, ?_⟩
   simpa only [HEAtomEquationSatisfied, closed, alpha_solution leftRenamed valuation] using same
 
-private def callerAlias : Bindings :=
+def callerAlias : Bindings :=
   (Bindings.empty.assign "old" (MeTTaData.encode (.sym "old"))).addEquality
     (freshName 0) "old"
 
@@ -414,3 +418,5 @@ theorem merging_pattern_names_loses_valid_match :
     simp at impossible
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
+
+end

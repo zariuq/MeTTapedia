@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Weighting.Keys
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.CharZero.Defs
+module
+
+public import Mettapedia.GSLT.Weighting.Keys
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.CharZero.Defs
 
 /-!
 # Weight maps are the linear graded clauses
@@ -25,6 +27,9 @@ strictly more expressive.
   `1 + 1 = 1`, overlapping keys with equal values still look a value up, so the converse needs a
   hypothesis on the algebra; characteristic zero is one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

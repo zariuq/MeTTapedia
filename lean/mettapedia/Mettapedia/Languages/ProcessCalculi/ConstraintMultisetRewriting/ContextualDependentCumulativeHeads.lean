@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeNarrowing
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Synthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeNarrowing
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Synthesis
 
 /-!
 # Normal forms equal up to heads are equal; narrowing reflects equality
@@ -15,6 +17,8 @@ Two results on η-long β-normal forms, and the reflection they give.
 * **Narrowing reflects equality** (`equal_of_narrows`): two terms typed in `Γ` that are equal in a narrowing `Δ` are
   equal in `Γ`. Their normal forms in `Γ` stay normal in `Δ`, agree there up to heads, and so are equal in `Γ`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.Z2TransferClustering
+module
+
+public import Mettapedia.QuantumTheory.YangMills.Z2TransferClustering
 
 /-!
 # Z₂ transfer clustering regression checks
@@ -11,6 +13,8 @@ are discharged (the OS reconstruction machine remains the open input).
 Axiom audits are guarded so any future `sorry` or extra axiom fails the
 build.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
-import Mettapedia.GSLT.Parsing.HornCertificateGSLT
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
+public import Mettapedia.GSLT.Parsing.HornCertificateGSLT
 
 /-!
 # Authored source compositions as operational Horn GSLTs
@@ -22,6 +24,9 @@ relation. The authored PeTTa providers require target-equation evaluation,
 which this Horn GSLT does not supply. `HornCertificateBoundary` checks this
 limitation on source rows and rules out finite proofs of unseeded relations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

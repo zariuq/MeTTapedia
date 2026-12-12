@@ -1,4 +1,9 @@
-import Mettapedia.Languages.VibeITP.Presentation.InferenceProgram
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InferenceProgram
+import all Mettapedia.Languages.VibeITP.Presentation.InferenceProgram
+import all Init.Data.UInt.Basic
+@[expose] public section
 
 /-!
 # Exact authored structural equality
@@ -226,3 +231,5 @@ theorem term_equality_completed_exact (left right : Spec.Term) (fuel : Nat)
   (term_equality_computes left right).completed fuel finished
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalInference
+
+end

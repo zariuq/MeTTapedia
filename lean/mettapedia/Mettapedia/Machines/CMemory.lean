@@ -1,16 +1,58 @@
-import Mettapedia.Machines.CMemory.Block
-import Mettapedia.Machines.CMemory.Primitives
-import Mettapedia.Machines.CMemory.Assertions
-import Mettapedia.Machines.CMemory.Values
-import Mettapedia.Machines.CMemory.Array
-import Mettapedia.Machines.CMemory.Examples
-import Mettapedia.Machines.CMemory.Fractional
-import Mettapedia.Machines.CMemory.Lift
-import Mettapedia.Machines.CMemory.Concurrency
-import Mettapedia.Machines.CMemory.ExecutableStorage
-import Mettapedia.Machines.CMemory.ExecutableStorageControls
-import Mettapedia.Machines.CMemory.ProductiveBlocks
-import Mettapedia.Machines.CMemory.ProductiveBlocksControls
+module
+
+public import Mettapedia.Machines.CMemory.Block
+public import Mettapedia.Machines.CMemory.Primitives
+public import Mettapedia.Machines.CMemory.Assertions
+public import Mettapedia.Machines.CMemory.Values
+public import Mettapedia.Machines.CMemory.Array
+public import Mettapedia.Machines.CMemory.Examples
+public import Mettapedia.Machines.CMemory.Fractional
+public import Mettapedia.Machines.CMemory.Lift
+public import Mettapedia.Machines.CMemory.Concurrency
+public import Mettapedia.Machines.CMemory.ExecutableStorage
+public import Mettapedia.Machines.CMemory.ExecutableStorageControls
+public import Mettapedia.Machines.CMemory.ProductiveBlocks
+public import Mettapedia.Machines.CMemory.ProductiveBlocksControls
+
+import all Mettapedia.Machines.CMemory.Block
+import all Mettapedia.Machines.CMemory.Primitives
+import all Mettapedia.Machines.CMemory.Assertions
+import all Mettapedia.Machines.CMemory.Values
+import all Mettapedia.Machines.CMemory.Array
+import all Mettapedia.Machines.CMemory.Examples
+import all Mettapedia.Machines.CMemory.Fractional
+import all Mettapedia.Machines.CMemory.Lift
+import all Mettapedia.Machines.CMemory.Concurrency
+import all Mettapedia.Machines.CMemory.ExecutableStorage
+import all Mettapedia.Machines.CMemory.ExecutableStorageControls
+import all Mettapedia.Machines.CMemory.ProductiveBlocks
+import all Mettapedia.Machines.CMemory.ProductiveBlocksControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # A C memory model on Mettapedia's separation logic
@@ -43,3 +85,5 @@ Co5's counted arrays and spaces, and refinement of `PostIndex.store`,
 lock with a resource invariant, and data-race freedom of every reachable
 interleaving.
 -/
+
+end

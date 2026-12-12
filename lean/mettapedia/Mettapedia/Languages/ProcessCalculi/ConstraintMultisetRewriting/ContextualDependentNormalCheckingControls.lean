@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalCheckingTower
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalCheckingTower
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingBoundary
 
 /-!
 # Normalization enters the checking fragment without claiming subject expansion
@@ -8,6 +10,9 @@ A well-typed raw checker counterexample is outside the bidirectional
 fragment. Its independently typed reduct is inside. Conversely a stuck
 normal application of a pair has no type: normality alone is insufficient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

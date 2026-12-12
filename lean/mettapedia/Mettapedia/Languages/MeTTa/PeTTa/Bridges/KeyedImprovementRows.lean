@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementSource
-import Mettapedia.Machines.OrderedKeyedRows
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementSource
+public import Mettapedia.Machines.OrderedKeyedRows
 
 /-!
 # Ordered distance rows refine the logical keyed store
@@ -11,6 +13,9 @@ preserves the representation and strict improvement flag. Other spaces and
 state cells remain untouched. This is a source-level representation bridge,
 not an atomic native publication or whole-frontier scheduling theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,13 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
-import Mettapedia.OSLF.Syntax.PositionEnumeration
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
+
+import all Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
+import all Mettapedia.OSLF.Syntax.PositionEnumeration
+import all Mettapedia.OSLF.Syntax.BindingSignature
+import all Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitution
+public section
 
 /-!
 # Rule-local beta data and overlapping declaration controls
@@ -26,7 +34,7 @@ inductive Op : Unit → Type where
   | app : Op ()
   | symbol (name : Nat) : Op ()
 
-def sig : Signature where
+@[expose] def sig : Signature where
   Srt := Unit
   Op := Op
   arity := fun {_} op => match op with
@@ -221,3 +229,5 @@ theorem overlapping_trees_distinct {Γ : Ctx sig} (argument : Tm Γ) :
 #print axioms overlapping_trees_distinct
 
 end Mettapedia.OSLF.Binding.IntrinsicScopedLocalControls
+
+end

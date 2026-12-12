@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
-import Mettapedia.TypeTheory.ContextualSmallMapConstructions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
+public import Mettapedia.TypeTheory.ContextualSmallMapConstructions
 
 /-!
 # Contextual graph representation of arbitrary small dependent receipts
@@ -15,6 +17,9 @@ Receipt leaves need not have different material values. The construction
 represents dependent receipts, not an injective encoding into extensional
 hypersets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

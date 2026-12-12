@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Basic
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
 
 /-!
 # Modular profiles for proof-relevant need
@@ -21,6 +23,8 @@ Operator inclusion gives forward operational translations between fragment
 GSLTs.  Rights attenuate fail-closed.  Outcome decompositions are lossless
 isomorphisms rather than unproved classifiers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ProofRelevantNeed
 

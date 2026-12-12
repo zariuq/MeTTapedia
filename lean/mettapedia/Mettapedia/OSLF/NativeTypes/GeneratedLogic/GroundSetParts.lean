@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
 
 /-!
 # The parts of ground sets
@@ -21,6 +23,9 @@ canonical set are listed by its coverings, which send each member to the first p
 
 So bags (by deals), vectors (by cuts) and sets (by coverings) decide their splits through one contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

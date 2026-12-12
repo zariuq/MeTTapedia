@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionSettlingCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionSettlingCore
 
 /-!
 # Conversion at the variables: the template rule
@@ -31,6 +33,9 @@ settler** (`templating_typedAfterMatch`). With the semantic settler it admits ev
 are typed by templates at every solution of an information with an initial solution
 (`ideal_templating_admits`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

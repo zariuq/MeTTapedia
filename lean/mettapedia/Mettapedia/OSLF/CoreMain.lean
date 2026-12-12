@@ -1,63 +1,65 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Semantics
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
-import Mettapedia.OSLF.Framework.RewriteSystem
-import Mettapedia.OSLF.Framework.RhoInstance
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.Framework.FULLStatus
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.GeneratedTyping
-import Mettapedia.OSLF.Framework.ToposReduction
-import Mettapedia.OSLF.Framework.LambdaInstance
-import Mettapedia.OSLF.Framework.PetriNetInstance
-import Mettapedia.OSLF.Framework.TinyMLInstance
-import Mettapedia.OSLF.Framework.MeTTaMinimalInstance
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.ConstructorFibration
-import Mettapedia.OSLF.Framework.ModalEquivalence
-import Mettapedia.OSLF.Framework.ObservationalQuotient
-import Mettapedia.OSLF.Framework.DerivedTyping
-import Mettapedia.OSLF.Framework.PLNSelectorGSLT
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.Framework.ToposTOGLBridge
-import Mettapedia.OSLF.Framework.NTTClaimTracker
-import Mettapedia.OSLF.Framework.PaperSection12Examples
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
-import Mettapedia.Languages.MeTTa.OSLFCore.Premises
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageTests
-import Mettapedia.OSLF.Framework.MeTTaFullLegacyInstance
-import Mettapedia.OSLF.Framework.MeTTaLegacyToNTT
-import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
-import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
-import Mettapedia.OSLF.Framework.ModalSubobjectBridge
-import Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
-import Mettapedia.OSLF.Framework.IdentityEvidenceTransfer
-import Mettapedia.OSLF.Framework.QuantaleCoherence
-import Mettapedia.OSLF.Framework.WMProbabilityEmbedding
-import Mettapedia.OSLF.Framework.HypercubeTemporalGSLTFunctor
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Decidability
-import Mettapedia.OSLF.QuantifiedFormula
-import Mettapedia.OSLF.QuantifiedFormula2
-import Mettapedia.OSLF.Framework.DistinctionGraph
-import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
-import Mettapedia.OSLF.Framework.DistinctionGraph.WorldModel
-import Mettapedia.OSLF.Framework.DistinctionGraph.Entropy
-import Mettapedia.OSLF.Bridges.Foundation.Kripke
-import Mettapedia.OSLF.Framework.ImageFinite
-import Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
-import Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
-import Mettapedia.OSLF.PathMap
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Semantics
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+public import Mettapedia.OSLF.Framework.RewriteSystem
+public import Mettapedia.OSLF.Framework.RhoInstance
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.Framework.FULLStatus
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.GeneratedTyping
+public import Mettapedia.OSLF.Framework.ToposReduction
+public import Mettapedia.OSLF.Framework.LambdaInstance
+public import Mettapedia.OSLF.Framework.PetriNetInstance
+public import Mettapedia.OSLF.Framework.TinyMLInstance
+public import Mettapedia.OSLF.Framework.MeTTaMinimalInstance
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.ConstructorFibration
+public import Mettapedia.OSLF.Framework.ModalEquivalence
+public import Mettapedia.OSLF.Framework.ObservationalQuotient
+public import Mettapedia.OSLF.Framework.DerivedTyping
+public import Mettapedia.OSLF.Framework.PLNSelectorGSLT
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.Framework.ToposTOGLBridge
+public import Mettapedia.OSLF.Framework.NTTClaimTracker
+public import Mettapedia.OSLF.Framework.PaperSection12Examples
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+public import Mettapedia.Languages.MeTTa.OSLFCore.Premises
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageTests
+public import Mettapedia.OSLF.Framework.MeTTaFullLegacyInstance
+public import Mettapedia.OSLF.Framework.MeTTaLegacyToNTT
+public import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
+public import Mettapedia.OSLF.Framework.ModalSubobjectBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
+public import Mettapedia.OSLF.Framework.IdentityEvidenceTransfer
+public import Mettapedia.OSLF.Framework.QuantaleCoherence
+public import Mettapedia.OSLF.Framework.WMProbabilityEmbedding
+public import Mettapedia.OSLF.Framework.HypercubeTemporalGSLTFunctor
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Decidability
+public import Mettapedia.OSLF.QuantifiedFormula
+public import Mettapedia.OSLF.QuantifiedFormula2
+public import Mettapedia.OSLF.Framework.DistinctionGraph
+public import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
+public import Mettapedia.OSLF.Framework.DistinctionGraph.WorldModel
+public import Mettapedia.OSLF.Framework.DistinctionGraph.Entropy
+public import Mettapedia.OSLF.Bridges.Foundation.Kripke
+public import Mettapedia.OSLF.Framework.ImageFinite
+public import Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
+public import Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
+public import Mettapedia.OSLF.PathMap
 
 /-!
 # OSLF Core Entry Point
@@ -67,6 +69,8 @@ Sorry-free core entry point for OSLF + GSLT + premise-aware rewriting pipeline.
 This file keeps the core stack and re-exports one canonical π→ρ pred-domain
 endpoint for downstream OSLF consumers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF
 

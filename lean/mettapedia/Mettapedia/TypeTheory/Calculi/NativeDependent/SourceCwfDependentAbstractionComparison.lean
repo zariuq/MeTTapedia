@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDependentAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDependentAbstraction
 
 /-!
 # Generated abstraction agrees with its original source certificate
@@ -8,6 +10,9 @@ source function through the complete family comparison. Decoding and
 substitution commute with abstraction, so the comparison retains every
 future argument and the whole dependent body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

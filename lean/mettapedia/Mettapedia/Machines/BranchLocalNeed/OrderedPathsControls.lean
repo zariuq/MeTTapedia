@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SharedContinuation
+module
+
+public import Mettapedia.Machines.SharedContinuation
 
 /-!
 # A divergent earlier alternative in the actual shared coordinator
@@ -9,6 +11,8 @@ retained but is never visited by the fixed depth-first scheduler. This is a
 scheduler boundary, not a claim that the nonrecursive scoped Need fragment
 diverges from an admitted empty heap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

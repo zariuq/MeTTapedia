@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionPlanAbstractionRenaming
-import Mettapedia.GSLT.LanguageDef.Cost.RegionPositionalSourceTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionPlanAbstractionRenaming
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionPositionalSourceTyping
 
 /-!
 # Positional restoration on the actual retained static source fibre
@@ -11,6 +13,9 @@ action then restores any independent current-value vector in the exact target
 carrier. This construction alone does not identify normalized occurrence
 origins or establish closure of the iterated Cost object.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

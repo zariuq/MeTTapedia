@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirst
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DefinitionConsequences
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirst
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DefinitionConsequences
 
 /-!
 # The definition that passes its arguments to the scrutinee-first form
@@ -12,6 +14,8 @@ the substitution identities that make the δ-step of `f` at a constructor
 pattern a full application of `f'` with the pattern at its scrutinee, which
 is where the ι-step of `f'` applies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

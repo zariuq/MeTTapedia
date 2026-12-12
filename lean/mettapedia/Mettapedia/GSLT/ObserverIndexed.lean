@@ -1,17 +1,19 @@
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarityControls
-import Mettapedia.GSLT.Logic.ObserverDetermination
-import Mettapedia.GSLT.Logic.TypedObservationRelation
-import Mettapedia.GSLT.Logic.ProbeDial
-import Mettapedia.GSLT.Logic.ObserverBubble
-import Mettapedia.GSLT.GraphTheory.BudgetedBetaObserver
-import Mettapedia.GSLT.GraphTheory.BetaEtaConfluence
-import Mettapedia.GSLT.GraphTheory.BudgetedBetaEtaObserver
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelCalculus
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelDetermination
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelBubbles
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PayloadQuoteBoundary
-import Mettapedia.GSLT.Contexts.Expressiveness
+module
+
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarityControls
+public import Mettapedia.GSLT.Logic.ObserverDetermination
+public import Mettapedia.GSLT.Logic.TypedObservationRelation
+public import Mettapedia.GSLT.Logic.ProbeDial
+public import Mettapedia.GSLT.Logic.ObserverBubble
+public import Mettapedia.GSLT.GraphTheory.BudgetedBetaObserver
+public import Mettapedia.GSLT.GraphTheory.BetaEtaConfluence
+public import Mettapedia.GSLT.GraphTheory.BudgetedBetaEtaObserver
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelCalculus
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelDetermination
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelBubbles
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PayloadQuoteBoundary
+public import Mettapedia.GSLT.Contexts.Expressiveness
 
 /-!
 # Observer-indexed equivalence
@@ -56,3 +58,5 @@ import Mettapedia.GSLT.Contexts.Expressiveness
   and a quoting context makes equivalence equality and rules out every
   elimination.
 -/
+
+@[expose] public section

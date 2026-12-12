@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryView
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.SchemaControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNonprincipalCountControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryView
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.SchemaControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNonprincipalCountControls
 
 /-!
 # Native symbolic row queries and the limits of fixed match sets
@@ -10,6 +12,9 @@ its native admission. Two earned models select different physical rows.
 The decoder also observes the existing generative schema with its latent
 equation. Equality of rigid row packets remains a distinct observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -422,7 +427,7 @@ theorem table_validation_sees_one :
     predicate ⟨Empty,locals,model locals (literal 0)⟩ 1 (rows 1) ==
       predicate ⟨Empty,locals,model locals (literal 0)⟩ 1 (table.payload 1 member)
     else predicate ⟨Empty,locals,model locals (literal 0)⟩ 1 (rows 1)) = true
-  rw [dif_pos support_contains_one]
+  rw [dite_eq_left support_contains_one]
   change (predicate ⟨Empty,locals,model locals (literal 0)⟩ 1 (rows 1) ==
     predicate ⟨Empty,locals,model locals (literal 0)⟩ 1 (rows 1)) = true
   exact beq_self_eq_true _

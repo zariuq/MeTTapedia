@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
 
 /-!
 # Fresh bound allocation names for a finite selected private body
@@ -14,6 +16,8 @@ names describe a compiler comparison, not a new source-level observation
 or a runtime representation. Guards and conditional row meanings retain
 their separate transport obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

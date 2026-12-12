@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorInferred
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeEquationFrontiers
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorInferred
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeEquationFrontiers
 
 /-!
 # The authored nullary producer's complete source frontier
@@ -9,6 +11,8 @@ The producer's ground rule needs no new term-variable names, while the
 consumer's differently headed rule remains a miss under every fresh variant.
 The body then runs through the already checked shared-formal constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,8 +46,7 @@ theorem producer_frontier (live : List Atom) : EquationFrontierRel space live pr
   have matching : MatchRel equalityGroundedSemantic producer producer Bindings.empty :=
     .expression (.cons (.symSym "other-demand-result" semanticLoopFree_empty)
       (.mk (by simp [constraints, Bindings.empty]) .nil) .nil) semanticLoopFree_empty
-  have merged : LogicalMergeRel Bindings.empty Bindings.empty Bindings.empty :=
-    ⟨BindingSourceAgreement.refl _, Frame.empty.certified.satisfiable⟩
+  have merged : HEMergeRel Bindings.empty Bindings.empty Bindings.empty := HEMergeRel.empty
   have hit : EquationRowResultsRel live producer Bindings.empty 3
       (.expression [.symbol "=", producer, HERepeatedFormalSource.call]) [work] :=
     .hit 3 producer HERepeatedFormalSource.call producer HERepeatedFormalSource.call Bindings.empty Bindings.empty

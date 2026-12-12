@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSetTheory
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSeparation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSubsetCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedAntiFoundation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeductionControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSetTheory
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSeparation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSubsetCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedAntiFoundation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeductionControls
 
 /-!
 # The validated varying constructive graph theory
@@ -21,6 +23,8 @@ excluded middle, membership induction or equality reflection.
 The growing countermodel and an actual cyclic value respectively rule out
 classical excluded-middle adoption and universal self-membership prohibition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

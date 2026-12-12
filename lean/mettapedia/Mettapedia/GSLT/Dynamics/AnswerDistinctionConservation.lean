@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.DistinctionConservation
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
+module
+
+public import Mettapedia.Cybernetics.DistinctionConservation
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
 
 /-!
 # Distinction conservation for proof-relevant answers
@@ -16,6 +18,8 @@ Revision decoration is a positive operational witness.  It changes artifact
 identity while retaining the request and occurrence identity, and its existing
 forgetting map is a left inverse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

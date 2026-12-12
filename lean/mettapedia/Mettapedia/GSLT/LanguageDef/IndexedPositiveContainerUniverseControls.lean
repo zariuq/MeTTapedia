@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FormationSensitiveLevelInstantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FormationSensitiveLevelInstantiation
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Independent universes for the generated indexed Vector eliminator
@@ -15,6 +19,9 @@ Both universe orderings have source instances and independent executable
 checks. A high-result instance accepts the required successor bound and
 refuses its omission. Missing constructor declarations also refuse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

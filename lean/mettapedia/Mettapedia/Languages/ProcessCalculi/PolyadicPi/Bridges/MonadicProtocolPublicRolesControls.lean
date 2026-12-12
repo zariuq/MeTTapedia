@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicRoles
 
 /-!
 # Source-arity and subject-faithfulness controls
@@ -8,6 +10,9 @@ A role-typed pair on different source channels demonstrates why injectivity
 of the transported public subject is an additional requirement: identifying
 the channels enables a real lowered communication of the wrong source arity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

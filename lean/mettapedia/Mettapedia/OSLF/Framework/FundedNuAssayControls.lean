@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.NuRevisionMetric
+module
+
+public import Mettapedia.OSLF.Framework.NuRevisionMetric
 
 /-!
 # Finite unfolding, paid receipt and revision controls
@@ -10,6 +12,9 @@ the actual complete inspection price and changing funded completion.
 
 Equal limit predicates need not identify hypothesis revision sequences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

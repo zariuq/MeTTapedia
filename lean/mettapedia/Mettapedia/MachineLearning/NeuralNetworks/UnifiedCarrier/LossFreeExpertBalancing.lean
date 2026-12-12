@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Loss-free expert-load feedback and its causal boundary
@@ -23,6 +25,8 @@ No claim is made here that the closed-loop router always converges.  Such a
 claim additionally needs a response model relating a changed bias to future
 expert loads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.PrivilegedView
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mathlib.Data.Setoid.Basic
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mettapedia.GSLT.Logic.PrivilegedView
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mathlib.Data.Setoid.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Memory relative to future observations
@@ -22,6 +24,8 @@ Qinyou Wang, *Fiber Fingerprints of Hidden Learning-State Dynamics* (2026),
 https://arxiv.org/abs/2608.15976. The applications to evidence and future task
 intersections are developed separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

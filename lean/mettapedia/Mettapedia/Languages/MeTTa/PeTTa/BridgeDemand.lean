@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
 
 /-! Authored bridge calls with mixed raw and evaluated arguments follow
 the target evaluator's declared argument demand at every position.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

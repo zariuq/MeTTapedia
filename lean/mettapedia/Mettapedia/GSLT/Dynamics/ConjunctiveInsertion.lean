@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.IndexedJoinDelivery
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedJoinDelivery
 
 /-!
 # Insertion deltas of conjunctive witnesses
@@ -10,6 +12,8 @@ the proof uses a common carrier of possible assignments, where failed
 assignments contribute an empty bag. The indexed realization can retain
 the prepared representation of every unchanged read position.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -217,14 +221,14 @@ namespace Controls
 
 open GenericJoinRegions.Controls (edge)
 
-private def leading : List (Factor (Fin 3) Nat Nat) :=
+def leading : List (Factor (Fin 3) Nat Nat) :=
   [edge 0 1 [(10, (0, 1)), (11, (0, 1))], edge 1 2 [(20, (1, 2))]]
 
-private def missingEdge : Factor (Fin 3) Nat Nat := edge 2 0 [(9, (2, 1))]
+def missingEdge : Factor (Fin 3) Nat Nat := edge 2 0 [(9, (2, 1))]
 
-private def delta : Rows missingEdge := (edge 2 0 [(30, (2, 0))]).rows
+def delta : Rows missingEdge := (edge 2 0 [(30, (2, 0))]).rows
 
-private def values : Finset Nat := {0, 1, 2}
+def values : Finset Nat := {0, 1, 2}
 
 theorem inserting_the_closing_edge_delivers_both_occurrences :
     let stored := deltaFactors (prepareFactors leading) [] missingEdge delta
@@ -237,7 +241,7 @@ theorem inserting_the_closing_edge_delivers_both_occurrences :
 theorem a_mismatched_closing_edge_has_no_witness :
     sourceBag values (leading ++ [missingEdge]) 0 [0, 1, 2] (fun _ => none) = 0 := by decide +kernel
 
-private def repeatedRead : Change 1 Nat Nat where
+def repeatedRead : Change 1 Nat Nat where
   original := ⟨1, fun _ => .variable 0, [(10, fun _ => 7)]⟩
   added := [(11, fun _ => 7)]
 

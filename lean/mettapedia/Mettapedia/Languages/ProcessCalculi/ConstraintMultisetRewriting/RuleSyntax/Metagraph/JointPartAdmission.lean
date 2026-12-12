@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartRequests
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartRequests
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStep
 
 /-! # Admission of first-order addressed asks and tells
 Addresses for writes must be available on entry. Asking after tells can
 observe a part newly exposed by a tell to an already available address.
 A rejected ask does not assert the negation of its condition. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartAdmission
 open Mettapedia.Logic.LP PrincipalPart JointPartRequests
 variable {σ : LPSignature} {O : Type}

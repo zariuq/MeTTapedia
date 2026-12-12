@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedHOL
-import Mettapedia.Logic.HOL.SetComprehensionProofs
-import Mettapedia.Logic.HOL.DefinitionHistoryProofConservativity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedHOL
+public import Mettapedia.Logic.HOL.SetComprehensionProofs
+public import Mettapedia.Logic.HOL.DefinitionHistoryProofConservativity
 
 /-!
 # Expanding coded truth into material sets, with retained proofs
@@ -14,6 +16,9 @@ This is the proof-irrelevant set reading of identity, not reflection of
 intensional source equality. Trace operations and universe laws still need
 their own retained derivations for a complete source-proof translation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

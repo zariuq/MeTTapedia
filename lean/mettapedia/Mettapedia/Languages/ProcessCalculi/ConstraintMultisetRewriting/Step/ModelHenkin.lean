@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelPresheaf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelPresheaf
 
 /-!
 # Henkin models of the frames: the complete class, closed points, and the step's transitions
@@ -43,6 +45,8 @@ both sides evaluate alike (`HenkinModel.kernel`), and a guard formula is read th
   morphism (`eval_pullRun`), and the pullback along a concatenation is the composite of the
   pullbacks (`eval_pullRun_append`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

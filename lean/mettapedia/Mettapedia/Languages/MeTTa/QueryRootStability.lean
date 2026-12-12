@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Query classification before substitution
@@ -14,6 +16,8 @@ The result licenses only root classification. Join reordering, read windows,
 effect ordering, ownership and native implementation adequacy are separate
 obligations. The pipe connective is a CeTTa extension to the HE query grammar.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.QueryRootStability
 

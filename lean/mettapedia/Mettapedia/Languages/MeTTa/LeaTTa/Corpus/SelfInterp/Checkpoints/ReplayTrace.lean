@@ -1,6 +1,10 @@
-import MeTTaIL.Semantics.Eval
+module
+
+public import MeTTaIL.Semantics.Eval
 
 /-! Adjacent kernel-checked checkpoints compose with their declared fuel. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

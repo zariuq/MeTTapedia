@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.QueryExecution
+module
+
+public import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.QueryExecution
 
 /-!
 # Complete-packet native contracts for executor qualification
@@ -14,6 +16,9 @@ reference result; it is not a replacement for inexpensive receipt rechecking
 or a proof of a C backend. A canonicalizing compiler needs its own observation
 transport if it intentionally changes these physical packets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

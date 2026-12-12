@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ContextualStableFamiliesProducts
-import Mettapedia.TypeTheory.CwfYonedaComparisonUniverse
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDependentAbstractionComparison
-import Mettapedia.TypeTheory.DisplayedPresheafRepresentableFunctionEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedIndexedSpecifications
+module
+
+public import Mettapedia.TypeTheory.ContextualStableFamiliesProducts
+public import Mettapedia.TypeTheory.CwfYonedaComparisonUniverse
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDependentAbstractionComparison
+public import Mettapedia.TypeTheory.DisplayedPresheafRepresentableFunctionEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedIndexedSpecifications
 
 /-!
 # Generated dependent function syntax for actual compiler specifications
@@ -18,6 +20,9 @@ These contexts and natural-number terms belong to certificate-expression
 syntax. They do not extend the operational lambda language or assert that
 the emitted rho code executes natural-number data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedAuthority
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnership
-import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedAuthority
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnership
+public import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
 
 /-!
 # reference Need cache as an owned proof-relevant Need protocol
@@ -17,6 +19,9 @@ whole reference machine instruction equals one cell event.  A machine instructio
 may contain control-stack work, receipts, or both a commit and an observation;
 the eventual physical adequacy theorem must lower it to a finite event trace.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedProtocolBridge
 

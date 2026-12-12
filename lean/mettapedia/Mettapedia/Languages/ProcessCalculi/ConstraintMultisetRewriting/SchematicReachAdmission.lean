@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachInformation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesReachWrite
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachInformation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesReachWrite
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStep
 
 /-!+# One admission for schematic rows, reachable spaces and atomic writes
 
@@ -14,6 +16,8 @@ The full owner profile has every name. A boundary may instead retain a set
 of write-only names: production is allowed there without granting reads.
 This relation does not choose source spelling or infer capture policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,5 @@
+; Peirce's law is Boolean-valid. A truth table does not add it as a constructive rule.
+(prop P) (prop Q)
+(show peirce (valid (implies (implies (implies P Q) P) P)) decide)
+; Separate from the concrete example: does the procedure work for every formula?
+(prove correct (iff (decides F true) (valid F)) (cover (vars F)))

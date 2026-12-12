@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.AttentionEconomy
-import Mettapedia.GSLT.Core.ResourceAwareControl
+module
+
+public import Mettapedia.CognitiveArchitecture.AttentionEconomy
+public import Mettapedia.GSLT.Core.ResourceAwareControl
 
 /-!
 # Attention-economy resource-control bridge
@@ -14,6 +16,8 @@ This bridge is intentionally one-way.  Generic resource control does not
 depend on ECAN terminology, and an attention account does not create semantic
 execution or scheduling authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

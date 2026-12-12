@@ -1,6 +1,8 @@
-import Mathlib.Combinatorics.SimpleGraph.Operations
-import Mettapedia.GraphTheory.Representation.CostModel
-import Mettapedia.Logic.WorldModel.Basic
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Operations
+public import Mettapedia.GraphTheory.Representation.CostModel
+public import Mettapedia.Logic.WorldModel.Basic
 
 /-!
 # Revision and query GSLTs for graph presentations
@@ -14,6 +16,8 @@ The workload GSLT interleaves edits and observations.  Its steps compute from
 the current representation; they do not carry future answers or revised states
 as premises.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation
 

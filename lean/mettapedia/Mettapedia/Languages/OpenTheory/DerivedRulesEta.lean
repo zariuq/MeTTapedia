@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
-import Mettapedia.Languages.OpenTheory.EtaNotDerivable
+module
+
+public import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
+public import Mettapedia.Languages.OpenTheory.EtaNotDerivable
 
 /-!
 # Eta and function extensionality from one axiom
@@ -28,6 +30,9 @@ Controls: eta for a free variable `f` is provable under `etaAxiomPolicy`
 carries weight (`etaNamed_side_condition_needed`), and so does the freshness
 condition of GEN under the eta policy (`gen_freshness_needed_with_eta`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

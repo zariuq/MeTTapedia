@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterCoordinates
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponentialHom
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramSelectedExponentials
-import Mettapedia.OSLF.Syntax.CategoricalBindingUniversal
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterCoordinates
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponentialHom
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramSelectedExponentials
+public import Mettapedia.OSLF.Syntax.CategoricalBindingUniversal
 
 /-!
 # Parameter application is ordinary substitution
@@ -11,6 +13,9 @@ body and retains its old metavariables. Applying that assignment to the
 abstracted body is ordinary capture-avoiding substitution. The comparison
 uses the actual equation-context products and their projection laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

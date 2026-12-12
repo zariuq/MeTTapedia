@@ -1,0 +1,2 @@
+; If a value has Boolean type, its value witness must have come from bvalue.
+(show bool-value (canonical Bool bvalue) (cases value))

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECompletionEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenSyntaxBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECompletionEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenSyntaxBinding
 
 /-!
 # Source capture and return of fields admitted by the marked-ready gate
@@ -11,6 +13,8 @@ even with free variables; fresh source capture then retains the field and
 returns it without a second query. This is the marked-ready branch, not the
 unmarked constructor-normal-form or whole source-analysis theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

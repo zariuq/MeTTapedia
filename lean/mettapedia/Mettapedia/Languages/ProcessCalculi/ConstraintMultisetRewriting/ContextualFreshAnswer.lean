@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterface
-import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterface
+public import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
 
 /-!
 # A fresh-helper answer in the ordinary shared equation-store action
@@ -13,6 +15,8 @@ The frame-changing flexible-pair answer induces an ordinary endomorphic
 substitution. It is principal on every represented old observation interface.
 Guard transport still requires the explicit coverage laws of `PrincipalChecks`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

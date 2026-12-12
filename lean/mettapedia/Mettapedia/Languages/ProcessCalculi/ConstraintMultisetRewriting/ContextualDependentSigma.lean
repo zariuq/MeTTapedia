@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
 
 /-!
 # Splitting dependent pair declarations in the typed eta solver
@@ -9,6 +11,8 @@ including the dependent annotation of the second component. A supplied
 formed Sigma annotation determines the universe; the maps make no classical
 choice of representation or inhabitant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

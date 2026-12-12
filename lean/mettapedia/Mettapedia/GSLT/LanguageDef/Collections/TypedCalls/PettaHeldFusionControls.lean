@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyFusion
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyFusion
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyControls
 
 /-!
 # Actual selected-frontier held-return fusion controls
@@ -8,6 +10,9 @@ Both routes select and fresh-match source clauses. The fused route installs
 the return unifier directly. The controls retain duplicate rows, prior effects,
 predicate delimiters and older alternatives after a refused return.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

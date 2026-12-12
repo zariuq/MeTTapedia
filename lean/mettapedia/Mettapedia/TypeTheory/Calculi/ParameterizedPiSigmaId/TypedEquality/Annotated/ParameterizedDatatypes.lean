@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationLists
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationLists
 
 /-!
 # Parameterized datatypes
@@ -27,6 +29,9 @@ field a type of the datatype's universe, the instance is admissible
 `ParameterAdmissible`: a parameterization may be admissible before its names are
 chosen.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

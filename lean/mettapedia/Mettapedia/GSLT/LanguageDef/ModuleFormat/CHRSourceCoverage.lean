@@ -1,5 +1,79 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompiler
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCertifiedCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompiler
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCertifiedCoverage
+
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompiler
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCertifiedCoverage
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCompilerProtocol
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologFrontend
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologPrinter
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgramCodec
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachinePortExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+import all Mettapedia.Languages.CHR.Operational
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueMeaning
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCertifiedVerification
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtomRead
+import all Mettapedia.GSLT.LanguageDef.CettaWireData
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
+import all Mettapedia.Data.HexBytes
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+import all Mettapedia.GSLT.Parsing.SourcePacketActions
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSourceFrontend
+import all Mettapedia.Languages.CHR.Syntax
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineTickExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRenderPrograms
+import all Mettapedia.Languages.CHR.MachineAdvance
+import all Mettapedia.Languages.CHR.MachineTick
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Mettapedia.GSLT.Parsing.SourceAccumulatorLex
+import all Mettapedia.GSLT.Parsing.SourceAccumulatorScan
+import all Mettapedia.GSLT.Parsing.SourceSExprAdmission
+import all Mettapedia.GSLT.Parsing.ExactDecimalLexeme
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCoverage
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedMeaning
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueVerification
+import all Mettapedia.GSLT.Parsing.ClassAwareChartCertificate
+import all Mettapedia.GSLT.Parsing.ClassAwareForestCatalogueIndexed
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.Pattern.String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+import all Lean.Data.Json.Basic
+import all Lean.Data.Json.FromToJson.Basic
+import all Lean.Data.Json.Parser
+import all Lean.Data.Json.Printer
+
+@[expose] public section
 
 /-! The meaning of a verified CHR source. The lang library verifies a source
 text, its native forest and its selected catalogue before it reads the

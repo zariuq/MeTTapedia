@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceExperiments
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceProbability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceExperiments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceProbability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
 
 /-!
 # Contention on the step: inhibition belongs to it
@@ -54,6 +56,8 @@ Four ground firings over the tokens `a, b, p, out`, for every substitution actio
   probability `1`. The other way no context can force (`cannot_force_vetoed`): `racer` is
   inhibitor-free.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

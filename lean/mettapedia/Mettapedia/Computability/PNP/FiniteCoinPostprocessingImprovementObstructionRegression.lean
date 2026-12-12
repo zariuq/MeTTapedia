@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstruction
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstruction
 
 /-!
 # Regression checks for finite-coin postprocessing improvement obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstructi
 These wrappers pin the strict-improvement collision theorems and one concrete
 two-coin collapse canary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstructionRegression
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OrderedMailboxComputation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OrderedMailboxComputation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
 
 /-!
 # Ordered mailbox receives as prepared occurrence firings
@@ -16,6 +18,8 @@ not evaluate an arbitrary selector by itself. The selector's language-level
 implementation, progress while no message matches, and native publication
 refinement are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

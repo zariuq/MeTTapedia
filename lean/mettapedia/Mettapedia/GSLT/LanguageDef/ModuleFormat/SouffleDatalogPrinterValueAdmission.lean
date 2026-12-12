@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmission
 
 /-! Every symbol without NUL and every admitted 64-bit integer constructs formed
 source syntax. Escaping and decimal conversion remain the existing printer's
 operations, with their domains proved from character and integer properties. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,6 +1,10 @@
-import Mettapedia.Computability.FramedWordMapping
-import Mettapedia.Computability.FramedWordDecoding
-import Mettapedia.Languages.HOLLight.AdmittedArgumentProgram
+module
+
+public import Mettapedia.Computability.FramedWordMapping
+public import Mettapedia.Computability.FramedWordDecoding
+public import Mettapedia.Languages.HOLLight.AdmittedArgumentProgram
+
+@[expose] public section
 
 /-!
 # One executed renderer for complete argument vectors

@@ -1,9 +1,11 @@
-import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporal
-import Mettapedia.OSLF.Framework.EvidenceSemantics
-import Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
-import Mettapedia.OSLF.Framework.VertexTemporalRewriteRules
-import Mettapedia.OSLF.Framework.HypercubeTemporalGSLTFunctor
-import Mettapedia.OSLF.Framework.QuantaleCoherence
+module
+
+public import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporal
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
+public import Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
+public import Mettapedia.OSLF.Framework.VertexTemporalRewriteRules
+public import Mettapedia.OSLF.Framework.HypercubeTemporalGSLTFunctor
+public import Mettapedia.OSLF.Framework.QuantaleCoherence
 
 /-!
 # PLN Chapter 14 Layer: Temporal and Causal Inference
@@ -22,6 +24,9 @@ It is intentionally compositional over `PLNTemporal.lean`, reusing:
 - `PredictiveImplication`
 - `Lead`
 -/
+
+
+@[expose] public section
 
 universe u v
 

@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteRulePremiseEvidence
-import Mathlib.Data.List.OfFn
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseEvidence
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Exact finite-rule derivation serialization
@@ -14,6 +17,8 @@ and repeated premise positions. Rejecting a tree does not refute its goal.
 This module does not supply a codec for every possible shape type, a proof
 search algorithm, an Agda rule-instance codec, or a native runtime adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +44,7 @@ structure ShapeCodec (Label : Type w) where
 trusted from the input tree. -/
 inductive Wire (Label : Type w) where
   | node (label : Label) (children : List (Wire Label))
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.OSLF.Binding.FiniteRuleLabelledProofWire.Wire
 
 variable {Label : Type w} (codec : ShapeCodec F Label)
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierWorkedExamples
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierWorkedExamples
 
 /-!
 # Chapter 11 Extended Fuzzy-Syllogism Canaries
@@ -11,6 +13,8 @@ This module adds:
    - monotonicity under pointwise profile increase,
    - conservativity-style invariance when the `nearOne` witness signature is unchanged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.PaidProbeCampaign
-import Mettapedia.GSLT.Causality.OccurrenceRealization
+module
+
+public import Mettapedia.GSLT.Causality.PaidProbeCampaign
+public import Mettapedia.GSLT.Causality.OccurrenceRealization
 
 /-!
 # Paid operational translation of probe campaigns
@@ -14,6 +16,8 @@ The general maps below are forward maps. They can identify payloads or
 providers. Inverse comparisons require separately supplied inverse laws;
 equal public answers do not identify complete receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

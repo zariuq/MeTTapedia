@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2GSLTDerivedTGAD
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2GSLTDerivedTGAD
+
+@[expose] public section
 
 /-!
 # Compiled MM2 typed action decoder
@@ -272,16 +276,16 @@ theorem admitted_prefix_non_stranding
 
 /-! ## Strictness and positive controls -/
 
-private def fixtureConfig : Native.Config :=
+def fixtureConfig : Native.Config :=
   { maxProgramForms := 2
     maxListArity := 6
     maxSymbols := 4
     maxVariables := 4
     maxActions := 20 }
 
-private def wrongAritySymbols : List String := ["exec", "location"]
+def wrongAritySymbols : List String := ["exec", "location"]
 
-private def wrongArityProgram : List NativeAtom :=
+def wrongArityProgram : List NativeAtom :=
   [.expression [.reference 0, .reference 1]]
 
 /-- The native construction component accepts and completes the wrong-arity
@@ -300,9 +304,9 @@ theorem product_rejects_wrong_exec_arity :
       (encodeProgram wrongArityProgram) = none := by
   decide +kernel
 
-private def correctSymbols : List String := ["exec", "location", ","]
+def correctSymbols : List String := ["exec", "location", ","]
 
-private def correctProgram : List NativeAtom :=
+def correctProgram : List NativeAtom :=
   [.expression
     [.reference 0, .reference 1,
       .expression [.reference 2], .expression [.reference 2]]]
@@ -329,3 +333,5 @@ theorem product_accepts_supported_exec :
 #print axioms product_accepts_supported_exec
 
 end Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2CompiledDecoder
+
+end

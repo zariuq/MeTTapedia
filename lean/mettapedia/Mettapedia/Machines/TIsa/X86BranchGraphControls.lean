@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86BranchGraph
+module
+
+public import Mettapedia.Machines.TIsa.X86BranchGraph
 
 /-!
 # Finite branch-region compiler controls
@@ -7,6 +9,9 @@ A three-test region and a backward cycle share the same compiler and native
 path theorem. Bad fallthrough and foreign control ownership retain identical
 raw bytes but are refused by structural admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,15 +57,15 @@ theorem collocated_exit_refused :
 theorem actual_labels (chain : Bool) (layout : Layout registers 0 103 (branches chain) [] (tail chain) (emission chain)) :
     layout.labels = labels chain := Option.some.inj (layout.resolved.symm.trans (boundaries chain))
 
-private noncomputable abbrev seed := X86BranchGate.Controls.entryFixture 0 0
+noncomputable abbrev seed := X86BranchGate.Controls.entryFixture 0 0
 private noncomputable abbrev seedOrigin := seed.2.toBasis
-private def cells (chain : Bool) : List (Nat × Byte) :=
+def cells (chain : Bool) : List (Nat × Byte) :=
   (List.finRange (emission chain).bytes.length).map (fun index =>
     (4096 + index.val,(emission chain).bytes[index.val]'index.isLt))
 private theorem distinct (chain : Bool) :
     (cells chain).Pairwise (fun left right => (left.1 == right.1) = false) := by cases chain <;> decide
 
-private noncomputable def before (chain : Bool) (first second third : Word) : State :=
+noncomputable def before (chain : Bool) (first second third : Word) : State :=
   let native := X86Move.putPointer (put (put (put seed.1 13 third) 12 second) 11 first) (address 4096 0)
   { native with mem := Std.ExtHashMap.ofList (cells chain) }
 

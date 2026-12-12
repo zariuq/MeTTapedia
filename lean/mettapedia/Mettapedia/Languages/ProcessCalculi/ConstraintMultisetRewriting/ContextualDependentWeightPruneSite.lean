@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWeightPruneSpines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWeightPruneSpines
 
 /-!
 # The pruning answer under local binders: its spines and its types
@@ -19,6 +21,9 @@ goes to the answer's value, renamed.
   spine of `G` has a Π type, which is neither a universe nor a Σ type), so its instance reduces to a neutral type headed
   by `H` (`neutralAt`), and a neutral type is equal to no Π or Σ type (`TypeEq.neutral_form`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

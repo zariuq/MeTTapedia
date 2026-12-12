@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
-import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedClosure
-import Mettapedia.TypeTheory.UniverseLevel.Algebra
-import Mettapedia.TypeTheory.UniverseLevel.ZFSetTower
-import Mettapedia.TypeTheory.TarskiUniverseEmbedding
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
+public import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedClosure
+public import Mettapedia.TypeTheory.UniverseLevel.Algebra
+public import Mettapedia.TypeTheory.UniverseLevel.ZFSetTower
+public import Mettapedia.TypeTheory.TarskiUniverseEmbedding
 
 /-!
 # Internal set universes interpreting the level algebra
@@ -35,6 +37,8 @@ This is universe and type-former model content, not a full native DTT model.
 The level order is a parameter: the natural numbers and the ordinal notations below ε₀ are
 instances.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 

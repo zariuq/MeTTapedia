@@ -76,62 +76,57 @@ clone_or_sync_repo() {
 # tracked source fingerprint.
 clone_or_sync_repo "externals/Foundation" "lean-upgrade/tauceti-lean__externals__Foundation" \
   "d37fa8cc888c2417d0aa04aed3ff238f2f76342b" "main-lean-4.36.0" \
-  "git@github.com:zariuq/Foundation.git" \
+  "https://github.com/zariuq/Foundation.git" \
   "https://github.com/FormalizedFormalLogic/Foundation.git" "--apply"
 clone_or_sync_repo "externals/exchangeability" "lean-upgrade/tauceti-lean__externals__exchangeability" \
   "715a9df61e8cb4ede79e2adde95dc958f5cf9278" "main-lean-4.36.0" \
-  "git@github.com:zariuq/exchangeability.git" \
+  "https://github.com/zariuq/exchangeability.git" \
   "https://github.com/cameronfreer/exchangeability.git" "--apply"
 clone_or_sync_repo "externals/Metatheory" "lean-upgrade/tauceti-lean__externals__Metatheory" \
   "9bcb1f996378fb88d1389b9b7d2ae24c8b73ded2" "main-lean-4.36.0" \
-  "git@github.com:zariuq/Metatheory.git" \
+  "https://github.com/zariuq/Metatheory.git" \
   "https://github.com/Arthur742Ramos/Metatheory.git" "--apply"
 clone_or_sync_repo "externals/certifyingDatalog" "lean-upgrade/tauceti-lean__externals__certifyingDatalog" \
   "5e8f3d5f6dd1cbe6405da4dbabd05f5e562d3b45" "main-lean-4.36.0" \
-  "git@github.com:zariuq/CertifyingDatalog.git" \
+  "https://github.com/zariuq/CertifyingDatalog.git" \
   "https://github.com/knowsys/CertifyingDatalog.git" "--verify"
 clone_or_sync_repo "externals/ordered_semigroups" "lean-upgrade/tauceti-lean__externals__ordered_semigroups" \
   "30a63c14fac5a7c14b49f69668a963f4d9388d1a" "main-lean-4.36.0" \
-  "git@github.com:zariuq/OrderedSemigroups.git" \
+  "https://github.com/zariuq/OrderedSemigroups.git" \
   "https://github.com/ericluap/OrderedSemigroups.git" "--apply"
 clone_or_sync_repo "externals/provenance" "lean-upgrade/tauceti-lean__externals__provenance" \
   "e129074e768f217dda611fda43fb47741d868af1" "main-lean-4.36.0" \
-  "git@github.com:zariuq/provenance-lean.git" \
+  "https://github.com/zariuq/provenance-lean.git" \
   "https://github.com/PierreSenellart/provenance-lean.git" "--verify"
 clone_or_sync_repo "externals/lean4lean" "lean-upgrade/tauceti-lean__externals__lean4lean" \
   "23fd0341e823a332ce5df21a1897c8afcbf34471" "main-lean-4.36.0" \
-  "git@github.com:zariuq/lean4lean.git" \
+  "https://github.com/zariuq/lean4lean.git" \
   "https://github.com/digama0/lean4lean.git" "--verify"
-clone_or_sync_repo "externals/mm-lean4" "lean-upgrade/tauceti-lean__externals__mm-lean4" \
-  "124dfbe1d65993255f0e5de2f6eea5c28c66726b" "lean-upgrade/tauceti-lean__externals__mm-lean4" \
-  "git@github.com:zariuq/mm-lean4.git" \
-  "https://github.com/digama0/mm-lean4.git" "none"
-
-clone_or_sync_repo "standalone/mm-lean4" "lean-upgrade/tauceti-lean__standalone__mm-lean4" \
+clone_or_sync_repo "standalone/mm-lean4" "master" \
   "8502f6515012dac0b60d7a0c2117d3146ae17119" "main-lean-4.36.0" \
-  "git@github.com:zariuq/mm-lean4.git" \
+  "https://github.com/zariuq/mm-lean4.git" \
   "https://github.com/digama0/mm-lean4.git" "--apply"
 clone_or_sync_repo "standalone/ks-foundations-of-inference" "main" \
   "c19eba7d5e0b57d66f13687ed40f58863e1950e5" "main-lean-4.36.0" \
-  "git@github.com:zariuq/ks-foundations-of-inference.git" "" "--apply"
+  "https://github.com/zariuq/ks-foundations-of-inference.git" "" "--apply"
 
 clone_or_sync_repo "externals/TauCeti" "lean-upgrade/4.33.1" \
   "d91980bdc255e6e50506be147ad9bcb88eb9fcc0" "main-lean-4.36.0" \
-  "git@github.com:zariuq/TauCeti.git" \
+  "https://github.com/zariuq/TauCeti.git" \
   "https://github.com/TauCetiProject/TauCeti.git" "--verify"
 
 clone_or_sync_repo "externals/doc-gen4-tauceti" "lean-upgrade/tauceti-docgen" \
   "932691f4ada44325a66733f309c3be773dc55195" "lean-upgrade/tauceti-docgen" \
-  "git@github.com:zariuq/doc-gen4.git" "" "none"
+  "https://github.com/zariuq/doc-gen4.git" "" "none"
 
 if [ "$with_leatta" -eq 1 ]; then
-  clone_or_sync_repo "externals/LeaTTa" "metatheory" \
-    "63cba425c9cfd4caf4fe000f354e4bcfc382425d" "integration/shared-metta-atom-local" \
-    "git@github.com:zariuq/LeaTTa.git" "https://github.com/MesTTo/LeaTTa.git" "none"
+  clone_or_sync_repo "externals/LeaTTa" "integration/shared-metta-atom-20261020" \
+    "eafe174cb96062a8e50bb64127d5b38cc6bf4d0c" "integration/shared-metta-atom-local" \
+    "https://github.com/zariuq/LeaTTa.git" "https://github.com/MesTTo/LeaTTa.git" "--apply"
 
   clone_or_sync_repo "externals/LeaTTa-vanilla" "lean-upgrade/tauceti-lean__externals__LeaTTa-vanilla" \
     "c21680176fc31e1636bcd3cfc71d750e22f6569b" "lean-upgrade/tauceti-lean__externals__LeaTTa-vanilla" \
-    "git@github.com:zariuq/LeaTTa.git" "" "none"
+    "https://github.com/zariuq/LeaTTa.git" "" "none"
 
   echo "optional LeaTTa integrations prepared; run $script_dir/build_leatta_integration.sh"
 else
@@ -146,8 +141,17 @@ clone_or_sync_repo "externals/PolyFun" "main" \
   "4b1acb6f708d957e083d9eb58d1509cc05876b7d" "main-lean-4.36.0" \
   "https://github.com/Verified-zkEVM/PolyFun.git" "" "--verify"
 
+# Upstream sources that Lean files read as text rather than import: the Sail
+# support library and the RISC-V model behind the machine semantics.
+clone_or_sync_repo "externals/lean-sail" "main" \
+  "079463134b9c50450b8393e1566a09fc492a34d9" "main" \
+  "https://github.com/rems-project/lean-sail.git" "" "none"
+clone_or_sync_repo "externals/riscv-lean" "main" \
+  "0e3365ac7b670d79d70e9b4a8b7fba782607c44f" "main" \
+  "https://github.com/opencompl/riscv-lean.git" "" "none"
+
 # OpenAI's flat law of the asymptotic spectrum: a selection of openai/math whose own
-# history records the Lean 4.36.0 port, so there is nothing to replay.
+# history records the Lean 4.36.0 port, so its checkout is only verified.
 clone_or_sync_repo "externals/spectral-books" "main" \
-  "dcf0d2af322c3f844eb288a8f8008632592d2f9c" "main" \
-  "git@github.com:zariuq/spectral-books.git" "" "none"
+  "62829febf60068ba2cd0ab91155236e8b86b0fc3" "main" \
+  "https://github.com/zariuq/spectral-books.git" "" "--verify"

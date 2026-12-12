@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialDescription
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialDescription
 
 /-!
 # Function encodings of finite constructor data
@@ -9,6 +11,8 @@ proves that encoding retains the constructor occurrence and every field. The
 target function space also contains values outside the image; its image guard
 is therefore essential, including for empty source families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

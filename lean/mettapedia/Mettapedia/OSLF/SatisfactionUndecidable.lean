@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Decidability
-import Mettapedia.OSLF.MeTTaIL.PatternCode
-import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
-import Mettapedia.GSLT.LanguageDef.SemanticDecidabilityFrontier
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Decidability
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
+public import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
+public import Mettapedia.GSLT.LanguageDef.SemanticDecidabilityFrontier
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # Satisfaction of OSLF formulas on the partial-recursive machine
@@ -25,6 +27,9 @@ constructors. Conjunction and disjunction spend a unit of fuel, so the bound
 counts every constructor, not only diamonds. The fixpoint is what leaves this
 fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

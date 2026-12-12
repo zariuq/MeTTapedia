@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
 
 /-!
 # Typed finite providers and immutable contextual captures
@@ -8,6 +10,9 @@ are actual finite data, with stable declaration positions. Checking a row in
 the full caller context does not identify a missing provider with a complete
 empty relation. Closed-row admission is a separately executable condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

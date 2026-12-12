@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantFamilies
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantFamilies
 
 /-!
 # A family of constants has a set model when values satisfy its types and equations
@@ -30,6 +32,9 @@ family with content (`Instances/MegalodonHOTG/SetTheory.lean`). Negative example
 a family that declares a constant at a type with an empty set has no set model at any
 assignment (`family_no_setModel_of_empty`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

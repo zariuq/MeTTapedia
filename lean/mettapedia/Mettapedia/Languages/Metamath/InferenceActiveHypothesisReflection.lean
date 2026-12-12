@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.InferenceProjectionProvesRuleInversion
-import Mettapedia.Languages.Metamath.InferenceActiveHypothesisLeaf
-import Mettapedia.Languages.Metamath.InferenceGeneratedProvesTree
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjectionProvesRuleInversion
+public import Mettapedia.Languages.Metamath.InferenceActiveHypothesisLeaf
+public import Mettapedia.Languages.Metamath.InferenceGeneratedProvesTree
 
 /-!
 # Reflection of active-hypothesis derivation roots
@@ -15,6 +17,9 @@ This module is static.  It imports neither live proof-state execution nor
 runtime checker agreement, and it makes no claim about assertion roots or
 recursive reflection of arbitrary child derivations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjection
 

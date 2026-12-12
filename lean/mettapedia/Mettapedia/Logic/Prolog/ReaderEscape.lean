@@ -1,8 +1,13 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-! Numeric quoted-character escapes. These are Prolog character codes,
 not MeTTa byte escapes: `\x3bb\` denotes one lambda scalar. Keeping the
 consumed spelling beside the suffix preserves source positions. -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderEscape
 
@@ -27,7 +32,8 @@ structure Decoded where
   value : Char
   consumed : List Char
   rest : List Char
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.Prolog.ReaderEscape.Decoded
+deriving instance DecidableEq for _root_.Mettapedia.Logic.Prolog.ReaderEscape.Decoded
 
 def terminated (base : Nat) (marker input : List Char) (optionalTerminator : Bool := false) : Option Decoded := do
   let (digits, suffix) := input.span (fun c => (digit? base c).isSome)

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Matching
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Machines.ReadOnlyQueryCoordinates
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Matching
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Machines.ReadOnlyQueryCoordinates
 
 /-!
 # Coordinates of the ordered HE matcher
@@ -9,6 +11,9 @@ Renaming variables transports the matcher word and the recursive read
 word together. In particular a covered empty comparison stays
 covered, while a depth-truncated comparison does not certify absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

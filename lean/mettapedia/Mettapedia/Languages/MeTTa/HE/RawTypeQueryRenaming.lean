@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.RawTypeQueries
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutRenaming
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawTypeQueries
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutRenaming
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
 
 /-!
 # Coherent renaming of an HE type read
@@ -9,6 +11,9 @@ The query variable and its whole offered word use one permutation. The
 projection of an unchanged result variable does not depend on its private
 spelling. Distinct supported names are still distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

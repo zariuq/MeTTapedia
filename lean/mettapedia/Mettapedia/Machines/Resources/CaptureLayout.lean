@@ -1,5 +1,9 @@
-import Mathlib.Data.List.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.List.Basic
+public import Lean.Elab.Tactic.Omega
+
+@[expose] public section
 
 set_option autoImplicit false
 

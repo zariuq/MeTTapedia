@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
-import Mettapedia.Data.FreshString
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
+public import Mettapedia.Data.FreshString
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-! # A fresh-name configuration theory over the authored ρ language
 
@@ -11,6 +13,9 @@ Allocation opens a binder and extends this world. Private atoms are handles:
 an observer is admitted with an explicit support. The deterministic choice
 of representative supplies symbolic freshness, independently of entropy.
 -/
+
+
+@[expose] public section
 
 set_option maxRecDepth 16384
 
@@ -38,7 +43,7 @@ def support? : Pattern → Option (Finset String)
     if atom ∈ held then none else some (insert atom held)
   | _ => none
 
-private def ofNames : List String → Pattern
+def ofNames : List String → Pattern
   | [] => emptyWorld
   | a :: rest => reserve (ofNames rest) a
 
@@ -126,7 +131,7 @@ theorem after_disclosure {held : Finset String} {atom : String} (haveAtom : atom
   · simpa [← same] using haveAtom
   · simp [Reduction.nameCount, same] at occurs
 
-private def useChannel (channel : Pattern) : Pattern := .apply "PDrop" [channel]
+def useChannel (channel : Pattern) : Pattern := .apply "PDrop" [channel]
 
 /-- The authored restriction opens its body at the fresh channel. -/
 theorem root_replay :
@@ -143,7 +148,7 @@ theorem parallel_replay :
       rewriteStepWithPremisesUsing allocator language (config emptyWorld
         (.collection .hashBag [restrict (useChannel (.bvar 0)), other] none)) := by decide_cbv
 
-private def communicatingPair (channel : Pattern) : Pattern :=
+def communicatingPair (channel : Pattern) : Pattern :=
   let zero := Pattern.apply "PZero" []
   .collection .hashBag [.apply "PInput" [channel, .lambda none zero],
     .apply "POutput" [channel, zero]] none

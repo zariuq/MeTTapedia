@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverCases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverCases
 
 /-!
 # Executable selection retains a typed solver case and its queue location
@@ -8,6 +10,9 @@ Identical terms discharge directly. Same-hole pruning retains an explicit
 inequality of its parameter maps; different holes retain their sort witness.
 Unimplemented cases leave the actual equation in the queue.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,7 @@ open ContextualSolverCases
 variable {S : Signature} {V : Type} [DecidableEq V] [DecidableEq S.Srt]
   [∀ sort, DecidableEq (S.Op sort)] {source : V → MetaArity S}
 
-private def extendedOperators (sort : S.Srt) : DecidableEq ((signature S source).Op sort) :=
+def extendedOperators (sort : S.Srt) : DecidableEq ((signature S source).Op sort) :=
   inferInstanceAs (DecidableEq (S.Op sort ⊕ Operator source sort))
 
 def tryReflexiveTerms {Γ : Ctx S} {sort : S.Srt} (left right : Term (signature S source) Γ sort) :

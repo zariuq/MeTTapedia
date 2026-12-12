@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ArithmeticReadingInterpretation
-import Mettapedia.Logic.HOL.ConstructorGuardInterpretation
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
+module
+
+public import Mettapedia.GSLT.LanguageDef.ArithmeticReadingInterpretation
+public import Mettapedia.Logic.HOL.ConstructorGuardInterpretation
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
 
 /-!
 # Compound-carrier and binding controls for constructor interpretation
@@ -9,6 +11,8 @@ The target alphabet is empty. Both source sorts map to the same compound
 function type, and zero is a compound beta redex. These are syntax controls;
 the chosen operations are not presented as a natural-number model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

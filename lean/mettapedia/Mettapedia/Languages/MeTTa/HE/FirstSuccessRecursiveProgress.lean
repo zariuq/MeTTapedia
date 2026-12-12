@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveExecution
-import Mettapedia.Languages.MeTTa.HE.RecursiveTaskOrder
-import Mathlib.Data.Prod.Lex
-import Mathlib.Data.Multiset.DershowitzManna
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveExecution
+public import Mettapedia.Languages.MeTTa.HE.RecursiveTaskOrder
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Data.Multiset.DershowitzManna
+
+@[expose] public section
 
 /-!
 # Constructed administrative progress of first-success control

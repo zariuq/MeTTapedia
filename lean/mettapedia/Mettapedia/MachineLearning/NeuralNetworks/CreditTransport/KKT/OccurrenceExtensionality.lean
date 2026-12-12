@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.OccurrenceAdjoint
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.OccurrenceAdjoint
 
 /-!
 # Occurrence reindexing and fixed-mask restriction
@@ -9,6 +11,8 @@ local derivatives, then partitions reverse credit into active and inactive
 pullbacks.  A concrete masked fixture shows why including a removed branch
 changes the derivative.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT
 

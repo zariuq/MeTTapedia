@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.EpiMono
-import Mettapedia.Computability.SplitReadoutComparison
-import Mettapedia.TypeTheory.UniversalDependentFamilyDescent
+module
+
+public import Mathlib.CategoryTheory.EpiMono
+public import Mettapedia.Computability.SplitReadoutComparison
+public import Mettapedia.TypeTheory.UniversalDependentFamilyDescent
 
 /-!
 # Dependent-family descent in a computational trinity
@@ -25,6 +27,8 @@ It does not yet construct a dependent presheaf, comprehension structure, or
 object-language translation; those require additional naturality and
 substitution-coherence data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

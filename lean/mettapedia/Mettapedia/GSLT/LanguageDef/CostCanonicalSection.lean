@@ -1,16 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryEvidence
-import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryData
-import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImage
-import Mettapedia.GSLT.LanguageDef.CostInteractive
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
-import Mettapedia.GSLT.LanguageDef.CostStaticTyping
-import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
-import Mettapedia.GSLT.LanguageDef.SchemaNamePlaces
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.PatternCode
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryEvidence
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryData
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImage
+public import Mettapedia.GSLT.LanguageDef.CostInteractive
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
+public import Mettapedia.GSLT.LanguageDef.CostStaticTyping
+public import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
+public import Mettapedia.GSLT.LanguageDef.SchemaNamePlaces
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
+public import Std.Data.String.ToNat
 
 /-!
 # Canonical sections for generated Cost presentations
@@ -25,6 +27,9 @@ stops when it meets Cost apparatus or the other namespace; subsequent layers
 replace those already-canonical boundaries by rigid, content-keyed variables
 before invoking the source open canonical section.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -2949,17 +2954,13 @@ theorem matchesParameterRepresentation_restoreCostRegionFreeVariables
       | apply constructor arguments =>
           simp [WellSorted.MatchesParameterRepresentation] at representation
       | lambda binderName patternBody =>
-          cases binderName with
-          | some binderName =>
-              simp [WellSorted.MatchesParameterRepresentation] at representation
+          cases bodyResult : restoreCostRegionFreeVariables patternBody with
           | none =>
-              cases bodyResult : restoreCostRegionFreeVariables patternBody with
-              | none =>
-                  simp [restoreCostRegionFreeVariables, bodyResult] at restored
-              | some sourceBody =>
-                  simp [restoreCostRegionFreeVariables, bodyResult] at restored
-                  subst sourcePattern
-                  trivial
+              simp [restoreCostRegionFreeVariables, bodyResult] at restored
+          | some sourceBody =>
+              simp [restoreCostRegionFreeVariables, bodyResult] at restored
+              subst sourcePattern
+              trivial
       | multiLambda arity binders patternBody =>
           simp [WellSorted.MatchesParameterRepresentation] at representation
       | subst body replacement =>
@@ -2977,17 +2978,13 @@ theorem matchesParameterRepresentation_restoreCostRegionFreeVariables
       | lambda binderName patternBody =>
           simp [WellSorted.MatchesParameterRepresentation] at representation
       | multiLambda arity binderNames patternBody =>
-          cases binderNames with
-          | cons binderName binderNames =>
-              simp [WellSorted.MatchesParameterRepresentation] at representation
-          | nil =>
-              cases bodyResult : restoreCostRegionFreeVariables patternBody with
-              | none =>
-                  simp [restoreCostRegionFreeVariables, bodyResult] at restored
-              | some sourceBody =>
-                  simp [restoreCostRegionFreeVariables, bodyResult] at restored
-                  subst sourcePattern
-                  trivial
+          cases bodyResult : restoreCostRegionFreeVariables patternBody with
+          | none =>
+              simp [restoreCostRegionFreeVariables, bodyResult] at restored
+          | some sourceBody =>
+              simp [restoreCostRegionFreeVariables, bodyResult] at restored
+              subst sourcePattern
+              trivial
       | subst body replacement =>
           simp [WellSorted.MatchesParameterRepresentation] at representation
       | collection collectionType elements rest =>
@@ -4210,7 +4207,7 @@ theorem costRestoration_openPatternWellSorted
       obtain ⟨boundary, observed, rfl⟩ := lookup
       simpa only [observed] using stored decoded observed
 
-private theorem costStaticRestoration_openPatternWellSorted
+theorem costStaticRestoration_openPatternWellSorted
     (source : CIGSLT) (color : CostStaticColor)
     (targetFree : WellSorted.FreeTypeContext)
     (boundary : TypedCostRegionBoundaryAssignment source color targetFree)

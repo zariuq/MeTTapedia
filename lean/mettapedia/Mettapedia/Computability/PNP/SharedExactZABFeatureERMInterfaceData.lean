@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
 
 /-!
 # P vs NP grassroots: shared exact ZAB feature ERM interface data
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
 This module collects the final manuscript-facing ERM recovery-data records for
 the shared exact `(zfeat(z), a, b)` affine-feature and sparse-threshold classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

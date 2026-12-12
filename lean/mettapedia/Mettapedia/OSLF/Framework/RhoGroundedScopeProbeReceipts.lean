@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoGroundedScopeReceiptSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.RhoGroundedScopeReceiptSubstitution
 
 /-!
 # Native grounded verdicts on supplied paid probe responses
@@ -9,6 +11,9 @@ receipt to the complete native verdict. Confirmation retains its whole
 minimum certificate; native refutation excludes certificates at every
 future substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

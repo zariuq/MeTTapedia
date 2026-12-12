@@ -1,8 +1,64 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionReplay
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentFiniteServices
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork
+module
 
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionReplay
+import all Mettapedia.OSLF.MeTTaIL.ScopedCollectionReplay
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
+import all Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentFiniteServices
+import all Mettapedia.OSLF.MeTTaIL.StructuralDescentFiniteServices
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork
+import all Mathlib.Data.List.Nodup
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCoverage
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
+import all Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+import all Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationJobReadout
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTermination
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCursor
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
+import all Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatching
+import all Mettapedia.OSLF.MeTTaIL.CollectionMatching
+import all Mettapedia.OSLF.MeTTaIL.CollectionSelection
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+import all Mettapedia.Logic.StableIteration
+import all Mettapedia.OSLF.MeTTaIL.CollectionSelectionCanonical
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationJobFiniteWork
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryFrames
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.OSLF.MeTTaIL.CanonicalBags
+import all Mettapedia.OSLF.MeTTaIL.CanonicalTable
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationJobExecution
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTrees
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseMachineDebt
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.RuleBinding
+import all Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
+import all Mettapedia.OSLF.MeTTaIL.CanonicalCompare
+import all Mettapedia.OSLF.MeTTaIL.CollectionLaws
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseFiniteWork
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+import all Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+import all Mettapedia.OSLF.MeTTaIL.SetFree
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
 /-!
 # Collection matching as ordinary matching at an equivalent presentation
 
@@ -16,6 +72,9 @@ This is the forward compatibility boundary needed by a shared executor.  The
 reverse boundary, which transports an ordinary match from an arbitrary
 equivalent presentation back to the finite collection matcher, is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

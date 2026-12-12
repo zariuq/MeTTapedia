@@ -1,0 +1,3 @@
+; The native frame solver computes the substitution from the two input terms.
+(rule unify-terms (take (unify $name $left $right $output)) (tell (= $left $right))
+  (make (solved $name $left $right $output)))

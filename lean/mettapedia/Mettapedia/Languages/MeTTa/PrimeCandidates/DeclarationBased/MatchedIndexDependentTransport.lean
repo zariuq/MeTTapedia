@@ -1,5 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireRelatorPreservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedMatchedIndexExamples
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireRelatorPreservation
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireRelatorPreservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedMatchedIndexExamples
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedMatchedIndexExamples
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
 
 /-!
 # Executed matching followed by admitted dependent transport
@@ -15,6 +21,9 @@ as a trusted primitive result. This is a checked reconstruction for exact
 selected-pattern equality, not a native Fin implementation, general dependent
 proof checker, completeness assertion or choice of a final host calculus.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizCompilerSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizMapFusionNative
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceProofBridge
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizCompilerSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizMapFusionNative
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceProofBridge
 
 /-!
 # The compiled map-fusion proof consumed by dependent identity
@@ -11,6 +13,9 @@ After supplying the model's witnesses for those assumptions, the resulting
 retained trace proof is instantiated at two functions and one list.  Its final
 equality fibre is then consumed by contextual identity elimination.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRegularityTransfers
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetZeroOutputTransfers
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRegularityTransfers
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetZeroOutputTransfers
 
 /-!
 # Zero-data, affine-pressure, and finite-energy repair regression checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

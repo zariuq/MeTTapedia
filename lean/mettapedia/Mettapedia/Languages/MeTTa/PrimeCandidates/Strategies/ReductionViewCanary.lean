@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ReductionViewIndexedModalities
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NucleusDerivedModalTyping
+module
+
+public import Mettapedia.OSLF.Framework.ReductionViewIndexedModalities
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NucleusDerivedModalTyping
 
 /-!
 # Reduction-view canary for the nucleus candidate presentation
@@ -11,6 +13,9 @@ crossings alone.  These facts concern this presentation; they do not select a
 reduction carrier or an activation discipline for other languages or spaces.
 -/
 
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 set_option autoImplicit false

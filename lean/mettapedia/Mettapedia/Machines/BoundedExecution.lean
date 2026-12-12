@@ -1,9 +1,13 @@
-import Mathlib.Data.List.Chain
-import Mettapedia.Machines.BoundedDeterministicRun
+module
+
+public import Mathlib.Data.List.Chain
+public import Mettapedia.Machines.BoundedDeterministicRun
 
 /-! Finite execution of a partial deterministic step. The recursion laws
 let existing engines use the same proofs with their original residuals,
 failure cases, and trace representations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

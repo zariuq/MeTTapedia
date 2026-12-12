@@ -1,11 +1,16 @@
-import Mettapedia.PLN.Evidence.EvidenceSTVBridge
-import Mettapedia.Logic.MarkovPredictiveChaining
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruthBridge
-import Mettapedia.PLN.Evidence.PLNJointEvidence
-import Mettapedia.Logic.WMMarkovCanonical
-import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
-import Mettapedia.PLN.WorldModel.WorldModelITV
-import Mathlib.Data.Finset.Interval
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceSTVBridge
+public import Mettapedia.Logic.MarkovPredictiveChaining
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruthBridge
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
+public import Mettapedia.Logic.WMMarkovCanonical
+public import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
+public import Mettapedia.PLN.WorldModel.WorldModelITV
+public import Mathlib.Data.Finset.Interval
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -202,19 +207,19 @@ valid support interval for totalized inputs. -/
 def hypergeometricSupportLowerCount (n a b : ℕ) : ℕ :=
   min (hypergeometricSupportUpperCount n a b) (a + b - n)
 
-private theorem countDiv_le {n lo hi : ℕ} (hlo : lo ≤ hi) :
+theorem countDiv_le {n lo hi : ℕ} (hlo : lo ≤ hi) :
     (if _ : n = 0 then (0 : ℝ) else (lo : ℝ) / n) ≤ (if _ : n = 0 then 0 else (hi : ℝ) / n) := by
   by_cases hn : n = 0
   · simp [hn]
   · simpa [hn] using div_le_div_of_nonneg_right (by exact_mod_cast hlo) (by positivity : (0 : ℝ) ≤ n)
 
-private theorem countDiv_nonneg (n k : ℕ) :
+theorem countDiv_nonneg (n k : ℕ) :
     0 ≤ (if _ : n = 0 then (0 : ℝ) else (k : ℝ) / n) := by
   by_cases hn : n = 0
   · simp [hn]
   · simp [hn]; positivity
 
-private theorem countDiv_le_one {n k : ℕ} (hk : k ≤ n) :
+theorem countDiv_le_one {n k : ℕ} (hk : k ≤ n) :
     (if _ : n = 0 then (0 : ℝ) else (k : ℝ) / n) ≤ 1 := by
   by_cases hn : n = 0
   · simp [hn]

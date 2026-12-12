@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBaseControlStep
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnEntryInstances
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClauseDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBaseControlStep
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnEntryInstances
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClauseDispatch
 
 /-! Successful independent return transitions enable actual prepared base
 steps. Caller continuations, captures, clause order and administrative
 application/build requests are retained in their source control points.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

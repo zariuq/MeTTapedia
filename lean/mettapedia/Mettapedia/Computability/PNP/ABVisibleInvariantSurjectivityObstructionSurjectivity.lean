@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCore
+module
+
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCore
 
 /-!
 # P vs NP crux: AB-invariance blocks surjectivity
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCor
 This module isolates the nontrivial-latent-space theorem: an AB-invariant exact
 visible family cannot be surjective onto all Boolean rules on the exact surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Core

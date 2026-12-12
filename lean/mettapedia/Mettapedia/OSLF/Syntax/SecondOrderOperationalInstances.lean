@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalModal
-import Mettapedia.OSLF.Syntax.AlgebraicOperationalInstances
-import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
-import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalModal
+public import Mettapedia.OSLF.Syntax.AlgebraicOperationalInstances
+public import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
+public import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
 
 /-!
 # Authored Chapter 7 languages in the equation-class operational model
@@ -12,6 +14,9 @@ controls below transport established lambda and rho firing trees into the
 equation-class model. The negative controls for the empty-rule languages
 remain valid at every contextual stage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,11 +30,11 @@ open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalSubstitution
 open Mettapedia.OSLF.Binding.AuthoredPositionedRulePolynomial (Judgment mapJudgment)
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
-private abbrev jsonEquations :
+abbrev jsonEquations :
     List (EqAxiom JsonTermRung.sig ([] : List (MetaArity JsonTermRung.sig))) := []
-private abbrev jsonRules :
+abbrev jsonRules :
     List (Rule JsonTermRung.sig ([] : List (MetaArity JsonTermRung.sig))) := []
-private abbrev monoidRules :
+abbrev monoidRules :
     List (Rule MonoidEquationRung.sig MonoidEquationRung.metas) := []
 
 /-- The authored JSON operations are data constructors and carry no

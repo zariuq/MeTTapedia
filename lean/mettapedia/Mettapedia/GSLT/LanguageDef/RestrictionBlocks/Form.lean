@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mettapedia.OSLF.MeTTaIL.PatternLexOrder
 
 /-!
 # Restriction blocks
@@ -18,6 +20,8 @@ ambients', any calculus's.
 - A named multiset (CCS's sum) is a component; its argument is read as a block too, and read back as a multiset
   (`canonMultisetWith`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -33,7 +33,11 @@ and rational trees have a separate bounded replay with witnessed conflicts.
 The remaining obligation (see `handoffObligations`) is the per-census-case
 correspondence run.
 -/
-import Mathlib.Order.Basic
+module
+
+public import Mathlib.Order.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
 

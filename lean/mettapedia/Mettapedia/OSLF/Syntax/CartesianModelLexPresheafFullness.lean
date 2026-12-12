@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetDescent
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetDescent
 
 /-!
 # Transformations of presheaf-valued finite-limit interpretations
@@ -9,6 +11,8 @@ lifts transformations of authored models pointwise, with coherence inherited
 from full faithfulness. This is the map-level part of the relative
 finite-limit universal property for presheaf targets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

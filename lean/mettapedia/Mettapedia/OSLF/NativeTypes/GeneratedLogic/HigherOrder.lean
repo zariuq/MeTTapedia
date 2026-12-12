@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
-import Mettapedia.OSLF.Framework.NativeBasis
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+public import Mettapedia.OSLF.Framework.NativeBasis
 
 /-!
 # The generated formulas as higher-order logic
@@ -30,6 +32,9 @@ relations, built from equality, abstraction and application.
   `image_eq_sometimeBefore`, `pastBox_eq_alwaysBefore`). For closed formulas, the fixed points translate
   to the basis's `lfp` and `gfp` term for term (`translate_mu`, `translate_nu`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

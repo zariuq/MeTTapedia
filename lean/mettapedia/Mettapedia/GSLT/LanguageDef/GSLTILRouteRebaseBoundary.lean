@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILAtomicRouteCommit
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILAtomicRouteCommit
 
 /-!
 # Semantic route rebase versus physical retry authority
@@ -17,6 +19,9 @@ A controller that retries must therefore construct a new captured proposal
 over the new parent and pass selection, funding, and validation again.  The
 rebase theorem supplies semantic replay safety only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

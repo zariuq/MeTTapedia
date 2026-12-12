@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.InferenceCache
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.InferenceCache
 
 /-!
 # Reset before a declaration check
@@ -13,6 +15,9 @@ the cache writer and does not assert that those values were correct. Preservatio
 through all checking families and ordered admission remain session obligations.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.MeTTa.DeclarationScope
@@ -24,33 +29,33 @@ open Eval
 open Effects (State boolean handleValue)
 open NamedSpaces (Handle)
 
-private def environment (command : Atom) : Subst := [("command", command)]
+def environment (command : Atom) : Subst := [("command", command)]
 
-private def currentEnvironment (state command : Atom) : Subst :=
+def currentEnvironment (state command : Atom) : Subst :=
   ("current", .expression [.symbol "Some", state]) :: environment command
 
-private def checkingEnvironment (state command : Atom) : Subst :=
+def checkingEnvironment (state command : Atom) : Subst :=
   ("state", state) :: currentEnvironment state command
 
-private def cacheEnvironment (handle : Handle) (state command : Atom) : Subst :=
+def cacheEnvironment (handle : Handle) (state command : Atom) : Subst :=
   ("cache", handleValue handle) :: checkingEnvironment state command
 
 def declarationEnvironment (handle : Handle) (state command : Atom) : Subst :=
   ("set", boolean true) :: cacheEnvironment handle state command
 
-private def currentBody : Atom :=
+def currentBody : Atom :=
   match submitEquation.body with
   | .expression [_, _, _, body] => body
   | _ => .expression []
 
-private def cases : SpaceSemantics.Cases :=
+def cases : SpaceSemantics.Cases :=
   match currentBody with
   | .expression [_, _, .expression rows] => (readCases rows).getD []
   | _ => []
 
-private def activeBody : Atom := (cases[0]'(by decide)).2
+def activeBody : Atom := (cases[0]'(by decide)).2
 
-private def cacheBody : Atom :=
+def cacheBody : Atom :=
   match activeBody with
   | .expression [_, _, _, body] => body
   | _ => .expression []
@@ -60,7 +65,7 @@ def declarationBody : Atom :=
   | .expression [_, _, _, body] => body
   | _ => .expression []
 
-private def admittedBody : Atom :=
+def admittedBody : Atom :=
   match declarationBody with
   | .expression [_, _, _, body] => body
   | _ => .expression []
@@ -235,35 +240,35 @@ theorem reset_from_previous_epoch (before : State) (handle : Handle)
 
 namespace Initialization
 
-private def equation : SpaceSemantics.Equation := serviceSource.program.equations[3]'(by decide)
+def equation : SpaceSemantics.Equation := serviceSource.program.equations[3]'(by decide)
 
-private def bodyAfterLet : Atom → Atom
+def bodyAfterLet : Atom → Atom
   | .expression [_, _, _, body] => body
   | _ => .expression []
 
-private def cacheBody : Atom := bodyAfterLet equation.body
-private def proofBody : Atom := bodyAfterLet cacheBody
-private def setProofBody : Atom := bodyAfterLet proofBody
+def cacheBody : Atom := bodyAfterLet equation.body
+def proofBody : Atom := bodyAfterLet cacheBody
+def setProofBody : Atom := bodyAfterLet proofBody
 
 def continuation : Atom := bodyAfterLet setProofBody
 
 def cacheHandle (before : State) : Handle := (before.allocate []).1
-private def cacheAllocated (before : State) : State := (before.allocate []).2
-private def cacheSet (before : State) : State :=
+def cacheAllocated (before : State) : State := (before.allocate []).2
+def cacheSet (before : State) : State :=
   (cacheAllocated before).putCell InferenceCache.cell (handleValue (cacheHandle before))
 
 def proofHandle (before : State) : Handle := ((cacheSet before).allocate []).1
-private def proofAllocated (before : State) : State := ((cacheSet before).allocate []).2
+def proofAllocated (before : State) : State := ((cacheSet before).allocate []).2
 
 def stateAfter (before : State) : State :=
   (proofAllocated before).putCell "mm0-proof-store" (handleValue (proofHandle before))
 
-private def initialEnvironment (spec : Atom) : Subst := [("spec", spec)]
-private def cacheEnvironment (before : State) (spec : Atom) : Subst :=
+def initialEnvironment (spec : Atom) : Subst := [("spec", spec)]
+def cacheEnvironment (before : State) (spec : Atom) : Subst :=
   ("cache", handleValue (cacheHandle before)) :: initialEnvironment spec
-private def cacheSetEnvironment (before : State) (spec : Atom) : Subst :=
+def cacheSetEnvironment (before : State) (spec : Atom) : Subst :=
   ("set", boolean true) :: cacheEnvironment before spec
-private def proofEnvironment (before : State) (spec : Atom) : Subst :=
+def proofEnvironment (before : State) (spec : Atom) : Subst :=
   ("proofs", handleValue (proofHandle before)) :: cacheSetEnvironment before spec
 
 def initializedEnvironment (before : State) (spec : Atom) : Subst :=

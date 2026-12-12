@@ -1,15 +1,17 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Finset.Lattice.Lemmas
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
-import Mettapedia.ProbabilityTheory.Common.Lattice
-import Mettapedia.ProbabilityTheory.Common.LatticeValuation
-import Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Finset.Lattice.Lemmas
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
+public import Mettapedia.ProbabilityTheory.Common.Lattice
+public import Mettapedia.ProbabilityTheory.Common.LatticeValuation
+public import Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
 
 /-!
 # Dempster–Shafer masses and their lattice interpretation
@@ -22,6 +24,8 @@ condition: normalized monotone capacities alone need not have nonnegative mass.
 The Boolean-lattice realization preserves these queries. General belief is
 superadditive on disjoint events, and need not be additive.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BeliefFunctions
 

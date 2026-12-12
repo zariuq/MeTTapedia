@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningRepresentatives
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningRepresentatives
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderSubstitution
 
 /-!
 # Metavariable application in the actual operational Yoneda model
@@ -10,6 +12,9 @@ the ordered ordinary arguments uses the actual selected exponential and the
 established capture-avoiding substitution. The comparison applies at every
 generalized presheaf stage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Stuck stores where a local of a smaller universe is passed to an unknown declared at a larger one
@@ -31,6 +34,9 @@ above it (`local_not_small`); an unknown declared at a larger universe, applied 
 equal to that local when its result universe does not hold the larger (`applied_local_apart`), because equality in
 the context of the smaller local holds in the context of the larger (`equal_of_narrows`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsOpen
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsOpen
 
 /-!
 # Definitions as pattern equations, matched by two-way unification
@@ -25,6 +27,8 @@ the equation's patterns bind, and each matching equation gives one branch.
 * **A call matching no equation has no firing** (`stuck_iff`): it stays as it is. It is not an
   error: the configuration is unchanged and consistent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

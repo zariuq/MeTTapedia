@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesData
-import Mettapedia.Languages.MM0.Presentation.ArgumentCorrespondence
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalDifferenceProgram
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramInsertion
+module
+
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesData
+public import Mettapedia.Languages.MM0.Presentation.ArgumentCorrespondence
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalDifferenceProgram
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramInsertion
 
 /-!
 # Authored MM0 binder-sensitive free-variable computation
@@ -12,6 +14,9 @@ application spine. Existing equations supply argument typing and occurrence
 support. The host supplies only the existing list and natural primitives.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalFreeVariables
@@ -21,8 +26,6 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
 def encodeFreeLists (values : List (List Nat)) : Term := .list (values.map encodeNaturals)
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
 
 def freeVariablesEquations : Program := [
   ⟨"free-image", "mm0:free-image", [v "target", v "formal", v "arguments", v "position"],

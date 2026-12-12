@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Counter
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Counter
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Natural.Counter
 
 /-!
 # An unbounded counter checked through its finite parity observation
@@ -11,6 +14,9 @@ path transport supplies an actual infinite recurrent source execution.
 This is a covered finite observation of an infinite source, not a construction
 of a material-state quotient or a bounded exploration of the source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

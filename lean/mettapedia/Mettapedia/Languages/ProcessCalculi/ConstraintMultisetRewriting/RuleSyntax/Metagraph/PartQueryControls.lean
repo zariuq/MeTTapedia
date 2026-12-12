@@ -1,21 +1,26 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomainControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartQueries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CaptureBinding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomainControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartQueries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CaptureBinding
 
 /-! # Controls for queries and rule-bound captures
 Raw text is supplied by the host. A path is selected in the presented
 syntax, not inside a hypothetical future value of an unknown. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains.Controls
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.Computability.RegularLanguages
 open Interface RulePositions Publication RegularParts
 
-private def wordRE : List Char → Regex Char
+def wordRE : List Char → Regex Char
   | [] => 1
   | x::xs => literal x * wordRE xs
 
-private def digit : Regex Char := "0123456789".toList.foldr (fun c rest => literal c + rest) 0
-private def groupId : Group := ⟨wordRE "sensor-".toList,digit * digit.star,1⟩
+def digit : Regex Char := "0123456789".toList.foldr (fun c rest => literal c + rest) 0
+def groupId : Group := ⟨wordRE "sensor-".toList,digit * digit.star,1⟩
 
 theorem decimal_group_controls :
     (7,2) ∈ groupId.spans "sensor-04".toList ∧
@@ -25,17 +30,17 @@ theorem ambiguity_keeps_both_spans :
     let g : Group := ⟨any.star,literal 'a',any.star⟩
     g.spans "aa".toList = {(0,1),(1,1)} := by decide +kernel
 
-private def symbolState (c : SymbolCodec) : State T Nat :=
+def symbolState (c : SymbolCodec) : State T Nat :=
   ⟨(),[],{0},fun _ => .node [] [.leaf (c.literal "sensor-17".toList)]⟩
 
-private def idClause (c : SymbolCodec) : Clause Unit where
+def idClause (c : SymbolCodec) : Clause Unit where
   core := ⟨(),⟨[],[.leaf (c.literal "sensor-17".toList)],[],[],[]⟩,[]⟩
   outputs := []
   routes := [(.read 0,literal ([],0))]
   captures := [⟨.read 0,groupId,.leaf (c.literal "17".toList)⟩]
 
-private def wordHit (c : SymbolCodec) : Captured := ⟨7,2,.leaf (c.literal "17".toList)⟩
-private def selected : Selection (Slot Nat) := ⟨[],[.site (0,[0])],[]⟩
+def wordHit (c : SymbolCodec) : Captured := ⟨7,2,.leaf (c.literal "17".toList)⟩
+def selected : Selection (Slot Nat) := ⟨[],[.site (0,[0])],[]⟩
 
 theorem sensor_capture (c : SymbolCodec) :
     (idClause c).Checked anywhere (some c) (symbolState c) selected [wordHit c] ∧
@@ -57,8 +62,8 @@ theorem codec_required (c : SymbolCodec) :
 
 /-- Two possible readings of an open leaf: the same concrete port, but one
 solution makes it equal to the needle and the other does not. -/
-private abbrev Endo := fun (_ _ : Unit) => Tree → Tree
-private def maps : Frames T Endo where
+abbrev Endo := fun (_ _ : Unit) => Tree → Tree
+def maps : Frames T Endo where
   E := Eq
   equivalence _ := ⟨Eq.refl,@Eq.symm _,@Eq.trans _⟩
   id _ := id
@@ -68,8 +73,8 @@ private def maps : Frames T Endo where
   act_comp _ _ _ := rfl
   preserves := by intro a b f s t eq; exact congrArg f eq
 
-private def openAtom : State T Nat := ⟨(),[],{0},fun _ => .node [] [seed]⟩
-private abbrev openView := expose anywhere openAtom
+def openAtom : State T Nat := ⟨(),[],{0},fun _ => .node [] [seed]⟩
+abbrev openView := expose anywhere openAtom
 
 /-- In the specialization the formal need not already equal the extracted
 literal. The unconstrained reading is ruled out; an assignment satisfying

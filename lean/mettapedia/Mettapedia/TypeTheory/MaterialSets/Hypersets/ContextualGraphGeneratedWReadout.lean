@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadout
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedFamilies
 
 /-!
 # Generated W codes with constructed future material bodies
@@ -11,6 +13,9 @@ The literal decoder, whole sections and generated universe classification
 refer to that same native W family. The older pointwise material dictionary
 remains a separate readout and is compared through its native decoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

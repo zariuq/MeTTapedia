@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSyntax
 
 /-!
 # Simultaneous source substitution for native-indexed polarized computations
@@ -9,6 +11,8 @@ weakens all corresponding free references in that replacement. Native terms
 still receive only native terms. These are source binding laws, not runtime
 closure equality, formation, normalization or profile adoption.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

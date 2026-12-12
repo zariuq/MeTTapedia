@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Read revisions for completed PeTTa queries
@@ -10,6 +12,9 @@ the spaces it consulted. After checking the call and its theory and registry
 revisions, a reader can use the named data revisions or a world revision.
 The versioning law relates those stamps to the resolved space observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,19 +136,19 @@ theorem counted_query_read_covered :
   decide +kernel
 
 open Bridges.ReadOnlyQueryExtraction.Controls in
-private def twoSpaceQuery : Atom :=
+def twoSpaceQuery : Atom :=
   app "match" [.symbol "&self", app "r" [.var "x", .var "y"],
     app "match" [.symbol "&tails", app "s" [.var "y", .var "z"],
       app "triple" [.var "x", .var "y", .var "z"]]]
 
 open Bridges.ReadOnlyQueryExtraction.Controls in
-private def twoSpaceState : Effects.State := { state with namedSpaces := [("&tails", rows)] }
+def twoSpaceState : Effects.State := { state with namedSpaces := [("&tails", rows)] }
 
 open Bridges.ReadOnlyQueryExtraction.Controls in
-private def preparedTwoSpace : Certified program [] twoSpaceQuery :=
+def preparedTwoSpace : Certified program [] twoSpaceQuery :=
   (Bridges.ReadOnlyQueryExtraction.prepare 12 program [] twoSpaceState twoSpaceQuery).get (by decide +kernel)
 
-private def twoSpaceScope : DataScope := .named [.symbol "&self", .symbol "&tails"]
+def twoSpaceScope : DataScope := .named [.symbol "&self", .symbol "&tails"]
 
 open Bridges.ReadOnlyQueryExtraction.Controls in
 theorem two_space_query_reads_both_and_keeps_answer_order :
@@ -169,7 +174,7 @@ theorem a_missing_space_stamp_can_reuse_a_wrong_bag :
   decide +kernel
 
 open Bridges.ReadOnlyQueryExtraction.Controls in
-private def nestedQuery : Certified program [] wrapped :=
+def nestedQuery : Certified program [] wrapped :=
   (Bridges.ReadOnlyQueryExtraction.prepare 12 program [] state wrapped).get (by decide +kernel)
 
 open Bridges.ReadOnlyQueryExtraction.Controls in

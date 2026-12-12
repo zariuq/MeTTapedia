@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedImplicativeQuantifiedAdjunction
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramMonad
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedImplicativeQuantifiedAdjunction
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramMonad
 
 /-!
 # The implication-qualified quantified construction monad
@@ -10,6 +12,9 @@ extension in the first completion. Complete program and event readouts and
 all three logical operations survive this fold in arbitrary new contexts.
 Compatible map classes retain the actual raw context presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

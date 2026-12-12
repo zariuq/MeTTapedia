@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
-import Mettapedia.CategoryTheory.InternalPredicateImplication
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
+module
+
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
+public import Mettapedia.CategoryTheory.InternalPredicateImplication
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 
 /-!
 # Canonical comparison of ordered predicate pairs
@@ -10,6 +12,8 @@ actual product and ordered-pair equalizer. Both predicate readings commute
 with the comparison. The comparisons respect identity and composition,
 including the complete equalizer inclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

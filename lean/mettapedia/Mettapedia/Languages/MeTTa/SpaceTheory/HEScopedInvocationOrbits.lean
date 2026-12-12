@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.ScopedInvocationSupport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ScopedInvocationSupport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
 
 /-!
 # A finite type convention with a live HE history
@@ -8,6 +10,9 @@ Apply one fresh-name adjustment to every query in a source decision. Fix the
 actual saved frame, stored type declarations, enclosing work and previous
 publications, while retaining the source's own smaller freshness test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

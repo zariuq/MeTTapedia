@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResourceOwnership
+module
+
+public import Mettapedia.Machines.ResourceOwnership
 
 /-!
 # Collection between operations of a nested read region
@@ -18,6 +20,8 @@ This is a read-region operation model. A source adapter must account for its
 own hidden fields, writes and allocation. It does not discover native C roots
 or license simultaneous mutation of the protected graph.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

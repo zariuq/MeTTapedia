@@ -1,4 +1,7 @@
-import Mettapedia.Data.KeyedContainers
+module
+
+public import Mettapedia.Data.KeyedContainers
+public meta import Mettapedia.Data.KeyedContainers
 
 /-!
 # Dual-Mode Keyed Containers (`S ◁ P`) and Explicit Take/Make Calculus
@@ -23,6 +26,9 @@ two-form representation of them:
    - Deleting in-place inside a shape without transitioning to table mode violates Python's
      re-insert-at-end ordering law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

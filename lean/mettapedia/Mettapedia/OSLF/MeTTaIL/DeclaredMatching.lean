@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
 
 /-!
 # The reference match of a declared rule is a scoped match
@@ -37,6 +39,8 @@ which weakening moves and the argument does not (`nonlocal_not_weakening`). The 
 commutes with weakening the matched term (`ReferenceStep.matchRule_liftBVars`): a match reads its binding occurrences,
 whose arguments are then distinct local binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Data.List.FirstEquivalenceGroups
-import Mettapedia.Logic.LP.VariantMatchingEquivalence
-import Mettapedia.Logic.LP.FiniteNameFloor
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenTypeGuard
+module
+
+public import Mettapedia.Data.List.FirstEquivalenceGroups
+public import Mettapedia.Logic.LP.VariantMatchingEquivalence
+public import Mettapedia.Logic.LP.FiniteNameFloor
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenTypeGuard
 
 /-!
 # One reached PeTTa argument with open declaration chains
@@ -12,6 +14,8 @@ all seen arguments and the rest of each declaration. Similar seen tuples
 share one continuation only after the residual chains have been transported
 onto the representative's actual variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

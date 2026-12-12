@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PositionedRewriteModal
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mettapedia.GSLT.Core.PositionedRewriteModal
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Rule frames and supplied firing instances under closed theory maps
@@ -10,6 +12,8 @@ chosen pullback's universal property compares supplied instances; composing
 with the transported authored action gives the complete event reading.
 The outgoing comparison includes the actual program isomorphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

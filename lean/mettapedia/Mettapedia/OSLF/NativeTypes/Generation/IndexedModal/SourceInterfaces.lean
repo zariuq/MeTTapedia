@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeCubeProfile
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Parameters
-import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeCubeProfile
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Parameters
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
 
 /-!
 # Complete modal interfaces from installed authored occurrences
@@ -10,6 +12,9 @@ are read by their authored names, with the target coordinate retained. The
 raw focus carrier and its binder context remain distinct from the curried
 focus projection used by operational receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

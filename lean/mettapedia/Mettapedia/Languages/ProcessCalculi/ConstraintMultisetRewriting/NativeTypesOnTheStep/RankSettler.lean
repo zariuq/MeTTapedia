@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MillerFamily
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.RankRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MixedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MillerFamily
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.RankRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MixedControls
+
+@[expose] public section
 
 /-!
 # The computable settler with no budget of rounds
@@ -375,3 +379,5 @@ end NativeTypesOnTheStep
 #print axioms NativeTypesOnTheStep.RankSettler.rank_steps_iff_ideal_of_all
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
+
+end

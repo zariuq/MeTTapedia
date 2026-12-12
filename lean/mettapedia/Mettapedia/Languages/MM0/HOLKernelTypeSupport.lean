@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelJudgment
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelJudgment
 
 /-!
 # Occurrence independence of HOL type interpretations in MM0
@@ -7,6 +9,8 @@ Simple types introduce no object binding positions. Their complete MM0
 occurrence support is inherited from the supplied base-type codes. Logical
 context extension retains independence from a distinct future bound slot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

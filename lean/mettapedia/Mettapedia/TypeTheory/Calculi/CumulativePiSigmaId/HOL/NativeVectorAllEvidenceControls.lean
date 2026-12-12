@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllEvidence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
-import Mettapedia.Logic.HOL.PredicateSigmaControls
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllEvidence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
+public import Mettapedia.Logic.HOL.PredicateSigmaControls
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
 
 /-!
 # A realizable All profile and list-indexed evidence production
@@ -11,6 +13,9 @@ recursor and pair-projection commitments. A retained proof is produced for every
 Boolean list. Independent semantic controls reject a swapped head projection
 and a leaf presented as a cons bundle. No native C refinement is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

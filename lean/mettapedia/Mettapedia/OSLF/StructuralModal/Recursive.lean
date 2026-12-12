@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.StructuralModal.Formula
+module
+
+public import Mettapedia.OSLF.StructuralModal.Formula
 
 /-!
 # Indexed recursive structural-modal formulas
@@ -13,6 +15,9 @@ arguments name another state, while nonrecursive arguments use an ordinary
 structural-modal formula. `Satisfies` is the initial algebra of this signature, exposed by
 an unfolding theorem and a leastness theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.StructuralModal.Recursive
 

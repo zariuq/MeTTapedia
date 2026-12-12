@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnSurface
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnSurface
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
 
 /-!
 # Focused source transitions retain computed compound obligations
@@ -8,6 +10,9 @@ Marked terminals are excluded from untyped publication by physical depth
 and call order. Other actual source transitions retain their reached worlds,
 constraints and complete generated frontiers through the shared mark update.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

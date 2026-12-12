@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlIndexedRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectionRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlIndexedRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectionRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
 
 /-! A cached, independently authorized pattern failure advances the actual
 ordered clause cursor. Later clauses, environment and continuation survive
 the provider query unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,17 @@
-import Mettapedia.PLN.Core.PLNCanonicalAPI
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlExamples
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
+module
+
+public import Mettapedia.PLN.Core.PLNCanonicalAPI
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlExamples
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
 
 /-!
 # Selector→Rewrite→Threshold Worked Examples
 
 Concrete worked fixtures for the composed selector/rewrite/threshold API path.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewriteThresholdExamples
 

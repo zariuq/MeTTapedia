@@ -1,4 +1,6 @@
-import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
+module
+
+public import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
 
 /-!
 # When `superpose (collapse e) = e`
@@ -43,6 +45,8 @@ truncation cannot launder: whenever it claims completeness, it really did
 return everything.  That is the precise sense in which incompleteness belongs
 to the *observation* rather than to the answers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.RoundTrip
 

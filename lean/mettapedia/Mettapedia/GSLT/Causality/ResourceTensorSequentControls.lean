@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceTensorSequent
-import Mettapedia.GSLT.Causality.FactLinearResources
+module
+
+public import Mettapedia.GSLT.Causality.ResourceTensorSequent
+public import Mettapedia.GSLT.Causality.FactLinearResources
 
 /-!
 # Tensor planning controls: leftovers, reuse, polarity and cyclic uses
@@ -9,6 +11,8 @@ rules are reusable, while each input resource remains linear. Exact empty
 goals, partial empty goals, reversed rules and unsupported circular proof
 uses are separated by checked positive and negative controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

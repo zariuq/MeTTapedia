@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CommonRank
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CommonRank
 
 /-!
 # Stores mixing Miller equations and equations between arrow codes: the Miller rounds keep both
@@ -21,6 +23,9 @@ equation: `InArrowsCod choices [e]`).
 The other direction does not hold, and that is why a solver mixes the two pieces in one order: solving `X := t` with
 `t` rigid turns a Miller side `λ ȳ. X` into `λ ȳ. t`, which is neither a Miller side nor an equation at a universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.Context
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Context
 
 /-!
 # The MMB proof machine
@@ -26,6 +28,8 @@ it this way; the format description states the opposite order.
 Bound variables are not limited to the 55 dependency bits of the byte format
 here; that limit belongs to the byte decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

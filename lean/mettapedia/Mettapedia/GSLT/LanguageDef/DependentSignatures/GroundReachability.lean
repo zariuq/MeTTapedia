@@ -1,6 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.HostedAppend
-import Mettapedia.Logic.Relation.FiniteReachability
+module
 
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.HostedAppend
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.HostedAppend
+public import Mettapedia.Logic.Relation.FiniteReachability
+import all Mettapedia.Logic.Relation.FiniteReachability
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Finite saturation of materialized dependent ground programs
 
@@ -8,6 +23,9 @@ Validate a finite pool once and saturate on the finite set consisting of the
 initial term and the destinations of accepted pairs. Neither the source term
 type nor its whole rewrite relation has to be finite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,10 +46,10 @@ def checked (check : Cert → Option (State × State)) (pool : List Cert) : Fins
     (s,t) ∈ checked check pool ↔ ∃ c ∈ pool, check c = some (s,t) := by
   simp [checked,List.mem_filterMap]
 
-private def support (edges : Finset (State × State)) (s : State) : Finset State :=
+def support (edges : Finset (State × State)) (s : State) : Finset State :=
   insert s (edges.image Prod.snd)
 
-private def targets (edges : Finset (State × State)) (s : State) (x : support edges s) :
+def targets (edges : Finset (State × State)) (s : State) (x : support edges s) :
     Finset (support edges s) :=
   (edges.attach.filter (fun e => e.val.1 = x.val)).image
     (fun e => ⟨e.val.2, Finset.mem_insert_of_mem (Finset.mem_image_of_mem Prod.snd e.property)⟩)

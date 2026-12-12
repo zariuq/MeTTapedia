@@ -1,7 +1,12 @@
-import MeTTailCore.Crypto.SHA256
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.Languages.Metamath.InferenceOneShotByteLog
-import Mettapedia.Languages.Metamath.InferenceProjection
+module
+
+public import MeTTailCore.Crypto.SHA256
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.Languages.Metamath.InferenceOneShotByteLog
+public import Mettapedia.Languages.Metamath.InferenceProjection
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -60,7 +65,7 @@ structure ObservedProofToken where
   proofState : Metamath.Verify.ProofState
   token : ByteSlice
 
-private def tokenOfCall (call : TokenCall) : ByteSlice :=
+def tokenOfCall (call : TokenCall) : ByteSlice :=
   Mettapedia.Languages.Metamath.InferenceOneShotByteLog.Raw.TokenOrigin.token
     call.origin
 
@@ -136,11 +141,11 @@ end TargetBoundary
 
 /-! ## Stack-bounded streaming traversal for larger exact-byte sources -/
 
-private structure ChunkedTokenLog where
+structure ChunkedTokenLog where
   state : Metamath.Verify.ParserState
   calls : List TokenCall
 
-private def feedLoggedChunks (bytes : ByteArray) (offset : Nat)
+def feedLoggedChunks (bytes : ByteArray) (offset : Nat)
     (state : Metamath.Verify.ParserState) (calls : List TokenCall) :
     ChunkedTokenLog :=
   if offset < bytes.size then
@@ -155,7 +160,7 @@ private def feedLoggedChunks (bytes : ByteArray) (offset : Nat)
 termination_by bytes.size - offset
 decreasing_by omega
 
-private def chunkedTokenLog (bytes : ByteArray)
+def chunkedTokenLog (bytes : ByteArray)
     (config : Metamath.Verify.ModeConfig) :
     Mettapedia.Languages.Metamath.InferenceOneShotByteLog.Raw.CheckBytesRun :=
   let initialDB : RuntimeDB := { (default : RuntimeDB) with config }
@@ -385,7 +390,7 @@ structure AdmissionInput where
   definitionGenerated :
     projectForMode request.targetLabel parsed.prefixDB = some definition
 
-private def finishPreparation (request : AdmissionRequest)
+def finishPreparation (request : AdmissionRequest)
     (parsed : ParsedSource request.sourceBytes request.targetLabel) :
     Except AdmissionError AdmissionInput :=
   match hDefinition :

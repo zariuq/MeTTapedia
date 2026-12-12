@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FixedAddressFrontier
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FixedAddressFrontier
 
 /-!
 # Fixed-address frontier provenance
@@ -7,6 +9,8 @@ This ledger separates the inherited bounded-completion equation, the shared
 frontier theory, exact source-layout restatements, and proved negative
 boundaries.  It counts theorem families rather than declarations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FixedAddressFrontierProvenance
 

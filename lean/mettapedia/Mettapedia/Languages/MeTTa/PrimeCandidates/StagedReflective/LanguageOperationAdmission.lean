@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationFactorization
-import Mettapedia.GSLT.LanguageDef.RepresentedRouteObservation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationFactorization
+public import Mettapedia.GSLT.LanguageDef.RepresentedRouteObservation
 
 /-!
 # Observed admission of typed language operations
@@ -23,6 +25,9 @@ an observed refinement square.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageOperationNIKAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageOperationNIKAdmission`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageOperationAdmission`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageOperationAdmission
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypeContinuationScope
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypeContinuationScope
 
 /-! # Emitted type-control retention audit -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

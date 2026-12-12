@@ -10,11 +10,14 @@ theorems for finite simple graphs.
 - Theorem 10.1.2 (Ore 1960): d(u) + d(v) ≥ n for non-adjacent ⟹ Hamiltonian
 - Theorem 10.1.1 (Dirac 1952): δ(G) ≥ n/2 ⟹ Hamiltonian
 -/
+module
 
-import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Paths
-import Mettapedia.GraphTheory.PathsCycles
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mettapedia.GraphTheory.PathsCycles
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
 
 /-!
 # Regression Tests for Componentwise Windowed Cole-Hopf Heat Shift-Kernel Frontier
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

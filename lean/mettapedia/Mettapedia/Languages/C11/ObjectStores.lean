@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ObjectAccessMemory
+module
+
+public import Mettapedia.Languages.C11.ObjectAccessMemory
 
 /-!
 # Whole-object stores with character effective-type preservation
@@ -14,6 +16,8 @@ Character accesses to portions of larger objects require a constructed
 subobject/byte-region adapter. This module supplies complete admitted object
 stores, not that adapter, native effect authority or volatile interaction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

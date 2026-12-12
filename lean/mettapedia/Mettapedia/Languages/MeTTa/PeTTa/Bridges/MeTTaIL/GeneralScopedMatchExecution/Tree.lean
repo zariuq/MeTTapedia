@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution.Primitives
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution.Primitives
+
+@[expose] public section
 
 /-! # Tree expansion of the original general scoped matcher -/
 section MatcherTree
@@ -16,8 +20,8 @@ open Effects (State)
 open Eval GeneralScopedMatchExecution MachineProofs
 
 attribute [local simp] a v encoded number patternValue patternsValue assignmentValue requestValue stateValue
-private abbrev MatcherTree_pathValue (path : List Nat) : Atom := encoded (encodeList Term.natural path)
-private abbrev MatcherTree_worksValue (works : List GeneralScopedMatchMachine.Work) : Atom := encoded (encodeList matcherWorkTerm works)
+abbrev MatcherTree_pathValue (path : List Nat) : Atom := encoded (encodeList Term.natural path)
+abbrev MatcherTree_worksValue (works : List GeneralScopedMatchMachine.Work) : Atom := encoded (encodeList matcherWorkTerm works)
 private inductive MatcherTree_TreeForm where
   | fvar | bvar | application | lambda | multiLambda | substitution | collection | other
 private def MatcherTree_TreeForm.index : MatcherTree_TreeForm → Nat
@@ -39,7 +43,7 @@ private theorem MatcherTree_schema_cases : MatcherTree_schemaCases =
       (v "other", MatcherTree_treeBody .other)] := by rfl
 private theorem MatcherTree_tree_shape : (equation .tree).body =
     a "case" [v "schema", .expression (MatcherTree_schemaCases.map fun row => .expression [row.1, row.2])] := by rfl
-private def MatcherTree_treeValues (request : GeneralScopedMatchMachine.Request) (assignment : Assignment)
+def MatcherTree_treeValues (request : GeneralScopedMatchMachine.Request) (assignment : Assignment)
     (path : List Nat) (depth : Nat) (schema target : Pattern) : List Atom :=
   [encoded (InferenceCettaWire.AuthoredRule.rewriteTerm request.rule),
     encoded (InferenceCettaWire.AuthoredRule.bindingSpecTerm request.spec), number request.ambient,

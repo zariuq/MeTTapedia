@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
-import Mettapedia.Languages.Metamath.NativeSourceCalculus
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
+public import Mettapedia.Languages.Metamath.NativeSourceCalculus
 
 /-!
 # Compiled-plan admission for the native Metamath source slice
@@ -9,6 +11,8 @@ finite-Horn lowering without adding a Metamath case to the compiler.  The
 result contains one compiled rule for every admitted source rule.  Packet
 soundness is inherited from the generic translation-validation theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.NativeSourceCompiledPlan
 

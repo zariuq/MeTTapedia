@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Distinction.ProductiveBlocks.Machine
 

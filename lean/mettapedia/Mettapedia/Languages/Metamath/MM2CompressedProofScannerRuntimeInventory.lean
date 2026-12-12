@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookup
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookup
 
 /-!
 # Compressed scanner runtime inventory
@@ -10,6 +12,9 @@ runtime bundle with the scanner continuations not used by `Z`.  Consequently a
 verifier transformation may replace one continuation, such as the terminal
 lookup rule, without changing the assertion-resume protocol.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

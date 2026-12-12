@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.SourceGSLTParserPrefixBisimulation
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTParserPrefixBisimulation
 
 /-!
 # Ordinary Metamath statement transitions in the shipped reader
@@ -8,6 +10,8 @@ state operations they implement.  Token positions remain available for
 diagnostics while successful database insertion is compared through its
 position-independent semantic result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,4 @@
+fixture	off_instructions	checked_instructions	delta_percent
+five-native-calls	2846181	2898693	1.844999
+signed-single	2637503	2652402	0.564890
+signed-128	9442047	10726069	13.598979

@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: premises of every shape, modulo the set laws at every boundary
 
@@ -30,6 +36,9 @@ without bound, so these are listed by one table of the region reached from the a
   `{x, ...rest} ⇒ x if every y in rest steps`. At `{A, {B}}` the rest `{{B}}` steps, so `A` is reached
   (`allStep_reaches`); `{B}` is not (`allStep_not_B`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

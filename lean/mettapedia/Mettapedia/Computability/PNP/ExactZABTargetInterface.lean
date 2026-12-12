@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+module
+
+public import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 
 /-!
 # P vs NP grassroots: target interfaces for the shared `z+a+b` decision-list route
@@ -16,6 +18,8 @@ This file packages the new manuscript-shaped candidate route:
 This keeps the remaining burden explicit: exhibit the actual switched family as
 one such realized family, then control the bad-code agreement mass.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

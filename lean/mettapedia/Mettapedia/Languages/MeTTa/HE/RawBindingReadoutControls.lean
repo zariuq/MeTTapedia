@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
 
 /-!
 # Raw HE readout and entry controls
@@ -7,6 +9,9 @@ Selective cycle rejection, same-spelling representatives, and marks on
 inserted expressions distinguish the source readout from both an occurs
 check on the whole frame and a substitution on erased syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,13 +22,13 @@ open Spec.Eval (IsEmptyOrErrorRel)
 open Spec.Eval.Entry (Rel Value)
 open Mettapedia.Machines.ReadOnlyQuery (run depthCovered)
 
-private def heldBox : Value := .expression .held [.symbol "Box", .expression .held [.symbol "kept"]]
-private def busyGraph : Graph := graphOf [("x", .expression .held [.symbol "Loop", .var "x"]),
+def heldBox : Value := .expression .held [.symbol "Box", .expression .held [.symbol "kept"]]
+def busyGraph : Graph := graphOf [("x", .expression .held [.symbol "Loop", .var "x"]),
   ("ready", heldBox), ("stored", .expression .held [.symbol "Pair", .var "x", .var "ready"])] []
 
-private def surfaceValue : Value := .expression .held [.symbol "Pair", .var "x", .var "ready",
+def surfaceValue : Value := .expression .held [.symbol "Pair", .var "x", .var "ready",
     .expression .held [.symbol "Untouched"]]
-private def replacedSurface : Value := .expression .active [.symbol "Pair", .var "x", heldBox,
+def replacedSurface : Value := .expression .active [.symbol "Pair", .var "x", heldBox,
     .expression .held [.symbol "Untouched"]]
 
 theorem cyclic_occurrence_does_not_block_its_public_siblings :
@@ -44,8 +49,8 @@ theorem root_replacement_reopens_only_the_root_of_the_inserted_value :
     materialize busyGraph (.expression .held [.var "ready"]) = .expression .active [heldBox] := by
   constructor <;> cbv
 
-private def selfAlias : Graph := graphOf [] [("x", "y")]
-private def keptCall : Value := .expression .held [.symbol "f", .var "x"]
+def selfAlias : Graph := graphOf [] [("x", "y")]
+def keptCall : Value := .expression .held [.symbol "f", .var "x"]
 
 /-- The same erased call can take a different entry step after a read. -/
 theorem a_same_spelling_representative_still_reopens_entry :
@@ -78,7 +83,7 @@ theorem rewriting_only_when_erasure_changes_misses_a_real_reopening :
     rw [oldMark, newMark] at same
     cases same
 
-private def repeatedGraph : Graph := graphOf
+def repeatedGraph : Graph := graphOf
   [("x", .expression .held [.symbol "Pair", .var "y", .var "y"]), ("y", .symbol "Value")] []
 
 theorem sibling_reads_use_independent_paths_and_retain_multiplicity :

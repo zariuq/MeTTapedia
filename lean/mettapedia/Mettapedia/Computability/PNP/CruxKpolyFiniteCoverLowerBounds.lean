@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverABPullback
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverABPullback
 
 /-!
 # PNP `Kpoly` generic finite-cover lower-bound anchors
@@ -7,6 +9,8 @@ This module contains the direct surjectivity and injective-realization lower
 bounds for finite predictor-image covers, representative-index covers,
 quotient-code presentations, and clocked finite-learning payloads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

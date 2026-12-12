@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.Logic.WorldModel.Indexed.Quantifiers
-import Mettapedia.Logic.WorldModel.Indexed.Modalities
+module
+
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.Logic.WorldModel.Indexed.Quantifiers
+public import Mettapedia.Logic.WorldModel.Indexed.Modalities
 
 /-!
 # The step modalities are not extension necessity
@@ -17,6 +19,8 @@ extension necessity, "every extension satisfies".  On the one-step span
 diamond either: at `true`, which has no step, the step diamond of "is `true`"
 fails while the extension diamond holds (`stepDiamond_ne_extensionDiamond`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

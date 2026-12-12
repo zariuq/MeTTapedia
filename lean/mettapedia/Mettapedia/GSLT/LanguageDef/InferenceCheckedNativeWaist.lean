@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
 
 /-!
 # Checked inference as a displayed native realization
@@ -22,6 +24,8 @@ The construction is deliberately independent of any Prime candidate's syntax.  A
 instance may choose intrinsically typed contextual terms as its artifacts; a
 different SemanticService-hosted language may choose its own maximal native calculus.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
 

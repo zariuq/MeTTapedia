@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.TypedDag
-import Mettapedia.Algorithms.Compression.ParameterRegion
+module
+
+public import Mettapedia.Algorithms.Compression.TypedDag
+public import Mettapedia.Algorithms.Compression.ParameterRegion
 
 /-!
 # Complete typed operand selection for chronological DAG extensions
@@ -14,6 +16,8 @@ Duplicate instruction occurrences and tuple order are retained. The existing
 ParameterRegion frontier supplies resumable product traversal. These laws do
 not yet identify the complete nested builder worklist with bounded derivations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

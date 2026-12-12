@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
 
 /-!
 # Extensions by constructors
@@ -23,6 +25,9 @@ none with premises.
 The laws of the restriction-block theory with replication apply only the block's own constructors, so they keep every
 other constructor out (`LawShape.avoids_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

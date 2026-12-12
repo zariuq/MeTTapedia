@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
-import Mettapedia.OSLF.Syntax.ClosedCommunicationInstances
-import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
+public import Mettapedia.OSLF.Syntax.ClosedCommunicationInstances
+public import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
 
 /-!
 # Communication as a contextual occurrence rule
@@ -14,6 +16,9 @@ to the received process itself. Both consume two physical occurrences.
 The constrained form adds a visible payload equation. That extra equation
 is separate from the pure communication rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

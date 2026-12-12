@@ -1,8 +1,57 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices
-import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServiceWire
-import Mettapedia.Languages.MeTTa.HE.Eval
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Gradual
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServiceWire
+public import Mettapedia.Languages.MeTTa.HE.Eval
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Gradual
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices
+public meta import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServiceWire
+import all Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServiceWire
+public meta import Mettapedia.Languages.MeTTa.HE.Eval
+import all Mettapedia.Languages.MeTTa.HE.Eval
+public meta import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Gradual
+import all Mettapedia.Languages.MeTTa.HE.TypeGrounding.Gradual
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Optional declared-calculus service comparisons in extended HE and PeTTa
@@ -639,3 +688,5 @@ theorem full_source_iff_peTTa_return (scope : Lean.Name) (language : LanguageDef
       (peTTa_return_reply_iff scope language program _ bindings .bindingEquation _ 1 reply rfl).mp accepted⟩
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.NativeDialectKernelServices
+
+end

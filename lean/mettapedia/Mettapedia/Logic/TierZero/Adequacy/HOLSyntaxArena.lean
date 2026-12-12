@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
-import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaBinding
+module
+
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaBinding
 
 /-! # A shared, scope-indexed HOL syntax arena
 
@@ -9,6 +11,9 @@ outer binder into an inner one uses explicit weakening. Substitution and beta
 rows compute terms; logical inference and theory authority belong to the proof
 receiver. Constants and type operators retain their OpenTheory provenance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArena
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

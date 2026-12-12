@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.InternalPredicatePositionedModalMaps
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateImplication
-import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicatePositionedModalMaps
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateImplication
+public import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
 
 /-!
 # Native comparison of the complete positioned-modal operator
@@ -11,6 +13,8 @@ classifies the independently formed native conditional and modal predicate.
 The comparison reads both function inputs on their whole value/parameter
 contexts, and uniqueness determines the complete operation arrow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

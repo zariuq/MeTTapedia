@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Neutral
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Neutral
 
 /-!
 # Closure under expansion
@@ -8,6 +10,8 @@ pack depends only on the weak-head normal form. A term that reduces to a
 reducible term is reducible and reducibly equal to its reduct, and reducible
 equalities and type equalities are closed under expansion on either side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

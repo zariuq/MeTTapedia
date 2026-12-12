@@ -1,6 +1,8 @@
-import Mettapedia.Computability.DependentEvidenceComparison
-import Mettapedia.Computability.OpenComputationalTrinity
-import Mettapedia.TypeTheory.DependentFamilyEquivalenceTransport
+module
+
+public import Mettapedia.Computability.DependentEvidenceComparison
+public import Mettapedia.Computability.OpenComputationalTrinity
+public import Mettapedia.TypeTheory.DependentFamilyEquivalenceTransport
 
 /-!
 # Exact representation of dependent-evidence comparisons
@@ -15,6 +17,9 @@ this change of representation.
 This is a representation theorem.  It does not add a modal discipline,
 operational communication, effects, scheduling, or a cost interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

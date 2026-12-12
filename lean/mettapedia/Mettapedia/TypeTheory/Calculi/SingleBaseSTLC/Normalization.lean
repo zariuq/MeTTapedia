@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Conversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Conversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
 
 /-!
 # Strong normalization of the intrinsic simple fragment
@@ -10,6 +12,9 @@ type-preserving interpretation of simple types as constant dependent types.
 Every intrinsic beta step becomes one two-sort reduction, so accessibility pulls
 back without any assumption that raw erasure is injective.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActors
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActors
 
 /-!
 # Private selection in an offered and committed runtime inventory
@@ -10,6 +12,9 @@ belongs to a retained committed occurrence. Distinct occurrence capabilities
 then determine its partner and its unique enabled phase, including the actual
 guard quotient and ordered datum.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

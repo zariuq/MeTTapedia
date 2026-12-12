@@ -1,5 +1,7 @@
-import Mettapedia.Coalgebra.CoherentFiniteViewSystem
-import Mettapedia.TypeTheory.GuardedTimeModeTheory
+module
+
+public import Mettapedia.Coalgebra.CoherentFiniteViewSystem
+public import Mettapedia.TypeTheory.GuardedTimeModeTheory
 
 /-!
 # Guarded coherence and global observations
@@ -9,6 +11,8 @@ towers are its global sections. Compatibility with each one-tick guard generates
 compatibility with every earlier revision. This is a law of observations, with
 no assumed term calculus or runtime demand policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

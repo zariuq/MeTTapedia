@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryPlanStop
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesMixedLeaf
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableLeafRoutes
-import Mettapedia.GSLT.LanguageDef.CostRestorationLeafDichotomy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNonBoundaryPlanStop
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesMixedLeaf
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableLeafRoutes
+public import Mettapedia.GSLT.LanguageDef.CostRestorationLeafDichotomy
 
 /-!
 # The certified-boundary side of the non-boundary plan-stop residual
@@ -49,6 +51,9 @@ form, to a restored `canonicalizeByDepths` frame.  The bridge must use the
 reached-plan provenance; the unrestricted pointwise commutation statement is
 false.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,6 +1,16 @@
-import Mettapedia.Languages.Metamath.MM2SourceActionPlan
-import Mettapedia.Languages.Metamath.MM2SourceFormulaValidation
-import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceActionPlan
+public import Mettapedia.Languages.Metamath.MM2SourceFormulaValidation
+public import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaFixedHeadSafety
+
+import all Mettapedia.Languages.Metamath.MM2SourceActionPlan
+import all Mettapedia.Languages.Metamath.MM2SourceFormulaValidation
+import all Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+
+@[expose] public section
 
 /-!
 # Native `$e` declaration execution in ordinary MM2
@@ -30,7 +40,7 @@ open Mettapedia.Languages.Metamath.MM2SourceActionPlan
 open Mettapedia.Languages.Metamath.MM2SourceEventTransformation
 open Mettapedia.Languages.Metamath.MM2SourceFormulaValidation
 open Mettapedia.Languages.Metamath.MM2SourceObjectLookup
-open Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+open Mettapedia.Languages.Metamath.MM2SourceScopeExecution hiding hypothesisOwnerTemplate location mkRule selfTemplate sinkAtom sourceReloadCaptureTemplate sourceReloadTemplate
 open Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
 open Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
 open Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
@@ -144,201 +154,243 @@ def essentialControlAtom (owner : Atom) (position nextPosition : Nat)
 
 /-! ## Ordinary MM2 templates -/
 
-private def location (priority name : String) : Atom :=
+protected def location (priority name : String) : Atom :=
   .expression [.symbol priority, .symbol name]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (location)
 
-private def startLocation := location "02" "mm-source-essential-start"
-private def labelOccupiedLocation :=
+protected def startLocation := location "02" "mm-source-essential-start"
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (startLocation)
+protected def labelOccupiedLocation :=
   location "03" "mm-source-essential-label-occupied"
-private def labelMissingLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (labelOccupiedLocation)
+protected def labelMissingLocation :=
   location "03" "mm-source-essential-label-missing"
-private def formulaFaultLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (labelMissingLocation)
+protected def formulaFaultLocation :=
   location "04" "mm-source-essential-formula-fault"
-private def commitLocation := location "05" "mm-source-essential-commit"
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (formulaFaultLocation)
+protected def commitLocation := location "05" "mm-source-essential-commit"
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (commitLocation)
 
-private def essentialLabelLookupKey : Atom :=
+protected def essentialLabelLookupKey : Atom :=
   .symbol "mm-source-essential-label-lookup"
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (essentialLabelLookupKey)
 
-private def essentialFormulaValidationKey : Atom :=
+protected def essentialFormulaValidationKey : Atom :=
   .symbol "mm-source-essential-formula-validation"
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (essentialFormulaValidationKey)
 
-private def locatedNameTemplate (stem : String) : Atom :=
+protected def locatedNameTemplate (stem : String) : Atom :=
   .expression
     [.symbol "mm-source-name", .var (stem ++ "-span"),
       .var (stem ++ "-name")]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (locatedNameTemplate)
 
-private def labelTemplate : Atom := locatedNameTemplate "label"
-private def typecodeTemplate : Atom := locatedNameTemplate "typecode"
+protected def labelTemplate : Atom := locatedNameTemplate "label"
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (labelTemplate)
+protected def typecodeTemplate : Atom := locatedNameTemplate "typecode"
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (typecodeTemplate)
 
-private def statementTemplate : Atom :=
+protected def statementTemplate : Atom :=
   .expression
     [.symbol "mm-source-essential", .var "declaration-site", labelTemplate,
       typecodeTemplate, .var "raw-body", .var "declaration-terminator"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (statementTemplate)
 
-private def formulaTemplate : Atom :=
+protected def formulaTemplate : Atom :=
   .expression
     [.symbol "mm-formula", .var "typecode-name", .var "encoded-body"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (formulaTemplate)
 
-private def runtimeRowTemplate : Atom :=
+protected def runtimeRowTemplate : Atom :=
   .expression
     [.symbol "mm-hypothesis-lookup", .var "source", .var "label-name",
       formulaTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (runtimeRowTemplate)
 
-private def currentTemplate : Atom :=
+protected def currentTemplate : Atom :=
   .expression
     [.symbol "mm-source-current", .var "source", .var "position",
       .var "next-position", statementTemplate, .var "dispatch-input",
       .var "dispatch-output"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (currentTemplate)
 
-private def candidateTemplate : Atom :=
+protected def candidateTemplate : Atom :=
   .expression
     [.symbol "mm-source-essential-candidate", .var "source",
       .var "position", .var "next-position", statementTemplate,
       formulaTemplate, runtimeRowTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (candidateTemplate)
 
-private def requestTemplate : Atom :=
+protected def requestTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-essential-request", .var "source",
       .var "position", .var "next-position", statementTemplate,
       labelTemplate, typecodeTemplate, .var "raw-body", formulaTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (requestTemplate)
 
-private def controlTemplate : Atom :=
+protected def controlTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-essential-control", .var "source",
       .var "position", .var "next-position", statementTemplate,
       labelTemplate, typecodeTemplate, .var "raw-body", formulaTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (controlTemplate)
 
-private def objectFrontierTemplate : Atom :=
+protected def objectFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-object-frontier", .var "source",
       .var "object-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (objectFrontierTemplate)
 
-private def hypothesisOwnerTemplate : Atom :=
+protected def hypothesisOwnerTemplate : Atom :=
   .expression [.symbol "mm-source-active-hypothesis-ledger", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (hypothesisOwnerTemplate)
 
-private def hypothesisFrontierTemplate : Atom :=
+protected def hypothesisFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-activity-frontier", hypothesisOwnerTemplate,
       .var "hypothesis-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (hypothesisFrontierTemplate)
 
-private def labelLookupTemplate : Atom :=
+protected def labelLookupTemplate : Atom :=
   .expression
     [.symbol "mm-source-keyed-object-lookup", .var "source",
       essentialLabelLookupKey, requestTemplate, labelTemplate, objectRootKey,
       .var "object-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (labelLookupTemplate)
 
-private def labelFoundTemplate : Atom :=
+protected def labelFoundTemplate : Atom :=
   .expression
     [.symbol "mm-source-object-found", .var "source", requestTemplate,
       labelTemplate, .var "occupied-object"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (labelFoundTemplate)
 
-private def labelMissingTemplate : Atom :=
+protected def labelMissingTemplate : Atom :=
   .expression
     [.symbol "mm-source-object-missing", .var "source", requestTemplate,
       labelTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (labelMissingTemplate)
 
-private def formulaRequestTemplate : Atom :=
+protected def formulaRequestTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-formula-validation-request", .var "source",
       .var "position", essentialFormulaValidationKey, typecodeTemplate,
       .var "raw-body", formulaTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (formulaRequestTemplate)
 
-private def formulaCompleteTemplate : Atom :=
+protected def formulaCompleteTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-formula-validation-complete", .var "source",
       .var "position", essentialFormulaValidationKey, typecodeTemplate,
       .var "raw-body", formulaTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (formulaCompleteTemplate)
 
-private def formulaFaultTemplate : Atom :=
+protected def formulaFaultTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-formula-validation-fault", .var "source",
       .var "position", essentialFormulaValidationKey, typecodeTemplate,
       .var "raw-body", formulaTemplate, .var "formula-fault-reason"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (formulaFaultTemplate)
 
-private def objectReloadTemplate : Atom :=
+protected def objectReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-source-object-lookup", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (objectReloadTemplate)
 
-private def sourceReloadTemplate : Atom :=
+protected def sourceReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-source-verifier", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (sourceReloadTemplate)
 
-private def sourceReloadCaptureTemplate : Atom :=
+protected def sourceReloadCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-essential-reload",
       .var "source-verifier-reload-rule"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (sourceReloadCaptureTemplate)
 
 def essentialSourceReloadCaptureRow : Atom :=
   .expression
     [.symbol "mm-internal-source-essential-reload", sourceVerifierReloadRule]
 
-private def formulaStartCaptureTemplate : Atom :=
+protected def formulaStartCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-essential-formula-start",
       .var "formula-validation-start-rule"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (formulaStartCaptureTemplate)
 
 def essentialFormulaStartCaptureRow : Atom :=
   .expression
     [.symbol "mm-internal-source-essential-formula-start",
       validationStartRule]
 
-private def labelEntryTemplate : Atom :=
+protected def labelEntryTemplate : Atom :=
   .expression
     [.symbol "mm-source-object-entry", .symbol "mm-source-object-label",
       labelTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (labelEntryTemplate)
 
-private def appendedLabelLinkTemplate : Atom :=
+protected def appendedLabelLinkTemplate : Atom :=
   .expression
     [.symbol "mm-source-object-link", .var "source", .var "object-frontier",
       labelTemplate, labelEntryTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (appendedLabelLinkTemplate)
 
-private def appendedLabelFrontierTemplate : Atom :=
+protected def appendedLabelFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-object-frontier", .var "source", labelTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (appendedLabelFrontierTemplate)
 
-private def appendedHypothesisLinkTemplate : Atom :=
+protected def appendedHypothesisLinkTemplate : Atom :=
   .expression
     [.symbol "mm-source-active-hypothesis-link", hypothesisOwnerTemplate,
       .var "hypothesis-frontier", labelTemplate,
       .expression
         [.symbol "mm-essential", .var "label-name", formulaTemplate],
       runtimeRowTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (appendedHypothesisLinkTemplate)
 
-private def appendedHypothesisFrontierTemplate : Atom :=
+protected def appendedHypothesisFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-activity-frontier", hypothesisOwnerTemplate,
       labelTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (appendedHypothesisFrontierTemplate)
 
-private def nextSourceControlTemplate : Atom :=
+protected def nextSourceControlTemplate : Atom :=
   .expression
     [.symbol "mm-source-control", .var "source", .var "next-position"]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (nextSourceControlTemplate)
 
-private def statementAppliedTemplate : Atom :=
+protected def statementAppliedTemplate : Atom :=
   .expression
     [.symbol "mm-source-statement-applied", .var "source", .var "position",
       statementTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (statementAppliedTemplate)
 
-private def rejectedTemplate (reason evidence : Atom) : Atom :=
+protected def rejectedTemplate (reason evidence : Atom) : Atom :=
   .expression
     [.symbol "mm-source-statement-rejected", .var "source", .var "position",
       statementTemplate, reason, evidence]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (rejectedTemplate)
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+protected def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (selfTemplate)
 
-private def sinkAtom : Sink → Atom
+protected def sinkAtom : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom => .expression [.symbol "head", natAtom count, atom]
   | .tail count atom => .expression [.symbol "tail", natAtom count, atom]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (sinkAtom)
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
       .expression (.symbol "O" :: sinks.map sinkAtom)]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (mkRule)
 
-private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
+protected def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
     (patterns : List Atom) (sinks : List Sink) : SourceExecFact :=
   { atom
     loc
@@ -348,61 +400,67 @@ private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
         input := .compat (mkPattern patterns)
         guards := []
         tmpl := mkTemplate sinks } }
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (mkDirective)
 
-private def persistentRule (loc : Atom) (priority : Nat) (name stem : String)
+protected def persistentRule (loc : Atom) (priority : Nat) (name stem : String)
     (patterns : List Atom) (sinks : List Sink) : Atom × SourceExecFact :=
   let self := selfTemplate loc stem
   let allPatterns := self :: patterns
   let allSinks := .add self :: sinks
   let atom := mkRule loc allPatterns allSinks
   (atom, mkDirective atom loc priority name allPatterns allSinks)
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (persistentRule)
 
 /-! ## Declaration stages -/
 
-private def startPair : Atom × SourceExecFact :=
+protected def startPair : Atom × SourceExecFact :=
   persistentRule startLocation 2 "mm-source-essential-start"
     "essential-start" [currentTemplate, candidateTemplate,
       objectFrontierTemplate]
     [.remove currentTemplate, .remove candidateTemplate,
       .add labelLookupTemplate, .add objectReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (startPair)
 
 def essentialStartRule : Atom := startPair.1
 def essentialStartDirective : SourceExecFact := startPair.2
 
-private def labelOccupiedPair : Atom × SourceExecFact :=
+protected def labelOccupiedPair : Atom × SourceExecFact :=
   persistentRule labelOccupiedLocation 3
     "mm-source-essential-label-occupied" "essential-label-occupied"
     [labelFoundTemplate]
     [.remove labelFoundTemplate,
       .add (rejectedTemplate (.symbol "occupied-essential-label")
         (.var "occupied-object"))]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (labelOccupiedPair)
 
 def essentialLabelOccupiedRule : Atom := labelOccupiedPair.1
 def essentialLabelOccupiedDirective : SourceExecFact := labelOccupiedPair.2
 
-private def labelMissingPair : Atom × SourceExecFact :=
+protected def labelMissingPair : Atom × SourceExecFact :=
   persistentRule labelMissingLocation 3
     "mm-source-essential-label-missing" "essential-label-missing"
     [labelMissingTemplate, formulaStartCaptureTemplate]
     [.remove labelMissingTemplate, .add controlTemplate,
       .add formulaRequestTemplate,
       .add (.var "formula-validation-start-rule")]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (labelMissingPair)
 
 def essentialLabelMissingRule : Atom := labelMissingPair.1
 def essentialLabelMissingDirective : SourceExecFact := labelMissingPair.2
 
-private def formulaFaultPair : Atom × SourceExecFact :=
+protected def formulaFaultPair : Atom × SourceExecFact :=
   persistentRule formulaFaultLocation 4
     "mm-source-essential-formula-fault" "essential-formula-fault"
     [controlTemplate, formulaFaultTemplate]
     [.remove controlTemplate, .remove formulaFaultTemplate,
       .add (rejectedTemplate (.symbol "invalid-essential-formula")
         (.var "formula-fault-reason"))]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (formulaFaultPair)
 
 def essentialFormulaFaultRule : Atom := formulaFaultPair.1
 def essentialFormulaFaultDirective : SourceExecFact := formulaFaultPair.2
 
-private def commitPair : Atom × SourceExecFact :=
+protected def commitPair : Atom × SourceExecFact :=
   persistentRule commitLocation 5 "mm-source-essential-commit"
     "essential-commit"
     [controlTemplate, formulaCompleteTemplate, objectFrontierTemplate,
@@ -415,6 +473,7 @@ private def commitPair : Atom × SourceExecFact :=
       .add nextSourceControlTemplate, .add statementAppliedTemplate,
       .add sourceReloadTemplate,
       .add (.var "source-verifier-reload-rule")]
+open Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration (commitPair)
 
 def essentialCommitRule : Atom := commitPair.1
 def essentialCommitDirective : SourceExecFact := commitPair.2
@@ -425,6 +484,11 @@ def essentialDeclarationOwnRules : List Atom :=
   [essentialStartRule, essentialLabelOccupiedRule,
    essentialLabelMissingRule, essentialFormulaFaultRule,
    essentialCommitRule]
+
+/-- No essential-declaration rule contains a variable-headed expression. -/
+theorem essentialDeclarationOwnRules_fixedExpressionHeads :
+    essentialDeclarationOwnRules.all fixedExpressionHeads = true := by
+  decide +kernel
 
 def essentialDeclarationOwnDirectives : List SourceExecFact :=
   [essentialStartDirective, essentialLabelOccupiedDirective,
@@ -458,6 +522,16 @@ def essentialDeclarationStaticRows : List Atom :=
   essentialLookupStaticRows ++ essentialFormulaContinuationStaticRows ++
     formulaValidationStaticRows ++
       [essentialSourceReloadCaptureRow, essentialFormulaStartCaptureRow]
+
+/-- No essential-declaration static row is a normal body cursor. -/
+theorem essentialDeclarationStaticRows_no_normal_body_carrier :
+    essentialDeclarationStaticRows.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No essential-declaration static row contains a variable-headed expression. -/
+theorem essentialDeclarationStaticRows_fixedExpressionHeads :
+    essentialDeclarationStaticRows.all fixedExpressionHeads = true := by
+  decide +kernel
 
 theorem essentialDeclarationRules_extract_exact :
     essentialDeclarationRules.filterMap extractSupportedSourceExecFact =
@@ -498,171 +572,171 @@ theorem essentialFormulaContinuationStaticRows_not_proofNeutral
 
 /-! ## Positive and hostile controls -/
 
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+protected def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "essential.mm", start, stop }
 
-private def fixtureName (name : String) (start stop : Nat) : LocatedName :=
-  { span := fixtureSpan start stop, name }
+protected def fixtureName (name : String) (start stop : Nat) : LocatedName :=
+  { span := MM2SourceEssentialDeclaration.fixtureSpan start stop, name }
 
-private def fixtureSite : LocatedByteSpan := fixtureSpan 0 2
-private def fixtureLabel : LocatedName := fixtureName "ex" 3 5
-private def fixtureTypecode : LocatedName := fixtureName "wff" 6 9
-private def fixtureVariable : LocatedName := fixtureName "x" 10 11
-private def fixtureTerminator : LocatedByteSpan := fixtureSpan 12 14
-private def fixtureBody : List LocatedName := [fixtureVariable]
-private def fixtureStatement : RawStatement :=
-  .essential fixtureSite fixtureLabel fixtureTypecode fixtureBody
-    fixtureTerminator
-private def fixtureFormula : ConstantHeadedFormula :=
+protected def fixtureSite : LocatedByteSpan := MM2SourceEssentialDeclaration.fixtureSpan 0 2
+protected def fixtureLabel : LocatedName := MM2SourceEssentialDeclaration.fixtureName "ex" 3 5
+protected def fixtureTypecode : LocatedName := MM2SourceEssentialDeclaration.fixtureName "wff" 6 9
+protected def fixtureVariable : LocatedName := MM2SourceEssentialDeclaration.fixtureName "x" 10 11
+protected def fixtureTerminator : LocatedByteSpan := MM2SourceEssentialDeclaration.fixtureSpan 12 14
+protected def fixtureBody : List LocatedName := [MM2SourceEssentialDeclaration.fixtureVariable]
+protected def fixtureStatement : RawStatement :=
+  .essential MM2SourceEssentialDeclaration.fixtureSite MM2SourceEssentialDeclaration.fixtureLabel MM2SourceEssentialDeclaration.fixtureTypecode MM2SourceEssentialDeclaration.fixtureBody
+    MM2SourceEssentialDeclaration.fixtureTerminator
+protected def fixtureFormula : ConstantHeadedFormula :=
   { typecode := "wff", body := [.var "x"] }
-private def fixtureFormulaAtom : Atom := formulaAtom fixtureFormula
-private def fixtureOwner : Atom := .symbol "essential-source"
-private def fixtureObjectEntries : List ObjectOccurrence :=
-  [{ kind := .constant, occurrence := fixtureTypecode },
-   { kind := .variable, occurrence := fixtureVariable }]
-private def fixtureObjectFrontier : Atom :=
-  objectFrontierKey fixtureObjectEntries
-private def fixtureCandidate : Atom :=
-  essentialCandidateAtom fixtureOwner 2 3 fixtureStatement fixtureLabel
-    fixtureFormulaAtom
-private def fixtureCurrent : Atom :=
+protected def fixtureFormulaAtom : Atom := formulaAtom MM2SourceEssentialDeclaration.fixtureFormula
+protected def fixtureOwner : Atom := .symbol "essential-source"
+protected def fixtureObjectEntries : List ObjectOccurrence :=
+  [{ kind := .constant, occurrence := MM2SourceEssentialDeclaration.fixtureTypecode },
+   { kind := .variable, occurrence := MM2SourceEssentialDeclaration.fixtureVariable }]
+protected def fixtureObjectFrontier : Atom :=
+  objectFrontierKey MM2SourceEssentialDeclaration.fixtureObjectEntries
+protected def fixtureCandidate : Atom :=
+  essentialCandidateAtom MM2SourceEssentialDeclaration.fixtureOwner 2 3 MM2SourceEssentialDeclaration.fixtureStatement MM2SourceEssentialDeclaration.fixtureLabel
+    MM2SourceEssentialDeclaration.fixtureFormulaAtom
+protected def fixtureCurrent : Atom :=
   .expression
-    [.symbol "mm-source-current", fixtureOwner, natAtom 2, natAtom 3,
-      rawStatementAtom fixtureStatement, .symbol "dispatch-input",
+    [.symbol "mm-source-current", MM2SourceEssentialDeclaration.fixtureOwner, natAtom 2, natAtom 3,
+      rawStatementAtom MM2SourceEssentialDeclaration.fixtureStatement, .symbol "dispatch-input",
       .symbol "dispatch-output"]
 
-private def fixturePlan : StatementActionPlan :=
+protected def fixturePlan : StatementActionPlan :=
   { position := 2
     nextPosition := 3
-    statement := fixtureStatement
+    statement := MM2SourceEssentialDeclaration.fixtureStatement
     gate := .immediate
     actions :=
-      [.add (hypothesisLookupRow fixtureOwner
-        (.essential "ex" fixtureFormula))] }
+      [.add (hypothesisLookupRow MM2SourceEssentialDeclaration.fixtureOwner
+        (.essential "ex" MM2SourceEssentialDeclaration.fixtureFormula))] }
 
 @[simp] theorem essentialCandidateRow?_fixturePlan :
-    essentialCandidateRow? fixtureOwner fixturePlan =
-      some fixtureCandidate := by
+    essentialCandidateRow? MM2SourceEssentialDeclaration.fixtureOwner MM2SourceEssentialDeclaration.fixturePlan =
+      some MM2SourceEssentialDeclaration.fixtureCandidate := by
   rfl
 
-private def startCanaryAtoms : List Atom :=
-  [essentialStartRule, fixtureCurrent, fixtureCandidate,
-   objectFrontierAtom fixtureOwner fixtureObjectFrontier]
+protected def startCanaryAtoms : List Atom :=
+  [essentialStartRule, MM2SourceEssentialDeclaration.fixtureCurrent, MM2SourceEssentialDeclaration.fixtureCandidate,
+   objectFrontierAtom MM2SourceEssentialDeclaration.fixtureOwner MM2SourceEssentialDeclaration.fixtureObjectFrontier]
 
-private def startCanarySpace : Space := startCanaryAtoms.toFinset
+protected def startCanarySpace : Space := MM2SourceEssentialDeclaration.startCanaryAtoms.toFinset
 
-private theorem startCanaryAtoms_nodup : startCanaryAtoms.Nodup := by
+private theorem startCanaryAtoms_nodup : MM2SourceEssentialDeclaration.startCanaryAtoms.Nodup := by
   decide +kernel
 
 private theorem startCanaryAtoms_supported :
-    cSupportedSourceExecFacts startCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceEssentialDeclaration.startCanaryAtoms =
       [essentialStartDirective] := by
   rfl
 
 theorem startCanary_selects_directive :
-    selectNextScheduled (supportedSourceExecFactsOfSpace startCanarySpace) =
+    selectNextScheduled (supportedSourceExecFactsOfSpace MM2SourceEssentialDeclaration.startCanarySpace) =
       some essentialStartDirective := by
   exact reflective_selects_of_computable_supported_singleton
-    startCanaryAtoms essentialStartDirective startCanaryAtoms_nodup
+    MM2SourceEssentialDeclaration.startCanaryAtoms essentialStartDirective startCanaryAtoms_nodup
     startCanaryAtoms_supported
 
 theorem startCanary_inhabits_target_native_type :
     (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltOSLF
-      (reflectiveSourceExecGSLT .leaveInert)).satisfies startCanarySpace
+      (reflectiveSourceExecGSLT .leaveInert)).satisfies MM2SourceEssentialDeclaration.startCanarySpace
       (reflectiveSourceExecExactTargetNativeType
-        (fireReflectiveSourceExecFact startCanarySpace
+        (fireReflectiveSourceExecFact MM2SourceEssentialDeclaration.startCanarySpace
           essentialStartDirective)).pred := by
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected startCanary_selects_directive)
 
-private def fixtureRequest : Atom :=
-  essentialRequestAtom fixtureOwner 2 3 fixtureStatement fixtureLabel
-    fixtureTypecode fixtureBody fixtureFormulaAtom
+protected def fixtureRequest : Atom :=
+  essentialRequestAtom MM2SourceEssentialDeclaration.fixtureOwner 2 3 MM2SourceEssentialDeclaration.fixtureStatement MM2SourceEssentialDeclaration.fixtureLabel
+    MM2SourceEssentialDeclaration.fixtureTypecode MM2SourceEssentialDeclaration.fixtureBody MM2SourceEssentialDeclaration.fixtureFormulaAtom
 
-private def expectedLabelLookup : Atom :=
-  keyedLookupAtom fixtureOwner essentialLabelLookupKey fixtureRequest
-    fixtureLabel objectRootKey fixtureObjectFrontier
+protected def expectedLabelLookup : Atom :=
+  keyedLookupAtom MM2SourceEssentialDeclaration.fixtureOwner essentialLabelLookupKey MM2SourceEssentialDeclaration.fixtureRequest
+    MM2SourceEssentialDeclaration.fixtureLabel objectRootKey MM2SourceEssentialDeclaration.fixtureObjectFrontier
 
 theorem startCanary_emits_exact_label_lookup :
-    expectedLabelLookup ∈
-      cFireReflectiveSourceExecFact startCanaryAtoms
+    MM2SourceEssentialDeclaration.expectedLabelLookup ∈
+      cFireReflectiveSourceExecFact MM2SourceEssentialDeclaration.startCanaryAtoms
         essentialStartDirective := by
   decide +kernel
 
-private def fixtureControl : Atom :=
-  essentialControlAtom fixtureOwner 2 3 fixtureStatement fixtureLabel
-    fixtureTypecode fixtureBody fixtureFormulaAtom
+protected def fixtureControl : Atom :=
+  essentialControlAtom MM2SourceEssentialDeclaration.fixtureOwner 2 3 MM2SourceEssentialDeclaration.fixtureStatement MM2SourceEssentialDeclaration.fixtureLabel
+    MM2SourceEssentialDeclaration.fixtureTypecode MM2SourceEssentialDeclaration.fixtureBody MM2SourceEssentialDeclaration.fixtureFormulaAtom
 
-private def fixtureComplete : Atom :=
-  formulaValidationCompleteAtom fixtureOwner 2
-    essentialFormulaValidationKey fixtureTypecode fixtureBody fixtureFormulaAtom
+protected def fixtureComplete : Atom :=
+  formulaValidationCompleteAtom MM2SourceEssentialDeclaration.fixtureOwner 2
+    essentialFormulaValidationKey MM2SourceEssentialDeclaration.fixtureTypecode MM2SourceEssentialDeclaration.fixtureBody MM2SourceEssentialDeclaration.fixtureFormulaAtom
 
-private def fixtureHypothesisFrontier : Atom := objectRootKey
+protected def fixtureHypothesisFrontier : Atom := objectRootKey
 
-private def commitCanaryAtoms : List Atom :=
-  [essentialCommitRule, fixtureControl, fixtureComplete,
-   objectFrontierAtom fixtureOwner fixtureObjectFrontier,
+protected def commitCanaryAtoms : List Atom :=
+  [essentialCommitRule, MM2SourceEssentialDeclaration.fixtureControl, MM2SourceEssentialDeclaration.fixtureComplete,
+   objectFrontierAtom MM2SourceEssentialDeclaration.fixtureOwner MM2SourceEssentialDeclaration.fixtureObjectFrontier,
    sourceActivityFrontierAtom
-     (activeHypothesisLedgerOwner fixtureOwner) fixtureHypothesisFrontier,
+     (activeHypothesisLedgerOwner MM2SourceEssentialDeclaration.fixtureOwner) MM2SourceEssentialDeclaration.fixtureHypothesisFrontier,
    essentialSourceReloadCaptureRow]
 
-private def commitCanarySpace : Space := commitCanaryAtoms.toFinset
+protected def commitCanarySpace : Space := MM2SourceEssentialDeclaration.commitCanaryAtoms.toFinset
 
-private theorem commitCanaryAtoms_nodup : commitCanaryAtoms.Nodup := by
+private theorem commitCanaryAtoms_nodup : MM2SourceEssentialDeclaration.commitCanaryAtoms.Nodup := by
   decide +kernel
 
 private theorem commitCanaryAtoms_supported :
-    cSupportedSourceExecFacts commitCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceEssentialDeclaration.commitCanaryAtoms =
       [essentialCommitDirective] := by
   rfl
 
 theorem commitCanary_selects_directive :
-    selectNextScheduled (supportedSourceExecFactsOfSpace commitCanarySpace) =
+    selectNextScheduled (supportedSourceExecFactsOfSpace MM2SourceEssentialDeclaration.commitCanarySpace) =
       some essentialCommitDirective := by
   exact reflective_selects_of_computable_supported_singleton
-    commitCanaryAtoms essentialCommitDirective commitCanaryAtoms_nodup
+    MM2SourceEssentialDeclaration.commitCanaryAtoms essentialCommitDirective commitCanaryAtoms_nodup
     commitCanaryAtoms_supported
 
 theorem commitCanary_inhabits_target_native_type :
     (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltOSLF
-      (reflectiveSourceExecGSLT .leaveInert)).satisfies commitCanarySpace
+      (reflectiveSourceExecGSLT .leaveInert)).satisfies MM2SourceEssentialDeclaration.commitCanarySpace
       (reflectiveSourceExecExactTargetNativeType
-        (fireReflectiveSourceExecFact commitCanarySpace
+        (fireReflectiveSourceExecFact MM2SourceEssentialDeclaration.commitCanarySpace
           essentialCommitDirective)).pred := by
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected commitCanary_selects_directive)
 
 theorem commitCanary_publishes_exact_runtime_row :
-    hypothesisLookupRow fixtureOwner (.essential "ex" fixtureFormula) ∈
-      cFireReflectiveSourceExecFact commitCanaryAtoms
+    hypothesisLookupRow MM2SourceEssentialDeclaration.fixtureOwner (.essential "ex" MM2SourceEssentialDeclaration.fixtureFormula) ∈
+      cFireReflectiveSourceExecFact MM2SourceEssentialDeclaration.commitCanaryAtoms
         essentialCommitDirective := by
   decide +kernel
 
 theorem commitCanary_extends_active_scope_with_same_row :
-    activeHypothesisLinkAtom fixtureOwner fixtureHypothesisFrontier
-        (locatedNameAtom fixtureLabel)
-        (.essential "ex" fixtureFormula) ∈
-      cFireReflectiveSourceExecFact commitCanaryAtoms
+    activeHypothesisLinkAtom MM2SourceEssentialDeclaration.fixtureOwner MM2SourceEssentialDeclaration.fixtureHypothesisFrontier
+        (locatedNameAtom MM2SourceEssentialDeclaration.fixtureLabel)
+        (.essential "ex" MM2SourceEssentialDeclaration.fixtureFormula) ∈
+      cFireReflectiveSourceExecFact MM2SourceEssentialDeclaration.commitCanaryAtoms
         essentialCommitDirective := by
   decide +kernel
 
-private def fixtureFault : Atom :=
-  formulaValidationFaultAtom fixtureOwner 2 essentialFormulaValidationKey
-    fixtureTypecode fixtureBody fixtureFormulaAtom "body-tag-mismatch"
+protected def fixtureFault : Atom :=
+  formulaValidationFaultAtom MM2SourceEssentialDeclaration.fixtureOwner 2 essentialFormulaValidationKey
+    MM2SourceEssentialDeclaration.fixtureTypecode MM2SourceEssentialDeclaration.fixtureBody MM2SourceEssentialDeclaration.fixtureFormulaAtom "body-tag-mismatch"
 
-private def faultCanaryAtoms : List Atom :=
-  [essentialFormulaFaultRule, fixtureControl, fixtureFault]
+protected def faultCanaryAtoms : List Atom :=
+  [essentialFormulaFaultRule, MM2SourceEssentialDeclaration.fixtureControl, MM2SourceEssentialDeclaration.fixtureFault]
 
 theorem formulaFaultCanary_rejects_without_runtime_publication :
     (.expression
-        [.symbol "mm-source-statement-rejected", fixtureOwner, natAtom 2,
-          rawStatementAtom fixtureStatement,
+        [.symbol "mm-source-statement-rejected", MM2SourceEssentialDeclaration.fixtureOwner, natAtom 2,
+          rawStatementAtom MM2SourceEssentialDeclaration.fixtureStatement,
           .symbol "invalid-essential-formula",
           .symbol "body-tag-mismatch"] ∈
-        cFireReflectiveSourceExecFact faultCanaryAtoms
+        cFireReflectiveSourceExecFact MM2SourceEssentialDeclaration.faultCanaryAtoms
           essentialFormulaFaultDirective) ∧
-      hypothesisLookupRow fixtureOwner (.essential "ex" fixtureFormula) ∉
-        cFireReflectiveSourceExecFact faultCanaryAtoms
+      hypothesisLookupRow MM2SourceEssentialDeclaration.fixtureOwner (.essential "ex" MM2SourceEssentialDeclaration.fixtureFormula) ∉
+        cFireReflectiveSourceExecFact MM2SourceEssentialDeclaration.faultCanaryAtoms
           essentialFormulaFaultDirective := by
   decide +kernel
 

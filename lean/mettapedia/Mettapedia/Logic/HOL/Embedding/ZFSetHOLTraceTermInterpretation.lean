@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceTypeInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceTypeInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
 
 /-!
 # Original HOL terms in the uniform trace representation
@@ -13,6 +15,8 @@ second set model or assumed source-adequacy field is introduced.
 A closed statement holds in this interpretation exactly when it is true in
 the model of the logic (`holds_interpret_core_iff`, `holds_interpret_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

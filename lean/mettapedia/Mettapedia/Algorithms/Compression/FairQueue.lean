@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.BranchingTemporal
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.BranchingTemporal
 
 /-!
 # Cost priority with an age service every eighth turn
@@ -13,6 +16,8 @@ cooperative slice. An infinite producer can return a continuation of itself;
 the scheduler does not require its entire inverse relation to terminate.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Algorithms.Compression.FairQueue
 
 open Mettapedia.GSLT.Core.BranchingTemporal
@@ -23,7 +28,7 @@ variable {Node : Type u}
 structure Entry (Node : Type u) where
   ticket : Nat
   value : Node
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Algorithms.Compression.FairQueue.Entry
 
 structure Queue (Node : Type u) where
   pending : List (Entry Node)

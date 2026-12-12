@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
-import Mettapedia.Machines.OrderedProtocol.Erasure
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
+public import Mettapedia.Machines.OrderedProtocol.Erasure
 
 /-! # Observing a callable equation head at its original execution
 
@@ -9,6 +11,9 @@ the original position. A separate mark identifies the cut just before body
 entry. Caller coordinates are not renamed with the clause. The observations
 are finite projections, not a readback of an entire substitution or a licence
 to replay effects. A structurally rejected clause never reaches these ports. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidence
 
@@ -55,7 +60,7 @@ def event (view : W → C) (args : List TypeTerm) (opening : Nat → Nat) (slot 
   ⟨slot,site,opening 0,view s.world,b.map (fun env =>
     (args.map env.applyTerm,terms.map (fun t => env.applyTerm (rename opening t))))⟩
 
-private def stamp (view : W → C) (args : List TypeTerm) (opening : Nat → Nat) (i j : Nat)
+def stamp (view : W → C) (args : List TypeTerm) (opening : Nat → Nat) (i j : Nat)
     (ts : List TypeTerm) (port : Erasure.Port) (b : Option Bindings) (s : Session W)
     (tail : Values W F (Sum (Event C) E)) : Values W F (Sum (Event C) E) :=
   .effect (.inl (event view args opening i ts (.goal j port) b s)) tail

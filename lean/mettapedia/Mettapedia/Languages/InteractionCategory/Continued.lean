@@ -1,7 +1,9 @@
-import Mettapedia.Languages.InteractionCategory.Interaction
-import Mettapedia.Languages.InteractionCategory.Decoration
-import Mettapedia.GSLT.LanguageDef.Continued.Presentation
-import Mettapedia.GSLT.LanguageDef.Continued.Effective
+module
+
+public import Mettapedia.Languages.InteractionCategory.Interaction
+public import Mettapedia.Languages.InteractionCategory.Decoration
+public import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+public import Mettapedia.GSLT.LanguageDef.Continued.Effective
 
 /-!
 # Silent and visible composition are effectively continued
@@ -16,6 +18,9 @@ and contractum, while excluding the prefix still fails the restrictive
 non-principal sorting problem. Both readings have an identity section on
 their actual equation-free carrier; its code tracking is checked separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

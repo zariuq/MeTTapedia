@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedRules
+
+@[expose] public section
 
 /-!
 # Operational canaries for named-to-resolved FOF
@@ -76,3 +80,5 @@ end Canary
 #print axioms Canary.free_variable_is_rejected
 
 end Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedLanguageDef
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
 
 /-!
 # Proof-Carrying Factor-Graph Contraction Demo
@@ -15,6 +17,9 @@ The demo is intentionally thin.  It does not add a new BN proof stack; it gives 
 numeric wrapper around the already-proved exactness / no-go theorems of
 `PLNXiDerivedBNRules`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProofCarryingContractionDemo
 

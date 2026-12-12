@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbedded
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyDepth
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbedded
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyDepth
+
+@[expose] public section
 
 /-!
 # Materialized HE primitives on the reached eval stack
@@ -172,3 +176,5 @@ theorem blocked_materialized_metta_step_iff {env : Environment Context World} {p
 #print axioms blocked_materialized_metta_step_iff
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

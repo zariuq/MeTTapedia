@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.LanguageDefSteps
-import Mettapedia.GSLT.Contexts.TermsAlone
+module
+
+public import Mettapedia.GSLT.Dedukti.LanguageDefSteps
+public import Mettapedia.GSLT.Contexts.TermsAlone
 
 /-!
 # The generated context theory of a λΠ-modulo language, against `rewritingTheory`
@@ -41,6 +43,9 @@ constants at a scope and the terms of the matching interface are hosted by
 each other, by the encoding one way and the decoding the other, and the
 encoding is a bijection between them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -652,12 +657,13 @@ theorem exists_encode_of_hasType :
     ∀ (size : Nat) (pattern : Pattern) (depth : Nat), sizeOf pattern < size →
       WellSorted.HasType (dkLanguage names rules) FreeTypeContext.empty
         (List.replicate depth (.base "LFTerm")) pattern (.base "LFTerm") →
-      isObjectPattern pattern = true → ∃ term, encode term = pattern := by
+      isObjectPattern pattern = true → pattern.hasCanonicalBinderMetadata = true →
+        ∃ term, encode term = pattern := by
   intro size
   induction size with
   | zero => intro _ _ small; exact absurd small (Nat.not_lt_zero _)
   | succ size ih =>
-      intro pattern depth small typed object
+      intro pattern depth small typed object canonical
       rcases hasType_base_inv typed object with
         ⟨index, rfl, _⟩ | ⟨rule, member, arguments, rfl, category, typedArguments⟩
       · exact ⟨.var index, rfl⟩
@@ -700,7 +706,7 @@ theorem exists_encode_of_hasType :
                   cases rest
                   simp only [parameterType?, Option.some.injEq] at domainType
                   subst domainType
-                  obtain ⟨body, rfl⟩ :=
+                  obtain ⟨_, body, rfl⟩ :=
                     (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                   simp only [lfBody, parameterType?, Option.some.injEq] at bodyType
                   subst bodyType
@@ -711,8 +717,11 @@ theorem exists_encode_of_hasType :
                         Bool.and_eq_true] at object
                       simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec,
                         List.nil.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-                      obtain ⟨domain, rfl⟩ := ih _ depth (by omega) domainTyped object.1
-                      obtain ⟨body, rfl⟩ := ih _ (depth + 1) (by omega) bodyTyped object.2
+                      simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList,
+                        Bool.and_true, Bool.and_eq_true, Option.isNone_iff_eq_none] at canonical
+                      obtain ⟨domainCanonical, rfl, bodyCanonical⟩ := canonical
+                      obtain ⟨domain, rfl⟩ := ih _ depth (by omega) domainTyped object.1 domainCanonical
+                      obtain ⟨body, rfl⟩ := ih _ (depth + 1) (by omega) bodyTyped object.2 bodyCanonical
                       exact ⟨.pi domain body, rfl⟩
         · simp only [lamRule] at typedArguments
           cases typedArguments with
@@ -722,7 +731,7 @@ theorem exists_encode_of_hasType :
                   cases rest
                   simp only [parameterType?, Option.some.injEq] at domainType
                   subst domainType
-                  obtain ⟨body, rfl⟩ :=
+                  obtain ⟨_, body, rfl⟩ :=
                     (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                   simp only [lfBody, parameterType?, Option.some.injEq] at bodyType
                   subst bodyType
@@ -733,8 +742,11 @@ theorem exists_encode_of_hasType :
                         Bool.and_eq_true] at object
                       simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec,
                         List.nil.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-                      obtain ⟨domain, rfl⟩ := ih _ depth (by omega) domainTyped object.1
-                      obtain ⟨body, rfl⟩ := ih _ (depth + 1) (by omega) bodyTyped object.2
+                      simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList,
+                        Bool.and_true, Bool.and_eq_true, Option.isNone_iff_eq_none] at canonical
+                      obtain ⟨domainCanonical, rfl, bodyCanonical⟩ := canonical
+                      obtain ⟨domain, rfl⟩ := ih _ depth (by omega) domainTyped object.1 domainCanonical
+                      obtain ⟨body, rfl⟩ := ih _ (depth + 1) (by omega) bodyTyped object.2 bodyCanonical
                       exact ⟨.lam domain body, rfl⟩
         · simp only [appRule] at typedArguments
           cases typedArguments with
@@ -748,8 +760,10 @@ theorem exists_encode_of_hasType :
                     Bool.and_eq_true] at object
                   simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec,
                     List.nil.sizeOf_spec] at small
-                  obtain ⟨function, rfl⟩ := ih _ depth (by omega) functionTyped object.1
-                  obtain ⟨argument, rfl⟩ := ih _ depth (by omega) argumentTyped object.2
+                  simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList,
+                    Bool.and_true, Bool.and_eq_true] at canonical
+                  obtain ⟨function, rfl⟩ := ih _ depth (by omega) functionTyped object.1 canonical.1
+                  obtain ⟨argument, rfl⟩ := ih _ depth (by omega) argumentTyped object.2 canonical.2
                   exact ⟨.app function argument, rfl⟩
         · simp [nameRule] at category
 
@@ -760,7 +774,7 @@ theorem exists_encode {depth : Nat}
       (⟨encode source, encoded⟩ : Contexts.Term (dkLanguage names rules) (termInterface depth)) =
         term := by
   obtain ⟨source, same⟩ :=
-    exists_encode_of_hasType _ term.1 depth (Nat.lt_succ_self _) term.2.1 term.2.2.2.1
+    exists_encode_of_hasType _ term.1 depth (Nat.lt_succ_self _) term.2.1 term.2.2.2.1 term.2.2.1
   refine ⟨source, ?_, Subtype.ext same⟩
   have sorted := term.2
   rw [← same] at sorted

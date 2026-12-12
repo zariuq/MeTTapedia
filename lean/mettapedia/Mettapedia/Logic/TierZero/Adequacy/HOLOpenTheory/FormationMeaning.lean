@@ -1,13 +1,18 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Names
-import Mettapedia.Languages.OpenTheory.Binding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Names
+public import Mettapedia.Languages.OpenTheory.Binding
 
 /-! Interpretation of successful formation instructions. Free article
 constants and operators resolve in the receiver; the operator spelling and
 constant component must round-trip. Ordinary string data have no theorem
 authority. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedFirstOrderSemantics
-import Mettapedia.OSLF.Syntax.SyntacticCategory
-import Mathlib.CategoryTheory.Widesubcategory
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedFirstOrderSemantics
+public import Mettapedia.OSLF.Syntax.SyntacticCategory
+public import Mathlib.CategoryTheory.Widesubcategory
 
 /-!
 # Supported WM substitutions and their model-environment functor
@@ -14,6 +16,9 @@ The inclusion forgets only the support condition; it does not quotient
 terms by their observations. This is not a classifying completion or an
 interpretation of the signature's uninterpreted binders and collections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,9 +145,9 @@ theorem denote_supportedMap
   rw [environmentFunctor_map_supportedMap]
   exact denote_substitute reading sigma supported environment fragment
 
-private abbrev Evidence := TypeExpr.base "BinaryEvidence"
+protected abbrev Evidence := TypeExpr.base "BinaryEvidence"
 
-def duplicateEvidence : context [Evidence] ⟶ context [Evidence] :=
+def duplicateEvidence : context [WMCalculusSupportedContextCategory.Evidence] ⟶ context [WMCalculusSupportedContextCategory.Evidence] :=
   supportedMap (fun _ position =>
     match position with
     | .zero => combine (.var .zero) (.var .zero)
@@ -154,7 +159,7 @@ def duplicateEvidence : context [Evidence] ⟶ context [Evidence] :=
 
 def singleEvidenceEnvironment (count : Nat) :
     Environment (State := CountState) (Query := String) (Ev := Nat)
-      (Ov := Nat) (Scope := CountScope) [Evidence] := by
+      (Ov := Nat) (Scope := CountScope) [WMCalculusSupportedContextCategory.Evidence] := by
   intro sort position
   cases position with
   | zero => exact count
@@ -164,7 +169,7 @@ def singleEvidenceEnvironment (count : Nat) :
 a constant or identity interpretation disguised as a context action. -/
 theorem duplicateEvidence_denotes (count : Nat) :
     (environmentFunctor countingCombined).map duplicateEvidence
-      (singleEvidenceEnvironment count) Evidence .zero = count + count := by
+      (singleEvidenceEnvironment count) WMCalculusSupportedContextCategory.Evidence .zero = count + count := by
   unfold duplicateEvidence
   rw [environmentFunctor_map_supportedMap]
   rfl
@@ -172,7 +177,7 @@ theorem duplicateEvidence_denotes (count : Nat) :
 /-- The support restriction rejects a generic intrinsic substitution form
 which the combined reading does not interpret. -/
 def unsupportedEvidenceMap :
-    (context []).obj ⟶ (context [Evidence]).obj :=
+    (context []).obj ⟶ (context [WMCalculusSupportedContextCategory.Evidence]).obj :=
   fun _ position =>
     match position with
     | .zero => genericEvidenceSubst
@@ -180,7 +185,7 @@ def unsupportedEvidenceMap :
 
 theorem unsupportedEvidenceMap_rejected : ¬ supportedMaps unsupportedEvidenceMap := by
   intro supported
-  exact genericEvidenceSubst_not_FirstOrder (supported Evidence .zero)
+  exact genericEvidenceSubst_not_FirstOrder (supported WMCalculusSupportedContextCategory.Evidence .zero)
 
 #print axioms environmentFunctor
 #print axioms denote_supportedMap

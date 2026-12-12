@@ -1,7 +1,41 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Lists
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDeclarationLists
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ParameterizedDatatypes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Lists
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDeclarationLists
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ParameterizedDatatypes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Lists
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDeclarationLists
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ParameterizedDatatypes
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Init.Prelude
+@[expose] public section
 
 /-!
 # Lists as a parameterized datatype
@@ -62,17 +96,17 @@ theorem list_type_agrees :
 
 omit [LevelOrder L] in
 theorem nil_type_agrees :
-    parameterDecls (listDatatype (L := L)) nilN = some (nilType : CTm (Head L) 0).erase := rfl
+    parameterDecls (listDatatype (L := L)) nilN = some (nilType : CTm (Head L) 0).erase := by rfl
 
 omit [LevelOrder L] in
 theorem cons_type_agrees :
-    parameterDecls (listDatatype (L := L)) consN = some (consType : CTm (Head L) 0).erase := rfl
+    parameterDecls (listDatatype (L := L)) consN = some (consType : CTm (Head L) 0).erase := by rfl
 
 omit [LevelOrder L] in
 /-- `append` is a constant of the hand-written family, not a constructor of the
 datatype. -/
 theorem append_not_a_constructor :
-    parameterDecls (listDatatype (L := L)) appendN = (none : Option (Tm (Head L) 0)) := rfl
+    parameterDecls (listDatatype (L := L)) appendN = (none : Option (Tm (Head L) 0)) := by rfl
 
 omit [LevelOrder L] in
 /-- The type of `List` reads as a function from the universe of sets to itself. -/
@@ -158,3 +192,5 @@ theorem instance_setModel
 end InstancePackage
 
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation
+
+end

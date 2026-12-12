@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshConnections
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshConnections
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Lexical fresh: fresh names as GSLT freshness premises
@@ -17,6 +19,8 @@ and a slot the value mentions fails it (`freshness_premise_fails`).  The
 apartness is the model's `let_slot_fresh_in_value`: every slot an elaborated
 term mentions comes from its environment or is introduced inside it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

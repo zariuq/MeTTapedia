@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
-import Mettapedia.TypeTheory.PositiveInductiveBlock
-import Mettapedia.TypeTheory.IndexedPositiveContainer
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+public import Mettapedia.TypeTheory.PositiveInductiveBlock
+public import Mettapedia.TypeTheory.IndexedPositiveContainer
 
 /-!
 # Textual registered-container declarations into positive blocks
@@ -16,6 +18,8 @@ keeps the registry witness for every nested container.  Quoting and lowering
 are inverse both for individual constructor telescopes and for a complete
 single-family `.module` block.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

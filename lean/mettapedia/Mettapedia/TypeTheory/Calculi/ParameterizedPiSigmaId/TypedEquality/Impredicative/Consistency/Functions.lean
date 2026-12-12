@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
 
 /-!
 # Dependent functions in the consistency model
@@ -16,6 +18,8 @@ From these: validity of λ-abstraction and application, their congruences, β
 and η. β holds by weak-head expansion alone, so it needs only the validity of
 the instantiated body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

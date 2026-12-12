@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
-import Mettapedia.Logic.LP.UnificationIdempotence
-import Mettapedia.Logic.LP.UnificationRestriction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
+public import Mettapedia.Logic.LP.UnificationIdempotence
+public import Mettapedia.Logic.LP.UnificationRestriction
 
 /-!
 # A functional fragment of the collection evaluation model
@@ -15,6 +17,9 @@ syntax closure, not an assumed functional evaluation judgment.
 Determinism concerns successful results only. It does not establish
 termination, and these are laws of `Evaluation`, not native HE adequacy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

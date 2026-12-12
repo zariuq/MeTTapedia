@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedReceiptFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedAntiFoundation
-import Mettapedia.GSLT.Logic.ObservationSpans
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedReceiptFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedAntiFoundation
+public import Mettapedia.GSLT.Logic.ObservationSpans
 
 /-!
 # Reduction-span occurrence families in the realized material model
@@ -17,6 +19,8 @@ pullback along a span map acts on its actual event function and satisfies
 the decoded evaluation law. No inverse event lift is chosen from a modal
 endpoint-lifting proposition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

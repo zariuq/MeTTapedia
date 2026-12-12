@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Generic query clients and sampled providers
@@ -9,6 +11,8 @@ adaptive-query cursor developments. Concrete authority, binding-store and
 retained-force adapters belong downstream. Their presence must not become a
 dependency of a generic provider interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

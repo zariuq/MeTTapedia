@@ -26,10 +26,15 @@ The bridge preserves both:
 - Haidt, "The Righteous Mind" (2012)
 -/
 
-import Mettapedia.CognitiveArchitecture.Values.Basic
-import Mettapedia.CognitiveArchitecture.Values.SchwartzValues
-import Mettapedia.CognitiveArchitecture.Values.MoralFoundations
-import Mettapedia.CognitiveArchitecture.Values.DeontologicalLayer
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
+public import Mettapedia.CognitiveArchitecture.Values.SchwartzValues
+public import Mettapedia.CognitiveArchitecture.Values.MoralFoundations
+public import Mettapedia.CognitiveArchitecture.Values.DeontologicalLayer
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Values.FOETBridge
 

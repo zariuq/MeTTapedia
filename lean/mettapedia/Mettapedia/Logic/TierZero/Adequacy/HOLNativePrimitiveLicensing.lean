@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeLicensing
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionFreezing
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessWalk
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeLicensing
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionFreezing
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessWalk
 
 /-! # Formation and registration of generated HOL syntax
 
@@ -9,12 +11,15 @@ bank grows. New constructor rows are checked at the point where they are
 actually built. The verified binder traversal retains all type rows and
 every previously allocated constant.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveLicensing
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeSignature HOLNativeInference
 open HOLNativeCompleteness HOLNativeInstTypeOrigins HOLNativeInstTypeLicensing HOLNativeTypeTotal
-open private opTag opTag_inj from Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypeAction
-open private from_rows from Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeOrigins
-open private matchBounds from Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeLicensing
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness (opTag opTag_inj)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeOrigins (from_rows)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeLicensing (matchBounds)
 
 structure Bank (reg : Registry) (g : Graph) : Prop where
   healthy : Healthy g

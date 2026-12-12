@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Assignments
 
 /-!
 # Which type questions HE can reuse
@@ -10,6 +13,9 @@ operand policy. A cast reads its one subject, including when it renews
 the caller's bindings. None of these facts equates two entire spaces.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HETypeQueries
@@ -19,6 +25,25 @@ open Mettapedia.Languages.MeTTa.HE (Space Bindings ResultPair ResultSet)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed
+open Atoms (Content)
+
+/-- Written assignments are exactly the declarations in HE's independent
+annotation judgment. The judgement neither invents an intrinsic type nor
+uses the undefined-type fallback as an assignment. -/
+theorem he_has_written_assignment {atoms types : List Atom} {subject type : Atom}
+    (lookup : AnnotationTypesRel subject atoms types) :
+    Assignments.TypeAssignment atoms subject type ↔ type ∈ types := by
+  induction lookup with
+  | nil => simp [Assignments.TypeAssignment]
+  | @hit first tail rest next ih =>
+    have headEq : (Content.assignment subject type).syntax =
+        .expression [.symbol ":", subject, first] ↔ type = first := by
+      simp [Content.syntax]
+    simpa only [Assignments.TypeAssignment, Multiset.mem_coe, List.mem_cons, headEq] using
+      (or_congr Iff.rfl ih)
+  | @skip first tail rest missing next ih =>
+    have different := Ne.symm (missing type)
+    simpa [Assignments.TypeAssignment, Content.syntax, different] using ih
 
 def assignments (space : Space) (subject : Atom) : List Atom :=
   space.atoms.filterMap (annotationType? subject)
@@ -300,11 +325,11 @@ theorem selection_iff {service : ArgumentService} {before after : Space} {lookup
 
 section Controls
 
-private def head : Atom := .symbol "measure"
-private def value : Atom := .symbol "sensor"
-private def expression : Atom := .expression [head, value]
-private def typeOf (subject type : Atom) : Atom := .expression [.symbol ":", subject, type]
-private def returnType : Atom := .symbol "Reading"
+def head : Atom := .symbol "measure"
+def value : Atom := .symbol "sensor"
+def expression : Atom := .expression [head, value]
+def typeOf (subject type : Atom) : Atom := .expression [.symbol ":", subject, type]
+def returnType : Atom := .symbol "Reading"
 
 theorem unrelated_assignment_keeps_exact_query :
     SameQuery (rawTypeLookupRel (Space.ofList [typeOf expression returnType]))

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
 
 /-!
 # English Linearization Roundtrip Corpus
@@ -9,6 +11,9 @@ Restricted roundtrip over the full proven English example corpus currently in
 This is intentionally corpus-restricted: parse succeeds exactly on the known
 validated linearizations and is proved complete/sound for this corpus.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.RoundTripCorpus
 
@@ -38,20 +43,20 @@ inductive ExampleTree where
   | heWalksWhenSheSleeps
   deriving DecidableEq, Repr
 
-private def catNP := linDetCN theDefArt (linUseN cat_N)
-private def catWalkVP := linPredVP catNP (predV walk_V)
-private def heEatVP := linPredVP he_Pron (predV eat_V)
+def catNP := linDetCN theDefArt (linUseN cat_N)
+def catWalkVP := linPredVP catNP (predV walk_V)
+def heEatVP := linPredVP he_Pron (predV eat_V)
 
-private def catThatWalksNP :=
+def catThatWalksNP :=
   linDetCN theDefArt (relCN (linUseN cat_N)
     (useRCl .Pres .Simul .CPos (relVP idRP (predV walk_V))))
 
-private def manSheLovesNP :=
+def manSheLovesNP :=
   let slash := slashVP she_Pron (slashV2a love_V2)
   linDetCN theDefArt (relCN (linUseN man_N)
     (useRCl .Pres .Simul .CPos (relSlash idRP slash)))
 
-private def heWalksWhenSheSleeps :=
+def heWalksWhenSheSleeps :=
   let sheSleeps := linUseCl .Pres .Simul .CPos (linPredVP she_Pron (predV sleep_V))
   let whenSheSleeps := linSubjS when_Subj sheSleeps
   linUseCl .Pres .Simul .CPos (linPredVP he_Pron (advVP (predV walk_V) whenSheSleeps))

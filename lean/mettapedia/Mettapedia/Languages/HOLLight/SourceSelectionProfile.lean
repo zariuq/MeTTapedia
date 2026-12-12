@@ -1,9 +1,11 @@
-import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
-import Mettapedia.Languages.HOLLight.ModelInterpretation
-import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
-import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
-import Mettapedia.Logic.HOL.HOLLightBooleanConversions
-import Mettapedia.Logic.HOL.SelectionProofs
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
+public import Mettapedia.Languages.HOLLight.ModelInterpretation
+public import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
+public import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
+public import Mettapedia.Logic.HOL.HOLLightBooleanConversions
+public import Mettapedia.Logic.HOL.SelectionProofs
 
 /-!
 # Exact source selection instances for retained recovery programs
@@ -13,6 +15,9 @@ definition unfolding connects the cached source statement to the retained
 selection principle. The profile converts supplied source evidence; it does
 not introduce a selection axiom or certify a cache entry by its name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
-import Metamath.ParserAnyFormatEquivalence
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+public import Metamath.ParserAnyFormatEquivalence
 
 /-!
 # Exact extraction of normal Metamath parser traces
@@ -18,6 +20,8 @@ being proved.
 This is a normal-mode trace theorem.  It does not cover compressed tokens and
 does not infer a trace from a final database or from stack-only reachability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

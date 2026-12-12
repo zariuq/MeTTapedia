@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Linear patterns always match
@@ -15,6 +17,8 @@ unreachable, which is what the two results below say: merging fresh bindings
 always succeeds, and a list of distinct metavariables matches any list of terms
 of the same length.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

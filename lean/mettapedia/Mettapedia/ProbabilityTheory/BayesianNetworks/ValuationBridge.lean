@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
 
 /-!
 # Factor → Valuation Bridge (VE Correctness Reuse)
@@ -8,6 +10,8 @@ This module connects concrete factor-graph factors to the valuation-algebra laye
 The goal is to **reuse the VE correctness spine** (`combineAll_eliminateVars`) for
 the concrete BN/FG engine by transporting factors into valuations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingWrapperValidation
-import Mettapedia.GSLT.Compilation.EvaluationPublicCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingWrapperValidation
+public import Mettapedia.GSLT.Compilation.EvaluationPublicCoverage
 
 /-! # Validation of ordinary administrative rows in a binder-aware grammar
 
 Only the simple constructor being compiled supplies the current operand
 types. Other constructors in the very same public signature may bind terms.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -18,10 +23,9 @@ open LanguageDef.EquationSortInference
 open LanguageDef.SchemaSortInference
 open LanguageDef.RewriteValidationCertificate
 open SourceInventory
-open private ref_head no_binders from Mettapedia.GSLT.Compilation.EvaluationTypedFormation
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
-open private resolved_variables from Mettapedia.GSLT.Compilation.EvaluationPublicCoverage
-open private controls_resolve from Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ref_head no_binders)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (resolved_variables)
 
 private theorem typed_heads {sig : LanguageDef} {x : Pattern} (ordinary : FirstOrder x) :
     ∀ {free : FreeTypeContext} {ty : TypeExpr}, HasType sig free [] x ty → x.constructorRefs ⊆ constructorSignatures sig := by
@@ -47,7 +51,7 @@ private theorem typed_heads {sig : LanguageDef} {x : Pattern} (ordinary : FirstO
             · exact ih x List.mem_cons_self head a
             · exact rec_ (fun u hu => ih u (List.mem_cons_of_mem _ hu)) tail b
 
-private theorem parameter_names {p : TermParam} {ty : TypeExpr} (got : parameterType? p = some ty) :
+protected theorem parameter_names {p : TermParam} {ty : TypeExpr} (got : parameterType? p = some ty) :
     ty.baseNames ⊆ p.typeExpr.baseNames := by
   cases p with
   | simple => cases got; exact fun _ h => h
@@ -61,6 +65,7 @@ private theorem parameter_names {p : TermParam} {ty : TypeExpr} (got : parameter
     | base s => cases got; simp [TermParam.typeExpr,TypeExpr.baseNames]
     | arrow a b => cases a <;> first | contradiction | (cases got; exact fun _ h => h)
     | _ => contradiction
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_names)
 
 private theorem position_sorts {l : LanguageDef} (s : Spec) {x : Pattern} (ordinary : FirstOrder x)
     (Γ : List TypeExpr) : ∀ t : TypeExpr, t.baseNames ⊆ (rowPresentation l s).typeNames →
@@ -130,7 +135,7 @@ private theorem at_positions {l : LanguageDef} (s : Spec) {ty : TypeExpr} (decl 
       · exact position_sorts s a [] ty decl o left
       · exact position_sorts s b [] ty decl o right
 
-private theorem valid_ordered_row {sig : LanguageDef} {ty : TypeExpr} {r : RewriteRule}
+protected theorem valid_ordered_row {sig : LanguageDef} {ty : TypeExpr} {r : RewriteRule}
     (unique : (sig.terms.map GrammarRule.label).Nodup) (w : RowWitness sig ty r) (quiet : r.premises = [])
     (a : FirstOrder r.left) (b : FirstOrder r.right) (clean : ∀ x ∈ r.left.freeFvarNames, x ∉ constructorLabels sig)
     {ctx : List (String × TypeExpr)} (sorts : ∀ e ∈ ctx, e.2.baseNames ⊆ sig.typeNames)
@@ -154,6 +159,7 @@ private theorem valid_ordered_row {sig : LanguageDef} {ty : TypeExpr} {r : Rewri
   · intro x mem
     simp [LanguageDef.patternFvarNames,quiet] at mem ⊢
     exact w.uses mem
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (valid_ordered_row)
 
 theorem ordinary_control_valid {m : Machine} {c : Code} (em : emit m = .ok c) {g : GrammarRule} (source : g ∈ m.language.terms)
     (simple : ∀ p ∈ g.params, ∃ name sort, p = .simple name (.base sort)) {r : RewriteRule}
@@ -170,9 +176,8 @@ theorem ordinary_control_valid {m : Machine} {c : Code} (em : emit m = .ok c) {g
   have witness := control_witness_at em source simple mem
   have hygiene : ∀ x ∈ r.left.freeFvarNames, x ∉ constructorLabels sig := by
     have contained : constructorLabels sig ⊆ (constructors c).map GrammarRule.label := by rw [actual_constructors em]; exact fun _ h => h
-    have frozen := controls_resolve (show emitFor m.language m.spec false = .ok c from em) source (constructorLabels sig) contained r mem
-    have fixed := congrArg RewriteRule.left frozen
-    change r.left.resolveNullary (constructorLabels sig) [] = r.left at fixed
+    have fixed := InsertionHygiene.control_left_resolves (show emitFor m.language m.spec false = .ok c from em)
+      source (constructorLabels sig) contained r mem
     exact fixed ▸ resolved_variables (constructorLabels sig) a
   apply valid_ordered_row (DeclarationKeys.distinct_term_headers _ _ m.admitted.valid) witness quiet a b hygiene
     (at_positions m.spec stated a b (original_types source m.admitted.valid mem))

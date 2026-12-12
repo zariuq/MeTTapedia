@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerTypes
+module
+
+public import Mettapedia.Languages.C11.IntegerTypes
 
 /-!
 # C11 usual arithmetic conversions for integer operands
@@ -15,6 +17,8 @@ these conversions cannot invoke a signed out-of-range policy or signal.
 Unsigned common types may change mathematical values by modulus reduction.
 This integer layer does not select floating or complex common types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

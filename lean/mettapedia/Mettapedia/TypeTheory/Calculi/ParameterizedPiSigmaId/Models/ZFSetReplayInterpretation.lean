@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayGeneration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetTypeExpressionInterpretation
-import Mettapedia.SetTheory.ZFSet.OrderedPair
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayGeneration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetTypeExpressionInterpretation
+public import Mettapedia.SetTheory.ZFSet.OrderedPair
 
 /-!
 # Set interpretation assembled from structural typing replay
@@ -16,6 +18,8 @@ Typing of constants, universe closure, conversion soundness and independence
 of accepted certificate choices are separate obligations. No term checker,
 conversion authority or untyped-domain default is introduced here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

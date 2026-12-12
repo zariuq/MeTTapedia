@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphFormulaRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
 
 /-!
 # Receipt-preserving natural deduction for realized graphs
@@ -9,6 +11,8 @@ their separate witnesses. Every logical proof computes a formula realizer.
 Equality elimination transports the formula along actual matching data;
 it never changes literal graph identity or an arbitrary native family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
 
 /-!
 # Primitive services for evaluating the source calculus
@@ -8,6 +10,8 @@ ordered occurrences over a bag and specifies the change to that bag
 for insertion and one-copy erasure. The evaluator can use any
 representation with these laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

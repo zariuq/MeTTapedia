@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticReification
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticReification
 
 /-!
 # Scoped source-model telescopes
@@ -8,6 +10,9 @@ share one scope index. Extending this presentation uses the real selected
 comprehension. Variable readouts retain their authored positions and complete
 dependent classes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

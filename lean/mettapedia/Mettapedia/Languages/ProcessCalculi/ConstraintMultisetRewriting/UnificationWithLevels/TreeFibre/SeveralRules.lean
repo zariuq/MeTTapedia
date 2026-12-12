@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralForcing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralForcing
 
 /-!
 # Several parameters: domain raising and the true meet as exact rules on whole stores
@@ -15,6 +17,9 @@ domains pointwise below both declared domains, and both declared codomains below
   `Π (x̄ : U_{p̄B}). U_{cA}`; every solution factors, by `meetK_small`.
 * **The true meet** (`trueMeetKUpdate`, `trueMeetK_exact`): the lowering, then domain raising on the lowered store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

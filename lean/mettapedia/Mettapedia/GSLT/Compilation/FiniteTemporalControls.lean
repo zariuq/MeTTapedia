@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
-import Mettapedia.GSLT.Compilation.FiniteTemporalEnds
+module
+
+public import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
+public import Mettapedia.GSLT.Compilation.FiniteTemporalEnds
 
 /-! # Four answers to one temporal question on a fork
 
@@ -8,6 +10,9 @@ whether red is ever visited. A partial report can settle the question in
 either direction, describe a still open choice, or conflict with the initial
 state of the model.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.FiniteTemporalControls
 
 open Mettapedia.Logic.FutureLTL
@@ -29,10 +34,10 @@ def next : Site → Finset Site
   | red => {red}
   | blue => {blue}
 
-private def read (x : Site) (_ : Unit) := decide (x = red)
-private def marked (x : Site) (y : Site) := decide (y = x)
-private def question : Formula Unit := .eventually (.atom ())
-private def answer (report : List (Site → Bool)) :=
+def read (x : Site) (_ : Unit) := decide (x = red)
+def marked (x : Site) (y : Site) := decide (y = x)
+def question : Formula Unit := .eventually (.atom ())
+def answer (report : List (Site → Bool)) :=
   TemporalPrefixVerdicts.verdict next {origin} read report question
 
 private def branch (endPoint : Site) : Nat → Site

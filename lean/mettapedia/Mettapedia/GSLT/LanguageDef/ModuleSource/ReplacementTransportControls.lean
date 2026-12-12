@@ -1,8 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTransport
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTypingControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTransport
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTypingControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
 
 /-!
 # Whole-pattern replacement controls and a text-authored execution consumer
@@ -13,6 +16,9 @@ authored module exercises inference and execution after a heterogeneous
 argument permutation. These controls do not license binary collection packing
 or identify raw declaration typing with full core-lowering adequacy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands

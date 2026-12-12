@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContextSemantics
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContextSemantics
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
 /-!
 # Arity comparison for product-preserving interpretations
@@ -10,6 +12,8 @@ single arity object into the family of semantic values at every ordered
 premise position. This comparison is the nontrivial input to recovering an
 algebra action from an arbitrary interpretation of the syntactic category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

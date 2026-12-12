@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureInformation
-import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureInformation
+public import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
 
 /-!
 # Uniform feature information in an effective prefix reference machine
@@ -14,6 +16,8 @@ general directional bound (Theorem 3.3, equation 16), and its shortest-feature
 specialization (Corollary 3.1, equation 22). It makes no joint-information or
 reverse-direction claim from these alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

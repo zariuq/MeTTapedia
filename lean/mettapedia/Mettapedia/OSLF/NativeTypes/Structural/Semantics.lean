@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Structural.Logic
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.Logic
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

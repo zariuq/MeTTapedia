@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
 
 /-! Which atoms and programs render. Integers and strings always render,
 symbols and variables exactly when their spelling is safe, and an expression
 exactly when its items do. A program renders exactly when its loaded forms
 do, and a balanced program followed by another exactly when both do. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

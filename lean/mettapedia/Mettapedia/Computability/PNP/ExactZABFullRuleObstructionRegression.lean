@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.ExactZABFullRuleObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ExactZABFullRuleObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Regression checks for exact-ZAB full-rule obstructions
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ExactZABFullRuleObstructionRegression
 

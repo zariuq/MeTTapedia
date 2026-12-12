@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicBatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicBatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
 
 /-!
 # A joint firing that neither member can justify on its own
@@ -8,6 +10,9 @@ The source example supplies the two symbolic readings and their
 shared tell problem. This runs the derived batch test for the three
 boundaries that differ on those tells.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,7 @@ open RuleSyntax.Controls (atoms)
 open Knowledge (start both first second v)
 open SymbolicFiring (act)
 
-private def prepared : Prepared (program := Knowledge.program) start :=
+def prepared : Prepared (program := Knowledge.program) start :=
   ⟨both, List.cons_ne_nil _ _, Knowledge.both_fits⟩
 
 theorem joint_publication_succeeds :

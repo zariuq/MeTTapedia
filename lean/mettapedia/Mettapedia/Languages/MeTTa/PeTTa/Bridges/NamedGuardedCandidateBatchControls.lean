@@ -1,8 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCandidateAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCandidateAdmission
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCandidateAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatch
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatch
 
 /-! Live duplicate guards, late refusal, partial writes, local collection and
 actual mixed-store query entry. Budgets are supplied source budgets. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

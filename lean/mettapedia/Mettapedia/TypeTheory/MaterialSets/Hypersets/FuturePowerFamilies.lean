@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafBaseChange
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafBaseChange
 
 /-!
 # Power families retaining all future arguments
@@ -12,6 +14,9 @@ The objects and arrows of the context category, and every argument fibre,
 inhabit one small universe. This construction uses full proposition-valued
 predicate types. It does not classify arbitrary large small subobjects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

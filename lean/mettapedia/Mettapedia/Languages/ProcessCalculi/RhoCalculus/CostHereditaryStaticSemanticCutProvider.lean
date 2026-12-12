@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticSemanticCut
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticSemanticCut
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanSelection
 
 /-!
 # Constructive rho semantic-cut provider cases
@@ -12,6 +14,9 @@ module performs that replay and returns the enclosing semantic exposure
 itself.  The final paired elaboration is therefore obtained only by the
 semantic-cut eliminator.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

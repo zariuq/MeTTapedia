@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.ScopedTemplateWire
-import Mettapedia.GSLT.LanguageDef.ScopedMatchingControls
+module
+
+public import Mettapedia.Algorithms.Compression.ScopedTemplateWire
+public import Mettapedia.GSLT.LanguageDef.ScopedMatchingControls
 
 /-!
 Scoped reconstruction controls reuse the authored binding-language examples.
@@ -7,6 +9,8 @@ The separate finite control has a genuinely uninhabited unused sort: completing
 every parameter is impossible, yet matching and reconstructing the used syntax
 must still work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

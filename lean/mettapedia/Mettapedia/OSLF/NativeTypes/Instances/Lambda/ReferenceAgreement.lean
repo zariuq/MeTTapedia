@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Frontier
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
-import Mettapedia.OSLF.Syntax.LambdaAuthoredFullRuleProfile
-import Mettapedia.OSLF.Syntax.LambdaPatternRendering
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Frontier
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredFullRuleProfile
+public import Mettapedia.OSLF.Syntax.LambdaPatternRendering
 
 /-!
 # The λ-calculus's selected steps are its reference steps
@@ -17,6 +19,9 @@ Under a binder the reference relation steps the body in place, as an open term o
 semantics steps it in the extended context; β's contractum is the binder elimination of the encoded body by the
 encoded argument (`LambdaPatternRendering.encode_inst`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,16 +117,16 @@ variable {relEnv : RelationEnv}
 /-- A step premise's evidence: the step of its instantiated source, and its target matched against the result. -/
 theorem scopedStep_inv {L : LanguageDef} {sites : Pattern} {bindings result : Bindings} {premise : ScopedStepPremise}
     {witness : Witness} (valid : PremiseValid relEnv L sites bindings (.scopedStep premise) witness result) :
-    ∃ inner candidate matched, witness = .premiseStep inner candidate matched result ∧
-      StepValid relEnv L
-        (applyBindingsScoped sites bindings (stepDepth sites (.scopedStep premise)) premise.source) inner candidate ∧
+    ∃ inner candidate matched instantiated, witness = .premiseStep inner candidate matched result ∧
+      applyBindingsMoved? sites bindings (stepDepth sites (.scopedStep premise)) premise.source = some instantiated ∧
+      StepValid relEnv L instantiated inner candidate ∧
       matched ∈ matchPattern premise.target candidate ∧ mergeBindings bindings matched = some result := by
   cases valid with
   | base base _ => simp [isBase] at base
-  | step endpoints stepped matched merged =>
+  | step endpoints moved stepped matched merged =>
     simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
     obtain ⟨rfl, rfl⟩ := endpoints
-    exact ⟨_, _, _, rfl, stepped, matched, merged⟩
+    exact ⟨_, _, _, _, rfl, moved, stepped, matched, merged⟩
 
 /-- What the reference relation reads off a rule's sides and premises. -/
 syntax "rule_sites" (Lean.Parser.Tactic.location)? : tactic
@@ -129,8 +134,8 @@ syntax "rule_sites" (Lean.Parser.Tactic.location)? : tactic
 macro_rules
   | `(tactic| rule_sites $[$location]?) => `(tactic| simp [captureSites, captureSitesOf, betaRule, lamCongRule,
       appCongLRule, appCongRRule, appCongLStep, appCongRStep, premiseSites, stepDepth, inPlaceDepth, captureDepth,
-      captureDepthList, applyBindingsScoped, applyBindingsScopedList, Substitution.liftBVars_zero, matchPattern,
-      mergeBindings, applyBindings] $[$location]?)
+      captureDepthList, applyBindingsScoped, applyBindingsScopedList, applyBindingsMoved?, applyBindingsMovedList?,
+      moveBVars, Substitution.liftBVars_zero, matchPattern, mergeBindings, applyBindings] $[$location]?)
 
 /-- How a rule matches an encoding. -/
 syntax "rule_match" (Lean.Parser.Tactic.location)? : tactic
@@ -165,13 +170,11 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
         | cons first rest =>
           cases rest with
           | nil =>
-            obtain ⟨inner, candidate, matchedTarget, rfl, stepped, matchedC, merged⟩ := scopedStep_inv first
-            have source : applyBindingsScoped (captureSites lamCongRule) [("B", encodeTerm body)]
-                (stepDepth (captureSites lamCongRule) (lamCongRule.premises.head (by simp [lamCongRule])))
-                (match lamCongRule.premises.head (by simp [lamCongRule]) with
-                  | .scopedStep premise => premise.source | _ => .bvar 0) = encodeTerm body := by
-              rule_sites
-            obtain ⟨result, rfl, child⟩ := sound selection body (source ▸ stepped)
+            obtain ⟨inner, candidate, matchedTarget, instantiated, rfl, moved, stepped, matchedC, merged⟩ :=
+              scopedStep_inv first
+            rule_sites at moved
+            subst moved
+            obtain ⟨result, rfl, child⟩ := sound selection body stepped
             rule_sites at matchedC
             subst matchedC
             rule_sites at merged
@@ -205,8 +208,10 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
         | cons first rest =>
           cases rest with
           | nil =>
-            obtain ⟨inner, candidate, matchedTarget, rfl, stepped, matchedG, merged⟩ := scopedStep_inv first
-            rule_sites at stepped
+            obtain ⟨inner, candidate, matchedTarget, instantiated, rfl, moved, stepped, matchedG, merged⟩ :=
+              scopedStep_inv first
+            rule_sites at moved
+            subst moved
             obtain ⟨result, rfl, child⟩ := sound selection function stepped
             rule_sites at matchedG
             subst matchedG
@@ -222,8 +227,10 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
         | cons first rest =>
           cases rest with
           | nil =>
-            obtain ⟨inner, candidate, matchedTarget, rfl, stepped, matchedB, merged⟩ := scopedStep_inv first
-            rule_sites at stepped
+            obtain ⟨inner, candidate, matchedTarget, instantiated, rfl, moved, stepped, matchedB, merged⟩ :=
+              scopedStep_inv first
+            rule_sites at moved
+            subst moved
             obtain ⟨result, rfl, child⟩ := sound selection argument stepped
             rule_sites at matchedB
             subst matchedB
@@ -240,17 +247,18 @@ theorem step_of_one_premise {L : LanguageDef} {index : ℕ} {rule : RewriteRule}
     (found : L.rewrites[index]? = some rule) (byCapture : readsByCapture rule = true)
     (matched : initial ∈ matchRule rule source)
     {premise : Premise} (single : rule.premises = [premise]) {premiseSource premiseTarget : Pattern}
-    (endpoints : stepEndpoints premise = some (premiseSource, premiseTarget)) {witness : Witness} {candidate : Pattern}
-    (stepped : StepValid relEnv L
-      (applyBindingsScoped (captureSites rule) initial (stepDepth (captureSites rule) premise) premiseSource) witness
-        candidate)
+    (endpoints : stepEndpoints premise = some (premiseSource, premiseTarget)) {witness : Witness}
+    {instantiated candidate : Pattern}
+    (moved : applyBindingsMoved? (captureSites rule) initial (stepDepth (captureSites rule) premise) premiseSource =
+      some instantiated)
+    (stepped : StepValid relEnv L instantiated witness candidate)
     {matchedTarget final : Bindings} (matchedCandidate : matchedTarget ∈ matchPattern premiseTarget candidate)
     (merged : mergeBindings initial matchedTarget = some final) :
     Step relEnv L source (applyBindingsScoped (captureSites rule) final 0 rule.right) := by
   have premises : PremisesValid relEnv L (captureSites rule) initial rule.premises
       [.premiseStep witness candidate matchedTarget final] final := by
     rw [single]
-    exact .cons (.step endpoints stepped matchedCandidate merged) (.nil _)
+    exact .cons (.step endpoints moved stepped matchedCandidate merged) (.nil _)
   exact ⟨_, .rule found matched premises (ruleReduct?_of_readsByCapture byCapture final)⟩
 
 theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term sig Γ .term}
@@ -269,7 +277,7 @@ theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term si
     obtain ⟨index, found⟩ := List.getElem?_of_mem (mem_selectedRules.mpr (Or.inr (Or.inl ⟨enabled, rfl⟩)))
     have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found))
       (by rw [lamCong_match source]; exact List.mem_singleton_self _) rfl rfl
-      (by rule_sites; exact valid) (matchedTarget := [("C", encodeTerm target)])
+      (by rule_sites) valid (matchedTarget := [("C", encodeTerm target)])
       (final := [("C", encodeTerm target), ("B", encodeTerm source)]) (by rule_sites) (by rule_sites)
     have rendered : applyBindingsScoped (captureSites lamCongRule) [("C", encodeTerm target), ("B", encodeTerm source)] 0
         lamCongRule.right = encodeTerm (lamT target) := by
@@ -283,7 +291,7 @@ theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term si
       List.getElem?_of_mem (mem_selectedRules.mpr (Or.inr (Or.inr (Or.inl ⟨enabled, rfl⟩))))
     have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found))
       (by rw [appCongL_match source argument]; exact List.mem_singleton_self _) rfl rfl
-      (by rule_sites; exact valid) (matchedTarget := [("G", encodeTerm target)])
+      (by rule_sites) valid (matchedTarget := [("G", encodeTerm target)])
       (final := [("G", encodeTerm target), ("A", encodeTerm argument), ("F", encodeTerm source)]) (by rule_sites)
       (by rule_sites)
     have rendered : applyBindingsScoped (captureSites appCongLRule)
@@ -299,7 +307,7 @@ theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term si
       List.getElem?_of_mem (mem_selectedRules.mpr (Or.inr (Or.inr (Or.inr ⟨enabled, rfl⟩))))
     have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found))
       (by rw [appCongR_match function source]; exact List.mem_singleton_self _) rfl rfl
-      (by rule_sites; exact valid) (matchedTarget := [("B", encodeTerm target)])
+      (by rule_sites) valid (matchedTarget := [("B", encodeTerm target)])
       (final := [("B", encodeTerm target), ("A", encodeTerm source), ("F", encodeTerm function)]) (by rule_sites)
       (by rule_sites)
     have rendered : applyBindingsScoped (captureSites appCongRRule)

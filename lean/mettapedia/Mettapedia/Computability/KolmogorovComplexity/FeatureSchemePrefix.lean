@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureRationalScheme
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureRationalScheme
 
 /-!
 # Self-delimiting complete scheme descriptions
@@ -10,6 +12,8 @@ complexity to the reference machine through a separately proved compiler.
 Shortest-feature hypotheses remain relative to the scheme's stated source
 interpreter; this construction does not identify plain and prefix machines.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

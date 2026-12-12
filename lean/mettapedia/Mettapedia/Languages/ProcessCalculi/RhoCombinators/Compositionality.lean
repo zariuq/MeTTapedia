@@ -45,7 +45,11 @@ Full abstraction itself is **not** proved here, and remains gated on the
 comparison between this calculus's parallel-structural congruence and the
 draft's least congruence with its separate name equivalence.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Translation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Translation
+
+@[expose] public section
 
 set_option autoImplicit false
 

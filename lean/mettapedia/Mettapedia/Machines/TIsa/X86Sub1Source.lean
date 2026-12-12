@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.Sub1Source
-import Mettapedia.Machines.TIsa.X86Sub1Rule
-import Mettapedia.Machines.TIsa.X86WordPrimitive
+module
+
+public import Mettapedia.Machines.TIsa.Sub1Source
+public import Mettapedia.Machines.TIsa.X86Sub1Rule
+public import Mettapedia.Machines.TIsa.X86WordPrimitive
+
+@[expose] public section
 
 /-!
 # The exported Micromath leaf from source through x86 return
@@ -84,11 +88,11 @@ theorem exported_source_refines_native (other : OtherOpcodeHandlers) (extra : Ot
         by_cases room : (capacity false).toNat < (capacity true).toNat
         · simp [InputRows.ruleResult, accepted, room] at unpublished
         · simp [InputRows.ruleResult, accepted, room] at complete
-    rw [if_neg stopped] at srcMemory
+    rw [ite_eq_right stopped] at srcMemory
     exact ⟨srcMemory, untouched unpublished⟩
   · intro published yes
     obtain ⟨completed, _, checked⟩ := rows.ruleResult_publishes (capacity false) (capacity true) published yes
-    rw [if_pos completed] at srcMemory
+    rw [ite_eq_left completed] at srcMemory
     obtain ⟨targetWords, derivable⟩ := publishes published yes
     refine ⟨?_, derivable⟩
     intro field
@@ -150,7 +154,7 @@ private theorem sourceAtCall_premises {state : State} (caller : CallerInputs sta
       have := field.isLt
       omega
     change (if (rows.base row).toNat + 8 * field.val < 2 ^ 64 then _ else none) = _
-    rw [if_pos within, BitVec.ofNat_add, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+    rw [ite_eq_left within, BitVec.ofNat_add, BitVec.ofNat_toNat, BitVec.setWidth_eq]
     exact rows.bytes row field
 
 private theorem sourceAtCall_output {state : State} (caller : CallerInputs state) {rows : InputRows state}
@@ -329,7 +333,7 @@ theorem call_refines_exported_source (other : OtherOpcodeHandlers) (extra : Othe
         omega
       rw [(stopped value).2 field, (stopped value).1]
       change _ = (if output.base.toNat + 8 * field.val < 2 ^ 64 then _ else none)
-      rw [if_pos within, BitVec.ofNat_add, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+      rw [ite_eq_left within, BitVec.ofNat_add, BitVec.ofNat_toNat, BitVec.setWidth_eq]
     | some published => exact (publishes published value).1 field
   · intro candidate
     have derives := Sub1Source.result_theory_output source rows.words candidate
@@ -343,3 +347,5 @@ end Mettapedia.Machines.TIsa.X86Sub1Source
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Source.sourceAtCall_fuel_words
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Source.callSource_matches_declarations
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Source.call_refines_exported_source
+
+end

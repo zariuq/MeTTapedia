@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalCongruenceSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalCongruenceSoundness
 
 /-!
 # Computational equations of the independent dependent presentation
@@ -8,6 +10,9 @@ equations. Full pair-elimination equations use the actual packing/opening
 arrows, whose agreement follows from authored substitution and the earned
 model component readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

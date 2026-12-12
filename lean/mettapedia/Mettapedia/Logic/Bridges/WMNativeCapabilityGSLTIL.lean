@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Bridges.WMNativeGSLTIL
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityExample
+module
+
+public import Mettapedia.Logic.Bridges.WMNativeGSLTIL
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityExample
 
 /-!
 # Partial WM capabilities in the relational internal language
@@ -11,6 +13,9 @@ This keeps the supported-query predicate in the proof-relevant interpretation
 instead of silently returning an answer for an unsupported query.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

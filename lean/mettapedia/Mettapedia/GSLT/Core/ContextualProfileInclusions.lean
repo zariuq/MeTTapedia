@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualPseudoCwfBasePseudofunctor
+module
+
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfBasePseudofunctor
 
 /-!
 # Canonical inclusions between the families profiles
@@ -18,6 +20,8 @@ sum.  They are canonically isomorphic, but not definitionally the same
 construction.  This is the concrete reason the eventual profile inclusion is
 a pseudo CwF morphism rather than a strict one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

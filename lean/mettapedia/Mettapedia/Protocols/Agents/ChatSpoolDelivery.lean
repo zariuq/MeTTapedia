@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A chat channel's spool between its service and the loop
@@ -22,6 +24,8 @@ arrival overwrites. Two messages arriving between two reads lose the first.
 This is an abstract contract, not a refinement proof of
 `channels/chat_spool.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -149,7 +153,7 @@ theorem settled_after_commit (s : Spool) (m : Msg) (hp : m ∈ s.presented) :
     simp [commit] at hx ⊢
     exact Or.inr hx
   unfold ack
-  rw [if_pos hall]
+  rw [ite_eq_left hall]
   simp [commit, hp]
 
 /-! The replaced adapter: one slot, each arrival overwriting it. -/

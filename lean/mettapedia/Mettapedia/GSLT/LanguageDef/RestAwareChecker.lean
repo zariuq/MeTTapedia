@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Executable checking of rest-aware authored schemas
@@ -10,6 +12,8 @@ elements. For an explicit substitution, it searches the finitely declared
 base sorts for the eliminated variable's type. Compound substitution domains
 require a richer candidate supply and are not claimed complete here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

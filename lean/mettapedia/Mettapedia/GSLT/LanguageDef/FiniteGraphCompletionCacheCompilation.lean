@@ -1,6 +1,9 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Logic.Relation
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic
 
 /-!
 # Completed structural observations on finite graphs
@@ -24,6 +27,8 @@ recursive exit continuation here.  This is not a refinement proof for a C
 matcher, grounded equality, variable binding, or physical allocation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteGraphCompletionCacheCompilation
@@ -38,7 +43,7 @@ structure Node (Key : Type uKey) where
   localAccept : Bool
   children : List Key := []
   eligible : Bool := true
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.FiniteGraphCompletionCacheCompilation.Node
 
 abbrev Graph (Key : Type uKey) := Key → Node Key
 
@@ -216,7 +221,8 @@ abbrev Cache (Key : Type uKey) := List Key
 structure Stats where
   expansions : Nat := 0
   hits : Nat := 0
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.FiniteGraphCompletionCacheCompilation.Stats
 
 def Stats.add (left right : Stats) : Stats :=
   ⟨left.expansions + right.expansions, left.hits + right.hits⟩

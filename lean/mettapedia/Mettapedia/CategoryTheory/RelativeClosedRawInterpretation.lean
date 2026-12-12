@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedRawConstructions
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedRawConstructions
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
 
 /-!
 # Independent structural readings of authored raw categorical arrows
@@ -9,6 +11,8 @@ target assignment. Exponential readings retain both argument and parameter;
 presented equalizers use the actual two supplied defining arrows. No
 generated-tree soundness or declaration realization is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

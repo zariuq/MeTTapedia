@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.InterpretationFiring
-import Mettapedia.Logic.TierZero.MetagraphInterpretation
-import Mettapedia.Languages.Micromath.SharedChecking
+module
+
+public import Mettapedia.Logic.TierZero.InterpretationFiring
+public import Mettapedia.Logic.TierZero.MetagraphInterpretation
+public import Mettapedia.Languages.Micromath.SharedChecking
 
 /-! # Interpretations of static superposition theories
 
@@ -10,6 +12,8 @@ superposition guard are preserved, so an interpretation implements the actual
 source rules. Reflection requires additional evidence: identifying distinct
 operations can turn an underivable equation into reflexivity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.SuperpositionInterpretation

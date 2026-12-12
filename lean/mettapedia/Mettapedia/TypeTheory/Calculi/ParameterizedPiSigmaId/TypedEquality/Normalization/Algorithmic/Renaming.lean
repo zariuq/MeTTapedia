@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Instance
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Instance
 
 /-!
 # Renaming and expanding algorithmic comparisons
@@ -12,6 +14,8 @@ renamed along the lifted renaming. The target context need not be formed.
 A comparison of terms also stays derivable when both terms are reduced, typed,
 from further up (`Algorithmic.terms_expand`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

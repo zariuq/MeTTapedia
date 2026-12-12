@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.NativeSyntaxCoding
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.NativeSyntaxCoding
 
 /-!
 # Scoped coding of ordered native assumption occurrences
@@ -7,6 +9,8 @@ Duplicate assumptions keep distinct paths. Crossing a variable binder stores
 the original predicate, then checks its actual weakening against the requested
 predicate. Decoding never invents membership from predicate agreement alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

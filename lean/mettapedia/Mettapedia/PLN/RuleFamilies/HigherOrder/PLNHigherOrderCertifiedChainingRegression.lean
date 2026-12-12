@@ -1,7 +1,9 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGWASHigherOrderBridge
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCalibrationContracts
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGWASHigherOrderBridge
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCalibrationContracts
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo
 
 /-!
 # Higher-Order Certified Chaining Regression
@@ -17,6 +19,9 @@ theorems land on actual finite examples:
 - an abstention example,
 - and one GWAS-shaped higher-order example.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

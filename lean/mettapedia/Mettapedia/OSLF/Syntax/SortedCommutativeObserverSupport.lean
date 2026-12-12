@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceCategory
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceCategory
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Hereditary auxiliary-head support in the actual equation category
@@ -10,6 +12,8 @@ term/context equations preserve it; complete filling and composition add
 these measures. No source-image reconstruction or observer equivalence is
 assumed by this support calculation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

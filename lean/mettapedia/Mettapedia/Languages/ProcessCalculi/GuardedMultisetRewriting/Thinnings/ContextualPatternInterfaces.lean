@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatterns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatterns
 
 /-!
 # Changing contextual occurrence interfaces on an existing pattern
@@ -11,6 +13,8 @@ reconstruct the same value at each actual occurrence.
 No restriction is imposed on forward argument spines, and no second pattern
 interpreter or binding-tree representation is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,15 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlySampleKernelObstruction
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlySampleKernelObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
 
 /-!
 # Seed-Only Shift-Kernel Obstruction
 
 Specializes seed-only sample-kernel obstruction to shift-kernel candidates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.SourceStateGSLT
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.Metamath.SourceStateGSLT
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # OSLF native types for the Metamath source-state GSLT
@@ -10,6 +12,9 @@ Metamath type system: exact-target native inhabitation means exactly one
 source-state transition, including the retained local, normal-proof, or
 compressed-proof evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

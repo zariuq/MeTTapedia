@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.FairRecurrentMindAgentBackpressure
-import Mettapedia.CognitiveArchitecture.FiniteRecurrentPremiseCost
-import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteBridge
+module
+
+public import Mettapedia.CognitiveArchitecture.FairRecurrentMindAgentBackpressure
+public import Mettapedia.CognitiveArchitecture.FiniteRecurrentPremiseCost
+public import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteBridge
 
 /-!
 # Recurrent mind-agents in the GSLT-IL operational waist
@@ -21,6 +23,9 @@ Controller recurrence, occurrence-level scheduling fairness, parallel-wave
 admission, and engine funding remain independent authorities.  Positive and
 negative controls make those separations observable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

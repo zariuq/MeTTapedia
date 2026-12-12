@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternCode
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorAssembly
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternCode
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorAssembly
 
 /-!
 # Finite native execution of the structural data-pattern code
@@ -13,6 +15,8 @@ arbitrary operand, or interpretation supplied by an answer oracle, is used.
 Text readback, computed-let selection and clause activation are separate
 connections. This establishes the finite constructor-execution component.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

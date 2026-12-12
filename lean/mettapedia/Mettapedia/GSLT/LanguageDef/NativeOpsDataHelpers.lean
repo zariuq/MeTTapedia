@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
 
 /-!
 # Checked reference and borrowed-array helpers
@@ -10,6 +12,8 @@ ownership or manufacture a defined read from dangling storage. Logical array
 addresses count elements. Their physical realization must respect the declared
 element width and the separately proved unsigned byte-offset guards.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

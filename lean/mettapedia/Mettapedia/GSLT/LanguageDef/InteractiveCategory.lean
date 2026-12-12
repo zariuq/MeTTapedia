@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Structural category of interactive language presentations
@@ -14,6 +16,8 @@ bisimilarity preservation are deliberately added at the semantic layer; a
 structural declaration map alone need not preserve behavior when its target
 authors additional rewrites.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

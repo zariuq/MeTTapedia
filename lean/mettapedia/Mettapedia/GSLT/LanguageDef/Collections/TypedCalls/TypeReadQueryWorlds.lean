@@ -1,5 +1,8 @@
-import Mettapedia.Machines.ReadOnlyQueryWorldRelation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeClosureReadWorlds
+module
+
+public import Mettapedia.Machines.ReadOnlyQueryWorldRelation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeClosureReadWorlds
+import all Mettapedia.Languages.MeTTa.HE.EquationFreshening
 
 /-!
 # Growing private-coordinate worlds for the actual type-query plans
@@ -11,6 +14,9 @@ contain freshly allocated type variables and are transported by the world.
 Returned type families keep order, duplicates and shared variables.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryWorlds
@@ -19,7 +25,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE
 open NativeTypeCallGraph TypeDependencyAdmission
 open TypeReadSupply (Supply)
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 structure Coordinates where
   names : Equiv.Perm String

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackAlpha
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackAlpha
 
 /-!
 # The canonical form of a named pattern, read back
@@ -10,6 +12,9 @@ unfolding:
   (`decompose_reads`): restrictions are extruded past parallel components, renamed apart, and garbage restrictions
   dropped.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

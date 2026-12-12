@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.RecursiveSpace
+module
+
+public import Mettapedia.TypeTheory.RecursiveSpace
 
 /-!
 # Injective payload maps of recursive spaces
@@ -8,6 +10,8 @@ child. An injective map embeds complete trees; its image is exactly the trees
 whose payloads lie in the map's image. This supplies guarded carriers when a
 data representation has extra target values. The inverse is semantic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

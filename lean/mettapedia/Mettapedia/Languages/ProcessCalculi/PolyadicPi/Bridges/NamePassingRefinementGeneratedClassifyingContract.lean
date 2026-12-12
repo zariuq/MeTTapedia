@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementGeneratedComprehension
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementGeneratedComprehension
 
 /-!
 # Complete classifying certificates at the name-passing compiler
@@ -15,6 +17,9 @@ The interpretation has strict chosen local logical operations and admitted
 corrected contextual cells. This contract does not add dependent instructions
 to the guest calculus or update a certificate to describe a runtime endpoint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

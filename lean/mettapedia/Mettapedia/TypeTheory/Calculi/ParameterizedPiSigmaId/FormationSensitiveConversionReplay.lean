@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+import all Init.Prelude
 
 /-!
 # Exact syntax comparisons in conversion replay
@@ -8,6 +11,9 @@ and head. Conversion replay uses it to join the actual intermediate terms.
 The faster comparisons preserve the decoded endpoints and both outcomes of
 the public formation-sensitive checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,7 +72,7 @@ variable {Head : Type} {RootCode : Nat → Type} [DecidableEq Head]
 variable (headEq : Head → Head → Prop) [DecidableRel headEq]
 variable (decodeRoot : {n : Nat} → RootCode n → Option (Tm Head n × Tm Head n))
 
-private def joinSyntax {n : Nat} :
+def joinSyntax {n : Nat} :
     Option (Tm Head n × Tm Head n) → Option (Tm Head n × Tm Head n) →
       Option (Tm Head n × Tm Head n)
   | some (left, middle), some (middle', right) =>
@@ -138,7 +144,7 @@ variable [DecidableRel R.headTyping] [DecidablePred R.isUniverse]
 variable [∀ u v w, Decidable (R.join u v w)] [DecidableRel R.cumulative] [DecidableRel R.headEq]
 variable (decoder : StructuralConversionCode.RootDecoder R.computation)
 
-private def syntaxConversion {n : Nat} (code : StructuralConversionCode.Code Head decoder.Code n)
+def syntaxConversion {n : Nat} (code : StructuralConversionCode.Code Head decoder.Code n)
     (left right : Tm Head n) : Bool :=
   StructuralConversionCode.Code.checkSyntax R.headEq (fun {m} => @decoder.decode m) code left right
 

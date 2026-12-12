@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.RevisionBoundProgramView
+module
+
+public import Mettapedia.GSLT.Dynamics.RevisionBoundProgramView
 
 /-!
 # Reusable authority for immutable revision views
@@ -13,6 +15,8 @@ This module specifies the semantic and work-accounting boundary.  It does not
 choose a physical reclamation mechanism: reference counts, epochs, and owned
 copies are alternative realizations of the same value-level lease law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

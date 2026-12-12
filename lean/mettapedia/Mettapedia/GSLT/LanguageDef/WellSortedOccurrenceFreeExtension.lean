@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
 
 /-!
 # Free-context extension preserves retained typing descent
@@ -8,6 +10,8 @@ transport retains the original constructor choices, binder contexts and
 selected occurrence rather than reconstructing a potentially different
 typing derivation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

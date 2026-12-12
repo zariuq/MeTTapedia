@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.RunAnswers
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.RunAnswers
+
+@[expose] public section
 
 /-!
 # A notion of weak evaluator, tested
@@ -702,3 +706,5 @@ theorem guarded_not_answersByStoredRules :
 #print axioms guarded_not_answersByStoredRules
 
 end Mettapedia.Logic.HostingStyles.AuthoredEvaluators
+
+end

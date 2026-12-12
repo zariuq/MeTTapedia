@@ -7,10 +7,15 @@ Main exports: unifyTopExact_fresh_variable,
   resolveTypedSharedResult_two_unary_partial,
   bindTypedSharedResult_initial_adequate
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.TypedSharedResult
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenBindingAgreement
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedBranchAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.TypedSharedResult
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenBindingAgreement
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedBranchAdequacy
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerTypedSharedResultAdequacy
 

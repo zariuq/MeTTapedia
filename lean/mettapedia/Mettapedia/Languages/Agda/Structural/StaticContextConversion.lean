@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticEndpointRegularity
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticEndpointRegularity
 
 /-!
 # Converting whole dependent structural contexts
@@ -9,6 +11,9 @@ for that prefix, then converts the newest variable. Every variable image has
 an actual typing tree; the raw substitution is identity without identifying
 the source and target context syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

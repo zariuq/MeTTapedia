@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mathlib.Data.List.Basic
-import Mathlib.Data.String.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.String.Lemmas
 
 /-!
 # Hygienic activation of immutable type schemes
@@ -23,6 +25,8 @@ caller context into each cached result. The laws here concern only syntax
 activation, not equivalence with a co-contextual typing calculus.
 See https://doi.org/10.4230/LIPIcs.ECOOP.2017.18.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

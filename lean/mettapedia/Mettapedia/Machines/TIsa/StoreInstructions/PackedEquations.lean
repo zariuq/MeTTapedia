@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
 
 /-!
 # An append-only word arena for residual equations
@@ -10,6 +12,9 @@ The links go strictly backwards. Appending a node cannot change
 any earlier handle's interpretation, even when a branch continues
 from an older head instead of the latest one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -282,7 +287,7 @@ end Symbolic
 
 namespace Examples
 
-private def branched : Arena := #[⟨0, 3, 5⟩, ⟨1, 7, 11⟩, ⟨1, 13, 17⟩]
+def branched : Arena := #[⟨0, 3, 5⟩, ⟨1, 7, 11⟩, ⟨1, 13, 17⟩]
 
 theorem branches_retain_different_suffixes :
     readWords branched 2 = some [(7, 11), (3, 5)] ∧

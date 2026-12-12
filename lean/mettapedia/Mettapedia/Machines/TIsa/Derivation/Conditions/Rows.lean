@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Enumeration
-import Mettapedia.Machines.TIsa.Derivation.Conditions.StepAdequacy
-import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
-import Mettapedia.GSLT.Contracts.OccurrenceExecution
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Enumeration
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.StepAdequacy
+public import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
+public import Mettapedia.GSLT.Contracts.OccurrenceExecution
 
 /-!
 # The machine on rows, against a Transform program with relation conditions
@@ -32,6 +34,9 @@ steps.
   answers on both sides, provided the answers are sound and complete at every store the machine
   reaches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

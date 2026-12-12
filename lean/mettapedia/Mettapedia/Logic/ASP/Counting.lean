@@ -1,8 +1,10 @@
-import Mettapedia.Logic.ASP.CNF
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Logic.ASP.CNF
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Tactic.Ring
 
 /-!
 # Model counting: the semantic core of a decomposing counter
@@ -28,6 +30,8 @@ The two laws of a decomposing counter, for both:
   `S₂`, and `S₁` and `S₂` are disjoint, then #(F ∧ G) over `S₁ ∪ S₂` is
   #F · #G.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

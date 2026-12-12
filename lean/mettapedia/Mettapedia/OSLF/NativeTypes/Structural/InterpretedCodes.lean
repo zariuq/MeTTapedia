@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeCodes
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Structural
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeCodes
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Structural
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

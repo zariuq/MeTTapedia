@@ -1,4 +1,7 @@
-import Mettapedia.Languages.Lean.Recursion.Export
+module
+
+public import Mettapedia.Languages.Lean.Recursion.Export
+public meta import Mettapedia.Languages.Lean.Recursion.Export
 
 /-!
 # Proof-argument interfaces without an invented recursion model
@@ -8,6 +11,8 @@ quotient eliminator. Their input propositions and syntactic use paths are
 exported directly. They are not labelled as fixed points and receive no
 fabricated recursion or interpretation theorem.
 -/
+
+public meta section
 
 namespace Mettapedia.Languages.Lean.Recursion.ProofArguments
 

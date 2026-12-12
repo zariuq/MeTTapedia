@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditSpectralGeometry
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditSpectralGeometry
 
 /-!
 # Coordinatewise normalized optimizer transport
@@ -18,6 +20,9 @@ Two different geometric comparisons must not be conflated:
   displacement error is controlled by the pointwise divergence of the two
   inverse-root moment scales.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

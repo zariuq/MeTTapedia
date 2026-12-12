@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.Contexts
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.Contexts
 
 /-!
 # An application whose function and argument are runs in two different spaces
@@ -34,6 +36,9 @@ space, and by no other.
   Under the evaluator of located atoms it has none
   (`emptySpace_coin_normal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

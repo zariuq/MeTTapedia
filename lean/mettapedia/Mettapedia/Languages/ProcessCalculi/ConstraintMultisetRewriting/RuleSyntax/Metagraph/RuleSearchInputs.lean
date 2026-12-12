@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchChoices
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchChoices
 
 /-! # Exact matching and collecting for a closed firing candidate
 A successful selection satisfies each input at its actual occurrence;
 the collected occurrence sets are uniquely determined. These facts
 justify using an existing match index rather than enumerating all tuples
 and reconstructing the claimed sets by trial. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearch
 open Publication RulePositions RuleDomains RuleData RuleDispatch GroundLiveDispatcher RuleDomains.ClosedValues
 open GroundRuleAdmission (hits hits_exact Ext)
@@ -51,7 +56,7 @@ theorem input_evidence (m : Policy) (sym : Option SymbolCodec) (s : State T O) (
     r.selection.taken ∈ chooseInputs m s c.core.body.take ∧ r.selection.read ∈ chooseInputs m s c.core.body.read ∧
       gather m s c = r.seen := by
   let v := expose m s
-  let f := event c (proposal s c r) Set.univ (Set.mem_univ _)
+  let f := detached c (proposal s c r)
   have adm : f.Admits ground v := ((allowed_exact ..).mp ok).2.2.1
   obtain ⟨⟨_,_,_,lt,lr,_,lc⟩,enable,⟨b,θ,model⟩,checks⟩ := adm
   cases b; cases θ

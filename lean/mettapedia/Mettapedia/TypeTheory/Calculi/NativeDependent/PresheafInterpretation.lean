@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ObjectInterpretation
-import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
-import Mettapedia.TypeTheory.DisplayedPresheafSigmaElimination
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ObjectInterpretation
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
+public import Mettapedia.TypeTheory.DisplayedPresheafSigmaElimination
 
 /-!
 # Native interpretation of the scoped quantifier judgment presentation
@@ -16,6 +18,9 @@ Products under substitution use their canonical comparison isomorphisms.
 The formula presentation is the fixed-object-sort quantified fragment;
 these theorems do not assert classifying initiality for a complete CwF.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

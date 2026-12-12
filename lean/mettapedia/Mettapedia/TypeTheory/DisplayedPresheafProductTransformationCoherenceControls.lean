@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherence
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
-import Mathlib.CategoryTheory.SingleObj
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherence
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
+public import Mathlib.CategoryTheory.SingleObj
 
 /-!
 # Witness-sensitive mixed-product controls
@@ -10,6 +12,9 @@ sides of their native mixed-product square retain the changed argument and
 result witness. Reset also provides a local function for which no ordinary
 application-preserving transport can exist without an added qualification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

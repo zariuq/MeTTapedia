@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCore
-import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCore
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
 
 /-! Original source derivations reify into the composed syntax core with
 closed sorting. The construction retains every source constructor and
 lexical scalar, independently of a runtime-language lowering. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,10 +16,13 @@ The PGF JSON format (abstract section):
     }
   }
 -/
+module
 
-import Lean.Data.Json
-import GFCore.Syntax
-import GFCore.Json
+public import Lean.Data.Json
+public import GFCore.Syntax
+public import GFCore.Json
+
+@[expose] public section
 
 namespace GFCore
 
@@ -58,7 +61,7 @@ def sigFromPGFJson (json : Json) (sourceHash : String := "") : Except String Gra
 
 /-- Compute a simple hash of a string (FNV-1a 64-bit).
     Not cryptographic, but sufficient for change detection. -/
-private def fnv1aHash (s : String) : String :=
+def fnv1aHash (s : String) : String :=
   let basis : UInt64 := 14695981039346656037
   let prime : UInt64 := 1099511628211
   let h := s.foldl (init := basis) fun h c =>
@@ -74,11 +77,11 @@ def sigFromPGFJsonFile (path : System.FilePath) : IO GrammarSig := do
   IO.ofExcept (sigFromPGFJson json hash)
 
 /-- Lean identifiers can't start with digits or contain special chars. -/
-private def sanitizeName (s : String) : String :=
+def sanitizeName (s : String) : String :=
   let s := if s.front?.map Char.isDigit |>.getD false then "f_" ++ s else s
   s.map fun c => if c.isAlphanum || c == '_' then c else '_'
 
-private def q (s : String) : String := "\"" ++ s ++ "\""
+def q (s : String) : String := "\"" ++ s ++ "\""
 
 /-- Generate a Lean source file defining a GrammarSig from a PGF JSON export.
     The generated file has no dependencies beyond GFCore. -/

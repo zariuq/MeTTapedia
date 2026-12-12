@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.SymbolicLevels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.SymbolicLevels
 
 /-!
 # Alignment with the core's principal answers
@@ -27,6 +29,9 @@ Here the outcomes of exact runs are stated in exactly those terms.
   `Principal` for it exactly where the pending constraint holds, it is then `Principal` for the cross
   store itself, and where the pending constraint fails no answer is `Principal` for the cross store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

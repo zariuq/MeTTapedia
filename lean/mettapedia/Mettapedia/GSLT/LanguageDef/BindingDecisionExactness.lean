@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.BindingDecisionLanguage
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingDecisionLanguage
 
 /-!
 # Exactness of the binding-decision language against its reference machine
@@ -11,6 +13,9 @@ relation on encoded states is exactly the deterministic machine step, and
 the encodings are injective, so the language never confuses two typed
 states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
 
 /-!
 # MORK Match Specification
@@ -8,6 +10,8 @@ grounded values and nested expressions. Repeated variables must agree with
 their captured binding. This relation does not specify bidirectional or cyclic
 unification.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

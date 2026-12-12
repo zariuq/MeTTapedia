@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PacketQuotationExtensions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PacketQuotationExtensions
 
 /-!
 # Constructor results for checked type-definition quotation
@@ -7,6 +9,9 @@ Sorting is discharged by its existing correctness law. The output data is
 the existing context extension and source equation construction; the theorem
 relates this materialized result to the original admission function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,8 +72,8 @@ theorem core_admitted (context : TheoryContext) (instances : InstanceWitnesses)
     sourceChecked empty closed distinct support
   have names : TypeNamesFresh context.names request ∧
       request.typeVariables = sortedParameters request.predicateSource := ⟨fresh, sorted⟩
-  simp only [admitTypeInTheoryFromApplication, if_pos inputs, dif_pos represented,
-    dif_pos function, dif_pos fresh, admitType, if_pos names, checked]
+  simp only [admitTypeInTheoryFromApplication, ite_eq_left inputs, dite_eq_left represented,
+    dite_eq_left function, dite_eq_left fresh, admitType, ite_eq_left names, checked]
   rfl
 
 theorem materialized_admitted (context : TheoryContext) (instances : InstanceWitnesses)
@@ -97,7 +102,7 @@ theorem materialized_admitted (context : TheoryContext) (instances : InstanceWit
     rw [← admitTypeInTheory_eq_fromApplication _ _ _ _ _ application]
     exact admitted
   simp only [known]
-  rw [dif_pos ((CanonicalTerm.isBoolB_eq_true_iff _).mpr bool)]
+  rw [dite_eq_left ((CanonicalTerm.isBoolB_eq_true_iff _).mpr bool)]
   rfl
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.PacketQuotationTypeDefinitions

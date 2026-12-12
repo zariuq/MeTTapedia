@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionSourceBoundary
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeCapabilityOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternCaptureOrigin
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionSourceBoundary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeCapabilityOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternCaptureOrigin
 
 /-!
 # Executable origin at the compressed assertion seam
@@ -10,6 +12,9 @@ its final premise.  The generic arbitrary-premise origin theorem connects
 that output to an actual inert carrier, while the compiler-selected
 presentation fixes the carrier's exact executable payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

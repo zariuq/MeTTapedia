@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.CalibratedPriority
-import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.CalibratedPriority
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
 
 /-!
 # First mismatches as counterexample-guided repair witnesses
@@ -10,6 +12,9 @@ list this becomes a concrete expected value that the evaluator did not emit.
 Completed postfix stack entries are authenticated by the existing parser
 before this execution feedback is attached.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping
 
@@ -35,7 +40,7 @@ open Mettapedia.GSLT.LanguageDef.GauthierE1
 open Mettapedia.GSLT.LanguageDef.GauthierBigStepGSLT
 open Mettapedia.GSLT.LanguageDef.GauthierProbeRigidity
 
-private theorem exists_listGet?_of_lt {values : List Int} {i : ℕ}
+theorem exists_listGet?_of_lt {values : List Int} {i : ℕ}
     (hi : i < values.length) : ∃ value, listGet? values i = some value := by
   induction values generalizing i with
   | nil => simp at hi

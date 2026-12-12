@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ResourceTranslation
-import Mettapedia.Computability.ExecutionSpace
+module
+
+public import Mettapedia.GSLT.LanguageDef.ResourceTranslation
+public import Mettapedia.Computability.ExecutionSpace
 
 /-!
 # Executed search, translation and checking pipelines
@@ -13,6 +15,9 @@ Search contributes a witnessed producer run. No terminating search procedure
 for all goals, completeness, or efficient reverse proof search is assumed.
 The final theorem composes discovery and verification in one actual machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

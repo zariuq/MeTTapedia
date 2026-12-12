@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.Languages.Megalodon.ImplicationalKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.Languages.Megalodon.ImplicationalKernel
 
 /-!
 # Independent semantics for the Megalodon implicational kernel
@@ -18,6 +20,9 @@ Thus exact checker authority is proved only for the declared proof scope, and
 scope soundness is separately proved into semantic meaning.  No completeness
 claim for the valuation semantics, full Megalodon, or HOTG is made here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -619,7 +624,7 @@ theorem compiled_article_checked_and_meaning
 
 /-! ## Positive and negative controls -/
 
-private def atomZero : Formula := .atom 0
+def atomZero : Formula := .atom 0
 
 def identityClaim : Claim where
   context := []

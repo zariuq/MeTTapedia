@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedStutter
-import Mettapedia.GSLT.Core.InevitableObservation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedStutter
+public import Mettapedia.GSLT.Core.InevitableObservation
 
 /-! # Visible stuttering, exhaustive search and all-path value observation
 
@@ -7,6 +9,9 @@ The test compares the touched object and the physical label of its
 occurrence. The frame theorem supplies equality for every other object
 and label. Repetition preserves the data and grows the real equation log.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

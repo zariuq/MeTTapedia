@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ConjunctionOrder
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+module
+
+public import Mettapedia.Machines.ConjunctionOrder
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 /-!
 # Planning a conjunction without constructing candidate lists
@@ -25,6 +27,8 @@ The C correspondence targets are `petta_machine_choose_conjunction_leg` and
 an array only to retain its length; the latter sorts/deduplicates occurrence IDs,
 not equal fact values. This module is not a proof of that C implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

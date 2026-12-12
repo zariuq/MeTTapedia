@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Upstream.Lean3Dependencies
-import Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Upstream.Lean3Dependencies
+public import Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
 
 /-!
 # The pinned MM0 substitution-safety account
@@ -17,6 +19,9 @@ domain; a distinct-context separator remains explicit.
 These are logical predicates, connected to the existing independent and
 authored computations. No additional executable checker is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -336,17 +341,17 @@ theorem checked_run_typed_instantiation_defined {theory : Kernel.Theory} {admiss
 
 namespace Controls
 
-private def predicate : Kernel.TermDecl := ⟨[.regular 0 ∅], 1, ∅⟩
-private def constant : Kernel.TermDecl := ⟨[], 1, ∅⟩
-private def history : List Kernel.Admission :=
+def predicate : Kernel.TermDecl := ⟨[.regular 0 ∅], 1, ∅⟩
+def constant : Kernel.TermDecl := ⟨[], 1, ∅⟩
+def history : List Kernel.Admission :=
   [.sort 0 {}, .sort 1 { provable := true }, .term 0 predicate, .term 1 constant]
-private def theory : Kernel.Theory :=
+def theory : Kernel.Theory :=
   { sorts := [(1, { provable := true }), (0, {})], terms := [(1, constant), (0, predicate)] }
-private def formal : Kernel.Context := [.bound 0, .regular 1 ∅]
-private def swapped : Kernel.Context := [.regular 1 ∅, .bound 0]
-private def dependent : Kernel.Context := [.bound 0, .regular 1 {0}]
-private def capturingImages : List Kernel.Preterm := [.var 1, .app (.term 0) (.var 1)]
-private def closed : List Kernel.Preterm := [.var 1, .term 1]
+def formal : Kernel.Context := [.bound 0, .regular 1 ∅]
+def swapped : Kernel.Context := [.regular 1 ∅, .bound 0]
+def dependent : Kernel.Context := [.bound 0, .regular 1 {0}]
+def capturingImages : List Kernel.Preterm := [.var 1, .app (.term 0) (.var 1)]
+def closed : List Kernel.Preterm := [.var 1, .term 1]
 
 theorem actual_checked_history : Kernel.Theory.run? {} history = some theory := by rfl
 

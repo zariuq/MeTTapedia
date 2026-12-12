@@ -1,4 +1,35 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Init.Data.List.Sort.Basic
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.Languages.MM0.Presentation.AdmissionData
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+import all Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+@[expose] public section
 
 /-!
 # Local MM0 rule computations in the complete authored program
@@ -111,3 +142,5 @@ theorem conversion_query_exact (theory : Theory) (context : Context) (witness : 
     simpa only [checked.eval] using conversion_query_computes theory context witness
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalObligations
+
+end

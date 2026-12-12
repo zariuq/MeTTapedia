@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.RelationSoftmaxSymmetry
-import Mettapedia.MachineLearning.NeuralNetworks.WeightSpaceRelationEquivariance
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.RelationSoftmaxSymmetry
+public import Mettapedia.MachineLearning.NeuralNetworks.WeightSpaceRelationEquivariance
 
 /-!
 # Nonlinear softmax realization of the two-layer weight-space signature
@@ -17,6 +19,8 @@ classification.  It realizes the same structural boundary as slice
 attention, but does not identify this family with the full arbitrary-depth
 Neural Functional Transformer equations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

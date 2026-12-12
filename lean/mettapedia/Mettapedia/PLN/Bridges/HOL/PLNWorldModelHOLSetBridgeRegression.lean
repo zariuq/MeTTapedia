@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLSetBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSoundness
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLSetBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSoundness
 
 /-!
 # Direct Set/HOL/WM Regression Fixtures
@@ -12,6 +14,8 @@ The emphasis here is on genuinely HOL-native set queries:
 - HO-PLN rule transport through the direct set/HOL/WM route,
 - and a concrete negative counterexample on a small pointed set structure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLSetBridgeRegression
 

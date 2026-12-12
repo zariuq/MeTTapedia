@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFunctionRelations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFunctionRelations
 
 /-!
 # Comparing applications with different retained domains
@@ -13,6 +15,8 @@ certificate-instantiation and simultaneous-substitution algorithms. These
 are compatibility laws with explicit local premises, not an assumption or a
 proof that all accepted certificates are semantically coherent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

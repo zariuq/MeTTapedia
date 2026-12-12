@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionMatchesExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionMatchesExternal
 
 /-!
 The borrowed output view returned by the native execution-output interface.
@@ -9,6 +11,9 @@ logical header extent is an explicit ABI parameter; its concrete sizeof and
 pointer realization remain physical interface obligations. No copy or new
 operational allocation is performed by this call.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -315,16 +320,16 @@ theorem target_checked_call (header : Nat) (source : SourceState World)
   rw [rawEqual, shape]
   rfl
 
-private def scopeAddress : Address := ⟨1, 0, []⟩
-private def handle : Address := ⟨2, 0, []⟩
-private def storage : Address := ⟨3, 0, []⟩
-private def emptyMemory : SourceMemory := ⟨fun _ _ => none, fun _ => none⟩
-private def emptyObservation : NativeExecutionScope.Observation := ⟨⟨⟨[], [], []⟩, 0⟩, []⟩
-private def ownedWorld : World := ⟨[⟨scopeAddress, [⟨handle, emptyObservation⟩]⟩]⟩
-private def observationRecord (length : Word) : SourceValue := .record "Observation"
+def scopeAddress : Address := ⟨1, 0, []⟩
+def handle : Address := ⟨2, 0, []⟩
+def storage : Address := ⟨3, 0, []⟩
+def emptyMemory : SourceMemory := ⟨fun _ _ => none, fun _ => none⟩
+def emptyObservation : NativeExecutionScope.Observation := ⟨⟨⟨[], [], []⟩, 0⟩, []⟩
+def ownedWorld : World := ⟨[⟨scopeAddress, [⟨handle, emptyObservation⟩]⟩]⟩
+def observationRecord (length : Word) : SourceValue := .record "Observation"
   [.reference none, .reference none, .reference none, .reference (some storage),
     .word 0, .word 0, .word 0, .word length]
-private def observationMemory : SourceMemory :=
+def observationMemory : SourceMemory :=
   ⟨fun candidate index => if candidate = 2 ∧ index = 0 then
       some (observationRecord 0) else none, fun _ => none⟩
 

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateContexts
-import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateEquality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.TelescopeAbstractions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateContexts
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateEquality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.TelescopeAbstractions
 
 /-!
 # Retained guarded realizers over represented source contexts
@@ -11,6 +13,9 @@ HOL membership proof. A represented substitution supplies both source typing
 and target guard proofs. Reading a substitution does not supply those proofs.
 Root premises remain a separate ordered prefix of each hypothesis context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -51,7 +56,7 @@ def variableProof {carrier : HOL.Ty Base} (index : HOL.Var Γ carrier) :
   (context.telescope.variableProof index).mono
     (HOL.ProofSyntax.OccurrenceMap.appendLeft (assumptions roots Γ) context.telescope.hypotheses)
 
-private def insertAfter {α : Type u} : (front : List α) → (item : α) → (tail : List α) →
+def insertAfter {α : Type u} : (front : List α) → (item : α) → (tail : List α) →
     HOL.ProofSyntax.OccurrenceMap (front ++ tail) (front ++ item :: tail)
   | [], item, _ => HOL.ProofSyntax.OccurrenceMap.prepend item
   | head :: front, item, tail => (insertAfter front item tail).lift head
@@ -82,7 +87,7 @@ def rootSubstitution {sourceContext : HOL.Ctx Base} (substitution : HOL.Subst Co
       (HOL.ProofSyntax.OccurrenceMap.appendRight _ context.telescope.hypotheses))
   simp [assumptions, List.get_eq_getElem, target, HOL.subst_weakenCtx]
 
-private def moveGuard {context : HOL.Ctx Base} (front : List (HOL.Formula Const context))
+def moveGuard {context : HOL.Ctx Base} (front : List (HOL.Formula Const context))
     (guard : HOL.Formula Const context) (tail : List (HOL.Formula Const context)) :
     HOL.ProofSyntax.HypothesisSubstitution (front ++ guard :: tail) (guard :: (front ++ tail)) :=
   HOL.ProofSyntax.HypothesisSubstitution.append front (guard :: tail) (guard :: (front ++ tail))
@@ -303,7 +308,7 @@ def lift (substitution : GuardedSubstitution roots source target raw code)
           HOL.Subst.lift]
         rfl
 
-private theorem subst_cons_weaken {domain result : HOL.Ty Base}
+theorem subst_cons_weaken {domain result : HOL.Ty Base}
     (argument : HOL.Term Const Ξ domain) (substitution : HOL.Subst Const Γ Ξ) (term : HOL.Term Const Γ result) :
     HOL.subst (HOL.Subst.cons argument substitution) (HOL.weaken term) = HOL.subst substitution term := by
   rw [HOL.weaken, HOL.subst_rename]

@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.DecoderShape
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.DecoderShape
+import all Init.Prelude
 
 /-!
 # The transport between types of one shape
@@ -54,6 +57,9 @@ is related to its method (`coe_coherent`) and has its realizers (`coe_real`);
 a transport out of a hereditarily total type is related to the daimon
 (`coe_total_star`), and two of them are related (`coe_total_congr`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

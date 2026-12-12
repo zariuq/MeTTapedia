@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotient
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotient
 
 /-!
 # Material behavioral recipients in parameter slices
@@ -21,6 +23,9 @@ at `u+1`, with its class face in `Type (u+1)` and actual members in
 Finality for all merely covered sources and unrestricted Collection are
 not established by these constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

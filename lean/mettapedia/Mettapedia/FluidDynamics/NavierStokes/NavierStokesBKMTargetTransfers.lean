@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersApplications
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersMillennium
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersUniform
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersApplications
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersMillennium
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersUniform
 
 /-!
 # Transfers from BKM Continuation Targets

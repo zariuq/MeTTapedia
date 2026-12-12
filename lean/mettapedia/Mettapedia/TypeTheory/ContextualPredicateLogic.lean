@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualPredicateAssumptions
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateAssumptions
 
 /-!
 # Logical introduction and elimination from local predicate capabilities
@@ -8,6 +10,8 @@ inclusions. Display quantifiers use the two local adjunctions. Existential
 elimination needs its coverage premise, and introduction uses an independently
 supplied section; no data witness is selected from existential truth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

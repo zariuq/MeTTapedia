@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
 
 /-!
 # Collapsing call-free runtime translations
@@ -13,6 +15,8 @@ answer list. They do not establish native pointer lifetime, effects, or C
 implementation adequacy. In particular, moving a certificate between storage
 owners requires a separate proof that the represented term is unchanged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TranslationValueCertificates
 

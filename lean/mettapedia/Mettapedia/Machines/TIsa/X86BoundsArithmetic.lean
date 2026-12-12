@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86PositiveImmediate
-import Mettapedia.Machines.TIsa.X86SubByteImmediate
-import Mettapedia.Machines.TIsa.MemoryInstructions
+module
+
+public import Mettapedia.Machines.TIsa.X86PositiveImmediate
+public import Mettapedia.Machines.TIsa.X86SubByteImmediate
+public import Mettapedia.Machines.TIsa.MemoryInstructions
 
 /-!
 # Integer bounds behind the native memory-check templates
@@ -11,6 +13,9 @@ unbounded relative-access inequality. Under a nonwrapping capability and an
 in-region pointer, that inequality is the existing source access predicate.
 This is arithmetic correspondence; fetched control flow is proved separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

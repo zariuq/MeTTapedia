@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
-import Mettapedia.TypeTheory.ContextualWitnessCover
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
+public import Mettapedia.TypeTheory.ContextualWitnessCover
 
 /-!
 # Images and inverse images of full contextual power families
@@ -15,6 +17,9 @@ universe. These operations are on the constructed full power families of
 small objects; they do not classify small subobjects of arbitrary large
 objects or establish indexed finality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

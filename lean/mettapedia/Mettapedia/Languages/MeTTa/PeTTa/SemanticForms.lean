@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.DeclarativeSpec
-import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.DeclarativeSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
+
+@[expose] public section
 
 /-!
 # PeTTa Semantic Forms
@@ -22,3 +26,5 @@ abbrev PeTTaCommandDeclarativeSemantics := CoreDecl
 abbrev PeTTaInstructionOperationalSemantics := MeTTaStep
 
 end Mettapedia.Languages.MeTTa.PeTTa
+
+end

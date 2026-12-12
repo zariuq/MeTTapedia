@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ExecutionControl
-import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
+module
+
+public import Mettapedia.Machines.ExecutionControl
+public import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
 
 /-!
 # Written operands and held dispatch values
@@ -12,6 +14,9 @@ substituted image; it does not recover operand demand from that image.
 The head is already a value in this boundary. Computing a dynamic head, native
 ownership and source charging remain obligations of the surrounding machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -124,7 +129,7 @@ theorem ready_continuation (wrapper value : Atom) :
       Option (ContextualCBPV.Code Atom Atom Unit Unit Unit Unit)) =
       some (.invoke value) := rfl
 
-private def separating : ValueOccurrences.Program where
+def separating : ValueOccurrences.Program where
   isCall := fun items => match items with
     | .symbol "keep" :: _ | .symbol "work" :: _ => true
     | _ => false
@@ -133,8 +138,8 @@ private def separating : ValueOccurrences.Program where
     | [.symbol "work"] => [.symbol "executed", .symbol "executed"]
     | _ => []
 
-private def work : Atom := .expression [.symbol "work"]
-private def held : Atom := .expression [.symbol "keep", work]
+def work : Atom := .expression [.symbol "work"]
+def held : Atom := .expression [.symbol "keep", work]
 
 theorem held_result_stays_data :
     reference separating (fun _ => none) (.held held) = [work] := by decide

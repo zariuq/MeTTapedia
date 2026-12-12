@@ -1,6 +1,14 @@
-import Mettapedia.Logic.LP.RigidUnification
+module
+
+public import Mettapedia.Logic.LP.RigidUnification
+public meta import Mettapedia.Logic.LP.RigidUnification
+public import Mettapedia.Logic.LP.Core
+public meta import Mettapedia.Logic.LP.Core
 
 /-! # Joint protection and orientation controls for the finite-term solver -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RigidUnificationControls
 

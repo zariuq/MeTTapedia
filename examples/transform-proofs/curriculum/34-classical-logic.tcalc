@@ -1,0 +1,2 @@
+(prop P)
+(show excluded-middle (or P (not P)) classical)

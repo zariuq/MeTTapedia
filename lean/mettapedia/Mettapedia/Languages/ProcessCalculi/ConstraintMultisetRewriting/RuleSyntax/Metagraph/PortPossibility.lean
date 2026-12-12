@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrincipalPart
-import Mettapedia.Logic.LP.ConjunctiveUnification
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrincipalPart
+public import Mettapedia.Logic.LP.ConjunctiveUnification
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-! # Is a blocked port absent, or might a later solution expose it?
 For a free first-order signature, the only shape obstruction below a
@@ -8,6 +10,8 @@ principal variable is a requested child index unsupported by every
 constructor. Existence is an observation over models, never a choice
 of constructor for the program. An incomplete list of constructors
 can supply positive witnesses but cannot certify a negative answer. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortPossibility
 open Mettapedia.Logic.LP PrincipalPart
 variable {σ : LPSignature}

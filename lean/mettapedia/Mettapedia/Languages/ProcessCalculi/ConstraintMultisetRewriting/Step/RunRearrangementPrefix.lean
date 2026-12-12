@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangement
 
 /-!
 # Extending native run comparisons by a shared execution prefix
@@ -8,6 +10,8 @@ interchange. The induced free-groupoid functor preserves composition,
 identities and inverse comparisons. The prefix executes once on either side;
 it is not replaced by a state-only observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

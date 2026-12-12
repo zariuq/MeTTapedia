@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearFullDriftEnergy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearFullDriftEnergy
 
 /-!
 # Transported Heat-Shear Energy Obstructions for Uniform-Vorticity Continuation
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShe
 This module contains transported and transported-full-drift kinetic-energy
 identities and finite-energy obstructions for heat-shear data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

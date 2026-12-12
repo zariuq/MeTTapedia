@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureSourceInformation
-import Mettapedia.Examples.Compression.FeatureInformationControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureSourceInformation
+public import Mettapedia.Examples.Compression.FeatureInformationControls
 
 /-!
 # Source-conditional feature bounds on actual reference machines
@@ -8,6 +10,8 @@ The positive controls discharge every interpreter and chain-rule premise.
 The negative control shows why missing outputs, whose minimum functional
 defaults to zero, cannot be counted as zero-bit descriptions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

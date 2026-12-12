@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnOwned
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnOwned
 
 /-!
 # Published source packets retain their input alias
@@ -8,6 +10,9 @@ most-general solver result. Inner collection rows are not publications of
 the owning body. Context labels may be equal; each packet keeps its own
 record and source origin.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

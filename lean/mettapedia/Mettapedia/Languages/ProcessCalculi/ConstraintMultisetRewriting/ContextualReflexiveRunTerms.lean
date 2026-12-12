@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRun
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRun
 
 /-!
 # Homogeneous term stores use the actual reflexive worklist result
@@ -7,6 +9,8 @@ Input transport changes only the problem index of the computed update. Its
 variable carrier, declarations, answer and residual are explicit data, so
 the source endpoint construction sees the real original family directly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

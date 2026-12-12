@@ -1,9 +1,11 @@
-import Mettapedia.Logic.Function.EventualStability
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Range
+module
+
+public import Mettapedia.Logic.Function.EventualStability
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Range
 
 /-!
 # The deterministic-tail loop kernel
@@ -34,6 +36,8 @@ engine-implementation property outside this semantics; the kernel licenses the
 transformation's observable equality, and the engine's differential gates
 check the implementation against it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.DeterministicTail
 

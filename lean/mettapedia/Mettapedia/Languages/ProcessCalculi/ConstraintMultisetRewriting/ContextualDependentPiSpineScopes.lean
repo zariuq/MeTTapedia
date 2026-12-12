@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineReindex
 
 /-!
 # Typed Pi spines and the existing rigid-scope interpretation
@@ -8,6 +10,8 @@ outer substitution, opening a homogeneous function equation preserves and
 reflects its meaning. Abstracting an equation at the final result type also
 preserves and reflects its scoped meaning, using the original whole annotation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

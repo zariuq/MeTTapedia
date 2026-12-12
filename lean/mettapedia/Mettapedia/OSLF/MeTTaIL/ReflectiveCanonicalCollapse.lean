@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
 
 /-!
 # Filler-generic collapse elimination for the reflective canonicalizer
@@ -32,6 +34,8 @@ level generalized; quote absorption raises the level, a drop head lowers it,
 parallel wrappers preserve it, and every binder or rigid head refutes the
 collapse hypothesis outright because its canonical root survives.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

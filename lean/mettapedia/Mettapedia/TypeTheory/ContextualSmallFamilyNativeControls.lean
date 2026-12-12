@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeSigma
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerControls
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeSigma
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerControls
+
+import all Mettapedia.TypeTheory.ContextualSmallFamilyNativeSigma
+import all Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Wider native consumers and genuinely future-dependent functions
@@ -56,7 +70,7 @@ theorem wider_consumer_beta (point : parameters.Elements) (consumer : wideConsum
     (argument : cyclicSmall.obj point) :
     (evaluateValue cyclicSmall positionResults point (smallFunctions.app point consumer) argument).val =
       min argument.1.val consumer.2.val :=
-  congrArg Subtype.val (congrArg (fun operation => operation.app ⟨point, argument⟩ consumer)
+  congrArg Subtype.val (congrArg (fun operation => operation.app { obj := point, val := argument } consumer)
     (small_uncurry_curry cyclicSmall positionResults wideMethod))
 
 theorem wider_consumers_not_original_small {I : Type}
@@ -139,3 +153,5 @@ theorem actual_codomain_has_original_small_function_fibres (stage : Nat)
     (to_fromTotal actualWideConsumer (pi cyclicSmall positionResults) actualCodomainFunction)).symm⟩
 
 end Mettapedia.TypeTheory.ContextualSmallFamilyNativeControls
+
+end

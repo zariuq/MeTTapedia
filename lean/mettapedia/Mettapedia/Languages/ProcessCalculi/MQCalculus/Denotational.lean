@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.Backend
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.Backend
 
 /-!
 # MQ-Calculus: Denotational Semantics
@@ -20,6 +22,8 @@ Following Stay & Meredith (2026), Section 6.3.
 The denotation is backend-parametric via `MQSemanticsBackend`.
 `denote` is the default instantiation with `statevectorBackend`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 

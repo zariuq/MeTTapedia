@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86TypedArithmetic
-import Mettapedia.Machines.TIsa.JsonImport
-import Mettapedia.Tools.KernelListChecks
+module
+
+public import Mettapedia.Machines.TIsa.X86TypedArithmetic
+public import Mettapedia.Machines.TIsa.JsonImport
+public import Mettapedia.Tools.KernelListChecks
 
 /-!
 # Actual t-ISA ADD/SUB output across the admitted finite operand domain
@@ -10,6 +12,9 @@ all three supported tags and every non-frame destination/source tuple. The
 captured output is checked against the independently proved native templates.
 This is finite byte conformance, not whole C compiler or host correctness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -113,7 +118,7 @@ theorem emitted_body (kind : Fin 3) (op : Fin 2) (destination left right : Fin 1
   have same : instruction = build kind op destination left right unlocked := Option.some.inj decoded.symm
   exact ⟨sample,member,inputs,same ▸ body⟩
 
-private def first : NativeImage.TemplateSample :=
+def first : NativeImage.TemplateSample :=
   ⟨[0,0,1,0,0],[0x48,0x89,0xfe,0x48,0x01,0xfe],[⟨0,6,"BIN"⟩],0⟩
 
 theorem first_sample_exact : captured.2.head? = some first := by kernel_reflexivity

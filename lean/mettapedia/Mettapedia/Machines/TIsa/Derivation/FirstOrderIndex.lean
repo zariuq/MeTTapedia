@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
-import Mettapedia.Machines.TIsa.Derivation.OccurrenceIndex
-import Mettapedia.Machines.TIsa.Derivation.IndexedMachine
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
+public import Mettapedia.Machines.TIsa.Derivation.OccurrenceIndex
+public import Mettapedia.Machines.TIsa.Derivation.IndexedMachine
 
 /-!
 # A head and argument index for the first-order matcher
@@ -11,6 +13,9 @@ matcher is needed: both tests are justified by the substitution
 which realizes an accepted match. Collisions in a key encoding can
 invite extra comparisons but cannot erase a match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,7 +125,7 @@ def indexKeys {H A : Type*} (encodeHead : Head σ → H) (encodeArgument : Groun
 
 section Examples
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   constants := ℕ
   vars := ℕ
   relationSymbols := Empty
@@ -132,26 +137,26 @@ private instance : DecidableEq signature.vars := inferInstanceAs (DecidableEq �
 private instance : DecidableEq signature.constants := inferInstanceAs (DecidableEq ℕ)
 private instance : DecidableEq signature.functionSymbols := inferInstanceAs (DecidableEq Bool)
 
-private def pairV (f : Bool) (a b : ℕ) : GroundTerm signature :=
+def pairV (f : Bool) (a b : ℕ) : GroundTerm signature :=
   .app f (fun i => .const (if i.val = 0 then a else b))
 
-private def pairP (f : Bool) (a b : Term signature) : Term signature :=
+def pairP (f : Bool) (a b : Term signature) : Term signature :=
   .app f (fun i => if i.val = 0 then a else b)
 
-private def shared : Term signature := pairP true (.var 0) (.var 1)
+def shared : Term signature := pairP true (.var 0) (.var 1)
 
-private def encode : Head signature → ℕ
+def encode : Head signature → ℕ
   | .inl c => c + 2
   | .inr f => if f then 0 else 1
 
-private def keys : IndexKeys (matcher (σ := signature)) ℕ ℕ :=
+def keys : IndexKeys (matcher (σ := signature)) ℕ ℕ :=
   indexKeys encode (encode ∘ valueHead)
 
-private def store : Store (GroundTerm signature) :=
+def store : Store (GroundTerm signature) :=
   ⟨[(0, pairV false 41 0), (1, pairV true 41 8), (2, pairV true 84 8),
     (3, pairV true 41 8)], 4⟩
 
-private def rule : Rule (Term signature) :=
+def rule : Rule (Term signature) :=
   ⟨PUnit.unit, ⟨[], [pairP false (.var 0) (.const 0), shared], [], [], [.var 1]⟩, []⟩
 
 /-- The head bucket contains three edges; after learning the source,
@@ -175,9 +180,9 @@ theorem indexed_rule_publishes_the_same_first_answer :
   apply (indexed_machine_run_iff _ _ _ _ _ _).mpr
   decide +kernel
 
-private def someBindings : Bindings signature := [(0, .const 41)]
+def someBindings : Bindings signature := [(0, .const 41)]
 
-private def collapsed : List (ℕ × GroundTerm signature) :=
+def collapsed : List (ℕ × GroundTerm signature) :=
   (OccurrenceIndex.query keys (OccurrenceIndex.build keys 2 store) someBindings shared).take 1
 
 /-- Keeping just one occurrence per equal payload is not even an

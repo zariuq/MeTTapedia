@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Frozen random-projection prototype ledgers
@@ -29,6 +31,8 @@ The development does not prove the utility of random features, linear
 separability, statistical generalization, classifier accuracy, or any
 source-reported empirical comparison.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

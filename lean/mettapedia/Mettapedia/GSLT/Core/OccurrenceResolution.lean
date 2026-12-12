@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ObservableControl
-import Mettapedia.GSLT.Core.ProofRelevantTranslationCategory
+module
+
+public import Mettapedia.GSLT.Core.ObservableControl
+public import Mettapedia.GSLT.Core.ProofRelevantTranslationCategory
 
 /-! # History policies over the occurrences of a GSLT
 
@@ -8,6 +10,8 @@ endpoints. Its permitted steps imply the ordinary OSLF future diamond.
 Policy transport uses the map on evidence. Uniform deterministic selection
 already fails on the two-occurrence exchange automorphism.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.OccurrenceResolution
 
@@ -98,11 +102,11 @@ theorem no_exchange_invariant_choice :
 namespace Controls
 open OccurrenceControls
 
-private abbrev Start : Vertex parallelEvents := false
+abbrev Start : Vertex parallelEvents := false
 private abbrev EventProposal := Proposal Start
-private def byLabel : Interface Start Bool := ⟨fun d => d.event.val, fun _ => False⟩
-private def byTarget : Interface Start Bool := ⟨fun d => d.target, fun _ => False⟩
-private def selected : PrefixProperty Start :=
+def byLabel : Interface Start Bool := ⟨fun d => d.event.val, fun _ => False⟩
+def byTarget : Interface Start Bool := ⟨fun d => d.target, fun _ => False⟩
+def selected : PrefixProperty Start :=
   fun h => (byLabel.policy (· = true)).Live h
 private def choice (b : Bool) : EventProposal :=
   ⟨.nil, show parallelEvents.steps.Evidence false true from ⟨b,rfl,rfl⟩⟩

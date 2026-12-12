@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalPresheaf
-import Mathlib.CategoryTheory.Adjunction.Whiskering
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalPresheaf
+public import Mathlib.CategoryTheory.Adjunction.Whiskering
 
 /-!
 # Coherent interpretation of context-indexed authored firing trees
@@ -9,6 +11,9 @@ Consequently an interpretation of the full diagram of free operational
 models is equivalent to a natural interpretation of its binding-equation
 base, not merely to unrelated maps at each context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

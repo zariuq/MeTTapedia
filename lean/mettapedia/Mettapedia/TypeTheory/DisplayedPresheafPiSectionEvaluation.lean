@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DisplayedPresheafPi
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafPi
 
 /-!
 # Whole function sections and indexed evaluation
@@ -8,6 +10,9 @@ the chosen right-Kan evaluation after regrouping total elements. This joins
 the complete section operations to the same evaluator used on function
 fibres; no equality of separately selected adjunctions is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -3,12 +3,21 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.Stieltjes
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Probability.CDF
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.Topology.Instances.Real.Lemmas
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.Measure.Stieltjes
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.CDF
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # Billingsley Chapter 2, Section 14: Distribution Functions
@@ -34,6 +43,8 @@ right-continuous nondecreasing functions `F : ℝ → ℝ` with `lim_{-∞} F = 
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 14][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -213,7 +224,7 @@ theorem exponentialCdf_lack_of_memory (a x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y
   have hxy : ¬ (x + y < 0) := not_lt.mpr (add_nonneg hx hy)
   have hx' : ¬ (x < 0) := not_lt.mpr hx
   have hy' : ¬ (y < 0) := not_lt.mpr hy
-  simp only [exponentialCdf, hxy, hx', hy', if_false]
+  simp only [exponentialCdf, hxy, hx', hy', ite_false]
   rw [show (1 : ℝ) - (1 - Real.exp (-(a * (x + y)))) = Real.exp (-(a * (x + y))) from by ring,
       show (1 : ℝ) - (1 - Real.exp (-(a * x))) = Real.exp (-(a * x)) from by ring,
       show (1 : ℝ) - (1 - Real.exp (-(a * y))) = Real.exp (-(a * y)) from by ring,

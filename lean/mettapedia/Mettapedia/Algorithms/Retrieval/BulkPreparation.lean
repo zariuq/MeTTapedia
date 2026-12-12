@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Finset.Union
-import Mettapedia.Algorithms.Retrieval.OrderedGroupedFold
-import Mettapedia.Algorithms.Collections.AtomicIngress
+module
+
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Finset.Union
+public import Mettapedia.Algorithms.Retrieval.OrderedGroupedFold
+public import Mettapedia.Algorithms.Collections.AtomicIngress
 
 /-!
 Bulk ordered totals from a shared sorted key traversal. Each row observes
@@ -9,6 +11,8 @@ exactly the sorted subsequence of its own keys. The update is arbitrary;
 no associativity, commutativity or floating-point reassociation is assumed.
 This is a schedule law, not a verification of native storage or publication.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Retrieval.BulkPreparation
 

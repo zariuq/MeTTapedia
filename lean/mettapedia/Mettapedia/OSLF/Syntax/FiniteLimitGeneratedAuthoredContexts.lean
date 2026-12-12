@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
-import Mettapedia.OSLF.Syntax.RhoEquationContextRepresentability
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
+public import Mettapedia.OSLF.Syntax.RhoEquationContextRepresentability
 
 /-!
 # Raw and authored-equation contexts in the same finite-limit construction
@@ -12,6 +14,9 @@ finitely complete category, without identifying that object with a raw-context
 representable.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.RhoEquationContextRepresentability
@@ -22,12 +27,12 @@ open Mettapedia.OSLF.Binding.RhoSchema
 open Mettapedia.OSLF.Binding.ContextualEquationClassEvents
 open Mettapedia.OSLF.FiniteLimitYoneda
 
-private noncomputable abbrev sourceClone :=
+noncomputable abbrev sourceClone :=
   (BindingEquationQuotientModel.algebra rhoSourceE).substitution.toClone
 
-private noncomputable abbrev sourceContexts := ContextObject sourceClone
+noncomputable abbrev sourceContexts := ContextObject sourceClone
 
-private noncomputable def nameContext : sourceContexts :=
+noncomputable def nameContext : sourceContexts :=
   ContextObject.ofList sourceClone [Srt.nm]
 
 /-- The name-state object of the complete authored rho equation quotient is

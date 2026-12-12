@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompilePremiseClaim
-import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceStepClaim
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompilePremiseClaim
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceStepClaim
 
 /-!
 # Exact guarded activation through generated premise claims
@@ -15,6 +18,9 @@ used by the selected relation-query row.  Under that certificate, an exact
 occurrence activation is equivalent to a source match plus the complete
 ordered row of independently meaningful generated claims.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -238,30 +244,30 @@ namespace Canary
 
 /-- The first selected slot is the star endpoint of the authored finish
 transition. -/
-private abbrev finishStar : Occurrence :=
+abbrev finishStar : Occurrence :=
   ⟨0, by
     change 0 < selectedOccurrences.length
     rw [selectedOccurrences_count]
     decide⟩
 
-private def finishBefore : Pattern :=
+def finishBefore : Pattern :=
   (typingAt demand finishStar).site.rewrite.left
 
 /-- Use the real source matcher, not a separately transcribed environment. -/
-private def finishBindings : Bindings :=
+def finishBindings : Bindings :=
   (matchPatternForRule language (typingAt demand finishStar).site.rewrite
     finishBefore).head!
 
-private theorem finish_premises_empty :
+theorem finish_premises_empty :
     (typingAt demand finishStar).site.rewrite.premises = [] := by
   decide +kernel
 
-private theorem finishBindings_matches :
+theorem finishBindings_matches :
     finishBindings ∈ matchPatternForRule language
       (typingAt demand finishStar).site.rewrite finishBefore := by
   decide +kernel
 
-private def finishClaim : ClaimActivation finishStar finishBefore :=
+def finishClaim : ClaimActivation finishStar finishBefore :=
   ClaimActivation.ofPremiseFree finish_premises_empty finishBindings_matches
 
 /-- Positive control: a real premise-free source match yields an exact

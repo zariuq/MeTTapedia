@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
+module
+
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
 
 /-!
 # Heyting Completeness Package

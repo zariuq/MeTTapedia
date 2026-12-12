@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalFormation
 
 /-!
 # Native event and parameter projection certificates
@@ -7,6 +9,9 @@ Each projection consumes the original input and its dependent event value.
 Its result is the authored carrier computed from the schema's program, focus
 or scoped parameter slot. All formation trees use the common native rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

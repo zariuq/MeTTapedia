@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.Logic.HOL.Embedding.HenkinDependentFamilyInterpretation
-import Mettapedia.TypeTheory.CwfTarskiUniverse
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Logic.HOL.Embedding.HenkinDependentFamilyInterpretation
+public import Mettapedia.TypeTheory.CwfTarskiUniverse
 
 /-!
 # Small standard HOL models inside a dependent Tarski universe
@@ -20,6 +22,8 @@ equivalent to any constant interpreted HOL type.
 The construction is semantic.  It does not select a HOL proof calculus, a
 dependent syntax, a conversion algorithm, or a language integration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

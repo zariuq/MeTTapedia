@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSequence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSequence
 
 /-!
 # Strict data construction using the existing native list constructor
@@ -7,6 +9,8 @@ The expansion introduces no logical variables, store effects, copy scopes or
 error-catching boundary. It is a reference lowering; its administrative source
 steps remain distinct from a backend's direct data-construction control.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.Languages.MeTTa.SpaceTheory.NativeTyping
-import Mettapedia.GSLT.LanguageDef.CarrierExtension
+module
 
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
+import all Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+import all Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.Languages.MeTTa.SpaceTheory.NativeTyping
+import all Mettapedia.Languages.MeTTa.SpaceTheory.NativeTyping
+public import Mettapedia.GSLT.LanguageDef.CarrierExtension
+import all Mettapedia.GSLT.LanguageDef.CarrierExtension
 /-!
 # The full Atom vocabulary of a presentation
 
@@ -14,6 +19,9 @@ metavariables; a quoted atom (including a written equation's member)
 retains the variable as data. This is the term vocabulary, not a new
 dialect strategy or a declaration of which calls read modulo equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -210,8 +218,8 @@ theorem encoded_step_iff (order : Order) (base : LanguageDef) (atoms : List Atom
 
 section Controls
 
-private def l : Atom := .expression [.var "head", .grounded (.int 3)]
-private def r : Atom := .expression [.var "head"]
+def l : Atom := .expression [.var "head", .grounded (.int 3)]
+def r : Atom := .expression [.var "head"]
 
 theorem variable_head_and_grounded_value_are_presentable :
     ∃ space, present .back GroundData.dataLanguage [(Content.definition l r).syntax] = some space ∧

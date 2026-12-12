@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingValueDeclaration
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingValueDeclaration
 
 /-! # The named-row reader on the generated unary binding-value rule
 
@@ -6,6 +8,9 @@ The administrative wrapper preserves its two operands. Reading its body
 at the inner port records the binder domain, while reading its continuation
 at the outer port records an empty telescope.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueDeclaration
 open Mettapedia.OSLF.MeTTaIL
@@ -85,12 +90,12 @@ theorem checked_binding {l : LanguageDef} (sigs : List LogicRelationDecl)
   have body : bindingAt l (context x k cod (.base kont)) [] [] (side source head x k) ⟨x,.left,[0,0,0],[none]⟩ =
       some ⟨x,[none],[dom],cod⟩ := by
     rw [bindingAt,top]
-    simp [LanguageDef.EquationSortInference.occurrenceAt?,side,getL,lp,getG,gp,param,
+    simp [bindingAtSort,LanguageDef.EquationSortInference.occurrenceAt?,side,getL,lp,getG,gp,param,
       simple,context,reverse,FreeTypeContext.ofList,excluded,bind,Option.bind,pure,guard]
   have tail : bindingAt l (context x k cod (.base kont)) [] [] (side source head x k) ⟨k,.left,[1],[]⟩ =
       some ⟨k,[],[],.base kont⟩ := by
     rw [bindingAt,top]
-    simp [LanguageDef.EquationSortInference.occurrenceAt?,side,getL,lp,simple,
+    simp [bindingAtSort,LanguageDef.EquationSortInference.occurrenceAt?,side,getL,lp,simple,
       context,FreeTypeContext.ofList,excluded,bind,Option.bind,pure,guard]
   have normalized : coreRow l a = r := by
     simp [a,r,coreRow,authored,L,R,row,controlRule,resolved _ _ _ _ left user,resolved _ _ _ _ right user]

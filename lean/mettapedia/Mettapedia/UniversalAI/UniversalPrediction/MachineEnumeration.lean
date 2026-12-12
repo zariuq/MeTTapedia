@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.UniversalPrediction.EnumerationBridge
-import Mettapedia.UniversalAI.UniversalPrediction.BetaPredictor
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovBetaPredictor
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.EnumerationBridge
+public import Mettapedia.UniversalAI.UniversalPrediction.BetaPredictor
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovBetaPredictor
 
 /-!
 # Machine Enumeration Interface
@@ -15,6 +17,8 @@ This file provides a *concrete* enumeration interface that turns the abstract
 This keeps the heavy machine-model theorems out of the critical path while
 making the dependency explicit and local.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
 
 /-!
 # Direct Recursive Typed Ordinary Application
@@ -13,6 +15,9 @@ selects dialect policies, instantiates dependent domains, observes Need cells,
 and retains asynchronous evaluator continuations. The supplied finite leaf
 services and pre-resolved domain list are the boundary of this model.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

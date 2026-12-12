@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.Conditional
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Conditional
 
 /-!
 # Directional algorithmic information
@@ -17,6 +19,8 @@ The canary is deliberately finite and is not presented as a universal machine.
 Its role is to reject an invalid algebraic interchange before any asymptotic
 properties of a universal reference machine are used.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

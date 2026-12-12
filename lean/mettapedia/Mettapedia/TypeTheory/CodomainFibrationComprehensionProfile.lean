@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.FibrationComprehensionProfile
-import Mettapedia.TypeTheory.CodomainClosedComprehension
-import Mettapedia.CategoryTheory.FibrationCodomainAction
+module
+
+public import Mettapedia.TypeTheory.FibrationComprehensionProfile
+public import Mettapedia.TypeTheory.CodomainClosedComprehension
+public import Mettapedia.CategoryTheory.FibrationCodomainAction
 
 /-!
 # The actual closed-comprehension profile of codomain
@@ -11,6 +13,8 @@ composition; its strong comparison is computed from its adjunction unit
 and the same total Cartesian lift. Dependent products use the independently
 constructed right adjunction supplied by a closed codomain model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeCandidateGrades
-import Mettapedia.GSLT.Core.WeightedMuScheduler
-import Mettapedia.GSLT.Core.RouteTrace
-import Mettapedia.GSLT.Logic.GradedSupport
-import Mettapedia.GSLT.Dynamics.SemiringTraversal
-import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeCandidateGrades
+public import Mettapedia.GSLT.Core.WeightedMuScheduler
+public import Mettapedia.GSLT.Core.RouteTrace
+public import Mettapedia.GSLT.Logic.GradedSupport
+public import Mettapedia.GSLT.Dynamics.SemiringTraversal
+public import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
 
 /-!
 # Physical native equation choices and graded interpretations
@@ -18,6 +20,9 @@ This is a semantic grade: zero disables a weighted edge in its support
 interpretation. A zero scheduling priority does not do that; advisory work
 has a separate source-preserving projection in `NativeCandidateGrades`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

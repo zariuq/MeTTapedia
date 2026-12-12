@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
 
 /-!
 # Ordered argument demand
@@ -8,6 +10,9 @@ incoming activation also leaves the data as written, each such argument
 extends the argument packet once. A newly produced failure, in contrast,
 skips the rest of its own branch and preserves the other alternatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

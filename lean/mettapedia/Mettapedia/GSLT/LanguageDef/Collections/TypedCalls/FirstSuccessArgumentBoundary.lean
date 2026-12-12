@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
 
 /-! # Scalar argument stopping at the retained HE boundary -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

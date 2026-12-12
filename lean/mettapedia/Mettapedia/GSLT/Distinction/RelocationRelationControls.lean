@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.RelocationRelation
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.GSLT.Dynamics.CacheCoherence
+module
+
+public import Mettapedia.GSLT.Distinction.RelocationRelation
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.GSLT.Dynamics.CacheCoherence
 
 /-!
 # Controls for relocation as a relation
@@ -28,6 +30,8 @@ import Mettapedia.GSLT.Dynamics.CacheCoherence
 * **Commit retires the source; refusal rolls back** (`commit_retires_source`,
   `refusal_rolls_back`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

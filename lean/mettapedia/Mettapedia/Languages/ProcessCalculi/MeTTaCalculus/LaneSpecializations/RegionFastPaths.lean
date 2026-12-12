@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.LaneSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.LaneSpecialization
 
 /-!
 # Admitting a per-region fast path behind the one transform
@@ -49,6 +51,8 @@ The fast path is not an encoding of the guarded commit in the sense of the basis
 (`Basis.Encodes`): it is independent of commits the guarded add conflicts with. It is admitted for
 the kind's observation, not for the identity of commits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

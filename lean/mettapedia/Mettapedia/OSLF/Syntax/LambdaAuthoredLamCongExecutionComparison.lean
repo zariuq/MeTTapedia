@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaAuthoredBetaExecutionComparison
-import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredBetaExecutionComparison
+public import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
 
 /-!
 # Authored LamCong at arbitrary intrinsic lambda contexts
@@ -8,6 +10,9 @@ The canonical scoped premise runs beneath the enclosing lambda binder. Its
 source and target use separate contextual values in that extended context.
 The executable rule keeps the oracle occurrence as firing evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,9 +29,9 @@ open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.GSLT.Examples.ScopedLamCongExecution
 
-private def termType : TypeExpr := .base "Term"
+def termType : TypeExpr := .base "Term"
 
-private def lamSpec : RuleBindingSpec :=
+def lamSpec : RuleBindingSpec :=
   { dependencies := [("B", [termType]), ("C", [termType])],
     occurrences :=
       [{ «name» := "B", site := .left, path := [0, 0],
@@ -38,12 +43,12 @@ private def lamSpec : RuleBindingSpec :=
        { «name» := "C", site := .premise 0 0 1, path := [],
          arguments := [.bvar 0] }] }
 
-private def initial {Γ : Ctx sig}
+def initial {Γ : Ctx sig}
     (body : Term sig (.term :: Γ) .term) : Assignment :=
   [("B", { dependencies := [termType], ambient := Γ.length,
             body := encodeTerm body })]
 
-private def completed {Γ : Ctx sig}
+def completed {Γ : Ctx sig}
     (body target : Term sig (.term :: Γ) .term) : Assignment :=
   [("C", { dependencies := [termType], ambient := Γ.length,
             body := encodeTerm target }),

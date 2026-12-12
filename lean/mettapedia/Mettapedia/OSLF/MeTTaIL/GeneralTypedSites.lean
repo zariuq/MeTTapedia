@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
 
 /-!
 # Operational permissions and typed occurrence data
@@ -9,6 +11,8 @@ vocabulary used to check formulas, queries or source terms. Occurrence data
 retains the actual zipper, child address, complete local binder context and
 all grammar choices along the typing descent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -79,6 +83,59 @@ inductive TypingFrame where
   | directCollection (kind : CollType)
   | authoredCollection (declaration : Nat)
   deriving DecidableEq, Repr
+
+namespace CollectionCarrier
+
+/-- The declaration at a collection root, or the collection type itself. -/
+def Declares (grammar : List GrammarRule) (kind : CollType) (type : TypeExpr)
+    (frame : TypingFrame) (element : TypeExpr) : Prop :=
+  match frame with
+  | .directCollection actual => actual = kind ∧ type = .collection kind element
+  | .authoredCollection index =>
+      ∃ rule parameter, grammar[index]? = some rule ∧ type = .base rule.category ∧
+        rule.bareParams = [.simple parameter (.collection kind element)]
+  | _ => False
+
+/-- Read the element type of a particular collection carrier. -/
+def elementType? (grammar : List GrammarRule) (kind : CollType) (type : TypeExpr) :
+    TypingFrame → Option TypeExpr
+  | .directCollection actual =>
+      match type with
+      | .collection typed element => if actual = kind ∧ typed = kind then some element else none
+      | _ => none
+  | .authoredCollection index =>
+      grammar[index]?.bind fun rule => bareCollectionElementType? rule kind type
+  | _ => none
+
+theorem elementType?_eq_some_iff {grammar : List GrammarRule} {kind : CollType} {type : TypeExpr}
+    {frame : TypingFrame} {element : TypeExpr} :
+    elementType? grammar kind type frame = some element ↔ Declares grammar kind type frame element := by
+  cases frame with
+  | directCollection actual =>
+      cases type <;> simp [elementType?, Declares, and_assoc]
+  | authoredCollection index =>
+      simp only [elementType?, Declares, Option.bind_eq_some_iff, bareCollectionElementType?_eq_some_iff]
+      aesop
+  | application | lambda | multiLambda => simp [elementType?, Declares]
+
+/-- Enumerate collection carriers by position in the grammar. -/
+def declarations (grammar : List GrammarRule) (kind : CollType) (type : TypeExpr) :
+    List (TypingFrame × TypeExpr) :=
+  ((elementType? grammar kind type (.directCollection kind)).toList.map
+    (TypingFrame.directCollection kind, ·)) ++
+  grammar.zipIdx.filterMap fun (rule, index) =>
+    (bareCollectionElementType? rule kind type).map (.authoredCollection index, ·)
+
+theorem mem_declarations {grammar : List GrammarRule} {kind : CollType} {type : TypeExpr}
+    {frame : TypingFrame} {element : TypeExpr} :
+    (frame, element) ∈ declarations grammar kind type ↔ Declares grammar kind type frame element := by
+  simp only [declarations, List.mem_append, List.mem_map, Option.mem_toList,
+    elementType?_eq_some_iff, List.mem_filterMap, Prod.exists, Option.map_eq_some_iff,
+    Prod.mk.injEq, List.mk_mem_zipIdx_iff_getElem?, bareCollectionElementType?_eq_some_iff]
+  cases frame <;> simp [Declares]
+  aesop
+
+end CollectionCarrier
 
 structure SiteData where
   address : List Nat

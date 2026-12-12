@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesTransportedShearResidualCurlObstruction
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionGlobalOutputObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesTransportedShearResidualCurlObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionGlobalOutputObstruction
 
 /-!
 # Witness-Construction Velocity-Route Obstruction
@@ -21,6 +23,8 @@ As a concrete bottom-up instance, the file specializes the route obstruction to
 transported arbitrary-amplitude shear fields whose scalar amplitude misses the
 heat ODE at a sampled slab point.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

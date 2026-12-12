@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEvaluationEquivalence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEvaluationEquivalence
 
 /-!
 # Passing an executable function through a value-level consumer
@@ -14,6 +16,9 @@ evaluation law also retains faults and requires neither typing nor a trusted
 function answer. No memoization, equal-work law or general contextual
 equivalence is inferred from passing a thunk as a value.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePropertyDecoder
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePropertyDecoder
 
 /-!
 # CruxSynthesisRegressionKpolySupportRulePropertyDecoder
 
 Property-decoder constancy and obstruction regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

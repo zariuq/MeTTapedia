@@ -1,12 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalSchedulePublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleSupply
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalSchedulePublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleSupply
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeControls
 
 /-! # Three fresh-producing jobs and a dependent consumer
 The jobs consume different occurrences of the very same atom. A guard
 observes absence, each job leaves a fresh private name in its product,
 and a fourth firing requires the first job's product. Alternative
 allocators choose private names by schedule position rather than job ID. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleControls
 open Mettapedia.Logic.LP
@@ -27,8 +32,8 @@ def program : Program (Terms (Term sig)) := {job,consumer}
 def opening (n : Nat) : Subst sig := fun x => if x=0 then .var n else .const 987
 
 def choose (i : Nat) : Event sig Nat program :=
-  if i=3 then ⟨consumer,Or.inr rfl,opening 23,⟨[10],[],[13]⟩,[]⟩
-  else ⟨job,Or.inl rfl,opening (20+i),⟨[i],[],[10+i]⟩,[]⟩
+  if i=3 then ⟨consumer,⟨some PUnit.unit,rfl⟩,opening 23,⟨[10],[],[13]⟩,[]⟩
+  else ⟨job,⟨none,rfl⟩,opening (20+i),⟨[i],[],[10+i]⟩,[]⟩
 
 def start : NominalSchedulePublication.World sig Nat :=
   ⟨(),[(.var 40,.var 40)],{0,1,2},fun _ => .const 0⟩
@@ -96,8 +101,8 @@ def countRule : Rule (Terms (Term sig)) := ⟨(),⟨[],[],[],[.count (.const 0) 
 def countProgram : Program (Terms (Term sig)) := {replaceRule,countRule}
 def countStart : NominalSchedulePublication.World sig Nat := ⟨(),[],{0},fun _ => .const 0⟩
 def countEvent : Bool → Event sig Nat countProgram
-  | false => ⟨replaceRule,Or.inl rfl,Subst.id sig,⟨[0],[],[1]⟩,[]⟩
-  | true => ⟨countRule,Or.inr rfl,Subst.id sig,⟨[],[],[]⟩,[]⟩
+  | false => ⟨replaceRule,⟨none,rfl⟩,Subst.id sig,⟨[0],[],[1]⟩,[]⟩
+  | true => ⟨countRule,⟨some PUnit.unit,rfl⟩,Subst.id sig,⟨[],[],[]⟩,[]⟩
 
 /-- When every possible occurrence is already a certain match, a count
 guard needs no further unification to establish its upper bound. -/

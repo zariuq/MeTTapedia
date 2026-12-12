@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
-import Mettapedia.GSLT.Core.Ultrainfinite
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+public import Mettapedia.GSLT.Core.Ultrainfinite
 
 /-!
 # Exact semantic CertificateGSLTs and their interpretations
@@ -20,6 +22,9 @@ This is one honest component of the richer authority category.  It does not
 assert that filtered colimits exist or are created by the underlying CertificateGSLT
 category, and therefore does not yet claim an `Ind` completion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.Semantic
 

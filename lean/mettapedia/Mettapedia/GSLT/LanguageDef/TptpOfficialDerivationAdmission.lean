@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
+import all Init.Data.Repr
 
 /-!
 # Calculus-neutral admission of official TSTP derivations
@@ -21,6 +24,9 @@ assumptions, or formula semantics.  Those obligations belong to separately
 validated calculus services.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
@@ -30,7 +36,7 @@ open Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 open Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrier
 open Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 structure OccurrenceView where

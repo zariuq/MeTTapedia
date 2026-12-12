@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.CanonicalPatternSchema
-import Mettapedia.GSLT.LanguageDef.Gauthier.AlignmentEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.CanonicalPatternSchema
+public import Mettapedia.GSLT.LanguageDef.Gauthier.AlignmentEvidence
 
 /-!
 # Causal source support for role-indexed program patterns
@@ -9,6 +11,9 @@ not the number of matching rows or binding occurrences: it is the finite set
 of causal source roots represented by certified matches.  This module reuses
 the established `MoreGeneral`, lineage-certificate, and source-root semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierPatternSupport
 

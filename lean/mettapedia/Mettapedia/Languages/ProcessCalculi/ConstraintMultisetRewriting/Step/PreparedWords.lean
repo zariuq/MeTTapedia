@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RunModelCorrespondence
+module
+
+public import Mettapedia.Languages.HOLLight.RunModelCorrespondence
 
 /-!
 # Exact domains of complete proposed event words
@@ -8,6 +10,9 @@ preparation and permission at each computed prefix. It characterizes the
 existing finite word-run relation, rather than assuming that a run succeeds.
 The event carrier may contain full indexed candidate and witness packets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

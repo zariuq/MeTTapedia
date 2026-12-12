@@ -1,10 +1,15 @@
-import Mettapedia.Languages.Megalodon.RuleModuleLazyConv
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleLazyConv
+public import Mettapedia.Logic.Derivation
 
 /-! Local licensing for the eight `pf.lazy` rules of MegalodonKernel.module.
 Each premise supplies its checked context and source-form proposition. The
 nonrecursive part of a rule consists of the same typing, lookup, weak-head,
 conversion, shift and instantiation judgments used by the rule module. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.MegalodonLazyLocal
 
 open Mettapedia.Languages.Megalodon.RuleModuleBindings

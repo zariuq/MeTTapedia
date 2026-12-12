@@ -1,5 +1,10 @@
-import Mettapedia.Logic.MarkovTransitionXiExamples
-import Mettapedia.PLN.TruthValues.WMPLNDistributionalTruthFunctions
+module
+
+public import Mettapedia.Logic.MarkovTransitionXiExamples
+public import Mettapedia.PLN.TruthValues.WMPLNDistributionalTruthFunctions
+
+
+@[expose] public section
 
 noncomputable section
 

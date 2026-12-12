@@ -1,10 +1,12 @@
-import Mettapedia.CategoryTheory.ArrowDiagrams
-import Mettapedia.TypeTheory.PresheafDependentAdjunction
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorCategory.Complete
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+module
+
+public import Mettapedia.CategoryTheory.ArrowDiagrams
+public import Mettapedia.TypeTheory.PresheafDependentAdjunction
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorCategory.Complete
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 
 /-!
 # Cosmic structure of the presheaf codomain category
@@ -16,6 +18,9 @@ structure of the complete functor category. The dependent adjunctions remain
 the existing family-derived slice adjunctions; closure of the total category
 does not identify a dependent function with a predicate of inhabitation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

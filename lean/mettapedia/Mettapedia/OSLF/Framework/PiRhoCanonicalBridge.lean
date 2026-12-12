@@ -1,14 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Main
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
-import Mettapedia.OSLF.Framework.LanguageMorphism
-import Mettapedia.OSLF.Formula
-import Mettapedia.Logic.ModalMuCalculus
-import Mettapedia.OSLF.Bridges.Foundation.Kripke
-import Mettapedia.OSLF.Framework.ImageFinite
-import Mettapedia.OSLF.Framework.KSUnificationSketch
-import Mettapedia.OSLF.Framework.DistinctionGraph
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Main
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+public import Mettapedia.OSLF.Framework.LanguageMorphism
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.Logic.ModalMuCalculus
+public import Mettapedia.OSLF.Bridges.Foundation.Kripke
+public import Mettapedia.OSLF.Framework.ImageFinite
+public import Mettapedia.OSLF.Framework.KSUnificationSketch
+public import Mettapedia.OSLF.Framework.DistinctionGraph
 
 /-!
 # π→ρ Canonical Package Bridge (Pre-OSLF)
@@ -16,6 +18,9 @@ import Mettapedia.OSLF.Framework.DistinctionGraph
 This module consumes the canonical pre-OSLF π→ρ correspondence package from
 `PiCalculus/Main.lean` and exposes an OSLF-morphism-facing endpoint shape.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
 

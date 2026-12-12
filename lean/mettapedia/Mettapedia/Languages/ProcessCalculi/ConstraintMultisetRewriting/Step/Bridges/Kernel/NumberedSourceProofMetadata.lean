@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceMetadata
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceProofs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceMetadata
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceProofs
 
 /-!
 # Checked source conclusions through actual proof reception
@@ -8,6 +10,8 @@ The parsing equation earns the source-check law, and the receiving equation
 identifies the actual metadata update. A prepared receipt alone is not used
 as evidence about the input's source conclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Validity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Validity
 
 /-!
 # Instantiating declared constants by closed terms
@@ -24,6 +26,8 @@ of types instantiate (`CCtxFormed.instConsts`, `CTypeEq.instConsts`).
 every derivable statement over a constant-free context mentions no constant
 (`CDerivable.constFree`); so does every formed context (`CCtxFormed.constFree`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

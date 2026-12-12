@@ -35,11 +35,16 @@ NTT: behavioral type theory of SUMO
 Layer 1: strata 0-1 (~34 classes, ~35 direct edges).
 -/
 
-import Mettapedia.Languages.GF.SUMO.SumoAbstract
-import Mettapedia.Languages.GF.SUMO.SumoOSLFBridge
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.Languages.GF.SUMO.SumoAbstract
+public import Mettapedia.Languages.GF.SUMO.SumoOSLFBridge
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Formula
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SUMO.SumoNTT
 

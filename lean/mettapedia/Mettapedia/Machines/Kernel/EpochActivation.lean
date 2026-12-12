@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Kernel.EpochHandover
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Kernel.EpochHandover
+public import Mathlib.Tactic
 
 /-!
 # Keyed successor activation
@@ -8,6 +10,8 @@ Activation publishes a finite set of previously absent successor bindings,
 marks exactly one dormant incarnation active, and admits its task once. The
 predecessor must already be retired under the same nonzero key.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

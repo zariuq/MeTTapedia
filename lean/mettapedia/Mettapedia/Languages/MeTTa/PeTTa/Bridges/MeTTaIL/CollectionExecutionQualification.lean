@@ -1,53 +1,55 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationAdvance
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationChildrenControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedTransitionControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorScanControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchemaOccurrence
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.CollectionOccurrence
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceSearchExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceDiscoveryExecution
-import Mettapedia.GSLT.LanguageDef.CollectionOccurrenceRootComparisonControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceMachineExecution
-import Mettapedia.GSLT.LanguageDef.CollectionNestedBatchControls
-import Mettapedia.GSLT.LanguageDef.CollectionOccurrenceMachineControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceBatchExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution
-import Mettapedia.OSLF.MeTTaIL.LawNormalRepresentationControls
-import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionHandoffExecution
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentationControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentationRenaming
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceHandoff
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionStateExecution
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionControls
-import Mettapedia.OSLF.MeTTaIL.CollectionContextCoverage
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
-import Mettapedia.OSLF.MeTTaIL.CollectionContextVariantsControls
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingNormalization
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionMatcherBackendExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContinuationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.CollectionSearch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.CollectionPostMatch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RootCollection
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionRootCoverageExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionRoot
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionOccurrence
-import Mettapedia.GSLT.LanguageDef.CollectionOccurrenceAdmissionControls
-import Mettapedia.GSLT.LanguageDef.CollectionInputGuardControls
-import Mettapedia.OSLF.MeTTaIL.CollectionInputFiring
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTransportControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SearchGraph
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionCodec
-import Mettapedia.GSLT.LanguageDef.CollectionConsumerControls
-import Mettapedia.OSLF.MeTTaIL.CollectionCompilerContracts
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
-import Mettapedia.OSLF.MeTTaIL.CollectionPlanMachineControls
-import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearchStable
-import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedReceiptControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationAdvance
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationChildrenControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedTransitionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorScanControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchemaOccurrence
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.CollectionOccurrence
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceSearchExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceDiscoveryExecution
+public import Mettapedia.GSLT.LanguageDef.CollectionOccurrenceRootComparisonControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceMachineExecution
+public import Mettapedia.GSLT.LanguageDef.CollectionNestedBatchControls
+public import Mettapedia.GSLT.LanguageDef.CollectionOccurrenceMachineControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceBatchExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution
+public import Mettapedia.OSLF.MeTTaIL.LawNormalRepresentationControls
+public import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionHandoffExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentationControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentationRenaming
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceHandoff
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionStateExecution
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionControls
+public import Mettapedia.OSLF.MeTTaIL.CollectionContextCoverage
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
+public import Mettapedia.OSLF.MeTTaIL.CollectionContextVariantsControls
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingNormalization
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionMatcherBackendExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContinuationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.CollectionSearch
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.CollectionPostMatch
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RootCollection
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionRootCoverageExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionRoot
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionOccurrence
+public import Mettapedia.GSLT.LanguageDef.CollectionOccurrenceAdmissionControls
+public import Mettapedia.GSLT.LanguageDef.CollectionInputGuardControls
+public import Mettapedia.OSLF.MeTTaIL.CollectionInputFiring
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTransportControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SearchGraph
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionCodec
+public import Mettapedia.GSLT.LanguageDef.CollectionConsumerControls
+public import Mettapedia.OSLF.MeTTaIL.CollectionCompilerContracts
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
+public import Mettapedia.OSLF.MeTTaIL.CollectionPlanMachineControls
+public import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearchStable
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedReceiptControls
 
 /-!
 # Qualified collection execution surface
@@ -69,6 +71,8 @@ and settled outgoing successor coverage. Richer equations and premise transport
 require additional profiles; logical derivation identity and aggregation remain
 separate observation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -92,14 +96,16 @@ def logicalKeyTerm {Choice : Type} (choiceTerm : Choice → Term) (key : Logical
     encodeList (encodeOption contextualValueTerm) [key.first,key.intermediate,key.last],
     RetainedMatchingWire.eventsTerm choiceTerm key.childHistory]
 
-private def keyNatural? : Term → Option Nat
+protected def keyNatural? : Term → Option Nat
   | .natural value => some value
   | _ => none
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionExecutionQualification.GraphObservation (keyNatural?)
 
-private def optionalValue? : Term → Option (Option RuleBinding.ContextualValue)
+protected def optionalValue? : Term → Option (Option RuleBinding.ContextualValue)
   | .symbol "None" => some none
   | .application "Some" [value] => some <$> InferenceCettaWire.AuthoredRule.decodeContextualValue? value
   | _ => none
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionExecutionQualification.GraphObservation (optionalValue?)
 
 private theorem optionalValue?_encodeOption (value : Option RuleBinding.ContextualValue) :
     optionalValue? (encodeOption contextualValueTerm value) = some value := by

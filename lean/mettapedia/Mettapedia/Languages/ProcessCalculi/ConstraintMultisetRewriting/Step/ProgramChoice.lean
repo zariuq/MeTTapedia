@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramReflection
 
 /-!
 # Shared versus independent choice
@@ -22,6 +24,9 @@ evaluates the closure's body again, so each use is a separate choice firing.
 The two uses are observed in the final closure's scope: `lam (var 0)` returns a closure capturing the
 scope in which both uses were bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

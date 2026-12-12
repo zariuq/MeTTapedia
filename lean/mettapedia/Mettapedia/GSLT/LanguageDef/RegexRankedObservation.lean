@@ -1,4 +1,22 @@
-import Mettapedia.GSLT.LanguageDef.RegexObservationTrace
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexObservationTrace
+import all Mettapedia.GSLT.LanguageDef.RegexObservationTrace
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+
+@[expose] public section
 
 /-!
 # Earned structural admission for nested observations
@@ -11,6 +29,7 @@ each observation body starts strictly below it. The intrinsic-call kernel in
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.GSLT.LanguageDef.RegexRankedObservation
 
@@ -134,7 +153,7 @@ theorem caller_fence_cannot_truncate_reachable_code {states groups length : Nat}
   change program.rank last.pc ≤ program.rank first.pc at bounded
   omega
 
-private def evaluateAtRank {states groups length : Nat}
+def evaluateAtRank {states groups length : Nat}
     (interpretation : Interpretation) (input : Fin length → Nat)
     (program : RankedProgram states groups) (rank : Nat) : Evaluator states groups length :=
   fun direction eligible first =>
@@ -178,16 +197,16 @@ theorem recursive_call_is_admitted {states groups length : Nat}
 
 namespace Controls
 
-private def interpretation : Interpretation := ⟨id⟩
-private def emptyInput : Fin 0 → Nat := Fin.elim0
+def interpretation : Interpretation := ⟨id⟩
+def emptyInput : Fin 0 → Nat := Fin.elim0
 
-private def accepts : RankedProgram 1 0 where
+def accepts : RankedProgram 1 0 where
   instruction := fun _ => .accept
   rank := fun _ => 0
   ordinary := by intro pc next edge; simp [ordinaryTargets] at edge
   body := by intro pc kind entry next equation; cases equation
 
-private def jumps : RankedProgram 2 0 where
+def jumps : RankedProgram 2 0 where
   instruction := fun pc => if pc.val = 0 then .jump 1 else .accept
   rank := fun _ => 0
   ordinary := by intros; exact le_refl _
@@ -195,7 +214,7 @@ private def jumps : RankedProgram 2 0 where
     intro pc kind entry next equation
     split at equation <;> cases equation
 
-private def rejects : RankedProgram 1 0 where
+def rejects : RankedProgram 1 0 where
   instruction := fun _ => .dead
   rank := fun _ => 0
   ordinary := by intro pc next edge; simp [ordinaryTargets] at edge
@@ -235,3 +254,5 @@ theorem rank_zero_does_not_invent_acceptance :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexRankedObservation
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Flatten
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Flatten
 
 /-!
 # Occurrence-preserving monotonicity of scoped matching
@@ -10,6 +12,9 @@ exactly. Consequently the answer list is a sublist of the enlarged matcher
 result: both order and multiplicity are preserved. Dependency contexts,
 ambient contexts, occurrence recovery and source-index choices remain fixed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

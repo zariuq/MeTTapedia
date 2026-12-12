@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionGlobalOutputObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionGlobalOutputObstruction
 
 /-!
 # Navier-Stokes Witness-Construction Global-Output Obstruction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionGlob
 Small theorem-level checks for lifting finite-time witness obstructions to the
 exact whole-space output surface for a fixed velocity/pressure pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

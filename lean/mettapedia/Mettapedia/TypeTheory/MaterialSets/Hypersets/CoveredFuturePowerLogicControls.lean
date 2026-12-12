@@ -1,5 +1,18 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerLogic
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerLogic
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerLogic
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Constructive logic on a genuinely growing covered argument family
@@ -40,8 +53,7 @@ def nextArrow (argument : Arguments raised (world 0)) :
   (homOfLE (Nat.le_succ (stageIndex argument.1.1))).op.op
 
 def nextArgument (argument : Arguments raised (world 0)) : Arguments raised (world 0) :=
-  ⟨⟨world (stageIndex argument.1.1 + 1), argument.1.2 ≫ nextArrow argument⟩,
-    raised.map (nextArrow argument) argument.2⟩
+  { obj := ⟨world (stageIndex argument.1.1 + 1), argument.1.2 ≫ nextArrow argument⟩, val := raised.map (nextArrow argument) argument.2 }
 
 def nextMove (argument : Arguments raised (world 0)) : argument ⟶ nextArgument argument :=
   ⟨⟨nextArrow argument, rfl⟩, rfl⟩
@@ -88,3 +100,5 @@ theorem original_covers_retained :
   ⟨laterTruth.property, (negation laterTruth).property, (negation (negation laterTruth)).property⟩
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerLogicControls
+
+end

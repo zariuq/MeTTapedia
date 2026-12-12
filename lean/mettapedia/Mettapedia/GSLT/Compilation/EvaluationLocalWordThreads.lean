@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordPublication
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPublication
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteCoverage
 
 /-! # One control predecessor through a shared Transform set store
 
@@ -9,6 +11,9 @@ at that same round. The converse reconstructs the fact in the simultaneous
 store. Histories here distinguish entire firing commands, including their
 instantiated data. Waiting for an auxiliary answer consumes rounds.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Threads
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

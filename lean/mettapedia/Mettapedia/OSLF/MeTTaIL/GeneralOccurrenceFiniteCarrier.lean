@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationReverseBounds
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationReverseBounds
 
 /-!
 # Whole-language finite carriers for typed occurrence execution
@@ -9,6 +11,9 @@ and provider rows. Every equation representative, including those reached
 against an edge's orientation, belongs to that universe. Raw binder display
 metadata is erased through the earned typed alpha presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

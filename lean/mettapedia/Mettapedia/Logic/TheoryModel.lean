@@ -1,18 +1,20 @@
-import Mettapedia.Logic.TheoryModel.Basic
-import Mettapedia.Logic.TheoryModel.Consistency
-import Mettapedia.Logic.TheoryModel.Weakness
-import Mettapedia.Logic.TheoryModel.Universe
-import Mettapedia.Logic.TheoryModel.Forgetting
-import Mettapedia.Logic.TheoryModel.IdentityProofs
-import Mettapedia.Logic.TheoryModel.IdentityCarve
-import Mettapedia.Logic.TheoryModel.ArrowIdentification
-import Mettapedia.Logic.TheoryModel.ClassifyingBridge
-import Mettapedia.Logic.TheoryModel.WeaknessMeasures
-import Mettapedia.Logic.TheoryModel.InstitutionBridge
-import Mettapedia.Logic.TheoryModel.DegenerateTop
-import Mettapedia.Logic.TheoryModel.WeakestCorrect
-import Mettapedia.Logic.TheoryModel.TwoTruths
-import Mettapedia.Logic.TheoryModel.OpenDeclarations
+module
+
+public import Mettapedia.Logic.TheoryModel.Basic
+public import Mettapedia.Logic.TheoryModel.Consistency
+public import Mettapedia.Logic.TheoryModel.Weakness
+public import Mettapedia.Logic.TheoryModel.Universe
+public import Mettapedia.Logic.TheoryModel.Forgetting
+public import Mettapedia.Logic.TheoryModel.IdentityProofs
+public import Mettapedia.Logic.TheoryModel.IdentityCarve
+public import Mettapedia.Logic.TheoryModel.ArrowIdentification
+public import Mettapedia.Logic.TheoryModel.ClassifyingBridge
+public import Mettapedia.Logic.TheoryModel.WeaknessMeasures
+public import Mettapedia.Logic.TheoryModel.InstitutionBridge
+public import Mettapedia.Logic.TheoryModel.DegenerateTop
+public import Mettapedia.Logic.TheoryModel.WeakestCorrect
+public import Mettapedia.Logic.TheoryModel.TwoTruths
+public import Mettapedia.Logic.TheoryModel.OpenDeclarations
 
 /-!
 # Theories and models
@@ -69,3 +71,5 @@ import Mettapedia.Logic.TheoryModel.OpenDeclarations
   makes the membership of other names refutable; HOL's universe and pointed universes
   host the empty declarations unfaithfully or not at all.
 -/
+
+@[expose] public section

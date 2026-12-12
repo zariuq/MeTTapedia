@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAppend
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAppend
 
 /-!
 # Prefix ownership in a backtracking equation arena
@@ -8,6 +10,9 @@ they return. The parent owns its previous prefix, not
 every cell in the arena's capacity. Returning to that
 prefix does not read, copy, or clear any suffix record.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -152,9 +157,9 @@ theorem rewind {older newer : Arena} {native : Native} (longer : Extends older n
 
 namespace Examples
 
-private def first : Arena := #[⟨0, 1, 1⟩]
-private def left : Arena := first.push ⟨1, 2, 3⟩
-private def right : Arena := first.push ⟨1, 2, 4⟩
+def first : Arena := #[⟨0, 1, 1⟩]
+def left : Arena := first.push ⟨1, 2, 3⟩
+def right : Arena := first.push ⟨1, 2, 4⟩
 
 theorem siblings_share_the_parent_prefix : Extends first left ∧ Extends first right :=
   ⟨Extends.push _ _, Extends.push _ _⟩

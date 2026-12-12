@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.NativeLocalTypeFormers
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTypeFormers
 
 /-!
 # Term operations for native local dependent formers
@@ -9,6 +11,9 @@ evaluation body. Sum terms are transported across the earned decoding
 equality, retaining both supplied components. Beta and eta compare the
 actual terms of the local-presentation CwF.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.OrderedSpaceReads
+module
+
+public import Mettapedia.Languages.MeTTa.HE.OrderedSpaceReads
 
 /-!
 # Reading type assignments through the HE space query
@@ -9,6 +11,9 @@ result variable; they do not merge with an evaluator's caller frame.
 An assignment read drops the unchanged result variable and literal
 undefined type. A supertype read keeps both as offered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

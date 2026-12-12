@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeQuerySubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeQuerySubstitution
 
 /-!
 # Reindexing complete ordered operational histories
@@ -7,6 +9,9 @@ Every query origin, child declaration, matcher trace and quantified list index
 is retained. Child contexts retain their local binder prefix; substitution
 acts beneath that prefix on their actual programs and contextual captures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4EveryClosure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Gap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4EveryClosure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Gap
 
 /-!
 # Controls for the every-rule family
@@ -11,6 +13,9 @@ dead binders one level each (`twoDead_every_committed`), commits on R119's inter
 (`annotated_every_committed`), and refutes R119's unsolvable diagonal store (`annotatedDiagonal_every_refuted`). A dead
 binder under a live binder is not read (`ContextualDependentAcceptance4.middle_gap`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

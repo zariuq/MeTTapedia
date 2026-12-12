@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
 
 /-!
 # Reflective interpretation as a coGSLT-authored extension
@@ -11,6 +13,9 @@ definition.  This module packages them as a separately validated fibre and
 provides a compatibility-shaped total record for semantic developments that
 need to carry a language and its reflection profile together.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ReflectionExtension
 
@@ -80,7 +85,7 @@ def reflectionAuthoringGSLT :
 def reflectionDocumentGSLT : GSLT :=
   reflectionAuthoringGSLT.authoring.theory
 
-private def elaborateProfile? (language : LanguageDef)
+def elaborateProfile? (language : LanguageDef)
     (source : DeclarationDocument ReflectionSyntax) :
     Option (AdmittedProfile language) :=
   let profile := profileOfDeclarations source.values
@@ -89,7 +94,7 @@ private def elaborateProfile? (language : LanguageDef)
   else
     none
 
-private def quoteProfile (language : LanguageDef)
+def quoteProfile (language : LanguageDef)
     (profile : AdmittedProfile language) :
     DeclarationDocument ReflectionSyntax :=
   .bundle ((profileDeclarations profile.1).map
@@ -268,7 +273,7 @@ theorem rho_missing_rewrite_rejected :
     { rhoReflectiveRule with rewriteRule := "MissingComm" }
     (by simp [rhoCalc, rhoCommRewrite, rhoParCongRewrite])) ruleClean
 
-private def markedLanguage : LanguageDef :=
+def markedLanguage : LanguageDef :=
   { LanguageDef.empty "marked" with
     types := [TypeDecl.plain "P", TypeDecl.plain "N"]
     terms :=
@@ -281,7 +286,7 @@ private def markedLanguage : LanguageDef :=
       [{ name := "QD", typeContext := [("n", .base "N")], premises := [],
          left := .apply "Q" [.apply "D" [.fvar "n"]], right := .fvar "n" }] }
 
-private def markedPresentation : ReflectivePresentationDecl :=
+def markedPresentation : ReflectivePresentationDecl :=
   { name := "marked-reflection"
     processSort := "P"
     nameSort := "N"
@@ -316,7 +321,7 @@ private theorem markedPresentation_valid :
       markedDropTerm, markedUnitTerm, markedEquation,
       LanguageDef.typeNames, TypeDecl.plain]
 
-private def markedProfile : AdmittedProfile markedLanguage :=
+def markedProfile : AdmittedProfile markedLanguage :=
   ⟨{ presentations := [markedPresentation] }, by
     simp [ReflectionExtension.validate,
       Mettapedia.OSLF.MeTTaIL.Reflection.validate,

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Lean.Recursion.AccessibleRecipe
+module
+
+public import Mettapedia.Languages.Lean.Recursion.AccessibleRecipe
 
 /-!
 # Fuel for a recipe with a general well-founded relation
@@ -7,6 +9,8 @@ A natural rank need only decrease on the calls the recipe actually observes.
 It need not rank every pair in the source relation (for example, a
 lexicographic relation). Locality states exactly that observational condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.ElementaryHolonomy
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.ElementaryHolonomy
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 /-!
 # Coordinate transfer and its rigidity boundary
@@ -14,6 +16,9 @@ nonorthogonal shear sends a symmetric matrix to a nonsymmetric one.  A final
 scalar quadratic germ shows that agreement of value and first derivative at
 one point does not control the Hessian.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.OperationalValuation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.OperationalValuation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptObservation
 
 /-!
 # Cost1 valuations of authenticated operational histories
@@ -16,6 +18,9 @@ two-occurrence truth bit while retaining different spans.  These are concrete
 nonfactorization witnesses: WorkSpan, scalar grade, declared value, and truth
 observation are related only by explicit maps, never by identification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

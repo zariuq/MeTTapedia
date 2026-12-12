@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ElementaryToposCodomainClosedProfile
-import Mettapedia.TypeTheory.CodomainDependentProductReadouts
+module
+
+public import Mettapedia.TypeTheory.ElementaryToposCodomainClosedProfile
+public import Mettapedia.TypeTheory.CodomainDependentProductReadouts
 
 /-!
 # Chosen dependent-product comparisons in elementary topoi
@@ -9,6 +11,8 @@ right adjoints. Beck--Chevalley is the mate of the actual sum comparison
 of a pullback square. The equations retain complete slice bodies and
 evaluations; the square must be Cartesian.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionSeam
-import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
-import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
-import Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheCompilation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionSeam
+public import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
+public import Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheCompilation
 
 /-!
 # Revision-bound typed optimization admission
@@ -22,6 +24,9 @@ plan.  Both branches have the same named semantic observation.
 The first instances reuse existing certified transformations: single-valued
 keyed dispatch, non-escaping scratch reuse, and revision-stable memoization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedOptimizationAdmission
 

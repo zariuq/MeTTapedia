@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.GenerationalSharing
+module
+
+public import Mettapedia.Machines.Cursor.GenerationalSharing
 
 /-!
 # Borrowed native returns and retained residual roots
@@ -16,6 +18,8 @@ validity, allocation failure and source-level fuel need separate checks.
 The traversal account is a tree-occurrence upper bound, not an exact count
 of allocations in a sharing-preserving implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

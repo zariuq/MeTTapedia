@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
 
 /-!
 # PNP residual-side-information anchors: full-package no-success failures
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexa
 These counterexamples strengthen concrete witness failure into statements that
 no classifier on the visible surface can beat chance or strict half accuracy.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionLedgerExchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionLedgerExchange
 
 /-! # Unconditional alpha-modulo transport and fresh-name interchange on the restriction host
 `FreshExchangeControls.capture_breaks_literal_substitute_commutation` proves that
@@ -12,6 +14,9 @@ holds unconditionally — even when capture avoidance triggers. This lifts nomin
 transport and fresh-name interchange of restriction issuances to all free-name-fresh
 allocations (even when an issued name collides with an inner bound name of a process),
 preserving `Sound`, `Related`, `HoldsResidue`, and `potential`. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionAlphaExchange

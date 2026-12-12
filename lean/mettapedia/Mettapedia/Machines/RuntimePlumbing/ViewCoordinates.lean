@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.ReaderResidualIndex
-import Mettapedia.Machines.Cursor.ReaderLoadedSnapshot
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Cursor.ReaderResidualIndex
+public import Mettapedia.Machines.Cursor.ReaderLoadedSnapshot
+public import Mathlib.Tactic
 
 /-!
 # View-qualified coordinates and residual representation changes
@@ -13,6 +15,8 @@ The residual list below is a denotation, not a native cursor representation or
 an instruction to materialize candidates. A relocation is verified only on the
 unconsumed frontier; the executed prefix is never prepended again.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

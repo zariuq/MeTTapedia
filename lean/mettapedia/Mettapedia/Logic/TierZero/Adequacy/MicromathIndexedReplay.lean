@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.MicromathCitedExchange
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MicromathCitedExchange
 
 /-! Read licensed definitions from the proof's declaration suffix. The
 imported symbol frontier may be any machine word, so the omitted prefix of
 opaque symbols is represented by its length. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.MicromathTransport.Indexed
 
 open Mettapedia.Languages.Micromath Mettapedia.Languages.Micromath.ModelExtension
@@ -50,7 +55,7 @@ abbrev presentationFor (resolve : RuleRequest → Option Claim) : Scoped.Theory 
   instanceAt _ w := if decide (resolve w.1 = some w.2) then
     some (w.1.premises.map (fun c => ([],c)), w.2) else none
 
-private def localRun (resolve : RuleRequest → Option Claim) (b : Backend) (facts : List Claim) (r : Receipt) :
+def localRun (resolve : RuleRequest → Option Claim) (b : Backend) (facts : List Claim) (r : Receipt) :
     Option (List (Scoped.Sequent (presentationFor resolve))) :=
   let T := presentationFor resolve
   let judgment := fun c : Claim => (([],c) : Scoped.Sequent T)

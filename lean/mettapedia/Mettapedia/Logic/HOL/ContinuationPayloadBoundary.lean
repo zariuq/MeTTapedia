@@ -1,6 +1,8 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Data.Set.Image
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Data.Set.Image
 
 /-!
 # Full continuation payloads and their represented values
@@ -16,6 +18,8 @@ injectivity from injectivity restricted to an admitted payload image. The
 result is about full function spaces, not arbitrary Henkin domains, and does
 not construct a recursive datatype or its constructor interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-!
 # Explicit canonical-template admission for the selected presentation
@@ -10,6 +12,9 @@ inputs. Accepted templates agree with their display-erased presentation.
 Outside this gate erasing a query or repeated capture can change the literal
 raw semantics; no unrestricted alpha-invariance assertion is made.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

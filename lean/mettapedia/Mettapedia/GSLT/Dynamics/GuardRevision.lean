@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ObserverErasure
-import Mettapedia.GSLT.Dynamics.GuardedWork
-import Mettapedia.GSLT.Core.SearchStreamProductivity
-import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
+module
+
+public import Mettapedia.TypeTheory.ObserverErasure
+public import Mettapedia.GSLT.Dynamics.GuardedWork
+public import Mettapedia.GSLT.Core.SearchStreamProductivity
+public import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
 
 /-!
 # Reusing a hoisted guard across world revisions
@@ -32,6 +34,9 @@ answers serves an observer of the values, but not one asking which candidates
 supported them, and removing duplicate values does not serve an occurrence
 count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

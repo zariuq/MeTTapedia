@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochRequestChecks
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveEpoch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochRequestChecks
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveEpoch
 
 /-! Primitive requests built from source values and a resolved continuation
 are closed, typed inputs to the existing runner in every provider epoch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

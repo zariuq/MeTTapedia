@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveSingleton
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveSingleton
 
 /-!
 # Empty conjunctions and empty physical worlds have different boundaries
@@ -7,6 +9,8 @@ There is exactly one empty candidate tuple. A consistent background admits
 that empty conjunction, so its absence is false. A nonempty conjunction has
 no tuple in an empty world, independently of the solver's fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

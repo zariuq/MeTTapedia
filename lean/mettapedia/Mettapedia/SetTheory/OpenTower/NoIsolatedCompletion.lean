@@ -1,6 +1,8 @@
-import Foundation.FirstOrder.Incompleteness.Dense
-import Mettapedia.Logic.StoneGunkDuality
-import Mettapedia.SetTheory.OpenTower.InternalTower
+module
+
+public import Foundation.FirstOrder.Incompleteness.Dense
+public import Mettapedia.Logic.StoneGunkDuality
+public import Mettapedia.SetTheory.OpenTower.InternalTower
 
 /-!
 # No terminal stage, no isolated completion, no principal perspective
@@ -33,6 +35,8 @@ complete consistent extension: completions exist. It does not prevent a stronger
 from naming one completion, for instance the theory of the standard model. It says that no
 completion is cut out of the others by a single sentence over the theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

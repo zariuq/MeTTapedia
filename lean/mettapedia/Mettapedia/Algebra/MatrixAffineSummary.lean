@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.AffineMonoid
-import Mathlib.Data.Matrix.Block
+module
+
+public import Mettapedia.Algebra.AffineMonoid
+public import Mathlib.Data.Matrix.Block
 
 /-!
 # Affine maps of finite-dimensional state over a semiring
@@ -33,6 +35,8 @@ coefficients. Its algebra is the scalar affine algebra of
 These are laws of exact semiring arithmetic. Cost, numeric representation
 and effects are outside this module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

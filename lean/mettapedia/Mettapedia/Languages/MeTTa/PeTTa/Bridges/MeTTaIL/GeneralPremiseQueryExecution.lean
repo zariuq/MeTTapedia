@@ -1,12 +1,22 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseEnvironmentExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedRuleInstantiationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseEnvironmentExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedRuleInstantiationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
+public import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+meta import Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
+meta import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution
+meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution
+
+@[expose] public section
 
 /-! Native source realization of the finite-provider general-premise query
 frames. Registered native services have their separate execution contract. -/
@@ -31,12 +41,15 @@ private def instantiationSource : Program := RuleExecutionProgram.scopedInstanti
 
 private def matcherSource : Program := RuleExecutionProgram.scopedMatcherProgram
 
-private def querySource : Program := RuleExecutionProgram.premiseQueryProgram
+def querySource : Program := RuleExecutionProgram.premiseQueryProgram
 
 private def extension : Program :=
   ((matcherEraseSource.append instantiationSource).append matcherSource).append querySource
 
-def queryRuntimeProgram : Program := premiseRuntimeProgram.append extension
+def queryRuntimeProgram : Program :=
+  premiseRuntimeProgram.append
+    (((RuleExecutionProgram.matcherEraseProgram.append RuleExecutionProgram.scopedInstantiationProgram).append
+      RuleExecutionProgram.scopedMatcherProgram).append RuleExecutionProgram.premiseQueryProgram)
 
 private def queryRuntimeLiteral : Program := program_literal% queryRuntimeProgram
 
@@ -118,7 +131,7 @@ open Effects (State)
 open SpaceSemantics (Program)
 open Eval
 
-private def baseHeads (head : String) : Bool :=
+def baseHeads (head : String) : Bool :=
   premiseExecutionHeads head && !(["gslt:premise:check-assignment", "gslt:premise:check-row", "gslt:premise:check-values", "gslt:premise:constructor-declarations", "gslt:premise:context-next", "gslt:premise:context-quantified", "gslt:premise:ground-at", "gslt:premise:ground-list-at", "gslt:premise:machine-deliver", "gslt:premise:machine-evaluate", "gslt:premise:machine-expand", "gslt:premise:presentation-named", "gslt:premise:reflective-presentations", "gslt:premise:reflective-rules", "gslt:premise:signature", "gslt:premise:signature-candidates", "gslt:premise:source-type", "gslt:premise:specification", "gslt:premise:substitution-presentation", "gslt:premise:type-context-lookup"].contains head)
 
 private def baseExtension : Program where
@@ -673,7 +686,7 @@ open Eval
 
 attribute [local simp] a v encoded number boundValue patternValue patternsValue ruleValue assignmentValue contextValue queryValue taskValue
 
-private def sourceHeadGroups : List (List String) :=
+def sourceHeadGroups : List (List String) :=
   [([Helper.site.head, Helper.matchingRequest.head, Helper.expand.head, "+", "=="] ++ dataHeads),
     [Helper.matchingEnvironment.head, Helper.matchingStart.head, Helper.matchingTick.head,
       Helper.matchingComplete.head, Helper.matchingAnswer.head, Helper.matchingInput.head],
@@ -1056,7 +1069,7 @@ open Mettapedia.Languages.ProcessCalculi.MORK (Subst applySubst)
 open SpaceSemantics (Program)
 open Eval BridgeKit WireKit
 
-private abbrev v (name : String) : Atom := .var name
+protected abbrev v (name : String) : Atom := .var name
 
 def equation : SpaceSemantics.Equation := queryEquation .expand
 
@@ -1213,61 +1226,61 @@ def taskCases : SpaceSemantics.Cases := sourceCases ((requestCases.head!).2)
 def taskBody (index : Nat) : Atom := ((taskCases[index]?).getD (.symbol "unreachable", .symbol "None")).2
 
 theorem expand_shape : equation.body =
-    caseData (WireKit.apply "gslt:premise:matching-environment" [v "environment"]) environmentCases := by kernel_reflexivity
+    caseData (WireKit.apply "gslt:premise:matching-environment" [Interpreted.v "environment"]) environmentCases := by kernel_reflexivity
 
-theorem environment_case_shape : (environmentCases.head!).2 = caseData (v "request") requestCases := by kernel_reflexivity
+theorem environment_case_shape : (environmentCases.head!).2 = caseData (Interpreted.v "request") requestCases := by kernel_reflexivity
 
-theorem request_case_shape : (requestCases.head!).2 = caseData (v "task") taskCases := by kernel_reflexivity
+theorem request_case_shape : (requestCases.head!).2 = caseData (Interpreted.v "task") taskCases := by kernel_reflexivity
 
 theorem environment_cases_syntax : environmentCases =
-  [(WireKit.apply "PremiseEnvironment" [v "declarations", v "rewrites", v "specifications", WireKit.apply "PremiseProvider" [v "signatures", v "rows"], v "reflection", v "free"], caseData (v "request") requestCases),
-    (v "badEnvironment", .symbol "None")] := by kernel_reflexivity
+  [(WireKit.apply "PremiseEnvironment" [Interpreted.v "declarations", Interpreted.v "rewrites", Interpreted.v "specifications", WireKit.apply "PremiseProvider" [Interpreted.v "signatures", Interpreted.v "rows"], Interpreted.v "reflection", Interpreted.v "free"], caseData (Interpreted.v "request") requestCases),
+    (Interpreted.v "badEnvironment", .symbol "None")] := by kernel_reflexivity
 
 theorem request_cases_syntax : requestCases =
-  [(WireKit.apply "PremiseQueryRequest" [WireKit.apply "PremiseContext" [v "ruleIndex", v "rule", v "spec", v "bound", v "premise", v "quantifiers"], v "relation", v "arguments", v "initial"], caseData (v "task") taskCases),
-    (v "badRequest", .symbol "None")] := by kernel_reflexivity
+  [(WireKit.apply "PremiseQueryRequest" [WireKit.apply "PremiseContext" [Interpreted.v "ruleIndex", Interpreted.v "rule", Interpreted.v "spec", Interpreted.v "bound", Interpreted.v "premise", Interpreted.v "quantifiers"], Interpreted.v "relation", Interpreted.v "arguments", Interpreted.v "initial"], caseData (Interpreted.v "task") taskCases),
+    (Interpreted.v "badRequest", .symbol "None")] := by kernel_reflexivity
 
 theorem task_cases_syntax : taskCases =
   [(.symbol "PremiseQueryStart", taskBody 0),
-    (WireKit.apply "PremiseQueryRows" [v "signature", v "cursor"], taskBody 1),
-    (WireKit.apply "PremiseQueryArguments" [v "rowIndex", v "index", v "assignment", .symbol "LNil", .symbol "LNil", .symbol "LNil", v "origins"], taskBody 2),
-    (WireKit.apply "PremiseQueryArguments" [v "rowIndex", v "index", v "assignment", WireKit.apply "LCons" [v "schema", v "schemas"], WireKit.apply "LCons" [v "value", v "values"], WireKit.apply "LCons" [.symbol "RelationInput", v "modes"], v "origins"], taskBody 3),
-    (WireKit.apply "PremiseQueryArguments" [v "rowIndex", v "index", v "assignment", WireKit.apply "LCons" [v "schema", v "schemas"], WireKit.apply "LCons" [v "value", v "values"], WireKit.apply "LCons" [.symbol "RelationOutput", v "modes"], v "origins"], taskBody 4),
-    (WireKit.apply "PremiseQueryArguments" [v "rowIndex", v "index", v "assignment", v "schemas", v "values", v "modes", v "origins"], taskBody 5),
-    (WireKit.apply "PremiseQueryMatcher" [v "rowIndex", v "argument", v "schemas", v "values", v "modes", v "origins", v "query", v "state", v "cursor"], taskBody 6),
-    (v "badTask", taskBody 7)] := by kernel_reflexivity
+    (WireKit.apply "PremiseQueryRows" [Interpreted.v "signature", Interpreted.v "cursor"], taskBody 1),
+    (WireKit.apply "PremiseQueryArguments" [Interpreted.v "rowIndex", Interpreted.v "index", Interpreted.v "assignment", .symbol "LNil", .symbol "LNil", .symbol "LNil", Interpreted.v "origins"], taskBody 2),
+    (WireKit.apply "PremiseQueryArguments" [Interpreted.v "rowIndex", Interpreted.v "index", Interpreted.v "assignment", WireKit.apply "LCons" [Interpreted.v "schema", Interpreted.v "schemas"], WireKit.apply "LCons" [Interpreted.v "value", Interpreted.v "values"], WireKit.apply "LCons" [.symbol "RelationInput", Interpreted.v "modes"], Interpreted.v "origins"], taskBody 3),
+    (WireKit.apply "PremiseQueryArguments" [Interpreted.v "rowIndex", Interpreted.v "index", Interpreted.v "assignment", WireKit.apply "LCons" [Interpreted.v "schema", Interpreted.v "schemas"], WireKit.apply "LCons" [Interpreted.v "value", Interpreted.v "values"], WireKit.apply "LCons" [.symbol "RelationOutput", Interpreted.v "modes"], Interpreted.v "origins"], taskBody 4),
+    (WireKit.apply "PremiseQueryArguments" [Interpreted.v "rowIndex", Interpreted.v "index", Interpreted.v "assignment", Interpreted.v "schemas", Interpreted.v "values", Interpreted.v "modes", Interpreted.v "origins"], taskBody 5),
+    (WireKit.apply "PremiseQueryMatcher" [Interpreted.v "rowIndex", Interpreted.v "argument", Interpreted.v "schemas", Interpreted.v "values", Interpreted.v "modes", Interpreted.v "origins", Interpreted.v "query", Interpreted.v "state", Interpreted.v "cursor"], taskBody 6),
+    (Interpreted.v "badTask", taskBody 7)] := by kernel_reflexivity
 
 private def emptyData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [.symbol "LNil", .symbol "LNil", .symbol "LNil"]]
 
 private def answerData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [WireKit.apply "LCons" [
-    WireKit.apply "PremiseQueryArguments" [v "rowIndex", v "nextArgument", v "assignment", v "schemas", v "values", v "modes", v "extended"],
-    WireKit.apply "LCons" [WireKit.apply "PremiseQueryMatcher" [v "rowIndex", v "argument", v "schemas", v "values", v "modes", v "origins",
-      v "query", v "state", v "nextCursor"], .symbol "LNil"]], .symbol "LNil", .symbol "LNil"]]
+    WireKit.apply "PremiseQueryArguments" [Interpreted.v "rowIndex", Interpreted.v "nextArgument", Interpreted.v "assignment", Interpreted.v "schemas", Interpreted.v "values", Interpreted.v "modes", Interpreted.v "extended"],
+    WireKit.apply "LCons" [WireKit.apply "PremiseQueryMatcher" [Interpreted.v "rowIndex", Interpreted.v "argument", Interpreted.v "schemas", Interpreted.v "values", Interpreted.v "modes", Interpreted.v "origins",
+      Interpreted.v "query", Interpreted.v "state", Interpreted.v "nextCursor"], .symbol "LNil"]], .symbol "LNil", .symbol "LNil"]]
 
 private def answerBody : Atom :=
   WireKit.apply "let*" [.expression [
-    .expression [v "nextArgument", WireKit.apply "+" [v "argument", number 1]],
-    .expression [v "nextCursor", WireKit.apply "+" [v "cursor", number 1]],
-    .expression [v "extended", WireKit.apply "gslt:automata:append" [v "origins",
-      WireKit.apply "LCons" [WireKit.apply "ArgumentOrigin" [v "argument", v "trace"], .symbol "LNil"]]]], answerData]
+    .expression [Interpreted.v "nextArgument", WireKit.apply "+" [Interpreted.v "argument", number 1]],
+    .expression [Interpreted.v "nextCursor", WireKit.apply "+" [Interpreted.v "cursor", number 1]],
+    .expression [Interpreted.v "extended", WireKit.apply "gslt:automata:append" [Interpreted.v "origins",
+      WireKit.apply "LCons" [WireKit.apply "ArgumentOrigin" [Interpreted.v "argument", Interpreted.v "trace"], .symbol "LNil"]]]], answerData]
 
 private def steppedData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [WireKit.apply "LCons" [
-    WireKit.apply "PremiseQueryMatcher" [v "rowIndex", v "argument", v "schemas", v "values", v "modes", v "origins", v "query", v "stepped", v "cursor"],
+    WireKit.apply "PremiseQueryMatcher" [Interpreted.v "rowIndex", Interpreted.v "argument", Interpreted.v "schemas", Interpreted.v "values", Interpreted.v "modes", Interpreted.v "origins", Interpreted.v "query", Interpreted.v "stepped", Interpreted.v "cursor"],
     .symbol "LNil"], .symbol "LNil", .symbol "LNil"]]
 
 private def stopBody : Atom :=
-  WireKit.apply "if" [WireKit.apply "gslt:premise:matching-complete" [v "environment", v "state"], emptyData,
-    WireKit.apply "let" [v "stepped", WireKit.apply "gslt:premise:matching-tick" [v "environment", v "query", v "state"], steppedData]]
+  WireKit.apply "if" [WireKit.apply "gslt:premise:matching-complete" [Interpreted.v "environment", Interpreted.v "state"], emptyData,
+    WireKit.apply "let" [Interpreted.v "stepped", WireKit.apply "gslt:premise:matching-tick" [Interpreted.v "environment", Interpreted.v "query", Interpreted.v "state"], steppedData]]
 
 private def answerCases : SpaceSemantics.Cases :=
-  [(WireKit.apply "Some" [WireKit.apply "ScopedMatcherAnswer" [v "assignment", v "trace"]], answerBody),
-    (.symbol "None", stopBody), (v "badAnswer", .symbol "None")]
+  [(WireKit.apply "Some" [WireKit.apply "ScopedMatcherAnswer" [Interpreted.v "assignment", Interpreted.v "trace"]], answerBody),
+    (.symbol "None", stopBody), (Interpreted.v "badAnswer", .symbol "None")]
 
 private def matcherBody : Atom :=
-  caseData (WireKit.apply "gslt:premise:matching-answer-at" [v "environment", v "state", v "cursor"]) answerCases
+  caseData (WireKit.apply "gslt:premise:matching-answer-at" [Interpreted.v "environment", Interpreted.v "state", Interpreted.v "cursor"]) answerCases
 
 private theorem matcher_shape : taskBody 6 = matcherBody := by kernel_reflexivity
 
@@ -1343,10 +1356,11 @@ theorem matcher_branch_returns (program : Program)
     (answer : Atom)
     (view : PureReturns program [] host (WireKit.apply "gslt:premise:matching-environment" [encoded profile])
       host (encoded (PremiseOperationsExecution.GeneralExecution.environmentTerm environment free)))
-    (continued : PureReturns program (matcherCaller codec environment request frame free profile) host matcherBody host answer) :
+    (continued : PureReturns program (matcherCaller codec environment request frame free profile) host (taskBody 6) host answer) :
     PureReturns program [] host (WireKit.apply "gslt:premise:query-expand-in" [encoded profile,
       encoded (PremiseOperationsExecution.GeneralExecution.queryRequestTerm request), taskValue codec (.matcher frame)])
       host answer := by
+  rw [matcher_shape] at continued
   apply expand_branch_returns program agreement host environment request matcher codec (.matcher frame) free profile
     (matcherCaller codec environment request frame free profile) matcherBody answer view _ continued
   let values : List Atom := [number frame.rowIndex, number frame.argumentIndex,
@@ -1369,7 +1383,7 @@ theorem matcher_branch_returns (program : Program)
       rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
       all_goals simp [frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals, Subst.lookup])
   have fields : SpaceSemantics.matchValue (frameCaller codec environment request (.matcher frame) free profile)
-      (WireKit.apply "PremiseQueryMatcher" [v "rowIndex", v "argument", v "schemas", v "values", v "modes", v "origins", v "query", v "state", v "cursor"])
+      (WireKit.apply "PremiseQueryMatcher" [Interpreted.v "rowIndex", Interpreted.v "argument", Interpreted.v "schemas", Interpreted.v "values", Interpreted.v "modes", Interpreted.v "origins", Interpreted.v "query", Interpreted.v "state", Interpreted.v "cursor"])
       (WireKit.apply "PremiseQueryMatcher" values) = some (matcherCaller codec environment request frame free profile) := by
     simpa [values, matcherCaller] using matched
   rw [fields, matcher_shape]
@@ -1393,7 +1407,7 @@ theorem matcher_returns (program : Program)
       (WireKit.apply "gslt:premise:matching-tick" [encoded profile,
         encoded (RuleInstantiationExecution.GeneralExecution.matcherRequestTerm frame.query),
         encoded (codec.stateTerm frame.state)])
-      host (encoded (codec.stateTerm (matcher.tick frame.query frame.state))))
+      host (encoded (codec.stateTerm (matcher.tick frame.query frame.state frame.scope))))
     (append : ∀ left right : List (Nat × List matcher.Choice),
       PureReturns program [] host (WireKit.apply "gslt:automata:append"
         [encoded (RetainedMatchingWire.originsTerm codec.choiceTerm left),
@@ -1410,6 +1424,7 @@ theorem matcher_returns (program : Program)
     simp only [found] at row
     have appended := append frame.origins [(frame.argumentIndex, matcher.trace answer)]
     apply matcher_branch_returns program agreement host environment request matcher codec frame free profile _ view
+    rw [matcher_shape]
     unfold matcherBody
     query_eval program agreement [view, row, appended] unfolding [answerCases, answerBody, stopBody, answerData, steppedData, emptyData,
       matcherCaller, frameCaller, requestCaller, contextCaller, environmentCaller,
@@ -1419,13 +1434,14 @@ theorem matcher_returns (program : Program)
       RetainedMatchingWire.originsTerm, PremiseOperationsExecution.GeneralExecution.environmentTerm,
       PremiseOperationsExecution.GeneralExecution.providerTerm,
       PremiseOperationsExecution.GeneralExecution.queryRequestTerm, PremiseOperationsExecution.GeneralExecution.contextTerm,
-      PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, v]
+      PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, Interpreted.v]
   · rename_i found
     have row := lookup
     simp only [found] at row
     cases completed : matcher.complete frame.state with
     | true =>
       apply matcher_branch_returns program agreement host environment request matcher codec frame free profile _ view
+      rw [matcher_shape]
       unfold matcherBody
       query_eval program agreement [view, row, finished] unfolding [answerCases, answerBody, stopBody, answerData, steppedData, emptyData,
       matcherCaller, frameCaller, requestCaller, contextCaller, environmentCaller,
@@ -1435,9 +1451,10 @@ theorem matcher_returns (program : Program)
         RetainedMatchingWire.originsTerm, PremiseOperationsExecution.GeneralExecution.environmentTerm,
       PremiseOperationsExecution.GeneralExecution.providerTerm,
         PremiseOperationsExecution.GeneralExecution.queryRequestTerm, PremiseOperationsExecution.GeneralExecution.contextTerm,
-        PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, v]
+        PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, Interpreted.v]
     | false =>
       apply matcher_branch_returns program agreement host environment request matcher codec frame free profile _ view
+      rw [matcher_shape]
       unfold matcherBody
       query_eval program agreement [view, row, finished, stepped] unfolding [answerCases, answerBody, stopBody, answerData, steppedData, emptyData,
       matcherCaller, frameCaller, requestCaller, contextCaller, environmentCaller,
@@ -1447,24 +1464,24 @@ theorem matcher_returns (program : Program)
         RetainedMatchingWire.originsTerm, PremiseOperationsExecution.GeneralExecution.environmentTerm,
       PremiseOperationsExecution.GeneralExecution.providerTerm,
         PremiseOperationsExecution.GeneralExecution.queryRequestTerm, PremiseOperationsExecution.GeneralExecution.contextTerm,
-        PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, v]
+        PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, Interpreted.v]
 
 private def startUnavailableData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [.symbol "LNil", .symbol "LNil",
-    WireKit.apply "LCons" [WireKit.apply "PremiseSignatureUnavailable" [v "relation", v "arity"], .symbol "LNil"]]]
+    WireKit.apply "LCons" [WireKit.apply "PremiseSignatureUnavailable" [Interpreted.v "relation", Interpreted.v "arity"], .symbol "LNil"]]]
 
 private def startRowsData : Atom :=
-  WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [WireKit.apply "LCons" [WireKit.apply "PremiseQueryRows" [v "signature", number 0], .symbol "LNil"],
+  WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [WireKit.apply "LCons" [WireKit.apply "PremiseQueryRows" [Interpreted.v "signature", number 0], .symbol "LNil"],
     .symbol "LNil", .symbol "LNil"]]
 
 private def startSignatureCases : SpaceSemantics.Cases :=
-  [(.symbol "None", startUnavailableData), (WireKit.apply "Some" [v "signature"], startRowsData), (v "badSignature", .symbol "None")]
+  [(.symbol "None", startUnavailableData), (WireKit.apply "Some" [Interpreted.v "signature"], startRowsData), (Interpreted.v "badSignature", .symbol "None")]
 
 private def startSignatureBody : Atom :=
-  caseData (WireKit.apply "gslt:premise:signature" [v "relation", v "arity", WireKit.apply "PremiseProvider" [v "signatures", v "rows"]]) startSignatureCases
+  caseData (WireKit.apply "gslt:premise:signature" [Interpreted.v "relation", Interpreted.v "arity", WireKit.apply "PremiseProvider" [Interpreted.v "signatures", Interpreted.v "rows"]]) startSignatureCases
 
 private def startBody : Atom :=
-  WireKit.apply "let" [v "arity", WireKit.apply "gslt:automata:length" [v "arguments"], startSignatureBody]
+  WireKit.apply "let" [Interpreted.v "arity", WireKit.apply "gslt:automata:length" [Interpreted.v "arguments"], startSignatureBody]
 
 private theorem start_shape : taskBody 0 = startBody := by kernel_reflexivity
 
@@ -1475,10 +1492,11 @@ theorem start_branch_returns (program : Program)
     (view : PureReturns program [] host (WireKit.apply "gslt:premise:matching-environment" [encoded profile])
       host (encoded (PremiseOperationsExecution.GeneralExecution.environmentTerm environment free)))
     (continued : PureReturns program (frameCaller codec environment request .start free profile)
-      host startBody host answer) :
+      host (taskBody 0) host answer) :
     PureReturns program [] host (WireKit.apply "gslt:premise:query-expand-in" [encoded profile,
       encoded (PremiseOperationsExecution.GeneralExecution.queryRequestTerm request), taskValue (environment := environment) (request := request) codec .start])
       host answer := by
+  rw [start_shape] at continued
   apply expand_branch_returns program agreement host environment request matcher codec .start free profile
     (frameCaller codec environment request .start free profile) startBody answer view _ continued
   simp [task_cases_syntax, start_shape, taskValue, RetainedMatchingWire.queryTaskTerm,
@@ -1509,6 +1527,7 @@ theorem start_returns (program : Program)
     have read := signatureRead
     simp only [found] at read
     apply start_branch_returns program agreement host environment request matcher codec free profile _ view
+    rw [start_shape]
     unfold startBody startSignatureBody
     query_eval program agreement [size, read] unfolding [startSignatureCases, startUnavailableData, startRowsData,
       frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
@@ -1518,12 +1537,13 @@ theorem start_returns (program : Program)
       PremiseOperationsExecution.GeneralExecution.queryObligationTerm,
       PremiseOperationsExecution.GeneralExecution.Base.patternsTerm,
       PremiseSchedulerExecution.schedulerExpansionTerm, InferenceCettaWire.encodePatterns_eq_encodeList,
-      encodeList, encodeOption, WireKit.apply, v]
+      encodeList, encodeOption, WireKit.apply, Interpreted.v]
   · rename_i signature found
     simp only [dite_eq_right unregistered]
     have read := signatureRead
     simp only [found] at read
     apply start_branch_returns program agreement host environment request matcher codec free profile _ view
+    rw [start_shape]
     unfold startBody startSignatureBody
     query_eval program agreement [size, read] unfolding [startSignatureCases, startUnavailableData, startRowsData,
       frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
@@ -1533,41 +1553,41 @@ theorem start_returns (program : Program)
       PremiseOperationsExecution.GeneralExecution.queryObligationTerm,
       PremiseOperationsExecution.GeneralExecution.Base.patternsTerm,
       PremiseSchedulerExecution.schedulerExpansionTerm, InferenceCettaWire.encodePatterns_eq_encodeList,
-      encodeList, encodeOption, WireKit.apply, v]
+      encodeList, encodeOption, WireKit.apply, Interpreted.v]
 
 private def rowsEmptyData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [.symbol "LNil", .symbol "LNil", .symbol "LNil"]]
 
 private def rowsTailData : Atom :=
-  WireKit.apply "PremiseQueryRows" [v "signature", v "next"]
+  WireKit.apply "PremiseQueryRows" [Interpreted.v "signature", Interpreted.v "next"]
 
 private def rowsAcceptedData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [
-    WireKit.apply "LCons" [WireKit.apply "PremiseQueryArguments" [v "cursor", number 0, v "initial", v "arguments", v "values", v "modes", .symbol "LNil"],
+    WireKit.apply "LCons" [WireKit.apply "PremiseQueryArguments" [Interpreted.v "cursor", number 0, Interpreted.v "initial", Interpreted.v "arguments", Interpreted.v "values", Interpreted.v "modes", .symbol "LNil"],
       WireKit.apply "LCons" [rowsTailData, .symbol "LNil"]], .symbol "LNil", .symbol "LNil"]]
 
 private def rowsRejectedData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [WireKit.apply "LCons" [rowsTailData, .symbol "LNil"], .symbol "LNil", .symbol "LNil"]]
 
-private def rowsCheckedBody : Atom := WireKit.apply "if" [v "checked", rowsAcceptedData, rowsRejectedData]
+private def rowsCheckedBody : Atom := WireKit.apply "if" [Interpreted.v "checked", rowsAcceptedData, rowsRejectedData]
 
 private def rowsConsBody : Atom :=
-  WireKit.apply "let*" [.expression [.expression [v "next", WireKit.apply "+" [v "cursor", number 1]],
-    .expression [v "checked", WireKit.apply "gslt:premise:check-row" [v "declarations", v "free", v "bound", v "signature",
-      WireKit.apply "PremiseProviderRow" [v "rowRelation", v "values"]]]], rowsCheckedBody]
+  WireKit.apply "let*" [.expression [.expression [Interpreted.v "next", WireKit.apply "+" [Interpreted.v "cursor", number 1]],
+    .expression [Interpreted.v "checked", WireKit.apply "gslt:premise:check-row" [Interpreted.v "declarations", Interpreted.v "free", Interpreted.v "bound", Interpreted.v "signature",
+      WireKit.apply "PremiseProviderRow" [Interpreted.v "rowRelation", Interpreted.v "values"]]]], rowsCheckedBody]
 
 private def rowsSignatureCases : SpaceSemantics.Cases :=
-  [(WireKit.apply "PremiseSignature" [v "signatureRelation", v "types", v "modes"], rowsConsBody),
-    (v "badSignature", .symbol "None")]
+  [(WireKit.apply "PremiseSignature" [Interpreted.v "signatureRelation", Interpreted.v "types", Interpreted.v "modes"], rowsConsBody),
+    (Interpreted.v "badSignature", .symbol "None")]
 
-private def rowsSignatureBody : Atom := caseData (v "signature") rowsSignatureCases
+private def rowsSignatureBody : Atom := caseData (Interpreted.v "signature") rowsSignatureCases
 
 private def rowsCases : SpaceSemantics.Cases :=
   [(.symbol "None", rowsEmptyData),
-    (WireKit.apply "Some" [WireKit.apply "PremiseProviderRow" [v "rowRelation", v "values"]], rowsSignatureBody),
-    (v "badRow", .symbol "None")]
+    (WireKit.apply "Some" [WireKit.apply "PremiseProviderRow" [Interpreted.v "rowRelation", Interpreted.v "values"]], rowsSignatureBody),
+    (Interpreted.v "badRow", .symbol "None")]
 
-private def rowsBody : Atom := caseData (WireKit.apply "gslt:rule:row-at" [v "cursor", v "rows"]) rowsCases
+private def rowsBody : Atom := caseData (WireKit.apply "gslt:rule:row-at" [Interpreted.v "cursor", Interpreted.v "rows"]) rowsCases
 
 private theorem rows_shape : taskBody 1 = rowsBody := by kernel_reflexivity
 
@@ -1583,10 +1603,11 @@ theorem rows_branch_returns (program : Program)
     (frame : Query.RowsFrame environment request) (free : List (String × TypeExpr)) (profile : Term) (answer : Atom)
     (view : PureReturns program [] host (WireKit.apply "gslt:premise:matching-environment" [encoded profile])
       host (encoded (PremiseOperationsExecution.GeneralExecution.environmentTerm environment free)))
-    (continued : PureReturns program (rowsCaller codec environment request frame free profile) host rowsBody host answer) :
+    (continued : PureReturns program (rowsCaller codec environment request frame free profile) host (taskBody 1) host answer) :
     PureReturns program [] host (WireKit.apply "gslt:premise:query-expand-in" [encoded profile,
       encoded (PremiseOperationsExecution.GeneralExecution.queryRequestTerm request), taskValue codec (.rows frame)])
       host answer := by
+  rw [rows_shape] at continued
   apply expand_branch_returns program agreement host environment request matcher codec (.rows frame) free profile
     (rowsCaller codec environment request frame free profile) rowsBody answer view _ continued
   let values : List Atom := [encoded (PremiseOperationsExecution.GeneralExecution.signatureTerm frame.signature), number frame.cursor]
@@ -1600,7 +1621,7 @@ theorem rows_branch_returns (program : Program)
       rcases member with rfl | rfl
       all_goals simp [frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals, Subst.lookup])
   have fields : SpaceSemantics.matchValue (frameCaller codec environment request (.rows frame) free profile)
-      (WireKit.apply "PremiseQueryRows" [v "signature", v "cursor"]) (WireKit.apply "PremiseQueryRows" values) =
+      (WireKit.apply "PremiseQueryRows" [Interpreted.v "signature", Interpreted.v "cursor"]) (WireKit.apply "PremiseQueryRows" values) =
       some (rowsCaller codec environment request frame free profile) := by
     simpa [values, rowsCaller] using matched
   rw [fields, rows_shape]
@@ -1628,6 +1649,7 @@ theorem rows_returns (program : Program)
     have read := lookup
     simp only [found] at read
     apply rows_branch_returns program agreement host environment request matcher codec frame free profile _ view
+    rw [rows_shape]
     unfold rowsBody
     query_eval program agreement [read] unfolding [rowsCases, rowsEmptyData, rowsSignatureBody, rowsSignatureCases, rowsConsBody,
       rowsCheckedBody, rowsAcceptedData, rowsRejectedData, rowsTailData,
@@ -1635,7 +1657,7 @@ theorem rows_returns (program : Program)
       expansionValue, expansionTerm, taskValue, RetainedMatchingWire.queryTaskTerm, RetainedMatchingWire.queryAnswerTerm,
       PremiseOperationsExecution.GeneralExecution.signatureTerm, PremiseOperationsExecution.GeneralExecution.providerRowTerm,
       PremiseOperationsExecution.GeneralExecution.providerTerm,
-      PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, v]
+      PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, Interpreted.v]
   · rename_i row found
     have read := lookup
     simp only [found] at read
@@ -1650,6 +1672,7 @@ theorem rows_returns (program : Program)
     split
     · rename_i valid
       apply rows_branch_returns program agreement host environment request matcher codec frame free profile _ view
+      rw [rows_shape]
       unfold rowsBody
       query_eval program agreement [read, checked] unfolding [rowsCases, rowsEmptyData, rowsSignatureBody, rowsSignatureCases, rowsConsBody,
         rowsCheckedBody, rowsAcceptedData, rowsRejectedData, rowsTailData, valid, free,
@@ -1660,11 +1683,12 @@ theorem rows_returns (program : Program)
         PremiseOperationsExecution.GeneralExecution.providerTerm,
         PremiseOperationsExecution.GeneralExecution.Base.typesTerm,
         PremiseOperationsExecution.GeneralExecution.Base.patternsTerm,
-        PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, v]
+        PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, Interpreted.v]
     · rename_i invalid
       have failed : checkRow environment.language environment.free request.context.bound frame.signature row = false :=
         Bool.eq_false_iff.mpr invalid
       apply rows_branch_returns program agreement host environment request matcher codec frame free profile _ view
+      rw [rows_shape]
       unfold rowsBody
       query_eval program agreement [read, checked] unfolding [rowsCases, rowsEmptyData, rowsSignatureBody, rowsSignatureCases, rowsConsBody,
         rowsCheckedBody, rowsAcceptedData, rowsRejectedData, rowsTailData, failed, free,
@@ -1675,21 +1699,21 @@ theorem rows_returns (program : Program)
         PremiseOperationsExecution.GeneralExecution.providerTerm,
         PremiseOperationsExecution.GeneralExecution.Base.typesTerm,
         PremiseOperationsExecution.GeneralExecution.Base.patternsTerm,
-        PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, v]
+        PremiseSchedulerExecution.schedulerExpansionTerm, encodeList, encodeOption, WireKit.apply, Interpreted.v]
 
 private def outputData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [WireKit.apply "LCons" [
-    WireKit.apply "PremiseQueryMatcher" [v "rowIndex", v "index", v "schemas", v "values", v "modes", v "origins", v "query", v "started", number 0],
+    WireKit.apply "PremiseQueryMatcher" [Interpreted.v "rowIndex", Interpreted.v "index", Interpreted.v "schemas", Interpreted.v "values", Interpreted.v "modes", Interpreted.v "origins", Interpreted.v "query", Interpreted.v "started", number 0],
     .symbol "LNil"], .symbol "LNil", .symbol "LNil"]]
 
 private def argumentContextData : Atom :=
-  WireKit.apply "PremiseContext" [v "ruleIndex", v "rule", v "spec", v "bound", v "premise", v "quantifiers"]
+  WireKit.apply "PremiseContext" [Interpreted.v "ruleIndex", Interpreted.v "rule", Interpreted.v "spec", Interpreted.v "bound", Interpreted.v "premise", Interpreted.v "quantifiers"]
 
 private def outputBody : Atom :=
   WireKit.apply "let*" [.expression [
-    .expression [v "query", WireKit.apply "gslt:premise:query-matching-request"
-      [argumentContextData, v "index", v "assignment", v "schema", v "value"]],
-    .expression [v "started", WireKit.apply "gslt:premise:matching-start" [v "environment", v "query"]]], outputData]
+    .expression [Interpreted.v "query", WireKit.apply "gslt:premise:query-matching-request"
+      [argumentContextData, Interpreted.v "index", Interpreted.v "assignment", Interpreted.v "schema", Interpreted.v "value"]],
+    .expression [Interpreted.v "started", WireKit.apply "gslt:premise:matching-start" [Interpreted.v "environment", Interpreted.v "query"]]], outputData]
 
 private theorem output_shape : taskBody 4 = outputBody := by kernel_reflexivity
 
@@ -1719,7 +1743,7 @@ private def outputValue {matcher : MatchingExecution} (codec : RetainedMatchingW
       encodeList PremiseOperationsExecution.GeneralExecution.modeTerm modes,
       RetainedMatchingWire.originsTerm codec.choiceTerm frame.origins,
       RuleInstantiationExecution.GeneralExecution.matcherRequestTerm query,
-      codec.stateTerm (matcher.start query), .natural 0], .symbol "LNil"], .symbol "LNil", .symbol "LNil"]])
+      codec.stateTerm (matcher.start query (request.context.argumentScope frame.argumentTypes frame.index)), .natural 0], .symbol "LNil"], .symbol "LNil", .symbol "LNil"]])
 
 private theorem output_expansion (environment : Environment) (request : Query.Request)
     (matcher : MatchingExecution) (codec : RetainedMatchingWire.MatchingCodec matcher)
@@ -1729,7 +1753,7 @@ private theorem output_expansion (environment : Environment) (request : Query.Re
     (modesFound : frame.modes = .output :: modes) :
     expansionValue codec (Query.expand environment request (.arguments frame)) =
       outputValue codec environment request frame schema schemas value values modes := by
-  rcases frame with ⟨rowIndex, index, assignment, schemas', values', modes', origins, finish⟩
+  rcases frame with ⟨rowIndex, index, assignment, schemas', values', modes', argumentTypes, origins, finish⟩
   change schemas' = _ at schemasFound
   change values' = _ at valuesFound
   change modes' = _ at modesFound
@@ -1756,7 +1780,8 @@ theorem output_returns (program : Program)
     (started : PureReturns program [] host (WireKit.apply "gslt:premise:matching-start"
       [encoded profile, encoded (RuleInstantiationExecution.GeneralExecution.matcherRequestTerm
         (Query.matchingRequest request frame.index frame.assignment schema value))])
-      host (encoded (codec.stateTerm (matcher.start (Query.matchingRequest request frame.index frame.assignment schema value))))) :
+      host (encoded (codec.stateTerm (matcher.start (Query.matchingRequest request frame.index frame.assignment schema value)
+        (request.context.argumentScope frame.argumentTypes frame.index))))) :
     PureReturns program [] host (WireKit.apply "gslt:premise:query-expand-in" [encoded profile,
       encoded (PremiseOperationsExecution.GeneralExecution.queryRequestTerm request), taskValue codec (.arguments frame)])
       host (expansionValue codec (Query.expand environment request (.arguments frame))) := by
@@ -1769,44 +1794,44 @@ theorem output_returns (program : Program)
       argumentsConsCaller, frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
       SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
       Mettapedia.Languages.ProcessCalculi.MORK.matchAtom, CettaWireAtom.encode, CettaWireAtom.encodeMany,
-      WireKit.apply, v, Subst.lookup]
+      WireKit.apply, Subst.lookup]
   · unfold outputBody
     query_eval program agreement [queryRead, started] unfolding [argumentContextData, outputData, outputValue,
       argumentsConsCaller, frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
-      PremiseOperationsExecution.GeneralExecution.contextTerm, WireKit.apply, v]
+      PremiseOperationsExecution.GeneralExecution.contextTerm, WireKit.apply, Interpreted.v]
 
 
 private def inputUnavailableData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [.symbol "LNil", .symbol "LNil",
-    WireKit.apply "LCons" [WireKit.apply "PremiseInputUnavailable" [v "rowIndex", v "index"], .symbol "LNil"]]]
+    WireKit.apply "LCons" [WireKit.apply "PremiseInputUnavailable" [Interpreted.v "rowIndex", Interpreted.v "index"], .symbol "LNil"]]]
 
 private def inputAcceptedData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [WireKit.apply "LCons" [
-    WireKit.apply "PremiseQueryArguments" [v "rowIndex", v "next", v "assignment", v "schemas", v "values", v "modes", v "extended"],
+    WireKit.apply "PremiseQueryArguments" [Interpreted.v "rowIndex", Interpreted.v "next", Interpreted.v "assignment", Interpreted.v "schemas", Interpreted.v "values", Interpreted.v "modes", Interpreted.v "extended"],
     .symbol "LNil"], .symbol "LNil", .symbol "LNil"]]
 
 private def inputAdvanceBody : Atom :=
   WireKit.apply "let*" [.expression [
-    .expression [v "next", WireKit.apply "+" [v "index", number 1]],
-    .expression [v "extended", WireKit.apply "gslt:automata:append" [v "origins",
-      WireKit.apply "LCons" [WireKit.apply "ArgumentOrigin" [v "index", .symbol "LNil"], .symbol "LNil"]]]], inputAcceptedData]
+    .expression [Interpreted.v "next", WireKit.apply "+" [Interpreted.v "index", number 1]],
+    .expression [Interpreted.v "extended", WireKit.apply "gslt:automata:append" [Interpreted.v "origins",
+      WireKit.apply "LCons" [WireKit.apply "ArgumentOrigin" [Interpreted.v "index", .symbol "LNil"], .symbol "LNil"]]]], inputAcceptedData]
 
 private def inputActualBody : Atom :=
-  WireKit.apply "if" [WireKit.apply "gslt:premise:matching-input" [v "environment", v "actual", v "value"], inputAdvanceBody, emptyData]
+  WireKit.apply "if" [WireKit.apply "gslt:premise:matching-input" [Interpreted.v "environment", Interpreted.v "actual", Interpreted.v "value"], inputAdvanceBody, emptyData]
 
 private def inputInstantiateCases : SpaceSemantics.Cases :=
-  [(.symbol "None", inputUnavailableData), (WireKit.apply "Some" [v "actual"], inputActualBody), (v "badInstantiation", .symbol "None")]
+  [(.symbol "None", inputUnavailableData), (WireKit.apply "Some" [Interpreted.v "actual"], inputActualBody), (Interpreted.v "badInstantiation", .symbol "None")]
 
 private def inputInstantiateBody : Atom :=
-  caseData (WireKit.apply "gslt:rule:scope-instantiate-at" [.symbol "None", v "rule", v "spec", v "ambient", v "site",
-    .symbol "LNil", number 0, v "assignment", v "schema"]) inputInstantiateCases
+  caseData (WireKit.apply "gslt:rule:scope-instantiate-at" [.symbol "None", Interpreted.v "rule", Interpreted.v "spec", Interpreted.v "ambient", Interpreted.v "site",
+    .symbol "LNil", number 0, Interpreted.v "assignment", Interpreted.v "schema"]) inputInstantiateCases
 
-private def inputSiteData : Atom := WireKit.apply "RulePremise" [v "premise", v "quantifiers", v "index"]
+private def inputSiteData : Atom := WireKit.apply "RulePremise" [Interpreted.v "premise", Interpreted.v "quantifiers", Interpreted.v "index"]
 
 private def inputBody : Atom :=
   WireKit.apply "let*" [.expression [
-    .expression [v "ambient", WireKit.apply "gslt:automata:length" [v "bound"]],
-    .expression [v "site", inputSiteData]], inputInstantiateBody]
+    .expression [Interpreted.v "ambient", WireKit.apply "gslt:automata:length" [Interpreted.v "bound"]],
+    .expression [Interpreted.v "site", inputSiteData]], inputInstantiateBody]
 
 private theorem input_shape : taskBody 3 = inputBody := by kernel_reflexivity
 
@@ -1831,6 +1856,7 @@ private def inputValue {matcher : MatchingExecution} (codec : RetainedMatchingWi
       .application "LCons" [.application "PremiseInputUnavailable" [.natural frame.rowIndex, .natural frame.index], .symbol "LNil"]]])
   | some actual =>
       if matcher.acceptsInput (Query.matchingRequest request frame.index frame.assignment schema value) actual
+          (request.context.argumentScope frame.argumentTypes frame.index)
       then inputAcceptedValue codec environment request frame schemas values modes
       else encoded (.application "Some" [.application "PremiseExpansion" [.symbol "LNil", .symbol "LNil", .symbol "LNil"]])
 
@@ -1842,7 +1868,7 @@ private theorem input_expansion (environment : Environment) (request : Query.Req
     (modesFound : frame.modes = .input :: modes) :
     expansionValue codec (Query.expand environment request (.arguments frame)) =
       inputValue codec environment request frame schema schemas value values modes := by
-  rcases frame with ⟨rowIndex, index, assignment, schemas', values', modes', origins, finish⟩
+  rcases frame with ⟨rowIndex, index, assignment, schemas', values', modes', argumentTypes, origins, finish⟩
   change schemas' = _ at schemasFound
   change values' = _ at valuesFound
   change modes' = _ at modesFound
@@ -1873,7 +1899,8 @@ theorem input_returns (program : Program)
         (request.context.site frame.index) [] 0 frame.assignment schema = some actual →
       PureReturns program [] host (WireKit.apply "gslt:premise:matching-input"
         [encoded profile, encoded (InferenceCettaWire.encodePattern actual), encoded (InferenceCettaWire.encodePattern value)])
-        host (Effects.boolean (matcher.acceptsInput (Query.matchingRequest request frame.index frame.assignment schema value) actual))) :
+        host (Effects.boolean (matcher.acceptsInput (Query.matchingRequest request frame.index frame.assignment schema value) actual
+          (request.context.argumentScope frame.argumentTypes frame.index)))) :
     PureReturns program [] host (WireKit.apply "gslt:premise:query-expand-in" [encoded profile,
       encoded (PremiseOperationsExecution.GeneralExecution.queryRequestTerm request), taskValue codec (.arguments frame)])
       host (expansionValue codec (Query.expand environment request (.arguments frame))) := by
@@ -1899,7 +1926,7 @@ theorem input_returns (program : Program)
       argumentsConsCaller, frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
       SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
       Mettapedia.Languages.ProcessCalculi.MORK.matchAtom, CettaWireAtom.encode, CettaWireAtom.encodeMany,
-      WireKit.apply, v, Subst.lookup]
+      WireKit.apply, Subst.lookup]
   · unfold inputBody inputValue
     split
     · rename_i found
@@ -1909,7 +1936,7 @@ theorem input_returns (program : Program)
         inputUnavailableData, inputActualBody, inputAdvanceBody, inputAcceptedData, emptyData,
         argumentsConsCaller, frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
         GeneralPremise.Context.site, InferenceCettaWire.AuthoredRule.siteTerm,
-        encodeList, encodeOption, WireKit.apply, v]
+        encodeList, encodeOption, WireKit.apply, Interpreted.v]
     · rename_i actual found
       have instantiated := interpreted
       simp only [found] at instantiated
@@ -1925,25 +1952,26 @@ theorem input_returns (program : Program)
           inputUnavailableData, inputActualBody, inputAdvanceBody, inputAcceptedData, inputAcceptedValue, emptyData, accepted,
           argumentsConsCaller, frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
           GeneralPremise.Context.site, InferenceCettaWire.AuthoredRule.siteTerm, RetainedMatchingWire.originsTerm,
-          encodeList, encodeOption, WireKit.apply, v]
+          encodeList, encodeOption, WireKit.apply, Interpreted.v]
       · rename_i rejected
-        have failed : matcher.acceptsInput (Query.matchingRequest request frame.index frame.assignment schema value) actual = false :=
+        have failed : matcher.acceptsInput (Query.matchingRequest request frame.index frame.assignment schema value) actual
+          (request.context.argumentScope frame.argumentTypes frame.index) = false :=
           Bool.eq_false_iff.mpr rejected
         query_eval program agreement [size, instantiated, comparison] unfolding [inputSiteData, inputInstantiateBody, inputInstantiateCases,
           inputUnavailableData, inputActualBody, inputAdvanceBody, inputAcceptedData, inputAcceptedValue, emptyData, failed,
           argumentsConsCaller, frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
           GeneralPremise.Context.site, InferenceCettaWire.AuthoredRule.siteTerm,
-          encodeList, encodeOption, WireKit.apply, v]
+          encodeList, encodeOption, WireKit.apply, Interpreted.v]
 
 
 private def argumentsAcceptedData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [.symbol "LNil",
-    WireKit.apply "LCons" [WireKit.apply "PremiseQueryAnswer" [v "rowIndex", v "assignment", v "origins"], .symbol "LNil"],
+    WireKit.apply "LCons" [WireKit.apply "PremiseQueryAnswer" [Interpreted.v "rowIndex", Interpreted.v "assignment", Interpreted.v "origins"], .symbol "LNil"],
     .symbol "LNil"]]
 
 private def argumentsDoneBody : Atom :=
   WireKit.apply "if" [WireKit.apply "gslt:premise:check-assignment"
-    [v "declarations", v "free", v "bound", v "rule", v "spec", v "assignment"], argumentsAcceptedData, emptyData]
+    [Interpreted.v "declarations", Interpreted.v "free", Interpreted.v "bound", Interpreted.v "rule", Interpreted.v "spec", Interpreted.v "assignment"], argumentsAcceptedData, emptyData]
 
 private theorem arguments_done_shape : taskBody 2 = argumentsDoneBody := by kernel_reflexivity
 
@@ -1970,7 +1998,7 @@ private theorem arguments_done_expansion (environment : Environment) (request : 
     (schemas : frame.schemas = []) (values : frame.values = []) (modes : frame.modes = []) :
     expansionValue codec (Query.expand environment request (.arguments frame)) =
       argumentsDoneValue codec environment request frame := by
-  rcases frame with ⟨rowIndex, index, assignment, schemas', values', modes', origins, finish⟩
+  rcases frame with ⟨rowIndex, index, assignment, schemas', values', modes', argumentTypes, origins, finish⟩
   change schemas' = [] at schemas
   change values' = [] at values
   change modes' = [] at modes
@@ -2002,7 +2030,7 @@ theorem arguments_done_returns (program : Program)
       argumentsDoneCaller, frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
       SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
       Mettapedia.Languages.ProcessCalculi.MORK.matchAtom, CettaWireAtom.encode, CettaWireAtom.encodeMany,
-      WireKit.apply, v, Subst.lookup]
+      WireKit.apply, Subst.lookup]
   · have checked := lower.assignment [] host environment.language free request.context.bound request.context.rule
       request.context.spec frame.assignment
       (encoded (PremiseOperationsExecution.DeclarationTyping.declarationsTerm environment.language.terms))
@@ -2023,7 +2051,7 @@ theorem arguments_done_returns (program : Program)
         PremiseOperationsExecution.DeclarationTyping.declarationsTerm, PremiseOperationsExecution.DeclarationTyping.freeContextTerm,
         PremiseOperationsExecution.GeneralExecution.Base.typesTerm,
         GeneralPremise.checkTypedAssignment,
-        encodeList, WireKit.apply, v]
+        encodeList, WireKit.apply, Interpreted.v]
     · rename_i invalid
       have failed : checkTypedAssignment environment request.context frame.assignment = false := Bool.eq_false_iff.mpr invalid
       change ConditionalEquationExecution.checkAssignment environment.language environment.free request.context.bound
@@ -2033,12 +2061,12 @@ theorem arguments_done_returns (program : Program)
         PremiseOperationsExecution.DeclarationTyping.declarationsTerm, PremiseOperationsExecution.DeclarationTyping.freeContextTerm,
         PremiseOperationsExecution.GeneralExecution.Base.typesTerm,
         GeneralPremise.checkTypedAssignment,
-        encodeList, WireKit.apply, v]
+        encodeList, WireKit.apply, Interpreted.v]
 
 
 private def argumentShapeData : Atom :=
   WireKit.apply "Some" [WireKit.apply "PremiseExpansion" [.symbol "LNil", .symbol "LNil",
-    WireKit.apply "LCons" [WireKit.apply "PremiseArgumentShape" [v "rowIndex", v "index"], .symbol "LNil"]]]
+    WireKit.apply "LCons" [WireKit.apply "PremiseArgumentShape" [Interpreted.v "rowIndex", Interpreted.v "index"], .symbol "LNil"]]]
 
 private theorem argument_shape_body : taskBody 5 = argumentShapeData := by kernel_reflexivity
 
@@ -2087,7 +2115,7 @@ theorem arguments_shape_returns (program : Program)
           frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           Mettapedia.Languages.ProcessCalculi.MORK.matchAtom, CettaWireAtom.encode, CettaWireAtom.encodeMany,
-          WireKit.apply, v, Subst.lookup]
+          WireKit.apply, Subst.lookup]
     case nil.cons.cons value values mode modes =>
       cases mode <;>
         simp [task_cases_syntax, argument_shape_body, taskValue, RetainedMatchingWire.queryTaskTerm,
@@ -2096,7 +2124,7 @@ theorem arguments_shape_returns (program : Program)
           frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           Mettapedia.Languages.ProcessCalculi.MORK.matchAtom, CettaWireAtom.encode, CettaWireAtom.encodeMany,
-          WireKit.apply, v, Subst.lookup]
+          WireKit.apply, Subst.lookup]
     case cons.nil.cons schema schemas mode modes =>
       cases mode <;>
         simp [task_cases_syntax, argument_shape_body, taskValue, RetainedMatchingWire.queryTaskTerm,
@@ -2105,16 +2133,16 @@ theorem arguments_shape_returns (program : Program)
           frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           Mettapedia.Languages.ProcessCalculi.MORK.matchAtom, CettaWireAtom.encode, CettaWireAtom.encodeMany,
-          WireKit.apply, v, Subst.lookup]
+          WireKit.apply, Subst.lookup]
     all_goals
       simp [task_cases_syntax, argument_shape_body, taskValue, RetainedMatchingWire.queryTaskTerm,
         schemasFound, valuesFound, modesFound, InferenceCettaWire.encodePatterns, encodeList,
         argumentShapeCaller, frameCaller, requestCaller, contextCaller, environmentCaller, callerFor, formals,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
         Mettapedia.Languages.ProcessCalculi.MORK.matchAtom, CettaWireAtom.encode, CettaWireAtom.encodeMany,
-        WireKit.apply, v, Subst.lookup]
+        WireKit.apply, Subst.lookup]
   · query_eval program agreement unfolding [argumentShapeData, argumentShapeCaller, frameCaller, requestCaller,
-      contextCaller, environmentCaller, callerFor, formals, WireKit.apply, v]
+      contextCaller, environmentCaller, callerFor, formals, WireKit.apply, Interpreted.v]
 
 theorem arguments_returns (program : Program)
     (agreement : ProgramAgreementOn Parameterized.ownedHeads runtime program) (host : Effects.State) (environment : Environment) (request : Query.Request)
@@ -2151,11 +2179,12 @@ theorem arguments_returns (program : Program)
     | input =>
       exact input_returns program agreement host environment request matcher codec frame (environment.free.entriesOn footprint) profile
         schema schemas value values modes schemasFound valuesFound modesFound lower view
-        (fun actual instantiated => operations.input host _ actual ready.1 (ready.2 rfl actual instantiated))
+        (fun actual instantiated => operations.input host _ actual ready.1 (ready.2 rfl actual instantiated)
+          (request.context.argumentScope frame.argumentTypes frame.index))
     | output =>
       exact output_returns program agreement host environment request matcher codec frame (environment.free.entriesOn footprint) profile
         schema schemas value values modes schemasFound valuesFound modesFound view
-        (queryRead frame.index frame.assignment schema value) (operations.start host _ ready.1)
+        (queryRead frame.index frame.assignment schema value) (operations.start host _ ready.1 (request.context.argumentScope frame.argumentTypes frame.index))
   all_goals
     exact arguments_shape_returns program agreement host environment request matcher codec frame
       (environment.free.entriesOn footprint) profile (by simp [schemasFound, valuesFound, modesFound]) view
@@ -2201,7 +2230,7 @@ theorem expand_returns (program : Program)
   | matcher frame =>
       apply matcher_returns program agreement host environment request matcher codec frame (environment.free.entriesOn footprint) profile
         view (operations.answer host frame.state frame.cursor) (operations.complete host frame.state)
-        (operations.tick host frame.query frame.state (matching frame rfl))
+        (operations.tick host frame.query frame.state (matching frame rfl) frame.scope)
       intro left right
       exact PremiseOperationsExecution.GeneralExecution.QueryExecution.Parameterized.append_encoded_returns
         program lower (fun origin : Nat × List matcher.Choice => .application "ArgumentOrigin"
@@ -2252,7 +2281,7 @@ private def matchingCases (helper : Helper) : SpaceSemantics.Cases := sourceCase
 private theorem matching_shape (helper : Helper)
     (matching : helper = .matchingEnvironment ∨ helper = .matchingStart ∨ helper = .matchingTick ∨
       helper = .matchingComplete ∨ helper = .matchingAnswer ∨ helper = .matchingInput) :
-    (queryEquation helper).body = caseData (v "environment") (matchingCases helper) := by
+    (queryEquation helper).body = caseData (Interpreted.v "environment") (matchingCases helper) := by
   rcases matching with rfl | rfl | rfl | rfl | rfl | rfl <;> kernel_reflexivity
 
 theorem ordinary_environment_returns (program : Program)
@@ -2367,11 +2396,11 @@ theorem ordinary_operations (program : Program)
     RetainedMatchingWire.MatchingOperations program MatchingExecution.ordinary RetainedMatchingWire.ordinaryCodec
       (PremiseOperationsExecution.GeneralExecution.environmentTerm environment free)
       (fun _ => True) (fun _ => True) (fun _ => True) where
-  start := fun host query _ => ordinary_start_returns program agreement lower host environment free query
-  tick := fun host query machine _ => ordinary_tick_returns program agreement lower host environment free query machine
+  start := fun host query _ _ => ordinary_start_returns program agreement lower host environment free query
+  tick := fun host query machine _ _ => ordinary_tick_returns program agreement lower host environment free query machine
   complete := fun host machine => ordinary_complete_returns program agreement lower host environment free machine
   answer := fun host machine cursor => ordinary_answer_returns program agreement lower host environment free machine cursor
-  input := fun host query actual _ _ => ordinary_input_returns program agreement host environment free query actual
+  input := fun host query actual _ _ _ => ordinary_input_returns program agreement host environment free query actual
 
 theorem ordinary_expansionTerm {environment : Environment} {request : Query.Request}
     (expansion : Scheduler.Expansion (Query.Task environment request) (Query.Answer environment request) Query.Obligation) :

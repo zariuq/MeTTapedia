@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+public import Std.Data.HashMap.Basic
 
 /-!
 # Constructor-source emission of finite structural evidence
@@ -11,6 +14,9 @@ against the original requested judgment.
 This is an internal evidence-emission utility, not a portable wire protocol
 or a correctness theorem for a source parser.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,9 +40,9 @@ structure Document where
   names : Std.HashMap (String × String) String := {}
   definitions : Array String := #[]
 
-private def indexed (type : String) (n : Nat) : String := type ++ " " ++ toString n
+def indexed (type : String) (n : Nat) : String := type ++ " " ++ toString n
 
-private def internDeclaration (keyword type body : String) : StateM Document String := do
+def internDeclaration (keyword type body : String) : StateM Document String := do
   let document ← get
   let key := (keyword ++ " " ++ type, body)
   if let some name := document.names[key]? then return name
@@ -52,15 +58,15 @@ def intern (type body : String) : StateM Document String := internDeclaration "d
 This printer does not validate the supplied proposition or proof text. -/
 def internTheorem (type body : String) : StateM Document String := internDeclaration "theorem" type body
 
-private def app (type name : String) (arguments : List (StateM Document String)) :
+def app (type name : String) (arguments : List (StateM Document String)) :
     StateM Document String := do
   let arguments ← arguments.mapM id
   intern type (name ++ String.join (arguments.map fun argument => " (" ++ argument ++ ")"))
 
 variable (types : Types) (root : {n : Nat} → RootCode n → String)
 
-private def head (value : Head) : StateM Document String := intern types.head (reprStr value)
-private def term {n : Nat} (value : Tm Head n) : StateM Document String :=
+def head (value : Head) : StateM Document String := intern types.head (reprStr value)
+def term {n : Nat} (value : Tm Head n) : StateM Document String :=
   intern (indexed types.term n) (reprStr value)
 
 def step : {n : Nat} → StructuralConversionCode.StepCode Head RootCode n → StateM Document String

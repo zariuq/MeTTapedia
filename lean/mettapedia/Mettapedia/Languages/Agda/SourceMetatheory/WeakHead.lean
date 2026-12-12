@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.StaticMetatheory.Regularity
+module
+
+public import Mettapedia.Languages.Agda.StaticMetatheory.Regularity
 
 /-!
 Weak-head syntax and typed contractions for the frozen finite-Set/Pi source.
@@ -9,6 +11,8 @@ There is no converse map from a raw step plus arbitrary source typing.
 No total evaluator, normalization, Pi injectivity, or preservation of all raw
 steps is assumed or asserted.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.WeakHead
 open Mettapedia.Languages.Agda.StaticSpecification

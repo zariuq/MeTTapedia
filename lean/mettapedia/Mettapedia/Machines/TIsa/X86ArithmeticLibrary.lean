@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86TypedArithmetic
-import Mettapedia.Machines.TIsa.X86BlockCompiler
+module
+
+public import Mettapedia.Machines.TIsa.X86TypedArithmetic
+public import Mettapedia.Machines.TIsa.X86BlockCompiler
 
 /-!
 # Optimized t-ISA ADD/SUB in the common source/WP compiler
@@ -8,6 +10,9 @@ The actual aliasing-directed template certificate is joined to the existing
 t-ISA resource recipe and canonical register representation. The shared compiler
 supplies layout, sequencing, source/WP realization and every-prefix frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86ArithmeticLibrary

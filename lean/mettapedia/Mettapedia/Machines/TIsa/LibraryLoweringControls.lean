@@ -1,10 +1,14 @@
-import Mettapedia.Machines.TIsa.LibraryLowering
+module
+
+public import Mettapedia.Machines.TIsa.LibraryLowering
 
 /-!
 Two ordinary bag additions implement one independently specified bulk add.
 The controls distinguish exact completed-call behavior from prefix atomicity
 and reject a replacement which silently reports refusal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.LibraryLowering.Controls

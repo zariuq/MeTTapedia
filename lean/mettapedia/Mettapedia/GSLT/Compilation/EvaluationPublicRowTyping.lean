@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
+import all Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 /-! # Public evaluation from ordinary row typings
 
@@ -7,6 +10,9 @@ executable checks of the uniform compiler are discharged in the theorem.
 The remaining local evidence is structural validation and typing of the
 inferred variable context for each generated rule.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL

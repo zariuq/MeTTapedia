@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfYonedaProductFibre
-import Mettapedia.TypeTheory.ContextualProductCellUniqueness
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaProductFibre
+public import Mettapedia.TypeTheory.ContextualProductCellUniqueness
 
 /-!
 # The original generic evaluator as a native dependent function map
@@ -9,6 +11,9 @@ function display witness with an original argument display witness. Its
 natural transpose uses the chosen right-Kan product. Evaluation preserves
 both witnesses and every subsequent source substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ArithmeticExternalCallPilot
-import Mettapedia.GSLT.Dynamics.RepresentationSwitching
-import Init.Data.SInt.Lemmas
+module
+
+public import Mettapedia.GSLT.LanguageDef.ArithmeticExternalCallPilot
+public import Mettapedia.GSLT.Dynamics.RepresentationSwitching
+public import Init.Data.SInt.Lemmas
 
 /-!
 # Represented integer providers with a guarded signed fast path
@@ -17,6 +19,9 @@ is never identified with a provider fault. The concrete fast path uses Lean's
 actual signed word addition. Neither it nor the abstract provider theorem
 qualifies a C ABI, memory ownership discipline, or GMP implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

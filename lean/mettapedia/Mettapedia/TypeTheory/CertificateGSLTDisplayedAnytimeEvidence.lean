@@ -1,6 +1,8 @@
-import Mettapedia.Logic.DisplayedAnytimeEvidence
-import Mettapedia.TypeTheory.CertificateGSLTAnytimeEvidence
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDischarge
+module
+
+public import Mettapedia.Logic.DisplayedAnytimeEvidence
+public import Mettapedia.TypeTheory.CertificateGSLTAnytimeEvidence
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDischarge
 
 /-!
 # Proof-relevant anytime evidence and staged CertificateGSLT discharge
@@ -16,6 +18,9 @@ derivations.  Once all finite obligations are available at a common stage, an
 open proof plan is discharged to an actual closed derivation.  No timeout,
 score, provenance label, or unverified semantic assumption closes a hole.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

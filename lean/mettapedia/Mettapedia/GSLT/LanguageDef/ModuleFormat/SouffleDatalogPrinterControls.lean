@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceViews
-import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceViews
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
 
 /-! Retained source evidence for the actual authored Datalog grammar keeps
 distinct numeric spellings. Semantic-program printing and native forest
 certification are separate boundaries. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

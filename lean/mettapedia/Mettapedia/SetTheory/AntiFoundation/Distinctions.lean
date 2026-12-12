@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.AntiFoundation.Denotations
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Denotations
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # What each view keeps
@@ -12,6 +14,8 @@ different finer values are a non-trivial fibre. The empty picture is a
 positive example: every view keeps it, and keeps it alone among the menu as
 the empty set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

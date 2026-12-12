@@ -1,5 +1,16 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSourceFloatingHypothesis
-import Mettapedia.Languages.Metamath.MM2NormalAssertionEssentialAddressed
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSourceFloatingHypothesis
+public import Mettapedia.Languages.Metamath.MM2NormalAssertionEssentialAddressed
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSourceAssertionResultResume
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSourceFloatingHypothesis
+import all Mettapedia.Languages.Metamath.MM2NormalAssertionEssentialAddressed
+
+@[expose] public section
 
 /-!
 # Source-bound compressed essential-hypothesis execution
@@ -135,3 +146,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofSourceEssentialHypothesis
+
+end

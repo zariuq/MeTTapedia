@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.LanguageDef.CapabilitySelection
-import Mettapedia.GSLT.LanguageDef.OperationalAdmission
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.LanguageDef.CapabilitySelection
+public import Mettapedia.GSLT.LanguageDef.OperationalAdmission
 
 /-!
 # Revision-indexed admission of request-local maximal native calculi
@@ -25,6 +27,9 @@ calculus, and incomparable request fibres remain incomparable.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKMaximalNativeAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKMaximalNativeAdmission`; it is now `Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
 

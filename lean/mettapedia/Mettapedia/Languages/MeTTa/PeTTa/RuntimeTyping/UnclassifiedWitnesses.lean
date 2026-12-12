@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping.CanonicalTypes
-import Mettapedia.Cybernetics.DistinctionCalculus.ConstructionMiddle
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping.CanonicalTypes
+public import Mettapedia.Cybernetics.DistinctionCalculus.ConstructionMiddle
 
 /-!
 # The witness of an undeclared symbol, read through the contracts' observers
@@ -45,6 +47,8 @@ Readings of expression structure are left out: they are constant on symbols, so 
 do not change any class of symbols. Nominal facts about primitive values are outside
 this fragment, as in `CanonicalTypes`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

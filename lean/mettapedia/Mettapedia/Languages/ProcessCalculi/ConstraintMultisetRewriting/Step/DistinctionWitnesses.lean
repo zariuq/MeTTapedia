@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionObserver
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
-import Mettapedia.GSLT.Core.ObservationControlContract
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionObserver
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+public import Mettapedia.GSLT.Core.ObservationControlContract
 
 /-!
 # Witness-preserving, independently failing observation axes
@@ -11,6 +13,8 @@ retaining each axis's success or failure separately. A failing axis does not
 erase another axis's value or witnesses. The full event word is available as
 a retained discipline; changing its value readout does not rerun effects.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionWitnesses

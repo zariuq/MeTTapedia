@@ -1,8 +1,10 @@
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochasticDiscovery
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochasticRegression
+module
+
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochasticDiscovery
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochasticRegression
 
 /-!
 # PLN world-model experiment package

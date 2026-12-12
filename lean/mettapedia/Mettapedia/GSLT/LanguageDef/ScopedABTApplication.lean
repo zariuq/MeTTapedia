@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SingleSortABT
-import Mettapedia.TypeTheory.ScopeMapFactorization
+module
+
+public import Mettapedia.GSLT.LanguageDef.SingleSortABT
+public import Mettapedia.TypeTheory.ScopeMapFactorization
 
 /-!
 # Scoped application with reordered, repeated and compound arguments
@@ -13,6 +15,8 @@ The model concerns structural scope and capture-avoiding application. Object
 typing, resource grades and logical admission qualify these operations
 separately. No surface syntax or global conversion profile is selected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

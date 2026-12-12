@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralFiringProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrencewiseRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralFiringProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrencewiseRuns
 
 /-! # What confluence means for actual addressed runs
 Any finite set of live root occurrences, unrestricted writes, a fixed
@@ -7,6 +9,9 @@ replacement map and a finite ground program. The streams of matching
 equations are carried through every firing. The branches must rejoin on
 each occurrence, not merely on the set of values or on a common count.
 Their ordered logs need not be identical. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralRunConfluence
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open RulePositions Publication RuleDomains ClosedValues Relation

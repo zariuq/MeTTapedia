@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
 
 /-!
 # Formation and unfolding controls for definition admission
@@ -10,6 +12,8 @@ package. A transparent universe alias supplies the positive control, and its
 actual unfolding preserves a displayed type above its declaration universe.
 -/
 
+@[expose] public section
+
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
 
@@ -17,9 +21,9 @@ namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.DefinitionAdmission
 
 open Presentation Declaration
 
-private def missingName : DeclName := `DefinitionAdmission.MissingType
-private def identityName : DeclName := `DefinitionAdmission.missingIdentity
-private def identityType : Tower.Tm 0 := .pi (.const missingName) (.const missingName)
+def missingName : DeclName := `DefinitionAdmission.MissingType
+def identityName : DeclName := `DefinitionAdmission.missingIdentity
+def identityType : Tower.Tm 0 := .pi (.const missingName) (.const missingName)
 
 def missingIdentitySignature : Signature Tower.Head :=
   Signature.empty.insert identityName ⟨identityType, some (.lam (.var 0))⟩
@@ -41,9 +45,9 @@ theorem missingIdentitySignature_notFormed :
   · simp [extendRules, combinedType, LevelTower.rules, missingIdentitySignature,
       Signature.typeOf?, Signature.insert, Signature.empty, identityName, missingName]
 
-private def aliasName : DeclName := `DefinitionAdmission.UniverseAlias
-private def body : Tower.Tm 0 := sortTm Tower.zero
-private def declaredType : Tower.Tm 0 := sortTm (.succ Tower.zero)
+def aliasName : DeclName := `DefinitionAdmission.UniverseAlias
+def body : Tower.Tm 0 := sortTm Tower.zero
+def declaredType : Tower.Tm 0 := sortTm (.succ Tower.zero)
 
 /-- A transparent, nonempty declaration; unfolding changes a constant to a sort. -/
 def transparentSignature : Signature Tower.Head :=

@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Information
-import Mettapedia.InformationTheory.FiniteProbability
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Information
+public import Mettapedia.InformationTheory.FiniteProbability
 
 /-!
 # Coarsening and the sequential information law
@@ -12,6 +14,8 @@ chain rule `I(S; O1, O2) = I(S; O1) + I(S; O2 | O1)`.
 Collapsing a perfectly observed fair bit to one point drops the gain from
 `log 2` to zero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

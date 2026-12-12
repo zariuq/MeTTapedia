@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.VectorAccess
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
-import Mettapedia.Languages.MM0.Kernel.ProofSharing
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.VectorAccess
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
+public import Mettapedia.Languages.MM0.Kernel.ProofSharing
 
 /-!
 # The hypothesis branch of the retained MM0 checker
@@ -10,6 +12,9 @@ reads the supplied hypotheses directly and returns a completed absence when
 its index is missing. The branch neither searches for evidence nor changes
 the theory or the source store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -85,12 +90,12 @@ theorem data_at_returns (bindings : Subst) (state : State) (storage : Storage)
 def witness (index : Nat) : Atom :=
   .expression [.symbol "MM0:L", .expression [.symbol "MM0:Hyp", natural index]]
 
-private def environmentFor (table definitions theorems context hypotheses : Atom)
+def environmentFor (table definitions theorems context hypotheses : Atom)
     (index : Nat) : Subst :=
   [("witness", witness index), ("hypotheses", hypotheses),
     ("context", context), ("theorems", theorems), ("definitions", definitions), ("table", table)]
 
-private def environment (table definitions theorems context : Atom)
+def environment (table definitions theorems context : Atom)
     (hypotheses : List Atom) (index : Nat) : Subst :=
   environmentFor table definitions theorems context (listValue hypotheses) index
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Calculator.Interaction
-import Mettapedia.GSLT.LanguageDef.Interaction.Migration
+module
+
+public import Mettapedia.Languages.Calculator.Interaction
+public import Mettapedia.GSLT.LanguageDef.Interaction.Migration
 
 /-!
 # The rewriting calculator carries an interaction cut
@@ -17,6 +19,9 @@ The same shape is composition in an interaction category.  That arithmetic
 has it is a fact about the definition of an interaction cut, which asks
 nothing of the contact beyond its sorts and its head position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Constructor and arity tests before an ordered match
@@ -8,6 +10,8 @@ a candidate sequence when every successful match passes it. The matcher
 still decides constraints such as repeated bindings. The proof retains
 each occurrence and its position relative to every other success.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -58,11 +62,12 @@ theorem constructor_arity_separates :
 theorem a_wildcard_overlaps_any_constructor :
     disjoint none (some ("pair", 2)) = false ∧ accepts none ("pair", 2) = true := by decide +kernel
 
-private def headTest (row : String × Nat) : Test String := some (row.1, 0)
-private def matchHead (row : String × Nat) (head : String) : Option Nat :=
-  if head = row.1 then some row.2 else none
+
 
 theorem duplicates_survive_a_shape_index :
+    let headTest (row : String × Nat) : Test String := some (row.1, 0)
+    let matchHead (row : String × Nat) (head : String) : Option Nat :=
+      if head = row.1 then some row.2 else none
     (([("same", 7), ("other", 2), ("same", 7)].filter
       (fun row => accepts (headTest row) ("same", 0))).filterMap (matchHead · "same")) = [7, 7] := by decide +kernel
 

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 
 /-!
 # Navier-Stokes averaged-equation canaries
@@ -7,6 +9,8 @@ Finite canaries for the averaged-equation compatibility layer.  They keep the
 represented-obligation ledger separate from the challenge-world interface
 ledger, because either layer alone is insufficient for route promotion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.TermEqualityClosure
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.TermEqualityClosure
 
 /-!
 Dependent application congruence in the semantic relation. Changing the
 argument changes the intermediate source codomain; the right reduction is
 transported by the actual source equality escaped from the Pi extension law.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

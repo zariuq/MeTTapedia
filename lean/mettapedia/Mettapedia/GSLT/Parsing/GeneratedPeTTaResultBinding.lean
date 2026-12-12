@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.SourceSExprPatternMatching
+module
+
+public import Mettapedia.GSLT.Parsing.SourceSExprPatternMatching
 
 /-!
 # Ground result binding in generated PeTTa
@@ -14,6 +16,9 @@ The laws concern finite, pure, ground answer streams. They do not assert full
 PeTTa execution, early stopping of an infinite generator, or that a particular
 generated callee has the required cardinality.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaResultBinding
 

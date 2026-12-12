@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # Dependent typing canary for rooted GSLT declarations
@@ -10,6 +12,9 @@ ordered inference rules occur only in one `CalculusLanguageDef`; the checker
 contains no branch for this fixture.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.DependentTypingCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -17,71 +22,71 @@ open Mettapedia.OSLF.MeTTaIL.Substitution
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef
 
-private def expressionType : TypeDecl := TypeDecl.plain "Expr"
+def expressionType : TypeDecl := TypeDecl.plain "Expr"
 
-private def expressionConstructor (head : String) (arity : Nat) : GrammarRule :=
+def expressionConstructor (head : String) (arity : Nat) : GrammarRule :=
   { label := head
     category := "Expr"
     params := (List.range arity).map fun index =>
       .simple s!"argument{index}" (.base "Expr")
     syntaxPattern := [] }
 
-private def context : Pattern := .apply "Ctx0" []
-private def universeZero : Pattern := .apply "U0" []
-private def universeOne : Pattern := .apply "U1" []
-private def natural : Pattern := .apply "Nat" []
-private def zero : Pattern := .apply "Zero" []
-private def boolean : Pattern := .apply "Bool" []
-private def falseTerm : Pattern := .apply "False" []
-private def refl : Pattern := .apply "Refl" []
+def context : Pattern := .apply "Ctx0" []
+def universeZero : Pattern := .apply "U0" []
+def universeOne : Pattern := .apply "U1" []
+def natural : Pattern := .apply "Nat" []
+def zero : Pattern := .apply "Zero" []
+def boolean : Pattern := .apply "Bool" []
+def falseTerm : Pattern := .apply "False" []
+def refl : Pattern := .apply "Refl" []
 
-private def pi (domain codomain : Pattern) : Pattern :=
+def pi (domain codomain : Pattern) : Pattern :=
   .apply "Pi" [domain, .lambda none codomain]
 
-private def app (function argument : Pattern) : Pattern :=
+def app (function argument : Pattern) : Pattern :=
   .apply "App" [function, argument]
 
-private def equality (carrier left right : Pattern) : Pattern :=
+def equality (carrier left right : Pattern) : Pattern :=
   .apply "Eq" [carrier, left, right]
 
-private def typing (ctx term type : Pattern) : Pattern :=
+def typing (ctx term type : Pattern) : Pattern :=
   .apply "Ty" [ctx, term, type]
 
-private def converts (source target : Pattern) : Pattern :=
+def converts (source target : Pattern) : Pattern :=
   .apply "Converts" [source, target]
 
-private def ruleId (value : String) : RuleId := ⟨value⟩
+def ruleId (value : String) : RuleId := ⟨value⟩
 
-private def closedTypingRule (id : String) (term type : Pattern) : RuleSchema :=
+def closedTypingRule (id : String) (term type : Pattern) : RuleSchema :=
   { id := ruleId id
     metavariables := []
     premises := []
     conclusion := typing context term type }
 
-private def universeZeroRule : RuleSchema :=
+def universeZeroRule : RuleSchema :=
   closedTypingRule "ty-U0" universeZero universeOne
 
-private def naturalRule : RuleSchema :=
+def naturalRule : RuleSchema :=
   closedTypingRule "ty-Nat" natural universeZero
 
-private def zeroRule : RuleSchema :=
+def zeroRule : RuleSchema :=
   closedTypingRule "ty-Zero" zero natural
 
-private def booleanRule : RuleSchema :=
+def booleanRule : RuleSchema :=
   closedTypingRule "ty-Bool" boolean universeZero
 
-private def falseRule : RuleSchema :=
+def falseRule : RuleSchema :=
   closedTypingRule "ty-False" falseTerm boolean
 
-private def equalityBody : Pattern :=
+def equalityBody : Pattern :=
   equality natural (.bvar 0) (.bvar 0)
 
-private def reflRule : RuleSchema :=
+def reflRule : RuleSchema :=
   closedTypingRule "ty-Refl" refl (pi natural equalityBody)
 
 /-- The codomain metavariable occurs only under one binder: in the `Pi`
 premise and in the explicit-substitution result of application. -/
-private def applicationRule : RuleSchema :=
+def applicationRule : RuleSchema :=
   { id := ruleId "ty-application"
     metavariables :=
       [("ctx", 0), ("function", 0), ("argument", 0), ("domain", 0),
@@ -97,7 +102,7 @@ private def applicationRule : RuleSchema :=
 
 /-- One generic conversion edge executes a checked explicit substitution.
 The side condition refers only to the ordered rule arguments. -/
-private def explicitSubstitutionRule : RuleSchema :=
+def explicitSubstitutionRule : RuleSchema :=
   { id := ruleId "conversion-explicit-substitution"
     metavariables := [("body", 1), ("replacement", 0), ("result", 0)]
     premises := []
@@ -106,7 +111,7 @@ private def explicitSubstitutionRule : RuleSchema :=
         (.fvar "result")
     sideConditions := [.explicitSubstitution 0 0 1 2] }
 
-private def conversionTypingRule : RuleSchema :=
+def conversionTypingRule : RuleSchema :=
   { id := ruleId "ty-conversion"
     metavariables :=
       [("ctx", 0), ("term", 0), ("source", 0), ("target", 0)]
@@ -116,7 +121,7 @@ private def conversionTypingRule : RuleSchema :=
     conclusion :=
       typing (.fvar "ctx") (.fvar "term") (.fvar "target") }
 
-private abbrev definition : CalculusLanguageDef :=
+abbrev definition : CalculusLanguageDef :=
   { name := "dependent-typing-canary"
     types := [expressionType]
     terms :=
@@ -150,7 +155,7 @@ private theorem language_validate : language.validate = [] := by
       LanguageDef.typeNames, TypeDecl.plain, TermParam.typeExpr,
       TypeExpr.baseNames]
 
-private theorem definition_valid : definition.isValid = true := by
+theorem definition_valid : definition.isValid = true := by
   have hvalidate : definition.toLanguageDef.validate = [] := by
     simpa [language] using language_validate
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
@@ -185,36 +190,36 @@ private theorem totalTheory_Term :
   unfold totalTheory CalculusLanguageDef.toGSLTOfEquationFree
   rfl
 
-private def checked : ValidatedCalculusLanguageDef := ⟨definition, definition_valid⟩
+def checked : ValidatedCalculusLanguageDef := ⟨definition, definition_valid⟩
 
-private def reflTypingProof : RawProof :=
+def reflTypingProof : RawProof :=
   .node { ruleId := ruleId "ty-Refl", arguments := [] } []
 
-private def zeroTypingProof : RawProof :=
+def zeroTypingProof : RawProof :=
   .node { ruleId := ruleId "ty-Zero", arguments := [] } []
 
-private def falseTypingProof : RawProof :=
+def falseTypingProof : RawProof :=
   .node { ruleId := ruleId "ty-False", arguments := [] } []
 
-private def applicationTerm : Pattern := app refl zero
+def applicationTerm : Pattern := app refl zero
 
-private def structuralResult : Pattern := .subst equalityBody zero
+def structuralResult : Pattern := .subst equalityBody zero
 
-private def computedResult : Pattern := equality natural zero zero
+def computedResult : Pattern := equality natural zero zero
 
-private def applicationProof : RawProof :=
+def applicationProof : RawProof :=
   .node
     { ruleId := ruleId "ty-application"
       arguments := [context, refl, zero, natural, equalityBody] }
     [reflTypingProof, zeroTypingProof]
 
-private def conversionProof : RawProof :=
+def conversionProof : RawProof :=
   .node
     { ruleId := ruleId "conversion-explicit-substitution"
       arguments := [equalityBody, zero, computedResult] }
     []
 
-private def convertedApplicationProof : RawProof :=
+def convertedApplicationProof : RawProof :=
   .node
     { ruleId := ruleId "ty-conversion"
       arguments := [context, applicationTerm, structuralResult, computedResult] }
@@ -242,7 +247,7 @@ theorem dependent_application_accepts :
     Pattern.hasCanonicalBinderMetadataList, instantiateBVar,
     instantiateBVarAt, liftBVars]
 
-private def mismatchedApplicationProof : RawProof :=
+def mismatchedApplicationProof : RawProof :=
   .node
     { ruleId := ruleId "ty-application"
       arguments := [context, refl, falseTerm, natural, equalityBody] }
@@ -266,7 +271,7 @@ theorem argument_type_mismatch_rejects :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def omittedConversionProof : RawProof :=
+def omittedConversionProof : RawProof :=
   .node
     { ruleId := ruleId "ty-conversion"
       arguments := [context, applicationTerm, structuralResult, computedResult] }
@@ -292,7 +297,7 @@ theorem omitted_conversion_rejects :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def swappedApplicationChildren : RawProof :=
+def swappedApplicationChildren : RawProof :=
   .node
     { ruleId := ruleId "ty-application"
       arguments := [context, refl, zero, natural, equalityBody] }
@@ -317,7 +322,7 @@ theorem swapped_application_children_reject :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def invalidConversionProof : RawProof :=
+def invalidConversionProof : RawProof :=
   .node
     { ruleId := ruleId "conversion-explicit-substitution"
       arguments := [equalityBody, zero, equality natural zero falseTerm] }
@@ -342,7 +347,7 @@ theorem fabricated_conversion_result_rejects :
     Pattern.hasCanonicalBinderMetadataList, instantiateBVar,
     instantiateBVarAt, liftBVars]
 
-private def falseUniverseCeilingProof : RawProof :=
+def falseUniverseCeilingProof : RawProof :=
   .node { ruleId := ruleId "ty-U0", arguments := [] } []
 
 /-- Negative: the finite universe declaration contains `U0 : U1` but no

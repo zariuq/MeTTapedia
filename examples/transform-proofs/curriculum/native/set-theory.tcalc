@@ -1,0 +1,75 @@
+(store set)
+(prefix "lesson_sets_")
+(store-map given)
+(store-map hypothesis)
+(store-map licensed)
+(store-map proved)
+
+(mode set-term (in $term))
+(mode proposition (in $formula))
+(mode synth (in $proof) (out $formula $witness))
+
+(infer set/parameter (given $x Set) --- (set-term $x))
+(infer set/element (given $x Element) --- (set-term $x))
+(infer set/single (set-term $a) --- (set-term (single $a)))
+(infer set/union (set-term $a) (set-term $b) --- (set-term (union $a $b)))
+(infer set/power (set-term $a) --- (set-term (power $a)))
+(infer set/universe (set-term $a) --- (set-term (univ $a)))
+(infer set/image (given $f Map) (set-term $a) --- (set-term (repl $a $f)))
+(infer set/application (given $f Map) (set-term $x) --- (set-term (ap $f $x)))
+(infer set/choice (given $p Predicate) --- (set-term (choose $p)))
+
+(infer proposition/element (set-term $x) (set-term $a) --- (proposition (in $x $a)))
+(infer proposition/subset (set-term $a) (set-term $b) --- (proposition (subset $a $b)))
+(infer proposition/equality (set-term $a) (set-term $b) --- (proposition (set-eq $a $b)))
+(infer proposition/application (given $p Predicate) (set-term $x) --- (proposition (ap $p $x)))
+
+(infer premise
+  (hypothesis $h $a)
+  (proposition $a)
+  --- (synth $h $a $h))
+(infer subset-elimination
+  (synth $p (subset $a $b) $left)
+  (synth $q (in $x $a) $right)
+  --- (synth (subset-elim $p $q) (in $x $b) (Subq-elim $a $b $x $left $right)))
+(infer subset-reflexivity
+  (set-term $a)
+  --- (synth (subset-refl $a) (subset $a $a) (Subq_refl $a)))
+(infer extensionality
+  (licensed set_ext yes)
+  (synth $p (subset $a $b) $left)
+  (synth $q (subset $b $a) $right)
+  --- (synth (ext $p $q) (set-eq $a $b) (set_ext $a $b $left $right)))
+(infer universe-member
+  (licensed UnivOf_In yes)
+  (set-term $a)
+  --- (synth (univ-in $a) (in $a (univ $a)) (UnivOf_In $a)))
+(infer power-member
+  (licensed UnivOf_Power yes)
+  (synth $p (in $a (univ $u)) $w)
+  --- (synth (power-in $p) (in (power $a) (univ $u)) (UnivOf_Power $u $a $w)))
+(infer singleton-member
+  (licensed SingI yes)
+  (set-term $x)
+  --- (synth (single-in $x) (in $x (single $x)) (SingI $x)))
+(infer union-member
+  (licensed binunionI1 yes)
+  (set-term $b)
+  (synth $p (in $x $a) $w)
+  --- (synth (union-left $b $p) (in $x (union $a $b)) (binunionI1 $a $b $x $w)))
+(infer image-member
+  (licensed ReplI yes)
+  (given $f Map)
+  (synth $p (in $x $a) $w)
+  --- (synth (repl-in $f $p) (in (ap $f $x) (repl $a $f)) (ReplI $a $f $x $w)))
+(infer choose-witness
+  (licensed Eps_i_ax yes)
+  (synth $p (ap $f $x) $w)
+  (given $f Predicate)
+  --- (synth (choice $p) (ap $f (choose $f)) (Eps_i_ax $f $x $w)))
+
+(admit check
+  (read (show $name $goal $proof))
+  (synth $proof $goal $witness)
+  (absent (proved $name $_))
+  --- (proved $name (certified $goal $witness)))

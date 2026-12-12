@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
 
 /-!
 # PNP `Kpoly` coverage anchors: finite-probe image obstructions
 
 Finite-probe image cardinality obstructions and their exact-visible pullbacks through raw `(a,b)` factors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

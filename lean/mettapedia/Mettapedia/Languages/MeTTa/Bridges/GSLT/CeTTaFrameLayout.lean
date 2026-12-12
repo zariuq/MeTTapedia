@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameLayoutCode
-import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback
+module
+
+public import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameLayoutCode
+public import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback
 
 /-!
 # CeTTa's frame identities as a declared layout
@@ -18,6 +20,8 @@ reading (`unpackHandle`, `unpackGeneration`), the same checked reading
 (`decode?`), the same words (`encoding`). The hand codec's round trip follows
 from the generic one (`decode_encode_of_layout`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +51,7 @@ theorem frameIdentity_parts {w : Nat} (hw : w < 2 ^ 32) :
   unfold Code.parts
   by_cases first : w < 2 ^ 31
   · have h0 : w / 2 ^ 31 = 0 := by omega
-    simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, if_true, frameClass, readPlaces, Mettapedia.GSLT.LanguageDef.LayoutAlgebra.get,
+    simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, ite_true, frameClass, readPlaces, Mettapedia.GSLT.LanguageDef.LayoutAlgebra.get,
       List.map, unpackHandle, unpackGeneration, first]
     simp only [Nat.reduceSub, Nat.reduceAdd, Nat.pow_zero, Nat.div_one, Nat.add_zero, List.cons.injEq,
       and_true]
@@ -55,7 +59,7 @@ theorem frameIdentity_parts {w : Nat} (hw : w < 2 ^ 32) :
   · have h0 : ¬ w / 2 ^ 31 = 0 := by omega
     by_cases second : w < 3 * 2 ^ 30
     · have h1 : w % 2 ^ 31 / 2 ^ 30 = 0 := by omega
-      simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, if_true, if_false, frameClass, readPlaces,
+      simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, ite_true, ite_false, frameClass, readPlaces,
         List.map, unpackHandle, unpackGeneration, first, second]
       simp only [Nat.reduceSub, Nat.reduceAdd, Nat.pow_zero, Nat.div_one, Nat.add_zero,
         List.cons.injEq, and_true, classOneFirst, Mettapedia.GSLT.LanguageDef.LayoutAlgebra.get]
@@ -63,7 +67,7 @@ theorem frameIdentity_parts {w : Nat} (hw : w < 2 ^ 32) :
     · have h1 : ¬ w % 2 ^ 31 / 2 ^ 30 = 0 := by omega
       by_cases third : w < 7 * 2 ^ 29
       · have h2 : w % 2 ^ 31 % 2 ^ 30 / 2 ^ 29 = 0 := by omega
-        simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, if_true, if_false, frameClass,
+        simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, ite_true, ite_false, frameClass,
           readPlaces, Mettapedia.GSLT.LanguageDef.LayoutAlgebra.get, List.map, unpackHandle, unpackGeneration, first, second, third]
         simp only [Nat.reduceSub, Nat.reduceAdd, Nat.pow_zero, Nat.div_one, Nat.add_zero,
           List.cons.injEq, and_true, classTwoFirst]
@@ -71,13 +75,13 @@ theorem frameIdentity_parts {w : Nat} (hw : w < 2 ^ 32) :
       · have h2 : ¬ w % 2 ^ 31 % 2 ^ 30 / 2 ^ 29 = 0 := by omega
         by_cases fourth : w < 15 * 2 ^ 28
         · have h3 : w % 2 ^ 31 % 2 ^ 30 % 2 ^ 29 / 2 ^ 28 = 0 := by omega
-          simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, h3, if_true, if_false, frameClass,
+          simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, h3, ite_true, ite_false, frameClass,
             readPlaces, Mettapedia.GSLT.LanguageDef.LayoutAlgebra.get, List.map, unpackHandle, unpackGeneration, first, second, third, fourth]
           simp only [Nat.reduceSub, Nat.reduceAdd, Nat.pow_zero, Nat.div_one, Nat.add_zero,
             List.cons.injEq, and_true, classThreeFirst]
           omega
         · have h3 : ¬ w % 2 ^ 31 % 2 ^ 30 % 2 ^ 29 / 2 ^ 28 = 0 := by omega
-          simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, code_handleLimit, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, h3, if_false, reservedClass,
+          simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, code_handleLimit, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, h3, ite_false, reservedClass,
             readPlaces, Mettapedia.GSLT.LanguageDef.LayoutAlgebra.get, List.map, unpackHandle, unpackGeneration, first, second, third, fourth]
           simp only [Nat.reduceSub, Nat.reduceAdd, Nat.pow_zero, Nat.div_one, Nat.add_zero,
             List.cons.injEq, and_true, handleLimit]
@@ -96,11 +100,11 @@ theorem frameIdentity_admits {w : Nat} (hw : w < 2 ^ 32) :
   unfold Representable
   by_cases first : w < 2 ^ 31
   · have h0 : w / 2 ^ 31 = 0 := by omega
-    simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, if_true, frameClass, Case.admits, within,
+    simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, ite_true, frameClass, Case.admits, within,
       unpackHandle, unpackGeneration, first, generationMax]
     simp only [classOneFirst, handleLimit, Bool.not_false, Bool.true_and, Bool.and_true]
     have : w % 2 ^ 20 < 2 ^ 20 := Nat.mod_lt _ (by decide)
-    simp only [show w % 2 ^ 20 < 2 ^ 20 from this, if_true]
+    simp only [show w % 2 ^ 20 < 2 ^ 20 from this, ite_true]
     simp only [← Bool.decide_and, decide_eq_decide]; omega
   · have h0 : ¬ w / 2 ^ 31 = 0 := by omega
     by_cases second : w < 3 * 2 ^ 30
@@ -108,7 +112,7 @@ theorem frameIdentity_admits {w : Nat} (hw : w < 2 ^ 32) :
       have n0 : ¬ classOneFirst + w % 2 ^ 24 < classOneFirst := by omega
       have n1 : classOneFirst + w % 2 ^ 24 < classTwoFirst := by
         unfold classOneFirst classTwoFirst; omega
-      simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, if_true, if_false, admits_class,
+      simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, ite_true, ite_false, admits_class,
         unpackHandle, unpackGeneration, first, second, generationMax, n0, n1]
       simp only [← Bool.decide_and, decide_eq_decide]
       unfold classOneFirst handleLimit
@@ -121,7 +125,7 @@ theorem frameIdentity_admits {w : Nat} (hw : w < 2 ^ 32) :
         have n1 : ¬ classTwoFirst + w % 2 ^ 26 < classTwoFirst := by omega
         have n2 : classTwoFirst + w % 2 ^ 26 < classThreeFirst := by
           unfold classTwoFirst classThreeFirst; omega
-        simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, if_true, if_false, admits_class,
+        simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, ite_true, ite_false, admits_class,
           unpackHandle, unpackGeneration, first, second, third, generationMax, n0, n1, n2]
         simp only [← Bool.decide_and, decide_eq_decide]
         unfold classTwoFirst handleLimit
@@ -134,13 +138,13 @@ theorem frameIdentity_admits {w : Nat} (hw : w < 2 ^ 32) :
           have n1 : ¬ classThreeFirst + w % 2 ^ 26 < classTwoFirst := by
             unfold classTwoFirst classThreeFirst; omega
           have n2 : ¬ classThreeFirst + w % 2 ^ 26 < classThreeFirst := by omega
-          simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, h3, if_true, if_false, admits_class,
+          simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, h3, ite_true, ite_false, admits_class,
             unpackHandle, unpackGeneration, first, second, third, fourth, generationMax, n0, n1, n2]
           simp only [← Bool.decide_and, decide_eq_decide]
           unfold classThreeFirst handleLimit
           omega
         · have h3 : ¬ w % 2 ^ 31 % 2 ^ 30 % 2 ^ 29 / 2 ^ 28 = 0 := by omega
-          simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, code_handleLimit, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, h3, if_false, reservedClass,
+          simp only [frameIdentity, code_classOneFirst, code_classTwoFirst, code_classThreeFirst, code_handleLimit, Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie.locate, h0, h1, h2, h3, ite_false, reservedClass,
             Case.admits, unpackHandle, first, second, third, fourth]
           simp only [Bool.not_true, Bool.false_and, false_eq_decide_iff, not_and]
           intro _ h
@@ -201,7 +205,7 @@ theorem frameIdentity_encode {token : Token} (valid : Representable token) :
       rw [admits_class]; unfold classOneFirst at c0; simp; omega
     simp only [List.find?_cons, a0, Option.map_some, Option.some.injEq]
     rw [value_class (by unfold classOneFirst at c0; omega) (by omega)]
-    simp only [encoding, c0, if_true, frameIdentity]
+    simp only [encoding, c0, ite_true, frameIdentity]
     unfold classOneFirst at c0
     omega
   · have a0 : (frameClass 20 0 1 11 2046).admits [h, g] = false := by
@@ -212,7 +216,7 @@ theorem frameIdentity_encode {token : Token} (valid : Representable token) :
         rw [admits_class]; unfold classOneFirst at c0 ⊢; unfold classTwoFirst at c1; simp; omega
       simp only [List.find?_cons, a0, a1, Option.map_some, Option.some.injEq]
       rw [value_class (by unfold classOneFirst classTwoFirst at *; omega) (by omega)]
-      simp only [encoding, c0, c1, if_true, if_false, frameIdentity]
+      simp only [encoding, c0, c1, ite_true, ite_false, frameIdentity]
       unfold classOneFirst classTwoFirst at *
       omega
     · have a1 : (frameClass 24 classOneFirst classOneFirst 6 62).admits [h, g] = false := by
@@ -223,7 +227,7 @@ theorem frameIdentity_encode {token : Token} (valid : Representable token) :
           rw [admits_class]; unfold classTwoFirst at c1 ⊢; unfold classThreeFirst at c2; simp; omega
         simp only [List.find?_cons, a0, a1, a2, Option.map_some, Option.some.injEq]
         rw [value_class (by unfold classTwoFirst classThreeFirst at *; omega) (by omega)]
-        simp only [encoding, c0, c1, c2, if_true, if_false, frameIdentity]
+        simp only [encoding, c0, c1, c2, ite_true, ite_false, frameIdentity]
         unfold classOneFirst classTwoFirst classThreeFirst at *
         omega
       · have hg : g ≤ 2 := by simpa [generationMax, c0, c1, c2] using gmax
@@ -233,7 +237,7 @@ theorem frameIdentity_encode {token : Token} (valid : Representable token) :
           rw [admits_class]; unfold classThreeFirst at c2 ⊢; simp; omega
         simp only [List.find?_cons, a0, a1, a2, a3, Option.map_some, Option.some.injEq]
         rw [value_class (by unfold classThreeFirst at *; omega) (by omega)]
-        simp only [encoding, c0, c1, c2, if_false, frameIdentity]
+        simp only [encoding, c0, c1, c2, ite_false, frameIdentity]
         unfold classOneFirst classTwoFirst classThreeFirst at *
         omega
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Step
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Step
 
 /-!
 # Actual selected row openings denote valid readings
@@ -8,6 +10,8 @@ equations of each selected schematic datum. Reading soundness is proved from
 these equations, not assumed as part of admission. Freshness remains the
 separate condition needed for the converse realization of independent uses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

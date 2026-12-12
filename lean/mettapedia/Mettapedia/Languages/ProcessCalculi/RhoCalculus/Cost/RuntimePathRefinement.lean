@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
 
 /-!
 # Executable path refinement to declarative funded steps
@@ -11,6 +13,9 @@ normalized executable successor and that declarative target.  Keeping the
 seam explicit is essential: static rho normalization is not definitional
 equality of cost syntax.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

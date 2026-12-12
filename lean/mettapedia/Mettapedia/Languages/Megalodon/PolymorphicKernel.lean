@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.TermQuantifiedKernel
+module
+
+public import Mettapedia.Languages.Megalodon.TermQuantifiedKernel
 
 /-!
 # Megalodon polymorphic proof-kernel authority
@@ -14,6 +16,9 @@ and term-quantifier proof are all checked by the same finite coGSLT
 definition.  Conversion, named known proofs, and polymorphic term
 application remain separate later layers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -350,16 +355,16 @@ def coGSLTSource : coGSLTDefinition.authoredGSLT.Term :=
       some definition.toCalculus :=
   definition.toExtended_elaborate_authoredSource
 
-private def node (id : String) (arguments : List Pattern)
+def node (id : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node { ruleId := ruleId id, arguments } children
 
-private abbrev ENat := TermQuantifiedKernel.encodeNat
-private abbrev ETp := TermQuantifiedKernel.encodeTp
-private abbrev ETm := TermQuantifiedKernel.encodeTm
-private abbrev ETyCtx := TermQuantifiedKernel.encodeTypeContext
-private abbrev EPfCtx := TermQuantifiedKernel.encodeProofContext
-private abbrev ESig := TermQuantifiedKernel.encodeSignature
+abbrev ENat := TermQuantifiedKernel.encodeNat
+abbrev ETp := TermQuantifiedKernel.encodeTp
+abbrev ETm := TermQuantifiedKernel.encodeTm
+abbrev ETyCtx := TermQuantifiedKernel.encodeTypeContext
+abbrev EPfCtx := TermQuantifiedKernel.encodeProofContext
+abbrev ESig := TermQuantifiedKernel.encodeSignature
 
 /-! ## Exact polymorphic theorem reconstructed by Megalodon -/
 
@@ -402,134 +407,134 @@ theorem mathdata_kernel_accepts :
 def goal : Pattern :=
   proves (ESig []) (ENat 0) (ETyCtx []) (EPfCtx []) (ETm goalTerm)
 
-private def lessZeroOneArticle : RawProof :=
+def lessZeroOneArticle : RawProof :=
   node "megalodon-term-less-zero" [ENat 0]
 
-private def lessZeroTwoArticle : RawProof :=
+def lessZeroTwoArticle : RawProof :=
   node "megalodon-term-less-zero" [ENat 1]
 
-private def plainVarArticle : RawProof :=
+def plainVarArticle : RawProof :=
   node "megalodon-poly-type-var" [ENat 1, ENat 0]
     [lessZeroOneArticle]
 
-private def plainPropArticle : RawProof :=
+def plainPropArticle : RawProof :=
   node "megalodon-poly-type-prop" [ENat 1]
 
-private def plainPTypeArticle : RawProof :=
+def plainPTypeArticle : RawProof :=
   node "megalodon-poly-type-arr" [ENat 1, ETp (.var 0), ETp .prop]
     [plainVarArticle, plainPropArticle]
 
-private def typePAtPContextArticle : RawProof :=
+def typePAtPContextArticle : RawProof :=
   node "megalodon-poly-term-var-zero"
     [ESig [], ENat 1, ETyCtx [], ETp pType]
 
-private def typePAtXContextArticle : RawProof :=
+def typePAtXContextArticle : RawProof :=
   node "megalodon-poly-term-var-succ"
     [ESig [], ENat 1, ETyCtx [pType], ETp (.var 0), ENat 0, ETp pType]
     [typePAtPContextArticle]
 
-private def typePAtYXContextArticle : RawProof :=
+def typePAtYXContextArticle : RawProof :=
   node "megalodon-poly-term-var-succ"
     [ESig [], ENat 1, ETyCtx [.var 0, pType], ETp (.var 0), ENat 1,
       ETp pType]
     [typePAtXContextArticle]
 
-private def typeXAtXPContextArticle : RawProof :=
+def typeXAtXPContextArticle : RawProof :=
   node "megalodon-poly-term-var-zero"
     [ESig [], ENat 1, ETyCtx [pType], ETp (.var 0)]
 
-private def typeYAtYXPContextArticle : RawProof :=
+def typeYAtYXPContextArticle : RawProof :=
   node "megalodon-poly-term-var-zero"
     [ESig [], ENat 1, ETyCtx [.var 0, pType], ETp (.var 0)]
 
-private def typeForallBodyArticle : RawProof :=
+def typeForallBodyArticle : RawProof :=
   node "megalodon-poly-term-app"
     [ESig [], ENat 1, ETyCtx [.var 0, pType], ETm (.db 1), ETm (.db 0),
       ETp (.var 0), ETp .prop]
     [typePAtXContextArticle, typeXAtXPContextArticle]
 
-private def typeForallDomainArticle : RawProof :=
+def typeForallDomainArticle : RawProof :=
   node "megalodon-poly-term-all"
     [ESig [], ENat 1, ETyCtx [pType], ETp (.var 0), ETm forallBody]
     [plainVarArticle, typeForallBodyArticle]
 
-private def typeShiftedForallBodyArticle : RawProof :=
+def typeShiftedForallBodyArticle : RawProof :=
   node "megalodon-poly-term-app"
     [ESig [], ENat 1, ETyCtx [.var 0, .var 0, pType], ETm (.db 2),
       ETm (.db 0), ETp (.var 0), ETp .prop]
     [typePAtYXContextArticle, typeYAtYXPContextArticle]
 
-private def typeShiftedForallDomainArticle : RawProof :=
+def typeShiftedForallDomainArticle : RawProof :=
   node "megalodon-poly-term-all"
     [ESig [], ENat 1, ETyCtx [.var 0, pType], ETp (.var 0),
       ETm shiftedForallBody]
     [plainVarArticle, typeShiftedForallBodyArticle]
 
-private def addZeroZeroArticle : RawProof :=
+def addZeroZeroArticle : RawProof :=
   node "megalodon-term-add-zero" [ENat 0]
 
-private def addZeroOneArticle : RawProof :=
+def addZeroOneArticle : RawProof :=
   node "megalodon-term-add-zero" [ENat 1]
 
-private def shiftVarZeroByZeroArticle : RawProof :=
+def shiftVarZeroByZeroArticle : RawProof :=
   node "megalodon-term-shift-var-zero" [ENat 0, ENat 0, ENat 0]
     [addZeroZeroArticle]
 
-private def shiftVarZeroByOneArticle : RawProof :=
+def shiftVarZeroByOneArticle : RawProof :=
   node "megalodon-term-shift-var-zero" [ENat 1, ENat 0, ENat 1]
     [addZeroOneArticle]
 
-private def shiftPArticle : RawProof :=
+def shiftPArticle : RawProof :=
   node "megalodon-term-shift-var-succ"
     [ENat 1, ENat 0, ENat 0, ENat 1]
     [shiftVarZeroByOneArticle]
 
-private def shiftBoundVarArticle : RawProof :=
+def shiftBoundVarArticle : RawProof :=
   node "megalodon-term-shift-var-below" [ENat 1, ENat 0]
 
-private def shiftForallBodyArticle : RawProof :=
+def shiftForallBodyArticle : RawProof :=
   node "megalodon-term-shift-app"
     [ENat 1, ENat 1, ETm (.db 1), ETm (.db 0), ETm (.db 2), ETm (.db 0)]
     [shiftPArticle, shiftBoundVarArticle]
 
-private def shiftForallDomainArticle : RawProof :=
+def shiftForallDomainArticle : RawProof :=
   node "megalodon-term-shift-all"
     [ENat 1, ENat 0, ETp (.var 0), ETm forallBody,
       ETm shiftedForallBody]
     [shiftForallBodyArticle]
 
-private def shiftProofNilArticle : RawProof :=
+def shiftProofNilArticle : RawProof :=
   node "megalodon-term-shift-proof-nil" [ENat 1, ENat 0]
 
-private def shiftProofContextArticle : RawProof :=
+def shiftProofContextArticle : RawProof :=
   node "megalodon-term-shift-proof-cons"
     [ENat 1, ENat 0, ETm forallDomain, EPfCtx [],
       ETm shiftedForallDomain, EPfCtx []]
     [shiftForallDomainArticle, shiftProofNilArticle]
 
-private def typeHypArticle : RawProof :=
+def typeHypArticle : RawProof :=
   node "megalodon-poly-proof-hyp-zero"
     [ESig [], ENat 1, ETyCtx [.var 0, pType], EPfCtx [],
       ETm shiftedForallDomain]
     [typeShiftedForallDomainArticle]
 
-private def substitutePArticle : RawProof :=
+def substitutePArticle : RawProof :=
   node "megalodon-term-subst-var-above"
     [ENat 0, ETm (.db 0), ENat 1]
     [lessZeroTwoArticle]
 
-private def substituteBoundVarArticle : RawProof :=
+def substituteBoundVarArticle : RawProof :=
   node "megalodon-term-subst-var-equal"
     [ENat 0, ETm (.db 0), ETm (.db 0)]
     [shiftVarZeroByZeroArticle]
 
-private def substituteForallBodyArticle : RawProof :=
+def substituteForallBodyArticle : RawProof :=
   node "megalodon-term-subst-app"
     [ENat 0, ETm (.db 0), ETm (.db 2), ETm (.db 0),
       ETm (.db 1), ETm (.db 0)]
     [substitutePArticle, substituteBoundVarArticle]
 
-private def proofTermApplicationArticle : RawProof :=
+def proofTermApplicationArticle : RawProof :=
   node "megalodon-poly-proof-all-elim"
     [ESig [], ENat 1, ETyCtx [.var 0, pType],
       EPfCtx [shiftedForallDomain], ETp (.var 0),
@@ -537,20 +542,20 @@ private def proofTermApplicationArticle : RawProof :=
     [typeHypArticle, typeXAtXPContextArticle,
       substituteForallBodyArticle]
 
-private def proofXIntroductionArticle : RawProof :=
+def proofXIntroductionArticle : RawProof :=
   node "megalodon-poly-proof-all-intro"
     [ESig [], ENat 1, ETyCtx [pType], EPfCtx [forallDomain],
       EPfCtx [shiftedForallDomain], ETp (.var 0), ETm forallBody]
     [plainVarArticle, shiftProofContextArticle,
       proofTermApplicationArticle]
 
-private def proofImpIntroductionArticle : RawProof :=
+def proofImpIntroductionArticle : RawProof :=
   node "megalodon-poly-proof-imp-intro"
     [ESig [], ENat 1, ETyCtx [pType], EPfCtx [],
       ETm forallDomain, ETm forallDomain]
     [typeForallDomainArticle, proofXIntroductionArticle]
 
-private def proofPIntroductionArticle : RawProof :=
+def proofPIntroductionArticle : RawProof :=
   node "megalodon-poly-proof-all-intro"
     [ESig [], ENat 1, ETyCtx [], EPfCtx [], EPfCtx [],
       ETp pType, ETm (.imp forallDomain forallDomain)]

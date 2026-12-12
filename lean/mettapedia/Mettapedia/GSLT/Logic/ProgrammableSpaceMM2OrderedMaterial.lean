@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceMM2KeyReadings
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorControls
-import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterialFamilies
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceMM2KeyReadings
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorControls
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterialFamilies
+
+@[expose] public section
 
 /-!
 # Row-major MM2 execution and its declared material observations
@@ -280,3 +284,5 @@ theorem decoder_recovers_actual_continuation :
     (world 2) beforeState afterCommit (.execute actual_publication_step)
 
 end Mettapedia.GSLT.Logic.ProgrammableSpaceMM2OrderedMaterial
+
+end

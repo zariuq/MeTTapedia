@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PresentationExprSemantics
-import Mettapedia.GSLT.Parsing.SeparatorPlan
+module
+
+public import Mettapedia.GSLT.Parsing.PresentationExprSemantics
+public import Mettapedia.GSLT.Parsing.SeparatorPlan
 
 /-!
 # Executable correspondence for presentation-derived separator plans
@@ -10,6 +12,9 @@ at the byte level.  The executable classifier consults the presentation's
 actual member facts, while the specification side is the proof-relevant
 scannerless `Expr` semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

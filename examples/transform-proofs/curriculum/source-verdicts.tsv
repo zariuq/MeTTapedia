@@ -1,0 +1,81 @@
+file	verdict	note
+Coq/FEAT01_universes_classes_ltac.v	accept	1 inline refusals
+Coq/ICL01_types_functions.v	accept	4 inline refusals
+Coq/ICL02_propositions_proofs.v	accept	3 inline refusals
+Coq/ICL03_def_vs_prop_equality.v	accept	2 inline refusals
+Coq/ICL04_induction_recursion.v	accept	1 inline refusals
+Coq/ICL05_truthvalue_elim_restriction.v	accept	2 inline refusals
+Coq/ICL06_sum_sigma.v	accept	2 inline refusals
+Coq/ICL07_inductive_predicates.v	accept	1 inline refusals
+Coq/ICL08_lists.v	accept	1 inline refusals
+Coq/ICL09_unification.v	accept	1 inline refusals
+Coq/ICL10_propositional_entailment.v	accept	1 inline refusals
+Coq/ICL11_tableau.v	accept	1 inline refusals
+Coq/ICL12_gentzen.v	accept	1 inline refusals
+Coq/ICL13_nd_soundness.v	accept	1 inline refusals
+Coq/ICL14_nd_completeness.v	accept	1 inline refusals
+Coq/ICL15_tableau_decision.v	accept	1 inline refusals
+Lean/01_basics.lean	accept	
+Lean/02_induction.lean	accept	
+Lean/03_propositions.lean	accept	
+Lean/04_equality.lean	accept	
+Lean/05_inductive_types.lean	accept	
+Lean/06_sigma_dependent.lean	accept	
+Lean/07_universes_recursors.lean	accept	
+Lean/08_typeclasses.lean	accept	
+Lean/09_monads_do.lean	accept	
+Lean/10_tactics.lean	accept	
+Lean/11_conv.lean	accept	
+Lean/12_metaprogramming.lean	accept	
+Lean/13_quotients.lean	accept	
+Lean/14_proof_irrelevance_eta.lean	accept	
+Lean/15_impredicative_axioms.lean	accept	
+Lean/16_binders_debruijn.lean	accept	
+Lean/neg_bad_quot_lift.lean	refuse	
+Lean/neg_binder_capture_claim.lean	refuse	
+Lean/neg_empty_vec_head.lean	refuse	
+Lean/neg_failed_rfl.lean	refuse	
+Lean/neg_illtyped_app.lean	refuse	
+Lean/neg_missing_instance.lean	refuse	
+Lean/neg_nonexhaustive.lean	refuse	
+Lean/neg_sorry.lean	refuse	
+Lean/neg_tactic_gap.lean	refuse	
+Lean/neg_type_mismatch.lean	refuse	
+Megalodon/01_basics.mg	accept	
+Megalodon/02_tactics.mg	accept	
+Megalodon/03_sets.mg	accept	
+Megalodon/04_extensionality_choice.mg	accept	
+Megalodon/05_tg_universe.mg	accept	
+Megalodon/06_pairing_singletons.mg	accept	
+Megalodon/07_separation_replacement.mg	accept	
+Megalodon/neg_type_mismatch.mg	refuse	
+Megalodon/neg_unproved_goal.mg	refuse	
+Megalodon/neg_wrong_exact.mg	refuse	
+HOL/HOL01_logicScript.sml	accept	
+HOL/HOL02_inductionScript.sml	accept	
+HOL/HOL03_definitionsScript.sml	accept	
+HOL/HOL04_higher_orderScript.sml	accept	
+HOL/HOL05_classicalScript.sml	accept	
+HOL/HOL06_lcf_kernelScript.sml	accept	
+HOL/neg/neg_typeerrorScript.sml	refuse	
+HOL/neg/neg_unprovableScript.sml	refuse	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	accept	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	accept	
+DeduktiLambdapi/neg_kernel_bad_rfl.dk	refuse	
+DeduktiLambdapi/neg_kernel_hol_wrong_imp.dk	refuse	
+DeduktiLambdapi/neg_kernel_hotg_wrong_axiom.dk	refuse	
+DeduktiLambdapi/neg_kernel_signature_forward_ref.dk	refuse	
+MM0/EqualitySharing.mm0	accept	paired with the published EqualitySharing.mmb
+ProgramVerification/CoqPLF/PV01_imp.v	accept	2 inline refusals
+ProgramVerification/CoqPLF/PV02_hoare.v	accept	1 inline refusals
+ProgramVerification/CoqPLF/PV03_types_safety.v	accept	1 inline refusals
+ProgramVerification/CoqPLF/PV04_stlc.v	accept	1 inline refusals
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	accept	1 inline refusals
+ProgramVerification/Lean/01_verified_programs.lean	accept	
+ProgramVerification/Lean/neg_nonterminating.lean	refuse	
+ProgramVerification/HOL4CakeML/smokeScript.sml	accept	HOL4 theory built; separate from compiling the program to CakeML
+ProgramVerification/HOL4CakeML/neg/neg_typeerrorScript.sml	refuse	
+CrossSmoke/smoke.v	accept	cross-system smoke
+CrossSmoke/smoke.lean	accept	cross-system smoke
+CrossSmoke/smoke.mg	accept	cross-system smoke
+PLFA/plfa.part1.Induction	accept	original book chapter, including +-identityʳ and +-comm

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationModels
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorModelEquivalence
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationModels
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorModelEquivalence
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
 
 /-!
 # Weak native base extension of a complete expression translation
@@ -16,6 +18,9 @@ generated categories, with full old-diagram and base comparisons. Chosen raw
 equalizer presentations are retained; their equality is never presumed.
 The modal layer and its free-forgetful universal construction are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,11 +51,11 @@ theorem target_base : (targetModel headers).meanings.base =
     baseFunctor (BaseExtension.extend next) :=
   BaseExtension.original_base_recovery next
 
-private instance target_base_lex : PreservesFiniteLimits (targetModel headers).meanings.base := by
+instance target_base_lex : PreservesFiniteLimits (targetModel headers).meanings.base := by
   rw [target_base headers]
   infer_instance
 
-private instance target_base_closed : MonoidalClosedFunctor (targetModel headers).meanings.base :=
+instance target_base_closed : MonoidalClosedFunctor (targetModel headers).meanings.base :=
   CartesianClosedFunctorCoherence.closed_of_naturalIso (eqToIso (target_base headers))
 
 def targetComparison : (targetModel headers).diagram ≅ (BaseExtension.originalMap next).functor :=
@@ -66,12 +71,12 @@ theorem source_base : (sourceModel mapping headers).meanings.base =
 
 variable [PreservesFiniteLimits mapping.data.base] [MonoidalClosedFunctor mapping.data.base]
 
-private instance source_base_lex :
+instance source_base_lex :
     PreservesFiniteLimits (sourceModel mapping headers).meanings.base := by
   change PreservesFiniteLimits (mapping.data.base ⋙ (targetModel headers).meanings.base)
   exact comp_preservesFiniteLimits _ _
 
-private instance source_base_closed :
+instance source_base_closed :
     MonoidalClosedFunctor (sourceModel mapping headers).meanings.base := by
   change MonoidalClosedFunctor (mapping.data.base ⋙ (targetModel headers).meanings.base)
   exact CartesianClosedFunctorCoherence.closed_composition _ _

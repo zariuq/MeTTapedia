@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerTypes
+module
+
+public import Mettapedia.Languages.C11.IntegerTypes
 
 /-!
 # Named C integer value profiles
@@ -13,6 +15,8 @@ and kernel-checked here.
 The names describe value parameters only. They do not certify a compiler,
 calling convention, pointer size, aggregate layout or native parser.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

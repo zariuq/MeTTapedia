@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFrameCancellation
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFrameCancellation
 
 /-!
 # Executable complete factors of raw scoped binding terms
@@ -9,6 +11,8 @@ linear binder path. No enumeration of the signature's sorts or operators
 is needed. These are raw syntactic factors, not factors modulo equations
 or solutions of a higher-order metavariable matching problem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

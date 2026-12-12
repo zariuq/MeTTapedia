@@ -1,6 +1,12 @@
-import Mettapedia.Languages.Metamath.SourceGSLTOperations
-import Mettapedia.Languages.Metamath.SourceInferenceProjection
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTOperations
+public import Mettapedia.Languages.Metamath.SourceInferenceProjection
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+import MeTTailCore.MeTTaIL.Match
+import all Init.Data.String.Compare
+
+@[expose] public section
 
 /-!
 # Source-owned scoped state for Metamath GSLT operations
@@ -108,10 +114,10 @@ makes such labels reusable after a scope closes. -/
 def SourceState.objectNames (state : SourceState) : List String :=
   state.declaredConstants ++ state.declaredVariables ++ state.usedLabels
 
-private def validRuleLabel (label : String) : Bool :=
+def validRuleLabel (label : String) : Bool :=
   label != "" && !(label.startsWith reservedRulePrefix)
 
-private def boundaryValid (state : SourceState)
+def boundaryValid (state : SourceState)
     (boundary : ScopeBoundary) : Bool :=
   boundary.activeVariableLength ≤ state.activeVariables.length &&
     boundary.activeHypothesisLength ≤ state.activeHypotheses.length &&
@@ -217,22 +223,22 @@ theorem activeVariable_declared_of_sourceStateValid
     List.contains_iff_mem] at valid
   exact valid.2.1.1.1.2 variableName active
 
-private def acceptUpdate (before after : SourceState) :
+def acceptUpdate (before after : SourceState) :
     Option SourceState := do
   guard (sourceStateValid before)
   guard (sourceStateValid after)
   pure after
 
-private def readyForLocalUpdate (state : SourceState) : Bool :=
+def readyForLocalUpdate (state : SourceState) : Bool :=
   state.pendingBlockCompletions == 0
 
 /-! ## Mandatory-frame construction -/
 
-private def variablesInFormula
+def variablesInFormula
     (formula : ConstantHeadedFormula) : List String :=
   taggedVariableNames formula.body
 
-private def variablesInEssentialHypotheses :
+def variablesInEssentialHypotheses :
     List HypothesisView → List String
   | [] => []
   | .floating _ _ _ :: hypotheses =>
@@ -246,7 +252,7 @@ def mandatoryVariableNames (state : SourceState)
   (variablesInFormula formula ++
       variablesInEssentialHypotheses state.activeHypotheses).eraseDups
 
-private def mandatoryHypothesis
+def mandatoryHypothesis
     (variableNames : List String) : HypothesisView → Bool
   | .floating _ _ variableName => variableNames.contains variableName
   | .essential _ _ => true
@@ -619,7 +625,7 @@ theorem openScope?_eq_some_shape {state after : SourceState}
             activeHypothesisLength := state.activeHypotheses.length
             activeDistinctLength := state.activeDistinctVariables.length } ::
             state.scopes } := by
-  simp [openScope?, acceptUpdate] at opened
+  simp [guard, Option.bind_eq_some_iff, openScope?, acceptUpdate] at opened
   rcases opened with ⟨_, _, _, rfl⟩
   rfl
 
@@ -655,7 +661,7 @@ theorem closeScope?_eq_some_shape {state after : SourceState}
           scopes := rest
           pendingBlockCompletions :=
             state.pendingBlockCompletions + 1 } := by
-  simp [closeScope?, acceptUpdate] at closed
+  simp [guard, Option.bind_eq_some_iff, closeScope?, acceptUpdate] at closed
   cases hscopes : state.scopes with
   | nil => simp [hscopes] at closed
   | cons boundary rest =>
@@ -679,7 +685,7 @@ theorem completeBlock?_eq_some_shape {state after : SourceState}
     after =
       { state with
         pendingBlockCompletions := state.pendingBlockCompletions - 1 } := by
-  simp [completeBlock?] at completed
+  simp [guard, Option.bind_eq_some_iff, completeBlock?] at completed
   rcases completed with ⟨_, _, _, rfl⟩
   rfl
 
@@ -692,7 +698,7 @@ def declareConstants? (state : SourceState)
     { state with
       declaredConstants := state.declaredConstants ++ names }
 
-private def addVariable (variableNames : List String)
+def addVariable (variableNames : List String)
     (name : String) : List String :=
   if variableNames.contains name then
     variableNames
@@ -710,7 +716,7 @@ def declareVariables? (state : SourceState)
       declaredVariables := names.foldl addVariable state.declaredVariables
       activeVariables := state.activeVariables ++ names }
 
-private def canonicalPair (left right : String) : String × String :=
+def canonicalPair (left right : String) : String × String :=
   if left < right then (left, right) else (right, left)
 
 /-- Canonical distinct pairs in the shipped checker's arrival order:
@@ -833,7 +839,7 @@ theorem declareDisjoint?_arity_and_nodup
     {state after : SourceState} {names : List String}
     (declared : declareDisjoint? state names = some after) :
     2 ≤ names.length ∧ names.Nodup := by
-  simp [declareDisjoint?, acceptUpdate] at declared
+  simp [guard, Option.bind_eq_some_iff, declareDisjoint?, acceptUpdate] at declared
   rcases declared with ⟨-, arity, unique, -, -, -, -⟩
   exact ⟨arity,
     nodup_of_eraseDups_length_eq names unique⟩
@@ -850,7 +856,7 @@ theorem declareDisjoint?_sourceAssertion_eq_of_optional
         pair.2 ∉ mandatoryVariableNames state formula) :
     sourceAssertion after assertionLabel formula =
       sourceAssertion state assertionLabel formula := by
-  simp [declareDisjoint?, acceptUpdate] at declared
+  simp [guard, Option.bind_eq_some_iff, declareDisjoint?, acceptUpdate] at declared
   rcases declared with ⟨_, _, _, _, _, _, rfl⟩
   exact sourceAssertion_append_optional_distincts
     state assertionLabel formula (allDistinctPairs names) hoptional
@@ -1046,7 +1052,7 @@ theorem declareFloating?_sourceAssertion_eq_of_optional
     (hoptional : variableName ∉ mandatoryVariableNames state formula) :
     sourceAssertion after assertionLabel formula =
       sourceAssertion state assertionLabel formula := by
-  simp [declareFloating?, acceptUpdate] at declared
+  simp [guard, Option.bind_eq_some_iff, declareFloating?, acceptUpdate] at declared
   rcases declared with ⟨_, _, _, _, _, rfl⟩
   exact sourceAssertion_append_optional_floating
     state assertionLabel formula label typecode variableName hoptional
@@ -1083,7 +1089,7 @@ theorem insertAssertion?_eq_some_shape
     after.assertions =
         state.assertions ++ [sourceAssertion state label formula] ∧
       after.usedLabels = state.usedLabels ++ [label] := by
-  simp [insertAssertion?, acceptUpdate] at inserted
+  simp [guard, Option.bind_eq_some_iff, insertAssertion?, acceptUpdate] at inserted
   rcases inserted with ⟨_, _, _, rfl⟩
   exact ⟨rfl, rfl⟩
 
@@ -1098,7 +1104,7 @@ theorem declareDisjoint?_eq_some_state
       { state with
         activeDistinctVariables :=
           state.activeDistinctVariables ++ allDistinctPairs names } := by
-  simp [declareDisjoint?, acceptUpdate] at declared
+  simp [guard, Option.bind_eq_some_iff, declareDisjoint?, acceptUpdate] at declared
   rcases declared with ⟨-, -, -, -, -, -, rfl⟩
   rfl
 
@@ -1111,7 +1117,7 @@ theorem insertAssertion?_eq_some_state
         usedLabels := state.usedLabels ++ [label]
         assertions := state.assertions ++
           [sourceAssertion state label formula] } := by
-  simp [insertAssertion?, acceptUpdate] at inserted
+  simp [guard, Option.bind_eq_some_iff, insertAssertion?, acceptUpdate] at inserted
   rcases inserted with ⟨_, _, _, rfl⟩
   rfl
 
@@ -1122,7 +1128,7 @@ theorem insertAssertion?_label_fresh
     {formula : ConstantHeadedFormula}
     (inserted : insertAssertion? state label formula = some after) :
     label ∉ state.objectNames := by
-  simp [insertAssertion?, acceptUpdate] at inserted
+  simp [guard, Option.bind_eq_some_iff, insertAssertion?, acceptUpdate] at inserted
   rcases inserted with ⟨_, _, afterValid, rfl⟩
   have namesNodup :=
     objectNames_nodup_of_sourceStateValid
@@ -1144,7 +1150,7 @@ theorem insertAssertion?_objectNames
     {formula : ConstantHeadedFormula}
     (inserted : insertAssertion? state label formula = some after) :
     after.objectNames = state.objectNames ++ [label] := by
-  simp [insertAssertion?, acceptUpdate] at inserted
+  simp [guard, Option.bind_eq_some_iff, insertAssertion?, acceptUpdate] at inserted
   rcases inserted with ⟨_, _, _, rfl⟩
   simp [SourceState.objectNames, List.append_assoc]
 
@@ -1217,7 +1223,9 @@ theorem nonlocalOperations_absent :
 
 /-! ## Positive and negative executable witnesses -/
 
-private def declarationsState : SourceState :=
+attribute [local cbv_eval] MeTTailCore.MeTTaIL.Match.startsWithChars
+
+def declarationsState : SourceState :=
   { initialState with
     declaredConstants := ["wff"]
     declaredVariables := ["x", "y"]
@@ -1231,16 +1239,30 @@ theorem disjointBeforeFloating_admitted :
       declareDisjoint? declarationsState ["x", "y"] = some state ∧
         state.activeDistinctVariables = [("x", "y")] ∧
         state.proofDistinctVariables = [] := by
-  refine ⟨{ declarationsState with
-      activeDistinctVariables := [("x", "y")] }, ?_⟩
-  decide
+  let after := { declarationsState with activeDistinctVariables := [("x", "y")] }
+  have order : ("x" : String) < "y" := String.toList_lt_toList_iff.mp (by decide)
+  have pairs : allDistinctPairs ["x", "y"] = [("x", "y")] := by
+    simp [allDistinctPairs, allDistinctPairsFrom, canonicalPair, order]
+  have beforeLegal : sourceStateValid declarationsState = true := by cbv
+  have afterLegal : sourceStateValid after = true := by
+    simp only [after, declarationsState, sourceStateValid, sourceStateProjectionValid,
+      sourceActivityValid, List.all_cons, List.all_nil, order, decide_true, Bool.true_and]
+    cbv
+  refine ⟨after, ?_, rfl, by cbv⟩
+  have openBlock : readyForLocalUpdate declarationsState = true := by cbv
+  have distinct : (["x", "y"] : List String).eraseDups.length = 2 := by cbv
+  have active : (["x", "y"] : List String).all declarationsState.activeVariables.contains = true := by cbv
+  unfold declareDisjoint?
+  simp [guard, openBlock, distinct, active, pairs, Option.bind]
+  change acceptUpdate declarationsState after = some after
+  simp [acceptUpdate, guard, beforeLegal, afterLegal, Option.bind]
 
 /-- [MM §4.2.8] An active variable cannot be declared a second time. -/
 theorem activeVariable_redeclaration_rejected :
     declareVariables? declarationsState ["x"] = none := by
   decide
 
-private def closedLocalVariableState : SourceState :=
+def closedLocalVariableState : SourceState :=
   { initialState with
     declaredConstants := ["wff", "class"]
     declaredVariables := ["y", "x"]
@@ -1266,7 +1288,7 @@ theorem inactiveVariable_redeclaration_admitted :
         activeVariables := ["y", "x"] } := by
   decide
 
-private def reactivatedTypedVariableState : SourceState :=
+def reactivatedTypedVariableState : SourceState :=
   { closedLocalVariableState with
     activeVariables := ["y", "x"]
     variableTypecodes := [("x", "wff")] }
@@ -1283,7 +1305,7 @@ theorem reactivatedVariable_same_typecode_admitted :
       some { reactivatedTypedVariableState with
         usedLabels := ["wx2"]
         activeHypotheses := [.floating "wx2" "wff" "x"] } := by
-  decide
+  cbv
 
 /-- Closing and completing a block restores the active frame but preserves a
 label in the global object namespace. -/
@@ -1318,7 +1340,8 @@ theorem scopedLabel_notReusable :
       usedLabels := ["wx"]
       activeHypotheses := [.floating "wx" "wff" "x"] },
     ?_⟩
-  decide
+  repeat' apply And.intro
+  all_goals cbv
 
 /-- A source occurrence cannot be reinterpreted under a different local
 operation identity. -/
@@ -1349,7 +1372,7 @@ theorem declareVariables?_singleton_inv {state after : SourceState}
               state.declaredVariables
             else state.declaredVariables ++ [variableName]
           activeVariables := state.activeVariables ++ [variableName] } := by
-  simp [declareVariables?, acceptUpdate, addVariable] at h
+  simp [guard, Option.bind_eq_some_iff, declareVariables?, acceptUpdate, addVariable] at h
   obtain ⟨_, _, _, hbefore, hafter, hshape⟩ := h
   exact ⟨hbefore, hshape ▸ hafter, hshape.symm⟩
 
@@ -1366,7 +1389,7 @@ theorem declareFloating?_inv {state after : SourceState}
           usedLabels := state.usedLabels ++ [label]
           activeHypotheses := state.activeHypotheses ++
             [HypothesisView.floating label typecode variableName] } := by
-  simp [declareFloating?, acceptUpdate] at h
+  simp [guard, Option.bind_eq_some_iff, declareFloating?, acceptUpdate] at h
   obtain ⟨_, _, _, hbefore, hafter, hshape⟩ := h
   exact ⟨hbefore, hshape ▸ hafter, hshape.symm⟩
 
@@ -1376,7 +1399,7 @@ theorem declareFloating?_variable_active {state after : SourceState}
     {label typecode variableName : String}
     (h : declareFloating? state label typecode variableName = some after) :
     variableName ∈ state.activeVariables := by
-  simp [declareFloating?, acceptUpdate] at h
+  simp [guard, Option.bind_eq_some_iff, declareFloating?, acceptUpdate] at h
   obtain ⟨_, hactive, _, _, _, _⟩ := h
   simpa [List.contains_iff_mem] using hactive
 
@@ -1422,7 +1445,7 @@ theorem declareEssential?_inv {state after : SourceState}
           usedLabels := state.usedLabels ++ [label]
           activeHypotheses := state.activeHypotheses ++
             [HypothesisView.essential label formula] } := by
-  simp [declareEssential?, acceptUpdate] at h
+  simp [guard, Option.bind_eq_some_iff, declareEssential?, acceptUpdate] at h
   obtain ⟨hready, hbefore, hafter, hshape⟩ := h
   exact ⟨hbefore, hshape ▸ hafter, hshape.symm⟩
 
@@ -1653,9 +1676,12 @@ theorem declareVariables?_accepts (state : SourceState)
       exact ⟨List.mem_append_left _ hold.1,
         List.mem_append_left _ hold.2⟩
   unfold declareVariables?
+  have validNext := hvalidAfter
+  simp [hready] at validNext
+  have hsing : ([variableName].eraseDups).length = 1 := by
+    simp [List.eraseDups_cons]
   simp [guard, readyForLocalUpdate, hready, acceptUpdate, hvalid,
-    addVariable, hfreshVars, hactiveFresh]
-  exact ⟨rfl, by simpa [hready] using hvalidAfter⟩
+    addVariable, hfreshVars, hactiveFresh, validNext, hsing, Option.bind]
 
 
 /-- Floating-variable names distribute over an appended floating
@@ -1980,9 +2006,10 @@ theorem declareFloating?_accepts (state : SourceState)
         simp [activeHypothesisValid, hvarActive,
           pair_mem_recordVariableTypecode_of_compatible htypeCompatible]
   unfold declareFloating?
+  have validNext := hvalidAfter
+  rw [hready] at validNext
   simp [guard, readyForLocalUpdate, hready, hvarActive,
-    htypeCompatible, acceptUpdate, hvalid]
-  exact hvalidAfter
+    htypeCompatible, acceptUpdate, hvalid, validNext, Option.bind]
 
 /-! ## Uniform acceptance-validity (for the raw-source composition)
 

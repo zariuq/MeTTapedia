@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Sorting the complete LanguageDef carrier
@@ -9,6 +11,8 @@ carrier declared for their expected sort.  It is needed for languages that
 mix authored AST structure with builtin integers or strings; the carrier row,
 not an ambient host convention, remains the authority.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 

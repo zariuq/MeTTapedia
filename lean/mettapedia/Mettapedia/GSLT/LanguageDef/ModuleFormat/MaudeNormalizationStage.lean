@@ -1,13 +1,23 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePreparation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSortedBindings
-import Mettapedia.Languages.Maude.Examples
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePreparation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePreparation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSortedBindings
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSortedBindings
+public import Mettapedia.Languages.Maude.Examples
+public meta import Mettapedia.Languages.Maude.Examples
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+import all Init.Data.Repr
 
 /-! A separate GSLT stage for the chosen orientation of authored equations.
 The original prepared language remains its semantic reference. Algebra
 equations stay equations; original transition rules are absent from this
 stage. Treating a completed stage result as a Maude canonical form requires
 the module's normalization, confluence and coherence certificates. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,9 +1,12 @@
-import Mettapedia.GSLT.Parsing.ExactPresentation
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Multiset.Sort
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.Group.Multiset
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Parsing.ExactPresentation
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Multiset.Sort
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Group.Multiset
 
 /-!
 # Collection literals as exact presentations
@@ -34,6 +37,8 @@ are single tokens here; a token printer for elements is assumed to read back.
   Conversion between the expanded and the counted notation preserves the bag
   and returns to each notation's normal form, by `ExactPresentation`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -362,7 +367,8 @@ inductive Token where
   | openList | closeList | openBag | closeBag | openSet | closeSet
   | times (count : ℕ)
   | numeral (value : ℕ)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CollectionLiteralPresentation.Controls.Token
 
 def numerals : ElementSyntax ℕ Token where
   print := .numeral

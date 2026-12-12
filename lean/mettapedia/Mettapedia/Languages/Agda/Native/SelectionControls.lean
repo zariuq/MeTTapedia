@@ -1,4 +1,10 @@
-import Mettapedia.Languages.Agda.Native.Selection
+module
+
+public import Mettapedia.Languages.Agda.Native.Selection
+public meta import Mettapedia.Languages.Agda.Native.Selection
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

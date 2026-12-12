@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeIntroduction
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeTransport
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeIntroduction
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeTransport
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls
+public import Mathlib.Tactic.FinCases
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

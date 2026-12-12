@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.Kernel.Term
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Term
 
 /-! # Positive and refusal controls for MM0 simultaneous substitution -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

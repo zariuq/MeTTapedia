@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypedPartialSpineStepResults
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedPartialSpineStepResults
 
 /-!
 # Ordered premise typing
@@ -10,6 +12,9 @@ variable spine, the obligation follows from the typed capture theorem and a
 typed output contract for the step oracle. Other premise forms require their
 own actions before this theorem applies to a mixed rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

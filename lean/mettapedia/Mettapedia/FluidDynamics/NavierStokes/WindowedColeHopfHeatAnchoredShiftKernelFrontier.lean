@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
 
 /-!
 # Anchored translation-shift frontier on the windowed Cole-Hopf heat route
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

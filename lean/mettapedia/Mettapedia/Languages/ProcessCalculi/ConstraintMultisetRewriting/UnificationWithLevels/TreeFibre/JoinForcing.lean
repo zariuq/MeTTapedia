@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinTyping
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinTyping
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralRules
 
 /-!
 # The join widening for η-long normal forms, and what it forces at a flex–flex equation
@@ -14,6 +16,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Unificati
   values' common body: the equation makes the two normal forms the same over the annotation's binders, and that form
   is typed over the binders of `F` and over those of `G`, hence over their join.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

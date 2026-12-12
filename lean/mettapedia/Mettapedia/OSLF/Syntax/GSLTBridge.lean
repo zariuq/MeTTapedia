@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.Presentation
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+module
+
+public import Mettapedia.OSLF.Syntax.Presentation
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 
 /-!
 # Scoped closed rules induce a rule-labeled transition system
@@ -22,6 +24,8 @@ equational class and therefore makes logical equivalence and observed
 bisimilarity coincide with equational equality.  That instance is not a
 behavioral minimization theorem; its observations already separate the classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

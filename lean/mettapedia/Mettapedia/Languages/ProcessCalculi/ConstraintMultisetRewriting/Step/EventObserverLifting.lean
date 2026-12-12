@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserver
-import Mathlib.Combinatorics.Quiver.Covering
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserver
+public import Mathlib.Combinatorics.Quiver.Covering
 
 /-! # Unique observer lifting and change of event presentation
 
@@ -8,6 +10,8 @@ record. Hence an entire run, not merely its final record, lifts uniquely.
 Reindexing an observer along an event interpretation commutes with evaluating
 every finite path. No observation is required at a refused candidate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

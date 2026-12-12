@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-!
 # Contextual support bounds through object and hole substitution
@@ -8,6 +10,8 @@ contextual substitution introduces only holes of the images it actually
 uses. Binder lifting preserves these bounds. The statements are inclusions:
 general application may erase an argument, so raw support need not survive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

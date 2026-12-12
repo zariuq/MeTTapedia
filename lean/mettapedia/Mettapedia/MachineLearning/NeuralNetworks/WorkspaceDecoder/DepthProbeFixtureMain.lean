@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
 
 /-!
 # Depth-probe schema fixture exporter
@@ -8,9 +10,12 @@ This executable writes or checks the canonical schema envelope exported by
 same renderer and SHA-256 pin as the formal source.
 -/
 
+
+@[expose] public section
+
 open Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "Usage:"
     , "  lake env lean --run Mettapedia/MachineLearning/NeuralNetworks/WorkspaceDecoder/DepthProbeFixtureMain.lean write <output.json>"

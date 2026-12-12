@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Surface
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Matching
+module
+
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Surface
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Matching
 
 /-!
 # Taking a binder apart: two readings
@@ -27,6 +29,8 @@ Closing a freshly opened body gives the raw body (`close_fresh_is_raw`), so the
 two readings agree on everything a program can rebuild; they differ in what a
 program sees in between.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

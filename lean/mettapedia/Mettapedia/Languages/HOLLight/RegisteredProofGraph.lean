@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ProofExecution
-import Mettapedia.Languages.HOLLight.ProofSystem
+module
+
+public import Mettapedia.Languages.HOLLight.ProofExecution
+public import Mettapedia.Languages.HOLLight.ProofSystem
 
 /-!
 # Primitive proof graphs and registered source reception
@@ -14,6 +16,9 @@ extensions use separate rules. A closed registered reflexivity example supplies
 all directions. An undeclared constant separates primitive derivability from
 registered reception. Native implementation refinement remains separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.ProofExecution.Registered

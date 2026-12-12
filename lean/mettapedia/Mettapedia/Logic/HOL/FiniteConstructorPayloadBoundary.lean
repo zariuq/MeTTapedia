@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.ContinuationPayloadBoundary
-import Mettapedia.Logic.HOL.FiniteConstructorEncoding
-import Mettapedia.Logic.HOL.ConstructorInjectivity
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.ContinuationPayloadBoundary
+public import Mettapedia.Logic.HOL.FiniteConstructorEncoding
+public import Mettapedia.Logic.HOL.ConstructorInjectivity
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # A full-model boundary for shared-carrier constructor payloads
@@ -14,6 +16,8 @@ The obstruction uses a fixed tag and a fixed child array. It does not apply
 to injectivity restricted to valid encoded payloads, or assert that every
 Henkin interpretation has full function domains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

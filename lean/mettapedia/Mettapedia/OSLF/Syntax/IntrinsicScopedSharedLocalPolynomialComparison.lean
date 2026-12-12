@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitution
 
 /-!
 # Shared telescopes as an unpruned rule-local presentation
@@ -8,6 +10,9 @@ The adapter retains the declaration address, ambient scope, every assignment
 value, ordinary environment and ordered binder-local premise. It performs no
 unused-metavariable pruning.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

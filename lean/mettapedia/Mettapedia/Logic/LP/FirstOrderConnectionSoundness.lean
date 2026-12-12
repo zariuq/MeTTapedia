@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionCore
-import Mettapedia.Logic.LP.FirstOrderBridge
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionCore
+public import Mettapedia.Logic.LP.FirstOrderBridge
 
 /-!
 # Independent first-order model soundness of connection replay
@@ -14,6 +16,8 @@ operational derivability relation. This result applies to the existing
 fixed-variable replay. Per-use standardization apart and proof-search
 completeness are separate obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

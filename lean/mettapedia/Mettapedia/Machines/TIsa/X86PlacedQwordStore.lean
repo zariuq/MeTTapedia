@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86PlacedMemory
-import Mettapedia.Machines.TIsa.X86BoundedStore
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedMemory
+public import Mettapedia.Machines.TIsa.X86BoundedStore
 
 /-! # Placed qword stores through an explicit bounds check -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

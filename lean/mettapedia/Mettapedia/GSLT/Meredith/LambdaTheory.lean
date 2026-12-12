@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
 
 /-!
 # Lambda Theories: Definition 4.1
@@ -22,6 +24,8 @@ Paper-aligned formalization of Definition 4.1 from Stay, Meredith & Wells,
 
 - Stay, Meredith & Wells, "Generating Hypercubes of Type Systems" (2026), §4.1, §5.2
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith
 

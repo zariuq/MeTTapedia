@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAttributeTypes
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAttributeTypes
 
 /-! An attribute preserves its identifier and compiles its declared type through
 the actual child rule, retaining that child in the source witness. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -25,6 +30,11 @@ def childSource : Pattern := .apply "ProjectAttributeType" [.fvar "sourceType"]
 def premise : Premise := .congruence childSource (.fvar "targetType")
 
 theorem rule_at : language.rewrites[15]? = some rule := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectAttribute" [.apply "dl-src:attr"
     [.fvar "identifier",.fvar "before",.fvar "after",.fvar "sourceType"]] := by decide +kernel
 theorem rule_right : rule.right = .apply "Attribute" [.fvar "identifier",.fvar "targetType"] := by decide +kernel
@@ -58,11 +68,9 @@ theorem step (environment : Engine.RelationEnv) (identifier before after sourceT
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended identifier before after sourceType targetType,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff]
+    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
     refine ⟨targetType,[("targetType",targetType)],?_,by simp [matchPattern],?_⟩
-    · change ReferenceStep.Step environment language
-        (applyBindingsScoped _ (initial identifier before after sourceType) 0 childSource) _
-      rw [child_instantiated,AttributeTypes.reference_exact]
+    · rw [child_instantiated,AttributeTypes.reference_exact]
       exact projected
     · simp [initial,extended,mergeBindings]
 
@@ -89,7 +97,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   obtain ⟨middle,child,remaining⟩ := holds
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [premise,ReferenceStep.congruence_iff] at child
+  rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨targetType,extension,childStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial identifier before after sourceType) 0 childSource) targetType at childStep

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
 
 /-!
 # P vs NP crux: actual switched-local ZAB data still forces exponential extractor width
@@ -22,6 +24,8 @@ full exact visible surface, then:
 So the remaining injective branch cannot be repaired on the current actual-local
 ZAB route by keeping the extractor merely linear-sized.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

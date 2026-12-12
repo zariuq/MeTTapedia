@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionCore
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionExactRoutes
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionSharedRoutes
+module
+
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionExactRoutes
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionSharedRoutes
 
 /-!
 # P vs NP crux: width-compressing exact `z+a+b` extractors force visible collisions

@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Formation
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Formation
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

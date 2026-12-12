@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedChildHypotheses
-import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
-import Mettapedia.Logic.HOL.GuardedConstructorProjectionProofs
+module
+
+public import Mettapedia.Logic.HOL.IndexedChildHypotheses
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
+public import Mettapedia.Logic.HOL.GuardedConstructorProjectionProofs
 
 /-!
 # Constructor admission from original shape and child obligations
@@ -11,6 +13,9 @@ supplies its padding part without weakening or replacing the active-child
 obligations in the source proof. Guarded projection recovery can consume this
 predicate once its uniqueness law is independently established.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -43,7 +48,7 @@ theorem admissionBody_natural : NaturalBody signature.admissionBody := by
     substituteArguments]
   exact ⟨rfl,rfl,rfl⟩
 
-private theorem subst_identity_arguments {type : Ty Base} (term : Term Const Γ type) :
+theorem subst_identity_arguments {type : Ty Base} (term : Term Const Γ type) :
     HOL.subst (fun {σ} (index : Var Γ σ) => Term.var index) term = term := subst_id term
 
 def constructorAdmission : Term Const Γ

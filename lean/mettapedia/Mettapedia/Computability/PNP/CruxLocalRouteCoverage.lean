@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageAtomicBudget
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageDecoder
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageEvidenceTrace
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFielded
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFiniteEnvelope
+module
+
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageAtomicBudget
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageDecoder
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageEvidenceTrace
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFielded
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFiniteEnvelope
 
 /-!
 # PNP local route coverage

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
-import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
+public import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
 
 /-!
 # Admission of proof-relevant inference extensions
@@ -19,6 +21,9 @@ an argument of active execution.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKInferenceExtensionAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKInferenceExtensionAdmission`; it is now `Mettapedia.GSLT.LanguageDef.InferenceExtensionAdmission`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceExtensionAdmission
 

@@ -16,9 +16,12 @@ Reference: J. Naughton, Czech: an Essential Grammar, Routledge 2005
 4. **declMESTO** (město) - Neuter: město → města, městu, ...
 5. **declMUZ** (muž) - Masculine animate soft: muž → muže, muži, ...
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
-import Mettapedia.Languages.GF.HandCrafted.Concrete
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.Concrete
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
 

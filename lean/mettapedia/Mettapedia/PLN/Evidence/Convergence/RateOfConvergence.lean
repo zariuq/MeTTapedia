@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.Convergence.LawOfLargeNumbers
-import Mettapedia.PLN.Evidence.Convergence.ConfidenceConvergence
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+module
+
+public import Mettapedia.PLN.Evidence.Convergence.LawOfLargeNumbers
+public import Mettapedia.PLN.Evidence.Convergence.ConfidenceConvergence
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
 
 /-!
 # Rate of Convergence for PLN BinaryEvidence
@@ -27,6 +29,8 @@ Combined with confidence convergence, both errors are O(1/n).
 - `EvidenceBeta.lean`: `strength_converges_to_mean`
 - `ConfidenceConvergence.lean`: `confidence_gap`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.Convergence
 

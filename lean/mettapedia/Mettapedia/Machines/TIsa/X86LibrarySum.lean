@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86BlockCompiler
+module
+
+public import Mettapedia.Machines.TIsa.X86BlockCompiler
 
 /-!
 # Combining native component libraries with a shared source interface
@@ -12,6 +14,9 @@ Every fetched prefix retains the combined frame, and the existing block
 compiler then supplies layout, source/WP and native sequencing theorems for
 mixed programs. This construction introduces no additional runtime semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

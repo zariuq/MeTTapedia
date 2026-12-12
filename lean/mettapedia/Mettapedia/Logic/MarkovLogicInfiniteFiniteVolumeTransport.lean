@@ -1,6 +1,11 @@
-import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
 
 /-! # Change of variables for finite-volume distributions -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

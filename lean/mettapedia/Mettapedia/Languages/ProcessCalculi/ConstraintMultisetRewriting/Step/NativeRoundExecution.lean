@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.WavesOnTheStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.WavesOnTheStep
 
 /-!
 # Witnessed native execution of jointly compatible rounds
@@ -13,6 +15,8 @@ This is the contextual live-row native instance. It does not assert convexity
 of arbitrary dependent-unifier solution sets or manufacture higher cells
 from pairwise admission alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

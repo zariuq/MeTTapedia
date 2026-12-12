@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
 
 /-!
 # Retained HOL proofs consumed by actual set-coded families
@@ -9,6 +11,8 @@ Henkin dependent-family interpretation and with simultaneous substitution.
 The interpretation is extensional; the supplied `ProofSyntax` tree remains
 the source proof and is not reconstructed from its truth-value image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

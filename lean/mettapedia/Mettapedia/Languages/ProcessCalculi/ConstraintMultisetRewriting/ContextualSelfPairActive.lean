@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInterfacePotential
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInterfacePotential
 
 /-!
 # Same-hole pruning decreases the actual active interface cost
@@ -9,6 +11,8 @@ It cannot increase that primary potential, and strictly decreases the sum
 of active parameter counts. Bounds on the actual residual roster retain
 unselected declarations without assuming the ambient family finite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,17 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventInterpretation
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventTyping
-import Mettapedia.OSLF.NativeTypes.Modal.NativeContinuation
-import Mettapedia.OSLF.NativeTypes.Modal.InstanceExecutionControls
-import Mettapedia.OSLF.NativeTypes.Modal.ConditionalControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventInterpretation
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventTyping
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeContinuation
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeContinuation
+public import Mettapedia.OSLF.NativeTypes.Modal.InstanceExecutionControls
+public import Mettapedia.OSLF.NativeTypes.Modal.ConditionalControls
+public import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+public meta import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
 
 /-!
 # Generated native event and continuation controls on the original machine
@@ -12,6 +21,9 @@ continuation comprehension are computed in the finite catalogue alphabet and
 checked by the full dependent derivation checker. The original machine run
 supplies a complete event; the native fibre recovers its actual contractum.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

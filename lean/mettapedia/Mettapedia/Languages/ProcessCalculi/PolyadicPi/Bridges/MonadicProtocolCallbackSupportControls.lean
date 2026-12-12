@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCallbackSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCallbackSupport
 
 /-!
 # Whole-term private callback support controls
@@ -8,6 +10,9 @@ from duplicate retained occurrences. A callback hidden below an input guard
 still contributes to whole-term support. A pending occurrence uses its own
 callback, so the different-owner condition cannot be discarded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

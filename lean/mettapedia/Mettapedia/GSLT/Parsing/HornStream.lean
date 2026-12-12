@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Parsing.CompilerCorrespondence
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.Parsing.CompilerCorrespondence
 
 /-!
 # Linear stream paths recovered from specialized Horn rules
@@ -10,6 +13,8 @@ that path extraction is neither branching nor cyclic and leaves no recursive
 call unused.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.HornStream
 
 open CompilerCorrespondence
@@ -19,13 +24,17 @@ inductive StreamTerm where
   | nil
   | consExact (codepoint : Codepoint) (tail : StreamTerm)
   | consAny (tail : StreamTerm)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.HornStream.StreamTerm
 
 structure ParseCall where
   input : StreamTerm
   output : StreamTerm
   category : Category
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.HornStream.ParseCall
 
 def outgoing (current : StreamTerm) (calls : List ParseCall) :
     List ParseCall :=

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingVariableSpines
+module
+
+public import Mettapedia.OSLF.Syntax.BindingVariableSpines
 
 /-!
 # Recognized spines are the common renamed generator applications
@@ -7,6 +9,8 @@ The executable recognizer reads the existing typed arguments. Its recovered
 map describes exactly the application's syntax, including permutations and
 repeated variables; injectivity is a separate condition on that map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

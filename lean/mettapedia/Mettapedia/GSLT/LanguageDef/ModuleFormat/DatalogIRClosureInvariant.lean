@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureReady
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureReady
 
 /-! Live closure states retain a closed provider and a ready shared search.
 Fault states stop immediately; they do not need an executable search state. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

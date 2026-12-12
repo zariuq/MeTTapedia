@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
-import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
+public import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
 
 /-!
 # Cross-sort capture controls for sorted substitution
@@ -16,6 +18,9 @@ and forces its cell using the existing Prime Need machine. It introduces no
 evaluator for ABTs, no new thunk semantics, and no claim that an arbitrary
 cached heap was reached from an admitted source program.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

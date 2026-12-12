@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Stream.Bind
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Stream.Bind
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Suspended equivalence-aware structural matching
@@ -9,6 +11,8 @@ positions and recursive alternatives separately, without first materializing
 the complete matcher result. Primitive binding merges remain single jobs.
 The exhaustive comparison preserves the original match order and duplicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

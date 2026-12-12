@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.GraphAddressSequence
-import Mettapedia.Languages.HOLLight.EqualityExpansion
-import Mettapedia.Computability.RetainedWordExecution
+module
+
+public import Mettapedia.Languages.HOLLight.GraphAddressSequence
+public import Mettapedia.Languages.HOLLight.EqualityExpansion
+public import Mettapedia.Computability.RetainedWordExecution
+
+@[expose] public section
 
 /-!
 # Original HOL block emission with earned physical addresses
@@ -252,13 +256,17 @@ noncomputable def selectedOutputs {arity premiseCount : Nat} (internalCount : Na
       (selectedClock internalCount payload roots base) := by
   have selected := Indexed.outputs (basePlan arity premiseCount) (inputFields payload roots base)
   rw [basePlan_exact] at selected
+  have afterBridge : TM2OutputsInTime (GraphAddressSequence.machine (offsets internalCount))
+      ((GraphAddressAddition.natWord base).map (Equiv.refl Alphabet))
+      (some (GraphAddressSequence.resultWire (offsets internalCount) base))
+      (GraphAddressSequence.clock (offsets internalCount) base) := by
+    change TM2OutputsInTime (GraphAddressSequence.machine (offsets internalCount))
+      ((GraphAddressAddition.natWord base).map id) _ _
+    simpa only [List.map_id] using GraphAddressSequence.outputs (offsets internalCount) base
   have joined := StackMachineComposition.outputs (Indexed.machine (basePlan arity premiseCount))
     (GraphAddressSequence.machine (offsets internalCount)) (Equiv.refl Alphabet)
     (Indexed.argumentWire (inputFields payload roots base)) (GraphAddressAddition.natWord base)
-    (GraphAddressSequence.resultWire (offsets internalCount) base) _ _ selected (by
-      change TM2OutputsInTime (GraphAddressSequence.machine (offsets internalCount))
-        ((GraphAddressAddition.natWord base).map id) _ _
-      simpa only [List.map_id] using GraphAddressSequence.outputs (offsets internalCount) base)
+    (GraphAddressSequence.resultWire (offsets internalCount) base) _ _ selected afterBridge
   exact joined
 
 abbrev TaggedCell := Sum (Option Alphabet) (Option Alphabet)
@@ -305,19 +313,21 @@ noncomputable def preparedOutputs {arity premiseCount : Nat} (internalCount : Na
     ((Indexed.argumentWire (inputFields payload roots base)).map (Sum.inl : Option Alphabet → TaggedCell) ++
       (GraphAddressSequence.resultWire (offsets internalCount) base).map (Sum.inr : Option Alphabet → TaggedCell))
   rw [untag_exact,← expanded_wire] at mapped
+  let middle :=
+    (Indexed.argumentWire (inputFields payload roots base)).map (Sum.inl : Option Alphabet → TaggedCell) ++
+      (GraphAddressSequence.resultWire (offsets internalCount) base).map (Sum.inr : Option Alphabet → TaggedCell)
+  let result := Indexed.argumentWire (expandedFields internalCount payload roots base)
+  have afterBridge : TM2OutputsInTime (WordHomomorphismMachine.machine untag)
+      (middle.map (Equiv.refl TaggedCell)) (some result)
+      (2 * middle.length + 2 * result.length + 2) := by
+    change TM2OutputsInTime (WordHomomorphismMachine.machine untag) (middle.map id) _ _
+    simpa only [List.map_id] using mapped
   have joined := StackMachineComposition.outputs (retainedMachine arity premiseCount internalCount)
     (WordHomomorphismMachine.machine untag) (Equiv.refl TaggedCell)
-    (Indexed.argumentWire (inputFields payload roots base))
-    ((Indexed.argumentWire (inputFields payload roots base)).map (Sum.inl : Option Alphabet → TaggedCell) ++
-      (GraphAddressSequence.resultWire (offsets internalCount) base).map (Sum.inr : Option Alphabet → TaggedCell))
-    (Indexed.argumentWire (expandedFields internalCount payload roots base)) _ _ retained (by
-      change TM2OutputsInTime (WordHomomorphismMachine.machine untag)
-        (((Indexed.argumentWire (inputFields payload roots base)).map (Sum.inl : Option Alphabet → TaggedCell) ++
-          (GraphAddressSequence.resultWire (offsets internalCount) base).map (Sum.inr : Option Alphabet → TaggedCell)).map id) _ _
-      simpa only [List.map_id] using mapped)
+    (Indexed.argumentWire (inputFields payload roots base)) middle result _ _ retained afterBridge
   convert joined using 1
   · rfl
-  · simp only [preparedClock,List.length_append,List.length_map,expanded_wire]
+  · simp only [preparedClock,middle,result,List.length_append,List.length_map,expanded_wire]
     omega
 
 

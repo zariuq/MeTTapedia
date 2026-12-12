@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationRenaming
 
 /-!
 # Selected contextual bodies admit fresh allocation names at the resource boundary
@@ -10,6 +12,8 @@ the exact ordered source selections and the final source occurrence set.
 The retained contextual admission still governs the whole body. Conditional
 rows and original guard cuts have not been erased into resource enabling.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

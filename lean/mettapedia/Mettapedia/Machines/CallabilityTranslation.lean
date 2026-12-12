@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Callability-sensitive translation and retained plans
@@ -14,6 +16,8 @@ with its original interpretation. This is the callability component of a
 compiler contract. Types, effects, intrinsic forms, native ownership and the
 adequacy of a concrete source elaborator are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

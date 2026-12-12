@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusDenotationalSoundness
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusDenotationalSoundness
 
 /-!
 # Checked providers for every WM side condition
@@ -23,6 +25,9 @@ rows over its handles whose values are related (`exactProvider_rows`), so every
 premise of the calculus has a sound provider that is also complete over its
 handles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.FirstOrderTheories
-import Mettapedia.Computability.ElementaryFormalSystems
+module
+
+public import Mettapedia.Languages.MM0.Kernel.FirstOrderTheories
+public import Mettapedia.Computability.ElementaryFormalSystems
 
 /-!
 # The theorems of a first-order MM0 theory are recursively enumerable
@@ -26,6 +28,8 @@ exactly when the system derives its line. Soundness holds for every theory;
 completeness uses that the theory is first-order. With the recursive
 enumerability of elementary formal systems this gives `derives_re`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Reduction
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.FVarSubst
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Fragment
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Reduction
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.FVarSubst
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Fragment
 
 /-!
 # the two-sort experiment: Confluence and Pi/Sigma Injectivity
@@ -22,6 +24,9 @@ to work around the non-shifting `openBVar` composition issue.
 
 - Takahashi, "Parallel reductions in lambda-calculus" (1995)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Confluence
 

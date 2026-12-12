@@ -1,7 +1,11 @@
-import Mettapedia.Logic.ConstraintTypes.Execution
+module
+
+public import Mettapedia.Logic.ConstraintTypes.Execution
 
 /-! Extending a suspended observation retains its emitted prefix. A
 completed observation and any non-resumable terminal fault are exact. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

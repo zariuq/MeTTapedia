@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
 
 /-!
 # Rules with computed conditions: the syntax and two readings on the step
@@ -17,13 +19,13 @@ the condition's arguments and value pattern (`callRow`).
 
 * **The table read** (`RuleWithCondition.tableRule`): the rule that also reads the call row of each
   condition. Over stored tables, a program of rules with conditions is a finite program
-  (`tabled`).
+  (`tabled`), with one site per rule with conditions.
 * **The rule at points** (`RuleWithCondition.at`): the rule specialized at one row of each
   function's table, a *point*, by telling the call row equal to the point. Over an interpretation of
   the function names, whose graph is a set of rows, the program of all specializations at points of
-  the graph (`specialized`) is a program of the syntax, infinite when a graph is: the graph is held
-  by the program, not by the store. A firing chooses the point; the program's membership
-  (`mem_specialized`) is where the function is evaluated.
+  the graph (`specialized`, one site per rule and points) is a program of the syntax, infinite when a
+  graph is: the graph is held by the program, not by the store. A firing chooses the point; the
+  program's membership (`mem_specialized`) is where the function is evaluated.
 
 The module `Tables` proves that the two readings have the same admitted firings and the same results
 at every state that stores the points read. The module `Evaluation` adds the reading in which the
@@ -35,10 +37,13 @@ arguments are checked rather than told, which is how host code evaluates a condi
   (`tableRule_take`, `tableRule_tell`, `tableRule_checks`, `tableRule_produce`, `tableRule_collect`),
   the specialization only the tells (`at_take`, `at_read`, `at_checks`, `at_produce`, `at_collect`).
 * A rule without conditions is its own reading (`tableRule_of_nil`, `at_nil`).
-* Both programs send a union of programs to the union of programs (`tabled_union`,
+* Both programs send a union of programs to the union of their supports (`tabled_union`,
   `specialized_union`); the specialized program grows with the graph (`specialized_mono`), and the
   graph of interpretations with disjoint domains is the union of graphs (`graph_override`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -144,40 +149,59 @@ end RuleWithCondition
 
 /-! ## Programs -/
 
-/-- **The program of table reads**: the table read of every rule of a program of rules with
-conditions. -/
+/-- **The program of table reads**: one site per rule of a program of rules with conditions, holding
+its table read. -/
 def tabled (P : Set (RuleWithCondition F T)) : Program (Terms T) :=
-  {r | ∃ ρ ∈ P, r = ρ.tableRule R}
+  ⟨P, fun ρ => ρ.1.tableRule R⟩
 
-/-- **The program at a graph**: every rule of the program specialized at points of the graph, one
-point per condition. -/
+/-- **The sites of a specialization**: a rule of the program with points of the graph, one point per
+condition. -/
+abbrev SpecializedSite (G : Set T) (P : Set (RuleWithCondition F T)) :=
+  {x : RuleWithCondition F T × List T // x.1 ∈ P ∧ x.2.length = x.1.conditions.length ∧ ∀ g ∈ x.2, g ∈ G}
+
+/-- **The program at a graph**: one site per rule of the program and points of the graph, one point
+per condition, holding the rule specialized at those points. -/
 def specialized (G : Set T) (P : Set (RuleWithCondition F T)) : Program (Terms T) :=
-  {r | ∃ ρ ∈ P, ∃ points : List T, points.length = ρ.conditions.length ∧ (∀ g ∈ points, g ∈ G) ∧
-    r = ρ.at R points}
+  ⟨SpecializedSite G P, fun x => x.1.1.at R x.1.2⟩
 
 variable {R}
 
 theorem mem_tabled {P : Set (RuleWithCondition F T)} {r : Rule (Terms T)} :
-    r ∈ tabled R P ↔ ∃ ρ ∈ P, r = ρ.tableRule R := Iff.rfl
+    r ∈ tabled R P ↔ ∃ ρ ∈ P, r = ρ.tableRule R :=
+  ⟨fun ⟨⟨ρ, member⟩, same⟩ => ⟨ρ, member, same.symm⟩, fun ⟨ρ, member, same⟩ => ⟨⟨ρ, member⟩, same.symm⟩⟩
 
 /-- **Where the function is evaluated**: a specialization belongs to the program exactly when its
 points are points of the graph. -/
 theorem mem_specialized {G : Set T} {P : Set (RuleWithCondition F T)} {r : Rule (Terms T)} :
     r ∈ specialized R G P ↔ ∃ ρ ∈ P, ∃ points : List T, points.length = ρ.conditions.length ∧
-      (∀ g ∈ points, g ∈ G) ∧ r = ρ.at R points := Iff.rfl
+      (∀ g ∈ points, g ∈ G) ∧ r = ρ.at R points :=
+  ⟨fun ⟨⟨⟨ρ, points⟩, member, length, onGraph⟩, same⟩ => ⟨ρ, member, points, length, onGraph, same.symm⟩,
+    fun ⟨ρ, member, points, length, onGraph, same⟩ => ⟨⟨⟨ρ, points⟩, member, length, onGraph⟩, same.symm⟩⟩
+
+/-- The site of a rule of the program in its program of table reads. -/
+abbrev tabledOccurrence {P : Set (RuleWithCondition F T)} {ρ : RuleWithCondition F T}
+    (member : ρ ∈ P) : (tabled R P).Occurrences (ρ.tableRule R) :=
+  ⟨⟨ρ, member⟩, rfl⟩
+
+/-- The site of a rule of the program at points of the graph in its program at the graph. -/
+abbrev specializedOccurrence {G : Set T} {P : Set (RuleWithCondition F T)} {ρ : RuleWithCondition F T}
+    (member : ρ ∈ P) {points : List T} (length : points.length = ρ.conditions.length)
+    (onGraph : ∀ g ∈ points, g ∈ G) : (specialized R G P).Occurrences (ρ.at R points) :=
+  ⟨⟨⟨ρ, points⟩, member, length, onGraph⟩, rfl⟩
 
 theorem tableRule_mem_tabled {P : Set (RuleWithCondition F T)} {ρ : RuleWithCondition F T}
-    (member : ρ ∈ P) : ρ.tableRule R ∈ tabled R P := ⟨ρ, member, rfl⟩
+    (member : ρ ∈ P) : ρ.tableRule R ∈ tabled R P := ⟨⟨ρ, member⟩, rfl⟩
 
 theorem at_mem_specialized {G : Set T} {P : Set (RuleWithCondition F T)} {ρ : RuleWithCondition F T}
     (member : ρ ∈ P) {points : List T} (length : points.length = ρ.conditions.length)
     (onGraph : ∀ g ∈ points, g ∈ G) : ρ.at R points ∈ specialized R G P :=
-  ⟨ρ, member, points, length, onGraph, rfl⟩
+  ⟨⟨⟨ρ, points⟩, member, length, onGraph⟩, rfl⟩
 
-/-- **The table reads of a union are the union of the table reads.** -/
+/-- **The table reads of a union are the union of the table reads**, as sets of rules. -/
 theorem tabled_union (P Q : Set (RuleWithCondition F T)) :
-    tabled R (P ∪ Q) = tabled R P ∪ tabled R Q := by
+    (tabled R (P ∪ Q)).support = (tabled R P).support ∪ (tabled R Q).support := by
   ext r
+  simp only [Program.mem_support, Set.mem_union, mem_tabled]
   constructor
   · rintro ⟨ρ, member | member, rfl⟩
     · exact .inl ⟨ρ, member, rfl⟩
@@ -186,10 +210,11 @@ theorem tabled_union (P Q : Set (RuleWithCondition F T)) :
     · exact ⟨ρ, .inl member, rfl⟩
     · exact ⟨ρ, .inr member, rfl⟩
 
-/-- **The specializations of a union are the union of the specializations.** -/
+/-- **The specializations of a union are the union of the specializations**, as sets of rules. -/
 theorem specialized_union (G : Set T) (P Q : Set (RuleWithCondition F T)) :
-    specialized R G (P ∪ Q) = specialized R G P ∪ specialized R G Q := by
+    (specialized R G (P ∪ Q)).support = (specialized R G P).support ∪ (specialized R G Q).support := by
   ext r
+  simp only [Program.mem_support, Set.mem_union, mem_specialized]
   constructor
   · rintro ⟨ρ, member | member, points, length, onGraph, rfl⟩
     · exact .inl ⟨ρ, member, points, length, onGraph, rfl⟩
@@ -201,8 +226,9 @@ theorem specialized_union (G : Set T) (P Q : Set (RuleWithCondition F T)) :
 /-- **A larger graph specializes to a larger program.** -/
 theorem specialized_mono {G G' : Set T} (sub : G ⊆ G') (P : Set (RuleWithCondition F T)) :
     specialized R G P ⊆ specialized R G' P := by
-  rintro r ⟨ρ, member, points, length, onGraph, rfl⟩
-  exact ⟨ρ, member, points, length, fun g inside => sub (onGraph g inside), rfl⟩
+  intro r inside
+  obtain ⟨ρ, member, points, length, onGraph, rfl⟩ := mem_specialized.mp inside
+  exact mem_specialized.mpr ⟨ρ, member, points, length, fun g inside => sub (onGraph g inside), rfl⟩
 
 /-- **Interpretations with disjoint domains compose**: the graph of `I` beside an interpretation `J`
 defined where `I` is not is the union of the graphs. -/

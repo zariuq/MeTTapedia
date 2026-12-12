@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceKinds
-import Mettapedia.Languages.MeTTa.HE.SpaceAlgebra
-import Mathlib.Data.List.MinMax
-import Mathlib.Logic.Function.Iterate
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKinds
+public import Mettapedia.Languages.MeTTa.HE.SpaceAlgebra
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Logic.Function.Iterate
 
 /-!
 # Each kind's own interface, and its laws against the space view
@@ -60,6 +62,9 @@ membership is presence of the answer of the ground query
 discipline (`SpaceKinds.toFinsupp_ndinsert`). Dict lookup is the `match` query
 of `(k, $v)` (`SpaceKinds.dict_lookup_eq_query`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

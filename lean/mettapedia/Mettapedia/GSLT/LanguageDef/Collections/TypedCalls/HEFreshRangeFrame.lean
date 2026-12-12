@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
 
 /-!
 # A fresh schematic result range under an arbitrary caller frame
@@ -14,6 +16,9 @@ Only `Atom` and `%Undefined%` are excluded here: they are the wildcard types
 whose matching rules deliberately add no constraint. Entry/evaluation gates
 may impose their own additional metatype exclusions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

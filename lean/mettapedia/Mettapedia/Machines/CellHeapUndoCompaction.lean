@@ -1,9 +1,13 @@
-import Mettapedia.Machines.CellHeapCollectionSchedule
-import Mettapedia.Machines.CellHeapControlState
+module
+
+public import Mettapedia.Machines.CellHeapCollectionSchedule
+public import Mettapedia.Machines.CellHeapControlState
 
 /-! Coalescing the undo intervals removes redundant saved payloads. The
 scope of coalescing is one choice interval; two choices can need different
 saved payloads for the same cell. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

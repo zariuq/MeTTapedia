@@ -10,7 +10,12 @@ Main exports:
   TreeMgu.binding_alphaOpenable_of_pair,
   OrderedTreeMgu.singleton_binding_alphaOpenable
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguExecutableOpenFactor
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguExecutableOpenFactor
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguFramedOpenFactor
 

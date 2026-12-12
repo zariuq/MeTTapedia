@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.Logic.Unification.BinaryPatternViews
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.Logic.Unification.BinaryPatternViews
 
 /-!
 # Ground linear-head compilation
@@ -15,6 +18,8 @@ only after both the static linearity admission and the dynamic groundness
 check succeed.  Nonlinear patterns fail admission and remain on the general
 matcher path.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GroundLinearHeadCompilation
 
@@ -32,7 +37,8 @@ structure AdmittedLinearHead (Symbol : Type) [DecidableEq Symbol] where
 The rigid skeleton is checked while traversing the ground input. -/
 structure LinearHeadPlan where
   variableOrder : List Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.GroundLinearHeadCompilation.LinearHeadPlan
 
 /-- Decide whether the source head licenses the positional matcher. -/
 def admit? (source : Pat Symbol) : Option (AdmittedLinearHead Symbol) :=

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundRead
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundRead
 
 /-!
 # A live selected equation preserves a determined ground call
@@ -8,6 +10,9 @@ A checked dependency law then proves that every solution determines the same
 right side. No inference from equality of closed readings to determination
 is used, and no fresh-opening premise is invented for this backward law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

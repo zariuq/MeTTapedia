@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFinitePorts
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFinitePorts
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
 
 /-!
 # Executable native and context offers on the HE machine
@@ -10,6 +12,9 @@ not distinct payloads. The machine matches the offers against its reached reques
 retains the surrounding continuation. Exactness is at that request, not a claim that a
 finite catalogue answers every other request in the world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

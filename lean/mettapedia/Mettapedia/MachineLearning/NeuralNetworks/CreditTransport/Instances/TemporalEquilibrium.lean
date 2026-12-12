@@ -1,5 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
+public import Mathlib.Tactic
 
 /-!
 # Temporal, equilibrium, and reversible-echo credit
@@ -16,6 +19,8 @@ a stale signal reverses it.  Finite equilibrium nudges are biased even when the
 zero-nudge limit is exact.  Orthogonal echo dynamics recover the initial state,
 whereas replaying the transpose of a dissipative map does not.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances
 
@@ -38,14 +43,16 @@ inductive TemporalCreditPhase where
   | secondObserved
   | signalInjected
   | updateReady
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.TemporalCreditPhase
 
 inductive TemporalCreditEvent where
   | observeFirst
   | observeSecond
   | injectTerminalSignal
   | readUpdate
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.TemporalCreditEvent
 
 structure TemporalCreditState where
   phase : TemporalCreditPhase

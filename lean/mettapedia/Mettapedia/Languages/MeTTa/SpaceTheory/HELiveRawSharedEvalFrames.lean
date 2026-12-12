@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+@[expose] public section
 
 /-!
 # The shared invocation is retained by every installed sibling
@@ -220,3 +224,5 @@ theorem invocation_child_keeps_the_typed_range {render : Value → Option String
 #print axioms invocation_child_keeps_the_typed_range
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

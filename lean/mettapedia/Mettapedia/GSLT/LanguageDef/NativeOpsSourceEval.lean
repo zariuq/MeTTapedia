@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsStack
-import Mettapedia.GSLT.LanguageDef.NativeOpsDataHelpers
-import Mettapedia.GSLT.LanguageDef.NativeOpsZero
-import Mettapedia.GSLT.LanguageDef.NativeOpsTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsStack
+public import Mettapedia.GSLT.LanguageDef.NativeOpsDataHelpers
+public import Mettapedia.GSLT.LanguageDef.NativeOpsZero
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTyping
 
 /-!
 # Finite evaluation of authored operational expressions
@@ -14,6 +16,8 @@ and release are separate raw shared-runtime relations: their concrete guards,
 table effects and physical allocator contracts must be instantiated, rather
 than assumed to provide a compiler or a guest-kernel theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

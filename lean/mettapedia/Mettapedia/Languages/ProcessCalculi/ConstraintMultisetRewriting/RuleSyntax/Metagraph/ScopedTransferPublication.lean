@@ -1,12 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedAddressPorts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferInterchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedAddressPorts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferInterchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
 
 /-! # Realize a sorted open transfer by a selected ordinary Transform firing
 An in-place contraction may capture and replace precisely the same part.
 Its take already witnesses that original value: a second read of the same
 site would violate the read/take separation. Other addresses remain explicit
 reads, even when both hold the same interned term. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransfers.Physical
 open Mettapedia.OSLF.Binding
@@ -27,21 +32,10 @@ def Represents (hc : Presentation.Intrinsic.HeadPresentation (ScopedRuleUse.Ext 
 def extra (src dst : Address O) (read : Tree) : List (CataloguePublication.Read O) :=
   if src=dst then [] else [(src,read)]
 
-private theorem probe_raw (m : Policy) (t : Tree) (p : Path) {v : Tree}
-    (found : probe m t p = some v) : part? t p = some v := by
-  induction p generalizing t with
-  | nil => exact found
-  | cons i ps ih =>
-    cases t with
-    | leaf => cases found
-    | node tag xs =>
-      cases allow : m tag xs i <;> cases at_ : xs[i]? <;> simp [probe,allow,at_] at found
-      simpa [part?,at_] using ih _ found
-
 private theorem from_gate (m : Policy) (t : Tree) (p : Path) (v : Tree)
     (allowed : (probe m t p).isSome) (actual : part? t p = some v) : probe m t p = some v := by
   obtain ⟨w,ok⟩ := Option.isSome_iff_exists.mp allowed
-  exact ok.trans ((probe_raw m t p ok).symm.trans actual)
+  exact ok.trans ((probe_value m t p ok).symm.trans actual)
 
 omit [DecidableEq S.Srt] [DecidableEq V] in
 private theorem located {hc : Presentation.Intrinsic.HeadPresentation (ScopedRuleUse.Ext S d)}

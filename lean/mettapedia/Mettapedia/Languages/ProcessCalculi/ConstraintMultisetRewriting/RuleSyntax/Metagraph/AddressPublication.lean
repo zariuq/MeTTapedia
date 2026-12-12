@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePositions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePositions
 /-! # Atomic publication of addressed edits
 
 A proper port of an ordered constructor can be replaced, not silently deleted.
 Insertion and erasure of an occurrence are root operations. Checking and
 staging do not publish partial results, even on a late permission failure. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 namespace Publication
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

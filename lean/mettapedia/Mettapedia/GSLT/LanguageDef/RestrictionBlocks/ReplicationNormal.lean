@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.AbsorbSystem
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimilar
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCanonSound
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.AbsorbSystem
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimilar
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCanonSound
+import all Mathlib.Data.List.Sort
 
 /-!
 # The canonical form of a block, by its copies
@@ -14,6 +17,9 @@ form must give on lighter patterns.
 
 Under the laws, normalizing a block keeps exactly the places outside every copy group (`normal_copies`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

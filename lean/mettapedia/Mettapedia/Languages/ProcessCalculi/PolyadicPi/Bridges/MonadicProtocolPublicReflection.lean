@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningTracing
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnarySelectedBoundary
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPhaseReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningTracing
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnarySelectedBoundary
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPhaseReflection
 
 /-!
 # Actual public rendezvous of an offered tuple
@@ -12,6 +14,9 @@ structural equations. The selected public receiver supplies the actual guard;
 its supplied target becomes the first private phase, with no tuple lookup or
 preassigned receiver in the protocol semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

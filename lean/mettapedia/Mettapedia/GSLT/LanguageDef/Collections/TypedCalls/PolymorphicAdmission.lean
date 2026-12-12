@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
 
 /-!
 # PeTTa polymorphic heads on the prepared machine
@@ -35,6 +37,9 @@ otherwise keeps the signature's protocol.
   (`AcceptedPriv`) meet the hypotheses of `admission_eq_protocol`, so the
   dispatch is the signature's protocol.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

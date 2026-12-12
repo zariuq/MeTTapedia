@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusLevelNormalization
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusLevelNormalization
 
 /-!
 # Theorems 2 and 3 for levels in one variable, in the theory with explicit substitution
@@ -27,6 +29,9 @@ variable has a shape whose value is the value of the level
 
 The paper's own rules fail both directions already here (`LeanMinusLevels`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

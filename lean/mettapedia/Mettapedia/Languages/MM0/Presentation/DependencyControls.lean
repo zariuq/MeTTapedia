@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.DependencyCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DependencyCorrespondence
 
 /-! # Controls for formal and target dependencies in authored MM0 checking -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

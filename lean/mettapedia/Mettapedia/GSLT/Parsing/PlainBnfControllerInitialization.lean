@@ -1,5 +1,48 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerPublicationFrontier
-import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerPublicationFrontier
+public import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+
+public meta import Mettapedia.GSLT.Parsing.PlainBnfControllerPublicationFrontier
+import all Mettapedia.GSLT.Parsing.PlainBnfControllerPublicationFrontier
+public meta import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Batteries.Data.PairingHeap
+@[expose] public section
 
 /-!
 # Actual controller initialization and its structural invariants
@@ -173,9 +216,9 @@ theorem empty_input_initialization (productive : Bool) (lexicals : List LexicalD
       (result (encodeQueues (.nil, .nil, .empty))) :=
   initial_wake_executes productive [] lexicals
 
-private def controlSpan : PlainBnfStructuredDenotation.SourceSpan := { start := 0, stop := 1 }
+def controlSpan : PlainBnfStructuredDenotation.SourceSpan := { start := 0, stop := 1 }
 
-private def literalItem (rank : PlainBnfSourceRank.Rank) : Item :=
+def literalItem (rank : PlainBnfSourceRank.Rank) : Item :=
   (rank, ⟨"literal",
     { alternatives := [{ elements := [.literal "x" controlSpan], span := controlSpan }],
       span := controlSpan }, controlSpan⟩)
@@ -219,3 +262,5 @@ theorem nullable_literal_cannot_return_productive_packet (rank : PlainBnfSourceR
   cases first
 
 end Mettapedia.GSLT.Parsing.PlainBnfControllerInitialization
+
+end

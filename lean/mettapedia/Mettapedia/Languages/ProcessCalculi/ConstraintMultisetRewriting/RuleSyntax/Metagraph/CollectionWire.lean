@@ -1,18 +1,25 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionRoutes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
-import Mettapedia.GSLT.Compilation.EvaluationWireReader
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionRoutes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
+public import Mettapedia.GSLT.Compilation.EvaluationWireReader
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.GSLT.Compilation.EvaluationWirePaths
 
 /-! # Realizing object positions on the existing wire
 Logical numbering excludes constructor heads and representation metadata.
 Edits below collections keep untouched sibling handles. The raw successor
 need not be sorted; canonicalization is an observation, not a gratuitous
 rewrite of the entire heap. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionWire
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.RedexPosition (Position children childAt subtermAt withChildAt plug)
 open Mettapedia.GSLT.Compilation.EvaluationWirePaths (wire spine itemPort)
-open private read_spine put_spine form from Mettapedia.GSLT.Compilation.EvaluationWirePaths
+open private read_spine put_spine from Mettapedia.GSLT.Compilation.EvaluationWirePaths
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (form)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 
 def port : Pattern → Nat → Path

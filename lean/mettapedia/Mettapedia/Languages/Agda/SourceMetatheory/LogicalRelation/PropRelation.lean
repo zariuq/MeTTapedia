@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropPacks
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropPacks
 
 /-!
 An ordinary positive inductive relation indexed by its semantic pack. Pi
@@ -7,6 +9,8 @@ strictly downward in a separate primitive-recursive finite level table.
 The semantic bound is not a source cumulativity rule: exact Ty annotations
 and every source typing premise remain unchanged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

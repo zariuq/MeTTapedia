@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Nodup
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Full-slot validation for bounded sparse snapshots
@@ -14,6 +17,8 @@ positive control. These are shape laws, not authority, checksum or C refinement
 claims. Native record decoding and publication require their own checks.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.SparseSnapshotValidation
@@ -25,7 +30,8 @@ structure Slot where
   activeTab : Nat
   tabCount : Nat
   flags : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.SparseSnapshotValidation.Slot
 
 def Slot.Valid (scenes tabs : Nat) (slot : Slot) : Prop :=
   slot.present = 0 ∨
@@ -48,7 +54,8 @@ structure Snapshot where
   activeScene : Nat
   declaredCount : Nat
   slots : List Slot
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.SparseSnapshotValidation.Snapshot
 
 def identities (slots : List Slot) : List Nat :=
   slots.filterMap fun slot => if slot.present = 0 then none else some slot.identity

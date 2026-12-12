@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CompleteDevelopment
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.TypedCompleteDevelopment
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
-import Mettapedia.Logic.HOL.Derivation
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CompleteDevelopment
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.TypedCompleteDevelopment
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
+public import Mettapedia.Logic.HOL.Derivation
 
 /-!
 # HOL to the two-sort experiment: integration obligations
@@ -19,6 +21,9 @@ The Boolean gates below record a development policy; their values are not
 proofs of theorem transport, source faithfulness, or mathematical hosting.
 This experiment is separate from the Prime candidate's host obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId
 

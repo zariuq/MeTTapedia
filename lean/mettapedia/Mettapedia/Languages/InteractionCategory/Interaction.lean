@@ -1,7 +1,9 @@
-import Mettapedia.Languages.InteractionCategory.LanguageDef
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.Interaction.Migration
-import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
+module
+
+public import Mettapedia.Languages.InteractionCategory.LanguageDef
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.Interaction.Migration
+public import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
 
 /-!
 # Composition in an interaction category as an interaction cut
@@ -23,6 +25,9 @@ The readings differ in what the contraction returns.
   very constructor that introduces both operands, so no continuation
   signature covers it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

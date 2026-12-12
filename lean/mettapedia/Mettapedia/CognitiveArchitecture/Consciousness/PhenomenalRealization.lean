@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.PartialSections
-import Mettapedia.CognitiveArchitecture.GodelClaw.GlobalWorkspace
-import Mettapedia.CognitiveArchitecture.Consciousness.Valence
-import Mettapedia.GSLT.Causality.ScriptedExecutionRecoding
+module
+
+public import Mettapedia.CategoryTheory.PartialSections
+public import Mettapedia.CognitiveArchitecture.GodelClaw.GlobalWorkspace
+public import Mettapedia.CognitiveArchitecture.Consciousness.Valence
+public import Mettapedia.GSLT.Causality.ScriptedExecutionRecoding
 
 /-!
 # Contextual descriptions at operational and appraisal boundaries
@@ -26,6 +28,9 @@ machine recoding transports evaluators, tables and interventions, and also
 transports the deliberately re-encoded appraisal.  This establishes no
 empirical identification of those appraisals with experienced wellbeing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

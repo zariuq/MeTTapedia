@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
 
 /-!
 # Compiled origins for every final conditional row
@@ -13,6 +15,8 @@ transport. An ordinary schema retains its own problem and declaration
 family. The observation theorem compares the compiled origins with the
 independently updated source rows across an arbitrary admitted body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

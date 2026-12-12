@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Faces
-import Mettapedia.Algebra.Collections.Free
-import Mathlib.Data.Finsupp.Multiset
-import Mathlib.Data.Finsupp.Pointwise
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Faces
+public import Mettapedia.Algebra.Collections.Free
+public import Mathlib.Data.Finsupp.Multiset
+public import Mathlib.Data.Finsupp.Pointwise
 
 /-!
 # Collection types: the declared sort fixes the kind laws, at every depth
@@ -33,6 +35,9 @@ Positive controls: `{|a b|} = {|b a a|}` as sets; `{a b} = {b a}` as bags; a bag
 its inner sets as sets. Negative controls: `{a a} ≠ {a}` as bags; `[a b] ≠ [b a]` as lists;
 counting distinguishes two literals with one set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

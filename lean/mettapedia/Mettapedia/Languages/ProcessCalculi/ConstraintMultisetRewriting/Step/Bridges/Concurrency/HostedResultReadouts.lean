@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedPacketRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ScopedResultReadouts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedPacketRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ScopedResultReadouts
 
 /-!
 # Actual scoped results read back through the existing hosted answer observer
@@ -13,6 +15,9 @@ Every permitted order has an actual execution. Rigid source origins and
 complete answer bags retain their separate history contracts. An atomic own
 bag without the round licence is not assigned a serial hosted execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

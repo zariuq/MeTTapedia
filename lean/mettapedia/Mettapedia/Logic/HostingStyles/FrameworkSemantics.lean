@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.Framework
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import Mettapedia.Logic.HostingStyles.Framework
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Models and canonical forms of the framework
@@ -33,6 +35,8 @@ expansion, as the declared conversion does.
 `Nf.toTm` reads a canonical form as a term, and that term has no step
 (`Nf.toTm_normal`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

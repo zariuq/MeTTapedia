@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSeparation
-import Mettapedia.GSLT.LanguageDef.CostNamespace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSeparation
+public import Mettapedia.GSLT.LanguageDef.CostNamespace
 
 /-!
 # Located interpretation of the administrative contact frame
@@ -13,6 +15,9 @@ showing why the location cannot be recovered from the stack-only readout.
 This is the administrative frame comparison. Translation of arbitrary
 generated code, signatures and their equations is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadoutLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadoutLift
 
 /-!
 # Whole material W carriers and sections across universe raising
@@ -8,6 +10,9 @@ fresh upper literal decoder retains the original complete future tree;
 whole compatible sections are transported with both inverse laws. The
 material square uses the actual independently rebuilt W body reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

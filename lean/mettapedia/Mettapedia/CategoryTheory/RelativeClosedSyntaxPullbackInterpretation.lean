@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedPullbacks
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
-import Mettapedia.CategoryTheory.CartesianEqualizerPullback
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedPullbacks
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
+public import Mettapedia.CategoryTheory.CartesianEqualizerPullback
 
 /-!
 # Complete interpretation of presented matching pairs
@@ -9,6 +11,8 @@ The raw product equalizer and its independently formed semantic matching
 object have complete object, projection and lift readouts. A lift requires
 the actual matching diagram, including substitutions that identify endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

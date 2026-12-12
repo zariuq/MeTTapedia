@@ -1,13 +1,17 @@
-import Lean.Data.Json
-import Mettapedia.SetTheory.Profiles.CommonSetProfiles
-import Mettapedia.SetTheory.Profiles.AntiFoundationViews
-import Mettapedia.SetTheory.Profiles.ProfileChoice
-import Mettapedia.SetTheory.Profiles.ProfileChoiceModels
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
-import Mettapedia.SetTheory.Profiles.ProfileFiniteScottEvaluation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.SetIndexedAntiFoundation
-import Mettapedia.SetTheory.CarveOuts.HOTGCoverage
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
+module
+
+public import Lean.Data.Json
+public import Mettapedia.SetTheory.Profiles.CommonSetProfiles
+public import Mettapedia.SetTheory.Profiles.AntiFoundationViews
+public import Mettapedia.SetTheory.Profiles.ProfileChoice
+public import Mettapedia.SetTheory.Profiles.ProfileChoiceModels
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
+public import Mettapedia.SetTheory.Profiles.ProfileFiniteScottEvaluation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.SetIndexedAntiFoundation
+public import Mettapedia.SetTheory.CarveOuts.HOTGCoverage
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
+
+@[expose] public section
 
 /-!
 # Evidence-scoped set-theory catalogue
@@ -737,3 +741,5 @@ theorem kernel_interpretation_not_reported :
 end Controls
 
 end Mettapedia.SetTheory.Profiles.ProfileCatalogue
+
+end

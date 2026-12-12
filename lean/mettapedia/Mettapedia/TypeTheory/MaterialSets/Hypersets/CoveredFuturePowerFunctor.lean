@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctor
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctor
 
 /-!
 # Constructed images of small-covered future predicates
@@ -16,6 +18,9 @@ image into a small-covered predicate or supply uniform inner enumerations
 needed for a larger-object union construction. Those are separate small-map
 and collection obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

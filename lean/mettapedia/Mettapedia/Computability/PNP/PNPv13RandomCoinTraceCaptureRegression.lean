@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13RandomCoinTraceCapture
+module
+
+public import Mettapedia.Computability.PNP.PNPv13RandomCoinTraceCapture
 
 /-!
 # Regression checks for PNP v13 random-coin trace capture
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13RandomCoinTraceCaptureRegression
 

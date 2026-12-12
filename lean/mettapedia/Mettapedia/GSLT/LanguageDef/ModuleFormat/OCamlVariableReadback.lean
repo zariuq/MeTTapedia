@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableLookup
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFreeNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableLookup
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFreeNames
 
 /-! An instantiated lookup prefix selects exactly its source environment
 position. The value returned by a compiled lookup is the value stored there;
 short environments cannot match the prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

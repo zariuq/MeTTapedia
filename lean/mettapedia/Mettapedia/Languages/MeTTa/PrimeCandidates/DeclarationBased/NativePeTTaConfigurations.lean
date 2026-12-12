@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
-import Mettapedia.Languages.GuardedAtomRule.Services
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireDataDenotation
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
+public import Mettapedia.Languages.GuardedAtomRule.Services
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireDataDenotation
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 

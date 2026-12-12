@@ -1,4 +1,6 @@
-import Mettapedia.Machines.HEInstructionSource
+module
+
+public import Mettapedia.Machines.HEInstructionSource
 
 /-!
 # HE instruction completion at a saved caller
@@ -13,6 +15,9 @@ checks its use and the additional function-delimiter exclusion. Native source
 charging, profile-specific refusal images and C pointer ownership remain separate
 correspondence obligations. This is not an alternative HE evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

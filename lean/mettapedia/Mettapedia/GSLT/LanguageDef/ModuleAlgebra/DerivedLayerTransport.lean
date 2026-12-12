@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.ProductCategoryElaboration
-import Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphisms
-import Mettapedia.GSLT.LanguageDef.MapLanguageDef
-import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.ProductCategoryElaboration
+public import Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphisms
+public import Mettapedia.GSLT.LanguageDef.MapLanguageDef
+public import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
 
 /-!
 # Executable derived fields under change of core
@@ -19,6 +21,9 @@ and the ordered results of executing the substitutions. Tuple typing is the
 separate bidirectional theorem in ProductCategoryElaboration. This observation
 does not assert contextual, modulo-equations, native-C or parser adequacy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -242,7 +247,7 @@ theorem old_must_iff (core : LanguageDef) (tuples : List ProductCategoryElaborat
 
 namespace Controls
 
-private def renamed : LanguageDefSymbolMap :=
+def renamed : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with
     sort := (fun name => "Target:" ++ name)
     constructor := (fun name => "Target:" ++ name) }

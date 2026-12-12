@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Propositions.ScenarioSpaces
-import Mettapedia.Logic.Propositions.Totality
-import Mettapedia.Logic.Propositions.EvidenceStates
+module
+
+public import Mettapedia.Logic.Propositions.ScenarioSpaces
+public import Mettapedia.Logic.Propositions.Totality
+public import Mettapedia.Logic.Propositions.EvidenceStates
 
 /-!
 # The morning star and the evening star
@@ -53,6 +55,8 @@ along the possible-worlds leg.
   against 'Hesperus is Hesperus', so evidence is not a function of the
   Russellian proposition (`evidence_not_factors_russellian`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

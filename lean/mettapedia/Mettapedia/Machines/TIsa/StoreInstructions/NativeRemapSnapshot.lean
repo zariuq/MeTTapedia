@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
 
 /-!
 # Two initialized views of one append-only term arena
@@ -8,6 +10,9 @@ A remap visits a fixed source while its result grows. These
 views share physical addresses precisely because neither
 published prefix is copied or overwritten.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

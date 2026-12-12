@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.JsonAuthoredComparison
-import Mettapedia.OSLF.Syntax.MonoidAuthoredComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.Syntax.JsonAuthoredComparison
+public import Mettapedia.OSLF.Syntax.MonoidAuthoredComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Operational interpretation of the algebraic Chapter 7 presentations
@@ -11,6 +13,9 @@ therefore acquire the general free operational interpretation with an empty
 event fiber, and the contextual executor also produces no reducts. The
 underlying JSON and monoid comparisons remain the authored ones.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,10 +27,10 @@ open Mettapedia.OSLF.Binding.AuthoredPositionedRulePolynomial (Judgment)
 open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalPolynomial
 open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalSubstitution
 
-private abbrev jsonRules :
+abbrev jsonRules :
     List (Rule JsonTermRung.sig ([] : List (MetaArity JsonTermRung.sig))) := []
 
-private abbrev jsonEquations :
+abbrev jsonEquations :
     List (EqAxiom JsonTermRung.sig ([] : List (MetaArity JsonTermRung.sig))) := []
 
 /-- The seven authored JSON constructors and their two ordered-list
@@ -48,7 +53,7 @@ theorem jsonExecutorEmpty (fuel : Nat) (term : Pattern) :
       JsonAuthoredComparison.authored fuel term = [] := by
   cases fuel <;> rfl
 
-private abbrev monoidRules :
+abbrev monoidRules :
     List (Rule MonoidEquationRung.sig MonoidEquationRung.metas) := []
 
 /-- The actual associativity and two unit equations feed the same general

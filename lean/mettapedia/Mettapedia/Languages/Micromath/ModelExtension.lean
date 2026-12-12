@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Micromath.Kernel
+module
+
+public import Mettapedia.Languages.Micromath.Kernel
 
 /-!
 # Fresh definition and the allocated interpretation frontier
@@ -11,6 +13,8 @@ does not require every earlier claim to avoid the fresh symbol syntactically.
 These laws specify semantic extension and conservativity on the old vocabulary.
 They do not verify UInt64 arithmetic, mutable C storage or binary loading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Micromath.ModelExtension

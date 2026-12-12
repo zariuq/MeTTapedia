@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Gradual
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance
-import MettaHyperonFull.Proofs.Gradual
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Selection
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationCompleteness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Gradual
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance
+public import MettaHyperonFull.Proofs.Gradual
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Selection
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationCompleteness
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -1361,3 +1366,5 @@ theorem metta_consistent_nested_atom_not_agt :
 #print axioms metta_consistent_nested_atom_not_agt
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationSelectionConformance
+
+end

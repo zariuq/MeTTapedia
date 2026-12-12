@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "comparisons": [
+    {"name":"empty","left":[],"right":[],"leftFrame":[],"rightFrame":[],"sameRoots":true,"same":true,"fixed":[],"labellings":1},
+    {"name":"ground-multiplicity","left":["a","b","a"],"right":["a","a","b"],"leftFrame":[],"rightFrame":[],"sameRoots":true,"same":true,"fixed":[],"labellings":null},
+    {"name":"lost-ground-copy","left":["a","a"],"right":["a"],"leftFrame":[],"rightFrame":[],"sameRoots":false,"same":false,"fixed":[],"labellings":null},
+    {"name":"chain-order","left":["(edge $x $y)","(edge $y $z)"],"right":["(edge $v $w)","(edge $u $v)"],"leftFrame":[],"rightFrame":[],"sameRoots":true,"same":true,"fixed":[],"labellings":null},
+    {"name":"chain-or-fork","left":["(edge $x $y)","(edge $y $z)"],"right":["(edge $a $b)","(edge $a $c)"],"leftFrame":[],"rightFrame":[],"sameRoots":false,"same":false,"fixed":[],"labellings":null},
+    {"name":"equal-degree-not-isomorphic","left":["(edge $a $b)","(edge $b $c)","(edge $c $d)","(edge $d $a)"],"right":["(edge $w $x)","(edge $x $w)","(edge $y $z)","(edge $z $y)"],"leftFrame":[],"rightFrame":[],"sameRoots":false,"same":false,"fixed":[],"labellings":24},
+    {"name":"same-id-open-still-imposes-alias","left":["(tag $x)","(edge $x $y)"],"right":["(tag $x)","(edge $z $y)"],"leftFrame":[],"rightFrame":[],"sameRoots":false,"same":false,"fixed":[],"labellings":null},
+    {"name":"interface-anchors-false","left":["(edge $x $y)"],"right":["(edge $a $b)"],"leftFrame":["$x"],"rightFrame":["$b"],"sameRoots":true,"same":false,"fixed":[],"labellings":null},
+    {"name":"interface-anchors-true","left":["(edge $x $y)"],"right":["(edge $a $b)"],"leftFrame":["$x"],"rightFrame":["$a"],"sameRoots":true,"same":true,"fixed":[],"labellings":null},
+    {"name":"caller-order","left":[],"right":[],"leftFrame":["a","b"],"rightFrame":["b","a"],"sameRoots":true,"same":false,"fixed":[],"labellings":null},
+    {"name":"only-caller-alias","left":[],"right":[],"leftFrame":["$x","$x"],"rightFrame":["$a","$b"],"sameRoots":true,"same":false,"fixed":[],"labellings":null},
+    {"name":"one-protected-name","left":["(edge $x $y)"],"right":["(edge $y $x)"],"leftFrame":[],"rightFrame":[],"sameRoots":false,"same":false,"fixed":["$x"],"labellings":null},
+    {"name":"protected-survives-swap","left":["(edge $x $y)"],"right":["(edge $x $z)"],"leftFrame":[],"rightFrame":[],"sameRoots":true,"same":true,"fixed":["$x"],"labellings":null},
+    {"name":"unused-protected-name","left":["(one $x)"],"right":["(one $p)"],"leftFrame":[],"rightFrame":[],"sameRoots":false,"same":false,"fixed":["$p"],"labellings":null},
+    {"name":"self-edge","left":["(edge $x $x)"],"right":["(edge $a $b)"],"leftFrame":[],"rightFrame":[],"sameRoots":false,"same":false,"fixed":[],"labellings":null},
+    {"name":"nested-identity","left":["(term (box $x) (box $y))","(ref $x)"],"right":["(ref $t)","(term (box $t) (box $s))"],"leftFrame":[],"rightFrame":[],"sameRoots":true,"same":true,"fixed":[],"labellings":null},
+    {"name":"duplicate-open-witness","left":["(a $x)","(a $x)"],"right":["(a $y)","(a $z)"],"leftFrame":[],"rightFrame":[],"sameRoots":false,"same":false,"fixed":[],"labellings":null},
+    {"name":"signed-datum","left":["(f -3 \"$x\" $a)"],"right":["(f -3 \"$x\" $b)"],"leftFrame":[],"rightFrame":[],"sameRoots":true,"same":true,"fixed":[],"labellings":null},
+    {"name":"constant-not-variable","left":["(f \"$x\")"],"right":["(f $x)"],"leftFrame":[],"rightFrame":[],"sameRoots":false,"same":false,"fixed":[],"labellings":null},
+    {"name":"distinct-ratings","left":["(r $x)","(r $y)","(r $y)","(r $z)","(r $z)","(r $z)"],"right":["(r $c)","(r $c)","(r $b)","(r $b)","(r $a)","(r $c)"],"leftFrame":[],"rightFrame":[],"sameRoots":true,"same":true,"fixed":[],"labellings":1}
+  ],
+  "branches": [
+    {"name":"unselected-alias-and-caller","fixed":[],"source":{"roots":["(cell $x)","(mirror $x)"],"caller":["$x"]},"entry":[],"left":[["$x","a"]],"right":[["$x","b"]],"initial":{"roots":["(cell $x)","(mirror $x)"],"caller":["$x"]},"resultL":{"roots":["(cell a)","(mirror a)"],"caller":["a"]},"resultR":{"roots":["(cell b)","(mirror b)"],"caller":["b"]}},
+    {"name":"entry-chain","fixed":[],"source":{"roots":["(p $x $y)","(q $y)"],"caller":["$z","$x"]},"entry":[["$x","$y"]],"left":[["$y","(box a)"]],"right":[["$x","c"]],"initial":{"roots":["(p $v $v)","(q $v)"],"caller":["$k","$v"]},"resultL":{"roots":["(p (box a) (box a))","(q (box a))"],"caller":["$k","(box a)"]},"resultR":{"roots":["(p c c)","(q c)"],"caller":["$k","c"]}},
+    {"name":"occurs-check-after-alias","fixed":[],"source":{"roots":["(p $x $y)"],"caller":["$x","$y"]},"entry":[],"left":[["$x","$y"],["$y","(box $x)"]],"right":[["$y","b"]],"initial":{"roots":["(p $x $y)"],"caller":["$x","$y"]},"resultL":null,"resultR":{"roots":["(p $x b)"],"caller":["$x","b"]}},
+    {"name":"late-rigid-refusal","fixed":[],"source":{"roots":["(p $x $y)"],"caller":["$x","$y"]},"entry":[],"left":[["$x","a"],["$x","b"]],"right":[["$x","$y"]],"initial":{"roots":["(p $x $y)"],"caller":["$x","$y"]},"resultL":null,"resultR":{"roots":["(p $v $v)"],"caller":["$v","$v"]}},
+    {"name":"no-root-still-visible","fixed":[],"source":{"roots":[],"caller":["$x"]},"entry":[],"left":[["$x","a"]],"right":[["$x","b"]],"initial":{"roots":[],"caller":["$x"]},"resultL":{"roots":[],"caller":["a"]},"resultR":{"roots":[],"caller":["b"]}},
+    {"name":"pinned-unaffected","fixed":["$p"],"source":{"roots":["(p $p $x)","(p $p $x)"],"caller":["$p"]},"entry":[],"left":[["$x","$y"]],"right":[],"initial":{"roots":["(p $p $x)","(p $p $x)"],"caller":["$p"]},"resultL":{"roots":["(p $p $k)","(p $p $k)"],"caller":["$p"]},"resultR":{"roots":["(p $p $x)","(p $p $x)"],"caller":["$p"]}},
+    {"name":"new-private-alias","fixed":[],"source":{"roots":["(p $x $y)"],"caller":["$x","$y"]},"entry":[],"left":[["$x","(box $z)"],["$y","$z"]],"right":[["$x","(box $z)"],["$y","$k"]],"initial":{"roots":["(p $x $y)"],"caller":["$x","$y"]},"resultL":{"roots":["(p (box $v) $v)"],"caller":["(box $v)","$v"]},"resultR":{"roots":["(p (box $v) $w)"],"caller":["(box $v)","$w"]}}
+  ],
+  "runs": [
+    {"name":"same-chain-different-presentation","source":["(gate)","(rule left (take (gate)) (make (edge $x $y) (edge $y $z)))","(rule right (take (gate)) (make (edge $y $z) (edge $x $y)))"],"outcomes":[["(edge $x $y)","(edge $y $z)"]],"budgets":[1,2,3,10]},
+    {"name":"chain-and-outward-fork","source":["(gate)","(rule left (take (gate)) (make (edge $x $y) (edge $y $z)))","(rule right (take (gate)) (make (edge $x $y) (edge $x $z)))"],"outcomes":[["(edge $x $y)","(edge $y $z)"],["(edge $x $y)","(edge $x $z)"]],"budgets":[1,10]},
+    {"name":"shared-tell-choice","source":["(gate)","(option a)","(option b)","(cell $x)","(mirror $x)","(rule choose (take (gate)) (read (option $v) (cell $x)) (tell (= $x $v)) (make (done)))"],"outcomes":[["(done)","(option a)","(option b)","(cell a)","(mirror a)"],["(done)","(option a)","(option b)","(cell b)","(mirror b)"]],"budgets":[1,10]},
+    {"name":"open-tell-choice","source":["(gate)","(option a)","(option b)","(cell $x)","(mirror $x)","(keep $y)","(rule choose (take (gate)) (read (option $v) (cell $x) (keep $y)) (tell (= $x (box $v $y))) (make (new $y $z $z)))"],"outcomes":[["(new $y $z $z)","(option a)","(option b)","(cell (box a $y))","(mirror (box a $y))","(keep $y)"],["(new $y $z $z)","(option a)","(option b)","(cell (box b $y))","(mirror (box b $y))","(keep $y)"]],"budgets":[1,10]},
+    {"name":"ground-baseline","source":["(gate)","(rule left (take (gate)) (make (edge a b) (edge b c)))","(rule right (take (gate)) (make (edge b c) (edge a b)))"],"outcomes":[["(edge a b)","(edge b c)"]],"budgets":[1,2,10]}
+  ]
+}

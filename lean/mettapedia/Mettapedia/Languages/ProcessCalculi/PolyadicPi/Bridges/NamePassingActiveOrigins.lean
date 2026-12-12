@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquations
 
 /-!
 # Source constructors recovered from actual compiled communications
@@ -15,6 +17,9 @@ This does not yet prove that the recovered sender and receiver have the same
 source reference or that the supplied target endpoint recompiles a source
 successor. Those require the separate name-key and continuation comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

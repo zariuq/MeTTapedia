@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Firings
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Firings
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Runs of any length: the step on states that read as bags of rows is rewriting by matching
@@ -47,6 +49,9 @@ opening: every admitted firing at a state that reads as `bag` leads to a state t
 Every bag of rows is read from a state (`exists_reads`: the state of a list of rows, `listState`; for one row,
 `rowState`), so the statements about every state that reads as a bag are about something.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -149,7 +154,7 @@ theorem lt_stateBound {s : SState O} {t : Tm} (mentioned : s.Mentions t) {v : �
     exact lt_of_lt_of_le (Nat.lt_succ_of_le inSup) (inAll.trans (Nat.le_add_left _ _))
 
 /-- **Renaming the rule's unknowns beyond every unknown the state mentions is a fresh opening.** -/
-theorem shift_fresh_of_bound {s : SState O} (g : Firing O E {r | r ∈ rules} s.frame)
+theorem shift_fresh_of_bound {s : SState O} (g : Firing O E (Program.ofList rules) s.frame)
     (opening : g.opening = shift (stateBound s)) : g.Fresh X s := by
   intro b (g' : Subst rowSig) (h : Subst rowSig)
   let u : Subst rowSig := fun v => if stateBound s ≤ v then h (v - stateBound s) else g' v
@@ -186,7 +191,7 @@ theorem mixed_below (N : ℕ) (θ : ℕ → Expr) (σ₀ : Subst rowSig) {t : Tm
 /-! ## Solutions of a firing's information -/
 
 /-- A solution of a firing's information solves the knowledge of the state. -/
-theorem knowledge_of_information {s : SState O} (g : Firing O E {r | r ∈ rules} s.frame) {σ : Subst rowSig}
+theorem knowledge_of_information {s : SState O} (g : Firing O E (Program.ofList rules) s.frame) {σ : Subst rowSig}
     (solved : A.Models σ (g.information X s)) : A.Models σ s.knowledge := by
   have known : X.applyStore ((ext A).weaken g.ext) s.knowledge = s.knowledge :=
     Frames.applyStore_id (X := X) s.knowledge
@@ -199,7 +204,7 @@ theorem knowledge_of_information {s : SState O} (g : Firing O E {r | r ∈ rules
 /-- **Every solution of the information reads each unknown a take or read pattern binds as the match does**,
 at a state that reads as rows. -/
 theorem agree_of_reads {s : SState O} {rows : O → Expr} (reads : Reads s rows)
-    (g : Firing O E {r | r ∈ rules} s.frame) (θ : ℕ → Expr)
+    (g : Firing O E (Program.ofList rules) s.frame) (θ : ℕ → Expr)
     (takeLength : g.rule.body.take.length = g.selection.taken.length)
     (readLength : g.rule.body.read.length = g.selection.read.length)
     (takenPresent : ∀ o ∈ g.selection.taken, o ∈ s.present) (readPresent : ∀ o ∈ g.selection.read, o ∈ s.present)
@@ -316,7 +321,7 @@ theorem relabel_reads {σ : Subst rowSig} (old : O → Tm) (rows : O → Expr) (
 
 /-- **The result of an admitted firing reads as the rows after it**, at a state that reads as rows. -/
 theorem result_reads {s : SState O} {rows : O → Expr} (reads : Reads s rows)
-    (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g)
+    (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g)
     (restricted : RangeRestricted g.rule) (θ : ℕ → Expr)
     (agree : ∀ σ : Subst rowSig, A.Models σ (g.information X s) →
       ∀ x, Bound g.rule x → σ.applyTerm (g.opening x) = toTerm (θ x)) :
@@ -343,7 +348,7 @@ some ground instantiation of the rule's unknowns sends the takes and reads to th
 identities and solves the rule's equations, and the result reads as the rows after the firing. -/
 theorem rewrite_of_admitted {s : SState O} {rows : O → Expr} (reads : Reads s rows)
     (fragment : ∀ r ∈ rules, RangeRestrictedPositive r)
-    (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g) :
+    (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g) :
     ∃ θ : ℕ → Expr,
       g.rule.body.take.map (inst θ) = g.selection.taken.map rows ∧
       g.rule.body.read.map (inst θ) = g.selection.read.map rows ∧
@@ -352,7 +357,7 @@ theorem rewrite_of_admitted {s : SState O} {rows : O → Expr} (reads : Reads s 
         (rowsAfter rows g.selection.made (g.rule.body.produce.map (inst θ))) := by
   obtain ⟨-, ⟨-, -, takeLength, readLength, -, -⟩, enabled, solvable, checks, -⟩ :=
     (admits_iff g).mp admitted
-  have fragmentRule := fragment g.rule g.member
+  have fragmentRule := fragment g.rule g.mem_ofList
   obtain ⟨σ, solved⟩ := (Frames.ofSubstitution_solvable_iff A _).mp solvable
   have known := knowledge_of_information g solved
   let θ := groundPart (σ.comp g.opening)
@@ -409,7 +414,7 @@ theorem admitted_of_rewrite [Infinite O] {s : SState O} {rows : O → Expr} (rea
     {restM : Multiset Expr}
     (split : (r.body.take.map (inst θ) : Multiset Expr) + restM = s.present.val.map rows)
     (readsIn : ∀ q ∈ r.body.read, inst θ q ∈ restM) (equations : ∀ e ∈ equationsOf r, inst θ e.1 = inst θ e.2) :
-    ∃ (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
+    ∃ (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
       g.rule = r ∧ ∃ rows' : O → Expr, Reads ((schematicStep O rules).result g admitted) rows' ∧
         ((schematicStep O rules).result g admitted).present.val.map rows' =
           (r.body.produce.map (inst θ) : Multiset Expr) + restM := by
@@ -428,8 +433,9 @@ theorem admitted_of_rewrite [Infinite O] {s : SState O} {rows : O → Expr} (rea
       exact readsIn q inRead)
   obtain ⟨made, madeNodup, madeLength, madeFresh⟩ := exists_fresh s.present r.body.produce.length
   have collectEmpty : r.collect = [] := fragmentRule.1
-  let g : Firing O E {r | r ∈ rules} s.frame :=
-    ⟨r, member, PUnit.unit, shift (stateBound s), ⟨taken, read, made⟩, []⟩
+  obtain ⟨occurrence⟩ := Program.exists_occurrence_ofList member
+  let g : Firing O E (Program.ofList rules) s.frame :=
+    ⟨r, occurrence, PUnit.unit, shift (stateBound s), ⟨taken, read, made⟩, []⟩
   have takeLength : r.body.take.length = taken.length := by
     rw [← List.length_map (f := inst θ), ← takenRows, List.length_map]
   have readLength : r.body.read.length = read.length := by
@@ -525,7 +531,7 @@ def Rewrites (rules : List SRule) (bag bag' : Multiset Expr) : Prop :=
 /-- **An admitted firing at a state that reads as a bag is one rewrite of the bag, and its result reads as the
 rewritten bag.** -/
 theorem readsBag_backward (fragment : ∀ r ∈ rules, RangeRestrictedPositive r) {s : SState O}
-    {bag : Multiset Expr} (reads : ReadsBag s bag) (g : Firing O E {r | r ∈ rules} s.frame)
+    {bag : Multiset Expr} (reads : ReadsBag s bag) (g : Firing O E (Program.ofList rules) s.frame)
     (admitted : (schematicStep O rules).Admits (s := s) g) :
     ∃ bag', Rewrites rules bag bag' ∧ ReadsBag ((schematicStep O rules).result g admitted) bag' := by
   obtain ⟨rows, reads, rfl⟩ := reads
@@ -535,7 +541,7 @@ theorem readsBag_backward (fragment : ∀ r ∈ rules, RangeRestrictedPositive r
   have lengths : g.selection.made.length = (g.rule.body.produce.map (inst θ)).length := by
     rw [List.length_map]
     exact produceLength.symm
-  refine ⟨_, ⟨g.rule, g.member, θ, (s.present \ g.selection.taken.toFinset).val.map rows, ?_, ?_, equations,
+  refine ⟨_, ⟨g.rule, g.mem_ofList, θ, (s.present \ g.selection.taken.toFinset).val.map rows, ?_, ?_, equations,
     rfl⟩, ⟨_, after, (bag_after s.present rows g.selection madeNodup lengths enabled.fresh).trans
       (add_comm _ _)⟩⟩
   · have whole := bagOf_split rows (C := ⟨[], s.present⟩) takenNodup enabled.taken_subset
@@ -553,7 +559,7 @@ theorem readsBag_backward (fragment : ∀ r ∈ rules, RangeRestrictedPositive r
 bag**, when identities are infinitely many. -/
 theorem readsBag_forward [Infinite O] (fragment : ∀ r ∈ rules, RangeRestrictedPositive r) {s : SState O}
     {bag bag' : Multiset Expr} (reads : ReadsBag s bag) (rewrites : Rewrites rules bag bag') :
-    ∃ (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
+    ∃ (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
       ReadsBag ((schematicStep O rules).result g admitted) bag' := by
   obtain ⟨rows, reads, rfl⟩ := reads
   obtain ⟨r, member, θ, rest, split, readsIn, equations, rfl⟩ := rewrites

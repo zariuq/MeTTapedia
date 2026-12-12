@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
 
 /-!
 # Named spaces on the candidate step: a labelling convention and one law
@@ -58,6 +60,8 @@ solution of each selection's problem sends `X` to that selection's space
 resolved (`unresolved_rule_not_resolved`). Written at a name, the same rule takes only from that
 space (`resolved_rule_takes_only_there`, `resolved_rule_refuses_other_space`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

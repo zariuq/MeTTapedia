@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.UnificationRenaming
-import Mettapedia.Logic.LP.Matching
-import Mettapedia.Logic.LP.Semantics
+module
+
+public import Mettapedia.Logic.LP.UnificationRenaming
+public import Mettapedia.Logic.LP.Matching
+public import Mettapedia.Logic.LP.Semantics
 
 /-!
 # A pattern as a footprint
@@ -41,6 +43,8 @@ pair: `seen($x)` and `seen(a)` (`Controls.seen_seenA_not_apart`).  A pair that n
 comparison of heads separates and unification does: `pair($x, $x)` and
 `pair(a, b)` (`Controls.diagonal_apart`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Weighting.ConfiguredFunding
+module
+
+public import Mettapedia.GSLT.Weighting.ConfiguredFunding
 
 /-!
 # Weighted coefficients use the actual funding admission
@@ -9,6 +11,8 @@ event and input map. With nonzero key and geometric factors, a coefficient
 is nonzero exactly when that history is fundable. Zero coefficients alone
 are insufficient to diagnose resource exhaustion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

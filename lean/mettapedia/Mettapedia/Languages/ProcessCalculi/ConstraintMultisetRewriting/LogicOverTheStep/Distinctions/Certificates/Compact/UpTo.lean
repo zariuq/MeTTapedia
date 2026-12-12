@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Controls
 
 /-!
 # Which closures keep a prefixpoint a prefixpoint
@@ -19,6 +21,9 @@ bounds to coupling bounds. Classified:
   not. So a convex combination of accepted certificates is a sound rule for claims, but its result
   cannot be checked as a prefixpoint: both certificates must be checked.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.Semantics.StandardTransport
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mathlib.Algebra.Order.CompleteField
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.DeriveCountable
+module
+
+public import Mettapedia.Logic.HOL.Semantics.StandardTransport
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mathlib.Algebra.Order.CompleteField
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.DeriveCountable
 
 /-!
 # Virtue 4, second example: the complete ordered field
@@ -27,6 +29,8 @@ longer categorical: `inverse_not_categorical` gives two full models on `ℝ`,
 with `0⁻¹ = 0` and with `0⁻¹ = 1`, that no bijection preserving the six
 constants identifies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

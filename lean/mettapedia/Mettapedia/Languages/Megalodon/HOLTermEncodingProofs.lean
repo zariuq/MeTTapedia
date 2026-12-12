@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Megalodon.HOLTermEncoding
-import Mettapedia.Languages.Megalodon.HOLNormalForms
-import Mettapedia.Languages.Megalodon.RetainedNormalization
-import Mettapedia.Languages.Megalodon.RelationEqualityComparison
-import Mettapedia.Logic.HOL.ImpredicativeEncodingEquations
+module
+
+public import Mettapedia.Languages.Megalodon.HOLTermEncoding
+public import Mettapedia.Languages.Megalodon.HOLNormalForms
+public import Mettapedia.Languages.Megalodon.RetainedNormalization
+public import Mettapedia.Languages.Megalodon.RelationEqualityComparison
+public import Mettapedia.Logic.HOL.ImpredicativeEncodingEquations
 
 /-!
 # Retained proof comparison for the complete Megalodon HOL term encoding
@@ -17,6 +19,8 @@ calculus. It does not recover the original proof presentation, turn these
 comparison proofs into the native logical fragment, or add an ambient host
 identity principle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Megalodon.HOLTermEncodingProofs

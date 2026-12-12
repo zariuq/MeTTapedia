@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
 
 /-!
 # Closed COMM, duplicate occurrences and bound-name controls
@@ -10,6 +12,9 @@ occurrences. The same reaction comparison accepts the authored name
 equation, while nested input readouts retain the difference between an outer
 argument and a newer bound name. Free drop is inert in this COMM profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -72,13 +77,13 @@ private theorem duplicates_permutation :
   rw [ordered_multiset]
   rfl
 
-private structure InputSelection where
+structure InputSelection where
   position : Fin (ordered duplicates.1).length
   inputAt : (ordered duplicates.1)[position.val] = input channel body
   remaining : (ordered duplicates.1).eraseIdx position.val =
     [output channel payload, output channel payload]
 
-private theorem input_selection_exists : Nonempty InputSelection := by
+theorem input_selection_exists : Nonempty InputSelection := by
   obtain ⟨i, iBound, j, jBound, inputAt, outputAt, tailPerm⟩ :=
     CanonicalStepperCompleteness.locate_pair duplicates_permutation
   have tail : ((ordered duplicates.1).eraseIdx i).eraseIdx j =
@@ -92,7 +97,7 @@ private theorem input_selection_exists : Nonempty InputSelection := by
     exact (List.perm_replicate (n := 2)).mp remainingPerm
   exact ⟨⟨⟨i, iBound⟩, inputAt, remaining⟩⟩
 
-private noncomputable def selected : InputSelection := Classical.choice input_selection_exists
+noncomputable def selected : InputSelection := Classical.choice input_selection_exists
 
 noncomputable def first : Firing duplicates where
   inputIndex := selected.position
@@ -168,7 +173,7 @@ theorem full_source_duplicate_occurrences : first.fullAddress ≠ second.fullAdd
     first.target = second.target :=
   ⟨fun same => different_occurrences (Firing.fullAddress_injective duplicates same), same_endpoint⟩
 
-theorem full_source_same_input : first.fullAddress.inputIndex = second.fullAddress.inputIndex := rfl
+theorem full_source_same_input : first.fullAddress.inputIndex = second.fullAddress.inputIndex := by rfl
 
 theorem full_source_distinct_outputs : first.fullAddress.outputIndex ≠ second.fullAddress.outputIndex := by
   intro same

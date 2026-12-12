@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ProspectiveResidualSemantics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ProspectiveResidualSemantics
 
 /-!
 # Error-coordinate residual semantics
@@ -16,6 +18,9 @@ extends the monotone-task case: a mildly concave scalar task is certified by
 the corrected `precision - rho` denominator, while the boundary case has
 multiple stationary states.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

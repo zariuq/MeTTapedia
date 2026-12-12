@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Monotone
-import Mettapedia.GSLT.Topos.NativeFixedPointEncodingsControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Monotone
+public import Mettapedia.GSLT.Topos.NativeFixedPointEncodingsControls
 
 /-!
 # Syntactic variance admission and fixed-point controls
@@ -8,6 +10,8 @@ Single negative occurrences are refused, double negative occurrences are
 admitted, and a seed-or-variable body computes a proper native predicate.
 The checker drives the actual operator used by the fixed-point construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

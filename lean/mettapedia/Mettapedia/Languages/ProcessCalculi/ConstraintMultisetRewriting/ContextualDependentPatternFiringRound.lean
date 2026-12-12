@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringReading
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringReading
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance
 
 /-!
 # The firing round: the rigid out-of-scope refutation over the arguments round
@@ -21,6 +23,9 @@ class where it fires and stays (`firingSettledOfConst`). It is **conservative** 
 moves, the firing round makes the same move (`firingRound_eq_of_arguments`), so every store R99's family
 decides, the firing family decides with the same outcome (`firing_decided_of_arguments`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

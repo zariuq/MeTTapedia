@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
-import Mettapedia.Logic.HOL.Semantics.Extensionality
-import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+public import Mettapedia.Logic.HOL.Semantics.Extensionality
+public import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
 
 /-!
 # The binary-relation definition of equality in Henkin models
@@ -15,6 +17,8 @@ implies intrinsic extensional equality on admitted values. The converse needs
 extensional argument congruence, not full function domains. Agreement at every
 type characterizes the existing `FunctionsRespectEqv` condition exactly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

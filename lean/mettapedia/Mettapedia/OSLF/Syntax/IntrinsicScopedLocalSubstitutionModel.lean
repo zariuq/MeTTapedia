@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentAction
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentAction
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
 
 /-!
 # Substitution models of a rule-local presentation
@@ -14,6 +16,9 @@ both the rule actions and the substitution action.
 A model can be read along a binding-clone map: evidence at a judgment is
 evidence at its image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

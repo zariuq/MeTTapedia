@@ -1,7 +1,10 @@
-import Mettapedia.Logic.HOL.VectorRecursionProofs
-import Mettapedia.Logic.HOL.PredicateProducts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRoots
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentReplay
+module
+
+public import Mettapedia.Logic.HOL.VectorRecursionProofs
+public import Mettapedia.Logic.HOL.PredicateProducts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRoots
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentReplay
+import all Init.Prelude
 
 /-!
 # Original open Vec computation rows as retained HOL proofs
@@ -15,6 +18,9 @@ explicit; this file does not discharge them against a native source history.
 The lexical reading here covers the lambda-free computation endpoints. It
 supplies no universe interpretation or dependent vector membership theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

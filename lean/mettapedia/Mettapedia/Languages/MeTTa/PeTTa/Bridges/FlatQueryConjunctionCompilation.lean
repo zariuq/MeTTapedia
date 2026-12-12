@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryRelationCompilation
-import Mettapedia.GSLT.Dynamics.ConjunctiveBindingJoin
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryRelationCompilation
+public import Mettapedia.GSLT.Dynamics.ConjunctiveBindingJoin
 
 /-!
 # Composing compiled query legs over one captured snapshot
@@ -15,6 +17,8 @@ This is the matching-composition bridge. Evaluation of surrounding source
 consumers and finite-domain reconstruction for variable-at-a-time delivery
 are separate edges, not assumptions hidden in the row compiler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

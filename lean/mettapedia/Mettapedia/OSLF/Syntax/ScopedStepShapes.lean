@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedStepConstructorFrame
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedStepConstructorFrame
 
 /-!
 # Scoped rule shapes separated from recursive evidence
@@ -9,6 +11,9 @@ proof. Filling that shape with a selected oracle occurrence is a separate
 operation. This separation is required before building a fixed polynomial
 whose recursive positions can be interpreted in different rule algebras.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

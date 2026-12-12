@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationFundedPossibility
-import Mettapedia.OSLF.Syntax.RhoScopedEquationNativeControls
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationFundedPossibility
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationNativeControls
 
 /-!
 # Actual rho occurrences with separate native and financial admission
@@ -12,6 +14,9 @@ The source binding profile remains explicit. Closing a caller under an
 input preserves funding for an already permitted occurrence; budget does
 not turn a forbidden reaction position into a permitted one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

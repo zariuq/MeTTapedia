@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Separation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Separation
 
 /-!
 # The gate and the distributor
@@ -45,6 +47,8 @@ and `deliveries_ne_nil` are the bookkeeping the broadcast induction needs.
 - F1R3FLY.io research note, *Name-Free Combinators for the Rho Calculus*,
   draft 3, 2026.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

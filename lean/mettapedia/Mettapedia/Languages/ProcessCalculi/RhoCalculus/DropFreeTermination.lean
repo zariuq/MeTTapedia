@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
 
 /-!
 # Drop is essential for replication: bounded reduction without active drops
@@ -61,6 +63,8 @@ The payload position sits one level deeper than its output, and a quote two:
 this offset is what keeps a substituted payload, which lands inside a quote,
 inert while the payload itself is counted once, at its output.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

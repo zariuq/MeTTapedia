@@ -1,4 +1,7 @@
-import Mettapedia.Logic.Prolog.RuntimeClauseDecode
+module
+
+public import Mettapedia.Logic.Prolog.RuntimeClauseDecode
+public meta import Mettapedia.Logic.Prolog.RuntimeClauseDecode
 
 /-!
 # Dynamic clause-decoder canaries
@@ -8,6 +11,9 @@ them in the real LP heap, and decode the resulting root.  They discriminate
 head/body sharing, separation of same-spelled identities from different
 runtime activations, source control reuse, and rejection of non-clause forms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.RuntimeClauseDecodeRegression
 

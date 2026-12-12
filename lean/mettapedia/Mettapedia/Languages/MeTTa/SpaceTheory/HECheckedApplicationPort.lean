@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedInvocationSelection
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomCatalogue
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedInvocationSelection
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomCatalogue
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
 
 /-!
 # Application entry through the checked type port
@@ -10,6 +12,8 @@ reply. A singleton undefined type also supplies the directly licensed tuple
 reply. The latter is a different continuation from fallback, not a duplicate
 that may be erased. Both feed the existing Transform entry rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +27,7 @@ open CheckedInvocationSelection (Profile)
 open HEAtomEntry (Request Reply Licensed)
 open HEAtomCatalogue (Catalogue)
 
-private local instance (atom : Atom) : Decidable (IsEmptyOrErrorRel atom) :=
+protected local instance (atom : Atom) : Decidable (IsEmptyOrErrorRel atom) :=
   decidable_of_iff _ (Conformance.isEmptyOrErrorRel_iff_isEmptyOrError atom).symm
 
 def selectionReply (head : Entry.Value) (arguments : List Entry.Value) : InvocationSelection → Reply
@@ -46,8 +50,9 @@ private theorem arguments_exact {p : Policy} {request : Request} {status : Entry
   obtain ⟨_, seen⟩ := seen
   exact List.cons.inj (Entry.Value.expression.inj (seen.symm.trans shape)).2
 
-private def tuples (space : Space) (head : Entry.Value) (arguments : List Entry.Value) : List Reply :=
+protected def tuples (space : Space) (head : Entry.Value) (arguments : List Entry.Value) : List Reply :=
   if getAtomTypes space head.erase = [Atom.undefinedType] then [.tuple head arguments] else []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedApplicationPort (tuples)
 
 private theorem mem_tuples (space : Space) (head : Entry.Value) (arguments : List Entry.Value) (reply : Reply) :
     reply ∈ tuples space head arguments ↔

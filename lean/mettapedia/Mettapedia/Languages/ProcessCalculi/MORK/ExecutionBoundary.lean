@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
-import Mettapedia.Languages.ProcessCalculi.MORK.CollectionBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
+public import Mettapedia.Languages.ProcessCalculi.MORK.CollectionBridge
 
 /-!
 # MORK Execution Boundary
@@ -44,6 +46,9 @@ The `morkTranslatable` predicate (a decidable `Bool` function) defines the fragm
 - No beta-redex evaluation: `.subst` nodes are translated symbolically, not reduced
 - No rest-variable expansion: `.collection _ _ (some _)` is rejected
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

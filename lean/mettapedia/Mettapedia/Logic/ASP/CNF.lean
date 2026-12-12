@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Dedup
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # A compact CNF: the constraint language of the Boolean kernel
@@ -40,6 +42,8 @@ conjunction (`Formula`). Everything is first-order data: lists of pairs.
   evaluated by updating the assignment (`Formula.eval_condition`) and no longer
   mentions `x` (`Formula.varsIn_condition`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

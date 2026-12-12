@@ -1,5 +1,35 @@
-import Mettapedia.Languages.VibeITP.Presentation.AdmissionState
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.AdmissionState
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+
+import all Mettapedia.Languages.VibeITP.Presentation.AdmissionState
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+import all Mettapedia.Languages.VibeITP.Presentation.ProofCorrespondence
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.Languages.VibeITP.Presentation.ProofExecution
+import all Mettapedia.Languages.VibeITP.Presentation.ProofAccess
+import all Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionOperations
+import all Mettapedia.Languages.VibeITP.Presentation.ProofProgram
+import all Mettapedia.Languages.VibeITP.Presentation.OperationsWf
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Termination
+import all Mettapedia.Languages.VibeITP.Presentation.ProofWitness
+import all Mettapedia.Languages.VibeITP.Presentation.TermShape
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
+import all Mettapedia.Languages.VibeITP.Spec.Kernel
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Descent
+import all Mettapedia.Languages.VibeITP.Presentation.DefinitionSignature
+import all Mettapedia.Languages.VibeITP.Presentation.LiteralCorrespondence
+import all Mettapedia.Languages.VibeITP.Spec.Basic
+import all Mettapedia.Languages.VibeITP.Presentation.SpecFacts
+import all Mettapedia.Languages.VibeITP.Presentation.Validation
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Norm
+import all Mettapedia.Languages.VibeITP.Presentation.DefinitionCorrespondence
+import all Mettapedia.Languages.VibeITP.Presentation.LiteralGeneration
+import all Mettapedia.Languages.VibeITP.Presentation.Instances
+@[expose] public section
 
 /-!
 # Authored static declaration and theory-run equations
@@ -14,19 +44,28 @@ set_option autoImplicit false
 
 namespace Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission
 
-open ComputationalData ComputationalShift ComputationalDefinitions ComputationalProofs
+open ComputationalData ComputationalShift
+open ComputationalDefinitions hiding call slot equation someResult
+open ComputationalProofs hiding call slot equation someResult
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+protected def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission (call)
+protected def slot (name : String) : Term := .var name
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission (slot)
+protected def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
   ⟨name, head, arguments, body⟩
-private def someResult (value : Term) : Term := call "Some" [value]
-private def stateData (phase identity table axioms definitions : Term) : Term :=
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission (equation)
+protected def someResult (value : Term) : Term := call "Some" [value]
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission (someResult)
+protected def stateData (phase identity table axioms definitions : Term) : Term :=
   .list [.sym "Vibe:Admission", phase, identity, table, axioms, definitions]
-private def statePattern : Term :=
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission (stateData)
+protected def statePattern : Term :=
   stateData (slot "phase") (slot "identity") (slot "table") (slot "axioms") (slot "definitions")
-private def fresh : Term := .list [.sym "Fresh", slot "identity"]
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission (statePattern)
+protected def fresh : Term := .list [.sym "Fresh", slot "identity"]
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission (fresh)
 
 def admissionEquations : Program := [
   equation "admission-snoc" "vibe:admission-snoc" [slot "items", slot "last"]
@@ -164,3 +203,5 @@ theorem admission_apply (head : String) (used : head ∈ admissionEquations.map 
   apply_suffix_eq proofProgram admissionEquations productDivisionHost admissionEquations_disjoint head used fuel arguments
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission
+
+end

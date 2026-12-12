@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.LinkedInventoryLoader
+module
+
+public import Mettapedia.GSLT.Core.LinkedInventoryLoader
 
 /-!
 # Finite occurrence-indexed lookup
@@ -12,6 +14,9 @@ The semantic lookup machine and its linked-row representation are kept
 separate.  Each is a GSLT and receives its own OSLF-derived native type theory;
 the reified inventory is the inspectable data boundary between them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

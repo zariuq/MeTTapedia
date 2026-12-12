@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaFreePresheafEvents
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaFreePresheafEvents
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
 
 /-!
 # Binder-extended terms and the operational beta square
@@ -11,6 +13,8 @@ lambda presentation, abstraction, application, and capture-avoiding body
 application are natural maps. Beta is a natural factorization through the
 least reduction subobject, not an equality of raw source terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

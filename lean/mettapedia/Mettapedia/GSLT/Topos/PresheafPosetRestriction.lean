@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafLogicalTransport
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.GSLT.Topos.PresheafLogicalTransport
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Exact logical transport for ordered contexts
@@ -13,6 +15,8 @@ The characterization is specific to posets. The general categorical
 `LiftsRestrictions` condition remains a sufficient condition, and is not
 asserted necessary for arbitrary categories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Topos.LogicalTransport

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightChronologyObservation
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextInstallationControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightChronologyObservation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextInstallationControls
 
 /-!
 # Logical licensing is strictly weaker than exact-cache history licensing
@@ -9,6 +11,9 @@ while an unused public cache entry is fabricated falsity. That public cache
 cannot be the cache of any licensed semantic frame. Requiring a full-state
 snapshot for the logical observation would therefore reject a harmless input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

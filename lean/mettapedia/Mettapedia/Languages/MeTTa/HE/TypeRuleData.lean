@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RulePresentationCompleteness
-import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RulePresentationCompleteness
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
 
 /-!
 # Inspectable HE typing requests
@@ -13,6 +15,9 @@ The source's unordered occurrence collection is represented by a list with
 the same bag. Ordered queries, assignments, results and premises retain their
 order. A renderer chooses an order only for that explicitly unordered field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

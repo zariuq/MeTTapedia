@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFallback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingScheduler
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingCodeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFallback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingScheduler
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingCodeControls
 
 /-!
 # Complete source fallback, guard rejection and late-arrival controls
@@ -11,6 +13,8 @@ The publication keeps its entry rejection. An independently inserted request 3
 invalidates emptiness and excludes fallback. A second control needs a real
 guard countermodel even though its binding equations have a solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

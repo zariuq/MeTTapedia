@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeLanguage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeLanguage
 
 /-!
 # Exact execution of the authored effect-tree language
@@ -8,6 +10,9 @@ world evaluator. The comparison retains every payload, private state, branch
 trace and intent in order. A depth miss is operational non-admission, not a
 refutation of a property of the program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

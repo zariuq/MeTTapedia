@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayContextConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayContextConversion
 
 /-!
 # Computation of native introduction/elimination certificates
@@ -12,6 +14,9 @@ These are the introduction-root cases of certificate-preserving reduction.
 Inverting an arbitrary converted function/pair certificate and interpreting
 every contextual or declared root are separate obligations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

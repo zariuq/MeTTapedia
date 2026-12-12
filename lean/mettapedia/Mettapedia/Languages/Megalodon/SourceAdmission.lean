@@ -1,5 +1,33 @@
-import Mettapedia.Languages.Megalodon.SourceProofInvariant
-import Mettapedia.Languages.Megalodon.NativeAdmission
+module
+
+public import Mettapedia.Languages.Megalodon.SourceProofInvariant
+public import Mettapedia.Languages.Megalodon.NativeAdmission
+
+public meta import Mettapedia.Languages.Megalodon.SourceProofInvariant
+import all Mettapedia.Languages.Megalodon.SourceProofInvariant
+public meta import Mettapedia.Languages.Megalodon.NativeAdmission
+import all Mettapedia.Languages.Megalodon.NativeAdmission
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Admission preserving the source binding invariant
@@ -45,7 +73,7 @@ theorem environmentCheck_sound {environment : Environment} (checked : environmen
   have safe := of_decide_eq_true (List.all_eq_true.mp known declaration member)
   simpa only [same] using safe
 
-def ItemSafe : Item → Prop
+@[expose] def ItemSafe : Item → Prop
   | .parameter .. => True
   | .definition _ _ body => Protected body
   | .known _ proposition | .conjecture proposition => Protected proposition
@@ -151,8 +179,8 @@ theorem checkAll_preserves {authority : Authority} {fuel : Nat} {items : List It
       exact ih (admit_preserves safe first) later
 
 namespace Controls
-private def authority : Authority := ⟨.mizar, [("p", .prop)], []⟩
-private def identity : Tm := .typeLam (.lam (.var 0) (.db 0))
+def authority : Authority := ⟨.mizar, [("p", .prop)], []⟩
+def identity : Tm := .typeLam (.lam (.var 0) (.db 0))
 
 theorem polymorphic_identity_admitted :
     admit authority 8 {} (.definition "id" (.all (.arr (.var 0) (.var 0))) identity) =
@@ -166,3 +194,5 @@ theorem primitive_inventory_still_selected :
 end Controls
 
 end Mettapedia.Languages.Megalodon.SourceAdmission
+
+end

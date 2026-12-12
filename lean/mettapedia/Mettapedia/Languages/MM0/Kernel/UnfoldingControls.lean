@@ -1,23 +1,27 @@
-import Mettapedia.Languages.MM0.Kernel.Unfolding
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Unfolding
 
 /-! # Definition unfolding computes the body while rejecting captured dummy images -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel.UnfoldingControls
 
-private def signature : TermSignature
+def signature : TermSignature
   | 0 => some ⟨[.bound 0], 1, {0}⟩
   | 1 => some ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
   | 2 => some ⟨[.regular 0 ∅, .regular 0 ∅], 1, ∅⟩
   | _ => none
 
-private def definitions : Definition.Signature
+def definitions : Definition.Signature
   | 0 => some ⟨[0], .applyArgs (.term 1)
       [.var 1, .applyArgs (.term 2) [.var 0, .var 1]]⟩
   | _ => none
 
-private def target : Context := [.bound 0, .bound 0]
+def target : Context := [.bound 0, .bound 0]
 
 theorem fresh_unfolding_computes_body :
     Definition.unfold? signature definitions target 0 [.var 0] [1] =

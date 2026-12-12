@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.WellFoundedSearch
+module
+
+public import Mettapedia.GSLT.Core.WellFoundedSearch
 
 /-!
 # Executable certificates for finite source observations
@@ -15,6 +17,8 @@ other roots; it need not have a global normalization theorem.
 The builder is a finite verification algorithm, not an eager prerequisite for
 streaming evaluation. Live clients retain the original evaluator work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

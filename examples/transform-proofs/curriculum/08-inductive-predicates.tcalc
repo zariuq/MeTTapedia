@@ -1,0 +1,2 @@
+; The last constructor for 4 needs a proof for 2, which needs the proof for 0.
+(prove even-four (even 4) constructors)

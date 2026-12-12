@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationRegisterHygiene
-import Mettapedia.GSLT.Compilation.EvaluationSourceInventory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRegisterHygiene
+public import Mettapedia.GSLT.Compilation.EvaluationSourceInventory
 
 /-! # No emitted constructor captures a generated rule register
 
@@ -7,6 +9,9 @@ Every actual emitted constructor is either an original grammar row or a
 constructor in the chosen control namespace. This covers the full set of
 labels tested by rule validation and its nullary subset read by the parser.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -137,7 +142,8 @@ theorem emitted_wrapper_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c :
     let k := n.wrapperName r
     (contractionRule n r i sort k).resolveNullary visible = contractionRule n (r.resolveNullary visible) i sort k := by
   have absent : (layout l).wrapperName r ∉ visible := fun h => emitted_wrapper_fresh em source (known h)
-  simp [contractionRule,wrapRule,RewriteRule.resolveNullary,Pattern.resolveNullary,Pattern.resolveNullaryList,absent]
+  simp [contractionRule,wrapRule,RewriteRule.resolveNullary,Pattern.resolveNullary,Pattern.resolveNullaryList,absent, Pattern.resolveNullary_append_of_fresh,
+    Premise.resolveNullary_append_of_fresh]
 
 theorem emitted_halt_resolves {l : LanguageDef} {s : Spec} {keep : Bool} {c : Code} (em : emitFor l s keep = .ok c)
     (sort : String) (visible : List String) (known : visible ⊆ (constructors c).map GrammarRule.label) :

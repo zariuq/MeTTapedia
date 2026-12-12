@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerInventoryRepresentation
-import Mettapedia.Logic.HOL.ContextualRecursiveSpacePredicate
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerInventoryRepresentation
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpacePredicate
 
 /-!
 # Recursive predicates for complete indexed container inventories
@@ -12,6 +14,9 @@ root-index refinement keeps the original index and rejects foreign indices.
 The semantic inverse is noncomputable. Declaration formation, textual source
 adequacy and native implementation refinement remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

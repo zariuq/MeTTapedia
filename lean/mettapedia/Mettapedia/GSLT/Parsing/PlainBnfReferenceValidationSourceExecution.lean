@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfDefinitionIndexSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAdmission
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfDefinitionIndexSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAdmission
 
 /-!
 # Authored reference-resolution diagnostics
@@ -18,6 +20,9 @@ Duplicate declarations and grammar/lexical collisions need the independent
 admission checks. Outer entry/expression traversal and diagnostic concatenation
 are separate source families; no full validation or native theorem is implied.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfReferenceValidationSourceExecution
 
@@ -335,7 +340,7 @@ theorem after_definition_answers (fuel : Nat) (owner key : String) (location : S
       | missing =>
           have queried := lexical_lookup_answers fuel key lexicals
           by_cases enough : PlainBnfReferenceCollectionSourceExecution.lookupHeight key lexicals < fuel
-          · rw [if_pos enough] at queried
+          · rw [ite_eq_left enough] at queried
             have positive : 0 < fuel := by omega
             have continued : rewriteAt (engineBasePremises scalarRelations) language fuel
                 (afterLexicalCall owner key location (firstDeclaration key lexicals)) =
@@ -343,7 +348,7 @@ theorem after_definition_answers (fuel : Nat) (owner key : String) (location : S
               simp [after_lexical_answers, positive]
             have step := definition_missing_some_lookup fuel owner key location lexicals _ _ queried continued
             simpa [afterDefinitionHeight, afterDefinitionMeaning, enough] using step
-          · rw [if_neg enough] at queried
+          · rw [ite_eq_right enough] at queried
             have step := definition_missing_no_lookup fuel owner key location lexicals queried
             simpa [afterDefinitionHeight, enough] using step
 
@@ -429,7 +434,7 @@ private theorem element_answers_of_lookup_result (fuel : Nat) (owner : String) (
             (PlainBnfDeclarationSemantics.lookup (key.toList.map Char.toNat) definitions) lexicals
           by_cases lookupEnough : PlainBnfTrieSourceExecution.lookupHeight
               (key.toList.map Char.toNat) index + 1 < fuel
-          · rw [if_pos lookupEnough] at queried
+          · rw [ite_eq_left lookupEnough] at queried
             let found := PlainBnfDeclarationSemantics.lookup (key.toList.map Char.toNat) definitions
             let output := diagnostics (afterDefinitionMeaning owner key location found lexicals)
             have recursiveAnswers : rewriteAt (engineBasePremises scalarRelations) language fuel
@@ -449,7 +454,7 @@ private theorem element_answers_of_lookup_result (fuel : Nat) (owner : String) (
                 dsimp only [found] at tailEnough
                 omega
               simp [tailEnough, short]
-          · rw [if_neg lookupEnough] at queried
+          · rw [ite_eq_right lookupEnough] at queried
             rw [reference_no_lookup fuel owner key location _ lexicals queried]
             have short : ¬ indexElementHeight (.reference key location) index definitions lexicals < fuel + 1 := by
               simp only [indexElementHeight]
@@ -530,7 +535,7 @@ theorem collector_element_short (fuel : Nat) (owner : String) (value : Element)
     rewriteAt (engineBasePremises scalarRelations) language fuel
       (elementCall owner value (PlainBnfIndexedCollectorSourceExecution.indexTrie output.2) lexicals) = [] := by
   rw [collector_element_answers fuel owner value input output executed]
-  exact if_neg (by omega)
+  exact ite_eq_right (by omega)
 
 theorem collector_element_answer_occurrences_le_one (fuel : Nat) (owner : String) (value : Element)
     (input : CollectorInput) (output : CollectorOutput)

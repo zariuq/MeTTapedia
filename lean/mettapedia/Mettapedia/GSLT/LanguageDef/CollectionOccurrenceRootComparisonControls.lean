@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceRootComparison
-import Mettapedia.GSLT.LanguageDef.CollectionConsumerControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceRootComparison
+public import Mettapedia.GSLT.LanguageDef.CollectionConsumerControls
 
 /-! # Authored root consumers through both certified source search strategies -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

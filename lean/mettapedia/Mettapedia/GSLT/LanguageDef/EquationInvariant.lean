@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Quantities the static equivalence preserves
@@ -20,6 +22,9 @@ A weight is preserved by the equivalence of a presentation when
 Authored equations are reduced to their two sides under one substitution when
 they carry no premise and their sides are matched exactly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

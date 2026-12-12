@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismOperations
-import Mettapedia.TypeTheory.ProjectionIndexedCodomainComprehension
+module
+
+public import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismOperations
+public import Mettapedia.TypeTheory.ProjectionIndexedCodomainComprehension
 
 /-!
 
@@ -9,6 +11,8 @@ The complete monomorphism fibration has full comprehension and an actual
 unit with both adjunctions. Strong sums are formed along its own monic
 display projections, rather than along arbitrary base arrows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

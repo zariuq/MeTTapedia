@@ -1,6 +1,10 @@
-import Mathlib.Topology.IsLocalHomeomorph
-import Mathlib.Topology.Maps.Basic
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Types
+module
+
+public import Mathlib.Topology.IsLocalHomeomorph
+public import Mathlib.Topology.Maps.Basic
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Types
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

@@ -3,19 +3,28 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Function.SimpleFunc
-import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.Probability.Independence.Basic
-import Mathlib.Probability.Independence.Integration
-import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Probability.ProductMeasure
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Analysis.Convex.Integral
-import Mathlib.Analysis.Convex.Continuous
-import Mathlib.Analysis.MeanInequalities
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Function.SimpleFunc
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Probability.ProductMeasure
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Analysis.Convex.Integral
+public import Mathlib.Analysis.Convex.Continuous
+public import Mathlib.Analysis.MeanInequalities
 
 /-!
 # Billingsley Chapter 1, Section 5: Simple Random Variables
@@ -52,6 +61,8 @@ In mathlib:
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 5][billingsley1995]
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open MeasureTheory Set Filter Topology ProbabilityTheory
@@ -87,7 +98,7 @@ theorem expected_indicator (A : Set Ω) (hA : MeasurableSet A) :
 /-- E[a] = a for constants. Billingsley's (5.18).
 See `MeasureTheory.integral_const` in mathlib. -/
 theorem expected_const (a : ℝ) : ∫ _ : Ω, a ∂μ = a := by
-  simp only [integral_const, measure_univ, smul_eq_mul]
+  simp only [integral_const, smul_eq_mul]
   norm_num
 
 /-- Linearity of expected value: E[αX + βY] = αE[X] + βE[Y]. Billingsley's (5.21).
@@ -198,7 +209,7 @@ theorem ae_tendsto_imp_prob_tendsto {X : ℕ → Ω → ℝ} {Y : Ω → ℝ}
   have hsub : ∀ n, μ {ω | ε < |X n ω - Y ω|} ≤ μ {ω | ε ≤ dist (X n ω) (Y ω)} := by
     intro n
     refine measure_mono (fun ω hω => ?_)
-    simp only [mem_setOf_eq, Real.dist_eq] at hω ⊢
+    simp only [mem_ofPred_eq, Real.dist_eq] at hω ⊢
     exact le_of_lt hω
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hTIM' ?_ ?_
   · intro n; exact zero_le
@@ -217,7 +228,7 @@ theorem ae_convergence_iff_limsup_null {X : ℕ → Ω → ℝ} {Y : Ω → ℝ}
     refine measure_mono_null ?_ h
     intro ω hω
     rw [Filter.mem_limsup_iff_frequently_mem] at hω
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     intro hTendsto
     have hEv : ∀ᶠ n in Filter.atTop, |X n ω - Y ω| < ε := by
       rw [Metric.tendsto_atTop] at hTendsto
@@ -238,7 +249,7 @@ theorem ae_convergence_iff_limsup_null {X : ℕ → Ω → ℝ} {Y : Ω → ℝ}
     have hUnion : μ (⋃ k, E k) = 0 := measure_iUnion_null hEnull
     refine measure_mono_null ?_ hUnion
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω
+    simp only [Set.mem_ofPred_eq] at hω
     simp only [Set.mem_iUnion]
     by_contra hAll
     push_neg at hAll
@@ -252,7 +263,7 @@ theorem ae_convergence_iff_limsup_null {X : ℕ → Ω → ℝ} {Y : Ω → ℝ}
     obtain ⟨N, hN⟩ := hNotIn
     refine ⟨N, fun n hn => ?_⟩
     have := hN n hn
-    simp only [Set.mem_setOf_eq, not_le] at this
+    simp only [Set.mem_ofPred_eq, not_le] at this
     rw [Real.dist_eq]
     exact lt_trans this hk
 
@@ -306,7 +317,7 @@ theorem chebyshev_inequality {X : Ω → ℝ} (hX : Integrable X μ)
   -- {|Y| ≥ a} = {Y² ≥ a²}
   have h_set_eq : {ω | a ≤ |Y ω|} = {ω | a^2 ≤ (Y ω)^2} := by
     ext ω
-    simp only [mem_setOf_eq, ← sq_abs (Y ω)]
+    simp only [mem_ofPred_eq, ← sq_abs (Y ω)]
     constructor
     · intro h
       have h1 : -|Y ω| ≤ a := (neg_nonpos.mpr (abs_nonneg _)).trans (le_of_lt ha)
@@ -334,7 +345,7 @@ theorem chebyshev_inequality {X : Ω → ℝ} (hX : Integrable X μ)
   rw [h_abs_sq] at hMarkov
   -- Convert {a² ≤ |Y²|} to {a² ≤ Y²}
   have h_set_abs : {ω | a^2 ≤ |(Y ω)^2|} = {ω | a^2 ≤ (Y ω)^2} := by
-    ext ω; simp only [mem_setOf_eq, abs_of_nonneg (sq_nonneg (Y ω))]
+    ext ω; simp only [mem_ofPred_eq, abs_of_nonneg (sq_nonneg (Y ω))]
   rw [h_set_abs] at hMarkov
   -- Variance = E[Y²]
   have hVar : varianceSimple μ X = ∫ ω, (Y ω)^2 ∂μ := rfl
@@ -434,7 +445,7 @@ theorem measurable_wrt_generated_iff {n : ℕ} (X : Fin n → Ω → ℝ) (Y : �
     have hExists : ∃ ω', (fun i => X i ω') = (fun i => X i ω) := ⟨ω, rfl⟩
     show Y ω =
       (if h : ∃ ω', (fun i => X i ω') = (fun i => X i ω) then Y h.choose else 0)
-    rw [dif_pos hExists]
+    rw [dite_eq_left hExists]
     exact (hInv hExists.choose ω hExists.choose_spec).symm
   · rintro ⟨f, hf⟩
     intro s hs

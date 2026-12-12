@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBuildSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveQuery
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBuildSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveQuery
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
 
 /-! Completing a primitive gather realizes its independent source-machine
 step through build, provider query and answer consumption. Cached source
 results include both ordinary values and language faults.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

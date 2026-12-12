@@ -1,8 +1,13 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicPremise
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleEmission
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEmission
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicPremise
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleEmission
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEmission
 
 /-! # Emitting the symbolic MATCH body and its refusal result -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

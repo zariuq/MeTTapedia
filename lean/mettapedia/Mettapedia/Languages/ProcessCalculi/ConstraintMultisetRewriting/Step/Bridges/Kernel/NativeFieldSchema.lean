@@ -1,18 +1,27 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeClauseTypes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PreparedRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeClauseReadback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PreparedRules
+public import Mettapedia.Languages.HOLLight.ExportCodec
+
+@[expose] public section
 
 /-!
-# Interpreted field schemas for the native record contract
+# Interpreted field schemas for a record contract
 
-The ten fields have the source contract's actual types. A schema retains its
-typed source expressions for the old fields, new fields, record and guard.
-Its interpreted transform rule reads every unchanged field and takes every
-changed field. This conservative footprint is explicit; no concurrency or
-word-layout optimization is inferred from it.
+A record contract has two parts. Its field index (`FieldIndex`) names the fields of the state record
+and the order in which the state nests them. Its source signature (`RecordSignature`) gives the source
+type of each field, the source product operator with its pair constructor and projections, the record
+type of a case, and the constants of the case theorem. Every definition and theorem here is stated for
+an arbitrary contract; a native kernel's record is one instance.
 
-The generated schemas are a semantic presentation. Their guard denotation
-uses the source model's constants. Executing those operators on arrays and
-producing the witness certificate are separate refinement obligations.
+A schema retains its typed source expressions for the old fields, new fields, record and guard. Its
+interpreted transform rule reads every unchanged field and takes every changed field. This
+conservative footprint is explicit; no concurrency or word-layout optimization is inferred from it.
+
+The schemas are a semantic presentation. Their guard denotation uses the source model's constants.
+Executing those operators on arrays and producing the witness certificate are separate refinement
+obligations.
 -/
 
 set_option autoImplicit false
@@ -20,63 +29,114 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeFieldSchema
 
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
-open NativeClauseData
 
 universe w
 
-inductive Field where
-  | context | names | typeRows | termRows | dbRows | theoremRows
-  | nameMap | typeMap | drops | policy
-  deriving DecidableEq, Repr
+/-- **A field index**: the fields of a state record, each once, in the order the state nests them: the
+front fields, outermost first, then the last field. -/
+class FieldIndex (Field : Type) where
+  front : List Field
+  last : Field
+  nodup : (front ++ [last]).Nodup
+  complete : ∀ field, field ∈ front ++ [last]
 
-def Field.all : List Field :=
-  [.context, .names, .typeRows, .termRows, .dbRows, .theoremRows,
-    .nameMap, .typeMap, .drops, .policy]
+namespace FieldIndex
 
-def Field.type (ops : Operations) : Field → HOL.Ty AtomicTy
-  | .context => h1 ops
-  | .names => h4 ops
-  | .typeRows | .dbRows => h8 ops
-  | .termRows => h11 ops
-  | .theoremRows | .drops => h12 ops
-  | .nameMap | .typeMap => h13 ops
-  | .policy => h5 ops
+variable {Field : Type} [FieldIndex Field]
 
-structure Syntax (ops : Operations) where
+/-- Every field, in nesting order. -/
+def all : List Field := front ++ [last]
+
+theorem mem_all (field : Field) : field ∈ (all : List Field) := complete field
+
+theorem all_nodup : (all : List Field).Nodup := nodup
+
+end FieldIndex
+
+/-- **The source signature of a field record**: the source type of each field; the source product
+operator with its pair constructor and its first and second projections, which nest the fields into the
+state; the record type of a case; and the constants of the case theorem: its step, the disjunction of
+its cases, and the conjunction and existential of each case. -/
+structure RecordSignature (Field : Type) where
+  type : Field → Ty
+  product : TypeOp
+  pair : Const
+  first : Const
+  second : Const
+  record : Ty
+  step : Const
+  disjunction : Const
+  conjunction : Const
+  existential : Const
+
+namespace RecordSignature
+
+variable {Field : Type} [FieldIndex Field] (R : RecordSignature Field)
+
+/-- The HOL type of a field. -/
+def fieldType (field : Field) : HOL.Ty AtomicTy := (R.type field).toHOL
+
+/-- The source type that nests the fields `fields`, then the last field, as pairs. -/
+def nest : List Field → Ty
+  | [] => R.type FieldIndex.last
+  | field :: rest => .op R.product [R.type field, nest rest]
+
+/-- The source type of the state: every field, nested in order. -/
+def state : Ty := R.nest FieldIndex.front
+
+/-- **The case-table signature of the contract**: the state, the record, the step constant at
+`state → record → state → bool` and the disjunction at `bool → bool → bool`. -/
+def signature : NativeClauseReadback.Signature where
+  state := R.state.toHOL
+  record := R.record.toHOL
+  step := .const (.constant R.step (.function R.state (.function R.record (.function R.state .bool)))
+    (by simp only [Ty.toHOL_function, Ty.toHOL_bool]))
+  disjunction := .const (.constant R.disjunction (.function .bool (.function .bool .bool))
+    (by simp only [Ty.toHOL_function, Ty.toHOL_bool]))
+
+end RecordSignature
+
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field]
+
+/-- **A typed field-update case**: its local unknowns; the old and the new value of every field, the
+record and the guard, as typed source expressions over the locals; and the fields it writes, each
+once. Every other field keeps its value. -/
+structure Syntax (R : RecordSignature Field) where
   locals : List Ty
-  before : (field : Field) → HOL.Term Symbol (locals.map Ty.toHOL) (field.type ops)
-  after : (field : Field) → HOL.Term Symbol (locals.map Ty.toHOL) (field.type ops)
-  record : HOL.Term Symbol (locals.map Ty.toHOL) (signature ops).record
+  before : (field : Field) → HOL.Term Symbol (locals.map Ty.toHOL) (R.fieldType field)
+  after : (field : Field) → HOL.Term Symbol (locals.map Ty.toHOL) (R.fieldType field)
+  record : HOL.Term Symbol (locals.map Ty.toHOL) R.signature.record
   guard : HOL.Formula Symbol (locals.map Ty.toHOL)
   writes : List Field
   writes_distinct : writes.Nodup
   unchanged : ∀ field, field ∉ writes → after field = before field
 
-def Syntax.reads {ops : Operations} (spec : Syntax ops) : List Field :=
-  Field.all.filter (fun field => field ∉ spec.writes)
+/-- The fields a case reads: those it does not write, in nesting order. -/
+def Syntax.reads {R : RecordSignature Field} (spec : Syntax R) : List Field :=
+  FieldIndex.all.filter (fun field => field ∉ spec.writes)
 
-variable {ops : Operations}
+variable {R : RecordSignature Field} {n : Nat}
 
-abbrev Value (table : Fin 29 → Syntax ops)
+abbrev Value (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) :=
-  (Σ field : Field, HOL.Ty.denote.{0,w+1} model.Carrier (field.type ops)) ⊕
-    ((Σ index : Fin 29, model.Valuation ((table index).locals.map Ty.toHOL)) ⊕ Prop)
+  (Σ field : Field, HOL.Ty.denote.{0,w+1} model.Carrier (R.fieldType field)) ⊕
+    ((Σ index : Fin n, model.Valuation ((table index).locals.map Ty.toHOL)) ⊕ Prop)
 
-def localFrame (table : Fin 29 → Syntax ops)
+def localFrame (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
-    (domains : model.InhabitedDomains) (index : Fin 29) : InterpretedFrames.Frame.{w+1} where
+    (domains : model.InhabitedDomains) (index : Fin n) : InterpretedFrames.Frame.{w+1} where
   Carrier := model.Valuation ((table index).locals.map Ty.toHOL)
   nonempty := ⟨fun {type} _ => domains.witness type⟩
 
-def cell (table : Fin 29 → Syntax ops)
+def cell (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) {context : HOL.Ctx AtomicTy}
-    (fields : (field : Field) → HOL.Term Symbol context (field.type ops))
+    (fields : (field : Field) → HOL.Term Symbol context (R.fieldType field))
     (field : Field) (values : model.Valuation context) : Value table model :=
   .inl ⟨field, model.denote (fields field) values⟩
 
-def schema (table : Fin 29 → Syntax ops)
+def schema (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
-    (domains : model.InhabitedDomains) (index : Fin 29) :
+    (domains : model.InhabitedDomains) (index : Fin n) :
     PreparedRules.Schema (Value table model) where
   locals := localFrame table model domains index
   certificate values := .inr (.inl ⟨index, values⟩)
@@ -93,29 +153,28 @@ def schema (table : Fin 29 → Syntax ops)
   produce := (table index).writes.map (cell table model (table index).after)
   guard values := (model.denote (table index).guard values).down
 
-def program (table : Fin 29 → Syntax ops)
+def program (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains) :
     RuleSyntax.Program (InterpretedFrames.Terms (Value table model)) :=
-  Set.range (fun index => (schema table model domains index).rule)
+  ⟨Fin n, fun index => (schema table model domains index).rule⟩
 
-theorem program_finite (table : Fin 29 → Syntax ops)
+theorem program_finite (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains) :
-    (program table model domains).Finite :=
-  Set.finite_range _
+    Finite (program table model domains).Site :=
+  inferInstanceAs (Finite (Fin n))
 
-theorem rule_member (table : Fin 29 → Syntax ops)
+/-- The site of the schema of a table entry: its index. -/
+def ruleSite (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
-    (domains : model.InhabitedDomains) (index : Fin 29) :
-    (schema table model domains index).rule ∈ program table model domains :=
+    (domains : model.InhabitedDomains) (index : Fin n) :
+    (program table model domains).Occurrences (schema table model domains index).rule :=
   ⟨index, rfl⟩
 
-theorem all_fields_accounted (spec : Syntax ops) (field : Field) :
+theorem all_fields_accounted (spec : Syntax R) (field : Field) :
     field ∈ spec.writes ∨ field ∈ spec.reads := by
   by_cases written : field ∈ spec.writes
   · exact Or.inl written
   · right
-    apply List.mem_filter.mpr
-    refine ⟨?_, by simpa using written⟩
-    cases field <;> simp [Field.all]
+    exact List.mem_filter.mpr ⟨FieldIndex.mem_all field, by simpa using written⟩
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeFieldSchema

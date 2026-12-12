@@ -1,5 +1,18 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualConstructiveLogic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualConstructiveLogic
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamilies
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualConstructiveLogic
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite observed controls for contextual power families
@@ -30,25 +43,25 @@ abbrev powers := power domain arrowCoding
 def initialPoint : actualContext.base.Elements := observedPoint model worldCoding oldRaw
 
 def nextPoint (label : Nat) : actualContext.base.Elements :=
-  ⟨next, actualContext.base.map (extension label) initialPoint.2⟩
+  { obj := next, val := actualContext.base.map (extension label) initialPoint.2 }
 
 def extensionArrow (label : Nat) : initialPoint ⟶ nextPoint label :=
   ⟨extension label, rfl⟩
 
 def futureArgument (label : Nat) : Arguments domain.family initialPoint :=
-  ⟨⟨nextPoint label, extensionArrow label⟩, positiveSection.val (nextPoint label)⟩
+  { obj := ⟨nextPoint label, extensionArrow label⟩, val := positiveSection.val (nextPoint label) }
 
 /-- Membership depends on the first authored history label. Later context
 restriction appends history and preserves that first label. -/
 def startsWith (label : Nat) : Predicate domain.family initialPoint where
-  holds argument := ∃ rest, argument.1.2.val.unop.unop.val = label :: rest
+  holds argument := ∃ rest, argument.1.2.hom.unop.unop.val = label :: rest
   closed {first second} move available := by
     obtain ⟨rest, starts⟩ := available
     have triangle := congrArg
-      (fun arrow : initialPoint ⟶ second.1.1 => arrow.val.unop.unop.val) move.1.2
-    change first.1.2.val.unop.unop.val ++ move.1.1.val.unop.unop.val =
-      second.1.2.val.unop.unop.val at triangle
-    refine ⟨rest ++ move.1.1.val.unop.unop.val, ?_⟩
+      (fun arrow : initialPoint ⟶ second.1.1 => arrow.hom.unop.unop.val) move.1.2
+    change first.1.2.hom.unop.unop.val ++ move.1.1.hom.unop.unop.val =
+      second.1.2.hom.unop.unop.val at triangle
+    refine ⟨rest ++ move.1.1.hom.unop.unop.val, ?_⟩
     rw [← triangle, starts]
     rfl
 
@@ -138,8 +151,8 @@ theorem actual_cyclic_section_varies :
 def laterTruth : ContextualSeparationCollection.StablePredicate domain where
   holds point _argument := 0 < point.1.unop.unop.length
   map {first _second} step _argument available := Nat.lt_of_lt_of_le available
-    ((Nat.le_add_right first.1.unop.unop.length step.val.unop.unop.val.length).trans_eq
-      step.val.unop.unop.property)
+    ((Nat.le_add_right first.1.unop.unop.length step.hom.unop.unop.val.length).trans_eq
+      step.hom.unop.unop.property)
 
 def laterTruthSection : powers.family.sections := classifierEquiv domain arrowCoding laterTruth
 
@@ -183,3 +196,5 @@ theorem classified_present_values_vary :
   exact HSet.notMem_empty _ available
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
+
+end

@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingTrail
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingTrail
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionMemory
 
 /-!
 # Entering the next solver state after staging a binding
@@ -13,6 +15,9 @@ transition is taken between these instructions. This is a
 single transition of the sequential solver, not an assertion
 of an atomic multiword store for concurrent observers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

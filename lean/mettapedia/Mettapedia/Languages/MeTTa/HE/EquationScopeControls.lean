@@ -1,6 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.ScopedEquationQuery
-import Mettapedia.Languages.MeTTa.HE.LeaTTaScopedQuery
-import Mettapedia.Languages.MeTTa.HE.RecursiveControls
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ScopedEquationQuery
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaScopedQuery
+public import Mettapedia.Languages.MeTTa.HE.RecursiveControls
+-- `decide` renders fresh binder names with `Nat.repr`, whose core body its module keeps private.
+import all Init.Data.Repr
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -470,8 +477,9 @@ theorem constant_independent_occurrence :
   · refine ⟨id, fun _ _ equal => equal, .symbol _, .symbol _, ?_⟩
     intro name occurs
     rcases occurs with left | right <;> cases ‹AtomOccurs _ _›
-  · exact MergeRel.logicalMerge (.mk (by simp [constraints, Bindings.empty]) MergeConstraintsRel.nil)
-      ⟨_, specTypeBindingSatisfied_of_heBindingSatisfied empty_model⟩
+  · exact ⟨MergeRel.logicalMerge (.mk (by simp [constraints, Bindings.empty]) MergeConstraintsRel.nil)
+      ⟨_, specTypeBindingSatisfied_of_heBindingSatisfied empty_model⟩,
+      fun key target stored => by simp [Bindings.empty] at stored⟩
   · intro valuation satisfied
     rfl
 
@@ -538,13 +546,13 @@ theorem private_source_occurrence :
       simp
   have incomingModel : HEBindingSatisfied (fun _ => .sym "answer") Bindings.empty := by
     constructor <;> simp [Bindings.empty]
-  obtain ⟨output, merged, satisfied, _⟩ :=
+  obtain ⟨output, merged, satisfied, outputShape⟩ :=
     Spec.Match.Completeness.exists_specMerge_of_solution incomingModel
       ScopedEquationQuery.bindingInvariant_empty.semantic.specAssignmentsNonVariable model
       (Spec.Match.ModelTheory.specMatch_assignmentsNonVariable matched)
   refine ⟨output, ⟨by rfl, ⟨alpha_source_variant, matched⟩,
-    ⟨(merged.logicalMerge ⟨_, specTypeBindingSatisfied_of_heBindingSatisfied satisfied⟩).comm,
-      ?_⟩⟩⟩
+    ⟨⟨(merged.logicalMerge ⟨_, specTypeBindingSatisfied_of_heBindingSatisfied satisfied⟩).comm,
+      outputShape⟩, ?_⟩⟩⟩
   intro valuation satisfies
   rfl
 

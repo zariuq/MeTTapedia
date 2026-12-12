@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalScopedRuleAction
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalScopedRuleAction
 
 /-!
 # Maps of ordered scoped-rule inputs
@@ -12,6 +14,8 @@ the universal property needed to assemble that map.
 The witness maps here are explicit data. Establishing them from a particular
 authored signature and its semantic interpretation is a separate comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

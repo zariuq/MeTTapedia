@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.GrammarConstructorActions
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarConstructorActions
 
 /-! ParserPack constructor actions for the shared source packet format.
 Actions preserve selected child positions and order. They construct data;
 independent source-certificate replay supplies parsing authority. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

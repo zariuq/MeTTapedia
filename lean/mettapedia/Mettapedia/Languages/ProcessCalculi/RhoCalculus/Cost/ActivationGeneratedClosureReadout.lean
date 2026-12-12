@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReadout
 
 /-!
 # The readout, one constructor at a time: the remaining constructors
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedR
 The clauses for quotation, zero, bags and lists, in the same form as the equations of
 `ActivationGeneratedReadout`. Fuel is a bound on the depth of the syntax, not on execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

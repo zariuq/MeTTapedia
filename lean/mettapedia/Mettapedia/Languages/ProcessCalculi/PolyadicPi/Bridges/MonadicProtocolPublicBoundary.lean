@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicReflection
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnaryPersistentBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicReflection
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnaryPersistentBoundary
 
 /-!
 # A selected public tuple rendezvous in its actual frame
@@ -10,6 +12,9 @@ exclude them from this particular receipt; their terms and the original
 persistent decoder are retained in the supplied endpoint. The receiver's own
 restriction allocates the callback, after the sender's session is received.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
 
 /-!
 # Supported instances of the actual guarded rewriting step
@@ -9,6 +11,8 @@ The proof preserves take multiplicities and shared reads. State checks remain
 checks: their transport is an explicit obligation. In the check-free fragment
 the supported instance theorem needs no further condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ObserverLicence.Table
-import Mettapedia.Machines.ObserverLicence.PortfolioBridge
-import Mettapedia.Machines.ObserverLicence.AdmissionSoundness
-import Mettapedia.Machines.ObserverLicence.HEPreferredAnswers
+module
+
+public import Mettapedia.Machines.ObserverLicence.Table
+public import Mettapedia.Machines.ObserverLicence.PortfolioBridge
+public import Mettapedia.Machines.ObserverLicence.AdmissionSoundness
+public import Mettapedia.Machines.ObserverLicence.HEPreferredAnswers
 
 /-!
 # Observer licences for search and collection consumers

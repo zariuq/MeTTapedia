@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NormalizationPath
-import Mettapedia.GSLT.LanguageDef.StructuredCStructuralRuntime
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCDispatcher
+module
+
+public import Mettapedia.GSLT.LanguageDef.NormalizationPath
+public import Mettapedia.GSLT.LanguageDef.StructuredCStructuralRuntime
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCDispatcher
 
 /-!
 # Actual StructuredC execution of the cold compiler finish transition
@@ -16,6 +19,9 @@ an expected target.
 The first qualified route is the premise-free finish family.  Later modules
 extend the same structural handler with the remaining explicit deltas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -79,43 +85,43 @@ def currentStateArgument?
   let stored ← lookup? environment (identifier "state")
   if stored = supplied then decodeStateValue? supplied else none
 
-private def externalValue
+def externalValue
     (name : String) (value environment receipt : Pattern) :
     Option EvaluationStep :=
   some ⟨.value value, environment, externalReceipt name receipt⟩
 
-private def updatedState
+def updatedState
     (name : String) (control : CompileLanguageControl)
     (environment receipt : Pattern) : Option EvaluationStep :=
   some ⟨.value valueUnit,
     bindName "state" (stateValue control) environment,
     externalReceipt name receipt⟩
 
-private def owner? : CompileLanguageControl → Option SpaceOwner
+def owner? : CompileLanguageControl → Option SpaceOwner
   | .running owner _ _ _ _ _
   | .arguments owner _ _ _ _ _ _ _ _
   | .result owner _ _ _ _ _ _ _ => some owner
   | .halted _ => none
 
-private def revision? : CompileLanguageControl → Option Nat
+def revision? : CompileLanguageControl → Option Nat
   | .running _ revision _ _ _ _
   | .arguments _ revision _ _ _ _ _ _ _
   | .result _ revision _ _ _ _ _ _ => some revision
   | .halted _ => none
 
-private def head? : CompileLanguageControl → Option String
+def head? : CompileLanguageControl → Option String
   | .running _ _ head _ _ _
   | .arguments _ _ head _ _ _ _ _ _
   | .result _ _ head _ _ _ _ _ => some head
   | .halted _ => none
 
-private def arity? : CompileLanguageControl → Option Nat
+def arity? : CompileLanguageControl → Option Nat
   | .running _ _ _ arity _ _
   | .arguments _ _ _ arity _ _ _ _ _
   | .result _ _ _ arity _ _ _ _ => some arity
   | .halted _ => none
 
-private def accepted? : CompileLanguageControl → Option (List GuardPlan)
+def accepted? : CompileLanguageControl → Option (List GuardPlan)
   | .running _ _ _ _ _ accepted
   | .arguments _ _ _ _ _ _ _ _ accepted
   | .result _ _ _ _ _ _ _ accepted => some accepted
@@ -127,7 +133,7 @@ def phaseValue : CompileLanguageControl → Pattern
   | .result .. => valueSymbol resultPhase
   | .halted .. => valueSymbol haltedPhase
 
-private def declarationsEmptyValue : CompileLanguageControl → Option Pattern
+def declarationsEmptyValue : CompileLanguageControl → Option Pattern
   | .running _ _ _ _ remaining _ =>
       some (if remaining.isEmpty then trueValue else falseValue)
   | _ => none
@@ -162,7 +168,7 @@ def CommonProjection.value? (field : CommonProjection) :
   | .accepted => fun control => (accepted? control).map
       (fun accepted => abiValue (encodePlans accepted))
 
-private def projectState?
+def projectState?
     (name : String) (projection : CompileLanguageControl → Option Pattern)
     (arguments : List Pattern) (environment receipt : Pattern) :
     Option EvaluationStep := do
@@ -171,7 +177,7 @@ private def projectState?
   let value ← projection control
   externalValue name value environment receipt
 
-private def finishDelta?
+def finishDelta?
     (arguments : List Pattern) (environment receipt : Pattern) :
     Option EvaluationStep :=
   match arguments with

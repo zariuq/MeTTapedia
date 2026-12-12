@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportCoherence
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportCoherence
 
 /-!
 # Whiskering and coherent pasting for weak model transport
@@ -8,6 +10,9 @@ Mapped isomorphism cancellation and ordinary naturality earn the two
 whiskering laws. The unit and associativity equations concern the actual
 chosen transported models, rather than identifying their raw meanings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

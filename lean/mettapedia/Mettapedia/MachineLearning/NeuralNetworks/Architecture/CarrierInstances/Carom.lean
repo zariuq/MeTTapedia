@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromInheritance
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromInheritance
 
 /-!
 # Routed CAROM carriers
@@ -8,6 +10,9 @@ This module adapts routed triple-slot CAROM state without moving immutable
 evidence or fixed parameters into the mutable carrier projection.  Commands
 are observed only through their declared routing image.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 
@@ -212,7 +217,7 @@ namespace CaromCarrierFixtures
 
 open WorkspaceDecoder.DynamicsFixtures
 
-private noncomputable def zeroState : TripleSlotState One Nat Nat ℝ where
+noncomputable def zeroState : TripleSlotState One Nat Nat ℝ where
   evidence := fun _slot => 7
   fixed := fun _slot => 11
   workspace := fun _slot => 0

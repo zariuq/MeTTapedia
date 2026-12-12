@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericSource
-import Mettapedia.Languages.MeTTa.HE.ContextualAliasControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericSource
+public import Mettapedia.Languages.MeTTa.HE.ContextualAliasControls
 
 /-! # Marked data ingress and supported variables in the actual fold source -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

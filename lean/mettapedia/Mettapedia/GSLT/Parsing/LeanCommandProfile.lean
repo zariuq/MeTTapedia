@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.BoundedScheduler
+module
+
+public import Mettapedia.GSLT.Parsing.BoundedScheduler
 
 /-!
 # A declared grammar profile for Lean commands
@@ -14,6 +16,9 @@ this profile.
 Scheduler success carries a derivation and replay certificate. An empty
 bounded result is not asserted to prove unbounded rejection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,6 +53,8 @@ inductive Command where
       (hasWhere : Bool) (constructors : List Field) (derivingClasses : List String)
   | structure_ (documentation : Option String) (name : String) (type : Option Expression)
       (fields : List Field) (derivingClasses : List String)
+  | publicSection (expose : Bool) (name : Option String)
+  | flaggedImport (name : String) (isPublic isMeta importAll : Bool)
   deriving Repr
 
 def scalars (text : String) : List Nat := text.toList.map Char.toNat
@@ -105,11 +112,26 @@ def presentation : SourceDefinition where
      rule "namespace" "command" (literal "namespace" ++ [call "ws1", call "identifier"]),
      rule "section.empty" "command" (literal "section"),
      rule "section.named" "command" (literal "section" ++ [call "ws1", call "identifier"]),
+     rule "section.public" "command" ([call "exposure"] ++ literal "public" ++
+       [call "ws1"] ++ literal "section" ++ [call "sectionName"]),
+     rule "exposure.absent" "exposure" [],
+     rule "exposure.expose" "exposure" (literal "@[" ++ [call "ws"] ++ literal "expose" ++
+       [call "ws"] ++ literal "]" ++ [call "ws"]),
+     rule "sectionName.empty" "sectionName" [],
+     rule "sectionName.named" "sectionName" [call "ws1", call "identifier"],
      rule "end.empty" "command" (literal "end"),
      rule "end.named" "command" (literal "end" ++ [call "ws1", call "identifier"]),
      rule "open" "command" (literal "open" ++ [call "ws1", call "names"]),
      rule "open.scoped" "command" (literal "open" ++ [call "ws1"] ++ literal "scoped" ++ [call "ws1", call "names"]),
      rule "import" "command" (literal "import" ++ [call "ws1", call "identifier"]),
+     rule "import.flags" "command" ([call "importPublic", call "importMeta"] ++ literal "import" ++
+       [call "ws1", call "importAll", call "identifier"]),
+     rule "importPublic.no" "importPublic" [],
+     rule "importPublic.yes" "importPublic" (literal "public" ++ [call "ws1"]),
+     rule "importMeta.no" "importMeta" [],
+     rule "importMeta.yes" "importMeta" (literal "meta" ++ [call "ws1"]),
+     rule "importAll.no" "importAll" [],
+     rule "importAll.yes" "importAll" (literal "all" ++ [call "ws1"]),
      rule "moduleDoc" "command" (literal "/-!" ++ [call "ws", call "commentChars"] ++ literal "-/"),
      rule "abbrev" "declaration" (literal "abbrev" ++ [call "ws1", call "identifier", call "signature", call "ws"] ++
        literal ":=" ++ [call "ws", call "expression"]),
@@ -237,6 +259,11 @@ def command (depth : Nat) : ParseTree → Option Command
       | "namespace" => return .namespace_ (text (← child? "identifier" children))
       | "section.empty" => return .section_ none
       | "section.named" => return .section_ (some (text (← child? "identifier" children)))
+      | "section.public" => do
+          let expose := !(text (← child? "exposure" children)).isEmpty
+          let named ← child? "sectionName" children
+          let .node _ _ parts := named | none
+          return .publicSection expose (text <$> child? "identifier" parts)
       | "end.empty" => return .end_ none
       | "end.named" => return .end_ (some (text (← child? "identifier" children)))
       | "open" | "open.scoped" =>
@@ -244,6 +271,12 @@ def command (depth : Nat) : ParseTree → Option Command
           if label == "open" && opened.head? == some "scoped" then none
           else return .open_ (label == "open.scoped") opened
       | "import" => return .import_ (text (← child? "identifier" children))
+      | "import.flags" => do
+          let isPublic := !(text (← child? "importPublic" children)).isEmpty
+          let isMeta := !(text (← child? "importMeta" children)).isEmpty
+          let importAll := !(text (← child? "importAll" children)).isEmpty
+          if (!isPublic && !isMeta && !importAll) || (isPublic && importAll) then none
+          else return .flaggedImport (text (← child? "identifier" children)) isPublic isMeta importAll
       | "moduleDoc" => return .moduleDoc (← documentation (.node label "command" children))
       | "undocumented" => declaration depth none (← child? "declaration" children)
       | "documented" =>

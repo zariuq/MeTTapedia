@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerPresheaf
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
-import Mettapedia.TypeTheory.DisplayedPresheafComprehension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerPresheaf
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
+public import Mettapedia.TypeTheory.DisplayedPresheafComprehension
 
 /-!
 # Proof-relevant exact-ledger fibres and their modal observation
@@ -15,6 +17,9 @@ Forgetting the proof to mere inhabitation agrees with exact-completion
 closure-modal reachability. This does not identify proof terms with modal
 truth or supply Prime's authored dependent formers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

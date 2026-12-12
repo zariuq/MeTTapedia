@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedPortReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedPortReplay
 
 /-! The reached snapshot and grounded ports execute exact records
 without delegating the world edge, the occurrence order, or the
 publication decision to the proposal. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

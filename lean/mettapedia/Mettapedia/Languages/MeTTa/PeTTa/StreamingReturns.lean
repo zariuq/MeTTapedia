@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingPhases
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPhases
 
 /-!
 # Streaming delivery with explicit caller and collection boundaries
@@ -8,6 +10,8 @@ first demand removes only its own producer prefix; returning from a runtime
 call leaves the caller outside the callee's exception boundary. Each actual
 source-return phase is justified by Unifying.Transition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

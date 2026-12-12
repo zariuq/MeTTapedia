@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13FaithfulM4Mechanical
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulM4Mechanical
+
+@[expose] public section
 
 /-!
 # Exact hypothesis boundary for the concrete M4 scaffold
@@ -204,3 +208,5 @@ theorem v13M4Concrete_openConstructionObligations_obstructed :
     construction.D8_lockedMessageRigidity
 
 end Mettapedia.Computability.PNP
+
+end

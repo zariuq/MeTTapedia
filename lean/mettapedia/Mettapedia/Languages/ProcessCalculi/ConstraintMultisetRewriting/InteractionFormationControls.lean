@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InteractionFormation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.WireDataABT
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InteractionFormation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.WireDataABT
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
 
 /-!
 # Send-only authority permits private take and unification read disclosure
@@ -11,6 +13,9 @@ formation rejects receive, peek and even an empty private-region observation
 without the corresponding facet. The kernel with all four facets can execute
 the same ordinary qualified firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

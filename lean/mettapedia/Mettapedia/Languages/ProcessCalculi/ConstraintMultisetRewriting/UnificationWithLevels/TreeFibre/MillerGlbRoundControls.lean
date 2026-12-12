@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlbDecided
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlbControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlbDecided
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlbControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Controls for the Miller solver without the chain, in the tree's tower
@@ -18,6 +21,9 @@ Membership and every run are evaluated by the kernel.
 * **Just outside**: `λ y. F y y ≐ λ y. y` is not read (`twice_unreadGlb`), and the new solver stops postponed
   (`twice_postponedGlb`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

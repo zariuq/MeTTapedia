@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Topology.Order.Basic
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # PLN Confidence Convergence
@@ -31,6 +33,8 @@ As total observations n = n⁺ + n⁻ → ∞, confidence → 1.
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 - EvidenceBeta.lean for related convergence bounds
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.Convergence
 

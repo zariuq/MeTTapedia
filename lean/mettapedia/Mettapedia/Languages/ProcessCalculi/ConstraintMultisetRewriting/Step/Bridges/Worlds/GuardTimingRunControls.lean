@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.GuardTiming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Interaction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.GuardTiming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Interaction
 
 /-!
 # Publication, import and merge in both guard timings
@@ -10,6 +12,8 @@ besideJoining merges the two worlds. The complete run has the same endpoints
 under both timings. Its final knowledge retains the original and opened
 unknowns, and the copied row is observed as 5 at every satisfying solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +37,7 @@ def start : Bag Tm Nat := ⟨reader ::ₘ publisher ::ₘ 0, ∅⟩
 def published : Bag Tm Nat := ⟨reader ::ₘ publishedPublisher ::ₘ 0, insert fiveRow ∅⟩
 def imported : Bag Tm Nat := ⟨importedReader ::ₘ publishedPublisher ::ₘ 0, insert fiveRow ∅⟩
 def mergedState : State Tm Nat := besideJoining.join importedState publishedPublisher.state
-def finish : Bag Tm Nat := ⟨{(⟨demo ∪ ∅, mergedState⟩ : System Tm Nat)}, insert fiveRow ∅⟩
+def finish : Bag Tm Nat := ⟨{(⟨demo + ∅, mergedState⟩ : System Tm Nat)}, insert fiveRow ∅⟩
 
 theorem publish_step : Move X besideJoining (events X Nat E) start published := publication_enables.1
 
@@ -58,7 +62,7 @@ theorem after_run : Relation.ReflTransGen (Move X besideJoining (events X Nat E)
 
 theorem demo_quiet : ∀ rule ∈ demo, Quiet rule := by
   intro rule member
-  simp only [RuleSyntax.Examples.demo, Set.mem_insert_iff, Set.mem_singleton_iff] at member
+  simp only [RuleSyntax.Examples.demo, Program.mem_insert, Program.mem_singleton] at member
   rcases member with rfl | rfl | rfl | rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr ⟨rfl, rfl⟩
@@ -70,12 +74,12 @@ theorem start_quiet : RulesSatisfy Quiet start := by
   intro world member rule visible
   have worlds : world = reader ∨ world = publisher := by simpa [start] using member
   rcases worlds with rfl | rfl
-  · rcases visible with own | shared
+  · rcases Program.mem_add.mp visible with own | shared
     · exact demo_quiet rule own
-    · exact absurd shared (Set.notMem_empty _)
-  · rcases visible with own | shared
-    · exact absurd own (Set.notMem_empty _)
-    · exact absurd shared (Set.notMem_empty _)
+    · exact absurd (Program.mem_ofSet.mp shared) (Set.notMem_empty _)
+  · rcases Program.mem_add.mp visible with own | shared
+    · exact absurd own Program.notMem_empty
+    · exact absurd (Program.mem_ofSet.mp shared) (Set.notMem_empty _)
 
 theorem finish_quiet : RulesSatisfy Quiet finish :=
   rulesSatisfy_runs X besideJoining Quiet (snapshot_quiet_rule Nat) start_quiet after_run
@@ -97,7 +101,7 @@ theorem final_rows : mergedState.present = {0} := by decide
 theorem final_label : mergedState.label 0 = (Term.var 1 : Term atoms) := by
   have present : 0 ∈ importedState.present := by decide
   change (if 0 ∈ importedState.present then importedState.label 0 else publishedPublisher.state.label 0) = _
-  rw [if_pos present]
+  rw [ite_eq_left present]
   exact copy_label
 
 theorem final_captured_knowledge (solution : Subst atoms)

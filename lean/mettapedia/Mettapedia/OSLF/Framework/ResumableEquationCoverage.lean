@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier
-import Mettapedia.OSLF.Framework.FiniteEquationCoverage
+module
+
+public import Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier
+public import Mettapedia.OSLF.Framework.FiniteEquationCoverage
 
 /-!
 # Equation and primitive-occurrence coverage earned by queue traversal
@@ -9,6 +11,8 @@ primitive occurrence and every unresolved provider obligation. Quiescence then
 supplies a finite equation certificate and complete primitive readouts. Semantic
 coverage additionally requires independent one-step provider comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

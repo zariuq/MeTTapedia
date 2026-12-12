@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLevelSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLevelSubstitution
 
 /-!
 # The tower read by a chain of closed universes
@@ -31,6 +33,9 @@ Positive example: the least closed universes of the tower model are a chain
 (`chainHead_universeSet`). Negative example: one closed universe at every level is not a chain
 (`constant_not_closedChain`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

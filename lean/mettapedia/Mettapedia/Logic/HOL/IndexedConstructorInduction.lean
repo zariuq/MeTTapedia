@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedConstructorRootInversion
-import Mettapedia.Logic.HOL.IndexedPredicateInduction
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorRootInversion
+public import Mettapedia.Logic.HOL.IndexedPredicateInduction
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
 
 /-!
 # Retained constructor cases for indexed induction
@@ -10,6 +12,9 @@ fields, its tag and its exact encoded payload. Case elimination keeps these
 equations in the surrounding context. A constructor result at its computed
 index extends to every permitted root index using explicit injectivity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

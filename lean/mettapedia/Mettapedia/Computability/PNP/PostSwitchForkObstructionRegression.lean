@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PostSwitchForkObstruction
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchForkObstruction
 
 /-!
 # Regression checks for the exact post-switch side-channel fork
@@ -7,6 +9,8 @@ These wrappers pin the manuscript-specific consequence of the resolution-demand
 obstruction: the exact `(z, a_i, b)` side channel can only buy advantage on mass
 carried by nonzero `a_i` columns.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PostSwitchForkObstructionRegression
 

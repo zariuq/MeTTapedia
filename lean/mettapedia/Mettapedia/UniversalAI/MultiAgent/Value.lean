@@ -1,9 +1,11 @@
-import Mettapedia.UniversalAI.MultiAgent.Environment
-import Mettapedia.UniversalAI.MultiAgent.Policy
-import Mettapedia.UniversalAI.BayesianAgents
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+module
+
+public import Mettapedia.UniversalAI.MultiAgent.Environment
+public import Mettapedia.UniversalAI.MultiAgent.Policy
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 /-!
 # Multi-Agent Value Functions
@@ -22,6 +24,8 @@ This file defines value functions for multi-agent reinforcement learning.
 - Shoham & Leyton-Brown (2008). "Multiagent Systems"
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.MultiAgent
 

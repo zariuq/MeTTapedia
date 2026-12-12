@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LabelwiseFiniteBehaviour
-import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
+module
+
+public import Mettapedia.OSLF.Syntax.LabelwiseFiniteBehaviour
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
 
 /-!
 # Branching and variable-collision controls
@@ -10,6 +12,8 @@ two distinct successors at one action; a noninjective state map identifies
 them without changing availability. These are support readouts, not
 occurrence-sensitive firing receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

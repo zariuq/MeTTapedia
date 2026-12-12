@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedRootCommit
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedRootCommit
 
 /-! # Publishing a scoped contraction at a selected enclosing machine port
 
@@ -7,6 +9,9 @@ is strictly inside that redex. The surrounding binding context and every
 other occurrence survive. A write permission for the root of the object
 does not by itself authorize a different inner address.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedRootRule
 open Mettapedia.OSLF.Binding

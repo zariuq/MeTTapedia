@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ElaboratedSection
-import Mettapedia.GSLT.LanguageDef.CostRegionNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.ElaboratedSection
+public import Mettapedia.GSLT.LanguageDef.CostRegionNormalization
 
 /-!
 # The proof-relevant Cost carrier and compact factorization boundary
@@ -9,6 +11,9 @@ decomposition.  Reflection-certified `Pattern` remains its checked compact
 execution format.  This module packages that relationship without imposing
 compact faithfulness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

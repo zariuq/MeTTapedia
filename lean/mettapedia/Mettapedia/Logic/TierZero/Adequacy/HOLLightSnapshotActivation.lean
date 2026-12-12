@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotInstallation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InteractionFormation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactInteractionExecution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotInstallation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InteractionFormation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactInteractionExecution
 
 /-!
 # One ordinary private snapshot interaction activates actual source entries
@@ -11,6 +13,9 @@ theorem outputs in the same RuleInstance. Later source use reads that private
 snapshot and consults its real catalog lookup. Handle formation is the full
 existing receive/peek/observe/send discipline on the actual two-way CMR step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

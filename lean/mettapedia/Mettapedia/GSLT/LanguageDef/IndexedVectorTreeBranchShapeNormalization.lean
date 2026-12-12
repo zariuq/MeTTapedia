@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeBranchActivity
-import Mettapedia.Logic.HOL.FiniteConstructorPayloadMapComputations
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeBranchActivity
+public import Mettapedia.Logic.HOL.FiniteConstructorPayloadMapComputations
 
 /-!
 # The admitted branch shape field equals its original zero code
@@ -8,6 +10,9 @@ The length remains independent of the shape field. Its original admission
 proof supplies the shape equality; retained constructor-data congruence then
 normalizes only that field. No occurrence, length or child array is changed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -40,7 +45,7 @@ theorem shape_free (n q : Term Const Γ N)
   apply IndexedVectorTreeStoredFieldGuards.branchRead_free
   exact (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr free
 
-private def fieldEqualities (n q : Term Const Γ N)
+def fieldEqualities (n q : Term Const Γ N)
     (equal : ProofSyntax Const Δ (.eq q (weakenCtx Γ zero))) :
     ∀ {type} (index : Var [N,N] type), ProofSyntax Const Δ
       (.eq (argumentAt index (n,q,PUnit.unit)) (argumentAt index (n,weakenCtx Γ zero,PUnit.unit)))

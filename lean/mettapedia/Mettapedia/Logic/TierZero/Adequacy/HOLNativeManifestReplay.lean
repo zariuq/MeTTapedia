@@ -1,14 +1,19 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeEquivalence
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationLink
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessHosted
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeEquivalence
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationLink
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessHosted
 
 /-! Qualification of the manifest-driven public receiver. Its own type
 schemas are allocated even when a submitted proof never mentions them. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestReplay
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph HOLNativeInference HOLNativeCompleteness Compiler
 open HOLNativeHosted (World)
-open private fresh_session program_projects from Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness (fresh_session program_projects)
 
 private theorem typeRows (a : Author v g) (f : SourceTypes v g.ops ts) :
     ∃ ids h, (emitTypes v ts).run g = some (ids,h) ∧ Author v h ∧ Growth g h := by

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperSchedules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorDomain
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperSchedules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorDomain
 
 /-!
 # Every helper interleaving has the same exact admission domain
@@ -8,6 +10,8 @@ The domain is the existing tensor domain: initial joint consistency when work
 occurs and the required cross-component output freshness. No additional order
 test is needed for this profile. Empty raw schedules retain their identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

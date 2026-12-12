@@ -1,8 +1,22 @@
-import Mettapedia.GSLT.Compilation.EvaluationFocusBlocks
-import Mettapedia.GSLT.Control.AuthoredFocusTransport
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFocusBlocks
+public meta import Mettapedia.GSLT.Compilation.EvaluationFocusBlocks
+public import Mettapedia.GSLT.Control.AuthoredFocusTransport
+public meta import Mettapedia.GSLT.Control.AuthoredFocusTransport
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public meta import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public import Mettapedia.GSLT.Control.FocusCounterexamples
+public meta import Mettapedia.GSLT.Control.FocusCounterexamples
+public import Mettapedia.GSLT.Control.EvaluationStrategyExpressivity
+public meta import Mettapedia.GSLT.Control.EvaluationStrategyExpressivity
 
 /-! # Visual strategies through the same addressed compiler and observer -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses.FocusControls
 open Control.AuthoredEvaluation.Examples (CallByValue.module ShortCircuit.module ok ignored)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicProtocol
 
 /-!
 # Complete metabolic readout through the actual rho equations
@@ -7,6 +9,9 @@ Cell readout identifies its tail and spent head by their distinct channels,
 not by the order chosen for a canonical parallel bag. Empty-stack reclaim
 leaves only outputs, so no COMM can complete another structural debit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

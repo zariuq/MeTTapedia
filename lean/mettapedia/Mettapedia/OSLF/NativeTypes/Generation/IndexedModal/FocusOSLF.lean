@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusReification
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusReification
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Indexed contextual classifiers in the canonical GSLT native predicates
@@ -10,6 +12,9 @@ rely-family predicate therefore descends to the canonical OSLF type carrier.
 This interprets indexed modal heads at semantic arguments. It does not
 interpret every dependent expression of the generated native grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

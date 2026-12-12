@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
 
 /-!+# Contextual polynomial branches and full dependent sections
 
@@ -7,6 +9,9 @@ the existing full dependent-section object over positions. The comparison
 retains every future arrow and argument. Empty positions yield actual
 leaves; an everywhere unary polynomial has no well-founded tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

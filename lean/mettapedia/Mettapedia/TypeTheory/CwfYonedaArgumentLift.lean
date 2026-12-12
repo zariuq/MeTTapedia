@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.CwfYonedaCoherence
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaCoherence
 
 /-!
 # Unique lifts of original future dependent arguments
@@ -8,6 +10,9 @@ the actual substituted source comprehension. The lift commutes with future
 substitution and retains the complete original argument map. This is the
 cartesian argument comparison used by dependent function readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SyntacticCategory
-import Mettapedia.GSLT.LanguageDef.MultiSortedClone
+module
+
+public import Mettapedia.OSLF.Syntax.SyntacticCategory
+public import Mettapedia.GSLT.LanguageDef.MultiSortedClone
 
 /-!
 # Terms of a binding signature are a multisorted clone
@@ -22,6 +24,8 @@ one direction and structural in the other, and it is arranged here so that no
 transport appears anywhere: the recursion peels the context and the `Fin`
 together, so each case's sort equation holds by reduction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

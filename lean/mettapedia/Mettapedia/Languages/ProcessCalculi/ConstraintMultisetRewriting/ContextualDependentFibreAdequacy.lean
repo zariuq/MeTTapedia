@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreSpines
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.RigidHeads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreSpines
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.RigidHeads
 
 /-!
 # Adequacy: η-long terms over translated telescopes are translations
@@ -19,6 +21,9 @@ The proof reads the term back along its η-long derivation:
   binders of a normal term at its sort (`binding_view`);
 * a sort constant is a type, never a term of a sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

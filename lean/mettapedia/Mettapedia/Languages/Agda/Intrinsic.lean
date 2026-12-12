@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Intrinsic.Controls
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Controls
 
 /-!
 # Intrinsic operational foundation for the Agda host
@@ -11,3 +13,5 @@ Typing and typed conversion for these terms, full compiler adequacy,
 declaration admission, source adequacy, and native C integration are not
 provided by this aggregate.
 -/
+
+@[expose] public section

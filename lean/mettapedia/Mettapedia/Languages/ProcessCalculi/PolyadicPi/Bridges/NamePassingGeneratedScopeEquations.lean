@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedScopeLaws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedScopeLaws
 
 /-!
 # Whole continuation equations from the generated pi scope laws
@@ -8,6 +10,9 @@ reference-body functions. Evaluation at the generic return argument earns
 function equality; extrusion and exchange use the independently admitted
 target structural schemas. No syntactic representative of a function is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

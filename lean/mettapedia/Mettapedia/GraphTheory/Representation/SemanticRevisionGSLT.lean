@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Core.SemanticTransport
-import Mettapedia.GraphTheory.Representation.AdjacencyMatrix
-import Mettapedia.GraphTheory.Representation.RevisionQuery
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Core.SemanticTransport
+public import Mettapedia.GraphTheory.Representation.AdjacencyMatrix
+public import Mettapedia.GraphTheory.Representation.RevisionQuery
 
 /-!
 # Semantic revision and query GSLT for finite simple graphs
@@ -19,6 +21,8 @@ counterpart, and every semantic step leaving an interpreted concrete state is
 realized by a concrete step.  Representation conversion is a different,
 semantically silent machine and belongs to `SemanticInvariant` instead.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.SemanticRevisionGSLT
 

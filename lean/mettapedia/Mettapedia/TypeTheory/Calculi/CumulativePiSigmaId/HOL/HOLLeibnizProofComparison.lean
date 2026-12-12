@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNaturalDeductionNativeTranslation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNaturalDeductionNativeTranslation
 
 /-!
 # Retained HOL equality and Leibniz predicate proofs
@@ -11,6 +13,9 @@ implication, quantification and hypotheses, making that part available to
 the existing native proof compiler. The primitive comparison itself still
 uses HOL equality rules and is not a completed native equality attachment.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

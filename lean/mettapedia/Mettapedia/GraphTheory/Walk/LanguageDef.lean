@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GraphTheory.Basic
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GraphTheory.Basic
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 
 /-!
 # Operational LanguageDef for finite-graph walks
@@ -22,6 +24,9 @@ the rewrite patterns make endpoint compatibility load-bearing instead of
 leaving it to an informal convention.  Adjacency premises separately prevent
 malformed non-edges from advancing through the machine.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Walk.LanguageDef
 
@@ -87,10 +92,10 @@ def terms : List GrammarRule :=
   , constructor "WalkDone" "State" [parameter "walk" "Walk"]
   ]
 
-private def vertexContext (names : List String) : List (String × TypeExpr) :=
+def vertexContext (names : List String) : List (String × TypeExpr) :=
   names.map (fun name => (name, .base "Vertex"))
 
-private def context
+def context
     (vertices : List String) (others : List (String × String)) :
     List (String × TypeExpr) :=
   vertexContext vertices ++ others.map (fun item => (item.1, .base item.2))

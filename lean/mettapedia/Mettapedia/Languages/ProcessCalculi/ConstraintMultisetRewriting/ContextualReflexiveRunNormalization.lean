@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
 
 /-!
 # Reflexive normalization exposes actual identical meta-root leaves
@@ -7,6 +9,8 @@ Rigid heads are decomposed by the existing normalizer. An arbitrary
 contextual-hole application is retained as one leaf, including repeated
 or compound arguments. No pattern-spine restriction is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

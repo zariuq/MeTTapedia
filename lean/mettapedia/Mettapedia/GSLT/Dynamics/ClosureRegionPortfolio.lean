@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.Machines.RecursiveInsertRegion
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.Machines.RecursiveInsertRegion
 
 /-!
 # Observer-qualified Horn closure in the generic region portfolio
@@ -13,6 +15,8 @@ In particular a low cost cannot admit delta execution for an ordered trace,
 an attempt count, or a product observation containing either. This is not a
 source recognizer for arbitrary recursive MeTTa or for negation and deletion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

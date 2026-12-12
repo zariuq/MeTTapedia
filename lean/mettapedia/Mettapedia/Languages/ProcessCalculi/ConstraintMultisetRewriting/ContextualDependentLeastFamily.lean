@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentLeastAnnotation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentLeastAnnotation
 
 /-!
 # The family that reads every equation at its least annotation
@@ -25,6 +27,9 @@ preparation of the sides is. In this module it is applied where the family below
 conservative by construction; the same update placed inside the preparation gives every rule the least annotation at
 once.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceReflect
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceExample
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceReflect
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceExample
 
 /-!
 # The reflection of the child's segment applies
@@ -12,6 +14,9 @@ manuscript's reflected redex: the reflection, the child's token and the two repr
 * `segment_reflects`: `refl_reflects` applies to every such run: the commit is the source's COMM on the child's bag
   and the made row reads as the listener of `[predot (applyDot bs 0), predot (applyDot bs y)]`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

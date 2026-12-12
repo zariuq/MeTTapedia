@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ExplicitDefinitions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationForms
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ExplicitDefinitions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationForms
 
 /-!
 # Lists of declarations: datatypes and definitions
@@ -63,6 +65,9 @@ neither is a list that defines the same constant twice (`not_admissible_defined_
 a definition by recursion without the datatype it recurses on before it
 (`not_admissible_without_datatype`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

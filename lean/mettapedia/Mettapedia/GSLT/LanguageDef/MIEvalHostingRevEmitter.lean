@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.MIEvalHostingGeneratedFiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.MIEvalHostingGeneratedFiles
+
+
+@[expose] public section
 
 def main : IO Unit :=
   IO.println mettaRevGeneratedKernelSignatureFile

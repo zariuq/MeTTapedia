@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
 
 /-!
 # Raw applicability cannot be reconstructed from evaluated values
@@ -13,6 +15,9 @@ its evaluated arguments is not the same continuation.
 These controls use the actual existing HE type checker and evaluator. They
 do not assert that every current native route makes this mistake.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

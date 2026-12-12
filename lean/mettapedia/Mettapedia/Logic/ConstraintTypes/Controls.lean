@@ -1,8 +1,10 @@
-import Mettapedia.Logic.ConstraintTypes.CallTyping
-import Mettapedia.Logic.ConstraintTypes.OpenTyping
-import Mettapedia.Logic.ConstraintTypes.DeclarationTyping
-import Mettapedia.Logic.ConstraintTypes.DeterminedMembership
-import Mettapedia.Logic.ConstraintTypes.ResidualConstraints
+module
+
+public import Mettapedia.Logic.ConstraintTypes.CallTyping
+public import Mettapedia.Logic.ConstraintTypes.OpenTyping
+public import Mettapedia.Logic.ConstraintTypes.DeclarationTyping
+public import Mettapedia.Logic.ConstraintTypes.DeterminedMembership
+public import Mettapedia.Logic.ConstraintTypes.ResidualConstraints
 
 /-!
 # Executable controls for symbolic predicate typing
@@ -10,6 +12,8 @@ import Mettapedia.Logic.ConstraintTypes.ResidualConstraints
 These are finite queries of the general compiler. The type parameters range over
 an infinite free constructor algebra; no list of type instances is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

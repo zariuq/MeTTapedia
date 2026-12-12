@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsBody
-import Mettapedia.Logic.HOL.Syntax.NamedElaboration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsBody
+public import Mettapedia.Logic.HOL.Syntax.NamedElaboration
 
 /-! # Named construction of independent typed HOL definition bodies
 
@@ -9,6 +11,9 @@ definitions. This is an authoring aid for expected bodies, not an additional
 source parser or a definition-admission rule.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.HOLBodySyntax
@@ -17,7 +22,7 @@ open Mettapedia.Logic Mettapedia.Languages.OpenTheory
 open Mettapedia.Languages.HOLLight
 open StandardTheoryInterpretation.Interpretation
 
-private def atomicEquality : DecidableEq AtomicTy := fun first second =>
+def atomicEquality : DecidableEq AtomicTy := fun first second =>
   if same : Ty.same first.val second.val = true then
     .isTrue (Subtype.ext ((Ty.same_eq_true_iff _ _).mp same))
   else .isFalse (fun equal => same ((Ty.same_eq_true_iff _ _).mpr (congrArg Subtype.val equal)))

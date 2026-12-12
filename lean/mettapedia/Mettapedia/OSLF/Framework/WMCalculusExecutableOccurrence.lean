@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
-import Mettapedia.OSLF.Framework.WMCalculusOccurrenceTrace
+module
+
+public import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
+public import Mettapedia.OSLF.Framework.WMCalculusOccurrenceTrace
 
 /-!
 # Executable occurrences of authored WM contextual steps
@@ -12,6 +14,9 @@ both ways, but there is no asserted bijection between those evidence types.
 The older no-premise `rewriteOccurrences` adapter misses a genuine nested
 revision step, so it cannot be substituted for this premise-aware adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,10 +61,10 @@ theorem contextEvent_executable_iff {s : WMSort}
   exact (occurrence_support_iff_langReduces contextualWMLanguage
     (encodeWM source) (encodeWM target)).symm
 
-private def nestedSource : WMTerm .state :=
+def nestedSource : WMTerm .state :=
   .revise (.state "a") (.revise (.state "b") (.state "c"))
 
-private def nestedTarget : WMTerm .state :=
+def nestedTarget : WMTerm .state :=
   .revise (.state "a") (.revise (.state "c") (.state "b"))
 
 /-- The inner right-child revision commutes without changing the outer

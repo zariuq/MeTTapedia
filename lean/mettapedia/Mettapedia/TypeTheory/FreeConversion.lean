@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.JudgmentalEquality
+module
+
+public import Mettapedia.TypeTheory.JudgmentalEquality
 
 /-!
 # The free proof-relevant syntax of judgmental conversion
@@ -19,6 +21,8 @@ The result is deliberately more intensional than the free directed-path
 category used for ordinary GSLT execution.  It supplies the safe common theorem
 under both constructions without silently quotienting proof histories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

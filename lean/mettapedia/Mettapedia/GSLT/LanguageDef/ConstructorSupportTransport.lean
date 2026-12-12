@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
 
 /-!
 # Constructor support from the range of a symbol map
@@ -7,6 +9,8 @@ A translated pattern uses only constructor labels in the map's range. This
 specializes the existing support-transport law without imposing an artificial
 restriction on the source alphabet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

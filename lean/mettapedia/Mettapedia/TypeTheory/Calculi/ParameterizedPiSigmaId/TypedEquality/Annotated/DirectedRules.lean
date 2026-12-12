@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationRewriting
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationRewriting
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+import all Init.Prelude
 
 /-!
 # Directed rules beside defining equations
@@ -34,6 +37,9 @@ The pair `c ⟶ 5`, `d ⟶ 5` is deterministic, so it promotes, and its two call
 still answer `5` once each. The rule `loop ⟶ loop` never reaches a value, and
 admitting it adds only `loop = loop`, which does not change conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

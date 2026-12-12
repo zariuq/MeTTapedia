@@ -1,5 +1,21 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+import all Mettapedia.GSLT.Compilation.ModuleProgram
+public meta import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! # Named and anonymous binders in a variadic source slot
 
@@ -7,17 +23,20 @@ The textual simultaneous-binder notation counts its own names. A module
 assembled as an AST can supply an independent count; the public reader
 checks it before normalizing the rule or inferring its sorts.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.BinderArityControls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open LanguageDef.ModuleSource
 
-private def a : TypeExpr := .base "A"
-private def atom : Pattern := .apply "C" []
-private def multi (n : Nat) (bs : List String) : Pattern := .apply "Multi" [.multiLambda n bs (.bvar 0)]
+def a : TypeExpr := .base "A"
+def atom : Pattern := .apply "C" []
+def multi (n : Nat) (bs : List String) : Pattern := .apply "Multi" [.multiLambda n bs (.bvar 0)]
 
-private def fromRows (rs : List RewriteRule) (es : List Equation := []) : ModuleData :=
+def fromRows (rs : List RewriteRule) (es : List Equation := []) : ModuleData :=
   let m : GrammarRule := {
     label := "Multi"
     category := "A"
@@ -27,9 +46,9 @@ private def fromRows (rs : List RewriteRule) (es : List Equation := []) : Module
   { imports := [], name := "MultiSlot", theories := [⟨"T",[],.extend none
     [.types [⟨"A",.ast⟩],.terms [m,c],.rewrites rs,.equations es]⟩], entry := some (["T"],[]) }
 
-private def input (n : Nat) (bs : List String) : ModuleData := fromRows [⟨"R",[],[],multi n bs,atom,none⟩]
+def input (n : Nat) (bs : List String) : ModuleData := fromRows [⟨"R",[],[],multi n bs,atom,none⟩]
 
-private def sourceDiagnostic (m : ModuleData) : Option BinderArity.Fault :=
+def sourceDiagnostic (m : ModuleData) : Option BinderArity.Fault :=
   match ModuleProgram.read [] m with
   | .error (.binderArity f) => some f
   | _ => none
@@ -54,8 +73,8 @@ theorem nested_and_right :
       atom,atom,none⟩])).any (fun f => f.row.startsWith "Eq@" && f.expected == 1 && f.supplied == 2) = true := by
   decide_cbv
 
-private def losingTerm : Pattern := .apply Pattern.evalHead [.multiLambda 1 ["x","y"] (.bvar 0),atom]
-private def beforeApplication := fromRows [⟨"Applying",[],[],atom,losingTerm,none⟩]
+def losingTerm : Pattern := .apply Pattern.evalHead [.multiLambda 1 ["x","y"] (.bvar 0),atom]
+def beforeApplication := fromRows [⟨"Applying",[],[],atom,losingTerm,none⟩]
 
 /-- Beta elaboration of this application removes the malformed binder.
 Checking the selected rows first is observable through the normal source

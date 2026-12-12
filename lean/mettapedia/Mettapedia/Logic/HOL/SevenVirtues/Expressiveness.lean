@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SevenVirtues.Peano
-import Mathlib.ModelTheory.Satisfiability
-import Mathlib.SetTheory.Cardinal.Arithmetic
+module
+
+public import Mettapedia.Logic.HOL.SevenVirtues.Peano
+public import Mathlib.ModelTheory.Satisfiability
+public import Mathlib.SetTheory.Cardinal.Arithmetic
 
 /-!
 # Virtue 3: simple type theory is highly expressive
@@ -30,6 +32,8 @@ Light's `ONE_ONE f /\ ~ONTO f` (`HOLLightBooleanDefinitions.infinityFormula`).
 In every Henkin model it still implies an infinite carrier
 (`infinite_of_models_dedekindInfinite`); the converse needs full domains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

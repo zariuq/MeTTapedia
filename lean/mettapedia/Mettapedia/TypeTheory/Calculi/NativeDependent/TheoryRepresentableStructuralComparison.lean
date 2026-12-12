@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableConservativity
-import Mettapedia.GSLT.Topos.YonedaPredicateReadout
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableConservativity
+public import Mettapedia.GSLT.Topos.YonedaPredicateReadout
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
 
 /-!
 # Structural comparisons of the original theory's generated interpretation
@@ -10,6 +12,9 @@ Actual finite-limit and canonical closed comparisons follow through that
 isomorphism. Products and function objects are compared by isomorphisms;
 no equality of independently chosen native type codes is postulated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

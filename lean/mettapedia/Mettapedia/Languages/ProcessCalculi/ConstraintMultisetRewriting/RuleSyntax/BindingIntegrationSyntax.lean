@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationIntrinsicBinding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationBindingApplication
-import Mettapedia.OSLF.Syntax.BindingSignatureABTSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationIntrinsicBinding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationBindingApplication
+public import Mettapedia.OSLF.Syntax.BindingSignatureABTSubstitution
 
 /-!
 # Binding application through the authored transform representation
@@ -15,6 +17,9 @@ only modulo the source's alpha equivalence.
 These statements concern the existing scoped graft, head presentations and
 source application. They introduce no new term carrier or evaluation policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

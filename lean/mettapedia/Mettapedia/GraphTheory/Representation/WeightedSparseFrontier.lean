@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.SparseLinearMap
-import Mettapedia.GraphTheory.Representation.SparseFrontier
+module
+
+public import Mettapedia.Algebra.SparseLinearMap
+public import Mettapedia.GraphTheory.Representation.SparseFrontier
 
 /-!
 # Neighbor enumeration as a sparse linear operator
@@ -9,6 +11,8 @@ occurrence-preserving sparse operator. This bridge connects the established
 row and CSR interfaces to weighted composition without re-proving their walk
 semantics or silently discarding parallel occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

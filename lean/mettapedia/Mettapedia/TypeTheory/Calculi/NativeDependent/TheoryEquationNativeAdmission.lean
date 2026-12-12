@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
 
 /-!
 # Native admission of independently declared theory equations
@@ -9,6 +11,9 @@ mixed scopes. The earned native/abstract parser comparison then transports
 that local condition to the arbitrary-model rule interpretation. No global
 interpreter or equation-closure soundness is an admission field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

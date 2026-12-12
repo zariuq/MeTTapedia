@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Adjustment
-import Mettapedia.GSLT.Causality.DoCalculus.BowArc
-import Mettapedia.GSLT.Causality.DoCalculus.FrontDoor
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Adjustment
+public import Mettapedia.GSLT.Causality.DoCalculus.BowArc
+public import Mettapedia.GSLT.Causality.DoCalculus.FrontDoor
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Identification as factorization through the observational joint
@@ -15,6 +17,8 @@ Parent adjustment and the front-door formula are such functions. The bow is a
 fibre: the two conditional tables induce one joint, and `do(X = true)` gives
 `Y` mass `1` in one table and mass `1/2` in the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

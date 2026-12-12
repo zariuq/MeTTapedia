@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-!
 # Predicate families as a category with families
@@ -9,6 +11,8 @@ term over a context supplies a proof everywhere in that context. Consequently
 its readings along any two substitutions agree, even though arbitrary types
 can distinguish the substitutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

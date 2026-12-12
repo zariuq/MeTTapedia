@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetEliminators
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetEliminators
 
 /-!
 # Well-founded recursion in sets
@@ -27,6 +29,8 @@ Negative examples: `f n = suc (f n)` reads `f` at `n` itself and has no solution
 (`no_self_successor`); `f n = f (suc n)` reads it above and has many
 (`constants_satisfy`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

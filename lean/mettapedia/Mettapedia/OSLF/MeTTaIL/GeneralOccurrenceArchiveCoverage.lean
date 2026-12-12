@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
 
 /-!
 # Retained rule jobs and published occurrence receipts
@@ -11,6 +13,9 @@ including their primitive origins and the retained conversion history. An empty
 agenda therefore has an archive for every generated job and publishes its entire
 earned finite readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

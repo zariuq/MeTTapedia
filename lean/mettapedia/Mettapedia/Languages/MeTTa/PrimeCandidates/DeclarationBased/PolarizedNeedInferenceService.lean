@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceService
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMachineLaws
-import Mettapedia.Machines.BranchLocalNeed.AllocationBound
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceService
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMachineLaws
+public import Mettapedia.Machines.BranchLocalNeed.AllocationBound
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 

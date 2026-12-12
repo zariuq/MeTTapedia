@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapper
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapper
+-- Kernel cbv reduction needs Nat.repr body from Init.Data.Repr.
+import all Init.Data.Repr
 
 /-!
 # Typed wrapper results under HE's generated continuation
@@ -8,6 +12,8 @@ a held expression inserts that very expression into the result slot. A
 non-returning body instead names the waiting chain, and consequently its
 diagnostic mentions the private result slot it would be assigned to.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2000
@@ -34,76 +40,102 @@ open HERawFunctionFrames (Cursor Chain WrapperFrame WrapperInput)
 open HERawRangeContinuation (Allocation Args)
 open ScheduledAlternatives (Offer Source SourceStep)
 
-private def payload : Bool → GroundedValue
+protected def payload : Bool → GroundedValue
   | false => .custom "Space" "current"
   | true => .custom "Space" "named"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (payload)
 
-private def env : Environment Bool Unit where
+protected def env : Environment Bool Unit where
   view _ _ := Space.empty
   services := {contextPayload := payload, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
   lookup := scopedLookup
   equations := fun _ _ _ _ _ => none
   classes := fun _ _ => RawBindingReconciliation.structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (env)
 
-private def typeSource : HEImportedPullApplicability.TypeSource TypeSubst where
+protected def typeSource : HEImportedPullApplicability.TypeSource TypeSubst where
   external := fun kind name => .grounded (.custom kind name)
   freshName := "subtype"
   comparisons := .structural (· == ·)
   probes := 2
   matcher := HEInferenceFamilies.Matcher.ofTotal [] (fun frame actual expected => if actual = expected then [frame] else []) TypeSubst.apply
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (typeSource)
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
-private def views : Bool → CastReads Unit := fun _ => ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read,none⟩
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Bool Nat :=
+protected def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (snapshot)
+protected def views : Bool → CastReads Unit := fun _ => ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (views)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (signature)
+protected def site : Site Bool Nat :=
   ⟨0,.head ⟨⟨[],[],.active,.symbol "outer",[],Atom.atomType⟩,signature⟩,false,[],[],none,none⟩
-private def remote := site.withTypeContext true
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (site)
+protected def remote := site.withTypeContext true
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (remote)
 
-private abbrev State := Session Unit Nat
-private abbrev Task := Work Bool Nat
-private abbrev Job := ExpressionCollection.Job Task Atom Answer
-private abbrev Conf := Source State Job Answer
-private abbrev core := Instruction (Parent := Nat) env .ready views 10
-private abbrev machine := machineInstruction (Parent := Nat) env .ready views 10
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (State)
+protected abbrev Task := Work Bool Nat
+protected abbrev Job := ExpressionCollection.Job HELiveRawTypedWrapperControls.Task Atom Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (Job)
+protected abbrev Conf := Source State Job Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (Conf)
+protected abbrev core := Instruction (Parent := Nat) env .ready views 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (core)
+protected abbrev machine := machineInstruction (Parent := Nat) env .ready views 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (machine)
 private abbrev Step := SourceStep machine
 private abbrev Path := Relation.ReflTransGen Step
 
-private def visible := ["operation","result#0"]
-private def start : State :=
+protected def visible := ["operation","result#0"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (visible)
+protected def start : State :=
   { ambient := (), names := ⟨["ret#1"],0⟩, parentScope := fun _ => some visible }
-private def binding : RawBindingScopeExit.Frame := [⟨["operation"],"operation",some (.symbol "function")⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (start)
+protected def binding : RawBindingScopeExit.Frame := [⟨["operation"],"operation",some (.symbol "function")⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (binding)
 private def scopeSchedule : RawBindingScopeExit.Schedule := ⟨["operation"],[]⟩
-private def call (body : Value) : Call :=
+protected def call (body : Value) : Call :=
   ⟨.expression .active [.var "operation",body],Atom.atomType,[],[],binding⟩
-private def allocation (body : Value) : Allocation :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (call)
+protected def allocation (body : Value) : Allocation :=
   HERawRangeContinuation.allocate start.names (HERawRangeContinuation.protectedNames visible (call body))
-private def saved (body : Value) : Chain :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (allocation)
+protected def saved (body : Value) : Chain :=
   HERawRangeContinuation.chain (allocation body).names (call body) (payload true) env.rangeReturnToken
     (HERawRangeContinuation.enclosingNames visible (call body) (payload true))
-private def reached (body : Value) : State :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (saved)
+protected def reached (body : Value) : State :=
   {start with names := (allocation body).supply, sharedScopes := [(saved body).scope]}
-private def demand (body : Value) := ReturnDemand.ofCall (call body) Atom.atomType
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (reached)
+def demand (body : Value) := ReturnDemand.ofCall (call body) Atom.atomType
 private def innerDemand (body : Value) : ReturnDemand :=
   {demand body with savedParent := some (.fixed (saved body).savedAtom)}
 private def inner (body : Value) : Cursor := ⟨body,(saved body).scope,[],.functionResult .active⟩
-private def outer (body : Value) : Cursor :=
+protected def outer (body : Value) : Cursor :=
   ⟨(WrapperFrame.function .active (saved body).scope).savedAtom,
     (saved body).scope,[],.rangeResult (saved body) 0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (outer)
 private def parents (body : Value) : LocalParents := [(demand body,outer body)]
 private def installation (body : Value) : TypedWrapperEntry :=
   ⟨allocation body,saved body,⟨.pending body,innerDemand body,inner body,parents body⟩⟩
 
-private def wrapperResumption (body output : Value) : HERawRangeContinuation.Resumption :=
+protected def wrapperResumption (body output : Value) : HERawRangeContinuation.Resumption :=
   ⟨⟨(call body).reduced,output,.ofAtom Atom.atomType,payload true⟩,(allocation body).names.returned,env.rangeReturnToken⟩
-private def wrapperLayout (body output : Value) := (wrapperResumption body output).layout (saved body).scope (saved body).scope
-private def ready (body output : Value) :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (wrapperResumption)
+protected def wrapperLayout (body output : Value) := (wrapperResumption body output).layout (saved body).scope (saved body).scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (wrapperLayout)
+protected def ready (body output : Value) :=
   prepareRangeCheck remote (wrapperResumption body output) (wrapperLayout body output) binding (reached body)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (ready)
 
-private def pending (state : State) (task : Task) : Conf := ⟨state,[.ordinary task],[]⟩
-private def published (body result : Value) : Conf := ⟨(ready body result).2,[],[.raw (result,binding)]⟩
+protected def pending (state : State) (task : HELiveRawTypedWrapperControls.Task) : Conf := ⟨state,[.ordinary task],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (pending)
+protected def published (body result : Value) : Conf := ⟨(ready body result).2,[],[.raw (result,binding)]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (published)
 
-private theorem queues {before after : State} {work next : Task}
+private theorem queues {before after : State} {work next : HELiveRawTypedWrapperControls.Task}
     (event : core work before [.pending next] after) : Step (pending before work) (pending after next) :=
   SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.ordinary event)
 
@@ -192,11 +224,16 @@ private theorem publishes_atom_range {body child output : Value}
       (Instruction.returnValue (visible := visible) rfl (retains visible rfl output)))
   exact ((((Relation.ReflTransGen.single enter).tail guard).tail pass).trans readback).tail leave
 
-private def held : Value := .expression .held [.symbol "Item",.symbol "x"]
-private def explicitReturn : Value := .expression .active [.symbol "return",held]
-private def missingReturn : Value := .expression .held [.symbol "stopped"]
-private def diagnostic := HERawFunctionFrames.noReturn (saved missingReturn).savedAtom
-private def unbound : Value := .var (allocation missingReturn).names.result
+protected def held : Value := .expression .held [.symbol "Item",.symbol "x"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (held)
+protected def explicitReturn : Value := .expression .active [.symbol "return",held]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (explicitReturn)
+protected def missingReturn : Value := .expression .held [.symbol "stopped"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (missingReturn)
+protected def diagnostic := HERawFunctionFrames.noReturn (saved missingReturn).savedAtom
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (diagnostic)
+protected def unbound : Value := .var (allocation missingReturn).names.result
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapperControls (unbound)
 
 theorem typed_wrapper_delivers_the_inserted_held_value :
     ∃ (first last : Fired (ScheduledAlternatives.machine Unit machine)) (path : Quiver.Path first last),
@@ -241,7 +278,7 @@ theorem range_entry_keeps_the_declared_variable_and_does_not_cast_stopped_result
     issue diagnostic = (.rangeReadback remote (layout diagnostic).shortcutWord diagnostic binding,world) := by cbv
 
 theorem the_generated_range_cannot_switch_to_the_current_space
-    {offers : List (Offer Task Answer)} {after : State} :
+    {offers : List (Offer HELiveRawTypedWrapperControls.Task Answer)} {after : State} :
     ¬ core (.functionChild site (demand explicitReturn) (outer explicitReturn) held binding)
       (reached explicitReturn) offers after := by
   intro fired

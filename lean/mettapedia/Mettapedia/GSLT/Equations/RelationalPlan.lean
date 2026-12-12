@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Equations.RecipeMatching
+module
+
+public import Mettapedia.GSLT.Equations.RecipeMatching
 
 /-! # Compile constructor matching to a conjunctive query
 
@@ -9,6 +11,8 @@ regardless of cyclicity of the catalogue or repeated variables of the query.
 Its finite scopes can be supplied to a join planner independently of how
 the plan is produced or which tuple order is indexed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

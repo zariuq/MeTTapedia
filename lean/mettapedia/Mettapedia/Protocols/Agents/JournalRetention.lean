@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Telegram journal retention: which received records go
@@ -21,6 +23,8 @@ record of an update that is still waiting.
 This is an abstract contract, not a refinement proof of
 `scripts/telegram_journal_retention.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

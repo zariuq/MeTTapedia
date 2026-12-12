@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelFirstOrder
 
 /-!
 # Controls for the model family
@@ -33,6 +35,8 @@ All controls live in the first-order run layer, over small first-order signature
   ground term, so the Herbrand model has no point while the idle firing is admitted; the free term
   algebra has one (the identity substitution).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

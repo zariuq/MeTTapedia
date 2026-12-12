@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafComprehension
-import Mathlib.CategoryTheory.Comma.Over.Basic
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafComprehension
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 /-!
 # Displayed presheaf families and the slice category
@@ -16,6 +18,9 @@ slice and presheaves on its category of elements; compare
 and fibres are the existing dependent-type constructions, so their
 substitution and comprehension laws can be used through the equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

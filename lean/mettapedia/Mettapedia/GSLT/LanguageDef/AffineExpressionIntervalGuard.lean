@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.AffineExpressionNativeTypes
+module
+
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionNativeTypes
 
 /-!
 # Prepared interval guards for every source intermediate
@@ -20,6 +22,8 @@ arithmetic realization. The number of checks is proportional to source
 occurrences; coefficient-expression size and integer bit complexity remain
 separate costs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.AffineExpression.IntervalGuard
 

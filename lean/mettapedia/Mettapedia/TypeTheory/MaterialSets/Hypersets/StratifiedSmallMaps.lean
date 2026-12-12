@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedSubtypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.StratifiedCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.LocallyPresentedCoalgebras
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedSubtypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.StratifiedCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.LocallyPresentedCoalgebras
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
 
 /-!
 # Constructed small fibres and stratified collection
@@ -23,6 +25,9 @@ below establish concrete fibre, collection and decoration constructions;
 they do not assert all small-map axioms for a Heyting pretopos or a fixed-level
 CZF or IZF model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -109,14 +114,14 @@ def familyProjection {B : Type v} (family : B → Type u) :
       cases same
       rfl }
 
-private def sigmaFibreEquiv {A : Type v} {first : A → Type w} {second : A → Type z}
+protected def sigmaFibreEquiv {A : Type v} {first : A → Type w} {second : A → Type z}
     (equivalence : ∀ a, first a ≃ second a) : Sigma first ≃ Sigma second where
   toFun point := ⟨point.1, equivalence point.1 point.2⟩
   invFun point := ⟨point.1, (equivalence point.1).symm point.2⟩
   left_inv point := congrArg (Sigma.mk point.1) ((equivalence point.1).symm_apply_apply point.2)
   right_inv point := congrArg (Sigma.mk point.1) ((equivalence point.1).apply_symm_apply point.2)
 
-private def sigmaBaseEquiv {A : Type v} {B : Type w} (equivalence : A ≃ B)
+protected def sigmaBaseEquiv {A : Type v} {B : Type w} (equivalence : A ≃ B)
     (family : B → Type z) : (Σ a, family (equivalence a)) ≃ Sigma family where
   toFun point := ⟨equivalence point.1, point.2⟩
   invFun point := ⟨equivalence.symm point.1,
@@ -124,7 +129,7 @@ private def sigmaBaseEquiv {A : Type v} {B : Type w} (equivalence : A ≃ B)
   left_inv point := Sigma.ext (equivalence.symm_apply_apply point.1) (cast_heq _ _)
   right_inv point := Sigma.ext (equivalence.apply_symm_apply point.1) (cast_heq _ _)
 
-private def compositionFibreEquiv {E : Type v} {B : Type w} {A : Type z}
+def compositionFibreEquiv {E : Type v} {B : Type w} {A : Type z}
     (first : E → B) (second : B → A) (base : A) :
     (Σ middle : Fibre second base, Fibre first middle.val) ≃ Fibre (second ∘ first) base where
   toFun point := ⟨point.2.val, (congrArg second point.2.property).trans point.1.property⟩
@@ -144,13 +149,13 @@ def compose (inner : PresentedMap.{u} first) (outer : PresentedMap.{u} second) :
     PresentedMap.{u} (second ∘ first) where
   Code base := Σ middle : outer.Code base, inner.Code (outer.element base middle)
   fibreEquiv base :=
-    (sigmaFibreEquiv fun middle => inner.fibreEquiv (outer.element base middle)).trans
-      ((sigmaBaseEquiv (outer.fibreEquiv base) (fun middle => Fibre first middle.val)).trans
+    (StratifiedSmallMaps.sigmaFibreEquiv fun middle => inner.fibreEquiv (outer.element base middle)).trans
+      ((StratifiedSmallMaps.sigmaBaseEquiv (outer.fibreEquiv base) (fun middle => Fibre first middle.val)).trans
         (compositionFibreEquiv first second base))
 
 end PresentedMap
 
-private def piBaseEquiv {A : Type v} {B : Type w} (equivalence : A ≃ B)
+protected def piBaseEquiv {A : Type v} {B : Type w} (equivalence : A ≃ B)
     (family : B → Type z) : ((a : A) → family (equivalence a)) ≃ ((b : B) → family b) where
   toFun term base := cast (congrArg family (equivalence.apply_symm_apply base))
     (term (equivalence.symm base))
@@ -177,7 +182,7 @@ def productFibreEquiv (base : B) :
     ((code : domain.Code base) → codomain.Code (domain.element base code)) ≃
       ProductFibre (first := first) (second := second) base :=
   (Equiv.piCongrRight fun code => codomain.fibreEquiv (domain.element base code)).trans
-    (piBaseEquiv (domain.fibreEquiv base) (fun element => Fibre second element.val))
+    (StratifiedSmallMaps.piBaseEquiv (domain.fibreEquiv base) (fun element => Fibre second element.val))
 
 /-- The dependent product's small carrier is constructed by Pi, rather than
 deduced from a family of existential smallness statements. -/
@@ -193,7 +198,7 @@ theorem product_application (base : B)
     (argument : domain.Code base) :
     productFibreEquiv domain codomain base function (domain.fibreEquiv base argument) =
       codomain.fibreEquiv (domain.element base argument) (function argument) := by
-  change piBaseEquiv (domain.fibreEquiv base) (fun element => Fibre second element.val)
+  change StratifiedSmallMaps.piBaseEquiv (domain.fibreEquiv base) (fun element => Fibre second element.val)
     (fun code => codomain.fibreEquiv (domain.element base code) (function code))
       (domain.fibreEquiv base argument) = _
   exact eq_of_heq ((cast_heq _ _).trans (congr_arg_heq
@@ -210,7 +215,7 @@ def universeProjection (point : Σ carrier : Type u, carrier) : Type u := point.
 def universePresentation : PresentedMap.{u} universeProjection.{u} :=
   familyProjection (id : Type u → Type u)
 
-private def familyPullbackEquiv {B : Type v} (family : B → Type u) :
+def familyPullbackEquiv {B : Type v} (family : B → Type u) :
     Sigma family ≃ PresentedMap.Pullback (map := universeProjection) family where
   toFun point := ⟨⟨point.1, ⟨family point.1, point.2⟩⟩, rfl⟩
   invFun point := ⟨point.val.1, cast point.property point.val.2.2⟩

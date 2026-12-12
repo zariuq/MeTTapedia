@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCompilationCoverage
-import Mettapedia.Languages.Datalog.ProgramGrounding
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCompilationCoverage
+public import Mettapedia.Languages.Datalog.ProgramGrounding
 
 /-! The vocabulary extracted from a typed source program covers every
 compiled clause, so successful static checking cannot hide a later missing
 name or literal during clause compilation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

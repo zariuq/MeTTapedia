@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteSignatureLookup
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteSignatureLookup
 
 /-!
 # Validated finite data for the original registered HOL declaration context
@@ -9,6 +11,9 @@ Decoding is local formation checking, not declaration/proof-history replay.
 The decoder establishes structural registration laws; logical availability
 still follows original source admission and protected rooted authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

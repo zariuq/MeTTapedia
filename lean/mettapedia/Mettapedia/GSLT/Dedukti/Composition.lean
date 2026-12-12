@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.Phenomena
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
+module
+
+public import Mettapedia.GSLT.Dedukti.Phenomena
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
 
 /-!
 # Composing translations and gluing theories
@@ -40,6 +42,8 @@ parts had, and each is witnessed.
   (`includeAll_not_hosting`).  Whether a join hosts a part depends on which
   terms and contexts the part is taken to have.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

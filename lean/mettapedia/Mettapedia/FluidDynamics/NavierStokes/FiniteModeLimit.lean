@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ColeHopfInterface
-import Mathlib.Topology.Order.OrderClosed
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ColeHopfInterface
+public import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Finite-Mode-to-Limit Interface for the NS Grassroots Lane
@@ -13,6 +15,8 @@ This file packages the manuscript's positive proof pattern:
 The goal is not to formalize the actual SG truncation argument.  It is to make
 the exact shape of the needed repair theorem explicit and reusable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

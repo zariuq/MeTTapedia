@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86SubImmediate
+module
+
+public import Mettapedia.Machines.TIsa.X86SubImmediate
 
 /-!
 # Fetched R15 subtraction by a nonnegative signed-byte immediate
@@ -9,6 +11,9 @@ defined arithmetic flags and RIP update. Carry records unsigned borrow.
 The register frame changes only R15, flags and RIP. Negative immediates and
 complete bounds-span composition are outside this contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

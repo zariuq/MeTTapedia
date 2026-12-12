@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingBatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingBatch
 
 /-!
 # Physical MM2 queue order and regenerated-work starvation
@@ -12,6 +14,9 @@ Separately, nested locations give an infinite descending chain for the actual
 compact-byte order. These are properties of the existing MM2 source executor
 and encoder, not a claim that a replacement runtime has been verified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

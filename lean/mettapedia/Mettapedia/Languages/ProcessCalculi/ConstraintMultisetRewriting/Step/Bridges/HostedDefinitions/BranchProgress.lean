@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundCall
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundCall
 
 /-!
 # Actual source branch descent for ground equation programs
@@ -8,6 +10,9 @@ all generated siblings retained in the witness. This auxiliary relation
 records execution of the existing source semantics. Ground dependencies
 connect each live equation child to a genuine closed rewrite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

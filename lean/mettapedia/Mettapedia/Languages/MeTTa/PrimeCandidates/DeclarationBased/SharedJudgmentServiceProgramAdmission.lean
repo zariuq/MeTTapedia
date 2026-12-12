@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServicePrograms
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServicePrograms
 
 /-!
 # Native admission through repeated judgment-service calls
@@ -16,6 +18,9 @@ observable without licensing a native term. This is preservation for the
 displayed scoped syntax, not normalization, a full CBPV calculus, or a model
 of arbitrary native terms.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

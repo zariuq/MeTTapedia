@@ -1,8 +1,13 @@
-import Mettapedia.TypeTheory.WiderContextualWPolynomialReindexing
+module
+
+public import Mettapedia.TypeTheory.WiderContextualWPolynomialReindexing
 
 /-!
 # Whole-signature transport of wider W algebras and folds
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

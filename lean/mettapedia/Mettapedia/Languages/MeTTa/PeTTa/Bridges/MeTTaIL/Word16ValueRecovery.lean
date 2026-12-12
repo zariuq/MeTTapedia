@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! The word decoder's final arithmetic continuation uses exact target
 multiplication and addition under any retained caller context.
@@ -14,7 +42,7 @@ open Mettapedia.Languages.ProcessCalculi.MORK (Subst)
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit OCamlControllerSource
 
-def body : Atom := .expression [.symbol "let", .var "number",
+@[expose] def body : Atom := .expression [.symbol "let", .var "number",
   apply "+" [.var "head", apply "*" [number 16, .var "tail"]],
   .expression [.symbol "Some", .var "number"]]
 
@@ -37,3 +65,5 @@ theorem recovery_returns (state : State) (caller : Subst) (head tail : Nat)
 #print axioms recovery_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16ValueRecovery
+
+end

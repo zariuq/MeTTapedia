@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.X86LoadBounds
-import Mettapedia.Machines.TIsa.X86QwordLoad
-import Mettapedia.Machines.TIsa.X86AddImmediate
-import Mettapedia.Machines.TIsa.X86SubByteImmediate
-import Mettapedia.Machines.TIsa.MemoryInstructions
+module
+
+public import Mettapedia.Machines.TIsa.X86LoadBounds
+public import Mettapedia.Machines.TIsa.X86QwordLoad
+public import Mettapedia.Machines.TIsa.X86AddImmediate
+public import Mettapedia.Machines.TIsa.X86SubByteImmediate
+public import Mettapedia.Machines.TIsa.MemoryInstructions
 
 /-!
 # Shared facts for the t-ISA full-word bounds checks
@@ -15,6 +17,9 @@ displacement-16 qword load, the handler table, the carry and above flag senses
 used by every bounds template, and the source-access agreement of the
 displacement-16 range test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

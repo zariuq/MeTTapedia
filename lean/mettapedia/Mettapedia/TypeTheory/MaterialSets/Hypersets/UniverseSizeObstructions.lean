@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLiftCoherence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLiftCoherence
 
 /-!
 # Material size bounds and ambient enclosure obstructions
@@ -13,6 +15,8 @@ universe. The raised carrier of lower material values really exists, but it
 cannot be the image of any lower value. No classical shrinking operation is
 used in either argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

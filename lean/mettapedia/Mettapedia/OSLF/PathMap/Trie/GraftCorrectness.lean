@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.ZipperWritingLaws
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.ZipperWritingLaws
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Graft Correctness — setValue / clearValue / ZipperWritingSpec
@@ -14,6 +16,8 @@ During formalization, we found a bug in the original `graftAtPath` definition:
 `List.map` doesn't insert new children when the target byte is absent.
 Fixed with `FTrie.upsertChild` (update-or-insert).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

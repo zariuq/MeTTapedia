@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherGeometry
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherGeometry
 
 /-!
 # Learned scalar precision dynamics
@@ -19,6 +21,8 @@ precision with the full neural-network Fisher matrix; the imported Fisher
 geometry gives the exact Kronecker factorization and a correlated-activation
 counterexample to that stronger claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

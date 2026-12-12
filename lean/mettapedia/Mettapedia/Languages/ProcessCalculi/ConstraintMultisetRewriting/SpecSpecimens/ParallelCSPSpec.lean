@@ -1,6 +1,9 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Relational CSP formulation, static parallel classification, and deterministic sharded merge
@@ -35,6 +38,8 @@ transform matching and unification over an immutable pinned space snapshot (such
    the occurrence space (`fire (fire W c₁) c₂ = fire (fire W c₂) c₁`), while a negative
    control shows why overlapping takes cannot commit simultaneously.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -98,7 +103,8 @@ inductive ParallelClass where
   | boundedTreewidth   -- Multi-pattern join with bounded hypertree width (in NC)
   | hellyRound         -- Median-convex concurrent round (pairwise validation suffices)
   | sequentialAlias    -- Cyclic two-way variable aliasing (P-complete, thread 0 union-find)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.ParallelClass
 
 /-- Static hypergraph metadata extracted by the rule supercompiler. -/
 structure RuleHypergraphProfile where
@@ -109,7 +115,8 @@ structure RuleHypergraphProfile where
   maxParallelHypertreeWidth : ℕ
   isMedianConvexRound : Bool
   hasCyclicTwoWayAlias : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.RuleHypergraphProfile
 
 /-- **Static CSP dispatcher**: assigns every compiled rule + snapshot size to its
 provably sound execution regime. -/

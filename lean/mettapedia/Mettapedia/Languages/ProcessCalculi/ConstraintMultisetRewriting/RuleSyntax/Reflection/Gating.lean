@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Queries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Queries
 
 /-!
 # A fixed program, held in the store as code rows
@@ -36,6 +38,8 @@ program asking that no row match `var 0` fires at the empty store, and the inter
 the empty store with that rule's code, which the absence pattern sees.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Gating
@@ -63,8 +67,12 @@ structure FixedProgram where
   data : ∀ r ∈ rules, r ∈ DataFragment
   addressed : ∀ r ∈ rules, DataAddressed r
 
-/-- The program of its rules. -/
-def FixedProgram.program (P : FixedProgram) : Program Tm := {r | r ∈ P.rules}
+/-- The program of its rules, one site per position. -/
+def FixedProgram.program (P : FixedProgram) : Program Tm := Program.ofList P.rules
+
+/-- A rule with a site in the program is one of its rules. -/
+theorem FixedProgram.listed {P : FixedProgram} {r : Rule Tm} (site : P.program.Occurrences r) : r ∈ P.rules :=
+  Program.mem_ofList.mp ⟨site.1, site.2⟩
 
 variable {O : Type*} [DecidableEq O]
 
@@ -183,14 +191,14 @@ def liftSeen {K : Type*} (seen : List (Finset O)) : List (Finset (O ⊕ K)) :=
   seen.map fun A => A.map Function.Embedding.inl
 
 /-- The firing of a rule of the fixed program. -/
-def objFiring {r : Rule Tm} (member : r ∈ P.program) (a : PUnit.{1}) (ι : ℕ → Expr) (sel : Selection O)
+def objFiring {r : Rule Tm} (site : P.program.Occurrences r) (a : PUnit.{1}) (ι : ℕ → Expr) (sel : Selection O)
     (seen : List (Finset O)) : Firing O Ext P.program a :=
-  ⟨r, member, PUnit.unit, ι, sel, seen⟩
+  ⟨r, site, PUnit.unit, ι, sel, seen⟩
 
 /-- **Freshness moves to the store with codes.** -/
-theorem fresh_to_codes (gated : Gated P s w) {r : Rule Tm} (frag : Fragment r) (member : r ∈ P.program)
+theorem fresh_to_codes (gated : Gated P s w) {r : Rule Tm} (frag : Fragment r) (site : P.program.Occurrences r)
     {ι : ℕ → Expr} {sel₀ : Selection O} {seen₀ : List (Finset O)}
-    (fresh : (objFiring member s.frame ι sel₀ seen₀).Fresh X s) {F : Set (Rule Tm)} (hr : r ∈ F)
+    (fresh : (objFiring site s.frame ι sel₀ seen₀).Fresh X s) {F : Set (Rule Tm)} (hr : r ∈ F)
     (sel : Selection (O ⊕ Fin P.rules.length)) (seen : List (Finset (O ⊕ Fin P.rules.length))) :
     (storedFiring hr w.frame ι sel seen).Fresh X w := by
   intro b g h
@@ -212,9 +220,9 @@ theorem fresh_to_codes (gated : Gated P s w) {r : Rule Tm} (frag : Fragment r) (
 /-- **Freshness moves back to the store without codes.** -/
 theorem fresh_from_codes (gated : Gated P s w) {r : Rule Tm} {F : Set (Rule Tm)} (hr : r ∈ F)
     {ι : ℕ → Expr} {sel : Selection (O ⊕ Fin P.rules.length)} {seen : List (Finset (O ⊕ Fin P.rules.length))}
-    (fresh : (storedFiring hr w.frame ι sel seen).Fresh X w) (member : r ∈ P.program)
+    (fresh : (storedFiring hr w.frame ι sel seen).Fresh X w) (site : P.program.Occurrences r)
     (sel₀ : Selection O) (seen₀ : List (Finset O)) :
-    (objFiring member s.frame ι sel₀ seen₀).Fresh X s := by
+    (objFiring site s.frame ι sel₀ seen₀).Fresh X s := by
   intro b g h
   obtain ⟨u, onState, onRule⟩ := fresh b g h
   refine ⟨u, fun t mentions => onState t (mentions_gated gated t mentions), fun t member' => onRule t ?_⟩
@@ -225,15 +233,15 @@ theorem fresh_from_codes (gated : Gated P s w) {r : Rule Tm} {F : Set (Rule Tm)}
 
 /-- **The informations differ only by the closed code read.** -/
 theorem information_gated (gated : Gated P s w) {r : Rule Tm} {k : Fin P.rules.length}
-    (member : r ∈ P.program) (hr : r ∈ DataFragment) {ι : ℕ → Expr} (sel : Selection O)
+    (site : P.program.Occurrences r) (hr : r ∈ DataFragment) {ι : ℕ → Expr} (sel : Selection O)
     (seen : List (Finset (O ⊕ Fin P.rules.length))) (seen₀ : List (Finset O)) :
     (storedFiring hr w.frame ι (lift k sel) seen).information X w =
-      w.knowledge ++ (objFiring member s.frame ι sel seen₀).matching X s (r.body.take.map (subst ι)) sel.taken ++
+      w.knowledge ++ (objFiring site s.frame ι sel seen₀).matching X s (r.body.take.map (subst ι)) sel.taken ++
         ((subst ι (ruleCode r), subst var (w.label (.inr k))) ::
-          (objFiring member s.frame ι sel seen₀).matching X s (r.body.read.map (subst ι)) sel.read) ++
+          (objFiring site s.frame ι sel seen₀).matching X s (r.body.read.map (subst ι)) sel.read) ++
         r.body.tell.map (fun pair => (subst ι pair.1, subst ι pair.2)) := by
   have rows : ∀ o, Firing.row X w (storedFiring hr w.frame ι (lift k sel) seen) (.inl o) =
-      Firing.row X s (objFiring member s.frame ι sel seen₀) o := by
+      Firing.row X s (objFiring site s.frame ι sel seen₀) o := by
     intro o
     show subst var (w.label (.inl o)) = subst var (s.label o)
     rw [gated.data]
@@ -242,10 +250,10 @@ theorem information_gated (gated : Gated P s w) {r : Rule Tm} {k : Fin P.rules.l
   have takes : Firing.matching X w (storedFiring hr w.frame ι (lift k sel) seen)
       (Firing.opened X (storedFiring hr w.frame ι (lift k sel) seen)).take
         (storedFiring hr w.frame ι (lift k sel) seen).selection.taken =
-        (objFiring member s.frame ι sel seen₀).matching X s (r.body.take.map (subst ι)) sel.taken := by
+        (objFiring site s.frame ι sel seen₀).matching X s (r.body.take.map (subst ι)) sel.taken := by
     show List.zipWith (fun p o => (p, Firing.row X w (storedFiring hr w.frame ι (lift k sel) seen) o))
         (r.body.take.map (subst ι)) (sel.taken.map Sum.inl) =
-      List.zipWith (fun p o => (p, Firing.row X s (objFiring member s.frame ι sel seen₀) o))
+      List.zipWith (fun p o => (p, Firing.row X s (objFiring site s.frame ι sel seen₀) o))
         (r.body.take.map (subst ι)) sel.taken
     rw [List.zipWith_map_right]
     congr 1
@@ -255,11 +263,11 @@ theorem information_gated (gated : Gated P s w) {r : Rule Tm} {k : Fin P.rules.l
       (Firing.opened X (storedFiring hr w.frame ι (lift k sel) seen)).read
         (storedFiring hr w.frame ι (lift k sel) seen).selection.read =
         (subst ι (ruleCode r), subst var (w.label (.inr k))) ::
-          (objFiring member s.frame ι sel seen₀).matching X s (r.body.read.map (subst ι)) sel.read := by
+          (objFiring site s.frame ι sel seen₀).matching X s (r.body.read.map (subst ι)) sel.read := by
     show List.zipWith (fun p o => (p, Firing.row X w (storedFiring hr w.frame ι (lift k sel) seen) o))
         (subst ι (ruleCode r) :: r.body.read.map (subst ι)) (Sum.inr k :: sel.read.map Sum.inl) =
       (subst ι (ruleCode r), subst var (w.label (.inr k))) ::
-        List.zipWith (fun p o => (p, Firing.row X s (objFiring member s.frame ι sel seen₀) o))
+        List.zipWith (fun p o => (p, Firing.row X s (objFiring site s.frame ι sel seen₀) o))
           (r.body.read.map (subst ι)) sel.read
     rw [List.zipWith_cons_cons, List.zipWith_map_right]
     congr 1
@@ -272,13 +280,13 @@ theorem information_gated (gated : Gated P s w) {r : Rule Tm} {k : Fin P.rules.l
 
 omit [DecidableEq O] in
 /-- The information of a firing of the fixed program. -/
-theorem information_obj {r : Rule Tm} (member : r ∈ P.program) {ι : ℕ → Expr} (sel : Selection O)
+theorem information_obj {r : Rule Tm} (site : P.program.Occurrences r) {ι : ℕ → Expr} (sel : Selection O)
     (seen₀ : List (Finset O)) :
-    (objFiring member s.frame ι sel seen₀).information X s =
-      s.knowledge ++ (objFiring member s.frame ι sel seen₀).matching X s (r.body.take.map (subst ι)) sel.taken ++
-        (objFiring member s.frame ι sel seen₀).matching X s (r.body.read.map (subst ι)) sel.read ++
+    (objFiring site s.frame ι sel seen₀).information X s =
+      s.knowledge ++ (objFiring site s.frame ι sel seen₀).matching X s (r.body.take.map (subst ι)) sel.taken ++
+        (objFiring site s.frame ι sel seen₀).matching X s (r.body.read.map (subst ι)) sel.read ++
         r.body.tell.map (fun pair => (subst ι pair.1, subst ι pair.2)) := by
-  have knowledgeEq : X.applyStore (Ext.weaken (objFiring member s.frame ι sel seen₀).ext)
+  have knowledgeEq : X.applyStore (Ext.weaken (objFiring site s.frame ι sel seen₀).ext)
       s.knowledge = s.knowledge := Frames.applyStore_id (X := X) s.knowledge
   unfold Firing.information
   rw [knowledgeEq]
@@ -293,18 +301,18 @@ theorem code_read_trivial (gated : Gated P s w) {r : Rule Tm} (frag : Fragment r
 
 /-- **The knowledge after corresponding firings is gated.** -/
 theorem knowledge_gated (gated : Gated P s w) {r : Rule Tm} (frag : Fragment r) {k : Fin P.rules.length}
-    (coded : P.rules.get k = r) (member : r ∈ P.program) (hr : r ∈ DataFragment) {ι : ℕ → Expr}
+    (coded : P.rules.get k = r) (site : P.program.Occurrences r) (hr : r ∈ DataFragment) {ι : ℕ → Expr}
     (sel : Selection O) (seen : List (Finset (O ⊕ Fin P.rules.length))) (seen₀ : List (Finset O)) :
     ∃ C : EquationStore Expr, (∀ e ∈ C, Trivial e) ∧
       ∀ e, e ∈ (storedFiring hr w.frame ι (lift k sel) seen).information X w ↔
-        e ∈ (objFiring member s.frame ι sel seen₀).information X s ∨ e ∈ C := by
+        e ∈ (objFiring site s.frame ι sel seen₀).information X s ∨ e ∈ C := by
   obtain ⟨C, trivial, members⟩ := gated.knowledge
   refine ⟨(subst ι (ruleCode r), subst var (w.label (.inr k))) :: C, ?_, fun e => ?_⟩
   · intro e inside
     rcases List.mem_cons.mp inside with rfl | old
     · exact code_read_trivial gated frag coded ι
     · exact trivial e old
-  · rw [information_gated gated member hr sel seen seen₀, information_obj member sel seen₀]
+  · rw [information_gated gated site hr sel seen seen₀, information_obj site sel seen₀]
     simp only [List.mem_append, List.mem_cons, members]
     tauto
 
@@ -350,16 +358,16 @@ theorem collect_gated (gated : Gated P s w) (ι σ : ℕ → Expr) :
 
 /-- **The checks and the collect pass at the same solutions.** -/
 theorem holds_gated (gated : Gated P s w) {r : Rule Tm} (addressed : DataAddressed r)
-    (member : r ∈ P.program) (hr : r ∈ DataFragment) {k : Fin P.rules.length} {ι : ℕ → Expr}
+    (site : P.program.Occurrences r) (hr : r ∈ DataFragment) {k : Fin P.rules.length} {ι : ℕ → Expr}
     (sel : Selection O) (seen₀ : List (Finset O)) (σ : ℕ → Expr) :
     (storedFiring hr w.frame ι (lift k sel) (liftSeen seen₀)).Holds X w (b := PUnit.unit) σ ↔
-      (objFiring member s.frame ι sel seen₀).Holds X s (b := PUnit.unit) σ := by
+      (objFiring site s.frame ι sel seen₀).Holds X s (b := PUnit.unit) σ := by
   rw [holds_iff_full, holds_iff_full]
   refine and_congr ?_ ?_
   · show (∀ c ∈ r.body.checks, checkHolds X (b := PUnit.unit) σ
         (Firing.row X w (storedFiring hr w.frame ι (lift k sel) (liftSeen seen₀))) w.present (c.map (subst ι))) ↔
       ∀ c ∈ r.body.checks, checkHolds X (b := PUnit.unit) σ
-        (Firing.row X s (objFiring member s.frame ι sel seen₀)) s.present (c.map (subst ι))
+        (Firing.row X s (objFiring site s.frame ι sel seen₀)) s.present (c.map (subst ι))
     rw [row_eq, row_eq]
     refine forall₂_congr fun c inside => ?_
     cases c with
@@ -505,21 +513,21 @@ theorem enabled_lift {s : State Tm O} {w : State Tm (O ⊕ Fin P.rules.length)} 
 
 /-- **Corresponding firings: admission agrees and results are gated.** -/
 theorem gated_pair {s : State Tm O} {w : State Tm (O ⊕ Fin P.rules.length)} (gated : Gated P s w)
-    {r : Rule Tm} (member : r ∈ P.program) {k : Fin P.rules.length} (coded : P.rules.get k = r)
+    {r : Rule Tm} (site : P.program.Occurrences r) {k : Fin P.rules.length} (coded : P.rules.get k = r)
     {ι : ℕ → Expr} (sel : Selection O) (seen₀ : List (Finset O))
-    (freshS : (objFiring member s.frame ι sel seen₀).Fresh X s) :
-    ((storedFiring (P.data r member) w.frame ι (lift k sel) (liftSeen seen₀)).Admits X w ↔
-      (objFiring member s.frame ι sel seen₀).Admits X s) ∧
-      ((objFiring member s.frame ι sel seen₀).Admits X s →
-        Gated P ((objFiring member s.frame ι sel seen₀).result X s)
-          ((storedFiring (P.data r member) w.frame ι (lift k sel) (liftSeen seen₀)).result X w)) := by
-  have hr := P.data r member
+    (freshS : (objFiring site s.frame ι sel seen₀).Fresh X s) :
+    ((storedFiring (P.data r (P.listed site)) w.frame ι (lift k sel) (liftSeen seen₀)).Admits X w ↔
+      (objFiring site s.frame ι sel seen₀).Admits X s) ∧
+      ((objFiring site s.frame ι sel seen₀).Admits X s →
+        Gated P ((objFiring site s.frame ι sel seen₀).result X s)
+          ((storedFiring (P.data r (P.listed site)) w.frame ι (lift k sel) (liftSeen seen₀)).result X w)) := by
+  have hr := P.data r (P.listed site)
   have frag := hr.1
-  have addressed := P.addressed r member
-  have freshW := fresh_to_codes gated frag member freshS hr (lift k sel) (liftSeen seen₀)
-  obtain ⟨C, trivial, members⟩ := knowledge_gated gated frag coded member hr sel (liftSeen seen₀) seen₀
+  have addressed := P.addressed r (P.listed site)
+  have freshW := fresh_to_codes gated frag site freshS hr (lift k sel) (liftSeen seen₀)
+  obtain ⟨C, trivial, members⟩ := knowledge_gated gated frag coded site hr sel (liftSeen seen₀) seen₀
   have modelsIff := models_of_members trivial members
-  have holdsIff := holds_gated gated addressed member hr (k := k) (ι := ι) sel seen₀
+  have holdsIff := holds_gated gated addressed site hr (k := k) (ι := ι) sel seen₀
   have liftedLength : (liftSeen seen₀ : List (Finset (O ⊕ Fin P.rules.length))).length = seen₀.length :=
     List.length_map _
   refine ⟨⟨fun admitted => ?_, fun admitted => ?_⟩, fun admitted => ?_⟩
@@ -566,7 +574,7 @@ theorem gated_pair {s : State Tm O} {w : State Tm (O ⊕ Fin P.rules.length)} (g
     have madeNodup' : sel.made.Nodup := madeNodup
     have produceLength' : r.body.produce.length = sel.made.length := produceLength
     have rows : ∀ o, Firing.row X w (storedFiring hr w.frame ι (lift k sel) (liftSeen seen₀)) (.inl o) =
-        Firing.row X s (objFiring member s.frame ι sel seen₀) o := by
+        Firing.row X s (objFiring site s.frame ι sel seen₀) o := by
       intro o
       show subst var (w.label (.inl o)) = subst var (s.label o)
       rw [gated.data]
@@ -586,7 +594,7 @@ theorem gated_pair {s : State Tm O} {w : State Tm (O ⊕ Fin P.rules.length)} (g
       by_cases made : o ∈ sel.made
       · obtain ⟨j, inside, rfl⟩ := List.mem_iff_getElem.mp made
         have insideP : j < r.body.produce.length := produceLength' ▸ inside
-        have zipped := Firing.relabel_zip (Firing.row X s (objFiring member s.frame ι sel seen₀))
+        have zipped := Firing.relabel_zip (Firing.row X s (objFiring site s.frame ι sel seen₀))
           sel.made (r.body.produce.map (subst ι)) madeNodup' (by simpa using produceLength'.symm)
           (sel.made[j], subst ι (r.body.produce[j]'insideP)) (by
             have below : j < (sel.made.zip (r.body.produce.map (subst ι))).length := by
@@ -615,10 +623,10 @@ theorem gated_forward {s : State Tm O} {w : State Tm (O ⊕ Fin P.rules.length)}
     (f : Firing O Ext P.program s.frame) (admitted : f.Admits X s) :
     ∃ g : Firing (O ⊕ Fin P.rules.length) Ext (Stored DataFragment) w.frame, g.Admits X w ∧
       Gated P (f.result X s) (g.result X w) := by
-  obtain ⟨r, member, ext, ι, sel, seen⟩ := f
-  obtain ⟨k, coded⟩ := List.mem_iff_get.mp member
-  have admitted' : (objFiring member s.frame ι sel seen).Admits X s := admitted
-  have pair := gated_pair gated member coded sel seen admitted'.1.1
+  obtain ⟨r, site, ext, ι, sel, seen⟩ := f
+  obtain ⟨k, coded⟩ := List.mem_iff_get.mp (P.listed site)
+  have admitted' : (objFiring site s.frame ι sel seen).Admits X s := admitted
+  have pair := gated_pair gated site coded sel seen admitted'.1.1
   exact ⟨_, pair.1.mpr admitted', pair.2 admitted'⟩
 
 omit [DecidableEq O] in
@@ -674,8 +682,8 @@ theorem gated_backward {s : State Tm O} {w : State Tm (O ⊕ Fin P.rules.length)
   rw [gated.codes, subst_ruleCode (P.data _ (List.get_mem _ _)).1,
     nf_ruleCode (P.data _ (List.get_mem _ _)).1] at codeRead
   have coded : P.rules.get k = r' := (ruleCode_injective codeRead).symm
-  have member : r' ∈ P.program := coded ▸ List.get_mem _ _
-  have addressed := P.addressed r' member
+  have listed : r' ∈ P.rules := coded ▸ List.get_mem _ _
+  have addressed := P.addressed r' listed
   -- takes and reads are data rows, made identities are fresh hence data identities
   have dataRow : ∀ {p : Expr} {x : O ⊕ Fin P.rules.length}, (∃ t, p = obj t) →
       nf (subst τ₀ (subst ι p)) = nf (subst τ₀ (w.label x)) → ∃ o, x = .inl o := by
@@ -723,8 +731,9 @@ theorem gated_backward {s : State Tm O} {w : State Tm (O ⊕ Fin P.rules.length)
       rw [row_eq] at claimed
       exact claimed
   subst selEq seenEq coded
-  have freshS := fresh_from_codes gated hr' freshW member ⟨taken, read, made⟩ seen₀
-  have pair := gated_pair gated member rfl ⟨taken, read, made⟩ seen₀ freshS
+  obtain ⟨site⟩ := Program.exists_occurrence_ofList listed
+  have freshS := fresh_from_codes gated hr' freshW site ⟨taken, read, made⟩ seen₀
+  have pair := gated_pair gated site rfl ⟨taken, read, made⟩ seen₀ freshS
   exact ⟨_, pair.1.mp admitted, pair.2 (pair.1.mp admitted)⟩
 
 end Steps
@@ -829,7 +838,7 @@ theorem dataStart_rows : ∀ o ∈ dataStart.present, ∃ t, dataStart.label o =
 
 /-- `first` as a rule of the fixed program. -/
 def demoFirst : Firing ℕ Ext demoProgram.program dataStart.frame :=
-  ⟨first, by simp [FixedProgram.program, demoProgram], PUnit.unit, shift 10, ⟨[0], [1], [4]⟩, []⟩
+  ⟨first, ⟨none, rfl⟩, PUnit.unit, shift 10, ⟨[0], [1], [4]⟩, []⟩
 
 theorem demoFirst_information :
     demoFirst.information X dataStart =
@@ -861,7 +870,7 @@ theorem dataMiddle_present : dataMiddle.present = {1, 4} := by decide
 
 /-- `second` as a rule of the fixed program, on the row `first` made. -/
 def demoSecond : Firing ℕ Ext demoProgram.program dataMiddle.frame :=
-  ⟨second, by simp [FixedProgram.program, demoProgram], PUnit.unit, shift 20, ⟨[4], [], [5]⟩, []⟩
+  ⟨second, ⟨some none, rfl⟩, PUnit.unit, shift 20, ⟨[4], [], [5]⟩, []⟩
 
 theorem demoSecond_information :
     demoSecond.information X dataMiddle =
@@ -937,7 +946,7 @@ def tallyProgram : FixedProgram where
 
 /-- `tally` at the store of data rows, claiming the key row `1`. -/
 def tallyFiring (claimed : Finset ℕ) : Firing ℕ Ext tallyProgram.program dataStart.frame :=
-  ⟨tally, by simp [FixedProgram.program, tallyProgram], PUnit.unit, shift 10, ⟨[0], [], [4]⟩, [claimed]⟩
+  ⟨tally, ⟨none, rfl⟩, PUnit.unit, shift 10, ⟨[0], [], [4]⟩, [claimed]⟩
 
 theorem tallyFiring_information (claimed : Finset ℕ) :
     (tallyFiring claimed).information X dataStart = [(obj (tok (var 10)), obj (tok (var 0)))] := rfl
@@ -1003,16 +1012,19 @@ end Demo
 
 /-! ## Composition -/
 
-/-- **The stored-rule program of a union is the union of the stored-rule programs.** -/
-theorem stored_union (F G : Set (Rule Tm)) : Stored (F ∪ G) = Stored F ∪ Stored G := by
+/-- **The rules of the stored-rule program of a union are the rules of the two stored-rule programs.**
+A rule of both fragments has one site in the program of the union and one in each program. -/
+theorem stored_union (F G : Set (Rule Tm)) :
+    (Stored (F ∪ G)).support = (Stored F).support ∪ (Stored G).support := by
   ext q
+  simp only [Set.mem_union, Program.mem_support]
   constructor
-  · rintro ⟨r, member | member, rfl⟩
-    · exact Or.inl ⟨r, member, rfl⟩
-    · exact Or.inr ⟨r, member, rfl⟩
-  · rintro (⟨r, member, rfl⟩ | ⟨r, member, rfl⟩)
-    · exact ⟨r, Or.inl member, rfl⟩
-    · exact ⟨r, Or.inr member, rfl⟩
+  · rintro ⟨⟨r, member | member⟩, rfl⟩
+    · exact Or.inl ⟨⟨r, member⟩, rfl⟩
+    · exact Or.inr ⟨⟨r, member⟩, rfl⟩
+  · rintro (⟨⟨r, member⟩, rfl⟩ | ⟨⟨r, member⟩, rfl⟩)
+    · exact ⟨⟨r, Or.inl member⟩, rfl⟩
+    · exact ⟨⟨r, Or.inr member⟩, rfl⟩
 
 /-- **A union of fragments closed under what they make is closed.** -/
 theorem closedFragment_union {F G : Set (Rule Tm)} (closedF : ClosedFragment F)
@@ -1073,7 +1085,7 @@ and nothing to read. -/
 theorem readAny_idle_without_codes (f : Firing ℕ Ext ({readAny} : Program Tm) emptyStore.frame) :
     ¬ f.Admits X emptyStore := by
   rintro ⟨⟨-, -, -, -, readLength, -, -⟩, enabled, -, -⟩
-  have isReadAny : f.rule = readAny := f.member
+  have isReadAny : f.rule = readAny := f.singleton_rule
   have lengths : 1 = f.selection.read.length := by
     have := readLength
     rw [isReadAny] at this
@@ -1098,7 +1110,7 @@ theorem absentAny_not_addressed : ¬ DataAddressed absentAny := by
 
 /-- `absentAny` as the fixed program `{absentAny}`, at the empty store. -/
 def absentAnyFiring : Firing ℕ Ext ({absentAny} : Program Tm) emptyStore.frame :=
-  ⟨absentAny, Set.mem_singleton _, PUnit.unit, shift 10, ⟨[], [], [0]⟩, []⟩
+  ⟨absentAny, ⟨PUnit.unit, rfl⟩, PUnit.unit, shift 10, ⟨[], [], [0]⟩, []⟩
 
 /-- **The fixed program `{absentAny}` fires at the empty store.** -/
 theorem absentAny_fires : absentAnyFiring.Admits X emptyStore := by

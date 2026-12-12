@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Functionality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Functionality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
 
 /-!
 # Dependent typed substitution congruence
@@ -10,6 +12,8 @@ that comparison supplies the retyping required by symmetry and transitivity.
 Both orders of composition and extension by a supplied newest component
 retain those dependent annotations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadReactions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadReactions
 
 /-!
 # Reading a move back as a step
@@ -14,6 +16,9 @@ factoring depth-DAG acyclicity (`not_reaches_of_deeper`), padding equivalence (`
 and restriction-extrusion assembly (`moved_amb_restricts_equiv`, `restricts_body_head_equiv`) uniformly across
 `enter_local` and `exit_local`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

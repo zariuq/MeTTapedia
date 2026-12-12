@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InteractionFormation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InteractionFormation
 
 /-!
 # Completed publication preserves its result under output rotation
@@ -8,6 +10,9 @@ the first output to the end, with its actual made occurrence, preserves the
 equations, physical commit, rights and complete result. This theorem says
 nothing about an implementation's partially executed output prefixes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

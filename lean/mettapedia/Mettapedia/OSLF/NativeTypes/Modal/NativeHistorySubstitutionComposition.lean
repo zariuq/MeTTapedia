@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeHistorySubstitutionIdentity
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeHistorySubstitutionIdentity
 
 /-!
 # Composition of contextual actions on complete operational histories
@@ -7,6 +9,9 @@ The laws retain every nested receipt rather than compare only endpoint
 sets. Original child context evidence determines the local binder prefix;
 the original directed firing justifies each recursive history comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionCopyEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionSelect
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionCopyEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionSelect
 
 /-!
 # Preparing a changed node from its original record
@@ -9,6 +11,9 @@ the term base and staged ordinals, selects the original record
 again, and reads its symbol and arity. The pending root, source
 cursor, variable and replacement never need to spill.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

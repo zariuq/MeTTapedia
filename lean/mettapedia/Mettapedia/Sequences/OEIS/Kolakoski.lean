@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.Sequences.OEIS.Basic
-import Mettapedia.Coalgebra.GrowingPrefixTower
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Sequences.OEIS.Basic
+public import Mettapedia.Coalgebra.GrowingPrefixTower
 
 /-!
 # The Kolakoski sequence
@@ -10,6 +12,8 @@ generator realizes every prefix; retained cursors justify the packed program.
 Discussed by Rufus Oldenburger (1939), named after William George Kolakoski;
 OEIS A000002 was contributed by N. J. A. Sloane.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.Kolakoski
 

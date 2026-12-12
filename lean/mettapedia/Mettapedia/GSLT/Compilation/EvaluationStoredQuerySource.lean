@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryCommit
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryCommit
 
 /-! # The source occurrence word and the indexed Transform clause -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

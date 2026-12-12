@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingChecking
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingChecking
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
 
 /-!
 # Checking as firings with metavariables at dependent frames
@@ -43,6 +45,8 @@ the frame itself, hence at every later solution (`switch_complete`, `app_complet
 never refuses a goal the frame already types. Completeness at an arbitrary later solution is not
 claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

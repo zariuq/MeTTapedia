@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAlignedEquationPublication
-import Mettapedia.Machines.Cursor.StampedSnapshots
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAlignedEquationPublication
+public import Mettapedia.Machines.Cursor.ProjectedStampedIndex
 
 /-! # HE equation work selected from a retained occurrence sequence
 A historical slot, its rank among all visible atoms, and its ordinal among
 emitted alternatives are separate coordinates. The checked HE frontier
 selects and freshens once. Retries can read an owned offer or resolve its
 slot in the original retained view. No new query takes place at retry. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEStampedEquationOrigins
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -14,57 +19,23 @@ open Spec.Eval Spec.Eval.Steps HEAddressedEquationBranch
 open Mettapedia.Machines.Cursor
 
 abbrev Entries := List (Nat × Atom)
-def entries (s : StampedSnapshots.Store Atom) (r : StampedSnapshots.Reader) : Entries := (StampedSnapshots.snapshot s r).filterMap id
+def entries (s : StampedSnapshots.Store Atom) (r : StampedSnapshots.Reader) : Entries :=
+  (StampedSnapshots.snapshot s r).filterMap id
 def space (es : Entries) : Space := .ofList (es.map Prod.snd)
 
-private theorem time_id (s : StampedSnapshots.Store Atom) {t i k v} (read : StampedSnapshots.atTime s t i = some (k,v)) : i=k := by
-  unfold StampedSnapshots.atTime at read
-  cases h : s.row i with
-  | none => simp [h] at read
-  | some row => by_cases live : StampedSnapshots.visible t row <;> simp [h,live] at read
-                exact read.1
-
 theorem mem_entries (s : StampedSnapshots.Store Atom) (r : StampedSnapshots.Reader) (k : Nat) (v : Atom) :
-    (k,v) ∈ entries s r ↔ k < r.ceiling ∧ StampedSnapshots.atTime s r.time k = some (k,v) := by
-  simp only [entries,StampedSnapshots.snapshot,List.filterMap_map,Function.id_comp,List.mem_filterMap,List.mem_range]
-  constructor
-  · rintro ⟨i,hi,read⟩; obtain rfl := time_id s read; exact ⟨hi,read⟩
-  · rintro ⟨hi,read⟩; exact ⟨k,hi,read⟩
+    (k,v) ∈ entries s r ↔ k < r.ceiling ∧ StampedSnapshots.atTime s r.time k = some (k,v) :=
+  ProjectedStampedIndex.mem_entries s r k v
 
-private theorem slot_ids (s : StampedSnapshots.Store Atom) (t : Nat) (ids : List Nat) :
-    ((ids.filterMap (StampedSnapshots.atTime s t)).map Prod.fst).Sublist ids := by
-  induction ids with
-  | nil => exact .slnil
-  | cons i ids ih =>
-    cases h : StampedSnapshots.atTime s t i with
-    | none => simpa [h] using ih.cons i
-    | some a =>
-      obtain ⟨k,v⟩ := a
-      obtain rfl := time_id s h
-      simpa [h] using ih.cons_cons i
+theorem distinct_slots (s : StampedSnapshots.Store Atom) (r : StampedSnapshots.Reader) :
+    ((entries s r).map Prod.fst).Nodup :=
+  ProjectedStampedIndex.distinct_slots s r
 
-theorem distinct_slots (s : StampedSnapshots.Store Atom) (r : StampedSnapshots.Reader) : ((entries s r).map Prod.fst).Nodup := by
-  unfold entries StampedSnapshots.snapshot
-  simpa [List.filterMap_map,Function.comp_def] using (slot_ids s r.time (List.range r.ceiling)).nodup List.nodup_range
-
-/-- This storage law only uses the retained coordinates. It does not grant
-a right to dereference a native handle after its owner's pin is released. -/
-private theorem one_event (m : StampedSnapshots.Machine Atom) (e : StampedSnapshots.Event Atom) {r : StampedSnapshots.Reader} (valid : StampedSnapshots.Admissible m.store r) :
-    StampedSnapshots.Admissible (StampedSnapshots.apply m e).1.store r ∧ entries (StampedSnapshots.apply m e).1.store r = entries m.store r := by
-  cases e with
-  | add v => exact ⟨StampedSnapshots.admissible_add _ _ _ valid,congrArg (List.filterMap id) (StampedSnapshots.snapshot_add _ _ _ valid)⟩
-  | remove i => exact ⟨StampedSnapshots.admissible_remove _ _ _ valid,congrArg (List.filterMap id) (StampedSnapshots.snapshot_remove _ _ _ valid)⟩
-  | openReader | close | clone => exact ⟨valid,rfl⟩
-  | read i => cases h : m.readers i <;> simpa [StampedSnapshots.apply,h,StampedSnapshots.setReader] using And.intro valid (rfl : entries m.store r = _)
-
-theorem historical (m : StampedSnapshots.Machine Atom) (events : List (StampedSnapshots.Event Atom)) {r : StampedSnapshots.Reader} (valid : StampedSnapshots.Admissible m.store r) :
-    StampedSnapshots.Admissible (StampedSnapshots.run m events).1.store r ∧ entries (StampedSnapshots.run m events).1.store r = entries m.store r := by
-  induction events generalizing m with
-  | nil => exact ⟨valid,rfl⟩
-  | cons e events ih =>
-    obtain ⟨v,h⟩ := one_event m e valid
-    obtain ⟨v',eq⟩ := ih (StampedSnapshots.apply m e).1 v
-    exact ⟨v',eq.trans h⟩
+theorem historical (m : StampedSnapshots.Machine Atom) (events : List (StampedSnapshots.Event Atom))
+    {r : StampedSnapshots.Reader} (valid : StampedSnapshots.Admissible m.store r) :
+    StampedSnapshots.Admissible (StampedSnapshots.run m events).1.store r ∧
+      entries (StampedSnapshots.run m events).1.store r = entries m.store r :=
+  ProjectedStampedIndex.historical m events valid
 
 structure Offer where
   slot : Nat

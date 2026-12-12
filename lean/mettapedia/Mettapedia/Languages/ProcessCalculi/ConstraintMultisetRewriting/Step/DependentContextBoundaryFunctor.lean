@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextWitnessBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextWitnessBoundary
 
 /-!
 # Context placement preserves the complete boundary interpretation
@@ -9,6 +11,8 @@ uses the actual equalities of complete placed endpoints. The resulting map
 equality is heterogeneous only because those endpoints are not definitionally
 identical; it does not weaken the comparison to mere existence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -54,7 +58,7 @@ theorem generators_boundary (extra : Finset O) (start : State rules O) :
       ((sourceBoundaryGenerators (levels := levels) extra start).map witness) := by
     apply iso_hext (placeRun_last extra first.val first.property)
       (placeRun_last extra second.val second.property)
-    cases witness with
+    cases witness using Sum.casesOn with
     | inl similar =>
         change frameMap (RunStateGroupoid.endpointMap levels O
           (generator (helperTransport levels O) (.inl (placeSimilarity extra similar first.property second.property)))) =

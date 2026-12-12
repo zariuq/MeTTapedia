@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
 
 /-!
 # Independent replay of emitted cost-rho receipts
@@ -9,6 +11,9 @@ record and claimed residual are reproduced by an actual `CostPath`; the
 checker does not trust an external successor state or reconstruct provenance
 from equal syntax.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

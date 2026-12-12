@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAmalgamation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSourceState
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAmalgamation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSourceState
 
 /-!
 # Comparing source worlds through returned names and conditional observations
@@ -13,6 +15,8 @@ The exposed family is an explicit parameter of the comparison. Arbitrary
 inspection of private declaration tables is outside this observation
 profile; object terms, quoted data and named spaces remain available.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

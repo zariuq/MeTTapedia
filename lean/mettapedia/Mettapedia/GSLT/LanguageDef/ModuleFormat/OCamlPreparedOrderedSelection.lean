@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedClauseFailure
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSelectionPaths
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedClauseFailure
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSelectionPaths
 
 /-! Ordered selection reaches exactly the source's first successful
 clause, once the source-authorized failure answers for preceding clauses
 are available. This composes actual prepared cursor/query/pattern steps;
 it does not replace service installation or whole-controller iteration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

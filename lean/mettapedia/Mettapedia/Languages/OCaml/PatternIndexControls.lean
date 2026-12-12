@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.PatternEquality
+module
+
+public import Mettapedia.Languages.OCaml.PatternEquality
 
 /-! Pattern-pool lookup retains the first exact occurrence and refuses
 missing patterns. Duplicate pool entries do not change the selected index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

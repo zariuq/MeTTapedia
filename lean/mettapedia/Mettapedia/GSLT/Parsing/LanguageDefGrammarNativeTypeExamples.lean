@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Parsing.LanguageDefGrammarNativeType
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefGrammarNativeType
+public meta import Mettapedia.GSLT.Parsing.LanguageDefGrammarNativeType
+public import Mathlib.Tactic
 
 /-!
 # Positive and negative controls for grammar-derived interpretation
@@ -9,6 +12,9 @@ They are not a substitute for constructing the complete TPTP interpretation.
 In particular, the final negative control distinguishes operational native
 typing from the separate obligation to choose a faithful interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

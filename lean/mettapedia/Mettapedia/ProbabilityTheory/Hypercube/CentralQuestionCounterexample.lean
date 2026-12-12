@@ -1,5 +1,9 @@
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import KnuthSkilling.Additive.Counterexamples.SemidirectNoSeparation
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import KnuthSkilling.Additive.Counterexamples.SemidirectNoSeparation
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 

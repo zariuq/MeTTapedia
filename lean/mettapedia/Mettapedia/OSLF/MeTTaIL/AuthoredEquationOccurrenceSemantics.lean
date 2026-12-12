@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSearch
-import Mettapedia.OSLF.Framework.ResumableEquationCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSearch
+public import Mettapedia.OSLF.Framework.ResumableEquationCoverage
 
 /-!
 # Authored occurrence search and its independent typed instance judgments
@@ -13,6 +15,9 @@ Supported finite queries earn root-instance completeness. Full equation-class
 coverage additionally needs reversibility of the admitted typed instances;
 an arbitrary binding declaration is not assumed to have that property.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

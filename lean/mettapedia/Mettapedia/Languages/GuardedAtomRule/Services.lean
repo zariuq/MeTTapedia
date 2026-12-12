@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel
 
 /-!
 # Source services for the guarded atom-rule calculus
@@ -10,6 +12,9 @@ do not depend on a Prime candidate or a target Data representation, and they do
 not define upstream HE or PeTTa evaluation. The existing source reader remains
 a separately stated text boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.Languages.MeTTa
@@ -127,7 +132,7 @@ theorem lower_sound {atom : Atom} {request : Request} (computed : lower? atom = 
 @[simp] theorem lower_exact (atom : Atom) (request : Request) :
     lower? atom = some request ↔ Lowering atom request := ⟨lower_sound, lower_complete⟩
 
-private def readBindingOutput (rows : List (List Pattern)) : Option Subst :=
+def readBindingOutput (rows : List (List Pattern)) : Option Subst :=
   match rows with
   | [[_, _, _, output]] => do
       let atom ← GroundData.decode output

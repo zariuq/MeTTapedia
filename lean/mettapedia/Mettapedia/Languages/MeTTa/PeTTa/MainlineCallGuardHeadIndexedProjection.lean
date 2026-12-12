@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPlan
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPlan
 
 /-!
 # Head-indexed projection for PeTTa call-guard compilation
@@ -9,6 +11,9 @@ runtime may instead use a head index, provided that the index retains the
 resolved declarations in authored order.  This module proves that the latter
 projection is semantically silent for compilation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHeadIndexedProjection
 
@@ -41,11 +46,11 @@ theorem compileRelevantGuards_declarationsForHead
           simp [declarationsForHead, sameHead]]
         simp only [compileRelevantGuards]
         by_cases relevant : Relevant declaration head arity
-        · simp only [if_pos relevant]
+        · simp only [ite_eq_left relevant]
           cases compiled : compileGuard declaration with
           | none => rfl
           | some plan => rw [inductionHypothesis]
-        · simp only [if_neg relevant]
+        · simp only [ite_eq_right relevant]
           exact inductionHypothesis
       · have notRelevant : ¬ Relevant declaration head arity := by
           intro relevant
@@ -53,7 +58,7 @@ theorem compileRelevantGuards_declarationsForHead
         rw [show declarationsForHead head (declaration :: declarations) =
             declarationsForHead head declarations by
           simp [declarationsForHead, sameHead]]
-        simp only [compileRelevantGuards, if_neg notRelevant]
+        simp only [compileRelevantGuards, ite_eq_right notRelevant]
         exact inductionHypothesis
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHeadIndexedProjection

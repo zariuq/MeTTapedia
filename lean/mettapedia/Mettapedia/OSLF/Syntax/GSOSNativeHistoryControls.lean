@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.GSOSNativeHistory
-import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeControls
+module
+
+public import Mettapedia.OSLF.Syntax.GSOSNativeHistory
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeControls
 
 /-!
 # Event histories retain more than an action-tree readout
@@ -10,6 +12,9 @@ therefore cannot select between their receipts. A positive path with an
 empty origin carrier has no such receipt, although the underlying
 operational transition is enabled.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

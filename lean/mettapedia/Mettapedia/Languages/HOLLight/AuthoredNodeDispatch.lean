@@ -1,6 +1,36 @@
-import Mettapedia.Languages.HOLLight.NodeChildrenExecution
-import Mettapedia.Languages.HOLLight.RuleNodeAdmission
-import Mettapedia.Computability.CommonArenaDispatch
+module
+
+public import Mettapedia.Languages.HOLLight.NodeChildrenExecution
+public import Mettapedia.Languages.HOLLight.RuleNodeAdmission
+public import Mettapedia.Computability.CommonArenaDispatch
+
+public meta import Mettapedia.Languages.HOLLight.NodeChildrenExecution
+import all Mettapedia.Languages.HOLLight.NodeChildrenExecution
+public meta import Mettapedia.Languages.HOLLight.RuleNodeAdmission
+import all Mettapedia.Languages.HOLLight.RuleNodeAdmission
+public meta import Mettapedia.Computability.CommonArenaDispatch
+import all Mettapedia.Computability.CommonArenaDispatch
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Executed authored-row dispatch on a complete original node packet
@@ -128,7 +158,8 @@ noncomputable def selectedOutputs (definition : CalculusLanguageDef) (ruleInstan
   have ran := StackMachineComposition.outputs (Indexed.machine instanceSelector)
     (CertificateRuleAdmission.machine definition) (Equiv.refl Alphabet)
     (inputWire ruleInstance goal children) (RuleInstantiationExecution.inputWire ruleInstance)
-    (CertificateRuleAdmission.output definition ruleInstance) _ _ selected (by
+    (CertificateRuleAdmission.output definition ruleInstance) _
+    (12 * (RuleInstantiationExecution.inputWire ruleInstance).length + 15) selected (by
       change TM2OutputsInTime (CertificateRuleAdmission.machine definition)
         ((RuleInstantiationExecution.inputWire ruleInstance).map id) _ _
       simpa only [List.map_id, RuleInstantiationExecution.inputWire] using
@@ -185,7 +216,7 @@ abbrev PairCell := OriginalChildJobs.PairCell
 
 theorem input_exact (ruleInstance : RuleInstance) (goal : Pattern) (children : List RawOpenProof) :
     Selection.inputWire ruleInstance goal children =
-      NodeChildrenExecution.inputWire ruleInstance goal children := rfl
+      NodeChildrenExecution.inputWire ruleInstance goal children := by rfl
 
 theorem familyCellTypes (definition : CalculusLanguageDef) (index : Row definition) (key : (Base definition).K) :
     (NodeChildrenExecution.machine definition (premiseArity definition index)).Γ key =
@@ -277,7 +308,10 @@ noncomputable def outputs (definition : ValidatedCalculusLanguageDef)
   have joined := StackMachineComposition.outputs (Selection.machine definition.1) (dispatcher definition.1)
     (Equiv.refl (Option Alphabet ⊕ Option (Row definition.1)))
     (Selection.inputWire ruleInstance goal children) (Selection.output definition.1 ruleInstance goal children)
-    (resultWire definition ruleInstance goal children) _ _ (Selection.outputs definition.1 ruleInstance goal children) (by
+    (resultWire definition ruleInstance goal children) _
+    (2 * (Selection.inputWire ruleInstance goal children).length +
+      NodeChildrenExecution.clock definition ruleInstance goal children + 4)
+    (Selection.outputs definition.1 ruleInstance goal children) (by
       change TM2OutputsInTime (dispatcher definition.1) ((Selection.output definition.1 ruleInstance goal children).map id) _ _
       simpa only [List.map_id] using dispatchedOutputs definition firstOrder ruleInstance goal children)
   apply WordEqualityMachine.within joined
@@ -464,3 +498,5 @@ theorem escaping_argument_refused : OriginalChildJobs.readOutput
 end Controls
 
 end Mettapedia.Languages.HOLLight.AuthoredNodeDispatch
+
+end

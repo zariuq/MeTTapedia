@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.RowTableView
-import Mettapedia.Machines.TIsa.X86BoundedStoreSites
-import Mettapedia.Machines.TIsa.X86MemoryFailure
+module
+
+public import Mettapedia.Machines.TIsa.RowTableView
+public import Mettapedia.Machines.TIsa.X86BoundedStoreSites
+public import Mettapedia.Machines.TIsa.X86MemoryFailure
+
+@[expose] public section
 
 /-!
 # Actual native stores under the published-row observer
@@ -340,3 +344,5 @@ theorem source_failure_hidden (other : OtherOpcodeHandlers) (extra : OtherTwoByt
 #print axioms source_failure_hidden
 #print axioms zeroTail_before_frame
 end Mettapedia.Machines.TIsa.X86RowTableStore
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.SourceStorage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.SourceStorage
 
 /-!
 # Publishing a result root before closing the reader
@@ -9,6 +11,8 @@ permission is a separate lease obligation. A runtime must publish the new
 strong root before releasing the cursor's root; a pointer description alone
 does not perform that transition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

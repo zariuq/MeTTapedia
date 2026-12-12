@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRegistryReindex
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRegistryReindex
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
 
 /-!
 # Reusing an unused bound callback position
@@ -11,6 +13,9 @@ same endpoint placed at the occurrence's callback position. All names remain
 under their original private telescope; no ambient name is identified with
 the freshly allocated name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

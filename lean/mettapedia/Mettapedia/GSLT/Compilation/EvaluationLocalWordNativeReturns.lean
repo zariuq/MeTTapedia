@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeSelection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeSelection
 
 /-! # Realization of budgeted refocusing runs on the complete native store
 
@@ -7,6 +9,9 @@ source obligation for its resumption. A finite observation can finish in
 a child, at any root request or at the outer return. The simulation also
 covers finite prefixes of computations that never return.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.NativeControl
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

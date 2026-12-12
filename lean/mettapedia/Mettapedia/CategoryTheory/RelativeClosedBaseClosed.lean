@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedBasePreservation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedReadout
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBasePreservation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedReadout
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
 
 /-!
 # Canonical closed base comparison from the local inverse diagrams
@@ -10,6 +12,8 @@ generic theorem retains independent base object and hom universes. At a
 common hom universe it identifies the constructed arrow with Mathlib's actual
 `expComparison`, earning `MonoidalClosedFunctor` for the base inclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

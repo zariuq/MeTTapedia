@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
-import Mathlib.Data.Set.Finite.List
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
+public import Mathlib.Data.Set.Finite.List
 
 /-!
 # Hennessy–Milner adequacy on the real first-order step
@@ -40,6 +42,8 @@ a store are covered, up to renaming, by finitely many representatives (`reps`, `
   route to finitary adequacy is unavailable there; the infinitary logic of
   `InfinitaryAdequacy` covers it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

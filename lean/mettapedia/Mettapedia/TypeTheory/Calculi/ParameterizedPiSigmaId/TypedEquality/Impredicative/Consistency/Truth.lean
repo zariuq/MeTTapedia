@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Data
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Data
 
 /-!
 # The meaning of codes
@@ -30,6 +32,8 @@ by a morphism.
 
 Under the reading by truth values, a code means a Lean proposition: its truth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

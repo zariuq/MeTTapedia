@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootConstruction
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootConstruction
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
 
 /-! Ordinary constructor/vector instances recover typed captures from the
 authored schema and sorted source. The constructed match drops unrelated
 bindings rather than requiring the caller's entire substitution to be typed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,76 +1,80 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContexts
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaActivation
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaBindingContexts
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContinuationContexts
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEPriorityControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaTransformDemand
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaDynamicContexts
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaLambdaControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaScopeControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaRuntimeMatchControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaScopePreservationControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaReadoutControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStagingControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstructorControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstructorFaultControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingContexts
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanFormationControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstraintPresentationControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstraintReadoutControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingBindingControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingScopeControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingRegionControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCollectionReadoutControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanListHeadControls
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorContinuations
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorFaults
-import Mettapedia.Languages.MeTTa.PeTTa.LambdaStagingDepth
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingFrontierScopes
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingContinuationScopes
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrimitiveScopes
-import Mettapedia.Languages.MeTTa.PeTTa.DynamicCallControls
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixes
-import Mettapedia.Languages.MeTTa.PeTTa.DynamicRecovery
-import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.ContextualExpansion
-import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.BudgetCycle
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallCache
-import Mettapedia.Languages.MeTTa.ContextualTransform.AdaptiveCallCache
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEChainContexts
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEStatefulContexts
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEReturnAndSpaces
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEInertBindings
-import Mettapedia.Languages.MeTTa.ContextualTransform.StoreOperations
-import Mettapedia.Languages.MeTTa.ContextualTransform.StoreSelectionPolicies
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaQueryInterpretation
-import Mettapedia.Languages.MeTTa.ContextualTransform.AdaptiveStorePrograms
-import Mettapedia.Languages.MeTTa.ContextualTransform.ConcreteStorePrograms
-import Mettapedia.Languages.MeTTa.ContextualTransform.StoreProgramPrefixes
-import Mettapedia.Languages.MeTTa.ContextualTransform.CountedStoreInterpretation
-import Mettapedia.Languages.MeTTa.ContextualTransform.ImmediateRemoval
-import Mettapedia.Languages.MeTTa.ContextualTransform.HybridImmediateRemoval
-import Mettapedia.Machines.ImmediateStoreCost
-import Mettapedia.Machines.SymbolHeadMemo
-import Mettapedia.Machines.SymbolHeadService
-import Mettapedia.Machines.EffectfulRowSelection
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaSelectionCursor
-import Mettapedia.Languages.MeTTa.ContextualTransform.RetainedStorePrograms
-import Mettapedia.Machines.PreparedReceiptOwnership
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStoreStability
-import Mettapedia.Languages.MeTTa.ContextualTransform.TransformHeadRecognition
-import Mettapedia.Languages.MeTTa.ContextualTransform.SpecializedPublicationWork
-import Mettapedia.Machines.ImmediateStorePrefixes
-import Mettapedia.Machines.PreparedStoreProtocolControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PublicationProtocol
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ImmediatePublication
-import Mettapedia.Machines.OperatorChoice.EncodedQueryBounds
-import Mettapedia.Machines.OperatorChoice.WorldProfiles
-import Lean.Util.CollectAxioms
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContexts
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaActivation
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaBindingContexts
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContinuationContexts
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEPriorityControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaTransformDemand
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaDynamicContexts
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaLambdaControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaScopeControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaRuntimeMatchControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaScopePreservationControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaReadoutControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStagingControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstructorControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstructorFaultControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingContexts
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanFormationControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstraintPresentationControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstraintReadoutControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingBindingControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingScopeControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStreamingRegionControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCollectionReadoutControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanListHeadControls
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorContinuations
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorFaults
+public import Mettapedia.Languages.MeTTa.PeTTa.LambdaStagingDepth
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingFrontierScopes
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingContinuationScopes
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrimitiveScopes
+public import Mettapedia.Languages.MeTTa.PeTTa.DynamicCallControls
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixes
+public import Mettapedia.Languages.MeTTa.PeTTa.DynamicRecovery
+public import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.ContextualExpansion
+public import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.BudgetCycle
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallCache
+public import Mettapedia.Languages.MeTTa.ContextualTransform.AdaptiveCallCache
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEChainContexts
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEStatefulContexts
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEReturnAndSpaces
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEInertBindings
+public import Mettapedia.Languages.MeTTa.ContextualTransform.StoreOperations
+public import Mettapedia.Languages.MeTTa.ContextualTransform.StoreSelectionPolicies
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaQueryInterpretation
+public import Mettapedia.Languages.MeTTa.ContextualTransform.AdaptiveStorePrograms
+public import Mettapedia.Languages.MeTTa.ContextualTransform.ConcreteStorePrograms
+public import Mettapedia.Languages.MeTTa.ContextualTransform.StoreProgramPrefixes
+public import Mettapedia.Languages.MeTTa.ContextualTransform.CountedStoreInterpretation
+public import Mettapedia.Languages.MeTTa.ContextualTransform.ImmediateRemoval
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HybridImmediateRemoval
+public import Mettapedia.Machines.ImmediateStoreCost
+public import Mettapedia.Machines.SymbolHeadMemo
+public import Mettapedia.Machines.SymbolHeadService
+public import Mettapedia.Machines.EffectfulRowSelection
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaSelectionCursor
+public import Mettapedia.Languages.MeTTa.ContextualTransform.RetainedStorePrograms
+public import Mettapedia.Machines.PreparedReceiptOwnership
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStoreStability
+public import Mettapedia.Languages.MeTTa.ContextualTransform.TransformHeadRecognition
+public import Mettapedia.Languages.MeTTa.ContextualTransform.SpecializedPublicationWork
+public import Mettapedia.Machines.ImmediateStorePrefixes
+public import Mettapedia.Machines.PreparedStoreProtocolControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PublicationProtocol
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ImmediatePublication
+public import Mettapedia.Machines.OperatorChoice.EncodedQueryBounds
+public import Mettapedia.Machines.OperatorChoice.WorldProfiles
+public import Lean.Util.CollectAxioms
+
+@[expose] public section
 
 /-! Audit the current tranche. The coverage ledger retains the larger goal's open obligations. -/
 
@@ -239,3 +243,5 @@ run_cmd do
   unless theorems > 0 do throwError "No contextual or operator-choice theorems loaded"
   logInfo m!"CONTEXT_AUDIT declarations={declarations} theorems={theorems}"
   logInfo m!"CONTEXT_IMPLEMENTATION_ENTRIES count={implementationEntries}"
+
+end

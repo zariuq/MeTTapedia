@@ -1,7 +1,12 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicsFormulaWMBridge
-import Mettapedia.Ethics.FOETCore
-import Mettapedia.Ethics.GewirthBridge
-import Mettapedia.Ethics.StructuredParadigms
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicsFormulaWMBridge
+public import Mettapedia.Ethics.FOETCore
+public import Mettapedia.Ethics.GewirthBridge
+public import Mettapedia.Ethics.StructuredParadigms
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

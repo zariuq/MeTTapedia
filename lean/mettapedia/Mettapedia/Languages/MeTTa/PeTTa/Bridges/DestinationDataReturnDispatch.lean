@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnState
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDispatch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnState
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDispatch
 
 /-!
 # Owned dispatch around compound return recipes
@@ -9,6 +11,9 @@ They do not execute its template in a host service or replace a selected
 record by its entry record. Constructor debt is absent at non-data heads;
 saved collection callers retain their own original continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

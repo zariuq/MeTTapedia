@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalSourceAudit
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalSourceAudit
 
 /-!
 # Collection replay under a retained contextual caller
@@ -8,6 +10,8 @@ actual snapshot restore can then retain the exact captured frame. A separate
 annotated read condition governs the packed values that the chain passes
 through its caller; erased constraint equivalence alone cannot justify it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

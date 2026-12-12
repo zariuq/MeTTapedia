@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlComparisonFormatter
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticAdequacy
-import Mettapedia.Languages.OCaml.ComparisonPrimitive
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlComparisonFormatter
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticAdequacy
+public import Mettapedia.Languages.OCaml.ComparisonPrimitive
 
 /-! The existing result formatter realizes the source comparison result
 map. Only source refusals map to None; functional comparison remains a fault.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

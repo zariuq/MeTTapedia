@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadWell
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonForm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadWell
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonForm
 
 /-!
 # A step of an ambient process, matched at a presentation
@@ -16,6 +18,9 @@ unused outermost restrictions (`pruneTop`) keeps the process (`pruneTop_facts`) 
 step is matched at a presentation without them too (`presented_pruned`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.Ambient.Steps
@@ -31,7 +36,8 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext isObjectPat
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (Prenex Members ProcEquiv BlockSignature decompose canonP canonR
   rename rename_id sizeList presentationDepth mem_unfoldings restrictionsBind_of_typed canonR_complete restricts_typed
   body_typed bag_body_equivalent bag_perm_equivalent bag_fill bag_block_equivalent restricts_congr
-  restricts_equation restricts_add lift_members isObject_liftBVars isObject_toPattern objects_of_decompose)
+  restricts_equation restricts_add lift_members isObject_liftBVars isObject_toPattern objects_of_decompose
+  relabel_equivalent)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Full (AmbNuRawStep ambientBlock)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Located (locatedCalc locatedBlock locatedRepBlock locatedLanguage)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Encoding (NameContext nameType procType)
@@ -314,16 +320,17 @@ theorem lift_drop {pattern : Pattern} (unused : ¬ FreeIn 0 pattern) :
 
 /-- **An unused restriction is garbage**: the body, its bound variable dropped, is a process equivalent to the
 restriction. -/
-theorem garbage_dropped {bound : List TypeExpr} {pattern : Pattern}
+theorem garbage_dropped {bound : List TypeExpr} {pattern : Pattern} {binder : Option String}
     (typed : HasType ambientCoreCalc free (nameType :: bound) pattern procType) (unused : ¬ FreeIn 0 pattern) :
     HasType ambientCoreCalc free bound (rename (dropIndex 0) pattern) procType ∧
-      ProcEquiv ambientCoreCalc ambientBlock free bound (.apply "ANu" [.lambda none pattern])
+      ProcEquiv ambientCoreCalc ambientBlock free bound (.apply "ANu" [.lambda binder pattern])
         (rename (dropIndex 0) pattern) := by
   have droppedTyped : HasType ambientCoreCalc free bound (rename (dropIndex 0) pattern) procType := by
     simpa using drop_typed (language := ambientCoreCalc) (inner := []) (outer := bound) typed unused
   have garbage := garbage_equivalent (language := ambientCoreCalc) (block := ambientBlock) droppedTyped
   rw [lift_drop unused] at garbage
-  exact ⟨droppedTyped, garbage⟩
+  exact ⟨droppedTyped, .trans _ _ _ (relabel_equivalent (language := ambientCoreCalc) (block := ambientBlock) typed)
+    garbage⟩
 
 /-- **Dropping the unused outermost restrictions keeps a process**: typed, an object, equivalent. -/
 theorem pruneTop_facts (pattern : Pattern) : ∀ {bound : List TypeExpr},
@@ -339,7 +346,7 @@ theorem pruneTop_facts (pattern : Pattern) : ∀ {bound : List TypeExpr},
       rw [pruneTop, ite_eq_left used]
       exact ⟨restrict_typed (language := ambientCoreCalc) (block := ambientBlock) prunedTyped,
         by rw [isObject_restriction]; exact prunedObject,
-        restrict_fill (language := ambientCoreCalc) (block := ambientBlock) prunedEquivalent⟩
+        restrict_fill (language := ambientCoreCalc) (block := ambientBlock) prunedEquivalent binder⟩
   | case2 binder body unused recurse =>
       intro bound typed object
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
@@ -347,9 +354,10 @@ theorem pruneTop_facts (pattern : Pattern) : ∀ {bound : List TypeExpr},
       obtain ⟨prunedTyped, prunedObject, prunedEquivalent⟩ := recurse bodyTyped object
       rw [pruneTop, ite_eq_right unused]
       have notFree : ¬ FreeIn 0 (pruneTop body) := fun free => unused ((mentions_iff _ 0).mpr free)
-      obtain ⟨droppedTyped, dropped⟩ := garbage_dropped prunedTyped notFree
+      obtain ⟨droppedTyped, dropped⟩ := garbage_dropped (binder := binder) prunedTyped notFree
       exact ⟨droppedTyped, by rw [isObjectPattern_rename]; exact prunedObject,
-        .trans _ _ _ (restrict_fill (language := ambientCoreCalc) (block := ambientBlock) prunedEquivalent) dropped⟩
+        .trans _ _ _ (restrict_fill (language := ambientCoreCalc) (block := ambientBlock) prunedEquivalent binder)
+          dropped⟩
   | case3 other notRestriction =>
       intro bound typed object
       rw [pruneTop.eq_def]
@@ -385,7 +393,7 @@ theorem pruneTop_step (pattern : Pattern) : ∀ {bound : List TypeExpr} {target 
       rw [isObject_restriction] at object
       obtain ⟨inner', innerStep', innerEquivalent⟩ := recurse innerStep bodyTyped object
       rw [pruneTop, ite_eq_left used]
-      exact ⟨_, .res none innerStep', restrict_fill (language := ambientCoreCalc) (block := ambientBlock)
+      exact ⟨_, .res binder innerStep', restrict_fill (language := ambientCoreCalc) (block := ambientBlock)
         innerEquivalent⟩
   | case2 binder body unused recurse =>
       intro bound target step typed object
@@ -398,7 +406,7 @@ theorem pruneTop_step (pattern : Pattern) : ∀ {bound : List TypeExpr} {target 
       have innerUnused : ¬ FreeIn 0 inner' := fun free => notFree (AmbNuRawStep.freeIn_source innerStep' free)
       obtain ⟨prunedTyped, prunedObject, -⟩ := pruneTop_facts body bodyTyped object
       obtain ⟨inner'Typed, -⟩ := step_typed innerStep' prunedTyped prunedObject
-      obtain ⟨-, dropped⟩ := garbage_dropped inner'Typed innerUnused
+      obtain ⟨-, dropped⟩ := garbage_dropped (binder := none) inner'Typed innerUnused
       exact ⟨_, AmbNuRawStep.rename_step innerStep' (dropIndex 0),
         .trans _ _ _ (.symm _ _ dropped) (restrict_fill (language := ambientCoreCalc) (block := ambientBlock)
           innerEquivalent)⟩

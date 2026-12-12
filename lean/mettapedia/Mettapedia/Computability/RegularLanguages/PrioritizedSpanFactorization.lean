@@ -1,6 +1,8 @@
-import Mettapedia.Computability.RegularLanguages.PropertyAtoms
-import Mettapedia.Computability.RegularLanguages.Utf8Spans
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Computability.RegularLanguages.PropertyAtoms
+public import Mettapedia.Computability.RegularLanguages.Utf8Spans
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Prioritized, span-aware matching factors through letters, assertions and byte boundaries
@@ -69,6 +71,9 @@ proves agreement on the compared domain only. Nothing here proves a table
 generator, a compiler, a C matcher, its memory behaviour, or agreement with any
 other regex engine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

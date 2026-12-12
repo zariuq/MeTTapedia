@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
+module
+
+public import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 
 /-!
 # Controls for ordered simulations as span relations
@@ -19,6 +21,9 @@ import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
   position, although they are after one target step, and again at
   completion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

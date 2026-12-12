@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualConversion
 
 /-!
 # Constructing typed contextual endpoints
@@ -9,6 +11,9 @@ Product and abstraction constructors similarly derive their target typing.
 Callers supply the ordinary formation and inner-equality data, never a new
 preservation assumption for the completed context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
 
 /-!
 # Predicate readings of formed source types
@@ -8,6 +10,9 @@ carrier. It does not assert that the predicate is a value of a represented
 universe. The distinction permits saturated type-family operators while
 keeping first-class universe interpretation as a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

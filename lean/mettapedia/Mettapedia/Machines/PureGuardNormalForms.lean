@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OrderedGuardPipeline
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.OrderedGuardPipeline
+public import Mathlib.Tactic
 
 /-!
 # Pure guard normal forms and sufficient observer information
@@ -15,6 +17,8 @@ and metadata inertness for its active profile. An empty answer list alone is
 not such a certificate: an effect followed by failure is a counterexample in
 the existing operational semantics. No arbitrary typed declaration is erased.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

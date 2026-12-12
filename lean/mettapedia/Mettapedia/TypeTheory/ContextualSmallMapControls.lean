@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualEnumerationCovers
-import Mettapedia.TypeTheory.ContextualImageFactorizationControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+module
+
+public import Mettapedia.TypeTheory.ContextualEnumerationCovers
+public import Mettapedia.TypeTheory.ContextualImageFactorizationControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
 
 /-!
 # Infinite growing controls for contextual fibre composition and covers
@@ -18,6 +20,9 @@ authored future enumeration supplies that new member at the same original
 receipt bound, and the stronger future-data construction has a covering
 pullback diagram. No generic enumeration selection is used here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

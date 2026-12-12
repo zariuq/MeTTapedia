@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgramIsolation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgramIsolation
 
 /-!
 # The root-test gate through actual source runs
@@ -9,6 +11,9 @@ the redex marker; its bind has an inconsistent store. Finite runs retain all
 generated siblings, including dead alternatives, and any surrounding bag.
 Opening fixes are explicit when an unchanged continuation is requested.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

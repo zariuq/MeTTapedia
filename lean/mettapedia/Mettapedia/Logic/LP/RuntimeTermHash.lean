@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeTerm
-import Mettapedia.Logic.LP.StandardizeApart
+module
+
+public import Mettapedia.Logic.LP.RuntimeTerm
+public import Mettapedia.Logic.LP.StandardizeApart
 
 /-!
 # SWI-compatible hashing of canonical LP runtime graphs
@@ -17,23 +19,26 @@ parent.  Encountering an unbound variable returns `none`; `term_hash/2` can
 therefore succeed without binding its output exactly as SWI does.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.LP
 namespace RuntimeTermHash
 
 open RuntimeTerm
 
-private def murmurSeed : UInt32 := 0x1a3be34a
-private def murmurMultiplier : UInt32 := 0x5bd1e995
-private def cycleConstant : UInt32 := 123456
+def murmurSeed : UInt32 := 0x1a3be34a
+def murmurMultiplier : UInt32 := 0x5bd1e995
+def cycleConstant : UInt32 := 123456
 
-private def littleEndian32 (value : UInt32) : List UInt8 := [
+def littleEndian32 (value : UInt32) : List UInt8 := [
   value.toUInt8,
   (value >>> 8).toUInt8,
   (value >>> 16).toUInt8,
   (value >>> 24).toUInt8
 ]
 
-private def littleEndian64 (value : UInt64) : List UInt8 := [
+def littleEndian64 (value : UInt64) : List UInt8 := [
   value.toUInt8,
   (value >>> 8).toUInt8,
   (value >>> 16).toUInt8,
@@ -44,17 +49,17 @@ private def littleEndian64 (value : UInt64) : List UInt8 := [
   (value >>> 56).toUInt8
 ]
 
-private def word32 (a b c d : UInt8) : UInt32 :=
+def word32 (a b c d : UInt8) : UInt32 :=
   a.toUInt32 ||| (b.toUInt32 <<< 8) ||| (c.toUInt32 <<< 16) |||
     (d.toUInt32 <<< 24)
 
-private def murmurMix (hash key : UInt32) : UInt32 :=
+def murmurMix (hash key : UInt32) : UInt32 :=
   let key := key * murmurMultiplier
   let key := key ^^^ (key >>> 24)
   let key := key * murmurMultiplier
   (hash * murmurMultiplier) ^^^ key
 
-private def murmurBlocks : List UInt8 → UInt32 → UInt32
+def murmurBlocks : List UInt8 → UInt32 → UInt32
   | a :: b :: c :: d :: rest, hash =>
       murmurBlocks rest (murmurMix hash (word32 a b c d))
   | tail, hash =>
@@ -98,69 +103,69 @@ inductive Error where
   | unsupportedConstant
 deriving Repr
 
-private def latinOneBytes? (value : String) : Option (List UInt8) :=
+def latinOneBytes? (value : String) : Option (List UInt8) :=
   let characters := value.toList
   if characters.all fun character => character.toNat ≤ 0xff then
     some (characters.map fun character => UInt8.ofNat character.toNat)
   else none
 
-private def atomBytes (name : String) : List UInt8 :=
+def atomBytes (name : String) : List UInt8 :=
   match latinOneBytes? name with
   | some bytes => bytes
   | none => name.toList.flatMap fun character =>
       littleEndian32 (UInt32.ofNat character.toNat)
 
-private def stringBytes (value : String) : List UInt8 :=
+def stringBytes (value : String) : List UInt8 :=
   match latinOneBytes? value with
   | some bytes => bytes
   | none => value.toUTF8.toList
 
 /-- SWI stores Latin-1 atoms as one byte per character and wider atoms as
 little-endian `pl_wchar_t` code points. -/
-private def atomHash (name : String) : UInt32 :=
+def atomHash (name : String) : UInt32 :=
   murmurHashAligned2 (atomBytes name)
 
-private def primitiveHashWith (seed : UInt32) : Primitive → UInt32
+def primitiveHashWith (seed : UInt32) : Primitive → UInt32
   | .atom name => murmurHashAligned2 (littleEndian32 (atomHash name)) seed
   | .string value => murmurHashAligned2 (stringBytes value) seed
   | .integer value =>
       murmurHashAligned2 (littleEndian64 (UInt64.ofInt value)) seed
   | .floatBits bits => murmurHashAligned2 (littleEndian64 bits) seed
 
-private def primitiveHash (primitive : Primitive) : UInt32 :=
+def primitiveHash (primitive : Primitive) : UInt32 :=
   primitiveHashWith murmurSeed primitive
 
-private def functorHash (name : String) : UInt32 :=
+def functorHash (name : String) : UInt32 :=
   murmurHashAligned2 (littleEndian32 (atomHash name))
 
-private structure Cached where
+structure Cached where
   root : Addr
   hash : UInt32
   inCycle : Bool
 
-private def cached? (root : Addr) : List Cached → Option (UInt32 × Bool)
+def cached? (root : Addr) : List Cached → Option (UInt32 × Bool)
   | [] => none
   | entry :: rest =>
       if entry.root = root then some (entry.hash, entry.inCycle)
       else cached? root rest
 
-private inductive NodeResult where
+inductive NodeResult where
   | nonground
   | cycleEdge
   | primitive (value : Primitive)
   | hashed (hash : UInt32) (inCycle : Bool)
 
-private structure HashState where
+structure HashState where
   result : NodeResult
   cache : List Cached
 
-private structure ArgumentState where
+structure ArgumentState where
   hash : UInt32
   inCycle : Bool
   cache : List Cached
 
 mutual
-  private def hashNode {σ : LPSignature} (encoding : Encoding σ)
+  def hashNode {σ : LPSignature} (encoding : Encoding σ)
       (heap : Heap σ.scoped) :
       Nat → Addr → List Addr → List Cached → Except Error HashState
     | 0, _, _, _ => .error .budgetExhausted
@@ -210,7 +215,7 @@ mutual
                             } :: completed.cache
                           }
 
-  private def hashArguments {σ : LPSignature} (encoding : Encoding σ)
+  def hashArguments {σ : LPSignature} (encoding : Encoding σ)
       (heap : Heap σ.scoped) (fuel : Nat) :
       List Addr → List Addr → ArgumentState →
         Except Error (Option ArgumentState)

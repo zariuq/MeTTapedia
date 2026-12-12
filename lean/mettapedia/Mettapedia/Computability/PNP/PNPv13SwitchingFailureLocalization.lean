@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingProductBounds
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingProductBounds
 
 /-!
 # PNP v13 switching: failure localization
 
 Localization of failed prefix half-step obligations from switching failures and product-bound violations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,15 +1,20 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
 
 /-! Per-declaration formation rules over an already selected receiving
 signature. The operator or constant is fixed in each schema. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 /-- An owned undefined OpenTheory constant may be used at any formed type. -/
@@ -20,7 +25,7 @@ def declaredUndefinedConstantRule (name : String) : Rule :=
 occurrence filtering of type-variable names. -/
 def HolTy.articleVars (s : HolTy) : List String := s.tyvarsRaw.eraseDups
 
-private def schemaRuleAt (name : String) (s : HolTy) (vs : List String) : Rule :=
+def schemaRuleAt (name : String) (s : HolTy) (vs : List String) : Rule :=
   ⟨vs.length, (List.range vs.length).map (fun i => .judg (tyJ (pv i))),
     tmJ (constP name (s.pat vs)) (s.pat vs)⟩
 
@@ -402,7 +407,7 @@ theorem equality_instance (fr : Frame) (a : Tm) :
 
 namespace Controls
 
-private def fr : Frame := ⟨0,[]⟩
+def fr : Frame := ⟨0,[]⟩
 
 /-- A fixed arity-five operator allows five arguments, including a repeated
 type. Dropping one type makes this declaration inapplicable. -/
@@ -440,7 +445,7 @@ theorem equality_schema_refuses_changed_codomain (args : List Tm) :
     simpa [jd,ex,flds,sym,constT,str] using h
   simp [funT,boolT,tyappT,ex,flds,sym,str] at wrong
 
-private def repeatedSchema : HolTy := .fn (.tyvar "A") (.fn (.tyvar "B") (.tyvar "A"))
+def repeatedSchema : HolTy := .fn (.tyvar "A") (.fn (.tyvar "B") (.tyvar "A"))
 
 /-- The same ordered operands in the two rule generators distinguish their
 slot conventions. Reversing the vector translates this particular instance. -/
@@ -466,7 +471,7 @@ a built-in, an undefined symbol, or the result of an earlier definition.
 This describes formation; emitting a definitional equation has its own gate. -/
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 
 inductive OwnerDecl where
   | operator (symbol : TypeOp) (arity : Nat)
@@ -525,7 +530,7 @@ theorem owner_base {n : String} {r : Rule} (found : envOf holRules n = some r) (
     OwnerEnv ds n = some r := by
   simp [OwnerEnv,ownerRules,envOf,List.lookup_append,show holRules.lookup n = some r from found]
 
-/-- The same executable determinacy gate used at Kernel2 rule admission. -/
+/-- The same executable determinacy gate used at LogicalFramework rule admission. -/
 def determinedOwner (ds : List OwnerDecl) : Bool :=
   (ownerRules ds).all (fun entry => entry.2.determinedB)
 

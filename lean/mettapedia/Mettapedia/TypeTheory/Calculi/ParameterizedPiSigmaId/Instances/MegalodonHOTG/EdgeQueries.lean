@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Queries
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
-import Mettapedia.Logic.HOL.Embedding.ZFSetWellFoundedRecursion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Queries
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetWellFoundedRecursion
+import all Init.Prelude
 
 /-!
 # One query with several answers, on three faces
@@ -35,6 +38,9 @@ So the three faces agree on this query: what the judgment types, what the run re
 what the sets contain are the same three answers with the same counts. Nothing here types a
 pattern with variables against stored atoms; the occurrences are named one by one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -147,17 +153,17 @@ variable (L) in
 targets. -/
 abbrev edges := withFamily (bare L) (decls L) (equations L)
 
-theorem decls_node : decls L nodeN = some U0 := rfl
-theorem decls_a : decls L aN = some cNode := rfl
-theorem decls_b : decls L bN = some cNode := rfl
-theorem decls_c : decls L cN = some cNode := rfl
-theorem decls_occ : decls L occN = some U0 := rfl
-theorem decls_o1 : decls L o1N = some cOcc := rfl
-theorem decls_o2 : decls L o2N = some cOcc := rfl
-theorem decls_o3 : decls L o3N = some cOcc := rfl
-theorem decls_o4 : decls L o4N = some cOcc := rfl
-theorem decls_src : decls L srcN = some edgeMap := rfl
-theorem decls_dst : decls L dstN = some edgeMap := rfl
+theorem decls_node : decls L nodeN = some U0 := by rfl
+theorem decls_a : decls L aN = some cNode := by rfl
+theorem decls_b : decls L bN = some cNode := by rfl
+theorem decls_c : decls L cN = some cNode := by rfl
+theorem decls_occ : decls L occN = some U0 := by rfl
+theorem decls_o1 : decls L o1N = some cOcc := by rfl
+theorem decls_o2 : decls L o2N = some cOcc := by rfl
+theorem decls_o3 : decls L o3N = some cOcc := by rfl
+theorem decls_o4 : decls L o4N = some cOcc := by rfl
+theorem decls_src : decls L srcN = some edgeMap := by rfl
+theorem decls_dst : decls L dstN = some edgeMap := by rfl
 
 /-! ## In the judgment -/
 
@@ -408,17 +414,17 @@ noncomputable def valueTable : List (DeclName × ZFSet.{u}) :=
 noncomputable def values : DeclName → ZFSet.{u} := fun c =>
   (tableLookup valueTable c).getD ∅
 
-theorem values_node : values.{u} nodeN = numeral 3 := rfl
-theorem values_a : values.{u} aN = numeral 0 := rfl
-theorem values_b : values.{u} bN = numeral 1 := rfl
-theorem values_c : values.{u} cN = numeral 2 := rfl
-theorem values_occ : values.{u} occN = numeral 4 := rfl
-theorem values_o1 : values.{u} o1N = numeral 0 := rfl
-theorem values_o2 : values.{u} o2N = numeral 1 := rfl
-theorem values_o3 : values.{u} o3N = numeral 2 := rfl
-theorem values_o4 : values.{u} o4N = numeral 3 := rfl
-theorem values_src : values.{u} srcN = srcValue := rfl
-theorem values_dst : values.{u} dstN = dstValue := rfl
+theorem values_node : values.{u} nodeN = numeral 3 := by rfl
+theorem values_a : values.{u} aN = numeral 0 := by rfl
+theorem values_b : values.{u} bN = numeral 1 := by rfl
+theorem values_c : values.{u} cN = numeral 2 := by rfl
+theorem values_occ : values.{u} occN = numeral 4 := by rfl
+theorem values_o1 : values.{u} o1N = numeral 0 := by rfl
+theorem values_o2 : values.{u} o2N = numeral 1 := by rfl
+theorem values_o3 : values.{u} o3N = numeral 2 := by rfl
+theorem values_o4 : values.{u} o4N = numeral 3 := by rfl
+theorem values_src : values.{u} srcN = srcValue := by rfl
+theorem values_dst : values.{u} dstN = dstValue := by rfl
 
 /-- The source of the `i`-th occurrence, read off the trace. -/
 theorem src_at (i : Nat) (small : i < 4) :

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
-import Mettapedia.OSLF.MeTTaIL.CollectionSelectionSites
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelectionSites
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
 
 /-!
 # Admission for the finite root-collection execution strategy
@@ -12,6 +14,9 @@ the finite collection batch publishes its reduct directly. Equations remain
 set-free, and reduction contexts may not enter sets. Every other admission
 obligation is retained unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

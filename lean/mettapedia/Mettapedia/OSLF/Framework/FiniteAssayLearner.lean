@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.PaidProbeCampaign
-import Mathlib.Data.Finset.Filter
+module
+
+public import Mettapedia.GSLT.Causality.PaidProbeCampaign
+public import Mathlib.Data.Finset.Filter
 
 /-!
 # Finite hypothesis revision from actual paid assay responses
@@ -16,6 +18,8 @@ candidate survives, and identification requires separately earned separating
 observations. These are finite operational observations, without an assumed
 identification with a greatest-fixed-point approximation lattice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

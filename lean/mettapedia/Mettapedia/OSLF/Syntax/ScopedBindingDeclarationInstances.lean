@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingIdentityReactionSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingIdentityReactionSubstitution
 
 /-!
 # Identity and composition of actual scoped declaration instances
@@ -10,6 +12,8 @@ the identity instance realizes the same declaration. The resulting rule
 family is closed under actual instantiation; an independently authored rule
 family need not have this property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

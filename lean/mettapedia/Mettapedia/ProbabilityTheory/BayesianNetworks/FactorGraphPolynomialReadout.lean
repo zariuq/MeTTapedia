@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.FiniteFactorReadouts
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
-import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteFactorReadouts
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+public import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
 
 /-!
 # Native finite factor graphs through polynomial module readouts
@@ -14,6 +16,9 @@ Abstract finite indexing is noncomputable. The table compiler and its tree
 evaluator are executable once a concrete finite table is supplied. These
 results do not establish an efficient native optimizer or a runtime provider.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFamilies
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutMaterial
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphCollectionControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialReflection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphControls
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFamilies
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutMaterial
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphCollectionControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialReflection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphControls
 
 /-!
 # Cyclic, growing and provenance-sensitive graph readout controls
@@ -15,6 +17,9 @@ graph provides two origins with equal material readings and incompatible
 dependent origin-index fibres. Declared terminal results show the separate
 boundary between observed literal values and successor-only material values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

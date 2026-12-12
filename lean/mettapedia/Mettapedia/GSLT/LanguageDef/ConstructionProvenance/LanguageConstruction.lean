@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
 
 /-!
 # Standard language-construction operations
@@ -17,6 +19,9 @@ The evaluated artifact remains the ordinary public value.  Its exact
 construction route lives in the displayed receipt layer and may be erased
 only when route-sensitive observations are not required.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ConstructionProvenance.LanguageConstruction
 
@@ -137,10 +142,10 @@ theorem erasedCalculusRoute_evaluates :
     (algebra.evaluate erasedCalculusRoute).down = baseLanguage :=
   rfl
 
-private def firstType : TypeDecl :=
+def firstType : TypeDecl :=
   TypeDecl.plain "construction:first"
 
-private def secondType : TypeDecl :=
+def secondType : TypeDecl :=
   TypeDecl.plain "construction:second"
 
 def firstExtension : CalculusLanguageExtension :=

@@ -1,7 +1,19 @@
-import Mettapedia.GSLT.Compilation.EvaluationRelayoutOrder
-import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
-import Mettapedia.GSLT.Compilation.ModuleReachability
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRelayoutOrder
+public meta import Mettapedia.GSLT.Compilation.EvaluationRelayoutOrder
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
+public import Mettapedia.GSLT.Compilation.ModuleReachability
+public meta import Mettapedia.GSLT.Compilation.ModuleReachability
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public meta import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
+public import Mettapedia.GSLT.Control.StructuralFieldLayout
+public meta import Mettapedia.GSLT.Control.StructuralFieldLayout
 
 /-! # Rebinding recursive values on two authored layouts
 
@@ -9,6 +21,9 @@ Both presentations exchange the fields of Pair and Envelope. Each test
 executes the computed block. Separate declarations in the fixture give
 the expected printable output to the native implementation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout.Controls
 open Mettapedia.OSLF.MeTTaIL Syntax
@@ -99,7 +114,7 @@ private def stale := do
   let wrong := StrategyBlock.ofPatterns b.label "After" b.patterns (.seq [("Envelope",["annotation"]),("Pair",["right","left"])])
   let p ← (compile l (← (readCode "After" l wrong).toOption)).toOption
   let answers := p.askGuest Engine.RelationEnv.empty (input "After" (atom "Tick") (atom "Stuck") (atom "Tock")) 4 .all
-  return ((bad.checkOrders).toOption.isNone, answers.answers.isEmpty, answers.status)
+  return ((bad.checkOrders l).toOption.isNone, answers.answers.isEmpty, answers.status)
 
 #guard stale == some (true,true,.exhausted)
 #guard (inferFields [.simple "payload" (.base "Term")] [.simple "payload" (.base "Flag")]).isNone

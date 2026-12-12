@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Classifying
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredNativeFreeExtensionReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Classifying
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredNativeFreeExtensionReadout
 
 /-!
 # The whole dependent semantic diagram through the bare logical extension
@@ -12,6 +14,9 @@ spaces and complete sections. The comparison does not assert that every base
 presheaf has a generated syntactic name, nor identify the dependent contextual
 model with the bare closed logical syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

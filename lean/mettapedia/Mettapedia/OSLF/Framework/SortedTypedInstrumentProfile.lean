@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Heterogeneous source profiles and actual sorted administrative instruments
@@ -14,6 +16,8 @@ unit is supplied at an arbitrary original sort, and no total source erasure
 is used. Source terms are recursively included through their actual typed
 constructors, designated Cuts and units.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,12 @@
-import Mettapedia.Machines.Cursor.ReaderLoadedSnapshot
+module
+
+public import Mettapedia.Machines.Cursor.ReaderLoadedSnapshot
 
 /-!
 # Residency controls: pending, absence, stale metadata and duplicate loading
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

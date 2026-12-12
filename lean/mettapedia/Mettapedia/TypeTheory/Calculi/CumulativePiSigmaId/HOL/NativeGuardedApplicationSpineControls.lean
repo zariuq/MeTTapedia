@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedApplicationSpines
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedApplicationSpines
+
+@[expose] public section
 
 /-!
 # Retained application of an open two-argument method
@@ -147,3 +151,5 @@ theorem reversing_arguments_changes_result :
 #print axioms reversing_arguments_changes_result
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeGuardedApplicationSpineControls
+
+end

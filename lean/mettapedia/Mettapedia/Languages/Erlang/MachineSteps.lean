@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.MachinePrimitives
+module
+
+public import Mettapedia.Languages.Erlang.MachinePrimitives
 
 /-!
 # The machine's steps as dispatch groups
@@ -25,6 +27,9 @@ step question restricted to that constructor, whose arms are tried in order.
 
 The evaluation order is the machine's profile: the function before its arguments, arguments and fields left to right.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

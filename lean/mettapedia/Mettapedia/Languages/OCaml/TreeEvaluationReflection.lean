@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.TreeEvaluationPreservation
-import Mettapedia.Languages.OCaml.ExpressionGraphInversion
+module
+
+public import Mettapedia.Languages.OCaml.TreeEvaluationPreservation
+public import Mettapedia.Languages.OCaml.ExpressionGraphInversion
 
 /-! Allocated finite evaluations reflect to independent tree evaluations.
 Instruction lookup, captured environments, primitive faults and ordered
 clause selection authorize every reflected result. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

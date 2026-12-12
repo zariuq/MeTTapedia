@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineEntry
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineControls
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineEntry
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineControls
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructionControls
 
 /-!
 # Complete source-program observations of ordinary transform paths
@@ -10,6 +12,9 @@ ordinary program entry and its represented terminal stores. Existing
 independent source runs supply concrete derivations; uniform adequacy gives
 the physical paths and excludes every different complete observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

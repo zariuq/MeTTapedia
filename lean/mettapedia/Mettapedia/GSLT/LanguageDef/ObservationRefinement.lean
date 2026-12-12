@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Dynamics.ExecutionPathObservation
-import Mettapedia.GSLT.LanguageDef.OperationalAdmission
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dynamics.ExecutionPathObservation
+public import Mettapedia.GSLT.LanguageDef.OperationalAdmission
 
 /-!
 # Observation-indexed operational refinement squares
@@ -18,6 +20,9 @@ Revision-indexed activation still executes only the retained direct term map.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKObservedRefinement`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKObservedRefinement`; it is now `Mettapedia.GSLT.LanguageDef.ObservationRefinement`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ObservationRefinement
 

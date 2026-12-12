@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationDerivations
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationDerivations
 
 /-!
 # Typed propagation of authored theory equations
@@ -9,6 +11,8 @@ under every admitted substitution, including data and satisfying-assumption
 binders. The construction retains the rule occurrences and ordered premises;
 it does not select a tree from a proof-irrelevant derivability assertion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

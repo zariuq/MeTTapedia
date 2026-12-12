@@ -1,10 +1,48 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
-import Mettapedia.Languages.MeTTa.HE.RecursiveScope
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
+public import Mettapedia.Languages.MeTTa.HE.RecursiveScope
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+public meta import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
+import all Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
+public meta import Mettapedia.Languages.MeTTa.HE.RecursiveScope
+import all Mettapedia.Languages.MeTTa.HE.RecursiveScope
+public meta import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+import all Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+import all Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public meta import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+import all Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+public meta import Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
+import all Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
+public meta import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+import all Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -243,7 +281,7 @@ theorem unify_success_source_of_actual_merge
     intro key name present
     have impossible := incomingShape key (.var name) present
     simp [isVariableB] at impossible
-  obtain ⟨independent, sourceMerge, _independentModel, _independentNonvar⟩ :=
+  obtain ⟨independent, sourceMerge, _independentModel, independentNonvar⟩ :=
     Spec.Match.Completeness.exists_specMerge_of_solution matchedModel matchedNonvar
       incomingModel incomingNonvar
   have sameTheory : ∀ observer, TypeBindingSatisfied observer output ↔
@@ -273,7 +311,7 @@ theorem unify_success_source_of_actual_merge
     simpa only [minimalStep, List.isEmpty_iff, nonempty, ite_false] using produced
   refine ⟨independent, sameTheory, sameSupport, certificate, ?_, nativeMember, ?_, ?_⟩
   · apply Minimal.CoreStepRel.unifySuccess
-    · exact ⟨matched, sourceMatch, sourceMerge.logicalMerge certificate.satisfiable⟩
+    · exact ⟨matched, sourceMatch, sourceMerge.logicalMerge certificate.satisfiable, independentNonvar⟩
     · exact .selected _ _
     · change output.applyFull yes (output.resolutionFuel yes) =
         (QueryBindingProjection.nativeReadoutPresentation output).apply yes
@@ -1220,20 +1258,20 @@ open Spec.Eval Spec.Eval.Steps Spec.Type.RuntimeRefinement
 open FirstSuccessSourceExecution FirstSuccessSourceScan FirstSuccessSourceApplicability
 open RecursiveTasks FirstSuccessRecursiveExecution
 
-private def context : Space := Space.ofList
+def context : Space := Space.ofList
   [.expression [.symbol ":", .symbol "function", arrow [Atom.atomType] Atom.atomType]]
-private def value : Atom := .symbol "Value"
-private def pending : Atom := .expression [.symbol "Pair", .var "public", .var "public"]
-private def answer : Atom := .expression [.symbol "Pair", value, value]
-private def template : Atom := .expression [.symbol "return", pending]
-private def returned : Atom := .expression [.symbol "return", answer]
-private def parts : List Atom := [.symbol "unify", value, .var "public", template, .symbol "Miss"]
-private def body : Atom := .expression parts
-private def block : Atom := .expression [.symbol "function", body]
-private def bindings : Bindings := Bindings.empty.assign "public" value
-private def raw : ResultSet := [(returned, bindings)]
-private def bodyDepth : Nat := 4096
-private def live : List Atom := [.expression [.symbol "Outside", .var "public", .var "public"]]
+def value : Atom := .symbol "Value"
+def pending : Atom := .expression [.symbol "Pair", .var "public", .var "public"]
+def answer : Atom := .expression [.symbol "Pair", value, value]
+def template : Atom := .expression [.symbol "return", pending]
+def returned : Atom := .expression [.symbol "return", answer]
+def parts : List Atom := [.symbol "unify", value, .var "public", template, .symbol "Miss"]
+def body : Atom := .expression parts
+def block : Atom := .expression [.symbol "function", body]
+def bindings : Bindings := Bindings.empty.assign "public" value
+def raw : ResultSet := [(returned, bindings)]
+def bodyDepth : Nat := 4096
+def live : List Atom := [.expression [.symbol "Outside", .var "public", .var "public"]]
 
 private theorem raw_success :
     unifySuccessResults value (.var "public") template Bindings.empty (bodyDepth - 3) = raw := by
@@ -1355,9 +1393,9 @@ theorem zero_depth_is_not_completed_empty (finished : Configuration) :
   intro same
   cases same
 
-private def initial : Configuration :=
+def initial : Configuration :=
   ⟨context, .work (.atom block Atom.undefinedType Bindings.empty (bodyDepth + 5) live), [], []⟩
-private def afterWrite : Configuration :=
+def afterWrite : Configuration :=
   ⟨context, .returning raw,
     [.bodyResults (bodyDepth - 1) (block :: Atom.atomType :: live) (some block),
      .functionTerminal none, .invocationReturn (.ordinary Atom.atomType) block (bodyDepth + 2) live,
@@ -1834,3 +1872,5 @@ theorem instance_saved_frame_fresh (state : Configuration) (argumentTypes : List
     (RecursiveScope.continuation_atom_mem saved field)
 
 end Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability.InvocationSignature
+
+end

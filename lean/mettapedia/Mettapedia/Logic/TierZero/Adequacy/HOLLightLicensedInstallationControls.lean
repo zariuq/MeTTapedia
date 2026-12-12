@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedInstallation
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextTableControls
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedExecution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedInstallation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextTableControls
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedExecution
 
 /-!
 # Allocated exact context, installed actual entry and a real protected firing
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

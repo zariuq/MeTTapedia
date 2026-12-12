@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.DependentProductRestriction
-import Mettapedia.TypeTheory.CategoryOfElementsBaseChange
-import Mathlib.CategoryTheory.Comma.Over.Basic
-import Mathlib.CategoryTheory.Limits.Final.Type
+module
+
+public import Mettapedia.TypeTheory.DependentProductRestriction
+public import Mettapedia.TypeTheory.CategoryOfElementsBaseChange
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import Mathlib.CategoryTheory.Limits.Final.Type
 
 /-!
 # Coverage of dependent arguments under theory restriction
@@ -13,6 +15,8 @@ An equivalence on the future undercategories is a sufficient condition;
 an equivalence of whole theories is a special case. These conditions concern
 substitution and evidence, not operational successor matching.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeProductClosureControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeProductClosureControls
 
 /-! The checked conversion from the admitted Boolean definitions is the exact
 external premise consumed by the compact named-GEN block. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

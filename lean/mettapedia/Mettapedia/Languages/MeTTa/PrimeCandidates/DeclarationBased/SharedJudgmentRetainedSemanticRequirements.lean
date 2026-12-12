@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentSemanticRequirements
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentRetainedIdentityInterpretation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentSemanticRequirements
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentRetainedIdentityInterpretation
 
 /-!
 # Shared semantic requirements with retained native identity inputs
@@ -15,6 +17,9 @@ constructor meaning, beta and substitution. Their new IDs do not discharge
 the original family-only constructor-meaning requirement. All data are raw;
 qualification and the caller's service/declaration requirements are separate.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,9 @@
-import Mettapedia.Logic.Arithmetic.BuchiAutomaton
-import Mathlib.Tactic.SplitIfs
+module
+
+public import Mettapedia.Logic.Arithmetic.BuchiAutomaton
+public import Mathlib.Tactic.SplitIfs
+
+@[expose] public section
 
 open Mettapedia.Logic.Arithmetic.BuchiAutomaton
 

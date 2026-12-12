@@ -11,9 +11,12 @@ JSON format for RawTerm (matches GF PGF export):
 JSON format for ParseCandidate:
   {"language": "Eng", "text": "...", "prob": 1.5, "tree": {...}}
 -/
+module
 
-import Lean.Data.Json
-import GFCore.Syntax
+public import Lean.Data.Json
+public import GFCore.Syntax
+
+@[expose] public section
 
 namespace GFCore
 

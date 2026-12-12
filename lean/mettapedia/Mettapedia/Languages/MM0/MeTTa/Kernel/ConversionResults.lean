@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Inference
-import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Application
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ListSubstitution
-import Mettapedia.Languages.MM0.Kernel.Conversion
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Inference
+public import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Application
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ListSubstitution
+public import Mettapedia.Languages.MM0.Kernel.Conversion
 
 /-!
 # Endpoint and sort checks in retained MM0 conversion code
@@ -12,6 +14,9 @@ refuse unsaturated reflexivity and a transitivity join whose actual middle
 expression or sort differs. These proofs concern the quoted source functions;
 the recursive witness and definition-unfolding paths are separate components.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,28 +72,28 @@ theorem argumentsResultValue_injective : Function.Injective argumentsResultValue
             (by simpa [ListSubstitution.expressionsValue, listValue] using parts.2)
           exact congrArg some (Prod.ext left right)
 
-private def congruentEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 27)[26]'(by decide)
-private def typedEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 30)[29]'(by decide)
-private def tailEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 36)[35]'(by decide)
-private def congruentEnvironment (result : Option (List Preterm × List Preterm)) (symbol sort : Nat) : Subst :=
+def congruentEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 27)[26]'(by decide)
+def typedEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 30)[29]'(by decide)
+def tailEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 36)[35]'(by decide)
+def congruentEnvironment (result : Option (List Preterm × List Preterm)) (symbol sort : Nat) : Subst :=
   [("sort", natural sort), ("symbol", natural symbol), ("valueInput", argumentsResultValue result)]
-private def typedEnvironment (answer : Bool) (symbol : Nat) (arguments : List Preterm) (result : Preterm) (sort : Nat) : Subst :=
+def typedEnvironment (answer : Bool) (symbol : Nat) (arguments : List Preterm) (result : Preterm) (sort : Nat) : Subst :=
   [("sort", natural sort), ("result", Data.preterm result), ("arguments", ListSubstitution.expressionsValue arguments),
     ("symbol", natural symbol), ("conditionInput", boolean answer)]
-private def tailEnvironment (result : Option (List Preterm × List Preterm)) (left right : Preterm) : Subst :=
+def tailEnvironment (result : Option (List Preterm × List Preterm)) (left right : Preterm) : Subst :=
   [("right", Data.preterm right), ("left", Data.preterm left), ("valueInput", argumentsResultValue result)]
 
-private def reflEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 20)[19]'(by decide)
+def reflEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 20)[19]'(by decide)
 private def saturatedEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 21)[20]'(by decide)
-private def swapEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 22)[21]'(by decide)
-private def joinEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 24)[23]'(by decide)
+def swapEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 22)[21]'(by decide)
+def joinEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 24)[23]'(by decide)
 private def joinedEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 25)[24]'(by decide)
-private def reflEnvironment (type : Option ExpressionType) (expression : Preterm) : Subst :=
+def reflEnvironment (type : Option ExpressionType) (expression : Preterm) : Subst :=
   [("expression", Data.preterm expression), ("valueInput", Data.inferred type)]
 private def saturatedEnvironment (remaining : Context) (expression : Preterm) (sort : Nat) : Subst :=
   [("sort", natural sort), ("expression", Data.preterm expression), ("valueInput", viewValue (remaining.map Data.binder))]
-private def swapEnvironment (result : Option ConversionResult) : Subst := [("valueInput", resultValue result)]
-private def joinEnvironment (first : ConversionResult) (second : Option ConversionResult) : Subst :=
+def swapEnvironment (result : Option ConversionResult) : Subst := [("valueInput", resultValue result)]
+def joinEnvironment (first : ConversionResult) (second : Option ConversionResult) : Subst :=
   [("valueInput", resultValue second), ("sort", natural first.sort), ("middle", Data.preterm first.right), ("left", Data.preterm first.left)]
 private def joinedEnvironment (answer : Bool) (left right : Preterm) (sort : Nat) : Subst :=
   [("sort", natural sort), ("right", Data.preterm right), ("left", Data.preterm left), ("conditionInput", boolean answer)]

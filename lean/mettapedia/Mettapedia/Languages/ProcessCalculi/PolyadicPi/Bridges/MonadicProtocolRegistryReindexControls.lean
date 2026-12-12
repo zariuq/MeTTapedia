@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRegistryReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRegistryReindex
 
 /-!
 # Ambient aliases and retained private tuple owners
@@ -8,6 +10,9 @@ private capabilities remain distinct and the original tuple continuation
 and phase debt are retained. Such a name map need not reflect source
 communications: identifying different public subjects can enable a firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

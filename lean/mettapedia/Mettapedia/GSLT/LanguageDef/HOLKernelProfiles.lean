@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.LogicSemantics
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.LogicSemantics
+public meta import Mettapedia.OSLF.MeTTaIL.LogicSemantics
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # HOL Kernel Profiles
@@ -23,6 +26,9 @@ generic bridge now saturates finite Datalog clauses from `logic` into the
 relation environment, while full checker adequacy remains open.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -31,40 +37,40 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.GSLT.LanguageDef.LogicExtension
 
-private def ty (name : String) : TypeExpr :=
+def ty (name : String) : TypeExpr :=
   .base name
 
-private def termCtor (label category : String) (params : List (String × String)) :
+def termCtor (label category : String) (params : List (String × String)) :
     GrammarRule :=
   { label := label
     category := category
     params := params.map fun (name, typeName) => .simple name (ty typeName)
     syntaxPattern := [] }
 
-private def rel (name : String) (args : List String) : LogicDeclaration :=
+def rel (name : String) (args : List String) : LogicDeclaration :=
   .relation { name := name, argTypes := args.map ty }
 
-private def datalogAtom (relName : String) (args : List DatalogTerm) : DatalogAtom :=
+def datalogAtom (relName : String) (args : List DatalogTerm) : DatalogAtom :=
   { rel := relName, args := args }
 
-private def datalogRule (name relName : String) (args : List DatalogTerm)
+def datalogRule (name relName : String) (args : List DatalogTerm)
     (body : List DatalogAtom) : LogicDeclaration :=
   .clause
     { name := name
       head := datalogAtom relName args
       body := body }
 
-private def datalogFact (name relName : String)
+def datalogFact (name relName : String)
     (args : List String) : LogicDeclaration :=
   datalogRule name relName (args.map DatalogTerm.const) []
 
-private def pvar (name : String) : Pattern :=
+def pvar (name : String) : Pattern :=
   .fvar name
 
-private def app (name : String) (args : List Pattern := []) : Pattern :=
+def app (name : String) (args : List Pattern := []) : Pattern :=
   .apply name args
 
-private def check (name : String) (proof : Pattern) : Pattern :=
+def check (name : String) (proof : Pattern) : Pattern :=
   app name [proof]
 
 /-- Root rule results for these kernel profiles.  The profile rules have no
@@ -73,75 +79,75 @@ private def kernelReducts (relEnv : RelationEnv) (lang : LanguageDef)
     (term : Pattern) : List Pattern :=
   rewriteAt (engineBasePremises relEnv) lang 1 term
 
-private def ok (name : String) (thm : Pattern) : Pattern :=
+def ok (name : String) (thm : Pattern) : Pattern :=
   app name [thm]
 
-private def seq (hyps concl : Pattern) : Pattern :=
+def seq (hyps concl : Pattern) : Pattern :=
   app "Seq" [hyps, concl]
 
-private def eqTerm (lhs rhs : Pattern) : Pattern :=
+def eqTerm (lhs rhs : Pattern) : Pattern :=
   app "Eq" [lhs, rhs]
 
-private def impTerm (ant cons : Pattern) : Pattern :=
+def impTerm (ant cons : Pattern) : Pattern :=
   app "Imp" [ant, cons]
 
-private def aTerm : Pattern :=
+def aTerm : Pattern :=
   app "A"
 
-private def bTerm : Pattern :=
+def bTerm : Pattern :=
   app "B"
 
-private def andTermAA : Pattern :=
+def andTermAA : Pattern :=
   app "AndAA"
 
-private def appTerm (fn arg : Pattern) : Pattern :=
+def appTerm (fn arg : Pattern) : Pattern :=
   app "App" [fn, arg]
 
-private def absTerm (v body : Pattern) : Pattern :=
+def absTerm (v body : Pattern) : Pattern :=
   app "AbsTerm" [v, body]
 
-private def emptyHyps : Pattern :=
+def emptyHyps : Pattern :=
   app "EmptyHyps"
 
-private def hyp (p : Pattern) : Pattern :=
+def hyp (p : Pattern) : Pattern :=
   app "Hyp" [p]
 
-private def unionHyps (h₁ h₂ : Pattern) : Pattern :=
+def unionHyps (h₁ h₂ : Pattern) : Pattern :=
   app "UnionHyps" [h₁, h₂]
 
-private def removeHyp (p h : Pattern) : Pattern :=
+def removeHyp (p h : Pattern) : Pattern :=
   app "RemoveHyp" [p, h]
 
-private def instTypeTerm (theta p : Pattern) : Pattern :=
+def instTypeTerm (theta p : Pattern) : Pattern :=
   app "InstTypeTerm" [theta, p]
 
-private def instTypeHyps (theta h : Pattern) : Pattern :=
+def instTypeHyps (theta h : Pattern) : Pattern :=
   app "InstTypeHyps" [theta, h]
 
-private def instTerm (sigma p : Pattern) : Pattern :=
+def instTerm (sigma p : Pattern) : Pattern :=
   app "InstTerm" [sigma, p]
 
-private def instHyps (sigma h : Pattern) : Pattern :=
+def instHyps (sigma h : Pattern) : Pattern :=
   app "InstHyps" [sigma, h]
 
-private def betaResult (redex result : Pattern) : Premise :=
+def betaResult (redex result : Pattern) : Premise :=
   .relationQuery "betaResult" [redex, result]
 
-private def isBool (p : Pattern) : Premise :=
+def isBool (p : Pattern) : Premise :=
   .relationQuery "isBool" [p]
 
-private def notFreeIn (v h : Pattern) : Premise :=
+def notFreeIn (v h : Pattern) : Premise :=
   .relationQuery "notFreeIn" [v, h]
 
-private def rw (name : String) (premises : List Premise) (lhs rhs : Pattern) :
+def rw (name : String) (premises : List Premise) (lhs rhs : Pattern) :
     RewriteRule :=
   { name := name, typeContext := [], premises := premises, left := lhs, right := rhs }
 
-private def proofArticle (witness exported result : Pattern) (children : List ProofArticle) :
+def proofArticle (witness exported result : Pattern) (children : List ProofArticle) :
     ProofArticle :=
   { witness := witness, exported := exported, result := result, children := children }
 
-private def commonTypes : List TypeDecl :=
+def commonTypes : List TypeDecl :=
   [ TypeDecl.plain "HolTerm"
   , TypeDecl.plain "HolHyps"
   , TypeDecl.plain "HolThm"
@@ -149,7 +155,7 @@ private def commonTypes : List TypeDecl :=
   , TypeDecl.plain "HolJudgment"
   , TypeDecl.plain "HolSubst" ]
 
-private def commonTerms : List GrammarRule :=
+def commonTerms : List GrammarRule :=
   [ termCtor "A" "HolTerm" []
   , termCtor "B" "HolTerm" []
   , termCtor "C" "HolTerm" []
@@ -178,7 +184,7 @@ private def commonTerms : List GrammarRule :=
   , termCtor "H4Check" "HolJudgment" [("proof", "HolProof")]
   , termCtor "H4Ok" "HolJudgment" [("thm", "HolThm")] ]
 
-private def holLightProofTerms : List GrammarRule :=
+def holLightProofTerms : List GrammarRule :=
   [ termCtor "HL_REFL" "HolProof" [("p", "HolTerm")]
   , termCtor "HL_TRANS" "HolProof" [("pq", "HolThm"), ("qr", "HolThm")]
   , termCtor "HL_MK_COMB" "HolProof" [("fg", "HolThm"), ("xy", "HolThm")]
@@ -193,7 +199,7 @@ private def holLightProofTerms : List GrammarRule :=
   , termCtor "HL_CONJUNCT1_AA_REPLAY" "HolProof" [("conj", "HolThm")]
   , termCtor "HL_IMP_DEF_AA" "HolProof" [] ]
 
-private def hol4ProofTerms : List GrammarRule :=
+def hol4ProofTerms : List GrammarRule :=
   [ termCtor "H4_ASSUME" "HolProof" [("p", "HolTerm")]
   , termCtor "H4_REFL" "HolProof" [("p", "HolTerm")]
   , termCtor "H4_BETA_CONV" "HolProof" [("redex", "HolTerm")]
@@ -203,7 +209,7 @@ private def hol4ProofTerms : List GrammarRule :=
   , termCtor "H4_SUBST" "HolProof" [("sigma", "HolSubst"), ("template", "HolTerm"), ("thm", "HolThm")]
   , termCtor "H4_INST_TYPE" "HolProof" [("theta", "HolSubst"), ("thm", "HolThm")] ]
 
-private def sideConditionLogic : LogicProgram :=
+def sideConditionLogic : LogicProgram :=
   [ rel "isBool" ["HolTerm"]
   , rel "holBoolSeed" ["HolTerm"]
   , rel "notFreeIn" ["HolTerm", "HolHyps"]
@@ -214,19 +220,19 @@ private def sideConditionLogic : LogicProgram :=
   , datalogRule "isBool-from-seed" "isBool" [.var "P"]
       [datalogAtom "holBoolSeed" [.var "P"]] ]
 
-private def P := pvar "P"
-private def Q := pvar "Q"
-private def R := pvar "R"
-private def Fv := pvar "Fv"
-private def Gv := pvar "Gv"
-private def Xv := pvar "Xv"
-private def Yv := pvar "Yv"
-private def H1v := pvar "H1"
-private def H2v := pvar "H2"
-private def ThetaV := pvar "ThetaV"
-private def SigmaV := pvar "SigmaV"
+def P := pvar "P"
+def Q := pvar "Q"
+def R := pvar "R"
+def Fv := pvar "Fv"
+def Gv := pvar "Gv"
+def Xv := pvar "Xv"
+def Yv := pvar "Yv"
+def H1v := pvar "H1"
+def H2v := pvar "H2"
+def ThetaV := pvar "ThetaV"
+def SigmaV := pvar "SigmaV"
 
-private def holLightRewrites : List RewriteRule :=
+def holLightRewrites : List RewriteRule :=
   [ rw "HL_REFL" []
       (check "HLCheck" (app "HL_REFL" [P]))
       (ok "HLOk" (seq emptyHyps (eqTerm P P)))
@@ -258,7 +264,7 @@ private def holLightRewrites : List RewriteRule :=
       (check "HLCheck" (app "HL_INST" [SigmaV, seq H1v P]))
       (ok "HLOk" (seq (instHyps SigmaV H1v) (instTerm SigmaV P))) ]
 
-private def holLightBoolReplayRewrites : List RewriteRule :=
+def holLightBoolReplayRewrites : List RewriteRule :=
   [ rw "HL_EQ_MP_EMPTY"
       []
       (check "HLCheck" (app "HL_EQ_MP" [seq emptyHyps (eqTerm P Q), seq emptyHyps P]))
@@ -280,10 +286,10 @@ private def holLightBoolReplayRewrites : List RewriteRule :=
       (check "HLCheck" (app "HL_IMP_DEF_AA"))
       (ok "HLOk" (seq emptyHyps (eqTerm (eqTerm andTermAA aTerm) (impTerm aTerm aTerm)))) ]
 
-private def holLightProfileRewrites : List RewriteRule :=
+def holLightProfileRewrites : List RewriteRule :=
   holLightRewrites ++ holLightBoolReplayRewrites
 
-private def hol4Rewrites : List RewriteRule :=
+def hol4Rewrites : List RewriteRule :=
   [ rw "H4_ASSUME" [isBool P]
       (check "H4Check" (app "H4_ASSUME" [P]))
       (ok "H4Ok" (seq (hyp P) P))

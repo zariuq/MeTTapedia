@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingContextPermission
-import Mettapedia.OSLF.Syntax.ScopedBindingSubstitutionCoherence
-import Mettapedia.CategoryTheory.GroundPathFramePermissionReadout
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextPermission
+public import Mettapedia.OSLF.Syntax.ScopedBindingSubstitutionCoherence
+public import Mettapedia.CategoryTheory.GroundPathFramePermissionReadout
 
 /-!+# Slot permissions through actual capture-avoiding substitution
 
@@ -10,6 +12,8 @@ substitutes every sibling under its own binder prefix, and computes the
 complete inherited hole-variable map. Induction earns permission preservation
 and reflection for the whole path, together with its unchanged frame count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

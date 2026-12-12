@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFrames
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFiniteWork
-import Mettapedia.Coalgebra.CoherentPrefixTower
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFrames
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFiniteWork
+public import Mettapedia.Coalgebra.CoherentPrefixTower
 
 /-!
 # Fine-grained recursive scoped execution
@@ -11,6 +13,9 @@ Each tick advances one scheduler frame or one embedded matcher/query tick.
 Every child search visits the original declaration list. Recursive calls use
 a smaller semantic depth rather than a declaration-index restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -91,6 +96,34 @@ def delivered {matcher : MatchingExecution} (environment : Environment) (outer :
               cursor := 0
               tail := tail }] }
 
+/-- Start one scoped child search and return its evidence at the authored premise. -/
+abbrev evaluateScopedPremise {matcher : MatchingExecution} (environment : Environment)
+    (outer : Goal) (depth : Nat) (context : Context) (premise : Premise) (initial : Assignment)
+    (step : ScopedStepPremise)
+    (conclude : ∀ {final : Assignment} {event : Event matcher.Choice},
+      GeneralPremise.Interpreted.PremiseHolds matcher.meaning environment context
+        (.scopedStep step) initial final event →
+      GeneralPremise.Interpreted.PremiseHolds matcher.meaning environment context premise initial final event)
+    (tail : Interpreted.Continuation matcher environment (.premise depth context premise initial) outer) :
+    Scheduler.Expansion (Interpreted.Task matcher environment outer) (Interpreted.Result matcher environment outer) Obligation :=
+  match interpreted : instantiateAt? context.rule context.spec context.bound.length
+      (context.site 0) [] step.binders.length initial step.source with
+  | none => { unresolved := [.stepProjection context.premiseIndex context.quantifierDepth] }
+  | some actualSource =>
+      let call : StepCall environment matcher := {
+        context := context
+        premise := premise
+        initial := initial
+        binders := step.binders
+        type := step.resultType
+        source := actualSource
+        targetSchema := step.target
+        conclude := fun _ _ _ _ _ _ _ _ child matching finalTyped =>
+          conclude (.scopedStep interpreted child matching finalTyped) }
+      { tasks := [.evaluate
+          (.steps depth (step.binders ++ context.bound) step.resultType actualSource environment.language.rewrites.length)
+          (.stepped depth call tail)] }
+
 def evaluatePremise {matcher : MatchingExecution} (environment : Environment) (outer : Goal) (depth : Nat) (context : Context)
     (premise : Premise) (initial : Assignment)
     (tail : Interpreted.Continuation matcher environment (.premise depth context premise initial) outer) :
@@ -119,40 +152,12 @@ def evaluatePremise {matcher : MatchingExecution} (environment : Environment) (o
       match typed : sourceType? environment.language context.rule source with
       | none => { unresolved := [.stepSort context.premiseIndex context.quantifierDepth] }
       | some type =>
-          match interpreted : instantiateAt? context.rule context.spec context.bound.length
-              (context.site 0) [] 0 initial source with
-          | none => { unresolved := [.stepProjection context.premiseIndex context.quantifierDepth] }
-          | some actualSource =>
-              let call : StepCall environment matcher := {
-                context := context
-                premise := .congruence source target
-                initial := initial
-                binders := []
-                type := type
-                source := actualSource
-                targetSchema := target
-                conclude := fun _ _ _ _ _ _ _ _ child matching finalTyped =>
-                  .step typed interpreted child matching finalTyped }
-              { tasks := [.evaluate (.steps depth context.bound type actualSource environment.language.rewrites.length)
-                  (.stepped depth call tail)] }
+          evaluateScopedPremise environment outer depth context (.congruence source target) initial
+            (.root type source target)
+            (fun held => (GeneralPremise.Interpreted.congruence_iff_scoped_root typed).mpr held) tail
   | .scopedStep step =>
-      match interpreted : instantiateAt? context.rule context.spec context.bound.length
-          (context.site 0) [] step.binders.length initial step.source with
-      | none => { unresolved := [.stepProjection context.premiseIndex context.quantifierDepth] }
-      | some actualSource =>
-          let call : StepCall environment matcher := {
-            context := context
-            premise := .scopedStep step
-            initial := initial
-            binders := step.binders
-            type := step.resultType
-            source := actualSource
-            targetSchema := step.target
-            conclude := fun _ _ _ _ _ _ _ _ child matching finalTyped =>
-              .scopedStep interpreted child matching finalTyped }
-          { tasks := [.evaluate
-              (.steps depth (step.binders ++ context.bound) step.resultType actualSource environment.language.rewrites.length)
-              (.stepped depth call tail)] }
+      evaluateScopedPremise environment outer depth context (.scopedStep step) initial step
+        (fun held => held) tail
 
 def evaluateRoot {matcher : MatchingExecution} (environment : Environment) (outer : Goal) (depth : Nat) (bound : List TypeExpr)
     (type : TypeExpr) (source : Pattern) (index : Nat)

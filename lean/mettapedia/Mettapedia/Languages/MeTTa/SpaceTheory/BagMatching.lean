@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.ModuleSpace
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # Atom-local matching descends to a bag
@@ -10,6 +12,9 @@ stored occurrence. The resulting bag is independent of enumeration
 order. This is the selection before its bodies execute: it does not
 allow reordering effects or an ordered answer stream.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

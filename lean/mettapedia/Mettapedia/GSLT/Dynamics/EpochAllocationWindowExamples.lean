@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Dynamics.EpochAllocationWindow
-import Mettapedia.GSLT.Dynamics.EpochScopedSweepExamples
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochAllocationWindow
+public import Mettapedia.GSLT.Dynamics.EpochScopedSweepExamples
 
 /-! An allocating loop keeps the saved epoch and a rolled-forward loan, but sweeps every
 superseded current epoch. The length of the run is arbitrary. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -10,15 +15,15 @@ namespace Mettapedia.GSLT.Dynamics.EpochReclamation.LoanFrames.ScopedSweep.Examp
 
 open SweepAccounting RollbackMarks
 
-private abbrev Clock := Window Cell Bool Bool
+abbrev Clock := Window Cell Bool Bool
 
-private def first : Clock := ⟨{ before with inventory := [2, 0, 1], distinct := by decide }, 0⟩
+def first : Clock := ⟨{ before with inventory := [2, 0, 1], distinct := by decide }, 0⟩
 
 def borrowedLoop : Nat → Clock
   | 0 => first
   | n + 1 => let prior := borrowedLoop n; (prior.tryOpen 1 true (n + 3)).getD prior
 
-private structure Shape (elapsed : Nat) (clock : Clock) : Prop where
+structure Shape (elapsed : Nat) (clock : Clock) : Prop where
   active : clock.domain.state.loans.heap.current = elapsed + 2
   allocated : clock.domain.inventory = [elapsed + 2, 0, 1]
   owners : clock.domain.census.owners = {true}
@@ -32,7 +37,7 @@ private theorem protected_eq {d : Universe Cell Bool Bool} (current : Nat)
   change insert d.state.loans.heap.current (d.census.owners.biUnion d.census.epochs) = _
   rw [active, owners, Finset.singleton_biUnion, pinned]
 
-private theorem next_tick (n : Nat) (old : Shape n (borrowedLoop n)) :
+theorem next_tick (n : Nat) (old : Shape n (borrowedLoop n)) :
     Shape (n + 1) (borrowedLoop (n + 1)) ∧
     Window.Advances 2 1 1 2 (borrowedLoop n) (borrowedLoop (n + 1)) := by
   let prior := borrowedLoop n

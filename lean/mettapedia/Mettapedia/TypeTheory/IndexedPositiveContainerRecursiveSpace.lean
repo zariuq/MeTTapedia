@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
-import Mettapedia.TypeTheory.IndexedPositiveContainerInduction
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
+public import Mettapedia.TypeTheory.IndexedPositiveContainerInduction
 
 /-!
 # Ordered registered containers in recursive spaces
@@ -11,6 +13,8 @@ recursive-space representation. Ordered finitarity is explicit; positivity alone
 supplies no slot encoder or finite traversal. These semantic adapters add no
 object-language formation or native proof authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.IndexedPositiveContainer.RecursiveSpaceRepresentation

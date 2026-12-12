@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Meredith.Modal.RewriteModality
+module
+
+public import Mettapedia.GSLT.Meredith.Modal.RewriteModality
 
 /-!
 # Empty-Context Possibility ♢: §5.5 of "Generating Hypercubes of Type Systems"
@@ -39,6 +41,8 @@ This is the promised weakened conversion: the redex-in-context is typed at
 
 - Stay, Meredith & Wells, "Generating Hypercubes of Type Systems" (2026), §5.5
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith.Modal
 

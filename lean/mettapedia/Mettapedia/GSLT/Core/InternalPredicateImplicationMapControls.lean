@@ -1,9 +1,11 @@
-import Mettapedia.CategoryTheory.InternalPredicateImplicationFunctionMaps
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedImplication
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectTransport
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedAdjunctionControls
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateImplicationFunctionMaps
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedImplication
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectTransport
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedAdjunctionControls
 
 /-!
 # Complete implication transport and lossy predicate controls
@@ -16,6 +18,9 @@ supplied weak map satisfy the same complete-operation comparison.
 An independent two-coordinate predicate readout preserves truth and meet
 while losing implication. It has no proposition-object isomorphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

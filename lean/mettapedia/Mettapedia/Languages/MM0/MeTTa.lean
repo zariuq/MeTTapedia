@@ -1,17 +1,19 @@
-import Mettapedia.Languages.MM0.MeTTa.Session.StreamProtocol
-import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualDeclarations
-import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualAuthoredSource
-import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualParserLinkage
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMU.MMUSubmission
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBProofRunSoundness
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ProofRunExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.SlotExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AssertionMatchExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecursiveMatchExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Session.StreamProtocol
+public import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualDeclarations
+public import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualAuthoredSource
+public import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualParserLinkage
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMU.MMUSubmission
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBProofRunSoundness
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ProofRunExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.SlotExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AssertionMatchExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecursiveMatchExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
 
 /-!
 # The MM0 checker written in MeTTa
@@ -57,3 +59,5 @@ only its own layer and earlier ones.
 No theorem here covers the byte scanners or the rest of the readers'
 execution.
 -/
+
+@[expose] public section

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.KernelSemanticSoundness
-import Mettapedia.Languages.Megalodon.IndexedReachabilityGuard
+module
+
+public import Mettapedia.Languages.Megalodon.KernelSemanticSoundness
+public import Mettapedia.Languages.Megalodon.IndexedReachabilityGuard
 
 /-!
 # Search-Guarded Megalodon Kernel Soundness, Unindexed `tm.reaches.ds`, and Concrete `PrimsClosed`
@@ -28,6 +30,9 @@ This module closes the two remaining proof obligations around `KernelSemanticSou
    - Instantiates closed semantic soundness and consistency corollaries for each profile with
      zero remaining `PrimsClosed` assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -854,7 +859,7 @@ theorem setmmTypeShape_ground (k : Fin 39) : isGroundSimpleTp (setmmTypeShape k)
 
 /-- Exact shape-index table of all 1,291 primitives in `mg_prims_setmm` (indices `0..1290`),
 chunked in blocks of 100 for fast Lean elaboration without raising `maxRecDepth`. -/
-private def setmmShapeChunks : List (List (Fin 39)) :=
+def setmmShapeChunks : List (List (Fin 39)) :=
   [ [ 35, 33, 33, 33, 32, 32, 32, 33, 33, 36, 19, 38, 38, 32, 32, 21, 21, 21, 20, 19, 21, 21, 20, 7, 19,
       19, 9, 9, 9, 9, 8, 37, 34, 19, 8, 18, 18, 18, 19, 19, 18, 37, 22, 20, 20, 18, 16, 18, 16, 20,
       20, 4, 4, 5, 17, 6, 20, 4, 21, 37, 37, 19, 19, 19, 19, 19, 18, 20, 20, 20, 18, 18, 18, 21, 16,
@@ -968,9 +973,9 @@ theorem setmm_kernel_not_provable_falsity {rs : Names} {T : FullIdxThy}
 
 namespace Controls
 
-private def nY : Name := .o .nil
-private def nX : Name := .i .nil
-private def nD : Name := .o (.o .nil)
+def nY : Name := .o .nil
+def nX : Name := .i .nil
+def nD : Name := .o (.o .nil)
 
 /-- **Negative control (`tm.reaches.tt`):** On the 2-definition cycle (`param X`, `def D := X`,
 candidate `realize X := D -> False`), `tm.reaches.tt` CANNOT return `bool.f`, AND explicitly

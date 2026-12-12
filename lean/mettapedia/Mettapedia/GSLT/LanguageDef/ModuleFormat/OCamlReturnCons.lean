@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnStructural
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnStructural
 
 /-! Actual list-continuation firings preserve the source evaluation order
 and the complete continuation. Both list return frames are covered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

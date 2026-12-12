@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.PromotionAdmission.Unification
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.TypeTheory.PromotionAdmission.Unification
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Ring
 
 /-!
 # Termination certificates, and a checked refutation of termination
@@ -29,6 +31,8 @@ outright.
 
 No certificate can orient a looping rule (`no_certificate_of_loop`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

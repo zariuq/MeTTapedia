@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocolComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolComposition
 
 /-!
 # Checked protocol targets and decline accounting
@@ -15,6 +17,8 @@ checks or counters skips their operations entirely. Native predicates, macro
 overrides, C identifier hygiene and physical counter storage are separate
 implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

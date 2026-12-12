@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.State
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.State
 
 /-!
 # A typed view of live rows, retaining knowledge and occurrence identity
@@ -8,6 +10,8 @@ keeps the exact frame, knowledge and every live row, including intensional
 schema code and captured-variable sharing. It forgets only absent label slots;
 it does not quotient equal payloads at different occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

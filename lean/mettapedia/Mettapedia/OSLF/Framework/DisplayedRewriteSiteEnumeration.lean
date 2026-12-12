@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.DisplayedLanguage
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedLanguage
 
 /-!
 # Enumeration of displayed rewrite sites
@@ -14,6 +16,9 @@ smaller authored request is covered by it, which gives sparse generation a
 precise meaning: it is a selected subfamily of the full construction rather
 than a different typing semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Language
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Language
 
 /-!
 # The sixteen rewrites of the candidate, read on patterns
@@ -20,6 +22,9 @@ of the part is taken in the space of the whole (`premisesAt_runs_inv`).
 `left_heads` lists the heads of the sixteen left sides: nine are a run, and
 the others are an application, a product, an abstraction or a dropping.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

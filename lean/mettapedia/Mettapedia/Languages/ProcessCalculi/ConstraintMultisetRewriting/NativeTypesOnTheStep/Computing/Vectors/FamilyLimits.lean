@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.NotUnitary
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.NotUnitary
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.NotUnitary
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Where a recursive family shows: two unification problems a user meets
 
@@ -25,6 +28,9 @@ known successor length compute without matching**, and that no empty case arises
 zero the eliminator is stuck on a variable vector as for an inductive family
 (`TowerVectors.vecElim_stuck_zero_vector`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

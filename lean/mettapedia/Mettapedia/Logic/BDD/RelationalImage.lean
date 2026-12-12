@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.StateTransducer
-import Mettapedia.Logic.BDD.Projection
+module
+
+public import Mettapedia.Logic.BDD.StateTransducer
+public import Mettapedia.Logic.BDD.Projection
 
 /-!
 # Forward symbolic images and output-safety preconditions
@@ -13,6 +15,8 @@ Universal predecessor is output safety, not existence or termination: a state
 with no successor satisfies it vacuously. A total-result profile must separately
 require a successor. These operations forget multiplicity by design.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

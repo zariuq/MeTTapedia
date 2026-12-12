@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedCore
 
 /-!
 # PNP v13 fielded switching: cell-half and matching equivalences
 
 Equivalence between recursive fixed-field switching, residual cell-half obligations, and recursive same-cell failure matching.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

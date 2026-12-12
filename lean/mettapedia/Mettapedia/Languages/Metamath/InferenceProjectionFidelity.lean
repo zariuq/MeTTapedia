@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Metamath.InferenceProjectionParserBridge
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjectionParserBridge
+
+@[expose] public section
 
 /-!
 # Database fidelity of the Metamath inference projection
@@ -59,7 +63,7 @@ theorem projectHypothesis?_eq_some_fidelity
                           cases symbol with
                           | const name => simp [hformula] at hdecode
                           | var variableName =>
-                              simp [hformula] at hdecode
+                              simp [hformula, guard, Option.bind_eq_some_iff] at hdecode
                               obtain ⟨hembedded, hview⟩ := hdecode
                               subst embeddedLabel
                               subst hypothesis
@@ -68,7 +72,7 @@ theorem projectHypothesis?_eq_some_fidelity
           cases hformula : ConstantHeadedFormula.ofRuntime? runtimeFormula with
           | none => simp [hformula] at hdecode
           | some formula =>
-              simp [hformula] at hdecode
+              simp [hformula, guard, Option.bind_eq_some_iff] at hdecode
               obtain ⟨hembedded, hview⟩ := hdecode
               subst embeddedLabel
               subst hypothesis
@@ -92,13 +96,13 @@ theorem projectHypotheses?_forall₂
       cases hhead : projectHypothesis? db label with
       | none => simp [projectHypotheses?, hhead] at hproject
       | some headHypothesis =>
-          simp [projectHypotheses?, hhead] at hproject
-          obtain ⟨tailHypotheses, htail, hresult⟩ := hproject
-          have htail' :
-              projectHypotheses? db labels = some tailHypotheses := by
-            exact htail
-          cases hresult
-          exact .cons hhead (ih tailHypotheses htail')
+          have decomposed : (labels.mapM (projectHypothesis? db)).bind
+              (fun tail => some (headHypothesis :: tail)) = some hypotheses := by
+            simpa [projectHypotheses?, hhead] using hproject
+          obtain ⟨tailHypotheses, htail, hresult⟩ := Option.bind_eq_some_iff.mp decomposed
+          have same := Option.some.inj hresult
+          subst hypotheses
+          exact .cons hhead (ih tailHypotheses htail)
 
 /-- The projected views expose exactly the source frame's hypothesis labels,
 in the same order. -/
@@ -133,7 +137,7 @@ theorem projectAssertion?_eq_some_fidelity
   have heq : embeddedLabel = label := by
     by_contra hne
     simp [projectAssertion?, hne] at hproject
-  simp [projectAssertion?, heq] at hproject
+  simp [projectAssertion?, heq, guard, Option.bind_eq_some_iff] at hproject
   obtain ⟨formula, hformula, hypotheses, hhypotheses,
     _hframe, _hformulaFrame, hassertion⟩ := hproject
   subst assertion

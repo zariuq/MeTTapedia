@@ -44,8 +44,12 @@ says the split lands in the right place. An indexed formulation needs
 `getD`-across-append lemmas that do not exist, which is what an earlier attempt
 foundered on.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.FanOut
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.FanOut
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
+
+@[expose] public section
 
 set_option autoImplicit false
 

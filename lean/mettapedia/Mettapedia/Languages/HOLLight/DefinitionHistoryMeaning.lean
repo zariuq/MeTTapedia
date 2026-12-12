@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.DefinitionHistorySchemas
-import Mettapedia.Languages.HOLLight.MM0Meaning
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionHistorySchemas
+public import Mettapedia.Languages.HOLLight.MM0Meaning
+
+@[expose] public section
 
 /-!
 # Configured MM0 acceptance and constructed HOL history meaning

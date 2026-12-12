@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mettapedia.Coalgebra.CoherentFiniteViewSystem
-import Mettapedia.Computability.ComputationalTrinity
+module
+
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mettapedia.Coalgebra.CoherentFiniteViewSystem
+public import Mettapedia.Computability.ComputationalTrinity
 
 /-!
 # Computational trinity of finite observations
@@ -10,6 +12,8 @@ exact trinity exists precisely when both supplied maps are bijective. Carrier
 isomorphisms alone do not certify those maps. Streams supply the independent
 controls; arbitrary inverse systems use the same interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

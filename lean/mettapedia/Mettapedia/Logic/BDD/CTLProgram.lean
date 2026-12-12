@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.NestedCTL
-import Mettapedia.Logic.BDD.Canonical
+module
+
+public import Mettapedia.Logic.BDD.NestedCTL
+public import Mettapedia.Logic.BDD.Canonical
 
 /-!
 # Shared topological CTL programs
@@ -13,6 +15,8 @@ The operation count here is the number of instruction visits, not constant
 time per BDD operation or associative-list lookup. Source function effects,
 round counters, native hash tables and physical lifetimes require adapters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

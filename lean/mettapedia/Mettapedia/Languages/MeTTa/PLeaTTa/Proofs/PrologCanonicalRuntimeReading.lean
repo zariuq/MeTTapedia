@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: CanonicalRuntimeReading,
   CanonicalRuntimeReading.functional
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCanonicalRuntimeReading
 
@@ -362,8 +367,8 @@ theorem source_nil_and_empty_list_are_distinct :
   · exact .atom (by decide) (by decide) (by decide) (by decide)
   · exact ⟨.nil, nilA_ne_source_nil.symm⟩
 
-private def partialArgumentsTree : Tree := .node .nil []
-private def partialArgumentsAtom : Atom := nilA
+def partialArgumentsTree : Tree := .node .nil []
+def partialArgumentsAtom : Atom := nilA
 
 /-- The intended partial-value reading remains admitted. -/
 theorem partial_value_is_admitted :

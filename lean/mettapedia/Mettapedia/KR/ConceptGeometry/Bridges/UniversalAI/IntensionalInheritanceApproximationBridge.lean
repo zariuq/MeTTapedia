@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceSolomonoffBridge
-import Mettapedia.UniversalAI.UniversalPredictionConditionalApproximation
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceSolomonoffBridge
+public import Mettapedia.UniversalAI.UniversalPredictionConditionalApproximation
 
 /-!
 # Approximate Intensional Inheritance from Universal-Mixture Approximants
@@ -20,6 +22,8 @@ Negative example:
 - if either conditional is extremely small, logarithmic amplification can
   dominate, so no uniform approximation theorem is claimed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.IntensionalInheritance
 

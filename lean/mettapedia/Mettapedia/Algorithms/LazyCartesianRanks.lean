@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.RankedPrefix
+module
+
+public import Mettapedia.Algorithms.RankedPrefix
 
 /-!
 # Lazy Cartesian rank extraction
@@ -13,6 +15,8 @@ vectors.  Every vector has an operational path from zero.  Monotone child
 costs prove that the actual lazy selector publishes globally best prefixes.
 No exhaustive Cartesian family is passed to the selector.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

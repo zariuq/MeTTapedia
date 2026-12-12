@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Filter
-import Mettapedia.Logic.LinearLogic.KnowledgeTensor
+module
+
+public import Mathlib.Data.Multiset.Filter
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensor
 
 /-!
 # Checks that read the residual frame, and where the tensor reading stops
@@ -30,6 +32,8 @@ knowledge (`check_mono`) and need not be stable under growth of the frame.
   check into a guard on that value. It is exact for every checked system, and it has no frame law
   for atoms at all (`cell_not_additive`). Exactness without additivity therefore isolates nothing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

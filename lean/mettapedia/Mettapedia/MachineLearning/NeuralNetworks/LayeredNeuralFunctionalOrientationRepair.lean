@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalTransposeSymmetry
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalTransposeSymmetry
 
 /-!
 # Orientation-aware repair of isolated-square transpose symmetry
@@ -13,6 +15,8 @@ The source layer is recovered at coefficients `(1, 1)`; asymmetric
 coefficients can distinguish orientation.  No claim of universal minimal
 equivariance is made here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

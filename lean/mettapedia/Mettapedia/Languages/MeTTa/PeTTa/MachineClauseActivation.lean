@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineClauseReads
-import Mettapedia.Languages.MeTTa.PeTTa.AtomSchematicReads
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineClauseReads
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomSchematicReads
 
 /-!
 # Computed matching answers realize captured schematic rows
@@ -13,6 +15,9 @@ checked by the same unifier; independent field matches are not substituted.
 This connects the model's computed unifier to the schematic read protocol. It
 does not assert that the C runtime implements either side of that model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

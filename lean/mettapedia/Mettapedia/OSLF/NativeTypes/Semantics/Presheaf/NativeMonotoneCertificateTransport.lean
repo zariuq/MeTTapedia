@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
 
 /-!
 # Finite monotonicity certificate substitution
@@ -8,6 +10,9 @@ for the checked monotonicity proposition. The full generation check is
 preserved using these finite certificates for the transported operator,
 monotonicity premise and dependent tested argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

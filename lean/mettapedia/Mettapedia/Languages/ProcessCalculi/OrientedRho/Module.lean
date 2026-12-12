@@ -1,8 +1,59 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.OrientationSettle
-import Mettapedia.OSLF.MeTTaIL.DistributiveRecognition
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.OrientationSettle
+public import Mettapedia.OSLF.MeTTaIL.DistributiveRecognition
+public import Mathlib.Data.ZMod.Basic
+
+public import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import all Mettapedia.OSLF.MeTTaIL.OrientationSettle
+import all Mettapedia.OSLF.MeTTaIL.DistributiveRecognition
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+import all Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands.Surface
+import all Mettapedia.OSLF.MeTTaIL.RuleBinding
+import all Mettapedia.GSLT.LanguageDef.LanguageSortInference
+import all Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
+import all Mettapedia.Data.List.MapFixed
+import all Mettapedia.OSLF.MeTTaIL.OrientationAuthored
+import all Mettapedia.OSLF.MeTTaIL.DistributiveLaws
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+public import Mettapedia.OSLF.MeTTaIL.OrientationFrame
+public meta import Mettapedia.OSLF.MeTTaIL.OrientationFrame
+public import Mathlib.Algebra.Group.TypeTags.Basic
+public meta import Mathlib.Algebra.Group.TypeTags.Basic
+public import Mettapedia.OSLF.MeTTaIL.Orientation
+public meta import Mettapedia.OSLF.MeTTaIL.Orientation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public meta import Mettapedia.OSLF.MeTTaIL.OrientationSettle
+public meta import Mettapedia.OSLF.MeTTaIL.DistributiveRecognition
+public meta import Mathlib.Data.ZMod.Basic
+public meta import Mettapedia.Tools.KernelReflexivity
+
+@[expose] public section
 
 /-!
 # Oriented processes, from their module
@@ -288,3 +339,5 @@ discharging continuation leaves in place, so the two differ. -/
   actedSummand
 
 end Mettapedia.Languages.ProcessCalculi.OrientedRho
+
+end

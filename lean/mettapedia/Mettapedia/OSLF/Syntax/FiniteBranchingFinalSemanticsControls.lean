@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingFinalSemantics
-import Mettapedia.OSLF.Syntax.FiniteBranchingBisimulationControls
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCongruenceControls
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingFinalSemantics
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBisimulationControls
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCongruenceControls
 
 /-!
 # Complete final behavior, erased multiplicity and delayed distinctions
@@ -13,6 +15,8 @@ initial step can differ at a later label. Constructor controls use the
 actual nondeterministic GSOS law and the already proved full-context
 congruence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

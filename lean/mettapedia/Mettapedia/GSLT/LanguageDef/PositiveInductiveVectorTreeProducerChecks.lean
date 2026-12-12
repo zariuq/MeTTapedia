@@ -1,7 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProofEvaluation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProofEvaluation
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProofEvaluation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchComparison
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchComparison
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Original VectorTree bundle production checkpoints
@@ -12,6 +19,9 @@ projection equation. The final result proves success of the original code
 producer at fuel 256. Publication still requires replay of that original
 produced code against the original requested type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -87,14 +97,14 @@ def candidateType6 : Tower.Tm 5 :=
 
 local instance : DecidableRel inventoryRules.headEq :=
   fun h u => inferInstanceAs (Decidable (Tower.rules.headEq h u))
-private def applicationSearch {n : Nat} (term : Tower.Tm n) : Option (inventoryDecoder.Code n) :=
+def applicationSearch {n : Nat} (term : Tower.Tm n) : Option (inventoryDecoder.Code n) :=
   match term with
   | .app _ _ => inventorySearchRoot term
   | _ => none
 private theorem applicationSearch_exact : @inventorySearchRoot = @applicationSearch := by
   funext n term
   cases term <;> rfl
-private def choicesAt (search : {n : Nat} → Tower.Tm n → Option (inventoryDecoder.Code n)) :
+def choicesAt (search : {n : Nat} → Tower.Tm n → Option (inventoryDecoder.Code n)) :
     FormationSensitiveElaboration.Choices Tower.Head inventoryDecoder.Code :=
   { inventoryChoices with
     normalize := fun fuel term => StructuralConversionSearch.termProjection inventoryDecoder.decode search fuel term

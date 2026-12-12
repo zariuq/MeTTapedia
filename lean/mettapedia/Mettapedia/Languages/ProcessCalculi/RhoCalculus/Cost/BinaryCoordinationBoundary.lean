@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinExamples
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinExamples
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
 
 /-!
 # Binary-coordination boundary for atomic cost joins
@@ -14,6 +16,8 @@ This local theorem does not claim that every weak multi-step encoding is
 impossible.  It isolates the precise one-step coordination mismatch that such
 an encoding must account for.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

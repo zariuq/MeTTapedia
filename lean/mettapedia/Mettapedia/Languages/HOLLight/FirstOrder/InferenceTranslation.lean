@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Translation.CalculusSimulation
-import Mettapedia.Logic.HOL.Embedding.InferenceRuleInstances
+module
+
+public import Mettapedia.Languages.MM0.Translation.CalculusSimulation
+public import Mettapedia.Logic.HOL.Embedding.InferenceRuleInstances
 
 /-!
 # Admitted first-order calculi as inference rule packages
@@ -14,6 +16,9 @@ The schemas contain only constructors and depth-zero metavariables. Arguments
 are the checker's canonical closed patterns and may themselves contain binders;
 they remain opaque substitution values rather than being encoded as schemas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

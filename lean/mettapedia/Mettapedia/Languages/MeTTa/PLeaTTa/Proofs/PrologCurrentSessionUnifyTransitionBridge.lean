@@ -9,7 +9,12 @@ Main exports:
   SpinedActiveProductPayloadResourceRelatesAt.afterUnifySuccessWith,
   SpinedActiveProductPayloadResourceRelatesAt.afterUnifySuccess
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCurrentSessionUnifyTransitionBridge
 

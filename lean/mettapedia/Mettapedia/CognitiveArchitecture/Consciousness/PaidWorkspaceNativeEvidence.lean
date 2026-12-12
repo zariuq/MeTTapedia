@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Consciousness.PaidWorkspaceDescriptions
-import Mettapedia.OSLF.Framework.PaidInterventionalEvidenceTransport
+module
+
+public import Mettapedia.CognitiveArchitecture.Consciousness.PaidWorkspaceDescriptions
+public import Mettapedia.OSLF.Framework.PaidInterventionalEvidenceTransport
 
 /-!
 # Native comprehension and dependent sums for paid workspace receipts
@@ -14,6 +16,9 @@ the event counter, but the dependent-sum receipt retains the source index and
 entire source witness. Universal elimination computes the supplied compressed
 receipt without selecting an inverse snapshot.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

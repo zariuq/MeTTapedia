@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassBase
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassBase
 /-!
 # Legacy flat names for PNP `Kpoly` actual-local support subrepair classes
 
 This module keeps the historical `PNPKpolySubrepairClass.foo` names while
 the semantic class family lives in `PNPKpolyActualLocalSubrepairClass`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatching
 
 /-!
 # Recursive scoped matching with collection equality
@@ -12,6 +14,9 @@ The independent meaning quantifies over collection decompositions satisfying
 is permutation or membership equality, not arbitrary authored equations,
 flattening, scope extrusion, or a normalization-coherence certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireExecutions
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireExecutions
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+
+import all Mettapedia.GSLT.Compilation.EvaluationWireExecutions
+import all Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Modal observations on authored evaluation and addressed physical firings
 
@@ -20,7 +51,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT gsltOSLF)
 open Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes (formulaNativeType)
 open HennessyMilner (System Formula)
 
-private abbrev observed {X A : Type} (step : X → X → Prop) (read : A → X → Prop) : System (equalityGSLT X step) :=
+abbrev observed {X A : Type} (step : X → X → Prop) (read : A → X → Prop) : System (equalityGSLT X step) :=
   HennessyMilner.System.ofObserved ⟨A,read⟩ (fun _ _ _ h => h ▸ Iff.rfl)
 
 variable {O A : Type} [DecidableEq O] (m : Machine) (env : RelationEnv) (snap : Snapshot O m.language)
@@ -80,3 +111,5 @@ theorem same_modal_view {V : Type} [DecidableEq V] (ordinary : OrdinarySource m.
     exact (l f).trans (r f).symm
 
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths
+
+end

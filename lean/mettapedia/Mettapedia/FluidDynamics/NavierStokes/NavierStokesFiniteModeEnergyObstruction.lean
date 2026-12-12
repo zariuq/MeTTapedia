@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearMatrixExamples
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroFiniteEnergy
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroWitness
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearMatrixExamples
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroFiniteEnergy
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroWitness
 
 /-!
 # Finite-Mode Energy Obstructions
@@ -11,6 +13,9 @@ proves smooth global pointwise PDE identities for polynomial linear modes; here
 we record the finite-energy boundary: an active nonzero matrix-linear mode is
 not a finite-energy Navier--Stokes witness on `ℝ^3`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

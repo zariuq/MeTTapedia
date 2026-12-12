@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.SymmetryKeys.Terms
+module
+
+public import Mettapedia.InformationTheory.SymmetryKeys.Terms
 
 /-!
 # Orbit keys: renamings and the argument orders of declared heads
@@ -29,6 +31,8 @@ heads, at every depth".
 This is the specification: computing it lists every arrangement.  Faster keys are compared with it
 in `TreeCanon`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.SymmetryKeys
 
@@ -433,7 +437,7 @@ def gen (c : A → Prop) (p : List ℕ) (i : ℕ) : Pos c := FreeGroup.of (p, i)
 theorem Pos.induction_on {c : A → Prop} {C : Pos c → Prop} (w : Pos c) (one : C 1)
     (of : ∀ p i, C (gen c p i)) (inv_of : ∀ p i, C (gen c p i) → C (gen c p i)⁻¹)
     (mul : ∀ x y : Pos c, C x → C y → C (x * y)) : C w :=
-  FreeGroup.induction_on (C := C) w one (fun g => of g.1 g.2) (fun g => inv_of g.1 g.2) mul
+  FreeGroup.induction_on (motive := C) w one (fun g => of g.1 g.2) (fun g => inv_of g.1 g.2) mul
 
 /-- An exchange, as a permutation of terms. -/
 def swapPerm (g : List ℕ × ℕ) : Equiv.Perm (ETm A V) :=

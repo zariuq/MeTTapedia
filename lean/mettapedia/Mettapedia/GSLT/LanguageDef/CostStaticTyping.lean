@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
-import Mettapedia.GSLT.LanguageDef.ConstructorFragmentSupport
-import Mettapedia.GSLT.LanguageDef.ContextSupport
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+public import Mettapedia.GSLT.LanguageDef.ConstructorFragmentSupport
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
 
 /-!
 # Typed transport of declaration-derived Cost static fragments
@@ -16,6 +18,9 @@ The restriction is load-bearing for the base fiber: the two interaction
 principals have position-sensitive continuation types and are therefore
 opaque region boundaries, not uniformly mapped static constructors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

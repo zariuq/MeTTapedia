@@ -1,6 +1,15 @@
-import Mettapedia.Languages.Lean.Recursion.Core
-import Mettapedia.Languages.Lean.Recursion.Controls
-import Mettapedia.Languages.Lean.Recursion.Coverage
+module
+
+public import Mettapedia.Languages.Lean.Recursion.Core
+public import Mettapedia.Languages.Lean.Recursion.Controls
+public import Mettapedia.Languages.Lean.Recursion.Coverage
+public meta import Mettapedia.Languages.Lean.Recursion.Core
+public meta import Mettapedia.Languages.Lean.Recursion.Controls
+public meta import Mettapedia.Languages.Lean.Recursion.Coverage
+-- Existing import all needed to read Derive.registry entries exported only in Core's private env.
+import all Mettapedia.Languages.Lean.Recursion.Core
+
+@[expose] public section
 
 /-!
 # Source-linked recursion qualification
@@ -34,3 +43,5 @@ open Mettapedia.Languages.Lean.Recursion
 #print axioms Core.Mod.bridge
 #print axioms Controls.changed_at_zero
 #print axioms Controls.badRelation_not_wellFounded
+
+end

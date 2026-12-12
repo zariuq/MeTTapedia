@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TestedRewriting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TestedRewriting
 
 /-!
 # Rewriting by matching, with unknowns that tells determine
@@ -32,6 +34,9 @@ replaces its read (`SchematicFacts.variant`).
 
 Only the rule of the firing needs to be in the fragment; the theorems are stated per rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -249,7 +254,7 @@ variable [DecidableEq O] {rules : List SRule}
 
 section Agreement
 
-variable {s : SState O} (g : Firing O E {r | r ∈ rules} s.frame)
+variable {s : SState O} (g : Firing O E (Program.ofList rules) s.frame)
 
 omit [DecidableEq O] in
 /-- A solution that reads every unknown of a term as an instantiation does, reads the opened term as its
@@ -329,7 +334,7 @@ end Agreement
 /-- **An admitted firing of a rule of the determined fragment, at a state that reads as rows, is a match by
 occurrences**, whose checks hold at the entry bag, and its result reads as the rows after it. -/
 theorem dmatches_of_admitted {s : SState O} {rows : O → Expr} (reads : Reads s rows)
-    (g : Firing O E {r | r ∈ rules} s.frame) (fragmentRule : RangeRestrictedDetermined g.rule)
+    (g : Firing O E (Program.ofList rules) s.frame) (fragmentRule : RangeRestrictedDetermined g.rule)
     (admitted : (schematicStep O rules).Admits (s := s) g) :
     ∃ θ : ℕ → Expr, DMatches s rows g.rule θ g.selection.taken g.selection.read ∧
       Reads ((schematicStep O rules).result g admitted)
@@ -381,14 +386,15 @@ theorem dmatches_of_admitted {s : SState O} {rows : O → Expr} (reads : Reads s
 that renames the rule's unknowns beyond a bound at least `stateBound s`, and fresh distinct made identities. Its
 result reads as the rows after it. -/
 theorem admitted_of_dmatches {s : SState O} {rows : O → Expr} (reads : Reads s rows) {r : SRule}
-    (member : r ∈ rules) (fragmentRule : RangeRestrictedDetermined r) {θ : ℕ → Expr} {taken read : List O}
+    (member : (Program.ofList rules).Occurrences r) (fragmentRule : RangeRestrictedDetermined r)
+    {θ : ℕ → Expr} {taken read : List O}
     (matched : DMatches s rows r θ taken read) {N : ℕ} (beyond : stateBound s ≤ N) {made : List O}
     (madeNodup : made.Nodup) (madeLength : made.length = r.body.produce.length)
     (madeFresh : ∀ o ∈ made, o ∉ s.present) :
     ∃ admitted : (schematicStep O rules).Admits (s := s)
-        (⟨r, member, PUnit.unit, shift N, ⟨taken, read, made⟩, []⟩ : Firing O E {r | r ∈ rules} s.frame),
+        (⟨r, member, PUnit.unit, shift N, ⟨taken, read, made⟩, []⟩ : Firing O E (Program.ofList rules) s.frame),
       Reads ((schematicStep O rules).result _ admitted) (rowsAfter rows made (r.body.produce.map (inst θ))) := by
-  let g : Firing O E {r | r ∈ rules} s.frame := ⟨r, member, PUnit.unit, shift N, ⟨taken, read, made⟩, []⟩
+  let g : Firing O E (Program.ofList rules) s.frame := ⟨r, member, PUnit.unit, shift N, ⟨taken, read, made⟩, []⟩
   have takeLength : r.body.take.length = taken.length := by
     rw [← List.length_map (f := inst θ), matched.takes, List.length_map]
   have readLength : r.body.read.length = read.length := by
@@ -446,7 +452,7 @@ def DRewrites (rules : List SRule) (bag bag' : Multiset Expr) : Prop :=
 /-- **An admitted firing at a state that reads as a bag is one rewrite of the bag**, and its result reads as the
 rewritten bag. -/
 theorem readsBag_backward_determined {s : SState O} {bag : Multiset Expr} (reads : ReadsBag s bag)
-    (g : Firing O E {r | r ∈ rules} s.frame) (fragmentRule : RangeRestrictedDetermined g.rule)
+    (g : Firing O E (Program.ofList rules) s.frame) (fragmentRule : RangeRestrictedDetermined g.rule)
     (admitted : (schematicStep O rules).Admits (s := s) g) :
     ∃ bag', DRewrites rules bag bag' ∧ ReadsBag ((schematicStep O rules).result g admitted) bag' := by
   obtain ⟨rows, reads, rfl⟩ := reads
@@ -456,7 +462,8 @@ theorem readsBag_backward_determined {s : SState O} {bag : Multiset Expr} (reads
   have lengths : g.selection.made.length = (g.rule.body.produce.map (inst θ)).length := by
     rw [List.length_map]
     exact produceLength.symm
-  refine ⟨_, ⟨g.rule, g.member, θ, (s.present \ g.selection.taken.toFinset).val.map rows, ?_, ?_,
+  refine ⟨_, ⟨g.rule, Program.mem_ofList.mp g.member, θ, (s.present \ g.selection.taken.toFinset).val.map rows,
+    ?_, ?_,
     matched.tells, matched.checks, rfl⟩, ⟨_, after,
       (bag_after s.present rows g.selection madeNodup lengths enabled.fresh).trans (add_comm _ _)⟩⟩
   · have whole := bagOf_split rows (C := ⟨[], s.present⟩) takenNodup enabled.taken_subset
@@ -474,7 +481,7 @@ theorem readsBag_backward_determined {s : SState O} {bag : Multiset Expr} (reads
 are infinitely many and the rules are in the determined fragment. -/
 theorem readsBag_forward_determined [Infinite O] (fragment : ∀ r ∈ rules, RangeRestrictedDetermined r)
     {s : SState O} {bag bag' : Multiset Expr} (reads : ReadsBag s bag) (rewrites : DRewrites rules bag bag') :
-    ∃ (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
+    ∃ (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
       ReadsBag ((schematicStep O rules).result g admitted) bag' := by
   obtain ⟨rows, reads, rfl⟩ := reads
   obtain ⟨r, member, θ, rest, split, readsIn, tells, checks, rfl⟩ := rewrites
@@ -496,7 +503,8 @@ theorem readsBag_forward_determined [Infinite O] (fragment : ∀ r ∈ rules, Ra
     ⟨takenNodup, takenIn, fun o inside => (Finset.mem_sdiff.mp (readIn o inside)).1,
       fun o inside taking => (Finset.mem_sdiff.mp (readIn o inside)).2 (List.mem_toFinset.mpr taking),
       takenRows.symm, readRows.symm, tells, checks⟩
-  obtain ⟨admitted, after⟩ := admitted_of_dmatches reads member (fragment r member) matched le_rfl madeNodup
+  obtain ⟨site⟩ := Program.exists_occurrence_ofList member
+  obtain ⟨admitted, after⟩ := admitted_of_dmatches reads site (fragment r member) matched le_rfl madeNodup
     madeLength madeFresh
   have lengths : made.length = (r.body.produce.map (inst θ)).length := by
     rw [List.length_map]
@@ -510,14 +518,14 @@ theorem readsBag_forward_determined [Infinite O] (fragment : ∀ r ∈ rules, Ra
 /-- **No firing is admitted exactly when the bag has no rewrite.** -/
 theorem stuck_iff_determined [Infinite O] (fragment : ∀ r ∈ rules, RangeRestrictedDetermined r)
     {s : SState O} {bag : Multiset Expr} (reads : ReadsBag s bag) :
-    (∀ g : Firing O E {r | r ∈ rules} s.frame, ¬ (schematicStep O rules).Admits (s := s) g) ↔
+    (∀ g : Firing O E (Program.ofList rules) s.frame, ¬ (schematicStep O rules).Admits (s := s) g) ↔
       ∀ bag', ¬ DRewrites rules bag bag' := by
   constructor
   · intro stuck bag' rewrites
     obtain ⟨g, admitted, -⟩ := readsBag_forward_determined fragment reads rewrites
     exact stuck g admitted
   · intro none g admitted
-    obtain ⟨bag', rewrites, -⟩ := readsBag_backward_determined reads g (fragment g.rule g.member) admitted
+    obtain ⟨bag', rewrites, -⟩ := readsBag_backward_determined reads g (fragment g.rule (Program.mem_ofList.mp g.member)) admitted
     exact none bag' rewrites
 
 #print axioms pairsList_sound

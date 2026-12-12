@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.ResourceGrouping
-import Mettapedia.GSLT.Core.BranchingTemporal
-import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
+module
+
+public import Mettapedia.GSLT.Causality.ResourceGrouping
+public import Mettapedia.GSLT.Core.BranchingTemporal
+public import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
 
 /-!
 # The search of a resource system as a branching process
@@ -21,6 +23,9 @@ budget is spent while work remains emits nothing and has no children: the
 budget is exhausted, not the work. Every scheduler completes the budgeted
 search, and the bag of its answers is the bag of runs within the budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -436,7 +441,7 @@ open Mettapedia.OSLF.Binding
 variable {Token : Type} [DecidableEq Token] (T : System.{0, 0} Token)
 variable {V : Type} [Monoid V]
 
-private theorem takeRepublish_path_next
+theorem takeRepublish_path_next
     (catalogueAt : Multiset Token → List T.Entry)
     (coefficient : (List T.Entry × Multiset Token) → T.Entry → V)
     (node : (List T.Entry × Multiset Token) × V) :

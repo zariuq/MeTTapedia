@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.Finite
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import Mettapedia.Enactive.Finite
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Finite weakness weights and the task-coverage prior
@@ -27,6 +29,8 @@ semimeasure: the former rewards semantic freedom in a fixed finite abstraction
 layer, while the latter rewards short descriptions relative to a universal
 prefix machine (Solomonoff, *A Formal Theory of Inductive Inference*, 1964).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

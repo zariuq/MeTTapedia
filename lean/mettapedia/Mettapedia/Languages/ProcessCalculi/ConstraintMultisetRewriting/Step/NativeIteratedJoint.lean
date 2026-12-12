@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedControls
 
 /-!
 # One joint state for every order, and clearness is not kept by residuals
@@ -18,6 +20,8 @@ The residuals of two pairwise clear firings after a third pairwise clear firing 
 So the residual of a pairwise clear family is not pairwise clear, and `FamilyClear`'s joint
 solvability is what `familyClear_residual` keeps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

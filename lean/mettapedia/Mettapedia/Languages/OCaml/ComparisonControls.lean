@@ -1,16 +1,20 @@
-import Mettapedia.Languages.OCaml.ComparisonPrimitive
+module
+
+public import Mettapedia.Languages.OCaml.ComparisonPrimitive
 
 /-! Positive and separating source controls for structural comparison.
 They distinguish strict-prefix termination from an equal prefix reaching a
 function, and constant constructors from payload-carrying constructors.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.OCaml.ComparisonControls
 
-private def integer (number : Int) : Value := .literal (.integer number)
-private def closure : Value := .closure (.lambda 0) []
+def integer (number : Int) : Value := .literal (.integer number)
+def closure : Value := .closure (.lambda 0) []
 
 theorem strict_prefix_skips_function :
     Primitive.less.eval [.tuple [integer 0, closure], .tuple [integer 1, closure]] =

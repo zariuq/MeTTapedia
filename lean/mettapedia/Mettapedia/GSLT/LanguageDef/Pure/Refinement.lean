@@ -7,10 +7,14 @@ introduction, slot order, context extension, and dependent substitution are
 deterministic checker work.  The bounded `canComplete` search filters raw steps
 exactly as the sealed Gauthier mask does.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.RefinementInterface
-import Mettapedia.GSLT.LanguageDef.Pure.Statics
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.RefinementInterface
+public import Mettapedia.GSLT.LanguageDef.Pure.Statics
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureRefinement
 
@@ -23,20 +27,21 @@ inductive Action where
   | selectBoundHead : Nat → Action
   | createDependentSpine : Nat → Action
   | finish
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.PureRefinement.Action
 
 /-- Obligations exposed by the generic interface. -/
 inductive Hole where
   | term : Nat → Ctx → Expr → Hole
   | finalize
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.PureRefinement.Hole
 
 /-- Continuations for deterministic lambda introduction and ordered spines. -/
 inductive Frame where
   | lambda : Expr → Frame
   | spine :
       Ctx → Nat → List Nf → Expr → Expr → Frame
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.PureRefinement.Frame
 
 /-- The four elaboration phases plus completed and accepted terms. -/
 inductive Core where
@@ -45,7 +50,7 @@ inductive Core where
   | needSpine : Nat → Ctx → Expr → List Frame → Nat → Expr → Core
   | done : Nf → Core
   | finished : Nf → Core
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.PureRefinement.Core
 
 /-- Automatically introduce every Pi before exposing a head-choice hole. -/
 def prepare (holeId : Nat) : Ctx → Expr → List Frame → Core
@@ -143,7 +148,7 @@ structure State where
   core : Core
   tokensEmitted : Nat
   maxLen : Nat
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.PureRefinement.State
 
 def initial (goal : Expr) (maxLen : Nat) : State :=
   { core := prepare 0 [] goal []

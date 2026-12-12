@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultMachineCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultSliceMatchCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultMachineCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultSliceMatchCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

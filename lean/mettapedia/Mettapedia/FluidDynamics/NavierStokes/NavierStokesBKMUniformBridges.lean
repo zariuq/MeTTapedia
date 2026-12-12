@@ -1,9 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBounds
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBounds
 
 /-!
 # Uniform-vorticity-bound bridges into explicit BKM envelope data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedCopyInvariant
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedControlReferences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedCopyInvariant
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedControlReferences
 
 /-!
 # Published-store and active-control invariants
@@ -9,6 +11,9 @@ Running controls refer into that prefix and leave no auxiliary heap token.
 Waiting controls retain the actual instruction plan and its original data
 admission, together with the bounded copying phase.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalBeta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalBeta
 
 /-!
 # Generated evidence for the three authored active positions
@@ -9,6 +11,9 @@ stored value remains outside that binder. Carrier evaluates its supplied
 active body beside the unchanged server. Actual parallel and restriction
 evidence generators earn both whole continuation endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.Expressiveness
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.Contexts.Expressiveness
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Sealing is not eliminable from a transparent MeTTa core
@@ -71,6 +73,8 @@ programs themselves return `1` and `2`.
   11(3) (1998), 189–199 (program-text reflection trivializes contextual
   equivalence).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

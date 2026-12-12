@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
+public import Mettapedia.Util.LinearHash
 
 /-!
 # The reflexive cell: replay presented as a calculus that SemanticService checks
@@ -45,6 +47,8 @@ The replay calculus is itself a validated calculus, so the construction
 iterates: each level presents the checking of the level below, and no level
 presents its own checking.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

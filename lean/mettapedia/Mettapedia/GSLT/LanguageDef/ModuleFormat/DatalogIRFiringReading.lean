@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRequestReading
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRequestReading
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
 
 /-! A firing of an actual compiled clause has a source-authorized head.
 The premise semantics supplies the final typed assignment and preserves the
 pool captures from the request. Guard and body authorization are joined
 separately to this conclusion theorem. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,9 +1,11 @@
-import Mettapedia.Logic.HOL.VectorTabulationObservations
-import Mettapedia.Logic.HOL.ConstructorEdgeIndexReadback
-import Mettapedia.Logic.HOL.ContextualSlotConditions
-import Mettapedia.Logic.HOL.BoundedFunctionEvidence
-import Mettapedia.Logic.HOL.OrderedPositionIndexComparisons
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditions
+module
+
+public import Mettapedia.Logic.HOL.VectorTabulationObservations
+public import Mettapedia.Logic.HOL.ConstructorEdgeIndexReadback
+public import Mettapedia.Logic.HOL.ContextualSlotConditions
+public import Mettapedia.Logic.HOL.BoundedFunctionEvidence
+public import Mettapedia.Logic.HOL.OrderedPositionIndexComparisons
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditions
 
 /-!
 # Reifying a native Vector from the original stored branch child contract
@@ -17,6 +19,9 @@ No restriction of stored-family admission to a chosen representation image is
 introduced, and no whole-function or arbitrary parent-motive transport follows
 from the pointwise theorem alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -49,7 +54,7 @@ private theorem castFreeForward {H K : List (Formula Const Ξ)} {first second : 
     (proof.castIndices hypotheses formula).FunctionExtensionalityFree :=
   (ProofSyntax.functionExtensionalityFree_castIndices hypotheses formula proof).mpr free
 
-@[irreducible] private def moveIndex {H K : List (Formula Const Ξ)} {first second : Formula Const Ξ}
+@[irreducible] def moveIndex {H K : List (Formula Const Ξ)} {first second : Formula Const Ξ}
     (proof : ProofSyntax Const H first) (hypotheses : H = K) (formula : first = second) :
     ProofSyntax Const K second := proof.castIndices hypotheses formula
 

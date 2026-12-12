@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSelection
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSelection
 
 /-!
 # Scheduled dispatch after the compressed assertion drain
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSe
 Once the normal-dispatch bridge has been selected after the four-probe drain,
 the rule-scoped work queue performs its exact physical firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

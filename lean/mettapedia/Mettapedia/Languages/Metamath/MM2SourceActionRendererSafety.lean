@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SurfaceProgramSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SurfaceProgramSafety
 
 /-
 
@@ -142,6 +144,9 @@ small interface records that composition without importing any one concrete
 verifier. A concrete profile must still provide its own row certificates; this
 theorem only combines them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

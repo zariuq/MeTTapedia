@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoNativeTransport
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoNativeTransport
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointControls
 
 /-!
 # Native observations distinguish an enabled network from its final sends
@@ -8,6 +10,9 @@ The existing two-communication example supplies invariant source safety.
 Its first firing has an exact endpoint certificate in the rho native logic;
 after both firings, neither source nor target has another successor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

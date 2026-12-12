@@ -1,5 +1,10 @@
-import MeTTailCore
-import Algorithms.MeTTa.Simple.Semantics.DeterministicStrategy
+module
+
+public import MeTTailCore
+public import Algorithms.MeTTa.Simple.Semantics.DeterministicStrategy
+
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.DeterministicEval
 
@@ -22,19 +27,19 @@ structure Preservation (I : Interface σ) (P : σ → Prop) where
       I.evalTupleIntrinsic s elems = (s', out) →
       P s → P s'
 
-private def boolOfPattern? : Pattern → Option Bool
+def boolOfPattern? : Pattern → Option Bool
   | .apply "True" [] => some true
   | .apply "true" [] => some true
   | .apply "False" [] => some false
   | .apply "false" [] => some false
   | _ => none
 
-private abbrev DetMemo := List (Pattern × Pattern)
+abbrev DetMemo := List (Pattern × Pattern)
 
-private def detMemoLookup (memo : DetMemo) (term : Pattern) : Option Pattern :=
+def detMemoLookup (memo : DetMemo) (term : Pattern) : Option Pattern :=
   (memo.find? (fun kv => kv.1 == term)).map Prod.snd
 
-private def detMemoInsert (memo : DetMemo) (term out : Pattern) (limit : Nat) : DetMemo :=
+def detMemoInsert (memo : DetMemo) (term out : Pattern) (limit : Nat) : DetMemo :=
   let updated := (term, out) :: (memo.filter (fun kv => kv.1 != term))
   if updated.length <= limit then
     updated
@@ -42,7 +47,7 @@ private def detMemoInsert (memo : DetMemo) (term out : Pattern) (limit : Nat) : 
     updated.take limit
 
 mutual
-  private def evalArgs (I : Interface σ) (s : σ) (fuel : Nat)
+  def evalArgs (I : Interface σ) (s : σ) (fuel : Nat)
       (memo : DetMemo) (args : List Pattern) : σ × DetMemo × List Pattern :=
     match args with
     | [] => (s, memo, [])
@@ -51,7 +56,7 @@ mutual
         let (s2, memo2, restV) := evalArgs I s1 fuel memo1 rest
         (s2, memo2, aV :: restV)
 
-  private def evalMemo (I : Interface σ) (s : σ) (fuel : Nat)
+  def evalMemo (I : Interface σ) (s : σ) (fuel : Nat)
       (memo : DetMemo) (term : Pattern) : σ × DetMemo × Pattern :=
     match fuel with
     | 0 => (s, memo, term)

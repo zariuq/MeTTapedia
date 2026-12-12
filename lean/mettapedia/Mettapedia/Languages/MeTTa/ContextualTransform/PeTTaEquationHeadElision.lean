@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStaticHeadElision
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables
-import Mettapedia.Languages.TuringMachine.InputEncoding
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStaticHeadElision
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables
+public import Mettapedia.Languages.TuringMachine.InputEncoding
+
+@[expose] public section
 
 /-!
 # Static constructor elision with a finite PeTTa equation table
@@ -88,3 +92,5 @@ theorem exact_equation_elision_undecidable : ¬ ComputablePred SafeOnInput :=
   fun decided => PeTTaStaticHeadElision.exact_elision_undecidable (decided.of_eq same_safe_inputs)
 
 end Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaEquationHeadElision
+
+end

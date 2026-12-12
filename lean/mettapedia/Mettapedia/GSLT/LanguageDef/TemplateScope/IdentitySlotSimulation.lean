@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRelation
-import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRelation
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
 
 /-!
 # Template scope: the two name disciplines evaluate alike
@@ -20,6 +22,8 @@ result and its store mention.
   at some fuel, so is the first side's at some fuel.
 * `sim_iff` — together: the two runs are defined together, with related bags.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

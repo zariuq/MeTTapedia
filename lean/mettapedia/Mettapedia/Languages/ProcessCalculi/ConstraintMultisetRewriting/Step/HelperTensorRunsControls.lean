@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunRebaseControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunRebaseControls
 
 /-!
 # Two complete local runs with equal-shaped final declaration scopes
@@ -9,6 +11,8 @@ with its own helper valued forty-two and creates a function-valued helper
 valued thirteen. The two final local frames have identical shapes; the native
 joint execution retains their separate assignments and all three events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

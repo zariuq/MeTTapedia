@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain
 
 /-!
 # Matching an instance recovers it
@@ -15,6 +17,9 @@ substitution. For such a side, instantiation can be undone:
 - `traced_of_instantiate`: matching a side against its own instance (display metadata erased)
   succeeds, with captures that agree with the instantiating assignment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

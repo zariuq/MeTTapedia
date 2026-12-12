@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeTerm
+module
+
+public import Mettapedia.Logic.LP.RuntimeTerm
 
 /-!
 # Finite readback of canonical LP heap terms
@@ -13,6 +15,8 @@ visits pairwise-distinct cells, so a heap of size `n` needs at most `n + 1`
 levels.  Exhaustion reports a rational/cyclic term explicitly; it never
 silently truncates one into a finite term.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeReadback

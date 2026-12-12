@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TraceCategory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TraceCategory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observer
 
 /-!
 # Escape-relative transport
@@ -56,6 +58,8 @@ members carries it to itself (`Observation.RecordControls.sighting_swap`).
 Swaps need two firings, so trace equivalence relates runs of at most one firing only by similarity
 (`Transport.TraceEquiv.similar_of_length_le_one`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

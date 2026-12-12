@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareChecker
-import Mettapedia.GSLT.LanguageDef.TypedOccurrenceAddress
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareChecker
+public import Mettapedia.GSLT.LanguageDef.TypedOccurrenceAddress
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression
 
 /-!
 # A sorted conditional premise-output regression
@@ -11,6 +13,9 @@ metavariable but puts the same binder around both sides, so schema-side
 typing can be checked. The open target keeps its ambient variable after the
 premise produces the right-hand metavariable.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Examples.TypedPremiseOutput
 
@@ -24,7 +29,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 
 set_option autoImplicit false
 
-private abbrev term : TypeExpr := .base "Term"
+abbrev term : TypeExpr := .base "Term"
 
 /-- The original raw capture regression has mismatched side types: its
 constructor left side has a base sort, while its lambda right side has an

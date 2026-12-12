@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSteps
-import Mettapedia.Languages.ProcessCalculi.Ambient.CommEquivalences
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullObjects
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Extensions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSteps
+public import Mettapedia.Languages.ProcessCalculi.Ambient.CommEquivalences
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullObjects
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Extensions
 
 /-!
 # The laws of ambients with paths, by shape
@@ -15,6 +17,9 @@ The shapes read through object terms (`commShapes`), so a chain of laws between 
 object processes only (`comm_objectChain`). A shape's source is no variable, no abstraction and no capability, so no
 law applies inside a name or a capability term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

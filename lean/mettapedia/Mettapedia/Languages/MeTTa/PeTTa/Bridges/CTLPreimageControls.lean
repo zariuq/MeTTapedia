@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLPreimageExecution
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLPreimageExecution
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! Producer counts, bag multiplicity, logical predecessor support and live refusal. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

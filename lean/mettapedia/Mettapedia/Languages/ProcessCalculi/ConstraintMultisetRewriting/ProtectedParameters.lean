@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Logic.LP.RigidUnification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Logic.LP.RigidUnification
 
 /-!
 # Protected parameters in a two-sided first-order profile
@@ -9,6 +11,8 @@ equations still unify; protecting an eigenparameter does not turn unification
 into one-sided matching. The implementation reuses rigid unification's
 encoding into the existing LP terms and its total solver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

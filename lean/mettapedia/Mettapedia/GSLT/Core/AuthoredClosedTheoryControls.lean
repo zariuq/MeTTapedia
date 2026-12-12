@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Core.AuthoredClosedTheory
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRelations
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxLimits
-import Mathlib.CategoryTheory.Limits.Types.Limits
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.GSLT.Core.AuthoredClosedTheory
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRelations
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxLimits
+public import Mathlib.CategoryTheory.Limits.Types.Limits
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Nonidentity program transport and retained rule origins
@@ -17,6 +19,8 @@ Independent relative syntax exercises annotated abstraction and its generated
 beta law. An identity with the wrong source cannot be admitted, and a
 deliberate collision of fresh arrow names does not reflect source identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

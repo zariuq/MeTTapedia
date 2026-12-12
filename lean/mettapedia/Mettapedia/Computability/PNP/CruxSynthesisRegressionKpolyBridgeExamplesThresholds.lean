@@ -1,12 +1,16 @@
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdRegions
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdVisibleWidth
+module
+
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdRegions
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdVisibleWidth
 
 /-!
 # Kpoly bridge example threshold anchors
 
 Regression anchors for threshold-width, pairwise-agreement, and visible-budget obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 
@@ -156,7 +160,7 @@ theorem kpoly_anchor_actual_local_recovery_pairwise_agreement_boundary_regressio
       2
       fin5ProbeActualSwitchedLocalInterfaceActualSparseRecoveryPayloadBridge_predict_zero_ne_predict_two.symm
 
-private noncomputable def fin5ProbeActualSparseRecoveryPayloadThreeQuartersBridge : ℝ≥0∞ :=
+noncomputable def fin5ProbeActualSparseRecoveryPayloadThreeQuartersBridge : ℝ≥0∞ :=
   (3 : ℝ≥0∞) / 4
 
 private theorem fin5ProbeActualSparseRecoveryPayloadThreeQuartersBridge_lt_one :

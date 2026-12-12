@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Finite
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Finite
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Marginal, interval, and model mixture readouts
@@ -9,6 +11,9 @@ Mixtures combine query mass and evidence mass in the same units before
 normalization. A finite-model prior can be normalized separately from its
 likelihood history, which is important for unnormalized factor models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -144,7 +149,7 @@ structure Candidate (Id : Type*) (domains : Fin n → Nat) where
   weight : ℚ
   weight_nonneg : 0 ≤ weight
 
-private def Candidate.scored (model : Candidate Id domains) (positive : ∀ v, 0 < domains v)
+def Candidate.scored (model : Candidate Id domains) (positive : ∀ v, 0 < domains v)
     (schedule : Schedule n) (event : Event domains) : Option (ℚ × Masses) :=
   (model.state.normalizedPriorMasses? positive schedule event).map (fun result => (model.weight, result))
 

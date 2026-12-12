@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventFibre
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventFibre
 
 /-!
 # Actual receipt fibres interpret finite generated native declarations
@@ -9,6 +11,9 @@ projections. Its source and target primitives read the complete event, and its
 raw parser is proved to evaluate the authored headers to those meanings.
 Every native judgment then receives the original dependent interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

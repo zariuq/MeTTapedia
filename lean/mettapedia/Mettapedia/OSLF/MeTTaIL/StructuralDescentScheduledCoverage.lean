@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledSemantics
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledTermination
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledSemantics
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledTermination
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
 
 /-!
 # Semantic coverage of retained premise execution
@@ -11,6 +13,9 @@ constructor. Actual drainage implies complete depth-bounded publication; the
 ordinary finite-work execution is a specialization.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.StructuralDescent.Scheduled
@@ -19,10 +24,6 @@ open Syntax RuleBinding ScopedRuleMatching GeneralPremise
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 variable {matcher : MatchingExecution}
-
-abbrev Represents (matcher : MatchingExecution) :=
-  ∀ query trace final, matcher.meaning.Matches query trace final →
-    ∃ answer : matcher.Answer, matcher.trace answer = trace ∧ matcher.assignment answer = final
 
 def TaskAccepts (laws : matcher.CursorLaws) {environment : Environment} {outer : Goal}
     (task : Interpreted.Task matcher environment outer) (wanted : Interpreted.Result matcher environment outer) : Prop :=
@@ -72,7 +73,7 @@ def ExpansionAccepts (laws : matcher.CursorLaws) {environment : Environment} {go
     (wanted : Interpreted.Result matcher environment goal) : Prop :=
   wanted ∈ expansion.answers ∨ ∃ task ∈ expansion.tasks, TaskAccepts laws task wanted
 
-theorem delivered_covers (laws : matcher.CursorLaws) (represented : Represents matcher) {environment : Environment} {goal outer : Goal}
+theorem delivered_covers (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) {environment : Environment} {goal outer : Goal}
     {result : Interpreted.Result matcher environment goal} {tail : Interpreted.Continuation matcher environment goal outer}
     {wanted : Interpreted.Result matcher environment outer} (meaning : Concludes tail result wanted) :
     ExpansionAccepts laws (delivered environment outer result tail) wanted := by
@@ -147,13 +148,54 @@ theorem delivered_covers (laws : matcher.CursorLaws) (represented : Represents m
           obtain ⟨final, targetTrace, matched, typed, concludes⟩ := meaning
           simp only [ExpansionAccepts, delivered, List.not_mem_nil, false_or,
             List.mem_singleton, exists_eq_left, TaskAccepts]
-          obtain ⟨answer, traceEq, assignmentEq⟩ := represented _ targetTrace final matched
+          obtain ⟨answer, traceEq, assignmentEq⟩ := represented _ targetTrace final none matched
           cases assignmentEq
           cases traceEq
           exact ⟨Nat.zero_le _, answer, (laws.start _ _).mpr matched,
             matched, typed, concludes⟩
 
-theorem evaluate_covers (laws : matcher.CursorLaws) (represented : Represents matcher) {environment : Environment} {goal outer : Goal}
+/-- A scoped child derivation supplies the next task and its eventual reply. -/
+private theorem evaluateScopedPremise_covers (laws : matcher.CursorLaws)
+    {environment : Environment} {outer : Goal} {depth : Nat} {context : Context}
+    {premise : Premise} {initial final : Assignment}
+    {source target : Pattern} {index : Nat} {trace targetTrace : List matcher.Choice}
+    {captured completed : Assignment} {history : List (Event matcher.Choice)}
+    {tail : Interpreted.Continuation matcher environment (.premise depth context premise initial) outer}
+    {wanted : Interpreted.Result matcher environment outer} (step : ScopedStepPremise)
+    (conclude : ∀ {assignment : Assignment} {event : Event matcher.Choice},
+      GeneralPremise.Interpreted.PremiseHolds matcher.meaning environment context
+        (.scopedStep step) initial assignment event →
+      GeneralPremise.Interpreted.PremiseHolds matcher.meaning environment context premise initial assignment event)
+    (interpreted : instantiateAt? context.rule context.spec context.bound.length
+      (context.site 0) [] step.binders.length initial step.source = some source)
+    (child : GeneralPremise.Interpreted.RootFiring matcher.meaning environment
+      (step.binders ++ context.bound) step.resultType source index trace captured completed history target)
+    (ordered : decide (1 + eventsDepth history ≤ depth) = true)
+    (matched : matcher.meaning.Matches ⟨context.rule, context.spec, context.bound.length,
+      context.site 1, [], step.binders.length, initial, step.target, target⟩ targetTrace final)
+    (typed : TypedAssignment environment context final)
+    (returned : Concludes tail (.premise final
+      (.child context.premiseIndex context.quantifierDepth index (step.binders ++ context.bound)
+        source target trace targetTrace captured completed history)
+      (conclude (.scopedStep interpreted child matched typed))) wanted) :
+    ExpansionAccepts laws (evaluateScopedPremise environment outer depth context premise initial
+      step conclude tail) wanted := by
+  have earlier : index < environment.language.rewrites.length := by
+    cases child with
+    | fire declared _ _ _ _ _ _ _ _ =>
+        exact (List.getElem?_eq_some_iff.mp declared).1
+  unfold evaluateScopedPremise
+  split
+  · rename_i unavailable
+    simp [interpreted] at unavailable
+  · rename_i actual actualRead
+    obtain rfl := Option.some.inj (actualRead.symm.trans interpreted)
+    simp only [ExpansionAccepts, List.not_mem_nil, false_or,
+      List.mem_singleton, exists_eq_left, TaskAccepts]
+    exact ⟨.steps index trace captured completed history target earlier child,
+      ordered, final, targetTrace, matched, typed, returned⟩
+
+theorem evaluate_covers (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) {environment : Environment} {goal outer : Goal}
     {tail : Interpreted.Continuation matcher environment goal outer} {wanted : Interpreted.Result matcher environment outer}
     (meaning : EvaluatesTo tail wanted) :
     ExpansionAccepts laws (evaluate environment outer goal tail) wanted := by
@@ -211,52 +253,26 @@ theorem evaluate_covers (laws : matcher.CursorLaws) (represented : Represents ma
                 simpa [ExpansionAccepts, checked, TaskAccepts] using concludes
           | @step context source target actualSource actualTarget type initial final captured completed
               childIndex trace targetTrace history typed interpreted child matched finalTyped =>
-              have earlier : childIndex < environment.language.rewrites.length := by
-                cases child with
-                | fire declared _ _ _ _ _ _ _ _ =>
-                    exact (List.getElem?_eq_some_iff.mp declared).1
-              have parts : childIndex < environment.language.rewrites.length ∧
-                  decide (1 + eventsDepth history ≤ depth) = true := by
-                exact ⟨earlier, by simpa [Interpreted.Result.ordered, eventDepth] using ordered⟩
-              rw [evaluate.eq_1]
-              rw [evaluatePremise.eq_4]
+              have enough : decide (1 + eventsDepth history ≤ depth) = true := by
+                simpa only [Interpreted.Result.ordered, eventDepth] using ordered
+              rw [evaluate.eq_1, evaluatePremise.eq_4]
               split
               · rename_i unavailable
                 simp [typed] at unavailable
-              · rename_i actualType actualTyped
-                have same : actualType = type := Option.some.inj (actualTyped.symm.trans typed)
+              · rename_i actualType found
+                have same : actualType = type := Option.some.inj (found.symm.trans typed)
                 subst actualType
-                split
-                · rename_i unavailable
-                  simp [interpreted] at unavailable
-                · rename_i actual actualRead
-                  have same : actual = actualSource := Option.some.inj (actualRead.symm.trans interpreted)
-                  subst actual
-                  simp only [ExpansionAccepts, List.not_mem_nil, false_or,
-                    List.mem_singleton, exists_eq_left, TaskAccepts]
-                  exact ⟨.steps childIndex trace captured completed history actualTarget parts.1 child,
-                    parts.2, final, targetTrace, matched, finalTyped, concludes⟩
+                refine evaluateScopedPremise_covers laws (.root type source target)
+                  (fun held => (GeneralPremise.Interpreted.congruence_iff_scoped_root typed).mpr held)
+                  interpreted child enough matched finalTyped ?_
+                simpa only [ScopedStepPremise.root, List.nil_append] using concludes
           | @scopedStep context step actualSource actualTarget initial final captured completed childIndex
               trace targetTrace history interpreted child matched finalTyped =>
-              have earlier : childIndex < environment.language.rewrites.length := by
-                cases child with
-                | fire declared _ _ _ _ _ _ _ _ =>
-                    exact (List.getElem?_eq_some_iff.mp declared).1
-              have parts : childIndex < environment.language.rewrites.length ∧
-                  decide (1 + eventsDepth history ≤ depth) = true := by
-                exact ⟨earlier, by simpa [Interpreted.Result.ordered, eventDepth] using ordered⟩
-              rw [evaluate.eq_1]
-              rw [evaluatePremise.eq_5]
-              split
-              · rename_i unavailable
-                simp [interpreted] at unavailable
-              · rename_i actual actualRead
-                have same : actual = actualSource := Option.some.inj (actualRead.symm.trans interpreted)
-                subst actual
-                simp only [ExpansionAccepts, List.not_mem_nil, false_or,
-                  List.mem_singleton, exists_eq_left, TaskAccepts]
-                exact ⟨.steps childIndex trace captured completed history actualTarget parts.1 child,
-                  parts.2, final, targetTrace, matched, finalTyped, concludes⟩
+              have enough : decide (1 + eventsDepth history ≤ depth) = true := by
+                simpa only [Interpreted.Result.ordered, eventDepth] using ordered
+              rw [evaluate.eq_1, evaluatePremise.eq_5]
+              exact evaluateScopedPremise_covers laws step _
+                interpreted child enough matched finalTyped concludes
           | @quantified context collection parameter body initial final kind elements history read quantified =>
               rw [evaluate.eq_1]
               rw [evaluatePremise.eq_3]
@@ -297,7 +313,7 @@ theorem evaluate_covers (laws : matcher.CursorLaws) (represented : Represents ma
                       subst actualSpec
                       simp only [admitted, checked, dite_true, ExpansionAccepts, List.not_mem_nil,
                         false_or, List.mem_singleton, exists_eq_left, TaskAccepts]
-                      obtain ⟨answer, traceEq, assignmentEq⟩ := represented _ trace captured matched
+                      obtain ⟨answer, traceEq, assignmentEq⟩ := represented _ trace captured none matched
                       cases assignmentEq
                       cases traceEq
                       refine ⟨Nat.zero_le _, answer, (laws.start _ _).mpr matched,
@@ -343,7 +359,7 @@ private theorem query_answers_grow (environment : Environment) (request : Query.
   rw [same]
   simp
 
-theorem query_covers (laws : matcher.CursorLaws) (represented : Represents matcher) {environment : Environment} {outer : Goal} {depth : Nat}
+theorem query_covers (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) {environment : Environment} {outer : Goal} {depth : Nat}
     {request : Query.Request} {state : Query.State environment request matcher} {cursor : Nat}
     {tail : Interpreted.Continuation matcher environment
       (.premise depth request.context (.relationQuery request.relation request.arguments) request.initial) outer}
@@ -450,7 +466,7 @@ theorem targetMatch_covers (laws : matcher.CursorLaws) {environment : Environmen
       · exact bounded.trans (matcher_answers_grow laws (targetRequest frame) frame.state)
       · exact (laws.tick frame.reachable bounded unavailable).mpr unread
 
-theorem expand_covers (laws : matcher.CursorLaws) (represented : Represents matcher) {environment : Environment} {goal : Goal}
+theorem expand_covers (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) {environment : Environment} {goal : Goal}
     {task : Interpreted.Task matcher environment goal} {wanted : Interpreted.Result matcher environment goal}
     (meaning : TaskAccepts laws task wanted) :
     ExpansionAccepts laws (expand environment goal task) wanted := by
@@ -472,7 +488,7 @@ theorem expand_covers (laws : matcher.CursorLaws) (represented : Represents matc
         exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self,
           index, earlier, by omega, continued⟩
 
-theorem tick_covers (laws : matcher.CursorLaws) (represented : Represents matcher) {environment : Environment} {goal : Goal}
+theorem tick_covers (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) {environment : Environment} {goal : Goal}
     {state : State environment goal matcher} {wanted : Interpreted.Result matcher environment goal}
     (meaning : StateAccepts laws state wanted) :
     StateAccepts laws (tick environment goal state) wanted := by
@@ -490,7 +506,7 @@ theorem tick_covers (laws : matcher.CursorLaws) (represented : Represents matche
           · exact Or.inr ⟨child, List.mem_append_left _ childMember, childMeaning⟩
         · exact Or.inr ⟨task, List.mem_append_right _ later, pending⟩
 
-theorem run_covers (laws : matcher.CursorLaws) (represented : Represents matcher) {environment : Environment} {goal : Goal}
+theorem run_covers (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) {environment : Environment} {goal : Goal}
     (fuel : Nat) {state : State environment goal matcher} {wanted : Interpreted.Result matcher environment goal}
     (meaning : StateAccepts laws state wanted) :
     StateAccepts laws (run environment goal fuel state) wanted := by
@@ -499,7 +515,7 @@ theorem run_covers (laws : matcher.CursorLaws) (represented : Represents matcher
   | succ fuel ih => exact ih (tick_covers laws represented meaning)
 
 
-theorem answers_complete_of_drained (laws : matcher.CursorLaws) (represented : Represents matcher)
+theorem answers_complete_of_drained (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches)
     (environment : Environment) (goal : Goal) (fuel : Nat)
     (wanted : Interpreted.Result matcher environment goal) (ordered : wanted.ordered = true)
     (drained : (run environment goal fuel (start environment goal matcher)).agenda = []) :
@@ -522,7 +538,7 @@ theorem answers_complete_of_drained (laws : matcher.CursorLaws) (represented : R
 #print axioms answers_complete_of_drained
 
 theorem finishWith_contains (cost : matcher.CursorCost) (laws : matcher.CursorLaws)
-    (represented : Represents matcher) (environment : Environment) (goal : Goal)
+    (represented : matcher.RepresentsMatches) (environment : Environment) (goal : Goal)
     (wanted : Interpreted.Result matcher environment goal) (ordered : wanted.ordered = true) :
     wanted ∈ (finishWith cost environment goal).answers :=
   answers_complete_of_drained laws represented environment goal (treeStart cost environment goal).cost

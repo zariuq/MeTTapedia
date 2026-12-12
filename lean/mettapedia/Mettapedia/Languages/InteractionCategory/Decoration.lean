@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
-import Mettapedia.Languages.InteractionCategory.Interaction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
+public import Mettapedia.Languages.InteractionCategory.Interaction
 
 /-!
 # Visible interface composition preserves continuation decoration
@@ -10,6 +12,9 @@ copy preserves the label surfaces and consumes a wrapped continuation.
 Excluding the prefix from the closure gives a different, strictly narrower
 sorting problem. Neither result asserts the stronger Cost activation laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

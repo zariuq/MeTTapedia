@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.SynapticIntelligence
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.SynapticIntelligence
+public import Mathlib.Tactic
 
 /-!
 # Riemannian-walk path importance
@@ -31,6 +33,8 @@ invariant mean.  No theorem here identifies an empirical diagonal Fisher with
 the exact Fisher, validates a finite nonlinear KL approximation, or proves the
 paper's empirical continual-learning results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: compileFreshTypedArgs_sound, compileFreshTypedArgs_complete,
   compileTypedDispatchBranches_sound, compileTypedDispatchBranches_complete
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeFreshening
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeFreshening
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerTypedBranchAdequacy
 

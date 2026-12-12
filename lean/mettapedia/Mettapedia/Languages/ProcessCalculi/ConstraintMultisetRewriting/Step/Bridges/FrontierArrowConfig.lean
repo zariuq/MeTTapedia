@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowChildren
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierConfig
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowChildren
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierConfig
 
 /-!
 # Whole scoped arrow configurations and the common native controller
@@ -9,6 +11,9 @@ native controller stores only actual native leaves and takes no source-step
 premise. A certified empty expansion retires either explicit failure or a
 rejected pattern bind. A suspended probe supplies no such certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.Weighting
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveTrace
-import Mettapedia.Cybernetics.ApproximateAdequacy.ControllerCoupling
-import Mettapedia.ProbabilityTheory.BayesianInference.ExpectationBounds
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Weighting
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveTrace
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ControllerCoupling
+public import Mettapedia.ProbabilityTheory.BayesianInference.ExpectationBounds
 
 /-!
 # Goal changes over finite adaptive executions
@@ -11,6 +13,8 @@ the error reports. A new goal inherits the previous average-error certificate
 only when its weighting is dominated. Charging a formerly invisible trace has
 an explicit no-transfer control.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy
 

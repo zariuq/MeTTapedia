@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.ZeroCons
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Multiset.ZeroCons
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Tactic
 
 /-!
 # Answer bags, declared orders and observer refinement
@@ -12,6 +14,8 @@ enumerations. A bag-invariant observer has the same result under either
 presentation. Occurrence annotations may be included in the answer type;
 forgetting them does not identify repeated occurrences in the multiset.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

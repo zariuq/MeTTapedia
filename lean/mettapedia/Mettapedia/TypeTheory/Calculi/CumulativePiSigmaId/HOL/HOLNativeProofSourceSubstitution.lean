@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNaturalDeductionNativeTranslation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNaturalDeductionNativeTranslation
 
 /-!
 # Source substitution and native proof compilation
@@ -8,6 +10,9 @@ annotations and witnesses. The native compiler follows that transformation
 with the corresponding simultaneous substitution in its object environment.
 This is distinct from moving an already-native environment by substitution.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

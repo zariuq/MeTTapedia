@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
 
 /-!
 # Arrows of equation-class contexts are tuples of equation classes
@@ -9,6 +11,9 @@ arity, and every such tuple of classes is an arrow. Reading the target's own
 metavariables through an arrow returns the assigned classes; precomposition
 moves each class along the model map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

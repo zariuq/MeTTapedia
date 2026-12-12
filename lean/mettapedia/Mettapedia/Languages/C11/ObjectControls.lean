@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ObjectStepData
+module
+
+public import Mettapedia.Languages.C11.ObjectStepData
 
 /-!
 # Byte/object execution controls
@@ -8,6 +10,8 @@ reads, array bounds from allocation bounds, and pointer formation from
 dereference. Negative cases remain in the semantic model; native probes do
 not execute invalid C accesses or overflowing pointer differences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

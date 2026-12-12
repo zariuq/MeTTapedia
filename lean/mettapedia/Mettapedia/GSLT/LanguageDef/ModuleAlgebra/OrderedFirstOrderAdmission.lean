@@ -1,10 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation
-import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation
+public import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
+-- decide/cbv evaluate the control sources (string labels, Nat.repr, list orders and finsets; bodies not exposed upstream)
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
 
 /-!
 # Ordered module declarations admitted to first-order root execution
@@ -22,6 +28,8 @@ bytes, assembling native module values and decoding their full language core
 remain separate front-end boundaries. In particular a finite set supplies no
 implicit execution order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1049,8 +1057,7 @@ theorem other_sort_has_no_emissions : mixedEmissions (.base "Other") (.apply "NZ
 
 theorem constructor_provider_payloads : checkProviderFirstOrder duplicateProvider = true := by cbv
 
-open private ClosureControls.escapingPayload from
-  Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+open Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation (ClosureControls.escapingPayload)
 
 def typedEscapeRule : RewriteRule :=
   { «name» := "TypedProviderEscape", typeContext := [("x", .arrow (.base "Nat") (.base "Nat"))],

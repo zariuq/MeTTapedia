@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+module
+
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
 
 /-!
 # Exact-visible finite image budgets
@@ -7,6 +9,8 @@ The exact-visible compression interface is re-expressed as finite predictor
 covers, representative-index covers, and quotient-code presentations, then
 inherits the abstract predictor-image lower bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

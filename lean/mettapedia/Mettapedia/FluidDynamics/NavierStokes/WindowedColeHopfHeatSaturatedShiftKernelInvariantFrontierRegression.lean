@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
 
 /-!
 # Regression Tests for Componentwise Saturated Shift-Kernel Invariant Frontier
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

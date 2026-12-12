@@ -1,7 +1,23 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.BareContextualGeneration
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialTypeFormerEquivalence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
-import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.BareContextualGeneration
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialTypeFormerEquivalence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
+public import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.BareContextualGeneration
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialTypeFormerEquivalence
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
+import all Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Bare contextual family controls and parameter-size obstruction
@@ -141,12 +157,11 @@ def piComparison : Equivalence actualPi (ContextualSiteLiftMaterial.family (obse
 theorem bare_present_results_inhabited
     (argument : bareInput.material.family.obj (raisedPoint (observedPoint model worldCoding oldRaw))) :
     Nonempty (bareBody.atRaised.family.obj
-      ⟨(raisedPoint (observedPoint model worldCoding oldRaw)).1,
-        ⟨(raisedPoint (observedPoint model worldCoding oldRaw)).2, argument⟩⟩) := by
+      { obj := (raisedPoint (observedPoint model worldCoding oldRaw)).1, val := ⟨(raisedPoint (observedPoint model worldCoding oldRaw)).2, argument⟩ }) := by
   let point := raisedPoint (observedPoint model worldCoding oldRaw)
   let decoded := (domainComparison.fibre point argument).down
   obtain ⟨witness⟩ := initial_results_inhabited decoded
-  exact ⟨(bodyComparison.fibre ⟨point.1, ⟨point.2, argument⟩⟩).symm (ULift.up witness)⟩
+  exact ⟨(bodyComparison.fibre { obj := point.1, val := ⟨point.2, argument⟩ }).symm (ULift.up witness)⟩
 
 theorem bare_full_future_product_empty :
     (actualPi.model (raisedPoint (observedPoint model worldCoding oldRaw))).carrier = ∅ :=
@@ -182,3 +197,5 @@ theorem actual_bare_parameter_space_large : ¬ Small.{0} (Family.{0, 0} sourceCo
   bare_family_parameters_not_small sourceContext (observedPoint model worldCoding oldRaw)
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.BareContextualFamiliesControls
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
-import Mathlib.CategoryTheory.Whiskering
+module
+
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Native product and function comparisons recovered from a whole functor square
@@ -10,6 +12,8 @@ function objects. Conjugating by the first and second functors' canonical
 comparisons gives exactly the middle functor's canonical comparison, with
 both endpoint changes retained. No chosen-object preservation is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

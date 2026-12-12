@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalPresentation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalPresentation
 
 /-! Replay a licensed source move through the catalogue actually built
 for the reached request. Distinguish exact successors from ones that
 agree in binding theory; the latter is not a quotient of raw comparison. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

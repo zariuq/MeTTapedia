@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierDriverControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierDriverControls
 
 /-! Driver-body recognition, demand changes and source-loader arity boundaries. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

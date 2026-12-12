@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesCore
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesNoVisiblePairBalancing
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesFiberImbalance
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesCore
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesNoVisiblePairBalancing
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesFiberImbalance
 
 /-!
 # PNP residual-side-information anchors: existential package extraction
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentia
 This module collects the first package-extraction consequences for existential
 positive-advantage and strict-half residual repairs over an invariant base.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

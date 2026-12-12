@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
 
 /-!
 # Regression checks for Appendix D locked-core readout
@@ -7,6 +9,8 @@ These wrappers keep the manuscript dependency precise: Appendix D.8
 locked-message rigidity closes the witness and CNF readout route, while
 Appendix D.5--D.7 plus deterministic readout do not imply D.8.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13AppendixDLockedCoreRegression
 

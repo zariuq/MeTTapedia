@@ -1,0 +1,5 @@
+(step every)
+(store set)
+(observe outcomes)
+(rule demand (read (query $p)) (make (wanted $p)))
+(rule finished (read (query $p) (derivation $p $proof)) (make (finished-proof $p $proof)))

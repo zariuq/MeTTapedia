@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNative
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionValidation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ClassCompilerChecks
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNative
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionValidation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ClassCompilerChecks
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionSupport
 
 /-! Concrete admission facts for the existing compiler class profile.
 Language validation, rule obligations and runtime-name support are proved
 separately and combined through the unchanged emitter contract. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

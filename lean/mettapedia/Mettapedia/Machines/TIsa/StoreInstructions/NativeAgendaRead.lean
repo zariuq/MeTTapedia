@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRecords
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermDispatch
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRecords
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermDispatch
 
 /-!
 # A fetched pop of the native equation agenda
@@ -10,6 +12,9 @@ length and checks the original handle. At the selected record it
 checks that the tail descends before loading either operand or
 advancing the live root. No agenda cell is mutated by a pop.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

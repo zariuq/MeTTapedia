@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 
 /-!
 # Authored rho COMM to the derived GSLT
@@ -9,6 +11,9 @@ judgment and quote-aware scope invariant identify its closed process carrier.
 This file packages compiler agreement as a step of the GSLT mechanically
 derived from that carrier and the authored contextual rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfNameIndexOrdered
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAccumulator
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfNameIndexOrdered
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAccumulator
 
 /-!
 # Indexed declaration collection with exact ordered outputs
@@ -10,6 +12,8 @@ equal duplicate diagnostics. The independent index/list invariant proves this
 collector agrees with the established declaration pass for all finite typed
 inputs. Source-rule and runtime correspondence remain separate obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfNameIndexCollector
 
@@ -76,7 +80,7 @@ theorem Represents.append {index : NameIndex Name Expression Span}
   · subst name
     simp only [findDefinition]
     cases findDefinition definition.name definitions <;> rfl
-  · simp only [if_neg equal, findDefinition]
+  · simp only [ite_eq_right equal, findDefinition]
     cases findDefinition name definitions <;> rfl
 
 def seed : List (Definition Name Expression Span) → NameIndex Name Expression Span →

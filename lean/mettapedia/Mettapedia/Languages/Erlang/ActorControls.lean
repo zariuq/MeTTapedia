@@ -1,10 +1,20 @@
-import Mettapedia.Languages.Erlang.Actors
-import Mettapedia.Languages.Erlang.Assembly
-import Mettapedia.Languages.Erlang.Scope
+module
+
+public import Mettapedia.Languages.Erlang.Actors
+public meta import Mettapedia.Languages.Erlang.Actors
+public import Mettapedia.Languages.Erlang.Assembly
+public meta import Mettapedia.Languages.Erlang.Assembly
+public import Mettapedia.Languages.Erlang.Scope
+public meta import Mettapedia.Languages.Erlang.Scope
+public import Mettapedia.Languages.Erlang.Mailbox
+public meta import Mettapedia.Languages.Erlang.Mailbox
 
 /-! Whole reference-machine controls for local processes and selective
 receive. These run the independent model; emitted actor execution and the
 source/compiler correspondence are separate qualification obligations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

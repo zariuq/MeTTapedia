@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
 
 /-!
 # Modern Hopfield retrieval from a finite score margin
@@ -23,6 +25,8 @@ The boundary fixtures are essential.  Colliding scores return an average
 rather than either stored value, and zero inverse temperature erases even a
 strict raw-score margin.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

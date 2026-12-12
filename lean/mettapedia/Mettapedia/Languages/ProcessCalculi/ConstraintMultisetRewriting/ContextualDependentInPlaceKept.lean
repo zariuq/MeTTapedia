@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlaceRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlaceRounds
 
 /-!
 # An in-place answer found at one budget is kept
@@ -14,6 +16,9 @@ The in-place round keeps its result once the Π round is stuck at every larger b
 is fixed, and the in-place rule keeps its result (`inPlaceRound_kept`). The firmness test
 `strengthenFirm` is a boolean the kernel evaluates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

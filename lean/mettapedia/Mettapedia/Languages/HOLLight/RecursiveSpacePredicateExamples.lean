@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RecursiveSpacePredicate
+module
+
+public import Mettapedia.Languages.HOLLight.RecursiveSpacePredicate
 
 /-!
 # Typed input examples for positive-predicate proof generation
@@ -6,6 +8,9 @@ import Mettapedia.Languages.HOLLight.RecursiveSpacePredicate
 The data-only module keeps construction of the input signatures separate from
 execution of the proof compiler and checkers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.RecursiveSpacePredicate.Controls

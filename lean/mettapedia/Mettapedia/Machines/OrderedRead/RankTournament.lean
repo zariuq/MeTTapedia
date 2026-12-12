@@ -1,6 +1,9 @@
-import Mathlib.Data.Multiset.Sort
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.Sort
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic
 
 /-!
 # A cached rank tournament for ordered delivery
@@ -14,6 +17,8 @@ This is a concrete pure ordered-provider implementation. It is not a claim
 that a native array heap has already been refined to this representation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.OrderedRead.RankTournament
@@ -21,7 +26,8 @@ namespace Mettapedia.Machines.OrderedRead.RankTournament
 inductive Heap : Nat → Type
   | leaf (rank : Option Nat) : Heap 0
   | branch {height : Nat} (winner : Option Nat) (left right : Heap height) : Heap (height + 1)
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.OrderedRead.RankTournament.Heap
+deriving instance DecidableEq for _root_.Mettapedia.Machines.OrderedRead.RankTournament.Heap
 
 def root {height : Nat} : Heap height → Option Nat
   | .leaf rank => rank

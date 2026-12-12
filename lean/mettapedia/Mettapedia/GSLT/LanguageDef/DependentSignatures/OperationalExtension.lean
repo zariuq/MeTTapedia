@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorPrograms
-import Mettapedia.TypeTheory.SimpleDependentInstitutionBridge
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorPrograms
+public import Mettapedia.TypeTheory.SimpleDependentInstitutionBridge
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Operational conservativity on the retained terms of a dependent presentation
@@ -14,6 +18,9 @@ old computations. The comparison below checks guards at retained rule
 telescopes and separation at individual schemas before deriving a result
 about complete reactions and finite paths.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.OperationalExtension
@@ -308,7 +315,7 @@ private theorem numeral_old (i : Nat) : old (numeral i) := by
   | zero => change some zeroName ≠ some operation; decide +kernel
   | succ _ => change some succName ≠ some operation; decide +kernel
 
-private theorem numeral_typed (i : Nat) : Typing base .nil (numeral i) natTm := by
+theorem numeral_typed (i : Nat) : Typing base .nil (numeral i) natTm := by
   have f := (checked (Γ := .nil) (t := .const succName) (a := .pi natTm natTm) (by decide +kernel)).typing
   induction i with
   | zero => exact (checked (by decide +kernel)).typing

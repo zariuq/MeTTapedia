@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.PromotionAdmission.Joinability
-import Mettapedia.TypeTheory.PromotionAdmission.Termination
-import Mettapedia.TypeTheory.PromotionAdmission.Criterion
+module
+
+public import Mettapedia.TypeTheory.PromotionAdmission.Joinability
+public import Mettapedia.TypeTheory.PromotionAdmission.Termination
+public import Mettapedia.TypeTheory.PromotionAdmission.Criterion
 
 /-!
 # Admitting rules into a bubble: one extend theorem, and a graded admission check
@@ -42,6 +44,8 @@ two side conditions and the check that establishes them.
   for joins. A boundary verdict that waited on a budgeted search would break monotonicity:
   monotonicity forbids an incomplete answer turning into a boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

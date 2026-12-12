@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.HE.RawMatchingFinite
-import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
-import Mettapedia.Languages.MeTTa.HE.CheckedEquationDecision
-import Mettapedia.Algorithms.CoveredProduct
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawMatchingFinite
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
+public import Mettapedia.Languages.MeTTa.HE.CheckedEquationDecision
+public import Mettapedia.Algorithms.CoveredProduct
 
 /-! An HE type comparison can have several exact source records. First
 consult the raw relation; its finite-model guard is a separate question.
 The guard can reject every alternative without enumerating their records
 in the finite profile. It cannot certify a raw mismatch. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +30,7 @@ open CheckedTypeComparison (Wild policy_match)
 
 abbrev Model (record : Bindings) : Prop := ∃ valuation : String → Atom, TypeBindingSatisfied valuation record
 
-private theorem wildcard {expected actual : Atom} (isWild : Wild expected actual) (b : Bindings) :
+theorem wildcard {expected actual : Atom} (isWild : Wild expected actual) (b : Bindings) :
     TypeMatchRel expected actual b b := by
   rcases isWild with rfl | rfl | rfl | rfl
   · exact .undefinedLeft _ _
@@ -33,7 +38,7 @@ private theorem wildcard {expected actual : Atom} (isWild : Wild expected actual
   · exact .undefinedRight _ _
   · exact .atomRight _ _
 
-private theorem raw_iff {before after : Bindings} {expected actual : Atom} (ordinary : ¬ Wild expected actual) :
+theorem raw_iff {before after : Bindings} {expected actual : Atom} (ordinary : ¬ Wild expected actual) :
     TypeMatchRel expected actual before after ↔
       ∃ matched, MatchRel equalityGroundedSemantic expected actual matched ∧ MergeRel equalityGroundedSemantic before matched after := by
   have ⟨a,b,c,d⟩ : expected ≠ Atom.undefinedType ∧ expected ≠ Atom.atomType ∧
@@ -70,7 +75,7 @@ theorem search_eventually {before after : Bindings} {expected actual : Atom}
     exact ⟨matched, ready depth (Nat.le_trans (Nat.le_max_left ..) enough),
       finished depth (Nat.le_trans (Nat.le_max_right ..) enough)⟩
 
-private def exactRawCheck (before : Bindings) (expected actual : Atom) (depth : Nat) :
+def exactRawCheck (before : Bindings) (expected actual : Atom) (depth : Nat) :
     Option (Cover (TypeMatchRel expected actual before)) :=
   if wild : Wild expected actual then
     some (Cover.singleton before (wildcard wild before) (fun _ source => source.wildcard_output wild))
@@ -185,30 +190,32 @@ structure Comparison (p : TypeMatchingPolicy) (before : Bindings) (expected actu
   permitted : Cover (p.Rel expected actual before)
   modeled : Cover (fun out => p.Rel expected actual before out ∧ Model out)
 
-private def absent {A : Type*} {P : A → Prop} (none : ∀ a, ¬ P a) : Cover P :=
+def absent {A : Type*} {P : A → Prop} (none : ∀ a, ¬ P a) : Cover P :=
   ⟨[], fun a => by simp [none a]⟩
 
-private def withModel (p : TypeMatchingPolicy) {before : Bindings} {expected actual : Atom}
+def withModel (p : TypeMatchingPolicy) {before : Bindings} {expected actual : Atom}
     (raw : Cover (TypeMatchRel expected actual before))
     (every : ∀ out, TypeMatchRel expected actual before out → Model out) : Comparison p before expected actual :=
   ⟨raw.transport (fun out => ⟨fun h => policy_match h (every out h) p, TypeMatchingPolicy.Rel.source⟩),
     raw.transport (fun out => ⟨fun h => ⟨policy_match h (every out h) p, every out h⟩, fun h => h.1.source⟩)⟩
 
-private theorem no_model {before : Bindings} {expected actual : Atom} (ordinary : ¬ Wild expected actual)
+theorem no_model {before : Bindings} {expected actual : Atom} (ordinary : ¬ Wild expected actual)
     (refuted : ¬∃ out, Spec.Eval.Steps.UnifyCandidateRel expected actual before out)
     (out : Bindings) (raw : TypeMatchRel expected actual before out) : ¬Model out := by
   obtain ⟨matchRecord, equation, merged⟩ := (raw_iff ordinary).mp raw
   intro model
-  exact refuted ⟨out, matchRecord, equation, (merged.logicalMerge model).comm⟩
+  obtain ⟨heOut, heMerge⟩ := (Spec.Eval.Steps.HEMergeRel.exists_iff_logical matchRecord before).mpr
+    ⟨out, (merged.logicalMerge model).comm⟩
+  exact refuted ⟨heOut, matchRecord, equation, heMerge⟩
 
-private theorem common_model {before witness : Bindings} {expected actual : Atom} (ordinary : ¬ Wild expected actual)
+theorem common_model {before witness : Bindings} {expected actual : Atom} (ordinary : ¬ Wild expected actual)
     (solved : Spec.Eval.Steps.UnifyCandidateRel expected actual before witness)
     (out : Bindings) (raw : TypeMatchRel expected actual before out) : Model out := by
-  obtain ⟨valuation, model⟩ := (show Model witness from (Exists.choose_spec solved).2.2)
+  obtain ⟨valuation, model⟩ := (show Model witness from (Exists.choose_spec solved).2.model)
   have conjunction := (solved.solutions valuation).mp model
   exact ⟨valuation, (raw_theory ordinary raw valuation).mpr ⟨conjunction.2, conjunction.1⟩⟩
 
-private def withoutModel {before : Bindings} {expected actual : Atom}
+def withoutModel {before : Bindings} {expected actual : Atom}
     (no : ∀ out, TypeMatchRel expected actual before out → ¬Model out)
     (receive : Unit → Option (Cover (TypeMatchRel expected actual before))) :
     (p : TypeMatchingPolicy) → Option (Comparison p before expected actual)
@@ -289,7 +296,7 @@ theorem finite_eventually_empty (before : Frame) (expected actual : Atom) (ordin
     simp only [compare, dite_eq_right ordinary, verdict, bind, Option.bind_some, withoutModel]
     exact ⟨_, rfl, rfl⟩
   | hit _ candidate =>
-    obtain ⟨valuation, model⟩ := (Exists.choose_spec candidate).2.2
+    obtain ⟨valuation, model⟩ := (Exists.choose_spec candidate).2.model
     have entails := (candidate.solutions valuation).mp model
     exact (impossible ⟨valuation, entails.2, entails.1⟩).elim
 
@@ -305,7 +312,7 @@ def renew (p : Policy) (before : Frame) (expected actual : Atom) (allowance : Na
     | none => none
     | some table =>
       let got := CheckedAnnotatedUnification.solve_sound p.rebuilding allowance found
-      let reached : Frame := ⟨out, table, got.certifies before.certified (CheckedCastBatch.modelled_candidate accepted.source same model)⟩
+      let reached : Frame := ⟨out, table, got.certifies_constraint before.certified (CheckedCastBatch.modelled_candidate accepted.source same model)⟩
       some ⟨reached, rfl, .unified accepted got⟩
 
 theorem renew_eventually (p : Policy) (before : Frame) (expected actual : Atom) (out : Bindings)
@@ -315,7 +322,7 @@ theorem renew_eventually (p : Policy) (before : Frame) (expected actual : Atom) 
   · refine ⟨0, fun _ _ => ?_⟩
     simp only [renew, dite_eq_left same]
     exact ⟨_, rfl⟩
-  · obtain ⟨_, done, _⟩ := Spec.Eval.Entry.Value.UnifyRel.of_source_candidate (policy := p.rebuilding)
+  · obtain ⟨_, done, _⟩ := Spec.Eval.Entry.Value.UnifyRel.of_source_constraint (policy := p.rebuilding)
       before.certified (CheckedCastBatch.modelled_candidate accepted.source same model)
     obtain ⟨lower, ready⟩ := CheckedAnnotatedUnification.solve_eventually p.rebuilding done
     refine ⟨lower, fun allowance enough => ?_⟩
@@ -347,7 +354,7 @@ theorem renew_unique {p : Policy} {before first second : Frame} {expected actual
     | unified _ other =>
       exact CheckedCastBatch.frame_ext same (CheckedAnnotatedUnification.environment_unique firstRead other)
 
-private theorem renewal_allowed {p : Policy} {before after : Frame} {expected actual : Atom}
+theorem renewal_allowed {p : Policy} {before after : Frame} {expected actual : Atom}
     (renewed : Frame.TypeRenewRel p expected actual before after) : p.matching.Rel expected actual before.bindings after.bindings :=
   policy_match renewed.source after.certified.satisfiable p.matching
 

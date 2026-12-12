@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Binary decisions under posterior uncertainty
@@ -11,6 +13,8 @@ Acting incurs a fixed cost. Waiting incurs the stakes if the event occurs.
 The interval laws apply to sound posterior bounds at any inference budget.
 The value of a signal averages over its possible results before it is read.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

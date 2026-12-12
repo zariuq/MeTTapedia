@@ -1,5 +1,8 @@
-import Mettapedia.Analysis.RationalApproximation
-import Mettapedia.Computability.HutterComputabilityRational
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Analysis.RationalApproximation
+public import Mettapedia.Computability.HutterComputabilityRational
 
 /-!
 # Effective producers and asynchronous interval refinement
@@ -14,6 +17,8 @@ interval observation is sound and nested along every execution. Width tends to
 zero when both counters advance cofinally. Commuting updates have the same final
 state without identifying their intermediate observations or event histories.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.RationalApproximationBridge
 
@@ -96,12 +101,14 @@ theorem negative_one_not_hutter : ¬Hutter.Approximable (fun _ : ℕ => (-1 : �
 @[ext] structure Stages where
   lower : ℕ
   upper : ℕ
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.RationalApproximationBridge.Stages
 
 inductive Direction where
   | lower
   | upper
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.RationalApproximationBridge.Direction
 
 def advance : Direction → Stages → Stages
   | .lower, s => { s with lower := s.lower + 1 }

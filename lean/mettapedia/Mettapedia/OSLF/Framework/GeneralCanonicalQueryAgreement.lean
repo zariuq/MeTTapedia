@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.GeneralCanonicalPremiseAgreement
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseWeakening
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaProjection
+module
+
+public import Mettapedia.OSLF.Framework.GeneralCanonicalPremiseAgreement
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseWeakening
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaProjection
 
 /-!
 # Relation queries in the general and canonical semantics
@@ -20,6 +22,9 @@ of a known substitution, and the general moded arguments read back as the row an
 can be constructed from a canonical match. It also collects the first-order lemmas
 shared by the premise agreement proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

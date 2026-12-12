@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFormulaRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetTheory
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetTheory
 
 /-!
 # Constructed future Subset Collection at the original bound
@@ -14,6 +16,8 @@ logical persistence and matching transport establish both Collection
 clauses in every future. No powerset of the untyped value universe is
 used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

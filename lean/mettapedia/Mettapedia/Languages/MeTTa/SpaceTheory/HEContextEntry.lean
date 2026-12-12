@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
 
 /-!
 # The source reading of explicit context instructions
@@ -8,6 +10,9 @@ chooses a context whose payload matches the request and saves the
 parent's identity. Reading the current context gives its payload,
 not the atoms that happen to be in it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

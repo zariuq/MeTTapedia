@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
 
 /-!
 # BN Topology Regression Suite
@@ -14,6 +16,9 @@ breaks the BN → WM → OSLF pipeline, this module will fail to build.
 | Collider (A→C←B) | Sink / Abduction | `collider_oslfEvidence` |
 | Collider (negative) | — | `collider_not_exact` |
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.BNTopologyRegression
 

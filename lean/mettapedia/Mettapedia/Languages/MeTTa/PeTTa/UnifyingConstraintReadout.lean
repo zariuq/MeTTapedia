@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanConstraintAdmission
-import Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
-import Mettapedia.Logic.LP.MutualInstantiation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanConstraintAdmission
+public import Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
+public import Mettapedia.Logic.LP.MutualInstantiation
 
 /-!
 # Actual source solver and solved runtime bindings have the same joint readout
@@ -11,6 +13,9 @@ MGU theorem. Their actual representatives therefore differ only by uniform
 variable renamings, including observations shared across several values.
 Display labels remain distinct from executable identities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.FairSafety
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.RepairEvidence
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.VerifierFlow
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.FairSafety
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.RepairEvidence
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.VerifierFlow
+public import Mathlib.Tactic
 
 /-!
 # A common waist for verifier-guided learning and search
@@ -12,6 +14,9 @@ priority or mass.  They do not own acceptance.  This module places those
 signals in one finite search model whose accepted ledger is filtered by an
 external checker.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
 

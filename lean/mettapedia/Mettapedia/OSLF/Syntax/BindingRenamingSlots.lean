@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingContextPositions
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mettapedia.OSLF.Syntax.BindingContextPositions
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Deciding injectivity of typed variable maps through finite positions
@@ -9,6 +11,8 @@ contexts. Its injectivity is equivalent to injectivity at every sort, so a
 finite executable check needs no enumeration or equality test on the sort
 carrier. Mixed sorts and repeated equal-sort positions remain distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

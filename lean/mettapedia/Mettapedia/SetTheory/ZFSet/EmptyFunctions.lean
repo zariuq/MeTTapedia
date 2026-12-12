@@ -1,4 +1,6 @@
-import Mathlib.SetTheory.ZFC.Basic
+module
+
+public import Mathlib.SetTheory.ZFC.Basic
 
 /-!
 # Functions out of the empty set
@@ -15,6 +17,8 @@ Types keep the codomains apart.  `Empty → α` and `Empty → β` are different
 each with exactly one inhabitant, so they are equivalent (`emptyFunctionsEquiv`)
 without being identified by the type theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

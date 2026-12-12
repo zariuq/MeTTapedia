@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Constructor-only language extensions
@@ -11,6 +13,9 @@ the new constructor namespace is internally duplicate-free and disjoint from
 the old one, and every new row validates against the unchanged carrier
 signature.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -107,21 +112,21 @@ theorem apply_language_validate
 
 namespace Canary
 
-private def carrier : TypeDecl := TypeDecl.plain "constructor-extension:T"
+def carrier : TypeDecl := TypeDecl.plain "constructor-extension:T"
 
-private def oldTerm : GrammarRule where
+def oldTerm : GrammarRule where
   label := "constructor-extension:old"
   category := carrier.name
   params := []
   syntaxPattern := []
 
-private def newTerm : GrammarRule where
+def newTerm : GrammarRule where
   label := "constructor-extension:new"
   category := carrier.name
   params := []
   syntaxPattern := []
 
-private def base : CalculusLanguageDef where
+def base : CalculusLanguageDef where
   name := "constructor-extension"
   types := [carrier]
   terms := [oldTerm]

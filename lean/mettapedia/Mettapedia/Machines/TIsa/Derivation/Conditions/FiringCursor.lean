@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringFrontier
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
-import Mettapedia.Machines.Specialization.InterleavedDriving
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringFrontier
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
+public import Mettapedia.Machines.Specialization.InterleavedDriving
 
 /-!
 # Resumable enumeration on the conditions machine
@@ -9,6 +11,9 @@ A poll advances the same machine to its next firing boundary or to its search al
 enumerator passes at a found firing and retains the reached failure continuation. An occurrence
 quota and a per-poll allowance are independent: stopping for either limit is not proof of absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

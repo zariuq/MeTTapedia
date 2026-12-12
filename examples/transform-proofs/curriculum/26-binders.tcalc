@@ -1,0 +1,9 @@
+; Each entry selects the binder lane's native source and construction.
+(binder-lesson indices lean16-binders accept)
+(binder-lesson indices lean16-capture-claim-refused refuse)
+(binder-lesson names lean14-eta accept)
+(binder-lesson names lean14-eta-renamed accept)
+(binder-lesson names lean14-eta-refused refuse)
+(binder-lesson names hol06-beta accept)
+(binder-lesson names icl03-beta accept)
+(binder-lesson names icl03-beta-refused refuse)

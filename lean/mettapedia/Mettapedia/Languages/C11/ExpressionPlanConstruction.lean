@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ExpressionEvents
+module
+
+public import Mettapedia.Languages.C11.ExpressionEvents
 
 /-!
 # Constructed occurrence plans for located integer expressions
@@ -13,6 +15,8 @@ Every data dependency in these plans is a sequencing predecessor. The
 constructors do not order unrelated operand modifications. In particular,
 choosing a chronological schedule cannot remove a source-level conflict.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

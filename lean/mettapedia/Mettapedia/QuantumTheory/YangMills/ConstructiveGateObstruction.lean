@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ProofState
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ProofState
 
 /-!
 # Yang-Mills constructive-gate obstruction packet
@@ -6,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.ProofState
 This module consolidates the current RG/extraction route's constructive-QFT
 promotion obstruction into one route-level audit theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

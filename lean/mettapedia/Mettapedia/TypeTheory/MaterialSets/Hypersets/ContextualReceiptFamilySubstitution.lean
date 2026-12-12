@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReceiptFamilyModels
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReceiptFamilyModels
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
+import Batteries.Logic
 
 /-!
 # Complete future material dictionaries under parameter substitution
@@ -14,6 +17,9 @@ comparison. Material members are transported through their independent
 decoders and this actual equivalence. Its context square compares full
 restriction, not merely present shape support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -39,7 +45,7 @@ def bodyModelsUnder (point : (domainUnder change domain).Elements) :
     PresentedType ((bodyUnder change domain body).obj point) :=
   bodyModels ((argumentsUnder change domain).obj point)
 
-private def elementsEquiv {E : Type u} [Category.{u} E]
+def elementsEquiv {E : Type u} [Category.{u} E]
     {first second : E ⥤ Type u} (same : first = second) :
     first.Elements ≃ second.Elements where
   toFun := (Cat.elementsTransport same).obj

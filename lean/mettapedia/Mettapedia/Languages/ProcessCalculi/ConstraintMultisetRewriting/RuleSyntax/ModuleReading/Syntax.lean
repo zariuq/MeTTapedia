@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
 
 /-!
 # Rule modules and their call-by-value semantics
@@ -24,6 +26,8 @@ Terms are first-order terms of `Mettapedia.Logic.LP`. The terms of a module that
 `readingSignature σ L`, whose function symbols (`Head`) are the module's constructors and relations
 and the heads of the rows of its reading; the semantics itself is stated for any signature.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

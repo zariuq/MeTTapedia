@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews.Instances
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews.Instances
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public meta import Lean
 
 /-! # Closed views of module entry evaluation
 Quoting proposes the value and fresh-instance counter of an expression.
@@ -9,12 +15,9 @@ Each intermediate result needs its own equality with ordinary evaluation.
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews
 open Lean Elab Term
-open private readDataTerm from Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-deriving instance Repr for Decl
-deriving instance Repr for ModuleAlgebra.Entry
-deriving instance Repr for Value
-deriving instance DecidableEq for Value
+@[expose] public section
 scoped syntax (name := valueView) "module_value_state% " term:max : term
+public meta section
 @[term_elab valueView] unsafe def elabValueView : TermElab := fun stx expected => do
   let `(module_value_state% $source:term) := stx | throwUnsupportedSyntax
   let type := mkApp (mkConst ``Option [Level.zero])
@@ -22,7 +25,13 @@ scoped syntax (name := valueView) "module_value_state% " term:max : term
   let expr ← elabTermEnsuringType source type
   synthesizeSyntheticMVarsNoPostponing
   let expr ← instantiateMVars expr
-  let value ← Meta.evalExpr (Option (Value × Nat)) type expr
-  let some data := value | throwError "module expression did not evaluate"
-  elabTerm (← readDataTerm (reprStr data)) expected
+  let printerSyntax ← `(term| fun (value : Option (Value × Nat)) => value.map reprStr)
+  let resultType := mkApp (mkConst ``Option [Level.zero]) (mkConst ``String)
+  let printer ← elabTermEnsuringType printerSyntax (← mkArrow type resultType)
+  synthesizeSyntheticMVarsNoPostponing
+  let printed ← Meta.evalExpr (Option String) resultType (mkApp (← instantiateMVars printer) expr)
+  let some text := printed | throwError "module expression did not evaluate"
+  ComputedViews.elabPrintedData text expected
+end
+end
 end Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews

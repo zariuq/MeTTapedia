@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportCardinality
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportCardinality
 
 
 /-!
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportCardinality
 
 Observed block-output cover and clocked-payload obstruction anchors for support/full-rule actual-local interfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TheoryModel.WeaknessMeasures
-import Mettapedia.Enactive.GeneralizationOptimality
+module
+
+public import Mettapedia.Logic.TheoryModel.WeaknessMeasures
+public import Mettapedia.Enactive.GeneralizationOptimality
 
 /-!
 # Weakest correct is optimal, for any finite family of model classes
@@ -32,6 +34,8 @@ Controls: under a law that requires nothing, every candidate survives
 (`survival_pointMassZero`), so the exchangeable statement is monotone and not an
 equivalence; and the statements compare correct candidates only.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.WideMiller
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.OneSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.WideMiller
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.OneSolver
 
 /-!
 # Miller patterns mixed with glb-join families, in one rank
@@ -21,6 +23,9 @@ whose domains lie above the binders'. The direction by domain order then solves 
   sides are the same code is deleted; a family equation is joined; otherwise a Miller equation takes the Miller round;
   otherwise a Miller side against a wide side takes the direction by domain order. Every round lowers the common rank.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

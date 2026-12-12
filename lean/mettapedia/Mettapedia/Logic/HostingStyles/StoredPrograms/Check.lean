@@ -1,6 +1,95 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
-import Mettapedia.Languages.MM0.Presentation.CalculusProgramContract
-import Mettapedia.Languages.MM0.Presentation.CalculusControls
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
+public import Mettapedia.Languages.MM0.Presentation.CalculusProgramContract
+public import Mettapedia.Languages.MM0.Presentation.CalculusControls
+
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
+import all Mettapedia.Languages.MM0.Presentation.CalculusProgramContract
+import all Mettapedia.Languages.MM0.Presentation.CalculusControls
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
+import all Mettapedia.Languages.MM0.Presentation.CalculusProgramCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.CalculusWitness
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Comparison
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.SeparatedTables
+import all Mettapedia.GSLT.LanguageDef.AuthoredComputation
+import all Mettapedia.Languages.MM0.Kernel.ProofChecking
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Overlap
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Simulation
+import all Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
+import all Mettapedia.GSLT.LanguageDef.FirstOrderRules
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
+import all Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Translation
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker
+import all Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
+import all Mettapedia.OSLF.MeTTaIL.PatternTokens
+import all Mettapedia.Languages.MM0.Kernel.Conversion
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Encoding
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Typing
+import all Mettapedia.Logic.HostingStyles.AtomsReduce.Summary
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker.Core
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Termination
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Languages.MM0.Presentation.ProofData
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+import all Mettapedia.Logic.HostingStyles.AtomsReduce.Language
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Descent
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.GSLT.Dedukti.TwoRoutes
+import all Mettapedia.Logic.HostingStyles.AtomsReduce.Statics
+import all Mettapedia.Logic.HostingStyles.PrimeCandidate.CandidateSentence
+import all Mettapedia.GSLT.LanguageDef.InferenceExtension
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Norm
+import all Mettapedia.Languages.MM0.Presentation.FreeVariablesCorrespondence
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Repr
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+import all Init.Data.Nat.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.List.Erase
+import all Init.Data.List.Find
+import all Init.Control.Except
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.Languages.MM0.Presentation.AdmissionData
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+import all Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+@[expose] public section
 
 /-!
 # The whole check as one stored table
@@ -368,3 +457,5 @@ theorem check_missing_axiom_refused :
 #print axioms check_missing_axiom_refused
 
 end Mettapedia.Logic.HostingStyles.StoredPrograms
+
+end

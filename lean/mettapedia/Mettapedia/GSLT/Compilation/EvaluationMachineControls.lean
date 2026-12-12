@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+public meta import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Compiling authored value and strictness declarations at the machine state sort -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax

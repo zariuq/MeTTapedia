@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86ArithmeticLibrary
-import Mettapedia.Machines.TIsa.X86TypedScalarLibrary
+module
+
+public import Mettapedia.Machines.TIsa.X86ArithmeticLibrary
+public import Mettapedia.Machines.TIsa.X86TypedScalarLibrary
 
 /-!
 # Preferred t-ISA arithmetic and existing certified scalar components
@@ -8,6 +10,9 @@ Optimized ADD/SUB certificates compose with the established copy, logical and
 shift library. Checked instruction lowering chooses the t-ISA arithmetic or shift
 component. The common compiler retains each source recipe and local frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86PreferredScalarLibrary

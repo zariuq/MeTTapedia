@@ -1,11 +1,15 @@
-import Mettapedia.Languages.OCaml.PatternMatching
-import Mettapedia.Languages.OCaml.Primitives
+module
+
+public import Mettapedia.Languages.OCaml.PatternMatching
+public import Mettapedia.Languages.OCaml.Primitives
 
 /-! Finite evaluation judgments for the indexed pure OCaml core. These
 judgments do not call the environment machine, its step function or its
 budgeted runner. Argument judgments evaluate the tail before the head.
 Faults are source observations; malformed code has no evaluation derivation.
 Machine and emitted execution adequacy are separate theorems. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

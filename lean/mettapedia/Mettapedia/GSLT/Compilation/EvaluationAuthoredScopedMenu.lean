@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedTrace
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInventory
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInstantiation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedTrace
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInventory
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInstantiation
 
 /-! # The whole ordered menu of authorized guest evaluation results
 
@@ -9,6 +11,9 @@ A row produces an answer precisely when a single fresh assignment to the
 original input and output schemas has the observed effect at the selected
 port, and the live store and write grant permit it.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding

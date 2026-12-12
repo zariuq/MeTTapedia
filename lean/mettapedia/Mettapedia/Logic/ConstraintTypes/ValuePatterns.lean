@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.Constraints
-import Mettapedia.Logic.ConstraintTypes.SymbolicTypes
+module
+
+public import Mettapedia.Logic.ConstraintTypes.Constraints
+public import Mettapedia.Logic.ConstraintTypes.SymbolicTypes
 
 /-!
 # Read-only matching of nominal value patterns
@@ -10,6 +12,8 @@ Only the pattern receives an existential assignment; the supplied value is
 closed and never modified. This supports compound nominal facts without
 assuming that their languages are regular.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

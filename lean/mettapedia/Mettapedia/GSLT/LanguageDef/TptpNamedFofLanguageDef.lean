@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.GSLT.LanguageDef.TptpFofBinderResolution
-import Mettapedia.GSLT.LanguageDef.TptpFofSymbolLanguageDef
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.GSLT.LanguageDef.TptpFofBinderResolution
+public import Mettapedia.GSLT.LanguageDef.TptpFofSymbolLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+
+@[expose] public section
 
 /-!
 # Named semantic FOF LanguageDef
@@ -29,9 +33,9 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.GSLT.LanguageDef.TptpFofBinderResolution
-open Mettapedia.GSLT.LanguageDef.TptpFofSymbolLanguageDef
+open Mettapedia.GSLT.LanguageDef.TptpFofSymbolLanguageDef hiding ctor
 
-private def ctor (label category : String)
+def mkRule (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label
   category
@@ -42,44 +46,44 @@ private def ctor (label category : String)
 }
 
 def ownTerms : List GrammarRule := [
-  ctor "tptp-fof-named:name" "TptpNamedFof:Name"
+  mkRule "tptp-fof-named:name" "TptpNamedFof:Name"
     [("value", "String")],
-  ctor "tptp-fof-named:term-variable" "TptpNamedFof:Term"
+  mkRule "tptp-fof-named:term-variable" "TptpNamedFof:Term"
     [("name", "TptpNamedFof:Name")],
-  ctor "tptp-fof-named:term-function" "TptpNamedFof:Term"
+  mkRule "tptp-fof-named:term-function" "TptpNamedFof:Term"
     [("head", "TptpFofSymbol:FunctionHead"),
      ("arguments", "TptpNamedFof:Terms")],
-  ctor "tptp-fof-named:terms-nil" "TptpNamedFof:Terms" [],
-  ctor "tptp-fof-named:terms-cons" "TptpNamedFof:Terms"
+  mkRule "tptp-fof-named:terms-nil" "TptpNamedFof:Terms" [],
+  mkRule "tptp-fof-named:terms-cons" "TptpNamedFof:Terms"
     [("head", "TptpNamedFof:Term"), ("tail", "TptpNamedFof:Terms")],
-  ctor "tptp-fof-named:verum" "TptpNamedFof:Formula" [],
-  ctor "tptp-fof-named:falsum" "TptpNamedFof:Formula" [],
-  ctor "tptp-fof-named:predicate" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:verum" "TptpNamedFof:Formula" [],
+  mkRule "tptp-fof-named:falsum" "TptpNamedFof:Formula" [],
+  mkRule "tptp-fof-named:predicate" "TptpNamedFof:Formula"
     [("head", "TptpFofSymbol:PredicateHead"),
      ("arguments", "TptpNamedFof:Terms")],
-  ctor "tptp-fof-named:equal" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:equal" "TptpNamedFof:Formula"
     [("left", "TptpNamedFof:Term"), ("right", "TptpNamedFof:Term")],
-  ctor "tptp-fof-named:not" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:not" "TptpNamedFof:Formula"
     [("body", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:and" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:and" "TptpNamedFof:Formula"
     [("left", "TptpNamedFof:Formula"), ("right", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:or" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:or" "TptpNamedFof:Formula"
     [("left", "TptpNamedFof:Formula"), ("right", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:iff" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:iff" "TptpNamedFof:Formula"
     [("left", "TptpNamedFof:Formula"), ("right", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:implies" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:implies" "TptpNamedFof:Formula"
     [("left", "TptpNamedFof:Formula"), ("right", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:reverse-implies" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:reverse-implies" "TptpNamedFof:Formula"
     [("left", "TptpNamedFof:Formula"), ("right", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:xor" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:xor" "TptpNamedFof:Formula"
     [("left", "TptpNamedFof:Formula"), ("right", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:nor" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:nor" "TptpNamedFof:Formula"
     [("left", "TptpNamedFof:Formula"), ("right", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:nand" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:nand" "TptpNamedFof:Formula"
     [("left", "TptpNamedFof:Formula"), ("right", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:all" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:all" "TptpNamedFof:Formula"
     [("binder", "TptpNamedFof:Name"), ("body", "TptpNamedFof:Formula")],
-  ctor "tptp-fof-named:ex" "TptpNamedFof:Formula"
+  mkRule "tptp-fof-named:ex" "TptpNamedFof:Formula"
     [("binder", "TptpNamedFof:Name"), ("body", "TptpNamedFof:Formula")]
 ]
 
@@ -134,7 +138,7 @@ def wire : String :=
 def writeWire (path : System.FilePath) : IO Unit :=
   IO.FS.writeFile path wire
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 def encodeName (name : String) : Pattern :=
@@ -215,3 +219,5 @@ end Canary
 #print axioms Canary.invented_computation_is_absent
 
 end Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
+
+end

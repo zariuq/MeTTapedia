@@ -14,7 +14,11 @@ Main exports: Subst, Subst.empty, Subst.lookup, Subst.erase, Subst.extend, Subst
   Subst.compose
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Bindings
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Bindings
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

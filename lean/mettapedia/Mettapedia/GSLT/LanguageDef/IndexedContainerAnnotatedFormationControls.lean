@@ -1,9 +1,32 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedContexts
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedSyntax
-import Mettapedia.GSLT.LanguageDef.IndexedContainerAnnotatedErasure
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerAnnotatedMethodControls
-import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefixControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedContexts
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedContexts
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedSyntax
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedSyntax
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerAnnotatedErasure
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerAnnotatedErasure
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerAnnotatedMethodControls
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerAnnotatedMethodControls
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefixControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefixControls
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.DeclarationLevelInstantiation
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllMethodComponents
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalMethod
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedAppend
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Init.Data.List.Sort.Basic
+
+@[expose] public section
 
 /-!
 # Generated source formation and exact registered Vector controls
@@ -389,3 +412,5 @@ end Erasure
 #print axioms Erasure.whole_original_telescope
 
 end Mettapedia.GSLT.LanguageDef.IndexedContainerAnnotatedFormationControls
+
+end

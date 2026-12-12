@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitFiringComparison
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalProbeTargetSupport
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitFiringComparison
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalProbeTargetSupport
 
 /-!
 # Complete probe readings in an actual typed instrument kit
@@ -11,6 +13,8 @@ their mapped firings are compared to the full combined family only after
 the actual declaration is read. A pure get successor then excludes the
 original alternative, including source unit rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

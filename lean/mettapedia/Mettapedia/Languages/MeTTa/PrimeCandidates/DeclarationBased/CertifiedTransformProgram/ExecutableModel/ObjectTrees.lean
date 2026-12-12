@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConstructorView
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConstructorView
+import all Init.Prelude
 
 /-!
 # The binary trees of numbers: a second declared datatype
@@ -43,6 +46,9 @@ reading that separates their constructors, the intensional one through the typin
 image, and the operational one through strong normalization, the computation of the mirror image
 and its canonical form.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

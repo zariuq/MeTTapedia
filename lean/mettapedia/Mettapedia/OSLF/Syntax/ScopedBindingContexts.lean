@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingSortedReadout
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingSortedReadout
 
 /-!
 # Linear contexts with actual declared binders
@@ -9,6 +11,8 @@ Paths compose these frames, without identifying different hole positions
 that happen to have the same filled term. Arbitrary substitution contexts
 with zero or multiple hole occurrences are not this context grammar.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

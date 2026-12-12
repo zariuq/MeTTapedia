@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeBounds
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeBounds
 
 /-!
 # Windowed Cole-Hopf Saturated Shift-Kernel: BridgeDichotomy
 
 Top-down bridge equal-magnitude and witness-dichotomy consequences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

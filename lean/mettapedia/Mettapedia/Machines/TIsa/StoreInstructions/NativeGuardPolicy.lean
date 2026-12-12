@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardOperands
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardOperands
+
+@[expose] public section
 
 /-!
 # Decisive observations in a native guard scan
@@ -247,3 +251,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       · simpa only [choose, if_neg empty, width] using endpoint
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardPolicy
+
+end

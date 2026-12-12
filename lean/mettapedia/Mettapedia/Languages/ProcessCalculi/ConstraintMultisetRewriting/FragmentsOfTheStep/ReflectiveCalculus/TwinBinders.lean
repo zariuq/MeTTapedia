@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Source
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Source
 
 /-!
 # Twin binders: semantic substitution as ordinary substitution
@@ -18,6 +20,9 @@ name and twins by the received process, and enters everything, quotes included.
 * `ordinary_without_twins`: without twins, ordinary substitution of the name alone gives the drop of
   the code instead (the separating program of `Source`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

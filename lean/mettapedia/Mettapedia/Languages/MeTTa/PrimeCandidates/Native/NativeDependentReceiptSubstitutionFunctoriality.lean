@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptGeneratorSubstitutionAction
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptGeneratorSubstitutionAction
 
 /-!
 # Complete functoriality of dependent receipt-cell substitution
@@ -15,6 +17,9 @@ functoriality.  Merely providing a local generator map for every substitution
 does not justify direct fusion; the arity-stamping countermodel from the
 generator-action layer remains the refusing witness.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

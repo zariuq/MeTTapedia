@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateDataTraversal
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateDataTraversal
+
+@[expose] public section
 
 /-!
 # Structural traversal of the original pattern token stream

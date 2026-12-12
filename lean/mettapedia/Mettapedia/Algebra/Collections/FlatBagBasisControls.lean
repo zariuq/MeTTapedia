@@ -1,7 +1,12 @@
-import Mettapedia.Algebra.Collections.FlatBagBasis
+module
+
+public import Mettapedia.Algebra.Collections.FlatBagBasis
+public meta import Mettapedia.Algebra.Collections.FlatBagBasis
 
 /-! End-to-end controls for actual finite flat-bag basis selection. The
 kernel laws are distinguished from executable enumeration-size checks. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralGuards
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.SourceRootSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralGuards
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.SourceRootSearch
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-! # A fixed structural program for the four indexed addition and append rows
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

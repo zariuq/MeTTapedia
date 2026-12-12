@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlVariantOrder
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTagExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlVariantOrder
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTagExecution
 
 /-! The variant helper checks source type identity, separates nullary and
 block constructors, then compares constructor ordinals and their fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.FinitePowerset
-import Mettapedia.GSLT.Topos.PresheafEventAbsence
-import Mettapedia.TypeTheory.PresheafEventNativeLogic
+module
+
+public import Mettapedia.CategoryTheory.FinitePowerset
+public import Mettapedia.GSLT.Topos.PresheafEventAbsence
+public import Mettapedia.TypeTheory.PresheafEventNativeLogic
 
 /-!
 # Complete finite successor sets and proof-retaining native events
@@ -12,6 +14,9 @@ selected successor. Source fibres, dependent certificates and native absence
 are formed through the shared event logic. Availability reflection is derived
 from the complete successor equation; a forward simulation alone is weaker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

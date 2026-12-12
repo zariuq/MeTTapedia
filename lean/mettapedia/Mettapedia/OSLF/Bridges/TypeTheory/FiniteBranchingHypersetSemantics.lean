@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
 
 /-!
 # Finite-branching behaviour interpreted by labelled hypersets
@@ -16,6 +18,8 @@ GSOS lifting. These statements retain successor sets, not edge multiplicity.
 All graph nodes and labels live in the stated small universe; no terminality
 claim about unrestricted powerset coalgebras is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

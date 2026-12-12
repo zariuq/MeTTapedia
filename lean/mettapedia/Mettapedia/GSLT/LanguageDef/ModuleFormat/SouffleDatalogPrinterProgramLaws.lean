@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterClauseLaws
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterDeclarationLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterClauseLaws
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterDeclarationLaws
 
 /-! Universal readback of every successfully constructed source program.
 This theorem concerns the authored syntax tree, projection and independent
 program IR. Packed parsing of its printed text remains a separate boundary. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredOccurrenceSyntax
-import Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredOccurrenceSyntax
+public import Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
 
 /-!
 # Occurrence-local instantiation for selected native types
@@ -16,6 +18,9 @@ row to renamed syntax is exactly the same operation as applying the original
 row to the authored syntax.  The generic inference-instantiation bridge then
 compiles that fact into the checker's ordinary ordered arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

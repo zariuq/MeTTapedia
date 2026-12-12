@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
 
 /-!
 # Regional conversion in the rule syntax
@@ -8,6 +10,9 @@ frame. An assignment still acts on all terms at once. Store the region
 with the term so that a firing can ask different equalities in different
 regions, without changing which assignments it quantifies over.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -166,11 +171,11 @@ inductive View where
 
 abbrev Term := Option (Fin 4)
 
-private def assign (value : Term) : Term → Term
+def assign (value : Term) : Term → Term
   | none => value
   | some letter => some letter
 
-private def base : Frames (fun _ : Unit => Term) (fun _ _ => Term) where
+def base : Frames (fun _ : Unit => Term) (fun _ _ => Term) where
   E := Eq
   equivalence _ := eq_equivalence
   act := assign

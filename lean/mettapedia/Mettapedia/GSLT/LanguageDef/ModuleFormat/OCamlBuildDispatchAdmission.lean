@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildInference
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferredRuleAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildInference
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferredRuleAdmission
 
 /-! Tuple, variant and primitive argument-gathering dispatch is admitted
 for arbitrary source code lists, including the empty argument case.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

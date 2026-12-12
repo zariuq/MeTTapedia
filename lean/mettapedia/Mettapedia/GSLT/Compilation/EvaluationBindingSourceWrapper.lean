@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceContractions
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceContractions
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceContractions
+import all Mettapedia.GSLT.Compilation.EvaluationRuleBindings
+import all Mettapedia.GSLT.Compilation.EvaluationScopedContraction
 
 /-! # The fresh continuation in a declared contraction
 
@@ -6,6 +11,9 @@ The additional occurrences both address operand one and have no dependency
 arguments. Every guest occurrence keeps its original depth and gains a
 leading zero in its address. These facts apply to rests and substitutions.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL

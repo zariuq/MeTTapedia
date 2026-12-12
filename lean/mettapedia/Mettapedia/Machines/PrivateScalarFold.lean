@@ -1,4 +1,7 @@
-import Mettapedia.Machines.FoldNativeCompletion
+module
+
+public import Mettapedia.Machines.FoldNativeCompletion
+import all Batteries.Data.Except
 
 /-!
 # Private scalar-fold attempts and ordinary fallback
@@ -10,6 +13,9 @@ and accumulator. Interruption is a separate terminal disposition and never
 causes ordinary replay. This extends the existing fold-completion carrier;
 it is not a proof of the C recognizer, signed-word implementation or arena.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativePayloadLabels
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativePayloadLabels
 
 /-!
 # Actual administrative probes have no process payload positions
@@ -8,6 +10,8 @@ sibling is the independently proved rigid nullary probe. Consequently the
 fixed skeleton determines the whole label, even when other labels in the
 same vocabulary carry arbitrary process payloads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

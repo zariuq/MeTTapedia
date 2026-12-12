@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.NativeResponses
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsPreparation
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.QueryLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.NativeResponses
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.NativeResponses
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsPreparation
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsPreparation
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.QueryLaws
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.QueryLaws
 
 /-!
 # Generated native questions through the root occurrence adapter
@@ -10,6 +15,9 @@ execution. The original scoped payload constructs a general root occurrence.
 The adapter rejects changed declaration ordinals, caller contexts, capture
 evidence and dependent targets while retaining every original payload field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

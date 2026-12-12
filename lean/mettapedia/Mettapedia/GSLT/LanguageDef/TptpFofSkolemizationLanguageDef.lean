@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
-import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemTermAgreement
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
+public import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemTermAgreement
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 /-!
 # Authored evidence-bearing FOF Skolemization
@@ -15,6 +17,9 @@ frontier and record each introduced identity and arity in the result.  The
 formula traversal consumes only the independently verified term substrate;
 it contains no native allocation, substitution, or proof-search operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

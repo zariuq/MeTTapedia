@@ -1,8 +1,42 @@
-import Mettapedia.Languages.HOLLight.AdmittedConstructorMethodCompilation
-import Mettapedia.Languages.HOLLight.IndexedInductionSchemas
-import Mettapedia.Languages.HOLLight.AdmittedMembershipSchemas
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
-import Mettapedia.Logic.HOL.HOLLightBooleanConversions
+module
+
+public import Mettapedia.Languages.HOLLight.AdmittedConstructorMethodCompilation
+public import Mettapedia.Languages.HOLLight.IndexedInductionSchemas
+public import Mettapedia.Languages.HOLLight.AdmittedMembershipSchemas
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+public import Mettapedia.Logic.HOL.HOLLightBooleanConversions
+
+public meta import Mettapedia.Languages.HOLLight.AdmittedConstructorMethodCompilation
+import all Mettapedia.Languages.HOLLight.AdmittedConstructorMethodCompilation
+public meta import Mettapedia.Languages.HOLLight.IndexedInductionSchemas
+import all Mettapedia.Languages.HOLLight.IndexedInductionSchemas
+public meta import Mettapedia.Languages.HOLLight.AdmittedMembershipSchemas
+import all Mettapedia.Languages.HOLLight.AdmittedMembershipSchemas
+public meta import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+import all Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+public meta import Mettapedia.Logic.HOL.HOLLightBooleanConversions
+import all Mettapedia.Logic.HOL.HOLLightBooleanConversions
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Joining an admitted constructor method to shared indexed induction
@@ -258,3 +292,5 @@ def compileClosed (prefixName : String) :
 #print axioms compileClosed
 
 end Mettapedia.Languages.HOLLight.AdmittedInductionComposition
+
+end

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassGraph
-import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
-import Mettapedia.OSLF.MeTTaIL.Complete.WrapperCoherence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassGraph
+public import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.WrapperCoherence
 
 /-!
 # Emitted complete modules run their language
@@ -21,6 +23,8 @@ The plan's free table is its own list of free types; on its declared footprint t
 the table the bridge theorems are stated on (`Complete.Footprint.entriesOn_declared`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
@@ -39,9 +43,6 @@ open Eval
 open WireKit
 open CompleteExecution (classMachineTerm classTraceTerm explorerTerm RunnerReady CommitReady)
 open StandardWire (commitTerm)
-
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
 
 /-- The runtime with the module loaded after it. -/
 def emittedRuntime (spec : Spec) (name : String) (profile : SearchProfile spec := .classes) : Program :=

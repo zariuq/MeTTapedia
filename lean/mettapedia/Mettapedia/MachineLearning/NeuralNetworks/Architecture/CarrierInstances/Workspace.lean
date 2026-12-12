@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
 
 /-!
 # Fixed-address workspace carriers
@@ -9,6 +11,8 @@ This module factors the existing gated workspace recurrence through
 calls `GatedOperatorFamily.step`, and the conformance theorem exposes that
 equality directly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 
@@ -100,7 +104,7 @@ namespace WorkspaceCarrierFixtures
 
 open WorkspaceDecoder.DynamicsFixtures
 
-private noncomputable def zeroWorkspace : Workspace One ℝ := fun _slot => 0
+noncomputable def zeroWorkspace : Workspace One ℝ := fun _slot => 0
 
 /-- A nonzero gate moves the carrier's unique fixed address. -/
 theorem unitGate_carrier_moves :

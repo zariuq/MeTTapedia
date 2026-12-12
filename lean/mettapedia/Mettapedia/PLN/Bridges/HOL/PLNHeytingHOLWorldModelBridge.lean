@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
-import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
-import Mettapedia.PLN.WorldModel.WMReadout
+module
+
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+public import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
+public import Mettapedia.PLN.WorldModel.WMReadout
 
 /-!
 # WorldModel readout for intuitionistic HOL over Heyting evidence states
@@ -18,6 +20,8 @@ The completeness direction is carried by the Lindenbaum model pointed at the
 antecedent itself.  As in the FO bridge, this is an implication-fragment
 readout interface, not a further metatheoretic completeness claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHeytingHOLWorldModelBridge
 

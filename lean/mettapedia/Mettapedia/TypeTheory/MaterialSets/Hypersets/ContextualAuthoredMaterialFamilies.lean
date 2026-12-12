@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReceiptFamilyModels
-import Mettapedia.TypeTheory.ContextualOverFamilyCollection
-import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReceiptFamilyModels
+public import Mettapedia.TypeTheory.ContextualOverFamilyCollection
+public import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
 
 /-!
 # Constructive authored material families over wider parameters
@@ -19,6 +21,9 @@ than arbitrary covers between wider ambient objects. The full proposition
 filters used in separation are also visible; no metatheoretic witness
 selector or unrestricted constructive ambient finality is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

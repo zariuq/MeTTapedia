@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
 
 /-! # Source preservation of successful operational installation -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

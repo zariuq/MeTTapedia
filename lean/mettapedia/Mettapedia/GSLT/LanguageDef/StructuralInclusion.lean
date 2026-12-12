@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.DeclarationInclusion
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeclarationInclusion
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-! An identity-symbol map observes membership of the four declaration lists.
 Order and positions remain in the exact source and target values. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

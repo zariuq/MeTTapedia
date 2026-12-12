@@ -1,8 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencyNumbers
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencyIterJ
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Typings
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.CodeConstants
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencyNumbers
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencyIterJ
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Typings
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.CodeConstants
+import all Init.Prelude
 
 /-!
 # Consistency of the executable package with the program's codes
@@ -25,6 +28,9 @@ consistency model:
 
 Hence no closed term proves `∀ n : num, zero = suc n`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -376,9 +382,9 @@ theorem declared_allNum : objectRules.constantType allNumN = some (programCodes.
 theorem declared_eqNum : objectRules.constantType eqNumN = some (programCodes.eqType numT) :=
   declared_eqName SetProfile.numTy
 
-theorem declared_num : objectRules.constantType numN = some Package.U0 := rfl
-theorem declared_zero : objectRules.constantType zeroN = some numT := rfl
-theorem declared_suc : objectRules.constantType sucN = some (.pi numT numT) := rfl
+theorem declared_num : objectRules.constantType numN = some Package.U0 := by rfl
+theorem declared_zero : objectRules.constantType zeroN = some numT := by rfl
+theorem declared_suc : objectRules.constantType sucN = some (.pi numT numT) := by rfl
 
 theorem piO {A : Tower.Tm n} {B : Tower.Tm (n + 1)} {level : LevelExpr Nat}
     (hA : Typed objectRules Γ A (sortTm level))

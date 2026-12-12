@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
 
 /-!
 Finite ownership of completed six-argument native executions. The source
@@ -12,6 +14,8 @@ extends the registry. Release removes a live observation, and an address may
 be reused after release. These interfaces describe the external scope API;
 pointer realization and the generated caller's body are separate bridges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

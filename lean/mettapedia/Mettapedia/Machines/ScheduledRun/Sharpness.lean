@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScheduledRun.Periodicity
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Machines.ScheduledRun.Periodicity
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Exact rotating lasso licences for distinct successors
@@ -10,6 +12,8 @@ the arity divisibility necessary for an actual state period as well. Thus a
 segment-local certificate is exact for live periodicity at a fixed positive
 period; a global prefix LCM may still be unnecessarily restrictive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparedEquations
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationInputs
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparedEquations
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationInputs
 
 /-!
 # Fund, prepare and publish the selected batch in one image
@@ -11,6 +13,8 @@ unchanged prefix. The original world, including its
 equation view, is still selected immediately before
 the single publishing store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4600000

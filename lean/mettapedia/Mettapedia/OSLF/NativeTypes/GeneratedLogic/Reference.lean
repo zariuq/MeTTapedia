@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
 
 /-!
 # The native structure of a language
@@ -45,6 +47,9 @@ modalities range over states only: a schema pattern is not a predecessor.
 Every relation is read through the equivalence, so native types do not depend on the representative
 chosen (`Invariance`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

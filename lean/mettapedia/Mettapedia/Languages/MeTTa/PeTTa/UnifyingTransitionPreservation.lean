@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPreservation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPreservation
 
 /-! Scope preservation for the actual independent source transitions. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000

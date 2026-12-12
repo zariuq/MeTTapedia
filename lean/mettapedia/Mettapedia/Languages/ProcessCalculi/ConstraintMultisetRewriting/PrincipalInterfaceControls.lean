@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Fresh helper variables and retained-frame controls
@@ -9,6 +11,8 @@ and an unrelated retained value. It need not preserve a separately specified
 old value of `h`. These are concrete substitutions in the existing first-order
 term profile, not an assumed property of fresh allocation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

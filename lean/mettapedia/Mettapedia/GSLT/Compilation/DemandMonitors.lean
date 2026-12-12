@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.HaltDeclarations
-import Mettapedia.GSLT.Core.StoppingMonitor
+module
+
+public import Mettapedia.GSLT.Compilation.HaltDeclarations
+public import Mettapedia.GSLT.Core.StoppingMonitor
 
 /-! # History-sensitive queries on the demand runner
 
@@ -8,6 +10,9 @@ including the seed, then test for a reply. Its memory can retain a witness.
 The specification mentions the observed word; execution stores only the
 current table and monitor state.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.DemandMonitors
 
@@ -22,7 +27,7 @@ def wordAt (table : Nat → List Expr) (read : List Expr → A) : Nat → List A
   | 0 => [read (table 0)]
   | n+1 => wordAt table read n ++ [read (table (n+1))]
 
-private def advance (src : AnswerSource R) (rules : Rules) (read : List Expr → A)
+def advance (src : AnswerSource R) (rules : Rules) (read : List Expr → A)
     (m : DFA A Q) (n : Nat) (state : List Expr × Q) : List Expr × Q :=
   let next := round (src.answers n) rules state.1
   (next,m.step state.2 (read next))

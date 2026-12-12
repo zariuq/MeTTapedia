@@ -1,11 +1,15 @@
-import Mathlib.Data.Finset.Card
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMoveCost
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMoveCost
 
 /-! # Visiting the union of two sorted count tables in one merge
 Each atom has at most one entry per input table; counts are not expanded
 during the merge. The aligned records retain both populations, including
 an explicit zero on a missing side. Sorting or validating the inputs is
 a separate cost. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMerge
 variable {A : Type} [LinearOrder A]
 abbrev Form (A : Type) := List (A × Nat)

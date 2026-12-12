@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-import Mettapedia.TypeTheory.ExactCodeFamilyRepresentation
+module
+
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+public import Mettapedia.TypeTheory.ExactCodeFamilyRepresentation
 
 /-!
 # Fibrewise equivalence and observer factorization
@@ -13,6 +15,8 @@ This is a transport theorem about dependent families.  It does not say that
 an observer preserves operational histories, that code execution is a source
 reduction, or that an arbitrary representation is exact.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

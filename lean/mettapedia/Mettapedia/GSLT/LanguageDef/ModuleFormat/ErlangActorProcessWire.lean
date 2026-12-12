@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Erlang.ActorProcessStore
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+public import Mettapedia.Languages.Erlang.ActorProcessStore
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-! The actor controller's local-process carrier. Mailbox and machine
 representations remain explicit parameters; this layer neither evaluates
 them nor identifies distinct process keys. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

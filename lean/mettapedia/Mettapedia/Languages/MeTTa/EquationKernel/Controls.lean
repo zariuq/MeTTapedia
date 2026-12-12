@@ -1,7 +1,25 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Matching
-import Mettapedia.Languages.MeTTa.EquationKernel.SpaceCheck
-import Mettapedia.Languages.MeTTa.EquationKernel.Sealed
-import Mettapedia.Languages.MeTTa.EquationKernel.Wire
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Matching
+import all Mettapedia.Languages.MeTTa.EquationKernel.Matching
+public import Mettapedia.Languages.MeTTa.EquationKernel.SpaceCheck
+import all Mettapedia.Languages.MeTTa.EquationKernel.SpaceCheck
+public import Mettapedia.Languages.MeTTa.EquationKernel.Sealed
+import all Mettapedia.Languages.MeTTa.EquationKernel.Sealed
+public import Mettapedia.Languages.MeTTa.EquationKernel.Wire
+import all Mettapedia.Languages.MeTTa.EquationKernel.Wire
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Worked examples and controls of the equation kernel
@@ -25,6 +43,9 @@ Every verdict is computed by the kernel's own definitions and checked by
 `decide`. `controlsText` renders the same controls for the MeTTa checker,
 with the expected verdicts computed by the Lean checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

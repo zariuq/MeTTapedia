@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphFormulaRealization
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphFormulaRealization
 
 /-!
 # Strong Collection from the actual realized logical premise
@@ -18,6 +20,8 @@ type, must be original-small.
 This theorem concerns Type-valued logical realization. It does not turn
 an erased `∀x, Nonempty (...)` premise into dependent-sum witnesses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

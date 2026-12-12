@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionLetCapture
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionLetCapture
 
 /-!
 # The complete authored-let frontier with open caller binders
@@ -7,6 +9,8 @@ Selection uses the actual physical let row. All other rows are checked as
 annotations or different-headed equations. Freshening avoids both the live
 caller and the three open variables of the consumer template.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

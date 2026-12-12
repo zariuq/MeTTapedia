@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.StructuralModal.Formula
+module
+
+public import Mettapedia.OSLF.StructuralModal.Formula
 
 /-!
 # Equation invariance of the structural-modal formula language
@@ -17,6 +19,9 @@ equations, on some representative rather than the given one, makes the whole
 language invariant and agrees with the direct reading on the behavioural
 fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.StructuralModal.EquationInvariance
 

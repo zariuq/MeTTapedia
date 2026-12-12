@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.ConversionUnfolding
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ConversionUnfolding
 
 /-! # Ordered congruence children, exact arity and checks of both binder images -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

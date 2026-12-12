@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleOpenings
-import Mettapedia.Logic.LP.ContextualGuardVariants
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleOpenings
+public import Mettapedia.Logic.LP.ContextualGuardVariants
 
 /-! # Resuming two nominal schedules with a new allocator choice
 An earlier *total* permutation chose arbitrary values on unused names.
 Keep just the correspondence on the reached source world's labels and
 knowledge, plus the observations its caller elects to retain. The next
 batch may extend that correspondence differently elsewhere. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleResumption
 open Mettapedia.Logic.LP

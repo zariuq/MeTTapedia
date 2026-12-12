@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationSourceTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationSourceTyping
 
 /-!
 # Typed canonical sources at every licensed site
@@ -7,6 +9,9 @@ The complete caller judgment descends through the actual licensed zipper.
 Local binder sorts come from that typing descent; scope follows from typing,
 and canonical display metadata follows from the selected caller subterm.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

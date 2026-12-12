@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeTraversal
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputNativeAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeTraversal
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputNativeAdmission
 
 /-!
 # Memoized intrinsic traversal and retained-frontier work
@@ -26,6 +28,8 @@ interface; equal term syntax does not establish a native cache hit. Native
 allocation failure and cold store/replacement remain implementation
 correspondence obligations beyond these laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -325,13 +329,14 @@ theorem run_shift (library : List Declaration) (supply : Supply) (fuel : Nat)
       exact step_shift library supply (run library supply fuel) base path subject required
 
 
-private noncomputable def exchange {α : Type} (left right : α → Nat) (name : Nat) : Nat := by
+protected noncomputable def exchange {α : Type} (left right : α → Nat) (name : Nat) : Nat := by
   classical
   exact if found : ∃ index, left index = name then right found.choose
   else if found : ∃ index, right index = name then left found.choose
   else name
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.Memoized (exchange)
 
-private theorem exchange_left {α : Type} (left right : α → Nat)
+protected theorem exchange_left {α : Type} (left right : α → Nat)
     (injective : Function.Injective left) (index : α) :
     exchange left right (left index) = right index := by
   classical
@@ -341,8 +346,9 @@ private theorem exchange_left {α : Type} (left right : α → Nat)
     rw [injective found.choose_spec]
   · rename_i absent
     exact False.elim (absent ⟨index, rfl⟩)
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.Memoized (exchange_left)
 
-private theorem exchange_right {α : Type} (left right : α → Nat)
+protected theorem exchange_right {α : Type} (left right : α → Nat)
     (injective : Function.Injective right)
     (separate : ∀ i j, left i ≠ right j) (index : α) :
     exchange left right (right index) = left index := by
@@ -356,8 +362,9 @@ private theorem exchange_right {α : Type} (left right : α → Nat)
       rw [injective found.choose_spec]
     · rename_i absent
       exact False.elim (absent ⟨index, rfl⟩)
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.Memoized (exchange_right)
 
-private noncomputable def exchangeEquiv {α : Type} (left right : α → Nat)
+protected noncomputable def exchangeEquiv {α : Type} (left right : α → Nat)
     (leftInjective : Function.Injective left) (rightInjective : Function.Injective right)
     (separate : ∀ i j, left i ≠ right j) : Nat ≃ Nat :=
   by
@@ -374,29 +381,33 @@ private noncomputable def exchangeEquiv {α : Type} (left right : α → Nat)
           exchange_left left right leftInjective]
       · simp only [exchange, dif_neg first, dif_neg second]
   exact ⟨exchange left right, exchange left right, involutive, involutive⟩
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.Memoized (exchangeEquiv)
 
 /-- Coordinates inside a retained fact live in a namespace distinct from
 both caller names and every runtime invocation's private allocations. -/
 def schemeSupply (path : Path) (slot : Nat) : Nat :=
   Nat.pair 2 (Nat.pair (Encodable.encode path) slot)
 
-private theorem scheme_injective :
+protected theorem scheme_injective :
     Function.Injective (fun index : Path × Nat => schemeSupply index.1 index.2) := by
   intro left right same
   rcases left with ⟨leftPath, leftSlot⟩
   rcases right with ⟨rightPath, rightSlot⟩
   simp only [schemeSupply, Nat.pair_eq_pair] at same
   exact Prod.ext (Encodable.encode_injective same.2.1) same.2.2
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.Memoized (scheme_injective)
 
-private theorem runtime_injective (base : Path) :
+protected theorem runtime_injective (base : Path) :
     Function.Injective (fun index : Path × Nat => freshSupply (index.1 ++ base) index.2) := by
   intro left right same
   have parts := (fresh_supply_injective _ _ _ _).mp same
   exact Prod.ext ((List.append_left_inj _).mp parts.1) parts.2
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.Memoized (runtime_injective)
 
-private theorem scheme_runtime_separate (base : Path) (left right : Path × Nat) :
+protected theorem scheme_runtime_separate (base : Path) (left right : Path × Nat) :
     schemeSupply left.1 left.2 ≠ freshSupply (right.1 ++ base) right.2 := by
   simp [schemeSupply, freshSupply, Nat.pair_eq_pair]
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.Memoized (scheme_runtime_separate)
 
 /-- Rebase a retained scheme without including the invocation path in its
 key. This coordinate permutation fixes every caller name. -/

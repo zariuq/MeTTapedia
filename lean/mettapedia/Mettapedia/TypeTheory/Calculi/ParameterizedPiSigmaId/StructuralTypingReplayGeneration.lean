@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
 
 /-!
 # Executable generation of principal typing certificates
@@ -12,6 +14,8 @@ subject at the principal type replays the same wrappers at the displayed type.
 This is syntactic certificate generation, not conversion-component injectivity
 or normalization. The principal type can differ from the displayed type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

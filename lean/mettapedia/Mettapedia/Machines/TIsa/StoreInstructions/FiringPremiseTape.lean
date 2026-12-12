@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
 
 /-!
 # The ordered premise tape of a selected firing
@@ -9,6 +11,9 @@ records one equation. TELL records an equation without
 deciding it. The resolver receives the exact ordered
 information of the Transform firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -172,7 +177,7 @@ theorem information_exact (trial : Attempt rules world) :
 
 namespace Examples
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   vars := ℕ
   constants := Bool
   relationSymbols := Empty
@@ -184,8 +189,8 @@ private instance : DecidableEq signature.vars := inferInstanceAs (DecidableEq �
 private instance : DecidableEq signature.constants := inferInstanceAs (DecidableEq Bool)
 private instance : DecidableEq signature.functionSymbols := inferInstanceAs (DecidableEq Empty)
 
-private def duplicates : Store (Term signature) := ⟨[(7, .const true), (9, .const true)], 10⟩
-private def takeFrom (ordinal : ℕ) : Op signature := .select .take (.var 0) ordinal
+def duplicates : Store (Term signature) := ⟨[(7, .const true), (9, .const true)], 10⟩
+def takeFrom (ordinal : ℕ) : Op signature := .select .take (.var 0) ordinal
 
 theorem two_equal_atoms_can_supply_two_takes :
     (run duplicates (initial signature) [takeFrom 0, takeFrom 1]).map (fun answer => answer.1.taken) = some [7, 9] := by

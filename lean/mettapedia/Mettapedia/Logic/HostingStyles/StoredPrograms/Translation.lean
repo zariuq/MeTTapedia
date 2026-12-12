@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Encoding
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Programs
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Typing
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListAppendProgram
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Encoding
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Programs
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Typing
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListAppendProgram
 
 /-!
 # An equation program as a rule table
@@ -51,6 +53,9 @@ view (`listAppend_not_hostFree`); a `let` (`withLet_not_storable`); a repeated
 variable (`repeated_not_storable`); an unbound right side
 (`unbound_not_storable`, `unbound_not_runnable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

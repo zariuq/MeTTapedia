@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
-import Mettapedia.GSLT.Poly.BindingLanguage
-import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
+public import Mettapedia.GSLT.Poly.BindingLanguage
+public import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
 
 /-!
 # Authored binder arguments as contextual native function objects
@@ -13,6 +15,9 @@ and its binding representation requirements. The checked profile below is
 stricter than native declaration decoding; decoding alone does not establish
 this adequacy for higher-order ordinary parameters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,9 +71,11 @@ variable {language : LanguageDef}
 
 abbrev algebra (language : LanguageDef) := BindingCloneAlgebra.terms (Mettapedia.GSLT.Poly.BindingLanguage.signature language)
 
+/-- Typed object patterns without binder labels: labels are presentation data, and the semantic patterns are the
+unlabelled ones. -/
 abbrev TypedObject (language : LanguageDef) (context : List String) (sort : String) :=
   {pattern : Pattern // HasType language FreeTypeContext.empty (Mettapedia.GSLT.Poly.BindingLanguage.typeContext context)
-      pattern (.base sort) ∧ isObjectPattern pattern = true}
+      pattern (.base sort) ∧ isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true}
 
 /-- Open source patterns have exactly the free binding terms, in every
 finite base-sort context. The inverse comes from independent source typing. -/
@@ -78,10 +85,13 @@ noncomputable def sourceEquiv
     Term (Mettapedia.GSLT.Poly.BindingLanguage.signature language) context sort ≃ TypedObject language context sort :=
   Equiv.ofBijective
     (fun term => ⟨Mettapedia.GSLT.Poly.BindingLanguage.toPattern term,
-      Mettapedia.GSLT.Poly.BindingLanguage.toPattern_hasType term, Mettapedia.GSLT.Poly.BindingLanguage.toPattern_isObjectPattern term⟩)
+      Mettapedia.GSLT.Poly.BindingLanguage.toPattern_hasType term,
+      Mettapedia.GSLT.Poly.BindingLanguage.toPattern_isObjectPattern term,
+      Mettapedia.GSLT.Poly.BindingLanguage.toPattern_hasCanonicalBinderMetadata term⟩)
     ⟨fun left right same => Mettapedia.GSLT.Poly.BindingLanguage.toPattern_injective labels left right (congrArg Subtype.val same),
       fun pattern => by
-        obtain ⟨term, printed⟩ := Mettapedia.GSLT.Poly.BindingLanguage.exists_toPattern fragment pattern.1 sort pattern.2.1 pattern.2.2
+        obtain ⟨term, printed⟩ := Mettapedia.GSLT.Poly.BindingLanguage.exists_toPattern fragment pattern.1 sort
+          pattern.2.1 pattern.2.2.1 pattern.2.2.2
         exact ⟨term, Subtype.ext printed⟩⟩
 
 /-- Every carrier has its genuine presheaf meaning. Only the base-binder
@@ -127,7 +137,7 @@ noncomputable def functionBodyEquiv
     (sourceEquiv fragment labels _ _)
 
 /-- Authored binder display metadata remains a parameter of the independent
-source argument judgment; semantic patterns use its canonical unnamed form. -/
+source argument judgment; the semantic arguments are the unlabelled ones. -/
 abbrev BindingArgument (language : LanguageDef) (context : List String)
     (binder : Option String) (bodyName domain codomain : String) :=
   {pattern : Pattern //
@@ -135,7 +145,7 @@ abbrev BindingArgument (language : LanguageDef) (context : List String)
         pattern ∧
       HasType language FreeTypeContext.empty (Mettapedia.GSLT.Poly.BindingLanguage.typeContext context) pattern
         (.arrow (.base domain) (.base codomain)) ∧
-      isObjectPattern pattern = true}
+      isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true}
 
 noncomputable def openedArgumentEquiv (context : List String) (binder : Option String)
     (bodyName domain codomain : String) :
@@ -143,15 +153,19 @@ noncomputable def openedArgumentEquiv (context : List String) (binder : Option S
       BindingArgument language context binder bodyName domain codomain :=
   Equiv.ofBijective
     (fun body => ⟨.lambda none body.1,
-      ⟨trivial, HasType.lambda body.2.1, body.2.2⟩⟩)
+      ⟨trivial, HasType.lambda body.2.1, body.2.2.1, lambda_canonical_iff.mpr ⟨rfl, body.2.2.2⟩⟩⟩)
     ⟨fun left right same => Subtype.ext (Pattern.lambda.inj (congrArg Subtype.val same)).2,
       fun argument => by
-        obtain ⟨body, same⟩ :=
+        obtain ⟨label, body, same⟩ :=
           (matchesParameterRepresentation_abstractionNamed_iff binder bodyName _ argument.1).mp argument.2.1
+        have canonical := argument.2.2.2.2
+        rw [same] at canonical
+        obtain ⟨rfl, bodyCanonical⟩ := lambda_canonical_iff.mp canonical
         have typed := same ▸ argument.2.2.1
         cases typed with
         | lambda bodyTyped =>
-            exact ⟨⟨body, bodyTyped, by simpa only [same, isObjectPattern] using argument.2.2.2⟩, Subtype.ext same.symm⟩⟩
+            exact ⟨⟨body, bodyTyped, by simpa only [same, isObjectPattern] using argument.2.2.2.1, bodyCanonical⟩,
+              Subtype.ext same.symm⟩⟩
 
 /-- The actual source binder argument is equivalent to a contextual point
 of native Π; arbitrary closed-term functions are not identified with syntax. -/

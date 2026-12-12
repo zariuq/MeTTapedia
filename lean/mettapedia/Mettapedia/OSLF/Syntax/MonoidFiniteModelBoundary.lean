@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.MonoidAuthoredComparison
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Algebra.Group.Submonoid.Basic
-import Mathlib.Data.Finset.Max
+module
+
+public import Mettapedia.OSLF.Syntax.MonoidAuthoredComparison
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Algebra.Group.Submonoid.Basic
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Finite monoid axioms do not make every model finitely generated
@@ -12,6 +14,9 @@ generators. The free monoid on natural-number letters is a concrete control:
 the letters appearing in any finite proposed generating set form a finite
 support, and concatenation cannot introduce a new letter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

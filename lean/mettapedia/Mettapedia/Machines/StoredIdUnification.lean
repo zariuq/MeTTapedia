@@ -1,4 +1,6 @@
-import Mettapedia.Machines.StoredIdViews
+module
+
+public import Mettapedia.Machines.StoredIdViews
 
 /-!
 # A resumable stored-ID unifier
@@ -12,6 +14,8 @@ equations and binding prefix, separately from a logical conflict.
 This is an immutable reference algorithm. It is not a proof of native mutable
 cells, in-place trails, hash tables, allocation failure handling, or C code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

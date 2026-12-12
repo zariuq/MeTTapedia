@@ -1,6 +1,36 @@
-import Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
-import Mettapedia.Languages.MM0.Presentation.KernelFormation
-import Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+public import Mettapedia.Languages.MM0.Presentation.KernelFormation
+public import Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+
+public meta import Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+public meta import Mettapedia.Languages.MM0.Presentation.KernelFormation
+import all Mettapedia.Languages.MM0.Presentation.KernelFormation
+public meta import Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+import all Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # MM0 specification authority, native proofs and computational obligations
@@ -98,3 +128,5 @@ theorem behavioral_membership_has_finite_checked_execution (theory : Theory) (co
   (nativeType_iff_checked theory context hypotheses claim).mp inhabited
 
 end Mettapedia.Languages.MM0.Presentation.SpecificationFormation
+
+end

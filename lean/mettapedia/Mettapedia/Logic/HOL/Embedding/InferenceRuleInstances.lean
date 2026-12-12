@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.InferenceRules
+module
+
+public import Mettapedia.Logic.HOL.Embedding.InferenceRules
 
 /-!
 # Replay of finite first-order rule axioms in HOL
@@ -8,6 +10,9 @@ instantiates the quantifiers with the original canonical arguments and applies
 the supplied premise proofs. Together with the source model's reflection law,
 this gives faithful hosting by a finite schematic HOL theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

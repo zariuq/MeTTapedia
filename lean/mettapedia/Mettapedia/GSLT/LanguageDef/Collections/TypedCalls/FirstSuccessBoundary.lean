@@ -1,6 +1,8 @@
-import Mettapedia.Machines.BoundaryCore
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedRecursiveAdequacy
-import Mettapedia.Languages.MeTTa.HE.CompletedDelivery
+module
+
+public import Mettapedia.Machines.BoundaryCore
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedRecursiveAdequacy
+public import Mettapedia.Languages.MeTTa.HE.CompletedDelivery
 
 /-!
 # Shared boundaries for the scoped first-success HE worker
@@ -17,6 +19,8 @@ source judgment, rather than taking either whole execution as a premise.
 It applies to that admitted, selected source realization; it does not claim
 that every other source choice is made by a native callback or runtime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

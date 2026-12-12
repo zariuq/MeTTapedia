@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
 
 /-!
 # Whole-profile comparison of scoped and ordinary first-order firings
@@ -9,6 +11,9 @@ sorted first-order row, inferred dependency-free metadata does not change its
 ordinary instance or contractum. Both directions retain an actual scoped
 firing witness; the comparison is not an assumption of executor completeness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

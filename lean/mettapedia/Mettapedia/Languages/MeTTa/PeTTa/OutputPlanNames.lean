@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
 
 /-!
 # Private procedure names preserve source interfaces without collisions
@@ -8,6 +10,8 @@ names outside the supplied support, preserves interface order and does not
 reuse an earlier target. This is compile-time freshness, not runtime
 revalidation of each call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

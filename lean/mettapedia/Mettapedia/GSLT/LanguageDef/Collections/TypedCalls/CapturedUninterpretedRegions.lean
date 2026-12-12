@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UnifyingFrames
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RefinedUninterpreted
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedLocalMultiplicity
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UnifyingFrames
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RefinedUninterpreted
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedLocalMultiplicity
 
 /-!
 # Captured parameter frames for uninterpreted source regions
@@ -17,6 +19,9 @@ certify absence of hidden native closure/seal/resource dependencies. Such
 native values require explicit admission exclusions or a codec exposing their
 captured ports, as distinguished by `Machines.CapturedBindingProjection`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedDependencyStore
+module
+
+public import Mettapedia.Machines.OrderedDependencyStore
 
 /-!
 # Projection-specific dependency certificates
@@ -12,6 +14,8 @@ Full-query, equation and declaration clocks therefore have distinct meanings.
 The executable checker is proved sound along the actual update algorithm,
 including adaptive read-only programs and empty projected observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

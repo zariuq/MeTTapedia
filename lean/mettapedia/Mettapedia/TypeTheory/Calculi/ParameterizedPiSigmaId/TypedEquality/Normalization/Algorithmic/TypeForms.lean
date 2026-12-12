@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Relation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Relation
 
 /-!
 # Contexts of equal types
@@ -7,6 +9,8 @@ What the algorithmic equality needs from the typed equality besides the facts
 about the weak-head forms of types (`FormFacts`): contexts whose entries are
 equal types have the same typings, equalities and typed reductions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,20 +1,24 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Hints
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScopedCongruences
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagJudgmentPremises
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagStores
-import Mettapedia.OSLF.NativeTypes.Product.CertifiedForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SortWitnesses
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Hints
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScopedCongruences
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagJudgmentPremises
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagStores
+public import Mettapedia.OSLF.NativeTypes.Product.CertifiedForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SortWitnesses
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerAdequacy
+
+@[expose] public section
 
 /-!
 # The command-line front door: queries as text
@@ -49,7 +53,7 @@ namespace Mettapedia.OSLF.NativeTypes.Product
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture leftByCapture)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture leftByCapture captureSites)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
 
 /-! ## S-expressions -/
@@ -490,7 +494,7 @@ def bagFormsIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv)
       if noAlgebra : language.hasAlgebraDeclarations = false then
         if guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true then
           some (BagForms.forms noEquations noAlgebra guarded fuel)
-        else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
+        else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (BagForms.judgmentPremiseAt (captureSites rule))) = true then
           some (BagForms.formsJudgments noEquations noAlgebra respects tuplesFree judged fuel)
         else none
       else none
@@ -594,7 +598,7 @@ def askKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term :
               formula term
               (askFound RelationEnv.empty language fuel formula term hintBound budget
                 (some (BagForms.forms noEquations noAlgebra guarded fuel)))
-          else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
+          else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (BagForms.judgmentPremiseAt (captureSites rule))) = true then
             thenDecide
               ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
                 (BagForms.coherentJudgments noEquations noAlgebra BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty judged fuel)
@@ -850,7 +854,7 @@ def settleKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (ter
                   budget).orElse (namedDecider _ _ (BagForms.canonical noEquations noAlgebra))).orElse
                   (sortsOf language fuel budget (some (BagForms.forms noEquations noAlgebra guarded fuel)) rfl)))
               formula term
-          else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
+          else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (BagForms.judgmentPremiseAt (captureSites rule))) = true then
             thenDecide
               ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
                 (BagForms.coherentJudgments noEquations noAlgebra BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty judged fuel)
@@ -969,7 +973,7 @@ def askIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv) (tup
             formula term
             (askFound relEnv language fuel formula term hintBound budget
               (some (BagForms.forms noEquations noAlgebra guarded fuel)))
-        else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
+        else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (BagForms.judgmentPremiseAt (captureSites rule))) = true then
           thenDecide
             ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
               (BagForms.coherentJudgments noEquations noAlgebra respects tuplesFree judged fuel)
@@ -1260,3 +1264,5 @@ def checkRows (rows : List (String × Except Mettapedia.GSLT.LanguageDef.ModuleS
   if failures > 0 then throw (IO.userError s!"{failures} rows did not answer as expected")
 
 end Mettapedia.OSLF.NativeTypes.Product
+
+end

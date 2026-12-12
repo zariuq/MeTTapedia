@@ -1,6 +1,8 @@
-import Mettapedia.QuantumTheory.YangMills.TransferGapClustering
-import Mettapedia.QuantumTheory.YangMills.Z2StrongCouplingGap
-import Mettapedia.QuantumTheory.YangMills.ContinuumOSReconstruction
+module
+
+public import Mettapedia.QuantumTheory.YangMills.TransferGapClustering
+public import Mettapedia.QuantumTheory.YangMills.Z2StrongCouplingGap
+public import Mettapedia.QuantumTheory.YangMills.ContinuumOSReconstruction
 
 /-!
 # Z₂ single-link transfer: gap implies clustering, gate inputs discharged
@@ -27,6 +29,8 @@ Honest scope: this is the finite single-link model.  The still-open input of
 the continuum gate is the Kirk OS reconstruction machine (the constructive-QFT
 step); nothing here constructs continuum Yang-Mills.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

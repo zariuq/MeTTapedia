@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
 
 /-!
 # Compiling a register decision to continuation targets
@@ -7,6 +9,9 @@ The same decision tree used for materialized words can instead
 tail-transfer to its leaves. The leaves do not write a status
 register. The caller's data registers and memory are preserved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

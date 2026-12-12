@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsCorrespondence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsCorrespondence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordFields
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsControls
 
 /-!
 # Actual pointed lifts and a pruning counterexample
@@ -10,6 +13,9 @@ the explicit satisfying-point carrier. Neither is a native EXPECT_ALPHA or
 native consumer implementation claim.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -18,6 +24,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interf
 open NativeFieldSchema NativeRecordRuns InterpretedFrames NativeRecordRunsCorrespondence
 open Mettapedia.GSLT Mettapedia.GSLT.IndexedOperational Mettapedia.GSLT.Ultrainfinite
 open FragmentsOfTheStep.TransitionMaps
+open NativeRecordFields (Field)
 
 noncomputable section
 
@@ -144,7 +151,10 @@ def clause (record : Record) : QueueClause Cell Record numberFrame where
 def rules : RuleSyntax.Program (Terms Value) := familyProgram clause
 theorem member (record : Record) : (clause record).rule ∈ rules := ⟨record, rfl⟩
 
-def layout : Layout := canonicalLayout (fun _ => 0) 0
+/-- Each record's clause occurs in the family at its own site. -/
+def occurrence (record : Record) : rules.Occurrences (clause record).rule := ⟨record, rfl⟩
+
+def layout : (Layout Field) := canonicalLayout (fun _ => 0) 0
 def word : List Event := [(.testZero, 0)]
 
 /-- The old frame has two genuine observed solutions, zero and one. -/
@@ -168,12 +178,12 @@ def startPoint (number : Nat) : PointData raw 0 word where
   view := raw_view number
 
 def locals : (clause .testZero).localFrame.Carrier := ⟨0, [], (0 : Nat), (0 : Nat)⟩
-def made : List Occurrence := NativeRecordLayouts.allocate layout []
-def selected : Selection Occurrence := selectionAt layout [] made
-def actual := (clause .testZero).firing (member .testZero) (old := raw.frame) selected
+def made : List (Occurrence Field) := NativeRecordLayouts.allocate layout []
+def selected : Selection (Occurrence Field) := selectionAt layout [] made
+def actual := (clause .testZero).firing (occurrence .testZero) (old := raw.frame) selected
 
 theorem actual_admitted : (rawStep clause).Admits (s := raw) actual :=
-  (clause .testZero).admitted_at_view (member .testZero) raw layout (0 : Nat) (values 0) 0 word (raw_view 0)
+  (clause .testZero).admitted_at_view (occurrence .testZero) raw layout (0 : Nat) (values 0) 0 word (raw_view 0)
     locals (fun _ => rfl) rfl rfl ⟨rfl, rfl⟩ made
     (NativeRecordLayouts.allocate_length layout []) (NativeRecordLayouts.allocate_nodup layout [])
     (NativeRecordLayouts.allocate_fresh layout [])
@@ -181,7 +191,7 @@ theorem actual_admitted : (rawStep clause).Admits (s := raw) actual :=
 def result : Store := actual.result (frames Value) raw
 
 def execution : ExecutionData rules raw (0 : Nat) 1 [] 1 :=
-  (clause .testZero).one_step_at_execution (member .testZero) raw layout 0 (0 : Nat) (values 0) word
+  (clause .testZero).one_step_at_execution (occurrence .testZero) raw layout 0 (0 : Nat) (values 0) word
     (raw_view 0) locals (fun _ => rfl) rfl rfl ⟨rfl, rfl⟩
 
 def finishPoint : PointData result 1 [] := execution.point
@@ -210,7 +220,7 @@ theorem result_old_component_zero (environment : result.frame.Carrier)
 
 /-- Pruning removes observed one at every admissible result view, regardless
 of the proposed layout, cursor or residual word. -/
-theorem result_observed_zero (environment : result.frame.Carrier) (otherLayout : Layout)
+theorem result_observed_zero (environment : result.frame.Carrier) (otherLayout : (Layout Field))
     (fields : (name : Field) → Cell name) (cursor : Nat) (pending : List Event)
     (view : ViewData result otherLayout environment fields cursor pending) : read fields = 0 := by
   obtain ⟨move⟩ := invert_move clause raw actual actual_admitted environment view.solved
@@ -220,7 +230,7 @@ theorem result_observed_zero (environment : result.frame.Carrier) (otherLayout :
   exact contextSame.symm.trans move.valid.1
 
 def naiveRelated (source : QueueState Nat Event) (state : Store) : Prop :=
-  ∃ (layout : Layout) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name),
+  ∃ (layout : (Layout Field)) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name),
     ViewData state layout environment fields source.cursor source.pending ∧ read fields = source.value
 
 def discarded : QueueState Nat Event := ⟨1, 0, word⟩

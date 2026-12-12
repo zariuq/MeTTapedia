@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeBinderPreservation
-import Mettapedia.Languages.Agda.Structural.AdministrativePreservationControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeBinderPreservation
+public import Mettapedia.Languages.Agda.Structural.AdministrativePreservationControls
 
 /-!
 # Binder and type preservation controls
@@ -10,6 +12,9 @@ changes the extended context while retaining a codomain using its newest
 variable. Finite type levels remain fixed; reducible neutral levels are raw
 syntax without a formation derivation in this static fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

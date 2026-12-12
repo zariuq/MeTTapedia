@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
-import Mettapedia.TypeTheory.IndexedPositiveContainerInventory
-import Mettapedia.TypeTheory.IndexedPolynomialConstructorClosure
-import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
-import Mettapedia.Logic.HOL.IndexedConstructorRootProofs
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+public import Mettapedia.TypeTheory.IndexedPositiveContainerInventory
+public import Mettapedia.TypeTheory.IndexedPolynomialConstructorClosure
+public import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
+public import Mettapedia.Logic.HOL.IndexedConstructorRootProofs
 
 /-!
 # HOL representations of complete indexed constructor inventories
@@ -15,6 +17,9 @@ expressions retain earlier source data, including dependent Vector lengths.
 The inverse is semantic and noncomputable. Source declaration admission,
 object-language formation and native implementation refinement remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -88,7 +93,7 @@ theorem constructorPoint_injective (environment : Env I.Value context) :
     Function.Injective (constructorPoint codes (reading := reading) environment) :=
   Function.LeftInverse.injective (sourcePoint_constructorPoint codes environment)
 
-private theorem applyFields_transport {first second : List (Ty Base)} (same : first = second)
+theorem applyFields_transport {first second : List (Ty Base)} (same : first = second)
     {result : Ty Base} (function : Term Const Γ (CurriedPredicates.FunctionType second result))
     (arguments : FiniteConstructorEncoding.Arguments Const Γ second) :
     CurriedPredicates.applyFields first (same.symm ▸ function) (same.symm ▸ arguments) =

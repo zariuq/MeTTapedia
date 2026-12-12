@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportAction
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportAction
 
 /-!
 # Ordinary target cells act on transported models
@@ -8,6 +10,9 @@ each independently derived interpretation and conjugated by its transport
 comparisons. Naturality in every model cell, identity and vertical
 composition are proved on the complete diagrams.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

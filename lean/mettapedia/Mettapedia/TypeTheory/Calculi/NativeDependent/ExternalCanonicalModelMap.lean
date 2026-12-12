@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticQualification
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualLogicalMorphism
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMap
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticQualification
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualLogicalMorphism
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMap
 
 /-!
 # Primitive declaration comparisons of the canonical interpreter
@@ -12,6 +14,9 @@ presentation. Local primitive evaluation then retains the independently
 supplied family and section. These declaration comparisons assemble the
 logical contextual interpretation into a model map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

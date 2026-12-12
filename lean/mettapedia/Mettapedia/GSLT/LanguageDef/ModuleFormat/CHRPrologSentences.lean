@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSegmentation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSegmentation
 
 /-! The canonical text of a CHR program as a stream of printed sentences: the
 library directive, the declarations and the option directive, the rules and
@@ -6,6 +8,8 @@ the query. Each is a `Body` that reads as its form with or without a newline
 before and after it (`program_bodies`), so any cut of the canonical text into
 accepted sentences and layout reads as the program's forms
 (`program_segments`). -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,7 +19,7 @@ open Mettapedia.Logic.Prolog
 open Mettapedia.Logic.Prolog.ReaderLexer
 open Mettapedia.Languages
 open Printed
-open private isIdentifierContinue fullStopFollows from Mettapedia.Logic.Prolog.ReaderLexer
+open Mettapedia.Logic.Prolog.ReaderLexer (isIdentifierContinue fullStopFollows)
 open CHRPrologReadback (programForms ProgramPrintable QueryPrintable RulePrintable declarations_form query_form
   library_form option_form libraryDirective optionDirective declarationsSource querySource ruleVariables)
 open Mettapedia.Languages.CHR.TupleNormal (normalRule)

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramReadout
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramReadout
 
 /-!
 # Coherent program classification of the combined named layers
@@ -15,6 +17,9 @@ Raw context objects remain retained; literal equality of arbitrary weak
 interpretations and the global varying-presentation adjunction are separate
 obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

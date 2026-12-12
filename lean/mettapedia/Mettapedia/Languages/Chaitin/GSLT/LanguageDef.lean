@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Chaitin.GSLT.Configurations
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.Configurations
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # Authored rewrite rules for the historical Lisp evaluator's pure core
@@ -11,6 +13,9 @@ binding. The explicit premise boundary supplies only data operations. It
 never receives a continuation, evaluates a guest expression, or interprets a
 Turing table. Recursion proceeds through ordinary authored evaluator steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

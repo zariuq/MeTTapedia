@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Maude.MutexNormalization
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+module
+
+public import Mettapedia.Languages.Maude.MutexNormalization
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 /-! Permit conservation for normalized ground mutex markings. The invariant
 is independent of the native search and supplies both the safe case and the
 meaning of an extra-permit counterexample. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

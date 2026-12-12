@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # PNP v13 finite Gibbs/Dobrushin mixing canaries
 
@@ -6,6 +9,8 @@ boundary-law checks.  The finite gate is strict max-row contraction: average
 row mass, equality at the critical value, and sampled rows that miss an
 unsampled violation are not enough.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -102,7 +107,8 @@ structure FiniteGibbsDobrushinAudit where
   scale : Nat
   influenceRows : List (List Nat)
   sampledRows : List Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.PNP.FiniteGibbsDobrushinAudit
 
 namespace FiniteGibbsDobrushinAudit
 

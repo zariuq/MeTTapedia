@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DemandTarget
-import Mettapedia.GSLT.LanguageDef.Extension
+module
+
+public import Mettapedia.GSLT.Compilation.DemandTarget
+public import Mettapedia.GSLT.LanguageDef.Extension
 
 /-! # Authored halt rows for a demand query
 
@@ -7,6 +9,9 @@ Attaching halt declarations equips a program with a first-hit observer.
 Multiple rows request a disjunction. To ask for a conjunction, a rule can
 produce one distinguished success row once all its inputs are present.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.HaltDeclarations
 

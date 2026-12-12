@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
 
 /-!
 # Literal return at an assigned schematic range
@@ -9,6 +11,8 @@ source type match reconciles the intrinsic type with the retained class and
 returns the same whole record. The literal cast is not obtained by rewriting
 the expected syntax to `Number` before evaluation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

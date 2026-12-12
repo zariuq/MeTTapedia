@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineComposition
+module
+
+public import Mettapedia.Computability.StackMachineComposition
 
 /-!
 # Supplied traces of the ORIGINAL stack machine
@@ -15,6 +17,8 @@ tables and finite representations for ALL internal alphabets: Mathlib's FinTM2
 record by itself supplies finiteness only for the input alphabet. No polynomial
 bound, machine-code extraction or uniform descriptor generation is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Computability.OriginalMachineTrace

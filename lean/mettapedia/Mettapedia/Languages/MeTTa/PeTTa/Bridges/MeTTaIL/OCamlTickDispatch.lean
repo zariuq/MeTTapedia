@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTickStopped
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTickStopped
 
 /-! Actual controller ticks dispatch on the retained runner phase. Running
 search uses its declared Number quantum; settled service dispatch retains
 the whole runner and epoch history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

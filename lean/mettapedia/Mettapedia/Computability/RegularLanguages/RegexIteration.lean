@@ -1,6 +1,8 @@
-import Mettapedia.Computability.RegularLanguages.RegexMatchObservations
-import Mettapedia.Computability.RegularLanguages.Utf8Spans
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexMatchObservations
+public import Mettapedia.Computability.RegularLanguages.Utf8Spans
+public import Mathlib.Tactic
 
 /-!
 # Ordered nonoverlapping regex iteration
@@ -15,6 +17,9 @@ Search outcomes carry only the basic bounded-span contract. This file does not
 prove the source-selected-capture adequacy of a regex compiler or a native C
 implementation. Scalar-to-byte transport uses the existing UTF-8 span theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -590,13 +595,13 @@ theorem collect_byte_boundaries (input : List Char) (search : Search input.lengt
 
 namespace Controls
 
-private def observation (start stop : Nat) : Observation := ⟨⟨start, stop⟩, [], []⟩
+def observation (start stop : Nat) : Observation := ⟨⟨start, stop⟩, [], []⟩
 
-private def emptySearch (length : Nat) : Search length := fun position =>
+def emptySearch (length : Nat) : Search length := fun position =>
   if within : position ≤ length then .found (observation position position) ⟨by rfl, within⟩ (by rfl)
   else .closed
 
-private def spans (collection : Collection) : List (Nat × Nat) :=
+def spans (collection : Collection) : List (Nat × Nat) :=
   collection.observations.map (fun observation => (observation.span.start, observation.span.stop))
 
 theorem empty_matches_advance_by_scalars :
@@ -607,7 +612,7 @@ theorem unicode_empty_matches_have_original_byte_boundaries :
       let span := byteSpan "aλ".toList observation.span
       (span.start, span.stop)) = [(0, 0), (1, 1), (3, 3)] := by decide
 
-private def literalThenEmpty : Search 2 := fun position =>
+def literalThenEmpty : Search 2 := fun position =>
   if atStart : position = 0 then .found (observation 0 1) (by simp [observation, Span.Valid]) (by simp only [observation]; omega)
   else emptySearch 2 position
 
@@ -619,7 +624,7 @@ theorem suppression_skips_a_whole_multibyte_scalar :
       let span := byteSpan "aλ".toList observation.span
       (span.start, span.stop)) = [(0, 1), (3, 3)] := by decide
 
-private def pendingAfterSuppression : Search 2 := fun position =>
+def pendingAfterSuppression : Search 2 := fun position =>
   if atPrevious : position = 1 then .found (observation 1 1) (by simp [observation, Span.Valid]) (by simp only [observation]; omega)
   else .pending
 

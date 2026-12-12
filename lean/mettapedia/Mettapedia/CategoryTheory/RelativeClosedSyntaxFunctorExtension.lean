@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorAtomicPresentation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorAtomicPresentation
 
 /-!
 # Coherent extension to independently declared target meanings
@@ -16,6 +18,8 @@ strict equality of raw headers nor a whole-expression compatibility law is
 assumed. A functorial free-extension construction and its biadjunction are
 separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

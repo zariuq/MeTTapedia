@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
-import Mettapedia.Languages.MeTTa.HE.NativeSelectedTypeScan
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+public import Mettapedia.Languages.MeTTa.HE.NativeSelectedTypeScan
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
 
 /-!
 # First-success strategy for retained recursive HE requests
@@ -16,6 +18,9 @@ outputs retain their order; the first successful binding is selected. Full corre
 that callback with the independent type service remains separate from the
 constructed dispatch strategy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedReactionReadout
-import Mathlib.Data.Finite.Prod
-import Mathlib.Data.Set.Finite.Lattice
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedReactionReadout
+public import Mathlib.Data.Finite.Prod
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Finite endpoint readings of original scoped rho reactions
@@ -11,6 +13,9 @@ parallel inventory. Every reflected name has at most two process origins.
 These facts earn finiteness of all inventory-bounded endpoint readings;
 finiteness of the original authored receipt fibre is not assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
+public import Mathlib.Data.List.TakeDrop
 
 /-! # Determinism from authored leading terminal sequences
 
@@ -8,6 +10,9 @@ productions of the same sort have incomparable leading terminal spellings.
 The condition is checked on the authored rows, before parser compilation.
 It is a qualification of this profile, not a restriction on other grammars.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

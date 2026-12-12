@@ -1,16 +1,21 @@
-import Mettapedia.Languages.Datalog.Join
+module
+
+public import Mettapedia.Languages.Datalog.Join
 
 /-! Separating source-join controls: shared variables, kept premises, wildcard
 independence and distinct validation positions for equal fact values. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Datalog.Join.Controls
 
-private def symbol (value : String) : Value := .symbol value
-private def literal (value : String) : Argument := .literal (symbol value)
-private def edge (left right : String) : GroundFact := ⟨["Edge"], [symbol left, symbol right]⟩
-private def edgePattern (left right : Argument) : Atom := ⟨["Edge"], [left, right]⟩
+def symbol (value : String) : Value := .symbol value
+def literal (value : String) : Argument := .literal (symbol value)
+def edge (left right : String) : GroundFact := ⟨["Edge"], [symbol left, symbol right]⟩
+def edgePattern (left right : Argument) : Atom := ⟨["Edge"], [left, right]⟩
 
 def routeAtoms : List Atom :=
   [edgePattern (literal "A") (.var "X"), edgePattern (.var "X") (.var "Y")]

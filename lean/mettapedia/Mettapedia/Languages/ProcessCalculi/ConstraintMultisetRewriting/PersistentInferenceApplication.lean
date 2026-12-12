@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceRealization
 
 /-! # Exact replay of an admitted source rule at physical premise positions -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

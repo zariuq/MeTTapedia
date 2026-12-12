@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformationControls
 
 /-!
 # Actual packet admission and the native output-shape licence
@@ -10,6 +12,8 @@ packet is still admitted, whereas the native firing is refused. Thus native
 output alignment is a necessary external formation licence for this prepared
 one-match comparison; it is not inferred from packet admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

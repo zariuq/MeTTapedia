@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSDistributive
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFinalSemantics
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFinalBialgebra
-import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSDistributive
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFinalSemantics
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFinalBialgebra
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
 
 /-!
 # Cofree, distributive and final-kernel controls
@@ -12,6 +14,8 @@ from root-only readout. The operational example uses the actual prefix
 GSOS law, while final-kernel congruence acts on independently supplied
 related constructor arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,5 @@
+(signature iff (-> Prop Prop Prop) Iff)
+(signature peq (-> Prop Prop Prop) (fun (p q : Prop) => p = q))
+(signature extP (forall ((p Prop) (q Prop)) (-> (iff p q) (peq p q))) (@propext))
+(signature classical (forall ((p Prop)) (either p (-> p bottom))) Classical.em)
+(signature extF (forall ((f (-> N N)) (g (-> N N))) (-> (forall ((x N)) (Eq N (f x) (g x))) (Eq (-> N N) f g))) (fun (f g : Nat → Nat) h => @funext Nat (fun _ => Nat) f g h))

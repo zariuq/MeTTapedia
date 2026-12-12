@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # MM2 rule-scoped execution
@@ -29,6 +31,9 @@ every `+` sink precedes every `-` sink
 - L. G. Meredith and M. Stay, *Operational semantics in logical form*, 2020
   (OSLF native type synthesis over graph-structured rewrite systems).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -1758,7 +1763,7 @@ theorem cRuleScopedSourceWorkQueueRunN_rewritePath_length
 
 /-! ## Positive and negative controls -/
 
-private def localInput : InputSpec :=
+def localInput : InputSpec :=
   .compat ⟨[.expression [.symbol "trigger"]]⟩
 
 theorem outputLocalVariable_is_preserved :
@@ -1772,7 +1777,7 @@ theorem outputLocalDataVariable_is_not_inputInherited :
       (.expression [.symbol "transaction", .var "local"]) = false := by
   decide
 
-private def inheritedInput : InputSpec :=
+def inheritedInput : InputSpec :=
   .compat ⟨[.expression [.symbol "trigger", .var "inherited"]]⟩
 
 theorem inheritedDataVariable_is_inputInherited :
@@ -1793,13 +1798,13 @@ theorem capturedValue_is_opaque :
       some (.expression [.symbol "exec-body", .var "inner", .var "inner"]) := by
   decide
 
-private def alphaLeft : Atom :=
+def alphaLeft : Atom :=
   .expression [.symbol "pair", .var "left", .var "left"]
 
-private def alphaRight : Atom :=
+def alphaRight : Atom :=
   .expression [.symbol "pair", .var "right", .var "right"]
 
-private def nonAlpha : Atom :=
+def nonAlpha : Atom :=
   .expression [.symbol "pair", .var "left", .var "right"]
 
 theorem alphaRenamedSupport_coalesces :

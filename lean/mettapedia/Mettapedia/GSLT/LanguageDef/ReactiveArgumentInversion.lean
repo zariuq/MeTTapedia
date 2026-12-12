@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ReactiveContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReactiveContexts
 
 /-! Inverting an authored argument-congruence firing retains the exact
 child derivation and both untouched sibling vectors. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

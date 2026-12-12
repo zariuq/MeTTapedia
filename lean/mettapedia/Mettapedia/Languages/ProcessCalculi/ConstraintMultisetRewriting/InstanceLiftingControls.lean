@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckFreeInstanceLifting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStepControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckFreeInstanceLifting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStepControls
 
 /-!
 # Existing LP-term controls separate check-free lifting from guarded promotion
@@ -9,6 +11,8 @@ made-label agreement. The failure is its universal source check, not an arity,
 output-shape, resource or newly invented syntax issue. The existing producer
 counterexample independently shows why base made labels cannot be omitted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

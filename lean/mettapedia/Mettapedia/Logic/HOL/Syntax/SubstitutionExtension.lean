@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Subst
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Subst
 
 /-!
 # Extending typed simultaneous substitutions
@@ -7,6 +9,8 @@ A substitution into an extended source context consists of the image of its
 new variable and the old substitution. Instantiating a lifted substitution is
 exactly this extension, including below further binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,6 +32,11 @@ theorem Subst.single_lift_eq_cons (argument : Term Const delta domain) (sigma : 
   cases index with
   | vz => rfl
   | vs prior => exact instantiate_weaken argument (sigma prior)
+
+/-- Composing a weakening substitution with substitution for the new variable acts as the identity. -/
+theorem subst_drop_shift (argument : Term Const gamma domain) (term : Term Const gamma result) :
+    subst (Subst.comp (Subst.single argument) (fun index => .var (.vs index))) term = term :=
+  subst_id term
 
 /-- A finite typed assignment stores each variable image once. -/
 inductive Subst.Table (Const : Ty Base → Type v) (target : Ctx Base) : Ctx Base → Type (max u v) where

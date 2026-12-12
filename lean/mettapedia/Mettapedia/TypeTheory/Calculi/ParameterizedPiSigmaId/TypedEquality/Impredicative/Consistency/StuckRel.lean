@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Decoding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpPER
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Decoding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpPER
 
 /-!
 # Stuck terms in the partial equivalences of the model
@@ -14,6 +16,8 @@ The same holds for a type-like term and its decoding, except in a universe,
 where the two must have one interpretation. That case is supplied by the
 coherence of decoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

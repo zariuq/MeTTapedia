@@ -1,9 +1,13 @@
-import Mettapedia.Machines.ReadOnlyAlternativeBounds
-import Mettapedia.Machines.ReadOnlyAlternativeQuotient
+module
+
+public import Mettapedia.Machines.ReadOnlyAlternativeBounds
+public import Mettapedia.Machines.ReadOnlyAlternativeQuotient
 
 /-! The adaptive footprint of bounded positive read layers eventually
 contains every required table seat. A seat is a key, even when its answer
 is empty. Convergence needs no externally supplied closed table. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

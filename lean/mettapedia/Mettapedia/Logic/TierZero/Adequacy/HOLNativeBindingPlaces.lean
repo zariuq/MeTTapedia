@@ -1,5 +1,40 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphScopeCheck
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphScopeCheck
+
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphScopeCheck
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationGrowth
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
+import all Mettapedia.Languages.OpenTheory.CanonicalTyping
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphDemands
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.Pattern.String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+public section
 
 /-! Binding links at occurrences of shared HOL terms. A root is an existing
 use handle. Application ports distinguish the two children. Descending through
@@ -43,9 +78,9 @@ structure Link where
   owner : Owner
   deriving Repr, DecidableEq
 
-private def domains (env : List Binder) := env.map Binder.domain
+def domains (env : List Binder) := env.map Binder.domain
 
-private def outer? (g : Graph) : Nat → Id → Option (List Binder)
+def outer? (g : Graph) : Nat → Id → Option (List Binder)
   | _, 0 => some []
   | 0, _+1 => none
   | fuel+1, i+1 => do

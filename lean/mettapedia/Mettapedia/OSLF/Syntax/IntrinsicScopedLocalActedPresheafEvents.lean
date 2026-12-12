@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafSetting
-import Mettapedia.OSLF.Syntax.PresheafEventImageComparisonBridge
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafSetting
+public import Mettapedia.OSLF.Syntax.PresheafEventImageComparisonBridge
 
 /-!
 # Indexed generic events and their reduction observation
@@ -9,6 +11,9 @@ presheaves. The endpoint maps are the Yoneda images of the existing generic
 event projection and the authored program-context projections. Their reduction
 is the endpoint image, while the event presheaf retains individual tree arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

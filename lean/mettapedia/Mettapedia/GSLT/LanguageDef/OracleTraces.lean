@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OracleRealization
+module
+
+public import Mettapedia.GSLT.LanguageDef.OracleRealization
 
 /-! # State and ordered receipts for external calls
 
@@ -6,6 +8,8 @@ An admitted declaration identifies the operation. Its open semantics relates
 a request, an answer and two environment states. Recording both ends of
 each call makes a sequence replayable against a model of a native handler.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.OracleTraces
 

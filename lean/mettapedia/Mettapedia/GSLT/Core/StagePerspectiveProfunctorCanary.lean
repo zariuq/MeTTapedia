@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mettapedia.GSLT.Core.StagePerspectiveProfunctor
+module
+
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mettapedia.GSLT.Core.StagePerspectiveProfunctor
 
 /-!
 # Canaries for the stage--perspective profunctor
@@ -10,6 +12,8 @@ from a stage, or it may identify distinct stage elements.  Merely having the
 stage--perspective variable set does not decide reconstruction.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Ultrainfinite.StagePerspectiveCanary
 
 open CategoryTheory
@@ -17,7 +21,7 @@ open Mettapedia.GSLT.Ultrainfinite
 
 abbrev Index := Discrete PUnit
 
-private def point : Index := Discrete.mk PUnit.unit
+def point : Index := Discrete.mk PUnit.unit
 
 def booleanStages : Index ⥤ Type :=
   (Functor.const Index).obj Bool

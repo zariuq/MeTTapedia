@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTree
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTree
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
 
 /-!
 # Church–Rosser for case-tree definitions
@@ -21,6 +23,8 @@ instantiation (`leafSchema_determined`). A rule package computing by such
 definitions is Church–Rosser (`caseTree_churchRosser`), by the complete
 development of `ConstructorSystemDevelopment`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

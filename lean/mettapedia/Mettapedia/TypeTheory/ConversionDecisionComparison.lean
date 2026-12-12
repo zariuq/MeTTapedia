@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FreeConversion
+module
+
+public import Mettapedia.TypeTheory.FreeConversion
 
 /-!
 # Comparing conversion evidence, erasure, and decision procedures
@@ -23,6 +25,8 @@ one raw state preserves every source step vacuously but cannot reflect raw
 conversion.  Finally, mere conversion cannot recover proof-relevant path
 history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedVariantsPart2
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedVariantsPart2
 
 /-!
 # ContinuationRegressionWindowedSaturatedVariants

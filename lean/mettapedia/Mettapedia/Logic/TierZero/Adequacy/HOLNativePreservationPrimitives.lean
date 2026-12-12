@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRefinement
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationCache
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRefinement
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationCache
 
 /-! # Append traces for the actual native HOL primitive constructors -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
 open HOLNativeTermGraph HOLNativeInference
 

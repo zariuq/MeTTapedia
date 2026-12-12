@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Generations of the open tier's region collector
@@ -128,6 +131,8 @@ decline or a promotion are policy.  Major collections, detaching, the blocks hol
 and a host goal's cells, program versions and the unifier's internals are not modelled.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.RegionGenerations
 
 /-! ## Positions a filter keeps -/
@@ -167,7 +172,7 @@ theorem countFrom_mono (keep : Nat → Bool) (start : Nat) {n m : Nat} (le : n �
 theorem countFrom_lt (keep : Nat → Bool) (start : Nat) {n m : Nat} (lt : n < m)
     (kept : keep (start + n) = true) : countFrom keep start n < countFrom keep start m := by
   have step : countFrom keep start (n + 1) = countFrom keep start n + 1 := by
-    rw [countFrom_succ, if_pos kept]
+    rw [countFrom_succ, ite_eq_left kept]
   exact Nat.lt_of_lt_of_le (by rw [step]; exact Nat.lt_succ_self _) (countFrom_mono keep start lt)
 
 theorem countFrom_inj (keep : Nat → Bool) (start : Nat) {n m : Nat}
@@ -184,7 +189,7 @@ theorem countFrom_of_all (keep : Nat → Bool) (start : Nat) {n : Nat}
   | zero => rfl
   | succ n ih =>
     rw [countFrom_succ, ih (fun m lt => all m (Nat.lt_succ_of_lt lt)),
-      if_pos (all n (Nat.lt_succ_self n))]
+      ite_eq_left (all n (Nat.lt_succ_self n))]
 
 theorem length_keepMap (keep : Nat → Bool) (f : α → β) (start : Nat) (xs : List α) :
     (keepMap keep f start xs).length = countFrom keep start xs.length := by
@@ -192,9 +197,9 @@ theorem length_keepMap (keep : Nat → Bool) (f : α → β) (start : Nat) (xs :
   | nil => rfl
   | cons x xs ih =>
     cases kept : keep start
-    · simp only [keepMap, kept, List.length_cons, countFrom, ih, Bool.false_eq_true, if_false]
+    · simp only [keepMap, kept, List.length_cons, countFrom, ih, Bool.false_eq_true, ite_false]
       omega
-    · simp only [keepMap, kept, if_true, List.length_cons, countFrom, ih]; omega
+    · simp only [keepMap, kept, ite_true, List.length_cons, countFrom, ih]; omega
 
 theorem getElem?_keepMap (keep : Nat → Bool) (f : α → β) :
     ∀ (start : Nat) (xs : List α) (n : Nat), n < xs.length → keep (start + n) = true →
@@ -207,10 +212,10 @@ theorem getElem?_keepMap (keep : Nat → Bool) (f : α → β) :
     have ih := getElem?_keepMap keep f (start + 1) xs n (by simpa using lt)
       (by rwa [show start + 1 + n = start + (n + 1) by omega])
     cases here : keep start
-    · simp only [keepMap, here, countFrom, List.getElem?_cons_succ, Bool.false_eq_true, if_false,
+    · simp only [keepMap, here, countFrom, List.getElem?_cons_succ, Bool.false_eq_true, ite_false,
         Nat.zero_add]
       exact ih
-    · simp only [keepMap, here, if_true, countFrom, List.getElem?_cons_succ]
+    · simp only [keepMap, here, ite_true, countFrom, List.getElem?_cons_succ]
       rw [show 1 + countFrom keep (start + 1) n = countFrom keep (start + 1) n + 1 from
         Nat.add_comm _ _, List.getElem?_cons_succ, ih]
 
@@ -223,7 +228,8 @@ into. -/
 inductive Gen where
   | young
   | old
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RegionGenerations.Gen
 
 /-- An object's address: its generation and its position there.  The generation stands for the
 collector's address index (the region's blocks), which decides whether an address lies in the
@@ -231,13 +237,15 @@ region. -/
 structure Addr where
   gen : Gen
   index : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RegionGenerations.Addr
 
 /-- What a field, a slot, a binding or a root holds: a cell, by index, or an object. -/
 inductive Val where
   | cell (index : Nat)
   | ref (addr : Addr)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RegionGenerations.Val
 
 /-- An object's kind.  Atoms, argument vectors and continuations never change once made; an
 activation's slot vector is filled by first-occurrence stores, and carries the number of frames
@@ -247,7 +255,8 @@ inductive Kind where
   | args
   | cont
   | slots (birth : Nat)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RegionGenerations.Kind
 
 /-- Whether a kind is a slot vector. -/
 def Kind.isSlots : Kind → Bool
@@ -260,7 +269,8 @@ structure Obj (Label : Type) where
   kind : Kind
   label : Label
   fields : List (Option Val)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RegionGenerations.Obj
 
 /-- A choice frame: its roots (its argument vector, its continuation, a host goal's cells) and the
 lengths of the region, the cells, the trail and the store trail when it was pushed. -/
@@ -270,7 +280,8 @@ structure Frame where
   cellMark : Nat
   trailMark : Nat
   storeMark : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RegionGenerations.Frame
 
 /-- The cursor's state.  `young` is the region in allocation order and `old` the old generation;
 `cells` is the binding array and `trail` the cells restores unbind; `stores` is the store trail,
@@ -287,7 +298,8 @@ structure State (Label : Type) where
   frames : List Frame
   call : List Val
   regs : List Val
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RegionGenerations.State
 
 attribute [ext] State
 
@@ -614,12 +626,12 @@ theorem get_alloc (kind : Kind) (label : Label) (fields : List (Option Val)) (a 
     simp only [State.alloc, State.get, Addr.mk.injEq, true_and]
     rw [List.getElem?_append]
     by_cases lt : n < s.young.length
-    · rw [if_pos lt, if_neg (Nat.ne_of_lt lt)]
-    · rw [if_neg lt]
+    · rw [ite_eq_left lt, ite_eq_right (Nat.ne_of_lt lt)]
+    · rw [ite_eq_right lt]
       by_cases eq : n = s.young.length
       · subst eq; simp
-      · rw [if_neg eq, List.getElem?_eq_none (Nat.le_of_not_lt lt)]
-        rw [List.getElem?_singleton, if_neg (by omega)]
+      · rw [ite_eq_right eq, List.getElem?_eq_none (Nat.le_of_not_lt lt)]
+        rw [List.getElem?_singleton, ite_eq_right (by omega)]
 
 theorem get_store (vector : Addr) (slot : Nat) (value : Val) (a : Addr) :
     (s.store vector slot value).get a =
@@ -672,8 +684,8 @@ theorem get_restoreTo (frame : Frame) (a : Addr) :
   | young =>
     simp only [State.restoreTo, State.get, List.getElem?_take, List.getElem?_mapIdx, true_and]
     by_cases le : frame.mark ≤ n
-    · rw [if_neg (by omega), if_pos le]
-    · rw [if_pos (by omega), if_neg le]
+    · rw [ite_eq_right (by omega), ite_eq_left le]
+    · rw [ite_eq_left (by omega), ite_eq_right le]
 
 theorem cells_restoreTo (frame : Frame) (i : Nat) :
     (s.restoreTo frame).cells[i]? =
@@ -880,7 +892,7 @@ theorem Generational.alloc (generational : Generational s) {kind : Kind} {label 
     Generational (s.alloc kind label fields) := by
   intro a o v reached old found notSlots member
   rcases reach_alloc named _ reached with reached | eq
-  · rw [get_alloc, if_neg (by rintro rfl; cases old)] at found
+  · rw [get_alloc, ite_eq_right (by rintro rfl; cases old)] at found
     exact generational a o v reached old found notSlots member
   · cases eq; cases old
 
@@ -927,7 +939,7 @@ theorem Generational.restoreTo (generational : Generational s) {frame : Frame}
   have found' : (s.restoreTo frame).get a = some o := by
     obtain ⟨gen, n⟩ := a
     cases gen <;> exact found
-  rw [get_restoreTo, if_neg (by rw [old]; simp)] at found'
+  rw [get_restoreTo, ite_eq_right (by rw [old]; simp)] at found'
   obtain ⟨o', found'', rfl⟩ := Option.map_eq_some_iff.mp found'
   have older := generational a o' v reached' old found'' notSlots (mem_clearSlots member)
   cases v with
@@ -946,7 +958,7 @@ theorem Typed.alloc (typed : Typed s) {kind : Kind} {label : Label} {fields : Li
     Typed (s.alloc kind label fields) := by
   have stays : ∀ b p, s.get b = some p → (s.alloc kind label fields).get b = some p := by
     intro b p found
-    rw [get_alloc, if_neg]
+    rw [get_alloc, ite_eq_right]
     · exact found
     · rintro rfl; simp at found
   intro a o b reached found kindOf member
@@ -1310,7 +1322,7 @@ theorem collectWith_get_oldCopy {m : Nat} (lt : m < s.old.length)
     (kept : keepOld policy R s m = true) :
     (collectWith policy R s keepS).get (promote policy R s ⟨.old, m⟩) =
       (s.old[m]?).map (Obj.map (rename policy R s)) := by
-  simp only [promote, kept, if_true, get_old, collectWith]
+  simp only [promote, kept, ite_true, get_old, collectWith]
   rw [List.getElem?_append_right (by simp [length_keepMap, youngCopies])]
   simp only [List.length_append, List.length_mapIdx, length_keepMap]
   rw [show s.old.length + youngCopies R s + countFrom (keepOld policy R s) 0 m -
@@ -1447,7 +1459,7 @@ theorem collectWith_image (sound : policy.Sound exempt) (traced : Traced policy 
         cases rewrites : (R (.ref ⟨.old, n⟩) && policy.rewrites o.kind) with
         | true => rfl
         | false =>
-          rw [if_neg (by simp)]
+          rw [ite_eq_right (by simp)]
           exact (rename_fixed sound traced generational typed reached found kept rewrites).symm
   cell i reached := by
     have inR := traced_cell sound traced generational typed reached
@@ -1771,7 +1783,7 @@ theorem sharing_fullCopy (traced : Traced fullCopy s R) (generational : Generati
     cases gen with
     | young =>
       simp only [mapVal, promote, fullCopyOf, Val.ref.injEq]
-      rw [if_neg (by simp)]
+      rw [ite_eq_right (by simp)]
     | old =>
       have lt : n < s.old.length := by
         have there := present _ reached
@@ -1831,8 +1843,8 @@ theorem clearSlots_map (f : Val → Val) {es es' : List (Addr × Nat)} {a b : Ad
   | some field =>
     simp only [Option.map_some]
     by_cases member : (a, j) ∈ es
-    · rw [if_pos member, if_pos ((same j).mp member)]; rfl
-    · rw [if_neg member, if_neg (fun other => member ((same j).mpr other))]
+    · rw [ite_eq_left member, ite_eq_left ((same j).mp member)]; rfl
+    · rw [ite_eq_right member, ite_eq_right (fun other => member ((same j).mpr other))]
 
 variable {policy : Policy} {exempt : Kind → Bool} {R : Val → Bool} {s : State Label}
 
@@ -1870,14 +1882,14 @@ theorem promote_inj {a b : Addr} (thereA : (s.get a).isSome) (thereB : (s.get b)
     have ltB : m < s.old.length := by simpa using thereB
     simp only [promote] at same
     by_cases keptN : keepOld policy R s n = true <;> by_cases keptM : keepOld policy R s m = true
-    · rw [if_pos keptN, if_pos keptM] at same
+    · rw [ite_eq_left keptN, ite_eq_left keptM] at same
       simp only [Addr.mk.injEq, true_and, Nat.add_left_cancel_iff] at same
       rw [countFrom_inj _ 0 (by simpa using keptN) (by simpa using keptM) same]
-    · rw [if_pos keptN, if_neg keptM] at same
+    · rw [ite_eq_left keptN, ite_eq_right keptM] at same
       simp only [Addr.mk.injEq, true_and] at same; omega
-    · rw [if_neg keptN, if_pos keptM] at same
+    · rw [ite_eq_right keptN, ite_eq_left keptM] at same
       simp only [Addr.mk.injEq, true_and] at same; omega
-    · rw [if_neg keptN, if_neg keptM] at same
+    · rw [ite_eq_right keptN, ite_eq_right keptM] at same
       exact same
 
 /-- Restoring a frame after a minor collection gives the image of restoring it before: the store
@@ -1907,12 +1919,12 @@ theorem collect_restoreTo (sound : policy.Sound exempt) (traced : Traced policy 
     change ((s.restoreTo frame).get a).isSome at there
     change ((collect policy R s).restoreTo (collectFrame policy R s (keepStore R) frame)).get
         (promote policy R s a) = ((s.restoreTo frame).get a).map _
-    rw [get_restoreTo, get_restoreTo, if_neg (by simp [promote_old])]
+    rw [get_restoreTo, get_restoreTo, ite_eq_right (by simp [promote_old])]
     rw [get_restoreTo] at there
     split at there
     · simp at there
     · rename_i notCut
-      rw [if_neg notCut]
+      rw [ite_eq_right notCut]
       change ((collectWith policy R s (keepStore R)).get (promote policy R s a)).map _ = _
       rw [image.obj a reachedS]
       cases found : s.get a with
@@ -1961,7 +1973,7 @@ theorem collect_restoreTo (sound : policy.Sound exempt) (traced : Traced policy 
         renumber R i]? = (s.restoreTo frame).cells[i]?.map _
     have ltT : renumber R i < (collectFrame policy R s (keepStore R) frame).cellMark :=
       countFrom_lt (keepCell R) 0 ltMark (by simpa [keepCell] using inR)
-    rw [cells_restoreTo, cells_restoreTo, if_pos ltMark, if_pos ltT]
+    rw [cells_restoreTo, cells_restoreTo, ite_eq_left ltMark, ite_eq_left ltT]
     change ((collectWith policy R s (keepStore R)).cells[renumber R i]?).map _ = _
     rw [image.cell i reachedS]
     have trT : (collect policy R s).trail.drop
@@ -1986,8 +1998,8 @@ theorem collect_restoreTo (sound : policy.Sound exempt) (traced : Traced policy 
     | some binding =>
       simp only [Option.map_some]
       by_cases member : i ∈ s.trail.drop frame.trailMark
-      · rw [if_pos (unbound.mpr member), if_pos member]; rfl
-      · rw [if_neg (fun other => member (unbound.mp other)), if_neg member]
+      · rw [ite_eq_left (unbound.mpr member), ite_eq_left member]; rfl
+      · rw [ite_eq_right (fun other => member (unbound.mp other)), ite_eq_right member]
   · simp only [List.map_map]
     rfl
 
@@ -2225,7 +2237,7 @@ theorem clearSlots_clearSlots (es₁ es₂ : List (Addr × Nat)) (a : Addr) (o :
 
 theorem clearSlots_nil (a : Addr) (o : Obj Label) : clearSlots [] a o = o := by
   obtain ⟨kind, label, fields⟩ := o
-  simp only [clearSlots, List.not_mem_nil, if_false, Obj.mk.injEq, true_and]
+  simp only [clearSlots, List.not_mem_nil, ite_false, Obj.mk.injEq, true_and]
   apply List.ext_getElem?
   intro j
   simp only [List.getElem?_mapIdx]
@@ -2274,11 +2286,11 @@ theorem restoreTo_restoreTo {older newer : Frame} (below : older.Below newer)
     intro n
     simp only [List.getElem?_take, List.getElem?_mapIdx]
     by_cases lt : n < older.mark
-    · rw [if_pos lt, if_pos (Nat.lt_of_lt_of_le lt m1), if_pos lt, Option.map_map]
+    · rw [ite_eq_left lt, ite_eq_left (Nat.lt_of_lt_of_le lt m1), ite_eq_left lt, Option.map_map]
       cases s.young[n]? with
       | none => rfl
       | some o => exact congrArg some (clear _ o)
-    · rw [if_neg lt, if_neg lt]
+    · rw [ite_eq_right lt, ite_eq_right lt]
   · simp only [State.restoreTo]
     apply List.ext_getElem?
     intro m
@@ -2291,7 +2303,7 @@ theorem restoreTo_restoreTo {older newer : Frame} (below : older.Below newer)
     intro i
     simp only [List.getElem?_take, List.getElem?_mapIdx]
     by_cases lt : i < older.cellMark
-    · rw [if_pos lt, if_pos (Nat.lt_of_lt_of_le lt m2), if_pos lt, Option.map_map]
+    · rw [ite_eq_left lt, ite_eq_left (Nat.lt_of_lt_of_le lt m2), ite_eq_left lt, Option.map_map]
       cases s.cells[i]? with
       | none => rfl
       | some binding =>
@@ -2305,7 +2317,7 @@ theorem restoreTo_restoreTo {older newer : Frame} (below : older.Below newer)
           · have : i ∉ s.trail.drop older.trailMark := fun member =>
               ((unbound i).mpr member).elim one two
             simp [one, two, this]
-    · rw [if_neg lt, if_neg lt]
+    · rw [ite_eq_right lt, ite_eq_right lt]
   · simp only [State.restoreTo]; omega
   · simp only [State.restoreTo]; rw [List.take_take, Nat.min_eq_left m3]
   · simp only [State.restoreTo]; rw [List.take_take, Nat.min_eq_left m4]
@@ -2325,20 +2337,20 @@ theorem restoreTo_now (vals : List Val) :
     intro n
     simp only [List.getElem?_take, List.getElem?_mapIdx, clearSlots_nil]
     by_cases lt : n < s.young.length
-    · rw [if_pos lt]; cases s.young[n]? <;> rfl
-    · rw [if_neg lt, List.getElem?_eq_none (Nat.le_of_not_lt lt)]
+    · rw [ite_eq_left lt]; cases s.young[n]? <;> rfl
+    · rw [ite_eq_right lt, List.getElem?_eq_none (Nat.le_of_not_lt lt)]
   · simp only [State.restoreTo, List.drop_length]
     apply List.ext_getElem?
     intro m
     simp only [List.getElem?_mapIdx, clearSlots_nil]
     cases s.old[m]? <;> rfl
-  · simp only [State.restoreTo, List.drop_length, List.not_mem_nil, if_false]
+  · simp only [State.restoreTo, List.drop_length, List.not_mem_nil, ite_false]
     apply List.ext_getElem?
     intro i
     simp only [List.getElem?_take, List.getElem?_mapIdx]
     by_cases lt : i < s.cells.length
-    · rw [if_pos lt]; cases s.cells[i]? <;> rfl
-    · rw [if_neg lt, List.getElem?_eq_none (Nat.le_of_not_lt lt)]
+    · rw [ite_eq_left lt]; cases s.cells[i]? <;> rfl
+    · rw [ite_eq_right lt, List.getElem?_eq_none (Nat.le_of_not_lt lt)]
   · simp [State.restoreTo]
   · simp [State.restoreTo]
 
@@ -2364,7 +2376,7 @@ theorem restoreTo_bind_trailed {frame : Frame} {cell : Nat} {value : Val}
     (trailed : cell < s.newestCellMark) :
     (s.bind cell value).restoreTo frame = s.restoreTo frame := by
   refine State.ext rfl rfl ?_ rfl ?_ rfl rfl rfl rfl
-  · simp only [State.restoreTo, State.bind, if_pos trailed]
+  · simp only [State.restoreTo, State.bind, ite_eq_left trailed]
     apply List.ext_getElem?
     intro i
     simp only [List.getElem?_take, List.getElem?_mapIdx, List.getElem?_set]
@@ -2378,7 +2390,7 @@ theorem restoreTo_bind_trailed {frame : Frame} {cell : Nat} {value : Val}
         rw [List.getElem?_eq_getElem lt] at unbound
         exact Option.some.inj unbound
       simp [lt, member, cellNone]
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
       have iff : i ∈ (s.trail ++ [cell]).drop frame.trailMark ↔
           i ∈ s.trail.drop frame.trailMark := by
         rw [List.drop_append_of_le_length fits, List.mem_append, List.mem_singleton]
@@ -2390,7 +2402,7 @@ theorem restoreTo_bind_trailed {frame : Frame} {cell : Nat} {value : Val}
       cases s.cells[i]? with
       | none => rfl
       | some binding => simp only [Option.map_some, iff]
-  · simp only [State.restoreTo, State.bind, if_pos trailed]
+  · simp only [State.restoreTo, State.bind, ite_eq_left trailed]
     exact List.take_append_of_le_length fits
 
 /-- An untrailed bind binds a cell made since every live frame, which restoring any drops. -/
@@ -2398,14 +2410,14 @@ theorem restoreTo_bind_untrailed {frame : Frame} {cell : Nat} {value : Val}
     (untrailed : ¬ cell < s.newestCellMark) (above : frame.cellMark ≤ cell) :
     (s.bind cell value).restoreTo frame = s.restoreTo frame := by
   refine State.ext rfl rfl ?_ rfl ?_ rfl rfl rfl rfl
-  · simp only [State.restoreTo, State.bind, if_neg untrailed]
+  · simp only [State.restoreTo, State.bind, ite_eq_right untrailed]
     apply List.ext_getElem?
     intro i
     simp only [List.getElem?_take, List.getElem?_mapIdx, List.getElem?_set]
     by_cases lt : i < frame.cellMark
-    · rw [if_pos lt, if_pos lt, if_neg (by omega)]
-    · rw [if_neg lt, if_neg lt]
-  · simp only [State.restoreTo, State.bind, if_neg untrailed]
+    · rw [ite_eq_left lt, ite_eq_left lt, ite_eq_right (by omega)]
+    · rw [ite_eq_right lt, ite_eq_right lt]
+  · simp only [State.restoreTo, State.bind, ite_eq_right untrailed]
 
 /-- A trailed store into an empty slot is undone by restoring a frame it followed. -/
 theorem restoreTo_store_trailed {frame : Frame} {vector : Addr} {slot : Nat} {value : Val}
@@ -2426,7 +2438,7 @@ theorem restoreTo_store_trailed {frame : Frame} {vector : Addr} {slot : Nat} {va
       rw [found] at foundB
       cases foundB
       obtain ⟨kind, label, fields⟩ := o
-      simp only [if_true, clearSlots, Obj.mk.injEq, true_and]
+      simp only [ite_true, clearSlots, Obj.mk.injEq, true_and]
       apply List.ext_getElem?
       intro j
       simp only [List.getElem?_mapIdx, List.getElem?_set, entries]
@@ -2438,13 +2450,13 @@ theorem restoreTo_store_trailed {frame : Frame} {vector : Addr} {slot : Nat} {va
           rw [List.getElem?_eq_getElem lt] at empty'
           exact Option.some.inj empty'
         simp [lt, slotNone]
-      · rw [if_neg here]
+      · rw [ite_eq_right here]
         have ne : ¬ j = slot := fun eq => here eq.symm
         cases fields[j]? with
         | none => rfl
         | some field => simp [ne]
     · obtain ⟨kind, label, fields⟩ := p
-      simp only [if_neg same, clearSlots, Obj.mk.injEq, true_and]
+      simp only [ite_eq_right same, clearSlots, Obj.mk.injEq, true_and]
       apply List.ext_getElem?
       intro j
       simp only [List.getElem?_mapIdx, entries, same, false_and, or_false]
@@ -2457,7 +2469,7 @@ theorem restoreTo_store_trailed {frame : Frame} {vector : Addr} {slot : Nat} {va
     · subst same; simp
     · simp [same]
   have stores : (s.store vector slot value).stores = s.stores ++ [(vector, slot)] := by
-    rw [store_stores, if_pos trailed]
+    rw [store_stores, ite_eq_left trailed]
   have young : ((s.store vector slot value).restoreTo frame).young = (s.restoreTo frame).young := by
     simp only [State.restoreTo, stores]
     apply List.ext_getElem?
@@ -2498,7 +2510,7 @@ theorem restoreTo_store_trailed {frame : Frame} {vector : Addr} {slot : Nat} {va
 theorem restoreTo_store_untrailed {frame : Frame} {vector : Addr} {slot : Nat} {value : Val}
     (untrailed : s.trailsStore vector = false) (b : Addr) (other : b ≠ vector) :
     ((s.store vector slot value).restoreTo frame).get b = (s.restoreTo frame).get b := by
-  rw [get_restoreTo, get_restoreTo, get_store, if_neg other]
+  rw [get_restoreTo, get_restoreTo, get_store, ite_eq_right other]
   simp [untrailed]
 
 theorem restoreTo_store_cells {frame : Frame} {vector : Addr} {slot : Nat} {value : Val} :
@@ -2604,7 +2616,7 @@ theorem present_alloc {kind : Kind} {label : Label} {fields : List (Option Val)}
   | cell i => exact there
   | ref a =>
     show ((s.alloc kind label fields).get a).isSome = true
-    rw [get_alloc, if_neg]
+    rw [get_alloc, ite_eq_right]
     · exact there
     · rintro rfl
       simp [State.Present] at there
@@ -2624,7 +2636,7 @@ theorem Disciplined.alloc (disciplined : Disciplined s) {kind : Kind} {label : L
     rfl
   have getOld : ∀ a o, s.get a = some o → (s.alloc kind label fields).get a = some o := by
     intro a o found
-    rw [get_alloc, if_neg (fresh a (by simp [found]))]
+    rw [get_alloc, ite_eq_right (fresh a (by simp [found]))]
     exact found
   have getNew : ∀ a o, (s.alloc kind label fields).get a = some o →
       (a = ⟨.young, s.young.length⟩ ∧ o = ⟨kind, label, fields⟩) ∨ s.get a = some o := by
@@ -2641,7 +2653,7 @@ theorem Disciplined.alloc (disciplined : Disciplined s) {kind : Kind} {label : L
     rcases reach_alloc named v reached with reached | rfl
     · exact present_alloc (disciplined.present v reached)
     · show ((s.alloc kind label fields).get _).isSome = true
-      rw [get_alloc, if_pos rfl]; rfl
+      rw [get_alloc, ite_eq_left rfl]; rfl
   · intro depth frame found
     rw [restoreAt depth frame found]
     exact disciplined.restorable depth frame found
@@ -2655,7 +2667,7 @@ theorem Disciplined.alloc (disciplined : Disciplined s) {kind : Kind} {label : L
     · intro reached
       have there := disciplined.restorable depth _ foundFrame _ reached
       have none : (s.restoreAt depth).get ⟨.young, s.young.length⟩ = none := by
-        rw [get_restoreAt foundFrame, get_restoreTo, if_pos ⟨rfl, (disciplined.fits foundFrame).1⟩]
+        rw [get_restoreAt foundFrame, get_restoreTo, ite_eq_left ⟨rfl, (disciplined.fits foundFrame).1⟩]
       simp [State.Present, none] at there
     · exact disciplined.births a o b depth found kindOf lt le
   · intro a o b reached found kindOf
@@ -2664,7 +2676,7 @@ theorem Disciplined.alloc (disciplined : Disciplined s) {kind : Kind} {label : L
       · exact absurd (disciplined.present _ reached) (by simp [State.Present])
       · exact disciplined.born a o b reached found kindOf
     · cases eq
-      rw [get_alloc, if_pos rfl] at found
+      rw [get_alloc, ite_eq_left rfl] at found
       cases found
       exact Nat.le_of_eq (birth b kindOf)
 
@@ -2797,7 +2809,7 @@ theorem Disciplined.store (disciplined : Disciplined s) {vector : Addr} {slot : 
         exact ⟨p', b, foundE', same.trans kindOf⟩
       · rw [List.mem_singleton] at member
         subst member
-        rw [get_store, if_pos rfl, found]
+        rw [get_store, ite_eq_left rfl, found]
         exact ⟨_, birth, rfl, isVector⟩
     · obtain ⟨p, b, foundE, kindOf⟩ := disciplined.stores e member
       have := exists' e.1
@@ -2969,7 +2981,7 @@ theorem stores_restoreTo (disciplined : Disciplined s) {frame : Frame} (live : f
   have inTake : e ∈ s.stores.take frame.storeMark := member
   obtain ⟨o, b, found, kindOf⟩ := disciplined.stores e (List.mem_of_mem_take inTake)
   refine ⟨clearSlots (s.stores.drop frame.storeMark) e.1 o, b, ?_, kindOf⟩
-  rw [get_restoreTo, if_neg, found]
+  rw [get_restoreTo, ite_eq_right, found]
   · rfl
   · rintro ⟨young, above⟩
     rcases disciplined.storesBelow frame live e inTake with old | below
@@ -3565,8 +3577,8 @@ theorem Corr.alloc (corr : Corr φ ρ s t) (disciplinedS : Disciplined s)
   refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
   · intro a reached
     rcases reach_alloc named _ reached with reached | eqNew
-    · rw [sameObj a reached, get_alloc, if_neg (freshT a reached), corr.now.obj a reached,
-        get_alloc, if_neg (freshS a reached)]
+    · rw [sameObj a reached, get_alloc, ite_eq_right (freshT a reached), corr.now.obj a reached,
+        get_alloc, ite_eq_right (freshS a reached)]
       cases found : s.get a with
       | none => rfl
       | some o =>
@@ -3576,7 +3588,7 @@ theorem Corr.alloc (corr : Corr φ ρ s t) (disciplinedS : Disciplined s)
     · cases eqNew
       have moved : extendObj φ s t ⟨.young, s.young.length⟩ = ⟨.young, t.young.length⟩ := by
         simp [extendObj]
-      rw [moved, get_alloc, if_pos rfl, get_alloc, if_pos rfl]
+      rw [moved, get_alloc, ite_eq_left rfl, get_alloc, ite_eq_left rfl]
       simp only [Option.map_some, Obj.map, fieldsSame]
   · intro i reached
     rcases reach_alloc named _ reached with reached | eq
@@ -3595,7 +3607,7 @@ theorem Corr.alloc (corr : Corr φ ρ s t) (disciplinedS : Disciplined s)
   · show Val.ref ⟨.young, t.young.length⟩ :: t.regs =
       (Val.ref ⟨.young, s.young.length⟩ :: s.regs).map (mapVal (extendObj φ s t) ρ)
     rw [corr.now.regs, List.map_cons]
-    simp only [mapVal, extendObj, if_true, List.cons.injEq, true_and]
+    simp only [mapVal, extendObj, ite_true, List.cons.injEq, true_and]
     exact List.map_congr_left fun v member =>
       (same v (Reach.root (Or.inr (Or.inl member)))).symm
   · show t.frames.map Frame.vals =
@@ -3616,11 +3628,11 @@ theorem Corr.alloc (corr : Corr φ ρ s t) (disciplinedS : Disciplined s)
       exact corr.injObj a b reachedA reachedB eq
     · cases eqB
       rw [sameObj a reachedA] at eq
-      simp only [extendObj, if_true] at eq
+      simp only [extendObj, ite_true] at eq
       exact absurd eq (freshT a reachedA)
     · cases eqA
       rw [sameObj b reachedB] at eq
-      simp only [extendObj, if_true] at eq
+      simp only [extendObj, ite_true] at eq
       exact absurd eq.symm (freshT b reachedB)
     · cases eqA; cases eqB; rfl
   · intro i j reachedI reachedJ eq
@@ -3671,7 +3683,7 @@ theorem Corr.newCell (corr : Corr φ ρ s t) (disciplinedS : Disciplined s)
         | none => rfl
         | some v => simp [same v (Reach.binding reached found)]
     · cases eq
-      simp only [extendCell, if_true]
+      simp only [extendCell, ite_true]
       show (t.cells ++ [none])[t.cells.length]? = (s.cells ++ [none])[s.cells.length]?.map _
       simp
   · show t.call = s.call.map (mapVal φ (extendCell ρ s t))
@@ -3680,7 +3692,7 @@ theorem Corr.newCell (corr : Corr φ ρ s t) (disciplinedS : Disciplined s)
   · show Val.cell t.cells.length :: t.regs =
       (Val.cell s.cells.length :: s.regs).map (mapVal φ (extendCell ρ s t))
     rw [corr.now.regs, List.map_cons]
-    simp only [mapVal, extendCell, if_true, List.cons.injEq, true_and]
+    simp only [mapVal, extendCell, ite_true, List.cons.injEq, true_and]
     exact List.map_congr_left fun v member =>
       (same v (Reach.root (Or.inr (Or.inl member)))).symm
   · show t.frames.map Frame.vals =
@@ -3707,11 +3719,11 @@ theorem Corr.newCell (corr : Corr φ ρ s t) (disciplinedS : Disciplined s)
       exact corr.injCell i j reachedI reachedJ eq
     · cases eqJ
       rw [sameCell i reachedI] at eq
-      simp only [extendCell, if_true] at eq
+      simp only [extendCell, ite_true] at eq
       exact absurd eq (freshT i reachedI)
     · cases eqI
       rw [sameCell j reachedJ] at eq
-      simp only [extendCell, if_true] at eq
+      simp only [extendCell, ite_true] at eq
       exact absurd eq.symm (freshT j reachedJ)
     · cases eqI; cases eqJ; rfl
 
@@ -3734,9 +3746,9 @@ theorem Corr.store (corr : Corr φ ρ s t) (disciplinedS : Disciplined s)
     rw [get_store, get_store]
     by_cases same : b = vector
     · subst same
-      rw [if_pos rfl, if_pos rfl, foundT, found]
+      rw [ite_eq_left rfl, ite_eq_left rfl, foundT, found]
       simp [Obj.map]
-    · rw [if_neg (fun eq => same (corr.injObj b vector reachedB reachedVector eq)), if_neg same]
+    · rw [ite_eq_right (fun eq => same (corr.injObj b vector reachedB reachedVector eq)), ite_eq_right same]
       exact corr.now.obj b reachedB
   · intro i reached
     rw [store_cells, store_cells]
@@ -3799,7 +3811,7 @@ theorem Corr.bind (corr : Corr φ ρ s t) (disciplinedS : Disciplined s)
     by_cases same : cell = j
     · subst same
       simp [ltS, ltT]
-    · rw [if_neg (fun eq => same (corr.injCell cell j reachedCell reachedJ eq)), if_neg same]
+    · rw [ite_eq_right (fun eq => same (corr.injCell cell j reachedCell reachedJ eq)), ite_eq_right same]
       exact corr.now.cell j reachedJ
   · intro depth frame found
     obtain ⟨frame', found', _⟩ := corr.now.frame_some found

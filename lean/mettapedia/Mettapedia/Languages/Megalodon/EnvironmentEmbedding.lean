@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.SelectedTheoryProfile
+module
+
+public import Mettapedia.Languages.Megalodon.SelectedTheoryProfile
 
 /-!
 # Namespace-preserving Megalodon environment embeddings
@@ -14,6 +16,9 @@ The first rung deliberately fixes the primitive table.  Transport of primitive
 and base-type indices requires a separate indexed embedding and is not inferred
 from name transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

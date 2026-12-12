@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
+public import Mathlib.Tactic
 
 /-!
 # Candidate minimal checking-package calibration
@@ -15,6 +17,9 @@ definition can be used.  The examples establish package-relative replay,
 not consistency, truth, source adequacy, or completeness of an object logic.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.MinimalCheckingPackage
@@ -25,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.Substitution
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
 
-private def symbol (value : Char) : String := String.singleton value
+def symbol (value : Char) : String := String.singleton value
 
 @[simp] private theorem symbol_inj {left right : Char} :
     symbol left = symbol right ↔ left = right := by
@@ -74,35 +79,35 @@ def calibrationProfile : CacheProfile :=
   { dataSort := "CandidateMinimalData"
     cacheName := "CandidateMinimalCheckingCache" }
 
-private def app (head : String) (arguments : List Pattern := []) : Pattern :=
+def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def pvar (name : String) : Pattern := .fvar name
+def pvar (name : String) : Pattern := .fvar name
 
-private def schema (id : String) (metavariables : List (String × Nat))
+def schema (id : String) (metavariables : List (String × Nat))
     (premises : List Pattern) (conclusion : Pattern) : RuleSchema :=
   { id := ⟨id⟩, metavariables, premises, conclusion }
 
-private def ruleInstance (id : String) (arguments : List Pattern := []) :
+def ruleInstance (id : String) (arguments : List Pattern := []) :
     RuleInstance :=
   { ruleId := ⟨id⟩, arguments }
 
 /-! ## Modus ponens calibration package -/
 
-private def mpA : Pattern := app (symbol 'A')
-private def mpB : Pattern := app (symbol 'B')
-private def mpImp (left right : Pattern) : Pattern :=
+def mpA : Pattern := app (symbol 'A')
+def mpB : Pattern := app (symbol 'B')
+def mpImp (left right : Pattern) : Pattern :=
   app (symbol 'I') [left, right]
-private def mpProves (formula : Pattern) : Pattern :=
+def mpProves (formula : Pattern) : Pattern :=
   app (symbol 'P') [formula]
 
-private def mpRuleA : RuleSchema :=
+def mpRuleA : RuleSchema :=
   schema (symbol 'a') [] [] (mpProves mpA)
 
-private def mpRuleImp : RuleSchema :=
+def mpRuleImp : RuleSchema :=
   schema (symbol 'i') [] [] (mpProves (mpImp mpA mpB))
 
-private def mpRule : RuleSchema :=
+def mpRule : RuleSchema :=
   schema (symbol 'm')
       [(symbol 'u', 0), (symbol 'v', 0)]
       [mpProves (pvar (symbol 'u')),
@@ -185,10 +190,10 @@ theorem mp_cache_valid : mpCache.isValid = true := by
 
 def mpValidated : ValidatedCalculusLanguageDef := ⟨mpCache, mp_cache_valid⟩
 
-private def mpProofA : RawProof :=
+def mpProofA : RawProof :=
   .node (ruleInstance (symbol 'a')) []
 
-private def mpProofImp : RawProof :=
+def mpProofImp : RawProof :=
   .node (ruleInstance (symbol 'i')) []
 
 def mpProofB : RawProof :=
@@ -229,27 +234,27 @@ and application rule.  It is not a claim that this rule list is candidate's DTT 
 that the generic checker has acquired DTT semantics.
 -/
 
-private def dttCtx : Pattern := app (symbol 'C')
-private def dttNat : Pattern := app (symbol 'N')
-private def dttZero : Pattern := app (symbol 'Z')
-private def dttId : Pattern := app (symbol 'i')
-private def dttPi (domain codomain : Pattern) : Pattern :=
+def dttCtx : Pattern := app (symbol 'C')
+def dttNat : Pattern := app (symbol 'N')
+def dttZero : Pattern := app (symbol 'Z')
+def dttId : Pattern := app (symbol 'i')
+def dttPi (domain codomain : Pattern) : Pattern :=
   app (symbol 'F') [domain, codomain]
-private def dttApp (function argument : Pattern) : Pattern :=
+def dttApp (function argument : Pattern) : Pattern :=
   app (symbol '@') [function, argument]
-private def dttHasType (context term type : Pattern) : Pattern :=
+def dttHasType (context term type : Pattern) : Pattern :=
   app (symbol 'T') [context, term, type]
-private def dttReduces (function argument result : Pattern) : Pattern :=
+def dttReduces (function argument result : Pattern) : Pattern :=
   app (symbol 'E') [function, argument, result]
 
-private def dttRuleZero : RuleSchema :=
+def dttRuleZero : RuleSchema :=
   schema (symbol 'z') [] [] (dttHasType dttCtx dttZero dttNat)
 
-private def dttRuleId : RuleSchema :=
+def dttRuleId : RuleSchema :=
   schema (symbol 'j') [] []
     (dttHasType dttCtx dttId (dttPi dttNat dttNat))
 
-private def dttRuleApp : RuleSchema :=
+def dttRuleApp : RuleSchema :=
   schema (symbol 'k')
     [(symbol 'f', 0), (symbol 'x', 0),
      (symbol 'd', 0), (symbol 'c', 0)]
@@ -260,7 +265,7 @@ private def dttRuleApp : RuleSchema :=
       (dttApp (pvar (symbol 'f')) (pvar (symbol 'x')))
       (pvar (symbol 'c')))
 
-private def dttRuleBeta : RuleSchema :=
+def dttRuleBeta : RuleSchema :=
   { id := ⟨symbol 'b'⟩
     metavariables :=
       [(symbol 'u', 1), (symbol 'x', 0), (symbol 'v', 0)]
@@ -378,10 +383,10 @@ theorem dtt_cache_valid : dttCache.isValid = true := by
 def dttValidated : ValidatedCalculusLanguageDef :=
   ⟨dttCache, dtt_cache_valid⟩
 
-private def dttProofZero : RawProof :=
+def dttProofZero : RawProof :=
   .node (ruleInstance (symbol 'z')) []
 
-private def dttProofId : RawProof :=
+def dttProofId : RawProof :=
   .node (ruleInstance (symbol 'j')) []
 
 def dttProofIdZero : RawProof :=
@@ -397,12 +402,12 @@ def dttProofBetaZero : RawProof :=
 def dttBetaZeroGoal : Pattern :=
   dttReduces (.lambda none (.bvar 0)) dttZero dttZero
 
-private def dttStructuralBetaBody : Pattern :=
+def dttStructuralBetaBody : Pattern :=
   dttApp
     (.multiLambda 2 [] (.bvar 2))
     (.subst (.bvar 1) (.collection .vec [.bvar 0] none))
 
-private def dttStructuralBetaResult : Pattern :=
+def dttStructuralBetaResult : Pattern :=
   dttApp
     (.multiLambda 2 [] dttZero)
     (.subst dttZero (.collection .vec [dttZero] none))
@@ -494,28 +499,28 @@ rules are only a falsifying peer-package canary; adequacy to Megalodon or HOTG
 requires a separate source-faithfulness theorem.
 -/
 
-private def hotgN : Pattern := app (symbol 'n')
-private def hotgPower (set : Pattern) : Pattern :=
+def hotgN : Pattern := app (symbol 'n')
+def hotgPower (set : Pattern) : Pattern :=
   app (symbol 'W') [set]
-private def hotgUnivOf (set : Pattern) : Pattern :=
+def hotgUnivOf (set : Pattern) : Pattern :=
   app (symbol 'U') [set]
-private def hotgIn (element set : Pattern) : Pattern :=
+def hotgIn (element set : Pattern) : Pattern :=
   app (symbol 'I') [element, set]
-private def hotgClosed (set : Pattern) : Pattern :=
+def hotgClosed (set : Pattern) : Pattern :=
   app (symbol 'C') [set]
-private def hotgProves (proposition : Pattern) : Pattern :=
+def hotgProves (proposition : Pattern) : Pattern :=
   app (symbol 'H') [proposition]
 
-private def hotgRuleUniverseMember : RuleSchema :=
+def hotgRuleUniverseMember : RuleSchema :=
   schema (symbol 'q') [] []
     (hotgProves
       (hotgIn hotgN (hotgUnivOf hotgN)))
 
-private def hotgRuleUniverseClosed : RuleSchema :=
+def hotgRuleUniverseClosed : RuleSchema :=
   schema (symbol 'r') [(symbol 'n', 0)] []
     (hotgProves (hotgClosed (hotgUnivOf (pvar (symbol 'n')))))
 
-private def hotgRulePowerClosed : RuleSchema :=
+def hotgRulePowerClosed : RuleSchema :=
   schema (symbol 's') [(symbol 'u', 0), (symbol 'x', 0)]
     [hotgProves (hotgClosed (pvar (symbol 'u'))),
      hotgProves (hotgIn (pvar (symbol 'x')) (pvar (symbol 'u')))]
@@ -614,10 +619,10 @@ theorem hotg_cache_valid : hotgCache.isValid = true := by
 def hotgValidated : ValidatedCalculusLanguageDef :=
   ⟨hotgCache, hotg_cache_valid⟩
 
-private def hotgProofUniverseMember : RawProof :=
+def hotgProofUniverseMember : RawProof :=
   .node (ruleInstance (symbol 'q') []) []
 
-private def hotgProofUniverseClosed : RawProof :=
+def hotgProofUniverseClosed : RawProof :=
   .node (ruleInstance (symbol 'r') [hotgN]) []
 
 def hotgProofPower : RawProof :=
@@ -661,10 +666,10 @@ theorem hotg_proof_rejected_by_dtt_package :
 
 /-! ## Projection conflict calibration -/
 
-private def conflictingRuleZero : RuleSchema :=
+def conflictingRuleZero : RuleSchema :=
   schema (symbol 'x') [] [] (mpProves (app (symbol 'F')))
 
-private def conflictingRuleOne : RuleSchema :=
+def conflictingRuleOne : RuleSchema :=
   schema (symbol 'y') [] [] (mpProves (app (symbol 'F') [mpA]))
 
 def conflictingRules : List RuleSchema :=

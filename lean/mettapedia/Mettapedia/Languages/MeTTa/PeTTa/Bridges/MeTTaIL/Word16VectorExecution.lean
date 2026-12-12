@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16CanonicalDecode
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16CanonicalDecode
 
 /-! The vector wrapper uses the compiler's exact collection tag and
 closed-rest marker before delegating to the shared digit decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

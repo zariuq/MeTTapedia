@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Calculus
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Calculus
 
 /-!
 # Proofs in HOL Light's first-order calculus, built from the data
@@ -14,6 +16,9 @@ they turn HOL Light's data and its computations into certificates of the calculu
   `sourceProof` with their provenances.
 * `nthProof` and `typeProof`: context lookup and type inference.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

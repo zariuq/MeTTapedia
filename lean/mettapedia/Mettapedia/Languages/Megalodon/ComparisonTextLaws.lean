@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.ComparisonTextSound
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonTextSound
 
 /-!
 # The comparison derived from the module obeys the laws
@@ -7,6 +9,9 @@ The program emitted for Megalodon's conversion relies on some laws of the compar
 derived from `MegalodonConversion.module` obeys them (`laws_of_reads`): for every theory that is read as the module is
 (`AuthoredConversion.Reads`), whose definitions define each name once.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

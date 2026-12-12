@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionChecks
-import Mettapedia.Languages.MM0.Upstream.Lean3ProofAdmission
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionChecks
+public import Mettapedia.Languages.MM0.Upstream.Lean3ProofAdmission
+
+@[expose] public section
 
 /-!
 # Proof certificates in chronological MM0 sessions
@@ -29,7 +33,7 @@ open SessionInitialization (Spaces)
 open TableAccess (tableValue)
 open AdmissionChecks (Ready proofTables)
 
-private def environment (spaces : Spaces) (context : Context) (hypotheses : List Preterm)
+def environment (spaces : Spaces) (context : Context) (hypotheses : List Preterm)
     (witness : ProofWitness) (claim : Preterm) : Subst :=
   [("claim", Data.preterm claim), ("proof", Proof.witnessValue witness),
     ("hypotheses", ListSubstitution.expressionsValue hypotheses), ("context", Data.context context),
@@ -46,7 +50,7 @@ private theorem request_is_existing_check (spaces : Spaces) (theory : Theory) (c
     (hypotheses : List Preterm) (witness : ProofWitness) (claim : Preterm) (before : State)
     (ready : Ready spaces theory before) :
     requestConfiguration before spaces context hypotheses witness claim =
-      Proof.checkRequestConfiguration before (proofTables spaces theory hypotheses ready) context witness claim := rfl
+      Proof.checkRequestConfiguration before (proofTables spaces theory hypotheses ready) context witness claim := by rfl
 
 theorem sufficient_fuel (spaces : Spaces) (theory : Theory) (context : Context)
     (hypotheses : List Preterm) (witness : ProofWitness) (claim : Preterm) (before : State)
@@ -189,7 +193,7 @@ theorem source_acceptance_derives (spaces : Spaces) (theory : Theory) (context :
   ((checks_iff_source_accepts spaces theory context hypotheses witness claim before ready).mpr
     ⟨after, fuel, accepted⟩).derives
 
-private def admissionEnvironment (spaces : Spaces) (declaration : TheoremDecl)
+def admissionEnvironment (spaces : Spaces) (declaration : TheoremDecl)
     (dummies : List Nat) (proof : ProofWitness) : Subst :=
   [("proof", Proof.witnessValue proof), ("dummies", Support.indicesValue dummies),
     ("declaration", TheoremInstantiation.declarationValue declaration),
@@ -383,16 +387,16 @@ namespace Controls
 
 open Kernel
 
-private def spaces : Spaces :=
+def spaces : Spaces :=
   ⟨.privateSpace 0, .privateSpace 1, .privateSpace 2, .privateSpace 3, .privateSpace 4, .privateSpace 5⟩
-private def info : SortInfo := { provable := true }
-private def primitive : TermDecl := ⟨[], 0, ∅⟩
-private def first : TheoremDecl := ⟨[], [], .term 1⟩
-private def second : TheoremDecl := ⟨[], [], .term 2⟩
-private def declarations : Theory :=
+def info : SortInfo := { provable := true }
+def primitive : TermDecl := ⟨[], 0, ∅⟩
+def first : TheoremDecl := ⟨[], [], .term 1⟩
+def second : TheoremDecl := ⟨[], [], .term 2⟩
+def declarations : Theory :=
   { sorts := [(0, info)], terms := [(2, primitive), (1, primitive)],
     theorems := [(11, second), (10, first)] }
-private def initial : State :=
+def initial : State :=
   { core := []
     next := 6
     spaces := fun index =>
@@ -428,7 +432,7 @@ private theorem ready : Ready spaces declarations initial := by
 
 private def specification : List SpecificationEntry :=
   [.sort 0 info, .term 1 primitive, .term 2 primitive, .axiomDecl 10 first, .axiomDecl 11 second]
-private def history : List ProofDeclaration :=
+def history : List ProofDeclaration :=
   [⟨.sort 0 info, false⟩, ⟨.term 1 primitive, false⟩, ⟨.term 2 primitive, false⟩,
     ⟨.axiomDecl 10 first, false⟩, ⟨.axiomDecl 11 second, false⟩]
 private theorem verified : SpecificationAdmission.verify? specification history = some declarations := by
@@ -482,3 +486,5 @@ theorem specified_proof_does_not_repair_submitted_witness :
 end Controls
 
 end Mettapedia.Languages.MM0.MeTTa.SessionProof
+
+end

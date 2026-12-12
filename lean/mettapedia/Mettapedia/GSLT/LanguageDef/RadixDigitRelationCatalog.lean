@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RadixDigitLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.RadixDigitLanguageDef
 
 /-!
 # Primitive relation catalog for the radix-digit machine
@@ -8,6 +10,8 @@ The reified radix-digit LanguageDef delegates bounded instruction work to
 executable mathematical graph and proves that it agrees with the independently
 authored closed radix-digit machine, including lookup-row and fault receipts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RadixDigitRelationCatalog
 

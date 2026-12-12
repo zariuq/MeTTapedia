@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.FiniteConsistencyBound
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.Computability.PNP.FiniteConsistencyBound
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # P vs NP background theory: finite uniform recovery
@@ -13,6 +15,8 @@ the encoded family, ERM recovers the target exactly on such a sample.
 This is the last natural "pure counting" layer before introducing an explicit
 probability interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

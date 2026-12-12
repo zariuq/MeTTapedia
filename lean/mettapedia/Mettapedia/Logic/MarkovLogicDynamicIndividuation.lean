@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicDynamicTranscendence
+module
+
+public import Mettapedia.Logic.MarkovLogicDynamicTranscendence
 
 /-!
 # Dynamic Individuation: Boundary Emergence with Shell Guarantees
@@ -23,6 +25,9 @@ only by geometric tails.
 **Negative example.** If shell agreement is violated near the seed, or
 if Dobrushin budgets fail, no stability guarantee is provided.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicDynamicIndividuation
 
@@ -85,7 +90,7 @@ private noncomputable def DynamicIndividuationStep.toDynamicTranscendenceStep
   budget₁ := step.budget₁
   budget₂ := step.budget₂
 
-private noncomputable def chosenUniformConstant
+noncomputable def chosenUniformConstant
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
     (hM : M.PaperUniformSmallTotalInfluence) : ℝ :=
   Classical.choose (M.finiteRegionPairwiseDobrushinConstant_le_uniform hM)

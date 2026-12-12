@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDLocalLockedCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDLocalLockedCore
 
 /-!
 # Regression tests for the local Appendix D locked-core countermodel
@@ -7,6 +9,8 @@ These checks keep the Appendix D.5 bounded-local presentation tied to the
 semantic obstruction: the one-bit local countermodel satisfies D.7 and
 deterministic readout, yet it refutes D.8.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

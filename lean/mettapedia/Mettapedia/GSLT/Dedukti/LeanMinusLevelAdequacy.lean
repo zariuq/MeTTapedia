@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusLevels
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusLevels
 
 /-!
 # Theorems 2 and 3 for the closed levels, in the theory with explicit substitution
@@ -21,6 +23,9 @@ once on a term whose free variables stand for the numerals
 numerals, where such a computation stops, are reduced by induction
 (`cmpN_reduces`) and put back by `Reduces.instantiate`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

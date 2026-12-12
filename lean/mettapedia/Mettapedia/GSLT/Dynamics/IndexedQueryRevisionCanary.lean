@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Functor.OfSequence
-import Mettapedia.GSLT.Dynamics.IndexedQueryRevision
+module
+
+public import Mathlib.CategoryTheory.Functor.OfSequence
+public import Mettapedia.GSLT.Dynamics.IndexedQueryRevision
 
 /-!
 # Canaries for indexed theory growth and world revision
@@ -10,6 +12,9 @@ stage transport, while the extension is intentionally forward-only: it
 cannot be presented as an exact translation with the same revision map.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Dynamics.IndexedQueryRevision.Canary
 
 open _root_.CategoryTheory
@@ -17,7 +22,7 @@ open Mettapedia.GSLT.Dynamics.QueryRevision
 open Mettapedia.GSLT.Dynamics.IndexedQueryRevision
 open Mettapedia.GSLT.IndexedOperational
 
-private def sourceTheory : Theory where
+def sourceTheory : Theory where
   World := Nat
   Revision := Unit
   Query := Unit
@@ -25,7 +30,7 @@ private def sourceTheory : Theory where
   Step := fun _ source target => target = source + 1
   query := fun world _ => world
 
-private def targetTheory : Theory where
+def targetTheory : Theory where
   World := Nat
   Revision := Bool
   Query := Unit
@@ -39,7 +44,7 @@ private def targetAddTwo (world : targetTheory.World) : targetTheory.World := by
   exact world + 2
 
 /-- The old increment meaning is preserved by the richer target stage. -/
-private def sourceTargetTranslation : Translation sourceTheory targetTheory where
+def sourceTargetTranslation : Translation sourceTheory targetTheory where
   mapWorld := id
   mapRevision := fun _ => false
   mapQuery := id
@@ -49,34 +54,34 @@ private def sourceTargetTranslation : Translation sourceTheory targetTheory wher
     exact step
   query_natural := fun _ _ => rfl
 
-private def stageTheory : Nat → QueryableTheory
+def stageTheory : Nat → QueryableTheory
   | 0 => ⟨sourceTheory⟩
   | _ + 1 => ⟨targetTheory⟩
 
-private def stageArrow : ∀ stage : Nat,
+def stageArrow : ∀ stage : Nat,
     stageTheory stage ⟶ stageTheory (stage + 1)
   | 0 => sourceTargetTranslation
   | _ + 1 => Translation.id targetTheory
 
-private def diagram : Diagram Nat :=
+def diagram : Diagram Nat :=
   CategoryTheory.Functor.ofSequence stageArrow
 
-private def firstGrowth : (0 : Nat) ⟶ 1 :=
+def firstGrowth : (0 : Nat) ⟶ 1 :=
   CategoryTheory.homOfLE (by omega)
 
 private theorem firstGrowth_map :
     diagram.map firstGrowth = sourceTargetTranslation := by
   exact CategoryTheory.Functor.ofSequence_map_homOfLE_succ stageArrow 0
 
-private def sourceWorld7 : (diagram.obj 0).theory.World := by
+def sourceWorld7 : (diagram.obj 0).theory.World := by
   change Nat
   exact 7
 
-private def sourceWorld8 : (diagram.obj 0).theory.World := by
+def sourceWorld8 : (diagram.obj 0).theory.World := by
   change Nat
   exact 8
 
-private def sourceQuery : (diagram.obj 0).theory.Query := by
+def sourceQuery : (diagram.obj 0).theory.Query := by
   change Unit
   exact ()
 
@@ -90,12 +95,12 @@ theorem query_survives_theory_growth :
         ((diagram.obj 0).theory.query sourceWorld7 sourceQuery) := by
   exact query_transport diagram firstGrowth sourceWorld7 sourceQuery
 
-private theorem incrementStep :
+theorem incrementStep :
     (diagram.obj 0).theory.Step () sourceWorld7 sourceWorld8 := by
   change (8 : Nat) = 7 + 1
   rfl
 
-private theorem incrementSemanticStep :
+theorem incrementSemanticStep :
     SemanticStep (diagram.toOperational.obj 0).theory
       (Quotient.mk _ sourceWorld7) (Quotient.mk _ sourceWorld8) :=
   revisionSemanticStep diagram 0 incrementStep

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedWholeProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedWholeProgram
 
 /-!
 # The checked consumer's whole-parameter SLOT return
@@ -10,6 +12,8 @@ read that same value. The existing register lowering returns it without a new
 type query. Native pointer/mark encoding and whole-program C correspondence
 are not inferred from this value-level join.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

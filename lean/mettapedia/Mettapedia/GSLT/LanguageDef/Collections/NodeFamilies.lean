@@ -1,7 +1,9 @@
-import Mettapedia.Algebra.Collections.Ornaments
-import Mettapedia.GSLT.LanguageDef.Collections.Presentations
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Algebra.Collections.Ornaments
+public import Mettapedia.GSLT.LanguageDef.Collections.Presentations
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Node families: every term is a tree of cells over the terms that are not cells
@@ -33,6 +35,8 @@ reading of terms, chosen by whoever stores them.
   cells read as a tree and two read along its last argument
   (`Controls.two_readings`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

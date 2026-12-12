@@ -1,0 +1,157 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -378,6 +378,7 @@
+     TermUniverse *owner;
+     uint64_t instance, storage, collection;
+     AtomId *roots;
++    bool adaptive;
+ } TcalcResidentFacts;
+ #endif
+ 
+@@ -2547,7 +2548,8 @@
+ typedef enum {
+     TCALC_RESIDENT_OFF,
+     TCALC_RESIDENT_FIELDS,
+-    TCALC_RESIDENT_EAGER
++    TCALC_RESIDENT_EAGER,
++    TCALC_RESIDENT_ADAPTIVE
+ } TcalcResidentMode;
+ 
+ typedef struct {
+@@ -2561,7 +2563,8 @@
+         CETTA_COORDINATION_ACTIVE())
+         return (TcalcResidentRead){0};
+     TcalcResidentMode mode = strcmp(opt, "1") == 0 ? TCALC_RESIDENT_FIELDS
+-        : strcmp(opt, "eager") == 0 ? TCALC_RESIDENT_EAGER : TCALC_RESIDENT_OFF;
++        : strcmp(opt, "eager") == 0 ? TCALC_RESIDENT_EAGER
++        : strcmp(opt, "adaptive") == 0 ? TCALC_RESIDENT_ADAPTIVE : TCALC_RESIDENT_OFF;
+     return (TcalcResidentRead){mode, mode ? space->native.universe : NULL};
+ }
+ 
+@@ -2717,6 +2720,35 @@
+ #define TCALC_FACT_EVENT(tag, count) ((void)0)
+ #endif
+ 
++static bool tcalc_resident_certify(Space *space, const TermUniverse *u, AtomId id,
++                                    CettaExprLen arity, bool he, TcalcFactCheck *checked) {
++    for (CettaExprLen i = 1u; i < arity; i++)
++        if (!tcalc_resident_height(space, u, tu_child(u, id, i), he,
++                                    TCALC_SPACE_MAX_DEPTH - 1u, checked))
++            return false;
++    return true;
++}
++
++/* The observation is unchanged when a whole relation is translated. A
++ * nested frame can choose this after an outer frame has selected an
++ * occurrence: the occurrence word, posting arrays and existing bindings
++ * remain unchanged. No native field loan crosses a recursive call. */
++static bool tcalc_resident_materialize(TcalcSpaceCacheEntry *entry, TcalcDataRelIndex *rel) {
++    TcTerm *atoms = malloc((size_t)rel->atom_len * sizeof(*atoms));
++    if (!atoms) return false;
++    for (uint32_t i = 0u; i < rel->atom_len; i++)
++        if (!(atoms[i] = tcalc_resident_value(entry, rel->resident.owner,
++                                               rel->resident.roots[i]))) {
++            free(atoms);
++            return false;
++        }
++    rel->atoms = atoms;
++    TCALC_FACT_EVENT(TCALC_FACT_EAGER, rel->atom_len);
++    free(rel->resident.roots);
++    rel->resident = (TcalcResidentFacts){0};
++    return true;
++}
++
+ static bool tcalc_resident_capture(TcalcSpaceCacheEntry *entry, Space *space,
+                                    TcalcDataRelIndex *rel,
+                                    const SpaceHeadSnapshot *snap, TcalcResidentRead read) {
+@@ -2726,6 +2758,8 @@
+     TermUniverse *u = read.owner;
+     if (ok) ok = space_occurrence_cursor_universe(&cur) == u;
+     TcalcFactCheck checked[TCALC_FACT_CHECK_CACHE] = {0};
++    const bool adaptive = read.mode == TCALC_RESIDENT_ADAPTIVE;
++    const bool he = entry->language_id == CETTA_LANGUAGE_HE;
+     while (ok) {
+         AtomId id = CETTA_ATOM_ID_NONE;
+         SpaceOccurrenceCursorStep step = space_occurrence_cursor_next_id(&cur, NULL, &id);
+@@ -2738,10 +2772,10 @@
+         if (arity == 0u ||
+             space_theory_classify_head_arity(rel->rel_sym, arity) != SPACE_THEORY_ATOM_DATA)
+             continue;
+-        const bool he = entry->language_id == CETTA_LANGUAGE_HE;
+-        for (CettaExprLen i = 1u; ok && i < arity; i++)
+-            ok = tcalc_resident_height(space, u, tu_child(u, id, i), he,
+-                                       TCALC_SPACE_MAX_DEPTH - 1u, checked) != 0u;
++        if (adaptive)
++            ok = (hdr->aux32 & CETTA_TERM_HDR_HAS_VARS) == 0u;
++        else
++            ok = tcalc_resident_certify(space, u, id, arity, he, checked);
+         if (!ok) break;
+         if (rel->atom_len == rel->atom_cap) {
+             uint32_t next = rel->atom_cap ? rel->atom_cap * 2u : 16u;
+@@ -2755,6 +2789,14 @@
+         if (arity < rel->min_arity) rel->min_arity = arity;
+         if (arity > rel->max_arity) rel->max_arity = arity;
+     }
++    if (adaptive) {
++        /* Cheap negative admission of open facts precedes deep traversal
++         * of unrelated payloads. Validate against the same captured roots. */
++        for (uint32_t i = 0u; ok && i < rel->atom_len; i++) {
++            AtomId id = rel->resident.roots[i];
++            ok = tcalc_resident_certify(space, u, id, tu_arity(u, id), he, checked);
++        }
++    }
+     space_occurrence_cursor_release(&cur);
+     if (!ok) {
+         TCALC_FACT_EVENT(TCALC_FACT_DECLINE, rel->atom_len);
+@@ -2765,20 +2807,12 @@
+     rel->resident.instance = u->instance_id;
+     rel->resident.storage = u->storage_epoch;
+     rel->resident.collection = u->collection_epoch;
++    rel->resident.adaptive = adaptive;
+     TCALC_FACT_EVENT(TCALC_FACT_CAPTURE, rel->atom_len);
+-    if (read.mode == TCALC_RESIDENT_EAGER && rel->atom_len) {
+-        rel->atoms = malloc((size_t)rel->atom_len * sizeof(*rel->atoms));
+-        ok = rel->atoms != NULL;
+-        for (uint32_t i = 0u; ok && i < rel->atom_len; i++)
+-            ok = (rel->atoms[i] = tcalc_resident_value(entry, u,
+-                                                        rel->resident.roots[i])) != 0u;
+-        if (!ok) {
+-            tcalc_data_rel_free_payload(rel);
+-            return false;
+-        }
+-        TCALC_FACT_EVENT(TCALC_FACT_EAGER, rel->atom_len);
+-        free(rel->resident.roots);
+-        rel->resident = (TcalcResidentFacts){0};
++    if (read.mode == TCALC_RESIDENT_EAGER && rel->atom_len &&
++        !tcalc_resident_materialize(entry, rel)) {
++        tcalc_data_rel_free_payload(rel);
++        return false;
+     }
+     return true;
+ }
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -935,7 +935,7 @@
+     const TcalcExecClause *cl = &entry->clauses[clause_idx];
+     TcTerms *terms = entry->terms;
+     if (rel_idx >= entry->data_dep_len) return;
+-    const TcalcDataRelIndex *rel = &entry->data_rels[rel_idx];
++    TcalcDataRelIndex *rel = &entry->data_rels[rel_idx];
+     if (rel->atom_len == 0u) return;
+ 
+     uint32_t arity = tc_length(terms, pat_tc);
+@@ -996,6 +996,14 @@
+         }
+     }
+ 
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++    if (rel->resident.adaptive && (!use_idx || best_len == rel->atom_len) &&
++        !tcalc_resident_materialize(entry, rel)) {
++        st->fallback = true;
++        return;
++    }
++#endif
++
+     TcTerm trial_small[32];
+     TcTerm *trial = cl->nlocals <= 32u
+         ? trial_small : malloc((size_t)cl->nlocals * sizeof(*trial));

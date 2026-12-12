@@ -1,11 +1,20 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedReuse
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiringControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedReuse
+public meta import Mettapedia.GSLT.Compilation.EvaluationScopedReuse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiringControls
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiringControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUseControls
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUseControls
 
 /-! # A finite check for reusing a solved contextual capture
 
 The support list can be prepared from the recovered body once. A use site
 compares only the substitution images of these formals. The term comparator
 is supplied with its exactness law at the relevant sort. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedReuse
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
@@ -91,7 +100,7 @@ open ContextualBinding.Controls
 open RuleSyntax.Metagraph.ScopedRuleUse.Tests
 open RuleSyntax.Metagraph.ScopedTransferFiring.Tests (heads)
 local instance : DecidableEq extended.Srt := inferInstanceAs (DecidableEq Unit)
-private def literal : Term extended two () := .op (.inl .constant) .nil
+def literal : Term extended two () := .op (.inl .constant) .nil
 
 theorem finite_checks :
     sameImages (support literal) (compareTerms heads) (argsToSub entire) (argsToSub reverse_) = true ∧

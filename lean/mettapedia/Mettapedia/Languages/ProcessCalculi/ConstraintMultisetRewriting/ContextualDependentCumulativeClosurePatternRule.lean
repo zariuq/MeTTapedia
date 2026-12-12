@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePattern
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePattern
 
 /-!
 # Closure of the cumulative round: the conversion pattern rule, assembled
@@ -9,6 +11,9 @@ answer (`patternRuleConv_drops`), so the rule keeps the permuted class (`pattern
 step solves only through inversion (`step_solved`); a solved scoped result with an empty residual combined into the
 store is a drop (`combine_drops`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

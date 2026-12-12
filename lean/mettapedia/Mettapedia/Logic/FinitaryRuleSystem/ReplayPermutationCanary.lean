@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutation
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutation
 
 /-!
 # Positive and negative controls for premise-permutation replay
@@ -9,6 +11,8 @@ replay.  Two negative controls show that premise multiplicity cannot be
 contracted and that an ordered rule interface does not acquire exchange for
 free.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

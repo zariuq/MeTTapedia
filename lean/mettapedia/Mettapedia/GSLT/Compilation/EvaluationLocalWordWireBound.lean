@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordScopeTermination
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordRawHelper
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordScopeTermination
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordRawHelper
 
 /-! # Bounding a physical helper row by its algebraic projection
 
@@ -7,6 +9,9 @@ Distinct wire encodings can have the same projection. On a fixed
 alphabet their fibres are finite: each physical constructor contributes
 at most twice the size retained by the projected constructor.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.WireBound
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

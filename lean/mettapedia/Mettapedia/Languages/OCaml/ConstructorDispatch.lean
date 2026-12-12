@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OCaml.PatternProperties
+module
+
+public import Mettapedia.Languages.OCaml.PatternProperties
 
 /-!
 # Compiled outer-constructor screens for ordered clauses
@@ -11,6 +13,8 @@ variant identity and literal kind/value are preserved in the screen.
 This is a compiled decision list, not a hash index or a cost theorem. It
 avoids interpreting rejected patterns while retaining exact ordered choice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

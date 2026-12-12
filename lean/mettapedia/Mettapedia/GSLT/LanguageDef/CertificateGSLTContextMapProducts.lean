@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTContextMaps
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTContextMaps
 
 /-! # Products and transport of actual premise-position maps -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.ContextMap
 

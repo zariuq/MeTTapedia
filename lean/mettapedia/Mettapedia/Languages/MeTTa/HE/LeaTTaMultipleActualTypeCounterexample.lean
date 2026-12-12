@@ -1,7 +1,10 @@
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.BindingLaws
-import MettaHyperonFull.Proofs.Substitution
-import MettaHyperonFull.Proofs.TypeSoundness
+module
+
+import all Init.Data.Repr
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.BindingLaws
+public import MettaHyperonFull.Proofs.Substitution
+public import MettaHyperonFull.Proofs.TypeSoundness
 
 /-!
 # Multiple-actual-type failure counterexample
@@ -13,15 +16,17 @@ the historical first error, while the authoritative detailed worker and the
 function scan retain both failures in declaration order.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.LeaTTaMultipleActualTypeCounterexample
 
-private def arrow : Metta.Atom :=
+def arrow : Metta.Atom :=
   .expr [.sym "->", .sym "A", .sym "R"]
 
 private def application : Metta.Atom :=
   .expr [.sym "multi-f", .sym "multi-a"]
 
-private def env : Metta.Minimal.MinEnv :=
+def env : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "multi-f", arrow],
     .expr [.sym ":", .sym "multi-a", .sym "B"],
@@ -168,7 +173,7 @@ private theorem symbolTypePrep (name : String) :
   simp [Metta.Minimal.typePrep, Metta.Minimal.subTokens.eq_1,
     Metta.Minimal.wrapStates.eq_3, Metta.Minimal.World.empty]
 
-private def mixedEnv : Metta.Minimal.MinEnv :=
+def mixedEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "mixed", .sym "B"],
     .expr [.sym ":", .sym "mixed", .sym "C"],
@@ -203,7 +208,7 @@ theorem mixed_latent_errors_are_block_prepended :
     Metta.Minimal.renameAllVars, Metta.instantiate_nil,
     B_matches_B, B_does_not_match_C, A_does_not_match_D]
 
-private def threeArgumentEnv : Metta.Minimal.MinEnv :=
+def threeArgumentEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "first", .sym "B"],
     .expr [.sym ":", .sym "first", .sym "C"],
@@ -264,13 +269,13 @@ theorem first_matching_actual_supplies_one_binding :
 
 /-! ## Cross-candidate error-block order -/
 
-private def arityFailureArrow : Metta.Atom :=
+def arityFailureArrow : Metta.Atom :=
   .expr [.sym "->", .sym "A", .sym "R0"]
 
-private def argumentFailureArrow : Metta.Atom :=
+def argumentFailureArrow : Metta.Atom :=
   .expr [.sym "->", .sym "B", .sym "C", .sym "R1"]
 
-private def candidateBlockEnv : Metta.Minimal.MinEnv :=
+def candidateBlockEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "block-f", arityFailureArrow],
     .expr [.sym ":", .sym "block-f", argumentFailureArrow],
@@ -347,10 +352,10 @@ the following candidate therefore fails an expected-`C` return check even
 though the argument also has a declared `C` type.
 -/
 
-private def dependentArrow : Metta.Atom :=
+def dependentArrow : Metta.Atom :=
   .expr [.sym "->", .var "u", .var "u"]
 
-private def dependentEnv : Metta.Minimal.MinEnv :=
+def dependentEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "dependent-f", dependentArrow],
     .expr [.sym ":", .sym "multi-a", .sym "B"],
@@ -433,7 +438,7 @@ theorem dependent_argument_scan_commits_to_first_actual :
 
 /-- The retired first-presentation gate fixes the dependent return to `B` and
 rejects, even though the argument also admits `u := C`. -/
-private def legacyDependentExpectedSelection :
+def legacyDependentExpectedSelection :
     Metta.Minimal.ExpectedFunctionTypeScanOutcome :=
   match Metta.Minimal.typeCheckArgsDetailedOutcome dependentEnv
       Metta.Minimal.World.empty [.var "u"] 0 [] [.sym "multi-a"] with

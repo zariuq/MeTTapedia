@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemand
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViewsControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemand
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViewsControls
+import all Batteries.Data.Except
 
 /-!
 # Controls for demand-directed type observation
@@ -13,6 +16,9 @@ The shared-variable fixture reuses the earlier ordered matcher control to
 show first-local-match commitment. These tests do not implement C interning,
 its scope/epoch guards, or arbitrary native type normalization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

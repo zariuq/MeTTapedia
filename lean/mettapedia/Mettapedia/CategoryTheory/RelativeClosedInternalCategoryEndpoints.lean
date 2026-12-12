@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryGenerators
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryGenerators
 
 /-!
 # Endpoint laws in the independently generated evidence theory
@@ -8,6 +10,8 @@ readouts. Complete raw matching pairs then supply unit insertion and the
 three-edge composability object. These are admitted expressions in the
 endpoint theory; no target category or interpretation provides their proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

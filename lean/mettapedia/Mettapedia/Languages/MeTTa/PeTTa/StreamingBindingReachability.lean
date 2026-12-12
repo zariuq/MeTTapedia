@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingPreservation
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintReadout
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingPreservation
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintReadout
 
 /-!
 # Actual request prefixes earn the binding hypotheses
@@ -9,6 +11,9 @@ streaming invariant. Source readout therefore obtains idempotence from the
 actual reached answer, rather than a runtime check or a supplied conclusion.
 The subtype interfaces carry propositions that execution erases.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

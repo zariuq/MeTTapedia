@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch
 
 /-! Positive and separating controls for premise output threading, fresh rule
 variables, occurs checks, explicit seeds and bounded completion outcomes. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch.Controls
@@ -9,28 +14,28 @@ namespace Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open FirstOrderRules InferenceChecker
 
-private def a : Pattern := .apply "a" []
-private def b : Pattern := .apply "b" []
-private def v (name : String) : Pattern := .fvar name
-private def app (name : String) (arguments : List Pattern) : Pattern := .apply name arguments
-private def limits : Limits := ⟨1000, 20, 128⟩
+def a : Pattern := .apply "a" []
+def b : Pattern := .apply "b" []
+def v (name : String) : Pattern := .fvar name
+def app (name : String) (arguments : List Pattern) : Pattern := .apply name arguments
+def limits : Limits := ⟨1000, 20, 128⟩
 
-private def rules : List FORule := [
+def rules : List FORule := [
   ⟨"join", ["x", "middle", "z"],
     [app "edge" [v "x", v "middle"], app "edge" [v "middle", v "z"]], app "path" [v "x", v "z"]⟩,
   ⟨"ab", [], [], app "edge" [a, b]⟩,
   ⟨"ba", [], [], app "edge" [b, a]⟩]
 
-private def status : Outcome → String
+def status : Outcome → String
   | .candidate _ => "candidate"
   | .noCandidate => "no-candidate"
   | .exhausted _ => "exhausted"
   | .fault _ => "fault"
 
-private def rootArguments (report : Report) : List Pattern :=
+def rootArguments (report : Report) : List Pattern :=
   match report.outcome with | .candidate (.node application _) => application.arguments | _ => []
 
-private def childRules (report : Report) : List String :=
+def childRules (report : Report) : List String :=
   match report.outcome with
   | .candidate (.node _ children) => children.map fun child => match child with | .node application _ => application.ruleId.value
   | _ => []
@@ -50,11 +55,11 @@ theorem occurs_check_refuses_cycle :
       [((.var 0 : UTerm), .app "cycle" [.var 0])] with
     | .fail => true | _ => false) = true := by decide +kernel
 
-private def freshRules : List FORule := [
+def freshRules : List FORule := [
   ⟨"use-twice", [], [app "id" [a], app "id" [b]], app "ok" []⟩,
   ⟨"id", ["x"], [], app "id" [v "x"]⟩]
 
-private def childArguments (report : Report) : List (List Pattern) :=
+def childArguments (report : Report) : List (List Pattern) :=
   match report.outcome with
   | .candidate (.node _ children) => children.map fun child => match child with | .node application _ => application.arguments
   | _ => []

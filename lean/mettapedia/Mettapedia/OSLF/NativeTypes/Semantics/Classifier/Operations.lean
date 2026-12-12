@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Families
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Families
 
 /-!
 # Actual operations on classifier codes and membership fibres
@@ -7,6 +9,9 @@ Membership families retain original operational values, classifier codes and
 selected sort evidence. Certified codes decode through their actual dependent
 Sigma family, with natural readout in every world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

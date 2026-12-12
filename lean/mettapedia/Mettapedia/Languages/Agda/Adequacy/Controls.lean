@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Adequacy.Computation
-import Mettapedia.Languages.Agda.Specification.Examples
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.Computation
+public import Mettapedia.Languages.Agda.Specification.Examples
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
 
 /-!
 # Binding and source-computation controls
@@ -10,6 +12,8 @@ identifying the two computations by definition. The final controls apply a
 metavariable to three dependency arguments while preserving an ambient
 variable beneath a further binder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

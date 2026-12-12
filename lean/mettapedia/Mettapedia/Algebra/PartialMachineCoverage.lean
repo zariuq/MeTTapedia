@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Partial machine coverage over an ordered-successor coalgebra
@@ -44,6 +46,8 @@ two-valued condition to a spectrum, and yields many bounded collections instead
 of one unbounded one.  Instruction admission and collection safe points are two
 instances of one theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

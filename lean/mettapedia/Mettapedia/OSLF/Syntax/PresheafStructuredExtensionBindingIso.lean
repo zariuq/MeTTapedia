@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservation
-import Mettapedia.OSLF.Syntax.CategoricalBindingTheorem
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservation
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTheorem
 
 /-!
 # Transport of chosen binding data across a functor isomorphism
@@ -9,6 +11,8 @@ through their component isomorphisms. Constructor interpretation laws follow
 from the original term interpretation and naturality, rather than being
 additional hypotheses on the isomorphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

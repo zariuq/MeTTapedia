@@ -1,5 +1,29 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
-import Mettapedia.GSLT.LanguageDef.StructuredCStructuralAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.GSLT.LanguageDef.StructuredCStructuralAdmission
+
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Legacy
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.Char.Lemmas
+import all Init.Data.List.Lex
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+import all Mettapedia.GSLT.LanguageDef.StructuredCStructuralAdmission
+
+public section
 
 /-!
 # Structural StructuredC semantics for all cold call-guard families
@@ -371,7 +395,7 @@ private def startCompileArguments?
       | _ => none
   | _ => none
 
-private def appendArgumentMode?
+def appendArgumentMode?
     (arguments : List Pattern) (environment receipt : Pattern) :
     Option EvaluationStep :=
   match arguments with
@@ -2170,7 +2194,7 @@ abbrev terminalNext? (control : CompileLanguageControl) :
 
 /-! ## One source-derived discriminator for every cold family -/
 
-private def owner : SpaceOwner := ⟨3⟩
+def owner : SpaceOwner := ⟨3⟩
 
 private def declaration
     (occurrence : Nat) (function : String) (inputs : List Term)
@@ -2198,7 +2222,7 @@ private def argumentsFinishedSource : CompileLanguageControl :=
   .arguments owner 7 "f" 0 (declaration 3 "f" [] undefinedType)
     [] [] [] []
 
-private def inputSource (expected : Term) : CompileLanguageControl :=
+def inputSource (expected : Term) : CompileLanguageControl :=
   .arguments owner 7 "f" 1 (declaration 4 "f" [expected] undefinedType)
     [] [expected] [] []
 
@@ -2255,3 +2279,5 @@ theorem append_mode_rejects_wrong_tail :
 #print axioms append_mode_rejects_wrong_tail
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+
+end

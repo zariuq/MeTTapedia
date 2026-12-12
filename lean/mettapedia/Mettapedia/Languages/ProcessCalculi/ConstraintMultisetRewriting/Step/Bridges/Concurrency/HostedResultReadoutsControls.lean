@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedResultReadouts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.CanonicalHistories
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedResultReadouts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.CanonicalHistories
 
 /-!
 # A nonempty actual hosted return reads its actual scoped result
@@ -9,6 +11,9 @@ matching information has an explicit solution; native admission and shape,
 the guarded round and the hosted run are earned from that firing. The
 actual returned alternative answers one, and refuses the different value two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,7 +48,7 @@ def presented : Presented [] () before where
 def program : CProgram MSig := {retRule N}
 
 def member : Member [] () mkeys program :=
-  ⟨retRule N,Set.mem_singleton _,placedRet N,⟨[0],[],[1]⟩,0⟩
+  ⟨retRule N,⟨PUnit.unit,rfl⟩,placedRet N,⟨[0],[],[1]⟩,0⟩
 
 def firing := member.hosted before
 def takePattern : Observation MSig (unknownArity ([] : Ctx MSig) ()) :=
@@ -105,7 +110,7 @@ theorem admitted : firing.Admits X before := by
 
 def after := firing.result X before
 def afterPresented : Presented [] () after :=
-  resultPresented before presented member.member member.placed member.selection
+  resultPresented before presented member.occurrence member.placed member.selection
 def ledger := nextLedger ∅ member.selection
 
 theorem after_present : 1 ∈ after.present := by
@@ -116,7 +121,7 @@ theorem hosted_run : HostedRun before presented ∅ [member] after afterPresente
   .cons member [] admitted (.nil _ _ _)
 
 theorem native_realized : (member.live N before presented ∅).toNative.Realized :=
-  (admits_iff N before presented ∅ member.member member.placed member.selection member.fuel).mp admitted
+  (admits_iff N before presented ∅ member.occurrence member.placed member.selection member.fuel).mp admitted
 
 def members : List (Member [] () mkeys program) := [member]
 noncomputable def lives := HostedPacketRounds.live N before presented ∅ members

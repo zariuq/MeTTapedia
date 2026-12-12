@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverSelect
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverSelect
+
+@[expose] public section
 
 /-!
 # Native equality after resolving the shared equations
@@ -219,3 +223,5 @@ theorem an_already_equal_pair_is_credited :
 end Examples
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeEqualityObserver
+
+end

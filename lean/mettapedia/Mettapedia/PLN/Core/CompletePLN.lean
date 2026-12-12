@@ -1,8 +1,11 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Data.Real.Basic
-import Mettapedia.ProbabilityTheory.FiniteEventMass
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
 
 
 /-!
@@ -62,6 +65,8 @@ than just pairwise conditional probabilities.
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 - Pearl, "Probabilistic Reasoning in Intelligent Systems" (1988)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Core.CompletePLN
 
@@ -203,7 +208,8 @@ inductive InferenceMode
   | fast      -- Use heuristic PLN formulas (O(1), approximate)
   | complete  -- Use exact Bayesian inference (O(2^n), exact)
   | adaptive  -- Automatically choose based on context
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.Core.CompletePLN.InferenceMode
 
 /-- Context for deciding which mode to use -/
 structure InferenceContext where

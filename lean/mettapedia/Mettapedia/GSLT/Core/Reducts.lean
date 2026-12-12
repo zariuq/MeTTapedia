@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.StaticPart
+module
+
+public import Mettapedia.GSLT.Core.StaticPart
 
 /-!
 # Classes of GSLTs by their components
@@ -22,6 +24,8 @@ Without steps any two terms are bisimilar. A map that only has to preserve
 bisimilarity is therefore unconstrained on step-free theories, while a map in
 the operational category must preserve their equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

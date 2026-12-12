@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.ConstMap
+module
+
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
 
 /-!
 # Partial substitution of closed terms for constants
@@ -8,6 +10,8 @@ Failure means that a constant actually encountered in the term has no replacemen
 unrelated missing entries have no effect. Closed replacements are weakened under
 binders, so the operation introduces no variable capture.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

@@ -1,11 +1,13 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
-import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
-import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveFiniteWindowRealization
-import Exchangeability.Core
-import Exchangeability.Probability.InfiniteProduct
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
+public import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+public import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveFiniteWindowRealization
+public import Exchangeability.Core
+public import Exchangeability.Probability.InfiniteProduct
 
 /-!
 # de Finetti Projective Credal Bridge
@@ -17,6 +19,9 @@ The bridge is intentionally explicit: a de Finetti mixture becomes a compatible
 global precise prevision only after the caller supplies the interpretation map
 from mixture objects to precise previsions over the chosen global state space.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
 
@@ -6210,7 +6215,7 @@ instance bernoulliMixtureCanonicalProcessMeasure_isProbability
   unfold bernoulliMixtureCanonicalProcessMeasure
   infer_instance
 
-private theorem bernoulliMixtureCanonical_coordProcess_measurable :
+theorem bernoulliMixtureCanonical_coordProcess_measurable :
     ∀ i : ℕ, Measurable (coordProcess i) := by
   intro i
   exact measurable_pi_apply (a := i)

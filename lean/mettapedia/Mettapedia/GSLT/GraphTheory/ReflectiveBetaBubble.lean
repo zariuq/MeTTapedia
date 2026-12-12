@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.BudgetedBetaObserver
-import Mettapedia.GSLT.Logic.ReflectiveBubble
+module
+
+public import Mettapedia.GSLT.GraphTheory.BudgetedBetaObserver
+public import Mettapedia.GSLT.Logic.ReflectiveBubble
 
 /-!
 # The β-bubble is reflective
@@ -30,6 +32,8 @@ recursion.
 * `I` and `K` are not β-convertible (`identity_not_betaConv_constant`), which
   makes the bubble's equality nontrivial.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

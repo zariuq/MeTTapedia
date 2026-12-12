@@ -1,4 +1,6 @@
-import Mettapedia.Computability.FramedWordMapping
+module
+
+public import Mettapedia.Computability.FramedWordMapping
 
 /-!
 # Original framed mapper table without finite-enumeration arguments
@@ -7,6 +9,8 @@ The exposed table is equal to the qualified machine's original command table.
 Native evaluation can supply component tables and physical keys directly,
 without constructing finite register-state enumerations.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 

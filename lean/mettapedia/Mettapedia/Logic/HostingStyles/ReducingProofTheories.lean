@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.Universality
-import Mettapedia.GSLT.Contexts.ReductionProfiles
+module
+
+public import Mettapedia.Logic.HostingStyles.Universality
+public import Mettapedia.GSLT.Contexts.ReductionProfiles
 
 /-!
 # One class of sources: rule signatures with a reduction on their derivations
@@ -53,6 +55,8 @@ For the worked logic with the contraction of `K` (`detourProof φ` reduces to
   without its reduction (`framework_not_hosting_intReducing`), and not the
   theory of a semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

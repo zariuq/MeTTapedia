@@ -1,5 +1,7 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Computability.HaltingGate
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Computability.HaltingGate
 
 /-!
 # The boundary of maximal sound recognition
@@ -14,6 +16,8 @@ Its hypotheses matter: it does not say that a decidable syntactic fragment
 cannot have a complete recognizer, or that a fixed abstract domain cannot
 have a best analysis. Nor does recognition imply a compiler or a speedup.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -100,8 +104,8 @@ theorem halting_recognizer_has_strict_extension
     ∃ extended : Set Nat.Partrec.Code,
       ComputablePred (· ∈ extended) ∧ accepted ⊂ extended ∧
       ∀ program ∈ extended, (program.eval input).Dom :=
-  exists_strict_sound_extension (ComputablePred.halting_problem input)
-    computable sound
+  exists_strict_sound_extension (eligible := {program : Nat.Partrec.Code | (program.eval input).Dom})
+    (ComputablePred.halting_problem input) computable sound
 
 end Mettapedia.Computability.SoundRecognitionBoundary
 

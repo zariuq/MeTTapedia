@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoRunnerAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoRunnerAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
 
 /-! Successful shared emission realizes source Peano equation paths in the
 MeTTa run entry at every budget. Completed runs have the exact source normal
 form. Scope and commit readiness follow from the checked emission and source
 typing, rather than being supplied as semantic assumptions. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

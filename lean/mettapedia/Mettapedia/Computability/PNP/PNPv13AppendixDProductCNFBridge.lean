@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDProductConstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDProductConstruction
 
 /-!
 # PNP v13: Appendix D product witnesses and Appendix I CNF readout
@@ -13,6 +15,8 @@ does imply CNF-level readout constancy for product witnesses, but two satisfying
 CNF assignments whose extracted product witnesses carry different messages
 refute that same locked-core rigidity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

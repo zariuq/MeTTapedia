@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestReachabilityValidation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestReachabilityValidation
 
 /-!
 # Semantic validation of native forest terminal leaves
@@ -8,6 +10,9 @@ particular terminal payload satisfies it.  This module checks the exact
 scalar or EOF occurrence against the supplied profile and immutable input,
 and constructs both terminal-value and ParserPack matcher evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -214,14 +219,14 @@ def validateFamilyDecodingInputs_sound
 
 /-! ## Positive and negative controls -/
 
-private def canaryProfile : ParserProfileLayer := {
+def canaryProfile : ParserProfileLayer := {
   name := "NativeTerminalCanary"
   startSort := "Value"
   classes := [{ name := "capital-a", kind := .points [65] }]
   states := []
 }
 
-private def canaryInventory : Inventory := {
+def canaryInventory : Inventory := {
   symbols := [{ identifier := 5, meaning := "Value" }]
   terminals := [
     { identifier := 1, meaning := .any },
@@ -231,7 +236,7 @@ private def canaryInventory : Inventory := {
   productions := [{ identifier := 6, meaning := .lexical 0 }]
 }
 
-private def terminalNode
+def terminalNode
     (terminalId : Nat) (value : TerminalValue)
     (start stop : Nat) : Node := {
   kind := .terminal terminalId value
@@ -283,7 +288,7 @@ theorem witness_without_authored_semantics_rejected :
       (terminalNode 1 (.witness 9) 0 1) = false := by
   decide
 
-private def familyCanaryPlan : CompiledParserPackPlan := {
+def familyCanaryPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "NativeTerminalCanary"
     startSort := "Value"
@@ -298,13 +303,13 @@ private def familyCanaryPlan : CompiledParserPackPlan := {
   structural := []
 }
 
-private def familyCanaryInventory : Inventory := {
+def familyCanaryInventory : Inventory := {
   symbols := [{ identifier := 5, meaning := "Value" }]
   terminals := [{ identifier := 3, meaning := .char 65 }]
   productions := [{ identifier := 6, meaning := .lexical 0 }]
 }
 
-private def familyCanarySymbol : Node := {
+def familyCanarySymbol : Node := {
   kind := .symbol 5
   scalarStart := 0
   scalarStop := 1
@@ -314,7 +319,7 @@ private def familyCanarySymbol : Node := {
   choiceCount := 1
 }
 
-private def familyCanaryChoice : Choice := {
+def familyCanaryChoice : Choice := {
   parent := 0
   prefixNode := none
   childNode := 1
@@ -323,7 +328,7 @@ private def familyCanaryChoice : Choice := {
   bytePivot := 0
 }
 
-private def familyCanaryView : ForestView := {
+def familyCanaryView : ForestView := {
   nodes := [familyCanarySymbol, terminalNode 3 (.scalar 65) 0 1]
   choices := [familyCanaryChoice]
   roots := [0]

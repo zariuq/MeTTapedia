@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ErrorCoordinateResidualSemantics
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LocalAmortizedInitialization
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FiniteSettlingGradientGap
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ErrorCoordinateResidualSemantics
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LocalAmortizedInitialization
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FiniteSettlingGradientGap
 
 /-!
 # Regional contraction for error-coordinate settling
@@ -19,6 +21,9 @@ contractive only under the explicit rate condition
 negative fixture: the settling map can become the identity on a nontrivial
 ball, so no strict local contraction certificate exists.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

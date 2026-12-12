@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderPropositionalMeaning
-import Mettapedia.Logic.HOL.PropositionalSlice
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderPropositionalMeaning
+public import Mettapedia.Logic.HOL.PropositionalSlice
 
 /-!
 # What MM0 acceptance means in HOL
@@ -19,6 +21,9 @@ Each statement composes the exactness of MM0 for the generated theory, the
 agreement of the presentation with the Hilbert system, and the propositional
 slice of HOL.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

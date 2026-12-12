@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Per-carrier universe-code signature
@@ -16,6 +18,8 @@ combining those layers is an explicit gluing operation.  Generated labels
 encode the carrier name reversibly, avoiding positional renumbering when an
 unrelated carrier is appended.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -235,25 +239,25 @@ def validatedLanguage (source : ValidatedLanguageDef) : ValidatedLanguageDef :=
 
 namespace Canary
 
-private def firstType : TypeDecl :=
+def firstType : TypeDecl :=
   TypeDecl.plain "carrier-universe-canary:First"
 
-private def secondType : TypeDecl :=
+def secondType : TypeDecl :=
   TypeDecl.plain "carrier-universe-canary:Second"
 
-private def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef :=
   { name := "carrier-universe-canary"
     types := [firstType, secondType]
     terms := []
     equations := []
     rewrites := [] }
 
-private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
+theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [sourceLanguage, LanguageDef.typeNames, firstType, secondType,
       TypeDecl.plain]
 
-private def source : ValidatedLanguageDef :=
+def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
 
 /-- Two source carriers generate exactly four code declarations. -/

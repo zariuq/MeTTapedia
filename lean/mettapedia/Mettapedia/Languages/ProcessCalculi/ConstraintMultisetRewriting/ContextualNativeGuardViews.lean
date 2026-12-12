@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBindingProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBindingProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
 
 /-!
 # Actual native row labels interpreted at an original guard cut
@@ -10,6 +12,8 @@ the original input's meaning at that cut. Schema-private names stay private.
 Queries apply this reset to the row supplied by the current inventory;
 they do not consult a captured source row dictionary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CheckerGSLT
-import Mettapedia.Languages.TPTP.StatusSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckerGSLT
+public import Mettapedia.Languages.TPTP.StatusSemantics
 
 /-!
 # Fail-closed chronological authority for TPTP derivations
@@ -18,6 +20,8 @@ the SemanticService boundary.
 Formerly `Mettapedia.Languages.TPTP.NIKAuthority`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.TPTP.NIKAuthority`; it is now `Mettapedia.Languages.TPTP.CheckerAuthority`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.TPTP.CheckerAuthority
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOrdinaryCompleteness
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTotal
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeInference
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOrdinaryCompleteness
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTotal
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeInference
 
 /-! # Constructing the native HOL term image under type instantiation
 
@@ -9,6 +11,9 @@ the mapped address of its original type. A function application's domain
 and codomain and a lambda's result arrow are recovered from the actual
 type ledger, including when distinct source types merge.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTotal
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeCompleteness
 open HOLNativeInference HOLNativeInference.TypeInstantiation

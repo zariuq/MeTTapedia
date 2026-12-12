@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchedHistoryProductAuditorCanaries
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchedHistoryProductAuditorCanaries
 
 /-!
 # Regression checks for switched-history product auditor canaries
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13SwitchedHistoryProductAuditorCanariesRegression
 

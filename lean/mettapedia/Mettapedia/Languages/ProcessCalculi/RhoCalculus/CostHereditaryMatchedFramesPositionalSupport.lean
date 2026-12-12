@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPlanOccurrenceAvailability
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPlanOccurrenceAvailability
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarSelection
 
 /-!
 # Positional support regimes for matched rho frames
@@ -12,6 +14,9 @@ availability is the certified target support of that boundary.  This module
 connects those two facts without looking up a boundary by name, so repeated
 equal boundary values remain distinct.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

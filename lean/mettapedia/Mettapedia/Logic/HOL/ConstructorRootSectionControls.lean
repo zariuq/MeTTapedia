@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorRootSection
-import Mettapedia.Logic.HOL.IndexedConstructorRootInversionControls
+module
+
+public import Mettapedia.Logic.HOL.ConstructorRootSection
+public import Mettapedia.Logic.HOL.IndexedConstructorRootInversionControls
 
 /-!
 # Controls for the root-index section
@@ -8,6 +10,9 @@ The independent recursive-tree model has two nullary constructors with
 different result indices. The section retains the produced root and refuses
 the other index under the original constructor-injectivity premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNative
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNative
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentControls
 
 /-!
 # Native environment path and account controls
@@ -9,6 +11,9 @@ after a fetch and a call. The supplied compiler preserves that exact loop,
 and its communication account distinguishes the loop from the empty run.
 An endpoint alone therefore cannot recover the account.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

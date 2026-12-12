@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Rules
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Rules
 
 /-!
 # Exhaustive heads: pattern-matrix usefulness
@@ -13,6 +15,8 @@ never split; here fuel makes the recursion structural, and running out of it ans
 `coverN_sound`: every vector of values fitting the types matches some row. Patterns are linear:
 their variables are anonymous, as `lib_det` keeps only heads without a repeated variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

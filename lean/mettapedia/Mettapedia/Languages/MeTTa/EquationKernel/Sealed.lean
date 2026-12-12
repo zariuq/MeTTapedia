@@ -1,5 +1,14 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
-import Mathlib.Data.Fintype.Pigeonhole
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
+import all Mettapedia.Languages.MeTTa.EquationKernel.Certificate
+public import Mathlib.Data.Fintype.Pigeonhole
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mathlib.Data.Multiset.Defs
 
 /-!
 # Sealed theorems: the LCF form of the kernel
@@ -34,6 +43,9 @@ type identifies two theories that prove different claims
 union only when a checked map allows it (`SealedTheorem.join`): definitional
 theories with conflicting definitions are not joined.
 -/
+
+
+public section
 
 set_option autoImplicit false
 
@@ -126,7 +138,7 @@ theorem step_claim (theorem_ : Theorem program) (citation : Citation) (path : Li
 theorem congr_claim (left : List Atom) (theorem_ : Theorem program) (right : List Atom) :
     (congr left theorem_ right).claim =
       (.expression (left ++ theorem_.source :: right), .expression (left ++ theorem_.target :: right)) :=
-  rfl
+  by rfl
 
 /-- Multiset inclusion of theories, decided by counts. -/
 def _root_.Mettapedia.Languages.MeTTa.EquationKernel.included (small large : List Atom) : Bool :=
@@ -146,7 +158,7 @@ def weaken (theorem_ : Theorem program) (larger : List Atom) (contained : includ
 
 theorem weaken_claim (theorem_ : Theorem program) (larger : List Atom)
     (contained : included program larger = true) :
-    (theorem_.weaken larger contained).claim = theorem_.claim := rfl
+    (theorem_.weaken larger contained).claim = theorem_.claim := by rfl
 
 theorem trans_claim (first second : Theorem program) :
     (first.trans second).map claim =
@@ -533,7 +545,7 @@ def instantiate (theorem_ : Theorem program) (θ : Subst) : Theorem program :=
     Derives.of_reaches (theorem_.sound.substitute θ)⟩
 
 theorem instantiate_claim (theorem_ : Theorem program) (θ : Subst) :
-    (theorem_.instantiate θ).claim = (subst θ theorem_.source, subst θ theorem_.target) := rfl
+    (theorem_.instantiate θ).claim = (subst θ theorem_.source, subst θ theorem_.target) := by rfl
 
 end Theorem
 
@@ -544,7 +556,7 @@ def instantiate (sealed : SealedTheorem) (θ : Subst) : SealedTheorem :=
   ⟨sealed.theory, sealed.theorem_.instantiate θ⟩
 
 theorem instantiate_theory (sealed : SealedTheorem) (θ : Subst) :
-    (sealed.instantiate θ).theory = sealed.theory := rfl
+    (sealed.instantiate θ).theory = sealed.theory := by rfl
 
 end SealedTheorem
 

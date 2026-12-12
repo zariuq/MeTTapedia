@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteFixedPoints
-import Mettapedia.OSLF.NativeTypes.Semantics.ObservedFixedPoints
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteFixedPoints
+public import Mettapedia.OSLF.NativeTypes.Semantics.ObservedFixedPoints
 
 /-!
 # Finite transition tables for native fixed-point strategies
@@ -10,6 +12,9 @@ a forward search from one root. In particular the incoming strategy needs
 the table's full predecessor coverage. Event identities stay in the span;
 the Boolean table is used only for these predicate observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateTransportGraph
-import Mettapedia.Languages.Megalodon.SignatureEmbedding
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateTransportGraph
+public import Mettapedia.Languages.Megalodon.SignatureEmbedding
 
 /-!
 # Megalodon selected environments in the SemanticService theory graph
@@ -13,6 +15,9 @@ The current `SelectedTheoryProfile` meaning is native Mathdata theoremhood.
 This module therefore proves exact native authority transport; it does not
 rename that scope as external HOTG validity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.QuantumTheory.AmplitudeSemantics
-import Mettapedia.QuantumTheory.PhaseCalibration
+module
+
+public import Mettapedia.QuantumTheory.AmplitudeSemantics
+public import Mettapedia.QuantumTheory.PhaseCalibration
 
 /-!
 # Coherent amplitudes and uniform-phase calibration
@@ -11,3 +13,5 @@ The ordered action semantics also interprets exact rational complex amplitudes.
 
 Reference: Skilling and Knuth (2018), §4.3, arXiv:1712.09725.
 -/
+
+@[expose] public section

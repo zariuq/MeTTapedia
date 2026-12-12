@@ -1,6 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Evidence
-import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
-import Mettapedia.OSLF.NativeTypes.Executable
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Evidence
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Evidence
+public import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
+public import Mettapedia.OSLF.NativeTypes.Executable
+public meta import Mettapedia.OSLF.NativeTypes.Executable
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Description
 
 /-!
 # Atomic observations and saved scoped lambda histories
@@ -11,6 +18,9 @@ scoped lambda terms. Mixed successors separate possibility from universality;
 coincident targets preserve both congruence origins, and open-context beta
 reduction preserves the free reference through capture-avoiding substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

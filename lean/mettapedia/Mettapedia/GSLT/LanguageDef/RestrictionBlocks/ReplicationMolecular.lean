@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMono
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMono
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReflection
 
 /-!
 # Presentations when replicated components copy molecules
@@ -19,6 +21,9 @@ copies a molecule (`moleculeServers`), a reaction of any unfolding is a reaction
   leaving what reads as the first reaction leaves: a redex takes components of at most one copy per part. One-component
   replicated components copy molecules (`moleculeServers_of_flat`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

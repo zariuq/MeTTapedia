@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.TypingTheory
+module
+
+public import Mettapedia.Languages.MM0.Presentation.TypingTheory
 
 /-! # Binding, saturation and result controls for authored MM0 typing -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -9,16 +14,16 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalTyping.Controls
 open Kernel ComputationalContext
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def table : SignatureTable := [
+def table : SignatureTable := [
   (0, ⟨[], 0, {}⟩),
   (1, ⟨[.bound 0], 0, {}⟩),
   (2, ⟨[.regular 0 {}], 0, {}⟩),
   (3, ⟨[.regular 0 {}, .regular 0 {}], 0, {}⟩),
   (4, ⟨[], 1, {}⟩)]
 
-private def context : Context := [.bound 0, .regular 0 {}, .bound 1]
+def context : Context := [.bound 0, .regular 0 {}, .bound 1]
 
-private def run (expression : Preterm) (result : Option ExpressionType) : Prop :=
+def run (expression : Preterm) (result : Option ExpressionType) : Prop :=
   Applies typingProgram computationalHost "mm0:infer"
     [encodeTable table, encodeContext context, encode expression] (encodeType result)
 

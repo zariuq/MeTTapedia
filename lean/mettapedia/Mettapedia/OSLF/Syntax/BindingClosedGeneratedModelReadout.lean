@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModel
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationCells
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModel
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationCells
 
 /-!
 # Complete canonical schema readings for recovered binding models
@@ -9,6 +11,9 @@ actual equality transport. Composite schema domains retain their genuinely
 constructed comparison. Conjugating a mapped schema arrow by these complete
 comparisons recovers the independently recursive binding-family reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

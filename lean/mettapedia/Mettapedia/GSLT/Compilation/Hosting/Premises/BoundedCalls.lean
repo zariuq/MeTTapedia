@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.FiniteCalls
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.FiniteCalls
 
 /-!
 # Calls that stay in a finite set
@@ -22,6 +24,9 @@ every term, by a zero divisor too (`divide_finiteTables`), where no order makes 
 (`DescentLimits.Controls.divide_stagesFails`). It needs the fact that what is left is no larger (`divide_needs_fact`).
 Growing calls, calls fed by growing answers and a generator fail for every choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

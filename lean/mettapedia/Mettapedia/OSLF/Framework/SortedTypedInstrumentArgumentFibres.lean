@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeReadout
-import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorAllSorts
-import Mathlib.Data.Finite.Prod
-import Mathlib.Data.Set.Finite.Range
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeReadout
+public import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorAllSorts
+public import Mathlib.Data.Finite.Prod
+public import Mathlib.Data.Set.Finite.Range
 
 /-!
 # Finite complete argument readings at each administrative body
@@ -13,6 +15,8 @@ The resulting finite output range retains every ordered proper-Cut
 partition, even when those partitions have the same AC1 body. The signature
 and the supplied occurrence-origin carrier may both be infinite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

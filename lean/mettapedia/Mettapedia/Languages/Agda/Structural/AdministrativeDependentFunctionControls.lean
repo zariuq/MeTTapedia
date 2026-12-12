@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionPredicates
-import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionPredicates
+public import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
 
 /-!
 # A universe-indexed result predicate
@@ -12,6 +14,9 @@ result annotations, with actual native typing evidence in both cases.
 The dependent body uses the new bound variable. A NoAbs body instead retains
 its ambient type independently of the argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

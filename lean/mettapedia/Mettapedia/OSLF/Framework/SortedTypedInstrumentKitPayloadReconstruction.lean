@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitPayloadIPOSystem
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitPayloadIPOSystem
 
 /-!
 # Generated-subalgebra reconstruction with the kit's own payload fixed point
@@ -10,6 +12,8 @@ relation. Recursive child equality earns purity before excluding a competing
 original unit-rule get successor. The right value is arbitrary supported
 native syntax; the generated left class may have an unopened AC1 raw root.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

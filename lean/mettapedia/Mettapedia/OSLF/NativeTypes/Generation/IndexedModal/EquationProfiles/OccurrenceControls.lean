@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Controls
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Controls
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
 
 /-!
 # Collection-aware response families over actual COMM occurrences
@@ -10,6 +12,9 @@ the declared collection normal form, and the returned responses retain the
 source receipt. These controls use the selected `GeneralRho.plan` occurrence
 semantics; they do not assert correspondence to every reference rho equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

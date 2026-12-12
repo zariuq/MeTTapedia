@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyControls
 
 /-!
 # Varying dependent identity with material collision controls
@@ -10,6 +12,9 @@ Dependent J retains this varying reading. Two distinct positive receipts
 have matching material bodies but their native discrete identity carrier
 has no member.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

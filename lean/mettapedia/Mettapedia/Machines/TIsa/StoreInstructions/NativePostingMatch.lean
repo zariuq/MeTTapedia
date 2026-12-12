@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingVisit
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInstruction
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingVisit
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInstruction
 
 /-!
 # Reuse a MATCH body for a cursor's actual candidate
@@ -8,6 +10,9 @@ Candidate addresses and the candidate's term word are
 operands, not part of this body. The cursor already
 selected the bank; the body does not repeat the lookup.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2300000

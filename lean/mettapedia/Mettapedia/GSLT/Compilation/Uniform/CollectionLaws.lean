@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypingClauses
-import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypingClauses
+public import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
 
 /-!
 # The laws of collections, as clauses
@@ -11,11 +13,14 @@ unordered, sets drop duplicates, and an algebra flattens nested collections, rea
 absorbs its unit. Read at a typed place (`SortedDerivedInstance`), the laws of bags and sets hold at every type, and the
 laws of an algebra only at the algebra's category, for a rule that represents its collections bare.
 
-The relation of the laws reads the row of the place's type and of a term. From a term of the place, its clauses derive
-exactly the laws at the place, in both directions (`law_sound`, `law_complete`): a law of bags and sets is guarded by a
-collection type found in the parameters, decided by the typing clauses; a law of an algebra is guarded by the type of
-its place alone, since the term's own typing types the elements it rearranges.
+The relation of the laws reads the row of the place's type and of a term. Derivations give laws at the place
+(`law_sound`), and the clauses derive all such laws from a label-free input (`law_complete`). A law of bags and sets
+is guarded by a collection type found in the parameters, decided by the typing clauses. A law of an algebra is guarded
+by the type of its place, since the term's own typing types the elements it rearranges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,7 +41,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted (HasType ElementsHaveType Collection
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule SortedDerivedInstance)
 open OrderedMatching (isData isDataList isDataList_iff)
 open CollectionMatching (pickRelation pickClauses pick_sound pick_complete)
-open TypingClauses (typedRelation typeRowTerm typeCodes TypedProgram typed_iff)
+open TypingClauses (typedRelation typeRowTerm typeCodes TypedProgram typed_iff typed_sound)
 open PatternRows (encodeList_nil_inv encodeList_cons_inv encode_closed_inv)
 open UnificationClauses (unit)
 
@@ -654,33 +659,42 @@ section Laws
 
 variable {language : LanguageDef} {R : Relations} {program : List Clause}
 
-/-- **The guard derives exactly the collections whose collection type is found in a parameter.** -/
-theorem guard_iff (laws : LawProgram language R program) (kind : CollType) (elements : List Pattern) :
+/-- A derived guard gives a typing of the collection at a parameter. -/
+theorem guard_sound (laws : LawProgram language R program) {kind : CollType} {elements : List Pattern} :
+    Derives R program guardRelation (encode (.collection kind elements none)) (.sym 0) →
+      ∃ rule ∈ language.terms, CollectionTypedAt language rule kind elements := by
+  rintro ⟨depth, derived⟩
+  cases depth with
+  | zero => exact derived.elim
+  | succ depth =>
+      obtain ⟨c, member, isGuard, θ, input, -, goals⟩ := derived
+      obtain ⟨⟨kind', element⟩, found, rfl⟩ := List.mem_map.mp (laws.onlyGuards c member isGuard)
+      simp only [guardClause, inst_closedTerm, DemandTransformation.inst_unknown] at input
+      obtain ⟨elements', same, elementsIs⟩ := encode_closed_inv input
+      simp only [Pattern.collection.injEq, and_true] at same
+      obtain ⟨rfl, rfl⟩ := same
+      have asked := goals _ List.mem_cons_self
+      simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, inst_closedTerm, DemandTransformation.inst_unknown,
+        TypingClauses.inst_typeRowTerm, unit, RootRewritesOnTheStep.inst_symTerm, elementsIs] at asked
+      rw [← encode_closed] at asked
+      obtain ⟨free, bound, typed⟩ := typed_sound laws.typed (bound := [])
+        (p := .collection _ _ none) (T := .collection _ element) ⟨depth, asked⟩
+      obtain ⟨rule, ruleIn, parameter, parameterIn, occurs⟩ := mem_languageCollectionTypes.mp found
+      exact ⟨rule, ruleIn, parameter, parameterIn, element, occurs, free, bound, by simpa using typed⟩
+
+/-- On label-free collections, the guard derives exactly the collections typed at a parameter. -/
+theorem guard_iff (laws : LawProgram language R program) (kind : CollType) (elements : List Pattern)
+    (canonical : Pattern.hasCanonicalBinderMetadataList elements = true) :
     Derives R program guardRelation (encode (.collection kind elements none)) (.sym 0) ↔
       ∃ rule ∈ language.terms, CollectionTypedAt language rule kind elements := by
   constructor
-  · rintro ⟨depth, derived⟩
-    cases depth with
-    | zero => exact derived.elim
-    | succ depth =>
-        obtain ⟨c, member, isGuard, θ, input, -, goals⟩ := derived
-        obtain ⟨⟨kind', element⟩, found, rfl⟩ := List.mem_map.mp (laws.onlyGuards c member isGuard)
-        simp only [guardClause, inst_closedTerm, DemandTransformation.inst_unknown] at input
-        obtain ⟨elements', same, elementsIs⟩ := encode_closed_inv input
-        simp only [Pattern.collection.injEq, and_true] at same
-        obtain ⟨rfl, rfl⟩ := same
-        have asked := goals _ List.mem_cons_self
-        simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, inst_closedTerm, DemandTransformation.inst_unknown,
-          TypingClauses.inst_typeRowTerm, unit, RootRewritesOnTheStep.inst_symTerm, elementsIs] at asked
-        rw [← encode_closed] at asked
-        obtain ⟨free, bound, typed⟩ := (typed_iff laws.typed [] _ _).mp ⟨depth, asked⟩
-        obtain ⟨rule, ruleIn, parameter, parameterIn, occurs⟩ := mem_languageCollectionTypes.mp found
-        exact ⟨rule, ruleIn, parameter, parameterIn, element, occurs, free, bound, by simpa using typed⟩
+  · exact guard_sound laws
   · rintro ⟨rule, ruleIn, parameter, parameterIn, element, occurs, free, bound, typed⟩
     have found : (kind, element) ∈ languageCollectionTypes language :=
       mem_languageCollectionTypes.mpr ⟨rule, ruleIn, parameter, parameterIn, occurs⟩
-    have typedDerived := (typed_iff laws.typed [] (.collection kind elements none) (.collection kind element)).mpr
-      ⟨free, bound, by simpa using typed⟩
+    have typedDerived :=
+      (typed_iff laws.typed [] (.collection kind elements none) (.collection kind element) canonical).mpr
+        ⟨free, bound, by simpa using typed⟩
     have clause := derives_of_clause (R := R) (laws.guards (guardClause kind element) (List.mem_map.mpr ⟨_, found, rfl⟩))
       (pick [encodeList elements]) (fun g inside => by
         simp only [guardClause, List.mem_cons, List.not_mem_nil, or_false] at inside
@@ -696,15 +710,16 @@ theorem typedAt_of_goal (laws : LawProgram language R program) {depth : ℕ} {θ
     ∃ rule ∈ language.terms, CollectionTypedAt language rule kind xs := by
   simp only [guardGoal, goalHolds, inst_closedTerm, unit, RootRewritesOnTheStep.inst_symTerm, elementsIs] at holds
   rw [← encode_closed] at holds
-  exact (guard_iff laws kind xs).mp ⟨depth, holds⟩
+  exact guard_sound laws ⟨depth, holds⟩
 
 theorem goal_of_typedAt (laws : LawProgram language R program) {θ : ℕ → Expr} {kind : CollType} {elements : Tm}
     {xs : List Pattern} (elementsIs : inst θ elements = encodeList xs)
+    (canonical : Pattern.hasCanonicalBinderMetadataList xs = true)
     (typed : ∃ rule ∈ language.terms, CollectionTypedAt language rule kind xs) :
     goalHolds R (Derives R program) θ (guardGoal kind elements) := by
   simp only [guardGoal, goalHolds, inst_closedTerm, unit, RootRewritesOnTheStep.inst_symTerm, elementsIs]
   rw [← encode_closed]
-  exact (guard_iff laws kind xs).mpr typed
+  exact (guard_iff laws kind xs canonical).mpr typed
 
 /-- **What the law clauses derive from a term of a typed place is a law at the place, in one direction or the
 other.** The laws of bags and sets hold at every type; the laws of an algebra are read only at its category, where the
@@ -926,9 +941,9 @@ theorem algebra_member {rule : GrammarRule} {kind : CollType} {algebra : Collect
   simp only [lawClauses, List.mem_append, List.mem_flatMap]
   exact .inr ⟨rule, algebraRule.authored, by simpa [found, bare] using inside⟩
 
-/-- **Every law at a typed place is derived by the law clauses**, from the row of its type and either of its terms. -/
+/-- Every law at a typed place is derived by the law clauses from the row of its type and a label-free input. -/
 theorem law_complete (laws : LawProgram language R program) {bound : List TypeExpr} {type : TypeExpr}
-    {s t : Pattern}
+    {s t : Pattern} (canonical : s.hasCanonicalBinderMetadata = true)
     (derived : SortedDerivedInstance language bound type s t ∨ SortedDerivedInstance language bound type t s) :
     Derives R program lawRelation (.app (TypingClauses.typeRow type) (encode s)) (encode t) := by
   rcases derived with forward | backward
@@ -938,7 +953,7 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encodeList elements, encodeList elements', TypingClauses.typeRow type]) (fun g inside => by
             simp only [permuteLaw, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl
-            · exact goal_of_typedAt laws rfl ⟨rule, ruleIn, typed⟩
+            · exact goal_of_typedAt laws rfl canonical ⟨rule, ruleIn, typed⟩
             · simpa [goalHolds, pick] using permute_complete laws.lists laws.picks elements' elements perm)
         simpa [permuteLaw, pick, encode_closed] using clause
     | @setPerm _ rule elements elements' ruleIn typed perm =>
@@ -946,7 +961,7 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encodeList elements, encodeList elements', TypingClauses.typeRow type]) (fun g inside => by
             simp only [permuteLaw, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl
-            · exact goal_of_typedAt laws rfl ⟨rule, ruleIn, typed⟩
+            · exact goal_of_typedAt laws rfl canonical ⟨rule, ruleIn, typed⟩
             · simpa [goalHolds, pick] using permute_complete laws.lists laws.picks elements' elements perm)
         simpa [permuteLaw, pick, encode_closed] using clause
     | @setDedup _ rule x rest ruleIn typed =>
@@ -954,7 +969,8 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encode x, encodeList rest, TypingClauses.typeRow type]) (fun g inside => by
             simp only [dedupForward, List.mem_cons, List.not_mem_nil, or_false] at inside
             subst inside
-            exact goal_of_typedAt laws (xs := x :: x :: rest) (by simp [pick, encodeList]) ⟨rule, ruleIn, typed⟩)
+            exact goal_of_typedAt laws (xs := x :: x :: rest) (by simp [pick, encodeList])
+              canonical ⟨rule, ruleIn, typed⟩)
         simpa [dedupForward, pick, encode_closed, encodeList] using clause
     | @flatten rule kind algebra before inner after algebraRule flat bare _ =>
         have member := algebra_member algebraRule bare (c := flattenForward kind rule.category)
@@ -1000,7 +1016,7 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encodeList elements', encodeList elements, TypingClauses.typeRow type]) (fun g inside => by
             simp only [permuteLaw, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl
-            · exact goal_of_typedAt laws rfl ⟨rule, ruleIn, collectionTypedAt_perm typed perm⟩
+            · exact goal_of_typedAt laws rfl canonical ⟨rule, ruleIn, collectionTypedAt_perm typed perm⟩
             · simpa [goalHolds, pick] using permute_complete laws.lists laws.picks elements elements' perm.symm)
         simpa [permuteLaw, pick, encode_closed] using clause
     | @setPerm _ rule elements elements' ruleIn typed perm =>
@@ -1008,7 +1024,7 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encodeList elements', encodeList elements, TypingClauses.typeRow type]) (fun g inside => by
             simp only [permuteLaw, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl
-            · exact goal_of_typedAt laws rfl ⟨rule, ruleIn, collectionTypedAt_perm typed perm⟩
+            · exact goal_of_typedAt laws rfl canonical ⟨rule, ruleIn, collectionTypedAt_perm typed perm⟩
             · simpa [goalHolds, pick] using permute_complete laws.lists laws.picks elements elements' perm.symm)
         simpa [permuteLaw, pick, encode_closed] using clause
     | @setDedup _ rule x rest ruleIn typed =>
@@ -1016,7 +1032,9 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encode x, encodeList rest, TypingClauses.typeRow type]) (fun g inside => by
             simp only [dedupBackward, List.mem_cons, List.not_mem_nil, or_false] at inside
             subst inside
-            exact goal_of_typedAt laws (xs := x :: x :: rest) (by simp [pick, encodeList]) ⟨rule, ruleIn, typed⟩)
+            exact goal_of_typedAt laws (xs := x :: x :: rest) (by simp [pick, encodeList])
+              (by simpa [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList,
+                Bool.and_eq_true, ← and_assoc] using canonical) ⟨rule, ruleIn, typed⟩)
         simpa [dedupBackward, pick, encode_closed, encodeList] using clause
     | @flatten rule kind algebra before inner after algebraRule flat bare _ =>
         have member := algebra_member algebraRule bare (c := flattenBackward kind rule.category)

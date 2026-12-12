@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OnceQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedQueryAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OnceQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedQueryAdmission
 
 /-!
 # Closed literal first-witness requests
@@ -11,6 +13,9 @@ membership in the selected complete row list. Missing reads are not absence.
 The inert scalar payload is retained exactly, including symbols and false;
 only a separately justified consumer may forget its value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

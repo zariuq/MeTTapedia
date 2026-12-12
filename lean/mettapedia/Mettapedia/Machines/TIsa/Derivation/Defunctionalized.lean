@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.ContinuationPassing
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.ContinuationPassing
 
 /-!
 # The defunctionalized evaluator
@@ -27,6 +29,8 @@ per clause. The meaning of every configuration is the CPS computation it stands 
   the continuation data, the goals and the candidates; it needs no termination measure.
 * `eval_iff`: both together, and `eval_run_iff`: started from a store, it computes `run`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

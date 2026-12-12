@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolutionObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolutionObstruction
 
 /-!
 # Regression checks for the line-invariant slice-Schwartz obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

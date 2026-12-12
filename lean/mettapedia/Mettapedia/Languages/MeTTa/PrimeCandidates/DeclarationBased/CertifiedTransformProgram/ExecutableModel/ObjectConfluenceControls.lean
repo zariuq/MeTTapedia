@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectConfluence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallelBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectConfluence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallelBoundary
 
 /-!
 # Root and beta peaks in the object package
@@ -15,6 +17,9 @@ generic nonconfluence theorem applies to this concrete counterexample.
 The separate repeated-metavariable control remains available as a check on
 the left-linearity requirement of the constructor-system argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

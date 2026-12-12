@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorProjections
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationRows
+module
+
+public import Mettapedia.Logic.HOL.ConstructorProjections
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationRows
 
 /-!
 # Vec computation with constructed head and tail selectors
@@ -10,6 +12,9 @@ injectivity. The existing computation-row producer consumes these derived
 proofs. The remaining background contains no assumed projection equation.
 Native source evidence for the constructor-level premises is still required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

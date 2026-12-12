@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
-import Mettapedia.GSLT.Distinction.BehaviouralMetricControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
+public import Mettapedia.GSLT.Distinction.BehaviouralMetricControls
 
 /-!
 # Graded types: predicates the distance cannot stretch
@@ -23,6 +25,8 @@ the ends are `4/5` apart, which the reading, a graded type, sees (`ramp_reading_
 Read as an exclusion relation, distance above `1/2` has the concept `{0}` with the middle state in
 neither it nor its exclusion (`ramp_middle`), the sorites of `Exclusion.Control`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

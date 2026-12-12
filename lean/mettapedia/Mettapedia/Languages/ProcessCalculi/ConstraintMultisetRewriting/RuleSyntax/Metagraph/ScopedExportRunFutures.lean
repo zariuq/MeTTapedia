@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportWitnesses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportWitnesses
 
 /-! # What a later caller can observe after a certified mixed run
 A certificate may also compare unsuccessful words. It is not a claim that
@@ -6,6 +8,9 @@ a refusal supplied a successful answer, nor that refusal reasons or costs
 are equal. After success, all corresponding future substitutions produce
 the same readbacks; omitting an exported alias from the renaming would
 lose this property. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export.Single
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

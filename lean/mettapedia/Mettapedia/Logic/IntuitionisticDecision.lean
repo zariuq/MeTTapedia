@@ -1,6 +1,10 @@
-import Mettapedia.Logic.PropositionalHilbertChecking
-import Foundation.Propositional.Kripke.Logic.Int
-import Mathlib.Data.Nat.Find
+module
+
+public import Mettapedia.Logic.PropositionalHilbertChecking
+public import Foundation.Propositional.Kripke.Logic.Int
+public import Mathlib.Data.Nat.Find
+
+@[expose] public section
 
 /-!
 # Intuitionistic proofs and finite countermodels
@@ -304,7 +308,7 @@ theorem countermodel_coverage (formula : Formula) :
 
 /-! ## An exhaustive, terminating decision procedure -/
 
-private def codeData : Code → Nat × List Formula
+def codeData : Code → Nat × List Formula
   | .truth => (0, [])
   | .k first second => (1, [first, second])
   | .s first second third => (2, [first, second, third])
@@ -318,7 +322,7 @@ private def codeData : Code → Nat × List Formula
   | .excludedMiddle formula => (10, [formula])
   | .mp first second => (11, [first, second])
 
-private def readCode : Nat × List Formula → Option Code
+def readCode : Nat × List Formula → Option Code
   | (0, []) => some .truth
   | (1, [first, second]) => some (.k first second)
   | (2, [first, second, third]) => some (.s first second third)
@@ -485,3 +489,5 @@ theorem decide_excludedMiddle : decideFormula excludedMiddle = false := by
 end Controls
 
 end Mettapedia.Logic.IntuitionisticDecision
+
+end

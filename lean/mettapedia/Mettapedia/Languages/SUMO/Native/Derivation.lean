@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native.SemanticSubstitution
+module
+
+public import Mettapedia.Languages.SUMO.Native.SemanticSubstitution
 
 /-!
 # Native derivations for SUMO's logical core
@@ -11,6 +13,9 @@ No rule is attached to `Term.kappa`, belief, knowledge, time, or any other
 ontology relation here. Such rules require a separately declared doctrine and
 a soundness proof for its models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -227,7 +232,7 @@ def everyRowTop :
       (.allRow (.top : Formula String Unit 0 1)) :=
   .allRowIntroduction .topIntroduction
 
-private def eightArguments : Spine String Unit 0 0 :=
+def eightArguments : Spine String Unit 0 0 :=
   Spine.ofTerms
     [(.constant "a"), (.constant "b"), (.constant "c"), (.constant "d"),
       (.constant "e"), (.constant "f"), (.constant "g"), (.constant "h")]

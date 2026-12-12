@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheaf
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonControls
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheaf
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonControls
 
 /-!
 # A retained LamCong section in the local model presheaf
@@ -8,6 +10,9 @@ The existing Boolean function model interprets the unchanged Lambda rule.
 Its ordered premise is under one term binder. The actual rule action supplies
 a section of the new endpoint image, and its two states remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

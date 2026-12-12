@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.JudgmentPresentationTransport
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.TypeTheory.JudgmentPresentationTransport
+public import Mathlib.Data.List.Basic
 
 /-!
 # Proof choices, equation authority and omitted premise positions
@@ -9,6 +11,8 @@ target rule reads only the first. Their rule map is valid, but identifies
 proofs whose second premises differ. An independent ordered readout both
 detects the difference and excludes identification without an equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

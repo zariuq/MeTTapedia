@@ -60,7 +60,11 @@ with both inclusions proved and both strict, the first witnessed by the atom
 argument `CongruenceScope` already isolated and the second by the retained
 equation itself.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CongruenceScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CongruenceScope
+
+@[expose] public section
 
 set_option autoImplicit false
 

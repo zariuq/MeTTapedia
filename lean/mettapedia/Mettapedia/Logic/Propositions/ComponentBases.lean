@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Propositions.InformationStates
-import Mettapedia.Logic.Propositions.Totality
+module
+
+public import Mettapedia.Logic.Propositions.InformationStates
+public import Mettapedia.Logic.Propositions.Totality
 
 /-!
 # Component-preserving epistemic bases
@@ -15,6 +17,8 @@ language nor that their truths determine all other truths.  In particular,
 these laws do not assume or prove global PQI adequacy or a physical realization
 of the represented phenomenal descriptions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

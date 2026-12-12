@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformAbsent
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformAbsent
 
 /-!
 # Fresh variables for each firing
@@ -26,6 +28,8 @@ not mention. This module supplies that renaming and its laws.
 Negative example: `Controls.untagged_name_has_no_tag` (a name that does not start as a
 tag does decodes to nothing).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

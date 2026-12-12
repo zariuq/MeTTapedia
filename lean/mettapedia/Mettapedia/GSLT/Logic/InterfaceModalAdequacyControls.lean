@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
-import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
+module
+
+public import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
+public import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
 
 /-!
 # An earned finite all-interface modal domain with a proper firing
@@ -11,6 +13,8 @@ fibres are genuinely finite. A second step changes the origin interface to
 the result interface. No finite-branching claim about an instrument grammar
 is inferred from this categorical consumer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

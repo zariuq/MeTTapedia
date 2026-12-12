@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Generic
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Generic
 
 /-!
 # The reducibility relation
@@ -21,6 +23,8 @@ relation at a level refers to the relations below it through the level order's
 table (`UniverseLevel.below`), which unfolds by its equation
 (`levelsBelow_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

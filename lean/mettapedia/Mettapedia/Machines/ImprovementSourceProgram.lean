@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ImprovementInformation
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.Machines.ImprovementInformation
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # A primitive-program bridge for keyed improvement
@@ -15,6 +17,8 @@ debit, while primitive-by-primitive pause boundaries do not. The handler is
 total and isolated during the block; concurrent publication and allocation
 failure require additional contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.MultiRewrite
-import Mettapedia.OSLF.Framework.RelyPossiblyScheme
+module
+
+public import Mettapedia.GSLT.Core.MultiRewrite
+public import Mettapedia.OSLF.Framework.RelyPossiblyScheme
 
 /-!
 # Rely environments of a multi-rewrite window
@@ -14,6 +16,9 @@ This is a `RelyFrame`.  The modality is still the scheme
 
 Rho COMM is not claimed: that needs a join on a shared channel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

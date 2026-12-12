@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingNamedSource
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingNamedSource
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
 
 /-!
 # Original binder metadata alongside contextual semantic terms
@@ -10,6 +12,9 @@ verbatim in a receipt; its semantic term is compared
 with the source's alpha representative. All finite declared free contexts
 and ambient bound contexts participate in the same construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

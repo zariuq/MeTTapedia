@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.PyashGF
-import Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
-import Mettapedia.CategoryTheory.PLNInstance
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.OSLF.Framework.PyashGF
+public import Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
+public import Mettapedia.CategoryTheory.PLNInstance
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Pyash GF Canary OSLF→NTT Linkage
@@ -12,6 +14,9 @@ PyashGF canary labels. Each record carries:
 - the proved OSLF closure witness (`PyashCoreReducesStar`), and
 - an explicit NTT object + morphism witness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PyashGFNTTLinkage
 
@@ -40,7 +45,7 @@ def pyashCanaryNTTAnchorId : Hom pyashCanaryNTTAnchor pyashCanaryNTTAnchor :=
   PLift.up (le_rfl : (⊥ : BinaryEvidence) ≤ ⊥)
 
 /-- Compact constructor for canary linkage rows. -/
-private def mkCanaryLink
+def mkCanaryLink
     (label : String)
     (startState endState : Pattern)
     (oslfClosure : PyashCoreReducesStar startState endState) :

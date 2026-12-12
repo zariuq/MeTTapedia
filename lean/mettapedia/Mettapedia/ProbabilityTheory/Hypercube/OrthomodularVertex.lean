@@ -1,5 +1,8 @@
-import Mettapedia.ProbabilityTheory.Hypercube.UnifiedTheory
-import Mathlib.Data.Complex.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.ProbabilityTheory.Hypercube.UnifiedTheory
+public import Mathlib.Data.Complex.Basic
 
 /-!
 # Inhabiting the quantum vertex: MO2, orthomodularity, and interference
@@ -41,6 +44,8 @@ that makes the ℂ carrier worth having.  Whether any candidate adopts this
 vertex is an open design question; the mathematics of the option is now real.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.OrthomodularVertex
@@ -76,7 +81,8 @@ class OrthomodularLattice (α : Type*) extends Lattice α, BoundedOrder α where
 incompatible one.  Foulis's firefly box; a qubit with two bases. -/
 inductive MO2 : Type where
   | bot | top | a | a' | b | b'
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.OrthomodularVertex.MO2
 
 instance : Fintype MO2 where
   elems := {.bot, .top, .a, .a', .b, .b'}

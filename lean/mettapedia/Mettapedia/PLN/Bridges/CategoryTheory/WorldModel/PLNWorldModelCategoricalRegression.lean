@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCountingHyperdoctrine
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLCompleteness
+module
+
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCountingHyperdoctrine
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLCompleteness
 
 /-!
 # Chapter-8 WM Categorical Regression Fixture
@@ -11,6 +13,8 @@ Concrete theorem-level regression fixtures: the evidence-level endpoint
 hyperdoctrine and on a pullback square of the counting hyperdoctrine, and the
 HOL and FOL consequence bridges on fixed states.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalRegression
 

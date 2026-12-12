@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16ValueExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16ValueExecution
 
 /-! Canonical compiler words decode to their original natural number
 through the loaded hexadecimal value helper.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

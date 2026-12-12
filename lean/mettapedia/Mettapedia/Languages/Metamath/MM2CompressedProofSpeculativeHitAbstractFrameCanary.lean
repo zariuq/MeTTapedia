@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHitAbstractFrame
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitSemanticBridge
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitTerminalCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHitAbstractFrame
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitSemanticBridge
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitTerminalCanary
 
 /-!
 # Inhabited control for the symbolic speculative proof-hit frame
@@ -10,6 +12,9 @@ space.  This receipt is deliberately separate from the general theorem: it
 shows that the scheduler, matcher, semantic request, and representation
 premises hold simultaneously in one actual assembled MM2 state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

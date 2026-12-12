@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Name-free combinators for the rho calculus
@@ -80,6 +82,8 @@ sides of the race a communication rule has always had.
 - F1R3FLY.io research note, *Name-Free Combinators for the Rho Calculus*,
   draft 3, 2026, whose findings this file mechanizes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

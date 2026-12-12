@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeStepBisim
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosingScopes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeStepBisim
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosingScopes
 
 /-!
 # The two composites of a clear live diamond agree up to dead names
@@ -15,6 +17,8 @@ dead-name extensions (`joint_first`, `joint_second`).
   and satisfy the same Hennessy–Milner formulas (`composites_sat_iff`).
 * **The concrete diamond of two makers** (`makers_composites_bisimilar`): the hypotheses hold.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

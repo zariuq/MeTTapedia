@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRawAgreement
-import Mettapedia.GSLT.Compilation.EvaluationScopedSource
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRawAgreement
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSource
+import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
 
 /-! # Exact raw execution from one declared metavariable on each original side
 
@@ -7,6 +10,9 @@ The source syntax determines the only declaration index and both rigid
 contexts. A successful instance earns the object body at that index.
 There are no unused arities to inhabit and every output read is covered.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF
@@ -39,9 +45,12 @@ private theorem covers_single {c : Program l n ty} (derived : derive? l n ty = s
     intro empty
     have act := RawInstantiation.elaborateAuthoredSchema?_instantiates c.input (input_from_derive derived) [] σ
       (fun a mem => by rw [empty] at mem; contradiction)
-    have src : c.input.source = (l.rewrites.get n).left := (Option.some.inj c.input.atSite).symm
+    have usedInSource : x ∈ c.input.source.freeFvarNames := by
+      rw [(Option.some.inj c.input.atSite).symm,
+        (GeneralEquationCanonical.erase_support (l.rewrites.get n).left).2.1]
+      exact used
     have cannot := RawInstantiation.instantiateAt?_missing_capture (l.rewrites.get n) c.input.spec 0 .left [] 0 []
-      c.input.source x (src.symm ▸ used) rfl
+      c.input.source x usedInSource rfl
     simp only [List.length_nil] at act
     rw [cannot] at act
     contradiction
@@ -58,12 +67,14 @@ private theorem covers_single {c : Program l n ty} (derived : derive? l n ty = s
 private def singleBodies {S : Signature} {M : List (MetaArity S)} (j : Fin M.length) (only : ∀ i, i = j)
     (v : Term S (M.get j).1 (M.get j).2) : Bodies S M := fun i => (only i).symm ▸ v
 
-/-- On the independent original syntax class, the public runner returns
-exactly the existing raw contextual reducts on reifiable closed inputs. -/
-theorem Program.single_run_iff_raw (c : Program l n ty) (derived : derive? l n ty = some c)
+private theorem Program.single_raw_results (c : Program l n ty) (derived : derive? l n ty = some c)
     {q : EvaluationScopedSource.Shape} (syntax_ : EvaluationScopedSource.extract? l (l.rewrites.get n) = some q)
-    (s v : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true) :
-    c.run? s = some v ↔ ∃ raw ∈ matchRuleAt (l.rewrites.get n) c.input.spec 0 s, reduct? (l.rewrites.get n) c.input.spec 0 raw = some v := by
+    (s : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true) :
+    let rule := l.rewrites.get n
+    (∀ v, c.run? s = some v → matchRuleAt rule c.input.spec 0 s ≠ []) ∧
+      ∀ raw ∈ matchRuleAt rule c.input.spec 0 s,
+        (reduct? rule c.input.spec 0 raw).map Pattern.eraseBinderMetadata = c.run? s ∧
+        (rule.right.hasCanonicalBinderMetadata = true → reduct? rule c.input.spec 0 raw = c.run? s) := by
   classical
   obtain ⟨_,ctx,_,_,_,_,_,L,R,_⟩ := (EvaluationScopedSource.extract_iff ..).mp syntax_
   let j := c.generated.identity
@@ -71,55 +82,94 @@ theorem Program.single_run_iff_raw (c : Program l n ty) (derived : derive? l n t
   let family := Bodies (signatureOf l) (metaArities (language := l) (l.rewrites.get n) c.input.spec)
   by_cases exists_ : Nonempty family
   · obtain ⟨σ⟩ := exists_
-    exact c.run_iff_raw derived (covers_single derived ctx (L.1 ▸ List.mem_cons_self) σ) ⟨σ⟩ s v objectInput
-  obtain ⟨z,entered⟩ := Option.isSome_iff_exists.mp objectInput
+    exact c.reified_raw_results derived (covers_single derived ctx (L.1 ▸ List.mem_cons_self) σ)
+      ⟨σ⟩ s objectInput
+  obtain ⟨z,_⟩ := Option.isSome_iff_exists.mp objectInput
+  have noRun : c.run? s = none := by
+    cases returned : c.run? s with
+    | none => rfl
+    | some v =>
+        obtain ⟨w,_,B,_,input,_⟩ := (c.run_schema_iff s v).mp returned
+        have same := input.trans (congrArg toFamily w.projection.embedding).symm
+        have pureTerm : ContextualFamily.support (toFamily (embed (M := metaArities (language := l) (l.rewrites.get n) c.input.spec) w.projection.term)) = [] :=
+          object_no_metas w.projection.term
+        have size := EvaluationScopedSchemaInstantiation.body_support_le c.extraction B
+        rw [same,pureTerm] at size
+        simp only [List.length_nil] at size
+        obtain ⟨obj,_⟩ := object_of_no_metas B (List.length_eq_zero_iff.mp (by omega))
+        exact (exists_ ⟨singleBodies j index obj⟩).elim
   constructor
-  · intro returned
-    obtain ⟨w,read,B,_,input,_⟩ := (c.run_schema_iff s v).mp returned
-    have same := input.trans (congrArg toFamily w.projection.embedding).symm
-    have pureTerm : ContextualFamily.support (toFamily (embed (M := metaArities (language := l) (l.rewrites.get n) c.input.spec) w.projection.term)) = [] :=
-      object_no_metas w.projection.term
-    have size := EvaluationScopedSchemaInstantiation.body_support_le c.extraction B
-    rw [same,pureTerm] at size
-    obtain ⟨obj,_⟩ := object_of_no_metas B (List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero size))
-    exact (exists_ ⟨singleBodies j index obj⟩).elim
-  · rintro ⟨raw,mem,value⟩
+  · intro _ returned
+    rw [noRun] at returned
+    cases returned
+  · intro raw mem
     obtain ⟨acc,_,agree⟩ := (RawMatching.authored_left_match c.input (input_from_derive derived) z).raw_sound _ mem
     cases got : acc.metas j with
     | some body => exact (exists_ ⟨singleBodies j index body⟩).elim
     | none =>
-      have missing := agree.lookups j
-      rw [got,Option.map_none,unique_name ctx c.input.spec j] at missing
-      have cannot := RawInstantiation.reduct?_missing_capture (l.rewrites.get n) c.input.spec 0 raw q.name
-        (R.1 ▸ List.mem_cons_self) missing
-      rw [cannot] at value
-      contradiction
+        have missing := agree.lookups j
+        rw [got,Option.map_none,unique_name ctx c.input.spec j] at missing
+        have cannot := RawInstantiation.reduct?_missing_capture (l.rewrites.get n) c.input.spec 0 raw q.name
+          (R.1 ▸ List.mem_cons_self) missing
+        rw [cannot, noRun]
+        exact ⟨rfl, fun _ => rfl⟩
 
-/-- The raw matcher has at most one result at this canonical input. The
-complete ordered list of successful raw reducts is the runner's option
-converted to a list. -/
+/-- In the single-metavariable class, the runner's answers are exactly the
+raw reducts after binder-label erasure. -/
+theorem Program.single_run_iff_raw (c : Program l n ty) (derived : derive? l n ty = some c)
+    {q : EvaluationScopedSource.Shape} (syntax_ : EvaluationScopedSource.extract? l (l.rewrites.get n) = some q)
+    (s v : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true) :
+    c.run? s = some v ↔ ∃ raw ∈ matchRuleAt (l.rewrites.get n) c.input.spec 0 s,
+      (reduct? (l.rewrites.get n) c.input.spec 0 raw).map Pattern.eraseBinderMetadata = some v := by
+  obtain ⟨nonempty, answers⟩ := c.single_raw_results derived syntax_ s objectInput
+  constructor
+  · intro returns
+    obtain ⟨raw, mem⟩ := List.exists_mem_of_ne_nil _ (nonempty v returns)
+    exact ⟨raw, mem, (answers raw mem).1.trans returns⟩
+  · rintro ⟨raw, mem, result⟩
+    exact (answers raw mem).1.symm.trans result
+
+private theorem Program.raw_word_of_answers (c : Program l n ty) (derived : derive? l n ty = some c)
+    (s : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true)
+    (answer : Assignment → Option Pattern)
+    (matched : ∀ v, c.run? s = some v → matchRuleAt (l.rewrites.get n) c.input.spec 0 s ≠ [])
+    (read : ∀ raw ∈ matchRuleAt (l.rewrites.get n) c.input.spec 0 s, answer raw = c.run? s) :
+    (matchRuleAt (l.rewrites.get n) c.input.spec 0 s).filterMap answer = (c.run? s).toList := by
+  obtain ⟨z,_⟩ := Option.isSome_iff_exists.mp objectInput
+  have size := (RawMatching.authored_left_match c.input (input_from_derive derived) z).cardinality
+  cases found : matchRuleAt (l.rewrites.get n) c.input.spec 0 s with
+  | nil =>
+      cases returned : c.run? s with
+      | none => rfl
+      | some v => exact (matched v returned found).elim
+  | cons raw tail =>
+      rw [found, List.length_cons] at size
+      obtain rfl : tail = [] := List.length_eq_zero_iff.mp (by omega)
+      have member : raw ∈ matchRuleAt (l.rewrites.get n) c.input.spec 0 s := found ▸ List.mem_cons_self
+      rw [List.filterMap_cons, read raw member]
+      cases c.run? s <;> rfl
+
+/-- The ordered list of erased raw reducts agrees with the runner's answer. -/
 theorem Program.single_raw_word (c : Program l n ty) (derived : derive? l n ty = some c)
     {q : EvaluationScopedSource.Shape} (syntax_ : EvaluationScopedSource.extract? l (l.rewrites.get n) = some q)
     (s : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true) :
-    (matchRuleAt (l.rewrites.get n) c.input.spec 0 s).filterMap (reduct? (l.rewrites.get n) c.input.spec 0) = (c.run? s).toList := by
-  classical
-  obtain ⟨z,_⟩ := Option.isSome_iff_exists.mp objectInput
-  have size := (RawMatching.authored_left_match c.input (input_from_derive derived) z).cardinality
-  let xs := (matchRuleAt (l.rewrites.get n) c.input.spec 0 s).filterMap (reduct? (l.rewrites.get n) c.input.spec 0)
-  have length : xs.length ≤ 1 := Nat.le_trans (List.length_filterMap_le _ _) size
-  have every (u : Pattern) : u ∈ xs ↔ c.run? s = some u := List.mem_filterMap.trans (c.single_run_iff_raw derived syntax_ s u objectInput).symm
-  change xs = _
-  cases h : xs with
-  | nil =>
-    cases actual : c.run? s with
-    | none => rfl
-    | some u => exact False.elim (List.not_mem_nil (h ▸ (every u).mpr actual))
-  | cons u us =>
-    have out := (every u).mp (h ▸ List.mem_cons_self)
-    rw [h,List.length_cons] at length
-    obtain rfl : us = [] := List.length_eq_zero_iff.mp (by omega)
-    rw [out]; rfl
+    (matchRuleAt (l.rewrites.get n) c.input.spec 0 s).filterMap
+      (fun raw => (reduct? (l.rewrites.get n) c.input.spec 0 raw).map Pattern.eraseBinderMetadata) =
+      (c.run? s).toList := by
+  obtain ⟨nonempty, answers⟩ := c.single_raw_results derived syntax_ s objectInput
+  exact c.raw_word_of_answers derived s objectInput _ nonempty (fun raw mem => (answers raw mem).1)
+
+/-- Canonical authored contracta give literal agreement of the answer list. -/
+theorem Program.single_raw_word_canonical (c : Program l n ty) (derived : derive? l n ty = some c)
+    {q : EvaluationScopedSource.Shape} (syntax_ : EvaluationScopedSource.extract? l (l.rewrites.get n) = some q)
+    (s : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true)
+    (canonicalRight : (l.rewrites.get n).right.hasCanonicalBinderMetadata = true) :
+    (matchRuleAt (l.rewrites.get n) c.input.spec 0 s).filterMap (reduct? (l.rewrites.get n) c.input.spec 0) =
+      (c.run? s).toList := by
+  obtain ⟨nonempty, answers⟩ := c.single_raw_results derived syntax_ s objectInput
+  exact c.raw_word_of_answers derived s objectInput _ nonempty (fun raw mem => (answers raw mem).2 canonicalRight)
 
 #print axioms Program.single_run_iff_raw
 #print axioms Program.single_raw_word
+#print axioms Program.single_raw_word_canonical
 end Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule

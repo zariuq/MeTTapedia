@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlGeneratedAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlGeneratedAdmission
 
 /-! Actual admission controls distinguish generated captures from invented
 results, inconsistent sorts and undeclared grammar constructors. Kernel
 checks supplement the parametric source-family proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -14,8 +19,8 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompilation.AdmissionCon
 open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax GeneralExecutionAdmission
 
-private def input : Pattern := node "MlEvaluate" [code 0, hole "environment", hole "continuation"]
-private def checkedSnapshot : Snapshot := ⟨baseLanguage, [], provider⟩
+def input : Pattern := node "MlEvaluate" [code 0, hole "environment", hole "continuation"]
+def checkedSnapshot : Snapshot := ⟨baseLanguage, [], provider⟩
 
 set_option cbv.maxSteps 2000000 in
 theorem kernel_admitted : baseLanguage.rewrites.all
@@ -38,19 +43,19 @@ theorem nonempty_primitive_request_admitted : ∃ row,
   refine ⟨_, rfl, ?_⟩
   exact primitive_dispatch_admitted checkedSnapshot rfl rfl [] 30 7 _ _ _ rfl
 
-private def invented : RewriteRule := rule "invented" input
+def invented : RewriteRule := rule "invented" input
   (node "MlReturn" [hole "unbound", hole "continuation"])
 
 set_option cbv.maxSteps 2000000 in
 theorem invented_output_refused : ruleObligations checkedSnapshot 31 invented = [.rulePremises 31] := by cbv
 
-private def wrongSort : RewriteRule := rule "wrong-sort" input
+def wrongSort : RewriteRule := rule "wrong-sort" input
   (node "MlReturn" [hole "environment", hole "continuation"])
 
 set_option cbv.maxSteps 2000000 in
 theorem inconsistent_capture_sort_refused : ruleObligations checkedSnapshot 32 wrongSort = [.ruleBinding 32] := by cbv
 
-private def undeclared : RewriteRule := rule "undeclared" input
+def undeclared : RewriteRule := rule "undeclared" input
   (node "UnknownRuntimeFrame" [hole "environment", hole "continuation"])
 
 set_option cbv.maxSteps 2000000 in

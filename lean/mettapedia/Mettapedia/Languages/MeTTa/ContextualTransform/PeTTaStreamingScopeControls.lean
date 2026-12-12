@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingScopeReachability
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingScopeReachability
 
 /-!
 # Full-frontier allocation and genuinely unused entry scopes
@@ -7,6 +9,8 @@ A future identity hidden in a bank/frame/cell is not ignored. Merely fitting
 the post-entry counter does not establish that the entry activation is unused.
 These are invariant counterexamples, not runtime name restrictions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

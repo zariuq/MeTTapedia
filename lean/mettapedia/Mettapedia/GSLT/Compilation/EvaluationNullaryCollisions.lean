@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
-import Mettapedia.GSLT.Compilation.EvaluationRegisterHygiene
-import Mettapedia.GSLT.Compilation.EvaluationSourceInventory
-import Mettapedia.GSLT.Compilation.DerivedEvaluatorCommands
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public import Mettapedia.GSLT.Compilation.EvaluationRegisterHygiene
+public import Mettapedia.GSLT.Compilation.EvaluationSourceInventory
+public import Mettapedia.GSLT.Compilation.DerivedEvaluatorCommands
+public meta import Mettapedia.GSLT.Compilation.DerivedEvaluatorCommands
+public meta import Mettapedia.GSLT.Compilation.EvaluationRegisterHygiene
+public meta import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationSourceInventory
 
 /-! # A guest nullary constructor sharing a generated operand spelling
 
@@ -9,6 +15,9 @@ The same unary value constructor works on arbitrary arguments in the source.
 The emitter selects variable spellings outside the constructor namespace;
 the public reader therefore keeps the original schema at both endpoints.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory.NullaryCollision
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -16,13 +25,14 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Control.AuthoredEvaluation (deriveModule)
 open LanguageDef.ModuleSource (Module Theory)
 
-private def source (constant : String) (variableName : String := "x") : Module :=
+protected def source (constant : String) (variableName : String := "x") : Module :=
   let ty := [TypeDecl.plain "Term"]
   let grammar := [constructorRow constant "Term" [],constructorRow "Good" "Term" [],
     constructorRow "Box" "Term" [baseParam "content" "Term"],constructorRow "OpenBox" "Term" [baseParam "box" "Term"]]
   let r := controlRule "Unbox" [(variableName,.base "Term")] (.apply "OpenBox" [.apply "Box" [.fvar variableName]]) (.fvar variableName)
   let th : Theory := ⟨"Values",[],.extend none [.types ty,.terms grammar,.equations [],.rewrites [r]]⟩
   LanguageDef.ModuleSource.Module.mk [] "ValueLanguage" [th] (some (["Values"],[]))
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory.NullaryCollision (source)
 
 private def strategy (c : String) := "(evaluation (values \"" ++ c ++ "\" \"Good\" \"Box\"))"
 

@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ModalCompanion.Derivations
-import Mettapedia.Logic.ModalCompanion.GeometricBarr
-import Mettapedia.Logic.ModalCompanion.GoedelReverseTranslation
-import Mettapedia.Logic.ModalCompanion.GoedelFaithfulness
+module
+
+public import Mettapedia.Logic.ModalCompanion.Derivations
+public import Mettapedia.Logic.ModalCompanion.GeometricBarr
+public import Mettapedia.Logic.ModalCompanion.GoedelReverseTranslation
+public import Mettapedia.Logic.ModalCompanion.GoedelFaithfulness
 
 /-!
 # Gödel's syntactic proof that the modal translation of intuitionistic logic is faithful

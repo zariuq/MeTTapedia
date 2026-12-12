@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Equations.FactorizedRead
+module
+
+public import Mettapedia.GSLT.Equations.FactorizedRead
 
 /-! # When the tree message eliminates the open bindings
 
@@ -9,6 +11,8 @@ bound valuation, local filters check it consistently even for a nonlinear
 pattern. These are exact support results, separately from the meaning of
 a projected natural-number count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

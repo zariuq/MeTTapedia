@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Maude.ConditionalMaxExpression
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxExpression
 
 /-! A two-sorted interpretation of the conditional max theory. Equality
 evidence must preserve both natural-number and Boolean values, including
 the equality evidence used to authorize a conditional equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

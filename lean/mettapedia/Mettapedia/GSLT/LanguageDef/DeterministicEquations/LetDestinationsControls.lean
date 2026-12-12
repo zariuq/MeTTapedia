@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LetDestinations
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LetDestinations
 
 /-!
 # Let-destination controls
@@ -23,6 +25,8 @@ apart the pair its recursive call returns, and a lookup whose let takes `Just`
 apart, whose equations are judged one by one.  Both readings compute the same
 answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

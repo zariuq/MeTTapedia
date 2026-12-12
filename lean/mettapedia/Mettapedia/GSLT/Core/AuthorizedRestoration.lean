@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Authority-indexed branch restoration
@@ -19,6 +22,8 @@ branching system and its indices; restoration returns to an authorized branch
 state.  The two mechanisms may share occurrence-path identities without
 sharing an implementation contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -83,7 +88,7 @@ structure ReplayPath (Key : Type uKey) (State : Type uState)
   key : Key
   root : State
   trail : List Step
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.Core.AuthorizedRestoration.ReplayPath
 
 namespace ReplayPath
 

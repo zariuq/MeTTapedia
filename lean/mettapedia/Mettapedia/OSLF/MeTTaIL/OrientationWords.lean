@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Orientation
-import Mathlib.GroupTheory.CoprodI
-import Mathlib.Algebra.Group.TypeTags.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Orientation
+public import Mathlib.GroupTheory.CoprodI
+public import Mathlib.Algebra.Group.TypeTags.Basic
 
 /-!
 # Data words with variables, and their normal form
@@ -26,6 +28,8 @@ The free product is the intended equality, not equality under every value of the
 abelian `G` the words `g · δ` and `δ · g` agree for every value of `δ` and are still different words
 of `G ∗ F(V)`, as the group laws alone do not commute a variable past a literal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Logic.Equiv.Sum
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Logic.Equiv.Sum
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Event-indexed behavioural comparison
@@ -8,6 +10,8 @@ Choice fibres retain distinct events with the same label and successor. They
 may be empty or infinite. A bisimulation supplies a bijection of the fibres,
 preserves labels and relates successors. No enumeration is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

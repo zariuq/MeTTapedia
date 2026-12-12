@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphSafety
 
 /-!
 # Source-derived primitive ports for recursive type inference
@@ -14,6 +16,9 @@ does not replace an unfinished closure with an empty answer or assume every
 finite source has terminating subtype closure. Native intrinsic-table and
 fresh-name representation correspondence remain explicit adapter obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

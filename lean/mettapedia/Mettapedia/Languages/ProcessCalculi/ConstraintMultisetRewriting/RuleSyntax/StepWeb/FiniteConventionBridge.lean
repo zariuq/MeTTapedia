@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConventionHosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConventionHosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteBridge
 
 /-!
 # The source up to alpha-equivalence inside the tree's corrected semantics modulo the bag laws
@@ -21,6 +23,9 @@ every communication matched there is such a step. The closing admission matters:
 What is not shown: the converse, that every step of the corrected semantics from such a process is a step of the
 source up to alpha-equivalence. Its COMM asks a principal unifier, not a ground one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,7 +69,7 @@ theorem eq_pZero_of_closeIn {env : List (List String)} {p : Pattern} (zero : clo
       simp only [pZero, Pattern.apply.injEq] at zero
       obtain ⟨rfl, empty⟩ := zero
       have notFor : ¬ ("MZero" : String) = "MFor" := by decide
-      simp only [notFor, if_false, List.map_eq_nil_iff] at empty
+      simp only [notFor, ite_false, List.map_eq_nil_iff] at empty
       subst empty
       rfl
   | fvar x => cases found : lookupBound env x <;> simp [closeIn, found, boundCode, pZero] at zero
@@ -80,7 +85,7 @@ theorem parts_closeIn_of_not_par (env : List (List String)) {p : Pattern} (notPa
   by_cases zero : p = pZero
   · subst zero
     simp [closeIn_pZero]
-  · rw [if_neg zero, if_neg fun same => zero (eq_pZero_of_closeIn same)]
+  · rw [ite_eq_right zero, ite_eq_right fun same => zero (eq_pZero_of_closeIn same)]
     simp
 
 /-- **Closing commutes with taking binary parallel parts.** -/

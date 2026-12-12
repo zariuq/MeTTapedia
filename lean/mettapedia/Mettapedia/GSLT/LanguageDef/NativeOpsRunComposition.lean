@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetEval
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetEval
 
 /-!
 # Ordered composition of native expression fragments
@@ -9,6 +11,8 @@ Finite target executions then split and compose at an operand boundary,
 retaining early returns and the exact state without executing a suffix after
 an early return. These laws concern the existing native target relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

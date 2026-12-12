@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
-import Mettapedia.GSLT.Parsing.ParserProfileWire
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+public import Mettapedia.GSLT.Parsing.ParserProfileWire
 
 /-!
 # Authored pattern-text grammar
@@ -12,6 +14,9 @@ The structural compiler laws retain every terminal/nonterminal occurrence and
 apply in both directions after lexical admission. Scalar-class interpretation,
 the packed forest and the selected-source projection remain distinct seams.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

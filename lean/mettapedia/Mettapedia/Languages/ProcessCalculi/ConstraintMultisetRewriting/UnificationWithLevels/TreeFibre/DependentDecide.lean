@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.DependentNarrowing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughPhases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.DependentNarrowing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughPhases
 
 /-!
 # One equation with a dependent code, decided as data
@@ -22,6 +24,9 @@ The checks are complete: the code check decides dependent codes (`depCodeB_iff`)
 equation with a dependent code (`readFlexDep_complete`), and the decision returns an outcome on the whole class of
 `dep_settles` whose heads the choice of heads types (`depDecide_complete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

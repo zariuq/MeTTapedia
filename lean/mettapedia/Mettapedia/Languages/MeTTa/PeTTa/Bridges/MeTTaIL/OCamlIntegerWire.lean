@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16Wire
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16Wire
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
 
 /-! The integer service's sign and magnitude use exactly the existing
 compact OCaml IR representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

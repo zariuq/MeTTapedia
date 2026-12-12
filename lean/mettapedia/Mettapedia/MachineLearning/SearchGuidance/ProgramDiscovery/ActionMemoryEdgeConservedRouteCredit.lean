@@ -1,5 +1,35 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCredit
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AddressableEvidenceMemory
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCredit
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AddressableEvidenceMemory
+
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCredit
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AddressableEvidenceMemory
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Query-addressed conserved route credit
@@ -326,3 +356,5 @@ theorem root_projection_collision_instantiates_accessibility_boundary :
 #print axioms root_projection_collision_instantiates_accessibility_boundary
 
 end Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
+
+end

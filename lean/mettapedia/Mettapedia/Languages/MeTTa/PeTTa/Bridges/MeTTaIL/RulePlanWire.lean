@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! Rule-plan data shared by emitters and execution proofs. The original
 constructor vocabulary, declaration positions and binding origins are retained.
 Encoding a plan does not require importing its runtime realization proofs. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

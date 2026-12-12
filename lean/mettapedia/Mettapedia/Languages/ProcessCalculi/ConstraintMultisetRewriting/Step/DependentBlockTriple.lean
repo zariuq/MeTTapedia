@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
 
 /-!
 # Three independent blocks of dependent helpers
@@ -9,6 +11,8 @@ successive telescope pullbacks, and maps into it are determined by their
 three block projections. This characterizes the actual substitution maps,
 not only the lengths or permutations of declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

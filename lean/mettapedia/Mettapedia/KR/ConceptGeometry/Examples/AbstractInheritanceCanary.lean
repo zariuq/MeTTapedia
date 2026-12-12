@@ -1,7 +1,9 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritancePLNBridge
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritanceOverlap
-import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
-import Mettapedia.KR.ConceptOntology.Examples
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritancePLNBridge
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritanceOverlap
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
+public import Mettapedia.KR.ConceptOntology.Examples
 
 /-!
 # Abstract Inheritance Paired Canaries
@@ -13,6 +15,8 @@ inheritance architecture:
 - the abstract interpretation induced from that view
 - the finite NARS frame rebuilt from the same abstract interpretation
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.Examples.AbstractInheritanceCanary
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.StructuralValueMachine
+module
+
+public import Mettapedia.GSLT.Control.StructuralValueMachine
 
 /-! # Evaluation after reindexing the fields of constructors
 
@@ -8,6 +10,9 @@ Root contractions are the guest-specific obligation. The value judgment,
 sibling evaluation, and the frame machine's finite returning runs then
 transport through arbitrary nesting.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues.Layout
 variable {V : TermView} {E F : Type}

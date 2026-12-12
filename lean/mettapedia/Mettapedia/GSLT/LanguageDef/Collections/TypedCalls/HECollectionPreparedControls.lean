@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionPreparedSum
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionProbeControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionPreparedSum
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionProbeControls
 
 /-!
 # Checked private sums, late refusal, and interruption controls
@@ -8,6 +10,8 @@ The accepted path is realized by actual HE source execution. A late signed
 overflow refuses without wrapping, an interrupt is not a source failure, and
 an effectful callback cannot borrow the pure-prefix restart theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

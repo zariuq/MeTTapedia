@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphFormulaRealization
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphFormulaRealization
 
 /-!
 # Small bounded formula realizers and graph separation
@@ -13,6 +15,8 @@ receipts, rather than selecting witnesses from propositions.
 Separation uses the small dependent sum of a child receipt and its bounded
 formula realizer. Thus the separated graph has the original graph bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
 
 /-!
 # Principal definition elimination at typed beta-eta frames
@@ -8,6 +10,8 @@ eta frame. Every solution factors through the substitution on all annotated
 terms, including types depending on that variable. The factorization uses
 typed substitution equality and functionality, not raw equality of solutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

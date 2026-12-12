@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Corpus.HOLRStreamImports
+module
+
+public import Mettapedia.GSLT.Corpus.HOLRStreamImports
+public meta import Mettapedia.GSLT.Corpus.HOLRStreamImports
 
 /-! # The nominal input instance of the HOL reader -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000

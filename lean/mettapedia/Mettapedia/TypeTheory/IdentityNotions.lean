@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ObserverRefinement
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.GSLT.Logic.ObserverRefinement
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Identity notions and the maps licensed between them
@@ -23,6 +25,8 @@ lineage relates, while their identity is not derivable; and a family descends
 through an observer exactly when it is invariant under that observer's
 behavioural equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

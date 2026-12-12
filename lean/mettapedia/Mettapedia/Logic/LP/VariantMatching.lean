@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.Matching
-import Mettapedia.Logic.LP.StructuralTestRenaming
+module
+
+public import Mettapedia.Logic.LP.Matching
+public import Mettapedia.Logic.LP.StructuralTestRenaming
 
 /-!
 # Executable global variant witnesses
@@ -9,6 +11,8 @@ checker requires the collected relation to be functional in both directions.
 The resulting finite map is applied simultaneously, so swaps are valid and do
 not become cyclic logical substitutions. One map covers the whole batch.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.VariantMatching
 

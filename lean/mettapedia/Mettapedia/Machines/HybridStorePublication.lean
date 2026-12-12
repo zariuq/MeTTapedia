@@ -1,5 +1,7 @@
-import Mettapedia.Machines.HybridShapeStore
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.HybridShapeStore
+public import Mathlib.Tactic
 
 /-!
 # Atomic removal across compact facts and ordinary copies
@@ -14,6 +16,8 @@ The interpretation is a bag observation and retains multiplicity. It does not
 establish native row order, occurrence-pointer lifetime or thread safety.
 Atomic refusal belongs to this primitive; it does not roll back earlier calls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StreamingInput
+module
+
+public import Mettapedia.Computability.StreamingInput
 
 /-!
 # Sequential composition of one-way input machines
@@ -7,6 +9,8 @@ The first machine returns a value and its unread input. That value selects the
 second machine and its initial state; the unread input is passed on unchanged.
 The final result retains both returned values.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.StreamingComposition
 

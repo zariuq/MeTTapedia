@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # A sorted value/computation language with let and pair case
@@ -8,6 +10,8 @@ continuation; pair case binds two values in its ordered continuation. The
 authored congruence premises select exactly computation positions. Values
 have no reduction rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

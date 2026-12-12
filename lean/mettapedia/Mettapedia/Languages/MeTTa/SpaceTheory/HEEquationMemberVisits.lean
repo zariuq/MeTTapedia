@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationVisitCoverage
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationVisitCoverage
 
 /-! # Compose member-local lookup receipts in the captured visibility order
 A rank is local to the space instance and entry view which issued it.
 Member keys below are supplied by the actual lookup. This is not a new
 module-resolution algorithm. End of one member is not end of the lookup,
 and a visitor cut cannot be followed by events from a later member. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.EquationMemberVisits
 open EquationVisits

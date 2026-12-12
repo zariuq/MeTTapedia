@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledGround
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledGround
 
 /-!
 # The interpreter: equations as data, one fixed family of schemas
@@ -32,6 +34,9 @@ On calls with variables the compiled account answers by two-way unification in o
 administrative firings (`ProgramCompiledObstruction`), and its answers agree with the compiled ones
 only up to the names of those variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,9 +145,9 @@ theorem ansS_inj {a a' : Sx} : ansS a = ansS a' ↔ a = a' := by
 
 section Rules
 
-private def v (i : ℕ) : Pat := .var i
-private def pk (a l : Pat) : Pat := ptup 90 [a, l]
-private def pn : Pat := ptup 91 []
+def v (i : ℕ) : Pat := .var i
+def pk (a l : Pat) : Pat := ptup 90 [a, l]
+def pn : Pat := ptup 91 []
 
 def rEvTry : ProgramEquations.Equation := ⟨ptup 101 [pk (v 0) (v 1), v 2], ptup 102 [v 0, v 2]⟩
 def rEvSkip : ProgramEquations.Equation := ⟨ptup 101 [pk (v 0) (v 1), v 2], ptup 101 [v 1, v 2]⟩

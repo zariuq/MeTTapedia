@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationIdem
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationIdem
 
 /-!
 # Canonical blocks side by side
@@ -10,6 +12,9 @@ under an order of its restrictions (`normal_par_reading`). Hence the canonical f
 block only through its canonical form (`normal_par_normal_left`, `normal_par_normal_right`), and blocks side by side
 commute (`normal_par_comm`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

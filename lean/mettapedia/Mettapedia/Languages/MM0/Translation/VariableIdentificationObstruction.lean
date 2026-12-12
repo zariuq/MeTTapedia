@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.SubstitutionStability
-import Mettapedia.Computability.ComputationalTrinityBaseChange
+module
+
+public import Mettapedia.Languages.MM0.Kernel.SubstitutionStability
+public import Mettapedia.Computability.ComputationalTrinityBaseChange
 
 /-!
 # Targets closed under every renaming cannot reflect MM0 derivability
@@ -40,6 +42,8 @@ An adequate target for MM0 with bound formals must therefore restrict its
 closure to admissible renamings, for instance through an explicit apartness
 judgment for bound variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

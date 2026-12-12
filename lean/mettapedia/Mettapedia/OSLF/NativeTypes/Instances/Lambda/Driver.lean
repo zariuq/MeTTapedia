@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Description
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Generated
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Scheduled
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Generated
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Scheduled
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

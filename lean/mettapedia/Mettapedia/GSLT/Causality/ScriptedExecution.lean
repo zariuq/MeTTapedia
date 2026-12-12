@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.Hierarchy
-import Mettapedia.GSLT.Dynamics.ScriptedBackup
-import Mettapedia.GSLT.Contexts.TermsAlone
+module
+
+public import Mettapedia.GSLT.Causality.Hierarchy
+public import Mettapedia.GSLT.Dynamics.ScriptedBackup
+public import Mettapedia.GSLT.Contexts.TermsAlone
 
 /-!
 # Recorded execution under input and component contexts
@@ -25,6 +27,8 @@ static equations: it identifies distinct player configurations.
 These are abstract machines and declared component interventions. No physical
 realization or consciousness assignment is inferred from these results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

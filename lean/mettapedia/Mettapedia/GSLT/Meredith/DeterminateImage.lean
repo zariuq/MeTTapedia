@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.GSLT.Meredith.RhoExample
+module
+
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.GSLT.Meredith.RhoExample
 
 /-!
 # Determinate images: the Milner corollary for MM → rho
@@ -45,6 +47,8 @@ fullness: extra target *terms* are harmless; extra target *steps from image
 points* are what `reflects_step` forbids, because they are where scheduling
 could change an answer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith
 

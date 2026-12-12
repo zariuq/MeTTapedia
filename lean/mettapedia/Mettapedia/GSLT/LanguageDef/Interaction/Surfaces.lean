@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
-import Mettapedia.GSLT.LanguageDef.Interaction.MigrationInstances
-import Mettapedia.GSLT.LanguageDef.EquationInvariant
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
+public import Mettapedia.GSLT.LanguageDef.Interaction.MigrationInstances
+public import Mettapedia.GSLT.LanguageDef.EquationInvariant
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
 
 /-!
 # How lambda and rho carry their surfaces
@@ -16,6 +18,9 @@ bag's own laws exchange its components: two processes that are not equal can
 be listed in either order.  Position at the contact is not data, so the cut
 must say what has to match, and it does: the same name on both sides.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

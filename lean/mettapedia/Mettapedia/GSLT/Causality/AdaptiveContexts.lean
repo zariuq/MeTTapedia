@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.Hierarchy
+module
+
+public import Mettapedia.GSLT.Causality.Hierarchy
 
 /-!
 # Meta-level contexts against first-class contexts: adaptive interventions
@@ -35,6 +37,8 @@ treatments are the policy's choices (`adaptive_reencoded`).  What a
 first-class context adds is the computation of the regime from the run's own
 data on a given model, without rewriting the model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

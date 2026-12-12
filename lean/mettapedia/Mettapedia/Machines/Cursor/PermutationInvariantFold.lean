@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.Fold
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.Machines.Cursor.Fold
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Exactly when a finite fold forgets traversal order
@@ -16,6 +18,8 @@ The controls separate the universal theorem from two weaker contracts:
 invariance from one reachable initial state, and invariance of an observation
 that forgets part of the accumulator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopRound
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopDrop
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopStore
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilAuthoredProgram
-import Mettapedia.Machines.CTLUntilFiniteSupport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopRound
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopDrop
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopStore
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilAuthoredProgram
+public import Mettapedia.Machines.CTLUntilFiniteSupport
 
 /-! Source receipts at one authored EU iteration boundary. The caller's
 predicate-return delimiter is retained until the enclosing call returns. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

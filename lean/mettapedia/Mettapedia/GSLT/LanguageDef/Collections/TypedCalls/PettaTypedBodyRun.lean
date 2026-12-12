@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopeMachine
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnEntry
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopeMachine
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnEntry
 
 /-!
 # Source-checked typed body regions preserve complete answer prefixes
@@ -13,6 +15,9 @@ This body-region theorem permits typed calls in arbitrary prefix computations.
 The enclosing typed root frame, constructor formal recipes and native metadata
 representation remain separate connections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

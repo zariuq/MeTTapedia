@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
 
 /-!
 # Constructed small-source behavioral recipients in every parameter slice
@@ -15,6 +17,9 @@ with authored uniform branch enumerations, has an actual unique map into
 this recipient over B. No uniform enumeration is selected from mere
 cover existence, and finality for the full covered class is not asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

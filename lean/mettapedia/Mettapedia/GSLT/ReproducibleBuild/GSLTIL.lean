@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RelationPresentationRoutes
-import Mettapedia.GSLT.ReproducibleBuild.Composition
-import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceExactImage
+module
+
+public import Mettapedia.GSLT.LanguageDef.RelationPresentationRoutes
+public import Mettapedia.GSLT.ReproducibleBuild.Composition
+public import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceExactImage
 
 /-!
 # Relational GSLT-IL builds and their exact functional boundary
@@ -22,6 +24,9 @@ No loose route is functionalized by this bridge.  A `Representation` or typed
 route licence remains the only authority for exposing a compiled function.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

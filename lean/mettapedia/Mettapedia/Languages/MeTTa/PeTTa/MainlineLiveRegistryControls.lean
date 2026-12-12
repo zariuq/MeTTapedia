@@ -1,10 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraphControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraphControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraphControls
 
 /-!
 Separating examples of the live Prolog registry, including effects before
 the first registered length and unbounded or faulting metadata.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

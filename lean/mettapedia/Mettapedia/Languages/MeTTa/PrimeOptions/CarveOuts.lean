@@ -1,13 +1,26 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
-import Mettapedia.SetTheory.CarveOuts.Distinctions
-import Mettapedia.SetTheory.CarveOuts.HOTGCoverage
-import Mettapedia.SetTheory.CarveOuts.GraphValues
-import Mettapedia.SetTheory.CarveOuts.WellFoundedReadout
-import Mettapedia.SetTheory.Profiles
-import Mettapedia.SetTheory.AntiFoundation.Distinctions
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+import all Mettapedia.GSLT.Distinction.OptionGraph
+public import Mettapedia.SetTheory.CarveOuts.Distinctions
+import all Mettapedia.SetTheory.CarveOuts.Distinctions
+public import Mettapedia.SetTheory.CarveOuts.HOTGCoverage
+import all Mettapedia.SetTheory.CarveOuts.HOTGCoverage
+public import Mettapedia.SetTheory.CarveOuts.GraphValues
+import all Mettapedia.SetTheory.CarveOuts.GraphValues
+public import Mettapedia.SetTheory.CarveOuts.WellFoundedReadout
+import all Mettapedia.SetTheory.CarveOuts.WellFoundedReadout
+public import Mettapedia.SetTheory.Profiles
+import all Mettapedia.SetTheory.Profiles
+public import Mettapedia.SetTheory.AntiFoundation.Distinctions
+import all Mettapedia.SetTheory.AntiFoundation.Distinctions
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+@[expose] public section
 
 /-!
 # The set carve-outs, placed in the option graph
@@ -711,3 +724,5 @@ theorem totalReadoutMembershipClaim_refused :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PrimeOptions.CarveOuts
+
+end

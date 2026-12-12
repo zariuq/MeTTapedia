@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
 
 /-!
 # Composable GSLT stages of compressed-verifier activation
@@ -25,6 +27,9 @@ recognize a fixture identity, and it does not claim that the later compact
 byte scanner or assertion machine is already connected by a general
 realization.  Those are subsequent arrows in the same category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

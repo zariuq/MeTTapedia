@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentClosed
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentClosed
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
 
 /-!
 # The closed-point trap over the candidate's universe tower
@@ -14,6 +16,9 @@ At the frame `x : ⊥` with no knowledge, a helper `y : ⊥` valued `x` is admit
 store is symbolically solvable, and is not closed-admitted, because the frame has no closed point
 (`trap`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

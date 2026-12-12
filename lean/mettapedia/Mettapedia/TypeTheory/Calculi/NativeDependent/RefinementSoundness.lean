@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementComputationSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAssumptionSubstitutionSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundnessAssumptions
-import Mettapedia.TypeTheory.NativeLocalPiEta
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementComputationSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAssumptionSubstitutionSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundnessAssumptions
+public import Mettapedia.TypeTheory.NativeLocalPiEta
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundness
 
 /-!
 # Soundness of all generated external dependent judgments
@@ -19,6 +21,9 @@ No global model soundness, syntactic classifying property or internal
 universe operation is assumed. The theorem concerns this presheaf model class; arbitrary logical CwF
 models and the classifying property remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

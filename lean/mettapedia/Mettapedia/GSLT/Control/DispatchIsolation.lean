@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.Dispatch
-import Mettapedia.GSLT.Control.EffectIsolation
+module
+
+public import Mettapedia.GSLT.Control.Dispatch
+public import Mettapedia.GSLT.Control.EffectIsolation
 
 /-! # Authored dispatch, effect isolation and a successful publication
 
@@ -9,6 +11,9 @@ arm order, pending label, result and final store agree for speculative and
 immediate resolution. The decided results are exactly the results derived
 by the positive dispatch lowering.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.DispatchIsolation
 open GuardedResolution (Isolation Outcome resolve)

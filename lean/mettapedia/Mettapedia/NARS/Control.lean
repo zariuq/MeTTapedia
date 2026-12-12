@@ -1,4 +1,6 @@
-import Mettapedia.NARS.Control.ONA
+module
+
+public import Mettapedia.NARS.Control.ONA
 
 /-!
 # NARS control

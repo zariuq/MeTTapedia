@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
-import Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
+public import Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire
 
 /-!
 # Root-relative completeness check for an RFC 8259 native forest
@@ -18,6 +20,8 @@ decoded native forest.  Passing supplies the `RootParserComplete`
 backward-lift obligation without requiring irrelevant local saturation.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Tools.CheckRFC8259NativeForestExact
 
 open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
@@ -30,23 +34,25 @@ abbrev IdentitySnapshot :=
 abbrev ForestSnapshot :=
   Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire.Snapshot
 
-private def usage : String :=
+protected def usage : String :=
   "usage: CheckRFC8259NativeForestExact backend identities.pni1 forest.cnf1"
 
-private def canonicalIdentitySnapshot? (bytes : List UInt8) :
+protected def canonicalIdentitySnapshot? (bytes : List UInt8) :
     Option IdentitySnapshot := do
   let snapshot <-
     Mettapedia.GSLT.Parsing.ClassAwareNativeForestIdentityWire.decodeSnapshot?
       bytes
   if Mettapedia.GSLT.Parsing.ClassAwareNativeForestIdentityWire.encodeSnapshot
       snapshot = bytes then some snapshot else none
+open Mettapedia.GSLT.Tools.CheckRFC8259NativeForestExact (canonicalIdentitySnapshot?)
 
-private def canonicalForestSnapshot? (bytes : List UInt8) :
+protected def canonicalForestSnapshot? (bytes : List UInt8) :
     Option ForestSnapshot := do
   let snapshot <-
     Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire.decodeSnapshot? bytes
   if Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire.encodeSnapshot
       snapshot = bytes then some snapshot else none
+open Mettapedia.GSLT.Tools.CheckRFC8259NativeForestExact (canonicalForestSnapshot?)
 
 def run (args : List String) : IO UInt32 := do
   match args with
@@ -106,7 +112,7 @@ def run (args : List String) : IO UInt32 := do
                             "native identities and choices are not internally exact"
                     pure 1
   | _ =>
-      IO.eprintln usage
+      IO.eprintln CheckRFC8259NativeForestExact.usage
       pure 1
 
 end Mettapedia.GSLT.Tools.CheckRFC8259NativeForestExact

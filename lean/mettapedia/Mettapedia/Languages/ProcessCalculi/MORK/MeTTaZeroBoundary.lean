@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.MeTTaZeroWorkClosure
-import Mettapedia.Languages.MeTTa.MeTTaZeroAnswerAlgebra
-import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
-import Mettapedia.Languages.ProcessCalculi.MORK.CapabilityProfile
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZeroWorkClosure
+public import Mettapedia.Languages.MeTTa.MeTTaZeroAnswerAlgebra
+public import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+public import Mettapedia.Languages.ProcessCalculi.MORK.CapabilityProfile
 
 /-!
 # The generated-work boundary between MM2 and bare MeTTa Zero
@@ -17,6 +19,9 @@ closure, not Turing computability: a global translation may add explicit
 runner configurations, while a direct structural embedding into bare Zero
 cannot.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

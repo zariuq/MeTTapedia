@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedPathControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceIdentityTypeInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedPathControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceIdentityTypeInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCoherence
+import all Init.Prelude
 
 /-!
 # One checked J source has the same value in replay and native interpretation
@@ -14,6 +17,9 @@ interpretation, whose J-iota theorem computes a nontrivial type code.
 The theorem is for this declared fixed-universe J instance and its formed
 context. It does not assert general certificate coherence or a C refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -234,10 +240,10 @@ theorem context_formed :
 def checkedContext : NativeCheckedSubstitution.Context :=
   ⟨4, Intrinsic.contextAXPD, contextCode, context_formed⟩
 
-private def jSteps : List (NativeRelatorConversionChecking.StepCode 4) :=
+def jSteps : List (NativeRelatorConversionChecking.StepCode 4) :=
   [.root NativeRelatorRootConversionCode.Examples.identityCode]
 
-private def returned : Option (Tower.Tm 4 × NativeJudgmentReplay.Code 4) :=
+def returned : Option (Tower.Tm 4 × NativeJudgmentReplay.Code 4) :=
   NativeCheckedPathExecution.runCodes checkedContext Intrinsic.identityIotaLeft
     Intrinsic.identityIotaResultType sourceCode jSteps
 

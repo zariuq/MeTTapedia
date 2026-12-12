@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSites
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSites
 
 /-! # Every selected unary field has an installed physical site
 
@@ -7,6 +9,9 @@ The completeness condition requires the actual argument vector to have
 the declared arity and each selected binder argument to have its wrapper.
 Every term in the seven lambda semantics meets this condition.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Sites
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -50,7 +55,10 @@ theorem site_of_lookup {p : Program} {head ps args field x} (decl : parameters p
     ∃ s : Site p, s.parent = .apply head args ∧ s.key = field ∧ s.child = x.child ∧ s.put = x.put := by
   obtain ⟨ordinal,g,found,rfl,rfl⟩ := registered decl
   cases slot : namedSlot g.params field with
-  | none => simp only [Program.interface,place,decl,bind,Except.toOption,Option.bind,slot,Option.map_none] at lookup; contradiction
+  | none =>
+    simp only [Program.interface,Program.strategies,Strategies.interface,place,decl,bind,Except.toOption,Option.bind,slot,
+      Option.map_none] at lookup
+    contradiction
   | some i =>
     have name := slot_name slot
     obtain ⟨wrap,child,fits,selected⟩ := typed.operands i
@@ -72,9 +80,10 @@ private theorem plain_conforms {ps args} (arity : args.length = ps.length)
 
 theorem empty_locate (p : Program) (h f : String) : p.interface.locate (.apply h []) f = none := by
   cases decl : parameters p.presentation h with
-  | error => simp [Program.interface,place,decl,bind,Except.toOption,Option.bind]
+  | error => simp [Program.interface,Program.strategies,Strategies.interface,place,decl,bind,Except.toOption,Option.bind]
   | ok ps =>
-    cases slot : namedSlot ps f <;> simp [Program.interface,place,decl,slot,bind,Except.toOption,Option.bind]
+    cases slot : namedSlot ps f <;>
+      simp [Program.interface,Program.strategies,Strategies.interface,place,decl,slot,bind,Except.toOption,Option.bind]
 
 /-- Every named port actually exposed on a lambda input, including a port
 used only to test a sibling, belongs to its compiled constructor row. -/

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
 
 /-! The exact protected scope survives a change of presentation across
 active and suspended HE work. A later name allocation therefore protects
 the same names on both sides, including names in saved answers. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

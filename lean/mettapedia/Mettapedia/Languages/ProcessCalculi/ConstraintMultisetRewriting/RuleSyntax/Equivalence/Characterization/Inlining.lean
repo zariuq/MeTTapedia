@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Instances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Instances
 
 /-!
 # The congruence counts the unknowns a firing opens
@@ -15,6 +17,8 @@ At the one-frame first-order instance.
 * `touch_result_not_static`: the result of every admitted firing of "take `x`, make `x`" is not
   statically equivalent to the state it fired at.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +38,7 @@ def bindMake : Rule Tm := ⟨PUnit.unit, ⟨[], [], [(x, c 5)], [], [x]⟩, []�
 
 /-- The firing of `bindMake` at the empty store that opens `x` as the unknown `1`. -/
 def bindFiring : Firing ℕ E ({bindMake} : Program Tm) empty.frame :=
-  ⟨bindMake, Set.mem_singleton _, PUnit.unit, fun v => .var (1 + v), ⟨[], [], [0]⟩, []⟩
+  ⟨bindMake, Program.singletonOccurrence _, PUnit.unit, fun v => .var (1 + v), ⟨[], [], [0]⟩, []⟩
 
 theorem bindFiring_admitted : bindFiring.Admits X empty := by
   refine (admits_iff bindFiring).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl,
@@ -70,7 +74,7 @@ theorem inline_separates : ¬ Cong ⟨{bindMake}, empty⟩ ⟨{spawn}, empty⟩ 
   obtain ⟨g, -, static⟩ := answers_of_congruent (bounded_singleton _) (bounded_singleton _) related
     bindFiring bindFiring_admitted
   obtain ⟨rule, member, ext, ι, selection, seen⟩ := g
-  have isSpawn : rule = spawn := member
+  have isSpawn : rule = spawn := member.2.symm
   subst isSpawn
   have rightKnowledge : (Firing.result X empty
       (⟨spawn, member, ext, ι, selection, seen⟩ : Firing ℕ E ({spawn} : Program Tm)
@@ -143,7 +147,7 @@ theorem touch_result_not_static {s : State Tm ℕ} (f : Firing ℕ E ({touch} : 
   intro static
   have solvable : X.Solvable (a := PUnit.unit) s.knowledge := solvable_of_admits admitted
   obtain ⟨rule, member, ext, ι, ⟨taken, read, made⟩, seen⟩ := f
-  have isTouch : rule = touch := member
+  have isTouch : rule = touch := member.2.symm
   subst isTouch
   obtain ⟨fresh, -, -, takeLength, -, -, -⟩ := admitted.1
   obtain ⟨o, rfl⟩ := List.length_eq_one_iff.mp takeLength.symm

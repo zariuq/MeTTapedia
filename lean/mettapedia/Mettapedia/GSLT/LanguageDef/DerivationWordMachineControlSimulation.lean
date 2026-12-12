@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineInferSimulation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineInferSimulation
 
 /-!
 # Exact control-instruction simulation for the derivation-word machine
@@ -6,6 +8,9 @@ import Mettapedia.GSLT.LanguageDef.DerivationWordMachineInferSimulation
 This module proves the authored one-record operational squares for instructions
 whose meaning is structural rather than supplied by a calculus service.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1809,20 +1814,8 @@ theorem drop_fault_semantic_square_encoded_root
       serviceState := serviceState
     }
     let failure := Fault.dropRejected id
-    let source := run
-      (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
-      nodesPatternValue (indexPattern nextId) rootPatternValue
-      serviceStatePattern
-    let target := halted
-      (DerivationCheckMachineLanguageDef.outcomeFault (faultPattern failure))
-      nodesPatternValue
-    EncodesConfig host (record :: remainingRecords) (.running before) source ∧
-      step? host.services (.running before) =
-        some (.halted (.fault failure)) ∧
-      rewriteAt (engineBasePremises (relationEnv host)) language 1 source =
-        [target] ∧
-      EncodesConfig host remainingRecords (.halted (.fault failure))
-        target := by
+    RecordFaultSquare host record remainingRecords before nodesPatternValue
+      rootPatternValue serviceStatePattern failure nodesPatternValue := by
   dsimp only
   have recordDecoded := decode_drop_words_exact host record id recordInstructionDecoded
   have nodesDecoded :=
@@ -1835,21 +1828,15 @@ theorem drop_fault_semantic_square_encoded_root
       DerivationCheckMachineLanguageDef.decisionFault,
       DerivationCheckMachineLanguageDef.a,
       DerivationWordMachineRelationEnv.a]
-  constructor
-  · exact drop_source_encodes_running host rootState rootPatternValue record
-      remainingRecords remainingInstructions oldNodes nextId id serviceState
-      serviceStatePattern nodesPatternValue recordInstructionDecoded
-      remainingDecoded rootEncoded serviceStateEncoded nodesEncoded
-  constructor
+  refine (recordFaultSquare_iff (nextId := nextId) recordInstructionDecoded
+    remainingDecoded rootEncoded
+    serviceStateEncoded nodesEncoded nodesEncoded).2 ⟨?_, ?_⟩
   · simp [step?, advance, replaceInstructions, haltFault, dropMissing]
-  constructor
   · exact drop_fault_rewriteAt_exact_encoded_root host rootState
       rootPatternValue record remainingRecords nodesPatternValue
       (indexPattern nextId) serviceStatePattern (indexPattern id)
       (faultPattern (.dropRejected id)) oldNodes id rootEncoded recordDecoded
       nodesDecoded (decodeIndex_indexPattern id) dropFaulted
-  · exact fault_target_encodes_halted host remainingRecords oldNodes
-      (.dropRejected id) nodesPatternValue nodesEncoded
 
 #print axioms drop_fault_semantic_square_encoded_root
 

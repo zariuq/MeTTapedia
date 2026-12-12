@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.FlatTermViewCompilation
-import Mettapedia.GSLT.LanguageDef.FiniteGroundFactIndexCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FlatTermViewCompilation
+public import Mettapedia.GSLT.LanguageDef.FiniteGroundFactIndexCompilation
 
 /-!
 # Flat term views composed with exact existence indexes
@@ -14,6 +16,8 @@ which implements `RootProjection.Algebra`.  Conversely, the evaluator-side
 projection proof is unchanged if a hash table, trie, relation, or another
 physical membership index replaces the finite-list model used here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

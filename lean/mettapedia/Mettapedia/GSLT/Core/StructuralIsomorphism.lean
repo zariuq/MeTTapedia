@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.Composition
-import Mathlib.Logic.Equiv.List
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Logic.Equiv.Sum
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.Composition
+public import Mathlib.Logic.Equiv.List
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Logic.Equiv.Sum
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 
@@ -402,7 +406,7 @@ def disjointSumAssociator (first second third : GSLT) :
       exact mappedBack
     · exact disjointSumAssoc_step_forward first second third
 
-private def disjointSumLeftUnitorEquiv (system : GSLT) :
+protected def disjointSumLeftUnitorEquiv (system : GSLT) :
     (disjointSum disjointSumUnit system).Term ≃ system.Term where
   toFun
     | .inl impossible => Empty.elim impossible
@@ -415,12 +419,14 @@ private def disjointSumLeftUnitorEquiv (system : GSLT) :
     · rfl
   right_inv := fun _ => rfl
 
+open Mettapedia.GSLT.GSLT.StructuralIsomorphism (disjointSumLeftUnitorEquiv)
+
 @[simp] private theorem disjointSumLeftUnitorEquiv_inr
     (system : GSLT) (term : system.Term) :
     disjointSumLeftUnitorEquiv system (Sum.inr term) = term :=
   rfl
 
-private def disjointSumRightUnitorEquiv (system : GSLT) :
+protected def disjointSumRightUnitorEquiv (system : GSLT) :
     (disjointSum system disjointSumUnit).Term ≃ system.Term where
   toFun
     | .inl term => term
@@ -432,6 +438,8 @@ private def disjointSumRightUnitorEquiv (system : GSLT) :
     · rfl
     · exact Empty.elim impossible
   right_inv := fun _ => rfl
+
+open Mettapedia.GSLT.GSLT.StructuralIsomorphism (disjointSumRightUnitorEquiv)
 
 @[simp] private theorem disjointSumRightUnitorEquiv_inl
     (system : GSLT) (term : system.Term) :

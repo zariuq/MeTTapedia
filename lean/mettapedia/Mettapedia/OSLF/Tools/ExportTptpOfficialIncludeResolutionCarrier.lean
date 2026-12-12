@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionCarrier
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionCarrier
+
+@[expose] public section
 
 /-!
 # Export the official TPTP include-resolution environment carrier
@@ -34,3 +38,5 @@ end Mettapedia.OSLF.Tools.ExportTptpOfficialIncludeResolutionCarrier
 def main (arguments : List String) : IO UInt32 :=
   Mettapedia.OSLF.Tools.ExportTptpOfficialIncludeResolutionCarrier.runCli
     arguments
+
+end

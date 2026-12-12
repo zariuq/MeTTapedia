@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.StructuralImages
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.CertifiedProjection
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.StructuralImages
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.CertifiedProjection
 
 /-!
 # The generated constructor-classifier signature in the original presheaves
@@ -8,6 +10,9 @@ Constructor classifiers are actual images of natural authored operations.
 The shared dependent evaluator receives independent code and membership
 families, actual parameter telescopes and constructed formation sections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

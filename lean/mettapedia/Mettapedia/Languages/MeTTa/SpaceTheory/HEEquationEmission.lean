@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEStampedEquationOrigins
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEStampedEquationOrigins
 
 /-! # Capture the source occurrence at the actual matching candidate
 The reference computes a complete HE word and resolves every ordinal
@@ -6,6 +8,9 @@ against its entry list. The one-pass traversal pairs each emitted instance
 with the occurrence under inspection. It does not guess an occurrence
 from the number of successes so far. The statement includes incomplete
 search, not only agreement of completed answer bags. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEmission
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

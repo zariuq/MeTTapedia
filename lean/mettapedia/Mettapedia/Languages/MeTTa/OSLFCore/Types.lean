@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
 
 /-!
 # MeTTaCore Type System
@@ -20,6 +22,8 @@ and function types.
 * [Hyperon Experimental Spec](https://trueagi-io.github.io/hyperon-experimental/metta/)
 * Meta-MeTTa paper: type-driven evaluation
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 

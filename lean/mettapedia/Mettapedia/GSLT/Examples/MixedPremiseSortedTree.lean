@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.Examples.MixedPremiseExactChild
-import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
-import Mettapedia.OSLF.Syntax.SortIndexedScopedTreeLifting
-import Mettapedia.OSLF.Syntax.ScopedOperationalFreeModel
-import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
-import Mettapedia.OSLF.Syntax.ScopedOperationalHistory
-import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
-import Mettapedia.OSLF.Syntax.ResultSortedScopedHistory
+module
+
+public import Mettapedia.GSLT.Examples.MixedPremiseExactChild
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedTreeLifting
+public import Mettapedia.OSLF.Syntax.ScopedOperationalFreeModel
+public import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
+public import Mettapedia.OSLF.Syntax.ScopedOperationalHistory
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedHistory
 
 /-!
 # Complete sorted trees for the mixed authored firing
@@ -18,6 +20,8 @@ complete result-sorted trees whose child is an actual selected beta firing.
 Both the beta subtree and the complete root tree preserve their exact
 selected runtime histories under the two categorical erasures.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,8 +45,6 @@ open Mettapedia.OSLF.Binding.ScopedOperationalHistory
 open Mettapedia.OSLF.Binding.ResultSortedMixedPremises
 open Mettapedia.OSLF.Binding.ScopedRuleConstructorFrame
 open Mettapedia.TypeTheory
-
-private def term : TypeExpr := .base "Term"
 
 private theorem beta_source_typed :
     HasType recursiveLanguage FreeTypeContext.empty [term, term]

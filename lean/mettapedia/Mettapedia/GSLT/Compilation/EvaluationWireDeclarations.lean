@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireHosting
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationSites
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireHosting
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationSites
+import all Mettapedia.GSLT.Compilation.EvaluationWirePaths
+import all Mettapedia.GSLT.Compilation.EvaluationWireReader
 
 /-! # Issuing an evaluator contraction from a stored equation in wire syntax
 
@@ -7,6 +11,9 @@ An ordinary stored rule has a native metavariable in each schema slot.
 An object that contains a free variable instead carries an explicit fv
 tag. The declaration directory is separate from the data occurrences.
 Every issued receipt is derived from both live reads. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL
@@ -20,10 +27,13 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 open Publication (Store)
 open EvaluationMetagraphValues (tag name tree)
 open EvaluationStoredEquation (Snapshot Receipt Use stored issue)
-open private form cell sym text from Mettapedia.GSLT.Compilation.EvaluationWirePaths
-open private readText from Mettapedia.GSLT.Compilation.EvaluationWireReader
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (text)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (sym)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (cell)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (form)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (readText)
 
-private def variableLeaf (x : String) : Tree := .leaf (true :: true :: tag x)
+def variableLeaf (x : String) : Tree := .leaf (true :: true :: tag x)
 
 mutual
   def schema : Pattern → Tree

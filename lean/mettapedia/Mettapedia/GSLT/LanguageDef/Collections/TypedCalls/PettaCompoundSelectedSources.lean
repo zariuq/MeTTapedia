@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedWork
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRaw
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedWork
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRaw
 
 /-!
 # Real source choice frontiers retain the selected compound return
@@ -9,6 +11,9 @@ With an owned typed prefix, record extension protects its saved caller;
 without one, the source's compound-return laws apply. Scalar query fusion
 uses the actual primitive answers rather than a blanket tail-only premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

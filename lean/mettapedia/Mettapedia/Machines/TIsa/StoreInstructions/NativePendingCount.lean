@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRead
-import Mettapedia.Machines.TIsa.X86PlacedArithmetic
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRead
+public import Mettapedia.Machines.TIsa.X86PlacedArithmetic
 
 /-!
 # Counting a pending equation chain without copying it
@@ -8,6 +10,9 @@ Only the older-link field is needed to reserve the destination
 suffix. This pass leaves the original cursor and pending binding
 in their registers and does not load either term of an equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

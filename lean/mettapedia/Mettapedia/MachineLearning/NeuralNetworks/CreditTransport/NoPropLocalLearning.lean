@@ -1,7 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Data.Fintype.Order
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Data.Fintype.Order
+public import Mathlib.Tactic
 
 /-!
 # NoProp local-learning structure
@@ -39,6 +41,8 @@ or a physical parallel-memory bound.
 Source artifact SHA-256:
 `993ff39c417d89588913e7fc71c82ff8b7893b8ebecb881778a93784bd5c0a2c`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

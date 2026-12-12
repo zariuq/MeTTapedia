@@ -1,6 +1,8 @@
-import Mettapedia.Languages.TuringMachine.OneSort
-import Mettapedia.Languages.TuringMachine.Steps
-import Mettapedia.GSLT.LanguageDef.Contexts.Structural
+module
+
+public import Mettapedia.Languages.TuringMachine.OneSort
+public import Mettapedia.Languages.TuringMachine.Steps
+public import Mettapedia.GSLT.LanguageDef.Contexts.Structural
 
 /-!
 # Presentation versus encoding, for a Turing machine
@@ -21,6 +23,9 @@ sites of the host: a fact about them is a fact about the one-sort theory,
 and the machine itself still has no site at which two things of one sort
 meet.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

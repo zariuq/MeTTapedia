@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.SimpleMatch
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SimpleMatch
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # HE MeTTa Matching
@@ -20,6 +22,9 @@ Follows metta.md sections "Match atoms", "Merge bindings", "Add variable binding
 * `addVarEquality` - Add variable equality (metta.md lines 661-683)
 * `matchTypes` - Type matching with %Undefined%/Atom wildcards (metta.md lines 298-314)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -306,12 +311,12 @@ theorem mergeBindings_length_le_one (left right : Bindings) (depth : Nat) :
 
 namespace MatchDepth
 
-private abbrev Q := Mettapedia.Machines.ReadOnlyQuery.Program MatchRequest (List Bindings)
-private abbrev read (request : MatchRequest) : Q (List Bindings) := .read request .pure
-private abbrev bind := @Mettapedia.Machines.ReadOnlyQuery.bind
-private abbrev map := @Mettapedia.Machines.ReadOnlyQuery.map
-private abbrev flatTraverse := @Mettapedia.Machines.ReadOnlyQuery.flatTraverse
-private abbrev foldQueries := @Mettapedia.Machines.ReadOnlyQuery.foldQueries
+abbrev Q := Mettapedia.Machines.ReadOnlyQuery.Program MatchRequest (List Bindings)
+abbrev read (request : MatchRequest) : Q (List Bindings) := .read request .pure
+abbrev bind := @Mettapedia.Machines.ReadOnlyQuery.bind
+abbrev map := @Mettapedia.Machines.ReadOnlyQuery.map
+abbrev flatTraverse := @Mettapedia.Machines.ReadOnlyQuery.flatTraverse
+abbrev foldQueries := @Mettapedia.Machines.ReadOnlyQuery.foldQueries
 
 /-- Matcher candidates before the actual fixed-depth cycle filter. -/
 def rawAtoms (left right : Atom) : Q (List Bindings) :=

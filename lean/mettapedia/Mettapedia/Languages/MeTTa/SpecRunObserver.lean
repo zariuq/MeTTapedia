@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.LayerEffects
+module
+
+public import Mettapedia.Languages.MeTTa.LayerEffects
 
 /-!
 # The speculative readout is an observer of ordered runs
@@ -24,6 +26,9 @@ passes failed branches through (`Ordered.bind`).
   Claims about order or paid work belong to the ordered runs and to the run
   accounts, not to `Spec`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

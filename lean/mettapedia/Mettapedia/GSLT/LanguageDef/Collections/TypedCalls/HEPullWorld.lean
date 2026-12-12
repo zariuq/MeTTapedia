@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullFiniteAgreement
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastTrace
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullFiniteAgreement
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastTrace
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Pull plans in recursive HE evaluation
@@ -10,6 +12,9 @@ argument evaluation, invocation, and publication use the source's
 world relations. A valid stamp protects exactly the plan that issued
 the recorded reads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

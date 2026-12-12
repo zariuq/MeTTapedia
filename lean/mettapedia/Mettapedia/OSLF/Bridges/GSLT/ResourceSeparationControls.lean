@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Bridges.GSLT.ResourceSeparation
-import Mettapedia.GSLT.Logic.ResourceFrameControls
+module
+
+public import Mettapedia.OSLF.Bridges.GSLT.ResourceSeparation
+public import Mettapedia.GSLT.Logic.ResourceFrameControls
 
 /-!
 # Native spatial/modal frame controls
@@ -9,6 +11,8 @@ on the message alone. Consequently the native diamond frame entailment has no
 unconditional converse. The actual complete footprint, including the read
 receiver, does have its expected native successor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

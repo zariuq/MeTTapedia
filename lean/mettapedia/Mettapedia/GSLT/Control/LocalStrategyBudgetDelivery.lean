@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.LocalStrategyBudget
-import Mettapedia.GSLT.Control.LocalStrategyProgress
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyBudget
+public import Mettapedia.GSLT.Control.LocalStrategyProgress
 
 /-! # Finite delivery with a guest-event allowance
 
@@ -8,6 +10,9 @@ allowance, it returns the very child that it received, and the parent
 resumes with a shorter local word. If it contracts, the remaining guest
 allowance decreases even when substitution enlarges the term.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy.Budget
 open Mettapedia.Machines.Refocusing (Configuration)
@@ -125,7 +130,7 @@ theorem delivers (total : Progress.Total l allowed domain) (rank : T → Nat)
 namespace Controls
 
 /-- This visit keeps the same term and adds a fresh frame on every step. -/
-private def selfVisit : Language Unit Unit Unit Unit where
+def selfVisit : Language Unit Unit Unit Unit where
   word _ _ := [.field ()]
   locate t _ := some ⟨t,id⟩
   readback h := by cases h; rfl

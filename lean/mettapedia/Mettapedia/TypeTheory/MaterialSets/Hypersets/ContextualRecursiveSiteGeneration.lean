@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialWEquivalence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialWEquivalence
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialWEquivalence
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Recursive generated formation on the successor site
@@ -170,7 +184,7 @@ noncomputable def translate {context : LabelledContext C} {family : MaterialFami
 variable {context : LabelledContext C} {family : MaterialFamily context}
 variable (derivation : Generation seeds seedModel arrows family)
 
-private def lowerLift {T : Type u} : ULift.{u + 1, u} T ≃ T where
+def lowerLift {T : Type u} : ULift.{u + 1, u} T ≃ T where
   toFun := ULift.down
   invFun := ULift.up
   left_inv _ := rfl
@@ -269,3 +283,5 @@ theorem enclosure_embedding (point : (ContextualSiteLiftMaterial.context context
       (ContextualSiteLiftMaterial.context context) point) equality) translated
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRecursiveSiteGeneration
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Runs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Runs
 
 /-!
 # A register machine whose step rule evaluates its operation: the runs are the reference machine's runs
@@ -61,6 +63,9 @@ the made unknowns are bound by the instruction row, the take and the operation's
   each way, nothing silent, the related states those that read as the rows of the store. So runs correspond in
   both directions (`runs_of_machine`, `machine_of_runs`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-!
 # An explicit extension by context constructors
@@ -19,6 +21,9 @@ execute over terms holding `κ` asks for the extension by name
 An extended plan is not `compile` of its own snapshot. Theorems that assume a
 compiled plan speak of the authored one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

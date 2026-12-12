@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerCases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerCases
 
 /-!
 # Reconstruction invariant for successful value-worker executions
@@ -8,6 +10,9 @@ its successors and pairs. A return carries a proof of the source value grammar.
 It concerns the seven worker rules; isolation from other program phases is a
 separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceConfluence
+module
+
+public import Mettapedia.GSLT.Causality.ResourceConfluence
 
 /-!
 # Facts and linear resources in one system
@@ -50,6 +52,8 @@ touch both kinds: reading a fact is keeping it, and reading a linear resource is
 * **A consumable fact breaks the declaration** (`consumed_fact_not_monotone`): one instance that consumes a
   declared fact makes the fact count drop.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

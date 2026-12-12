@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFirings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationCoherence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumAggregation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFirings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationCoherence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumAggregation
 
 /-!
 # Interference read modulo the knowledge
@@ -37,6 +39,9 @@ row `21 : Y` end in states that are equivalent modulo the knowledge and not priv
 With the amplitudes `1` and `-1` they read `0` modulo the knowledge, and `2` with syntactic labels:
 the syntactic labels report a record that no permitted probe can read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

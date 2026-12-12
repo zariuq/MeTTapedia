@@ -1,0 +1,3 @@
+; Work in the universe *of N*. The name of this universe stays in the conclusion.
+(given N Set)
+(show power-twice (in (power (power N)) (univ N)) (power-in (power-in (univ-in N))))

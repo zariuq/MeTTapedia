@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteNested
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteNested
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteBridge
 
 /-!
 # The finite program along runs with nested binding: an example and a control
@@ -52,6 +54,9 @@ A control for the convention within a part (`FramesApart`); it is used where a n
 composition is split (`Nested.parts_of_par`), so that the two halves bind no common variable. Renaming a
 process into the convention is not shown.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.IndexedIntersection
+module
+
+public import Mettapedia.Machines.Cursor.IndexedIntersection
 
 /-!
 # Exact payload positions from a distinct-key range
@@ -7,6 +9,8 @@ Binary lower-bound navigation returns a position only after equality is
 checked. A nearest greater key is not a successful lookup. The returned
 position can index a parallel payload array without searching its values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

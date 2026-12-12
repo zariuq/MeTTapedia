@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ProjectedZABCompressionObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ProjectedZABCompressionObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Projected `(z, a, b)` Route Regression
@@ -10,6 +12,8 @@ These fixtures consume the projected `BitVec` obstruction endpoints directly on
 small parameter choices, so both the named ERM family and the final projected
 recovery wrapper stay pinned to the intended truth-table contradictions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

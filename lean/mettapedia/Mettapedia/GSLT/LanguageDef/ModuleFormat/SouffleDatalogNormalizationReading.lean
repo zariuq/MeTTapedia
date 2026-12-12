@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogNormalizationMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogNormalizationMeaning
 
 /-! The existing normalization function preserves and reflects the
 independent literal/name interpretation of projected program data. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

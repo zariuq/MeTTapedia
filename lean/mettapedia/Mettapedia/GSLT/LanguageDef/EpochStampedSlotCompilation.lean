@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
 
 /-!
 # Certified epoch-stamped finite slot buffers
@@ -16,6 +18,8 @@ logical buffer, while performing no width-proportional clearing work. Epoch
 wraparound is outside the admitted case until the physical implementation
 clears its stamp array and starts a fresh epoch again.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.EpochStampedSlotCompilation
 

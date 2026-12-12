@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorFunctions
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeBranchShapeNormalization
-import Mettapedia.Logic.HOL.VectorTabulationObservations
-import Mettapedia.Logic.HOL.ConstructorChildExtensionality
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorFunctions
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeBranchShapeNormalization
+public import Mettapedia.Logic.HOL.VectorTabulationObservations
+public import Mettapedia.Logic.HOL.ConstructorChildExtensionality
 
 /-!
 # A source case result at the original stored branch
@@ -13,6 +15,8 @@ interfaces discharged by the reverse-representation components. The admitted
 shape proof normalizes only the separate zero field. The final arbitrary
 parent observation uses the explicit eta-licensed recipe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -50,11 +54,12 @@ def payload (n q : Term Const Γ N) :=
 def parent (n q : Term Const Γ N) (children : Term Const Γ (N ⇒ E)) : Term Const Γ E :=
   (signature given source numbers one tags bottom).constructValue (tags 1) (payload given source numbers one tags n q) children
 
-private def existsTransport (motive : Term Const Γ (E ⇒ W ⇒ .prop))
+protected def existsTransport (motive : Term Const Γ (E ⇒ W ⇒ .prop))
     (first second : Term Const Γ E) (equal : ProofSyntax Const Δ (.eq first second))
     (present : ProofSyntax Const Δ (CurriedPredicates.existsValue [] (.app motive first))) :
     ProofSyntax Const Δ (CurriedPredicates.existsValue [] (.app motive second)) :=
   .impE (.eqPropEL (CurriedPredicates.existsValue_nil_congr _ _ (.eqAppArg motive equal))) present
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplication (existsTransport)
 
 variable (motive : Term Const Γ (E ⇒ W ⇒ .prop)) (branchCase : Term Const Γ (N ⇒ V ⇒ W ⇒ W))
   (n q : Term Const Γ N) (children : Term Const Γ (N ⇒ E))
@@ -67,7 +72,7 @@ variable (motive : Term Const Γ (E ⇒ W ⇒ .prop)) (branchCase : Term Const �
     (family given source numbers one tags bottom) motive n (vector elementSelection arraySelection tabulationSelection n children)))
   (admitted : ProofSyntax Const Δ (IndexedVectorTreeBranchActivity.allowed given source numbers original.zero one tags n q))
 
-@[irreducible] private def reconstructedParent : ProofSyntax Const Δ
+@[irreducible] protected def reconstructedParent : ProofSyntax Const Δ
     (CurriedPredicates.existsValue [] (.app motive (parent given source numbers one tags bottom n q
       (rebuilt elementSelection arraySelection bottom tabulationSelection n children)))) := by
   have applied := IndexedVectorTreeSourceCaseApplications.branchExists
@@ -85,6 +90,7 @@ variable (motive : Term Const Γ (E ⇒ W ⇒ .prop)) (branchCase : Term Const �
     .eqApp (rebuilt elementSelection arraySelection bottom tabulationSelection n children)
       (.eqAppArg (.app (signature given source numbers one tags bottom).construct (tags 1)) (.eqSymm shape))
   exact existsTransport motive _ _ changed atCanonical
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplication (reconstructedParent)
 
 @[irreducible] def parentViaEta
     (pointwise : ProofSyntax Const Δ (VectorTabulation.Shifted.pointwiseFormula

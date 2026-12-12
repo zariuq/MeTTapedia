@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
 
 /-!
 # Origin erasure controls with duplicate messages and persistent copies
@@ -10,6 +12,9 @@ server. Erasure without that server changes the active width, and counting a
 server origin linearly fails at the genuine unfolding equation.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasureControls
@@ -19,21 +24,21 @@ open Mettapedia.Languages.ProcessCalculi.PolyadicPi
 open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges
 open ActiveMarking ActiveOriginErasure ScopedCommunicationInversion
 
-private def selected (origin : Nat) : Bool := origin == 0 || origin == 1
+def selected (origin : Nat) : Bool := origin == 0 || origin == 1
 
-private def frame {Γ : Ctx sig} (channel datum : Name Γ) (body : Proc (.nm :: Γ)) : Proc Γ :=
+def frame {Γ : Ctx sig} (channel datum : Name Γ) (body : Proc (.nm :: Γ)) : Proc Γ :=
   par (out1 channel datum) (rep (inp1 channel body))
 
-private def network {Γ : Ctx sig} (channel datum : Name Γ) (body : Proc (.nm :: Γ)) : Proc Γ :=
+def network {Γ : Ctx sig} (channel datum : Name Γ) (body : Proc (.nm :: Γ)) : Proc Γ :=
   par (par (out1 channel datum) (inp1 channel body)) (frame channel datum body)
 
-private def receiverMark {Γ : Ctx sig} (origin : Nat) (body : Proc (.nm :: Γ)) : ActiveMarking.Tree Nat :=
+def receiverMark {Γ : Ctx sig} (origin : Nat) (body : Proc (.nm :: Γ)) : ActiveMarking.Tree Nat :=
   .inp1 origin (ActiveSyntaxMarking.mark 99 body)
 
-private def frameMark {Γ : Ctx sig} (body : Proc (.nm :: Γ)) : ActiveMarking.Tree Nat :=
+def frameMark {Γ : Ctx sig} (body : Proc (.nm :: Γ)) : ActiveMarking.Tree Nat :=
   .par (.out1 2) (.rep (receiverMark 3 body))
 
-private def networkMark {Γ : Ctx sig} (body : Proc (.nm :: Γ)) : ActiveMarking.Tree Nat :=
+def networkMark {Γ : Ctx sig} (body : Proc (.nm :: Γ)) : ActiveMarking.Tree Nat :=
   .par (.par (.out1 0) (receiverMark 1 body)) (frameMark body)
 
 private theorem network_fits {Γ : Ctx sig} (channel datum : Name Γ) (body : Proc (.nm :: Γ)) :
@@ -101,7 +106,7 @@ theorem two_copies_one_server {Γ : Ctx sig} (channel datum : Name Γ) (body : P
     simp [selected]
   have restored := restore_with_server selected fitted (inp1 channel body) copied
   simp only [marked, receiver, receiverMark, par, inp1, out1, erase, selected,
-    beq_self_eq_true, Bool.true_or, if_true, Nat.reduceBEq, Bool.false_or] at restored
+    beq_self_eq_true, Bool.true_or, ite_true, Nat.reduceBEq, Bool.false_or] at restored
   exact restored.trans (.par (.trans (.par (.refl _) (nil_left _)) (nil_left _)) (.refl _))
 
 /-- Without the retained receiver, erasure removes an actual active offer. -/

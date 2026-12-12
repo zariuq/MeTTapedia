@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCover
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionUnify
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCover
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionUnify
 
 /-!
 # Template scope: rule M with both sides, on examples
@@ -36,6 +38,8 @@ Kernel-checked programs for `MatchDirectionCover`.
   `MatchDirectionExamples`, and on eleven more programs chosen where the models
   allocate differently.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionExamples
 

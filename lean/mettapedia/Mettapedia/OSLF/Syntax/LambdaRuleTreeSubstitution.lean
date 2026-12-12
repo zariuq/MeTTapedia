@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
-import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
+public import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
 
 /-!
 # Indexed lambda-rule derivations and retained events
@@ -8,6 +10,8 @@ The indexed rule polynomial and the event presheaf present the same four
 firing constructors. This module compares their retained witnesses at exact
 raw endpoints, before passing to an existence predicate or quotient state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

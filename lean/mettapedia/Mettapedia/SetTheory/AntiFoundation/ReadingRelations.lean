@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.AntiFoundation.ReadingFixedPoints
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.ReadingFixedPoints
 
 /-!
 # The child-class step on every relation
@@ -7,6 +9,8 @@ On an arbitrary relation the same step has least fixed point the pairs of nodes 
 bisimilar and accessible along children. Every reading agrees with that relation on
 accessible nodes. A graph whose child relation is well-founded has one reading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

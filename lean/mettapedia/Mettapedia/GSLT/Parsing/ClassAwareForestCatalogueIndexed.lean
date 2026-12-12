@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.ClassAwareCatalogueValidation
-import Mettapedia.GSLT.Parsing.ClassAwareChartIndex
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareCatalogueValidation
+public import Mettapedia.GSLT.Parsing.ClassAwareChartIndex
+public import Std.Data.HashMap.Lemmas
 
 /-!
 # Catalogue rounds over hashed families and caches
@@ -12,6 +14,9 @@ read each round's cache through a hash table built once per round. The rounds,
 their order and their convergence test are unchanged, and each definition is
 proved equal to the original.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +44,7 @@ theorem foldr_family_getD (families : List Family) (key : NodeKey) :
     · subst same
       simp [ih]
     · have different : (first.parent == key) = false := by simpa using same
-      simp only [different, Bool.false_eq_true, if_false, ih]
+      simp only [different, Bool.false_eq_true, ite_false, ih]
 
 theorem familyTable_getD (forest : Forest) (key : NodeKey) :
     (familyTable forest).getD key [] = familiesAt forest key :=
@@ -59,7 +64,7 @@ theorem cacheTable_getD (cache : Store) (key : NodeKey) :
     · subst same
       simp [lookup]
     · have different : (first.1 == key) = false := by simpa using same
-      simp only [different, Bool.false_eq_true, if_false, ih, lookup, List.find?_cons,
+      simp only [different, Bool.false_eq_true, ite_false, ih, lookup, List.find?_cons,
         decide_eq_false same]
 
 def nextIndexed (table : Std.HashMap NodeKey (List Family)) (allow : Family → Bool)

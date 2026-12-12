@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PromotionAdmission.Unification
+module
+
+public import Mettapedia.TypeTheory.PromotionAdmission.Unification
 
 /-!
 # Critical pairs: computed, complete, and enough for local confluence
@@ -25,6 +27,8 @@ of its left side, and each rule whose left side unifies there.
   locally confluent, the overlaps of the new rules against all rules, and of the base rules
   against the new ones, are the only ones to check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
 
 /-!
 # Program and absence controls for authored terms-only presentations
@@ -8,6 +10,9 @@ trees. An empty equation inventory leaves actual terms distinct. The
 represented program carrier reads the independently constructed classified
 model's quotient terms at every clone context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

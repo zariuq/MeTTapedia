@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherDiagnostic
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherDiagnostic
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Fisher pullback for frozen-parent adapters
@@ -11,6 +13,8 @@ file constructs that metric, proves its pairing and positive-definiteness
 conditions, and specializes the affine adapter layer to the exact Gaussian
 Kronecker factors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

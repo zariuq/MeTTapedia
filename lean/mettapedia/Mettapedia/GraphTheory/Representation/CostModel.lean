@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.Basic
-import Mathlib.Control.Monad.Writer
+module
+
+public import Mettapedia.GraphTheory.Representation.Basic
+public import Mathlib.Control.Monad.Writer
 
 /-!
 # Resource algebra for graph representation choice
@@ -13,6 +15,8 @@ The equations are exact accounting identities.  Big-O descriptions may be
 derived from them after a physical realization supplies parameter bounds; they
 are not installed as substitutes for those bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation
 

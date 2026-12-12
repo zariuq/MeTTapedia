@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornSideAdmission
+module
+
+public import Mettapedia.GSLT.Parsing.HornSideAdmission
 
 /-!
 # Exactness of the existing first-order ground matcher
@@ -11,6 +13,9 @@ must preserve its existing bindings and unique variable identifiers.
 This is not a native evaluator correctness theorem. It supplies the matching
 obligation needed when equation execution is connected to authored rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -364,7 +369,7 @@ mutual
   termination_by sizeOf terms
 end
 
-private def repeatedVariable : Term :=
+def repeatedVariable : Term :=
   .app "pair" (.cons (.var 0) (.cons (.var 0) .nil))
 
 theorem repeated_variable_matches_equal_values :

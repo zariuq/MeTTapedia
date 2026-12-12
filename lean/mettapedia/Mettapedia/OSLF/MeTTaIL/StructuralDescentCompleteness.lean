@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentDepth
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentDepth
 
 /-!
 # Certificate-depth completeness of generic authored execution
@@ -8,6 +10,9 @@ Every finite valid receipt is found at a depth computed from its actual
 recursive history. No declaration-order restriction or supplied child
 completeness field is part of the executable construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchMustResolution
-import Mettapedia.GSLT.Compilation.ServiceContinuation
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchMustResolution
+public import Mettapedia.GSLT.Compilation.ServiceContinuation
 
 /-! # Dispatch with small-step guest services
 
@@ -8,6 +10,9 @@ retains the store at arm entry for the commit policy. Each guest rewrite is
 a machine step. No bound on service duration, the store type, or the number
 of possible replies is needed for either direction of the observations.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStageMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

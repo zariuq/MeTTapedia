@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 
 /-!
 # Capability vocabulary for the compressed-to-normal dispatch bridge
@@ -7,6 +9,9 @@ The decorated assertion launcher may capture executable code only through
 this inert two-field carrier.  Authorization relative to a concrete verifier
 presentation is proved in separate source-frame modules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

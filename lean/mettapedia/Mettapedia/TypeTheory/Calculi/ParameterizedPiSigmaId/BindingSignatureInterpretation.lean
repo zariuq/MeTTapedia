@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
-import Mettapedia.OSLF.Syntax.FreeBindingTerms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionConstantExpansion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+public import Mettapedia.OSLF.Syntax.FreeBindingTerms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionConstantExpansion
 
 /-!
 # Binding signatures interpreted by closed native programs
@@ -22,6 +24,9 @@ precedes constant expansion. Literal fresh-constructor images additionally
 reflect full native conversion in a root-free presentation. Derived closed
 operator images and resource bounds require separate comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

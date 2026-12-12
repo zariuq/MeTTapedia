@@ -1,6 +1,8 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.ENNReal.Basic
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.ENNReal.Basic
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
 
 /-!
 # Finite-Alphabet Step Models → Prefix Measures
@@ -20,6 +22,8 @@ yields a `FiniteAlphabet.PrefixMeasure α` via the usual product-of-conditionals
 This lets new models focus on the math in their `step/update` rules, without re-proving the
 prefix-additivity boilerplate each time.
 -/
+
+@[expose] public section
 
 noncomputable section
 

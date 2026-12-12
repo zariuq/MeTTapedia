@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.DependencyPublication
+module
+
+public import Mettapedia.Logic.TierZero.DependencyPublication
 
 /-! # The ordinary-space machine guard at resumed publication
 
@@ -6,6 +8,8 @@ The word tests are the return condition of SPACE_TOKEN_COMMIT_GUARD_ORDINARY.
 A read pins a nonzero address and lifetime. For an ordinary space its overlay
 stamp is zero. The bridge exposes the relation required between the physical
 fields and the versioned model; it does not interpret an allocator or a lock. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.TransactionalControl.Resumable.OrdinaryCommitGuard
 open DependencyPublication

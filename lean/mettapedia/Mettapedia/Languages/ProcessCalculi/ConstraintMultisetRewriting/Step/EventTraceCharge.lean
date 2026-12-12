@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTraceRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTraceRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
 
 /-!
 # Charge readouts through the actual event/trace map
@@ -9,6 +11,8 @@ residuals. Conserved net flux needs only invariance of the state potential.
 Both readouts recover the existing run computations after interpreting the
 complete admitted-event path.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

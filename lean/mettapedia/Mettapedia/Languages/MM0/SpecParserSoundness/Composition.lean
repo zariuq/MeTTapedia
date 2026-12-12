@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MM0.SpecParserSoundness.Statements
-import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+module
+
+public import Mettapedia.Languages.MM0.SpecParserSoundness.Statements
+public import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+
+public meta import Mettapedia.Languages.MM0.SpecParserSoundness.Statements
+import all Mettapedia.Languages.MM0.SpecParserSoundness.Statements
+public meta import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+import all Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # MM0 Specification Parser Soundness — Layer 6: End-to-End Composition & Controls
@@ -1247,13 +1275,13 @@ private theorem checkExpr_eq_K :
   funext nargs vs ucmds target rhyps
   simp only [checkExpr, checkExprLoop_eq_K]
 
-private def strBytes (s : String) : List UInt8 :=
+def strBytes (s : String) : List UInt8 :=
   s.toUTF8.toList
 
-private def wffInfo : SortInfo := ⟨false, false, true, false⟩
-private def natInfo : SortInfo := ⟨false, false, false, false⟩
+def wffInfo : SortInfo := ⟨false, false, true, false⟩
+def natInfo : SortInfo := ⟨false, false, false, false⟩
 
-private def ctrlMm0Bytes : List UInt8 :=
+def ctrlMm0Bytes : List UInt8 :=
   strBytes (
     "-- caf\u00e9 \u22a2 full Phase D.3 control\n" ++
     "provable sort wff;\n" ++
@@ -1273,24 +1301,24 @@ private def ctrlMm0Bytes : List UInt8 :=
     "theorem thm1 (p: wff) (h: $ p $): $ p $;\n"
   )
 
-private def imDecl : TermDecl := ⟨[.regular 0 ∅, .regular 0 ∅], 0, ∅⟩
-private def notDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
-private def eqDecl : TermDecl := ⟨[.regular 1 ∅, .regular 1 ∅], 0, ∅⟩
-private def cnatDecl : TermDecl := ⟨[.regular 1 ∅], 0, ∅⟩
-private def impIdDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
-private def impIdBody : Definition.Body :=
+def imDecl : TermDecl := ⟨[.regular 0 ∅, .regular 0 ∅], 0, ∅⟩
+def notDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
+def eqDecl : TermDecl := ⟨[.regular 1 ∅, .regular 1 ∅], 0, ∅⟩
+def cnatDecl : TermDecl := ⟨[.regular 1 ∅], 0, ∅⟩
+def impIdDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
+def impIdBody : Definition.Body :=
   ⟨[], Preterm.applyArgs (.term 0) [Preterm.applyArgs (.term 1) [.var 0], .var 0]⟩
-private def absDefDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
-private def absDefBody : Definition.Body := ⟨[], .var 0⟩
-private def ax1Decl : TheoremDecl :=
+def absDefDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
+def absDefBody : Definition.Body := ⟨[], .var 0⟩
+def ax1Decl : TheoremDecl :=
   ⟨[.regular 0 ∅, .regular 0 ∅], [],
    Preterm.applyArgs (.term 0) [.var 0, Preterm.applyArgs (.term 0) [.var 1, .var 0]]⟩
-private def thm1Decl : TheoremDecl :=
+def thm1Decl : TheoremDecl :=
   ⟨[.regular 0 ∅], [.var 0], .var 0⟩
-private def localThmDecl : TheoremDecl :=
+def localThmDecl : TheoremDecl :=
   ⟨[.regular 0 ∅], [.var 0], .var 0⟩
 
-private def ctrlProofDecls : List ProofDeclaration :=
+def ctrlProofDecls : List ProofDeclaration :=
   [ ⟨.sort 0 wffInfo, false⟩
   , ⟨.sort 1 natInfo, false⟩
   , ⟨.term 0 imDecl, false⟩
@@ -1328,7 +1356,7 @@ theorem ctrl_d3_whole_file_positive :
 /-- **Positive Control 2 (MMB Unify-Stream `checkExpr` with `termSave` + `ref` + `dummy` + `hyp`):**
 exercises `specVerifyBytesUnify?` and `specVerifyBytesUnify?_sound` on raw `.mm0` bytes + MMB
 `TermEntry`/`ThmEntry` unify commands, including a bound dummy variable under a binder term. -/
-private def ctrlUnifyMm0Bytes : List UInt8 :=
+def ctrlUnifyMm0Bytes : List UInt8 :=
   strBytes (
     "provable sort wff;\n" ++
     "delimiter $ ( ) $;\n" ++
@@ -1338,23 +1366,23 @@ private def ctrlUnifyMm0Bytes : List UInt8 :=
     "axiom ax_id (p: wff) (h: $ p $): $ p $;\n"
   )
 
-private def ctrlTermAll : TermEntry :=
+def ctrlTermAll : TermEntry :=
   ⟨0, [⟨0, true, ∅⟩, ⟨0, false, ∅⟩], ⟨0, false, ∅⟩, none⟩
 
-private def ctrlTermG : TermEntry :=
+def ctrlTermG : TermEntry :=
   ⟨0, [⟨0, false, ∅⟩, ⟨0, false, ∅⟩], ⟨0, false, ∅⟩, none⟩
 
-private def ctrlTermDup : TermEntry :=
+def ctrlTermDup : TermEntry :=
   ⟨0, [⟨0, false, ∅⟩], ⟨0, false, ∅⟩,
     some ([.term 1, .termSave 0, .dummy 0, .ref 0, .ref 1] : List UnifyCmd)⟩
 
-private def ctrlUnifyTerms : List TermEntry :=
+def ctrlUnifyTerms : List TermEntry :=
   [ctrlTermAll, ctrlTermG, ctrlTermDup]
 
-private def ctrlUnifyAxEntry : ThmEntry :=
+def ctrlUnifyAxEntry : ThmEntry :=
   ⟨[⟨0, false, ∅⟩], [.ref 0, .hyp, .ref 0]⟩
 
-private def ctrlUnifyCmds : List UnifyProofCmd :=
+def ctrlUnifyCmds : List UnifyProofCmd :=
   [ .sort 0 wffInfo
   , .term 0 ctrlTermAll
   , .term 1 ctrlTermG
@@ -1475,3 +1503,5 @@ theorem ctrl_d3_neg_wrong_axiom :
   decide +kernel
 
 end Mettapedia.Languages.MM0.SpecParserSoundness
+
+end

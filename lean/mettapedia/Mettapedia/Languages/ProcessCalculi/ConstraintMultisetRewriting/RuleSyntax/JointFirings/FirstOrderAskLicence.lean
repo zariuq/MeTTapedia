@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTiming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTiming
 
 /-!
 # The first-order solver licence at a bag's declared ask boundary
@@ -8,6 +10,8 @@ The same guard code can be checked against the whole bag problem or against
 its pre-tell ask problem. Full information must still solve in either case.
 Freshness, shapes and resource enabling are retained independently.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

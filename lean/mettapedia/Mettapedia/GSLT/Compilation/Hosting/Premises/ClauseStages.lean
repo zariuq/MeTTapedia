@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.ClauseLevels
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.ClauseLevels
 
 /-!
 # Stages of clause levels: calls compared lexicographically
@@ -32,6 +34,9 @@ Controls (`Controls`):
 * With nothing settled, `x ⇝ y if x ⇝ y` and `x ⇝ y if s(x) ⇝ y` fail for every list of stages (`loop_stagesFails`,
   `grow_stagesFails`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

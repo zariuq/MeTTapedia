@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorPositionEdges
-import Mettapedia.Logic.HOL.RecursiveSpacePredicate
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionEdges
+public import Mettapedia.Logic.HOL.RecursiveSpacePredicate
 
 /-!
 # Positive family predicates from generated constructor guards
@@ -8,6 +10,8 @@ Constructor data, positions, bottom and constructor operations share one typed
 signature. The existing positive-syntax compiler supplies retained monotonicity
 and fixed-point programs for that assembled operator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.IndexedConstructorGuards.PositionPrograms

@@ -7,15 +7,17 @@ LLM primer:
 - Measurability of the kernel uses polynomial structure of categoricalProductPMF
 - The flatten bridge identifies `flatten(pd M n) {xs} = ENNReal.ofReal (M.prob xs)`
 -/
-import Mettapedia.ProbabilityTheory.Exchangeability.CategoricalMixture
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.Probability.Kernel.Defs
-import Mathlib.MeasureTheory.Integral.Lebesgue.Map
-import Mathlib.MeasureTheory.Measure.Restrict
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.CategoricalMixture
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.Probability.Kernel.Defs
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Map
+public import Mathlib.MeasureTheory.Measure.Restrict
 
 /-!
 # Categorical de Finetti as Kyburg Flattening
@@ -45,6 +47,8 @@ This generalizes `DeFinettiConnection.lean` from binary (Bool/Bernoulli) to k-ar
 * `CategoricalMixture.lean` (the categorical mixture structure)
 * `Basic.lean` (Kyburg's ParametrizedDistribution)
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

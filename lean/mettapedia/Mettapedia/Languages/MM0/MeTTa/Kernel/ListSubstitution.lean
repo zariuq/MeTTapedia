@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Substitution
-import Mettapedia.Languages.MM0.Kernel.Proof
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Substitution
+public import Mettapedia.Languages.MM0.Kernel.Proof
 
 /-!
 # Simultaneous substitution of premises by the retained MM0 source
@@ -8,6 +10,9 @@ Each premise uses the same captured image list. Missing images produce a
 completed absence, not an exhausted computation. Source traversal preserves
 the order and multiplicity of premises and leaves the store unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,19 +30,19 @@ def expressionsValue (values : List Preterm) : Atom := listValue (values.map Dat
 def resultValue : Option (List Preterm) → Atom
   | none => .symbol "None"
   | some values => .expression [.symbol "MM0:Expressions", expressionsValue values]
-private def imageValue (values : List Preterm) : Atom := linkedValue (values.map Data.preterm)
+def imageValue (values : List Preterm) : Atom := linkedValue (values.map Data.preterm)
 
-private def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 75)[74]'(by decide)
+def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 75)[74]'(by decide)
 private def viewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 76)[75]'(by decide)
 private def headEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 77)[76]'(by decide)
-private def tailEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 78)[77]'(by decide)
-private def environment (sources values : List Preterm) : Subst :=
+def tailEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 78)[77]'(by decide)
+def environment (sources values : List Preterm) : Subst :=
   [("values", imageValue values), ("sources", expressionsValue sources)]
 private def viewEnvironment (sources values : List Preterm) : Subst :=
   [("values", imageValue values), ("valueInput", viewValue (sources.map Data.preterm))]
 private def headEnvironment (first : Option Preterm) (rest values : List Preterm) : Subst :=
   [("values", imageValue values), ("rest", expressionsValue rest), ("valueInput", optionValue (first.map Data.preterm))]
-private def tailEnvironment (rest : Option (List Preterm)) (first : Preterm) : Subst :=
+def tailEnvironment (rest : Option (List Preterm)) (first : Preterm) : Subst :=
   [("first", Data.preterm first), ("valueInput", resultValue rest)]
 private def sourceCases (body : Atom) : SpaceSemantics.Cases :=
   match body with

@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Dynamics.StoreReachability
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Dynamics.StoreReachability
+public import Mathlib.Data.List.Basic
 
 /-!
 # Host callback ownership across native weak records
@@ -24,6 +27,8 @@ Faults represent primary exception identity; mutations of messages, tracebacks
 and notes are ordinary world/diagnostic effects, not rolled back here.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Machines.HostCallbackOwners
 
@@ -35,7 +40,8 @@ inductive Node (Host Native : Type) where
   | host (object : Host)
   | native (record : Native)
   | weakBox (record : Native)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HostCallbackOwners.Node
 
 structure Bridge (Host Native : Type) where
   host : Store Host
@@ -325,11 +331,13 @@ namespace Controls
 
 inductive HostObject where
   | engine | registration | function | invocation | iterator
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HostCallbackOwners.Controls.HostObject
 
 inductive NativeRecord where
   | registration | invocation
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HostCallbackOwners.Controls.NativeRecord
 
 /-- Registration.engine is weak; the function closes over its engine.
 Invocation.engine and the ordinary engine invocation table are strong. -/

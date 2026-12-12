@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.InternalCategoryPathUniversal
-import Mettapedia.CategoryTheory.CertificateActionCategory
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryPathUniversal
+public import Mettapedia.CategoryTheory.CertificateActionCategory
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Nonconstant current-state certificates along complete retained paths
@@ -12,6 +14,8 @@ certificate function and moves all old branches, preserving whole functions.
 The free-path extension earns the resulting path action, including the
 complete future square. Endpoint equality cannot recover its receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBKMObstruction
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionGlobalOutputObstruction
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionUniformVorticityObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBKMObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionGlobalOutputObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionUniformVorticityObstruction
 
 /-!
 # Witness-Construction Route Obstruction
@@ -19,6 +21,8 @@ We then specialize this route-level obstruction to the boxed steady seed with
 smooth zero-spatial-gradient pressure gauges, including the manuscript-facing
 time-only subcase.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

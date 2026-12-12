@@ -1,5 +1,7 @@
-import Mettapedia.Machines.InformationFlow.CheckErasure
-import Mettapedia.Logic.InformationFlow.Label
+module
+
+public import Mettapedia.Machines.InformationFlow.CheckErasure
+public import Mettapedia.Logic.InformationFlow.Label
 
 /-!
 # Information-flow controls for private queries and untrusted inputs
@@ -10,6 +12,8 @@ and integrity use the same flow order, with integrity reversed. Blocking an
 untrusted output here is a theorem about this mediated interface; it is not a
 claim to solve unrestricted prompt injection or foreign-function isolation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.InformationFlow.FloatingLabel.Examples
 

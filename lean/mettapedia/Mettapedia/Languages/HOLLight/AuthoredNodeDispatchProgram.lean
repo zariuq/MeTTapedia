@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.AuthoredNodeDispatch
-import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
-import Mettapedia.Languages.HOLLight.OriginalChildJobsProgram
-import Mettapedia.Computability.RetainedWordProgram
+module
+
+public import Mettapedia.Languages.HOLLight.AuthoredNodeDispatch
+public import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
+public import Mettapedia.Languages.HOLLight.OriginalChildJobsProgram
+public import Mettapedia.Computability.RetainedWordProgram
 
 /-!
 # Original authored-node instruction interface
@@ -10,6 +12,9 @@ The table and literal physical endpoints expose the complete original
 row-selection and node-admission execution. Equality to the original machine
 preserves its transitions, source guards, refusal paths and counted clock.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option Elab.async false
 set_option allowUnsafeReducibility true
@@ -136,10 +141,11 @@ attribute [local reducible]
 
 abbrev target (definition : CalculusLanguageDef) := AuthoredNodeDispatch.machine definition
 
-private theorem dispatchLift_eq (program : FinTM2) (statement : program.Stmt) :
+protected theorem dispatchLift_eq (program : FinTM2) (statement : program.Stmt) :
     StackMachineComposition.Dispatch.lift program statement =
       StackMachineRegisters.extend StackMachineComposition.Dispatch.Phase.run statement := by
   induction statement <;> simp_all only [StackMachineComposition.Dispatch.lift, StackMachineRegisters.extend]
+open Mettapedia.Languages.HOLLight.AuthoredNodeDispatch.Program (dispatchLift_eq)
 
 open Lean Elab Tactic Meta in
 elab "extract_authored_program " expression:term : tactic => do
@@ -1206,32 +1212,37 @@ theorem initial_exact (definition : CalculusLanguageDef) (word : List (Option Al
   · have original : key ≠ (target definition).k₀ := same
     simp only [dite_eq_right same, dite_eq_right original]
 
-private def optionKeys {A : Type} (keys : List A) : List (Option A) := none :: keys.map some
-private theorem optionKeys_complete {A : Type} (keys : List A) (complete : ∀ key, key ∈ keys) :
+protected def optionKeys {A : Type} (keys : List A) : List (Option A) := none :: keys.map some
+open Mettapedia.Languages.HOLLight.AuthoredNodeDispatch.Program (optionKeys)
+protected theorem optionKeys_complete {A : Type} (keys : List A) (complete : ∀ key, key ∈ keys) :
     ∀ key, key ∈ optionKeys keys := by
   intro key
   cases key with
   | none => exact List.mem_cons_self
   | some value => exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨value, complete value, rfl⟩)
+open Mettapedia.Languages.HOLLight.AuthoredNodeDispatch.Program (optionKeys_complete)
 
-private def sumKeys {A B : Type} (first : List A) (second : List B) : List (A ⊕ B) :=
+protected def sumKeys {A B : Type} (first : List A) (second : List B) : List (A ⊕ B) :=
   first.map Sum.inl ++ second.map Sum.inr
-private theorem sumKeys_complete {A B : Type} (first : List A) (second : List B)
+open Mettapedia.Languages.HOLLight.AuthoredNodeDispatch.Program (sumKeys)
+protected theorem sumKeys_complete {A B : Type} (first : List A) (second : List B)
     (firstComplete : ∀ key, key ∈ first) (secondComplete : ∀ key, key ∈ second) :
     ∀ key, key ∈ sumKeys first second := by
   intro key
   cases key with
   | inl value => exact List.mem_append_left _ (List.mem_map.mpr ⟨value, firstComplete value, rfl⟩)
   | inr value => exact List.mem_append_right _ (List.mem_map.mpr ⟨value, secondComplete value, rfl⟩)
+open Mettapedia.Languages.HOLLight.AuthoredNodeDispatch.Program (sumKeys_complete)
 
-private def allKeyDecision {A : Type} [Fintype A] [DecidableEq A] (keys : List A) :
+protected def allKeyDecision {A : Type} [Fintype A] [DecidableEq A] (keys : List A) :
     Decidable (∀ key, key ∈ keys) := by
   letI : BEq A := ⟨fun first second => decide (first = second)⟩
   letI : LawfulBEq A := { eq_of_beq := of_decide_eq_true, rfl := by intro value; exact decide_eq_true rfl }
   exact Fintype.decidableForallFintype
+open Mettapedia.Languages.HOLLight.AuthoredNodeDispatch.Program (allKeyDecision)
 
 open Lean Elab Tactic Meta in
-private partial def leafKeyValues (type : Expr) : MetaM (Array Expr) := do
+private meta partial def leafKeyValues (type : Expr) : MetaM (Array Expr) := do
   let type ← withTransparency .reducible (whnf type)
   let some name := type.getAppFn.constName? | throwError "Unsupported key type {type}"
   let info ← getConstInfoInduct name
@@ -1254,7 +1265,7 @@ private partial def leafKeyValues (type : Expr) : MetaM (Array Expr) := do
   pure values
 
 open Lean Elab Tactic Meta in
-private partial def keyUniverseExpression (type : Expr) : MetaM (Expr × Expr) := do
+private meta partial def keyUniverseExpression (type : Expr) : MetaM (Expr × Expr) := do
   let type ← withTransparency .reducible (whnf type)
   match type.getAppFn.constName?, type.getAppArgs.toList with
   | some ``Option, [child] =>

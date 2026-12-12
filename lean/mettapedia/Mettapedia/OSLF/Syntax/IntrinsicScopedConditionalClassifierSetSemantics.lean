@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierContext
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContextSemantics
-import Mettapedia.OSLF.Syntax.IndexedRuleFreeSubstitutionNaturality
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierContext
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContextSemantics
+public import Mettapedia.OSLF.Syntax.IndexedRuleFreeSubstitutionNaturality
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
 
 /-!
 # Set-valued interpretation of combined contextual syntax
@@ -12,6 +14,9 @@ variable. Free authored firing trees then evaluate by the model's own rule
 action. This is the concrete interpretation required before classifying
 functors into more general semantic targets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

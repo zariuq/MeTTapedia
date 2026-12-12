@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.HolomorphicPhase
-import Mathlib.Analysis.Complex.CauchyIntegral
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.HolomorphicPhase
+public import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Continuous holomorphic phase readout
@@ -16,6 +18,8 @@ higher coefficients, whereas the continuous contour readout below does not.
 The general nonlinear implicit-fixed-point derivative theorem is not claimed
 here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances
 

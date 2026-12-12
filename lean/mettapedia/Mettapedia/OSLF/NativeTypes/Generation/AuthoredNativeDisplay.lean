@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeSearch
-import Mettapedia.OSLF.NativeTypes.Generation.BindingNativeDisplay
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeSearch
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingNativeDisplay
 
 /-!
 # Generated structural, dependent and cube types with native evidence
@@ -9,6 +11,9 @@ constructor parameters, specified modal targets, dependent continuations and
 the selected cube's formation contexts. Printed certificates certify the
 displayed judgment, and do not assert closed inhabitation of an event family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

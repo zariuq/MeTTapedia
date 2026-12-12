@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Core
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Core
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Direct Kolen--Pollack forward/feedback alignment
@@ -21,6 +23,8 @@ dimension-mismatched hidden layers, certifies a Moore--Penrose
 pseudoinverse approximation, or establishes the empirical performance of
 DKP-PC.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

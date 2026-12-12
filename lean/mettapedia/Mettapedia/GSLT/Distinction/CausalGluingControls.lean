@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.CausalGluing
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.LinearAlgebra.Matrix.Notation
+module
+
+public import Mettapedia.GSLT.Distinction.CausalGluing
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # Controls for causal prefix gluing
@@ -23,6 +25,8 @@ ordered channel.
 | Independent occurrences, noncommuting coefficients | `noncommuting_coefficients_control`, `noncommuting_coefficients_do_not_descend` |
 | The tile of the two reads is one path trace and one word trace | `readPair_trace` |
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

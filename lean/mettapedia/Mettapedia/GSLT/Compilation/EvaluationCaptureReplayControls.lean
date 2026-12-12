@@ -1,8 +1,20 @@
-import Mettapedia.GSLT.Compilation.EvaluationCaptureQueries
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.Compilation.ModuleReachability
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCaptureQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationCaptureQueries
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.Compilation.ModuleReachability
+public meta import Mettapedia.GSLT.Compilation.ModuleReachability
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public meta import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Replaying open and repeated captures across two authored presentations -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout.Captures.Controls
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
 
 /-!
 # The full universe-polymorphic identity eliminator as a set-coded function
@@ -12,6 +14,8 @@ trace products, not an assumed interpretation of an elimination constant.
 This supplies a model value and its computation law. Sound interpretation of
 every native typing derivation is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

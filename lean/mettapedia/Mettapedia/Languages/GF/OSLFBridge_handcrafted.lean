@@ -28,13 +28,19 @@ GF Grammar ──→ LanguageDef ──→ langOSLF ──→ OSLFTypeSystem
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.HandCrafted.Core
-import Mettapedia.Languages.GF.HandCrafted.Czech.Linearization
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.CategoryBridge
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Linearization
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.Formula
+public meta import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.CategoryBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.OSLFBridge
 
@@ -74,7 +80,7 @@ Convert GF abstract syntax structures into OSLF LanguageDef components.
   | .arrow _ rest => gfCategoryResult rest
 
 /-- Generate a fresh argument name from an index. -/
-private def argName (i : Nat) : String := s!"arg{i}"
+def argName (i : Nat) : String := s!"arg{i}"
 
 /-- Convert a GF FunctionSig into an OSLF GrammarRule.
     Uses fresh arg0/arg1/... names to avoid duplicates when

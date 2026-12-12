@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.SupportSeparatedDecomposition
+module
+
+public import Mettapedia.Algebra.SupportSeparatedDecomposition
 
 /-!+# Name support and the detection of parallel factors
 
@@ -8,6 +10,8 @@ when every admitted particle carries a name. This additional detection
 condition matters: disjoint scope extensions with disjoint name supports can
 still move an unnamed factor from one half to the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

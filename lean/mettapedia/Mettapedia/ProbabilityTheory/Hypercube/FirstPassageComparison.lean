@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.QualitativeFirstPassage
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteCredal
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.QualitativeFirstPassage
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteCredal
 
 /-! # Comparing eventual reach under changes to stochastic rows
 
@@ -9,6 +11,8 @@ with no positive path to the target. Strict improvements in the old value
 cannot create a closed class with positive old value. This last condition
 is essential when the reachability equations have several fixed points.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.FirstPassageComparison
 

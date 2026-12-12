@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Causality.ResourceFundingCompletenessControls
-import Mettapedia.GSLT.Causality.LocatedFundingCompletenessControls
-import Mettapedia.GSLT.Causality.LayeredFundingHistoryControls
-import Mettapedia.OSLF.Syntax.RhoScopedEquationFundingControls
+module
+
+public import Mettapedia.GSLT.Causality.ResourceFundingCompletenessControls
+public import Mettapedia.GSLT.Causality.LocatedFundingCompletenessControls
+public import Mettapedia.GSLT.Causality.LayeredFundingHistoryControls
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationFundingControls
 
 /-!
 # Exact funding and retained native witnesses for declared binding reactions
@@ -15,3 +17,5 @@ The concrete consumer uses declared COMM reaction positions modulo the source
 equations. Prices are supplied policies. Concrete runtime realization,
 state-dependent rates, refunds and currency conversion are separate joins.
 -/
+
+@[expose] public section

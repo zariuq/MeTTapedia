@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Observation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.LawRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Observation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.LawRenaming
 
 /-!
 # The renaming law for what a configuration shows
@@ -14,6 +16,8 @@ So under this observation the laws about runs hold unchanged (they relate config
 laws for dead alternatives hold (`Observation.observe_add_dead`), and the renaming law holds with the
 reasons renamed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

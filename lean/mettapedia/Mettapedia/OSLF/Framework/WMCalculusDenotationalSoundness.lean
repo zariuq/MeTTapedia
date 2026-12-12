@@ -1,13 +1,15 @@
-import Mettapedia.OSLF.Framework.WMCalculusPatternDenotation
-import Mettapedia.OSLF.Framework.WMCalculusVertexOrder
-import Mettapedia.OSLF.Framework.WMCalculusContextClosure
-import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
-import Mettapedia.PLN.WorldModel.WorldModelConservationPack
-import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
-import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusPatternDenotation
+public import Mettapedia.OSLF.Framework.WMCalculusVertexOrder
+public import Mettapedia.OSLF.Framework.WMCalculusContextClosure
+public import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
+public import Mettapedia.PLN.WorldModel.WorldModelConservationPack
+public import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
+public import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
 
 /-!
 # Denotational soundness of the WM calculus
@@ -43,6 +45,9 @@ Four constructors have no denotation here: the truth-value views `Strength`,
 a strength map, and no rule uses them), and `ForgetSources` (a trust policy
 names the sources it keeps, not the ones it drops, and no rule uses it).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

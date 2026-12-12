@@ -38,8 +38,12 @@ Linearity is the hypothesis such a result would need, and inversion is the tool
 it would use, but the statement that a linear soup has at most one reduction up
 to congruence is not established below and is not claimed.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Seeds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Seeds
+
+@[expose] public section
 
 set_option autoImplicit false
 

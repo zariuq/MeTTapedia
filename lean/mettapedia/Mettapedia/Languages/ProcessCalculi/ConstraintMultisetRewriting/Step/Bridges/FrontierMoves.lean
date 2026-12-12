@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNames
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNames
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # A source move produces exactly the live named children
@@ -10,6 +12,9 @@ This is the scope-counter seam: every such successor carries the one world
 chosen by the full source move. Other frontier members can then be transported
 along the source world's increasing scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

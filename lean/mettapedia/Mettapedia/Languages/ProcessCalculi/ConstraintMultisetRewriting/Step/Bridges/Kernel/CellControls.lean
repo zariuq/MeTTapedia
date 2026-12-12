@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellCorrespondence
-import Mettapedia.Machines.TIsa.Fuel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellCorrespondence
+public import Mettapedia.Machines.TIsa.Fuel
 
 /-!
 # Occurrence, authority and budget controls for the cell bridge
@@ -9,6 +11,9 @@ cell results. The finite resource observation forgets values outside its
 declared keys. The existing native fuel predicate may be exhausted at either
 an admitted or a refused call; exhaustion alone decides neither.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

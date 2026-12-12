@@ -1,4 +1,9 @@
-import Algorithms.MeTTa.Simple.Relations
+module
+
+public import Algorithms.MeTTa.Simple.Relations
+
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.PeTTa
 
@@ -41,7 +46,7 @@ structure FrozenPeTTaConfig where
   maxNodes : Nat := 8192
 deriving Repr
 
-private def mkRulesAux (idx : Nat) : List FrozenPeTTaRule → List RewriteRule
+def mkRulesAux (idx : Nat) : List FrozenPeTTaRule → List RewriteRule
   | [] => []
   | rule :: rest =>
       let rewrite : RewriteRule := {
@@ -53,7 +58,7 @@ private def mkRulesAux (idx : Nat) : List FrozenPeTTaRule → List RewriteRule
       }
       rewrite :: mkRulesAux (idx + 1) rest
 
-private def headCtor? : Pattern → Option String
+def headCtor? : Pattern → Option String
   | .apply c _ => some c
   | _ => none
 
@@ -94,7 +99,7 @@ theorem toLanguageDef_rewrite_heads_preserved (cfg : FrozenPeTTaConfig) :
       cfg.rules.map (fun r => headCtor? r.lhs) := by
   simpa [toLanguageDef] using mkRulesAux_heads 0 cfg.rules
 
-private def matchFactsAgainstSpace (facts : List Pattern) : Pattern → List Bindings
+def matchFactsAgainstSpace (facts : List Pattern) : Pattern → List Bindings
   | .apply "," [lhs, rhs] =>
       (matchFactsAgainstSpace facts lhs).flatMap fun bL =>
         (matchFactsAgainstSpace facts rhs).filterMap fun bR =>
@@ -104,7 +109,7 @@ private def matchFactsAgainstSpace (facts : List Pattern) : Pattern → List Bin
         matchPattern pat fact
 termination_by pat => sizeOf pat
 
-private def spaceMatchFromFacts (facts : List Pattern) (args : List Pattern) :
+def spaceMatchFromFacts (facts : List Pattern) (args : List Pattern) :
     List (List Pattern) :=
   match args with
   | [pat, tmpl, _out] =>
@@ -135,7 +140,7 @@ theorem spaceMatchFromFacts_noLoss_three_args
   unfold spaceMatchFromFacts
   exact List.mem_map.mpr ⟨bs, hbs, rfl⟩
 
-private def builtinsOfConfig (cfg : FrozenPeTTaConfig) : BuiltinTable :=
+def builtinsOfConfig (cfg : FrozenPeTTaConfig) : BuiltinTable :=
   let extensional := builtinTableOfTuples cfg.builtinFacts
   let pettaBuiltins : BuiltinTable :=
     { relation := fun rel args =>

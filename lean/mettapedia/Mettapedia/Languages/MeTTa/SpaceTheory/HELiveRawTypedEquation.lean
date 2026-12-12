@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapper
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedWrapper
+
+@[expose] public section
 
 /-!
 # Ordinary equations under the generated HE return frame
@@ -145,3 +149,5 @@ theorem completed_entered_equation_iff {env : Environment Context World} {policy
 #print axioms completed_entered_equation_iff
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

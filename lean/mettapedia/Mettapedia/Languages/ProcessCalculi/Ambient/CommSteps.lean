@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.CommNormal
-import Mettapedia.Languages.ProcessCalculi.Ambient.CommReflection
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingReacts
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ObjectSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.CommNormal
+public import Mettapedia.Languages.ProcessCalculi.Ambient.CommReflection
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingReacts
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ObjectSubstitution
 
 /-!
 # Steps of ambients with communication: typing, substitution and the path normal form
@@ -15,6 +17,9 @@ import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ObjectSubstitution
 - **The path normal form**: a step of a process is matched by a step of its path normal form, to a contractum
   equivalent by the laws with paths (`AmbCommRawStep.normal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -122,20 +127,20 @@ theorem comm_parts {free : FreeTypeContext} {bound : List TypeExpr} {input outpu
     (inputObject : isObjectPattern (.apply input [.lambda binder body]) = true)
     (outputTyped : HasType ambientCoreCalc free bound (.apply output [message]) procType)
     (outputObject : isObjectPattern (.apply output [message]) = true) :
-    ∃ sort, binder = none ∧ HasType ambientCoreCalc free (.base sort :: bound) body procType ∧
+    ∃ sort, HasType ambientCoreCalc free (.base sort :: bound) body procType ∧
       HasType ambientCoreCalc free bound message (.base sort) ∧ isObjectPattern body = true ∧
       isObjectPattern message = true ∧
       HasType ambientCoreCalc free bound (instantiateBVar message body) procType ∧
       isObjectPattern (instantiateBVar message body) = true := by
   obtain ⟨sort, inputListed, outputListed⟩ := channels_sort listed
-  obtain ⟨rfl, bodyTyped⟩ := input_inv inputListed inputTyped
+  have bodyTyped := input_inv inputListed inputTyped
   have messageTyped := output_inv outputListed outputTyped
   have bodyObject : isObjectPattern body = true := by
     simpa [isObjectPattern, isObjectPatternList] using inputObject
   have messageObject : isObjectPattern message = true := by
     simpa [isObjectPattern, isObjectPatternList] using outputObject
   have assigned := single_sorted messageTyped messageObject
-  refine ⟨sort, rfl, bodyTyped, messageTyped, bodyObject, messageObject, ?_, ?_⟩
+  refine ⟨sort, bodyTyped, messageTyped, bodyObject, messageObject, ?_, ?_⟩
   · rw [← substitute_single_eq_instantiateBVar]
     exact HasType.substituteBoundOnSupport bodyTyped _ fun index type _ lookup => assigned.typed index type lookup
   · rw [← substitute_single_eq_instantiateBVar]
@@ -163,7 +168,7 @@ theorem commStep_typed {free : FreeTypeContext} {source target : Pattern} (step 
       have outputTyped := members _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
       have outputObject := objects _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
       rw [sending] at outputTyped outputObject
-      obtain ⟨sort, -, -, -, -, -, receivedTyped, receivedObject⟩ :=
+      obtain ⟨sort, -, -, -, -, receivedTyped, receivedObject⟩ :=
         comm_parts listed inputTyped inputObject outputTyped outputObject
       refine ⟨bag_typed_of fun element member => ?_, bag_object_of fun element member => ?_⟩
       · rcases List.mem_cons.mp member with rfl | inRest
@@ -273,7 +278,7 @@ theorem AmbCommRawStep.normal {free : FreeTypeContext} {source target : Pattern}
       have outputObject := objects _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
       rw [sending] at outputTyped outputObject
       obtain ⟨sort, inputListed, outputListed⟩ := channels_sort listed
-      obtain ⟨rfl, bodyTyped⟩ := input_inv inputListed inputTyped
+      have bodyTyped := input_inv inputListed inputTyped
       have messageTyped := output_inv outputListed outputTyped
       have bodyObject : isObjectPattern body = true := by
         simpa [isObjectPattern, isObjectPatternList] using inputObject
@@ -309,7 +314,7 @@ theorem AmbCommRawStep.normal {free : FreeTypeContext} {source target : Pattern}
         simp only [channels, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
         rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
       have stepped := AmbCommRawStep.comm (elements := elements.map pathNF) (tail := none) listed i (by simpa using hi) j
-        (by simpa [List.eraseIdx_map] using hj) none (pathNF body) message
+        (by simpa [List.eraseIdx_map] using hj) binder (pathNF body) message
         (by simp [receiving, labelsNe.1])
         (by simp [List.eraseIdx_map, sending, messageNormal, labelsNe.2])
       rw [List.eraseIdx_map, List.eraseIdx_map] at stepped
@@ -353,7 +358,7 @@ theorem AmbCommRawStep.normal {free : FreeTypeContext} {source target : Pattern}
       obtain ⟨target', stepped, related⟩ := recurse (context.cons "Name") bodyTyped bodyObject
       refine ⟨.apply "ANu" [.lambda none target'], ?_,
         restrict_fill (language := ambientCommCalc) (block := ambientBlock) related⟩
-      simpa using AmbCommRawStep.res none stepped
+      simpa using AmbCommRawStep.res binder stepped
   | @ambient name content stepTarget inner recurse =>
       intro bound context typed object
       obtain ⟨nameTyped, contentTyped⟩ := amb_inv typed

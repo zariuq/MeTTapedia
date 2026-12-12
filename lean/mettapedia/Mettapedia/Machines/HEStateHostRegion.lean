@@ -1,4 +1,6 @@
-import Mettapedia.Machines.DeterministicRegion
+module
+
+public import Mettapedia.Machines.DeterministicRegion
 
 /-!
 # Ready HE State operations at a native host boundary
@@ -16,6 +18,8 @@ admits writes and leaves generic reads canonical. Typed publication, resource
 root discovery, image ownership/collection, concurrency, allocation failure,
 source authority and C correspondence remain separate native obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationValidation
 
 /-!
 # Append-only refinement of the selected native-type foundation demand
@@ -14,6 +16,9 @@ residuals, and sparse generation sends it to the canonical append-only
 inclusion of the resulting flat calculus GSLTs.  Old carrier and occurrence
 slots therefore remain stable by construction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

@@ -1,6 +1,20 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
-import Mettapedia.Languages.MM0.MeTTa.Session.Sharing
+module
 
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
+public import Mettapedia.Languages.MM0.MeTTa.Session.Sharing
+import all Mettapedia.Languages.MM0.MeTTa.Session.Sharing
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Original MMB recorded-witness genealogy
 
@@ -15,6 +29,9 @@ prefix, including unused rows, before supplying original kernel derivations
 for generated references. Constructor/slot provenance, theorem dispatch and
 conversion continuations remain separate qualifications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

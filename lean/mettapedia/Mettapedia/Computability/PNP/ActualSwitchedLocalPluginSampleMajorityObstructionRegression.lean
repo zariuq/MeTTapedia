@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajorityObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajorityObstruction
 
 /-!
 # Regression checks for the sample-level plug-in majority obstruction
@@ -7,6 +9,8 @@ These checks keep the actual finite-sample majority endpoint attached to the
 full exact-visible Boolean rule family.  They also preserve the precise
 negative consequences for the current small-image bridge targets.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PluginSampleMajorityObstructionRegression
 

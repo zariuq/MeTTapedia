@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ContextStackEvaluation
-import Mathlib.Data.List.Induction
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.ContextStackEvaluation
+public import Mathlib.Data.List.Induction
 
 /-!
 # Constructor contexts and their summary actions
@@ -15,6 +18,8 @@ parameters belong in the frame label. The suffix pass computes every cell's
 summary, with exactly one summary application per cell.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ConstructorContext
@@ -25,7 +30,7 @@ structure Frame (Label : Type u) (Value : Type v) where
   label : Label
   before : List Value
   after : List Value
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Machines.ConstructorContext.Frame
 
 variable {Label : Type u} {Value : Type v} {Summary : Type w}
 

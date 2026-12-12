@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RationalTermGraph
-import Mathlib.Data.Fintype.Sum
+module
+
+public import Mettapedia.Machines.RationalTermGraph
+public import Mathlib.Data.Fintype.Sum
 
 /-!
 # One-sided matching of rational term graphs
@@ -15,6 +17,8 @@ elaborating object binders and realizing a certificate in native storage are
 separate boundaries. The finite certificate checker does not certify the C
 allocator or assert a cost bound for enumerating all possible certificates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.IndexedAppend
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.IndexedAppend
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagControls
+-- decide reads generated answers whose bags are ordered by List.insertionSort (not exposed upstream)
+import all Mathlib.Data.List.Sort
 
 /-!
 # Vector append's length through the front door
@@ -15,6 +19,8 @@ front door's closed formula (`AnswerBagReading.meaning_iff`):
 - the generated front door decides the length of small bags, and the runtime agrees (`three_of_three`,
   `not_two_of_three`), with the kernel evaluating the answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

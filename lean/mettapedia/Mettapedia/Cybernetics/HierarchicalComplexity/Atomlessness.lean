@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Basic
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Basic
 
 /-!
 # The atomicity boundary of simple-action counting
@@ -8,6 +10,8 @@ atomless relation has neither simple nodes nor a decreasing ordinal rank.
 This marks the boundary of the finite Commons--Pekker model; atomless ambient
 systems are not instances of that model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

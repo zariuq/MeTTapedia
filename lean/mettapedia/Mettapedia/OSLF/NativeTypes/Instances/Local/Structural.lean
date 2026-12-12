@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Structural.Execution
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.Execution
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.CalculusWitness
-import Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
-import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+module
+
+public import Mettapedia.Languages.MM0.Presentation.CalculusWitness
+public import Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
+public import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
 
 /-!
 # Admission in the MM0 tier
@@ -17,6 +19,9 @@ the resulting theories are the same. A proof file verified against its
 specification therefore has every proof accepted by the shared checker, and its
 axioms are exactly the specification's.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

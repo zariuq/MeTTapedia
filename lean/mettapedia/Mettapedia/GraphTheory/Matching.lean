@@ -2,11 +2,14 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Matching
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.SimpleGraph.Hall
-import Mathlib.Combinatorics.SimpleGraph.VertexCover
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Matching
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.Hall
+public import Mathlib.Combinatorics.SimpleGraph.VertexCover
+import Mathlib.Combinatorics.Hall.Basic
 
 /-!
 # König's theorem
@@ -21,6 +24,9 @@ side of the bipartition with Hall's theorem (Mathlib's
 * `SimpleGraph.IsBipartite.exists_isMatching_isVertexCover_ncard_eq`: a matching and a vertex
   cover of the same size.
 -/
+
+
+@[expose] public section
 
 namespace SimpleGraph
 

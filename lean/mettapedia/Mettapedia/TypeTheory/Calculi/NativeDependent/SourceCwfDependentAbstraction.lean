@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTypeFormerTerms
-import Mettapedia.TypeTheory.NativeLocalTypeDecoding
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTypeFormerTerms
+public import Mettapedia.TypeTheory.NativeLocalTypeDecoding
 
 /-!
 # Actual generated abstraction of an original dependent body
@@ -9,6 +11,9 @@ grammar, through its complete comprehension value. Its typing tree and
 parser produce the actual native dependent abstraction. The complete body
 comparison records every original source environment and witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

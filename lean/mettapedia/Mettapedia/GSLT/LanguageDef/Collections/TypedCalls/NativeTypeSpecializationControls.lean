@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSpecialization
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSpecialization
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveControls
 
 /-! # Specialization controls using the authored type rows -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,12 +17,12 @@ open Mettapedia.Machines.ReadOnlyQuery
 open Mettapedia.Machines.ReadOnlySpecialization
 open NativeTypeCallGraph NativeTypeRecursiveDriver NativeTypeRecursiveControls
 
-private def pending : PrimitiveStore
+def pending : PrimitiveStore
   | .closure _ => none
   | question => primitiveStore question
 
-private def call : Call := .infer true (sym "a")
-private def saved := prepare ops pending 2 1 call
+def call : Call := .infer true (sym "a")
+def saved := prepare ops pending 2 1 call
 
 private theorem saved_reads :
     saved.reads = [(.annotations (sym "a"), some (.types [sym "A"]))] := by
@@ -48,7 +53,7 @@ theorem closure_stays_live :
       saved.exactOn primitiveStore valid, expanded_answer]
     exact congrArg some inferred_and_tuple_questions_differ.1
 
-private def withoutAnnotation : PrimitiveStore
+def withoutAnnotation : PrimitiveStore
   | .annotations (.symbol "a") => some (.types [])
   | question => primitiveStore question
 

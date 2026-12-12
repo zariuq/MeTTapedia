@@ -1,5 +1,11 @@
-import Mettapedia.Logic.LP.SLDCompute
-import Mettapedia.Logic.LP.RuntimeReadback
+module
+
+public import Mettapedia.Logic.LP.SLDCompute
+public meta import Mettapedia.Logic.LP.SLDCompute
+public import Mettapedia.Logic.LP.RuntimeReadback
+public meta import Mettapedia.Logic.LP.RuntimeReadback
+public import Mettapedia.Logic.LP.Core
+public meta import Mettapedia.Logic.LP.Core
 
 /-!
 # Architectural canaries: the three executable boundary cases
@@ -23,6 +29,9 @@ the current architecture permanently red against overclaim:
    honestly reports `notFinite`.  Finite-mode and rational-mode correctness
    are therefore *separate* targets.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.ArchitectureCanaries
 

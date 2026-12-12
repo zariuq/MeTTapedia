@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasEquations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasBinderSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasEquations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasBinderSemantics
 
 /-!
 # Admission of the complete authored scope schemas in the native pi model
@@ -10,6 +12,9 @@ closed equation presentation therefore has a genuine finite-limit and closed
 interpretation into the authored pi equation model. Its constructor restriction
 is the previously qualified categorical continuation map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMWidthCharacterization
-import Mettapedia.Computability.PNP.BitFamilyUniformRecoveryLowerBound
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMWidthCharacterization
+public import Mettapedia.Computability.PNP.BitFamilyUniformRecoveryLowerBound
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP route consequence: the current sparse-threshold ERM liveness packet
@@ -23,6 +25,8 @@ liveness packet:
   `m > 2^(2*(n + 2k) + 1)` once the earlier width characterization yields
   `n ≤ r`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

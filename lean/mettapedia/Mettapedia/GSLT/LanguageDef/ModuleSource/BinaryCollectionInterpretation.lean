@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionLowering
-import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraInterpretation
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraInterpretation
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
 
 /-!
 # Source binary algebras and their packed collection interpretation
@@ -15,6 +17,9 @@ These theorems concern defined first-order carrier interpretations. They do
 not identify independent collection-data observations, decide arbitrary extra
 equation theories or establish firing coverage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

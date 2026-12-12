@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedVectorPositions
-import Mettapedia.Logic.HOL.SuccessorOrderPositionBounds
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPositions
+public import Mettapedia.Logic.HOL.SuccessorOrderPositionBounds
 
 /-!
 # Every lookup position is below its vector index
@@ -8,6 +10,9 @@ The least lookup relation is eliminated into the successor-closure order.
 Only natural induction is retained as an arithmetic premise. Constructor
 injectivity and zero/successor separation are unnecessary for this bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunication
-import Mettapedia.OSLF.Syntax.ContextualRigidTerms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunication
+public import Mettapedia.OSLF.Syntax.ContextualRigidTerms
 
 /-!
 # Name and active-process views of a rho continuation
@@ -13,6 +15,9 @@ The source remains the existing intrinsic rho binding syntax. Quotation
 sealing requires the source's separate quotation-safety contract; this
 traversal alone does not select a global quotation policy for Prime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,7 +65,7 @@ def compileName {Γ Δ : Ctx base} (environment : Environment declaration Γ Δ)
   | .var position => environment.name position
   | .op .quo (.cons body .nil) => quote (compileProcess environment body)
 termination_by name => termSize name
-decreasing_by all_goals (simp only [termSize,argsSize]; omega)
+decreasing_by simp only [termSize,argsSize]; omega
 
 def compileProcess {Γ Δ : Ctx base} (environment : Environment declaration Γ Δ) :
     Term base Γ .pr → Term (signature base declaration) Δ .pr
@@ -115,7 +120,7 @@ theorem compileName_instantiate {Γ Δ : Ctx base} (assignment : Assignment decl
       change quote (instantiate assignment (compileProcess environment body)) = _
       rw [compileProcess_instantiate]
 termination_by name => termSize name
-decreasing_by all_goals (simp only [termSize,argsSize]; omega)
+decreasing_by simp only [termSize,argsSize]; omega
 
 theorem compileProcess_instantiate {Γ Δ : Ctx base} (assignment : Assignment declaration next)
     (environment : Environment declaration Γ Δ) : ∀ process : Term base Γ .pr,

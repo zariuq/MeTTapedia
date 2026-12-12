@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextSupport
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 
 /-!
 # Comparing named parameter and ambient context substitution
@@ -10,6 +12,8 @@ images directly, while fixing existing local binders and retaining unassigned
 matcher variables. Both actions are the existing structural substitutions.
 This comparison does not execute explicit substitutions or match queries.
 -/
+
+@[expose] public section
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Substitution

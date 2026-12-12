@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ContextualSplitting
-import Mettapedia.OSLF.Syntax.LinearContexts
-import Mettapedia.OSLF.Syntax.ModalityAndObservation
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualSplitting
+public import Mettapedia.OSLF.Syntax.LinearContexts
+public import Mettapedia.OSLF.Syntax.ModalityAndObservation
 
 /-!
 # Every transition is a located event, and every located event is a modality
@@ -23,6 +25,8 @@ That makes the splitting load-bearing rather than decorative: it is the datum
 that carries a transition back to a located modality, and nothing else in the
 development does that.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

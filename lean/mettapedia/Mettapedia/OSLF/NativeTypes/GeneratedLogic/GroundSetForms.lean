@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetReadings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetReadings
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetReadings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 /-!
 # Canonical forms for ground set languages, read with either
 
@@ -17,6 +20,9 @@ with canonical forms whose regions list each set's steps at presentations with s
 - **For the front door** (`forms`). On the pool from `{A}` it proves that some run reaches `{B}` and refutes that
   every run does, as the language's semantics has it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

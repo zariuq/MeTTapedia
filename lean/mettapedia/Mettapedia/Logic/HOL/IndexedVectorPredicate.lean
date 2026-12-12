@@ -1,6 +1,9 @@
-import Mettapedia.Logic.HOL.PredicatePair
-import Mettapedia.Logic.HOL.PositivePredicate
-import Mettapedia.Logic.HOL.PredicateFixedPointInduction
+module
+
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Logic.HOL.PredicatePair
+public import Mettapedia.Logic.HOL.PositivePredicate
+public import Mettapedia.Logic.HOL.PredicateFixedPointInduction
 
 /-!
 # Constructed length-indexed vector membership
@@ -10,6 +13,9 @@ keeps the zero index, and its cons clause retains the predecessor, element
 guard and recursive tail membership. Constructor operations are parameters;
 monotonicity and induction are generated from the positive operator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -212,17 +218,8 @@ def unfold_member (elements : Term Const Γ (signature.element ⇒ .prop))
       (PredicateFixedPoint.least_postfixed (signature.operator elements) (signature.code elements).operator_monotone)
       present)
 
-private theorem subst_vars {carrier : Ty Base} (term : Term Const Γ carrier) :
+theorem subst_vars {carrier : Ty Base} (term : Term Const Γ carrier) :
     subst (fun {type} (index : Var Γ type) => Term.var index) term = term := HOL.subst_id term
-
-private theorem subst_drop_shift {type carrier : Ty Base} (value : Term Const Γ type)
-    (term : Term Const Γ carrier) :
-    subst (Subst.comp (Subst.single value) (fun index => Term.var (.vs index))) term = term := by
-  have identity : (Subst.comp (Subst.single value) (fun index => Term.var (.vs index)) : Subst Const Γ Γ) =
-      (fun {type} (index : Var Γ type) => Term.var index) := by
-    funext type index
-    rfl
-  rw [identity, subst_vars]
 
 def apply_step (elements : Term Const Γ (signature.element ⇒ .prop)) (property : Term Const Γ signature.Property)
     (index : Term Const Γ signature.number) (head : Term Const Γ signature.element) (tail : Term Const Γ signature.vector)

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureProgress
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureProgress
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
 
 /-! Healthy reachable frames carry a checked provider snapshot. Replacing
 the immutable provider preserves the actual shared plan's admission, and
 resumed runs retain every encoded seed fact. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

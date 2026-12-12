@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PersistentParts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PersistentParts
 
 /-! # Counting focus positions without enumerating them
 In a chronological graph each child port contributes its child's path count,
@@ -6,6 +8,8 @@ including repeated ports to the same address. Roots are a separate observer.
 The reference produces the actual part paths; the count fold builds none.
 The bound counts graph items, not constant-time arithmetic on arbitrary naturals.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PathMultiplicity
 open Mettapedia.Algorithms.Compression.CompactDag

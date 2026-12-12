@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Card
-import Mettapedia.Computability.PNP.PNPv13TraceCapture
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mettapedia.Computability.PNP.PNPv13TraceCapture
 
 /-!
 # PNP v13 trace-capture cardinality obstruction
@@ -12,6 +14,8 @@ map must already be injective on the target-relevant support.
 Therefore any finite trace alphabet used to encode all target-relevant Boolean
 observers must be at least as large as the target-relevant state set itself.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

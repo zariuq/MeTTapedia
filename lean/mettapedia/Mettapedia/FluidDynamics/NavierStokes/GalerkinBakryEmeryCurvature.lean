@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.BakryEmeryConditionalReduction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.BakryEmeryConditionalReduction
 
 /-!
 # Finite Galerkin Bakry-Emery curvature certificates
@@ -18,6 +20,8 @@ From those fields Lean proves the constant `CD(-K, infinity)` input required by
 `bakryEmeryGradientEstimate`, and then reuses the existing conditional
 Navier-Stokes BKM gate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

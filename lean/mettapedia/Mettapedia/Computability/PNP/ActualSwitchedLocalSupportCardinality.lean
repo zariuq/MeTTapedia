@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportFullRule
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportFullRule
 
 /-!
 # Full-rule support cardinality consequences
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportFullRule
 Cardinality consequences of support maps that are smaller than the full
 exact-visible surface, including impossible uniform sections and cover bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

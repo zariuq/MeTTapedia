@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E1
 
 /-!
 # Gauthier OEIS qprove syntax
@@ -9,6 +11,8 @@ and list evaluators.  This file therefore records exactly the syntax-level
 languageDef data: operator names, arities, higher-order arities, and formula
 well-formedness for the fixed-arity formula symbols visible in `qsyntax.sml`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierQProve
 

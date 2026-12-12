@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # A candidate state: knowledge located per alternative
@@ -25,6 +27,8 @@ shared or retired, the located firings are the firings of the present step, admi
 they are, with the same results. A choice that forks a location copies a store and renames nothing,
 since locations are read separately; a firing never reads another location's store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

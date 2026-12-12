@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
 
 /-!
 # Constructive material families and terms over observation classes
@@ -14,6 +16,8 @@ The class carrier uses full proposition-valued subsets of the source; the
 material decoders use graph-family range and union. These constructions do
 not assert their availability in an exponentiation-only foundation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

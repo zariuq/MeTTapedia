@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.Syntax.BindingWireData
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Rules
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireData
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Rules
+public import Mathlib.Data.List.FinRange
 
 /-! # Verified append-only tables for generated rule certificates -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

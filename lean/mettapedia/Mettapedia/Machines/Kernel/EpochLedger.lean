@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Kernel.EpochTransition
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Kernel.EpochTransition
+public import Mathlib.Tactic
 
 /-!
 # A bounded committed epoch ledger
@@ -13,6 +15,8 @@ The local commutation theorem is the first erasure rule. It permits exchanging
 two adjacent inputs only when their transformations commute at that state.
 Per-sender independence and whole-run erasure are later layers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

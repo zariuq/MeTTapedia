@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.FiniteHornSaturation
+module
+
+public import Mettapedia.GSLT.Parsing.FiniteHornSaturation
 
 /-!
 # Pointwise fact projections erase list structure
@@ -18,6 +20,8 @@ order by adding positions, prefixes, or transitions to its facts. The theorem
 says that such structure is necessary whenever the source verdict observes
 it; a position-free set projection does not make the structure disappear.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PointwiseProjection
 

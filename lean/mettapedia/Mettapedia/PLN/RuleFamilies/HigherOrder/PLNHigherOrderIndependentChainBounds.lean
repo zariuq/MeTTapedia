@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainBounds
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainBounds
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Higher-Order Independent Chain Bounds
@@ -8,6 +10,9 @@ This module adds stronger chain bounds under an explicit quadratic/RSS-style
 certificate.  The conservative additive and bottleneck laws remain canonical;
 these theorems describe what becomes available under stronger assumptions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

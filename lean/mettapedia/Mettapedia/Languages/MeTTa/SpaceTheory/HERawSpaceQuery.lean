@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.OrderedSpaceReads
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
+module
+
+public import Mettapedia.Languages.MeTTa.HE.OrderedSpaceReads
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
+
+@[expose] public section
 
 /-!
 # The raw equation caller consumes a space's offered word
@@ -267,3 +271,5 @@ theorem dispatchIndexed_exact (alphabet : IndexedSpaceQuery.Alphabet) (profile :
 #print axioms dispatchIndexed_exact
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
+
+end

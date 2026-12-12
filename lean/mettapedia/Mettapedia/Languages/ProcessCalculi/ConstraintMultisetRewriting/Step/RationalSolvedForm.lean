@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalDecision
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalDecision
 
 /-!
 # The solved form, computed
@@ -15,6 +17,8 @@ it solves the store (`subst_solved`), and every solution `δ` satisfies `δ ∘ 
 unification as a computation: it returns a finite presentation of a most general solution, or a
 refutation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -76,7 +80,7 @@ theorem rep_rigid {k m : N} (joined : NodeJoined G E k m) (rigid : (G.label m).i
   have present : (G.rigidOf (G.classOf E k)).Nonempty :=
     ⟨m, Finset.mem_filter.mpr ⟨(G.mem_classOf E).mpr joined, rigid⟩⟩
   unfold rep repOf
-  rw [dif_pos present]
+  rw [dite_eq_left present]
   exact (Finset.mem_filter.mp (Finset.min'_mem _ present)).2
 
 /-- **The solved form, as a finite graph on the same nodes.** -/
@@ -121,7 +125,7 @@ theorem solvedRaw_at_var {k : N} {v : σ.vars} (labelled : G.label k = .var v) :
     G.solvedRaw E v = (G.solvedGraph E).unfold k := by
   have present : (G.varNodes v).Nonempty := ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ _, labelled⟩⟩
   unfold solvedRaw
-  rw [dif_pos present]
+  rw [dite_eq_left present]
   have least := (Finset.mem_filter.mp (Finset.min'_mem _ present)).2
   refine G.solved_unfold_congr E (G.rep_congr E (.same ?_))
   rw [G.unfold_of_var least, G.unfold_of_var labelled]

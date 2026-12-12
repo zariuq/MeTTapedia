@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Characterization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Characterization
 
 /-!
 # A finite program cannot tell apart two constants it does not mention
@@ -17,6 +19,9 @@ two constants beyond them in every row (`swapRow`) commutes with instantiation o
 The oracle of the even constants is the rewriting of a set of positive ground rules, one for each even constant
 (`oracle_presented`). The hypothesis it fails is finiteness of the program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

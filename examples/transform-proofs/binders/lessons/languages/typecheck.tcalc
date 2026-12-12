@@ -1,0 +1,15 @@
+; coq_software_foundations/plf-current/Typechecking.v: a type checker for the calculus with booleans, as a
+; judgment (checks t T) with one rule for each clause of the function. Read after stlc-bool.tcalc. The clause of
+; an abstraction checks the body with the new variable assumed to check at its type.
+(native-binder lam)
+(family checks (more C_App (more C_Abs (more C_Tru (more C_Fls (more C_Test end))))))
+(constructor C_App checks (more (checks $f (arrow $a $r)) (more (checks $e $a) end)) (checks (app $f $e) $r))
+(constructor C_Abs checks (more (forall (lam (implies (checks ^0 $a) (checks (@apply $B ^0) $r)))) end)
+  (checks (abs $a (lam (@apply $B ^0))) (arrow $a $r)))
+(constructor C_Tru checks end (checks tru bool))
+(constructor C_Fls checks end (checks fls bool))
+(constructor C_Test checks (more (checks $c bool) (more (checks $t $T) (more (checks $e $T) end))) (checks (test $c $t $e) $T))
+; A variable is assumed in checks and in typed, and in both at once.
+(assumption checks $x (checks $x $A))
+(assumption typed $x (typed $x $A))
+(together $x (checks $x $A) (typed $x $A))

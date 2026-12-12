@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.MultiBinderPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.MultiBinderPresheaf
 
 /-!
 # Authored binding operators as natural transformations
@@ -9,6 +11,9 @@ operator-substitution law is exactly the naturality square. This packages the
 actual authored syntax operations in the same presheaf category that holds
 programs and individual firing events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

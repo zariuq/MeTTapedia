@@ -1,12 +1,16 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportTransfer
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportAdaptive
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportFullRule
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportCardinality
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportOneBlock
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportTransfer
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportAdaptive
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportFullRule
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportCardinality
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportOneBlock
 
 /-!
 # Finite observed-support regression checks for the actual-local support obstruction
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

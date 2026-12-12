@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Control.StrategyBlockMeaning
-import Mettapedia.GSLT.Compilation.EvaluationFocusBlocks
-import Mettapedia.GSLT.LanguageDef.ModuleSource.LocalStrategies
+module
+
+public import Mettapedia.GSLT.Control.StrategyBlockMeaning
+public import Mettapedia.GSLT.Compilation.EvaluationFocusBlocks
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LocalStrategies
 
 /-! # Selecting a module-local strategy for the public addressed compiler -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open LanguageDef.ModuleSource (Module Document ApplicationPolicy elaborate UniqueStrategy selectStrategy StrategyError)

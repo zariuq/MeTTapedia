@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelInferenceRules
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelInferenceRules
 
 /-!
 # Maintained MM0 HOL binding and substitution schemas
@@ -10,6 +12,8 @@ elimination also keeps its result independent. Two-name renaming retains two
 separate bound formals. The equality type-recovery schemas support the shared
 binding constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

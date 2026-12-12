@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.SortedRootObservation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+module
+
+public import Mettapedia.GSLT.Compilation.SortedRootObservation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
 
 /-! # The two-sorted root observation of the authored Coins language
 
@@ -9,6 +11,9 @@ The authored observations of a coin return a side. Their root compiler emits
 three ordinary Transform rules. A checked Coin input admits exactly the
 Side observations specified by those rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -218,7 +223,7 @@ theorem rows_exactly_answers (p : Pattern) (row : NamesOnTheStep.Expr) :
 the two-sorted observations of one firing of the installed three rules. -/
 theorem answers_firing {p q : Pattern} {state : SState Nat} (reads : ReadsBag state {encode p}) :
     q ∈ answers p ↔ CarrierTyped source coin p ∧ CarrierTyped source side q ∧
-    ∃ firing : RuleSyntax.Firing Nat E {r | r ∈ rootRules schemas} state.frame,
+    ∃ firing : RuleSyntax.Firing Nat E (RuleSyntax.Program.ofList (rootRules schemas)) state.frame,
       ∃ admitted : (schematicStep Nat (rootRules schemas)).Admits firing,
         ReadsBag ((schematicStep Nat (rootRules schemas)).result firing admitted) {encode q} :=
   program.answers_iff_firing reads

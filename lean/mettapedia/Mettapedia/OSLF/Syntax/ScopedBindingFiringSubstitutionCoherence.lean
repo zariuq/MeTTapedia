@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingDeclarationInstances
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitution
-import Mettapedia.OSLF.Syntax.ScopedBindingSubstitutionCoherence
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingDeclarationInstances
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitution
+public import Mettapedia.OSLF.Syntax.ScopedBindingSubstitutionCoherence
 
 /-!
 # Complete identity and composition readouts for binding firings
@@ -13,6 +15,8 @@ identity and composition equations follow from those earned laws, and
 compare both actual firing constructions. The original receipt chains
 remain distinct data; flattening their readings does not erase them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

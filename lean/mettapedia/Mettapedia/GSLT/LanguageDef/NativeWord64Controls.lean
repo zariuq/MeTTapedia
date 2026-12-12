@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64Expression
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.GSLT.LanguageDef.NativeWord64Expression
 
 /-! # Boundary and refusal controls for the native unsigned primitive profile -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -104,12 +109,12 @@ theorem true_and_preserves_fault :
 theorem false_or_preserves_fault :
     targetBoolean .or (.ok false) (fun _ => .error .shiftOutOfRange) = .error .shiftOutOfRange := rfl
 
-private def faultingEnvironment : TargetEnvironment := fun _ _ => .error .invalidRequest
+def faultingEnvironment : TargetEnvironment := fun _ _ => .error .invalidRequest
 
-private def divideByZero : SourceExpression .word :=
+def divideByZero : SourceExpression .word :=
   .binary (.word .div) (.literal (bounded 64 1)) (.literal (bounded 64 0))
 
-private def shiftBy64 : SourceExpression .word :=
+def shiftBy64 : SourceExpression .word :=
   .binary (.word .shl) (.literal (bounded 64 1)) (.literal (bounded 64 64))
 
 theorem composed_false_and_prunes_division :

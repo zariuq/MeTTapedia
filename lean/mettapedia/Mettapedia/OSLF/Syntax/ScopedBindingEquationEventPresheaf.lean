@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationEvents
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationEvents
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
 
 /-!
 # Coherent reindexing of complete permitted binding occurrences
@@ -10,6 +12,8 @@ actual event presheaf and natural endpoint maps into the existing authored
 equation-class presheaf. Only permission proofs are omitted by the injective
 payload comparison used in the proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

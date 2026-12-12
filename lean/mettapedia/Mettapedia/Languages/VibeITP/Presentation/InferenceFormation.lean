@@ -1,4 +1,12 @@
-import Mettapedia.Languages.VibeITP.Presentation.InferenceProgram
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InferenceProgram
+import all Mettapedia.Languages.VibeITP.Presentation.InferenceProgram
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.UInt.Basic
+@[expose] public section
 
 /-!
 # Exact authored term and statement formation
@@ -290,3 +298,5 @@ theorem formation_computes_for_signature (signature : Spec.Sig) (term : Spec.Ter
   exact wellFormed_computes _ term
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalInference
+
+end

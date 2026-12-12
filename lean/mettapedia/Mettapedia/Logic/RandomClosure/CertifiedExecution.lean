@@ -1,6 +1,8 @@
-import Mettapedia.Logic.RandomClosure.DistributionalEvidence
-import Mettapedia.Logic.WorldModel.DistributionalSpaceExecution
-import Mettapedia.Logic.LP.PropositionalChainer
+module
+
+public import Mettapedia.Logic.RandomClosure.DistributionalEvidence
+public import Mettapedia.Logic.WorldModel.DistributionalSpaceExecution
+public import Mettapedia.Logic.LP.PropositionalChainer
 
 /-!
 # Source-derived closure tables and persistent products
@@ -10,6 +12,9 @@ correctness is proved against finitary derivations, not an assumed response
 table. Product updates rebuild ancestors without division, including when
 old rows contain zeros. Counts below concern row multiplications, not bit cost.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Logic.RandomClosure.CertifiedExecution
@@ -603,10 +608,8 @@ theorem treeQueryMass_correct (seed : Finset boundary) (q : boundary)
     (by intro F; simp only [rowCode_correct])]
   convert component_query_mass (fun i w => (sources i w).component) (boundary : Set A)
     inside separated weights (seed : Set boundary) q using 1
-  congr 1
-  congr 1
-  ext w
-  simp
+  refine Finset.sum_congr (by congr 1; exact Subsingleton.elim _ _) fun w _ => by
+    simp
 
 def treeProbability (seed : Finset boundary) (q : boundary) : Option ℚ :=
   let z := (fullTree sources weights boundary).root ∅

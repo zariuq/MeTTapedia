@@ -1,9 +1,11 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Sigma
-import Mettapedia.TypeTheory.CwfTarskiUniverse
-import Mettapedia.TypeTheory.ExactCodeModalityModel
-import Mettapedia.TypeTheory.ModalCwfFibre
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Sigma
+public import Mettapedia.TypeTheory.CwfTarskiUniverse
+public import Mettapedia.TypeTheory.ExactCodeModalityModel
+public import Mettapedia.TypeTheory.ModalCwfFibre
 
 /-!
 # A common dependent and exact-code model, with its universe boundary
@@ -23,6 +25,8 @@ Pi/Sigma-closed universe hierarchy.
 The module compares semantic capabilities.  It does not select a calculus,
 an equality policy, a conversion algorithm, or a product language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

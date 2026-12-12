@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissionExecution
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissionExecution
 
 /-! # Exact sequential admission and preservation of the admitted theory -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

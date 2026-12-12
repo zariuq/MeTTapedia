@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalControls
-import Mettapedia.OSLF.Framework.RhoScopeSeedReadings
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalControls
+public import Mettapedia.OSLF.Framework.RhoScopeSeedReadings
 
 /-!
 # Canonical source classes and equation-compatible scope readings
@@ -13,3 +15,5 @@ atomic-name-seed scope readings have a checked separator and distinct base
 cardinalities; their counting and general membership obligations remain
 separate from class equality and quotation admission.
 -/
+
+@[expose] public section

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplatePublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalPublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplatePublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalPublication
 
 /-!
 # Constructed conditional templates keep private holes and public captures
@@ -10,6 +12,8 @@ equations. A later read opens the private holes afresh and keeps the
 declared actor captures. Conditions remain in their row; storing the row
 does not assert them in the caller's global information problem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

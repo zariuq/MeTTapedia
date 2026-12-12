@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.BackwardNarrowing
+module
+
+public import Mettapedia.OSLF.Framework.BackwardNarrowing
 
 /-!
 # The backward box over Herbrand states, with case splitting
@@ -20,6 +22,8 @@ the premise's counted instances. Two disciplines are given:
 `splitPastBox` checks the box with a splitting allowance; its verdicts are theorems
 (`splitPastBox_proved`, `splitPastBox_refuted`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

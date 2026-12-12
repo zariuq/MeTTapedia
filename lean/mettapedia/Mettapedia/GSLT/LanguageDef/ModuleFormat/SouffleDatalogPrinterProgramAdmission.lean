@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterCompoundAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterCompoundAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSource
+
+@[expose] public section
 
 /-! Total source printing for an independently specified Datalog IR domain.
 Admission states lexical class membership, integer bounds, supported column
@@ -134,3 +138,5 @@ theorem admitted_prints_source (program : Program) (admitted : ProgramAdmitted p
 #print axioms admitted_prints_source
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter
+
+end

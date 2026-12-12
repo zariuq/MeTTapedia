@@ -1,9 +1,11 @@
-import Mettapedia.PLN.WorldModel.ForgettingEvidenceLaws
-import Mettapedia.PLN.WorldModel.LedgerRetraction
-import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
-import Mettapedia.GSLT.Causality.SemiringFactStores
-import Mathlib.Algebra.MvPolynomial.Monad
-import Mathlib.Algebra.MvPolynomial.Variables
+module
+
+public import Mettapedia.PLN.WorldModel.ForgettingEvidenceLaws
+public import Mettapedia.PLN.WorldModel.LedgerRetraction
+public import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
+public import Mettapedia.GSLT.Causality.SemiringFactStores
+public import Mathlib.Algebra.MvPolynomial.Monad
+public import Mathlib.Algebra.MvPolynomial.Variables
 
 /-!
 # Retraction on how-provenance: deletion is the substitution homomorphism
@@ -72,6 +74,8 @@ Forgetting the symbol `p` from `{p, p → q}` keeps the consequence `q`; retract
 `p` retracts `q` (`Controls.symbol_and_data_forgetting_differ`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.PLN.WorldModel.ProvenanceRetraction
@@ -118,22 +122,23 @@ theorem deletion_monomial (S : Finset σ) (d : σ →₀ ℕ) (r : ℕ) :
 /-- **The coefficient of a monomial after deletion**: kept when the monomial avoids the withdrawn
 tokens, zero otherwise. -/
 theorem coeff_deletion (S : Finset σ) (p : MvPolynomial σ ℕ) (m : σ →₀ ℕ) :
-    coeff m (deletion S p) = if Disjoint m.support S then coeff m p else 0 := by
+    (deletion S p).coeff m = if Disjoint m.support S then p.coeff m else 0 := by
   induction p using MvPolynomial.induction_on' with
   | monomial u a =>
       rw [deletion_monomial]
       by_cases hum : u = m
       · subst hum
         split_ifs <;> simp
-      · have other : coeff m (monomial u a) = 0 := by rw [coeff_monomial, if_neg hum]
+      · have other : (monomial u a).coeff m = 0 := by rw [coeff_monomial, if_neg hum]
         split_ifs <;> simp [other]
   | add p q hp hq =>
-      rw [map_add, coeff_add, coeff_add, hp, hq]
+      rw [map_add, AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_add,
+        Finsupp.add_apply, Finsupp.add_apply, hp, hq]
       split_ifs <;> simp
 
 /-- **Deletion manufactures no derivation.** -/
 theorem coeff_deletion_le (S : Finset σ) (p : MvPolynomial σ ℕ) (m : σ →₀ ℕ) :
-    coeff m (deletion S p) ≤ coeff m p := by
+    (deletion S p).coeff m ≤ p.coeff m := by
   rw [coeff_deletion]
   split_ifs <;> simp
 
@@ -181,12 +186,12 @@ theorem deletion_eq_self_of_disjoint {S : Finset σ} {p : MvPolynomial σ ℕ}
 theorem deletion_eq_zero_of_vars_subset {S : Finset σ} {p : MvPolynomial σ ℕ}
     (hvars : p.vars ⊆ S) (hconst : constantCoeff p = 0) : deletion S p = 0 := by
   ext m
-  rw [coeff_deletion, coeff_zero]
+  rw [coeff_deletion, AddMonoidAlgebra.coeff_zero]
   split_ifs with hm
   · by_contra hne
     by_cases m0 : m = 0
     · subst m0
-      exact hne ((congrFun constantCoeff_eq p).symm.trans hconst)
+      exact hne ((constantCoeff_eq p).symm.trans hconst)
     · obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.mpr m0
       exact Finset.disjoint_left.mp hm hi
         (hvars ((mem_vars_iff_mem_support i).mpr ⟨m, mem_support_iff.mpr hne, hi⟩))
@@ -356,7 +361,7 @@ theorem provSupport_nonempty {p : MvPolynomial σ ℕ} (h : p ≠ 0) : (provSupp
       intro hv
       apply h
       rw [vars_eq_empty_iff_eq_C.mp hv,
-        show p.coeff 0 = 0 from (congrFun constantCoeff_eq p).symm.trans hc, map_zero]
+        show p.coeff 0 = 0 from (constantCoeff_eq p).symm.trans hc, map_zero]
     obtain ⟨x, hx⟩ := Finset.nonempty_of_ne_empty hv
     exact ⟨some x, some_mem_provSupport.mpr hx⟩
   · exact ⟨none, none_mem_provSupport.mpr hc⟩
@@ -394,20 +399,20 @@ theorem forgetTokens_relevance {Claim : Type} {S : Finset σ} {W : ProvState Cla
 
 /-- **No manufactured evidence**: no derivation of any claim is created. -/
 theorem forgetTokens_no_manufactured {Claim : Type} (S : Finset σ) (W : ProvState Claim σ)
-    (q : Claim) (m : σ →₀ ℕ) : coeff m (forgetTokens S W q) ≤ coeff m (W q) :=
+    (q : Claim) (m : σ →₀ ℕ) : (forgetTokens S W q).coeff m ≤ (W q).coeff m :=
   coeff_deletion_le S (W q) m
 
 /-- Provenance polynomials ordered coefficientwise: one carries at most the derivations of the
 other. -/
 @[instance_reducible] noncomputable def coeffOrder : PartialOrder (MvPolynomial σ ℕ) :=
-  PartialOrder.lift (fun p m => coeff m p) fun _ _ h => MvPolynomial.ext_iff.mpr fun m => congrFun h m
+  PartialOrder.lift (fun p m => p.coeff m) fun _ _ h => MvPolynomial.ext_iff.mpr fun m => congrFun h m
 
 section Ordered
 
 attribute [local instance] coeffOrder
 
 omit [DecidableEq σ] in
-theorem le_iff_coeff_le {p q : MvPolynomial σ ℕ} : p ≤ q ↔ ∀ m, coeff m p ≤ coeff m q :=
+theorem le_iff_coeff_le {p q : MvPolynomial σ ℕ} : p ≤ q ↔ ∀ m, p.coeff m ≤ q.coeff m :=
   Iff.rfl
 
 /-- **Deleting tokens is a retraction layer on provenance-annotated claims**, with polynomials

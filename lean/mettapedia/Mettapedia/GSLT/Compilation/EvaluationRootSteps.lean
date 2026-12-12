@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationRootProfile
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRootProfile
 
 /-! # The reachable control phases of a root-only evaluator
 
@@ -7,6 +9,9 @@ contraction event uses an actual source step. The other events have a
 strictly decreasing administrative rank. The checked emitted language
 realizes and reflects these transitions on every licensed ground state.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.RootExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax

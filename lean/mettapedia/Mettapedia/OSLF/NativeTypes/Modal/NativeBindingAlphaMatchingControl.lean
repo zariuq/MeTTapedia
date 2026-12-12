@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingMatchInstantiation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingMatchInstantiation
 
 /-!
 # Raw repeated captures distinguish alpha-equivalent display labels
@@ -9,13 +11,16 @@ match a repeated metavariable. Canonical semantic carrier comparisons do
 not supply reflection for arbitrary unnormalized raw matching.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.Modal.NativeBindingAlphaMatchingControl
 
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 def spec : RuleBindingSpec := { dependencies := [("X", [])], occurrences := [] }
 def rule : RewriteRule := {

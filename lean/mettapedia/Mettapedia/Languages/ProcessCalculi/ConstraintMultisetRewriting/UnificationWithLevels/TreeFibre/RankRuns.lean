@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.OneSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.OneSolver
 
 /-!
 # Runs driven by the rank, with no budget of rounds
@@ -23,6 +25,9 @@ The bound of the inner loop is not fixed in advance: a round that lowers the fir
 arbitrarily, and the new bound is read from the new rank. A single budget read from the original rank does not exist
 for a lexicographic rank in general; the nested loop is what the order of ranks allows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

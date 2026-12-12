@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
 /-!
 # Shared matcher and contextual-rule reflection lemmas for MeTTaIL
@@ -15,6 +17,9 @@ MeTTaIL process-calculus adequacy proofs (cf. Plotkin, *A Structural Approach to
 Operational Semantics*, JLP 2004; Meredith & Radestock, *A Reflective
 Higher-Order Calculus*, ENTCS 2005).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

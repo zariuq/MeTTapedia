@@ -37,9 +37,13 @@ derivation-independent condition, kept because it is checkable without
 reference to a particular run.  It is strictly stronger — the full prelude
 refutes it while still allowing certified pure runs.
 -/
-import Mettapedia.Languages.MeTTa.HE.StateFreeFragment
-import MettaHyperonFull.Minimal.Stdlib
-import MettaHyperonFull.Proofs.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.StateFreeFragment
+public import MettaHyperonFull.Minimal.Stdlib
+public import MettaHyperonFull.Proofs.Substitution
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.StateFreeExecution
 

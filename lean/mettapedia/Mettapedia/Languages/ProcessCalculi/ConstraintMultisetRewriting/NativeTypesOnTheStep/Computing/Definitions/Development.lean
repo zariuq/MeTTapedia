@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Verdict
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Verdict
+import all Init.Prelude
 
 /-!
 # A development: definitions by rows, each used by the next
@@ -31,6 +34,9 @@ In the checker's source form, over the vectors package:
 * `selfDef`: a declared type that mentions the vector matched by `nil`, where the naive compilation of
   the `nil` row is not typed (`self : Π A n (xs : vec A n). Id (vec A n) xs xs`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

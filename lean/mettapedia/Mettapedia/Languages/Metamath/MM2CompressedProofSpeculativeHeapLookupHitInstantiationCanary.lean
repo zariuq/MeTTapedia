@@ -1,6 +1,18 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitInputData
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitInputData
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitInputData
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitDirectCanary
+import all Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+import all Mettapedia.Languages.ProcessCalculi.MORK.InvertibleHead
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeDirectProofScheduling
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitTerminalCanary
+import all Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+import all Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
+import all Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
 /-!
 # Matcher witness for the direct speculative proof hit
 
@@ -8,6 +20,9 @@ A row computed on the minimal positive interface is lifted monotonically into
 the actual assembled post-terminal state.  The one row instantiates every
 consumed and emitted datum of the transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

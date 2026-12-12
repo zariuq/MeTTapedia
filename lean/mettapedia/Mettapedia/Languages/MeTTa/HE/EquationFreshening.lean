@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
-import Mettapedia.Languages.MeTTa.HE.EquationScope
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+public import Mettapedia.Languages.MeTTa.HE.EquationScope
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -61,9 +66,10 @@ theorem incoming_satisfaction_reindex {live : List Atom} {query : Atom} {incomin
       (by simp only [EquationScope.visibleNames, List.mem_append]; tauto)
   simp only [Function.comp_apply, fixed name visible]
 
-/-- Source fresh-instance transport uses logical conjunction rather than an
-operational merge representation. It accepts arbitrary incoming aliases and
-preserves the whole output theory under one caller-fixed permutation. -/
+/-- Source fresh-instance transport accepts arbitrary incoming aliases and
+preserves the whole output theory under one caller-fixed permutation. The
+target record is HE's merge of the target match into the incoming record, so
+it holds no variable value. -/
 theorem occurrence_alpha_transport_logical
     {space : Space} {live : List Atom} {query lhs rhs sourcePattern sourceRhs
       targetPattern targetRhs emitted : Atom}
@@ -79,8 +85,7 @@ theorem occurrence_alpha_transport_logical
         targetPattern targetRhs targetMatched (renameTypeVars permutation emitted) targetOutput ∧
       (∀ valuation, HEBindingSatisfied valuation targetOutput ↔
         HEBindingSatisfied (valuation ∘ permutation) output) ∧
-      targetOutput = ⟨targetMatched.assignments ++ incoming.assignments,
-        targetMatched.equalities ++ incoming.equalities⟩ := by
+      HEAssignmentsNonVariable targetOutput := by
   obtain ⟨permutation, fixed, patternEquation, rhsEquation⟩ :=
     alphaVariants_public_fixed_permutation source.selected.1 targetVariant
   have inverseFixed : ∀ name, QueryVisibleName live query incoming name →
@@ -103,11 +108,7 @@ theorem occurrence_alpha_transport_logical
       ((Spec.Match.SolutionTheory.matchRel_solution_iff source.selected.2 sourceModel).mp sourceParts.1)
   obtain ⟨targetMatched, targetMatch, targetMatchedSatisfied⟩ :=
     Spec.Match.Completeness.exists_specMatch_of_solution targetEquation
-  let targetOutput : Bindings :=
-    ⟨targetMatched.assignments ++ incoming.assignments,
-      targetMatched.equalities ++ incoming.equalities⟩
-  have targetMerge : Spec.Bindings.ScopeObservation.LogicalMergeRel targetMatched incoming targetOutput :=
-    Spec.Bindings.ScopeObservation.LogicalMergeRel.append_of_common_model
+  obtain ⟨targetOutput, targetMerge⟩ := (HEMergeRel.exists_iff_common_model targetMatched incoming).mpr
       ⟨_,specTypeBindingSatisfied_of_heBindingSatisfied targetMatchedSatisfied,
         specTypeBindingSatisfied_of_heBindingSatisfied targetIncoming⟩
   have theory (valuation : String → Metta.Atom) :
@@ -122,7 +123,7 @@ theorem occurrence_alpha_transport_logical
       patternEquation, applyClassSolution_renameTypeVars]
   refine ⟨permutation, targetMatched, targetOutput, fixed, patternEquation, rhsEquation,
     ⟨source.stored, ⟨targetVariant, targetMatch⟩,
-      ⟨targetMerge, ?_⟩⟩, theory, rfl⟩
+      ⟨targetMerge, ?_⟩⟩, theory, targetMerge.nonVariable⟩
   intro valuation satisfied
   unfold HEAtomEquationSatisfied
   rw [rhsEquation, applyClassSolution_renameTypeVars, applyClassSolution_renameTypeVars]
@@ -134,7 +135,7 @@ theorem occurrence_alpha_transport
     {space : Space} {live : List Atom} {query lhs rhs sourcePattern sourceRhs
       targetPattern targetRhs emitted : Atom}
     {incoming matched output : Bindings} {position : Nat}
-    (incomingNonvariable : HEAssignmentsNonVariable incoming)
+    (_incomingNonvariable : HEAssignmentsNonVariable incoming)
     (source : EquationQueryOccurrenceRel space live query incoming position lhs rhs
       sourcePattern sourceRhs matched emitted output)
     (targetVariant : AlphaVariantRel live query incoming lhs rhs targetPattern targetRhs) :
@@ -147,13 +148,7 @@ theorem occurrence_alpha_transport
       (∀ valuation, HEBindingSatisfied valuation targetOutput ↔
         HEBindingSatisfied (valuation ∘ permutation) output) ∧
       HEAssignmentsNonVariable targetOutput := by
-  obtain ⟨permutation,targetMatched,_,fixed,patternEquation,rhsEquation,selected,theory,rfl⟩ :=
-    occurrence_alpha_transport_logical source targetVariant
-  refine ⟨permutation,targetMatched,_,fixed,patternEquation,rhsEquation,selected,theory,?_⟩
-  intro key target member
-  rcases List.mem_append.mp member with matched | old
-  · exact Spec.Match.ModelTheory.specMatch_assignmentsNonVariable selected.selected.2 key target matched
-  · exact incomingNonvariable key target old
+  exact occurrence_alpha_transport_logical source targetVariant
 
 /-- A no-unifier certificate for one legal fresh instance rules out every
 other instance of the same stored row, including with alias-bearing callers.
@@ -174,7 +169,7 @@ theorem row_miss_of_instance
     ⟨stored,⟨otherInstance,viable.1⟩,viable.2,fun _ _ => rfl⟩
   obtain ⟨_,targetMatched,targetOutput,_,_,_,selected,_,_⟩ :=
     occurrence_alpha_transport_logical source variant
-  exact absent targetMatched targetOutput ⟨selected.selected.2,selected.result.1⟩
+  exact absent targetMatched targetOutput ⟨selected.selected.2,selected.result.1.logical⟩
 
 
 
@@ -187,23 +182,24 @@ to the evaluator's own instance names. -/
 
 mutual
 
-private theorem atomVariables_eq_typeVars : ∀ atom : Atom,
+protected theorem atomVariables_eq_typeVars : ∀ atom : Atom,
     atomVariables atom = TypeSubst.typeVars atom
   | .var _ => by simp [atomVariables, TypeSubst.typeVars]
   | .symbol _ => by simp [atomVariables, TypeSubst.typeVars]
   | .grounded _ => by simp [atomVariables, TypeSubst.typeVars]
   | .expression atoms => by
       simp only [atomVariables, TypeSubst.typeVars]
-      exact atomListVariables_eq_typeVarsList atoms
+      exact EquationFreshening.atomListVariables_eq_typeVarsList atoms
 
-private theorem atomListVariables_eq_typeVarsList : ∀ atoms : List Atom,
+protected theorem atomListVariables_eq_typeVarsList : ∀ atoms : List Atom,
     atomListVariables atoms = TypeSubst.typeVarsList atoms
   | [] => by simp [atomListVariables, TypeSubst.typeVarsList]
   | atom :: atoms => by
       simp only [atomListVariables, TypeSubst.typeVarsList]
-      rw [atomVariables_eq_typeVars atom, atomListVariables_eq_typeVarsList atoms]
+      rw [EquationFreshening.atomVariables_eq_typeVars atom, EquationFreshening.atomListVariables_eq_typeVarsList atoms]
 
 end
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 mutual
 
@@ -339,12 +335,14 @@ theorem equationFrontier_exists (space : Space) (live : List Atom) (query : Atom
           (fun name visible => (EquationScope.mem_visibleNames_iff live query incoming name).mpr visible)
       by_cases viable : ∃ matched output,
           Spec.Match.Merge.MatchRel Spec.Match.Merge.equalityGroundedSemantic query chosen.1 matched ∧
-          Spec.Bindings.ScopeObservation.LogicalMergeRel matched incoming output
+          HEMergeRel matched incoming output
       · obtain ⟨matched,output,matching,merged⟩ := viable
         exact ⟨_,.hit row.2 left right chosen.1 chosen.2 matched output variant matching merged⟩
       · exact ⟨[],row_miss_of_instance stored variant (by
           intro matched output both
-          exact viable ⟨matched,output,both⟩)⟩
+          obtain ⟨heOutput,heMerged⟩ := (HEMergeRel.exists_iff_logical matched incoming).mpr
+            ⟨output,both.2⟩
+          exact viable ⟨matched,heOutput,both.1,heMerged⟩)⟩
     · refine ⟨[],.irrelevant row.2 row.1 ?_⟩
       intro left right shape
       exact equation ⟨left,right,shape⟩
@@ -570,10 +568,10 @@ private theorem source_occurrence : ∃ matched output,
       simp [HEAtomEquationSatisfied,valuation,query,encodeModelAtom,applyClassSolution])
   have callerModel : HEBindingSatisfied valuation incoming := by
     simp [HEBindingSatisfied,incoming,valuation,applyClassSolution,encodeModelAtom]
-  have merged := Spec.Bindings.ScopeObservation.LogicalMergeRel.append_of_common_model
+  obtain ⟨output,merged⟩ := (HEMergeRel.exists_iff_common_model matched incoming).mpr
     ⟨_,specTypeBindingSatisfied_of_heBindingSatisfied satisfied,
       specTypeBindingSatisfied_of_heBindingSatisfied callerModel⟩
-  exact ⟨matched,_,rfl,⟨source_instance,matching⟩,merged,fun _ _ => rfl⟩
+  exact ⟨matched,output,rfl,⟨source_instance,matching⟩,merged,fun _ _ => rfl⟩
 
 def target : Atom × Atom := freshenEquationAvoiding
   (EquationScope.visibleNames [] query incoming) 0 (.var "private") (.var "private")

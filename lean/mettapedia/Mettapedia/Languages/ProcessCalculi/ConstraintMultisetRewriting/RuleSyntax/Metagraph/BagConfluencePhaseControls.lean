@@ -1,23 +1,28 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluencePhases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluencePhases
 
 /-! # Affirmative and adverse schedules for code replacement
 The edit below replaces one ruleset by another and keeps the data bag.
 Both separate versions can be confluent while timing the edit before
 or after one firing leaves distinct terminal bags. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceEdits.Phases.Controls
 open GroundBagConfluence _root_.Relation
 open Mettapedia.Logic.Relation (Confluent IsNormal)
 open Mettapedia.Logic.Relation.TerminalPhase (Step.edit Step.fire)
-private def edge (i j : Nat) : GroundBagConfluence.Rule Nat := ([i],[j])
-private def rank_ (a : Nat) := 3-a
-private def versions (before after : List (GroundBagConfluence.Rule Nat)) (phase : Fin 2) :=
+def edge (i j : Nat) : GroundBagConfluence.Rule Nat := ([i],[j])
+def rank_ (a : Nat) := 3-a
+def versions (before after : List (GroundBagConfluence.Rule Nat)) (phase : Fin 2) :=
   if phase=0 then after else before
 
-private def fork_ := versions [edge 0 1] [edge 0 2]
-private def joined := versions [edge 0 1] [edge 0 2,edge 1 2]
-private def loop := versions [edge 0 0] []
-private def bag (a : Nat) : Bag Nat := [a]
+def fork_ := versions [edge 0 1] [edge 0 2]
+def joined := versions [edge 0 1] [edge 0 2,edge 1 2]
+def loop := versions [edge 0 0] []
+def bag (a : Nat) : Bag Nat := [a]
 private theorem use {p : List (GroundBagConfluence.Rule Nat)} {x y : Nat} (h : edge x y ∈ p) :
     GroundBagConfluence.Step p (bag x) (bag y) :=
   ⟨_,h,0,by simp [bag,edge],by simp [bag,edge]⟩
@@ -61,8 +66,8 @@ theorem earlier_loop :
   ⟨((countdown_exact rank_ loop).mp (by decide +kernel)).2,by decide,
     .fire (use (by decide : edge 0 0 ∈ loop 1))⟩
 
-private def catalyst (x y : Nat) : PositiveBagOverlaps.Law Nat := ⟨[x],[3],[],[y]⟩
-private def catalytic (i : Fin 2) := if i=0 then [catalyst 0 2,catalyst 1 2] else [catalyst 0 1]
+def catalyst (x y : Nat) : PositiveBagOverlaps.Law Nat := ⟨[x],[3],[],[y]⟩
+def catalytic (i : Fin 2) := if i=0 then [catalyst 0 2,catalyst 1 2] else [catalyst 0 1]
 
 /-- Without the catalyst the two outputs cannot meet. That apparent
 conflict is impossible at a real firing: its read witness is present in

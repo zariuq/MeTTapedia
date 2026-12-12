@@ -1,0 +1,4 @@
+; A lesson that asks for the engine's binder and declares an index a constant. Refused.
+(native-binder lam)
+(given ^0 object)
+(claim all-eq-bvar (forall x (= x ^0)) (intro x refl))

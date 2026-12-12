@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxLedger
+module
+
+public import Mettapedia.Computability.PNP.CruxLedger
 
 /-!
 # PNP finite-coin subrepair ledger
@@ -7,6 +9,8 @@ Static subrepair taxonomy and covered-subrepair list for this branch of
 the PNP crux ledger.  The theorem-backed coverage proofs live in the
 corresponding semantic coverage modules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

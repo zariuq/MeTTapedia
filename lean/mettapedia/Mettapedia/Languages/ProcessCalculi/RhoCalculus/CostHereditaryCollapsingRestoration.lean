@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAlignedRestoration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAlignedRestoration
 
 /-!
 # The collapsing arms of the rho static-pair provider
@@ -57,6 +59,9 @@ that sort is never the interacting one.  Both facts are supplied to the
 cross-colour residual below, which is therefore an obligation about the shared
 non-interacting fibre alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

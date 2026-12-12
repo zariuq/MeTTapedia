@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Memo.IndexedOccurrenceReuse
+module
+
+public import Mettapedia.GSLT.Memo.IndexedOccurrenceReuse
 
 /-!
 # Interleaved edit, load and query schedules
@@ -9,6 +11,8 @@ Its table stays local to this history. A partial index falls back to a scan;
 it never publishes its partial answer. Equality is of ordered answer lists at
 every external call, not of internal steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Memo.IndexedQuerySchedules

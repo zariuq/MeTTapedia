@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.TypeForms
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.TypeForms
 
 /-!
 # Equality candidates
@@ -44,6 +46,8 @@ The least candidate `bot` relates the terms that reduce, typed, to neutral
 terms that `E` compares as head spines (`bot_le`). A candidate contains every
 variable of its realizer type (`ECand.var`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

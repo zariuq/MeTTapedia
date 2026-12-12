@@ -1,4 +1,27 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.EquationProofs
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.EquationProofs
+
+import all Init.Prelude
+import all Init.Data.UInt.Basic
+import all Init.Data.List.Basic
+import all Init.Data.Char.Basic
+import all Init.Data.Char.Lemmas
+import all Init.Data.ByteArray.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Logic.HostingStyles.AuthoredEvaluators.EquationProofs
+public meta import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.EquationProofs
+@[expose] public section
 
 /-!
 # The matching evaluator is authored
@@ -36,6 +59,7 @@ is done by its equations: eighty-eight of them.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Logic.HostingStyles.AuthoredEvaluators
 
@@ -1075,3 +1099,5 @@ def exampleBindings (subject : Pattern) : Bindings :=
 #print axioms matchingAuthored_stableAt
 
 end Mettapedia.Logic.HostingStyles.AuthoredEvaluators
+
+end

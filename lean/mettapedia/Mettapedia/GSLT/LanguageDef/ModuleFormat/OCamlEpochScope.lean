@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochAdmission
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochAdmission
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
 
 /-! A complete finite O0 provider epoch has an empty free-name footprint.
 The proof reads actual row typing and the existing compiled scope theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

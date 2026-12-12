@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelSignature
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSignature
 
 /-!
 # Declared logical function constants of maintained MM0 HOL
@@ -9,6 +11,8 @@ typing theorem headers and stored constructor-definition bodies. These are
 precise native table lookups. Body equality here is structural data equality;
 semantic equivalence alone grants no authority to unfold a definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

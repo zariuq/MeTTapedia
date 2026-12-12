@@ -1,5 +1,33 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueVerification
-import Mettapedia.GSLT.Parsing.ClassAwareChartCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueVerification
+public import Mettapedia.GSLT.Parsing.ClassAwareChartCertificate
+
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueVerification
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueVerification
+public meta import Mettapedia.GSLT.Parsing.ClassAwareChartCertificate
+import all Mettapedia.GSLT.Parsing.ClassAwareChartCertificate
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # A fixed grammar and an independent catalogue check
@@ -28,7 +56,7 @@ def Grammar.index (plan : CompiledParserPackPlan) : Grammar :=
   ⟨plan, ClassAwareChartCertificate.groupBySort CompiledLexicalProduction.resultSort plan.lexical.productions,
     ClassAwareChartCertificate.groupBySort CompiledStructuralProduction.resultSort plan.structural⟩
 
-@[simp] theorem Grammar.index_plan (plan : CompiledParserPackPlan) : (Grammar.index plan).plan = plan := rfl
+@[simp] theorem Grammar.index_plan (plan : CompiledParserPackPlan) : (Grammar.index plan).plan = plan := by rfl
 
 /-- Start from the empty reference chart. In particular, a backend forest
 does not decide how many reference rounds are needed for completion. -/
@@ -91,3 +119,5 @@ theorem exact_result (spec : Portable.SyntaxDescription) (filters : List SourceS
 
 #print axioms exact_result
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.PreparedCatalogueVerification
+
+end

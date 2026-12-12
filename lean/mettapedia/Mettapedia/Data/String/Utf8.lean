@@ -1,6 +1,9 @@
-import Mathlib.Data.List.Basic
-import Init.Data.ByteArray.Lemmas
-import Init.Data.String.Basic
+module
+
+import all Batteries.Data.Except
+public import Mathlib.Data.List.Basic
+public import Init.Data.ByteArray.Lemmas
+public import Init.Data.String.Basic
 
 /-!
 # Explicit-length UTF-8 decoding with error offsets
@@ -11,6 +14,8 @@ byte inside that scalar.  `DecodePrefix` independently describes the successful
 steps before that offset.  This is a byte-buffer specification and executable
 reference; it does not assert correspondence with a native C implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

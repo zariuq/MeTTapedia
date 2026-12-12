@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
-import Mettapedia.Languages.MeTTa.HE.TypeSystemGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDeterminism
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+public import Mettapedia.Languages.MeTTa.HE.TypeSystemGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDeterminism
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
 
 /-!
 # The dialect-projection boundary
@@ -21,6 +23,9 @@ rewrites, and regression suites), and an observation bag cannot determine any
 of them.  This module makes both facts explicit and gives the nondegenerate
 target interface for the later exact calculus instances.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.Experimental.StagedReflective.DialectProjectionBoundary

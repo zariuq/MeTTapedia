@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextRealization
 
 /-! # Value transitions and interchange on persistent shared spaces
 The value transition stages immutable storage for a replacement and commits a
@@ -6,6 +8,8 @@ single retargeting at a live root. It does not expose helper occurrences.
 Equality of visible values is a bisimulation of these position-labelled
 transitions, not equality of heaps, schedules or resource bounds.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

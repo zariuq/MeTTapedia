@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessors
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessors
 
 /-!
 # Exact reflection outcomes and the communication-only boundary
@@ -8,6 +10,9 @@ fibre when reflection is permitted. It admits no communication reaction.
 In particular name eta creates a self outcome for every dropped open name;
 an exposed quoted body supplies the other, distinct process outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

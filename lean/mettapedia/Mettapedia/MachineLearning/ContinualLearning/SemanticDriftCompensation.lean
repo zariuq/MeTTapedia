@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AffineFixedPointAcceleration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AffineFixedPointAcceleration
 
 /-!
 # Semantic drift compensation
@@ -23,6 +25,8 @@ does not preserve even a constant vector.  These results therefore do not
 derive the source's empirical accuracy gains or assert that feature distance
 alone guarantees similar semantic drift.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

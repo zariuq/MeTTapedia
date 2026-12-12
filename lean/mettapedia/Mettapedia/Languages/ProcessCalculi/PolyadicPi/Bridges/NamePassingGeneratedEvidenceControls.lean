@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeControls
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RuleInitiality
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.BoundedNaturalModel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RuleInitiality
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.BoundedNaturalModel
 
 /-!
 # Generated dependent certificates on a supplied returning rho execution
@@ -15,6 +17,9 @@ authored certificates through this compiler.
 This joins native proof interpretation and actual program execution; it
 does not add natural-number data to the compiled lambda source language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

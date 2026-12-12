@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
+module
+
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
 
 /-!
 # P vs NP crux: exact ZAB visible collision target wrappers
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
 This module lifts the noninjective-`zfeat` collision obstruction from route
 realization predicates to exact and shared exact ZAB target-data records.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Route

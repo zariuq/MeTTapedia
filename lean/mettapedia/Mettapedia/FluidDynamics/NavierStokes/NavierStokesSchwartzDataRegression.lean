@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzData
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzData
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
 
 /-!
 # Navier-Stokes Schwartz Data Regression
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPre
 Small theorem-level checks for the manuscript-compatible Schwartz-data
 restriction of the local whole-space Navier-Stokes target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

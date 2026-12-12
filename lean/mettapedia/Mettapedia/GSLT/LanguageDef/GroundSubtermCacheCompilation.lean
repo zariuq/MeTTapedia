@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Parsing.HornCertificate
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Parsing.HornCertificate
 
 /-!
 # Certified caching of immutable ground subterms
@@ -15,6 +17,8 @@ ground values directly and recursively builds only the remaining structure.
 The refinement theorem proves exact value equality, while the cost theorem
 counts the dynamic constructors eliminated by the cache.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GroundSubtermCacheCompilation
 

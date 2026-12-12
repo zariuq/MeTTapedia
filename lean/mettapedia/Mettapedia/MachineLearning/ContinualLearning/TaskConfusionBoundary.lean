@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Task-confusion loss decompositions
@@ -28,6 +30,8 @@ No theorem below claims that empirical class losses are differentiable, that
 their minimizers exist, that class supports are disjoint, or that a
 generative model prevents forgetting in practice.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

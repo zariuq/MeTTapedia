@@ -1,20 +1,22 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Union
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Characterization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Effective
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Semidecidable
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Union
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Characterization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Effective
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Semidecidable
 
 /-!
 # Which steps are steps of programs
 
 * **The step of a program is the least step of its rules** (`Union`), for every frame action: monotone in the
-  program (`succ_mono`), the union of the steps on a union (`succ_union`), no transition on the empty program
-  (`succ_empty`), the union over the rules (`succ_iff_rule`), least (`succ_least`). A firing uses one rule
-  (`firingsByRule`). A program is a set of rules, so a rule stated twice adds no transition and no firing
-  (`succ_union_self`, `firingsUnionSelf`). The step of a program is the step of all rules restricted to its
-  rules (`succ_iff_restrict`); the step of all rules is the older first-order and dependent full steps
-  restricted to fresh openings of rules (`firstOrder_all`, `dependent_all`).
+  rules of the program (`succ_mono`), the union of the steps on a sum (`succ_add`), no transition on the empty
+  program (`succ_empty`), the union over the rules (`succ_iff_rule`), least (`succ_least`). A firing uses one
+  site (`firingsBySite`). A program is a bag of rule occurrences, so a rule stated twice adds no transition
+  and doubles the firings (`succ_add_self`, `firingsAddSelf`). The step of a program is the step of all rules
+  restricted to its rules (`succ_iff_restrict`); the step of all rules is the older first-order and
+  dependent full steps restricted to fresh openings of rules (`firstOrder_all`, `dependent_all`).
 * **Which relations on bags of rows are steps of positive programs** (`Characterization`), at the one
   first-order frame over rows with unknowns: for programs of any size, exactly the frame-closed relations
   (`presented_iff_frameClosed`, and on the step `presents_iff_frameClosed`). That direction asks nothing but
@@ -44,3 +46,5 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
 For finite programs the class of rewriting relations is the frame closure of finitely many schemas; no
 characterization by properties of the one-step relation is proved (see `Characterization`).
 -/
+
+@[expose] public section

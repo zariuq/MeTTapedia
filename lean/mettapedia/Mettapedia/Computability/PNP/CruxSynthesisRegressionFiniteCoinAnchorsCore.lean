@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsCore
+module
+
+public import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsCore
 
 /-!
 # Regression checks for PNP finite-coin core anchors
 
 Core finite-coin recoding regression wrappers for the finite-coin postprocessing anchor surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

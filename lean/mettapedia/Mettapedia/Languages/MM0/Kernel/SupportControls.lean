@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.Kernel.Support
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Support
 
 /-! # Controls for MM0 context-relative occurrence support -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

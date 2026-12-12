@@ -1,10 +1,12 @@
-import Mettapedia.Languages.MM0.MeTTa.Formation.DummyFormation
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Inference
-import Mettapedia.Languages.MM0.MeTTa.Kernel.FreeVariables
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
-import Mettapedia.Languages.MM0.MeTTa.Kernel.NaturalDifference
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Unfolding
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesData
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formation.DummyFormation
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Inference
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.FreeVariables
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.NaturalDifference
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Unfolding
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesData
 
 /-!
 # Definition-body formation in the retained MM0 source
@@ -16,6 +18,9 @@ the digest-checked program. A failed dummy or typing check stops before the
 later source calls. Successful type inference may populate its cache while
 preserving the term table and the remaining stores.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -43,13 +48,13 @@ private def casesOf (body : Atom) : SpaceSemantics.Cases :=
 
 namespace DummyContext
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 79)[78]'(by decide)
 private def viewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 80)[79]'(by decide)
 private def cases := casesOf viewEquation.body
 private def consBody := (cases[1]'(by decide)).2
-private def environment (dummies : List Nat) : Subst := [("sorts", indicesValue dummies)]
+def environment (dummies : List Nat) : Subst := [("sorts", indicesValue dummies)]
 
 private theorem unique :
     program.equations.filter (fun e => e.head == "mm0:dummy-context") = [equation] := by decide
@@ -160,14 +165,14 @@ end DummyContext
 
 namespace FreeResult
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 182)[181]'(by decide)
 private def viewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 183)[182]'(by decide)
 private def cases := casesOf equation.body
 private def viewCases := casesOf viewEquation.body
 private def someBody := (cases[1]'(by decide)).2
-private def environment (result : Option (List Nat)) (deps : Finset Nat) : Subst :=
+def environment (result : Option (List Nat)) (deps : Finset Nat) : Subst :=
   [("deps", Data.dependencies deps), ("valueInput", resultValue result)]
 private def viewEnvironment (indices : List Nat) : Subst :=
   [("valueInput", viewValue (indices.map natural))]
@@ -297,11 +302,11 @@ end FreeResult
 
 private def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 114)[113]'(by decide)
-private def dummiesEquation : SpaceSemantics.Equation :=
+def dummiesEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 184)[183]'(by decide)
 private def contextEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 185)[184]'(by decide)
-private def typedEquation : SpaceSemantics.Equation :=
+def typedEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 186)[185]'(by decide)
 private def cases := casesOf equation.body
 private def dummiesCases := casesOf dummiesEquation.body
@@ -309,10 +314,10 @@ private def typedCases := casesOf typedEquation.body
 private def presentBody := (cases[0]'(by decide)).2
 private def checkedDummiesBody := (dummiesCases[1]'(by decide)).2
 private def checkedTypeBody := (typedCases[1]'(by decide)).2
-private def environment (sorts terms : Atom) (declaration : TermDecl) (body : Kernel.Definition.Body) : Subst :=
+def environment (sorts terms : Atom) (declaration : TermDecl) (body : Kernel.Definition.Body) : Subst :=
   [("valueInputValue", Unfolding.bodyValue body), ("valueInput", Data.declaration declaration),
     ("table", terms), ("sorts", sorts)]
-private def dummiesEnvironment (checked : Bool) (terms : Atom) (declaration : TermDecl)
+def dummiesEnvironment (checked : Bool) (terms : Atom) (declaration : TermDecl)
     (body : Kernel.Definition.Body) : Subst :=
   [("expression", Data.preterm body.expression), ("dummies", indicesValue body.dummies),
     ("deps", Data.dependencies declaration.dependencies), ("sort", natural declaration.resultSort),
@@ -321,7 +326,7 @@ private def contextEnvironment (terms : Atom) (context : Context) (sort : Nat) (
     (expression : Preterm) : Subst :=
   [("expression", Data.preterm expression), ("deps", Data.dependencies deps),
     ("sort", natural sort), ("context", Data.context context), ("table", terms)]
-private def typedEnvironment (checked : Bool) (terms : Atom) (context : Context)
+def typedEnvironment (checked : Bool) (terms : Atom) (context : Context)
     (deps : Finset Nat) (expression : Preterm) : Subst :=
   [("expression", Data.preterm expression), ("deps", Data.dependencies deps),
     ("context", Data.context context), ("table", terms), ("conditionInput", boolean checked)]

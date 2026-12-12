@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.GFToFOLSetBridge
+module
+
+public import Mettapedia.Languages.GF.GFToFOLSetBridge
 
 /-!
 # GF → FOL(Set) Typed Fragment Bridge Regression
@@ -6,6 +8,9 @@ import Mettapedia.Languages.GF.GFToFOLSetBridge
 Concrete fixture consuming the SUMO-style typed GF→FOL(Set) fragment translator
 through the Set↔WM bridge.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFToFOLSetBridgeRegression
 

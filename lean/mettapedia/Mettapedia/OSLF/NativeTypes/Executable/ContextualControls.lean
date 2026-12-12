@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.Framework.FiniteModelContextual
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelBinderControls
+module
+
+public import Mettapedia.OSLF.Framework.FiniteModelContextual
+public meta import Mettapedia.OSLF.Framework.FiniteModelContextual
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelBinderControls
+public meta import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelBinderControls
 
 /-!
 # Controls: certificates for MeTTaIL's contextual semantics
@@ -25,6 +29,9 @@ The languages carry their contexts as authored congruence rules, and the verdict
   semantics lifts the wrapped term past the new binder, and wrapping keeps a clean term clean
   (`wrap_stays_clean`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

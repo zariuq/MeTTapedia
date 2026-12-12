@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.StructuralPatternScope
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralPatternScope
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-! # Transport of authored binding declarations at rule and premise sites
 
@@ -8,6 +10,8 @@ laws concern the actual executable declaration checker and occurrence
 argument reader, including sites under quantified and scoped premises.
 Constructor injectivity is unnecessary for these address-based checks.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredBindingTransport
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.RuleBinding

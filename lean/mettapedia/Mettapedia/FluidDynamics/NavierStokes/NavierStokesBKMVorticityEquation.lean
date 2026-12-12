@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityStretching
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityStretching
 
 /-!
 # BKM vorticity-equation surface
@@ -10,6 +12,8 @@ pressure residual on its slab.  It also names the standard transport,
 diffusion, and stretching terms so the remaining analytic lemma can target the
 right equation rather than the raw momentum equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

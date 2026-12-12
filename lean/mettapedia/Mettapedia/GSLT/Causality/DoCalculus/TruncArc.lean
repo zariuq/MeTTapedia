@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Identification
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Identification
 
 /-!
 # Singleton c-components, with a descendant beside the treatment
@@ -9,6 +11,9 @@ set is empty, so every observed c-component is a singleton. `{Z}` leaves the
 the covariate set `{Z, W, D}` fails the back-door checker. At fuel 2,
 `identify` therefore returns the parental product `parentSum`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -122,24 +127,24 @@ theorem trunc_identify_is_parent_sum :
     split
     · rename_i hzero
       cases hzero
-    · rw [if_neg hparents, if_neg hdelete, if_pos (rfl : (∅ : Finset TruncV) = ∅)]
+    · rw [ite_eq_right hparents, ite_eq_right hdelete, ite_eq_left (rfl : (∅ : Finset TruncV) = ∅)]
       rw [trunc_no_front_mediator, trunc_no_napkin, trunc_no_singleton_backdoor]
       have hmiss :
           ¬ missesForward truncGraph truncX (truncY ∪ (∅ : Finset TruncV)) = true := by
         rw [trunc_misses_forward]
         decide
-      rw [if_neg hmiss, trunc_no_bow]
+      rw [ite_eq_right hmiss, trunc_no_bow]
       unfold identifyRest
-      rw [if_neg hmiss, if_pos (rfl : (∅ : Finset TruncV) = ∅)]
+      rw [ite_eq_right hmiss, ite_eq_left (rfl : (∅ : Finset TruncV) = ∅)]
       have hready :
           ¬ backDoorReady truncGraph truncX
               (covariateSet (∅ : Finset TruncV) truncY truncX (∅ : Finset TruncV))
               truncY = true := by
         rw [trunc_covariates, trunc_full_backdoor_fails]
         decide
-      rw [if_neg hready]
+      rw [ite_eq_right hready]
       unfold unresolved
-      rw [trunc_outcome_hedge, trunc_observed_hedge, if_pos trunc_singletons]
+      rw [trunc_outcome_hedge, trunc_observed_hedge, ite_eq_left trunc_singletons]
   · decide
 
 end Mettapedia.GSLT.Causality.DoCalculus

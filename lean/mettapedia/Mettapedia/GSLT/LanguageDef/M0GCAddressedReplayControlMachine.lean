@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCFixedResultStoreRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCFixedResultStoreRefinement
 
 /-!
 # Addressed chronological replay for the M0GC checker
@@ -18,6 +20,9 @@ recursive identifier matcher are also not claimed to be endgame optimized.
 Their semantic obligations are explicit so later representations can replace
 them without becoming new authorities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

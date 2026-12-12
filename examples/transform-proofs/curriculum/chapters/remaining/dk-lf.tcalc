@@ -1,0 +1,4 @@
+(define plus (-> nat nat nat) (intro (n m) (NatRec (intro (x) u_nat) m (intro (k r) (s r)) n)))
+(prove plus_z_z (eqn (plus z z) z) refl)
+(prove natrec_z (eqn (NatRec (intro (x) u_nat) z (intro (k r) (s r)) z) z) refl)
+(prove j_refl_z (Id u_nat z z) (J u_nat z (intro (y p) (u_id u_nat z y)) (refl u_nat z) z (refl u_nat z)))

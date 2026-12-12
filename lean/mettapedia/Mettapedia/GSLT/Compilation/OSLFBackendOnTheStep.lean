@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.OSLFReferenceOnTheStep
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+module
+
+public import Mettapedia.GSLT.Compilation.OSLFReferenceOnTheStep
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
 
 /-!
 # Hosting complete OSLF frontiers modulo equations
@@ -14,6 +16,9 @@ The source need not have finitely many literal successors: an equation
 class can have more representatives than the backend returns. The
 reference rule publishes one returned representative per match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,16 +40,16 @@ entries of the list. -/
 def frontier (B : Backend source admitted) (term : source.Term) : List source.Term :=
   (B.frontier (B.completionBudget term) term).map (B.target term)
 
-private abbrev representativeTheory (B : Backend source admitted) : GSLT.{u} :=
+abbrev representativeTheory (B : Backend source admitted) : GSLT.{u} :=
   equalityGSLT source.Term (fun s t => ∃ receipt ∈ B.frontier (B.completionBudget s) s, B.target s receipt = t)
 
-private theorem frontier_exact (B : Backend source admitted) (s t : source.Term) :
+theorem frontier_exact (B : Backend source admitted) (s t : source.Term) :
     t ∈ frontier B s ↔ (representativeTheory B).Step s t :=
   List.mem_map
 
 /-- Use the original equations and both backend laws to relate the authored
 theory to the returned representatives. -/
-private def represented (B : Backend source admitted) :
+def represented (B : Backend source admitted) :
     OperationalCorrespondence source (representativeTheory B) where
   related origin current := admitted current ∧ source.Equiv origin current
   readStep := by

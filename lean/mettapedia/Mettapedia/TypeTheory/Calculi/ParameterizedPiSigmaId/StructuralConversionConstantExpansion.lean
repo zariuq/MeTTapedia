@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
 
 /-!
 # Computed interpretation of retained conversion certificates
@@ -13,6 +15,9 @@ Original endpoint admission is retained because constant interpretation can merg
 different source terms. Selected-step counts are separate from payload size and
 execution time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -263,7 +268,7 @@ theorem Code.interpretFor?_checked {n m : Nat}
   obtain ⟨accepted, rfl⟩ := (Code.interpretFor?_eq_some_iff headEq code first last values variables compiled).1 returned
   exact Code.interpretParameters_checked headEq accepted values variables
 
-private def emptyRootSubstitution {n m : Nat} (_ : Sub Head n m) (code : Empty) : Empty := nomatch code
+def emptyRootSubstitution {n m : Nat} (_ : Sub Head n m) (code : Empty) : Empty := nomatch code
 
 /-- Abstract selected source constants once, then use the original code
 substitution operation to supply actual native parameter values. -/

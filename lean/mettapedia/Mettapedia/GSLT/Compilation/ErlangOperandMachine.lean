@@ -1,8 +1,11 @@
-import Mettapedia.GSLT.Compilation.ErlangContinuationRules
-import Mettapedia.Languages.Erlang.OperandEvaluationOrder
-import Mettapedia.OSLF.Framework.CongruenceInstanceSteps
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+module
+
+public import Mettapedia.GSLT.Compilation.ErlangContinuationRules
+public import Mettapedia.Languages.Erlang.OperandEvaluationOrder
+public import Mettapedia.OSLF.Framework.CongruenceInstanceSteps
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+import all Init.Data.Repr
 
 /-! # Operand order in the indexed Core Erlang presentation
 
@@ -17,6 +20,9 @@ Sequence and multiple-value let use generated continuation rules. The arena
 retains its other instruction dispatch, function selection and actor requests. The ordinary external
 primitive, pattern-failure and guard relations retain their interfaces.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ErlangOperandMachine
 
@@ -33,8 +39,8 @@ def read (text : String) : Except String Order := do
   | .expr [.sym "operand-order",.sym "right-to-left"] => return .rightToLeft
   | _ => throw "expected (operand-order left-to-right) or (operand-order right-to-left)"
 
-private abbrev app (name : String) (args : List Pattern := []) : Pattern := .apply name args
-private abbrev var := Pattern.fvar
+abbrev app (name : String) (args : List Pattern := []) : Pattern := .apply name args
+abbrev var := Pattern.fvar
 
 structure ListSort where
   sort : String
@@ -62,7 +68,7 @@ def ListSort.declared (l : ListSort) (language : LanguageDef) : Bool :=
 theorem authored_list_sorts : codeList.declared ErlangCompilation.baseLanguage = true ∧
     valueList.declared ErlangCompilation.baseLanguage = true := by decide +kernel
 
-private def constructor (name result : String) (fields : List (String × String)) : GrammarRule :=
+def constructor (name result : String) (fields : List (String × String)) : GrammarRule :=
   {label := name, category := result, params := fields.map fun (v,s) => .simple v (.base s), syntaxPattern := []}
 
 /-- The continuation, environment and operation are saved across every
@@ -78,14 +84,14 @@ def visit (o : Order) (kind refs env k : Pattern) := match o with
 def reverseCodes (kind todo seen env k : Pattern) := app "ErReverseOperandCodes" [kind,todo,seen,env,k]
 def reverseValues (kind todo seen env original k : Pattern) := app "ErReverseBuild" [kind,todo,seen,env,original,k]
 
-private def knd := var "kind"
-private def env := var "environment"
-private def k := var "rest"
-private def v := var "value"
-private def todo := var "later"
-private def rev := var "reversed"
-private def first := var "first"
-private abbrev rule := ErlangCompilation.rule
+def knd := var "kind"
+def env := var "environment"
+def k := var "rest"
+def v := var "value"
+def todo := var "later"
+def rev := var "reversed"
+def first := var "first"
+abbrev rule := ErlangCompilation.rule
 
 /-- Two rules for reversing any one typed list. The frame-specific pack
 and finish functions retain the other fields unchanged across the loop. -/
@@ -119,7 +125,7 @@ def returnLast (o : Order) :=
     | .leftToRight => reverseValues knd seen valueList.empty env seen k
     | .rightToLeft => build knd seen env seen k)
 
-private def rejectArity (name : String) (actual : Pattern) :=
+def rejectArity (name : String) (actual : Pattern) :=
   rule name (returned actual (gather knd todo env rev k))
     (app "ErInvalid" [app "ErOneValueRequired" [actual]])
 

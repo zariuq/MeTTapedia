@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyContinuationBridge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzData
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyContinuationBridge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzData
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
 # Navier-Stokes finite-mode bounded-energy core
@@ -9,6 +11,8 @@ Two-mode Schwartz velocity, pressure, smoothness, divergence, Laplacian,
 convection, and pointwise momentum identities used by the finite-mode bounded
 energy construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

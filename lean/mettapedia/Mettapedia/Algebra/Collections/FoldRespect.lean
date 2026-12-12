@@ -1,8 +1,10 @@
-import Mettapedia.Algebra.Collections.Free
-import Mettapedia.Algebra.Collections.ObservationalQuotient
-import Mathlib.Algebra.Group.End
-import Mathlib.Data.List.Sort
-import Mathlib.Order.MinMax
+module
+
+public import Mettapedia.Algebra.Collections.Free
+public import Mettapedia.Algebra.Collections.ObservationalQuotient
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Data.List.Sort
+public import Mathlib.Order.MinMax
 
 /-!
 # Folds that cannot see order or multiplicity
@@ -47,6 +49,9 @@ subtraction and concatenation are not left-commutative
 program that also reads the head of a sequence refutes bag storage
 (`Controls.head_refutes_bag_storage`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

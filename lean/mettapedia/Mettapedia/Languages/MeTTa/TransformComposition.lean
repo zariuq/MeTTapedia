@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.StreamableSinks
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Algebra.Order.Sub.Basic
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mettapedia.Languages.MeTTa.StreamableSinks
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Algebra.Order.Sub.Basic
+public import Mathlib.Data.Multiset.AddSub
 
 /-!
 # Composing transforms: when a reader may run beside a writer, when spans fuse, and what is compositional
@@ -61,6 +63,8 @@ equivalence is a congruence for it.
   `M —J→ N ⇔ M + J → N` is a congruence for union, and it refines unlabelled bisimilarity
   (`bisimilar_of_saturated`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

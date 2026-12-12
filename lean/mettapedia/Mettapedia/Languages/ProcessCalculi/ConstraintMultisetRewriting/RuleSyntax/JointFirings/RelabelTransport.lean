@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # Evaluation and fresh-name transport of positional CMR output labels
@@ -6,6 +8,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
 These finite-list laws retain the value carried at each fresh occurrence.
 They do not identify occurrences merely because their payloads are equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,9 +22,12 @@ variable {O : Type uO} {A : Type uA} {B : Type uB} [DecidableEq O]
 abbrev labels (old : O → A) (made : List O) (rows : List A) (o : O) : A :=
   relabel (Tm := fun _ : Unit => A) (a := ()) old made rows o
 
-theorem map_relabel (value : A → B) (old : O → A) :
-    ∀ (made : List O) (rows : List A) (o : O),
-      value (labels old made rows o) = labels (fun id => value (old id)) made (rows.map value) o := by
+/-- Relabelling commutes with a map of labels, even when the labels
+belong to two different indexed families. -/
+theorem map_family {α : Type*} {β : Type*} {M : α → Type uA} {N : β → Type uB} {a : α} {b : β}
+    (value : M a → N b) (old : O → M a) :
+    ∀ (made : List O) (rows : List (M a)) (o : O),
+      value (relabel old made rows o) = relabel (Tm := N) (a := b) (fun id => value (old id)) made (rows.map value) o := by
   intro made
   induction made with
   | nil => intro rows o; rfl
@@ -31,8 +38,13 @@ theorem map_relabel (value : A → B) (old : O → A) :
     | cons row later =>
       by_cases same : o = head
       · simp [relabel, same]
-      · simp only [relabel, if_neg same, List.map_cons]
+      · simp only [relabel, ite_eq_right same, List.map_cons]
         exact ih later o
+
+theorem map_relabel (value : A → B) (old : O → A) :
+    ∀ (made : List O) (rows : List A) (o : O),
+      value (labels old made rows o) = labels (fun id => value (old id)) made (rows.map value) o :=
+  map_family (M := fun _ : Unit => A) (N := fun _ : Unit => B) (a := ()) (b := ()) value old
 
 theorem relabel_transport (rename : Equiv.Perm O) (oldFirst oldSecond : O → A) :
     ∀ (made : List O) (rows : List A), made.length = rows.length →
@@ -51,9 +63,9 @@ theorem relabel_transport (rename : Equiv.Perm O) (oldFirst oldSecond : O → A)
     | nil => cases length
     | cons row later =>
       by_cases same : o = head
-      · simp only [List.map_cons, relabel, same, if_pos]
+      · simp only [List.map_cons, relabel, same, ite_eq_left]
       · have different : rename o ≠ rename head := fun h => same (rename.injective h)
-        simp only [List.map_cons, relabel, if_neg same, if_neg different]
+        simp only [List.map_cons, relabel, ite_eq_right same, ite_eq_right different]
         exact ih later (Nat.succ.inj length) o
           (fun absent => agrees (by simpa only [List.mem_cons, not_or] using And.intro same absent))
 

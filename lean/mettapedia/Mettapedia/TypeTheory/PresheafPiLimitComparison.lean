@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.PresheafPiIndexComparison
-import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
-import Mathlib.CategoryTheory.Limits.HasLimits
-import Mathlib.CategoryTheory.Limits.Types.Limits
+module
+
+public import Mettapedia.TypeTheory.PresheafPiIndexComparison
+public import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+public import Mathlib.CategoryTheory.Limits.HasLimits
+public import Mathlib.CategoryTheory.Limits.Types.Limits
 
 /-!
 # Pointwise dependent-product limits under presheaf substitution
@@ -14,6 +16,8 @@ across context arrows assembles these into a family-level isomorphism
 for presheaf substitutions. This is not yet an authored dependent-product
 former.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

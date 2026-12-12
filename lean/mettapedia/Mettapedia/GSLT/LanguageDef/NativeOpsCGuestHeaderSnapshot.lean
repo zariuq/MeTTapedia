@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
 
 /-! Actual C/header syntax candidates. Generated from target bytes by
 `scripts/gen_native_ops_c_snapshot.py`; certificates are checked separately. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 1000000

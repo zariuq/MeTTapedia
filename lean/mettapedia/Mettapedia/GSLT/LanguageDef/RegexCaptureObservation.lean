@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexSourceCorrespondence
-import Mettapedia.Computability.RegularLanguages.RegexUniformFutures
-import Mettapedia.Computability.RegularLanguages.RegexPublicSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSourceCorrespondence
+public import Mettapedia.Computability.RegularLanguages.RegexUniformFutures
+public import Mettapedia.Computability.RegularLanguages.RegexPublicSearch
 
 /-!
 # Capture boundaries and public observations
@@ -10,6 +12,9 @@ supplied continuation. Capture bodies therefore have their closing save as a
 postdominator on completed executions. The public adapter reserves group zero
 for the selected whole span, independently of user capture slots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -708,10 +713,10 @@ theorem compiled_whole_slots_untouched {pattern : Pattern} {length : Nat} (posit
 
 namespace Controls
 
-private def initial (pattern : Pattern) (length : Nat) : Thread (Graph.Owned (compile pattern)) length :=
+def initial (pattern : Pattern) (length : Nat) : Thread (Graph.Owned (compile pattern)) length :=
   ⟨(⟨.root, by simpa [compile] using Graph.compile_entry_owned pattern⟩, 0), initialRegisters 0, []⟩
 
-private def summary (pattern : Pattern) (length : Nat) (groupCount : Nat) :
+def summary (pattern : Pattern) (length : Nat) (groupCount : Nat) :
     Option (Span × List (Option Span)) :=
   let probe : Probe Graph.CharacterClass String length := ⟨fun _ position => position.val < length, fun _ _ => false⟩
   match RegexMemoizedSearch.taggedSearch (Source.compiledGraph pattern) probe (fun _ => true) 100 (initial pattern length) with

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorRootCases
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorRootCases
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
 
 /-!
 # Canary checks for typed rho generator root cases
@@ -9,6 +11,9 @@ rho trees: a base Quote/Drop application and a wrapped parallel root.  The
 negative check records that an ordinary source variable is outside the
 collapsing classification.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GrammarHeadElection
-import Mettapedia.GSLT.Parsing.MeTTaAtomConstruction
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarHeadElection
+public import Mettapedia.GSLT.Parsing.MeTTaAtomConstruction
 
 /-!
 # Typed actions from grammar-derived head-election plans
@@ -10,6 +12,9 @@ content is confined to a leaf/notation policy.  Compilation fails when a
 plan attempts an invalid child access, crosses a semantic sort without a
 declared conversion, or requests an unlicensed structural quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

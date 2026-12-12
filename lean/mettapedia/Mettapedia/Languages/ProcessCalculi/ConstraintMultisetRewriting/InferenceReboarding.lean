@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTracePaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTracePaths
 
 /-!
 # Physical-board choice induces an actual path functor and natural isomorphism
@@ -7,6 +9,9 @@ Reboarding preserves physical configurations and the entire selected firing
 at every edge. Its proof comparison is the occurrence-identity permutation,
 including nonidentity permutations of equal-valued physical rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

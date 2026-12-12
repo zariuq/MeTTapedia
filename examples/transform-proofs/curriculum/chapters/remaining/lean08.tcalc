@@ -1,0 +1,7 @@
+(define instance#1 (Desc B) (description B (fn ((b B)) (chooseString b yes no))))
+(define instance#2 (Desc N) (description N (fn ((n N)) (appendS prefix (decimal n)))))
+(define tell (forall ((A Type)) (-> (Desc A) A String)) describe)
+(define instance#3 (Comm N) (commDict N plus add-comm))
+(prove op_comm (forall ((A Type) (d (Comm A)) (x A) (y A)) (Eq A (op A d x y) (op A d y x))) law)
+(define instance#4 (Greet B) (greet B (pointed B true) (fn ((b B)) (chooseString b hello lo))))
+(define getPoint (forall ((A Type)) (-> (Pointed A) A)) point)

@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13FaithfulM4Spec
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FaithfulM4Spec
+
+@[expose] public section
 
 /-!
 # PNP v13: neutral public syntax versus opposite-phase couplings
@@ -661,3 +665,5 @@ theorem v13M4OpenConstructionObligations_uninhabited
     O.definition7_neutralPairCoherence theta 0 1 j
 
 end Mettapedia.Computability.PNP
+
+end

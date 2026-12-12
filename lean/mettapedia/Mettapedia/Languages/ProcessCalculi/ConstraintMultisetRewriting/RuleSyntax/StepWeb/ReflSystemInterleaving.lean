@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemPhases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemPhases
 
 /-!
 # Independence, diamond commutation across locations, and Mazurkiewicz trace equivalence
@@ -30,6 +32,9 @@ reordering half of P2 (child-segment isolation across arbitrary runs follows in
   sharing the *same* child location `Child(Root, @0, 0)` are each admitted initially, yet opening
   one blocks opening the other until the child closes — proving `apart` is necessary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -89,7 +94,7 @@ theorem eq_heatChildN {m x p : Pattern} {label : O → Pattern} {C : Configurati
   have zipped : (pendingTok locL locM, tk') ∈
       (heatChildN ρ o tk' m₁ m₂).rule.body.read.zip (heatChildN ρ o tk' m₁ m₂).selection.read := by
     simp [heatChildN, heatChild]
-  have subMem : member = heatChild_mem := Subsingleton.elim _ _
+  have subMem : member = ReflLocated.heatChildOccurrence := Subsingleton.elim _ _
   subst subMem
   obtain ⟨_, _, enabled, -⟩ := (RuleSyntax.admits_iff _).mp admitted
   have tk'In : tk' ∈ C.present := enabled.kept_subset (by simp [Selection.commit])
@@ -118,7 +123,7 @@ theorem eq_coolAt {m x p : Pattern} {label : O → Pattern} {C : Configuration P
   obtain ⟨d', rfl⟩ := list_len1 shapes.2.2.2.2.1.symm
   have seenNil : seen = [] := List.eq_nil_of_length_eq_zero shapes.2.2.2.2.2.symm
   subst readNil seenNil
-  have subMem : member = cool_mem := Subsingleton.elim _ _
+  have subMem : member = ReflLocated.coolOccurrence := Subsingleton.elim _ _
   subst subMem
   have d₀In : d₀ ∈ C.present := enabled.taken_subset (by simp [Selection.commit])
   have zipped : (doneTok locL locM accC, d₀) ∈
@@ -149,7 +154,7 @@ theorem eq_commChildAt {m x p : Pattern} {label : O → Pattern} {C : Configurat
   obtain ⟨m₁, m₂, mTok, rfl⟩ := list_len3 shapes.2.2.2.2.1.symm
   have seenNil : seen = [] := List.eq_nil_of_length_eq_zero shapes.2.2.2.2.2.symm
   subst readNil seenNil
-  have subMem : member = ReflLocated.commChild_mem := Subsingleton.elim _ _
+  have subMem : member = ReflLocated.commChildOccurrence := Subsingleton.elim _ _
   subst subMem
   have tk₀In : tk₀ ∈ C.present := enabled.taken_subset (by simp [Selection.commit])
   have zipped : (pendingTok locL locM, tk₀) ∈

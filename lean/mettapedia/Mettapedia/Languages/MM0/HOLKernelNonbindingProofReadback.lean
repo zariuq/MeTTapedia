@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelProofReadbackCore
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelProofReadbackCore
 
 /-!
 # Nonbinding instance of the context-indexed HOL proof reader
@@ -8,6 +10,9 @@ inference, and checked conversions that preserve the source reading. This
 instance admits no additional binding handler. The full reader extends the
 same fold with context-changing rule interpretations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelNonbindingProofReadback

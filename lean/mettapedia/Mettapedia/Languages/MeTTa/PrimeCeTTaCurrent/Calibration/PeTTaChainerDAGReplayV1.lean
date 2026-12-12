@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PackageIdentityV1
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PackageIdentityV1
+public import Mathlib.Tactic
+public import Mathlib.Data.String.Defs
+public meta import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PackageIdentityV1
 
 /-!
 # CeTTa / PeTTaChainer DAG replay calibration V1
@@ -11,6 +15,8 @@ other V1 checking-first fixtures. This calibration does not select a Prime
 foundation or prescribe a new implementation priority.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PeTTaChainerDAGReplayV1
@@ -21,12 +27,12 @@ open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 open Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PackageAuthority
 
-private def app (head : String) (arguments : List Pattern := []) : Pattern :=
+def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def pvar (name : String) : Pattern := .fvar name
+def pvar (name : String) : Pattern := .fvar name
 
-private def schema (id : String) (metavariables : List (String × Nat))
+def schema (id : String) (metavariables : List (String × Nat))
     (premises : List Pattern) (conclusion : Pattern) : RuleSchema :=
   { id := ⟨id⟩, metavariables, premises, conclusion }
 
@@ -68,26 +74,26 @@ def package : PrimeRulePackageV1 :=
     rules
     conversions := [] }
 
-private def dataConstructor (label : String) (arity : Nat) : GrammarRule :=
+protected def dataConstructor (label : String) (arity : Nat) : GrammarRule :=
   { label
     category := calibrationCacheProfile.dataSort
     params := (List.range arity).map fun index =>
       .simple ("argument" ++ toString index) (.base calibrationCacheProfile.dataSort)
     syntaxPattern := [] }
 
-private def cacheLanguage : LanguageDef :=
+def cacheLanguage : LanguageDef :=
   { name := calibrationCacheProfile.cacheName
     types := [TypeDecl.plain calibrationCacheProfile.dataSort]
-    terms := [dataConstructor "ppd.Edge" 2,
-      dataConstructor "ppd.A" 0,
-      dataConstructor "ppd.B" 0,
-      dataConstructor "ppd.Path" 2,
-      dataConstructor "ppd.Reach" 2,
-      dataConstructor "ppd.Witness" 2]
+    terms := [PeTTaChainerDAGReplayV1.dataConstructor "ppd.Edge" 2,
+      PeTTaChainerDAGReplayV1.dataConstructor "ppd.A" 0,
+      PeTTaChainerDAGReplayV1.dataConstructor "ppd.B" 0,
+      PeTTaChainerDAGReplayV1.dataConstructor "ppd.Path" 2,
+      PeTTaChainerDAGReplayV1.dataConstructor "ppd.Reach" 2,
+      PeTTaChainerDAGReplayV1.dataConstructor "ppd.Witness" 2]
     equations := []
     rewrites := [] }
 
-private def cacheCalculus :
+def cacheCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments := [{ head := "ppd.Derives", arity := 1 }]
     rules }
@@ -100,7 +106,7 @@ def projectedCache :=
 
 private theorem cache_language_valid : cache.toLanguageDef.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [cache, cacheLanguage, dataConstructor, calibrationCacheProfile, LanguageDef.typeNames,
+    simp [cache, cacheLanguage, PeTTaChainerDAGReplayV1.dataConstructor, calibrationCacheProfile, LanguageDef.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
 
 theorem cache_is_valid : cache.isValid = true := by
@@ -108,7 +114,7 @@ theorem cache_is_valid : cache.isValid = true := by
   rw [cache_language_valid]
   simp [cache, cacheCalculus, rules, ruleEdgeAB, ruleEdgeToPath, ruleEdgeToReach,
     rulePathReachWitness, schema, derives, edge, path, reach, witness,
-    atomA, atomB, app, pvar, cacheLanguage, dataConstructor, calibrationCacheProfile,
+    atomA, atomB, app, pvar, cacheLanguage, PeTTaChainerDAGReplayV1.dataConstructor, calibrationCacheProfile,
     CalculusLanguageDef.ruleIds, RuleSchema.isLocallyValid,
     RuleSchema.metavariableNames, RuleSchema.occurrences,
     RuleSchema.patterns, patternMetavariableOccurrencesAt,

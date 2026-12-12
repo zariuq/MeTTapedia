@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.Languages.ProbLog.FunctionalExtension
-import Mettapedia.Logic.MarkovLogicFunctionalExtension
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.FunctionalExtension
+public import Mettapedia.Logic.MarkovLogicFunctionalExtension
 
 /-!
 # ProbLog least-model queries through grounded clauses
@@ -14,6 +16,8 @@ The clause presentation is generally exponential and uses hard zeros. This
 establishes semantic representability, not an efficient program compiler or an
 encoding using only finite real log-weights.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

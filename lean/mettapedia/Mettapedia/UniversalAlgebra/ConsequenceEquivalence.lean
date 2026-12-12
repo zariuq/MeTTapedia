@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAlgebra.ConservativeExtension
+module
+
+public import Mettapedia.UniversalAlgebra.ConservativeExtension
 
 /-!
 # Equivalence of generated equational consequence
@@ -12,6 +14,8 @@ derivability of the listed equations is an exact characterization, and
 equivalent systems have the same models and the same model-theoretic
 consequences in the selected carrier universe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

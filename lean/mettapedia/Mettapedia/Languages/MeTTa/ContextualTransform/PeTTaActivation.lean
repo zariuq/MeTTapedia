@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContexts
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContexts
 
 /-!
 # Written calls and held syntax inside actual PeTTa contexts
@@ -11,6 +13,8 @@ does not become code merely because its syntax names a function.
 The controls also distinguish a logically bound variable from a lexical binder:
 an enclosing continuation can observe a binding unused by the immediate body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

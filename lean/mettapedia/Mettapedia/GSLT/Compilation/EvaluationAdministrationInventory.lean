@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationContraction
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationContraction
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
 
 /-! # Execution rows of the emitted evaluator module
 
@@ -8,6 +10,9 @@ block from the emitted module. A separate finite comparison can certify that
 the ordinary elaborator preserved its rules' operational fields in order,
 while inferring additional types in the rule contexts.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace Administration

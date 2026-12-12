@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 
 /-!
 # Controls: orientations and places of equations that declare nothing
@@ -20,6 +22,9 @@ instantiates it. Otherwise each value is lifted from the binders it is captured 
 - **Negative: plain substitution is not an instance.** It would give `^x. App(#0, #0)`, where the new binder captures
   the value. No instance relates `#0` to it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

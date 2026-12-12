@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentRPOComparison
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentRPOComparison
 
 /-!
 # Complete many-sorted source firing and occurrence reconstruction
@@ -14,6 +16,8 @@ At original bounds, every native receipt has a unique original receipt with
 the same occurrence and complete mapped reaction context and target.
 Administrative instrument declarations are a separate reaction family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

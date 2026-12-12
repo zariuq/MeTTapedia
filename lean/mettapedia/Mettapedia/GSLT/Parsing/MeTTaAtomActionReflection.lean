@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
+module
+
+public import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
 
 /-!
 # Reflected checking for compiled MeTTa construction actions
@@ -13,6 +15,9 @@ The table carries the established encoded `CompiledAction`; it does not add a
 second action language.  A generator may be untrusted: an accepted candidate
 decodes, is structurally well sorted, and is byte-for-byte the expected action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

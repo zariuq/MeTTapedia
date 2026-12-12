@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryPresentation
-import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryPresentation
+public import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
 
 /-!
 # The internal category earned by the final authored presentation
@@ -10,6 +12,8 @@ their seven local diagrams. The independently earned pullback limits then
 construct an actual internal category in the extended theory, including the
 native base-comparison extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

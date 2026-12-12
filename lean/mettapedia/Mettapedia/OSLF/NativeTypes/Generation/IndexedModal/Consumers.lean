@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Joined
-import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Joined
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
 
 /-! # Authored consumers with shared indices and heterogeneous focus carriers -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

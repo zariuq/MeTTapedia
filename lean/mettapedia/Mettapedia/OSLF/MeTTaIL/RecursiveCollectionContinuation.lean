@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledEquations
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFrontier
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFootprint
-import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledEquations
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFrontier
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFootprint
+public import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
 
 /-!
 # Retained continuations for prepared recursive collection matches
@@ -13,6 +15,9 @@ witness. Resumption advances that continuation, without matching again.
 Coverage preserves the completed assignment, premise history and target;
 the ordinary trace is validation evidence, not another allocation occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

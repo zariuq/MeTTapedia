@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ProbeAssayExecution
+module
+
+public import Mettapedia.GSLT.Causality.ProbeAssayExecution
 
 /-!
 # Paid probe rounds with independently read responses
@@ -13,6 +15,8 @@ offered payloads; supplying an offer is not a theorem about an external
 environment or its authority. Responses from these initial markings are
 proved sound before the completed controller is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
 
 /-!
 # Intrinsic binding terms in the common physical ABT carrier
@@ -13,6 +15,8 @@ This is a binding representation map, independent of any guest judgment or
 surface parser. The untyped physical carrier still needs a sort interface
 when reading arbitrary externally supplied trees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

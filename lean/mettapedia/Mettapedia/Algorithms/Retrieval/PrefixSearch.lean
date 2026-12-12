@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Range
-import Mathlib.Order.Monotone.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Range
+public import Mathlib.Order.Monotone.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Binary prefix counts over ordered occurrence columns
@@ -12,6 +14,8 @@ positions remain separate occurrences. Sortedness is an admission condition;
 the reference count is meaningful without it. No numerical reassociation is
 involved: only comparisons and exact index arithmetic are used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

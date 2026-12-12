@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Erlang.ActorIdentityPreservation
+module
+
+public import Mettapedia.Languages.Erlang.ActorIdentityPreservation
 
 /-! Pid-keyed views of the source's indexed process store. Uniqueness is
 derived from reachable actor configurations; replacing the first matching
 pid agrees with replacing the source's selected physical list position. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

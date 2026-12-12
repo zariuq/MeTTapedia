@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
-import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
 
 /-! # Complete ordered histories from two independently loaded machines
 
@@ -8,6 +10,9 @@ A physical-machine round and a source-machine round can have different costs.
 Exhaustion on both sides permits a comparison of the entire answer sequence,
 including repeated endpoints and the original guest ordinals that led to each.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.NativeRootFallback.Histories
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -22,12 +27,12 @@ def ordinal : Witness → Option Nat
   | .rule i .. => some i
   | _ => none
 
-private def sourceNext {K : Type} (key : Witness → K) (p : EvaluationLocalWords.Program) (mode : String)
+def sourceNext {K : Type} (key : Witness → K) (p : EvaluationLocalWords.Program) (mode : String)
     (s : List K × Control.LocalStrategy.Config Pattern String String Witness mode) :=
   let word := (Control.LocalStrategy.eventAt s.2).map key
   (((Control.LocalStrategy.machine p.interface).machine mode).step s.2).map (fun q => (word.reverse ++ s.1,q))
 
-private def sourceReport {K : Type} {mode : String} :
+def sourceReport {K : Type} {mode : String} :
     List K × Control.LocalStrategy.Config Pattern String String Witness mode → Option (List K × Pattern)
   | (log,.search (.ret v .nil)) => some (log.reverse,v)
   | _ => none
@@ -45,11 +50,11 @@ def replayLog (l : LanguageDef) (names : List String) (log : List (Option Nat)) 
     | none => log
     | some i => some i :: log
 
-private def targetNext (l : LanguageDef) (names : List String) (s : List (Option Nat) × Pattern) :=
+def targetNext (l : LanguageDef) (names : List String) (s : List (Option Nat) × Pattern) :=
   (EvaluationPremiseMachine.run (EvaluationPremiseMachine.table l) s.2).map fun (e,v) =>
     (replayLog l names s.1 e,v)
 
-private def targetReport (sort : String) : List (Option Nat) × Pattern → Option Receipt
+def targetReport (sort : String) : List (Option Nat) × Pattern → Option Receipt
   | (log,.apply h [v]) => if h == NativeTable.layout.done_ sort then some (log.reverse,v) else none
   | _ => none
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalPresentation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalCategory
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedConstructorReadout
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModelNormalization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalPresentation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalCategory
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedConstructorReadout
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModelNormalization
 
 /-!
 # Complete source constructor comparisons along the generated compiler
@@ -13,6 +15,9 @@ readings. The domain comparisons include padded unit contexts and complete
 function objects, using the actual normalization isomorphisms. Strict native
 choice preservation is not assumed for an arbitrary closed functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

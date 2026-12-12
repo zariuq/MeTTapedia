@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FormulaFixpoint
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.OSLF.Framework.FormulaFixpoint
+public import Mettapedia.OSLF.Formula
 
 /-!
 # Reachability as a least fixpoint, and the tube shape as a formula
@@ -31,6 +33,9 @@ condition absolutely, since observed return paths exist and a proposition that
 forbids observed behaviour is worse than one that predicts it.  `IsTube` below
 makes it a defining conjunct, which is the stronger reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,9 @@
+; Lean addition computes on its right operand.
+(exercise (given n Nat)
+  (prove zero_add (= (+ 0 n) n) (induct n)))
+(exercise (given n Nat) (given m Nat)
+  (prove succ_add (= (+ (s n) m) (s (+ n m))) (induct m)))
+(exercise (given n Nat) (given m Nat)
+  (prove add_comm (= (+ n m) (+ m n)) (induct m)))
+(exercise (given n Nat) (given m Nat) (given p Nat)
+  (prove add_assoc (= (+ (+ n m) p) (+ n (+ m p))) (induct p)))

@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverEquivalences
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverFactorTransport
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverABPullback
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverLowerBounds
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverProbePullback
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverObstructions
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverEquivalences
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverFactorTransport
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverABPullback
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverLowerBounds
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverProbePullback
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverObstructions
 
 /-!
 # PNP `Kpoly` finite-cover/factorization anchors

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaIdentityAdmission
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaIdentityAdmission
 
 /-!
 # Comparing independently checked beta-identity fibres
@@ -9,6 +11,8 @@ is nevertheless true where its own argument belongs to its own retained
 domain. The comparison uses those two local admissions; it does not assume
 equality of the intermediate domains or of the argument values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

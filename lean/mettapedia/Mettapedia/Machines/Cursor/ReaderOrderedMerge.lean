@@ -1,7 +1,9 @@
-import Mettapedia.Machines.Cursor.StampedSnapshots
-import Mettapedia.Machines.Cursor.Sequence
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Prod.Lex
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshots
+public import Mettapedia.Machines.Cursor.Sequence
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Prod.Lex
 
 /-!
 # Entry-view priority order from live and retired occurrences
@@ -16,6 +18,8 @@ id breaks ties between equal payload keys. Comparator implementation, native
 successor/heap maintenance and concurrent publication remain separate duties.
 The list implementation below does not acquire a logarithmic heap tariff.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

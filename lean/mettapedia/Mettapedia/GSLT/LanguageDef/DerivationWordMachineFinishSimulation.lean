@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineControlSimulation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineControlSimulation
 
 /-!
 # Exact finish-instruction simulation for the derivation-word machine
@@ -10,6 +12,9 @@ record excludes every non-finish row, and the five finish rows are separated
 by the remaining stream, root state, relevance closure, and declared calculus
 decision.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

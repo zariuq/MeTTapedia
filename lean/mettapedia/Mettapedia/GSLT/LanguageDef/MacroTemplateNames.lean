@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.FreshNamedContext
+module
+
+public import Mettapedia.GSLT.LanguageDef.FreshNamedContext
 
 /-!
 # Structural macro substitution and printed binding positions
@@ -18,6 +20,8 @@ These laws do not prove C parsing, C namespace admission, native header name
 inventory, C type checking, evaluation counts, or the native C implementation.
 Those connections require their own source data and implementation evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroTemplateNames
 

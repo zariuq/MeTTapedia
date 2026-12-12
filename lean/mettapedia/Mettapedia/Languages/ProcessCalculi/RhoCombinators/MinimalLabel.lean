@@ -47,8 +47,12 @@ minimal-label form holds in particular when the observers are restricted to the
 image of the translation, which `inTranslationImage` defines now that
 `translate` exists. `minimal_label_in_translation_image` is that instantiation.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ReactiveSystem
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Translation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ReactiveSystem
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Translation
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Algorithms.MeTTa.Simple.Parser
-import Batteries.Tactic.OpenPrivate
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Algorithms.MeTTa.Simple.Parser
+public import Batteries.Tactic.OpenPrivate
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 Token-level round trip for the existing source parser. Fuel is bounded by
@@ -10,14 +12,16 @@ source admission is a separate boundary; this theorem does not treat a token
 array as evidence that particular source bytes were lexed correctly.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.SExprTokenRoundTrip
 
 open Algorithms.MeTTa.Simple.Parser (SExpr ParseError)
-open private parseSExprOneFuel parseSExprListFuel from Algorithms.MeTTa.Simple.Parser
-open private parseSExprOneFuel.eq_3 parseSExprOneFuel.eq_5
-  parseSExprListFuel.eq_3 parseSExprListFuel.eq_4 from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (parseSExprOneFuel parseSExprListFuel)
+open Algorithms.MeTTa.Simple.Parser
+  (parseSExprOneFuel_open parseSExprOneFuel_atom parseSExprListFuel_close parseSExprListFuel_next)
 
 mutual
 def tokens : SExpr → List String
@@ -63,7 +67,7 @@ private theorem parse_by_fuel (fuel : Nat) :
         cases expression with
         | atom token =>
             simp only [safe] at valid
-            exact parseSExprOneFuel.eq_5 fuel token rest valid.1 valid.2
+            exact parseSExprOneFuel_atom fuel token rest valid.1 valid.2
         | list children =>
             have bound : (childTokens children).length + 1 < fuel := by
               simp [tokens] at enough
@@ -71,14 +75,14 @@ private theorem parse_by_fuel (fuel : Nat) :
             rw [show tokens (.list children) ++ rest =
               "(" :: (childTokens children ++ ")" :: rest) by
                 simp [tokens, List.append_assoc]]
-            rw [parseSExprOneFuel.eq_3]
+            rw [parseSExprOneFuel_open]
             simpa using
               ih.2 children valid rest [] bound
       · intro children valid rest accRev enough
         cases children with
         | nil =>
             simpa only [childTokens, List.nil_append, List.append_nil] using
-              parseSExprListFuel.eq_3 accRev fuel rest
+              parseSExprListFuel_close accRev fuel rest
         | cons child children =>
             have positive := tokens_positive child
             have childBound : (tokens child).length < fuel := by
@@ -96,7 +100,7 @@ private theorem parse_by_fuel (fuel : Nat) :
                     let (value, remaining) ← parseSExprOneFuel fuel
                       (tokens child ++ (childTokens children ++ ")" :: rest))
                     parseSExprListFuel (value :: accRev) fuel remaining) := by
-              apply parseSExprListFuel.eq_4
+              apply parseSExprListFuel_next
               · intro empty
                 have positive : 0 <
                     (tokens child ++ (childTokens children ++ ")" :: rest)).length := by

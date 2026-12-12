@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
 
 /-!
 # Firings without helpers at dependent frames, placed in the generic races layer
@@ -23,6 +25,8 @@ of both orders; R93's independence condition (`Independent`) implies it.
 program whose labels are invariant under transport, transport-equivalent states are bisimilar and
 step bisimilar, where steps are words of semantically independent firings at dependent frames.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

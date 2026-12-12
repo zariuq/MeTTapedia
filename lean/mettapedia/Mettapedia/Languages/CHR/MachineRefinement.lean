@@ -1,4 +1,6 @@
-import Mettapedia.Languages.CHR.MachineScan
+module
+
+public import Mettapedia.Languages.CHR.MachineScan
 
 /-! The simulation relation between the refined CHR machine and the refined
 operational semantics. Store contents agree up to permutation; seeds stand
@@ -6,6 +8,8 @@ for top-level tells; goal lists agree up to bindings; a scan stands for the
 operational scan at the cursor of its next occurrence; a search stands for
 the operational scan at its occurrence, with every selection it has already
 passed rejected. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

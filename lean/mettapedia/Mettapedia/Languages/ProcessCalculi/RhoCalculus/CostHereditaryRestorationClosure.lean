@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
 
 /-!
 # Restoration-level closure for rho static roots
@@ -13,6 +15,9 @@ hereditary root bridge from the weaker structural datum that canonical frames
 are aligned outside explicit semantic leaves and that every selected leaf
 pair restores equally at every binder depth.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

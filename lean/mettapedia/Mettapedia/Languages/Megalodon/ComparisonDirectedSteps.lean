@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.ComparisonRecordedLaws
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonRecordedLaws
+
+@[expose] public section
 
 /-! # The witnessed direction of the derived comparison
 

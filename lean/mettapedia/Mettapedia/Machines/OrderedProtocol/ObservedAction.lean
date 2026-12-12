@@ -1,9 +1,13 @@
-import Mettapedia.Machines.OrderedProtocol.Erasure
+module
+
+public import Mettapedia.Machines.OrderedProtocol.Erasure
 
 /-! # Emitting program effects distinctly from observer marks
 Each primitive computes one reached world, a finite batch of original
 effects and its exit at that world. Ordered alternatives and sequencing
 compose these actions without giving guest primitives a marker constructor. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Machines.OrderedProtocol.ObservedAction
 open Mettapedia.Logic.ConstraintTypes (Trace)

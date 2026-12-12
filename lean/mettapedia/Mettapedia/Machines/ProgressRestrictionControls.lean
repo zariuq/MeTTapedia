@@ -1,4 +1,8 @@
-import Mettapedia.Machines.ProgressRestriction
+module
+
+public import Mettapedia.Machines.ProgressRestriction
+
+@[expose] public section
 
 set_option autoImplicit false
 

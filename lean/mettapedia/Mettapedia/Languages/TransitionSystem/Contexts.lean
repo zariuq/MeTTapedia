@@ -1,6 +1,8 @@
-import Mettapedia.Languages.TransitionSystem.LanguageDef
-import Mettapedia.GSLT.LanguageDef.Contexts.Structural
-import Mettapedia.GSLT.LanguageDef.TypingInversion
+module
+
+public import Mettapedia.Languages.TransitionSystem.LanguageDef
+public import Mettapedia.GSLT.LanguageDef.Contexts.Structural
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
 
 /-!
 # The theory of a transition table through its contexts
@@ -11,6 +13,9 @@ stage.  A context applied to a term gives a state only when the context is
 the hole, so a context-labelled transition of a table is a move of the table
 under a label that acts as the identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

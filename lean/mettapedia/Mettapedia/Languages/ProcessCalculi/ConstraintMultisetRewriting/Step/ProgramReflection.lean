@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBinding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBinding
 
 /-!
 # Reflection: inert quoted data, explicit activation, and declared syntax observations
@@ -31,6 +33,9 @@ rows is ordinary when it reads labels through solutions (R80's split, `Semantic`
 * `semantic_admission_iff`: the through-solutions query's admission depends only on the rows a
   configuration represents.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

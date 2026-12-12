@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorDataPredicatePrograms
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+module
+
+public import Mettapedia.Logic.HOL.ConstructorDataPredicatePrograms
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
 
 /-!
 # Retained admission at a payload identified by beta conversion
@@ -10,6 +12,8 @@ its field proof, and its explicit equation to the selected encoding. The
 standard Boolean model separates wrong occurrences, changed fields, and a
 payload outside the constructor image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

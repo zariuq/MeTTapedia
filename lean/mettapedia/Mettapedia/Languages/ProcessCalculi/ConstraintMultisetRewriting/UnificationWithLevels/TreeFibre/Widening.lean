@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FitSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FitSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
 
 /-!
 # The meet lemma on normal forms: widening keeps a type small above the widened declarations
@@ -19,6 +21,9 @@ normal type only through `x` itself at a type position, and every other part of 
 The hypothesis that the widened declarations lie below `u` is needed: over `x : U1`, the variable `x` is equal over
 `x : U0` to a type of `U0` and is a type of no universe below `U1` (the cross store, `cross_no_principal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

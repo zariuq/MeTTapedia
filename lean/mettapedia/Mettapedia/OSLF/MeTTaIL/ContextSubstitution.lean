@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Simultaneous substitution of pattern context variables
@@ -13,6 +15,8 @@ Binder names, collection kinds, and explicit-substitution nodes remain syntax.
 The action satisfies identity and composition. A one-variable assignment is
 provided for later comparison with the existing binder-eliminating operation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 

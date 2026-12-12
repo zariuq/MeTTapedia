@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.ActiveInferenceProbe
+module
+
+public import Mettapedia.CognitiveArchitecture.ActiveInferenceProbe
 
 /-! # Certain and possible optimal actions from rational score intervals
 
@@ -7,6 +9,9 @@ score may be completed independently in its interval. Correlated scores
 still satisfy the sound direction for every joint completion in that box.
 The sensing example supplies proved enclosures for its actual EFE scores.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.CertifiedPolicyScores
 variable {A : Type*} [DecidableEq A]

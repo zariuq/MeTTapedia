@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Chaitin.TuringPrograms
-import Mettapedia.Languages.Chaitin.EnvironmentLaws
-import Mettapedia.Languages.Chaitin.ExpressionLaws
+module
+
+public import Mettapedia.Languages.Chaitin.TuringPrograms
+public import Mettapedia.Languages.Chaitin.EnvironmentLaws
+public import Mettapedia.Languages.Chaitin.ExpressionLaws
 
 /-!
 # Semantic correctness of the Lisp write-and-move procedure
@@ -9,6 +11,9 @@ The ordinary Lisp expression manipulates both half-tapes through `car`, `cdr`,
 and `cons`. The comparison preserves represented trailing blanks and agrees
 with writing the symbol before moving the head.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureStages
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierNativeIteration
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureStages
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierNativeIteration
 
 /-!
 # Independent native meanings for the complete closure signature
@@ -11,6 +13,9 @@ the exact assignment restriction at every stage. The existing all-expression
 parser theorem then derives both successful and rejected closure readings.
 No final realization or whole-expression equality is an input field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

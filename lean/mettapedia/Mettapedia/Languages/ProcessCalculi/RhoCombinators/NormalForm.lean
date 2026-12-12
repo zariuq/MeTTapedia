@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Seeds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Seeds
 
 /-!
 # The normal form for structural congruence
@@ -32,6 +34,8 @@ single application together with a permutation of lists.
 - L. G. Meredith and M. Radestock, *A reflective higher-order calculus*,
   ENTCS 141(5):49–67, 2005, for the congruence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

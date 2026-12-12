@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedEquationPresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedEquationPresentation
 
 /-!
 # Generated collection units require generated constructor references
@@ -8,6 +10,9 @@ zero label. A collection declaration referring to that label therefore cannot
 license the derived algebra laws. This control concerns the unit reference;
 it does not claim that the live generated parallel rows retain stale metadata.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationObjects
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationObjects
 
 /-!
 # Complete product and function squares through a closed functor
@@ -8,6 +10,8 @@ chosen object isomorphisms. Product projections, arbitrary pairs and the
 entire postcomposition function action commute. The latter uses naturality
 of both the exponential comparison and contravariant argument change.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

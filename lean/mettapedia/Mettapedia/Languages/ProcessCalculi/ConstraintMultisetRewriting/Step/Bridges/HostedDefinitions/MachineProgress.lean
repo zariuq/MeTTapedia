@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.HelperProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ExecutionInvariant
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.HelperProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ExecutionInvariant
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramProgress
 
 /-!
 # The actual closed compiled machine adds no divergence to a normalizing input
@@ -14,6 +16,9 @@ real computation without silently assuming a global scalar rank.
 This theorem concerns closed equation rewriting. Lifting it to symbolic live
 source branches requires their ground-determination and administrative laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

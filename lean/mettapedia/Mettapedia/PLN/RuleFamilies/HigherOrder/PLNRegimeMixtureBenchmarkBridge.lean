@@ -1,6 +1,8 @@
-import Mathlib.Data.Real.Basic
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
 
 /-!
 # Regime-Mixture Benchmark Bridge
@@ -17,6 +19,9 @@ The architecture follows the agreed layering:
 - this file proves that the benchmark payloads are concrete instances of the
   abstract regime-mixture semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

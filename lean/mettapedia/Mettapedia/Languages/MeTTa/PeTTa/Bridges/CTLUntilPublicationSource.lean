@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedCapture
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedCapture
 
 /-!
 # Actual EU writes and decoded source-store publication
@@ -11,6 +13,9 @@ any handle records zero, one or both appended rows, so aliased and separate
 targets share one law. No atomic transaction or native allocation guarantee
 is inferred from the logical store model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

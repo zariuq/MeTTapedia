@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Evidence.Convergence.RateOfConvergence
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
-import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.EvidenceSemantics
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Evidence.Convergence.RateOfConvergence
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
+public import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.EvidenceSemantics
 
 /-!
 # Optimality Theorems for PLN
@@ -34,6 +36,9 @@ the Beta subfamily.
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 - EvidenceBeta.lean for the convergence bound
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Comparisons
 

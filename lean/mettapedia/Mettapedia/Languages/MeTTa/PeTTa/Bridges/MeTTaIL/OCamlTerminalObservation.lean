@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalService
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerReadout
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalService
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerReadout
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
 
 /-! Source result observations are read through the controller's actual
 result entry. Value and fault encodings retain the current epoch and every
 earlier epoch rather than substituting a bare final value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

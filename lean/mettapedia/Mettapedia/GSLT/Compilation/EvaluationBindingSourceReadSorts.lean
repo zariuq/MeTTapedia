@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceContractions
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceContractions
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+import all Mettapedia.GSLT.Compilation.EvaluationScopedContraction
 
 /-! # Public sort inference on a generated scoped contraction
 
@@ -8,6 +12,9 @@ sorter. The wrapper inserts its fresh continuation twice, both times at the
 declared continuation sort. A complete and consistent guest context then
 passes through the public row sorter unchanged except for that new entry.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -18,7 +25,9 @@ open LanguageDef.ModuleSource
 open LanguageDef.WellSorted
 open LanguageDef.EquationSortInference
 open LanguageDef.SchemaSortInference
-open private sortCtors app var_ from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (var_)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (app)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 open private names_fresh from Mettapedia.GSLT.Compilation.EvaluationScopedContraction
 
 /-- Each constructor in a schema belongs to the guest. The noncollection

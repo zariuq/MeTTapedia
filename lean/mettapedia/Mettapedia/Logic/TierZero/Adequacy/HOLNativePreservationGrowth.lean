@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
 
 /-! # Append-only provenance of native graph construction
 
@@ -6,6 +8,9 @@ A proof primitive can intern types and terms. This erased history records
 those writes, including successful reuse of an old key; named syntax and
 physical scopes retain their original identities.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 
 inductive Interns (start : Graph) : Graph → Prop where

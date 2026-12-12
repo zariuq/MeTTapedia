@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixGSLT
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixGSLT
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Rewrite-bearing LanguageDef for edge-list materialization
@@ -19,6 +21,9 @@ corresponding step of the detailed matrix materializer.
 about mutable row-major memory.  Refining it into physical cell writes is a
 separate lower-level obligation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.EdgeListToMatrixLanguageDef
 

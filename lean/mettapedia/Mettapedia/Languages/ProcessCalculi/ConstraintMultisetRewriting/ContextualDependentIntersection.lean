@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexReorder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEqualizerSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexReorder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEqualizerSelection
 
 /-!
 # Intersection: `λ x̄. G ȳ ≐ λ x̄. G z̄` for the newest metavariable
@@ -22,6 +24,9 @@ The **intersection round** is the reorder round, and when that round is stuck, t
 declaration on the first equation (`intersectRound`). It is conservative over the reorder round, eventually constant,
 and settles where it is not stuck.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

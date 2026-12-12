@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
 
 /-!
 # Actual immutable context-table allocation follows original local admission
@@ -12,6 +14,9 @@ without context equality by names, a digest axiom or a fresh-ID oracle.
 Registration stores a context value; logical availability still requires the
 separate rooted source-premise licensing boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

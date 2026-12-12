@@ -1,8 +1,10 @@
-import Mathlib.Order.BooleanSubalgebra
-import Mathlib.Order.SupClosed
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Set.Finite.Lattice
-import Mettapedia.Logic.GunkyMereology
+module
+
+public import Mathlib.Order.BooleanSubalgebra
+public import Mathlib.Order.SupClosed
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Set.Finite.Lattice
+public import Mettapedia.Logic.GunkyMereology
 
 /-!
 # Finite shadows of a Boolean algebra
@@ -33,6 +35,8 @@ atom is genuine and another is not (`set_nat_singleton_zero_mem_shadowAtoms`,
 `set_nat_compl_singleton_zero_not_isAtom`), and no shadow is finest
 (`set_nat_not_exists_shadow_forall_isAtom`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

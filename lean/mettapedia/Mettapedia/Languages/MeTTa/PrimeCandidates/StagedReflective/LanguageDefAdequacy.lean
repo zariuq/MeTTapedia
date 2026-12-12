@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Adequacy of the query-first presentation's authored rewrites
@@ -25,6 +27,9 @@ same multiset as `MeTTaZero.evaluateOne`, adding one selected finite cause per
 answer value.  Result occurrences remain explicit, but the current receipt
 encoding does not identify which equal source occurrence supplied one.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 
@@ -161,17 +166,17 @@ certificates for invalidating only one exact stored occurrence. -/
 
 namespace ReceiptMultiplicityCanary
 
-private def subject : Pattern := .apply "prime-receipt-subject" []
+def subject : Pattern := .apply "prime-receipt-subject" []
 
-private def result : Pattern := .apply "prime-receipt-result" []
+def result : Pattern := .apply "prime-receipt-result" []
 
-private def equation : Pattern := .apply "=" [subject, result]
+def equation : Pattern := .apply "=" [subject, result]
 
-private def space : VersionedSpace := (0, {equation, equation})
+def space : VersionedSpace := (0, {equation, equation})
 
-private def model : QueryFirstModel := structuralModel (fun _ => 0)
+def model : QueryFirstModel := structuralModel (fun _ => 0)
 
-private def revisionTerm : Nat → Pattern := fun revision =>
+def revisionTerm : Nat → Pattern := fun revision =>
   .apply "revision" [.apply (toString revision) []]
 
 private theorem duplicateEvaluation :
@@ -206,11 +211,11 @@ noncomputable def receiptShadow (_ : ReceiptOccurrence) : Pattern :=
 
 def occurrenceNumber (copy : ReceiptOccurrence) : Nat := copy.occurrence
 
-private def firstOccurrence : ReceiptOccurrence where
+def firstOccurrence : ReceiptOccurrence where
   occurrence := 0
   copy := by rw [duplicateEvaluation]; decide
 
-private def secondOccurrence : ReceiptOccurrence where
+def secondOccurrence : ReceiptOccurrence where
   occurrence := 1
   copy := by rw [duplicateEvaluation]; decide
 
@@ -234,7 +239,7 @@ theorem exact_occurrence_does_not_factor_through_value_receipt :
 
 end ReceiptMultiplicityCanary
 
-private noncomputable def needRows (model : QueryFirstModel)
+noncomputable def needRows (model : QueryFirstModel)
     (space : model.Space)
     (spaceTerm : Pattern) (revisionTerm : model.Revision → Pattern)
     (subject : Pattern) : List (List Pattern) :=

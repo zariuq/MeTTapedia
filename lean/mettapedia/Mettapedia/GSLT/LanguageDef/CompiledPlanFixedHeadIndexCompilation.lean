@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanLoweringCompleteness
-import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanLoweringCompleteness
+public import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
 
 /-!
 # Fixed-head indexing for compiled plans
@@ -14,6 +16,8 @@ The generated index preserves source order and multiplicity inside every
 bucket.  Querying a bucket is therefore exactly the source full scan, while
 the runtime need not inspect unrelated rule heads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanFixedHeadIndexCompilation
 

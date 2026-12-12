@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
-import Mathlib.CategoryTheory.Equivalence
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
+public import Mathlib.CategoryTheory.Equivalence
 
 /-!
 # Conservativity of the independently generated closed base presentation
@@ -13,6 +15,8 @@ These two earned comparisons give an actual equivalence with the original
 base. Raw formal object presentations remain distinct objects; the theorem
 compares them coherently rather than identifying their spellings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

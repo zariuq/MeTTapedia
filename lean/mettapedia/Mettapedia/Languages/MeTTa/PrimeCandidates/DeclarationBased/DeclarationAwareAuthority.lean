@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareFormedTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareFormedTyping
 
 /-!
 # checker authority for the declaration-aware formed cumulative-tower candidate fragment
@@ -12,6 +14,9 @@ It is not a claim that the full cumulative cumulative-tower candidate DTT is alr
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareNIKAuthority`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareNIKAuthority`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareAuthority`.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ConsequenceFloor
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ConsequenceFloor
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ConsequenceFloorRegression
 
@@ -187,3 +191,5 @@ theorem closedWorldModelInterface_refutes_consequence_of_quotientRealizationSema
     (Base := TestBase) (Const := TestConst) R hAnte hSucc
 
 end Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ConsequenceFloorRegression
+
+end

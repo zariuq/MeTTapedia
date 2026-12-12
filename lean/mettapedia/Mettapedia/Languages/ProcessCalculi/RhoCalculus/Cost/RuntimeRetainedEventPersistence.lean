@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoin
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationNormalization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoin
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationNormalization
 
 /-!
 # Funded events survive in the retained occurrence frame
@@ -12,6 +14,9 @@ completeness theorem constructs its actual catalogue candidate, preserving
 its exact location and spend. This is an occurrence-resource condition;
 equality of structural observations alone is not used to infer a step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

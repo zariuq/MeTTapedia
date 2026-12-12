@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredPipeline
-import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredPipeline
+public meta import Mettapedia.OSLF.NativeTypes.Generation.AuthoredPipeline
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
 
 /-!
 # Original presentations through the cube-enriched native generator
@@ -8,6 +12,9 @@ The same entry point receives the original language definitions. Independent
 language, vocabulary and cube choices affect the generated signature or its
 ordinary certificate checking. Source declaration indices survive selection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

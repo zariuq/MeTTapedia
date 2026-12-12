@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralIf
-import Mettapedia.Languages.MeTTa.HE.RecursiveCorrectness
-import Mettapedia.Machines.HEProducerCompletion
+module
 
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralIf
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralIf
+public import Mettapedia.Languages.MeTTa.HE.RecursiveCorrectness
+import all Mettapedia.Languages.MeTTa.HE.RecursiveCorrectness
+public import Mettapedia.Machines.HEProducerCompletion
+import all Mettapedia.Machines.HEProducerCompletion
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Retained HE condition and argument continuations
 
@@ -19,6 +25,9 @@ assumed: the actual space/dispatch decides its meaning, including overrides.
 This is the existing read-only, finite, all-candidate HE evaluator profile.
 It is not an identification with first-success native selection or effects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

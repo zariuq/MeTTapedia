@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ExtensionalReadout
-import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.TypeTheory.ExtensionalReadout
+public import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Henkin logical policies on semantic type codes
@@ -22,6 +24,8 @@ model on those carriers. Neither descends for the existing monotone Boolean
 Henkin model. That model is lambda-closed but does not satisfy the additional
 `FunctionsRespectEqv` condition of the fixed-base institution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

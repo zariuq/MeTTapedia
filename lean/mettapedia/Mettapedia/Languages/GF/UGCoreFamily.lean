@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.UGCoreSelected
-import Mettapedia.Languages.GF.WorldModelSemantics
+module
+
+public import Mettapedia.Languages.GF.UGCoreSelected
+public import Mettapedia.Languages.GF.WorldModelSemantics
 
 /-!
 # Family-Indexed UG Core
@@ -11,6 +13,9 @@ Strengthens the selected-core story in three ways:
 3. a formal trivialization criterion, plus a concrete nontrivial English/Czech
    witness for the currently selected invariant package.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.UGCoreFamily
 

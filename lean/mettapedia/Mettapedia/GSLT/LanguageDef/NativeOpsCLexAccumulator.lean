@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
 
 /-!
 # Closed certificates for accumulator-independent C lexer segments
@@ -8,6 +10,8 @@ therefore commutes with every character transition and with a complete scan.
 A segment can be checked with an empty history and then reused for any prior
 history, without evaluating a symbolic accumulator in each generated proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
+public import Mathlib.Tactic
 
 /-!
 # Algebra-homomorphic fusion inside deterministic regions
@@ -29,6 +31,9 @@ the same final value but an observer distinguishes their construction
 histories, that observer cannot factor through the final value.  Such a region
 must retain the observation boundary and is not admitted for fusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -71,7 +76,7 @@ variable
 /- The evaluator uses `ULift` only to place its two dependent result families
 in one universe.  Public definitions immediately project the values back. -/
 mutual
-  private def evaluateLift {kind : presentation.Kind} :
+  def evaluateLift {kind : presentation.Kind} :
       ConstructionTree presentation kind ->
         ULift.{uKind} (Option (realization.Carrier kind))
     | .source value =>
@@ -82,7 +87,7 @@ mutual
         | some values =>
             ⟨realization.interpretOperation operation values⟩
 
-  private def evaluateArgumentsLift {kinds : List presentation.Kind} :
+  def evaluateArgumentsLift {kinds : List presentation.Kind} :
       ConstructionArguments presentation kinds ->
         ULift.{uCarrier}
           (Option (FamilyList realization.Carrier kinds))

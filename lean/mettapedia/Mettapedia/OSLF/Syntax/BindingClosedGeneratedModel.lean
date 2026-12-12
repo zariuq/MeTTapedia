@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedSchemaGeneric
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationRealization
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaGeneric
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationRealization
 
 /-!
 # Binding operations recovered from actual generated arrows
@@ -15,6 +17,9 @@ original functor. Consequently equality of independently encoded schema
 arrows is exactly equality of the complete binding-family readings. This
 also applies to a generated equation guest's own syntax inclusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -124,7 +129,7 @@ theorem assignment_equal : (operations mapping).assignment =
     exact primitive_value mapping origin.down
   exact assignment_ext _ _ baseSame objectSame arrowSame
 
-private theorem interpretation_equal {before after : Interpretation.Assignment Base.{k} (symbols binding) D}
+theorem interpretation_equal {before after : Interpretation.Assignment Base.{k} (symbols binding) D}
     (first : Interpretation.Realization (signature binding) before)
     (second : Interpretation.Realization (signature binding) after) (same : before = after) :
     Interpretation.functor before first = Interpretation.functor after second := by

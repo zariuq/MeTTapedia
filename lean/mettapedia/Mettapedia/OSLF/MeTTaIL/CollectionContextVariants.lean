@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionSelectionSites
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelectionSites
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Finite residual variants of existing occurrence contexts
@@ -10,6 +12,9 @@ and constructor frames. This operation varies only the residual choices at
 unordered collection frames, using the existing finite selector. A retained
 set copy contains the original focused subterm. It is not a second hole.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantInstantiation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantInstantiation
 
 /-!
 # Model SN read through a renaming of constants
@@ -48,6 +50,8 @@ Lemmas that belong with inert terms and with the instantiation of constants
 (`StrongNormalization.Inert.const_of_rigid`, `Tm.instConsts_const`,
 `Statement.instConsts_const`) are stated here under their names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

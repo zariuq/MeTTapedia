@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.ServiceReplyGraph
+module
+
+public import Mettapedia.GSLT.Compilation.ServiceReplyGraph
 
 /-! # First replies and ordinary reach of terminal publications -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.TerminalPublications
 open DeterministicSegments (firstReply)

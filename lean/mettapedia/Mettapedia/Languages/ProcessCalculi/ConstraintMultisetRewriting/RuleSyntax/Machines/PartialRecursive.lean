@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
-import Mettapedia.Languages.PartrecMachine.Realization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
+public import Mettapedia.Languages.PartrecMachine.Realization
 
 /-!
 # The machine of the partial recursive functions is one finite positive program of the step
@@ -52,6 +54,9 @@ a successor in one step, and the size of the row is the size of the configuratio
 * A case rule that does not test the head for zero (`caseUntested`) fires at a successor head and takes the
   wrong branch (`caseUntested_wrong`, `caseUntested_fires`): the zero test is needed, and it is a pattern.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -479,7 +484,7 @@ theorem rewrites_iff (p : Point) (bag' : Multiset Expr) :
 as the row of the point, and the result reads as the row of the reduct. -/
 theorem firing_of_reduction {p : Point} {s : SState ℕ} (reads : ReadsBag s {p.row})
     {target : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern} (reduces : Reduces p.pattern target) :
-    ∃ (g : Firing ℕ E {r | r ∈ program} s.frame) (admitted : (schematicStep ℕ program).Admits (s := s) g)
+    ∃ (g : Firing ℕ E (Program.ofList program) s.frame) (admitted : (schematicStep ℕ program).Admits (s := s) g)
       (p' : Point), target = p'.pattern ∧ ReadsBag ((schematicStep ℕ program).result g admitted) {p'.row} := by
   obtain ⟨p', stepped, rfl⟩ := (reduces_iff_successor p target).mp reduces
   obtain ⟨g, admitted, reads'⟩ :=
@@ -490,7 +495,7 @@ theorem firing_of_reduction {p : Point} {s : SState ℕ} (reads : ReadsBag s {p.
 as the row of a point, the result of an admitted firing reads as the row of the point's successor, which is
 its one reduct. -/
 theorem reduction_of_firing {p : Point} {s : SState ℕ} (reads : ReadsBag s {p.row})
-    (g : Firing ℕ E {r | r ∈ program} s.frame) (admitted : (schematicStep ℕ program).Admits (s := s) g) :
+    (g : Firing ℕ E (Program.ofList program) s.frame) (admitted : (schematicStep ℕ program).Admits (s := s) g) :
     ∃ p' : Point, successor p = some p' ∧ Reduces p.pattern p'.pattern ∧
       ReadsBag ((schematicStep ℕ program).result g admitted) {p'.row} := by
   obtain ⟨bag', rewrites, reads'⟩ := readsBag_backward program_fragment reads g admitted
@@ -500,7 +505,7 @@ theorem reduction_of_firing {p : Point} {s : SState ℕ} (reads : ReadsBag s {p.
 /-- **The runs are determined up to the made identities and the openings**: two admitted firings at a state
 that reads as the row of a point have results that read as one and the same row. -/
 theorem deterministic {p : Point} {s : SState ℕ} (reads : ReadsBag s {p.row})
-    (g g' : Firing ℕ E {r | r ∈ program} s.frame)
+    (g g' : Firing ℕ E (Program.ofList program) s.frame)
     (admitted : (schematicStep ℕ program).Admits (s := s) g)
     (admitted' : (schematicStep ℕ program).Admits (s := s) g') :
     ∃ p' : Point, ReadsBag ((schematicStep ℕ program).result g admitted) {p'.row} ∧
@@ -514,7 +519,7 @@ theorem deterministic {p : Point} {s : SState ℕ} (reads : ReadsBag s {p.row})
 /-- **A halted row admits no firing**: halting is the row of a halted configuration, and the program stops
 there. -/
 theorem halted_stuck {w : List ℕ} {s : SState ℕ} (halted : ReadsBag s {eCfg (.halt w)})
-    (g : Firing ℕ E {r | r ∈ program} s.frame) : ¬ (schematicStep ℕ program).Admits (s := s) g := by
+    (g : Firing ℕ E (Program.ofList program) s.frame) : ¬ (schematicStep ℕ program).Admits (s := s) g := by
   intro admitted
   obtain ⟨p', stepped, -, -⟩ := reduction_of_firing (p := .config (.halt w)) halted g admitted
   cases stepped
@@ -651,7 +656,7 @@ theorem withoutSuccOnEmpty_fragment : ∀ r ∈ withoutSuccOnEmpty, RangeRestric
 the successor on the empty list, where Mathlib's machine returns `[1]`. -/
 theorem withoutSuccOnEmpty_stuck :
     [1] ∈ Code.succ.eval [] ∧
-      ∀ g : Firing ℕ E {r | r ∈ withoutSuccOnEmpty} (start .succ []).frame,
+      ∀ g : Firing ℕ E (Program.ofList withoutSuccOnEmpty) (start .succ []).frame,
         ¬ (schematicStep ℕ withoutSuccOnEmpty).Admits (s := start .succ []) g := by
   refine ⟨by simp [Code.eval], fun g admitted => ?_⟩
   obtain ⟨bag', ⟨r, member, θ, rest, split, -, -, -⟩, -⟩ :=
@@ -687,7 +692,7 @@ theorem caseUntested_wrong (f g : Code) (k : Cont) (y : ℕ) (w : List ℕ) :
 
 /-- **The untested case rule fires on `RuleSyntax.step`**, with a result that reads as the wrong branch. -/
 theorem caseUntested_fires (f g : Code) (k : Cont) (y : ℕ) (w : List ℕ) :
-    ∃ (h : Firing ℕ E {r | r ∈ [caseUntested]} (rowState (eNormal (.case f g) k ((y + 1) :: w))).frame)
+    ∃ (h : Firing ℕ E (Program.ofList [caseUntested]) (rowState (eNormal (.case f g) k ((y + 1) :: w))).frame)
       (admitted : (schematicStep ℕ [caseUntested]).Admits
         (s := rowState (eNormal (.case f g) k ((y + 1) :: w))) h),
       ReadsBag ((schematicStep ℕ [caseUntested]).result h admitted) {eNormal f k w} :=

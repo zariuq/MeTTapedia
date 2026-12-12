@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.PartialConstSubstitution
-import Mettapedia.Logic.HOL.ProofSyntaxCongruence
+module
+
+public import Mettapedia.Logic.HOL.Syntax.PartialConstSubstitution
+public import Mettapedia.Logic.HOL.ProofSyntaxCongruence
 
 /-!
 # Equality proofs for partial expansion of constants
@@ -9,6 +11,8 @@ HOL term constructors. A successful partial constant expansion therefore has
 an actual retained equality proof relative to those equations. Unused missing
 replacements impose no premise; a missing used replacement still fails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.ConstantExpansionProofs

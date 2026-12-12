@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedIntroduction
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCalculus
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedIntroduction
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCalculus
 
 /-!
 # Guarded source-preserving selected native-type calculus
@@ -14,6 +16,9 @@ literal prefix, while the generated typing layer contributes no object
 equation or operational rewrite.  Semantic soundness remains a separate
 obligation against independently supplied relation and occurrence meaning.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

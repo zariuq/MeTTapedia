@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.OpenRow
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.OpenRow
 
 /-!
 # A value that still holds a variable
@@ -37,6 +39,9 @@ rows that hold unknowns, the test in this sense is not a table read, not an ask,
 neighbour's tell; a rule that uses it needs what a rule that uses absence needs, an argument that no
 neighbour can tell the unknown between the test and the use of its answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

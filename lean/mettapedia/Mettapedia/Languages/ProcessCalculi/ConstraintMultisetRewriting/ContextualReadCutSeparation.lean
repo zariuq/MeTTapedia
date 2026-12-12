@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutFamilies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutFamilies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
 
 /-!
 # One schematic row at two instances cannot have one fixed ordinary label
@@ -10,6 +12,8 @@ side uses the original ordinary selection problem and the exact common-model
 field of the guarded cut-family profile. This is a separator, not a new step
 semantics or a contextual extension of that profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

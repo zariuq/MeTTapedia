@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponential
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionEvaluation
-import Mettapedia.OSLF.Syntax.CategoricalBindingPreservation
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponential
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionEvaluation
+public import Mettapedia.OSLF.Syntax.CategoricalBindingPreservation
 
 /-!
 # Coordinates of the actual fresh-parameter product comparison
@@ -9,6 +11,9 @@ The parameter adapter preserves the old program context and each newly
 introduced nullary coordinate. These are the assignment equations needed to
 read selected exponential evaluation as ordinary capture-avoiding substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

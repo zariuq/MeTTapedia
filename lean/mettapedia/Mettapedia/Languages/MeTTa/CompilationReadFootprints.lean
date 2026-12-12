@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQueryAppend
+module
+
+public import Mettapedia.Machines.ReadOnlyQueryAppend
 
 /-!
 # Named compilation reads under append-only program changes
@@ -9,6 +11,8 @@ global dependency. A compound declaration subject cannot match a symbol.
 These are projection laws, not a native C compiler adequacy theorem: the C
 compiler must establish that its captured names cover all compilation reads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.CompilationReadFootprints
 

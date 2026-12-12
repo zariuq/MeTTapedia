@@ -23,8 +23,12 @@ exists for this meaning" is CLASSICALLY FALSE — `Classical.choice` conjures
 a noncomputable `decide` for any meaning.  The honest separation must be
 stated with `ComputablePred`/`Computable₂`, and that is what is proved.
 -/
-import Mathlib.Computability.Halting
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mathlib.Computability.Halting
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateNecessity
 

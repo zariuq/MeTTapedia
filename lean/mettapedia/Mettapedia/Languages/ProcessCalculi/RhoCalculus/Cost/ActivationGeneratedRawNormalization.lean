@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLiteralEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLiteralEncoding
 
 /-!
 # Exact raw normal readouts of admitted generated code
@@ -7,6 +9,9 @@ Both readouts are normalized by the existing raw runtime normalizer. The
 comparison preserves literal authority keys and does not infer a CostStep
 from an unnormalized source to a normalized target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

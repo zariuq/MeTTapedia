@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
-import Mettapedia.GSLT.LanguageDef.M0GCWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+public import Mettapedia.GSLT.LanguageDef.M0GCWireFormat
 
 /-!
 # Logical replay for M0GC certificates
@@ -27,6 +29,9 @@ This module does not claim equivalence with the generated C template matcher,
 completeness of M0GC for a source calculus, or compatibility with official
 MMB.  Those are separate compiler and implementation-correspondence results.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCLogicalReplay
 

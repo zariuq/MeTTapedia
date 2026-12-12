@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ReaderOrderedMerge
+module
+
+public import Mettapedia.Machines.Cursor.ReaderOrderedMerge
 
 /-!
 # Retirement transfers preserve an ordered reader's remainder
@@ -12,6 +14,8 @@ Ordered list insertion is a semantic reference. Its comparison count is
 linear in the worst case. A native heap needs its own correctness and height
 bound before a logarithmic cost may be claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # What an instantiated schema depends on
@@ -17,6 +19,8 @@ side does with what its left side matched:
 The second fails under a substitution node, where instantiation eliminates a
 binder and the subterm's instance is rewritten or copied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

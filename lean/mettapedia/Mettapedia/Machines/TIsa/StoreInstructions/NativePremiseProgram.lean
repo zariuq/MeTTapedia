@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseBytes
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicOpen
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaEntrySeal
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedPremiseTape
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseBytes
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicOpen
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaEntrySeal
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedPremiseTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
 
 /-!
 # One image for OPEN, selected MATCH/TELL, and entry to resolution
@@ -14,6 +16,9 @@ branch to the same return block. The sealed local chain
 flows into the following resolver, rather than a second
 encoding of the rule's premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1800000

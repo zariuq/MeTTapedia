@@ -1,0 +1,680 @@
+--- a/native/tcalc/tcalc_core.c
++++ b/native/tcalc/tcalc_core.c
+@@ -113,10 +113,54 @@
+     return true;
+ }
+ 
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++/* Prefix entries already carry their own handles. A child born after the
++ * prefix was sealed makes a hit in the old syntax impossible. */
++static TcTerm tc_parsed_ground_lookup(const TcTerms *t, const TcNode *probe,
++                                     const TcTerm *items, const char *bytes) {
++    bool expression = probe->kind == TC_EXPRESSION;
++    if (expression)
++        for (uint32_t j = 0u; j < probe->length; ++j)
++            if (items[j] >= t->ground_pinned) return 0u;
++    TcTerm anchor = expression ? tc_parent_anchor(t, items, probe->length) : 0u;
++    TcTerm parent = anchor ? (TcTerm)t->node[anchor].value : 0u;
++    if (parent && same_node(t, parent, probe, items, bytes)) return parent;
++    uint32_t hash = hash_mix(hash_mix(probe->kind, (uint64_t)probe->value), probe->length);
++    for (uint32_t j = 0u; j < probe->length; ++j)
++        hash = hash_mix(hash, expression ? items[j] : (uint8_t)bytes[j]);
++    size_t mask = t->slots - 1u;
++    for (size_t i = hash & mask; t->slot[i]; i = (i + 1u) & mask) {
++        TcTerm id = (TcTerm)t->slot[i];
++        if ((uint32_t)(t->slot[i] >> 32) == hash && same_node(t, id, probe, items, bytes))
++            return id;
++    }
++    return 0u;
++}
++#endif
++
+ /* The one term equal to the probe, made if it does not exist yet. */
+ static TcTerm intern(TcTerms *t, TcNode probe, const uint32_t *items, const char *bytes) {
+     if (t->failed) return 0;
+-    TcTerm anchor = probe.kind == TC_EXPRESSION ? tc_parent_anchor(t, items, probe.length) : 0;
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    bool hosted = t->ground_intern && probe.ground;
++    if (hosted) {
++        if (t->ground_pinned > 1u) {
++            TcTerm parsed = tc_parsed_ground_lookup(t, &probe, items, bytes);
++            if (parsed) return parsed;
++        }
++        /* This owner keeps its aliases for the whole run. The ordinary
++         * recycling collector is not an alias-retirement operation. */
++        TcTerm fresh = t->recycled || t->nodes >= UINT32_MAX ? 0u : (TcTerm)t->nodes;
++        TcTerm known = fresh ? t->ground_intern(t->ground_owner, (TcKind)probe.kind,
++            probe.value, items, bytes, probe.length, fresh) : 0u;
++        if (!known || known > fresh) { t->failed = true; return 0; }
++        if (known != fresh) return known;
++    }
++#else
++    const bool hosted = false;
++#endif
++    TcTerm anchor = !hosted && probe.kind == TC_EXPRESSION ?
++        tc_parent_anchor(t, items, probe.length) : 0;
+     TcTerm parent = anchor ? (TcTerm)t->node[anchor].value : 0;
+     if (parent) {
+         if (t->measure) ++t->comparisons;
+@@ -127,7 +171,7 @@
+     }
+     uint32_t h = 0;
+     size_t i = 0;
+-    if (!anchor || parent) {
++    if (!hosted && (!anchor || parent)) {
+         h = hash_mix(hash_mix(probe.kind, (uint64_t)probe.value), probe.length);
+         for (uint32_t k = 0; k < probe.length; ++k)
+             h = hash_mix(h, probe.kind == TC_EXPRESSION ? items[k] : (uint8_t)bytes[k]);
+@@ -148,7 +192,7 @@
+             else ++t->misses;
+         }
+         if (t->slot[i]) return (TcTerm)t->slot[i];
+-    } else if (t->measure) {
++    } else if (!hosted && t->measure) {
+         ++t->misses;
+         ++t->parent_inserts;
+     }
+@@ -180,6 +224,7 @@
+         t->failed = true; return 0;
+     }
+     ++t->live;
++    if (hosted) return id;
+     if (anchor && !parent) t->node[anchor].value = id;
+     else {
+         t->slot[i] = ((uint64_t)h << 32) | id;
+@@ -203,6 +248,18 @@
+     return t;
+ }
+ 
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++TcTerms *tc_terms_new_hosted(TcGroundIntern intern, void *owner) {
++    TcTerms *terms = tc_terms_new();
++    if (terms) {
++        terms->ground_intern = intern;
++        terms->ground_owner = owner;
++        terms->ground_pinned = 1u;
++    }
++    return terms;
++}
++#endif
++
+ /* Releases the table and every pool it owns. */
+ static void terms_release(TcTerms *t) {
+     free(t->node); free(t->item); free(t->byte); free(t->slot);
+--- a/native/tcalc/tcalc_cli.h
++++ b/native/tcalc/tcalc_cli.h
+@@ -53,6 +53,9 @@
+                     TcalcReport *report, const char **why);
+     void (*report_free)(void *env, TcalcReport *report);
+     void *env;
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    TcTerms *(*open_terms)(void *env);
++#endif
+     /* Optional hosted propagation. Its observer and shortcut counters
+      * are the core's, so the ordinary outcome printer consumes them. */
+     TcOutcomes *(*explore_delta)(void *env, TcProgram *program, const TcInterpretation *how,
+--- a/native/tcalc/tcalc_core.h
++++ b/native/tcalc/tcalc_core.h
+@@ -32,6 +32,16 @@
+ TcTerms *tc_terms_new(void);
+ void tc_terms_free(TcTerms *terms);
+ 
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++/* A host supplies the canonical identity for closed terms. Return its
++ * existing tcalc handle, the offered unused handle for a new identity,
++ * or zero on failure. The child and byte inputs are synchronous loans. */
++typedef TcTerm (*TcGroundIntern)(void *owner, TcKind kind, int64_t value,
++                                const TcTerm *children, const char *bytes,
++                                uint32_t length, TcTerm fresh);
++TcTerms *tc_terms_new_hosted(TcGroundIntern intern, void *owner);
++#endif
++
+ TcTerm tc_symbol(TcTerms *terms, const char *bytes, size_t length);
+ TcTerm tc_integer(TcTerms *terms, int64_t value);
+ TcTerm tc_string(TcTerms *terms, const char *bytes, size_t length);
+@@ -102,6 +112,11 @@
+ 
+ TcProgram *tc_program_new(TcTerms *terms);
+ void tc_program_free(TcProgram *program);
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++/* Keep the parsed canonical handles available for legacy hits, then
++ * let the native owner decide fresh ground identities. */
++bool tc_program_attach_ground_owner(TcProgram *, TcGroundIntern, void *);
++#endif
+ /* Copies the rule.  A rule is refused (false) when a term mentions a local
+  * outside 0 .. locals-1 or an unknown, or when tc_rule_refusal gives a reason.
+  * A program is a set of rules up to the names of their locals: a rule equal to
+--- a/native/tcalc/tcalc_space.c
++++ b/native/tcalc/tcalc_space.c
+@@ -71,6 +71,32 @@
+ 
+ /* A read of a pattern: its atoms, a run of the expansion's read atoms. */
+ typedef struct SpRun SpRun;
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++enum { SP_GROUND_RECENT = 64, SP_GROUND_SHORT_BYTES = 16, SP_GROUND_SHORT_KIDS = 4 };
++
++typedef struct {
++    TcTerm alias;
++    TcKind kind;
++    uint32_t length;
++    union {
++        char bytes[SP_GROUND_SHORT_BYTES];
++        TcTerm kids[SP_GROUND_SHORT_KIDS];
++    } key;
++} SpGroundRecent;
++
++typedef struct {
++    TermUniverse universe;
++    Arena arena;
++    AtomId first;
++    AtomId *image;
++    TcTerm *alias;
++    size_t images, aliases;
++    bool late;
++    SpRun *run;
++    bool reuse_recent;
++    SpGroundRecent recent[SP_GROUND_RECENT];
++} SpGroundOwner;
++#endif
+ typedef struct {
+     SpRun *run;
+     size_t first, len, next;
+@@ -82,6 +108,10 @@
+     TcInterpretation how;
+     SpaceEngine engine;
+     TermUniverse universe;
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    SpGroundOwner *ground;
++    TermUniverse *term_store;
++#endif
+     Arena arena;     /* the universe's persistent arena */
+     Arena scratch;   /* the patterns the space's scans read, one scan's at a time */
+     Space space;
+@@ -117,6 +147,16 @@
+     TcTerm *read_key; size_t *read_first, *read_len; size_t read_slots, read_used;
+ };
+ 
++static __attribute__((noinline)) AtomId sp_atom_uncached(SpRun *r, TcTerm term);
++
++static inline TermUniverse *sp_store(SpRun *r) {
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    return r->term_store;
++#else
++    return &r->universe;
++#endif
++}
++
+ static bool sp_grow(void **items, size_t *cap, size_t need, size_t width) {
+     if (need <= *cap) return true;
+     size_t n = *cap ? *cap : 16;
+@@ -132,6 +172,114 @@
+     return true;
+ }
+ 
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++static inline AtomId sp_ground_image(const SpGroundOwner *owner, TcTerm term) {
++    return term < owner->images && owner->image[term] ?
++        owner->image[term] - 1u : CETTA_ATOM_ID_NONE;
++}
++
++static inline TcTerm sp_ground_alias(const SpGroundOwner *owner, AtomId atom) {
++    return atom >= owner->first && atom - owner->first < owner->aliases ?
++        owner->alias[atom - owner->first] : 0u;
++}
++
++static bool sp_ground_more(void **data, size_t *cap, size_t slot, size_t size) {
++    if (slot < *cap) return true;
++    size_t old = *cap;
++    if (slot == SIZE_MAX || !sp_grow(data, cap, slot + 1u, size))
++        return false;
++    memset((uint8_t *)*data + old * size, 0, (*cap - old) * size);
++    return true;
++}
++
++static TcTerm sp_ground_register(SpGroundOwner *owner, AtomId atom, TcTerm fresh) {
++    if (atom == CETTA_ATOM_ID_NONE) return 0u;
++    if (!owner->aliases) owner->first = atom;
++    if (atom < owner->first || atom - owner->first >= SIZE_MAX) return 0u;
++    size_t at = (size_t)(atom - owner->first);
++    if (at < owner->aliases && owner->alias[at]) return owner->alias[at];
++    if (!sp_ground_more((void **)&owner->alias, &owner->aliases, at, sizeof *owner->alias) ||
++        !sp_ground_more((void **)&owner->image, &owner->images, fresh, sizeof *owner->image))
++        return 0u;
++    owner->alias[at] = fresh;
++    owner->image[fresh] = atom + 1u;
++    return fresh;
++}
++
++/* The only structural interning for a hosted closed term. The reverse
++ * vector assigns a tcalc handle to the native identity, not to its hash.
++ * The handle's metadata is still written by the ordinary tcalc core. */
++static TcTerm sp_ground_intern(void *context, TcKind kind, int64_t value,
++                              const TcTerm *source, const char *bytes,
++                              uint32_t length, TcTerm fresh) {
++    SpGroundOwner *owner = context;
++    SpGroundRecent *memo = NULL;
++    const void *memo_key = NULL;
++    size_t memo_size = 0u;
++    if (owner->reuse_recent) {
++        uint32_t coord = 0u;
++        if (kind == TC_SYMBOL && length <= SP_GROUND_SHORT_BYTES) {
++            coord = length;
++            if (length)
++                coord += (uint8_t)bytes[0] * 33u + (uint8_t)bytes[length - 1u] * 5u;
++            memo_key = bytes;
++            memo_size = length;
++        } else if (kind == TC_EXPRESSION && length <= SP_GROUND_SHORT_KIDS) {
++            coord = length + SP_GROUND_RECENT / 2u;
++            if (length)
++                coord += source[0] * 33u + source[length - 1u] * 5u;
++            memo_key = source;
++            memo_size = (size_t)length * sizeof(*source);
++        }
++        if (memo_key) {
++            memo = &owner->recent[coord & (SP_GROUND_RECENT - 1u)];
++            if (memo->alias && memo->kind == kind && memo->length == length &&
++                (!memo_size || memcmp(&memo->key, memo_key, memo_size) == 0))
++                return memo->alias;
++        }
++    }
++    TermUniverse *u = &owner->universe;
++    AtomId id = CETTA_ATOM_ID_NONE;
++    switch (kind) {
++    case TC_SYMBOL: {
++        SymbolId name = symbol_intern_bytes(g_symbols, (const uint8_t *)bytes, length);
++        if (name != SYMBOL_ID_NONE) id = tu_intern_symbol(u, name);
++        break;
++    }
++    case TC_INTEGER: id = tu_intern_int(u, value); break;
++    case TC_STRING: id = tu_intern_string_n(u, bytes, length); break;
++    case TC_EXPRESSION: {
++        if (!length) {
++            id = tu_expr_from_ids(u, NULL, 0u);
++            break;
++        }
++        AtomId inline_kids[8];
++        AtomId *kids = length <= 8u ? inline_kids : malloc((size_t)length * sizeof(*kids));
++        if (!kids) return 0u;
++        bool closed = true;
++        for (uint32_t j = 0u; closed && j < length; ++j) {
++            AtomId kid = sp_ground_image(owner, source[j]);
++            if (kid == CETTA_ATOM_ID_NONE && owner->late && owner->run)
++                kid = sp_atom_uncached(owner->run, source[j]);
++            closed = (kids[j] = kid) != CETTA_ATOM_ID_NONE;
++        }
++        if (closed) id = tu_expr_from_ids(u, kids, length);
++        if (kids != inline_kids) free(kids);
++        break;
++    }
++    default: return 0u;
++    }
++    TcTerm result = sp_ground_register(owner, id, fresh);
++    if (memo && result) {
++        memo->kind = kind;
++        memo->length = length;
++        if (memo_size) memcpy(&memo->key, memo_key, memo_size);
++        memo->alias = result;
++    }
++    return result;
++}
++#endif
++
+ /* An atom's share of a state's hash. */
+ static inline uint64_t sp_mix(AtomId id) {
+     uint64_t z = (uint64_t)id + UINT64_C(0x9E3779B97F4A7C15);
+@@ -190,12 +338,17 @@
+     return sp_term_note(r, id, term);
+ }
+ 
+-static __attribute__((noinline)) AtomId sp_atom_uncached(SpRun *r, TcTerm term);
+-
+ /* The universe term of a fixed tcalc term; CETTA_ATOM_ID_NONE for a term
+  * with a local or an unknown, or when memory ran out. Repeated children
+  * need only the already present forward image. */
+ static inline __attribute__((always_inline)) AtomId sp_atom(SpRun *r, TcTerm term) {
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    if (r->ground) {
++        AtomId image = sp_ground_image(r->ground, term);
++        if (image != CETTA_ATOM_ID_NONE || !r->ground->late) return image;
++        return sp_atom_uncached(r, term);
++    }
++#endif
+     if (term < r->atom_of_cap && r->atom_of[term]) return r->atom_of[term] - 1;
+     return sp_atom_uncached(r, term);
+ }
+@@ -208,15 +361,15 @@
+         const char *bytes = tc_bytes(r->terms, term, &n);
+         if (n > UINT32_MAX) break;
+         SymbolId sym = symbol_intern_bytes(g_symbols, (const uint8_t *)bytes, (uint32_t)n);
+-        if (sym != SYMBOL_ID_NONE) id = tu_intern_symbol(&r->universe, sym);
++        if (sym != SYMBOL_ID_NONE) id = tu_intern_symbol(sp_store(r), sym);
+         break;
+     }
+     case TC_INTEGER:
+-        id = tu_intern_int(&r->universe, tc_value(r->terms, term));
++        id = tu_intern_int(sp_store(r), tc_value(r->terms, term));
+         break;
+     case TC_STRING: {
+         const char *bytes = tc_bytes(r->terms, term, &n);
+-        id = tu_intern_string_n(&r->universe, bytes, n);
++        id = tu_intern_string_n(sp_store(r), bytes, n);
+         break;
+     }
+     case TC_EXPRESSION: {
+@@ -230,23 +383,31 @@
+         bool ok = true;
+         for (uint32_t i = 0; ok && i < len; i++)
+             ok = (items[i] = sp_atom(r, source[i])) != CETTA_ATOM_ID_NONE;
+-        if (ok) id = tu_expr_from_ids(&r->universe, items, (CettaExprLen)len);
++        if (ok) id = tu_expr_from_ids(sp_store(r), items, (CettaExprLen)len);
+         if (items != local) free(items);
+         break;
+     }
+     default:
+         return CETTA_ATOM_ID_NONE;
+     }
+-    if (id == CETTA_ATOM_ID_NONE || !sp_note(r, term, id)) return CETTA_ATOM_ID_NONE;
++    if (id == CETTA_ATOM_ID_NONE) return CETTA_ATOM_ID_NONE;
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    if (r->ground)
++        return sp_ground_register(r->ground, id, term) == term ? id : CETTA_ATOM_ID_NONE;
++#endif
++    if (!sp_note(r, term, id)) return CETTA_ATOM_ID_NONE;
+     return id;
+ }
+ 
+ /* The tcalc term of a universe term the space holds; 0 when it is none of
+  * tcalc's fixed terms, or when memory ran out. */
+ static TcTerm sp_term(SpRun *r, AtomId id) {
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    if (r->ground) return sp_ground_alias(r->ground, id);
++#endif
+     TcTerm term = sp_term_lookup(r, id);
+     if (term) return term;
+-    TermUniverse *u = &r->universe;
++    TermUniverse *u = sp_store(r);
+     switch (tu_kind(u, id)) {
+     case ATOM_SYMBOL: {
+         SymbolId sym = tu_sym(u, id);
+@@ -707,7 +868,10 @@
+ }
+ 
+ static void sp_release(SpRun *r) {
+-    if (r->rooted) term_universe_remove_root_provider(&r->universe, sp_roots, r);
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    if (r->ground) r->ground->run = NULL;
++#endif
++    if (r->rooted) term_universe_remove_root_provider(sp_store(r), sp_roots, r);
+     if (r->space_live) space_free(&r->space);
+     if (r->universe_live) term_universe_free(&r->universe);
+     if (r->arena_live) arena_free(&r->arena);
+@@ -828,7 +992,7 @@
+         return false;
+     }
+     cursor->examined++;
+-    return !sp_delta_meets(&r->universe, atom, cursor->head, cursor->length,
++    return !sp_delta_meets(sp_store(r), atom, cursor->head, cursor->length,
+                            cursor->paths, cursor->keys, cursor->nkeys) ||
+         cursor->offer(cursor->context, (uint32_t)slot);
+ }
+@@ -858,7 +1022,7 @@
+         for (uint32_t i = lo; i < hi; i++) {
+             AtomId atom = space_get_atom_id_at64(&r->space, i);
+             if (atom == CETTA_ATOM_ID_NONE ||
+-                (sp_delta_meets(&r->universe, atom, head_id, length, paths, key_ids, nkeys) &&
++                (sp_delta_meets(sp_store(r), atom, head_id, length, paths, key_ids, nkeys) &&
+                  !offer(context, i))) return false;
+         }
+         cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, hi - lo);
+@@ -870,7 +1034,7 @@
+         SpDeltaPositionOffer cursor = {.run = r, .head = head_id, .length = length,
+                                        .nkeys = nkeys, .paths = paths, .keys = key_ids,
+                                        .lo = lo, .hi = hi, .offer = offer, .context = context};
+-        SymbolId head_symbol = tu_sym(&r->universe, head_id);
++        SymbolId head_symbol = tu_sym(sp_store(r), head_id);
+         SpacePathWindowStatus status = SPACE_PATH_WINDOW_DECLINED;
+         if (length == 3u && nkeys == 1u && paths[0] == 1u)
+             status = space_path_index_visit_scalar_window(
+@@ -903,7 +1067,7 @@
+         AtomId fixed = i == 0 ? head_id : CETTA_ATOM_ID_NONE;
+         for (uint32_t k = 0; i && k < nkeys; k++)
+             if (paths[k] == i) fixed = key_ids[k];   /* nested keys are tested below */
+-        items[i] = fixed != CETTA_ATOM_ID_NONE ? term_universe_get_atom(&r->universe, fixed)
++        items[i] = fixed != CETTA_ATOM_ID_NONE ? term_universe_get_atom(sp_store(r), fixed)
+                          : atom_var_with_id(&r->scratch, "tcalc", fresh_var_id());
+         ok = items[i] != NULL;
+     }
+@@ -927,7 +1091,7 @@
+         }
+         candidates++;
+         if (atom.index < lo || atom.index >= hi) continue;
+-        if (sp_delta_meets(&r->universe, atom.id, head_id, length, paths, key_ids, nkeys))
++        if (sp_delta_meets(sp_store(r), atom.id, head_id, length, paths, key_ids, nkeys))
+             ok = offer(context, (uint32_t)atom.index);
+     }
+     cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, candidates);
+@@ -941,8 +1105,17 @@
+ typedef struct {
+     SpaceEngine engine;
+     char why[160];
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    SpGroundOwner *ground;
++#endif
+ } SpEnv;
+ 
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++static TcTerms *sp_open_hosted_terms(void *env) {
++    return tc_terms_new_hosted(sp_ground_intern, ((SpEnv *)env)->ground);
++}
++#endif
++
+ static const char *sp_refusal(void *env, TcProgram *program, const TcInterpretation *how) {
+     SpEnv *e = env;
+     if (how->step == TC_STEP_EVERY && how->store == TC_STORE_SET && how->backend == TC_BACKEND_C)
+@@ -981,6 +1154,11 @@
+     r->terms = tc_program_terms(program);
+     r->how = *how;
+     r->engine = e->engine;
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    if (e->ground && e->ground->late &&
++        !tc_program_attach_ground_owner(program, sp_ground_intern, e->ground))
++        return false;
++#endif
+     /* The delta runner's offers name its own ordinal ledger. It never
+      * asks this adapter to translate an occurrence back into a term. */
+     r->forward_terms_only = set;
+@@ -989,17 +1167,25 @@
+     r->arena_live = true;
+     arena_init(&r->scratch);
+     r->scratch_live = true;
+-    term_universe_init(&r->universe);
+-    r->universe_live = true;
+-    term_universe_set_persistent_arena(&r->universe, &r->arena);
+-    space_init_with_universe(&r->space, &r->universe);
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    r->ground = e->ground;
++    r->term_store = r->ground ? &r->ground->universe : &r->universe;
++    if (r->ground) r->ground->run = r;
++    if (!r->ground)
++#endif
++    {
++        term_universe_init(&r->universe);
++        r->universe_live = true;
++        term_universe_set_persistent_arena(&r->universe, &r->arena);
++    }
++    space_init_with_universe(&r->space, sp_store(r));
+     r->space_live = true;
+     if (set) {
+         r->space.kind = SPACE_KIND_SET;
+         space_set_strict(&r->space, false);
+     }
+     return space_match_backend_try_set(&r->space, r->engine) &&
+-           (r->rooted = term_universe_add_root_provider(&r->universe, sp_roots, r));
++           (r->rooted = term_universe_add_root_provider(sp_store(r), sp_roots, r));
+ }
+ 
+ static TcOutcomes *sp_explore_delta(void *env, TcProgram *program, const TcInterpretation *how,
+@@ -1010,9 +1196,9 @@
+     TcOutcomes *o = NULL;
+     if (sp_setup(r, env, program, how, true)) {
+         const TcDeltaHost host = {.store = r, .append = sp_delta_append, .scan = sp_delta_scan};
+-        term_universe_collection_inhibit_enter(&r->universe);
++        term_universe_collection_inhibit_enter(sp_store(r));
+         o = tc_explore_delta_host(program, how, &host);
+-        term_universe_collection_inhibit_leave(&r->universe);
++        term_universe_collection_inhibit_leave(sp_store(r));
+     }
+     if (r->refusal) {
+         *why = r->refusal;
+@@ -1102,7 +1288,31 @@
+     TcalcExplorer explorer = {.refusal = sp_refusal, .explore = sp_explore,
+                               .report_free = sp_report_free, .env = &env,
+                               .explore_delta = sp_explore_delta};
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    SpGroundOwner ground = {0};
++    const char *hosted = getenv("CETTA_TCALC_HOSTED_TERMS_PROBE");
++    if (hosted && (strcmp(hosted, "1") == 0 || strcmp(hosted, "late") == 0)) {
++        const char *reuse = getenv("CETTA_TCALC_HOSTED_TERMS_PROBE_CACHE");
++        ground.reuse_recent = !reuse || strcmp(reuse, "0") != 0;
++        ground.late = strcmp(hosted, "late") == 0;
++        arena_init(&ground.arena);
++        term_universe_init(&ground.universe);
++        term_universe_set_persistent_arena(&ground.universe, &ground.arena);
++        term_universe_collection_inhibit_enter(&ground.universe);
++        env.ground = &ground;
++        if (!ground.late) explorer.open_terms = sp_open_hosted_terms;
++    }
++#endif
+     int status = cetta_tcalc_run_file_with(path, profile, version, syntax, &explorer);
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    if (env.ground) {
++        term_universe_collection_inhibit_leave(&ground.universe);
++        term_universe_free(&ground.universe);
++        arena_free(&ground.arena);
++        free(ground.image);
++        free(ground.alias);
++    }
++#endif
+     if (own_symbols) {
+         g_symbols = NULL;
+         symbol_table_free(&symbols);
+--- a/native/tcalc/tcalc_store.c
++++ b/native/tcalc/tcalc_store.c
+@@ -940,6 +940,18 @@
+                                                          made when first explored     */
+ };
+ 
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++bool tc_program_attach_ground_owner(TcProgram *program, TcGroundIntern intern, void *owner) {
++    if (!program || !intern) return false;
++    TcTerms *terms = program->terms;
++    if (terms->ground_intern || terms->recycled) return false;
++    terms->ground_pinned = terms->nodes;
++    terms->ground_intern = intern;
++    terms->ground_owner = owner;
++    return true;
++}
++#endif
++
+ TcProgram *tc_program_new(TcTerms *terms) {
+     TcProgram *p = calloc(1, sizeof *p);
+     if (!p) return NULL;
+--- a/native/tcalc/tcalc_cli.c
++++ b/native/tcalc/tcalc_cli.c
+@@ -379,7 +379,8 @@
+  * a refusal (2) or of memory running out (1) with the reason written to err,
+  * the run then closed already. */
+ static int run_open(Run *run, const char *text, size_t length, const char *syntax,
+-                    const char *profile_text, const char *version, FILE *err) {
++                    const char *profile_text, const char *version, FILE *err,
++                    const TcalcExplorer *explorer) {
+     memset(run, 0, sizeof *run);
+     if (syntax && !tc_notation_from_name(syntax, &run->notation)) {
+         fprintf(err, "error: tcalc reads the syntaxes tcalc, rho and chr, not %s\n", syntax);
+@@ -392,7 +393,14 @@
+         fprintf(err, "error: this core implements tcalc@%s, not tcalc@%s\n", TCALC_VERSION, version);
+         return 2;
+     }
+-    if (!(run->terms = tc_terms_new())) return 1;
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    run->terms = explorer && explorer->open_terms ?
++        explorer->open_terms(explorer->env) : tc_terms_new();
++#else
++    (void)explorer;
++    run->terms = tc_terms_new();
++#endif
++    if (!run->terms) return 1;
+     int status;
+     run->program = read_in(run->notation, run->terms, text, length, &run->d, err, &status);
+     if (!run->program) {
+@@ -474,7 +482,7 @@
+ int tcalc_run_text(const char *text, size_t length, const char *syntax, const char *profile_text,
+                    const char *version, FILE *out, FILE *err) {
+     Run run;
+-    int status = run_open(&run, text, length, syntax, profile_text, version, err);
++    int status = run_open(&run, text, length, syntax, profile_text, version, err, NULL);
+     if (status) return status;
+     status = each_step(&run, outcomes_action, NULL, out);
+     run_close(&run);
+@@ -488,7 +496,7 @@
+                                const char *profile_text, const char *version,
+                                const TcalcExplorer *explorer, FILE *out, FILE *err) {
+     Run run;
+-    int status = run_open(&run, text, length, syntax, profile_text, version, err);
++    int status = run_open(&run, text, length, syntax, profile_text, version, err, explorer);
+     if (status) return status;
+     int first = run.every_step ? 0 : (int)run.how.step;
+     int last = run.every_step ? TC_STEP_COUNT - 1 : (int)run.how.step;
+@@ -572,7 +580,7 @@
+ int tcalc_step_text(const char *program, size_t length, const char *state, size_t state_length,
+                     const char *profile, FILE *out, FILE *err) {
+     Run run;
+-    int status = run_open(&run, program, length, "tcalc", profile, NULL, err);
++    int status = run_open(&run, program, length, "tcalc", profile, NULL, err, NULL);
+     if (status) return status;
+     TcProgram *atoms = read_state(&run, state, state_length, err, &status);
+     if (atoms) {
+@@ -639,7 +647,7 @@
+ int tcalc_query_text(const char *program, size_t length, const char *pattern, size_t pattern_length,
+                      const char *profile, FILE *out, FILE *err) {
+     Run run;
+-    int status = run_open(&run, program, length, "tcalc", profile, NULL, err);
++    int status = run_open(&run, program, length, "tcalc", profile, NULL, err, NULL);
+     if (status) return status;
+     /* Local variables of the reading rule belong to this pattern only. */
+     TcSyntaxError e;
+@@ -768,7 +776,7 @@
+     if (!text) return status;
+     if (!syntax) syntax = tc_notation_name(tc_notation_of_path(path));
+     Run run;
+-    status = run_open(&run, text, length, syntax, NULL, NULL, stderr);
++    status = run_open(&run, text, length, syntax, NULL, NULL, stderr, NULL);
+     free(text);
+     if (status) return status;
+     size_t words = 0;
+--- a/native/tcalc/tcalc_records.h
++++ b/native/tcalc/tcalc_records.h
+@@ -40,6 +40,11 @@
+     bool measure;
+     uint64_t hits, misses, probes, max_probe, comparisons, collections, copied_bytes;
+     uint64_t parent_hits, parent_inserts;
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    TcGroundIntern ground_intern;
++    void *ground_owner;
++    size_t ground_pinned;
++#endif
+ };
+ 
+ /* Equal tuples choose the same child. Its first parent can be indexed in
+--- a/native/tcalc/tcalc_pool.c
++++ b/native/tcalc/tcalc_pool.c
+@@ -17,6 +17,9 @@
+ }
+ 
+ bool tc_terms_collect(TcTerms *t, size_t pinned, const TcTerm *roots, size_t count) {
++#ifdef CETTA_TCALC_HOSTED_TERMS_PROBE
++    if (t->ground_intern) return false;
++#endif
+     if (t->failed || pinned > t->nodes) return false;
+     uint8_t *live = calloc(t->nodes, 1);
+     TcTerm *stack = malloc(t->nodes * sizeof *stack);

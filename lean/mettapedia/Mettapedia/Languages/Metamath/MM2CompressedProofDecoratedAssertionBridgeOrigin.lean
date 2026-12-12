@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSourceNormalBridgeCapability
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternCaptureOrigin
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSourceNormalBridgeCapability
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternCaptureOrigin
 
 /-!
 # Matcher origin for the decorated assertion bridge
@@ -9,6 +11,9 @@ the matched pre-state contains a carrier for that exact bridge.  Combined with
 the source-space capability invariant, the emitted payload is fixed to the
 compiler-authored bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

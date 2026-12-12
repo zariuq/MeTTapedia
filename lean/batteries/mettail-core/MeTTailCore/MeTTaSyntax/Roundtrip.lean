@@ -1,5 +1,8 @@
-import MeTTailCore.MeTTaIL.Syntax
-import MeTTailCore.MeTTaSyntax.Spec
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.MeTTaIL.Syntax
+public import MeTTailCore.MeTTaSyntax.Spec
 
 /-! # Source Syntax ↔ Core Round-Trip
 
@@ -10,6 +13,8 @@ the syntax-representable subset.
 The key property: `decode spec (encode spec sexpr) = some sexpr` for
 well-formed source-syntax atoms.
 -/
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaSyntax
 
@@ -23,11 +28,12 @@ open MeTTailCore.MeTTaIL.Syntax (Pattern)
 inductive SExpr where
   | atom : String → SExpr
   | list : List SExpr → SExpr
-deriving Repr, BEq
+derive_repr_matchers SExpr
+deriving instance BEq for SExpr
 
 -- DecidableEq requires manual instance for recursive inductive
 mutual
-private def decEqSExpr : (a b : SExpr) → Decidable (a = b)
+def decEqSExpr : (a b : SExpr) → Decidable (a = b)
   | .atom s₁, .atom s₂ =>
     if h : s₁ = s₂ then isTrue (by subst h; rfl)
     else isFalse (by intro h'; cases h'; exact h rfl)
@@ -38,7 +44,7 @@ private def decEqSExpr : (a b : SExpr) → Decidable (a = b)
   | .atom _, .list _ => isFalse (by intro h; cases h)
   | .list _, .atom _ => isFalse (by intro h; cases h)
 
-private def decEqSExprList : (a b : List SExpr) → Decidable (a = b)
+def decEqSExprList : (a b : List SExpr) → Decidable (a = b)
   | [], [] => isTrue rfl
   | [], _ :: _ => isFalse (by intro h; cases h)
   | _ :: _, [] => isFalse (by intro h; cases h)
@@ -62,7 +68,8 @@ inductive AtomKind where
   | stringLit : String → AtomKind
   | operatorAlias : String → AtomKind
   | symbol : String → AtomKind
-deriving Repr, DecidableEq, BEq
+derive_exposed_repr AtomKind
+deriving instance DecidableEq, BEq for AtomKind
 
 /-- Classify a source-syntax atom token given the encoding spec. -/
 def classifyAtom (spec : AtomEncodingSpec) (tok : String) : AtomKind :=
@@ -94,25 +101,25 @@ def encodeIntToken (enc : IntEncoding) (n : Int) : Pattern :=
     .apply s []
 
 /-- Encode a byte as two hex characters. -/
-private def byteToHex (b : UInt8) : String :=
+def byteToHex (b : UInt8) : String :=
   let hexChar (n : UInt8) : Char :=
     if n < 10 then Char.ofNat (48 + n.toNat) -- '0' + n
     else Char.ofNat (87 + n.toNat) -- 'a' + (n - 10)
   String.ofList [hexChar (b / 16), hexChar (b % 16)]
 
 /-- Encode a string's UTF-8 bytes as a hex string. -/
-private def encodeHexBytes (s : String) : String :=
+def encodeHexBytes (s : String) : String :=
   s.toUTF8.foldl (fun acc b => acc ++ byteToHex b) ""
 
 /-- Parse a single hex digit character to its numeric value. -/
-private def hexVal (c : Char) : Option UInt8 :=
+def hexVal (c : Char) : Option UInt8 :=
   if '0' ≤ c && c ≤ '9' then some (c.toNat - '0'.toNat).toUInt8
   else if 'a' ≤ c && c ≤ 'f' then some (c.toNat - 'a'.toNat + 10).toUInt8
   else if 'A' ≤ c && c ≤ 'F' then some (c.toNat - 'A'.toNat + 10).toUInt8
   else none
 
 /-- Decode a hex string back to a UTF-8 string. -/
-private def decodeHexBytes (hex : String) : Option String :=
+def decodeHexBytes (hex : String) : Option String :=
   let chars := hex.toList
   let rec go : List Char → List UInt8 → Option (List UInt8)
     | [], acc => some acc.reverse
@@ -357,16 +364,16 @@ theorem decode_encode (spec : AtomEncodingSpec)
               · cases hc
               · exact (AtomKind.symbol.inj hc).symm
       subst hnt
-      rw [if_pos (beq_self_eq_true _)]
+      rw [ite_eq_left (beq_self_eq_true _)]
     | .variable name =>
       simp only [wellFormedAtom, hc] at hwf
       subst hwf
       cases hv : spec.variableWrapsName
       · -- variableWrapsName = false
         simp only [hv, Bool.false_eq_true, ite_false, encodeSymbolName, decode]
-        rw [if_neg (fun h => hsc.sym_ne_var.symm (beq_iff_eq.mp h))]
-        rw [if_neg (fun h => hsc.int_ne_var.symm (beq_iff_eq.mp h))]
-        rw [if_neg (fun h => hsc.str_ne_var.symm (beq_iff_eq.mp h))]
+        rw [ite_eq_right (fun h => hsc.sym_ne_var.symm (beq_iff_eq.mp h))]
+        rw [ite_eq_right (fun h => hsc.int_ne_var.symm (beq_iff_eq.mp h))]
+        rw [ite_eq_right (fun h => hsc.str_ne_var.symm (beq_iff_eq.mp h))]
         simp
       · -- variableWrapsName = true
         simp only [hv, ite_true, encodeSymbolName, decode]
@@ -378,8 +385,8 @@ theorem decode_encode (spec : AtomEncodingSpec)
       match hie : spec.intEncoding with
       | .prefixed pre neg =>
         simp only [encodeIntToken, hie, decode, extractPatternLeaf] at hwf_rt ⊢
-        rw [if_neg (fun h => hsc.sym_ne_int.symm (beq_iff_eq.mp h))]
-        rw [if_pos (beq_self_eq_true _)]
+        rw [ite_eq_right (fun h => hsc.sym_ne_int.symm (beq_iff_eq.mp h))]
+        rw [ite_eq_left (beq_self_eq_true _)]
         rw [hwf_rt]
         rfl
     | .stringLit s =>
@@ -389,15 +396,15 @@ theorem decode_encode (spec : AtomEncodingSpec)
       match hse : spec.stringEncoding with
       | .prefixed pre =>
         simp only [encodeStringToken, hse, decode, extractPatternLeaf] at hwf_rt ⊢
-        rw [if_neg (fun h => hsc.sym_ne_str.symm (beq_iff_eq.mp h))]
-        rw [if_neg (fun h => hsc.int_ne_str.symm (beq_iff_eq.mp h))]
-        rw [if_pos (beq_self_eq_true _)]
+        rw [ite_eq_right (fun h => hsc.sym_ne_str.symm (beq_iff_eq.mp h))]
+        rw [ite_eq_right (fun h => hsc.int_ne_str.symm (beq_iff_eq.mp h))]
+        rw [ite_eq_left (beq_self_eq_true _)]
         simp [hwf_rt]
       | .hexPrefixed pre =>
         simp only [encodeStringToken, hse, decode, extractPatternLeaf] at hwf_rt ⊢
-        rw [if_neg (fun h => hsc.sym_ne_str.symm (beq_iff_eq.mp h))]
-        rw [if_neg (fun h => hsc.int_ne_str.symm (beq_iff_eq.mp h))]
-        rw [if_pos (beq_self_eq_true _)]
+        rw [ite_eq_right (fun h => hsc.sym_ne_str.symm (beq_iff_eq.mp h))]
+        rw [ite_eq_right (fun h => hsc.int_ne_str.symm (beq_iff_eq.mp h))]
+        rw [ite_eq_left (beq_self_eq_true _)]
         simp [hwf_rt]
     | .operatorAlias ctor =>
       -- Extract alias info from classifyAtom

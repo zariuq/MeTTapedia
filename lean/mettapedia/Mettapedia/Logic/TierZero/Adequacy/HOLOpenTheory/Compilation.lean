@@ -1,12 +1,17 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compiler
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.CompileBinding
-import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.OwnerTyping
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compiler
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.CompileBinding
+public import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.OwnerTyping
 
 /-! A finite session of source requests, checked chronologically. A single
 owner-table walk can address all its conclusions in the original order. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
-open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 def Operands (sig : ArticleSignature) (tyOK : Ty → Prop) (tmOK : CanonicalTerm → Prop) :
@@ -114,7 +119,7 @@ end Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
 are frozen sequents. Formation witnesses are generated from supported syntax,
 and all other external data are cited through the ordinary given judgment. -/
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
-open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 abbrev OwnerSourceRule (sig : ArticleSignature) (ds : List OwnerDecl) (grants : List Sequent) :=
@@ -157,22 +162,22 @@ end Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
 ponens. The latter two issuances have the same judgment. A missing owner
 declaration and a missing hypothesis-set citation are checked independently. -/
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation.Controls
-open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
-private def n := Name.global "flag"
-private def c : Const := .mk n .undefined
-private def operand : CanonicalTerm := ⟨.const c Ty.bool,Ty.bool,by simp⟩
-private def decls := [OwnerDecl.undefinedConstant n]
-private def sig : ArticleSignature :=
+def n := Name.global "flag"
+def c : Const := .mk n .undefined
+def operand : CanonicalTerm := ⟨.const c Ty.bool,Ty.bool,by simp⟩
+def decls := [OwnerDecl.undefinedConstant n]
+def sig : ArticleSignature :=
   ⟨fun k => .mk (Name.global k) .undefined,fun k => .mk (Name.global k) .undefined⟩
-private def fr : Frame := ⟨0,[]⟩
-private def equality := Theorem.emptyResult ∅ (CanonicalTerm.equalityOfSameType operand operand rfl)
-private def assumed := Theorem.emptyResult {operand} operand
-private def first : PrimitiveRequest := .core (.refl operand)
-private def second : PrimitiveRequest := .core (.assume operand)
-private def third : PrimitiveRequest := .core (.eqMp equality assumed)
-private def events := [(first,equality),(second,assumed),(third,assumed)]
+def fr : Frame := ⟨0,[]⟩
+def equality := Theorem.emptyResult ∅ (CanonicalTerm.equalityOfSameType operand operand rfl)
+def assumed := Theorem.emptyResult {operand} operand
+def first : PrimitiveRequest := .core (.refl operand)
+def second : PrimitiveRequest := .core (.assume operand)
+def third : PrimitiveRequest := .core (.eqMp equality assumed)
+def events := [(first,equality),(second,assumed),(third,assumed)]
 
 theorem concrete_owner_installation :
     installDecl? [] (.undefinedConstant n) = some decls ∧ OwnerLicensed sig decls ∧
@@ -202,8 +207,8 @@ theorem concrete_source_history : OwnerHistory sig decls [] events := by
     exact ⟨.core (.eqMp operand operand ⟨rfl,rfl⟩ rfl (by
       simp [HasParts,equality,assumed,Theorem.emptyResult]))⟩
 
-private def set := setT [encCT operand]
-private def instructions : List (String × List Kid) :=
+def set := setT [encCT operand]
+def instructions : List (String × List Kid) :=
   [("hol:ty.bool",[]),("hol:const.flag",[.node 0]),("hol:REFL",[.node 1]),
     ("hol:ASSUME",[.node 1,.hyp 0]),("hol:EQ_MP",[.node 2,.node 3,.hyp 0])]
 

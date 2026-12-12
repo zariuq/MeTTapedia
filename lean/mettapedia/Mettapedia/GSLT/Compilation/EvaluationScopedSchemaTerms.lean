@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
 
 /-! # Finite rule declarations as an indexed contextual signature
 
@@ -7,6 +9,8 @@ addressed matcher uses a family indexed by metavariable identity. A
 physical position in the declaration list is that identity. Both maps
 retain every binder and every operand, including constructed arguments.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms
 open Mettapedia.OSLF.Binding

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
 
 /-!
 # Compiled answer-effect control around deterministic islands
@@ -26,6 +28,8 @@ Physical execution is partial even though semantic operations are total.
 identified with semantic zero.  The separating example at the end makes this
 boundary executable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

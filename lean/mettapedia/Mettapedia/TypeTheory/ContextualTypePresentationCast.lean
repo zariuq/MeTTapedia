@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
+module
+
+public import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
 
 /-!
 # Context maps induced by equal dependent annotations
@@ -9,6 +11,8 @@ the reflexive map is the context identity. The type of this map exposes the
 contextual substitution directly without exposing a fibre-category instance
 at each concrete model application.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

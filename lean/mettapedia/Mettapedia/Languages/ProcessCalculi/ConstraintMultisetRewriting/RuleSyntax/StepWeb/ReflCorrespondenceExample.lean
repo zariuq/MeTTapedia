@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceForward
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceForward
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceForward
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The REFL correspondence at the name frame: the forward simulation applies, under both interfaces
 
@@ -13,6 +18,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   the COMM reduct; `example_closed`, `example_named`: the hosted made row reads as that listener (closed quotes) and
   as the represented literal listener (named quotes), at every solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

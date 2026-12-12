@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextSquares
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualRunNaturality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextSquares
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualRunNaturality
 
 /-!
 # Isomorphic helper placements retain both source embeddings
@@ -9,6 +11,8 @@ therefore transported semantically and occurrence identities are fixed. The
 relation lifts through declaration extension and satisfies the shared local
 transport contract used to construct complete contextual runs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.OSLFBridge
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+module
+
+public import Mettapedia.Languages.GF.OSLFBridge
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
 
 /-!
 # Agreement: Handcrafted Bridge = DSL-Authored Semantic Kernel
@@ -15,6 +17,9 @@ clashes with some of the handcrafted bridge's syntax patterns. By proving
 agreement here, we avoid modifying the handcrafted bridge while still
 verifying semantic identity.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFKernelAgreement
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
+
+@[expose] public section
 
 /-!
 # Expected-application argument-error chronology regression
@@ -19,21 +23,21 @@ namespace Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedApplicationErrorChronology
 open Metta
 open Metta.Minimal
 
-private def firstArgument : Metta.Atom := .sym "first"
+def firstArgument : Metta.Atom := .sym "first"
 
-private def secondArgument : Metta.Atom := .var "y"
+def secondArgument : Metta.Atom := .var "y"
 
-private def firstError : Metta.Atom :=
+def firstError : Metta.Atom :=
   .expr [.sym "Error", firstArgument, .sym "FirstFailed"]
 
-private def selected : SelectedFunctionType :=
+def selected : SelectedFunctionType :=
   { functionType :=
       .expr [.sym "->", .sym "B", .sym "B", .sym "Atom"]
     argumentTypes := [.sym "B", .sym "B"]
     returnType := .sym "Atom"
     typeBindings := [] }
 
-private def evaluateArgument
+def evaluateArgument
     (state : St) (bindings : Metta.Bindings) (atom _expected : Metta.Atom) :
     List (Metta.Atom × Metta.Bindings) × St :=
   if atom == firstArgument then
@@ -41,7 +45,7 @@ private def evaluateArgument
   else
     ([(.sym "B", [.val "y" (.sym "B")])], state)
 
-private def unusedReducer
+def unusedReducer
     (state : St) (_application : Metta.Atom) :
     List (Metta.Atom × Metta.Bindings) × St :=
   ([], state)
@@ -110,3 +114,5 @@ theorem later_argument_binding_is_public :
     Metta.Atom.vars]
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedApplicationErrorChronologyCounterexample
+
+end

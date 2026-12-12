@@ -1,21 +1,28 @@
-import Mettapedia.GSLT.Readers.HOL.LoadCorrect
+module
+
+public import Mettapedia.GSLT.Readers.HOL.LoadCorrect
+
+@[expose] public section
 
 /-!
 # The loader's program on the kernel's Lean model
 
-`Load.load`'s messages are the admissions and claims of a kernel-version-2 program. Here they are
-sent, in order, to the kernel's Lean model (`Kernel2.Spaces`: `World`, `kernelStep`, `runWorld`),
-and after each message the model runs until its mailboxes are empty, as kernel-v2 works through a
-program line by line.
+`Load.load`'s messages are the admissions and claims of a program of the MeTTa logical framework.
+Here they are sent, in order, to the kernel's Lean model (`LogicalFramework.Spaces`: `World`,
+`kernelStep`, `runWorld`), and after each message the model runs until its mailboxes are empty, as
+the MeTTa logical framework works through a program line by line.
 
 * `claimOf`: an emitted claim as the kernel's `Claim`: no formals, dummies, hypotheses or locals;
   the statement, store and nodes the loader made; the root record's node as root.
 * `runProgram`: the program on the model, from the empty world.
+* `programText`: the same program as MeTTa text (`programSrc`): each client act as its line
+  (`ClientAct.render`) followed by a run, as `runProgram` runs the model after each message, and
+  then the boards read back.
 * `runProgram_sound`: every name the model accepts is a claim the program sent, and when it was
   accepted its conclusion was derivable from the claim's hypotheses (`cbHyps`: judgment hypotheses,
   locals, stored terms) in the presentation of the rules then on the board; those rules are a prefix
   of the final board's rules
-  (`Kernel2.kernelStep_accepts_sound`, applied at the step that accepted it).
+  (`LogicalFramework.kernelStep_accepts_sound`, applied at the step that accepted it).
 * `load_accepted_derivable`: for the loader, an accepted name is `hol:r.k` for a root `k` whose
   theorem record HOL Light wrote as `hs ⊢ c`, and the derivable conclusion is the encoded sequent
   `(hol.thm (set H₁ … Hₙ) C)` (`thmT`), with `Hᵢ`, `C` the specification's de Bruijn terms encoded,
@@ -34,7 +41,7 @@ namespace Mettapedia.GSLT.Readers.HOL.Load
 
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.Logic.TierZero (Derivable)
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Logic.TierZero.Adequacy.HOL
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 
@@ -66,6 +73,12 @@ def sentOf (as : List (ClientAct String)) : List (Claim String) :=
   as.filterMap fun a => match a with
     | .sendClaim c => some c
     | .sendAdmission _ => none
+
+/-- **The program as MeTTa text**, importing the MeTTa logical framework from `kernelDir`: each
+client act of `actsOf` as its line, then a run of the kernel until its mailboxes are empty, as
+`runProgram` runs the model after each message; then the boards read back. -/
+def programText (kernelDir : String) (st : LState) : String :=
+  programSrc kernelDir ((actsOf st).map ClientAct.render)
 
 /-- The program run message by message, each claim made as it is sent (no list of acts is kept). -/
 def runMessages (fuel : Nat) (st : LState) : World String :=
@@ -381,3 +394,5 @@ theorem load_accepted_derivable (steps : Array (Option PTStep))
   exact ⟨co.root, hs, c, hid'.symm, hth, w₀, gs, r₀, p₀, claimOf_givens ecb, d⟩
 
 end Mettapedia.GSLT.Readers.HOL.Load
+
+end

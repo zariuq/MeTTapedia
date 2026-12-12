@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.MatchesAndInstances
-import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.MatchesAndInstances
+public import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
 
 /-!
 # Reference matching settles every collection rest
@@ -30,6 +32,9 @@ Controls:
   vector-rest pattern without settling its rest (`nonPreserving_reading_not_settled`), showing
   `PreservesClosedCollections` is genuinely needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -377,7 +382,7 @@ theorem matchRule_kindedRests_settled {rule : RewriteRule} {source : Pattern} {f
 
 section Controls
 
-private def captureVecRule : RewriteRule :=
+def captureVecRule : RewriteRule :=
   { name := "captureVec"
     typeContext := []
     premises := []
@@ -394,11 +399,11 @@ theorem capture_vectorRest_settled :
     decide
   exact ⟨_, h, matchRule_vectorRests_settled h⟩
 
-private def declaredBagSpec : RuleBindingSpec :=
+def declaredBagSpec : RuleBindingSpec :=
   { dependencies := [("rest", [.base "T"])]
     occurrences := [{ name := "rest", site := .left, path := [0, 0], arguments := [.bvar 0] }] }
 
-private def declaredBagRule : RewriteRule :=
+def declaredBagRule : RewriteRule :=
   { name := "declaredBag"
     typeContext := []
     premises := []
@@ -415,7 +420,7 @@ theorem declared_bagRest_settled :
     decide
   exact ⟨_, h, matchRule_bagRests_settled h⟩
 
-private def adversarialReading : OccurrenceReading := fun _ _ _ _ => some (.apply "NotAVec" [])
+def adversarialReading : OccurrenceReading := fun _ _ _ _ => some (.apply "NotAVec" [])
 
 /-- Negative control: without `PreservesClosedCollections`, `matchPatternReading` can return bindings that
 do NOT settle a vector rest. -/

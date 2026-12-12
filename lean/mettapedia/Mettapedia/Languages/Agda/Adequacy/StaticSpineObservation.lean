@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticObservationNaturality
-import Mettapedia.Languages.Agda.Adequacy.StaticForward
-import Mettapedia.Languages.Agda.Structural.SpineStatics
-import Mettapedia.Languages.Agda.StaticSpecification.Judgments
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticObservationNaturality
+public import Mettapedia.Languages.Agda.Adequacy.StaticForward
+public import Mettapedia.Languages.Agda.Structural.SpineStatics
+public import Mettapedia.Languages.Agda.StaticSpecification.Judgments
 
 /-!
 # Conditional source interpretation of the six spine constructors
@@ -13,6 +15,9 @@ native trees. A spine action consumes a typed head. Its nil case provides no
 type formation. Input/output conversions and append's intermediate type are
 preserved in the source typing construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

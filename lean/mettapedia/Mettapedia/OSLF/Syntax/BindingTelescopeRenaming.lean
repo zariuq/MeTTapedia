@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
 
 /-!
 # Renamings respecting raw telescope declarations
@@ -7,6 +9,8 @@ A renaming respects two raw telescopes when each target lookup is the
 renamed source lookup. Formation is deliberately separate. The lifting law
 accounts for the newest declaration and for every weakened older declaration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -11,8 +11,13 @@ Main exports:
   unifyB_result_has_open_factor_of_ordered_retract
 [SPEC metta.pl:279-280]
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguFramedOpenFactor
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractEncodingBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguFramedOpenFactor
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractEncodingBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRetractOpenFactor
 

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Weighting.RateGenerator
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Weighting.RateGenerator
+public import Mettapedia.GSLT.Core.NonFactorization
+
+@[expose] public section
 
 /-!
 # Quantum jumps over rate channels (Section 13.6, corrected)
@@ -869,3 +873,5 @@ theorem transitionJump_no_coherence :
 end Branching
 
 end Mettapedia.GSLT.Weighting
+
+end

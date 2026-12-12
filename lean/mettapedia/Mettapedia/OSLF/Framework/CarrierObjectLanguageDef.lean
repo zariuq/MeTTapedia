@@ -1,8 +1,10 @@
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.List.Infix
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.OSLF.Framework.CarrierObjectClosure
-import Mettapedia.OSLF.Framework.CarrierTypingLanguageDef
+module
+
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.List.Infix
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.OSLF.Framework.CarrierObjectClosure
+public import Mettapedia.OSLF.Framework.CarrierTypingLanguageDef
 
 /-!
 # Sparse carrier-object calculus languages
@@ -17,6 +19,9 @@ is supplied for revision-bound compilation, but no theorem treats those names
 as globally meaningful: their denotation is the proof-relevant slot map back
 to the request's `TypeExpr` inventory.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -446,28 +451,28 @@ theorem named_slot_unique {source : ValidatedLanguageDef}
 
 namespace Canary
 
-private def carrierA : TypeDecl :=
+def carrierA : TypeDecl :=
   TypeDecl.plain "carrier-object-language-canary:A"
 
-private def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef :=
   { name := "carrier-object-language-canary"
     types := [carrierA]
     terms := []
     equations := []
     rewrites := [] }
 
-private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
+theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [sourceLanguage, LanguageDef.typeNames, carrierA, TypeDecl.plain]
 
-private def source : ValidatedLanguageDef :=
+def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
 
-private def baseA : TypeExpr := .base carrierA.name
-private def vectorA : TypeExpr := .collection .vec baseA
-private def arrowToVector : TypeExpr := .arrow baseA vectorA
+def baseA : TypeExpr := .base carrierA.name
+def vectorA : TypeExpr := .collection .vec baseA
+def arrowToVector : TypeExpr := .arrow baseA vectorA
 
-private def request : CarrierObjectClosure.Request source where
+def request : CarrierObjectClosure.Request source where
   roots := [arrowToVector]
   grounded := by
     intro object objectMembership
@@ -477,7 +482,7 @@ private def request : CarrierObjectClosure.Request source where
     simpa [arrowToVector, vectorA, baseA, TypeExpr.baseNames, source,
       sourceLanguage, LanguageDef.typeNames] using nameMembership
 
-private def naming : Naming request := Naming.indexed request
+def naming : Naming request := Naming.indexed request
 
 /-- Three retained carrier objects generate three carrier sorts, six universe
 codes, three typing judgments, and three universe axioms. -/

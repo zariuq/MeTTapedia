@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunSuffixComposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementControls
-import Mathlib.CategoryTheory.SingleObj
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunSuffixComposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementControls
+public import Mathlib.CategoryTheory.SingleObj
 
 /-!
 # Raw continuation extension does not automatically descend through cancellation
@@ -15,6 +17,9 @@ obstruction to the calculus, nor a claim that an appropriately coherent
 quotient or weak action cannot be constructed. Event and contextual
 observations are separate from raw certificate equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

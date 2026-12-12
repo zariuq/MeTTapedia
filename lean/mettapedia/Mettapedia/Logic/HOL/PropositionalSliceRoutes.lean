@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PropositionalSlice
-import Mettapedia.Logic.InstitutionBorrowing
+module
+
+public import Mettapedia.Logic.HOL.PropositionalSlice
+public import Mettapedia.Logic.InstitutionBorrowing
 
 /-!
 # Routes from propositional logic into HOL, with and without excluded middle
@@ -27,6 +29,8 @@ formulas is a route between them wherever theorems are carried to theorems.
 The commitment added here, classical reasoning, is the one a host adds when it
 receives a constructive logic into a classical one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

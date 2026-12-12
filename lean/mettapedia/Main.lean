@@ -1,16 +1,20 @@
-import Mettapedia.Languages.MeTTa.HE.LookupPlan
-import Mettapedia.Languages.MeTTa.HE.TransitionSpec
-import Mettapedia.Languages.MeTTa.HE.RewriteIR
-import Mettapedia.Languages.MeTTa.HE.RewriteIRV2
-import Mettapedia.Languages.MeTTa.HE.ContractExport
-import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
-import Mettapedia.Languages.MeTTa.HE.ScopeContract
-import Mettapedia.Languages.MeTTa.HE.NativeProfile
-import Mettapedia.Languages.MeTTa.HE.RuntimeContract
-import Mettapedia.Languages.MeTTa.HE.ArtifactBundle
-import Mettapedia.Languages.MeTTa.HE.FileRunner
-import Mettapedia.Languages.MeTTa.SearchPolicyContract
-import Mettapedia.Conformance.HECoreFiles
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LookupPlan
+public import Mettapedia.Languages.MeTTa.HE.TransitionSpec
+public import Mettapedia.Languages.MeTTa.HE.RewriteIR
+public import Mettapedia.Languages.MeTTa.HE.RewriteIRV2
+public import Mettapedia.Languages.MeTTa.HE.ContractExport
+public import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
+public import Mettapedia.Languages.MeTTa.HE.ScopeContract
+public import Mettapedia.Languages.MeTTa.HE.NativeProfile
+public import Mettapedia.Languages.MeTTa.HE.RuntimeContract
+public import Mettapedia.Languages.MeTTa.HE.ArtifactBundle
+public import Mettapedia.Languages.MeTTa.HE.FileRunner
+public import Mettapedia.Languages.MeTTa.SearchPolicyContract
+public import Mettapedia.Conformance.HECoreFiles
+
+public section
 
 private def usage : String :=
   String.intercalate "\n"

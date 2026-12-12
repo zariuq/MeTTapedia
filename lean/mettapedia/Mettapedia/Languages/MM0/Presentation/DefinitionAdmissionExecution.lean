@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionProgram
 
 /-! # Actual context construction and residual-variable checks for MM0 bodies -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -10,6 +15,7 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalDefinitionAdmission
 open Kernel ComputationalContext ComputationalTyping ComputationalArguments
 open ComputationalDefinitions ComputationalDeclaration
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
+open Mettapedia.Data.Nat.SortedNaturals (sortedNaturals sortedNaturals_eq_sort)
 
 local notation "P" => bodyProgram
 local notation "A" => bodyEquations
@@ -81,13 +87,13 @@ theorem body_free_computes (free : Option (List Nat)) (dependencies : Finset Nat
       change Applies P H "mm0:body-free"
         [ComputationalSupport.encodeResult (some free), encodeDependencies dependencies]
         (boolean (decide (free.toFinset ⊆ dependencies)))
-      rw [← subtract_empty_is_subset]
+      rw [← subtract_empty_is_subset, ← sortedNaturals_eq_sort]
       refine body_equation (equation := A[4]) (by decide) (by rfl) (by rfl) ?_
       refine Evaluates.call (by simp [Special]) (.cons ?_ .nil) (free_view_computes _)
       refine Evaluates.call (by simp [Special]) (.cons ?_ .nil) (body_view_computes _)
       exact Evaluates.call (by simp [Special])
         (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))
-        (difference_computes free (dependencies.sort (· ≤ ·)))
+        (difference_computes free (sortedNaturals dependencies))
 
 theorem free_check_meaning (signature : TermSignature) (context : Context)
     (expression : Preterm) (dependencies : Finset Nat) :

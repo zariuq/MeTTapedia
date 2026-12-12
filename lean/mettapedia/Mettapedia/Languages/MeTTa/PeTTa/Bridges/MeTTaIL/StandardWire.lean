@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
-import Mettapedia.OSLF.MeTTaIL.CanonicalTable
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesChecked
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+public import Mettapedia.OSLF.MeTTaIL.CanonicalTable
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesChecked
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-!
 # Declared laws as MeTTa data
@@ -17,6 +19,9 @@ generators.
 `planTable` lists a plan's constructors, the units of its declared laws and its declared free names
 (`planTable_for`), which cover every well-sorted state of the plan and every model normal form of one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

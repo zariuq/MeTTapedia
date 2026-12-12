@@ -1,7 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseQueryExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMatchingExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseMachineRunExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseQueryExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMatchingExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseMachineRunExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+
+@[expose] public section
 
 /-! Source execution of the original general-premise machine with exact bounded state observations. -/
 
@@ -1214,7 +1228,6 @@ theorem child_template (effectiveBound binders : Atom)
   | exact one
   | exact two
   | exact PureData.Template.captured _
-  | exact PureData.Template.grounded _
   | exact PureData.Template.symbol _
   | (apply transition_data_template _ _ (by decide)
      intro child member
@@ -1733,26 +1746,25 @@ theorem freshness_stored_returns (state : State) (environment : Environment) (ou
             applySubst, applySubst.applySubstList, Subst.lookup, CettaWireAtom.encode, CettaWireAtom.encodeMany] using
             PureData.template_return RuleExecutionProgram.scopedMachineProgram selected state (a "Some" [v "atom"])
               (transition_data_template "Some" [v "atom"] (by decide) (by simp; exact .captured "atom"))
-      · have unnamed : (match (generalizing := false) some pattern with
-            | some (.fvar atom) => some atom | _ => none : Option String) = none := by
-          cases pattern with
-          | fvar atom => exact False.elim (named ⟨atom, rfl⟩)
-          | _ => rfl
-        rw [unnamed]
-        let selected := ("nonName", Lower.patternOptionValue (some pattern)) :: caller
-        apply branch_returns RuleExecutionProgram.scopedMachineProgram caller selected state _ (Lower.patternOptionValue (some pattern))
-          freshnessResolvedCases (.symbol "None") _
-        · simpa only [interpreted] using projection
-        · cases pattern with
-          | fvar atom => exact False.elim (named ⟨atom, rfl⟩)
-          | _ =>
-              simp [freshnessResolvedCases, Lower.patternOptionValue, MatchAutomataBindingExecution.patternOptionTerm,
-                InferenceCettaWire.encodePattern, selected, caller, freshnessAmbientCaller, freshnessCaller,
-                premiseContextCaller, premiseGoalCaller, goalCaller, environmentCaller, callee, Helper.names,
-                SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
-                matchAtom, CettaWireAtom.encode, CettaWireAtom.encodeMany, Subst.lookup]
-        · simpa [nameOptionValue, PremiseOperationsExecution.nameOptionTerm, CettaWireAtom.encode] using
-            symbol_returns RuleExecutionProgram.scopedMachineProgram selected state "None"
+      · have returned : PureReturns RuleExecutionProgram.scopedMachineProgram caller state
+            (caseData (a "gslt:rule:scope-instantiate-value" [v "stored", v "ambient", number 0, Atom.symbol "LNil"])
+              freshnessResolvedCases) state (nameOptionValue none) := by
+          let selected := ("nonName", Lower.patternOptionValue (some pattern)) :: caller
+          apply branch_returns RuleExecutionProgram.scopedMachineProgram caller selected state _ (Lower.patternOptionValue (some pattern))
+            freshnessResolvedCases (.symbol "None") _
+          · simpa only [interpreted] using projection
+          · cases pattern with
+            | fvar atom => exact False.elim (named ⟨atom, rfl⟩)
+            | _ =>
+                simp [freshnessResolvedCases, Lower.patternOptionValue, MatchAutomataBindingExecution.patternOptionTerm,
+                  InferenceCettaWire.encodePattern, selected, caller, freshnessAmbientCaller, freshnessCaller,
+                  premiseContextCaller, premiseGoalCaller, goalCaller, environmentCaller, callee, Helper.names,
+                  SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
+                  matchAtom, CettaWireAtom.encode, CettaWireAtom.encodeMany, Subst.lookup]
+          · simpa [nameOptionValue, PremiseOperationsExecution.nameOptionTerm, CettaWireAtom.encode] using
+              symbol_returns RuleExecutionProgram.scopedMachineProgram selected state "None"
+        cases pattern <;> first | exact False.elim (named ⟨_, rfl⟩) | exact returned
+
 
 theorem freshness_lookup_returns (state : State) (environment : Environment) (outer : Execution.Goal)
     (context : Context) (condition : FreshnessCondition) (initial : Assignment)

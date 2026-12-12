@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Carom
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Carom
 
 /-!
 # Softmax-routed CAROM: mixture and opacity
@@ -16,6 +18,9 @@ schedule they induce.  A separate triple-slot state makes immutable input
 evidence and fixed per-slot parameters explicit while allowing the workspace
 component to evolve under every route and recurrence depth.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

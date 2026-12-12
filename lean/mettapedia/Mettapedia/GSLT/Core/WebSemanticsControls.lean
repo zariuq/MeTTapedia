@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Core.Web
-import Mathlib.Logic.Equiv.Finset
+module
+
+public import Mettapedia.GSLT.Core.Web
+public import Mathlib.Logic.Equiv.Finset
 
 /-! Positive and negative controls for finite-input graph semantics. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.GraphModel
 

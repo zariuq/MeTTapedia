@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MatchAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaElimination
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MatchAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaElimination
 
 /-!
 # Raw typing is not closed under agreement: an η-expanded solution types more
@@ -29,6 +31,9 @@ are unique only up to agreement. The settler that settles the empty store along 
 (`identity_refuses`), and so does the present step (`never_refuses_eta`): admission depends on the
 representative the settler picks (`representative_dependence`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

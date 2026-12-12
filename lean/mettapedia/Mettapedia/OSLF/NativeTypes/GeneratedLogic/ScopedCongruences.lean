@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-!
 # Scoped steps within their source's scope are congruences
@@ -23,6 +25,9 @@ depth, the scoped step steps exactly as the congruence between the same endpoint
 Strategies that read congruences between metavariables, the least contextual relation and finite-model certificates
 among them, apply to the flattened language, and their answers are answers about the language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -160,19 +165,19 @@ theorem premiseValid_fits_iff {language : LanguageDef} {left : Pattern} {extra :
   · intro valid
     cases valid with
     | base base _ => simp [isBase] at base
-    | step endpoints stepped matched merged =>
+    | step endpoints moved stepped matched merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      rw [depth] at stepped
-      exact .step rfl stepped matched merged
+      rw [depth] at moved
+      exact .step rfl moved stepped matched merged
   · intro valid
     cases valid with
     | base base _ => simp [isBase] at base
-    | step endpoints stepped matched merged =>
+    | step endpoints moved stepped matched merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      rw [← depth] at stepped
-      exact .step rfl stepped matched merged
+      rw [← depth] at moved
+      exact .step rfl moved stepped matched merged
 
 /-- **A premise holds alike flattened**, wherever the left side comes first among the binding sites. -/
 theorem premiseValid_flattenPremise_iff {language : LanguageDef} {left : Pattern} {extra : List Pattern}
@@ -257,7 +262,8 @@ theorem premiseValid_flatten : ∀ (witness : Witness) {sites : Pattern} {initia
           Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv] at member
   | .premiseStep step _ _ _, _, _, _, _, valid => by
     cases valid with
-    | step endpoints stepped matched merged => exact .step endpoints (stepValid_flatten step stepped) matched merged
+    | step endpoints moved stepped matched merged =>
+      exact .step endpoints moved (stepValid_flatten step stepped) matched merged
   | .forAll bodies, _, _, _, _, valid => by
     cases valid with
     | forAll lookup each => exact .forAll lookup (forAllValid_flatten bodies each)
@@ -314,7 +320,8 @@ theorem premiseValid_unflatten : ∀ (witness : Witness) {sites : Pattern} {init
           Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv] at member
   | .premiseStep step _ _ _, _, _, _, _, valid => by
     cases valid with
-    | step endpoints stepped matched merged => exact .step endpoints (stepValid_unflatten step stepped) matched merged
+    | step endpoints moved stepped matched merged =>
+      exact .step endpoints moved (stepValid_unflatten step stepped) matched merged
   | .forAll bodies, _, _, _, _, valid => by
     cases valid with
     | forAll lookup each => exact .forAll lookup (forAllValid_unflatten bodies each)

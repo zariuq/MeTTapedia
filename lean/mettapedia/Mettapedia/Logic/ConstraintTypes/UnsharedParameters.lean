@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ConstraintTypes.PatternContracts
+module
+
+public import Mettapedia.Logic.ConstraintTypes.PatternContracts
 
 /-!
 # Unshared parameters impose no check of their own
@@ -14,6 +16,8 @@ The hypothesis is necessary: a value that belongs to no proper type is rejected
 by the parameter and accepted by the wildcard. Values here are finite trees, so
 finiteness is part of the value domain rather than something a check enforces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

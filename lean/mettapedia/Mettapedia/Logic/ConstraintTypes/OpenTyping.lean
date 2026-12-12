@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.DeclarationTyping
-import Mettapedia.Logic.ConstraintTypes.ResidualConstraints
+module
+
+public import Mettapedia.Logic.ConstraintTypes.DeclarationTyping
+public import Mettapedia.Logic.ConstraintTypes.ResidualConstraints
 
 /-!
 # Open parametric membership from the declaration judgment
@@ -14,6 +16,8 @@ A request carries a lookup context, not an interpretation of predicates. The
 model is supplied when the residual is interpreted. The substitution law below
 has one fixed declaration interpretation; it does not commute arbitrary edits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedPredicateInduction
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+module
+
+public import Mettapedia.Logic.HOL.IndexedPredicateInduction
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
 
 /-!
 # Indexed child hypotheses from the actual guarded condition
@@ -9,6 +11,9 @@ At an active slot, the strengthened predicate supplies least membership and
 the motive at every proved root index. Selecting an index still requires its
 actual root proof; no uniqueness or functionality is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

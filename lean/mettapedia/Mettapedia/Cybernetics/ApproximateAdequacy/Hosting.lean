@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.ApproxBisimulationLaws
-import Mettapedia.Logic.TheoryModel.EpsilonHosting
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ApproxBisimulationLaws
+public import Mettapedia.Logic.TheoryModel.EpsilonHosting
 
 /-!
 # Theory-level faithfulness against state-level closeness
@@ -34,6 +36,9 @@ related states.  This module connects the two.
   inflation of a positive formula everywhere refutes the formula at every
   world state (`not_sat_of_forall_not_sat_inflate`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepExact
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepExact
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
 
 /-!
 # A conditional decision on stores with exact arguments
@@ -29,6 +31,9 @@ rewrite a declared type to an equal code), and the hypothesis itself. Against th
 exact and with a principal answer, on which the top family's compiled run reads `stuck` at budget 16
 (`ContextualDependentSweep.Witnesses.narrow_exact_gap_of_ending`): the narrowing of a declaration is missing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

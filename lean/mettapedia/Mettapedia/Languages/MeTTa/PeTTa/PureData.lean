@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Finite pure data construction in PeTTa execution
@@ -9,6 +11,8 @@ They apply to any finite constructor arity and retain argument order. Captured
 values are supplied through the ordinary pure-return judgments, so a value
 containing an executable head is not implicitly evaluated again.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -370,6 +374,71 @@ theorem raw_capture_returns (program : SpaceSemantics.Program) (first second : S
   have enough := completed_run_more_fuel program fuel (3 * one.length + 2) _ after [answer] [] [] completed
   rw [raw_capture_run_eq program first second before head one two fuel dispatch raw ordinary captured] at enough
   exact completed_run_has_path program _ _ after [answer] [] [] enough
+
+/-- A plan for a unique named raw equation. It certifies the retained row,
+formal order, and demand policy before any execution proof is reused. -/
+structure NamedRawRow (program : SpaceSemantics.Program) (head : String)
+    (equation : SpaceSemantics.Equation) (names : List String) : Prop where
+  rows : program.equations.filter (fun row => row.head == head) = [equation]
+  arguments : equation.arguments = names.map Atom.var
+  distinct : names.Nodup
+  ordinary : head ∉ ["let", "let*", "case", "if", "collapse", "superpose", "empty", "quote", "unique", "match"]
+  notIO : ioHead head = false
+  notNative : StdLib.known head = false
+  raw : ∀ index < names.length, argumentIsRaw program head index = true
+
+namespace NamedRawRow
+
+variable {program : SpaceSemantics.Program} {head : String}
+  {equation : SpaceSemantics.Equation} {names : List String}
+
+theorem registered (row : NamedRawRow program head equation names) :
+    program.equations.any (·.head == head) = true := by
+  have listed : equation ∈ program.equations.filter (fun entry => entry.head == head) := by
+    rw [row.rows]
+    simp
+  obtain ⟨present, named⟩ := List.mem_filter.mp listed
+  exact List.any_eq_true.mpr ⟨equation, present, named⟩
+
+theorem returns (row : NamedRawRow program head equation names)
+    (caller : Subst) (before after : State) (arguments values : List Atom) (answer : Atom)
+    (length : values.length = names.length)
+    (captured : arguments.map (applySubst caller) = values)
+    (computed : PureReturns program (names.zip values).reverse before equation.body after answer) :
+    PureReturns program caller before (.expression (.symbol head :: arguments)) after answer := by
+  have arity : arguments.length = names.length := by
+    simpa using (congrArg List.length captured).trans length
+  apply raw_authored_call_return program caller (names.zip values).reverse before after head
+    arguments equation.body answer row.ordinary row.notIO row.notNative row.registered _ _ computed
+  · intro index bounded
+    exact row.raw index (arity ▸ bounded)
+  · rw [captured]
+    exact named_equation_clause program head equation names values row.rows row.arguments row.distinct length
+
+theorem reuse (row : NamedRawRow program head equation names)
+    (first second : Subst) (before after : State) (one two : List Atom) (answer : Atom)
+    (length : one.length = names.length)
+    (captured : one.map (applySubst first) = two.map (applySubst second))
+    (returned : PureReturns program first before (.expression (.symbol head :: one)) after answer) :
+    PureReturns program second before (.expression (.symbol head :: two)) after answer := by
+  apply raw_capture_returns program first second before after head one two answer _ _ row.ordinary captured returned
+  · simp [row.notIO, row.notNative, row.registered]
+  · intro index bounded
+    exact row.raw index (length ▸ bounded)
+
+theorem reuseClosed (row : NamedRawRow program head equation names)
+    (caller : Subst) (before after : State) (arguments values : List Atom) (answer : Atom)
+    (length : values.length = names.length)
+    (captured : arguments.map (applySubst caller) = values)
+    (returned : PureReturns program [] before (.expression (.symbol head :: values)) after answer) :
+    PureReturns program caller before (.expression (.symbol head :: arguments)) after answer := by
+  apply row.reuse [] caller before after values arguments answer length _ returned
+  have unchanged : applySubst [] = id := by
+    funext value
+    exact Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil value
+  simpa only [unchanged, List.map_id] using captured.symm
+
+end NamedRawRow
 
 /-- A certificate that source syntax contains only captured variables and
 inert data constructors. It recognizes a fragment of the existing Atom

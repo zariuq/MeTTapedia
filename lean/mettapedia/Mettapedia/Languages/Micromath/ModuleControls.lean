@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.GSLT.LanguageDef.CollectionReadRelation
-import Mettapedia.Languages.Micromath.Kernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.GSLT.LanguageDef.CollectionReadRelation
+public import Mettapedia.Languages.Micromath.Kernel
 
 /-!
 # Selected Micromath module rewrites use reusable proof premises
@@ -16,6 +18,9 @@ distinct-consuming encoding is retained only as a negative mutation.
 These controls check actual module execution, not arbitrary-input adequacy,
 fresh definitions, trusted store initialization or a native implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

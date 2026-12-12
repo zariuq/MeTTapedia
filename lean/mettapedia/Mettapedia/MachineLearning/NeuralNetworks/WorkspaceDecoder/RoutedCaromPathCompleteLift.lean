@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromPathCompleteStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromPathCompleteStability
 
 /-!
 # Forward lifts of routed path-complete graphs
@@ -19,6 +21,9 @@ projection without changing the contraction rate.
 The results do not claim that a lift strictly improves a bound, identify which
 phase should be split, or solve the source paper's optimization problem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

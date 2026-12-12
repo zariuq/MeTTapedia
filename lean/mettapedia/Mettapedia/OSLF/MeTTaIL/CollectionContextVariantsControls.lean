@@ -1,10 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionContextVariants
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionContextVariants
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
+import all Mathlib.Data.List.Sort
 
 /-!
 # Typed source controls for collection contexts
@@ -13,6 +16,9 @@ All tested holes come from the existing typed occurrence generator over the
 authored module. These controls exercise the context component; the broader
 execution profile remains refused until the source-coverage join is proved.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 

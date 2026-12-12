@@ -1,6 +1,10 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceIndexedOSLFBridge
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionBoundedRanking
+module
 
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceIndexedOSLFBridge
+import all Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceIndexedOSLFBridge
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionBoundedRanking
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionBoundedRanking
+import all Mathlib.Data.Finset.Defs
 /-!
 # Evidence-stage currentness for external incremental-compression guidance
 
@@ -16,6 +20,9 @@ simultaneously constructs the forward implication-GSLT translation and proves
 that a model trained at the earlier key cannot guide preparation at the later
 key.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates
 namespace IncrementalCompressionEvidenceStageBridge

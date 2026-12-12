@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawCallNameSupport
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuerySupport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawCallNameSupport
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuerySupport
 
 /-!
 # What an equation dispatch keeps protected
@@ -9,6 +11,8 @@ name supply covers the complete observations, including unsuccessful
 matches, and the actual dispatch word. A reservation itself does not
 consume a fresh counter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +27,7 @@ open RawBindingScopeExit (Frame graph)
 open RawBindingReconciliation (Profile Query Request Reply ask evaluate traverseWord termSupport frameSupport readSupport)
 open RawBindingReadout (frame_slots_bounded)
 open IndexedSpaceQuery (Opening Protects reserveRead reserveReads run_reserveReads fold_reads_protects reserve_next)
-open private reads_of_completed_traversal from Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuerySupport
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery (reads_of_completed_traversal)
 
 def Hit.support (hit : Hit) : List String :=
   termSupport hit.result ++ frameSupport hit.frame

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedImitationProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameImitationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedImitationProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameImitationControls
 
 /-!
 # Fresh helpers may increase active names while decreasing model work
@@ -10,6 +12,8 @@ be reused for this case. The model-image potential still decreases. A second
 case retains a lambda helper's local bound variable without importing the
 caller's ambient variable into the closed declaration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

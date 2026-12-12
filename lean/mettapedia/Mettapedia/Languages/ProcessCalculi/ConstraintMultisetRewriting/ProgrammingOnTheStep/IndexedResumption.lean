@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
 
 /-!
 # A dependent protocol round as an occurrence commit
@@ -10,6 +12,8 @@ A resume consumes the reply, takes or reads the continuation, and publishes
 the result in the fibre selected by that reply. The rules use closed
 protocol values. The continuation can have genuinely different fibres.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,7 +78,7 @@ end Resume
 
 variable (protocol Value) in
 def program (shot : Shot) : RuleSyntax.Program (Terms (Row protocol Value)) :=
-  Set.range (fun request : Resume protocol Value => request.rule shot)
+  ⟨Resume protocol Value, fun request => request.rule shot⟩
 
 variable (protocol Value) in
 abbrev machine (shot : Shot) :=

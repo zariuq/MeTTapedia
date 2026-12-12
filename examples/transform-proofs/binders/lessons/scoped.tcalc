@@ -1,0 +1,96 @@
+; Proofs with binders, for an engine whose step has binding (run by ../lessons_ref.c on the reference engine).
+; These rules are trusted. They stand where nameless.tcalc and quantifiers.tcalc stand on a first-order engine,
+; over the same proof language (../../curriculum/logic.tcalc, read before this file, unchanged) and the same
+; lessons. No rule here shifts or substitutes.
+;
+; A term is a declared constant, an integer, a variable of the context, (OP A B) for a binary OP, (lam T) for a
+; function, or (OP (lam T)) for a binder OP. (lam T) is the engine's binder and ^N its variables.
+; In a pattern, (lam (@apply $B ^0)) is a binder whose body is B of the bound variable, and (@apply $B $u) is
+; that body at the term u. An unknown written below a binder without @apply is a term from outside the binder.
+(step every)
+(store set)
+(observe outcomes)
+(native-binder lam)
+(binder forall) (binder exists)
+(binary app) (binary =) (binary implies) (binary and) (binary or)
+
+; The names a proof binds: (intro X P), (open P X H K), and (either P H L K R) of the proof language.
+(binding-form intro 1) (binding-form open 2 3) (binding-form either 2 4)
+
+; eta: F is the function that takes x to F x. The second F is below the binder, so it cannot mention x.
+(rule eta (read (nameless-prove $name (= $f (lam (app $f ^0))) eta))
+  (make (proved-nameless $name (= $f (lam (app $f ^0))) eta)))
+; beta: a function applied to U is its body at U.
+(rule beta (read (nameless-prove $name (= (app (lam (@apply $B ^0)) $u) (@apply $B $u)) beta))
+  (make (proved-nameless $name (= (app (lam (@apply $B ^0)) $u) (@apply $B $u)) beta)))
+
+; A variable of the context is the term that says where it was introduced: (any E B) for the body B of a
+; "for all" checked in E, (some E B GOAL) for an "exists" opened in E towards GOAL. Such a term contains E and
+; B (and GOAL), so it occurs in none of them: the variable is new there.
+;
+; for all: introduce
+(rule forall-enter (read (check-proof $e (forall (lam (@apply $B ^0))) (intro $x $p)))
+  (make (check-proof (term $x (any $e $B) $e) (@apply $B (any $e $B)) $p)))
+(rule forall-intro (read (check-proof $e (forall (lam (@apply $B ^0))) (intro $x $p))
+                         (checked-proof (term $x (any $e $B) $e) (@apply $B (any $e $B)) $p))
+  (make (checked-proof $e (forall (lam (@apply $B ^0))) (intro $x $p))))
+; a hypothesis found outside a variable of the context is that hypothesis
+(rule past-variable (read (lookup (term $x $c $outer) $v)) (make (lookup $outer $v)))
+(rule found-past-variable (read (lookup (term $x $c $outer) $v) (found $outer $v $t))
+  (make (found (term $x $c $outer) $v $t)))
+; for all: use. The term T is written with names; the rules of scoped-names.tcalc propose what it stands for,
+; as a row (lowered E T U), and U must be a term of the context (within).
+(rule forall-term (read (infer-proof $e (apply $f $t)) (synth $e $f (forall $body))) (make (lower $e $t)))
+(rule forall-scope (read (infer-proof $e (apply $f $t)) (synth $e $f (forall $body)) (lowered $e $t $u))
+  (make (want (within $e $u))))
+(rule forall-use (read (infer-proof $e (apply $f $t)) (synth $e $f (forall (lam (@apply $B ^0))))
+                       (lowered $e $t $u) (is-within $e $u))
+  (make (synth $e (apply $f $t) (@apply $B $u))))
+
+; exists: introduce
+(rule exists-term (read (check-proof $e (exists $body) (witness $t $p))) (make (lower $e $t)))
+(rule exists-scope (read (check-proof $e (exists $body) (witness $t $p)) (lowered $e $t $u))
+  (make (want (within $e $u))))
+(rule exists-enter (read (check-proof $e (exists (lam (@apply $B ^0))) (witness $t $p))
+                         (lowered $e $t $u) (is-within $e $u))
+  (make (check-proof $e (@apply $B $u) $p)))
+(rule exists-intro (read (check-proof $e (exists (lam (@apply $B ^0))) (witness $t $p))
+                         (lowered $e $t $u) (is-within $e $u) (checked-proof $e (@apply $B $u) $p))
+  (make (checked-proof $e (exists (lam (@apply $B ^0))) (witness $t $p))))
+; exists: use. The new variable contains the goal, so the goal cannot mention it.
+(rule open-ask (read (check-proof $e $goal (open $p $x $h $k))) (make (infer-proof $e $p)))
+(rule open-enter (read (check-proof $e $goal (open $p $x $h $k)) (synth $e $p (exists (lam (@apply $B ^0)))))
+  (make (check-proof (bind $h (@apply $B (some $e $B $goal)) (term $x (some $e $B $goal) $e)) $goal $k)))
+(rule open (read (check-proof $e $goal (open $p $x $h $k)) (synth $e $p (exists (lam (@apply $B ^0))))
+                 (checked-proof (bind $h (@apply $B (some $e $B $goal)) (term $x (some $e $B $goal) $e)) $goal $k))
+  (make (checked-proof $e $goal (open $p $x $h $k))))
+
+(rule refl (read (check-proof $e (= $t $t) refl)) (make (checked-proof $e (= $t $t) refl)))
+
+; within E U: U is built from the variables of E, declared constants and integers by the declared operations.
+(rule within-variable (read (want (within (term $x $c $e) $c))) (make (is-within (term $x $c $e) $c)))
+(rule within-outer (read (want (within (term $x $c $e) $u))) (make (want (within $e $u))))
+(rule within-outer-is (read (want (within (term $x $c $e) $u)) (is-within $e $u))
+  (make (is-within (term $x $c $e) $u)))
+(rule within-past-hypothesis (read (want (within (bind $h $a $e) $u))) (make (want (within $e $u))))
+(rule within-past-hypothesis-is (read (want (within (bind $h $a $e) $u)) (is-within $e $u))
+  (make (is-within (bind $h $a $e) $u)))
+(rule within-constant (read (want (within $e $c)) (constant $c)) (make (is-within $e $c)))
+(rule within-number (read (want (within $e $c))) (check (<= $c $c)) (make (is-within $e $c)))
+(rule within-function (read (want (within $e (lam (@apply $B ^0)))))
+  (make (want (within (term bound (any $e $B) $e) (@apply $B (any $e $B))))))
+(rule within-function-is (read (want (within $e (lam (@apply $B ^0))))
+                               (is-within (term bound (any $e $B) $e) (@apply $B (any $e $B))))
+  (make (is-within $e (lam (@apply $B ^0)))))
+(rule within-binder (read (want (within $e ($op (lam (@apply $B ^0))))) (binder $op))
+  (make (want (within $e (lam (@apply $B ^0))))))
+(rule within-binder-is (read (want (within $e ($op (lam (@apply $B ^0))))) (binder $op)
+                             (is-within $e (lam (@apply $B ^0))))
+  (make (is-within $e ($op (lam (@apply $B ^0))))))
+(rule within-binary (read (want (within $e ($op $a $b))) (binary $op))
+  (make (want (within $e $a)) (want (within $e $b))))
+(rule within-binary-is (read (want (within $e ($op $a $b))) (binary $op) (is-within $e $a) (is-within $e $b))
+  (make (is-within $e ($op $a $b))))
+
+; A nameless claim is proved when its proof is checked in the empty environment.
+(rule claim-proved (read (nameless-claim $n $a $p) (checked-proof empty $a $p)) (make (proved-nameless $n $a $p)))

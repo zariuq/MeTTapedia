@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
-import Mettapedia.Computability.PNP.PNPv13AppendixDIdentityReadoutFamily
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
+public import Mettapedia.Computability.PNP.PNPv13AppendixDIdentityReadoutFamily
 
 /-!
 # PNP v13 locked-core lab canaries
@@ -9,6 +11,8 @@ The negative canary shows that deterministic readout at each completion state
 does not imply Appendix D locked-message rigidity.  The positive canary records
 a tiny rigid core where every accepted completion reads one public message.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

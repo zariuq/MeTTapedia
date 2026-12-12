@@ -1,14 +1,18 @@
-import Mettapedia.Languages.HOLLight.InferenceHosting
-import Mettapedia.Languages.HOLLight.FirstOrder.InferenceTranslation
-import Mettapedia.Languages.HOLLight.FirstOrder.Validation
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
-import Mettapedia.Languages.HOLLight.GraphExpansion
-import Mettapedia.Languages.HOLLight.InferenceRuleExpansion
-import Mettapedia.Languages.HOLLight.StorageSize
-import Mettapedia.Languages.HOLLight.InferenceStorageBounds
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
-import Mathlib.Data.Nat.Digits.Lemmas
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceHosting
+public import Mettapedia.Languages.HOLLight.FirstOrder.InferenceTranslation
+public import Mettapedia.Languages.HOLLight.FirstOrder.Validation
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
+public import Mettapedia.Languages.HOLLight.GraphExpansion
+public import Mettapedia.Languages.HOLLight.InferenceRuleExpansion
+public import Mettapedia.Languages.HOLLight.StorageSize
+public import Mettapedia.Languages.HOLLight.InferenceStorageBounds
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+public import Mathlib.Data.Nat.Digits.Lemmas
+
+@[expose] public section
 
 /-!
 # First-order inference presentations compiled to HOL Light

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
-import Mettapedia.OSLF.Framework.OrderedSystemNativeTypes
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
+public import Mettapedia.OSLF.Framework.OrderedSystemNativeTypes
 
 /-!
 # Native types of the Need machine's representations
@@ -14,6 +16,9 @@ of the rich machine transport through retained readback; they need not survive
 erasure. These are formula-extension laws, not decision procedures or a
 correspondence proof for the native C evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
-import Mettapedia.GSLT.LanguageDef.CertificateGSLT
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 /-!
 # Joins of rule theories over one language
@@ -17,6 +19,9 @@ different syntax GSLTs, a universal simulator, or a formalization of the
 Ruliad; those require syntax-translating interpretations and a specified
 diagram.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

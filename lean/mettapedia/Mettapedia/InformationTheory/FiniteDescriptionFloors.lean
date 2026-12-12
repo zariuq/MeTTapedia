@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.RelationStoreKolmogorov
+module
+
+public import Mettapedia.InformationTheory.RelationStoreKolmogorov
 
 /-!
 # Description and program-length floors for finite semantic interfaces
@@ -13,6 +15,8 @@ are charged. The decoder, retained context and chosen output encoding remain
 part of the stated interface. No uniform probability on source states or
 machine memory layout is inferred from a count of semantic classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

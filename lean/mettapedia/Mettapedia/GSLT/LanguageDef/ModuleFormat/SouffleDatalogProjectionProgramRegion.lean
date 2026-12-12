@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNative
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNative
 
 /-! The whole-program compiler has a closed source-rule region: its initial
 request and completed program values. Rule-selection agreement therefore
 extends to every finite raw reference prefix in that region. This is not a
 claim about arbitrary helper requests or normalized native class receipts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

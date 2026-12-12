@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.MainReadback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerRank
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.MainReadback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerRank
 
 /-!
 # Each main traversal step makes finite structural progress
@@ -9,6 +11,9 @@ Reconstruction removes a strict context frame or reaches its return boundary.
 The measure counts the actual literal datum, so no choice of native scope is
 used to define this progress certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

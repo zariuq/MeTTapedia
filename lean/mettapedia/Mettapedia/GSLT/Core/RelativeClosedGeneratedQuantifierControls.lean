@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierNativeMeaning
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierNativeMeaning
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageControls
 
 /-!
 # Actual quantification along a generated structural operator
@@ -10,6 +12,9 @@ predicates of complete functions. Their actual quotient images retain the
 whole supplied function and changing parameter. Both quantifier readouts
 and an independently constant-truth separator are checked here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

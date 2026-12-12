@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Presentation
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Presentation
+public import Mathlib.Data.List.Basic
 
 /-!
 # Locally nameless simply typed lambda calculus
@@ -28,6 +30,8 @@ lemma, and the dependent (Π) version are stated extensions, not smuggled
 claims.  Names are natural numbers. Simple types are the existing
 `IntrinsicSTT.Ty`; this representation introduces no second type grammar.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.LocallyNameless
 

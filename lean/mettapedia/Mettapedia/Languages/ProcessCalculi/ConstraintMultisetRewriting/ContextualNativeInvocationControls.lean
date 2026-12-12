@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramResult
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramResult
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
 
 /-!
 # Empty-body completion and the read-gate repetition counterexample
@@ -10,6 +12,8 @@ control, changes its private state and cannot be admitted again without
 another control production. Its decoded public result still agrees with
 the empty source body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,7 +78,7 @@ theorem the_actual_empty_body_finishes_once (fuel : Nat) :
   · rw [body.native.producer_result_physical ∅ observed.firing (.nil _) selection]
     rfl
   · have missing := body.native.completed_control_absent ∅ observed.firing selection
-    exact if_neg missing
+    exact ite_eq_right missing
   · exact body.native.no_immediate_resource_replay ∅ observed.firing selection body.native.bindingSelection body.native.invocation_control_taken
 
 theorem completed_empty_body_cannot_replay_after_data

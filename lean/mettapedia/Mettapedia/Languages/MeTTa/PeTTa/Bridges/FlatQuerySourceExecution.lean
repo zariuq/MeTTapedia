@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryConjunctionCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryConjunctionCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQuerySource
 
 /-!
 # Compiled flat conjunctions at the PeTTa evaluator boundary
@@ -14,6 +16,8 @@ bindings. Source preparation does not first enumerate the answer space.
 This connects source execution to the typed conjunctive IR; variable-at-a-time
 delivery additionally needs finite-domain and variable-coverage evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

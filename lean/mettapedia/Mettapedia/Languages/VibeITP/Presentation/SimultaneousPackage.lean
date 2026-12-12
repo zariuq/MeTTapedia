@@ -1,10 +1,31 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousRules
-import Mettapedia.GSLT.LanguageDef.GroundFactExtension
+module
 
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousRules
+import all Mettapedia.Languages.VibeITP.Presentation.SimultaneousRules
+public import Mettapedia.GSLT.LanguageDef.GroundFactExtension
+import all Mettapedia.GSLT.LanguageDef.GroundFactExtension
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
 /-! Concrete validated v2 packages for arbitrary finite theory tables.
 The original constructor vocabulary and theory-fact identifier namespaces are
 retained. Validation authenticates the package's structure; hosted-theory and
 per-rule semantic proofs supply its separate logical interpretation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

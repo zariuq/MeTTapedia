@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Metamath.SourceGSLTState
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
-import Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
-import Metamath.Spec.FixedFrameCounterexample
-import Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTState
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+public import Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
+public import Metamath.Spec.FixedFrameCounterexample
+public import Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
 
 /-!
 # Specification grounding for the Metamath GSLT semantics
@@ -48,6 +50,9 @@ edits; definitions were always right):
   content rule is §4.1.2, `$f`/`$e` interleaving order is §4.2.7, and
   the `?`-step sentence is §4.1.4.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTSpecGrounding
 

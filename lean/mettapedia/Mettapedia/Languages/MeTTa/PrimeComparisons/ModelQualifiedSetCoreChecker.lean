@@ -1,5 +1,47 @@
-import Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker
-import Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker
+public import Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority
+
+public meta import Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker
+import all Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker
+public meta import Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority
+import all Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The base checker extended with a partial set-core lane
@@ -32,19 +74,19 @@ open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 open Mettapedia.GSLT.LanguageDef.SemanticEvidence
 open Mettapedia.GSLT.LanguageDef
 
-private abbrev priorStatement :=
+abbrev priorStatement :=
   Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.Statement
 
-private abbrev priorCertificate :=
+abbrev priorCertificate :=
   Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.Certificate
 
-private abbrev priorLayer :=
+abbrev priorLayer :=
   Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.layer
 
-private abbrev setCoreTheory :=
+abbrev setCoreTheory :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.theory
 
-private abbrev setCoreContract :=
+abbrev setCoreContract :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.contract
 
 /-! ## Extended statements, meanings, and evidence -/
@@ -214,3 +256,5 @@ end Canary
 #print axioms Canary.setCore_sourceSound_rejected
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker
+
+end

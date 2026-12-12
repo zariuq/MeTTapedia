@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Cadence
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Cadence
 
 /-!
 # Cadence derived from counted updates and exact evidence loss
@@ -14,6 +16,8 @@ that losing a full register costs more than one update, its unique optimum is
 the saturation deadline itself.  A numerical theorem proves that the old
 quadratic selects a different, interior period on the existing fixture.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

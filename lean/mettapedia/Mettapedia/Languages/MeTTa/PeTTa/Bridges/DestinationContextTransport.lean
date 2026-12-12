@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextSurface
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextSurface
 
 /-!
 # Complete owned source execution commutes with context transport
@@ -8,6 +10,9 @@ operations. No equality of source executions is supplied as an assumption.
 Published packets retain their complete order, records and occurrence tags;
 every outcome carrying a state retains the transported reached state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

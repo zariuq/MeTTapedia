@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingReturns
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingReturns
 
 /-!
 # Actual source calls above retained caller frames
@@ -9,6 +11,8 @@ state, effects and freshness counter just above that retained suffix, before
 the caller consumes those packets. No invariant of sibling branch bindings
 is inferred from the current child's substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

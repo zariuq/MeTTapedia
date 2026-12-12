@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemRecursion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemRecursion
 
 /-!
 # Hosted node grammar, firing partition, and cell-level backward transitions (`P5` base)
@@ -17,6 +19,9 @@ reflection (`P5`) at the name frame `QN`:
   `eq_closeChildAt`) and **`CellsU` / `DoneCellsU` backward transitions** (`cellsU_keep_other`,
   `cellsU_heat_reflects`, `doneCellsU_step_or_keep`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -318,7 +323,7 @@ theorem eq_openRootAt {g : Firing O QNE located PUnit.unit}
   | ⟨[], [r], [pr, tk]⟩, [] =>
       refine ⟨r, pr, tk, ?_⟩
       cases g with | mk rl mb ex op sel sn =>
-        cases ex; simp only at ruleEq hm hs; subst ruleEq hm hs; rfl
+        cases ex; simp only at ruleEq hm hs; subst ruleEq hm hs; obtain rfl : mb = ReflLocated.openRootOccurrence := Subsingleton.elim _ _; rfl
   | ⟨_ :: _, _, _⟩, _ => simp [hm] at lenT
   | ⟨[], [], _⟩, _ => simp [hm] at lenR
   | ⟨[], _ :: _ :: _, _⟩, _ => simp [hm] at lenR
@@ -339,7 +344,7 @@ theorem eq_closeRootAt {g : Firing O QNE located PUnit.unit}
   | ⟨[r, d], [], [made]⟩, [] =>
       refine ⟨r, d, made, ?_⟩
       cases g with | mk rl mb ex op sel sn =>
-        cases ex; simp only at ruleEq hm hs; subst ruleEq hm hs; rfl
+        cases ex; simp only at ruleEq hm hs; subst ruleEq hm hs; obtain rfl : mb = ReflLocated.closeRootOccurrence := Subsingleton.elim _ _; rfl
   | ⟨[], _, _⟩, _ => simp [hm] at lenT
   | ⟨[_], _, _⟩, _ => simp [hm] at lenT
   | ⟨_ :: _ :: _ :: _, _, _⟩, _ => simp [hm] at lenT
@@ -360,7 +365,7 @@ theorem eq_openChildAt {g : Firing O QNE located PUnit.unit}
   | ⟨[], [r, tk], [pr_g, tk_g]⟩, [] =>
       refine ⟨r, tk, pr_g, tk_g, ?_⟩
       cases g with | mk rl mb ex op sel sn =>
-        cases ex; simp only at ruleEq hm hs; subst ruleEq hm hs; rfl
+        cases ex; simp only at ruleEq hm hs; subst ruleEq hm hs; obtain rfl : mb = ReflLocated.openChildOccurrence := Subsingleton.elim _ _; rfl
   | ⟨_ :: _, _, _⟩, _ => simp [hm] at lenT
   | ⟨[], [], _⟩, _ => simp [hm] at lenR
   | ⟨[], [_], _⟩, _ => simp [hm] at lenR
@@ -382,7 +387,7 @@ theorem eq_closeChildAt {g : Firing O QNE located PUnit.unit}
   | ⟨[r, d_in, tk], [], [madeL, madeTok]⟩, [] =>
       refine ⟨r, d_in, tk, madeL, madeTok, ?_⟩
       cases g with | mk rl mb ex op sel sn =>
-        cases ex; simp only at ruleEq hm hs; subst ruleEq hm hs; rfl
+        cases ex; simp only at ruleEq hm hs; subst ruleEq hm hs; obtain rfl : mb = ReflLocated.closeChildOccurrence := Subsingleton.elim _ _; rfl
   | ⟨[], _, _⟩, _ => simp [hm] at lenT
   | ⟨[_], _, _⟩, _ => simp [hm] at lenT
   | ⟨[_, _], _, _⟩, _ => simp [hm] at lenT

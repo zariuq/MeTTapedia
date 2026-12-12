@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ModelInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.ModelInterpretation
 
 /-!
 # Models for admitted polymorphic constant-definition histories
@@ -13,6 +15,9 @@ These histories contain constant definitions. The existing carrier-changing
 type-definition construction requires additional signature transport to join
 mixed source histories; it is not represented by a constant update.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

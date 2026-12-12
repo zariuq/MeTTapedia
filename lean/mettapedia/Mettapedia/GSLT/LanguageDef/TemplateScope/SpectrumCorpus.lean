@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
 
 /-!
 # Template scope, part 7: the spectrum corpus and the criterion matrix
@@ -30,6 +32,8 @@ curried encoding would snapshot an argument passed before the last
 parameter, which an HE equation does not do; the criterion-1 comparison
 therefore runs the equation with clause (reference) semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
 

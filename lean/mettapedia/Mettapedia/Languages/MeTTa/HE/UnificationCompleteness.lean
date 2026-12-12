@@ -1,5 +1,13 @@
+module
+
 -- SPDX-License-Identifier: MIT
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+import all MettaHyperonFull.Core.Substitution
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 
@@ -1062,3 +1070,5 @@ example :
   simp [MettaEquationSatisfied, applyClassSolution]
 
 end Mettapedia.Languages.MeTTa.HE
+
+end

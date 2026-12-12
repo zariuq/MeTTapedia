@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.GSOSNativeGuard
-import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeControls
-import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrderControls
+module
+
+public import Mettapedia.OSLF.Syntax.GSOSNativeGuard
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeControls
+public import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrderControls
 
 /-!
 # Separating controls for native negative availability
@@ -10,6 +12,9 @@ future absence. Empty occurrence carriers cannot test transition support.
 Native equality predicates also show why arbitrary definable guards are
 richer than the availability fragment of a natural deterministic GSOS law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

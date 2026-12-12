@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
-import Mettapedia.Logic.MarkovLogicSocialSmoking
-import Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenInductionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
+public import Mettapedia.Logic.MarkovLogicSocialSmoking
+public import Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenInductionBridge
 
 /-!
 # Vanilla PeTTa typed calls around native probabilistic judgments
@@ -21,6 +23,8 @@ induction example, and the proof-producing `PLN.Derive` loop.  Negative cases
 change only the typed boundary while leaving the independent probabilistic
 authority untouched.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.PeTTaTypedPLNNativeBridge
 

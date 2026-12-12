@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
-import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+public meta import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public meta import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public meta import Lean
 
 /-!
 # Native quotations of upstream theory-builder blocks
@@ -29,6 +34,8 @@ they do not assert that Lean has proved an equation about an external model.
 
 set_option autoImplicit false
 
+public section
+
 namespace Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
 
 open Lean
@@ -38,6 +45,8 @@ open Mettapedia.GSLT.LanguageDef.Extension
 open Mettapedia.GSLT.LanguageDef.ExtensionComposition
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+
+@[expose] section
 
 /-- Visibility declarations are authored independently from the core. -/
 def exportCodec : ExactDeclarationCodec String String where
@@ -116,6 +125,8 @@ theorem export_quote_exact (theory : QuotedTheory) :
 
 /-! ## Quotation syntax, reusing all existing term and binding macros -/
 
+end
+
 declare_syntax_cat moduleCoreBlock
 declare_syntax_cat moduleEquationDecl
 declare_syntax_cat moduleRewriteDecl
@@ -131,6 +142,7 @@ scoped syntax "Terms" "{" langDefTermDecl* "}" : moduleCoreBlock
 scoped syntax "Equations" "{" moduleEquationDecl* "}" : moduleCoreBlock
 scoped syntax "Rewrites" "{" moduleRewriteDecl* "}" : moduleCoreBlock
 
+public meta section
 private def equationSyntax (label : TSyntax `ident) : TSyntax `moduleEquationDecl →
     MacroM (TSyntax `langDefEquationDecl)
   | `(moduleEquationDecl| $left:langDefPattern == $right:langDefPattern ;) =>
@@ -185,6 +197,8 @@ single `moduleTheory!` elaborator, including its equation labels and independent
 export layer. English keywords are enabled only by opening `EnglishAuthoring`.
 -/
 
+end
+
 namespace EnglishAuthoring
 
 declare_syntax_cat englishModuleSentence
@@ -202,6 +216,7 @@ scoped syntax "Rewrite" ident ":" langDefPattern "to" langDefPattern "." : engli
 scoped syntax "Rewrite" ident ":" "if" langDefPremise "then"
   langDefPattern "to" langDefPattern "." : englishModuleSentence
 
+public meta section
 private def englishSentenceBlock : TSyntax `englishModuleSentence → MacroM (TSyntax `moduleCoreBlock)
   | `(englishModuleSentence| Declare the sort $sortName:langDefTypeDecl .) =>
       `(moduleCoreBlock| Types { $sortName:langDefTypeDecl ; })
@@ -233,6 +248,9 @@ scoped macro "englishTheory!" "Theory" theoryName:ident "{"
   let blocks ← sentences.mapM englishSentenceBlock
   `(moduleTheory! Theory $theoryName:ident () { $blocks:moduleCoreBlock* })
 
+end
+
 end EnglishAuthoring
 
 end Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+end

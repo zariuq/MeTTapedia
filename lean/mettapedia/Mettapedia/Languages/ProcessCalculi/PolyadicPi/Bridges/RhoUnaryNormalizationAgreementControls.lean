@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalizationAgreement
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalizationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalizationAgreement
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalizationControls
 
 /-!
 # A terminating allocator client and an infinite persistent echo service
@@ -10,6 +12,9 @@ it receives a payload, sends the same payload again and retains its original
 server. Its successful core-rho compilation therefore admits an infinite
 authored execution, including its real finite installation phase.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+module
+
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
 
 /-!
 # Explicit independence for one-bound-parameter MM0 substitutions
@@ -8,6 +10,8 @@ parameters, one bound object variable, and a body allowed to depend on it.
 The preceding regular arguments must avoid that bound image in complete
 occurrence support, including occurrences below binding constructors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

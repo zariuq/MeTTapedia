@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedConstructorInduction
-import Mettapedia.Logic.HOL.UniversalArgumentProofs
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorInduction
+public import Mettapedia.Logic.HOL.UniversalArgumentProofs
 
 /-!
 # Explicit original-field clauses for indexed constructor methods
@@ -9,6 +11,9 @@ guard and supplied child condition. These clauses generate the existing
 indexed-case interface. The motive and child condition remain parameters;
 the clauses must be proved before the resulting method can be published.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -118,7 +123,7 @@ theorem casesOfClauses_free {assumptions : List (Formula Const Γ)}
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   exact (ProofSyntax.functionExtensionalityFree_subst _ _).mpr (free occurrence)
 
-private def exchangeTwo {assumptions : List (Formula Const Γ)} {first second : Formula Const Γ} :
+def exchangeTwo {assumptions : List (Formula Const Γ)} {first second : Formula Const Γ} :
     ProofSyntax.OccurrenceMap (first :: second :: assumptions) (second :: first :: assumptions) where
   index := Fin.cases 1 (Fin.cases 0 (fun prior => prior.succ.succ))
   get_eq occurrence := by

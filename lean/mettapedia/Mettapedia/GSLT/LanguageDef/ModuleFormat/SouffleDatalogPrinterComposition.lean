@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterValueLaws
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogNormalizationMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterValueLaws
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogNormalizationMeaning
 
 /-! List and constructor composition for the independent-program source
 printer. These laws retain field order and duplicate occurrences. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

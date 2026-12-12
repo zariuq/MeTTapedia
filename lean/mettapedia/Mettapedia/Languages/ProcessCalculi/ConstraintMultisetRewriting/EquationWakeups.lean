@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
 
 /-!
 # Readiness changes caused by equation refinement
@@ -9,6 +11,8 @@ obligation without adding a scheduler or a different transition relation.
 Equation-list length is sufficient along an actual append-only step; it is
 not claimed to identify arbitrary branches or contextual declaration families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

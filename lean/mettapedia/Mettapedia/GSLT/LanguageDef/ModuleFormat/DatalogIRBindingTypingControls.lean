@@ -1,8 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRScopedInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRScopedInstances
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRScopedInstances
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindings
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindings
 
 /-! The fixed restriction removes unused anonymous slots and retains real
 anonymous, logical and pool bindings. Physical sort checks distinguish value
 references from relation references. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,11 +21,11 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
 
-private def pools : Join.Pools := ⟨[["Pair"],["Out"]],[.number 1,.number 2]⟩
-private def clause : Clause := ⟨⟨["Out"],[.var "X"]⟩,[.atom ⟨["Pair"],[.var "X",.anonymous]⟩]⟩
-private def sourceEnvironment : BindingTyping.SourceEnvironment := [("X",.number 1)]
-private def chosen : List GroundFact := [⟨["Pair"],[.number 1,.number 2]⟩]
-private def fixed := BindingTyping.ofClause pools clause sourceEnvironment chosen
+def pools : Join.Pools := ⟨[["Pair"],["Out"]],[.number 1,.number 2]⟩
+def clause : Clause := ⟨⟨["Out"],[.var "X"]⟩,[.atom ⟨["Pair"],[.var "X",.anonymous]⟩]⟩
+def sourceEnvironment : BindingTyping.SourceEnvironment := [("X",.number 1)]
+def chosen : List GroundFact := [⟨["Pair"],[.number 1,.number 2]⟩]
+def fixed := BindingTyping.ofClause pools clause sourceEnvironment chosen
 
 #guard ((Bindings.ofInstance pools sourceEnvironment chosen).lookup (Join.anonymousVariable 0 0)).isSome
 #guard (fixed.lookup (Join.anonymousVariable 0 0)).isNone

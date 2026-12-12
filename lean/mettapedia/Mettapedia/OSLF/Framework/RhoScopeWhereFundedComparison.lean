@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoScopeWhereNativeControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeWhereNativeControls
 
 /-!
 # Paid response readouts compared with actual scoped rho receptions
@@ -14,6 +16,9 @@ An affordable completed controller supplies the single response. A delivered
 but underfunded specimen supplies none, although the unpriced guarded rho
 interpreter can still compute its semantic branch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

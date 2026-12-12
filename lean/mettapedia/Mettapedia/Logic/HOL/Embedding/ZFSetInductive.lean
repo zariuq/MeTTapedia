@@ -1,6 +1,9 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
-import Mettapedia.SetTheory.ZFSet.OrderedPair
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetEliminators
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
+public import Mettapedia.SetTheory.ZFSet.OrderedPair
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetEliminators
+import all Init.Prelude
 
 /-!
 # Carriers of simple inductive signatures
@@ -53,6 +56,9 @@ term (`DataTerm.toSet_eq_iff`). No signature and no typing enters that reading.
   Martin-Löf's Type Theory", *Theoretical Computer Science* 176(1–2), pp. 329–335
   (simple inductive signatures and their carriers).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GuardedAtomRule.Evidence
+module
+
+public import Mettapedia.Languages.GuardedAtomRule.Evidence
 
 /-!
 # Independent guarded atom-rule evidence client
@@ -25,6 +27,9 @@ processing; each `checked` response carries its own acceptance Boolean.
 This is the Lean reference checker compiled by the Lean toolchain. It is not
 a kernel written in a MeTTa dialect or a verified C implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -109,7 +114,7 @@ def controls : List (String × List Atom × Conditional.Evidence × Atom × Opti
 def require (name : String) (held : Bool) : IO Unit := do
   unless held do throw (IO.userError ("failed: " ++ name))
 
-private def testValue (name : String) (initial : Subst) (pattern value : Atom) (expected : Option Subst) : IO Nat := do
+def testValue (name : String) (initial : Subst) (pattern value : Atom) (expected : Option Subst) : IO Nat := do
   let compiled := Primitive.expandValue? initial pattern value
   require (name ++ ":source") (compiled.map Prod.fst == expected)
   match compiled with
@@ -121,7 +126,7 @@ private def testValue (name : String) (initial : Subst) (pattern value : Atom) (
       require (name ++ ":expanded-native-roundtrip") ((AtomWire.read [] raw).map AtomWire.articleData == some raw)
       return 3
 
-private def testBinding (name : String) (pattern value : Atom) (expected : Option Subst) : IO Nat := do
+def testBinding (name : String) (pattern value : Atom) (expected : Option Subst) : IO Nat := do
   let compiled := Primitive.expandBinding? [] pattern value
   require (name ++ ":source") (compiled.map Prod.fst == expected)
   match compiled with
@@ -132,7 +137,7 @@ private def testBinding (name : String) (pattern value : Atom) (expected : Optio
         (AtomWire.check [] (AtomWire.articleData article) (.primitive (.binding [] pattern value final)))
       return 2
 
-private def primitiveControls : IO Nat := do
+def primitiveControls : IO Nat := do
   let cons : Atom := .expression [.symbol "cons", x, .var "tail"]
   let repeated : Atom := .expression [x, x]
   let mut count := 0
@@ -161,7 +166,7 @@ private def primitiveControls : IO Nat := do
   require "substitution-wrong-output-refuses" (!AtomWire.check [] raw (.primitive (.substitute [("x", a)] x b)))
   return count + 2
 
-private def runControls : IO UInt32 := do
+def runControls : IO UInt32 := do
   let mut count ← primitiveControls
   for (name, rows, evidence, subject, expected) in controls do
     let produced := AtomWire.expandRoot rows evidence subject
@@ -275,7 +280,7 @@ private def runControls : IO UInt32 := do
   IO.println s!"PASS {count} guarded atom-rule controls"
   return 0
 
-private def exportControls (directory : System.FilePath) : IO UInt32 := do
+def exportControls (directory : System.FilePath) : IO UInt32 := do
   IO.FS.createDirAll directory
   let mut manifest := ["file\texpected"]
   for (name, rows, evidence, subject, _) in controls do
@@ -324,14 +329,14 @@ private def exportControls (directory : System.FilePath) : IO UInt32 := do
   IO.println s!"exported {manifest.length - 1} guarded atom-rule requests"
   return 0
 
-private def checkFile (file : System.FilePath) : IO UInt32 := do
+def checkFile (file : System.FilePath) : IO UInt32 := do
   match Native.onText (← IO.FS.readFile file) with
   | .error reason => IO.eprintln s!"reader: {reason}"; return 2
   | .ok replies =>
       for reply in replies do IO.println reply
       return 0
 
-private def checkWire (file : System.FilePath) : IO UInt32 := do
+def checkWire (file : System.FilePath) : IO UInt32 := do
   match Mettapedia.OSLF.Binding.WireCodec.Binary.Text.parse (← IO.FS.readFile file) with
   | none => IO.eprintln "invalid request alphabet"; return 2
   | some word =>

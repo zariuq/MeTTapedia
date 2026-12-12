@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.WeightAsymmetryObstruction
+module
+
+public import Mettapedia.Computability.PNP.WeightAsymmetryObstruction
 
 /-!
 # Regression checks for weight-asymmetry obstruction
@@ -7,6 +9,8 @@ These wrappers pin the pointwise repair burden for invariant soft scores:
 nonzero signed signal requires a nonzero-score point whose sample weight changes
 across the involution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.WeightAsymmetryObstructionRegression
 

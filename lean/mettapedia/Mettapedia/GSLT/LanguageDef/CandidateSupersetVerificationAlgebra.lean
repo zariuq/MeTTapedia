@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+module
+
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
 
 /-!
 # Candidate-superset selection and optional verification
@@ -23,6 +25,8 @@ a verifier that rejects nothing, or costs at least one canonical match per
 candidate, cannot improve this local cost model.  This separates a semantic
 license from a performance policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

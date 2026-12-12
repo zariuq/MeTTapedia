@@ -1,2 +1,6 @@
 -- Re-export: import from the canonical location.
-import Mettapedia.PLN.WorldModel.WorldModelITVHypercube
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelITVHypercube
+
+@[expose] public section

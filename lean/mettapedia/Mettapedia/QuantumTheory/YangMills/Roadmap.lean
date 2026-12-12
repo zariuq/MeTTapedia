@@ -1,5 +1,7 @@
-import Mettapedia.QuantumTheory.YangMills.ProofStateZ2StrongCoupling
-import Mettapedia.QuantumTheory.YangMills.ProofStateZ3StrongCoupling
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ProofStateZ2StrongCoupling
+public import Mettapedia.QuantumTheory.YangMills.ProofStateZ3StrongCoupling
 
 /-!
 # Yang-Mills roadmap
@@ -8,6 +10,8 @@ Checked roadmap entries for the active finite-lattice and continuum-scaling
 Yang-Mills lane.  This roadmap separates the finite `Z₂` strong-coupling
 landmark from the open continuum mass-gap endpoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

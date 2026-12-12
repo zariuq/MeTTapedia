@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyProfileCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyProfileCore
 
 /-!
 # An affine smooth-transition energy profile
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyProfileCore
 The profile `u ↦ u · smoothTransition (c u + d)` for `c > 0` and `d ≥ 0`, alongside the
 concrete profiles defined in `ModeStateEnergyProfileFork`. Its zero law is derived there.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnInvocation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnInvocation
 
 /-!
 # Actual active-scope return preservation
@@ -7,6 +9,9 @@ The owning frontier and the suspended collection caller are separate proof
 positions. Recursive equation choices are handled by the complete source
 frontier. Inner collection values are not constrained to be outer returns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

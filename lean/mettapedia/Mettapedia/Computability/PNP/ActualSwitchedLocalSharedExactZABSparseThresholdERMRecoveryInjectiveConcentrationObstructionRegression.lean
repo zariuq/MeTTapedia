@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryInjectiveConcentrationObstruction
-import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryInjectiveConcentrationObstruction
+public import Mettapedia.Computability.PNP.FinitePMFPointMassBound
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -18,7 +22,7 @@ def idBitVec1ActualSparseRecoveryInjectiveConcentration : BitVec 1 → BitVec 1 
 
 noncomputable def uniformMeasureBitVec1k1ActualSparseRecoveryInjectiveConcentration :
     PMF (ExactVisiblePostSwitchData (BitVec 1) 1) :=
-  PMF.uniformOfFintype _
+  Mettapedia.Computability.PNP.PMF.uniformPMF _
 
 def constFalseActualSwitchedLocalInterfaceBitVec1k1ActualSparseRecoveryInjectiveConcentration :
     ActualSwitchedLocalInterface

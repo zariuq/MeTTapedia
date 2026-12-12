@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbedded
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbedded
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeSchedule
+
+@[expose] public section
 
 /-!
 # The generated range frame at a typed HE wrapper entry
@@ -251,3 +255,5 @@ theorem completed_typed_wrapper_iff {env : Environment Context World} {policy : 
 #print axioms completed_typed_wrapper_iff
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

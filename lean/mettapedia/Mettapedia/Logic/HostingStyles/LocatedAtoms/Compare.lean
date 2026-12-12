@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.TwoSpaces
-import Mettapedia.Logic.HostingStyles.AmbientSpace.BesideRun
-import Mettapedia.GSLT.Contexts.TermFamilies
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.TwoSpaces
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.BesideRun
+public import Mettapedia.GSLT.Contexts.TermFamilies
 
 /-!
 # The two forms compared: from the members summed over their spaces into located atoms
@@ -46,6 +48,9 @@ What it costs:
 * the two equations with a binder are sound for closed spaces only
   (`binder_captures`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

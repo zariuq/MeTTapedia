@@ -1,7 +1,9 @@
-import Mettapedia.Machines.Cursor.ListCells
-import Mettapedia.Data.List.OrderedOccurrenceCursor
-import Mettapedia.Data.List.OrderedPrefilter
-import Mettapedia.Machines.OrderedDependencyOverlay
+module
+
+public import Mettapedia.Machines.Cursor.ListCells
+public import Mettapedia.Data.List.OrderedOccurrenceCursor
+public import Mettapedia.Data.List.OrderedPrefilter
+public import Mettapedia.Machines.OrderedDependencyOverlay
 
 /-!
 # Candidate and occurrence projections for indexed matching
@@ -16,6 +18,8 @@ Sparse candidates retain their original coordinates through nested logical
 views. The ordered projection is compared with `OrderedDependencyOverlay`'s
 independent full-row observation, then instantiated for declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

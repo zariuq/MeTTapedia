@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPresentation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPresentation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModel
 
 /-!
 # Primitive meanings in the generated contextual model
@@ -11,6 +13,9 @@ corresponding primitive family or section, transported to the chosen
 comprehension presentation of that header. No interpretation of whole
 derivations is assumed by these primitive data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

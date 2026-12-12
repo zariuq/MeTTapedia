@@ -1,5 +1,9 @@
-import Mathlib.Data.List.GetD
-import Mettapedia.Computability.PNP.V13FaithfulM4ConcreteObject
+module
+
+public import Mathlib.Data.List.GetD
+public import Mettapedia.Computability.PNP.V13FaithfulM4ConcreteObject
+
+@[expose] public section
 
 /-!
 # Mechanical facts for the concrete regioned M4 scaffold
@@ -952,3 +956,5 @@ noncomputable def v13M4ConcreteCNFCompilation :
     rfl
 
 end Mettapedia.Computability.PNP
+
+end

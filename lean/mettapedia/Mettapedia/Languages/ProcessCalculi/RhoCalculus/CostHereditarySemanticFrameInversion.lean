@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImageRejection
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryParallelFrontier
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImageRejection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryParallelFrontier
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

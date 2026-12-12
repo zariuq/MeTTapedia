@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteRuleSearch
-import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRuleSearch
+public import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
 
 /-!
 # Structural introduction-rule selection
@@ -9,6 +11,9 @@ returns actual constructors of the existing static presentation; the shared
 executor computes and checks all premises. Unsupported syntax and conversion
 routes remain incomplete. No trusted typing result enters this interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

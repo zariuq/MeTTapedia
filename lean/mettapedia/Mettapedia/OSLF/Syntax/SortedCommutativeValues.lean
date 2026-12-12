@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeEquations
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeEquations
 
 /-!
 # Complete local readouts of sorted equation classes
@@ -8,6 +10,8 @@ formed equation classes. Their two readouts prove cancellation and free-head
 injectivity. At an undeclared parallel sort the residue carrier is empty, so
 its only actual residue acts as the identity without adding equations there.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

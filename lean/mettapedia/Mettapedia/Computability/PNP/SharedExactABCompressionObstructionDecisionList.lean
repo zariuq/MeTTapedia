@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionFeatureERM
-import Mettapedia.Computability.PNP.SharedExactABERMInterfaceConsequences
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionFeatureERM
+public import Mettapedia.Computability.PNP.SharedExactABERMInterfaceConsequences
 
 /-!
 # BitVec surface bounds for shared exact decision-list ERM wrappers
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.SharedExactABERMInterfaceConsequences
 This module carries the decision-list budget-threshold obstruction and the
 final shared exact ERM wrapper consequences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

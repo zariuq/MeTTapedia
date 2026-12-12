@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
-import Mettapedia.Logic.DerivationGraph.CheckedCursor
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
+import all Mettapedia.Languages.MeTTa.EquationKernel.Certificate
+public import Mettapedia.Logic.DerivationGraph.CheckedCursor
+import all Mettapedia.Logic.DerivationGraph.CheckedCursor
+@[expose] public section
 
 /-!
 # Equation evidence on the shared borrowed graph checker
@@ -109,19 +114,19 @@ theorem checked_root_has_certificate {program : List Atom} {source : Source}
 
 namespace Controls
 
-private def a : Atom := .symbol "a"
-private def b : Atom := .symbol "b"
-private def equation : Atom := Atom.equality a b
-private def program : List Atom := [equation, equation]
+def a : Atom := .symbol "a"
+def b : Atom := .symbol "b"
+def equation : Atom := Atom.equality a b
+def program : List Atom := [equation, equation]
 
-private def source (copy : Nat) : Source :=
+def source (copy : Nat) : Source :=
   ⟨7, fun address =>
     if address = 101 then some ⟨(a, a), .refl a, [], 101⟩
     else if address = 305 then some ⟨(a, b), .step 0 ⟨equation, copy⟩ [] [], [101], 305⟩
     else if address = 306 then some ⟨(a, a), .trans 0 1, [101, 101], 306⟩
     else none⟩
 
-private def observe (theory : List Atom) (rows : Source) (schedule : List Nat)
+def observe (theory : List Atom) (rows : Source) (schedule : List Nat)
     (root : Nat) : Option Claim :=
   (BorrowedCursor.run (ruleWitness theory) rows (BorrowedCursor.start rows) schedule).bind
     fun state => BorrowedCursor.rootAt state root
@@ -146,20 +151,20 @@ theorem forward_source_refused : observe program (source 0) [305, 101] 305 = non
 
 theorem missing_root_refused : observe program (source 0) [101] 305 = none := by decide
 
-private def unrelatedWrite : Source :=
+def unrelatedWrite : Source :=
   { source 0 with
     revision := 8
     read := fun address => if address = 999 then some ⟨(b, b), .refl b, [], 999⟩
       else (source 0).read address }
 
-private def changedCheckedRow : Source :=
+def changedCheckedRow : Source :=
   { source 0 with read := fun address =>
       if address = 101 then some ⟨(b, b), .refl b, [], 101⟩ else (source 0).read address }
 
-private def firstCursor : Option (Cursor program (source 0)) :=
+def firstCursor : Option (Cursor program (source 0)) :=
   (begin program (source 0)).advance [101]
 
-private def validatedSuffix (updated : Source) : Option Claim := do
+def validatedSuffix (updated : Source) : Option Claim := do
   let before ← firstCursor
   let checked ← before.revalidate updated
   let after ← checked.advance [305]
@@ -182,3 +187,5 @@ theorem revalidation_preserves_existing_judgment :
 
 end Controls
 end Mettapedia.Languages.MeTTa.EquationKernel.BorrowedProofCursor
+
+end

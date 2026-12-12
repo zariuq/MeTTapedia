@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
-import Mettapedia.Logic.HOL.TermInterpretationLaws
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
+public import Mettapedia.Logic.HOL.TermInterpretationLaws
 
 /-!
 # Least predicate fixed points with retained HOL proofs
@@ -8,6 +10,8 @@ Predicate inclusion, operator monotonicity and least prefixed predicates are
 object-language HOL formulas. The proof constructors below retain the actual
 quantifier, implication and beta steps. No datatype induction law is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.PredicateFixedPoint

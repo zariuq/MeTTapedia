@@ -1,6 +1,8 @@
-import Mettapedia.Logic.WorldModel.Basic
-import Mathlib.Data.NNRat.Defs
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mathlib.Data.NNRat.Defs
+public import Mathlib.Tactic
 
 /-!
 # Finite probabilistic programs and likelihood world states
@@ -14,6 +16,8 @@ mass. This multiplicative revision does not satisfy additive extraction.
 This is a finite fragment, with no claim of recursion, continuous sampling,
 universal program inference, or compilation to BN/BDD representations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,3 +1,5 @@
+module
+
 /-!
 # Intrinsically scoped syntax for SUMO's native logical core
 
@@ -19,6 +21,8 @@ arbitrary term as operator.  A formula used as an argument is retained by
 assign it a computation or comprehension rule; such a rule belongs only to a
 declared extension with a sound model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

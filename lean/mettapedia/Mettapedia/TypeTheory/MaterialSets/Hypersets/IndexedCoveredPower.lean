@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
 
 /-!
 # Covered power families in an actual parameter slice
@@ -14,6 +16,9 @@ not grow with the parameter or argument host levels. No uniform enumeration
 is selected from propositional existence, and no indexed finality or
 universal small-map representation is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

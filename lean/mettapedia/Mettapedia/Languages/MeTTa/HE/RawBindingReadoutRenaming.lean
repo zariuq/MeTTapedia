@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
 
 /-!
 # Coherent names for raw HE reads
@@ -7,6 +9,9 @@ A renaming applies to the visited path as well as to each variable and
 its reply. The read transport preserves the complete adaptive certificate,
 and does not require the two graphs to use the same entry order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +61,7 @@ def renameObservation {A B : Type} (names : Equiv.Perm String) (answer : A → B
     (first : Observation Request Reply A) : Observation Request Reply B :=
   ⟨answer first.answer, first.reads.map fun item => (item.1.rename names, item.2.rename names)⟩
 
-private def renamedTerm (names : Equiv.Perm String) : Option (Value × Bool) → Option (Value × Bool) :=
+def renamedTerm (names : Equiv.Perm String) : Option (Value × Bool) → Option (Value × Bool) :=
   Option.map fun item => (item.1.rename names, item.2)
 
 private def renamedTerms (names : Equiv.Perm String) : Option (List Value × Bool) → Option (List Value × Bool) :=

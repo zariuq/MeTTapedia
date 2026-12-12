@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualPredicateAssumptions
-import Mettapedia.TypeTheory.ContextualProductComparison
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateAssumptions
+public import Mettapedia.TypeTheory.ContextualProductComparison
 
 /-!
 # Ordinary proposition values and their generic predicate
@@ -10,6 +12,8 @@ the section's actual logical readout. This concerns the represented predicate
 fibre and makes no assertion about unrelated subobjects of the context
 category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

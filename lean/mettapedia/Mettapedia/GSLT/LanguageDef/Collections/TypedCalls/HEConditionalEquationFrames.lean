@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
 
 /-!
 # Exact branch values from selected conditional source equations
@@ -9,6 +11,8 @@ binds the complete branch values, then certifies that actual source record.
 Thus the emitted RHS retains its evaluation marks rather than being rebuilt
 from the erased expression.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,9 +144,9 @@ theorem fresh_occurrence (space : Space) (policy : Policy) (live : List Atom)
     rw [← encodeModelAtom_applyTypeValuation, ← encodeModelAtom_applyTypeValuation]
     exact congrArg encodeModelAtom equation
   obtain ⟨matched, matching, matchedModel⟩ := Spec.Match.Completeness.exists_specMatch_of_solution modelEquation
-  have merged := LogicalMergeRel.append_of_common_model
+  obtain ⟨output, merged⟩ := (Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.HEMergeRel.exists_iff_common_model _ _).mpr
     ⟨valuation, (specTypeBindingSatisfied_iff_heBindingSatisfied_translated valuation matched).mpr matchedModel, incoming⟩
-  exact ⟨chosen.1, chosen.2, matched, _, stored,
+  exact ⟨chosen.1, chosen.2, matched, output, stored,
     ⟨⟨rename, injective, renamedPattern, renamedBody, fresh⟩, matching⟩, merged, fun _ _ => rfl⟩
 
 /-- A complete source query and an exact annotated selected branch are

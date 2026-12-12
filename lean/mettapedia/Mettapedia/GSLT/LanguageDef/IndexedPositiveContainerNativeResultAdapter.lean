@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestMethodSpecialization
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultAdapter
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestMethodSpecialization
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultAdapter
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # A native result adapter for a registered Vector-container method
@@ -12,6 +16,9 @@ original fields, the complete All bundle and the existing native projection
 meet at one signature. This is an algebra/method instance; it makes no
 initiality claim for the natural-number carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

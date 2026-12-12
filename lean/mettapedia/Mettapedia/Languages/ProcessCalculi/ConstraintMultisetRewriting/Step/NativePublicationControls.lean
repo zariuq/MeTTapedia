@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateControls
 
 /-!
 # Direct templates in the native step, and where publication leaves the raw target
@@ -14,6 +16,8 @@ two native firings with the same execution data, one with the template's recipes
 have different results in the candidate step (`native_result_depends_on_recipes`). The result of the
 step is not a function of the raw execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

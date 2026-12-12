@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoRuntime
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPublicObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoRuntime
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPublicObservation
 
 /-!
 # Actual rho prefixes of the whole lambda compiler read back to unary pi
@@ -14,6 +16,9 @@ The intermediate path is a unary-pi path. Recovering a lambda path additionally
 uses the private-session and source-environment reflection comparisons
 composed in NamePassingSpine, including all related administrative phases.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

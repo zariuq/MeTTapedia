@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.Domination
-import Mettapedia.GSLT.Causality.WeightedResponseTypes
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.Domination
+public import Mettapedia.GSLT.Causality.WeightedResponseTypes
 
 /-!
 # Probabilities of causation over several random steps
@@ -29,6 +31,9 @@ the potential outcomes `Y_x` and of "treatment is necessary and sufficient".
   and `1/4, 3/4` are support bisimilar at the root, with PNS `1/2` and `1/4`
   (`support_does_not_transport_pns`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

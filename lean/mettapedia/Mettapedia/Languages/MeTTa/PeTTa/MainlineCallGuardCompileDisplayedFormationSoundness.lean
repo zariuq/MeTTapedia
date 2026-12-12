@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileDisplayedIntroductionSoundness
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileDisplayedIntroductionSoundness
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Generated formation soundness for the PeTTa call guard
@@ -9,6 +12,9 @@ actual checker argument vector and proves the instantiated modal-formation
 conclusion in the same independent shared-world displayed model used by
 guarded introduction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

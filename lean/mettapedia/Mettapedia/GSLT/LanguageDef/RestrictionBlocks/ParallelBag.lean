@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BagNormalForm
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagNormalForm
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # A parallel bag beside named multisets
@@ -19,6 +21,8 @@ multiset operators of other sorts, listed by label. With no named multisets it i
 - A collection typed through a constructor's parameter is the parallel bag or a named multiset
   (`collectionTyped`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

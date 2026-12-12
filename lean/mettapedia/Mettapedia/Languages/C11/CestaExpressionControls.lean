@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaExpressionCorrespondence
-import Mettapedia.Languages.C11.LocatedExpressionControls
+module
+
+public import Mettapedia.Languages.C11.CestaExpressionCorrespondence
+public import Mettapedia.Languages.C11.LocatedExpressionControls
 
 /-!
 # Cesta integer-expression elaboration controls
@@ -9,6 +11,9 @@ exercise independent numeral/type formation, nested source elaboration,
 scope shadowing, update value selection, sequencing and alias conflicts.
 They do not certify a native parser or instantiate an entire C11 grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

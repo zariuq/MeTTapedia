@@ -1,5 +1,7 @@
-import Mettapedia.PLN.TruthValues.PLNDistinctionCredalBridge
-import Mettapedia.OSLF.Framework.DistinctionGraph
+module
+
+public import Mettapedia.PLN.TruthValues.PLNDistinctionCredalBridge
+public import Mettapedia.OSLF.Framework.DistinctionGraph
 
 /-!
 # OSLF Distinction-Credal Bridge
@@ -10,6 +12,9 @@ when an observer still identifies two distinct patterns, the singleton query
 for one pattern can retain genuine credal width; when the observer-equivalence
 class collapses to a singleton, that same query becomes point-valued.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.PLNDistinctionCredalOSLFBridge
 

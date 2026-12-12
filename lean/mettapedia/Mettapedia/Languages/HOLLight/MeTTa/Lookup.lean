@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Premises
-import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Premises
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
 
 /-!
 # First-match lookup executed by the authored HOL library
@@ -9,6 +11,9 @@ and simultaneous substitutions. It is proved against the existing List.lookup
 operation for every finite table and arbitrary captured values. A captured
 value is returned as data, without executing a head it might contain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

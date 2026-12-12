@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
-import Mettapedia.OSLF.Syntax.FreePresheafEventImage
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
+public import Mettapedia.OSLF.Syntax.FreePresheafEventImage
 
 /-!
 # Reduction images of actual contextual retained-event powers
@@ -8,6 +10,9 @@ At every ambient clone stage, reduction sections are exactly endpoint pairs
 with a retained witness in the original substitution model. This comparison
 uses the actual event carrier and its two represented endpoint maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

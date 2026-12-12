@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteRegionBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteRegionBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
+
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteRegionBoundary
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Independent current values at repeated synchronous boundary keys
@@ -23,7 +54,7 @@ def output : Pattern := .apply costSignedConstructorName
     [.apply (costWrappedConstructorName "NQuote") [zero], zero, zero],
    .apply costSignatureUnitConstructorName []]
 
-private theorem zero_sealed : ReflectiveWellSorted.ReflectiveScopeSafeAt
+theorem zero_sealed : ReflectiveWellSorted.ReflectiveScopeSafeAt
     (communicationDecoration.costWholeReflectionProfile FiniteWhole.sourceReflection.1) 0 zero := by
   intro declaration member
   simp only [FiniteWhole.sourceReflection, costWholeReflectionProfile,
@@ -31,7 +62,7 @@ private theorem zero_sealed : ReflectiveWellSorted.ReflectiveScopeSafeAt
     List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl <;> decide +kernel
 
-private theorem output_sealed : ReflectiveWellSorted.ReflectiveScopeSafeAt
+theorem output_sealed : ReflectiveWellSorted.ReflectiveScopeSafeAt
     (communicationDecoration.costWholeReflectionProfile FiniteWhole.sourceReflection.1) 0 output := by
   intro declaration member
   simp only [FiniteWhole.sourceReflection, costWholeReflectionProfile,
@@ -108,3 +139,5 @@ theorem no_boundary_function_for_both :
   exact firstRead.symm.trans ((congrArg readout equal_keys_independent_values.1).trans secondRead)
 
 end Mettapedia.GSLT.LanguageDef.ContinuationDecorationProfile.FiniteRegionBoundaryControls
+
+end

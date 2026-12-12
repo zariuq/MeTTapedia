@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshConnections
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshConnections
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 
 /-!
 # Lexical fresh: the rho reading of lifetimes
@@ -39,6 +41,8 @@ the formalization allocates a name, so the name each replica restricts is a
 binder, not a fresh name; the allocation is the model's activation
 (`fresh_per_call`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshRho
 

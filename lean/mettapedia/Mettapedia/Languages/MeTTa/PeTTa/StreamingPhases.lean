@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Streaming
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Streaming
 
 /-!
 # Independent placement rules for existing unifying phases
@@ -7,6 +9,8 @@ The rules specify which return continuation is installed after one actual
 source phase. They retain the reached world, put older alternatives on the
 agenda once, and allocate distinct collection or runtime-call delimiters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

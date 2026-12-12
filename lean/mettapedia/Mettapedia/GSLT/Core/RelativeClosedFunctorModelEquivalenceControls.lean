@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorModelNaturality
-import Mettapedia.GSLT.Core.RelativeClosedTheoryModelActionControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorModelNaturality
+public import Mettapedia.GSLT.Core.RelativeClosedTheoryModelActionControls
 
 /-!
 # Independent function values in the coherent universal comparison
@@ -10,6 +12,9 @@ complete curried function through the independent evaluator. The resulting
 function retains its supplied second argument. The actual equivalence unit
 and counit are also evaluated at the independently supplied model and map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

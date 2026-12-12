@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutSourceReactions
-import Mettapedia.CategoryTheory.OneVertexPathEmbedding
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutSourceReactions
+public import Mettapedia.CategoryTheory.OneVertexPathEmbedding
 
 /-!
 # The independent source context category and its faithful typed inclusion
@@ -10,6 +12,8 @@ their ground actions agree. The origin has source trees as arrows. The typed
 inclusion traverses all frames and siblings into the original constructors of
 the extended signature, including its selected original binary cut.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

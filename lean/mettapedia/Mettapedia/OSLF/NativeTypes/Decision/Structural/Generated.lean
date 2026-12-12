@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Structural.Backend
-import Mettapedia.OSLF.NativeTypes.Decision.Structural.Decomposition
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Structural
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Structural.Backend
+public import Mettapedia.OSLF.NativeTypes.Decision.Structural.Decomposition
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Structural
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

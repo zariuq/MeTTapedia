@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionWire
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundBagConfluence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionWire
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundBagConfluence
 
 /-! # A stored rule as a live addressed read
 The interpreted class here is finite, literal take/make rules on one bag.
@@ -8,6 +10,9 @@ The stored rule is a reversible piece of Pattern data. The fixed program
 below is independent of which rules are stored. It may read a rule inside
 one atom and replace a collection inside another (or a different port of
 the same atom). Code-shaped data do nothing in the absence of a firing. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredBagRules
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.Compilation.EvaluationWirePaths (wire)
@@ -90,7 +95,7 @@ theorem allows_more {Obj O : Type} [DecidableEq O] {H : Obj → Obj → Type} {E
     (can : Write O → Bool) (inc : l.clauses ⊆ r.clauses) (symbols : l.symbols = r.symbols)
     (go : Fires (E := E) (.parts m l) X s t can) : Fires (E := E) (.parts m r) X s t can := by
   obtain ⟨f,c,cs,edits,out,mem,eq,checked,h⟩ := go
-  let g : Firing (Slot O) E (rulesOf r) s.frame := { f with member := ⟨c,inc mem,cs,eq⟩ }
+  let g : Firing (Slot O) E (rulesOf r) s.frame := { f with occurrence := ⟨⟨(c, cs), inc mem⟩, eq.symm⟩ }
   exact ⟨g,c,cs,edits,out,inc mem,eq,symbols ▸ checked,h⟩
 
 theorem publish {O : Type} [DecidableEq O] (s : Store O) (src dst : Address O) (code_ input output : Pattern)

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StableCountRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StableCountRuns
 
 /-! # Finite observable count modes without a bound on the space
 For an exact equality at n, n+1 is the first indistinguishable large
 count. For a lower bound at n, n itself suffices. Input multiplicities
 also contribute thresholds. Only keys actually observed by guards are
 enumerated; all other populations remain arbitrary. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardModes
 open StableCountGuards (Guard watched eligible residual balanced)
 open StableCountRuns (Law Bag Bare Full ConfluentAt)
@@ -101,6 +106,27 @@ theorem representative_count (env cap : A → Nat) (xs : List A) (nd : xs.Nodup)
     · simp [representative,Multiset.count_add,outside env cap xs a no]
     · have ne : b ≠ a := fun e => no (e ▸ inside)
       simp [representative,Multiset.count_add,Multiset.count_replicate,ne,ih unique inside]
+
+/-- A representative of an actual inventory only removes members. -/
+theorem representative_le (s : Bag A) (cap : A → Nat) (xs : List A) (nd : xs.Nodup) :
+    representative s.count cap xs ≤ s := by
+  apply Multiset.le_iff_count.mpr
+  intro a
+  by_cases mem : a ∈ xs
+  · rw [representative_count _ _ _ nd a mem]
+    exact Nat.min_le_left ..
+  · rw [outside _ _ _ a mem]
+    exact Nat.zero_le _
+
+omit [DecidableEq A] in
+/-- The finite guard agenda is a product of the per-key ranges. -/
+theorem banks_length (cap : A → Nat) (keys : List A) :
+    (banks cap keys).length = (keys.map (fun k => cap k + 1)).prod := by
+  induction keys with
+  | nil => rfl
+  | cons a rest ih =>
+    rw [banks,List.length_flatMap,List.map_cons,List.prod_cons]
+    simp [ih]
 
 def modes (rs : List (Law A)) := banks (limit rs) (watched rs)
 

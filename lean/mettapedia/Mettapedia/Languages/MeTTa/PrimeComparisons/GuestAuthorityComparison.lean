@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.AuthorityLedger
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
-import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareAuthority
-import Mettapedia.Languages.Megalodon.ImplicationalSemanticAuthority
-import Mettapedia.Languages.Megalodon.SelectedTheoryProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthorityLedger
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
+public import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareAuthority
+public import Mettapedia.Languages.Megalodon.ImplicationalSemanticAuthority
+public import Mettapedia.Languages.Megalodon.SelectedTheoryProfile
+
+@[expose] public section
 
 /-!
 # Independent guest authorities behind SemanticService
@@ -42,17 +46,17 @@ open Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
 open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareFormedTyping.Examples
 
-private abbrev dttTheory :=
+abbrev dttTheory :=
   Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareAuthority.theory
-private abbrev dttContract :=
+abbrev dttContract :=
   Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareAuthority.contract
-private abbrev implicationTheory :=
+abbrev implicationTheory :=
   Mettapedia.Languages.Megalodon.ImplicationalSemanticAuthority.theory
-private abbrev implicationContract :=
+abbrev implicationContract :=
   Mettapedia.Languages.Megalodon.ImplicationalSemanticAuthority.contract
-private abbrev megalodonTheory :=
+abbrev megalodonTheory :=
   Mettapedia.Languages.Megalodon.SelectedTheoryProfile.theory
-private abbrev megalodonContract :=
+abbrev megalodonContract :=
   Mettapedia.Languages.Megalodon.SelectedTheoryProfile.contract
 
 /-! ## The conservative three-kernel authority -/
@@ -62,10 +66,10 @@ abbrev Kind :=
     (Sum Unit Mettapedia.Languages.Megalodon.MathdataKernel.Environment)
 
 /-- The two higher-order-facing authorities form an inner conservative pair. -/
-private def higherOrderTheory :=
+def higherOrderTheory :=
   Coproduct.theory implicationTheory megalodonTheory
 
-private def higherOrderContract :=
+def higherOrderContract :=
   Coproduct.contract implicationTheory megalodonTheory implicationContract
     megalodonContract
 
@@ -83,7 +87,7 @@ def dttInclusion :=
     higherOrderContract
 
 /-- The inner higher-order pair enters the outer plural waist. -/
-private def higherOrderInclusion :=
+def higherOrderInclusion :=
   Coproduct.rightInclusion dttTheory higherOrderTheory dttContract
     higherOrderContract
 
@@ -261,3 +265,5 @@ theorem exact_and_probe_kinds_differ (model : Mettapedia.Languages.MeTTa.MeTTaZe
 #print axioms exact_and_probe_kinds_differ
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.GuestAuthorityComparison
+
+end

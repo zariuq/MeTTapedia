@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
+module
+
+public import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
 
 /-!
 # The derived connectives, by definition, in proofs modulo conversion
@@ -41,6 +43,8 @@ elaboration uses no definitional conversion at all. Every retained proof of
 the fragment therefore gives a proof modulo any list of equations
 (`expandProofModulo?_derivable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

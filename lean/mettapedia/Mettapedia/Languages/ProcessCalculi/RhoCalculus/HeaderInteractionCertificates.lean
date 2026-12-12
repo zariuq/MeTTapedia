@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderExecution
-import Mettapedia.GSLT.Topos.InteractionEventPresheaf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderExecution
+public import Mettapedia.GSLT.Topos.InteractionEventPresheaf
 
 /-!
 # Native certificates for selected rho communication occurrences
@@ -10,6 +12,9 @@ supplied endpoint equations. Header execution constructs the corresponding
 step in the existing authored rho theory. A native postcondition certificate
 retains all this event data beside the witness at the actual target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

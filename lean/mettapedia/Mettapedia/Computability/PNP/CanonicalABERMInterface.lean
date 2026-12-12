@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CanonicalABERMRoute
+module
+
+public import Mettapedia.Computability.PNP.CanonicalABERMRoute
 
 /-!
 # P vs NP grassroots: final ERM interface for the canonical raw `(a, b)` route
@@ -14,6 +16,8 @@ This file packages the last manuscript-facing ingredients in the raw exact
 Once those are supplied, the canonical raw exact compression and recovery
 consequences follow automatically.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

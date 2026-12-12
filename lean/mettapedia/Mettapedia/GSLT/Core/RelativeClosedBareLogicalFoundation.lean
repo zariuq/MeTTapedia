@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedBareLogicalControls
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedRestrictedLogicalReadout
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedBareLogicalControls
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedRestrictedLogicalReadout
 
 /-!
 # Bare program theories and their complete named logical extension
@@ -12,3 +14,5 @@ profile carries finite conjunction and implication qualifications and
 both quantifiers at every generated arrow. Other capabilities retain
 their separate admission conditions.
 -/
+
+@[expose] public section

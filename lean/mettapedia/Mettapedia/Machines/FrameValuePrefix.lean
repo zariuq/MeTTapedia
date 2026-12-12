@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Logical frame inventories with bounded backing prefixes
@@ -20,6 +22,8 @@ capacity. The growth theorem explicitly permits that unchanged capacity.
 These are representation and capacity laws. Native schema lookup, owners,
 copy-on-write, allocation and the C loops retain separate conformance duties.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.FrameValuePrefix

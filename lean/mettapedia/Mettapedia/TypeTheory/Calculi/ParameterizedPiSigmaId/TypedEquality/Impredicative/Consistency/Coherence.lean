@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
 
 /-!
 # Coherence of the codes with the interpretation
@@ -31,6 +33,8 @@ the sense that both sides have the same partial equivalence:
 
 Each code constant is related to itself at its declared type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

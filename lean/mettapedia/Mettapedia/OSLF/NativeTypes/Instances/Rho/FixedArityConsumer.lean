@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityBinding
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCoverage
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityBinding
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCoverage
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

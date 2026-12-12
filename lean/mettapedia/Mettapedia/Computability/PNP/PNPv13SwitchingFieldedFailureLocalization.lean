@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedProductBounds
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedProductBounds
 
 /-!
 # PNP v13 fielded switching: failure localization
 
 Localization of recursive same-cell matching failures and tower-product violations to concrete fielded positions, cells, and prefix certificates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

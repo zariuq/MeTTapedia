@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.QualifiedControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.ClosedCalls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.QualifiedControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.ClosedCalls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaSelection
+import all Init.Prelude
 
 /-!
 # The two readings of `append` in the qualified vectors package
@@ -23,6 +26,9 @@ reduction, evaluated by the kernel, to `[2, 3]` (`ground_runs`). That is its ans
 equivalently its conversion normal form (`ground_two_readings`), and it is typed at the call's
 declared type `vec num (add 1 1)`, typed-equal to the call there (`ground_answer_typed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

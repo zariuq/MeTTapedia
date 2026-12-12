@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorFragmentSupport
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTypingCore
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticThinning
-import Mettapedia.GSLT.LanguageDef.ContextRenamingSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorFragmentSupport
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTypingCore
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticThinning
+public import Mettapedia.GSLT.LanguageDef.ContextRenamingSupport
 
 /-!
 # Reflective support in finite Cost static frames
@@ -12,6 +14,9 @@ The actual finite declaration rows and existing reflection transport discharge
 common row-wise support transport. Available target binders stay fixed;
 principal introductions remain outside the static fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax

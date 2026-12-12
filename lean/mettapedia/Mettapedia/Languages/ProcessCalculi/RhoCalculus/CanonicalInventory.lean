@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous
 
 /-!
 # Declaration inventories for the existing rho canonicalizer
@@ -9,6 +11,9 @@ process constructors with ordinary parameters, as required by synchronous
 output, while retaining the exact quote, drop, unit, and parallel rows. It
 contains no normalization or iteration closure assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

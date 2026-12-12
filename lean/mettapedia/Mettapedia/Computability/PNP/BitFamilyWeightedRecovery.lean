@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SameRouteInterface
+module
+
+public import Mettapedia.Computability.PNP.SameRouteInterface
 
 /-!
 # P vs NP grassroots: weighted bit-family recovery corollaries
@@ -9,6 +11,8 @@ analogue of the uniform success-rate wrappers: a same-route rescue may discharge
 the single quantitative obligation `(2^s) * q^m <= epsilon` instead of carrying
 the exact failure term through downstream statements.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

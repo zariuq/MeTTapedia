@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.NativeWord64
 
 /-!
 # Exact scalar allocator context
@@ -8,6 +11,8 @@ declared ABI has 64-bit `size_t`; allocation header and table-cell widths are
 separate layout parameters. Private allocation tables and callback effects
 remain part of the independently related allocator world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,8 @@ structure SourceAllocatorStats where
   slotCapacity : Word
   slotOccupied : Word
   slotDeleted : Word
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.SourceAllocatorStats
 
 structure TargetAllocatorStats where
   liveBytes : BitVec 64
@@ -29,7 +35,8 @@ structure TargetAllocatorStats where
   slotCapacity : BitVec 64
   slotOccupied : BitVec 64
   slotDeleted : BitVec 64
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.TargetAllocatorStats
 
 structure AllocatorStatsRelated (source : SourceAllocatorStats)
     (target : TargetAllocatorStats) : Prop where

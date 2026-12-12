@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ClosureCriteria
-import Mettapedia.GSLT.Core.OpenTotalityObservation
-import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
+module
+
+public import Mettapedia.GSLT.Core.ClosureCriteria
+public import Mettapedia.GSLT.Core.OpenTotalityObservation
+public import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
 
 /-!
 # Space activation is independent of execution closure
@@ -25,6 +27,8 @@ tick, a triggered evaluation, and rho-style communication can all inhabit the
 same one-step interface while retaining separately authored closure and
 observation policies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

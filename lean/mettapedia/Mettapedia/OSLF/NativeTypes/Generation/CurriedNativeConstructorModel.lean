@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModelArguments
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModelArguments
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
 
 /-!
 # Original authored constructors in the actual native dependent model
@@ -10,6 +12,9 @@ comprehension and the earned carrier comparison construct genuine sections
 for those operations. Raw header agreement is then proved by the existing
 native evaluator; it is not an assumed whole-language model field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

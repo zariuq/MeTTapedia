@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctorControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctorControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
 
 /-!
 # Larger-object controls for small-covered contextual powers
@@ -16,6 +18,9 @@ inverse image can nevertheless turn a covered singleton into the forbidden
 full ambient carrier. Thus image closure does not assert inverse-image
 closure under every larger argument map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

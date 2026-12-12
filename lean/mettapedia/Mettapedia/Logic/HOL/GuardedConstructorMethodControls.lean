@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.GuardedConstructorMethod
-import Mettapedia.Logic.HOL.IndexedConstructorInductionControls
+module
+
+public import Mettapedia.Logic.HOL.GuardedConstructorMethod
+public import Mettapedia.Logic.HOL.IndexedConstructorInductionControls
+
+@[expose] public section
 
 /-!
 # A guarded method with a genuine proposition-valued index
@@ -140,3 +144,5 @@ theorem false_field_guard_cannot_be_dropped :
 #print axioms false_field_guard_cannot_be_dropped
 
 end Mettapedia.Logic.HOL.GuardedConstructorMethodControls
+
+end

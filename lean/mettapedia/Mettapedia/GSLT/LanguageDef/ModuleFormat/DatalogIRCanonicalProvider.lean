@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureCanonical
 
 /-! Canonical fact snapshots always pass the existing provider checker.
 Fact rows use the authored fact signature; static comparison rows retain
 their registered value sorts and the selected source comparison signature. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

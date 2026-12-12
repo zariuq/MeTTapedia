@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidence
-import Mettapedia.Machines.OrderedProtocol.ObservedAction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidence
+public import Mettapedia.Machines.OrderedProtocol.ObservedAction
 
 /-! # Controls for observing a head with multiple effects and answers
 The original program actions only have a guest-effect constructor.
 The second choice reads the world including the first answer's body
 write; the last choice changes the world and refuses. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidenceControls
 open Mettapedia.Logic.LP

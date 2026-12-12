@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ParallelConversionViews
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanParallelSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ParallelConversionViews
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanParallelSubstitution
 
 /-!
 # Authored conversion qualification from completed parallel coherence
@@ -13,6 +15,9 @@ The diamond is an explicit hypothesis here, to be discharged by a separate
 development theorem. No Church--Rosser property of raw authored execution is
 assumed or concluded.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

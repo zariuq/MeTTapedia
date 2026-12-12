@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingReadoutLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingReadoutLaws
 
 /-!
 # Replay-certified operational sessions
@@ -8,6 +10,9 @@ proved replay from the installed executor's initial agenda. Negative and
 outgoing-universal answers use this provenance and the independently proved
 occurrence coverage. An arbitrary empty scheduler state is not a session.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

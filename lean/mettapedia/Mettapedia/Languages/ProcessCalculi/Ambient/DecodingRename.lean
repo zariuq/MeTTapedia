@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Decoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Decoding
 
 /-!
 # Reading back commutes with renaming
@@ -7,6 +9,9 @@ Places are read off a component's first argument, so renaming a component rename
 renaming a block's outer variables renames its outer place (`outerPlace_renameOuter`). An injective renaming keeps
 which components share a place, so reading back a renamed block is renaming the reading (`decodeForm_renameOuter`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.Admission
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+module
+
+public import Mettapedia.GSLT.Memo.Admission
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
 
 /-!
 # Admission on the reference step
@@ -33,6 +35,9 @@ reads (`region`), and the region is admitted with each call's answers (`admitted
 * **A key without the argument admits no table**: `Dbl (S Z)` and `Dbl Z` share the head `Dbl` and have different
   answers (`head_key_not_keyed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

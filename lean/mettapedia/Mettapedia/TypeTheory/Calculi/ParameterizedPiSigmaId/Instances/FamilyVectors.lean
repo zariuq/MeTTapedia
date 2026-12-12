@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Indices
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Indices
 
 /-!
 # Vectors as a declared inductive family
@@ -24,6 +27,8 @@ constructors are declared as constructors, the family pack separates vectors fro
   (`neutral_at_variable`), while a variable of a vector type is a reducible neutral element
   (`variable_reducible`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

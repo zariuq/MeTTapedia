@@ -1,0 +1,103 @@
+SUPERSEDED on 2026-12-05 by the repair of tcalc/reference (engine and specification); it no longer applies.
+Kept as the record of the narrower change that was measured in the report of 2026-12-04.
+
+An exact change to the reference kernel (tcalc/reference/tcalc_ref.c), not applied in the tcalc repository.
+Apply from the tcalc repository:  git apply <this file>
+
+What it changes. A firing is refused (reason SHAPES) when
+  1. a pattern, a told term or a label it is given has a loose index;
+  2. one of them has an unknown standing bare below a binder, that is, not as the head of an application to
+     bound variables (walked within a bound of 4,096 nodes; a larger binder term is refused);
+  3. an atom it would make has, at the firing's solution, a loose index, or, unless it is a stored schema,
+     a kernel application left in it.
+So every stored atom is locally closed, every unknown below a binder says which bound variables it may use,
+every value such an unknown takes is locally closed, and a value supplied for an applied unknown is an
+abstraction that the kernel has applied.
+
+Why. The kernel places the value of an unknown below a binder as it stands. That is the unknown's instance only
+when the value has no loose index. Three ways an open value reached a binder on the unchanged kernel:
+  - an open term given directly (open_terms.c): citing (\x. T) C = T, T not mentioning x, at T := g v with v a
+    loose index publishes (\x. g x) c = g v, or refuses the true instance, by the order of T's occurrences;
+  - a bare unknown below a binder, which takes open text, passed as an argument of an applied unknown: with the
+    rewriting rule written that way, nine firings prove a = c for two constants with no axiom (found by the
+    attack of 2026-12-04; scoped.c control 11 replays its third firing against rules that scope every unknown);
+  - a supplied value that is no abstraction leaves a kernel application of a constant inside a published atom.
+
+What it does not do. It does not make open terms work: the two true open citations of open_terms.c are refused
+(3 of 7 lines wrong before, 2 after, none an acceptance). A variable of a surrounding context is written as a
+binder around the atom, and a rule fires below that prefix in its raised form (scoped.c, rules_at); a rule
+raised by hand with a wrong index is still accepted, so raising belongs in the kernel. The other repair is to
+lift at instantiation; Mettapedia.Logic.TierZero.ContextualInstantiation states what it must compute.
+
+It changes one documented behaviour: a bare unknown below a binder ("M2 Core-conservative: bare body variable
+(lam $0) = (lam ^0) admits natively") is now refused. bare_unknown.c shows in one firing why admission is not
+sound next to the kernel's binder reading: a sound rule publishes  all y. (\x. x) c = y. That is the reference's only failing check with the patch:
+test_ref 456 passed, 4 failed on the c, x86 and checked backends and 448 passed, 4 failed on vericore, the four
+being that one check on four backends (unpatched: 460 and 452 passed). scoped.c and clauses.c of this
+directory give the same output on both kernels, except that the two observations of scoped.c (kernel
+application used as object application) turn into refusals.
+
+--- a/reference/tcalc_ref.c
++++ b/reference/tcalc_ref.c
+@@ -4922,6 +4922,32 @@
+ }
+ #endif
+ 
++/* An unknown that stands bare below a binder (not the head of an application to bound variables) would take
++ * whatever text it meets there, loose indices included, and carry it under other binders unlifted.
++ * `work` bounds the walk: a term too large to walk within it is answered as if it had one (a refusal). */
++static bool bare_below_binder(const tr_ctx *c, tr_term t, uint32_t depth, uint32_t *work) {
++  if (t == TR_NONE) return false;
++  const tr_node *n = ND(c, t);
++  if (!(n->flags & TR_FLAG_OPEN) || (depth == 0 && !(n->flags & TR_FLAG_HAS_LAM))) return false;
++  if (*work == 0) return true;
++  --*work;
++  if (n->kind == TR_VAR || n->kind == TR_LOCAL) return depth > 0;
++  if (n->kind == TR_LAM) return bare_below_binder(c, ARG(c, t, 0), depth + 1, work);
++  if (n->kind != TR_APP) return false;
++  uint32_t first = 0;
++  if (is_apply_symbol(c, (uint32_t)n->val) && n->nargs >= 1) {
++    const tr_node *h = ND(c, ARG(c, t, 0));
++    if (h->kind == TR_VAR || h->kind == TR_LOCAL) first = 1;
++  }
++  for (uint32_t i = first; i < n->nargs; i++)
++    if (bare_below_binder(c, ARG(c, t, i), depth, work)) return true;
++  return false;
++}
++static bool given_term_ok(const tr_ctx *c, tr_term t) {
++  uint32_t work = 4096;
++  return t == TR_NONE || (ND(c, t)->loose_bvar == 0 && !bare_below_binder(c, t, 0, &work));
++}
++
+ static tr_verdict decide(tr_state *s, const tr_firing *f, const tr_firing_ext *ext, tr_result *r, bool commit) {
+   size_t nuse = f->ntakes + f->nreads;
+   size_t nterms = 2 * nuse + f->nmakes + 2 * f->ntells + 2 * f->nguards;
+@@ -5005,6 +5031,12 @@
+     u64map_free(&ids);
+     ids = (u64map){0};
+   }
++  /* Every term a firing is given is locally closed, and none of its unknowns stands bare below a binder. */
++  for (size_t i = 0; ok && i < f->nmakes; i++) ok = given_term_ok(s->ctx, f->makes[i].label);
++  for (size_t i = 0; ok && i < nuse; i++)
++    ok = given_term_ok(s->ctx, i < f->ntakes ? f->takes[i].pattern : f->reads[i - f->ntakes].pattern);
++  for (size_t i = 0; ok && i < f->ntells; i++)
++    ok = given_term_ok(s->ctx, f->tells[i].left) && given_term_ok(s->ctx, f->tells[i].right);
+   for (size_t i = 0; ok && i < nuse; i++)
+     pat[i] = open_term(s, &o, i < f->ntakes ? f->takes[i].pattern : f->reads[i - f->ntakes].pattern, &ok);
+   for (size_t i = 0; ok && i < f->ntells; i++) {
+@@ -5730,6 +5762,15 @@
+ #if TCALC_HAVE_X86
+ phase5_admitted:
+ #endif
++  /* An atom is locally closed, and an atom that is not a stored schema has no kernel application left in it:
++   * a value supplied for an applied unknown was an abstraction and the application was carried out. */
++  for (size_t i = 0; i < f->nmakes; i++) {
++    const tr_node *settled = ND(s->ctx, resolve_in(s, made[i]));
++    if (settled->loose_bvar != 0 || (!f->makes[i].schema_locals && (settled->flags & TR_FLAG_HAS_APPLY))) {
++      refuse(r, TR_SHAPES, 0);
++      goto done;
++    }
++  }
+   r->verdict = out = TR_ADMITTED;
+   r->first_name = s->nnames;
+   s->last_fuel_remaining = s->fuel;

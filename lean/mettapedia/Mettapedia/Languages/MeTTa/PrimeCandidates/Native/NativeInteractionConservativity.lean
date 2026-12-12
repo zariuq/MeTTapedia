@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteraction
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteraction
 
 /-!
 # Conservativity of native interaction over the stated core
@@ -19,6 +21,9 @@ This is a direct-internalization result.  It does not exclude an explicitly
 authored interpreter or another computational encoding of dependent syntax as
 rho data.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionConservativity

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
-import Mettapedia.TypeTheory.ContextualSumReadout
+module
+
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
+public import Mettapedia.TypeTheory.ContextualSumReadout
 
 /-!
 # Comprehension readouts of strict contextual morphisms
@@ -9,6 +11,9 @@ the action on actual context pairings. The comparisons below retain the
 context equalities needed for heterogeneous types and terms; no logical
 constructor or interpretation theorem is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

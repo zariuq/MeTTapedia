@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinCapability
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionExecutableFrameCapability
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinCapability
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionExecutableFrameCapability
 
 /-!
 # Assertion-rejoin capability in the canonical decorated frame
@@ -8,6 +10,9 @@ The canonical assertion frame contains exactly one assertion-rejoin carrier.
 Its payload is the admitted rejoin rule; supported directives and ordinary
 data rows cannot impersonate that carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

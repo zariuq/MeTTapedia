@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesUniverse
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepLeast
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesUniverse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepLeast
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # The stuck stores of the second universe under the family that reads at the least annotation
@@ -16,6 +19,9 @@ wherever its compiled run reads `committed` (`raised_least_committed_of_ending`,
 **Negative control** (`sortStore`): `X ≐ U0` at `U1`. The right side is not a term of `U0`, and no candidate
 universe reads the equation lower (`sort_not_lowered`); the candidate `U0` reads `X ≐ A` lower (`raised_lowered`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

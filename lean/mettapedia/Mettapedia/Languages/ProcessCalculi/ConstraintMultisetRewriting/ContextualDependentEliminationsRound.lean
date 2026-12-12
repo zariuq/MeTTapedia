@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsUnder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInPlace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsUnder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInPlace
 
 /-!
 # The eliminations round
@@ -15,6 +17,9 @@ The **eliminations round** is the placed round, and when that round is stuck, on
 elimination spine on the prepared store with homogeneous twins (R99's `preparedTwins`). It is conservative over the
 placed round (`elimsRound_eq_of_placed`, `elims_decided_of_placed`) and eventually constant (`elimsRound_const`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

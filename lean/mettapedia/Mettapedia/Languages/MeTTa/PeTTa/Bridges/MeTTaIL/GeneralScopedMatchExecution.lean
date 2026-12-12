@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution.Tasks
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution.Tasks
 
 /-!
 # Native execution of the original general scoped matcher
@@ -7,6 +9,9 @@ The task machine preserves ordered answers and each physical bag-choice
 history. Its closed finite source support transports the original machine
 operations into the common scoped program before premise execution.
 -/
+
+@[expose] public section
+
 section MatcherScheduler
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -23,10 +28,10 @@ open Eval GeneralScopedMatchExecution MachineProofs
 
 attribute [local simp] a v encoded number patternValue patternsValue assignmentValue requestValue stateValue
 private abbrev MatcherScheduler_taskValue (task : GeneralScopedMatchMachine.Task) : Atom := encoded (matcherTaskTerm task)
-private abbrev MatcherScheduler_tasksValue (tasks : List GeneralScopedMatchMachine.Task) : Atom := encoded (encodeList matcherTaskTerm tasks)
-private abbrev MatcherScheduler_workValue (work : GeneralScopedMatchMachine.Work) : Atom := encoded (matcherWorkTerm work)
-private abbrev MatcherScheduler_worksValue (works : List GeneralScopedMatchMachine.Work) : Atom := encoded (encodeList matcherWorkTerm works)
-private abbrev MatcherScheduler_traceValue (trace : List GeneralScopedMatchMachine.BagChoice) : Atom := encoded (traceTerm trace)
+abbrev MatcherScheduler_tasksValue (tasks : List GeneralScopedMatchMachine.Task) : Atom := encoded (encodeList matcherTaskTerm tasks)
+abbrev MatcherScheduler_workValue (work : GeneralScopedMatchMachine.Work) : Atom := encoded (matcherWorkTerm work)
+abbrev MatcherScheduler_worksValue (works : List GeneralScopedMatchMachine.Work) : Atom := encoded (encodeList matcherWorkTerm works)
+abbrev MatcherScheduler_traceValue (trace : List GeneralScopedMatchMachine.BagChoice) : Atom := encoded (traceTerm trace)
 
 private theorem MatcherScheduler_append_encoded_returns {α : Type} (element : α → Term) (caller : Subst) (state : State)
     (left right : List α) (one two : Atom)

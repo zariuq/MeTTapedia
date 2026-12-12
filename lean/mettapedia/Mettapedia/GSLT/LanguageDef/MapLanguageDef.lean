@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Image of a language definition under a symbol action
@@ -17,6 +19,8 @@ non-injective sort action can collapse two authored sorts onto one name, so
 validity is not preserved automatically.  The concluding canaries record one
 positive image computation and that exact failure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -128,17 +132,17 @@ theorem sortName_mem_mapLanguageDef (symbols : LanguageDefSymbolMap)
 
 /-! ## Canaries -/
 
-private def twoSortCanary : LanguageDef :=
+def twoSortCanary : LanguageDef :=
   { name := "map-canary"
     types := [TypeDecl.plain "Data", TypeDecl.plain "Ctrl"]
     terms := []
     equations := []
     rewrites := [] }
 
-private def markSorts : LanguageDefSymbolMap :=
+def markSorts : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with sort := fun sortName => sortName ++ "!" }
 
-private def collapseSorts : LanguageDefSymbolMap :=
+def collapseSorts : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with sort := fun _ => "Point" }
 
 /-- Positive canary: the image renames each authored sort declaration. -/

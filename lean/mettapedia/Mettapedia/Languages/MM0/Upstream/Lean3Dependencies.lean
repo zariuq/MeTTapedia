@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Upstream.Lean3Typing
-import Mettapedia.Languages.MM0.Kernel.SubstitutionTyping
-import Mettapedia.Languages.MM0.Presentation.SubstitutionCorrespondence
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Upstream.Lean3Typing
+public import Mettapedia.Languages.MM0.Kernel.SubstitutionTyping
+public import Mettapedia.Languages.MM0.Presentation.SubstitutionCorrespondence
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesCorrespondence
 
 /-!
 # The pinned MM0 occurrence, substitution and free-variable accounts
@@ -20,6 +22,9 @@ This is a logical-account bridge, not a third checking implementation.
 Historical theorem admissibility, dummy freshness, conversion and proofs are
 outside its compatibility claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -510,22 +515,22 @@ theorem checked_run_authored_free_iff {theory : Kernel.Theory} {admissions : Lis
 
 namespace Controls
 
-private def neg : Kernel.TermDecl := ⟨[.regular 1 ∅], 1, ∅⟩
-private def mark : Kernel.TermDecl := ⟨[.bound 0], 1, {0}⟩
-private def all : Kernel.TermDecl := ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
-private def foo : Kernel.TermDecl := ⟨[.bound 0, .bound 0, .regular 1 {0}], 1, {1}⟩
-private def both : Kernel.TermDecl := ⟨[.bound 0, .regular 1 ∅], 1, {0}⟩
-private def history : List Kernel.Admission :=
+def neg : Kernel.TermDecl := ⟨[.regular 1 ∅], 1, ∅⟩
+def mark : Kernel.TermDecl := ⟨[.bound 0], 1, {0}⟩
+def all : Kernel.TermDecl := ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
+def foo : Kernel.TermDecl := ⟨[.bound 0, .bound 0, .regular 1 {0}], 1, {1}⟩
+def both : Kernel.TermDecl := ⟨[.bound 0, .regular 1 ∅], 1, {0}⟩
+def history : List Kernel.Admission :=
   [.sort 0 {}, .sort 1 { provable := true }, .term 7 neg, .term 8 mark,
     .term 9 all, .term 10 foo, .term 11 both]
-private def theory : Kernel.Theory :=
+def theory : Kernel.Theory :=
   { sorts := [(1, { provable := true }), (0, {})],
     terms := [(11, both), (10, foo), (9, all), (8, mark), (7, neg)] }
-private def target : Kernel.Context := [.bound 0, .regular 1 {0}]
-private def negSource : Kernel.Preterm := .app (.term 7) (.var 1)
-private def markSource : Kernel.Preterm := .app (.term 8) (.var 0)
-private def allSource : Kernel.Preterm := .app (.app (.term 9) (.var 0)) (.var 1)
-private def bothSource : Kernel.Preterm := .app (.app (.term 11) (.var 0)) (.var 1)
+def target : Kernel.Context := [.bound 0, .regular 1 {0}]
+def negSource : Kernel.Preterm := .app (.term 7) (.var 1)
+def markSource : Kernel.Preterm := .app (.term 8) (.var 0)
+def allSource : Kernel.Preterm := .app (.app (.term 9) (.var 0)) (.var 1)
+def bothSource : Kernel.Preterm := .app (.app (.term 11) (.var 0)) (.var 1)
 
 theorem history_checked : Kernel.Theory.run? {} history = some theory := by rfl
 

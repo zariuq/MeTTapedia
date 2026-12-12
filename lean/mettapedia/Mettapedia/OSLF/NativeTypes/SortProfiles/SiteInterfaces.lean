@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Slots
-import Mathlib.Data.Finset.Powerset
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Slots
+public import Mathlib.Data.Finset.Powerset
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.KeyedImprovement
+module
+
+public import Mettapedia.Machines.KeyedImprovement
 
 /-!
 # Occurrence-exact functional rows and keyed improvement
@@ -9,6 +11,8 @@ The row worker keeps untouched rows in order and appends a new or improved
 row. Its projection agrees with keyed improvement, including the changed
 flag. The projection alone cannot recover enumeration order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

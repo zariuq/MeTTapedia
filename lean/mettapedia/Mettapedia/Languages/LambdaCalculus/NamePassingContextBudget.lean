@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingContexts
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingContexts
 
 /-!
 # Structural budgets of scoped clients
@@ -7,6 +9,8 @@ Budgets count authored constructor occurrences, including stored sibling
 expressions. They are additive under one-hole composition and do not count
 the inserted component. They price tests, not their eventual executions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

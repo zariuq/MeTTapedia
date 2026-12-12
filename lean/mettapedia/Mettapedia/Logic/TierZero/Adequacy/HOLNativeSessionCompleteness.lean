@@ -1,6 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeViews
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessLink
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeViews
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessLink
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
+-- kernel evaluation of the Controls below, which reduce Array.all and List.mergeSort;
+-- neither body is exposed upstream
+import all Init.Data.Array.Basic
+import all Init.Data.List.Sort.Basic
 
 /-! # Constructing public fixed-world HOL sessions from accepted source receipts
 
@@ -8,12 +14,15 @@ The independent admission evidence concerns only native syntax rows and the
 receiver's declaration registry. The source proof supplies the closed result,
 its hypotheses and the support of every published handle.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness
 open Mettapedia.Logic.DerivationGraph Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph HOLNativeInference HOLNativeCompleteness
 
 open HOLNativeHosted (World)
-open private result_on from Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation (result_on)
 
 /-- Only new type operators and constant occurrences can introduce a
 declaration check. The latter must match the receiver's actual type scheme. -/
@@ -57,14 +66,14 @@ def Admissions (w : World) : State → List Instruction → Prop
       fireWith graphBinding w.grants s.graph c.rule ps = some (g,p) →
       GraphAdmission w.registry s.graph c.rule ps g ∧ Admissions w (publish s g p c) cs
 
-private def applicationStage (g : Graph) (p q : Parts) : Option Graph := do
+def applicationStage (g : Graph) (p q : Parts) : Option Graph := do
   let (l,r) ← destEq? g p.conclusion
   let (x,y) ← destEq? g q.conclusion
   let (g',_) ← mkApp g l x
   let (out,_) ← mkApp g' r y
   return out
 
-private def abstractionStages (g : Graph) (n : Name) (ty : Id) (p : Parts) : List Graph :=
+def abstractionStages (g : Graph) (n : Name) (ty : Id) (p : Parts) : List Graph :=
   match destEq? g p.conclusion with
   | none => []
   | some (l,r) =>
@@ -315,7 +324,7 @@ theorem public_audited {s out : HOLNativeSession.Session w} {cs : List Instructi
       exact tail
     · contradiction
 
-private theorem program_projects {s out : HOLNativeSession.Session w} {cs : List Instruction}
+protected theorem program_projects {s out : HOLNativeSession.Session w} {cs : List Instruction}
     (issued : cs.foldlM HOLNativeSession.Session.issue s = some out) :
     runDAG w.grants s.store cs = some out.store := by
   induction cs generalizing s with
@@ -325,6 +334,7 @@ private theorem program_projects {s out : HOLNativeSession.Session w} {cs : List
     change (_ :: _).foldlM (step _) _ = _
     rw [List.foldlM_cons,(issued_observation ok).1]
     exact ih more
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness (program_projects)
 
 private theorem flat_program (linked : Linked keys fs cs) (s : HOLNativeSession.Session w) :
     fs.foldlM (fun t r => HOLNativeSession.Session.flat t keys r) s =
@@ -397,13 +407,14 @@ theorem source_domain {s : HOLNativeSession.Session w} {ms : Array Sequent} {pol
     obtain ⟨next,accepted,_⟩ := source_history extent roles prefixRows link source (audit_admits run).1
     exact Option.isSome_iff_exists.mpr ⟨next,accepted⟩
 
-private theorem fresh_session (w : World) (licensed : HOLNativeHosted.licensedGraph w.registry w.initial = true)
+protected theorem fresh_session (w : World) (licensed : HOLNativeHosted.licensedGraph w.registry w.initial = true)
     (admitted : (admitSyntax w.initial).isSome = true) (sealedRows : w.grants.all (isBoolean w.initial) = true) :
     ∃ s, HOLNativeSession.start w = some s ∧ s.store = ⟨w.initial,#[],#[]⟩ ∧ s.frames = [] := by
   have cold := (HOLNativePreservation.start_iff w.initial).trans admitted
   obtain ⟨cache,ok⟩ := Option.isSome_iff_exists.mp cold
   unfold HOLNativeSession.start
   simp [licensed,sealedRows,ok]
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness (fresh_session)
 
 /-- A proof-producing static link at the submitted initial syntax, the
 independent HOL source checker and a cold graph audit suffice at the public
@@ -444,20 +455,20 @@ theorem linked_triangle {v ms cert} {policy : AxiomPolicy} [DecidablePred policy
 
 namespace Controls
 
-private def x := Name.global "x"
+def x := Name.global "x"
 
-private def testWorld : World :=
+def testWorld : World :=
   { registry := ⟨#[2,0],#[3]⟩
     initial := {
       types := #[.var (.global "A"),.op 1 [],.op 0 [0,1],.op 0 [0,2]]
       terms := #[⟨.free x 1,1,0⟩] }
     grants := #[] }
 
-private def script : List Instruction :=
+def script : List Instruction :=
   [⟨.assume 0,[],("public",0)⟩,⟨.refl 0,[],("public",1)⟩,
    ⟨.trans,[1,1],("public",2)⟩,⟨.abs x 1,[2],("public",3)⟩]
 
-private def publicTrace : Option Bool := do
+def publicTrace : Option Bool := do
   let s ← HOLNativeSession.start testWorld
   let cold ← coldAudit testWorld s.store script
   let hot ← script.foldlM HOLNativeSession.Session.issue s
@@ -472,7 +483,7 @@ theorem shared_and_scoped_publication : publicTrace = some true := by decide +ke
 /-- Two independent refusals. The weak raw proof lookup succeeds in both
 examples. In the first, the receiver refuses the type of the newly allocated
 equality constant. In the second, an uncited row lies about its binder depth. -/
-private def boundaries : Option Bool := do
+def boundaries : Option Bool := do
   let s ← HOLNativeSession.start testWorld
   let forged := {testWorld with registry := {testWorld.registry with schemes := #[1]}}
   let corrupt : Graph := {testWorld.initial with terms := testWorld.initial.terms.push ⟨.bound 0 1,1,0⟩}

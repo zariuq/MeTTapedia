@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
 
 /-!
 # Constructor-built object comparisons for a weak closed functor
@@ -15,6 +17,8 @@ authored representatives and their actual quotient images; the source's
 independently presented equalizer is compared by its earned limit. No raw
 objects are identified, and no parser compatibility is an input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

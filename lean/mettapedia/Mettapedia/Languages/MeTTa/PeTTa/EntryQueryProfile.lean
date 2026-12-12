@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.EntryQueryTree
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+module
+
+public import Mettapedia.Machines.Cursor.EntryQueryTree
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
 
 /-!
 # Literal and query readings of nested comma and union atoms
@@ -17,6 +19,8 @@ Root union branches retain their root-query role; unions inside conjunction
 legs retain the leg role. These grammar controls do not impose one global
 entry view on distinct conjunction calls made by a root union.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

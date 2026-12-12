@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.Basic
-import Mathlib.Data.Countable.Basic
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Basic
+public import Mathlib.Data.Countable.Basic
 
 /-!
 # Codebook relativity of strict description-length selection
@@ -30,6 +32,8 @@ theorem below strengthens Corollary A.9 from a two-element example to every
 codebook containing two distinct lengths; the infinite and uncountable
 results are extensions proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

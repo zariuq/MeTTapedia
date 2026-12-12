@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteArithmetic
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteArithmetic
 
 /-!
 # Constructive list witnesses for the Vibe-ITP presentation
@@ -6,6 +8,9 @@ import Mettapedia.Languages.VibeITP.Presentation.CompleteArithmetic
 List length and indexing are derived for arbitrary lists of data patterns.
 Byte-list formation is derived from the bounds of the actual `UInt8` entries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
-import Mettapedia.GSLT.LanguageDef.PatternSpanExecution
-import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
-import Mettapedia.Computability.FramedWordSuffixRemoval
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+public import Mettapedia.GSLT.LanguageDef.PatternSpanExecution
+public import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+public import Mettapedia.Computability.FramedWordSuffixRemoval
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Executing authored first-order inference schemas
@@ -18,6 +23,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateSchemaInstantiation
+
+open scoped Mettapedia.Tools.IdentityHandoff
 open Mettapedia.OSLF.MeTTaIL Syntax Match
 open Mettapedia.OSLF.Binding.WireCodec Binary
 open InferenceChecker InferenceInstantiationBridge
@@ -292,16 +299,15 @@ noncomputable def stripDispatchOutputs (arity : Nat) (arguments : List Pattern) 
   · have execution := StackMachineComposition.Dispatch.outputs_success stripMachine accepted [.inr false]
       (some (1 : Alphabet)) (originalVector arguments) (strippedOutput arguments)
       (2 * (originalVector arguments).length + 3) (by rfl) (stripOutputs arguments)
-    apply WordEqualityMachine.within (by
+    apply WordEqualityMachine.within (bound := (2 * (originalVector arguments).length + 3 + 1)) (by
       simpa only [stripDispatcher, CertificateArgumentFraming.Execution.frameAtArity, admitted,
         ite_true, CertificateArgumentFraming.statusWire, stripAtArityResult, originalVector,
         TM2OutputsInTime] using execution)
     have size := vector_length_le arguments
-    simp only [originalVector] at size
     omega
   · have execution := StackMachineComposition.Dispatch.outputs_refused stripMachine accepted [.inr false]
       (some (0 : Alphabet)) [] (by rfl)
-    apply WordEqualityMachine.within (by
+    apply WordEqualityMachine.within (bound := (([] : List (Option Alphabet)).length + 2)) (by
       simpa only [stripDispatcher, CertificateArgumentFraming.Execution.frameAtArity, admitted,
         ite_false, CertificateArgumentFraming.statusWire, stripAtArityResult, TM2OutputsInTime] using execution)
     simp only [List.length_nil]
@@ -318,12 +324,7 @@ noncomputable def stripAtArityOutputs (arity : Nat) (arguments : List Pattern) :
     (CertificateArgumentFraming.statusWire
       (CertificateArgumentFraming.Execution.frameAtArity CertificateDataEncoding.patternCodec arity arguments))
     (stripAtArityResult arity arguments) (7 * (inputWire arguments).length + 8)
-    (2 * (inputWire arguments).length + 4) first (by
-      change TM2OutputsInTime stripDispatcher
-        ((CertificateArgumentFraming.statusWire
-          (CertificateArgumentFraming.Execution.frameAtArity CertificateDataEncoding.patternCodec arity arguments)).map id)
-        (some (stripAtArityResult arity arguments)) _
-      simpa only [List.map_id_fun, id_eq] using second)
+    (2 * (inputWire arguments).length + 4) first (identity_handoff% (second))
   apply WordEqualityMachine.within execution
   have size : (CertificateArgumentFraming.statusWire
       (CertificateArgumentFraming.Execution.frameAtArity CertificateDataEncoding.patternCodec arity arguments)).length ≤
@@ -425,7 +426,7 @@ noncomputable def copyDispatchOutputs {arity : Nat}
       ((1 : Alphabet) :: WordTemplateMachine.Indexed.instantiateWire template (bodyVector arguments))
       (4 * ((.inl (1 : Alphabet) :: template).length + 1) * ((bodyVector arguments).length + 1))
       (by rfl) (by simpa only [copier, WordTemplateMachine.Indexed.instantiateWire_literal] using copied)
-    apply WordEqualityMachine.within (by
+    apply WordEqualityMachine.within (bound := (4 * ((.inl (1 : Alphabet) :: template).length + 1) * ((bodyVector arguments).length + 1) + 1)) (by
       simpa only [copyDispatcher, normalizedResult, result, admitted, ite_true,
         CertificateArgumentFraming.Execution.resultWire, TM2OutputsInTime] using execution)
     have original := vector_length_le arguments
@@ -434,7 +435,7 @@ noncomputable def copyDispatchOutputs {arity : Nat}
     nlinarith
   · have execution := StackMachineComposition.Dispatch.outputs_refused (copier template) accepted [(0 : Alphabet)]
       (some (0 : Alphabet)) [] (by rfl)
-    apply WordEqualityMachine.within (by
+    apply WordEqualityMachine.within (bound := (([] : List (Option Alphabet)).length + 2)) (by
       simpa only [copyDispatcher, normalizedResult, result, admitted, ite_false,
         CertificateArgumentFraming.Execution.resultWire, TM2OutputsInTime] using execution)
     simp only [List.length_nil]
@@ -464,9 +465,7 @@ noncomputable def outputs {arity : Nat} (template : WordTemplateMachine.Indexed.
     (Equiv.refl _) (inputWire arguments) (normalizedResult arity arguments)
     (CertificateArgumentFraming.Execution.resultWire (result template arguments))
     (20 * ((inputWire arguments).length + 1))
-    (4 * (template.length + 2) * ((inputWire arguments).length + 1) + 1) first (by
-      change TM2OutputsInTime (copyDispatcher template) ((normalizedResult arity arguments).map id) _ _
-      simpa only [List.map_id_fun, id_eq] using second)
+    (4 * (template.length + 2) * ((inputWire arguments).length + 1) + 1) first (identity_handoff% (second))
   apply WordEqualityMachine.within execution
   have size := normalizedResult_length_le arity arguments
   nlinarith
@@ -743,11 +742,7 @@ noncomputable def localOutputs {arity : Nat}
         (CertificateSchemaInstantiation.machine template) (accepts true) [(0 : Alphabet)])
       (Equiv.refl Alphabet) input ((1 : Alphabet) :: arguments)
       (localResult template true ruleInstance) (4 * input.length + 3)
-      (30 * (template.length + 2) * (arguments.length + 1) + 1) extracted (by
-        change TM2OutputsInTime (StackMachineComposition.Dispatch.machine
-          (CertificateSchemaInstantiation.machine template) (accepts true) [(0 : Alphabet)])
-          (((1 : Alphabet) :: arguments).map id) _ _
-        simpa only [List.map_id_fun, id_eq, localResult, Bool.true_eq, ite_true] using second)
+      (30 * (template.length + 2) * (arguments.length + 1) + 1) extracted (identity_handoff% (second))
     apply WordEqualityMachine.within joined
     simp only [List.length_cons]
     nlinarith
@@ -760,11 +755,7 @@ noncomputable def localOutputs {arity : Nat}
         (CertificateSchemaInstantiation.machine template) (accepts false) [(0 : Alphabet)])
       (Equiv.refl Alphabet) input ((1 : Alphabet) :: arguments)
       (localResult template false ruleInstance) (4 * input.length + 3)
-      (arguments.length + 2) extracted (by
-        change TM2OutputsInTime (StackMachineComposition.Dispatch.machine
-          (CertificateSchemaInstantiation.machine template) (accepts false) [(0 : Alphabet)])
-          (((1 : Alphabet) :: arguments).map id) _ _
-        simpa only [List.map_id_fun, id_eq, localResult, Bool.false_eq_true, ite_false] using second)
+      (arguments.length + 2) extracted (identity_handoff% (second))
     apply WordEqualityMachine.within joined
     simp only [List.length_cons]
     nlinarith
@@ -892,10 +883,7 @@ noncomputable def outputs (ruleInstance : RuleInstance) :
     (CertificateRuleAdmission.output definition ruleInstance) (output definition ruleInstance)
     (12 * (encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 15)
     ((55 * planBudget definition + 6) *
-      ((encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 1)) first (by
-      change TM2OutputsInTime (dispatcher definition)
-        ((CertificateRuleAdmission.output definition ruleInstance).map id) _ _
-      simpa only [List.map_id_fun, id_eq, CertificateRuleAdmission.output, output] using second)
+      ((encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 1)) first (identity_handoff% (second))
   apply WordEqualityMachine.within joined
   simp only [CertificateRuleAdmission.output, List.length_cons, List.length_map]
   nlinarith

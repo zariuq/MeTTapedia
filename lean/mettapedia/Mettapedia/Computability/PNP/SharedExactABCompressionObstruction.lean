@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionDecisionList
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionDecisionList
 
 /-!
 # P vs NP crux: shared-basis raw exact `(a, b)` compression obstructions

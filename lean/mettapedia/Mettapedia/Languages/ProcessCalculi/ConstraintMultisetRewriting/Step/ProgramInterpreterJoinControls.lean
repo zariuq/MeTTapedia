@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoinCalls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoinCalls
 
 /-!
 # Controls for the two-way interpreter join
@@ -13,6 +15,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Prog
 * **Ground calls are answered exactly** (`ground_interpreted`): with `(= (f $x) (g $x))`, the call
   `(f a)` is answered `(g a)` itself; a renaming fixes ground answers, so the join is exact there.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

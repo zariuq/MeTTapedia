@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
 
 /-! A source description is recovered from its actual grammar elaboration
 and its declared lexical payload. The payload codec's round-trip theorem
 connects decoding to that reply without treating quotation as authority. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

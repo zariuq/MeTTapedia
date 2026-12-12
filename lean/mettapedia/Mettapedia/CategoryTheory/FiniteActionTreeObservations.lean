@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeCoiteration
-import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeCoiteration
+public import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
 
 /-!
 # Complete one-step observations determine a finite action tree
@@ -9,6 +11,8 @@ subtree classes at each action. Equal observations generate an independently
 admitted coloured relation on raw trees. This proves extensionality and
 exhibits the precise absence of branch-order or occurrence recovery.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

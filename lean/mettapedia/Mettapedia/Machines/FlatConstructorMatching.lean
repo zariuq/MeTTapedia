@@ -1,4 +1,6 @@
-import Mettapedia.Machines.FreshFrameNoninterference
+module
+
+public import Mettapedia.Machines.FreshFrameNoninterference
 
 /-!
 # Constructor selection followed by field constraints
@@ -13,6 +15,8 @@ Native representation checks, logical-list equivalence, slot trails, comparator
 semantics and C conformance remain separate obligations. This model describes
 the admitted ordinary constructor fragment, not every native grounded value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

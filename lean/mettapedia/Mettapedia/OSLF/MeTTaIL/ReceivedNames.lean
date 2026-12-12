@@ -1,7 +1,9 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-!
 # Received names: the whole-name law and name resolution
@@ -34,6 +36,8 @@ Main results:
 * `realize_contextual_one`: realizing a one-entry environment commutes with
   elimination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

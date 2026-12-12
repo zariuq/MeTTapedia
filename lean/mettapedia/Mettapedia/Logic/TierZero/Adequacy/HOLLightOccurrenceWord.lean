@@ -1,9 +1,13 @@
+module
+
 /-! # Word equality at the occurrence-checker machine boundary
 
 An executable may supply its own decidable comparison for occurrence keys.
 A false positive or a false negative violates this interface. The full HOLR
 driver supplies the `eqw` image and checks its SysV ABI and image identity.
 -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.Scoped.HOLLightOccurrenceReplay
 
 structure WordGuard where

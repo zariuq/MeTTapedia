@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
 
 /-!
 # Proof-relevant open carriers over authored GSLTs
@@ -13,6 +15,9 @@ elaboration or the algebra carried by a decoration.  Those are construction-
 specific.  It isolates only the split-epimorphism and support-erasure laws
 needed before an exact section can be constructed on a richer carrier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

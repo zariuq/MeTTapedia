@@ -12,10 +12,14 @@ LLM primer on nodeProb structure:
   After simp only [nodeProb], goal becomes cpt.cpt v (parentAssignOfConfig ...) (x v).
   Use `have` + `rw` pattern rather than `congr` to rewrite parent assignments.
 -/
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped Classical ENNReal

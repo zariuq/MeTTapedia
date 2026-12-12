@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanReplay
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanReplay
 
 /-!
 # The public compiler allowance admits every derivable result
@@ -8,6 +10,8 @@ actual source-derived default with the same plan, allocation and aliases.
 This excludes false refusal caused solely by that default. Unsupported source
 regions remain distinct from both recursion cutoff and source failure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCopies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCopies
 
 /-!
 # Parts of well-located blocks
@@ -19,6 +21,9 @@ Well-locatedness carries over to the blocks a reading takes apart:
 - L. Gregory Meredith and Matthias Radestock, "Namespace Logic: A Logic for a Reflective
   Higher-Order Calculus", *ENTCS* 141(5):49–67 (2005) (spatial block decomposition).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

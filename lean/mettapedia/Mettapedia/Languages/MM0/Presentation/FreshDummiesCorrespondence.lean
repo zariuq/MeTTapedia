@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.FreshnessCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.FreshnessCorrespondence
 
 /-!
 # Correspondence of authored MM0 dummy admission
@@ -7,6 +9,9 @@ The computation checks exact arity, bound-variable sorts and freshness against
 the original arguments and all earlier dummy images. It computes its answer;
 the caller supplies no freshness derivation or traversal trace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

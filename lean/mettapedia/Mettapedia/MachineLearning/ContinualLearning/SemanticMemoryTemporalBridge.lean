@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.TemporalWeightEnsemble
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.TemporalWeightEnsemble
 
 /-!
 # Stochastic semantic memory and temporal-ensemble bridge
@@ -20,6 +22,8 @@ branch variance even though its mean is exactly reproduced by deterministic
 EMA.  Mean-trajectory equality is therefore not a mechanism-equivalence
 certificate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

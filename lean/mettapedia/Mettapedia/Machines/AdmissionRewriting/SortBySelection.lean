@@ -1,4 +1,7 @@
-import Mettapedia.Machines.AdmissionRewriting.MinMaxSelection
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.MinMaxSelection
+import all Mathlib.Data.List.Sort
 
 /-!
 # Sorting with CeTTa's `min` and `max`, and the term orders the rule leaves open
@@ -76,6 +79,9 @@ each of these conditions (`swi_satisfies`). Any other tie-break breaks ISO on a 
 the Prolog heap's number constants is `swiLE`, and compares SWI's order of floats with IEEE
 754's `totalOrder`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

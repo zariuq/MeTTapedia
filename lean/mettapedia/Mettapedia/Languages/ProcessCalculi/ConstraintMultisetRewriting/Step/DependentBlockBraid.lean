@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockTriple
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockTriple
 
 /-!
 # Coherence of three dependent helper blocks
@@ -8,6 +10,8 @@ The two three-exchange routes therefore agree as actual contextual
 substitutions. A block may contain arbitrary internal dependencies; the three
 blocks themselves are declared over their common base.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

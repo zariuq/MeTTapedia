@@ -1,0 +1,7 @@
+(operation NatRec (forall ((P (-> nat Type))) (-> (P z) (forall ((n nat)) (-> (P n) (P (s n)))) (forall ((n nat)) (P n)))))
+(compute rec0 (NatRec ?P ?start ?step z) ?start)
+(compute recS (NatRec ?P ?start ?step (s ?n)) (?step ?n (NatRec ?P ?start ?step ?n)))
+(signature Id (forall ((A0 Type)) (-> A0 A0 Type)))
+(signature refl (forall ((A0 Type) (x A0)) (Id A0 x x)))
+(operation J (forall ((A0 Type) (x A0) (P (forall ((y A0)) (-> (Id A0 x y) Type)))) (-> (P x (refl A0 x)) (forall ((y A0) (p (Id A0 x y))) (P y p)))))
+(compute j-refl (J ?A ?x ?P ?base ?x (refl ?A ?x)) ?base)

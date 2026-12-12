@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeInputClassificationLanguageDef
-import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeInputClassificationLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
 
 /-!
 # Exact agreement for official include-input classification
@@ -9,6 +11,8 @@ top-level inputs to contextual execution of the declared classification
 language.  Every accepted formula family produces its original official input
 with source provenance; every include input preserves its directive and span.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
-open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
+open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution hiding a
 open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeInputClassificationLanguageDef
 
 namespace Carrier
@@ -41,7 +45,7 @@ inductive ClassifiedInput where
   | include (directive span : Pattern)
   deriving DecidableEq, Repr
 
-private def resolved (sourceId sourceDigest : String) (inputIndex : Nat)
+protected def resolved (sourceId sourceDigest : String) (inputIndex : Nat)
     (path : List IncludeEdge) (name : String) (input : Pattern) :
     ClassifiedInput :=
   .formula {
@@ -53,6 +57,7 @@ private def resolved (sourceId sourceDigest : String) (inputIndex : Nat)
       sourceInputIndex := inputIndex
       includePath := path }
   }
+open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeInputClassificationAgreement (resolved)
 
 @[simp] private theorem encodeResolvedFormula_exact
     (sourceId sourceDigest : String) (inputIndex : Nat)
@@ -131,8 +136,9 @@ def encodeRequest (sourceId sourceDigest : String) (inputIndex : Nat)
   classify (Carrier.encodeString sourceId) (Carrier.encodeString sourceDigest)
     (Carrier.encodeIndex inputIndex) (Carrier.encodeIncludeEdges path) input
 
-private abbrev base : BasePremiseEvaluator :=
+protected abbrev base : BasePremiseEvaluator :=
   engineBasePremises RelationEnv.empty
+open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeInputClassificationAgreement (base)
 
 /-- Exact singleton results are stable above a finite contextual depth. -/
 def EventuallyExact (source result : Pattern) : Prop :=

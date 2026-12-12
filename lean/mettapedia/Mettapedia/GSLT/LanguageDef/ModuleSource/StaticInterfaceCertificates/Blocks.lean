@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.FreshJoinCertificate
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceProjection
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryStages
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.FreshJoinCertificate
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceProjection
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryStages
+public meta import Lean
 
 /-! # Projecting a signature before its final rewrite block
 
@@ -13,6 +16,8 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Blocks
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open FreshJoinCertificate (withRewrites freshRewrites)
 
+@[expose] public section
+@[expose] section
 def blockList (row : Theory) := match row.body with | .extend _ bs => bs | _ => []
 def finalRules (row : Theory) : List RewriteRule :=
   match (blockList row).getLast? with | some (.rewrites rs) => rs | _ => []
@@ -23,9 +28,12 @@ def empty : Value := {entries := []}
 def typeRows (row : Theory) := match (blockList row)[0]? with | some (.types ds) => ds | _ => []
 def constructors (row : Theory) := match (blockList row)[1]? with | some (.terms ts _) => ts | _ => []
 
+end
+
 /-- Quote a proposed list of declaration labels. Consumers separately
 check equality with the source projection in the kernel. -/
 scoped syntax (name := labelsView) "module_labels% " term:max : term
+public meta section
 open Lean Elab Term in
 @[term_elab labelsView] unsafe def elabLabels : TermElab := fun stx _ => do
   let `(module_labels% $source:term) := stx | throwUnsupportedSyntax
@@ -35,6 +43,8 @@ open Lean Elab Term in
   let value ← Meta.evalExpr (List String) t (← instantiateMVars expression)
   return toExpr value
 
+end
+@[expose] section
 theorem first_blocks {n : Nat} {start : Value} {ds : List TypeDecl} {ts : List GrammarRule}
     (types : FreshJoinCertificate.typesFresh n start ds = true)
     (terms : FreshJoinCertificate.termsFresh n (FreshJoinCertificate.withTypes n start ds) ts = true) :
@@ -123,4 +133,6 @@ theorem scope_ok {m : Module} {lib : List (String × Module)} {fuel : Nat}
     theoriesOf lib fuel m = .ok ((theoriesOf lib fuel m).toOption.getD []) := by
   cases a : theoriesOf lib fuel m <;> simp [a,Except.toOption] at h ⊢
 
+end
+end
 end Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Blocks

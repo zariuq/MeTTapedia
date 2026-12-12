@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+module
+
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
 
 /-!
 # Code trees: the match-decision filter, compiled
@@ -35,6 +37,8 @@ pattern variables and the shaped `absent` observation are the contract's `eqRefu
 and `Shaped` layers and are not re-derived here. Nothing here claims conformance of a C
 implementation; that is differential testing against `candidates`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -562,24 +566,24 @@ theorem mem_traverse_insert_iff {ps : List Path} {t : Tree V} (h : Shaped ps t)
 
 section Canary
 
-private def cA : Candidate Nat := ⟨0, fun p => if p = [0] then some 1 else none⟩
-private def cB : Candidate Nat := ⟨1, fun p => if p = [0] then some 2 else none⟩
-private def cC : Candidate Nat := ⟨2, fun _ => none⟩
-private def cD : Candidate Nat :=
+def cA : Candidate Nat := ⟨0, fun p => if p = [0] then some 1 else none⟩
+def cB : Candidate Nat := ⟨1, fun p => if p = [0] then some 2 else none⟩
+def cC : Candidate Nat := ⟨2, fun _ => none⟩
+def cD : Candidate Nat :=
   ⟨3, fun p => if p = [0] then some 1 else if p = [1] then some 7 else none⟩
 
-private def src : List (Candidate Nat) := [cA, cB, cC, cD]
-private def ps : List Path := [[0], [1]]
+def src : List (Candidate Nat) := [cA, cB, cC, cD]
+def ps : List Path := [[0], [1]]
 
 /-- Query with tag 1 at `[0]` and tag 7 at `[1]`. -/
-private def oFull : Skeleton Nat :=
+def oFull : Skeleton Nat :=
   fun p => if p = [0] then some 1 else if p = [1] then some 7 else none
 /-- Query that knows `[0]` only. -/
-private def oHead : Skeleton Nat := fun p => if p = [0] then some 1 else none
+def oHead : Skeleton Nat := fun p => if p = [0] then some 1 else none
 /-- Query that knows nothing. -/
-private def oNone : Skeleton Nat := fun _ => none
+def oNone : Skeleton Nat := fun _ => none
 /-- Query with tag 2 at `[0]`. -/
-private def oOther : Skeleton Nat := fun p => if p = [0] then some 2 else none
+def oOther : Skeleton Nat := fun p => if p = [0] then some 2 else none
 
 private theorem src_distinct : DistinctIds src := by
   unfold DistinctIds

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireReader
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphPublic
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireReader
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphPublic
 
 /-! # Evaluation at a live occurrence of a GSLT object wire
 
@@ -7,6 +9,9 @@ First decode the whole current occurrence and compute the declared
 redex. The resulting rule witnesses each propose an edit to the
 encoded operand list. Physical publication retains the addressed root.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
 
 /-!
 # The frame-free half of the native diamond
@@ -41,6 +43,8 @@ identity, not with the row the other firing publishes there.
 * **A port collision blocks both orders** (`NativeDiamondControls.collision_blocks`): two commits
   that make the same port clash, and neither is enabled after the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

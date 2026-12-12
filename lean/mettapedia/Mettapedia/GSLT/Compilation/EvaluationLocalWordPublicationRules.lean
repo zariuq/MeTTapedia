@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordProtocol
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordProtocol
 
 /-! # Static dependencies of the local evaluator's publication rules
 
@@ -6,6 +8,9 @@ A guard can release a saved continuation. Its two alternatives may only run
 more instructions or request a contraction. Value and pending publications
 require a matching return or exhausted contraction row at a read port.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Publication
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

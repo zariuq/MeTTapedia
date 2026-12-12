@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Main
-import Mettapedia.OSLF.DeliverableAudit
+module
+
+public import Mettapedia.OSLF.Main
+public import Mettapedia.OSLF.DeliverableAudit
 
 /-!
 # Declaration anchors for ledger evidence
@@ -26,6 +28,8 @@ resolving.
 These checks establish that the listed names resolve, not that each ledger
 string is represented or that the declaration's type proves its cited obligation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.LedgerEvidenceAudit
 

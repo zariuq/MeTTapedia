@@ -1,8 +1,10 @@
-import Mettapedia.Machines.ErrorBoundaryContracts.ResultObservation
-import Mettapedia.Machines.ErrorBoundaryContracts.Presentation
-import Mettapedia.Machines.ErrorBoundaryContracts.Supervision
-import Mettapedia.Machines.ErrorBoundaryContracts.AttemptIdentity
-import Mettapedia.Machines.ErrorBoundaryContracts.DispatchPermit
+module
+
+public import Mettapedia.Machines.ErrorBoundaryContracts.ResultObservation
+public import Mettapedia.Machines.ErrorBoundaryContracts.Presentation
+public import Mettapedia.Machines.ErrorBoundaryContracts.Supervision
+public import Mettapedia.Machines.ErrorBoundaryContracts.AttemptIdentity
+public import Mettapedia.Machines.ErrorBoundaryContracts.DispatchPermit
 
 /-!
 # Error boundaries: observation, presentation, and supervised tasks
@@ -20,3 +22,5 @@ The pure models do not establish native CeTTa correspondence, physical ledger
 durability, exactly-once IO, or unconditional liveness of external services.
 Each module contains controls that expose its admission boundary.
 -/
+
+@[expose] public section

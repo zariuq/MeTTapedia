@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformation
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformation
 
 /-!
 # Horizontal coherence of dependent theory transformations
@@ -8,6 +10,9 @@ witnesses along element arrows. Whiskering and interchange agree with
 the successive displayed actions. Native comprehension presents the same
 action on total presheaves, with its canonical composition comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexAuthoredComparison
-import Mettapedia.GSLT.LanguageDef.RegexTheoryValidation
-import Mettapedia.Computability.RegularLanguages.AlphabetMap
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexAuthoredComparison
+public import Mettapedia.GSLT.LanguageDef.RegexTheoryValidation
+public import Mettapedia.Computability.RegularLanguages.AlphabetMap
 
 /-!
 # Unicode-scalar interpretation of authored regex requests
@@ -11,6 +13,9 @@ semantic comparison are qualified to this input image. The underlying raw
 String alphabet also permits letters containing several scalars; it is not
 identified with the Char alphabet or with UTF-8 bytes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

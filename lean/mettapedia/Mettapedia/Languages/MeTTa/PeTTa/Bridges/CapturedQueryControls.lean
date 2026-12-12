@@ -1,8 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceQueryRegion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceQueryRegion
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceQueryRegion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
 
 /-! Captured operands, genuine refusal, caller-page work and served operand
 effects are checked independently of a particular root query spelling. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

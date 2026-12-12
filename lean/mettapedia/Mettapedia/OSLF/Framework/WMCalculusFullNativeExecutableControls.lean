@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.Framework.WMCalculusFullNativeExecutable
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusFullNativeExecutable
+public meta import Mettapedia.OSLF.Framework.WMCalculusFullNativeExecutable
 
 /-! # Full WM execution with output-producing relation premises -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

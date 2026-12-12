@@ -1,6 +1,10 @@
-import Mettapedia.Languages.VibeITP.CheckingMachine
-import Mettapedia.Languages.VibeITP.CheckingMachineV2
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategory
+module
+
+public import Mettapedia.Languages.VibeITP.CheckingMachine
+public import Mettapedia.Languages.VibeITP.CheckingMachineV2
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategory
+
+@[expose] public section
 
 /-!
 # Hosted VibeITP judgments as actual persistent inference executions
@@ -26,11 +30,11 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open Presentation Spec
 
-private def emptyContext (definition : ValidatedCalculusLanguageDef) :
+def emptyContext (definition : ValidatedCalculusLanguageDef) :
     PersistentInference.PersistentContext definition :=
   ⟨[],by intro pattern member; cases member⟩
 
-private abbrev ClosedExecution (definition : ValidatedCalculusLanguageDef) (goal : Pattern) :=
+abbrev ClosedExecution (definition : ValidatedCalculusLanguageDef) (goal : Pattern) :=
   PersistentInference.Execution (definition := definition)
     (emptyContext definition).state (emptyContext definition).board [goal]
 
@@ -67,3 +71,5 @@ theorem simultaneous_derives_iff_execution {theory : Theory} {allocated : Nat}
 #print axioms static_derives_iff_execution
 #print axioms simultaneous_derives_iff_execution
 end Mettapedia.Languages.VibeITP.CheckingInteraction
+
+end

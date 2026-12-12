@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveTaskOrder
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveTaskOrder
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
 
 /-!
 # Constructed work accounts for retained HE evaluation
@@ -9,6 +11,9 @@ their own advances and the work of their retained requests. The account is
 derived from the executable expansion and the independent evaluator meanings;
 it is not a termination premise supplied by a client.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

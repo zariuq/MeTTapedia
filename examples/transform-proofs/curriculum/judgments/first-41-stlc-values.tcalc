@@ -1,0 +1,2 @@
+; What must a closed value of function type look like?
+(show function-value (canonical Arrow abs-value) (cases value))

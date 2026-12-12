@@ -1,12 +1,15 @@
-import Mettapedia.GSLT.Core.InferenceRecordingPrefix
-import Mettapedia.Machines.TraceObservationBoundary
-import Mettapedia.Machines.VariableInventory
-import Mettapedia.Machines.RevisionedOccurrenceStore
-import Mettapedia.GSLT.Core.OpenTotalityObservation
-import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
-import Mettapedia.Machines.OccurrenceMachine
-import Mettapedia.Machines.ResumableRegion
-import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.Core.InferenceRecordingPrefix
+public import Mettapedia.Machines.TraceObservationBoundary
+public import Mettapedia.Machines.VariableInventory
+public import Mettapedia.Machines.RevisionedOccurrenceStore
+public import Mettapedia.GSLT.Core.OpenTotalityObservation
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+public import Mettapedia.Machines.OccurrenceMachine
+public import Mettapedia.Machines.ResumableRegion
+public import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
 
 /-!
 # Owned execution history readouts
@@ -18,6 +21,8 @@ The readout does not supply replay authority or observe a foreign callback's
 interior. Payload transport and recording completeness are separate obligations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ExecutionHistoryReadout
@@ -27,7 +32,9 @@ open Mettapedia.GSLT.Core.InferenceControl.Recording
 inductive Kind where
   | call | returned | alternative | redo | fault | suspend | resume | cancel
   | answer | external | complete | use
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.ExecutionHistoryReadout.Kind
 
 structure Event (Payload : Type*) where
   ordinal : Nat
@@ -513,7 +520,7 @@ theorem advance_incomplete_cursor [DecidableEq StreamId] [DecidableEq Entry] (pr
 
 namespace Controls
 
-private def duplicatePublication : RevisionedStoreView Nat Nat Nat := ⟨7, 3, [42, 42]⟩
+def duplicatePublication : RevisionedStoreView Nat Nat Nat := ⟨7, 3, [42, 42]⟩
 
 theorem duplicate_values_have_separate_delivery_positions :
     (advance 9 (initial duplicatePublication.readToken) duplicatePublication).2 =
@@ -722,7 +729,9 @@ inductive Decision (Reason : Type*) where
   | admitted
   | pending
   | rejected (reason : Reason)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.ExecutionHistoryReadout.Candidate.Decision
 
 /-- Candidate keys identify occurrences, not equal printed payloads. The
 linear inventory oracle is read newest-first for this observation. -/
@@ -874,7 +883,9 @@ inductive Explanation (Reason : Type*) where
   | incompleteRecording
   | noRecordedDecision
   | recorded (decision : Decision Reason)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.ExecutionHistoryReadout.Candidate.Explanation
 
 /-- The revision includes every context component observed by this inquiry.
 The interval branch is `coveredLatest`: omission stays incomplete, and a
@@ -1128,7 +1139,7 @@ theorem closed_absence_denotation {Node Answer Memory : Type*}
 
 namespace Controls
 
-private def decisions : List (Nat × Decision Nat) :=
+def decisions : List (Nat × Decision Nat) :=
   [(1, .rejected 7), (2, .pending), (3, .admitted)]
 
 theorem distinct_candidate_statuses :
@@ -1154,11 +1165,11 @@ theorem incomplete_inventory_refused :
     completeRejections? 4 4 [1, 2] ((Prefix.initial 3).append decisions) = none ∧
     completeRejections? 4 4 [1, 5] ((Prefix.initial 3).append decisions) = none := by decide
 
-private def finiteInquiry : BranchingSystem Nat Nat where
+def finiteInquiry : BranchingSystem Nat Nat where
   emit _ := none
   successors node := if node = 0 then [1, 2] else []
 
-private def fullRejections : Prefix (Nat × Decision Nat) :=
+def fullRejections : Prefix (Nat × Decision Nat) :=
   (Prefix.initial 2).append [(1, .rejected 7), (2, .rejected 8)]
 
 theorem actual_closed_search_accepted :
@@ -1188,7 +1199,7 @@ theorem collapsed_identity_changes_latest :
     latest ([(1, Decision.rejected 7), (2, .pending)].map
       (fun entry : Nat × Decision Nat => (0, entry.2))) 0 = some .pending := by decide
 
-private def answeringInquiry : BranchingSystem Nat Nat where
+def answeringInquiry : BranchingSystem Nat Nat where
   emit node := if node = 2 then some 99 else none
   successors node := if node = 0 then [1, 2] else []
 
@@ -1198,13 +1209,13 @@ theorem actual_answer_blocks_absence :
     (closedAbsence? answeringInquiry (Controller.fixed Scheduler.breadthFirst)
       [0] 3 4 4 [1, 2] fullRejections).isNone = true := by decide
 
-private def acceptedThenPending : List (Nat × Decision Nat) :=
+def acceptedThenPending : List (Nat × Decision Nat) :=
   [(0, .admitted), (0, .pending)]
 
-private def acceptedThenRejected : List (Nat × Decision Nat) :=
+def acceptedThenRejected : List (Nat × Decision Nat) :=
   [(1, .admitted), (1, .rejected 9)]
 
-private def orderedVerdicts : List (Nat × Decision Nat) :=
+def orderedVerdicts : List (Nat × Decision Nat) :=
   [(0, .admitted), (1, .rejected 4), (0, .pending)]
 
 /-- A complete interval retains every verdict in order. The later pending

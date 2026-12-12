@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualCoherentSmallMaps
-import Mettapedia.TypeTheory.HostChoiceContextualSmallMaps
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
+module
+
+public import Mettapedia.TypeTheory.ContextualCoherentSmallMaps
+public import Mettapedia.TypeTheory.HostChoiceContextualSmallMaps
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
 
 /-!
 # External-choice representation of proof-small contextual maps
@@ -15,6 +17,9 @@ No inverse is inferred constructively from surjectivity. These factories are
 an optional external comparison: they neither install internal choice nor
 change the original small universe or the ambient successor category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

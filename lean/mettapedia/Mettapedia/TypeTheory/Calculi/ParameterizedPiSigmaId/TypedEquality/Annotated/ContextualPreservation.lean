@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RootPreservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RootPreservation
 
 /-!
 # Every step of a typed annotated term is an equality at its type
@@ -31,6 +33,8 @@ has no content, and a redex whose argument is not typed at the abstraction's dom
 typed at all in a package with injective type formers, although it takes a step
 (`CTyped.beta_argument`: a typed β-redex has its argument typed at the annotated domain).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAdmittedRunningTick
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceStepNormalized
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAdmittedRunningTick
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceStepNormalized
 
 /-! Actual loaded MeTTa ticks at ordinary source states keep searching or
 enter a control point for the independent source successor. Together with
 administrative ticks this covers both execution phases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

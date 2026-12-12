@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Renaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Renaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
 
 /-!
 # Reflecting conversion reductions through variable maps
@@ -9,6 +11,8 @@ steps. Conversion also uses those steps. Here the same syntax inversion
 covers the complete conversion reduction, while reusing the existing shape
 inversion lemmas and the explicit root-renaming reflection contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

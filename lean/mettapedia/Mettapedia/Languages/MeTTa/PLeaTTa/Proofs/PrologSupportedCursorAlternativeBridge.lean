@@ -9,7 +9,12 @@ Main exports: CursorCallContext, SupportedCursorAlternativeSpine,
   SupportedCursorAlternativeReady,
   SupportedCallEntryPrefilterRelates.callPull_supported_ready_correspondence
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCursorAlternativeBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCursorAlternativeBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologSupportedCursorAlternativeBridge
 

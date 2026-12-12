@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
 /-!
 # Pure rho boundary on the shared pattern carrier
@@ -15,6 +17,8 @@ The theorems below show that those equations cannot cross the pure boundary:
 syntax derived from the rho presentation, semantic COMM substitution, and
 low-level COMM/PAR/EQUIV reduction all remain in the `hashSet`-free fragment.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
 

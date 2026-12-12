@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Nodup
-import Mathlib.Order.Basic
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Order.Basic
 
 /-!
 # Rearrangements: interchange cells that keep their events
@@ -25,6 +27,8 @@ swap happens, at which state, and so where each event of the first run goes in t
 * `Rearrangement.mapAlong`: a map of states that keeps the step carries a cell to a cell with the
   same event map, at every state where each of its swaps stays admissible (`Survives`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

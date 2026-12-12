@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzCompletenessBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzCompletenessBridge
+
+@[expose] public section
 
 /-!
 On 2026-10-20 the `awodey_butz_completeness*` theorems used here were renamed
@@ -847,3 +851,5 @@ theorem closedCertifiedCandidate_exists_semantics_of_primeSeparatingExtension_pa
     (Base := Base) (Const := Const) hFU hSem
 
 end Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzCompletenessBridgeRegression
+
+end

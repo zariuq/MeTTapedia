@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.ResourceReads
-import Mettapedia.Algebra.ParallelCrossover
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+module
+
+public import Mettapedia.GSLT.Causality.ResourceReads
+public import Mettapedia.Algebra.ParallelCrossover
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 
 /-!
 # Constructing parallel waves from a finite resource catalogue
@@ -15,6 +17,8 @@ the existing resource semantics and reaches the same bag. Maximality does
 not assert maximum cardinality, fairness, or exhaustive exploration of
 conflicting alternatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

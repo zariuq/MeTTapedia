@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentUnitReactionCompetition
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentUnitReactionCompetition
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeControls
 
 /-!
 # Genuine typed unit competition and exact original-ask exclusion
@@ -11,6 +13,8 @@ process reactum; the administrative result is the selected pure child.
 Origin data, zero-support conditional recovery and empty administrative
 origin boundaries are checked independently of get-result uniqueness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

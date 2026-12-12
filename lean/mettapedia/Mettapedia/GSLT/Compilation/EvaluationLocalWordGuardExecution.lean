@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordCallReturn
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordCallReturn
 
 /-! # Physical head tests and selection of a saved continuation
 
@@ -6,6 +8,9 @@ An application compares its actual head with the requested constructor.
 A free or bound variable misses. The second raw firing interprets the
 declared polarity and releases exactly the chosen continuation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Guards
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

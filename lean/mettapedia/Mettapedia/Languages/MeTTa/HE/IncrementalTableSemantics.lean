@@ -1,8 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.SnapshotPreservation
-import Mettapedia.Languages.MeTTa.HE.BindingCacheSoundness
-import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
-import Mettapedia.Machines.ReadCertifiedQueryReuse
-import Mettapedia.Machines.SourceSnapshot
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SnapshotPreservation
+public import Mettapedia.Languages.MeTTa.HE.BindingCacheSoundness
+public import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
+public import Mettapedia.Machines.SourceSnapshot
+import Mathlib.Data.List.Nodup
 
 /-!
 # Incremental Table Semantics
@@ -20,6 +23,9 @@ answers incrementally while consumers read partial results.
 - `tableEntry_addAtom_invalidates` — revision invalidation
 - `tableEntry_variant_rhs_agree` — legacy variant queries share RHS atoms
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -275,11 +281,11 @@ namespace TableReadControls
 
 open Mettapedia.Machines.SourceSnapshot
 
-private def query : Atom := .expression [.symbol "f"]
-private def rule : Atom := .expression [.symbol "=", query, .symbol "answer"]
-private def changed : Space := Space.ofList [rule]
-private def operation : Atom × Nat := (query, 8)
-private def provider : Provider Atom (Atom × Nat) (List (Atom × Bindings)) :=
+def query : Atom := .expression [.symbol "f"]
+def rule : Atom := .expression [.symbol "=", query, .symbol "answer"]
+def changed : Space := Space.ofList [rule]
+def operation : Atom × Nat := (query, 8)
+def provider : Provider Atom (Atom × Nat) (List (Atom × Bindings)) :=
   pureProvider (fun query atoms => queryEquations ⟨atoms⟩ query.1 query.2)
 
 /-- A failed captured query remains empty across a write. Reopening reads

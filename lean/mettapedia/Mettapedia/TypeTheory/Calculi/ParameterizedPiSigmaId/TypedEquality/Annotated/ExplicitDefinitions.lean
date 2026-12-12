@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LaterArguments
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LaterArguments
 
 /-!
 # Explicit definitions: a constant defined by one equation, without recursion
@@ -22,6 +24,9 @@ Negative example: the equation of a definition with one argument is not the equa
 definition without arguments and the same body lifted, since its left side applies the
 constant (`explicitEquation_one_left`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

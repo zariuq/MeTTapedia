@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.AdditionMeasure
+module
+
+public import Mettapedia.SetTheory.Surreal.AdditionMeasure
 
 /-!
 # Separation and order compatibility, proved together
@@ -58,6 +60,8 @@ where the strict step is `b + c` being inside its own cut — separation at
 Every recursive call is one of the five decreases proved in
 `AdditionMeasure.lean`, and there are no others.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

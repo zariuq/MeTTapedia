@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Search
-import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Search
+public import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

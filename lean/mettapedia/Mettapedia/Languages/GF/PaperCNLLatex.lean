@@ -7,8 +7,12 @@ produces compilable LaTeX via this module.
 
 Phase D of the GF-aligned English plan.
 -/
+module
 
-import Mettapedia.Languages.GF.PaperCNL
+public import Mettapedia.Languages.GF.PaperCNL
+public meta import Mettapedia.Languages.GF.PaperCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PaperCNLLatex
 
@@ -16,25 +20,25 @@ open Mettapedia.Languages.GF.PaperCNL
 
 /-! ## Atom Linearization -/
 
-private def texCitation (c : Citation) : String :=
+def texCitation (c : Citation) : String :=
   if c.key.isEmpty then
     "\\cite{" ++ c.author ++ toString c.year ++ "}"
   else
     "\\cite{" ++ c.key ++ "}"
 
-private def texLeanRef (r : LeanRef) : String :=
+def texLeanRef (r : LeanRef) : String :=
   if r.theorem_.isEmpty then
     "\\texttt{" ++ r.file ++ "}"
   else
     "\\texttt{" ++ r.file ++ ":" ++ r.theorem_ ++ "}"
 
-private def texMathInline (m : MathExpr) : String :=
+def texMathInline (m : MathExpr) : String :=
   "$" ++ m.tex ++ "$"
 
-private def texMathDisplay (m : MathExpr) : String :=
+def texMathDisplay (m : MathExpr) : String :=
   "\\[\n" ++ m.tex ++ "\n\\]"
 
-private def texEnvName : EnvKind → String
+def texEnvName : EnvKind → String
   | .theorem_ => "theorem"
   | .lemma_ => "lemma"
   | .proposition => "proposition"
@@ -46,7 +50,7 @@ private def texEnvName : EnvKind → String
 
 /-! ## Claim Linearization -/
 
-private def texClaim : Claim → String
+def texClaim : Claim → String
   | .text s => s
   | .withMath before m after => before ++ texMathInline m ++ after
   | .leanProven stmt ref =>
@@ -56,7 +60,7 @@ private def texClaim : Claim → String
 
 /-! ## Environment Linearization -/
 
-private def texTheoremEnv (e : TheoremEnv) : String :=
+def texTheoremEnv (e : TheoremEnv) : String :=
   let envName := texEnvName e.kind
   let nameOpt := if e.name.isEmpty then "" else "[" ++ e.name ++ "]"
   let stmt := e.statement ++
@@ -126,7 +130,7 @@ def texPaperDoc : PaperDoc → String
 
 /-! ## Full Paper Linearization -/
 
-private def texPreamble : String :=
+def texPreamble : String :=
   "\\documentclass[11pt]{article}\n" ++
   "\\usepackage[margin=1in]{geometry}\n" ++
   "\\usepackage{amsmath,amssymb,amsthm}\n" ++

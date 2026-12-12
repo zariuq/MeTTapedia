@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.Steps
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.Steps
 
 /-!
 # The spellings of an atom located in one space, and what their steps are
@@ -34,6 +36,9 @@ of the term.
   rewrites are read one by one; the root step of a run reads the space in
   which its subject is located, which is `space` for a spelling.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

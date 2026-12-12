@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Waves
-import Mettapedia.GSLT.Causality.ResourceWaves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Waves
+public import Mettapedia.GSLT.Causality.ResourceWaves
 
 /-!
 # Waves by location footprints and waves by resource counts
@@ -37,6 +39,9 @@ does (`resourceRule_fires_iff`).
     a guard is not a read of any resource system.
 * The count is taken at one snapshot; the footprints are compared without one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CertificateGSLTDisplayedAnytimeEvidence
-import Mettapedia.TypeTheory.CertificateGSLTSearchProfileRevision
+module
+
+public import Mettapedia.TypeTheory.CertificateGSLTDisplayedAnytimeEvidence
+public import Mettapedia.TypeTheory.CertificateGSLTSearchProfileRevision
 
 /-!
 # Anytime evidence across certificate-search revision
@@ -17,6 +19,9 @@ The empty-to-singleton canary proves both halves: naive resumption remains
 empty at every budget, while delta migration exposes the newly checked
 derivation after one tick.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

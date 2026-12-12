@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+import all Batteries.Data.Except
+import all Init.Data.Repr
 
 /-!
 # Mainline MM2: the complete provider inventory and the kernel's order of effects
@@ -47,6 +51,9 @@ input `(I (BTM (q $z)))`, `(O (count (cnt $k) $k $z) (+ (t $w $w)))` writes `(t 
 and `(O (+ (t $w $w)) (count (cnt $k) $k $z))` makes the count variable fresh, which takes
 the byte-keyed aggregate arm.  A variable in an executable's location is not modelled.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

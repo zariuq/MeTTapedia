@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerProgressRank
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerProgressRank
 
 /-!
 # Every live child of an actual scanner move has less work
@@ -7,6 +9,9 @@ The comparison uses annotations of the existing phase certificates and typed
 parent stack. Each source alternative is covered individually. No uniqueness
 of certificates or native scope erasure is needed to choose a child rank.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

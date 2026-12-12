@@ -1,6 +1,8 @@
-import Mettapedia.InformationTheory.FiniteDivergence
-import Mettapedia.InformationTheory.ShannonEntropy.Shannon1948
-import Mathlib.Data.ENNReal.BigOperators
+module
+
+public import Mettapedia.InformationTheory.FiniteDivergence
+public import Mettapedia.InformationTheory.ShannonEntropy.Shannon1948
+public import Mathlib.Data.ENNReal.BigOperators
 
 /-!
 # Predictive log loss and finite KL divergence
@@ -9,6 +11,8 @@ A real-valued log score is used on the support of the data law.
 Probability zero on a possible data outcome gives infinite loss in the
 extended-real interpretation, as in `FiniteDivergenceMeasure`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

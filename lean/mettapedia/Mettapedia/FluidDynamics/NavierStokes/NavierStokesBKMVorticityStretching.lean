@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
 
 /-!
 # BKM vorticity-stretching estimates
@@ -8,6 +10,8 @@ the three-dimensional vorticity equation.  The results here do not assert the
 full BKM continuation criterion; they prove the local inequalities needed by
 the later enstrophy and Sobolev-growth estimates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

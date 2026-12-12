@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Logic.RhoBagReactiveSystem
-import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
+module
+
+public import Mettapedia.GSLT.Logic.RhoBagReactiveSystem
+public import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
+
+@[expose] public section
 
 /-!
 # Rho's equation-relative cut and its resource algebra
@@ -96,3 +100,5 @@ theorem sepConj_comm (P Q : Multiset Pattern → Prop)
     Mettapedia.GSLT.SeparationAlgebra.sepConj_comm]
 
 end Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
+
+end

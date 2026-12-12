@@ -1,5 +1,23 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetParts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetParts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetParts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitProofs
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplits
+import all Mettapedia.Logic.HOL.ProofSyntaxModuloConservativity
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetProofs
+@[expose] public section
 
 /-!
 # Controls: splits of hereditarily finite sets through the generic contract
@@ -88,3 +106,5 @@ theorem ask_generic_two_no_empty_split :
   askWith_refuted (by rfl) ask_two_no_empty_split_answer
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

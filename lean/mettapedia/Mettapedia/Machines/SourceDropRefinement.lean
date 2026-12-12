@@ -1,5 +1,7 @@
-import Mathlib.Data.List.DropRight
-import Mathlib.Data.Int.Basic
+module
+
+public import Mathlib.Data.List.DropRight
+public import Mathlib.Data.Int.Basic
 
 /-!
 # Borrowing the suffix of a source-defined drop recurrence
@@ -14,6 +16,8 @@ recognition, constructor policy, shape validation, interrupts and ownership
 remain C implementation obligations. Optimality below is restricted to an
 explicit sequential tail-access model; no global optimality theorem is claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.SourceDropRefinement

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarLowering
 
 /-!
 Exact instruction composition for the native target relation. Normal
@@ -7,6 +9,8 @@ returns stop the remainder, writes preserve their actual memory effects, and
 branches execute the selected body before explicitly closing its scope.
 These laws do not establish source-expression or whole-function adequacy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

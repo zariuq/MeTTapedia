@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
 
 /-! # Validation of the sorted authored let/case presentation -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

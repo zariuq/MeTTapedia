@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.OperandPositions
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationControls
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.OperandPositions
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationControls
 
 /-! # The same operand is present whether evaluation enters it or not -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.ContextualTransform.OperandPositions
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open OSLFCore (Atom)

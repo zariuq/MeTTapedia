@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalStopAlignment
-import Mettapedia.GSLT.LanguageDef.CostCanonicalTypeRoute
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanSelection
-import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalStopAlignment
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalTypeRoute
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanSelection
+public import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-!
 # Static-plan stop carriers
@@ -14,6 +16,9 @@ with the forgetting theorem between the last two.  These are the exact
 provenance records every later canonical-alignment proof transports; the
 transport itself lives downstream in `CostStaticPlanLockstep`.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax

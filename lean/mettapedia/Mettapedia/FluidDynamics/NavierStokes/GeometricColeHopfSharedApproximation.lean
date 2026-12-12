@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.GeometricSharedApproximation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.GeometricSharedApproximation
 
 /-!
 # Cole-Hopf-Shaped Shared Geometric Approximation
@@ -12,6 +14,8 @@ toy `Φ` model to a more manuscript-shaped one:
 - positivity and finite carré-du-champ energy bounds are proved for that same
   shared truncation family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

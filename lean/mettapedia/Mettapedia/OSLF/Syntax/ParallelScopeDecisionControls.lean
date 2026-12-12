@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ParallelScopeDecision
-import Mettapedia.Algebra.NameSupportedDecomposition
+module
+
+public import Mettapedia.OSLF.Syntax.ParallelScopeDecision
+public import Mettapedia.Algebra.NameSupportedDecomposition
 
 /-!
 # Complete quotient decisions, repeated occurrences and support boundaries
@@ -11,6 +13,8 @@ occurrences and accepts either ordering of their authored parallel syntax.
 An extra output on the unadmitted channel, an empty inventory and erasure of
 a repeated occurrence all fail their independent specification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

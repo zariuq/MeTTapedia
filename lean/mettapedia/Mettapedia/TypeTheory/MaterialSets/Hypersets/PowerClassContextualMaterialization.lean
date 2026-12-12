@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafBaseChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.LabelledDependentProducts
-import Mettapedia.GSLT.Logic.ContextualObservedFamilyEnclosure
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafBaseChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.LabelledDependentProducts
+public import Mettapedia.GSLT.Logic.ContextualObservedFamilyEnclosure
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Material representation of compatible contextual functions
@@ -17,6 +19,9 @@ category is thin, so a context arrow is determined by its endpoints. A
 separate obstruction records why endpoint labels cannot erase a genuinely
 distinct parallel arrow in an arbitrary context category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ExecutionControl
+module
+
+public import Mettapedia.Machines.ExecutionControl
 
 /-!
 # Environment staging for HE instruction operands
@@ -9,6 +11,9 @@ force operands use ordinary substitution. The indexed implementation is
 compared with independent source-list destructuring. This is an operand and
 source-image law, not a complete HE evaluator or a native-pointer refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,14 +28,14 @@ def elaborate (head : Head) (arity : Nat) : Option Plan :=
   | .chain | .function | .collect | .evaluate => ExecutionControl.elaborate head arity
   | _ => none
 
-private def replace (fields : Array Operand) (position : Option Nat) (value : Operand) :
+def replace (fields : Array Operand) (position : Option Nat) (value : Operand) :
     Option (Array Operand) := do
   let index ← position
   if index < fields.size then
     return fields.mapIdx fun current old => if current == index then value else old
   else none
 
-private def operand (fields : Array Operand) (position : Option Nat) : Option Operand :=
+def operand (fields : Array Operand) (position : Option Nat) : Option Operand :=
   position.bind (fields[·]?)
 
 def applyPlan (nested plain : Operand → Operand) (isVariable : Operand → Bool)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
 
 /-!
 # Captured query entry under a retained caller
@@ -8,6 +10,9 @@ the complete occurrence list, bindings and refusal; it does not run bodies or
 turn their captured values back into source code. Collection entry and return
 are separate boundaries: a collection's caller is not attached to every child.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

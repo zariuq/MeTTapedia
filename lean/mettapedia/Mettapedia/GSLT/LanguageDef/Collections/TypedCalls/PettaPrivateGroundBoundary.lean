@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaRowTypeCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaRowTypeCodec
 
 /-!
 # Computed row isolation at the actual caller guard boundary
@@ -10,6 +12,9 @@ and its recorded range unchanged, so the actual return query and join are
 readonly. This theorem does not assert that an arbitrary body transition is
 a substitution extension; source-run transport must provide that link.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

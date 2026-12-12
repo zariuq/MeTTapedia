@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitutionCoherence
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitutionControls
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitutionCoherence
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitutionControls
 
 /-!
 # Two genuine substitution routes through a complete binder firing
@@ -11,6 +13,8 @@ paths and the protected reactum variable. Origins remain distinct even
 when every term and path reading agrees. The authored original rule family
 is not itself closed under these substitutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

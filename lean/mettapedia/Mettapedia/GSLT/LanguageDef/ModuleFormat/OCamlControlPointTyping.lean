@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointCanonical
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectionRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFreeNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointCanonical
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectionRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFreeNames
 
 /-! All source control points are closed, well-sorted inputs to the actual
 prepared runner, including configurations between ordinary source states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

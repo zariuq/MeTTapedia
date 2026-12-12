@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DeepLineRestriction
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DeepLineRestriction
 
 /-!
 # Deep-linear singular-mode dynamics
@@ -30,6 +32,8 @@ theorem below claims that arbitrary random nonlinear networks remain on the
 decoupled manifold or that the source's empirical learning curves follow
 from these scalar identities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

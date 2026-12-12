@@ -1,8 +1,10 @@
-import Mettapedia.Languages.TuringMachine.FiniteControl
-import Mettapedia.Languages.TuringMachine.FinitePostCompiler
-import Mettapedia.Languages.PartrecMachine.Rice
-import Mathlib.Computability.TuringMachine.ToPartrec
-import Mettapedia.Computability.StateTransition
+module
+
+public import Mettapedia.Languages.TuringMachine.FiniteControl
+public import Mettapedia.Languages.TuringMachine.FinitePostCompiler
+public import Mettapedia.Languages.PartrecMachine.Rice
+public import Mathlib.Computability.TuringMachine.ToPartrec
+public import Mettapedia.Computability.StateTransition
 
 /-!
 # Partial-recursive programs as finite authored Turing tables
@@ -14,6 +16,9 @@ results into terminal table configurations and reflects every terminal run
 back to a source result. Every resulting table is deterministic. Input retains
 the binary stack representation and its bottom marker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

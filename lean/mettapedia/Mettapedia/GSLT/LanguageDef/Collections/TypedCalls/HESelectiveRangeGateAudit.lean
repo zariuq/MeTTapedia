@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectiveRangeGate
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectiveRangeGate
 
 /-! # Unique and selective instantiated-range gate dependencies -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

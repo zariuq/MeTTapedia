@@ -1,9 +1,14 @@
-import Algorithms.GF.Generated.PaperAmbiguitySig
-import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
-import Mettapedia.Languages.GF.SemanticKernelDSL
-import Mettapedia.OSLF.Framework.DerivedTyping
-import Mettapedia.OSLF.Framework.ConstructorFibration
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+module
+
+public import Algorithms.GF.Generated.PaperAmbiguitySig
+public import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
+public import Mettapedia.Languages.GF.SemanticKernelDSL
+public meta import Mettapedia.Languages.GF.SemanticKernelDSL
+public import Mettapedia.OSLF.Framework.DerivedTyping
+public import Mettapedia.OSLF.Framework.ConstructorFibration
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+
+@[expose] public section
 
 /-!
 # GF Typing Actions + Change-of-Base + Fiber Instantiation
@@ -55,7 +60,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open _root_.CategoryTheory
 
-private def internalGrammarRule
+def internalGrammarRule
     (label category : String)
     (params : List (String × TypeExpr)) : GrammarRule :=
   { label := label
@@ -63,10 +68,10 @@ private def internalGrammarRule
   , params := params.map (fun pair => TermParam.simple pair.1 pair.2)
   , syntaxPattern := [] }
 
-private def gfTypingActionSupportTypes : List TypeDecl :=
+def gfTypingActionSupportTypes : List TypeDecl :=
   [TypeDecl.plain "SC"]
 
-private def gfTypingActionSupportTerms : List GrammarRule :=
+def gfTypingActionSupportTerms : List GrammarRule :=
   [ internalGrammarRule "PassV2" "VP" [("v", .base "V2")]
   , internalGrammarRule "EmbedS" "SC" [("s", .base "S")]
   , internalGrammarRule "⊛embedded" "SC" [("cl", .base "Cl")]
@@ -503,3 +508,5 @@ theorem embedS_diamond_pullback_spec (φ : Pattern → Prop) (s : Pattern) :
     exact ⟨q, hred, hphi⟩
 
 end Mettapedia.Languages.GF.GFCoreTypingActions
+
+end

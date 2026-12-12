@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Formats.MMB.Decode
-import Mettapedia.Logic.TierZero.ScopedFlat
-import Mettapedia.Logic.TierZero.ScopedFrames
+module
+
+public import Mettapedia.Languages.MM0.Formats.MMB.Decode
+public import Mettapedia.Logic.TierZero.ScopedFlat
+public import Mettapedia.Logic.TierZero.ScopedFrames
 
 /-! # Binary MM0 commands on scoped proof graphs
 
@@ -11,6 +13,8 @@ slot and its allocation identity. Repeated citations can share this child.
 The root contains the complete MMB machine state, including conversion goals,
 dummy dependencies, allocation addresses and the proof stack.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -248,11 +252,11 @@ def flat (p : Program) (a : Artifact) : Bool :=
 theorem flat_eq_dag (p : Program) (a : Artifact) : flat p a = dag p a :=
   Scoped.Flat.compiled_check (T := theory p) (graph p a) [] _ _
 
-private def citations : List Nat → List (Scoped.Frames.Command (Rule × Fact))
+def citations : List Nat → List (Scoped.Frames.Command (Rule × Fact))
   | [] => [.ret,.ret]
   | i :: is => .enter (.citation i) :: .ret :: citations is
 
-private def frameCall (r : Row) : List (Scoped.Frames.Command (Rule × Fact)) :=
+def frameCall (r : Row) : List (Scoped.Frames.Command (Rule × Fact)) :=
   .enter (.inference (.applyRule (r.rule,r.claim))) :: citations r.parents
 
 private theorem cited_ok (p : Program) (cache : List (Scoped.Sequent (theory p))) (indices : List Nat)

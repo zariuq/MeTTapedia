@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLex
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLex
 
 /-!
 # Accumulator-independent C lexer certificates
@@ -7,6 +10,8 @@ Each character block is checked against the original lexer transition with an
 arbitrary prior token list. Composition uses list algebra, so a later block
 never re-evaluates the complete accumulated source or token history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

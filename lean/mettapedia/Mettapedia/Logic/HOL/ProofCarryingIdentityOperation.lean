@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofCarryingPipeline
+module
+
+public import Mettapedia.Logic.HOL.ProofCarryingPipeline
 
 /-!
 # Identity operation on proof-carrying HOL values
@@ -8,6 +10,8 @@ retained proof is an actual HOL derivation: beta identifies the applied
 identity with its argument, congruence transports that equality through the
 predicate, and implication elimination consumes the incoming invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

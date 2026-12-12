@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLPres
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLPres
 
 /-!
 # HOL Light's kernel on small proofs: worlds and controls
@@ -19,14 +21,17 @@ control per side condition:
   pair whose key is not a type variable).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.Controls
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
-open Mettapedia.Logic.TierZero.Kernel2
-open Mettapedia.Logic.TierZero.Kernel2.Examples (claim world accepted)
+open Mettapedia.Logic.TierZero.LogicalFramework
+open Mettapedia.Logic.TierZero.LogicalFramework.Examples (claim world accepted)
 open Mettapedia.Logic.TierZero.Adequacy.HOL
 
 /-- A variable named by a string. -/

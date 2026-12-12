@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlan
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortLoop
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortLoop
 
 /-!
 # Placement of the nested search image
@@ -9,6 +11,9 @@ The child's exit skips the refusal instruction and
 rejoins the parent's retry. No code is copied or patched
 when the same child image is entered with another prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2200000

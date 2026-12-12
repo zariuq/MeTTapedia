@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureTranslation
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierDiagrams
-import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureTranslation
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierDiagrams
+public import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
 
 /-!
 # Quantifier adjunctions at every actual closure arrow
@@ -12,6 +14,9 @@ raw route, and every arrow of the actual equation quotient, has both
 quantifier adjunctions in every closure parameter context. Their complete
 operation arrows are independent of the chosen finite-stage presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

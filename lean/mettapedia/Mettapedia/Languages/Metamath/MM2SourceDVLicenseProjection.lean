@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2NormalDataRows
-import Mettapedia.Languages.Metamath.SourceStateNativeTypes
+module
+
+public import Mettapedia.Languages.Metamath.MM2NormalDataRows
+public import Mettapedia.Languages.Metamath.SourceStateNativeTypes
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-!
 # Source-derived DV license projection for MM2
@@ -14,6 +19,9 @@ source semantics: the occurrence list and active endpoints are projections of
 the existing `SourceState`, and accepted `$d` and `$f` operations remain steps
 of the authored source-state GSLT classified through OSLF.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -380,13 +388,13 @@ theorem declareFloating_inhabits_source_native_type
 
 /-! ## Small positive and negative controls -/
 
-private def canaryOwner : Atom := .symbol "dv-license-source"
+def canaryOwner : Atom := .symbol "dv-license-source"
 
-private def activeCanary : DVLicenseProjection :=
+def activeCanary : DVLicenseProjection :=
   { activeFloatingVariables := ["x", "y"]
     distinctOccurrences := [("x", "y")] }
 
-private def inactiveCanary : DVLicenseProjection :=
+def inactiveCanary : DVLicenseProjection :=
   { activeFloatingVariables := ["x"]
     distinctOccurrences := [("x", "y")] }
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuantifierTotality
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTotalityReadiness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuantifierTotality
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTotalityReadiness
 
 /-!
 # Primitive readiness derived from static representation flow
@@ -8,6 +10,9 @@ All reads are justified by actual stored captures and the authored occurrence
 checks. Literal freshness names are provably absent from typed assignments.
 Finite quantification derives each local sort from its concrete collection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

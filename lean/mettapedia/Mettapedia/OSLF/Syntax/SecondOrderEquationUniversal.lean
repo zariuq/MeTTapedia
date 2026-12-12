@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SecondOrderEquationContext
-import Mathlib.CategoryTheory.Equivalence
-import Mathlib.CategoryTheory.Whiskering
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationContext
+public import Mathlib.CategoryTheory.Equivalence
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Universal interpretation of second-order equation contexts
@@ -13,6 +15,8 @@ natural maps are classified by the quotient category.
 This is the equation-context rung. Closed structure and individual firing
 events require further relative construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

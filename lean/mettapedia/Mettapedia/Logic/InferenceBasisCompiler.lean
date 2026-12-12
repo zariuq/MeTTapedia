@@ -1,4 +1,6 @@
-import Mettapedia.Logic.InferenceBasis
+module
+
+public import Mettapedia.Logic.InferenceBasis
 
 /-!
 # Executable expansion of derived inference rules
@@ -17,6 +19,8 @@ This tree compiler can duplicate a child when a template uses its hole more
 than once. Neither a linear output bound nor an executed polynomial clock is
 claimed. Those require additional bounds and, for sharing, a graph compiler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

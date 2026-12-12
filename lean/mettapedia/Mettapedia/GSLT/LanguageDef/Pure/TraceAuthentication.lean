@@ -6,8 +6,15 @@ statement name or one of the seven parity fixtures.  Goals are resolved from
 Lean-owned tables; caller-supplied goal encodings are never trusted.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Pure.LinearTraceChecker
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Mettapedia.GSLT.LanguageDef.Pure.LinearTraceChecker
+public import MeTTailCore.Crypto.SHA256
+public import Lean.Data.Json.Basic
+public import Lean.Data.Json.Parser
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureTraceAuthentication
 
@@ -30,16 +37,16 @@ structure Claim where
   negativeClass : Option String
   deriving Repr
 
-private def parseStringField (json : Json) (field : String) : Except String String :=
+def parseStringField (json : Json) (field : String) : Except String String :=
   json.getObjVal? field >>= Json.getStr?
 
-private def parseNatField (json : Json) (field : String) : Except String Nat :=
+def parseNatField (json : Json) (field : String) : Except String Nat :=
   json.getObjVal? field >>= Json.getNat?
 
-private def parseBoolField (json : Json) (field : String) : Except String Bool :=
+def parseBoolField (json : Json) (field : String) : Except String Bool :=
   json.getObjVal? field >>= Json.getBool?
 
-private def parseAction (json : Json) : Except String AtomicAction := do
+def parseAction (json : Json) : Except String AtomicAction := do
   let kind ← parseStringField json "kind"
   if kind != "refine" then
     throw s!"unsupported action kind: {kind}"
@@ -47,18 +54,18 @@ private def parseAction (json : Json) : Except String AtomicAction := do
   let head ← parseNatField json "head"
   pure ⟨hole, head⟩
 
-private def parseExpectedAccepted (json : Json) : Except String (Option Bool) :=
+def parseExpectedAccepted (json : Json) : Except String (Option Bool) :=
   match json.getObjVal? "expected_accepted" with
   | .error _ => pure none
   | .ok value => return some (← value.getBool?)
 
-private def parseNegativeClass (json : Json) : Except String (Option String) :=
+def parseNegativeClass (json : Json) : Except String (Option String) :=
   match json.getObjVal? "negative_class" with
   | .error _ => pure none
   | .ok .null => pure none
   | .ok value => return some (← value.getStr?)
 
-private def parseEffectClaims (json : Json) (actionCount : Nat) :
+def parseEffectClaims (json : Json) (actionCount : Nat) :
     Except String (List (Option Nat)) := do
   let mut claims : Array (Option Nat) := Array.replicate actionCount none
   let effects ← match json.getObjVal? "effect_claims" with
@@ -111,7 +118,7 @@ def resolveGoal (claim : Claim) : Except String Pure.Expr :=
   else
     throw s!"unsupported subject kind: {claim.subjectKind}"
 
-private def resolutionProbe (subjectKind subjectName : String) : Claim :=
+def resolutionProbe (subjectKind subjectName : String) : Claim :=
   { id := "resolution_probe"
     subjectKind := subjectKind
     subjectName := subjectName
@@ -140,7 +147,7 @@ def fixtureResolutionGate : Bool :=
 def referenceResolutionGate : Bool :=
   statementResolutionGate && fixtureResolutionGate
 
-private def jsonEscapeChar : Char → String
+protected def jsonEscapeChar : Char → String
   | '"' => "\\\""
   | '\\' => "\\\\"
   | '\n' => "\\n"
@@ -148,80 +155,80 @@ private def jsonEscapeChar : Char → String
   | '\t' => "\\t"
   | c => c.toString
 
-private def jsonString (value : String) : String :=
-  "\"" ++ String.join (value.toList.map jsonEscapeChar) ++ "\""
+protected def jsonString (value : String) : String :=
+  "\"" ++ String.join (value.toList.map PureTraceAuthentication.jsonEscapeChar) ++ "\""
 
-private def jsonBool (value : Bool) : String := if value then "true" else "false"
+protected def jsonBool (value : Bool) : String := if value then "true" else "false"
 
-private def jsonArray (values : List String) : String :=
+protected def jsonArray (values : List String) : String :=
   "[" ++ String.intercalate "," values ++ "]"
 
-private def renderOptionNat : Option Nat → String
+protected def renderOptionNat : Option Nat → String
   | none => "null"
   | some value => toString value
 
-private def renderOptionBool : Option Bool → String
+def renderOptionBool : Option Bool → String
   | none => "null"
-  | some value => jsonBool value
+  | some value => PureTraceAuthentication.jsonBool value
 
-private def renderOptionString : Option String → String
+protected def renderOptionString : Option String → String
   | none => "null"
-  | some value => jsonString value
+  | some value => PureTraceAuthentication.jsonString value
 
-private def renderAction (action : AtomicAction) : String :=
+protected def renderAction (action : AtomicAction) : String :=
   "{" ++
     "\"kind\":\"refine\"," ++
     "\"hole\":" ++ toString action.hole ++ "," ++
     "\"head\":" ++ toString action.head ++
   "}"
 
-private def renderEffectClaims : Nat → List (Option Nat) → List String
+protected def renderEffectClaims : Nat → List (Option Nat) → List String
   | _, [] => []
   | index, claim :: rest =>
       match claim with
-      | none => renderEffectClaims (index + 1) rest
+      | none => PureTraceAuthentication.renderEffectClaims (index + 1) rest
       | some arity =>
           ("{" ++
             "\"step\":" ++ toString index ++ "," ++
             "\"claimed_spine_length\":" ++ toString arity ++
-          "}") :: renderEffectClaims (index + 1) rest
+          "}") :: PureTraceAuthentication.renderEffectClaims (index + 1) rest
 
-private def renderClaim (fixture : AtomicTraceFixture) : String :=
+def renderClaim (fixture : AtomicTraceFixture) : String :=
   "{" ++
     "\"kind\":\"claim\"," ++
-    "\"id\":" ++ jsonString fixture.name ++ "," ++
+    "\"id\":" ++ PureTraceAuthentication.jsonString fixture.name ++ "," ++
     "\"subject_kind\":\"fixture\"," ++
-    "\"subject_name\":" ++ jsonString fixture.name ++ "," ++
+    "\"subject_name\":" ++ PureTraceAuthentication.jsonString fixture.name ++ "," ++
     "\"max_refinements\":" ++ toString fixture.maxRefinements ++ "," ++
-    "\"actions\":" ++ jsonArray (fixture.translation.actions.map renderAction) ++ "," ++
+    "\"actions\":" ++ PureTraceAuthentication.jsonArray (fixture.translation.actions.map PureTraceAuthentication.renderAction) ++ "," ++
     "\"effect_claims\":" ++
-      jsonArray (renderEffectClaims 0 fixture.translation.claimedSpineLengths) ++ "," ++
-    "\"claimed_terminal\":" ++ jsonBool fixture.translation.claimedTerminal ++ "," ++
-    "\"expected_accepted\":" ++ jsonBool fixture.expectedAccepted ++ "," ++
-    "\"negative_class\":" ++ renderOptionString fixture.negativeClass ++
+      PureTraceAuthentication.jsonArray (PureTraceAuthentication.renderEffectClaims 0 fixture.translation.claimedSpineLengths) ++ "," ++
+    "\"claimed_terminal\":" ++ PureTraceAuthentication.jsonBool fixture.translation.claimedTerminal ++ "," ++
+    "\"expected_accepted\":" ++ PureTraceAuthentication.jsonBool fixture.expectedAccepted ++ "," ++
+    "\"negative_class\":" ++ PureTraceAuthentication.renderOptionString fixture.negativeClass ++
   "}"
 
 def renderSampleClaims : String :=
   String.intercalate "\n" (atomicTraceFixtures.map renderClaim) ++ "\n"
 
-private def renderNatList (values : List Nat) : String :=
+def renderNatList (values : List Nat) : String :=
   "[" ++ String.intercalate "," (values.map toString) ++ "]"
 
 /-- Hash one reified expression without expanding shared structure through `Repr`. -/
-private def exprHash (expression : Pure.Expr) : String :=
+def exprHash (expression : Pure.Expr) : String :=
   MeTTailCore.Crypto.SHA256.sha256Hex (renderNatList expression.encode)
 
-private def hashParts (tag : String) (parts : List String) : String :=
+def hashParts (tag : String) (parts : List String) : String :=
   MeTTailCore.Crypto.SHA256.sha256Hex
     (tag ++ ":" ++ String.intercalate ":" parts)
 
-private def contextHash (context : Pure.Ctx) : String :=
+def contextHash (context : Pure.Ctx) : String :=
   hashParts "context" (context.map exprHash)
 
-private def normalFormHash (term : Pure.Nf) : String :=
+def normalFormHash (term : Pure.Nf) : String :=
   hashParts "normal_form" [exprHash term.erase]
 
-private def frameHash : PureRefinement.Frame → String
+def frameHash : PureRefinement.Frame → String
   | .lambda domain => hashParts "lambda" [exprHash domain]
   | .spine context head arguments body expected =>
       hashParts "spine"
@@ -229,10 +236,10 @@ private def frameHash : PureRefinement.Frame → String
           hashParts "arguments" (arguments.map normalFormHash),
           exprHash body, exprHash expected]
 
-private def framesHash (frames : List PureRefinement.Frame) : String :=
+def framesHash (frames : List PureRefinement.Frame) : String :=
   hashParts "frames" (frames.map frameHash)
 
-private def coreHash : PureRefinement.Core → String
+def coreHash : PureRefinement.Core → String
   | .needHole hole context target frames =>
       hashParts "need_hole"
         [toString hole, contextHash context, exprHash target, framesHash frames]
@@ -304,7 +311,7 @@ def checkClaim (claim : Claim) : Verdict :=
         expectedAccepted := claim.expectedAccepted
         negativeClass := claim.negativeClass }
 
-private def parseErrorVerdict (lineNumber : Nat) (line message : String) : Verdict :=
+def parseErrorVerdict (lineNumber : Nat) (line message : String) : Verdict :=
   { id := s!"line_{lineNumber}"
     subjectKind := "invalid"
     subjectName := "invalid"
@@ -315,18 +322,18 @@ private def parseErrorVerdict (lineNumber : Nat) (line message : String) : Verdi
     expectedAccepted := none
     negativeClass := none }
 
-private def renderVerdict (verdict : Verdict) : String :=
+def renderVerdict (verdict : Verdict) : String :=
   "{" ++
     "\"kind\":\"verdict\"," ++
-    "\"id\":" ++ jsonString verdict.id ++ "," ++
-    "\"subject_kind\":" ++ jsonString verdict.subjectKind ++ "," ++
-    "\"subject_name\":" ++ jsonString verdict.subjectName ++ "," ++
-    "\"accepted\":" ++ jsonBool verdict.accepted ++ "," ++
-    "\"first_illegal_step\":" ++ renderOptionNat verdict.firstIllegalStep ++ "," ++
-    "\"state_hash\":" ++ jsonString verdict.stateHash ++ "," ++
-    "\"reason\":" ++ jsonString verdict.reason ++ "," ++
+    "\"id\":" ++ PureTraceAuthentication.jsonString verdict.id ++ "," ++
+    "\"subject_kind\":" ++ PureTraceAuthentication.jsonString verdict.subjectKind ++ "," ++
+    "\"subject_name\":" ++ PureTraceAuthentication.jsonString verdict.subjectName ++ "," ++
+    "\"accepted\":" ++ PureTraceAuthentication.jsonBool verdict.accepted ++ "," ++
+    "\"first_illegal_step\":" ++ PureTraceAuthentication.renderOptionNat verdict.firstIllegalStep ++ "," ++
+    "\"state_hash\":" ++ PureTraceAuthentication.jsonString verdict.stateHash ++ "," ++
+    "\"reason\":" ++ PureTraceAuthentication.jsonString verdict.reason ++ "," ++
     "\"expected_accepted\":" ++ renderOptionBool verdict.expectedAccepted ++ "," ++
-    "\"negative_class\":" ++ renderOptionString verdict.negativeClass ++
+    "\"negative_class\":" ++ PureTraceAuthentication.renderOptionString verdict.negativeClass ++
   "}"
 
 structure BatchResult where
@@ -354,13 +361,13 @@ def renderManifest (input output : String) (verdicts : List Verdict) : String :=
     "\"rejected_rows\":" ++ toString (verdicts.length - acceptedRows) ++ "," ++
     "\"resolved_statement_rows\":" ++ toString statements.length ++ "," ++
     "\"resolved_fixture_rows\":" ++ toString atomicTraceFixtures.length ++ "," ++
-    "\"input_sha256\":" ++ jsonString
+    "\"input_sha256\":" ++ PureTraceAuthentication.jsonString
       (MeTTailCore.Crypto.SHA256.sha256Hex input) ++ "," ++
-    "\"output_sha256\":" ++ jsonString
+    "\"output_sha256\":" ++ PureTraceAuthentication.jsonString
       (MeTTailCore.Crypto.SHA256.sha256Hex output) ++
   "}\n"
 
-private def writeOrCheck (mode path expected label : String) : IO UInt32 := do
+def writeOrCheck (mode path expected label : String) : IO UInt32 := do
   match mode with
   | "write" =>
       IO.FS.writeFile path expected

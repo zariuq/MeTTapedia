@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitReactions
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitReactions
 
 /-!
 # Hereditary instrument support of actual typed terms and contexts
@@ -9,6 +11,8 @@ stored subtree. Filling and path composition preserve support, and support
 of a composite reflects to both actual factors. Proper source reactions
 preserve this grammar independently of administrative permission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

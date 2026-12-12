@@ -1,7 +1,9 @@
-import Mettapedia.Algorithms.FiniteKLCertificate
-import Mettapedia.Algorithms.FiniteExecutionCoupling
-import Mettapedia.Algorithms.FiniteAdaptivePolicy
-import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
+module
+
+public import Mettapedia.Algorithms.FiniteKLCertificate
+public import Mettapedia.Algorithms.FiniteExecutionCoupling
+public import Mettapedia.Algorithms.FiniteAdaptivePolicy
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
 
 /-!
 # Checking an inference-to-action certificate
@@ -11,6 +13,8 @@ model, the world and their controllers. The checker validates those inputs and
 the tables connecting them. Acceptance implies a score interval for each
 admissible candidate and a world-regret bound for the selected candidate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteBayesianDecision
 

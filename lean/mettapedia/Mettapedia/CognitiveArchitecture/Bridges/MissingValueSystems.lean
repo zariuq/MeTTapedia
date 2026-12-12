@@ -24,7 +24,12 @@ Many important human values are **non-consequentialist** or **relational**.
 - Russell, "Human Compatible" (2019) - AI value alignment
 -/
 
-import Mettapedia.CognitiveArchitecture.Bridges.ModelExpressiveness
+module
+
+public import Mettapedia.CognitiveArchitecture.Bridges.ModelExpressiveness
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Bridges.MissingValues
 

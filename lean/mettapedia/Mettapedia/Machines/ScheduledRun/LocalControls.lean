@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScheduledRun.LocalDetection
-import Mettapedia.Machines.ScheduledRun.CertificateControls
+module
+
+public import Mettapedia.Machines.ScheduledRun.LocalDetection
+public import Mettapedia.Machines.ScheduledRun.CertificateControls
 
 /-!
 # Automatic local certificates on transient-heavy scheduled runs
@@ -8,6 +10,8 @@ The certificate is extracted from the actual observed interval, not supplied
 by an oracle. The control compares logical first-report turns and does not
 assert native timing, allocation or candidate-search complexity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

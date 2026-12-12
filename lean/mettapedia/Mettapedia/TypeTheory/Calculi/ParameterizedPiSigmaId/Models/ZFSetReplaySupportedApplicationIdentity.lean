@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
 
 /-!
 # Proof admission over independently checked computed applications
@@ -14,6 +16,8 @@ This is not equality reflection or a general claim that accepted certificates
 agree. The structural hypotheses apply to the *components* of the computed
 endpoint, and both checked certificates remain explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

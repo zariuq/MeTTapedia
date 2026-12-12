@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeOccurrenceSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeOccurrenceSubstitution
 
 /-!
 # Ambient transport of the actual checked occurrence interpreter
@@ -8,6 +10,9 @@ independent well-scoped assignment law. This is a theorem about successful
 `instantiateValue?` computations, including their retained contextual value,
 rather than an equality asserted between unrelated schema interpreters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleSubstitutionPoints
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleSubstitutionPoints
 
 /-!
 # Actual contextual substitution beneath ordered premise binders
@@ -7,6 +9,9 @@ The generic binder context arrow and the genuine substitution arrow commute.
 Both sides retain the original ordered binder projections and substitute the
 ambient context through the same evaluated environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

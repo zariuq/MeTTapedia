@@ -1,5 +1,33 @@
-import Mettapedia.Languages.HOLLight.RuleModuleKernelSoundness
-import Mettapedia.Languages.HOLLight.SourceProfileModels
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleKernelSoundness
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+
+public meta import Mettapedia.Languages.HOLLight.RuleModuleKernelSoundness
+import all Mettapedia.Languages.HOLLight.RuleModuleKernelSoundness
+public meta import Mettapedia.Languages.HOLLight.SourceProfileModels
+import all Mettapedia.Languages.HOLLight.SourceProfileModels
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Soundness and Consistency of `HOLLightKernel.module` under the Standard Policy
@@ -28,6 +56,7 @@ definitions, type definitions, and standard axioms:
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Languages.HOLLight.RuleModuleStandardSoundness
 
@@ -3653,7 +3682,7 @@ private theorem stdDefLookup_subset {thy : Thy} {n : Str} {ty : HTy} {body : HTe
         · exact hsub
   exact aux stdDefs
 
-private theorem standardHistoryInv_step_ok {rp rp2 : Replay} {r : Record}
+theorem standardHistoryInv_step_ok {rp rp2 : Replay} {r : Record}
     (hinv : StandardHistoryInv rp)
     (hex : ExecRel rp r (.ok rp2)) :
     StandardHistoryInv rp2 := by
@@ -5838,3 +5867,5 @@ end Controls
 #print axioms Mettapedia.Languages.HOLLight.RuleModuleStandardSoundness.Controls.standard_refuses_uncertified_infinity
 
 end Mettapedia.Languages.HOLLight.RuleModuleStandardSoundness
+
+end

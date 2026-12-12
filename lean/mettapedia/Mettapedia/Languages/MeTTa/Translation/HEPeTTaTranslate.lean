@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaNativeLoweringContracts
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateOperationalBridge
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateValidatedRoundtrip
+module
+
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaNativeLoweringContracts
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateOperationalBridge
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateValidatedRoundtrip
 
 /-!
 # Executable HE ↔ PeTTa Translator
@@ -15,3 +17,5 @@ Public import interface for the extracted translator modules:
 - `HEPeTTaTranslateOperationalBridge`: sequential state/atomspace operational
   bridge theorems for the currently shared fragments
 -/
+
+@[expose] public section

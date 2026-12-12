@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveInstantiation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveInstantiation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
 
 /-! Generated function dispatch cannot confuse closure kinds, recursive
 groups, slots or captured environments. Readback uses the actual generated
 row and the independent source closure representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

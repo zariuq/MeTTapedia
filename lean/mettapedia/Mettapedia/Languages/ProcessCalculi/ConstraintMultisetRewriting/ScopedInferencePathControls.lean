@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferencePathProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedRefusalControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferencePathProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedRefusalControls
 
 /-!
 # A real framed solver return reaches the path functor and its source node
@@ -9,6 +11,9 @@ native result and reserved helper inventory, and publishes through the
 actual source rule with the selected protected premise position. Refusals
 cover source origin, inputs and a public row proposed as a protected premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

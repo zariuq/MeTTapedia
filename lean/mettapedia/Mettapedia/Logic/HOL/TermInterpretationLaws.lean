@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxInterpretation
-import Mettapedia.Logic.HOL.Syntax.ConstantSubstitutionComposition
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxInterpretation
+public import Mettapedia.Logic.HOL.Syntax.ConstantSubstitutionComposition
 
 /-!
 # Naturality of typed closed-term interpretations
@@ -8,6 +10,8 @@ The type map may replace a base sort by a compound type, and several source
 sorts may have the same image. Variable positions remain explicit. Constants
 are interpreted by actual closed terms, including compound numeral wrappers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

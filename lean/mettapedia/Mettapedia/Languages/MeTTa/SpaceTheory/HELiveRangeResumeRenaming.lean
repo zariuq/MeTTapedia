@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeRenaming
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeRenaming
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
 
 /-!
 # The checked range child starts from the names actually reached
@@ -9,6 +11,8 @@ and live scopes, and the binding frame. This is the fence in the
 actual source constructor, so the map chosen for the child agrees
 with the map used to decode the waiting chain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

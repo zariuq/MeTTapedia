@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import KnuthSkilling.Core.TotalityImprecision
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import KnuthSkilling.Core.TotalityImprecision
 
 /-!
 # PLN BinaryEvidence vs Scalar Order Reflection
@@ -18,6 +20,8 @@ which permits scalar values to add comparisons not present in the lattice.  In
 domains where incomparability itself is meaningful, an order-reflecting scalar
 readout cannot retain it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.PLN_KS_Bridge
 

@@ -3,20 +3,23 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.MeasureTheory.MeasurableSpace.MeasurablyGenerated
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.PSeries
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Topology.Order.Real
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Nat.Bitwise
+module
+
+public import Mathlib.MeasureTheory.Measure.MeasureSpace
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.MeasureTheory.MeasurableSpace.MeasurablyGenerated
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Topology.Order.Real
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Nat.Bitwise
+import Batteries.Data.Nat.Bitwise.Lemmas
 
 /-!
 # Borel's normal number theorem
@@ -38,6 +41,9 @@ bound on the Rademacher sums and the Borel–Cantelli lemma.
 * `weakLawOfLargeNumbers_binary`: the weak law for the digit sums.
 * `borelNormalNumberTheorem`: the normal numbers in `(0, 1]` have Lebesgue measure `1`.
 -/
+
+
+@[expose] public section
 
 noncomputable section
 

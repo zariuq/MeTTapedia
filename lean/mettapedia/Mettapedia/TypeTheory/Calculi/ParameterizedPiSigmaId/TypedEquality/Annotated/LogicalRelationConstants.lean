@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationValidity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationCodes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchDefinitions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationValidity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationCodes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchDefinitions
 
 /-!
 # Constants that compute along a telescope, the quantifier at an adequate carrier, and head equality
@@ -50,6 +52,8 @@ decoding is the dependent function type over a carrier `A` is related to itself 
 `(A → prop) → prop` at every token of the quantifier's constant over a carrier ideal whose
 type tokens relate `A` to itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

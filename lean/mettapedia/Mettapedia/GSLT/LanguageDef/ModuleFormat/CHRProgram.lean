@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-! Compositional source-independent CHR program data. Ground data and
 resource transactions are shared with `CHRGroundKernel`; no Prolog grammar
 is imported into the IR. Indices and arities have a nonnegative admission
 condition when decoded into the source calculus. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

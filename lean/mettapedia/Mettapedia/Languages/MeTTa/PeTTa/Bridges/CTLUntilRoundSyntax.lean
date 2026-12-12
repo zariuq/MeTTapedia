@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRound
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRound
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
 
 /-!
 # Freshened syntax of the authored EU round
@@ -9,6 +11,9 @@ operands and three source-local names. The query descriptor's result name is
 not part of this syntax: the collapse machine supplies its actual destination.
 All handles are retained, including distinct source and publication spaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

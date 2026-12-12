@@ -1,5 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # The collection laws, as a MeTTa source
 
@@ -7,6 +19,9 @@ import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
 and scope-extrusion laws. Its pinned operations share the interpreted runtime
 with matching, typed descent and the complete machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -61,11 +76,11 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open SpaceSemantics (Program Equation)
 open Eval BridgeKit
 
-private def lawsProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[3]'(by decide +kernel)).program
+def lawsProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[3]'(by decide +kernel)).program
 
 theorem lawsProof_source_quote : lawsProofSource = lawsSource.program := by rfl
 
-private def lawsObservedInheritedHeads : List String :=
+def lawsObservedInheritedHeads : List String :=
   ((lawsProofSource.equations.flatMap (fun row => sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(lawsProofSource.equations.map (·.head)).contains head)).eraseDups
 
@@ -81,23 +96,23 @@ theorem lawsProof_inherited_count : lawsObservedInheritedHeads.length = 4 := by
   rw [lawsProofInheritedHeads_derived]
   decide +kernel
 
-private def lawsScopedMetadataEquations : List Equation :=
+def lawsScopedMetadataEquations : List Equation :=
   [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[81]'(by decide +kernel)]
 
-private def lawsPriorMetadataEquations : List Equation :=
+def lawsPriorMetadataEquations : List Equation :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program.equations[1]'(by decide +kernel)]
 
-private def lawsScopedMetadataDeclarations : List Atom :=
+def lawsScopedMetadataDeclarations : List Atom :=
   [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[81]'(by decide +kernel)]
 
-private def lawsPriorMetadataDeclarations : List Atom :=
+def lawsPriorMetadataDeclarations : List Atom :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program.declarations[1]'(by decide +kernel)]
 
-private def lawsMetadataBase : Program where
+def lawsMetadataBase : Program where
   equations := lawsScopedMetadataEquations ++ lawsPriorMetadataEquations
   declarations := lawsScopedMetadataDeclarations ++ lawsPriorMetadataDeclarations
 

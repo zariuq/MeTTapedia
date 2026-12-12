@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEScopedFunctionPublication
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEClosedAliasRetirement
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFormalOperatorPublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEScopedFunctionPublication
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEClosedAliasRetirement
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFormalOperatorPublication
 
 /-!
 # Source operator completion joined to scoped type-class publication
@@ -15,6 +17,8 @@ profile. Whole native stack projection additionally needs its caller-retention
 invariant and unresolved-class cases; neither is inferred from the freshness
 scope. No complete expression-run equality is supplied as an assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

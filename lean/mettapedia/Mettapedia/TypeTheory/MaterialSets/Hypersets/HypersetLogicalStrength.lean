@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
 
 /-!
 # Logical strength of equality and truth readouts
@@ -14,6 +16,8 @@ excluded middle. So does the assertion that every material subset of a
 singleton is either empty or the whole singleton. These are consequences of
 the stated capabilities, not principles adopted by this development.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

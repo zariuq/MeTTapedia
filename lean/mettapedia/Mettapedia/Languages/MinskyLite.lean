@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MinskyLite.LanguageDef
-import Mettapedia.Languages.MinskyLite.LookupPlan
-import Mettapedia.Languages.MinskyLite.RewriteIR
-import Mettapedia.Languages.MinskyLite.TransitionSpec
-import Mettapedia.Languages.MinskyLite.SpecProfile
+module
+
+public import Mettapedia.Languages.MinskyLite.LanguageDef
+public import Mettapedia.Languages.MinskyLite.LookupPlan
+public import Mettapedia.Languages.MinskyLite.RewriteIR
+public import Mettapedia.Languages.MinskyLite.TransitionSpec
+public import Mettapedia.Languages.MinskyLite.SpecProfile
 
 /-!
 # MinskyLite

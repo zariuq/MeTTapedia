@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMinimization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMinimization
 
 /-!
 # Distinction/transform controls from MeTTaDinC
@@ -9,6 +11,8 @@ coarsest behavioural quotient. The access-protocol example distinguishes
 exact induction from a sound nondeterministic over-approximation. A disabled
 action control checks that availability is observable in branching semantics.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionFinite.Controls

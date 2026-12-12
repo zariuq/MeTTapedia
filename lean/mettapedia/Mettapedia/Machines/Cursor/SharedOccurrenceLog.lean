@@ -1,7 +1,10 @@
-import Mathlib.Data.Finset.Fold
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Fold
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.List.Basic
 
 /-!
 # Independent consumers of a bounded occurrence log
@@ -28,6 +31,8 @@ computation sharing, discover dependencies or continuation roots, account for
 payload bytes, or implement publication of borrowed native resources. A native
 consumer must publish any retained answer graph before acknowledging its cursor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,7 +67,8 @@ inductive Reply (Value : Type u) where
   | completed
   | cancelled
   | invalid
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.SharedOccurrenceLog.Reply
 
 def peek (state : State Value clients) (client : Fin clients) : Reply Value :=
   match state.positions client with
@@ -425,7 +431,8 @@ inductive Admission where
   | accepted
   | backpressure
   | completed
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.SharedOccurrenceLog.Admission
 
 /-- A refused input remains the caller's pending input; no earlier row is evicted. -/
 def append (state : State Value clients) (value : Value) : Admission × State Value clients :=

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeExtension
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeExtension
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
 
 /-!
 # Independent model recovery across the coded native augmentation
@@ -10,6 +12,9 @@ model along the original expression translation. The proof compares actual
 independent evaluator readouts. Complete native model recovery then detects
 equality from the original model, without equating the raw generated objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

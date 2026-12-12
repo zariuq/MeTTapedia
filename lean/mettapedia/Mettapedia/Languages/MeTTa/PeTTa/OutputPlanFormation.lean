@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanBranchRules
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanDataHeads
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanBranchRules
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanDataHeads
 
 /-!
 # Formation judgments for exposed-result compilation
@@ -10,6 +12,8 @@ They do not call the compiler or assume its successful output. This layer is
 compilation-rule correspondence; the emitted goals' operational adequacy is
 a further obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

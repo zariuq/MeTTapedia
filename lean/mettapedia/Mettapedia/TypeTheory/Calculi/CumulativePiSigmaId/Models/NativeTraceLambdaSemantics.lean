@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceContextual
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceContextual
 
 /-!
 # Typed trace semantics for the native lambda/application fragment
@@ -19,6 +21,8 @@ derivation and does not establish arbitrary native conversion soundness.
 No untyped universal domain or interpretation of arbitrary native constants
 is introduced.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

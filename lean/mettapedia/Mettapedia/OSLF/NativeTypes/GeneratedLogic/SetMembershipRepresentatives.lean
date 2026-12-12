@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTypes
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTypes
 
 /-!
 # Representatives of types
@@ -16,6 +18,9 @@ representatives are closed under forming sets of them.
   `everyOf_iff_reps`): a container of `x` has a formula exactly when `x` added to some of the representatives does,
   and some set has it exactly when some representative does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

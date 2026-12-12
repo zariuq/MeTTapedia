@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.Relational
-import Mettapedia.Machines.Cursor.Transfer
-import Mettapedia.Machines.Cursor.Controls
+module
+
+public import Mettapedia.Machines.Cursor.Relational
+public import Mettapedia.Machines.Cursor.Transfer
+public import Mettapedia.Machines.Cursor.Controls
 
 /-!
 # Representation transfer without a canonical state decoder
@@ -17,6 +19,9 @@ specializer can supply proposals, but producing them and proving their local
 law is separate work. These theorems do not manufacture a supercompiler,
 guarantee profitable switching, or authorize changing the current profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

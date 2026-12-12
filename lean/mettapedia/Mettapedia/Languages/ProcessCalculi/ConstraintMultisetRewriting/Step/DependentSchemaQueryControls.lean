@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramControls
 
 /-!+# Dependent type information controls a schema's absence query
 
@@ -7,6 +9,9 @@ stored row of unknown type. With no deciding type knowledge it is refused;
 when the type is constrained to a function type, it is admitted. Schema
 opening preserves those actual dependent-step verdicts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.Combinatorics.Quiver.Path
-import Mathlib.CategoryTheory.PathCategory.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.Combinatorics.Quiver.Path
+public import Mathlib.CategoryTheory.PathCategory.Basic
 
 /-!
 # Constructor Category from LanguageDef
@@ -41,6 +43,8 @@ constructors like `NQuote : Proc → Name` and `PDrop : Name → Proc`.
 - Meredith & Stay, "Operational Semantics in Logical Form" §5
 - Lambek & Scott, "Introduction to Higher Order Categorical Logic"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ConstructorCategory
 

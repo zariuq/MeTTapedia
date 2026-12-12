@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
 
 /-!
 # Sinkless collapse: pure structure without empties is one thing
@@ -32,6 +34,8 @@ statement "no member of the closure is empty" is about the hyperset.
 P. Aczel, *Non-well-founded Sets*, CSLI Lecture Notes 14, 1988, chapter 2 (`Ω` and strong
 extensionality).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

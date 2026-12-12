@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86FetchModel
-import Mettapedia.Machines.TIsa.X86PrefixRead
-import Mettapedia.Machines.TIsa.X86MovePrefix
+module
+
+public import Mettapedia.Machines.TIsa.X86FetchModel
+public import Mettapedia.Machines.TIsa.X86PrefixRead
+public import Mettapedia.Machines.TIsa.X86MovePrefix
 
 /-!
 # A fetched register MOV in the pinned Sail x86 model
@@ -15,6 +17,9 @@ The concrete control changes the ModRM destination bit and rejects the old
 answer. This instruction-level result is separate from emitted-program,
 ABI, native address linkage and generic compiler refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -223,12 +228,12 @@ namespace Controls
 
 variable [OtherOpcodeHandlers] [VectorOpcodeHandlers]
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
 
-private def mapped : State :=
+def mapped : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control
@@ -276,7 +281,7 @@ theorem wrong_result_refused : (Functions.x86_fetch_decode_execute ()).run mappe
   simp only [X86Move.lookup_putPointer, lookup_put_same] at destination
   exact (by decide : (some (0x1234#64)) ≠ some (0x1235#64)) destination
 
-private def altered : State := { mapped with mem := mapped.mem.insert 4098 (0xc0#8) }
+def altered : State := { mapped with mem := mapped.mem.insert 4098 (0xc0#8) }
 
 theorem altered_step : (Functions.x86_fetch_decode_execute ()).run altered =
     .ok () (X86Move.putPointer (put altered 8 (0x1234#64)) (0x1003#48)) := by

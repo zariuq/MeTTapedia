@@ -1,13 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestAdmission
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProofEvaluation
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeBundleComponents
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeRightOuterComponents
+module
 
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestAdmission
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestAdmission
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProofEvaluation
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProofEvaluation
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeBundleComponents
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeBundleComponents
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeRightOuterComponents
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeRightOuterComponents
 /-!
 # Independent source, bundle, target and refusal checks for the Vector branch.
 
 The producer, checker, source requests and proof limits are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

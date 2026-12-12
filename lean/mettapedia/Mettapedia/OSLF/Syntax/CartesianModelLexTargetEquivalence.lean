@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetFullness
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetFullness
 
 /-!
 # Relative finite-limit classification in small finitely complete targets
@@ -11,6 +13,8 @@ Together these give the universal property on objects and interpretation
 maps, with inverse, unit, counit, and triangle coherence supplied by the
 resulting categorical equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

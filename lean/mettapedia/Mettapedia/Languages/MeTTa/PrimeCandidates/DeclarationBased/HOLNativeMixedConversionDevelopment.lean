@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedConversionParallelSpine
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedConversionParallelSubstitution
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedConversionParallelSpine
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedConversionParallelSubstitution
 
 /-!
 # Cofinal List and identity development in the combined native package
@@ -10,6 +12,9 @@ it is neither erased nor replaced by an executable coherence oracle. These
 lemmas include the original List and identity roots in the same parallel
 relation as the relation-indexed List eliminator.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

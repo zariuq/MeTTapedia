@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+import all Mathlib.Data.List.Sort
 
 /-!
 # Matching at canonical forms
@@ -21,6 +24,9 @@ list is sorted, so a rest captures the canonical form of the original residual. 
 form drops repetitions, so a pattern that decomposes a set may have no counterpart: `{X, Y}`
 matches the presentation `{a, a}` and not its canonical form `{a}`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

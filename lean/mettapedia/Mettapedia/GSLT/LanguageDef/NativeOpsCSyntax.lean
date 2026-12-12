@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLex
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLex
 
 /-!
 # Syntax of the deployed native C fragment
@@ -8,6 +10,8 @@ selectors, explicit array initialization loops, labels and jumps. It is not a
 source function table or an executable runtime. Admission and typed lowering
 are separate operations on this syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

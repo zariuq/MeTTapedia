@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyClosure
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureRounds
-import Mettapedia.Machines.ReadOnlyQueryExpansion
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyClosure
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureRounds
+public import Mettapedia.Machines.ReadOnlyQueryExpansion
 
 /-!
 # The native inference call graph as adaptive read programs
@@ -17,6 +19,9 @@ annotations, not subtype-closed inferred types. An expression operator is
 recursively inferred only when its direct declarations are empty. Metatype
 formals and the first empty tuple component retain the existing demand cuts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

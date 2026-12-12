@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Core.RelationPresentation
-import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
+module
+
+public import Mettapedia.GSLT.Core.RelationPresentation
+public import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
 
 /-! # Authored routes interpreted as proof-relevant relations -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.RelationPresentation
 namespace AuthoredRoute

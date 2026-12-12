@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.Amortized
-import Mettapedia.Machines.Cursor.Transfer
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mettapedia.Machines.Cursor.Amortized
+public import Mettapedia.Machines.Cursor.Transfer
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Sequence cursors: tails, array slices, and bounded prefetch
@@ -14,6 +16,8 @@ but an amortized bound for every adaptive client, including early stopping.
 Charges in the prefetch theorem count elements loaded from backing storage;
 they are not measured instructions, allocations, or seconds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

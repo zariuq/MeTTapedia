@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.CandidateLocalization
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationFoldConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.CandidateLocalization
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationFoldConformance
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -203,7 +207,7 @@ theorem matchApplicationTypeArguments_scoped_inert
 
 /-! ## Boundary canaries -/
 
-private def closedPolicy : SelectedTypePolicy :=
+protected def closedPolicy : SelectedTypePolicy :=
   ⟨.expression [.symbol "->", .symbol "R"], [], .symbol "R", rfl⟩
 
 /-- Positive: an empty runtime argument fold recovers an inert empty private
@@ -211,17 +215,19 @@ presentation and the literal selected return. -/
 theorem empty_runtime_fold_localizes :
     ∃ substitution,
       LocalizedSelectedTypePolicyRel [] Bindings.empty Atom.undefinedType []
-        closedPolicy substitution
+        LeaTTaSelectedTypePolicyConformance.closedPolicy substitution
         ⟨Bindings.empty.assignments ++ substitution,
           Bindings.empty.equalities⟩ ∧
       ObservedTypeAlphaRel (substitution.apply (.symbol "R"))
         (decodeModelAtom
           (Metta.instantiate Metta.Bindings.empty (.sym "R"))) := by
   apply matchApplicationTypeArguments_localized_unconstrained
-      (policy := closedPolicy) (leaOutput := Metta.Bindings.empty)
+      (policy := LeaTTaSelectedTypePolicyConformance.closedPolicy) (leaOutput := Metta.Bindings.empty)
   · rfl
   · exact Or.inl rfl
-  · simp [closedPolicy, AtomsAvoid, specBindingVars, Bindings.empty]
-  · simp [closedPolicy, AtomsAvoid, specBindingVars, Bindings.empty]
+  · simp [LeaTTaSelectedTypePolicyConformance.closedPolicy, AtomsAvoid, specBindingVars, Bindings.empty]
+  · simp [LeaTTaSelectedTypePolicyConformance.closedPolicy, AtomsAvoid, specBindingVars, Bindings.empty]
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaSelectedTypePolicyConformance
+
+end

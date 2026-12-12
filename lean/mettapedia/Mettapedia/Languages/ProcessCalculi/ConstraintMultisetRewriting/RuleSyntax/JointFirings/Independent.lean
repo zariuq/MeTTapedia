@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Independent members: the bag is admitted exactly when each member is, and runs in any order
@@ -37,6 +39,8 @@ reads a row and tells it is `6`. Each match is admitted alone (`five_admitted`, 
 the two is jointly fresh (`pair_fresh`) and is refused (`pair_refused`): its joint information binds `x`
 to `5` and to `6`. The one hypothesis that fails is that the state mentions only fixed terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -281,10 +285,11 @@ def program : Program Tm := {Examples.answer, answerSix}
 def shiftBy (k : ℕ) : Subst atoms := fun n => Term.var (n + k)
 
 /-- Read the row and tell it is `5`, the rule's `x` opened as `x₁`. -/
-def five : OneMember action ℕ program := ⟨Examples.answer, Or.inl rfl, shiftBy 1, ⟨[], [0], []⟩, []⟩
+def five : OneMember action ℕ program := ⟨Examples.answer, ⟨none, rfl⟩, shiftBy 1, ⟨[], [0], []⟩, []⟩
 
 /-- Read the row and tell it is `6`, the rule's `x` opened as `x₂`. -/
-def six : OneMember action ℕ program := ⟨answerSix, Or.inr rfl, shiftBy 2, ⟨[], [0], []⟩, []⟩
+def six : OneMember action ℕ program :=
+  ⟨answerSix, ⟨some PUnit.unit, rfl⟩, shiftBy 2, ⟨[], [0], []⟩, []⟩
 
 /-- **The bag of the two.** -/
 def pair : Bag ℕ E program PUnit.unit := bagOf action [five, six]

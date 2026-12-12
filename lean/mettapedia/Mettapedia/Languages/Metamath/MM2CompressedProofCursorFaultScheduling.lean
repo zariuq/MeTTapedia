@@ -1,7 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderProofCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAssertionCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAdvanceCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderProofCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAssertionCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAdvanceCanary
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

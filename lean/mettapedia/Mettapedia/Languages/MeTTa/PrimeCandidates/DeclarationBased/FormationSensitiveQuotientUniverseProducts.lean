@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientUniverses
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientProducts
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientUniverses
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientProducts
 
 /-!
 # Universe closure for the same native products and sums
@@ -16,6 +18,9 @@ substitution laws have already been proved on this same CwF. This remains
 a syntactic constructor model, not an external set/presheaf interpretation
 or a runtime code generator.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -90,7 +95,7 @@ def betaSums (signature : Declaration.Signature Tower.Head) :
   fst_pair := (QuotientProducts.sigma_beta signature).1
   snd_pair := (QuotientProducts.sigma_beta signature).2
 
-private theorem max_self_below (level : LevelExpr Nat) : Below (.max level level) level := by
+theorem max_self_below (level : LevelExpr Nat) : Below (.max level level) level := by
   intro valuation
   simp only [LevelExpr.eval, max_self]
   exact Nat.le_refl _

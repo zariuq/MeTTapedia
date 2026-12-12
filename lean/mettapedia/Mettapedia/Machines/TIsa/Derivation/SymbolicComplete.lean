@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicSearch
-import Mettapedia.Machines.TIsa.Derivation.SymbolicBatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleBodySyntax
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicSearch
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicBatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleBodySyntax
 
 /-!
 # Exhausting matches is a separate observation
@@ -12,6 +14,8 @@ population of isolated matches at the entry store. Which matches count
 as the same is explicit; reopening a rule or allocating fresh output
 identities must not create another match.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,29 +37,20 @@ structure Keying (rules : Rules signature) where
   stable : ∀ {before : SymbolicFiring.World signature ℕ} {first second : Firing before rules.program},
     SameInput first second → identity.key first = identity.key second
 
-private def ruleFields (rule : RuleSyntax.Rule (Terms (Term signature))) :
-    RuleInstance (Term signature) × List (Term signature) := (rule.body, rule.collect)
-
-private theorem ruleFields_injective : Function.Injective (ruleFields (signature := signature)) := by
-  intro first second equal
-  obtain ⟨⟨⟩, body, collect⟩ := first
-  obtain ⟨⟨⟩, otherBody, otherCollect⟩ := second
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj equal
-  rfl
-
 variable [DecidableEq signature.vars] [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
 
+/-- **The ordered keying**: a firing is keyed by its site, its taken rows and its read rows. Sites of
+the program of a list are positions of the list, so equality of keys is decidable. -/
 def ordered (rules : Rules signature) : Keying rules where
   identity := MatchIdentity.ordered
   equality := by
-    letI : DecidableEq (RuleSyntax.Rule (Terms (Term signature))) :=
-      fun _ _ => decidable_of_iff _ ruleFields_injective.eq_iff
-    exact inferInstanceAs (DecidableEq (RuleSyntax.Rule (Terms (Term signature)) × List ℕ × List ℕ))
+    letI : DecidableEq rules.program.Site := (RuleSyntax.Program.ofListSiteEquiv rules).decidableEq
+    exact inferInstanceAs (DecidableEq (rules.program.Site × List ℕ × List ℕ))
   stable := by
     intro before first second same
     change firingKey first = firingKey second
     unfold firingKey
-    rw [same.rule, same.taken, same.read]
+    rw [same.site, same.taken, same.read]
 
 variable (slots : signature.vars ≃ ℕ) (keying : Keying rules) (before : LiveWorld signature)
 
@@ -92,7 +87,7 @@ theorem populationOK_exact
     (batch : Bag ℕ (ext (FirstOrder.action signature)) rules.program before.state.frame) :
     populationOK slots keying before region batch = true ↔
       (∀ key ∈ batch.keysBy keying.identity, region key = true) ∧ batch.DistinctBy keying.identity ∧
-      batch.CompleteBy (act signature) before.state keying.identity {k | region k = true} := by
+      batch.CompleteBy (act signature) before.state keying.identity (fun k => region k = true) := by
   simp only [populationOK, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.all_eq_true,
     Bool.not_eq_true', Bag.DistinctBy, Bag.CompleteBy]
   constructor
@@ -115,10 +110,12 @@ inductive Policy where
 def Admits (policy : Policy)
     (batch : Bag ℕ (ext (FirstOrder.action signature)) rules.program before.state.frame) : Prop :=
   match policy with
-  | .every => batch.AdmitsEveryBy (act signature) before.state keying.identity {k | region k = true}
-  | .unique => batch.AdmitsUniqueBy (act signature) before.state keying.identity {k | region k = true}
+  | .every => batch.AdmitsEveryBy (act signature) before.state keying.identity (fun k => region k = true)
+  | .unique => batch.AdmitsUniqueBy (act signature) before.state keying.identity (fun k => region k = true)
 
-private def widthOK (policy : Policy) (size : ℕ) : Bool :=
+/-- The width a policy allows: any for `every`, one for `unique`. Public: the statements below
+name it. -/
+def widthOK (policy : Policy) (size : ℕ) : Bool :=
   match policy with
   | .every => true
   | .unique => decide (size = 1)
@@ -128,10 +125,8 @@ theorem admits_iff (policy : Policy) (selection : SymbolicBatch.Prepared (progra
       populationOK slots keying before region selection.batch = true ∧
       widthOK policy selection.batch.members.length = true := by
   rw [populationOK_exact]
-  have region_eq (k : keying.identity.Key) :
-      ({k | region k = true} : Set keying.identity.Key) k ↔ region k = true := Iff.rfl
   cases policy <;>
-    simp [Admits, Bag.AdmitsEveryBy, Bag.AdmitsUniqueBy, widthOK, SymbolicBatch.Admits, and_assoc, region_eq]
+    simp [Admits, Bag.AdmitsEveryBy, Bag.AdmitsUniqueBy, widthOK, SymbolicBatch.Admits, and_assoc]
 
 def demandOK (policy : Policy)
     (batch : Bag ℕ (ext (FirstOrder.action signature)) rules.program before.state.frame) : Bool :=
@@ -164,3 +159,5 @@ theorem evaluate_exact (policy : Policy) (selection : SymbolicBatch.Prepared (pr
   · simp [evaluate, demandOK, admits_iff slots keying before region, population]
 
 end Mettapedia.Machines.TIsa.Derivation.SymbolicComplete
+
+end

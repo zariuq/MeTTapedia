@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorDataPredicates
+module
+
+public import Mettapedia.Logic.HOL.ConstructorDataPredicates
 
 /-!
 # Predicates built from curried field programs
@@ -8,6 +10,8 @@ equality with a curried result, conjunction and finite choice share the
 substitution-aware argument abstraction. Their denotation laws expose the
 original field values rather than a decoded or chosen representative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

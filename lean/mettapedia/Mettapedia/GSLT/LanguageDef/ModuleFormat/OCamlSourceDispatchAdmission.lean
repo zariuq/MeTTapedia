@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDoubleDispatchAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClosureAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionBindingProperties
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDoubleDispatchAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClosureAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionBindingProperties
 
 /-! Admission follows the actual indexed source instruction compiler.
 These families require no supplied plan-completeness certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

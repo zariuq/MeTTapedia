@@ -1,4 +1,6 @@
-import Mettapedia.Machines.StoredIdUnification
+module
+
+public import Mettapedia.Machines.StoredIdUnification
 
 /-!
 # Reusing a stored-view alignment across shape rows
@@ -13,6 +15,8 @@ query variable facing a constructor is not evidence that no row can match.
 The indexed row type enforces arity. A packed native array must separately
 establish that invariant and preserve the captured binding context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

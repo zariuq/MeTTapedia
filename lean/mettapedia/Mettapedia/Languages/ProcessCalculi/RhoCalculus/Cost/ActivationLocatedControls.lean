@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientCanonicalEntry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientCanonicalEntry
 
 /-!
 # Location and exact-authority controls for canonical generated entry
@@ -7,6 +9,9 @@ A nonempty signed process is quoted as a closed channel. Its actual generated
 parser image enables a real canonical runtime path. Different canonical
 locations and different literal signature atoms block the existing catalogue.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PinnedRuleUse
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.HeapPublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PinnedRuleUse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.HeapPublication
 
 /-! # Reusing a decoded clause at an immutable node, not an occurrence grant
 Resolving the chosen occurrence and path may return an old node after a
 publication. In the same append-only heap history, that node still has
 the same body. The caller must separately recheck selection and authority.
 No address from a different heap or a reclaimed generation is certified. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHandleReuse
 open Publication RulePositions RuleDomains RuleData
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

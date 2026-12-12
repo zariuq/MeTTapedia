@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.CompressedByteClassifierMM2GSLTBridge
-import Mettapedia.Languages.Metamath.MM2CompressedProofSingleIndexAcceptCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofInvalidByteCanary
+module
+
+public import Mettapedia.Languages.Metamath.CompressedByteClassifierMM2GSLTBridge
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSingleIndexAcceptCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofInvalidByteCanary
 
 /-!
 # Compact byte GSLT boundary to a bounded MM2 execution
@@ -14,6 +16,9 @@ The scope is deliberately bounded: one `A` byte selecting heap entry zero and
 one malformed byte.  It is an execution boundary for the reusable byte-stage
 transformation, not a claim of arbitrary compressed-proof adequacy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

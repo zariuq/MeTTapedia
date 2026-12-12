@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceCapture
-import Mettapedia.GSLT.Compilation.EvaluationSourceContractions
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceCapture
+public import Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 /-! # Complete raw contraction tables for directional source rows
 
@@ -7,6 +9,9 @@ Every competitor at the requested constructor comes from the ordered source
 inventory. A declared non-capture row can coexist with ordinary capture
 rows at the same constructor, and with arbitrary rows at other heads.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -28,15 +33,12 @@ private theorem contraction_law (n : Layout) (sort : String) (r : RewriteRule) (
   let w := contractionRule n r i sort (n.wrapperName r)
   have byCapture (read : ReferenceStep.readsByCapture r = true) (lhs : Uniform.DirectLeftMatching.admits w = true)
       (rhs : ReferenceStep.readsByCapture w = true) : ScopedContraction.reads n r i sort = true := by
-    change (r.premises.isEmpty && Uniform.StepPremises.captureCompatible r && Uniform.StepPremises.captureCompatible w) = true
+    change (r.premises.isEmpty && (Uniform.StepPremises.captureCompatible r && ReferenceStep.readsByCapture r) &&
+      (Uniform.StepPremises.captureCompatible w && ReferenceStep.readsByCapture w)) = true
     simp [Uniform.StepPremises.captureCompatible,empty,direct,read,lhs,rhs]
   refine ⟨empty,?_⟩
   cases given : r.bindings with
-  | none =>
-    have plain : w.bindings = none := by simp [w,contractionRule,given]
-    apply ScopedContraction.fires_iff
-    exact byCapture (by simp [ReferenceStep.readsByCapture,given]) (wrapped_undeclared_direct n r i sort given direct)
-      (by simp [ReferenceStep.readsByCapture,plain])
+  | none => exact undeclared_fires_iff n r i sort given empty direct
   | some d =>
     cases reading : ReferenceStep.readsByCapture r with
     | true => exact ScopedContraction.fires_iff n r i sort (byCapture reading

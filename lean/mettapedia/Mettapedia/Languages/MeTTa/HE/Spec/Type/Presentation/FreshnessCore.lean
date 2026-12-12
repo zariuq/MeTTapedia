@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
 
 /-!
 # Primitive freshness vocabulary for type presentations
@@ -9,6 +11,9 @@ deliberately depends only on the base presentation layer, so higher semantic
 interfaces can state one separation contract without creating an import
 cycle or depending on a concrete fresh-name generator.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Freshness
 

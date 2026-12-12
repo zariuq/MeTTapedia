@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentResultFamilies
-import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionPredicates
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentResultFamilies
+public import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionPredicates
 
 /-!
 # Native application into dependent result objects
@@ -9,6 +11,9 @@ an actual dependent section over supported arguments. The result carries its
 raw term and native typing support at the argument-instantiated codomain.
 No converse from arbitrary sections to Agda terms is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,7 +45,7 @@ noncomputable def nativeApplicationSections :
 theorem nativeApplicationSections_value {X Y : FunctionBase} (step : X ⟶ Y)
     (function : localFunctions.obj X) (argument : localArguments.obj Y) :
     ((nativeApplicationSections.app X function).app Y step argument).val =
-      Statics.app ((terms .term).map step.val function.val) argument.val := rfl
+      Statics.app ((terms .term).map step.hom function.val) argument.val := rfl
 
 theorem nativeApplicationSections_typed {X Y : FunctionBase} (step : X ⟶ Y)
     (function : localFunctions.obj X) (argument : localArguments.obj Y) :

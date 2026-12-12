@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Structural measures of scoped equation instances
@@ -10,6 +12,9 @@ An occurrence substitution consisting of variables is a renaming and preserves
 these counts. Schema sizes are affine in captured metavariable body sizes;
 balancing both the constant contribution and multiplicities earns preservation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

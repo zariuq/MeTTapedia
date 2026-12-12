@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
-import Mettapedia.Data.List.MapFixed
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
+public import Mettapedia.Data.List.MapFixed
 
 /-!
 # The binder reading of rows
@@ -29,6 +31,9 @@ slot's binders (`CoreReduction.etaLong`).
 keeps a pattern in the representation of its terms (`unwrap_etaLong`); so do they a language
 (`unwrapLanguage_bindNamesLanguage`, `unwrapLanguage_etaLongLanguage`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

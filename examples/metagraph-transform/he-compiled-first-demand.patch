@@ -1,0 +1,656 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -240,6 +240,10 @@
+ #define TCALC_SPACE_MAX_HEADS 512u
+ #define TCALC_SPACE_MAX_LOCALS 512u
+ #define TCALC_SPACE_MAX_ANSWERS 65536u
++
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++#define TCALC_OBSERVE_FIRST ((CettaTcalcObservation)(CETTA_TCALC_OBSERVE_MULTISET_AUTO + 1))
++#endif
+ #define TCALC_SPACE_MAX_SLG_CALLS 262144u
+ #define TCALC_SPACE_MAX_SLG_DERIVS 524288u
+ #define TCALC_SPACE_BUDGET UINT64_C(2000000)
+@@ -399,6 +403,10 @@
+     bool col_has_nested_float[TCALC_DATA_IDX_COLS];
+     TcalcKeyIndex pair12_idx;
+     bool pair12_has_float;
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    bool first_checked;
++    bool first_plain;
++#endif
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+     TcalcResidentFacts resident;
+ #endif
+@@ -519,6 +527,10 @@
+     uint32_t *head_off;
+     uint32_t *head_clause_idx;
+     uint32_t head_count;
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    /* Syntax-only certificates, owned and invalidated by the compiled entry. */
++    uint8_t *first_head;
++#endif
+     size_t data_fact_len;
+     uint64_t compile_count;
+     uint64_t hit_count;
+@@ -589,6 +601,10 @@
+     }
+     tcalc_key_idx_free(&rel->pair12_idx);
+     rel->pair12_has_float = false;
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    rel->first_checked = false;
++    rel->first_plain = false;
++#endif
+     rel->ready = false;
+ }
+ 
+@@ -633,6 +649,10 @@
+     free(entry->head_syms);
+     free(entry->head_off);
+     free(entry->head_clause_idx);
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    free(entry->first_head);
++    entry->first_head = NULL;
++#endif
+     entry->head_syms = NULL;
+     entry->head_off = NULL;
+     entry->head_clause_idx = NULL;
+@@ -2808,7 +2828,9 @@
+        TCALC_FACT_NORMALIZE_ROOT, TCALC_FACT_SUSPEND_LOAN,
+        TCALC_FACT_ASSEMBLED = 13, TCALC_FACT_NATIVE_KEY, TCALC_FACT_KEY_HIT,
+        TCALC_FACT_KEY_OWNED, TCALC_FACT_NATIVE_DISPATCH, TCALC_FACT_OWNED_DISPATCH,
+-       TCALC_FACT_OWNED_HIT, TCALC_FACT_SHAPE_HIT };
++       TCALC_FACT_OWNED_HIT, TCALC_FACT_SHAPE_HIT, TCALC_FACT_FIRST_ATTEMPT,
++       TCALC_FACT_FIRST_CLAUSE, TCALC_FACT_FIRST_ANSWER, TCALC_FACT_FIRST_REFUSED,
++       TCALC_FACT_FIRST_OP, TCALC_FACT_FIRST_CALL };
+ void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
+ #define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
+ 
+@@ -4312,6 +4334,9 @@
+                                              CettaLanguageId language_id,
+                                              CettaTcalcObservation observation) {
+     if (!entry) return false;
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    if (observation == TCALC_OBSERVE_FIRST) return language_id == CETTA_LANGUAGE_HE;
++#endif
+     if (observation == CETTA_TCALC_OBSERVE_MULTISET ||
+         observation == CETTA_TCALC_OBSERVE_PRESENCE ||
+         g_tcalc_eval_mode == 2)
+@@ -4741,6 +4766,14 @@
+     bool is_auto_early = (observation == CETTA_TCALC_OBSERVE_MULTISET_AUTO_EARLY);
+     bool is_auto = is_auto_early || (observation == CETTA_TCALC_OBSERVE_MULTISET_AUTO);
+     bool presence_only = (observation == CETTA_TCALC_OBSERVE_PRESENCE);
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    bool first_only = observation == TCALC_OBSERVE_FIRST;
++    if (first_only && (language_id != CETTA_LANGUAGE_HE ||
++        CETTA_COORDINATION_ACTIVE() || space->overlay_base || space_has_dependencies(space) ||
++        (space->match_backend.kind != SPACE_ENGINE_NATIVE &&
++         space->match_backend.kind != SPACE_ENGINE_NATIVE_CANDIDATE_EXACT)))
++        return false;
++#endif
+     TcalcBranchProbeSlot *probe_slot = NULL;
+     if (!presence_only && !space->overlay_base) {
+         uint64_t inst = space_instance_id(space);
+@@ -4801,6 +4834,10 @@
+     Atom *ready_call = call;
+     bool was_already_compiled = false;
+     if (!all_inert) {
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++        /* Looking for a compiled prefix does not evaluate an operand. */
++        if (first_only) return false;
++#endif
+         pthread_mutex_lock(&cache->lock);
+         uint64_t inst = space_instance_id(space);
+         for (size_t i = 0u; i < cache->len; i++) {
+@@ -4898,6 +4935,11 @@
+             if (tcalc_ground_atom_to_tc(entry->terms, entry->bool_sym,
+                                         entry->float_sym, ready_call, 0u,
+                                         &call_tc, message, sizeof message)) {
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++                if (first_only)
++                    handled = tcalc_space_exec_first(entry, call_tc, a, out);
++                else
++#endif
+                 handled = tcalc_space_exec_slg(entry, call_tc, ready_call,
+                                                language_id, presence_only, a, out);
+             }
+@@ -4927,6 +4969,14 @@
+     return handled;
+ }
+ 
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++bool cetta_tcalc_space_try_first(struct CettaLibraryContext *ctx, Space *space,
++                                Arena *a, Atom *call, CettaCallOutcome *out) {
++    return cetta_tcalc_space_try_eval(ctx, space, a, call, CETTA_LANGUAGE_HE,
++                                    TCALC_OBSERVE_FIRST, out);
++}
++#endif
++
+ static Atom *tcalc_space_build_program_atom(const TcalcSpaceCacheEntry *entry,
+                                             CettaLanguageId language_id,
+                                             Arena *a) {
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -817,6 +817,23 @@
+     uint32_t callee_id;
+ } TcalcSlgEdge;
+ 
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++typedef struct TcalcFirstReceive {
++    const struct TcalcFirstReceive *caller;
++    uint32_t clause, pc, query_depth;
++    TcTerm target;
++    const TcalcSlgLocal *locals;
++} TcalcFirstReceive;
++
++typedef struct {
++    const TcalcFirstReceive *receive;
++    Arena *arena;
++    Atom *answer;
++    TcTerm empty, error;
++    uint32_t stack_depth;
++} TcalcFirstDemand;
++#endif
++
+ #ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+ typedef TcalcSlgLocal TcalcSlgCallKey;
+ #else
+@@ -838,6 +855,9 @@
+     uint64_t work;
+     uint32_t branch_seq;
+     TcTerm max_term_seen;
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    TcalcFirstDemand *first;
++#endif
+ 
+     /* Call table (id = 0 .. call_len - 1) */
+     TcalcSlgCallKey *call_keys;
+@@ -891,6 +911,62 @@
+ #endif
+ } TcalcSlgState;
+ 
++static inline bool tcalc_slg_closed(const TcalcSlgState *st) {
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    if (st->first && st->first->answer) return true;
++#endif
++    return st->fallback;
++}
++
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++#ifdef TCALC_SLG_BINDING_LOANS
++static bool tcalc_slg_native_plain(const TermUniverse *u, AtomId atom, uint32_t depth);
++#endif
++
++static bool tcalc_first_plain_term(TcTerms *terms, TcTerm term, uint32_t depth,
++                                   bool pattern) {
++    if (!term || depth > TCALC_SPACE_MAX_DEPTH) return false;
++    switch (tc_kind(terms, term)) {
++    case TC_INTEGER:
++        return true;
++    case TC_LOCAL:
++        return pattern;
++    case TC_SYMBOL:
++    case TC_STRING: {
++        size_t n = 0u;
++        const char *bytes = tc_bytes(terms, term, &n);
++        return bytes && !memchr(bytes, '\0', n);
++    }
++    case TC_EXPRESSION:
++        for (uint32_t i = 0u; i < tc_length(terms, term); i++)
++            if (!tcalc_first_plain_term(terms, tc_item(terms, term, i), depth + 1u, pattern))
++                return false;
++        return true;
++    default:
++        return false;
++    }
++}
++
++/* Numeric representation ambiguity can change a selected posting's
++ * order. A checked plain relation's postings retain ordinary source
++ * order. Refresh replaces the relation and clears the certificate. */
++static bool tcalc_first_plain_relation(TcalcSpaceCacheEntry *entry, TcalcDataRelIndex *rel) {
++    if (rel->first_checked) return rel->first_plain;
++    bool plain = true;
++    for (uint32_t i = 0u; plain && i < rel->atom_len; i++) {
++#if defined(TCALC_SLG_BINDING_LOANS) && defined(CETTA_TCALC_RESIDENT_FACT_PROBE)
++        if (rel->resident.owner)
++            plain = tcalc_slg_native_plain(rel->resident.owner, rel->resident.roots[i], 0u);
++        else
++#endif
++            plain = tcalc_first_plain_term(entry->terms, rel->atoms[i], 0u, false);
++    }
++    rel->first_checked = true;
++    rel->first_plain = plain;
++    return plain;
++}
++#endif
++
+ static void tcalc_slg_free(TcalcSlgState *st) {
+     free(st->call_keys);
+     free(st->call_matched);
+@@ -1359,6 +1435,13 @@
+                                 uint32_t pc, TcalcSlgLocal *locals, uint32_t sub_off,
+                                 uint32_t sub_len, uint32_t query_depth);
+ 
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++static void tcalc_slg_first_expand(TcalcSlgState *st, TcTerm call,
++                                    const TcalcFirstReceive *receive);
++static void tcalc_slg_first_return(TcalcSlgState *st, TcTerm value);
++static bool tcalc_first_proves_complete(TcalcSpaceCacheEntry *entry, TcTerm call);
++#endif
++
+ /* Execute one indexed data pattern match against REL, invoking either the next
+  * join leg (if JOIN != NULL and LEG_POS + 1 < JOIN->nlegs) or continuing the
+  * clause frame at NEXT_PC. Uses O(1) 2-arg composite and min-cardinality 1-arg
+@@ -1374,6 +1457,12 @@
+     if (rel_idx >= entry->data_dep_len) return;
+     TcalcDataRelIndex *rel = &entry->data_rels[rel_idx];
+     if (rel->atom_len == 0u) return;
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    if (st->first && !tcalc_first_plain_relation(entry, rel)) {
++        st->fallback = true;
++        return;
++    }
++#endif
+ 
+     uint32_t arity = tc_length(terms, pat_tc);
+     if (arity < rel->min_arity || arity > rel->max_arity) return;
+@@ -1454,9 +1543,12 @@
+ 
+     bool more_legs = join && (leg_pos + 1u < join->nlegs);
+     uint32_t next_leg_idx = more_legs ? join->order[leg_pos + 1u] : 0u;
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    if (st->first && more_legs) next_leg_idx = leg_pos + 1u;
++#endif
+ 
+     if (use_idx) {
+-        for (uint32_t occ = chain_head; occ != UINT32_MAX && !st->fallback;
++        for (uint32_t occ = chain_head; occ != UINT32_MAX && !tcalc_slg_closed(st);
+              occ = use_idx->next_occ[occ]) {
+             if (tcalc_data_arity(terms, rel, occ) != arity) continue;
+             memcpy(trial, locals, (size_t)cl->nlocals * sizeof(*trial));
+@@ -1476,7 +1568,7 @@
+             }
+         }
+     } else {
+-        for (uint32_t occ = 0u; occ < rel->atom_len && !st->fallback; occ++) {
++        for (uint32_t occ = 0u; occ < rel->atom_len && !tcalc_slg_closed(st); occ++) {
+             if (tcalc_data_arity(terms, rel, occ) != arity) continue;
+             memcpy(trial, locals, (size_t)cl->nlocals * sizeof(*trial));
+             if (tcalc_slg_match_data(entry, rel, occ, pat_tc,
+@@ -1509,12 +1601,15 @@
+     const TcalcExecClause *cl = &entry->clauses[clause_idx];
+     TcTerms *terms = entry->terms;
+ 
+-    while (pc < cl->op_len && !st->fallback) {
++    while (pc < cl->op_len && !tcalc_slg_closed(st)) {
+         if (++st->work > TCALC_SPACE_BUDGET) {
+             st->fallback = true;
+             return;
+         }
+         const TcalcExecOp *op = &cl->ops[pc];
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++        if (st->first) TCALC_FACT_EVENT(TCALC_FACT_FIRST_OP, 1u);
++#endif
+         switch (op->kind) {
+         case TCEXEC_EMPTY:
+             return;
+@@ -1666,7 +1761,7 @@
+             memcpy(trial, locals, (size_t)cl->nlocals * sizeof(*trial));
+             tcalc_slg_run_frame(st, caller_id, clause_idx, bo1, pc + 1u,
+                                 trial, sub_off, sub_len, query_depth + 1u);
+-            if (!st->fallback) {
++            if (!tcalc_slg_closed(st)) {
+                 uint32_t bo2 = (sub_len == 0u) ? ++st->branch_seq : branch_ord;
+                 memcpy(trial, locals, (size_t)cl->nlocals * sizeof(*trial));
+                 tcalc_slg_run_frame(st, caller_id, clause_idx, bo2, op->jump_pc,
+@@ -1690,7 +1785,7 @@
+                 ? trial_small : malloc((size_t)cl->nlocals * sizeof(*trial));
+             if (!trial) { st->fallback = true; return; }
+             uint32_t dst_idx = tc_index(terms, op->target);
+-            for (uint32_t i = 0u; i < n && !st->fallback; i++) {
++            for (uint32_t i = 0u; i < n && !tcalc_slg_closed(st); i++) {
+                 uint32_t bo = (sub_len == 0u) ? ++st->branch_seq : branch_ord;
+                 memcpy(trial, locals, (size_t)cl->nlocals * sizeof(*trial));
+                 trial[dst_idx] = tc_item(terms, seq, i);
+@@ -1713,7 +1808,11 @@
+             if (op->jump_pc >= entry->join_len) { st->fallback = true; return; }
+             const TcalcJoinSpec *join = &entry->joins[op->jump_pc];
+             if (join->nlegs == 0u) { pc++; break; }
+-            const TcalcJoinLeg *first = &join->legs[join->order[0]];
++            uint32_t first_leg = join->order[0];
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++            if (st->first) first_leg = 0u;
++#endif
++            const TcalcJoinLeg *first = &join->legs[first_leg];
+             tcalc_slg_exec_indexed_query(
+                 st, caller_id, clause_idx, branch_ord, pc + 1u, locals,
+                 sub_off, sub_len, query_depth, join, 0u,
+@@ -1721,6 +1820,9 @@
+             return;
+         }
+         case TCEXEC_HO_CALL: {
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++            if (st->first) { st->fallback = true; return; }
++#endif
+             TcTerm sub_tc = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             if (!tcalc_term_is_real_expr(terms, entry, sub_tc) ||
+@@ -1781,6 +1883,9 @@
+             return;
+         }
+         case TCEXEC_HO_LIST: {
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++            if (st->first) { st->fallback = true; return; }
++#endif
+             if (op->jump_pc >= entry->ho_list_len) { st->fallback = true; return; }
+             const TcalcHoListSpec *spec = &entry->ho_lists[op->jump_pc];
+             TcTerm list_tc = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+@@ -1835,6 +1940,24 @@
+             return;
+         }
+         case TCEXEC_CALL: {
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++            if (st->first) {
++                TcTerm call = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
++                if (st->fallback) return;
++                /* This operand can have complete demand in the owner. Its
++                 * unused suffix must not diverge or call an opaque provider. */
++                if (!tcalc_first_proves_complete(entry, call)) {
++                    st->fallback = true;
++                    return;
++                }
++                TcalcFirstReceive continuation = {
++                    st->first->receive, clause_idx, pc + 1u, query_depth,
++                    op->target, locals
++                };
++                tcalc_slg_first_expand(st, call, &continuation);
++                return;
++            }
++#endif
+ #ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+             uint32_t sub_id = tcalc_slg_demand_recipe(st, op->primary, locals);
+ #else
+@@ -1853,6 +1976,13 @@
+             return;
+         }
+         case TCEXEC_RETURN: {
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++            if (st->first) {
++                TcTerm val = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
++                if (!st->fallback) tcalc_slg_first_return(st, val);
++                return;
++            }
++#endif
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+             TcalcSlgLocal built = tcalc_slg_assemble_borrowed(entry, op->primary,
+                                                                  locals, &st->fallback);
+@@ -2215,6 +2345,200 @@
+     return true;
+ }
+ #endif
++
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++enum {
++    TCALC_FIRST_STACK = 96u,
++    TCALC_FIRST_PLAIN_KNOWN = 1u, TCALC_FIRST_PLAIN = 2u,
++    TCALC_FIRST_FINITE_PENDING = 4u, TCALC_FIRST_FINITE_NO = 8u,
++    TCALC_FIRST_FINITE_YES = 16u,
++};
++
++static uint32_t tcalc_first_head_index(const TcalcSpaceCacheEntry *entry, TcTerm head) {
++    uint32_t i = 0u;
++    while (i < entry->head_count && entry->head_syms[i] != head) i++;
++    return i;
++}
++
++static bool tcalc_first_plain_head(TcalcSpaceCacheEntry *entry, uint32_t hidx) {
++    uint8_t *cert = &entry->first_head[hidx];
++    if (*cert & TCALC_FIRST_PLAIN_KNOWN) return (*cert & TCALC_FIRST_PLAIN) != 0u;
++    *cert |= TCALC_FIRST_PLAIN_KNOWN;
++    for (uint32_t k = entry->head_off[hidx]; k < entry->head_off[hidx + 1u]; k++) {
++        const TcalcExecClause *cl = &entry->clauses[entry->head_clause_idx[k]];
++        if (!tcalc_first_plain_term(entry->terms, cl->lhs_tc, 0u, true))
++            return false;
++    }
++    *cert |= TCALC_FIRST_PLAIN;
++    return true;
++}
++
++/* A finite compiled subgraph permits local truncation even where the source
++ * operand is strict in completion, but not where it observes effects or a
++ * source budget. Reject an unknown call, back edge or non-forward opcode. */
++static bool tcalc_first_finite_head(TcalcSpaceCacheEntry *entry, TcTerm head, uint32_t depth) {
++    if (depth >= TCALC_FIRST_STACK) return false;
++    uint32_t hidx = tcalc_first_head_index(entry, head);
++    if (hidx == entry->head_count) return false;
++    uint8_t *cert = &entry->first_head[hidx];
++    if (*cert & TCALC_FIRST_FINITE_YES) return true;
++    if (*cert & (TCALC_FIRST_FINITE_PENDING | TCALC_FIRST_FINITE_NO)) return false;
++    *cert |= TCALC_FIRST_FINITE_PENDING;
++    bool finite = true;
++    for (uint32_t k = entry->head_off[hidx]; finite && k < entry->head_off[hidx + 1u]; k++) {
++        const TcalcExecClause *cl = &entry->clauses[entry->head_clause_idx[k]];
++        for (uint32_t pc = 0u; finite && pc < cl->op_len; pc++) {
++            const TcalcExecOp *op = &cl->ops[pc];
++            switch (op->kind) {
++            case TCEXEC_JUMP:
++            case TCEXEC_IF:
++            case TCEXEC_FORK:
++                finite = op->jump_pc > pc && op->jump_pc <= cl->op_len;
++                break;
++            case TCEXEC_CALL:
++                finite = tcalc_first_finite_head(entry, tc_item(entry->terms, op->primary, 0u),
++                                                 depth + 1u);
++                break;
++            case TCEXEC_HO_CALL:
++            case TCEXEC_HO_LIST:
++                finite = false;
++                break;
++            default:
++                break;
++            }
++        }
++    }
++    *cert &= ~TCALC_FIRST_FINITE_PENDING;
++    *cert |= finite ? TCALC_FIRST_FINITE_YES : TCALC_FIRST_FINITE_NO;
++    return finite;
++}
++
++static bool tcalc_first_proves_complete(TcalcSpaceCacheEntry *entry, TcTerm call) {
++    return tcalc_term_is_real_expr(entry->terms, entry, call) &&
++        tc_length(entry->terms, call) &&
++        tcalc_first_finite_head(entry, tc_item(entry->terms, call, 0u), 0u);
++}
++
++/* The continuation borrows the caller's locals only within this synchronous
++ * expansion. Each resumption gets a fresh copy. A return from a subcall is
++ * not a root answer until its remaining caller frame succeeds. */
++static void tcalc_slg_first_expand(TcalcSlgState *st, TcTerm call,
++                                    const TcalcFirstReceive *receive) {
++    if (tcalc_slg_closed(st)) return;
++    TcalcFirstDemand *first = st->first;
++    TcalcSpaceCacheEntry *entry = st->entry;
++    TcTerms *terms = entry->terms;
++    if (first->stack_depth >= TCALC_FIRST_STACK ||
++        !tcalc_term_is_real_expr(terms, entry, call) ||
++        !tc_length(terms, call) ||
++        !tcalc_first_plain_term(terms, call, 0u, false)) {
++        st->fallback = true;
++        return;
++    }
++    TcTerm head = tc_item(terms, call, 0u);
++    uint32_t hidx = tcalc_first_head_index(entry, head);
++    if (hidx == entry->head_count || !tcalc_first_plain_head(entry, hidx)) {
++        st->fallback = true;
++        return;
++    }
++    uint32_t argc = tc_length(terms, call);
++    uint32_t lo = entry->head_off[hidx], hi = entry->head_off[hidx + 1u];
++    TCALC_FACT_EVENT(TCALC_FACT_FIRST_CALL, 1u);
++    const TcalcFirstReceive *saved_receive = first->receive;
++    first->receive = receive;
++    first->stack_depth++;
++    bool matched = false;
++    for (uint32_t k = lo; k < hi && !tcalc_slg_closed(st); k++) {
++        uint32_t cidx = entry->head_clause_idx[k];
++        const TcalcExecClause *cl = &entry->clauses[cidx];
++        if (tc_length(terms, cl->lhs_tc) != argc) continue;
++        TcalcSlgLocal local_small[32];
++        TcalcSlgLocal *local = cl->nlocals <= 32u ? local_small :
++            malloc((size_t)cl->nlocals * sizeof(*local));
++        if (!local) { st->fallback = true; break; }
++        memset(local, 0, (size_t)cl->nlocals * sizeof(*local));
++        TCALC_FACT_EVENT(TCALC_FACT_FIRST_CLAUSE, 1u);
++        if (tcalc_slg_match(terms, entry, cl->lhs_tc, call, local, 0u, &st->fallback) &&
++            !st->fallback) {
++            matched = true;
++            tcalc_slg_run_frame(st, 0u, cidx, 0u, 0u, local, 0u, 0u, 0u);
++        }
++        if (local != local_small) free(local);
++    }
++    /* An unmatched HE call can be delivered unevaluated, not as empty. */
++    if (!matched) st->fallback = true;
++    first->stack_depth--;
++    first->receive = saved_receive;
++}
++
++static void tcalc_slg_first_return(TcalcSlgState *st, TcTerm value) {
++    TcalcFirstDemand *first = st->first;
++    TcalcSpaceCacheEntry *entry = st->entry;
++    TcTerms *terms = entry->terms;
++    if (!value) { st->fallback = true; return; }
++    if (value > st->max_term_seen) st->max_term_seen = value;
++    if (value == first->empty) return;
++    if (tc_kind(terms, value) == TC_EXPRESSION && tc_length(terms, value) &&
++        tc_item(terms, value, 0u) == first->error) {
++        /* The owner decides the saved-error/first-success policy. */
++        st->fallback = true;
++        return;
++    }
++    const TcalcFirstReceive *receiver = first->receive;
++    if (!receiver) {
++        first->answer = tcalc_tc_to_atom(terms, entry->bool_sym, entry->float_sym,
++            st->language_id, value, first->arena, 0u);
++        if (!first->answer) st->fallback = true;
++        return;
++    }
++    if (first->stack_depth >= TCALC_FIRST_STACK) { st->fallback = true; return; }
++    const TcalcExecClause *cl = &entry->clauses[receiver->clause];
++    TcalcSlgLocal trial_small[32];
++    size_t bytes = (size_t)cl->nlocals * sizeof(*trial_small);
++    TcalcSlgLocal *trial = cl->nlocals <= 32u ? trial_small : malloc(bytes);
++    if (!trial) { st->fallback = true; return; }
++    memcpy(trial, receiver->locals, bytes);
++    if (tcalc_slg_match(terms, entry, receiver->target, value, trial, 0u, &st->fallback) &&
++        !st->fallback) {
++        first->receive = receiver->caller;
++        first->stack_depth++;
++        tcalc_slg_run_frame(st, 0u, receiver->clause, 0u, receiver->pc,
++                            trial, 0u, 0u, receiver->query_depth);
++        first->stack_depth--;
++        first->receive = receiver;
++    }
++    if (trial != trial_small) free(trial);
++}
++
++static bool tcalc_space_exec_first(TcalcSpaceCacheEntry *entry, TcTerm call,
++                                   Arena *a, CettaCallOutcome *out) {
++    if (!entry->first_head) {
++        entry->first_head = calloc(entry->head_count, sizeof(*entry->first_head));
++        if (!entry->first_head) return false;
++    }
++    TcalcFirstDemand first = {
++        .arena = a,
++        .empty = tc_symbol(entry->terms, "Empty", 5u),
++        .error = tc_symbol(entry->terms, "Error", 5u),
++    };
++    if (!first.empty || !first.error) return false;
++    TcalcSlgState st = {.entry = entry, .language_id = CETTA_LANGUAGE_HE, .first = &first};
++    TCALC_FACT_EVENT(TCALC_FACT_FIRST_ATTEMPT, 1u);
++    tcalc_slg_first_expand(&st, call, NULL);
++    if (st.max_term_seen > 1048576u) entry->terms_need_reset = true;
++    if (st.fallback) {
++        TCALC_FACT_EVENT(TCALC_FACT_FIRST_REFUSED, 1u);
++        return false;
++    }
++    if (first.answer) {
++        TCALC_FACT_EVENT(TCALC_FACT_FIRST_ANSWER, 1u);
++        *out = cetta_call_completed_value(first.answer);
++    } else {
++        *out = cetta_call_failure();
++    }
++    return true;
++}
++#endif
+ 
+ static bool tcalc_space_exec_slg(TcalcSpaceCacheEntry *entry, TcTerm call_tc,
+                                  Atom *call_atom, CettaLanguageId language_id,
+--- a/src/eval_he_canonical.inc
++++ b/src/eval_he_canonical.inc
+@@ -3434,6 +3434,36 @@
+ }
+ #endif
+ 
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++extern bool cetta_tcalc_space_try_first(CettaLibraryContext *, Space *, Arena *,
++                                      Atom *, CettaCallOutcome *) __attribute__((weak));
++
++static bool he_first_compiled_try(Space *s, Arena *a, Atom *call, int fuel,
++    const CettaEvalSession *session, OutcomeSet *returns) {
++    static _Thread_local int prefer_compiled = -1;
++    if (prefer_compiled < 0) {
++        const char *selected = getenv("CETTA_TCALC_FIRST_DEMAND");
++        prefer_compiled = selected && strcmp(selected, "1") == 0;
++    }
++    if (!prefer_compiled || !cetta_tcalc_space_try_first || !g_library_context ||
++        !cetta_eval_episode_allows_unmetered(g_eval_completion_tracker, fuel) ||
++        session->options.type_check_auto || g_active_search_controller_requested ||
++        g_active_petta_machine_stats || eval_unwinding() ||
++        eval_cancel_check() || atom_has_vars(call))
++        return false;
++    CettaCallOutcome outcome;
++    if (!cetta_tcalc_space_try_first(g_library_context, s, a, call, &outcome))
++        return false;
++    if (outcome.kind == CETTA_CALL_VALUE && outcome.term) {
++        Bindings empty;
++        bindings_init(&empty);
++        outcome_set_add(returns, outcome.term, &empty);
++    }
++    /* A completed empty prefix is not a request to try the query again. */
++    return true;
++}
++#endif
++
+ static __attribute__((noinline)) bool he_first_equation_visit(
+     Space *s, Arena *a, Atom *source, int fuel,
+     OrderedOutcomeVisitor visitor, void *ctx, CettaCount *visited) {
+@@ -3459,10 +3489,18 @@
+         const char *selected = getenv("CETTA_HE_FIRST_DEMAND_PREPARED");
+         prefer_prepared = !selected || strcmp(selected, "0") != 0;
+     }
+-    if (prefer_prepared && fuel < 0 &&
++    bool prepared = prefer_prepared && fuel < 0 &&
+         he_first_terminal_leaf_hint(s, head) &&
+         he_execution_plain_arguments(source) && !atom_has_vars(source) &&
+-        he_shared_execution_try_mode(s, a, source, NULL, fuel, NULL, true, &returns, true)) {
++        he_shared_execution_try_mode(s, a, source, NULL, fuel, NULL, true, &returns, true);
++#else
++    bool prepared = false;
++#endif
++#ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++    if (!prepared)
++        prepared = he_first_compiled_try(s, a, source, fuel, session, &returns);
++#endif
++    if (prepared) {
+         if (!eval_unwinding() && !eval_cancel_check() &&
+             (!g_eval_completion_tracker ||
+              g_eval_completion_tracker->completion == CETTA_EVAL_COMPLETE)) {
+@@ -3472,7 +3510,6 @@
+             if (!first.success) first.found = first.saved;
+         }
+     } else
+-#endif
+         he_canonical_run_with_demand(HE_CANONICAL_BIND, s, a, source, NULL,
+             fuel, NULL, true, false, &returns, &first);
+     /* Once entered, never restart an interrupted producer through the

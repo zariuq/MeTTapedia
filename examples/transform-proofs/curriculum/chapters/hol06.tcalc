@@ -1,0 +1,3 @@
+(primitive refl_ex ((x Nat)) (= x x) refl)
+(logic imp_id_kernel ((p Prop)) (implies p p) (intro h h))
+(beta beta_ex ((y Nat)) (= ((fn x x) y) y))

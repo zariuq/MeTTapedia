@@ -1,8 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.BranchLocalCount
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
-import Mettapedia.Logic.HostingStyles.Weighted.CountEvidence
-import Mettapedia.Logic.HostingStyles.Weighted.Division
-import Mettapedia.Logic.HostingStyles.Weighted.KernelPreservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.BranchLocalCount
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
+public import Mettapedia.Logic.HostingStyles.Weighted.CountEvidence
+public import Mettapedia.Logic.HostingStyles.Weighted.Division
+public import Mettapedia.Logic.HostingStyles.Weighted.KernelPreservation
+
+@[expose] public section
 
 /-!
 # One observation, once; counts through a translation
@@ -149,3 +153,5 @@ theorem evidence_read_back (w : ℚ) :
     exact splits_restore 2 w split
 
 end Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder
+
+end

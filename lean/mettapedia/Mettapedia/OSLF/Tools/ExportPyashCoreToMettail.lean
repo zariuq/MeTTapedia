@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.OSLF.Framework.PyashCoreInstance
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.OSLF.Framework.PyashCoreInstance
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.MeTTaIL.Export
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -176,7 +181,7 @@ def renderPyashCoreEdgeCaseBundle : String :=
       let expected := caseTriple.2.2
       label ++ "|||" ++ input ++ "|||" ++ expected)
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "Usage:"
     , "  lake env lean --run Mettapedia/OSLF/Tools/ExportPyashCoreToMettail.lean"

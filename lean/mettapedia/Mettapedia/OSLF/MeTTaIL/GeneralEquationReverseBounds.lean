@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
 
 /-!
 # Reverse finite bounds for conditional equation instances
@@ -9,6 +11,9 @@ so bounded support of the target also bounds the source. This proves finite
 undirected equation closure without assuming that rerunning a conditional
 guard in the reverse orientation succeeds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.GeneralEquationReverseBounds

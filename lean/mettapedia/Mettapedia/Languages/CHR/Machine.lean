@@ -1,4 +1,6 @@
-import Mettapedia.Languages.CHR.Operational
+module
+
+public import Mettapedia.Languages.CHR.Operational
 
 /-! The refined CHR machine of `metta/gslt/lib/gslt_chr_machine.metta`,
 definition by definition. One `tick` is one bounded step: finishing a goal
@@ -9,6 +11,8 @@ newest first, never the active constraint or an earlier pick.
 
 This module states the machine only. Its refinement of `Step` and the
 correspondence of the MeTTa source with it are separate. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

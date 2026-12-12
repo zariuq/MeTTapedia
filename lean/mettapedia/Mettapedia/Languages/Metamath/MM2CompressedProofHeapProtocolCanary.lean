@@ -1,8 +1,15 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofExecutionCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapEncoding
-import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
-import Mettapedia.GSLT.Core.FiniteHeapLookupRealization
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofExecutionCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofExecutionCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapEncoding
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapEncoding
+public import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+import all Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+public import Mettapedia.GSLT.Core.FiniteHeapLookupRealization
+import all Mettapedia.GSLT.Core.FiniteHeapLookupRealization
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Semantic A/Z heap canary
 
@@ -10,6 +17,9 @@ This canary connects the reusable occurrence-heap GSLT to the exact atoms used
 by the bounded compressed-proof fixture.  It does not normalize the combined
 MM2 program; concrete lookup and save directives are qualified separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

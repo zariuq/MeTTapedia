@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderRoundTrace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderRoundTrace
 
 /-!
 # Four-block coherence of the native first-order tensor
@@ -8,6 +10,9 @@ trace quotient with the tensor of the local sequential composites. The
 established separation theorem supplies the squares, and the complete-word
 bridge places its interchange in the shared native run category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

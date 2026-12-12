@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MM0.Presentation.TypingProgram
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.Languages.MM0.Presentation.TypingProgram
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-! # Exact lookup computations of the authored MM0 typing program -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

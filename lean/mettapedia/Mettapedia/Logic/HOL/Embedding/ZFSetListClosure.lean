@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetList
-import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedClosure
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetList
+public import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedClosure
 
 /-!
 # Actual list codes inside naturally indexed closed universes
@@ -10,6 +12,8 @@ closed universe. A concrete seeded least universe supplies the premises.
 The hereditarily finite universe supplies the negative control: it contains
 the singleton element type and each finite list, but not its list type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

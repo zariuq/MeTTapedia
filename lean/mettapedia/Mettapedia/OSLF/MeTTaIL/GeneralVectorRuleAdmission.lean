@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralInferredBindingCanonical
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralInferredBindingCanonical
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! Premise-free constructor/vector rules with inferred bindings and no
 new output captures satisfy the actual selected-rule admission checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,10 +34,11 @@ theorem vector_rule_ready (snapshot : Snapshot) (index : Nat) (rule : RewriteRul
     apply List.all_eq_true.mpr
     intro name member
     exact List.contains_iff_mem.mpr (bound name member)
+  have telescope := scopedPremisesChecked_of_noScopedStep snapshot.language rule binding (by simp [premises])
   constructor
-  · simp only [rulePlan?, compiled, Option.bind_eq_bind, Option.bind_some, flow, canonical, spine,
-      Bool.and_self, if_true]
-  · simp only [ruleObligations, compiled, canonical, spine, Bool.and_self, if_true, flow]
+  · simp only [rulePlan?, compiled, Option.bind_eq_bind, Option.bind_some, flow, canonical, spine, telescope,
+      Bool.and_self, ite_true]
+  · simp only [ruleObligations, compiled, canonical, spine, Bool.and_self, ite_true, flow, telescope]
 
 #print axioms vector_rule_ready
 

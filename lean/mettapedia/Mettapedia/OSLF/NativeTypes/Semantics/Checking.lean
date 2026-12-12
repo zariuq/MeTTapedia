@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Operational
-import Mettapedia.OSLF.NativeTypes.Modal.QuerySearch
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Operational
+public import Mettapedia.OSLF.NativeTypes.Modal.QuerySearch
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

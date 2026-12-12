@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+module
+
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
 
 /-!
 # Complete reactive comparison through a based hom equivalence
@@ -10,6 +12,8 @@ context and target equation. Bisimulation families are transported at every
 interface and arbitrary literal label. No adequacy premise or ground-action
 injectivity is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

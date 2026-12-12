@@ -6,9 +6,14 @@ Purpose: Prove that fresh live operands can be interpreted without widening
   an immutable caller observation support.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootRejectedPrefixRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMaterializedGlobalPrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledTerminalBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootRejectedPrefixRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMaterializedGlobalPrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledTerminalBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMaterializedOperandRegression
 
@@ -378,7 +383,7 @@ def initialOpenConf : OpenConf :=
         alts := []
         qterm := queryAtom } }
 
-private def scan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
+def scan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
   resolveAlts
     (initialOpenConf.persistent.world.resolutionCandidates "cutv" 0)
     [] [] queryAtom [] [] initialOpenConf.control.qterm
@@ -435,7 +440,7 @@ private theorem initialBelow :
   simp [resolutionSeedHighWaterName, terminalResolutionSeed?,
     terminalResolutionSeedRev, initialOpenConf, OpenConf.toConf, Control.toConf]
 
-private def selectedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def selectedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   Mettapedia.Languages.MeTTa.PLeaTTa.freshenResolutionClause [] [] queryAtom [] [] queryAtom 0 1
     selectedExecutable
 
@@ -446,7 +451,7 @@ private def retainedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
 private def selectedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt [] [] queryAtom [] [] queryAtom 1 0 selectedExecutable
 
-private def retainedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
+def retainedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt [] [] queryAtom [] [] queryAtom 1 1 retainedExecutable
 
 theorem selectedCopied_body_exact :
@@ -489,11 +494,11 @@ private theorem scanNonempty : pending.branches ≠ [] := by
   rw [pending, scanExact]
   exact List.cons_ne_nil _ _
 
-private def selectedPrepared : ClauseBranch :=
+def selectedPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation [queryTerm] [] 0
     selectedVersion
 
-private def retainedPrepared : ClauseBranch :=
+def retainedPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation [queryTerm] [] 1
     retainedVersion
 
@@ -599,7 +604,7 @@ private theorem selectedFrontierShape
       subst entered
       exact False.elim (clash ⟨selectedSourceExtension, selectedResolves⟩)
 
-private def rootScope : CutScopeId := 0
+def rootScope : CutScopeId := 0
 
 /-- A literal non-ground root call selects the first clause occurrence while
 retaining the second.  The returned activation package contains the

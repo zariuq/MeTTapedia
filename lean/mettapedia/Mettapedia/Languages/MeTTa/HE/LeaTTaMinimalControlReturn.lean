@@ -1,5 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlContinuation
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlContinuation
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+
+import all MettaHyperonFull.Minimal.Interpreter
+import all MettaHyperonFull.Core.Substitution
+
+@[expose] public section
 
 /-!
 # Return and sequencing inside an existing caller
@@ -529,7 +536,7 @@ theorem cons_chain_return_pending_prefix (environment : MinEnv) (state : St)
 
 namespace Controls
 
-private def bindings : Metta.Bindings := [.val "bound" (.sym "answer")]
+def bindings : Metta.Bindings := [.val "bound" (.sym "answer")]
 
 private theorem correlated_cons_materialization :
     instantiate bindings (.expr [.var "bound", .var "free", .var "free"]) =
@@ -1009,3 +1016,5 @@ theorem CoveredPendingSteps.retained {environment : MinEnv} {before after : Pend
 end Retained
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlExecution
+
+end

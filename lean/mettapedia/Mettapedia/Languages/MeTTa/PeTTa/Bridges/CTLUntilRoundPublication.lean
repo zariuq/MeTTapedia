@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundViews
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundViews
 
 /-!
 # Fresh publication trace of actual completed EU rounds
@@ -9,6 +11,9 @@ new list is duplicate-free, disjoint from initially known nodes, and has one
 entry per produced collector packet. It is not yet identified with the
 mathematical candidate planner's fresh list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

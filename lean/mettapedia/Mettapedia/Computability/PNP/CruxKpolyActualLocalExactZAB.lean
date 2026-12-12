@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ClockedKpolyActualGapClosure
-import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyActualGapClosure
+public import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
 
 
 /-!
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
 
 Concrete exact-ZAB ERM payload, bad-code recovery, and bare exact-visible interface boundaries for the `Kpoly` bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

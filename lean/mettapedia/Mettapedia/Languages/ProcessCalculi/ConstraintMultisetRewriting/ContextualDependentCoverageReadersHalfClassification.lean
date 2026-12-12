@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalf
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReaders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalf
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReaders
 
 /-!
 # The classification on the prepared store
@@ -14,6 +16,9 @@ at every larger budget the classified head of the prepared store has normal code
 This is the common first step of the classification half of coverage: what remains is, for each classified kind of such an
 equation, that one of R110's readers reads it (`ContextualDependentCoverageReadersHalf.Reads`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

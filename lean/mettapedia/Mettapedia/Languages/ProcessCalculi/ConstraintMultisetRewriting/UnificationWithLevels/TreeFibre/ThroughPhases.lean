@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughRead
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepth
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughRead
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepth
 
 /-!
 # Stores that meet a declaration mentioning a solved unknown: solve in phases
@@ -22,6 +24,9 @@ decision procedure, for instance a run of a solver that finishes (`Decided.ofRun
 procedure returns a finished update or a refutation as data (`Decided`), so it is sound by construction, and every store
 it decides is settled (`phases_settles`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

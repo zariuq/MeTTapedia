@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
 
 /-!
 # Compositional positive function-free Datalog source
@@ -10,6 +13,9 @@ and an explicit lexical-profile message. Structural compilation and portable
 payloads are checked here. Range restriction, packed-forest coverage, source
 selection and Datalog evaluation require their own correspondence proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

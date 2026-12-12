@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecision
-import Mathlib.Data.List.Range
+module
+
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecision
+public import Mathlib.Data.List.Range
 
 /-!
 # Executable minimum derivation depths of arbitrary atomic scopes
@@ -10,6 +12,9 @@ excludes every smaller certificate depth. It agrees with the independently
 defined semantic stratum. Rejection is complete for the generated scope;
 this numeric readout does not identify or erase distinct derivation receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

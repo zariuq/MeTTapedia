@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodySubstitution
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedIdentity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodySubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedIdentity
 
 /-!
 # Dependent identity elimination with actual attached material bodies
@@ -11,6 +13,9 @@ the native J, its computation rule, and parameter substitution on whole
 sections. Material matching is used only to compare declared readouts;
 it is not the identity type used by the eliminator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

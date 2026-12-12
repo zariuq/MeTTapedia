@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!+# Exact queries through candidate indexes
 
@@ -12,6 +14,8 @@ coverage/order, the C implementation and I/O remain separate obligations.
 The executable collision trace is compared with the real MeTTa query and scoped
 commit paths, including a deliberately insufficient bucket-only validation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NativeProviderIndex
 

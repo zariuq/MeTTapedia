@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentDecisiveClash
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankPrepared
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentDecisiveClash
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankPrepared
 
 /-!
 # The ranked round with decomposition under abstractions
@@ -16,6 +18,9 @@ nothing, the first equation of the **prepared** store between rigid formers is d
 Preparation keeps the normal weight (`prepare_weight`), so the committed step lowers the weight rank of
 the original store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

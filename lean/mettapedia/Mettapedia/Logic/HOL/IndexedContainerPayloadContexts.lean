@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerGuardElimination
-import Mettapedia.Logic.HOL.PredicateContextInstantiation
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerGuardElimination
+public import Mettapedia.Logic.HOL.PredicateContextInstantiation
 
 /-!
 # Predicate contexts generated from original payload fields
@@ -9,6 +11,9 @@ their actual guard without extending that environment. Recursive fields stay
 in the separate child condition, matching the existing payload layout.
 The generated variable assignment retains the original payload field order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -105,7 +110,7 @@ private theorem subst_cons_weaken {domain result : Ty Base}
   rw [weaken, subst_rename]
   rfl
 
-private theorem cons_comp_lift {domain : Ty Base} {Ω : Ctx Base}
+theorem cons_comp_lift {domain : Ty Base} {Ω : Ctx Base}
     (argument : Term Const Ξ domain) (images : Subst Const Γ Ξ) (rho : Subst Const Ω Γ) :
     @Eq (Subst Const (domain :: Ω) Ξ)
       (Subst.comp (Subst.cons argument images) (Subst.lift rho))
@@ -115,7 +120,7 @@ private theorem cons_comp_lift {domain : Ty Base} {Ω : Ctx Base}
   | vz => rfl
   | vs prior => exact subst_cons_weaken argument images (rho prior)
 
-private theorem cons_comp_weaken {domain : Ty Base} {Ω : Ctx Base}
+theorem cons_comp_weaken {domain : Ty Base} {Ω : Ctx Base}
     (argument : Term Const Ξ domain) (images : Subst Const Γ Ξ) (rho : Subst Const Ω Γ) :
     @Eq (Subst Const Ω Ξ)
       (Subst.comp (Subst.cons argument images) (fun index => weaken (rho index)))
@@ -143,7 +148,7 @@ theorem castEvidence_free (guards : FieldGuards reading) {context : List I.SortC
       (context.map reading.indices.sort ++ reading.indices.parameters) Ξ) equality =>
     guards.EvidenceFree hypotheses code assigned arguments (castEvidence guards code equality arguments evidence)) same free
 
-private theorem dataPredicate_subst (guards : FieldGuards reading) {context : List I.SortCode}
+theorem dataPredicate_subst (guards : FieldGuards reading) {context : List I.SortCode}
     (sort : I.SortCode) (rho : Subst Const (context.map reading.indices.sort ++ reading.indices.parameters) Γ)
     (images : Subst Const Γ Ξ) :
     subst images (subst (reading.parameterSubst rho) (guards.value sort)) =
@@ -184,14 +189,14 @@ def realizePayload (guards : FieldGuards reading) :
       exact guards.realizePayload rest (base.snoc predicate) (fun value => weaken (rho value))
         (Subst.cons arguments.1 images) arguments.2 next tail
 
-private def headEvidence {domain : Ty Base} {base : Telescope Const Γ}
+def headEvidence {domain : Ty Base} {base : Telescope Const Γ}
     (predicate : Term Const Γ (domain ⇒ .prop)) (images : Subst Const Γ Ξ) (argument : Term Const Ξ domain)
     (realizer : (base.snoc predicate).Realizes (Subst.cons argument images) hypotheses) :
     ProofSyntax Const hypotheses (.app (subst images predicate) argument) :=
   ProofSyntax.castIndices rfl (by
     simp only [Telescope.guard, Telescope.domain, subst, Subst.cons, subst_cons_weaken]) (realizer .vz)
 
-private def tailEvidence {domain : Ty Base} {base : Telescope Const Γ}
+def tailEvidence {domain : Ty Base} {base : Telescope Const Γ}
     (predicate : Term Const Γ (domain ⇒ .prop)) (images : Subst Const Γ Ξ) (argument : Term Const Ξ domain)
     (realizer : (base.snoc predicate).Realizes (Subst.cons argument images) hypotheses) :
     base.Realizes images hypotheses := fun index =>

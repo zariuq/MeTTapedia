@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublishedInstantiation
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPhysicalControls
-import Mettapedia.Languages.HOLLight.RegisteredSubstitution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublishedInstantiation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPhysicalControls
+public import Mettapedia.Languages.HOLLight.RegisteredSubstitution
 
 /-!
 # A genuinely changed source instance installs from an actual publication
@@ -10,6 +12,9 @@ actual private snapshot interaction. Its source type substitution changes the
 conclusion and has an actual subsequent finite catalog activation. An unused
 unregistered type maplet remains rejected by the original formation check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

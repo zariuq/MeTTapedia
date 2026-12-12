@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
-import Mettapedia.OSLF.Framework.GeneralFiniteTermUniverse
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+public import Mettapedia.OSLF.Framework.GeneralFiniteTermUniverse
 
 /-!
 # Finite support of actual scoped equation instantiation
@@ -10,6 +12,9 @@ object free names and multi-binder arities therefore remain in the support of
 captured values and authored templates. Provider values can enlarge the fixed
 snapshot alphabet, but no opaque provider function is assumed globally finite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

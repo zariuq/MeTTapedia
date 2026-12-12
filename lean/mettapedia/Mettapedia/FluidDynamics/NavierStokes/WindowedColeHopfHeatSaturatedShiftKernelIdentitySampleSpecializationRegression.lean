@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelIdentitySampleSpecialization
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelIdentitySampleSpecialization
 
 /-!
 # Regression Tests for Componentwise Saturated Shift-Kernel Identity-Sample Specialization
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

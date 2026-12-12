@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
-import Mettapedia.OSLF.Framework.ImageFinite
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
+public import Mettapedia.OSLF.Framework.ImageFinite
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Positive Sufficient Condition for Predecessor-Finiteness
@@ -24,6 +26,9 @@ and each determines a unique predecessor via `applyBindings bs r.left`.
 The collection-rest behavior of `freeVars` does not enlarge this theorem's
 domain: its hypotheses exclude collections and binders altogether.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PredFiniteSufficient
 

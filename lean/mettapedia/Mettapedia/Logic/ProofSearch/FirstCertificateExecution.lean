@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.FiniteCertificateExecution
-import Mettapedia.Computability.FramedWordMapping
+module
+
+public import Mettapedia.Logic.ProofSearch.FiniteCertificateExecution
+public import Mettapedia.Computability.FramedWordMapping
 
 /-!
 # Returning the first accepted finite certificate
@@ -14,6 +16,9 @@ The enumeration uses the original `wordsUpTo` order and a physical unary depth
 budget. Every candidate is checked before selection: this construction makes
 no early-stop or polynomial-in-depth claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -43,7 +48,7 @@ inductive Phase where
 
 abbrev State (Letter : Type) := Option (Option (Letter ⊕ Bool)) × Option Letter
 
-private def letter (state : State Letter) : Letter :=
+def letter (state : State Letter) : Letter :=
   match state.1 with
   | some (some (.inl value)) => value
   | _ => default

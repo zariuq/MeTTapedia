@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeBoundedDecision
-import Mettapedia.OSLF.Syntax.RhoRecursiveComponentDescent
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeBoundedDecision
+public import Mettapedia.OSLF.Syntax.RhoRecursiveComponentDescent
 
 /-!
 # Finite depth bounds for arbitrary atomic scopes on actual rho names
@@ -11,6 +13,9 @@ strictly decrease canonical size. This proves termination without assuming
 unique parallel splits or ruling out the source name equation's self-loops.
 The bound concerns an available witness, not every retained derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

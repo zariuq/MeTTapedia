@@ -1,10 +1,12 @@
-import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
-import Mettapedia.Computability.PNP.CruxKpolyCoverageFullABObstructions
-import Mettapedia.Computability.PNP.CruxKpolyCoverageProbeObstructions
-import Mettapedia.Computability.PNP.CruxKpolyCoverageInvariantMass
-import Mettapedia.Computability.PNP.CruxKpolyCoverageExactVisibleBridge
-import Mettapedia.Computability.PNP.CruxKpolyCoverageClockedBridge
-import Mettapedia.Computability.PNP.CruxKpolyCoverageSwitchedHistoryWrappers
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageFullABObstructions
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageProbeObstructions
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageInvariantMass
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageExactVisibleBridge
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageClockedBridge
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageSwitchedHistoryWrappers
 
 /-!
 # PNP `Kpoly` coverage anchors

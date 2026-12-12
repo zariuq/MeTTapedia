@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationExpose
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationExpose
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
 
 /-!
 # Steps through the canonical form, for calculi with replication
@@ -20,6 +22,9 @@ with the canonical form of the original contractum.
   component copies a molecule, a block without replicated components (`moleculeServers`), the arity times the ceiling
   otherwise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

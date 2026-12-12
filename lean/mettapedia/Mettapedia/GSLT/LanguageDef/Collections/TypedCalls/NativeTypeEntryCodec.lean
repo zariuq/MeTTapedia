@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ShapeTyping
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RetainedTypePayloads
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ShapeTyping
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RetainedTypePayloads
 
 /-!
 # Native node-entry fields, query modes and retained state identifiers
@@ -15,6 +17,9 @@ Its search/replace laws do not verify the physical linear-probing loop, C
 structure layout, allocation or the evaluator's metadata reader. The semantic
 lookup is the independently established heap/arena lookup in `ShapeTyping`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

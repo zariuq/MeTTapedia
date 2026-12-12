@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.InitialRuleClosureAuthority
-import Mettapedia.GSLT.LanguageDef.ExactCheckerWireRefinement
-import Mettapedia.Logic.FinitaryRuleSystem
+module
+
+public import Mettapedia.GSLT.LanguageDef.InitialRuleClosureAuthority
+public import Mettapedia.GSLT.LanguageDef.ExactCheckerWireRefinement
+public import Mettapedia.Logic.FinitaryRuleSystem
 
 /-!
 # Initial finite-tree factorization of an external replay service
@@ -13,6 +15,9 @@ conclusion with the requested claim is a separate final observation.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKFinitaryReplayInitiality`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKFinitaryReplayInitiality`; it is now `Mettapedia.GSLT.LanguageDef.FinitaryReplayInitiality`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

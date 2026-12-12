@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
 
 /-!
 # Exact produced-code checkpoints
@@ -10,6 +12,9 @@ typing witness is substituted. The term acceptance equation still requires
 the existing independent replay. Success of production alone does not assert
 typing or publication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
+module
+
+public import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
 
 /-!
 # Ground bindings cannot represent an unresolved alias
@@ -12,6 +14,8 @@ fixing either name prematurely rejects a permitted equal pair.
 This is a representation boundary. It neither adds an evaluator nor chooses
 an open-term unification policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

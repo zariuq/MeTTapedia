@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # First-order pattern plans
@@ -7,6 +9,8 @@ The carrier of first-order rule compilation (`MeTTaILFirstOrderRuleCompilation`)
 rigid bound occurrences and ordered applications, with their structural work and their erasure
 back to source patterns. Matchers that only consume plans import this module, not the compiler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

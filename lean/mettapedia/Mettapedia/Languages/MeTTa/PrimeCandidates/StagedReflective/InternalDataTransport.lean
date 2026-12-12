@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.DataTranslationKernel
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.DataTranslationKernel
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Data transport along the selected language routes
@@ -16,6 +18,9 @@ This is the semantic I1 boundary.  It does not claim that the eventual syntax
 parser and elaborator already expose a constructor for every such route; that
 separate definability direction belongs to I2.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.InternalDataTransport

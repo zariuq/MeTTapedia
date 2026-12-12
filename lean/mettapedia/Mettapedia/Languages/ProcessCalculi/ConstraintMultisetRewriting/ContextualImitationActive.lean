@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSumRoster
-import Mettapedia.OSLF.Syntax.BindingArgumentSlotSupport
-import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSumRoster
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlotSupport
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
 
 /-!
 # Fresh-field imitation decreases the actual queue's active potential
@@ -11,6 +13,8 @@ after imitation. The existing field-size factorization therefore bounds the
 potential on the actual residual roster, rather than an assumed finite
 ambient family. Bound field prefixes belong to the helpers' own interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.DistributionalInterface
-import Mettapedia.GSLT.Logic.TaskRelativeMemory
-import Mettapedia.Machines.BranchLocalNeed.Weighted.StressAndCommitments
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.DistributionalInterface
+public import Mettapedia.GSLT.Logic.TaskRelativeMemory
+public import Mettapedia.Machines.BranchLocalNeed.Weighted.StressAndCommitments
 
 /-!
 # Distributional space controls
@@ -9,6 +11,9 @@ These examples separate event identity, stochastic independence, predictive
 readouts, learning derivatives and stationary process observations. The finite
 examples query the same public space interface used by the general theorems.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Examples.DistributionalSpaceControls

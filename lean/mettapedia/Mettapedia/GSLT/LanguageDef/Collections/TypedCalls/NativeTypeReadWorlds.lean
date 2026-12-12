@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadWorlds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReadVariants
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadWorlds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReadVariants
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Coordinate extension at the actual annotation-read port
@@ -11,6 +16,9 @@ includes protection of the new names in both resulting supplies, not merely
 an alpha equality of the current output. Recursive closure/cached-call
 simulation remains a separate composition obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

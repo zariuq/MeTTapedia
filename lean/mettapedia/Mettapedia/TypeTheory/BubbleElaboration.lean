@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleConversion
+module
+
+public import Mettapedia.TypeTheory.BubbleConversion
 
 /-!
 # Elaborating bubble conversions: naturality in the parameters and recorded work
@@ -43,6 +45,8 @@ what does an elaborated receipt cost?
 Nothing here decides a bubble's conversion: a decision procedure for a bubble
 or for a join of bubbles is a separate property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

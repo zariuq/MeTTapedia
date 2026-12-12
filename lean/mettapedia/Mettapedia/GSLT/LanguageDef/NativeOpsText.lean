@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSource
 
 /-! Text admission composes the existing carrier parser with complete operational admission. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

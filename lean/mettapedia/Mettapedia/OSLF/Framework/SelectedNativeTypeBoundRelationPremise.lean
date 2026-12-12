@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.DisplayedRewriteVariableProfile
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedRewriteVariableProfile
 
 /-!
 # Source-bound relation premises for selected native types
@@ -15,6 +17,9 @@ retains the authored relation name, argument order, multiplicity, and exact
 first-match source types without granting any evidence that the relation is
 true.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -372,14 +377,14 @@ theorem exists_decodeViews?_eq_some_of_sourceBound
 
 namespace Canary
 
-private def rewrite : RewriteRule where
+def rewrite : RewriteRule where
   name := "bound-premise-canary"
   typeContext := [("x", .base "X"), ("y", .base "Y")]
   premises := []
   left := .apply "pair" [.fvar "x", .fvar "y"]
   right := .fvar "x"
 
-private def duplicateView : View rewrite where
+def duplicateView : View rewrite where
   relation := "same"
   arguments := [.fvar "x", .fvar "x"]
   argumentTypes := [.base "X", .base "X"]

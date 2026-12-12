@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.AdmittedSourcePayloads
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerGeneratedControls
-import Mettapedia.Languages.HOLLight.AdmittedPrimitiveModels
-import Mettapedia.Tools.StageData
+module
+
+public import Mettapedia.Languages.HOLLight.AdmittedSourcePayloads
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerGeneratedControls
+public import Mettapedia.Languages.HOLLight.AdmittedPrimitiveModels
+public import Mettapedia.Tools.StageData
 
 /-!
 # Ordered payload extraction from the admitted Vector declaration
@@ -10,6 +12,9 @@ The actual admitted block and its registered reading determine the payload.
 Arithmetic operations are supplied by the source environment; no constructor
 field list is supplied independently to the extraction function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

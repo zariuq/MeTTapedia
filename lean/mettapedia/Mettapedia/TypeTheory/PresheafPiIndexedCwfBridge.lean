@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafPiEvaluationBaseChange
-import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
+module
+
+public import Mettapedia.TypeTheory.PresheafPiEvaluationBaseChange
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
 
 /-!
 # Presheaf Π base change for the existing indexed-family candidate
@@ -11,6 +13,8 @@ commute with natural substitutions of presheaf contexts. This is
 semantic coherence on that fragment, not an unrestricted Π
 substitution rule or authored judgmental computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

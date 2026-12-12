@@ -1,12 +1,14 @@
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNModel
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Soundness
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNQuantaleDivergence
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.TwistNegation
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Tetralemma
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.ReasonValidity
+module
+
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNModel
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Soundness
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNQuantaleDivergence
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.TwistNegation
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Tetralemma
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.ReasonValidity
 
 /-!
 # PLN Quantale Semantics

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualIndependentProblems
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleBirthModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualIndependentProblems
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleBirthModels
 
 /-!
 # One actual solver update for independent creation conditions
@@ -10,6 +12,8 @@ body supplies models for all of these blocks; dormant input-row conditions
 are not added indiscriminately. The existing ordinary publication form can
 therefore use the whole returned update without narrowing a birth value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

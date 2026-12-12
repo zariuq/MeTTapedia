@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.UnificationRenaming
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Logic.LP.UnificationRenaming
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # Structural tests under a lossless renaming of variables
@@ -21,6 +23,8 @@ spelling has no such law (`TransactionalSearchHead.spelling_test_is_not_equivari
 and neither test survives a renaming that merges two variables
 (`Controls.merge_breaks_variance`, `Controls.merge_breaks_equality`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

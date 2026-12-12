@@ -1,0 +1,5 @@
+(step maximal)
+(store multiset)
+(observe run)
+(job left) (job right) (lemma)
+(rule cite (take (job $which) (lemma)) (make (proved $which) (lemma)))

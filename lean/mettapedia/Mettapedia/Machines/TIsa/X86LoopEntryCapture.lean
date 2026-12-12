@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86LoopEntry
-import Mettapedia.Machines.TIsa.X86LoopCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86LoopEntry
+public import Mettapedia.Machines.TIsa.X86LoopCapture
+
+@[expose] public section
 
 /-!
 # The actual ordinary-flat rotated loop entry at its emitted bytes
@@ -314,3 +318,5 @@ theorem entry_rejects (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
     fun offset within => by rw [frame.memory]; exact loaded offset within, refused⟩
 
 end Mettapedia.Machines.TIsa.X86LoopEntryCapture
+
+end

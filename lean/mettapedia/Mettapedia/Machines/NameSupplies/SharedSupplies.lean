@@ -1,6 +1,8 @@
-import Mettapedia.Machines.NameSupplies.Pools
-import Mettapedia.Machines.NameSupplies.Shares
-import Mathlib.Data.Finite.Prod
+module
+
+public import Mettapedia.Machines.NameSupplies.Pools
+public import Mettapedia.Machines.NameSupplies.Shares
+public import Mathlib.Data.Finite.Prod
 
 /-!
 # Supplies of shares and clocks
@@ -29,6 +31,8 @@ share with its clock, and drawing advances the clock (`shareDiscipline`).
 * **Control: copying is bounded but not exact.**  Handing every part the whole supply keeps every
   share the whole interval (`copy_shares_whole`) and draws a name twice (`copy_not_exact`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

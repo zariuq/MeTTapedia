@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.LambdaAuthoredLamCongExecutionComparison
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredLamCongExecutionComparison
 
 /-!
 # The complete authored four-rule lambda profile
@@ -10,6 +12,9 @@ own empty local binder context and result sort; the lambda premise in the
 existing profile retains its nonempty local context.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile
@@ -20,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
 
-private def termType : TypeExpr := .base "Term"
+def termType : TypeExpr := .base "Term"
 
 /-- Empty-dependency occurrence contexts for application-left congruence. -/
 def appCongLSpec : RuleBindingSpec :=

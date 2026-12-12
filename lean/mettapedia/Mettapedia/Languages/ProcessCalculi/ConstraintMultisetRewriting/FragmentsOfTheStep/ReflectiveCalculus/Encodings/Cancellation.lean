@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
 
 /-!
 # Control for the idempotence argument: barbed bisimilarity does not cancel a common component
@@ -9,6 +11,9 @@ with `@0` observable, `@0!(0) | 0` and `@0!(0) | @0!(0)` are barbed bisimilar (b
 the barb on `@0`), while `0` and `@0!(0)` are not (`bisimilarity_not_cancellative`). So with barbed
 bisimilarity as the target's relation the idempotence argument does not apply.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

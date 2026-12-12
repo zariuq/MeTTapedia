@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralAnywhereControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralAnywhereControls
 
 /-!
 # The open intersection row: an annotation that mentions a later declaration
@@ -17,6 +19,9 @@ The binder `p` is dead: neither the bodies nor the codomain mention it. Reading 
 intersecting there closes the row where typed equality strengthens past an unused variable, as in the tower
 (`ContextualDependentIntersectionGeneral.DeadControls.annotated_committed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

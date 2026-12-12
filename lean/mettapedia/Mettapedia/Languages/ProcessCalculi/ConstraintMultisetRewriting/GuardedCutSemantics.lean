@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SharedReadProcessLayouts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutOrders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SharedReadProcessLayouts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutOrders
 
 /-!
 # Original all-future guards at independently computed finite cuts
@@ -8,6 +10,8 @@ The cut world is before the current event's consumption and production.
 The ask problem includes its port equations and tells. Prefix equations are
 compared by their models, without letting a later tell discharge an earlier ask.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

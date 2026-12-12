@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.FormComputable
-import Mettapedia.GSLT.LanguageDef.EffectiveSection
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.FormComputable
+public import Mettapedia.GSLT.LanguageDef.EffectiveSection
 
 /-!
 # The canonical section of a calculus with restriction is effective
@@ -10,6 +12,9 @@ function on numbers takes the code of every pattern to the code of its canonical
 every calculus with restriction is effective (`blockCanonicalSection_effective`), and its static equivalence is
 decidable along every computable family of closed processes (`blockStaticEquivalence_computablePred`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

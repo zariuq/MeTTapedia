@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.ModedArguments
-import Mettapedia.GSLT.Compilation.ModedRuleModule
-import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
-import Mettapedia.GSLT.Parsing.HornUnification
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.GSLT.Compilation.ModedArguments
+public import Mettapedia.GSLT.Compilation.ModedRuleModule
+public import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
+public import Mettapedia.GSLT.Parsing.HornUnification
+public import Mettapedia.Data.List.OptionMapM
 
 /-!
 # Lower exact authored Horn rows to demand modules
@@ -17,6 +19,9 @@ It must have all its variables already bound. Presenting that fixed
 interpretation as a native ground guard is a separate realization of
 the same test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Data.Real.Basic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # PLN as Quantale Composition (Strength-Level, Exploratory)
@@ -33,6 +35,8 @@ This file records one such strength-level packaging; the project’s more robust
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 - Rosenthal, "Quantales and their Applications"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNQuantaleConnectionLegacy
 

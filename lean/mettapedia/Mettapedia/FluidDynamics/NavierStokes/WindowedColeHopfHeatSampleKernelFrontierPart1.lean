@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionSelfCompatibility
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveSampleKernelFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionSelfCompatibility
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveSampleKernelFrontier
 
 /-!
 # Sample-Kernel Frontier on the Windowed Cole-Hopf Heat Route
@@ -13,6 +15,8 @@ It also proves that the older affine seed-blend descendant is exactly the
 diagonal one-point sampled-kernel case, so the existing seed-blend rigidity
 theorems remain available inside this first finite non-pointwise family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

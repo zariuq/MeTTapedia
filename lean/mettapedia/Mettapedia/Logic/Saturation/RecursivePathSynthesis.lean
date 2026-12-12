@@ -1,7 +1,10 @@
-import Mettapedia.Logic.Saturation.RecursiveSynthesis
-import Mathlib.Combinatorics.Quiver.Path
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Nodup
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.Saturation.RecursiveSynthesis
+public import Mathlib.Combinatorics.Quiver.Path
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Witness-producing recursion over an ordered finite rule frontier
@@ -19,6 +22,8 @@ frontier lists each supported path of the given length once, and a repeated
 inventory entry repeats its witnesses. Neither a native encoding of the
 extension branch nor a CeTTa execution comparison is asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -230,7 +235,8 @@ theorem filtered_sound (rules : Inventory Goal)
 namespace CalendarControl
 
 inductive Month | january | february | march
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.Saturation.RecursivePathSynthesis.CalendarControl.Month
 
 /-- Different rule witnesses may establish the same month relation. -/
 inductive Rule : Month → Month → Type where

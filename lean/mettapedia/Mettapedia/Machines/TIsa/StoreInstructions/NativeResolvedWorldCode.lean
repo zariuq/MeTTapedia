@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservedWorld
-import Mettapedia.Machines.TIsa.StoreInstructions.FiringResolutionInput
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservedWorld
+public import Mettapedia.Machines.TIsa.StoreInstructions.FiringResolutionInput
+
+@[expose] public section
 
 /-!
 # One layout for resolution, observation and publication
@@ -80,3 +84,5 @@ theorem placed_of_emitted (trial : Attempt rules world) (banks : Banks (bankCoun
     observationFits noFuel bad short observe).decline
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorldCode
+
+end

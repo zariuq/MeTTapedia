@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorNetworkCall
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorNetworkWire
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorNetworkCall
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorNetworkWire
 
 /-! The loaded actor selector's channel-presence test agrees with the
 independent network keys for arbitrary encoded payloads and list lengths.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

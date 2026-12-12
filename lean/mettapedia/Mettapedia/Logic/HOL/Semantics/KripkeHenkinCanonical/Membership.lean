@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
 
 /-!
 # Canonical membership bridges
@@ -21,6 +23,8 @@ fresh-parameter extensionality helpers.
 - J. Lambek and P. J. Scott, *Introduction to Higher Order Categorical Logic*,
   Cambridge University Press, 1986.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

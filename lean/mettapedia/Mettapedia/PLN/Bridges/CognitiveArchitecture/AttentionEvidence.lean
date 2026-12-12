@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.Attention.Spreading
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
-import Mettapedia.PLN.InferenceControl.PremiseSelection.RankingStability
+module
+
+public import Mettapedia.CognitiveArchitecture.Attention.Spreading
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.RankingStability
 
 /-!
 # Attention, stamped observations and world-model evidence
@@ -22,6 +24,8 @@ kernel. They do not authorize resuming a world-dependent producer under a new
 world without rebuilding or validating that producer. Score-order robustness
 is conditional on actual error bounds, not a floating-point certification.
 -/
+
+@[expose] public section
 
 noncomputable section
 

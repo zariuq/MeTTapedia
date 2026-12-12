@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestExecution
-import Mettapedia.Logic.LP.TermEquality
-import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestExecution
+public import Mettapedia.Logic.LP.TermEquality
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
 
 /-! # Reading the compact substitution program from installed Transform rules
 
@@ -8,6 +10,9 @@ Decoding uses the relation and continuation names in the installed text.
 Joint canonicalization of every read and write of a transfer preserves
 its ground instances. This permits rule-local register renaming.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Guest.Readback
 open Mettapedia.GSLT.OpenEnded
@@ -24,7 +29,7 @@ structure Transfer where
   made : List Tm
   deriving DecidableEq
 
-private def rename (f : Nat → Nat) : Tm → Tm
+def rename (f : Nat → Nat) : Tm → Tm
   | .var x => .var (f x)
   | .const c => .const c
   | .app fn ts => .app fn (fun i => rename f (ts i))
@@ -36,7 +41,7 @@ private theorem inst_rename (σ : Nat → Expr) (f : Nat → Nat) : ∀ t : Tm, 
   | .app .app ts => congrArg₂ Expr.app (inst_rename σ f (ts head)) (inst_rename σ f (ts tail))
   | .app .code ts => congrArg Expr.code (inst_rename σ f (ts body))
 
-private def Transfer.vars (a : Transfer) := (a.reads ++ a.made).flatMap unknowns
+def Transfer.vars (a : Transfer) := (a.reads ++ a.made).flatMap unknowns
 
 def Transfer.canonical (a : Transfer) : Transfer :=
   let f := rename (fun x => a.vars.idxOf x)

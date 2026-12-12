@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockBraid
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockBraid
 
 /-!
 # Helper-block exchanges under later substitution
@@ -8,6 +10,8 @@ substitutions on its three blocks. Either adjacent exchange commutes with
 this map. The proofs use the triple's unique factorization, retaining each
 block's typed components throughout the change of base.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

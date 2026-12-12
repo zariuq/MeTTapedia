@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Comparisons.DeductionReadout
-import Mathlib.Topology.MetricSpace.Lipschitz
-import Mathlib.Topology.MetricSpace.Pseudo.Pi
-import Mathlib.Tactic
+module
+
+public import Mettapedia.PLN.Comparisons.DeductionReadout
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
+public import Mathlib.Tactic
 
 /-!
 # Stability of nonlinear PLN deduction
@@ -13,6 +15,8 @@ The Lipschitz theorem uses the supremum metric and can supply the gain required
 by world-model approximation composition. Readout errors do not measure the
 failure of screening off; that is a separate semantic term.
 -/
+
+@[expose] public section
 
 open scoped NNReal
 

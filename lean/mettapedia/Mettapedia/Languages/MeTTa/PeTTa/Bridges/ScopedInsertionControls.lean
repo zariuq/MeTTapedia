@@ -1,7 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
 
 /-! Authored insertion order, duplicates, aliased binders and a mid-body pause. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

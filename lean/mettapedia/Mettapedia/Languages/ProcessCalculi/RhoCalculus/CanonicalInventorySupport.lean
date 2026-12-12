@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventory
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventory
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
 
 /-!
 # Canonical typing and support from rho declaration inventories
@@ -9,6 +11,9 @@ satisfying the concrete row inventory. Quotation resets the available binder
 support; its cancellation restores a Name only by the admitted Name grammar.
 The theorem constructs normalized typing and support derivations together.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

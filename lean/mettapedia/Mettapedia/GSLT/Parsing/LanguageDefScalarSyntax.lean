@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
 
 /-!
 # Scalar syntax before and after structural compilation
@@ -12,6 +14,9 @@ positions, terminal spans and ordered CST children survive compilation.
 This is a source/plan theorem, not a claim that a particular native parser
 or UTF-8 decoder implements the plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore
 
 /-!
 # Chapter 13 Inference Control: Executable Algorithms
@@ -15,6 +17,8 @@ The algorithm is intentionally minimal:
 The key output is a theorem-level bridge from the executable selector to the
 existing Chapter-13 end-to-end theorem family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms
 

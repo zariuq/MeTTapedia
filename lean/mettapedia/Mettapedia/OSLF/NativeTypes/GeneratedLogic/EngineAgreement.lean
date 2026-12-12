@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # The front door and the engine agree on aligned, equation-free languages
@@ -15,6 +17,9 @@ about a step is a native type at the front door:
   to `t`, for states `s` and `t`;
 - **no step** (`sat_stuck_iff`): `□⊥` at a state holds exactly when the engine has no step to a state from it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

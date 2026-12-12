@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemandControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemandControls
+import all Batteries.Data.Except
 
 /-!
 # Current and historical application-annotation policies
@@ -9,6 +12,9 @@ arrow result that is not already in that prefix. It does not deduplicate
 derived occurrences against one another. This policy is separate from public
 typing derivations and from structural constructor checking.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

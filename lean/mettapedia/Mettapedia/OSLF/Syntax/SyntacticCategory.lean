@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.CategoryTheory.Opposites
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mathlib.CategoryTheory.Opposites
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # The syntactic category of a binding signature
@@ -23,6 +25,8 @@ is new here is the reading, the representability of terms, and the presheaf.
 Neither Mathlib nor the classical-mathematics libraries carry this: Mathlib's
 category theory is the pure machinery, with nothing about syntax.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

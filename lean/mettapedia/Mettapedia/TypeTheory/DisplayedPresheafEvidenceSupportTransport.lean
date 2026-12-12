@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
-import Mettapedia.GSLT.Topos.PresheafEvidenceSupport
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+public import Mettapedia.GSLT.Topos.PresheafEvidenceSupport
 
 /-!
 # Existential specifications of native evidence transport
@@ -10,6 +12,9 @@ entailed by those source certificates, in the precise inverse-image
 adjunction sense. Its proof-irrelevant readout still cannot recover the
 original certificates or their multiplicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

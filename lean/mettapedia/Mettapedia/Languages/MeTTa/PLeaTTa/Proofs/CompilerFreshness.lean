@@ -9,7 +9,12 @@ Main exports: compilerGeneratedIndex?_name,
   compilerGeneratedName_not_mem_source_vars,
   source_generated_encoding_injective_of_seed
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenBindingAgreement
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenBindingAgreement
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerFreshness
 

@@ -1,6 +1,14 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveTasks
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.OSLF.Framework.DerivedModalities
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveTasks
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.Languages.MeTTa.HE.Types
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Legacy
+import all Init.Data.Repr
 
 /-!
 # Retained control and contextual HE transition rules
@@ -17,6 +25,9 @@ language-level answer order.
 This is a first-order Atom profile of HE. It does not define MeTTa as a whole
 or constrain HO MeTTa Prime's binders, typed contexts, or search strategies.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory (aliasConstraints)
 
@@ -2671,7 +2682,7 @@ theorem LocalStepWith.rename (p : Equiv.Perm String) {admission renamed : Comple
   | calls => exact .calls
   | append => exact .append
   | prepend =>
-      simpa [Control.rename, Continuation.rename, List.map_append] using LocalStep.prepend
+      simp only [Control.rename, Continuation.rename, List.map_append]; exact LocalStep.prepend
   | contextStep _ ih => exact .contextStep ih
   | contextReturn => exact .contextReturn
 

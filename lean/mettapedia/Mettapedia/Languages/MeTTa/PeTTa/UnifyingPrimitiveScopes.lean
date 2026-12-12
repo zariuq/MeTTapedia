@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingScopeInvariant
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingFrontierScopes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingScopeInvariant
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingFrontierScopes
 
 /-!
 # Variable support of primitive replies and retained cells
@@ -11,6 +13,8 @@ input support. The table's reply law is proved beside its definitions and
 instantiated here. Parsing, enumeration and runtime matching retain their
 separate source boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

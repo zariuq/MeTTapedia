@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderChecks
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorFragments
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderChecks
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorFragments
 
 /-!
 # The first-order step is the whole calculus at one frame
@@ -11,6 +13,8 @@ calculus at one frame. So its executable schedules are graded proofs of the whol
   graded proofs of the whole calculus, at the one frame, with nothing lent, whose grade admits
   the empty extra context and whose final knowledge is consistent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

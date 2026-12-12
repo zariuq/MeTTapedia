@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V13InterfaceBattery
+module
+
+public import Mettapedia.Computability.PNP.V13InterfaceBattery
 
 /-!
 # Regression checks for the v13 interface-consistency battery
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.DisjointConcurrency
+module
+
+public import Mettapedia.GSLT.Logic.DisjointConcurrency
 
 /-!
 # One lock with a resource invariant
@@ -43,6 +45,8 @@ into sequential consistency for the real program.
 through the lock (positive) and the lost update of unsynchronized increments
 (negative).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

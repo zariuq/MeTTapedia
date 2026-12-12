@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModuleComparisonLaws
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleComparisonLaws
 
 /-!
 # Interning stores: equal read-backs are the same node
@@ -83,6 +85,8 @@ How the model matches the native kernel, and what it leaves out.
   ids that fit an immediate, and the conversion of a table in module form into an array are not
   modelled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

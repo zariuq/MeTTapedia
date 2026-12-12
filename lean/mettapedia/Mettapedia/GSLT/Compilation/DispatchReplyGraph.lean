@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
-import Mettapedia.GSLT.Compilation.ServiceReplyGraph
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
+public import Mettapedia.GSLT.Compilation.ServiceReplyGraph
 
 /-! # Dispatch by composition of first-reply graphs
 
@@ -8,13 +10,16 @@ The inventory contains every possible publication. A second bit records
 whether all maximal executions publish. An arm may contribute a publication
 while also having a path that never returns.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ServiceReplyGraph
 variable {A B : Type} [DecidableEq A] [DecidableEq B]
 
 def Summary.single (a : A) : Summary A := ⟨{a},true⟩
 
-private def available (o : Option (Summary A)) : Summary A := o.getD ⟨∅,false⟩
+def available (o : Option (Summary A)) : Summary A := o.getD ⟨∅,false⟩
 
 def Summary.bind? (s : Summary A) (k : A → Option (Summary B)) : Option (Summary B) :=
   if ∀ a ∈ s.replies, (k a).isSome then

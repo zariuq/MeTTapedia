@@ -7,8 +7,12 @@ to be compared through beta conversion.  The executable decision path is
 fuel-bounded and exposes exhaustion as data; exhaustion is never evidence of
 conversion and is never conflated with a computed mismatch.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.Statics
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.Pure.Statics
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureBeta
 
@@ -101,7 +105,8 @@ end Conv
 inductive NormalizationResult where
   | normalized : Expr → NormalizationResult
   | conversionFuelExhausted : NormalizationResult
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.PureBeta.NormalizationResult
 
 mutual
 /-- Fuel-bounded full beta normalization.  Zero fuel is an explicit verdict. -/
@@ -137,7 +142,8 @@ inductive ConversionVerdict where
   | convertible
   | normalFormsDiffer
   | conversionFuelExhausted
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.PureBeta.ConversionVerdict
 
 /-- Compare two expressions only after both bounded normalizations succeed. -/
 def conversionVerdict (fuel : Nat) (left right : Expr) : ConversionVerdict :=

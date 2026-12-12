@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Query
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Query
 
 /-!
 # Template scope: the query rules on the spectrum corpus
@@ -19,6 +21,8 @@ under lexical fresh.
 * `cu_criteria` — clause units keep criteria 1, 2 (inlining, without listing
   `$f`), 3 and 5 with a crossing set, 4 (modularity), 6, 7 and 8.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.QueryCriteria
 

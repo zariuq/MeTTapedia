@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.IndexedExecutionObservation
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Operational
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedExecutionObservation
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Operational
 
 /-!
 # Observation disciplines on proof-relevant Cost schedules
@@ -20,6 +22,9 @@ proof-relevant schedule → wave events → WorkSpan container → readout
 No converse is asserted.  In particular, equal WorkSpan values do not
 construct schedules or parallel-separation evidence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CostScheduleObservation
 

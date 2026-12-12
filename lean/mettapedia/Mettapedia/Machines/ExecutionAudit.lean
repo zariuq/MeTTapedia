@@ -1,93 +1,96 @@
-import Mettapedia.Machines.HEProducerCompletion
-import Mettapedia.Machines.NestedQueryEffects
-import Mettapedia.Machines.BufferedResidualReturn
-import Mettapedia.Machines.ConditionalRegistration
-import Mettapedia.Machines.NativeAliasDispatch
-import Mettapedia.Machines.CallbackSourceEntry
-import Mettapedia.Machines.ForeignCallbackInterruption
-import Mettapedia.Machines.CallbackCompletion
-import Mettapedia.Machines.PatternBranchFusion
-import Mettapedia.Machines.PreparedPauseEntry
-import Mettapedia.Machines.ActivationBranchEntry
-import Mettapedia.Machines.ActivationBudgetAdmission
-import Mettapedia.Machines.GraphInspection
-import Mettapedia.Machines.ParameterSpanOpening
-import Mettapedia.Machines.CallablePreparation
-import Mettapedia.Machines.IntegerPageCost
-import Mettapedia.Machines.DeepTermCost
-import Mettapedia.Machines.CallableArityCache
-import Mettapedia.Machines.CaseFirstObservation
-import Mettapedia.Machines.BackoffRetryCost
-import Mettapedia.Machines.CollectionTriggerPolicy
-import Mettapedia.Machines.PlannedInvocationOperands
-import Mettapedia.Machines.GenerationInvalidation
-import Mettapedia.Machines.InternChunkOwnership
-import Mettapedia.Machines.SourceResumeBoundary
-import Mettapedia.Machines.SourceCondition
-import Mettapedia.Machines.PreparedReturnCompletion
-import Mettapedia.Machines.AuthorityObservation
-import Mettapedia.Machines.SourceRoleElaboration
-import Mettapedia.Machines.SourceContextAdmission
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
-import Mettapedia.Machines.LexicalSourceOpening
-import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
-import Mettapedia.Machines.SourceStepSelection
-import Mettapedia.Machines.CompilerRefusalReport
-import Mettapedia.Machines.CollectionOfferScheduling
-import Mettapedia.Machines.PreparedRefusalCache
-import Mettapedia.Machines.NativeProjectionObservation
-import Mettapedia.Machines.PreparedCallerStorage
-import Mettapedia.Machines.NativeParentFusion
-import Mettapedia.Machines.ConditionalContinuation
-import Mettapedia.Machines.NativeCallReturn
-import Mettapedia.Machines.OwnedBind
-import Mettapedia.Machines.ExecutionControl
-import Mettapedia.Machines.ContextualCBPV
-import Mettapedia.Machines.CompilerDemandTrace
-import Mettapedia.Machines.IntrinsicDispatch
-import Mettapedia.Machines.InvocationResultDemand
-import Mettapedia.Machines.UnificationWorklist
-import Mettapedia.Machines.ContextualInvocation
-import Mettapedia.Data.List.OrderedOccurrenceCursor
-import Mettapedia.Machines.MatchIndexProjection
-import Mettapedia.Machines.Cursor.GenerationalSharing
-import Mettapedia.Machines.Cursor.NativeBorrowedReturn
-import Mettapedia.Machines.PartialHashIndex
-import Mettapedia.Machines.RegisterCode
-import Mettapedia.Machines.PreparedComputation
-import Mettapedia.Machines.SourceAccounting
-import Mettapedia.Machines.CollectionDemand
-import Mettapedia.Machines.Cursor.ScopedGraphLoan
-import Mettapedia.Machines.CalleeAdmission
-import Mettapedia.Machines.ContextualSourceAdmission
-import Mettapedia.Machines.SourceCollection
-import Mettapedia.Machines.SourceSchedulingBoundary
-import Mettapedia.Machines.Cursor.BoundedTermLookup
-import Mettapedia.Machines.SourceCase
-import Mettapedia.Machines.HEInstructionControl
-import Mettapedia.Machines.HEInstructionSource
-import Mettapedia.Machines.CapturedBindingProjection
-import Mettapedia.Machines.PreparedSyntax
-import Mettapedia.Machines.SourcePlanPositions
-import Mettapedia.Machines.FoldNativeCompletion
-import Mettapedia.Machines.CalleeRefusalScope
-import Mettapedia.Machines.NativeTailReturn
-import Mettapedia.Machines.ParameterizedBodyEntry
-import Mettapedia.Machines.CallerCursorJoin
-import Mettapedia.Machines.InvocationSpanEntry
-import Mettapedia.Machines.ClosedPatternRefutation
-import Mettapedia.Machines.CompletedContextReturn
-import Mettapedia.Machines.ResumptionClosure
-import Mettapedia.Machines.PreparedCallerProjection
-import Mettapedia.Machines.SourceWordAdmission
-import Mettapedia.Machines.HEInstructionCompletion
-import Mettapedia.Machines.OrderedHeadPlan
-import Mettapedia.Machines.InvocationEntrySchedule
-import Mettapedia.Machines.PackedPlanKey
-import Mettapedia.Machines.LocalWorklistStorage
-import Mettapedia.Machines.DispatchOperands
-import Mettapedia.Machines.ScopedFirst
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.HEProducerCompletion
+public import Mettapedia.Machines.NestedQueryEffects
+public import Mettapedia.Machines.BufferedResidualReturn
+public import Mettapedia.Machines.ConditionalRegistration
+public import Mettapedia.Machines.NativeAliasDispatch
+public import Mettapedia.Machines.CallbackSourceEntry
+public import Mettapedia.Machines.ForeignCallbackInterruption
+public import Mettapedia.Machines.CallbackCompletion
+public import Mettapedia.Machines.PatternBranchFusion
+public import Mettapedia.Machines.PreparedPauseEntry
+public import Mettapedia.Machines.ActivationBranchEntry
+public import Mettapedia.Machines.ActivationBudgetAdmission
+public import Mettapedia.Machines.GraphInspection
+public import Mettapedia.Machines.ParameterSpanOpening
+public import Mettapedia.Machines.CallablePreparation
+public import Mettapedia.Machines.IntegerPageCost
+public import Mettapedia.Machines.DeepTermCost
+public import Mettapedia.Machines.CallableArityCache
+public import Mettapedia.Machines.CaseFirstObservation
+public import Mettapedia.Machines.BackoffRetryCost
+public import Mettapedia.Machines.CollectionTriggerPolicy
+public import Mettapedia.Machines.PlannedInvocationOperands
+public import Mettapedia.Machines.GenerationInvalidation
+public import Mettapedia.Machines.InternChunkOwnership
+public import Mettapedia.Machines.SourceResumeBoundary
+public import Mettapedia.Machines.SourceCondition
+public import Mettapedia.Machines.PreparedReturnCompletion
+public import Mettapedia.Machines.AuthorityObservation
+public import Mettapedia.Machines.SourceRoleElaboration
+public import Mettapedia.Machines.SourceContextAdmission
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+public import Mettapedia.Machines.LexicalSourceOpening
+public import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
+public import Mettapedia.Machines.SourceStepSelection
+public import Mettapedia.Machines.CompilerRefusalReport
+public import Mettapedia.Machines.CollectionOfferScheduling
+public import Mettapedia.Machines.PreparedRefusalCache
+public import Mettapedia.Machines.NativeProjectionObservation
+public import Mettapedia.Machines.PreparedCallerStorage
+public import Mettapedia.Machines.NativeParentFusion
+public import Mettapedia.Machines.ConditionalContinuation
+public import Mettapedia.Machines.NativeCallReturn
+public import Mettapedia.Machines.OwnedBind
+public import Mettapedia.Machines.ExecutionControl
+public import Mettapedia.Machines.ContextualCBPV
+public import Mettapedia.Machines.CompilerDemandTrace
+public import Mettapedia.Machines.IntrinsicDispatch
+public import Mettapedia.Machines.InvocationResultDemand
+public import Mettapedia.Machines.UnificationWorklist
+public import Mettapedia.Machines.ContextualInvocation
+public import Mettapedia.Data.List.OrderedOccurrenceCursor
+public import Mettapedia.Machines.MatchIndexProjection
+public import Mettapedia.Machines.Cursor.GenerationalSharing
+public import Mettapedia.Machines.Cursor.NativeBorrowedReturn
+public import Mettapedia.Machines.PartialHashIndex
+public import Mettapedia.Machines.RegisterCode
+public import Mettapedia.Machines.PreparedComputation
+public import Mettapedia.Machines.SourceAccounting
+public import Mettapedia.Machines.CollectionDemand
+public import Mettapedia.Machines.Cursor.ScopedGraphLoan
+public import Mettapedia.Machines.CalleeAdmission
+public import Mettapedia.Machines.ContextualSourceAdmission
+public import Mettapedia.Machines.SourceCollection
+public import Mettapedia.Machines.SourceSchedulingBoundary
+public import Mettapedia.Machines.Cursor.BoundedTermLookup
+public import Mettapedia.Machines.SourceCase
+public import Mettapedia.Machines.HEInstructionControl
+public import Mettapedia.Machines.HEInstructionSource
+public import Mettapedia.Machines.CapturedBindingProjection
+public import Mettapedia.Machines.PreparedSyntax
+public import Mettapedia.Machines.SourcePlanPositions
+public import Mettapedia.Machines.FoldNativeCompletion
+public import Mettapedia.Machines.CalleeRefusalScope
+public import Mettapedia.Machines.NativeTailReturn
+public import Mettapedia.Machines.ParameterizedBodyEntry
+public import Mettapedia.Machines.CallerCursorJoin
+public import Mettapedia.Machines.InvocationSpanEntry
+public import Mettapedia.Machines.ClosedPatternRefutation
+public import Mettapedia.Machines.CompletedContextReturn
+public import Mettapedia.Machines.ResumptionClosure
+public import Mettapedia.Machines.PreparedCallerProjection
+public import Mettapedia.Machines.SourceWordAdmission
+public import Mettapedia.Machines.HEInstructionCompletion
+public import Mettapedia.Machines.OrderedHeadPlan
+public import Mettapedia.Machines.InvocationEntrySchedule
+public import Mettapedia.Machines.PackedPlanKey
+public import Mettapedia.Machines.LocalWorklistStorage
+public import Mettapedia.Machines.DispatchOperands
+public import Mettapedia.Machines.ScopedFirst
+public import Mettapedia.Logic.KernelFoundationManifest
+public meta import Mettapedia.Logic.KernelFoundationManifest
 
 /-!
 # Foundations of the maintained execution models
@@ -104,6 +107,8 @@ emitted separately for source/object identity receipts. These checks establish
 foundations of the compiled environment, not native C correspondence or the
 adequacy of a theorem's statement for its intended implementation.
 -/
+
+public meta section
 
 set_option autoImplicit false
 
@@ -192,8 +197,8 @@ def auditInventory (moduleName : Name) (inventory : ModuleInventory) : MetaM Own
         for dependency in dependencies do
           unless axioms.contains dependency do axioms := axioms.push dependency
         declarations := declarations + 1
-        if hasCheckedBody info then bodies := bodies + 1
-        if let .thmInfo _ := info then theorems := theorems + 1
+        if hasCheckedBody env info then bodies := bodies + 1
+        if originalKind env info == .thm then theorems := theorems + 1
     else if inventory.extras.contains name then
       compilerOnly := compilerOnly.push name
     else

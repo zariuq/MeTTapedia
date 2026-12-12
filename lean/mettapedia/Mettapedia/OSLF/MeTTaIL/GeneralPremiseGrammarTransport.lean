@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralSchemaGrammarTransport
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralSchemaGrammarTransport
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
 
 /-! Premise admission depends on the constructor grammar, declared sorts
 and provider signatures. Extending operational rewrites preserves it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

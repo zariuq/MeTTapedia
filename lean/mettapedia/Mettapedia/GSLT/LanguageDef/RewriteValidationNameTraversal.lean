@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.OSLF.MeTTaIL.PatternNameTraversal
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.OSLF.MeTTaIL.PatternNameTraversal
 
 /-! Check closed rewrites through the ordered name traversal. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

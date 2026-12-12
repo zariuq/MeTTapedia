@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput
 
 /-!
 # Corrected stable intrinsic-query boundary
@@ -15,6 +17,8 @@ The older `IndependentTypeOutput.run` remains its own query-policy model.
 This module does not identify that model with the corrected boundary, and
 does not replace the language's body evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

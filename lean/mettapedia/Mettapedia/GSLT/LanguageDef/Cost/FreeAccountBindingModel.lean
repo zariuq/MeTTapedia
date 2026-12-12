@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingQuotientModel
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingQuotientModel
 
 /-!
 # Relative occurrence-local account model and its generator map
@@ -8,6 +10,9 @@ the full source observation.  Its generator map is an actual morphism of
 binding clones over the source.  The universal extension into arbitrary
 accounted models is constructed separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

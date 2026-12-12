@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedNativeLanguage
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelControls
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedNativeLanguage
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelControls
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Full authored origins, future arguments and chosen composition controls
@@ -11,6 +13,9 @@ function-valued premise shapes, including restriction and erased origins.
 A nonidentity vertex comparison transports a genuinely weighted category;
 its chosen matching-pair composition retains both edge weights.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

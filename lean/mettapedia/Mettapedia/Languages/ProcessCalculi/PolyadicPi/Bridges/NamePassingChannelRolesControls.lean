@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentControls
 
 /-!
 # Nonvacuous compiler-image channel controls
@@ -9,6 +11,8 @@ including its private application channel and environment server. Aliasing the
 return channel with a reference cannot satisfy the judgment. The binary binder
 order and public mixed-arity obstruction are distinguished independently.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

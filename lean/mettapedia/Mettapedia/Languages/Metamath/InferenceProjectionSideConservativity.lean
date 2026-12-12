@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceProjection
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjection
 
 /-!
 # Side-judgment conservativity for Metamath prefix projections
@@ -11,6 +13,9 @@ has one of the side-judgment heads can use only side rules at every node.
 This is deliberately not a conservativity theorem for the extended data
 language, nor does it restrict derivations of `Proves` goals.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjection
 

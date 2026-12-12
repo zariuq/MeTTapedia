@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.GSLT.CompiledSteps
-import Mettapedia.Languages.Chaitin.GSLT.PurePaths
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.CompiledSteps
+public import Mettapedia.Languages.Chaitin.GSLT.PurePaths
 
 /-!
 # Preservation and reflection of the authored evaluator's execution
@@ -9,6 +11,9 @@ configurations. Both single steps and complete paths correspond to the
 explicit continuation rules. Every such step is an action of the historical
 evaluator, preserving input and output observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

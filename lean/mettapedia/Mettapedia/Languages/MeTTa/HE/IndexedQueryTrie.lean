@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Ordered token prefixes of a grounding-space query
@@ -10,6 +12,9 @@ each kind. Expansion stops at the end of that atom, not at the end of
 the stored path. Its continuation is the strictly smaller trie below
 the prefix just consumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,19 +111,19 @@ namespace Controls
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def simple : Trie := .fork [(.literal 1 (.symbol "literal"),.leaf [1]),
+def simple : Trie := .fork [(.literal 1 (.symbol "literal"),.leaf [1]),
   (.flexible (.var "v"),.leaf [2]),(.opening 0,.leaf [3])]
 
 theorem expansion_places_unifiers_before_equality_keys :
     (unpack simple).map (Value.erase ∘ Prod.fst) = [.var "v",.symbol "literal",.expression []] := by cbv
 
-private def suffix : Trie := .fork [(.literal 4 (.symbol "suffix"),.leaf [8,2]),
+def suffix : Trie := .fork [(.literal 4 (.symbol "suffix"),.leaf [8,2]),
   (.flexible (.var "rest"),.leaf [12])]
 
-private def nested : Trie := .fork [(.opening 2,.fork [(.opening 0,
+def nested : Trie := .fork [(.opening 2,.fork [(.opening 0,
   .fork [(.opening 1,.fork [(.literal 5 (.symbol "child"),suffix)])])])]
 
-private def counts (tree : Trie) : List Nat := match tree with
+def counts (tree : Trie) : List Nat := match tree with
   | .leaf found => found
   | .fork _ => []
 

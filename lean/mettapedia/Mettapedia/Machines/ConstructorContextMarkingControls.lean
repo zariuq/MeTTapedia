@@ -1,13 +1,17 @@
-import Mettapedia.Machines.ConstructorContextMarking
+module
+
+public import Mettapedia.Machines.ConstructorContextMarking
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ConstructorContextHeap.Collection.Marking.Controls
 
-private def node (next : Ref Nat) (cache : Option Nat) : Cell Nat Nat Nat :=
+def node (next : Ref Nat) (cache : Option Nat) : Cell Nat Nat Nat :=
   ⟨⟨1, [], []⟩, some next, cache⟩
 
-private def heap : Heap Nat Nat Nat := fun address =>
+def heap : Heap Nat Nat Nat := fun address =>
   if address = 1 then some (node (.cell 2) (some 10))
   else if address = 2 then some (node (.cell 3) (some 9))
   else if address = 3 then some (node (.cell 4) (some 8))
@@ -15,7 +19,7 @@ private def heap : Heap Nat Nat Nat := fun address =>
   else if address = 9 then some (node (.resident 40) (some 40))
   else none
 
-private def inventory : Finset Nat := {1, 2, 3, 4, 9}
+def inventory : Finset Nat := {1, 2, 3, 4, 9}
 
 private theorem complete : CompleteInventory heap inventory := by
   intro address cell present
@@ -35,7 +39,7 @@ theorem chain_is_marked_and_unreachable_cell_removed :
     mark heap inventory {1} = {1, 2, 3, 4} ∧
       (collect heap (mark heap inventory {1})) 9 = none := by decide +kernel
 
-private def cycleHeap : Heap Nat Nat Nat :=
+def cycleHeap : Heap Nat Nat Nat :=
   put heap 4 (node (.cell 2) none)
 
 theorem cycle_marking_terminates_without_unfolding_the_cycle :
@@ -46,7 +50,7 @@ theorem cycle_marking_terminates_without_unfolding_the_cycle :
   · rw [← stable_iff_closed]
     decide +kernel
 
-private def draftHeap : Heap Nat Nat Nat := put heap 1 (node (.cell 2) none)
+def draftHeap : Heap Nat Nat Nat := put heap 1 (node (.cell 2) none)
 
 theorem draft_cache_does_not_hide_children :
     mark draftHeap inventory {1} = {1, 2, 3, 4} := by decide +kernel
@@ -73,7 +77,7 @@ theorem incomplete_inventory_cannot_justify_the_iteration_bound :
     have child := closed 3 (by decide +kernel) (node (.cell 4) (some 8)) rfl 4 rfl
     exact (by decide +kernel : 4 ∉ mark heap ∅ {1}) child
 
-private def zeroHeap : Heap Nat Nat Nat := fun address =>
+def zeroHeap : Heap Nat Nat Nat := fun address =>
   if address = 0 then some (node (.cell 1) none)
   else if address = 1 then some (node (.resident 5) (some 5))
   else none

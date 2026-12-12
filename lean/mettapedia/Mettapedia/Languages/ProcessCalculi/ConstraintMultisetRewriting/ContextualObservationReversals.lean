@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPermissions
-import Mettapedia.Logic.ProjectedObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPermissions
+public import Mettapedia.Logic.ProjectedObservations
 
 /-! Joint caller observation preservation has a semantic converse. The
 existing dependency permission analysis supplies this criterion, but the
 criterion itself refers only to solutions and their complete observation
 vectors. Private helper representations are not observable coordinates. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

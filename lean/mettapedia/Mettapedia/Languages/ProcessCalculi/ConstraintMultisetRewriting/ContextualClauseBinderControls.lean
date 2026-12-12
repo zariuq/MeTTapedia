@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClausePublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachInformation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClausePublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachInformation
 
 /-!
 # A queried lambda body computes through its declared argument spine
@@ -9,6 +11,8 @@ unary contextual variable; the authored body applies it to 1 and 2. This
 uses intrinsic capture-avoiding substitution in the ordinary clause compiler.
 No evaluator callback supplies the answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InfinitaryAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InfinitaryAdequacy
 
 /-!
 # The types of the logic over the step
@@ -32,6 +34,8 @@ infinite run is closed under bisimilarity and denoted by an infinitary formula, 
 concept of the finitary formulas (`endless_control`). A concrete program on the step with a concept
 no finitary formula denotes is in `ParityBoundary`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

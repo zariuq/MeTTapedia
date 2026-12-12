@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.M0GCHeaderByteMachineRealization
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCHeaderByteMachineRealization
+public import Mathlib.Tactic
+import all Batteries.Data.Except
 
 /-!
 # Zero-copy M0GC body views in the checked byte-machine
@@ -22,6 +25,9 @@ C, verified object code, or the official MM0/MMB format.  The wide register
 assignment is proof-oriented; a later liveness proof may coalesce registers
 without changing the prepared view.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

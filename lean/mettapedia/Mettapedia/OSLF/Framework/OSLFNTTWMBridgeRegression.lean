@@ -1,13 +1,18 @@
-import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
-import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
-import Mettapedia.OSLF.Framework.ModalSubobjectBridge
-import Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
+module
+
+public import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
+public import Mettapedia.OSLF.Framework.ModalSubobjectBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
 
 /-!
 # OSLF -> NTT -> WM Bridge Regression Fixtures
 
 Regression fixtures consuming the formula-level bridge endpoints.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.OSLFNTTWMBridgeRegression
 

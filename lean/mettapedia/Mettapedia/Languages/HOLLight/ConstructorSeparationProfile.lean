@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
-import Mettapedia.Logic.HOL.HOLLightBooleanConversions
-import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
-import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
+public import Mettapedia.Logic.HOL.HOLLightBooleanConversions
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
+public import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
 
 /-!
 # Retained conversion of the constructor-separation profile
@@ -11,6 +13,9 @@ negation. After checked definition unfolding, one beta contraction under
 their three binders connects the equality/lambda presentation to the native
 logical profile. The constructor and bottom operations remain parameters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

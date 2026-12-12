@@ -1,11 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Interface
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Meaning
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.State
-import Mettapedia.OSLF.NativeTypes.Decision.Machine
-import Mettapedia.OSLF.NativeTypes.Modal.InstanceDecision
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Backend
-import Mettapedia.OSLF.NativeTypes.Instances.Local.CursorBackend
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Structural
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Interface
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Meaning
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.State
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine
+public import Mettapedia.OSLF.NativeTypes.Modal.InstanceDecision
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Backend
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.CursorBackend
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Structural
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

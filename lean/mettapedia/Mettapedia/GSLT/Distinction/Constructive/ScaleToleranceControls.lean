@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Constructive.ScaleTolerance
-import Mettapedia.GSLT.Distinction.Constructive.Controls
+module
+
+public import Mettapedia.GSLT.Distinction.Constructive.ScaleTolerance
+public import Mettapedia.GSLT.Distinction.Constructive.Controls
 
 /-!
 # Controls for scale-valued tolerances
@@ -14,6 +16,8 @@ import Mettapedia.GSLT.Distinction.Constructive.Controls
   with `2` but separates `0` from `2` satisfies the tolerance laws and not the
   triangle inequality: zero distance is not transitive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

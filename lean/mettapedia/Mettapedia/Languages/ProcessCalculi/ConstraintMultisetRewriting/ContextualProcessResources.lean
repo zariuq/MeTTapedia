@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessCatalogue
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceProcess
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessCatalogue
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceProcess
 
 /-!
 # Actual contextual schedules project to the resource operators
@@ -10,6 +12,9 @@ physical world. No guard acceptance is needed to validate the prepared data's
 resource projection. Reordering this projection alone is not a theorem that
 the contextual activations or their guard cuts may be reordered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

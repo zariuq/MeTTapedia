@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardAdmissions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardAdmissions
 
 /-! # Program-wide count-guard checking and counterexamples
 A changing observed count, an insufficient rank, and a nonjoinable fork
 are three different outcomes. A negative verdict includes actual source
 bags for the guarded program, not just a failed specialized rule pair. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedOverlapCheck
 open StableCountGuards (balanced watched residual Agrees)
 open StableCountRuns (Law Bag Bare Full mix bare_mix_run)

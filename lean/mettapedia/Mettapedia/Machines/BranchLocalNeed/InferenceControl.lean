@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Core.DemandExecution
-import Mettapedia.GSLT.Core.InferenceRecording
-import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
-import Mettapedia.Machines.BranchLocalNeed.InteractionAuthority
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.GSLT.Contracts.IndexedAuthority
+module
+
+public import Mettapedia.GSLT.Core.DemandExecution
+public import Mettapedia.GSLT.Core.InferenceRecording
+public import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
+public import Mettapedia.Machines.BranchLocalNeed.InteractionAuthority
+public import Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.GSLT.Contracts.IndexedAuthority
 
 /-!
 # Inference control for the reference Need machine
@@ -23,6 +25,9 @@ The final section records the smaller receipt-erased realization boundary.
 Rich and erased machines expose the same immediate answers and successor
 occurrences.  This is not a claim that a C executor is already verified.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedInferenceControl
 

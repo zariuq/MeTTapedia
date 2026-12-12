@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceSemantics
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceSemantics
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Canonical context certificates for open contextual inference
@@ -18,6 +20,9 @@ Calculi using open contexts may require these certificates as ordinary proof
 premises.  The certificates are proof-only and can be erased after semantic
 soundness and no-crossing have been established.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -277,13 +282,13 @@ theorem derivation_sound {goal : Pattern}
 
 /-! ## Positive and negative controls -/
 
-private def sampleFormula : Pattern :=
+def sampleFormula : Pattern :=
   claim (encodeContext .empty)
 
-private def sampleContext : ContextSchema :=
+def sampleContext : ContextSchema :=
   .extend sampleFormula .empty
 
-private def nilDerivation :
+def nilDerivation :
     Derivation validated (lowerSequent (sequent (encodeContext .empty))) :=
   .byRule
     { ruleId := nilRule.id
@@ -293,7 +298,7 @@ private def nilDerivation :
       decide +kernel)
     .nil
 
-private theorem sampleConsApplication :
+theorem sampleConsApplication :
     RuleApplication validated
       { ruleId := consRule.id
         arguments := [sampleFormula, encodeContext .empty] }
@@ -311,7 +316,7 @@ def sampleDerivation :
     sampleConsApplication
     (.cons nilDerivation .nil)
 
-private def malformedContext : Pattern :=
+def malformedContext : Pattern :=
   .apply "$gslt:context:canonical:not-a-context" []
 
 theorem malformedContext_not_canonical :

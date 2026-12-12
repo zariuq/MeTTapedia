@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Derivation
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Derivation
 
 /-!
 # First-order presentations: their signature has closed terms
@@ -13,6 +15,9 @@ constructors over them.
 * Positive: prefix CCS (`ccsPrefix_termSort`). Negative: a sort whose one constructor needs a term of the sort
   itself is no sort of the term signature (`ccsStream_not_termSort`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

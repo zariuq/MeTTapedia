@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Erlang.Syntax
+module
+
+public import Mettapedia.Languages.Erlang.Syntax
 
 /-! Scope validation for the canonical postorder arena. Recursive functions
 refer to their environment slots, so code references themselves are acyclic.
 The check covers variable/pinned slots, opcode arity and guard effect use.
 It is not the full source/static or primitive-profile admission theorem. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

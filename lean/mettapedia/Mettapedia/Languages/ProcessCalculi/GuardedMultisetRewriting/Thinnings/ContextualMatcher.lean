@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualRecovery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualRecovery
 
 /-!
 # Contextual matching through the existing tree matcher
@@ -12,6 +14,8 @@ Soundness holds for every successful result. Completeness is stated for the
 explicit distinct-variable input-spine profile. Output instantiation continues
 to support repeated and compound arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

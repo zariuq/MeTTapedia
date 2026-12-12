@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationBaseExtension
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionCoherent
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
-import Mettapedia.GSLT.Core.RelativeClosedWeakBaseControls
-import Mettapedia.GSLT.Core.LambdaTheoryStructuredControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationBaseExtension
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionCoherent
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
+public import Mettapedia.GSLT.Core.RelativeClosedWeakBaseControls
+public import Mettapedia.GSLT.Core.LambdaTheoryStructuredControls
 
 /-!
 # Nonidentity weak-base translation controls
@@ -14,6 +16,9 @@ truth-fibre model. The false base scope becomes inhabited under the supplied
 map, while the target's original false scope remains empty. Complete
 negation values remain distinct after the coherent original-diagram reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -44,11 +49,11 @@ def translation : Translation signature signature where
     (.objectName (signature := signature) ()) (.objectName (signature := signature) ())
   equationTyped origin := origin.elim
 
-private instance translation_base_lex : PreservesFiniteLimits translation.data.base := by
+instance translation_base_lex : PreservesFiniteLimits translation.data.base := by
   change PreservesFiniteLimits weakBase
   infer_instance
 
-private instance translation_base_closed : MonoidalClosedFunctor translation.data.base := by
+instance translation_base_closed : MonoidalClosedFunctor translation.data.base := by
   change MonoidalClosedFunctor weakBase
   infer_instance
 
@@ -140,11 +145,11 @@ theorem recovered_negation_readout :
 
 def canonicalImages := CanonicalExtension.images extended extended_realized
 
-private instance complete_interpretation_lex : PreservesFiniteLimits completeInterpretation := by
+instance complete_interpretation_lex : PreservesFiniteLimits completeInterpretation := by
   change PreservesFiniteLimits (Interpretation.functor extended extended_realized)
   infer_instance
 
-private instance complete_interpretation_closed : MonoidalClosedFunctor completeInterpretation := by
+instance complete_interpretation_closed : MonoidalClosedFunctor completeInterpretation := by
   change MonoidalClosedFunctor (Interpretation.functor extended extended_realized)
   infer_instance
 

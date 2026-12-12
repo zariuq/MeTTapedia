@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchEnvelope
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchSelected
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveScopeTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchEnvelope
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchSelected
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveScopeTransport
 
 /-!
 # A source fetch exposes the same marked request and scope telescope
@@ -11,6 +13,9 @@ use only the actual parallel and scope equations. Thus selected origins can
 be followed through this normalization without assigning labels after the
 target has chosen a communication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges
 open NamePassingLambda NamePassingActiveOrigins NamePassingFetchEnvelope NamePassingFetchSelected
 open ActiveMarking ScopedActiveFrontier
 
-private theorem frame_forward {Γ Δ : Ctx sig} {scope : Scope Γ Δ}
+theorem frame_forward {Γ Δ : Ctx sig} {scope : Scope Γ Δ}
     (binders : ScopeMarks Origin scope) (body frame : Proc Δ) (extra : Proc Γ)
     (bodyMarks frameMarks extraMarks : ActiveMarking.Tree Origin) :
     Transport (.par (binders.close (.par bodyMarks frameMarks)) extraMarks)
@@ -33,7 +38,7 @@ private theorem frame_forward {Γ Δ : Ctx sig} {scope : Scope Γ Δ}
   .trans (ActiveScopeTransport.par_forward binders _ extra _ extraMarks)
     (ActiveScopeTransport.congr binders (.parAssoc _ _ _ _ _ _))
 
-private theorem frame_backward {Γ Δ : Ctx sig} {scope : Scope Γ Δ}
+theorem frame_backward {Γ Δ : Ctx sig} {scope : Scope Γ Δ}
     (binders : ScopeMarks Origin scope) (body frame : Proc Δ) (extra : Proc Γ)
     (bodyMarks frameMarks extraMarks : ActiveMarking.Tree Origin) :
     Transport (binders.close (.par bodyMarks (.par frameMarks extraMarks)))

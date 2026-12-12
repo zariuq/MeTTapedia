@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceExecutionPaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceNaturality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceExecutionPaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceNaturality
 
 /-!
 # An actual functor from selected physical paths to source proof contexts
@@ -9,6 +11,9 @@ the occurrence-identity reordering to the chosen target board. Mathlib's
 free-category lift supplies the functor. Its value on every path agrees
 with recovery of the original selected source trace and terminal reordering.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

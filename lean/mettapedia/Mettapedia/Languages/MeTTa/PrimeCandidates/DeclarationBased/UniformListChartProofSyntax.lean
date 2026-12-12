@@ -1,7 +1,11 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
-import Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalProofSyntax
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
+module
 
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
+import all Mettapedia.Logic.HOL.ProofSyntaxStructural
+public import Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalProofSyntax
+import all Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalProofSyntax
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
 /-!
 # Submitted uniform-list certificates produce retained HOL derivations
 
@@ -15,6 +19,9 @@ claim and ordered assumptions. This retains a guest HOL proof, not a native
 inhabitant of its represented proposition, and selects no final proof kernel.
 The existing binding checker is not an external/raw-byte proof validator.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -41,41 +48,41 @@ local instance (τ : HOL.Ty BaseSort) : DecidableEq (Symbol τ) := by
 
 variable {Γ : HOL.Ctx BaseSort}
 
-private def predicateBeta (f : UniformListInduction.Expr Γ mapping)
+def predicateBeta (f : UniformListInduction.Expr Γ mapping)
     (xs : UniformListInduction.Expr Γ sequence) (Δ : List (Sentence Γ)) :
     ProofSyntax Symbol Δ (.eq (.app (lengthPredicate f) xs) (preservesLength f xs)) := by
   simpa only [lengthPredicate, instantiate_lengthPredicateBody] using
     (ProofSyntax.beta (Δ := Δ) xs (preservesLength (weaken f) (.var .vz)))
 
-private def predicateOfEquation {f : UniformListInduction.Expr Γ mapping}
+def predicateOfEquation {f : UniformListInduction.Expr Γ mapping}
     {xs : UniformListInduction.Expr Γ sequence} {Δ : List (Sentence Γ)}
     (proof : ProofSyntax Symbol Δ (preservesLength f xs)) :
     ProofSyntax Symbol Δ (.app (lengthPredicate f) xs) :=
   .impE (.eqPropER (predicateBeta f xs Δ)) proof
 
-private def equationOfPredicate {f : UniformListInduction.Expr Γ mapping}
+def equationOfPredicate {f : UniformListInduction.Expr Γ mapping}
     {xs : UniformListInduction.Expr Γ sequence} {Δ : List (Sentence Γ)}
     (proof : ProofSyntax Symbol Δ (.app (lengthPredicate f) xs)) :
     ProofSyntax Symbol Δ (preservesLength f xs) :=
   .impE (.eqPropEL (predicateBeta f xs Δ)) proof
 
-private def baseEquation (f : UniformListInduction.Expr Γ mapping) :
+def baseEquation (f : UniformListInduction.Expr Γ mapping) :
     ProofSyntax Symbol equations (preservesLength f nil) := by
   have ax : ProofSyntax Symbol (equations (Γ := Γ)) mapNil := .hyp ⟨0, by simp [equations]⟩
   have proof : ProofSyntax Symbol equations (.eq (map f nil) nil) := by
     simpa [mapNil, instantiate, subst, Subst.single, map, nil] using ProofSyntax.allE f ax
   exact .eqAppArg (.const .length) proof
 
-private theorem substitute_weaken {σ τ : HOL.Ty BaseSort}
+theorem substitute_weaken {σ τ : HOL.Ty BaseSort}
     (term : UniformListInduction.Expr Γ σ) (body : UniformListInduction.Expr Γ τ) :
     subst (Subst.single term) (weaken body) = body := instantiate_weaken term body
 
-private theorem substitute_renamed_weaken {σ τ : HOL.Ty BaseSort}
+theorem substitute_renamed_weaken {σ τ : HOL.Ty BaseSort}
     (term : UniformListInduction.Expr Γ σ) (body : UniformListInduction.Expr Γ τ) :
     subst (Subst.single term) (HOL.rename Rename.weaken body) = body :=
   instantiate_weaken term body
 
-private def mapConsEquation (f : UniformListInduction.Expr Γ mapping)
+def mapConsEquation (f : UniformListInduction.Expr Γ mapping)
     (x : UniformListInduction.Expr Γ element) (xs : UniformListInduction.Expr Γ sequence) :
     ProofSyntax Symbol equations
       (.eq (map f (cons x xs)) (cons (.app f x) (map f xs))) := by
@@ -92,7 +99,7 @@ private def mapConsEquation (f : UniformListInduction.Expr Γ mapping)
   simpa [map, cons, instantiate, subst, Subst.single, Subst.lift,
     substitute_weaken, substitute_renamed_weaken] using atSequence
 
-private def lengthConsEquation (x : UniformListInduction.Expr Γ element)
+def lengthConsEquation (x : UniformListInduction.Expr Γ element)
     (xs : UniformListInduction.Expr Γ sequence) :
     ProofSyntax Symbol equations (.eq (length (cons x xs)) (succ (length xs))) := by
   have ax : ProofSyntax Symbol (equations (Γ := Γ)) lengthCons := .hyp ⟨3, by simp [equations]⟩
@@ -101,7 +108,7 @@ private def lengthConsEquation (x : UniformListInduction.Expr Γ element)
   simpa [lengthCons, length, cons, succ, instantiate, subst, Subst.single,
     Subst.lift, substitute_renamed_weaken] using atSequence
 
-private def inductionReconstruction (p : UniformListInduction.Expr Γ predicate)
+def inductionReconstruction (p : UniformListInduction.Expr Γ predicate)
     {Δ : List (Sentence Γ)} (principle : ProofSyntax Symbol Δ inductionPrinciple)
     (base : ProofSyntax Symbol Δ (.app p nil))
     (step : ProofSyntax Symbol Δ (inductionStep p)) :
@@ -159,7 +166,7 @@ def stepReconstruct (certificate : Certificate (stepChart Γ) (stepSystem Γ))
   reconstructAccepted (stepChart Γ) 2 (stepAssumptions Γ) (stepGoal Γ)
     (stepSystem Γ) certificate accepted (stepLicense Γ) (fun _ => .const .zero)
 
-private def predicateStep (certificate : Certificate (stepChart Γ) (stepSystem Γ))
+def predicateStep (certificate : Certificate (stepChart Γ) (stepSystem Γ))
     (accepted : accepts (stepChart Γ) 2 (stepAssumptions Γ) (stepGoal Γ)
       (stepSystem Γ) certificate = true) :
     ProofSyntax Symbol equations

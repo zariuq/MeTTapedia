@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.MorphismReachability
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+module
+
+public import Mettapedia.CategoryTheory.MorphismReachability
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
 
 /-!
 # Simulation orders for semantic theory objects
@@ -16,6 +18,9 @@ scope and meaning.  Arithmetic interpretations, logical embeddings, and other
 structured comparisons can later supply stricter morphism properties without
 changing the order construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import KnuthSkilling.Core.HeytingValuation
-import KnuthSkilling.Core.HeytingBounds
-import KnuthSkilling.Core.HeytingIntervalRepresentation
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import KnuthSkilling.Core.HeytingValuation
+public import KnuthSkilling.Core.HeytingBounds
+public import KnuthSkilling.Core.HeytingIntervalRepresentation
 
 /-!
 # Evidence order, complements and scalar readouts
@@ -11,6 +13,8 @@ non-Booleanity: Boolean lattices can also be incomparable. Failure of a compleme
 for `(1,0)` proves the stronger claim separately. Strength is not monotone in the
 information order, so it cannot serve as an order-reflecting scalar representation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KnuthSkilling
 open Mettapedia.PLN.Evidence _root_.KnuthSkilling.Heyting

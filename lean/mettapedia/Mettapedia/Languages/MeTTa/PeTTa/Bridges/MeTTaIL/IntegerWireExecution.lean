@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericWireExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericWireExecution
 
 /-! Exact signed integer target operations. These are the target's actual
 native primitives, independently of the OCaml word and wrapping policies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

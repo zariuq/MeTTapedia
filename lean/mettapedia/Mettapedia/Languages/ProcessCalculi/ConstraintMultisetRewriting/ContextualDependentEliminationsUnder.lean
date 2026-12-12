@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminations
 
 /-!
 # Elimination spines under abstractions
@@ -12,6 +14,9 @@ The reading at the base agrees with the reader over the context (`elimLocal_part
 the weight there (`elimBase_typed`, `elimBase_exact`, `elimBase_weight`), and so under abstractions
 (`elimUnder_typed`, `elimUnder_exact`, `elimUnder_weight`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

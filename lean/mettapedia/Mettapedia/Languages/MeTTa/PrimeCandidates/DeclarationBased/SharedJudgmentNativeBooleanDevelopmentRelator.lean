@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanDevelopment
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanDevelopment
 
 /-!
 # Cofinal development of proof-relevant relational elimination
@@ -7,6 +9,9 @@ Both outer list indices and constructor metadata remain related by authored
 conversion while their occurrences develop independently. The cons result
 retains the exact head evidence, tail evidence and recursive elimination.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

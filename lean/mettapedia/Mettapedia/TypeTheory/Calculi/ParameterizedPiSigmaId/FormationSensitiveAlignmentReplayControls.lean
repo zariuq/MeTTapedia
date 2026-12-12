@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
 
 /-!
 # Alignment replay boundaries
@@ -7,6 +9,9 @@ Unchanged alignment preserves the input check. A search choice proposing a
 cumulative lift does not override the independent policy check. Exhausted
 fuel and an abstraction offered as a target type remain refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

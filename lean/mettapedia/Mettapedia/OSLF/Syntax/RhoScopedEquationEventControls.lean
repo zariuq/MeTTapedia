@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedEquationContextControls
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationEventPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationContextControls
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationEventPresheaf
 
 /-!+# Authored rho communication occurrences modulo the actual source equations
 
@@ -10,6 +12,9 @@ permission profile. Every admitted communication source has a genuine output
 occurrence, so null cannot acquire a communication merely by equation
 saturation. Independently supplied target predicates are actually consulted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

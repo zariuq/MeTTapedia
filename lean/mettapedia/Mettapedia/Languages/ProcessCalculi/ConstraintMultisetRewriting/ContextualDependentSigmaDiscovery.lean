@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigma
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigma
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
 
 /-!
 # Computed discovery of dependent pair splitting
@@ -9,6 +11,8 @@ existing executable formation checker reconstructs the domain and the
 codomain in the extended context. The resulting split uses the original
 whole annotation. An unrecognized or unfinished check keeps every equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

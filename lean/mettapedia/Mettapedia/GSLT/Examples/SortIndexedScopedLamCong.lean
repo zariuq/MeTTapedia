@@ -1,13 +1,15 @@
-import Mettapedia.OSLF.Syntax.SortIndexedScopedOperationalPresentation
-import Mettapedia.OSLF.Syntax.SortIndexedScopedTreeLifting
-import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
-import Mettapedia.GSLT.Examples.ScopedLamCongFreeModel
-import Mettapedia.GSLT.Examples.CanonicalContextOracle
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.Syntax.SortIndexedScopedTypingAdmission
-import Mettapedia.OSLF.Syntax.ResultSortedScopedPremises
-import Mettapedia.OSLF.Syntax.ResultSortedScopedOperationalPresentation
-import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
+module
+
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedOperationalPresentation
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedTreeLifting
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
+public import Mettapedia.GSLT.Examples.ScopedLamCongFreeModel
+public import Mettapedia.GSLT.Examples.CanonicalContextOracle
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedTypingAdmission
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedPremises
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedOperationalPresentation
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
 
 /-!
 # The authored LamCong constructor in the sort-indexed presentation
@@ -17,6 +19,9 @@ scope. Its free-rule constructor retains that full sort context at the child
 judgment, and the established projection returns the previous depth-one
 judgment at the same premise position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +39,7 @@ open Mettapedia.OSLF.Binding.SortIndexedScopedTypingAdmission
 open Mettapedia.GSLT.Examples.ScopedLamCongExecution
 open Mettapedia.GSLT.Examples.ScopedLamCongFreeModel
 
-private def rootJudgment : Judgment :=
+def rootJudgment : Judgment :=
   ⟨2, [], wrappedRedex, wrappedTarget⟩
 
 /-- The actual authored LamCong constructor has exactly one recursive
@@ -108,7 +113,7 @@ theorem authored_lamCong_result_sorted_child :
   rw [canonical]
   simpa only [ruleEq, List.append_nil] using sorted
 
-private def resultRootJudgment :
+def resultRootJudgment :
     Mettapedia.OSLF.Binding.ResultSortedScopedOperationalPresentation.Judgment :=
   ⟨2, [], .base "Term", wrappedRedex, wrappedTarget⟩
 
@@ -298,7 +303,7 @@ theorem wrong_sort_no_result_sorted_shape :
   rintro ⟨shape⟩
   exact raw_beta_tree_untyped_target.2 shape.targetTyped
 
-private def betaJudgment : Judgment :=
+def betaJudgment : Judgment :=
   ⟨1, [.base "Term"], openRedex, .bvar 0⟩
 
 /-- The same authored beta firing is well typed when the available binder
@@ -362,7 +367,7 @@ private theorem beta_shape_canonical
     exact Mettapedia.OSLF.Binding.ResultSortedScopedPremises.RuleSkeleton.canonicalResultChildren?_exists_of_compiled
       [.base "Term"] shape unique [.step localStep] compiled
 
-private def resultBetaJudgment :
+def resultBetaJudgment :
     Mettapedia.OSLF.Binding.ResultSortedScopedOperationalPresentation.Judgment :=
   ⟨1, [.base "Term"], .base "Term", openRedex, .bvar 0⟩
 

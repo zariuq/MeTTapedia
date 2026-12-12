@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.Examples.AbstractInheritanceCanary
-import Mettapedia.KR.ConceptGeometry.Examples.IntensionalInheritanceAllCanary
+module
+
+public import Mettapedia.KR.ConceptGeometry.Examples.AbstractInheritanceCanary
+public import Mettapedia.KR.ConceptGeometry.Examples.IntensionalInheritanceAllCanary
 
 /-!
 # Concept-Geometry Examples

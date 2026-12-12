@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
 
 /-!
 # Whole-run refinement maps for source publication
@@ -8,6 +10,9 @@ weakening. The resulting context map is exactly the actual step run's map,
 not merely a matching endpoint or store projection. Final solutions pull
 back along this map to solutions of the initial knowledge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

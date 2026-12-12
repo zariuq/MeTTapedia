@@ -1,7 +1,34 @@
-import Mettapedia.Machines.TIsa.BundleJsonImport
-import Mettapedia.Machines.TIsa.X86CodePlacement
-import Mettapedia.Machines.TIsa.X86Prologue
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Machines.TIsa.BundleJsonImport
+public import Mettapedia.Machines.TIsa.X86CodePlacement
+public import Mettapedia.Machines.TIsa.X86Prologue
+public import Mettapedia.Tools.KernelReflexivity
+
+public meta import Mettapedia.Machines.TIsa.BundleJsonImport
+import all Mettapedia.Machines.TIsa.ProgramCapture
+import all Mettapedia.Machines.TIsa.SourceSyntax
+import all Mettapedia.Machines.TIsa.X86CodePlacement
+import all Mettapedia.Machines.TIsa.X86Prologue
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Extra
+import all Init.Data.Repr
+import all Init.Data.Int.Repr
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.ByteArray.Basic
+
+@[expose] public section
 
 /-!
 # The allowance register in the captured `sub1` image
@@ -310,3 +337,5 @@ end Mettapedia.Machines.TIsa.X86Sub1Allowance
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Allowance.Controls.wrong_restore_byte
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Allowance.Controls.wrong_allowance_register
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Allowance.Controls.wrong_flag_template
+
+end

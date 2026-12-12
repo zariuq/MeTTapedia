@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.ContextOperators
-import Mettapedia.GSLT.Dynamics.DemandAgreement
-import Mettapedia.Machines.DemandBoundary
+module
+
+public import Mettapedia.GSLT.Causality.ContextOperators
+public import Mettapedia.GSLT.Dynamics.DemandAgreement
+public import Mettapedia.Machines.DemandBoundary
 
 /-!
 # Interventions by binding: explicit `do` against `do` derived from binding override
@@ -67,6 +69,8 @@ agree:
   has at most one answer (`twin_eq_experiment_iff`), on supports exactly when
   its support has at most one element (`twin_experiment_support_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

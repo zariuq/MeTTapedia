@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentProfile
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentProfile
 
 /-!
 # Rigid probe values and complete parallel payloads
@@ -9,6 +11,8 @@ occupy process-bearing positions. A parallel context residue is represented
 by its complete AC1 value, with both independently computed inventory
 roundtrips. No process occurrence or payload is discarded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawBitVec
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawRealization
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessExactZAB
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawBitVec
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawRealization
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessExactZAB
 
 /-!
 # P vs NP route liveness: injective exact `z+a+b` summaries keep the shared
@@ -20,6 +22,8 @@ the result back to the exact surface.
 So the shared exact sparse-threshold branch is not merely alive for identity
 extractors.  It stays alive for every injective extractor `zfeat`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

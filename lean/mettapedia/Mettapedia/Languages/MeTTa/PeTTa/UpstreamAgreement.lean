@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Agreement of the PeTTa machine with upstream answers
@@ -31,6 +33,8 @@ the machine currently leaves the unknown heads as data:
   loaded, so it leaves `(g)` as data.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.UpstreamAgreement
@@ -52,9 +56,9 @@ def answersOfTwo (program : Program) (fuel : Nat) (first second : Atom) :
       (answersOf (evaluate program fuel after second)).map fun later => (answers, later)
   | _ => none
 
-private def int (value : Int) : Atom := .grounded (.int value)
-private def sym (name : String) : Atom := .symbol name
-private def call (head : String) (arguments : List Atom) : Atom :=
+def int (value : Int) : Atom := .grounded (.int value)
+def sym (name : String) : Atom := .symbol name
+def call (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 
 /-- `(= (k) 1) (= (k) 2) (= (two) True) (= (two) False) (= (k2) Q) (= (k2) (Pair B))` -/

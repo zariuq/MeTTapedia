@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.MixedDefinitionHistory
-import Mettapedia.Languages.HOLLight.DefinitionModelFamily
+module
+
+public import Mettapedia.Languages.HOLLight.MixedDefinitionHistory
+public import Mettapedia.Languages.HOLLight.DefinitionModelFamily
+
+@[expose] public section
 
 /-!
 # Constructed predecessor families for original mixed histories
@@ -649,7 +653,12 @@ noncomputable def afterFirstConstruction : Construction.{w} afterTypeHistory :=
   Construction.constant primitives firstConstruction emptyInstances afterTypeName afterTypeSource
     afterTypeResult after_type_result_admitted
 
-theorem second_arity : secondRequest.typeVariables.length = 1 := by decide +kernel
+theorem second_arity : secondRequest.typeVariables.length = 1 := by
+  simp [secondRequest, sortedParameters, secondPredicateSource, secondWitnessSource, secondWitness,
+    SourceTerm.toDB, boundIndex, sourceVarSame, DBTerm.typeVariables, Ty.typeVariables,
+    Ty.typeVariablesList, Ty.equality, Ty.function, Ty.bool,
+    SourceTypeDefinitionTransport.sourceCarrierType, polymorphic_parameter_names,
+    Finset.sort_singleton]
 
 /-- A genuinely second witnessed family is constructed over an earlier
 installed type and later original constant. Its predicate contains the first
@@ -708,7 +717,26 @@ theorem second_preserves_preceding_equations (other : OperatorFamilies.{w}) (ass
 
 def laterOperator : TypeOp := .mk (Name.global "MixedLaterScalar") .undefined
 
-theorem later_fresh : secondResult.context.signature.typeOperators laterOperator = none := by decide +kernel
+theorem later_fresh : secondResult.context.signature.typeOperators laterOperator = none := by
+  apply TheoryContext.operator_unregistered
+  have second := (admitTypeInTheory_result (admitSourceTypeInTheory_result second_result_admitted).2.1).2.2.2.2.1
+  have between := (admitConstantInTheory_result after_type_result_admitted).2.2.2.1
+  have first := (admitTypeInTheory_result (admitSourceTypeInTheory_result polymorphic_result_admitted).2.1).2.2.2.2.1
+  have aliasNames := (admitConstantInTheory_result
+    (result := DefinitionHistoryModels.Controls.polymorphicAliasResult)
+    (Option.some_get DefinitionHistoryModels.Controls.polymorphic_alias_admission).symm).2.2.2.1
+  have identityNames := (admitConstantInTheory_result
+    (result := ModelInterpretation.Controls.polymorphicIdentityResult)
+    (Option.some_get ModelInterpretation.Controls.polymorphicIdentity_definition_admitted).symm).2.2.2.1
+  change .typeOperator (operatorName laterOperator) ∉ secondResult.core.context.names
+  rw [second]
+  rw [between]
+  change .typeOperator (operatorName laterOperator) ∉
+    extendTypeNames (insert (.constant afterTypeName) polymorphicResult.core.context.names) secondRequest
+  rw [first, aliasNames, identityNames]
+  simp [laterOperator, operatorName, extendTypeNames, secondRequest, polymorphicRequest,
+    coreContext, baseContext, booleanContext, TheoryContext.addConstant, TheoryContext.addTypeOperator,
+    TheoryContext.empty, constantName, Const.equality, TypeOp.function, TypeOp.bool, Name.global]
 
 theorem later_nonprimitive : laterOperator ≠ TypeOp.bool ∧ laterOperator ≠ TypeOp.function := by
   constructor

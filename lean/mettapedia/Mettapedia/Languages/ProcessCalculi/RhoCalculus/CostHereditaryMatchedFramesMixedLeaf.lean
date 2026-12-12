@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesSourceVariableLeaf
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesSourceVariableLeaf
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
 
 /-!
 # Positional mixed leaves of matched rho frames
@@ -15,6 +17,9 @@ It does not identify the endpoint semantic keys: a stopped boundary may carry
 a different support stamp from the authored variable even when both normalize
 to the same free leaf.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

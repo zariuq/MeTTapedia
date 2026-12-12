@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorFragmentTyping
-import Mettapedia.GSLT.LanguageDef.ContextSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorFragmentTyping
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
 
 /-!
 # Reflective support under declaration-fragment transport
@@ -8,6 +10,8 @@ Exact target row witnesses and preservation of the quote classifier suffice
 to transport support through an authored constructor fragment. Target support
 lists are kept fixed; the source binder image records the static type map.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax StructuralMorphism

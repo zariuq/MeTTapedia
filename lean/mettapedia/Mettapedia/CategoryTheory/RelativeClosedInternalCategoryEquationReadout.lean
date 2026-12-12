@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryPresentation
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelDiagrams
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxPullbackInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelDiagrams
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxPullbackInterpretation
 
 /-!
 # Complete category-equation readings from independent operations
@@ -9,6 +11,8 @@ The endpoint assignment reads unit insertion, independently formed triples
 and both nested associations. All matching lifts use the actual semantic
 pullback property. No category law is required to compute either side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

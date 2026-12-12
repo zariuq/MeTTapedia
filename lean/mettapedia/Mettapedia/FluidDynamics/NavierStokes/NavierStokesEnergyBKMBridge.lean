@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMConcreteEnvelopes
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyContinuationBridge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMConcreteEnvelopes
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyContinuationBridge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
 
 /-!
 # Energy Identity to BKM Continuation Bridge
@@ -12,6 +14,8 @@ not prove continuation; they package bottom-up energy and vorticity hypotheses
 into the exact finite-time witness and BKM-envelope inputs consumed by the
 repaired continuation clause.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

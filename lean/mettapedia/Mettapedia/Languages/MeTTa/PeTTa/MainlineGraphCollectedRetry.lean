@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCheckpointPacking
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCheckpointPacking
+
+@[expose] public section
 
 /-!
 # Retry roots in the reached PeTTa graph
@@ -114,3 +118,5 @@ theorem rebase_after_collection (mode : Mode) (current : World) (pending : List 
 #print axioms rebase_after_collection
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetry
+
+end

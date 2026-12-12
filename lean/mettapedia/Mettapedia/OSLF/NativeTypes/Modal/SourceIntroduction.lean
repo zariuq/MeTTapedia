@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Rules
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Rules
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

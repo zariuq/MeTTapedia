@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextRenamingScope
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextRenamingScope
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSupport
 
 /-!
 # Reflective open carriers for finite static frames
@@ -9,6 +11,9 @@ reinserts its ambient binders. All carrier fields, including quotation seals,
 are proved. This is static-frame transport, not arbitrary principal compilation
 or a substitution action on retained trees.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax

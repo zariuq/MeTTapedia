@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ClosedTheoryIsoClasses
-import Mettapedia.GSLT.Core.ProgramReductionTheory
+module
+
+public import Mettapedia.CategoryTheory.ClosedTheoryIsoClasses
+public import Mettapedia.GSLT.Core.ProgramReductionTheory
 
 /-!
 # Program and reduction theories up to compatible map isomorphism
@@ -13,6 +15,8 @@ All theory objects are retained. Only maps are identified, through actual
 compatible natural isomorphisms. The ordinary category below uses a common
 object and hom universe, as required by its generated-extension consumers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -93,7 +97,7 @@ def mapSetoid (source target : ProgramReductionTheory.Theory.{k,k}) :
     fun ⟨change⟩ => ⟨change.symm⟩,
     fun ⟨before⟩ ⟨after⟩ => ⟨before.trans after⟩⟩
 
-private theorem compose_compatible {source middle target : ProgramReductionTheory.Theory.{k,k}}
+theorem compose_compatible {source middle target : ProgramReductionTheory.Theory.{k,k}}
     {before before' : ProgramReductionTheory.Map source middle}
     {after after' : ProgramReductionTheory.Map middle target}
     (first : Nonempty (MapIso before before')) (second : Nonempty (MapIso after after')) :

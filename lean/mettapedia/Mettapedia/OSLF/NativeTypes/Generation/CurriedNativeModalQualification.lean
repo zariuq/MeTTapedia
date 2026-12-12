@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualInterpretation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualInterpretation
 
 /-!
 # A genuine contextual interpretation target for authored native events
@@ -10,6 +12,9 @@ generic contextual evaluator. Actual native logical operations and their
 substitution, beta and eta laws then qualify this model as a target of the
 free generated contextual grammar. Primitive meanings remain unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

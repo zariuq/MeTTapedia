@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitPreconditions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitPreconditions
 
 /-!
 # Conditional composition of two matched occurrence commits
@@ -13,6 +15,8 @@ The condition must travel with the net update: its effects alone do not specify
 where the sequence is admitted. These are ground matched instances; enumerating
 overlaps of rule schemas is a separate construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

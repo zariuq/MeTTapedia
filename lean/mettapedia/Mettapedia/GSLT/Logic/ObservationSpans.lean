@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
-import Mettapedia.GSLT.Scope.PredicateDescent
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.GSLT.Topos.PresheafEventModalities
+module
+
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+public import Mettapedia.GSLT.Scope.PredicateDescent
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.GSLT.Topos.PresheafEventModalities
 
 /-!
 # Observation of reduction spans
@@ -16,6 +18,8 @@ comes from bisimulation; past lifting requires an additional matching law.
 Admissible contexts act on the relative quotient by the proved saturated
 congruence, rather than by an assumed action on behavioural classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -478,7 +482,7 @@ def identity (A : EventGraph.{u, v, w} C) : EventObservation A A where
   target_comm _ _ := rfl
 
 /-- Vertical composition with an explicit constructive naturality proof. -/
-private def composeMaps {P Q R : C ⥤ Type w} (first : NatTrans P Q) (second : NatTrans Q R) :
+def composeMaps {P Q R : C ⥤ Type w} (first : NatTrans P Q) (second : NatTrans Q R) :
     NatTrans P R where
   app X := first.app X ≫ second.app X
   naturality _ _ restriction := by

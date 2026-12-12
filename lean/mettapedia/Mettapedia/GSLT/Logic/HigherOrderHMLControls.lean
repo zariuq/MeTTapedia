@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.HigherOrderHML
+module
+
+public import Mettapedia.GSLT.Logic.HigherOrderHML
 
 /-!
 # Typed and process-bearing controls for the HML packing bridge
@@ -8,13 +10,15 @@ The literal-label diamond separates behaviorally related process payloads,
 whereas the class-label instance uses the proved higher-order relation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.HigherOrderHMLControls
 
 open HigherOrderBisimulation HigherOrderHML
 
-private abbrev typed := TypedPayloadControls.system
+abbrev typed := TypedPayloadControls.system
 
 theorem mixed_interface_false_computes_zero :
     (classSystem typed).act
@@ -48,7 +52,7 @@ theorem mixed_successor_formula_separates :
     exact Nat.zero_ne_one
       ((observes_atom_iff typed.classLabelSystem (interface := true) (0 : Nat) 1).mp observed)
 
-private abbrev processes := PayloadControls.system
+abbrev processes := PayloadControls.system
 
 theorem nested_class_payloads_are_bisimilar :
     (classSystem processes).Bisimilar
@@ -76,7 +80,7 @@ theorem observed_payloads_are_not_packed_bisimilar :
   exact PayloadControls.observed_payloads_are_distinguished
     ((class_bisimilar_iff processes _ _).mp related)
 
-private def rawPayloadDiamond :
+def rawPayloadDiamond :
     HennessyMilner.Formula (packedSystem processes.literalSystem).Atom
       (packedSystem processes.literalSystem).Label :=
   .dia ⟨(), (), PayloadControls.sendLabel false (.halt false)⟩ .top

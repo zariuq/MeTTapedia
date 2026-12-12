@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuest
+module
 
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuest
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuest
 /-!
 # Executable controls and typed receipts for the registered-List SearchTree guest
 
@@ -7,6 +9,9 @@ The producer is untrusted.  Every positive row is replayed by the existing
 formation-sensitive checker before it is turned into a proof-relevant iota
 receipt.  The negative row removes the List-position bundle.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

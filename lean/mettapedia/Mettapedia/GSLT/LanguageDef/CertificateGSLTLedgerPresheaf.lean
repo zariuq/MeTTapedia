@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
 
 /-!
 # The ordered occurrence ledger as a presheaf
@@ -14,6 +16,9 @@ This is the resource observation of the proof-relevant derivation presheaf.
 It does not assert a linear Prime calculus or an isomorphism between proofs
 and their ledgers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -123,14 +128,14 @@ def derivationToGoalLedger
     (derivationToLedger definition).app context answer =
       holeOccurrences answer.2 := rfl
 
-private def leftDuplicateAnswer
+def leftDuplicateAnswer
     (definition : ValidatedCalculusLanguageDef) (goal : Pattern) :
     (derivationTotalFace definition).obj
       (Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext definition)) :=
   ⟨goal, OpenDerivation.assumption (definition := definition)
     (context := [goal, goal]) (0 : Fin 2)⟩
 
-private def rightDuplicateAnswer
+def rightDuplicateAnswer
     (definition : ValidatedCalculusLanguageDef) (goal : Pattern) :
     (derivationTotalFace definition).obj
       (Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext definition)) :=
@@ -158,7 +163,7 @@ theorem duplicateAnswers_sameGoal_distinctLedger
 
 /-- A contextual proof substitution may intentionally reuse one target
 assumption for two source positions; the ledger records both uses. -/
-private def duplicateEnvironment
+def duplicateEnvironment
     (definition : ValidatedCalculusLanguageDef) (goal : Pattern) :
     OpenDerivationList definition [goal] [goal, goal] :=
   .cons (OpenDerivation.assumption (definition := definition)

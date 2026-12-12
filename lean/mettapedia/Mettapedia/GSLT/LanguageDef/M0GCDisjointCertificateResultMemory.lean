@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCBytePackedResultStoreRefinement
-import Mettapedia.GSLT.LanguageDef.M0GCWordAddressedMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCBytePackedResultStoreRefinement
+public import Mettapedia.GSLT.LanguageDef.M0GCWordAddressedMemory
 
 /-!
 # Disjoint certificate and result memory for the M0GC checker
@@ -25,6 +27,9 @@ compiler, object code, an OS, or hardware.  It is also not the official
 MM0/MMB format.  The explicit layout and frame laws are intended as the
 source semantics for those later refinements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowOrigin
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionShapes
-import Mettapedia.OSLF.MeTTaIL.GeneralQueryStratification
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowOrigin
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionShapes
+public import Mettapedia.OSLF.MeTTaIL.GeneralQueryStratification
 
 /-! Every successfully prepared O0 program has only provider-query
 premises. Generated instruction, function and pattern rows have none;
 the fixed kernel's service premises never invoke a child rewrite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

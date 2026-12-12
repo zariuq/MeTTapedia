@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
 
 /-!
 # The generated logic of a presentation whose instances read their type contexts
@@ -21,6 +23,9 @@ that moves a value across a binder is instantiated by the disciplined theory wit
 the value lifted and by the permissive one without, so there the two theories
 are not nested.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

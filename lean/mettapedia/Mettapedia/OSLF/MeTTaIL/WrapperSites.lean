@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.WrapperInstantiation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.WrapperInstantiation
 
 /-!
 # Licensed sites at wrapper normal forms
@@ -10,6 +12,9 @@ path passes through: that frame disappears, and since the bare constructor is ho
 has the collection's own type. The context with its fixed parts in normal form and without those frames,
 filled with a forward-related term, is reached by a forward chain, and the replacement check survives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

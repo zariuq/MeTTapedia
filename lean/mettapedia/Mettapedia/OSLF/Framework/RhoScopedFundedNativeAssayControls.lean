@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoScopedFundedNativeAssays
-import Mettapedia.OSLF.Framework.RhoScopedNativeRateHistoryControls
-import Mettapedia.OSLF.Framework.RhoScopedFundedInspectionControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedFundedNativeAssays
+public import Mettapedia.OSLF.Framework.RhoScopedNativeRateHistoryControls
+public import Mettapedia.OSLF.Framework.RhoScopedFundedInspectionControls
 
 /-!
 # Original native event, configured reaction price and completed target assay
@@ -11,6 +13,9 @@ original occurrence and the delivery and instruction scan that follow it.
 One unit below the combined price still funds the reaction and delivery but
 does not complete inspection or emit a verdict.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

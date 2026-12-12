@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsArrayBaseDiscipline
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryExtension
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
-import Mettapedia.GSLT.LanguageDef.NativeSystemAllocation
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsArrayBaseDiscipline
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryExtension
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
+public import Mettapedia.GSLT.LanguageDef.NativeSystemAllocation
 
 /-!
 # Array bases through allocation and initialization
@@ -10,6 +12,8 @@ import Mettapedia.GSLT.LanguageDef.NativeSystemAllocation
 These laws use the existing allocator and initialization relations. They
 cover contents and addresses, without identifying logical storage with an ABI.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

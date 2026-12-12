@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootedValues
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootedValues
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-! # Root-only firing over addressed atoms
 The solver, opening and dialect observation are unchanged. The resource
@@ -7,6 +9,8 @@ check is computed on occurrence IDs in the current space, not on addresses
 of equal terms. The batch below is pure and makes no intermediate state
 public. It describes one atomic publication, not rollback of arbitrary I/O.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootCommit
 open MeTTaCalculus.OccurrenceCommits (Enabled fire)

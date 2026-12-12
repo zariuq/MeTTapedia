@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventoryPreservation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDelivery
-import Mettapedia.OSLF.Syntax.Strengthening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventoryPreservation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDelivery
+public import Mettapedia.OSLF.Syntax.Strengthening
 
 /-!
 # Inventory preservation when an actual private reply binds a source name
@@ -11,6 +13,9 @@ server owners, and differs from every remaining reply. Extending the source
 scope reindexes every untouched activity without changing its runtime header.
 The activated body contributes its actual balanced initial compiler image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

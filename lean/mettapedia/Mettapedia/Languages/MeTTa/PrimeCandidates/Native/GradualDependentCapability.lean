@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
-import Mettapedia.TypeTheory.DisplayedEvidence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
+public import Mettapedia.TypeTheory.DisplayedEvidence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
 
 /-!
 # Need checking for displayed native evidence
@@ -16,6 +18,9 @@ payloads. Typed substitution transports evidence; refutation transport also
 requires reflection. The positive and separating negative controls exercise
 these operations on the same retained raw values.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

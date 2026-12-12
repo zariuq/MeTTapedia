@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.FundedScheduledPremiseService
-import Mettapedia.GSLT.Core.ResourceAwareControl
-import Mettapedia.GSLT.Dynamics.TypedValueGeometry
+module
+
+public import Mettapedia.CognitiveArchitecture.FundedScheduledPremiseService
+public import Mettapedia.GSLT.Core.ResourceAwareControl
+public import Mettapedia.GSLT.Dynamics.TypedValueGeometry
 
 /-!
 # Value, choice, trace cost, and attention on one premise service
@@ -18,6 +20,9 @@ high-valued choice cannot cross the store-admission boundary, a rejected
 candidate still incurs trace cost, and an insufficient engine budget does not
 turn the semantic result into a refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

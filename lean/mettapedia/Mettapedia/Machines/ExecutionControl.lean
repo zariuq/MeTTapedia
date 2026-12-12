@@ -1,8 +1,10 @@
-import Mathlib.Init
-import Mathlib.Tactic
-import Mettapedia.Machines.NativeCallReturn
-import Mettapedia.Machines.ContextualCBPV
-import Mettapedia.Machines.ContextualInvocation
+module
+
+public import Mathlib.Init
+public import Mathlib.Tactic
+public import Mettapedia.Machines.NativeCallReturn
+public import Mettapedia.Machines.ContextualCBPV
+public import Mettapedia.Machines.ContextualInvocation
 
 /-!
 # Operand plans for contextual execution control
@@ -19,6 +21,9 @@ physical ownership remain separate obligations. An ordinary force and a function
 scope are different operations even if one admitted lowering executes both
 through the same direct body entry. Memoized Need is not introduced here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -123,7 +128,7 @@ inductive Request (Operand : Type*) where
 
 variable {Operand : Type*}
 
-private def required (fields : Array Operand) (position : Option Nat) : Option Operand :=
+def required (fields : Array Operand) (position : Option Nat) : Option Operand :=
   position.bind (fields[·]?)
 
 /-- The lowered reader observes a fixed number of array coordinates. It has no
@@ -919,7 +924,7 @@ theorem contextual_refines {Context World Worker : Type}
         ContextualCBPV.step sem {state with focus := ⟨.compute context code, state.focus.frames⟩}) := by
   rw [continuation_refines]
 
-private def separating : ContextualCBPV.Semantics Nat Nat Unit Unit Unit Unit Unit Nat Unit where
+def separating : ContextualCBPV.Semantics Nat Nat Unit Unit Unit Unit Unit Nat Unit where
   enter := fun _ context value => (context, .returned value)
   suspend := fun _ _ => 0
   force := fun context value => (context, .returned (value + 1))

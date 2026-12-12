@@ -1,17 +1,22 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHistory
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeWorld
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHistory
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeWorld
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
 
 /-! A resident fixed-world LCF session. The source journal and its reachability
 proof are erased. The runtime keeps the native store, its incremental syntax
 summaries and the outstanding frames. All three views publish at one gate. -/
+
+public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph HOLNativeInference
 open HOLNativeHistory (Related)
 open HOLNativeHosted (World)
 
-private def Sound (v : World) (n : State) : Prop :=
+def Sound (v : World) (n : State) : Prop :=
   ∀ (w : Symbols) (policy : AxiomPolicy) [DecidablePred policy],
     DecodesTypes w n.graph → Function.Injective w.operator → Function.Injective w.constant →
     (∀ i q, GrantAt w v.initial v.grants i q → policy q) →
@@ -19,15 +24,15 @@ private def Sound (v : World) (n : State) : Prop :=
       ProofExecution.Valid policy src ∧ Related w v.grants n src
 
 structure Session (v : World) where
-  private mk ::
+  mk ::
   machine : HOLNativePreservation.Resident
   frames : List Frame
   initialBank : ∃ cs, checkTerms v.initial = some cs
   ancestry : Extends v.initial machine.store.graph
   sealedGrants : v.grants.all (isBoolean v.initial) = true
-  private sound : Sound v machine.store
+  sound : Sound v machine.store
 
-def start (v : World) : Option (Session v) := do
+@[expose] def start (v : World) : Option (Session v) := do
   guard (HOLNativeHosted.licensedGraph v.registry v.initial)
   if authorized : v.grants.all (isBoolean v.initial) = true then
     let c ← HOLNativePreservation.start v.initial
@@ -76,7 +81,7 @@ private theorem silent (link : Related w gs before src) (e : Extends before.grap
     obtain ⟨row,r,atN,atR,parents,origin,kind⟩ := link.event i bound
     exact ⟨row,r,atN,atR,parents,origin,HOLNativeHistory.source_later kind e names⟩
 
-def Session.build (s : Session v) (b : HOLNativeHosted.Build) : Option (Session v × Id) := do
+@[expose] def Session.build (s : Session v) (b : HOLNativeHosted.Build) : Option (Session v × Id) := do
   let built ← match b with
     | .typeRow k => s.machine.cache.buildType k
     | .namedRow k => s.machine.cache.buildNamed k
@@ -88,7 +93,7 @@ def Session.build (s : Session v) (b : HOLNativeHosted.Build) : Option (Session 
       obtain ⟨src,steps,valid,link⟩ := s.sound w policy (world.earlier built.grows) inj kinj permitted
       exact ⟨src,steps,valid,silent link built.grows built.keepsNames⟩⟩,built.id)
 
-def Session.issue (s : Session v) (cmd : Instruction) : Option (Session v) := do
+@[expose] def Session.issue (s : Session v) (cmd : Instruction) : Option (Session v) := do
   let tx ← HOLNativePreservation.prepare s.machine v.grants cmd
   let old := s.machine.store
   let next := tx.next
@@ -110,7 +115,7 @@ inductive Command where
   | frame (c : HOLNativeInference.Command)
   | syntaxRow (b : HOLNativeHosted.Build)
 
-def Session.exec (s : Session v) : Command → Option (Session v)
+@[expose] def Session.exec (s : Session v) : Command → Option (Session v)
   | .syntaxRow b => (s.build b).map Prod.fst
   | .dag i => s.issue i
   | .flat keys i => do s.issue ⟨← keys[i.key]?,i.parents,i.origin⟩
@@ -129,7 +134,7 @@ def Session.exec (s : Session v) : Command → Option (Session v)
 
 /-- A tactic may replace pending goals. Their citations are checked by the
 ordinary issuer before any theorem is published. -/
-def Session.withFrames (s : Session v) (fs : List Frame) : Session v := {s with frames := fs}
+@[expose] def Session.withFrames (s : Session v) (fs : List Frame) : Session v := {s with frames := fs}
 
 theorem issue_withFrames (s : Session v) (fs : List Frame) (i : Instruction) :
     (s.withFrames fs).issue i = (s.issue i).map (fun out => out.withFrames fs) := by

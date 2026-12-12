@@ -1,1 +1,2 @@
 -- CategoricalLogic stub
+module

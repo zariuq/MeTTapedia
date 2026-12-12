@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassification
 
 /-!
 # The stratified fragment: a closure class beyond the dynamic pattern fragment
@@ -20,6 +22,8 @@ normal form of its annotation, the equation on which firing is to be read. The c
 valid first equation is dropped (`Stratified.drop_valid`) and when the first equation is replaced by one
 with the same solutions, fragment sides and equal annotations (`Stratified.replace_head`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

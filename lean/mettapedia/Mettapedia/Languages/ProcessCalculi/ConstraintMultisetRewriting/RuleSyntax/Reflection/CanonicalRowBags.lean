@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Canonical
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Canonical
 
 /-! # A canonical key for a finite bag with shared unknowns
 Enumerate row orders and normalize the names *once per entire word*. Take the
@@ -7,6 +9,9 @@ This is a finite reference algorithm, not a recommendation to enumerate
 permutations in production. It compares first-order row bags, not additional
 constraint stores, control state, binder scope, or externally observable names.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.CanonicalRowBags
 open Expr Renaming Canonical
@@ -30,9 +35,9 @@ theorem undo (p : Equiv.Perm Nat) (rows : List Expr) : move p.symm (move p rows)
     _ = rows.map id := List.map_congr_left (fun x _ => point x)
     _ = rows := List.map_id _
 
-private def word (rows : List Expr) : Rule Tm := ⟨PUnit.unit, ⟨[],rows,[],[],[]⟩,[]⟩
+def word (rows : List Expr) : Rule Tm := ⟨PUnit.unit, ⟨[],rows,[],[],[]⟩,[]⟩
 
-private def contents (r : Rule Tm) : List Expr := r.body.read
+def contents (r : Rule Tm) : List Expr := r.body.read
 def normal (rows : List Expr) : List Expr := contents (canon (word rows))
 
 theorem normal_move (p : Equiv.Perm Nat) (rows : List Expr) :

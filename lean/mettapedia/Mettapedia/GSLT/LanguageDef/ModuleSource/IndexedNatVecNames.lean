@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
 
 /-!
 # Named index lowering for the sequential Nat/Vec signature
@@ -11,6 +13,8 @@ The independent named-environment evaluator agrees with successful lowering.
 Text parsing, family-name resolution and dependent type formation remain
 separate stages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

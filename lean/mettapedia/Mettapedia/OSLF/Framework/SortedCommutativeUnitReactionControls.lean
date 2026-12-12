@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeUnitReactionCompetition
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeUnitReactionCompetition
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionControls
 
 /-!+# A proper unit reaction gives a second actual get result
 
@@ -14,6 +16,8 @@ IPO bisimulation is a congruence for the combined family. Thus get-result
 uniqueness needs a reaction exclusion beyond these category conditions.
 This does not assert a failure of complete observer reconstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

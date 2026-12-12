@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Weighting.QuantumJump
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Mettapedia.GSLT.Weighting.QuantumJump
+public import Mathlib.LinearAlgebra.UnitaryGroup
+
+@[expose] public section
 
 /-!
 # The transfer operator of an amplitude-graded step
@@ -438,3 +442,5 @@ theorem piKronecker_isometry_without_unit_components :
   · fin_cases i <;> norm_num [sqNorm, scaledPair, Complex.normSq_apply]
 
 end Mettapedia.GSLT.Amplitude
+
+end

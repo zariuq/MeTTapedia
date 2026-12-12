@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderExposure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticCollapseExposure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderExposure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticCollapseExposure
 
 /-!
 # Leaf-partner normal forms for the collapsing-leaf routes
@@ -12,6 +14,9 @@ that same variable and carries no residual content.
 Consequently each variable route is *equivalent* to a statement about the
 collapsed static node alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

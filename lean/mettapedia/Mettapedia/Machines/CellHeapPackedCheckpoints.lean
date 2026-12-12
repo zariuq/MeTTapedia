@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CellHeapEnvironmentPacking
+module
+
+public import Mettapedia.Machines.CellHeapEnvironmentPacking
 
 /-!
 # Collection preserves the live map and every saved map
@@ -9,6 +11,8 @@ The collector must keep the targets in both cases. Under that condition it
 represents the same finite map of the retained checkpoint, with all marks
 and references relocated together.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

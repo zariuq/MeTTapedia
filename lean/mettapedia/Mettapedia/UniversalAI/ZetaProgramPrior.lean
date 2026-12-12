@@ -1,7 +1,9 @@
-import Mathlib.Analysis.PSeries
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mettapedia.UniversalAI.SolomonoffPrior
-import Mettapedia.UniversalAI.WeaknessPrior
+module
+
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mettapedia.UniversalAI.SolomonoffPrior
+public import Mettapedia.UniversalAI.WeaknessPrior
 
 /-!
 # Zeta rank laws and program priors
@@ -30,6 +32,8 @@ and Michael Timothy Bennett's normalized finite weakness prior.  Each selects a
 different hypothesis.  This is a comparison theorem, not an identification of
 the three research programmes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

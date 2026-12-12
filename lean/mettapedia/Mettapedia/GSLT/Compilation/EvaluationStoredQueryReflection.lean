@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySource
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySource
 
 /-! # Reflecting a shared query substitution and its labelled physical read
 
@@ -8,6 +10,9 @@ the required tuple in the entry store. Together they reflect the independent
 source instance without invoking the issuer or testing for membership in its
 results.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

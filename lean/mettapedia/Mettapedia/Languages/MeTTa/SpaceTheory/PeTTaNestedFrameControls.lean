@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameControls
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaFrameAlignmentReference
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenedBranchComparison
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameControls
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaFrameAlignmentReference
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenedBranchComparison
 
 /-! # The independent reference and the incremental checker on nested, resumed calls -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaNestedFrameControls
 open Mettapedia.Logic.LP

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
+public import Mathlib.Tactic
 
 /-!
 # Finite flow matching and reward-proportional verifier search
@@ -21,6 +23,9 @@ the construction DAG by a trajectory tree.
 Primary source artifact SHA-256:
 `b27eab696862ec01c2661905129afce0834c2c54a4aa9d35f323777f7d9db257`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
 

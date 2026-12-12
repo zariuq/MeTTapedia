@@ -1,5 +1,8 @@
-import Mettapedia.Machines.ConeDuality
-import Mathlib.Data.Multiset.AddSub
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.ConeDuality
+public import Mathlib.Data.Multiset.AddSub
 
 /-!
 # Foreign capabilities as located causal authority
@@ -22,6 +25,8 @@ the supplied continuation and cannot appear in the returned frontier.
 No project-specific axioms are introduced.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
 
 open Mettapedia.Machines
@@ -35,7 +40,8 @@ inductive Permission where
   | owned
   | shared
   | borrowed
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone.Permission
 
 /-- A nominal resource identity.  Provider and generation are part of the
 identity, so a slot reused by one provider does not revive an old handle. -/
@@ -43,7 +49,8 @@ structure Handle (Provider : Type uProvider) (Resource : Type uResource) where
   provider : Provider
   resource : Resource
   generation : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone.Handle
 
 /-- One located authority occurrence.  Multiplicity is intentional: shared
 leases held at two locations are two occurrences, not one structural fact. -/
@@ -52,7 +59,8 @@ structure Lease (Provider : Type uProvider) (Resource : Type uResource)
   handle : Handle Provider Resource
   holder : Location
   permission : Permission
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone.Lease
 
 /-- The live authority frontier is order-insensitive but occurrence-sensitive. -/
 abbrev Frontier (Provider : Type uProvider) (Resource : Type uResource)
@@ -88,7 +96,8 @@ inductive BoundaryOutcome (Atom : Type uAtom) (Result : Type uResult)
   | inert (original : Atom)
   | returned (result : Result)
   | fault (fault : Fault)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone.BoundaryOutcome
 
 /-- Interpret a foreign operation only in the presence of located authority.
 The native operation may return a value or a genuine host fault; lack of
@@ -146,7 +155,8 @@ inductive Action (Provider : Type uProvider) (Resource : Type uResource)
   | release (lease : Lease Provider Resource Location)
   | transfer (lease : Lease Provider Resource Location) (target : Location)
   | share (lease : Lease Provider Resource Location) (target : Location)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone.Action
 
 /-- A world retains exact history separately from its currently live leases. -/
 structure World (Provider : Type uProvider) (Resource : Type uResource)

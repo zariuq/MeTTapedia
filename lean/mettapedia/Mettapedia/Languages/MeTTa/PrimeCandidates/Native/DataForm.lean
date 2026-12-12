@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
 
 /-!
 # The `data` form: a constructor term built from evaluated fields
@@ -46,6 +48,8 @@ laws and separates it from the neighbouring forms.
   rebuild the term (`Controls.surface_reading_differs_from_data`,
   `Controls.rebuilding_equation_is_indistinguishable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

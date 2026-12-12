@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
 
 /-!
 # Independent matching and traced origin comparison
@@ -6,6 +8,8 @@ import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
 Every ordinary scoped derivation retains an actual bag-choice trace. Erasing
 that trace recovers the existing matching judgment and executable interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

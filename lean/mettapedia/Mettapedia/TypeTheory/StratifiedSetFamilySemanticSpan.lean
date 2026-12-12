@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
-import Mettapedia.TypeTheory.ExactCodeModalityModel
-import Mettapedia.TypeTheory.SetFamilySemanticSpan
+module
+
+public import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
+public import Mettapedia.TypeTheory.ExactCodeModalityModel
+public import Mettapedia.TypeTheory.SetFamilySemanticSpan
 
 /-!
 # A stratified set-family span for simple, dependent, operational, and code semantics
@@ -20,6 +22,9 @@ and dependent typing, operational evidence and visible answers, code and
 execution, or cost and denotation.  It also does not select a proof calculus,
 identity policy, conversion algorithm, or product language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchReplyGraph
-import Mettapedia.GSLT.Compilation.TerminalPublications
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchReplyGraph
+public import Mettapedia.GSLT.Compilation.TerminalPublications
 
 /-! # Deciding publication equivalence on closed dispatch graphs
 
@@ -9,6 +11,9 @@ agreement for every possible publication and every universal publication
 predicate, including divergence before publication. A discrepancy remains
 available to the caller in the two returned summaries.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ServiceReplyGraph
 

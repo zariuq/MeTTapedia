@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverStep
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedWorklist
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedWorklist
 
 /-!
 # The rooted native solver's transition
@@ -8,6 +10,9 @@ The ordinary dispatch has no root work. Only an actual
 elimination transports the vector, before its completed
 map can be overwritten by the next equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

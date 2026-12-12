@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Exact-image restriction for partial codecs
@@ -12,6 +14,8 @@ values that re-encode byte-for-byte (structurally, at this symbolic layer) to
 the supplied value.  Its accepted wires are therefore exactly the image of
 the canonical encoder.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CanonicalPartialCodec
 

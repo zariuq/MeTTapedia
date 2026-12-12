@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeDynamics
-import Mettapedia.Logic.HostingStyles.TermsAloneHosting
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeDynamics
+public import Mettapedia.Logic.HostingStyles.TermsAloneHosting
 
 /-!
 # Where data that does not reduce lives in the candidate presentation
@@ -15,6 +17,9 @@ numbers:
 Neither family exhausts its sort: the dropping of a quoted unit atom is an
 atom that is no numeral (`droppedAtom_not_numeral`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

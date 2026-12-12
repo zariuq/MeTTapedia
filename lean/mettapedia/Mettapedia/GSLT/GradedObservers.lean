@@ -1,13 +1,15 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
-import Mettapedia.Cybernetics.DistinctionCalculus.LedgerControls
-import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence
-import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruenceControls
-import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
-import Mettapedia.Logic.TheoryModel.ExpectedWeakness
-import Mettapedia.Logic.TheoryModel.EpsilonHosting
-import Mettapedia.Logic.TheoryModel.EpsilonHostingControls
-import Mettapedia.GSLT.Logic.GradedSupport
-import Mettapedia.GSLT.Logic.GradedObserverBridge
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
+public import Mettapedia.Cybernetics.DistinctionCalculus.LedgerControls
+public import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence
+public import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruenceControls
+public import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
+public import Mettapedia.Logic.TheoryModel.ExpectedWeakness
+public import Mettapedia.Logic.TheoryModel.EpsilonHosting
+public import Mettapedia.Logic.TheoryModel.EpsilonHostingControls
+public import Mettapedia.GSLT.Logic.GradedSupport
+public import Mettapedia.GSLT.Logic.GradedObserverBridge
 
 /-!
 # Graded observers

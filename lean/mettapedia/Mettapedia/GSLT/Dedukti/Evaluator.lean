@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.Confluence
+module
+
+public import Mettapedia.GSLT.Dedukti.Confluence
 
 /-!
 # A sound and complete one-step evaluator for theories given by finite lists
@@ -19,6 +21,8 @@ computes nothing has no step at all (`normal_of_stepOnce`).  So a concrete
 reduction, and the normality of a concrete term, become computations that the
 kernel checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

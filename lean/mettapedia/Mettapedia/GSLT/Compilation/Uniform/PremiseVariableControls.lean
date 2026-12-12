@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
 
 /-!
 # Controls: variables only premises hold
@@ -19,6 +21,9 @@ import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
   binders, and the equation is well-formed (`linking_wellFormed`); its compiled run moves `Tag(a)` to `Seen(a)` and
   back, as the sorted equation step does (`linked_compiled`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,7 +89,7 @@ theorem next_declared {relation : String} {arity : Nat} {argTypes : List TypeExp
     relation = "next" ∧ arity = 2 ∧ argTypes = [pSort, pSort] := by
   unfold relationArgTypes? at declared
   by_cases hit : (nextSignature.name == relation && nextSignature.argTypes.length == arity) = true
-  · simp only [signatures, List.filter_cons, hit, if_true, List.filter_nil, Option.some.injEq] at declared
+  · simp only [signatures, List.filter_cons, hit, ite_true, List.filter_nil, Option.some.injEq] at declared
     simp only [nextSignature, Bool.and_eq_true, beq_iff_eq, List.length_cons, List.length_nil] at hit
     exact ⟨hit.1.symm, by omega, declared.symm⟩
   · simp only [signatures, List.filter_cons, hit, List.filter_nil] at declared
@@ -107,7 +112,7 @@ theorem nextEnv_rows {language : LanguageDef} (included : grammarLanguage.terms 
     fun carrier => ⟨carrier.1.of_terms_subset included, carrier.2⟩
   have objectA := object (pattern := atomA) (checkOpenPatternWellSorted_sound (by decide +kernel))
   have objectB := object (pattern := atomB) (checkOpenPatternWellSorted_sound (by decide +kernel))
-  simp only [nextEnv, if_true, List.mem_cons, List.not_mem_nil, or_false] at member
+  simp only [nextEnv, ite_true, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl
   · exact .cons objectA (.cons objectB .nil)
   · exact .cons objectB (.cons objectA .nil)
@@ -298,10 +303,11 @@ theorem linking_onObjects : EquationsOnObjects signatures linking Set.univ Set.u
     rw [linked_sorts, List.mem_singleton] at inSorts
     subst inSorts
     refine ⟨EquationSorts.orientationSorts_sound (by rw [linked_sorts]; exact List.mem_singleton_self _),
-      fun premise inside => ⟨[], ?_, fun _ _ => Set.mem_univ _⟩, ?_, ?_,
+      fun premise inside => ⟨[], ?_, fun _ _ => Set.mem_univ _, ?_⟩, ?_, ?_,
       EquationSorts.bindsDeclared_iff.mp binds, fun name inside => ?_⟩
     · cases orientation <;>
         exact premiseTyping_of_check (type := pSort) (List.all_eq_true.mp (by decide +kernel) premise inside)
+    · cases orientation <;> (refine atStepDepth_of_check ?_; revert premise; decide +kernel)
     · cases orientation <;> decide +kernel
     · cases orientation <;> decide_cbv
     · cases orientation <;> simp [orientedRule, linked, restNames, restNamesList] at inside

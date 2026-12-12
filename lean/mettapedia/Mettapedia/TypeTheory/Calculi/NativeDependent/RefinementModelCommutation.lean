@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementConstructorInterpretation
-import Mettapedia.TypeTheory.ContextualSumSectionSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementConstructorInterpretation
+public import Mettapedia.TypeTheory.ContextualSumSectionSubstitution
 
 /-!
 # Model substitution for checked logical constructors
@@ -8,6 +10,9 @@ The model operations act on actual supplied sections. Their separate local
 substitution laws earn commutation of each constructor's checked readout.
 No commutation law for a complete source evaluator is assumed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

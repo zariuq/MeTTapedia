@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Transitivity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Transitivity
 
 /-!
 # Weakening
@@ -9,6 +11,8 @@ types are already reducible in every world, so their weakening reuses their
 packs through the composed world. The universe case weakens at the lower
 level; the identity case weakens its carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

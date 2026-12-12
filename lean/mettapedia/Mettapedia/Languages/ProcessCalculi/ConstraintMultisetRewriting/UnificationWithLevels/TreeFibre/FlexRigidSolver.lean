@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigid
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigid
 
 /-!
 # The tree's driver on flex-rigid stores: progress by shape, with meet narrowing and two refutations
@@ -22,6 +24,9 @@ sides have computed types; and the left unknowns of the equations are pairwise d
 * **Progress by shape** (`flexRigidRound_ne_stuck`), and **decided** (`flexRigid_decided`): on the fragment the driver
   reaches, at some budget and every larger one, a principal answer or a certified refutation; both occur.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

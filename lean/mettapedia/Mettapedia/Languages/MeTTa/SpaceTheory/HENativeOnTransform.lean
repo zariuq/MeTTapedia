@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotEntry
-import Mettapedia.Languages.MeTTa.HE.ContextualData
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.GSLT.Compilation.Uniform.StateRulesOnTheStep
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotEntry
+public import Mettapedia.Languages.MeTTa.HE.ContextualData
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.GSLT.Compilation.Uniform.StateRulesOnTheStep
 
 /-!
 # A focused HE native invocation on Transform
@@ -14,6 +16,9 @@ evaluation. The rule itself retains the context, stack, parents, and
 publication history. Unrelated Transform rules are not part of this local
 program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -151,12 +156,12 @@ def operations (code : Presentation Context World) (services : WorldServices Con
       services.nativeCall scope world requested operation argument frame answers next ∧
       reply = .app (atom (code.world next)) (answerField answers)
 
-private def taken : Tm :=
+def taken : Tm :=
   pattern 1 ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map .var)
 
-private def made : Tm := pattern 2 ([10, 1, 2, 3, 4, 11].map .var)
+def made : Tm := pattern 2 ([10, 1, 2, 3, 4, 11].map .var)
 
-private def ask : Condition Nat Tm :=
+def ask : Condition Nat Tm :=
   { name := 0, arguments := [1, 0, 6, 7, 8, 9].map .var, value := appTerm (.var 10) (.var 11) }
 
 def rule : RuleWithCondition Nat Tm := StateRulesOnTheStep.rule taken made [ask]

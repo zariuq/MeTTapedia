@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloadGrammar
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloadGrammar
+public import Mathlib.Data.Finset.Sort
 
 /-! # Exact rule, selection and configuration payloads
 
@@ -9,6 +11,9 @@ also retain duplicate identities so ordinary preparation can reject illegal
 linear reuse. A configuration's occurrence set has a canonical sorted view;
 its reader rejects repeated identities instead of silently coalescing them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

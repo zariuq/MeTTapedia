@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.ProjectedZABERMInterface
-import Init.Omega
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.ProjectedZABERMInterface
+public import Init.Omega
 
 /-!
 # P vs NP crux: projected exact `(z, a, b)` routes still face the full surface size
@@ -13,6 +15,8 @@ exact manuscript-visible surface is still the full `(z, a, b)` surface on
 `BitVec n`.  So any surjective projected route must still pay the full
 truth-table threshold `2^(n + 2k)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

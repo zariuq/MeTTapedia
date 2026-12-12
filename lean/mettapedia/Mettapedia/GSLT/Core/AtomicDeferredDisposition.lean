@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.AtomicCertifiedBatchFamily
-import Mettapedia.GSLT.Dynamics.ContextualDeltaHandlers
+module
+
+public import Mettapedia.GSLT.Core.AtomicCertifiedBatchFamily
+public import Mettapedia.GSLT.Dynamics.ContextualDeltaHandlers
 
 /-!
 # Certified dispositions after an atomic conflict
@@ -22,6 +24,8 @@ changing a revision is not refresh, serializability is not merge authority,
 and a successful state merge is not authorization to perform the retained
 external intents.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

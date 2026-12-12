@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerDivisionWrapper
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerDivisionWrapper
 
 /-! Public division has an exact completed operational observation. The
 independent target judgment cannot return another quotient/remainder or
 alter store and I/O state for this computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

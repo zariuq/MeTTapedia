@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedInventory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedInventory
 
 /-!
 # Real selected firings compose under the original resource contract
@@ -8,6 +10,8 @@ of the second or claim its fresh output. It permits a read followed by a
 take; its reverse need not hold. Symmetric independence is exactly the
 existing occurrence-commit discipline, with read aliases retained in lists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

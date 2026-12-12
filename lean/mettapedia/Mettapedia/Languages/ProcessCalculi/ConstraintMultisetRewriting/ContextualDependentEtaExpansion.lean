@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersRounds
 
 /-!
 # η-expansion of a neutral side against an abstraction
@@ -20,6 +22,9 @@ pattern, prune and exchange rules, and the in-place rule; otherwise nothing is c
 The module also gives the combinator that extends a round by one rule on the prepared store, used for
 the η round and later rounds (`extendRound`), with its view and its eventual constancy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

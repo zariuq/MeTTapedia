@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationCapabilitySelection
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationImplementationModel
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationCapabilitySelection
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationImplementationModel
 
 /-!
 # Selected typed optimizations as candidate implementation models
@@ -16,6 +18,9 @@ same artifact, their observations agree with the same source occurrence, and
 the complete optimization key is the currentness boundary for both.  The
 bridge adds no checker, recognizer replay, or second authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates
 namespace NativeTypedOptimizationSelectedImplementationModel

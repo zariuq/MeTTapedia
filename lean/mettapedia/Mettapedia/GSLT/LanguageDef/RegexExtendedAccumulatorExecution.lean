@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RegexExtendedEquationExecution
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexExtendedEquationExecution
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+
+@[expose] public section
 
 /-!
 # Executing the authored tail-threaded regex emitter
@@ -274,3 +278,5 @@ theorem compileAcc_result_exact (pattern : Pattern) (result : Term) :
 
 end Mettapedia.GSLT.LanguageDef.RegexExtendedAccumulatorExecution
 
+
+end

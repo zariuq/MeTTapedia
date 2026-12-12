@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.DyadicThresholdCoding
-import Mathlib.Data.List.Perm.Subperm
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.DyadicThresholdCoding
+public import Mathlib.Data.List.Perm.Subperm
 
 /-!
 # Effective discrete dyadic semimeasures
@@ -12,6 +14,8 @@ The finite stage budget and dyadic monotonicity are kept in `Nat`.  Threshold
 crossings are consequently decidable, and the first-crossing relation emits
 each `(code, threshold)` request at most once.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

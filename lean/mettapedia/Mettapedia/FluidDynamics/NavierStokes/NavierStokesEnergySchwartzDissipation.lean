@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzDissipationViscous
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzDissipationConvection
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzDissipationBounded
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzDissipationViscous
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzDissipationConvection
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzDissipationBounded
 
 /-!
 # Navier-Stokes Energy: SchwartzDissipation

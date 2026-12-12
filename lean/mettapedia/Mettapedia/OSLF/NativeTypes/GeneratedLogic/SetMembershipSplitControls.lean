@@ -1,4 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitProofs
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitProofs
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+
+@[expose] public section
 
 /-!
 # Controls: splits of hereditarily finite sets
@@ -184,3 +191,5 @@ def setVerdictKind {formula : Formula 0} {term : Pattern} : SetVerdict (L := ℕ
 #eval setVerdictKind (askSets (formula := everySplitTwoMembers) rfl two_hereditary)
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

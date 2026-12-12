@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.UniversalPrediction
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction
 
 /-!
 # Anytime Universal-Mixture Approximation
@@ -18,6 +20,8 @@ This is the right first interface for incremental Solomonoff-style
 approximations: a resource parameter `n` gives a usable partial model whose
 mass estimates improve monotonically toward the full mixture.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction
 

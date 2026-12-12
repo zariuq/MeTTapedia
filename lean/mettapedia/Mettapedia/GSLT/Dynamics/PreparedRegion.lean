@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Machines.RegionDependencyStability
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Machines.RegionDependencyStability
 
 /-!
 # Live validation for source-indexed region certificates
@@ -16,6 +18,8 @@ collector proof or an execution permission.
 Once an effect prefix has been published, settlement exposes a residual or a
 fault. The fallback dispatcher has no branch that restarts such a prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

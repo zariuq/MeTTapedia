@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedVectorLookupCongruence
-import Mettapedia.Logic.HOL.IndexedVectorPredicateControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorLookupCongruence
+public import Mettapedia.Logic.HOL.IndexedVectorPredicateControls
 
 /-!
 # Lookup transport across actual beta equations
@@ -11,6 +13,9 @@ interpretation. Independent inequalities refuse fabricated position and
 element equations. No unproved lookup or semantic-to-syntax conversion is
 used to supply the original membership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.ReadPolarity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.ReadPolarity
 
 /-!
 # Owned reads: which facets others hold decides which reads stay true
@@ -35,6 +37,9 @@ admissions of one head are each enabled at the same store and cannot both run
 (`Controls.kernel_self_skew`). "The kernel is the sole writer" means the sole *sequential* writer:
 a kernel that admits concurrently must serialize or validate its own commits on that region.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

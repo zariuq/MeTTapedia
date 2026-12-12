@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Effective
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Effective
 
 /-!
 # Bare operational correspondence and two notions of hosting on the one-match step
@@ -43,6 +45,9 @@ target path. This module states what that notion does not say, and two senses be
   state is a source run to its number. The may sense sees runs, so it determines a system up to its
   reflexive-transitive closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

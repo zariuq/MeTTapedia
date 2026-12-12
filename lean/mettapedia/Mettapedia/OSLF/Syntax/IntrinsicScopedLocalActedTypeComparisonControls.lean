@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonNaturality
-import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonNaturality
+public import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
 
 /-!
 # A Boolean function model with an abstraction-congruence firing
@@ -11,6 +13,9 @@ evaluates its body at `false`. Events are endpoint pairs, giving a total
 relation on programs. The comparison is exercised on the actual LamCong
 constructor and its premise under a term binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRequestPools
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRequestPools
 
 /-! Substituting the actual matched literal pool into a compiled constant
 produces its independent runtime value encoding. Tuples recurse through the
 same pool; integer constants become closed radix terms, not opaque names. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Operations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Operations
 
 /-! # Named predicate classifiers recover the original subfunctor exactly -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

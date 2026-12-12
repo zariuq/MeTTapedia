@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.ProblemClasses
-import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
+module
+
+public import Mettapedia.UniversalAI.ProblemClasses
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
 
 /-!
 # Chapter 6 ↔ Chapter 7 bridge (Hutter 2005)
@@ -11,6 +13,8 @@ This file instantiates the Chapter 7 (core-generic) AIXItl ε-optimality schema
 Other core-generic instantiations (FM, supervised learning) live in
 `Mettapedia.UniversalAI.UniversalAIBridgeCore`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalAIBridge
 

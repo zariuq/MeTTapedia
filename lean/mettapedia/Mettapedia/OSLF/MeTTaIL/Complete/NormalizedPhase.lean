@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
 
 /-! The complete class search reports pending or complete. Consequently a
 reached normalized runner is running or done, never an unsupported phase.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

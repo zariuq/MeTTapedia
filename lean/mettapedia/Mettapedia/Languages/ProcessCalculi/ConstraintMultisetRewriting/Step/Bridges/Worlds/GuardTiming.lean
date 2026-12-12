@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Refinement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingInstances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Refinement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingInstances
 
 /-!
 # Guard timing through actual world runs
@@ -19,6 +21,8 @@ At a fixed quiet program the stronger local comparison is an event-fibre
 bijection. It preserves exact finite execution length, action word and result.
 The world reachability comparison does not assert counted world-event fibres.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,8 +63,9 @@ theorem before_advances (program : Program Tm) (before after : State Tm O)
 theorem before_program_monotone : ProgramMonotone (beforeEvents X O E) := by
   intro first second inside before after advanced
   obtain ⟨firing, admitted, result⟩ := (before_advances_iff X O E first before after).mp advanced
+  obtain ⟨j, holds⟩ := inside firing.member
   exact (before_advances_iff X O E second before after).mpr
-    ⟨widen inside firing, admitted, result⟩
+    ⟨firing.relocate ⟨j, holds⟩, admitted, result⟩
 
 theorem before_no_events_at_inconsistent : NoEventsAtInconsistent X (beforeEvents X O E) := by
   intro program state dead

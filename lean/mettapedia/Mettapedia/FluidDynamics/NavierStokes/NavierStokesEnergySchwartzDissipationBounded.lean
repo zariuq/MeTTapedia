@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyIdentities
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyIdentities
 
 /-!
 # Navier-Stokes Energy: Schwartz Dissipation Bounded Energy
 
 Semantic layer split from `NavierStokesEnergySchwartzDissipation`.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

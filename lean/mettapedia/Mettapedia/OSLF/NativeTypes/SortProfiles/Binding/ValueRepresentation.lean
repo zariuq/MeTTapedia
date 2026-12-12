@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerNonbottom
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerInductionControls
-import Mettapedia.Languages.HOLLight.AdmittedInductionCompilation
-import Mettapedia.Languages.HOLLight.AdmittedMembershipCompilation
-import Mettapedia.Logic.HOL.ConstructorProgramRows
-import Mettapedia.Logic.HOL.IndexedConstructorNonbottom
-import Mettapedia.Tools.StageData
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerNonbottom
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerInductionControls
+public import Mettapedia.Languages.HOLLight.AdmittedInductionCompilation
+public import Mettapedia.Languages.HOLLight.AdmittedMembershipCompilation
+public import Mettapedia.Logic.HOL.ConstructorProgramRows
+public import Mettapedia.Logic.HOL.IndexedConstructorNonbottom
+public import Mettapedia.Tools.StageData
 
 /-!
 # Native compilation of original admitted-family induction
@@ -14,6 +16,9 @@ Selective elaboration extracts its finite proof data. An explicit typed
 interpretation supplies the native operations; the source representation laws
 remain premises until their checked native cache roots discharge them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

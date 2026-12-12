@@ -1,7 +1,11 @@
-import MettaHyperonFull.Core.Bindings
-import Mathlib.Data.Finset.Card
+module
+
+public import MettaHyperonFull.Core.Bindings
+public import Mathlib.Data.Finset.Card
 
 /-! Ordered alias closure depends on the equality relations in a binding frame. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa
 
@@ -13,10 +17,10 @@ def aliasEdges (bindings : Bindings) : List (VarName × VarName) :=
     | .eq left right => some (left, right)
     | .val _ _ => none
 
-private def addNeighbor (source target : VarName) (current : List VarName) : List VarName :=
+def addNeighbor (source target : VarName) (current : List VarName) : List VarName :=
   if current.contains source && !current.contains target then current ++ [target] else current
 
-private def stepEdge (current : List VarName) (edge : VarName × VarName) : List VarName :=
+def stepEdge (current : List VarName) (edge : VarName × VarName) : List VarName :=
   addNeighbor edge.2 edge.1 (addNeighbor edge.1 edge.2 current)
 
 /-- One saturation pass reads only the ordered alias edges. -/
@@ -27,7 +31,7 @@ theorem eqStep_edges (bindings : Bindings) (start : List VarName) :
   funext current relation
   cases relation <;> rfl
 
-private def orderEdge (current : List VarName) (edge : VarName × VarName) : List VarName :=
+def orderEdge (current : List VarName) (edge : VarName × VarName) : List VarName :=
   let afterRight := if current.contains edge.2 then current else current ++ [edge.2]
   if afterRight.contains edge.1 then afterRight else afterRight ++ [edge.1]
 
@@ -39,7 +43,7 @@ theorem eqVarsInOrder_edges (bindings : Bindings) :
   funext current relation
   cases relation <;> rfl
 
-private def endpoints (edges : List (VarName × VarName)) : List VarName :=
+def endpoints (edges : List (VarName × VarName)) : List VarName :=
   edges.flatMap fun edge => [edge.2, edge.1]
 
 private def AddsFresh (allowed current next : List VarName) : Prop :=

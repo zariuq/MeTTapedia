@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsInstructionComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
-import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsInstructionComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringComposition
 
 /-!
 # Concrete external call boundaries
@@ -13,6 +15,8 @@ clear. The emitted context check follows the call. These contracts describe
 only calls, values and storage effects; they grant no logical theorem authority.
 The source and target call relations are supplied independently.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

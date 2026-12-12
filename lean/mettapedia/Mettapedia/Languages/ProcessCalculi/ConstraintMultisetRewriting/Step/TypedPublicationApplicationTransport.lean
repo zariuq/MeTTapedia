@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSchemaTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSolverTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSchemaTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSolverTransport
 
 /-!
 # Certified source applications across helper presentations
@@ -9,6 +11,9 @@ target frame. Principal certificates remain principal; exact residual
 certificates retain their original residual equations. Admission is compared
 using the actual source and native publication judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

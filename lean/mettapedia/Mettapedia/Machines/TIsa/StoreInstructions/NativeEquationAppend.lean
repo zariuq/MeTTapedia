@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
-import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
 
 /-!
 # Appending and publishing one native equation node
@@ -9,6 +11,9 @@ Three qwords are written in the next free arena cell before
 installing its handle. The stores take their values from runtime
 registers. Older arena cells are not copied or overwritten.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

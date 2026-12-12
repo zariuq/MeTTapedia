@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
 
 /-!
 # Subjective-Logic Coordinates for the Evidence/Beta PLN Core
@@ -13,6 +15,9 @@ The bridge is intentionally one-way as an integration interface: Subjective Logi
 is a coordinate presentation of the EvidenceBeta/Revision core, not a second
 truth-value semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.PLNSubjectiveLogicBridge
 

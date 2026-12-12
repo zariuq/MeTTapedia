@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
 
 /-!
 # A primitive first answer reaches the actual scoped once boundary
@@ -14,6 +16,9 @@ text entry. Primitive computation, operand preparation, row traversal and
 native execution have separate cost accounts. This is a scoped source law,
 not an equivalence between the eager and destination profiles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

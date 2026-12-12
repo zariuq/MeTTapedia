@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.FiringObserverProgram
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.FiringObserverProgram
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
+
+@[expose] public section
 
 /-!
 # The actual firing verdict at the native observation exit
@@ -120,3 +124,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       exact found.2
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringObservation
+
+end

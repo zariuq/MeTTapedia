@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Constructed column postings and three logical directory layouts
@@ -9,6 +11,8 @@ specification. Sorted key directories, packed offset blocks and collision-
 checked hash buckets recover the same row IDs. Physical array access, hashing
 costs, word encodings and C ownership remain separate refinements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

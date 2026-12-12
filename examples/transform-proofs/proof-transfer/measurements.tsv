@@ -1,0 +1,504 @@
+source	line	name	natural_chars	before_status	before_support	after_support	after_status	before_chars	after_chars	before_ratio	after_ratio	after_item_ms	before_ms	after_replay_ms	after_encoding_ms	after_grant_ms	exact_body_chars	supply_chars	stored_body_bytes	interface_bytes	grants_before	grants_after	alternative	alternative_chars	alternative_justification_chars	alternative_ratio	alternative_ms	alternative_target_chars	alternative_steps
+Lean/01_basics.lean	8	negb	22	accepted			accepted	261	257	11.86	11.68	577.29																	
+Lean/01_basics.lean	12	andb	35	accepted			accepted	320	302	9.14	8.63	259.95																	
+Lean/01_basics.lean	16	double	45	accepted			accepted	536	532	11.91	11.82	311.82																	
+Lean/01_basics.lean	24	negb_negb	9	accepted			accepted	442	438	49.11	48.67	279.95																	
+Lean/01_basics.lean	27	double_two	4	accepted			accepted	42	42	10.5	10.5	286.61																	
+Lean/02_induction.lean	10	zero_add	10	accepted			accepted	826	822	82.6	82.2	293.19																	
+Lean/02_induction.lean	17	succ_add	10	open			accepted		1829		182.9	204.33																	
+Lean/02_induction.lean	20	add_comm	10	open			accepted		1751		175.1	208.21																	
+Lean/02_induction.lean	25	add_assoc	10	open			accepted		1663		166.3	201.53																	
+Lean/03_propositions.lean	10	imp_self	11	accepted			accepted	34	12	3.09	1.09	234.51																	
+Lean/03_propositions.lean	12	imp_trans	51	accepted			accepted	146	22	2.86	0.43	262.27																	
+Lean/03_propositions.lean	16	and_comm	32	accepted			accepted	104	55	3.25	1.72	244.5																	
+Lean/03_propositions.lean	20	or_comm	40	accepted			accepted	348	299	8.7	7.47	250.21																	
+Lean/03_propositions.lean	27	not_not_intro	33	accepted			accepted	61	39	1.85	1.18	234.21																	
+Lean/03_propositions.lean	29	false_elim	19	accepted			accepted	50	24	2.63	1.26	263.78																	
+Lean/03_propositions.lean	32	exists_zero	16	accepted			accepted	56	56	3.5	3.5	302.43																	
+Lean/03_propositions.lean	34	exists_elim	56	accepted			accepted	275	135	4.91	2.41	287.61																	
+Lean/04_equality.lean	8	eq_compute	4	accepted			accepted	53	53	13.25	13.25	253.62																	
+Lean/04_equality.lean	10	eq_symm	8	accepted			accepted	69	26	8.62	3.25	266.97																	
+Lean/04_equality.lean	12	eq_trans	13	accepted			accepted	116	34	8.92	2.62	260.46																	
+Lean/04_equality.lean	14	congr_succ	11	accepted			accepted	108	65	9.82	5.91	280.68																	
+Lean/04_equality.lean	17	subst_pred	16	accepted			accepted	172	74	10.75	4.62	325.09																	
+Lean/05_inductive_types.lean	12	myAdd	47	accepted			accepted	728	710	15.49	15.11	327.04																	
+Lean/05_inductive_types.lean	16	myAdd_zero	4	accepted			accepted	45	41	11.25	10.25	371.22																	
+Lean/05_inductive_types.lean	22	myLength	55	accepted			accepted	805	775	14.64	14.09	359.21																	
+Lean/05_inductive_types.lean	26	myLength_cons	4	accepted			accepted	97	52	24.25	13.0	345.44																	
+Lean/06_sigma_dependent.lean	10	sigmaPair	40	accepted			accepted	55	55	1.38	1.38	251.05																	
+Lean/06_sigma_dependent.lean	11	sigmaPair_fst	4	accepted			accepted	48	48	12.0	12.0	248.93																	
+Lean/06_sigma_dependent.lean	14	witnessThree	78	accepted			accepted	122	122	1.56	1.56	242.31																	
+Lean/06_sigma_dependent.lean	15	witnessThree_val	4	accepted			accepted	82	82	20.5	20.5	256.8																	
+Lean/06_sigma_dependent.lean	23	Vec.head	87	accepted			accepted	184	121	2.11	1.39	254.13																	
+Lean/06_sigma_dependent.lean	26	v123	82	accepted			accepted	131	131	1.6	1.6	282.71																	
+Lean/06_sigma_dependent.lean	28	head_v123	4	accepted			accepted	57	57	14.25	14.25	272.34																	
+Lean/07_universes_recursors.lean	7	myId	15	accepted			accepted	31	12	2.07	0.8	263.76																	
+Lean/07_universes_recursors.lean	8	myId_eq	9	accepted			accepted	60	41	6.67	4.56	279.3																	
+Lean/07_universes_recursors.lean	15	addRec	51	accepted			accepted	107	89	2.1	1.75	326.34																	
+Lean/07_universes_recursors.lean	16	addRec_zero	4	accepted			accepted	45	41	11.25	10.25	265.48																	
+Lean/07_universes_recursors.lean	17	addRec_succ	4	accepted			accepted	76	58	19.0	14.5	293.56																	
+Lean/07_universes_recursors.lean	20	conv_add_zero	4	accepted			accepted	55	55	13.75	13.75	328.97																	
+Lean/07_universes_recursors.lean	23	log2	15	open			accepted		1907		127.13	199.56																	
+Lean/07_universes_recursors.lean	29	log2_one	188	open			accepted		11838		62.97	726.43																	
+Lean/08_typeclasses.lean	10	instance#1	52	accepted			accepted	85	85	1.63	1.63	499.32																	
+Lean/08_typeclasses.lean	13	instance#2	57	accepted			accepted	73	73	1.28	1.28	279.64																	
+Lean/08_typeclasses.lean	17	tell	8	accepted			accepted	101	44	12.62	5.5	258.22																	
+Lean/08_typeclasses.lean	26	instance#3	26	accepted			accepted	40	40	1.54	1.54	513.94																	
+Lean/08_typeclasses.lean	31	op_comm	3	accepted			accepted	123	49	41.0	16.33	278.42																	
+Lean/08_typeclasses.lean	41	instance#4	65	accepted			accepted	106	106	1.63	1.63	767.01																	
+Lean/08_typeclasses.lean	46	getPoint	5	accepted			accepted	75	37	15.0	7.4	262.06																	
+Lean/09_monads_do.lean	8	safeDiv	60	accepted			accepted	93	75	1.55	1.25	239.09																	
+Lean/09_monads_do.lean	9	chain	67	accepted			accepted	109	77	1.63	1.15	286.87																	
+Lean/09_monads_do.lean	17	opt_left_id	40	accepted			accepted	134	60	3.35	1.5	265.8																	
+Lean/09_monads_do.lean	18	opt_right_id	143	accepted			accepted	688	662	4.81	4.63	288.34																	
+Lean/09_monads_do.lean	19	opt_assoc	217	accepted			accepted	1011	875	4.66	4.03	378.46																	
+Lean/09_monads_do.lean	28	Res.bind	63	accepted			accepted	996	876	15.81	13.9	884.36																	
+Lean/09_monads_do.lean	32	instance#1	54	open			accepted		1969		36.46	81.23																	
+Lean/09_monads_do.lean	36	incr	71	open			accepted		226		3.18	984.29																	
+Lean/10_tactics.lean	6	imp_trans	31	accepted			accepted	146	22	4.71	0.71	275.57																	
+Lean/10_tactics.lean	10	and_comm'	53	accepted			accepted	285	236	5.38	4.45	292.36																	
+Lean/10_tactics.lean	13	or_comm'	60	accepted			accepted	348	299	5.8	4.98	268.57																	
+Lean/10_tactics.lean	19	zero_add'	97	accepted			accepted	826	822	8.52	8.47	326.95																	
+Lean/10_tactics.lean	25	add_zero'	22	relative	rocq receiver assumptions propositional_extensionality; agda open: library-interpretation: eq_self	agda open: library-interpretation: eq_self	accepted	55	53	2.5	2.41	43.34																	
+Lean/10_tactics.lean	26	lt_succ	4	open			accepted		675		168.75	191.44																	
+Lean/10_tactics.lean	29	exists_three	80	accepted			accepted	119	119	1.49	1.49	267.27																	
+Lean/10_tactics.lean	32	calc_cong	12	accepted			accepted	399	356	33.25	29.67	314.15																	
+Lean/11_conv.lean	6	conv_in_hyp	17	accepted			accepted	444	389	26.12	22.88	298.67																	
+Lean/11_conv.lean	10	conv_in_hyp2	87	accepted			accepted	488	424	5.61	4.87	333.53																	
+Lean/11_conv.lean	15	conv_goal	12	accepted			accepted	742	699	61.83	58.25	344.94																	
+Lean/12_metaprogramming.lean	11	example#1	6	accepted			accepted	188	188	31.33	31.33	287.49																	
+Lean/12_metaprogramming.lean	17	example#2	6	accepted			accepted	76	76	12.67	12.67	265.05																	
+Lean/12_metaprogramming.lean	21	example#3	5	accepted			accepted	83	29	16.6	5.8	255.69																	
+Lean/12_metaprogramming.lean	26	example#4	4	accepted			accepted	62	62	15.5	15.5	257.51																	
+Lean/13_quotients.lean	7	sameParity	38	accepted			accepted	98	80	2.58	2.11	1113.4																	
+Lean/13_quotients.lean	8	QP	21	accepted			accepted	25	25	1.19	1.19	919.28																	
+Lean/13_quotients.lean	11	par	40	accepted			accepted	148	148	3.7	3.7	1023.72																	
+Lean/13_quotients.lean	14	example#1	10	accepted			accepted	88	88	8.8	8.8	917.75																	
+Lean/13_quotients.lean	15	example#2	14	accepted			accepted	109	109	7.79	7.79	911.34																	
+Lean/13_quotients.lean	18	example#3	41	accepted			accepted	97	97	2.37	2.37	907.52																	
+Lean/13_quotients.lean	21	example#4	60	open			accepted		1038		17.3	1037.93																	
+Lean/14_proof_irrelevance_eta.lean	7	example#1	34	relative	rocq receiver assumptions propositional_extensionality; agda open: typed-conversion: conversion mismatch: ('const', ('eigen', 'node27')) vs ('const', ('eigen', 'node30'))	rocq receiver assumptions propositional_extensionality; agda open: typed-conversion: conversion mismatch: ('const', ('eigen', 'node27')) vs ('const', ('eigen', 'node30'))	accepted	60	23	1.76	0.68	1069.95																	
+Lean/14_proof_irrelevance_eta.lean	10	example#2	114	relative	rocq receiver assumptions propositional_extensionality; agda open: typed-conversion: conversion mismatch: ('const', ('eigen', 'node132')) vs ('const', ('eigen', 'node143'))	rocq receiver assumptions propositional_extensionality; agda open: typed-conversion: conversion mismatch: ('const', ('eigen', 'node132')) vs ('const', ('eigen', 'node143'))	accepted	220	109	1.93	0.96	1104.02																	
+Lean/14_proof_irrelevance_eta.lean	13	example#3	28	accepted			accepted	61	39	2.18	1.39	267.62																	
+Lean/14_proof_irrelevance_eta.lean	19	example#4	25	accepted			accepted	45	31	1.8	1.24	581.92																	
+Lean/15_impredicative_axioms.lean	8	ImpredTrue	28	accepted			accepted	42	42	1.5	1.5	1308.11																	
+Lean/15_impredicative_axioms.lean	9	example#1	15	accepted			accepted	34	34	2.27	2.27	39.82																	
+Lean/15_impredicative_axioms.lean	10	BigProp	32	accepted			accepted	45	45	1.41	1.41	1289.62																	
+Lean/15_impredicative_axioms.lean	14	eq_of_iff	4	relative	rocq receiver assumptions propositional_extensionality; agda open: library-interpretation: propext	rocq receiver assumptions propositional_extensionality; agda open: library-interpretation: propext; agda-cubical open: library-interpretation: propext	accepted	74	25	18.5	6.25	1096.61																	
+Lean/15_impredicative_axioms.lean	15	em'	9	relative	rocq receiver assumptions classic; agda open: library-interpretation: Classical.em	rocq receiver assumptions classic; agda open: library-interpretation: Classical.em; agda-cubical open: library-interpretation: Classical.em; agda-hprop open: library-interpretation: Classical.em	relative	31	24	3.44	2.67	55.59																	
+Lean/15_impredicative_axioms.lean	16	fun_ext	4	relative	rocq receiver assumptions functional_extensionality_dep; agda open: library-interpretation: funext	rocq receiver assumptions functional_extensionality_dep; agda open: library-interpretation: funext	accepted	150	43	37.5	10.75	1110.12																	
+Lean/16_binders_debruijn.lean	11	shiftAbove	156	accepted			accepted	2446	2384	15.68	15.28	1148.86																	
+Lean/16_binders_debruijn.lean	16	shift	21	accepted			accepted	36	32	1.71	1.52	371.53																	
+Lean/16_binders_debruijn.lean	19	subst	179	accepted			accepted	2775	2683	15.5	14.99	430.17																	
+Lean/16_binders_debruijn.lean	24	shift_keeps_bound_var_under_lam	7	accepted			accepted	146	146	20.86	20.86	420.5																	
+Lean/16_binders_debruijn.lean	28	shift_moves_free_var_under_lam	7	accepted			accepted	153	153	21.86	21.86	469.11																	
+Lean/16_binders_debruijn.lean	32	subst_hits_target	7	accepted			accepted	438	438	62.57	62.57	495.75																	
+Lean/16_binders_debruijn.lean	36	subst_skips_bound_var_under_lam	7	accepted			accepted	476	476	68.0	68.0	590.15																	
+Lean/16_binders_debruijn.lean	40	subst_traverses_application	7	accepted			accepted	319	319	45.57	45.57	781.44																	
+ProgramVerification/Lean/01_verified_programs.lean	10	rev	87	accepted			accepted	876	846	10.07	9.72	402.93																	
+ProgramVerification/Lean/01_verified_programs.lean	14	rev_append	35	relative	rocq receiver assumptions propositional_extensionality; agda open: library-interpretation: eq_self	agda open: library-interpretation: eq_self	accepted	2940	2883	84.0	82.37	284.7																	
+ProgramVerification/Lean/01_verified_programs.lean	19	rev_rev	22	relative	rocq receiver assumptions propositional_extensionality; agda open: library-interpretation: PVLean.rev_append requires eq_self	agda open: library-interpretation: PVLean.rev_append requires eq_self	accepted	1253	1221	56.95	55.5	154.05																	
+ProgramVerification/Lean/01_verified_programs.lean	25	length_append	11	relative	rocq receiver assumptions propositional_extensionality; agda open: library-interpretation: eq_self	agda open: library-interpretation: eq_self	accepted	2014	1955	183.09	177.73	152.78																	
+ProgramVerification/Lean/01_verified_programs.lean	32	doublePos	102	accepted			accepted	170	166	1.67	1.63	378.9																	
+ProgramVerification/Lean/01_verified_programs.lean	40	Vec.map	85	accepted			accepted	851	756	10.01	8.89	455.71																	
+ProgramVerification/Lean/01_verified_programs.lean	44	v3	82	accepted			accepted	131	131	1.6	1.6	354.01																	
+ProgramVerification/Lean/01_verified_programs.lean	46	v3'	56	accepted			accepted	156	156	2.79	2.79	345.42																	
+Coq/FEAT01_universes_classes_ltac.v	11	idp	15	accepted			accepted	31	12	2.07	0.8	277.69																	
+Coq/FEAT01_universes_classes_ltac.v	12	use_small	24	accepted			accepted	142	142	5.92	5.92	15.53																	
+Coq/FEAT01_universes_classes_ltac.v	13	use_large	16	open			accepted		50		3.12	36.61																	
+Coq/FEAT01_universes_classes_ltac.v	17	compose_compute	18	accepted			accepted	376	376	20.89	20.89	25.84																	
+Coq/FEAT01_universes_classes_ltac.v	28	same	34	accepted			accepted	351	288	10.32	8.47	47.18																	
+Coq/FEAT01_universes_classes_ltac.v	29	same_nat	13	relative	lean receiver assumptions propext		accepted	136	136	10.46	10.46	31.64																	
+Coq/FEAT01_universes_classes_ltac.v	30	same_bool	14	accepted			accepted	172	172	12.29	12.29	36.49																	
+Coq/FEAT01_universes_classes_ltac.v	35	same_pair	13	relative	lean receiver assumptions propext		accepted	1280	1280	98.46	98.46	99.3																	
+Coq/FEAT01_universes_classes_ltac.v	40	ltac_demo1	11	accepted			accepted	34	12	3.09	1.09	33.81																	
+Coq/FEAT01_universes_classes_ltac.v	41	ltac_demo2	44	accepted			accepted	49	49	1.11	1.11	38.87																	
+Coq/FEAT01_universes_classes_ltac.v	42	ltac_demo3	22	accepted			accepted	25	21	1.14	0.95	41.07																	
+Coq/ICL01_types_functions.v	11	negb	39	accepted			accepted	88	76	2.26	1.95	31.49																	
+Coq/ICL01_types_functions.v	14	andb	45	accepted			accepted	103	69	2.29	1.53	22.58																	
+Coq/ICL01_types_functions.v	17	orb	42	accepted			accepted	102	68	2.43	1.62	24.67																	
+Coq/ICL01_types_functions.v	21	negb_negb	9	accepted			accepted	163	151	18.11	16.78	27.45																	
+Coq/ICL01_types_functions.v	24	andb_com	11	accepted			accepted	612	600	55.64	54.55	45.36																	
+Coq/ICL01_types_functions.v	27	orb_com	11	accepted			accepted	612	600	55.64	54.55	42.56																	
+Coq/ICL01_types_functions.v	40	plus	57	accepted			accepted	131	131	2.3	2.3	69.22																	
+Coq/ICL01_types_functions.v	44	plus_O_l	4	accepted			accepted	39	28	9.75	7.0	45.4																	
+Coq/ICL01_types_functions.v	47	plus_S_l	4	accepted			accepted	87	55	21.75	13.75	42.99																	
+Coq/ICL01_types_functions.v	51	plus_O_r	10	accepted			accepted	491	480	49.1	48.0	93.53																	
+Coq/ICL01_types_functions.v	54	plus_assoc	10	accepted			accepted	869	816	86.9	81.6	77.75																	
+Coq/ICL01_types_functions.v	64	fst	25	accepted			accepted	127	73	5.08	2.92	102.02																	
+Coq/ICL01_types_functions.v	65	snd	25	accepted			accepted	127	73	5.08	2.92	68.07																	
+Coq/ICL01_types_functions.v	67	surjective_pairing	9	accepted			accepted	388	334	43.11	37.11	83.03																	
+Coq/ICL01_types_functions.v	75	app	80	accepted			accepted	189	189	2.36	2.36	144.27																	
+Coq/ICL01_types_functions.v	78	length	54	accepted			accepted	154	154	2.85	2.85	79.24																	
+Coq/ICL01_types_functions.v	81	app_nil_r	10	accepted			accepted	720	686	72.0	68.6	152.73																	
+Coq/ICL01_types_functions.v	84	app_assoc	10	accepted			accepted	1148	1060	114.8	106.0	134.65																	
+Coq/ICL01_types_functions.v	87	length_app	10	accepted			accepted	1106	1045	110.6	104.5	137.66																	
+Coq/ICL01_types_functions.v	95	head	52	accepted			accepted	148	114	2.85	2.19	214.0																	
+Coq/ICL01_types_functions.v	98	head_cons	4	accepted			accepted	100	51	25.0	12.75	105.09																	
+Coq/ICL02_propositions_proofs.v	9	imp_refl	11	accepted			accepted	34	12	3.09	1.09	13.88																	
+Coq/ICL02_propositions_proofs.v	11	imp_trans	51	accepted			accepted	146	22	2.86	0.43	16.81																	
+Coq/ICL02_propositions_proofs.v	14	modus_ponens	31	accepted			accepted	90	17	2.9	0.55	19.53																	
+Coq/ICL02_propositions_proofs.v	17	and_intro	30	accepted			accepted	83	29	2.77	0.97	24.22																	
+Coq/ICL02_propositions_proofs.v	20	and_comm'	32	accepted			accepted	182	133	5.69	4.16	28.57																	
+Coq/ICL02_propositions_proofs.v	24	or_comm'	40	accepted			accepted	209	160	5.22	4.0	30.91																	
+Coq/ICL02_propositions_proofs.v	28	False_elim	19	accepted			accepted	71	45	3.74	2.37	24.38																	
+Coq/ICL02_propositions_proofs.v	31	double_neg_intro	33	accepted			accepted	95	73	2.88	2.21	23.14																	
+Coq/ICL02_propositions_proofs.v	35	leibniz	16	accepted			accepted	173	54	10.81	3.38	28.69																	
+Coq/ICL02_propositions_proofs.v	39	ex_intro_example	16	accepted			accepted	56	56	3.5	3.5	27.92																	
+Coq/ICL02_propositions_proofs.v	42	ex_elim	56	accepted			accepted	335	252	5.98	4.5	35.21																	
+Coq/ICL02_propositions_proofs.v	51	even_4	12	accepted			accepted	65	65	5.42	5.42	57.41																	
+Coq/ICL02_propositions_proofs.v	57	not_not_classical	55	relative	lean receiver assumptions Classical.choice, Quot.sound, propext	lean receiver assumptions Classical.choice, Quot.sound, propext	relative	289	253	5.25	4.6	39.93																	
+Coq/ICL03_def_vs_prop_equality.v	10	conv_compute	4	accepted			accepted	54	54	13.5	13.5	16.74																	
+Coq/ICL03_def_vs_prop_equality.v	11	conv_beta	4	accepted			accepted	62	62	15.5	15.5	19.23																	
+Coq/ICL03_def_vs_prop_equality.v	14	true_neq_false	9	accepted			accepted	188	188	20.89	20.89	22.73																	
+Coq/ICL03_def_vs_prop_equality.v	17	O_neq_S	9	accepted			accepted	239	235	26.56	26.11	25.5																	
+Coq/ICL03_def_vs_prop_equality.v	21	S_inj	32	accepted			accepted	224	167	7.0	5.22	27.15																	
+Coq/ICL03_def_vs_prop_equality.v	25	eqb	99	accepted			accepted	131	113	1.32	1.14	26.38																	
+Coq/ICL03_def_vs_prop_equality.v	28	eqb_true_iff	5	accepted			accepted	1409	1391	281.8	278.2	73.47																	
+Coq/ICL03_def_vs_prop_equality.v	36	cantor	93	accepted			accepted	1073	1033	11.54	11.11	57.58																	
+Coq/ICL04_induction_recursion.v	9	add_0_r	10	accepted			accepted	334	330	33.4	33.0	26.53																	
+Coq/ICL04_induction_recursion.v	12	add_succ_r	10	accepted			accepted	504	486	50.4	48.6	30.6																	
+Coq/ICL04_induction_recursion.v	15	add_comm	29	accepted			accepted	619	601	21.34	20.72	47.92																	
+Coq/ICL04_induction_recursion.v	22	add_assoc	10	accepted			accepted	570	538	57.0	53.8	42.88																	
+Coq/ICL04_induction_recursion.v	26	double	60	accepted			accepted	96	92	1.6	1.53	28.91																	
+Coq/ICL04_induction_recursion.v	29	double_compute	4	accepted			accepted	49	49	12.25	12.25	28.65																	
+Coq/ICL04_induction_recursion.v	31	double_spec	21	accepted			accepted	590	586	28.1	27.9	45.14																	
+Coq/ICL04_induction_recursion.v	41	strong_induction	44	accepted			accepted	181	30	4.11	0.68	35.0																	
+Coq/ICL05_truthvalue_elim_restriction.v	10	or_comm_prop	40	accepted			accepted	209	160	5.22	4.0	18.51																	
+Coq/ICL05_truthvalue_elim_restriction.v	18	pick	54	accepted			accepted	156	99	2.89	1.83	17.9																	
+Coq/ICL05_truthvalue_elim_restriction.v	22	bool_value	5	accepted			accepted	184	180	36.8	36.0	26.75																	
+Coq/ICL05_truthvalue_elim_restriction.v	25	is_true	38	accepted			accepted	27	23	0.71	0.61	20.32																	
+Coq/ICL05_truthvalue_elim_restriction.v	27	negb_true	5	accepted			accepted	1076	1072	215.2	214.4	47.12																	
+Coq/ICL05_truthvalue_elim_restriction.v	37	and_proj	17	accepted			accepted	155	106	9.12	6.24	30.75																	
+Coq/ICL05_truthvalue_elim_restriction.v	40	ex_not_forall_not	56	accepted			accepted	339	273	6.05	4.88	33.76																	
+Coq/ICL05_truthvalue_elim_restriction.v	44	bool_dec'	5	accepted			accepted	872	868	174.4	173.6	62.32																	
+Coq/ICL05_truthvalue_elim_restriction.v	47	is_true_dec	5	accepted			accepted	460	456	92.0	91.2	48.25																	
+Coq/ICL06_sum_sigma.v	8	nat_eq_dec	3	accepted			accepted	1899	1895	633.0	631.67	84.16																	
+Coq/ICL06_sum_sigma.v	20	nat_eqb	10	accepted			accepted	152	134	15.2	13.4	28.17																	
+Coq/ICL06_sum_sigma.v	22	nat_eqb_22	4	accepted			accepted	61	61	15.25	15.25	111.87																	
+Coq/ICL06_sum_sigma.v	23	nat_eqb_23	4	accepted			accepted	68	68	17.0	17.0	106.67																	
+Coq/ICL06_sum_sigma.v	26	four_witness	11	accepted			accepted	140	140	12.73	12.73	29.95																	
+Coq/ICL06_sum_sigma.v	29	sig_val	5	accepted			accepted	174	87	34.8	17.4	31.27																	
+Coq/ICL06_sum_sigma.v	32	sig_val_four	20	accepted			accepted	106	106	5.3	5.3	37.05																	
+Coq/ICL06_sum_sigma.v	35	sig_cert	11	accepted			accepted	200	113	18.18	10.27	39.24																	
+Coq/ICL06_sum_sigma.v	42	nat_eqb_refl	10	accepted			accepted	482	478	48.2	47.8	71.71																	
+Coq/ICL06_sum_sigma.v	46	sumbool_and	179	accepted			accepted	950	846	5.31	4.73	71.26																	
+Coq/ICL06_sum_sigma.v	57	dep	13	accepted			accepted	104	104	8.0	8.0	46.24																	
+Coq/ICL06_sum_sigma.v	58	dep_fst	11	accepted			accepted	84	84	7.64	7.64	53.45																	
+Coq/ICL06_sum_sigma.v	59	dep_snd	12	accepted			accepted	85	85	7.08	7.08	59.15																	
+Coq/ICL07_inductive_predicates.v	12	even_4	12	accepted			accepted	56	56	4.67	4.67	19.38																	
+Coq/ICL07_inductive_predicates.v	16	even_plus	168	accepted			accepted	362	290	2.15	1.73	36.72																	
+Coq/ICL07_inductive_predicates.v	28	le_0_n	64	accepted			accepted	141	137	2.2	2.14	41.38																	
+Coq/ICL07_inductive_predicates.v	31	le_trans	55	accepted			accepted	492	404	8.95	7.35	66.81																	
+Coq/ICL07_inductive_predicates.v	44	even_SS_inv	22	accepted			accepted	1104	1059	50.18	48.14	67.05																	
+Coq/ICL07_inductive_predicates.v	47	not_even_1	9	accepted			accepted	931	931	103.44	103.44	78.74																	
+Coq/ICL07_inductive_predicates.v	51	double	60	accepted			accepted	96	92	1.6	1.53	41.6																	
+Coq/ICL07_inductive_predicates.v	54	even_double	162	accepted			accepted	270	266	1.67	1.64	53.48																	
+Coq/ICL07_inductive_predicates.v	58	le_refl	14	accepted			accepted	28	24	2.0	1.71	37.21																	
+Coq/ICL07_inductive_predicates.v	61	le_n_S	72	accepted			accepted	311	265	4.32	3.68	51.23																	
+Coq/ICL08_lists.v	12	app_nil_r'	10	accepted			accepted	558	528	55.8	52.8	36.36																	
+Coq/ICL08_lists.v	15	app_assoc'	10	accepted			accepted	828	752	82.8	75.2	53.75																	
+Coq/ICL08_lists.v	18	length_app'	10	accepted			accepted	783	730	78.3	73.0	49.14																	
+Coq/ICL08_lists.v	22	rev'	72	accepted			accepted	173	173	2.4	2.4	37.13																	
+Coq/ICL08_lists.v	25	rev_app_distr'	32	accepted			accepted	1644	1591	51.38	49.72	85.0																	
+Coq/ICL08_lists.v	32	rev_involutive'	25	accepted			accepted	1087	1057	43.48	42.28	70.88																	
+Coq/ICL08_lists.v	39	length_rev'	40	open			accepted		1801		45.02	97.02																	
+Coq/ICL08_lists.v	47	in_app'	974	accepted			accepted	4186	4118	4.3	4.23	258.52																	
+Coq/ICL08_lists.v	51	map_app'	10	accepted			accepted	1082	978	108.2	97.8	114.83																	
+Coq/ICL08_lists.v	54	length_map'	10	accepted			accepted	662	581	66.2	58.1	102.53																	
+Coq/ICL08_lists.v	57	map_map'	10	accepted			accepted	1095	963	109.5	96.3	131.89																	
+Coq/ICL08_lists.v	61	in_map'	295	accepted			accepted	1098	1002	3.72	3.4	133.69																	
+Coq/ICL08_lists.v	69	fold_sum	4	accepted			accepted	127	127	31.75	31.75	104.36																	
+Coq/ICL09_unification.v	16	subst	9	accepted			accepted	27	27	3.0	3.0	46.89																	
+Coq/ICL09_unification.v	17	idsub	20	accepted			accepted	27	27	1.35	1.35	26.12																	
+Coq/ICL09_unification.v	19	ap	92	accepted			accepted	228	228	2.48	2.48	32.6																	
+Coq/ICL09_unification.v	26	ap_id	165	accepted			accepted	984	972	5.96	5.89	88.47																	
+Coq/ICL09_unification.v	30	comp	33	accepted			accepted	89	49	2.7	1.48	33.55																	
+Coq/ICL09_unification.v	32	ap_comp	243	accepted			accepted	1658	1596	6.82	6.57	86.59																	
+Coq/ICL09_unification.v	36	unifies	31	accepted			accepted	125	66	4.03	2.13	39.88																	
+Coq/ICL09_unification.v	39	s01	62	relative	lean receiver assumptions propext		accepted	101	101	1.63	1.63	47.08																	
+Coq/ICL09_unification.v	40	unify_example	30	relative	lean receiver assumptions propext		accepted	601	601	20.03	20.03	57.91																	
+Coq/ICL09_unification.v	44	unifies_comp	243	accepted			accepted	823	703	3.39	2.89	65.35																	
+Coq/ICL09_unification.v	48	occurs	88	relative	lean receiver assumptions propext		accepted	190	190	2.16	2.16	49.38																	
+Coq/ICL09_unification.v	56	occurs_false_ap	328	relative	lean receiver assumptions propext		accepted	3582	3490	10.92	10.64	255.83																	
+Coq/ICL10_propositional_entailment.v	20	Neg	11	accepted			accepted	44	32	4.0	2.91	49.65																	
+Coq/ICL10_propositional_entailment.v	36	nd_mono	525	accepted			accepted	6976	6906	13.29	13.15	603.21																	
+Coq/ICL10_propositional_entailment.v	66	nd_id	11	accepted			accepted	239	227	21.73	20.64	78.84																	
+Coq/ICL10_propositional_entailment.v	69	nd_k	21	accepted			accepted	437	403	20.81	19.19	96.49																	
+Coq/ICL10_propositional_entailment.v	72	nd_and_comm	32	accepted			accepted	881	847	27.53	26.47	89.5																	
+Coq/ICL10_propositional_entailment.v	80	nd_dne_lem	53	accepted			accepted	2377	2365	44.85	44.62	119.42																	
+Coq/ICL10_propositional_entailment.v	97	hil_id	127	accepted			accepted	279	267	2.2	2.1	184.51																	
+Coq/ICL11_tableau.v	13	Neg	11	accepted			accepted	44	32	4.0	2.91	60.46																	
+Coq/ICL11_tableau.v	16	eval	153	accepted			accepted	313	313	2.05	2.05	48.23																	
+Coq/ICL11_tableau.v	25	valid	40	accepted			accepted	89	77	2.23	1.93	40.0																	
+Coq/ICL11_tableau.v	26	sat	64	accepted			accepted	158	106	2.47	1.66	41.87																	
+Coq/ICL11_tableau.v	29	lem_valid	4	accepted			accepted	345	341	86.25	85.25	55.34																	
+Coq/ICL11_tableau.v	32	dni_valid	4	accepted			accepted	361	349	90.25	87.25	61.9																	
+Coq/ICL11_tableau.v	35	dne_valid	4	accepted			accepted	361	349	90.25	87.25	59.28																	
+Coq/ICL11_tableau.v	40	contra_no_model	7	accepted			accepted	399	252	57.0	36.0	74.71																	
+Coq/ICL11_tableau.v	44	and_neg_unsat	5	accepted			accepted	256	220	51.2	44.0	62.87																	
+Coq/ICL11_tableau.v	48	closed	55	accepted			accepted	134	114	2.44	2.07	52.48																	
+Coq/ICL11_tableau.v	50	closed_unsat	227	accepted			accepted	821	771	3.62	3.4	83.36																	
+Coq/ICL12_gentzen.v	29	seq_id	10	accepted			accepted	237	225	23.7	22.5	101.56																	
+Coq/ICL12_gentzen.v	33	seq_mp	21	accepted			accepted	1082	1048	51.52	49.9	68.04																	
+Coq/ICL12_gentzen.v	41	seq_and_comm	27	accepted			accepted	1298	1264	48.07	46.81	75.53																	
+Coq/ICL12_gentzen.v	51	seq_imp_trans	64	accepted			accepted	2958	2902	46.22	45.34	131.43																	
+Coq/ICL13_nd_soundness.v	29	eval	153	accepted			accepted	313	313	2.05	2.05	65.6																	
+Coq/ICL13_nd_soundness.v	38	models	64	accepted			accepted	158	106	2.47	1.66	41.18																	
+Coq/ICL13_nd_soundness.v	42	nd_sound	19	accepted			accepted	10904	10834	573.89	570.21	876.02																	
+Coq/ICL13_nd_soundness.v	72	nd_closed_valid	100	accepted			accepted	320	235	3.2	2.35	127.4																	
+Coq/ICL14_nd_completeness.v	15	Neg	11	accepted			accepted	44	32	4.0	2.91	49.74																	
+Coq/ICL14_nd_completeness.v	25	nd_mono	243	accepted			accepted	2825	2755	11.63	11.34	216.16																	
+Coq/ICL14_nd_completeness.v	36	nd_weak	34	accepted			accepted	322	230	9.47	6.76	68.64																	
+Coq/ICL14_nd_completeness.v	40	nd_botE	38	accepted			accepted	153	77	4.03	2.03	61.67																	
+Coq/ICL14_nd_completeness.v	44	nd_cases	123	accepted			accepted	3317	3142	26.97	25.54	158.01																	
+Coq/ICL14_nd_completeness.v	61	eval	76	accepted			accepted	188	188	2.47	2.47	70.11																	
+Coq/ICL14_nd_completeness.v	68	signLit	41	accepted			accepted	131	95	3.2	2.32	78.04																	
+Coq/ICL14_nd_completeness.v	69	signF	34	accepted			accepted	130	86	3.82	2.53	83.24																	
+Coq/ICL14_nd_completeness.v	71	vars	82	accepted			accepted	190	178	2.32	2.17	76.24																	
+Coq/ICL14_nd_completeness.v	75	kalmar	548	relative	lean receiver assumptions propext		accepted	12038	12026	21.97	21.95	671.74																	
+Coq/ICL14_nd_completeness.v	100	setv	46	relative	lean receiver assumptions propext		accepted	123	59	2.67	1.28	105.13																	
+Coq/ICL14_nd_completeness.v	103	signLit_setv_true	98	relative	lean receiver assumptions propext		accepted	375	339	3.83	3.46	119.17																	
+Coq/ICL14_nd_completeness.v	105	signLit_setv_false	101	relative	lean receiver assumptions propext		accepted	418	382	4.14	3.78	110.84																	
+Coq/ICL14_nd_completeness.v	108	map_signLit_setv	404	relative	lean receiver assumptions propext		accepted	5183	5171	12.83	12.8	451.43																	
+Coq/ICL14_nd_completeness.v	120	remove_atoms	825	relative	lean receiver assumptions propext		accepted	6347	6335	7.69	7.68	619.92																	
+Coq/ICL14_nd_completeness.v	136	nd_complete	24	relative	lean receiver assumptions propext		accepted	4785	4693	199.38	195.54	739.43																	
+Coq/ICL15_tableau_decision.v	14	eval	76	accepted			accepted	188	188	2.47	2.47	45.26																	
+Coq/ICL15_tableau_decision.v	21	vars	82	accepted			accepted	190	178	2.32	2.17	36.32																	
+Coq/ICL15_tableau_decision.v	25	eval_ext	368	accepted			accepted	2629	2617	7.14	7.11	166.85																	
+Coq/ICL15_tableau_decision.v	37	setv	46	relative	lean receiver assumptions propext		accepted	123	59	2.67	1.28	39.86																	
+Coq/ICL15_tableau_decision.v	40	allAssign	168	relative	lean receiver assumptions propext		accepted	510	510	3.04	3.04	60.31																	
+Coq/ICL15_tableau_decision.v	47	decide_valid	75	relative	lean receiver assumptions propext		accepted	154	142	2.05	1.89	45.82																	
+Coq/ICL15_tableau_decision.v	52	dec_taut	4	relative	lean receiver assumptions propext		accepted	66	66	16.5	16.5	85.21																	
+Coq/ICL15_tableau_decision.v	53	dec_nontaut	5	relative	lean receiver assumptions propext		accepted	39	39	7.8	7.8	69.15																	
+Coq/ICL15_tableau_decision.v	55	dec_peirce	4	relative	lean receiver assumptions propext		accepted	127	127	31.75	31.75	257.19																	
+Coq/ICL15_tableau_decision.v	58	allAssign_complete	626	relative	lean receiver assumptions propext		accepted	13946	13934	22.28	22.26	1370.02																	
+Coq/ICL15_tableau_decision.v	81	decide_valid_correct	16	relative	lean receiver assumptions propext		accepted	4460	4448	278.75	278.0	291.19																	
+ProgramVerification/CoqPLF/PV01_imp.v	10	state	8	accepted			accepted	19	19	2.38	2.38	11.14																	
+ProgramVerification/CoqPLF/PV01_imp.v	11	empty	17	accepted			accepted	18	18	1.06	1.06	12.57																	
+ProgramVerification/CoqPLF/PV01_imp.v	12	update	37	relative	lean receiver assumptions propext		accepted	116	73	3.14	1.97	18.15																	
+ProgramVerification/CoqPLF/PV01_imp.v	23	aeval	170	accepted			accepted	333	333	1.96	1.96	74.32																	
+ProgramVerification/CoqPLF/PV01_imp.v	40	beval	194	relative	lean receiver assumptions propext		accepted	359	359	1.85	1.85	109.92																	
+ProgramVerification/CoqPLF/PV01_imp.v	76	prog	73	accepted			accepted	139	139	1.9	1.9	136.18																	
+ProgramVerification/CoqPLF/PV01_imp.v	80	prog_eval	3	relative	lean receiver assumptions propext		accepted	666	666	222.0	222.0	185.49																	
+ProgramVerification/CoqPLF/PV01_imp.v	89	if_eval	3	relative	lean receiver assumptions propext		accepted	444	444	148.0	148.0	126.12																	
+ProgramVerification/CoqPLF/PV02_hoare.v	10	state	8	accepted			accepted	19	19	2.38	2.38	12.01																	
+ProgramVerification/CoqPLF/PV02_hoare.v	11	empty	17	accepted			accepted	18	18	1.06	1.06	11.27																	
+ProgramVerification/CoqPLF/PV02_hoare.v	12	update	37	relative	lean receiver assumptions propext		accepted	116	73	3.14	1.97	14.5																	
+ProgramVerification/CoqPLF/PV02_hoare.v	19	aeval	170	accepted			accepted	333	333	1.96	1.96	72.57																	
+ProgramVerification/CoqPLF/PV02_hoare.v	31	beval	194	relative	lean receiver assumptions propext		accepted	359	359	1.85	1.85	112.54																	
+ProgramVerification/CoqPLF/PV02_hoare.v	54	eqb_refl'	83	relative	lean receiver assumptions propext		accepted	225	221	2.71	2.66	61.87																	
+ProgramVerification/CoqPLF/PV02_hoare.v	56	update_eq	36	relative	lean receiver assumptions propext		accepted	234	191	6.5	5.31	71.76																	
+ProgramVerification/CoqPLF/PV02_hoare.v	60	assertion	18	accepted			accepted	33	33	1.83	1.83	64.02																	
+ProgramVerification/CoqPLF/PV02_hoare.v	61	hoare	90	relative	lean receiver assumptions propext		accepted	198	137	2.2	1.52	235.51																	
+ProgramVerification/CoqPLF/PV02_hoare.v	65	hoare_skip	55	relative	lean receiver assumptions propext		accepted	6839	6824	124.35	124.07	791.13																	
+ProgramVerification/CoqPLF/PV02_hoare.v	68	hoare_asgn	66	relative	lean receiver assumptions propext		accepted	8518	8446	129.06	127.97	1024.43																	
+ProgramVerification/CoqPLF/PV02_hoare.v	72	hoare_seq	115	relative	lean receiver assumptions propext		accepted	8460	8281	73.57	72.01	1264.76																	
+ProgramVerification/CoqPLF/PV02_hoare.v	79	hoare_consequence_pre	83	relative	lean receiver assumptions propext		accepted	374	179	4.51	2.16	165.15																	
+ProgramVerification/CoqPLF/PV02_hoare.v	84	hoare_asgn_example	314	relative	lean receiver assumptions propext		accepted	947	947	3.02	3.02	176.56																	
+ProgramVerification/CoqPLF/PV03_types_safety.v	18	value	26	accepted			accepted	60	50	2.31	1.92	113.29																	
+ProgramVerification/CoqPLF/PV03_types_safety.v	44	bool_canonical	97	accepted			accepted	10573	10533	109.0	108.59	840.97																	
+ProgramVerification/CoqPLF/PV03_types_safety.v	47	nat_canonical	91	accepted			accepted	9722	9682	106.84	106.4	578.82																	
+ProgramVerification/CoqPLF/PV03_types_safety.v	51	progress	1029	accepted			accepted	7048	6984	6.85	6.79	665.25																	
+ProgramVerification/CoqPLF/PV03_types_safety.v	81	preservation	546	accepted			accepted	67236	67152	123.14	122.99	11508.97																	
+ProgramVerification/CoqPLF/PV04_stlc.v	25	subst	152	relative	lean receiver assumptions propext		accepted	395	395	2.6	2.6	160.72																	
+ProgramVerification/CoqPLF/PV04_stlc.v	39	context	12	accepted			accepted	31	31	2.58	2.58	49.22																	
+ProgramVerification/CoqPLF/PV04_stlc.v	40	empty	17	accepted			accepted	29	29	1.71	1.71	33.33																	
+ProgramVerification/CoqPLF/PV04_stlc.v	41	update	48	relative	lean receiver assumptions propext		accepted	150	101	3.12	2.1	48.83																	
+ProgramVerification/CoqPLF/PV04_stlc.v	50	canonical_arrow	71	relative	lean receiver assumptions propext		accepted	9174	9032	129.21	127.21	1603.63																	
+ProgramVerification/CoqPLF/PV04_stlc.v	58	progress	385	relative	lean receiver assumptions propext		accepted	7289	7212	18.93	18.73	866.74																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	13	subst	152	relative	lean receiver assumptions propext		accepted	395	395	2.6	2.6	81.04																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	27	context	12	accepted			accepted	31	31	2.58	2.58	38.32																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	28	empty	17	accepted			accepted	29	29	1.71	1.71	38.42																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	29	update	48	relative	lean receiver assumptions propext		accepted	150	101	3.12	2.1	38.89																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	38	update_eq	50	relative	lean receiver assumptions propext		accepted	347	298	6.94	5.96	63.44																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	41	update_neq	55	relative	lean receiver assumptions propext		accepted	979	884	17.8	16.07	90.02																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	52	context_invariance	738	relative	lean receiver assumptions propext		accepted	3610	3474	4.89	4.71	466.74																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	68	free_in_context	326	relative	lean receiver assumptions propext		accepted	27364	27266	83.94	83.64	6432.29																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	83	typable_empty_closed	123	relative	lean receiver assumptions propext		accepted	757	666	6.15	5.41	197.21																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	90	subst_preserves_typing	48	relative	lean receiver assumptions propext		accepted	31771	31557	661.9	657.44	9127.36																	
+ProgramVerification/CoqPLF/PV05_stlc_preservation.v	124	preservation	221	relative	lean receiver assumptions propext		accepted	27015	26888	122.24	121.67	8423.96																	
+HOL/HOL01_logicScript.sml	5	imp_id	11	relative	162 shared proof declarations, 5 external theorem sequents	162 source proof declarations, 5 imported sequents supplied, 0 external theorem sequents	accepted	26000	12465	2363.64	1133.18	258.49	43.82	51.08	21.29	108.23	12037	428	14477	39373	5	0	lesson 16 with constructive justification	6	19	0.55	15.13	1239	
+HOL/HOL01_logicScript.sml	11	and_comm_thm	32	relative	324 shared proof declarations, 9 external theorem sequents	324 source proof declarations, 9 imported sequents supplied, 0 external theorem sequents	accepted	66338	28641	2073.06	895.03	485.71	82.13	85.24	43.44	234.94	27393	1248	32446	107210	9	0	lesson 16 with constructive justification	6	53	0.19	14.69	3263	
+HOL/HOL01_logicScript.sml	17	or_comm_thm	40	relative	2201 shared proof declarations, 21 external theorem sequents	2201 source proof declarations, 20 imported sequents supplied, 1 external theorem sequents; stock OpenTheory supplies 1 further source ports, 15 remaining assumptions	relative	584138	185083	14603.45	4627.07	12886.58	346.26	422.52	378.18	1228.09	183622	1461	220124	505967	21	1	lesson 16 decision	6	229	0.15	18.29	5723	
+HOL/HOL01_logicScript.sml	23	demorgan	5	relative	2389 shared proof declarations, 23 external theorem sequents	2389 source proof declarations, 22 imported sequents supplied, 1 external theorem sequents; stock OpenTheory supplies 1 further source ports, 17 remaining assumptions	relative	632315	201458	126463.0	40291.6	2687.18	292.94	406.82	431.84	1266.9	199820	1638	239530	543143	23	1	lesson 16 decision	6	436	1.2	54.5	8280	
+HOL/HOL01_logicScript.sml	29	arith_decide	10	relative	523 shared proof declarations, 15 external theorem sequents	523 source proof declarations, 7 imported sequents supplied, 8 external theorem sequents; stock OpenTheory supplies 1 further source ports, 12 remaining assumptions	relative	83783	36762	8378.3	3676.2	598.89	90.84	103.33	53.21	277.99	36079	683	44235	140981	15	8	coefficient normalization	9		0.9	22.06	471901	3
+HOL/HOL01_logicScript.sml	35	simp_zero	10	relative	198 shared proof declarations, 7 external theorem sequents	198 source proof declarations, 6 imported sequents supplied, 1 external theorem sequents; stock OpenTheory supplies 1 further source ports, 4 remaining assumptions	relative	32706	15199	3270.6	1519.9	274.69	57.08	54.17	22.87	112.47	15042	157	18043	47548	7	1	induction or rewriting	37		3.7	17.65	469207	1
+HOL/HOL02_inductionScript.sml	5	add_comm_ind	32	relative	366 shared proof declarations, 10 external theorem sequents	366 source proof declarations, 6 imported sequents supplied, 4 external theorem sequents; stock OpenTheory supplies 3 further source ports, 5 remaining assumptions	relative	67356	30238	2104.88	944.94	503.82	91.26	86.07	43.92	194.0	30092	146	35824	89105	10	4	induction or rewriting	109		3.41	69.54	652696	5
+HOL/HOL02_inductionScript.sml	11	length_append	11	relative	435 shared proof declarations, 12 external theorem sequents	435 source proof declarations, 6 imported sequents supplied, 6 external theorem sequents; stock OpenTheory supplies 3 further source ports, 7 remaining assumptions	relative	96121	39355	8738.27	3577.73	706.9	131.1	118.73	67.55	264.85	39209	146	46077	135495	12	6	induction or rewriting	182		16.55	104.36	699557	8
+HOL/HOL02_inductionScript.sml	17	rev_rev	26	relative	536 shared proof declarations, 15 external theorem sequents	536 source proof declarations, 7 imported sequents supplied, 8 external theorem sequents; stock OpenTheory supplies 3 further source ports, 9 remaining assumptions	relative	118662	47923	4563.92	1843.19	776.32	115.36	126.19	83.95	281.93	47359	564	55818	166617	15	8	induction or rewriting	239		9.19	65.66	669682	10
+HOL/HOL03_definitionsScript.sml	5	dbl_def	60	relative	329 shared proof declarations, 7 external theorem sequents	329 source proof declarations, 5 imported sequents supplied, 2 external theorem sequents; stock OpenTheory supplies 1 further source ports, 3 remaining assumptions	relative	70016	28289	1166.93	471.48	1906.95	534.11	519.82	64.43	376.73	28159	130	33330	88579	7	2	structural admission	34		0.57	135.89	520776	3
+HOL/HOL03_definitionsScript.sml	10	dbl_two	4	relative	1014 shared proof declarations, 15 external theorem sequents	1014 source proof declarations, 7 imported sequents supplied, 8 external theorem sequents; stock OpenTheory supplies 1 further source ports, 10 remaining assumptions	relative	177862	77630	44465.5	19407.5	2294.94	528.72	516.38	121.42	646.72	77454	176	94325	248793	15	8	source equations	8		2.0	34.82	3752144	3
+HOL/HOL03_definitionsScript.sml	20	tsize_def	92	relative	2761 shared proof declarations, 21 external theorem sequents	2761 source proof declarations, 14 imported sequents supplied, 7 external theorem sequents; stock OpenTheory supplies 1 further source ports, 13 remaining assumptions	relative	1021036	305476	11098.22	3320.39	4374.81	434.42	657.45	771.89	1701.13	304087	1389	351107	1187093	21	7	structural admission	34		0.37	242.04	4531096	3
+HOL/HOL03_definitionsScript.sml	25	tsize_node	4	relative	2915 shared proof declarations, 23 external theorem sequents	2915 source proof declarations, 15 imported sequents supplied, 8 external theorem sequents; stock OpenTheory supplies 1 further source ports, 15 remaining assumptions	relative	1045401	316488	261350.25	79122.0	4042.2	508.0	634.86	709.21	1680.39	315073	1415	364712	1247946	23	8	source equations	8		2.0	33.67	3755884	7
+HOL/HOL03_definitionsScript.sml	36	ev_ss0	12	relative	3277 shared proof declarations, 28 external theorem sequents	3277 source proof declarations, 26 imported sequents supplied, 2 external theorem sequents; stock OpenTheory supplies 2 further source ports, 19 remaining assumptions	relative	852595	281520	71049.58	23460.0	4860.23	672.57	840.2	521.69	1933.34	279555	1965	335445	787754	28	2	scoped rule application	36		3.0	208.81	4322746	2
+HOL/HOL04_higher_orderScript.sml	5	pred_mono	67	relative	2167 shared proof declarations, 21 external theorem sequents	2167 source proof declarations, 20 imported sequents supplied, 1 external theorem sequents; stock OpenTheory supplies 1 further source ports, 15 remaining assumptions	relative	646835	198177	9654.25	2957.87	2637.67	244.1	343.2	458.84	1225.79	196714	1463	232761	561792	21	1	scoped rule application	27		0.4	40.56	504999	2
+HOL/HOL04_higher_orderScript.sml	11	select_intro	6	relative	2460 shared proof declarations, 26 external theorem sequents	2460 source proof declarations, 23 imported sequents supplied, 3 external theorem sequents; stock OpenTheory supplies 3 further source ports, 16 remaining assumptions	relative	722145	223120	120357.5	37186.67	2781.34	330.66	374.41	486.25	1324.38	221493	1627	262530	642138	26	3	scoped rule application	37		6.17	41.83	500232	2
+HOL/HOL05_classicalScript.sml	5	excluded_middle	5	relative	315 shared proof declarations, 11 external theorem sequents	315 source proof declarations, 9 imported sequents supplied, 2 external theorem sequents; stock OpenTheory supplies 1 further source ports, 5 remaining assumptions	relative	58118	25785	11623.6	5157.0	409.08	80.72	69.55	38.52	200.53	25129	656	29975	71179	11	2	lesson 16 decision	6	80	1.2	12.58	1902	
+HOL/HOL05_classicalScript.sml	11	double_neg	5	relative	754 shared proof declarations, 17 external theorem sequents	754 source proof declarations, 16 imported sequents supplied, 1 external theorem sequents; stock OpenTheory supplies 1 further source ports, 11 remaining assumptions	relative	156634	60771	31326.8	12154.2	828.39	104.6	161.66	96.19	395.67	59336	1435	71216	149898	17	1	lesson 16 decision	6	136	1.2	12.31	2161	
+HOL/HOL05_classicalScript.sml	17	peirce	5	relative	5004 shared proof declarations, 25 external theorem sequents	5004 source proof declarations, 24 imported sequents supplied, 1 external theorem sequents; stock OpenTheory supplies 1 further source ports, 17 remaining assumptions	relative	1433700	418270	286740.0	83654.0	4962.45	451.98	674.43	911.5	2341.98	416056	2214	500850	1253093	25	1	lesson 16 decision	6	246	1.2	16.1	5804	
+HOL/HOL06_lcf_kernelScript.sml	7	refl_ex	4	accepted			accepted	61	35	15.25	8.75	64.81	15.15	16.7	0.48	27.18	35	0	49	326	0	0							
+HOL/HOL06_lcf_kernelScript.sml	9	imp_id_kernel	11	relative	82 shared proof declarations, 3 external theorem sequents	82 source proof declarations, 3 imported sequents supplied, 0 external theorem sequents	accepted	11975	6062	1088.64	551.09	133.73	25.83	32.47	8.53	57.06	5988	74	7179	19603	3	0							
+HOL/HOL06_lcf_kernelScript.sml	11	beta_ex	4	accepted			accepted	119	71	29.75	17.75	66.37	14.27	18.14	0.47	30.05	71	0	85	638	0	0							
+ProgramVerification/HOL4CakeML/smokeScript.sml	5	dbl_def	7	relative	29 shared proof declarations, 2 external theorem sequents	29 source proof declarations, 2 imported sequents supplied, 0 external theorem sequents	accepted	3921	1937	560.14	276.71	93.49	20.02	23.62	3.09	41.4	1890	47	2291	8265	2	0							
+ProgramVerification/HOL4CakeML/smokeScript.sml	9	dbl_two	13	relative	356 shared proof declarations, 8 external theorem sequents	356 source proof declarations, 5 imported sequents supplied, 3 external theorem sequents; stock OpenTheory supplies 0 further source ports, 4 remaining assumptions	relative	56053	25602	4311.77	1969.38	462.37	68.25	74.02	35.85	187.9	25475	127	31048	120602	8	3	coefficient normalization	9		0.69	25.4	520547	4
+ProgramVerification/HOL4CakeML/smokeScript.sml	15	dbl_add	13	relative	625 shared proof declarations, 15 external theorem sequents	625 source proof declarations, 7 imported sequents supplied, 8 external theorem sequents; stock OpenTheory supplies 3 further source ports, 10 remaining assumptions	relative	113946	48692	8765.08	3745.54	665.12	100.24	118.92	69.55	297.52	48174	518	58029	193268	15	8	coefficient normalization	9		0.69	25.75	531951	7
+Megalodon/01_basics.mg	1	True	25	accepted			accepted	31	31	1.24	1.24	113.89																	
+Megalodon/01_basics.mg	2	False	18	accepted			accepted	23	23	1.28	1.28	12.28																	
+Megalodon/01_basics.mg	3	not	28	accepted			accepted	37	37	1.32	1.32	14.39																	
+Megalodon/01_basics.mg	7	and	59	accepted			accepted	81	81	1.37	1.37	12.96																	
+Megalodon/01_basics.mg	10	or	66	accepted			accepted	89	89	1.35	1.35	12.06																	
+Megalodon/01_basics.mg	13	TrueI	15	accepted			accepted	34	34	2.27	2.27	11.88																	
+Megalodon/01_basics.mg	17	andI	24	accepted			accepted	124	100	5.17	4.17	15.79																	
+Megalodon/01_basics.mg	21	andEL	19	accepted			accepted	111	87	5.84	4.58	14.48																	
+Megalodon/01_basics.mg	25	andER	19	accepted			accepted	111	87	5.84	4.58	14.31																	
+Megalodon/01_basics.mg	29	orIL	19	accepted			accepted	119	95	6.26	5.0	12.58																	
+Megalodon/01_basics.mg	33	orIR	19	accepted			accepted	119	95	6.26	5.0	13.92																	
+Megalodon/01_basics.mg	37	FalseE	13	accepted			accepted	27	27	2.08	2.08	10.62																	
+Megalodon/02_tactics.mg	1	True	25	accepted			accepted	31	31	1.24	1.24	11.12																	
+Megalodon/02_tactics.mg	2	False	18	accepted			accepted	23	23	1.28	1.28	10.72																	
+Megalodon/02_tactics.mg	3	not	28	accepted			accepted	37	37	1.32	1.32	10.38																	
+Megalodon/02_tactics.mg	5	and	59	accepted			accepted	81	81	1.37	1.37	10.32																	
+Megalodon/02_tactics.mg	7	or	66	accepted			accepted	89	89	1.35	1.35	9.5																	
+Megalodon/02_tactics.mg	9	iff	48	accepted			accepted	72	72	1.5	1.5	9.26																	
+Megalodon/02_tactics.mg	14	eq	70	accepted			accepted	114	107	1.63	1.53	13.32																	
+Megalodon/02_tactics.mg	18	test_let	24	accepted			accepted	124	100	5.17	4.17	14.83																	
+Megalodon/02_tactics.mg	25	test_assume	13	accepted			accepted	34	27	2.62	2.08	12.41																	
+Megalodon/02_tactics.mg	31	andI	24	accepted			accepted	124	100	5.17	4.17	14.24																	
+Megalodon/02_tactics.mg	35	test_apply	33	accepted			accepted	96	72	2.91	2.18	12.5																	
+Megalodon/02_tactics.mg	43	test_prove	13	accepted			accepted	34	27	2.62	2.08	11.42																	
+Megalodon/02_tactics.mg	50	test_claim	22	accepted			accepted	85	78	3.86	3.55	12.77																	
+Megalodon/02_tactics.mg	60	test_rewrite	51	accepted			accepted	137	113	2.69	2.22	14.76																	
+Megalodon/02_tactics.mg	70	ex	73	accepted			accepted	105	98	1.44	1.34	14.24																	
+Megalodon/02_tactics.mg	74	test_witness	28	accepted			accepted	145	128	5.18	4.57	14.45																	
+Megalodon/02_tactics.mg	81	test_reflexivity	15	accepted			accepted	81	74	5.4	4.93	12.65																	
+Megalodon/02_tactics.mg	86	test_symmetry	59	accepted			accepted	164	140	2.78	2.37	20.28																	
+Megalodon/03_sets.mg	1	True	25	accepted			accepted	31	31	1.24	1.24	11.31																	
+Megalodon/03_sets.mg	2	False	18	accepted			accepted	23	23	1.28	1.28	12.25																	
+Megalodon/03_sets.mg	3	not	28	accepted			accepted	37	37	1.32	1.32	10.73																	
+Megalodon/03_sets.mg	5	and	59	accepted			accepted	81	81	1.37	1.37	11.98																	
+Megalodon/03_sets.mg	7	or	66	accepted			accepted	89	89	1.35	1.35	12.43																	
+Megalodon/03_sets.mg	9	iff	48	accepted			accepted	72	72	1.5	1.5	10.67																	
+Megalodon/03_sets.mg	14	eq	70	accepted			accepted	114	107	1.63	1.53	12.56																	
+Megalodon/03_sets.mg	15	neq	33	accepted			accepted	89	82	2.7	2.48	9.73																	
+Megalodon/03_sets.mg	23	ex	73	accepted			accepted	105	98	1.44	1.34	12.29																	
+Megalodon/03_sets.mg	32	Subq	61	accepted			accepted	119	119	1.95	1.95	21.15																	
+Megalodon/03_sets.mg	49	iffI	24	accepted			accepted	156	132	6.5	5.5	807.48																	
+Megalodon/03_sets.mg	57	iffEL	19	accepted			accepted	151	127	7.95	6.68	24.72																	
+Megalodon/03_sets.mg	66	EmptyE	40	relative	1 source axiom(s)	1 source axiom(s) EmptyAx@920f955f033a1286fcaba96c8eb55d2079812a3041ff6b812df4cc2636156b59; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	182	169	4.55	4.22	19.89																	
+Megalodon/03_sets.mg	74	Subq_ref	15	accepted			accepted	81	68	5.4	4.53	16.25																	
+Megalodon/03_sets.mg	80	Subq_tra	41	accepted			accepted	217	158	5.29	3.85	23.59																	
+Megalodon/03_sets.mg	90	PowerI	24	relative	1 source axiom(s)	1 source axiom(s) PowerEq@b492ab96942311595fd53c93243cb7ab5314986bb8460d580d9382dfab90f7d1; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	295	259	12.29	10.79	54.85																	
+Megalodon/03_sets.mg	98	PowerE	24	relative	1 source axiom(s)	1 source axiom(s) PowerEq@b492ab96942311595fd53c93243cb7ab5314986bb8460d580d9382dfab90f7d1; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	295	259	12.29	10.79	30.83																	
+Megalodon/03_sets.mg	106	Empty_Subq	40	relative	1 source axiom(s)	1 source axiom(s) EmptyAx@920f955f033a1286fcaba96c8eb55d2079812a3041ff6b812df4cc2636156b59; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	149	136	3.73	3.4	33.61																	
+Megalodon/04_extensionality_choice.mg	1	True	25	accepted			accepted	31	31	1.24	1.24	12.35																	
+Megalodon/04_extensionality_choice.mg	2	False	18	accepted			accepted	23	23	1.28	1.28	8.3																	
+Megalodon/04_extensionality_choice.mg	3	not	28	accepted			accepted	37	37	1.32	1.32	8.17																	
+Megalodon/04_extensionality_choice.mg	5	and	59	accepted			accepted	81	81	1.37	1.37	8.83																	
+Megalodon/04_extensionality_choice.mg	10	eq	70	accepted			accepted	114	107	1.63	1.53	9.79																	
+Megalodon/04_extensionality_choice.mg	16	ex	73	accepted			accepted	105	98	1.44	1.34	9.73																	
+Megalodon/04_extensionality_choice.mg	21	Subq	61	accepted			accepted	119	119	1.95	1.95	9.77																	
+Megalodon/04_extensionality_choice.mg	26	Subq_refl	15	accepted			accepted	81	68	5.4	4.53	13.63																	
+Megalodon/04_extensionality_choice.mg	32	set_ext_self	56	relative	1 source axiom(s)	1 source axiom(s) set_ext@5189b0389a1efe35ba744aa1436bb23541e75e8a85658313375e1e0b3321128f; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	83	70	1.48	1.25	13.51																	
+Megalodon/04_extensionality_choice.mg	39	no_self_mem	76	relative	1 source axiom(s)	1 source axiom(s) In_ind@73fa935250c44cafb3971bffe3b0cdef8869cd5693da6149f81741261543e04d; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	422	422	5.55	5.55	18.76																	
+Megalodon/05_tg_universe.mg	1	True	25	accepted			accepted	31	31	1.24	1.24	10.26																	
+Megalodon/05_tg_universe.mg	2	False	18	accepted			accepted	23	23	1.28	1.28	12.15																	
+Megalodon/05_tg_universe.mg	3	not	28	accepted			accepted	37	37	1.32	1.32	10.03																	
+Megalodon/05_tg_universe.mg	5	and	59	accepted			accepted	81	81	1.37	1.37	12.89																	
+Megalodon/05_tg_universe.mg	10	eq	70	accepted			accepted	114	107	1.63	1.53	10.44																	
+Megalodon/05_tg_universe.mg	15	Subq	61	accepted			accepted	119	119	1.95	1.95	9.48																	
+Megalodon/05_tg_universe.mg	24	univ_power_self	42	relative	2 source axiom(s)	2 source axiom(s) UnivOf_In@64ad93d240a001e91d619642c36f7ea8387780b9860b748f282d12bc22d4a677, UnivOf_Power@3d9eebed4cee23929eb52963973e3f6ce4ec5fc5678095eabdaa9fc7ebf44607; Lean material model supplies all source grants; receiver axioms Classical.choice, Quot.sound, propext; hypothesis CofinalInaccessibles.{0} (least closed universe containing each set)	relative	61	48	1.45	1.14	16.87																	
+Megalodon/05_tg_universe.mg	29	univ_power_power	56	relative	2 source axiom(s)	2 source axiom(s) UnivOf_In@64ad93d240a001e91d619642c36f7ea8387780b9860b748f282d12bc22d4a677, UnivOf_Power@3d9eebed4cee23929eb52963973e3f6ce4ec5fc5678095eabdaa9fc7ebf44607; Lean material model supplies all source grants; receiver axioms Classical.choice, Quot.sound, propext; hypothesis CofinalInaccessibles.{0} (least closed universe containing each set)	relative	97	84	1.73	1.5	15.02																	
+Megalodon/05_tg_universe.mg	34	univ_union_power	56	relative	3 source axiom(s)	3 source axiom(s) UnivOf_In@64ad93d240a001e91d619642c36f7ea8387780b9860b748f282d12bc22d4a677, UnivOf_Power@3d9eebed4cee23929eb52963973e3f6ce4ec5fc5678095eabdaa9fc7ebf44607, UnivOf_Union@0cbc4faec58a2e4ea217248615a17915ed5e7ee2429f8ca2d8d6e918b026354a; Lean material model supplies all source grants; receiver axioms Classical.choice, Quot.sound, propext; hypothesis CofinalInaccessibles.{0} (least closed universe containing each set)	relative	97	84	1.73	1.5	14.25																	
+Megalodon/06_pairing_singletons.mg	1	pair_l_in_binunion	56	relative	2 source axiom(s)	2 source axiom(s) SingI@77b0506ab5458ffa86830e02cd5fb26c1a1bd554e0216a7393a1bc0caac25b87, binunionI1@9e9f1f4dffcf252f2a92d22b0643d42fab016ee86072c0d9d927a0865dcb1c66; Lean material model supplies all source grants; receiver axioms Quot.sound, propext; safe Cubical Agda V supplies every used set law	accepted	115	79	2.05	1.41	14.48																	
+Megalodon/06_pairing_singletons.mg	6	pair_r_in_binunion	56	relative	2 source axiom(s)	2 source axiom(s) SingI@77b0506ab5458ffa86830e02cd5fb26c1a1bd554e0216a7393a1bc0caac25b87, binunionI2@c5d368c671e9b46c609a1d230dfb54bcf83cb15c2467e38febbebbaae3b135e5; Lean material model supplies all source grants; receiver axioms Quot.sound, propext; safe Cubical Agda V supplies every used set law	accepted	115	79	2.05	1.41	11.97																	
+Megalodon/06_pairing_singletons.mg	11	binunion_self	53	relative	1 source axiom(s)	1 source axiom(s) binunionE@f270d6aed9b2d86fc0b81ffd22ec16d7b33f0b58017f24581b824b49fb600f05; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	226	190	4.26	3.58	26.08																	
+Megalodon/06_pairing_singletons.mg	19	choice_witness	48	relative	1 source axiom(s)	1 source axiom(s) Eps_i_ax@4d0b1b3ca489073915e8701e021a09da22887f41f83e407df8eafe040825db18; Lean material model supplies all source grants; receiver axioms Classical.choice, Quot.sound, propext	relative	200	177	4.17	3.69	44.2																	
+Megalodon/06_pairing_singletons.mg	28	succ_two_nat	26	relative	2 source axiom(s)	0 source axiom(s); Rocq supplies succ_natural, two_natural; Lean material model supplies all source grants; receiver axioms Quot.sound	accepted	67	67	2.58	2.58	603.98																	
+Megalodon/06_pairing_singletons.mg	32	two_in_omega	26	relative	2 source axiom(s)	1 source axiom(s) nat_p_omega@cd49a636af3e3734e4fffd883d424478c3079474a4c7d6e668a59efdabd07c2a; Rocq supplies two_natural; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	67	67	2.58	2.58	49.89																	
+Megalodon/07_separation_replacement.mg	1	repl_image	42	relative	2 source axiom(s)	2 source axiom(s) ReplI@d67f8a1e5dfde03f5d497b5e5c42a362efc4859132efe03023669e5f26db7d7f, SingI@77b0506ab5458ffa86830e02cd5fb26c1a1bd554e0216a7393a1bc0caac25b87; Lean material model supplies all source grants; receiver axioms Classical.choice, Quot.sound, propext; safe Cubical Agda V supplies every used set law	accepted	118	66	2.81	1.57	24.36																	
+Megalodon/07_separation_replacement.mg	6	repl_elem	32	relative	1 source axiom(s)	1 source axiom(s) ReplI@d67f8a1e5dfde03f5d497b5e5c42a362efc4859132efe03023669e5f26db7d7f; Lean material model supplies all source grants; receiver axioms Classical.choice, Quot.sound, propext; safe Cubical Agda V supplies every used set law	accepted	148	73	4.62	2.28	22.98																	
+Megalodon/07_separation_replacement.mg	12	sep_is_subq	19	relative	1 source axiom(s)	1 source axiom(s) Sep_Subq@3e3d061a374f54be00a90eb1892950131512574e0daff80fd04ae7493a2cedae; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	76	30	4.0	1.58	54.36																	
+Megalodon/07_separation_replacement.mg	17	ordsucc_self	18	relative	1 source axiom(s)	1 source axiom(s) ordsuccI2@0bce99a2a196c1d6c6e5f195bcbe470674eab0f020f5c6768ba374f8363f164a; Lean material model supplies all source grants; receiver axioms Quot.sound, propext; safe Cubical Agda V supplies every used set law	accepted	38	25	2.11	1.39	27.48																	
+Megalodon/07_separation_replacement.mg	22	succ_succ_nat	65	relative	1 source axiom(s)	0 source axiom(s); Rocq supplies succ_natural; Lean material model supplies all source grants; receiver axioms Quot.sound	accepted	106	93	1.63	1.43	44.4																	
+Megalodon/07_separation_replacement.mg	28	zero_in_succ	39	relative	1 source axiom(s)	1 source axiom(s) nat_0_in_ordsucc@cb67919398db6f11c2a4b410dd7fa5874724b7d2e2e1405849af78dca03a95bc; Lean material model supplies all source grants; receiver axioms Quot.sound, propext	relative	74	61	1.9	1.56	13.18																	
+Megalodon/07_separation_replacement.mg	34	succ_nat_by_induction	128	relative	3 source axiom(s)	0 source axiom(s); Rocq supplies nat_induction, succ_natural, zero_natural; Lean material model supplies all source grants; receiver axioms Quot.sound	accepted	446	446	3.48	3.48	19.52																	
+MM0/EqualitySharing.mmu	3	point		declaration			declaration					0.02																	
+MM0/EqualitySharing.mmu	4	eq		declaration			declaration					0.0																	
+MM0/EqualitySharing.mmu	5	eq_refl		declaration			declaration					0.01																	
+MM0/EqualitySharing.mmu	6	eq_trans		declaration			declaration					0.07																	
+MM0/EqualitySharing.mmu	7	twice	17	accepted			accepted	87	87	5.12	5.12	34.51																	
+MM0/EqualitySharing.mmu	9	compose	13	accepted			accepted	43	43	3.31	3.31	17.13																	
+PLFA/plfa.part1.Induction	98	(anonymous)	4	accepted			accepted	1441	1441	360.25	360.25	41.36																	
+PLFA/plfa.part1.Induction	230	+-assoc	10	accepted			accepted	1125	1125	112.5	112.5	48.43																	
+PLFA/plfa.part1.Induction	327	+-assoc-0	4	accepted			accepted	332	332	83.0	83.0	16.02																	
+PLFA/plfa.part1.Induction	337	+-assoc-1	4	accepted			accepted	683	683	170.75	170.75	26.65																	
+PLFA/plfa.part1.Induction	351	+-assoc-2	4	accepted			accepted	781	781	195.25	195.25	30.28																	
+PLFA/plfa.part1.Induction	426	+-identityʳ	10	accepted			accepted	478	478	47.8	47.8	29.3																	
+PLFA/plfa.part1.Induction	495	+-suc	10	accepted			accepted	913	913	91.3	91.3	50.24																	
+PLFA/plfa.part1.Induction	559	+-comm	28	accepted			accepted	759	759	27.11	27.11	41.02																	
+PLFA/plfa.part1.Induction	634	+-rearrange	15	accepted			accepted	660	660	44.0	44.0	49.61																	
+PLFA/plfa.part1.Induction	745	+-assoc′	10	accepted			accepted	448	448	44.8	44.8	44.94																	
+PLFA/plfa.part1.Induction	786	+-identity′	10	accepted			accepted	235	235	23.5	23.5	26.53																	
+PLFA/plfa.part1.Induction	790	+-suc′	10	accepted			accepted	390	390	39.0	39.0	35.73																	
+PLFA/plfa.part1.Induction	794	+-comm′	29	accepted			accepted	617	617	21.28	21.28	54.26																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	5	El		declaration			declaration					0.02																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	16	hol_self_imp	14	accepted			accepted	31	31	2.21	2.21	17.15																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	17	hol_k	16	accepted			accepted	69	69	4.31	4.31	35.37																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	28	two	9	accepted			accepted	18	18	2.0	2.0	12.12																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	29	rfl_z	4	accepted			accepted	11	11	2.75	2.75	12.18																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	30	id_o	13	accepted			accepted	17	17	1.31	1.31	12.46																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	32	NatRec		declaration			declaration					0.04																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	36	plus	64	accepted			accepted	91	91	1.42	1.42	19.34																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	39	plus_z_z	4	accepted			accepted	11	11	2.75	2.75	15.23																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	40	natrec_z	4	accepted			accepted	11	11	2.75	2.75	17.54																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	46	J		declaration			declaration					0.03																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	50	j_refl_z	74	accepted			accepted	95	95	1.28	1.28	24.47																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	60	hotg_mem	5	relative	axMem	axMem	relative	6	6	1.2	1.2	16.83																	
+DeduktiLambdapi/10_kernel_curriculum_lf_positive.dk	61	hotg_sym_from_axioms	36	relative	axMem,axSym	axMem,axSym	relative	46	46	1.28	1.28	15.87																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	13	hol_self_imp	14	accepted			accepted	31	31	2.21	2.21	12.62																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	14	hol_k	16	accepted			accepted	69	69	4.31	4.31	14.2																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	23	two	9	accepted			accepted	18	18	2.0	2.0	11.81																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	24	rfl_z	4	accepted			accepted	11	11	2.75	2.75	11.72																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	25	id_o	13	accepted			accepted	17	17	1.31	1.31	12.47																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	27	NatRec		declaration			declaration					0.02																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	31	plus	62	accepted			accepted	91	91	1.47	1.47	18.24																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	34	plus_z_z	4	accepted			accepted	11	11	2.75	2.75	14.21																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	35	natrec_z	4	accepted			accepted	11	11	2.75	2.75	16.29																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	39	J		declaration			declaration					0.02																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	43	j_refl_z	64	accepted			accepted	95	95	1.48	1.48	17.29																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	53	hotg_mem	5	relative	axMem	axMem	relative	6	6	1.2	1.2	12.94																	
+DeduktiLambdapi/10_kernel_curriculum_positive.dk	54	hotg_sym_from_axioms	36	relative	axMem,axSym	axMem,axSym	relative	46	46	1.28	1.28	16.87																	
+Micromath/MmEquality.dk	6	prf		declaration			declaration					0.01																	
+Micromath/MmEquality.dk	8	Op	10	accepted			accepted	18	18	1.8	1.8	12.12																	
+Micromath/MmEquality.dk	9	first	15	accepted			accepted	25	25	1.67	1.67	12.87																	
+Micromath/MmEquality.dk	10	second	15	accepted			accepted	25	25	1.67	1.67	15.13																	
+Micromath/MmEquality.dk	11	compose	39	accepted			accepted	101	101	2.59	2.59	20.61																	
+Micromath/MmEquality.dk	12	holds	79	accepted			accepted	148	148	1.87	1.87	23.57																	
+Micromath/MmEquality.dk	14	identical	17	accepted			accepted	39	35	2.29	2.06	131.31																	
+Micromath/MmEquality.dk	15	reverse	54	accepted			accepted	85	85	1.57	1.57	25.63																	
+Micromath/MmEquality.dk	17	proj1	37	accepted			accepted	87	87	2.35	2.35	22.0																	
+Micromath/MmEquality.dk	18	proj2	37	accepted			accepted	87	87	2.35	2.35	21.93																	
+Micromath/MmEquality.dk	19	refl	35	accepted			accepted	70	56	2.0	1.6	24.25																	
+Micromath/MmEquality.dk	20	definition	51	accepted			accepted	116	116	2.27	2.27	29.56																	
+Micromath/MmEquality.dk	23	sub1	168	accepted			accepted	523	523	3.11	3.11	134.2																	
+Micromath/MmEquality.dk	32	sub2	161	accepted			accepted	516	516	3.2	3.2	149.51																	
+CrossSmoke/smoke.lean	2	imp_id	15	accepted			accepted	34	12	2.27	0.8	311.28																	
+CrossSmoke/smoke.lean	3	and_elim_l	11	accepted			accepted	74	25	6.73	2.27	328.7																	
+CrossSmoke/smoke.lean	4	ex_falso	5	accepted			accepted	50	24	10.0	4.8	288.26																	
+CrossSmoke/smoke.lean	5	eq_refl_ex	4	accepted			accepted	44	22	11.0	5.5	249.22																	
+CrossSmoke/smoke.lean	6	cong	8	accepted			accepted	324	210	40.5	26.25	317.45																	
+CrossSmoke/smoke.lean	7	pair_proj	29	accepted			accepted	108	54	3.72	1.86	304.29																	
+CrossSmoke/smoke.mg	1	False	18	accepted			accepted	23	23	1.28	1.28	8.69																	
+CrossSmoke/smoke.mg	2	and	59	accepted			accepted	81	81	1.37	1.37	8.99																	
+CrossSmoke/smoke.mg	6	eq	70	accepted			accepted	114	107	1.63	1.53	10.18																	
+CrossSmoke/smoke.mg	10	imp_id	13	accepted			accepted	34	27	2.62	2.08	8.41																	
+CrossSmoke/smoke.mg	13	and_elim_l	19	accepted			accepted	111	87	5.84	4.58	11.27																	
+CrossSmoke/smoke.mg	16	ex_falso	22	accepted			accepted	49	42	2.23	1.91	9.46																	
+CrossSmoke/smoke.mg	19	eq_refl_set	15	accepted			accepted	99	86	6.6	5.73	11.17																	
+CrossSmoke/smoke.v	2	imp_id	15	accepted			accepted	34	12	2.27	0.8	22.33																	
+CrossSmoke/smoke.v	4	and_elim_l	11	accepted			accepted	155	106	14.09	9.64	37.82																	
+CrossSmoke/smoke.v	6	ex_falso	5	accepted			accepted	71	45	14.2	9.0	19.52																	
+CrossSmoke/smoke.v	8	eq_refl_ex	4	accepted			accepted	44	22	11.0	5.5	20.61																	
+CrossSmoke/smoke.v	10	cong	8	accepted			accepted	207	93	25.88	11.62	25.79																	
+CrossSmoke/smoke.v	12	pair_proj	29	accepted			accepted	76	22	2.62	0.76	25.17																	

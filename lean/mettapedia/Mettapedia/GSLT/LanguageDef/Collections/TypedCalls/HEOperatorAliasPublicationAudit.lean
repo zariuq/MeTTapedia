@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOperatorAliasPublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOperatorAliasPublication
 
 /-! # Source operator alias-frame audit -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

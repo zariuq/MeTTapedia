@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! # Partial intrinsic dispatch
 
@@ -7,6 +9,8 @@ An unavailable intrinsic is distinct from a handled call with no answers.
 This small dispatch model specifies that distinction; it does not verify a C
 implementation or assume correctness of the intrinsic or host interpreter.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Machines.IntrinsicDispatch
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.GSLT.Core.SpeculativePromotion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.GSLT.Core.SpeculativePromotion
 
 /-!
 # Controls for the step's predicate queries
@@ -15,6 +17,8 @@ may take the take-only fast path:
 * the fast path's precondition, stability under growth, holds for a positive `exists` guard and fails
   for the `none` guard (`none_guard_not_growthStable`), so a `none` guard is re-checked at the commit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

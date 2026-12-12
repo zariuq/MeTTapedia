@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AddressableEvidenceMemory
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AddressableEvidenceMemory
 
 /-!
 # The addressability funnel
@@ -7,6 +9,8 @@ Stored competence and selected search results are the endpoints of a sequence
 of distinct interventions.  This module keeps the five target projections
 separate and proves the exact cardinal accounting between them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

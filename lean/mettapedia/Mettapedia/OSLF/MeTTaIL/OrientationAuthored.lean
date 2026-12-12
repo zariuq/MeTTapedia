@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.OrientationComm
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrientationComm
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # The authored communication
@@ -17,6 +19,8 @@ a type that is not an arrow, an explicit substitution, a variable that is neithe
 occurrence of the body sort), so that instantiating a variable bound at or outside the depth changes
 nothing there. Settling fixes a settled term (`settle_of_settled`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

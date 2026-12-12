@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveProjection
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveProjection
 
 /-!
 # Contextual subject reduction for formation-sensitive typing
@@ -12,6 +14,8 @@ It reuses checked context conversion and restores formed result types.
 Only primitive rule obligations are parameters. No contextual preservation
 theorem, normalization claim, or new typing rule is assumed.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

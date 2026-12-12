@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationComparison
-import Mettapedia.GSLT.Control.LocalStrategyRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationComparison
+public import Mettapedia.GSLT.Control.LocalStrategyRuns
 
 /-!
 # The evaluation of a derived comparison is the strategy's
@@ -15,6 +17,9 @@ strategy, and the refocusing machine derived from it has exactly its runs (`Loca
 
 Both ask that the comparison finds a visited field where the strategy does (`Follows`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

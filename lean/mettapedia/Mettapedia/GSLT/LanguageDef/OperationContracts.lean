@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.LayoutDeclarations
-import Mettapedia.Machines.TraceObservationBoundary
-import Mettapedia.GSLT.Contracts.AuthorityControls
-import Mettapedia.GSLT.Core.ResourceAwareControl
-import Mettapedia.GSLT.LanguageDef.ExportCounterTables
+module
+
+public import Mettapedia.GSLT.LanguageDef.LayoutDeclarations
+public import Mettapedia.Machines.TraceObservationBoundary
+public import Mettapedia.GSLT.Contracts.AuthorityControls
+public import Mettapedia.GSLT.Core.ResourceAwareControl
+public import Mettapedia.GSLT.LanguageDef.ExportCounterTables
 
 /-!
 # Operation contracts
@@ -42,6 +44,8 @@ separate obligations.
 **Declared tables.** `tableOk` is the decidable check of a declared table;
 `admitted_laws` states what it guarantees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

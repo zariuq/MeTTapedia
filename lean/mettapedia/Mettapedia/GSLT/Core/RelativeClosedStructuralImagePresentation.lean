@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalPresentation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxDefinitionExtension
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxDefinitionExtension
 
 /-!
 # Authored structural constructor images in the generated modal theory
@@ -10,6 +12,9 @@ along that arrow, using the proposition object already present in the
 predicate and positioned-modal syntax. New origins remain independently
 indexed even when their defining arrows agree in the theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

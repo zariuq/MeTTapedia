@@ -1,8 +1,10 @@
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMomentProblem
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMomentProblem
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Observed-Only Inference for Finite Hidden Markov Models
@@ -22,6 +24,9 @@ Negative example:
 * this does not yet claim full smoothing or hidden-state posterior recovery as
   an additive WM carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -809,13 +814,13 @@ theorem smoothingPosteriorMass_sum_eq_one
 
 /-! ## Observed-only boundary: hidden-label nonidentifiability -/
 
-private def diracPM {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
+def diracPM {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     (a : α) : MeasureTheory.ProbabilityMeasure α :=
   ⟨MeasureTheory.Measure.dirac a, MeasureTheory.Measure.dirac.isProbabilityMeasure⟩
 
 /-- Hidden state `0` is the live state, and emits observation `0`
 deterministically. -/
-private def hiddenLabelSwapHMM₀ : FiniteHMMParam 2 2 where
+def hiddenLabelSwapHMM₀ : FiniteHMMParam 2 2 where
   latentParam :=
     { init := diracPM 0
       trans := fun i => diracPM i }
@@ -825,7 +830,7 @@ private def hiddenLabelSwapHMM₀ : FiniteHMMParam 2 2 where
 
 /-- Same observed process as `hiddenLabelSwapHMM₀`, but with the hidden labels
 swapped. -/
-private def hiddenLabelSwapHMM₁ : FiniteHMMParam 2 2 where
+def hiddenLabelSwapHMM₁ : FiniteHMMParam 2 2 where
   latentParam :=
     { init := diracPM 1
       trans := fun i => diracPM i }

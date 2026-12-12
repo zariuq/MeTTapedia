@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProgramOrigins
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProgramOrigins
 
 /-! Source positions for the snapshot compiler. Its rule table contains only
 compiled source clauses, so declaration indices have no lookup-helper offset. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

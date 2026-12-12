@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Semantic separation and constructor faithfulness for conversion
@@ -16,6 +18,8 @@ The second requirement is easy to hide when an argument is described only as
 property bag.  It is independent of any particular syntax, reduction system,
 normalizer, domain construction, or type theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

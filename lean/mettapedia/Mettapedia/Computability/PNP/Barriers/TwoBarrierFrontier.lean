@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.OneBarrierFrontier
+module
+
+public import Mettapedia.Computability.PNP.Barriers.OneBarrierFrontier
 
 /-!
 # PNP two-barrier frontier
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.Barriers.OneBarrierFrontier
 This module records the checked negative boundary for replacement routes that
 represent exactly two of the three classical PNP barrier layers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
-import Mettapedia.Languages.Erlang.Assembly
-import Mettapedia.Languages.Erlang.Scope
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
+public import Mettapedia.Languages.Erlang.Assembly
+public import Mettapedia.Languages.Erlang.Scope
 
 /-! Textual Core Erlang entry compilation. The selected grammar packet is
 read back before names are resolved into the independent code arena. An
@@ -9,6 +11,9 @@ explicit exported entry determines a transitive set of function definitions;
 unsupported reachable operations are refused. Entry specialization and
 source-to-code correspondence remain separate proof obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -21,24 +26,24 @@ open SourcePacketView (requireSome)
 abbrev Lower := Except String
 abbrev Datum := Mettapedia.Languages.Erlang.Value
 
-private def description : Lower Portable.SyntaxDescription :=
+def description : Lower Portable.SyntaxDescription :=
   requireSome "Core Erlang syntax description is unavailable" GoldCoreSyntax.Erlang.description?
 
-private def text (sort : String) (source : Packet) : Lower String :=
+def text (sort : String) (source : Packet) : Lower String :=
   SourcePacketView.text description sort source
 
-private def keepField : Mettapedia.OSLF.MeTTaIL.Syntax.TermParam → Bool
+def keepField : Mettapedia.OSLF.MeTTaIL.Syntax.TermParam → Bool
     | .simple _ (.base "SrcTrivia") | .simple _ (.base "SrcSpacing")
     | .simple _ (.base "ErAnnotation") => false
     | _ => true
 
-private def view (source : Packet) : Lower (String × List Packet) :=
+def view (source : Packet) : Lower (String × List Packet) :=
   SourcePacketView.view description keepField source
 
-private def series (family : String) : Nat → Packet → Lower (List Packet) :=
+def series (family : String) : Nat → Packet → Lower (List Packet) :=
   SourcePacketView.series view family
 
-private def escapedChars : List Char → Lower (List Char)
+def escapedChars : List Char → Lower (List Char)
   | [] => pure []
   | '\\' :: next :: rest => do
       let character ← match next with
@@ -51,7 +56,7 @@ private def escapedChars : List Char → Lower (List Char)
   | ['\\'] => .error "unfinished escape"
   | first :: rest => (first :: ·) <$> escapedChars rest
 
-private def quoted (sort : String) (source : Packet) : Lower String := do
+def quoted (sort : String) (source : Packet) : Lower String := do
   let spelling ← text sort source
   pure (String.ofList (← escapedChars (spelling.toList.drop 1 |>.dropLast)))
 
@@ -61,7 +66,7 @@ inductive Name where
   | receiveLoop | receiveFlag | receiveMessage
   deriving Repr, DecidableEq, BEq
 
-private def functionName : Nat → Packet → Lower Name
+def functionName : Nat → Packet → Lower Name
   | 0, _ => .error "function name exceeds its packet size"
   | fuel + 1, source => do
       match ← view source with
@@ -71,7 +76,7 @@ private def functionName : Nat → Packet → Lower Name
       | (_, [child]) => functionName fuel child
       | _ => .error "malformed function name"
 
-private def variableName : Nat → Packet → Lower String
+def variableName : Nat → Packet → Lower String
   | 0, _ => .error "variable exceeds its packet size"
   | fuel + 1, source => do
       match ← view source with
@@ -81,15 +86,15 @@ private def variableName : Nat → Packet → Lower String
 
 abbrev Context := List Name
 
-private def extendNames (context : Context) (names : List Name) : Context := names.reverse ++ context
+def extendNames (context : Context) (names : List Name) : Context := names.reverse ++ context
 
-private def distinct {α : Type} [BEq α] (names : List α) : Bool := names.eraseDups.length == names.length
+def distinct {α : Type} [BEq α] (names : List α) : Bool := names.eraseDups.length == names.length
 
-private def lookup (context : Context) (name : Name) : Lower Assembly.Expression := do
+def lookup (context : Context) (name : Name) : Lower Assembly.Expression := do
   let index ← requireSome s!"unbound name {reprStr name}" (context.idxOf? name)
   pure (Assembly.variableRef index)
 
-private def unwrap : Nat → Packet → Lower Packet
+def unwrap : Nat → Packet → Lower Packet
   | 0, _ => .error "source wrappers exceed their packet size"
   | fuel + 1, source => do
       let (label, fields) ← view source
@@ -105,7 +110,7 @@ private def unwrap : Nat → Packet → Lower Packet
       | "core-erlang-src:module-annotated", [child] => unwrap fuel child
       | _, _ => pure source
 
-private def atomic : Packet → Lower Literal := fun source => do
+def atomic : Packet → Lower Literal := fun source => do
   match ← view source with
   | ("core-erlang-src:integer", [number]) =>
       pure (.integer (← requireSome "invalid integer" (← text "SrcInteger" number).toInt?))
@@ -113,11 +118,11 @@ private def atomic : Packet → Lower Literal := fun source => do
   | ("core-erlang-src:literal-empty-list", []) => pure .nil
   | _ => .error "expected atomic Core literal"
 
-private def atomName (fuel : Nat) (source : Packet) : Lower String := do
+def atomName (fuel : Nat) (source : Packet) : Lower String := do
   let .atom name ← atomic (← unwrap fuel source) | .error "expected a literal atom"
   pure name
 
-private def patternFuel : Nat → Packet → Lower (MatchPattern × List Name)
+def patternFuel : Nat → Packet → Lower (MatchPattern × List Name)
   | 0, _ => .error "pattern exceeds its packet size"
   | fuel + 1, source => do
       let source ← unwrap fuel source
@@ -157,12 +162,12 @@ private def patternFuel : Nat → Packet → Lower (MatchPattern × List Name)
       unless distinct result.2 do .error "repeated variable in Core pattern"
       pure result
 
-private def definition (fuel : Nat) (source : Packet) : Lower (Name × Packet) := do
+def definition (fuel : Nat) (source : Packet) : Lower (Name × Packet) := do
   let ("core-erlang-src:definition", [name, body]) ← view source | .error "malformed function definition"
   pure (← functionName fuel name, body)
 
 mutual
-  private def literalValue : Nat → Packet → Lower Datum
+  def literalValue : Nat → Packet → Lower Datum
     | 0, _ => .error "literal exceeds its packet size"
     | fuel + 1, source => do
         let source ← unwrap fuel source
@@ -177,7 +182,7 @@ mutual
               Mettapedia.Languages.Erlang.Value.cons (.literal (.integer char.toNat)) rest) (.literal .nil))
         | _ => Mettapedia.Languages.Erlang.Value.literal <$> atomic source
 
-  private def literalList : Nat → Packet → Lower Datum
+  def literalList : Nat → Packet → Lower Datum
     | 0, _ => .error "literal list exceeds its packet size"
     | fuel + 1, source => do
         match ← view source with
@@ -190,13 +195,13 @@ mutual
         | _ => .error "malformed literal list"
 end
 
-private def dataExpression : Datum → Lower Assembly.Expression
+def dataExpression : Datum → Lower Assembly.Expression
   | .literal value => pure (Assembly.literal value)
   | .tuple fields => Assembly.tuple <$> fields.mapM dataExpression
   | .cons head tail => do pure (Assembly.cons (← dataExpression head) (← dataExpression tail))
   | .pid _ | .closure _ _ _ => .error "entry argument needs an explicit runtime identity context"
 
-private def funParts (fuel : Nat) (source : Packet) : Lower (List Name × Packet) := do
+def funParts (fuel : Nat) (source : Packet) : Lower (List Name × Packet) := do
   let ("core-erlang-src:fun", [parameters, body]) ← view (← unwrap fuel source)
     | .error "function definition requires a fun"
   let parameters ← (← series "core-erlang-src:variables" fuel parameters).mapM fun identifier =>
@@ -204,7 +209,7 @@ private def funParts (fuel : Nat) (source : Packet) : Lower (List Name × Packet
   unless distinct parameters do .error "repeated function parameter"
   pure (parameters, body)
 
-private def primitive? (name : String) (arity : Nat) : Option Primitive :=
+def primitive? (name : String) (arity : Nat) : Option Primitive :=
   match name, arity with
   | "+", 2 => some .add | "-", 2 => some .subtract | "-", 1 => some .negate
   | "*", 2 => some .multiply | "div", 2 => some .divide | "rem", 2 => some .remainder
@@ -220,7 +225,7 @@ private def primitive? (name : String) (arity : Nat) : Option Primitive :=
   | _, _ => none
 
 mutual
-  private def expression : Nat → Context → Packet → Lower Assembly.Expression
+  def expression : Nat → Context → Packet → Lower Assembly.Expression
     | 0, _, _ => .error "expression exceeds its packet size"
     | fuel + 1, context, source => do
         let source ← unwrap fuel source
@@ -305,7 +310,7 @@ mutual
               (Assembly.apply (Assembly.variableRef 0) []))
         | _, _ => Assembly.literal <$> atomic source
 
-  private def listExpression : Nat → Context → String → Packet → Lower Assembly.Expression
+  def listExpression : Nat → Context → String → Packet → Lower Assembly.Expression
     | 0, _, _, _ => .error "literal list exceeds its packet size"
     | fuel + 1, context, family, source => do
         let (label, fields) ← view source
@@ -321,7 +326,7 @@ mutual
             else .error "malformed list"
         | _ => .error "malformed list"
 
-  private def clausesFuel : Nat → Context → Packet → Lower (List (List MatchPattern × Assembly.Expression × Assembly.Expression))
+  def clausesFuel : Nat → Context → Packet → Lower (List (List MatchPattern × Assembly.Expression × Assembly.Expression))
     | 0, _, _ => .error "clauses exceed their packet size"
     | fuel + 1, context, source => do
         (← series "core-erlang-src:clauses" fuel source).mapM fun source => do
@@ -333,7 +338,7 @@ mutual
           let inner := extendNames context names
           pure (patterns.map (·.1), ← expression fuel inner guard, ← expression fuel inner body)
 
-  private def functionDefinition : Nat → Context → (Name × Packet) → Lower (Nat × Assembly.Expression)
+  def functionDefinition : Nat → Context → (Name × Packet) → Lower (Nat × Assembly.Expression)
     | 0, _, _ => .error "function exceeds its packet size"
     | fuel + 1, context, (name, source) => do
         let .function _ arity := name | .error "expected a function identifier"
@@ -344,7 +349,7 @@ end
 
 /-- Function references are collected with local letrec shadowing respected.
 Annotations and lexical tokens cannot add executable dependencies. -/
-private def references : Nat → List Name → Packet → Lower (List Name)
+def references : Nat → List Name → Packet → Lower (List Name)
   | 0, _, _ => .error "dependency traversal exceeds its packet size"
   | fuel + 1, locals, source => do
       let (label, _) ← requireSome "malformed dependency node" (node? source)
@@ -361,7 +366,7 @@ private def references : Nat → List Name → Packet → Lower (List Name)
             pure children.flatten
         | _, _ => do pure (← fields.mapM (references fuel locals)).flatten
 
-private def reachable (definitions : List (Name × Packet)) (packetFuel : Nat) :
+def reachable (definitions : List (Name × Packet)) (packetFuel : Nat) :
     Nat → List Name → List Name → Lower (List Name)
   | 0, _, _ => .error "function dependency closure did not settle"
   | fuel + 1, pending, seen => do

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.AuthoredTheory
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.OSLF.MeTTaIL.ClosedCaptures
+module
+
+public import Mettapedia.Languages.Megalodon.AuthoredTheory
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.ClosedCaptures
 
 /-! # Freshness of the two authored eta equations
 
@@ -10,6 +12,9 @@ ambient indices out of the way, and lowering fails when the captured term
 uses the newly introduced variable. Both declarations are also exercised
 through the premised, scoped reference matcher of the source module.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.Megalodon.AuthoredConversion.EtaQualification
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep ScopedEquationExecution
@@ -52,12 +57,12 @@ theorem inverse_of_view {S : Theory} (qualified : Reads S) (axis : Family) (doma
   | term => simp [Family.key,expand,Family.application,view_lam qualified,eq_comm]
   | type => simp [Family.key,expand,Family.application,view_typeLam qualified,eq_comm]
 
-private def prop_ := Pattern.apply "Prop" []
-private def wrapped (axis : Family) (i : Nat) : Pattern :=
+def prop_ := Pattern.apply "Prop" []
+def wrapped (axis : Family) (i : Nat) : Pattern :=
   let b := Pattern.lambda none (.apply axis.application [.bvar i,.bvar 0])
   match axis with | .term => .apply "Lam" [prop_,b] | .type => .apply "TypeLam" [b]
 
-private def declaration (axis : Family) : Equation := match axis with
+def declaration (axis : Family) : Equation := match axis with
   | .term => Authored.extension.equations[0]'(by decide)
   | .type => Authored.extension.equations[1]'(by decide)
 

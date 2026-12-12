@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaArguments
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaArguments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
 
 /-!+# Typed schema arguments under reindexing and legal helper exchange
 
@@ -8,6 +10,8 @@ explicit argument tuples. Independent helper exchange uses the existing
 typed swap isomorphism. It is not an equality of raw substitutions and does
 not license exchanging a declaration with one on which its type depends.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

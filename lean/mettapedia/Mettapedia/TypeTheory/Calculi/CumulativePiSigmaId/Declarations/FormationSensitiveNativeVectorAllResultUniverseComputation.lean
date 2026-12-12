@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResultUniverses
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FormationSensitiveLevelInstantiation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResultUniverses
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FormationSensitiveLevelInstantiation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+import all Init.Prelude
 
 /-!
 # Level-instantiated computation of native Vector results
@@ -16,6 +19,9 @@ an original lower-universe input with independently higher result evidence
 remains separate. These finite paths supply neither inverse equality nor
 normalization of arbitrary terms. No conversion rule is added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

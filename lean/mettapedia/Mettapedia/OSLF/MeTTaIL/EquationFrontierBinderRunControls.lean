@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderSearch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderSearch
 
 /-!
 # Equation-enabled firing and exact retained occurrence controls
@@ -8,6 +10,9 @@ representative visit can yield no primitive actions while retaining a pending
 equation-enabled representative. Resumption exposes both authored declarations
 without identifying their equal targets or counting conversions as reactions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

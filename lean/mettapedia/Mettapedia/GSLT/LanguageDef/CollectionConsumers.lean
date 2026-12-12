@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
 
 /-!
 # Authored collection consumers
@@ -14,6 +16,9 @@ idempotent membership and preserves its premises when publishing a new edge.
 These are source fixtures for compiler qualification; loading their syntax is
 distinct from admitting or executing them.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 set_option autoImplicit false
@@ -29,7 +34,7 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 def petri? : Except ModuleSource.Error LanguageDef := CollectionPetri.language
 def reachability? : Except ModuleSource.Error LanguageDef := CollectionReachability.language
 
-private def emptyLanguage : LanguageDef :=
+def emptyLanguage : LanguageDef :=
   { «name» := "", «types» := [], «terms» := [], «equations» := [], «rewrites» := [] }
 
 def petriSource : LanguageDef := petri?.toOption.getD emptyLanguage

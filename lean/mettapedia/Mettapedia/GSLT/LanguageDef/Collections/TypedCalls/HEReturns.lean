@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.HECorrespondence
-import Mettapedia.Languages.MeTTa.HE.CompletedDelivery
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.HECorrespondence
+public import Mettapedia.Languages.MeTTa.HE.CompletedDelivery
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # HE: the type at which a call's result is evaluated
@@ -77,6 +82,9 @@ variable of a declaration, so the record of a parameter range or an `if`
 carries the variable's equalities with itself (`checkedRecord`, `ifRecord`);
 they leave its class value unchanged (`classValues_self`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemPermutation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemPermutation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
 
 /-!
 # Reversing one equation preserves constraint truth and the solver measures
@@ -9,6 +11,8 @@ of the equality constraint preserves every model; active support and tree
 weight agree. These are the observations used to justify a reversed solver
 case at its original queue position.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

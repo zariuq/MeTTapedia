@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableRawChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAccumulators
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableRawChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAccumulators
 
 /-!
 # A constructed computing instance of executable checking
@@ -11,6 +13,8 @@ motive and both methods retained. Its declaration-formation and normalization
 facts come from that model. They are not algorithm inputs or uninstantiated
 existence assumptions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

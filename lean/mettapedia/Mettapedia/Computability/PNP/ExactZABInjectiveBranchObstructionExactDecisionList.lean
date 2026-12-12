@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.ExactZABERMRoute
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.ExactZABERMRoute
 
 /-!
 # P vs NP crux: injective exact-ZAB raw decision-list branch
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.ExactZABERMRoute
 This module records the extractor-width lower bound for the raw exact
 decision-list ERM route on `BitVec n`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Route

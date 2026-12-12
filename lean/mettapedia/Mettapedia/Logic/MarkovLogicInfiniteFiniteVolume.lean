@@ -1,5 +1,7 @@
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mettapedia.Logic.MarkovLogicInfiniteSpecification
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mettapedia.Logic.MarkovLogicInfiniteSpecification
 
 /-!
 # Infinite MLN Finite-Volume Query Locality
@@ -9,6 +11,9 @@ finite constraint queries are local.  In particular, if all queried atoms lie in
 a finite region `Λ`, then evaluating the query on a patched world depends only
 on the local assignment on `Λ`, not on the boundary condition outside `Λ`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
 
 /-!
 # Context-only facts through the existing owned source transitions
@@ -7,6 +9,9 @@ The source owner treats contexts opaquely. A fact about the complete context,
 independent of logical bindings, is therefore preserved through all its source
 handlers. Typed operations still have to justify their actual context updates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

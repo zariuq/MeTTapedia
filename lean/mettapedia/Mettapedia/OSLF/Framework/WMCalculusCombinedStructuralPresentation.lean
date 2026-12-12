@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
 
 /-!
 # A structural-equation presentation of the overlap/scope vertex
@@ -10,6 +12,9 @@ and keeps extraction computational. Core congruence rules and the complete
 argument-position inventory for the four added constructors are retained.
 This does not yet give a semantic reading of combined overlap and forgetting.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralPresentation
 

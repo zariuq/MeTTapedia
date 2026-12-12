@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.Instances
-import Mettapedia.Languages.VibeITP.Spec.Derivation
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Instances
+public import Mettapedia.Languages.VibeITP.Spec.Derivation
 
 /-!
 # Vibe-ITP presentation: facts about the specification and the encoding
@@ -9,6 +11,9 @@ import Mettapedia.Languages.VibeITP.Spec.Derivation
 * the kernel's argument traversals restated over an explicit binder list,
   which is how the presented rules walk a head symbol's binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

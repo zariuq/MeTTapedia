@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceBisimulation
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentRPOControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceBisimulation
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentRPOControls
 
 /-!
 # Proper many-sorted behavior and complete source-context congruence
@@ -16,6 +18,8 @@ original rules. Its source comparison and channel-to-process congruence
 are earned from the full firing reconstruction. This is not full
 administrative observation equivalence or value equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

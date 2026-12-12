@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.CertifiedPlanning
-import Mettapedia.GSLT.ReproducibleBuild.Composition
+module
+
+public import Mettapedia.GSLT.Core.CertifiedPlanning
+public import Mettapedia.GSLT.ReproducibleBuild.Composition
 
 /-!
 # Reproducible-build view of certified realization plans
@@ -16,6 +18,8 @@ composition.  Existing `ObservationCell` composition therefore remains the
 two-dimensional comparison between implementation routes; it is not replaced
 by build reproducibility.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

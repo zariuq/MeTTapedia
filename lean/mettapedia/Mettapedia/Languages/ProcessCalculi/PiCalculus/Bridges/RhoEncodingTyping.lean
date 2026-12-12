@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedClosing
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefTypingAgreement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedClosing
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefTypingAgreement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
 
 /-!
 # Sorting the maintained pi-to-rho encoding
@@ -14,6 +18,9 @@ rho's name sort. Its input binders are closed by the shared typed-closing
 law. This supplies the independent sort evidence required by authored rho
 COMM; no execution result is used to justify its own sorting.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

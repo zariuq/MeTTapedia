@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalReadback
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalReadback
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
 
 /-!
 # Coverage of independently authored sorted rho patterns
@@ -9,6 +11,9 @@ variables has an actual intrinsic readback. Encoding that independently read
 term is structurally congruent to the supplied pattern. Parallel collections
 are covered at every length; input bodies retain their name binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

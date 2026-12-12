@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantCore
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantCore
 
 /-!
 # Residual side-information resolution cost: positive mass
 
 Positive orbit-resolving mass over an invariant base exposes residual collision data and classifier-free obstruction packages.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

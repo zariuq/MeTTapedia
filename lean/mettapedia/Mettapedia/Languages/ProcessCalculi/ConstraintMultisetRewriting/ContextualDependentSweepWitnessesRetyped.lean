@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulative
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulative
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # An unknown applied to a local of a smaller universe: the other side is read at the declared universe
@@ -18,6 +21,9 @@ it is the value of the unknown at that variable (`applied_wide_reading`). So aga
 It is in the dynamic pattern fragment and has no solution (`loop_unsolvable`): `Id U0 z z` is not typed over
 `z : U1`. The top family (`sortTower`) is stuck on it wherever its compiled run reads `stuck`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectStore
 
 /-! # Store effects interpreted by the authored event interface -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

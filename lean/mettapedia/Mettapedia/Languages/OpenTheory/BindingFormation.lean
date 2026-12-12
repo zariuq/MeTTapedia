@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.SignatureFormation
-import Mettapedia.Languages.OpenTheory.SourceBinding
+module
+
+public import Mettapedia.Languages.OpenTheory.SignatureFormation
+public import Mettapedia.Languages.OpenTheory.SourceBinding
 
 /-!
 # Declaration formation through binder closing and opening
@@ -9,6 +11,9 @@ binding and typing laws remain the existing shared STT constructions.
 Opening requires formation of the actual replacement, including occurrences
 under nested binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

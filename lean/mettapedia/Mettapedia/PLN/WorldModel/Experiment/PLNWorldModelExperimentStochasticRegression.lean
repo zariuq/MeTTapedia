@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
-import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetInference
+module
+
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
+public import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetInference
 
 /-!
 # WM Stochastic Experiment Regression Fixture
@@ -12,6 +14,8 @@ Finite fixture for stochastic Blackwell/utility endpoints:
 - weak channel via composition (`weak = strong ≫ κ`)
 - theorem-level regression for utility equality and optimal-value monotonicity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochasticRegression
 

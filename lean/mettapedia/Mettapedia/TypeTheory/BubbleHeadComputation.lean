@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleBetaTyping
+module
+
+public import Mettapedia.TypeTheory.BubbleBetaTyping
 
 /-!
 # Computation at the head keeps types without being a conversion
@@ -27,6 +29,8 @@ be run, in a position a type depends on, makes its computation part of the conve
   `(λ (g : Π (n : nat). Vec n). g) h 0` is typed at `Vec 0`, and so is `h 0`, its reduct by a β step
   in the function of the application.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

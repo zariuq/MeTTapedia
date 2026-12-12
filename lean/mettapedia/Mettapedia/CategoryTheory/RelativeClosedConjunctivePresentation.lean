@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
 
 /-!
 # Authored truth and conjunction in relative closed theories
@@ -13,6 +15,8 @@ The final presentation also retains the actual native base comparisons, so
 its base inclusion preserves finite limits and canonical exponentials.
 This is the conjunctive stratum; it supplies neither joins nor implication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -81,15 +85,15 @@ def conjunctionRaw : RawHom (product (omega (C := C)) omega) omega :=
     ⟨.arrowName (signature := signature) (ULift.up Operation.conjunction)
       (.productObject omegaFormed omegaFormed) omegaFormed⟩⟩
 
-private def firstRaw {names : Symbols.{k}} {presentation : Signature (C := C) (symbols := names)}
+def firstRaw {names : Symbols.{k}} {presentation : Signature (C := C) (symbols := names)}
     (left right : Object presentation) : RawHom (product left right) left :=
   ⟨.first left.code right.code, ⟨.first left.formed.some right.formed.some⟩⟩
 
-private def secondRaw {names : Symbols.{k}} {presentation : Signature (C := C) (symbols := names)}
+def secondRaw {names : Symbols.{k}} {presentation : Signature (C := C) (symbols := names)}
     (left right : Object presentation) : RawHom (product left right) right :=
   ⟨.second left.code right.code, ⟨.second left.formed.some right.formed.some⟩⟩
 
-private def pairRaw {names : Symbols.{k}} {presentation : Signature (C := C) (symbols := names)}
+def pairRaw {names : Symbols.{k}} {presentation : Signature (C := C) (symbols := names)}
     {context left right : Object presentation} (before : RawHom context left) (after : RawHom context right) :
     RawHom context (product left right) :=
   ⟨.pair before.code after.code, ⟨.pair before.admitted.some after.admitted.some⟩⟩

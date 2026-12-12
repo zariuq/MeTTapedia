@@ -1,7 +1,15 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReturns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReturns
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadSorts
+import all Mettapedia.GSLT.Compilation.EvaluationBindingValueSorts
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # The row sorter for top-level returns in a binding-aware evaluator -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -14,7 +22,7 @@ open LanguageDef.EquationSortInference
 open SourceInventory
 open private unique_read from Mettapedia.GSLT.Compilation.EvaluationBindingValueSorts
 open private find_decl complete_reading from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadSorts
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 theorem infer_halt_context {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {ty : String} (decl : ty ∈ l.typeNames)

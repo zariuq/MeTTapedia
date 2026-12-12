@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Scope.UpdateSquares
-import Mettapedia.GSLT.Scope.ConsumerDescent
-import Mettapedia.GSLT.Scope.Interaction
-import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
+module
+
+public import Mettapedia.GSLT.Scope.UpdateSquares
+public import Mettapedia.GSLT.Scope.ConsumerDescent
+public import Mettapedia.GSLT.Scope.Interaction
+public import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
 
 /-!
 # The world-model calculus under the scope algebra
@@ -45,6 +47,9 @@ lawful morphism whose query map misses a target query fails the forth law
 (`QueryCoverage.not_forth`), the scope-algebra form of the calculus's
 query-coverage canary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

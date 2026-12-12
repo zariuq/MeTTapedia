@@ -1,14 +1,16 @@
-import Mettapedia.Logic.WorldModel.Indexed.Survival
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
-import Mettapedia.PLN.TruthValues.PLNForcedQueries
-import Mettapedia.PLN.Bridges.GSLT.EvidenceRevisionSufficiency
-import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
-import Mettapedia.Logic.EvidenceStateInsufficiency
-import Mettapedia.TypeTheory.UniversalDependentFamilyDescent
-import Mettapedia.TypeTheory.MaterialSets.MembershipEvidence
-import Mettapedia.TypeTheory.IdentityNotions
-import Mettapedia.Computability.ComputationalTrinityDependentDescent
+module
+
+public import Mettapedia.Logic.WorldModel.Indexed.Survival
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
+public import Mettapedia.PLN.TruthValues.PLNForcedQueries
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceRevisionSufficiency
+public import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
+public import Mettapedia.Logic.EvidenceStateInsufficiency
+public import Mettapedia.TypeTheory.UniversalDependentFamilyDescent
+public import Mettapedia.TypeTheory.MaterialSets.MembershipEvidence
+public import Mettapedia.TypeTheory.IdentityNotions
+public import Mettapedia.Computability.ComputationalTrinityDependentDescent
 
 /-!
 # Local statements of the survival law are the general one
@@ -43,6 +45,9 @@ statement in `Survival`, or derives the local theorem from the general one.
 * `MembershipEvidence.Descends`: universal descent is injectivity of the first
   projection (`forall_descends_iff_of_law`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,14 +1,18 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
 
 /-!
 # Vector Calculus R3: VorticityNorms
 
 Pointwise vorticity norm formulas and envelope bounds for concrete shear families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

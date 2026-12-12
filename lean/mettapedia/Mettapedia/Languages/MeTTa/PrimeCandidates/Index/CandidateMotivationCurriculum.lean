@@ -1,12 +1,59 @@
-import Mettapedia.GSLT.LanguageDef.ChronologicalArticleCompilation
-import Mettapedia.GSLT.LanguageDef.CheckerGSLT
-import Mettapedia.GSLT.LanguageDef.PreparedEquationCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.DataTranslationKernel
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.InternalDataTransport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationSyntax
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionTheory
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ChronologicalArticleCompilation
+public import Mettapedia.GSLT.LanguageDef.CheckerGSLT
+public import Mettapedia.GSLT.LanguageDef.PreparedEquationCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.DataTranslationKernel
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.InternalDataTransport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationSyntax
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionTheory
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+
+public meta import Mettapedia.GSLT.LanguageDef.ChronologicalArticleCompilation
+import all Mettapedia.GSLT.LanguageDef.ChronologicalArticleCompilation
+public meta import Mettapedia.GSLT.LanguageDef.CheckerGSLT
+import all Mettapedia.GSLT.LanguageDef.CheckerGSLT
+public meta import Mettapedia.GSLT.LanguageDef.PreparedEquationCompilation
+import all Mettapedia.GSLT.LanguageDef.PreparedEquationCompilation
+public meta import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
+import all Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.DataTranslationKernel
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.DataTranslationKernel
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.InternalDataTransport
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.InternalDataTransport
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationSyntax
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationSyntax
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionTheory
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionTheory
+public meta import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+import all Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Higher-order MeTTa motivation curriculum build
@@ -160,3 +207,5 @@ theorem source_promotion_ne_reverse_direction_call :
 #check Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageOperationSyntax.no_reverse_gslt_operation_has_syntax
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.CandidateMotivationCurriculum
+
+end

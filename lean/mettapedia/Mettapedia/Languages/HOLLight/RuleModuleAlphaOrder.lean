@@ -1,10 +1,14 @@
-import Mettapedia.Languages.HOLLight.RuleModuleComponents
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleComponents
 
 /-! The order observed by HOL Light's hypothesis-list operations. The source
 equations below follow the `alphaorder`, `orda` and `ordav` rules of the
 named kernel module. A prepared key eliminates paired binder environments.
 A malformed abstraction can still be ordered by its outer constructor,
 so a failed preparation must defer to the original judgment. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,7 +20,7 @@ abbrev Result := RuleModulePrimitives.Ord
 abbrev Key := Str × Ty
 abbrev Env := List (Key × Key)
 
-private def asVar (x : Key) : Term := .Var x.1 x.2
+def asVar (x : Key) : Term := .Var x.1 x.2
 
 /-- The cases of ordav-cons and its four continuations, with the empty
 environment using cmp-term on two free variables. -/
@@ -30,7 +34,7 @@ def namedVarOrder (x y : Key) : Env → Result
     | .no, .no => namedVarOrder x y rest
 
 /-- Continue the lexicographic comparison only on a tie. -/
-private def next (o : Result) (body : Unit → Option Result) : Option Result :=
+def next (o : Result) (body : Unit → Option Result) : Option Result :=
   match o with
   | .lt => some .lt
   | .gt => some .gt
@@ -58,7 +62,7 @@ inductive Position (K : Type) where
   | free (key : K)
   deriving DecidableEq
 
-private def deeper {K : Type} : Position K → Position K
+def deeper {K : Type} : Position K → Position K
   | .bound n => .bound (n + 1)
   | .free x => .free x
 
@@ -72,7 +76,7 @@ def comparePosition {K : Type} (freeCmp : K → K → Result) : Position K → P
   | .free _, .bound _ => .gt
   | .free x, .free y => freeCmp x y
 
-private def freeCmp (x y : Key) := cmpLeaf x.1 x.2 y.1 y.2
+def freeCmp (x y : Key) := cmpLeaf x.1 x.2 y.1 y.2
 
 private theorem deeper_order {K : Type} (cmp : K → K → Result) (x y : Position K) :
     comparePosition cmp (deeper x) (deeper y) = comparePosition cmp x y := by

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementSuffix
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementSuffix
 
 /-!
 # Continuing finite comparison certificates
@@ -10,6 +12,8 @@ of the extended generator. The construction chooses no witness of a mere
 trace proposition. Its event permutation is the original certificate's
 permutation, extended to the continuation positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

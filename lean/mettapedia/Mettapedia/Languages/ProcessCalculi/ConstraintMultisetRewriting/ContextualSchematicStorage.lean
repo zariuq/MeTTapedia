@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStep
-import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStep
+public import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
 
 /-!
 # Ordinary stored atoms are private schemas
@@ -15,6 +17,8 @@ uses `Row.schema` with its declared shared component. Ordinary storage does
 not turn its schematic variables into such references. The raw occurrence
 step still operates on already prepared terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

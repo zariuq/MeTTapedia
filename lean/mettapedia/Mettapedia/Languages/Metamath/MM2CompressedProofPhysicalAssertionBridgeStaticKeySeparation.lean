@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSchedulerKeySeparation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSchedulerKeySeparation
 
 /-!
 # Static assertion-inventory key separation
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSc
 Canonical verifier data and predecessor scheduler directives are physically
 distinct from the captured normal-dispatch bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

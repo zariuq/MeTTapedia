@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionEvents
-import Mettapedia.Languages.HOLLight.TheoryBooleanity
-import Mettapedia.Languages.OpenTheory.FunctionRecognition
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionTables
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionEvents
+public import Mettapedia.Languages.HOLLight.TheoryBooleanity
+public import Mettapedia.Languages.OpenTheory.FunctionRecognition
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionTables
 
 /-!
 # Authorized records produced by the actual type-definition event
@@ -14,6 +16,9 @@ and separate origins in the extended theory. The returned source world has
 the exact registered declaration rows, identified constants, valid cache and
 both ordered publication receipts. Arbitrary receive histories remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

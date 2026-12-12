@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
-import Mettapedia.Logic.HOL.IndexedCarrier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+public import Mettapedia.Logic.HOL.IndexedCarrier
 
 /-! # Indexed frame data in inhabited HOL carrier types
 
@@ -9,6 +11,8 @@ fibre. Operations are total on raw carriers and agree with the indexed
 operations on valid data. This constructs model data; interpretation of the
 loaded HOL defining terms is a separate connection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

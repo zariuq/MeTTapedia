@@ -1,6 +1,8 @@
-import Mettapedia.Languages.GF.HandCrafted.Core
-import Mettapedia.PLN.Evidence.EvidenceKind
-import Mettapedia.PLN.Evidence.BinEvNat
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.PLN.Evidence.EvidenceKind
+public import Mettapedia.PLN.Evidence.BinEvNat
 
 /-!
 # SUMO Repair BinaryEvidence Model
@@ -35,6 +37,8 @@ Assurance is computed via weighted Beta aggregation:
 - No KIF or SUMO-GF repairs without evidence gate passing
 - englishDoc evidence is corroborative only, never sole authority
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SUMO.EvidenceModel
 

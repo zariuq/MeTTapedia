@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ReadScopeComposition
+module
+
+public import Mettapedia.Machines.Cursor.ReadScopeComposition
 
 /-!
 # Entry views for sequential query trees
@@ -14,6 +16,8 @@ native head index must prove that its coordinates cover the actual patterns,
 including wildcard heads and nonstandard carriers. This is not a C memory,
 allocation-failure, or synchronization theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

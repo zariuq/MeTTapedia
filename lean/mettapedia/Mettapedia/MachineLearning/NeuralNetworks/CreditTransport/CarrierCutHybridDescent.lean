@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Calculus.FDeriv.Const
-import Mathlib.Analysis.InnerProductSpace.ProdL2
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CarrierOutputPC
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Const
+public import Mathlib.Analysis.InnerProductSpace.ProdL2
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CarrierOutputPC
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
 
 /-!
 # Hybrid task descent across a carrier cut
@@ -20,6 +22,9 @@ cannot move a downstream-only head, energy decrease is not contraction, a
 large credit-error ball may contain an anti-aligned direction, and positive
 first-order alignment does not license an oversized parameter step.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

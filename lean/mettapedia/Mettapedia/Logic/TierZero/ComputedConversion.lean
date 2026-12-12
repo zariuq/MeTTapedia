@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Kernel
-import Mettapedia.Logic.Relation.NormalFormDecision
+module
+
+public import Mettapedia.Logic.TierZero.Kernel
+public import Mettapedia.Logic.Relation.NormalFormDecision
 
 /-!
 # Conversion computed by declared rules, as tier-0 derivations
@@ -46,6 +48,8 @@ The general facts about tier-0 walks used here are `run_closed` (a set closed un
 contains everything the walk concludes) and the construction of walks node by node. Normal forms, confluence and
 conversion by normal forms are those of `Mettapedia.Logic.Relation.NormalFormDecision`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

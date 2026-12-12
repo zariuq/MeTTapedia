@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorFrontier
 
 /-!
 # Generic Seed/Live Operator Obstruction on the Windowed Cole-Hopf Heat Route
@@ -10,6 +12,8 @@ If a literal same-route bridge exists for an operator descendant, then the
 operator output itself must agree with the live vorticity at every witness.  So
 any witness where the operator disagrees already rules out that literal bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

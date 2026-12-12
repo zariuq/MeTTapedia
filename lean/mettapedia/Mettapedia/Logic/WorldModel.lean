@@ -1,20 +1,22 @@
-import Mettapedia.Logic.WorldModel.PolynomialObservations
-import Mettapedia.Logic.WorldModel.Approximation
-import Mettapedia.Logic.WorldModel.Observation
-import Mettapedia.Logic.WorldModel.PartialObservationStore
-import Mettapedia.Logic.WorldModel.Basic
-import Mettapedia.Logic.WorldModel.Generative
-import Mettapedia.Logic.WorldModel.Algorithmic
-import Mettapedia.Logic.WorldModel.FeatureContainment
-import Mettapedia.Logic.WorldModel.ContainmentEncoding
-import Mettapedia.Logic.WorldModel.FeatureContainmentConstruction
-import Mettapedia.Logic.WorldModel.FeatureContainmentCompilation
-import Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
-import Mettapedia.Logic.WorldModel.OpenEnded
-import Mettapedia.Logic.WorldModel.OpenEndedAlgorithmic
-import Mettapedia.Logic.WorldModel.CompressionTransfer
-import Mettapedia.Logic.WorldModel.InferenceControl
-import Mettapedia.Logic.WorldModel.GibbsCompletion
+module
+
+public import Mettapedia.Logic.WorldModel.PolynomialObservations
+public import Mettapedia.Logic.WorldModel.Approximation
+public import Mettapedia.Logic.WorldModel.Observation
+public import Mettapedia.Logic.WorldModel.PartialObservationStore
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.Logic.WorldModel.Generative
+public import Mettapedia.Logic.WorldModel.Algorithmic
+public import Mettapedia.Logic.WorldModel.FeatureContainment
+public import Mettapedia.Logic.WorldModel.ContainmentEncoding
+public import Mettapedia.Logic.WorldModel.FeatureContainmentConstruction
+public import Mettapedia.Logic.WorldModel.FeatureContainmentCompilation
+public import Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
+public import Mettapedia.Logic.WorldModel.OpenEnded
+public import Mettapedia.Logic.WorldModel.OpenEndedAlgorithmic
+public import Mettapedia.Logic.WorldModel.CompressionTransfer
+public import Mettapedia.Logic.WorldModel.InferenceControl
+public import Mettapedia.Logic.WorldModel.GibbsCompletion
 
 /-!
 # General world-model calculus
@@ -24,3 +26,5 @@ They require neither probabilistic values nor PLN evidence.  Particular
 revision disciplines—additive evidence, chronological updates, overlap-aware
 fusion, and others—are downstream structures or instances.
 -/
+
+@[expose] public section

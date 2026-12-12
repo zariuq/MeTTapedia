@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Correspondence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Correspondence
 
 /-!
 # Which elaborated programs lie in the first fragment
@@ -21,6 +23,8 @@ variable or a symbol), and makes a variable passed by name a `run`. So:
 A call through a function variable, `($f …)`, has an elaboration clause of its own (a tuple whose head
 is not a symbol); programs whose text contains one are not among these examples.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

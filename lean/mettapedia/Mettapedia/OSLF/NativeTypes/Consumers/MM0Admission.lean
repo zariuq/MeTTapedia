@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.MeTTa.Session.SessionProof
-import Mettapedia.Languages.MM0.MeTTa.Session.SharedService
-import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Session.SessionProof
+public import Mettapedia.Languages.MM0.MeTTa.Session.SharedService
+public import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
+
+@[expose] public section
 
 /-!
 # Executable native observations of submitted MM0 proofs and admissions
@@ -204,3 +208,5 @@ theorem publication_has_independent_history (spaces : Spaces) (logical : Specifi
       ((submissionCheck_native_exact spaces logical before input submission).mpr member))
 
 end Mettapedia.OSLF.NativeTypes.Consumers.MM0Admission
+
+end

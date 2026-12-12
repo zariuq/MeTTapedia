@@ -1,4 +1,7 @@
-import Mettapedia.GraphTheory.Representation.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GraphTheory.Representation.Basic
 
 /-!
 # Ordered edge-list presentation
@@ -9,6 +12,8 @@ consumers, while `denote` forgets those intensional details and yields the
 underlying simple graph.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GraphTheory.Representation.EdgeList
 
 open Mettapedia.GraphTheory.Representation
@@ -18,12 +23,14 @@ simple-graph denotation forgets it. -/
 structure Edge (n : Nat) where
   source : Fin n
   target : Fin n
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GraphTheory.Representation.EdgeList.Edge
 
 /-- An ordered, occurrence-preserving edge payload. -/
 structure Rep (n : Nat) where
   entries : List (Edge n)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GraphTheory.Representation.EdgeList.Rep
 
 /-- The undirected query addressed by an edge observation. -/
 abbrev Query (n : Nat) := Fin n × Fin n

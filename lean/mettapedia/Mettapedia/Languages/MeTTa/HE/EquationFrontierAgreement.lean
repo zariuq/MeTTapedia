@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.EquationScope
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EquationScope
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Equation selection after a binding presentation change
@@ -8,6 +10,9 @@ The scope of a query depends on the support of its incoming bindings. The viabil
 match depends on their constraint theory. When both agree, every completed frontier is
 still legal, including its failed positions and the exact output records it carries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,10 +37,10 @@ theorem row (same : BindingSourceAgreement first second) {position : Nat} {store
     refine .miss _ left right pattern body ((variant ..).mp fresh) ?_
     rintro otherPattern otherBody renamed matched output ⟨matching, merged⟩
     exact absent otherPattern otherBody ((variant ..).mpr renamed) matched output
-      ⟨matching, (LogicalMergeRel.congr_inputs (.refl _) same).mpr merged⟩
+      ⟨matching, (HEMergeRel.congr_inputs (.refl _) same).mpr merged⟩
   | hit left right pattern body matched output fresh matching merged =>
     exact .hit _ left right pattern body matched output ((variant ..).mp fresh) matching
-      ((LogicalMergeRel.congr_inputs (.refl _) same).mp merged)
+      ((HEMergeRel.congr_inputs (.refl _) same).mp merged)
 
 theorem frontier (same : BindingSourceAgreement first second) {space : Space}
     {work : List EquationWork} (before : EquationFrontierRel space live query first work) :
@@ -54,9 +59,12 @@ open Spec.Type.RuntimeRefinement (TypeBindingSatisfied applyTypeValuation)
 open Spec.Eval.Completed.Controls (argumentAliasFrame representedAliasBindings alias_representation_agreement)
 open Spec.Bindings.ScopeObservation.Controls (redundantEdge same_solutions_different_support)
 
-private def duplicate : Space := Space.ofList [FrontierControls.rule, FrontierControls.rule]
-private def namedWork (position : Nat) : EquationWork :=
-  { FrontierControls.work position with bindings := argumentAliasFrame.bindings }
+def duplicate : Space := Space.ofList [FrontierControls.rule, FrontierControls.rule]
+/-- The work of a copy, with HE's record of the alias frame: `x = y` where the frame writes
+`x := $y`. -/
+def namedWork (position : Nat) : EquationWork :=
+  { FrontierControls.work position with
+    bindings := Spec.Type.Presentation.BindingTheory.aliasConstraints argumentAliasFrame.bindings }
 
 private theorem hit (position : Nat) :
     EquationRowResultsRel [] (.symbol "a") argumentAliasFrame.bindings position FrontierControls.rule [namedWork position] := by
@@ -64,8 +72,13 @@ private theorem hit (position : Nat) :
   have empty : TypeBindingSatisfied model Bindings.empty := by simp [TypeBindingSatisfied, Bindings.empty]
   have aliases : TypeBindingSatisfied model argumentAliasFrame.bindings := by
     simp [model, argumentAliasFrame, Spec.Eval.Entry.Value.Controls.aliasBindings, TypeBindingSatisfied, applyTypeValuation]
-  have keep : LogicalMergeRel Bindings.empty argumentAliasFrame.bindings argumentAliasFrame.bindings := by
+  have logical : LogicalMergeRel Bindings.empty argumentAliasFrame.bindings argumentAliasFrame.bindings := by
     simpa [Bindings.empty] using LogicalMergeRel.append_of_common_model ⟨model, empty, aliases⟩
+  have keep : HEMergeRel Bindings.empty argumentAliasFrame.bindings
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints argumentAliasFrame.bindings) :=
+    ⟨⟨(HEMergeRel.alias_agreement _).trans logical.1, model,
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints_models _ model).mpr aliases⟩,
+      HEMergeRel.alias_nonVariable _⟩
   exact .hit _ _ _ _ _ _ _ (AlphaVariantRel.symbols _ _ _ _ _) (.symSym "a" semanticLoopFree_empty) keep
 
 theorem reversing_alias_presentation_preserves_both_occurrences :

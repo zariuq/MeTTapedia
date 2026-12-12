@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalParts
-import Mettapedia.OSLF.NativeTypes.Instances.SpatialBag
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalParts
+public import Mettapedia.OSLF.NativeTypes.Instances.SpatialBag
 
 /-!
 # The answer-bag driver, read at the front door
@@ -23,6 +25,9 @@ takes the consumer's payload language:
   table, and the meaning of every driver formula at a bag of payloads is the truth of its closed formula
   (`meaning_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

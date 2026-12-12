@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Functor.Basic
-import Mettapedia.OSLF.Framework.SelectedNativeTypeDemandRefinement
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationRequest
+module
+
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeDemandRefinement
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationRequest
 
 /-!
 # Total requests for sparse native-type generation
@@ -15,6 +17,9 @@ The `foundationProjection` functor exposes the profile-independent syntactic
 foundation as an internal factor.  It is not the full native-type generator:
 different hypercube vertices may have the same foundation projection.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

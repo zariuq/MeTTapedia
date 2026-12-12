@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTermination
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTermination
 
 /-!
 # Universal resolution of statically admitted finite queries
@@ -9,6 +11,9 @@ output matches preserve earlier captures; each subsequent input is read at
 its authored occurrence. A static signature and projection check therefore
 resolve every provider alternative without an input-dependent search gate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -280,7 +285,7 @@ theorem expandDynamicRows_ready {environment : Environment} {request : Request}
       simp only [List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with equality | equality <;> subst branch
       · exact ⟨typed.2.length.trans shape.2.2.1 |>.symm, shape.2.2.2.symm,
-          by simpa only [same] using admission.schemas, admission.values, admission.names⟩
+          by simpa only [dynamicRowArguments, same] using admission.schemas, admission.values, admission.names⟩
       · trivial
     · exact ⟨rfl, by intro branch member; simp only [List.mem_singleton] at member; subst branch; trivial⟩
 
@@ -325,7 +330,7 @@ theorem expand_ready {environment : Environment} {request : Request}
         simp only [List.mem_cons, List.not_mem_nil, or_false] at member
         rcases member with equality | equality <;> subst branch
         · exact ⟨typed.2.length.trans shape.2.2.1 |>.symm, shape.2.2.2.symm,
-            by simpa only [same] using admission.schemas, admission.values, admission.names⟩
+            by simpa only [rowArguments, same] using admission.schemas, admission.values, admission.names⟩
         · trivial
       · exact ⟨rfl, by intro branch member; simp only [List.mem_singleton] at member; subst branch; trivial⟩
   | dynamicInputs frame => exact expandDynamicInputs_ready admission frame ready

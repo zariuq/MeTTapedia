@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Prepared indexed-value table compilation
@@ -14,6 +16,8 @@ unambiguous immutable-values/indexed-stream boundary, distinct roles, no
 mutation of the selected value role, and a call-local region.  Unsupported,
 ambiguous, mutable, or escaping shapes fail closed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PreparedIndexedValueTableCompilation
 

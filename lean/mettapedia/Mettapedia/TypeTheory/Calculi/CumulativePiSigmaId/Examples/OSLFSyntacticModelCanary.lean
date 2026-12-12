@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticNaturalModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NaturalModel
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticNaturalModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NaturalModel
 
 /-!
 # OSLF and the intrinsic syntactic natural model: a separating canary
@@ -16,6 +18,9 @@ adds the negative judgment as a structurally valid zero-premise rule therefore
 has no sound model under this interpretation.  Structural GSLT admission and
 generated OSLF reachability do not mint CwF adequacy.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -42,7 +47,7 @@ def extendedVariableJudgment : Pattern :=
 def emptyVariableJudgment : Pattern :=
   .apply "HasEmptyVariable" []
 
-private def ruleId (name : String) : RuleId := ⟨name⟩
+def ruleId (name : String) : RuleId := ⟨name⟩
 
 def extendedVariableRule : RuleSchema where
   id := ruleId "extended-variable"
@@ -63,7 +68,7 @@ def language : LanguageDef where
   equations := []
   rewrites := []
 
-private def judgments : List JudgmentDecl :=
+def judgments : List JudgmentDecl :=
   [{ head := "HasExtendedVariable", arity := 0 },
    { head := "HasEmptyVariable", arity := 0 }]
 
@@ -237,7 +242,7 @@ private theorem sound_application_conclusion
       CalculusLanguageDef.lookupRule?, Ne.symm identifierEq]
       at instantiated
 
-private theorem sound_ruleSound :
+theorem sound_ruleSound :
     ∀ ruleInstance premises conclusion,
       RuleApplication soundChecked ruleInstance premises conclusion →
         (∀ premise ∈ premises, intrinsicMeaning premise) →
@@ -247,7 +252,7 @@ private theorem sound_ruleSound :
     sound_application_conclusion ruleInstance premises conclusion application
   exact extendedVariableMeaning
 
-private theorem meaning_complete (judgment : Pattern) :
+theorem meaning_complete (judgment : Pattern) :
     intrinsicMeaning judgment →
       Nonempty (Derivation soundChecked judgment) := by
   rintro (⟨rfl, _⟩ | ⟨rfl, ⟨nativeVar⟩⟩)

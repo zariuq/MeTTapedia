@@ -16,15 +16,16 @@ Referenced source files are checked in their original directory with explicit
 identity and digest checks before and after replay.
 An incremental caller can plan independent checks when referenced sources
 change. Excluded sources and their consumers still require a fresh capture.
-The replay API can stream revised source bytes for referenced modules. Existing
-imports keep their captured order and flags. A paired manifest can record
-additional ordinary imports for providers rebuilt in the same replay.
+The replay API can check revised bytes for referenced modules. Deferred file
+readers keep their captured relative paths and file requests. Existing imports
+keep their captured order and flags. A paired manifest can record additional
+ordinary imports for providers rebuilt in the same replay.
 The projected mapping mode supplies only the captured imports reachable from
 each source's checked header, following rebuilt sources as well as compiled imports.
 """
 
 import argparse
-from collections import defaultdict, deque
+from collections import deque
 from collections.abc import Mapping
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager, ExitStack, nullcontext
@@ -38,10 +39,12 @@ from pathlib import Path
 import stat
 import subprocess
 import sys
-from tempfile import TemporaryFile
+from tempfile import TemporaryDirectory, TemporaryFile
 
-from freeze_lean_imports import (contents_digest, copy_artifacts, observes_source_location,
+from freeze_lean_imports import (FILE_READ_TOKEN, contents_digest, copy_artifacts, dependent_modules,
+                                 file_tokens, module_tree_roots, observes_source_location,
                                  reads_elaboration_files, sealed_identity, stamp)
+from lean_module_paths import module_file
 
 
 ARTIFACT_GROUPS = ((".olean", ".olean.server", ".olean.private"), (".ir.sig", ".ir"))
@@ -57,6 +60,11 @@ class ReferencedSourceChanged(ValueError):
 
 def source_module(entry):
     relative = Path(entry["copy"]).relative_to(entry["root"])
+    if "module" in entry:
+        name = entry["module"]
+        if module_file(name, ".lean") != relative:
+            raise ValueError(f"source module {name} has a different recorded path {relative}")
+        return name
     return ".".join(relative.with_suffix("").parts)
 
 
@@ -81,21 +89,6 @@ def changed_active_sources(manifest, requested):
     return changed
 
 
-def dependent_modules(dependencies, changed):
-    """Include each changed module and all its transitive consumers."""
-    consumers = defaultdict(set)
-    for module, imports in dependencies.items():
-        for provider in imports:
-            consumers[provider].add(module)
-    affected = set(changed)
-    pending = list(affected)
-    while pending:
-        new = consumers[pending.pop()] - affected
-        affected.update(new)
-        pending.extend(new)
-    return affected
-
-
 def rebuilt_artifacts(sources):
     return {
         relative.with_suffix(extension)
@@ -115,7 +108,7 @@ def validate_elaboration_inputs(snapshot, manifest):
 
 
 @contextmanager
-def materialize_deferred_source(snapshot, entry, *, copy_guard=None):
+def materialize_deferred_source(snapshot, entry, *, replacement=None, copy_guard=None):
     """Use a single verified source copy at its captured relative location."""
     if entry.get("deferred_copy") is not True or "reference" not in entry:
         raise ValueError("source copy was not deferred at capture")
@@ -130,6 +123,9 @@ def materialize_deferred_source(snapshot, entry, *, copy_guard=None):
     data = original.read_bytes()
     if stamp(original) != identity or sha256(data).hexdigest() != entry["sha256"]:
         raise ValueError(f"referenced source changed: {original.name}")
+    if replacement is not None:
+        data = replacement
+    expected = sha256(data).hexdigest()
     with (snapshot / ".deferred-reader.lock").open("ab") as lease:
         fcntl.flock(lease, fcntl.LOCK_EX)
         if source.exists():
@@ -149,7 +145,7 @@ def materialize_deferred_source(snapshot, entry, *, copy_guard=None):
             if stamp(source) != materialized:
                 raise ValueError(f"deferred source replaced before replay: {entry['copy']}")
             yield source, root
-            if stamp(source) != materialized or contents_digest(source) != entry["sha256"]:
+            if stamp(source) != materialized or contents_digest(source) != expected:
                 raise ValueError(f"deferred source changed during replay: {entry['copy']}")
             if stamp(original) != identity or contents_digest(original) != entry["sha256"]:
                 raise ValueError(f"referenced source changed during replay: {original.name}")
@@ -158,9 +154,19 @@ def materialize_deferred_source(snapshot, entry, *, copy_guard=None):
                 source.unlink()
 
 
-def check_streamed_header(lean, name, source, content, original, env, added_sources=()):
+def check_streamed_header(lean, name, source, content, original, env, added_sources=(), private_positions=(),
+                          *, file_backed=False):
     text = content.decode()
-    if reads_elaboration_files(text) or observes_source_location(text) or observes_source_location(source.read_text()):
+    before = source.read_text()
+    if observes_source_location(text) or observes_source_location(before):
+        raise ValueError(f"source with location-dependent elaboration cannot be streamed: {name}")
+    if file_backed:
+        def file_forms(data):
+            return [(match[0], module_tree_roots(data, match.end(), source.parent) if match["tree"] else [])
+                    for match in file_tokens(data, FILE_READ_TOKEN) if match["path"]]
+        if file_forms(text) != file_forms(before):
+            raise ValueError(f"deferred source variant changed its elaboration file requests: {name}")
+    elif reads_elaboration_files(text):
         raise ValueError(f"source with location-dependent elaboration cannot be streamed: {name}")
     with TemporaryFile(dir="/dev/shm") as stream:
         stream.write(content)
@@ -173,6 +179,14 @@ def check_streamed_header(lean, name, source, content, original, env, added_sour
         raise ValueError(f"streamed source changed its import header: {name}")
     expected = original["result"]
     actual = revised["result"]
+    if private_positions:
+        imports = expected["imports"].copy()
+        for i in private_positions:
+            if (not expected["isModule"] or type(i) is not int or not 0 <= i < len(imports)
+                    or not imports[i]["isExported"]):
+                raise ValueError(f"no public import at position {i} in {name}")
+            imports[i] = {**imports[i], "isExported": False}
+        expected = {**expected, "imports": imports}
     if added_sources:
         additions = set(added_sources)
         original_names = {entry["module"] for entry in expected["imports"]}
@@ -189,7 +203,7 @@ def check_streamed_header(lean, name, source, content, original, env, added_sour
 
 
 def plan(snapshot, manifest, requested, env, *, link_imports=False, shared_sources=None,
-         source_overrides=None, source_imports=None, excluded_sources=()):
+         source_overrides=None, source_imports=None, source_modes=None, excluded_sources=()):
     objects = snapshot / "objects"
     validate_elaboration_inputs(snapshot, manifest)
     modules = {entry["name"]: entry for entry in manifest["modules"]}
@@ -200,12 +214,13 @@ def plan(snapshot, manifest, requested, env, *, link_imports=False, shared_sourc
     source_only = set(manifest.get("source_only_modules", [])) | excluded_sources
     allowed_additions = manifest.get("streamed_source_import_additions", {})
     sources = {}
+    deferred = set()
     borrowed_sources, referenced_sources = {}, {}
     for entry in manifest["sources"]:
         source = snapshot / entry["copy"]
         root = snapshot / entry["root"]
         relative = source.relative_to(root)
-        name = ".".join(relative.with_suffix("").parts)
+        name = source_module(entry)
         if name in requested:
             if name in sources:
                 raise ValueError(f"multiple captured sources for {name}")
@@ -224,8 +239,8 @@ def plan(snapshot, manifest, requested, env, *, link_imports=False, shared_sourc
                     raise ReferencedSourceChanged(name)
                 if reads_elaboration_files(data.decode()) and entry.get("deferred_copy") is not True:
                     raise ValueError(f"source with elaboration file inputs must be copied: {name}")
-                if entry.get("deferred_copy") is True and name in (source_overrides or {}):
-                    raise ValueError(f"a deferred source cannot be streamed: {name}")
+                if entry.get("deferred_copy") is True:
+                    deferred.add(name)
                 referenced_sources[source] = (identity, entry["sha256"])
             elif entry.get("deferred_copy"):
                 raise ValueError(f"a deferred source requires a reference: {name}")
@@ -285,8 +300,9 @@ def plan(snapshot, manifest, requested, env, *, link_imports=False, shared_sourc
                                        (provider in source_only or provider not in modules))
                    for provider in additions):
                 raise ValueError(f"new streamed import must be a captured source or retained compiled import: {name}")
+            private_positions = manifest.get("streamed_source_private_reexports", {}).get(name, ())
             header = check_streamed_header(manifest["lean"], name, sources[name][0], source_overrides[name],
-                                           header, env, additions)
+                                           header, env, additions, private_positions, file_backed=name in deferred)
         dependencies = set()
         for entry in header["result"]["imports"]:
             imported = entry["module"]
@@ -303,6 +319,8 @@ def plan(snapshot, manifest, requested, env, *, link_imports=False, shared_sourc
                     f"{', '.join(sorted(providers))}. Include {imported} in the recheck."
                 )
         graph[name] = sorted(dependencies)
+        if source_modes is not None:
+            source_modes[name] = header["result"]["isModule"]
         if source_imports is not None:
             source_imports[name] = tuple(entry["module"] for entry in header["result"]["imports"])
     return sources, graph, artifacts, borrowed_sources, referenced_sources
@@ -543,11 +561,63 @@ def module_artifacts(root, relative, present):
     ]
 
 
+def load_reader_checkpoint(checkpoint):
+    """Read authenticated, successful products from a retained source replay."""
+    root = checkpoint.resolve(strict=True)
+    verified = json.loads((root / "verified.json").read_bytes())
+    manifest_bytes = (root / "manifest.json").read_bytes()
+    receipt_bytes = (root / "result.json").read_bytes()
+    manifest, receipt = json.loads(manifest_bytes), json.loads(receipt_bytes)
+    manifest_digest = sha256(manifest_bytes).hexdigest()
+    if (verified["manifestSha256"] != manifest_digest or receipt["snapshotSha256"] != manifest_digest
+            or verified["receiptSha256"] != sha256(receipt_bytes).hexdigest()
+            or "sourceVariant" in receipt):
+        raise ValueError("the reader checkpoint does not match its capture and final receipt")
+
+    objects = root / "objects"
+    if not objects.is_dir() or objects.resolve() != objects:
+        raise ValueError("the checkpoint product directory must be local and regular")
+    scope = set(manifest["source_only_modules"])
+    products = {}
+    for name, parts in verified["parts"].items():
+        if name not in scope or receipt["readerStatus"].get(name, {}).get("status") != "passed":
+            raise ValueError(f"{name}: the checkpoint has no successful source check")
+        relative = module_file(name, ".olean")
+        known = [relative.with_suffix(suffix) for group in ARTIFACT_GROUPS for suffix in group]
+        present = {part for part in known if (objects / part).exists() or (objects / part).is_symlink()}
+        if relative not in present or {part.as_posix() for part in present} != parts.keys():
+            raise ValueError(f"{name}: checkpoint artifact facets differ from the receipt")
+        for part in present:
+            path = objects / part
+            if not path.is_file() or path.resolve(strict=True) != path:
+                raise ValueError(f"{name}: checkpoint artifacts must be regular local files")
+            with path.open("rb") as stream:
+                if file_digest(stream, "sha256").hexdigest() != parts[part.as_posix()]:
+                    raise ValueError(f"{name}: checkpoint artifact changed")
+        products[name] = objects / relative
+    if "displacedImportSeal" in receipt:
+        seal = receipt["displacedImportSeal"]
+        replacements = equivalent_reference_imports(
+            manifest_bytes, {Path(path) for path in seal["artifacts"]}, seal)
+        for entry in manifest["files"]:
+            path = Path(entry["root"]) / entry["path"]
+            if path in replacements:
+                entry["identity"] = replacements[path]["to"]
+    return manifest, receipt["providers"], products
+
+
 def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
             link_imports=False, map_imports=False, *, pinned_imports=None, shared_sources_from=None,
-            source_overrides=None, project_imports=False):
+            source_overrides=None, project_imports=False, guard_source_copy=None, run_command=None,
+            stop_on_returncode=(), tracked_imports=()):
+    """Recheck a source closure and stop scheduling if the launcher reports a selected status."""
     if jobs < 1:
         raise ValueError("jobs must be positive")
+    tracked_imports = set(tracked_imports)
+    if tracked_imports and not project_imports:
+        raise ValueError("tracking import inputs requires projected replay")
+    if run_command is None:
+        run_command = subprocess.run
     map_imports = map_imports or project_imports
     if link_imports and map_imports:
         raise ValueError("select one retained import mode")
@@ -578,9 +648,11 @@ def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
     env = {**os.environ, "LEAN_SYSROOT": manifest["lean_sysroot"],
            "LEAN_PATH": str(snapshot / "objects")}
     source_imports = {} if project_imports else None
+    source_modes = {}
     sources, graph, artifacts, borrowed_sources, referenced_sources = plan(
         snapshot, manifest, requested, env, link_imports=link_imports or map_imports,
-        shared_sources=shared_sources, source_overrides=source_overrides, source_imports=source_imports)
+        shared_sources=shared_sources, source_overrides=source_overrides, source_imports=source_imports,
+        source_modes=source_modes)
     scheduler = TopologicalSorter(graph)
     scheduler.prepare()
     # Every rebuilt module supplies its new artifact parts to dependent checks.
@@ -621,13 +693,25 @@ def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
         copy_artifacts(artifacts, products, link=link_imports)
         env["LEAN_PATH"] = str(products)
     command = [manifest["lean"], "-j1"]
-    if max_memory is not None:
-        command += ["-M", str(max_memory)]
     deferred = {Path(entry["source"]): entry for entry in manifest["sources"]
                 if entry.get("deferred_copy") is True}
+    memory_dir = "/dev/shm" if Path("/dev/shm").is_dir() else None
+    has_descriptor_paths = Path("/proc/self/fd").is_dir()
+
+    def prepare_input(resources, data):
+        # Complete the input before launch so a suspended scheduler can't block Lean on a pipe.
+        handle = resources.enter_context(TemporaryFile(dir=memory_dir))
+        handle.write(data)
+        handle.seek(0)
+        return handle
 
     def check(name, setup):
+        memory = max_memory(name) if callable(max_memory) else max_memory
+        limits = ["-M", str(memory)] if memory is not None else []
         source, root, relative = sources[name]
+        # The captured import plan belongs to the source version checked by the planner.
+        if (reference := referenced_sources.get(source)) is not None and stamp(source) != reference[0]:
+            return {"status": "invalidated", "observed_status": "not_run", "returncode": None}
         olean = products / relative
         olean.parent.mkdir(parents=True, exist_ok=True)
         log = logs / f"{name}.log"
@@ -635,29 +719,36 @@ def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
         with log.open("w") as handle, ExitStack() as resources:
             if source in deferred:
                 validate_elaboration_inputs(snapshot, manifest)
-                source, root = resources.enter_context(materialize_deferred_source(snapshot, deferred[source]))
-            invocation = [*command, "--root", root, "-o", olean]
+                source, root = resources.enter_context(materialize_deferred_source(
+                    snapshot, deferred[source], replacement=variant, copy_guard=guard_source_copy))
+                variant = None
+            invocation = [*command, *limits, "--root", root, "-o", olean]
             if measure:
                 timing = log.with_suffix(".time")
                 invocation = ["/usr/bin/time", "-q", "-f", "%e %U %S %M", "-o", timing, *invocation]
             options = {}
+            if setup is not None:
+                if has_descriptor_paths:
+                    settings = prepare_input(resources, setup)
+                    fd = settings.fileno()
+                    settings_path = Path(f"/proc/self/fd/{fd}")
+                    options["pass_fds"] = (fd,)
+                else:
+                    settings_path = Path(resources.enter_context(TemporaryDirectory(dir=memory_dir))) / "setup.json"
+                    settings_path.write_bytes(setup)
+                invocation.append(f"--setup={settings_path}")
             if variant is None:
                 invocation.append(source)
-                if setup is not None:
-                    invocation.append("--setup=/dev/stdin")
             else:
-                settings = resources.enter_context(TemporaryFile(dir="/dev/shm"))
-                settings.write(setup)
-                settings.flush()
-                fd = settings.fileno()
-                options["pass_fds"] = (fd,)
-                invocation.extend([f"--setup=/proc/self/fd/{fd}", "--stdin"])
-            code = subprocess.run(invocation, env=env, input=setup if variant is None else variant,
-                                  stdout=handle, stderr=subprocess.STDOUT, check=False, **options).returncode
+                invocation.append("--stdin")
+                options["stdin"] = prepare_input(resources, variant)
+            code = run_command(invocation, env=env, stdout=handle, stderr=subprocess.STDOUT,
+                               check=False, **options).returncode
         status = "passed" if code == 0 and olean.is_file() else "failed"
         entry = {"status": status, "returncode": code, "log": str(log.relative_to(output))}
-        if measure:
-            wall, user, system, rss = timing.read_text().split()
+        samples = timing.read_text().split() if measure and timing.is_file() else []
+        if measure and (status == "passed" or len(samples) == 4):
+            wall, user, system, rss = samples
             entry["measurement"] = {
                 "wall_seconds": float(wall),
                 "cpu_seconds": round(float(user) + float(system), 2),
@@ -668,11 +759,13 @@ def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
 
     results = {}
     projected_counts = {}
+    projected_inputs = {}
     ready = deque(scheduler.get_ready())
     running = {}
+    stopped = None
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        while ready or running:
-            while ready and len(running) < jobs:
+        while running or (ready and stopped is None):
+            while stopped is None and ready and len(running) < jobs:
                 name = ready.popleft()
                 blockers = [dep for dep in graph[name] if results[dep]["status"] != "passed"]
                 if blockers:
@@ -691,8 +784,10 @@ def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
                         if project_imports:
                             captured = project_import_map(retained, import_dependencies, name)
                             projected_counts[name] = len(captured)
+                            if tracked_imports:
+                                projected_inputs[name] = sorted(tracked_imports & (captured.keys() | providers.keys()))
                         setup = json.dumps({
-                            "name": name, "isModule": False, "importArts": {**captured, **providers},
+                            "name": name, "isModule": source_modes[name], "importArts": {**captured, **providers},
                             "dynlibs": [], "plugins": [], "options": {},
                         }).encode()
                     running[pool.submit(check, name, setup)] = name
@@ -701,6 +796,10 @@ def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
                 for future in sorted(finished, key=running.__getitem__):
                     name = running.pop(future)
                     entry = future.result()
+                    if entry["returncode"] and entry["returncode"] in stop_on_returncode:
+                        entry["status"] = "stopped"
+                        if stopped is None:
+                            stopped = {"module": name, "returncode": entry["returncode"]}
                     results[name] = entry
                     if map_imports and entry["status"] == "passed":
                         relative = sources[name][2]
@@ -709,15 +808,24 @@ def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
                     print(f"{entry['status']} {name}", flush=True)
                     scheduler.done(name)
                 ready.extend(scheduler.get_ready())
+    if stopped is not None:
+        for name in graph.keys() - results.keys():
+            results[name] = {"status": "not_run"}
     if contents_digest(manifest_path) != manifest_digest:
         raise ValueError("snapshot manifest changed during replay")
     validate_elaboration_inputs(snapshot, manifest)
     for source, expected in borrowed_sources.items():
         if contents_digest(source) != expected:
             raise ValueError(f"shared captured source changed during replay: {source.name}")
-    for source, (identity, expected) in referenced_sources.items():
-        if stamp(source) != identity or contents_digest(source) != expected:
-            raise ValueError(f"referenced source changed during replay: {source.name}")
+    changed = set()
+    for name, (source, _, _) in sources.items():
+        if source in referenced_sources:
+            identity, expected = referenced_sources[source]
+            try:
+                if stamp(source) != identity or contents_digest(source) != expected:
+                    changed.add(name)
+            except FileNotFoundError:
+                changed.add(name)
     receipt = {
         "snapshot_manifest_sha256": manifest_digest,
         "lean_version": manifest["lean_version"],
@@ -725,6 +833,8 @@ def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
         "jobs": jobs,
         "results": dict(sorted(results.items())),
     }
+    if stopped is not None:
+        receipt["stopped"] = stopped
     if link_imports:
         receipt["linked_retained_imports"] = len(artifacts)
     if shared_sources is not None:
@@ -744,7 +854,25 @@ def recheck(snapshot, output, requested, max_memory, measure=False, jobs=1,
         receipt["mapped_retained_imports"] = len(artifacts)
     if project_imports:
         receipt["projected_import_modules"] = dict(sorted(projected_counts.items()))
+    if tracked_imports:
+        receipt["projected_tracked_imports"] = projected_inputs
+    if changed:
+        # A caller may use an unaffected branch even if another editor replaced
+        # a source while Lean was running. Keep the full-run failure observable.
+        affected = dependent_modules(graph, changed)
+        receipt["changed_referenced_sources"] = sorted(changed)
+        receipt["results"] = {
+            name: {**entry, "observed_status": entry.get("observed_status", entry["status"]),
+                   "status": "invalidated"}
+            if name in affected else entry
+            for name, entry in receipt["results"].items()
+        }
+        (output / "partial-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        raise ValueError("referenced source changed during replay: " +
+                         ", ".join(sources[name][0].name for name in sorted(changed)))
     (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    if stopped is not None:
+        return stopped["returncode"]
     return int(any(entry["status"] != "passed" for entry in results.values()))
 
 

@@ -1,14 +1,16 @@
-import Mettapedia.CognitiveArchitecture.CognitiveSchematic
-import Mettapedia.CognitiveArchitecture.CognitiveSchematicAttentionEconomy
-import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
-import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
-import Mettapedia.CognitiveArchitecture.Agent.ProtectedSelfRevision
-import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
-import Mettapedia.CognitiveArchitecture.CognitiveSynergy
-import Mettapedia.CognitiveArchitecture.MindWorldRepresentationRealization
-import Mettapedia.Cybernetics.MindWorldApproximateFunctor
-import Mettapedia.Enactive.ProtectedFreedom
-import Mettapedia.GSLT.ReproducibleBuild.RecursiveVerifiability
+module
+
+public import Mettapedia.CognitiveArchitecture.CognitiveSchematic
+public import Mettapedia.CognitiveArchitecture.CognitiveSchematicAttentionEconomy
+public import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
+public import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
+public import Mettapedia.CognitiveArchitecture.Agent.ProtectedSelfRevision
+public import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
+public import Mettapedia.CognitiveArchitecture.CognitiveSynergy
+public import Mettapedia.CognitiveArchitecture.MindWorldRepresentationRealization
+public import Mettapedia.Cybernetics.MindWorldApproximateFunctor
+public import Mettapedia.Enactive.ProtectedFreedom
+public import Mettapedia.GSLT.ReproducibleBuild.RecursiveVerifiability
 
 /-!
 # Engineering General Intelligence and Consciousness Explosion claim tracker
@@ -28,6 +30,9 @@ Source abbreviations:
 The statuses describe the current formal standing of the exact row, not the
 importance of its source passage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Persistent
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelPartition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Persistent
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelPartition
 
 /-!
 # Source halting reaches quiescence in the persistent tape protocol
@@ -12,6 +14,9 @@ This proves a genuine target normal form, rather than a bounded timeout.
 The result preserves halting. It does not reflect arbitrary target runs or
 exclude interference from other programs using the same protocol ports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramMonad
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMapControls
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramFrameAction
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramMonad
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMapControls
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramFrameAction
 
 /-!
 # Independent operational controls for the program adjunction
@@ -15,6 +17,9 @@ authored firing through the earned monad multiplication.
 The unchanged local predicate declarations do not permit dropping the
 nonidentity program comparison: the resulting event source square fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

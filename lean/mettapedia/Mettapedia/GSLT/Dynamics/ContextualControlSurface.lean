@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ContextualDeltaHandlers
-import Mettapedia.GSLT.Dynamics.TypedValueGeometry
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualDeltaHandlers
+public import Mettapedia.GSLT.Dynamics.TypedValueGeometry
 
 /-!
 # A surface-design discriminator for contextual control
@@ -24,6 +26,9 @@ Possible concrete spellings such as `imagine`, `witness`, `cooperate`,
 `share`, `advise`, and `observe` should be evaluated by whether they preserve
 these phase distinctions, not by these particular names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

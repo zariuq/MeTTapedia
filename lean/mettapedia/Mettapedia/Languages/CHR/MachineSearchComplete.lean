@@ -1,4 +1,6 @@
-import Mettapedia.Languages.CHR.MachineSearch
+module
+
+public import Mettapedia.Languages.CHR.MachineSearch
 
 /-! Completeness of the machine's partner search. If occurrences for the
 remaining heads fit them (the active constraint at its own position, other
@@ -6,6 +8,8 @@ store occurrences elsewhere, distinct and not yet used) and some environment
 extending the current one instantiates each head to its occurrence, then the
 search reaches the complete selection with exactly those picks, under an
 environment that the given one extends. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.Logic.MarkovLogicIndividuation
-import Mettapedia.Logic.MarkovLogicSelfTranscendence
-import Mettapedia.Logic.MarkovLogicFiniteVolumeContraction
-import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
-import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
-import Mettapedia.Logic.MarkovLogicInfiniteCylinders
-import Mettapedia.Logic.MarkovLogicInfinitePositive
+module
+
+public import Mettapedia.Logic.MarkovLogicIndividuation
+public import Mettapedia.Logic.MarkovLogicSelfTranscendence
+public import Mettapedia.Logic.MarkovLogicFiniteVolumeContraction
+public import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
+public import Mettapedia.Logic.MarkovLogicInfiniteCylinders
+public import Mettapedia.Logic.MarkovLogicInfinitePositive
 
 /-!
 # Dynamic Self-Transcendence: Approximate Preservation Under Rewriting
@@ -32,6 +34,9 @@ The Dobrushin budget controls how much the change propagates.
 - D. R. Weinbaum & V. Veitas, *Open-Ended Intelligence*, 2015.
 - H.-O. Georgii, *Gibbs Measures and Phase Transitions*, Theorem 8.7.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicDynamicTranscendence
 

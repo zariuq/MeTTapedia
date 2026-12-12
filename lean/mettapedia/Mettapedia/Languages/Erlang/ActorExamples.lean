@@ -1,10 +1,18 @@
-import Mettapedia.Languages.Erlang.Actors
-import Mettapedia.Languages.Erlang.Assembly
-import Mettapedia.Languages.Erlang.Scope
+module
+
+public import Mettapedia.Languages.Erlang.Actors
+public meta import Mettapedia.Languages.Erlang.Actors
+public import Mettapedia.Languages.Erlang.Assembly
+public meta import Mettapedia.Languages.Erlang.Assembly
+public import Mettapedia.Languages.Erlang.Scope
+public meta import Mettapedia.Languages.Erlang.Scope
 
 /-! Closed actor programs over the independent IR. The fair reference driver
 executes one local step of each existing process, then one eligible delivery.
 It witnesses this schedule, not every possible scheduling outcome. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 6000000

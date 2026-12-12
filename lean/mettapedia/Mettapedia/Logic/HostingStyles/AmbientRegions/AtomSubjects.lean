@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.Nested
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.Nested
 
 /-!
 # The root rewrite matched by atoms only
@@ -49,6 +51,9 @@ subject at every stage, bound variables included
 (`declaredSort_excludes_data`, `declaredSort_of_atom`), where the head does
 not (`boundSpace_steps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

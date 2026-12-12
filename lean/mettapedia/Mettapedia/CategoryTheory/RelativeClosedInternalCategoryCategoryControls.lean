@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryControls
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelDiagrams
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryNativeCategory
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryControls
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelDiagrams
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryNativeCategory
 
 /-!
 # Weighted category laws and an endpoint-preserving separator
@@ -10,6 +12,8 @@ The three finite category diagrams are independently computed, yielding
 associativity in every context. A composition that adds an extra unit has
 the same correct endpoint diagrams but is rejected by the category unit law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

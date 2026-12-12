@@ -1,8 +1,10 @@
-import Mettapedia.Languages.IMP.LanguageDef
-import Mettapedia.Languages.IMP.LookupPlan
-import Mettapedia.Languages.IMP.RewriteIR
-import Mettapedia.Languages.IMP.TransitionSpec
-import Mettapedia.Languages.IMP.SpecProfile
+module
+
+public import Mettapedia.Languages.IMP.LanguageDef
+public import Mettapedia.Languages.IMP.LookupPlan
+public import Mettapedia.Languages.IMP.RewriteIR
+public import Mettapedia.Languages.IMP.TransitionSpec
+public import Mettapedia.Languages.IMP.SpecProfile
 
 /-!
 # IMP

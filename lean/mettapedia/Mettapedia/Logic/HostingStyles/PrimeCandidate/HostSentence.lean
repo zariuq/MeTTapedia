@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HostingStyles.TopDegreeAnchors
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.ChoiceExtension
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeData
-import Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.KernelReading
-import Mettapedia.Logic.HostingStyles.ProofCodes
+module
+
+public import Mettapedia.Logic.HostingStyles.TopDegreeAnchors
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.ChoiceExtension
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeData
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.KernelReading
+public import Mettapedia.Logic.HostingStyles.ProofCodes
 
 /-!
 # A candidate as a host: one sentence, and its first instances
@@ -43,6 +45,9 @@ delegated changes the second row, and how it changes it depends on the
 evaluator of the premises: see `RunExtension`, `DeterminedTables` and
 `SpellingEvaluator`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.GenericMeasures
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.GenericMeasures
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
 
 /-!
 # The reflective calculus is an admissible presentation
@@ -19,6 +21,9 @@ The compiler's hosting theorem (`soupHosting`) at the reflective presentation `r
     instantiated at a similar received process is similar. This is the one fact about binders the class needs.
 * **The instance** (`rhoSoupHosting`): the compiled program hosts the soup semantics of `rhoTyped`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

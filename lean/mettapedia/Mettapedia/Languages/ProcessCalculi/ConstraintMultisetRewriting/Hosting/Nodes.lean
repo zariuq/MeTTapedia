@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # Control written as data: nodes at the top sort
@@ -15,6 +17,8 @@ at every family of unknowns. These are the only properties of nodes the hosting 
 
 The MeTTa signature has nodes: the tagged tuple `(tag a₁ … aₙ)` (`mettaNodes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

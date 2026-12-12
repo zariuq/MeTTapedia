@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceCalculusModule
-import Mettapedia.PLN.WorldModel.EvidenceContracts
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceCalculusModule
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
 
 /-!
 # Semantics of the PLN evidence calculus
@@ -27,6 +29,9 @@ serve as a population frequency without an explicit semantic bridge.
 `EvidenceTermComposition` strengthens this schema interpretation to recursive
 terms and proves semantic soundness of the instantiated open proof checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

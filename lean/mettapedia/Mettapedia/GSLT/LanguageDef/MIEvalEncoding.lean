@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.GuardedEvaluation
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp
-import Mettapedia.GSLT.LanguageDef.LFEngineShiftSim
+module
+
+public import Mettapedia.GSLT.LanguageDef.GuardedEvaluation
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp
+public import Mettapedia.GSLT.LanguageDef.LFEngineShiftSim
 
 /-!
 # MeTTa self-interpreter encoding frontier
@@ -28,6 +30,9 @@ Integrity: this file contains only computable definitions and kernel-reduced
 examples.  Unsupported syntax returns `none`; it is never silently projected
 into the core fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MIEvalEncoding
 

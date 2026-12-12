@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnWork
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedFrameTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnWork
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedFrameTransport
 
 /-!
 # Actual typed phases preserve a selected frame below their owned prefix
@@ -9,6 +11,9 @@ its return pops it. The selected body frame and inherited suffix stay in
 place. Missing service retains the source state, and served empty/repeated
 continuation lists keep their actual meanings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

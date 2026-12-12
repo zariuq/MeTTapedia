@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.Presentations
-import Mettapedia.Algebra.Collections.FoldRespect
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.Presentations
+public import Mettapedia.Algebra.Collections.FoldRespect
+public import Mathlib.Tactic.Ring
 
 /-!
 # Structure found by proof: recognized recursions, open tails, and the limit of shape
@@ -38,6 +40,9 @@ evaluation by a native one, and storing a quotient.
   the constructors and operations is both sound and complete
   (`no_shape_only_admission`). The evidence has to come from the observers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

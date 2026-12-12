@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationProofCompilation
-import Mettapedia.Languages.Megalodon.SetOperationProofReconstructionControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationProofCompilation
+public import Mettapedia.Languages.Megalodon.SetOperationProofReconstructionControls
+
+@[expose] public section
 
 /-!
 # Accepted common HOL programs produce typed dependent proofs
@@ -85,3 +89,5 @@ theorem truth_typed : Typing operations.target .nil truthProgram
 #print axioms compile_closed_typed
 #print axioms truth_typed
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.SetOperationCheckedCompilation
+
+end

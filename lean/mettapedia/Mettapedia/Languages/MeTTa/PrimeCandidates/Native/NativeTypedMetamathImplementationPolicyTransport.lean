@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateImplementationPolicyTransport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedMetamathPolicySelection
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateImplementationPolicyTransport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedMetamathPolicySelection
 
 /-!
 # Implementation-policy transport for native Metamath assertion lookup
@@ -23,6 +25,8 @@ construct the transported selection.  Conversely, every artifact trace has a
 prepared face, so a fresh image-specific recognizer could expose that constant
 policy; ordinary transport deliberately does not mint the capability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

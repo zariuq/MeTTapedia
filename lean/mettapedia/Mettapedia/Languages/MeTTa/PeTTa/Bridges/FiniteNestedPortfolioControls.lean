@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryPortfolio
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedDriverControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryPortfolio
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedDriverControls
 
 /-! Completed-source admission, exact entrance refusal and changed-read controls. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

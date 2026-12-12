@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86Funding
-import Mettapedia.Machines.TIsa.X86CmpImmediate64
+module
+
+public import Mettapedia.Machines.TIsa.X86Funding
+public import Mettapedia.Machines.TIsa.X86CmpImmediate64
 
 /-! # Fetched comparison of a qword with an ABI frame field -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.DerivedRulesEta
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
+module
+
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEta
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
 
 /-!
 # Eta-expanding bare equality in the OpenTheory kernel
@@ -26,6 +28,9 @@ bound index by a free variable preserves the measure;
 `closeFreeAt_instantiateAt_free` commute expansion with opening a binder and
 close it again.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

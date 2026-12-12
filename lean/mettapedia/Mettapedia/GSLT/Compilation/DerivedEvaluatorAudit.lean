@@ -1,8 +1,28 @@
+module
+
 import Mettapedia.Tools.AuditStandardAxioms
 import Mettapedia.GSLT.Compilation.EvaluationFiniteValueSupport
 import Mettapedia.GSLT.Compilation.EvaluationValueRootAgreement
 import Mettapedia.GSLT.Compilation.EvaluationNativeHistoryComparison
-import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseInstallation
+import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseReceipts
+import Mettapedia.GSLT.Compilation.EvaluationGuardedFrameMust
+import Mettapedia.GSLT.Compilation.EvaluationGuardedSourceTyping
+import Mettapedia.GSLT.Compilation.EvaluationGuardedRootEmission
+import Mettapedia.GSLT.Compilation.EvaluationGuardedEmissionAgreement
+import Mettapedia.GSLT.Compilation.EvaluationGuardedFrameAgreement
+import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseControlExecution
+import Mettapedia.GSLT.Compilation.EvaluationAuthoredPrivateCalls
+import Mettapedia.GSLT.Compilation.PrivateCalls.Source.ControllerRealization
+import Mettapedia.GSLT.Compilation.PrivateCalls.Compile
+import Mettapedia.GSLT.Compilation.PrivateCalls.Source.WordRealization
+import Mettapedia.GSLT.Compilation.EvaluationLocalPrivateCalls
+import Mettapedia.GSLT.Compilation.EvaluationLocalMeteredCalls
+import Mettapedia.GSLT.Compilation.EvaluationLocalMeteredReadback
+import Mettapedia.GSLT.Control.FairOccurrenceKeys
+import Mettapedia.GSLT.Compilation.Hosting.Premises.NeedCalls
+import Mettapedia.GSLT.Compilation.EvaluationClosedPremisePacketRoundtrip
+import Mettapedia.GSLT.Compilation.EvaluationGroundRunReceipt
+import Mettapedia.GSLT.Control.EvaluationFrontierWork
 import Mettapedia.GSLT.Compilation.EvaluationQualifiedValueRoot
 import Mettapedia.GSLT.Compilation.EvaluationNonlinearPatternCoverage
 import Mettapedia.GSLT.Control.ResidualShapeLowerBound
@@ -10,7 +30,8 @@ import Mettapedia.Languages.Megalodon.ComparisonTextControls
 import Mettapedia.Languages.Megalodon.ComparisonReceipt
 import Mettapedia.Languages.Megalodon.ComparisonTypedContexts
 import Mettapedia.Languages.Megalodon.ComparisonTypedDelivery
-import Mettapedia.Languages.Megalodon.ComparisonAutoReceipt
+import Mettapedia.Languages.Megalodon.ComparisonProof
+import Mettapedia.Languages.Megalodon.ComparisonRecordedFirings
 import Mettapedia.Languages.Megalodon.ComparisonRecordingWork
 import Mettapedia.Languages.Megalodon.ComparisonQuestionSeed
 import Mettapedia.Languages.Megalodon.ComparisonRankControls
@@ -146,10 +167,10 @@ import Mettapedia.GSLT.Compilation.EvaluationPremiseControls
 
 #audit_standard_axioms [Mettapedia.GSLT.Distinction.OrderedScheduleTransport,
   Mettapedia.GSLT.Control.LocalStrategyRootRestriction,
-  Mettapedia.GSLT.Compilation.EvaluationValueRootAgreement, Mettapedia.GSLT.Compilation.EvaluationFiniteValueSupport]
+  Mettapedia.GSLT.Compilation.EvaluationValueRootAgreement,
+  Mettapedia.GSLT.Compilation.EvaluationFiniteValueSupport]
 
-#audit_standard_axioms [
-  Mettapedia.Languages.Megalodon.ComparisonSourceScope,
+#audit_standard_axioms [Mettapedia.Languages.Megalodon.ComparisonSourceScope,
   Mettapedia.Languages.Megalodon.ComparisonSourceObjects,
   Mettapedia.Languages.Megalodon.ComparisonRecordedLaws,
   Mettapedia.Languages.Megalodon.ComparisonSourceFirings,
@@ -184,7 +205,7 @@ import Mettapedia.GSLT.Compilation.EvaluationPremiseControls
   Mettapedia.Languages.Megalodon.ComparisonRecordedMeaning,
   Mettapedia.Languages.Megalodon.ComparisonRecordedPaths,
   Mettapedia.Languages.Megalodon.ComparisonRecordedSearch,
-  Mettapedia.Languages.Megalodon.ComparisonRecordedRows,
+  Mettapedia.Languages.Megalodon.ComparisonRecordedEvents,
   Mettapedia.Languages.Megalodon.ComparisonRecordedElaboration,
   Mettapedia.Languages.Megalodon.ComparisonTypedSearch,
   Mettapedia.Languages.Megalodon.ComparisonTypedContexts]
@@ -195,7 +216,8 @@ import Mettapedia.GSLT.Compilation.EvaluationPremiseControls
   Mettapedia.Languages.Megalodon.ComparisonRecordingWork,
   Mettapedia.Languages.Megalodon.ComparisonTermDecoder,
   Mettapedia.Languages.Megalodon.ComparisonExplanation,
-  Mettapedia.Languages.Megalodon.ComparisonAutoReceipt]
+  Mettapedia.Languages.Megalodon.ComparisonProof,
+  Mettapedia.Languages.Megalodon.ComparisonRecordedFirings]
 
 #audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategyBudgetDelivery,
   Mettapedia.GSLT.Compilation.EvaluationLocalWordDelivery,
@@ -213,215 +235,355 @@ import Mettapedia.GSLT.Compilation.EvaluationPremiseControls
   Mettapedia.GSLT.Compilation.EvaluationLocalWordAuxiliaryOrigins,
   Mettapedia.GSLT.Compilation.EvaluationLocalWordSaturation]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.StructuralContractionFrontiers, Mettapedia.GSLT.Control.StructuralContractionRuns,
-  Mettapedia.GSLT.Compilation.EvaluationStructuralGuestQueries, Mettapedia.GSLT.Compilation.EvaluationStructuralPublicationOrder]
+#audit_standard_axioms [Mettapedia.GSLT.Control.StructuralContractionFrontiers,
+  Mettapedia.GSLT.Control.StructuralContractionRuns,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralGuestQueries,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralPublicationOrder]
 
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationStructuralTransitions,
-  Mettapedia.GSLT.Compilation.EvaluationLayoutRegisters, Mettapedia.GSLT.Compilation.EvaluationLayoutRegisterCoverage,
+  Mettapedia.GSLT.Compilation.EvaluationLayoutRegisters,
+  Mettapedia.GSLT.Compilation.EvaluationLayoutRegisterCoverage,
   Mettapedia.GSLT.Compilation.EvaluationPhysicalBoundaries,
-  Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns, Mettapedia.GSLT.Compilation.EvaluationStructuralValueQueries,
-  Mettapedia.GSLT.Compilation.EvaluationStructuralCursors, Mettapedia.GSLT.Compilation.EvaluationStructuralOperandSteps,
-  Mettapedia.GSLT.Compilation.EvaluationStructuralRealization, Mettapedia.GSLT.Compilation.EvaluationStructuralRepresentation,
-  Mettapedia.GSLT.Compilation.EvaluationStructuralReflection, Mettapedia.GSLT.Compilation.EvaluationStructuralConvergence,
-  Mettapedia.GSLT.Compilation.EvaluationNativeRuleTable, Mettapedia.GSLT.Compilation.EvaluationStructuralValueMust,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralValueQueries,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralCursors,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralOperandSteps,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralRealization,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralRepresentation,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralReflection,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralConvergence,
+  Mettapedia.GSLT.Compilation.EvaluationNativeRuleTable,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralValueMust,
   Mettapedia.GSLT.Compilation.EvaluationStructuralAvoidance,
   Mettapedia.GSLT.Compilation.EvaluationStructuralTransitionControls]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.StructuralValues, Mettapedia.GSLT.Control.StructuralValueMachine,
-  Mettapedia.GSLT.Control.StructuralValueExecution, Mettapedia.GSLT.Control.StructuralValueDepth,
+#audit_standard_axioms [Mettapedia.GSLT.Control.StructuralValues,
+  Mettapedia.GSLT.Control.StructuralValueMachine,
+  Mettapedia.GSLT.Control.StructuralValueExecution,
+  Mettapedia.GSLT.Control.StructuralValueDepth,
   Mettapedia.GSLT.Control.StructuralValueCost,
-  Mettapedia.GSLT.Compilation.EvaluationStructuralValues, Mettapedia.GSLT.Compilation.EvaluationStructuralSource,
-  Mettapedia.GSLT.Compilation.EvaluationStructuralFrames, Mettapedia.GSLT.Compilation.EvaluationStructuralQueries,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralValues,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralSource,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralFrames,
+  Mettapedia.GSLT.Compilation.EvaluationStructuralQueries,
   Mettapedia.GSLT.Compilation.EvaluationStructuralLowering,
   Mettapedia.GSLT.Compilation.EvaluationStructuralControls]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategyBudgetDeterminacy, Mettapedia.GSLT.Compilation.EvaluationLocalWordUniquePublication,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackState, Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackRun,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeReflection, Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeAdequacy]
+#audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategyBudgetDeterminacy,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordUniquePublication,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackState,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackRun,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeReflection,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeAdequacy]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationLocalWordWireTypes, Mettapedia.GSLT.Compilation.EvaluationLocalWordWireContracts,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordTypedTransfers, Mettapedia.GSLT.Compilation.EvaluationLocalWordReplyInvariant,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordBetaTransaction, Mettapedia.GSLT.Compilation.EvaluationLocalWordDataOrigin,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordPlanKeys, Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteUniqueness,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordControlReaders, Mettapedia.GSLT.Compilation.EvaluationLocalWordControlOutputs,
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationLocalWordWireTypes,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordWireContracts,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordTypedTransfers,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordReplyInvariant,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordBetaTransaction,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordDataOrigin,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordPlanKeys,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteUniqueness,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordControlReaders,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordControlOutputs,
   Mettapedia.GSLT.Compilation.EvaluationLocalWordFrameReaders]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationLocalWordDemandReplay, Mettapedia.GSLT.Compilation.EvaluationLocalWordClauseInstances,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeLift, Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeSubstitution,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeControl, Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeSelection,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeReturns, Mettapedia.GSLT.Compilation.EvaluationLocalWordNativePending]
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationLocalWordDemandReplay,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordClauseInstances,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeLift,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeSubstitution,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeControl,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeSelection,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeReturns,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordNativePending]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategyCursor, Mettapedia.GSLT.Compilation.EvaluationLocalWordPortRules,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordPortExecution, Mettapedia.GSLT.Compilation.EvaluationLocalWordPayload,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordSites, Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteCoverage,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordThreads, Mettapedia.GSLT.Compilation.EvaluationLocalWordCallReturn,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordGuardExecution, Mettapedia.GSLT.Compilation.EvaluationLocalWordRootExecution,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordRawHelper, Mettapedia.GSLT.Compilation.EvaluationLocalWordReplySoundness]
+#audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategyCursor,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordPortRules,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordPortExecution,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordPayload,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordSites,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteCoverage,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordThreads,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordCallReturn,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordGuardExecution,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordRootExecution,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordRawHelper,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordReplySoundness]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategyBudget, Mettapedia.GSLT.Compilation.DemandFrameCompression,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordGuest, Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestWire,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestReadback, Mettapedia.GSLT.Compilation.EvaluationLocalWordProtocol,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestExecution, Mettapedia.GSLT.Compilation.EvaluationLocalWordSetStore,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordPublicationRules, Mettapedia.GSLT.Compilation.EvaluationLocalWordPublication]
+#audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategyBudget,
+  Mettapedia.GSLT.Compilation.DemandFrameCompression,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordGuest,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestWire,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestReadback,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordProtocol,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestExecution,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordSetStore,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordPublicationRules,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordPublication]
 
 #audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategyDepth,
-  Mettapedia.GSLT.Control.SestoftReduction, Mettapedia.GSLT.Control.SestoftBigStep,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordReadings, Mettapedia.GSLT.Compilation.EvaluationLocalWordEquations,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft, Mettapedia.GSLT.Control.LocalStrategyProgress,
+  Mettapedia.GSLT.Control.SestoftReduction,
+  Mettapedia.GSLT.Control.SestoftBigStep,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordReadings,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordEquations,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft,
+  Mettapedia.GSLT.Control.LocalStrategyProgress,
   Mettapedia.GSLT.Compilation.EvaluationLocalWordProgress]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategySyntax, Mettapedia.GSLT.Control.LocalStrategyProjection,
-  Mettapedia.GSLT.Control.LocalStrategyWords, Mettapedia.GSLT.Control.LocalStrategyRuns, Mettapedia.GSLT.Compilation.EvaluationLocalWords,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordControls, Mettapedia.GSLT.Control.LocalStrategyCycles,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta, Mettapedia.GSLT.Compilation.EvaluationLocalWordCycles,
-  Mettapedia.GSLT.Compilation.EvaluationLocalWordInventory, Mettapedia.GSLT.Compilation.EvaluationLocalWordFrames]
+#audit_standard_axioms [Mettapedia.GSLT.Control.LocalStrategySyntax,
+  Mettapedia.GSLT.Control.LocalStrategyProjection,
+  Mettapedia.GSLT.Control.LocalStrategyWords,
+  Mettapedia.GSLT.Control.LocalStrategyRuns,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWords,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordControls,
+  Mettapedia.GSLT.Control.LocalStrategyCycles,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordCycles,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordInventory,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordFrames]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.StructuralTermImage, Mettapedia.GSLT.Compilation.EvaluationCaptureTransport,
-  Mettapedia.GSLT.Compilation.EvaluationCaptureReplay, Mettapedia.GSLT.Compilation.EvaluationCaptureQueries,
+#audit_standard_axioms [Mettapedia.GSLT.Control.StructuralTermImage,
+  Mettapedia.GSLT.Compilation.EvaluationCaptureTransport,
+  Mettapedia.GSLT.Compilation.EvaluationCaptureReplay,
+  Mettapedia.GSLT.Compilation.EvaluationCaptureQueries,
   Mettapedia.GSLT.Compilation.EvaluationCaptureReplayControls]
 
 #audit_standard_axioms [Mettapedia.GSLT.Control.StructuralFieldLayout,
-  Mettapedia.GSLT.Control.StructuralEvaluationTransport, Mettapedia.GSLT.Control.StructuralTermRelayout,
-  Mettapedia.GSLT.Control.StructuralRelayoutFrontiers, Mettapedia.GSLT.Compilation.EvaluationRelayoutOrder,
-  Mettapedia.GSLT.Compilation.EvaluationStrategyRelayout, Mettapedia.GSLT.Compilation.EvaluationRelayoutQueries,
-  Mettapedia.GSLT.Compilation.EvaluationRelayoutGroundRules, Mettapedia.GSLT.Compilation.EvaluationRelayoutControls]
+  Mettapedia.GSLT.Control.StructuralEvaluationTransport,
+  Mettapedia.GSLT.Control.StructuralTermRelayout,
+  Mettapedia.GSLT.Control.StructuralRelayoutFrontiers,
+  Mettapedia.GSLT.Compilation.EvaluationRelayoutOrder,
+  Mettapedia.GSLT.Compilation.EvaluationStrategyRelayout,
+  Mettapedia.GSLT.Compilation.EvaluationRelayoutQueries,
+  Mettapedia.GSLT.Compilation.EvaluationRelayoutGroundRules,
+  Mettapedia.GSLT.Compilation.EvaluationRelayoutControls]
 
 #audit_standard_axioms [Mettapedia.GSLT.Control.NamedStrategyFieldTransport,
-  Mettapedia.GSLT.Compilation.EvaluationLocalFieldTransport, Mettapedia.GSLT.Compilation.EvaluationLocalFieldControls,
+  Mettapedia.GSLT.Compilation.EvaluationLocalFieldTransport,
+  Mettapedia.GSLT.Compilation.EvaluationLocalFieldControls,
   Mettapedia.GSLT.LanguageDef.ModuleSource.StrategySyntax,
-  Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree, Mettapedia.GSLT.LanguageDef.ModuleSource.StrategyLbnfDecode,
-  Mettapedia.GSLT.LanguageDef.ModuleSource.LocalStrategies, Mettapedia.GSLT.Control.StrategyBlockMeaning,
-  Mettapedia.GSLT.Compilation.EvaluationLocalStrategies, Mettapedia.GSLT.Compilation.EvaluationStrategyNames,
-  Mettapedia.GSLT.Compilation.EvaluationLocalStrategyTransport, Mettapedia.GSLT.Compilation.EvaluationLocalStrategyControls]
+  Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree,
+  Mettapedia.GSLT.LanguageDef.ModuleSource.StrategyLbnfDecode,
+  Mettapedia.GSLT.LanguageDef.ModuleSource.LocalStrategies,
+  Mettapedia.GSLT.Control.StrategyBlockMeaning,
+  Mettapedia.GSLT.Compilation.EvaluationLocalStrategies,
+  Mettapedia.GSLT.Compilation.EvaluationStrategyNames,
+  Mettapedia.GSLT.Compilation.EvaluationLocalStrategyTransport,
+  Mettapedia.GSLT.Compilation.EvaluationLocalStrategyControls]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.FocusSortQualification, Mettapedia.GSLT.Control.FocusSortQualificationControls,
+#audit_standard_axioms [Mettapedia.GSLT.Control.FocusSortQualification,
+  Mettapedia.GSLT.Control.FocusSortQualificationControls,
   Mettapedia.GSLT.Control.AuthoredFocusContexts,
-  Mettapedia.GSLT.Control.FocusContextDecision, Mettapedia.GSLT.Control.FocusCounterexamples,
-  Mettapedia.GSLT.Control.AuthoredFocusSemantics, Mettapedia.GSLT.Control.AuthoredFocusTransport,
-  Mettapedia.GSLT.Control.FocusContextExpansion, Mettapedia.GSLT.Compilation.EvaluationFocusBlocks,
-  Mettapedia.GSLT.Compilation.EvaluationSeqFocusAgreement, Mettapedia.GSLT.Compilation.EvaluationFocusControls]
+  Mettapedia.GSLT.Control.FocusContextDecision,
+  Mettapedia.GSLT.Control.FocusCounterexamples,
+  Mettapedia.GSLT.Control.AuthoredFocusSemantics,
+  Mettapedia.GSLT.Control.AuthoredFocusTransport,
+  Mettapedia.GSLT.Control.FocusContextExpansion,
+  Mettapedia.GSLT.Compilation.EvaluationFocusBlocks,
+  Mettapedia.GSLT.Compilation.EvaluationSeqFocusAgreement,
+  Mettapedia.GSLT.Compilation.EvaluationFocusControls]
 
 #audit_standard_axioms [Mettapedia.GSLT.Control.EvaluationStrategyExpressivity,
-  Mettapedia.GSLT.Control.NamedEvaluationStrategy, Mettapedia.GSLT.Compilation.EvaluationNamedBlocks,
-  Mettapedia.GSLT.Compilation.EvaluationNamedBlockControls, Mettapedia.GSLT.Compilation.EvaluationPremiseMachine,
-  Mettapedia.GSLT.Compilation.EvaluationPremiseDescent, Mettapedia.GSLT.Compilation.EvaluationPremiseControls]
+  Mettapedia.GSLT.Control.NamedEvaluationStrategy,
+  Mettapedia.GSLT.Compilation.EvaluationNamedBlocks,
+  Mettapedia.GSLT.Compilation.EvaluationNamedBlockControls,
+  Mettapedia.GSLT.Compilation.EvaluationPremiseMachine,
+  Mettapedia.GSLT.Compilation.EvaluationPremiseDescent,
+  Mettapedia.GSLT.Compilation.EvaluationPremiseControls]
 
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationCapturePaths,
-  Mettapedia.GSLT.Compilation.EvaluationReadReplacement, Mettapedia.GSLT.Compilation.EvaluationCapturePorts,
-  Mettapedia.GSLT.Compilation.EvaluationCaptureControls, Mettapedia.GSLT.Compilation.EvaluationCaptureAdmission]
+  Mettapedia.GSLT.Compilation.EvaluationReadReplacement,
+  Mettapedia.GSLT.Compilation.EvaluationCapturePorts,
+  Mettapedia.GSLT.Compilation.EvaluationCaptureControls,
+  Mettapedia.GSLT.Compilation.EvaluationCaptureAdmission]
 
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationAddressedClauses,
-  Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage, Mettapedia.GSLT.Compilation.EvaluationAddressedSource,
-  Mettapedia.GSLT.Compilation.EvaluationAddressedExecution, Mettapedia.GSLT.Compilation.EvaluationAddressedPublication,
+  Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage,
+  Mettapedia.GSLT.Compilation.EvaluationAddressedSource,
+  Mettapedia.GSLT.Compilation.EvaluationAddressedExecution,
+  Mettapedia.GSLT.Compilation.EvaluationAddressedPublication,
   Mettapedia.GSLT.Compilation.EvaluationAddressedClausesControls]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.PatternTerms, Mettapedia.GSLT.Control.AuthoredEvaluationStrategy,
-  Mettapedia.GSLT.Control.ReferenceEvaluationMachine, Mettapedia.GSLT.Control.FairOccurrenceEnumeration,
-  Mettapedia.GSLT.Control.EvaluationMachineQueries, Mettapedia.GSLT.Control.AuthoredEvaluationExamples,
-  Mettapedia.GSLT.Control.AuthoredEvaluationControls, Mettapedia.GSLT.Control.EvaluationAnswerDemand,
-  Mettapedia.GSLT.Control.EvaluationObservations, Mettapedia.GSLT.Control.EvaluationView,
+#audit_standard_axioms [Mettapedia.GSLT.Control.PatternTerms,
+  Mettapedia.GSLT.Control.AuthoredEvaluationStrategy,
+  Mettapedia.GSLT.Control.ReferenceEvaluationMachine,
+  Mettapedia.GSLT.Control.FairOccurrenceEnumeration,
+  Mettapedia.GSLT.Control.EvaluationMachineQueries,
+  Mettapedia.GSLT.Control.AuthoredEvaluationExamples,
+  Mettapedia.GSLT.Control.AuthoredEvaluationControls,
+  Mettapedia.GSLT.Control.EvaluationAnswerDemand,
+  Mettapedia.GSLT.Control.EvaluationObservations,
+  Mettapedia.GSLT.Control.EvaluationView,
   Mettapedia.GSLT.Control.EvaluationObservationControls]
 
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteRules,
-  Mettapedia.GSLT.Compilation.EvaluationMachineLowering, Mettapedia.GSLT.Compilation.EvaluationFrameReadback,
-  Mettapedia.GSLT.Compilation.EvaluationRuleBindings, Mettapedia.GSLT.Compilation.EvaluationMachineControls,
-  Mettapedia.GSLT.Control.DispatchMachine, Mettapedia.GSLT.Compilation.AuthoredDispatchMachine,
-  Mettapedia.GSLT.Compilation.DerivedEvaluator, Mettapedia.GSLT.Compilation.DerivedEvaluatorControls]
+  Mettapedia.GSLT.Compilation.EvaluationMachineLowering,
+  Mettapedia.GSLT.Compilation.EvaluationFrameReadback,
+  Mettapedia.GSLT.Compilation.EvaluationRuleBindings,
+  Mettapedia.GSLT.Compilation.EvaluationMachineControls,
+  Mettapedia.GSLT.Control.DispatchMachine,
+  Mettapedia.GSLT.Compilation.AuthoredDispatchMachine,
+  Mettapedia.GSLT.Compilation.DerivedEvaluator,
+  Mettapedia.GSLT.Compilation.DerivedEvaluatorControls]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.RecursiveEvaluationSearch, Mettapedia.GSLT.Control.RecursiveEvaluationControls,
-  Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteReachability, Mettapedia.GSLT.Compilation.DerivedEvaluatorReach,
-  Mettapedia.Languages.Erlang.OperandEvaluationOrder, Mettapedia.GSLT.Control.FilteredEvaluationSearch,
+#audit_standard_axioms [Mettapedia.GSLT.Control.RecursiveEvaluationSearch,
+  Mettapedia.GSLT.Control.RecursiveEvaluationControls,
+  Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteReachability,
+  Mettapedia.GSLT.Compilation.DerivedEvaluatorReach,
+  Mettapedia.Languages.Erlang.OperandEvaluationOrder,
+  Mettapedia.GSLT.Control.FilteredEvaluationSearch,
   Mettapedia.GSLT.Control.FilteredEvaluationControls]
 
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationAdministration,
-  Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory, Mettapedia.GSLT.Compilation.EvaluationArrowValue,
-  Mettapedia.GSLT.Compilation.EvaluationContraction, Mettapedia.GSLT.Compilation.EvaluationControlSelection, Mettapedia.GSLT.Compilation.EvaluationContractionSelection,
-  Mettapedia.GSLT.Compilation.EvaluationAdministrationControls, Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls,
-  Mettapedia.GSLT.Compilation.RecursiveGuestLowering, Mettapedia.GSLT.Compilation.GuestWitnessRestriction,
-  Mettapedia.GSLT.Compilation.EvaluatorRoundTrip, Mettapedia.GSLT.Control.EvaluationTransitionCost,
-  Mettapedia.GSLT.Compilation.ErlangOperandMachine, Mettapedia.GSLT.Compilation.ErlangOperandMachineControls,
-  Mettapedia.GSLT.Compilation.ErlangOperandSendObserver, Mettapedia.GSLT.Compilation.EquationFreeModuleReach]
+  Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory,
+  Mettapedia.GSLT.Compilation.EvaluationArrowValue,
+  Mettapedia.GSLT.Compilation.EvaluationContraction,
+  Mettapedia.GSLT.Compilation.EvaluationControlSelection,
+  Mettapedia.GSLT.Compilation.EvaluationContractionSelection,
+  Mettapedia.GSLT.Compilation.EvaluationAdministrationControls,
+  Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls,
+  Mettapedia.GSLT.Compilation.RecursiveGuestLowering,
+  Mettapedia.GSLT.Compilation.GuestWitnessRestriction,
+  Mettapedia.GSLT.Compilation.EvaluatorRoundTrip,
+  Mettapedia.GSLT.Control.EvaluationTransitionCost,
+  Mettapedia.GSLT.Compilation.ErlangOperandMachine,
+  Mettapedia.GSLT.Compilation.ErlangOperandMachineControls,
+  Mettapedia.GSLT.Compilation.ErlangOperandSendObserver,
+  Mettapedia.GSLT.Compilation.EquationFreeModuleReach]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.EvaluationMust, Mettapedia.GSLT.Control.EvaluationMustControls]
+#audit_standard_axioms [Mettapedia.GSLT.Control.EvaluationMust,
+  Mettapedia.GSLT.Control.EvaluationMustControls]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationRootProfile, Mettapedia.GSLT.Compilation.EvaluationRootSteps,
-  Mettapedia.GSLT.Compilation.EvaluationRootRuns, Mettapedia.GSLT.Compilation.EvaluationRootDivergence,
-  Mettapedia.GSLT.Compilation.EvaluationRootRunControls, Mettapedia.GSLT.Compilation.EvaluationRootMust]
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationRootProfile,
+  Mettapedia.GSLT.Compilation.EvaluationRootSteps,
+  Mettapedia.GSLT.Compilation.EvaluationRootRuns,
+  Mettapedia.GSLT.Compilation.EvaluationRootDivergence,
+  Mettapedia.GSLT.Compilation.EvaluationRootRunControls,
+  Mettapedia.GSLT.Compilation.EvaluationRootMust]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationStrictProfile, Mettapedia.GSLT.Compilation.EvaluationStrictStates,
-  Mettapedia.GSLT.Compilation.EvaluationStrictTraversal, Mettapedia.GSLT.Compilation.EvaluationStrictTransitions,
-  Mettapedia.GSLT.Compilation.EvaluationStrictRuns, Mettapedia.GSLT.Compilation.EvaluationStrictProgress,
-  Mettapedia.GSLT.Compilation.EvaluationStrictQueries, Mettapedia.GSLT.Compilation.EvaluationStrictRunControls]
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationStrictProfile,
+  Mettapedia.GSLT.Compilation.EvaluationStrictStates,
+  Mettapedia.GSLT.Compilation.EvaluationStrictTraversal,
+  Mettapedia.GSLT.Compilation.EvaluationStrictTransitions,
+  Mettapedia.GSLT.Compilation.EvaluationStrictRuns,
+  Mettapedia.GSLT.Compilation.EvaluationStrictProgress,
+  Mettapedia.GSLT.Compilation.EvaluationStrictQueries,
+  Mettapedia.GSLT.Compilation.EvaluationStrictRunControls]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.DeterministicSegments, Mettapedia.GSLT.Compilation.DispatchSourceResolution,
-  Mettapedia.GSLT.Compilation.DispatchRunRefinement, Mettapedia.GSLT.Compilation.DispatchRunControls,
-  Mettapedia.GSLT.Compilation.FiniteServiceReplies, Mettapedia.GSLT.Compilation.ServiceReplyCoverage,
-  Mettapedia.GSLT.Compilation.DispatchBranchingRefinement, Mettapedia.GSLT.Compilation.DispatchMaximalCommits,
-  Mettapedia.GSLT.Compilation.DispatchBranchingControls, Mettapedia.GSLT.Compilation.DispatchStoreDomain,
-  Mettapedia.GSLT.Compilation.EvaluationCommitMust, Mettapedia.GSLT.Control.DispatchView,
-  Mettapedia.GSLT.Compilation.DispatchRelationalView, Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints,
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.DeterministicSegments,
+  Mettapedia.GSLT.Compilation.DispatchSourceResolution,
+  Mettapedia.GSLT.Compilation.DispatchRunRefinement,
+  Mettapedia.GSLT.Compilation.DispatchRunControls,
+  Mettapedia.GSLT.Compilation.FiniteServiceReplies,
+  Mettapedia.GSLT.Compilation.ServiceReplyCoverage,
+  Mettapedia.GSLT.Compilation.DispatchBranchingRefinement,
+  Mettapedia.GSLT.Compilation.DispatchMaximalCommits,
+  Mettapedia.GSLT.Compilation.DispatchBranchingControls,
+  Mettapedia.GSLT.Compilation.DispatchStoreDomain,
+  Mettapedia.GSLT.Compilation.EvaluationCommitMust,
+  Mettapedia.GSLT.Control.DispatchView,
+  Mettapedia.GSLT.Compilation.DispatchRelationalView,
+  Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints,
   Mettapedia.GSLT.Compilation.DispatchPolicyPrediction]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationScopedContraction, Mettapedia.GSLT.Compilation.EvaluationScopedContractionControls,
-  Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel, Mettapedia.GSLT.Compilation.EvaluationBindingObjects,
-  Mettapedia.GSLT.Compilation.EvaluationBindingProfile, Mettapedia.GSLT.Compilation.EvaluationBindingTraversal,
-  Mettapedia.GSLT.Compilation.EvaluationBindingRuns, Mettapedia.GSLT.Compilation.EvaluationBindingQueries,
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationScopedContraction,
+  Mettapedia.GSLT.Compilation.EvaluationScopedContractionControls,
+  Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel,
+  Mettapedia.GSLT.Compilation.EvaluationBindingObjects,
+  Mettapedia.GSLT.Compilation.EvaluationBindingProfile,
+  Mettapedia.GSLT.Compilation.EvaluationBindingTraversal,
+  Mettapedia.GSLT.Compilation.EvaluationBindingRuns,
+  Mettapedia.GSLT.Compilation.EvaluationBindingQueries,
   Mettapedia.GSLT.Compilation.EvaluationBindingRunControls]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.ApproximatingSearch, Mettapedia.GSLT.Compilation.DispatchPositiveSearch,
-  Mettapedia.GSLT.Compilation.ServiceReplyGraph, Mettapedia.GSLT.Compilation.DispatchReplyGraph,
-  Mettapedia.GSLT.Compilation.TerminalPublications, Mettapedia.GSLT.Compilation.DispatchGraphObservations,
-  Mettapedia.GSLT.Compilation.DispatchGraphQueries, Mettapedia.GSLT.Compilation.DispatchGraphControls,
+#audit_standard_axioms [Mettapedia.GSLT.Control.ApproximatingSearch,
+  Mettapedia.GSLT.Compilation.DispatchPositiveSearch,
+  Mettapedia.GSLT.Compilation.ServiceReplyGraph,
+  Mettapedia.GSLT.Compilation.DispatchReplyGraph,
+  Mettapedia.GSLT.Compilation.TerminalPublications,
+  Mettapedia.GSLT.Compilation.DispatchGraphObservations,
+  Mettapedia.GSLT.Compilation.DispatchGraphQueries,
+  Mettapedia.GSLT.Compilation.DispatchGraphControls,
   Mettapedia.GSLT.Compilation.DispatchMayMustSemantics]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationMetagraphValues, Mettapedia.GSLT.Compilation.PositionedEvaluation,
-  Mettapedia.GSLT.Compilation.PositionedEvaluationAdmission, Mettapedia.GSLT.Compilation.PositionedEvaluationControls,
-  Mettapedia.GSLT.Compilation.EvaluationPortSelection, Mettapedia.GSLT.Compilation.PositionedEvaluationRunner]
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationMetagraphValues,
+  Mettapedia.GSLT.Compilation.PositionedEvaluation,
+  Mettapedia.GSLT.Compilation.PositionedEvaluationAdmission,
+  Mettapedia.GSLT.Compilation.PositionedEvaluationControls,
+  Mettapedia.GSLT.Compilation.EvaluationPortSelection,
+  Mettapedia.GSLT.Compilation.PositionedEvaluationRunner]
 
-#audit_standard_axioms [Mettapedia.GSLT.Control.QueryOccurrences, Mettapedia.GSLT.Compilation.IndexedQueryInstances,
-  Mettapedia.GSLT.Compilation.IndexedFactFirings, Mettapedia.GSLT.Compilation.IndexedQueryCompiler,
-  Mettapedia.GSLT.Compilation.IndexedQueryWitnesses, Mettapedia.GSLT.Compilation.IndexedQuerySaturation,
+#audit_standard_axioms [Mettapedia.GSLT.Control.QueryOccurrences,
+  Mettapedia.GSLT.Compilation.IndexedQueryInstances,
+  Mettapedia.GSLT.Compilation.IndexedFactFirings,
+  Mettapedia.GSLT.Compilation.IndexedQueryCompiler,
+  Mettapedia.GSLT.Compilation.IndexedQueryWitnesses,
+  Mettapedia.GSLT.Compilation.IndexedQuerySaturation,
   Mettapedia.GSLT.Compilation.IndexedQueryWitnessControls]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationSortedFrames, Mettapedia.GSLT.Compilation.EvaluationSortedProfile,
-  Mettapedia.GSLT.Compilation.EvaluationSortedTraversal, Mettapedia.GSLT.Compilation.EvaluationSortedRuns,
-  Mettapedia.GSLT.Compilation.EvaluationSortedQueries, Mettapedia.GSLT.Compilation.EvaluationSortedRunControls]
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationSortedFrames,
+  Mettapedia.GSLT.Compilation.EvaluationSortedProfile,
+  Mettapedia.GSLT.Compilation.EvaluationSortedTraversal,
+  Mettapedia.GSLT.Compilation.EvaluationSortedRuns,
+  Mettapedia.GSLT.Compilation.EvaluationSortedQueries,
+  Mettapedia.GSLT.Compilation.EvaluationSortedRunControls]
 
 #audit_standard_axioms [Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityGuardTiming]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.GeneratedVariableNames, Mettapedia.GSLT.Compilation.DispatchMustResolution,
-  Mettapedia.GSLT.Compilation.DispatchInstructionFiring, Mettapedia.GSLT.Compilation.ServiceContinuation,
-  Mettapedia.GSLT.Compilation.DispatchStageMachine, Mettapedia.GSLT.Compilation.DispatchStageWiring,
-  Mettapedia.GSLT.Compilation.DispatchStageProtocol, Mettapedia.GSLT.Compilation.DispatchStrategyContexts,
-  Mettapedia.GSLT.Compilation.DispatchStageAdmission, Mettapedia.GSLT.Compilation.DispatchStageInvariant,
-  Mettapedia.GSLT.Compilation.DispatchStageRefinement, Mettapedia.GSLT.Compilation.DispatchStageRuns,
-  Mettapedia.GSLT.Compilation.DispatchPublicStages, Mettapedia.GSLT.Compilation.DispatchPublicMust,
-  Mettapedia.GSLT.Compilation.DispatchSourceCoverage, Mettapedia.GSLT.Compilation.GrowingDispatch,
-  Mettapedia.GSLT.Compilation.DispatchPublicStageControls, Mettapedia.GSLT.Compilation.DispatchPublicReadback]
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.GeneratedVariableNames,
+  Mettapedia.GSLT.Compilation.DispatchMustResolution,
+  Mettapedia.GSLT.Compilation.DispatchInstructionFiring,
+  Mettapedia.GSLT.Compilation.ServiceContinuation,
+  Mettapedia.GSLT.Compilation.DispatchStageMachine,
+  Mettapedia.GSLT.Compilation.DispatchStageWiring,
+  Mettapedia.GSLT.Compilation.DispatchStageProtocol,
+  Mettapedia.GSLT.Compilation.DispatchStrategyContexts,
+  Mettapedia.GSLT.Compilation.DispatchStageAdmission,
+  Mettapedia.GSLT.Compilation.DispatchStageInvariant,
+  Mettapedia.GSLT.Compilation.DispatchStageRefinement,
+  Mettapedia.GSLT.Compilation.DispatchStageRuns,
+  Mettapedia.GSLT.Compilation.DispatchPublicStages,
+  Mettapedia.GSLT.Compilation.DispatchPublicMust,
+  Mettapedia.GSLT.Compilation.DispatchSourceCoverage,
+  Mettapedia.GSLT.Compilation.GrowingDispatch,
+  Mettapedia.GSLT.Compilation.DispatchPublicStageControls,
+  Mettapedia.GSLT.Compilation.DispatchPublicReadback]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationSourceInventory, Mettapedia.GSLT.Compilation.EvaluationSourceEntries,
-  Mettapedia.GSLT.Compilation.EvaluationSourceReturns, Mettapedia.GSLT.Compilation.EvaluationSourceTraversal,
-  Mettapedia.GSLT.Compilation.EvaluationSourceContractions, Mettapedia.GSLT.Compilation.EvaluationReaderInventory,
-  Mettapedia.GSLT.Compilation.EvaluationReadTraversal, Mettapedia.GSLT.Compilation.EvaluationPreparationCoverage,
-  Mettapedia.GSLT.Compilation.EvaluationHeterogeneousFamily, Mettapedia.GSLT.Compilation.EvaluationHeterogeneousReadings,
-  Mettapedia.GSLT.Compilation.EvaluationHeterogeneousCoverage, Mettapedia.GSLT.Compilation.EvaluationRegisterHygiene,
-  Mettapedia.GSLT.Compilation.EvaluationEmissionHygiene, Mettapedia.GSLT.Compilation.EvaluationNullaryCollisions]
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationSourceInventory,
+  Mettapedia.GSLT.Compilation.EvaluationSourceEntries,
+  Mettapedia.GSLT.Compilation.EvaluationSourceReturns,
+  Mettapedia.GSLT.Compilation.EvaluationSourceTraversal,
+  Mettapedia.GSLT.Compilation.EvaluationSourceContractions,
+  Mettapedia.GSLT.Compilation.EvaluationReaderInventory,
+  Mettapedia.GSLT.Compilation.EvaluationReadTraversal,
+  Mettapedia.GSLT.Compilation.EvaluationPreparationCoverage,
+  Mettapedia.GSLT.Compilation.EvaluationHeterogeneousFamily,
+  Mettapedia.GSLT.Compilation.EvaluationHeterogeneousReadings,
+  Mettapedia.GSLT.Compilation.EvaluationHeterogeneousCoverage,
+  Mettapedia.GSLT.Compilation.EvaluationRegisterHygiene,
+  Mettapedia.GSLT.Compilation.EvaluationEmissionHygiene,
+  Mettapedia.GSLT.Compilation.EvaluationNullaryCollisions]
 
-#audit_standard_axioms [Mettapedia.GSLT.Compilation.RecursiveGuestIsolation, Mettapedia.GSLT.Compilation.RecursiveGuestInventory,
-  Mettapedia.GSLT.Compilation.RecursiveGuestPort, Mettapedia.GSLT.Compilation.RecursiveGuestContraction,
-  Mettapedia.GSLT.Compilation.RecursiveGuestReading, Mettapedia.GSLT.Compilation.RecursiveGuestIsolationControls,
-  Mettapedia.GSLT.Compilation.EvaluationRealizationMust, Mettapedia.GSLT.Compilation.EvaluationPreparedMust,
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.RecursiveGuestIsolation,
+  Mettapedia.GSLT.Compilation.RecursiveGuestInventory,
+  Mettapedia.GSLT.Compilation.RecursiveGuestPort,
+  Mettapedia.GSLT.Compilation.RecursiveGuestContraction,
+  Mettapedia.GSLT.Compilation.RecursiveGuestReading,
+  Mettapedia.GSLT.Compilation.RecursiveGuestIsolationControls,
+  Mettapedia.GSLT.Compilation.EvaluationRealizationMust,
+  Mettapedia.GSLT.Compilation.EvaluationPreparedMust,
   Mettapedia.GSLT.Compilation.EvaluationPreparedMustControls]
 
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.CommitPrefixReadback]
 
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationFaultReadback,
-  Mettapedia.GSLT.Compilation.EvaluationStackDecoder, Mettapedia.GSLT.Compilation.EvaluationPreparedFaults,
-  Mettapedia.GSLT.Compilation.EvaluationDispatchSuspension, Mettapedia.GSLT.Compilation.EvaluationPreparedFaultControls,
+  Mettapedia.GSLT.Compilation.EvaluationStackDecoder,
+  Mettapedia.GSLT.Compilation.EvaluationPreparedFaults,
+  Mettapedia.GSLT.Compilation.EvaluationDispatchSuspension,
+  Mettapedia.GSLT.Compilation.EvaluationPreparedFaultControls,
   Mettapedia.GSLT.Compilation.EvaluationTerminalCommits]
 
-#audit_standard_axioms [
-  Mettapedia.GSLT.Compilation.DemandFrontier,
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.DemandFrontier,
   Mettapedia.GSLT.Compilation.EvaluationLookupTrace,
   Mettapedia.GSLT.Compilation.SharedPortEvaluation,
   Mettapedia.GSLT.Compilation.SharedPortReceipts,
@@ -433,13 +595,11 @@ import Mettapedia.GSLT.Compilation.EvaluationPremiseControls
   Mettapedia.GSLT.Compilation.EvaluationMetagraphScheduling,
   Mettapedia.GSLT.Compilation.EvaluationMetagraphSchedulingControls]
 
-#audit_standard_axioms [
-  Mettapedia.GSLT.Compilation.ErlangContinuationRules,
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.ErlangContinuationRules,
   Mettapedia.GSLT.Compilation.ErlangContinuationExecution,
   Mettapedia.GSLT.Compilation.ErlangContinuationEntry]
 
-#audit_standard_axioms [
-  Mettapedia.GSLT.Compilation.EvaluationBlockProvenance,
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationBlockProvenance,
   Mettapedia.GSLT.Compilation.EvaluationConstructorTyping,
   Mettapedia.GSLT.Compilation.EvaluationContextValidation,
   Mettapedia.GSLT.Compilation.EvaluationContractionRowTyping,
@@ -651,7 +811,61 @@ import Mettapedia.GSLT.Compilation.EvaluationPremiseControls
   Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRounds,
   Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRules,
   Mettapedia.GSLT.Compilation.EvaluationClosedPremiseWire,
-  Mettapedia.GSLT.Compilation.EvaluationClosedPremiseInstallation]
+  Mettapedia.GSLT.Compilation.EvaluationClosedPremiseInstallation,
+  Mettapedia.GSLT.Compilation.EvaluationClosedPremiseReceipts]
+
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationClosedPremiseSerialization,
+  Mettapedia.GSLT.Compilation.EvaluationClosedPremiseServiceEmission,
+  Mettapedia.GSLT.Compilation.EvaluationClosedPremisePrefixEmission,
+  Mettapedia.GSLT.Compilation.EvaluationClosedPremisePacketRoundtrip]
+
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationClosedPremiseControlTable,
+  Mettapedia.GSLT.Compilation.EvaluationClosedPremiseControlLayout,
+  Mettapedia.GSLT.Compilation.EvaluationClosedPremiseControlInstallation,
+  Mettapedia.GSLT.Compilation.EvaluationClosedPremiseControlExecution]
+
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationAuthoredPrivateCalls]
+
+-- Scoped evaluation and its storage interfaces are audited by `ScopedEvaluationAudit`.
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.PrivateCalls.Source.Controller,
+  Mettapedia.GSLT.Compilation.PrivateCalls.Source.ControllerReadback,
+  Mettapedia.GSLT.Compilation.PrivateCalls.Source.ControllerRealization,
+  Mettapedia.GSLT.Compilation.PrivateCalls.Source.EvaluationWord,
+  Mettapedia.GSLT.Compilation.PrivateCalls.Source.WordRealization,
+  Mettapedia.GSLT.Compilation.EvaluationLocalPrivateCalls,
+  Mettapedia.GSLT.Compilation.EvaluationLocalMeteredCalls,
+  Mettapedia.GSLT.Compilation.EvaluationLocalMeteredReadback,
+  Mettapedia.GSLT.Control.FairOccurrenceKeys,
+  Mettapedia.GSLT.Compilation.EvaluationLocalWordSourceDelivery,
+  Mettapedia.GSLT.Compilation.Hosting.Premises.NeedCalls,
+  Mettapedia.GSLT.Compilation.Hosting.Premises.SharedCalls,
+  Mettapedia.GSLT.Compilation.PrivateCalls.Compile]
+
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationGroundRules,
+  Mettapedia.GSLT.Compilation.EvaluationGroundRunReceipt,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedReference,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedMust,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedSourceMust,
+  Mettapedia.GSLT.Control.EvaluationFrontierWork]
+
+#audit_standard_axioms [Mettapedia.GSLT.Control.EvaluationMustSegments,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedFrames,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedFrameTransitions,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedFrameMust]
+
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationGuardedFrameCoverage,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedRouteCoverage,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedSourceTyping]
+
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationGuardedRootMenu,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedEmittedRoot,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedRootEmission,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedEmissionAgreement]
+
+#audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationGuardedFrameEmission,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedAuthoredFrames,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedFrameAgreement,
+  Mettapedia.GSLT.Compilation.EvaluationGuardedReadiness]
 
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.EvaluationScopedSource,
   Mettapedia.GSLT.Compilation.EvaluationScopedSourceControls,

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessArgumentBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessArgumentBoundary
 
 /-!
 # Literal argument delivery in the checked first-success worker
@@ -8,6 +10,8 @@ without changing their binding record. The proof composes one checked cast
 with the actual argument continuation steps; it does not unfold a whole
 program execution or introduce another evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

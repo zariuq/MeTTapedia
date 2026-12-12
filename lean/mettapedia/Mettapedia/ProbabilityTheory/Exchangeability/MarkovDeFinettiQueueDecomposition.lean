@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransport
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransport
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
 
 /-! LLM primer:
 - Adjacent carrier transport = queue transposition for a single state.
@@ -10,6 +12,8 @@ import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridge
 
 # Per-Row Exchangeability from Carrier Transport
 -/
+
+@[expose] public section
 
 noncomputable section
 

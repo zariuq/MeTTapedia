@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Collections.CanonicalForm
-import Mettapedia.Languages.MeTTa.SpaceValues
+module
+
+public import Mettapedia.Algebra.Collections.CanonicalForm
+public import Mettapedia.Languages.MeTTa.SpaceValues
 
 /-!
 # Collection values and the values of spaces
@@ -19,6 +21,9 @@ and the operations on values of `Languages.MeTTa.SpaceValues`.
   answers have different first-occurrence lists
   (`Controls.first_occurrences_depend_on_enumeration`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

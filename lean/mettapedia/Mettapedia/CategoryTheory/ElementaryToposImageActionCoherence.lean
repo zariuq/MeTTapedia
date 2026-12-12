@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ElementaryToposImageComprehensionAction
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImageComprehensionAction
 
 /-!
 # Identity and composition of the elementary-topos adjunction action
@@ -7,6 +9,8 @@ The comparisons retain both actual fibration endpoint maps and their
 complete invertible comprehension square. They compare the mapped arrow
 presentations without identifying independently chosen image objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

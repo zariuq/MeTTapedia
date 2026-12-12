@@ -1,7 +1,8 @@
-import Mettapedia.GSLT.Control.EvaluationMust
-import Mettapedia.GSLT.Control.EvaluationObservationControls
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Control.EvaluationMust
+public import Mettapedia.GSLT.Control.EvaluationObservationControls
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
 
 /-! # Universal eventual reports on the authored search fork
 
@@ -9,12 +10,15 @@ The source has three ordered outcomes at Start, two of which return Answer.
 The remaining branch goes to Spin, whose sole rule steps back to Spin.
 Publishing Answer on the other branches leaves this maximal path possible.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Must.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation.Examples
-open private scan spin scanSelected spinSelected from Mettapedia.GSLT.Control.EvaluationObservationControls
+open Mettapedia.GSLT.Control.AuthoredEvaluation (scan spin scanSelected spinSelected)
 
 def value : Report → Bool
   | .value _ => true
@@ -24,12 +28,14 @@ def answer : Report → Bool
   | .value t => t == node "Answer"
   | _ => false
 
-private def trial (text : String) (hit : Report → Bool) (rounds : Nat) :=
+protected def trial (text : String) (hit : Report → Bool) (rounds : Nat) :=
   (deriveModule [] FairAlternatives.module text).toOption.map
     fun m => query m RelationEnv.empty hit rounds (node "Start")
 
-private def live : String := "(evaluation (values \"Answer\"))"
-private def doneStrategy : String := "(evaluation (values \"Spin\" \"Answer\"))"
+protected def live : String := "(evaluation (values \"Answer\"))"
+protected def doneStrategy : String := "(evaluation (values \"Spin\" \"Answer\"))"
+
+open Mettapedia.GSLT.Control.AuthoredEvaluation.Must.Controls (trial live doneStrategy)
 
 set_option maxHeartbeats 6000000
 set_option maxRecDepth 8192
@@ -67,11 +73,13 @@ theorem first_observation :
 
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness (LTS Run)
 
-private def service : LTS Bool Bool where
+protected def service : LTS Bool Bool where
   Allowed _ _ := True
   next s move := s || move
 
-private def edges (s : Bool) : Finset Bool := {s,true}
+protected def edges (s : Bool) : Finset Bool := {s,true}
+
+open Mettapedia.GSLT.Control.AuthoredEvaluation.Must.Controls (service edges)
 
 /-- The same finite system fails unrestricted must, while every path weakly
 fair for the perpetually enabled service action visits the goal. -/

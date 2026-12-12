@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorPrograms
-import Mettapedia.TypeTheory.IndexedContainerInduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PairSpine
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorPrograms
+public import Mettapedia.TypeTheory.IndexedContainerInduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PairSpine
 
 /-!
 # A proof-relevant `All` family derived from native Vector elimination
@@ -18,6 +20,9 @@ an unrelated vector of the same length.
 The construction uses the existing formed Nat/Vec signature and its checked
 iota decoder.  It introduces no new primitive declaration or conversion rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursiveCallAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursiveCallAbstraction
 
 /-!
 # Declared computations along call substitutions
@@ -11,6 +13,8 @@ of the term: a call of `f` is never a pattern's constructor form. So the
 recursor's computation rules reflect along call substitutions for `f`, and
 they rewrite applications of constants other than `f`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

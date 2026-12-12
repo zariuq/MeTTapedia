@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOffers
-import Mettapedia.Languages.MeTTa.HE.EquationFrontierAgreement
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOffers
+public import Mettapedia.Languages.MeTTa.HE.EquationFrontierAgreement
 
 /-! Equations have two different boundaries. Entry reads the reached
 space, including every negative match. Retrying a retained occurrence
 uses the saved instance and its constraints, without a new query. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +32,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheS
 
 variable {Context World : Type}
 
-private def atRequest (request : Request) (world : World) (label : Context) (stack : List Continuation)
+def atRequest (request : Request) (world : World) (label : Context) (stack : List Continuation)
     (parents : List (Parent Context)) (history : List Result) : Focus Context World :=
   ⟨world, label, .work request.task, stack, parents, history⟩
 

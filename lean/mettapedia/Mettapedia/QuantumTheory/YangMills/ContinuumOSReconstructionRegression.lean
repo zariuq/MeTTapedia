@@ -1,8 +1,12 @@
-import Mettapedia.QuantumTheory.YangMills.ContinuumOSReconstruction
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ContinuumOSReconstruction
 
 /-!
 # Regression checks for the Yang-Mills continuum OS reconstruction scaffold
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

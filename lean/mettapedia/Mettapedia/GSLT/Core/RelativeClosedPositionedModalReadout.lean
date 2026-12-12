@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalNativeMeaning
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalNativeMeaning
 
 /-!
 # Complete native readouts of actual generated modal arrows
@@ -8,6 +10,9 @@ and the independently checked parser value. They transport the actual
 quotient functor image to the independently constructed native operator.
 Every function argument and parameter is retained by this equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

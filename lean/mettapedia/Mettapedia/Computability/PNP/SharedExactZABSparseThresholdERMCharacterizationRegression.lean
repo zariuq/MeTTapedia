@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdERMCharacterization
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdERMCharacterization
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

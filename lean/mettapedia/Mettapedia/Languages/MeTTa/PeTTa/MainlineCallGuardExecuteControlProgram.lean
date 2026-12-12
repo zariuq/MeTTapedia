@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
 
 /-!
 # Inspectable control program for hot PeTTa call guards
@@ -15,6 +17,9 @@ interpreter below and by a structural lowering to target control.  Removing a
 load-bearing instruction makes the corresponding source state unhandled, as
 the negative canaries demonstrate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteControlProgram
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ExportCodec
+module
+
+public import Mettapedia.Languages.HOLLight.ExportCodec
 
 /-!
 # Selected source theories for the shared HOL receiver
@@ -12,6 +14,9 @@ prepopulate the receiving proof cache or authorize further source axioms.
 Logical derivations below are relative to these selected commitments. Their
 interpretation in a model is a separate mathematical obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

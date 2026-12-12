@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionAdmission
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLImpredicativeDenotation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionAdmission
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLImpredicativeDenotation
 
 /-!
 # Source-definition admission and the denotation of its native δ target
@@ -11,6 +13,9 @@ body in any later context. This does not yet assign a denotation to the new
 native declaration name or assert δ preservation for an arbitrary model of
 declarations; that requires a model extension respecting the definition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryLocalPC
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryLocalPC
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
 
 /-!
 # Admission at the realized optimizer displacement
@@ -17,6 +19,8 @@ optimizer formula is assumed.  Consequently the theorem applies to momentum,
 adaptive preconditioning, decoupled regularization, and any later optimizer
 whose realized displacement can be measured.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 namespace RealizedDisplacementAdmission

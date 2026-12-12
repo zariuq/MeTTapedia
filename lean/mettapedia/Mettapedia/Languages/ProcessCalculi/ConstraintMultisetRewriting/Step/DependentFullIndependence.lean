@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
 
 /-!
 # Independence at dependent frames: the diamond of firings without helpers
@@ -33,6 +35,8 @@ queries, independence is exactly the admission of both orders (`independent_iff_
 (`admits_toFiring`, `after_toFiring`), so the diamond holds for the step itself, with composites that
 agree (`State.Agree`): one frame, the same present occurrences and labels, and equivalent knowledge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

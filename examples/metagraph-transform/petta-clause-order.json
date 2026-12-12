@@ -1,0 +1,36 @@
+{
+  "format":"petta-clause-order-v1",
+  "separatingCalls":{
+    "nonlinear-overlap":["red","red"],
+    "renamed-apart":["(box witness)","(tag (box witness))"],
+    "cons-meets-expression":["(a b c)"],
+    "same-head-and-tail":["(())"],
+    "proper-tail":["(a b c)","(b c)"],
+    "duplicate-success":["witness"],
+    "late-inversion":["blue"],
+    "nested-nonlinear-cons-conflict":["((tag red red) next)"]
+  },
+  "plans":[
+    {"name":"nonlinear-disjoint","patterns":[["$x","$x"],["red","blue"]],"order":[1,0],"result":"ready","probes":[["red","blue"],["blue","blue"]],"host":true},
+    {"name":"nonlinear-overlap","patterns":[["$x","$x"],["red","red"]],"order":[1,0],"result":"conflict","probes":[["red","red"],["red","blue"]],"host":true},
+    {"name":"nested-cycle","patterns":[["$x","(tag $x)"],["(tag $y)","$y"]],"order":[1,0],"result":"ready","probes":[["a","(tag a)"],["(tag a)","a"]],"host":true},
+    {"name":"renamed-apart","patterns":[["$x","(tag $x)"],["(box $x)","(tag (box $x))"]],"order":[1,0],"result":"conflict","probes":[["(box a)","(tag (box a))"]],"host":true},
+    {"name":"cons-meets-expression","patterns":[["(cons $head $tail)"],["(a b c)"]],"order":[1,0],"result":"conflict","probes":[["(a b c)"],["()"]],"host":true},
+    {"name":"improper-tail","patterns":[["(cons a b)"],["(cons a b)"]],"order":[1,0],"result":"ready","probes":[["(a b)"],["()"]],"host":false},
+    {"name":"same-head-and-tail","patterns":[["(cons $x $x)"],["(())"]],"order":[1,0],"result":"conflict","probes":[["(())"]],"host":true},
+    {"name":"tail-shared-across-operands","patterns":[["(cons a $xs)","$xs"],["(a b c)","(b z)"]],"order":[1,0],"result":"ready","probes":[["(a b c)","(b c)"],["(a b c)","(b z)"]],"host":true},
+    {"name":"proper-tail","patterns":[["(cons a $xs)","$xs"],["(a b c)","(b c)"]],"order":[1,0],"result":"conflict","probes":[["(a b c)","(b c)"]],"host":true},
+    {"name":"duplicate-success","patterns":[["$x"],["$x"]],"order":[1,0],"result":"conflict","probes":[["blue"]],"host":true},
+    {"name":"disjoint-arity","patterns":[[],["a"],["a","b"]],"order":[2,1,0],"result":"ready","probes":[[],["a"],["a","b"]],"host":false},
+    {"name":"several-independent-swaps","patterns":[["red"],["$x","$x"],["green"],["red","blue"]],"order":[3,2,1,0],"result":"ready","probes":[["red"],["red","blue"],["a","a"]],"host":true},
+    {"name":"late-inversion","patterns":[["red"],["blue"],["blue"],["green"]],"order":[0,2,1,3],"result":"conflict","probes":[["blue"]],"host":true},
+    {"name":"no-reorder-with-overlap","patterns":[["$x"],["red"],["$x"]],"order":[0,1,2],"result":"ready","probes":[["red"],["blue"]],"host":true},
+    {"name":"bad-duplicate","patterns":[["a"],["b"]],"order":[1,1],"result":"invalid","probes":[],"host":false},
+    {"name":"bad-omission","patterns":[["$x"]],"order":[],"result":"invalid","probes":[],"host":false},
+    {"name":"bad-index","patterns":[["$x"]],"order":[1],"result":"invalid","probes":[],"host":false},
+    {"name":"empty","patterns":[],"order":[],"result":"ready","probes":[[]],"host":false},
+    {"name":"nested-nonlinear-cons","patterns":[["(cons (tag $x $x) $tail)"],["((tag red blue) next)"]],"order":[1,0],"result":"ready","probes":[["((tag red red) next)"],["((tag red blue) next)"]],"host":true},
+    {"name":"nested-nonlinear-cons-conflict","patterns":[["(cons (tag $x $x) $tail)"],["((tag red red) next)"]],"order":[1,0],"result":"conflict","probes":[["((tag red red) next)"]],"host":true}
+  ]
+}
+

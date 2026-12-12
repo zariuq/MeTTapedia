@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteWitnesses
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteWitnesses
 
 /-!
 # Original local declaration checks observe finite certificate support
@@ -8,6 +10,9 @@ actual constant annotations can query the certificate provider. Source
 binding checks, declaration freshness, provenance and all other parameters
 remain those of the original operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

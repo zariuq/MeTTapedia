@@ -1,12 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleReadoutCache
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution.Traversal
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
-import Mettapedia.OSLF.NativeTypes.Semantics.Families
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierComparison
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoDepthOne
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleReadoutCache
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution.Traversal
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
+public import Mettapedia.OSLF.NativeTypes.Semantics.Families
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierComparison
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoDepthOne
 
 /-!
 # Ordered scoped programs executed by the authored MeTTa driver
@@ -24,6 +26,9 @@ transports existential and universal target predicates.
 The quoted execution claims require no registered dynamic relations; native
 primitive service execution requires its own correspondence proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -82,10 +87,10 @@ def programObservationTerm (invocations : List Invocation) : Term :=
     [encodeList observationTerm invocations,
      encodeList ScopedRuleJobReadoutExecution.receiptTerm (invocations.flatMap receipts)]
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
 
 private inductive Helper where | receipts | job | run | requests | execute
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Chaitin.GSLT.TableIteration
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables
-import Mettapedia.Languages.TuringMachine.MathlibBridge
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.TableIteration
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables
+public import Mettapedia.Languages.TuringMachine.MathlibBridge
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
 
 /-!
 # Bisimulation at complete historical Lisp table iterations
@@ -18,6 +20,9 @@ terminal configuration. Elementary evaluator steps inside a Lisp invocation
 are hidden by the explicit iteration boundary; this is a block comparison,
 not a weak-bisimulation theorem for arbitrary native PeTTa executions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

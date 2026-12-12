@@ -35,6 +35,23 @@ def leattaIntegrationEnabled : Bool := (get_config? leatta).isSome
 meta if leattaIntegrationEnabled then
   require MettaHyperonFull from "../externals/LeaTTa"
 
+/- The transform engine's Lean specification (TCalcSpec), for proofs about the engine's step. It
+lives in the sibling tcalc checkout. The ordinary MeTTapedia profile neither resolves nor builds
+it; to opt in, reconfigure with `-Ktcalc` and the recorded package override:
+`lake build -R -Ktcalc --packages=tcalc-packages.json TCalcIntegration`. -/
+def tcalcIntegrationEnabled : Bool := (get_config? tcalc).isSome
+
+meta if tcalcIntegrationEnabled then
+  require tcalc_spec from "../../../tcalc/reference/lean"
+
+/- Optional semantic set-model bridge (con-leche, Lean 4.36.0, zero dependencies).
+The ordinary MeTTapedia profile neither resolves nor builds it; to opt in, pass
+`-Kconleche --packages=conleche-packages.json ConLecheIntegration`. -/
+def conlecheIntegrationEnabled : Bool := (get_config? conleche).isSome
+
+meta if conlecheIntegrationEnabled then
+  require «con-leche» from "../../../repos/con-leche"
+
 require algorithms from "../algorithms"
 
 require mettail_core from "../batteries/mettail-core"
@@ -64,6 +81,22 @@ input_dir primeMotivationSources where
   filter := .extension "metta"
 
 @[default_target] lean_lib Mettapedia
+
+/-- Qualification of the contextual Transform step and its scoped language instances. -/
+lean_lib HigherOrderTransform where
+  roots := #[
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ScopedPremiseBeta,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferBatchControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferStepControls,
+    `Mettapedia.Languages.Megalodon.ScopedTransformPremiseControls,
+    `Mettapedia.Languages.Megalodon.ScopedTransformTermBinders,
+    `Mettapedia.Logic.TierZero.Adequacy.HOLScopedTransformRules,
+    `Mettapedia.Languages.MeTTa.PeTTa.ScopedBindingReturnControls,
+    `Mettapedia.Languages.MeTTa.HE.ScopedUnifyPremiseControls,
+    `Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaPreparedImportControls,
+    `Mettapedia.Languages.MeTTa.SpaceTheory.ReachedScopedRules,
+    `Mettapedia.Languages.MeTTa.SpaceTheory.ReachedRuleReplay,
+    `Mettapedia.Languages.MeTTa.SpaceTheory.ReachedTypedCalls]
 
 /-- Maintained logic-programming theory and executable graph-runtime modules. -/
 lean_lib LogicProgrammingTheory where
@@ -125,6 +158,201 @@ lean_lib AbstractMachines where
     `Mettapedia.Languages.MeTTa.Translation.HEPeTTaOpenRecursive,
     `Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslate,
     `Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OrderedRealizations]
+
+/-- Validation (checkers of external traces, receipts and certificates, with their soundness) and
+format tools (readers, serializers, wire and trace codecs): the two homes that theory never imports.
+Every module under `Mettapedia.Validation` and `Mettapedia.Tools.Formats` belongs here, so none of
+them is reachable only through an executable. Not a default target: build it by name. -/
+lean_lib ValidationAndFormats where
+  roots := #[]
+  globs := #[Glob.submodules `Mettapedia.Validation, Glob.submodules `Mettapedia.Tools.Formats]
+
+/-- Layers of the transform calculus kept by the cleanup, built here until they are consolidated
+into `Mettapedia.TransformCalculus`: the dependent frame action and its unifier
+(`ContextualDependent*`), unification with universe levels, native types and typing after the match,
+extensional equality and programs on the dependent step, proof-relevant runs, lemmas of the
+source language on binder-core runs and contextual indexing, the logic over the step (modalities,
+adequacy, distinctions, prices, numbers, inductive types), and languages as strategies over the
+step's runs with HE's machine placed on the step. Not a default target: build it by name. -/
+lean_lib TransformCalculusLayers where
+  roots := #[
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Decision,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Dialects,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Observed,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Remainder,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Variants,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramFreeBisimilarity.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3ControlsHeads,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingBudgetControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingReplayControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsPattern,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsSpinesControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConversionBudgetControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConversionReplay,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPruneControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveLocalsControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDispatchControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimControlsRun,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseControlsProjections,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseControlsRefutes,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreConservativityControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentReplay,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRigidRefutationControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentHeadViewControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlaceClosureControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionRecoveryControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureReorderRefutes,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalCheckingControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizedPruningControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternArityControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringUnary,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolverExchangeControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPermutationControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingRecognition,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopeControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopedDispatchControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigmaExpansionControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativeFixedRun,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesLeastRun,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesNarrowExact,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesNarrowPosition,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursRebound,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursRepaired,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairsPrincipal,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairsRefuted,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairsSortRun,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairsWithinRun,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesRetypedRun,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSortRun,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniversal,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Syntax.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.AcceptanceOnTheRepairedStep,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NormalEvaluatorStore,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NormalFrameTransport,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.QueryProjection,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.TerminalAnswers,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.Overview,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreGradeControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreHelperZonedControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreNeutralControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCorePreparedControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreReadingControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightHarris,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightInterchangeControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightSeparatedControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightTransfer,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesReachDeputy,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachPublication,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachTemplatePublication,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AdmissionFactoredBoolean,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CrossingControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationRecheckControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FiniteScopeControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderAliasBoundaryControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderAskLocalityControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderJointConservativityControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicence,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FixedMatchingControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutAbsenceControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutBoundaryControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutSharedReadControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InstanceLiftingControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaComparisonControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearHornAdequacyControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsBridges,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsCall,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsDatalog,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ObservationCoverageReversalControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OrderedPredicateQueryAdmissionControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryBatchControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryCompositionControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryMM2,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQuerySourceControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalCompositionControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProjectedAnswerSets,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofUseControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.QuotedLambdaControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceProjection,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadPortPushoutControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadinessPersistenceControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionTakes,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResolvedBindingAuthorityControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceObservationControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceProcessControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RhoContinuationControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleTraversal,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopePullbackControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StratifiedQueryCollectionControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SymbolicPredicateTable,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.TellDependentGuards,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.TensorSequentControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationEnumerationProgress,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedActivationControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedConnectionControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CompletedOutputOrder,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DataRequestFootprint,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactInteractionExecution,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceAuthorityControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceBindingAuthorityControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferencePathFunctorControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedNativePathControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedApplicationControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceNaturalityControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InteractionFormationControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedRequestLifting,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MatchingReceiptSelection,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategoryProductControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestOccurrenceLifting,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequiredLocation,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaSchedules]
+
+/- The modules that import the transform engine's Lean specification (TCalcSpec): built only
+under `-Ktcalc`, so that the ordinary profile never sees them. -/
+meta if tcalcIntegrationEnabled then
+@[default_target] lean_lib TCalcIntegration where
+  roots := #[`Mettapedia.GSLT.Compilation.Hosting.EngineStep.Theories]
+  globs := #[Glob.submodules `Mettapedia.GSLT.Compilation.Hosting.EngineStep,
+    Glob.submodules `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReferenceSpecification]
+
+/- Modules bridging Lean4Lean's typed core, and the typed Lean specification through it, into
+con-leche's set model: built only under `-Kconleche`, so the ordinary profile never sees them. -/
+meta if conlecheIntegrationEnabled then
+@[default_target] lean_lib ConLecheIntegration where
+  roots := #[
+    `Mettapedia.Languages.Lean.ConLecheModel.CoreSoundness,
+    `Mettapedia.Languages.Lean.ConLecheModel.ZFSetInstance,
+    `Mettapedia.Languages.Lean.ConLecheModel.TypedSpecSoundness]
 
 /- Maximal roots of the modules whose declared semantics or executable
 comparison depends on LeaTTa.  Their local imports are built recursively. -/
@@ -1075,13 +1303,13 @@ lean_exe gsltNativeCheck where
   root := `Mettapedia.GSLT.LanguageDef.CheckGSLTILNative
 
 lean_exe gsltRewriteCheck where
-  root := `Mettapedia.GSLT.Tools.CheckRewriteRecipe
+  root := `Mettapedia.Validation.GSLT.CheckRewriteRecipe
 
 lean_exe gsltResourceHistoryCheck where
   root := `scripts.check_resource_history
 
 lean_exe nativeInferenceCheck where
-  root := `Mettapedia.Logic.CheckNativeInference
+  root := `Mettapedia.Validation.Logic.CheckNativeInference
 
 lean_exe nativeIndexedMachineFormationCheck where
   root := `scripts.check_native_indexed_machine_formation
@@ -1099,7 +1327,7 @@ lean_exe authoredBindingEquations where
   root := `Mettapedia.GSLT.LanguageDef.CheckAuthoredBindingEquations
 
 lean_exe authoredPremises where
-  root := `Mettapedia.OSLF.MeTTaIL.CheckAuthoredPremises
+  root := `Mettapedia.Validation.MeTTaIL.CheckAuthoredPremises
 
 lean_exe candidateBindingEquations where
   root := `Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CheckCandidateBindingEquations
@@ -1113,4 +1341,8 @@ lean_exe oslf where
 
 lean_exe sourceSyntax where
   root := `Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxMain
+  supportInterpreter := true
+
+lean_exe preludeRun where
+  root := `Mettapedia.Validation.Lean.PreludeRunMain
   supportInterpreter := true

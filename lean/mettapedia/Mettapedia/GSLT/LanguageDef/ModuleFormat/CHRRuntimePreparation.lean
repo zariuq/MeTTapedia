@@ -1,10 +1,25 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompiler
-import Mathlib.Data.List.ReduceOption
-import Std.Data.String.ToInt
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompiler
+public import Mathlib.Data.List.ReduceOption
+public import Std.Data.String.ToInt
+-- rfl/show evaluate hostShape? on concrete JSON objects (Lean.Json.mkObj/getObjVal?, string search and repr bodies are not exposed upstream)
+import all Lean.Data.Json.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Int.Repr
+import all Init.Data.Iterators.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Search
 
 /-! The preparer's definitions are the proved program. The emitted text is
 the rendering of the machine followed by the port; the source reader reads
 it back as exactly that program. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

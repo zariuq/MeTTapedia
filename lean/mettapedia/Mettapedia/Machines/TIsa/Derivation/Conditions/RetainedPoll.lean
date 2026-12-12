@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursor
-import Mettapedia.GSLT.Dynamics.EpochAllocationWindow
-import Mettapedia.GSLT.Dynamics.EpochRelocation
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursor
+public import Mettapedia.GSLT.Dynamics.EpochAllocationWindow
+public import Mettapedia.GSLT.Dynamics.EpochRelocation
 
 /-!
 # Polling a saved continuation after scoped collection
@@ -12,6 +14,9 @@ The ordinary or specialized poll can now read the restored cursor,
 without acquiring publication authority. Its exact outcome includes
 the pending frontier and source debit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

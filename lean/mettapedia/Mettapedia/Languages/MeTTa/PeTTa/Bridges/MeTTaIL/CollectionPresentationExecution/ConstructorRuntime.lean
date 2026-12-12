@@ -1,12 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SupportExtension
-import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
-import Mettapedia.Tools.KernelReflexivity
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorDecision
+module
+
+-- String prefix tests unfolded when the kernel decides the runtime's retained rows
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SupportExtension
+public import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public import Mettapedia.Tools.KernelReflexivity
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorDecision
 
 /-! Constructor readiness in the actual scoped and interpreted runtimes.
 Fresh operation names retain the old program. Source typing additionally
 requires the authored declaration membership kept by the retained scan. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

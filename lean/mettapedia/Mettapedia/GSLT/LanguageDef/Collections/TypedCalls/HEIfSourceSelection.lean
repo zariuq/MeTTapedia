@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeFrame
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshEquationFrames
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEBinaryNumericSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeFrame
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshEquationFrames
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEBinaryNumericSource
 
 /-!
 # Source applicability of the schematic standard conditional
@@ -11,6 +13,8 @@ any value is delivered. A fresh result variable is constrained by the caller's
 Number demand, producing an actual selected frame with its old aliases intact.
 This is the application boundary, not a proof of the conditional body run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

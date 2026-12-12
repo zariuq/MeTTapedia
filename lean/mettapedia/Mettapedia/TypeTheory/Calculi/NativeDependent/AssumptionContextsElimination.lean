@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsBinderCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsBinderCoherence
 
 /-!
 # Full-motive dependent pair interpretation
@@ -9,6 +11,9 @@ the native section equivalence for the complete pair context, transported
 along the proved context comparison. Its beta and eta equations preserve
 the exact two-variable branch and its evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

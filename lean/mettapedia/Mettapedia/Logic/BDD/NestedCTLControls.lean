@@ -1,10 +1,14 @@
-import Mettapedia.Logic.BDD.NestedCTL
-import Mettapedia.Logic.BDD.CTLProgram
-import Mettapedia.Logic.BDD.SymbolicCTLControls
+module
+
+public import Mettapedia.Logic.BDD.NestedCTL
+public import Mettapedia.Logic.BDD.CTLProgram
+public import Mettapedia.Logic.BDD.SymbolicCTLControls
 
 /-! Executed nested CTL and shared-table controls. The fixed state relation
 is part of every result; changed edges and deadlock policy are observable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

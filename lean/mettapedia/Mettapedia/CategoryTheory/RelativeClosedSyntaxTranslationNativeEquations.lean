@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeClosed
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeClosed
 
 /-!
 # Generated inverse equations for the native expression translation
@@ -9,6 +11,9 @@ the generated typed-arrow quotient then supplies actual equation trees for
 the two local declarations. These trees admit an augmented translation;
 no desired equation or all-expression compatibility is a model field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

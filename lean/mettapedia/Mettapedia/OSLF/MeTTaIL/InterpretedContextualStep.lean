@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
 
 /-!
 # Contextual reduction under an explicit rule interpretation
@@ -12,6 +14,9 @@ a different interpretation without becoming a field of `LanguageDef`.
 This module parameterizes both the executable contextual compiler and its
 inductive specification by that choice and proves them extensionally equal.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
 
@@ -168,6 +173,19 @@ mutual
         StepAt interpretation base language (fuel + 1) source target
 end
 
+theorem PremiseAt.scopedRoot_iff_congruence {interpretation : RuleInterpretation}
+    {base : BasePremiseEvaluator} {language : LanguageDef}
+    {depth : Nat} {initial final : Match.Bindings} {step : ScopedStepPremise} (empty : step.binders = []) :
+    PremiseAt interpretation base language depth initial (.scopedStep step) final ↔
+      PremiseAt interpretation base language depth initial (.congruence step.source step.target) final := by
+  constructor
+  · intro held
+    cases held with
+    | scopedRoot _ child matched merged => exact .congruence child matched merged
+  · intro held
+    cases held with
+    | congruence child matched merged => exact .scopedRoot empty child matched merged
+
 /-- The least finite contextual relation under an explicit interpretation. -/
 def Step (interpretation : RuleInterpretation)
     (base : BasePremiseEvaluator) (language : LanguageDef)
@@ -208,6 +226,16 @@ private theorem mem_premiseStepUsing_iff
     {bindings result : Bindings} {premise : Premise} :
     result ∈ premiseStepUsing base language recursiveStep bindings premise ↔
       PremiseAt interpretation base language fuel bindings premise result := by
+  have congruenceExact (source target : Pattern) (initial final : Bindings) :
+      final ∈ premiseStepUsing base language recursiveStep initial (.congruence source target) ↔
+        PremiseAt interpretation base language fuel initial (.congruence source target) final := by
+    rw [mem_premiseStepUsing_congruence_iff recursiveExact]
+    constructor
+    · rintro ⟨_, child, _, matched, merged⟩
+      exact .congruence child matched merged
+    · intro held
+      cases held with
+      | congruence child matched merged => exact ⟨_, child, _, matched, merged⟩
   induction premise generalizing bindings result with
   | freshness condition =>
       exact ⟨PremiseAt.freshness, fun evidence => by cases evidence; assumption⟩
@@ -226,39 +254,13 @@ private theorem mem_premiseStepUsing_iff
             exact ⟨rfl, _, _, found, fun element inside =>
               (forAllAt_iff.mp bodies element inside).imp fun _ => bodyExact.mpr⟩
   | congruence source target =>
-      constructor
-      · intro member
-        simp only [premiseStepUsing, List.mem_flatMap,
-          List.mem_filterMap] at member
-        obtain ⟨candidate, recursiveMember, premiseBindings,
-          matchMember, merged⟩ := member
-        exact .congruence (recursiveExact.mp recursiveMember)
-          matchMember merged
-      · intro evidence
-        cases evidence with
-        | congruence recursive matchMember merged =>
-            simp only [premiseStepUsing, List.mem_flatMap,
-              List.mem_filterMap]
-            exact ⟨_, recursiveExact.mpr recursive, _, matchMember, merged⟩
+      exact congruenceExact source target bindings result
   | scopedStep step =>
       by_cases empty : step.binders = []
+      · rw [premiseStepUsing_scopedRoot empty, PremiseAt.scopedRoot_iff_congruence empty]
+        exact congruenceExact step.source step.target bindings result
       · constructor
-        · intro member
-          simp only [premiseStepUsing, empty, List.isEmpty_nil, ↓reduceIte,
-            List.mem_flatMap, List.mem_filterMap] at member
-          obtain ⟨candidate, recursiveMember, premiseBindings,
-            matchMember, merged⟩ := member
-          exact .scopedRoot empty (recursiveExact.mp recursiveMember)
-            matchMember merged
-        · intro evidence
-          cases evidence with
-          | scopedRoot empty' recursive matchMember merged =>
-              simp only [premiseStepUsing, empty', List.isEmpty_nil, ↓reduceIte,
-                List.mem_flatMap, List.mem_filterMap]
-              exact ⟨_, recursiveExact.mpr recursive, _, matchMember, merged⟩
-      · constructor
-        · intro member
-          simp [premiseStepUsing, empty] at member
+        · simp [premiseStepUsing, empty]
         · intro evidence
           cases evidence with
           | scopedRoot empty' _ _ _ => exact (empty empty').elim

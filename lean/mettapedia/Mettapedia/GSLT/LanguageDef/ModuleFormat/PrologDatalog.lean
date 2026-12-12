@@ -1,10 +1,15 @@
-import Mettapedia.Logic.Prolog.ReaderSource
-import Mettapedia.Languages.Datalog.ProgramStatic
+module
+
+public import Mettapedia.Logic.Prolog.ReaderSource
+public import Mettapedia.Languages.Datalog.ProgramStatic
 
 /-! The explicit Datalog interpretation of positive function-free Prolog
 source clauses. It uses the existing Datalog IR and static checker. This is
 an admission boundary, not an identification of Prolog search with closure.
 Declarations are supplied separately, as in the ordinary Datalog pipeline. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

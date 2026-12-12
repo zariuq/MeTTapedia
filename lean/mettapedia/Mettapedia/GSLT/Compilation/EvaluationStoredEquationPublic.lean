@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationReflection
-import Mettapedia.GSLT.Compilation.EvaluationSourcePortTyping
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationReflection
+public import Mettapedia.GSLT.Compilation.EvaluationSourcePortTyping
 
 /-! # Public value observations via finite addressed equation publications -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL

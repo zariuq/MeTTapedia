@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourcePlanning
-import Mathlib.Data.List.NodupEquivFin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourcePlanning
+public import Mathlib.Data.List.NodupEquivFin
 
 /-! # Allocate the finite physical support of compatible read ports -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

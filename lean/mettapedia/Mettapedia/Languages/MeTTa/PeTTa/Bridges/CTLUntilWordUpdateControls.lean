@@ -1,10 +1,18 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilWordUpdate
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilWordUpdate
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilWordUpdate
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundRefinement
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundRefinement
 
 /-! Ordered source publication, repeated producers, and a reversed-word
 negative control. These executable controls do not replace the general
 candidate-word decomposition proof. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

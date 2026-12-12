@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalPartialCodec
-import Mettapedia.GSLT.LanguageDef.CanonicalInferenceDerivation
-import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareDataLanguage
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.SignatureExtensions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalPartialCodec
+public import Mettapedia.GSLT.LanguageDef.CanonicalInferenceDerivation
+public import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareDataLanguage
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.SignatureExtensions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # A checked structural fragment of declaration-aware cumulative-tower candidate typing
@@ -22,6 +24,9 @@ context argument, while a canonical structural derivation may still inhabit a
 telescope whose declaration is missing.  Neither can cross the formed native
 boundary.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -388,7 +393,7 @@ def claimPattern {n : Nat} (context : Tower.Ctx n)
   encodeTypingClaim towerHeadCodec
     { arity := n, context := context, subject := subject, type := type }
 
-private def legacyConclusion_reflects
+def legacyConclusion_reflects
     {n : Nat} (intrinsicContext : Tower.Ctx n)
     (subject type : Tower.Tm n) (arity context : Pattern)
     (equality :
@@ -411,7 +416,7 @@ private def legacyConclusion_reflects
   subst type
   exact .legacyGround intrinsicContext
 
-private def sortConclusion_reflects
+def sortConclusion_reflects
     {n : Nat} (intrinsicContext : Tower.Ctx n)
     (subject type : Tower.Tm n) (arity context levelPattern : Pattern)
     (equality :
@@ -450,7 +455,7 @@ private def sortConclusion_reflects
       subst type
       exact .sort intrinsicContext level
 
-private def reflConclusion_reflects
+def reflConclusion_reflects
     {n : Nat} (intrinsicContext : Tower.Ctx n)
     (subject type : Tower.Tm n)
     (arity context termPattern typePattern : Pattern)
@@ -521,7 +526,7 @@ private def reflConclusion_reflects
           subst type
           exact .reflIntro premiseEvidence
 
-private def piConclusion_reflects
+def piConclusion_reflects
     {n : Nat} (intrinsicContext : Tower.Ctx n)
     (subject type : Tower.Tm n)
     (arity context domainPattern bodyPattern domainLevelPattern
@@ -956,7 +961,7 @@ mapping the independently interpreted evidence. -/
 
 /-! ## Proof compilation -/
 
-private def ruleInstance (id : String) (arguments : List Pattern) :
+def ruleInstance (id : String) (arguments : List Pattern) :
     RuleInstance :=
   { ruleId := ⟨id⟩, arguments }
 

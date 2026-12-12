@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.SiteInterfaces
-import Mettapedia.Logic.LP.HypotheticalPropositional
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.SiteInterfaces
+public import Mettapedia.Logic.LP.HypotheticalPropositional
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

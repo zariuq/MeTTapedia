@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86PlainFetch
-import Mettapedia.Machines.TIsa.X86LegacyFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86PlainFetch
+public import Mettapedia.Machines.TIsa.X86LegacyFetch
 
 /-!
 # Original regular ModRM fetch without a REX prefix
@@ -8,6 +10,9 @@ The opcode starts at RIP. The original prefix scanner, ModRM read and
 dispatcher are retained. Address geometry and mode facts contain no assumed
 execution property. The profile is useful for emitted narrow instructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86BareFetch

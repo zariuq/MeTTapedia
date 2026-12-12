@@ -1,5 +1,7 @@
-import Mathlib.Data.BitVec
-import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
+module
+
+public import Mathlib.Data.BitVec
+public import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
 
 /-!
 # Certified finite-support compilation to bit vectors
@@ -14,6 +16,8 @@ inventory.  The refinement theorem identifies every decoded bit with source
 membership.  Further theorems justify bitwise union and the standard
 intersection-with-zero disjointness test.  No meaning of the keys is assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
 

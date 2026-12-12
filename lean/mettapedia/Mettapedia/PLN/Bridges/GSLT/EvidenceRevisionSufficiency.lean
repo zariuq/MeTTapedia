@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
 
 /-!
 # Dynamic sufficiency of PLN evidence
@@ -32,6 +34,9 @@ positive result is that the native two-coordinate sufficient statistic
 not.  Raw additive revision keeps its disjoint-observation scope;
 provenance admissibility is handled by the stamped-witness bridge.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.EvidenceRevisionSufficiency
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.MonoArrowImageComparison
+module
+
+public import Mettapedia.CategoryTheory.MonoArrowImageComparison
 
 /-!
 # Identity, counit and uniqueness of canonical image comparisons
@@ -8,6 +10,8 @@ This characterizes the canonical mate, supplies its identity law and proves
 compatibility with the comprehension counit. The comparisons retain their
 actual chosen image objects throughout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

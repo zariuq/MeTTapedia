@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
-import Mettapedia.GSLT.Scope.ConsumerDescent
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
+public import Mettapedia.GSLT.Scope.ConsumerDescent
 
 /-!
 # Gluing views: holonomy and the cocycle condition
@@ -60,6 +62,8 @@ points gives non-trivial holonomy (`Incoherent.not_trivialHolonomy`), while
 the same family descends with the identity transports
 (`Incoherent.identityDatum`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualTypeCategory
+module
+
+public import Mettapedia.GSLT.Core.ContextualTypeCategory
 
 /-!
 # The dependent universal property of context comprehension
@@ -8,6 +10,8 @@ together with a term of the reindexed type. The second component is dependent
 on the first. Both inverse equations and naturality follow from the existing
 CwF laws, including their explicit transport equalities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

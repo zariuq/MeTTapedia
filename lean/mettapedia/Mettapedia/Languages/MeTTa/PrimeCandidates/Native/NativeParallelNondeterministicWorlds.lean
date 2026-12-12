@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelAdmission
+module
+
+public import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelAdmission
 
 /-!
 # Worldwise native parallelism over rho nondeterminism
@@ -13,6 +15,9 @@ merges, or serializes alternatives.
 This is the gradual multiworld boundary: unsupported or contested worlds stay
 raw; certified worlds receive their strongest justified native realization.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelNondeterministicWorlds

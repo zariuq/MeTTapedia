@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionComparison
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalCategoryComparison
-import Mettapedia.CategoryTheory.InternalCategoryClosedFunctorComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionComparison
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalCategoryComparison
+public import Mettapedia.CategoryTheory.InternalCategoryClosedFunctorComparison
 
 /-!
 # The cumulative return-indexed category comparison in the action guest
@@ -14,6 +16,9 @@ Both chosen matching projections and the whole unit and composition survive
 this pasting. Matching edges can have any supplied stage; no reading of a
 current endpoint is used to determine a complete function section.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlGeneratedSchemaTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlGeneratedSchemaTyping
 
 /-! Arbitrary nested source patterns produce sorted value schemas and
 sorted binding lists. Fresh capture names are typed by their actual source
 prefix, independently of any matcher or compiled plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

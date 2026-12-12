@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-import Mettapedia.OSLF.MeTTaIL.ContextClosing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+public import Mettapedia.OSLF.MeTTaIL.ContextClosing
 
 /-!
 # Structural congruence under contexts and under binding
@@ -9,6 +11,8 @@ context, and by closing a free name into a bound variable.  Both are needed
 to move a congruence beneath an input, whose body is closed over the name it
 binds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

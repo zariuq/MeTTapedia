@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoRoundHosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.MatchingExchanges
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoRoundHosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.MatchingExchanges
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-! # A decidable criterion for ignoring partner assignment on a balanced channel
 
 This is about the final closed-process inventory of one entry round, not
 general confluence. It computes the contributions by ρ substitution and
 canonicalization. Different bodies and payloads are allowed. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment.Pairings
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus

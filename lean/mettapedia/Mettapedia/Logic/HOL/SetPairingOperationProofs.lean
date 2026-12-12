@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SetPairingSchemas
-import Mettapedia.Logic.HOL.PairingReconstructionSchemas
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.SetPairingSchemas
+public import Mettapedia.Logic.HOL.PairingReconstructionSchemas
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Explicit operation abstraction for constructed set pairs
@@ -10,6 +12,9 @@ Its membership schema is derived from actual retained set-law proofs.
 Ordered applications convert explicitly to the original Kuratowski terms.
 No pairing axiom or implicit beta conversion is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

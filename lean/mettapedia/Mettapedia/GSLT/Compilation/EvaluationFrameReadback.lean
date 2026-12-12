@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Reading the operands of an emitted continuation frame
 
@@ -7,6 +9,9 @@ source order, including for right-to-left evaluation. The decoder reads
 the outgoing continuation from the payload and fills the selected slot with
 the returning value. Each frame read reconstructs the original guest context.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax

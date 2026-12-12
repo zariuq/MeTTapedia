@@ -1,0 +1,2 @@
+(given x Set) (given y Set)
+(show pair-left (in x (union (single x) (single y))) (union-left (single y) (single-in x)))

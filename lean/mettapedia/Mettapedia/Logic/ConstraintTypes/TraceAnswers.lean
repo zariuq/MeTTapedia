@@ -1,6 +1,10 @@
-import Mettapedia.Logic.ConstraintTypes.Execution
+module
+
+public import Mettapedia.Logic.ConstraintTypes.Execution
 
 /-! Finite answer words and answer provenance in a trace. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

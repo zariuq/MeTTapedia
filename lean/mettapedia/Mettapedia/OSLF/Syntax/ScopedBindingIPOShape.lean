@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFrameCancellation
-import Mettapedia.CategoryTheory.GroundPathRelativePushout
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFrameCancellation
+public import Mettapedia.CategoryTheory.GroundPathRelativePushout
 
 /-!
 # Minimal binding bounds from actual outer slots
@@ -12,6 +14,8 @@ The resulting characterization earns IPO preservation and reflection under
 arbitrary capture-avoiding variable substitution, without assuming the
 substitution injective or cancelling distinct ground context actions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

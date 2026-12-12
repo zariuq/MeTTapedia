@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditional
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditional
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
 
 /-!
 # Named guarded insertion candidates
@@ -9,6 +11,9 @@ two-write body. Admission checks the reached false-branch frame, not a source
 result. Exactly one selected guard equation is required for this whole-leaf
 route; the more general conditional prefix retains arbitrary alternatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

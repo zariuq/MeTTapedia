@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ContextRules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.BinderCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ContextRules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.BinderCore
 
 /-!
 # Stable rule-prefix locations for the public hosted query
@@ -9,6 +11,9 @@ a zero-arity hole of the second rule can also name a fresh query-local binder.
 Equation calls copy names to fresh scopes; no additional runtime clause is
 introduced merely to allocate a query key.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

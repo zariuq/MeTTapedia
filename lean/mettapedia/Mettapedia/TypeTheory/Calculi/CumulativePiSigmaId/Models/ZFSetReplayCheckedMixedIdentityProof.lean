@@ -1,9 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayMixedIdentityFamilyControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaIdentityConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaIdentityAdmission
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaIdentityComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayPairComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayMixedIdentityFamilyControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaIdentityConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaIdentityAdmission
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaIdentityComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayPairComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Prelude
 
 /-!
 # Retained conversion evidence for a computed identity endpoint
@@ -14,6 +18,9 @@ separate finite beta-conversion code and an independently checked target
 formation admit it at the mixed family. The conversion wrapper retains the
 source proof and does not infer a proof from equality of set meanings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,9 +41,9 @@ open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayUniverseModel
 
 local instance : DecidableRel Tower.rules.headEq := LevelTower.instDecidableHeadEq
 
-private abbrev familyLevel : Tower.Head :=
+protected abbrev familyLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
-private abbrev packageLevel : Tower.Head :=
+abbrev packageLevel : Tower.Head :=
   .sort (.max
     (.max (.succ Tower.zero) (.succ Tower.zero))
     (.max (.succ Tower.zero) (.succ Tower.zero)))
@@ -56,11 +63,11 @@ def includeNoConversion {n : Nat} (code : NoConversion n) : ConversionCode n :=
 
 def targetFormation : StructuralTypingReplay.Code Tower.Head ConversionCode 0 :=
   (Code.instantiate noConversionRename noConversionSubstitute
-    mixedFamily (.head familyLevel) computedFunction mixedFamilyCode
+    mixedFamily (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) computedFunction mixedFamilyCode
     computedFunctionCode).mapConversion includeNoConversion
 
 def identityPiFormation : StructuralTypingReplay.Code Tower.Head ConversionCode 0 :=
-  ((.piForm familyLevel familyLevel functionFormation functionFormation :
+  ((.piForm ZFSetReplayCheckedMixedIdentityProof.familyLevel ZFSetReplayCheckedMixedIdentityProof.familyLevel functionFormation functionFormation :
     StructuralTypingReplay.Code Tower.Head NoConversion 0).mapConversion includeNoConversion)
 
 /-- A second accepted certificate retains an explicit cumulative step for
@@ -70,17 +77,17 @@ def wrappedIdentityPiFormation : StructuralTypingReplay.Code Tower.Head Conversi
   .cumul packageLevel identityPiFormation
 
 def wrappedTargetFormation : StructuralTypingReplay.Code Tower.Head ConversionCode 0 :=
-  betaIdentityLeftFormationCode Tower.rules emptyDecoder familyLevel packageLevel
+  betaIdentityLeftFormationCode Tower.rules emptyDecoder ZFSetReplayCheckedMixedIdentityProof.familyLevel packageLevel
     functionType (functionFormation.mapConversion includeNoConversion)
     wrappedIdentityPiFormation (computedFunctionCode.mapConversion includeNoConversion)
 
 def wrappedProofCode : StructuralTypingReplay.Code Tower.Head ConversionCode 0 :=
-  betaIdentityLeftProof Tower.rules emptyDecoder functionType computedFunction familyLevel
+  betaIdentityLeftProof Tower.rules emptyDecoder functionType computedFunction ZFSetReplayCheckedMixedIdentityProof.familyLevel
     (computedFunctionCode.mapConversion includeNoConversion) wrappedTargetFormation
 
 theorem targetFormation_eq_generic :
     targetFormation = betaIdentityLeftFormationCode Tower.rules emptyDecoder
-      familyLevel packageLevel functionType
+      ZFSetReplayCheckedMixedIdentityProof.familyLevel packageLevel functionType
       (functionFormation.mapConversion includeNoConversion)
       identityPiFormation
       (computedFunctionCode.mapConversion includeNoConversion) := by
@@ -92,7 +99,7 @@ private theorem computed_family_instance :
   simp [mixedFamily, computedLeft, functionType, inst0, subst0, subst]
 
 def proofCode : StructuralTypingReplay.Code Tower.Head ConversionCode 0 :=
-  betaIdentityLeftProof Tower.rules emptyDecoder functionType computedFunction familyLevel
+  betaIdentityLeftProof Tower.rules emptyDecoder functionType computedFunction ZFSetReplayCheckedMixedIdentityProof.familyLevel
     (computedFunctionCode.mapConversion includeNoConversion) targetFormation
 
 theorem checked :
@@ -101,10 +108,10 @@ theorem checked :
   change check Tower.rules (betaConversionCheck Tower.rules emptyDecoder) .nil
     (.refl computedFunction)
     (.id functionType (.app (.lam (.var 0)) computedFunction) computedFunction)
-    (betaIdentityLeftProof Tower.rules emptyDecoder functionType computedFunction familyLevel
+    (betaIdentityLeftProof Tower.rules emptyDecoder functionType computedFunction ZFSetReplayCheckedMixedIdentityProof.familyLevel
       (computedFunctionCode.mapConversion includeNoConversion) targetFormation) = true
   exact betaIdentityLeftProof_checked Tower.rules emptyDecoder .nil functionType
-    computedFunction familyLevel (computedFunctionCode.mapConversion includeNoConversion)
+    computedFunction ZFSetReplayCheckedMixedIdentityProof.familyLevel (computedFunctionCode.mapConversion includeNoConversion)
     targetFormation (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 /-- A path with the right constructor but wrong endpoints is not authority
@@ -113,7 +120,7 @@ as the beta-expansion certificate. -/
 theorem malformed_conversion_rejected :
     check Tower.rules conversionCheck .nil (.refl computedFunction)
       (inst0 computedFunction mixedFamily)
-      (.convert (.id functionType computedFunction computedFunction) familyLevel
+      (.convert (.id functionType computedFunction computedFunction) ZFSetReplayCheckedMixedIdentityProof.familyLevel
         (.reflIntro functionType
           (computedFunctionCode.mapConversion includeNoConversion))
         targetFormation (.refl (.id functionType computedFunction computedFunction))) = false := by
@@ -123,7 +130,7 @@ theorem typing :
     FormationSensitive.Typing Tower.rules .nil (.refl computedFunction)
       (inst0 computedFunction mixedFamily) := by
   exact betaIdentityLeftProof_typing Tower.rules emptyDecoder .nil functionType
-    computedFunction familyLevel (computedFunctionCode.mapConversion includeNoConversion)
+    computedFunction ZFSetReplayCheckedMixedIdentityProof.familyLevel (computedFunctionCode.mapConversion includeNoConversion)
     targetFormation (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 /-- The converted proof is the dependent second component. Its type is the
@@ -131,7 +138,7 @@ mixed identity family instantiated at the actual first component. -/
 def packageType : Tower.Tm 0 := .sigma functionType mixedFamily
 
 def packageFormation : StructuralTypingReplay.Code Tower.Head ConversionCode 0 :=
-  .sigmaForm familyLevel familyLevel
+  .sigmaForm ZFSetReplayCheckedMixedIdentityProof.familyLevel ZFSetReplayCheckedMixedIdentityProof.familyLevel
     (functionFormation.mapConversion includeNoConversion)
     (mixedFamilyCode.mapConversion includeNoConversion)
 
@@ -163,12 +170,12 @@ def consumerEndpointCode : StructuralTypingReplay.Code Tower.Head ConversionCode
     (consumerCode.mapConversion includeNoConversion) firstProjectionCode
 
 def consumerFamilyCode : StructuralTypingReplay.Code Tower.Head ConversionCode 0 :=
-  .idForm familyLevel (functionFormation.mapConversion includeNoConversion)
+  .idForm ZFSetReplayCheckedMixedIdentityProof.familyLevel (functionFormation.mapConversion includeNoConversion)
     consumerEndpointCode firstProjectionCode
 
 theorem consumer_family_checked :
     check Tower.rules conversionCheck .nil (inst0 (.fst package) mixedFamily)
-      (.head familyLevel) consumerFamilyCode = true := by
+      (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) consumerFamilyCode = true := by
   decide +kernel
 
 theorem dependent_consumer_checked :
@@ -205,7 +212,7 @@ theorem computed_argument_in_function_domain
       assemble (interpretHead h seed ground valuation) constants
         computedFunctionCode computedFunction functionType = some argument ∧
       assemble (interpretHead h seed ground valuation) constants
-        functionFormation functionType (.head familyLevel) = some domain ∧
+        functionFormation functionType (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) = some domain ∧
       ∀ env, argument.value env ∈ domain.value env := by
   let heads := interpretHead h seed ground valuation
   obtain ⟨argument, atArgument, _⟩ := accepted_assembles heads constants Tower.rules
@@ -219,7 +226,7 @@ theorem computed_argument_in_function_domain
     successor_qualified (universeModel h seed ground valuation groundTyped)
     (empty_constants_model _ constants) computedFunctionCode .nil rfl
     functions_checked.2.1 functions_qualified.2.1 (fun _ => True)
-    argument rfl atArgument familyLevel functionFormation domain
+    argument rfl atArgument ZFSetReplayCheckedMixedIdentityProof.familyLevel functionFormation domain
     reflexivity_and_type_checked.2 atDomain env True.intro
 
 /-- The outer identity lambda's retained Pi formation fixes the graph's
@@ -229,7 +236,7 @@ theorem consumer_function_graph
     (heads : Tower.Head → ZFSet.{u}) (constants : DeclName → ZFSet.{u})
     (domain : Meaning.{u} 0)
     (atDomain : assemble heads constants functionFormation functionType
-      (.head familyLevel) = some domain) :
+      (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) = some domain) :
     assemble heads constants (consumerCode.mapConversion includeNoConversion)
       identity (.pi functionType functionType) =
       some (Meaning.plain (fun env =>
@@ -237,7 +244,7 @@ theorem consumer_function_graph
   obtain ⟨body, atBody, _⟩ := accepted_assembles heads constants Tower.rules
     noConversionCheck (functionFormation : StructuralTypingReplay.Code Tower.Head NoConversion 1)
     (by decide +kernel : check Tower.rules noConversionCheck (.snoc .nil functionType)
-      functionType (.head familyLevel) functionFormation = true)
+      functionType (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) functionFormation = true)
   rw [assemble_mapConversion]
   simp [consumerCode, identity, assemble, atDomain, atBody]
   rfl
@@ -283,7 +290,7 @@ theorem proof_in_computed_family
       assemble (interpretHead h seed ground valuation) constants proofCode
         (.refl computedFunction) (inst0 computedFunction mixedFamily) = some proof ∧
       assemble (interpretHead h seed ground valuation) constants targetFormation
-        (inst0 computedFunction mixedFamily) (.head familyLevel) = some family ∧
+        (inst0 computedFunction mixedFamily) (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) = some family ∧
       ∀ env, proof.value env ∈ family.value env := by
   let heads := interpretHead h seed ground valuation
   obtain ⟨argument, domainMeaning, atArgument, atDomain, member⟩ :=
@@ -297,7 +304,7 @@ theorem proof_in_computed_family
     assemble_piFormation heads constants identityPiFormation rfl atPi
   have atMappedDomain : assemble heads constants
       (functionFormation.mapConversion includeNoConversion) functionType
-      (.head familyLevel) = some domainMeaning := by
+      (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) = some domainMeaning := by
     rw [assemble_mapConversion]
     exact atDomain
   rw [atMappedDomain] at atRetained
@@ -309,7 +316,7 @@ theorem proof_in_computed_family
     exact atArgument
   obtain ⟨checked, atProof, family, atFamily, typed⟩ :=
     betaIdentityLeftProof_in_formed_fibre Tower.rules emptyDecoder heads constants
-      .nil (fun _ => True) functionType computedFunction familyLevel packageLevel
+      .nil (fun _ => True) functionType computedFunction ZFSetReplayCheckedMixedIdentityProof.familyLevel packageLevel
       (functionFormation.mapConversion includeNoConversion) identityPiFormation
       (computedFunctionCode.mapConversion includeNoConversion) formed argument
       domainMeaning.value atPi retainedDomain atMappedArgument
@@ -340,9 +347,9 @@ theorem cumulative_certificate_fibres_agree
       assemble (interpretHead h seed ground valuation) constants wrappedProofCode
         (.refl computedFunction) (inst0 computedFunction mixedFamily) = some secondProof ∧
       assemble (interpretHead h seed ground valuation) constants targetFormation
-        (inst0 computedFunction mixedFamily) (.head familyLevel) = some firstFamily ∧
+        (inst0 computedFunction mixedFamily) (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) = some firstFamily ∧
       assemble (interpretHead h seed ground valuation) constants wrappedTargetFormation
-        (inst0 computedFunction mixedFamily) (.head familyLevel) = some secondFamily ∧
+        (inst0 computedFunction mixedFamily) (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) = some secondFamily ∧
       ∀ env, firstProof.value env = secondProof.value env ∧
         firstProof.value env ∈ firstFamily.value env ∧
         secondProof.value env ∈ secondFamily.value env ∧
@@ -359,7 +366,7 @@ theorem cumulative_certificate_fibres_agree
     assemble_piFormation heads constants identityPiFormation rfl atPi
   have atMappedDomain : assemble heads constants
       (functionFormation.mapConversion includeNoConversion) functionType
-      (.head familyLevel) = some domainMeaning := by
+      (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) = some domainMeaning := by
     rw [assemble_mapConversion]
     exact atDomain
   rw [atMappedDomain] at atRetained
@@ -379,7 +386,7 @@ theorem cumulative_certificate_fibres_agree
     atFirstProof, atSecondProof, atFirstFamily, atSecondFamily, comparison⟩ :=
     betaIdentityLeft_independent_fibres Tower.rules emptyDecoder heads constants
       .nil (fun _ => True) functionType computedFunction
-      familyLevel familyLevel packageLevel packageLevel
+      ZFSetReplayCheckedMixedIdentityProof.familyLevel ZFSetReplayCheckedMixedIdentityProof.familyLevel packageLevel packageLevel
       (functionFormation.mapConversion includeNoConversion) identityPiFormation
       (computedFunctionCode.mapConversion includeNoConversion)
       (functionFormation.mapConversion includeNoConversion) wrappedIdentityPiFormation
@@ -450,7 +457,7 @@ theorem dependent_consumer_fibre
       assemble (interpretHead h seed ground valuation) constants dependentConsumerCode
         (.snd package) (inst0 (.fst package) mixedFamily) = some result ∧
       assemble (interpretHead h seed ground valuation) constants consumerFamilyCode
-        (inst0 (.fst package) mixedFamily) (.head familyLevel) = some family ∧
+        (inst0 (.fst package) mixedFamily) (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) = some family ∧
       ∀ env, result.value env ∈ family.value env := by
   let heads := interpretHead h seed ground valuation
   obtain ⟨argument, domain, atArgument, atDomain, argumentMember⟩ :=
@@ -488,7 +495,7 @@ theorem dependent_consumer_fibre
     Meaning.plain (fun env =>
       ZFSetTraceProofDecoding.truthCode (endpoint.value env = first.value env))
   have atFamily : assemble heads constants consumerFamilyCode
-      (inst0 (.fst package) mixedFamily) (.head familyLevel) = some family := by
+      (inst0 (.fst package) mixedFamily) (.head ZFSetReplayCheckedMixedIdentityProof.familyLevel) = some family := by
     change (do
       let x' ← assemble heads constants consumerEndpointCode
         (.app identity (.fst package)) functionType

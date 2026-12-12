@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogic
 
 /-!
 # Funded rho controls for separation specifications
@@ -9,6 +11,8 @@ possible, while the contender gives another actual `CostStep` with a different
 endpoint. Equal additional purses remain separate occurrences and are retained
 when the original selected event is fired.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

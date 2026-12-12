@@ -1,5 +1,45 @@
-import Mettapedia.Languages.HOLLight.UniversalDefinitionModels
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
+module
+
+public import Mettapedia.Languages.HOLLight.UniversalDefinitionModels
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+
+import all Mettapedia.Languages.HOLLight.UniversalDefinitionModels
+import all Mettapedia.Languages.HOLLight.PrimitiveTransport
+import all Mettapedia.Languages.HOLLight.UniversalDefinitionHistory
+import all Mettapedia.Languages.HOLLight.DefinitionModelInstallation
+import all Mettapedia.Languages.HOLLight.Rules
+import all Mettapedia.Languages.HOLLight.GraphExpansion
+import all Mettapedia.Languages.OpenTheory.ReverseTranslation
+import all Mettapedia.Languages.HOLLight.DefinitionHistoryMeaning
+import all Mettapedia.Languages.HOLLight.TypeDefinitionExtensions
+import all Mettapedia.Languages.HOLLight.InferenceAdapters
+import all Mettapedia.Languages.OpenTheory.TheoryReplay
+import all Mettapedia.Languages.HOLLight.ProofSystem
+import all Mettapedia.Languages.OpenTheory.DefinedConnectives
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.Pattern.String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+@[expose] public section
 
 /-!
 # Configured MM0 acceptance in constructed universal HOL histories

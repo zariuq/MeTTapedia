@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.ConstructionBasePredictive
-import Mettapedia.PLN.Bridges.ProbabilityTheory.DeFinettiPLNTruthBridge
+module
+
+public import Mettapedia.KR.ConceptOntology.ConstructionBasePredictive
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.DeFinettiPLNTruthBridge
 
 /-!
 # Construction-Base Predictive ITV Bridge
@@ -11,6 +13,9 @@ It does not add new probability semantics. It packages the already-proved
 posterior prefix ITV collapse so downstream consumers can cite one small leaf
 module instead of reopening the heavier predictive bridge.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

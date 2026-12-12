@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafBaseChange
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafBaseChange
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Nontrivial pullback and missing-lift controls
@@ -8,6 +10,8 @@ The rectangle of Boolean pairs is the pullback of the two maps to a singleton.
 The commuting diagonal square omits off-diagonal pairs and fails existential
 base change. Commutation by itself cannot justify the base-change equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

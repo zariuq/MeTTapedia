@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NaturalEvidenceCoordinates
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NaturalEvidenceCoordinates
 
 /-!
 # Overlap-aware evidence fusion
@@ -14,6 +16,9 @@ binary count chart `(n⁺, n⁻)`.  These are finite-dimensional overlap identit
 not an estimator for unknown dependence or a claim that all correlations reduce
 to one scalar overlap.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

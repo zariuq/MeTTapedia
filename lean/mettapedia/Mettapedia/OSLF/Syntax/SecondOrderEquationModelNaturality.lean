@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SecondOrderEquationModelFiber
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelFiber
 
 /-!
 # Contextual naturality of authored equation-class substitution
@@ -9,6 +11,9 @@ raw capture-avoiding substitution and semantic substitution by equation
 classes. This is the substitution part of the comparison between the context
 classifier and the binding-equation models in its fibres.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

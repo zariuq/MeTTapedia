@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.FixedPointSolver
-import Mettapedia.Algebra.Order.FiniteSetIteration
+module
+
+public import Mettapedia.Logic.BDD.FixedPointSolver
+public import Mettapedia.Algebra.Order.FiniteSetIteration
 
 /-!
 # Total finite symbolic fixed points with an explicit iteration budget
@@ -9,6 +11,8 @@ stability check. The existing symbolic page engine therefore supplies a
 completed least/greatest result at this budget. Extracting the diagram below
 cannot interpret an unfinished page as a negative answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

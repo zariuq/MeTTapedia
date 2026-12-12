@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13TraceFactorizationCanaries
+module
+
+public import Mettapedia.Computability.PNP.PNPv13TraceFactorizationCanaries
 
 /-!
 # Regression checks for PNP v13 trace-factorization canaries
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13TraceFactorizationCanariesRegression
 

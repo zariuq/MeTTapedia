@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.WorldState
-import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WorldState
+public import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
 
 /-!
 # Atomic context epochs
@@ -19,6 +21,8 @@ replaces the whole product; failure, interruption, or absence of a completed
 candidate leaves the previous epoch live.  Source discovery and compaction are
 replaceable policies outside this transition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Agent.ContextEpoch
 

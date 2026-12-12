@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionSteps
 
 /-!
 # Shifting computed by finite source equation runs
@@ -8,6 +10,9 @@ of instances of the finite helper program's ordinary equations. The proof
 follows the numeric comparisons and the raw constructor tree, retaining the
 actual continuation at every subcall.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

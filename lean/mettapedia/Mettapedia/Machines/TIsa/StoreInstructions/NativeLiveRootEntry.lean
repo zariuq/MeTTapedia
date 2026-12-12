@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRootLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailReserve
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRootLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailReserve
 
 /-!
 # Entering the live-root pass after a binding
@@ -10,6 +12,9 @@ prefix, so a later observer can borrow a different window
 without rebuilding that directory. The completed map is
 already in the registers left by the graph traversal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

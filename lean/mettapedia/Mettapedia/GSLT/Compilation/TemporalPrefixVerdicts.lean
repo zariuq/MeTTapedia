@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.FiniteTemporalQueries
-import Mettapedia.GSLT.Core.PrefixVerdicts
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteTemporalQueries
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public import Mettapedia.GSLT.Core.GSLT
 
 /-! # Exact temporal verdicts after a partially observed execution
 
@@ -9,6 +11,9 @@ constraints in the model/tableau product retains alternative histories.
 Separate accepting continuations of a formula and its negation distinguish
 a definitive answer, a genuine open branch, and an impossible report.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
 

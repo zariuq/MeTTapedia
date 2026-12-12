@@ -22,7 +22,12 @@ Main exports:
   CanonicalRuntimeAgrees.unifyTopExact_bindLeft,
   CanonicalRuntimeAgrees.unifyTopExact_bindRight
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguExecutableOpenFactor
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguExecutableOpenFactor
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguDirectSimulation
 
@@ -776,11 +781,11 @@ exactly one pair of one-pass replacements and preserves the tail worklist. -/
         [(source, replacement)] equations :=
   rfl
 
-private def orientationWitnessX : LogicVar := .source "$orientation_x"
-private def orientationWitnessY : LogicVar := .source "$orientation_y"
-private def orientationWitnessZ : LogicVar := .source "$orientation_z"
+def orientationWitnessX : LogicVar := .source "$orientation_x"
+def orientationWitnessY : LogicVar := .source "$orientation_y"
+def orientationWitnessZ : LogicVar := .source "$orientation_z"
 
-private def orientationWitnessF (identity : LogicVar) : Tree :=
+def orientationWitnessF (identity : LogicVar) : Tree :=
   .node (.compound "$orientation_f") [.variable identity]
 
 /-- Exact syntactic decomposition does not commute with an earlier
@@ -2943,11 +2948,11 @@ theorem CanonicalRuntimeAgrees.unifyTopExact_bindRight
 
 /-! ### Anti-vacuity -/
 
-private def decomposeWitnessLeft : LogicVar := .source "left"
-private def decomposeWitnessRight : LogicVar := .source "right"
-private def decomposeWitnessA : Tree := .node (.atom "a") []
-private def decomposeWitnessB : Tree := .node (.atom "b") []
-private def decomposeWitnessAlpha : List (LogicVar × String) :=
+def decomposeWitnessLeft : LogicVar := .source "left"
+def decomposeWitnessRight : LogicVar := .source "right"
+def decomposeWitnessA : Tree := .node (.atom "a") []
+def decomposeWitnessB : Tree := .node (.atom "b") []
+def decomposeWitnessAlpha : List (LogicVar × String) :=
   [(decomposeWitnessLeft, "X"), (decomposeWitnessRight, "Y")]
 
 private theorem decomposeWitnessShared :
@@ -3148,8 +3153,8 @@ theorem repeated_elimination_preserves_normalization_and_result_order :
   subst runtime
   exact ⟨rounds, runtimeExact, runtimeAgreement⟩
 
-private def occursWitnessLeft : LogicVar := .source "left"
-private def occursWitnessRight : LogicVar := .source "right"
+def occursWitnessLeft : LogicVar := .source "left"
+def occursWitnessRight : LogicVar := .source "right"
 private def occursWitnessAlpha : List (LogicVar × String) :=
   [(occursWitnessLeft, "X"), (occursWitnessRight, "Y")]
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniversalDependentFamilyDescent
+module
+
+public import Mettapedia.TypeTheory.UniversalDependentFamilyDescent
 
 /-!
 # Dependent-family descent through a quotient
@@ -13,6 +15,8 @@ This is a statement about transport of all families.  Selected invariant
 families may still descend, and other pushforward constructions require their
 own comprehension and substitution laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RewriteClassEventHistory
+module
+
+public import Mettapedia.OSLF.Syntax.RewriteClassEventHistory
 
 /-!
 # The event graph and its endpoint subobject
@@ -13,6 +15,9 @@ identified by the event object, though the endpoint subobject identifies them.
 This does not assert that the larger classifying theory of a conditional GSLT
 has already been constructed or is cartesian closed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -118,13 +123,13 @@ namespace RhoExample
 open Mettapedia.OSLF.Binding.RhoSchema
 open Mettapedia.OSLF.Binding.RewriteClassEventHistory.RhoExample
 
-private abbrev rhoSystem :=
+abbrev rhoSystem :=
   Mettapedia.OSLF.Binding.RewriteClassEventHistory.RhoExample.system
 
-private def first : EventObject rhoSystem :=
+def first : EventObject rhoSystem :=
   ⟨classSource, classTarget, firstClassEvent⟩
 
-private def second : EventObject rhoSystem :=
+def second : EventObject rhoSystem :=
   ⟨classSource, classTarget, secondClassEvent⟩
 
 private def ruleIndex (event : EventObject rhoSystem) :

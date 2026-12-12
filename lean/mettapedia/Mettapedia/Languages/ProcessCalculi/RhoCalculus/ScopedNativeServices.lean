@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoScopedInstanceReadout
-import Mettapedia.OSLF.Syntax.BindingEqualityWire
-import Mettapedia.OSLF.Syntax.BindingWireBinary
-import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedInstanceReadout
+public import Mettapedia.OSLF.Syntax.BindingEqualityWire
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
 
 /-!
 # Independent services for the intrinsic scoped rho source
@@ -18,6 +20,9 @@ binding-equality certificates rather than relabelling their constructors
 as twelve primitive rho rules. Substitution replay and physical
 execution costs retain their own qualification boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,16 +41,16 @@ private instance (sort : Srt) : DecidableEq (Op sort) := by
   cases first <;> cases second
   all_goals first | exact isTrue rfl | exact isFalse (by intro same; cases same)
 
-private def putSort : Srt → Nat | .nm => 0 | .pr => 1
-private def getSort : Nat → Option Srt | 0 => some .nm | 1 => some .pr | _ => none
+def putSort : Srt → Nat | .nm => 0 | .pr => 1
+def getSort : Nat → Option Srt | 0 => some .nm | 1 => some .pr | _ => none
 
 def sorts : Codec Srt := Codec.nat.mapped putSort getSort (fun sort => by cases sort <;> rfl)
 
-private def putOperator : (Σ sort : Srt, Op sort) → Nat
+def putOperator : (Σ sort : Srt, Op sort) → Nat
   | ⟨_, .nil⟩ => 0 | ⟨_, .par⟩ => 1 | ⟨_, .out⟩ => 2
   | ⟨_, .inp⟩ => 3 | ⟨_, .quo⟩ => 4 | ⟨_, .drp⟩ => 5
 
-private def getOperator : Nat → Option (Σ sort : Srt, Op sort)
+def getOperator : Nat → Option (Σ sort : Srt, Op sort)
   | 0 => some ⟨.pr, .nil⟩ | 1 => some ⟨.pr, .par⟩ | 2 => some ⟨.pr, .out⟩
   | 3 => some ⟨.pr, .inp⟩ | 4 => some ⟨.nm, .quo⟩ | 5 => some ⟨.pr, .drp⟩ | _ => none
 
@@ -146,7 +151,7 @@ theorem source_parallel_right {context : Mettapedia.OSLF.Binding.Ctx sig}
 
 
 /-- Only an input on the literal output channel is a selected COMM root. -/
-private def communicationResult? {context : Ctx sig}
+def communicationResult? {context : Ctx sig}
     (channel : Term sig context .nm) (payload : Term sig context .pr) :
     (input : Term sig context .pr) → Option {target : Term sig context .pr //
       SourceStep (.op .par (.cons (.op .out (.cons channel (.cons payload .nil)))
@@ -164,7 +169,7 @@ private def communicationResult? {context : Ctx sig}
 
 /-- One selected source root performs the original received-name substitution.
 The proof is constructed from the existing source rule and erased at execution. -/
-private def rootResult? {context : Ctx sig} : (source : Term sig context .pr) →
+def rootResult? {context : Ctx sig} : (source : Term sig context .pr) →
     Option {target : Term sig context .pr // SourceStep source target}
   | .var _ => none
   | .op .nil .nil => none
@@ -191,7 +196,7 @@ theorem root?_sound {context : Ctx sig} (source target : Term sig context .pr)
 
 /-- Addresses select only source parallel children. No source computation
 context enters an input, output, drop or quotation. -/
-private def executeResult? {context : Ctx sig} (source : Term sig context .pr) :
+def executeResult? {context : Ctx sig} (source : Term sig context .pr) :
     List Bool → Option {target : Term sig context .pr // SourceStep source target}
   | [] => rootResult? source
   | first :: rest => match source with

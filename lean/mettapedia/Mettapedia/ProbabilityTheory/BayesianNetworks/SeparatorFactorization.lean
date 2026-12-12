@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
 
 /-!
 # Separator factorization as valuation elimination
@@ -11,6 +13,8 @@ with the separator weight included exactly once.
 This is an algebraic factorization certificate. It does not infer stochastic
 independence from distinct variable names or replace graphical d-separation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

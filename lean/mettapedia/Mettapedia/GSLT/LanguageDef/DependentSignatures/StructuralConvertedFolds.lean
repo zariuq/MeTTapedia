@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralConvertedPrograms
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralTreeFolds
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralConvertedPrograms
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralTreeFolds
+import all Init.Prelude
 
 /-! # The authored branch folds at their beta-equivalent displays
 
@@ -7,6 +10,9 @@ Each experiment installs one fixed structural rule and offers two checked
 receipts for the same substitution. They differ only in the conversion
 from the principal result type to the requested display.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

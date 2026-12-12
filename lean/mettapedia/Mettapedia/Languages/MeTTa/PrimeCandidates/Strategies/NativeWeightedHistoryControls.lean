@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedHandler
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedHandler
 
 /-!
 # The weighted history handler on a concrete 161-event run
@@ -8,6 +10,8 @@ weighted current-data/history handler, with the observation readouts folded
 through the existing suffix-concatenation law. Each checkpoint equality is
 admitted by the kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -124,7 +128,7 @@ are materialized once; function closures stay shared. Their generated terms and
 local equality proofs are checked by Lean's ordinary kernel. -/
 
 open Lean Meta in
-private partial def normalizeCutData (input : Expr) : MetaM Expr := do
+private meta partial def normalizeCutData (input : Expr) : MetaM Expr := do
   let rec visit (expression : Expr) : MonadCacheT Expr Expr MetaM Expr :=
     checkCache expression fun _ => Core.withIncRecDepth do
       if (← isType expression) || (← isProof expression) then return expression
@@ -3012,10 +3016,11 @@ elab "checked_control_exact " proof:term : tactic => withMainContext do
   replaceMainGoal []
 
 
-private def suffixValue {Result : Type} [Monoid Result]
+protected def suffixValue {Result : Type} [Monoid Result]
     (value : View → Result) (fuel : Nat) (earlier : Saved) : Result :=
   (sourceAccount annotation number revocationWorlds required needed act reader notice 407 () value).of
     (NativeControlCursor.ProtocolHistory.resumeHistory source client charge fuel earlier)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.NativeWeightedHandler.SharedSource.Weighted.History.Controls (suffixValue)
 
 private theorem suffix_exact {Result : Type} [Monoid Result]
     (value : View → Result) (fuel : Nat) (earlier : Saved) :

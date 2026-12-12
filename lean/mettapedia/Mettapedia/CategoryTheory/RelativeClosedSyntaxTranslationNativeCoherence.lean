@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationDataCoherence
-import Mettapedia.CategoryTheory.EqualityArrow
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationDataCoherence
+public import Mettapedia.CategoryTheory.EqualityArrow
 
 /-!
 # Unit and associativity coherence of coded native augmentation
@@ -11,6 +13,9 @@ compound declared object expressions. The local generator uniqueness
 theorem then proves the complete unit and associativity equations. Raw
 equalizer codes and independently supplied declaration trees are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

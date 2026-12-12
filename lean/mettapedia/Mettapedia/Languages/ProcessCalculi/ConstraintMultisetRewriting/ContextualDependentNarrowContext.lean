@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowUpdateRank
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowUpdateRank
 
 /-!
 # Narrowing declarations at any position, as an update of the store
@@ -19,6 +21,9 @@ their codes.
 What remains for a rule is the hypothesis `forced` from the shape of an equation, at an unknown that is not the
 newest and under abstractions, and the declarations of applied unknowns, which are not universes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

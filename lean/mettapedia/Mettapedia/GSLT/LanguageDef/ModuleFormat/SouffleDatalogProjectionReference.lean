@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogScalars
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogScalars
 
 /-! Independent structural projection of source constructor data.
 Literal and identifier subtrees are copied exactly; no numeric or escape
 interpretation takes place here. Raw projection checks constructor layout.
 Source typing and the authored compiler relation are separate contracts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

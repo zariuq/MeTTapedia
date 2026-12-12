@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaReturnExecution
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlUnify
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaReturnExecution
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlUnify
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory

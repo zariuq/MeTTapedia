@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientSums
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeededModel
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientSums
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeededModel
 
 /-!
 # General Shift-Kernel Bridge Equation
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeededModel
 The basic sum identity forced by a top-down bridge whose candidate is the
 finite seed/live shift-kernel descendant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

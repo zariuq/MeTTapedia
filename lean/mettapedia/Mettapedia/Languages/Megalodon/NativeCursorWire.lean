@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.NativeSyntaxWire
-import Mettapedia.Languages.Megalodon.BorrowedProofCursor
+module
+
+public import Mettapedia.Languages.Megalodon.NativeSyntaxWire
+public import Mettapedia.Languages.Megalodon.BorrowedProofCursor
+
+@[expose] public section
 
 /-!
 # Ordinary MeTTa data for local Megalodon proof rows
@@ -125,3 +129,5 @@ theorem authority_field_is_not_allowed :
 theorem proof_app_wrong_arity : decodeWitness (.application "Megalodon.proofApp" []) = none := rfl
 
 end Mettapedia.Languages.Megalodon.NativeCursorWire
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
 
 /-!
 # P vs NP route obstruction: manuscript-facing sparse-threshold recovery packets
@@ -18,6 +20,8 @@ So if the actual switched family contains even one distinct realized pair whose
 agreement mass exceeds `q`, the manuscript-facing recovery packet is impossible,
 without any appeal to surjectivity or to the finite predictor-image budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

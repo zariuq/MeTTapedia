@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
 /-!
 # Related substitutions at a binder
@@ -8,6 +10,8 @@ each older variable. Instantiation supplies evidence for the replacement
 at zero and retains all older variables. Both constructions accept
 propositional relations and proof-relevant relations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

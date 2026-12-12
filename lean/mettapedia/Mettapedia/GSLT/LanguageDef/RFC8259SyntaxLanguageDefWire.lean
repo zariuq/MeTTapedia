@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 /-!
 # RFC 8259 syntax wire projection
@@ -8,6 +10,8 @@ The external parser compiler consumes the canonical rendering of the same
 authored `LanguageDef` whose spatial and operational structure is analyzed by
 OSLF/NTT.  The checked wire artifact is therefore not a parallel JSON grammar.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RFC8259SyntaxLanguageDefWire
 

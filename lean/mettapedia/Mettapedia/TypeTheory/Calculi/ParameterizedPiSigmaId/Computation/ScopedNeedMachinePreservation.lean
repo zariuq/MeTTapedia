@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineControlTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTypingLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineControlTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTypingLaws
 
 /-!
 # Whole-control preservation for scoped native Need computations
@@ -14,6 +16,9 @@ Faults remain outcomes, not inhabitants of native mathematical types. The
 theorem is preservation, not normalization, fault freedom or adequacy for a
 full CBPV language. No machine transition is replaced by a typing oracle.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

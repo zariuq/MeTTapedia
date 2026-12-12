@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
+module
+
+public import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
 
 /-!
 # Admissible equations, and the descent they buy
@@ -30,6 +32,9 @@ thing this module does not supply: that a split of a lean representative is
 recoverable from a split of *its* element list, which is a property of a
 particular equation theory rather than of admissibility.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

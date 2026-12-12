@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportedNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportedNames
 
 /-! # The existing addressed rule can return a fresh unknown beneath binders
 The formal used to match the source is private. Other local unknowns in
 the rule's argument templates may escape into the result. Comparing two
 allocations renames those exports consistently inside the selected part;
 the two executions rebuild the same unchanged enclosing context. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

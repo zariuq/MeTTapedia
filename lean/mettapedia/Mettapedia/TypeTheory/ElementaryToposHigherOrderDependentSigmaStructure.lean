@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.ElementaryToposGlobalImageAction
-import Mettapedia.CategoryTheory.MonomorphismGenericObject
-import Mettapedia.TypeTheory.HigherOrderDependentSigmaStructure
-import Mettapedia.TypeTheory.ProjectionIndexedElementaryToposComprehension
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposGlobalImageAction
+public import Mettapedia.CategoryTheory.MonomorphismGenericObject
+public import Mettapedia.TypeTheory.HigherOrderDependentSigmaStructure
+public import Mettapedia.TypeTheory.ProjectionIndexedElementaryToposComprehension
 
 /-!
 # The general dependent structure constructed by an elementary topos
@@ -15,6 +17,8 @@ of an actual terminal kind, and truth is an actual generic type object.
 Monicity is a property of this logical instance; the general target does
 not impose it on arbitrary dependent models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

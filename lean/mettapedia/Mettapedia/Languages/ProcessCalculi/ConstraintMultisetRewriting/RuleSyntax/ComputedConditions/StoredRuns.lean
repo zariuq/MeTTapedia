@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelEvaluation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Intensional
+module
+
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelEvaluation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Intensional
 
 /-!
 # The stored table along runs
@@ -49,6 +51,9 @@ rows of the store have identities of their own in any state that reads as the ba
 (`liar`) leaves, after one firing from the empty store, a store whose tables are not true
 (`liar_breaks_tables`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,15 +110,17 @@ theorem stores : StoresGraph Presentation.Schematic.A addRows noTable {5} :=
     subst inside
     exact ⟨⟨[e 2, e 3], e 5, rfl⟩, fixed_toTerm _⟩⟩
 
-theorem add_member : addStep.at rows (addStep.pointRows addPoints) ∈ specialized rows addRows {addStep} :=
-  at_mem_specialized (Set.mem_singleton _) rfl (fun g inside => by
+/-- The site of the add step at its point in the program at the graph. -/
+abbrev addOccurrence :
+    (specialized rows addRows {addStep}).Occurrences (addStep.at rows (addStep.pointRows addPoints)) :=
+  specializedOccurrence (Set.mem_singleton _) rfl (fun g inside => by
     rw [show addStep.pointRows addPoints = [toTerm (groundRow addName [e 2, e 3] (e 5))] from rfl,
       List.mem_singleton] at inside
     exact ⟨[e 2, e 3], e 5, inside⟩)
 
 /-- The point firing of `KernelEvaluation`, as a firing of the program at the graph. -/
 abbrev pointFired : Firing ℕ E (specialized rows addRows {addStep}) PUnit.unit :=
-  pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows addPoints) add_member addChoice
+  pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows addPoints) addOccurrence addChoice
 
 theorem pointFired_admitted :
     (step X ℕ E (specialized rows addRows {addStep})).Admits (s := noTable) pointFired :=
@@ -150,8 +157,9 @@ def onePoint : Set Tm := {pointRow ⟨.var 1, 3, [.var 0]⟩ ([.sym 7], .sym 5)}
 /-- The program at that graph of the rule `argumentOnly`. -/
 abbrev graphProgram : Program (OneFrame.Terms Tm) := specialized rows onePoint {argumentOnly}
 
-theorem graph_member : argumentOnly.at rows (argumentOnly.pointRows argumentPoints) ∈ graphProgram :=
-  at_mem_specialized (Set.mem_singleton _) rfl (fun g inside => by
+/-- The site of `argumentOnly` at its point in the program at the graph. -/
+abbrev graphOccurrence : graphProgram.Occurrences (argumentOnly.at rows (argumentOnly.pointRows argumentPoints)) :=
+  specializedOccurrence (Set.mem_singleton _) rfl (fun g inside => by
     rw [show argumentOnly.pointRows argumentPoints = [pointRow ⟨.var 1, 3, [.var 0]⟩ ([.sym 7], .sym 5)] from rfl,
       List.mem_singleton] at inside
     exact Set.mem_singleton_iff.mpr inside)
@@ -160,7 +168,7 @@ theorem graph_member : argumentOnly.at rows (argumentOnly.pointRows argumentPoin
 theorem graph_fires :
     (step X ℕ E graphProgram).Admits (s := emptyStore)
       (pointFiring (A := Presentation.Schematic.A) argumentOnly (argumentOnly.pointRows argumentPoints)
-        graph_member argumentChoice) :=
+        graphOccurrence argumentChoice) :=
   (admits_iff _).mpr ((admits_iff _).mp argumentOnly_point_admitted)
 
 /-- **No choice of table identities makes a step of the source relation there**: every label of the empty
@@ -170,7 +178,7 @@ theorem no_pointStep (tables : Finset ℕ) (t : SState ℕ) :
   rintro ⟨h, -, ⟨ρ, inP, points, isRule, length, stored, -, labels⟩, -, -⟩
   rw [Set.mem_singleton_iff] at inP
   subst inP
-  obtain ⟨ρ', inP', points', length', onGraph, isRule'⟩ := h.member
+  obtain ⟨ρ', inP', points', length', onGraph, isRule'⟩ := mem_specialized.mp h.member
   rw [Set.mem_singleton_iff] at inP'
   subst inP'
   obtain ⟨p, rfl⟩ := List.length_eq_one_iff.mp (show points.length = 1 from length)

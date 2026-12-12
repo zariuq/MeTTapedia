@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Contextual metavariable dependencies and ambient scope
@@ -8,6 +10,8 @@ selects its arguments by a typed renaming into its ambient context. Increasing
 that ambient context therefore does not increase the metavariable's permitted
 dependencies. No rule-authoring or permission-inference convention is chosen.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

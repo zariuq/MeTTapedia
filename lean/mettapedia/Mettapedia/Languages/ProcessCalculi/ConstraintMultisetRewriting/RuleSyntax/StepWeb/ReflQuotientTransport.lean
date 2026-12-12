@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteComm
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationFrames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteComm
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationFrames
 
 /-!
 # The finite COMM hosting, transported to the frame modulo the bag laws
@@ -41,6 +43,9 @@ modulo the bag laws (`agrees_of_groundPrincipal`).
 What separates `QX` from the corrected semantics outside the hypothesis is in `ReflQuotientControls`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotient
@@ -54,7 +59,7 @@ open MeTTaOperationsComm (psubst pcomp psubst_comp psubst_none psubst_of_pvars_n
 open MeTTaCalculus.Corrected (psubst_getD_congr_on binders Apart psubstList_eq_map pvars_apply pvarsList_eq_flatMap
   components pvars_of_mem_components codeOrder codeOrder_perm mem_pvars_apply_of mem_pvars_collection_of)
 open FiniteProgram (predot predot_pFor predot_psubst GroundValued mem_keys_of_lookup mem_pvars_predot commAt
-  commRule commRule_mem program mem_program commInstance commInstance_firstPattern commInstance_secondPattern
+  commRule commRule_mem commOccurrence program mem_program commInstance commInstance_firstPattern commInstance_secondPattern
   commInstance_channel commInstance_firstBody commInstance_secondBody firstPattern secondPattern channelUnknown
   firstBody secondBody keys_of_apart exists_fresh_opening)
 open MeTTaCalculus.OccurrenceCommits (fire)
@@ -89,7 +94,7 @@ variable {O : Type*}
 selection and seen sets. -/
 def quotientFiring {P : Program (OneFrame.Terms Pattern)} (f : Firing O E P PUnit.unit) :
     Firing O QE P PUnit.unit :=
-  ⟨f.rule, f.member, PUnit.unit, f.opening, f.selection, f.seen⟩
+  ⟨f.rule, f.occurrence, PUnit.unit, f.opening, f.selection, f.seen⟩
 
 /-- A fresh opening at the syntactic frame is fresh at the quotient frame. -/
 theorem fresh_quotient {label : O → Pattern} {C : Configuration Pattern O} {P : Program (OneFrame.Terms Pattern)}
@@ -260,7 +265,7 @@ theorem bagCanon_psubst_of_groundBags (σ : PSubst) (p : Pattern) (ground : grou
       · simp only [groundBags, Bool.and_eq_true, groundBagsList_iff] at ground
         simp only [psubst, psubstList_eq_map, bagCanon_collection]
         unfold bagNode
-        rw [if_neg bag, if_neg bag]
+        rw [ite_eq_right bag, ite_eq_right bag]
         simp only [psubst, psubstList_eq_map, List.map_map]
         exact congrArg (fun L => Pattern.collection ct L rest)
           (List.map_congr_left fun q member => ih q member (ground.2 q member))
@@ -398,7 +403,7 @@ theorem bagLaws_pFor_iff {t x k t' x' k' : Pattern} :
 
 /-- **The COMM firing of the finite program at the quotient frame.** -/
 def commAtQ (ρ : PSubst) (first second made₁ made₂ : O) : Firing O QE program PUnit.unit :=
-  ⟨commRule, commRule_mem, PUnit.unit, ρ, commSelection first second made₁ made₂, []⟩
+  ⟨commRule, commOccurrence, PUnit.unit, ρ, commSelection first second made₁ made₂, []⟩
 
 omit [DecidableEq O] in
 theorem commAtQ_eq (ρ : PSubst) (first second made₁ made₂ : O) :
@@ -418,13 +423,13 @@ theorem commAtQ_label₁ (label : O → Pattern) (C : Configuration Pattern O) (
     (first second made₁ made₂ : O) :
     ((commAtQ ρ first second made₁ made₂).result QX (embed label C)).label made₁ = psubst ρ firstBody := by
   show (if made₁ = made₁ then psubst ρ firstBody else _) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem commAtQ_label₂ (label : O → Pattern) (C : Configuration Pattern O) (ρ : PSubst)
     (first second : O) {made₁ made₂ : O} (madeDistinct : made₁ ≠ made₂) :
     ((commAtQ ρ first second made₁ made₂).result QX (embed label C)).label made₂ = psubst ρ secondBody := by
   show (if made₂ = made₁ then _ else if made₂ = made₂ then psubst ρ secondBody else _) = _
-  rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+  rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
 
 /-- **Admission of the COMM firing at the quotient frame, for rows of any input shape**: the taken rows are
 distinct, present, and read as two inputs on one channel modulo the bag laws at every solution of the

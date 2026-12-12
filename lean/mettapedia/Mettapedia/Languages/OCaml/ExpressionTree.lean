@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.Assembly
+module
+
+public import Mettapedia.Languages.OCaml.Assembly
 
 /-! Concrete expression syntax before postorder code allocation. Variable
 indices and anonymous pattern slots are already resolved; constructor and
 child order remain data. Assembly uses the existing builder operations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

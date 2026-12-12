@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mathlib.Tactic
 
 /-!
 # Dependency-local stamps for pure adaptive observers
@@ -14,6 +16,8 @@ write schedules. A native adapter must establish the same obligation for its
 chosen declaration, subtype, frame and import regions. No stamp storage layout,
 per-operation allocation or runtime wrapper is prescribed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

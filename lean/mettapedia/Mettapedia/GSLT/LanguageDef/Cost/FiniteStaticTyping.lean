@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTypingCore
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTypingCore
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
 
 /-!
 # Static typing controls for finite continuation decoration
@@ -9,6 +11,9 @@ The lambda and synchronous rho profiles discharge the nonprincipal inventory
 condition of the generic transport theorem. These static-frame results do
 not embed arbitrary source programs or establish Cost iteration closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

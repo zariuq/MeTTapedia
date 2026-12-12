@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Operational
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Intensional
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Extensional
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Operational
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Intensional
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Extensional
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # The three faces of `append`, joined
@@ -40,6 +42,9 @@ Negative example: read on the set side with the two arguments of every append ex
 the two ways to a set disagree, so those three maps form no triangle
 (`exchanged_disagrees`). The agreement depends on the equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

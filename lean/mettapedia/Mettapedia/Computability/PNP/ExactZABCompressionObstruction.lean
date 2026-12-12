@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionAffineFeature
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionSparseThreshold
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionDecisionList
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionFinalERM
+module
+
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionAffineFeature
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionSparseThreshold
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionDecisionList
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionFinalERM
 
 /-!
 # P vs NP crux: exact `(zfeat(z), a, b)` routes still face truth-table explosion

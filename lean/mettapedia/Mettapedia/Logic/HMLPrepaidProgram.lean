@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HMLInstructionJudgments
-import Mettapedia.Logic.HMLStackComparison
+module
+
+public import Mettapedia.Logic.HMLInstructionJudgments
+public import Mettapedia.Logic.HMLStackComparison
 
 /-!
 # Prepaid programs from independently generated instruction judgments
@@ -13,6 +15,8 @@ Composition combines separately supplied budgets and matches complete stack
 interfaces. These judgments concern the declared instruction machine; signing
 keys, located authority, compilation work and physical time remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

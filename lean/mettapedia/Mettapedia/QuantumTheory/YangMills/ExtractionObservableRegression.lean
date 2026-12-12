@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionObservable
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionObservable
 
 /-!
 # Yang-Mills Extraction Observable Regression
@@ -6,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.ExtractionObservable
 Regression wrappers for observables determined by the standard extraction
 surface `P≤4`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

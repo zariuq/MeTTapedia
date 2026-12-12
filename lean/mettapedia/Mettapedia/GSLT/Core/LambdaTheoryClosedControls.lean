@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.LambdaTheoryBicategory
-import Mettapedia.CategoryTheory.CartesianClosedPowerFunctor
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import Mathlib.Logic.Equiv.Bool
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryBicategory
+public import Mettapedia.CategoryTheory.CartesianClosedPowerFunctor
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+public import Mathlib.Logic.Equiv.Bool
 
 /-!
 # Closed theory map controls
@@ -12,6 +14,8 @@ independently supplied component values. In contrast, the Boolean power
 functor preserves finite limits but its canonical exponential comparison
 misses an independently supplied coordinate-exchanging function.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

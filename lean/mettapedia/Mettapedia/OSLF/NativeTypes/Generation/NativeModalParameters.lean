@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterTypes
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterTypes
 
 /-!
 # Ordered native parameter headers from authored scoped slots
@@ -7,6 +9,9 @@ Each parameter retains its declared name, local dependencies and result sort.
 The carrier decoder and the slot decoder both run on the supplied declaration.
 Their equations are retained with the generated header.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SchemaComprehension
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SchemaComprehension
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
 
 /-!
 # Binder, closed-inhabitation and nonprincipal boundaries
@@ -11,6 +13,9 @@ variable; symbolic solutions are not closed inhabitants; ill-typed makes
 are refused; and comprehension does not repair the cumulative counterexample
 to a universal principal-unifier claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

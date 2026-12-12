@@ -2,15 +2,17 @@
 Knuth–Skilling slice of the probability hypercube. See the aggregator
 `Mettapedia/ProbabilityTheory/Hypercube/KnuthSkilling.lean` for the overview.
 -/
-import KnuthSkilling.Additive.Axioms.SandwichSeparation
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Neighbors
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Data.Rat.Defs
-import Mathlib.Data.Int.Order.Basic
+module
+
+public import KnuthSkilling.Additive.Axioms.SandwichSeparation
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Neighbors
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Data.Int.Order.Basic
 
 /-!
 # Interval arithmetic, finite models and refinement
@@ -24,6 +26,9 @@ label establishes countable additivity or a full probability-measure model.
 Its precise readouts need additional additive laws. The capability table is
 an explicitly authored toy classification, not a theorem about implementability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

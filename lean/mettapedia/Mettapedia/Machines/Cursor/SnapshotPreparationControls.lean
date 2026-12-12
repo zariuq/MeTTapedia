@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.SnapshotPreparation
+module
+
+public import Mettapedia.Machines.Cursor.SnapshotPreparation
 
 /-!
 # Controls for demand-driven snapshot preparation
@@ -9,6 +11,8 @@ distinguish startup from delivery, answers from inspected rows, and the captured
 array from a later store version. The large-size controls use general proved
 laws rather than trusting an external evaluator for the result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

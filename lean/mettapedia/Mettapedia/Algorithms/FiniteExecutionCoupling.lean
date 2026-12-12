@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.FiniteCoupling
-import Mettapedia.Cybernetics.ApproximateAdequacy.ControllerCoupling
+module
+
+public import Mettapedia.Algorithms.FiniteCoupling
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ControllerCoupling
 
 /-!
 # Raw certificates for two finite adaptive executions
@@ -9,6 +11,8 @@ Validation follows the actions selected by each controller, checks both actual
 successor marginals, and visits every positive-mass paired continuation. The
 controllers may have different observation and action types.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteExecutionCoupling
 

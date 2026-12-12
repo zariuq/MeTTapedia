@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.EquationFrontierFrames
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.EquationFrontierFrames
 
 /-!
 # Checked annotated unification for the retained equation port
@@ -7,6 +9,9 @@ The unifier computes in the actual contextual environment. It retains annotation
 value assigned to a variable and threads the reached environment through the remaining
 operands. An insufficient schedule allowance declines the port, not the source match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalNaturality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalNaturality
 
 /-!
 # Conditional row realizations in a fixed future family
@@ -12,6 +14,8 @@ Unused private arities are supplied explicitly. No inhabitant at an
 arbitrary interface is assumed. These witnesses are logical assignments,
 not an additional source-language operation or runtime allocation policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

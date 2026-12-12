@@ -1,6 +1,10 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHigherOrderPointModelBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHigherOrderPointModelBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

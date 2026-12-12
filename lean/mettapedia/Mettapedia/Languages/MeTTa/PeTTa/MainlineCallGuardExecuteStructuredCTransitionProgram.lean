@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteSourceDerivedStructuredC
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteSourceDerivedStructuredC
 
 /-!
 # Exportable generated StructuredC program for the hot call guard
@@ -10,6 +12,9 @@ place that body in a complete StructuredC `Program`, and states the
 source-derived program and its typing.  It adds no compiler, table, or
 semantic operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,10 +30,10 @@ def statePointer : Pattern := namedPointerType "CettaPeTTaCallGuardHotStateV1"
 
 def stateParameter : Pattern := parameter "state" statePointer
 
-private def namedParameter (name typeName : String) : Pattern :=
+def namedParameter (name typeName : String) : Pattern :=
   parameter name (namedType typeName)
 
-private def external (name returnType : String) (parameters : List Pattern) : Pattern :=
+def external (name returnType : String) (parameters : List Pattern) : Pattern :=
   externalFunction name (namedType returnType) parameters
 
 /-- The typed operand row of every decision, in ABI order. -/
@@ -57,39 +62,39 @@ def decisionParameters : Decision → List Pattern
       [namedParameter "modes" modesType, namedParameter "sources" termsType,
         namedParameter "values" termsType]
 
-private def callParameters : List Pattern :=
+def callParameters : List Pattern :=
   [namedParameter "function" nameType, namedParameter "source_arguments" termsType,
     namedParameter "evaluated_arguments" termsType, namedParameter "result" termType]
 
-private def declarationParameters : List Pattern :=
+def declarationParameters : List Pattern :=
   [namedParameter "declaration_occurrence" natType,
     namedParameter "declaration_function" nameType, namedParameter "inputs" termsType,
     namedParameter "output" termType]
 
-private def planParameters : List Pattern :=
+def planParameters : List Pattern :=
   [namedParameter "occurrence" natType, namedParameter "plan_modes" modesType,
     namedParameter "result_mode" resultModeType] ++ declarationParameters
 
-private def advanceParameters (expected : List Pattern) : List Pattern :=
+def advanceParameters (expected : List Pattern) : List Pattern :=
   [namedParameter "snapshot" snapshotType, namedParameter "call" callType] ++ planParameters ++
     [namedParameter "remaining" plansType, namedParameter "index" indexType] ++ expected ++
     [namedParameter "modes" modesType, namedParameter "sources" termsType,
       namedParameter "values" termsType, namedParameter "accepted" acceptedType,
       namedParameter "events" eventsType]
 
-private def rejectParameters (expected : List Pattern) : List Pattern :=
+def rejectParameters (expected : List Pattern) : List Pattern :=
   [namedParameter "snapshot" snapshotType, namedParameter "call" callType,
     namedParameter "remaining" plansType, namedParameter "accepted" acceptedType,
     namedParameter "events" eventsType, namedParameter "occurrence" natType,
     namedParameter "index" indexType] ++ expected
 
-private def installParameters (expected : List Pattern) : List Pattern :=
+def installParameters (expected : List Pattern) : List Pattern :=
   [namedParameter "snapshot" snapshotType] ++ callParameters ++
     [namedParameter "remaining" plansType, namedParameter "accepted" acceptedType] ++
     declarationParameters ++
     [namedParameter "occurrence" natType, namedParameter "events" eventsType] ++ expected
 
-private def expectedParameter : List Pattern := [namedParameter "expected" termType]
+def expectedParameter : List Pattern := [namedParameter "expected" termType]
 
 /-- The typed operand row of every delta after the state, in ABI order. -/
 def deltaParameters : Delta → List Pattern

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalClosure
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalClosure
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
 
 /-!
 # Coherent weak-map extension from initial declaration comparisons
@@ -12,6 +14,9 @@ closure realization. Its six-equation successor uniqueness then recovers
 every later operator, giving the whole natural isomorphism to the target's
 independently constructed closure interpretation. Raw contexts are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

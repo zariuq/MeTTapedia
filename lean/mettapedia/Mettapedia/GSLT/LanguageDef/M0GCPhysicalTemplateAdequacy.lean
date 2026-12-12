@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCTemplateAdequacy
-import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplay
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCTemplateAdequacy
+public import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplay
 
 /-!
 # Physical-table adequacy for M0GC templates
@@ -22,6 +24,9 @@ concept.  They are not claimed to be an endgame-optimal layout, compression,
 cache strategy, or universal SemanticService wire format.  The decoder and commuting
 theorems deliberately isolate the replaceable representation from meaning.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

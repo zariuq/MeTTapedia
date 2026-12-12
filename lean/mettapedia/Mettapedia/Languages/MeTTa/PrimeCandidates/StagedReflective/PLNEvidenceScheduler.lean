@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceWeightedScheduler
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.TypedScheduler
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceWeightedScheduler
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.TypedScheduler
 
 /-!
 # PLN evidence in the selected staged-reflective scheduler carrier
@@ -12,6 +14,9 @@ its named Need reference policy in the families CwF carrier selected by
 The policy is reused unchanged.  Its semantic internalization does not choose
 a language default scheduler or prove an authored syntax/elaboration theorem.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 open Mettapedia.Machines.BranchLocalNeed

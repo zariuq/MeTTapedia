@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
 
 /-!
 # Independently authored raw categorical diagrams
@@ -10,6 +12,8 @@ equations are generated derivations. Equalizer presentations use their
 authored arrows and supplied commutativity tree; their comparison with
 chosen quotient limits remains the earned presented-equalizer comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

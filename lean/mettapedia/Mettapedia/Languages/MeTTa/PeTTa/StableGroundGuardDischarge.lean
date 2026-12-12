@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StableGroundTypeReturn
-import Mettapedia.Languages.MeTTa.PeTTa.StableTypeCallerBinding
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StableGroundTypeReturn
+public import Mettapedia.Languages.MeTTa.PeTTa.StableTypeCallerBinding
 
 /-!
 # Readonly discharge of a ground uninterpreted return guard
@@ -10,6 +12,8 @@ once and returns the entering caller substitution literally unchanged.
 The paired input check has one reply; erasing its private row binding still
 requires the caller's row-variable-clear/readback admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

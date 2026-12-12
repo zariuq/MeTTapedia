@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedSources
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnScopes
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedSources
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnScopes
 
 /-!
 # Actual source invocations preserve computed compound-return marks
@@ -8,6 +10,9 @@ The source supplies parsed values, primitive replies and complete clause
 frontiers. Scalar-query delivery uses its actual answers; it is not weakened
 to a suffix-only return. Missing services retain the actual source state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

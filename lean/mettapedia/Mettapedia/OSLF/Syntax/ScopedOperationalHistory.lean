@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedOperationalFreeModel
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedOperationalFreeModel
 
 /-!
 # Reading histories from the free scoped operational algebra
@@ -9,6 +11,9 @@ the selected premise events. A free tree with missing or extra event data
 does not decode. Decoding alone does not certify oracle selection; that is a
 separate correspondence with the executable relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

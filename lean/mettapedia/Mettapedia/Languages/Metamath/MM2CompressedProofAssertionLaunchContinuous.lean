@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchFrameMatch
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchFrameMatch
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
 
 /-!
 # Concrete continuous assertion launch
@@ -8,6 +10,9 @@ This module fires the source-indexed assertion matcher established by the
 representation module and proves that its complete normal-kernel interface is
 published by the actual generated MM2 transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

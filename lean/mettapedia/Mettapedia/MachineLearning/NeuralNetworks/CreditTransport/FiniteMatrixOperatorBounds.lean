@@ -1,4 +1,6 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Auditable finite-matrix operator bounds
@@ -10,6 +12,8 @@ bounded by the sum of the absolute values of all entries.  The bound is not
 tight, but every premise is reducible to finite arithmetic and therefore
 suited to independently checked checkpoint certificates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

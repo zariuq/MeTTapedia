@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramUnmatched
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramUnmatched
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedControls
 
 /-!
 # Controls for unmatched calls as values, with versions
@@ -21,6 +23,8 @@ Version `1` has no equation for `f`; version `2` installs `(= (f a) b)`.
   matches and gives `(out (g c))`. Without the unmatched rule the same call stays waiting
   (`ProgramNested.Controls.unmatched_inner_stuck`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

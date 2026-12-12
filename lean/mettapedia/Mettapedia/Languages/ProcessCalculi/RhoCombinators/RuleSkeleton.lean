@@ -52,7 +52,11 @@ By the census that covers 54 of the 58 rules directly. The remaining four need a
 duplicator per repeated variable, which is what `MetavariableRouting.build`
 supplies; composing the two is **not** done here.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.MetavariableRouting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.MetavariableRouting
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.JudgmentDerivation
+module
+
+public import Mettapedia.TypeTheory.JudgmentDerivation
 
 /-!
 # Independent extensions of an indexed judgment presentation
@@ -9,6 +11,8 @@ both original and added rule occurrences. Interpretation is the recursive
 fold into the original rule algebra together with local added operations.
 Neither whole-proof soundness nor a pre-existing interpreter is a field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

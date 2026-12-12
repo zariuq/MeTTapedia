@@ -1,9 +1,18 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProviderCongruence
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProviderCongruence
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProviderCongruence
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! Replacement rows can change query answers while retaining compiled
 code. Bad rows still fail admission, and missing signatures change rule
 selection instead of borrowing the old provider's authority. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

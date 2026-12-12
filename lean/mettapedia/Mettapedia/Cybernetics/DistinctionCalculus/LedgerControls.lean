@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
-import Mettapedia.Cybernetics.DistinctionCalculus.Examples
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
+public import Mettapedia.Cybernetics.DistinctionCalculus.Examples
 
 /-!
 # Controls for the expected-indistinction ledger
@@ -21,6 +23,8 @@ On two points, a coarsening that changes only an unsupported pair leaves the
 expected indistinction unchanged, while the same coarsening under the uniform
 measure raises it by `1/2`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

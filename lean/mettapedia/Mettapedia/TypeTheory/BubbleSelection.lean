@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.BubbleWeakness
-import Mettapedia.Logic.TheoryModel.WeakestCorrect
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.TypeTheory.BubbleWeakness
+public import Mettapedia.Logic.TheoryModel.WeakestCorrect
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Choosing a bubble: Bennett's optimality over a catalog of strict models
@@ -39,6 +41,8 @@ always kept.  For the program that uses a vector of length zero at length
 survives a uniform future with probability one half; the obligation bubble is
 correct and survives with probability one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

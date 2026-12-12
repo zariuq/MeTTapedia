@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.OperationContracts
-import Mettapedia.Machines.NativeCostLedger
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Machines.ReadyQueue
-import Mettapedia.Machines.ValidatedCommit
-import Mettapedia.GSLT.Contracts.IndexedAuthority
-import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
+module
+
+public import Mettapedia.GSLT.LanguageDef.OperationContracts
+public import Mettapedia.Machines.NativeCostLedger
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Machines.ReadyQueue
+public import Mettapedia.Machines.ValidatedCommit
+public import Mettapedia.GSLT.Contracts.IndexedAuthority
+public import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
 
 /-!
 # Operation invoices, retained budgets and cursor outcomes
@@ -20,6 +22,8 @@ the world and its complete account. Accepted actions retain their invoice on
 failure and suspension as well as success. Work is the existing native ledger
 valuation; scheduler inspections and billed work remain distinct quantities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

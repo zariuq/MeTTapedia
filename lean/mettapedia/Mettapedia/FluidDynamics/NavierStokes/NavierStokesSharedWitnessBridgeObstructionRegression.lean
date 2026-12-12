@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSharedWitnessBridgeObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSharedWitnessBridgeObstruction
 
 /-!
 # Regression tests for the shared-witness bridge obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CommutativeCutContexts
+module
+
+public import Mettapedia.OSLF.Syntax.CommutativeCutContexts
 
 /-!
 # The independently extended idempotent Cut equations and their contexts
@@ -9,6 +11,8 @@ relation. A separately computed presence model classifies the one-payload
 closed quotient. Contexts remain exact linear trees, quotiented by the original
 equations at a fresh hole; erasing that hole earns their normal-form comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

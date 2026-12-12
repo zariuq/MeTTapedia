@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfKnownNamesSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfLexicalMatcherSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfScheduleSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfKnownNamesSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfLexicalMatcherSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfScheduleSourceExecution
 
 /-!
 # Primitive-environment transport for plain-BNF readiness
@@ -11,6 +13,9 @@ answer lists in the existing contextual evaluator; no new evaluator or
 readiness-answer primitive is introduced. Family inventories below are
 checked against the actual translated source rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfReadinessEnvironment
 

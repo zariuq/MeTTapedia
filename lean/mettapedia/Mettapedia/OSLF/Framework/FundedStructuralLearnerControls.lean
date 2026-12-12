@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FundedStructuralIdentification
-import Mettapedia.OSLF.Framework.StructuralFundedAssayControls
+module
+
+public import Mettapedia.OSLF.Framework.FundedStructuralIdentification
+public import Mettapedia.OSLF.Framework.StructuralFundedAssayControls
 
 /-!
 # Actual funded learning and its observational boundaries
@@ -15,6 +17,8 @@ than from the unknown environment. If that prior omits the offered tree,
 the complete answers can reject every candidate. With unopened instruments,
 distinct candidates remain indistinguishable at every funding level.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

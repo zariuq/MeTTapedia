@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSourceKeySeparation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSourceKeySeparation
 
 /-!
 # Physical authority at the compressed assertion bridge
@@ -9,6 +11,9 @@ to identify the live representative.  This module proves that no pre-launch
 source row can occupy the bridge key.  Separate launch and drain modules use
 that freshness result to recover and preserve exact nominal membership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.OrderedSimulation
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.GSLT.Distinction.OrderedSimulation
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Ordered simulations up to ranked administration
@@ -51,6 +53,8 @@ block can erase it: the controls construct such a halted fault. A runtime
 instance must keep observable terminals stable or justify each erased state as
 an unobservable rejected candidate, and preserve committed histories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

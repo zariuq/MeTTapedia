@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
 
 /-!
 # Navier-Stokes finite-mode bounded-energy global packages
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergy
 Divergence, bounded-energy, global-output, and finite-time witness packaging
 for two-mode Schwartz finite-mode velocities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

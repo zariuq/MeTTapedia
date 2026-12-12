@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Granularity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Granularity
 
 /-!
 # Steps at the grain of kinds
@@ -25,6 +27,9 @@ step fires only where it is present.  That read is not declared among the reads;
 it is carried by what the rule consumes, and the written locations count as read
 in every test of independence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

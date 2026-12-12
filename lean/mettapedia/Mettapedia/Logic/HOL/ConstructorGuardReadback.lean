@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.FiniteConstructorProgramReadout
-import Mettapedia.Logic.HOL.FiniteConstructorCaseProofs
+module
+
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.FiniteConstructorProgramReadout
+public import Mettapedia.Logic.HOL.FiniteConstructorCaseProofs
 
 /-!
 # Retained readback of a guarded encoded constructor row
@@ -9,6 +11,9 @@ A guard at a known encoded payload recovers that occurrence's original
 field predicate. Candidate occurrences and fields are compared by the
 existing retained encoding readout, retaining the supplied hypotheses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

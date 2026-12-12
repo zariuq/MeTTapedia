@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
-import Mettapedia.Machines.QueryState
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
+public import Mettapedia.Machines.QueryState
 
 /-!
 # A partial application's presentation is not its dispatch authority
@@ -15,6 +17,8 @@ adding a stored coefficient to the supplied numbers. They distinguish live
 name lookup from capturing that coefficient. They do not prescribe which
 closure policy HE or PeTTa should adopt or identify a printer with a codec.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

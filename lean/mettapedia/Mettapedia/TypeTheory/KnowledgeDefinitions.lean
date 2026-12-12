@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.KnowledgePeeling
+module
+
+public import Mettapedia.TypeTheory.KnowledgePeeling
 
 /-!
 # Frames whose knowledge is a sequence of definitions
@@ -26,6 +28,8 @@ the bubble's conversion of instances, and types stay unique.
 * `Controls.successors_not_peelable`: the store `succ n ≐ succ 0` is not peelable. Its first
   equation does not define a variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnComponentsAudit
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRunControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasControls
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnComponentsAudit
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRunControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasControls
 
 /-! Kernel audit of the composed owned-source alias-return theorem.
 Typed-frame embedding, native lowering and constructor recipes remain separate. -/
+
+
+@[expose] public section
 
 #audit_standard_axioms [
   Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnActive,

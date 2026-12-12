@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.SameWidthZABObstructionArithmetic
-import Mettapedia.Computability.PNP.SameWidthZABObstructionExactERM
-import Mettapedia.Computability.PNP.SameWidthZABObstructionActualLocal
+module
+
+public import Mettapedia.Computability.PNP.SameWidthZABObstructionArithmetic
+public import Mettapedia.Computability.PNP.SameWidthZABObstructionExactERM
+public import Mettapedia.Computability.PNP.SameWidthZABObstructionActualLocal
 
 /-!
 # Regression checks for the same-width exact ZAB obstruction
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.SameWidthZABObstructionRegression
 

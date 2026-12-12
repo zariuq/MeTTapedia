@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
 
 /-!
 # Exact keys and observations of canonical classes
@@ -10,6 +12,9 @@ key supports exactly the observations invariant under the selected equations.
 An optional digest can accelerate comparison, but the final exact-key check
 is what makes acceptance independent of hash collisions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ComputableSetoidSection
 

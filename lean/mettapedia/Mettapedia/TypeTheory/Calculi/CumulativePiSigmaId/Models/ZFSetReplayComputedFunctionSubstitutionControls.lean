@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFunctionSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedArgumentControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedArgumentConstantReturn
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFunctionSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedArgumentControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedArgumentConstantReturn
+
+@[expose] public section
 
 /-!
 # Checked substitution into functions with distinct retained domains
@@ -36,14 +40,14 @@ open ZFSetReplayComputedArgumentConstantReturn (lowerFormation upperFormation)
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
 private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev lowerLevel : Tower.Head :=
+abbrev lowerLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
-private abbrev upperLevel : Tower.Head :=
+abbrev upperLevel : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ Tower.zero))
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def sourceLambda : Tower.Tm 1 := .lam (.var 1)
 def lowerType : Tower.Tm 1 := .pi (.head zero) (.head zero)
@@ -222,3 +226,5 @@ theorem checked_computed_image_transports_functions
 #print axioms checked_computed_image_transports_functions
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayComputedFunctionSubstitutionControls
+
+end

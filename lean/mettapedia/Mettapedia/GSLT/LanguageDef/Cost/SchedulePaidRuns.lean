@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.ResourceRuns
-import Mettapedia.GSLT.LanguageDef.Cost.ScheduleWriter
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
+module
+
+public import Mettapedia.GSLT.Causality.ResourceRuns
+public import Mettapedia.GSLT.LanguageDef.Cost.ScheduleWriter
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
 
 /-!
 # Funded schedules are runs of the funded resource system
@@ -26,6 +28,9 @@ The span of a schedule is not read off its run: the same firings, in the same
 order, run a schedule of one wave of two events and a schedule of two waves of
 one event each.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

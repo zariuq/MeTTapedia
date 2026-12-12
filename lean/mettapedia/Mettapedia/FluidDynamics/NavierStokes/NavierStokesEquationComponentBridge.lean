@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
 
 /-!
 # Component Bridge from Vector Navier-Stokes to Scalar Fefferman Surfaces
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
 This module maps a full vector-valued Navier-Stokes witness to coordinatewise
 scalar Fefferman-style output shells.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

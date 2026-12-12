@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalEquationFrames
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalEquationFrames
 
 /-!
 # Complete conditional equation frontier in the range source space
@@ -8,6 +10,8 @@ equation. Completeness plus their actual heads and Boolean tests determines
 exactly one physical conditional occurrence. The selected contextual frame
 then exposes the whole held branch, including its nested evaluation marks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +38,7 @@ theorem reached_row (live : List Atom) (before : Frame) (condition : Bool) (yes 
     (member : work ∈ works) :
     work.position = (if condition then 4 else 5) ∧ work.left = pattern condition ∧ work.right = body condition := by
   obtain ⟨_, occurrence⟩ := frontier.occurrence member
-  obtain ⟨valuation, model⟩ := occurrence.result.1.2
+  obtain ⟨valuation, model⟩ := occurrence.result.1.model
   have equation := ((occurrence.solutions valuation).mp model).1
   obtain ⟨rename, _, renamedPattern, _, _⟩ := occurrence.selected.1
   have patternEq := EquationFreshening.alphaRename_eq renamedPattern

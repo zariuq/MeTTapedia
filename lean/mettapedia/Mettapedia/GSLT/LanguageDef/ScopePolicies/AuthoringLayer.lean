@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Explication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Explication
 
 /-!
 # Is a scope policy a `CoGSLTLayer`?
@@ -41,6 +43,8 @@ The readout is not seen by the layer: the fibres over two configurations that
 differ in the readout only are the same type (`elaborated_readout`).  A readout
 changes the reduction the core runs under, and that is not authoring data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

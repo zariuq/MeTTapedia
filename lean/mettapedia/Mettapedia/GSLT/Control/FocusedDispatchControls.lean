@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.FocusedDispatch
-import Mettapedia.GSLT.Control.DispatchControls
+module
+
+public import Mettapedia.GSLT.Control.FocusedDispatch
+public import Mettapedia.GSLT.Control.DispatchControls
 
 /-! # The pair-dispatch group in the focused evaluator
 
@@ -8,20 +10,23 @@ reversing the first two arms returns A. Here the input check reads the
 two finite tag positions. The qualification proof concerns exactly the
 well-shaped inputs admitted by the check.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.FocusedDispatchControls
 open DispatchControls
 open FocusedDispatch
 
-private def project : Answer → Term
+def project : Answer → Term
   | .resA t | .resB t | .resDef t => t
   | .same | .ok => a
   | .diff | .fallback => b
 
-private def termArm (x : DArm) : Arm signature Label Question Term :=
+def termArm (x : DArm) : Arm signature Label Question Term :=
   ⟨x.label,x.shape,x.premises,project ∘ x.result⟩
 
-private def isTag : Term → Bool
+def isTag : Term → Bool
   | .node .tagA [] | .node .tagB [] => true
   | _ => false
 
@@ -29,11 +34,11 @@ private theorem tagCases {t : Term} (tag : isTag t = true) : t = a ∨ t = b := 
   unfold isTag at tag
   split at tag <;> first | exact .inl rfl | exact .inr rfl | contradiction
 
-private def admitted : Term → Bool
+def admitted : Term → Bool
   | .node .matchPair [.node .pair [x,y]] => isTag x && isTag y
   | _ => false
 
-private def groups (arms : List DArm) : Groups signature Label Question where
+def groups (arms : List DArm) : Groups signature Label Question where
   admit := admitted
   byHead c := if c = Op.matchPair then some (arms.map termArm) else none
 

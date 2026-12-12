@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SelectionProofs
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.SelectionProofs
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Selection requires both a witness and the selection principle
@@ -11,6 +13,8 @@ interprets selection at propositions as always false: existence still holds,
 but the selection principle and the selected specification both fail. Thus
 the unconditional selected conclusion has no closed retained HOL proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

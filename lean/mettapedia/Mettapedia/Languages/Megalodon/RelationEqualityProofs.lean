@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Native proofs for Megalodon's binary-relation equality
@@ -8,6 +10,8 @@ The proof terms below use the actual Mathdata proof constructors. They are
 closed proof combinators; checking their instances retains the chosen type,
 conversion budget and native environment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

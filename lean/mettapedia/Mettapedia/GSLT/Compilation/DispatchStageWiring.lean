@@ -1,11 +1,17 @@
-import Mettapedia.GSLT.Compilation.DispatchInstructionFiring
-import Mettapedia.GSLT.Compilation.DispatchStageMachine
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchInstructionFiring
+public import Mettapedia.GSLT.Compilation.DispatchStageMachine
+import all Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
 
 /-! # Exact control wiring of the generated dispatch program
 
 The encoding keeps the arm index separate from the caller's store. Its
 distinct constructor heads allow reconstruction of every control state.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStageMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern RewriteRule)
@@ -13,7 +19,8 @@ open DispatchSourceResolution (Result Source)
 open AuthoredDispatchMachine (Interface Instruction Declaration endpoints exhaustionRule stageName controlInventory)
 open EvaluationMachineLowering.Administration (Fires)
 open GuardedResolution.DispatchMachine (Mode)
-open private app atom from Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
+open Mettapedia.GSLT.Compilation.AuthoredDispatchMachine (atom)
+open Mettapedia.GSLT.Compilation.AuthoredDispatchMachine (app)
 
 inductive Head where
   | scan (i : Nat) | guard_ (i : Nat) | trial (i : Nat) | waiting | committed | exhausted

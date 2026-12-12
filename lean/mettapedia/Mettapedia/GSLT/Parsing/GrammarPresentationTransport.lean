@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GrammarDerives
-import Mettapedia.GSLT.Core.SemanticInvariant
+module
+
+public import Mettapedia.OSLF.Framework.GrammarDerives
+public import Mettapedia.GSLT.Core.SemanticInvariant
 
 /-!
 # Changing terminal notation in authored language grammars
@@ -13,6 +15,8 @@ therefore recognizes exactly the same trees, including ambiguity.
 This boundary starts at tokens. It does not identify a host reader with a
 source lexer, or claim a byte parser or packed-forest realization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

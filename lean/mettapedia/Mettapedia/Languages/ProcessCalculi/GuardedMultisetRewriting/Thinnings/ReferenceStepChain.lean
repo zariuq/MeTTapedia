@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceMatching
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceTemplates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceMatching
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceTemplates
 
 /-!
 # Contextual gather chains and exact query regions
@@ -9,6 +11,8 @@ body can add shared nodes. All selected input references retain their meaning.
 Completeness is required only at the actual input patterns, not at arbitrary
 output templates with compound argument spines.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+module
+
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
 
 /-!
 # Typing under MM0 simultaneous substitution
@@ -7,6 +9,8 @@ Argument typing suffices to preserve expression sorts and residual argument
 lists. The stronger dependency admission is required by theorem application;
 it must not be inferred merely from this typing theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

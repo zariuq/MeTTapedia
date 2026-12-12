@@ -1,11 +1,23 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Checking
-import Mettapedia.OSLF.NativeTypes.Semantics.Generated
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Controls
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls
-import Mettapedia.OSLF.NativeTypes.Semantics.Display
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
-import Mettapedia.OSLF.NativeTypes.Generation.BudgetControls
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Checking
+public import Mettapedia.OSLF.NativeTypes.Semantics.Generated
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Controls
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Display
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
+public import Mettapedia.OSLF.NativeTypes.Generation.BudgetControls
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Checking
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Generated
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Display
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BudgetControls
+public meta import Mettapedia.GSLT.Core.ProofRelevantGSLT
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

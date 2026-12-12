@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogicModalities
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
-import Mettapedia.PLN.Bridges.GSLT.NeighborhoodProofAuthority
-import Mettapedia.OSLF.Framework.WMCalculusNeighborhoodBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogicModalities
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
+public import Mettapedia.PLN.Bridges.GSLT.NeighborhoodProofAuthority
+public import Mettapedia.OSLF.Framework.WMCalculusNeighborhoodBridge
 
 /-!
 # Neighborhood modalities over runs: evidence, belief and the Kripke boundary
@@ -67,6 +69,9 @@ is a neighborhood frame on histories (`frame`, `frame_box`).
   applies: the singleton state of a history has strength one for `□p` exactly when there is
   evidence there (`singleton_strength_one_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

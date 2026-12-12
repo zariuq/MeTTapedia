@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.ScopedConstraints
-import Mettapedia.Logic.ConstraintTypes.Constraints
+module
+
+public import Mettapedia.Logic.ConstraintTypes.ScopedConstraints
+public import Mettapedia.Logic.ConstraintTypes.Constraints
 
 /-!
 # Checking patterns over proper type witnesses
@@ -10,6 +12,8 @@ arguments: for example, an element predicate and an exact type index need not
 have the same interpretation. Finite positive decompositions give an exact
 compiler into the existing scoped equations and total unifier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

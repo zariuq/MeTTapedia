@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ConjunctiveRegionProvenance
-import Mettapedia.Machines.Cursor.PrefixRunIndex
+module
+
+public import Mettapedia.GSLT.Dynamics.ConjunctiveRegionProvenance
+public import Mettapedia.Machines.Cursor.PrefixRunIndex
 
 /-!
 # Prepared factor indexes and occurrence provenance
@@ -13,6 +15,8 @@ annotations refines the independent authored factor interpretation.
 This is a reusable leaf/provenance route. Feeding partial-prefix projections
 to generic join navigation is an additional adapter, not implicit here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

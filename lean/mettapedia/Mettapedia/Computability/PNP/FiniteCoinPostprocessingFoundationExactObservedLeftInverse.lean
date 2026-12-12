@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
 
 /-!
 # Finite-coin postprocessing: observed left inverses
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
 Postprocessors with a left inverse on the actually observed samples preserve
 finite-coin balanced-fiber certificates exactly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

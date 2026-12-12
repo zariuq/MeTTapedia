@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Joins on the commutative rung
@@ -17,6 +19,9 @@ fail when they do not.  That is not rho COMM — the process grammar and
 `...rest` are still missing.  The join becomes a multi-rewrite denotation
 in `MultiRewriteSchematic`, still not a rho COMM modality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,10 +73,10 @@ The substitution that COMM needs: one name, one image.  The two source
 matches are already computed; the join is their merge.
 -/
 
-private def chA : Pattern := .apply "A" []
-private def chB : Pattern := .apply "B" []
-private def bodyP : Pattern := .apply "P" []
-private def bodyQ : Pattern := .apply "Q" []
+def chA : Pattern := .apply "A" []
+def chB : Pattern := .apply "B" []
+def bodyP : Pattern := .apply "P" []
+def bodyQ : Pattern := .apply "Q" []
 
 private theorem chA_ne_chB : chA ≠ chB := by
   decide

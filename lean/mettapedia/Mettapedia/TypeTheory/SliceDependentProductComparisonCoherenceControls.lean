@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.SliceDependentProductComparisonCoherence
-import Mettapedia.TypeTheory.ElementaryToposCodomainClosedControls
-import Mettapedia.CategoryTheory.CartesianClosedPowerFunctor
+module
+
+public import Mettapedia.TypeTheory.SliceDependentProductComparisonCoherence
+public import Mettapedia.TypeTheory.ElementaryToposCodomainClosedControls
+public import Mettapedia.CategoryTheory.CartesianClosedPowerFunctor
 
 /-!
 # Complete two-stage dependent-product controls
@@ -12,6 +14,8 @@ An ordinary coordinate-evaluation cell retains the entire argument while
 changing its source coordinate; its pullback comparison need not be an
 isomorphism. Finite-limit preservation alone does not imply closedness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

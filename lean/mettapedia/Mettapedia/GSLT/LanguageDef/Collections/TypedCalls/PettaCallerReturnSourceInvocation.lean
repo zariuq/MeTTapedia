@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSourceChoices
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSourceChoices
 
 /-! Actual source invocation preserves the typed caller return view. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationSolver
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFormals
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard
-import Mettapedia.Logic.LP.ConjunctiveUnification
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationSolver
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFormals
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard
+public import Mettapedia.Logic.LP.ConjunctiveUnification
 
 /-!
 # Closed field evidence from a constructor's actual range unifier
@@ -22,6 +24,8 @@ The source binding corollary keeps the full annotated field, not its erased
 syntax. Native wildcard, space-class and primitive-normalization matching
 remain separate from the ordinary syntactic-unification fragment here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

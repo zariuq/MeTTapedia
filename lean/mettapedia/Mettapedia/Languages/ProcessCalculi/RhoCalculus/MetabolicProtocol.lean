@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourceClaimHistory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourceClaimHistory
 
 /-!
 # Actual reclaim, structural debit and reissue executions
@@ -9,6 +11,9 @@ activates its remaining controller and the supplied stack cell. A second
 COMM consumes the cell, records its complete head and publishes its tail.
 Occurrence executions retain every intermediate configuration and firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -141,7 +146,7 @@ structure SelectedStep (source : Configuration) (target : RhoProcess) where
   firing : ResourcePredation.Firing source
   targetInventory : inventory firing.target = fromProcess target
 
-private def selectedStep {expected target : RhoProcess} (source : Configuration)
+def selectedStep {expected target : RhoProcess} (source : Configuration)
     (sourceInventory : inventory source = fromProcess expected)
     (actual : rhoLanguageDefGSLT.Step expected target) : SelectedStep source target := by
   have sourceStep : rhoLanguageDefGSLT.Step (readout source) target := by

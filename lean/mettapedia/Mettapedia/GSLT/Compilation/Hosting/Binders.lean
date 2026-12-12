@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecutionControls
-import Mettapedia.GSLT.Compilation.Hosting.Measures
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecutionControls
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
 
 /-!
 # Binders and substitution, hosted strictly on the contextual step
@@ -23,6 +25,9 @@ than the step of a program at one frame.
   two binders and then the redex under one binder are each one transition, to states that host `λy. (λx. x) y` and
   then `λx. x`; a variable has no source step and its state no transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

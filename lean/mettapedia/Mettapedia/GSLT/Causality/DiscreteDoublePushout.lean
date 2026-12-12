@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.FactLinearResources
+module
+
+public import Mettapedia.GSLT.Causality.FactLinearResources
 
 /-!
 # Double-pushout rewriting of a space of atom occurrences
@@ -53,6 +55,8 @@ Keep-only catalogues are the case with no consumption at all.
 * Two consumers of different tokens and a reader of a third form a consuming catalogue that is confluent
   (`apart_catalogue_confluent`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

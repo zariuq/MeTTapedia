@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelFiniteGeneration
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLocalPresentability
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelFiniteGeneration
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLocalPresentability
 
 /-!
 # Finite presentations from the authored rho contexts
@@ -9,6 +11,9 @@ name/process context category. The represented name and process contexts are
 members of the generating family. The constant Boolean interpretation is a
 negative control because it violates the empty-context product law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

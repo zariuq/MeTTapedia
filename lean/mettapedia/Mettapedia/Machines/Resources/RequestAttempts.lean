@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Resources.StateIndexed
-import Mettapedia.Machines.Kernel.CorrelatedReplies
+module
+
+public import Mettapedia.Machines.Resources.StateIndexed
+public import Mettapedia.Machines.Kernel.CorrelatedReplies
 
 /-!
 # Logical conversations over correlated transport attempts
@@ -10,6 +12,8 @@ empty result word is `some 0`, distinct from no completion. The kernel window
 continues to enforce peer authority; the conversation cannot manufacture that
 authority or consume an unrelated pending call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

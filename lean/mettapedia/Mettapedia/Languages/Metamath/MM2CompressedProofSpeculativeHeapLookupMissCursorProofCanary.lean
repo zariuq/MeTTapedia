@@ -1,5 +1,13 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultProbeCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofScheduling
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultProbeCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofScheduling
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

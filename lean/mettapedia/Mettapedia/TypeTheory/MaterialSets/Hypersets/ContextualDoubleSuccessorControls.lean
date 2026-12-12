@@ -1,6 +1,21 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualDoubleSuccessorComparisons
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualDoubleSuccessorComparisons
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualDoubleSuccessorComparisons
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseControls
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Successive cumulative coherence controls
@@ -291,3 +306,5 @@ theorem strict_twice_code_substitution_fails :
 end SubstitutionOrigins
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualDoubleSuccessorControls
+
+end

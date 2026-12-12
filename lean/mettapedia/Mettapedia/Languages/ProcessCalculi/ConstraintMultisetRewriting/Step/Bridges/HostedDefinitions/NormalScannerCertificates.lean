@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerStack
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerStack
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeExecution
 
 /-!
 # Pointwise source certificates for scanner reflection
@@ -9,6 +11,9 @@ Redex replies are distinguished from successful marker returns. An empty
 certified stack identifies the original native goal, rather than any marker
 in an unrelated branch. Preservation under source moves is a separate lemma.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

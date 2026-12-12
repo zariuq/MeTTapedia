@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.OrientationSubstitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrientationSubstitution
 
 /-!
 # The normal form is a congruence for the walks
@@ -19,6 +21,8 @@ The tools are facts about walks in general:
 - `frameAll_shift`, `frameAll_mono`, `frameAll_of`: the position predicates at a shifted depth,
   weakened, and everywhere.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

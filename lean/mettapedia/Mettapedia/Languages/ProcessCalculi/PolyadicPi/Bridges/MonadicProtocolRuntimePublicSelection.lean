@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeSelection
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeSelection
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicRoles
 
 /-!
 # Public selection in the actual mixed tuple runtime
@@ -11,6 +13,9 @@ Consequently an offered publication selects a binary source receiver, whereas
 an ordinary unary message selects a unary source receiver, under the independent
 source role judgment. The supplied trace retains the actual selected occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

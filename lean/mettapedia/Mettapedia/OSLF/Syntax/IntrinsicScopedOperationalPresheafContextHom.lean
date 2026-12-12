@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEvents
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEvents
 
 /-!
 # Contextual presheaf functions are actual context extensions
@@ -7,6 +9,9 @@ The product-context/Yoneda comparison holds for every presheaf, including
 retained event fibers. It reads natural functions at the extended context
 and reconstructs them by genuine presheaf restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section
@@ -23,17 +28,17 @@ open MultiBinderPresheaf (binders extendScope)
 universe u
 variable {S : Signature}
 
-private abbrev Extended (A : BindingCloneAlgebra.Algebra.{u} S) (Γ : Ctx S) (X : Base A) :=
+abbrev Extended (A : BindingCloneAlgebra.Algebra.{u} S) (Γ : Ctx S) (X : Base A) :=
   concat A.substitution.toClone (ContextObject.ofList A.substitution.toClone Γ) X.unop
 
-private def fromTensorNat (A : BindingCloneAlgebra.Algebra.{u} S) (Γ : Ctx S)
+def fromTensorNat (A : BindingCloneAlgebra.Algebra.{u} S) (Γ : Ctx S)
     (F : Base A ⥤ Type u) (X : Base A)
     (f : (binders A Γ ⊗ yoneda.obj X.unop) ⟶ F) :
     F.obj ((binderExtension A Γ).obj X) :=
   f.app (Opposite.op (Extended A Γ X))
     (fstProjection A.substitution.toClone _ _, sndProjection A.substitution.toClone _ _)
 
-private def toTensorNat (A : BindingCloneAlgebra.Algebra.{u} S) (Γ : Ctx S)
+def toTensorNat (A : BindingCloneAlgebra.Algebra.{u} S) (Γ : Ctx S)
     (F : Base A ⥤ Type u) (X : Base A)
     (value : F.obj ((binderExtension A Γ).obj X)) :
     (binders A Γ ⊗ yoneda.obj X.unop) ⟶ F where
@@ -56,7 +61,7 @@ private def toTensorNat (A : BindingCloneAlgebra.Algebra.{u} S) (Γ : Ctx S)
     rw [paired]
     exact ConcreteCategory.congr_hom (F.map_comp _ _) value
 
-private def tensorNatEquiv (A : BindingCloneAlgebra.Algebra.{u} S) (Γ : Ctx S)
+def tensorNatEquiv (A : BindingCloneAlgebra.Algebra.{u} S) (Γ : Ctx S)
     (F : Base A ⥤ Type u) (X : Base A) :
     ((binders A Γ ⊗ yoneda.obj X.unop) ⟶ F) ≃
       F.obj ((binderExtension A Γ).obj X) where

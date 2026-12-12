@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
 
 /-!
 # Original declaration origins of generic scoped execution
@@ -8,6 +10,9 @@ The execution ordinal and original authored declaration position remain
 separate. This comparison applies to every emitted receipt of every admitted
 plan; equal rule names or equal targets never identify declaration origins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

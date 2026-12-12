@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideCoinEquiv
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideCoinEquiv
 
 /-!
 # Postprocessed-Side Skew-Map Regression Wrappers
 
 Regression wrappers for the postprocessed-side approximate decorrelation layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ApproximateDecorrelationObstructionRegression
 

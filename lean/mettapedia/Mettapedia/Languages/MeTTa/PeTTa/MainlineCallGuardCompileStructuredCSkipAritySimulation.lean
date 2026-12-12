@@ -1,4 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSkipHeadSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSkipHeadSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSkipHeadSimulation
+
+@[expose] public section
 
 /-!
 # Generated StructuredC realization of the cold skip-arity transition
@@ -41,7 +49,7 @@ def skipAritySource
     (owner : SpaceOwner) (revision arity : Nat)
     (declaration : ArrowDeclaration) (remaining : List ArrowDeclaration)
     (accepted : List GuardPlan) : CompileLanguageControl :=
-  skipHeadSource owner revision declaration.function arity declaration remaining
+  MainlineCallGuardCompileStructuredCSkipHeadSimulation.skipHeadSource owner revision declaration.function arity declaration remaining
     accepted
 
 def skipArityTarget
@@ -247,11 +255,11 @@ theorem arity_delta_rewrite_exact
     (environment10 owner revision declaration.function arity declaration
       remaining accepted) arityGuardReceipt different
     (by
-      simpa [skipAritySource, skipHeadSource] using
+      simpa [skipAritySource, MainlineCallGuardCompileStructuredCSkipHeadSimulation.skipHeadSource] using
         source_lookup10 owner revision declaration.function arity declaration
           remaining accepted)
     (by
-      simpa [skipAritySource, skipHeadSource, ownerValue, revisionValue,
+      simpa [skipAritySource, MainlineCallGuardCompileStructuredCSkipHeadSimulation.skipHeadSource, ownerValue, revisionValue,
         declarationHeadValue, arityValue, remainingValue, acceptedValue] using
         arity_delta_operands_lookup owner revision arity declaration remaining
           accepted)
@@ -359,7 +367,7 @@ theorem source_step
   change compileLanguageStep?
       (skipAritySource owner revision arity declaration remaining accepted) =
     some (skipArityTarget owner revision arity declaration remaining accepted)
-  simp [skipAritySource, skipArityTarget, skipHeadSource, skipHeadTarget,
+  simp [skipAritySource, skipArityTarget, MainlineCallGuardCompileStructuredCSkipHeadSimulation.skipHeadSource, skipHeadTarget,
     compileLanguageStep?, Relevant, different]
 
 theorem normalizes_exact
@@ -583,3 +591,5 @@ theorem wrong_target_rejected
 #print axioms wrong_target_rejected
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSkipAritySimulation
+
+end

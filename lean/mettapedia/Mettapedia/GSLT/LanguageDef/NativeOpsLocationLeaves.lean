@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsExpressionLeaves
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExpressionLeaves
 
 /-!
 # Actual lowering of source local locations
@@ -7,6 +9,8 @@ A local address is the existing invocation cell, not the address of a private
 C temporary. Both relations preserve its exact alias and the whole state.
 Neither non-nullness nor name admission certifies a later live dereference.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

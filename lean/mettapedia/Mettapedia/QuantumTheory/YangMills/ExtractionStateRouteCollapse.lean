@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionRemainder
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionRemainder
 
 /-!
 # Yang-Mills Extraction-State Route Collapse
@@ -16,6 +18,8 @@ any witness depending only on the pair
 distinguish cutoff `15` from cutoff `14` on odd-vanishing coefficient
 families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

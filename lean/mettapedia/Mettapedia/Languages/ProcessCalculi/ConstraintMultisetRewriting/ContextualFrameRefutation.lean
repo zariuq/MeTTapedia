@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRefutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRefutation
 
 /-!
 # Certified refusals used by the contextual frame driver
@@ -7,6 +9,8 @@ Local scope and occurs checks run first. If they decline, the checked
 structural fragment may use the existing total first-order shape solver.
 Outside that fragment this chooser agrees exactly with the local checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

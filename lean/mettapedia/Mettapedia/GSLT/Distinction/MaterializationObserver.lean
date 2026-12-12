@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ObservedMaterialization
-import Mettapedia.GSLT.Distinction.BehaviouralMetric
-import Mettapedia.GSLT.Distinction.SpanTransportControls
+module
+
+public import Mettapedia.GSLT.Logic.ObservedMaterialization
+public import Mettapedia.GSLT.Distinction.BehaviouralMetric
+public import Mettapedia.GSLT.Distinction.SpanTransportControls
 
 /-!
 # The material readout as an observer of the shared contract
@@ -35,6 +37,8 @@ observation, and gives the readout's event span as a span relation.
   the authored action occurrences map to the material span with the source back
   law, keeping labels; the target back law is a separate premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

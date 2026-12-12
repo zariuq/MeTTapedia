@@ -1,12 +1,17 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
 
 /-! Actual scoped root receipts for premise-free constructor/vector rules
 read back to one ordinary substitution of both authored rule sides. The
 captured assignment and empty premise history are retained explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

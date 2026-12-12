@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafEvaluation
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceScan
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlHistory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafEvaluation
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceScan
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlHistory
 
 /-!
 # Independent leaf services through the retained first-success worker
@@ -17,6 +19,9 @@ evaluator. Casting and interpreted expression jobs require their additional
 service correspondence. The native parent continuation is retained outside
 the service job and needs its own callback/import/export connection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -293,13 +298,13 @@ section Controls
 open FirstSuccessPreparedArguments NativeArgumentControl
 open Spec.Type.Presentation
 
-private def heldSyntax : Atom := .expression [.symbol "quote",
+def heldSyntax : Atom := .expression [.symbol "quote",
   .expression [.symbol "Pair", .var "unassigned", .var "unassigned"]]
-private def substitution : TypeSubst := [("x", heldSyntax), ("T", Atom.atomType)]
-private def argument : TypedApplyState :=
+def substitution : TypeSubst := [("x", heldSyntax), ("T", Atom.atomType)]
+def argument : TypedApplyState :=
   ⟨.symbol "hold", [.var "x"], [.var "T"], 0, [], presentedBindings substitution⟩
-private def policy : NativeArgumentControlPolicy.Policy := {dialect := .he}
-private def prepared : Prepared := ⟨Atom.atomType, heldSyntax, policy⟩
+def policy : NativeArgumentControlPolicy.Policy := {dialect := .he}
+def prepared : Prepared := ⟨Atom.atomType, heldSyntax, policy⟩
 
 theorem stored_unassigned_aliases_are_normal : substitution.Normal := by
   refine ⟨by decide, ?_⟩
@@ -338,10 +343,10 @@ theorem prepared_source_reply_keeps_nested_aliases (space : Space) (source : HE.
     evalAtom space source prepared.bound prepared.domain argument.env 1 =
       [(heldSyntax, argument.env)] := rfl
 
-private theorem held_leaf : LeafRel heldSyntax Atom.atomType :=
+theorem held_leaf : LeafRel heldSyntax Atom.atomType :=
   Or.inr ⟨Atom.expressionType, .expression _, Or.inl rfl⟩
 
-private def heldJob (earned : ResultSet) : Job :=
+def heldJob (earned : ResultSet) : Job :=
   ⟨Space.empty, heldSyntax, Atom.atomType, argument.env, 0, earned, held_leaf⟩
 
 theorem represented_reply_retains_duplicated_prior_occurrences (source : HE.GroundedDispatch) :
@@ -367,8 +372,8 @@ theorem resuming_service_reply_publishes_once (source : HE.GroundedDispatch) :
     representedOutcome, List.append_nil]
   rfl
 
-private def rawEffect : Atom := .expression [.symbol "println!", .symbol "held"]
-private def rawError : Atom := .expression [.symbol "Error", .symbol "held"]
+def rawEffect : Atom := .expression [.symbol "println!", .symbol "held"]
+def rawError : Atom := .expression [.symbol "Error", .symbol "held"]
 
 theorem raw_effect_syntax_is_a_single_uncommitted_reply (space : Space) (source : HE.GroundedDispatch) :
     evalAtom space source rawEffect Atom.atomType Bindings.empty 1 = [(rawEffect, Bindings.empty)] := rfl
@@ -384,9 +389,9 @@ theorem typed_expression_is_not_admitted_as_a_leaf :
   rw [leaf_gate]
   decide
 
-private def unaryArrow : Atom := .expression [.symbol "->", Atom.atomType, .symbol "Result"]
-private def binaryArrow : Atom := .expression [.symbol "->", Atom.atomType, Atom.atomType, .symbol "Result"]
-private def selectedPolicy : SelectedTypePolicy := ⟨unaryArrow, [Atom.atomType], .symbol "Result", rfl⟩
+def unaryArrow : Atom := .expression [.symbol "->", Atom.atomType, .symbol "Result"]
+def binaryArrow : Atom := .expression [.symbol "->", Atom.atomType, Atom.atomType, .symbol "Result"]
+def selectedPolicy : SelectedTypePolicy := ⟨unaryArrow, [Atom.atomType], .symbol "Result", rfl⟩
 
 theorem selected_arrow_leaves_every_suffix_unvisited (space : Space) (suffix : List Atom) :
     FirstSuccessRecursiveStrategy.select space (.expression [.symbol "hold", heldSyntax])
@@ -441,12 +446,12 @@ theorem repeated_type_paths_do_not_repeat_execution :
   have lengths := congrArg List.length lists
   simp at lengths
 
-private def polymorphicArrow : Atom := .expression [.symbol "->", .var "t", .symbol "Result"]
-private def polymorphicPolicy : SelectedTypePolicy :=
+def polymorphicArrow : Atom := .expression [.symbol "->", .var "t", .symbol "Result"]
+def polymorphicPolicy : SelectedTypePolicy :=
   ⟨polymorphicArrow, [.var "t"], .symbol "Result", rfl⟩
-private def firstTypeBinding : Bindings := ⟨[("t", .symbol "First")], []⟩
-private def secondTypeBinding : Bindings := ⟨[("t", .symbol "Second")], []⟩
-private def multiTypedSpace : Space := Space.ofList
+def firstTypeBinding : Bindings := ⟨[("t", .symbol "First")], []⟩
+def secondTypeBinding : Bindings := ⟨[("t", .symbol "Second")], []⟩
+def multiTypedSpace : Space := Space.ofList
   [.expression [.symbol ":", heldSyntax, .symbol "First"],
    .expression [.symbol ":", heldSyntax, .symbol "Second"]]
 
@@ -476,7 +481,7 @@ theorem zero_applicability_budget_has_no_rejection_evidence :
     checkIfFunctionTypeIsApplicable (.expression [.symbol "hold", heldSyntax]) unaryArrow
       Atom.undefinedType Space.empty Bindings.empty 0 = .inl [] := rfl
 
-private def aliasSpace : Space := Space.ofList [.expression [.symbol ":", .symbol "token", .var "A"]]
+def aliasSpace : Space := Space.ofList [.expression [.symbol ":", .symbol "token", .var "A"]]
 
 theorem source_cast_records_expected_to_actual_alias_orientation :
     typeCast (.symbol "token") (.var "B") aliasSpace Bindings.empty 10 =
@@ -486,9 +491,9 @@ theorem reversed_cast_operands_have_a_distinct_binding_representation :
     matchTypes (.var "A") (.var "B") Bindings.empty 10 = [⟨[], [("A", "B")]⟩] ∧
       (⟨[], [("A", "B")]⟩ : Bindings) ≠ ⟨[], [("B", "A")]⟩ := ⟨rfl, by decide⟩
 
-private def badCall : Atom := .expression [.symbol "f", .symbol "x"]
-private def badArrow : Atom := .expression [.symbol "->", .symbol "Bool", .symbol "Bool"]
-private def badSpace : Space := Space.ofList [.expression [.symbol ":", .symbol "x", .symbol "Number"]]
+def badCall : Atom := .expression [.symbol "f", .symbol "x"]
+def badArrow : Atom := .expression [.symbol "->", .symbol "Bool", .symbol "Bool"]
+def badSpace : Space := Space.ofList [.expression [.symbol ":", .symbol "x", .symbol "Number"]]
 
 theorem source_bad_first_argument_reports_one :
     checkIfFunctionTypeIsApplicable badCall badArrow Atom.undefinedType badSpace Bindings.empty 10 =

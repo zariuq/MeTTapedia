@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
 
 /-!
 # Descent of an independently formed binding behavior through equations
@@ -15,6 +17,9 @@ with a unique projection square. No equation-saturated step relation is used.
 This binder-indexed local-law interface does not claim that every such law is
 a higher-order GSOS law or that every authored presentation is admissible.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

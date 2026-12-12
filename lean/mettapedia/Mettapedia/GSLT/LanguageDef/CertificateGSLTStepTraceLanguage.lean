@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTTraceSchemaBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTTraceSchemaBoundary
 
 /-!
 # The generated trace definition of a language
@@ -43,6 +45,9 @@ any admitted definition with a different judgment signature is provably
 outside the image of every language.  The compiled witness lives in
 `CertificateGSLTStepTraceLanguageCanary`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

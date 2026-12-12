@@ -6,6 +6,9 @@ and other cross-cutting patterns used across all CNL modules.
 
 Shared across Phases A-D of the GF-aligned English plan.
 -/
+module
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.MetaCNL
 

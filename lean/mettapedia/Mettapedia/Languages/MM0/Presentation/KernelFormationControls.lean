@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.KernelFormation
+module
+
+public import Mettapedia.Languages.MM0.Presentation.KernelFormation
 
 /-! # MM0 supplied-proof identity and checked computational entry controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -11,9 +16,9 @@ open Kernel ComputationalContext ComputationalTyping ComputationalArguments Comp
 open ComputationalAdmission
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def context : Context := [.regular 0 ∅]
-private def hypotheses : List Preterm := [.var 0, .var 0]
-private def inputs (proof : ProofWitness) : List Term :=
+def context : Context := [.regular 0 ∅]
+def hypotheses : List Preterm := [.var 0, .var 0]
+def inputs (proof : ProofWitness) : List Term :=
   [encodeTable ([] : SignatureTable), encodeDefinitions [], encodeTheorems [], encodeContext context,
     encodeExpressions hypotheses, encodeProof proof, encode (.var 0)]
 

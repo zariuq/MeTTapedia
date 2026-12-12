@@ -1,10 +1,12 @@
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.List.Chain
-import Mathlib.Algebra.Ring.Parity
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Data.Set.Finite.Basic
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.List.Chain
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Data.Set.Finite.Basic
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Alternating parity certificates for CertificateGSLT
@@ -25,6 +27,9 @@ root-winning strategy to its reachable controlled cone satisfies this graph
 condition and therefore generates an accepted rank certificate.  Adequacy of
 a modal mu-calculus evaluation-game translation remains a separate obligation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.Parity
 
@@ -255,7 +260,7 @@ def Valid (game : Game State) (strategy : Strategy State)
   strategy.LocallyValid game root /\
     measure.GloballyValid game strategy
 
-private def validDecidable [DecidableEq State]
+def validDecidable [DecidableEq State]
     (game : Game State) (strategy : Strategy State)
     (measure : ProgressMeasure game) (root : State) :
     Decidable (measure.Valid game strategy root) := by

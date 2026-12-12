@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureTargets
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureRecovery
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureERM
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionDecisionList
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFinalERM
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureTargets
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureRecovery
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureERM
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionDecisionList
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFinalERM
 
 /-!
 # P vs NP crux: shared-basis exact `(zfeat(z), a, b)` routes still face truth-table explosion

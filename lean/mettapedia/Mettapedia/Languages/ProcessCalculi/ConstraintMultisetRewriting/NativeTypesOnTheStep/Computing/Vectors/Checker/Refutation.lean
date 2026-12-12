@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Synthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Synthesis
 
 /-!
 # Refusing a mistyped row: a principal type against the normal form of the declared type
@@ -30,6 +32,9 @@ generation:
 Every refutation it returns is a theorem (`refute?` carries the proof). Outside these shapes it
 returns nothing, which the checker reads as "not decided".
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

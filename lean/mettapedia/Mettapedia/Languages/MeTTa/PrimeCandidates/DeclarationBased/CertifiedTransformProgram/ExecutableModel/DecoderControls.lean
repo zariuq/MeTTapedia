@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectAlgorithmic
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectAlgorithmic
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Controls for the decoder along algorithmic comparisons

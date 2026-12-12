@@ -1,4 +1,6 @@
-import Mettapedia.Languages.KIF.DeclarationDecode
+module
+
+public import Mettapedia.Languages.KIF.DeclarationDecode
 
 /-!
 # Logical-form audit for SUO-KIF
@@ -9,6 +11,9 @@ that a balanced S-expression parser must accept but a KIF elaborator cannot:
 wrong connective arities, malformed binder lists, and the common `exist` /
 `exists` typo.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,16 +31,16 @@ structure LogicalSyntaxIssue where
   span : SourceSpan
   deriving DecidableEq, Repr
 
-private def binderVariable : Term → Bool
+def binderVariable : Term → Bool
   | .atom value =>
       value.kind = .regularVariable || value.kind = .sequenceVariable
   | .list _ _ => false
 
-private def binderListValid : Term → Bool
+def binderListValid : Term → Bool
   | .list _ variables => !variables.isEmpty && variables.all binderVariable
   | .atom _ => false
 
-private def localIssues (term : Term) : List LogicalSyntaxIssue :=
+def localIssues (term : Term) : List LogicalSyntaxIssue :=
   match term with
   | .atom _ => []
   | .list _ [] => []
@@ -62,14 +67,14 @@ private def localIssues (term : Term) : List LogicalSyntaxIssue :=
           | _ => []
 
 mutual
-  private def auditTerm : Nat → Term → List LogicalSyntaxIssue
+  def auditTerm : Nat → Term → List LogicalSyntaxIssue
     | 0, term => [⟨.internalFuelExhausted, term.span⟩]
     | fuel + 1, term =>
         match term with
         | .atom _ => []
         | .list _ children => localIssues term ++ auditTerms fuel children
 
-  private def auditTerms : Nat → List Term → List LogicalSyntaxIssue
+  def auditTerms : Nat → List Term → List LogicalSyntaxIssue
     | _, [] => []
     | fuel, term :: rest => auditTerm fuel term ++ auditTerms fuel rest
 end

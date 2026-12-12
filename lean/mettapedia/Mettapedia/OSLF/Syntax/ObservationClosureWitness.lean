@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ObservationClosure
-import Mathlib.Algebra.Order.Group.Nat
+module
+
+public import Mettapedia.OSLF.Syntax.ObservationClosure
+public import Mathlib.Algebra.Order.Group.Nat
 
 /-!
 # Both signs of the observation ladder
@@ -20,6 +22,8 @@ the relation.
 by a stable predicate that is not constant, so the collapse above is a property
 of adjacency rather than of the construction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Syntax.ObservationClosure
 

@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
-import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
-import Mettapedia.GSLT.LanguageDef.TermObservationCoalgebra
-import Mettapedia.GSLT.LanguageDef.UnificationEliminationTraceCompilation
+module
+
+public import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
+public import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
+public import Mettapedia.GSLT.LanguageDef.TermObservationCoalgebra
+public import Mettapedia.GSLT.LanguageDef.UnificationEliminationTraceCompilation
+
+@[expose] public section
 
 /-!
 # Delayed source bindings as coalgebraic term views
@@ -600,3 +604,5 @@ end Canaries
 #print axioms no_complete_reconstruction_from_rootShape
 
 end Mettapedia.GSLT.LanguageDef.DelayedSourceBindingCompilation
+
+end

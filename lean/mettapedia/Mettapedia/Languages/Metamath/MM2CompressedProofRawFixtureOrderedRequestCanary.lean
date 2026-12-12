@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofRawFixtureActivationCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofRawFixtureActivationCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofRawFixtureActivationCanary
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

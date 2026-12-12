@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedControlReferences
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineControls
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedControlReferences
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineControls
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructionControls
 
 /-!
 # Controlled-block and finite-support instances
@@ -12,6 +14,9 @@ episode also checks equation projection. A colliding snapshot interpretation
 changes the saved branch's actual source result, separating fresh resumption
 from accidental capture.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

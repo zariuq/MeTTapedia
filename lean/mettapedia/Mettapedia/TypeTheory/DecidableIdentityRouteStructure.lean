@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IdentityEliminationCapabilities
+module
+
+public import Mettapedia.TypeTheory.IdentityEliminationCapabilities
 
 /-!
 # Decidable identity-route structures and operational obstructions
@@ -23,6 +25,8 @@ states the admission criterion that any proposed identification of execution
 paths, occurrence histories, or revision traces with identity proofs must
 satisfy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

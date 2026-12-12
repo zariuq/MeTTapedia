@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationWordAlignment
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationWordAlignment
 
 /-! # Check the scheduling frames and lookup word with the same permutation
 
@@ -6,6 +8,9 @@ Assignment keys, alias edges, comparison targets and held/active values
 remain in the observation. The zipped name list is a constraint on the
 permutation, not a serialization of a frame: the final comparison still
 checks the complete frame encoding, including the shape of the environment. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationFrameAlignment
 open Mettapedia.Languages.MeTTa.HE

@@ -1,0 +1,14 @@
+{
+  "version": "1.2.0",
+  "packages": [
+    {
+      "type": "path",
+      "scope": "",
+      "name": "«con-leche»",
+      "manifestFile": "lake-manifest.json",
+      "inherited": false,
+      "dir": "../../../repos/con-leche",
+      "configFile": "lakefile.lean"
+    }
+  ]
+}

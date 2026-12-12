@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.ApplicativeTyping
-import Mettapedia.Logic.HOL.Syntax.FiniteApplicative
+module
+
+public import Mettapedia.Languages.Megalodon.ApplicativeTyping
+public import Mettapedia.Logic.HOL.Syntax.FiniteApplicative
 
 /-!
 # Finite source contracts checked by Mathdata
@@ -10,6 +12,8 @@ finite checking realization, and an accepted realization cannot invent a source
 type. The inventory is justified by source signature lookups, independently of
 Mathdata's checker. Inventory construction and term checking are separate costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

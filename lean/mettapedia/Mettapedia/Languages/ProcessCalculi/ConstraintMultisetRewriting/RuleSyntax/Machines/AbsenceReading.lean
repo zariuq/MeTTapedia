@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
 
 /-!
 # Outside the fragment, `Rewrites` is not the step
@@ -19,6 +21,9 @@ For range-restricted positive programs `Rewrites` is the step read on bags, one 
 rewriting as `Rewrites` reads it. They are statements about the step for range-restricted positive programs;
 for rules with absence checks, count checks or collect patterns they say nothing about the step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +46,7 @@ theorem rewrites_but_refused :
     Rewrites [absentRule] (([.sym 0, .sym 1] : List Expr) : Multiset Expr)
         (([.sym 2, .sym 1] : List Expr) : Multiset Expr) ∧
       ReadsBag twoRows (([.sym 0, .sym 1] : List Expr) : Multiset Expr) ∧
-      ∀ g : Firing ℕ E {r | r ∈ [absentRule]} twoRows.frame,
+      ∀ g : Firing ℕ E (Program.ofList [absentRule]) twoRows.frame,
         ¬ (schematicStep ℕ [absentRule]).Admits (s := twoRows) g := by
   refine ⟨⟨absentRule, List.mem_singleton_self _, fun _ => .sym 0, {.sym 1}, rfl,
     fun q member => absurd member List.not_mem_nil,
@@ -49,7 +54,7 @@ theorem rewrites_but_refused :
   intro g admitted
   obtain ⟨-, -, -, solvable, checks, -⟩ := (admits_iff g).mp admitted
   obtain ⟨σ, solved⟩ := (Frames.ofSubstitution_solvable_iff A _).mp solvable
-  have isRule : g.rule = absentRule := List.mem_singleton.mp g.member
+  have isRule : g.rule = absentRule := List.mem_singleton.mp g.mem_ofList
   have inRule : Check.predicate .none (toTerm (.sym 1)) ∈ g.rule.body.checks := by
     rw [isRule]
     exact List.mem_singleton_self _

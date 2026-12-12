@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.CoordinateRescue
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.EquilibratedEnergySaddles
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.CoordinateRescue
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.EquilibratedEnergySaddles
 
 /-!
 # Exact trust-region core for a one-hidden-unit linear network
@@ -19,6 +21,8 @@ strictly smaller residual curvature at nonzero-output minima.  It then imports
 the sealed strict-origin certificate and the sealed counterexample to
 unrestricted universal strictness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

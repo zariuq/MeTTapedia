@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Every
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Every
 
 /-!
 # CMR completeness and uniqueness with an explicit match identity
@@ -8,6 +10,8 @@ commit, guards at each member's own information (including its tells). No
 default is selected. Identity is a parameter of completeness, not a change to
 resource admission or named-origin observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,8 +29,10 @@ structure MatchIdentity (O : Type uOcc) (E : Extensions.{uO, uH, uE} Hom) (P : P
   Key : Type uK
   key : {a : Obj} → Firing O E P a → Key
 
+/-- The identity by site and ordered selection: two matches of one rule at two of its sites are two
+matches. -/
 def MatchIdentity.ordered : MatchIdentity O E P where
-  Key := Rule Tm × List O × List O
+  Key := P.Site × List O × List O
   key := firingKey
 
 namespace Bag
@@ -95,18 +101,25 @@ theorem AdmitsUniqueBy.key_eq
   simpa [keysBy, only] using listed
 
 theorem admitsEveryBy_ordered_iff (Q : Set (Rule Tm)) (f : Bag O E P s.frame) :
-    f.AdmitsEveryBy X s MatchIdentity.ordered (fun key => key.1 ∈ Q) ↔ f.AdmitsEvery X s Q := by
+    f.AdmitsEveryBy X s MatchIdentity.ordered (fun key => P.rule key.1 ∈ Q) ↔ f.AdmitsEvery X s Q := by
   unfold AdmitsEveryBy AdmitsEvery CompleteBy Complete DistinctBy Distinct Within keysBy
   simp only [MatchIdentity.ordered, firingKey_firing]
   constructor
   · rintro ⟨admitted, within, distinct, complete⟩
-    refine ⟨admitted, fun m member => ?_, distinct, complete⟩
-    exact within m.key (List.mem_map.mpr ⟨m, member, rfl⟩)
+    refine ⟨admitted, fun m member => ?_, distinct, fun g inQ admittedG => complete g ?_ admittedG⟩
+    · have atSite := within m.key (List.mem_map.mpr ⟨m, member, rfl⟩)
+      rwa [show P.rule m.key.1 = m.rule from m.occurrence.2] at atSite
+    · show P.rule g.site ∈ Q
+      rwa [g.rule_site]
   · rintro ⟨admitted, within, distinct, complete⟩
-    refine ⟨admitted, ?_, distinct, complete⟩
-    intro key member
-    obtain ⟨m, inside, rfl⟩ := List.mem_map.mp member
-    exact within m inside
+    refine ⟨admitted, ?_, distinct, fun g inQ admittedG => complete g ?_ admittedG⟩
+    · intro key member
+      obtain ⟨m, inside, rfl⟩ := List.mem_map.mp member
+      show P.rule m.site ∈ Q
+      rw [show P.rule m.site = m.rule from m.occurrence.2]
+      exact within m inside
+    · have inQ' : P.rule g.site ∈ Q := inQ
+      rwa [g.rule_site] at inQ'
 
 end Bag
 

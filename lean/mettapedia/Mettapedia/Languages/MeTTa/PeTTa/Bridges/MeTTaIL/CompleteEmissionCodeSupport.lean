@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CanonicalEmissionSupport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CanonicalEmissionSupport
 
 /-! Support of canonical class-entry bodies is parametric in the plan and
 table. Library linkage checks only the fixed call vocabulary and namespace
 ownership, without reducing an inlined compiler plan inside every body. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

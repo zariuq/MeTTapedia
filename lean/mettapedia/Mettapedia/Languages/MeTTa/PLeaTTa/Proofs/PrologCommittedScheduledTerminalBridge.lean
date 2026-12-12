@@ -9,7 +9,12 @@ Main exports:
   RootCommittedScheduledAnswerReady,
   RootCommittedScheduledAnswerReady.complete
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedScheduledPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedScheduledPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCommittedScheduledTerminalBridge
 

@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.Checked
+module
+
+public import Mettapedia.Algorithms.Compression.Checked
 
 /-!
 # Lossless factoring of ordered syntax trees
@@ -8,6 +10,8 @@ original language interprets the result. Binding, rule order and multiplicity
 are not reinterpreted. This is presentation compression, not authority to execute
 a new rewrite rule or to identify merely equivalent syntax.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.SyntaxFactor
 

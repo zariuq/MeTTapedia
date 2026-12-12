@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusConversion
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusConversion
 
 /-!
 # A Lean⁻ term typed in the Dedukti theory of Blanqui and Vaishnav
@@ -21,6 +23,8 @@ universe polymorphism.  The derivation uses the rules `ε _ (u α) ↪ U α` and
 and the first rule for `imax`.  `identity_typed_lean`: the same in the
 paper's theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

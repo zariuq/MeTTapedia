@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Product.Query
-import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+module
+
+public import Mettapedia.OSLF.NativeTypes.Product.Query
+public import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+
+@[expose] public section
 
 /-!
 # One core for every reading of a file
@@ -169,3 +173,5 @@ theorem readingOf_core {language reading : LanguageDef} (read : readingOf (.ok l
   · exact ofCore read
 
 end Mettapedia.OSLF.NativeTypes.Product
+
+end

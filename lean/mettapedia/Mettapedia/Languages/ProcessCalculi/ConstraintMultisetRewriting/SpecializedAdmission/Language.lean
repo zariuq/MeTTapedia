@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Terms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Terms
 
 /-!
 # The decision language of specialized admission
@@ -22,6 +24,8 @@ alone); `Prog.fire` runs the checks and, on admission, the commit part. A refusa
 where it happens: whatever ran before it stays done (`run`), so "a refusal changes nothing" is a
 property of a program, not of the language (`run_pure`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

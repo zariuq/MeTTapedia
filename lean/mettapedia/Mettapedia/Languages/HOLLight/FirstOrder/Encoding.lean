@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.LabeledTreeOrder
-import Mettapedia.Languages.OpenTheory.Sequent
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.GSLT.LanguageDef.LabeledTreeOrder
+public import Mettapedia.Languages.OpenTheory.Sequent
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # HOL Light's syntax as labeled trees
@@ -19,6 +21,8 @@ order of trees orders the syntax, and a finite set of hypotheses has one sorted 
   order; `sortedHypotheses` lists a hypothesis set in that order, and the listing determines
   the set (`sortedHypotheses_injective`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

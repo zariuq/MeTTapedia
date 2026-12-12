@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
-import Mettapedia.TypeTheory.DisplayedPresheafTransport
-import Mettapedia.GSLT.Topos.NativePowerPredicates
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
+public import Mettapedia.TypeTheory.DisplayedPresheafTransport
+public import Mettapedia.GSLT.Topos.NativePowerPredicates
 
 /-!
 # Classifiers over the original operational presheaves
@@ -9,6 +11,8 @@ A classifier retains its actual local power section, including every future
 world and argument. Operational values and the two sort tags remain distinct.
 This is a predicate interpretation, rather than the free code interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

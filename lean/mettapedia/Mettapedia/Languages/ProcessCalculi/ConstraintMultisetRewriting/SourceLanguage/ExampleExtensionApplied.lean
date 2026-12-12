@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleExtension
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleExtension
 
 /-!
 # The extension law applied to a non-empty program, and its condition not necessary
@@ -12,6 +14,8 @@ The new equation is `e = (= (h $x) done)` of `ExampleExtension`.
 * **The condition is sufficient, not necessary** (`condition_not_necessary`): the query `run (k 1)` is
   outside the condition (it runs text), and its bag is `{(k 1)}` with and without `e`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

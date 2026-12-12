@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ScopedApplication
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Scope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ScopedApplication
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Scope
 
 /-!
 # Constructing contextual bodies in declared finite interfaces
@@ -14,6 +16,8 @@ Only inverse recovery uses a distinct variable spine. Ordinary graft remains
 available for reordered, repeated and compound authored arguments. The finite
 interface is local metadata, not a global bound on names or contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

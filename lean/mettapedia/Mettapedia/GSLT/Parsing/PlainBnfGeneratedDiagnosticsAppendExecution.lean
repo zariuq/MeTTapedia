@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataHeadExtension
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataHeadExtension
 
 /-!
 # Actual generated diagnostic-list concatenation
@@ -10,6 +12,9 @@ provider. Ordered diagnostic payloads are opaque, including repeated values.
 This is a dependency of the complete scalar-list caller, not its replacement
 by a handwritten algorithm or a claim of native PeTTa adequacy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedDiagnosticsAppendExecution
 

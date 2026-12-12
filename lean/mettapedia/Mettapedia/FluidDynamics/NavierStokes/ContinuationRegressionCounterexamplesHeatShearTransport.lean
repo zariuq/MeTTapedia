@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionCounterexamplesHeatShearDrifts
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionCounterexamplesHeatShearDrifts
 
 /-!
 # Transported Heat-Shear Continuation Counterexample Regressions
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionCounterexampl
 This module checks transported and transported-full-drift heat-shear
 finite-energy exclusions, candidate gaps, and repaired clause regressions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

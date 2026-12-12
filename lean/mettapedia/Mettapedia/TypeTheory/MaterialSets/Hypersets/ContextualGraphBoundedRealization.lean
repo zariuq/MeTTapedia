@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFormulaRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBoundedFormulaRealization
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBoundedFormulaRealization
 
 /-!
 # Original-small full-future bounded realizers
@@ -11,6 +13,8 @@ constructed conversions to and from the ordinary guarded first-order
 formula expose exactly why bounded Separation can keep its graph nodes
 in the original universe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

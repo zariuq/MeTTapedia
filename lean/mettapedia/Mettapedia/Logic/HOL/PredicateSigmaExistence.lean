@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PredicateSigma
-import Mettapedia.Logic.HOL.CurriedExistentialElimination
+module
+
+public import Mettapedia.Logic.HOL.PredicateSigma
+public import Mettapedia.Logic.HOL.CurriedExistentialElimination
 
 /-!
 # Retained existence of a pair of independent witnesses
@@ -8,6 +10,8 @@ Each existential is opened only inside the pair construction. The resulting
 predicate keeps the actual pair image and both guards. No projection equation
 or choice principle is needed to introduce the pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

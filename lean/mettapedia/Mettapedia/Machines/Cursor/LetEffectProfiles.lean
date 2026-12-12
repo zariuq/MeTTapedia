@@ -1,4 +1,6 @@
-import Mettapedia.Machines.QueryState
+module
+
+public import Mettapedia.Machines.QueryState
 
 /-!
 # Immediate, read-your-writes and declarative effect profiles
@@ -17,6 +19,8 @@ models do not forbid them or pretend they can be rolled back. Primitive store
 publication, dependency admission, concurrency and packet lifetime remain the
 separate contracts of PreparedStoreProtocol and its consumers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

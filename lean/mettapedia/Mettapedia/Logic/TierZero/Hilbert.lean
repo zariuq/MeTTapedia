@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Kernel
-import Mettapedia.Logic.PropositionalHilbertChecking
+module
+
+public import Mettapedia.Logic.TierZero.Kernel
+public import Mettapedia.Logic.PropositionalHilbertChecking
+
+@[expose] public section
 
 /-!
 # A presentation proved adequate: Foundation's Hilbert calculi on the tier-0 kernel
@@ -180,3 +184,5 @@ theorem em_refused_intuitionistically :
 end Controls
 
 end Mettapedia.Logic.TierZero.Hilbert
+
+end

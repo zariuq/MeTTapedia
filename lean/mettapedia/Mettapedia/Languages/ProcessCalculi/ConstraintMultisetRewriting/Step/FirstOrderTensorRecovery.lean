@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderNativeRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderNativeRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
 
 /-!
 # Recovery of the existing first-order tensor by actual native runs
@@ -9,6 +11,9 @@ shared Step interface, with the complete original firing word and a transport
 isomorphism of endpoints. Raw identities keep their larger empty domain;
 requiring consistent execution recovers exactly the old definedness theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

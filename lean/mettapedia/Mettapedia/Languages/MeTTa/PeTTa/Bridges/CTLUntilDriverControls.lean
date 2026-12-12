@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundControls
 
 /-! The complete authored EU driver, including sequential binding, seeding,
 frontier cleanup and the final quiet round. These executed source controls
 do not replace the arbitrary-graph source/fixed-point correspondence theorem. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

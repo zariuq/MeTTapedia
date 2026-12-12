@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceSourceAdmission
+module
+
+public import Mettapedia.Languages.Metamath.InferenceSourceAdmission
 
 /-!
 # Executable adversarial audit for canonical Metamath admission
@@ -8,6 +10,9 @@ closed compile-time fixtures because they use real files and the include-aware
 IO frontend.  It consumes paths supplied by the gate and prints no paths.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Metamath.InferenceSourceAdmissionAudit
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -15,7 +20,7 @@ open Mettapedia.GSLT.LanguageDef.CheckedSource
 open Mettapedia.Languages.Metamath.InferenceProjection
 open Mettapedia.Languages.Metamath.InferenceSourceAdmission
 
-private def metadata : SourceMetadata :=
+def metadata : SourceMetadata :=
   { systemId := "metamath-audit"
     revision := "mm-lean4-sound-default/inference-projection-v1"
     assumptions := { entries := [] }
@@ -25,13 +30,13 @@ private def metadata : SourceMetadata :=
              version := "v1"
              payload := .apply "ExactPremisesWithDV" [] }] } }
 
-private def preparedInput (bytes : ByteArray) : Option AdmissionInput :=
+def preparedInput (bytes : ByteArray) : Option AdmissionInput :=
   match prepareBytes
       { sourceBytes := bytes, targetLabel := some "th1", metadata } with
   | .ok input => some input
   | .error _ => none
 
-private def changedBytesChangeIdentity (bytes : ByteArray) : Bool :=
+def changedBytesChangeIdentity (bytes : ByteArray) : Bool :=
   let changed := bytes ++ "\n$( changed-byte audit $)\n".toUTF8
   match preparedInput bytes, preparedInput changed with
   | some original, some modified =>
@@ -39,18 +44,18 @@ private def changedBytesChangeIdentity (bytes : ByteArray) : Bool :=
         modified.generatedSource.identity.artifactDigest
   | _, _ => false
 
-private def finalTargetIsPresentAndNotFresh (bytes : ByteArray) : Bool :=
+def finalTargetIsPresentAndNotFresh (bytes : ByteArray) : Bool :=
   let database := Metamath.Verify.checkBytes bytes .sound
   database.error?.isNone &&
     (database.find? "th1").isSome &&
     (projectForMode (some "th1") database).isNone
 
-private def boundaryUsesTargetAbsentPrefix (bytes : ByteArray) : Bool :=
+def boundaryUsesTargetAbsentPrefix (bytes : ByteArray) : Bool :=
   match extractTargetBoundary bytes "th1" with
   | .ok boundary => (boundary.prefixDB.find? "th1").isNone
   | .error _ => false
 
-private def replacementPresentationRejects (bytes : ByteArray) : Bool :=
+def replacementPresentationRejects (bytes : ByteArray) : Bool :=
   match preparedInput bytes with
   | none => false
   | some input =>
@@ -64,7 +69,7 @@ private def replacementPresentationRejects (bytes : ByteArray) : Bool :=
                   { source.definition with rules := rule :: rule :: rules } }).validate ==
             some .invalidDefinition
 
-private def alteredAssumptionsReject (bytes : ByteArray) : Bool :=
+def alteredAssumptionsReject (bytes : ByteArray) : Bool :=
   match preparedInput bytes with
   | none => false
   | some input =>
@@ -76,7 +81,7 @@ private def alteredAssumptionsReject (bytes : ByteArray) : Bool :=
             assumptions := { entries := [assumption, assumption] } }).validate ==
         some .invalidAssumptionLedger
 
-private def alteredProfilesReject (bytes : ByteArray) : Bool :=
+def alteredProfilesReject (bytes : ByteArray) : Bool :=
   match preparedInput bytes with
   | none => false
   | some input =>
@@ -85,19 +90,19 @@ private def alteredProfilesReject (bytes : ByteArray) : Bool :=
             profiles := { entries := [] } }).validate ==
         some .missingProfile
 
-private def rejectedReaderInputRejects (bytes : ByteArray) : Bool :=
+def rejectedReaderInputRejects (bytes : ByteArray) : Bool :=
   match prepareBytes
       { sourceBytes := bytes, targetLabel := none, metadata } with
   | .error .readerRejected => true
   | _ => false
 
-private def dvViolationRejects (bytes : ByteArray) : Bool :=
+def dvViolationRejects (bytes : ByteArray) : Bool :=
   let database := Metamath.Verify.checkBytes bytes .sound
   database.parseErrorCode?.map Metamath.Verify.ParseErrorCode.toNat ==
       some Metamath.Verify.ParseErrorCode.disjointVariableViolation.toNat &&
     (database.find? "th").isNone
 
-private def malformedIncludeRejects (path : String) : IO Bool := do
+def malformedIncludeRejects (path : String) : IO Bool := do
   let result <- prepare <| .canonicalFile
     { sourcePath := path
       targetLabel := none

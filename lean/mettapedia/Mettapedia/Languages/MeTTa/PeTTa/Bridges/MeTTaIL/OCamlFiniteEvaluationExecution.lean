@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerCompletion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerResultInvariant
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerCompletion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerResultInvariant
 
 /-! Every finite independent O0 evaluation is realized by actual loaded
 begin, advance and result calls, for every positive work quantum. The
 public readout includes the exact source value or fault and retained epochs.
 This does not replace source frontend or general domain/reflection proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

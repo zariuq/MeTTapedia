@@ -1,26 +1,28 @@
-import Mettapedia.OSLF.PathMap.Core
-import Mettapedia.OSLF.PathMap.RelationBridge
-import Mettapedia.OSLF.PathMap.Zipper
-import Mettapedia.OSLF.PathMap.ZipperExecution
-import Mettapedia.OSLF.PathMap.FlatZipperInstance
-import Mettapedia.OSLF.PathMap.OSLFInstance
-import Mettapedia.OSLF.PathMap.PLNBridge
-import Mettapedia.OSLF.PathMap.SolomonoffBridge
-import Mettapedia.OSLF.PathMap.Measure
-import Mettapedia.OSLF.PathMap.WorldModelBridge
-import Mettapedia.OSLF.PathMap.VarIdBridge
-import Mettapedia.OSLF.PathMap.CountedBatchRefinement
-import Mettapedia.OSLF.PathMap.PullConsumerRefinement
-import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
-import Mettapedia.OSLF.PathMap.Trie.TriePathMapInstance
-import Mettapedia.OSLF.PathMap.Trie.TrieZipper
-import Mettapedia.OSLF.PathMap.Trie.ZamContracts
-import Mettapedia.OSLF.PathMap.PathAlgebra.FreeMonoidBoundary
-import Mettapedia.OSLF.PathMap.PathAlgebra.FinLanguage
-import Mettapedia.OSLF.PathMap.PathAlgebra.ZippyLaws
-import Mettapedia.OSLF.PathMap.PathAlgebra.PathSpaceOps
+module
+
+public import Mettapedia.OSLF.PathMap.Core
+public import Mettapedia.OSLF.PathMap.RelationBridge
+public import Mettapedia.OSLF.PathMap.Zipper
+public import Mettapedia.OSLF.PathMap.ZipperExecution
+public import Mettapedia.OSLF.PathMap.FlatZipperInstance
+public import Mettapedia.OSLF.PathMap.OSLFInstance
+public import Mettapedia.OSLF.PathMap.PLNBridge
+public import Mettapedia.OSLF.PathMap.SolomonoffBridge
+public import Mettapedia.OSLF.PathMap.Measure
+public import Mettapedia.OSLF.PathMap.WorldModelBridge
+public import Mettapedia.OSLF.PathMap.VarIdBridge
+public import Mettapedia.OSLF.PathMap.CountedBatchRefinement
+public import Mettapedia.OSLF.PathMap.PullConsumerRefinement
+public import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+public import Mettapedia.OSLF.PathMap.Trie.TriePathMapInstance
+public import Mettapedia.OSLF.PathMap.Trie.TrieZipper
+public import Mettapedia.OSLF.PathMap.Trie.ZamContracts
+public import Mettapedia.OSLF.PathMap.PathAlgebra.FreeMonoidBoundary
+public import Mettapedia.OSLF.PathMap.PathAlgebra.FinLanguage
+public import Mettapedia.OSLF.PathMap.PathAlgebra.ZippyLaws
+public import Mettapedia.OSLF.PathMap.PathAlgebra.PathSpaceOps
 
 /-!
 # PathMap Formalization
@@ -71,3 +73,5 @@ an actual trie data structure (as opposed to flat `Finset` or `Bool` instances).
 - Abel, "Formal Languages, Coinductively Formalized in Agda" (Ljubljana 2017)
 - Traytel et al., "Formal Languages, Formally and Coinductively" (FSCD 2016)
 -/
+
+@[expose] public section

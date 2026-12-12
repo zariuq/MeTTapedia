@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
 
 /-!
 # Source-visible locals and target temporary scopes
@@ -9,6 +11,8 @@ cells and newly declared target temporaries; it retains writes to outer cells
 and outer temporaries. Frame identities and cell positions are logical storage
 names, independent of guest word values or execution bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ExtendedSignatureBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ExtendedSignatureBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -43,9 +47,9 @@ abbrev emptyParamRetraction :
 be built as preimages along `emptyParamRetraction`. -/
 abbrev emptyParamTheorySet (U : ClosedTheorySet Const) :
     ClosedTheorySet (ParamConst (Base := Base) Const []) :=
-  fun psi =>
+  {psi |
     Mettapedia.Logic.HOL.mapClosedFormula
-      (emptyParamRetraction (Base := Base) (Const := Const)) psi ∈ U
+      (emptyParamRetraction (Base := Base) (Const := Const)) psi ∈ U}
 
 /-- Any original prime separating extension induces a genuine native
 parameterized prime separating extension at empty context by pulling back along

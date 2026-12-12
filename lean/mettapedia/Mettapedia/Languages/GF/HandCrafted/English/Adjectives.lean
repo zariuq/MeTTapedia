@@ -17,8 +17,11 @@ Two comparison strategies:
 - GF ParadigmsEng.gf: regADeg, compoundADeg, mkAdjective, adj2adv
 - GF ResEng.gf: Adjective type, AForm, mkAdjective
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.English.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.English.Morphology
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 

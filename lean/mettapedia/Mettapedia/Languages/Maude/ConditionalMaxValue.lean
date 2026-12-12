@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Maude.ConditionalMax
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMax
 
 /-! An independent value observation for closed Nat expressions of the max
 module. Unknown constructors remain unobserved. The native implementation
 executes compiled source equations, not this observer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

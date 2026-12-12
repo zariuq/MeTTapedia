@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Ordered pattern-matrix compilation
@@ -19,6 +21,9 @@ the first wildcard row.  Wildcards remain in the default continuation rather
 than being copied into every branch.  Compilation is fuel-bounded and fails
 closed; successful compilation carries an exact source/target theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +46,7 @@ inductive Subject (Head : Type uHead) where
 deriving Repr
 
 mutual
-  private def Pattern.decEq [DecidableEq Head] :
+  def Pattern.decEq [DecidableEq Head] :
       (a b : Pattern Head) → Decidable (a = b)
     | .wildcard, .wildcard => isTrue rfl
     | .wildcard, .node _ _ => isFalse (fun h => by cases h)
@@ -53,7 +58,7 @@ mutual
         | isFalse hc => isFalse (by intro h; cases h; exact hc rfl)
       else isFalse (by intro h; cases h; exact hh rfl)
 
-  private def Pattern.decEqList [DecidableEq Head] :
+  def Pattern.decEqList [DecidableEq Head] :
       (a b : List (Pattern Head)) → Decidable (a = b)
     | [], [] => isTrue rfl
     | [], _ :: _ => isFalse (fun h => by cases h)

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualQueryAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualQueryAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
 
 /-!
 # Source search and atomic attempt outcomes
@@ -15,6 +17,8 @@ vacuously. Neither refusal nor incompleteness publishes a private prefix.
 The outcome relation retains the evidence instead of treating lack of a
 readiness proof as a completed rejection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

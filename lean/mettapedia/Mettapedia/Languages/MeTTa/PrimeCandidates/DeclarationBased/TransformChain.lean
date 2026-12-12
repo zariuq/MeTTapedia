@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.InferenceRelationComposition
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILNativeMaterializationExamples
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceRelationComposition
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILNativeMaterializationExamples
 
 /-! # The checked family chain as a Transform composition -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

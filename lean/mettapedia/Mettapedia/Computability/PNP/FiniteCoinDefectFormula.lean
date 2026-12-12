@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinIndependenceBridge
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinIndependenceBridge
 
 /-!
 # P vs NP grassroots: finite-coin output defect formula
@@ -8,6 +10,8 @@ zero finite-count source/output defect on `Bool × Coin`.  This file quantifies
 the same bridge: each output fiber's symmetric finite-count defect is exactly
 `|Coin|` times the imbalance between its true-side and false-side coin counts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

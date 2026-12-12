@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.TypeCheck
-import Mettapedia.Languages.MeTTa.HE.ArgumentResult
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeCheck
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResult
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Finite evaluation with the all-candidate type-selection policy
@@ -32,6 +34,9 @@ of one equation, such as `(inc (inc Z))`, therefore keep both instances' binding
 and separate calls of one rule get separate copies of its right-hand-side-only
 variables, as in Hyperon Experimental.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

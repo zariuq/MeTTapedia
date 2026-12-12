@@ -1,6 +1,8 @@
-import Mettapedia.Languages.TuringMachine.MathlibBridge
-import Mathlib.Computability.TuringMachine.PostTuringMachine
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Languages.TuringMachine.MathlibBridge
+public import Mathlib.Computability.TuringMachine.PostTuringMachine
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Finite Mathlib machines compiled to authored transition tables
@@ -12,6 +14,9 @@ left. The comparison retains an explicit finite alphabet invariant and proves
 both output-tape correspondence and termination equivalence. It does not
 identify raw terms which differ only in trailing blanks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

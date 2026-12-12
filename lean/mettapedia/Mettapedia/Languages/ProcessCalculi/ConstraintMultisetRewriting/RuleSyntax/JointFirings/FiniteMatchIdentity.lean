@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentity
-import Mathlib.Data.Finset.Image
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentity
+public import Mathlib.Data.Finset.Image
 
 /-!
 # Finite admitted representatives at an explicit CMR match identity
@@ -8,6 +10,8 @@ A finite covering list of candidate keys suffices for a finite list of actual
 admitted representatives. Witness choice is noncomputable. This theorem does
 not assume or supply joint admission, fresh namespaces, or a search policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

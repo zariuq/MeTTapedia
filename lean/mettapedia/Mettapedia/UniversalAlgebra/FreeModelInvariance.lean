@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.ConsequenceEquivalence
-import Mettapedia.UniversalAlgebra.FreeModel
+module
+
+public import Mettapedia.UniversalAlgebra.ConsequenceEquivalence
+public import Mettapedia.UniversalAlgebra.FreeModel
 
 /-!
 # Invariance of free models under consequence equivalence
@@ -9,6 +11,8 @@ generate the same equational consequence relation, however, their free term
 models are canonically isomorphic by homomorphisms that preserve every
 canonical variable generator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

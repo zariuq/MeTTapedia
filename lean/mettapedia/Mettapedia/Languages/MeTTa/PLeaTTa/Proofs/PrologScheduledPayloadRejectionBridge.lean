@@ -10,10 +10,15 @@ Main exports:
   ScheduledRejectedHeadRelates,
   ScheduledSelectedHeadTransition.rejectHead
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationFailureBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationFailureBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadRejectionBridge
 

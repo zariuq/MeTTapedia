@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualSupport
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ScopedApplication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualSupport
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ScopedApplication
 
 /-!
 # MM0 theorem-argument admission through native support masks
@@ -12,6 +14,8 @@ accepts exactly MM0's independent `Substitution.Admissible` judgment.
 Only forbidden images of bound formals are excluded. Other ambient variables
 remain available. This is argument admission, not full MM0 proof adequacy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

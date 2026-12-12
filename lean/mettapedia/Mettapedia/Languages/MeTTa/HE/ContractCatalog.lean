@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.ExecutionContract
-import Mettapedia.Languages.MeTTa.HE.LookupPlan
+module
+
+public import Mettapedia.Languages.MeTTa.ExecutionContract
+public import Mettapedia.Languages.MeTTa.HE.LookupPlan
 
 /-!
 # HE Contract Catalog
@@ -7,20 +9,23 @@ import Mettapedia.Languages.MeTTa.HE.LookupPlan
 Semantic catalog for the HE execution-contract interface.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.ExecutionContract
 
 open Mettapedia.Languages.MeTTa.ExecutionContract
 open Mettapedia.Languages.MeTTa.RuntimeKernel
 open MeTTailCore.MeTTaIL.EffectSafety
 
-private def heEqQueryTheoremRefs : List String :=
+def heEqQueryTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.RuntimeKernel.query_effectClass"
   , "Mettapedia.Languages.MeTTa.RuntimeKernel.query_memo_scalar"
   , "Mettapedia.Languages.MeTTa.RuntimeKernel.query_memo_outcomeSet"
   , "Mettapedia.Languages.MeTTa.HE.LookupPlan.heEqQueryFamily_negatesHas_notResult"
   ]
 
-private def heControlKernelTheoremRefs : List String :=
+def heControlKernelTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.RuntimeKernel.spaceEffect_effectClass"
   , "Mettapedia.Languages.MeTTa.RuntimeKernel.spaceEffect_resource"
   , "Mettapedia.Languages.MeTTa.RuntimeKernel.spaceEffect_backend"
@@ -31,25 +36,25 @@ private def heControlKernelTheoremRefs : List String :=
 -- These names document which witnesses are needed; the theorems themselves
 -- will be added once the switch/assert/case/unify EvalSpec constructors
 -- have full conformance witnesses.
-private def heSwitchControlTheoremRefs : List String :=
+def heSwitchControlTheoremRefs : List String :=
   heControlKernelTheoremRefs ++
   [ "Mettapedia.Languages.MeTTa.HE.Conformance.extension_switch_minimal_first_match"       -- planned
   , "Mettapedia.Languages.MeTTa.HE.Conformance.extension_switch_no_match_empty"             -- planned
   ]
 
-private def heAssertControlTheoremRefs : List String :=
+def heAssertControlTheoremRefs : List String :=
   heControlKernelTheoremRefs ++
   [ "Mettapedia.Languages.MeTTa.HE.Conformance.extension_assert_true"                      -- planned
   , "Mettapedia.Languages.MeTTa.HE.Conformance.extension_assert_false_error"                -- planned
   ]
 
-private def heCaseControlTheoremRefs : List String :=
+def heCaseControlTheoremRefs : List String :=
   heControlKernelTheoremRefs ++
   [ "Mettapedia.Languages.MeTTa.HE.Conformance.extension_case_first_match"                 -- planned
   , "Mettapedia.Languages.MeTTa.HE.Conformance.extension_switch_minimal_first_match"        -- planned
   ]
 
-private def heUnifyControlTheoremRefs : List String :=
+def heUnifyControlTheoremRefs : List String :=
   heControlKernelTheoremRefs ++
   [ "Mettapedia.Languages.MeTTa.HE.Conformance.minimal_unify_match_then_branch"             -- planned
   , "Mettapedia.Languages.MeTTa.HE.Conformance.minimal_unify_match_substitutes_success"     -- planned

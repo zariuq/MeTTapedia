@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.OnTheStep.AbsenceRewriting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
+module
+
+public import Mettapedia.Languages.MM0.OnTheStep.AbsenceRewriting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
 
 /-!
 # MM0's sort and term declarations as a finite program of the step
@@ -54,6 +56,9 @@ restricted, so `AbsenceRewriting.reachable_iff_absent` relates the program's rew
 **Firing lemmas** (`declareSort_fires` and the rest): each rule rewrites a bag holding its taken row, given its
 reads among the other rows and its absence patterns absent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

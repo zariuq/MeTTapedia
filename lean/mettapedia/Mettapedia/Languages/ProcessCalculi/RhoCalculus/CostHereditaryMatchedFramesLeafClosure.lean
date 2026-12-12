@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesAvailableLeaf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesAvailableLeaf
 
 /-!
 # Recursive closure of matched rho boundary leaves
@@ -10,6 +12,9 @@ sealed endpoint into that support, invokes the well-founded child closure,
 and lifts the resulting semantic atom apex through the exact stopped plan
 contexts.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

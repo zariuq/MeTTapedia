@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86AssemblerExecution
-import Mettapedia.Machines.TIsa.X86BranchGate
+module
+
+public import Mettapedia.Machines.TIsa.X86AssemblerExecution
+public import Mettapedia.Machines.TIsa.X86BranchGate
 
 /-!
 # Source continuation branches lowered through the checked assembler
@@ -8,6 +10,9 @@ Logical control words remain source names. The assembler places their labels;
 the native TEST/JZ template keeps its original instruction semantics. Prefix
 and continuation chunks share one label environment, including backward links.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

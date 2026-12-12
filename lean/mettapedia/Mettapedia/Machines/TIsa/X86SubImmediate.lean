@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86Comparison
-import Mettapedia.Machines.TIsa.X86FrameIncrement
-import Mettapedia.Machines.TIsa.X86MovePrefix
-import Mettapedia.Machines.TIsa.X86PrefixRead
+module
+
+public import Mettapedia.Machines.TIsa.X86Comparison
+public import Mettapedia.Machines.TIsa.X86FrameIncrement
+public import Mettapedia.Machines.TIsa.X86MovePrefix
+public import Mettapedia.Machines.TIsa.X86PrefixRead
 
 /-!
 # Fetched immediate subtraction in the t-ISA bounds check
@@ -14,6 +16,9 @@ The carry theorem identifies exactly whether the subtraction borrowed.
 The result frame changes only R15, arithmetic flags and RIP. These reusable
 instruction contracts do not establish a complete bounds prefix or consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -213,12 +218,12 @@ theorem result_frame (state : State) (value : Word) (flags output : BitVec 32) (
 
 namespace Controls
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
 
-private def mapped (value : Word) : State :=
+def mapped (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

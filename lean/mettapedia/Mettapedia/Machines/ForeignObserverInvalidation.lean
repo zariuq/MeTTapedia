@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Effect-scoped foreign invalidation
@@ -19,6 +21,8 @@ not elapsed time, allocations, or predicate execution work.
 The architectural comparison outside Prolog is rustc's pure query dependency
 tracking: https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

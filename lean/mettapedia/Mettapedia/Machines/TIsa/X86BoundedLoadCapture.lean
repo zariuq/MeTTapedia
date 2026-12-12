@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86BoundedLoadSource
-import Mettapedia.Machines.TIsa.X86AssemblerCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86BoundedLoadSource
+public import Mettapedia.Machines.TIsa.X86AssemblerCapture
+
+@[expose] public section
 
 /-!
 # Every ordinary LOAD site in the first thirteen native consumers
@@ -167,15 +171,15 @@ theorem geometry_tail (program : ProgramCapture.Program) (span : ProgramCapture.
   omega
 
 namespace Controls
-private noncomputable def firstSite : ProgramCapture.Program × ProgramCapture.Span := sites[0]'(by rw [site_count];decide)
-private def firstInstruction : Instruction := ⟨false,6,1,0,⟨0,by decide⟩,752,by decide,by decide,by decide⟩
+noncomputable def firstSite : ProgramCapture.Program × ProgramCapture.Span := sites[0]'(by rw [site_count];decide)
+def firstInstruction : Instruction := ⟨false,6,1,0,⟨0,by decide⟩,752,by decide,by decide,by decide⟩
 
 theorem first_decoded : decode? firstSite.1 firstSite.2 = some firstInstruction := by kernel_reflexivity
 
 theorem changed_branch_target_rejected :
     bytesMatch firstSite.2 { firstInstruction with reject := 753 } firstSite.1.view = false := by kernel_reflexivity
 
-private noncomputable def changedOpcode : NativeImage.View := {
+noncomputable def changedOpcode : NativeImage.View := {
   firstSite.1.view with read := fun offset =>
     if offset = firstSite.2.offset + 37 then some (0x8d#8) else firstSite.1.view.read offset }
 
@@ -195,3 +199,5 @@ end Controls
 #print axioms Controls.changed_branch_target_rejected
 #print axioms Controls.changed_load_opcode_rejected
 end Mettapedia.Machines.TIsa.X86BoundedLoadCapture
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.TypedIntegerArithmetic
+module
+
+public import Mettapedia.Languages.C11.TypedIntegerArithmetic
 
 /-!
 # Typed integer values for expression execution
@@ -13,6 +15,8 @@ unsigned remainder.
 These are elaborated integer expression values. Floating, complex, pointer,
 plain-char, enum and bit-field source adapters remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -102,7 +106,7 @@ theorem ArithmeticResult.raw_injective {Extension : Type u}
           cases reasonSame
           rfl
 
-private theorem executable_binary_range {Extension : Type u} [DecidableEq Extension]
+theorem executable_binary_range {Extension : Type u} [DecidableEq Extension]
     (parameters : IntegerTypeParameters Extension) (operation : IntegerBinaryOperator)
     (first second : Value parameters) (result : Int)
     (computed : (evaluateTypedIntegerBinary parameters operation first.type second.type

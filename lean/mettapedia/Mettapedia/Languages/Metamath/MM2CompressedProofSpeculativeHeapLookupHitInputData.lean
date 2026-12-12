@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitDirectCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitDirectCanary
 
 /-!
 # Direct speculative proof-hit interface
@@ -7,6 +9,9 @@ This module states the independently inspectable MM2 input, output, and sink
 vocabulary for one generated direct proof-cell handler.  Matching and firing
 proofs live in downstream modules so elaboration remains modular.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

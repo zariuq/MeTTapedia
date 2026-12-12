@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.LocalTable
-import Mettapedia.Logic.HostingStyles.NameEquality.NameSymmetry
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.LocalTable
+public import Mettapedia.Logic.HostingStyles.NameEquality.NameSymmetry
 
 /-!
 # The price of the test: the renamings of names that steps survive
@@ -51,6 +53,9 @@ when names are made one (`reduces_of_coarser_pattern`).
 So no finite table has the reductions of the theory with the family
 (`no_table_has_reductions_of_withNames`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

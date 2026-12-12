@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.BoundedFeature
-import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualCap
-import Mettapedia.Computability.KolmogorovComplexity.FeatureDecompositionInformation
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.BoundedFeature
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualCap
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureDecompositionInformation
 
 /-!
 # Information bounds for shortest residual-bounded features
@@ -10,6 +12,8 @@ particular, a minimum b-feature need not be an unrestricted minimum feature.
 One constant precedes all factors, sources and decompositions. Real factors
 are never executed: their finite natural residual caps are explicit data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

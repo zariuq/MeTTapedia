@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanCompatibilityFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanCompatibilityFrontier
 
 /-!
 # Weak Self-Model for the Fefferman Bridge
@@ -16,6 +18,8 @@ vacuous.  It instantiates the target with a weak but nontrivial predicate kit:
 With that choice, every uniform vorticity tendril canonically realizes the
 target by taking velocity to be its own vorticity and pressure to be zero.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

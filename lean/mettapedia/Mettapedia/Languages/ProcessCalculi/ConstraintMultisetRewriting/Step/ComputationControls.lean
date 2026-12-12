@@ -1,7 +1,20 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Qualified
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.AppendReadings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.AppendOnTheStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Qualified
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.AppendReadings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.AppendOnTheStep
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Qualified
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.AppendReadings
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.AppendOnTheStep
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DeclarationCheck
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.TwoReadings
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSyntax
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationExecution
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsPrograms
+public section
 
 /-!
 # Actual computation, resource reuse and refusal controls
@@ -31,7 +44,7 @@ abbrev setting := TowerVectorsModel.setting level1 (fun _ => 0)
 abbrev qualified := Vectors.vectors_qualified level1 (fun _ => 0)
 abbrev presentation := Vectors.vectorPresentation level1
 
-def start : Configuration (S := setting) where
+@[expose] def start : Configuration (S := setting) where
   state := ⟨empty pkg, [], {0}, fun _ => ⟨numType (empty pkg),
     ⟨addC zeroC (addC zeroC zeroC), TowerVectorsPrograms.add_typed level1 D.zero_typed
       (TowerVectorsPrograms.add_typed level1 D.zero_typed D.zero_typed)⟩⟩⟩
@@ -52,7 +65,7 @@ def first : Instruction presentation start :=
 
 theorem one_fresh : 1 ∉ start.state.present := by decide
 
-def middle : Configuration (S := setting) := first.next qualified 1 one_fresh
+@[expose] def middle : Configuration (S := setting) := first.next qualified 1 one_fresh
 
 theorem middle_code : middle.code = addC zeroC zeroC := first.next_code qualified 1 one_fresh
 
@@ -61,9 +74,9 @@ def second : Instruction presentation middle :=
 
 theorem old_slot_free : 0 ∉ middle.state.present := by decide
 
-def finish : Configuration (S := setting) := second.next qualified 0 old_slot_free
+@[expose] def finish : Configuration (S := setting) := second.next qualified 0 old_slot_free
 
-def program : Execution qualified presentation start :=
+@[expose] def program : Execution qualified presentation start :=
   .cons first 1 one_fresh (.cons second 0 old_slot_free (.nil finish))
 
 theorem result_zero : program.term = zeroC := second.next_code qualified 0 old_slot_free
@@ -106,3 +119,5 @@ end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Co
 
 #print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.ComputationProfile.Controls.two_actual_events
 #print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.ComputationProfile.Controls.source_answer_and_actual_run
+
+end

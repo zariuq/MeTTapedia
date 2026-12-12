@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.LocatedExpressionData
-import Mettapedia.Languages.C11.IntegerMemoryControls
+module
+
+public import Mettapedia.Languages.C11.LocatedExpressionData
+public import Mettapedia.Languages.C11.IntegerMemoryControls
 
 /-!
 # Located expression packet and saved-state controls
@@ -10,6 +12,9 @@ store while the complete pending modification remains in the packet. The
 alternative admitted order stores first. Duplicate pending/cache identities,
 old selections, invalid bytes and malformed source paths are refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +36,7 @@ def packet (expression : Expression model) (selections : List (Index expression)
 
 def completeValue : State (Index value) model := ⟨[], memory, [(0, .value IntegerMemoryControls.seventeen)], none⟩
 
-private def advanceData (policy : SignedConversionPolicy) : Nat → ConfigurationData → Option (List EntryData × ConfigurationData)
+def advanceData (policy : SignedConversionPolicy) : Nat → ConfigurationData → Option (List EntryData × ConfigurationData)
   | 0, data => some ([], data)
   | count + 1, data => do
       let (event, saved) ← stepData model policy data

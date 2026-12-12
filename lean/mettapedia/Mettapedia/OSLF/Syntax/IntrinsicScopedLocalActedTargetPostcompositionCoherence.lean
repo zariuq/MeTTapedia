@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcomposition
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetComposition
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcomposition
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetComposition
 
 /-!
 # Identity and successive target changes for structured interpretations
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Syntax.CategoricalBindingTargetComposition
 The comparisons are the canonical unitor and associator of actual
 postcomposition. They are natural in every interpretation map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

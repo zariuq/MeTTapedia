@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Exchange and reindexing of sorted binders
@@ -8,6 +10,8 @@ their sorts. The operation is involutive and commutes with reindexing the
 enclosing context. Weakening and one-variable instantiation obey the same
 reindexing discipline. Concrete scope-extrusion equations consume these laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

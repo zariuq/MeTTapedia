@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
 
 /-! # Replacing a set member on a noncanonical presentation
 If a set is physically written with two representatives of the same
 member, changing only one leaves the old member present. Replace its
 entire equivalence class at the containing set, in one publication. This
 is a reference algorithm; no normalization of an enclosing host is needed. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.SetMemberEdits
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon canon_collection_of_presents)
@@ -34,6 +39,39 @@ theorem membership {xs ys : List Pattern} {old new_ : Pattern} (ok : edit xs old
     change canon q ∈ _ :: _ ↔ _
     rw [List.mem_cons,filtered]
   · contradiction
+
+/-- Consume one logical set member, removing every representative
+of its class and leaving unrelated physical occurrences alone. -/
+def eraseClass (xs : List Pattern) (old : Pattern) : Option (List Pattern) :=
+  if has xs old then some (xs.filter fun x => decide (canon x ≠ canon old)) else none
+
+theorem eraseClass_present (xs : List Pattern) (old : Pattern) :
+    (eraseClass xs old).isSome ↔ has xs old := by
+  unfold eraseClass
+  split <;> simp_all
+
+theorem eraseClass_membership {xs ys : List Pattern} {old : Pattern} (ok : eraseClass xs old = some ys)
+    (q : Pattern) : has ys q ↔ has xs q ∧ canon q ≠ canon old := by
+  unfold eraseClass at ok
+  split at ok
+  · obtain rfl := Option.some.inj ok
+    exact filtered xs old q
+  · contradiction
+
+/-- Adding an already present class need not rewrite any representative. -/
+def adjoin (xs : List Pattern) (v : Pattern) : List Pattern :=
+  if has xs v then xs else v::xs
+
+theorem adjoin_membership (xs : List Pattern) (v q : Pattern) :
+    has (adjoin xs v) q ↔ canon q = canon v ∨ has xs q := by
+  unfold adjoin
+  split
+  · rename_i h
+    exact ⟨Or.inr, fun ok => ok.elim (fun eq => by
+      change canon q ∈ xs.map canon
+      rw [eq]
+      exact h) id⟩
+  · simp [has]
 
 /-- Two presentations of the same set give the same *observable* result,
 including refusal. The algorithm keeps untouched physical duplicates. -/
@@ -90,22 +128,22 @@ def rule (old new_ : Pattern) : Pattern → List Pattern
   | .collection .hashSet xs none => ((edit xs old new_).map (fun ys => Pattern.collection .hashSet ys none)).toList
   | _ => []
 
-private def atom (n : String) := Pattern.apply n []
-private def set (xs : List Pattern) := Pattern.collection .hashSet xs none
-private def a := atom "a"
-private def b := atom "b"
-private def c := atom "c"
-private def host (p : Pattern) := Pattern.apply "box" [p]
+def atom (n : String) := Pattern.apply n []
+def setPat (xs : List Pattern) := Pattern.collection .hashSet xs none
+def a := atom "a"
+def b := atom "b"
+def c := atom "c"
+def host (p : Pattern) := Pattern.apply "box" [p]
 
 theorem duplicate_control :
-    CollectionRoutes.scan (set [a,a,c]) [.member a] = [] ∧
-    rule a b (set [a,a,c]) = [set [b,c]] ∧
-    has [b,a,c] a ∧ ¬has [b,c] a ∧ rule a b (set [c]) = [] := by
+    CollectionRoutes.scan (setPat [a,a,c]) [.member a] = [] ∧
+    rule a b (setPat [a,a,c]) = [setPat [b,c]] ∧
+    has [b,a,c] a ∧ ¬has [b,c] a ∧ rule a b (setPat [c]) = [] := by
   refine ⟨by decide_cbv,?_⟩
-  simp [rule,edit,has,set,a,b,c,atom,canon]
+  simp [rule,edit,has,setPat,a,b,c,atom,canon]
 
 theorem one_publication :
-    let source := set [a,a,c]; let target := set [b,c]
+    let source := setPat [a,a,c]; let target := setPat [b,c]
     let wire := Mettapedia.GSLT.Compilation.EvaluationWirePaths.wire
     let s : Publication.Store Unit := ⟨{()},fun _ => wire (host source)⟩
     RuleDomains.Fires (E := CollectionPublication.E) (.parts RulePositions.anywhere (CollectionPublication.program (rule a b)))
@@ -115,7 +153,7 @@ theorem one_publication :
   have pick : CollectionRoutes.Selects (host source) [.field 0] [0] source := .descend rfl rfl .here
   obtain ⟨_,_,commit⟩ := CollectionPublication.issue s [] (by intro _ hin; cases hin) (rule a b) ()
     (Finset.mem_singleton_self ()) (host := host source) (result := host target) rfl pick
-    (by change set [b,c] ∈ rule a b (set [a,a,c]); rw [duplicate_control.2.1]; exact .head _) (by rfl) (fun _ => true)
+    (by change setPat [b,c] ∈ rule a b (setPat [a,a,c]); rw [duplicate_control.2.1]; exact .head _) (by rfl) (fun _ => true)
   exact commit rfl
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.SetMemberEdits

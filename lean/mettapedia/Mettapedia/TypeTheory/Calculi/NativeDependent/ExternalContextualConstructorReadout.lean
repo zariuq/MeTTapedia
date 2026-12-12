@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualMorphism
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualProducts
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSums
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalConstructorInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualMorphism
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualProducts
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSums
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalConstructorInterpretation
 
 /-!
 # Constructor readouts on interpreted contextual classes
@@ -11,6 +13,9 @@ The interpreted domain extension is the actual telescope extension. These
 comparisons supply the child evaluations needed by the independently
 defined constructor evaluator, including every dependent binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

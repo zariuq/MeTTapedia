@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
 
 /-!
 # A factor graph for a deterministic world extension
@@ -10,6 +12,8 @@ Their product is proved equal to the independently defined extended table.
 The configuration equivalence then identifies the graph's complete query and
 partition masses with the source observation semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

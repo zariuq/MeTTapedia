@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.Bisimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.Bisimulation
 
 /-!
 # Where bisimulation over borrowed contexts and contextual equivalence part
@@ -27,6 +29,8 @@ The positive halves use one tool: a relation that swaps one copy of a label for 
 another beside a common rest is closed under contexts by construction, so it is contextual as soon
 as reductions match (`contextual_of_swap`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.Machines.Storage.SerialNumbers
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.Storage.SerialNumbers
 
 /-!
 # Publication through two versioned slots
@@ -12,6 +15,8 @@ native byte writes and validation implement that event is a separate I/O and
 codec obligation; a finite checksum is not a collision-free atomicity proof.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.Storage.VersionedPair
@@ -23,12 +28,14 @@ universe u
 structure Snapshot (Value : Type u) where
   serial : Nat
   payload : Value
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Storage.VersionedPair.Snapshot
 
 structure Pair (Value : Type u) where
   a : Snapshot Value
   b : Snapshot Value
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Storage.VersionedPair.Pair
 
 def choosesA {Value : Type u} (space : Space) (pair : Pair Value) : Bool :=
   firstCurrent space pair.a.serial pair.b.serial

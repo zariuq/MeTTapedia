@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPatternSupport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPatternSupport
 
 /-! The authored two-insertion body: its local let binder, captured payloads
 and caller remain explicit. The targets may differ, and both store effects
 occur in source order. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

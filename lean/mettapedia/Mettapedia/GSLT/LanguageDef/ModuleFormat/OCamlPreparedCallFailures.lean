@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedFunctionSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedFailure
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedFunctionSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedFailure
 
 /-! A settled actual normalized pattern request authorizes a source
 match-failure step for closure and let calls. Source faults are not inferred
 from an unfinished search or from exhausted evaluation fuel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.CommonCoreClassicalLogic
-import Mettapedia.SetTheory.Profiles.Instances
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCoreClassicalLogic
+public import Mettapedia.SetTheory.Profiles.Instances
 
 /-!
 # The common material core in hypersets and well-founded sets
@@ -14,6 +16,8 @@ No inaccessible-cardinal hypothesis or object-language choice operator is
 needed here. Additional classical semantic consequences are kept separate
 from syntactic derivability in any particular native profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

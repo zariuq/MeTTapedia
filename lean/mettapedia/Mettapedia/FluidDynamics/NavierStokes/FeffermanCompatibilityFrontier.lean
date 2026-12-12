@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanTopDownBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanTopDownBridge
 
 /-!
 # Fefferman Compatibility Frontier
@@ -8,6 +10,8 @@ stage where candidate fields, regularity, dynamics, and energy have already
 been supplied, leaving only the compatibility of the current vorticity tendril
 with the chosen velocity field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Cost.SourceAccountSubstitution
-import Mettapedia.CategoryTheory.WriterActionTransport
-import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
-import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.SourceAccountSubstitution
+public import Mettapedia.CategoryTheory.WriterActionTransport
+public import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
+public import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
 
 /-!
 # Account actions on complete observed binding clones
@@ -20,6 +22,9 @@ slice of actions.  Neither a free binding account construction nor the
 authored Cost transformer is asserted here.  Encoding a LanguageDef's
 equations in the chosen source algebra remains a separate comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

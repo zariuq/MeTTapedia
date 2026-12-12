@@ -1,3 +1,5 @@
+module
+
 /-
 Module: Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenOrderedStep
 Purpose: First concrete source-to-observation witness connecting the
@@ -8,10 +10,40 @@ Main exports: aliasIf_translates, aliasIf_compiles, aliasIf_finalizes,
   aliasIf_reference_runs, aliasIf_executable_steps,
   aliasIf_source_to_observation
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenOrdered
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFreshness
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedSharedResultAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenOrdered
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFreshness
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedSharedResultAdequacy
+
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenOrdered
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenOrdered
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFreshness
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFreshness
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedSharedResultAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedSharedResultAdequacy
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.OpenOrderedStep
 
@@ -505,3 +537,5 @@ theorem aliasIf_source_to_observation (program : Prog)
   exact .integer value
 
 end Mettapedia.Languages.MeTTa.PLeaTTa.OpenOrderedStep
+
+end

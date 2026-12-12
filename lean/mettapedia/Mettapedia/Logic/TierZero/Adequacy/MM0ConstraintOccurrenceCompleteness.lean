@@ -1,6 +1,10 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintInputNormalization
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintProcess
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestOccurrenceLifting
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintInputNormalization
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintProcess
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestOccurrenceLifting
+
+@[expose] public section
 
 /-!
 # Constructing actual constraint firings from the source MM0 catalog
@@ -94,3 +98,5 @@ theorem source_run_lifts {theory : Theory} (wellFormed : theory.WellFormed)
       exact ⟨final, preceding.tail fired, finalBag⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintOccurrenceCompleteness
+
+end

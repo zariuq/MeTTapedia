@@ -1,4 +1,6 @@
-import Mettapedia.Languages.PartrecMachine.Rice
+module
+
+public import Mettapedia.Languages.PartrecMachine.Rice
 
 /-!
 # Bounded reduction: the resource-bound route out of Rice's theorem
@@ -26,6 +28,9 @@ second description of the language.  Its only role is to make the simulated step
 function primitive recursive, and `reduces_frameState_iff` ties it back to the
 authored reduction relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

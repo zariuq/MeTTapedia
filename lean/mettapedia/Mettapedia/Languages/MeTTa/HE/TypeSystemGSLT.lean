@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type
-import Mettapedia.GSLT.LanguageDef.CalculusExtension
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type
+public import Mettapedia.GSLT.LanguageDef.CalculusExtension
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # HE typing consistency core as an authored GSLT
@@ -23,6 +25,9 @@ this first language fragment.  Consequently, generated runtime metadata must lab
 this source as an authored fragment, never as a complete definition of the
 native HE checker.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeSystemGSLT
 

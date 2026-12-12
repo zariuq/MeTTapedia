@@ -1,9 +1,13 @@
-import Mettapedia.Logic.HOL.Embedding.ConversionPrice
-import Mettapedia.Logic.HOL.Syntax.Subst
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ConversionPrice
+public import Mettapedia.Logic.HOL.Syntax.Subst
 
 /-! Simultaneous substitution across the HOL embedding. An environment on
 raw indices need only represent the variables actually in the source context.
 The target action also operates on dependent types and binder annotations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

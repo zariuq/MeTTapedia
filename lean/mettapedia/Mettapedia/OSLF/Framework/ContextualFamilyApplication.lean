@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Contextual result families: binders and first-order application
@@ -21,16 +23,19 @@ keeps the family and every argument at depth zero, while a separate denotation
 records the curried meaning.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.ContextualFamilyApplication
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Substitution
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 
-private abbrev schemaOccurrences : RuleSchema → List (String × Nat) :=
+abbrev schemaOccurrences : RuleSchema → List (String × Nat) :=
   Mettapedia.GSLT.LanguageDef.InferenceChecker.RuleSchema.occurrences
 
-private abbrev schemaLocallyValid : RuleSchema → Bool :=
+abbrev schemaLocallyValid : RuleSchema → Bool :=
   Mettapedia.GSLT.LanguageDef.InferenceChecker.RuleSchema.isLocallyValid
 
 /-! ## Intensional curried families -/
@@ -80,7 +85,7 @@ theorem nestedExplicitSubstitution_pair (body first second : Pattern) :
       .subst (.subst body first) second :=
   rfl
 
-private def unaryNestedRule : RuleSchema where
+def unaryNestedRule : RuleSchema where
   id := ⟨"$oslf:family:unary-nested"⟩
   metavariables := [("body", 1), ("argument", 0)]
   premises := []
@@ -101,7 +106,7 @@ theorem unary_nested_rule_locally_valid :
     Pattern.hasCanonicalBinderMetadataList]
   decide
 
-private def binaryNestedRule : RuleSchema where
+def binaryNestedRule : RuleSchema where
   id := ⟨"$oslf:family:binary-nested"⟩
   metavariables :=
     [("body", 2), ("first", 0), ("second", 0)]
@@ -166,7 +171,7 @@ theorem applyFamily_injective (label : String)
   have observed := congrArg (applyFamilyArgs? label) equality
   simpa using observed
 
-private def binaryFirstOrderRule : RuleSchema where
+def binaryFirstOrderRule : RuleSchema where
   id := ⟨"$oslf:family:binary-first-order"⟩
   metavariables :=
     [("family", 0), ("first", 0), ("second", 0)]
@@ -200,9 +205,9 @@ theorem binary_first_order_rule_locally_valid :
 
 /-! ## Positive and negative semantic controls -/
 
-private def firstData : Pattern := .apply "$oslf:family:first" []
-private def secondData : Pattern := .apply "$oslf:family:second" []
-private def pairBody : Pattern :=
+def firstData : Pattern := .apply "$oslf:family:first" []
+def secondData : Pattern := .apply "$oslf:family:second" []
+def pairBody : Pattern :=
   .apply "$oslf:family:pair" [.bvar 1, .bvar 0]
 
 /-- Curried instantiation respects source argument order. -/

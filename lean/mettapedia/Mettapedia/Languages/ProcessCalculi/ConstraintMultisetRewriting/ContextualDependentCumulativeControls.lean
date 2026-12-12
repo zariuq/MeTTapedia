@@ -1,6 +1,24 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRowsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRowsControls
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeRound
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRowsControls
 
 /-!
 # Controls for the cumulative round
@@ -18,6 +36,9 @@ The first store is in the fragment and solvable by `F := λ y. y` (R107's `cumul
 
 The intersection equation twice (`twiceStore`) stays suspended under the cumulative family (`twice_open_last`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,10 +68,10 @@ noncomputable def cumulativeOnly : Solver setting.levels := cumulativeTower.solv
 
 /-! ## The cumulative argument -/
 
-theorem cumulative_flex_suspended : (run flexOnly cumulativeStore 8).readout = .suspended := by decide +kernel
+theorem cumulative_flex_suspended : (run flexOnly cumulativeStore 8).readout = .suspended := by kernel_reflexivity
 
 /-- **The cumulative solver commits on `λ x. F x ≐ λ x. x`** at `U0 → U1`, with `F : U1 → U1`. -/
-theorem cumulative_committed : (run cumulativeOnly cumulativeStore 8).readout = .commit := by decide +kernel
+theorem cumulative_committed : (run cumulativeOnly cumulativeStore 8).readout = .commit := by kernel_reflexivity
 
 /-- **The cumulative rule fires on the store**, at budget 16. -/
 theorem cumulative_rule_fires :
@@ -59,7 +80,7 @@ theorem cumulative_rule_fires :
       ContextualDependentInversion.Controls.declarations_formed ExecutableTowerChoices.choices
       ContextualDependentInversion.Controls.reducer (fun _ => none)
       ContextualDependentGeneralPattern.DispatchControls.tower_normalizes
-      ContextualDependentGeneralPattern.DispatchControls.certifyNormal 16 cumulativeStore).isSome := by decide +kernel
+      ContextualDependentGeneralPattern.DispatchControls.certifyNormal 16 cumulativeStore).isSome := by kernel_reflexivity
 
 /-- **The cumulative round is not stuck on the store**, by the general lemma. -/
 theorem cumulative_round_not_stuck :
@@ -84,10 +105,10 @@ def clashStore : EquationStore (TotalTerm withLarge) :=
    (termIn withLarge universeOne (.app (.var 0) (.pi (.var 1) (.var 2))) (by decide +kernel),
     termIn withLarge universeOne (.sigma (.var 1) (.var 2)) (by decide +kernel))]
 
-theorem clash_flex_suspended : (run flexOnly clashStore 8).readout = .suspended := by decide +kernel
+theorem clash_flex_suspended : (run flexOnly clashStore 8).readout = .suspended := by kernel_reflexivity
 
 /-- **The cumulative solver refutes it.** -/
-theorem clash_refuted : (run cumulativeOnly clashStore 8).readout = .refuted := by decide +kernel
+theorem clash_refuted : (run cumulativeOnly clashStore 8).readout = .refuted := by kernel_reflexivity
 
 theorem clash_unsolvable : ¬ (frames setting.levels).Solvable clashStore :=
   Outcome.readout_eq_refuted clash_refuted

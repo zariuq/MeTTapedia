@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatch
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEquationDispatch
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatch
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEquationDispatch
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultEvaluation
 
 /-!
 # Jobs carrying replies to an installed typed call
@@ -10,6 +12,8 @@ equation hit has already been read by the equation consumer. These
 are separate source jobs, even when they deliver the same symbol to
 the same receiver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +32,7 @@ open RawBindingScopeExit (Frame renameFrame)
 open Spec.Eval.Entry (Value)
 open Spec.Eval.Completed (Policy)
 open ScheduledAlternatives (EvalWork EvalAgenda Offer)
-open private malformed_has_function_head from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultEvaluation
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (malformed_has_function_head)
 
 abbrev EmittedReply := NativeOccurrence ⊕ Hit
 

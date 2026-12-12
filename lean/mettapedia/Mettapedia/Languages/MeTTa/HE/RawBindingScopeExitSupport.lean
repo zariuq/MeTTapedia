@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutSupport
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutSupport
 
 /-!
 # Scope exit cannot invent a logical name
@@ -8,6 +10,9 @@ representative, however, must still be a member of its class. Detached
 payloads and the surviving frame therefore use only names present at
 entry, and refreshing through a detached binding introduces no others.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

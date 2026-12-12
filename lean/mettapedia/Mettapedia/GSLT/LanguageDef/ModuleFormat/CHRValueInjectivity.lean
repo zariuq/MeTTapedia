@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRScalarReading
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRScalarReading
+public import Std.Data.String.ToNat
 
 /-! The compact CHR encoding separates predicates and ground values. Equal
 successful encodings imply equal source data, including recursively nested
 tuples. Pool indices retain their actual entries; no uniqueness assumption on
 the vocabulary is needed for this direction. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrder
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrder
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Future-sensitive controls for the higher-order predicate fibration
@@ -11,6 +13,8 @@ that predicate. The same growing argument presheaf distinguishes the actual
 universal quantifier from a present-world vacuity test. The positive controls
 use the complete Cartesian classification and parameter equality laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
 
 /-!
 # No monad on continued theories concatenates histories
@@ -17,6 +19,9 @@ and its writer monad; runs with their accounts form a parameterized monad read
 into the writer (`RunAccount`); and every GSLT has a history theory that
 appends one event per step (`HistoryMonad.history`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

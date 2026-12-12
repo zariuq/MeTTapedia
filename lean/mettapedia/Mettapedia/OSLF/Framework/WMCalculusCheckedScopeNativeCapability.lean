@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusCountScopeRelationProvider
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCountScopeRelationProvider
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
 
 /-!
 # Checked scope decisions as native supported-answer capabilities
@@ -11,6 +13,9 @@ of its dependent answer graph. The graph remains in the established core-WM
 presheaf category; this does not identify the combined overlap/scope language with
 the core language or interpret arbitrary raw patterns.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCheckedScopeNativeCapability
 
@@ -30,7 +35,7 @@ open Mettapedia.GSLT.Topos
 
 set_option autoImplicit false
 
-private abbrev CoreLanguage : LanguageDef :=
+abbrev CoreLanguage : LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- Holding a scope fixed, its outside queries form an extensional WM

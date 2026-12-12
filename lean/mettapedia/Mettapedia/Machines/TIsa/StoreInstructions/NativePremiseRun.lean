@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremisePlan
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremisePlan
 
 /-!
 # Fetched execution of the linked premise tape
@@ -7,6 +9,9 @@ Readiness advances from the effect of one instruction.
 No intermediate native image, register assignment, or
 packed equation chain is supplied by the caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2400000

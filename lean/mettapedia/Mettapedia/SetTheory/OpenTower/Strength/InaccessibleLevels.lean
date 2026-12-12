@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.OpenTower.Strength.StageFamilies
-import Mathlib.SetTheory.ZFC.Ordinal
-import Mathlib.SetTheory.ZFC.Cardinal
+module
+
+public import Mettapedia.SetTheory.OpenTower.Strength.StageFamilies
+public import Mathlib.SetTheory.ZFC.Ordinal
+public import Mathlib.SetTheory.ZFC.Cardinal
 
 /-!
 # The closed sets are the levels at inaccessible cardinals
@@ -25,6 +27,8 @@ an inaccessible `κ` it holds exactly when the inaccessibles below `κ` are unbo
 (`universeLawInside_vonNeumann_iff`). It fails in the hereditarily finite sets and at the
 least inaccessible, and at every inaccessible that is not a limit of inaccessibles.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

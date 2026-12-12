@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
-import Mettapedia.Machines.RootPrefixSubstitution
+module
+
+public import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
+public import Mettapedia.Machines.RootPrefixSubstitution
 
 /-!
 # Reusing a contextual root without freezing its descendants
@@ -13,6 +15,8 @@ Lexical frames are inherited from ContextualSequenceObservation; its field
 projection laws keep the entered frame. The single-frame cell adapter here
 does not identify native frame handles or prove syntax-owner lifetime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

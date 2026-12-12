@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureQuantifierReadout
-import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierClosureControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureQuantifierReadout
+public import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierClosureControls
 
 /-!
 # The actual closure quantifier keeps its complete native function input
@@ -11,6 +13,9 @@ parameterized predicate readout retains both supplied inputs and future
 restriction. A nonempty complete input and the empty predicate have distinct
 images, excluding a constant or truth-only final interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

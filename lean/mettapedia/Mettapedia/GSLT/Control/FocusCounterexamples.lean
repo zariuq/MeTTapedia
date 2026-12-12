@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Control.FocusContextDecision
+module
+
+public import Mettapedia.GSLT.Control.FocusContextDecision
 
 /-! # Constructive failures of sequential evaluation-context specifications -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Focus
 open Declaration (FieldContext)

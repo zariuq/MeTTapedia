@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.GSLT.Core.ContextualComprehension
+module
+
+public import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.GSLT.Core.ContextualComprehension
 
 /-!
 # The raw telescope category with families
@@ -14,6 +16,8 @@ This structure is an input to a separate formation and typing admission
 construction. It does not assert that arbitrary raw telescopes are formed or
 that a tagged raw term inhabits its proposed type in an object-language theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

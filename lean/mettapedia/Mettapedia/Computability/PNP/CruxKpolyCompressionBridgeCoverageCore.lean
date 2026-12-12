@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxKpolyCoverageExactVisibleBridge
-import Mettapedia.Computability.PNP.CruxKpolyCoverageClockedBridge
-import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageExactVisibleBridge
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageClockedBridge
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
 
 /-!
 # PNP `Kpoly` compression-bridge coverage core
@@ -10,6 +12,8 @@ coverage proposition used by the promoted packet.  It intentionally excludes
 the optional canonical ZAB ERM route so live imports can avoid that extra
 manuscript-facing layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

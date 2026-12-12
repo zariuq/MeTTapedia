@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public meta import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Controls: binder spellings reduce to one core
@@ -19,6 +23,9 @@ Negative controls: an application chain whose second argument mentions the first
 the binder rather than capturing; a simultaneous spelling with more names than the type's telescope
 has no core.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.BinderSpellingControls
 

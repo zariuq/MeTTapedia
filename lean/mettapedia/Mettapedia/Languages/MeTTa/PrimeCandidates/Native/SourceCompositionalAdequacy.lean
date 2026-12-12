@@ -1,6 +1,8 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceComposition
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceOrdered
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceComposition
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceOrdered
 
 /-!
 # Source composition at the shared-return candidate boundary
@@ -16,6 +18,9 @@ It does not specify named crossings, external transactional effects, changing
 equation revisions, or the whole Prime surface language. Those require their
 own execution owners and a further integration theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

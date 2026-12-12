@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.RelatedSubstitution
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.RelatedSubstitution
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallel
 
 /-!
 # Binding laws for conversion-coherent native parallel development
@@ -10,6 +12,9 @@ conversion: substitution transports them using the source substitution, while
 the recursively developed arguments use the target substitution. No confluence
 or conversion-checking assumption is needed.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

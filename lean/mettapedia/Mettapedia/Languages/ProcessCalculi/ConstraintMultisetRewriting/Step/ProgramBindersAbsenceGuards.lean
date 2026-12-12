@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPrincipal
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRefutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPrincipal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRefutation
 
 /-!
 # Equation firings guarded by the absence of other left-hand sides
@@ -22,6 +24,8 @@ of the firing, that no instance of the carrier's left-hand side is the call.
 - **Host** (`guarded_is_guarded_step`): every such firing is a `ContextualGuardedStep.Step`. Its
   configuration and rows are those of the plain firing (`guarded_reads_as_plain`): checks observe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

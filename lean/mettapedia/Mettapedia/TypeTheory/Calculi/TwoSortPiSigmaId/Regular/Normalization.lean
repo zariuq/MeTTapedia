@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Fundamental
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationAlgorithm
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Fundamental
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationAlgorithm
 
 /-!
 # Exact normalization for the regular two-sort kernel
@@ -14,6 +16,9 @@ Consequently regular conversion is decided by direct comparison of computed
 normal forms.  The domain evidence is propositional and is erased from the
 executable decision path.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

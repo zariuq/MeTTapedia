@@ -1,7 +1,12 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousEnvironmentSoundness
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousEnvironmentSoundness
 
 /-! The new traversal rules preserve the original source operation, including
 the free-variable pruning branch, bound arithmetic and argument order. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

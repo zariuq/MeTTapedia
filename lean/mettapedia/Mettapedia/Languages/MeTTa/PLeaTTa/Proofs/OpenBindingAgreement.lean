@@ -8,9 +8,14 @@ Trusted boundary: none
 Main exports: EncodingInjectiveOn, TermStateAgrees, BindingsAgreeOn,
   alias_bindings_agree_on_pair, resolved_bindings_agree_on_pair
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ObservationAgreement
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenOrdered
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ObservationAgreement
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenOrdered
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.OpenBindingAgreement
 

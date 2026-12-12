@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleAdaptiveQuery
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleAdaptiveQuery
 
 /-!
 # CruxSynthesisRegressionKpolySupportRuleAdaptiveQuery
 
 Adaptive query-tree decoder reachability regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

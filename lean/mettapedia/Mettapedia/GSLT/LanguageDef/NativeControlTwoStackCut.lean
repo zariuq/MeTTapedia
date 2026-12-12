@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeControlOnce
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeControlOnce
 
 /-!
 # A delimited cut over tier frames and host choices
@@ -34,6 +36,8 @@ storage before those operations or cancellation. Keeping its mathematical value
 here is not a proof that an `Atom *` remains live. Owning versus borrowed markers
 are retained, but freeing the owning cursor requires a separate ownership proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

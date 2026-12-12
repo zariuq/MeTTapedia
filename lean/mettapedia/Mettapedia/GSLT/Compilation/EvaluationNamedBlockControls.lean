@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationNamedBlocks
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationNamedBlocks
+public meta import Mettapedia.GSLT.Compilation.EvaluationNamedBlocks
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Control.NamedEvaluationStrategy
+public meta import Mettapedia.GSLT.Control.NamedEvaluationStrategy
 
 /-! # The same named strategy follows fields through a signature reorder -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses.NamedControls
 open Mettapedia.OSLF.MeTTaIL.Syntax

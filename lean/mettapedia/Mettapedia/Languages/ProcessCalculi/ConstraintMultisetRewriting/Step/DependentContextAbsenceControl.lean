@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextPlacement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextPlacement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # A native absence check invalidated by an added occurrence
@@ -8,6 +10,9 @@ The firing consumes and creates nothing. It is admitted in the empty store,
 but adding one matching row refutes its actual natural absence query. Thus
 resource disjointness alone cannot license its contextual placement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

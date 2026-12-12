@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainInitial
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainArrows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainInitial
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainArrows
 
 /-!
 # Initial solutions of answers between arrow codes with codomains
@@ -16,6 +18,9 @@ The run invariant `CodInv` is kept by every rule of the solver of arrow codes wi
 (`arrowsCod_solved_initial`), and every solvable store of the fragment over such a telescope has one
 (`arrowsCod_initial`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

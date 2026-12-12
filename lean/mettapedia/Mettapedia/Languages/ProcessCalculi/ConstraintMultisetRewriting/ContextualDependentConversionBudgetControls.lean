@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaBudget
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaBudget
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversionControls
 
 /-!
 # Conversion budgets preserve dependent answers and residual order
@@ -10,6 +12,9 @@ scanner removes certified equations without reordering or deduplicating the
 remaining ones. A certificate-returning but unstable reducer separates
 soundness from budget stability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

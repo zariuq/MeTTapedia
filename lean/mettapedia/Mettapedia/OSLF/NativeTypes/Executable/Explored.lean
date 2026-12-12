@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Executable.Finite
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.Finite
 
 /-!
 # Exact verdicts from a finite exploration
@@ -29,6 +31,9 @@ many reachable states, and future matching is the condition that the abstraction
 Past modalities are refused (`FutureOnly`): an exploration from one root covers outgoing
 transitions only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

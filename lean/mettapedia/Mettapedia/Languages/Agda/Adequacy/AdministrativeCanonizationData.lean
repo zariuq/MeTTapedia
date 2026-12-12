@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeAdmission
-import Mettapedia.Languages.Agda.Structural.AdministrativeSpineLinearization
-import Mettapedia.Languages.Agda.Adequacy.StaticObservationViews
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeAdmission
+public import Mettapedia.Languages.Agda.Structural.AdministrativeSpineLinearization
+public import Mettapedia.Languages.Agda.Adequacy.StaticObservationViews
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

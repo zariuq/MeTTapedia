@@ -1,8 +1,10 @@
-import Mettapedia.Languages.TuringMachine.PartrecBridge
-import Mettapedia.Languages.TuringMachine.InputEncoding
-import Mettapedia.Languages.TuringMachine.NativeTypes
-import Mettapedia.Languages.TuringMachine.Universal
-import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
+module
+
+public import Mettapedia.Languages.TuringMachine.PartrecBridge
+public import Mettapedia.Languages.TuringMachine.InputEncoding
+public import Mettapedia.Languages.TuringMachine.NativeTypes
+public import Mettapedia.Languages.TuringMachine.Universal
+public import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
 
 /-!
 # A finite universal table and undecidable authored halting
@@ -17,6 +19,9 @@ Halting is undecidable for this table and for the existing universal bag
 language. The latter theorem uses the language's actual generated steps and
 normal forms, with a primitive-recursive reduction on structural pattern codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

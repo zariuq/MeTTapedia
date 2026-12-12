@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedMappedParameterContext
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponential
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterCoordinates
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedMappedParameterContext
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponential
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterCoordinates
 
 /-!
 # Ordered parameter products under the operational Yoneda embedding
@@ -10,6 +12,9 @@ context product. The closed-sort identity comparison connects their source
 presentation to the canonical program restriction before the projection
 laws are specialized.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

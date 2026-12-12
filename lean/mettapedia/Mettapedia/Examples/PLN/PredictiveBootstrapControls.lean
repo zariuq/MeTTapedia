@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.PredictiveBootstrap
-import Mettapedia.ProbabilityTheory.StochasticInference.RowStatistics
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+module
+
+public import Mettapedia.PLN.WorldModel.PredictiveBootstrap
+public import Mettapedia.ProbabilityTheory.StochasticInference.RowStatistics
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
 
 /-!
 # A split learned from paired sensor inputs
@@ -9,6 +11,9 @@ Two binary sensor readings can be jointly predictive even when they are
 individually uninformative. The search needs access to a joint partition
 before either of its constituent partitions is accepted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,7 +71,7 @@ theorem repeated_parameter_is_not_a_fresh_parameter :
       BetaPredictive.predictive BetaPredictive.empty true *
         BetaPredictive.predictive BetaPredictive.empty true = 1 / 4 := by decide +kernel
 
-private def supportedPosterior : Option (State Nat (BinaryDomains 1)) := do
+def supportedPosterior : Option (State Nat (BinaryDomains 1)) := do
   let p := ⟨1 / 2, by decide +kernel, by decide +kernel⟩
   let state : State Nat (BinaryDomains 1) := .initial [bernoulli 0 p]
   let outcome := binaryEvent (0 : Fin 1) true

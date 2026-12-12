@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureRounds
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureRounds
 
 /-! # Ordered subtype closure: complete exported theorem audit -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureRounds
 

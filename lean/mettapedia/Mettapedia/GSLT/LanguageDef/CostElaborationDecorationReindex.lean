@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationConservative
-import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationConservative
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
 
 /-!
 # Functorial reindexing of complete Cost decorations
@@ -9,6 +11,9 @@ The checked region tree is dependently indexed by its typing fibre.  Its
 discarding only proof terms.  This module maps that nondependent projection
 strictly along continued morphisms and proves identity and composition.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

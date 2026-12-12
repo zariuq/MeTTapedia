@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSourceAssertionRejoinCapability
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternCaptureOrigin
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSourceAssertionRejoinCapability
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternCaptureOrigin
 
 /-!
 # Matcher origin for the decorated assertion rejoin
@@ -8,6 +10,9 @@ The normal-machine rejoin emitted by a decorated assertion match originates
 in an actual role-indexed carrier.  The following bridge premise does not
 alter that captured value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Scoped occurrence guards as nonbinding future-model asks
@@ -10,6 +12,8 @@ contributes one physical identity when it has a local instance, independently
 of the number of local witnesses. Admission observes every later-family model
 of the equation store. Pointwise absence is not such an admission decision.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

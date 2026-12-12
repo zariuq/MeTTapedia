@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
 
 /-!
 # Supported-query capabilities in native WM semantics
@@ -13,6 +15,9 @@ For a fixed query, support is also a native observation stable under
 contextual WM computation. This extension adds no default evidence value for
 an unsupported request and does not claim a runtime provider or query plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +36,7 @@ open Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
 open Mettapedia.OSLF.PresheafNativeType
 open Mettapedia.GSLT.Topos
 
-private abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+private abbrev WMCalculusNativeAnswers.wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A state-dependent query capability that cannot distinguish states the
@@ -75,7 +80,7 @@ theorem supportedGraph_le_evidenceGraph {State Query V : Type}
 predicate. No unsupported request acquires an invented default answer. -/
 theorem supportedGraph_sigma_exact {State Query V : Type}
     {R : WMReading State Query V} (capability : WMCapability R) :
-    (presheafChangeOfBase (ConstructorObj wmLanguage)).directImage
+    (presheafChangeOfBase (ConstructorObj WMCalculusNativeAnswers.wmLanguage)).directImage
       (answerProjection State Query V) (supportedGraph capability) =
       supportPredicate capability := by
   change Subfunctor.image (supportedGraph capability)
@@ -92,7 +97,7 @@ theorem supportedGraph_sigma_exact {State Query V : Type}
 proper, unlike the total answer graph's Sigma-image. -/
 theorem supportPredicate_ne_top_of_unsupported {State Query V : Type}
     {R : WMReading State Query V} (capability : WMCapability R)
-    (X : Opposite (ConstructorObj wmLanguage))
+    (X : Opposite (ConstructorObj WMCalculusNativeAnswers.wmLanguage))
     (state : State) (query : Query)
     (unsupported : ¬ capability.supports state query) :
     supportPredicate capability ≠ ⊤ := by
@@ -115,7 +120,7 @@ theorem supportAtQuery_invariant {State Query V : Type}
 set-theoretic flag beside the language. -/
 def supportAtQueryNativeType {State Query V : Type}
     {R : WMReading State Query V} (capability : WMCapability R)
-    (query : Query) : FullPresheafGrothendieckObj wmLanguage :=
+    (query : Query) : FullPresheafGrothendieckObj WMCalculusNativeAnswers.wmLanguage :=
   observationNativeType R .state
     (fun state => capability.supports state query)
 
@@ -124,9 +129,9 @@ at every generalized program and constructor stage. -/
 theorem supportAtQuery_rewrite {State Query V : Type}
     {R : WMReading State Query V} (laws : R.CoreLaws)
     (capability : WMCapability R) (query : Query)
-    {Γ : languagePresheafObj wmLanguage}
-    {source target : Γ ⟶ languageProgramObj wmLanguage}
-    (step : (languageOperationalLambdaTheory wmLanguage).rewriteRel source target) :
+    {Γ : languagePresheafObj WMCalculusNativeAnswers.wmLanguage}
+    {source target : Γ ⟶ languageProgramObj WMCalculusNativeAnswers.wmLanguage}
+    (step : (languageOperationalLambdaTheory WMCalculusNativeAnswers.wmLanguage).rewriteRel source target) :
     (observationPredicate R .state
       (fun state => capability.supports state query)).preimage source ≤
     (observationPredicate R .state

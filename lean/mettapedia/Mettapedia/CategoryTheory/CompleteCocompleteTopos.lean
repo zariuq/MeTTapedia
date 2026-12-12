@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.LogicalClassifierComparison
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mettapedia.CategoryTheory.LogicalClassifierComparison
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
 # Complete and cocomplete elementary topoi with logical morphisms
@@ -12,6 +14,8 @@ and the classifier through its canonical characteristic comparison.
 Natural transformations supply the two-cells. Closure under composition
 uses the actual exponential and classifier comparison theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

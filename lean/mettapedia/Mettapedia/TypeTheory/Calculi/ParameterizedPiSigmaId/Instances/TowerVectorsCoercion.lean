@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsLookup
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsLookup
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsConversion
+import all Init.Prelude
 
 /-!
 # A coercion of vectors along a length equation that conversion does not see
@@ -21,6 +24,9 @@ at a successor it rebuilds the vector, `λ k ih v. pair (fst v) (ih (snd v))`, s
 * `append_right_nil_typed`: `cast A n (append A n zero xs tt) : vec A n`. Without the coercion the
   two types are apart (`append_right_nil_types_apart`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConceptFormationBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConceptFormationBridge
 
 /-!
 # Open-ended algorithmic concept formation
@@ -19,6 +21,8 @@ The transport laws are deliberately one-sided:
 This is the open-world boundary.  The stage index supplies a forward diagram
 of evidence, while concept intents vary contravariantly with added sources.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.OpenEndedAlgorithmicConceptFormation
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextIntersection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextIntersection
 
 /-!
 # A recovered common endpoint factors both sides of the equation
@@ -8,6 +10,8 @@ reflection with the commuting intersection square turns recovery from one
 side into a common typed value for both sides. Uniqueness here is typed
 endpoint equality, not a claim of unique unifier factor substitutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

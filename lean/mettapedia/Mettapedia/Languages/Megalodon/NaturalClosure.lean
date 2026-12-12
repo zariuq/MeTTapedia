@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
-import Mettapedia.Logic.HOL.NaturalClosure
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+public import Mettapedia.Logic.HOL.NaturalClosure
 
 /-!
 # The natural closure predicate in Mathdata and intrinsic HOL
@@ -13,6 +15,8 @@ The accompanying Megalodon source proves closure and induction. Native replay
 is a separate implementation gate; the syntactic comparisons here retain the
 exact statements submitted there.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

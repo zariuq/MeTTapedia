@@ -1,6 +1,8 @@
-import Mettapedia.Machines.RootRetirementLedger
-import Mettapedia.GSLT.Dynamics.RegionInformationCoding
-import Mathlib.Data.Fintype.Powerset
+module
+
+public import Mettapedia.Machines.RootRetirementLedger
+public import Mettapedia.GSLT.Dynamics.RegionInformationCoding
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Information needed by identity-specific root retirement
@@ -16,6 +18,9 @@ A shared root-to-support index supplies side information: with its checked
 retirement contribution, a scalar count updates exactly. The ledger realizes
 that distributed interface, so the lower bound does not prescribe its layout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

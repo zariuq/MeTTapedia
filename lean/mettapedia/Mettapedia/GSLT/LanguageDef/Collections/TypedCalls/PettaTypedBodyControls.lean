@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedBodyRun
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedBodyRun
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
 
 /-!
 # All-budget typed body controls and rejected frame metadata
@@ -9,6 +11,9 @@ only on a variable-only toy driver. Query and type-guard multiplicities remain
 those of the actual source machine. Exact closed-run counts are separate
 execution controls, not inferred from this value-prefix theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

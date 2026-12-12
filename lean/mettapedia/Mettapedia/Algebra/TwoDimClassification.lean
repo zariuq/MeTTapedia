@@ -1,9 +1,13 @@
-import Algebra.TwoDimClassification
-import Mettapedia.Algebra.SplitComplex
-import Mettapedia.Algebra.QuadraticPolynomialPresentation
+module
+
+public import Algebra.TwoDimClassification
+public import Mettapedia.Algebra.SplitComplex
+public import Mettapedia.Algebra.QuadraticPolynomialPresentation
 
 /-! The quadratic algebra construction and its preservation laws live in the
 standalone inference foundation. This module exposes that canonical API. -/
+
+@[expose] public section
 namespace Mettapedia.Algebra.TwoDimClassification
 export _root_.Algebra.TwoDimClassification
   (GeneralBilinearAlgebra MuAlgebra MuAlgebra.conj MuAlgebra.conj.eq_1

@@ -1,5 +1,33 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaExecution
+
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaExecution
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaExecution
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Exact agreement for official TPTP FOF elaboration
@@ -30,7 +58,7 @@ attribute [local simp]
   TptpFofSymbolLanguageDef.encodeFunctionHead
   TptpFofSymbolLanguageDef.encodePredicateHead
 
-private def plainFunction (lexeme arguments : Pattern) : Pattern :=
+def plainFunction (lexeme arguments : Pattern) : Pattern :=
   targetFunction
     (targetFunctionHead "tptp-fof-symbol:function-plain" lexeme) arguments
 
@@ -116,12 +144,12 @@ theorem EventuallyExact.no_invention {source result target : Pattern}
   rw [exact (max fuel requiredFuel) (Nat.le_max_right fuel requiredFuel)] at lifted
   simpa using lifted
 
-private def officialVariableSource (lexeme : Pattern) : Pattern :=
+def officialVariableSource (lexeme : Pattern) : Pattern :=
   a "tptp92-ast:fof-term:alt-2" [
     a "tptp92-ast:variable:alt-1" [
       sourceToken "tptp92-ast:token:upper-word" lexeme]]
 
-private def officialPlainNullarySource (atomicAlternative tokenLabel : String)
+def officialPlainNullarySource (atomicAlternative tokenLabel : String)
     (lexeme : Pattern) : Pattern :=
   sourcePlainTerm <|
     a "tptp92-ast:fof-plain-term:alt-1" [
@@ -389,7 +417,7 @@ private theorem encodeFormula_ex (binder : String)
       targetBinder "ex" (.apply binder [])
         (TptpNamedFofLanguageDef.encodeFormula body) := by rfl
 
-private def TermAgreement (source : Pattern) : Prop :=
+def TermAgreement (source : Pattern) : Prop :=
   ∀ result, TptpOfficialFofElaboration.decodeTerm? source = some result →
     EventuallyExact (translateTerm source)
       (TptpNamedFofLanguageDef.encodeTerm result)
@@ -2532,7 +2560,7 @@ private theorem decodeQuantifiedFormula_eventuallyExact
                 names variablesDecoded bodyResult)
           · simp_all
 
-private def LogicFormulaAgreement (source : Pattern) : Prop :=
+def LogicFormulaAgreement (source : Pattern) : Prop :=
   ∀ result,
     TptpOfficialFofElaboration.decodeLogicFormula? source = some result →
       EventuallyExact (request "tptp-fof-elab:logic" source)
@@ -3325,3 +3353,5 @@ theorem decodeFormula_no_invention
 #print axioms decodeFormula_no_invention
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaLanguageDef
+
+end

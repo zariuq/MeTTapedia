@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native
+module
+
+public import Mettapedia.Languages.SUMO.Native
 
 /-!
 # Axiom audit for the native SUMO authority
@@ -7,6 +9,8 @@ This file records the trusted-assumption surface of the semantic, deductive,
 checking, proof-search, and SemanticService authority theorems.  It is intentionally kept
 separate from the public umbrella so ordinary builds do not print the audit.
 -/
+
+@[expose] public section
 
 #print axioms Mettapedia.Languages.SUMO.Native.SemanticsCanary.allInSpine_two_denotes
 #print axioms Mettapedia.Languages.SUMO.Native.SemanticsCanary.fixed_tail_accepted

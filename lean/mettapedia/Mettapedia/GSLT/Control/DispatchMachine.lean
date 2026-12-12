@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.EffectIsolation
+module
+
+public import Mettapedia.GSLT.Control.EffectIsolation
 
 /-! # Deriving a machine for ordered effectful dispatch
 
@@ -7,6 +9,9 @@ records the remaining arms. A failed trial either exposes its resulting world
 or resumes from the saved one; a successful preview reports its answer in the
 saved world. The source reading is the ordered resolver and its pure preview.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.GuardedResolution.DispatchMachine
 open PrefixVerdicts (Verdict)

@@ -1,4 +1,7 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILElimination
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILElimination
+import all Init.Prelude
 
 /-!
 # Refined admission of the existing MIL dependent iota schemas
@@ -13,6 +16,9 @@ typing. In particular, no confluence result for combined beta/iota conversion
 is assumed or established here. The negative control concerns the actual
 iota generator, not equality modulo arbitrary conversion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

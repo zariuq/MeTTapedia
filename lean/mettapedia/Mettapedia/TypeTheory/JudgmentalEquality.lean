@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.JudgmentalComputation
+module
+
+public import Mettapedia.TypeTheory.JudgmentalComputation
 
 /-!
 # Judgment-indexed conversion evidence
@@ -13,6 +15,8 @@ or evaluator.  A concrete calculus may interpret its computation steps here;
 it does not acquire conversion authority merely by presenting an untyped
 rewrite relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory
 namespace JudgmentalEquality

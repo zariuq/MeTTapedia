@@ -1,12 +1,14 @@
-import Mettapedia.Languages.Agda.Adequacy.NativeFoundationQualification
-import Mettapedia.Languages.Agda.Adequacy.NativeProducedData
-import Mettapedia.Languages.Agda.Native.SyntaxControls
-import Mettapedia.Languages.Agda.Native.ProofControls
-import Mettapedia.Languages.Agda.Native.SelectionControls
-import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWireControls
-import Mettapedia.OSLF.Syntax.FiniteRuleSearchWire
-import Mettapedia.OSLF.Syntax.FiniteRuleSearchControls
-import Mettapedia.OSLF.Syntax.FiniteRuleProofDataControls
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.NativeFoundationQualification
+public import Mettapedia.Languages.Agda.Adequacy.NativeProducedData
+public import Mettapedia.Languages.Agda.Native.SyntaxControls
+public import Mettapedia.Languages.Agda.Native.ProofControls
+public import Mettapedia.Languages.Agda.Native.SelectionControls
+public import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWireControls
+public import Mettapedia.OSLF.Syntax.FiniteRuleSearchWire
+public import Mettapedia.OSLF.Syntax.FiniteRuleSearchControls
+public import Mettapedia.OSLF.Syntax.FiniteRuleProofDataControls
 
 /-!
 # Native proof-execution qualification
@@ -22,11 +24,19 @@ certificate only. JSON transport, external Agda reflection, declaration
 admission, complete conversion and C execution are outside this theorem scope.
 -/
 
+@[expose] public section
+
 open Lean Lean.Elab.Command
 
 private structure BodyAuditState where
   seen : NameSet := {}
   opaqueBodies : Nat := 0
+  /-- Constants met as axioms. Imported theorems arrive without their proofs, as axioms;
+  each is judged after the walk by its recorded axioms. -/
+  axiomLike : Array Name := #[]
+  /-- Private helpers of imported modules, which are not loaded; the recorded axioms of the
+  selected declarations cover them. -/
+  unloaded : Array Name := #[]
 
 private partial def auditBodyConstant (env : Environment) (name : Name) :
     StateT BodyAuditState (Except String) Unit := do
@@ -34,10 +44,11 @@ private partial def auditBodyConstant (env : Environment) (name : Name) :
   modify fun state => { state with seen := state.seen.insert name }
   let inspect (value : Expr) := value.getUsedConstants.forM (auditBodyConstant env)
   match env.checked.get.find? name with
-  | none => throw s!"Missing checked constant: {name}"
+  | none =>
+      unless isPrivateName name do throw s!"Missing checked constant: {name}"
+      modify fun state => { state with unloaded := state.unloaded.push name }
   | some (.axiomInfo value) =>
-      unless [``propext, ``Quot.sound].contains name do
-        throw s!"Excess axiom: {name}"
+      modify fun state => { state with axiomLike := state.axiomLike.push name }
       inspect value.type
   | some (.defnInfo value) => inspect value.type; inspect value.value
   | some (.thmInfo value) => inspect value.type; inspect value.value
@@ -94,4 +105,17 @@ run_cmd do
   match (selected.forM (auditBodyConstant env)).run {} with
   | .error message => throwError "{message}"
   | .ok (_, state) =>
-      logInfo m!"BODY AUDIT: {selected.length} selected declarations; {state.seen.size} transitive checked constants; {state.opaqueBodies} opaque bodies; axioms <= [propext, Quot.sound]."
+      let allowed := [``propext, ``Quot.sound]
+      -- A real axiom is its own axiom; an imported theorem is judged by its recorded axioms.
+      for name in state.axiomLike do
+        let axioms ← collectAxioms name
+        if axioms.contains name then
+          unless allowed.contains name do throwError "Excess axiom: {name}"
+        else
+          for dependency in axioms do
+            unless allowed.contains dependency do throwError "Excess axiom {dependency} in {name}"
+      -- Unloaded private helpers are covered by the recorded axioms of the selected declarations.
+      for name in selected do
+        for dependency in ← collectAxioms name do
+          unless allowed.contains dependency do throwError "Excess axiom {dependency} in {name}"
+      logInfo m!"BODY AUDIT: {selected.length} selected declarations; {state.seen.size} transitive checked constants; {state.unloaded.size} unloaded private helpers; {state.opaqueBodies} opaque bodies; axioms <= [propext, Quot.sound]."

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
 
 /-!
 # Protecting a PeTTa definition during import
@@ -9,6 +11,9 @@ These finite projections give a sufficient protection test, including
 the previously absent case. An explicit equational request has the
 additional congruence dependency and is not covered by this test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,13 +140,13 @@ theorem unrelated_declarations_protect (base contributed : List Atom) (allowed :
 
 section Controls
 
-private def localFunction : Atom := .expression
+def localFunction : Atom := .expression
   [.symbol "=", .expression [.symbol "held", .var "x"], .var "x"]
-private def otherFunction : Atom := .expression
+def otherFunction : Atom := .expression
   [.symbol "=", .expression [.symbol "other", .var "x"], .var "x"]
-private def assignRaw : Atom := .expression
+def assignRaw : Atom := .expression
   [.symbol ":", .symbol "held", .expression [.symbol "->", .symbol "Atom", .symbol "Atom"]]
-private def onlyHeld (head : String) : Bool := head == "held"
+def onlyHeld (head : String) : Bool := head == "held"
 
 theorem unrelated_function_protects :
     Eval.ProgramAgreementOn onlyHeld (programAt [localFunction]) (programAt [localFunction, otherFunction]) := by

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.ReadersAlong
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.ReadersAlong
 
 /-!
 # A rule that rewrites its own data, beside its own closed row, along the runs
@@ -21,6 +23,9 @@ union from that start, for every program and every query (`counter_along_closed`
 A negative example of `CounterRows`: the start beside the row `value($x)`, whose row reads as `value(t)`
 for every closed `t` (`shared_not_counterRows`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -101,24 +106,24 @@ theorem made_label_mem {Prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms M
 section Firing
 
 variable {Prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig)} {w : HostState MSig}
-  {member : Counter.decRule ∈ Prog} {ext : (RuleSyntax.Contextual.declarations MSig).Ext w.frame}
+  {site : Prog.Occurrences Counter.decRule} {ext : (RuleSyntax.Contextual.declarations MSig).Ext w.frame}
   {opening : Assignment Counter.decRule.locals.arity ((RuleSyntax.Contextual.declarations MSig).target ext).arity}
   {o o' : ℕ} {seen : List (Finset ℕ)}
 
 /-- The firing of `decRule` that takes `o` and makes `o'`. -/
-abbrev decAt (member : Counter.decRule ∈ Prog) (ext : (RuleSyntax.Contextual.declarations MSig).Ext w.frame)
+abbrev decAt (site : Prog.Occurrences Counter.decRule) (ext : (RuleSyntax.Contextual.declarations MSig).Ext w.frame)
     (opening : Assignment Counter.decRule.locals.arity ((RuleSyntax.Contextual.declarations MSig).target ext).arity)
     (o o' : ℕ) (seen : List (Finset ℕ)) :
     RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) Prog w.frame :=
-  ⟨Counter.decRule, member, ext, opening, ⟨[o], [], [o']⟩, seen⟩
+  ⟨Counter.decRule, site, ext, opening, ⟨[o], [], [o']⟩, seen⟩
 
-theorem decAt_simple : Simple (decAt member ext opening o o' seen) o o'
+theorem decAt_simple : Simple (decAt site ext opening o o' seen) o o'
     (observe (valueN N (retN N (unk .datum)))) (observe (valueN N (unk .datum))) :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **The rule takes only the row `value((ret a))`.** -/
 theorem dec_takes_retA (rows : CounterRows w)
-    (admitted : (decAt member ext opening o o' seen).Admits (Interface.Frames.contextual MSig) w) :
+    (admitted : (decAt site ext opening o o' seen).Admits (Interface.Frames.contextual MSig) w) :
     w.label o = retARow := by
   have oPresent : o ∈ w.present :=
     admitted.2.1.taken_subset (List.mem_toFinset.mpr (List.mem_singleton_self o))
@@ -146,10 +151,10 @@ theorem dec_takes_retA (rows : CounterRows w)
 
 /-- **The row the rule makes reads as `value(a)` at every solution of its information.** -/
 theorem dec_made_reads (rows : CounterRows w)
-    (admitted : (decAt member ext opening o o' seen).Admits (Interface.Frames.contextual MSig) w)
+    (admitted : (decAt site ext opening o o' seen).Admits (Interface.Frames.contextual MSig) w)
     (B : Interface.Frames.Frame MSig) (σ : Assignment ((RuleSyntax.Contextual.declarations MSig).target ext).arity B.arity)
     (solved : (Interface.Frames.contextual MSig).Models σ
-      ((decAt member ext opening o o' seen).information (Interface.Frames.contextual MSig) w)) :
+      ((decAt site ext opening o o' seen).information (Interface.Frames.contextual MSig) w)) :
     instantiateObservation σ (instantiateObservation opening (observe (valueN N (unk .datum)))) = aRow := by
   have isRet := dec_takes_retA rows admitted
   obtain ⟨_, _, matched⟩ := simple_restrict decAt_simple σ solved
@@ -166,10 +171,10 @@ theorem dec_made_reads (rows : CounterRows w)
 that never reads as an alternative's row.** -/
 theorem dec_at (rows : CounterRows w) {P : SourceLanguage.Program mkeys [] () MTy} {n : ℕ}
     {b : Branch mkeys [] () MTy} {a : ℕ} {others : Finset ℕ} (beside : Beside N P n b w a others)
-    (admitted : (decAt member ext opening o o' seen).Admits (Interface.Frames.contextual MSig) w) :
-    Apart P a w (decAt member ext opening o o' seen) ∧
+    (admitted : (decAt site ext opening o o' seen).Admits (Interface.Frames.contextual MSig) w) :
+    Apart P a w (decAt site ext opening o o' seen) ∧
       NeverReads (IsAlternative N)
-        ((decAt member ext opening o o' seen).result (Interface.Frames.contextual MSig) w) {o'} := by
+        ((decAt site ext opening o o' seen).result (Interface.Frames.contextual MSig) w) {o'} := by
   have isRet := dec_takes_retA rows admitted
   have oPresent : o ∈ w.present :=
     admitted.2.1.taken_subset (List.mem_toFinset.mpr (List.mem_singleton_self o))
@@ -207,19 +212,19 @@ end Firing
 
 /-- **Every firing of the union keeps `CounterRows`.** -/
 theorem counter_fire (P : SourceLanguage.Program mkeys [] () MTy) {w : HostState MSig} (rows : CounterRows w)
-    {f : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) (translate N P ∪ Counter.neighbour) w.frame}
+    {f : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) (translate N P + Counter.neighbour) w.frame}
     (admitted : f.Admits (Interface.Frames.contextual MSig) w) :
     CounterRows (f.result (Interface.Frames.contextual MSig) w) := by
   intro o present
   by_cases isMade : o ∈ f.selection.made
-  · rcases f.member with hosted | isDec
+  · rcases RuleSyntax.Program.mem_add.mp f.member with hosted | isDec
     · obtain ⟨p, pIn, label⟩ := made_label_mem admitted.1 isMade
       obtain ⟨k, args, isAlt, rfl⟩ := translate_makes N P f.rule hosted p pIn
       refine .inl ⟨k, fun i => instantiate f.opening (args i), .inl isAlt, ?_⟩
       rw [label]
       show observe (instantiate f.opening (N.node k args)) = _
       rw [N.instantiate_node]
-    · have rule : f.rule = Counter.decRule := isDec
+    · have rule : f.rule = Counter.decRule := RuleSyntax.Program.mem_singleton.mp isDec
       obtain ⟨rl, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
       simp only at rule
       subst rule
@@ -258,7 +263,7 @@ theorem counter_fire (P : SourceLanguage.Program mkeys [] () MTy) {w : HostState
 
 /-- Along the runs of the union from the closed start, the rows stay as `CounterRows` says. -/
 theorem counter_run (P : SourceLanguage.Program mkeys [] () MTy) (q : Comp mkeys [] () MTy) {w : HostState MSig}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ Counter.neighbour)) (closedStart P q) w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + Counter.neighbour)) (closedStart P q) w) :
     CounterRows w := by
   induction run with
   | refl => exact counter_start P q
@@ -272,7 +277,7 @@ theorem counter_along_closed (P : SourceLanguage.Program mkeys [] () MTy) (q : C
     DisciplinedAlong N (D := D) P Counter.neighbour (closedStart P q) := by
   intro w reached n b a others f beside _ admitted
   have rows := counter_run P q reached
-  have rule : f.rule = Counter.decRule := f.member
+  have rule : f.rule = Counter.decRule := RuleSyntax.Program.mem_singleton.mp f.member
   obtain ⟨rl, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
   simp only at rule
   subst rule
@@ -295,8 +300,9 @@ theorem counter_fires_closed (P : SourceLanguage.Program mkeys [] () MTy) (q : C
   have label : (closedStart P q).label (P.equations.length + 1) = retARow := by
     show Function.update (startLabel N P q) (P.equations.length + 1) retARow (P.equations.length + 1) = _
     rw [Function.update_self]
-  refine ⟨_, canonicalAt (closedStart P q) Counter.decRule (Set.mem_singleton _) (P.equations.length + 1),
-    canonical_admits (Set.mem_singleton _) rfl rfl rfl rfl rfl (B := ⟨Empty, noNames⟩) present
+  refine ⟨_, canonicalAt (closedStart P q) Counter.decRule (RuleSyntax.Program.singletonOccurrence _)
+      (P.equations.length + 1),
+    canonical_admits (RuleSyntax.Program.singletonOccurrence _) rfl rfl rfl rfl rfl (B := ⟨Empty, noNames⟩) present
       (startFill (closeNames [] (csym "a"))) (fill (symAt "a") (symAt "a") (symAt "a") (symAt "a") (symAt "a"))
       (fun _ member => absurd member List.not_mem_nil) (fun _ member => absurd member List.not_mem_nil) ?_, rfl⟩
   rw [label, inst_retARow]

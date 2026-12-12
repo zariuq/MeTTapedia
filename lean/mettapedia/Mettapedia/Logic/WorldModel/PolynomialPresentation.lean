@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.PolynomialReadoutEvaluation
-import Mettapedia.Logic.WorldModel.PolynomialObservations
-import Mettapedia.GSLT.LanguageDef.PolynomialReadoutCalculus
+module
+
+public import Mettapedia.GSLT.LanguageDef.PolynomialReadoutEvaluation
+public import Mettapedia.Logic.WorldModel.PolynomialObservations
+public import Mettapedia.GSLT.LanguageDef.PolynomialReadoutCalculus
 
 /-!
 # Checked polynomial query identities preserve WM observations
@@ -11,6 +13,9 @@ those polynomials gives the actual readouts. A checked equality proof therefore
 permits replacement in every represented state. This does not assert that a
 particular native implementation or optimizer follows that certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
 
 /-! # Uniform earlier-declaration laws for a bounded native alphabet -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

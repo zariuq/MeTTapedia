@@ -1,9 +1,19 @@
-import GFCore.Check
-import GFCore.Json
-import GFCore.SigGen
-import Mettapedia.Languages.GF.GFRealSyntaxBridge
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.Export
+module
+
+public import GFCore.Check
+public import GFCore.Json
+public import GFCore.SigGen
+public import Mettapedia.Languages.GF.GFRealSyntaxBridge
+public meta import Mettapedia.Languages.GF.GFRealSyntaxBridge
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.Export
+public meta import Mettapedia.OSLF.MeTTaIL.Export
+public meta import GFCore.Check
+public meta import GFCore.Json
+public meta import GFCore.SigGen
+
+@[expose] public section
 
 /-!
 # GF Project-Core Conformance
@@ -193,3 +203,5 @@ private def runProjectCoreExamples : IO Unit := do
 #eval runProjectCoreExamples
 
 end Mettapedia.Languages.GF.GFProjectCoreConformance
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mettapedia.TypeTheory.LocallyThinCellReflection
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mettapedia.TypeTheory.LocallyThinCellReflection
 
 /-!
 # Erasures and the observers they retain
@@ -28,6 +30,8 @@ it does not serve the family of both observers.  Instances on graph walks are
 in `Mettapedia.GraphTheory.Walk.ObserverLicences`; guard reuse under world
 revision is in `Mettapedia.GSLT.Dynamics.GuardRevision`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

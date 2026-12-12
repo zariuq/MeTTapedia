@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedMaterialDecoder
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedMaterialDecoder
 
 /-!
 # Material representations of compatibility-restricted types
@@ -12,6 +14,9 @@ In particular, naturality or observation compatibility can restrict an
 actual dependent-function carrier. This constructs the required compatible
 section carrier rather than supplying it as an extra smallness input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,14 +49,14 @@ theorem mem_restrictGraph (value : HSet.{u}) :
   · rintro ⟨term, satisfies, rfl⟩
     exact ⟨model.value_mem term, term, rfl, satisfies⟩
 
-private def unrestrictedMember
+def unrestrictedMember
     (member : {value : HSet.{u} // value ∈ HSet.mk (restrictGraph model predicate)}) :
     {value : HSet.{u} // value ∈ model.carrier} :=
   ⟨member.val, by
     obtain ⟨term, _, same⟩ := (mem_restrictGraph model predicate member.val).mp member.property
     exact same ▸ model.value_mem term⟩
 
-private theorem decoded_satisfies
+theorem decoded_satisfies
     (member : {value : HSet.{u} // value ∈ HSet.mk (restrictGraph model predicate)}) :
     predicate (model.decode (unrestrictedMember model predicate member)) := by
   obtain ⟨term, satisfies, same⟩ := (mem_restrictGraph model predicate member.val).mp member.property

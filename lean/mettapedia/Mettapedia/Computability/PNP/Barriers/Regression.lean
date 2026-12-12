@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.Barriers.ProperSubsetLabCanaries
+module
+
+public import Mettapedia.Computability.PNP.Barriers.ProperSubsetLabCanaries
 
 /-!
 # PNP barrier regression checks
 
 Regression surface for the PNP cheap-falsification barrier layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.Barriers.Regression
 

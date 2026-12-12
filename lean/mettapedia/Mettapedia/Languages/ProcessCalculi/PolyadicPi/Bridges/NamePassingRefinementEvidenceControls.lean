@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeControls
-import Mettapedia.TypeTheory.DisplayedPresheafRepresentableEvidence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeControls
+public import Mettapedia.TypeTheory.DisplayedPresheafRepresentableEvidence
 
 /-!
 # Proper refinement on a returning compiled environment call
@@ -14,6 +16,9 @@ target-origin specification and its complete runtime history.
 The witness is part of the native specification. The guest lambda fragment
 does not execute Boolean instructions or update a current-state certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

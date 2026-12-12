@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.NamedElaboration
+module
+
+public import Mettapedia.Logic.HOL.Syntax.NamedElaboration
 
 /-!
 # Finite name decorations of intrinsic HOL contexts
@@ -8,6 +10,8 @@ support exact variable lookup, while the lookup soundness law also applies
 when names shadow earlier entries. These laws concern names and scope;
 no typing or theorem authority is inferred from a spelling.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.NamedElaboration.BinderNames

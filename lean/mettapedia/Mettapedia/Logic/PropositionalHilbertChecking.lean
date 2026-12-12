@@ -1,9 +1,13 @@
-import Foundation.Propositional.Hilbert.Standard.Basic
-import Mettapedia.Logic.DerivationGraph.CheckedCursor
-import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
-import Mettapedia.Machines.Cursor.ProofChecking
-import Mettapedia.GSLT.Distinction.SimulationComposition
-import Mettapedia.Logic.ModalCompanion.Derivations
+module
+
+public import Foundation.Propositional.Hilbert.Standard.Basic
+public import Mettapedia.Logic.DerivationGraph.CheckedCursor
+public import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
+public import Mettapedia.Machines.Cursor.ProofChecking
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+public import Mettapedia.Logic.ModalCompanion.Derivations
+
+@[expose] public section
 
 /-!
 # Native finite checking for intuitionistic and classical Hilbert logic
@@ -345,3 +349,5 @@ theorem false_root_refused : (checker .classical).check .falsum emCertificate = 
 
 end Controls
 end Mettapedia.Logic.PropositionalHilbertChecking
+
+end

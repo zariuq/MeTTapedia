@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ProgressCompression
+module
+
+public import Mettapedia.Machines.ProgressCompression
 
 /-!
 # Resumable search for retained events
@@ -8,6 +10,8 @@ retained event or the exact position from which to resume. Suspension makes no
 claim that an event is absent. Combining budgets resumes at that position and
 does not inspect the earlier erased prefix again.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

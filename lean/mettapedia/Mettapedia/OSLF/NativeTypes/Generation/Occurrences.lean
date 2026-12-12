@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.Framework.RedexPosition
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
+module
+
+public import Mettapedia.OSLF.Framework.RedexPosition
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -42,6 +46,9 @@ def subtermsList : List Pattern → List Pattern
   | pattern :: patterns => subterms pattern ++ subtermsList patterns
 
 end
+
+theorem subterm_self (t : Pattern) : t ∈ subterms t := by
+  cases t <;> simp [subterms]
 
 theorem subtermsList_append (left right : List Pattern) :
     subtermsList (left ++ right) = subtermsList left ++ subtermsList right := by

@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativePayloadSchemaCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRecursiveSchemaCertificates
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativePayloadSchemaCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRecursiveSchemaCertificates
+import all Init.Prelude
 
 /-!
 # Computed certificates for the recursive List and relational List roots
@@ -12,6 +15,9 @@ Instantiating the fixed recursive right-hand-side
 certificate computes the result, including the recursive call, then replays
 the source's displayed-type adjustment.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -32,7 +38,7 @@ def listPlan : PayloadSchemaCompilation.Plan RecursiveSchemaCertificates.listCon
 
 def listPositions : Fin 6 → Nat := listPlan.positions
 
-private def listPayload : Tower.Tm 6 := Intrinsic.consApp (.var 5) (.var 1) (.var 0)
+def listPayload : Tower.Tm 6 := Intrinsic.consApp (.var 5) (.var 1) (.var 0)
 
 set_option maxRecDepth 10000 in
 theorem list_schema_positions :
@@ -66,7 +72,7 @@ def relationPlan : PayloadSchemaCompilation.Plan RecursiveSchemaCertificates.rel
 
 def relationPositions : Fin 12 → Nat := relationPlan.positions
 
-private def relationPayload : Tower.Tm 12 :=
+def relationPayload : Tower.Tm 12 :=
   IntrinsicRelator.consRelApp (.var 11) (.var 10) (.var 9) (.var 5) (.var 4)
     (.var 3) (.var 2) (.var 1) (.var 0)
 

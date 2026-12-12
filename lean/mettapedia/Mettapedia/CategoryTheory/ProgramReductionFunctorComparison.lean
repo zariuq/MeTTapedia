@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ProgramReductionTheoryIsoClasses
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+module
+
+public import Mettapedia.CategoryTheory.ProgramReductionTheoryIsoClasses
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
 
 /-!
 # Program maps through an independent functor comparison
@@ -9,6 +11,8 @@ program map. Its program isomorphism and reduction map are transported
 together. Naturality earns both endpoint squares, and the resulting
 compatible comparison retains the complete event map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

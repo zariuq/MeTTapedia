@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCapabilities
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCapabilities
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
 
 /-!
 # Administrative phases retain the publicly selected tuple
@@ -10,6 +12,9 @@ their exact endpoints and three-to-zero communication potential are derived
 from the actual unary rules. Private occurrence keys identify selected atoms
 without identifying equal values or imposing a public partner ordering.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -277,7 +282,7 @@ def Phase.selectedInput : Phase → InputKind
   | .first => .first
   | .second => .second
 
-private def canonicalChannel {Γ : Ctx sig} : Port → Name (.nm :: .nm :: Γ)
+def canonicalChannel {Γ : Ctx sig} : Port → Name (.nm :: .nm :: Γ)
   | .callback => .var .zero
   | .session => .var (.succ .zero)
 

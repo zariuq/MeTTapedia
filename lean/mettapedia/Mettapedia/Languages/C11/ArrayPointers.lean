@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ByteRanges
-import Mettapedia.Languages.C11.IntegerConversion
+module
+
+public import Mettapedia.Languages.C11.ByteRanges
+public import Mettapedia.Languages.C11.IntegerConversion
 
 /-!
 # Array-relative pointer operations at byte granularity
@@ -23,6 +25,8 @@ execution must distinguish semantic undefined behavior from malformed
 external configuration data. Byte contents do not affect these operations;
 ending the allocation lifetime invalidates every retained array view.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

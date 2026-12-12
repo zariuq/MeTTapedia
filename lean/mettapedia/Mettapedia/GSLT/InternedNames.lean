@@ -5,6 +5,9 @@ Finite boundary tables keep object-language names as `String` only at the
 parser/user edge.  Internal encodings can then use small `Nat` keys, avoiding
 choice-bearing name selection and making signature dispatch a finite table.
 -/
+module
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.InternedNames
 

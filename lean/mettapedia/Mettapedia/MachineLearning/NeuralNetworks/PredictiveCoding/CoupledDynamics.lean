@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Coupled settling and weight dynamics
@@ -16,6 +18,8 @@ is `1 - precision`; its learning multiplier is
 threshold every state converges when the two multipliers are distinct; above
 the learning threshold a concrete invariant mode diverges in norm.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

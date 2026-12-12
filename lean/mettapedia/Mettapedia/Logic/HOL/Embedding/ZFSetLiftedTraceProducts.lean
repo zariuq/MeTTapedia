@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
-import Mettapedia.SetTheory.ZFSet.OrderedPair
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
+public import Mettapedia.SetTheory.ZFSet.OrderedPair
 
 /-!
 # The model operations commute with the universe lift
@@ -11,6 +13,8 @@ products of the lower universe are the same operations applied after `lift`.
 A package modelled in one universe is then read in the next by lifting its
 values. The tower does not have to be rebuilt upstairs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionBoundary
 
 /-!
 # Exact declaration-aware substitution adapter
@@ -15,6 +17,9 @@ malformed body.  It is not yet an authored GSLT inference presentation; a
 generated presentation must independently implement this relation and prove a
 commuting theorem against this boundary.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

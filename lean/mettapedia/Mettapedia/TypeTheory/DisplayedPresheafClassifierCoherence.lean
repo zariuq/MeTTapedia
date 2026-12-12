@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.DisplayedPresheafClassifier
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestrictionAction
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformation
-import Mettapedia.GSLT.Topos.ClassifierRestriction
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafClassifier
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestrictionAction
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformation
+public import Mettapedia.GSLT.Topos.ClassifierRestriction
 
 /-!
 # Classified dependent predicates under theory restriction
@@ -11,6 +13,9 @@ the dependent-family action, classifies the restricted predicate, and is
 compatible with substitution of the program base. These laws do not assert
 that the comparison is invertible for an arbitrary theory functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

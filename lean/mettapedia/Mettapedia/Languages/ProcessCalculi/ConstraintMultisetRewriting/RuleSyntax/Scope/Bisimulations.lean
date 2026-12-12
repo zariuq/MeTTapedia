@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.HidingFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.HidingFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
 
 /-!
 # The scope laws as strong bisimulations of the step of every program
@@ -16,6 +18,8 @@ relation of `RuleSyntax.step` at the one frame, for every program:
 * **hiding** (`hiddenFO_isBisimulation`, first-order terms): knowledge seen alike from the rows, with
   the same unknowns; a state and its projection by solved forms are related (`hide_related`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

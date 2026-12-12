@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteTrajectoryAcceleration
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ConditionalCreditAdvantage
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteTrajectoryAcceleration
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ConditionalCreditAdvantage
 
 /-!
 # Guarded finite-solver advantage and net-work accounting
@@ -17,6 +19,9 @@ conditional-advantage theory and gives exact accepted, rejected, and batched
 work inequalities.  Positive and negative fixtures separate saved sweeps from
 saved total work.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

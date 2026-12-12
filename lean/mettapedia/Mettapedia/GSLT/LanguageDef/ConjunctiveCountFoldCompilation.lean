@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.CollapseObservationContract
-import Mettapedia.GSLT.LanguageDef.FlatTermDeadBindingCountCompilation
+module
+
+public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
+public import Mettapedia.GSLT.LanguageDef.FlatTermDeadBindingCountCompilation
 
 /-!
 # Streaming compilation of pure conjunctive count folds
@@ -16,6 +18,8 @@ contracted to a multiplicative factor only with evidence that it preserves the
 incoming environment; the negative canary shows why multiplying arbitrary leg
 cardinalities is unsound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

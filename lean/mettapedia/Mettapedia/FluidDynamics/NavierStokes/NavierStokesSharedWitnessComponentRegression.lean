@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSharedWitnessComponent
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSharedWitnessComponent
 
 /-!
 # Regression tests for the shared-witness component clause
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

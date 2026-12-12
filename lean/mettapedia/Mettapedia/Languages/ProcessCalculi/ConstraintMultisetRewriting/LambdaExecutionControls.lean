@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecution
 
 /-!
 # Two retained lambda transitions at different binder depths
@@ -8,6 +10,8 @@ the same local declaration family. The second input is the first actual
 endpoint, including its equation, shared output, retained roots and scope
 ledger. No source reconstruction occurs between the two transitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

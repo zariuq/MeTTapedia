@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Hypernetwork output retention
@@ -25,6 +27,8 @@ No theorem claims that minimizing a finite-weight regularizer reaches zero,
 that a target network is globally Lipschitz, or that task identity is known at
 test time.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

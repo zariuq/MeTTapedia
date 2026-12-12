@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DoCalculus.DoRules
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.DoRules
 
 /-!
 # Intervention on a finite set of variables
@@ -12,6 +14,8 @@ Doing `X` and then `Z`, for disjoint `X` and `Z`, is the same weight as doing
 `Z` and then `X`, and both are the g-formula of the union. The two mutilated
 graphs delete the same edges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

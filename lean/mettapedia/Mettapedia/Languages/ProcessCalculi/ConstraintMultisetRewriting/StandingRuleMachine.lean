@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FairFiringRuns
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FairFiringRuns
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
 
 /-!
 # Installed candidate-step rules, wakeups and semantic scheduler fairness
@@ -16,6 +18,9 @@ the latter is necessary even when no occurrence is changed. No physical
 index implementation or source-schema freshening algorithm is assumed.
 This module compares the already prepared common-interface profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

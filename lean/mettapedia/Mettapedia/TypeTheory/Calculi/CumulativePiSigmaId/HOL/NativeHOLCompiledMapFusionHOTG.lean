@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionUniverse
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceTermInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionUniverse
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceTermInterpretation
 
 /-!
 # The compiled fusion proof specialized to actual HOTG set operations
@@ -14,6 +16,9 @@ dependent identity elimination.
 The universe shift is essential: no same-level set can code the entire ambient
 set carrier.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

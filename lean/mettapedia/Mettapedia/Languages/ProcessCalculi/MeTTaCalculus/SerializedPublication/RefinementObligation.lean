@@ -1,11 +1,91 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SerializedPublication.RevisionValidation
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.OptimisticRetries
-import Mettapedia.GSLT.Causality.PreparationFootprint
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueryExecution
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueryControls
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SerializedPublication.RevisionValidation
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SerializedPublication.RevisionValidation
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.OptimisticRetries
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.OptimisticRetries
+public import Mettapedia.GSLT.Causality.PreparationFootprint
+import all Mettapedia.GSLT.Causality.PreparationFootprint
+public import Mettapedia.Machines.ReadOnlyQuery
+import all Mettapedia.Machines.ReadOnlyQuery
+public meta import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueryExecution
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueryExecution
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueryControls
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueryControls
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
+public meta import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
+public import Mathlib.Data.Finset.Sort
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+public meta import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+import all Mathlib.Data.List.Nodup
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.BitVec.Basic
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ReactiveTransitions
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceAbsenceControls
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueries
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+import all Mettapedia.Machines.Cursor.ReadOnlyQuery
+import all Mettapedia.Machines.EventPump
+import all Mettapedia.Coalgebra.CoherentPrefixTower
+import all Mettapedia.GSLT.Causality.ResourceWaves
+import all Mettapedia.Logic.ArrayInvariants.UpdateTrace
+import all Mettapedia.Machines.ReadyQueue
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceAbsence
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+import all Mettapedia.Machines.AsyncWait
+import all Mettapedia.Machines.Cursor.FairObservation
+import all Mettapedia.Machines.Cursor.Protocol
+import all Mettapedia.Machines.Cursor.QueryCore
+import all Mettapedia.Machines.OrderedDependencyStore
+import all Mettapedia.Algebra.ParallelCrossover
+import all Mettapedia.Coalgebra.StreamFinality
+import all Mettapedia.GSLT.Causality.ResourceReads
+import all Mettapedia.GSLT.Contracts.IndexedAuthority
+import all Mettapedia.GSLT.Contracts.ReifiedActions
+import all Mettapedia.CategoryTheory.PathAccounts
+import all Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
+import all Mettapedia.Machines.AdmissionFrontier
+import all Mettapedia.Machines.BranchLocalNeed.CacheLaws
+import all Mettapedia.Machines.CooperativeQueue
+import all Mettapedia.Machines.ResourceOwnership
+import all Mettapedia.Machines.RevisionDependencySet
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceSemantics
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.StaticFootprints
+import all Mettapedia.GSLT.Contracts.AuthorityControls
+import all Mettapedia.GSLT.Contracts.FrameUpdate
+import all Mettapedia.GSLT.Core.LooseRelationEquipment
+import all Mettapedia.GSLT.Core.SearchStreamProductivity
+import all Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
+import all Mettapedia.GSLT.Logic.AbstractSeparationLogic
+import all Mettapedia.GSLT.Logic.SeparationProduct
+import all Mettapedia.Machines.Cursor.Fold
+import all Mettapedia.Machines.Cursor.OwnedLifecycle
+import all Mettapedia.Machines.Cursor.Scheduling
+import all Mettapedia.GSLT.Causality.ResourceExploration
+import all Mettapedia.GSLT.Dynamics.StoreReachability
+import all Mettapedia.Logic.LP.FiniteDependencyClosure
+import all Mettapedia.Machines.BindingPublication
+import all Mettapedia.Machines.BranchLocalNeed.FrontierLaws
+import all Mettapedia.Machines.CMemory.Fractional
 
 /-!
 # What a fine-grained publication runtime must refine, and where revision validation stops
@@ -68,6 +148,9 @@ open attempt of `c` invalid. Two properties matter.
   its entire observation and source rows; under the matcher laws it also preserves declarative
   absence. Effectful sources and the concrete concurrency boundary remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

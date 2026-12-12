@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointReadout
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointReadout
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
 
 /-! A terminal target at a source control point has zero administrative rank
 and reads back to precisely the same independent source result. Pending
 requests cannot be mistaken for completed values or faults.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

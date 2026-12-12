@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.CategoryTheory.LambdaTheory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.CategoryTheory.LambdaTheory
 
 /-!
 # ρ-Calculus Reduction Semantics (Locally Nameless)
@@ -28,6 +30,8 @@ does not implement this interpretation.
 - Meredith & Radestock, "A Reflective Higher-Order Calculus"
 - Aydemir et al., "Engineering Formal Metatheory" (POPL 2008)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 

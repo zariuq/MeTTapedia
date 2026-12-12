@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ProductiveFunctionalMachines
-import Mettapedia.Machines.ProductiveCoreOrdered
+module
+
+public import Mettapedia.Machines.ProductiveFunctionalMachines
+public import Mettapedia.Machines.ProductiveCoreOrdered
 
 /-!
 # Core adaptation controls: answers, residuals, divergence and frontier costs
@@ -11,6 +13,9 @@ administration cannot supply a productive rank. Ordered-frontier controls
 retain duplicates and separate lockstep simulation from unequal branch
 progress. Operational prices are not hardware or external-effect prices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -178,7 +183,7 @@ theorem loaded_omega_never_finishes_and_retains_all_steps (fuel : Nat) :
   · have choices : fuel = 0 ∨ fuel = 1 ∨ fuel = 2 ∨ fuel = 3 ∨ fuel = 4 := by omega
     rcases choices with rfl | rfl | rfl | rfl | rfl <;> exact ⟨rfl, rfl⟩
 
-private def silentCekControl : Machine CEK.St (Occurrence CEK.St) CEK.Val Empty where
+def silentCekControl : Machine CEK.St (Occurrence CEK.St) CEK.Val Empty where
   step state := (CEK.step state).map .silent
 
 theorem classifying_all_cek_computation_as_silent_has_no_productive_rank :

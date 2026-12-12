@@ -1,9 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayApplicationComparison
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceFunctionRelations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayTypingCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayApplicationComparison
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceFunctionRelations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayTypingCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # A closed higher-order comparison with unequal intermediate values
@@ -18,6 +22,9 @@ relation of pointwise agreement on `U₀`; it does not assume equality of
 intermediate values checked at different types. This is a positive control,
 not unrestricted certificate coherence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -37,27 +44,27 @@ open ZFSetTraceProducts (traceLam traceApp tracePiSet traceApp_graph_beta
 
 universe u
 
-private abbrev u0 : Tower.Head := .sort Tower.zero
-private abbrev u1 : Tower.Head := .sort (.succ Tower.zero)
-private abbrev u2 : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev f0Level : Tower.Head := .sort (.max (.succ Tower.zero) (.succ Tower.zero))
-private abbrev f1Level : Tower.Head :=
+abbrev u0 : Tower.Head := .sort Tower.zero
+abbrev u1 : Tower.Head := .sort (.succ Tower.zero)
+abbrev u2 : Tower.Head := .sort (.succ (.succ Tower.zero))
+abbrev f0Level : Tower.Head := .sort (.max (.succ Tower.zero) (.succ Tower.zero))
+abbrev f1Level : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
-private abbrev outLevel : Tower.Head :=
+abbrev outLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ (.succ Tower.zero)))
-private abbrev f0 {n : Nat} : Tower.Tm n := .pi (.head u0) (.head u0)
-private abbrev f1 {n : Nat} : Tower.Tm n := .pi (.head u1) (.head u1)
-private abbrev output {n : Nat} : Tower.Tm n := .pi (.head u0) (.head u1)
-private abbrev f0Formation {n : Nat} : Code Tower.Head NoConversion n :=
+abbrev f0 {n : Nat} : Tower.Tm n := .pi (.head u0) (.head u0)
+abbrev f1 {n : Nat} : Tower.Tm n := .pi (.head u1) (.head u1)
+abbrev output {n : Nat} : Tower.Tm n := .pi (.head u0) (.head u1)
+abbrev f0Formation {n : Nat} : Code Tower.Head NoConversion n :=
   .piForm u1 u1 .headType .headType
-private abbrev f1Formation {n : Nat} : Code Tower.Head NoConversion n :=
+abbrev f1Formation {n : Nat} : Code Tower.Head NoConversion n :=
   .piForm u2 u2 .headType .headType
-private abbrev outFormation {n : Nat} : Code Tower.Head NoConversion n :=
+abbrev outFormation {n : Nat} : Code Tower.Head NoConversion n :=
   .piForm u1 u2 .headType .headType
-private abbrev lowerLevel : Tower.Head := .sort (.max
+abbrev lowerLevel : Tower.Head := .sort (.max
   (.max (.succ Tower.zero) (.succ Tower.zero))
   (.max (.succ Tower.zero) (.succ (.succ Tower.zero))))
-private abbrev upperLevel : Tower.Head := .sort (.max
+abbrev upperLevel : Tower.Head := .sort (.max
   (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
   (.max (.succ Tower.zero) (.succ (.succ Tower.zero))))
 
@@ -68,9 +75,9 @@ def lowerIdentity : Code Tower.Head NoConversion 0 := .lamIntro f0Level f0Format
 def upperIdentity : Code Tower.Head NoConversion 0 := .lamIntro f1Level f1Formation .var
 
 private abbrev bodySubject : Tower.Tm 1 := .lam (.app (.var 1) (.var 0))
-private abbrev lowerBody : Code Tower.Head NoConversion 1 :=
+abbrev lowerBody : Code Tower.Head NoConversion 1 :=
   .lamIntro outLevel outFormation (.cumul u0 (.appElim (.head u0) (.head u0) .var .var))
-private abbrev upperBody : Code Tower.Head NoConversion 1 :=
+abbrev upperBody : Code Tower.Head NoConversion 1 :=
   .lamIntro outLevel outFormation (.appElim (.head u1) (.head u1) .var (.cumul u0 .var))
 
 def lowerCode : Code Tower.Head NoConversion 0 :=
@@ -208,7 +215,7 @@ theorem identities_related (h : CofinalInaccessibles.{u}) :
   (agreeOnLower_iff_traceFunctionRelated h _ _).mpr
     (identities_related_on_retained_domains h)
 
-private noncomputable def bodyMeaning (h : CofinalInaccessibles.{u}) : Meaning.{u} 1 :=
+noncomputable def bodyMeaning (h : CofinalInaccessibles.{u}) : Meaning.{u} 1 :=
   .plain (fun env => traceLam (graph (universeSet h ∅ 0) (fun z => traceApp (env 0) z)))
 
 private noncomputable def outMeaning (h : CofinalInaccessibles.{u}) : Meaning.{u} 1 :=
@@ -233,7 +240,7 @@ theorem bodies_related (h : CofinalInaccessibles.{u}) (constants : DeclName → 
     rfl rfl rfl rfl rfl rfl rfl rfl leftEnv rightEnv rfl
   exact (agreeOnLower_iff_traceFunctionRelated h _ _).mpr related
 
-private noncomputable def functionSpace (h : CofinalInaccessibles.{u}) (level : Nat) : ZFSet.{u} :=
+noncomputable def functionSpace (h : CofinalInaccessibles.{u}) (level : Nat) : ZFSet.{u} :=
   tracePiSet (universeSet h ∅ level) (fun _ => universeSet h ∅ level)
 
 private noncomputable def outerMeaning (h : CofinalInaccessibles.{u}) (level : Nat) : Meaning.{u} 0 :=
@@ -301,7 +308,7 @@ theorem assembled_identity_values_differ (h : CofinalInaccessibles.{u})
 formation uses both independently accepted program certificates, so semantic
 membership requires their actual agreement at the shared output carrier. -/
 
-private abbrev witnessLevel : Tower.Head := .sort (.max
+abbrev witnessLevel : Tower.Head := .sort (.max
   (.max (.succ Tower.zero) (.succ (.succ Tower.zero)))
   (.max (.succ Tower.zero) (.succ (.succ Tower.zero))))
 
@@ -317,7 +324,7 @@ theorem equality_witness_checked :
       .nil equalityWitnessCode = true := by
   decide
 
-private noncomputable def outputMeaning (h : CofinalInaccessibles.{u}) : Meaning.{u} 0 :=
+noncomputable def outputMeaning (h : CofinalInaccessibles.{u}) : Meaning.{u} 0 :=
   ⟨fun _ => tracePiSet (universeSet h ∅ 0) (fun _ => universeSet h ∅ 1),
     some (fun _ => universeSet h ∅ 0)⟩
 

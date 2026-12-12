@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantAnswerBag
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantAnswerBag
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
 
 /-! # Staged typing evidence as proof-relevant answer fibres -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RelationalEvidence
 

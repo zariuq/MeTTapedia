@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.RegexClosureComposition
-import Mettapedia.Computability.RegularLanguages.RegexUniformFutures
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexClosureComposition
+public import Mettapedia.Computability.RegularLanguages.RegexUniformFutures
 
 /-!
 # Coverage of complete Pike executions
@@ -8,6 +10,8 @@ Visited epsilon points are represented by actual expanded snapshots, not by
 failed futures. The closure's finite derivation records those representatives;
 point-uniform futures then transfer accepting suffixes to retained snapshots.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -447,13 +451,13 @@ theorem pike_dfs_absence_iff [DecidableEq State] [Fintype State]
 
 namespace Controls
 
-private def probe (length : Nat) : Probe Unit Unit length :=
+def probe (length : Nat) : Probe Unit Unit length :=
   ⟨fun _ position => position.val < length, fun _ _ => false⟩
 
-private def initial {count : Nat} (state : Fin count) (length : Nat) : Thread (Fin count) length :=
+def initial {count : Nat} (state : Fin count) (length : Nat) : Thread (Fin count) length :=
   ⟨(state, 0), fun _ => none, []⟩
 
-private def nullable : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
+def nullable : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 4
   | 1 => .save 0 2
@@ -476,7 +480,7 @@ theorem even_a_cyclic_accepting_trace_refutes_completed_absence (closureFuel inp
   exact run_none_excludes_trace nullable (probe 0) (fun _ => true) closureFuel inputFuel
     (initial 0 0) absent _ _ _ _ trace
 
-private def consuming : Fin 2 → Node (Fin 2) Unit Unit Unit := fun state =>
+def consuming : Fin 2 → Node (Fin 2) Unit Unit Unit := fun state =>
   if state = 0 then .consume () 1 else .accept ()
 
 theorem closed_no_match_excludes_every_finite_trace :
@@ -489,7 +493,7 @@ theorem closed_no_match_excludes_every_finite_trace :
   exact (run_none_iff_no_trace consuming (probe 0) (fun _ => true) 8 1
     (by decide) (by decide) (initial 0 0)).mp absent
 
-private def greedy : Fin 3 → Node (Fin 3) Unit Unit Unit := fun state =>
+def greedy : Fin 3 → Node (Fin 3) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 2
   | 1 => .consume () 0

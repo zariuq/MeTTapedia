@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvents
 
 /-!
 # Prefixes of traces are initial parts of configurations
@@ -19,6 +21,8 @@ members. In the fragment of `AnnotatedRunEvents`:
   a member has the causes it has in the whole, so every event of a prefix is an event of every
   extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

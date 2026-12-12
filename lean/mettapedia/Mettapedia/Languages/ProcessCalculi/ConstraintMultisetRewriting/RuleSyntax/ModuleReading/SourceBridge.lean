@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Runs
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Runs
 
 /-!
 # Shared Source Bridge from `#module_file` (`ModuleSource.Module`) to `ModuleReading`
@@ -29,6 +31,9 @@ directly into `ModuleReading`:
      (via `ModuleReading.Correctness.valueRow_mem_closure_iff`), and
      `terminal_run_sound_of_closed_rows` (via `ModuleReading.Runs.terminal_run_rows`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -228,7 +233,7 @@ def rewriteRuleToModuleRule? {L : Type} (r : RewriteRule) : Option (FModuleRule 
   | _ => none
 
 /-- Inhabited fallback rule (never reached once `allRulesValidBool rows = true`). -/
-private def fallbackRule {L : Type} : FModuleRule L :=
+def fallbackRule {L : Type} : FModuleRule L :=
   ⟨mkApp "__invalid__" [], [], mkApp "__invalid__" []⟩
 
 /-- Convert rule `i` of a parsed `.module` `rows` list on demand (O(1) per rule lookup!). -/
@@ -678,7 +683,7 @@ theorem forall_in_indices_of_cover {n : ℕ} {P : Fin n → Prop} {S : Fin n →
     ∀ i, S i → P i :=
   fun i hS => hlist i (hcover i hS)
 
-private def coversHeadsAux (n : ℕ) (heads : List String) (idxVals : List ℕ) :
+def coversHeadsAux (n : ℕ) (heads : List String) (idxVals : List ℕ) :
     ℕ → List RewriteRule → Bool
   | _, [] => true
   | k, r :: rs =>

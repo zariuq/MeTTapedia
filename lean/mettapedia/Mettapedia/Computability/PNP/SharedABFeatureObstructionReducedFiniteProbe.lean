@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureObstructionReducedFullRules
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureObstructionReducedFullRules
 
 /-!
 # Shared `(a,b)` feature obstructions: reduced finite-probe image bounds
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABFeatureObstructionReducedFullRules
 This module packages injective-probe lower bounds for shared raw `(a,b)`
 feature routes before exact-surface pullback.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

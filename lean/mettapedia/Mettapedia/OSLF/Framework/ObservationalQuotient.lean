@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RewriteSystem
-import Mathlib.GroupTheory.GroupAction.Basic
+module
+
+public import Mettapedia.OSLF.Framework.RewriteSystem
+public import Mathlib.GroupTheory.GroupAction.Basic
 
 /-!
 # Observational Quotients: Independence + Symmetry Parameters
@@ -16,6 +18,8 @@ observations" style used in OSLF/GSLT workflows:
 The design is intentionally compact so concrete systems (GF, PLN, ρ-calculus,
 etc.) can instantiate and extend it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

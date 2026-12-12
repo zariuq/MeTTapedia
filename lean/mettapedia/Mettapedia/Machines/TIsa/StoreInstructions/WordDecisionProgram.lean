@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.WordExecution
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
+module
+
+public import Mettapedia.Machines.TIsa.WordExecution
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
 
 /-!
 # A decision tree in SourceSyntax
@@ -8,6 +10,9 @@ The tree is the one used by the x86 decision emitter. Its t-ISA lowering
 uses ordinary comparisons, branches and an immediate return tag. The
 comparison scratch cannot overlap an input of the tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

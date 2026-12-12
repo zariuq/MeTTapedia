@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
-import Mettapedia.Languages.MeTTa.HE.CoreFragment
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
+public import Mettapedia.Languages.MeTTa.HE.CoreFragment
 
 /-!
 # HE MeTTa at the front door
@@ -15,6 +17,9 @@ engine's steps (`EngineAgreement`):
   fragment of the HE runtime (`HEPremiseCoreStep`) is a front-door step, through the established embedding into the
   language's least contextual relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

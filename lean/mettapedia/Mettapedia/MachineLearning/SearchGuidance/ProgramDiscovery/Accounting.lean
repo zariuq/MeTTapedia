@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EquivalenceLadder
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EquivalenceLadder
 
 /-!
 # Coverage, diversity, longitudinal accounting, and derived curation
@@ -7,6 +9,8 @@ The raw ledger retains occurrences.  This file performs finite accounting on
 its distinct program-target relation and proves which quantities are preserved
 by unions and by a bounded, non-destructive representative view.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

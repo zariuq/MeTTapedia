@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadWorlds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeAlphaComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadWorlds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeAlphaComparison
+import all Mettapedia.Languages.MeTTa.HE.EquationFreshening
 
 /-!
 # Private coordinates of subtype-closure states
@@ -10,6 +13,9 @@ tests commute with a common permutation. This is the structural boundary
 needed to compose freshly instantiated queries across closure rounds.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureCoordinates
@@ -18,7 +24,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE
 open SubtypeClosureRounds
 open TypeReadSupply (Supply)
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 def renameEntry (names : Equiv.Perm String) (entry : Entry) : Entry :=
   { entry with type_ := renameAtom names entry.type_ }

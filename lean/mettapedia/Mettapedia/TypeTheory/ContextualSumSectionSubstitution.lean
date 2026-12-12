@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSumComprehension
-import Mettapedia.TypeTheory.ContextualModelTelescopes
-import Mettapedia.TypeTheory.ContextualTypePresentationCast
+module
+
+public import Mettapedia.TypeTheory.ContextualSumComprehension
+public import Mettapedia.TypeTheory.ContextualModelTelescopes
+public import Mettapedia.TypeTheory.ContextualTypePresentationCast
 
 /-!
 # Dependent sum sections under substitution
@@ -9,6 +11,9 @@ The canonical sum lift commutes with supplied complete pair sections.
 Combining this earned square with full-motive elimination substitution
 preserves the complete dependent result value, including its annotation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

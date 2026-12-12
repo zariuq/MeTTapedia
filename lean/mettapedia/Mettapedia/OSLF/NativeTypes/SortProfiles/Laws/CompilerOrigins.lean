@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerSemantics
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerSemantics
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

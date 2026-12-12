@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
 
 /-!
 # First returns to an owned Need-machine stack boundary
@@ -14,6 +16,9 @@ They do not define a source evaluator or assert termination. Ordinary paths
 may continue past a return and change its outcome; `FirstReturn` excludes that
 overshoot explicitly.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

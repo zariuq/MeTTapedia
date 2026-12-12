@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86QwordLoad
-import Mettapedia.Machines.TIsa.X86FrameStore
+module
+
+public import Mettapedia.Machines.TIsa.X86QwordLoad
+public import Mettapedia.Machines.TIsa.X86FrameStore
 
 /-!
 # Fetched REX-prefixed data stores with exact byte effects
@@ -13,6 +15,9 @@ The encoding includes a REX prefix. SIB, default stack-segment and unprefixed
 forms, capability admission, surrounding bounds checks and complete consumer
 composition retain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -678,14 +683,14 @@ theorem code_preserved (state : State) (wide : Bool) (dataAddress next : BitVec 
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
 
-private def cells (wide : Bool) (displacement : BitVec 32) : List (Nat × BitVec 8) :=
+def cells (wide : Bool) (displacement : BitVec 32) : List (Nat × BitVec 8) :=
   (List.range 7).map (fun offset => (4096 + offset,BitVec.ofNat 8 (((code wide 10 2 displacement)[offset]?).getD 0))) ++
     ((List.range 12).map (fun offset => (12304 + offset,0xa5#8)) ++ [(12303,0x5a#8)])
 
@@ -696,7 +701,7 @@ private theorem distinct (wide : Bool) (displacement : BitVec 32) :
     decide
   simpa only [List.nodup_iff_pairwise_ne,List.pairwise_map,beq_eq_false_iff_ne] using keys
 
-private noncomputable def before (wide : Bool) (displacement : BitVec 32) (baseValue value : Word) : State :=
+noncomputable def before (wide : Bool) (displacement : BitVec 32) (baseValue value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -862,7 +867,7 @@ theorem negative_displacement (other : OtherOpcodeHandlers) (vector : VectorOpco
   exact ⟨_,run,byte_readback _ true _ _ _ (by decide) 4 (by decide),
     byte_readback _ true _ _ _ (by decide) 7 (by decide)⟩
 
-private noncomputable def changedWidth : State :=
+noncomputable def changedWidth : State :=
   { before false (16#32) (12288#64) (0x1234567889abcdef#64) with
     mem := (before false (16#32) (12288#64) (0x1234567889abcdef#64)).mem.insert 4096 (0x4c#8) }
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TraceCategory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TraceCategory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
 
 /-! # From free event paths to the existing trace quotient
 
@@ -8,6 +10,8 @@ The trace category receives each admitted event as its singleton run. The
 extension from paths is functorial. An observation of arrows factors through
 the quotient exactly when it respects the actual transport/trace relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

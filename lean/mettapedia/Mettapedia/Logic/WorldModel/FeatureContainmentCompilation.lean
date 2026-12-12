@@ -1,4 +1,6 @@
-import Mettapedia.Logic.WorldModel.FeatureContainmentConstruction
+module
+
+public import Mettapedia.Logic.WorldModel.FeatureContainmentConstruction
 
 /-!
 # Compiling feature-containment wrappers
@@ -13,6 +15,8 @@ reference algorithm, adding precisely the compiler overhead.  It still does
 not turn additive-slack featurehood into strict featurehood.  A separate
 compression-margin premise is both visible and necessary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.FeatureContainmentCompilation
 

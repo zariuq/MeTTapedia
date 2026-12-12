@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PreparedSharedFrontier
+module
+
+public import Mettapedia.Machines.PreparedSharedFrontier
 
 /-!
 # Branching saved callers
@@ -13,6 +15,8 @@ The roots and frame values are an abstract representation of native
 continuations. Source-plan ownership, root validity under C allocation and
 rollback, and native source-fuel correspondence are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

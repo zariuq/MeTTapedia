@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeMatchedTransportDenotation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeMatchedTransportDenotation
+import all Init.Prelude
 
 /-!
 # A total constructor algebra for native wire Data
@@ -18,6 +21,9 @@ observations; it does not infer meanings for other fields of a mixed context.
 Canonical equality is reflected, and Data encodings do not become identity
 proofs. No quotient, full native model, or identity principle is selected.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

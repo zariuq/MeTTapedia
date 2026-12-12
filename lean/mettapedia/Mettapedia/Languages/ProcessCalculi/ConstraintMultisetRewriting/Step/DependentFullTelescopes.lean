@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwap
 
 /-!
 # Telescopes of several helpers: lifts, the block exchange, and the diamond
@@ -29,6 +31,8 @@ the reindexed telescope and carries its data along the lift (`residualHelpers`).
 readings at the common frame `Γ.H₁.H₂⁺` are independent are each admitted after the other, and the
 two composites agree along the exchange.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

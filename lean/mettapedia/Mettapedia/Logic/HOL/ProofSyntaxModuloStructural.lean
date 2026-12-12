@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxModulo
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxModulo
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Structural operations on proofs modulo definitional conversion
@@ -21,6 +23,8 @@ its sequent indices:
 A proof *uses* an assumption when one of its hypothesis rules refers to it
 (`usesHyp`); `usedHyps` lists the used assumptions in order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

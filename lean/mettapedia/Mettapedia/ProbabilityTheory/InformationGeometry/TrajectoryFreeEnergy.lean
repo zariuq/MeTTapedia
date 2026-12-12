@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.PressuredParity
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.EndpointControls
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.PressuredParity
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.EndpointControls
 
 /-!
 # Finite trajectory free energy and higher-order integration

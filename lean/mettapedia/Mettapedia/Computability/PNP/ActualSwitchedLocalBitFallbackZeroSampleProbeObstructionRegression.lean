@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleProbeObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleProbeObstruction
 
 /-!
 # Regression checks for zero-sample bit fallback probe obstructions
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleProb
 These wrappers keep the injective finite-probe lower bounds available as a
 small route-facing interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.BitFallbackZeroSampleProbeObstructionRegression
 

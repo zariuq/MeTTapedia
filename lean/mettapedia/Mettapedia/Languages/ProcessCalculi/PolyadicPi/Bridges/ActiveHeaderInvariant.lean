@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedCommunicationInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedCommunicationInversion
 
 /-!
 # Active communication headers survive every static equation
@@ -11,6 +13,9 @@ extracted actual communication must use headers already available in the
 original equation class; static changes inside guarded continuations cannot
 create a different active arity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

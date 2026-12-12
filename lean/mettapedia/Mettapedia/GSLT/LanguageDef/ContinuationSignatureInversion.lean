@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
-import Mettapedia.GSLT.LanguageDef.TypingInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
 
 /-!
 # Reading a typing in the continuation signature back
@@ -19,6 +21,9 @@ variables of the cut.  This module inverts typings in that signature.
 Together they bound what a wrappable contractum can use: every variable it
 needs at the wrapped sort must be one of two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling
 
 /-!
 # Calls that descend: finite tables from the clauses
@@ -29,6 +31,9 @@ Controls (`Controls`):
   `loop_no_descent`).
 * `x ⇝ y if s(x) ⇝ y`, whose calls grow, admits no descent (`grow_no_descent`): its tables are infinite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

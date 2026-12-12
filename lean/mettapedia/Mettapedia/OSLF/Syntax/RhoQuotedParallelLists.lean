@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotedParallel
+module
+
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotedParallel
 
 /-!
 # Constructed lists of actual quoted parallel decompositions
@@ -9,6 +11,9 @@ finite catalogue. A chosen entry carries its actual quotation equation.
 Repeated equal cuts can occur in the list; their positions are not identified
 with runtime occurrence provenance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

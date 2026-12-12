@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternProbes
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternCallModels
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternProbes
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternCallModels
 
 /-! # A live unknown hides every deeper observation, not just its root
 A proved missing child of a closed constructor differs from an unread
 child of a variable that may become a list. The one-way matcher's
 literal missing-path answer is not valid at this unification boundary. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternProbes
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

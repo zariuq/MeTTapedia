@@ -1,8 +1,10 @@
-import Mettapedia.Machines.VersionedValidation.Clock
-import Mettapedia.Machines.VersionedValidation.Versions
-import Mettapedia.Machines.VersionedValidation.Granularity
-import Mettapedia.Machines.VersionedValidation.PushPull
-import Mettapedia.Machines.VersionedValidation.ConcurrentStamps
+module
+
+public import Mettapedia.Machines.VersionedValidation.Clock
+public import Mettapedia.Machines.VersionedValidation.Versions
+public import Mettapedia.Machines.VersionedValidation.Granularity
+public import Mettapedia.Machines.VersionedValidation.PushPull
+public import Mettapedia.Machines.VersionedValidation.ConcurrentStamps
 
 /-!
 # Version-guarded reuse of retained decisions

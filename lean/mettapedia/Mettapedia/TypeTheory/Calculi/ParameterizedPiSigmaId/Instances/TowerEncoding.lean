@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TermEncoding
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TermEncoding
 
 /-!
 # Encoding the cumulative tower by numbers
@@ -8,6 +10,8 @@ Universe-level expressions and the heads of the cumulative tower are encoded
 injectively by natural numbers, proved without choice. So the tower's heads,
 and its terms, are countably many.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

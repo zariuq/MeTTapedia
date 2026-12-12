@@ -1,0 +1,1 @@
+(prove odd (= (flipN 5 false) true) refl)

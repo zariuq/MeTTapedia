@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfNameIndex
-import Mathlib.Data.Nat.Basic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfNameIndex
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # Ordered first-binding semantics of the declaration-name index
@@ -10,6 +12,8 @@ set. Search agreement requires strictly ordered keys; equal leaf depth alone
 does not justify pruning a subtree. These are auxiliary map laws, not a claim
 that a source program or generated runtime has already been verified.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfNameIndex
 

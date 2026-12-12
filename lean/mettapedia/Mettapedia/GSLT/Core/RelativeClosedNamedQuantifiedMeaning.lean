@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedModels
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedModels
 
 /-!
 # Local named meanings from an arbitrary quantified target
@@ -9,6 +11,9 @@ diagram families. Actual existential and positioned-modal operations supply
 the named meanings. Their local evaluations earn a realized combined model
 and its three predicate readings without requiring a presheaf target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderTheoryPresentations
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderTheoryPresentations
 
 /-!
 # The first-order fragment of MM0 is the class of presentations
@@ -28,6 +30,9 @@ With `Presentation.derivability_iff` this says what MM0 without binders
 checks: derivability modulo definitions in a sorted first-order rule
 presentation, and nothing else.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

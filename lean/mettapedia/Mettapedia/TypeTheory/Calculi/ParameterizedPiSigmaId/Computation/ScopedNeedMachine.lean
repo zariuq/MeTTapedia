@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputation
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputation
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
 
 /-!
 # Scoped suspension code on the owned Need machine
@@ -17,6 +19,9 @@ Primitive calls have an explicit total outcome interface, including stable
 and retryable failures. This is a nonrecursive scoped suspension fragment,
 not yet the full first-class value/computation type grammar of CBPV.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

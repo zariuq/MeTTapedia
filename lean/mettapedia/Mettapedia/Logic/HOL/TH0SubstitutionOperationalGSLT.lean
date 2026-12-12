@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.Logic.HOL.TH0SyntacticUnifierService
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.Logic.HOL.TH0SyntacticUnifierService
 
 /-!
 # TH0 substitution as a proof-relevant operational GSLT
@@ -22,6 +24,9 @@ right terms are both sent by the checked substitution to one common target
 term.  A future beta-eta-aware unifier may reuse this shape after replacing
 literal target equality by a separately justified conversion relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

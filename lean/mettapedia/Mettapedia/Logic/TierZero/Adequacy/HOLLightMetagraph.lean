@@ -1,8 +1,10 @@
-import Mettapedia.Logic.TierZero.MetagraphReplay
-import Mettapedia.Logic.TierZero.ScopedProofSearch
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
-import Mettapedia.Languages.HOLLight.RegisteredReplayModels
+module
+
+public import Mettapedia.Logic.TierZero.MetagraphReplay
+public import Mettapedia.Logic.TierZero.ScopedProofSearch
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
+public import Mettapedia.Languages.HOLLight.RegisteredReplayModels
 
 /-! # HOL proof ports and their interpretation
 
@@ -12,6 +14,9 @@ declaration-use addresses below refer to the preorder of its conclusion.
 Explicit substitutions belong to the inference. The selected HOL rules decide
 the logical step; role annotations must match its actual data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraph
@@ -35,7 +40,7 @@ inductive Mark where
 
 /-- Continuation lists keep annotation production linear in the number of
 syntax nodes visited. The binder stack is restored between application siblings. -/
-private def syntaxPorts (next : Nat) (scope : List Nat) : DBTerm → Nat × (List Mark → List Mark)
+def syntaxPorts (next : Nat) (scope : List Nat) : DBTerm → Nat × (List Mark → List Mark)
   | .const c ty => (next+1, (.declarationUse next (putConst c) (putTy ty) :: ·))
   | .free _ => (next+1, id)
   | .bound i => (next+1, (.occurrence next i scope[i]? :: ·))

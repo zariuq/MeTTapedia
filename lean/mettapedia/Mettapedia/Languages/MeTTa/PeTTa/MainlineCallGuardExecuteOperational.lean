@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteControlProgram
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.IRPass
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteControlProgram
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.IRPass
 
 /-!
 # The completed-call executor as an authored LanguageDef
@@ -29,6 +31,9 @@ whole content: on encoded states the authored language takes exactly the
 executor's step, and through `programGSLT_step_iff_executeGSLT_step` exactly
 the program's step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -760,7 +765,7 @@ def relationEnv : RelationEnv where
 
 /-! ## Authored rules -/
 
-@[reducible] private def typed (entries : List (String × String)) :
+@[reducible] def typed (entries : List (String × String)) :
     List (String × TypeExpr) :=
   entries.map fun entry => (entry.1, .base entry.2)
 
@@ -786,14 +791,14 @@ def fallbackHalted (reason : Pattern) : Pattern :=
   haltedPattern (observationPattern (fallbackPattern reason)
     (eventsSnoc eventsNil (eventFallback reason)))
 
-private def requestContext : List (String × TypeExpr) := typed [
+def requestContext : List (String × TypeExpr) := typed [
   ("owner", "CGOwner"), ("snapshot", "HGSnapshot"),
   ("function", "CGName"), ("sourceArguments", "CGTerms"),
   ("evaluatedArguments", "CGTerms"), ("result", "CGTerm"),
   ("familyOwner", "CGOwner"), ("familyRevision", "CGNat"), ("familyHead", "CGName"),
   ("familyArity", "CGNat"), ("plans", "HGPlans")]
 
-private def plansContext : List (String × TypeExpr) := typed [
+def plansContext : List (String × TypeExpr) := typed [
   ("snapshot", "HGSnapshot"), ("function", "CGName"), ("sourceArguments", "CGTerms"),
   ("evaluatedArguments", "CGTerms"), ("result", "CGTerm"),
   ("occurrence", "CGNat"), ("planModes", "HGModes"), ("resultMode", "CGResultMode"),
@@ -801,7 +806,7 @@ private def plansContext : List (String × TypeExpr) := typed [
   ("inputs", "CGTerms"), ("output", "CGTerm"),
   ("remaining", "HGPlans"), ("accepted", "HGAccepted"), ("events", "HGEvents")]
 
-private def argumentContext : List (String × TypeExpr) := typed [
+def executeArgumentContext : List (String × TypeExpr) := typed [
   ("snapshot", "HGSnapshot"), ("call", "HGCall"),
   ("occurrence", "CGNat"), ("planModes", "HGModes"), ("resultMode", "CGResultMode"),
   ("declarationOccurrence", "CGNat"), ("declarationFunction", "CGName"),
@@ -811,7 +816,7 @@ private def argumentContext : List (String × TypeExpr) := typed [
   ("value", "CGTerm"), ("values", "CGTerms"), ("accepted", "HGAccepted"),
   ("events", "HGEvents")]
 
-private def resultContext : List (String × TypeExpr) := typed [
+def resultContext : List (String × TypeExpr) := typed [
   ("snapshot", "HGSnapshot"), ("function", "CGName"), ("sourceArguments", "CGTerms"),
   ("evaluatedArguments", "CGTerms"), ("result", "CGTerm"),
   ("occurrence", "CGNat"), ("planModes", "HGModes"), ("expected", "CGTerm"),
@@ -907,7 +912,7 @@ def planHeadMatchesRule : RewriteRule := {
 
 def argumentsFinishedRule : RewriteRule := {
   name := "petta-call-guard-hot-arguments-finished"
-  typeContext := argumentContext
+  typeContext := executeArgumentContext
   premises := []
   left := argumentsPattern (v "snapshot") (v "call") planShape (v "remaining") (v "index")
     modesNil termsNil termsNil (v "accepted") (v "events")
@@ -933,7 +938,7 @@ def argumentReject (events : Pattern) : Pattern :=
 
 def rawArgumentAcceptedRule : RewriteRule := {
   name := "petta-call-guard-hot-argument-raw-accepted"
-  typeContext := argumentContext
+  typeContext := executeArgumentContext
   premises := [query rawEqualRelation [v "source", v "value"]]
   left := argumentSource rawArgMode
   right := argumentAdvance (eventsSnoc (v "events") (eventUseRawArgument (v "index")))
@@ -941,7 +946,7 @@ def rawArgumentAcceptedRule : RewriteRule := {
 
 def rawArgumentRejectedRule : RewriteRule := {
   name := "petta-call-guard-hot-argument-raw-rejected"
-  typeContext := argumentContext
+  typeContext := executeArgumentContext
   premises := [query rawDiffersRelation [v "source", v "value"]]
   left := argumentSource rawArgMode
   right := argumentReject (eventsSnoc (v "events") (eventUseRawArgument (v "index")))
@@ -949,7 +954,7 @@ def rawArgumentRejectedRule : RewriteRule := {
 
 def uncheckedArgumentRule : RewriteRule := {
   name := "petta-call-guard-hot-argument-unchecked"
-  typeContext := argumentContext
+  typeContext := executeArgumentContext
   premises := []
   left := argumentSource uncheckedArgMode
   right := argumentAdvance (eventsSnoc (v "events") (eventEvaluateArgument (v "index")))
@@ -957,7 +962,7 @@ def uncheckedArgumentRule : RewriteRule := {
 
 def checkedArgumentExactRule : RewriteRule := {
   name := "petta-call-guard-hot-argument-checked-exact"
-  typeContext := argumentContext
+  typeContext := executeArgumentContext
   premises := [query exactTypeRelation [v "snapshot", v "value", v "expected"]]
   left := argumentSource (checkedArgMode (v "expected"))
   right := argumentAdvance
@@ -967,7 +972,7 @@ def checkedArgumentExactRule : RewriteRule := {
 
 def checkedArgumentMetatypeAcceptedRule : RewriteRule := {
   name := "petta-call-guard-hot-argument-checked-metatype-accepted"
-  typeContext := argumentContext
+  typeContext := executeArgumentContext
   premises := [query metatypeAcceptsRelation [v "snapshot", v "value", v "expected"]]
   left := argumentSource (checkedArgMode (v "expected"))
   right := argumentAdvance
@@ -978,7 +983,7 @@ def checkedArgumentMetatypeAcceptedRule : RewriteRule := {
 
 def checkedArgumentMetatypeRejectedRule : RewriteRule := {
   name := "petta-call-guard-hot-argument-checked-metatype-rejected"
-  typeContext := argumentContext
+  typeContext := executeArgumentContext
   premises := [query metatypeRejectsRelation [v "snapshot", v "value", v "expected"]]
   left := argumentSource (checkedArgMode (v "expected"))
   right := argumentReject
@@ -989,7 +994,7 @@ def checkedArgumentMetatypeRejectedRule : RewriteRule := {
 
 def argumentShapeMismatchRule : RewriteRule := {
   name := "petta-call-guard-hot-argument-shape-mismatch"
-  typeContext := argumentContext
+  typeContext := executeArgumentContext
   premises := [query argumentShapeMismatchRelation [v "modes", v "sources", v "values"]]
   left := argumentsPattern (v "snapshot") (v "call") planShape (v "remaining") (v "index")
     (v "modes") (v "sources") (v "values") (v "accepted") (v "events")
@@ -1116,7 +1121,7 @@ theorem program_eq_halted_cons_instructions :
 
 /-! ## The language -/
 
-@[reducible] private def ctor (label category : String)
+@[reducible] protected def ctor (label category : String)
     (parameters : List (String × String))
     (policy : Option TermEvalPolicy := none) : GrammarRule := {
   label := label
@@ -1128,108 +1133,108 @@ theorem program_eq_halted_cons_instructions :
 }
 
 def terms : List GrammarRule := [
-  ctor "petta-call-guard:nat-zero" "CGNat" [],
-  ctor "petta-call-guard:nat-bit-zero" "CGNat" [("value", "CGNat")],
-  ctor "petta-call-guard:nat-bit-one" "CGNat" [("value", "CGNat")],
-  ctor "petta-call-guard:char" "CGChar" [("value", "CGNat")],
-  ctor "petta-call-guard:chars-nil" "CGChars" [],
-  ctor "petta-call-guard:chars-cons" "CGChars" [("head", "CGChar"), ("tail", "CGChars")],
-  ctor "petta-call-guard:name" "CGName" [("characters", "CGChars")],
-  ctor "petta-call-guard:term-variable" "CGTerm" [("name", "CGName")],
-  ctor "petta-call-guard:term-number" "CGTerm" [("lexeme", "CGName")],
-  ctor "petta-call-guard:term-string" "CGTerm" [("value", "CGName")],
-  ctor "petta-call-guard:term-atom" "CGTerm" [("name", "CGName")],
-  ctor "petta-call-guard:term-list" "CGTerm" [("elements", "CGTerms")],
-  ctor "petta-call-guard:terms-nil" "CGTerms" [],
-  ctor "petta-call-guard:terms-cons" "CGTerms" [("head", "CGTerm"), ("tail", "CGTerms")],
-  ctor "petta-call-guard:declaration" "CGDeclaration"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:nat-zero" "CGNat" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:nat-bit-zero" "CGNat" [("value", "CGNat")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:nat-bit-one" "CGNat" [("value", "CGNat")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:char" "CGChar" [("value", "CGNat")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:chars-nil" "CGChars" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:chars-cons" "CGChars" [("head", "CGChar"), ("tail", "CGChars")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:name" "CGName" [("characters", "CGChars")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:term-variable" "CGTerm" [("name", "CGName")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:term-number" "CGTerm" [("lexeme", "CGName")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:term-string" "CGTerm" [("value", "CGName")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:term-atom" "CGTerm" [("name", "CGName")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:term-list" "CGTerm" [("elements", "CGTerms")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:terms-nil" "CGTerms" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:terms-cons" "CGTerms" [("head", "CGTerm"), ("tail", "CGTerms")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:declaration" "CGDeclaration"
     [("occurrence", "CGNat"), ("function", "CGName"), ("inputs", "CGTerms"),
       ("output", "CGTerm")],
-  ctor "petta-call-guard:declarations-nil" "CGDeclarations" [],
-  ctor "petta-call-guard:declarations-cons" "CGDeclarations"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:declarations-nil" "CGDeclarations" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:declarations-cons" "CGDeclarations"
     [("head", "CGDeclaration"), ("tail", "CGDeclarations")],
-  ctor "petta-call-guard:owner" "CGOwner" [("token", "CGNat")],
-  ctor "petta-call-guard:arg-raw" "CGArgMode" [],
-  ctor "petta-call-guard:arg-unchecked" "CGArgMode" [],
-  ctor "petta-call-guard:arg-checked" "CGArgMode" [("expected", "CGTerm")],
-  ctor "petta-call-guard:result-unchecked" "CGResultMode" [],
-  ctor "petta-call-guard:result-checked" "CGResultMode" [("expected", "CGTerm")],
-  ctor "petta-call-guard-hot:index-zero" "HGIndex" [],
-  ctor "petta-call-guard-hot:index-succ" "HGIndex" [("index", "HGIndex")],
-  ctor "petta-call-guard-hot:true" "HGBool" [],
-  ctor "petta-call-guard-hot:false" "HGBool" [],
-  ctor "petta-call-guard-hot:names-nil" "HGNames" [],
-  ctor "petta-call-guard-hot:names-cons" "HGNames" [("head", "CGName"), ("tail", "HGNames")],
-  ctor "petta-call-guard-hot:annotation" "HGAnnotation"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:owner" "CGOwner" [("token", "CGNat")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:arg-raw" "CGArgMode" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:arg-unchecked" "CGArgMode" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:arg-checked" "CGArgMode" [("expected", "CGTerm")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:result-unchecked" "CGResultMode" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard:result-checked" "CGResultMode" [("expected", "CGTerm")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:index-zero" "HGIndex" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:index-succ" "HGIndex" [("index", "HGIndex")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:true" "HGBool" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:false" "HGBool" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:names-nil" "HGNames" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:names-cons" "HGNames" [("head", "CGName"), ("tail", "HGNames")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:annotation" "HGAnnotation"
     [("occurrence", "CGNat"), ("subject", "CGTerm"), ("type", "CGTerm")],
-  ctor "petta-call-guard-hot:annotations-nil" "HGAnnotations" [],
-  ctor "petta-call-guard-hot:annotations-cons" "HGAnnotations"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:annotations-nil" "HGAnnotations" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:annotations-cons" "HGAnnotations"
     [("head", "HGAnnotation"), ("tail", "HGAnnotations")],
-  ctor "petta-call-guard-hot:snapshot" "HGSnapshot"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:snapshot" "HGSnapshot"
     [("revision", "CGNat"), ("declarations", "CGDeclarations"),
       ("annotations", "HGAnnotations"), ("registered", "HGNames")],
-  ctor "petta-call-guard-hot:owned" "HGOwned" [("owner", "CGOwner"), ("snapshot", "HGSnapshot")],
-  ctor "petta-call-guard-hot:call" "HGCall"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:owned" "HGOwned" [("owner", "CGOwner"), ("snapshot", "HGSnapshot")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:call" "HGCall"
     [("function", "CGName"), ("sources", "CGTerms"), ("values", "CGTerms"),
       ("result", "CGTerm")],
-  ctor "petta-call-guard-hot:modes-nil" "HGModes" [],
-  ctor "petta-call-guard-hot:modes-cons" "HGModes" [("mode", "CGArgMode"), ("modes", "HGModes")],
-  ctor "petta-call-guard-hot:plan" "HGPlan"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:modes-nil" "HGModes" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:modes-cons" "HGModes" [("mode", "CGArgMode"), ("modes", "HGModes")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:plan" "HGPlan"
     [("occurrence", "CGNat"), ("modes", "HGModes"), ("result", "CGResultMode"),
       ("declaration", "CGDeclaration")],
-  ctor "petta-call-guard-hot:plans-nil" "HGPlans" [],
-  ctor "petta-call-guard-hot:plans-cons" "HGPlans" [("plan", "HGPlan"), ("plans", "HGPlans")],
-  ctor "petta-call-guard-hot:family" "HGFamily"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:plans-nil" "HGPlans" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:plans-cons" "HGPlans" [("plan", "HGPlan"), ("plans", "HGPlans")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:family" "HGFamily"
     [("owner", "CGOwner"), ("revision", "CGNat"), ("head", "CGName"), ("arity", "CGNat"),
       ("plans", "HGPlans")],
-  ctor "petta-call-guard-hot:compiled" "HGCompilation" [("family", "HGFamily")],
-  ctor "petta-call-guard-hot:outside-fragment" "HGCompilation" [],
-  ctor "petta-call-guard-hot:accepted-nil" "HGAccepted" [],
-  ctor "petta-call-guard-hot:accepted-snoc" "HGAccepted"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:compiled" "HGCompilation" [("family", "HGFamily")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:outside-fragment" "HGCompilation" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:accepted-nil" "HGAccepted" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:accepted-snoc" "HGAccepted"
     [("accepted", "HGAccepted"), ("declaration", "CGDeclaration")],
-  ctor "petta-call-guard-hot:reason-outside-fragment" "HGReason" [],
-  ctor "petta-call-guard-hot:reason-foreign-owner" "HGReason" [],
-  ctor "petta-call-guard-hot:reason-stale-revision" "HGReason" [],
-  ctor "petta-call-guard-hot:reason-wrong-head" "HGReason" [],
-  ctor "petta-call-guard-hot:reason-wrong-arity" "HGReason" [],
-  ctor "petta-call-guard-hot:event-begin-plan" "HGEvent" [("occurrence", "CGNat")],
-  ctor "petta-call-guard-hot:event-use-raw-argument" "HGEvent" [("index", "HGIndex")],
-  ctor "petta-call-guard-hot:event-evaluate-argument" "HGEvent" [("index", "HGIndex")],
-  ctor "petta-call-guard-hot:event-query-exact-type" "HGEvent"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:reason-outside-fragment" "HGReason" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:reason-foreign-owner" "HGReason" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:reason-stale-revision" "HGReason" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:reason-wrong-head" "HGReason" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:reason-wrong-arity" "HGReason" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-begin-plan" "HGEvent" [("occurrence", "CGNat")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-use-raw-argument" "HGEvent" [("index", "HGIndex")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-evaluate-argument" "HGEvent" [("index", "HGIndex")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-query-exact-type" "HGEvent"
     [("index", "HGIndex"), ("expected", "CGTerm"), ("succeeded", "HGBool")],
-  ctor "petta-call-guard-hot:event-query-metatype" "HGEvent"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-query-metatype" "HGEvent"
     [("index", "HGIndex"), ("expected", "CGTerm"), ("succeeded", "HGBool")],
-  ctor "petta-call-guard-hot:event-argument-shape-mismatch" "HGEvent" [("index", "HGIndex")],
-  ctor "petta-call-guard-hot:event-evaluate-call" "HGEvent" [("occurrence", "CGNat")],
-  ctor "petta-call-guard-hot:event-query-result-type" "HGEvent"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-argument-shape-mismatch" "HGEvent" [("index", "HGIndex")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-evaluate-call" "HGEvent" [("occurrence", "CGNat")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-query-result-type" "HGEvent"
     [("expected", "CGTerm"), ("succeeded", "HGBool")],
-  ctor "petta-call-guard-hot:event-query-result-metatype" "HGEvent"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-query-result-metatype" "HGEvent"
     [("expected", "CGTerm"), ("succeeded", "HGBool")],
-  ctor "petta-call-guard-hot:event-install-occurrence" "HGEvent" [("occurrence", "CGNat")],
-  ctor "petta-call-guard-hot:event-reject-occurrence" "HGEvent" [("occurrence", "CGNat")],
-  ctor "petta-call-guard-hot:event-fallback" "HGEvent" [("reason", "HGReason")],
-  ctor "petta-call-guard-hot:events-nil" "HGEvents" [],
-  ctor "petta-call-guard-hot:events-snoc" "HGEvents"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-install-occurrence" "HGEvent" [("occurrence", "CGNat")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-reject-occurrence" "HGEvent" [("occurrence", "CGNat")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:event-fallback" "HGEvent" [("reason", "HGReason")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:events-nil" "HGEvents" [],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:events-snoc" "HGEvents"
     [("events", "HGEvents"), ("event", "HGEvent")],
-  ctor "petta-call-guard-hot:executed" "HGOutcome" [("accepted", "HGAccepted")],
-  ctor "petta-call-guard-hot:fallback" "HGOutcome" [("reason", "HGReason")],
-  ctor "petta-call-guard-hot:observation" "HGObservation"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:executed" "HGOutcome" [("accepted", "HGAccepted")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:fallback" "HGOutcome" [("reason", "HGReason")],
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:observation" "HGObservation"
     [("outcome", "HGOutcome"), ("events", "HGEvents")],
-  ctor "petta-call-guard-hot:request" "HGExecuteControl"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:request" "HGExecuteControl"
     [("owned", "HGOwned"), ("call", "HGCall"), ("compilation", "HGCompilation")] (some .rewrite),
-  ctor "petta-call-guard-hot:plans" "HGExecuteControl"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:plans" "HGExecuteControl"
     [("snapshot", "HGSnapshot"), ("call", "HGCall"), ("remaining", "HGPlans"),
       ("accepted", "HGAccepted"), ("events", "HGEvents")] (some .rewrite),
-  ctor "petta-call-guard-hot:arguments" "HGExecuteControl"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:arguments" "HGExecuteControl"
     [("snapshot", "HGSnapshot"), ("call", "HGCall"), ("plan", "HGPlan"),
       ("remaining", "HGPlans"), ("index", "HGIndex"), ("modes", "HGModes"),
       ("sources", "CGTerms"), ("values", "CGTerms"), ("accepted", "HGAccepted"),
       ("events", "HGEvents")] (some .rewrite),
-  ctor "petta-call-guard-hot:result" "HGExecuteControl"
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:result" "HGExecuteControl"
     [("snapshot", "HGSnapshot"), ("call", "HGCall"), ("plan", "HGPlan"),
       ("remaining", "HGPlans"), ("accepted", "HGAccepted"), ("events", "HGEvents")]
     (some .rewrite),
-  ctor "petta-call-guard-hot:halted" "HGExecuteControl" [("observation", "HGObservation")]
+  MainlineCallGuardExecuteOperational.ctor "petta-call-guard-hot:halted" "HGExecuteControl" [("observation", "HGObservation")]
 ]
 
 /-- The completed-call executor as an ordinary source presentation. -/

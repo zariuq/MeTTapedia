@@ -1,4 +1,7 @@
-import Mettapedia.Languages.Lean.CodeEquations.Erased
+module
+
+public import Mettapedia.Languages.Lean.CodeEquations.Erased
+public meta import Mettapedia.Languages.Lean.CodeEquations.Erased
 
 /-!
 # Lean values in the erased spelling
@@ -8,6 +11,9 @@ numbers, Booleans as `true`/`false`, constructors by their encoded names over
 their fields. Lean's own evaluation of `PeTTaValue.render t` is the reference
 a code-equation run is compared with.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.CodeEquations
 

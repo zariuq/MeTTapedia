@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationEntry
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationEntry
 
 /-!
 # Transporting HE's ordered frontier evidence
@@ -9,6 +11,9 @@ alignment keeps occurrences individually, including equal copies;
 insertions and removals must have an independent no-match proof. The
 alignment changes ordinals without redoing matching or freshening.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -283,10 +288,10 @@ section Examples
 
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.FrontierControls (context work complete)
 
-private def note : Atom := .symbol "note"
-private def newSnapshot : Space := Space.ofList (note :: context.atoms)
+def note : Atom := .symbol "note"
+def newSnapshot : Space := Space.ofList (note :: context.atoms)
 
-private def inserted : Alignment [] (.symbol "a") Bindings.empty context.atoms newSnapshot.atoms :=
+def inserted : Alignment [] (.symbol "a") Bindings.empty context.atoms newSnapshot.atoms :=
   .insert (fun n => .irrelevant n note (by intro a b impossible; cases impossible)) (.stay context.atoms)
 
 theorem prepended_relabels_two_distinct_duplicates :

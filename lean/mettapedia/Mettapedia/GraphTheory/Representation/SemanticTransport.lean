@@ -1,8 +1,10 @@
-import Mettapedia.GraphTheory.Representation.RepresentationGSLT
-import Mettapedia.GraphTheory.HamiltonianDegree
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+module
+
+public import Mettapedia.GraphTheory.Representation.RepresentationGSLT
+public import Mettapedia.GraphTheory.HamiltonianDegree
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 
 /-!
 # Transporting graph theorems across representation GSLT paths
@@ -13,6 +15,8 @@ conversion path.  Operational cost is deliberately excluded: changing the
 layout is useful precisely because it may change the work needed by an
 observer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.SemanticTransport
 

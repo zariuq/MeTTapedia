@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.BorrowedProofCursor
-import Mettapedia.Languages.Megalodon.FuelledConversionProfile
+module
+
+public import Mettapedia.Languages.Megalodon.BorrowedProofCursor
+public import Mettapedia.Languages.Megalodon.FuelledConversionProfile
+
+@[expose] public section
 
 /-!
 # Proof validity independent of the checking budget
@@ -113,3 +117,5 @@ theorem no_forgery_from_changing_bounds {environment : Environment} {conclusion 
   exact impossible fuel proof accepted
 
 end Mettapedia.Languages.Megalodon.BudgetIndependent
+
+end

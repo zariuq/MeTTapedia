@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceProofDAGCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceProofDAGCompilation
 
 /-!
 # Shared pattern transport for inference proof DAGs
@@ -11,6 +13,9 @@ sees a rule instance.  Sharing is therefore an untrusted transport
 optimization: acceptance still depends on the existing source-indexed
 checker, not on this compiler.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferencePatternSharing
 
@@ -129,7 +134,7 @@ structure SharedProofDAGPair where
   right : ReferencedProofDAG
 deriving DecidableEq, Repr
 
-private def referenceDAGNode (node : DAGNode) :
+def referenceDAGNode (node : DAGNode) :
     StateM PatternSharingState ReferencedDAGNode := do
   let argumentIds ← internPatterns node.ruleInstance.arguments
   pure
@@ -138,7 +143,7 @@ private def referenceDAGNode (node : DAGNode) :
       argumentIds
       children := node.children }
 
-private def referenceDAGNodes :
+def referenceDAGNodes :
     List DAGNode → StateM PatternSharingState (List ReferencedDAGNode)
   | [] => pure []
   | node :: nodes => do
@@ -146,7 +151,7 @@ private def referenceDAGNodes :
       let rest ← referenceDAGNodes nodes
       pure (referenced :: rest)
 
-private def referenceProofDAG (proof : CompiledProofDAG) :
+def referenceProofDAG (proof : CompiledProofDAG) :
     StateM PatternSharingState ReferencedProofDAG := do
   let nodes ← referenceDAGNodes proof.nodes
   pure { rootId := proof.rootId, nodes }
@@ -164,7 +169,7 @@ def shareProofDAGPair
     right := rightReferenced }
 
 /-- Count every remaining chronological child use. -/
-private def childUseCounts
+def childUseCounts
     (nodes : List ReferencedDAGNode) : Std.HashMap Nat Nat :=
   nodes.foldl
     (fun counts node =>
@@ -177,7 +182,7 @@ private def childUseCounts
 
 /-- Consume one child occurrence and emit its identifier exactly when that
 occurrence is its final use. -/
-private def consumeChildUse
+def consumeChildUse
     (state : Std.HashMap Nat Nat × List Nat) (child : Nat) :
     Std.HashMap Nat Nat × List Nat :=
   let (counts, releasesRev) := state
@@ -186,7 +191,7 @@ private def consumeChildUse
   | some count => (counts.insert child (count - 1), releasesRev)
   | none => (counts, releasesRev)
 
-private def annotateStreamingNodesLoop :
+def annotateStreamingNodesLoop :
     List ReferencedDAGNode → Std.HashMap Nat Nat →
       List ReferencedStreamingDAGNode →
       List ReferencedStreamingDAGNode
@@ -206,27 +211,27 @@ def annotateStreamingProofDAG
     nodes :=
       annotateStreamingNodesLoop proof.nodes (childUseCounts proof.nodes) [] }
 
-private def patternReference (stem : String) (id : Nat) : String :=
+def patternReference (stem : String) (id : Nat) : String :=
   s!"({stem}-{id})"
 
-private def renderResolvedReferenceList
+def renderResolvedReferenceList
     (resolve : Nat → String) : List Nat → String
   | [] => "LNil"
   | id :: ids =>
       s!"(LCons {resolve id} {renderResolvedReferenceList resolve ids})"
 
-private def renderReferenceList (stem : String) : List Nat → String :=
+def renderReferenceList (stem : String) : List Nat → String :=
   renderResolvedReferenceList (patternReference stem)
 
-private def renderOptionalBinder : Option String → String
+def renderOptionalBinder : Option String → String
   | none => "BNone"
   | some name => s!"(BSome {quote name})"
 
-private def renderOptionalRest : Option String → String
+def renderOptionalRest : Option String → String
   | none => "RNone"
   | some name => s!"(RSome {quote name})"
 
-private def renderPatternNodeValueWith
+def renderPatternNodeValueWith
     (resolve : Nat → String) : PatternNodeKey → String
   | .bvar index => s!"(Var {index})"
   | .fvar name => s!"(FVar {quote name})"
@@ -244,13 +249,13 @@ private def renderPatternNodeValueWith
         s!"{renderResolvedReferenceList resolve elements} " ++
         s!"{renderOptionalRest rest})"
 
-private def renderPatternNodeValue
+def renderPatternNodeValue
     (stem : String) (key : PatternNodeKey) : String :=
   renderPatternNodeValueWith (patternReference stem) key
 
 /-- Expand a bounded number of pattern-DAG levels.  A missing identifier
 renders an inert constructor that the ordinary inference checker rejects. -/
-private def renderPatternAtDepth
+def renderPatternAtDepth
     (table : Array SharedPatternNode) (stem : String) :
     Nat → Nat → String
   | 0, id => patternReference stem id
@@ -285,7 +290,7 @@ def renderPatternDefinitionsExpanded
       s!"(= ({stem}-{node.id}) " ++
         s!"{renderPatternAtDepth table stem depth node.id})"
 
-private def renderReferencedRuleInstance
+def renderReferencedRuleInstance
     (stem : String) (node : ReferencedDAGNode) : String :=
   s!"(GRuleInst {quote node.ruleId.value} " ++
     s!"{renderReferenceList stem node.argumentIds})"
@@ -324,7 +329,7 @@ def renderReferencedStreamingDAGNodes
       s!"(DsnCons {renderReferencedStreamingDAGNode stem action} " ++
         s!"{renderReferencedStreamingDAGNodes stem actions})"
 
-private def chunkReference (stem : String) (index : Nat) : String :=
+def chunkReference (stem : String) (index : Nat) : String :=
   s!"({stem}-chunk-{index})"
 
 /-- Render each bounded proof block as its own MeTTa definition.  This keeps
@@ -338,7 +343,7 @@ def renderReferencedDAGChunkDefinitions
       s!"(= ({chunkStem}-chunk-{indexed.2}) " ++
         s!"{renderReferencedDAGNodes patternStem indexed.1})"
 
-private def renderChunkReferences
+def renderChunkReferences
     (stem : String) : List (List ReferencedDAGNode × Nat) → String
   | [] => "DcNil"
   | indexed :: rest =>
@@ -359,7 +364,7 @@ def renderReferencedStreamingDAGChunkDefinitions
       s!"(= ({chunkStem}-chunk-{indexed.2}) " ++
         s!"{renderReferencedStreamingDAGNodes patternStem indexed.1})"
 
-private def renderStreamingChunkReferences
+def renderStreamingChunkReferences
     (stem : String) :
     List (List ReferencedStreamingDAGNode × Nat) → String
   | [] => "DscNil"
@@ -375,10 +380,10 @@ def renderReferencedStreamingDAGChunkReferences
 
 /-! ## Executable sharing boundaries -/
 
-private def sharedLeaf : Pattern := .apply "Leaf" []
-private def sharedPair : Pattern := .apply "Pair" [sharedLeaf, sharedLeaf]
+def sharedLeaf : Pattern := .apply "Leaf" []
+def sharedPair : Pattern := .apply "Pair" [sharedLeaf, sharedLeaf]
 
-private def sharedFixtureProof : RawProof :=
+def sharedFixtureProof : RawProof :=
   .node
     { ruleId := ⟨"fixture"⟩
       arguments := [sharedPair, sharedPair] }
@@ -394,7 +399,7 @@ def repeatedPatternSharingFixture : Bool :=
     shared.right.nodes.head?.map (fun node => node.argumentIds) ==
       some [1, 1]
 
-private def orderedFixtureProof : RawProof :=
+def orderedFixtureProof : RawProof :=
   .node
     { ruleId := ⟨"fixture"⟩
       arguments :=

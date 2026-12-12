@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryInterpretation
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherenceControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryInterpretation
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherenceControls
 
 /-!
 # Generated tuples under a nonconstant theory change
@@ -9,6 +11,9 @@ Exchanging those arrows changes every supplied tuple component while
 the canonical generated-context square retains binding positions.
 A substitution duplicating one variable changes the authored variable's result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

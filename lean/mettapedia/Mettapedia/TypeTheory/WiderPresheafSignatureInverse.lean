@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.WiderPresheafSignatureEquivalence
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
+module
+
+public import Mettapedia.TypeTheory.WiderPresheafSignatureEquivalence
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
 
 /-!
 # Constructed inverse dependent signatures
@@ -9,6 +11,9 @@ signature and its actual shape inverse. Endpoint casts and restriction
 coherence are proved explicitly. No reverse signature, operation law or
 tree inverse is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

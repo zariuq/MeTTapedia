@@ -1,7 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.HE.SmallStepMaster
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.SmallStepMaster
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
 
 /-!
 # Historical control-shell mathematics over the ground matcher
@@ -14,14 +15,12 @@ and retained-worker results live in `RecursiveSemanticSoundness` and
 `FirstSuccessSourceExecution`.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
-open private mergeGround? GroundBindingsCanon matchAtoms_ground_canon
-  mergeGround_lookup_spec lookup_ground hasAssignedVar_false_of_ground
-  simpleMatch_ground_matchAtoms_nil_nonexpr mergeGroundAssignments?
-  mergeGroundAssignments_equalities
-  from Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE (mergeGround? GroundBindingsCanon matchAtoms_ground_canon mergeGround_lookup_spec lookup_ground hasAssignedVar_false_of_ground simpleMatch_ground_matchAtoms_nil_nonexpr mergeGroundAssignments? mergeGroundAssignments_equalities)
 
 private def collectVarsListAux (es : List Atom) (fuel : Nat) : List String :=
   match es with
@@ -326,26 +325,31 @@ theorem minimalStep_absorbs_switch_internal_head_no_match_ground
 
 
 /-- The verbatim upstream function type annotation for `unify`. -/
-private def unifyFunctionType : Atom :=
+protected def unifyFunctionType : Atom :=
   .expression [.symbol "->", Atom.atomType, Atom.atomType,
     Atom.atomType, Atom.atomType, Atom.undefinedType]
+open Mettapedia.Languages.MeTTa.HE (unifyFunctionType)
 
 /-- Source-syntax `unify` atom in the upstream stdlib shape. -/
-private def unifyExpr (target pattern thenBranch elseBranch : Atom) : Atom :=
+protected def unifyExpr (target pattern thenBranch elseBranch : Atom) : Atom :=
   .expression [.symbol "unify", target, pattern, thenBranch, elseBranch]
+open Mettapedia.Languages.MeTTa.HE (unifyExpr)
 
 /-- The verbatim upstream function type annotation for `let`. -/
-private def letFunctionType : Atom :=
+protected def letFunctionType : Atom :=
   .expression [.symbol "->", Atom.atomType, Atom.undefinedType,
     Atom.atomType, Atom.undefinedType]
+open Mettapedia.Languages.MeTTa.HE (letFunctionType)
 
 /-- Source-syntax `let` atom in the upstream stdlib shape. -/
-private def letExpr (pt value body : Atom) : Atom :=
+protected def letExpr (pt value body : Atom) : Atom :=
   .expression [.symbol "let", pt, value, body]
+open Mettapedia.Languages.MeTTa.HE (letExpr)
 
 /-- The verbatim upstream rhs for `let`: a `unify` over the evaluated value. -/
-private def letUnifyRhs (pt value body : Atom) : Atom :=
+protected def letUnifyRhs (pt value body : Atom) : Atom :=
   .expression [.symbol "unify", value, pt, body, Atom.empty]
+open Mettapedia.Languages.MeTTa.HE (letUnifyRhs)
 
 /-- If the space presents `let` with exactly its stdlib function type, then
 the official type-cast path evaluates the head symbol to itself at that type.
@@ -2109,17 +2113,20 @@ the function/equation plumbing ad hoc. -/
 
 /-- The shared stdlib function type for `switch-minimal` and
 `switch-internal`. -/
-private def switchBinaryFunctionType : Atom :=
+protected def switchBinaryFunctionType : Atom :=
   .expression [.symbol "->", Atom.atomType, Atom.expressionType, Atom.atomType]
+open Mettapedia.Languages.MeTTa.HE (switchBinaryFunctionType)
 
 /-- Source-syntax `switch-minimal` atom in the upstream stdlib shape. -/
-private def switchMinimalExpr (scrut : Atom) (branches : List Atom) : Atom :=
+protected def switchMinimalExpr (scrut : Atom) (branches : List Atom) : Atom :=
   .expression [.symbol "switch-minimal", scrut, .expression branches]
+open Mettapedia.Languages.MeTTa.HE (switchMinimalExpr)
 
 /-- Source-syntax `switch-internal` atom in the upstream stdlib shape. -/
-private def switchInternalExpr (scrut headBranch : Atom) (tail : List Atom) : Atom :=
+protected def switchInternalExpr (scrut headBranch : Atom) (tail : List Atom) : Atom :=
   .expression [.symbol "switch-internal", scrut,
     .expression [headBranch, .expression tail]]
+open Mettapedia.Languages.MeTTa.HE (switchInternalExpr)
 
 /-- The recursive else-branch used by the upstream `switch-internal` helper. -/
 private def switchInternalElseChain (scrut : Atom) (tail : List Atom) : Atom :=
@@ -2590,17 +2597,20 @@ theorem evalAtom_absorbs_switchInternal_return_shell
 
 namespace SwitchReturnControls
 
-private def call : Atom := switchInternalExpr (.symbol "subject") (.symbol "branch") []
+protected def call : Atom := switchInternalExpr (.symbol "subject") (.symbol "branch") []
+open Mettapedia.Languages.MeTTa.HE.SwitchReturnControls (call)
 
-private def source (body : Atom) : Space := Space.ofList
+protected def source (body : Atom) : Space := Space.ofList
   [.expression [.symbol ":", .symbol "switch-internal", switchBinaryFunctionType],
    .expression [.symbol "=", call, body]]
+open Mettapedia.Languages.MeTTa.HE.SwitchReturnControls (source)
 
-private def errorBody : Atom := .expression [.symbol "Error", .symbol "detail"]
+protected def errorBody : Atom := .expression [.symbol "Error", .symbol "detail"]
+open Mettapedia.Languages.MeTTa.HE.SwitchReturnControls (errorBody)
 
 /-- The same real typed/equational shell handles data, protocol and stopped
 replies. The source is a closed equation, so its query bindings are empty. -/
-private theorem observed (body : Atom)
+protected theorem observed (body : Atom)
     (chosen : body = Atom.notReducible ∨ body = .symbol "value" ∨
       body = Atom.empty ∨ body = errorBody) :
     EvalAtom (source body) GroundedDispatch.none call Atom.undefinedType Bindings.empty
@@ -2618,24 +2628,24 @@ private theorem observed (body : Atom)
 /-- A protocol equation reply restores the invocation even with Atom demand. -/
 example : EvalAtom (source Atom.notReducible) GroundedDispatch.none call
     Atom.undefinedType Bindings.empty (call, Bindings.empty) := by
-  simpa using observed Atom.notReducible (Or.inl rfl)
+  simpa using SwitchReturnControls.observed Atom.notReducible (Or.inl rfl)
 
 /-- An ordinary equation reply is held at the Atom demand. -/
 example : EvalAtom (source (.symbol "value")) GroundedDispatch.none call
     Atom.undefinedType Bindings.empty (.symbol "value", Bindings.empty) := by
-  simpa [Atom.notReducible] using observed (.symbol "value") (Or.inr (Or.inl rfl))
+  simpa [Atom.notReducible] using SwitchReturnControls.observed (.symbol "value") (Or.inr (Or.inl rfl))
 
 /-- Empty remains a stopped reply, not a request to restore the call. -/
 example : EvalAtom (source Atom.empty) GroundedDispatch.none call
     Atom.undefinedType Bindings.empty (Atom.empty, Bindings.empty) := by
   simpa [Atom.empty, Atom.notReducible] using
-    observed Atom.empty (Or.inr (Or.inr (Or.inl rfl)))
+    SwitchReturnControls.observed Atom.empty (Or.inr (Or.inr (Or.inl rfl)))
 
 /-- Error retains its complete diagnostic atom through the same shell. -/
 example : EvalAtom (source errorBody) GroundedDispatch.none call
     Atom.undefinedType Bindings.empty (errorBody, Bindings.empty) := by
   simpa [errorBody, Atom.notReducible] using
-    observed errorBody (Or.inr (Or.inr (Or.inr rfl)))
+    SwitchReturnControls.observed errorBody (Or.inr (Or.inr (Or.inr rfl)))
 
 end SwitchReturnControls
 
@@ -2643,14 +2653,17 @@ end SwitchReturnControls
 
 namespace HistoricalUnifyReadoutControls
 
-private def aliasSeed : Bindings := Bindings.empty.addEquality "left" "right"
-private def pending : Atom := .expression [.symbol "pair", .var "right", .var "right"]
-private def observed : Atom := .expression [.symbol "pair", .var "left", .var "left"]
+protected def aliasSeed : Bindings := Bindings.empty.addEquality "left" "right"
+open Mettapedia.Languages.MeTTa.HE.HistoricalUnifyReadoutControls (aliasSeed)
+protected def pending : Atom := .expression [.symbol "pair", .var "right", .var "right"]
+open Mettapedia.Languages.MeTTa.HE.HistoricalUnifyReadoutControls (pending)
+protected def observed : Atom := .expression [.symbol "pair", .var "left", .var "left"]
+open Mettapedia.Languages.MeTTa.HE.HistoricalUnifyReadoutControls (observed)
 
 /-- A ground success retains the alias frame and reads both pending uses through it. -/
 theorem success_keeps_alias_correlation :
     unifySuccessResults (.symbol "a") (.symbol "a") pending aliasSeed 4 =
-      [(observed, aliasSeed)] := by decide
+      [(HistoricalUnifyReadoutControls.observed, aliasSeed)] := by decide
 
 /-- Assignment-only substitution cannot supply this equality-bearing result. -/
 theorem assignment_only_result_refused :

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OCaml.CompiledDispatch
-import Mettapedia.Languages.OCaml.InstructionEquality
+module
+
+public import Mettapedia.Languages.OCaml.CompiledDispatch
+public import Mettapedia.Languages.OCaml.InstructionEquality
 
 /-!
 # Read-qualified reuse of prepared instruction handlers
@@ -14,6 +16,8 @@ Programs here are immutable snapshots. A native concurrent caller must make
 validation and use one stable read or provide the corresponding rely proof.
 The check is structural, not asserted constant time or replaced by a hash.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

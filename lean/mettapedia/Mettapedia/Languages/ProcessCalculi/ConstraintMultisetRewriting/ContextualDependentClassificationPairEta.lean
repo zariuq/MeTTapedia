@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeads
 
 /-!
 # A pair against a neutral term: η for Σ, by a certified re-expression
@@ -19,6 +21,9 @@ terms is kept by every substitution, and keeps its normal weight, since equal ju
 The **pairs round** is the heads round, and when that round is stuck, the heads round again on the
 prepared store whose pair-against-neutral equations are expanded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

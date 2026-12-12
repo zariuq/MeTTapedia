@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Logic.TaskRelativeMemory
-import Mettapedia.Logic.EvidenceStateInsufficiency
-import Mettapedia.PLN.WorldModel.EvidenceContracts
-import Mettapedia.PLN.Evidence.CountRegimes
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Logic.TaskRelativeMemory
+public import Mettapedia.Logic.EvidenceStateInsufficiency
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
+public import Mettapedia.PLN.Evidence.CountRegimes
+public import Mathlib.Tactic
 
 /-!
 # Minimal memory for two evidence-revision contracts
@@ -17,6 +19,9 @@ finite ledger, although its current aggregate counts can coincide with those
 of another ledger. These contracts have different observations and updates;
 count minimality does not authorize forgetting provenance under replay.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -238,7 +243,7 @@ theorem replay_idempotent (ledger : Finset Id) (identity : Id) :
 
 namespace Controls
 
-private def positive (_ : Bool) : Bool := true
+def positive (_ : Bool) : Bool := true
 
 /-- Even equal complete count readouts can react differently to replay. -/
 theorem equal_counts_different_replay :

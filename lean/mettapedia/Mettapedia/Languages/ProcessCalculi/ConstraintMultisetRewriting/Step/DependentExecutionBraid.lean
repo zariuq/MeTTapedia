@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentCanonicalDiamond
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentExecutedSwapMaps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunTripleAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentCanonicalDiamond
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentExecutedSwapMaps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunTripleAdmission
 
 /-!
 # The two complete three-exchange routes of actual dependent executions
@@ -11,6 +13,8 @@ canonical helper diamond. Both routes reverse the three events and have
 the same complete endpoint comparison, including every helper projection.
 Equality of the raw free-groupoid certificates is not asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

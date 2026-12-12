@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetChange
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetChange
 
 /-!
 # Closed functors preserve the selected binding function objects
@@ -9,6 +11,8 @@ isomorphism to those internal homs. Combining that isomorphism with the
 ordinary exponential comparison supplies the uniform preservation required
 for target change.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

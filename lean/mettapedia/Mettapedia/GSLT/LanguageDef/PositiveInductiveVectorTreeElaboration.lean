@@ -1,11 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestControls
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeResultFoldEvidence
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationRefutation
+module
 
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestControls
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestControls
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeResultFoldEvidence
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeResultFoldEvidence
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationRefutation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationRefutation
 /-!
 # Authored VectorTree clauses at their complete dependent method interface
 
@@ -17,6 +25,9 @@ dependent types meet at independent formation-sensitive replay.
 This is a consumer of the existing eliminator. It introduces no datatype,
 new eliminator, unlicensed raw Tree iota equation or accepted native kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeElaboration

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Defunctionalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Defunctionalization
 
 /-!
 # Template scope: relating two name disciplines of one evaluator
@@ -37,6 +39,8 @@ activation sits where matching of code can enter.
 * `Rel.matchT` — matching related patterns against related ground values
   succeeds together, with related stores.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

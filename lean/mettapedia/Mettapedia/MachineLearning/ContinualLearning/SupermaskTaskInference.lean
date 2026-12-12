@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LogitLossCurvature
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LogitLossCurvature
 
 /-!
 # Supermask superposition and detached task-inference gradients
@@ -23,6 +25,8 @@ nonlinear activation.  No claim is made here about one-shot task recovery,
 expected gradient signs, learned masks, or empirical accuracy; those require
 the probabilistic assumptions following Lemma I.1 in the source.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

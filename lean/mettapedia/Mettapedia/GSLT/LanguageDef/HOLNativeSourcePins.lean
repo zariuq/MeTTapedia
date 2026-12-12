@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.GSLT.LanguageDef.HOLSourceKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.GSLT.LanguageDef.HOLSourceKernel
 
 /-!
 # Pinned native HOL kernel sources
@@ -9,6 +11,9 @@ upstream kernel artifacts.  The pins are source identities, not adequacy
 proofs: the latter must still relate generated generic derivations to an
 independent semantics of the selected primitive rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.HOLNativeSourcePins
 

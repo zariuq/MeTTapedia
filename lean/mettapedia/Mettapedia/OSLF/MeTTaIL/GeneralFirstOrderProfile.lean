@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderSubstitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderSubstitution
 
 /-!
 # Checked first-order rule profiles
@@ -8,6 +10,9 @@ The finite syntax check recognizes precisely metavariables and ordered
 constructor applications. Profile evidence is derived from authored rows,
 not supplied as a per-language matching or reduction oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

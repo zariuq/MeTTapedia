@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeSymbolKeys
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeSymbolKeys
 
 /-! # Symbol-sensitive key controls on actual annotation reads -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

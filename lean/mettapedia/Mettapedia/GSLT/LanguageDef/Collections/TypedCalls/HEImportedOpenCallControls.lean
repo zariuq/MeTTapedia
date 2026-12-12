@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullClassComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullClassComparison
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+@[expose] public section
 
 /-!
 # A repeated parameter type at an imported call
@@ -66,7 +73,7 @@ theorem removing_the_second_candidate_exposes_the_reached_type :
 
 def represented : Bindings := ⟨[("y", .symbol "T")], [("x", "y")]⟩
 
-private theorem represented_agrees : BindingSourceAgreement Controls.argumentCastFrame.bindings represented := by
+theorem represented_agrees : BindingSourceAgreement Controls.argumentCastFrame.bindings represented := by
   constructor
   · intro valuation
     simp [Controls.argumentCastFrame, Controls.argumentCastBindings, Entry.Value.Controls.aliasBindings,
@@ -143,7 +150,7 @@ def indirectBindings : Bindings :=
 def indirectEnvironment : Entry.Value.Environment :=
   [("left", .ofAtom (boxed a)), ("right", .ofAtom (boxed a)), ("t", .ofAtom a)]
 
-private theorem indirect_certificate :
+theorem indirect_certificate :
     ReadoutCertificate indirectBindings (Entry.Value.eraseEnvironment indirectEnvironment) := by
   apply ReadoutCertificate.of_normal_theory
   · simp [indirectEnvironment, Entry.Value.eraseEnvironment, TypeSubst.Normal, TypeSubst.keys,
@@ -216,3 +223,5 @@ theorem raw_comparison_cannot_treat_the_conflict_as_an_answer_or_rejection :
 #print axioms raw_comparison_cannot_treat_the_conflict_as_an_answer_or_rejection
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedOpenCallControls
+
+end

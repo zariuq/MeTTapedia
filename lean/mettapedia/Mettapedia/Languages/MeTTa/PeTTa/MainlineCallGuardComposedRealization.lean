@@ -1,6 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCBiformTheory
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHotStructuredCPass
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControlNTT
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCBiformTheory
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCBiformTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHotStructuredCPass
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHotStructuredCPass
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControlNTT
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControlNTT
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+@[expose] public section
 
 /-!
 # The composed call-guard theory, realized
@@ -476,3 +486,5 @@ end Canary
 #print axioms Canary.negative_canary
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedRealization
+
+end

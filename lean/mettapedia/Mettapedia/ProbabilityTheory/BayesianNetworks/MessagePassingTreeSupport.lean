@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingExactness
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingExactness
 
 /-!
 # Tree-Support Objects for Abstract Belief Propagation
@@ -11,6 +13,8 @@ to give later tree-induction proofs stable objects to talk about:
 * combine that eliminated leaf subtree with the parent factor;
 * express the propagated BP message as `sumOut` of the combined subtree factor.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

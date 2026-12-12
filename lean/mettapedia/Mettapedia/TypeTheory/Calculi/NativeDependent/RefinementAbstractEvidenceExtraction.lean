@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundness
 
 /-!
 # Canonical semantic sections of generated certificates
@@ -8,6 +10,9 @@ authored expression evaluator has a value at the supplied context and type.
 The value is obtained from that evaluator. Its readout determines it uniquely,
 independently of the supplied derivation and converted annotation proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

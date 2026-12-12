@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CompletenessModulo
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CompletenessModulo
 
 /-!
 # Resumable work
@@ -16,6 +18,9 @@ refutation.
 - **Its answer is the front door's** (`answer_at`): the evidence is read from the kept regions and
   searches. So a resumed question answers as asking afresh with all the rounds (`resumed_answer`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

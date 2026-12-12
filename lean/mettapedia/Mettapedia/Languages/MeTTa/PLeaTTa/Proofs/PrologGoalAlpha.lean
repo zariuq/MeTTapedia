@@ -9,8 +9,14 @@ Main exports: AlphaGoalAgrees, AlphaGoalsAgree,
   failedIfBranch_alpha_freshen,
   wrong_alpha_hidden_branch_output_is_rejected
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGoalSubstitutionAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGoalSubstitutionAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologGoalAlpha
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionControls
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquationSatisfaction
-import Mettapedia.OSLF.Syntax.BindingContextualEquationInterpretation
-import Mathlib.CategoryTheory.Monoidal.Types.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionControls
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquationSatisfaction
+public import Mettapedia.OSLF.Syntax.BindingContextualEquationInterpretation
+public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 
 /-!
 # Context-varying equation families fail contextual coherence
@@ -12,6 +14,8 @@ instances can distinguish a local variable from the constant. Transporting
 one such instance to a fresh metavariable context, where the family has no
 equations, rejects the family as a coherent equation presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

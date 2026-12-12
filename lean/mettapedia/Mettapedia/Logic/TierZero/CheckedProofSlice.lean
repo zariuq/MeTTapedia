@@ -1,4 +1,6 @@
-import Mettapedia.Logic.DerivationGraph
+module
+
+public import Mettapedia.Logic.DerivationGraph
 
 /-! # Removing unused rows from an accepted proof
 
@@ -7,6 +9,8 @@ retain every parent, in order, and the requested root must survive. Full source
 replay precedes selection, including any unused suffix. This boundary concerns
 explicit edges; a format with implicit declaration effects must expose them
 or independently check its reduced theory. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.CheckedProofSlice
 open Mettapedia.Logic.DerivationGraph
 universe u v w

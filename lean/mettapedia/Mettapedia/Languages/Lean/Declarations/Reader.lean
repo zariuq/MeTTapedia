@@ -1,6 +1,15 @@
-import Lean
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
-import Mettapedia.Languages.Lean.Declarations.NaturalSyntax
+module
+
+public import Lean
+public import Mettapedia.Languages.Lean.Declarations.Reading
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
+public import Mettapedia.Languages.Lean.Declarations.NaturalSyntax
+public meta import Lean
+public meta import Mettapedia.Languages.Lean.Declarations.Reading
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
+public meta import Mettapedia.Languages.Lean.Declarations.NaturalSyntax
+
+public meta section
 
 /-!
 # Reading elaborated Lean inductives as authored declaration syntax
@@ -37,58 +46,16 @@ open Lean Meta Elab
 
 namespace Mettapedia.Languages.Lean.Declarations
 
-/-! The shared declaration syntax, under short names that do not collide with
-Lean's own `Term`, `Binder` and `Constructor`. -/
-abbrev STerm := Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax.Term
-abbrev SBinder := Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax.Binder
-abbrev SConstructor := Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax.Constructor
-abbrev SFamily := Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax.Family
-
 /-- Whether a value of this type is erased by code extraction: a proof, a
 type, or a type former. -/
 def erasedType (t : Expr) : MetaM Bool := do
   if ← isProp t then return true
   isTypeFormerType t
 
-/-- How a type may be eliminated, as Lean's recursor allows. -/
-inductive Elimination where
-  /-- The motive may land in any sort. -/
-  | anySort
-  /-- The motive lands in `Prop` only. -/
-  | propOnly
-  deriving DecidableEq, Repr
-
-/-- Why a declaration is not read. -/
-inductive Refusal where
-  | notInductive (name : String)
-  | mutualBlock (names : List String)
-  | nestedOccurrences (name : String) (count : Nat)
-  | dependentFunctionType (constructor : String) (type : String)
-  | unsupportedTerm (constructor : String) (term : String)
-  deriving DecidableEq, Repr
-
-/-- A Lean inductive read as authored syntax. -/
-structure Reading where
-  family : SFamily
-  universes : List String
-  elimination : Elimination
-  /-- For each constructor, in order, whether each field is kept. -/
-  keptFields : List (List Bool)
-  /-- For each constructor, in order, the proposition of each proof field,
-  in weak head normal form (Lean's definitional unfolding to its inductive
-  head: `val < n` is `Nat.le (Nat.succ val) n`); `none` for other fields. -/
-  proofFields : List (List (Option STerm))
-  deriving Repr
-
 abbrev ReadM := ExceptT Refusal MetaM
 
 /-- Names given to the variables of one telescope. -/
 abbrev Names := Std.HashMap FVarId String
-
-/-- `Nat.succ` applied `count` times. -/
-def successors : Nat → STerm → STerm
-  | 0, term => term
-  | count + 1, term => .app (.name "Nat.succ") (successors count term)
 
 /-- A raw or `OfNat` natural literal. -/
 def natLiteral? (e : Expr) : MetaM (Option Nat) := do
@@ -302,3 +269,5 @@ elab "lean_family% " id:ident : term => do
   | .error refusal => throwError "lean_family%: {name} is not read: {repr refusal}"
 
 end Mettapedia.Languages.Lean.Declarations
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.FragmentwiseComputationalTrinity
-import Mettapedia.Computability.ObservationCarrierTrinity
+module
+
+public import Mettapedia.Computability.FragmentwiseComputationalTrinity
+public import Mettapedia.Computability.ObservationCarrierTrinity
 
 /-!
 # Canaries for fragmentwise computational-trinity pressure
@@ -11,6 +13,8 @@ recover a source distinction already erased by its interpretation: neither a
 hidden program bit nor answer-stream order can be reconstructed in this way.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Computability.FragmentwiseComputationalTrinityCanary
 
 open CategoryTheory
@@ -21,7 +25,7 @@ namespace FirstBit
 
 open ComputationalTrinity.FirstBitObservation
 
-private def here : Contextᵒᵖ :=
+def here : Contextᵒᵖ :=
   Opposite.op (Discrete.mk PUnit.unit)
 
 /-- The operational fragment whose visible first bit is false. -/
@@ -141,7 +145,7 @@ namespace Observation
 
 open Mettapedia.Computability.ObservationCarrierTrinity
 
-private def here : Contextᵒᵖ :=
+def here : Contextᵒᵖ :=
   Opposite.op (Discrete.mk PUnit.unit)
 
 /-- An order-sensitive operational requirement. -/

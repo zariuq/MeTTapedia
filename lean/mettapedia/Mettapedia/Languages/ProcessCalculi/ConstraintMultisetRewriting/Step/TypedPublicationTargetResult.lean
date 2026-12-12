@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationTargetUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationTargetUpdate
 
 /-!
 # Exact endpoints after answer-frame recertification
@@ -8,6 +10,9 @@ Combined with the exact residual update, recertifying an application at a
 compared endpoint reaches that whole endpoint, including its knowledge,
 occurrences and every typed row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

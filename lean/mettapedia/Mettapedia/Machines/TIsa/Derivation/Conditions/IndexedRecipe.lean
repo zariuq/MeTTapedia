@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRegion
-import Mettapedia.Machines.TIsa.Derivation.ColumnKeys
-import Mettapedia.GSLT.Dynamics.RegionRecipes
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRegion
+public import Mettapedia.Machines.TIsa.Derivation.ColumnKeys
+public import Mettapedia.GSLT.Dynamics.RegionRecipes
 
 /-!
 # Column-selected premises in the condition segment
@@ -10,6 +12,9 @@ including the computed conditions. Its successful matches are the same
 list at that premise, not merely a set. Every other operation is the
 existing condition-segment operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

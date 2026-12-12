@@ -1,5 +1,7 @@
-import Mettapedia.Machines.HEInstructionCompletion
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Calculus
+module
+
+public import Mettapedia.Machines.HEInstructionCompletion
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Calculus
 
 /-!
 # Completed constructor returns across a later program change
@@ -11,6 +13,9 @@ unchanged. Atom-mode source returns and canonical Atom storage instead retain
 raw syntax. C source-tail analysis and its carrier/ownership correspondence
 remain native obligations; these theorems do not certify that analysis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

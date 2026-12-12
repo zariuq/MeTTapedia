@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentRules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveLocals
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentRules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveLocals
 
 /-!
 # The settling criterion in the cumulative tower
@@ -10,6 +12,9 @@ therefore applies there. Its first instance is the class of stores containing an
 distinct rigid locals, defined from the store: the distinct-locals rule eventually fires, and the
 criterion gives decisiveness at one joint budget with a certified refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

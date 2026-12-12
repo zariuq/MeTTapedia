@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedConjunctiveUniversalControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedConjunctiveUniversalControls
 
 /-!
 # A noninvertible base cell need not extend with a fixed fresh proposition
@@ -15,6 +17,9 @@ transformation itself exists. This separates an isomorphism-based coherent
 extension contract from a proposed extension of every noninvertible base cell;
 it does not restrict the ambient category of ordinary natural transformations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

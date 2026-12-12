@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingTransport
-import Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingTransport
+public import Mettapedia.OSLF.MeTTaIL.DeclaredMatching
 
 /-! # Instantiating a fixed dependency across freshly inserted binders
 
@@ -7,6 +9,9 @@ For a fixed contextual value, weakening each old occurrence argument gives
 exactly its old instance weakened into the eta-expanded context. The law
 also reflects every refusal by the scoped instantiator.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceAddresses
 open Mettapedia.OSLF.MeTTaIL

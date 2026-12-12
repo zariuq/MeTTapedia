@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReverseIndexSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfScheduleWorklistBridge
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReverseIndexSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfScheduleWorklistBridge
+import all Batteries.Data.PairingHeap
 
 /-!
 # Ordered Wake traversal and scheduled-name invariants
@@ -9,6 +12,9 @@ pairing heaps in source order. Readiness is a mathematical parameter here,
 not an operational provider. Connecting the entire authored Wake family
 requires the actual productive/nullable source calls in addition to scheduling.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfWakeSourceExecution
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseConservativity
-import Mettapedia.CategoryTheory.RelativeClosedBaseUniverse
-import Mettapedia.CategoryTheory.RelativeClosedBaseControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseConservativity
+public import Mettapedia.CategoryTheory.RelativeClosedBaseUniverse
+public import Mettapedia.CategoryTheory.RelativeClosedBaseControls
 
 /-!
 # Distinct original functions and formal products under conservativity
@@ -11,6 +13,8 @@ both Boolean inputs. Faithfulness rejects its identification with the
 identity. Old and formal product expressions remain distinct raw objects,
 while their earned comparison retains both coordinates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

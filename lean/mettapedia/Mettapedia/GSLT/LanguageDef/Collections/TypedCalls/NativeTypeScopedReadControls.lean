@@ -1,7 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeFreshReadControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeFreshReadControls
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! # Scoped read instances and occurrence controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

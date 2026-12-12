@@ -1,4 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
 
 /-!
 # MeTTa-style equations and three argument-passing profiles
@@ -33,6 +36,8 @@ Source function `f` is core function `f + 1`; head `0` is reserved for
 consumer normalization.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.BranchLocalNeed.CallTimeChoice
@@ -42,7 +47,8 @@ inductive Profile where
   | value
   | need
   | name
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Profile
 
 mutual
 /-- Source expressions. -/

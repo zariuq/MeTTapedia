@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualWPolynomialReindexing
+module
+
+public import Mettapedia.TypeTheory.ContextualWPolynomialReindexing
 
 /-!
 # Constructed target action of the full future polynomial
@@ -7,6 +9,9 @@ The action applies a natural map to every retained future branch value.
 It commutes with actual category restriction, including complete dependent
 position tables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

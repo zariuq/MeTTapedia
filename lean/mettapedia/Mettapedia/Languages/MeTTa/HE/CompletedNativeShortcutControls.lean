@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.CompletedNativeShortcut
-import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocusControls
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CompletedNativeShortcut
+public import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocusControls
 
 /-!
 # Completed-return shortcut: actual callers and unsafe alternatives
@@ -9,6 +11,9 @@ duplicate occurrences and the reached effect. Runtime errors retain their
 normal plan. Emitted function syntax is a counterexample to omitting the
 provenance guard.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

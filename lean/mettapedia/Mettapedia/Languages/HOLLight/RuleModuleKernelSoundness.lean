@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RuleModuleKernelSyntax
-import Mettapedia.Languages.HOLLight.UniversalDefinitionModels
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleKernelSyntax
+public import Mettapedia.Languages.HOLLight.UniversalDefinitionModels
 
 /-!
 # Soundness and Consistency of `HOLLightKernel.module`
@@ -30,6 +32,9 @@ standard-theory certification, and the HOLR v1 replay engine of `HOLLightKernel.
    accepted sealed HOLR v1 stream emits `|- f = holFalse` or `|- f = holFalseRedex`, it cannot
    also emit `|- f` (or any α-equivalent theorem) with empty hypotheses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -501,7 +506,7 @@ def initialStd : Std :=
 def stdChoiceType : HTy :=
   mkFunTy (mkFunTy aty boolTy) aty
 
-private def mkEqDirect (ty : HTy) (l r : HTerm) : HTerm :=
+def mkEqDirect (ty : HTy) (l r : HTerm) : HTerm :=
   .Comb (.Comb (.Const nmEq (mkFunTy ty (mkFunTy ty boolTy))) l) r
 
 def stdDefs : List StdDef :=
@@ -3843,7 +3848,7 @@ def UndefinedDefault {theory : HOL.ClosedTheorySet OpenTheory.Symbol}
     HEq ((F.model other assignment).constDen (.constant c ann typed))
       (ModelInstanceCoherence.sourceDefault (F.operators other) assignment type)
 
-private theorem initialModel_undef_default (primitives : Primitives initial) :
+theorem initialModel_undef_default (primitives : Primitives initial) :
     UndefinedDefault (Family.nil.{w} primitives) := by
   intro other assignment c ann type typed _ hne
   change HEq (ModelInterpretation.interpretation other assignment
@@ -4193,7 +4198,7 @@ private theorem sealedReplayInv_of_agree {ρ ρ' : SymEnv} {P P' : AxiomPolicy} 
     let ⟨hw, hd⟩ := hinv.emitted_ok th hm
     ⟨(hw.of_agree hag).mono hext, (hd.of_agree hag hw.asl_formed hw.concl_formed).mono hsub⟩
 
-private theorem coreContext_selection_none :
+theorem coreContext_selection_none :
     ContextControls.coreContext.signature.constants selectionConstant = none := by
   have hne : selectionConstant ≠ OpenTheory.Const.equality := by
     intro h

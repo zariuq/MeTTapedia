@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedProfile
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedProfile
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedSyntax
 
 /-!
 # Formation of the universe-valued Vector predicate program
@@ -8,6 +10,9 @@ The result universe is explicit in the motive and the recursive-type binder.
 The existing program is its exact parameter-zero specialization. Source typing
 uses the raised Nat/Vector profile and ordinary typed beta conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

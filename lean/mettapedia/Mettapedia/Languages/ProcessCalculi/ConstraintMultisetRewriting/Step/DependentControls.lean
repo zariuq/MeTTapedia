@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentHelpers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentHelpers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
 
 /-!
 # The candidate step at dependently typed frames: adversarial controls
@@ -21,6 +23,8 @@ types and no declared computation):
   relates terms of different types. No solution exists in any later frame, because a solution must
   convert the types too and a Π-type never converts to a head (`illTyped_unsolvable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

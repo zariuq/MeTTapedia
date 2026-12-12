@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.BoundedProductBeckChevalley
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.BoundedProductBeckChevalley
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
 
 /-!
 # Infinite, empty, cyclic and bound-sensitive material product controls
@@ -15,6 +17,8 @@ that omitting the common-bound proof can really lose all sections. The
 pullback control distinguishes corresponding freshly labelled function
 graphs despite their proved Beck--Chevalley equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ContextualEffectInitiality
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
-import Mathlib.Algebra.Ring.Nat
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualEffectInitiality
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+public import Mathlib.Algebra.Ring.Nat
 
 /-!
 # Independent valuations of contextual computations
@@ -18,6 +20,8 @@ Two computations can have the same shared-state result while retaining
 different histories and costs.  Thus cost is compositional extra structure,
 not a function secretly determined by denotation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

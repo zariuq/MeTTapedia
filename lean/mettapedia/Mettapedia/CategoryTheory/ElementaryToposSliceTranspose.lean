@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ElementaryToposSliceFunctionSpace
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposSliceFunctionSpace
 
 /-!
 # Transposition into the fibrewise function object
@@ -8,6 +10,8 @@ partial function, then transposed by the base exponential adjunction. Its
 base equation proves membership in the function-space equalizer. The
 complete partial-function readout and the base determine the transpose.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

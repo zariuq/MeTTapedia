@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
-import Mettapedia.GSLT.LanguageDef.ConstructorSupportTransport
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupportTransport
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
 
 /-!
 # Code admission excludes authority at the current Cost layer
@@ -17,6 +19,9 @@ Source-layer authority still needs its own invariant when interpreted at that
 layer. The namespace comparison is syntactic and does not supply iteration closure
 or an operational correspondence between the two layers.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Cost
 

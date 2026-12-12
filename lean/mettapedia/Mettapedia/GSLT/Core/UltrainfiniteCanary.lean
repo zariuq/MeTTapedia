@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.Ultrainfinite
+module
+
+public import Mettapedia.GSLT.Core.Ultrainfinite
 
 /-!
 # Canaries for the ambient-first GSLT scope
@@ -14,6 +16,8 @@ These fixtures exercise the distinctions on which the abstract theory rests:
 * a proof-relevant bisimulation witness erases soundly to Meredith's quotient
   ontology.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Ultrainfinite.Canary
 

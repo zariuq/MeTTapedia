@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.LetChainResumption
-import Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
-import Mettapedia.GSLT.Dynamics.OrderedDemand
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LetChainResumption
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
+public import Mettapedia.GSLT.Dynamics.OrderedDemand
 
 /-!
 # HE results under the ordered, effect-aware observer
@@ -32,6 +34,9 @@ each occurrence.  The HE producer layer commits no separate effect events.
   evaluator's, with duplicate occurrences and bindings, and an exhausted
   machine has published all of them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

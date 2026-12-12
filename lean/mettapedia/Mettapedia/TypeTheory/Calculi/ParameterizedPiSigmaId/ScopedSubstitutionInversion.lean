@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+import all Init.Prelude
 
 /-!
 # Reconstructing a term before a specified scoped substitution
@@ -10,6 +13,9 @@ Publication checks the actual substitution equation and absence of that
 constant. This is a partial inverse on submitted syntax, not higher-order
 unification or reflection of typing through an arbitrary substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

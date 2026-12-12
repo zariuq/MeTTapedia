@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionTypeReadPrimitives
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePolicyAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionTypeReadPrimitives
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePolicyAgreement
 
 /-! Local application and polymorphic-head reads in the collection source
 packet. In particular range remains an undeclared producer: its raw call's
 Undefined type is not confused with the Numbers its execution later emits. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

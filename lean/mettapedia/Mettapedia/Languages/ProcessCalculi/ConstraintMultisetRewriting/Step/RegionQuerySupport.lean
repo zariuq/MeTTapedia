@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Finite acceptance support is separate from a query's physical footprint
@@ -10,6 +12,8 @@ name no occurrence in their acceptance test. Arbitrary region observations
 remain admissible without finite support. In particular, an effective
 acceptance test need not have a finite nominal support.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

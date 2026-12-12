@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.MaterializationObserver
-import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
+module
+
+public import Mettapedia.GSLT.Distinction.MaterializationObserver
+public import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
 
 /-!
 # Crisp observers of a reading
@@ -31,6 +33,8 @@ labelled steps and take the values of a reading as atoms.
   relates the silent loop to a stuck state: one-step status does not separate
   divergence from deadlock.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

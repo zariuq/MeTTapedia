@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarSelection
 
 /-!
 # Terminal classification of selected static-plan variables
@@ -12,6 +14,9 @@ The input selection view may stop at a boundary or may reach the boundary
 plan itself.  The latter representation is normalized to the former, so
 downstream proofs need only the two semantic terminal cases.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

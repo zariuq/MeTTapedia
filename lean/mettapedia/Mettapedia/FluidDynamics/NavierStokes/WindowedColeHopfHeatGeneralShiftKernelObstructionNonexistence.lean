@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientLaws
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientLaws
 
 /-!
 # General Shift-Kernel No-Bridge Corollaries
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKer
 Coefficient-law failures repackaged as nonexistence results for the general
 finite shift-kernel top-down bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSigmaEliminationComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalTypeOperationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSigmaEliminationComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalTypeOperationControls
 
 /-!
 # Authored dependent sum-elimination controls
@@ -9,6 +11,9 @@ projection. Elimination retains the supplied second witness and earns its type
 conversion. The selected contextual comparison is also exercised on an actual
 stored pair variable in a dependent function-family context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

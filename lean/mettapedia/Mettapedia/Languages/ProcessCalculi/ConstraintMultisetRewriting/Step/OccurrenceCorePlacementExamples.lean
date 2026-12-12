@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Minimized examples on the one-frame step: open unification and resources
@@ -34,6 +36,8 @@ Rows `0 : c` and `1 : c` carry the same value.
 * **Read before consume.** Reading `0` and then taking it is a run (`read_then_take`); after the take,
   the read is refused (`read_after_take_refused`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSupport
-import Mathlib.Data.Option.NAry
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSupport
+public import Mathlib.Data.Option.NAry
 
 /-!+# Partial sorted source readings and conservative equation inclusion
 
@@ -9,6 +11,8 @@ an administrative constructor at an original sort returns failure. The lifted
 AC1 operations and complete child assembly respect every generated equation.
 This earns source-class injectivity without a total source erasure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

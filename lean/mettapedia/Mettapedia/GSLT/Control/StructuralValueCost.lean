@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.StructuralValueExecution
+module
+
+public import Mettapedia.GSLT.Control.StructuralValueExecution
 
 /-! # Exact first publication cost for a structural value in the frame machine
 
@@ -6,6 +8,9 @@ Each visited constructor enters its demand list and finishes. Each selected
 field incurs a push and a pop, in addition to the child's own work. The
 calculation concerns logical machine steps, including administrative steps.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues
 variable {V : TermView} {E : Type}

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceOrdered
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceWitnesses
-import Mettapedia.Machines.Cursor.Fold
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceOrdered
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceWitnesses
+public import Mettapedia.Machines.Cursor.Fold
 
 /-!
 # Controls for call-time choice
@@ -32,6 +34,9 @@ Negative controls: each removes one hypothesis and the answers change.
 The strict-position controls (a primitive or an activation given the
 parameter's suspension) are in `CallTimeChoiceWitnesses`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -171,21 +176,21 @@ set_option maxHeartbeats 1000000
 
 open Mettapedia.Machines.Cursor.Fold.OwnedSequence
 
-private def foldReturned (result : Result) : Returned Outcome Store :=
+def foldReturned (result : Result) : Returned Outcome Store :=
   ⟨result.1, result.2, .completed, []⟩
 
-private def foldChoice : Option (List (Returned Outcome Store)) :=
+def foldChoice : Option (List (Returned Outcome Store)) :=
   (run (observed program) 200
     (.eval oneCell [.need 0]
       (.seq (.force (.var 0)) (.ret (.sym 999))))).map (List.map foldReturned)
 
-private def foldLeft : Returned Outcome Store :=
+def foldLeft : Returned Outcome Store :=
   ⟨.ok (.sym 999), readyCell, .completed, []⟩
 
-private def foldRight : Returned Outcome Store :=
+def foldRight : Returned Outcome Store :=
   ⟨.ok (.sym 999), oneCell.setMemo 0 (.done vB), .completed, []⟩
 
-private def readFoldWorld (returned : Returned Outcome Store) :
+def readFoldWorld (returned : Returned Outcome Store) :
     Option (List (Val Nat)) :=
   (run (observed program) 200
     (.eval returned.environment [.need 0] (.force (.var 0)))).map values
@@ -244,21 +249,21 @@ end FoldWorlds
 
 /-! ## A ready container may retain pending fields -/
 
-private def observationSummary (p : Program) (fuel : Nat) (store : Store)
+def observationSummary (p : Program) (fuel : Nat) (store : Store)
     (environment : List (Val Nat)) (computation : Comp) :
     Option (List (List Nat) × List (Val Nat)) :=
   (run (observed p) fuel (.eval store environment (observe computation))).map
     fun results => (results.map (fun result => result.2.trace), values results)
 
-private def fieldStore : Store :=
+def fieldStore : Store :=
   Store.empty.alloc (.emit 17 (.ret (.sym 3))) []
 
-private def fieldValue : Val Nat := .app (.sym 100) (.need 0)
+def fieldValue : Val Nat := .app (.sym 100) (.need 0)
 
-private def readyContainer : Store :=
+def readyContainer : Store :=
   (fieldStore.alloc (.ret (.sym 999)) []).setMemo 1 (.done fieldValue)
 
-private def fieldObservation (store : Store) (value : Val Nat) :
+def fieldObservation (store : Store) (value : Val Nat) :
     Option (List (List Nat) × List (Val Nat)) :=
   observationSummary [] 100 store [value] (.ret (.var 0))
 
@@ -374,28 +379,28 @@ section MapDemand
 set_option maxRecDepth 4096
 set_option maxHeartbeats 1000000
 
-private def mapCons (head tail : VExp) : VExp := .app (.app (.sym 100) head) tail
+def mapCons (head tail : VExp) : VExp := .app (.app (.sym 100) head) tail
 
-private def mapDouble : Rule := ⟨11, 1,
+def mapDouble : Rule := ⟨11, 1,
   .seq (.force (.var 0))
     (.caseCon (.var 0) 1 0 (.emit 11 (.ret (.sym 2)))
       (.caseCon (.var 0) 2 0 (.emit 12 (.ret (.sym 4))) .fail))⟩
 
-private def mapIncrement : Rule := ⟨12, 1,
+def mapIncrement : Rule := ⟨12, 1,
   .seq (.force (.var 0))
     (.caseCon (.var 0) 2 0 (.emit 22 (.ret (.sym 3)))
       (.caseCon (.var 0) 4 0 (.emit 24 (.ret (.sym 5))) .fail))⟩
 
 /-- The current element is demanded; the recursive tail retains its producer
 and lexical environment in the existing branch-local store. -/
-private def mapStepRule (self element : Nat) : Rule := ⟨self, 1,
+def mapStepRule (self element : Nat) : Rule := ⟨self, 1,
   .seq (.force (.var 0))
     (.caseCon (.var 0) 100 2
       (.seq (.call element [.var 0])
         (.need (.call self [.var 2]) (.ret (mapCons (.var 1) (.var 0)))))
       (.caseCon (.var 0) 101 0 (.ret (.sym 101)) .fail))⟩
 
-private def mapFusedRule : Rule := ⟨15, 1,
+def mapFusedRule : Rule := ⟨15, 1,
   .seq (.force (.var 0))
     (.caseCon (.var 0) 100 2
       (.seq (.call 11 [.var 0])
@@ -403,19 +408,19 @@ private def mapFusedRule : Rule := ⟨15, 1,
           (.need (.call 15 [.var 3]) (.ret (mapCons (.var 1) (.var 0))))))
       (.caseCon (.var 0) 101 0 (.ret (.sym 101)) .fail))⟩
 
-private def mapProgram : Program :=
+def mapProgram : Program :=
   [mapDouble, mapIncrement, mapStepRule 13 11, mapStepRule 14 12, mapFusedRule]
 
-private def mapInput : VExp := mapCons (.sym 1) (mapCons (.sym 2) (.sym 101))
-private def mapPipeline : Comp := .need (.call 13 [mapInput]) (.call 14 [.var 0])
-private def mapCollectedPipeline : Comp :=
+def mapInput : VExp := mapCons (.sym 1) (mapCons (.sym 2) (.sym 101))
+def mapPipeline : Comp := .need (.call 13 [mapInput]) (.call 14 [.var 0])
+def mapCollectedPipeline : Comp :=
   .seq (normalized (.call 13 [mapInput])) (.call 14 [.var 0])
-private def mapFusedPipeline : Comp := .call 15 [mapInput]
+def mapFusedPipeline : Comp := .call 15 [mapInput]
 
-private def mapSummary (computation : Comp) : Option (List (List Nat) × List (Val Nat)) :=
+def mapSummary (computation : Comp) : Option (List (List Nat) × List (Val Nat)) :=
   observationSummary mapProgram 500 Store.empty [] computation
 
-private def mapResult : Val Nat := .app (.app (.sym 100) (.sym 3))
+def mapResult : Val Nat := .app (.app (.sym 100) (.sym 3))
   (.app (.app (.sym 100) (.sym 5)) (.sym 101))
 
 theorem map_lazy_pipeline_trace :

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionRouteObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionRouteObstruction
 
 /-!
 # Navier-Stokes Witness-Construction Route Obstruction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionRout
 Small theorem-level checks for the bundled exact-pair witness-construction
 route obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

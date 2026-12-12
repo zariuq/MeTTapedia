@@ -1,8 +1,44 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeHeaderRanks
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeExtension
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeClosedFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeHeaderRanks
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeExtension
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeClosedFormation
+import all Mathlib.Tactic.DeriveEncodable
+meta import Mathlib.Tactic.DeriveEncodable
+
+namespace Mettapedia.OSLF.NativeTypes.Generation.NativeCubeProfile.CarrierEncoding
+
+/- Derive internally so Mathlib's generated serializers remain in the
+private part. The public instance below uses that very codec. -/
+local elab "derive_private_carrier_encoding" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``NativeSignature.Carrier] do
+      Lean.throwError "Native carrier codec derivation failed"
+
+derive_private_carrier_encoding
+
+attribute [-instance] instEncodableCarrier
+
+end Mettapedia.OSLF.NativeTypes.Generation.NativeCubeProfile.CarrierEncoding
+
+@[expose] public section
+
+namespace Mettapedia.OSLF.NativeTypes.Generation.NativeCubeProfile
+
+local macro "publish_native_carrier_encoding" : command => do
+  let inst := Lean.mkIdent `instEncodableCarrier
+  `(@[no_expose] instance $inst:ident {language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef} :
+    Encodable (NativeSignature.Carrier language) := CarrierEncoding.instEncodableCarrier)
+
+publish_native_carrier_encoding
+
+end Mettapedia.OSLF.NativeTypes.Generation.NativeCubeProfile
+
+end
+
+@[expose] public section
 
 /-!
 # Cube enrichment from actual installed native declarations
@@ -23,8 +59,6 @@ open Mettapedia.OSLF.NativeTypes.Semantics.Presheaf
 open Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement
 open BindingPipeline
 
-deriving instance Encodable for NativeSignature.Carrier
-
 variable (installed : BindingPipeline.Installed)
 
 abbrev language := (plan installed.generated).snapshot.language
@@ -40,18 +74,19 @@ def sourceVertex : SortProfiles.Derived.CubeVertex (language installed) :=
 
 abbrev Former := installed.declarations.Constructor ⊕ Fin installed.modal.length
 
-abbrev signature : CubeEnrichment.Signature where
-  Carrier := NativeSignature.Carrier (language installed)
-  Former := Former installed
-  arity := fun former => match former with
+abbrev signature : CubeEnrichment.Signature :=
+  let slots : Former installed → Nat := fun former => match former with
     | .inl constructor => (installed.declarations.parameters constructor).length
     | .inr index => installed.modal[index].rely.length
-  input := fun former position => match former with
-    | .inl constructor => (installed.declarations.parameters constructor)[position]
-    | .inr index => installed.modal[index].rely[position].carrier
-  output := fun former => match former with
-    | .inl constructor => installed.declarations.result constructor
-    | .inr index => installed.modal[index].program
+  { Carrier := NativeSignature.Carrier (language installed)
+    Former := Former installed
+    arity := slots
+    input := fun former (position : Fin (slots former)) => match former with
+      | .inl constructor => (installed.declarations.parameters constructor)[position]
+      | .inr index => installed.modal[index].rely[position].carrier
+    output := fun former => match former with
+      | .inl constructor => installed.declarations.result constructor
+      | .inr index => installed.modal[index].program }
 
 theorem constructor_slots (constructor : installed.declarations.Constructor) :
     (signature installed).arity (.inl constructor) =

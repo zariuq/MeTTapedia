@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingAgreement
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemTermAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemTermAgreement
 
 /-!
 # Semantic agreement of authored definitional naming
@@ -8,6 +10,9 @@ Typed Skolem FOF matrices induce executions of the authored linear naming
 LanguageDef.  This module identifies the operational root, frontier, and both
 ledgers with the independent postorder naming semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

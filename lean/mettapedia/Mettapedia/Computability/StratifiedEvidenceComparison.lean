@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ExactCodeDependentEvidenceComparison
-import Mettapedia.TypeTheory.StratifiedSetFamilySemanticSpan
+module
+
+public import Mettapedia.Computability.ExactCodeDependentEvidenceComparison
+public import Mettapedia.TypeTheory.StratifiedSetFamilySemanticSpan
 
 /-!
 # Computational-trinity comparison inside a stratified Tarski model
@@ -19,6 +21,9 @@ from that view.
 This is a compatibility and non-collapse result.  It does not select a source
 language, a type calculus, an observer, or a cost semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

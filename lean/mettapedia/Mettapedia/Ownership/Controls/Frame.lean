@@ -1,12 +1,17 @@
-import Mettapedia.Ownership.Frame
-import Mettapedia.Ownership.Controls.Admission
-import Mettapedia.Ownership.Controls.Composition
+module
+
+public import Mettapedia.Ownership.Frame
+public import Mettapedia.Ownership.Controls.Admission
+public import Mettapedia.Ownership.Controls.Composition
 
 /-!
 # Controls: frame
 
 Examples admitted and refused, and the axiom audit of the named theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

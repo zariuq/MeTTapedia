@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTransitions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedFrameTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTransitions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedFrameTransport
 
 /-!
 # Actual typed operations preserve computed positional marks
@@ -9,6 +11,9 @@ Row capture pushes a selected position, argument phases keep it, inner
 returns pop it, and a returned selected frame retires its mark. The guard
 and generated continuations are the existing host operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

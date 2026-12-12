@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
-import Mathlib.Data.Finset.Dedup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
+public import Mathlib.Data.Finset.Dedup
 
 /-!
 # P vs NP crux: the current rho present-moment external channels already realizes arbitrary finite slices
@@ -24,6 +26,8 @@ already realizes arbitrary finite membership patterns.  Any same-route rescue
 therefore still needs a real compression theorem; it does not get one for free
 from the current Meredith present-moment machinery.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

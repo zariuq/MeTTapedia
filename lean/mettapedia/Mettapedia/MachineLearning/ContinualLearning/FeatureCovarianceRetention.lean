@@ -1,8 +1,10 @@
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.LinearAlgebra.Matrix.Bilinear
-import Mettapedia.MachineLearning.ContinualLearning.OrthogonalGradientRetention
-import Mathlib.Tactic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import Mettapedia.MachineLearning.ContinualLearning.OrthogonalGradientRetention
+public import Mathlib.Tactic
 
 /-!
 # Exact retention from feature-covariance null spaces
@@ -27,6 +29,8 @@ nonzero covariance-null update.  Thus exact stability can consume all
 plasticity, while approximate null spaces require a quantitative theorem
 rather than being silently treated as exact.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

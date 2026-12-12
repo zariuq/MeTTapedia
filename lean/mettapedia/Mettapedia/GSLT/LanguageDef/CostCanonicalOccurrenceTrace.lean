@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedSingleton
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedSingleton
 
 /-!
 # Positional occurrences through keyed canonical phases
@@ -15,6 +17,9 @@ The first constructors cover contextual lifting, singleton-parallel collapse,
 and Quote/Drop finishing.  Later flatten/filter/sort constructors can extend the
 same carrier without changing its consumers.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -1000,7 +1005,7 @@ end KeyedCanonicalFVarTrace
 
 /-! ## Staged Quote/singleton-parallel/Drop exposure -/
 
-private def canonicalTraceFVarPoint (name : String) :
+def canonicalTraceFVarPoint (name : String) :
     CostStaticFVarOccurrence (.fvar name) :=
   ⟨name, .hole, .here⟩
 

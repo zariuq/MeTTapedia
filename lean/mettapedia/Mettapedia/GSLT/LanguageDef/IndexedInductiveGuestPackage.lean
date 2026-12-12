@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
+
+@[expose] public section
 
 /-!
 # Generated indexed schemas in the shared typed checking interface
@@ -31,18 +35,18 @@ variable {I : Interface.{u}} {Head : Type} {n : Nat}
 variable (indices : IndexSyntax I Head) (parameters : Declarations.Parameters I Head n)
     (names : Declarations.Names) (admitted : Admitted I [])
 
-private def arguments {m : Nat} : {k : Nat} → Ctx Head k → Sub Head k m → List (Tm Head m)
+def arguments {m : Nat} : {k : Nat} → Ctx Head k → Sub Head k m → List (Tm Head m)
   | _, .nil, _ => []
   | _, .snoc context _, assignment =>
       arguments context (fun i => assignment i.succ) ++ [assignment 0]
 
-private theorem arguments_length {m k : Nat} (context : Ctx Head k)
+theorem arguments_length {m k : Nat} (context : Ctx Head k)
     (assignment : Sub Head k m) : (arguments context assignment).length = k := by
   induction context with
   | nil => rfl
   | snoc context domain ih => simp [arguments, ih]
 
-private theorem applyClosed_eq {m k : Nat} (context : Ctx Head k)
+theorem applyClosed_eq {m k : Nat} (context : Ctx Head k)
     (assignment : Sub Head k m) (function : Tm Head m) :
     TelescopeAbstraction.applyClosed context assignment function =
       applyArgs function (arguments context assignment) := by
@@ -52,7 +56,7 @@ private theorem applyClosed_eq {m k : Nat} (context : Ctx Head k)
       simp only [TelescopeAbstraction.applyClosed, arguments, Types.applyArgs_append,
         applyArgs_cons, applyArgs_nil, ih]
 
-private theorem arguments_free {m k : Nat} (family : DeclName) (context : Ctx Head k)
+theorem arguments_free {m k : Nat} (family : DeclName) (context : Ctx Head k)
     (assignment : Sub Head k m) (free : ∀ i, FreeOf family (assignment i)) :
     ∀ term ∈ arguments context assignment, FreeOf family term := by
   induction context with
@@ -69,7 +73,7 @@ def ContextFree (family : DeclName) : {k : Nat} → Ctx Head k → Prop
   | _, .nil => True
   | _, .snoc context domain => ContextFree family context ∧ FreeOf family domain
 
-private noncomputable def closePositive (family : DeclName) (count : Nat) {k : Nat}
+noncomputable def closePositive (family : DeclName) (count : Nat) {k : Nat}
     (context : Ctx Head k) (free : ContextFree family context) (type : Tm Head k)
     (positive : ConstructorType family count type) :
     ConstructorType family count (TelescopeAbstraction.closeType context type) := by
@@ -94,7 +98,7 @@ noncomputable def constructorPositive
     (arguments_free names.family parameters.context ids (fun i => .var i)) dataFree trivial
   simpa only [arguments_length] using positive
 
-private theorem entryLookup (source : List (DeclName × Entry Head))
+theorem entryLookup (source : List (DeclName × Entry Head))
     (unique : (source.map Prod.fst).Nodup) (item : DeclName × Entry Head) (member : item ∈ source) :
     (Signature.ofList source).entries item.1 = some item.2 := by
   induction source with
@@ -151,14 +155,14 @@ def namesDistinct (prior : List (DeclName × Entry Head)) : Bool :=
 def constructorNames : List DeclName :=
   admitted.constructors.map fun constructor => names.constructor constructor.name
 
-private theorem generated_names_distinct (prior : List (DeclName × Entry Head))
+theorem generated_names_distinct (prior : List (DeclName × Entry Head))
     (distinct : namesDistinct indices parameters names admitted prior = true) :
     (names.family :: constructorNames names admitted ++ [names.eliminator]).Nodup := by
   have all : ((library indices parameters names admitted prior).map Prod.fst).Nodup := of_decide_eq_true distinct
   rw [library, List.map_append] at all
   simpa only [Declarations.entries_names, constructorNames] using all.of_append_right
 
-private theorem lookupGenerated (prior : List (DeclName × Entry Head))
+theorem lookupGenerated (prior : List (DeclName × Entry Head))
     (distinct : namesDistinct indices parameters names admitted prior = true)
     (item : DeclName × Entry Head)
     (member : item ∈ Declarations.entries indices parameters names admitted) :
@@ -176,7 +180,8 @@ noncomputable def constructorSpecs (prior : List (DeclName × Entry Head))
   admitted.constructors.attach.map fun marked => {
     name := names.constructor marked.val.name
     type := (Declarations.constructorEntry indices parameters names marked.val).type
-    declared := lookupGenerated indices parameters names admitted prior distinct _ (by
+    declared := lookupGenerated indices parameters names admitted prior distinct
+      ⟨names.constructor marked.val.name, Declarations.constructorEntry indices parameters names marked.val⟩ (by
       apply List.mem_append_left
       apply List.mem_cons_of_mem
       exact List.mem_map.mpr ⟨marked.val, marked.property, rfl⟩)
@@ -239,20 +244,20 @@ def evidenceAt (occurrence : Fin admitted.constructors.length) {ambient : Nat}
   rw [table_get] at evidence
   exact evidence assignment
 
-private noncomputable def appliedHead {k : Nat} (name : DeclName) (function : Tm Head k)
+noncomputable def appliedHead {k : Nat} (name : DeclName) (function : Tm Head k)
     (head : ApplicationHead name function) (args : List (Tm Head k)) :
     ApplicationHead name (applyArgs function args) := by
   induction args generalizing function with
   | nil => exact head
   | cons argument rest ih => exact ih (.app function argument) (.app head)
 
-private noncomputable def parameterHead {k m : Nat} (context : Ctx Head k)
+noncomputable def parameterHead {k m : Nat} (context : Ctx Head k)
     (assignment : Sub Head k m) (name : DeclName) :
     ApplicationHead name (TelescopeAbstraction.applyClosed context assignment (.const name)) := by
   rw [applyClosed_eq]
   exact appliedHead name _ .const _
 
-private noncomputable def headOccurrence {k : Nat} {name : DeclName} {term : Tm Head k}
+noncomputable def headOccurrence {k : Nat} {name : DeclName} {term : Tm Head k}
     (head : ApplicationHead name term) : ConstantOccurrence name term := by
   induction head with
   | const => exact .here
@@ -397,7 +402,8 @@ noncomputable def candidate
   familyParameterCount := n
   familyIndexCount := 1
   familyType := (Declarations.familyEntry parameters).type
-  familyDeclared := lookupGenerated indices parameters names admitted prior distinct _ (by
+  familyDeclared := lookupGenerated indices parameters names admitted prior distinct
+    ⟨names.family, Declarations.familyEntry parameters⟩ (by
     exact List.mem_append_left _ (List.mem_cons_self))
   constructors := constructorSpecs indices parameters names admitted prior distinct indexFree contextFree dataFree
   constructorNamesNodup := by
@@ -413,7 +419,8 @@ noncomputable def candidate
   eliminator := {
     name := names.eliminator
     type := (Declarations.eliminatorEntry indices parameters names admitted).type
-    declared := lookupGenerated indices parameters names admitted prior distinct _ (by
+    declared := lookupGenerated indices parameters names admitted prior distinct
+      ⟨names.eliminator, Declarations.eliminatorEntry indices parameters names admitted⟩ (by
       exact List.mem_append_right _ (List.mem_singleton_self _)) }
   eliminatorNotFamily := by
     intro same
@@ -610,3 +617,5 @@ end Checking
 #print axioms fromSource_sound
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Package
+
+end

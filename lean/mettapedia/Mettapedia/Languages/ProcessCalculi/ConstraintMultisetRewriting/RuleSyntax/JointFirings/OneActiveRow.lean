@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Every
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
-import Mettapedia.GSLT.Meredith.GSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Every
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
+public import Mettapedia.GSLT.Meredith.GSLT
 
 /-!
 # One active row: the bag step is the step of the program
@@ -27,6 +29,9 @@ pending evaluation of a code, every state reached has one present row (`present_
 On a machine whose configuration is one row, the candidates for what one step commits coincide: one
 match, any compatible bag, a maximal bag, and every match of a rule are the same steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -125,17 +130,17 @@ abbrev Xm := Presentation.Schematic.X
 abbrev Em := Presentation.Schematic.E
 
 /-- **Every rule of the machine takes a row.** -/
-theorem program_takes : ∀ r ∈ ({r | r ∈ program} : Program _), r.body.take ≠ [] := by
+theorem program_takes : ∀ r ∈ (Program.ofList program), r.body.take ≠ [] := by
   intro r inside
-  obtain ⟨n, -, rfl⟩ := List.mem_map.mp inside
+  obtain ⟨n, -, rfl⟩ := List.mem_map.mp (Program.mem_ofList.mp inside)
   simp [rule, rowRule]
 
 /-- **A firing of the machine keeps one present row.** -/
 theorem present_one_after {s : SState ℕ} (one : s.present.card = 1)
-    {g : Firing ℕ Em {r | r ∈ program} s.frame} (admitted : g.Admits Xm s) :
+    {g : Firing ℕ Em (Program.ofList program) s.frame} (admitted : g.Admits Xm s) :
     (g.result Xm s).present.card = 1 := by
   obtain ⟨a, isA⟩ := Finset.card_eq_one.mp one
-  obtain ⟨n, -, isRule⟩ := List.mem_map.mp g.member
+  obtain ⟨n, -, isRule⟩ := List.mem_map.mp (Program.mem_ofList.mp g.member)
   obtain ⟨⟨-, -, -, takeLength, -, produceLength, -⟩, enabled, -, -⟩ := admitted
   rw [← isRule] at takeLength produceLength
   obtain ⟨o, taken⟩ := List.length_eq_one_iff.mp (show g.selection.taken.length = 1 from takeLength.symm)
@@ -167,7 +172,7 @@ theorem present_one_along {c : Turing.ToPartrec.Code} {v : List ℕ} {s' : SStat
 
 /-- **From the pending evaluation, the bag step and the step of the machine reach the same states.** -/
 theorem reach_iff (c : Turing.ToPartrec.Code) (v : List ℕ) (s' : SState ℕ) :
-    Relation.ReflTransGen (Succ (bagStep Xm ℕ Em {r | r ∈ program}).toStep) (start c v) s' ↔
+    Relation.ReflTransGen (Succ (bagStep Xm ℕ Em (Program.ofList program)).toStep) (start c v) s' ↔
       Relation.ReflTransGen (Succ (schematicStep ℕ program).toStep) (start c v) s' := by
   constructor
   · intro reach
@@ -175,18 +180,18 @@ theorem reach_iff (c : Turing.ToPartrec.Code) (v : List ℕ) (s' : SState ℕ) :
     | refl => exact Relation.ReflTransGen.refl
     | tail _ step' earlier =>
         refine Relation.ReflTransGen.tail earlier ?_
-        exact (bagStep_iff_step Xm ℕ Em {r | r ∈ program} (present_one_along earlier).le program_takes
+        exact (bagStep_iff_step Xm ℕ Em (Program.ofList program) (present_one_along earlier).le program_takes
           _).mp step'
   · intro reach
     induction reach with
     | refl => exact Relation.ReflTransGen.refl
     | tail _ step' earlier =>
-        exact Relation.ReflTransGen.tail earlier (succ_bagStep_of_succ Xm ℕ Em {r | r ∈ program} step')
+        exact Relation.ReflTransGen.tail earlier (succ_bagStep_of_succ Xm ℕ Em (Program.ofList program) step')
 
 /-- **The bag step computes what the machine computes**: from the pending evaluation of `c` on `v` it
 reaches a state that reads as the halted row with output `w` exactly when `w ∈ c.eval v`. -/
 theorem bag_halts_iff (c : Turing.ToPartrec.Code) (v w : List ℕ) :
-    (∃ s', Relation.ReflTransGen (Succ (bagStep Xm ℕ Em {r | r ∈ program}).toStep) (start c v) s' ∧
+    (∃ s', Relation.ReflTransGen (Succ (bagStep Xm ℕ Em (Program.ofList program)).toStep) (start c v) s' ∧
       HaltedWith w s') ↔ w ∈ c.eval v := by
   rw [← halts_iff c v w]
   constructor

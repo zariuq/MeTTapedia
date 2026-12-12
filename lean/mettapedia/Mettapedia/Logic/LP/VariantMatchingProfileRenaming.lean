@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.VariantMatching
+module
+
+public import Mettapedia.Logic.LP.VariantMatching
 
 /-!
 # Renaming a declared variant comparison
@@ -7,6 +9,8 @@ The comparison of constants is unaffected by a change of variable
 coordinates. The separate test on paired variable names must respect
 that change. A bijective witness remains bijective.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

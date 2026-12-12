@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.Hyperuniverse.Capabilities
-import Mettapedia.SetTheory.Hyperuniverse.Continuum
-import Mathlib.SetTheory.Cardinal.Aleph
+module
+
+public import Mettapedia.SetTheory.Hyperuniverse.Capabilities
+public import Mettapedia.SetTheory.Hyperuniverse.Continuum
+public import Mathlib.SetTheory.Cardinal.Aleph
 
 /-!
 # Dependent sums of codes and the continuum hypothesis
@@ -12,6 +14,8 @@ when every subset of the carrier is finite, countably infinite, or of size
 the continuum. In the other direction every dependent sum of member types
 injects into a product of two copies of the carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

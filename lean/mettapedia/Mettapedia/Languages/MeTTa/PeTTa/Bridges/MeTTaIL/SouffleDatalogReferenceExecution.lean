@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogSourceCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogReferenceReader
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogSourceCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogReferenceReader
 
 /-! The complete source reference composes with actual preparation and the
 retained MeTTa closure. Native parser qualification remains separate. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Validating an append against a pure query's read footprint
@@ -10,6 +12,8 @@ Only the new rows need inspection once the previous prefix is established.
 Storage identity, preservation of that prefix and external semantic authority
 are separate obligations of an implementation using this law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalCounter
+module
+
+public import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalCounter
+import all Init.Prelude
 
 /-!
 # Typed admission of the authored natural eliminator rows
@@ -13,6 +16,9 @@ This is a concrete declaration binding, not a generic inductive elaborator or a
 new type checker. Raw root execution alone still grants no typing authority;
 the complete raw signature is not claimed to be `IndexedFamily.Authorized`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -191,7 +197,7 @@ theorem constructor_in_candidate (branch : Branch) :
   | zero => exact List.mem_cons_self
   | succ => exact List.mem_cons_of_mem _ List.mem_cons_self
 
-private def substitutedInstance {scope : Nat} (branch : Branch)
+def substitutedInstance {scope : Nat} (branch : Branch)
     (context : Tower.Ctx scope) (substitution : Sub Tower.Head branch.arity scope)
     (typed : CtxMor NativeNaturalVectorFamilies.rules branch.schema.context context substitution) :
     NativeNaturalVectorFamilies.TypedIotaInstance context

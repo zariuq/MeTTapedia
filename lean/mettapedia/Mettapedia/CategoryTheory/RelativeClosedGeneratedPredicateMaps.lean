@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateSourceOperations
-import Mettapedia.CategoryTheory.ConjunctiveClosedTheory
-import Mettapedia.CategoryTheory.InternalPredicateImplicationMaps
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateSourceOperations
+public import Mettapedia.CategoryTheory.ConjunctiveClosedTheory
+public import Mettapedia.CategoryTheory.InternalPredicateImplicationMaps
 
 /-!
 # Predicate declarations through generated signature maps
@@ -11,6 +13,9 @@ map of the internal conjunctive objects. The four finite laws and the three
 implication diagrams transport through that map; no whole-context
 preservation condition is supplied separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

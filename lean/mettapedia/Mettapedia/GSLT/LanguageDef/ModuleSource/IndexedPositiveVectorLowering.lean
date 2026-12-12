@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLowering
-import Mettapedia.TypeTheory.IndexedPositiveContainer
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLowering
+public import Mettapedia.TypeTheory.IndexedPositiveContainer
 
 /-!
 # Textual lowering for a length-indexed Vector of recursive children
@@ -10,6 +12,8 @@ registry.  It accepts an `Answer` field, direct recursive fields, and
 binder.  The resolved code erases to `IndexedPositiveContainer.Code`, keeping
 the Vector output expression distinct from the recursive child-family index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

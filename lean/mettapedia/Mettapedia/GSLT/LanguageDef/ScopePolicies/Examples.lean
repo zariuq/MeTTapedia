@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Composition
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.LifetimeReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Composition
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.LifetimeReadout
 
 /-!
 # Further examples, positive and negative
@@ -21,6 +23,8 @@ import Mettapedia.GSLT.LanguageDef.ScopePolicies.LifetimeReadout
   ownership policy elaborates a program to; on explicit programs all ownership
   policies have one image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

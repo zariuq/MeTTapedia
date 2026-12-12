@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaPrivateGroundBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceContractReturns
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaPrivateGroundBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceContractReturns
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Actual protected source returns and concrete intrinsic guards
@@ -16,6 +22,9 @@ typed Destination overlay and Unifying are the same whole machine. The
 native allocator, physical caller-record lowering, classifier authority and
 declaration currentness remain separate admission obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

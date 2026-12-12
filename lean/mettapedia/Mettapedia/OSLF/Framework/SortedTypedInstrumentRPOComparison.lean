@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentArrowSupport
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentArrowSupport
 
 /-!
 # Complete RPO and IPO comparison at arbitrary original sorted bounds
@@ -14,6 +16,8 @@ The comparison concerns original spans and original bounds. Administrative
 observer bounds retain positive support and are not identified with source
 bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

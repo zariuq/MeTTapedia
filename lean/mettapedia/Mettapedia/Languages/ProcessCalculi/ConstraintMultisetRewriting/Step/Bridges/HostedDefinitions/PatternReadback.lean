@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompiler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompiler
 
 /-!
 # A literal hosted match determines an actual native schema substitution
@@ -10,6 +12,9 @@ One decoded environment is used for all occurrences, including repeated
 variables. The extra continuation slot is never interpreted as an object
 variable. Unused native slots receive an irrelevant fixed term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.KeyFrontRanges
+module
+
+public import Mettapedia.Machines.Cursor.KeyFrontRanges
 
 /-!
 # Complete ground-front candidate selection
@@ -9,6 +11,8 @@ commute with this expansion. The theorem below permits independent query and
 stored-row substitutions. Any shorter rigid front remains sound, so a bounded
 index may truncate a front rather than impose a limit on source terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

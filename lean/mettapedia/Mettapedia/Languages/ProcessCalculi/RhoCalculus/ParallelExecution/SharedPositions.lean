@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.ContinuationPlacement
-import Mettapedia.Machines.NameSupplies.SharedSupplies
-import Mettapedia.Machines.NameSupplies.BalancedPieces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.ContinuationPlacement
+public import Mettapedia.Machines.NameSupplies.SharedSupplies
+public import Mettapedia.Machines.NameSupplies.BalancedPieces
 
 /-!
 # Shared positions for the rho COMM
@@ -40,6 +42,9 @@ bound (`shared_generator_unbounded`; the first two in `shared_generator_first_ze
 Naming disciplines see supplies (and the channel and finder of a COMM), not processes: any live task
 may draw names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

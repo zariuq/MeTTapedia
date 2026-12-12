@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsZero
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsZero
 
 /-!
 # A heap discipline for array bases
@@ -7,6 +9,8 @@ This optional invariant concerns array descriptors only. Ordinary references
 may address record fields, as required by native scalar output parameters.
 It grants neither pointer liveness nor ownership.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

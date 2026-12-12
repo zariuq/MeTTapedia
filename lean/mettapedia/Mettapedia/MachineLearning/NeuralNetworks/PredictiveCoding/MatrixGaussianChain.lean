@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
+public import Mathlib.Tactic
 
 /-!
 # Matrix-valued linear-Gaussian predictive-coding chains
@@ -9,6 +11,8 @@ chains.  Every node is a real vector, every link has a matrix gain, and the
 flattened residual field has an arbitrary positive-definite (not necessarily
 block-diagonal) precision matrix.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

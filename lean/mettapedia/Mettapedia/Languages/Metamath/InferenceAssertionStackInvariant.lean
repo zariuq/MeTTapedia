@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionResultFrame
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionResultFrame
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

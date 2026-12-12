@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 
 /-!
 # Executing an authored rule with retained binding contexts
@@ -11,6 +13,9 @@ instantiated from the completed assignment. Missing contextual data declines
 execution. A further premise interpreter is needed for occurrences whose
 dependency spines are nonempty inside a premise.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
 

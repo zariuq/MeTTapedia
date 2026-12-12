@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSelection
-import Mettapedia.GSLT.Contracts.OccurrenceExecution
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSelection
+public import Mettapedia.GSLT.Contracts.OccurrenceExecution
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Composing compiled firing schedules
@@ -10,6 +12,9 @@ search to the next schedule. Exhaustion and a still-pending command are not such
 Every finite source firing path has a compiled schedule with exactly its ordered sequence
 of post-publication stores. The per-poll fuel can be chosen once for that path.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

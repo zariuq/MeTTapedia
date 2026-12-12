@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.PatternSourceSupport
-import Mettapedia.KR.ConceptOntology.CredalFormation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.PatternSourceSupport
+public import Mettapedia.KR.ConceptOntology.CredalFormation
 
 /-!
 # Credal banks of canonical program schemas
@@ -17,6 +19,9 @@ Raw patterns enter the classifier only through `canonicalSchema`.  Hence the
 classification is invariant under concrete hole names and under swapping the
 two inputs of anti-unification.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSchemaCredalBank
 

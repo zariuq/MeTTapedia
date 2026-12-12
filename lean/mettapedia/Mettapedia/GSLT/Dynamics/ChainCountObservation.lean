@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ChainMoments
+module
+
+public import Mettapedia.GSLT.Dynamics.ChainMoments
+
+@[expose] public section
 
 /-!
 # Complete path counts through continuations
@@ -93,3 +97,5 @@ theorem equal_counts_do_not_preserve_ordered_answers :
 end Controls
 
 end Mettapedia.GSLT.Dynamics.ChainCountObservation
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Numbers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Numbers
 
 /-!
 # A second mechanism: a guard on every made row
@@ -22,6 +24,9 @@ determines its derivation. For a type whose rows do not determine their premises
 for a derivation; restricting writers to the constructors needs no such search, because each firing
 of a constructor carries its own premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

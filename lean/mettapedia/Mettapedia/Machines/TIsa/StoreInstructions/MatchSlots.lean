@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.Execution
-import Mettapedia.Machines.TIsa.X86PlacedQwordStore
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.Execution
+public import Mettapedia.Machines.TIsa.X86PlacedQwordStore
 
 /-!
 # Native OPEN changes a match reference
@@ -9,6 +11,9 @@ selects the constructed empty match, including the matcher's own
 initial binding value. OPEN can reset the level without touching old
 payloads or an adjacent level.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -113,11 +118,11 @@ theorem lower_open_x86 [DecidableEq V] (matcher : Matcher T V B) (d : Directory 
 
 namespace Examples
 
-private def addBinding : Matcher Unit ℕ ℕ :=
+def addBinding : Matcher Unit ℕ ℕ :=
   ⟨5, fun binding _ value => some (binding + value), fun binding _ => some binding⟩
 
-private def oldAttempt : Match ℕ ℕ := ⟨12, [7], [9], [], [42]⟩
-private def slot : Directory 1 ℕ ℕ := ⟨fun _ => 512, #[oldAttempt]⟩
+def oldAttempt : Match ℕ ℕ := ⟨12, [7], [9], [], [42]⟩
+def slot : Directory 1 ℕ ℕ := ⟨fun _ => 512, #[oldAttempt]⟩
 
 theorem empty_descriptor_keeps_matcher_initial_value :
     (decode addBinding slot 0).map (fun found => (found.bindings, found.taken, found.made)) =

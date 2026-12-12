@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.ProgramTextRounds
+module
+
+public import Mettapedia.GSLT.Compilation.ProgramTextRounds
 
 /-! # Recording ground firings of a positive program
 
@@ -8,6 +10,9 @@ read nor produce that head. Erasing records recovers each simultaneous
 source round. A record exists precisely for an enabled instance in an
 earlier round.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ProgramText.Recording
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

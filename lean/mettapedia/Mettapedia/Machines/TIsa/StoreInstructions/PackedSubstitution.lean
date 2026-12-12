@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedUnifierAction
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedUnifierAction
 
 /-!
 # Substitution with shared older term handles
@@ -7,6 +9,9 @@ One elimination translates application edges through the handle map of
 earlier terms. It appends a new application only if an edge changed.
 The old arena is still available for other work lists and suspensions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -358,7 +363,7 @@ theorem remap_pending_exact (symbols : Symbols σ) (source : Arena) (substitutio
 
 namespace Examples
 
-private def arena : Arena :=
+def arena : Arena :=
   ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 42⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 1⟩, ⟨⟨2, 1⟩, 1, 1⟩], #[0, 1]⟩
 
 theorem variable_replacement_keeps_the_old_arena :

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCrossContextQualifiedPaths
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedApplicationComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFunctionRelations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCrossContextQualifiedPaths
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedApplicationComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFunctionRelations
 
 /-!
 # Comparing computed lambda bodies across retained product domains
@@ -10,6 +12,8 @@ the context in which its body was checked. A qualified computation in each of
 these distinct contexts can be compared at any argument admitted to both
 domains, provided both computations reach one structurally interpreted term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

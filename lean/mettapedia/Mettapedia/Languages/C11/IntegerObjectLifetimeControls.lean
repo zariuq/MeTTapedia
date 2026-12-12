@@ -1,8 +1,10 @@
-import Mettapedia.Languages.C11.IntegerObjectInitialization
-import Mettapedia.Languages.C11.AutomaticObjectScopes
-import Mettapedia.Languages.C11.CestaDeclarationReservations
-import Mettapedia.Languages.C11.IntegerMemoryProfiles
-import Mettapedia.Languages.C11.CestaLocatedExpressions
+module
+
+public import Mettapedia.Languages.C11.IntegerObjectInitialization
+public import Mettapedia.Languages.C11.AutomaticObjectScopes
+public import Mettapedia.Languages.C11.CestaDeclarationReservations
+public import Mettapedia.Languages.C11.IntegerMemoryProfiles
+public import Mettapedia.Languages.C11.CestaLocatedExpressions
 
 /-!
 # Constructed integer declarations, scope exit and Cesta controls
@@ -13,6 +15,9 @@ owned indeterminate bytes and retired lifetime identities. Actual CDecl
 constructor forms supply declarations for scalar/array reservation; zero
 initializer descriptors remain separate from lifetime-entry contents.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

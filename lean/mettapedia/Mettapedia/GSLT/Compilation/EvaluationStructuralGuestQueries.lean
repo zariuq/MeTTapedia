@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralQueries
-import Mettapedia.GSLT.Control.StructuralContractionRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralQueries
+public import Mettapedia.GSLT.Control.StructuralContractionRuns
 
 /-! # Answer demand measured in guest contractions
 
@@ -7,6 +9,9 @@ The same answer-demand scheduler can visit either logical machine steps or
 guest contractions. Here its initial layer settles administration before
 reporting, and subsequent layers advance one guest contraction apiece.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -23,11 +28,11 @@ def Program.cut (p : Program) (env : Engine.RelationEnv) (q : SafeState) : Guest
 
 def seed (t : Pattern) : SafeState := ⟨.run (.eval t) [],by simp [Safe]⟩
 
-private def guestReport : GuestThread → Option (List Witness × Pattern)
+def guestReport : GuestThread → Option (List Witness × Pattern)
   | (h,.value v) => some (h.reverse,v)
   | (_,.branches _) => none
 
-private def guestNext (p : Program) (env : Engine.RelationEnv) : GuestThread → List GuestThread
+def guestNext (p : Program) (env : Engine.RelationEnv) : GuestThread → List GuestThread
   | (_,.value _) => []
   | (h,.branches xs) => xs.map (fun (word,q) => (word.reverse ++ h,p.cut env q))
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
 
 /-!
 # Checked rule application and the existing operational proof machine
@@ -10,6 +12,9 @@ event trace retains every rule instance and premise occurrence. The OSLF
 closure diamond expresses existence of such a completion, not a proof-search
 decision procedure or correctness of the C evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

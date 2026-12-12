@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Lean
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Lean
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
 
 /-!
 # candidate recursive-workload reference instance
@@ -21,6 +23,9 @@ equation selection and recursive application, and `choose` to ordered
 superposition.  The generic Need machine continues to own cells, worlds,
 branching, caching, retry, and receipts.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 
@@ -93,7 +98,7 @@ inductive Resume where
   | resampleSecondReturned (firstValue : Nat)
 deriving DecidableEq, Repr
 
-private def choiceAlternatives : Nat → List Nat → List (Rule × Local)
+def choiceAlternatives : Nat → List Nat → List (Rule × Local)
   | _, [] => []
   | occurrence, value :: rest =>
       (.choose occurrence, .output (.value value)) ::
@@ -118,7 +123,7 @@ def alternatives : Origin → List (Rule × Local)
   | .effectThen effect value =>
       [(.effectThen, .perform effect value)]
 
-private def continueValue (outcome : Outcome) (next : Nat → Local) : Local :=
+def continueValue (outcome : Outcome) (next : Nat → Local) : Local :=
   match outcome with
   | .value value => next value
   | .stableFault fault => .output (.stableFault fault)

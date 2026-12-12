@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteRulePlanCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteRulePlanCompilation
 
 /-!
 # Fused source-derived decision program for the completed-call executor
@@ -10,6 +12,9 @@ carries its exact source index and its compiled matcher, ordered-premise, and
 reconstruction plan.  Evaluation is proved equal to the executor language's
 contextual semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

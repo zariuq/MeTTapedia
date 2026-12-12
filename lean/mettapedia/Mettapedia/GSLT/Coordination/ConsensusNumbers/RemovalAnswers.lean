@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.StepSpace
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.StepSpace
 
 /-!
 # What a removal answers does not matter beyond two processes
@@ -63,6 +65,8 @@ matters (`not_solvable_of_stateBlind`).
   state-blind. Atomicity on many cells is not what makes removal harmless; it is that removals
   commute.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

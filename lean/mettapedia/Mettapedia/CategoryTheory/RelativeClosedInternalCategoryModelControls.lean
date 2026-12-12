@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelRealization
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryCategoryControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelRealization
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryCategoryControls
 
 /-!
 # Complete generated readings across a nonidentity program comparison
@@ -10,6 +12,8 @@ ports and units while retaining every weighted edge. Composition is read
 through the independent matching-pair universal property at arbitrary stages.
 Endpoint-only observations cannot recover distinct edge weights.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

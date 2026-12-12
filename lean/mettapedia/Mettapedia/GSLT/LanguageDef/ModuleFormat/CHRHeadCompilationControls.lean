@@ -1,14 +1,28 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRVariableCaptures
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPlanReading
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRCanonicalPublication
-import Mettapedia.Languages.CHR.Examples
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRVariableCaptures
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRVariableCaptures
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPlanReading
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPlanReading
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRCanonicalPublication
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRCanonicalPublication
+public import Mettapedia.Languages.CHR.Examples
+public meta import Mettapedia.Languages.CHR.Examples
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public meta import Mettapedia.OSLF.MeTTaIL.CanonicalBags
 
 /-! Controls use the actual CHR compiler and shared scoped matcher. They
 separate repeated-variable equality, distinct resource positions and literal
 pool identity. These are executable regression checks, complementing the
 general kernel-checked readback laws. Successful head proposals still require
 guards and history authorization in the controller. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

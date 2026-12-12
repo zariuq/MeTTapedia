@@ -1,12 +1,14 @@
-import Mettapedia.ProbabilityTheory.Exchangeability
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.UniversalAI.SolomonoffMeasure
-import Mettapedia.UniversalAI.SolomonoffPrior
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMixtureRepresentation
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.UniversalAI.SolomonoffMeasure
+public import Mettapedia.UniversalAI.SolomonoffPrior
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMixtureRepresentation
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Solomonoff Induction Restricted to Exchangeable and Markov Domains
@@ -51,6 +53,9 @@ This gives the closed form of the predictor (Beta-Bernoulli conjugacy).
 - [Diaconis & Freedman 1980](https://projecteuclid.org/journals/annals-of-probability/volume-8/issue-4/Finite-Exchangeable-Sequences/10.1214/aop/1176994663.full) - finite exchangeability
 
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SolomonoffExchangeable
 

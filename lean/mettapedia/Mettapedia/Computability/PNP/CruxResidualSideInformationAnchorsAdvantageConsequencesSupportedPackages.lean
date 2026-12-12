@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsAdvantageConsequencesPrediction
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsAdvantageConsequencesPrediction
 
 /-!
 # P vs NP crux: residual side-information supported-package consequences
 
 Supported obstruction package consequences for residual side-information advantage claims.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

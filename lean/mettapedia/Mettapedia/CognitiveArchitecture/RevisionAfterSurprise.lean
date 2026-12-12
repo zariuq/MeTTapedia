@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.NoisySensorRevision
-import Mettapedia.CognitiveArchitecture.ContinuingRevision
+module
+
+public import Mettapedia.CognitiveArchitecture.NoisySensorRevision
+public import Mettapedia.CognitiveArchitecture.ContinuingRevision
 
 /-! # A sensor surprise and two bilateral revisions on the same store
 
@@ -9,6 +11,9 @@ original purpose in two revisions. Both the booking receipt and a separately
 outstanding obligation survive. Two old endorsements of a different change
 still exist, but their issuing epoch no longer matches the current purpose.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.RevisionAfterSurprise
 
@@ -25,15 +30,15 @@ noncomputable section
 def leave : Edit := ⟨0,0,1⟩
 def restore : Edit := ⟨1,1,0⟩
 def obsolete : Edit := ⟨0,0,2⟩
-private def sign (p : Bool) (e : Edit) : Occ := (endorsement p e.source e.target,0)
-private def obligation : Occ := (promise 1 4,7)
-private def seats : List Occ := [(seat false,0),(seat true,0)]
+def sign (p : Bool) (e : Edit) : Occ := (endorsement p e.source e.target,0)
+def obligation : Occ := (promise 1 4,7)
+def seats : List Occ := [(seat false,0),(seat true,0)]
 
 def initial : Conf := ⟨[],([(Expr.sym 0,0),(Expr.sym 1,1),(purpose leave.source,0),obligation,
   sign false leave,sign true leave,sign false restore,sign true restore,sign false obsolete,sign true obsolete]
   ++ seats).toFinset⟩
 def booked := (Visit.book 1).selection.result Prod.fst Visit.visit initial
-private def pick (e : Edit) : Selection Occ :=
+def pick (e : Edit) : Selection Occ :=
   ⟨[(purpose e.source,0),sign false e,sign true e],seats,[(purpose e.target,0),(transitionLabel 13 e.source e.target,0)]⟩
 def away := (pick leave).result Prod.fst (rule leave) booked
 def homeAgain := (pick restore).result Prod.fst (rule restore) away

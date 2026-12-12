@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInstantiation
-import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaObjectAssignment
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInstantiation
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaObjectAssignment
 
 /-! # Closed object-valued assignments through the authored scoped runner -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF

@@ -1,7 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.ReceiptControls
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.OccurrenceControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.ReceiptControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.ReceiptControls
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.OccurrenceControls
 
 /-! # Executable full-receipt equation-profile controls -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.RuntimeControls
 

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRCanonicalData
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPlanReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRCanonicalData
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPlanReading
 
 /-! Canonical publication leaves the ordered environment and selected heads
 unchanged and reorders only the bag remainder. Source matching, the active
 occurrence and propagation key survive that change of representation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

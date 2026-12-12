@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticForward
-import Mettapedia.Languages.Agda.StaticSpecification.TypedSubstitution
-import Mettapedia.Languages.Agda.Structural.StaticAdmission
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticForward
+public import Mettapedia.Languages.Agda.StaticSpecification.TypedSubstitution
+public import Mettapedia.Languages.Agda.Structural.StaticAdmission
 
 /-!
 # Admitting independently derived contexts and substitutions
@@ -10,6 +12,9 @@ boundaries and every variable image of a source typed substitution. This is a
 translation into the actual admitted structural context category. It neither
 selects evidence from a proposition nor presumes static reflection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

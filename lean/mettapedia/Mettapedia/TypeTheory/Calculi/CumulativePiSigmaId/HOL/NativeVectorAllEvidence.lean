@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateStructuralProofs
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateStructuralProofs
 
 /-!
 # Packing and recovering evidence for the actual All computation
@@ -9,6 +11,9 @@ cons witness packs head and recursive evidence. Decoding retains reconstruction
 and recovers both guards, using the same open tail and predecessor index.
 Recursor and pair-projection premises remain separate retained proof inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

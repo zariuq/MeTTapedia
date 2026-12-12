@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofBinderResolution
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofBinderResolution
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
+
+@[expose] public section
 
 /-!
 # Official FOF AST elaboration
@@ -24,7 +28,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
 open Mettapedia.GSLT.LanguageDef.TptpFofBinderResolution
 open Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity
-open Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
+open Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef hiding a
 
 def decodeVariableName? : Pattern -> Option String
   | .apply "tptp92-ast:variable:alt-1" [
@@ -80,18 +84,18 @@ def decodeNumberHead? : Pattern -> Option FunctionHead
       some ⟨.real, lexeme⟩
   | _ => none
 
-private def conjunction : List NamedFormula -> NamedFormula
+def conjunction : List NamedFormula -> NamedFormula
   | [] => .verum
   | formula :: formulas => formulas.foldl NamedFormula.and formula
 
-private def disjunction : List NamedFormula -> NamedFormula
+def disjunction : List NamedFormula -> NamedFormula
   | [] => .falsum
   | formula :: formulas => formulas.foldl NamedFormula.or formula
 
-private def bindAll (binders : List String) (body : NamedFormula) : NamedFormula :=
+def bindAll (binders : List String) (body : NamedFormula) : NamedFormula :=
   binders.foldr NamedFormula.all body
 
-private def bindEx (binders : List String) (body : NamedFormula) : NamedFormula :=
+def bindEx (binders : List String) (body : NamedFormula) : NamedFormula :=
   binders.foldr NamedFormula.ex body
 
 mutual
@@ -406,7 +410,7 @@ theorem elaborate_preserves_source {raw : Pattern} {result : ElaboratedFof}
 
 namespace Canary
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 def token (kind lexeme : String) : Pattern := a kind [a lexeme]
@@ -582,3 +586,5 @@ end Canary
 #print axioms Canary.lower_and_single_quoted_atomic_words_share_identity
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialFofElaboration
+
+end

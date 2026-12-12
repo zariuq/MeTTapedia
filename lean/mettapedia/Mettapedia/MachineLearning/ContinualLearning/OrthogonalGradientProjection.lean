@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.GradientProjectionMemory
-import Mathlib.LinearAlgebra.Matrix.DotProduct
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.GradientProjectionMemory
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Multi-direction orthogonal gradient projection
@@ -22,6 +24,8 @@ It also exposes two essential boundaries: a full stored basis leaves no
 plasticity, and a nonorthonormal stored basis can turn the nominal
 "projected" negative gradient into a strict ascent direction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

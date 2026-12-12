@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteMatrixOperatorBounds
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteMatrixOperatorBounds
 
 /-!
 # Finite coordinatewise evaluation-error certificates
@@ -13,6 +15,9 @@ radii, which then instantiates `LocalEvaluationErrorCertificate`.
 No interval algorithm or floating-point model is assumed here.  The theorem
 only checks the finite certificate after its coordinate bounds are supplied.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -85,10 +90,10 @@ def CoordinatewiseMismatchCertificate.toLocalEvaluationErrorCertificate
 
 /-! ## Positive and negative fixtures -/
 
-private def twoOnes : EuclideanSpace ℝ (Fin 2) :=
+def twoOnes : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun _ : Fin 2 ↦ (1 : ℝ)
 
-private def unitCoordinateRadius : Fin 2 → ℝ := fun _ ↦ 1
+def unitCoordinateRadius : Fin 2 → ℝ := fun _ ↦ 1
 
 private def twoOnesCertificate : CoordinatewiseMismatchCertificate
     twoOnes 0 unitCoordinateRadius where

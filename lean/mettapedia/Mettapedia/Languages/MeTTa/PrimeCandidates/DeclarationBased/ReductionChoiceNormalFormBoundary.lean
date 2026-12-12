@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.QuotationChoiceGluingMorphisms
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.QuotationChoiceGluingMorphisms
 
 /-!
 # Reduction, choice, and the boundary of unique normal forms
@@ -22,6 +24,9 @@ This is a LanguageDef example, not a normalization theorem for cumulative-tower
 typing or an adopted language.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

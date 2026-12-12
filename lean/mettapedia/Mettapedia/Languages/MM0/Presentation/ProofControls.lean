@@ -1,6 +1,14 @@
-import Mettapedia.Languages.MM0.Presentation.ProofTheory
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ProofTheory
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! # Positive and adversarial controls for complete supplied MM0 checking -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -13,10 +21,10 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => proofProgram
 local notation "H" => dataEqualityHost
 
-private def implies (left right : Preterm) : Preterm := (Preterm.term 0).applyArgs [left, right]
-private def mpDeclaration : TheoremDecl :=
+def implies (left right : Preterm) : Preterm := (Preterm.term 0).applyArgs [left, right]
+def mpDeclaration : TheoremDecl :=
   ⟨[.regular 1 ∅, .regular 1 ∅], [.var 0, implies (.var 0) (.var 1)], .var 1⟩
-private def theory : Theory :=
+def theory : Theory :=
   { sorts := [(0, {}), (1, { provable := true })]
     terms := [(0, ⟨[.regular 1 ∅, .regular 1 ∅], 1, ∅⟩),
       (1, ⟨[.regular 1 ∅], 1, ∅⟩), (2, ⟨[], 1, ∅⟩), (3, ⟨[], 1, ∅⟩),
@@ -27,11 +35,11 @@ private def theory : Theory :=
       (3, ⟨[.bound 0, .bound 0], [], .term 2⟩),
       (4, ⟨[.regular 1 ∅], [.var 0, .var 0], .var 0⟩),
       (5, ⟨[], [], .var 0⟩), (6, ⟨[], [.var 0], .term 2⟩)] }
-private def context : Context :=
+def context : Context :=
   [.regular 1 ∅, .regular 1 ∅, .bound 0, .regular 1 {2}, .bound 0]
-private def hypotheses : List Preterm := [.var 0, implies (.var 0) (.var 1)]
-private def mp : ProofWitness := .theoremApp 0 [.var 0, .var 1] [.hyp 0, .hyp 1]
-private def inputs (current : Theory) (locals : List Preterm) (witness : ProofWitness) (claim : Preterm) : List Term :=
+def hypotheses : List Preterm := [.var 0, implies (.var 0) (.var 1)]
+def mp : ProofWitness := .theoremApp 0 [.var 0, .var 1] [.hyp 0, .hyp 1]
+def inputs (current : Theory) (locals : List Preterm) (witness : ProofWitness) (claim : Preterm) : List Term :=
   [encodeTable current.terms, encodeDefinitions current.definitions, encodeTheorems current.theorems,
     encodeContext context, encodeExpressions locals, encodeProof witness, encode claim]
 
@@ -166,10 +174,10 @@ theorem definition_conversion_computes_substitution :
     Applies P H "mm0:check-proof" (inputs theory hypotheses (.conversion (.symm (.unfold 1 [.var 0] [])) (.hyp 0)) (.app (.term 1) (.var 0))) (.sym "True") :=
   accepts theory hypotheses (.conversion (.symm (.unfold 1 [.var 0] [])) (.hyp 0)) (.app (.term 1) (.var 0)) (by decide +kernel)
 
-private def reversedTheory : Theory :=
+def reversedTheory : Theory :=
   { theory with theorems := (0, ⟨mpDeclaration.arguments, mpDeclaration.hypotheses.reverse, mpDeclaration.conclusion⟩) :: theory.theorems }
 
-private def changedAxiom : Theory :=
+def changedAxiom : Theory :=
   { theory with theorems := (1, ⟨[], [], .term 3⟩) :: theory.theorems }
 
 theorem changed_premise_order_rejects_original_certificate :

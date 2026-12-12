@@ -1,5 +1,7 @@
-import Mettapedia.Logic.InformationFlow.Label
-import Mettapedia.Logic.InformationFlow.ObservationalSecurity
+module
+
+public import Mettapedia.Logic.InformationFlow.Label
+public import Mettapedia.Logic.InformationFlow.ObservationalSecurity
 
 /-!
 # Labeled query results and their observations
@@ -15,6 +17,8 @@ multiplicity. Row filtering also cannot repair a public result whose presence
 was controlled by a secret. A label for the whole query response must cover
 the empty response and the query's control dependencies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

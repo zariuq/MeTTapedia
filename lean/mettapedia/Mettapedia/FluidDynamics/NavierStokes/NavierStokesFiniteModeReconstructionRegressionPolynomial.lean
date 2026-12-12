@@ -1,4 +1,10 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeReconstructionRegressionCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeReconstructionRegressionCore
+
+import all Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeReconstructionRegressionCore
+
+@[expose] public section
 
 /-!
 # Polynomial Regression Tests for Finite-Mode Reconstruction
@@ -53,8 +59,8 @@ theorem finiteModeFiniteHomogeneousPolynomialPressurePrimitive_pderiv_regression
 the differentiated coordinate. -/
 theorem finiteModePolynomial_coeff_pderiv_regression
     (i : Fin 3) (d : Fin 3 →₀ ℕ) (φ : MvPolynomial (Fin 3) ℝ) :
-    MvPolynomial.coeff d (MvPolynomial.pderiv i φ) =
-      MvPolynomial.coeff (d + Finsupp.single i 1) φ *
+    (MvPolynomial.pderiv i φ).coeff d =
+      φ.coeff (d + Finsupp.single i 1) *
         ((d i + 1 : ℕ) : ℝ) :=
   finiteModePolynomial_coeff_pderiv i d φ
 

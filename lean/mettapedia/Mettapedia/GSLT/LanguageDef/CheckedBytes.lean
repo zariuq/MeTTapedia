@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Nodup
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Nodup
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Byte-buffer permissions
@@ -14,6 +16,8 @@ This is a sequential byte-buffer model. A native interface must realize its
 declared lifetime, allocation, initialized-range and effect contracts. The
 model is separate from general C pointer semantics and from graph ownership.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -85,7 +89,7 @@ def CanAccess (s : State) (binding : Binding) (writing : Bool) : Prop :=
 instance (s : State) (binding : Binding) (writing : Bool) :
     Decidable (CanAccess s binding writing) := by
   unfold CanAccess
-  infer_instance
+  exact instDecidableAnd
 
 def Unborrowed (s : State) (root : Nat) : Prop :=
   ∀ binding ∈ s.cells, binding.kind.loan = true → binding.root ≠ root

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
 
 /-!
 # Constructive bounded logic of small-covered future powers
@@ -14,6 +16,9 @@ separation is used explicitly. Arbitrary small-index union, fixed-bound
 Collection and indexed finality are not consequences of these finite and
 bounded constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.Set.Insert
-import Mettapedia.GSLT.Core.LooseRelationCompanions
+module
+
+public import Mathlib.Data.Set.Insert
+public import Mettapedia.GSLT.Core.LooseRelationCompanions
 
 /-!
 # Predicate transformers of proof-relevant relations
@@ -22,6 +24,8 @@ identity of its witnesses; the final canary proves this loss concretely.
 These are generic facts about relations and predicates.  No language,
 calculus, or runtime is selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

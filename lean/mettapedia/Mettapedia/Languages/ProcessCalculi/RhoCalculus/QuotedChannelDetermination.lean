@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelCalculus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelCalculus
 
 /-!
 # The observer class determined by parallel interaction, in the quoted-channel calculus
@@ -27,6 +29,8 @@ identity as its equivalence; the two fixed points are incomparable when
 classes and relations are both ordered by inclusion
 (`fixed_points_incomparable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

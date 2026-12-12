@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Chaitin.RowSearch
-import Mettapedia.Languages.Chaitin.TransitionEvaluation
-import Mettapedia.Languages.Chaitin.OperationalLaws
+module
+
+public import Mettapedia.Languages.Chaitin.RowSearch
+public import Mettapedia.Languages.Chaitin.TransitionEvaluation
+public import Mettapedia.Languages.Chaitin.OperationalLaws
 
 /-!
 # The historical interpreter's dynamic environment
@@ -9,6 +11,9 @@ The contract mentions precisely the names read by the three ordinary Lisp
 procedures. Rebinding their local parameters preserves the contract. The
 closed interpreter establishes it through the same nested lets as its source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

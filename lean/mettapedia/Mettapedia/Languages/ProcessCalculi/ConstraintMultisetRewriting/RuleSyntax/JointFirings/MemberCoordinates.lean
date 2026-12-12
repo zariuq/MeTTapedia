@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricTransport
 
 /-!
 # Local-coordinate changes of jointly fresh CMR members
@@ -8,6 +10,8 @@ guards at each member's own information after tells. A coordinate certificate
 compares local valuations and opened syntax. Joint freshness, admission and
 results are consequences, not fields of the certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,7 +144,7 @@ theorem realized_coordinates
 
 def coordinates_rename (names : Names signature.vars)
     (m : Member O (ext (FirstOrder.action signature)) P x)
-    (member : renameRule names.forward m.rule ∈ P') :
+    (member : P'.Occurrences (renameRule names.forward m.rule)) :
     MemberCoordinates m (Member.ofFiring (renameFiring names m.firing member)) := by
   let forward : Subst signature := fun v => .var (names.forward v)
   let backward : Subst signature := fun v => .var (names.backward v)

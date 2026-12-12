@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
 
 /-!
 # Semantic substitution outside the local binder scope
@@ -8,6 +10,8 @@ name or activate a drop. It performs only the semantic normalization already
 specified by COMM. The statement applies to the declaration-derived rho
 grammar and arbitrary free-name contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ExactStaticTypes
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ExactStaticTypes
 
 /-!
 # Typings kept under copying, and the run's answer typing
@@ -22,6 +24,9 @@ operations, is HE's typing of the atom then at the address, and while the
 arena's epoch is unchanged that atom is the build's value, whose `get-type`
 answers, read by solutions, are the recorded typing alone (`answer_typing`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

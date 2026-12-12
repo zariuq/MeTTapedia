@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringEventual
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentStrengthening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringEventual
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentStrengthening
 
 /-!
 # The pattern step is never pending on the inversion row
@@ -16,6 +18,9 @@ The other ways the step can be pending on a fragment pattern are outside this ro
 (read by the rigid rule when it occurs rigidly; a pruning when it occurs only under other metavariables), and an
 occurrence of `F` in `t` (the occurs check, or the intersection when `t` is a spine of `F`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

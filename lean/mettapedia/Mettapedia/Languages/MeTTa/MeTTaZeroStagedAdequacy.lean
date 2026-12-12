@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.MeTTaZero
-import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
-import Mettapedia.GSLT.Core.ClosureCriteria
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZero
+public import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
+public import Mettapedia.GSLT.Core.ClosureCriteria
 
 /-!
 # Staged semantic adequacy for query-first MeTTa Zero
@@ -16,6 +18,9 @@ equation was discovered.  Ground evidence remains visibly distinct.  Erasing
 the evidence after production recovers the query-first kernel exactly; the
 observer adds the inert result only after exact completed emptiness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZeroStagedAdequacy
 
@@ -52,7 +57,7 @@ structure ProducedOccurrence where
   result : Pattern
 deriving Repr, DecidableEq
 
-private structure QueryOccurrence where
+structure QueryOccurrence where
   evidence : QueryEvidence
   result : Pattern
 deriving DecidableEq

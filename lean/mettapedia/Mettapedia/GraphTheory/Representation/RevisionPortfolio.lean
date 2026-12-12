@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.RevisionQuery
-import Mettapedia.GraphTheory.Representation.RepresentationGSLT
+module
+
+public import Mettapedia.GraphTheory.Representation.RevisionQuery
+public import Mettapedia.GraphTheory.Representation.RepresentationGSLT
 
 /-!
 # A revision/query world model over the graph representation portfolio
@@ -15,6 +17,8 @@ two-write update.  Other layouts receive a correct baseline, not a claim that
 rebuilding is their best native editor.  Future specialized editors can refine
 this baseline and compare exact resource accounts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.RevisionPortfolio
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
 
 /-!
 # Closed binary arithmetic source contracts
@@ -7,6 +9,8 @@ Addition and comparison used by the authored range program share the same
 source selection and operand-delivery structure. Only the local primitive
 result and its intrinsic class vary. Contextual frames remain arbitrary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

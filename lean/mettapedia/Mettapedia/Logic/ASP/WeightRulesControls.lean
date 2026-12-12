@@ -1,5 +1,11 @@
-import Mettapedia.Logic.ASP.WeightRules
-import Mettapedia.Logic.ASP.Enumeration
+module
+
+public import Mettapedia.Logic.ASP.WeightRules
+public meta import Mettapedia.Logic.ASP.WeightRules
+public import Mettapedia.Logic.ASP.Enumeration
+public meta import Mettapedia.Logic.ASP.Enumeration
+
+@[expose] public section
 
 /-!
 # Controls for weight rules and their normalization
@@ -264,3 +270,5 @@ theorem mixedRule_agrees : Agrees mixedRule := by
 #eval normalizedModels exactlyTwo
 
 end Mettapedia.Logic.ASP.WeightRulesControls
+
+end

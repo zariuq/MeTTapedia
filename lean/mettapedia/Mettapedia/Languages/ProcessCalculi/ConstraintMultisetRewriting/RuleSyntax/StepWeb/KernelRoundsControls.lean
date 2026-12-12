@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsDepth
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsFinite
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStorePathControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreGrowthControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsDepth
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsFinite
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStorePathControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreGrowthControls
 
 /-!
 # Round-depth controls on an actual six-rule ground program
@@ -11,6 +13,8 @@ three-edge path program. Thus its computed stages test the actual consequence
 adapter, not a separate toy transition system. The constructor-growth control
 records why finite input and a finite program do not suffice for termination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,11 +31,11 @@ def finiteConsequences (i : Fin 6) : SetStoreClosure.Instance (Term atoms) := co
 
 theorem all_ground_instances_covered (match_ : GroundMatch program) :
     ∃ i, consequence match_ = finiteConsequences i := by
-  obtain ⟨i, same⟩ := match_.member
+  obtain ⟨(i : Fin 6), same⟩ := match_.member
   refine ⟨i, ?_⟩
   unfold consequence finiteConsequences
   rw [← same]
-  fin_cases i <;> simp [consequence, matchAt, ruleAt, ports, c, Subst.applyTerm]
+  fin_cases i <;> simp [consequence, matchAt, program, ruleAt, ports, c, Subst.applyTerm]
 
 theorem actual_stages_are_finite (n : Nat) :
     stage (consequence (P := program)) (seed : Set (Term atoms)) n =

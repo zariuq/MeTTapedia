@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.OpenEnded.IdealCompletion
-import Mathlib.Order.FixedPoints
+module
+
+public import Mettapedia.GSLT.OpenEnded.IdealCompletion
+public import Mathlib.Order.FixedPoints
 
 /-!
 # Standard Prolog semantics and alternative constructions
@@ -58,6 +60,8 @@ positions or as two calls; when the two readings agree is proved in
 `Mettapedia.GSLT.Dynamics.DemandAgreement` (`sharedPair_eq_resampledPair_iff`,
 `lazyShared_eq_resampledUses_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

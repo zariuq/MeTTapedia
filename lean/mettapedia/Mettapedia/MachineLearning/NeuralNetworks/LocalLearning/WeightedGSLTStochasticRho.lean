@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCostImage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StochasticValuation
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCostImage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StochasticValuation
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Stochastic rho realization of conserved-credit efficacy
@@ -20,6 +22,9 @@ exactly the derived efficacy.
 This is a rate-realization construction.  It does not claim that arbitrary
 pure-rho contexts preserve a weighted source's rate semantics automatically.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTStochasticRho

@@ -1,6 +1,8 @@
-import Mettapedia.Algorithms.CountedKeySort
-import Mettapedia.Machines.Cursor.ContiguousKeyRuns
-import Mettapedia.Machines.Cursor.IndexedKeyTable
+module
+
+public import Mettapedia.Algorithms.CountedKeySort
+public import Mettapedia.Machines.Cursor.ContiguousKeyRuns
+public import Mettapedia.Machines.Cursor.IndexedKeyTable
 
 /-!
 # Prepared occurrence-preserving prefix indexes
@@ -15,6 +17,8 @@ comparison bound is separate from the subsequently reusable query ledger.
 Answers are bag-exact: sorting is not permission to reorder an ordered source
 consumer, and the result is not a set of occurrence payloads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

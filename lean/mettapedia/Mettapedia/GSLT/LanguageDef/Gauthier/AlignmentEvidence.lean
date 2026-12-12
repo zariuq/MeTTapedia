@@ -12,13 +12,18 @@ Budget-undetermined evidence has its own categorical channel.  It is never
 silently converted to negative evidence.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.PartialPostfixAlignment
-import Mettapedia.GSLT.LanguageDef.Gauthier.ProbeRigidity
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CommonAncestorIndependence
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.CausalEvidenceTransport
-import Mettapedia.PLN.Bridges.PredictiveCoding.GradedTotalityRevision
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.PartialPostfixAlignment
+public import Mettapedia.GSLT.LanguageDef.Gauthier.ProbeRigidity
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CommonAncestorIndependence
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.CausalEvidenceTransport
+public import Mettapedia.PLN.Bridges.PredictiveCoding.GradedTotalityRevision
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierAlignmentEvidence
 

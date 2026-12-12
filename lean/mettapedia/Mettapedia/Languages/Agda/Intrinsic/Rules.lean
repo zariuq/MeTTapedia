@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Intrinsic.Syntax
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
-import Mettapedia.OSLF.Syntax.PositionEnumeration
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Syntax
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
 
 /-!
 # Authored Agda computation as scoped conditional rule data
@@ -10,6 +12,9 @@ are structural: a body accepts one locally bound argument. Each congruence
 premise records its own binder context. No shifting or substitution judgment
 is authored here; instantiation uses the generic binding clone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

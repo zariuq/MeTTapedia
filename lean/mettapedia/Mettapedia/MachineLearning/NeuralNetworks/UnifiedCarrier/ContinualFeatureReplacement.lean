@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Continual feature replacement
@@ -29,6 +31,8 @@ No theorem here claims that replacement improves optimization, prevents
 plasticity loss, preserves the complete pre-replacement network function, or
 establishes the source's empirical results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

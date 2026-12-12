@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Contexts.TermFamilies
-import Mettapedia.GSLT.Dedukti.ConfluenceApplied
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Contexts.TermFamilies
+public import Mettapedia.GSLT.Dedukti.ConfluenceApplied
 
 /-!
 # The typed presentations, and exhausting as a statement about a map
@@ -49,6 +51,9 @@ translation; its typing is `translate_sound`, its respect of conversion
 `ExhaustsTyped`, `conservative_of_exhaustsTyped` and
 `constructions_not_exhaustsTyped` are used as they are.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.Typing
-import Mettapedia.GSLT.Contracts.ACReplacement
+module
+
+public import Mettapedia.GSLT.Dedukti.Typing
+public import Mettapedia.Algebra.Collections.ACReplacement
 
 /-!
 # A typed ground ACU fragment of the λΠ rule language
@@ -14,6 +16,9 @@ This fragment does not add ACU conversion to general dependent typing:
 it has ground operands and no binders or matching variables.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Dedukti.GroundACU
@@ -22,7 +27,7 @@ open Mettapedia.GSLT.LanguageDef.LF (Term WellScoped)
 open Mettapedia.GSLT.LanguageDef.LFTyping (Ctx)
 open Mettapedia.GSLT.LanguageDef.LFContextualBetaEta (Context)
 
-open Mettapedia.GSLT.Contracts
+open Mettapedia.Algebra.Collections
 
 structure Declaration where
   carrier : String
@@ -179,10 +184,10 @@ end Declaration
 namespace Controls
 
 def declaration : Declaration := ⟨"D", "join", "e", by decide, by decide, by decide⟩
-private def a : declaration.Expr := .atom ⟨"a", by decide⟩
-private def b : declaration.Expr := .atom ⟨"b", by decide⟩
-private def c : declaration.Expr := .atom ⟨"c", by decide⟩
-private def r : declaration.GroundRule := ⟨.op a b, .unit⟩
+def a : declaration.Expr := .atom ⟨"a", by decide⟩
+def b : declaration.Expr := .atom ⟨"b", by decide⟩
+def c : declaration.Expr := .atom ⟨"c", by decide⟩
+def r : declaration.GroundRule := ⟨.op a b, .unit⟩
 
 theorem typed_replacement_under_acu :
     ACUReplacement.operands c ∈ ACUReplacement.successors [r]

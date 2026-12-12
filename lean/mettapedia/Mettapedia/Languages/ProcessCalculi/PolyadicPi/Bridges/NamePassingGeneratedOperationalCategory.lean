@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalModel
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedStaticInterpretation
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransport
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelRealization
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalModel
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedStaticInterpretation
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransport
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelRealization
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
 
 /-!
 # The source category guest interpreted in the generated operational target
@@ -16,6 +18,9 @@ therefore follow from that category's universal constructions.
 This construction does not yet interpret the source primitive beta/fetch or
 active-closure declarations. Those need target operational evidence arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

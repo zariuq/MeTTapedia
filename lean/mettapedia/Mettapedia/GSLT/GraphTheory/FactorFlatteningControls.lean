@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.FactorFlattening
-import Mettapedia.GSLT.Core.WebSemanticsControls
+module
+
+public import Mettapedia.GSLT.GraphTheory.FactorFlattening
+public import Mettapedia.GSLT.Core.WebSemanticsControls
 
 /-!
 # Information-loss controls for source factor flattening
@@ -10,27 +12,29 @@ support is discarded. This is not a failure of the completed coding injection
 and does not establish interpretation invariance under inverse image.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.FactorFlatteningControls
 
 open Mettapedia.GSLT.Core FactorFlattening
 
-private abbrev natPair : PartialPair :=
+abbrev natPair : PartialPair :=
   disjointUnion GraphModel.naturalModel GraphModel.naturalModel
 
-private abbrev leftFactor : FactorEmbedding natPair GraphModel.naturalModel :=
+abbrev leftFactor : FactorEmbedding natPair GraphModel.naturalModel :=
   FactorEmbedding.left GraphModel.naturalModel GraphModel.naturalModel
 
-private def mixedSupport : Finset (Nat ⊕ Nat) := {Sum.inr 0}
+def mixedSupport : Finset (Nat ⊕ Nat) := {Sum.inr 0}
 
-private noncomputable def pureCode : Completion.Carrier natPair :=
+noncomputable def pureCode : Completion.Carrier natPair :=
   Completion.code natPair ((∅ : Finset (Nat ⊕ Nat)).map (Completion.embed natPair 0),
     Completion.embed natPair 0 (Sum.inl (0 : Nat)))
 
-private noncomputable def mixedCode : Completion.Carrier natPair :=
+noncomputable def mixedCode : Completion.Carrier natPair :=
   Completion.code natPair (mixedSupport.map (Completion.embed natPair 0),
     Completion.embed natPair 0 (Sum.inl (0 : Nat)))
 
-private def missingMixed : CompletionStep.Missing natPair :=
+def missingMixed : CompletionStep.Missing natPair :=
   ⟨(mixedSupport, Sum.inl (0 : Nat)),
     disjointUnionCode_inl_none_of_inr_mem GraphModel.naturalModel GraphModel.naturalModel
       _ (0 : Nat) (0 : Nat) (Finset.mem_singleton_self (Sum.inr (0 : Nat)))⟩

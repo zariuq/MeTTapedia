@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModel
-import Mettapedia.TypeTheory.ContextualPredicateModelScopeUniverseLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModel
+public import Mettapedia.TypeTheory.ContextualPredicateModelScopeUniverseLift
 
 /-!
 # Changing the carriers of independent mixed declarations
@@ -8,6 +10,9 @@ All three primitive parameter scopes retain their ordered binders. Families,
 complete term sections and predicates use the actual contextual carrier
 lifts. The declaration meanings are recovered by their down readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

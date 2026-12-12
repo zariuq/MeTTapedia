@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.DescentCoherence
-import Mettapedia.OSLF.MeTTaIL.QuoteDropFiring
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.DescentCoherence
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropFiring
 
 /-!
 # The explorer is complete modulo the quote-drop equation
@@ -23,6 +25,9 @@ may leave the typed terms, but never changes the normal form.
 - `presented_explores_quoteDrop`: the explorer that commits `commit` is complete for the plan's
   steps modulo the model with the quote-drop equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

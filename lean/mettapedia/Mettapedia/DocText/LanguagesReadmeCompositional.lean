@@ -1,8 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.LanguagesReadmeCompositional
 
@@ -12,15 +20,15 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
-private def module_N := regN "module"
-private def formalization_N := regN "formalization"
-private def pipeline_N := regN "pipeline"
-private def map_N := regN "map"
-private def status_N := regN "status"
+def module_N := regN "module"
+def formalization_N := regN "formalization"
+def pipeline_N := regN "pipeline"
+def map_N := regN "map"
+def status_N := regN "status"
 private def file_N := regN "file"
 
 inductive LanguagesClaim where
@@ -237,7 +245,7 @@ def allLanguagesHeadings : List LanguagesHeading :=
 def parseLanguagesHeadingLine? (line : String) : Option LanguagesHeading :=
   allLanguagesHeadings.find? (fun h => renderLanguagesHeading h = line)
 
-private def claimBullet (c : LanguagesClaim) : ClaimBullet :=
+def claimBullet (c : LanguagesClaim) : ClaimBullet :=
   { text := renderLanguagesClaim c }
 
 def languagesReadmeBlocks : List ReadmeBlock :=
@@ -351,7 +359,7 @@ theorem languages_heading_image_witness
     parseLanguagesHeadingLine? renderLanguagesHeading languagesReadmeBlocks
     languages_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List LanguagesClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List LanguagesClaim)) (rendered : String)
     (c : LanguagesClaim) : List (String × List LanguagesClaim) :=
   match acc with
   | [] => [(rendered, [c])]

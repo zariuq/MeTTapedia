@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCurrentSelection
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedMetamathAssertionOptimization
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCurrentSelection
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedMetamathAssertionOptimization
 
 /-!
 # Maximal-native and policy selection for prepared Metamath assertions
@@ -23,6 +25,8 @@ artificial global ranking with the two lookup realizations.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedMetamathPolicyNIKSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedMetamathPolicyNIKSelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedMetamathPolicySelection`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

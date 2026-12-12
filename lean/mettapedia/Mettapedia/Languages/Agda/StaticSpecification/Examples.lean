@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Eta
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Eta
 
 /-! Positive and negative controls for scope, formation, beta, eta, and evidence. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification.Examples
 

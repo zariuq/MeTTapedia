@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Checking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RootCumulativityEta
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Checking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RootCumulativityEta
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
 /-!
 # Discriminating clients of cumulative subtyping
 
@@ -21,6 +23,8 @@ judgment apart from the alternatives it excludes.
   the family at a function type with another domain, and decides the tower's
   subtyping.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

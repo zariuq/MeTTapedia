@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Metamath.RefinedTraceAgreementAPI
-import Mettapedia.Languages.Metamath.Fixtures
+module
+
+public import Mettapedia.Languages.Metamath.RefinedTraceAgreementAPI
+public import Mettapedia.Languages.Metamath.Fixtures
 
 /-!
 # Metamath Refined-Trace Agreement Fixtures
 
 Small fixture-specialized wrappers over the preferred refined bridge API.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.RefinedTraceAgreementFixtures
 
@@ -22,7 +26,10 @@ theorem emptyBytes_preferred_refinedTraceAgreement
     (EngineRefinedTraceWitness emptyBytes label f ↔ ImplAccepts emptyBytes label f) ∧
       (EngineRefinedTraceWitness emptyBytes label f ↔ SpecAccepts emptyBytes f) ∧
       (SpecAccepts emptyBytes f → ∃ start finish, LanguageDefAccepts start finish) := by
-  have hSuccess : (checkBytesDB emptyBytes).error? = none := by decide +kernel
+  have hSuccess : (checkBytesDB emptyBytes).error? = none := by
+    have hErr := emptyBytes_errorFree
+    rw [Metamath.Verify.DB.error] at hErr
+    exact Option.isNone_iff_eq_none.mp (Option.isSome_eq_false_iff.mp hErr)
   exact preferred_refinedTraceAgreement emptyBytes label f hSuccess hDisjoint
 
 /-- Preferred refined-trace agreement specialized to the minimal-axiom

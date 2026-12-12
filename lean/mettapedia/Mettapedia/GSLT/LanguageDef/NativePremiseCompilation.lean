@@ -1,11 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.Logic.Derivation
 
 /-! Selective compilation of premises of a validated rule application. A native
 decision concerns source derivability at that exact judgment. Declining leaves
 an ordinary ordered premise. Even if every premise is computed, the original
 rule must still instantiate, check its side conditions and issue the conclusion.
 The observation compared here is derivability. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.NativePremiseCompilation

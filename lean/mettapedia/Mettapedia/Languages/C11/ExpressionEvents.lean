@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.IntegerMemoryModel
-import Mettapedia.Languages.C11.ValueSequencing
+module
+
+public import Mettapedia.Languages.C11.IntegerMemoryModel
+public import Mettapedia.Languages.C11.ValueSequencing
 
 /-!
 # Retained values and memory occurrences for C integer expressions
@@ -15,6 +17,8 @@ objects. Source lvalue construction, partial objects, volatile/external
 actions and non-integer expressions require their own operation constructors.
 These memory receipts do not grant host publication authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

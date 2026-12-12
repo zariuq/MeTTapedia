@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.GSLT.Core.IndexedCommandBlocks
-import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
-import Mettapedia.OSLF.Framework.SuccessorFrontier
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.GSLT.Core.IndexedCommandBlocks
+public import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
+public import Mettapedia.OSLF.Framework.SuccessorFrontier
 
 /-!
 # Execution and observation contracts for authored GSLT commands
@@ -20,6 +22,9 @@ The imported completed-block comparison supplies the categorical contract for
 the functional indexed fragment. Relational routes, contexts and occurrence
 observations retain their existing separate contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -154,11 +159,11 @@ theorem language_frontier_nil_iff_normal
 
 namespace Controls
 
-private def atom (name : String) : Pattern := .apply name []
-private def stage : Pattern := atom "frontier-control"
-private def ready : Pattern := atom "ready"
-private def done : Pattern := atom "done"
-private def query (state : Pattern) : List Pattern := if state = ready then [done] else []
+def atom (name : String) : Pattern := .apply name []
+def stage : Pattern := atom "frontier-control"
+def ready : Pattern := atom "ready"
+def done : Pattern := atom "done"
+def query (state : Pattern) : List Pattern := if state = ready then [done] else []
 
 /-- An actual execution of the authored at rule has the promised diamond. -/
 theorem authored_command_diamond :
@@ -187,29 +192,29 @@ language, retain duplicate answers, and reject omitted equation closure and
 invented query results. The language passes the existing structural validator.
 -/
 
-private def atom (name : String) : Pattern := .apply name []
-private def ready : Pattern := atom "Ready"
-private def done : Pattern := atom "Done"
-private def stage : Pattern := atom "LangDefControl"
+def atom (name : String) : Pattern := .apply name []
+def ready : Pattern := atom "Ready"
+def done : Pattern := atom "Done"
+def stage : Pattern := atom "LangDefControl"
 
-private def advance : RewriteRule :=
+def advance : RewriteRule :=
   { name := "advance"
     typeContext := [("next", .base "State")]
     premises := [.relationQuery "Advance" [ready, .fvar "next"]]
     left := ready
     right := .fvar "next" }
 
-private def vector (element : Pattern) : Pattern :=
+def vector (element : Pattern) : Pattern :=
   .apply "Vector"
     [.collection .vec [.apply "Bind" [.lambda none (.bvar 0)], element, element] none]
 
-private def advanceVector : RewriteRule :=
+def advanceVector : RewriteRule :=
   { advance with
     name := "advance-vector"
     left := vector ready
     right := vector (.fvar "next") }
 
-private def guest : LanguageDef :=
+def guest : LanguageDef :=
   { name := "conditional-vector-binding-control"
     types := [TypeDecl.plain "State"]
     terms :=
@@ -224,7 +229,7 @@ private def guest : LanguageDef :=
     equations := []
     rewrites := [advance, advanceVector] }
 
-private def premises : RelationEnv where
+def premises : RelationEnv where
   tuples name _ := if name = "Advance" then [[ready, done], [ready, done]] else []
 
 theorem guest_equation_free : guest.isEquationFree = true := by decide +kernel
@@ -250,7 +255,7 @@ theorem duplicate_command_answers :
       language (atPattern stage ready) =
         [atPattern stage done, atPattern stage done] := by decide +kernel
 
-private def bagGuest : LanguageDef :=
+def bagGuest : LanguageDef :=
   { guest with terms := guest.terms ++
       [{ label := "Bag", category := "State",
          params := [.simple "elements" (.collection .hashBag (.base "State"))],
@@ -278,11 +283,11 @@ theorem spurious_query_adds_guest_step :
     rw [empty] at member
     exact List.not_mem_nil member
 
-private def stateAlias : Equation :=
+def stateAlias : Equation :=
   { name := "alias", typeContext := [], premises := [],
     left := atom "Alias", right := ready }
 
-private def equationalGuest : LanguageDef :=
+def equationalGuest : LanguageDef :=
   { guest with equations := [stateAlias] }
 
 theorem alias_root_empty :
@@ -320,15 +325,15 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-private def ready : Pattern := .apply "Ready" []
-private def done : Pattern := .apply "Done" []
-private def box (value : Pattern) : Pattern := .apply "Box" [value]
-private def advance : RewriteRule :=
+def ready : Pattern := .apply "Ready" []
+def done : Pattern := .apply "Done" []
+def box (value : Pattern) : Pattern := .apply "Box" [value]
+def advance : RewriteRule :=
   { name := "advance", typeContext := [], premises := [], left := ready, right := done }
-private def underBox : RewriteRule :=
+def underBox : RewriteRule :=
   { name := "under-box", typeContext := [], premises := [.congruence ready done],
     left := box ready, right := box done }
-private def guest : LanguageDef :=
+def guest : LanguageDef :=
   { name := "recursive-premise-control", types := ["State"],
     terms := [{ label := "Ready", category := "State", params := [], syntaxPattern := [] },
       { label := "Done", category := "State", params := [], syntaxPattern := [] },

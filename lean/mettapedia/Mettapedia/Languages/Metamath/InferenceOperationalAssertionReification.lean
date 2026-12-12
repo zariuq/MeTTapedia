@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.InferenceOperationalSubstitutionReification
+module
+
+public import Mettapedia.Languages.Metamath.InferenceOperationalSubstitutionReification
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

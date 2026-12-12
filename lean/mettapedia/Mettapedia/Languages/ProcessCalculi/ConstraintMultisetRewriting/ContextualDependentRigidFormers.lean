@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidPairs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidPairs
 
 /-!
 # Decomposing rigid type formers heterogeneously
@@ -21,6 +23,9 @@ Each decomposition keeps exactly the solutions at every later context, with no i
 Typing of every piece comes from generation; only the formation of the pieces' annotations reads
 the budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.StructuredCStructuralRuntime
-import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuredCStructuralRuntime
+public import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
 
 /-!
 # Structural-runtime admission into the authored StructuredC GSLT
@@ -10,6 +12,9 @@ theorems for the actual `StructuredC.language` rewrite system.  It introduces
 no second statement semantics: every conclusion is an exact `rewriteAt`
 result obtained from the authored transition rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

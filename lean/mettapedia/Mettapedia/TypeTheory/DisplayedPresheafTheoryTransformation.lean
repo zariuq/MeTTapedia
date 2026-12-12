@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestrictionAction
-import Mettapedia.GSLT.Topos.PresheafLogicalTransport
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestrictionAction
+public import Mettapedia.GSLT.Topos.PresheafLogicalTransport
 
 /-!
 # Theory transformations in the proof-valued native model
@@ -9,6 +11,9 @@ presheaves. Its displayed action transports each supplied witness along
 the actual element arrow. Comprehension agrees with the existing action
 on total dependent types, including identity and vertical composition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

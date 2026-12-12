@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
 
 /-!
 # Internal infinity through the material membership embedding
@@ -15,6 +17,9 @@ set. Its successor is built from the proved internal pairing and union
 operations. This embedding does not make constant material membership a
 contextual final coalgebra or erase the external host-Choice dependency.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
 
 /-!
 # Live declaration and ordered guard controls
@@ -8,6 +11,9 @@ owner uses concrete live-world services, rather than hand-supplied call rows
 or guard answers. Whole runs are executable checks; theorem declarations
 below are independently kernel checked.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

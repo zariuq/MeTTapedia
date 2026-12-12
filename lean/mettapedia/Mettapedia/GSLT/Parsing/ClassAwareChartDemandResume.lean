@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareChartDemandExecution
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareChartDemandExecution
 
 /-! A retained checkpoint for independent chart construction. Advancing a
 checkpoint in chunks gives exactly the same state as uninterrupted work.
 Coverage is published only after the existing fixed-point check succeeds. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldStepRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldStepRenaming
 
 /-! Renaming a focused computation acts on the same terms as renaming its enclosed configuration. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

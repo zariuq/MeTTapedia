@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.RandomizedResidualObstruction
+module
+
+public import Mettapedia.Computability.PNP.RandomizedResidualObstruction
 
 /-!
 # PNP randomized-residual anchors: finite-coin residuals
 
 Finite-coin randomized-residual anchors reducing randomized advantage to deterministic positive-weight coin slices.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

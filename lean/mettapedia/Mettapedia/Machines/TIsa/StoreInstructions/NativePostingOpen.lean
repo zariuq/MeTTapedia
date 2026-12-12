@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
 
 /-!
 # Open a posting cursor from the installed index directory
@@ -9,6 +11,9 @@ address of the first posting, and initializes only the
 private cursor header. In particular no posting is fetched
 by OPEN, and an empty bucket has a valid empty cursor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2100000

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FundedHMLMaximalObservations
+module
+
+public import Mettapedia.Logic.FundedHMLMaximalObservations
 
 /-!
 # Earned finite codes for actual funded modal observations
@@ -12,6 +14,8 @@ The finite carrier is a code space, not a claim that every code is realised
 by every supplied transition presentation or test. Observations execute
 the supplied emitted program before their class is proved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

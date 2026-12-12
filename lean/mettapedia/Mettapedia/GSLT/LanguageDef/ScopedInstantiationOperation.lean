@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
 
 /-!
 # Binder-operation independence of object-pattern rule schemas
@@ -10,6 +12,9 @@ pattern predicate excludes these nodes. Captured values still pass through
 the same contextual substitution; they are not recursively executed as rule
 syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ScopedInstantiationOperation

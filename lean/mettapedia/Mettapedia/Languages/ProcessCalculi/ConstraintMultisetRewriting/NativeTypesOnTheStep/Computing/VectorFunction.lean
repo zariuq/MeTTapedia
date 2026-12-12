@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.TwoReadings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.TwoReadings
+import all Init.Prelude
 
 /-!
 # A vector function in the definitional class: `append`, with its length argument inaccessible
@@ -24,6 +27,9 @@ The typing of each row is checked after its match: the row `append m k nil ys ‚Ü
 `vappend nil ys = ys` of the step, whose made row is typed after the match at `vec (add m k)`
 (`VectorAppend.vappend_typedAfterMatch`): the match teaches `m ‚âê 0`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,51 @@
-import Mettapedia.Languages.VibeITP.Presentation.LiteralCorrespondence
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.LiteralCorrespondence
+import all Mettapedia.Languages.VibeITP.Presentation.LiteralCorrespondence
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.Repr
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+import all Init.Data.Nat.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.List.Erase
+import all Init.Data.List.Find
+import all Init.Control.Except
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mathlib.Data.List.Nodup
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+
+@[expose] public section
 
 /-!
 # Authored Vibe definition computation
@@ -54,11 +100,11 @@ def parameterArities (signature : Spec.Sig) : List Spec.SymId → Option (List N
         some (info.arity :: tail)
       else none
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+def slot (name : String) : Term := .var name
+def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
   ⟨name, head, arguments, body⟩
-private def someResult (value : Term) : Term := call "Some" [value]
+def someResult (value : Term) : Term := call "Some" [value]
 
 def definitionEquations : Program := [
   equation "definition-arities" "vibe:def-arities" [slot "table", slot "parameters"]
@@ -282,3 +328,5 @@ theorem definition_apply (head : String) (used : head ∈ definitionEquations.ma
     definitionEquations_disjoint head used fuel arguments
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalDefinitions
+
+end

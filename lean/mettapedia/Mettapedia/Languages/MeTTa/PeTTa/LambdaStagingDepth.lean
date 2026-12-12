@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LambdaStaging
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LambdaStaging
 
 /-!
 # Sufficient staging depth does not choose different generated code
@@ -6,6 +8,8 @@ import Mettapedia.Languages.MeTTa.PeTTa.LambdaStaging
 The depth bound controls finite structural preparation, not evaluator fuel.
 Successful preparations agree across bounds and with the total interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

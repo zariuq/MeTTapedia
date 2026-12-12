@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.EvaluationDeclarations
+module
+
+public import Mettapedia.GSLT.Control.EvaluationDeclarations
 
 /-!
 # Sorted terms
@@ -11,6 +13,8 @@ constructors, a leaf. Evaluation declarations and dispatch groups read terms thr
 (`TermView.ofPattern`), where applications are constructors and binders, collections and variables are leaves, it is
 the first-order projection of the well-sortedness of closed terms of a language: a leaf conforms only at an opaque sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

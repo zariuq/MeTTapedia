@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
 
 /-!
 # A changed space: adding an atom to the space
@@ -22,6 +24,9 @@ member at that space with one more stored atom (`addedSpace`).
   transition that it does not have at the empty space.  So that map does not
   reflect transitions, and is not hosting (`enlargeMap_not_hosting`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

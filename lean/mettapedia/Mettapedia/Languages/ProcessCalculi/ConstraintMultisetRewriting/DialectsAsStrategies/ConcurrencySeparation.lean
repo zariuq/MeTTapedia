@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.LanguageOnTheStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.LanguageOnTheStep
 
 /-!
 # Match then remove is not a take: the concurrency separation
@@ -75,6 +77,9 @@ protect it.
 * `Controls.conflict_is_choice`: two atomic takers of one atom are each admitted, not both: the
   serial outcomes are two, and each is a legitimate one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

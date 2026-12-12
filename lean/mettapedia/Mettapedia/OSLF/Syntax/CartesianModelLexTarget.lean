@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexRestriction
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexRestriction
 
 /-!
 # Restriction of finite-limit interpretations to authored contexts
@@ -10,6 +12,8 @@ The converse extension and uniqueness for arbitrary targets require a
 separate universal-property construction; the existing equivalence covers
 the target `Type`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

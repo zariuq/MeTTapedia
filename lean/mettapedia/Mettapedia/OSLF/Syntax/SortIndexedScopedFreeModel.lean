@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortIndexedScopedTreeLifting
-import Mettapedia.OSLF.Syntax.ScopedOperationalFreeModel
+module
+
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedTreeLifting
+public import Mettapedia.OSLF.Syntax.ScopedOperationalFreeModel
 
 /-!
 # Free rule algebra for sort-indexed scoped premises
@@ -14,6 +16,9 @@ This is the free *rule-algebra* component of the Chapter 7 construction.
 The combined binding/equation/function/operation classifier still needs
 its own comparison and universal property.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanTargetBack
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanTargetBack
 
 /-!
 # Top-Down Fefferman Bridge
@@ -17,6 +19,8 @@ The bridge is parameterized by an abstract predicate kit, so every field stores
 an actual proof of a chosen target-side property rather than a bare `Prop`
 placeholder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.PresheafTheoryActionCoherence
-import Mettapedia.GSLT.Core.LambdaTheoryBicategory
-import Mettapedia.CategoryTheory.BicategoryTwoOpposite
+module
+
+public import Mettapedia.GSLT.Topos.PresheafTheoryActionCoherence
+public import Mettapedia.GSLT.Core.LambdaTheoryBicategory
+public import Mettapedia.CategoryTheory.BicategoryTwoOpposite
 
 /-!
 # Presheaf inverse image as an actual reversed theory action
@@ -9,6 +11,8 @@ The source reverses both one-cells and two-cells of the supplied closed
 theory bicategory. The target is Cat: this action does not assert an
 internal-language or full logical morphism into a dependent type theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

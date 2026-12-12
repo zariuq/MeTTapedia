@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeProbeCampaigns
-import Mettapedia.OSLF.Framework.FiniteAssayLearner
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeProbeCampaigns
+public import Mettapedia.OSLF.Framework.FiniteAssayLearner
 
 /-!
 # Funded scope learning over actual intrinsic rho names
@@ -10,6 +12,9 @@ paths. Confirmation removes a candidate excluded by that scope; refutation
 removes an admitted candidate. A supplied actual candidate survives, while
 candidates agreeing on every declared scope remain observationally tied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

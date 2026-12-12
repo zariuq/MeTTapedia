@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeRepresentative
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeRepresentative
 
 /-!
 # Whole-rule representatives for exact funded occurrences
@@ -9,6 +11,9 @@ the original configuration. The contact fires the authored R1 rule; the
 collection containing that contact is only a configuration representative,
 since the one-rule authored language has no parallel congruence declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

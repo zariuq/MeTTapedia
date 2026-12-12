@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKeySeparation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKeySeparation
 
 /-!
 # Bridge-key reflection for assertion publications
@@ -7,6 +9,9 @@ The authored assertion sinks publish four non-executable row families and two
 exact compiler-captured continuations.  Consequently a published row at the
 normal-dispatch bridge key is the bridge itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

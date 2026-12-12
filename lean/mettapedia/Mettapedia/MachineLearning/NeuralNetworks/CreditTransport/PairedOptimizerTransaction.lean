@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RealizedDisplacementAdmission
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RealizedDisplacementAdmission
 
 /-!
 # Paired realized BP/PC optimizer transactions
@@ -15,6 +17,8 @@ essential for momentum, adaptive moments, and parameter-dependent decoupled
 regularization.  Admission compares the two *realized displacements*, never
 the proposed gradient vectors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 namespace PairedOptimizerTransaction

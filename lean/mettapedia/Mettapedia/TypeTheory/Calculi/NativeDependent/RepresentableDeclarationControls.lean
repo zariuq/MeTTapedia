@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationSubstitution
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationSubstitution
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Nonconstant functions and proper generalized predicates
@@ -11,6 +13,9 @@ identity. A proper representable predicate quantifies over every supplied
 argument. Generated substitution reverses its two point tests exactly, and
 a failed point prevents every generated entailment derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

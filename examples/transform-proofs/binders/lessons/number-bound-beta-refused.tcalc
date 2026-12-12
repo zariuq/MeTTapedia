@@ -1,0 +1,3 @@
+; A binder that names its variable 0: the body 0 is then the variable and the number. Refused.
+(prove is-zero (= ((fn 0 0) 1) 0) beta)
+(prove is-one (= ((fn 0 0) 1) 1) beta)

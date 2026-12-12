@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableGuardedFamilies
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableGuardedFamilies
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationControls
 
 /-!
 # Varying native fibres with complete natural-number witnesses
@@ -9,6 +11,9 @@ number. Accepted arguments retain every supplied value, while rejected
 arguments have no inhabitants. Restriction retains the complete generalized
 value, and the actual generated substitution by negation reverses admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

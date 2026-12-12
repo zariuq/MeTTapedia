@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldAlgebraPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldAlgebraPortfolio
 
 /-!
 # Algebraic workers against the executable source-fold oracle
@@ -13,6 +15,9 @@ Unknown source callbacks are not licensed to run through the restricted
 driver: admission retains the original request for its ordinary reference.
 The native host dispatcher and physical implementation are separate adapters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

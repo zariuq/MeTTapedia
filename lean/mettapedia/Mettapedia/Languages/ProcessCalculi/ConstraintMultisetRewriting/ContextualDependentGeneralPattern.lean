@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineOrigins
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineOrigins
 
 /-!
 # Pattern argument maps over a fixed outer context
@@ -18,6 +20,8 @@ compatibility is transported along the same square. The square is a
 property of the actual lifted substitutions; no typed renaming of captured
 outer metavariables is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

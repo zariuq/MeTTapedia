@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.BitVecZABVisibleState
-import Mettapedia.Computability.PNP.CanonicalABTargetRoute
-import Mettapedia.Computability.PNP.SharedExactZABAffineFeatureCharacterization
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABVisibleState
+public import Mettapedia.Computability.PNP.CanonicalABTargetRoute
+public import Mettapedia.Computability.PNP.SharedExactZABAffineFeatureCharacterization
 
 /-!
 # P vs NP route sharpness: the shared exact affine-feature lower bound is tight
@@ -19,6 +21,8 @@ exact-visible Boolean rule family.
 So the affine-feature lower bound is exact: this branch stays fully alive at the
 threshold `p = n + 2k`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

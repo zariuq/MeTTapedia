@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCanonicalSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedOccurrenceRHS
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationRuntime
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCanonicalSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedOccurrenceRHS
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationRuntime
 
 /-!
 # A funded redex fires
@@ -28,6 +30,9 @@ Two facts make the statement independent of the shape: the canonical configurati
 what the runtime observes of it, are functions of its bag of components
 (`decodeRawConfig_normalizeConfig_literal`, `structuralDenote_literal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

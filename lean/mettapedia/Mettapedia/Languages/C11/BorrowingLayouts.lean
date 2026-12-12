@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ObjectLayout
-import Mettapedia.Machines.CMemory.Borrowing
+module
+
+public import Mettapedia.Languages.C11.ObjectLayout
+public import Mettapedia.Machines.CMemory.Borrowing
 
 /-!
 # Subobject layout and ownership ranges
@@ -13,6 +15,8 @@ The ABI profile and the native frontend's calculation of layouts are separate
 implementation obligations. These results apply to every layout admitted by
 the existing mathematical model, not just one concrete record.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

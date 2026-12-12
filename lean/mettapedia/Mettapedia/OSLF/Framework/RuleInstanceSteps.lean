@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.CongruenceInstanceSteps
+module
+
+public import Mettapedia.OSLF.Framework.CongruenceInstanceSteps
 
 /-!
 # Every instance of a plain rule is a step
@@ -11,6 +13,9 @@ side.  A plain rule with match-correct sides is admissible with nothing to
 settle, so this is the plain case of firing an admissible rule
 (`CongruenceInstances.step_of_admissible_instance`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,13 +1,18 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTermTotal
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermSubstControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTermTotal
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermSubstControls
 
 /-! Address-sensitive controls for constructive completeness of the two instantiation rules. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.SubstitutionControls
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeInference
 
 /-- Two distinct types map to Bool. The separately preconstructed target
 lambda must be reused, including its body, bound-slot metadata, and type. -/
-private def mergedLambda : Option Bool := do
+def mergedLambda : Option Bool := do
   let (g,a) ← mkType {} (.var (.global "A"))
   let (g,b) ← mkType g (.var (.global "B"))
   let (g,t) := boolTy g
@@ -29,7 +34,7 @@ private def mergedLambda : Option Bool := do
 
 theorem merged_types_reuse_preinstalled_bound_term : mergedLambda = some true := by decide +kernel
 
-private def domainChecks : Option Bool := do
+def domainChecks : Option Bool := do
   let (g,ty) ← mkType {} (.var (.global "A"))
   let (g,t) := boolTy g
   let (g,v) ← mkFree g (.global "p") ty
@@ -45,7 +50,7 @@ private def domainChecks : Option Bool := do
 
 theorem unused_bad_maplets_empty_and_open_roots : domainChecks = some true := by decide +kernel
 
-private def repeatDiamond (f : Id) : Nat → Graph → Id → Option (Graph × Id)
+def repeatDiamond (f : Id) : Nat → Graph → Id → Option (Graph × Id)
   | 0,g,leaf => some (g,leaf)
   | n+1,g,leaf => do
     let (g',sub) ← repeatDiamond f n g leaf

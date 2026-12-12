@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.Compare
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.Compare
 
 /-!
 # Located atoms: what the reading decides, and what it does not reach
@@ -24,6 +26,9 @@ import Mettapedia.Logic.HostingStyles.LocatedAtoms.Compare
   (`located_bindingRule_not_preserved`): the evaluator answers nothing for
   an equation whose right side is an abstraction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

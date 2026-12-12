@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.LogicalInduction.Calibration
-import Mettapedia.Logic.HOL.LogicalInduction.Criterion
-import Mettapedia.PLN.Bridges.HOL.LogicalInduction.EmpiricalSpecialCase
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+module
+
+public import Mettapedia.Logic.HOL.LogicalInduction.Calibration
+public import Mettapedia.Logic.HOL.LogicalInduction.Criterion
+public import Mettapedia.PLN.Bridges.HOL.LogicalInduction.EmpiricalSpecialCase
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
 
 /-!
 # Regression Interface for the PLN/HOL Logical-Induction Bridge
@@ -20,6 +22,8 @@ facts that future `ProbHOL` work should continue to preserve:
 - and the theorem that the current static HOL world-model semantics is the
   empirical special case of the day-level belief interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.LogicalInduction
 

@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory
-import Mathlib.Data.Finset.Image
+module
+
+public import Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory
+public import Mathlib.Data.Finset.Image
 
 /-!
 # Source observations and their interpretations
@@ -10,6 +12,8 @@ an identity rule. Different interpretations of one source are retained, while
 the source support contains that observation only once. Distinct source keys
 are not a proof of statistical independence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Memory.SourceObservations
 

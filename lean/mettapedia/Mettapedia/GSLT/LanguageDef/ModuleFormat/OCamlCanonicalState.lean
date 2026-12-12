@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedLanguage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorCanonical
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedLanguage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorCanonical
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
 
 /-! Canonical commitment fixes actual encoded O0 source states. The
 prepared language retains its authored empty equation and algebra tables;
 the source codec uses constructors and ordered vectors only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

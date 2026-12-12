@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
 
 /-!
 # Scoped replacement environments agree on available variables
@@ -7,6 +9,8 @@ The existing simultaneous substitution reads only the input context. Two
 replacement environments that agree there produce the same term, including
 beneath mixed-sort binders. Entries outside that context are irrelevant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

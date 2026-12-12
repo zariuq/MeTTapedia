@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKeySeparation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKeySeparation
 
 /-!
 # Non-executable data preservation across the assertion drain
@@ -8,6 +10,9 @@ module proves once that an exact non-executable symbolic row survives all four
 erasures.  Clients can instantiate the result without exposing their payloads
 to the physical executor proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

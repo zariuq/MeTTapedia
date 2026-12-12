@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.SurrealCostValuation
-import Mettapedia.SetTheory.Surreal.OrdinalEmbedding
-import Mathlib.Order.WellFounded
+module
+
+public import Mettapedia.GSLT.Causality.SurrealCostValuation
+public import Mettapedia.SetTheory.Surreal.OrdinalEmbedding
+public import Mathlib.Order.WellFounded
 
 /-!
 # Numeric program contracts with distinct rank and budget obligations
@@ -15,6 +17,8 @@ Reading its dyadic costs as surreals preserves the exact contract, including
 any policy, context or provenance restriction selecting those paths. Neither
 contract identifies distinct retained paths.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

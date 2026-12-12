@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ContextHML
+module
+
+public import Mettapedia.GSLT.Logic.ContextHML
 
 /-!
 # Depth-Bounded Logical Metric Kernel
@@ -14,6 +16,8 @@ It does **not** claim the full paper's ultrametric on the bisimulation quotient.
 Instead, it packages the finite-depth fragments that such a metric is meant to
 measure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 

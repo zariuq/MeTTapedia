@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicDeclarationReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicDeclarationReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
 
 /-!
 # Exact finite-law admission and earned predicate-presentation models
@@ -14,6 +16,9 @@ with no whole-model soundness or free-extension universal property field.
 A separately supplied weak finite-limit closed base earns the native base
 extension at the explicit common hom universe of its closed comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

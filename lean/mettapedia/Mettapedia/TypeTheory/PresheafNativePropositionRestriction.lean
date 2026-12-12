@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.PresheafNativePropositionReadout
-import Mettapedia.TypeTheory.PresheafNativeLogicalCells
-import Mettapedia.TypeTheory.PresheafNativeClosedSubstitution
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePropositionReadout
+public import Mettapedia.TypeTheory.PresheafNativeLogicalCells
+public import Mettapedia.TypeTheory.PresheafNativeClosedSubstitution
 
 /-!
 # Ordinary native propositions under theory restriction
@@ -11,6 +13,9 @@ predicate readouts through the actual local contextual action. The
 comparison is invertible for an equivalence of theories; general theory
 cells retain their lax sieve comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

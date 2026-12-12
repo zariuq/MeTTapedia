@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpaceSpatialControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagNames
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpaceSpatialControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagNames
+-- decide reads generated answers whose bags are ordered by List.insertionSort (not exposed upstream)
+import all Mathlib.Data.List.Sort
 
 /-!
 # Completed space answers through the front door
@@ -14,6 +18,8 @@ patterns, so the front door reads them at the bag of the answers' names (`Answer
 - on the space with two observations of `b` the generated front door decides, with the kernel evaluating it, that `b`
   occurs twice and not three times, that `a` does not occur, and that the complete packet is `b, b` and not `b`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

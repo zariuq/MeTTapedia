@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsStatementBoundaries
-import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsStatementBoundaries
+public import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionControls
 
 /-! Controls for compiled labels, actual continuations and lexical effects. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +105,7 @@ theorem false_loop_target {World : Type} (interface : Interface)
   have closed : targetCloseBlock frame ⟨.jumped exit, conditionFrame, state⟩ =
       ⟨.jumped exit, frame, state⟩ := by
     simp only [targetCloseBlock, targetLeaveScope, conditionFrame, frame, targetDeclareTemporary,
-      targetEmptyFrame, List.contains_nil, Bool.false_eq_true, if_false, targetDropLocals_empty]
+      targetEmptyFrame, List.contains_nil, Bool.false_eq_true, ite_false, targetDropLocals_empty]
   have scopeRan : TargetInstructionEval interface heap calls result (.scope iteration) frame state
       ⟨.jumped exit, frame, state⟩ := by
     have ran := TargetInstructionEval.scope inner
@@ -256,7 +260,7 @@ theorem local_break_loop_target {World : Type} (interface : Interface)
     have kinds := congrArg NativeIR.Label.kind equal
     cases kinds
   dsimp only
-  rw [if_neg different, if_pos rfl]
+  rw [ite_eq_right different, ite_eq_left rfl]
 
 theorem local_break_source_counter {World : Type} (name : String) (value : NativeWord64.Word)
     (frame : SourceFrame) (state : SourceState World) :
@@ -407,7 +411,7 @@ theorem local_break_loop_target_exact {World : Type} (interface : Interface)
       intro equal
       have kinds := congrArg NativeIR.Label.kind equal
       cases kinds
-    simpa only [if_neg different, if_true] using following
+    simpa only [ite_eq_right different, ite_true] using following
   · intro same
     subst out
     exact local_break_loop_target interface heap calls result name value frame state supply bounded hscope
@@ -588,7 +592,7 @@ theorem earlier_label_does_not_preserve_escape {World : Type} (interface : Inter
       cases rest
   | escape first absent =>
       cases first
-      simp only [targetAfterLabel?, if_true] at absent
+      simp only [targetAfterLabel?, ite_true] at absent
       cases absent
 
 /-- A tail with real loop back-edges reflects under the two compiled roots.
@@ -1374,7 +1378,7 @@ theorem ordered_parameter_source_readback {World : Type} (storage : Nat)
   change (if storage = storage ∧ (0 : Nat) = 1 then some (.word second)
     else if storage = storage ∧ (0 : Nat) = 0 then some (.word first)
     else state.memory.cells storage 0).bind (sourceReadPath []) = some (.word first)
-  simp only [and_self, if_false, if_true, Nat.zero_ne_one, and_false,
+  simp only [and_self, ite_false, ite_true, Nat.zero_ne_one, and_false,
     eq_self, Option.bind_some, sourceReadPath]
 
 theorem ordered_parameter_source_teardown {World : Type} (storage : Nat)

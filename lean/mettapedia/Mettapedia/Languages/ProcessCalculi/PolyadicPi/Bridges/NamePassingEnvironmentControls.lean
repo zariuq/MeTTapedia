@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
 
 /-!
 # Exact execution controls for persistent and linear environments
@@ -9,6 +11,8 @@ communication semantics and the actual translated endpoints. A one-shot
 carrier is instead consumed, and a fetched enclosing reference crosses a
 fresh nested-definition scope without aliasing that fresh name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

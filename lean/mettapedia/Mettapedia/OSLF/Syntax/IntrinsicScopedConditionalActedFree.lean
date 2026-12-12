@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalEventOrbit
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
-import Mettapedia.TypeTheory.IndexedPolynomialFree
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalEventOrbit
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+public import Mettapedia.TypeTheory.IndexedPolynomialFree
 
 /-!
 # Free rule trees with substitution-closed event generators
@@ -10,6 +12,9 @@ substitution to the judgment where it is used. Rule nodes keep their ordered
 premise positions and their binder-local judgments. This is the event syntax
 needed for a classifier of substitution-operational models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

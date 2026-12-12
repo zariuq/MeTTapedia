@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
 
 /-!
 # Ordered HE application without rereading the space
@@ -8,6 +10,9 @@ branch. It keeps the other occurrences literal and ordered. Scheduling only
 uses the pending task: type lookup and evaluation belong to the work it
 schedules, not to scheduling itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

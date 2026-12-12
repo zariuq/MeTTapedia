@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContextFacts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnWork
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContextFacts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnWork
 
 /-!
 # Inner call frames cannot belong to a shallower scope than their callers
@@ -9,6 +11,9 @@ The order is about actual frame occurrences, independent of their values,
 return recipes or logical bindings. Together with the existing upper scope
 bounds it identifies the active depth of a selected return's owned prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Computability.AuthoredListFraming
-import Mettapedia.Computability.FramedWordMapping
-import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
-import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
+module
+
+public import Mettapedia.Computability.AuthoredListFraming
+public import Mettapedia.Computability.FramedWordMapping
+public import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+public import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Physical union of original authored axiom provenance
@@ -16,6 +21,8 @@ or specification-uniform bound is asserted.
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.AuthoredAxiomUnion
+
+open scoped Mettapedia.Tools.IdentityHandoff
 open Turing Polynomial StateTransition
 open Mettapedia.Computability Mettapedia.Computability.WordTemplateMachine
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.OpenTheory.SyntaxEncoding
@@ -176,9 +183,7 @@ noncomputable def scannerOutputs (basis values : Basis) (within : values ⊆ bas
       convert identity using 1
       omega)
   have joined := StackMachineComposition.outputs (AuthoredListFraming.machine (dictionary basis)) strippedFramer
-    (Equiv.refl (Option Alphabet)) (source values) (some 1::framed values) (framed values) _ _ parsed (by
-      change TM2OutputsInTime strippedFramer ((some 1::framed values).map id) _ _
-      simpa only [List.map_id,strippedFramer] using stripped)
+    (Equiv.refl (Option Alphabet)) (source values) (some 1::framed values) (framed values) _ _ parsed (identity_handoff% (stripped))
   have size := CertificateArgumentFraming.framedArguments_length sequentCodec (values.sort (encodedLe sequentCodec))
   change (framed values).length+2 = (source values).length at size
   apply WordEqualityMachine.within joined
@@ -235,9 +240,7 @@ noncomputable def preparedOutputs (basis left right : Basis) (leftWithin : left 
   have joined := StackMachineComposition.outputs (FramedWordMapping.machine (scanner basis))
     (WordHomomorphismMachine.machine flatten) (Equiv.refl (Option (Option Alphabet)))
     (Indexed.frame [source left,source right]) (Indexed.frame [framed left,framed right])
-    (framed left++framed right) _ _ mapped (by
-      change TM2OutputsInTime (WordHomomorphismMachine.machine flatten) ((Indexed.frame [framed left,framed right]).map id) _ _
-      simpa only [List.map_id] using flattened)
+    (framed left++framed right) _ _ mapped (identity_handoff% (flattened))
   apply WordEqualityMachine.within joined
   dsimp only [pairClock,values]
   omega
@@ -282,9 +285,7 @@ noncomputable def coreOutputs (basis left right : Basis) (leftWithin : left ⊆ 
     accept [(0 : Alphabet)] (some 1) (framed (left∪right)) ((1 : Alphabet)::source (left∪right)) _ (by decide) assembled
   have joined := StackMachineComposition.outputs (Union.machine (words basis) (0 : Alphabet) 1)
     assembler (Equiv.refl (Option Alphabet)) (framed left++framed right)
-    (some 1::framed (left∪right)) ((1 : Alphabet)::source (left∪right)) _ _ united (by
-      change TM2OutputsInTime assembler ((some 1::framed (left∪right)).map id) _ _
-      simpa only [List.map_id,assembler] using dispatched)
+    (some 1::framed (left∪right)) ((1 : Alphabet)::source (left∪right)) _ _ united (identity_handoff% (dispatched))
   apply WordEqualityMachine.within joined
   simp only [coreClock,List.length_cons]
   omega
@@ -306,9 +307,7 @@ noncomputable def outputs (basis left right : Basis) (leftWithin : left ⊆ basi
       (some ((1 : Alphabet)::source (left∪right))) (clock basis left right leftWithin rightWithin) := by
   have joined := StackMachineComposition.outputs (preparedMachine basis) (core basis) (Equiv.refl (Option Alphabet))
     (Indexed.frame [source left,source right]) (framed left++framed right) ((1 : Alphabet)::source (left∪right)) _ _
-    (preparedOutputs basis left right leftWithin rightWithin) (by
-      change TM2OutputsInTime (core basis) ((framed left++framed right).map id) _ _
-      simpa only [List.map_id] using coreOutputs basis left right leftWithin rightWithin)
+    (preparedOutputs basis left right leftWithin rightWithin) (identity_handoff% (coreOutputs basis left right leftWithin rightWithin))
   exact joined
 
 /-- Literal authored bytes are retained once in dictionary order. -/

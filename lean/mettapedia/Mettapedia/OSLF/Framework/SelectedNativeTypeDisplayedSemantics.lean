@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
-import Mettapedia.OSLF.Framework.DisplayedRewriteVariableProfile
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
+public import Mettapedia.OSLF.Framework.DisplayedRewriteVariableProfile
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Displayed semantics for selected native types
@@ -18,6 +20,9 @@ remain different coordinates:
 The reduction environment is an explicit parameter.  Neither generated
 derivability nor checker acceptance occurs in these definitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -370,16 +375,16 @@ theorem pastUniversal_not_forward_successor_test :
 
 /-! ### Exact-occurrence and universe-axis canaries -/
 
-private def leftValue : Pattern :=
+def leftValue : Pattern :=
   .apply "selected-displayed-semantics:left-value" []
 
-private def focusValue : Pattern :=
+def focusValue : Pattern :=
   .apply "selected-displayed-semantics:focus-value" []
 
-private def rightValue : Pattern :=
+def rightValue : Pattern :=
   .apply "selected-displayed-semantics:right-value" []
 
-private def middleBefore : Pattern :=
+def middleBefore : Pattern :=
   .apply ternaryTerm.label [leftValue, focusValue, rightValue]
 
 private def exactBindings : Bindings :=

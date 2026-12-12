@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibilityDemo
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibilityDemo
 
 /-!
 # Probabilistically Guarded Admissibility Regression Interface
@@ -6,6 +8,9 @@ import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibilityDemo
 This file exposes a small stable interface for the clean, leaky, and collider
 guarded-admissibility demos.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibilityRegression
 

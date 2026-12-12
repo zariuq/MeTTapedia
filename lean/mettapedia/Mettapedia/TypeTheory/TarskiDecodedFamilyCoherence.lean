@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
+module
+
+public import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
 
 /-!
 # Substitution coherence of decoded dependent families
@@ -17,6 +19,8 @@ The existing two-level hierarchy supplies examples, not an unbounded native
 universe model. Universe formation, predicative rank separation, interpretation
 of native declarations, and native typing soundness are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

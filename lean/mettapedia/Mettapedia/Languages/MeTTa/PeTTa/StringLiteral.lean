@@ -1,4 +1,6 @@
-import Mettapedia.Data.String.Utf8
+module
+
+public import Mettapedia.Data.String.Utf8
 
 /-! Lossless MeTTa string-literal decoding. Recognized byte, scalar and
 UTF-16 spellings decode; unknown, incomplete and non-scalar escapes retain
@@ -6,6 +8,8 @@ UTF-16 spellings decode; unknown, incomplete and non-scalar escapes retain
 spellings here does not make this reader a JSON validator.
 The specification is structural; its proved-equal tail-recursive implementation
 keeps stack use bounded. Rendering and source-profile selection are separate. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

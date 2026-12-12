@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesCore
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesNoVisiblePairBalancing
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesObstructionPackages
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesCore
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesNoVisiblePairBalancing
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesObstructionPackages
 
 /-!
 # P vs NP crux: proof-relevant witnesses for residual repair claims

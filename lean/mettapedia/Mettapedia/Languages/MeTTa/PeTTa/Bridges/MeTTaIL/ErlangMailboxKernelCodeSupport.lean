@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionCodeSupport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionCodeSupport
 
 /-! The mailbox entry program separates a fixed call vocabulary from its
 parametric plan data. Later library checks need no repeated plan expansion. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

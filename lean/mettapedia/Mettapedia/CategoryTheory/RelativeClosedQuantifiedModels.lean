@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedStage
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectTransport
-import Mettapedia.CategoryTheory.RelativeClosedBaseCanonicalReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedStage
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectTransport
+public import Mettapedia.CategoryTheory.RelativeClosedBaseCanonicalReadout
 
 /-!
 # Independent quantified target models over weak closed maps
@@ -13,6 +15,9 @@ readings. Every later quantifier is then constructed by the already earned
 closure interpretation; no initial model or whole-arrow interpretation is
 supplied as a premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

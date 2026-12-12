@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain
 
 /-!
 # How deep an equation's premises can go
@@ -13,6 +15,9 @@ values of its variables, with multiplicity.
 `premises_depth_le`: every premise derivation's depth is at most `leftWeight`, provided the capture
 binds every variable of the left side. No match of the left side is needed, only the capture.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

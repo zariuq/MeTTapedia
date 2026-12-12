@@ -1,5 +1,14 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+import all Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+import all MettaHyperonFull.Core.Substitution
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -20,9 +29,6 @@ open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge (AtomOccurs SemanticLoopFree)
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-
-open private addVarBindingRel_satisfied addVarEqualityRel_satisfied
-  from Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
 
 /-! ## Embedding expression-frontier certificates -/
 
@@ -6395,15 +6401,15 @@ later explicit equality is Robinson-solved even though the raw substitution
 does not connect their equality classes.  HE must still retain the explicit
 edge, and repaired LeaTTa retains it in the reconciliation rebuild. -/
 
-private def solvedAliasSeed : Bindings := {
+def solvedAliasSeed : Bindings := {
   assignments := [("x", .symbol "a"), ("y", .symbol "a")]
   equalities := []
 }
 
-private def solvedAliasSubst : Metta.Subst :=
+def solvedAliasSubst : Metta.Subst :=
   [("x", .sym "a"), ("y", .sym "a")]
 
-private def solvedAliasSource : Metta.Bindings :=
+def solvedAliasSource : Metta.Bindings :=
   [Metta.BindingRel.val "x" (.sym "a"),
    Metta.BindingRel.val "y" (.sym "a")]
 
@@ -6472,13 +6478,13 @@ theorem solvedAlias_repairedRebuild_retains_explicitEquality :
   apply rebuildFromReconciliation_preserves_class
   decide
 
-private def sameSizeExternalConflictSeed : Bindings :=
+def sameSizeExternalConflictSeed : Bindings :=
   { assignments :=
       [("y", .expression [.symbol "g", .var "u"]),
        ("z", .expression [.symbol "g", .var "v"])]
     equalities := [] }
 
-private def sameSizeExternalConflictValuation : String → Metta.Atom :=
+def sameSizeExternalConflictValuation : String → Metta.Atom :=
   fun name =>
     if name = "u" then .sym "a"
     else if name = "v" then .sym "a"
@@ -6729,13 +6735,13 @@ therefore records their inner alias.  Repaired LeaTTa reconciliation retains
 the same class connection even when seeded ground equations would normalize
 the compound collision away in the primary Robinson trace. -/
 
-private def transientAliasProbe : Metta.Bindings :=
+def transientAliasProbe : Metta.Bindings :=
   [Metta.BindingRel.val "x" (.expr [.sym "f", .var "u"]),
    Metta.BindingRel.val "u" (.sym "a"),
    Metta.BindingRel.val "y" (.expr [.sym "f", .var "v"]),
    Metta.BindingRel.val "v" (.sym "a")]
 
-private def transientAliasProbeHE : Bindings :=
+def transientAliasProbeHE : Bindings :=
   { assignments :=
       [("x", .expression [.symbol "f", .var "u"]),
        ("u", .symbol "a"),
@@ -6743,13 +6749,13 @@ private def transientAliasProbeHE : Bindings :=
        ("v", .symbol "a")]
     equalities := [] }
 
-private def transientAliasRightHE : Bindings :=
+def transientAliasRightHE : Bindings :=
   Bindings.empty.addEquality "x" "y"
 
-private def transientAliasRightLea : Metta.Bindings :=
+def transientAliasRightLea : Metta.Bindings :=
   [Metta.BindingRel.eq "y" "x"]
 
-private def transientAliasProbeLeaOut : Metta.Bindings :=
+def transientAliasProbeLeaOut : Metta.Bindings :=
   [Metta.BindingRel.eq "u" "v",
    Metta.BindingRel.eq "y" "x",
    Metta.BindingRel.val "v" (.sym "a"),
@@ -6910,3 +6916,5 @@ theorem transientAlias_repaired_innerAlias_agrees
     decide
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+end

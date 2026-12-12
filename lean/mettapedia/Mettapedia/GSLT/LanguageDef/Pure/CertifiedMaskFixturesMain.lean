@@ -5,9 +5,12 @@ The output records the Pure goal-shape and exact-viability decisions together
 with the conversion-free LF boundary.  Source hashes are supplied by the
 launcher so the generator never contains a self-referential hash.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.CertifiedMask
-import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
+public import Mettapedia.GSLT.LanguageDef.Pure.CertifiedMask
+public import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureCertifiedMaskFixturesMain
 
@@ -16,13 +19,13 @@ open Mettapedia.GSLT.LanguageDef.PureCertifiedMask
 open Mettapedia.GSLT.LanguageDef.LFProfile
 open Mettapedia.GSLT.LanguageDef.LFProfileChecker
 
-private def jsonString (value : String) : String :=
+def jsonString (value : String) : String :=
   "\"" ++ value ++ "\""
 
-private def jsonBool (value : Bool) : String :=
+def jsonBool (value : Bool) : String :=
   if value then "true" else "false"
 
-private def renderMeta (genericHash pureHash betaRootHash profileHash
+def renderMeta (genericHash pureHash betaRootHash profileHash
     diagnosticHash generatorHash : String) : String :=
   "{" ++
     "\"kind\":\"meta\"," ++
@@ -36,7 +39,7 @@ private def renderMeta (genericHash pureHash betaRootHash profileHash
     "\"fixture_generator_sha256\":" ++ jsonString generatorHash ++
   "}"
 
-private def renderPiHead : String :=
+def renderPiHead : String :=
   "{" ++
     "\"kind\":\"goal_shape\"," ++
     "\"name\":\"pi_bare_head\"," ++
@@ -45,7 +48,7 @@ private def renderPiHead : String :=
     "\"expected\":true" ++
   "}"
 
-private def renderPiLambda : String :=
+def renderPiLambda : String :=
   "{" ++
     "\"kind\":\"goal_shape\"," ++
     "\"name\":\"pi_lambda\"," ++
@@ -54,7 +57,7 @@ private def renderPiLambda : String :=
     "\"expected\":false" ++
   "}"
 
-private def renderImpossibleState : String :=
+def renderImpossibleState : String :=
   "{" ++
     "\"kind\":\"state_viability\"," ++
     "\"name\":\"zero_budget_unfinished\"," ++
@@ -63,7 +66,7 @@ private def renderImpossibleState : String :=
     "\"expected\":true" ++
   "}"
 
-private def renderIdentityInitial : String :=
+def renderIdentityInitial : String :=
   "{" ++
     "\"kind\":\"state_viability\"," ++
     "\"name\":\"identity_initial_reachable\"," ++
@@ -72,7 +75,7 @@ private def renderIdentityInitial : String :=
     "\"expected\":false" ++
   "}"
 
-private def renderConversionBoundary : String :=
+def renderConversionBoundary : String :=
   let exactAccept :=
     checkProof mettaKernelKindResultPrototype exactTypeSignature [] .con
       (.con "betaTyped") betaRedexType

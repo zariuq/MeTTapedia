@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-! # Sestoft's seven trace-producing big-step reductions
 
@@ -8,6 +10,8 @@ indicated subsidiary. Abstraction and neutral results have different
 premises. The recorder can expose the contracted redex or its beta witness.
 Open names, de Bruijn indices and the fixture's inert constant are included.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.Sestoft
 open Mettapedia.OSLF.MeTTaIL Syntax Substitution

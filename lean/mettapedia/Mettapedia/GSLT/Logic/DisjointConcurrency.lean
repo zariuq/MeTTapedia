@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.AbstractSeparationLogic
+module
+
+public import Mettapedia.GSLT.Logic.AbstractSeparationLogic
 
 /-!
 # Disjoint concurrency: two threads over separate resources
@@ -24,6 +26,8 @@ on its own part, so it touches nothing the other thread holds.  That is the
 abstract form of data-race freedom; `CMemory.Concurrency` reads it off for C
 memory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

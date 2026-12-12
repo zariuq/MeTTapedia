@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32PointwiseCoordinateReplay
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedPointwiseReplay
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32PointwiseCoordinateReplay
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedPointwiseReplay
 
 /-!
 # Exact binary32 work-normalized pointwise replay
@@ -14,6 +16,8 @@ finite binary32 words.  Its soundness theorem concerns exactly those decoded
 values.  It does not identify a work counter with wall time or extrapolate one
 checkpoint observation to later states.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

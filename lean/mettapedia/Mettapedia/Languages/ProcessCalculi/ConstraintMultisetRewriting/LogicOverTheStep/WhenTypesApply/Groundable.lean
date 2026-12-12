@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.Ladder
-import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.Ladder
+public import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
 
 /-!
 # Groundable: least fixed points are found at a finite unfolding, greatest ones refuted at one
@@ -45,6 +47,8 @@ through the bisimulation quotient.
   only finite runs, so it satisfies `μX. [·]X`, and it lies in no finite lower stage: the check answers
   "undecided" at every budget although the state is a member.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ContextualLocalUniversesMorphism
-import Mettapedia.TypeTheory.ContextualMarkedTypes
-import Mathlib.Data.Fintype.Card
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.TypeTheory.ContextualLocalUniversesMorphism
+public import Mettapedia.TypeTheory.ContextualMarkedTypes
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Controls for the actual action on local family presentations
@@ -12,6 +14,9 @@ Its local action still retains the original parameter context and name,
 and transports the supplied varying section. A nonidentity substitution
 changes the witness; replacing the name by a constant changes the fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

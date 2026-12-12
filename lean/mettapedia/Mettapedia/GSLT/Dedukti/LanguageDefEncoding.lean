@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Dedukti.TypingSubstitution
-import Mettapedia.GSLT.Dedukti.OrthogonalCheck
-import Mettapedia.GSLT.LanguageDef.DerivedHosting
-import Mettapedia.GSLT.LanguageDef.Contexts.Presented
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
+module
+
+public import Mettapedia.GSLT.Dedukti.TypingSubstitution
+public import Mettapedia.GSLT.Dedukti.OrthogonalCheck
+public import Mettapedia.GSLT.LanguageDef.DerivedHosting
+public import Mettapedia.GSLT.LanguageDef.Contexts.Presented
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
 
 /-!
 # A theory of the λΠ-calculus modulo as a language definition
@@ -39,6 +41,9 @@ its left side is an instance of the declared left side
 (`exists_assignment_of_applyBindings`), and applying its right side is
 instantiating the declared right side (`applyBindingsScoped_toPattern`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,41 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AccessibleRecursionProp
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Transport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Divergence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AccessibleRecursionProp
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Transport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Divergence
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AccessibleRecursionProp
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Transport
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Divergence
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Init.Prelude
+@[expose] public section
 
 /-!
 # Controls for the accessibility package over the tower
@@ -48,7 +82,7 @@ open Mettapedia.TypeTheory.UniverseLevel
 
 /-! ## Transport along the unfolding -/
 
-theorem rules_constantType_j : signature.rules.constantType jN = some (elimType U0 U0) := rfl
+theorem rules_constantType_j : signature.rules.constantType jN = some (elimType U0 U0) := by rfl
 
 /-- The identity eliminator of the guarded package. -/
 theorem eliminator : Eliminator signature.rules jN U0 U0 where
@@ -395,3 +429,5 @@ theorem loop_strong_conv :
 
 end PropInstance
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion
+
+end

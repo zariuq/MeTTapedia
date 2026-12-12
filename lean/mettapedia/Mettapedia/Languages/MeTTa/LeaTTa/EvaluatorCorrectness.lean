@@ -1,3 +1,7 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
+
+@[expose] public section

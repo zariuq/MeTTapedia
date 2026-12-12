@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
 
 /-!
 # Equality, conversion and inclusion in the consistency model
@@ -18,6 +20,8 @@ An identity type between equal terms relates all terms. Every term is then a
 proof of it and any two proofs are equal; in particular reflexivity proofs are
 valid, and reflexivity proofs of equal terms are equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

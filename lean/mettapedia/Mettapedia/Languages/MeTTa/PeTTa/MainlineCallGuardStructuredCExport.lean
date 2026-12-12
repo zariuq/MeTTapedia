@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCProgram
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCProgram
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardConformanceCorpus
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardConformanceCorpus
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+
+@[expose] public section
 
 /-!
 # Export of the call-guard StructuredC artifacts
@@ -129,3 +133,5 @@ def exportCorpus (arguments : List String) : IO UInt32 := do
       pure 2
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCExport
+
+end

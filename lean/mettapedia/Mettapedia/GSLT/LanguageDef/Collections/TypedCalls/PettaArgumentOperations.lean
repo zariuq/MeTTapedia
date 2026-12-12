@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentState
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentState
 
 /-!
 # The real row and guard operations preserve argument progress
@@ -8,6 +10,9 @@ appended at their source position. Evaluated arguments occupy one pending
 position, and each served guard alternative appends that slot before the next
 argument or body can start. Refusal and missing service do not invent a frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Step
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Step
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
 
 /-!
 # The complete step search against the plan's GSLT, and whole runs over it
@@ -19,6 +21,9 @@ The runner of `Machines.ResumableSearchRunner` over this search follows one path
 - `progress`, `stop_or_commit`: for structurally admitted plans every running machine commits a
   receipt or stops after finitely many ticks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

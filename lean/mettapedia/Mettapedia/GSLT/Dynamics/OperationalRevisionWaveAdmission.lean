@@ -1,9 +1,11 @@
-import Mettapedia.Cybernetics.ApproximateGeometricVisibility
-import Mettapedia.GSLT.Core.ResourceAwareControl
-import Mettapedia.GSLT.Dynamics.ChoiceEffectDistributiveLaws
-import Mettapedia.GSLT.Dynamics.IncrementalSpaceInvariants
-import Mettapedia.Machines.RevisionedOccurrenceStore
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Cybernetics.ApproximateGeometricVisibility
+public import Mettapedia.GSLT.Core.ResourceAwareControl
+public import Mettapedia.GSLT.Dynamics.ChoiceEffectDistributiveLaws
+public import Mettapedia.GSLT.Dynamics.IncrementalSpaceInvariants
+public import Mettapedia.Machines.RevisionedOccurrenceStore
+public import Mathlib.Tactic
 
 /-!
 # Operational revision-bound wave admission
@@ -25,6 +27,9 @@ semantic-theory or SemanticService revision: connecting those revision notions r
 separate currentness theorem.  Refusal leaves the exact occurrence batch
 pending and carries no semantic refutation constructor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

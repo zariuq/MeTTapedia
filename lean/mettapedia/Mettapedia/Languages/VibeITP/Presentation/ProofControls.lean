@@ -1,4 +1,10 @@
-import Mettapedia.Languages.VibeITP.Presentation.ProofCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ProofCorrespondence
+import all Mettapedia.Languages.VibeITP.Presentation.ProofCorrespondence
+import all Mettapedia.Languages.VibeITP.Presentation.ProofExecution
+
+@[expose] public section
 
 /-!
 # Whole submitted-proof controls
@@ -18,19 +24,19 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => proofProgram
 local notation "H" => productDivisionHost
 
-private def a : Spec.Term := .lit [1]
-private def b : Spec.Term := .lit [2]
-private def wrong : Spec.Term := .lit [3]
-private def F : Spec.SymId := .fresh 0
-private def c : Spec.SymId := .fresh 1
-private def table : SignatureTable :=
+def a : Spec.Term := .lit [1]
+def b : Spec.Term := .lit [2]
+def wrong : Spec.Term := .lit [3]
+def F : Spec.SymId := .fresh 0
+def c : Spec.SymId := .fresh 1
+def table : SignatureTable :=
   Spec.Builtin.all.map (fun builtin => (.builtin builtin, builtin.info)) ++
     [(F, ⟨.fvar, []⟩), (c, ⟨.constant, [0]⟩)]
-private def axioms : List Spec.Term := [Spec.Term.impl a b, a, b, wrong]
-private def declarations : List Spec.Definition := [⟨c, [F], .app F []⟩]
-private def definitionStatement : Spec.Term :=
+def axioms : List Spec.Term := [Spec.Term.impl a b, a, b, wrong]
+def declarations : List Spec.Definition := [⟨c, [F], .app F []⟩]
+def definitionStatement : Spec.Term :=
   Spec.definitionStatement (signatureOf table) c [F] (.app F [])
-private def mp : ProofWitness := .modusPonens (.axiom 0) (.axiom 1)
+def mp : ProofWitness := .modusPonens (.axiom 0) (.axiom 1)
 
 private theorem accepts (signature : SignatureTable) (assumptions : List Spec.Term) (definitions : List Spec.Definition)
     (witness : ProofWitness) (claimed : Spec.Term)
@@ -265,3 +271,5 @@ theorem finite_valid_proof_can_exhaust :
   · exact ordered_modus_ponens_accepts
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalProofs.Controls
+
+end

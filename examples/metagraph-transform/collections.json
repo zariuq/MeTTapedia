@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "selections": [
+    {"name":"two-takes-two-equal","input":["a","a"],"take":["a","a"],"residuals":[[],[]]},
+    {"name":"two-takes-one-equal","input":["a"],"take":["a","a"],"residuals":[]},
+    {"name":"empty-take-keeps-bag","input":["a","b","a"],"take":[],"residuals":[["b","a","a"]]},
+    {"name":"permuted-duplicate","input":["a","b","a"],"take":["a"],"residuals":[["a","b"],["b","a"]]},
+    {"name":"permuted-other-layout","input":["b","a","a"],"take":["a"],"residuals":[["a","b"],["b","a"]]}
+  ],
+  "lookups": [
+    {"name":"bag-count","kind":"bag","input":["a","b","a"],"member":"a","index":null,"found":["a","a"]},
+    {"name":"set-count","kind":"set","input":["a","b","a"],"member":"a","index":null,"found":["a"]},
+    {"name":"set-missing","kind":"set","input":["a"],"member":"z","index":null,"found":[]},
+    {"name":"vec-order","kind":"sequence","input":["b","a","a"],"member":null,"index":0,"found":["b"]},
+    {"name":"vec-not-unordered","kind":"sequence","input":["b","a","a"],"member":"a","index":null,"found":[]},
+    {"name":"bag-no-offset","kind":"bag","input":["a"],"member":null,"index":0,"found":[]}
+  ],
+  "setEdits": [
+    {"name":"same-member-twice","input":["a","a","c"],"old":"a","newMember":"b","physicalSites":0,"expected":["b","c"]},
+    {"name":"already-present-destination","input":["a","c","b"],"old":"a","newMember":"b","physicalSites":1,"expected":["c","b"]},
+    {"name":"absent-is-refusal","input":["b","b"],"old":"a","newMember":"b","physicalSites":0,"expected":null},
+    {"name":"unrelated-copies","input":["c","a","c"],"old":"a","newMember":"d","physicalSites":1,"expected":["d","c"]}
+  ],
+  "comms": [
+    {"name":"send-twice","input":["send","receive","send"],"outputs":[["send","payload"],["payload","send"]]},
+    {"name":"foreign-channel","input":["send","foreign"],"outputs":[]},
+    {"name":"two-inputs","input":["receive","receive"],"outputs":[]},
+    {"name":"same-channel-reordered","input":["receive","send"],"outputs":[["payload"]]}
+  ],
+  "programs": [
+    {"name":"irreconcilable-fork","ranks":[],"rules":[{"take":["a","a"],"make":["b"]},{"take":["a","a"],"make":["c"]}],"decreasing":true,"accepted":false},
+    {"name":"rejoining-fork","ranks":[],"rules":[{"take":["a","a"],"make":["b"]},{"take":["a","a"],"make":["c"]},{"take":["b"],"make":[]},{"take":["c"],"make":[]}],"decreasing":true,"accepted":true},
+    {"name":"outside-decreasing-fragment","ranks":[],"rules":[{"take":["a"],"make":["a"]}],"decreasing":false,"accepted":false},
+    {"name":"separate-consumption","ranks":[],"rules":[{"take":["a"],"make":[]},{"take":["b"],"make":[]}],"decreasing":true,"accepted":true},
+    {"name":"grows-in-size-but-terminates","ranks":[{"atom":"bud","cost":3}],"rules":[{"take":["bud"],"make":["leaf","leaf"]}],"decreasing":true,"accepted":true},
+    {"name":"same-rule-wrong-ranking","ranks":[],"rules":[{"take":["bud"],"make":["leaf","leaf"]}],"decreasing":false,"accepted":false},
+    {"name":"same-length-unjoinable","ranks":[{"atom":"bud","cost":3}],"rules":[{"take":["bud"],"make":["x"]},{"take":["bud"],"make":["y"]}],"decreasing":true,"accepted":false}
+  ],
+  "schedules": [
+    {"name":"take-right-left","live":[0,1],"order":[1,0],"final":[],"allOrders":true},
+    {"name":"first-pair","live":[0,1],"order":[0,2],"final":[1,2],"allOrders":true},
+    {"name":"second-pair","live":[0,1],"order":[2,1],"final":[0,2],"allOrders":true},
+    {"name":"guard-first","live":[0,1],"order":[2,0,1],"final":[2],"allOrders":false},
+    {"name":"guard-last","live":[0,1],"order":[0,1,2],"final":null,"allOrders":false},
+    {"name":"absent-witness","live":[],"order":[2],"final":null,"allOrders":false},
+    {"name":"occupied-alarm","live":[0,2],"order":[2],"final":null,"allOrders":false}
+  ]
+}

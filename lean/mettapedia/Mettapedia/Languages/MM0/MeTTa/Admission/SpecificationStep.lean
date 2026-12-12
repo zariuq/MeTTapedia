@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Admission.SpecificationMatching
-import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionStep
-import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Admission.SpecificationMatching
+public import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionStep
+public import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
 
 /-!
 # Specification steps and completion in the retained MM0 source
@@ -11,6 +13,9 @@ they do not identify an arbitrary logical theory. Refused pending checks
 perform no admission call. End-of-file completion requires an empty pending
 list and preserves the store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,7 +47,7 @@ private def casesOf (body : Atom) : SpaceSemantics.Cases :=
 private def stepEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 128)[127]'(by decide +kernel)
 private def stepCases := casesOf stepEquation.body
-private def stepEnvironment (valueInput valueInputValue : Atom) : Subst := [("valueInputValue", valueInputValue), ("valueInput", valueInput)]
+def stepEnvironment (valueInput valueInputValue : Atom) : Subst := [("valueInputValue", valueInputValue), ("valueInput", valueInput)]
 private theorem step_unique : program.equations.filter (fun row => row.head == "mm0:spec-step") = [stepEquation] := by decide +kernel
 private theorem step_formals : stepEquation.arguments = [.var "valueInput", .var "valueInputValue"] := by decide +kernel
 private theorem step_clause (valueInput valueInputValue : Atom) :
@@ -108,7 +113,7 @@ private theorem admitted_captured_of_body (bindings : Subst) (before after : Sta
 private def finishEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 131)[130]'(by decide +kernel)
 private def finishCases := casesOf finishEquation.body
-private def finishEnvironment (valueInput : Atom) : Subst := [("valueInput", valueInput)]
+def finishEnvironment (valueInput : Atom) : Subst := [("valueInput", valueInput)]
 private theorem finish_unique : program.equations.filter (fun row => row.head == "mm0:spec-finish") = [finishEquation] := by decide +kernel
 private theorem finish_formals : finishEquation.arguments = [.var "valueInput"] := by decide +kernel
 private theorem finish_clause (valueInput : Atom) :
@@ -305,7 +310,7 @@ theorem permitted_some_returns (bindings : Subst) (before after : State) (spaces
     capturedResult capturedTheory capturedAdmission (permitted_some_body_returns spaces admission theory entries before after returned)
 
 
-private def stepBindings (spaces : Spaces) (state : Kernel.SpecificationAdmission.State)
+def stepBindings (spaces : Spaces) (state : Kernel.SpecificationAdmission.State)
     (declaration : ProofDeclaration) : Subst :=
   stepEnvironment (stateValue spaces (pendingValue state.pending)) (declarationValue declaration)
 

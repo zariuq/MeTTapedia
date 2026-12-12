@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.Framework.ConstructorFibration
-import Mettapedia.OSLF.Framework.ModalEquivalence
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ToposReduction
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.GSLT.Topos.PredicateFibration
-import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.ConstructorFibration
+public import Mettapedia.OSLF.Framework.ModalEquivalence
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ToposReduction
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.GSLT.Topos.PredicateFibration
+public import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
 
 /-!
 # Beck-Chevalley for OSLF: Substitution and Change-of-Base
@@ -57,6 +59,9 @@ substitutability and COMM preservation, expressed using change-of-base.
 - Jacobs, "Categorical Logic and Type Theory" Ch. 1, §1.9 (Beck-Chevalley)
 - Williams & Stay, "Native Type Theory" (ACT 2021) §3
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.BeckChevalleyOSLF
 

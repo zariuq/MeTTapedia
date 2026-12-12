@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Propositions.ScenarioSpaces
-import Mettapedia.GSLT.Logic.QuotientObservers
+module
+
+public import Mettapedia.Logic.Propositions.ScenarioSpaces
+public import Mettapedia.GSLT.Logic.QuotientObservers
 
 /-!
 # Senses as observation
@@ -20,6 +22,8 @@ scenarios is the observer class; enlarging it refines the equality
   factors through the quotient by sameness of sense; every scenario observer
   does (`verdict_eq_of_sameSense`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

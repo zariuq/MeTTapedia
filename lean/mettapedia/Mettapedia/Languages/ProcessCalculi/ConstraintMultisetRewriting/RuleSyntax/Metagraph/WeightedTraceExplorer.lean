@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceCoverage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceClassWeights
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceCoverage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceClassWeights
 
 /-! # Exact semiring totals while extending only trace representatives
 The reference evaluates every successful path at an exact finite depth.
@@ -7,6 +9,8 @@ The reduced route credits incoming histories to the class, then extends
 one concrete witness. Each edge can have a different weight depending on
 the observations *before* and *after* it. Paths within the same class need
 not even have equal products. No probabilistic interpretation is assumed. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedTraceExplorer
 open TraceProjections TraceFrontiers TraceClassWeights JointRound
 variable {I S V K : Type} [DecidableEq I] [Hashable I] [Semiring K]

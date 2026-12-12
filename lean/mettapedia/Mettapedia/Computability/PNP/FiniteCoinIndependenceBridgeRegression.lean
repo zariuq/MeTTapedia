@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinIndependenceBridge
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinIndependenceBridge
 
 /-!
 # Regression checks for the finite-coin independence bridge
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinIndependenceBridge
 These wrappers pin the bridge between finite-coin predicate erasure and exact
 finite-count independence on the two-sided sample space `Bool × Coin`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinIndependenceBridgeRegression
 

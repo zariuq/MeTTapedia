@@ -1,4 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedRequestActivation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedRequestActivation
+
+@[expose] public section
 
 /-!
 # Natural contextual activation in the complete MM0 catalog
@@ -164,3 +168,5 @@ theorem valid_compatibility_has_natural_activation {O : Type*} [DecidableEq O] {
   | unfolding symbol => exact computed
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ScopedCatalogActivation
+
+end

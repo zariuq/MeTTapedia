@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationNonlinearPattern
-import Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
-import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
-import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationNonlinearPattern
+public import Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
+import all Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
+public import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
 
 /-! # One simultaneous join for the raw premises of a constructor rule
 
@@ -10,6 +13,9 @@ instead extends bindings after each ordered child proof. These give exactly
 the same support when questions are captured by the input and result
 variables are supplied by the input or the premise targets.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ClosedPremises
 open Mettapedia.OSLF.MeTTaIL Syntax Match MatchSpec ReferenceStep GeneralFirstOrderProjection
@@ -150,10 +156,60 @@ def arm? (r : RewriteRule) : Option Arm := do
 def Arm.fires (a : Arm) (R : Relation_) (s t : Pattern) :=
   ∃ theta : Bindings, applyBindings theta a.rule.left = s ∧ Reads R theta a.qs ∧ applyBindings theta a.rule.right = t
 
+private def RootCaptures (sites : List Pattern) : Prop :=
+  ∀ site ∈ sites, ∀ name depth, captureDepth name 0 site = some depth → depth = 0
+
+private theorem captureDepthList_zero {sites : List Pattern} (root : RootCaptures sites) {name : String} {depth : Nat}
+    (found : captureDepthList name 0 sites = some depth) : depth = 0 := by
+  induction sites with
+  | nil => cases found
+  | cons first rest ih =>
+    cases head : captureDepth name 0 first with
+    | none => exact ih (fun site here => root site (List.mem_cons_of_mem _ here)) (by simpa [captureDepthList,head] using found)
+    | some k =>
+      have exactDepth : depth = k := Option.some.inj (by simpa [captureDepthList,head] using found.symm)
+      exact exactDepth.trans (root first List.mem_cons_self _ _ head)
+
+/-- Each child request runs at the depth of its captured input. When all
+current captures are at the root and the target has no binders, appending
+the target's capture sites maintains that invariant. -/
+private theorem requestCaptureSites (qs : List Request) (targets : ∀ q ∈ qs, FirstOrder q.target)
+    (sites : List Pattern) (root : RootCaptures sites) :
+    RootCaptures ((qs.map Request.premise).foldl (fun sites premise => sites ++ premiseSites sites premise) sites) := by
+  induction qs generalizing sites with
+  | nil => exact root
+  | cons q rest ih =>
+    have depth : stepDepth (.apply "" sites) q.premise = 0 := by
+      change (captureDepthList q.input 0 sites).getD 0 = 0
+      cases found : captureDepthList q.input 0 sites with
+      | none => rfl
+      | some k => exact captureDepthList_zero root found
+    have added : premiseSites sites q.premise = [.multiLambda 0 [] q.target] := by
+      change [Pattern.multiLambda (stepDepth (.apply "" sites) q.premise) [] q.target] = _
+      rw [depth]
+    simp only [List.map_cons,List.foldl_cons,added]
+    apply ih (fun r member => targets r (List.mem_cons_of_mem _ member))
+    intro site member name k found
+    rcases List.mem_append.mp member with old | new
+    · exact root site old name k found
+    · obtain rfl : site = .multiLambda 0 [] q.target := List.mem_singleton.mp new
+      exact captureDepth_of_binderFree name 0 q.target (targets q List.mem_cons_self).binderFree k
+        (by simpa [captureDepth] using found)
+
+theorem Arm.keepsCaptures (a : Arm) : keepsCaptures (captureSites a.rule) a.rule.right = true := by
+  apply keepsCaptures_of_captureDepth_zero
+  intro name depth captured
+  rw [captureSites,captureSitesOf,← (EvaluationPremiseMachine.request_fields a.requests).1] at captured
+  have root : RootCaptures [a.rule.left] := by
+    intro p member key amount found
+    obtain rfl : p = a.rule.left := List.mem_singleton.mp member
+    exact captureDepth_of_binderFree key 0 a.rule.left a.firstOrder.binderFree amount found
+  exact captureDepthList_zero (requestCaptureSites a.qs a.targets [a.rule.left] root) captured
+
 private theorem Arm.outcome (a : Arm) (b : Bindings) :
     ruleReduct? a.rule b = some (applyBindings b a.rule.right) := by
   obtain ⟨mask,read⟩ := Option.isSome_iff_exists.mp a.resultShape
-  rw [ruleReduct?_of_undeclared a.plain,LinearRootPatterns.scoped_zero _ _ _ read]
+  rw [ruleReduct?_of_undeclared a.plain a.keepsCaptures,LinearRootPatterns.scoped_zero _ _ _ read]
 
 theorem Arm.fires_iff (a : Arm) (i : Nat) (call : Pattern → Answers) (s t : Pattern) :
     a.fires (support call) s t ↔ ∃ w, (w,t) ∈ (Clause.mk a.rule a.qs).fire i call s := by

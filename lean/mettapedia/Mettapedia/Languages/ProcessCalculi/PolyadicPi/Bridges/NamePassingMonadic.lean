@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRealization
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentOrigins
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRealization
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentOrigins
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
 
 /-!
 # Persistent name-passing programs through the actual unary protocol
@@ -16,6 +18,9 @@ interpretations. Arbitrary target schedules, channel-role discipline, the
 canonical classifying presentation and the later rho realization require
 separate comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

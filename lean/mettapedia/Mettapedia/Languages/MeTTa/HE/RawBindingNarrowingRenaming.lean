@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
-import Mettapedia.Logic.Relation.BoundedReachabilityRenaming
-import Mettapedia.Algebra.OccurrenceIdentity
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+public import Mettapedia.Logic.Relation.BoundedReachabilityRenaming
+public import Mettapedia.Algebra.OccurrenceIdentity
+import all Mettapedia.Languages.MeTTa.HE.RawBindingNarrowing
+import all Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
 
 /-!
 # Transport of the actual narrowing visit order
@@ -10,6 +14,9 @@ representative. Its law needs the ordered visits, not just their
 set. The finite support order provides a concrete instance.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.RawBindingNarrowing
@@ -18,8 +25,7 @@ open RawBindingScopeExit (Class Frame renameFrame contains_renamed)
 open RawBindingReconciliation (classOf classOf_renamed classSupport frameSupport)
 open Mettapedia.Algebra.OccurrenceIdentity (eraseDups_map_injective)
 open Mettapedia.Logic.Relation (saturateNames_map)
-open private namedCarrier copy copy_shape classOf_sound from Mettapedia.Languages.MeTTa.HE.RawBindingNarrowing
-open private payloadNames_renamed from Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+open RawBindingReconciliation (payloadNames_renamed)
 
 theorem dependencies_renamed (p : Equiv.Perm String) (frame : Frame) (name : String) :
     dependencies (renameFrame p frame) (p name) = (dependencies frame name).map p := by

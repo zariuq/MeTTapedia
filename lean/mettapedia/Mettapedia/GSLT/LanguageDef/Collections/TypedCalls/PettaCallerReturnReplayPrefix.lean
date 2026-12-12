@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
-import Mettapedia.Machines.ReplaySlices
-import Mettapedia.Tools.CbvDestinationSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+public import Mettapedia.Machines.ReplaySlices
+public import Mettapedia.Tools.CbvDestinationSupport
+
+@[expose] public section
 
 /-!
 # Checked source prefix before the first typed argument guard
@@ -34,3 +39,5 @@ theorem nine_steps_reach_the_guard :
     firstFive.run nextFour.run
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnReplayPrefix
+
+end

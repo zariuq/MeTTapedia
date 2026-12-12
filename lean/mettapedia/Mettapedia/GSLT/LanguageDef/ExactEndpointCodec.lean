@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InteractionEventAuthority
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.InteractionEventAuthority
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Exact endpoint identity from a fail-closed codec
@@ -14,6 +16,9 @@ The result is independent of the guest language, interaction presentation,
 and physical wire representation.  Malformed wire values may still fail to
 decode; they never participate in the identity of a semantic endpoint.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExactEndpointCodec
 

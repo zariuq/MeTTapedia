@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionMatchesExternal
-import Mettapedia.Languages.VibeITP.Native.JITScopeBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionMatchesExternal
+public import Mettapedia.Languages.VibeITP.Native.JITScopeBridge
 
 /-!
 Scope-owned guarded execution results checked through the caller's typed byte
@@ -8,6 +10,9 @@ determine the request and result. Derivability still requires the independent
 safe-code premise and the physical execution contract. The generated function
 body and its concrete pointer realization remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

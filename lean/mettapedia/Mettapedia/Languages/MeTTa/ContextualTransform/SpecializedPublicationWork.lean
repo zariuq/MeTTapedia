@@ -1,7 +1,9 @@
-import Mettapedia.Data.List.PublicationSpecializationWork
-import Mettapedia.Languages.MeTTa.ContextualTransform.ImmediateRemoval
-import Mettapedia.Languages.MeTTa.ContextualTransform.CountedStoreInterpretation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ImmediatePublication
+module
+
+public import Mettapedia.Data.List.PublicationSpecializationWork
+public import Mettapedia.Languages.MeTTa.ContextualTransform.ImmediateRemoval
+public import Mettapedia.Languages.MeTTa.ContextualTransform.CountedStoreInterpretation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ImmediatePublication
 
 /-!
 # Measured append and first deletion retain their source interpretation
@@ -13,6 +15,8 @@ The append cost profile studies redundant empty-take contraction; it does not
 describe the current native scalar writer. First deletion is a store policy,
 not an outer first-answer consumer with possibly answerless effectful firings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

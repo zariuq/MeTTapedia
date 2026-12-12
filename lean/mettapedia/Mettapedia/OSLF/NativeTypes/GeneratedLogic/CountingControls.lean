@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
 
 /-!
 # Controls: counting results
@@ -18,6 +20,9 @@ language identifies terms, so two steps to the same term count once.
   three, which decides counting formulas exactly. The higher-order translation of "two distinct results"
   holds where the formula does (`two_results_translated`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

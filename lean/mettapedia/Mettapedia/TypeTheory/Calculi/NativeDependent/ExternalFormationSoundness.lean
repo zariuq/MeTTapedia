@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgmentInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgmentInterpretation
 
 /-!
 # Formation and introduction rules in independent dependent models
@@ -7,6 +9,9 @@ Each theorem derives an authored local rule's actual evaluator readout from
 its interpreted premise judgments. Dependent result annotations use the
 earned binder-opening and pair-context substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

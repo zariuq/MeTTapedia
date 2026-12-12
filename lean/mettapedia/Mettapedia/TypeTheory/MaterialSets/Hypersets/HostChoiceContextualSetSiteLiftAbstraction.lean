@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftProducts
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftProducts
 
 /-!
 # Abstraction and application commute with actual material universe growth
@@ -9,6 +11,9 @@ actual argument and body decoder. The independently defined upper
 abstraction is compared with the original abstraction on every complete
 future argument, with arbitrary wider consumer values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

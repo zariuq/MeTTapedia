@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalSchedule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SubstitutionStability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalSchedule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SubstitutionStability
 
 /-!
 # Independent check-free firings commute (the swap lemma behind the process reading)
@@ -16,6 +18,8 @@ The exchanged schedule is executable, and both schedules end in the same present
 occurrences with equivalent equation stores. Executability depends on a configuration only
 through the models of its equations and its present occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.CollapseObservationContract
-import Mettapedia.Data.List.OrderedPrefilter
+module
+
+public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
+public import Mettapedia.Data.List.OrderedPrefilter
 
 /-!
 # Terminal match count folds
@@ -64,6 +66,8 @@ and publishes one answer per unifying row.
 trusts to count exactly the rows that unify; the construction of fresh row
 copies and the unifier itself; and the host's use of the weight.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

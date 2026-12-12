@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetSurfaceTransfers
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroOutput
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetSurfaceTransfers
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroOutput
 
 /-!
 # Uniform-vorticity target zero-output transfers
@@ -8,6 +10,8 @@ Zero-data global-output consequences of the concrete Navier-Stokes theorem
 surfaces.  These sit above the target-surface transfer layer because they use
 the operational zero-output witnesses and pressure-gauge transport lemmas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission
 
 /-!
 # Exact term semantics for admitted compiled plans
@@ -9,6 +11,8 @@ instantiation semantics.  It is the common observation boundary for generated
 matching, positional heads, immutable-subterm caching, and later frame
 specializations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
 

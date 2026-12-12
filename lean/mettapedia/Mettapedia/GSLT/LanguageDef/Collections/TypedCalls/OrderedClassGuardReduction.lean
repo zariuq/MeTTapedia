@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedTypeRelation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedTypeRelation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
 
 /-!
 # Exact reduction of a single primitive-class guard
@@ -8,6 +10,9 @@ The original equation store is retained, including its order and duplicates.
 A failed store cannot be repaired by the metatype fallback. The returned
 equation is retained even though it is reflexive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

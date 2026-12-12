@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Bag
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Bag
 
 /-!
 # The states of worlds with one program are bags of worlds
@@ -13,6 +15,8 @@ program, in any order; the same rows of the space, as a set.
 The bag forgets the order of the worlds and the multiplicity of the rows of the space, and it adds two
 things: each world has its own rules, and two worlds can be merged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -90,7 +94,13 @@ theorem move_of_wstep (J : Joining X O) {P : Program Tm} {w w' : WState Tm O}
         congrArg (fun m => (⟨m, {r | r ∈ space}⟩ : Bag Tm O))
           (coe_map_set_eq_cons (fun s => (⟨P, s⟩ : System Tm O)) ws i hi _)
       rw [source, target]
-      exact Move.fire (family := events X O E) _ {r | r ∈ space} ⟨P, ws[i]⟩ ⟨widen (fun _ member => member) f, admitted⟩
+      -- the firing beside the listed rows, at the same site of the program or at the rule of its row
+      have occurrence : (P + Program.ofSet {r | r ∈ space}).Occurrences f.rule :=
+        match f.occurrence with
+        | ⟨Sum.inl j, atSite⟩ => ⟨Sum.inl j, atSite⟩
+        | ⟨Sum.inr j, atSite⟩ => ⟨Sum.inr ⟨_, Program.mem_ofList.mp ⟨j, rfl⟩⟩, atSite⟩
+      exact Move.fire (family := events X O E) _ {r | r ∈ space} ⟨P, ws[i]⟩
+        ⟨f.relocate occurrence, (Firing.admits_relocate ws[i] f occurrence).mpr admitted⟩
   | fork ws space i hi =>
       have source : ofWState P ⟨ws, space⟩ =
           ⟨(⟨P, ws[i]⟩ : System Tm O) ::ₘ

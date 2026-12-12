@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReaction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
-import Mettapedia.Machines.ConstructorSummary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReaction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
+public import Mettapedia.Machines.ConstructorSummary
+import all Batteries.Data.Except
 
 /-!
 # Complete occurrence-sensitive COMM firings
@@ -12,6 +15,9 @@ and every public closed step has such a firing. The address space is finite
 for each supplied source bag, even though the complete reaction family is
 not a singleton or a finite list of ground rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -958,7 +964,7 @@ theorem candidate_public_step {source : Bag} (firing : Firing source) (base body
 
 namespace Controls
 
-private def row (ordinal : Nat) : Row :=
+def row (ordinal : Nat) : Row :=
   ⟨.apply "POutput" [.apply "NQuote" [.apply "PZero" []], .apply "PZero" []], ⟨[112], 0, 0⟩, ordinal⟩
 
 theorem equal_shared_values_keep_both_occurrences :
@@ -1008,7 +1014,7 @@ open Mettapedia.Machines
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical.RetainedKey
 open _root_.CategoryTheory
 
-private def textWork (bytes : Bytes) : Work := ⟨[.text bytes], ⟨[], 0⟩, false⟩
+def textWork (bytes : Bytes) : Work := ⟨[.text bytes], ⟨[], 0⟩, false⟩
 
 private theorem text_meaning (decode : Decoder) (bytes : Bytes) :
     meaning decode (textWork bytes) = some (bytes, ⟨[], 0⟩) := by
@@ -1645,15 +1651,15 @@ namespace Controls
 
 open Mettapedia.Machines.Cursor.TailSummary
 
-private def decode : Decoder := ⟨literal, fun _ => literal "opaque"⟩
-private def label : Label Unit := ConstructorSummary.Controls.plain 1
-private def row (ordinal : Nat) (bytes : Bytes) : Row :=
+def decode : Decoder := ⟨literal, fun _ => literal "opaque"⟩
+def label : Label Unit := ConstructorSummary.Controls.plain 1
+def row (ordinal : Nat) (bytes : Bytes) : Row :=
   ⟨.apply "POutput" [.apply "NQuote" [.apply "PZero" []], .apply "PZero" []], ⟨bytes, 0, 0⟩, ordinal⟩
-private def observe (_ : Row) : Summary Unit := ConstructorSummary.Controls.leaf 1
-private def run (allowance : Nat) (base body : List Row) : Saved decode label observe :=
+def observe (_ : Row) : Summary Unit := ConstructorSummary.Controls.leaf 1
+def run (allowance : Nat) (base body : List Row) : Saved decode label observe :=
   resume decode label observe allowance (start decode label observe base body)
 
-private def output (saved : Saved decode label observe) :
+def output (saved : Saved decode label observe) :
     Option (Except Unit (List Nat × Vars × Bool × Bool)) :=
   match completed decode label observe saved with
   | none => none
@@ -1662,13 +1668,13 @@ private def output (saved : Saved decode label observe) :
       publication.summary.aggregate.vars, publication.summary.aggregate.closed,
       publication.summary.aggregate.generation))
 
-private def acceptedOrdinals (saved : Saved decode label observe) : Option (List Nat) :=
+def acceptedOrdinals (saved : Saved decode label observe) : Option (List Nat) :=
   let draft := match saved.2 with
     | .paused ⟨_, control, _⟩ => accumulator control
     | .done ⟨_, value, _⟩ => value
   draft.map fun value => value.reversed.reverse.map Row.ordinal
 
-private def comparisonState (saved : Saved decode label observe) : Option (Compare.Saved decode) :=
+def comparisonState (saved : Saved decode label observe) : Option (Compare.Saved decode) :=
   let state := match saved.2 with
     | .paused ⟨_, _, state⟩ => state
     | .done ⟨_, _, state⟩ => state
@@ -1676,16 +1682,16 @@ private def comparisonState (saved : Saved decode label observe) : Option (Compa
   | .comparing _ _ _ _ comparison => some comparison
   | _ => none
 
-private def comparisonPaid (saved : Saved decode label observe) : Option Nat :=
+def comparisonPaid (saved : Saved decode label observe) : Option Nat :=
   (comparisonState saved).map Prod.fst
 
-private def leftUnread (saved : Saved decode label observe) : Option Bytes := do
+def leftUnread (saved : Saved decode label observe) : Option Bytes := do
   let comparison ← comparisonState saved
   match comparison.2 with
   | .paused ⟨_, _, sources⟩ => (meaning decode sources.left).map Prod.fst
   | .done ⟨_, _, sources⟩ => (meaning decode sources.left).map Prod.fst
 
-private def heldLeft (saved : Saved decode label observe) : Option UInt8 := do
+def heldLeft (saved : Saved decode label observe) : Option UInt8 := do
   let comparison ← comparisonState saved
   match comparison.2 with
   | .paused ⟨_, .right held, _⟩ => held
@@ -1799,7 +1805,7 @@ theorem identical_observations_preserve_distinct_occurrences :
   · rfl
   · decide +kernel
 
-private def variableObserve (child : Row) : Summary Unit :=
+def variableObserve (child : Row) : Summary Unit :=
   ⟨.arena 1, { Aggregate.unit with vars := .one child.ordinal }⟩
 
 theorem variable_conflict_survives_incremental_merge :
@@ -1810,8 +1816,8 @@ theorem variable_conflict_survives_incremental_merge :
       some (some .many) := by
   decide +kernel
 
-private def foreignObserve (_ : Row) : Summary Unit := ⟨.arena 2, Aggregate.unit⟩
-private def olderLabel : Label Unit := ConstructorSummary.Controls.plain 1 (some 2)
+def foreignObserve (_ : Row) : Summary Unit := ⟨.arena 2, Aggregate.unit⟩
+def olderLabel : Label Unit := ConstructorSummary.Controls.plain 1 (some 2)
 
 theorem assembly_still_checks_child_home :
     ((completed decode olderLabel foreignObserve

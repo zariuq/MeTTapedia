@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Conditional-information novelty
@@ -33,6 +35,8 @@ The construction formalizes the local Schur-complement novelty rule in the
 *Causal Memory and Credit Protocol*.  It does not infer conditional
 independence, causal identity, or covariance matrices from data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

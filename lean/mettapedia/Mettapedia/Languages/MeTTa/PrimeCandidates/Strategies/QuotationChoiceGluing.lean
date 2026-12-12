@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DialectGluing
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NucleusDerivedModalTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.DialectGluing
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NucleusDerivedModalTyping
 
 /-!
 # Gluing quotation and choice extensions of MeTTaZero
@@ -15,6 +17,9 @@ both declarations, and the positive gluing excludes the rival.  These facts
 instantiate the general operation and obstruction in `DialectGluing`; they do
 not establish a categorical universal property.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.QuotationChoiceGluing
 

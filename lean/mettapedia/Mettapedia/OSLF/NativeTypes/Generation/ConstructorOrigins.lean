@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
 
 /-!
 # Original constructor origins through language selection
@@ -8,6 +10,9 @@ read from the retained authored catalogue, whose projection is checked against
 that signature. Selection never assigns a shortened-list position as a source
 declaration index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSourceRejection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSourceRejection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceControls
 
 /-!
 # A pending published condition changes the complete source rejection
@@ -10,6 +12,8 @@ would let its displayed schema match 2, even though the conditional row
 cannot. The rejection therefore uses the original source problem rather than
 only the visible value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Collection matching regression checks
@@ -16,6 +18,8 @@ concern *ordered* spines with the variable in last position and say nothing
 about bags, wherever the remainder sits.  That example is a positive control for
 the bag law, not a negative one.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.CollectionMatchingRegression
 

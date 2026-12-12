@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! A selected language with no child-step premises has no child-stratum
 obligation. Ordinary provider queries retain their own admission checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuleBuilder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.HeadSeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuleBuilder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.HeadSeparation
 
 /-!
 # Checked literal paths through equation templates
@@ -14,6 +16,9 @@ certificate is not a refusal of the source equation or a completeness claim
 about disjointness.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions.LiteralPaths
@@ -21,6 +26,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interf
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open SourceLanguage SourceLanguage.Elaboration
+open SourceLanguage.HeadSeparation
 
 def atEmpty {X : Type} {declaration : X → MetaArity MSig} {context : Ctx MSig} {sort : Unit}
     (closed : context = []) (term : Term (signature MSig declaration) context sort) :
@@ -95,7 +101,7 @@ theorem partArgsAt_instantiate {X Y : Type} {source : X → MetaArity MSig} {tar
       by_cases empty : bound = []
       · subst empty
         exact partAt_instantiate assignment first closed path found
-      · simp only [partArgsAt, dif_neg empty] at found
+      · simp only [partArgsAt, dite_eq_right empty] at found
         cases found
   | _, _, .cons _ later, closed, index + 1, path, _, found =>
       partArgsAt_instantiate assignment later closed index path found

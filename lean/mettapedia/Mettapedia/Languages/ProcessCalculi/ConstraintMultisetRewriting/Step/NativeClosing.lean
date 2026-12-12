@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
 
 /-!
 # The closing leg of the native diamond: one joint state, extended by dead names
@@ -40,6 +42,8 @@ is carried from the joint state, so the names an inclusion misses are dead. The 
 isomorphisms of states (`Step.StateIso`) are isomorphisms of frames; an injective inclusion that
 misses names is not one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

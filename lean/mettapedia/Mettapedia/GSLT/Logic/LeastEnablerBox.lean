@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
+module
+
+public import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
 
 /-!
 # Box through least enablers
@@ -17,6 +19,8 @@ modality and its adequacy as instances of the forward development rather than
 as a second theory.  What must be supplied per theory is
 `BackwardImageFiniteModulo`; nothing here assumes it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

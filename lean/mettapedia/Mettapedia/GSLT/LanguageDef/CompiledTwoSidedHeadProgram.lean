@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.UnificationIdempotence
-import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
+module
+
+public import Mettapedia.Logic.LP.UnificationIdempotence
+public import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
 
 /-!
 # Compiled two-sided equation heads
@@ -99,6 +101,8 @@ way (`compile->bound`).  Differences:
   and a leading `letCall` of its body is not covered.  Quoted head patterns are
   rejected by the C compiler and have no counterpart here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

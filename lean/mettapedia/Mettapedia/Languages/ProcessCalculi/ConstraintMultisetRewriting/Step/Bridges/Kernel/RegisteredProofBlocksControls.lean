@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocks
-import Mettapedia.Languages.HOLLight.EqualityExpansion
-import Mettapedia.Languages.HOLLight.SourceProfileModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocks
+public import Mettapedia.Languages.HOLLight.EqualityExpansion
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
 
 /-! Registered block controls with a real preceding type definition,
 duplicate external premises and relocated internal references. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

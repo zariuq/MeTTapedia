@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ActivatedHornProofs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedSolutionGluing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ActivatedHornProofs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedSolutionGluing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # Per-use first-order rule activation and actual connection equations
@@ -16,6 +18,8 @@ This is first-order rule activation over shared rows. Independently opened
 stored-schema views, contextual binders, scope allocation and publication
 authority are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

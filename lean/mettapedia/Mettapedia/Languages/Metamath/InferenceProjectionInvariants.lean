@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceProjection
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjection
 
 /-!
 # Structural invariants exposed by Metamath inference projection
@@ -11,6 +13,9 @@ projections, and successfully generated presentations.
 
 No assertion-application or runtime-step correspondence is claimed here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjection
 

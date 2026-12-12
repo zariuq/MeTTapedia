@@ -15,9 +15,14 @@ Main exports:
   RepresentativeRetainedCallFrontier.activate_segmented_product_step,
   RepresentativeRetainedCallFrontier.activate_product_step
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeStepActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedCursorOwnershipBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologControlSegmentSpineBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeStepActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedCursorOwnershipBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologControlSegmentSpineBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRepresentativeProductActivationBridge
 

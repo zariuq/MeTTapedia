@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ProgrammableSpace
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceSyntax
-import Mettapedia.OSLF.Syntax.LambdaAuthoredBetaExecutionComparison
+module
+
+public import Mettapedia.GSLT.Core.ProgrammableSpace
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceSyntax
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredBetaExecutionComparison
 
 /-!
 # Authored scoped rewriting as a programmable-space language
@@ -15,6 +17,9 @@ outcome is the current term, which need not be a normal form. Publishing a
 result as a fact is a separate transaction. The lambda instance below uses
 the existing authored Beta schema at every intrinsic ambient context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

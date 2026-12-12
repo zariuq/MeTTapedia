@@ -1,6 +1,8 @@
-import Mettapedia.Logic.ASP.Checker
-import Mettapedia.Logic.ASP.Approximation
-import Mettapedia.GSLT.OpenEnded.PrologContrasts
+module
+
+public import Mettapedia.Logic.ASP.Checker
+public import Mettapedia.Logic.ASP.Approximation
+public import Mettapedia.GSLT.OpenEnded.PrologContrasts
 
 /-!
 # Approximation fixpoint theory for normal programs
@@ -59,6 +61,8 @@ well-founded fixpoints and applications in nonmonotonic reasoning" (2000);
 Van Gelder, Ross and Schlipf, "The well-founded semantics for general logic
 programs" (JACM 1991).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

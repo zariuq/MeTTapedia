@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryConcretePrefix
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryConcretePrefix
 
 /-!
 # PNP v13 switching fixed history fields

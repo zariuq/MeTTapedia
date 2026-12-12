@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramAdequacy
 
 /-!
 # An executable successor function for the source core, proved exact
@@ -16,6 +18,9 @@ So finite claims about all runs are kernel computations:
 * `stuck_of_successors`: a configuration without successors has no step, hence no translated
   firing (`Program.stuck_of_source`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

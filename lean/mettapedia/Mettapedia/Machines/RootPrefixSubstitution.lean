@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CellRootObservation
+module
+
+public import Mettapedia.Machines.CellRootObservation
 
 /-!
 # Removing pending alias frames from substitution entry
@@ -13,6 +15,8 @@ query correct for the same finite-fuel observation on all stores can use fewer
 lookups on that family. The model charges cell reads and pending alias frames,
 not hardware instructions, source ownership, result storage or native C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

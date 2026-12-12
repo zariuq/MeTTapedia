@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinMeet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinMeet
 
 /-!
 # The join-meet solver: flex–flex equations of families, two codomains, domains in any order, decided
@@ -21,6 +23,9 @@ The fragment contains the fragment of meet groups over telescopes of universe fa
 equal (`compatJ_of_compatK`, `inJoinMeetFragmentK_of_meet`), and the twisted stores of `JoinControls` and
 `JoinMeetControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

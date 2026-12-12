@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
-import Mathlib.Data.Countable.Defs
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public import Mathlib.Data.Countable.Defs
 
 /-!
 # Encoding terms by numbers
@@ -14,6 +16,8 @@ injective encoding of the universe heads:
 The encodings are elementary and their injectivity is proved without choice.
 So the terms over countably many heads are countably many.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

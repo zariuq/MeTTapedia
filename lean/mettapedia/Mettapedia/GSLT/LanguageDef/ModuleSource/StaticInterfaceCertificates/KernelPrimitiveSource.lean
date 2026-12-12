@@ -1,5 +1,47 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.LeanExportToMegalodonData
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.LeanExportToMegalodonData
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.LeanExportToMegalodonData
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.LeanExportToMegalodonData
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-! # The primitive interface and the kernel passed to LeanExport.AST
 
@@ -45,7 +87,7 @@ theorem formal :
     lookupTheory ⟨exportScope,[]⟩ ["prim","Prim"] = .ok expected ∧ expected.name = primName ∧
       expected.params = [] := by exact ⟨rfl,rfl,rfl,rfl⟩
 
-theorem offered : lookupTheory ⟨bridgeScope,[]⟩ ["mgk","Kernel"] = .ok kernel := rfl
+theorem offered : lookupTheory ⟨bridgeScope,[]⟩ ["mgk","Kernel"] = .ok kernel := by rfl
 
 private theorem close {ts : List (Path × Closure)} {row : Theory} {owner : String} {c : Closure}
     (params : row.params = []) (made : closure ts owner row .positiveInclusion = .ok c)
@@ -108,3 +150,5 @@ theorem raw_independent (n : Nat) : flattenRaw kernelName (supplied n) = flatten
   simp only [supplied,unpack,nullaries_independent n]
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls.LeanExportToMegalodonView.Primitive
+
+end

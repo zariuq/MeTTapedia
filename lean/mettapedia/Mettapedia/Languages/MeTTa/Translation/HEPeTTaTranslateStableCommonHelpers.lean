@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
+module
+
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
 
 /-!
 # Validated HE↔PeTTa Roundtrip Helpers
@@ -7,6 +9,9 @@ Late validated-fragment and stable-common helper lemmas extracted from
 `HEPeTTaTranslate.lean` so they can be checked separately under tighter
 resource limits.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 

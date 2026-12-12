@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86MemoryLoadRepresentation
-import Mettapedia.Machines.TIsa.X86FieldLoadCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryLoadRepresentation
+public import Mettapedia.Machines.TIsa.X86FieldLoadCapture
+
+@[expose] public section
 
 /-!
 # A source resource firing joined to the captured native field load
@@ -162,20 +166,20 @@ structure EntryFixture where
 
 namespace Controls
 
-private noncomputable abbrev image := X86LoadCapture.propImage
-private def dataWord : Word := 0x80000001000000ff#64
-private def keys : Finset Key := (Finset.univ.image Memory.Key.register) ∪
+noncomputable abbrev image := X86LoadCapture.propImage
+def dataWord : Word := 0x80000001000000ff#64
+def keys : Finset Key := (Finset.univ.image Memory.Key.register) ∪
   {.capabilityBase 0,.capabilityLength 0,.capabilityMode 0,
    .byte 36872,.byte 36873,.byte 36874,.byte 36875,.byte 36876,.byte 36877,.byte 36878,.byte 36879}
-private def view : View where
+def view : View where
   keys := keys
   registers := by intro register; simp [keys]
   modes := fun region => if region.val = 0 then 1 else 0
-private def profile : X86Readiness.Profile where
+def profile : X86Readiness.Profile where
   controls := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
   visible := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
   ac := 1#1
-private def values (length : Word) : Key → Word
+def values (length : Word) : Key → Word
   | .register register => if register = 0 then 32768 else if register = 1 then 36864
       else if register = 6 then 0xfedcba9876543210 else 0
   | .byte address => (dataWord.extractLsb' (8 * (address - 36872)) 8).zeroExtend 64
@@ -183,14 +187,14 @@ private def values (length : Word) : Key → Word
   | .capabilityLength _ => length
   | .capabilityMode region => if region = 0 then 1 else 0
 
-private def cellAddress (index : Nat) : Nat :=
+def cellAddress (index : Nat) : Nat :=
   if index < 647 then 4096 + index else if index < 663 then 32768 + index - 647 else 36872 + index - 663
-private noncomputable def cellByte (length : Word) (index : Nat) : BitVec 8 :=
+noncomputable def cellByte (length : Word) (index : Nat) : BitVec 8 :=
   if index < 647 then BitVec.ofNat 8 (Lean.RArray.get image.data index)
   else if index < 655 then (36864#64).extractLsb' (8 * (index - 647)) 8
   else if index < 663 then length.extractLsb' (8 * (index - 655)) 8
   else dataWord.extractLsb' (8 * (index - 663)) 8
-private noncomputable def cells (length : Word) : List (Nat × BitVec 8) :=
+noncomputable def cells (length : Word) : List (Nat × BitVec 8) :=
   (List.range 671).map fun index => (cellAddress index,cellByte length index)
 
 private theorem address_injective : Function.Injective cellAddress := by
@@ -204,11 +208,11 @@ private theorem distinct (length : Word) : (cells length).Pairwise (fun left rig
   intro left right different
   exact beq_eq_false_iff_ne.mpr (fun equal => different (address_injective equal))
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-@[irreducible] private noncomputable def before (length : Word) : State :=
+@[irreducible] noncomputable def before (length : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -268,7 +272,7 @@ private theorem low_physical (value : Nat) (small : value < 2 ^ 47) :
     omega
   rw [BitVec.signExtend_eq_setWidth_of_msb_false sign,BitVec.toNat_setWidth_of_le (by decide),natural]
 
-private theorem loaded (length : Word) : X86LoadCapture.Loaded image (before length) 4096 := by
+theorem loaded (length : Word) : X86LoadCapture.Loaded image (before length) 4096 := by
   intro offset within
   rw [X86LoadCapture.byte_extent] at within
   rw [image_byte ⟨offset,within⟩]
@@ -279,7 +283,7 @@ private theorem loaded (length : Word) : X86LoadCapture.Loaded image (before len
     exact low_physical (4096 + offset) (by omega)
   simpa only [physical] using observed
 
-private def origin (length : Word) : X86LegacyFetch.Basis (before length) where
+def origin (length : Word) : X86LegacyFetch.Basis (before length) where
   address := 4356#48
   opcodeAddress := 4357#48
   modrmAddress := 4358#48
@@ -345,7 +349,7 @@ private theorem data_byte (length : Word) (offset : Fin 8) : memory (before leng
   rw [coordinate,value] at observed
   exact observed
 
-private theorem known (length : Word) : ∀ location ∈ view.keys,
+theorem known (length : Word) : ∀ location ∈ view.keys,
     readback view.modes (before length) location = some (values length location) := by
   intro location member
   rcases Finset.mem_union.mp member with register | other
@@ -369,14 +373,14 @@ private theorem known (length : Word) : ∀ location ∈ view.keys,
       | exact data_byte length 6
       | exact data_byte length 7
 
-private theorem profile_before (length : Word) : profile.Holds (before length) := by
+theorem profile_before (length : Word) : profile.Holds (before length) := by
   refine ⟨?_,?_,0x40246#32,?_,?_⟩
   · simp [before,Std.ExtDHashMap.get?_insert]
   · simp [before,Std.ExtDHashMap.get?_insert]
   · simp [before,Std.ExtDHashMap.get?_insert]
   · decide
 
-private def output : Key → Word := Function.update (values 16) (.register 6) dataWord
+def output : Key → Word := Function.update (values 16) (.register 6) dataWord
 
 theorem source_firing :
     (CellEffects.profile [MemoryInstructions.loadRecipe .u64 .word64 0 6 1 8 36872]).theory.rewrites
@@ -583,3 +587,5 @@ noncomputable def entryFixture : EntryFixture where
 #print axioms Controls.source_bounds_failure
 
 end Mettapedia.Machines.TIsa.X86MemoryFieldLoad
+
+end

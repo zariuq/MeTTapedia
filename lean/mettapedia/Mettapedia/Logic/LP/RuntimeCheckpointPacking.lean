@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeMemoryPacking
+module
+
+public import Mettapedia.Logic.LP.RuntimeMemoryPacking
 
 /-!
 # Collection commutes with a protected source retry
@@ -8,6 +10,9 @@ addresses and every reference in each payload are protected by the
 survivor set. The retained floor and both saved frontiers are then
 transported together rather than recomputed from the child heap.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphism
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphism
 
 /-!
 # Comparison preorders for finitary rule systems
@@ -16,6 +18,8 @@ when a translation runs from `guest` to `host`.  No relation is called
 proof-theoretic interpretability; additional syntax and coding laws are needed
 to earn that stronger name for arithmetic theories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

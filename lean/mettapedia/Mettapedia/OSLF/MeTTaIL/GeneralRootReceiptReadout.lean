@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
 
 /-! Valid receipts under root-only permissions expose an actual root firing.
 The inverse retains the selected compiled row, captures and premise history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

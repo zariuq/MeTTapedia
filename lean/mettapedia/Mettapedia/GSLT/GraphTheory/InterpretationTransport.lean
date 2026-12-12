@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.Interpretation
-import Mathlib.Logic.Equiv.Set
-import Mathlib.Logic.Equiv.Finset
+module
+
+public import Mettapedia.GSLT.GraphTheory.Interpretation
+public import Mathlib.Logic.Equiv.Set
+public import Mathlib.Logic.Equiv.Finset
 
 /-!
 # Coding equivalences and graph interpretation
@@ -9,6 +11,8 @@ A change of web representation must transport the coding function, not just
 the carrier. The coding equation below derives transport of application,
 abstraction, and the interpretation of every lambda term.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

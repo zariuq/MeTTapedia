@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Range
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Range
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Current pins, supersession and unavailable reads
@@ -10,6 +12,8 @@ the current value of an agent-chosen topic avoids growth for that topic; it
 does not bound the number of topics or erase archival versions. There is no
 global capacity limit or mandatory review schedule in this model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Memory.PinSupersession
 

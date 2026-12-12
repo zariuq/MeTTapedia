@@ -1,7 +1,40 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedTraversal
-import Mettapedia.GSLT.Compilation.EvaluationMixedPorts
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
-import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedTraversal
+public import Mettapedia.GSLT.Compilation.EvaluationMixedPorts
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
+public import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
+
+import all Mettapedia.GSLT.Compilation.EvaluationMixedTraversal
+import all Mettapedia.GSLT.Compilation.EvaluationMixedPorts
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
+import all Mettapedia.GSLT.Compilation.EvaluationRealizationMust
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Source-directed realization through a read evaluator with open binder fields
 
@@ -23,11 +56,11 @@ open SortedExecution (Typed wire rendering)
 def mixedRunCheck (l : LanguageDef) (s : Control.AuthoredEvaluation.Spec) : Bool :=
   mixedContractionCheck l s && l.terms.all (fun g => subjectReductionCheck l (.base g.category))
 
-private theorem run_source {m : Machine} (check : mixedRunCheck m.language m.spec = true) :
+theorem run_source {m : Machine} (check : mixedRunCheck m.language m.spec = true) :
     MixedSource m.language m.spec :=
   (mixedSourceCheck_iff ..).mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp check).1).1
 
-private theorem contracts {m : Machine} (check : mixedRunCheck m.language m.spec = true)
+theorem contracts {m : Machine} (check : mixedRunCheck m.language m.spec = true)
     {c : Code} (em : emit m = .ok c) {e : ModuleProgram.Entry} (read : ModuleProgram.read [] c.module_ = .ok e)
     (env targetEnv : Engine.RelationEnv) :
     SortedExecution.ContractionLaw m (layout m.language) e.language.eraseBinderMetadata env targetEnv := by
@@ -73,3 +106,5 @@ theorem mixed_runs {m : Machine} (check : mixedRunCheck m.language m.spec = true
 
 #print axioms mixed_runs
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
+
+end

@@ -1,0 +1,18 @@
+; Read as a theory file: the rules alone decide. either binds the words (bdy xt) in each arm to the judgment
+; of d; the theorem being proved used on them takes what bdy proves at the variable.
+(native-binder lam)
+(theorem bomb
+  ((d (typed (abs bool $B) (arrow bool bool)))
+   (s (or (typed (abs bool $B) (arrow bool bool)) (typed (abs bool $B) (arrow bool bool)))))
+  (eq tru fls)
+  (induct d
+    (T_Abs (bdy)
+      (suppose bdy (xt bt)
+        (either s (bdy xt) (ih (bdy xt) s) (bdy xt) (ih (bdy xt) s))))))
+
+(theorem make-or ((x $A)) (or $A $A) (inl x))
+
+(theorem tru-eq-fls-either
+  ((d (typed (abs bool $B) (arrow bool bool))))
+  (eq tru fls)
+  (bomb d (make-or d)))

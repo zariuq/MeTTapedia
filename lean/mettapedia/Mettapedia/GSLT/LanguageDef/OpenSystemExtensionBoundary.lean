@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ExtensionGluing
-import Mettapedia.GSLT.LanguageDef.InferenceExtensionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExtensionGluing
+public import Mettapedia.GSLT.LanguageDef.InferenceExtensionAdmission
 
 /-!
 # Open-system extension boundary
@@ -20,6 +22,9 @@ The distinction is the open-system analogue of relational primacy: proposed
 growth remains inspectable data; current validated growth earns functional
 transport of protected judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

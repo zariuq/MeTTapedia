@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.Primitives
+module
+
+public import Mettapedia.Languages.OCaml.Primitives
 
 /-! Sign-and-magnitude recovery agrees with the source model's truncating
 integer quotient and remainder. Wrapping remains the primitive's separate
 postprocessing policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

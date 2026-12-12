@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateClosed
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateClosed
 
 /-! Compact constants contain no metavariables. Wrapper/list constructors
 retain exactly their children's free names, which makes generated-rule
 output binding checks compositional.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

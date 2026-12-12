@@ -1,6 +1,21 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualDoubleSuccessorUniverse
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseComparisons
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualDoubleSuccessorUniverse
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseComparisons
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualDoubleSuccessorUniverse
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseComparisons
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Independent formation across two cumulative successors
@@ -371,3 +386,5 @@ theorem independent_enclosed (point : (twiceContext context).base.Elements) :
 end Identity
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualDoubleSuccessorComparisons
+
+end

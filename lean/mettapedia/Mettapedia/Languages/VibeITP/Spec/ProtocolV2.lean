@@ -1,7 +1,9 @@
-import Mettapedia.Languages.VibeITP.Spec.Protocol
-import Mettapedia.Languages.VibeITP.Spec.ProtocolSuccess
-import Mettapedia.Languages.VibeITP.Spec.Encode
-import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Protocol
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolSuccess
+public import Mettapedia.Languages.VibeITP.Spec.Encode
+public import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
 
 /-!
 # Versioned simultaneous-instantiation protocol
@@ -13,6 +15,8 @@ operations. The new theorem operation is the simultaneous reference, not a
 sequence of single substitutions. Native guest refinement and a corresponding
 presentation rule remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Spec.ProtocolV2

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedInstalledAdequacy
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingControls
-import Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInstallationControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedInstalledAdequacy
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingControls
+public import Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInstallationControls
 
 /-!
 # Complete protected execution, dependency and installation controls
@@ -10,6 +12,8 @@ theorem application. The negative case has a closed well-typed conclusion
 but no supplied initial proof; installing its actually derived schema does
 not make it an axiom. Printed request names never authorize protected reads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

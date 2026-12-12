@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.Join
+module
+
+public import Mettapedia.Languages.Datalog.Join
 
 /-! Range restriction turns a successful positive-body join into a total
 head instantiation. No default value is assigned to an unbound variable. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

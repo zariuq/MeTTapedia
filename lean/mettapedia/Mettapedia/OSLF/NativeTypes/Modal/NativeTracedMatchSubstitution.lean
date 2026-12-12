@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeCaptureSubstitution
-import Mathlib.Data.List.InsertIdx
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeCaptureSubstitution
+public import Mathlib.Data.List.InsertIdx
 
 /-!
 # Ambient substitution of complete scoped matcher witnesses
@@ -9,6 +11,9 @@ index, ordered assignment and duplicate target occurrence. Schemas are read
 in their independently scoped local binder prefix. Collection rest capture
 uses the same proved dependent recovery action as ordinary metavariables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

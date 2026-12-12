@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSubstitution
 
 /-!
 # Faithfulness of the retained component-tree action
@@ -8,6 +10,8 @@ substitution actions on all retained trees therefore determines the complete
 component family, including its evidence. This does not concern erased typing
 proofs or the proof-irrelevant histories of conversion side conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

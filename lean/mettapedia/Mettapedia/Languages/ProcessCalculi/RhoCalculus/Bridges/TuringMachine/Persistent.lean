@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Dispatch
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.RowProgram
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.GuardedReplication
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Dispatch
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.RowProgram
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.GuardedReplication
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # A persistent finite table controller in canonical rho
@@ -17,6 +19,9 @@ The theorems here preserve source executions. Reflection of arbitrary target
 schedules and their terminal observations requires a further reachable-state
 invariant; forward simulation alone does not establish that equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

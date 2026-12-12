@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareDataLanguage
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareDataLanguage
 
 /-!
 # Authored first-order substitution for canonical cumulative-tower candidate terms
@@ -19,6 +21,9 @@ only the fixed canonical constructor alphabet and are consumed by the generic
 inference checker.  No proof artifact is part of an ordinary computed term;
 proof trees are supplied only to the checking boundary.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -330,15 +335,15 @@ def substitutionDelta : CalculusLanguageExtension :=
        { head := "prime-tm-root-beta", arity := 2 }]
     newRules := allRules }
 
-private theorem substitutionDelta_disjoint :
+theorem substitutionDelta_disjoint :
     substitutionDelta.disjointFrom checked.1 = true := by
   decide
 
-private theorem substitutionDelta_policy :
+theorem substitutionDelta_policy :
     substitutionDelta.policyHolds checked.1 .newJudgmentsOnly = true := by
   decide
 
-private theorem substitutionTarget_valid :
+theorem substitutionTarget_valid :
     (substitutionDelta.apply checked.1).isValid = true := by
   have validatedLanguage :
       (substitutionDelta.apply checked.1).toLanguageDef.validate = [] := by

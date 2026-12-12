@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.CoreMain
-import Mettapedia.OSLF.Framework.AssumptionNecessity
-import Mettapedia.OSLF.Framework.NTTClaimTracker
+module
+
+public import Mettapedia.OSLF.CoreMain
+public import Mettapedia.OSLF.Framework.AssumptionNecessity
+public import Mettapedia.OSLF.Framework.NTTClaimTracker
 
 /-!
 # Paper-Claim Tracker
@@ -18,6 +20,8 @@ Important scope note:
 - [NTT] Williams & Stay, "Native Type Theory" (ACT 2021)
 - [TOGL] Meredith & Radestock, "A Formal Theory of Graphs"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PaperClaimTracker
 

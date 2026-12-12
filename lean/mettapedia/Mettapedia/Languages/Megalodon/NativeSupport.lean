@@ -1,6 +1,9 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
-import Mathlib.Data.Finset.Lattice.Basic
-import Mathlib.Data.Finset.Insert
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.Megalodon.MathdataKernel
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mathlib.Data.Finset.Insert
 
 /-!
 # Finite support of native Megalodon terms and proofs
@@ -11,6 +14,8 @@ and type substitution, and successful beta/eta normalization, introduce no
 dependencies beyond their input support. Dependency closure through definitions
 and known propositions is a separate environment-level obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,8 @@ inductive Dependency where
   | termName (name : Name)
   | primitive (index : Nat)
   | knownName (name : Name)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.NativeSupport.Dependency
 
 abbrev Support := Finset Dependency
 

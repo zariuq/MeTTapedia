@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionCode
 
 /-!
 # Substitution of declaration-root certificates
@@ -8,6 +10,8 @@ A delta certificate retains the definition name; the checker still reads its
 closed body from the signature. Thus substitution neither supplies a replacement
 definition nor changes its declaration address.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

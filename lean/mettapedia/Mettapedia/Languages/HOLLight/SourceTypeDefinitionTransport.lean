@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ModelInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.ModelInterpretation
 
 /-!
 # Original source carriers for witnessed type-definition instances
@@ -13,6 +15,9 @@ This is a fixed-instance construction. A uniform family across arbitrary
 semantic parameter domains additionally needs assignment-indexed prior
 symbol meanings with proved support and instantiation coherence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

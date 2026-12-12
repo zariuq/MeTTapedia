@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
 
 /-!
 # HE typing agrees with the contract
@@ -18,6 +20,9 @@ reference runtime and its specification are known, the contract agrees with them
 The agreements make a refusal by the contract a genuine negative: inside a fragment, a
 judgment that the contract rejects is one that HE rejects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

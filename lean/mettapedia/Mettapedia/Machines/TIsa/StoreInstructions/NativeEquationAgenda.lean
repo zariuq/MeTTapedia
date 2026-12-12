@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAppend
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRecords
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAppend
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRecords
 
 /-!
 # Premises and resolution share one equation arena
@@ -9,6 +11,9 @@ handles for different alternatives. Resolution additionally
 needs the published extent of those triples. Both read the
 same physical cells; conversion does not copy an equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

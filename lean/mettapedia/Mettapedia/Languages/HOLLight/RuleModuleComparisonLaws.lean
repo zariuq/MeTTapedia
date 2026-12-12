@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModulePrimitives
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModulePrimitives
 
 /-!
 # Reflexivity of the structural comparisons of the HOL Light kernel rule module
@@ -35,6 +37,8 @@ The comparisons are structural, not up to renaming of bound variables: the ident
 `λx. x` and `λy. y` are not `"tm-eq"` (see the examples).  Comparison up to renaming (`"orda"`,
 `"alphaorder"`) is not treated here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

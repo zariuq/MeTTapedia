@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Specialization
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Specialization
 
 /-!
 # What specializing a taken unknown keeps
@@ -15,6 +17,9 @@ and makes every taken member headed.
 * **After as many rounds as bare taken members every taken member is headed** (`specializeAll_headed`), when every
   taken member is headed or a bare unknown of the soup sort and no former of the list is the bag or the unit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

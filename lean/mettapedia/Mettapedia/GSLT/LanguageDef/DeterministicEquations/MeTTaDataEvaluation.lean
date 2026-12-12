@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaData
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaData
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
 
 /-!
 # The data boundary of the generated MeTTa program
@@ -9,6 +11,9 @@ and bindings as the result in the independent HE semantics. This uses HE's
 existing evaluator relation, not a target relation defined by compilation.
 Native C refinement and the surrounding generated calls remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

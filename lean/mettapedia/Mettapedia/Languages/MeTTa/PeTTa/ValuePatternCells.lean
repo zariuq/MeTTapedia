@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternWitness
-import Mettapedia.Languages.MeTTa.PeTTa.PatternReadByCells
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternWitness
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternReadByCells
 
 /-! # The same head pattern at the proper-list and general-cell boundaries
 Interpret the existing first-order solver in the source list-view algebra.
 The cell reading allows an improper tail. The proper-value route alone
 must not license reordering a guest that can supply such a cell. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage.Cells
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

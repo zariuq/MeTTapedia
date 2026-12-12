@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.StaticMetatheory.Regularity
-import Mettapedia.Languages.Agda.StaticSpecification.Examples
+module
+
+public import Mettapedia.Languages.Agda.StaticMetatheory.Regularity
+public import Mettapedia.Languages.Agda.StaticSpecification.Examples
 
 /-!
 Dependent endpoint and context-conversion controls for the frozen source rules.
@@ -7,6 +9,8 @@ The positive examples require conversion between syntactically different types.
 The negative examples use endpoint regularity to reject malformed annotations;
 regularity extraction is explicitly not claimed to identify equality histories.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticMetatheory.Controls
 open Mettapedia.Languages.Agda.StaticSpecification

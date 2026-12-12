@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleBetaConfluence
+module
+
+public import Mettapedia.TypeTheory.BubbleBetaConfluence
 
 /-!
 # The arithmetic bubble with β is admitted for typing
@@ -25,6 +27,8 @@ concludes.
 * `Controls.joint_not_convergent`: the joint bubble is not terminating on raw terms, so it does
   not meet the convergence criterion that decides conversion by normal forms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

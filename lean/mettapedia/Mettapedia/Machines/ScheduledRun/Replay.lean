@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScheduledRun.Core
-import Mathlib.Dynamics.PeriodicPts.Defs
+module
+
+public import Mettapedia.Machines.ScheduledRun.Core
+public import Mathlib.Dynamics.PeriodicPts.Defs
 
 /-!
 # Finite cyclic replay certificates for actual scheduled runs
@@ -11,6 +13,8 @@ Mathlib's periodic-point laws then put every replay position inside that
 prefix. Only afterwards does a segment-local schedule licence identify replay
 with the actual infinite future; confinement is proved, not assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

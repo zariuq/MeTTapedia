@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionReserve
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionReserve
 
 /-!
 # Remapping a pending equation from an initialized native map
@@ -8,6 +10,9 @@ before loading either replacement. The two coordinates are
 independent: equal handles need not be distinguished, but no
 equation occurrence is combined with another.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

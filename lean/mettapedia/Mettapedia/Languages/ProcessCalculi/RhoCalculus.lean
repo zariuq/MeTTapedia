@@ -1,53 +1,131 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServiceWire
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveCodeBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LiteralQuotationFiber
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.KeepOnlyCommBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.BasicBridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Outcomes
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhometaReduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommFootprint
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.BackwardNotImageFinite
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommRule
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.OperationalBridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges
-import Mettapedia.OSLF.Framework.RhoInstance
-import Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogic
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogicControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeEvidence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeExecution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.Tasks
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.DuplicatorPrograms
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.MemoryDisciplines
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.ContinuationPlacement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.SharedPositions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServiceWire
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveCodeBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LiteralQuotationFiber
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.KeepOnlyCommBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.BasicBridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Outcomes
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhometaReduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommFootprint
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.BackwardNotImageFinite
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommRule
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.OperationalBridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges
+public import Mettapedia.OSLF.Framework.RhoInstance
+public import Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogic
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogicControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeEvidence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeExecution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.Tasks
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.DuplicatorPrograms
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.MemoryDisciplines
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.ContinuationPlacement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.SharedPositions
+
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServiceWire
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveCodeBoundary
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LiteralQuotationFiber
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.KeepOnlyCommBoundary
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.BasicBridge
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Outcomes
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhometaReduction
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommFootprint
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.BackwardNotImageFinite
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommRule
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.OperationalBridge
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges
+import all Mettapedia.OSLF.Framework.RhoInstance
+import all Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogic
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogicControls
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeEvidence
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeExecution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.Tasks
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.DuplicatorPrograms
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.MemoryDisciplines
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.ContinuationPlacement
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.SharedPositions
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Process Calculi: ρ-Calculus
@@ -55,3 +133,5 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.SharedP
 Language-focused facade for the full ρ-calculus formalization and OSLF
 instance.
 -/
+
+end

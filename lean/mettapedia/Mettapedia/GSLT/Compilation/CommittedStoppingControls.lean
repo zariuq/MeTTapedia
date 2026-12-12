@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.CommittedStopping
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredExchangeControls
+module
+
+public import Mettapedia.GSLT.Compilation.CommittedStopping
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredExchangeControls
 
 /-! # Observing restriction exchange and communication in the compiled π program
 
@@ -7,6 +9,9 @@ The positive word records the swapped process as an intermediate commit.
 Under the capture reading, the swapped two-name output cannot appear even
 as an intermediate observation of a finite run from its test source.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.CommittedStoppingControls
 open Mettapedia.GSLT.Compilation.Uniform

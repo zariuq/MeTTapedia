@@ -1,8 +1,10 @@
-import Algorithms.MeTTa.Simple.Semantics.Dispatch
-import Mettapedia.Languages.MeTTa.PeTTa.GroundedOracle
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Algorithms.MeTTa.Simple.Semantics.Dispatch
+public import Mettapedia.Languages.MeTTa.PeTTa.GroundedOracle
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # PeTTa Compat-Head Runtime Boundary
@@ -28,6 +30,9 @@ Negative example:
   expressions inside compat-head matching
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Conformance.PeTTaCompatHeadBoundary
 
 open Mettapedia.Languages.MeTTa.PeTTa
@@ -40,7 +45,7 @@ abbrev HEAtom := Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-- Local tuple/list view for OSLF PeTTa patterns, matching the runtime list
 convention used by the current PeTTa implementation. -/
-private def tupleElems : PeTTaPattern → List PeTTaPattern
+def tupleElems : PeTTaPattern → List PeTTaPattern
   | .apply "()" [] => []
   | .apply "Expr" elems => elems
   | .apply ctor args => (.apply ctor []) :: args
@@ -48,7 +53,7 @@ private def tupleElems : PeTTaPattern → List PeTTaPattern
 
 /-- Canonical symbolic true pattern used by the current PeTTa grounded/control
 lane. -/
-private def truePattern : PeTTaPattern := .apply "True" []
+def truePattern : PeTTaPattern := .apply "True" []
 
 private theorem applyBindings_fvar_of_find
     {bs : Bindings} {x : String} {v : PeTTaPattern}
@@ -335,13 +340,13 @@ theorem tupleMembership_twoWitness_residual_sound_of_member
   · exact witnessResidualBindingFlow_sound
       ⟨rfl, hinst⟩ htrans
 
-private def specToCoreCollType :
+def specToCoreCollType :
     Mettapedia.OSLF.MeTTaIL.Syntax.CollType → MeTTailCore.MeTTaIL.Syntax.CollType
   | .vec => .vec
   | .hashBag => .hashBag
   | .hashSet => .hashSet
 
-private def specToCorePattern : PeTTaPattern → MeTTailCore.MeTTaIL.Syntax.Pattern
+def specToCorePattern : PeTTaPattern → MeTTailCore.MeTTaIL.Syntax.Pattern
   | .bvar n => .bvar n
   | .fvar x => .fvar x
   | .apply ctor args => .apply ctor (args.map specToCorePattern)
@@ -357,7 +362,7 @@ fragment:
 
 This theorem target is structural: the Dispatch classifier should see this as a
 compat-head rule regardless of the concrete rhs. -/
-private def functionhead3LikeCoreRule
+def functionhead3LikeCoreRule
     (ctor varX varY : String) (xs ys rhs : PeTTaPattern) :
     MeTTailCore.MeTTaIL.Syntax.RewriteRule :=
   { name := s!"{ctor}_functionhead3_shape"
@@ -371,7 +376,7 @@ private def functionhead3LikeCoreRule
       ]
     right := specToCorePattern rhs }
 
-private def functionhead3LikeRawArgs
+def functionhead3LikeRawArgs
     (varX varY : String) (xs ys : PeTTaPattern) :
     List MeTTailCore.MeTTaIL.Syntax.Pattern :=
   [ MeTTailCore.MeTTaIL.Syntax.Pattern.apply "in"
@@ -384,7 +389,7 @@ private def functionhead3LikeRawArgs
 classifier. Only `rewrites` matters for `hasCompatHeadConstraintRule`; the
 other fields are inert placeholders so we can state the theorem against the
 real classifier from `Dispatch.lean`. -/
-private def rewriteOnlyDispatchInterface
+def rewriteOnlyDispatchInterface
     (rules : List MeTTailCore.MeTTaIL.Syntax.RewriteRule) :
     Algorithms.MeTTa.Simple.Semantics.Dispatch.Interface Unit where
   rewrites := fun _ => rules
@@ -1521,7 +1526,7 @@ theorem functionCallInversion_externalWitnessPhase
 /-- Core rule shape for `functionhead.metta`:
 `(= (ctor (funcHead knownArg $freeVar) $otherVar) rhs)`.
 Models e.g. `(= (h (myfunc (10) $B) $C) ($B $C))`. -/
-private def functionheadLikeCoreRule
+def functionheadLikeCoreRule
     (ctor funcHead freeVar otherVar : String)
     (knownArg : PeTTaPattern) (rhs : PeTTaPattern) :
     MeTTailCore.MeTTaIL.Syntax.RewriteRule :=
@@ -1603,7 +1608,7 @@ structure NestedGeneratorCompositionContract
 
 /-- Core rule shape for `functionhead2.metta`:
 `(= (ctor (innerHead $freeVar)) rhs)`. -/
-private def functionhead2LikeCoreRule
+def functionhead2LikeCoreRule
     (ctor innerHead freeVar : String) (rhs : PeTTaPattern) :
     MeTTailCore.MeTTaIL.Syntax.RewriteRule :=
   { name := s!"{ctor}_functionhead2_shape"

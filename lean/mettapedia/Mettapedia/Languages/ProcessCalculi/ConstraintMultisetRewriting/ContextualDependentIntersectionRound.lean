@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPrune
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPrune
 
 /-!
 # The intersection round: conservativity, eventual constancy, settling
@@ -13,6 +15,9 @@ larger budgets, and every other step reads no budget, so the rule is **eventuall
 (`intersectRule_const`), and so is the round (`intersectRound_const`). The round makes the reorder round's move wherever
 that round moves (`intersectRound_eq_of_reorder`, `intersect_decided_of_reorder`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

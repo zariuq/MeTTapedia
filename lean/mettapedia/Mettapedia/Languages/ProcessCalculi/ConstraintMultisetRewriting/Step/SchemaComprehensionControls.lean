@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SchemaComprehension
-import Mettapedia.TypeTheory.ContextualSchemaControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SchemaComprehension
+public import Mettapedia.TypeTheory.ContextualSchemaControls
 
 /-!
 # Comprehension does not assume model lifting or closed inhabitation
@@ -9,6 +11,9 @@ context but no closed point. Symbolic solvability still has its identity
 solution. Universal observations therefore cannot be reflected through
 weakening without the appropriate model-lifting hypothesis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

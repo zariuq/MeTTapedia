@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.X86OutputCapture
-import Mettapedia.Machines.TIsa.X86QwordGuardCapture
-import Mettapedia.Machines.TIsa.X86RefusedCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86OutputCapture
+public import Mettapedia.Machines.TIsa.X86QwordGuardCapture
+public import Mettapedia.Machines.TIsa.X86RefusedCapture
+
+@[expose] public section
 
 /-!
 # The successful R_DERIVE_IS_PROP call through its public ABI
@@ -243,17 +247,17 @@ theorem public_fires (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers
 namespace Controls
 open _root_.X86Registers X86RegisterRefinement X86Execution
 local instance : MemoryPrimitives := X86Memory.ordinary
-private noncomputable abbrev seed (field : Word) := X86OutputCapture.Controls.fixture field
-private noncomputable def before (field : Word) : State := X86Move.putPointer (seed field).state (4096#48)
-private theorem frame (field : Word) : RegisterFrame {.rip} (seed field).state (before field) := pointer_frame _ _
-private noncomputable def data (field : Word) : X86OutputCapture.DataFacts (before field) :=
+noncomputable abbrev seed (field : Word) := X86OutputCapture.Controls.fixture field
+noncomputable def before (field : Word) : State := X86Move.putPointer (seed field).state (4096#48)
+theorem frame (field : Word) : RegisterFrame {.rip} (seed field).state (before field) := pointer_frame _ _
+noncomputable def data (field : Word) : X86OutputCapture.DataFacts (before field) :=
   (seed field).data.transport (X86StateFrame.registerOnly (frame field)) (by decide) (by decide) (by decide) (by decide)
     (seed field).data.outputFacts.flags ((frame field).registers .rflags (by decide) |>.trans (seed field).data.outputFacts.flagsKnown)
     (by intros; simp) (by intros; simp) (by intros; simp) (by intros; simp) (by intros; simp) (by intros; simp)
-private theorem base_value (field : Word) : (data field).base = 4096 := (seed field).baseValue
-private theorem output_value (field : Word) : (data field).output = (16384#48) := (seed field).outputValue
-private theorem field_value (field : Word) : (data field).field = field := (seed field).fieldValue
-private noncomputable def context (field : Word) : X86PlainFetch.Facts (before field) :=
+theorem base_value (field : Word) : (data field).base = 4096 := (seed field).baseValue
+theorem output_value (field : Word) : (data field).output = (16384#48) := (seed field).outputValue
+theorem field_value (field : Word) : (data field).field = field := (seed field).fieldValue
+noncomputable def context (field : Word) : X86PlainFetch.Facts (before field) :=
   let old := X86PlainFetch.Facts.ofBasis (seed field).origin
   { old with
     status := ((frame field).registers .ms_reg (by decide)).trans old.status
@@ -282,12 +286,12 @@ private theorem spill_lower (location : Nat)
       X86OutputCapture.Controls.positive_address 32720 byte (by have := List.mem_range.mp within; omega)
     rw [← same,point]
     omega
-private theorem outside_spill (location : Nat) (below : location < 32720) :
+theorem outside_spill (location : Nat) (below : location < 32720) :
     location ∉ X86AllowanceCall.spillBytes (32728#48) (32720#48) := by
   intro member
   have := spill_lower location member
   omega
-private noncomputable def prologue (field : Word) : X86Prologue.Inputs (before field) where
+noncomputable def prologue (field : Word) : X86Prologue.Inputs (before field) where
   bottom := 32728#48
   stackUpper := by decide
   stackKnown := by
@@ -335,11 +339,11 @@ private noncomputable def prologue (field : Word) : X86Prologue.Inputs (before f
     change ((address 4096 byte).signExtend 52).toNat ∉ X86Prologue.writes (32728#48)
     rw [point]
     exact outside_stack _ (by omega)
-private noncomputable def savedRbp (field : Word) : Word := Classical.choose ((seed field).wordsKnown 5)
+noncomputable def savedRbp (field : Word) : Word := Classical.choose ((seed field).wordsKnown 5)
 private theorem fuel_point (byte : Nat) (within : byte < 16) :
     ((address 8352 byte).signExtend 52).toNat = 8352 + byte :=
   X86OutputCapture.Controls.positive_address 8352 byte (by omega)
-private noncomputable def caller (field : Word) : X86AllowanceCall.Inputs (before field) where
+noncomputable def caller (field : Word) : X86AllowanceCall.Inputs (before field) where
   prologue := prologue field
   bottom := 32720#48
   savedRbp := savedRbp field
@@ -438,7 +442,7 @@ private noncomputable def caller (field : Word) : X86AllowanceCall.Inputs (befor
       X86OutputCapture.Controls.positive_address 4715 byte (by omega)
     rw [point]
     exact outside_spill _ (by omega)
-private noncomputable def receipt (field : Word) : X86FailureHandler.FrameFacts (before field) :=
+noncomputable def receipt (field : Word) : X86FailureHandler.FrameFacts (before field) :=
   let old := (seed field).receipt
   { old with
     frameKnown := ((frame field).lookup 7 (by decide)).trans old.frameKnown
@@ -446,7 +450,7 @@ private noncomputable def receipt (field : Word) : X86FailureHandler.FrameFacts 
     visibleKnown := ((frame field).registers .seg_visibles (by decide)).trans old.visibleKnown
     flagsKnown := ((frame field).registers .rflags (by decide)).trans old.flagsKnown
     quiet := ((frame field).registers .log_register_writes (by decide)).trans old.quiet }
-private theorem reads_protected (field : Word) :
+theorem reads_protected (field : Word) :
     X86SuccessCapture.ReadProtection (data field) (X86AllowanceCall.spillBytes (32728#48) (32720#48)) where
   code := by
     intro byte within
@@ -481,7 +485,7 @@ private theorem reads_protected (field : Word) :
     have coordinate : (data field).fieldAddress = (12296#48) := (seed field).fieldAddressValue
     rw [coordinate,show X86WriteWords.physicalAddress (12296#48) byte = 12296 + byte from X86OutputCapture.Controls.positive_address 12296 byte (by omega)]
     exact outside_spill _ (by omega)
-private theorem writes_below (field : Word) (location : Nat) (member : location ∈ X86SuccessCapture.writes (data field) (receipt field)) :
+theorem writes_below (field : Word) (location : Nat) (member : location ∈ X86SuccessCapture.writes (data field) (receipt field)) :
     location < 16416 := by
   change location ∈ X86OutputCapture.outputWrites (data field).output ∪
     (X86WriteWords.written (receipt field).statusAddress (List.range 8) ∪ X86WriteWords.written (receipt field).resultAddress (List.range 8)) at member
@@ -518,7 +522,7 @@ noncomputable def entryFixture (field : Word) : EntryFixture :=
     rw [(frame field).memory]
     exact X86OutputCapture.Controls.fixture_end_unmapped field⟩
 
-private theorem receipt_word_below (location : Nat)
+theorem receipt_word_below (location : Nat)
     (member : location ∈ X86AllowanceCall.receiptBytes (8360#48)) : 8360 ≤ location ∧ location < 8368 := by
   obtain ⟨byte,within,same⟩ := List.mem_map.mp (List.mem_toFinset.mp member)
   have bounded : byte < 8 := List.mem_range.mp within
@@ -761,3 +765,5 @@ end Controls
 #print axioms body_fires
 #print axioms public_fires
 end Mettapedia.Machines.TIsa.X86SuccessCapture
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairControls
 
 /-!
 # Same-hole progress keeps local binders while pruning old parameters
@@ -9,6 +11,8 @@ size is unchanged, but the parameter interface shrinks from two to zero.
 Equal maps give a contrasting case: pruning them makes no strict parameter
 progress, so a reflexive solver branch must remove their equation instead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

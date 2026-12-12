@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ScopedBindingImageFinite
-import Mettapedia.OSLF.Syntax.ScopedBindingPermittedSearchControls
+module
+
+public import Mettapedia.OSLF.Framework.ScopedBindingImageFinite
+public import Mettapedia.OSLF.Syntax.ScopedBindingPermittedSearchControls
 
 /-!
 # Actual binder firings, complete targets and finite modal adequacy
@@ -11,6 +13,8 @@ eliminates the reaction despite retaining the identity label. Ambient and
 permission-indexed adequacy cover every actual category interface, including
 the distinguished origin and its genuine cross-interface base firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

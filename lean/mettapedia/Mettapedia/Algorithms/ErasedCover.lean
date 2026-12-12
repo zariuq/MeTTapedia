@@ -1,8 +1,12 @@
-import Mettapedia.Algorithms.ExhaustiveSearch
+module
+
+public import Mettapedia.Algorithms.ExhaustiveSearch
 
 /-! Equality of executable cover outputs while changing the judgment
 their certificates prove. An unfinished computation is still distinct
 from a completed empty cover. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

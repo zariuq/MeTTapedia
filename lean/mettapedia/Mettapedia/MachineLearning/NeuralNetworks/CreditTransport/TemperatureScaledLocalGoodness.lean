@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
-import Mathlib.Data.Fintype.Order
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Data.Fintype.Order
+public import Mathlib.Tactic
 
 /-!
 # Temperature-scaled local-goodness geometry
@@ -36,6 +38,8 @@ throughput superiority, mutual-information preservation, or convergence.
 Source artifact SHA-256:
 `8b3617e3cbaa53634532e5bf151025cfb37cff3336a9d24d65d54ca751bb853a`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

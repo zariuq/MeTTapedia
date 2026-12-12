@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalTotalContext
-import Mathlib.CategoryTheory.Category.Cat.Op
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalTotalContext
+public import Mathlib.CategoryTheory.Category.Cat.Op
 
 /-!
 # Contextual category for the combined authored presentation
@@ -15,6 +17,9 @@ This constructs the free contextual carrier and its generators. Its
 universal equivalence with independently specified semantic models is a
 separate theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

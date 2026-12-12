@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # The collection append helper on earned closed values
@@ -11,6 +13,9 @@ leaves the entire annotated value unchanged. The accumulator's root mark is
 retained, as in cloning its expression and pushing a child. Open values are
 not claimed by this admitted primitive profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

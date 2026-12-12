@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Interface
-import Mettapedia.OSLF.NativeTypes.Decision.Profiles
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Interface
+public import Mettapedia.OSLF.NativeTypes.Decision.Profiles
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

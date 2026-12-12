@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalReadout
 
 /-!
 # Intrinsic cell admission and complete coherent uniqueness
@@ -9,6 +11,9 @@ constructor propagation determines every admitted complete natural cell or
 isomorphism. A locally compatible cell between two candidates therefore
 commutes with the whole comparisons, including every later quantifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

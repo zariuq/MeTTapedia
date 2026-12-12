@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FindingMindNativeInteraction
-import Mettapedia.TypeTheory.PresheafEventTruthClassification
+module
+
+public import Mettapedia.OSLF.Framework.FindingMindNativeInteraction
+public import Mettapedia.TypeTheory.PresheafEventTruthClassification
 
 /-!
 # Sieve-valued scope classification for an actual rho interaction
@@ -10,6 +12,9 @@ scope characteristic map. The possible-event classifier records a future
 target certificate before the current world has an admitted event.
 Present falsehood alone therefore cannot replace this native predicate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

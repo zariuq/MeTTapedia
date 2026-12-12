@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
 
 /-! # Fresh variable names for generated, rereadable syntax
 
@@ -6,6 +8,9 @@ Keep a variable's original spelling when available. Otherwise append one
 common suffix longer than every constructor to avoid and every variable in
 the template. The selected variables remain distinct throughout the template.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.GeneratedVariableNames
 open Uniform.CollectionMatching (widest length_le_widest)

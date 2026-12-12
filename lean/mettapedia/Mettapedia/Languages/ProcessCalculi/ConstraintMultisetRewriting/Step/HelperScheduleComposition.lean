@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorSchedule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorSchedule
 
 /-! # Sequential composition of two-sided schedules and their actual runs -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

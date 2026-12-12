@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedFunding
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedFunding
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
 
 /-!
 # Operational consequences of generated source admission
@@ -9,6 +11,9 @@ to the established pure rho carrier. Exact isolated funding additionally
 produces a genuine funded step with physical inventory depletion and one
 pure COMM step. The generated contractum comparison is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

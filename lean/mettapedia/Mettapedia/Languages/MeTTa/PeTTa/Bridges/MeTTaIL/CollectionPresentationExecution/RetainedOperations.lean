@@ -1,7 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorScan
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorScan
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+-- Kernel evaluation in this file decides string prefix tests, whose core bodies these modules keep private.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -27,16 +36,18 @@ def source : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../../metta/gslt/lib/gslt_collection_retained_operations.metta"
     sha256 "43bc5c8eabd5cab12cdfdf3b9ab599af4a4ef7653109f2db21bd8d8dab6d940c"
 
-private def completeSource : SpaceSemantics.Program :=
+protected def completeSource : SpaceSemantics.Program :=
   (RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedOperations (completeSource)
 
-private def inherited : SpaceSemantics.Program where
+protected def inherited : SpaceSemantics.Program where
   equations := [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[134]'(by decide +kernel),
     completeSource.equations[12]'(by decide +kernel),completeSource.equations[26]'(by decide +kernel)]
   declarations := [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[134]'(by decide +kernel),
     completeSource.declarations[12]'(by decide +kernel),completeSource.declarations[26]'(by decide +kernel)]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedOperations (inherited)
 
 def library : Library :=
   ⟨{equations := [],declarations := []},inherited.append source.program,["gslt:"]⟩

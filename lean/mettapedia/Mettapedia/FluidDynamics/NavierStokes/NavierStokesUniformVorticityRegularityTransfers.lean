@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
 
 /-!
 # Uniform-vorticity regularity-clause transfers
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinu
 Reusable transfers from whole-space concrete regularity clauses to the
 uniform-vorticity continuation clause surfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

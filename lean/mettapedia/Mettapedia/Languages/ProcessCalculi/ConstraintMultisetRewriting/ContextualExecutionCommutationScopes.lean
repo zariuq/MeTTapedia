@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationPair
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationPair
 
 /-!
 # Scope ownership under the actual producer-block exchange
@@ -8,6 +10,9 @@ are exchanged; helper copies stay in their original helper regions. The
 whole-name scope equation additionally requires the incoming declarations'
 scope sets to be bounded by the incoming ledger.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardReferenceAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardReferenceAuthority
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 /-!
 # Closed mainline PeTTa type queries as an operational GSLT
@@ -71,10 +76,10 @@ inductive Term where
   | string (value : String)
   | atom (name : String)
   | list (elements : List Term)
-deriving Repr
+derive_partial_repr_matchers _root_.Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT.Term
 
 mutual
-  private def decEqTerm : (left right : Term) → Decidable (left = right)
+  def decEqTerm : (left right : Term) → Decidable (left = right)
     | .variable left, .variable right =>
         if equal : left = right then isTrue (by subst right; rfl)
         else isFalse (by intro same; cases same; exact equal rfl)
@@ -104,7 +109,7 @@ mutual
     | .list _, .string _ | .list _, .atom _ =>
         isFalse Term.noConfusion
 
-  private def decEqTermList :
+  def decEqTermList :
       (left right : List Term) → Decidable (left = right)
     | [], [] => isTrue rfl
     | [], _ :: _ => isFalse (fun equal => by cases equal)
@@ -151,7 +156,8 @@ structure ArrowDeclaration where
   function : String
   inputTypes : List Term
   outputType : Term
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT.ArrowDeclaration
 
 def ArrowDeclaration.semanticKey
     (declaration : ArrowDeclaration) : String × List Term × Term :=
@@ -162,7 +168,8 @@ structure TypeAnnotation where
   occurrence : Nat
   subject : Term
   type : Term
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT.TypeAnnotation
 
 /-- The finite read-only environment for one query revision. -/
 structure Snapshot where
@@ -170,7 +177,8 @@ structure Snapshot where
   declarations : List ArrowDeclaration
   annotations : List TypeAnnotation
   registeredFunctions : List String
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT.Snapshot
 
 namespace Snapshot
 
@@ -284,7 +292,7 @@ def GetTypeAtDepth (snapshot : Snapshot) : Nat → Term → Term → Prop
 def GetType (snapshot : Snapshot) (value expected : Term) : Prop :=
   GetTypeAtDepth snapshot (value.height + 1) value expected
 
-private def decidableForall₂ {leftType rightType : Type}
+def decidableForall₂ {leftType rightType : Type}
     (relation : leftType → rightType → Prop)
     (decidableRelation : ∀ left right, Decidable (relation left right)) :
     (left : List leftType) → (right : List rightType) →
@@ -302,7 +310,7 @@ private def decidableForall₂ {leftType rightType : Type}
       | _, isFalse tailFailure =>
           isFalse (by intro proof; cases proof; contradiction)
 
-private def decidableExistsMem {elementType : Type}
+def decidableExistsMem {elementType : Type}
     (predicate : elementType → Prop)
     (decidablePredicate : ∀ element, Decidable (predicate element)) :
     (elements : List elementType) →
@@ -325,7 +333,7 @@ private def decidableExistsMem {elementType : Type}
             · exact headFailure proof
             · exact tailFailure ⟨element, member, proof⟩)
 
-private def decidableGetTypeAtDepth (snapshot : Snapshot) :
+def decidableGetTypeAtDepth (snapshot : Snapshot) :
     (fuel : Nat) → (value expected : Term) →
       Decidable (GetTypeAtDepth snapshot fuel value expected)
   | 0, value, expected => by
@@ -530,7 +538,12 @@ private theorem getTypeAtDepth_exists (snapshot : Snapshot) :
             refine ⟨expected, Or.inl ?_⟩
             unfold TypeCandidateUsing
             left
-            simpa [functionAt] using outputTyped
+            cases elements with
+            | nil => simp [functionAt] at outputTyped
+            | cons head arguments =>
+                cases head with
+                | atom _ => simpa [functionAt] using outputTyped
+                | _ => simp [functionAt] at outputTyped
           · rcases forall₂_exists_right
                 (GetTypeAtDepth snapshot fuel) childExists elements with
               ⟨expectedElements, elementsTyped⟩
@@ -618,14 +631,16 @@ instance (snapshot : Snapshot) (value expected : Term) :
 inductive QueryKind where
   | getType
   | getMetatype
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT.QueryKind
 
 structure Query where
   snapshot : Snapshot
   kind : QueryKind
   value : Term
   expected : Term
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT.Query
 
 /-- A query is meaningful only at a well-formed revision and according to the
 selected mainline relation. -/
@@ -656,7 +671,8 @@ def queryKernel :
 structure Machine where
   query : Query
   pending : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT.Machine
 
 def MachineStep (source target : Machine) : Prop :=
   source.pending = true ∧ source.query.Holds ∧

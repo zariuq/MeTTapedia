@@ -1,15 +1,39 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrencePublication
-import Mettapedia.GSLT.LanguageDef.CollectionConsumers
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
-import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
-import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
-import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
-import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearchStable
-import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrencePublication
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrencePublication
+public import Mettapedia.GSLT.LanguageDef.CollectionConsumers
+public meta import Mettapedia.GSLT.LanguageDef.CollectionConsumers
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
+public import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
+public import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearchStable
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearchStable
+public import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+public meta import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFrames
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFrames
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+import all Mathlib.Data.List.Sort
 
 /-! End-to-end source controls for the two authored collection consumers. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -520,7 +544,7 @@ def producedPetriRun (permitted : Bool) :=
     (producedPetriGoal permitted) 30 (producedPetriScheduled permitted)
 
 /-- The reduct of a root firing, for any root goal. -/
-private def rootTarget {environment : GeneralPremise.Environment} {depth : Nat} {bound : List TypeExpr}
+def rootTarget {environment : GeneralPremise.Environment} {depth : Nat} {bound : List TypeExpr}
     {type : TypeExpr} {source : Pattern} {index : Nat} :
     StructuralDescent.Scheduled.Result environment (.root depth bound type source index) → Pattern
   | .root _ _ _ _ target _ => target
@@ -1385,8 +1409,8 @@ namespace Mettapedia.GSLT.LanguageDef.CollectionConsumers.Controls.Observation.G
 open Mettapedia.OSLF.MeTTaIL Syntax CanonicalBags
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def nodeLabels : List String := ["A", "B", "C", "D"]
-private def nodeCarrier : List Pattern := nodeLabels.map token
+def nodeLabels : List String := ["A", "B", "C", "D"]
+def nodeCarrier : List Pattern := nodeLabels.map token
 
 def factCarrier : Finset Pattern :=
   (nodeCarrier.flatMap fun first => nodeCarrier.map fun last => .apply "Edge" [first,last]).toFinset

@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.TruncatedNeumannResidual
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.EnergyDecrementStopping
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.TruncatedNeumannResidual
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.EnergyDecrementStopping
 
 /-!
 # Error-coordinate primary solves with cyclic refinement
@@ -38,6 +40,8 @@ The results are exact for a declared linearized cycle operator.  Applying them
 to a nonlinear graph requires a regional linearization, basin, readout, and
 finite-precision certificate; none is inferred here from telemetry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -626,8 +630,18 @@ theorem halfCycle_twoUnroll_error :
 theorem halfCycle_fiveRefine_error :
     |refinedCycleCorrection (1 / 2) halfCycleOperator 5 (1 / 2) - 1| =
       (3 / 4 : ℝ) ^ 5 := by
-  norm_num [refinedCycleCorrection, approximation, partialSum,
-    dampedCycleOperator, halfCycleOperator, Finset.sum_range_succ]
+  have damped : dampedCycleOperator (1 / 2) halfCycleOperator =
+      (3 / 4 : ℝ) • (1 : ℝ →L[ℝ] ℝ) := by
+    apply ContinuousLinearMap.ext
+    intro state
+    rw [dampedCycleOperator_apply]
+    simp only [halfCycleOperator, smul_apply, ContinuousLinearMap.one_def,
+      ContinuousLinearMap.id_apply, smul_eq_mul]
+    ring
+  rw [abs_sub_comm, exact_sub_refined_eq_power (1 / 2) halfCycleOperator 5
+    (1 / 2) 1 halfCycle_exactSolution, damped, smul_pow, one_pow, smul_apply,
+    ContinuousLinearMap.one_def, ContinuousLinearMap.id_apply]
+  norm_num [smul_eq_mul]
 
 theorem fiveRefinements_more_accurate_than_twoUnrolls :
     |refinedCycleCorrection (1 / 2) halfCycleOperator 5 (1 / 2) - 1| <

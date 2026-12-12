@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedLookupPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedLookupPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
 
 /-!
 # Compile a finite batch of directly returned equation bodies
@@ -10,6 +12,9 @@ declines a body that requires further function evaluation. Its answer table is a
 licensed offers on one reached world, not executable evaluator control. In particular,
 the common machine must still consume each retained occurrence and publish it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

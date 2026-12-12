@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Finite interval classes with explicit universes
@@ -9,6 +11,8 @@ are independent predicates, not definitions of the operations under test.
 Code-point and scalar universes are distinct; complements are relative to the
 chosen universe. These are algorithm laws, not a C memory-safety refinement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

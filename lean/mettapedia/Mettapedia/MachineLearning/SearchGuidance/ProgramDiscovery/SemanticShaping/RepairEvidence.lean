@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.CounterexampleRepair
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.OverlapCalibration
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.WeightedEvidenceDynamics
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.CounterexampleRepair
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.OverlapCalibration
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.WeightedEvidenceDynamics
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
 
 /-!
 # Counts-native, provenance-aware repair evidence
@@ -12,6 +14,9 @@ coordinates.  Declared lineage overlap is removed componentwise before
 fusion.  Temporal forgetting then lifts exact counts into PLN's canonical
 weighted-count carrier and applies the drift-derived retention.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping
 

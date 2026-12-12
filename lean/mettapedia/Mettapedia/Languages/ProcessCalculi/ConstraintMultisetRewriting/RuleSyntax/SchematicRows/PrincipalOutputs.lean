@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
 
 /-!
 # Principal result schemes retain exactly a protected interface
@@ -12,6 +14,8 @@ This projects a solution family. Reusing it as a program result additionally
 requires the derivation-uniformity and operational laws; it is not a licence to
 turn an arbitrary shared hypothesis into independently reusable data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

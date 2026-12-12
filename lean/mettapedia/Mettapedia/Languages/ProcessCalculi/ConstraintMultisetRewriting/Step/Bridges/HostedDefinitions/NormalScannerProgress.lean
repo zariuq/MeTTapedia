@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerProgressMoves
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerExecutionControls
-import Mathlib.Data.Multiset.DershowitzManna
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerProgressMoves
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerExecutionControls
+public import Mathlib.Data.Multiset.DershowitzManna
 
 /-!
 # All actual scanner schedules terminate on scoped native inputs
@@ -11,6 +13,8 @@ actual live children, each with less work. Dead siblings remain in the source
 configuration and cannot take a step. No normality premise or fuel bound is
 used for the scanner query.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,7 +91,7 @@ theorem labelled_step {before after : Config (BinderCore.keys built.rules) [] ()
       have selected_spec : ∀ child ∈ liveChildren, ranked child (selected child) ∧ selected child < weight := by
         intro child included
         dsimp only [selected]
-        rw [dif_pos included]
+        rw [dite_eq_left included]
         exact Classical.choose_spec (choices child included)
       let childLabels := liveChildren.map (fun child => (child, selected child))
       have childProjection : childLabels.map Prod.fst = liveChildren := by
@@ -166,7 +170,7 @@ theorem scanner_normalizes {n : Nat} (term : Tower.Tm n) :
     · rw [Multiset.map_singleton]
       change {branch} = Multiset.filter (fun b => Solvable b.store) {branch}
       have live : Solvable branch.store := Hosting.initial_live
-      rw [Multiset.filter_singleton, if_pos live]
+      rw [Multiset.filter_singleton, ite_eq_left live]
     · simp
     · intro pair member
       rw [Multiset.mem_singleton] at member

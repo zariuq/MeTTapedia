@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2StepReceipt
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2StepReceipt
 
 /-!
 # Positive and adversarial MM2 firing receipts
@@ -9,6 +11,9 @@ closed. Its add sink stores one payload atom, while the receipt must retain
 both distinct input occurrences. The explicit rows below are expected data,
 not outputs obtained by calling the checker or its matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

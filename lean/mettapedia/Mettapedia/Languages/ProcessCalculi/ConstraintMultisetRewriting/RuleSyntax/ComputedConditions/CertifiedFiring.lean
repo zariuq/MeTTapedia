@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
 
 /-!
 # Checking evidence for a proposed firing
@@ -12,6 +14,9 @@ A checker needs a soundness theorem for the theory and assumptions from
 which it accepts evidence. It can check individual certificates without
 enumerating the relation's graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

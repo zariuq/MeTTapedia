@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.HandCrafted.Abstract
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
 
 /-!
 # Pyash GF Inventory Interface
@@ -10,6 +12,8 @@ It is intentionally data-level: every inventory item is representable as an
 abstract-node constructor. Operational dispatch semantics remain in `PyashGF`
 and `PyashCore*`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PyashGFInventory
 

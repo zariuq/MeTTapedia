@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission
 
 /-!
 # Typed lowering to the compiled finite-Horn plan
@@ -14,6 +16,8 @@ The compiler is total, while `lower?` is fail-closed: the independent structural
 admission pass must reconstruct an executable typed program from the emitted
 tables.  No runtime fallback interprets a rejected shape.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
 

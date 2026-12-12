@@ -1,10 +1,12 @@
-import Mettapedia.Languages.HOLLight.Rules
-import Mettapedia.Languages.HOLLight.DefinitionAdapters
-import Mettapedia.Logic.DerivationGraph
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.TypeTheory.ExtensionalReadout
+module
+
+public import Mettapedia.Languages.HOLLight.Rules
+public import Mettapedia.Languages.HOLLight.DefinitionAdapters
+public import Mettapedia.Logic.DerivationGraph
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.TypeTheory.ExtensionalReadout
 
 /-!
 # Source-derived HOL Light proof execution
@@ -18,6 +20,9 @@ The support reading forgets receipts. Its observer criterion is the existing
 extensional-readout law. The controls below are actual admitted executions;
 they distinguish support from origin and proof-building cost.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

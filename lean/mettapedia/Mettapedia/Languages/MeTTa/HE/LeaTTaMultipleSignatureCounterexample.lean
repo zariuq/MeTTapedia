@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import MettaHyperonFull.Proofs.MultipleSignatureSelection
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import MettaHyperonFull.Proofs.MultipleSignatureSelection
+public import Std.Data.HashMap.Lemmas
+
+@[expose] public section
 
 /-!
 # Multiple-signature evaluator counterexample
@@ -20,37 +24,37 @@ open Spec.Match.Merge
 open Spec.Type
 open Spec.Eval
 
-private def arrowA : Atom :=
+def arrowA : Atom :=
   .expression [.symbol "->", .symbol "A", .symbol "RA"]
 
-private def arrowB : Atom :=
+def arrowB : Atom :=
   .expression [.symbol "->", .symbol "B", .symbol "RB"]
 
-private def application : Atom :=
+def application : Atom :=
   .expression [.symbol "f", .symbol "a"]
 
-private def multiSignatureSpace : Space :=
+def multiSignatureSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "f", arrowA],
     .expression [.symbol ":", .symbol "f", arrowB],
     .expression [.symbol ":", .symbol "a", .symbol "A"]]
 
-private def leaArrowA : Metta.Atom :=
+def leaArrowA : Metta.Atom :=
   .expr [.sym "->", .sym "A", .sym "RA"]
 
-private def leaArrowB : Metta.Atom :=
+def leaArrowB : Metta.Atom :=
   .expr [.sym "->", .sym "B", .sym "RB"]
 
-private def leaApplication : Metta.Atom :=
+def leaApplication : Metta.Atom :=
   .expr [.sym "f", .sym "a"]
 
-private def multiSignatureEnv : Metta.Minimal.MinEnv :=
+def multiSignatureEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "f", leaArrowA],
     .expr [.sym ":", .sym "f", leaArrowB],
     .expr [.sym ":", .sym "a", .sym "A"]] []
 
-private def noHostDispatch : Spec.Eval.GroundedDispatch where
+def noHostDispatch : Spec.Eval.GroundedDispatch where
   executable := fun _ => False
   outcome := fun _ _ _ => False
 

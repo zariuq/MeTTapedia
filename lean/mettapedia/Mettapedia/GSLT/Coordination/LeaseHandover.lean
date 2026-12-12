@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Coordination.OwnerFailover
-import Mettapedia.GSLT.Coordination.FencedLeases
-import Mettapedia.GSLT.Timing.TimedLeases
+module
+
+public import Mettapedia.GSLT.Coordination.OwnerFailover
+public import Mettapedia.GSLT.Coordination.FencedLeases
+public import Mettapedia.GSLT.Timing.TimedLeases
 
 /-!
 # Lease handover: what a new owner does with the leases it inherits
@@ -44,6 +46,9 @@ command of the replicated log like any other, so every replica applies it at the
 * `Controls.inherited_lease_eventually_expires`: after the takeover, once the new clock has passed
   the extended expiry, the timer frees a crashed holder's task.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

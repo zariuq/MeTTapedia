@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
 
 /-!
 # Actual Aczel trace-coded dependent products
@@ -15,6 +17,8 @@ Definition 3.2, Lemma 3.3 and Remark 3.4, https://lmcs.episciences.org/920/pdf.
 This is an alternative product representation, not a soundness theorem for
 an entire dependent calculus or a choice of global proof identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

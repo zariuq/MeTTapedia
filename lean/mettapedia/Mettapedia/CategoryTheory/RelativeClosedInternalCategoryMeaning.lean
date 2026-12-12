@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryGenerators
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryGenerators
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
 
 /-!
 # Independent evidence operations and exact endpoint admission
@@ -10,6 +12,8 @@ structural parser computes the complete generator headers and the four
 equation sides independently. Its endpoint realization exists exactly when
 the corresponding finite arrow diagrams commute.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

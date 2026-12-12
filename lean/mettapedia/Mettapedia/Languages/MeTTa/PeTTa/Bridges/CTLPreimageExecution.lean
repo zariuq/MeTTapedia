@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLPreimageSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulTraversal
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PreparedEffectfulQuery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLPreimageSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulTraversal
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PreparedEffectfulQuery
 
 /-!
 # Captured CTL predecessor execution with source effects
@@ -11,6 +13,9 @@ preserves their order and every insertion occurrence. The actual source
 derivation includes both matches, raw insertion, collapse and the returned
 producer count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

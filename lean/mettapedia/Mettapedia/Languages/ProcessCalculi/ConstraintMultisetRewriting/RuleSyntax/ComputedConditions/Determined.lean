@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
 
 /-!
 # Unknowns determined by tells: the step on states that read as bags, beyond range restriction
@@ -40,6 +42,9 @@ Admission and the result of a firing do not depend on the rest of the program (`
 lemmas of `Machines.Rewriting` and `Presentation.Schematic.Firings` about a firing of a list of rules are used
 here for a firing of any program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -185,8 +190,8 @@ variable {O : Type uO} {P : Program (OneFrame.Terms Tm)}
 
 /-- **A firing of a program as a firing of the program of its one rule**: the same rule, extension, opening and
 selection. Admission and the result of a firing do not depend on the rest of the program. -/
-def alone {s : SState O} (g : Firing O E P s.frame) : Firing O E {r | r ∈ [g.rule]} s.frame :=
-  ⟨g.rule, List.mem_singleton_self _, g.ext, g.opening, g.selection, g.seen⟩
+def alone {s : SState O} (g : Firing O E P s.frame) : Firing O E (Program.ofList [g.rule]) s.frame :=
+  g.relocate ⟨none, rfl⟩
 
 theorem row_label {s : SState O} (g : Firing O E P s.frame) (o : O) : g.row X s o = s.label o :=
   row_eq (alone g) o
@@ -365,7 +370,8 @@ theorem admitted_of_matches [Infinite O] {s : SState O} {rows : O → Expr} (rea
       rw [← restEq]
       exact readsIn q inRead)
   obtain ⟨made, madeNodup, madeLength, madeFresh⟩ := exists_fresh s.present r.body.produce.length
-  let g : Firing O E P s.frame := ⟨r, member, PUnit.unit, shift (stateBound s), ⟨taken, read, made⟩, []⟩
+  obtain ⟨occurrence⟩ := Program.mem_iff_nonempty.mp member
+  let g : Firing O E P s.frame := ⟨r, occurrence, PUnit.unit, shift (stateBound s), ⟨taken, read, made⟩, []⟩
   have takeLength : r.body.take.length = taken.length := by
     rw [← List.length_map (f := inst θ), ← takenRows, List.length_map]
   have readLength : r.body.read.length = read.length := by
@@ -457,12 +463,12 @@ def RewritesBy (P : Program (OneFrame.Terms Tm)) (bag bag' : Multiset Expr) : Pr
 omit [DecidableEq O] in
 /-- For the program of a list of rules, it is rewriting by the list. -/
 theorem rewritesBy_list {rules : List SRule} {bag bag' : Multiset Expr} :
-    RewritesBy {r | r ∈ rules} bag bag' ↔ Rewrites rules bag bag' := by
+    RewritesBy (Program.ofList rules) bag bag' ↔ Rewrites rules bag bag' := by
   constructor
   · rintro ⟨r, member, single⟩
-    exact Machines.rewrites_of_mem member single
+    exact Machines.rewrites_of_mem (Program.mem_ofList.mp member) single
   · rintro ⟨r, member, rewritten⟩
-    exact ⟨r, member, r, List.mem_singleton_self _, rewritten⟩
+    exact ⟨r, Program.mem_ofList.mpr member, r, List.mem_singleton_self _, rewritten⟩
 
 /-- **An admitted firing at a state that reads as a bag is one rewrite of the bag by the firing's rule, and its
 result reads as the rewritten bag**, when the rule makes determined rows. -/

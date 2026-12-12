@@ -1,4 +1,7 @@
-import Mettapedia.Logic.Prolog.SourceRuntime
+module
+
+public import Mettapedia.Logic.Prolog.SourceRuntime
+public meta import Mettapedia.Logic.Prolog.SourceRuntime
 
 /-!
 # Non-backtrackable global regressions on the canonical runtime
@@ -10,31 +13,34 @@ choice point that predates the set while ordinary bindings to that graph still
 undo on backtracking.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.Prolog.NonBacktrackableGlobalRegression
 
 open Mettapedia.Logic
 open SourceSignature SourceRuntime
 
-private def sourceVar (name : String) (occurrence : Nat) :
+def sourceVar (name : String) (occurrence : Nat) :
     SourceSignature.Term :=
   var name occurrence
 
-private def setGlobal (name : String) (value : SourceSignature.Term) :
+def setGlobal (name : String) (value : SourceSignature.Term) :
     SourceSignature.Goal :=
   SourceSignature.call "nb_setval" [atom name, value]
 
-private def getGlobal (name : String) (value : SourceSignature.Term) :
+def getGlobal (name : String) (value : SourceSignature.Term) :
     SourceSignature.Goal :=
   SourceSignature.call "nb_getval" [atom name, value]
 
-private def deleteGlobal (name : String) : SourceSignature.Goal :=
+def deleteGlobal (name : String) : SourceSignature.Goal :=
   SourceSignature.call "nb_delete" [atom name]
 
-private def identical (left right : SourceSignature.Term) :
+def identical (left right : SourceSignature.Term) :
     SourceSignature.Goal :=
   SourceSignature.call "==" [left, right]
 
-private def hasAnswer (goal : SourceSignature.Goal) : Bool :=
+def hasAnswer (goal : SourceSignature.Goal) : Bool :=
   match SourceRuntime.openEmpty [] goal with
   | .error _ => false
   | .ok session =>
@@ -42,7 +48,7 @@ private def hasAnswer (goal : SourceSignature.Goal) : Bool :=
       | .answer _ _ => true
       | _ => false
 
-private def catchesUndefinedGlobal (name : String)
+def catchesUndefinedGlobal (name : String)
     (guarded : SourceSignature.Goal) : SourceSignature.Goal :=
   let contextVariable := sourceVar "Context" 0
   let catcher := compound "error" [
@@ -54,9 +60,9 @@ private def catchesUndefinedGlobal (name : String)
   ]
   .catch guarded catcher (.isVar contextVariable)
 
-private def y := sourceVar "Y" 0
-private def first := sourceVar "First" 0
-private def second := sourceVar "Second" 0
+def y := sourceVar "Y" 0
+def first := sourceVar "First" 0
+def second := sourceVar "Second" 0
 
 /-- `nb_setval/2` copies before the caller binds its source variable. -/
 def setDuplicatesSource : Bool :=

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingArgumentSlots
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlots
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Finite positions for typed binding fields
@@ -9,6 +11,8 @@ indices. Repeated field declarations retain distinct positions. Decidable
 identity and finite enumeration require neither decidable equality nor a finite
 carrier for the signature's sorts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

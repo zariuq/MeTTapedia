@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
-import Mettapedia.OSLF.MeTTaIL.RuleInstances
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
+public import Mettapedia.OSLF.MeTTaIL.RuleInstances
 
 /-!
 # Plain authored rules in MeTTa's equation instruction
@@ -9,6 +11,9 @@ gives exactly its authored root steps through the existing `eval` instruction.
 The statement concerns the equation instruction, not type-directed evaluation,
 an arbitrary dialect's dispatch policy, or textual source compilation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

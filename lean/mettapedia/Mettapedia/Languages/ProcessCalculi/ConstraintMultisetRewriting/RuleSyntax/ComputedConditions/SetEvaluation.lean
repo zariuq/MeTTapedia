@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.WeakLift
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStuttering
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.WeakLift
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStuttering
 
 /-!
 # Rules with relation conditions on sets of rows, and on the set-store step
@@ -25,6 +27,9 @@ whose result is the state; the set store has an axis for which of them are steps
 The hypotheses are those of `relations_fragment`: rules collect nothing, checks are guards, and rules are
 range-restricted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -129,7 +134,7 @@ theorem fired_of_candidate (noCollect : ∀ ρ ∈ P, ρ.rule.collect = [])
   obtain ⟨x, members⟩ := candidate
   obtain ⟨m, rfl⟩ : ∃ m, members = [m] := List.length_eq_one_iff.mp one
   have fires : m.firing.Admits X (SetStore.represent (S.image toTerm)) := (Bag.admits_single X _ m).mp yes
-  obtain ⟨ρ, inP, points, lengths, onGraph, ruleIs⟩ := m.member
+  obtain ⟨ρ, inP, points, lengths, onGraph, ruleIs⟩ := mem_specialized.mp m.member
   obtain ⟨next, rewrites, readsNext⟩ := readsBag_backward_determined (represent_readsBag S) m.firing fires
     (makesDetermined_of_writes (relations_fragment noCollect guards restricted m.rule m.member).2.2)
   have rewrites' : Machines.Rewrites [ρ.at rows points] S.val next := by
@@ -173,7 +178,7 @@ theorem candidate_of_fired (noCollect : ∀ ρ ∈ P, ρ.rule.collect = [])
   have : Infinite (Tm × ℕ) := Infinite.of_injective (fun n : ℕ => ((Term.var n : Tm), n))
     fun _ _ same => congrArg Prod.snd same
   obtain ⟨points, lengths, onGraph, rewrites⟩ := (relationStep_iff R ρ _ _).mp fired
-  have member : ρ.at rows points ∈ specialized rows (relationGraph R) P := ⟨ρ, inP, points, lengths, onGraph, rfl⟩
+  have member : ρ.at rows points ∈ specialized rows (relationGraph R) P := at_mem_specialized inP lengths onGraph
   obtain ⟨g, admitted, isRule, readsNext⟩ := readsBag_forward_determined member
     (relations_fragment noCollect guards restricted _ member) (represent_readsBag S) rewrites
   have yes : (Bag.single g).Admits X (SetStore.represent (S.image toTerm)) :=

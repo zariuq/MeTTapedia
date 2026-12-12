@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
-import Mettapedia.Logic.Unification.BinaryPatternViews
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
+public import Mettapedia.Logic.Unification.BinaryPatternViews
 
 /-!
 # Ground dense-head compilation
@@ -18,6 +20,8 @@ generated inventory decoder.  Their composition covers nonlinear patterns;
 linearity is not an admission condition.  Unknown variables fail compilation,
 and inconsistent repeated occurrences remain rejecting observations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GroundDenseHeadCompilation
 

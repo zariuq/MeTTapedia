@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
-import Mettapedia.Computability.ComputationalTrinity
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
+public import Mettapedia.Computability.ComputationalTrinity
 
 /-!
 # A scoped computational trinity for completed certificate routes
@@ -19,6 +21,9 @@ only the goal and ledger, so its observation may still forget a rule choice.
 None of this supplies an authored Prime dependent type former or a general
 execution decision procedure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

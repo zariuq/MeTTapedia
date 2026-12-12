@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchOwnership
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchOwnership
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
 
 /-!
 # Faithful references and real unary authorizations
@@ -9,6 +11,9 @@ communication. Identifying distinct free references creates a communication
 where the original source has no event. This separates injective reference
 transport from the compiler's weaker reference/call role discipline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

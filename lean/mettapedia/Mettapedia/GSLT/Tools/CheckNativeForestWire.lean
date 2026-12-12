@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyWitness
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyWitness
 
 /-!
 # Native packed-forest wire qualification tool
@@ -8,13 +10,16 @@ parser has the exact canonical encoding specified in Lean and crosses the
 physical-to-semantic boundary as a completed neutral forest view.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Tools.CheckNativeForestWire
 
 open Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire
 open Mettapedia.GSLT.Parsing.ClassAwareNativeForestReachabilityValidation
 open Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyWitness
 
-private def usage : String :=
+def usage : String :=
   "usage: CheckNativeForestWire backend snapshot.cnf1"
 
 def run (args : List String) : IO UInt32 := do

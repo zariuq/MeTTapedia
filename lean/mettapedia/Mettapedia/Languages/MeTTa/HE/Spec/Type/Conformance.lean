@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # specification type-boundary conformance
@@ -7,6 +9,9 @@ This downstream module relates the executable-independent spec type and
 syntax predicates to the corresponding computable HE boundary functions.  The
 relations themselves remain free of executable helpers and fuel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
 

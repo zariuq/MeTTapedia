@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReads
 
 /-!
 # Equal abstraction depths by η-expansion
@@ -20,6 +22,9 @@ the store's solutions (`expand_equivalent`), its weight (`storeWeight_expand`, s
 forms) and stays in the permuted Miller class (`PermutedMiller.expand`). On a store with homogeneous normal annotations
 both sides of every equation then have the annotation's full depth, the η-long reading of R88.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

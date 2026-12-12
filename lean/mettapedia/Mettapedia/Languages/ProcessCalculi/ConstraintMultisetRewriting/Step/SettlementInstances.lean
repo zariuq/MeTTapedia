@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementCoverage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PermissionsInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementCoverage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PermissionsInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
 
 /-!
 # Answer coverage of the exhaustive instances of the step
@@ -41,6 +43,9 @@ complementary declarations as fresh names, by the faithful inclusion of `b`
 (`extension_faithful`). So the native step covers its answers after extending their frames, and so
 do guarded native firings with disequations (`PreparedStep.nativeGuarded_coversAnswers`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

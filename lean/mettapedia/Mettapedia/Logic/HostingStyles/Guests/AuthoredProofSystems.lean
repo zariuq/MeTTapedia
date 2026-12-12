@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AuthoredCertificates
-import Mettapedia.Logic.HostingStyles.ContextReadings.ProofSystemsAsData
-import Mettapedia.Logic.HostingStyles.Guests.PatternNumbering
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredCertificates
+public import Mettapedia.Logic.HostingStyles.ContextReadings.ProofSystemsAsData
+public import Mettapedia.Logic.HostingStyles.Guests.PatternNumbering
 
 /-!
 # The proof system of an authored calculus is finitary and numbered
@@ -52,6 +54,9 @@ which is exactly when the shared checker accepts a certificate for it
 judgment at most (`standsFor_judgment`, `standsFor_unique`).  Atoms have no
 step (existing `probeData_static`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

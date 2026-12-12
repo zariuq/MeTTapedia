@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursFull
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursFull
 
 /-!
 # The occurs check for an occurrence that a renaming carries back
@@ -28,6 +30,9 @@ one variable `w`, and the same count applies (`instances_not_typeEq`).
 This module states the semantic refutation. It is not a rule of the solver: the reader of the shape from the codes
 of an equation, its stability under substitution, and the round are not built here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

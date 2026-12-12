@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
 
 /-!
 # The curried view of the contract
@@ -21,6 +23,9 @@ Off those fragments the view and the contract part (`Separating`): with
 view types the partial application `(sg sA)`, which HE refuses, and types neither
 `((sk sA) sB)` nor `(sapply (sk sA) sB)`, which HE types; the contract makes HE's judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1305,9 +1310,9 @@ theorem schematic_iff_exact {space : Space} {expression type : Atom}
 
 section Examples
 
-private def truthZ : Atom := .expression [.symbol "Truth", .symbol "Z"]
+def truthZ : Atom := .expression [.symbol "Truth", .symbol "Z"]
 
-private def pairType (first second : Atom) : Atom := .expression [first, second]
+def pairType (first second : Atom) : Atom := .expression [first, second]
 
 private theorem truthZ_fragment : TupleTerm SpecBoundary.truthZSpace truthZ := by
   refine .tupleConstant (by decide)
@@ -1374,9 +1379,9 @@ theorem truth_zero_contract :
   exact Tuples.truth_zero_not_swapped.1 ((tuple_iff_reference truthZ_fragment truthZ_faithful
     (pairType_static natStatic (symbol_not_arrowShaped _) boolStatic)).mp typed)
 
-private def listOf (element : Atom) : Atom := .expression [.symbol "List", element]
+def listOf (element : Atom) : Atom := .expression [.symbol "List", element]
 
-private def arrowAB : Atom := .expression [.symbol "->", .symbol "A", .symbol "B"]
+def arrowAB : Atom := .expression [.symbol "->", .symbol "A", .symbol "B"]
 
 /-- **The first-order boundary of schemes.**  With `(: nil (List $t))`, the
 contract types `nil` at `(List (-> A B))`, an instance that substitutes an

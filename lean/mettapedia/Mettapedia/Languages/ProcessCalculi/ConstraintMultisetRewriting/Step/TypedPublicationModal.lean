@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
 
 /-!
 # Existing OSLF change of base for typed publications
@@ -12,6 +14,9 @@ The state map retains the whole state, including raw labels. It is not an
 agreement quotient on code, nor an assertion of fairness or divergence
 reflection for a language evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

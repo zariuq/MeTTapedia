@@ -1,10 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNativeAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceProjection
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReaderControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNativeAdmission
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNativeAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceProjection
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceProjection
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReaderControls
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReaderControls
 
 /-! Whole structural compilation controls include a checked ordinary source
 reading, grouped declarations, ordered duplicate statements and conditional
 clause syntax. These controls do not execute Datalog inference or comparisons. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,9 +1,32 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
-import Mettapedia.Languages.CHR.Examples
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
+public import Mettapedia.Languages.CHR.Examples
+import all Mettapedia.Languages.CHR.Examples
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
 /-! Constructor interpretation and CHR admission controls. Textual source,
 forest coverage and selected parses have separate executable controls; these
 kernel proofs test the interpretation of source terms into independent IR. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -15,17 +38,17 @@ open Mettapedia.Logic.Prolog
 open Mettapedia.Languages.CHR
 open CHRPrologLowering
 
-private def atom := SourceSignature.atom
-private def app := SourceSignature.compound
-private def int := SourceSignature.integer
-private def var := SourceSignature.var
-private def binary (name : String) (left right : SourceTerm) := app name [left,right]
-private def named (name : String) (body : SourceTerm) := binary "@" (atom name) body
-private def declaration (name : String) (arity : Nat) := binary "/" (atom name) (int arity)
-private def declarations (body : SourceTerm) := app ":-" [app "chr_constraint" [body]]
-private def query (body : SourceTerm) := app "?-" [body]
+def atom := SourceSignature.atom
+def app := SourceSignature.compound
+def int := SourceSignature.integer
+def var := SourceSignature.var
+def binary (name : String) (left right : SourceTerm) := app name [left,right]
+def named (name : String) (body : SourceTerm) := binary "@" (atom name) body
+def declaration (name : String) (arity : Nat) := binary "/" (atom name) (int arity)
+def declarations (body : SourceTerm) := app ":-" [app "chr_constraint" [body]]
+def query (body : SourceTerm) := app "?-" [body]
 
-private def read (sources : List SourceTerm) : Except String CHRPrologLowering.Program := do
+def read (sources : List SourceTerm) : Except String CHRPrologLowering.Program := do
   let forms ← sources.zipIdx.mapM fun (source, index) => form index source
   assemble forms
 

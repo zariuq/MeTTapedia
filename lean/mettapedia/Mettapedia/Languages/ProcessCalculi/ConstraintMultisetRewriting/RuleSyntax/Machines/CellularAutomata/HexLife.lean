@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Neighbourhoods
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Variants
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Neighbourhoods
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Variants
 
 /-!
 # Hexagonal Life
@@ -31,6 +33,9 @@ in the next generation exactly when two of its six neighbours live. This module 
   `axial_moves`: the six moves are the six axial offsets of the torus. The facts read the same neighbour
   relation as the rows, on the cells where it is defined.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

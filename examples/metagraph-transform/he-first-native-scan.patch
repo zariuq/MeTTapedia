@@ -1,0 +1,416 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -34,6 +34,9 @@
+ #include "petta_semantics.h"
+ #include "relational_plan.h"
+ #include "space_theory.h"
++#ifdef CETTA_TCALC_FIRST_NATIVE_SCAN_PROBE
++#include "space_match_scan.h"
++#endif
+ #include "he_type_policy.h"
+ #include "term_equality.h"
+ 
+@@ -244,6 +247,9 @@
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+ #if defined(CETTA_TCALC_FIRST_REACHED_FACTS_PROBE) && defined(CETTA_TCALC_RESIDENT_FACT_PROBE)
+ #define TCALC_FIRST_REACHED_FACTS 1
++#if defined(CETTA_TCALC_FIRST_NATIVE_SCAN_PROBE) && defined(CETTA_TCALC_BINDING_LOAN_PROBE)
++#define TCALC_FIRST_NATIVE_SCAN 1
++#endif
+ #endif
+ #define TCALC_OBSERVE_FIRST ((CettaTcalcObservation)(CETTA_TCALC_OBSERVE_MULTISET_AUTO + 1))
+ #define TCALC_OBSERVE_FIRST_RESIDENT ((CettaTcalcObservation)(CETTA_TCALC_OBSERVE_MULTISET_AUTO + 2))
+@@ -421,7 +427,16 @@
+ 
+ typedef struct {
+     TcalcExecOpKind kind;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++    union {
++        TcalcPrimOp prim;
++        /* QUERY/JOIN only: the source occurrence is in result position,
++         * not an operand whose full evaluation precedes publication. */
++        bool result_query;
++    };
++#else
+     TcalcPrimOp prim;
++#endif
+     TcTerm primary;
+     TcTerm secondary;
+     TcTerm target;
+@@ -1412,6 +1427,8 @@
+ 
+ static bool tcalc_lower_rhs(TcalcEqLower *L, const Atom *atom,
+                             uint32_t depth, TcTerm *out);
++static bool tcalc_lower_rhs_at(TcalcEqLower *L, const Atom *atom,
++                               uint32_t depth, TcTerm *out, bool result_position);
+ 
+ /* HE does not evaluate an argument whose declared parameter type is Atom or a
+  * metatype (Expression, Symbol, Variable, Grounded): minimal-MeTTa
+@@ -1539,6 +1556,13 @@
+  * emitting compiled execution ops with strict lexical variable scoping. */
+ static bool tcalc_lower_rhs(TcalcEqLower *L, const Atom *atom,
+                             uint32_t depth, TcTerm *out) {
++    /* Operands may be strict in all their answers. A caller lowering a
++     * result context passes its permission explicitly. */
++    return tcalc_lower_rhs_at(L, atom, depth, out, false);
++}
++
++static bool tcalc_lower_rhs_at(TcalcEqLower *L, const Atom *atom,
++                               uint32_t depth, TcTerm *out, bool result_position) {
+     if (!atom || depth > TCALC_SPACE_MAX_DEPTH) {
+         snprintf(L->err, L->err_cap, "expression exceeds depth limit");
+         return false;
+@@ -1709,7 +1733,8 @@
+                 return false;
+             uint32_t saved_vars = L->var_len;
+             TcTerm then_tc = 0u;
+-            if (!tcalc_lower_rhs(L, atom->expr.elems[2], depth + 1u, &then_tc))
++            if (!tcalc_lower_rhs_at(L, atom->expr.elems[2], depth + 1u, &then_tc,
++                                     result_position))
+                 return false;
+             if (!tcalc_lower_push_op(L, (TcalcExecOp){
+                     .kind = TCEXEC_MOV, .primary = then_tc, .target = res_local
+@@ -1723,7 +1748,8 @@
+             L->var_len = saved_vars;
+             L->ops[if_idx].jump_pc = L->op_len;
+             TcTerm else_tc = 0u;
+-            if (!tcalc_lower_rhs(L, atom->expr.elems[3], depth + 1u, &else_tc))
++            if (!tcalc_lower_rhs_at(L, atom->expr.elems[3], depth + 1u, &else_tc,
++                                     result_position))
+                 return false;
+             if (!tcalc_lower_push_op(L, (TcalcExecOp){
+                     .kind = TCEXEC_MOV, .primary = else_tc, .target = res_local
+@@ -1784,7 +1810,7 @@
+                         .kind = TCEXEC_TRY_MATCH, .primary = scrut_tc,
+                         .target = pat_tc, .jump_pc = 0u
+                     }, &try_idx) ||
+-                    !tcalc_lower_rhs(L, bbody, depth + 1u, &body_tc) ||
++                    !tcalc_lower_rhs_at(L, bbody, depth + 1u, &body_tc, result_position) ||
+                     !tcalc_lower_push_op(L, (TcalcExecOp){
+                         .kind = TCEXEC_MOV, .primary = body_tc, .target = res_local
+                     }, NULL) ||
+@@ -2003,7 +2029,8 @@
+             uint32_t saved_vars = L->var_len;
+             bool ok = tcalc_lower_let_binding(L, atom->expr.elems[1],
+                                               atom->expr.elems[2], depth) &&
+-                      tcalc_lower_rhs(L, atom->expr.elems[3], depth + 1u, out);
++                      tcalc_lower_rhs_at(L, atom->expr.elems[3], depth + 1u,
++                                         out, result_position);
+             L->var_len = saved_vars;
+             return ok;
+         }
+@@ -2028,7 +2055,7 @@
+                 ok = tcalc_lower_let_binding(L, pair->expr.elems[0],
+                                              pair->expr.elems[1], depth);
+             }
+-            if (ok) ok = tcalc_lower_rhs(L, body, depth + 1u, out);
++            if (ok) ok = tcalc_lower_rhs_at(L, body, depth + 1u, out, result_position);
+             L->var_len = saved_vars;
+             return ok;
+         }
+@@ -2153,11 +2180,14 @@
+                 }
+                 bool ok = tcalc_lower_push_op(L, (TcalcExecOp){
+                     .kind = TCEXEC_QUERY,
++#ifdef TCALC_FIRST_NATIVE_SCAN
++                    .result_query = result_position,
++#endif
+                     .primary = pat_tc,
+                     .secondary = rel_tc,
+                     .target = occ_local,
+                     .jump_pc = UINT32_MAX,
+-                }, NULL) && tcalc_lower_rhs(L, final_body, depth + 1u, out);
++                }, NULL) && tcalc_lower_rhs_at(L, final_body, depth + 1u, out, result_position);
+                 L->var_len = saved_vars;
+                 return ok;
+             }
+@@ -2212,10 +2242,13 @@
+             if (ok) {
+                 ok = tcalc_lower_push_op(L, (TcalcExecOp){
+                     .kind = TCEXEC_JOIN,
++#ifdef TCALC_FIRST_NATIVE_SCAN
++                    .result_query = result_position,
++#endif
+                     .primary = jspec.legs[0].pat_tc,
+                     .secondary = jspec.legs[0].rel_tc,
+                     .jump_pc = join_idx,
+-                }, NULL) && tcalc_lower_rhs(L, final_body, depth + 1u, out);
++                }, NULL) && tcalc_lower_rhs_at(L, final_body, depth + 1u, out, result_position);
+             }
+             L->var_len = saved_vars;
+             return ok;
+@@ -2854,7 +2887,11 @@
+        TCALC_FACT_FIRST_OP, TCALC_FACT_FIRST_CALL,
+        TCALC_FACT_FIRST_PLAN_MISS, TCALC_FACT_FIRST_PLAN_HIT,
+        TCALC_FACT_PLAN_BUILD, TCALC_FACT_FIRST_FACT_READ, TCALC_FACT_FIRST_FACT_REFRESH,
+-       TCALC_FACT_COMPLETE_REPLAN };
++       TCALC_FACT_COMPLETE_REPLAN, TCALC_FACT_FIRST_SCAN_OPEN,
++       TCALC_FACT_FIRST_SCAN_OFFER, TCALC_FACT_FIRST_SCAN_REFUSED,
++       TCALC_FACT_FIRST_SCAN_DECODE, TCALC_FACT_FIRST_SCAN_NONPLAIN,
++       TCALC_FACT_FIRST_SCAN_CALLABLE, TCALC_FACT_FIRST_SCAN_MATCH_FAILED,
++       TCALC_FACT_FIRST_SCAN_MATCHED };
+ void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
+ #define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
+ 
+@@ -3570,7 +3607,7 @@
+             };
+             TcTerm lhs_tc = 0u, rhs_tc = 0u;
+             ok = tcalc_lower_pattern(&L, lhs, true, 0u, &lhs_tc) &&
+-                 tcalc_lower_rhs(&L, rhs, 0u, &rhs_tc) &&
++                 tcalc_lower_rhs_at(&L, rhs, 0u, &rhs_tc, true) &&
+                  tcalc_lower_push_op(&L, (TcalcExecOp){
+                      .kind = TCEXEC_RETURN, .primary = rhs_tc
+                  }, NULL);
+@@ -4991,6 +5028,10 @@
+         const char *selected_facts = resident_only && entry->data_dep_len
+             ? getenv("CETTA_TCALC_FIRST_FACTS") : NULL;
+         bool reached_facts = selected_facts && strcmp(selected_facts, "reached") == 0;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++        bool native_scan = selected_facts && strcmp(selected_facts, "scan") == 0;
++        reached_facts |= native_scan;
++#endif
+         bool refreshed = reached_facts || tcalc_space_refresh_data_facts(
+             entry, space, message, sizeof message, resident, UINT32_MAX);
+ #else
+@@ -5031,7 +5072,10 @@
+ #ifdef TCALC_FIRST_REACHED_FACTS
+                     if (reached_facts) {
+                         TcalcFirstFactRead reached = {
+-                            .resident = resident, .message = message, .capacity = sizeof message
++                            .resident = resident, .message = message, .capacity = sizeof message,
++#ifdef TCALC_FIRST_NATIVE_SCAN
++                            .native_scan = native_scan,
++#endif
+                         };
+                         handled = tcalc_space_exec_first(entry, call_tc, a, out, &reached);
+                     } else
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -824,6 +824,9 @@
+     char *message;
+     size_t capacity;
+     uint64_t checked[(TCALC_SPACE_MAX_HEADS + 63u) / 64u];
++#ifdef TCALC_FIRST_NATIVE_SCAN
++    bool native_scan;
++#endif
+ } TcalcFirstFactRead;
+ #endif
+ 
+@@ -1473,6 +1476,200 @@
+ #endif
+ #endif
+ 
++static void tcalc_slg_exec_indexed_query(
++        TcalcSlgState *st, uint32_t caller_id, uint32_t clause_idx,
++        uint32_t branch_ord, uint32_t next_pc, TcalcSlgLocal *locals, uint32_t sub_off,
++        uint32_t sub_len, uint32_t query_depth, const TcalcJoinSpec *join,
++        uint32_t leg_pos, uint32_t rel_idx, TcTerm pat_tc);
++
++#ifdef TCALC_FIRST_NATIVE_SCAN
++/* A legacy occurrence can lack a compact header. Decode that one
++ * occurrence through the very same pinned reader, not the relation. */
++static bool tcalc_first_match_host_atom(TcalcSlgState *st, SpaceMatchScan *scan,
++        SpaceMatchScanOccurrence occurrence, Arena *scratch, SymbolId head,
++        uint32_t arity, TcTerm pattern, TcalcSlgLocal *trial) {
++    TcalcSpaceCacheEntry *entry = st->entry;
++    ArenaMark mark = arena_mark(scratch);
++    Atom *atom = space_match_scan_occurrence_view(scan, scratch, occurrence);
++    bool matched = false;
++    if (!atom || atom_structural_may_have_list_carrier(atom)) {
++        st->fallback = true;
++    } else if (atom->kind == ATOM_EXPR && atom->expr.len == arity) {
++        const Atom *key = atom->expr.elems[0];
++        if (!key || key->kind == ATOM_VAR) {
++            st->fallback = true;
++        } else if (key->kind == ATOM_SYMBOL && key->sym_id == head) {
++            bool inert = !atom_has_vars(atom);
++            for (CettaExprLen i = 1u; inert && i < atom->expr.len; i++)
++                inert = tcalc_atom_is_inert_value(entry->space, atom->expr.elems[i],
++                                                  st->language_id, 0u);
++            TcTerm value = 0u;
++            TcalcFirstFactRead *facts = st->first->facts;
++            if (!inert || !tcalc_ground_atom_to_tc(entry->terms, entry->bool_sym,
++                    entry->float_sym, atom, 0u, &value, facts->message, facts->capacity) ||
++                !tcalc_first_plain_term(entry->terms, value, 0u, false)) {
++                st->fallback = true;
++            } else {
++                matched = tcalc_slg_match(entry->terms, entry, pattern, value, trial,
++                                          0u, &st->fallback);
++            }
++        }
++    } else if (atom->kind != ATOM_EXPR && atom->kind != ATOM_SYMBOL &&
++        !(atom->kind == ATOM_GROUNDED &&
++          (atom->ground.gkind == GV_INT || atom->ground.gkind == GV_BOOL ||
++           atom->ground.gkind == GV_FLOAT || atom->ground.gkind == GV_STRING))) {
++        st->fallback = true;
++    }
++    arena_reset(scratch, mark);
++    return matched && !st->fallback;
++}
++
++/* Keep the selector's scratch and the scan's pin local to this invocation.
++ * The compiled matcher decodes values or lends fields under the existing
++ * first-call read scope; it never keeps raw positions or temporary atoms. */
++static bool tcalc_first_try_scan(
++        TcalcSlgState *st, uint32_t caller_id, uint32_t clause_idx,
++        uint32_t branch_ord, uint32_t next_pc, const TcalcSlgLocal *locals,
++        uint32_t sub_off, uint32_t sub_len, uint32_t query_depth,
++        const TcalcJoinSpec *join, uint32_t leg_pos, uint32_t rel_idx, TcTerm pattern) {
++    TcalcSpaceCacheEntry *entry = st->entry;
++    Space *space = entry->space;
++    if (!space_match_scan_admits(space) || space_reads_type_evidence(space))
++        return false;
++    TcTerms *terms = entry->terms;
++    uint32_t arity = tc_length(terms, pattern);
++    if (arity <= 1u || !tcalc_first_plain_term(terms, pattern, 0u, true))
++        return false;
++    SymbolId head = entry->data_rels[rel_idx].rel_sym;
++    if (space_theory_classify_head_arity(head, arity) != SPACE_THEORY_ATOM_DATA)
++        return false;
++    Arena scratch;
++    arena_init(&scratch);
++    arena_set_runtime_kind(&scratch, CETTA_ARENA_RUNTIME_KIND_SCRATCH);
++    arena_set_hashcons(&scratch, NULL);
++    Atom *inline_parts[16];
++    Atom **parts = arity <= 16u ? inline_parts : malloc((size_t)arity * sizeof(*parts));
++    bool ready = parts != NULL, rigid = false;
++    for (uint32_t i = 0u; ready && i < arity; i++) {
++        TcTerm field = tc_item(terms, pattern, i);
++        if (tc_kind(terms, field) == TC_LOCAL && !locals[tc_index(terms, field)]) {
++            /* A repeated variable uses the same selector identity. The
++             * actual correlation is still decided by the compiled matcher. */
++            parts[i] = atom_var_with_id(&scratch, "field",
++                                        var_id_from_base((uint64_t)tc_index(terms, field) + 1u));
++        } else {
++            TcTerm value = tcalc_slg_try_inst_ground(entry, field, locals, 0u, &st->fallback);
++            if (!value || st->fallback || !tcalc_first_plain_term(terms, value, 0u, false)) {
++                ready = false;
++                break;
++            }
++            parts[i] = tcalc_tc_to_atom(terms, entry->bool_sym, entry->float_sym,
++                                      st->language_id, value, &scratch, 0u);
++            rigid |= i > 0u;
++        }
++        ready = parts[i] != NULL;
++    }
++    AtomExprBorrowedView view;
++    SpaceMatchScan scan;
++    /* A head-only query has an adequate reached-relation reader already.
++     * Compare the native path where there is an actual point constraint. */
++    SpaceMatchCursorStatus opened = ready && rigid &&
++        atom_expr_borrowed_view_init(&view, parts, arity)
++        ? space_match_scan_open(&scan, space, &scratch, &view.root,
++                                 SPACE_MATCH_SCAN_MODULE_ORDER, NULL)
++        : SPACE_MATCH_CURSOR_DECLINED;
++    if (opened != SPACE_MATCH_CURSOR_READY) {
++        if (parts != inline_parts) free(parts);
++        arena_free(&scratch);
++        if (opened == SPACE_MATCH_CURSOR_FAILED) st->fallback = true;
++        return st->fallback;
++    }
++    TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_OPEN, 1u);
++    const TcalcExecClause *cl = &entry->clauses[clause_idx];
++    size_t bytes = (size_t)cl->nlocals * sizeof(TcalcSlgLocal);
++    TcalcSlgLocal trial_small[32];
++    TcalcSlgLocal *trial = cl->nlocals <= 32u ? trial_small : malloc(bytes);
++    if (!trial || scan.reads_evidence || scan.universe != space->native.universe)
++        st->fallback = true;
++    bool more_legs = join && leg_pos + 1u < join->nlegs;
++    TcalcFactCheck checked[TCALC_FACT_CHECK_CACHE] = {0};
++    while (!tcalc_slg_closed(st)) {
++        SpaceMatchScanOccurrence occurrence;
++        SpaceMatchScanStep step = space_match_scan_next_occurrence(&scan, &occurrence);
++        if (step == SPACE_MATCH_SCAN_END) break;
++        if (step != SPACE_MATCH_SCAN_OCCURRENCE || occurrence.id == CETTA_ATOM_ID_NONE) {
++            st->fallback = true;
++            break;
++        }
++        TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_OFFER, 1u);
++        const CettaTermHdr *hdr = tu_hdr(scan.universe, occurrence.id);
++        if (!hdr) {
++            TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_DECODE, 1u);
++            memcpy(trial, locals, bytes);
++            if (!tcalc_first_match_host_atom(st, &scan, occurrence, &scratch,
++                                             head, arity, pattern, trial))
++                continue;
++        } else {
++            /* An unrelated open atom can be refuted by its rigid outer
++             * shape. Private carriers cannot use ordinary arity. */
++            if (tu_hdr_is_carrier(scan.universe, hdr)) {
++                st->fallback = true;
++                break;
++            }
++            if (hdr->tag == ATOM_EXPR &&
++                ((hdr->aux32 & CETTA_TERM_HDR_DATA_MASK) != arity ||
++                 (hdr->sym_or_head != SYMBOL_ID_NONE && hdr->sym_or_head != head)))
++                continue;
++            if (hdr->tag == ATOM_SYMBOL)
++                continue;
++            if (hdr->tag == ATOM_GROUNDED) {
++                GroundedKind k = tu_ground_kind(scan.universe, occurrence.id);
++                if (k == GV_INT || k == GV_FLOAT || k == GV_BOOL || k == GV_STRING)
++                    continue;
++            }
++            if (hdr->tag != ATOM_EXPR ||
++                (hdr->aux32 & CETTA_TERM_HDR_HAS_VARS) ||
++                !tcalc_slg_native_plain(scan.universe, occurrence.id, 0u)) {
++                TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_NONPLAIN, 1u);
++                st->fallback = true;
++                break;
++            }
++            if (hdr->sym_or_head != head)
++                continue;
++            if (!tcalc_resident_certify(space, scan.universe, occurrence.id, arity, true, checked)) {
++                TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_CALLABLE, 1u);
++                st->fallback = true;
++                break;
++            }
++            memcpy(trial, locals, bytes);
++            if (!tcalc_slg_match_resident(entry, scan.universe, pattern,
++                                         occurrence.id, trial, 0u, &st->fallback) || st->fallback) {
++                if (st->fallback)
++                    TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_MATCH_FAILED, 1u);
++                continue;
++            }
++        }
++        TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_MATCHED, 1u);
++        uint32_t branch = sub_len == 0u ? ++st->branch_seq : branch_ord;
++        if (more_legs) {
++            const TcalcJoinLeg *next = &join->legs[leg_pos + 1u];
++            tcalc_slg_exec_indexed_query(st, caller_id, clause_idx, branch, next_pc,
++                trial, sub_off, sub_len, query_depth + 1u,
++                join, leg_pos + 1u, next->rel_idx, next->pat_tc);
++        } else {
++            tcalc_slg_run_frame(st, caller_id, clause_idx, branch, next_pc,
++                               trial, sub_off, sub_len, query_depth + 1u);
++        }
++    }
++    if (st->fallback) TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_REFUSED, 1u);
++    if (trial != trial_small) free(trial);
++    space_match_scan_release(&scan);
++    if (parts != inline_parts) free(parts);
++    arena_free(&scratch);
++    return true;
++}
++#endif
++
+ /* Execute one indexed data pattern match against REL, invoking either the next
+  * join leg (if JOIN != NULL and LEG_POS + 1 < JOIN->nlegs) or continuing the
+  * clause frame at NEXT_PC. Uses O(1) 2-arg composite and min-cardinality 1-arg
+@@ -1486,6 +1683,16 @@
+     const TcalcExecClause *cl = &entry->clauses[clause_idx];
+     TcTerms *terms = entry->terms;
+     if (rel_idx >= entry->data_dep_len) return;
++#ifdef TCALC_FIRST_NATIVE_SCAN
++    /* A strict called operand validated its entire footprint on entry;
++     * a strict inline operand is not a result-query site. */
++    if (st->first && st->first->facts && st->first->facts->native_scan &&
++        next_pc && cl->ops[next_pc - 1u].result_query &&
++        !(st->first->facts->checked[rel_idx / 64u] & (UINT64_C(1) << (rel_idx % 64u))) &&
++        tcalc_first_try_scan(st, caller_id, clause_idx, branch_ord, next_pc, locals,
++            sub_off, sub_len, query_depth, join, leg_pos, rel_idx, pat_tc))
++        return;
++#endif
+ #ifdef TCALC_FIRST_REACHED_FACTS
+     if (st->first && st->first->facts && !tcalc_first_demand_rel(st, rel_idx)) {
+         st->fallback = true;

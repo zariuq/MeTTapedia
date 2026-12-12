@@ -1,5 +1,8 @@
-import Mettapedia.Languages.HOLLight.IndexedConstructorDefinitions
-import Mettapedia.Languages.HOLLight.SourceProfileModels
+module
+
+public import Mettapedia.Languages.HOLLight.IndexedConstructorDefinitions
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+import Mathlib.Tactic.FinCases
 
 /-!
 # Source-admission controls for constructor-index definitions
@@ -8,6 +11,9 @@ The child-index projection is closed and declares in the primitive core. A
 result-index function with an unbound successor input is refused there.
 The complete source-history qualification supplies the actual declared SUC.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

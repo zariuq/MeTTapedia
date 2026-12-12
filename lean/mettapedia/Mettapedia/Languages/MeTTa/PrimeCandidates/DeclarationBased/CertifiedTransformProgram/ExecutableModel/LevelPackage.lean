@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelTypings
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRules
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelTypings
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRules
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
+import all Init.Prelude
 
 /-!
 # The object package at every level
@@ -29,6 +32,9 @@ instance serves every use below its levels: a carrier of `U l`, with `l` at most
 `lu` under every valuation, is a type of `U lu`, and a motive into `U m`, with `m`
 at most `lw`, is a function into `U lw`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

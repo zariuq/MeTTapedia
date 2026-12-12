@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedScopeSetModel
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedScopeSetModel
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedControls
 
 /-!
 # Complete generated compiler and scope-admission controls
@@ -12,6 +14,9 @@ same equation, so constructor formation alone cannot supply schema admission.
 Set-valued readings forget occurrence multiplicity. These controls concern
 the generated static compiler, rather than operational edges or rho execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

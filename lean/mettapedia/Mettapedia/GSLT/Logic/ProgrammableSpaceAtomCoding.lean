@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.DiscreteReadingCodings
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.GSLT.Logic.DiscreteReadingCodings
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Faithful material labels for all native atom constructors
@@ -13,6 +15,9 @@ This codes literal source identity. Compact-key alpha identification and
 language-relative observation are separate readouts; a source variable is
 not identified with a symbol or with another variable name here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

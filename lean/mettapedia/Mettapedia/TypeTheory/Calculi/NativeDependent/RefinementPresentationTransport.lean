@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingEvidence
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingEvidence
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumModel
 
 /-!
 # Restriction and transport along native presentation extensions
@@ -12,6 +14,9 @@ and ordered premise. Restriction keeps each original primitive's full mixed
 parameter scope, family, term section and predicate. Exact evaluator comparison
 is earned from those local declaration projections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

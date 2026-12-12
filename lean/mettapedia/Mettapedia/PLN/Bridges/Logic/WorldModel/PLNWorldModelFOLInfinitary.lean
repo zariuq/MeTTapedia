@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
+module
+
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
 
 /-!
 # Countably infinitary first-order sentences as a crisp world model
@@ -10,6 +12,8 @@ first-order structures.  Conjunction elimination and disjunction introduction
 on every state are the generic `queryStrength_le_iAnd_component` and
 `queryStrength_le_iOr_of_component`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLInfinitary
 

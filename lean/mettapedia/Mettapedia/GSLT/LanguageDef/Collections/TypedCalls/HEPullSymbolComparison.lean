@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullApplicability
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.MatchModels
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullApplicability
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.MatchModels
+
+@[expose] public section
 
 /-!
 # Checked closed-type comparisons for the pull planner
@@ -83,3 +87,5 @@ def comparison : Comparison (List Frame) :=
 #print axioms closed_family_ordered
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullSymbolComparison
+
+end

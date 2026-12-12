@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Presentation
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataKernel
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Presentation
 
 /-!
 # The intrinsic simple fragment in Megalodon's actual type checker
@@ -16,6 +18,8 @@ families, polymorphic propositions, a material set theory, or a complete
 Prime candidate. In particular, the chosen base type does not determine its
 inhabitants or any set-theoretic axioms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

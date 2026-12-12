@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexRepresentability
-import Mathlib.CategoryTheory.Functor.Currying
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexRepresentability
+public import Mathlib.CategoryTheory.Functor.Currying
 
 /-!
 # Pointwise extension of presheaf-valued authored models
@@ -11,6 +13,8 @@ arguments, gives a finite-limit-preserving interpretation into presheaves.
 The comparison with the input model and the descent to arbitrary targets
 are separate coherence results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

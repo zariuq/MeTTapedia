@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13TraceCaptureCardinalityObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13TraceCaptureCardinalityObstruction
 
 /-!
 # Regression checks for the PNP v13 trace-capture cardinality obstruction
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13TraceCaptureCardinalityObstructionRegression
 

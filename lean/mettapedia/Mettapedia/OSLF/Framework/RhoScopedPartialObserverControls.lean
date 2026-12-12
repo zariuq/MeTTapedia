@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopedInstrumentAdmissionControls
-import Mettapedia.OSLF.Syntax.RhoScopedChannelSeparation
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedInstrumentAdmissionControls
+public import Mettapedia.OSLF.Syntax.RhoScopedChannelSeparation
 
 /-!
 # A partial original observer does not admit arbitrary contextual replacement
@@ -11,6 +13,9 @@ distinguishing formula contains one proper interaction and no structural
 test. Thus partial-kit adequacy is not an arbitrary binding-context
 congruence theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritancePLNBridge
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritanceOverlap
-import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
-import Mettapedia.KR.ConceptOntology.Examples
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerBridge
-import Mathlib.Tactic
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritancePLNBridge
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritanceOverlap
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
+public import Mettapedia.KR.ConceptOntology.Examples
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerBridge
+public import Mathlib.Tactic
 
 /-!
 # Live ASSOC/PAT Demo Through Abstract Inheritance
@@ -27,6 +29,8 @@ ontology fragment:
 - L. Henkin, *Completeness in the Theory of Types*,
   Journal of Symbolic Logic 15(2):81–91, 1950.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.ConceptGeometry.AssocPat.AbstractInheritanceIntensionalDemo
 

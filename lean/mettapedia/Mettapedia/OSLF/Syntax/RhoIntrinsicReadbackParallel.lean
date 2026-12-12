@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackRoundtrip
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackRoundtrip
 
 /-!
 # Parallel normalization preserves intrinsic readback classes
@@ -8,6 +10,9 @@ Its associative, commutative and unit laws come from the source equations.
 Consequently flattening bags, removing null occurrences and sorting preserve
 the readback class, including failure of a component's sorted readback.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

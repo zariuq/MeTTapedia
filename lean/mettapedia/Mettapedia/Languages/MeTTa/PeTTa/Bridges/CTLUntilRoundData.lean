@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedSource
 
 /-!
 # Data preserved by the actual EU round
@@ -8,6 +10,9 @@ row. Graph and distinct operand-label views therefore survive even when all
 handles alias. The proof follows actual completed publication receipts and
 the existing nested source traversal, including all duplicate occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

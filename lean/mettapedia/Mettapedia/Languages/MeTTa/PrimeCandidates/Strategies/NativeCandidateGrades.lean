@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationWork
-import Mettapedia.GSLT.Core.AdvisoryWork
-import Mettapedia.Machines.BranchLocalNeed.Representation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationWork
+public import Mettapedia.GSLT.Core.AdvisoryWork
+public import Mettapedia.Machines.BranchLocalNeed.Representation
 
 /-!
 # Native candidate capture and resumable advisory grades
@@ -12,6 +14,9 @@ semantics in a detached copy of that world; its returns cannot commit into
 the body continuation. This module concerns scheduling advice, not semantic
 derivation weights or the number of answers demanded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCheckedHypothesisPolicySelection
-import Mettapedia.GSLT.Dynamics.GuardRevision
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCheckedHypothesisPolicySelection
+public import Mettapedia.GSLT.Dynamics.GuardRevision
 
 /-!
 # A cognitive client of the native hypothesis selection
@@ -39,6 +41,9 @@ the primitive fibres.  The raw proof checker of `MILCheckedChain` belongs to
 the three-person canary world; this client enters through the typed
 quotation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

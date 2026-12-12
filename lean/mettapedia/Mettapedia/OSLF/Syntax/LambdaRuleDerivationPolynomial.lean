@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Indexed derivation trees for the Chapter 7 lambda rules
@@ -15,6 +17,8 @@ inhabitedness of this proof-relevant family, rather than to equality of proof
 objects. This is the exact boundary needed before rule histories and folds
 are compared with general authored operational semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.ParameterLagrangian
-import Mathlib.Analysis.Calculus.FDeriv.Congr
-import Mathlib.Analysis.Calculus.FDeriv.Prod
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.ParameterLagrangian
+public import Mathlib.Analysis.Calculus.FDeriv.Congr
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
 
 /-!
 # Feasible forward composition and the KKT envelope identity
@@ -11,6 +13,8 @@ the shared parameters with an actual Fréchet derivative.  Feasibility makes
 the Lagrangian and task objective agree along that path; state stationarity
 then removes the evaluator tangent and leaves exactly the parameter partial.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT
 

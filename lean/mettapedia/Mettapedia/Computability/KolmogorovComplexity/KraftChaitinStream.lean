@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.KraftChaitin
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.KraftChaitin
 
 /-!
 # Online Kraft–Chaitin request streams
@@ -18,6 +20,8 @@ The stream construction is classical only when it reads back the output
 associated with an assigned code using `Nat.find`.  Allocation and every
 finite invariant are executable definitions.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

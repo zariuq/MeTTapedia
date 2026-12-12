@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
 
 /-!
 # Routed tensor transition for the unified carrier
@@ -19,6 +21,9 @@ The neural production of routed packets and binary32 rounding remain separate
 obligations.  `packRoutedState` fixes the product-state plane order shared with
 the executable carrier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

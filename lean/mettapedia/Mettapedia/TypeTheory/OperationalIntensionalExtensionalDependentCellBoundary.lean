@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.CategoryIndexedFamilyTwoCellAction
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalCellThinness
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalSemanticThinness
-import Mettapedia.TypeTheory.ProofRelevantRouteFamilyBridge
+module
+
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyTwoCellAction
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalCellThinness
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalSemanticThinness
+public import Mettapedia.TypeTheory.ProofRelevantRouteFamilyBridge
 
 /-!
 # Dependent-family detection of operational, intensional, and extensional cells
@@ -19,6 +21,9 @@ is contrasted with genuine proof-relevant context cells: revision-distinct rho
 paths and work-distinct graph paths induce parallel point transformations that
 their native dependent families do separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

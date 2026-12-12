@@ -1,8 +1,12 @@
-import Mettapedia.OSLF.Framework.GrammarDerives
+module
+
+public import Mettapedia.OSLF.Framework.GrammarDerives
 
 /-! Constructor argument order induced by authored scalar syntax items.
 Terminals carry recognition evidence, while each named nonterminal contributes
 its actual declared base sort. Missing parameter lookups fail explicitly. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

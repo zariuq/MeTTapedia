@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangleControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangleControls
 
 /-!
 # A selected composite need not admit every interleaving
@@ -8,6 +10,9 @@ tell, so exactly one order of the composed pair runs. All preparations remain
 available, and every state has a solution. Neither joint solvability nor
 permission of a chosen order licenses the other order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.WrapperCoherence
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.WrapperCoherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
 
 /-!
 # Rho modulo its declared collection algebra and the name equation
@@ -19,6 +21,9 @@ Positive example: the channels `@{}` and `@0` are one name (`emptyWrapper_identi
 model kept them apart. Negative example: a bag of two different messages is not either message
 (`two_messages_separate`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

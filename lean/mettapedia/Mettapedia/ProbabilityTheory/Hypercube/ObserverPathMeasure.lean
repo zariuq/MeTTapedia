@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.RectangularPathLaw
-import Mettapedia.Logic.StreamPrefix
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.RectangularPathLaw
+public import Mettapedia.Logic.StreamPrefix
 
 /-! # Deterministic observers of stochastic histories
 
@@ -8,6 +10,8 @@ measure forward along deterministic annotation. The kernel may depend on
 the entire observed history. Each mass is sampled just once, including
 when several histories reach the same monitor state.
 -/
+
+@[expose] public section
 namespace Mettapedia.ProbabilityTheory.Hypercube.ObserverPathMeasure
 
 open Mettapedia.InformationTheory MeasureTheory

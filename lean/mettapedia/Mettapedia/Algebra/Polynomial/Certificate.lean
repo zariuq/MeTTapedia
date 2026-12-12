@@ -1,10 +1,12 @@
-import Mettapedia.Algebra.Polynomial.Certificate.UnitCombination
-import Mettapedia.Algebra.Polynomial.Certificate.Sparse
-import Mettapedia.Algebra.Polynomial.Certificate.CoordinateSplit
-import Mettapedia.Algebra.Polynomial.Certificate.EquationSplit
-import Mettapedia.Algebra.Polynomial.Certificate.BinomialRelations
-import Mettapedia.Algebra.Polynomial.Certificate.Multilinear
-import Mettapedia.Algebra.Polynomial.Certificate.Transversal
+module
+
+public import Mettapedia.Algebra.Polynomial.Certificate.UnitCombination
+public import Mettapedia.Algebra.Polynomial.Certificate.Sparse
+public import Mettapedia.Algebra.Polynomial.Certificate.CoordinateSplit
+public import Mettapedia.Algebra.Polynomial.Certificate.EquationSplit
+public import Mettapedia.Algebra.Polynomial.Certificate.BinomialRelations
+public import Mettapedia.Algebra.Polynomial.Certificate.Multilinear
+public import Mettapedia.Algebra.Polynomial.Certificate.Transversal
 
 /-!
 # Exact polynomial refutation certificates

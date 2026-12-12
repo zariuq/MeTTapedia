@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationConstructorEquality
-import Mettapedia.GSLT.Compilation.EvaluationSymbolicTransfer
-import Mettapedia.GSLT.Compilation.DeterministicSegments
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationConstructorEquality
+public import Mettapedia.GSLT.Compilation.EvaluationSymbolicTransfer
+public import Mettapedia.GSLT.Compilation.DeterministicSegments
 
 /-! # The constructor comparison on an emitted CEK rule table
 
@@ -8,21 +10,15 @@ The checker asks for a forced symbolic transfer at each pair of constructor
 heads of each compared sort. The open fields and both continuations can be
 instantiated independently at every later use.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ConstructorEquality.Wire
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open Control (Shape TermView)
 open EvaluationStructuralValues (NativeTable.Table)
 open SymbolicTransfer (Certified)
-
-private def ordinarySort : TermParam → Option String
-  | .simple _ (.base s) => some s
-  | _ => none
-
-def declarations (l : LanguageDef) : List (String × (String × List String)) :=
-  l.terms.filterMap fun g => do return (g.label,g.category,← g.params.mapM ordinarySort)
-
-def signature (l : LanguageDef) : Signature := fun h => ((declarations l).find? fun e => e.1 == h).map Prod.snd
 
 def empty := Pattern.apply "CekEqualityEnd" []
 def pair (s : String) (x y rest : Pattern) := Pattern.apply ("CekEqualityPair_" ++ s) [x,y,rest]
@@ -60,10 +56,10 @@ inductive Case where
   | heads (s c d : String) (leftSorts rightSorts : List String)
   deriving DecidableEq, Repr
 
-private def vars (prefix_ : String) (n : Nat) := (List.range n).map (fun i => Pattern.fvar (prefix_ ++ toString i))
-private abbrev yv := Pattern.fvar "yes"
-private abbrev nv := Pattern.fvar "no"
-private abbrev rv := Pattern.fvar "rest"
+def vars (prefix_ : String) (n : Nat) := (List.range n).map (fun i => Pattern.fvar (prefix_ ++ toString i))
+abbrev yv := Pattern.fvar "yes"
+abbrev nv := Pattern.fvar "no"
+abbrev rv := Pattern.fvar "rest"
 def Case.args : Case → List Pattern
   | .finish => [empty,yv,nv]
   | .heads s c d ss ts => [pair s (.apply c (vars "left" ss.length)) (.apply d (vars "right" ts.length)) rv,yv,nv]
@@ -72,8 +68,8 @@ def Case.result : Case → Pattern
   | .heads _ c d ss ts =>
     if c == d then question (encode (fields ss (vars "left" ss.length) (vars "right" ts.length)) rv) yv nv else nv
 
-private abbrev Check (l : LanguageDef) (d : Case) := Certified l "CekCompare" d.args d.result
-private def fieldContext (prefix_ : String) (ss : List String) : List (String × TypeExpr) :=
+abbrev Check (l : LanguageDef) (d : Case) := Certified l "CekCompare" d.args d.result
+def fieldContext (prefix_ : String) (ss : List String) : List (String × TypeExpr) :=
   ss.zipIdx.map fun (s,i) => (prefix_ ++ toString i,.base s)
 
 def Case.context : Case → List (String × TypeExpr)
@@ -81,7 +77,7 @@ def Case.context : Case → List (String × TypeExpr)
   | .heads _ _ _ ss ts => fieldContext "left" ss ++ fieldContext "right" ts ++
       [("rest",.base "CekEqualityWork"),("yes",.base "CekState"),("no",.base "CekState")]
 
-private def checkCase (l : LanguageDef) (d : Case) : Option (Check l d) := do
+def checkCase (l : LanguageDef) (d : Case) : Option (Check l d) := do
   let cert ← SymbolicTransfer.check l "CekCompare" d.args d.result
   guard (cert.row.typeContext.Perm d.context)
   return cert
@@ -139,7 +135,7 @@ private theorem pair_step {l s c d ss ts} (cert : Check l (.heads s c d ss ts)) 
   congr 1
   cases same : c == d <;> simp [Case.result,same,question,subst_app,subst_fields,fieldsEq]
 
-private def constructors (l : LanguageDef) (s : String) :=
+def constructors (l : LanguageDef) (s : String) :=
   (declarations l).filter (fun entry => entry.2.1 == s)
 
 def casesFor (l : LanguageDef) (sorts : List String) : List Case := .finish :: sorts.flatMap fun s =>
@@ -159,7 +155,7 @@ def install (source target : LanguageDef) (sorts : List String) : Option (Instal
 private def Installed.row {l target sorts} (inst : Installed l target sorts) {op} (member : op ∈ casesFor l sorts) :
     Check target op := (checkCase target op).get (List.all_eq_true.mp inst.checked op member)
 
-private theorem known {l : LanguageDef} {s h ss} (decl : signature l h = some (s,ss)) :
+protected theorem known {l : LanguageDef} {s h ss} (decl : signature l h = some (s,ss)) :
     (h,s,ss) ∈ constructors l s := by
   obtain ⟨⟨label,sort,ss'⟩,found,eq⟩ := Option.map_eq_some_iff.mp decl
   have name := List.find?_some found
@@ -167,6 +163,7 @@ private theorem known {l : LanguageDef} {s h ss} (decl : signature l h = some (s
   obtain rfl := beq_iff_eq.mp name
   obtain ⟨rfl,rfl⟩ := Prod.mk.inj eq
   exact List.mem_filter.mpr ⟨List.mem_of_find?_eq_some found,by simp⟩
+open Mettapedia.GSLT.Compilation.ConstructorEquality.Wire (known)
 
 private theorem ordinary_fields (ps : List TermParam) (ss : List String) (read : ps.mapM ordinarySort = some ss) :
     ps.all (fun p => match p with | .simple _ (.base _) => true | _ => false) = true ∧

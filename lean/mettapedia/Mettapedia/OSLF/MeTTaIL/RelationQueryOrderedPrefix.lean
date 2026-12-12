@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

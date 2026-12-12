@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeCoverage
-import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeCoverage
+public import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
 
 /-!
 # Actual Pike results have simple accepting capture histories
@@ -10,6 +12,9 @@ earlier input positions cannot be revisited. A fresh visit therefore extends
 a simple history. Consumption makes the entire history strictly earlier than
 the new input position, justifying the memo reset.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -274,31 +279,31 @@ theorem run_match_simple [DecidableEq State] (graph : State → Node State Class
 
 namespace Controls
 
-private def emptyProbe : Probe Unit Unit 0 := ⟨fun _ _ => false, fun _ _ => false⟩
-private def cycleGraph : Fin 4 → Node (Fin 4) Unit Unit Nat := fun state =>
+def emptyProbe : Probe Unit Unit 0 := ⟨fun _ _ => false, fun _ _ => false⟩
+def cycleGraph : Fin 4 → Node (Fin 4) Unit Unit Nat := fun state =>
   match state.val with
   | 0 => .choice 1 2
   | 1 => .jump 0
   | 2 => .save 0 3
   | _ => .accept 9
-private def cycleFirst : Thread (Fin 4) 0 := ⟨(0, 0), fun _ => none, []⟩
-private def cycleLast : Thread (Fin 4) 0 := (cycleFirst.branch 2 true).saved 3 0
+def cycleFirst : Thread (Fin 4) 0 := ⟨(0, 0), fun _ => none, []⟩
+def cycleLast : Thread (Fin 4) 0 := (cycleFirst.branch 2 true).saved 3 0
 
 theorem epsilon_cycle_winner_has_simple_capture_trace :
     SimpleAccept cycleGraph emptyProbe (fun _ => true) cycleFirst cycleLast 9 :=
   run_match_simple cycleGraph emptyProbe (fun _ => true) 40 2 cycleFirst cycleLast 9 (by rfl)
 
-private def oneProbe : Probe Unit Unit 1 :=
+def oneProbe : Probe Unit Unit 1 :=
   ⟨fun _ position => position.val < 1, fun _ _ => false⟩
-private def reentryGraph : Fin 3 → Node (Fin 3) Unit Unit Nat := fun state =>
+def reentryGraph : Fin 3 → Node (Fin 3) Unit Unit Nat := fun state =>
   match state.val with
   | 0 => .choice 1 2
   | 1 => .consume () 0
   | _ => .accept 7
-private def reentryFirst : Thread (Fin 3) 1 := ⟨(0, 0), fun _ => none, []⟩
-private def reentryMiddle : Thread (Fin 3) 1 :=
+def reentryFirst : Thread (Fin 3) 1 := ⟨(0, 0), fun _ => none, []⟩
+def reentryMiddle : Thread (Fin 3) 1 :=
   { reentryFirst.branch 1 false with point := (0, 1) }
-private def reentryLast : Thread (Fin 3) 1 := reentryMiddle.branch 2 true
+def reentryLast : Thread (Fin 3) 1 := reentryMiddle.branch 2 true
 
 theorem consuming_reentry_winner_has_simple_trace :
     SimpleAccept reentryGraph oneProbe RegexPikeVM.atInputEnd reentryFirst reentryLast 7 :=

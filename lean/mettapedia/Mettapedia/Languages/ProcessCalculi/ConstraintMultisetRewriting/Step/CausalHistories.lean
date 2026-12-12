@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.GradedSupport
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.Algebra.BigOperators.Ring.List
+module
+
+public import Mettapedia.GSLT.Logic.GradedSupport
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Algebra.BigOperators.Ring.List
 
 /-!
 # Causal histories of a rate system: the race identity
@@ -47,6 +49,8 @@ restricts and never overrides. Restrictions compose by conjunction (`restrict_re
 trivial constraint is the identity (`restrict_true`), and restricting a race to one candidate gives
 it likelihood `1` whatever its weight was (`pathProb_restrict_single`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

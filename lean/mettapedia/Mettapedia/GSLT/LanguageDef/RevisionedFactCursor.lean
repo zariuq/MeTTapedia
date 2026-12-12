@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeControlOutcomeCursor
-import Mettapedia.GSLT.LanguageDef.CommittedFallbackFusion
-import Mettapedia.Machines.RevisionedQueryFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeControlOutcomeCursor
+public import Mettapedia.GSLT.LanguageDef.CommittedFallbackFusion
+public import Mettapedia.Machines.RevisionedQueryFacts
 
 /-!
 # Revisioned facts at the live query-cursor boundary
@@ -22,6 +24,8 @@ authored classifiers or open-term refinements already satisfy it. Cache
 validation, native allocation and concrete dialect admission remain distinct
 implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

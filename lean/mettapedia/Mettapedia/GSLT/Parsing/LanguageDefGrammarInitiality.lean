@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.LanguageDefGrammarAlgebra
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefGrammarAlgebra
 
 /-! # Unique interpretation of the authored structural constructors
 
@@ -8,6 +10,9 @@ given, there is exactly one constructor-preserving interpretation. This is
 initiality for the structural signature, before imposing extra equations or
 an operational observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

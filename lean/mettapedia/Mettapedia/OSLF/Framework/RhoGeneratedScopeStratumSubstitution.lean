@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
 
 /-!
 # Substitution bounds the least derivation stratum
@@ -9,6 +11,9 @@ sends a bounded member to a member within the same bound, and the target's
 least derivation stratum is no greater. This comparison uses finite witness
 transport, not an equality between unrelated parse-tree sizes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

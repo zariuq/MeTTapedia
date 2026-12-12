@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.SemanticImplementation
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.SemanticImplementation
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

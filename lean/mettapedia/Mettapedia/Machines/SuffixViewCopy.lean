@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Forall2
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Copying the suffixes of one immutable storage once
@@ -15,6 +17,8 @@ A view is a suffix: two views of one storage of different lengths differ
 (`view_length`), and the copy of a view is not a copy of the whole storage
 unless the view is the whole storage (`Controls.view_not_whole`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

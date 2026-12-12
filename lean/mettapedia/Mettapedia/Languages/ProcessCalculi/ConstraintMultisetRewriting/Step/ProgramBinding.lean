@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtension
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtension
 
 /-!
 # Application and lexical binding on the step
@@ -24,6 +26,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrde
   preserves the other's bindings. The closure hypothesis is necessary: w9's
   `FirstOrderAliasBoundaryControls.raw_name_avoidance_does_not_establish_noninterference`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

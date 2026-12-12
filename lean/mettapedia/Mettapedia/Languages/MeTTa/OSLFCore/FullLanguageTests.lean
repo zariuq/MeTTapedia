@@ -1,5 +1,16 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+module
 
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+import all Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.Languages.MeTTa.OSLFCore.Premises
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
 /-!
 # Kernel-Checked Tests for MeTTaFull Language Definition
 
@@ -13,6 +24,9 @@ All proofs use `decide +kernel`, which performs reduction entirely in
 the Lean kernel (no `trustCompiler` axiom, unlike `native_decide`).
 -/
 
+
+@[expose] public section
+
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
@@ -20,12 +34,12 @@ open Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageTests
 
-private def aFalse : Pattern := .apply "AFalse" []
-private def space0 : Pattern := Mettapedia.Languages.MeTTa.OSLFCore.Premises.space0Pattern
-private def gStringCodes (codes : List String) : Pattern :=
+def aFalse : Pattern := .apply "AFalse" []
+def space0 : Pattern := Mettapedia.Languages.MeTTa.OSLFCore.Premises.space0Pattern
+def gStringCodes (codes : List String) : Pattern :=
   .apply "GStringCodes" [codes.foldr (fun tok acc => .apply "ACons" [.apply tok [], acc]) (.apply "ANil" [])]
-private def iGrounded2 (op lhs rhs : Pattern) : Pattern := .apply "Grounded2" [op, lhs, rhs]
-private def mkState (instr : Pattern) (space : Pattern := space0) (out : Pattern := aFalse) : Pattern :=
+def iGrounded2 (op lhs rhs : Pattern) : Pattern := .apply "Grounded2" [op, lhs, rhs]
+def mkState (instr : Pattern) (space : Pattern := space0) (out : Pattern := aFalse) : Pattern :=
   .apply "State" [instr, space, out]
 
 set_option maxRecDepth 4096 in

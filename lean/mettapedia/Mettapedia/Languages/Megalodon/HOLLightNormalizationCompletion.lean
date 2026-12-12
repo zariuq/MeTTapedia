@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.HOLLightNormalization
-import Mettapedia.Languages.Megalodon.NormalizationTermination
+module
+
+public import Mettapedia.Languages.Megalodon.HOLLightNormalization
+public import Mettapedia.Languages.Megalodon.NormalizationTermination
 
 /-!
 # Complete monomorphic normalization with HOL Light receipts
@@ -12,6 +14,9 @@ sequent has no logical assumptions and states the exact translated equality.
 The eta axiom policy remains explicit. Definition unfolding and prefix type
 computation are outside this completion theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

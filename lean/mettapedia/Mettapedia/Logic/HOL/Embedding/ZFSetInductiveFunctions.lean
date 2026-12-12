@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
 
 /-!
 # Carriers of inductive signatures with function fields
@@ -22,6 +24,9 @@ labels. The union of the finite iterates of one step is not that carrier once a
 function field ranges over an infinite set (witnessed by Brouwer ordinal notations
 in `OrdinalNotation`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

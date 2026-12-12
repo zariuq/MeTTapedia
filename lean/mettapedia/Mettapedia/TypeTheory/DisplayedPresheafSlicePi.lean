@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafDependentAdjunction
-import Mettapedia.TypeTheory.DisplayedPresheafIndexedCwfBridge
+module
+
+public import Mettapedia.TypeTheory.PresheafDependentAdjunction
+public import Mettapedia.TypeTheory.DisplayedPresheafIndexedCwfBridge
 
 /-!
 # The existing indexed-family product in slice semantics
@@ -10,6 +12,9 @@ comparison uses the existing equivalence between their element categories
 and uniqueness of right adjoints. Its counit law compares evaluation, so
 the result identifies the function operations as well as their objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

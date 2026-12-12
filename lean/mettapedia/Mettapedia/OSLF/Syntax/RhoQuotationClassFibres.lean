@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoEquationEncoding
-import Mettapedia.OSLF.Syntax.RhoEquationConstructorControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoEquationEncoding
+public import Mettapedia.OSLF.Syntax.RhoEquationConstructorControls
 
 /-!
 # Quotation fibres of the actual sorted rho equation classes
@@ -16,6 +18,9 @@ to all equation-class decompositions by assigning a smaller size to each
 recursive part. These are static equation statements, independent of whether
 the separately authored operational Drop rule is admitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

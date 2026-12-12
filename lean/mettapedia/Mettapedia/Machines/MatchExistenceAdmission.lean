@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ShapeHeadRouting
+module
+
+public import Mettapedia.Machines.ShapeHeadRouting
 
 /-!
 # Exact membership may decide matching only with a complete certificate
@@ -12,6 +14,8 @@ The controls instantiate a one-column open fact: `none` is a fresh variable,
 `some n` a ground atom. They separate identity membership from unifiability.
 This is an admission law, not a verification of native metadata maintenance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HostingStyles.Weighted.Division
-import Mettapedia.Logic.HostingStyles.Weighted.FibreSum
-import Mettapedia.Logic.HostingStyles.Weighted.MoleculeSplit
+module
+
+public import Mettapedia.Logic.HostingStyles.Weighted.Division
+public import Mettapedia.Logic.HostingStyles.Weighted.FibreSum
+public import Mettapedia.Logic.HostingStyles.Weighted.MoleculeSplit
+
+@[expose] public section
 
 /-!
 # Weighted correspondence and locality of μ
@@ -138,11 +142,11 @@ def spreadRow10 : FirstRow (Role := Fin 2) (fun _ => 1) 1 :=
 
 theorem spreadRow10_zero : spreadRow10.1 0 = 1 := by
   show (if (0 : Fin 2) = 0 then 1 else 0) = 1
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem spreadRow10_one : spreadRow10.1 1 = 0 := by
   show (if (1 : Fin 2) = 0 then 1 else 0) = 0
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 /-- The first row `(0, 1)` under column sums `(1, 1)`. -/
 def spreadRow01 : FirstRow (Role := Fin 2) (fun _ => 1) 1 :=
@@ -158,11 +162,11 @@ def spreadRow01 : FirstRow (Role := Fin 2) (fun _ => 1) 1 :=
 
 theorem spreadRow01_zero : spreadRow01.1 0 = 0 := by
   show (if (0 : Fin 2) = 0 then 0 else 1) = 0
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem spreadRow01_one : spreadRow01.1 1 = 1 := by
   show (if (1 : Fin 2) = 0 then 0 else 1) = 1
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 /-- **Negative.** The two first rows are distinct, so `T_a` is not `1`. -/
 theorem spreadRow10_ne_01 : spreadRow10 ≠ spreadRow01 := by
@@ -214,26 +218,26 @@ def spreadFirstRowEquiv : FirstRow (Role := Fin 2) (fun _ => 1) 1 ≃ Fin 2 wher
     rcases spread_row_dichotomy x with h | h
     · subst h
       dsimp
-      rw [spreadRow10_zero, if_pos rfl, if_pos rfl]
+      rw [spreadRow10_zero, ite_eq_left rfl, ite_eq_left rfl]
     · subst h
       dsimp
-      rw [spreadRow01_zero, if_neg (by decide : (0 : ℕ) ≠ 1),
-        if_neg (by decide : (1 : Fin 2) ≠ 0)]
+      rw [spreadRow01_zero, ite_eq_right (by decide : (0 : ℕ) ≠ 1),
+        ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
   right_inv j := by
     cases j using Fin.cases with
     | zero =>
       dsimp
-      rw [spreadRow10_zero, if_pos rfl]
+      rw [spreadRow10_zero, ite_eq_left rfl]
     | succ r =>
       have hr : r = 0 := Subsingleton.elim r 0
       subst hr
       dsimp
-      rw [spreadRow01_zero, if_neg (by decide : (0 : ℕ) ≠ 1)]
+      rw [spreadRow01_zero, ite_eq_right (by decide : (0 : ℕ) ≠ 1)]
 
 /-- **Positive.** The row `(1, 0)` is sent to `0`. -/
 theorem spreadFirstRowEquiv_ten : spreadFirstRowEquiv spreadRow10 = 0 := by
   show (if spreadRow10.1 0 = 1 then (0 : Fin 2) else 1) = 0
-  rw [spreadRow10_zero, if_pos rfl]
+  rw [spreadRow10_zero, ite_eq_left rfl]
 
 /-- **Negative.** That row is not sent to `1`. -/
 theorem spreadFirstRowEquiv_ten_ne : spreadFirstRowEquiv spreadRow10 ≠ 1 := by
@@ -357,11 +361,11 @@ def orderedMessages : Fin 2 → Message Unit :=
 
 /-- **Positive.** The first ordered message has the occurrence. -/
 theorem orderedMessages_zero : Multiset.count () (orderedMessages 0) = 1 := by
-  rw [orderedMessages, if_pos rfl, message_singleton_count]
+  rw [orderedMessages, ite_eq_left rfl, message_singleton_count]
 
 /-- **Negative.** The second ordered message is empty. -/
 theorem orderedMessages_one : Multiset.count () (orderedMessages 1) = 0 := by
-  rw [orderedMessages, if_neg (by decide : (1 : Fin 2) ≠ 0), message_zero_count]
+  rw [orderedMessages, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), message_zero_count]
 
 /-- The message that carries the atom in the second position. -/
 def swappedMessages : Fin 2 → Message Unit :=
@@ -369,17 +373,17 @@ def swappedMessages : Fin 2 → Message Unit :=
 
 /-- **Positive.** The second swapped message has the occurrence. -/
 theorem swappedMessages_one : Multiset.count () (swappedMessages 1) = 1 := by
-  rw [swappedMessages, if_neg (by decide : (1 : Fin 2) ≠ 0), message_singleton_count]
+  rw [swappedMessages, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), message_singleton_count]
 
 /-- **Negative.** The first swapped message is empty. -/
 theorem swappedMessages_zero : Multiset.count () (swappedMessages 0) = 0 := by
-  rw [swappedMessages, if_pos rfl, message_zero_count]
+  rw [swappedMessages, ite_eq_left rfl, message_zero_count]
 
 /-- **Negative.** The ordered messages are not the swapped messages. -/
 theorem ordered_ne_swapped : orderedMessages ≠ swappedMessages := by
   intro h
   have h0 := congrFun h 0
-  rw [orderedMessages, swappedMessages, if_pos rfl] at h0
+  rw [orderedMessages, swappedMessages, ite_eq_left rfl] at h0
   exact message_singleton_ne_zero () h0
 
 /-- The outcome in which the one role receives the one occurrence. -/
@@ -506,7 +510,7 @@ theorem ordered_mu_ne_zero :
   have hmem : () ∈ atomSupport orderedMessages oneAtomOutcome :=
     mem_atomSupport_of_mem_message (messages := orderedMessages) (outcome := oneAtomOutcome)
       (i := 0) (by
-        rw [orderedMessages, if_pos rfl]
+        rw [orderedMessages, ite_eq_left rfl]
         exact Multiset.mem_singleton_self ())
   have hsupport : atomSupport orderedMessages oneAtomOutcome = ({()} : Finset Unit) := by
     ext a
@@ -524,7 +528,7 @@ theorem ordered_empty_mu_zero :
   have hmem : () ∈ atomSupport orderedMessages emptyRoleOutcome :=
     mem_atomSupport_of_mem_message (messages := orderedMessages) (outcome := emptyRoleOutcome)
       (i := 0) (by
-        rw [orderedMessages, if_pos rfl]
+        rw [orderedMessages, ite_eq_left rfl]
         exact Multiset.mem_singleton_self ())
   have hempty : IsEmpty (MarginMatrix Unit 2 (fun i => Multiset.count () (orderedMessages i))
       (fun role => Multiset.count () (emptyRoleOutcome role))) := by
@@ -548,3 +552,5 @@ theorem ordered_outcomes_separate :
   exact Ne.symm ordered_mu_ne_zero
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ParameterizedBodyEntry
+module
+
+public import Mettapedia.Machines.ParameterizedBodyEntry
 
 /-!
 # Staged entry from captured and supplied invocation spans
@@ -12,6 +14,9 @@ The model includes operand-read counts and preserves the prior invocation on
 refusal. Native pointer lifetime, capability revisions and complete compiler
 correspondence remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

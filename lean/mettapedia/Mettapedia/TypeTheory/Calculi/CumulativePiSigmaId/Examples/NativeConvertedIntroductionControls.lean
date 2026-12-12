@@ -1,6 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativePrincipalComputationReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedBinderAlignment
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionComponentsControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativePrincipalComputationReplay
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativePrincipalComputationReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedBinderAlignment
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedBinderAlignment
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionComponentsControls
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionComponentsControls
+import all Init.Prelude
 
 /-!
 # Executing converted function and dependent pair introductions
@@ -11,6 +17,9 @@ every intermediate term. The complete entry point admits the source, computes
 the reduction, and returns a certificate checked at the original result type.
 The second projection's type genuinely depends on the first projection.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -26,8 +35,8 @@ open NativeRelatorConversionChecking.Examples (ground)
 open NativeJudgmentReplay.Controls (context contextCode proofCode)
 open PrincipalComputation
 
-private def zero : Tower.Head := .sort Tower.zero
-private def pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
+def zero : Tower.Head := .sort Tower.zero
+def pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
 
 def oldFunctionType : Tower.Tm 1 := .pi oldType (Presentation.rename wk oldType)
 def newFunctionType : Tower.Tm 1 := .pi newType (Presentation.rename wk newType)

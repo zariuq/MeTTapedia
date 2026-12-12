@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingWireData
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireData
+
+@[expose] public section
 
 set_option autoImplicit false
 

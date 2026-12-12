@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Consciousness.PaidWorkspaceExperiments
-import Mettapedia.OSLF.Framework.PaidInterventionalDescriptions
+module
+
+public import Mettapedia.CognitiveArchitecture.Consciousness.PaidWorkspaceExperiments
+public import Mettapedia.OSLF.Framework.PaidInterventionalDescriptions
 
 /-!
 # Partial workspace descriptions with complete paid evidence
@@ -17,6 +19,9 @@ The nonidentity architectural compression maps actual command and resource
 occurrences. Reindexing changes the question vocabulary only; it does not
 invent source snapshots in the fibre of the noninjective compression.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

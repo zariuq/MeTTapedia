@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
 
 /-!
 # Classification pullbacks and substitution for coherent small families
@@ -9,6 +11,9 @@ whole inverse laws are constructed. Combining this with the complete
 displayed-family decoding theorem classifies actual small displayed
 families over arbitrarily larger parameter presheaves.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

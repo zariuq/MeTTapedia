@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationExact
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationExact
 
 /-! # Reflection of arbitrary physical firings of a checked residual
 
@@ -8,6 +10,9 @@ tree unconstrained. Every firing of the issued clause must then publish the
 source result at that address. The physical read occurrence is a further
 labelled observation supplied by the prepared receipt.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL

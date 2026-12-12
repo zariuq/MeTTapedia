@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
 
 /-!
 # Renaming bound names changes no answer
@@ -20,6 +22,8 @@ code is conjugated (`rProg`).
   run of the renamed program from the renamed query over the renamed spaces, ending with the same bag
   of answers. The converse is the same theorem for the inverse renaming (`rConfig_inv`, `rProg_inv`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

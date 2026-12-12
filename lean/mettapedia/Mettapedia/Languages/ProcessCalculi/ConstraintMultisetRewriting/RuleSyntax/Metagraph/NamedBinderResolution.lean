@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamed
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamed
 
 /-! # The environment of an open shared HOL body
 
 A named body may be shared physically. Its canonical reading at a particular
 occurrence depends precisely on the nearest binder of each *free typed*
 variable of the body, not on all names in the stack or its depth alone. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.OpenTheory.SourceTerm
 set_option autoImplicit false
 
@@ -42,13 +47,13 @@ theorem resolve_exact (s : SourceTerm) (l r : List SourceVar) :
 termination_by sizeOf s
 
 namespace StackControls
-private def ty := Ty.var (Name.global "A")
-private def x : SourceVar := ⟨Name.global "x",ty⟩
-private def y : SourceVar := ⟨Name.global "y",ty⟩
-private def z : SourceVar := ⟨Name.global "z",ty⟩
-private def f : SourceVar := ⟨Name.global "f",ty⟩
-private def variableTerm (v : SourceVar) : SourceTerm := .var v.name v.ty
-private def body := SourceTerm.app (.app (variableTerm f) (variableTerm x)) (variableTerm y)
+def ty := Ty.var (Name.global "A")
+def x : SourceVar := ⟨Name.global "x",ty⟩
+def y : SourceVar := ⟨Name.global "y",ty⟩
+def z : SourceVar := ⟨Name.global "z",ty⟩
+def f : SourceVar := ⟨Name.global "f",ty⟩
+def variableTerm (v : SourceVar) : SourceTerm := .var v.name v.ty
+def body := SourceTerm.app (.app (variableTerm f) (variableTerm x)) (variableTerm y)
 
 /-- Same body, same multiset of stack entries, opposite argument bindings. -/
 theorem permuting_stack_changes_meaning :

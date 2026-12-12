@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
 
 /-! A shared return firing reflects to the independent source machine.
 The source program, environment, returned value and entire continuation are
 preserved. No additional evaluation step is invented by the target receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

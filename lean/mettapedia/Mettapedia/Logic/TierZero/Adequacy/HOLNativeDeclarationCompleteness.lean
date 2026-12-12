@@ -1,8 +1,13 @@
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeMatchTypeCompleteness
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEquality
+module
+
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeMatchTypeCompleteness
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEquality
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationMachine
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationCache
+import all Mathlib.Data.List.Defs
 
 /-! # Completeness of graph-native conservative HOL declarations
 
@@ -17,6 +22,9 @@ Also proves graph-native reachability/parameter checker completeness,
 closed-graph `checkTerms` preservation across every allocation step, and
 inductive preservation of `CoreBuiltins`.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationCompleteness
@@ -28,8 +36,8 @@ open HOLNativeTermGraph HOLNativeSignature HOLNativeInference HOLNativePreservat
 open HOLNativeHosted (licensedSince licensedGraph equalitySchema segment_iff)
 open HOLNativeDeclarations HOLNativeCompleteness
 
-open private termChildIds typeChildIds directTypeRoots resultOpt internTypeVars_length
-  from Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationMachine
+open private internTypeVars_length from Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationMachine
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations (termChildIds typeChildIds directTypeRoots resultOpt)
 open private plainRun_later run_add cold_data row_later
   from Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationCache
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypingInversion
-import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
 
 /-!
 # Authored typing of reflective quote/drop normalization
@@ -8,6 +10,8 @@ The existing validation witness supplies the unique quote and drop rows and
 their exact argument sorts. Normalization uses those rows inside arbitrary
 authored constructor syntax, including binders and generated Cost apparatus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -86,11 +90,11 @@ private theorem normalization_representation
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-      obtain ⟨body, rfl⟩ :=
+      obtain ⟨_, body, rfl⟩ :=
         (matchesParameterRepresentation_abstractionNamed_iff binder name type pattern).mp represented
       trivial
   | multiAbstractionNamed binders name type =>
-      obtain ⟨arity, body, rfl⟩ :=
+      obtain ⟨arity, _, body, rfl⟩ :=
         (matchesParameterRepresentation_multiAbstractionNamed_iff binders name type pattern).mp represented
       trivial
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.StableOccurrenceContraction
+module
+
+public import Mettapedia.GSLT.Dynamics.StableOccurrenceContraction
 
 /-!
 # Stable-identity indexes for ordered occurrence contraction
@@ -16,6 +18,8 @@ reconstructed from an identity-keyed index.  Payload equality is harmless:
 duplicate payloads remain independently addressable when their identities are
 different.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

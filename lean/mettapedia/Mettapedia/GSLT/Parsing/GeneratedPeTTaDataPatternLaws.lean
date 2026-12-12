@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPattern
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPattern
 
 /-!
 # Exact checking of emitted structural data patterns
@@ -8,6 +10,8 @@ leaf spellings. Successful checking establishes the whole canonical emitted
 pattern, rather than matching names or a digest. These are syntax and evidence
 laws; execution correspondence is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCore
+module
+
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCore
 
 /-!
 # P vs NP crux: support-level AB-fiber separation consequences
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCor
 This module upgrades raw AB-fiber separation into positive-mass disagreement and
 agreement-mass obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Core

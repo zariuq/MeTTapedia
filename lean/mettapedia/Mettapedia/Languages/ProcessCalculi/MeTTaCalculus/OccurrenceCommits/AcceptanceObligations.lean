@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Basis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Basis
 
 /-!
 # Acceptance obligations as theorems: the parallelism ladder and Alice and Bob
@@ -42,6 +44,9 @@ and reply on their own reply channel, all in one commit (`Controls`):
   anyone who holds the channel name (`claimed_sender_is_content`); authentication needs a seal
   or a key, not a name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

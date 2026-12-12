@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadCanon
-import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedComm
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingWellSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadCanon
+public import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedComm
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingWellSubstitution
 
 /-!
 # A located communication, read back as a step
@@ -21,6 +23,9 @@ opened one, as for every located reaction (`path_step_of`).
 - M. Merro and F. Zappa Nardelli, *Behavioral Theory for Mobile Ambients*, Journal of the ACM 52(6), 961–1023, 2005.
 - L. G. Meredith and M. Radestock, *A Reflective Higher-Order Calculus*, ENTCS 141(5), 49–67, 2005.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -218,7 +223,7 @@ theorem comm_local {bound : List TypeExpr} {count : Nat} {components : List Patt
     rw [readPlaced_succ, List.map_map]
   set received := decodeAt (f + 1) (liftBVars 0 1 comm.place) comm.body with receivedIs
   have inputRead : (padA ∘ readS) comm.input =
-      .apply (ambientInput (LocComm.inputLabel comm.capability)) [.lambda none (padA received)] := by
+      .apply (ambientInput (LocComm.inputLabel comm.capability)) [.lambda comm.binder (padA received)] := by
     simp only [Function.comp, readSIs, LocComm.input]
     rw [readComponent_input inputListed]; simp [padA, padAList, padApply]; rfl
   have outputRead : (padA ∘ readS) comm.output =
@@ -233,8 +238,8 @@ theorem comm_local {bound : List TypeExpr} {count : Nat} {components : List Patt
   have channel : (ambientInput (LocComm.inputLabel comm.capability),
       ambientOutput (LocComm.outputLabel comm.capability)) ∈ channels := by
     cases comm.capability <;> simp [ambientInput, ambientOutput, LocComm.inputLabel, LocComm.outputLabel, channels]
-  have step := AmbCommRawStep.comm (tail := none) channel i hiItems j hjItems none (padA received) comm.message
-    (by rw [List.getElem_map, inputAt, inputRead])
+  have step := AmbCommRawStep.comm (tail := none) channel i hiItems j hjItems comm.binder (padA received)
+    comm.message (by rw [List.getElem_map, inputAt, inputRead])
     ((List.getElem_of_eq erasedMap hjItems).trans (by rw [List.getElem_map, outputAt, outputRead]))
   rw [erasedMap, List.eraseIdx_map] at step
   rw [sourceIs]
@@ -404,10 +409,11 @@ private theorem locComm_parts_facts {isLoc : Pattern → Prop} {place : Pattern}
       isMessage comm.message = true ∧
       (∀ name ∈ Decoding.messageVariables comm.message, ¬ insideLoc isLoc count components name) ∧
       (TypeExpr.base (LocComm.sort comm.capability) = nameType → isVariable comm.message = true) := by
-  obtain ⟨-, body', same, bodyTyped⟩ := LocComm.input_inv (typed _ inputIn)
-  simp only [Pattern.lambda.injEq, true_and] at same; subst same
+  obtain ⟨-, _, body', same, bodyTyped⟩ := LocComm.input_inv (typed _ inputIn)
+  have bodyIs := (Pattern.lambda.inj same).2
+  subst body'
   have messageTyped := (LocComm.output_inv (typed _ outputIn)).2
-  have bodyWell := well.bodies _ inputIn (LocComm.inputLabel comm.capability) comm.place none comm.body rfl
+  have bodyWell := well.bodies _ inputIn (LocComm.inputLabel comm.capability) comm.place comm.binder comm.body rfl
     (LocComm.inputLabel_mem comm.capability)
   obtain ⟨isMsg, messageApart⟩ := well.messages _ outputIn comm.message (by
     simp only [messageOf, LocComm.output]; rw [ite_eq_left (LocComm.outputLabel_mem comm.capability)])
@@ -840,7 +846,7 @@ theorem pruneTop_step_comm (pattern : Pattern) : ∀ {bound : List TypeExpr} {ta
       rw [isObject_restriction] at object
       obtain ⟨inner', innerStep', innerEqv⟩ := recurse innerStep bodyTyped object
       rw [pruneTop, ite_eq_left used]
-      exact ⟨_, .res none innerStep', restrict_fill (language := ambientCoreCalc) (block := ambientBlock) innerEqv⟩
+      exact ⟨_, .res binder innerStep', restrict_fill (language := ambientCoreCalc) (block := ambientBlock) innerEqv⟩
   | case2 binder body unused recurse =>
       intro _ _ step typed object
       obtain ⟨inner, rfl, innerStep⟩ := AmbCommRawStep.res_inv step
@@ -852,7 +858,7 @@ theorem pruneTop_step_comm (pattern : Pattern) : ∀ {bound : List TypeExpr} {ta
         unused ((mentions_iff _ 0).mpr (AmbCommRawStep.freeIn_source innerStep' f))
       obtain ⟨prunedTyped, prunedObject, -⟩ := pruneTop_facts body bodyTyped object
       obtain ⟨inner'Typed, -⟩ := commStep_typed innerStep' prunedTyped prunedObject
-      obtain ⟨-, dropped⟩ := garbage_dropped inner'Typed innerUnused
+      obtain ⟨-, dropped⟩ := garbage_dropped (binder := none) inner'Typed innerUnused
       exact ⟨_, AmbCommRawStep.rename_step innerStep' (dropIndex 0),
         .trans _ _ _ (.symm _ _ dropped) (restrict_fill (language := ambientCoreCalc) (block := ambientBlock) innerEqv)⟩
   | case3 other notRestriction =>

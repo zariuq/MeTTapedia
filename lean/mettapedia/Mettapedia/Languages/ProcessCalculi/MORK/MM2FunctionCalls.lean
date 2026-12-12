@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2Expressiveness
-import Mettapedia.OSLF.MeTTaIL.Match
+module
 
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2Expressiveness
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2Expressiveness
+public import Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Match
 /-!
 # Function calls through sinks and factors
 
@@ -42,6 +45,9 @@ Results:
   `pure`.  Their syntactic conditions do not prevent forged reports; a context without the
   watcher exposes the window forger.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

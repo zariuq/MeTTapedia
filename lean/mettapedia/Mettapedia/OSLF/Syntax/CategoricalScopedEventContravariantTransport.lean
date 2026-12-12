@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalScopedEventBaseChange
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalScopedEventBaseChange
 
 /-!
 # Canonical transport of scoped events along contravariant binder maps
@@ -8,6 +10,8 @@ event-valued functions. When a map from the new binder object back to the old
 one is supplied, precomposition does determine such a map. It combines with
 the event and endpoint maps to transport the actual pullback witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

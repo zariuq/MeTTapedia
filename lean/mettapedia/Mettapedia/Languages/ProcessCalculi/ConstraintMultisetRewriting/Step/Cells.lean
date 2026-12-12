@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
 
 /-!
 # Cells: jointly admitted rounds, with faces given by residuals
@@ -20,6 +22,8 @@ round of `n` firings admitted jointly, and its faces are residuals.
   isomorphism of their square, is its residual after them in the other order. These are the face
   identities of the precubical set of cells.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

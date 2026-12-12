@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.InternalPredicateQuantifier
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
-import Mathlib.CategoryTheory.Limits.Types.Equalizers
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifier
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mathlib.CategoryTheory.Limits.Types.Equalizers
 
 /-!
 # Complete finite-diagram quantifier controls
@@ -10,6 +12,8 @@ varying external parameter. Its actual three local diagrams yield the
 all-context adjunction. Projection onto only the first Boolean coordinate
 preserves the generic unit but violates the complete counit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

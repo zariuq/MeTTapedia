@@ -1,0 +1,13 @@
+(signature rem2 (-> N N) (fun (n : Nat) => n % 2))
+(compute mod0 (rem2 z) z)
+(compute mod1 (rem2 (s z)) (s z))
+(compute mod2 (rem2 (s (s ?n))) (rem2 ?n))
+(signature quotient (-> (-> N N Prop) Type) (@Quot Nat))
+(signature representative (forall ((r (-> N N Prop))) (-> N (quotient r))) (@Quot.mk Nat))
+(signature lift (forall ((r (-> N N Prop)) (f (-> N N))) (-> (forall ((a N) (b N)) (-> (r a b) (Eq N (f a) (f b)))) (quotient r) N)) (fun r f h => @Quot.lift Nat r Nat f h))
+(signature sound (forall ((r (-> N N Prop)) (a N) (b N)) (-> (r a b) (Eq (quotient r) (representative r a) (representative r b)))) (fun r a b h => @Quot.sound Nat r a b h))
+(signature qind (forall ((r (-> N N Prop)) (P (-> (quotient r) Prop))) (-> (forall ((n N)) (P (representative r n))) (forall ((v (quotient r))) (P v)))) (fun r P h q => @Quot.ind Nat r P h q))
+(compute lift-mk (lift ?r ?f ?h (representative ?r ?n)) (?f ?n))
+(signature lt (-> N N Prop) LT.lt)
+; A representative suffices by quotient induction. The bound is the library remainder theorem.
+(signature bound (forall ((n N)) (lt (rem2 n) (s (s z)))) (fun (n : Nat) => Nat.mod_lt n (by decide : 0 < 2)))

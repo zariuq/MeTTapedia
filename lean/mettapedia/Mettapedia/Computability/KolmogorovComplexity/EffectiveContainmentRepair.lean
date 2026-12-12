@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.ContainmentRepair
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalChainRule
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ContainmentRepair
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalChainRule
 
 /-!
 # Effective realization of repaired algorithmic containment
@@ -18,6 +20,8 @@ The resulting corollaries retain only the semantic hypotheses of the repaired
 containment statement.  In particular, no unrestricted universal-machine
 assumption is introduced.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

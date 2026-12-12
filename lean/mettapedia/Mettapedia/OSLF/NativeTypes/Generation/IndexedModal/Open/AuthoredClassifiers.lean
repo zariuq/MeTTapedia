@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Realization
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Pipeline
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Realization
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Pipeline
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
 
 /-!
 # Generated classifier meanings from the actual authored binding operations
@@ -11,6 +13,9 @@ constructor telescope. Its original operation supplies the structural
 classifier algebra. All open native judgments are then interpreted by the
 existing dependent evaluator and its independently earned soundness theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.ListAccess
-import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.ListAccess
+public import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
 
 /-!
 # Substitution-list lookup in the retained MM0 source
@@ -8,6 +10,9 @@ This executes the pinned lookup and lookup-zero equations, with the existing
 scalar contracts for their zero test and predecessor. The induction is over
 the supplied list, not a list of proof-certificate nodes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,7 @@ open Effects (State boolean)
 open Store (natural)
 open ListAccess (linkedValue optionValue)
 
-private def environment (values : List Atom) (index : Nat) : Subst :=
+def environment (values : List Atom) (index : Nat) : Subst :=
   [("i", natural index), ("valueInput", linkedValue values)]
 
 private def zeroEnvironment (condition : Bool) (head : Atom) (tail : List Atom) (index : Nat) : Subst :=

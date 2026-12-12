@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.CommonCore
-import Mettapedia.SetTheory.CarveOuts.Sites.GSets
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCore
+public import Mettapedia.SetTheory.CarveOuts.Sites.GSets
 
 /-!
 # Ordinary model semantics for retained common-core deductions
@@ -13,6 +15,8 @@ ledger remains the ledger of the original proof.
 This logical soundness result needs neither classical logic nor a set axiom.
 The concrete set models and their additional host dependencies are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

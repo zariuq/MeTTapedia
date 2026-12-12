@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinements
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualHeyting
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinements
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualHeyting
 
 /-!
 # Retained refinement values of the generated contextual model
@@ -9,6 +11,8 @@ the complete supplied term class at a chosen annotation. A guard is the
 generated predicate pulled along the actual contextual section. Introduction,
 forgetting and their beta and eta equations preserve that supplied class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

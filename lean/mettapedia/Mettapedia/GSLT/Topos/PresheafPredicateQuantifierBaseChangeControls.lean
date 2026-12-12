@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Quantifier substitution with lifting and future arguments
@@ -9,6 +11,8 @@ that omits matching pairs fails the universal comparison. A growing presheaf
 has no present arguments but acquires an argument after a genuine restriction;
 its universal predicate therefore differs from a test of present inhabitants.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

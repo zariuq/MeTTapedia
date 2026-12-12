@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
-import Mathlib.MeasureTheory.Measure.AbsolutelyContinuous
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
+public import Mathlib.MeasureTheory.Measure.AbsolutelyContinuous
 
 /-!
 # On-Policy Bayes Mixture Measure on Trajectories
@@ -10,6 +12,8 @@ trajectory measures `μ^π` and the corresponding Bayes mixture `ξ^π`.
 This module defines `ξ^π` as a (sub-)probability measure on `Trajectory` and records the basic
 absolute-continuity fact `μ^π ≪ ξ^π` whenever the prior assigns positive weight to `μ`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.MixtureMeasure
 

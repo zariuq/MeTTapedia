@@ -1,9 +1,13 @@
-import Mettapedia.Languages.CHR.MachineJudge
+module
+
+public import Mettapedia.Languages.CHR.MachineJudge
 
 /-! An exhausted search licenses `Step.skip`. If the machine's search for a
 rule occurrence ends with nothing fired, then every operational selection
 with the active constraint at that head is already fired from, or fails its
 guards, over any store that permutes the machine store's contents. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

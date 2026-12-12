@@ -1,8 +1,10 @@
-import Mettapedia.Languages.GF.OSLFBridge
-import Mettapedia.Languages.GF.WorldModelVisibleBridge
-import Mettapedia.Languages.GF.SemanticKernelConfluence
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.QuantifiedFormula2
+module
+
+public import Mettapedia.Languages.GF.OSLFBridge
+public import Mettapedia.Languages.GF.WorldModelVisibleBridge
+public import Mettapedia.Languages.GF.SemanticKernelConfluence
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.QuantifiedFormula2
 
 /-!
 # OSLF ◇ Composes with Quantifier Scope Ordering
@@ -20,6 +22,9 @@ quantifier scope ordering via monotonicity of the Galois connection.
 If predicate φ ⊆ ψ pointwise (scope ordering), then ◇φ ⊆ ◇ψ (modal preserves ordering).
 
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.OSLFScopeComposition
 

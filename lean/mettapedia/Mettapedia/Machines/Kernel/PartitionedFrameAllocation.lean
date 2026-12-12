@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Partitioned frame identities
@@ -7,6 +9,8 @@ Each BOOT range owns one fixed interval of frame indexes.  Independent ranges
 therefore retain the same physical identities when their allocation order is
 exchanged.  The runtime additionally checks bounded local indexes and vacancy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

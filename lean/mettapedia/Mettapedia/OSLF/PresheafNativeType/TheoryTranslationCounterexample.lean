@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Topos.PredicateFibration
-import Mathlib.CategoryTheory.Limits.Preorder
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import Mathlib.CategoryTheory.Whiskering
-import Mathlib.Order.BooleanAlgebra.Defs
+module
+
+public import Mettapedia.GSLT.Topos.PredicateFibration
+public import Mathlib.CategoryTheory.Limits.Preorder
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.Order.BooleanAlgebra.Defs
 
 /-!
 # Presheaf theory restriction need not preserve implication
@@ -21,6 +23,8 @@ The implication below is the existing frame implication on actual subfunctors;
 neither the presheaf action nor its truth values are replaced by lattice data.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.PresheafNativeType.TheoryTranslationCounterexample
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits
@@ -28,7 +32,7 @@ open _root_.CategoryTheory.MonoidalCategory Opposite
 
 noncomputable section
 
-private abbrev heytingCartesian (C : Type) [HeytingAlgebra C] :
+abbrev heytingCartesian (C : Type) [HeytingAlgebra C] :
     CartesianMonoidalCategory C :=
   CartesianMonoidalCategory.ofChosenFiniteProducts
     { cone := asEmptyCone (⊤ : C), isLimit := isTerminalTop }
@@ -36,11 +40,11 @@ private abbrev heytingCartesian (C : Type) [HeytingAlgebra C] :
       { cone := BinaryFan.mk (P := X ⊓ Y) (homOfLE inf_le_left) (homOfLE inf_le_right)
         isLimit := Preorder.isLimitBinaryFan X Y })
 
-private def implicationFunctor (C : Type) [HeytingAlgebra C] (A : C) : C ⥤ C where
+def implicationFunctor (C : Type) [HeytingAlgebra C] (A : C) : C ⥤ C where
   obj B := A ⇨ B
   map f := homOfLE (himp_le_himp_left f.le)
 
-private abbrev heytingClosed (C : Type) [HeytingAlgebra C] :
+abbrev heytingClosed (C : Type) [HeytingAlgebra C] :
     @MonoidalClosed C _ (heytingCartesian C).toMonoidalCategory := by
   letI : CartesianMonoidalCategory C := heytingCartesian C
   exact { closed := fun A =>

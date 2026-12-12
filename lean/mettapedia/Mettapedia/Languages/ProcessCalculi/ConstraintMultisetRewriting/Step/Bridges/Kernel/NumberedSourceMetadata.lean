@@ -1,4 +1,7 @@
-import Mettapedia.Languages.HOLLight.ExportCodec
+module
+
+public import Mettapedia.Languages.HOLLight.ExportCodec
+import Std.Data.TreeMap.Lemmas
 
 /-!
 # Source-conclusion metadata and actual proof-cache addresses
@@ -8,6 +11,8 @@ ID's actual registered cache entry. It is independent of registered history:
 a valid derivation graph alone does not justify an arbitrary metadata table.
 The update lemmas concern the existing graph/address/source-table functions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

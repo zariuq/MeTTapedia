@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyEnclosure
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyEnclosure
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Controls for contextual receipt representations and their material limit
@@ -11,6 +13,9 @@ future products retain arguments unavailable at the current stage.
 Distinct receipt cardinalities can nevertheless have matching material
 roots: receipt representation is not extensional element encoding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

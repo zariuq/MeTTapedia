@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ImpredicativeConnectives
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
+module
+
+public import Mettapedia.Logic.HOL.ImpredicativeConnectives
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
 
 /-!
 # Total HOL term representation through derived logical connectives
@@ -15,6 +17,9 @@ This module establishes term representation. The companion
 the same expansion. Neither construction turns a declared source axiom into
 a theorem of the dependent core.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

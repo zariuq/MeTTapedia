@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.FiniteEnsemble
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteEnsemble
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Unit-mass pooling of model probabilities
@@ -9,6 +11,8 @@ The strength of a nonempty sum is exactly the arithmetic mean of the component
 probabilities. These pairs represent model votes; their total is not a count
 of independent observations or a statistical effective sample size.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

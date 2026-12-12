@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunSpecialization
 
 /-!
 # Constructed source-history model on native state and event carriers
@@ -8,6 +10,9 @@ list operator is interpreted by the actual mixed definition history, and its
 equivalence with finite event words is earned from received source theorems.
 No native event, firing or preparation fibre is required to be inhabited.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

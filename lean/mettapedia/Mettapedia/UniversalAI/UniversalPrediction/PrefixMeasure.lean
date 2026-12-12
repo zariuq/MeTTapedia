@@ -1,7 +1,9 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.List.OfFn
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mettapedia.UniversalAI.UniversalPrediction
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mettapedia.UniversalAI.UniversalPrediction
 
 /-!
 # Prefix Measures on Binary Strings (Hutter Chapter 3)
@@ -22,6 +24,8 @@ This file packages that interface as `PrefixMeasure` and provides:
 This is a convenient formal “bridge” for Chapter 3: we can reason about prediction using
 finite prefixes without committing to a full measure-theoretic development on `𝔹^ℕ`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Erlang.Syntax
+module
+
+public import Mettapedia.Languages.Erlang.Syntax
 
 /-! Postorder assembly of the independent Erlang arena. This allocates code
 references; it is neither a source reader nor an evaluator. Syntax/binding
 frontends can share this allocation interface. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

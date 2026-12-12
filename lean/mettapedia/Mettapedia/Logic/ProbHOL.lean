@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Probabilistic
-import Mettapedia.Logic.HOL.LogicalInduction
+module
+
+public import Mettapedia.Logic.HOL.Probabilistic
+public import Mettapedia.Logic.HOL.LogicalInduction
 
 /-!
 # ProbHOL

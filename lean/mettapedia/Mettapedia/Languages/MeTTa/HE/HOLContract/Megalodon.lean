@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
-import Mettapedia.Languages.Megalodon.FiniteApplicative
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
+public import Mettapedia.Languages.Megalodon.FiniteApplicative
 
 /-!
 # The flat HE contract in Megalodon's Mathdata type checker
@@ -14,6 +16,9 @@ The theorem covers `FirstOrderType` in full. That relation explicitly excludes
 HE's gradual wildcard, metatype and subtype rules. Their query semantics,
 runtime declaration admission and implementation refinement remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,18 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.MmLean4ReadmeCompositional
 
@@ -12,30 +22,30 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
-private def verifier_N := regN "verifier"
+def verifier_N := regN "verifier"
 private def checker_N := regN "checker"
-private def specification_N := regN "specification"
-private def proof_N := regN "proof"
+def specification_N := regN "specification"
+def proof_N := regN "proof"
 private def equivalence_N := regN "equivalence"
-private def toolchain_N := regN "toolchain"
-private def status_N := regN "status"
+def toolchain_N := regN "toolchain"
+def status_N := regN "status"
 private def theorem_N := regN "theorem"
-private def contract_N := regN "contract"
-private def diagnostic_N := regN "diagnostic"
-private def boundary_N := regN "boundary"
+def contract_N := regN "contract"
+def diagnostic_N := regN "diagnostic"
+def boundary_N := regN "boundary"
 private def review_N := regN "review"
-private def checklist_N := regN "checklist"
-private def layout_N := regN "layout"
-private def build_N := regN "build"
-private def executable_N := regN "executable"
-private def claim_N := regN "claim"
-private def correctness_N := regN "correctness"
-private def discharge_N := regN "discharge"
-private def reproduction_N := regN "reproduction"
+def checklist_N := regN "checklist"
+def layout_N := regN "layout"
+def build_N := regN "build"
+def executable_N := regN "executable"
+def claim_N := regN "claim"
+def correctness_N := regN "correctness"
+def discharge_N := regN "discharge"
+def reproduction_N := regN "reproduction"
 
 inductive MmClaim where
   | formalizesMetamathVerifierInLean4
@@ -315,45 +325,45 @@ inductive MmHeading where
   | executables
   deriving Repr, DecidableEq, BEq
 
-private def headingNP (cn : EnglishCN) : String :=
+protected def headingNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassNP cn).s (.NCase .Nom)
 
-private def headingPlNP (cn : EnglishCN) : String :=
+protected def headingPlNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassPluralNP cn).s (.NCase .Nom)
 
 def renderMmHeading : MmHeading → String
   | .title =>
-      headingNP (linAdjCN (linPositA (regA "mm-lean4"))
+      MmLean4ReadmeCompositional.headingNP (linAdjCN (linPositA (regA "mm-lean4"))
         (linAdjCN (linPositA (regA "Metamath")) (linUseN verifier_N)))
   | .layout =>
-      headingNP (linUseN layout_N)
+      MmLean4ReadmeCompositional.headingNP (linUseN layout_N)
   | .core =>
-      headingNP (linAdjCN (linPositA (regA "core")) (linUseN layout_N))
+      MmLean4ReadmeCompositional.headingNP (linAdjCN (linPositA (regA "core")) (linUseN layout_N))
   | .nonCore =>
-      headingNP (linAdjCN (linPositA (compoundA "non-core")) (linUseN layout_N))
+      MmLean4ReadmeCompositional.headingNP (linAdjCN (linPositA (compoundA "non-core")) (linUseN layout_N))
   | .toolchain =>
-      headingNP (linUseN toolchain_N)
+      MmLean4ReadmeCompositional.headingNP (linUseN toolchain_N)
   | .status =>
-      headingNP (linUseN status_N)
+      MmLean4ReadmeCompositional.headingNP (linUseN status_N)
   | .correctness =>
-      headingNP (linUseN correctness_N)
+      MmLean4ReadmeCompositional.headingNP (linUseN correctness_N)
   | .mainClaims =>
-      headingPlNP (linAdjCN (linPositA (regA "main")) (linUseN claim_N))
+      MmLean4ReadmeCompositional.headingPlNP (linAdjCN (linPositA (regA "main")) (linUseN claim_N))
   | .parserSuccessDischarge =>
-      headingNP (linAdjCN (linPositA (regA "parser")) (linUseN discharge_N))
+      MmLean4ReadmeCompositional.headingNP (linAdjCN (linPositA (regA "parser")) (linUseN discharge_N))
   | .diagnostics =>
-      headingPlNP (linUseN diagnostic_N)
+      MmLean4ReadmeCompositional.headingPlNP (linUseN diagnostic_N)
   | .trustBoundary =>
-      headingNP (linUseN boundary_N)
+      MmLean4ReadmeCompositional.headingNP (linUseN boundary_N)
   | .reproduction =>
-      headingNP (linUseN reproduction_N)
+      MmLean4ReadmeCompositional.headingNP (linUseN reproduction_N)
   | .quickReviewChecklist =>
-      headingNP (linAdjCN (linPositA (regA "quick"))
+      MmLean4ReadmeCompositional.headingNP (linAdjCN (linPositA (regA "quick"))
         (linAdjCN (linPositA (regA "expert")) (linUseN checklist_N)))
   | .build =>
-      headingNP (linUseN build_N)
+      MmLean4ReadmeCompositional.headingNP (linUseN build_N)
   | .executables =>
-      headingPlNP (linUseN executable_N)
+      MmLean4ReadmeCompositional.headingPlNP (linUseN executable_N)
 
 def allMmHeadings : List MmHeading :=
   [ .title
@@ -376,7 +386,7 @@ def allMmHeadings : List MmHeading :=
 def parseMmHeadingLine? (line : String) : Option MmHeading :=
   allMmHeadings.find? (fun h => renderMmHeading h = line)
 
-private def claimBullet (c : MmClaim) : ClaimBullet :=
+def claimBullet (c : MmClaim) : ClaimBullet :=
   { text := renderMmClaim c }
 
 def mmLean4ReadmeBlocks : List ReadmeBlock :=
@@ -525,7 +535,7 @@ theorem mmLean4_heading_image_witness
     parseMmHeadingLine? renderMmHeading mmLean4ReadmeBlocks
     mmLean4_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List MmClaim)) (rendered : String) (c : MmClaim) :
+def insertRenderedBucket (acc : List (String × List MmClaim)) (rendered : String) (c : MmClaim) :
     List (String × List MmClaim) :=
   match acc with
   | [] => [(rendered, [c])]

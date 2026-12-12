@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotRows
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotRows
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
 
 /-! Readiness for the shared class-search operations follows from the actual
 compiled admission result. A replacement snapshot earns its own readiness
 through checked rows; the original compiled code and free types stay fixed. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

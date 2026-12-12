@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeTypedRefinement
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeTypedRefinement
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+
+@[expose] public section
 
 /-!
 # Generated wire for MM2 typed native refinement
@@ -95,7 +99,7 @@ theorem wire_contains_exact_quoted_worker_shape :
       Cursor.source.quotedTagArity = 2 := by
   decide +kernel
 
-private def changedExecution : Execution.Presentation := {
+def changedExecution : Execution.Presentation := {
   Execution.source with
     workShell := { Execution.source.workShell with head := "changed-exec" } }
 
@@ -116,3 +120,5 @@ def writeWire (path : System.FilePath) : IO Unit :=
 #print axioms changed_execution_source_changes_schema_wire
 
 end Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2TypedNativeWire
+
+end

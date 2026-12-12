@@ -1,8 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedProjectionVisit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionProbeTradeoff
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedCopyTariff
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedProjectionVisit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionProbeTradeoff
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedCopyTariff
 
 /-! # Controls for write optimality, refusal and copy/index work -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionCostControls
 open ProjectionMoveCost (Op run)
 open ProjectionMerge (align)
@@ -41,10 +46,10 @@ theorem huge_unchanged_population_is_not_a_write :
     let rs := align [(0,10^12),(2,3)] [(0,10^12),(2,1)]
     rs.length = 2 ∧ ProjectionVisitCost.price (fun _ => 1) (fun _ => 1) rs = 2 := by decide_cbv
 
-private def key (x : Nat) : Option (Fin 2) := some ⟨x%2,Nat.mod_lt _ (by decide)⟩
-private def demand (k : Fin 2) (overhead : Nat) : Probe Nat Nat 2 :=
+def key (x : Nat) : Option (Fin 2) := some ⟨x%2,Nat.mod_lt _ (by decide)⟩
+def demand (k : Fin 2) (overhead : Nat) : Probe Nat Nat 2 :=
   ⟨empty,some k,fun _ => 5,fun _ => 1,0,overhead⟩
-private def visit (ps : List (Probe Nat Nat 2)) : Batch Nat Nat 2 :=
+def visit (ps : List (Probe Nat Nat 2)) : Batch Nat Nat 2 :=
   ⟨[(10,0),(11,1),(12,3)],[(0,1),(1,1),(3,1)],by decide_cbv,ps,1,1⟩
 
 theorem scan_and_index_both_earn_a_place :
@@ -54,7 +59,7 @@ theorem scan_and_index_both_earn_a_place :
     ProjectionProbeTradeoff.projectionCost key w w [] [cheap] = 13 ∧ ProjectionProbeTradeoff.direct [cheap] = 15 ∧
     ProjectionProbeTradeoff.projectionCost key w w [] [costly] = 22 ∧ ProjectionProbeTradeoff.direct [costly] = 15 := by decide_cbv
 
-private def graph : Heap :=
+def graph : Heap :=
   [.leaf [],.leaf [true],.node [] [0,0,1],.node [] [2,0]]
 theorem path_depth_does_not_price_index_upkeep :
     AddressedCopyTariff.ancestors graph 3 [0,1] = some [2,3] ∧

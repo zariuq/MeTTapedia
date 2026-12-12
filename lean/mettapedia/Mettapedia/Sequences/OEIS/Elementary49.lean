@@ -1,5 +1,9 @@
-import Mathlib.Data.Nat.Factorial.Basic
-import Mettapedia.Sequences.OEIS.Basic
+module
+
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mettapedia.Sequences.OEIS.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.Elementary49
 

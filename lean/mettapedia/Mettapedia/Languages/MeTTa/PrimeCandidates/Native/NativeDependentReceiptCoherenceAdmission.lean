@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptCoherenceObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptCoherenceObservation
 
 /-!
 # Operational admission at the dependent-receipt coherence boundary
@@ -20,6 +22,9 @@ activation while the complete prepared cell remains available for fallback.
 
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeDependentReceiptCoherenceNIKAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

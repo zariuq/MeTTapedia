@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditSelections
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditSelections
 
 /-! # Replacing seeds and rule weights at a finite derivation depth
 
@@ -6,6 +8,9 @@ Use the existing positive, read-only fact-store stages. A rule absent on
 one side has zero coefficient there. This comparison starts each version
 from its own base, not from yesterday's derived atoms. It is not a
 termination theorem or an implementation of weighted stable-model search. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEdits
 open Mettapedia.GSLT.Causality.ResourceInteraction
 open Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra (Presence)

@@ -1,7 +1,9 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
 
 /-!
 # Higher-Order Finite Markov Parameters via Context Reduction
@@ -18,6 +20,8 @@ The key design choice is to keep the higher-order interface literal:
 We keep the theorem family honest by reusing the existing first-order sequence
 kernel, rather than re-proving trajectory measure facts from scratch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

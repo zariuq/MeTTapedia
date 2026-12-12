@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ReadExpressionStep
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.C11.ReadExpressionStep
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Retained execution of contextual integer expressions
@@ -18,6 +20,8 @@ they are not silently converted into source undefined behavior. Events record
 semantic operations without host publication authority. Effects, ownership
 transfer, calls, loops and full C source elaboration remain separate work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
-import Mettapedia.Machines.ScopedCommitCursor
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+public import Mettapedia.Machines.ScopedCommitCursor
 
 /-!
 # The authored transform trace under bounded cursor demand
@@ -19,6 +21,9 @@ one source store and its defined routes. Named spaces, evaluated let conjuncts,
 arbitrary PeTTa unification, errors and native execution require their own
 source interpretations; this adapter does not supply them implicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

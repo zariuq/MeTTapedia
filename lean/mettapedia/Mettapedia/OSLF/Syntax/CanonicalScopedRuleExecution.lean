@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedPremiseElaborationExecution
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedPremiseElaborationExecution
 
 /-!
 # Executing checked canonical scoped premises
@@ -10,6 +12,9 @@ list of the existing executor, including assignments and selected evidence.
 Compilation failure is retained as `none`, rather than treated as an empty
 set of firings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

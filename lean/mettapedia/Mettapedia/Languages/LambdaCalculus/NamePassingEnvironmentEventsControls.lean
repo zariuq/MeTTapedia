@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEvents
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEvents
 
 /-!
 # Equal-endpoint environment occurrences retain their owners
@@ -8,6 +10,8 @@ outer one or the inner one leaves the same expression, but their retained
 constructor derivations point to different declaration owners. This is real
 source multiplicity rather than two labels assigned to one erased derivation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

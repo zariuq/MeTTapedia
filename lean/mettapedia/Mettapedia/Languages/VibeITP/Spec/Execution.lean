@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Spec.Derivation
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Derivation
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 The pinned kernel's guarded execution rule. An observation records the output
@@ -9,6 +11,8 @@ not an axiom admitting arbitrary `executedTo` statements. The protocol must
 produce its observations through its execution capability; physical execution
 is represented by `ExecutionContract` and remains an external boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

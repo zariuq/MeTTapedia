@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TypedOccurrenceCoverage
-import Mettapedia.GSLT.LanguageDef.TypedSideOccurrenceAdmission
-import Mettapedia.GSLT.LanguageDef.TypedRowArgumentAdmission
-import Mettapedia.GSLT.Examples.TypedRestOccurrenceAddress
-import Mettapedia.GSLT.Examples.TypedOccurrenceAddress
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedOccurrenceCoverage
+public import Mettapedia.GSLT.LanguageDef.TypedSideOccurrenceAdmission
+public import Mettapedia.GSLT.LanguageDef.TypedRowArgumentAdmission
+public import Mettapedia.GSLT.Examples.TypedRestOccurrenceAddress
+public import Mettapedia.GSLT.Examples.TypedOccurrenceAddress
 
 /-!
 # Executable occurrence coverage for authored rules
@@ -11,6 +13,8 @@ The generic classifier is applied to both address forms in the authored rho
 communication rule and to a collection rest under a binder. In particular,
 the executable rest slot cannot be mistaken for an ordinary term hole.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Examples.TypedOccurrenceCoverage
 
@@ -43,9 +47,10 @@ theorem rhoLeftTermClassified :
     leftTyped.occurrenceAt_typed observed
   exact ⟨rootType, binderPrefix, classified⟩
 
-private def rhoLeftStoredRow : MetavariableOccurrence :=
+protected def rhoLeftStoredRow : MetavariableOccurrence :=
   { «name» := "p", site := .left, path := [0, 1, 0],
     arguments := [.bvar 0] }
+open Mettapedia.GSLT.Examples.TypedOccurrenceCoverage (rhoLeftStoredRow)
 
 /-- A stored row in the canonical rho binding declaration inherits the
 typed address from structural admission and rewrite-side typing. -/
@@ -126,39 +131,40 @@ theorem rhoRestCannotBeTermHole :
     termZipperAt? scopedCommRewrite.left [2] = none := by
   decide +kernel
 
-private abbrev atom : TypeExpr := .base "Atom"
-private abbrev proc : TypeExpr := .base "Proc"
+protected abbrev atom : TypeExpr := .base "Atom"
+protected abbrev proc : TypeExpr := .base "Proc"
 
-private def restFree : WellSorted.FreeTypeContext :=
+protected def restFree : WellSorted.FreeTypeContext :=
   WellSorted.FreeTypeContext.ofList
-    [("rest", .collection .hashBag proc)]
+    [("rest", .collection .hashBag Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc)]
 
-private def nestedSite : RestSite :=
+protected def nestedSite : RestSite :=
   ⟨"rest", .hashBag, [.apply "Embed" [.bvar 1]],
     .lambda none .hole⟩
+open Mettapedia.GSLT.Examples.TypedOccurrenceCoverage (nestedSite)
 
 theorem nestedRestPreciselyClassified :
-    TypedOccurrenceAt collectionLanguage restFree [atom]
-      nestedRestSchema (.arrow proc (.collection .hashBag proc))
-      [proc] [0, 1] "rest" := by
-  have localTyped : HasType collectionLanguage restFree [proc, atom]
-      nestedSite.focus (.collection .hashBag proc) :=
+    TypedOccurrenceAt collectionLanguage Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.restFree [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom]
+      nestedRestSchema (.arrow Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc (.collection .hashBag Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc))
+      [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc] [0, 1] "rest" := by
+  have localTyped : HasType collectionLanguage Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.restFree [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc, Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom]
+      nestedSite.focus (.collection .hashBag Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc) :=
     checkSchemaHasType_sound (by decide +kernel)
-  exact .rest nestedSite [proc, atom] (.collection .hashBag proc) proc
+  exact .rest nestedSite [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc, Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom] (.collection .hashBag Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc) Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc
     (by decide +kernel) rfl localTyped (.lambda (.here localTyped.forget))
     (by decide +kernel) rfl rfl (by decide +kernel)
 
 /-- Local rest typing does not identify the unused binder's sort. The
 classifier also checks the actual descent through the complete schema. -/
 theorem nestedRestWrongPrefixLocallyTyped :
-    HasType collectionLanguage restFree [.arrow proc proc, atom]
-      nestedSite.focus (.collection .hashBag proc) := by
+    HasType collectionLanguage Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.restFree [.arrow Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc, Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom]
+      nestedSite.focus (.collection .hashBag Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc) := by
   exact checkSchemaHasType_sound (by decide +kernel)
 
 theorem nestedRestWrongPrefixNotClassified :
-    ¬ TypedOccurrenceAt collectionLanguage restFree [atom]
-      nestedRestSchema (.arrow proc (.collection .hashBag proc))
-      [.arrow proc proc] [0, 1] "rest" := by
+    ¬ TypedOccurrenceAt collectionLanguage Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.restFree [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom]
+      nestedRestSchema (.arrow Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc (.collection .hashBag Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc))
+      [.arrow Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc] [0, 1] "rest" := by
   intro classified
   cases classified with
   | term context focusBound result decoded _ _ _ _ _ =>
@@ -172,14 +178,14 @@ theorem nestedRestWrongPrefixNotClassified :
         decide +kernel
       have siteEq : site = nestedSite := Option.some.inj (decoded.symm.trans actual)
       subst site
-      change WellSorted.TypedAt collectionLanguage restFree nestedSite.focus
-        (.lambda none .hole) [atom]
-        (.arrow proc (.collection .hashBag proc)) focusBound focusType at selected
+      change WellSorted.TypedAt collectionLanguage Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.restFree nestedSite.focus
+        (.lambda none .hole) [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom]
+        (.arrow Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc (.collection .hashBag Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc)) focusBound focusType at selected
       cases selected with
       | lambda inner =>
           have same := inner.hole_indices.1
           rw [prefixEq] at same
-          have impossible : TypeExpr.arrow proc proc = proc :=
+          have impossible : TypeExpr.arrow Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc = TypedOccurrenceCoverage.proc :=
             (List.cons.inj same).1
           cases impossible
 
@@ -190,27 +196,27 @@ theorem nestedRestOpenInstance :
     ∃ instantiated,
       occurrenceDepthAt? nestedRestSchema [0, 1] 0 = some 1 ∧
       instantiateValue?
-        { dependencies := [atom], ambient := 1, body := .bvar 0 }
+        { dependencies := [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom], ambient := 1, body := .bvar 0 }
         1 1 [.bvar 1] = some instantiated ∧
-      HasType collectionLanguage restFree [proc, atom]
-        instantiated atom := by
-  have bodyTyped : HasType collectionLanguage restFree
-      ([atom] ++ [atom]) (.bvar 0) atom :=
+      HasType collectionLanguage Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.restFree [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc, Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom]
+        instantiated TypedOccurrenceCoverage.atom := by
+  have bodyTyped : HasType collectionLanguage Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.restFree
+      ([Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom] ++ [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom]) (.bvar 0) TypedOccurrenceCoverage.atom :=
     checkSchemaHasType_sound (by decide +kernel)
   have argumentsChecked : checkOccurrenceArguments
-      collectionLanguage restFree [proc] [atom]
-      [.bvar 1] [atom] = true := by decide +kernel
+      collectionLanguage Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.restFree [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc] [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom]
+      [.bvar 1] [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom] = true := by decide +kernel
   simpa using nestedRestPreciselyClassified.instantiateChecked
     bodyTyped argumentsChecked
 
 theorem nestedRestOpenInstance_exact :
     instantiateValue?
-      { dependencies := [atom], ambient := 1, body := .bvar 0 }
+      { dependencies := [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom], ambient := 1, body := .bvar 0 }
       1 1 [.bvar 1] = some (.bvar 1) ∧
-    HasType collectionLanguage restFree [proc, atom] (.bvar 1) atom := by
+    HasType collectionLanguage Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.restFree [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.proc, Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom] (.bvar 1) TypedOccurrenceCoverage.atom := by
   obtain ⟨instantiated, _, executed, typed⟩ := nestedRestOpenInstance
   have computed : instantiateValue?
-      { dependencies := [atom], ambient := 1, body := .bvar 0 }
+      { dependencies := [Mettapedia.GSLT.Examples.TypedOccurrenceCoverage.atom], ambient := 1, body := .bvar 0 }
       1 1 [.bvar 1] = some (.bvar 1) := by decide +kernel
   have resultEq : instantiated = .bvar 1 :=
     Option.some.inj (executed.symm.trans computed)
@@ -229,12 +235,14 @@ theorem wrongAddressNotClassified
   have wrong : ("rest" : String) = "p" := Option.some.inj observed
   exact (by decide : ("rest" : String) ≠ "p") wrong
 
-private def wrongSortStoredSpec : RuleBindingSpec :=
+protected def wrongSortStoredSpec : RuleBindingSpec :=
   wrongSortBindingRule.bindings.getD { dependencies := [] }
+open Mettapedia.GSLT.Examples.TypedOccurrenceCoverage (wrongSortStoredSpec)
 
-private def wrongSortStoredRow : MetavariableOccurrence :=
+protected def wrongSortStoredRow : MetavariableOccurrence :=
   { «name» := "X", site := .left, path := [0, 0],
     arguments := [.bvar 0] }
+open Mettapedia.GSLT.Examples.TypedOccurrenceCoverage (wrongSortStoredRow)
 
 theorem wrongSortRowIsStructurallyAdmitted :
     wrongSortBindingRule.bindings = some wrongSortStoredSpec ∧

@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryExtension
-import Mettapedia.Languages.VibeITP.Native.TermHeap
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryExtension
+public import Mettapedia.Languages.VibeITP.Native.TermHeap
 
 /-! Filling absent cells preserves existing symbol and term interpretations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

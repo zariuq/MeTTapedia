@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSubstitutionInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSubstitutionInterpretation
 
 /-!
 # Interpretation commutes with authored substitution
@@ -8,6 +10,9 @@ successful source evaluation commutes with an actual model substitution whose
 component sections are evaluated. Binder maps, dependent pair witnesses and
 full sum motives use their earned contextual substitution equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

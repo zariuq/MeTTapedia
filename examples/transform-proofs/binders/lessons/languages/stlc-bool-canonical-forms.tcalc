@@ -1,0 +1,6 @@
+; StlcProp.v, canonical_forms_bool and canonical_forms_fun: a value of type Bool is true or false; a value of an
+; arrow type is an abstraction.
+(theorem canonical_forms_bool ((v (value $t)) (h (typed $t bool))) (is-bool $t)
+  (induct v (v_abs () (invert h () (bool-tru))) (v_tru () (bool-tru)) (v_fls () (bool-fls))))
+(theorem canonical_forms_fun ((v (value $t)) (h (typed $t (arrow $a $r)))) (is-abs $t)
+  (induct v (v_abs () (abs-form)) (v_tru () (invert h () (abs-form))) (v_fls () (invert h () (abs-form)))))

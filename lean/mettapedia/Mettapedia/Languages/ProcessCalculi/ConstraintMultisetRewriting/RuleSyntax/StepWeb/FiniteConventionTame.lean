@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConvention
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConvention
 
 /-!
 # Tameness and hostedness along renaming, alpha-equivalence and COMM
@@ -16,6 +18,9 @@ tameness of the bags it steps from.
   keeps the number of variable occurrences and of binders (`length_pvars_canon`, `length_binders_canon`), so the
   common canonical form tells the channel ground and the continuation closed and free of binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,7 +48,7 @@ theorem tame_rename (g : String → String) (p : Pattern) : tame (rename g p) = 
   | apply c args ih =>
       rw [rename_apply]
       by_cases isFor : c = "MFor"
-      · simp only [tame, if_pos isFor]
+      · simp only [tame, ite_eq_left isFor]
         match args, ih with
         | [t, x, k], ih =>
             simp only [List.map_cons, List.map_nil, tameFor, calcTerm_rename, guardFree_rename,
@@ -52,7 +57,7 @@ theorem tame_rename (g : String → String) (p : Pattern) : tame (rename g p) = 
         | [a], _ => rfl
         | [a, b], _ => rfl
         | a :: b :: d :: e :: rest, _ => rfl
-      · simp only [tame, if_neg isFor]
+      · simp only [tame, ite_eq_right isFor]
         apply Bool.eq_iff_iff.mpr
         rw [tameList_iff, tameList_iff]
         constructor
@@ -95,7 +100,7 @@ theorem tame_canon (n : ℕ → ℕ → String) (p : Pattern) : ∀ D, tame (can
       intro D
       simp only [canon]
       by_cases isFor : c = "MFor"
-      · simp only [tame, if_pos isFor]
+      · simp only [tame, ite_eq_left isFor]
         match args, ih with
         | [t, x, k], ih =>
             simp only [canonFor, canonList, tameFor, calcTerm_rename, guardFree_rename, tame_rename,
@@ -104,7 +109,7 @@ theorem tame_canon (n : ℕ → ℕ → String) (p : Pattern) : ∀ D, tame (can
         | [a], _ => rfl
         | [a, b], _ => rfl
         | a :: b :: d :: e :: rest, _ => rfl
-      · simp only [tame, if_neg isFor, canonList_eq_map]
+      · simp only [tame, ite_eq_right isFor, canonList_eq_map]
         apply Bool.eq_iff_iff.mpr
         rw [tameList_iff, tameList_iff]
         constructor
@@ -242,7 +247,7 @@ theorem tame_of_guardFree_calcTerm (p : Pattern) (free : guardFree p = true) (ca
       intro free calcP
       simp only [guardFree, Bool.and_eq_true, bne_iff_ne, ne_eq, guardFreeList_iff] at free
       simp only [calcTerm, calcList_iff] at calcP
-      simp only [tame, if_neg free.1, tameList_iff]
+      simp only [tame, ite_eq_right free.1, tameList_iff]
       exact fun q member => ih q member (free.2 q member) (calcP q member)
   | lambda nm b ih => intro _ h; simp [calcTerm] at h
   | multiLambda k nms b ih => intro _ h; simp [calcTerm] at h
@@ -284,8 +289,8 @@ theorem tame_psubst {s : PSubst} (values : ∀ x v, s x = some v → guardFree v
         exact tame_pFor.mpr ⟨calcTerm_psubst (fun x v found => (values x v found).2) t calcT,
           guardFree_psubst (fun x v found => (values x v found).1) t freeT,
           ih x (by simp) tameX, ih k (by simp) tameK⟩
-      · simp only [tame, if_neg isFor, tameList_iff] at tameP
-        simp only [psubst, psubstList_eq_map, tame, if_neg isFor, tameList_iff, List.mem_map]
+      · simp only [tame, ite_eq_right isFor, tameList_iff] at tameP
+        simp only [psubst, psubstList_eq_map, tame, ite_eq_right isFor, tameList_iff, List.mem_map]
         rintro q ⟨r, inArgs, rfl⟩
         exact ih r inArgs (tameP r inArgs)
   | lambda nm b ih => intro h; simp [tame] at h
@@ -608,7 +613,7 @@ theorem hosted_of_alphaEq {c c' : Pattern} (tameC : tame c = true) (tameC' : tam
     rw [pvars_rename] at image
     obtain ⟨w, inA₀, sameName⟩ := List.mem_map.mp image
     have inT : w ∈ pvars t := closed w inA₀
-    simp only [levelRename, inT, if_true, outside, if_false] at sameName
+    simp only [levelRename, inT, ite_true, outside, ite_false] at sameName
     exact fresh₂ v (by rw [pvars_pFor]; exact List.mem_append_right _ inA) 0 _ sameName
 
 #print axioms tame_rename

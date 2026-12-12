@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.InferenceCompiler
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
-import Mettapedia.GSLT.LanguageDef.SharedReferenceExecution
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceCompiler
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
+public import Mettapedia.GSLT.LanguageDef.SharedReferenceExecution
+
+@[expose] public section
 
 /-!
 # Full stored-output bounds for shared inference compilation

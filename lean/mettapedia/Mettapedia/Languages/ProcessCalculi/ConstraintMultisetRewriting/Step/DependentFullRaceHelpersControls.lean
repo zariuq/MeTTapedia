@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRaceHelpers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRaceHelpers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopesControls
 
 /-!
 # Helper firings in the races layer: controls
@@ -14,6 +16,9 @@ The firings are those of `DependentFull.TelescopeControls`, at the state `X : U0
   After `f` the row `1` is present, so the residual of `g₁` is refused and the two are not
   independent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

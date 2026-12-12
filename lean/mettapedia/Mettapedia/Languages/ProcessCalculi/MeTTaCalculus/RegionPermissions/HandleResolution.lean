@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.OwnedReads
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.QuotedNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.OwnedReads
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.QuotedNames
 
 /-!
 # Where a location's facets come from: handles, and names
@@ -42,6 +44,9 @@ rights exactly when each of its commits makes only names held before it (`MakesH
 `authorityRun_iff_dynamicRun`). They part at same-step forwarding and at constants
 (`Controls.same_step_forwarding_parts`, `Controls.constant_parts`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

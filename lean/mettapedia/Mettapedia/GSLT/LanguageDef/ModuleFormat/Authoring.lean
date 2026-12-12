@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Envelope
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Text
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Envelope
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Text
 
 /-!
 # Module envelopes as a compositional coGSLT
@@ -11,6 +13,8 @@ uses the partial envelope decoder; malformed declarations fail the entire
 bundle. Combining authored modules does not certify dependency resolution or
 export-language execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

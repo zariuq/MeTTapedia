@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Vorticity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Vorticity
 
 /-!
 # Vector Calculus R3: Transport Profiles
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Vorticity
 This module contains transported heat-shear profile formulas, reductions to
 subfamilies, and smoothness results for transported heat-shear fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

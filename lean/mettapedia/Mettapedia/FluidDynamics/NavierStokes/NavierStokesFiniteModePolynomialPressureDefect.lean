@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureEvaluation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureEvaluation
 
 /-!
 # Finite-mode polynomial reconstructed defects
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

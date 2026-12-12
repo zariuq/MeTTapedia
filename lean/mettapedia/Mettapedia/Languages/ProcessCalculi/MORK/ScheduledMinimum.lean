@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 
 /-!
 # Selecting a proved strict scheduler minimum
@@ -8,6 +10,9 @@ know their authority inventory by membership rather than by one enumeration.
 This module shows that a present strict minimum is selected independently of
 the surrounding list order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

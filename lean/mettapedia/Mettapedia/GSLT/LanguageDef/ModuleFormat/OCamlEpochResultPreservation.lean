@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompletedPreservation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointRestart
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompletedPreservation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointRestart
 
 /-! A whole run may span any finite sequence of provider epochs. Each segment
 uses the actual normalized runner; restarting preserves its final source
 control point and independent source result in the new provider epoch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

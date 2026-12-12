@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 
 /-!
 # Root relation queries with the complete scoped capture retained
@@ -15,6 +17,9 @@ premise histories, duplicate result positions, binding admission and
 target scope checks remain explicit. This is a separate interpreter with
 a changed relation-query case, not a reinterpretation of the old adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

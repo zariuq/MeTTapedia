@@ -25,7 +25,11 @@ structural matching of distinct nullary constructors, covered by dispatch.)
 
 Integrity: 0 sorry / 0 native_decide; `eval_fires` axioms = `{propext}`.
 -/
-import MeTTaIL.Semantics.Eval
+module
+
+public import MeTTaIL.Semantics.Eval
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.EngineReduce
 

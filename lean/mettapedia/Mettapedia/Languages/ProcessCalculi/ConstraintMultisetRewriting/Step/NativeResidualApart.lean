@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
 
 /-!
 # Apart live firings leave each other clear
@@ -15,6 +17,8 @@ not the row it publishes there).
   solutions; pattern queries see exactly the occurrences whose rows match.
 * So **apart live firings stay admitted after each other** (`LiveFiring.each_after_of_apart`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

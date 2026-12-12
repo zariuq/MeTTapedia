@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRFiringReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRFiringReading
 
 /-! Clause compilation retains every positive atom and guard. The ordered
 body is only a permutation separating binding queries from input guards. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

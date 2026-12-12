@@ -1,5 +1,7 @@
-import MeTTailCore
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import MeTTailCore
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Checked conversion to the Algorithms MeTTailCore syntax
@@ -12,6 +14,8 @@ locally scoped premises, and erases authored binder display metadata.
 Full language or execution equivalence requires
 separate preservation and reflection proofs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
 
@@ -52,7 +56,7 @@ abbrev SpecTypeDecl := Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl
 private def coreToSpecTypeDecl (typeName : String) : Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl :=
   Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl.plain typeName
 
-private def specToCoreTypeName (typeDecl : SpecTypeDecl) : Except String String := do
+def specToCoreTypeName (typeDecl : SpecTypeDecl) : Except String String := do
   match typeDecl.carrier with
   | .ast => pure typeDecl.name
   | carrier =>

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualIdentityTypes
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+module
+
+public import Mettapedia.TypeTheory.ContextualIdentityTypes
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
 
 /-!
 # Identity elimination in the set-coded contextual model
@@ -13,6 +15,8 @@ This equality model validates endpoint reflection and proof irrelevance.
 Those are properties of this model, not new conversion or proof-erasure rules
 for an interpreted syntax. Native typing soundness is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

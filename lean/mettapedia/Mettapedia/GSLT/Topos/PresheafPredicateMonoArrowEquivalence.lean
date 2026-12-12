@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateProjection
-import Mettapedia.CategoryTheory.MonoArrowImageAdjunction
-import Mathlib.CategoryTheory.Subfunctor.Image
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateProjection
+public import Mettapedia.CategoryTheory.MonoArrowImageAdjunction
+public import Mathlib.CategoryTheory.Subfunctor.Image
 
 /-!
 # The based equivalence between presheaf predicates and mono displays
@@ -10,6 +12,8 @@ An independently supplied commuting mono square yields precisely the
 entailment needed for a predicate morphism. Conversely every mono display
 is isomorphic, over its unchanged codomain, to the inclusion of its range.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

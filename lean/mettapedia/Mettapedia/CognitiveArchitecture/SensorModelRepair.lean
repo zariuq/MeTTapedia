@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.ActiveInferenceChoice
+module
+
+public import Mettapedia.CognitiveArchitecture.ActiveInferenceChoice
 
 /-! # Revising a sensor model by replaying calibration trials
 
@@ -10,6 +12,9 @@ likelihood multiplies those response probabilities. An experimenter may choose
 the next input from earlier readings. Replaying a prior ledger on a
 new library conditions the new prior on the whole ledger.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.SensorModelRepair
 open Mettapedia.InformationTheory Mettapedia.ProbabilityTheory.BayesianInference

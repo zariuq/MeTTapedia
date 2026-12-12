@@ -1,7 +1,9 @@
-import Mettapedia.Logic.CTLFormula
-import Mettapedia.GSLT.Dynamics.RegionObservations
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Data.Fintype.Powerset
+module
+
+public import Mettapedia.Logic.CTLFormula
+public import Mettapedia.GSLT.Dynamics.RegionObservations
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Exact information for nested CTL continuations
@@ -15,6 +17,8 @@ The finite bound is therefore on reachable semantic summaries, not on syntax.
 This does not identify minimum physical bytes or Kolmogorov descriptions.
 Changing the model's edges or deadlock policy changes this observer family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

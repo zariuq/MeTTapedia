@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusRewriteCompletenessBoundary
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusRewriteCompletenessBoundary
 
 /-!
 # Generated evidence conversion for the WM calculus
@@ -12,6 +14,9 @@ Extraction remains a directed operation in the authored calculus. Conversion
 forgets its direction, as well as event counts. This module does not replace
 that calculus, add a state unit, or identify raw states by observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
-import Mettapedia.OSLF.Framework.DerivedTyping
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
+public import Mettapedia.OSLF.Framework.DerivedTyping
+
+@[expose] public section
 
 /-!
 # Observed operational realizations: surface evaluation versus machine execution
@@ -218,3 +222,5 @@ end PeTTa
 #print axioms evaluationAnswer_is_reflecting
 
 end Mettapedia.GSLT.LanguageDef.ObservedOperationalRealization
+
+end

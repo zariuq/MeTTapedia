@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredOperationalModels
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredOperationalModels
 
 /-!
 # Boundary example: ordinary interpretations may add firing events
@@ -9,6 +11,8 @@ authored model, yet is not event-surjective. The collapse map preserves the
 same structure, yet is not event-injective. Coverage and injectivity must
 therefore be separate qualifications, not requirements on every model map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

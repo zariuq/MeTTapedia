@@ -1,11 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordAccess
-import Mettapedia.GSLT.Parsing.NativeBinaryMemoryWord
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordAccess
+public import Mettapedia.GSLT.Parsing.NativeBinaryMemoryWord
 
 /-!
 The inline limit, payload limit and policy stored in a Words operand's codec.
 The logical nested-field profile preserves the original byte widths and bool.
 Concrete structure layout and pointer realization remain ABI obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

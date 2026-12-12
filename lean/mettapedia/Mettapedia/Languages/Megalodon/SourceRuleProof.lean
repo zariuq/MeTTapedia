@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.SourceProofInvariant
-import Mettapedia.Languages.Megalodon.BudgetIndependent
+module
+
+public import Mettapedia.Languages.Megalodon.SourceProofInvariant
+public import Mettapedia.Languages.Megalodon.BudgetIndependent
+
+@[expose] public section
 
 /-!
 # Reconstructing protected source proofs from local rows
@@ -167,3 +171,5 @@ theorem requirements_supported {environment : Environment} {fuel : Nat} {witness
   exact ⟨max fuel parentFuel, proof, payload, derived⟩
 
 end Mettapedia.Languages.Megalodon.SourceCursor
+
+end

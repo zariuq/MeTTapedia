@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramLet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramLet
 
 /-!
 # The converse of the lifted `let`, on configurations of let shape
@@ -19,6 +21,8 @@ variable, which the lifted left-hand side narrows. On configurations of **let sh
   (`swap_converse`); a bare-variable thread has a lifted step (it is narrowed into a let row) and no
   let step (`bare_variable_narrows`), so the shape hypothesis is necessary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

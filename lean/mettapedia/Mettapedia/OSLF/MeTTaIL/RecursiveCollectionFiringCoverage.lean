@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionGuardFragment
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionGuardFragment
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
 
 /-!
 # Source-firing coverage by prepared recursive collection matches
@@ -10,6 +12,9 @@ Recursive matching at the canonical focus finds its canonical captures, and
 preparation gives the ordinary replay used by the shared continuation. The
 full premise history and the result's collection meaning are transported.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafIdentityWitness
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafIdentityWitness
 
 /-!
 # Small material discrete identity over wider contextual parameters
@@ -14,6 +16,9 @@ This is the discrete interpretation in set-valued contextual families.
 Its local equality and witness irrelevance do not impose native UIP or
 reflection, or identify it with a proof-relevant groupoid interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

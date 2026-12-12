@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ReplayCore
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
+module
+
+public import Mettapedia.Logic.HOL.ReplayCore
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
 
 /-!
 # The replay core in higher-order logic: the standard model
@@ -44,6 +46,8 @@ validates all seven axioms and the target, beside the junk model of
 `Logic.HOL.ReplayCore`, which validates the six clauses with a cyclic
 certificate and refutes induction and the target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

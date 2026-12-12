@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUEquationCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUEquationCompilation
 
 /-! Separate E normalization from primitive R transitions. The R reduct is
 explicit and retains the signature and rule table; it is not presented as
@@ -6,6 +8,9 @@ the full source theory. The source, E stage and R stage stay together for
 composition. Equality coherence and normalization certificates are not
 manufactured by constructing this pair.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

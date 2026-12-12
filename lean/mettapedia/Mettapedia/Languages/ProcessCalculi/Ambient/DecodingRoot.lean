@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingEncode
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullObjects
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingEncode
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullObjects
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimulation
 
 /-!
 # A process read at its root location
@@ -11,6 +13,9 @@ variable as the root (`rootForm`). Reading back reads only the names a block hol
 the root, and dropping it gives **the ambient canonical form** (`canonA`): a closed object process equivalent to the
 process (`canonA_facts`), the same for processes related by a chain of laws (`canonA_same`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

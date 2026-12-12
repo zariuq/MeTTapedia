@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.DefinitionalExtension
-import Mettapedia.GSLT.Meredith.RhoExample
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
+module
+
+public import Mettapedia.GSLT.Core.DefinitionalExtension
+public import Mettapedia.GSLT.Meredith.RhoExample
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
 
 /-!
 # Replication definitions over rho
@@ -18,6 +20,9 @@ The defining equations permit ordinary rho reductions at the expanded
 program. Thus the result concerns reachability of base observations,
 including observations that can see the supplied control channels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

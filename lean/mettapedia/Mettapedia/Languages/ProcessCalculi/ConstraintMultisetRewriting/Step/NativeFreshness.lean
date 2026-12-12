@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCommit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCommit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
 
 /-!
 # Freshness: absent from the store, or never born
@@ -42,6 +44,8 @@ identities of both orders equal, and every run is realized by the commit protoco
 is the reading faithful to the runtime**: by `native_run_protocol_iff`, absent-only admission agrees
 with the runtime exactly on the runs that never remake an identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

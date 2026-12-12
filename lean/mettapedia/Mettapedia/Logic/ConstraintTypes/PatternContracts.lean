@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.CheckingPatterns
-import Mettapedia.Logic.ConstraintTypes.CallTyping
+module
+
+public import Mettapedia.Logic.ConstraintTypes.CheckingPatterns
+public import Mettapedia.Logic.ConstraintTypes.CallTyping
 
 /-!
 # Predicate boundaries with checking patterns
@@ -11,6 +13,8 @@ ordered execution use the existing scoped constraints and boundary trace model.
 Weakening statements fix the body, source arity and prepared argument values;
 they preserve argument modes. They do not compare hold with evaluate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

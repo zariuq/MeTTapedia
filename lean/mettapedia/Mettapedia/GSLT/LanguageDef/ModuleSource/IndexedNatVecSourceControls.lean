@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarationControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarationControls
 
 /-!
 # Authored Nat/Vec source controls
@@ -10,6 +13,9 @@ with the independent indexed-polynomial vector example, and therefore reaches
 its generated, prefix-checked guest declarations. Runtime reader agreement is
 checked separately against the grammar-driven CeTTa parse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
+import all Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
 
 /-! # Principal variable contexts for constructor-headed first-order rules
 
@@ -6,6 +9,9 @@ A typed rule over a grammar with unique constructor labels has one candidate
 at its root. With no premises, its sole reading is the context supplied by
 the declared variables and the sorted positions of its two sides.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL

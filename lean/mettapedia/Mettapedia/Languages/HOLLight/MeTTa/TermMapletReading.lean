@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
-import Mettapedia.Languages.HOLLight.MeTTa.TermSubstitution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
+public import Mettapedia.Languages.HOLLight.MeTTa.TermSubstitution
 
 /-!
 # Actual source term-maplet reading
@@ -9,6 +11,9 @@ The complete list is checked before first-match substitution can use it.
 Well-formed source terms may still have mismatched maplet types; their reader
 result is refusal. Successful reading retains every entry in source order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

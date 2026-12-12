@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 
 /-!
 # Replication as a Fixed Point
@@ -25,6 +27,8 @@ The current repository proves the administrative fixed-point kernel exposed by
 `RhoCalculus/DerivedRepNu.lean`. This is weaker than a pure quote/COMM-only
 construction of the concurrent `Y` combinator, which remains explicit future work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Life
 

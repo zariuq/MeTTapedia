@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicSchedules
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicSchedules
 
 /-!
 # Two independent makes defeat a one-member maximal plan
@@ -7,6 +9,8 @@ Both rules have empty premises. There are exactly two distinct
 matches at the empty snapshot. The scheduler can extend the first
 one; it cannot extend the batch containing both.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,20 +25,27 @@ open RuleSyntax.JointFirings (Bag)
 open SymbolicFiring (act LiveWorld Rules World)
 open SymbolicBatch (Request requestBatch)
 
-private def emit (value : ℕ) : RuleSyntax.Rule (Terms (Term atoms)) :=
+protected def emit (value : ℕ) : RuleSyntax.Rule (Terms (Term atoms)) :=
   ⟨PUnit.unit, ⟨[], [], [], [], [c value]⟩, []⟩
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch.Examples (emit)
 
-private def studio : Rules atoms := [emit 1, emit 2]
+protected def studio : Rules atoms := [emit 1, emit 2]
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch.Examples (studio)
 
-private def empty : World atoms ℕ := ⟨PUnit.unit, [], ∅, fun _ => c 0⟩
-private def before : LiveWorld atoms := LiveWorld.initial empty [] rfl List.nodup_nil
-private def slots : atoms.vars ≃ ℕ := Equiv.refl ℕ
+protected def empty : World atoms ℕ := ⟨PUnit.unit, [], ∅, fun _ => c 0⟩
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch.Examples (empty)
+protected def before : LiveWorld atoms := LiveWorld.initial empty [] rfl List.nodup_nil
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch.Examples (before)
+protected def slots : atoms.vars ≃ ℕ := Equiv.refl ℕ
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch.Examples (slots)
 
-private def request (value : ℕ) (authored : emit value ∈ studio.program) : Request studio.program :=
-  ⟨emit value, authored, [], [], [], rfl, rfl, rfl⟩
+private def request (value : ℕ) (occurrence : studio.program.Occurrences (emit value)) :
+    Request studio.program :=
+  ⟨emit value, occurrence, [], [], [], rfl, rfl, rfl⟩
 
+-- `studio` holds `emit 1` at the site `none` and `emit 2` at the site `some none`.
 private def two : List (Request studio.program) :=
-  [request 1 List.mem_cons_self, request 2 (List.mem_cons_of_mem _ List.mem_cons_self)]
+  [request 1 ⟨none, rfl⟩, request 2 ⟨some none, rfl⟩]
 
 private def both := requestBatch before slots two
 
@@ -65,7 +76,7 @@ private theorem both_joint : both.Admits (act atoms) before.state := by
       simp [nilCollects] at found⟩
 
 private theorem both_keys :
-    both.members.map RuleSyntax.JointFirings.Member.key = [(emit 1, [], []), (emit 2, [], [])] := rfl
+    both.members.map RuleSyntax.JointFirings.Member.key = [(none, [], []), (some none, [], [])] := rfl
 
 private theorem distinct_emit : emit 1 ≠ emit 2 := by
   intro equal
@@ -79,13 +90,13 @@ private theorem distinct_emit : emit 1 ≠ emit 2 := by
 private theorem both_unique : both.Distinct := by
   change (both.members.map RuleSyntax.JointFirings.Member.key).Nodup
   rw [both_keys]
-  exact List.nodup_cons.mpr ⟨fun twin => distinct_emit (congrArg Prod.fst (List.mem_singleton.mp twin)),
+  exact List.nodup_cons.mpr ⟨(fun twin => nomatch congrArg Prod.fst (List.mem_singleton.mp twin)),
     List.nodup_singleton _⟩
 
 theorem one_of_two_is_extendible :
-    extensionSeen before slots studio [(emit 1, [], [])] = true := by
+    extensionSeen before slots studio [(none, [], [])] = true := by
   apply (extensionSeen_exact before slots studio _).mpr
-  refine ⟨both, both_joint, both_unique, ?_, (emit 2, [], []), ?_, ?_⟩
+  refine ⟨both, both_joint, both_unique, ?_, (some none, [], []), ?_, ?_⟩
   · rw [both_keys]
     intro key inside
     obtain rfl := List.mem_singleton.mp inside
@@ -93,10 +104,10 @@ theorem one_of_two_is_extendible :
   · rw [both_keys]
     exact List.mem_cons_of_mem _ List.mem_cons_self
   · intro equal
-    exact distinct_emit ((congrArg Prod.fst (List.mem_singleton.mp equal)).symm)
+    exact nomatch congrArg Prod.fst (List.mem_singleton.mp equal)
 
 theorem both_leave_no_extension :
-    extensionSeen before slots studio [(emit 1, [], []), (emit 2, [], [])] = false := by
+    extensionSeen before slots studio [(none, [], []), (some none, [], [])] = false := by
   have closes := maximal_of_full before studio both both_joint both_unique (by decide +kernel)
   apply Bool.eq_false_iff.mpr
   intro extended
@@ -114,9 +125,11 @@ private theorem both_own : both.AdmitsOwn (act atoms) before.state := by
   intro _ member
   cases member
 
-private def maximal : SymbolicSchedules.Discipline.{0, 0, 0} studio := .maximal
-private def every : SymbolicSchedules.Discipline.{0, 0, 0} studio :=
+protected def maximal : SymbolicSchedules.Discipline.{0, 0, 0} studio := .maximal
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch.Examples (maximal)
+protected def every : SymbolicSchedules.Discipline.{0, 0, 0} studio :=
   .every (SymbolicComplete.ordered studio) (fun _ => true)
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch.Examples (every)
 
 private theorem known_maximal : SymbolicSchedules.EnabledAt slots maximal 2 before := by
   obtain ⟨requests, found, allowed, keys⟩ :=
@@ -157,7 +170,8 @@ private theorem width_one_is_not_complete : ¬SymbolicSchedules.EnabledAt slots 
     intro key inside
     obtain ⟨member, found, rfl⟩ := List.mem_map.mp inside
     have admitted := Bag.admits_member (act atoms) (fun _ _ => ⟨Subst.id atoms⟩) both_own (m := member) found
-    have complete : proposed.CompleteBy (act atoms) before.state keying.identity {k | true = true} := allows.2.2.2
+    have complete : proposed.CompleteBy (act atoms) before.state keying.identity (fun _ => true = true) :=
+      allows.2.2.2
     exact complete member.firing rfl admitted
   have length := both_unique.length_le_of_subset offeredKeys
   simp only [List.length_map] at length

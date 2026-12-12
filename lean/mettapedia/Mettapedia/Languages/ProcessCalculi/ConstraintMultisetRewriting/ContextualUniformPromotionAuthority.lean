@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUniformPromotion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUniformPromotion
 
 /-!
 # Composed guarded expansion retains source and publication authority
@@ -8,6 +10,9 @@ schema inventory and every expanded edge's actual rights. These theorems
 concern physical publication/consumption; protection of shared bindings is a
 separate information-interface contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

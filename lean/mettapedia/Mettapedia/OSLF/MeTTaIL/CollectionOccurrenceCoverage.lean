@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMachine
-import Mettapedia.OSLF.MeTTaIL.CollectionContextCoverage
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionFiringCoverage
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceReadout
-import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMachine
+public import Mettapedia.OSLF.MeTTaIL.CollectionContextCoverage
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionFiringCoverage
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceReadout
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
 
 /-!
 # Matching-to-publication coverage of retained collection occurrence work
@@ -16,6 +18,9 @@ context variants. Input guards require canonical finite provider rows.
 Additional equation theories, outputs, quantified and child-step premises
 remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

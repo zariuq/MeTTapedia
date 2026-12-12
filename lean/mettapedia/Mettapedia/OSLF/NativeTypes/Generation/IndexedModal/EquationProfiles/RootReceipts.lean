@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Receipts
-import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Receipts
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
 
 /-!
 # Exact root occurrence receipts and native payloads
@@ -10,6 +12,9 @@ receipt carries the same local and enclosing result. These facts let the
 generic occurrence judgment and the native root firing judgment share exact
 payloads, including captures and ordered premise evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

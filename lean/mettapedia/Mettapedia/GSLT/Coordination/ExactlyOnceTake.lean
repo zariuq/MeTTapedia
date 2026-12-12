@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.CoordinationFreedom
+module
+
+public import Mettapedia.GSLT.Coordination.CoordinationFreedom
 
 /-!
 # Exactly-once take cannot be coordination free
@@ -9,7 +11,7 @@ implementation can do.
 ## Replicas that only merge (the CALM converse)
 
 Fault model: replicas fire rules on their own copies and merge the copies they receive, with any
-delay, reordering or duplication of deliveries (`Contracts.Coordination.CoordinationFree`). No
+delay, reordering or duplication of deliveries (`CoordinationFreedom.CoordinationFree`). No
 replica ever waits for another.
 
 A replica's grant must be **stable**: once a replica sees that a requester holds the token, it
@@ -50,11 +52,13 @@ A send adds a message and reads nothing; it is presence-only, so it computes its
 coordination (`Controls.send_coordinationFree`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Coordination.ExactlyOnceTake
 
-open Mettapedia.GSLT.Contracts.Coordination
+open Mettapedia.GSLT.Coordination.CoordinationFreedom
 
 universe u v w
 

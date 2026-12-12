@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Poly.FirstOrderLanguage
+module
+
+public import Mettapedia.GSLT.Poly.FirstOrderLanguage
 
 /-!
 # Controls for first-order languages as indexed polynomials
@@ -15,6 +17,8 @@ Negative, labels: when two constructors share a label, two terms at different so
 print to the same pattern, so printing is not injective on terms of all sorts. The
 distinct-labels hypothesis of the equivalence is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBodyCompilation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBodyCompilation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotReading
 
 /-! Each compiled body query authorizes its source premise in one common
 assignment. The snapshot correspondence concerns inputs, not inferred facts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

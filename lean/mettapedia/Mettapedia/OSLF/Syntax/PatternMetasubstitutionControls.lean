@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.PatternMetasubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.PatternMetasubstitution
 
 /-!
 # Controls: the scope-correct applier as metavariable instantiation
@@ -15,6 +17,8 @@ import Mettapedia.OSLF.Syntax.PatternMetasubstitution
   captured under one. The right side has no schema, and the applier, which does not lower, emits `Out #0` with
   `#0` naming no binder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

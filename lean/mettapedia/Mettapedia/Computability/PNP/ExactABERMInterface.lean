@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactABFeatureERMInterface
-import Mettapedia.Computability.PNP.ExactABERMRoute
+module
+
+public import Mettapedia.Computability.PNP.ExactABFeatureERMInterface
+public import Mettapedia.Computability.PNP.ExactABERMRoute
 
 /-!
 # P vs NP grassroots: final ERM interface for exact raw `(a, b)` routes
@@ -10,6 +12,8 @@ exact `(a, b)` route by packaging the affine-decision-list wrapper.
 The affine-feature and sparse-threshold ERM interfaces are re-exported from
 `ExactABFeatureERMInterface`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

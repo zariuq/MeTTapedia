@@ -1,0 +1,53 @@
+diff --git a/lib/tcalc_gslt_observe.metta b/lib/tcalc_gslt_observe.metta
+--- a/lib/tcalc_gslt_observe.metta
++++ b/lib/tcalc_gslt_observe.metta
+@@ -379,16 +379,18 @@
+ 
+ ; the search an observation is written under, and why: given; canonical, where the module's checks
+ ; admit it; raw otherwise, asking a fuel bound (an observation of spellings of a module with
+-; equations need not end).  (Chose SEARCH WHY) or (ObsRefused WHY WHAT)
++; equations need not end). Only the successful default check carries the
++; resolved policies it checked. Use them with this same language value.
+ (= (gslt:obs-choose $search $fuel $lang $relations)
+-   (if (not (== $search default)) (Chose $search "given")
+-       (case (gslt:representatives-refusal canonical (gslt:resolve-policies (LCons (search canonical) (gslt:allocation-policies $relations)) $lang) $lang)
+-         ((none (Chose canonical "admitted: every equation oriented, every critical pair joined, every overlap covered"))
+-          ((some (Refusal $class $name))
+-           (if (== $fuel none)
+-               (ObsRefused "a module observed raw, its search by representatives refused, with no fuel" (refusal $class $name))
+-               (let $reason (gslt:refusal-reason $class)
+-                 (Chose raw (format-args "the search by representatives refused: {} {}" ($reason $name))))))))))
++   (if (not (== $search default)) (Chose $search "given" none)
++       (let $policies (gslt:resolve-policies (LCons (search canonical) (gslt:allocation-policies $relations)) $lang)
++         (case (gslt:representatives-refusal canonical $policies $lang)
++           ((none (Chose canonical "admitted: every equation oriented, every critical pair joined, every overlap covered" (some $policies)))
++            ((some (Refusal $class $name))
++             (if (== $fuel none)
++                 (ObsRefused "a module observed raw, its search by representatives refused, with no fuel" (refusal $class $name))
++                 (let $reason (gslt:refusal-reason $class)
++                   (Chose raw (format-args "the search by representatives refused: {} {}" ($reason $name)) none)))))))))
+ (= (gslt:obs-fuel $fuel) (if (== $fuel none) 1000000 $fuel))
+ ; the atoms a target is read from: the arrow's, but every term reached where a monitor reads the
+ ; targets as properties of the terms of a run (an invariant over several targets each, a formula)
+@@ -399,15 +401,18 @@
+    (case $read
+      (((Obs $targets $combine $modality $arrow $depth $fuel $cardinality $returned $given $formula)
+        (case (gslt:obs-choose $given $fuel $lang $relations)
+-         (((Chose $search $why)
++         (((Chose $search $why $admission)
+            (let* (($reader (gslt:pattern-reader))
+                   ($placed (gslt:obs-places $reader $lang $sort $targets))
+                   ($compiled-search (if (and (== $search raw) (gslt:obs-has-kind class $targets)) raw-classes $search))
+-                  ($policies (gslt:resolve-policies (LCons (search $compiled-search) (gslt:allocation-policies $relations)) $lang))
+                   ($d (gslt:obs-depth $depth))
+                   ($ours-placed (gslt:obs-take $na $placed))
+                   ($several (and (== $combine all) (> (gslt:length $ours-placed) 1))))
+-             (case (gslt:compile-language $policies $lang $supply)
++             (case (case $admission
++                     (((some $checked) (gslt:compile-unchecked $checked $lang $supply))
++                      (none
++                       (let $policies (gslt:resolve-policies (LCons (search $compiled-search) (gslt:allocation-policies $relations)) $lang)
++                         (gslt:compile-language $policies $lang $supply)))))
+                (((Ok $clauses)
+                  (case (gslt:demand-rules 0 $clauses LNil)
+                    (((Rules $rules)

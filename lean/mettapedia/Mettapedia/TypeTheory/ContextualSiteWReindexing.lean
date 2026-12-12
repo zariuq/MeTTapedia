@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSiteW
-import Mettapedia.TypeTheory.ContextualWReindexing
+module
+
+public import Mettapedia.TypeTheory.ContextualSiteW
+public import Mettapedia.TypeTheory.ContextualWReindexing
 
 /-!
 # Structural W lifting commutes with independently formed signatures
@@ -8,6 +10,9 @@ Raising a contextual signature retains every world, actual arrow, shape
 and dependent position. These laws compare indexed recursion on the two
 independently formed tree carriers, including arbitrary context functors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

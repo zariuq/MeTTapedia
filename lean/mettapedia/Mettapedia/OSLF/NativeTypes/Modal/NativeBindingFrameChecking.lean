@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFocusChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFocusChecking
 
 /-!
 # Actual operational receipt admission into an authored schema event
@@ -8,6 +10,9 @@ sorting and canonical object shape, and checks source reconstruction and
 local binder depth. Accepted frames retain the input receipt unchanged.
 Its domain is exactly independently formed frames over that receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

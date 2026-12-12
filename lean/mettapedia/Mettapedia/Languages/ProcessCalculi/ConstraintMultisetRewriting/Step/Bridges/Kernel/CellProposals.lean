@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellOccurrences
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Sigma
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellOccurrences
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Sigma
 
 /-!
 # The finite output observation of a raw cell proposal
@@ -11,6 +13,9 @@ all other proposal words to zero and preserves the actual check and complete
 resulting state. This licenses that erasure at the declared machine interface;
 it does not identify the raw firing witnesses themselves.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -49,7 +54,7 @@ theorem outputWords_canonical (edge : Edge Key) (candidate : Key → Word) :
     outputWords edge (canonical edge candidate) = outputWords edge candidate := by
   apply List.map_congr_left
   intro key member
-  exact if_pos (List.mem_toFinset.mpr member)
+  exact ite_eq_left (List.mem_toFinset.mpr member)
 
 theorem canonical_idempotent (edge : Edge Key) (candidate : Key → Word) :
     canonical edge (canonical edge candidate) = canonical edge candidate := by
@@ -66,7 +71,7 @@ theorem canonical_eq_iff (edge : Edge Key) (left right : Key → Word) :
     funext key
     by_cases written : key ∈ edge.effect.writes
     · simp [canonical, written, outputs_agree edge same key written]
-    · exact (if_neg written).trans (if_neg written).symm
+    · exact (ite_eq_right written).trans (ite_eq_right written).symm
 
 theorem eligible_iff_outputs (edge : Edge Key) (keys : Finset (Location Key))
     (before : Location Key → Word) {left right : Key → Word}
@@ -121,7 +126,7 @@ theorem outputCode_normalize {edges : List (Edge Key)} (firing : Firing edges) :
     outputCode (normalize firing) = outputCode firing := by
   apply congrArg (Sigma.mk firing.ordinal)
   funext index
-  exact if_pos (List.mem_toFinset.mpr (List.getElem_mem index.isLt))
+  exact ite_eq_left (List.mem_toFinset.mpr (List.getElem_mem index.isLt))
 
 theorem normalize_eq_iff_code_eq {edges : List (Edge Key)} (first second : Firing edges) :
     normalize first = normalize second ↔ outputCode first = outputCode second := by
@@ -141,12 +146,12 @@ theorem normalize_eq_iff_code_eq {edges : List (Edge Key)} (first second : Firin
     funext key
     change canonical edges[ordinal] left key = canonical edges[ordinal] right key
     by_cases written : key ∈ edges[ordinal].effect.writes
-    · simp only [canonical, if_pos written]
+    · simp only [canonical, ite_eq_left written]
       obtain ⟨index, atKey⟩ := List.mem_iff_get.mp (List.mem_toFinset.mp written)
       have values := congrFun words index
       change left edges[ordinal].effect.outputs[index] = right edges[ordinal].effect.outputs[index] at values
       simpa only [show edges[ordinal].effect.outputs[index] = key from atKey] using values
-    · exact (if_neg written).trans (if_neg written).symm
+    · exact (ite_eq_right written).trans (ite_eq_right written).symm
 
 /-- Canonical proposal representatives are finite even when the raw key
 type is infinite. No finite presentation of all raw functions is assumed. -/

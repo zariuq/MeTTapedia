@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
 
 /-!
 # Constructed material natural ordinals and infinity
@@ -16,6 +18,8 @@ proved injective and surjective. No inverse function is selected from the
 propositional surjectivity proof. An executable host-valued decoder is a
 separate capability from an infinite material set and its propositional laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

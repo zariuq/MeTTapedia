@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
-import Mettapedia.Machines.VersionedValidation.Execution
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+public import Mettapedia.Machines.VersionedValidation.Execution
 
 /-!
 # Validated type reads in the live HE schedule
@@ -8,6 +10,8 @@ A reached selection or cast can use a retained read-only query. The
 same HE instruction consumes the result in either case. Matching,
 return handlers, and publication are not part of the cached query.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

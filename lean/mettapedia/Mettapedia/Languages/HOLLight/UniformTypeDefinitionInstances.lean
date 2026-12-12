@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.ConstantHistoryExpandedTypes
+module
+
+public import Mettapedia.Languages.HOLLight.ConstantHistoryExpandedTypes
+
+@[expose] public section
 
 /-!
 # Type instances of installed uniform source type definitions
@@ -460,15 +464,34 @@ namespace Controls
 
 open UniformTypeDefinitionFamily.Controls DefinitionAdapters.ContextControls
 
+private theorem original_carrier_formed : TypeFormed polymorphicResult.context.signature
+    (SourceTypeDefinitionTransport.sourceCarrierType polymorphicRequest TypeSubst.empty) := by
+  rw [SourceTypeDefinitionTransport.sourceCarrierType, TypeFormed, List.length_map]
+  constructor
+  · exact (source_abstraction_registration polymorphic_result_admitted).1
+  · intro annotation member
+    obtain ⟨parameter, _, rfl⟩ := List.mem_map.mp member
+    simp [TypeSubst.apply_empty, TypeFormed]
+
+private theorem original_witness_formed : TypeFormed polymorphicResult.context.signature
+    polymorphicResult.core.witness.ty :=
+  (SourceTypeDefinitionTransport.admitted_represented_formed polymorphic_result_admitted).mono
+    (admitSourceTypeInTheory_result polymorphic_result_admitted).1
+
+private theorem installed_function_arity : polymorphicResult.context.signature.typeOperators
+    TypeOp.function = some 2 :=
+  (core_includes.trans (DefinitionHistoryModels.Controls.polymorphicDefinitions.includes.trans
+    (admitSourceTypeInTheory_result polymorphic_result_admitted).1)).1 _ _ function_registered
+
 theorem original_abstraction_schema_formed : TypeFormed polymorphicResult.context.signature
     (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult) TypeSubst.empty) := by
-  apply (typeFormedB_eq_true_iff _ _).mp
-  decide +kernel
+  simpa only [abstractionAnnotation, TypeSubst.apply_empty] using
+    TypeFormed.function _ installed_function_arity original_witness_formed original_carrier_formed
 
 theorem original_representation_schema_formed : TypeFormed polymorphicResult.context.signature
     (representationAnnotation (request := polymorphicRequest) (result := polymorphicResult) TypeSubst.empty) := by
-  apply (typeFormedB_eq_true_iff _ _).mp
-  decide +kernel
+  simpa only [representationAnnotation, TypeSubst.apply_empty] using
+    TypeFormed.function _ installed_function_arity original_carrier_formed original_witness_formed
 
 /-- Both original parameter-bearing Symbols in one actual model follow
 source substitution to Boolean, function and newly introduced carrier types. -/
@@ -514,8 +537,7 @@ theorem recognition_requires_original_licence :
       (rawAnnotationSubstitution.apply (.var TypeFamilySemantics.Controls.alpha)) := by
   have same : rawAnnotationSubstitution.apply (.var TypeFamilySemantics.Controls.alpha) =
       abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult) TypeSubst.empty := by
-    apply (Ty.same_eq_true_iff _ _).mp
-    decide +kernel
+    simp [rawAnnotationSubstitution, TypeSubst.lookup]
   refine ⟨abstraction_variable_annotation_unlicensed polymorphic_result_admitted _, same, ?_⟩
   rw [same]
   exact abstraction_registered_instance polymorphic_result_admitted TypeSubst.empty
@@ -526,7 +548,14 @@ theorem malformed_public_instance_refused :
     typeFormedB polymorphicResult.context.signature
       (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult)
         UniformTypeDefinitionModels.Controls.malformedInstance) = false := by
-  decide +kernel
+  apply Bool.eq_false_iff.mpr
+  intro checked
+  have formed := (typeFormedB_eq_true_iff _ _).mp checked
+  rw [abstractionAnnotation] at formed
+  have carrier := (TypeFormed.function_components _ formed).2
+  have accepted := (typeFormedB_eq_true_iff _ _).mpr carrier
+  rw [UniformTypeDefinitionModels.Controls.malformed_carrier_refused] at accepted
+  cases accepted
 
 end Controls
 

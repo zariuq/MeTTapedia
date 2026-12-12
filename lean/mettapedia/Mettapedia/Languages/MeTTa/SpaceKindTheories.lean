@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceKindRefinement
-import Mettapedia.Data.KeyedContainers
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKindRefinement
+public import Mettapedia.Data.KeyedContainers
+import all Mathlib.Data.List.Sort
 
 /-!
 # Space kinds as theories over one signature
@@ -94,6 +97,9 @@ earlier state, satisfies exactly the same theories, and recovers its
 predecessor (`persistent_persistent`, `models_persistent_iff`,
 `versions_persistent`): persistence is consistent with every kind.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

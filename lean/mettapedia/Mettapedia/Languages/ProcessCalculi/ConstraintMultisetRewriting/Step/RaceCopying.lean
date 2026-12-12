@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceExperiments
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceExperiments
 
 /-!
 # What the experimenter cannot see without copying
@@ -20,6 +22,8 @@ several experiments from it (Abramsky 1987).
     with `b` and then either `c` or `d`; the second has committed. Telling these apart takes two
     experiments from the state reached after `a`, that is, a copy of it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

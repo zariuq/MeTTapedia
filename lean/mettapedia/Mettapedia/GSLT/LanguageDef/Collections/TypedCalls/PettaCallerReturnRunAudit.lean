@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunControls
+
+@[expose] public section
 
 /-! # Dependency audit for the all-phase retained typed-return development -/
 
@@ -35,7 +39,9 @@ private def roots : List Name :=
   for (name, info) in env.constants.toList do
     if roots.any (·.isPrefixOf name) then
       match info with
-      | .thmInfo _ =>
+      -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+      -- still reports their recorded axioms, so both kinds are audited the same way.
+      | .thmInfo _ | .axiomInfo _ =>
           checked := checked + 1
           let axioms ← liftCoreM (collectAxioms name)
           let bad := axioms.filter (· ∉ allowed)
@@ -45,3 +51,5 @@ private def roots : List Name :=
   for failure in failures do logError failure
   unless failures.isEmpty do throwError "typed caller-return axiom audit failed"
   logInfo m!"Typed caller-return namespaces: {checked} theorem declarations; standard axioms only"
+
+end

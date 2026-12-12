@@ -1,4 +1,9 @@
-import Mettapedia.Machines.ReadyQueue
+module
+
+public import Mettapedia.Machines.ReadyQueue
+meta import Mettapedia.Machines.ReadyQueue
+
+@[expose] public section
 
 open Mettapedia.Machines
 

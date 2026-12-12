@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeSigns
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeSigns
 
 /-!
 # Windowed Cole-Hopf Saturated Shift-Kernel: BridgeBounds
 
 Top-down bridge absolute coefficient bounds and zero-mass/nonzero-saturation obstructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

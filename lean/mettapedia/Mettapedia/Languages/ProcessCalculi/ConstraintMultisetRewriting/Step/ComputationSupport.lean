@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationEvolution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationEvolution
 
 /-!
 # Factored constant footprints for local certificate reuse
@@ -8,6 +10,9 @@ and its hole's footprint, including under binders. A submitted context cache
 is checked against that context before reuse. The resulting scope check
 derives the previously proved fresh-rule normality license.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

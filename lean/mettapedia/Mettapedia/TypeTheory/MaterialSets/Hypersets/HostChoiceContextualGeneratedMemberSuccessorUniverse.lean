@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedHypersetFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedHypersetFamilies
 
 /-!
 # A generated fixed-site successor of actual member-family codes
@@ -17,6 +19,9 @@ recipes and whole functors. It is distinct from a material site lift, an
 internal small universe or a transfinite closure construction. Optional
 host dependencies are inherited from the lower actual member model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

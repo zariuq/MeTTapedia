@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorFieldRepresentation
+module
+
+public import Mettapedia.Logic.HOL.ConstructorFieldRepresentation
 
 /-!
 # Predicate transport along a represented field embedding
@@ -9,6 +11,9 @@ Injectivity is obtained from the field roundtrip when reflecting membership
 on encoded values. No image condition on an arbitrary target predicate is
 assumed, and no source predicate is discarded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -71,7 +76,7 @@ def introduce (encode : Term Const Γ (source ⇒ target)) (predicate : Term Con
   exact ProofSyntax.castIndices rfl (instantiate_witness encode predicate (.app encode field) field).symm
     (.andI member (.eqRefl _))
 
-private def imageFromWitness (encode : Term Const Γ (source ⇒ target)) (stored : Term Const Γ target)
+def imageFromWitness (encode : Term Const Γ (source ⇒ target)) (stored : Term Const Γ target)
     (field : Term Const Γ source) (same : ProofSyntax Const Δ (.eq (.app encode field) stored)) :
     ProofSyntax Const Δ (.app (image encode) stored) := by
   apply ProofSyntax.impE (.eqPropER (image_apply encode stored))

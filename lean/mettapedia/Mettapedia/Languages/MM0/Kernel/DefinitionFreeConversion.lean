@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.Conversion
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Conversion
 
 /-!
 # Conversion in definition-free MM0 theories
@@ -7,6 +9,8 @@ Without definition bodies, typed conversion relates exactly equal expressions.
 This isolates the conversion boundary for compiling first-order rule theories:
 conversion nodes can be removed without changing a derivation's conclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

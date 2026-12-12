@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNative
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNative
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
 
 /-!
 # Building native expansions from finite proof-producing probes
@@ -14,6 +16,9 @@ no source semantics and does not turn incomplete probing into an empty result.
 The probe provider must establish its actual admission/refutation evidence;
 this module does not assume a general decision procedure for symbolic guards.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

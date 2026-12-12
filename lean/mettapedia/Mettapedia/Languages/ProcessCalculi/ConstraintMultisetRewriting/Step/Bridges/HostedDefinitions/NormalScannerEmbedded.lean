@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerReflection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalFrameReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerReflection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalFrameReflection
 
 /-!
 # Scanner certificates beneath real enclosing source frames
@@ -9,6 +11,9 @@ Its actual children retain both their inner certificate and the enclosing
 frame. The finished inner marker is a separate boundary: it certifies the
 native term and lets the enclosing computation consume that result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

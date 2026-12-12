@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTypingCore
-import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTypingCore
+public import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
 
 /-!
 # Supported source terms for finite Cost profiles
@@ -14,6 +16,9 @@ fragment theorem. Concrete sections discharge these inputs separately; the
 carrier itself contains no normalizer or assumed closure law. An equation
 path here retains the static fragment at every intermediate vertex.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

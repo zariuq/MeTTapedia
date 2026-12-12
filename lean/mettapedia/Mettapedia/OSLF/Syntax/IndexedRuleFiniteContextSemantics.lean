@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContexts
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContexts
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 
 /-!
 # Set-valued interpretation of finite event-variable contexts
@@ -9,6 +11,8 @@ of its event variables. These assignments form a functor from the finite
 context category to types. The constructor arrow is interpreted by the
 algebra's actual action on its recursive arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

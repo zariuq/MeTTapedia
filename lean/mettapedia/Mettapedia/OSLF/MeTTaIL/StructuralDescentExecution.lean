@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentFiniteServices
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionFrames
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentFiniteServices
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionFrames
 
 /-!
 # Generic finite-depth execution of typed recursive premises
@@ -14,6 +16,9 @@ carry the independent `RootFiring` judgment and every ordered child history.
 The depth parameter bounds nested rule calls only. It is not an operational
 step count, a work budget, or an exhaustive-coverage certificate by itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

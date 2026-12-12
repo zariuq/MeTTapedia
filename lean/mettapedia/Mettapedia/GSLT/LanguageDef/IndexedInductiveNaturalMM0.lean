@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalMegalodon
-import Mettapedia.Languages.MM0.NaturalFactsMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalMegalodon
+public import Mettapedia.Languages.MM0.NaturalFactsMeaning
+
+@[expose] public section
 
 /-!
 # Native MM0 natural-law readings on the authored natural carrier
@@ -145,3 +149,5 @@ theorem successor_output_accepted :
   rw [IndexedInductiveNaturalHOL.recurse_succ, IndexedInductiveNaturalHOL.recurse_zero]
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalMM0
+
+end

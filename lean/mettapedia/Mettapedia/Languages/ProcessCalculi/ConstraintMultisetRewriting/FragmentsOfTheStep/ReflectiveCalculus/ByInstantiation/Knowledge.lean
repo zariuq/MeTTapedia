@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Signature
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Signature
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
 
 /-!
 # The knowledge: name equivalence at closed names, nothing else
@@ -24,6 +26,9 @@ Why exactly this equality, and not syntax or the whole equations, is stated in `
 knowledge misses a communication through a received name, and the bag laws in the knowledge make
 heating ambiguous (`Mechanisms.bag_laws_split_two_ways` of the `react` placement).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

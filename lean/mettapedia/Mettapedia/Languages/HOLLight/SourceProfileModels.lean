@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RegisteredReplayModels
-import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.RegisteredReplayModels
+public import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
 /-!
 # Constructed model of the retained three-axiom source profile
 
@@ -12,6 +14,8 @@ a constructed full-domain model under the selected three-axiom policy. This
 reference-prefix route is separate from a model correspondence for the complete
 interleaved receiving history and from native implementation refinement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.SourceProfileModels
@@ -131,9 +135,12 @@ private theorem infinityTranslated : Translates [] (Source.infinityAxiom.toDB []
   simpa only [TypeCorrectTermSubstitution.ofTypes, TermSubst.typeInstance_identity]
     using Raw.infinityAxiom_translated TypeSubst.empty
 
-noncomputable def etaSourceSentence : SourceSentence := SourceSentence.ofTranslation Source.etaAxiom _ etaTranslated
-noncomputable def selectionSourceSentence : SourceSentence := SourceSentence.ofTranslation Source.selectionAxiom _ selectionTranslated
-noncomputable def infinitySourceSentence : SourceSentence := SourceSentence.ofTranslation Source.infinityAxiom _ infinityTranslated
+noncomputable def etaSourceSentence : SourceSentence := SourceSentence.ofTranslation Source.etaAxiom
+  (Raw.etaAxiom ((Ty.var (Name.global "A")).toHOL) ((Ty.var (Name.global "B")).toHOL)) (by exact etaTranslated)
+noncomputable def selectionSourceSentence : SourceSentence := SourceSentence.ofTranslation Source.selectionAxiom
+  (Raw.selectionAxiom ((Ty.var (Name.global "A")).toHOL)) (by exact selectionTranslated)
+noncomputable def infinitySourceSentence : SourceSentence := SourceSentence.ofTranslation Source.infinityAxiom
+  Raw.infinityAxiom (by exact infinityTranslated)
 
 theorem eta_formed : AnnotationsFormed Source.ontoResult.context.signature etaSourceSentence.canonical.term := by
   apply (checkSource_sound _ _ (show checkSource Source.ontoResult.context.signature
@@ -258,9 +265,15 @@ theorem reference_models (other : OperatorFamilies.{w}) (assignment : Assignment
     exact DefinitionHistorySchemas.ConstantHistory.record_models referenceHistory _ present
   · exact commitment_models other assignment commitment
 
-def etaCanonical : CanonicalTerm := CanonicalTerm.ofFormulaTranslation _ etaTranslated
-def selectionCanonical : CanonicalTerm := CanonicalTerm.ofFormulaTranslation _ selectionTranslated
-def infinityCanonical : CanonicalTerm := CanonicalTerm.ofFormulaTranslation _ infinityTranslated
+def etaCanonical : CanonicalTerm :=
+  CanonicalTerm.ofFormulaTranslation (Source.etaAxiom.toDB []) (φ := (Raw.etaAxiom ((Ty.var (Name.global "A")).toHOL) ((Ty.var (Name.global "B")).toHOL)))
+    (by exact etaTranslated)
+def selectionCanonical : CanonicalTerm :=
+  CanonicalTerm.ofFormulaTranslation (Source.selectionAxiom.toDB []) (φ := (Raw.selectionAxiom ((Ty.var (Name.global "A")).toHOL)))
+    (by exact selectionTranslated)
+def infinityCanonical : CanonicalTerm :=
+  CanonicalTerm.ofFormulaTranslation (Source.infinityAxiom.toDB []) (φ := Raw.infinityAxiom)
+    (by exact infinityTranslated)
 
 def commitments : List Sequent :=
   [⟨∅, etaCanonical⟩, ⟨∅, selectionCanonical⟩, ⟨∅, infinityCanonical⟩]

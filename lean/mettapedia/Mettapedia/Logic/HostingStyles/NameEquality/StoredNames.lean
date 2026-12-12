@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.LibraryOver
-import Mettapedia.Logic.HostingStyles.NameEquality.LocalTable
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.LibraryOver
+public import Mettapedia.Logic.HostingStyles.NameEquality.LocalTable
 
 /-!
 # Stored programs over the test of names
@@ -45,6 +47,9 @@ names serves as well.  In it the candidate answers the test of two of the
 names in one transition (`nameTest_localRun_step`), and no test of a name that
 the list does not hold (`nameTest_localRun_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

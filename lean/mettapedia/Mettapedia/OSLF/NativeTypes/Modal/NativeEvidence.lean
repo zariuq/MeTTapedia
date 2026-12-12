@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Equations
-import Mettapedia.GSLT.Core.InteractionEvent
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Equations
+public import Mettapedia.GSLT.Core.InteractionEvent
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

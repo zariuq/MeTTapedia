@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.FamilyEnclosingUniverseTower
-import Mathlib.Logic.Equiv.Sum
-import Mathlib.Logic.Embedding.Basic
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverseTower
+public import Mathlib.Logic.Equiv.Sum
+public import Mathlib.Logic.Embedding.Basic
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Full dependent closure prohibits semantic universe self-coding
@@ -23,6 +25,8 @@ unit codes. Hence the conditionally constructed unbounded tower has derived
 predicative ranks. The independently supplied small operator remains an
 existence assumption; no runtime operation or host profile is selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
 
 /-!
 # PNP v13: locked-layer CNF readout repair
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
 This module refines the manuscript CNF-readout interface with the locked-layer
 view used in v13 Proposition 4.10.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

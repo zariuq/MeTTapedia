@@ -1,6 +1,12 @@
-import Mettapedia.Languages.HOLLight.AdmittedNonbottomCompilation
-import Mettapedia.Logic.HOL.IndexedConstructorNonbottom
-import Mettapedia.Logic.HOL.ContextualInductionSchema
+module
+
+public import Mettapedia.Languages.HOLLight.AdmittedNonbottomCompilation
+public import Mettapedia.Logic.HOL.IndexedConstructorNonbottom
+public import Mettapedia.Logic.HOL.ContextualInductionSchema
+
+import all Mettapedia.Logic.HOL.ContextualInductionSchema
+
+@[expose] public section
 
 /-!
 # A constructor method compiled with an abstract child condition
@@ -160,3 +166,5 @@ def closedNames (prefixName : String) : ReverseTranslation.Naming
 #print axioms compileClosed
 
 end Mettapedia.Languages.HOLLight.AdmittedConstructorMethodCompilation
+
+end

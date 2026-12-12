@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.PfaffianContraction
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Descent
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.PfaffianContraction
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Descent
 
 /-!
 # Fermionic GHZ systems and their descent
@@ -15,6 +17,8 @@ Capping two sites of a signed matching sum is exact in every characteristic
 a fermionic GHZ system on at least four sites contracts to one on two fewer sites
 (`descent`).  Every even count therefore reduces to six (`no_isFermiGHZ_of_six`).
 -/
+
+@[expose] public section
 
 namespace GHZ.Fermionic
 

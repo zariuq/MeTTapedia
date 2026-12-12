@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakDeterminate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakDeterminate
 
 /-!
 # Branching bisimilarity: strong ⊂ branching ⊂ weak
@@ -23,6 +25,8 @@ to `K` or to `B`; `Q = {q}` offers `A` to `K` only. `K = {k}` offers an internal
 internal firing. They are not branching bisimilar: that answer passes through `K`, which can still
 do `C`, while `B` cannot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

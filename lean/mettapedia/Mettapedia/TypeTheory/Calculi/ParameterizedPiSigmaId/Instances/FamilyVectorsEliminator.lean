@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyVectors
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyVectors
+import all Init.Prelude
 
 /-!
 # The dependent eliminator of vectors as a declared family
@@ -24,6 +27,9 @@ the redex is typed at `P n (vcons A' m x xs)` and the reduct at `P (succ m) (vco
 and relating the two types needs `A' ≡ A` and `n ≡ succ m` from the typing of the scrutinee,
 that is, injectivity of `vec`, which is a consequence of normalization with families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

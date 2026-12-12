@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllEvidence
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllEvidence
 
 /-!
 # Context transport of the actual All predicate program
@@ -7,6 +9,9 @@ Substitution changes the element predicate, motive and original index/vector
 arguments while retaining the closed recursor, witness and pairing operations.
 The argument-congruence program preserves the supplied equality receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

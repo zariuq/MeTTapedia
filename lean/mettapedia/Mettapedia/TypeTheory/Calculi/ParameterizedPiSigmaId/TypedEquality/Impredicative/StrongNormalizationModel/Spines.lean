@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Equality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Inclusion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Equality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Inclusion
 
 /-!
 # Structural inclusion and the typing facts of spines
@@ -39,6 +41,8 @@ total, and every pair of values is related there anyway. The facts start at a
 declared constant, extend along an application, and pass along inclusion and
 conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingSelectionProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingSelectionProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSupport
 
 /-!
 # A finite stopping bound for the executable binding phase
@@ -11,6 +13,8 @@ binding within one plus the original active declaration count. Such a queue
 may still contain imitation, pruning, flexible pairs or general applications;
 stopping this phase does not declare those equations solved or impossible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -83,10 +87,7 @@ theorem stopping_bound (problem : Problem source) :
                       cases stopped with
                       | residual _ noBinding => exact .residual _ noBinding
                   | refuted impossible =>
-                      refine .refuted ?_
-                      intro Next next candidate solved
-                      have first := (ContextualRigidSolver.normalization_reduction normalized).compose update.valid
-                      obtain ⟨residual, restSolved, _⟩ := first.complete next candidate solved
-                      exact impossible next residual restSolved
+                      -- the run's own refutation already carries the proof
+                      exact .refuted _
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingTermination

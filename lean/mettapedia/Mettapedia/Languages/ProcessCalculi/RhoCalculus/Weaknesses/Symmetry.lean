@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommFootprint
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommFootprint
 
 /-!
 # Binary steps cannot break symmetry
@@ -50,6 +52,9 @@ The theorem is Bougé's and Palamidessi's symmetry argument (CSP without output 
 asynchronous pi-calculus with separate choice) restated for bag rules; it is stated here for
 every maximal run, not only for fair ones.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

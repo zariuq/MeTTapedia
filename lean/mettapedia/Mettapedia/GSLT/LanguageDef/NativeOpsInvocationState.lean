@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetValues
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetValues
 
 /-!
 # Invocation occurrence accounting
@@ -9,6 +11,8 @@ It records invocation order without limiting execution. Projection preserves
 every memory cell, ownership entry, context fault and allocator counter. Raw
 allocation/release effects preserve the cursor; a call ledger consumes it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Budgets.Laws
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.InPlaceAudit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveDriver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Budgets.Laws
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.InPlaceAudit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveDriver
 
 /-!
 # The unifier's three remaining budgets, as outcomes
@@ -29,6 +31,9 @@ or a refutation; a yes carries a principal answer (`principal_of_equal`), a no t
 store without a principal answer is exhausted at every budget, by every decision of stores**
 (`undecided_of_no_principal`): no budget can answer it, so for it exhaustion is the only honest outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
-import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+public import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
 
 /-!
 # Adequacy without covers: infinitary conjunctions, and one greatest fixed point
@@ -34,6 +36,8 @@ diamond, which over the step is OSLF's possibility over firings (`isat_dia_iff`)
 depth bound of finitary formulas; adequacy of the full μ-calculus on the unrestricted step is not
 claimed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

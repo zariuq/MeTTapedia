@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutCompleteness
 
 /-!
 # Guarded process executions are a family of cut-selected graph orders
@@ -7,6 +9,8 @@ Each family member fixes the predecessor subset of every guarded event.
 Within that member, the existing Kahn service computes an actual original
 execution. The union is exact for fresh, uniquely produced physical identities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

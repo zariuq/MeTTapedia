@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.BindingDecisionExactness
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingDecisionExactness
 
 /-!
 # Adequacy of the binding-decision language for the compiled evaluator
@@ -13,6 +15,9 @@ language definition is therefore not a description of the compiled decision
 trees beside their evaluator; it *is* their evaluator, and the Lean
 evaluator is now a proved reference for it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

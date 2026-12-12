@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.Seal.NativeContract
+module
+
+public import Mettapedia.Languages.MeTTa.Seal.NativeContract
+
+@[expose] public section
 
 /-!
 # A space reader is a distinct service facet
@@ -172,3 +176,5 @@ end Controls
 #print axioms Controls.nested_reference_refused
 
 end Mettapedia.Languages.MeTTa.Seal.ServiceView
+
+end

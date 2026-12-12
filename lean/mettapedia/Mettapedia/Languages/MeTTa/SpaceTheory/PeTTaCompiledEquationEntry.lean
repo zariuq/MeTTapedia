@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSourceSpecialization
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenHeadSlots
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSourceSpecialization
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenHeadSlots
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # Compiled equation entry in the live PeTTa evaluator
@@ -36,11 +41,10 @@ def parameterLayout (equation : Equation) : List String :=
 open Mettapedia.Languages.MeTTa.SubstitutionAlgebra (subst)
 open PeTTaOccurrenceSlots (capture force lower SlotTerm)
 
-private def renamedEnvironment (logical : SubstitutionAlgebra.Subst) (use : Nat) :
-    SubstitutionAlgebra.Subst :=
-  fun name =>
-    let fresh := Unifying.freshName use name
-    some ((logical fresh).getD (.var fresh))
+set_option quotPrecheck false in
+local notation "renamedEnvironment" => (fun (logical : SubstitutionAlgebra.Subst) (use : Nat) (name : String) =>
+  let fresh := Unifying.freshName use name
+  some ((logical fresh).getD (.var fresh)))
 
 private theorem subst_renamed (logical : SubstitutionAlgebra.Subst) (use : Nat) :
     ∀ source : Atom, subst (renamedEnvironment logical use) source = subst logical (Unifying.rename use source)
@@ -67,7 +71,8 @@ theorem captureRenamed_exact (layout : List String) (image : BindingVersions.Ima
 
 theorem captureRenamed_escape (layout : List String) (image : BindingVersions.Image) (use : Nat) :
     captureRenamed layout image.escape use = captureRenamed layout image use := by
-  simp only [captureRenamed, BindingVersions.escape_exact]
+  exact congrArg (fun logical => capture layout (renamedEnvironment logical use))
+    (BindingVersions.escape_exact image)
 
 structure CompiledEquation where
   occurrence : Nat
@@ -162,6 +167,7 @@ checked read stamp that entails the same ordered equation view. -/
 def CompiledHead.enter {head : String} (plan : CompiledHead head) (caller : Eval.Configuration)
     (bindings : Subst) (values : List Atom) (index fuel : Nat) :
     Option (Prefix sourceCore (readyCall caller bindings head values index) fuel) :=
+  letI : DecidableEq Equation := Equation.decideEq
   let live := SpaceSemantics.index caller.state.core
   if same : plan.authored = headEquations live head then
     if ordinary : (Eval.ioHead head || StdLib.known head) = false then
@@ -228,6 +234,7 @@ theorem CompiledHead.selectOpen_exact {head : String} (plan : CompiledHead head)
 
 def openApplication {head : String} (plan : CompiledHead head) (registry : Program) (live : List Equation)
     (bindings : Subst) (values : List Atom) (use : Nat) : Option (Unifying.Control × Nat) :=
+  letI : DecidableEq Equation := Equation.decideEq
   if plan.authored = live.filter (·.head == head) ∧ values.length ∈ Eval.arities registry head then
     plan.selectOpen bindings values use
   else Unifying.application registry live head values bindings use
@@ -441,10 +448,11 @@ def source (caller : Unifying.Configuration) (bindings : Subst) (target : Eval.T
     (written : Atom) (pending values : List Atom) (index : Nat) : Unifying.Configuration :=
   { caller with control := .arguments bindings target (written :: pending) values index }
 
-private def rawDemand (registry : Program) (target : Eval.Target) (index : Nat) : Bool :=
+set_option quotPrecheck false in
+local notation "rawDemand" => (fun (registry : Program) (target : Eval.Target) (index : Nat) =>
   match target with
   | .function head => Eval.argumentIsRaw registry head index
-  | .data => false
+  | .data => false)
 
 /-- The selected operand starts with its actual continuation, so subsequent
 effects and results use the source scheduler. -/
@@ -505,29 +513,34 @@ end ArgumentDemand
 
 namespace Examples
 
-private def nested (tag : String) (payload : Atom) : Atom :=
-  .expression [.symbol "Node", .expression [.symbol tag, payload]]
+set_option quotPrecheck false in
+local notation "nested" => (fun (tag : String) (payload : Atom) =>
+  Atom.expression [.symbol "Node", .expression [.symbol tag, payload]])
 
-private def hit : Equation :=
-  ⟨"pick", [nested "Left" (.var "value")],
-    .expression [.symbol "let", .var "bound", .var "value", .var "bound"]⟩
+set_option quotPrecheck false in
+local notation "hit" => (show Equation from ⟨"pick", [nested "Left" (.var "value")],
+    .expression [.symbol "let", .var "bound", .var "value", .var "bound"]⟩)
 
-private def absent : Equation := ⟨"pick", [nested "Right" (.var "value")], .symbol "miss"⟩
-private def tail : Equation := ⟨"pick", [.var "value"], .symbol "last"⟩
+set_option quotPrecheck false in
+local notation "absent" => (show Equation from ⟨"pick", [nested "Right" (.var "value")], .symbol "miss"⟩)
+set_option quotPrecheck false in
+local notation "tail" => (show Equation from ⟨"pick", [.var "value"], .symbol "last"⟩)
 
-private def exampleCall (rows : List Atom) : Eval.Configuration :=
-  Eval.start (NamedSpaces.Store.new rows []) (.symbol "start")
+set_option quotPrecheck false in
+local notation "exampleCall" => (fun (rows : List Atom) => Eval.start (NamedSpaces.Store.new rows []) (.symbol "start"))
 
-private def openCaller (rows : List Atom) : Unifying.Configuration :=
-  { state := NamedSpaces.Store.new rows [], control := .returned [], uses := 11 }
+set_option quotPrecheck false in
+local notation "openCaller" => (fun (rows : List Atom) => (show Unifying.Configuration from
+  { state := NamedSpaces.Store.new rows [], control := .returned [], uses := 11 }))
 
-private def openQueueSize (selected : Unifying.Configuration) : Nat × Nat :=
+set_option quotPrecheck false in
+local notation "openQueueSize" => (fun (selected : Unifying.Configuration) =>
   match selected.control with
   | .sequence queue _ => (queue.length, selected.uses)
-  | _ => (0, selected.uses)
+  | _ => (0, selected.uses))
 
 theorem open_capture_matches_each_repeated_occurrence :
-    let rows := [absent.toAtom, hit.toAtom, hit.toAtom, tail.toAtom]
+    let rows := [(absent).toAtom, (hit).toAtom, (hit).toAtom, (tail).toAtom]
     let registry := SpaceSemantics.index rows
     let bindings : Subst := [("held", nested "Left" (.var "unbound"))]
     let image := BindingVersions.Image.shared (.root bindings.lookup)
@@ -537,9 +550,9 @@ theorem open_capture_matches_each_repeated_occurrence :
   decide +kernel
 
 theorem stale_open_view_uses_current_ordered_occurrences :
-    let rows := [hit.toAtom, hit.toAtom]
+    let rows := [(hit).toAtom, (hit).toAtom]
     let registry := SpaceSemantics.index rows
-    let original := prepare (SpaceSemantics.index [hit.toAtom]) "pick"
+    let original := prepare (SpaceSemantics.index [(hit).toAtom]) "pick"
     let bindings : Subst := [("held", nested "Left" (.var "unbound"))]
     let image := BindingVersions.Image.shared (.root bindings.lookup)
     (stepCapturedOpen original (prepareOpenArguments ["held"] [.var "held"])
@@ -547,7 +560,7 @@ theorem stale_open_view_uses_current_ordered_occurrences :
   decide +kernel
 
 theorem compiled_occurrences_keep_order_and_equal_repetitions :
-    let rows := [absent.toAtom, hit.toAtom, hit.toAtom, tail.toAtom]
+    let rows := [(absent).toAtom, (hit).toAtom, (hit).toAtom, (tail).toAtom]
     let caller := exampleCall rows
     let plan := prepare (SpaceSemantics.index rows) "pick"
     let values := [nested "Left" (.symbol "payload")]
@@ -560,7 +573,7 @@ theorem compiled_occurrences_keep_order_and_equal_repetitions :
   decide +kernel
 
 theorem unrelated_definition_preserves_prepared_view :
-    let rows := [hit.toAtom]
+    let rows := [(hit).toAtom]
     let unrelated : Equation := ⟨"other", [], .symbol "separate"⟩
     let caller := exampleCall (unrelated.toAtom :: rows)
     let plan := prepare (SpaceSemantics.index rows) "pick"
@@ -569,20 +582,23 @@ theorem unrelated_definition_preserves_prepared_view :
       some (.returned [.symbol "payload"]) := by
   decide +kernel
 
-private def published : Equation := ⟨"read", [], .symbol "new"⟩
-private def writer : Equation := ⟨"read", [],
-  .expression [.symbol "add-atom", Effects.handleValue .self, published.toAtom]⟩
-private def old : Equation := ⟨"read", [], .symbol "old"⟩
+set_option quotPrecheck false in
+local notation "published" => (show Equation from ⟨"read", [], .symbol "new"⟩)
+set_option quotPrecheck false in
+local notation "writer" => (show Equation from ⟨"read", [],
+  .expression [.symbol "add-atom", Effects.handleValue .self, (published).toAtom]⟩)
+set_option quotPrecheck false in
+local notation "old" => (show Equation from ⟨"read", [], .symbol "old"⟩)
 
 theorem entered_choice_survives_write_and_new_call_declines_old_plan :
-    let rows := [writer.toAtom, old.toAtom]
+    let rows := [(writer).toAtom, (old).toAtom]
     let before := exampleCall rows
     let plan := prepare (SpaceSemantics.index rows) "read"
     let first := (plan.enter before [] [] 0 100).map (fun segment =>
       (segment.used, segment.target.control))
     let after := (run plan before [] [] 0 100).1
-    first = some (2, .evaluate [] writer.body) ∧
-      after.state.core = [writer.toAtom, old.toAtom, published.toAtom] ∧
+    first = some (2, .evaluate [] (writer).body) ∧
+      after.state.core = [(writer).toAtom, (old).toAtom, (published).toAtom] ∧
       after.control = .returned [Effects.boolean true, .symbol "old"] ∧
       (plan.enter after [] [] 0 100).isNone = true ∧
       (run plan after [] [] 0 100).1.control =
@@ -590,19 +606,21 @@ theorem entered_choice_survives_write_and_new_call_declines_old_plan :
   decide +kernel
 
 theorem partial_call_keeps_its_live_boundary :
-    let rows := [hit.toAtom]
+    let rows := [(hit).toAtom]
     let caller := exampleCall rows
     let plan := prepare (SpaceSemantics.index rows) "pick"
     (plan.enter caller [] [] 0 100).isNone = true ∧
       (run plan caller [] [] 0 100).1.control = .returned [Eval.partialValue "pick" []] := by
   decide +kernel
 
-private def alternativesAndUses : Unifying.Control × Nat → Nat × Nat
+set_option quotPrecheck false in
+local notation "alternativesAndUses" => (fun (selection : Unifying.Control × Nat) =>
+  match selection with
   | (.sequence selected _, used) => (selected.length, used)
-  | (_, used) => (0, used)
+  | (_, used) => (0, used))
 
 theorem unknown_head_field_remains_eligible_for_exact_unification :
-    let rows := [absent.toAtom, hit.toAtom]
+    let rows := [(absent).toAtom, (hit).toAtom]
     let program := SpaceSemantics.index rows
     let plan := prepare program "pick"
     (openApplication plan program program.equations [] [.var "argument"] 5).map alternativesAndUses =
@@ -610,7 +628,7 @@ theorem unknown_head_field_remains_eligible_for_exact_unification :
   decide +kernel
 
 theorem rigid_clash_keeps_the_clause_use_debit :
-    let rows := [absent.toAtom, hit.toAtom]
+    let rows := [(absent).toAtom, (hit).toAtom]
     let program := SpaceSemantics.index rows
     let plan := prepare program "pick"
     (openApplication plan program program.equations [] [nested "Left" (.var "argument")] 5).map

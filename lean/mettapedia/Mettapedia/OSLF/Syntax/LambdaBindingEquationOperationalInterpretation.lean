@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
-import Mettapedia.OSLF.Syntax.LambdaRulePolynomialMorphism
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+public import Mettapedia.OSLF.Syntax.LambdaRulePolynomialMorphism
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
 
 /-!
 # Relative interpretation of lambda syntax, equations, and rule evidence
@@ -12,6 +14,8 @@ history into an arbitrary target rule algebra. The construction retains the
 individual premises and their contexts; it does not identify them with an
 endpoint reduction predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

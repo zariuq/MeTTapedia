@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSumRoster
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSumRoster
 
 /-!
 # Finite active parameter interfaces as a secondary solver measure
@@ -9,6 +11,8 @@ It is monotone under roster inclusion and unchanged by an arity-preserving
 declaration equivalence. A distinguished port splits from its active others
 without imposing finiteness on their ambient carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

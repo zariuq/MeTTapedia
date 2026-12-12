@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochCacheExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlInstallExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochCacheExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlInstallExecution
 
 /-! The loaded install operation uses the exact next epoch plan and saves
 the old one with its complete runner. Fresh runner initialization is a
 separate common-runtime computation, with its result retained verbatim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

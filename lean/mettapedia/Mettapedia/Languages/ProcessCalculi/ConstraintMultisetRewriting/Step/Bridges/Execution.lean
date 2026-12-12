@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Actual firing runs and the existing operational path interface
@@ -10,6 +12,9 @@ retain the firing itself and convert back to the original dependent run.
 Neither construction enumerates rules, chooses a solver or requires finite
 branching. Recovering a successor path supplies a run, not a unique run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

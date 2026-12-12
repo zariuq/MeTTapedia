@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ActiveInferenceChoice
-import Mettapedia.CognitiveArchitecture.TransformActuation
+module
+
+public import Mettapedia.CognitiveArchitecture.ActiveInferenceChoice
+public import Mettapedia.CognitiveArchitecture.TransformActuation
 
 /-! # A sense, propose, fire and observe turn
 
@@ -10,6 +12,9 @@ model; a zero-evidence observation retains the world result and returns
 no posterior. All names, sensors, effectors and preferences belong to the
 embodiment supplied by the caller.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.ActiveInferenceChoice
 open Mettapedia.InformationTheory Mettapedia.ProbabilityTheory.BayesianInference

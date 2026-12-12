@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.GSLT.LanguageDef.IRPass
-import Mettapedia.GSLT.LanguageDef.PatternPlanBindingDecisionCompilation
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.Core.ConservativeExtension
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.GSLT.LanguageDef.IRPass
+public import Mettapedia.GSLT.LanguageDef.PatternPlanBindingDecisionCompilation
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.Core.ConservativeExtension
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
 
 /-!
 # The binding-decision language
@@ -27,6 +29,9 @@ The authored language is proved exact against an independent typed
 reference machine on every encoded state, so the later adequacy of that
 machine to the compiled decision evaluator transfers to the language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -174,7 +179,7 @@ def machineStep? : MachineState → Option MachineState
 
 /-! ## Authored syntax -/
 
-private def constructor (label category : String)
+def constructor (label category : String)
     (parameters : List (String × TypeExpr)) : GrammarRule :=
   { label
     category

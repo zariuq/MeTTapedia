@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Tactic
 
 /-!
 # Finite Fisher information under deterministic coarse-graining
@@ -27,6 +29,8 @@ References:
 * L. L. Campbell, "An extended Chentsov characterization of the information
   metric", Proceedings of the AMS 98 (1986), 135--141.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

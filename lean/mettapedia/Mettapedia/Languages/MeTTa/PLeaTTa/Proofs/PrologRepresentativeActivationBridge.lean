@@ -9,10 +9,15 @@ Main exports:
   SharedCanonicalEquationsAgree,
   OrderedTreeMgu.unifyB_exists_canonical_alpha_mgu
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationUnifierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAlphaFreshFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationUnifierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAlphaFreshFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRepresentativeActivationBridge
 
@@ -1830,9 +1835,9 @@ theorem
 
 /-! ## Anti-vacuity: the representative must stay below the reservation -/
 
-private def captureWitnessIdentity : LogicVar := .generated 7
+def captureWitnessIdentity : LogicVar := .generated 7
 
-private def captureWitnessRepresentative : TreeSubstitution :=
+def captureWitnessRepresentative : TreeSubstitution :=
   [(captureWitnessIdentity, .node (.atom "captured") [])]
 
 /-- If the hidden representative is allowed to own a freshly reserved clause

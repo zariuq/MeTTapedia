@@ -1,10 +1,14 @@
-import Mettapedia.Logic.ProjectedObservations
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mettapedia.Logic.ProjectedObservations
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Basic
 
 /-! Boundary controls for converse claims: cardinality needs inclusion and
 finiteness; universal logical queries need a consistency check before they
 can authorize an operational action. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

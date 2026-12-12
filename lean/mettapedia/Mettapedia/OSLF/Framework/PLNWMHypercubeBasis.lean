@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.LanguageMorphism
+module
+
+public import Mettapedia.OSLF.Framework.LanguageMorphism
 
 /-!
 # PLN/WM Hypercube Basis (GSLT-Oriented Prototype)
@@ -10,6 +12,9 @@ This module provides:
 3. Path-level transport theorems for multi-step reductions.
 4. A concrete PLN/WM axis prototype for OSLF/GSLT integration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
 

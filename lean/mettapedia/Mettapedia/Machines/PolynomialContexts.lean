@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PolyCursor
+module
+
+public import Mettapedia.Machines.PolyCursor
 
 /-!
 # Polynomial derivatives and compositional one-hole contexts
@@ -8,6 +10,8 @@ by recursion on a polynomial expression. Its interpretation is equivalent to
 the existing `PolyCursor.Hole`. Product and composition laws therefore concern
 independently constructed containers and contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

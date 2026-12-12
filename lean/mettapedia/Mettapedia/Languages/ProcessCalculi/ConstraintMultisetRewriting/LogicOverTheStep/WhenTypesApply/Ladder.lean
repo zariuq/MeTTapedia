@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.OneLetterChain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ParityBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.OneLetterChain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ParityBoundary
 
 /-!
 # The ladder on the step: finitary ⊊ fixed-point ⊊ infinitary
@@ -35,6 +37,8 @@ reach is the number of copies of `T` (`ParityBoundary.reach_of_consistent`), and
 fixed point above counts them. So a fixed point counts what the step can unfold, and nothing that the
 step leaves still.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

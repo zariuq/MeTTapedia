@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.SharedApproximationPackage
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.SharedApproximationPackage
 
 /-!
 # Fefferman-Style Target Backward Interface
@@ -18,6 +20,8 @@ The key split is:
 So the file does not claim the theorem.  It states, in Lean, the exact local
 "tendrils floating backward" from the target to the present route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

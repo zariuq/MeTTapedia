@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFrames
-import Mettapedia.Languages.HOLLight.ExportReplay
-import Mettapedia.Languages.HOLLight.NativeCertificateExport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFrames
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public import Mettapedia.Languages.HOLLight.NativeCertificateExport
 
 /-! # Exporting Tier-0 HOL evidence to native replay
 
@@ -21,6 +23,9 @@ addresses and uses the existing registered declaration checks. The wire
 export of a proof in an installed signature is a separate operation.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLLightTransport
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight Mettapedia.Logic
@@ -28,7 +33,7 @@ open ProofExecution (Origin Receipt)
 open Scoped
 variable (policy : AxiomPolicy) [DecidablePred policy]
 
-private def nodeId : Kid → Option Nat
+def nodeId : Kid → Option Nat
   | .node i => some i
   | .hyp _ => none
 
@@ -37,7 +42,7 @@ private theorem parent_ids (ids : List Nat) : (ids.map Kid.node).mapM nodeId = s
   | nil => rfl
   | cons i is ih => simp [List.mapM_cons,nodeId,ih]
 
-private def readRow (n : Node (presentation (theory policy))) (origin : Origin) : Option Receipt :=
+def readRow (n : Node (presentation (theory policy))) (origin : Origin) : Option Receipt :=
   match n with
   | (.applyRule (request,claim),[],kids) =>
     (kids.mapM nodeId).map fun parents => ⟨claim,request,parents,origin⟩
@@ -221,13 +226,13 @@ theorem flat_round_trip {keys tape g} (link : Flat.Linked (theory policy) keys t
     fromFlat? policy keys tape origins root claim = fromDAG? policy g origins root claim := by
   simp [fromFlat?,resolve_linked policy link]
 
-private structure Pending where
+structure Pending where
   request : RuleRequest
   claim : Theorem
   parentsRev : List Nat
 
 /-- Returns are numbered in postorder. The extra outer return is checked at the root. -/
-private def reify (origin : Nat → Origin) : Tape → List Pending → Array Receipt → Option ProofSystem.Certificate
+def reify (origin : Nat → Origin) : Tape → List Pending → Array Receipt → Option ProofSystem.Certificate
   | .enter (.inference (.applyRule (r,c))) :: cs,stack,cache =>
       reify origin cs (⟨r,c,[]⟩ :: stack) cache
   | .ret :: cs,frame :: stack,cache => do

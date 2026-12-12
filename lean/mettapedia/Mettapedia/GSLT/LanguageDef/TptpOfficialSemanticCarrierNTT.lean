@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrier
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrier
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Sparse native types for the official TPTP semantic carrier
@@ -19,6 +21,8 @@ proof search or proof checking.
 
 set_option autoImplicit false
 set_option maxRecDepth 10000
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrierNTT
 
@@ -51,27 +55,71 @@ def documentNativeType :=
 def derivationNativeType :=
   carrierNativeType "TptpSemantic:derivation"
 
-private def familyInputNativeType (payloadSort : String) :=
+/-- Use the carrier's checked family row, including its distinct payload sort. -/
+def familyInputNativeType (slot : Fin 6) :=
   contextualCarrierNativeType "TptpSemantic:annotated-input"
-    (symbolicFamilyInputContext payloadSort)
+    (symbolicFamilyInputContext (familyInputSignature slot).2)
+
+theorem family_input_inhabits_native_type (slot : Fin 6) :
+    (familyInputNativeType slot).pred.1
+      (symbolicFamilyInput (familyInputSignature slot).1) :=
+  familyInput_admitted slot
+
+private theorem same_family_of_payload (left right : Fin 6)
+    (same : (familyInputSignature left).2 = (familyInputSignature right).2) : left = right := by
+  have distinct : ∀ i j : Fin 6,
+      (familyInputSignature i).2 = (familyInputSignature j).2 → i = j := by
+    decide +kernel
+  exact distinct left right same
+
+/-- A symbolic family input passes exactly when the selected constructor and
+the payload context belong to the same family. -/
+theorem family_input_admitted_iff (constructor payload : Fin 6) :
+    checkHasType language (symbolicFamilyInputContext (familyInputSignature payload).2) []
+      (symbolicFamilyInput (familyInputSignature constructor).1)
+      (.base "TptpSemantic:annotated-input") = true ↔ constructor = payload := by
+  constructor
+  · intro accepted
+    change checkHasType language (symbolicFamilyInputContext (familyInputSignature payload).2) []
+      (.apply (familyInputRule constructor).label [.fvar "occurrence", .fvar "formula", .fvar "span"])
+      (.base "TptpSemantic:annotated-input") = true at accepted
+    simp only [checkHasType, List.isEmpty_cons, Bool.false_and, Bool.false_or,
+      List.any_eq_true, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at accepted
+    obtain ⟨selected, member, ⟨⟨⟨sameLabel, _⟩, _⟩, arguments⟩⟩ := accepted
+    have row : selected = familyInputRule constructor :=
+      List.inj_on_of_nodup_map
+        (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language language_validate)
+        member (familyInputRule_mem_language constructor) sameLabel
+    rw [row] at arguments
+    change checkArgumentsHaveTypes language
+      (symbolicFamilyInputContext (familyInputSignature payload).2) []
+      [.fvar "occurrence", .fvar "formula", .fvar "span"]
+      [.simple "occurrence" (.base "TptpSemantic:occurrence-id"),
+       .simple "formula" (.base (familyInputSignature constructor).2),
+       .simple "span" (.base "Tptp92Ast:source-span")] = true at arguments
+    simp [checkArgumentsHaveTypes, WellSorted.parameterType?, WellSorted.matchesParameterRepresentation?,
+      checkHasType, symbolicFamilyInputContext] at arguments
+    exact same_family_of_payload _ _ arguments.symm
+  · rintro rfl
+    exact familyInput_admitted _
 
 def thfInputNativeType :=
-  familyInputNativeType "Tptp92Ast:thf-annotated"
+  familyInputNativeType 0
 
 def tffInputNativeType :=
-  familyInputNativeType "Tptp92Ast:tff-annotated"
+  familyInputNativeType 1
 
 def tcfInputNativeType :=
-  familyInputNativeType "Tptp92Ast:tcf-annotated"
+  familyInputNativeType 2
 
 def fofInputNativeType :=
-  familyInputNativeType "Tptp92Ast:fof-annotated"
+  familyInputNativeType 3
 
 def cnfInputNativeType :=
-  familyInputNativeType "Tptp92Ast:cnf-annotated"
+  familyInputNativeType 4
 
 def tpiInputNativeType :=
-  familyInputNativeType "Tptp92Ast:tpi-annotated"
+  familyInputNativeType 5
 
 def symbolicDocumentNativeType :=
   contextualCarrierNativeType "TptpSemantic:document"
@@ -84,32 +132,32 @@ def symbolicDerivationNativeType :=
 theorem thf_input_inhabits_native_type :
     thfInputNativeType.pred.1
       (symbolicFamilyInput "tptp-semantic:thf-input") :=
-  thf_symbolic_input_admitted
+  family_input_inhabits_native_type 0
 
 theorem tff_input_inhabits_native_type :
     tffInputNativeType.pred.1
       (symbolicFamilyInput "tptp-semantic:tff-input") :=
-  tff_symbolic_input_admitted
+  family_input_inhabits_native_type 1
 
 theorem tcf_input_inhabits_native_type :
     tcfInputNativeType.pred.1
       (symbolicFamilyInput "tptp-semantic:tcf-input") :=
-  tcf_symbolic_input_admitted
+  family_input_inhabits_native_type 2
 
 theorem fof_input_inhabits_native_type :
     fofInputNativeType.pred.1
       (symbolicFamilyInput "tptp-semantic:fof-input") :=
-  fof_symbolic_input_admitted
+  family_input_inhabits_native_type 3
 
 theorem cnf_input_inhabits_native_type :
     cnfInputNativeType.pred.1
       (symbolicFamilyInput "tptp-semantic:cnf-input") :=
-  cnf_symbolic_input_admitted
+  family_input_inhabits_native_type 4
 
 theorem tpi_input_inhabits_native_type :
     tpiInputNativeType.pred.1
       (symbolicFamilyInput "tptp-semantic:tpi-input") :=
-  tpi_symbolic_input_admitted
+  family_input_inhabits_native_type 5
 
 theorem document_inhabits_native_type :
     symbolicDocumentNativeType.pred.1
@@ -140,11 +188,9 @@ theorem thf_constructor_rejects_fof_payload :
     ¬ (contextualCarrierNativeType "TptpSemantic:annotated-input"
         (symbolicFamilyInputContext "Tptp92Ast:fof-annotated")).pred.1
       (symbolicFamilyInput "tptp-semantic:thf-input") := by
-  change ¬ (checkHasType language
-    (symbolicFamilyInputContext "Tptp92Ast:fof-annotated") []
-    (symbolicFamilyInput "tptp-semantic:thf-input")
-    (.base "TptpSemantic:annotated-input") = true)
-  decide +kernel
+  intro accepted
+  exact (by decide : (0 : Fin 6) ≠ 3)
+    ((family_input_admitted_iff 0 3).mp accepted)
 
 /-- A document is not silently admitted as a derivation merely because both
 are append-only semantic roots over the same source identity. -/

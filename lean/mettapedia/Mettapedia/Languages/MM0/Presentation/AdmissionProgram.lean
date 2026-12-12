@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissionData
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissionData
 
 /-!
 # Authored sequential MM0 admission
@@ -7,6 +9,9 @@ All checks read the preceding theory. Only a successful authorization reaches
 the storage update. The public initial entry takes commands and constructs the
 empty theory itself; it does not accept a caller-supplied theorem store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -18,12 +23,12 @@ open ComputationalDefinitions ComputationalConversion ComputationalProof Computa
 open ComputationalDefinitionAdmission
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
-private def both (left right : Term) : Term := c "mm0:form-and" [left, right]
-private def state : Term := .list [.sym "MM0:Theory", v "sorts", v "terms", v "definitions", v "theorems"]
-private def fresh (table : String) : Term := c "mm0:admission-fresh" [v table, v "index"]
-private def consEntry (value table : String) : Term :=
+def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+def v (name : String) : Term := .var name
+def both (left right : Term) : Term := c "mm0:form-and" [left, right]
+def state : Term := .list [.sym "MM0:Theory", v "sorts", v "terms", v "definitions", v "theorems"]
+def fresh (table : String) : Term := c "mm0:admission-fresh" [v table, v "index"]
+def consEntry (value table : String) : Term :=
   c "nik:list-cons" [.list [v "index", v value], v table]
 
 def admissionEquations : Program := [
@@ -84,7 +89,7 @@ def admissionProgram : Program := bodyProgram ++ admissionEquations
 theorem admissionEquations_disjoint :
     ∀ equation ∈ admissionEquations, equation.head ∉ bodyProgram.calledHeads := by
   simp only [bodyProgram, bodyBase, declarationProgram, proofProgram, conversionProgram, unfoldingProgram,
-    ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+    ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
   decide
 
 theorem admissionProgram_leftLinear : LeftLinear admissionProgram := by

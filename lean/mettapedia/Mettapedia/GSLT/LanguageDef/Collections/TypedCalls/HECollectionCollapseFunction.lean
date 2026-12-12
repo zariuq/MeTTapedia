@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseControl
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseControl
 
 /-!
 # The authored collapse function shell
@@ -8,6 +10,8 @@ square/range child is captured there, its saved occurrences pass through the
 authored fold, and the function consumes the resulting return instruction.
 The input is source syntax, not an assumed collection result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

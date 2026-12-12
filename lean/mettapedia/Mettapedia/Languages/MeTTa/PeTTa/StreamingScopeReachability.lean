@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingScopePreservation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingScopePreservation
 
 /-!
 # Actual streaming entry, prefixes and next-request freshness
@@ -8,6 +10,8 @@ support in the full world/frontier. The next activation is apart from actual
 retained cells and returned binding/value records. Marker association remains
 separate from logical-variable support.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

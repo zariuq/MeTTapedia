@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCwf
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCwf
 
 /-!
 # Typed-equal annotations compare the actual context extensions
@@ -9,6 +11,8 @@ conversion. Its substitution code is the identity, but the source and target
 annotations need not be equal or raw-convertible. Reindexing and pairing
 compatibilities consume the same earned conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

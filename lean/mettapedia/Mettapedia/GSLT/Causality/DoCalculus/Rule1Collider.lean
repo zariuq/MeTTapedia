@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Adjustment
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Adjustment
 
 /-!
 # A collider separates only after the incoming arrows are deleted
@@ -9,6 +11,8 @@ same sets are fully d-separated. This is the separation hypothesis of
 do-calculus rule 1, and it is not the separation hypothesis of the corollary
 that starts from the outgoing-deleted graph.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

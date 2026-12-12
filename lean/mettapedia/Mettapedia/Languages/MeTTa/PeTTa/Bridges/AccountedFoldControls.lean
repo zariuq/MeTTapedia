@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AccountedFoldEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldRegionEntryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AccountedFoldEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldRegionEntryControls
 
 /-! Complete operand receipts, callback pages and paid fallback controls. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

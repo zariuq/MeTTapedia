@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceSelection
 
 /-!
 # Held branch delivery under retained contextual frames
@@ -7,6 +9,8 @@ An Atom formal delivers its authored syntax. The conditional's branch packet
 therefore keeps both branch programs inert while its Bool condition is run.
 These are compositions of the existing source argument rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientFrame
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientFrame
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientFrame
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mathlib.Data.Multiset.Defs
 /-!
 # One representation of names: pre-dotting inside patterns
 
@@ -53,6 +58,9 @@ whose continuation reads its pattern's variables, the two differ: `(R)` as writt
     (`predotU_closeIn`, `predotU_canonicalBag`), and which is not the made quote modulo the bag laws for any
     closed reduct with a variable (`canonicalBag_not_made_quote`; instance `closed_quote_not_made_quote`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -377,9 +385,9 @@ theorem predotU_injective : Function.Injective predotU := by
           simp only [Pattern.apply.injEq] at h
           obtain ⟨rfl, lists⟩ := h
           by_cases isFor : c = "MFor"
-          · rw [if_pos isFor, if_pos isFor] at lists
+          · rw [ite_eq_left isFor, ite_eq_left isFor] at lists
             rw [predotUFor_inj ih lists]
-          · rw [if_neg isFor, if_neg isFor] at lists
+          · rw [ite_eq_right isFor, ite_eq_right isFor] at lists
             rw [map_inj_of ih lists]
       | _ => simp [predotU] at h
   | lambda nm body ih =>
@@ -731,7 +739,7 @@ theorem predotU_of_guardFree (p : Pattern) (free : guardFree p = true) : predotU
   | apply c args ih =>
       intro free
       simp only [guardFree, Bool.and_eq_true, bne_iff_ne, ne_eq, guardFreeList_iff] at free
-      rw [predotU_apply, if_neg free.1]
+      rw [predotU_apply, ite_eq_right free.1]
       congr 1
       conv => rhs; rw [← List.map_id args]
       exact List.map_congr_left fun q member => ih q member (free.2 q member)
@@ -892,8 +900,8 @@ theorem predotU_psubst_of_stable {τ : PSubst}
       rw [psubstApply, predotU_apply, predotU_apply, psubstApply]
       congr 1
       by_cases isFor : c = "MFor"
-      · rw [if_pos isFor, if_pos isFor]
-        rw [binders_apply, if_pos isFor] at outside
+      · rw [ite_eq_left isFor, ite_eq_left isFor]
+        rw [binders_apply, ite_eq_left isFor] at outside
         match args, ih, outside with
         | t :: x :: k :: rest, ih, outside =>
             rw [bindersFor_cons3] at outside
@@ -933,8 +941,8 @@ theorem predotU_psubst_of_stable {τ : PSubst}
             have pSame := ih p (by simp) fun y inside => outside y (by simp [inside])
             have qSame := ih q (by simp) fun y inside => outside y (by simp [inside])
             simp only [List.map_cons, List.map_nil, predotUFor, pSame, qSame]
-      · rw [binders_apply, if_neg isFor] at outside
-        simp only [if_neg isFor, List.map_map]
+      · rw [binders_apply, ite_eq_right isFor] at outside
+        simp only [ite_eq_right isFor, List.map_map]
         exact List.map_congr_left fun q member =>
           ih q member fun y inside => outside y (List.mem_flatMap.mpr ⟨q, member, inside⟩)
   | lambda nm body ih =>

@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypeScope
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypeScope
 
 /-! # Exact reverse operation for source HOL type instantiation -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 open HOLNativeInference.TypeInstantiation HOLNativeTypeTotal

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClose
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClose
 
 /-!
 # Replicated molecules by classes of places
@@ -9,6 +11,9 @@ component of a molecule is the pattern of the canonical block of its places, rep
 already (`moleculeEntry_prune`), so the replicated molecules of a block are the entries of its classes of places
 (`replicatedOf_eq_entries`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Nostr.Mailbox
-import Mettapedia.Protocols.ClawMail
+module
+
+public import Mettapedia.Protocols.Nostr.Mailbox
+public import Mettapedia.Protocols.ClawMail
 
 /-!
 # From Nostr mail to claw-mail
@@ -27,6 +29,8 @@ The theorems:
   `nostr.` namespace, so none poses as a local agent.
 - `bridgeAll_frame`: bridging leaves every other channel's inbox as it was.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Nostr
 

@@ -1,28 +1,33 @@
-import Mettapedia.Languages.Datalog.Observation
-import Mettapedia.Languages.Datalog.ComparisonControls
+module
+
+public import Mettapedia.Languages.Datalog.Observation
+public import Mettapedia.Languages.Datalog.ComparisonControls
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Datalog.Observation.Controls
 
-private def edge (first second : Int) : GroundFact :=
+def edge (first second : Int) : GroundFact :=
   ⟨["Edge"], [.number first, .number second]⟩
 
-private def answer (value : Int) : GroundFact := ⟨["Answer"], [.number value]⟩
+def answer (value : Int) : GroundFact := ⟨["Answer"], [.number value]⟩
 
-private def clause : Clause :=
+def clause : Clause :=
   ⟨⟨["Answer"], [.var "X"]⟩,
     [.atom ⟨["Edge"], [.var "X", .var "Y"]⟩,
      .atom ⟨["Edge"], [.var "Y", .literal (.number 9)]⟩,
      .comparison ⟨.less, .var "Y", .literal (.number 3)⟩]⟩
 
-private def known : List GroundFact :=
+def known : List GroundFact :=
   [edge 0 1, edge 0 2, edge 1 9, edge 2 9, edge 0 4, edge 4 9]
 
-private def key (via : Int) : DerivationKey :=
+def key (via : Int) : DerivationKey :=
   ⟨7, [("X", .number 0), ("Y", .number via)], [edge 0 via, edge via 9]⟩
 
-private def policy := Comparisons.Controls.integerPolicy
+def policy := Comparisons.Controls.integerPolicy
 
 theorem two_routes_one_fact :
     factSet policy 7 clause known = {answer 0} ∧

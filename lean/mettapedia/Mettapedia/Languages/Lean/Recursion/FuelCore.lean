@@ -1,10 +1,17 @@
-import Mettapedia.Languages.Lean.Recursion.FuelDerive
-import Mettapedia.Languages.Lean.Recursion.MergeRank
-import Mettapedia.Languages.Lean.Recursion.MinFacBudget
-import Mathlib.Data.Nat.Factors
-import Init.Data.List.Sort.Basic
+module
+
+public import Mettapedia.Languages.Lean.Recursion.FuelDerive
+public import Mettapedia.Languages.Lean.Recursion.MergeRank
+public import Mettapedia.Languages.Lean.Recursion.MinFacBudget
+public import Mathlib.Data.Nat.Factors
+public import Init.Data.List.Sort.Basic
+-- The fuel derivation reads the measured source definitions' bodies, which only the full upstream modules provide.
+import all Init.Data.Nat.Gcd
+import all Init.Data.List.Sort.Basic
 
 /-! Measured source functions with generated structural-fuel interfaces. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Recursion.FuelCore
 

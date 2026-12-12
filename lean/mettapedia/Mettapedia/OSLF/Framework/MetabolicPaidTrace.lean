@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Consciousness.PaidWorkspaceExperiments
+module
+
+public import Mettapedia.CognitiveArchitecture.Consciousness.PaidWorkspaceExperiments
 
 /-!
 # Actual paid learner events before metabolic coupling
@@ -10,6 +12,9 @@ charge, and the purse before the event is exactly its charge plus the purse
 afterwards. This exposes the individual payments that a metabolic controller
 must implement, rather than appending a withdrawal to an already read answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # Constant restrictions preserved by total unification
@@ -9,6 +11,9 @@ symbols remain unrestricted. The argument sanitizes constants in a competing
 unifier, then uses the actual solver's most-generality theorem: substitution
 cannot remove a constant already present in an image of the returned unifier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.UnificationRestriction
 
@@ -123,7 +128,7 @@ theorem unifyTotal_respects (safe : σ.constants → Prop) [DecidablePred safe]
 
 namespace Controls
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   constants := Nat
   vars := Nat
   relationSymbols := Empty
@@ -131,9 +136,9 @@ private abbrev signature : LPSignature where
   functionSymbols := Unit
   functionArity := fun _ => 1
 
-private def allowed (constant : signature.constants) : Prop := constant = 0
+def allowed (constant : signature.constants) : Prop := constant = 0
 
-private instance : DecidablePred allowed := fun constant => inferInstanceAs (Decidable (constant = 0))
+instance : DecidablePred allowed := fun constant => inferInstanceAs (Decidable (constant = 0))
 private instance : DecidableEq signature.vars := inferInstanceAs (DecidableEq Nat)
 private instance : DecidableEq signature.constants := inferInstanceAs (DecidableEq Nat)
 private instance : DecidableEq signature.functionSymbols := inferInstanceAs (DecidableEq Unit)

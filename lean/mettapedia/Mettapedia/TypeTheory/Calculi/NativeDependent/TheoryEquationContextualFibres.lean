@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.CategoryTheory.Opposites
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualQuotient
+module
+
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.CategoryTheory.Opposites
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualQuotient
 
 /-!
 # Equation-extended native fibres
@@ -10,6 +12,8 @@ the extended theory. Reindexing descends through both family equality and
 the extended substitution-arrow congruence. Actual quotient presheaves and
 the natural type projection retain every admitted mixed raw context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

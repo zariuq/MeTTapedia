@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Sort
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Sort
 
 /-!
 # Dense ranks for unfinished producer frames
@@ -10,6 +13,8 @@ retirement is a separate obligation: a reused position is not a producer identit
 These laws justify the representation change, not the entire native SCC algorithm.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ActiveProducerRanks
@@ -17,7 +22,9 @@ namespace Mettapedia.Machines.ActiveProducerRanks
 structure Stack where
   labels : List Nat
   next : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr Stack
 
 def Valid (stack : Stack) : Prop :=
   stack.labels.Pairwise (· < ·) ∧ ∀ label ∈ stack.labels, label < stack.next
@@ -54,7 +61,9 @@ theorem retire_valid (keep : Nat) (stack : Stack) (valid : Valid stack) :
 def label (stack : Stack) (rank : Fin stack.labels.length) : Nat := stack.labels.get rank
 
 theorem label_strictMono (stack : Stack) (valid : Valid stack) :
-    StrictMono (label stack) := List.pairwise_iff_get.mp valid.1
+    StrictMono (label stack) := by
+  intro a b ordered
+  exact List.Pairwise.rel_getElem_of_lt a.isLt b.isLt valid.1 ordered
 
 theorem comparison_lt (stack : Stack) (valid : Valid stack)
     (a b : Fin stack.labels.length) : label stack a < label stack b ↔ a < b :=

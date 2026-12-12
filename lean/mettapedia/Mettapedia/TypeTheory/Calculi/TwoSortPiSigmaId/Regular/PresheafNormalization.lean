@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.PresheafSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.PresheafSemantics
 
 /-!
 # Normalization and substitution of represented regular terms
@@ -12,6 +14,9 @@ term, not as an equality of unreduced syntax.
 This normal-form observation retains the source type index. It is not a
 quotient of the whole CwF's contexts and types by conversion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SyntacticCwf
 

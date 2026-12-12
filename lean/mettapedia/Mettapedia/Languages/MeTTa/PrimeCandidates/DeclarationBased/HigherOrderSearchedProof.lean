@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.BoundedHOLProofPlanning
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeGenericProofCompilerCallGuardSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.Telescopes
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.BoundedHOLProofPlanning
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeGenericProofCompilerCallGuardSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.Telescopes
 
 /-!
 # A searched higher-order theorem, compiled and interpreted natively
@@ -15,6 +17,9 @@ operational invariant. The exact searched tree supplies both native typing
 and denotation. A smaller depth or an empty instantiation inventory fails
 without refuting this same theorem.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -34,7 +39,7 @@ open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 open FormationSensitiveHOLGenericProofInstances.CallGuard
 
-private instance (type : Ty Unit) : DecidableEq (Constant type) := fun first second => by
+instance (type : Ty Unit) : DecidableEq (Constant type) := fun first second => by
   cases first <;> cases second
   all_goals first | exact .isTrue rfl | exact .isFalse (by intro same; cases same)
 

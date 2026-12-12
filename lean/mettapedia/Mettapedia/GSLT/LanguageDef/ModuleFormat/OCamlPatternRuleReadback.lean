@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternCoverage
 
 /-! Both emitted pattern-rule forms preserve the source match and its
 environment extension. Clause priority and failed-match service execution
 remain separate controller obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

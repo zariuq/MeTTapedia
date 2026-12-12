@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
-import Mettapedia.Logic.MarkovLogicClauseSemantics
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+public import Mettapedia.Logic.MarkovLogicClauseSemantics
 
 /-!
 # Exact rational ground Markov logic features
@@ -7,6 +9,8 @@ import Mettapedia.Logic.MarkovLogicClauseSemantics
 Both clause potentials are explicit. Classical exponential log-weights
 can be run here when their potentials have an exact rational representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

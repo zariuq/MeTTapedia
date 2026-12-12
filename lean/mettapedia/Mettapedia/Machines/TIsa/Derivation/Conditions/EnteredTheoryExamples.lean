@@ -1,11 +1,16 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredTheory
-import Mettapedia.Machines.TIsa.Derivation.Conditions.CapturedAskCompilation
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredTheory
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.CapturedAskCompilation
 
 /-!
 A read of a head can depend on an equation and a type assignment as well as on the
 definition itself. Here a compiled call can wait for permission across a live edit.
 The waiting call keeps its read view; a new call sees the newly admitted answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,7 +117,7 @@ def resumed := replaced.advance 32 [.pass] (handback (edit denied edited))
 def enteredLater := nextCall (edit denied edited) .compiled (fun _ => start) [.publish]
 def fresh := replaced.advance 32 [.pass] enteredLater
 
-private def orderedReport (call : Call) : Option (List Nat) :=
+def orderedReport (call : Call) : Option (List Nat) :=
   call.packet.report? Publication.made .ordered
 
 theorem denied_publication_waits :
@@ -135,9 +140,9 @@ theorem not_yet_asked_keeps_its_view :
   decide +kernel
 
 private def atOldView := edit original edited
-private def pendingPresence (call : Call) : Option Bool := call.packet.report? Publication.made .presence
-private abbrev active : Scope 1 := .activation
-private def workload := family (execute replaced) (observation fun d packet => packet.report? Publication.made d) active
+def pendingPresence (call : Call) : Option Bool := call.packet.report? Publication.made .presence
+abbrev active : Scope 1 := .activation
+def workload := family (execute replaced) (observation fun d packet => packet.report? Publication.made d) active
 private def observeAfter : workload.Policy :=
   ⟨active, (show active ⟶ active from Operation.advance 32 [.pass]).toPath, Observe.result .ordered⟩
 

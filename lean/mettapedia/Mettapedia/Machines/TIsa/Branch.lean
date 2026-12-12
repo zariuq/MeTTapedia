@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Control
-import Mettapedia.Machines.TIsa.RegisterProfile
+module
+
+public import Mettapedia.Machines.TIsa.Control
+public import Mettapedia.Machines.TIsa.RegisterProfile
 
 /-!
 # Canonical Boolean branching with linear control tokens
@@ -8,6 +10,8 @@ A branch keeps its condition and replaces only the current control token.
 Its choice is checked against the scalar Boolean interpretation; a malformed
 condition has neither branch. All other data cells remain untouched.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

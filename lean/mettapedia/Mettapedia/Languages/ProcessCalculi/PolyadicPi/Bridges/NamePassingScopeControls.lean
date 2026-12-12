@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
 
 /-!
 # Application scope laws discriminate the old and corrected source dynamics
@@ -9,6 +11,8 @@ carrier or definition. Its faithful, role-correct compiler image nevertheless
 communicates at the private call channel. The independent published scope
 equations authorize precisely that beta event while retaining its declaration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

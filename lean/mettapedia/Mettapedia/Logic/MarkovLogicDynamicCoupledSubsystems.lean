@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicCoupledSubsystems
-import Mettapedia.Logic.MarkovLogicDynamicTranscendence
+module
+
+public import Mettapedia.Logic.MarkovLogicCoupledSubsystems
+public import Mettapedia.Logic.MarkovLogicDynamicTranscendence
 
 /-!
 # Dynamic Coupled Subsystems
@@ -30,6 +32,9 @@ truth values up to a geometric tail.
 **Negative example.**  If the rewriting reaches the carrier itself, or if
 the Dobrushin budget fails, this theorem does not apply.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicDynamicCoupledSubsystems
 
@@ -68,7 +73,7 @@ structure DynamicCoupledSubsystemStep
   budget₁ : M₁.PaperUniformSmallTotalInfluence
   budget₂ : M₂.PaperUniformSmallTotalInfluence
 
-private noncomputable def chosenUniformConstant
+noncomputable def chosenUniformConstant
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
     (hM : M.PaperUniformSmallTotalInfluence) : ℝ :=
   Classical.choose (M.finiteRegionPairwiseDobrushinConstant_le_uniform hM)

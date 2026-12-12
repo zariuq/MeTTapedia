@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionFiniteCoinAnchorsCore
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionFiniteCoinAnchorsPostprocessedSide
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionFiniteCoinAnchorsObstructions
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionFiniteCoinAnchorsRetained
+module
+
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionFiniteCoinAnchorsCore
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionFiniteCoinAnchorsPostprocessedSide
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionFiniteCoinAnchorsObstructions
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionFiniteCoinAnchorsRetained
 
 /-!
 # Regression checks for PNP finite-coin anchors

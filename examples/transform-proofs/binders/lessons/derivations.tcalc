@@ -1,0 +1,205 @@
+; Written by tcalc_emit_proof_rules from TCalcSpec.ProofRules.DerivationRules. The rules are stated there.
+; Theorems about judgments given by rules: induction on a derivation and case analysis, on the reference
+; engine (run by ../lessons_ref.c). These rules are trusted and general: no rule here names a judgment, a
+; constructor or a theorem. The proof language of ../../curriculum/logic.tcalc (read before this file,
+; unchanged) looks up hypotheses; everything else a proof says is read here.
+;
+; THE THEORY FORMAT. A theory gives each rule of a judgment as a row with unknowns of its own,
+;   (constructor NAME FAMILY PREMISES CONCLUSION)     PREMISES: end, or (more JUDGMENT PREMISES)
+; and each judgment's rules, all of them, as
+;   (family FAMILY NAMES)                              NAMES: end, or (more NAME NAMES)
+; (the runner refuses a theory whose two lists disagree). A term is (HEAD ARGUMENT ...); a binder is the
+; engine's: (abs $a (lam (@apply $B ^0))) is an abstraction whose body is B of the bound variable, and
+; (@apply $B $v) is that body at v. A premise may be a formula:
+;   (forall (lam (implies (typed ^0 $a) (typed (@apply $B ^0) $r))))
+; is "for every x, if x has type a then the body at x has type r". A judgment the source states with "or" or
+; "exists" is a judgment with a rule for each alternative, its premises saying what exists.
+;
+; THE LESSON FORMAT. A lesson gives a theorem as a row with unknowns of its own,
+;   (theorem NAME ((H1 JUDGMENT) ...) JUDGMENT PROOF)
+; PROOF:  (induct H (RULE (NAMES) PROOF) ...)   cases on the derivation H, one for each rule named; the cases
+;                                               may also be chained: (induct H (arm RULE (NAMES) PROOF MORE)),
+;                                               MORE an arm or end
+;         (invert H (NAMES) PROOF)              the same with one proof for whichever rules can apply
+;                                               H: a hypothesis, or (ih H) or (THEOREM H): what the theorem
+;                                               being proved, or one proved before, says of a hypothesis
+;         H                                     a hypothesis
+;         (RULE PROOF ...)                      a rule of a judgment used on proofs of its premises
+;         (THEOREM PROOF ...)                   a theorem proved before, used on proofs of its hypotheses
+;         (ih PROOF ...)                        the theorem being proved; the first proof is a hypothesis that a
+;                                               case of (induct FIRST-HYPOTHESIS ...) at the top brought
+;         (F PROOF)                             F proves "for every x, if A of x then C of x": C at the x the
+;                                               proof is about
+; (with contexts.tcalc: (variable (NAMES) PROOF) as a case, (suppose F (D B) PROOF), (assume (NAMES) PROOF))
+;
+; HOW A CASE IS SETTLED. The state of a proof at a node is one row, (case NODE ENVIRONMENT GOAL), with unknowns
+; of its own: a value. A case of a rule reads that row and the rule's row, each anew, and the engine's
+; unification makes the hypothesis's judgment the rule's conclusion; what the engine then knows is the child's
+; row, as general as it can be. A rule that cannot apply needs no case: no solution makes its conclusion the
+; judgment. At a node that is no further case analysis every unknown left gets a name of its own, and the proof
+; is read on rows without unknowns. What a proof proves is a row (done ENVIRONMENT PROOF JUDGMENT), again with
+; unknowns of its own: the proof proves the judgment for every value of them.
+(step every)
+(store set)
+(observe outcomes)
+(native-binder lam)
+(lesson-row theorem 5)
+(own-unknowns theorem)
+(declares theorem 1)
+(binding-list invert 2)
+(binding-form intro 1)
+(binding-form either 2 4)
+
+; ---- what a theorem says, and where its proof starts
+(rule statement (read (theorem $name ( . $hyps) $goal $proof)) (open) (make (statement $name $hyps $goal)))
+(rule first-hypothesis (read (statement $name (more ($n $j) $hs) $goal)) (make (first-hyp $name $n)))
+(rule root (read (theorem $name $hyps $goal $proof)) (make (node (root $name) $proof)
+        (theorem-of (root $name) $name)))
+(rule start (read (statement $name $hyps $goal)) (open) (make (opening (root $name) $hyps empty $goal)
+        (header (root $name) $hyps none)))
+(rule opening (read (opening $id (more ($n $j) $hs) $env $goal)) (open)
+  (make (opening $id $hs (bind $n $j $env) $goal)))
+(rule opened (read (opening $id end $env $goal) (names-of $id $names)) (open) (make (case $id $env $goal)))
+
+; ---- names. A hypothesis has a name of its own: one symbol that no theory mentions and no lesson declares (not
+; a rule, a judgment, a word of the proof language or a theorem), and no hypothesis of the case has it already.
+; (Which hypothesis a proof means, which is inside the derivation inducted on and which is a variable's
+; assumption are all told by name.) (names-of NODE NAMES) is made only when that holds.
+(rule header-ask (read (header $id (more ($n $j) $hs) $seen)) (make (ask-not-among $n $seen)))
+(rule header-next (read (header $id (more ($n $j) $hs) $seen) (not-among $n $seen)) (name $n) (open)
+  (make (header $id $hs (seen $n $seen))))
+(rule header-done (read (header $id end $seen)) (make (names-of $id $seen)))
+(rule naming (read (child-names $c $names) (child-of $p $c) (names-of $p $seen)) (make (naming $c $names $seen)))
+(rule naming-ask (read (naming $c (more $n $ns) $seen)) (make (ask-not-among $n $seen)))
+(rule naming-next (read (naming $c (more $n $ns) $seen) (not-among $n $seen)) (name $n)
+  (make (naming $c $ns (seen $n $seen))))
+(rule naming-done (read (naming $c end $seen)) (make (names-of $c $seen)))
+(rule not-among-none (read (ask-not-among $n none)) (make (not-among $n none)))
+(rule not-among-ask (read (ask-not-among $n (seen $m $l))) (check (/= $n $m)) (make (ask-not-among $n $l)))
+(rule not-among-more (read (ask-not-among $n (seen $m $l)) (not-among $n $l)) (check (/= $n $m))
+  (make (not-among $n (seen $m $l))))
+
+; ---- the nodes of a proof
+(rule kind-name (read (node $id $p)) (symbol $p) (make (kind $id leaf)))
+(rule kind-form (read (node $id ($h . $x))) (check (/= $h induct) (/= $h invert)) (make (kind $id leaf)))
+
+; a rule is named in one case only: a second case for it is not read, nor any case after it
+(rule cases (read (node $id (induct $n . $arms))) (make (split $id $n named) (arms $id $arms none)))
+(rule arm-ask (read (arms $id (more ($k $names $proof) $rest) $seen)) (make (ask-not-among $k $seen)))
+(rule arm (read (arms $id (more ($k ( . $names) $proof) $rest) $seen) (not-among $k $seen))
+  (make (arm $id $k $names $proof) (arms $id $rest (seen $k $seen))))
+(rule arm-chained-ask (read (arms $id (more (arm $k $names $proof $more) $rest) $seen))
+  (make (ask-not-among $k $seen)))
+(rule arm-chained (read (arms $id (more (arm $k ( . $names) $proof $more) $rest) $seen) (not-among $k $seen))
+  (make (arm $id $k $names $proof) (arms $id (more $more $rest) (seen $k $seen))))
+(rule arm-chain-end (read (arms $id (more end $rest) $seen)) (make (arms $id $rest $seen)))
+(rule inversion (read (node $id (invert $n ( . $names) $proof))) (make (split $id $n any)
+        (arm $id any $names $proof)))
+
+; The premises a case of the first hypothesis brings, at the top, are derivations inside the one inducted on.
+(rule mode-inducted (read (split (root $name) $n named) (first-hyp $name $n)) (make (mode-of (root $name) induct)))
+(rule mode-other (read (split (root $name) $n $kind) (first-hyp $name $first)) (check (/= $n $first))
+  (make (mode-of (root $name) plain)))
+(rule mode-inverted (read (split (root $name) $n any)) (make (mode-of (root $name) plain)))
+(rule mode-inner (read (split (child $p $h $k) $n $kind)) (make (mode-of (child $p $h $k) plain)))
+
+; ---- the judgment cases are taken on, in hand together with the whole state
+(rule look (read (split $id $n $kind)) (make (look $id $n)))
+(rule focus (read (look $id $n) (case $id $env $goal)) (open) (make (focus $id $n $env $env $goal)))
+(rule focus-past (read (focus $id $n (bind $m $j $rest) $env $goal)) (check (/= $m $n)) (open)
+  (make (focus $id $n $rest $env $goal)))
+(rule focus-found (read (focus $id $n (bind $n $j $rest) $env $goal)) (open) (make (on $id $n $j $env $goal)))
+
+; what the theorem being proved, or one proved before, says of a hypothesis. The state is read as it is:
+; citing the theorem must not make it less general.
+(rule look-inside (read (look $id ($f $h))) (make (look $id $h)))
+(rule on-hypothesis (read (look $id (ih $h)) (on $id $h $j $env $goal) (brought $id $h induct) (theorem-of $id $name)
+                    (statement $name (more ($n1 $j) end) $g)) (still (on $id $h $j $env $goal)) (open)
+  (make (on $id (ih $h) $g $env $goal)))
+(rule on-theorem (read (look $id ($name $h)) (proved $name) (on $id $h $j $env $goal)
+                    (statement $name (more ($n1 $j) end) $g)) (still (on $id $h $j $env $goal)) (open)
+  (make (on $id ($name $h) $g $env $goal)))
+
+; ---- a case for each rule that can apply: the engine makes the judgment the rule's conclusion
+(rule case-named (read (split $id $n named) (on $id $n $j $env $goal) (arm $id $k $names $proof)
+                    (constructor $k $fam $prems $j) (mode-of $id $mode)) (open) (general)
+  (make (node (child $id $n $k) $proof) (child-of $id (child $id $n $k)) (case-of $id $k (child $id $n $k))
+        (child-names (child $id $n $k) $names) (bringing (child $id $n $k) $names $prems $env $goal $mode)))
+(rule case-any (read (split $id $n any) (on $id $n $j $env $goal) (arm $id any $names $proof)
+                    (constructor $k $fam $prems $j)) (open) (general) (make (node (child $id $n $k) $proof)
+        (child-of $id (child $id $n $k)) (case-of $id $k (child $id $n $k)) (child-names (child $id $n $k) $names)
+        (bringing (child $id $n $k) $names $prems $env $goal plain)))
+(rule bring (read (bringing $c (more $nm $ns) (more $p $ps) $env $goal $mode)) (open)
+  (make (bringing $c $ns $ps (bind $nm $p $env) $goal $mode) (brought $c $nm $mode)))
+(rule brought-all (read (bringing $c end end $env $goal $mode) (names-of $c $names)) (open)
+  (make (case $c $env $goal)))
+(rule brought-below (read (child-of $p $c) (brought $p $nm $mode)) (make (brought $c $nm $mode)))
+(rule theorem-below (read (child-of $p $c) (theorem-of $p $name)) (make (theorem-of $c $name)))
+
+; ---- every rule of the judgment is answered: its case is proved, or it cannot apply (its conclusion and the
+; judgment differ at a place both spell out; that the engine finds no solution is not enough)
+(rule judged (read (split $id $n $kind) (on $id $n ($f . $args) $env $goal) (family $f $ks)) (make (judged $id $f)
+        (cover $id $ks) (all-of $id $ks)))
+(rule cover-next (read (cover $id (more $k $ks))) (make (cover $id $ks)))
+(rule cover-end (read (cover $id end)) (make (covered $id end)))
+(rule cover-one (read (cover $id (more $k $ks)) (answered $id $k) (covered $id $ks))
+  (make (covered $id (more $k $ks))))
+(rule cannot-apply (read (split $id $n $kind) (on $id $n $j $env $goal) (judged $id $fam)
+                    (constructor $k $fam $prems $concl)) (apart $j $concl) (general) (make (answered $id $k)))
+(rule case-proved (read (case-of $id $k $c) (closed $c)) (make (answered $id $k)))
+
+; A theory may say that a variable is assumed in a judgment: (assumption FAMILY VARIABLE FORM). Cases on such a
+; judgment have more to answer than its rules; contexts.tcalc answers it. Without that file they stay open.
+(rule no-assumption (read (judged $id $fam)) (absent (assumption $fam $x $form)) (make (assumptions-answered $id)))
+(rule split-closed (read (all-of $id $ks) (covered $id $ks) (assumptions-answered $id)) (make (closed $id)))
+
+; ---- the end of case analysis: the unknowns left become names, and the proof is read
+(rule settle (read (case $id $env $goal) (kind $id leaf) (node $id $proof)) (absent (settled $id $e $g $p)) (freeze)
+  (general) (make (settled $id $env $goal $proof) (case-env $env $id) (check-proof $env $goal $proof)))
+(rule case-env-inside (read (check-proof (bind $h $a $e) $g $p) (case-env $e $id))
+  (make (case-env (bind $h $a $e) $id)))
+(rule case-closed (read (settled $id $env $goal $proof) (checked-proof $env $goal $proof)) (make (closed $id)))
+(rule theorem-proved (read (closed (root $name))) (make (proved $name)))
+
+; ---- what a proof proves
+(rule done-known (read (synth $e $p $s)) (make (done $e $p $s)))
+(rule known-done (read (infer-proof $e $p) (done $e $p $s)) (make (synth $e $p $s)))
+(rule checked-done (read (check-proof $e $g $p) (done $e $p $g)) (make (checked-proof $e $g $p)))
+(rule ask-parts (read (infer-proof $e ($k . $ps))) (make (infer-proof $e $k) (asking $e $ps)))
+(rule ask-next (read (asking $e (more $q $qs))) (make (infer-proof $e $q) (asking $e $qs)))
+
+; a rule of a judgment, a theorem proved before, the theorem being proved: its premises one after another
+(rule by-rule (read (infer-proof $e $p) (constructor $k $fam $prems $c)) (tell (= $p ($k . $ps))) (open)
+  (make (using $e $p $c $ps $prems plain)))
+(rule by-theorem (read (infer-proof $e $p) (proved $name) (statement $name $hyps $c)) (tell (= $p ($name . $ps)))
+  (open) (make (using $e $p $c $ps $hyps named)))
+(rule by-hypothesis (read (infer-proof $e $p) (case-env $e $id) (theorem-of $id $name) (statement $name $hyps $c)
+                    (inside $e $first)) (tell (= $p (ih $first . $ps))) (open)
+  (make (using $e $p $c (more $first $ps) $hyps named)))
+
+; (inside E H): in E the name H means a derivation inside the one inducted on. It was marked so where it was
+; bound, and no hypothesis above that has taken the name.
+(rule marked-case (read (settled $id $e0 $g0 $p0) (brought $id $nm induct)) (make (marked $e0 $nm)))
+(rule inside-ask (read (infer-proof $e (ih $first . $ps))) (make (ask-inside $e $first)))
+(rule inside-here (read (ask-inside $e $first) (marked $e $first)) (make (inside $e $first)))
+(rule inside-ask-below (read (ask-inside (bind $m $j $rest) $first)) (check (/= $m $first))
+  (make (ask-inside $rest $first)))
+(rule inside-above (read (ask-inside (bind $m $j $rest) $first) (inside $rest $first)) (check (/= $m $first))
+  (make (inside (bind $m $j $rest) $first)))
+(rule premise (read (using $e $p $c (more $q $qs) (more $j $js) plain) (done $e $q $j)) (open)
+  (make (using $e $p $c $qs $js plain)))
+(rule premise-named (read (using $e $p $c (more $q $qs) (more ($n $j) $js) named) (done $e $q $j)) (open)
+  (make (using $e $p $c $qs $js named)))
+(rule used (read (using $e $p $c end end $kind)) (open) (make (done $e $p $c)))
+
+; a rule of a judgment whose premises are proved by proofs that only check: the goal has to settle what each says
+(rule check-by-rule (read (check-proof $e $g $p) (constructor $k $fam $prems $g)) (tell (= $p ($k . $ps))) (open)
+  (make (checking $e $p $g $ps $prems)))
+(rule check-premise (read (checking $e $p $g (more $q $qs) (more $j $js))) (make (check-proof $e $j $q)))
+(rule checked-premise (read (checking $e $p $g (more $q $qs) (more $j $js)) (checked-proof $e $j $q)) (open)
+  (make (checking $e $p $g $qs $js)))
+(rule checked-all (read (checking $e $p $g end end)) (make (checked-proof $e $g $p)))
+
+; a hypothesis "for every x, if A of x then C of x" used on a proof of A at some term: C at that term
+(rule by-premise (read (infer-proof $e ($f $q)) (done $e $f (forall (lam (implies (@apply $A ^0) (@apply $C ^0)))))
+                    (done $e $q $j)) (tell (= (@apply $A $x) $j)) (open) (make (done $e ($f $q) (@apply $C $x))))

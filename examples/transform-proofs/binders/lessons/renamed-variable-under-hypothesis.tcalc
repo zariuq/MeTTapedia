@@ -1,0 +1,4 @@
+; The proof names the variable z where the statement says x, and mentions it below a hypothesis and a binder.
+(given P predicate)
+(claim constant-function-exists (forall x (implies (P x) (exists f (= f (fn y x)))))
+  (intro z (intro h (witness (fn y z) refl))))

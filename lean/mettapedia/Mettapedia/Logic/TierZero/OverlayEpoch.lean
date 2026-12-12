@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.DependencyPublication
+module
+
+public import Mettapedia.Logic.TierZero.DependencyPublication
 
 /-! # Validating a read through a finite overlay chain
 
@@ -7,6 +9,8 @@ stamp. A relevant write takes its stamp from the shared supply. Consequently
 the maximum over all captured dependencies detects any intervening write,
 including one which restores the previous rows. Zero denotes the empty
 footprint; the all-ones machine word is reserved for invalid chains. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.OverlayEpoch
 
 structure Snapshot (I V : Type*) where

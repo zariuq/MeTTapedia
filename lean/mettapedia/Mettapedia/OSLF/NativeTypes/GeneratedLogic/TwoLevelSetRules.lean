@@ -1,5 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetForms
 /-!
 # Set rules that look inside members
 
@@ -23,6 +32,9 @@ presentation whose members are written up to `bound` times, each copy canonical 
 - **Grouping** (`twoLevelPresentations`, `perm_groups`): the partners and the copies, grouped by member, form a listed
   presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

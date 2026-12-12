@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.UniformListInductionChart
-import Mettapedia.GSLT.Dynamics.ReusableRevisionViewAuthority
-import Mettapedia.Machines.RevisionDependencySet
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Logic.HOL.UniformListInductionChart
+public import Mettapedia.GSLT.Dynamics.ReusableRevisionViewAuthority
+public import Mettapedia.Machines.RevisionDependencySet
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Revision-bound views of the uniform HOL induction workload
@@ -19,6 +21,8 @@ old source. The depth budget bounds chart recognition, not HOL provability.
 No modal syntax, evaluation policy, native proof admission, or runtime cache
 implementation is selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

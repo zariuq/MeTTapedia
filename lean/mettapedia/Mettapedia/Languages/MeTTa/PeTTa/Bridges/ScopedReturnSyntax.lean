@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseExecution
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationSequenceSource
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationMatchSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationSequenceSource
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationMatchSource
 
 /-!
 # Return recipes of the owned occurrence source profile
@@ -11,6 +13,9 @@ its recognition alone is not a value theorem: a leaf recipe must still be
 interpreted by the source's value rules in the reached record. Native plan
 classification and constructor-pattern leaves remain separate connections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -136,7 +141,7 @@ theorem selected_case_returns {recipe : Atom} {bindings : Equations} {key : Atom
 
 namespace Controls
 
-private def protectedRecipe : Atom := .var "protected"
+def protectedRecipe : Atom := .var "protected"
 
 theorem nested_missing_else_query_is_recognized :
     checksSurfaceReturn protectedRecipe 4

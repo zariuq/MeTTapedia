@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
 
 /-! Controls for actual emitted scalar runs, including missing-guard behavior. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

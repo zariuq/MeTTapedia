@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedCommitments
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedOccurrenceRHS
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedCommitments
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedOccurrenceRHS
 
 /-!
 # Actual whole receiver execution with canonical source commitments
@@ -13,6 +15,9 @@ The comparison is for the existing isolated receiver decoder image. It
 retains a normalized full-configuration observation of the authored RHS;
 it does not identify literal code with its normalized representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

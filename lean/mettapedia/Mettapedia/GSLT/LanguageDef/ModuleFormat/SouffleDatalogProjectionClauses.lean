@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionBodies
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionBodies
 
 /-! A complete positive clause retains its atom head and ordered body. Child
 results are unpacked only through the actual declared premise patterns. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -29,6 +34,11 @@ def headPremise : Premise := .congruence headSource (.apply "PositiveAtom" [.fva
 def bodyPremise : Premise := .congruence bodySource (.apply "ProjectedBody" [.fvar "literals"])
 
 theorem rule_at : language.rewrites[21]? = some rule := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectRule" [.apply "dl-src:rule"
     [.fvar "head",.fvar "before",.fvar "after",.fvar "body"]] := by decide +kernel
 theorem rule_right : rule.right = .apply "PositiveRule" [.apply "Clause"
@@ -66,21 +76,17 @@ theorem step (environment : Engine.RelationEnv) (head before after body relation
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨withHead (initial head before after body) relation tuple,?_,?_⟩
-    · rw [headPremise,ReferenceStep.congruence_iff]
+    · rw [headPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
       refine ⟨Atoms.wrap (relation,tuple),[("tuple",tuple),("relation",relation)],?_,?_,?_⟩
-      · change ReferenceStep.Step environment language
-          (applyBindingsScoped _ (initial head before after body) 0 headSource) _
-        rw [head_instantiated,Atoms.reference_exact,headProjected]
+      · rw [head_instantiated,Atoms.reference_exact,headProjected]
         rfl
       · simp [Atoms.wrap,matchPattern,matchArgs,mergeBindings]
       · simp [initial,withHead,mergeBindings]
     · rw [ReferenceStep.premises_cons_iff]
       refine ⟨withBody (initial head before after body) relation tuple literals,?_,⟨[],.nil _⟩⟩
-      rw [bodyPremise,ReferenceStep.congruence_iff]
+      rw [bodyPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
       refine ⟨Reference.projectedBody literals,[("literals",Reference.vector literals)],?_,?_,?_⟩
-      · change ReferenceStep.Step environment language
-          (applyBindingsScoped _ (withHead (initial head before after body) relation tuple) 0 bodySource) _
-        rw [body_instantiated,Bodies.reference_exact,bodyProjected]
+      · rw [body_instantiated,Bodies.reference_exact,bodyProjected]
         rfl
       · simp [Reference.projectedBody,matchPattern,matchArgs,mergeBindings]
       · simp [initial,withHead,withBody,mergeBindings]
@@ -106,7 +112,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   subst bindings
   rw [rule_premises,ReferenceStep.premises_cons_iff] at holds
   obtain ⟨middle,child,later⟩ := holds
-  rw [headPremise,ReferenceStep.congruence_iff] at child
+  rw [headPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨headResult,extension,headStep,headMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial head before after body) 0 headSource) headResult at headStep
@@ -120,7 +126,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   obtain ⟨last,child,remaining⟩ := later
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [bodyPremise,ReferenceStep.congruence_iff] at child
+  rw [bodyPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨bodyResult,extension,bodyStep,bodyMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (withHead (initial head before after body) relation tuple) 0 bodySource) bodyResult at bodyStep

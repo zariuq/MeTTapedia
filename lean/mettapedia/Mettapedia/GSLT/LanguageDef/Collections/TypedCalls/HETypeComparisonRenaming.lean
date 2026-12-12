@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureCoordinates
-import Mettapedia.Languages.MeTTa.HE.AtomComparison
-import Mettapedia.Logic.LP.VariantMatchingProfileRenaming
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureCoordinates
+public import Mettapedia.Languages.MeTTa.HE.AtomComparison
+public import Mettapedia.Logic.LP.VariantMatchingProfileRenaming
 
 /-!
 # The HE subtype comparison is independent of variable coordinates
@@ -9,6 +11,9 @@ The pre-round test and the ancestor test both commute with renaming,
 even when the grounded equality is not the syntax's equality. Only the
 variable identities are renamed; source ground handles stay fixed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

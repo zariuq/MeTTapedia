@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessPackages
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessEquivalences
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessPackages
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessEquivalences
 
 /-!
 # P vs NP crux: exact success saturates the residual resolution budget

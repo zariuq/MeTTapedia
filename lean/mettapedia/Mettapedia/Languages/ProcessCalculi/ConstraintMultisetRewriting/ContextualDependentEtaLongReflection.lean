@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongExistence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongExistence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
 
 /-!
 # Reflection on the η-long fragment, the normalizer, and answers in η-long form
@@ -21,6 +23,8 @@ normal form at its type (`LongReading`). Such a reading exists (`longReading_exi
 up to heads (`longReading_unique`), and keeps every principal answer of the typed βη frame
 principal (`principal_of_longReading`): pointwise equal substitutions act equally on judged terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

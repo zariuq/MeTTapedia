@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
 
 /-!
 # Well-founded sets build up, hypersets are identified from above, and they meet
@@ -40,6 +42,9 @@ finite depths do not suffice: `{s_n : n ∈ ℕ}`, with `s_n` the `n`-fold singl
 same set with `Ω` added agree to every finite depth and are different
 (`chains_agree_to_finite_depth`, `chains_ne_chains_with_quineAtom`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

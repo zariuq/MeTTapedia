@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RouteTrace
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.GSLT.Core.GSLTConstructions
+module
+
+public import Mettapedia.GSLT.Core.RouteTrace
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.GSLT.Core.GSLTConstructions
 
 /-!
 # Proof-relevant routes of independent systems
@@ -14,6 +16,8 @@ These steps erase soundly into the existing equation-modulo interleaving
 product. No converse is claimed for arbitrary component equations: that
 product also permits the held state to change to an equivalent representative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,12 +39,12 @@ inductive Step : Left × Right → Left × Right → Type _ where
 
 variable {LeftStep RightStep}
 
-private def stepLeft {source target : Left × Right} :
+def stepLeft {source target : Left × Right} :
     Step LeftStep RightStep source target → Route LeftStep source.1 target.1
   | .left step _ => .cons step (.refl _)
   | .right partner _ => .refl partner
 
-private def stepRight {source target : Left × Right} :
+def stepRight {source target : Left × Right} :
     Step LeftStep RightStep source target → Route RightStep source.2 target.2
   | .left _ partner => .refl partner
   | .right _ step => .cons step (.refl _)

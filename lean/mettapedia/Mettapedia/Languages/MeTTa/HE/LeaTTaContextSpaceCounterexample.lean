@@ -1,4 +1,6 @@
-import MettaHyperonFull.Minimal.Interpreter
+module
+
+public import MettaHyperonFull.Minimal.Interpreter
 
 /-!
 # Grounded context-space handle
@@ -12,18 +14,20 @@ These canaries pin the repaired representation: `context-space` emits an opaque
 printed `&self` spelling is not confused with the runtime constructor.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.LeaTTaContextSpaceCounterexample
 
 open Metta
 open Metta.Minimal
 
-private def contextInstruction : Atom :=
+def contextInstruction : Atom :=
   .expr [.sym "context-space"]
 
-private def contextItem : Item :=
+def contextItem : Item :=
   { stack := atomToStack contextInstruction [], bnd := [] }
 
-private def defaultEnv : MinEnv :=
+def defaultEnv : MinEnv :=
   MinEnv.ofAtomsGT [] []
 
 /-- The default evaluation context is an opaque grounded `SpaceType`. -/

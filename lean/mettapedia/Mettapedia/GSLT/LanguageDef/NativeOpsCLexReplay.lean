@@ -1,6 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyTextAgreement
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLexAccumulator
-import Lean.Elab.Command
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyTextAgreement
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLexAccumulator
+public import Lean.Elab.Command
+public import Mathlib.Data.String.Defs
+public meta import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyTextAgreement
+public meta import Mettapedia.GSLT.LanguageDef.NativeOpsCLexAccumulator
+public meta import Lean.Elab.Command
+public meta import Mathlib.Data.String.Defs
+
+@[expose] public section
 
 /-!
 # Checked lexical replay for the native C reader
@@ -29,7 +38,7 @@ theorem text_body_agreement_of_parts {names : TypeNames} {representation : Repre
   have read := (functionText_iff names characters native).mpr ⟨tokens, scanned, parsed⟩
   simpa only [textBodyAgreement, read] using checked
 
-private def fieldIdent (site : Syntax) (row : Lean.Name) (field : String) : Ident :=
+private meta def fieldIdent (site : Syntax) (row : Lean.Name) (field : String) : Ident :=
   mkIdentFrom site (row.appendAfter ("_" ++ field))
 
 declare_syntax_cat nativeCLexPiece
@@ -60,7 +69,7 @@ elab_rules : command
                 (by decide +kernel)))
         | _ => throwUnsupportedSyntax
 
-private def elaborateLexJoin (name left right : Ident) : CommandElabM Unit := do
+private meta def elaborateLexJoin (name left right : Ident) : CommandElabM Unit := do
   let field := fieldIdent name name.getId
   let leftField := fieldIdent left left.getId
   let rightField := fieldIdent right right.getId
@@ -99,12 +108,12 @@ elab_rules : command
           withRef row (elaborateLexJoin name left right)
         | _ => throwUnsupportedSyntax
 
-private def indexedLexRow (stem : Ident) (index : Nat) : Ident :=
+private meta def indexedLexRow (stem : Ident) (index : Nat) : Ident :=
   let decimal := toString index
   mkIdentFrom stem (stem.getId.appendAfter ("_" ++ String.replicate (3 - decimal.length) '0' ++ decimal))
 
 /-- The source blocks are concatenated by a balanced tree in source order. -/
-private def appendCharacterBlocks (blocks : Array Term) (start width : Nat) : CommandElabM Term := do
+private meta def appendCharacterBlocks (blocks : Array Term) (start width : Nat) : CommandElabM Term := do
   if width ≤ 1 then
     if width = 0 then `([]) else
       match blocks[start]? with
@@ -184,7 +193,7 @@ elab_rules : command
                 .identifier (native_c_characters% $literal)))
         | _ => throwUnsupportedSyntax
 
-private def elaborateLexTree (pieceStem joinStem : Ident) (pieceOffset joinOffset width : Nat) :
+private meta def elaborateLexTree (pieceStem joinStem : Ident) (pieceOffset joinOffset width : Nat) :
     CommandElabM Ident := do
   if width ≤ 1 then
     return indexedLexRow pieceStem pieceOffset
@@ -211,3 +220,5 @@ elab_rules : command
       let _ ← elaborateLexTree pieces joins 0 0 count.getNat
 
 end Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ProgramReductionTheory
+module
+
+public import Mettapedia.GSLT.Core.ProgramReductionTheory
 
 /-!
 # Authored local diagrams over closed program theories
@@ -12,6 +14,8 @@ is transported using the inverse canonical product comparison, so its
 decomposition remains valid under changes of categorical choices. These
 semantic diagrams are not a syntax or a free-extension universal property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

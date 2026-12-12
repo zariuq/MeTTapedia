@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferenceValues
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceRequestExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferenceValues
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceRequestExecution
 
 /-!
 # The actual installed inference activation admits structural scoped payloads
@@ -9,6 +11,9 @@ Its successful located rule is scope-checked position by position. This local
 data conversion retains every source value; it does not check a proof object
 or replace source admission with an independent soundness callback.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

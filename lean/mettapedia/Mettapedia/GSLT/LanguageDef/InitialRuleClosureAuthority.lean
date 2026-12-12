@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.OSLF.Framework.InitialModalSchema
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.OSLF.Framework.InitialModalSchema
 
 /-!
 # A checker authority for least rule closure
@@ -28,6 +30,9 @@ Isabelle/Pure styles.  They are not implementations of either full framework.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKInitialRuleClosureAuthority`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKInitialRuleClosureAuthority`; it is now `Mettapedia.GSLT.LanguageDef.InitialRuleClosureAuthority`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

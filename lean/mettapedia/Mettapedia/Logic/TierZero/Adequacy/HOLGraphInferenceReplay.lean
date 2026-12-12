@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInference
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInference
 
 /-! # Source observations and semantic authority for addressed HOL replay -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLGraphInference

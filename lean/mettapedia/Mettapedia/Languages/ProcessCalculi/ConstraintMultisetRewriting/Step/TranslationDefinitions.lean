@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationImage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationImage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
 
 /-!
 # Definitions transfer on the image
@@ -18,6 +20,9 @@ not mention `m` (`definitionStore`). This is the information a helper firing add
   definition fragment, admission with equation guards is preserved and reflected by the
   translation, although principal answers on all judged terms are not (`pattern_no_principal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

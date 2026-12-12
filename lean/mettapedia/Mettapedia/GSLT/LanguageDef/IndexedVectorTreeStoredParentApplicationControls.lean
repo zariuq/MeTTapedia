@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplication
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeTabulationControls
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplicationInputs
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplication
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeTabulationControls
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplicationInputs
 
 /-!
 # An actual stored-parent application in the common Native4 world
@@ -16,6 +18,8 @@ checked child/vector cuts. All hold in the same genuine Native4 model. This
 finite application neither discharges an arbitrary induction contract nor
 asserts an arbitrary executable inverse or eta-free parent transport.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -44,10 +48,11 @@ noncomputable section
 
 def hypotheses : List (ClosedFormula Native.Const) := Tab.additional ++ Cases.hypotheses
 
-private def insertAfter {α : Type} (extra tail : List α) : (front : List α) →
+protected def insertAfter {α : Type} (extra tail : List α) : (front : List α) →
     ProofSyntax.OccurrenceMap (front ++ tail) (front ++ extra ++ tail)
   | [] => ProofSyntax.OccurrenceMap.appendLeft extra tail
-  | first :: rest => (insertAfter extra tail rest).lift first
+  | first :: rest => (Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplicationControls.insertAfter extra tail rest).lift first
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplicationControls (insertAfter)
 
 @[irreducible] def fromCases {formula : ClosedFormula Native.Const}
     (proof : ProofSyntax Native.Const Cases.hypotheses formula) : ProofSyntax Native.Const hypotheses formula :=
@@ -122,14 +127,16 @@ theorem actualParent_not_free : ¬ actualParent.FunctionExtensionalityFree := by
 
 theorem actual_original_parent_holds : (model.denote goal values).down := sound actualParent
 
-private def existentialRoot {Γ : Ctx Native.Base} (formula : Formula Native.Const Γ) : Bool :=
+protected def existentialRoot {Γ : Ctx Native.Base} (formula : Formula Native.Const Γ) : Bool :=
   match formula with | .ex _ => true | _ => false
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplicationControls (existentialRoot)
 theorem no_existential_input : hypotheses.all (fun formula => !existentialRoot formula) = true := by decide +kernel
 
-private theorem not_input (formula : ClosedFormula Native.Const) (root : existentialRoot formula = true) : formula ∉ hypotheses := by
+protected theorem not_input (formula : ClosedFormula Native.Const) (root : existentialRoot formula = true) : formula ∉ hypotheses := by
   intro present
   have forbidden := (List.all_eq_true.mp no_existential_input) formula present
   simp only [root,Bool.not_true,Bool.false_eq_true] at forbidden
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplicationControls (not_input)
 
 theorem all_query_not_a_premise : query ∉ hypotheses := not_input query rfl
 theorem final_parent_not_a_premise : goal ∉ hypotheses := not_input goal rfl

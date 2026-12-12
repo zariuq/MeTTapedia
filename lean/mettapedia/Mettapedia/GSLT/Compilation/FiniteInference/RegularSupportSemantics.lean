@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
-import Mettapedia.GSLT.Compilation.CommittedStopping
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
+public import Mettapedia.GSLT.Compilation.CommittedStopping
 
 /-! # Positive probability and an actual compiled observation
 
@@ -9,6 +11,9 @@ successors. The encoded region can sit inside a larger language. On that
 region a finite word observer can accept along a physical Transform run
 exactly when its stochastic observation has positive probability.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.FiniteInference.RegularSupportSemantics
 
 open Mettapedia.InformationTheory

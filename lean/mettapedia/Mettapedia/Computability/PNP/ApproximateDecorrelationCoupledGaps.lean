@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFoundation
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFoundation
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

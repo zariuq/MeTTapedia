@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # The Chapter 6 communication schema at arbitrary closed channel and payload
@@ -8,6 +10,8 @@ payload into a continuation open under one name. This file checks the rule
 uniformly for every closed channel, payload, and scoped continuation, while
 keeping the source's ACU congruence separate from raw syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,12 +31,12 @@ def input (channel : Term sig [] Srt.nm)
 def quote (payload : Term sig [] Srt.pr) : Term sig [] Srt.nm :=
   .op Op.quo (.cons payload .nil)
 
-private def closeRule (channel : Term sig [] Srt.nm)
+def closeRule (channel : Term sig [] Srt.nm)
     (payload : Term sig [] Srt.pr) : Sub sig G []
   | _, .zero => channel
   | _, .succ .zero => payload
 
-private def supplyContinuation
+def supplyContinuation
     (continuation : Term sig [Srt.nm] Srt.pr) :
     (i : Fin metas.length) → Term sig (metas.get i).1 (metas.get i).2
   | ⟨0, _⟩ => continuation

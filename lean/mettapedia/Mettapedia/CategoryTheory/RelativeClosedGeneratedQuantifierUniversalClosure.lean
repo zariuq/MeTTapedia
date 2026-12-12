@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalStage
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalStage
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelReadout
 
 /-!
 # The independently realized closure is determined at stage zero
@@ -11,6 +13,9 @@ Every authored origin then recovers its complete value at its birth stage.
 The resulting assignment and model equalities retain the original raw
 objects; coherent weak-functor comparisons are constructed separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

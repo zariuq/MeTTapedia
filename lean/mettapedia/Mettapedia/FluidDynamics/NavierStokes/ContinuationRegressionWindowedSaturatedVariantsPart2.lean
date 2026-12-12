@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedVariantsPart1
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedVariantsPart1
 
 /-!
 # Anchored, masked, identity, and diagonal saturated-kernel regression checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

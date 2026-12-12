@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.PaidProbeReplay
-import Mettapedia.OSLF.Framework.FiniteAssayLearner
-import Mettapedia.CategoryTheory.PartialSections
+module
+
+public import Mettapedia.GSLT.Causality.PaidProbeReplay
+public import Mettapedia.OSLF.Framework.FiniteAssayLearner
+public import Mettapedia.CategoryTheory.PartialSections
 
 /-!
 # Completed paid responses as partial descriptions
@@ -11,6 +13,8 @@ missing response supplies no Boolean answer and no negative evidence.
 Full paths, their budgets, sessions and providers remain in a separate
 receipt type; a partial answer is only its public readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

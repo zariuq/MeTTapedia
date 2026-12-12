@@ -1,5 +1,7 @@
-import Mathlib.Data.Finsupp.Order
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finsupp.Order
+public import Mathlib.Tactic
 
 /-!
 # Typed attention economies
@@ -25,6 +27,8 @@ The design follows the account semantics in Goertzel et al., *Engineering
 General Intelligence, Part 2*, chapters 5--6.  It formalizes the reusable
 economic boundary, not the book's particular Hebbian-link implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
 
 /-!
 # Listed transition systems at the front door, by their paths
@@ -13,6 +15,9 @@ root is a system on an encoded carrier (`unfolded`).
 - **The observations are the configuration's** (`sat_observe_iff`).
 - So "some successor of the root has the observation" is `◇(inRelation name)` at the root (`sat_possibly_observe_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativePremisePosition
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativePremisePosition
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
 
 /-!
 # Bound-context and lexical data of operational premise substitution
@@ -8,6 +10,9 @@ The action retains rule indices and exact argument sites. Quantifier shadowing,
 restoration and ordered finite collections commute with the action. Authored
 object typing is preserved using an actual typed bound assignment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

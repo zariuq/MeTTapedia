@@ -1,13 +1,19 @@
-import Mettapedia.Logic.Prolog.ReaderProgram
+module
+
+public import Mettapedia.Logic.Prolog.ReaderProgram
+public meta import Mettapedia.Logic.Prolog.ReaderProgram
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderProgramRegression
 
 open ReaderOperator ReaderProgram SourceSignature
 
-private def emptyImports : ReaderDirective.ImportProfile Unit :=
+def emptyImports : ReaderDirective.ImportProfile Unit :=
   fun _ => .ok []
 
-private def clauseNames (program : SourceSignature.Program) : List String :=
+def clauseNames (program : SourceSignature.Program) : List String :=
   program.map fun clause => clause.head.symbol.name
 
 /-- Strict loading connects reader output to the executable program without

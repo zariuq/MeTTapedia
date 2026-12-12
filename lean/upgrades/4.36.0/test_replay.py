@@ -88,6 +88,29 @@ class ReplayTests(unittest.TestCase):
         self.assertNotEqual(self.replay("--prepare").returncode, 0)
         self.assertEqual(self.source.read_bytes(), before)
 
+    def test_ordered_overlay_checks_every_patch_before_writing(self):
+        overlay = self.entry["overlay"]
+        first = {key: overlay.pop(key) for key in ("patch", "patch_sha256")}
+        second = self.bundle / "second.patch"
+        overlay["patches"] = [first, {"patch": second.name}]
+        result = b"def example := 3\n"
+        overlay["files"]["Example.lean"] = hashlib.sha256(result).hexdigest()
+        before = self.source.read_bytes()
+        for predecessor in (b"0", b"2"):
+            patch = (b"--- a/Example.lean\n+++ b/Example.lean\n@@ -1 +1 @@\n"
+                     b"-def example := " + predecessor + b"\n+" + result)
+            second.write_bytes(patch)
+            overlay["patches"][1]["patch_sha256"] = hashlib.sha256(patch).hexdigest()
+            self.save_manifest()
+            run = self.replay("--prepare")
+            if predecessor == b"0":
+                self.assertNotEqual(run.returncode, 0)
+                self.assertEqual(self.source.read_bytes(), before)
+            else:
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(self.source.read_bytes(), result)
+                self.assertEqual(self.replay("--verify").returncode, 0)
+
     def test_unpatched_published_sources_do_not_pass_effective_verification(self):
         self.assertNotEqual(self.replay("--verify").returncode, 0)
 

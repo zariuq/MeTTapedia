@@ -1,24 +1,117 @@
-import Mettapedia.Combinatorics.Matching.GHZ
-import Mettapedia.Algebra.Polynomial
-import Mettapedia.Combinatorics.Matching.GraphFactorization
-import Mettapedia.Combinatorics.Matching.GraphServability
-import Mettapedia.Combinatorics.Matching.ServabilityCounterexamples
-import Mettapedia.Combinatorics.Matching.SixCyclePotential
-import Mettapedia.Combinatorics.Matching.SixVertexPotential
-import Mettapedia.Combinatorics.Matching.SixVertexStars
-import Mettapedia.Combinatorics.Matching.TripleOrbitClassification
-import Mettapedia.Combinatorics.Matching.ThreePairColorProfiles
-import Lean.Util.CollectAxioms
-import Mettapedia.Combinatorics.Matching.GHZ.ConditionalThreeRegularity
-import Mettapedia.Combinatorics.Matching.GHZ.MinimalSupport
-import Mettapedia.Combinatorics.Matching.GHZ.NoCancellation
-import Mettapedia.Combinatorics.Matching.GHZ.StarNormalForm
-import Mettapedia.Combinatorics.Matching.GraphBridge
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSite
-import Mettapedia.Combinatorics.Matching.GHZ.UniformRigidity
-import Mettapedia.Combinatorics.Matching.GHZ.TightCut
-import Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Obstruction
-import Mettapedia.Combinatorics.Matching
+module
+
+public import Mettapedia.Combinatorics.Matching.GHZ
+public import Mettapedia.Algebra.Polynomial
+public import Mettapedia.Combinatorics.Matching.GraphFactorization
+public import Mettapedia.Combinatorics.Matching.GraphServability
+public import Mettapedia.Combinatorics.Matching.ServabilityCounterexamples
+public import Mettapedia.Combinatorics.Matching.SixCyclePotential
+public import Mettapedia.Combinatorics.Matching.SixVertexPotential
+public import Mettapedia.Combinatorics.Matching.SixVertexStars
+public import Mettapedia.Combinatorics.Matching.TripleOrbitClassification
+public import Mettapedia.Combinatorics.Matching.ThreePairColorProfiles
+public import Lean.Util.CollectAxioms
+public import Mettapedia.Combinatorics.Matching.GHZ.ConditionalThreeRegularity
+public import Mettapedia.Combinatorics.Matching.GHZ.MinimalSupport
+public import Mettapedia.Combinatorics.Matching.GHZ.NoCancellation
+public import Mettapedia.Combinatorics.Matching.GHZ.StarNormalForm
+public import Mettapedia.Combinatorics.Matching.GraphBridge
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSite
+public import Mettapedia.Combinatorics.Matching.GHZ.UniformRigidity
+public import Mettapedia.Combinatorics.Matching.GHZ.TightCut
+public import Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Obstruction
+public import Mettapedia.Combinatorics.Matching
+
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Elab.Command
+import all Mettapedia.Combinatorics.Matching.Amplitude
+import all Mettapedia.Combinatorics.Matching.BlockRank
+import all Mettapedia.Combinatorics.Matching.CapIncidence
+import all Mettapedia.Combinatorics.Matching.CharTwoContraction
+import all Mettapedia.Combinatorics.Matching.Crossing
+import all Mettapedia.Combinatorics.Matching.EdgeColoring
+import all Mettapedia.Combinatorics.Matching.EvenCycle
+import all Mettapedia.Combinatorics.Matching.FourVertices
+import all Mettapedia.Combinatorics.Matching.FourthMatching
+import all Mettapedia.Combinatorics.Matching.FourthMatchingCoordinates
+import all Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Descent
+import all Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.OfficialBridge
+import all Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Rigidity
+import all Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSite
+import all Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSiteFormula
+import all Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
+import all Mettapedia.Combinatorics.Matching.GHZ.ColorRestriction
+import all Mettapedia.Combinatorics.Matching.GHZ.Conditional
+import all Mettapedia.Combinatorics.Matching.GHZ.ConditionalThreeRegularity
+import all Mettapedia.Combinatorics.Matching.GHZ.Configurations
+import all Mettapedia.Combinatorics.Matching.GHZ.Covectors
+import all Mettapedia.Combinatorics.Matching.GHZ.CycleCoordinates
+import all Mettapedia.Combinatorics.Matching.GHZ.Degenerate
+import all Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Descent
+import all Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Obstruction
+import all Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Rigidity
+import all Mettapedia.Combinatorics.Matching.GHZ.Fermionic.SixSite
+import all Mettapedia.Combinatorics.Matching.GHZ.FourVertexConstruction
+import all Mettapedia.Combinatorics.Matching.GHZ.FourVertexRank
+import all Mettapedia.Combinatorics.Matching.GHZ.Gauge
+import all Mettapedia.Combinatorics.Matching.GHZ.HardCase
+import all Mettapedia.Combinatorics.Matching.GHZ.LiveDegree
+import all Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+import all Mettapedia.Combinatorics.Matching.GHZ.MinimalSupport
+import all Mettapedia.Combinatorics.Matching.GHZ.NoCancellation
+import all Mettapedia.Combinatorics.Matching.GHZ.OfficialBridge
+import all Mettapedia.Combinatorics.Matching.GHZ.OfficialDefinitions
+import all Mettapedia.Combinatorics.Matching.GHZ.Pfaffian
+import all Mettapedia.Combinatorics.Matching.GHZ.PurePartner
+import all Mettapedia.Combinatorics.Matching.GHZ.Scenarios
+import all Mettapedia.Combinatorics.Matching.GHZ.Separation
+import all Mettapedia.Combinatorics.Matching.GHZ.SingleFlip
+import all Mettapedia.Combinatorics.Matching.GHZ.SixCycle
+import all Mettapedia.Combinatorics.Matching.GHZ.StarNormalForm
+import all Mettapedia.Combinatorics.Matching.GHZ.StarStructure
+import all Mettapedia.Combinatorics.Matching.GHZ.TightCut
+import all Mettapedia.Combinatorics.Matching.GHZ.TwoColorCycle
+import all Mettapedia.Combinatorics.Matching.GHZ.UniformRigidity
+import all Mettapedia.Combinatorics.Matching.GHZ
+import all Mettapedia.Combinatorics.Matching.Gauge
+import all Mettapedia.Combinatorics.Matching.GraphBridge
+import all Mettapedia.Combinatorics.Matching.GraphFactorization
+import all Mettapedia.Combinatorics.Matching.GraphServability
+import all Mettapedia.Combinatorics.Matching.Hall
+import all Mettapedia.Combinatorics.Matching.Kempe
+import all Mettapedia.Combinatorics.Matching.LocalCancellation
+import all Mettapedia.Combinatorics.Matching.Loopless
+import all Mettapedia.Combinatorics.Matching.Noncrossing
+import all Mettapedia.Combinatorics.Matching.Nonvanishing
+import all Mettapedia.Combinatorics.Matching.Pairing
+import all Mettapedia.Combinatorics.Matching.PermutationBridge
+import all Mettapedia.Combinatorics.Matching.Pfaffian
+import all Mettapedia.Combinatorics.Matching.PfaffianContraction
+import all Mettapedia.Combinatorics.Matching.PfaffianUpdate
+import all Mettapedia.Combinatorics.Matching.Restriction
+import all Mettapedia.Combinatorics.Matching.ServabilityCounterexamples
+import all Mettapedia.Combinatorics.Matching.SiteVectors
+import all Mettapedia.Combinatorics.Matching.SixCyclePotential
+import all Mettapedia.Combinatorics.Matching.SixVertexPotential
+import all Mettapedia.Combinatorics.Matching.SixVertexStars
+import all Mettapedia.Combinatorics.Matching.Sum
+import all Mettapedia.Combinatorics.Matching.Support
+import all Mettapedia.Combinatorics.Matching.ThreePairColorProfiles
+import all Mettapedia.Combinatorics.Matching.TightCut
+import all Mettapedia.Combinatorics.Matching.TripleOrbitClassification
+import all Mettapedia.Algebra.Polynomial.Certificate.BinomialRelations
+import all Mettapedia.Algebra.Polynomial.Certificate.CoordinateSplit
+import all Mettapedia.Algebra.Polynomial.Certificate.EquationSplit
+import all Mettapedia.Algebra.Polynomial.Certificate.Multilinear
+import all Mettapedia.Algebra.Polynomial.Certificate.Sparse
+import all Mettapedia.Algebra.Polynomial.Certificate.Transversal
+import all Mettapedia.Algebra.Polynomial.Certificate.UnitCombination
+import all Mettapedia.Algebra.Polynomial.Certificate
+import all Mettapedia.Algebra.Polynomial.LaurentMonomial
+import all Mettapedia.Algebra.Polynomial
+import all Mettapedia.Combinatorics.Matching
+
+@[expose] public section
 
 /-! # Axiom audit
 Every top-level conditional theorem, with its dependency cone printed. -/

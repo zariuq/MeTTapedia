@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsCorrespondence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsOpenMap
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
-import Mettapedia.GSLT.Core.OperationalRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsCorrespondence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsOpenMap
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+public import Mettapedia.GSLT.Core.OperationalRealization
 
 /-!
 # Independent commit grain at the interpreted native queue
@@ -24,6 +26,9 @@ input-word observation. This dependent serial grouping is not a round of
 independent matches.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeQueueCommitGrain
@@ -34,12 +39,15 @@ open Mettapedia.GSLT Mettapedia.GSLT.IndexedOperational Mettapedia.GSLT.Ultrainf
 open FragmentsOfTheStep.TransitionMaps NativeRecordRunsOpenMap
 
 universe u v
+open NativeFieldSchema (FieldIndex RecordSignature)
 
-variable {Cell : NativeFieldSchema.Field → Type u} {Record : Type u} {Effect : Frame.{u}}
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
+
+variable {Cell : Field → Type u} {Record : Type u} {Effect : Frame.{u}}
   {Index : Type v} {clauses : Index → QueueClause Cell Record Effect}
 
 def selection {before after : NativeRecordRunsCorrespondence.Configuration Cell (Record × Effect.Carrier)}
-    (event : PointedEvent clauses before after) : Selection Occurrence :=
+    (event : PointedEvent clauses before after) : Selection (Occurrence Field) :=
   match event with
   | .fire _ actual _ _ _ => actual.selection
 
@@ -66,7 +74,7 @@ theorem clash {before firstLast secondLast : NativeRecordRunsCorrespondence.Conf
 
 theorem not_independent {before firstLast secondLast : NativeRecordRunsCorrespondence.Configuration Cell (Record × Effect.Carrier)}
     (first : PointedEvent clauses before firstLast) (second : PointedEvent clauses before secondLast) :
-    ¬ Independent (fun _ : Occurrence => ())
+    ¬ Independent (fun _ : (Occurrence Field) => ())
       ((selection first).commit (T := Unit)) ((selection second).commit (T := Unit)) :=
   fun independent => independent.1 (clash first second)
 
@@ -76,7 +84,7 @@ abbrev Outgoing (clauses : Index → QueueClause Cell Record Effect)
 
 def Apart {before : NativeRecordRunsCorrespondence.Configuration Cell (Record × Effect.Carrier)}
     (first second : Outgoing clauses before) : Prop :=
-  Independent (fun _ : Occurrence => ())
+  Independent (fun _ : (Occurrence Field) => ())
     ((selection first.2).commit (T := Unit)) ((selection second.2).commit (T := Unit))
 
 theorem independent_length {before : NativeRecordRunsCorrespondence.Configuration Cell (Record × Effect.Carrier)}
@@ -132,7 +140,7 @@ theorem expandTwo_length (clauses : Index → QueueClause Cell Record Effect)
     ((expandTwo clauses).mapStep stepped).length = 2 := rfl
 
 theorem two_steps_cannot_read_as_one {Observation : Type u}
-    (read : ((name : NativeFieldSchema.Field) → Cell name) → Observation)
+    (read : ((name : Field) → Cell name) → Observation)
     (edge : Observation → (Record × Effect.Carrier) → Observation → Prop)
     {first middle last : NativeRecordRunsCorrespondence.Configuration Cell (Record × Effect.Carrier)}
     (firstStep : (targetTheory clauses).Step first middle)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsSemiNaive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsSemiNaive
 
 /-!
 # Constructor summaries preserve the actual dependency frontier
@@ -9,6 +11,8 @@ instance. Unknown constructors and empty-premise rules remain candidates.
 The resulting filter is independent of the precise hot-instance filter and
 is proved to preserve its heads and rounds on actual ground matches.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

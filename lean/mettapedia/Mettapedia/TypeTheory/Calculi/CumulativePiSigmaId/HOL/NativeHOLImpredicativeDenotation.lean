@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeRepresentation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLSignatureDenotation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeRepresentation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLSignatureDenotation
 
 /-!
 # Total HOL translation in the signature-generic native denotation
@@ -10,6 +12,9 @@ translation to the same native semantic judgment used by the signature-generic
 representation square. Source denotation is preserved in every Henkin model;
 no separate interpretation of derived connectives is installed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -132,13 +137,13 @@ theorem translated_eta_square {gamma : HOL.Ctx Base}
 
 namespace Controls
 
-private def computedArgument : HOL.Term Const [.prop] .prop :=
+def computedArgument : HOL.Term Const [.prop] .prop :=
   .app (.lam (.var .vz)) (.var .vz)
 
-private def derivedBody : HOL.Term Const [.prop, .prop] .prop :=
+def derivedBody : HOL.Term Const [.prop, .prop] .prop :=
   .and (.var .vz) (.var (.vs .vz))
 
-private def falseConjunction : HOL.ClosedFormula Const := .and .top .bot
+def falseConjunction : HOL.ClosedFormula Const := .and .top .bot
 
 /-- The argument in the worked β instance really computes; it is not a
 renamed source variable. -/

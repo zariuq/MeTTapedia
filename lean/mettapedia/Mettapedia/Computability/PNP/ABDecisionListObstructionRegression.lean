@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ABDecisionListObstruction
+module
+
+public import Mettapedia.Computability.PNP.ABDecisionListObstruction
 
 /-!
 # Regression checks for the raw `(a,b)` decision-list obstruction
@@ -7,6 +9,8 @@ These wrappers pin the strict-subclass result: the fixed-order `2k+1` raw
 decision-list route cannot realize the full Boolean rule family on `(a,b)` once
 `k > 0`, and the same obstruction lifts to the exact visible surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ABDecisionListObstructionRegression
 

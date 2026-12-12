@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeTerm
-import Mettapedia.Machines.CellHeapCollection
+module
+
+public import Mettapedia.Logic.LP.RuntimeTerm
+public import Mettapedia.Machines.CellHeapCollection
 
 /-!
 # Source variable identities in a moving cell heap
@@ -10,6 +12,9 @@ variable, even when it is linked. Transport this information by the same
 rank map. Otherwise two distinct variables can acquire indistinguishable
 readback even though every graph edge was preserved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -159,10 +164,10 @@ theorem a_saved_source_address_stays_on_the_same_side_of_a_mark (retained : Fins
       entry.address < mark :=
   CellHeapPacking.below_mark_iff stored
 
-private def signature : LPSignature.{0,0,0,0} :=
+def signature : LPSignature.{0,0,0,0} :=
   ⟨Nat,Bool,Unit,fun _ => 1,Unit,fun _ => 2⟩
 
-private def exampleHeap : RuntimeTerm.Heap signature :=
+def exampleHeap : RuntimeTerm.Heap signature :=
   #[.const (99 : Nat),.var false (some 3),.const (77 : Nat),.app () #[1,4],.var true none]
 
 theorem sparse_packing_keeps_two_identities_and_a_compound_cycle :
@@ -187,10 +192,10 @@ theorem sparse_packing_keeps_two_identities_and_a_compound_cycle :
     by simpa only [relocate,children,second] using term,
     by simpa only [relocate,Option.map_none,third] using openName⟩
 
-private def exampleGeneration : CellHeapReachability.Generations (TermNode (Label signature)) :=
+def exampleGeneration : CellHeapReachability.Generations (TermNode (Label signature)) :=
   ⟨⟨cells exampleHeap,[]⟩,0,∅⟩
 
-private def heldRoot : CellHeapReachability.Roots := ⟨[],[],[1]⟩
+def heldRoot : CellHeapReachability.Roots := ⟨[],[],[1]⟩
 
 theorem a_held_variable_keeps_its_identity_in_both_modes (mode : CellHeapCollection.Mode) :
     let next := CellHeapCollection.collect mode exampleGeneration heldRoot

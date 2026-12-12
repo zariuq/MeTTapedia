@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractJudgmentInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractConstructorInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSubstitutionEvaluation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractRenamingReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPairContextInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractJudgmentInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractConstructorInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSubstitutionEvaluation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractRenamingReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPairContextInterpretation
 
 /-!
 # Formation and introduction in local predicate models
@@ -12,6 +14,9 @@ supplied sections from its interpreted local premises. Proposition assumptions
 select their satisfying context. These local theorems contain no whole-model
 soundness or evaluator compatibility field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

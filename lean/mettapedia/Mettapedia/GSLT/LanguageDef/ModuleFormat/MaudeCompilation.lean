@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Maude.Semantics
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.Languages.Maude.Semantics
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-! A many-sorted Maude theory compiles directly to the existing LanguageDef.
 The executable terms are the declared first-order constructors. ACU laws
@@ -10,6 +12,8 @@ Equational conditions query a declared equality interface. A certified
 equational decision procedure must justify that interface; a single rule
 step is not an equality test. Per-module normalization/coherence and native
 realization remain separate obligations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

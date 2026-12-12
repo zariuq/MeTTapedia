@@ -17,8 +17,13 @@ The product of these orderings gives the full `isMoreGeneral` relation on vertic
 4. **Clarity**: The lattice structure is explicit
 -/
 
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.Hypercube.DensityAxisStory
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.Hypercube.DensityAxisStory
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 

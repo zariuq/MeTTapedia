@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialFormulaSemantics
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialFormulaSemantics
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
 
 /-!
 # An explicit intuitionistic material-set theory signature
@@ -10,6 +12,8 @@ Foundation, Choice, excluded middle and identity reflection are absent from
 this theory. Anti-foundation interpretations require their separate graph
 class and decoration theorem; they are not inferred from this signature.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

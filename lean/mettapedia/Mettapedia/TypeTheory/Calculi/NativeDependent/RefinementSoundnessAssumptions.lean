@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundnessLogic
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
-import Mettapedia.GSLT.Topos.PresheafPredicateAssumptionLogic
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessAssumptions
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundnessLogic
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
+public import Mettapedia.GSLT.Topos.PresheafPredicateAssumptionLogic
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessAssumptions
 
 /-!
 # Generated entailment in actual satisfying contexts
@@ -12,6 +14,9 @@ calculation. Hypothesis positions traverse the actual mixed context. Logical
 elimination retains its restricted branch contexts and image-coverage premise.
 No conditional proof is read as a section over an unrestricted context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

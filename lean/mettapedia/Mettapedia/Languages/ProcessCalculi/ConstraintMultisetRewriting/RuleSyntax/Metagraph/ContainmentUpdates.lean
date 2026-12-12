@@ -1,8 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContainmentIndex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContainmentIndex
 /-! # Maintaining the reverse containment index after path copying
 Old records of a persistent heap stay unchanged. Append one entry for the
 new node and visit each of its child ports once. Repeated references insert
 the same parent idempotently; path counts remain a separate index. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.Containment
 open Mettapedia.Algorithms.Compression.CompactDag
 open KolmogorovComplexity (BinString)

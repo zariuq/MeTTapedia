@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ObservationDemandControl
-import Mettapedia.GSLT.Core.ObservationIndexedPruning
+module
+
+public import Mettapedia.GSLT.Core.ObservationDemandControl
+public import Mettapedia.GSLT.Core.ObservationIndexedPruning
 
 /-!
 # Observation contracts for evaluator control
@@ -22,6 +24,8 @@ implementation, while an ordered stream or an uncertified bag remains under
 controlled activation.  The strategy name and physical continuation layout
 remain outside the contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

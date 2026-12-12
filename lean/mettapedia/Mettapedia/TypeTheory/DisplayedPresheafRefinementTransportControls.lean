@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafRefinementTransport
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafRefinementTransport
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Refinement receipts for a genuinely varying finite family
@@ -10,6 +12,9 @@ have type `Fin (n + 2)` and their refinement requires the final inhabitant
 with its finite certificate. Erasing either the origin or the predicate
 membership changes what can be recovered from the target data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

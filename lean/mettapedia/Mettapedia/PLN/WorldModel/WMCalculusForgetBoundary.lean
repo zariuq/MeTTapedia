@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.WMCalculusSoundness
+module
+
+public import Mettapedia.PLN.WorldModel.WMCalculusSoundness
 
 /-!
 # The current world-model soundness contract does not constrain forgetting
@@ -23,6 +25,8 @@ ledger (`LedgerRetraction`) and deletion on provenance polynomials
 (`ProvenanceRetraction`) as instances; `CalculusSound` itself still does not
 constrain forgetting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

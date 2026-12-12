@@ -1,11 +1,19 @@
-import Mettapedia.Languages.Erlang.ActorProcessStore
-import Mettapedia.Languages.Erlang.ActorControls
-import Mettapedia.Languages.Erlang.StandardActorExamples
-import Mettapedia.Languages.Erlang.ParallelActorExamples
+module
+
+public import Mettapedia.Languages.Erlang.ActorProcessStore
+public meta import Mettapedia.Languages.Erlang.ActorProcessStore
+public import Mettapedia.Languages.Erlang.ActorControls
+public meta import Mettapedia.Languages.Erlang.ActorControls
+public import Mettapedia.Languages.Erlang.StandardActorExamples
+public import Mettapedia.Languages.Erlang.ParallelActorExamples
+public meta import Mettapedia.Languages.Erlang.ParallelActorExamples
 
 /-! Reachable pid stores and separating noncanonical inputs. Duplicate
 payloads are allowed; duplicate process identities invalidate the relation
 between a source list position and a target pid lookup. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 6000000

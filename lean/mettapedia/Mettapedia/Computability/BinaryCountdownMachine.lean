@@ -1,5 +1,7 @@
-import Mettapedia.Computability.BinaryWordComparison
-import Mettapedia.Computability.StackMachineCompositionReflection
+module
+
+public import Mettapedia.Computability.BinaryWordComparison
+public import Mettapedia.Computability.StackMachineCompositionReflection
 
 /-!
 # In-place binary countdown with an amortized physical clock
@@ -9,6 +11,8 @@ scan changes only the leading zero run and its first one. A Boolean result
 prefix distinguishes a successful debit from zero. The pending borrow markers
 remain on a physical stack; no represented natural enters the registers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

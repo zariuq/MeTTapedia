@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
-import Mettapedia.GSLT.LanguageDef.GSLTILFundedRouteWaveCommit
+module
+
+public import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+public import Mettapedia.GSLT.LanguageDef.GSLTILFundedRouteWaveCommit
 
 /-!
 # Atomic snapshot realization of funded GSLT-IL route commits
@@ -20,6 +22,9 @@ After one commits, the generic revision theorem rejects the other.  Retry,
 serial fallback, compatible merge, and permanent rejection remain authored
 controllers over that deferred result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

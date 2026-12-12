@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSound
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSound
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
 
 /-!
 # Branch substitution refinement through the source machine
@@ -8,6 +10,8 @@ The statements concern the existing `Unifying` machine and its actual
 substitution-bearing answers. Refinement is carried through calls and saved
 continuations, not assumed of a value-only call service.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

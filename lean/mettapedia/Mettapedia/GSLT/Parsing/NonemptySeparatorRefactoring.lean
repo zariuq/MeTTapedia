@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.CanonicalGrammar
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalGrammar
 
 /-!
 # Nonempty separated-list recursion preserves yields and projections
@@ -15,6 +17,8 @@ lexer, packed-forest multiplicity, or byte-printer equivalence is assumed.
 Nullable separator macros are modeled separately: their epsilon alternative
 changes the language when the recursion is redirected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

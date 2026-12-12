@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
 
 /-!
 # Source assertion bridge inventory
@@ -7,6 +9,9 @@ This module records the exact supported executable inventory of the
 source-derived assertion workspace enriched with the two normal-handoff
 captures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

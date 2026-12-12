@@ -1,9 +1,15 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.EnumIndex
+public import Mathlib.Data.List.Basic
 
 /-! Source-independent data for ground CHR. Rule variables are local indices;
 runtime values contain no logical variables. A body remains an ordered list
 of goals, so evaluating a later arithmetic goal cannot move ahead of an
 earlier constraint call. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,10 +19,10 @@ inductive Value where
   | integer (value : Int)
   | atom (name : String)
   | tuple (fields : List Value)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.CHR.Value
 
 mutual
-  private def Value.decEq : (first second : Value) → Decidable (first = second)
+  def Value.decEq : (first second : Value) → Decidable (first = second)
     | .integer first, .integer second => if same : first = second then isTrue (by cases same; rfl)
       else isFalse (by intro equal; exact same (Value.integer.inj equal))
     | .integer first, .atom second => isFalse (by intro same; cases same)
@@ -31,7 +37,7 @@ mutual
       | isTrue same => isTrue (by cases same; rfl)
       | isFalse different => isFalse (by intro same; exact different (Value.tuple.inj same))
 
-  private def Value.listDecEq : (first second : List Value) → Decidable (first = second)
+  def Value.listDecEq : (first second : List Value) → Decidable (first = second)
     | [], [] => isTrue rfl
     | [], _ :: _ => isFalse (by intro same; cases same)
     | _ :: _, [] => isFalse (by intro same; cases same)
@@ -57,10 +63,10 @@ inductive Term where
   | value (value : Value)
   | var (index : Nat)
   | tuple (fields : List Term)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.CHR.Term
 
 mutual
-  private def Term.decEq : (first second : Term) → Decidable (first = second)
+  def Term.decEq : (first second : Term) → Decidable (first = second)
     | .value first, .value second => if same : first = second then isTrue (by cases same; rfl)
       else isFalse (by intro equal; exact same (Term.value.inj equal))
     | .value first, .var second => isFalse (by intro same; cases same)
@@ -75,7 +81,7 @@ mutual
       | isTrue same => isTrue (by cases same; rfl)
       | isFalse different => isFalse (by intro same; exact different (Term.tuple.inj same))
 
-  private def Term.listDecEq : (first second : List Term) → Decidable (first = second)
+  def Term.listDecEq : (first second : List Term) → Decidable (first = second)
     | [], [] => isTrue rfl
     | [], _ :: _ => isFalse (by intro same; cases same)
     | _ :: _, [] => isFalse (by intro same; cases same)
@@ -105,12 +111,14 @@ def Term.variables : Term → List Nat
 structure Constraint where
   name : String
   arguments : List Value
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.Constraint
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.Constraint
 
 structure Head where
   name : String
   arguments : List Term
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.Head
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.Head
 
 def Head.instantiate (environment : Environment) (head : Head) : Option Constraint := do
   pure ⟨head.name, ← head.arguments.mapM (Term.instantiate environment)⟩
@@ -122,11 +130,14 @@ inductive ArithmeticFault where
   | nonInteger (value : Value)
   | uninstantiated (term : Term)
   | divisionByZero
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.ArithmeticFault
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.ArithmeticFault
 
 inductive IntOperator where
   | add | subtract | multiply | quotient | remainder | modulo
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.IntOperator
+derive_enum_index _root_.Mettapedia.Languages.CHR.IntOperator
+deriving instance BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.IntOperator
 
 /-- `quotient` and `remainder` truncate toward zero; `modulo` has the
 divisor's sign, as in the Prolog integer operations `//`, `rem` and `mod`. -/
@@ -147,7 +158,8 @@ inductive IntExpr where
   | literal (value : Int)
   | index (index : Nat)
   | operation (operator : IntOperator) (left right : IntExpr)
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.IntExpr
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.IntExpr
 
 def IntExpr.eval (environment : Environment) : IntExpr → Except ArithmeticFault Int
   | .literal value => .ok value
@@ -160,7 +172,9 @@ def IntExpr.eval (environment : Environment) : IntExpr → Except ArithmeticFaul
 
 inductive Comparison where
   | equal | different | less | lessEqual | greater | greaterEqual
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.Comparison
+derive_enum_index _root_.Mettapedia.Languages.CHR.Comparison
+deriving instance BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.Comparison
 
 def Comparison.holds : Comparison → Int → Int → Bool
   | .equal, left, right => left == right
@@ -174,7 +188,8 @@ inductive Guard where
   | identical (left right : Term)
   | distinct (left right : Term)
   | compare (operator : Comparison) (left right : IntExpr)
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.Guard
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.Guard
 
 def Guard.eval (environment : Environment) : Guard → Except ArithmeticFault Bool
   | .identical left right => do
@@ -192,7 +207,8 @@ inductive Goal where
   | tell (constraint : Head)
   | assign (index : Nat) (expression : IntExpr)
   | fail
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.Goal
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.Goal
 
 structure Rule where
   name : String
@@ -200,7 +216,8 @@ structure Rule where
   removed : List Head
   guards : List Guard
   body : List Goal
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.Rule
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.Rule
 
 def Rule.heads (rule : Rule) : List Head := rule.kept ++ rule.removed
 def Rule.variables (rule : Rule) : List Nat := rule.heads.flatMap Head.variables
@@ -215,18 +232,21 @@ def Rule.visitOrder (rule : Rule) : List Nat :=
 structure Declaration where
   name : String
   arity : Nat
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.Declaration
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.Declaration
 
 structure Program where
   declarations : List Declaration
   rules : List Rule
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.Program
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.Program
 
 /-- A rule occurrence, distinct from a runtime constraint occurrence. -/
 structure RuleOccurrence where
   rule : Nat
   head : Nat
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.CHR.RuleOccurrence
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.CHR.RuleOccurrence
 
 def occurrences (program : Program) : List RuleOccurrence :=
   program.rules.zipIdx.flatMap fun (rule, index) =>

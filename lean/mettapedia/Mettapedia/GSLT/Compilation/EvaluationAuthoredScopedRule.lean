@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaHeads
-import Mettapedia.GSLT.Compilation.EvaluationScopedExtraction
-import Mettapedia.GSLT.Compilation.ModuleProgram
-import Mettapedia.GSLT.Compilation.EvaluationImplicitCapture
-import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaHeads
+public import Mettapedia.GSLT.Compilation.EvaluationScopedExtraction
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.Compilation.EvaluationImplicitCapture
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
 
 /-! # Deriving an addressed contextual rule from a public module entry
 
@@ -11,6 +13,9 @@ reads the matched occurrence under its declared binders and the output
 elaborator computes its use arguments. The addressed path and right-hand
 context are then derived from these actual terms.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding

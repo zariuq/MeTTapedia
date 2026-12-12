@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingCompatibility
-import Mettapedia.GSLT.Compilation.EvaluationBindingEtaControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingCompatibility
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingCompatibility
+public import Mettapedia.GSLT.Compilation.EvaluationBindingEtaControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingEtaControls
+import all Mettapedia.GSLT.Compilation.EvaluationBindingEtaControls
 
 /-! # Accepted old declarations, a recoverable address, and rival readings
 
@@ -8,6 +13,9 @@ anonymous binder. The original source’s named binder still determines
 the argument unambiguously. An empty dependency annotation for the short
 binder alone gives a separate, observable conflict.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.EtaControls
 open Mettapedia.OSLF.MeTTaIL

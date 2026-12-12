@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingModel
-import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingModel
+public import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
 
 /-!
 # Binding programs in the clone presheaf category
@@ -8,6 +10,9 @@ The actual clone programs supply a categorical binding model. Ordered context
 products represent simultaneous assignments, and the chosen function objects
 are the presheaf exponentials representing contextual bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

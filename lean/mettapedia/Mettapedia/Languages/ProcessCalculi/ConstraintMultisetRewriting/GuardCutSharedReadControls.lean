@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutFamilies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedProcessCounterexamples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutFamilies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedProcessCounterexamples
 
 /-!
 # An aliased shared read keeps one physical guard-world occurrence
@@ -7,6 +9,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedPr
 One selected row supplies two ordered read ports. A count guard sees one
 occupied occurrence, and the original row survives beside the fresh output.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

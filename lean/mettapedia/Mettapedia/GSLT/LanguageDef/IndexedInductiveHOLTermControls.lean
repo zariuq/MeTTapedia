@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTerms
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTerms
 
 /-!
 # Constructor-index program controls
@@ -8,6 +10,8 @@ Vector constructor returns the successor length while its child function
 returns the original length. A recursive field preceding a later data binder
 exercises abstraction of data that the earlier index expression cannot use.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

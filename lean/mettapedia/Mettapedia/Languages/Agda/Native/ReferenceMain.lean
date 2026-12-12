@@ -1,11 +1,16 @@
-import Mettapedia.Languages.Agda.Native.Selection
-import Mettapedia.Languages.Agda.Native.ProofCodec
-import Mettapedia.OSLF.Syntax.FiniteRuleProofData
-import Mettapedia.OSLF.Syntax.BindingWireJson
+module
+
+public import Mettapedia.Languages.Agda.Native.Selection
+public import Mettapedia.Languages.Agda.Native.ProofCodec
+public import Mettapedia.OSLF.Syntax.FiniteRuleProofData
+public import Mettapedia.OSLF.Syntax.BindingWireJson
 
 /-! Untrusted JSON transport for the structural proof-producing reference.
 The mathematical soundness boundary is the producer and its returned native
 tree. JSON parsing and presentation belong to the external transport layer. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,10 +20,10 @@ open Mettapedia.OSLF.Binding.FiniteRuleSearch
 open Mettapedia.Languages.Agda.Structural
 open Statics
 
-private def field (request : Json) (name : String) : Except String Json :=
+def field (request : Json) (name : String) : Except String Json :=
   request.getObjVal? name
 
-private def readInput (request : Json) : Except String AdministrativeStatics.Judgment := do
+def readInput (request : Json) : Except String AdministrativeStatics.Judgment := do
   let entries ← request.getObj?
   unless entries.toList.all (fun entry => ["profile", "scope", "term", "type"].contains entry.1) do
     throw "unrecognized request metadata"
@@ -32,13 +37,13 @@ private def readInput (request : Json) : Except String AdministrativeStatics.Jud
     | throw "malformed type scope, sort, operator or arity"
   return .core (typed .nil term type)
 
-private def nodeCount {j : AdministrativeStatics.Judgment}
+def nodeCount {j : AdministrativeStatics.Judgment}
     (tree : AdministrativeStatics.Derivation j) : Nat :=
   match tree with
   | .roll _ children => 1 + (List.ofFn (fun p => nodeCount (children p))).sum
 termination_by structural tree
 
-private def result (fuel : Nat) (request : Json) : Json :=
+def result (fuel : Nat) (request : Json) : Json :=
   match readInput request with
   | .error reason => Json.mkObj [("status",toJson "OutsideFragment"),("reason",toJson reason)]
   | .ok j => match Mettapedia.Languages.Agda.Native.Production.run fuel j with
@@ -49,7 +54,7 @@ private def result (fuel : Nat) (request : Json) : Json :=
     | .incomplete => Json.mkObj [("status",toJson "Incomplete"),("rule_depth",toJson fuel),
         ("reason",toJson "candidate selection or depth budget did not produce a proof")]
 
-private def replay (packet : Json) : Json :=
+def replay (packet : Json) : Json :=
   let checked : Except String Json := do
     let request ← field packet "request"
     let j ← readInput request

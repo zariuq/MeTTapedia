@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.Syntax.RhoEquationEncoding
-import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
-import Mettapedia.OSLF.MeTTaIL.InterpretedRuleExtension
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+module
+
+public import Mettapedia.OSLF.Syntax.RhoEquationEncoding
+public import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
+public import Mettapedia.OSLF.MeTTaIL.InterpretedRuleExtension
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+meta import Mettapedia.Tools.KernelReflexivity
+
+@[expose] public section
 
 /-!
 # Chapter 7 communication across intrinsic and authored rho presentations
@@ -69,7 +74,9 @@ theorem encodedSource_structurallyCongruent :
 
 theorem authoredCommReduct_is_zero :
     Canonical.canonicalize authoredCommReduct = zeroPattern := by
-  decide +kernel
+  rw [authoredCommReduct, Canonical.canonicalize_parallel_singleton, boundDropBody,
+    semanticCommSubst_collapses_bound_drop]
+  kernel_reflexivity
 
 theorem intrinsicCommTarget_is_drop_quote :
     encodeTerm commTarget = .apply "PDrop" [.apply "NQuote" [zeroPattern]] := by
@@ -211,7 +218,10 @@ theorem interpretedDrop_is_properExtension :
 theorem targetImagesDiffer :
     Canonical.canonicalize (encodeTerm commTarget) ≠
       Canonical.canonicalize authoredCommReduct := by
-  decide +kernel
+  rw [intrinsicCommTarget_is_drop_quote, authoredCommReduct_is_zero, zeroPattern,
+    Canonical.canonicalize_free_drop_stays_inert]
+  intro same
+  exact (by decide : "PDrop" ≠ "PZero") (Pattern.apply.inj same).1
 
 /-- The chosen immediate COMM reducts cannot be identified by structural
 congruence alone. This does not exclude other authored steps. -/

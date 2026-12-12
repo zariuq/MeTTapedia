@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeFacts
-import Mettapedia.Machines.RevisionedQueryFacts
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeFacts
+public import Mettapedia.Machines.RevisionedQueryFacts
 
 /-!
 # Cache admission for intrinsic type facts
@@ -7,6 +9,8 @@ import Mettapedia.Machines.RevisionedQueryFacts
 Revisioned reuse is downstream of the source judgments. A language which
 uses only the type terms or intrinsic facts need not import a cache protocol.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

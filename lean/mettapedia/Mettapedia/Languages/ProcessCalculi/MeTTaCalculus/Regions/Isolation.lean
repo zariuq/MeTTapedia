@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Modes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Modes
 
 /-!
 # Frame and isolation in the branch-local mode; their failure in the committed mode
@@ -34,6 +36,9 @@ mode its atom stays in the state (`FailedSibling.committed_keeps_failed_effect`)
 in the branch-local mode it proposes nothing, and publishing what was proposed
 leaves the state without it (`FailedSibling.branchLocal_drops_failed_effect`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

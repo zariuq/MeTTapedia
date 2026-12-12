@@ -1,9 +1,15 @@
-import Mettapedia.Languages.Maude.Examples
+module
+
+public import Mettapedia.Languages.Maude.Examples
+public meta import Mettapedia.Languages.Maude.Examples
 
 /-! A compositional reducer for the authored Peano equation module. Unknown
 constructors and open variables remain syntax. The equation invariant below
 does not by itself establish normalization-path coverage or termination of
 every oriented rewrite strategy. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

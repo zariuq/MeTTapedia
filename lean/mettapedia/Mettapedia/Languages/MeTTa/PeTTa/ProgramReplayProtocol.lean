@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
-import Lean.Data.Json
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+public import Lean.Data.Json
 
 /-!
 # Authored program replay protocol
@@ -13,6 +15,9 @@ its reconstruction. Unknown constructor heads retain the evaluator's data
 interpretation. This profile alone does not certify native operation registries
 or native parser agreement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -81,7 +86,7 @@ def stateJson (state : Effects.State) : Json :=
     ("unallocated_spaces", toJson ([] : List Json)),
     ("cells", toJson ([] : List Json)), ("absent_cells", Json.null)]
 
-private def fields (request : Json) : Except String Unit := do
+def fields (request : Json) : Except String Unit := do
   let object ← request.getObj?
   let required := ["program_path", "expression", "fuel_chunks"]
   for (key, _) in object.toList do
@@ -122,7 +127,7 @@ def uniqueKeys (text : String) : Except String Unit := do
     else if depth == 1 && character == ',' then keyExpected := true
     else if depth == 1 && character == ':' then keyExpected := false
 
-private def readOne (source : String) : Except String Atom := do
+def readOne (source : String) : Except String Atom := do
   if source.trimAscii.toString.startsWith "!" then
     throw "expressions must not have a top-level request marker"
   match ← SpaceSemantics.readSource source with
@@ -130,16 +135,16 @@ private def readOne (source : String) : Except String Atom := do
   | _ => throw "expected exactly one source expression"
 
 mutual
-  private def variableNames : Atom → List String
+  def variableNames : Atom → List String
     | .var name => [name]
     | .expression items => variableNamesList items
     | _ => []
-  private def variableNamesList : List Atom → List String
+  def variableNamesList : List Atom → List String
     | [] => []
     | first :: rest => variableNames first ++ variableNamesList rest
 end
 
-private def symbolProfile (symbol : String) : Except String Unit := do
+def symbolProfile (symbol : String) : Except String Unit := do
   let characters := symbol.toList
   let unsigned := match characters with
     | '+' :: rest | '-' :: rest => rest
@@ -154,27 +159,27 @@ private def symbolProfile (symbol : String) : Except String Unit := do
   | _ => return ()
 
 mutual
-  private def literalProfile : Atom → Except String Unit
+  def literalProfile : Atom → Except String Unit
     | .symbol name => symbolProfile name
     | .grounded (.custom _ _) => .error "custom grounded values are outside the source profile"
     | .expression items => literalProfiles items
     | _ => .ok ()
 
-  private def literalProfiles : List Atom → Except String Unit
+  def literalProfiles : List Atom → Except String Unit
     | [] => .ok ()
     | first :: rest => do
         literalProfile first
         literalProfiles rest
 end
 
-private def patternProfile (program : SpaceSemantics.Program) (pattern : Atom) : Except String Unit := do
+def patternProfile (program : SpaceSemantics.Program) (pattern : Atom) : Except String Unit := do
   unless passivePattern program pattern do throw "computed patterns are outside the passive-pattern profile"
 
-private def controlHead (head : String) : Bool :=
+def controlHead (head : String) : Bool :=
   head ∈ ["let", "let*", "case", "if", "collapse", "superpose", "empty", "quote", "unique"]
 
 mutual
-  private def closedExpression (program : SpaceSemantics.Program) (bound : List String) :
+  def closedExpression (program : SpaceSemantics.Program) (bound : List String) :
       Atom → Except String Unit
     | .var name =>
         if bound.contains name then .ok () else .error s!"free variable '${name}' is outside the closed profile"
@@ -214,7 +219,7 @@ mutual
   termination_by expression => sizeOf expression
   decreasing_by all_goals simp_wf; all_goals omega
 
-  private def closedExpressions (program : SpaceSemantics.Program) (bound : List String) :
+  def closedExpressions (program : SpaceSemantics.Program) (bound : List String) :
       List Atom → Except String Unit
     | [] => .ok ()
     | first :: rest => do
@@ -223,7 +228,7 @@ mutual
   termination_by items => sizeOf items
   decreasing_by all_goals simp_wf; all_goals omega
 
-  private def closedLets (program : SpaceSemantics.Program) (bound : List String) :
+  def closedLets (program : SpaceSemantics.Program) (bound : List String) :
       List Atom → Atom → Except String Unit
     | [], body => closedExpression program bound body
     | .expression [pattern, value] :: rest, body => do
@@ -234,7 +239,7 @@ mutual
   termination_by pairs body => sizeOf pairs + sizeOf body
   decreasing_by all_goals simp_wf; all_goals omega
 
-  private def closedCases (program : SpaceSemantics.Program) (bound : List String) :
+  def closedCases (program : SpaceSemantics.Program) (bound : List String) :
       List Atom → Except String Unit
     | [] => .ok ()
     | .expression [pattern, body] :: rest => do
@@ -246,7 +251,7 @@ mutual
   decreasing_by all_goals simp_wf; all_goals omega
 end
 
-private def checkedProgram (program : SpaceSemantics.Program) : Except String Unit := do
+def checkedProgram (program : SpaceSemantics.Program) : Except String Unit := do
   unless program.initializers.isEmpty do throw "program request initializers are outside expression-request mode"
   unless ProgramReplay.readOnlyProgram program do throw "program contains mutable or dynamic operations"
   unless constructorPatterns program do throw "program has a computed pattern"
@@ -268,12 +273,12 @@ private def checkedProgram (program : SpaceSemantics.Program) : Except String Un
         if head == "=" || head == ":" then throw "malformed equation or declaration"
     | _ => pure ()
 
-private def naturalChunks (request : Json) : Except String (List Nat) := do
+def naturalChunks (request : Json) : Except String (List Nat) := do
   let items ← (← request.getObjVal? "fuel_chunks").getArr?
   if items.isEmpty then throw "fuel_chunks must be nonempty"
   items.toList.mapM fun item => item.getNat?.mapError (fun _ => "fuel_chunks must contain natural numbers")
 
-private def inputValues (request : Json) : Except String (List Atom) := do
+def inputValues (request : Json) : Except String (List Atom) := do
   let object ← request.getObj?
   if object.contains "input" then
     let items ← (← request.getObjVal? "input").getArr?

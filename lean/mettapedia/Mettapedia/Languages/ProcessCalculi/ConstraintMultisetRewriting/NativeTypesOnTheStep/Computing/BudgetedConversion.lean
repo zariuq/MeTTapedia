@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.HostTables
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.HostTables
+import all Init.Prelude
 
 /-!
 # Conversion with a budget: equal, different, or not decided within budget `k`
@@ -23,6 +26,9 @@ budget 0 the first pair is not decided (`check_budget_zero`), and every larger b
 way. Terms outside the first-order fragment are not decided by this normalizer at any budget, which is
 again the third outcome, not a refusal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

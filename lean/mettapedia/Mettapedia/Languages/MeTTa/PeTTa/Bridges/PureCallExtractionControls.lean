@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
 
 /-! Positive and negative controls for call-specific source partial evaluation.
 These retain the actual PeTTa Atom carrier and operational observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

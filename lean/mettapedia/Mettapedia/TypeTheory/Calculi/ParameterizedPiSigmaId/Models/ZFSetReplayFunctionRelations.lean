@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceFunctionRelations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceFunctionRelations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
 
 /-!
 # Domain-indexed observations of assembled dependent functions
@@ -9,6 +11,8 @@ retained domains differ. Their observable applications can nevertheless be
 related on the inputs admitted by each domain. This is the introduction law
 for that relation over the actual replay assembly, not equality of graphs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

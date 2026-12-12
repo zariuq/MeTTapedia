@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
 
 /-!
 # Exact alignment-code checkpoints
@@ -8,6 +10,9 @@ The independent replay observation identifies the same retained code, and
 successful replay entails production. No property of arbitrary search
 choices is assumed, and production alone does not establish acceptance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationNormal
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationNormal
 
 /-!
 # A block's components at some of its places
@@ -9,6 +11,9 @@ original's laws, normalizing it keeps the places outside every copy group among 
 canonical form depends only on that set of places (`normal_eq_of_final`): permuting the components keeps it
 (`normal_perm`), and so does removing a copy group (`normal_step`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

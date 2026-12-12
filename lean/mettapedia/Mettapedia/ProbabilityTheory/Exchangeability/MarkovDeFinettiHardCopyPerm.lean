@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEulerTrailFiber
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEulerTrailFiber
 
 /-! LLM primer:
 - `edgeTok G = Σ a : Fin k, Σ b : Fin k, Fin (G a b)` — one token per parallel edge copy.
@@ -19,6 +21,8 @@ import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEulerTrai
 - `applyCopyPerm_isEulerTrail` : copy perms preserve Euler trail property
 - `card_copyPerm` : `|CopyPerm G| = ∏ a, ∏ b, (G a b)!`
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
-import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+public import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Spaces of samples and the algebra of evidence
@@ -83,6 +85,9 @@ holds.  It commutes with revision (`condition_add`), and the positive count of
 `φ` given `E` is the positive count of `E` given `φ`
 (`condition_pos_symm`): Bayes' rule in counts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

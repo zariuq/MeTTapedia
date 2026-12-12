@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TypedOccurrenceAddress
-import Mettapedia.GSLT.Examples.TypedOccurrenceSubstitution
-import Mettapedia.GSLT.Examples.ScopedRhoBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedOccurrenceAddress
+public import Mettapedia.GSLT.Examples.TypedOccurrenceSubstitution
+public import Mettapedia.GSLT.Examples.ScopedRhoBinding
 
 /-!
 # Authored binder paths with extracted types
@@ -11,6 +13,9 @@ binder and the existing typed zipper, making the missing argument-sort check
 precise. The rho communication rule exercises both a lambda path and an
 explicit-substitution body path through its authored collection schema.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Examples.TypedOccurrenceAddress
 
@@ -24,7 +29,7 @@ open Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
 
 set_option autoImplicit false
 
-private abbrev proc : TypeExpr := .base "Proc"
+protected abbrev proc : TypeExpr := .base "Proc"
 
 def wrongSortContext : OneHoleContext :=
   .apply "Wrap" [] (.lambda none .hole) []
@@ -38,7 +43,7 @@ theorem wrongSortAddress_has_typed_binder :
     ∃ focusBound result binderPrefix,
       TypedAt wrongSortBindingLanguage
         (FreeTypeContext.ofList wrongSortBindingRule.typeContext)
-        (.fvar "X") wrongSortContext [] proc focusBound result ∧
+        (.fvar "X") wrongSortContext [] TypedOccurrenceAddress.proc focusBound result ∧
       FreeTypeContext.ofList wrongSortBindingRule.typeContext "X" =
         some result ∧
       focusBound = binderPrefix ∧
@@ -49,7 +54,7 @@ theorem wrongSortAddress_has_typed_binder :
       Mettapedia.GSLT.LanguageDef.RestAwareTyping.HasType
         wrongSortBindingLanguage
         (FreeTypeContext.ofList wrongSortBindingRule.typeContext) []
-        wrongSortBindingRule.left proc :=
+        wrongSortBindingRule.left TypedOccurrenceAddress.proc :=
     Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkSchemaHasType_sound
       (by decide +kernel)
   obtain ⟨focusBound, result, binderPrefix, selected, lookup,

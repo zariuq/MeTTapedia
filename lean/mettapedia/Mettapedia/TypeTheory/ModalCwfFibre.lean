@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadder
-import Mettapedia.TypeTheory.ModalCwF
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadder
+public import Mettapedia.TypeTheory.ModalCwF
 
 /-!
 # Fixed-mode fibres of multimodal categories with families
@@ -16,6 +18,8 @@ modal and ordinary dependent type theories are equivalent.  In particular,
 two modal theories can have the same fixed-mode fibre while differing in
 their cross-mode or representation-sensitive structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.CurriedPredicates
+module
+
+public import Mettapedia.Logic.HOL.CurriedPredicates
 
 /-!
 # Constructor data and result-index programs
@@ -7,6 +9,8 @@ These programs determine constructor tags, field validity and result indices.
 They are independent of the description of recursive positions. Fixed and
 shape-dependent position interfaces share this constructor layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.IndexedConstructorGuards

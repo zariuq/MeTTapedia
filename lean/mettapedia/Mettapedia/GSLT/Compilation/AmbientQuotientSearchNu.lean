@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
 
 /-! # A finite one-reaction frontier for pure mobile ambients
 
@@ -9,6 +11,9 @@ computes its ordinary mobility firings as well. Finite located presentations
 of the canonical state cover moves through the full static process theory,
 including replication and scope extrusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.AmbientQuotientSearch.Nu

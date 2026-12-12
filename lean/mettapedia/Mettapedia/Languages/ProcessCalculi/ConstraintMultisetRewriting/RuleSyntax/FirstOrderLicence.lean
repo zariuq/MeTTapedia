@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
 
 /-!
 # The first-order solver licence at actual CMR firing judgments
@@ -8,6 +10,8 @@ Profile: one occurrence-bag store, ambient rules, the existing one-match
 judgment, guards after its own tells. Only the universal guard/collect clause
 is decided here. Shapes, freshness and linear-resource admission are retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

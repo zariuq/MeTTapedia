@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRegularityTransfers
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRegularityTransfers
 
 /-!
 # Finite-Mode Uniform Continuation Clause Packaging
@@ -12,6 +14,8 @@ equation is closed for that ansatz, the finite-mode bounded-energy route has
 already produced explicit global output on `ℝ^3`; here we repackage that exact
 output as uniform-vorticity continuation clauses on every time horizon.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

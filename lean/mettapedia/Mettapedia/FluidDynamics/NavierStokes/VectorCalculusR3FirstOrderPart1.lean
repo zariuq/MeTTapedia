@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Smoothness
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Smoothness
 
 /-!
 # Vector Calculus R3: FirstOrder
 
 First-order spatial, temporal, divergence, and pressure-gradient identities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

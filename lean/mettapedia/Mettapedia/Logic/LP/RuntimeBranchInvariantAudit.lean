@@ -1,6 +1,11 @@
-import Mettapedia.Logic.LP.RuntimeBranchInvariant
+module
+
+public import Mettapedia.Logic.LP.RuntimeBranchInvariant
 
 /-! Trusted-base audit for exact structured-branch checkpoint restoration. -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Logic.LP.RuntimeBranchInvariant.branchStep_creates_checkpoint
 #print axioms Mettapedia.Logic.LP.RuntimeBranchInvariant.LiveBranchCheckpoint.branchStep

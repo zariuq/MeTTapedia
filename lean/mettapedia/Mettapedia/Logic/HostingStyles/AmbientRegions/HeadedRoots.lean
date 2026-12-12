@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.AmbientRegions.WeakEvaluator
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.WeakEvaluator
+
+@[expose] public section
 
 /-!
 # Root steps headed by the constructors of atoms: a third presentation
@@ -445,3 +449,5 @@ theorem headedRoots_not_matched_run {rule : RewriteRule} (member : rule ∈ head
 #print axioms headedContained_premises
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

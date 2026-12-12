@@ -1,5 +1,7 @@
-import Mettapedia.Languages.TransitionSystem.Contexts
-import Mettapedia.GSLT.Contexts.Traces
+module
+
+public import Mettapedia.Languages.TransitionSystem.Contexts
+public import Mettapedia.GSLT.Contexts.Traces
 
 /-!
 # How long a state of a transition table runs
@@ -9,6 +11,9 @@ descends by at least one and every listed state of positive height has a
 move that descends by exactly one.  A state then runs for exactly the lengths
 up to its height, which is what the probe that sees reduction finds of it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

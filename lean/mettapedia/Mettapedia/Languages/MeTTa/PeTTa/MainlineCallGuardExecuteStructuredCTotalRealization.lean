@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCTransitionProgram
-import Mettapedia.GSLT.LanguageDef.StructuredCStraightLine
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCTransitionProgram
+public import Mettapedia.GSLT.LanguageDef.StructuredCStraightLine
 
 /-!
 # Total realization of the completed-call executor by the generated hot body
@@ -12,6 +14,9 @@ projection, query, decision, and delta laws. `observation_iff` and
 `normalized_observation` connect the resulting state to the executor's step
 and the first-reduct normalization of the StructuredC LanguageDef.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

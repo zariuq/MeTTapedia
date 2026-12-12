@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.Ultrainfinite
+module
+
+public import Mettapedia.GSLT.Core.Ultrainfinite
 
 /-!
 # Event traces of proof-relevant routes
@@ -8,6 +10,8 @@ including the final state, when the initial state and event determine each
 outgoing step. The hypothesis concerns the actual dependent step object,
 so it cannot silently identify different witnesses carrying the same event.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -124,7 +128,7 @@ theorem foldlM_iff_checked_route (check : Object → Event → Option Object)
 
 namespace Controls
 
-private def successorCheck (source event : Nat) : Option Nat :=
+def successorCheck (source event : Nat) : Option Nat :=
   if event = source + 1 then some event else none
 
 theorem checked_events_compose :

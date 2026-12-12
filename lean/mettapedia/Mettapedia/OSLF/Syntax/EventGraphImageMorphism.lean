@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.EquationExtensionEventGraph
-import Mettapedia.OSLF.Syntax.RhoEquationEventComparison
-import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
+module
+
+public import Mettapedia.OSLF.Syntax.EquationExtensionEventGraph
+public import Mettapedia.OSLF.Syntax.RhoEquationEventComparison
+public import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
 
 /-!
 # Endpoint images along operational graph morphisms
@@ -11,6 +13,9 @@ may be absent from the source. Pointwise coverage of target events upgrades
 the comparison to equality. Equation extension is an important instance:
 it identifies some state classes while retaining every firing occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

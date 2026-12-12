@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ArenaHeldResources
+module
+
+public import Mettapedia.Machines.ArenaHeldResources
 
 /-!
 # Captured queries, host reads, and semantic progress
@@ -36,6 +38,8 @@ one unit whenever necessary.  It says nothing about arbitrary MeTTa programs,
 permanent outages, or exhausted hosts.  `ArenaHeldResources` supplies the
 independent lifetime theorem used at the resource-correspondence boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -207,13 +211,13 @@ def Supported (machine : Machine Payload) : Prop :=
     | none => True
     | some request => request.revision = machine.world.revision
 
-private def charge (machine : Machine Payload) : Machine Payload :=
+def charge (machine : Machine Payload) : Machine Payload :=
   let charged := { machine with work := machine.work + 1, budget := machine.budget - 1 }
   if (continuation charged).isEmpty then { charged with status := .finished }
   else if charged.budget = 0 then { charged with status := .suspended }
   else charged
 
-private def consumeResult (machine : Machine Payload) (result : ReadResult Payload) :
+def consumeResult (machine : Machine Payload) (result : ReadResult Payload) :
     Machine Payload :=
   charge { machine with
     answers := machine.answers ++ result.answers
@@ -221,12 +225,12 @@ private def consumeResult (machine : Machine Payload) (result : ReadResult Paylo
     completed := none
     resultHeld := false }
 
-private def refreshRequest (machine : Machine Payload) (request : ReadRequest Payload) :
+def refreshRequest (machine : Machine Payload) (request : ReadRequest Payload) :
     Machine Payload :=
   charge { machine with
     outstanding := some { request with revision := machine.world.revision } }
 
-private def completeRequest (policy : CapturePolicy) (machine : Machine Payload)
+def completeRequest (policy : CapturePolicy) (machine : Machine Payload)
     (request : ReadRequest Payload) : Machine Payload :=
   if admits policy machine.resource then
     charge { machine with
@@ -238,7 +242,7 @@ private def completeRequest (policy : CapturePolicy) (machine : Machine Payload)
     | .old => { refused with status := .suspended }
     | .repaired => { refused with status := .captureRefused }
 
-private def perform (machine : Machine Payload) (instruction : Instruction Payload)
+def perform (machine : Machine Payload) (instruction : Instruction Payload)
     (rest : List (Instruction Payload)) : Machine Payload :=
   match instruction with
   | .effect effect =>
@@ -284,7 +288,7 @@ def resume (allowance : Nat) (machine : Machine Payload) : Machine Payload :=
   | .suspended => { machine with budget := allowance, status := .running }
   | _ => machine
 
-private def activate (machine : Machine Payload) : Machine Payload :=
+def activate (machine : Machine Payload) : Machine Payload :=
   match machine.status with
   | .suspended => resume 1 machine
   | .running => if machine.budget = 0 then { machine with budget := 1 } else machine

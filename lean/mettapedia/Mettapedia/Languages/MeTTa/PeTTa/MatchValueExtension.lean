@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchLookupLocality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchLookupLocality
 
 /-!
 # Lookup-stable extension for PeTTa value matching
@@ -9,6 +11,8 @@ lookup. The law includes PeTTa's expression-list `cons` view and follows its
 independent matching judgment. In particular, a captured space handle remains
 the same while query patterns introduce additional variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

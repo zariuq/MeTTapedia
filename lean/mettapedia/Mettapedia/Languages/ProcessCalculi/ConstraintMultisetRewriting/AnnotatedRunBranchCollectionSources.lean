@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidatesFrontier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidatesFrontier
 
 /-!
 # Branch collection over the unfolding driven by the sources
@@ -20,6 +22,8 @@ two budgets can leave it incomplete, the classification budget and the depth bud
   collection is complete exactly when the frontier is closed; an incomplete collection that found
   nothing is not the complete empty one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

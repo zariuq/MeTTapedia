@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceKindViews
-import Mettapedia.Languages.MeTTa.SpaceTheory.Renaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKindViews
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Renaming
 
 /-!
 # `import-as!` on MeTTa atoms
@@ -30,6 +32,9 @@ forward map (`Controls.prefix_collision`). Prefixing every name is lawful
 (`Controls.prefixAll`), and refuses a write that spells a name without the
 prefix (`Controls.prefixAll_refuses`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

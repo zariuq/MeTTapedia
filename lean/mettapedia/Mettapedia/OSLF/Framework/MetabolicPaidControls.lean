@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.MetabolicPaidLearner
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicStackInternalization
+module
+
+public import Mettapedia.OSLF.Framework.MetabolicPaidLearner
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicStackInternalization
 
 /-!
 # Acquired physical credits funding an interventional learner
@@ -10,6 +12,9 @@ atoms. Acquisition transfers the entire stack without burning a cell;
 commands, delivery and inspection then consume it through the coupled
 structural protocol. Silent experiments leave the version space unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

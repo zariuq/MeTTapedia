@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.SemanticQuery
-import Mettapedia.GraphTheory.Representation.Hypergraph
-import Mettapedia.GraphTheory.Representation.Metagraph
-import Mettapedia.GraphTheory.Representation.DistinctionBridge
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.SemanticQuery
+public import Mettapedia.GraphTheory.Representation.Hypergraph
+public import Mettapedia.GraphTheory.Representation.Metagraph
+public import Mettapedia.GraphTheory.Representation.DistinctionBridge
 
 /-!
 # Semantic query GSLTs for higher graph representations
@@ -20,6 +22,9 @@ formula occurrence that witnessed that answer.  The operational square is
 therefore indexed by the source sample rather than pretending that matrix
 erasure has a global inverse.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.HigherGraphSemanticGSLT
 

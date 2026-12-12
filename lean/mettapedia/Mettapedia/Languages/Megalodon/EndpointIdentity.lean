@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EndpointIdentityRealizations
-import Mettapedia.Languages.Megalodon.SortedABTRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.EndpointIdentityRealizations
+public import Mettapedia.Languages.Megalodon.SortedABTRefinement
 
 /-!
 # Exact Megalodon endpoint identity
@@ -13,6 +15,9 @@ Publication hashes remain outside this layer.  A `.mg` or `.pfg` document
 codec may wrap canonical content in a verified content envelope, but erasing
 that content to a digest requires a separate collision-freedom premise.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Megalodon.EndpointIdentity
 

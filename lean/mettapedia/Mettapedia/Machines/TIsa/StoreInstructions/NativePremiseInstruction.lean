@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInputs
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurrenceFrame
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInputs
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurrenceFrame
 
 /-!
 # A complete emitted selected MATCH instruction
@@ -8,6 +10,9 @@ Setup and MATCH are one fetched execution. In particular,
 neither the old directory register nor the old header
 register is used as evidence for the next lookup.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2100000

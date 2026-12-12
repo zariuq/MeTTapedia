@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorQualification
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedMatchedIndexService
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorQualification
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedMatchedIndexService
+import all Init.Prelude
 
 /-!
 # Opaque wire data with the existing native List, J and relator rules
@@ -16,6 +19,9 @@ inhabitant. Preserving an original admitted relator step after embedding is
 also distinct from a full subject-reduction qualification for every newly
 typable judgment of the combined declaration environment.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Machines.BranchLocalNeed

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Constructor support of instantiated equation schemas
@@ -10,6 +12,8 @@ the concrete matched term or the authored schema.  The predicate is generic:
 Cost later instantiates it with the declaration-derived non-principal
 continuation signature.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

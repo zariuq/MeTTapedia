@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentMachine
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSeededRegionEntry
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentMachine
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSeededRegionEntry
 
 /-!
 # Produced ready operands enter the source-checked return region
@@ -13,6 +15,9 @@ The clause/checkpoint adapter here still has its explicit isolated-root,
 ordinary-head and unbound-output profile. This does not supply an optimized
 mixed-host body implementation or its native lowering.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

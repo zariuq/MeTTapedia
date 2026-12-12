@@ -1,5 +1,15 @@
-import Mettapedia.Languages.VibeITP.Presentation.InferenceFormation
-import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InferenceFormation
+import all Mettapedia.Languages.VibeITP.Presentation.InferenceFormation
+public import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
+import all Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Find
+
+@[expose] public section
 
 /-!
 # Authored simultaneous instantiation
@@ -38,13 +48,14 @@ def encodePreparation : Option (List Spec.SimultaneousInstantiation.Entry) → T
   | none => .sym "None"
   | some entries => .expr [.sym "Some", encodeEntries entries]
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
-  ⟨name, head, arguments, body⟩
-private def someResult (value : Term) : Term := call "Some" [value]
 
-def simultaneousEquations : Program := [
+def simultaneousEquations : Program := 
+  let call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+  let slot (name : String) : Term := .var name
+  let equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+    ⟨name, head, arguments, body⟩
+  let someResult (value : Term) : Term := call "Some" [value]
+  [
   equation "many-lookup" "vibe:many-lookup" [slot "entries", slot "symbol"]
     (call "vibe:many-lookup-view" [call "nik:list-view" [slot "entries"], slot "symbol"]),
   equation "many-lookup-nil" "vibe:many-lookup-view" [.sym "List:Nil", slot "symbol"] (.sym "None"),
@@ -202,7 +213,7 @@ theorem simultaneousEquations_disjoint :
 
 theorem simultaneousProgram_leftLinear : LeftLinear simultaneousProgram := by
   have added : LeftLinear simultaneousEquations := by
-    simp [LeftLinear, simultaneousEquations, equation, call, slot, someResult, patternVarsList, patternVars]
+    simp [LeftLinear, simultaneousEquations, patternVarsList, patternVars]
   intro equation member
   rcases List.mem_append.mp member with old | fresh
   · exact inferenceProgram_leftLinear equation old
@@ -214,7 +225,7 @@ theorem simultaneousProgram_dataSeparated : DataSeparated simultaneousProgram co
     have old := inferenceProgram_dataSeparated.undefined head member
     have added : simultaneousEquations.defines head = false := by
       simp [constructorHeads] at member
-      rcases member with rfl | rfl | rfl <;> simp [Program.defines, simultaneousEquations, equation]
+      rcases member with rfl | rfl | rfl <;> simp [Program.defines, simultaneousEquations]
     change (inferenceProgram ++ simultaneousEquations).any _ = false
     rw [List.any_append]
     change (inferenceProgram.defines head || simultaneousEquations.defines head) = false
@@ -240,3 +251,5 @@ theorem old_inference_execution (fuel : Nat) (head : String)
     simultaneousEquations_disjoint fuel head used arguments
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalSimultaneous
+
+end

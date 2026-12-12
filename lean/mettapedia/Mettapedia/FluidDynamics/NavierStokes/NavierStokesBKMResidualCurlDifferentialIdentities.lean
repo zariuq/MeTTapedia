@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMHighNormContinuation
-import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMHighNormContinuation
+public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 
 /-!
 # BKM residual-curl differential identities
@@ -9,6 +11,8 @@ pointwise differential identities needed by the standard vorticity equation:
 linearity of curl over the pressure residual, curl/time commutation,
 curl/Laplacian commutation, and the incompressible curl-convection identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

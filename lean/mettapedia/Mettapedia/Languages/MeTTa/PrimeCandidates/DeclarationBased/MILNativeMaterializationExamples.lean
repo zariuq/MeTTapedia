@@ -1,4 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILNativeMaterialization
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILNativeMaterialization
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILNativeMaterialization
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativePrograms
+public meta import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativePrograms
+import all Init.Prelude
 
 /-!
 # Executable materialization controls in the formed learned vocabulary
@@ -9,6 +15,9 @@ Malformed proof structure is rejected even when another proof of the requested
 goal succeeds. These tests invoke the executable materializer, not an alias of
 the expected native term or a noncomputable selected derivation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

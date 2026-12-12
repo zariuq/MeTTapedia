@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.GraphRelocationEmission
-import Mettapedia.Languages.HOLLight.GraphAddressSequenceProgram
+module
+
+public import Mettapedia.Languages.HOLLight.GraphRelocationEmission
+public import Mettapedia.Languages.HOLLight.GraphAddressSequenceProgram
 
 /-!
 # Original graph relocation through physical instruction tables
@@ -10,6 +12,9 @@ relocation descriptor. Physical endpoints and initial registers are explicit.
 The instruction table, initialization and counted execution equal the original
 machine; finiteness metadata is absent from the executable interfaces.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 

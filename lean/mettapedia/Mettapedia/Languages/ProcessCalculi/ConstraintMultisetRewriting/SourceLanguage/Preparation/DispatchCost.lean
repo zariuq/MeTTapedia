@@ -1,4 +1,34 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Continuations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Continuations
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Continuations
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Costed dispatch of the continuation machine
@@ -33,7 +63,7 @@ structure Prices (κ : Keys S) (Γ : Ctx S) (star : S.Srt) (Ty Storage : Type) w
 variable (machine : Evaluator κ D Storage) (strategy : Strategy κ Γ star D.Ty)
   (schedule : Scheduler machine strategy) (prices : Prices κ Γ star D.Ty Storage)
 
-private def service (state : State κ Γ star D.Ty Storage) (branch : Branch κ Γ star D.Ty) :
+def service (state : State κ Γ star D.Ty Storage) (branch : Branch κ Γ star D.Ty) :
     Option ((ExecutionWorld Storage × Charge (Data κ Γ star)) × List (Branch κ Γ star D.Ty)) × Nat :=
   if machine.solver.satisfiable branch.store then
     ((Evaluation.reduce machine state.world branch).map fun reply =>
@@ -68,10 +98,10 @@ def selectionQuota (unavailable : State κ Γ star D.Ty Storage → Nat)
   | none => unavailable state
   | some picked => strategy.selectionVisits (state.source machine.spaces) (state.agenda.get picked.val)
 
-private def spaceQuota (state : State κ Γ star D.Ty Storage) (branch : Branch κ Γ star D.Ty) : Nat :=
+def spaceQuota (state : State κ Γ star D.Ty Storage) (branch : Branch κ Γ star D.Ty) : Nat :=
   ((spaceRequest branch).map (strategy.spaceSteps (state.world.source machine.spaces))).getD 0
 
-private def delivery (state : State κ Γ star D.Ty Storage) (branch : Branch κ Γ star D.Ty) : Nat :=
+def delivery (state : State κ Γ star D.Ty Storage) (branch : Branch κ Γ star D.Ty) : Nat :=
   ((Evaluation.reduce machine state.world branch).map (fun reply => reply.branches.length)).getD 0
 
 /-- Slots are selected by position. If an implementation follows a
@@ -248,3 +278,5 @@ theorem run_bound {unavailable : State κ Γ star D.Ty Storage → Nat} {rate : 
       simpa only [totalDebit, units, List.map_cons, List.sum_cons, Nat.mul_add, Nat.add_assoc] using combined
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.DispatchCost
+
+end

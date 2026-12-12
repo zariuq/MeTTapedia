@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Indexed families of checker authorities
@@ -11,6 +13,9 @@ judgment kind.  Packing the family gives a single fail-closed dispatcher.
 The kind tag is semantic data.  Evidence tagged for one authority is rejected
 when presented to another; it is never coerced by representation coincidence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
 
@@ -252,7 +257,7 @@ inductive DemoKind where
   | right
 deriving DecidableEq
 
-private def demoFamily : AuthorityFamily DemoKind where
+def demoFamily : AuthorityFamily DemoKind where
   Claim := fun _ => Bool
   Certificate := fun _ => Unit
   checker

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticObservationViews
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticObservationViews
 
 /-!
 # Evidence retained by static reflection
@@ -8,6 +10,9 @@ derivation in the independently authored calculus. The indexed motive is
 conditional only on observation of the ambient raw context. Context formation
 itself returns its observed context and its formation derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

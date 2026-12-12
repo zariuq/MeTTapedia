@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13FaithfulM4ExecutionTrace
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulM4ExecutionTrace
+
+@[expose] public section
 
 /-!
 # Adaptive hidden-gauge product law on the faithful M4 scaffold
@@ -346,3 +350,5 @@ noncomputable def v13M4ConcreteFaithfulGaugeInterface :
 #print axioms v13M4ConcreteFaithfulGaugeInterface
 
 end Mettapedia.Computability.PNP
+
+end

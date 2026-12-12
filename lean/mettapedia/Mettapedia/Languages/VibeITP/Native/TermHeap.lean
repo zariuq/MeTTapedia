@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Native.SymbolHeap
+module
+
+public import Mettapedia.Languages.VibeITP.Native.SymbolHeap
 
 /-!
 # Finite native term graphs and the independent Vibe term syntax
@@ -10,6 +12,8 @@ pointer injectivity from copied record contents. The distinguished marker
 addresses must be obtained from the theory's actual builtin table when this
 relation is connected to guest execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

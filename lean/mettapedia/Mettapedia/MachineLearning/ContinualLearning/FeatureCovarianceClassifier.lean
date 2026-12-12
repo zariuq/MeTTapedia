@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.ApproximateCovarianceRetention
-import Mettapedia.MachineLearning.ContinualLearning.StreamingLDACovariance
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.ApproximateCovarianceRetention
+public import Mettapedia.MachineLearning.ContinualLearning.StreamingLDACovariance
 
 /-!
 # Feature-covariance classifiers
@@ -31,6 +33,8 @@ are equal.  The development does not claim feature Gaussianity, covariance
 estimation consistency, task accuracy, or any empirical result from the
 source.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

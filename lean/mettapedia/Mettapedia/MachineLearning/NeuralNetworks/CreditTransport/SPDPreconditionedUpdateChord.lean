@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OperatorClassification
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OperatorSplitting
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OperatorClassification
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OperatorSplitting
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
 
 /-!
 # SPD-preconditioned updates and the BP--PC chord
@@ -13,6 +15,9 @@ family of probes admitting no single linear map can still be realized by
 per-probe SPD metrics.  A skew (rotation-derived) transport supplies the
 non-symmetric boundary case with explicit descent and ascent step sizes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

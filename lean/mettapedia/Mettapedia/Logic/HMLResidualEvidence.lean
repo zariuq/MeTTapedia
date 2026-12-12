@@ -1,5 +1,7 @@
-import Mettapedia.Logic.FundedHMLVerdicts
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.Logic.FundedHMLVerdicts
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Residual calculation evidence at actual current configurations
@@ -14,6 +16,8 @@ This construction concerns residual calculation evidence in the declared
 instruction machine. It does not update an arbitrary initially supplied
 predicate, nor lower its action to a process-calculus implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

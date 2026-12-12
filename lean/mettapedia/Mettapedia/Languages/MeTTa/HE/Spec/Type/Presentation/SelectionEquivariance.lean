@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Selection
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.FreshnessCore
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Selection
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.FreshnessCore
 
 /-!
 # Equivariance of branch-valued type selection
@@ -15,6 +17,9 @@ The carrier is semantic.  It relates finite presentations by conjugating
 their valuation theories rather than inventing a syntactic renaming operation
 on the oriented `TypeSubst` representation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.SelectionEquivariance
 

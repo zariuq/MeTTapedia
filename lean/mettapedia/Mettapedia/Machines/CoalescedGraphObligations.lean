@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ResourceOwnership
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.ResourceOwnership
+public import Mathlib.Tactic
 
 /-!
 # Obligations surviving coalesced foreign graph publications
@@ -20,6 +22,8 @@ one outgoing edge. Proving this contraction and complete native leaf summaries,
 C synchronization, allocation admission, and physical allocator retention are
 separate correspondence obligations. No universal RSS bound is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

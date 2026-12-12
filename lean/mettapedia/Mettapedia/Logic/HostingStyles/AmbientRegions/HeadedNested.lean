@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedContainment
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedContainment
+
+@[expose] public section
 
 /-!
 # With headed root steps: a run in a run
@@ -181,3 +185,5 @@ theorem headed_nested_outer_unseen (ambientSpace target : Pattern) :
 #print axioms headed_nested_outer_unseen
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

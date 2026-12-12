@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.CertifiedProjection
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.FamilyNaming
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.CertifiedProjection
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.FamilyNaming
 
 /-!
 # Natural certified sections for open operational classifiers
@@ -8,6 +10,9 @@ Parameterized predicates produce actual values of the generated dependent
 classifier type. Decoding those values recovers the predicate's membership,
 and changing parameters commutes with decoding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

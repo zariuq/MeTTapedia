@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.ContextFormation
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ContextFormation
 
 /-!
 # Exact authored MM0 declaration payload validation
@@ -6,6 +8,9 @@ import Mettapedia.Languages.MM0.Presentation.ContextFormation
 The independent declaration predicates remain the reference. Successful
 payload formation is separate from proving and publishing a theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.EvidenceContracts
-import Mettapedia.GSLT.Logic.KripkeFixedPoint
+module
+
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
+public import Mettapedia.GSLT.Logic.KripkeFixedPoint
 
 /-!
 # The four-valued support of evidence counts
@@ -45,6 +47,9 @@ readout that commutes with negation must answer `1/2` with no evidence
 balanced evidence, and the total `strength`, which answers `0` with no evidence,
 does not commute with negation there (`Controls.strength_not_against_at_zero`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -207,7 +212,7 @@ theorem readout_against (e : Evidence R) : readout (against e) = (readout e).map
     simp [total, against, add_comm]
   by_cases zero : e.total = 0
   · simp [readout, total_against, zero]
-  · simp only [readout, total_against, zero, if_false, Option.map_some, Option.some.injEq]
+  · simp only [readout, total_against, zero, ite_false, Option.map_some, Option.some.injEq]
     rw [strength, strength, total_against]
     field_simp
     simp [total, against]

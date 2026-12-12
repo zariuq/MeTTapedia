@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Datalog.RangeRestriction
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.Datalog.RangeRestriction
+public import Mathlib.Data.List.Forall2
 
 /-! Finite positive-body joins retain a shared clause-local environment.
 Each premise queries the same fact snapshot, so repeated premises keep facts.
 Row positions are validation evidence, separate from logical derivation keys. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

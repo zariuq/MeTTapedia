@@ -1,27 +1,32 @@
-import Mettapedia.Languages.MM0Lite.LookupPlan
-import Mettapedia.Languages.MM0Lite.RewriteIR
-import Mettapedia.Languages.MM0Lite.TransitionSpec
-import Mettapedia.Languages.MM0Lite.SpecProfile
+module
+
+public import Mettapedia.Languages.MM0Lite.LookupPlan
+public import Mettapedia.Languages.MM0Lite.RewriteIR
+public import Mettapedia.Languages.MM0Lite.TransitionSpec
+public import Mettapedia.Languages.MM0Lite.SpecProfile
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Tools.ExportMM0LiteArtifacts
 
-private def defaultOutDir : System.FilePath := "artifacts/mm0lite"
+def defaultOutDir : System.FilePath := "artifacts/mm0lite"
 
-private def exportAll (outDir : System.FilePath) : IO UInt32 := do
+def exportAll (outDir : System.FilePath) : IO UInt32 := do
   let a ← Mettapedia.Languages.MM0Lite.LookupPlan.exportMM0LookupPlan outDir
   let b ← Mettapedia.Languages.MM0Lite.TransitionSpec.exportMM0TransitionSpec outDir
   let c ← Mettapedia.Languages.MM0Lite.RewriteIR.exportMM0RewriteIR outDir
   let d ← Mettapedia.Languages.MM0Lite.SpecProfile.exportProfile outDir
   if a == 0 && b == 0 && c == 0 && d == 0 then pure 0 else pure 2
 
-private def checkAll (outDir : System.FilePath) : IO UInt32 := do
+def checkAll (outDir : System.FilePath) : IO UInt32 := do
   let a ← Mettapedia.Languages.MM0Lite.LookupPlan.checkMM0LookupPlan outDir
   let b ← Mettapedia.Languages.MM0Lite.TransitionSpec.checkMM0TransitionSpec outDir
   let c ← Mettapedia.Languages.MM0Lite.RewriteIR.checkMM0RewriteIR outDir
   let d ← Mettapedia.Languages.MM0Lite.SpecProfile.checkProfile outDir
   if a == 0 && b == 0 && c == 0 && d == 0 then pure 0 else pure 3
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "mm0lite artifact commands:"
     , "  export-all <out-dir>"

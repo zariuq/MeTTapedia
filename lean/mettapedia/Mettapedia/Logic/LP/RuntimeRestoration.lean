@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeReadback
-import Mettapedia.Logic.LP.RuntimeUnification
+module
+
+public import Mettapedia.Logic.LP.RuntimeReadback
+public import Mettapedia.Logic.LP.RuntimeUnification
 
 /-!
 # Restoration: memory-operation laws and exact choice-point recovery
@@ -10,6 +12,9 @@ operations, machine stepping helpers, dereference-root laws — and the
 `Extends` write/allocation history with its exact unwind/restore theorems:
 restoring a checkpoint recovers the checkpointed memory verbatim.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeUnificationSoundness

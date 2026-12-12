@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticTypeReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualImages
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticTypeReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualImages
 
 /-!
 # Generated predicate and ordinary-proposition readouts
@@ -10,6 +12,9 @@ domain comparison before their annotations are read back. Quotation and
 predicate readout compare complete proposition sections; logical type images
 are recovered as existential support without choosing a data inhabitant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

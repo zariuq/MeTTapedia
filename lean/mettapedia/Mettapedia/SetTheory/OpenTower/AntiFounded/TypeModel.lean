@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.InternalAntiFoundation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.InternalAntiFoundation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
 
 /-!
 # Π, Σ, identity and universes inside a closed stage
@@ -38,6 +40,9 @@ proofs. A finer identity lives on presentations, not in this model.
 singleton of the graph `{⟨Ω, Ω⟩}` (existing `HSet.dependentProduct_quine_singleton`). The
 hyperset of `V_ω` does not contain `{Ω}` (`quineFamily_not_small_vonNeumann`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

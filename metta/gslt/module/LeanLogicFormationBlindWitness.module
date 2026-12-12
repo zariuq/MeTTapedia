@@ -1,0 +1,35 @@
+import "LeanLogicFixtures.module" as fixture
+
+-- Negative control for conversion in a typed language. Lean's logic with beta added as an
+-- `Equations` declaration. Reading this by syntax alone would relate:
+--   (λ (x : Prop). x) Type  to  Type        (the row fired at the root, on an ill-typed redex)
+--   misuse 1  to  Prop,   misuse 0  to  Type (the row fired inside ill-typed applications)
+-- where `choose b = λ (p : Prop) (x y : p). (x if b = 1, else y)` and
+-- `misuse b = choose b Prop Prop Type`. Adding Lean's own equality `choose 1 ≡ choose 0`, which
+-- holds at its formed type, as a second row relates `misuse 1` to `misuse 0` through the
+-- ill-typed applications around it, so `Prop` and `Type` are convertible.
+-- The inherited formation declaration guards the equation with both typed endpoints.
+-- The typed congruence rules of the base govern applications and binders. This excludes these uses
+-- and must still relate the formed redex `(λ (x : Type). x) Prop` to `Prop`.
+
+Module FormationBlindWitness {
+  Theory WithBeta(base: fixture.Fixtures) {
+    base
+    Equations {
+      BetaEq . A:Expr, a:Expr |- "lean:app"("lean:lam"(A, ^.body), a) = [a/#0]body;
+    }
+  }
+  Theory Witness() { WithBeta(fixture.Fixtures()) }
+  Theory WithProofIrrelevance(base: Witness) {
+    base
+    Equations {
+      ChooseIrrel .
+        |- "lean:lam"("lean:sort"("lean:zero"),
+             ^p."lean:lam"(p, ^x."lean:lam"(p, ^y.x))) =
+           "lean:lam"("lean:sort"("lean:zero"),
+             ^p."lean:lam"(p, ^x."lean:lam"(p, ^y.y)));
+    }
+  }
+  Theory Irrelevance() { WithProofIrrelevance(Witness()) }
+  theory Witness()
+}

@@ -1,4 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteLocalMarkov.Core
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteLocalMarkov.Core
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped Classical ENNReal
@@ -432,7 +436,7 @@ private noncomputable def irrAssignEquiv
     funext d
     simp [irrSetToFin, irrFinToSet]
 
-private noncomputable def baseFromRelevant
+noncomputable def baseFromRelevant
     (X Y Z : Set V)
     (xR : ∀ r : {r // r ∈ DSeparation.relevantVertices bn.graph X Y Z}, bn.stateSpace r) :
     bn.JointSpace :=
@@ -749,19 +753,19 @@ theorem jointMeasure_relevantAtom_eq_relevantBlockProducts
             using hμ
     _ = _ := hsum
 
-private def xBlockToRelevant
+def xBlockToRelevant
     (X Y Z : Set V)
     (p : {v // v ∈ DSeparation.xReachableBlock bn.graph X Y Z}) :
     {r // r ∈ DSeparation.relevantVertices bn.graph X Y Z} :=
   ⟨p.1, p.2.1.1⟩
 
-private def yBlockToRelevant
+def yBlockToRelevant
     (X Y Z : Set V)
     (p : {v // v ∈ DSeparation.yReachableBlock bn.graph X Y Z}) :
     {r // r ∈ DSeparation.relevantVertices bn.graph X Y Z} :=
   ⟨p.1, p.2.1.1⟩
 
-private def zToRelevant
+def zToRelevant
     (X Y Z : Set V)
     (p : Z) :
     {r // r ∈ DSeparation.relevantVertices bn.graph X Y Z} :=
@@ -773,7 +777,7 @@ private def residualBlockToRelevant
     {r // r ∈ DSeparation.relevantVertices bn.graph X Y Z} :=
   ⟨p.1, p.2.1.1⟩
 
-private def relevantToResidual
+def relevantToResidual
     (X Y Z : Set V)
     (r : {r // r ∈ DSeparation.relevantVertices bn.graph X Y Z})
     (hx : r.1 ∉ DSeparation.xReachableBlock bn.graph X Y Z)
@@ -782,7 +786,7 @@ private def relevantToResidual
     {u // u ∈ DSeparation.residualBlock bn.graph X Y Z} :=
   ⟨r.1, ⟨⟨r.2, hz⟩, by simp [hx, hy]⟩⟩
 
-private def relevantAssignmentsMatchingBlocks
+def relevantAssignmentsMatchingBlocks
     (X Y Z : Set V)
     (xX : ∀ p : {v // v ∈ DSeparation.xReachableBlock bn.graph X Y Z}, bn.stateSpace p.1)
     (xY : ∀ p : {v // v ∈ DSeparation.yReachableBlock bn.graph X Y Z}, bn.stateSpace p.1)
@@ -796,7 +800,7 @@ private def relevantAssignmentsMatchingBlocks
     (∀ p : Z,
       xR (zToRelevant (bn := bn) X Y Z p) = xZ p)}
 
-private noncomputable def mergeRelevantFromBlockAssignments
+noncomputable def mergeRelevantFromBlockAssignments
     (X Y Z : Set V)
     (xX : ∀ p : {v // v ∈ DSeparation.xReachableBlock bn.graph X Y Z}, bn.stateSpace p.1)
     (xY : ∀ p : {v // v ∈ DSeparation.yReachableBlock bn.graph X Y Z}, bn.stateSpace p.1)

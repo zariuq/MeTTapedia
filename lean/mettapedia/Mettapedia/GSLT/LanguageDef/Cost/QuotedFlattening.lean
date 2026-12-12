@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
 
 /-!
 # Structural obstruction to merging nested quotation wrappers
@@ -9,6 +11,9 @@ Consequently a nested binary wrapper over a nullary program cannot be sent to
 a single wrapper over that program. This is stronger than a collision argument
 for this structural arrow class, and requires no choice of signature algebra.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Cost.QuotedFlattening
 

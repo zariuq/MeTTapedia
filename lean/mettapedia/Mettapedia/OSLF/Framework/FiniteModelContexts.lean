@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.FiniteModels
+module
+
+public import Mettapedia.OSLF.Framework.FiniteModels
 
 /-!
 # Finite-model certificates for steps inside contexts
@@ -14,6 +16,9 @@ a state from which no goal element lies below cannot reach the goals through sco
 steps anywhere the language allows (`cannotReachInContexts_of_check`). Steps under binders are not
 among them: a value moved under extra binders by an unscoped instantiation would read the wrong ones.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

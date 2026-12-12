@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleExactDecoder
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleExactDecoder
 
 /-!
 # PNP `Kpoly` support/full-rule anchors: property decoders
 
 Property-decoder fiber-constancy equivalences and obstruction anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueries
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedTrace
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueries
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedTrace
 
 /-! # Source ordinals, live firing receipts and ordered queries -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalInstantiation
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalInstantiation
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 
 /-!
 # Law-normal forms keep typing
@@ -23,6 +25,9 @@ nested collections. Constructor and substitution domains come from the existing
 schema checker. This typing result does not establish source-equational reflection
 or canonicality for the unrestricted kind-only law relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -845,13 +850,15 @@ theorem collectionRule_base_isSome (domains : List TypeExpr) (language : Languag
     (collectionRule? domains language free bound (.base category) kind elements rest).isSome =
       checkSchemaType domains language free bound (.collection kind elements rest) (.base category) := by
   simp only [collectionRule?,List.isSome_find?,checkSchemaType,Bool.false_or]
-  rfl
+  congr 1
+  funext rule
+  cases found : bareCollectionElementType? rule kind (.base category) <;> simp_all
 
 theorem substitutionDomain_isSome (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (body replacement : Pattern) :
     (substitutionDomain? domains language free bound expected body replacement).isSome =
       checkSchemaType domains language free bound (.subst body replacement) expected := by
-  simp only [substitutionDomain?,List.isSome_find?,checkSchemaType]
+  simp only [substitutionDomain?,List.isSome_find?,checkSchemaType,OccurrenceCheck.atChild_acceptAll]
 
 def finishAlgebra (laws : List Laws) (kind : CollType) (elements : List Pattern) : List Pattern :=
   match lawFor laws kind with
@@ -925,10 +932,10 @@ theorem reduceAt_parameter_representation (laws : List Laws) (domains : List Typ
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-      obtain ⟨body,rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
+      obtain ⟨_,body,rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
       cases expected <;> simp [reduceAt,MatchesParameterRepresentation]
   | multiAbstractionNamed binders name type =>
-      obtain ⟨arity,body,rfl⟩ := (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
+      obtain ⟨arity,_,body,rfl⟩ := (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
       cases expected <;> simp [reduceAt,MatchesParameterRepresentation]
       case arrow domain codomain => cases domain <;> simp [reduceAt]
 

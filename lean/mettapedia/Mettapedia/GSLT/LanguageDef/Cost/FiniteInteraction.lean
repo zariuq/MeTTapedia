@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteCore
-import Mettapedia.GSLT.LanguageDef.CostInteractionClosure
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteCore
+public import Mettapedia.GSLT.LanguageDef.CostInteractionClosure
 
 /-!
 # Funded interaction with finite continuation bundles
@@ -13,6 +15,9 @@ Sorting of the rule is independent of canonical sections and iteration. The
 cut's premise-free condition is inherited from `InteractionCutPresentation`;
 this construction does not remove executable premises from arbitrary rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,7 +1,9 @@
-import Mathlib.Order.GaloisConnection.Basic
-import Mathlib.Order.CompleteLattice.Basic
-import Mathlib.Order.Hom.CompleteLattice
-import Mettapedia.Logic.WorldModel.Indexed.Doctrine
+module
+
+public import Mathlib.Order.GaloisConnection.Basic
+public import Mathlib.Order.CompleteLattice.Basic
+public import Mathlib.Order.Hom.CompleteLattice
+public import Mettapedia.Logic.WorldModel.Indexed.Doctrine
 
 /-!
 # Quantifiers along question maps and Beck–Chevalley
@@ -25,6 +27,8 @@ pullback, restriction commutes with both quantifiers (`beckChevalley_exists`,
 square is the image under the query functor of a commuting square of worlds
 (`beckChevalley_exists_doctrine`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

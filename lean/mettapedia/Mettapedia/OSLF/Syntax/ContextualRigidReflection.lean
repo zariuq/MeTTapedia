@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.Syntax.ContextualRigidTerms
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualRigidTerms
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-! # Rigid binding-term inclusion reflects equality and has empty meta support -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

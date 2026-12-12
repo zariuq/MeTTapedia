@@ -11,15 +11,14 @@ import "HOLRFinal.module" as final
 
 Module HOLRStream {
   Theory Format(r: records.Data) {
-    let h = data.Data(r) in
-      ({records.Library(r)
-        \/ prefix.Format(prefix.Signature(h))
-        \/ schema.Format(schema.Signature(h))
-        \/ equality.Format(equality.Signature(h))
-        \/ header.Format(header.Signature(h))
-        \/ stream.Format(stream.Signature(h))
-        \/ trailer.Format(trailer.Signature(h))
-        \/ final.Format(final.Signature(h))})
+    let h = data.Data(records.Library(r)) in
+    let withPrefix = prefix.Rules(h) in
+    let withSchema = schema.Rules(schema.Tails(withPrefix)) in
+    let withEquality = equality.Rules(withSchema) in
+    let withHeader = header.Format(header.Signature(withEquality)) in
+    let withRecords = stream.Format(stream.Signature(withHeader)) in
+    let withTrailer = trailer.Format(trailer.Signature(withRecords)) in
+      final.Format(final.Signature(withTrailer))
   }
   theory Format(records.Data(scalars.Values()))
 }

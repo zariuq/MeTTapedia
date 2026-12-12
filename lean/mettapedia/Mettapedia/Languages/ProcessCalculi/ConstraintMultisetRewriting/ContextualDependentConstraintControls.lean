@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimination
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimination
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Dependent pair obligations that suspend and wake
@@ -10,6 +13,9 @@ variable X is assigned. The actual bounded scanner retains their equation,
 then definition elimination sets X to Ground and the same scanner discharges
 it using checked beta conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

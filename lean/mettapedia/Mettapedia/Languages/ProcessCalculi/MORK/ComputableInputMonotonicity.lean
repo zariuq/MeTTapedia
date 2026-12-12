@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
 
 /-!
 # Monotonicity interfaces for compatible computable inputs
@@ -7,6 +9,9 @@ These compact corollaries keep target-specific simulations from reopening the
 recursive positive matcher merely to extend an execution space with passive
 rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.Machines.BoundedSearchPortfolio
-import Mettapedia.Machines.RuntimePlumbing.SuccessPriority
-import Mettapedia.Machines.ObserverLicence.Presentations
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Machines.BoundedSearchPortfolio
+public import Mettapedia.Machines.RuntimePlumbing.SuccessPriority
+public import Mettapedia.Machines.ObserverLicence.Presentations
 
 /-!
 # Bounded witnesses under success-priority value selection
@@ -14,6 +17,8 @@ hidden. A cut-off error-only batch remains private.
 This is an observer-boundary model. It does not identify every nested HE
 selection boundary, classify native arithmetic or establish C correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

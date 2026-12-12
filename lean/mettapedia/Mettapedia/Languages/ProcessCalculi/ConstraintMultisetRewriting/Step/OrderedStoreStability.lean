@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
-import Mettapedia.Machines.PreparedStoreStability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PublicationProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+public import Mettapedia.Machines.PreparedStoreStability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PublicationProtocol
 
 /-!
 # Dependency-preserving changes in the actual ordered transform step
@@ -13,6 +15,8 @@ licenses reusing admission in the stated order, not changing source scheduling.
 Its predicate-region profile observes exact occurrence sets. It is stronger
 than a count-only observer; that distinction is retained in the controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateTypePublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateTypePublication
 
 /-!
 # Retiring names from a fresh resolved two-name class
@@ -16,6 +18,8 @@ Caller authority is left untouched by this class-local operation. Equality
 with a whole-scope name filter additionally requires a caller-retention law;
 freshness alone does not establish that law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

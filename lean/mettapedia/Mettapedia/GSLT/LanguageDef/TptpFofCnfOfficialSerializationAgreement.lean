@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationLanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationLanguageDef
 
 /-!
 # Exact agreement for official CNF serialization
@@ -10,6 +12,9 @@ and ordered-term-list fragment.  Every successful reference result has a
 finite fuel threshold after which the authored engine has exactly that one
 result, preserving order and multiplicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.EquationalInterpretations
+module
+
+public import Mettapedia.Logic.LP.EquationalInterpretations
 
 /-!
 # Relational-chain controls for the first-order bridge
@@ -21,6 +23,9 @@ respect the law, and there reassociation does change membership.
 These controls do not identify differently bracketed proof terms, quotient
 duplicates, or change the runtime's quotation, branch order, effects, or cost.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.FirstOrderChainControls
 
@@ -63,7 +68,7 @@ def guardOne : Relation := fun source target => source = 1 ∧ target = source
 /-- The two primitives are a graph hop and an acceptance guard. -/
 def primitive (symbol : Fin 2) : Relation := if symbol = 0 then advance else guardOne
 
-private def interpretFunction : {arity : Nat} → FunctionSymbol signature arity →
+def interpretFunction : {arity : Nat} → FunctionSymbol signature arity →
     (Fin arity → Relation) → Relation
   | _, .constant symbol, _ => primitive symbol
   | _, .function ProgramSymbol.chain, arguments => compose (arguments 0) (arguments 1)
@@ -149,7 +154,7 @@ theorem constant_not_nullary_function :
   have impossible := encodeTerm_injective same
   cases impossible
 
-private def leftArgumentIsChain : GroundTerm signature → Bool
+def leftArgumentIsChain : GroundTerm signature → Bool
   | .const _ => false
   | .app .identity _ => false
   | .app .chain arguments =>

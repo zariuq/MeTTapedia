@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionPositionalRoundTrip
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryPositionalRestoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionPositionalRoundTrip
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryPositionalRestoration
 
 /-!
 # General positional action on the repeated-input retained node
@@ -8,6 +10,9 @@ The independently checked concrete restoration is now an instance of the
 class-wide action on actual retained source fibres. The original vector has
 an exact round trip, while a real second-position update remains observable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

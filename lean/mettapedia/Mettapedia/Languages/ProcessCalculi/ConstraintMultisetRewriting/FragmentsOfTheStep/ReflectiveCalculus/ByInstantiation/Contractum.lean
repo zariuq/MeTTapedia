@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Knowledge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Knowledge
 
 /-!
 # The contractum by instantiation
@@ -17,6 +19,9 @@ row of communication is `b` instantiated at the received name `@q` and the recei
 * Read-back facts used by the step: read-backs are well sorted (`read_sorted`), hash-set free
   (`read_hashSetFree`), and invariant under renamings that keep positions (`read_rename`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

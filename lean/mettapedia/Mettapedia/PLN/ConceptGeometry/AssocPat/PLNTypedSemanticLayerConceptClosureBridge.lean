@@ -1,5 +1,7 @@
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerBridge
-import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFullInheritanceClosureBridge
+module
+
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerBridge
+public import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFullInheritanceClosureBridge
 
 /-!
 # Typed Semantic-Layer Concept-Closure Bridge
@@ -22,6 +24,9 @@ one from `CredalConceptFullInheritanceClosureBridge`.
 - A. Tarski, *A lattice-theoretical fixpoint theorem and its applications*,
   Pacific J. Math. 5(2), 285–309 (1955) (`leastRuleClosure` fixpoint operator).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder
 
@@ -49,7 +54,7 @@ variable {Query Obj Attr Q Gate : Type}
 variable [Preorder Q] [Fintype Obj] [Fintype Attr]
 variable [Fintype Gate] [Nonempty Gate]
 
-private abbrev InhQ (Query : Type) := Sigma (InheritanceQueryFamily Query)
+abbrev InhQ (Query : Type) := Sigma (InheritanceQueryFamily Query)
 
 /-- Encode robust lower-formed concept inheritance through a semantic-layer
 ASSOC/PAT channel. The layer only selects the typed query sort; it does not

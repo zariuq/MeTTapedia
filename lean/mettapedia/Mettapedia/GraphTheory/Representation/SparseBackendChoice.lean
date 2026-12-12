@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.ArraySparseFrontier
-import Mettapedia.GraphTheory.Representation.SparseTraversalModule
+module
+
+public import Mettapedia.GraphTheory.Representation.ArraySparseFrontier
+public import Mettapedia.GraphTheory.Representation.SparseTraversalModule
 
 /-!
 # Observation- and cost-qualified sparse backend choice
@@ -14,6 +16,9 @@ The supplied operation prices are a declared cost profile, not measurements
 or a proof about a particular CeTTa release. Profitability never substitutes
 for the independent semantic correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

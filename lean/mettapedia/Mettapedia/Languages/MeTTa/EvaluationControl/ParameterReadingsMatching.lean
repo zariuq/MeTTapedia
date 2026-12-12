@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.EvaluationControl.ParameterReadings
+module
+
+public import Mettapedia.Languages.MeTTa.EvaluationControl.ParameterReadings
 
 /-!
 # One-way matching is unification against a ground target
@@ -40,6 +42,8 @@ once. Against a target with a variable the two differ: matching `(fact 1 $v)` ag
 - F. Baader and W. Snyder, *Unification Theory*, in *Handbook of Automated
   Reasoning*, Vol. I, Elsevier / MIT Press, 2001.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -239,7 +243,7 @@ theorem unify_ground_ground (m : Nat) (ra rb : Role) : ∀ (u t : Tm) (st : Stor
               rw [unifyPairs_cons, ih u t st hu.1 ht.1 (Nat.lt_of_le_of_lt (depth_head_le t ts) hd)]
               by_cases e : u = t
               · subst e
-                simp only [if_true, List.flatMap_cons, List.flatMap_nil, List.append_nil, Out.next]
+                simp only [ite_true, List.flatMap_cons, List.flatMap_nil, List.append_nil, Out.next]
                 rw [ihl ts st hu.2 ht.2 (Nat.lt_of_le_of_lt (depthList_tail_le u ts) hd) (by simpa using hlen)]
                 simp
               · simp [e]
@@ -298,7 +302,7 @@ theorem wrapBinds_fixed (r : Role) {σ : List (String × Tm)} (hσ : GroundBinds
   exact inst_wrap_ground _ r (hσ q' hq')
 
 /-- Extra fuel step required to enter a role wrapper (`0` for `.plain`, `1` for `.held`/`.val`). -/
-private def Role.extraFuel : Role → Nat
+protected def Role.extraFuel : Role → Nat
   | .plain => 0
   | .held | .val => 1
 
@@ -325,7 +329,7 @@ theorem unify_wrap_ground (m : Nat) (r ra rb : Role) (u t : Tm) (st : Store)
   unify_wrap_ground_aux force m r ra rb u t st hu ht (by cases r <;> simp [Role.extraFuel] <;> omega)
 
 /-- Unified role-indexed matching theorem with exact fuel `depth t + 1 + r.extraFuel < n`. -/
-private theorem unify_ground_eq_match_aux (r : Role) (n : Nat) : ∀ (p t : Tm)
+protected theorem unify_ground_eq_match_aux (r : Role) (n : Nat) : ∀ (p t : Tm)
     (σ : List (String × Tm)) (st : Store), isPattern p = true → isGround t = true →
     GroundBinds σ → st.binds = wrapBinds r σ → depth t + 1 + r.extraFuel < n →
     unifyM force n .plain p r t st =
@@ -391,8 +395,8 @@ private theorem unify_ground_eq_match_aux (r : Role) (n : Nat) : ∀ (p t : Tm)
             simp only [isPattern] at hp; simp only [isGround] at ht; simp only [depth] at hd
             simp only [matchTm]
             by_cases hlen : ps.length = ts.length
-            · rw [if_pos hlen]; exact hl ps ts σ st hp ht hσ hst (by omega) hlen
-            · rw [if_neg hlen]
+            · rw [ite_eq_left hlen]; exact hl ps ts σ st hp ht hσ hst (by omega) hlen
+            · rw [ite_eq_right hlen]
               cases hm : matchList ps ts σ with
               | none => rfl
               | some σ' => exact absurd (matchList_length ps ts _ σ' hm) hlen
@@ -404,6 +408,7 @@ private theorem unify_ground_eq_match_aux (r : Role) (n : Nat) : ∀ (p t : Tm)
         cases t <;> simp only [isGround, Bool.false_eq_true] at ht <;>
           simp only [ustep, runUStep, matchTm] <;> split <;> simp_all [M.pure]
     | held _ | val _ | cell _ => simp [isPattern] at hp
+open Mettapedia.Languages.MeTTa.EvaluationControl.ParameterReadings (unify_ground_eq_match_aux)
 
 /-- **One-way matching is unification against a ground target.** For a pattern `p` and a ground
 term `t`, over ground bindings and with fuel deeper than `t`, unification has exactly the outcome

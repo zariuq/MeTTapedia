@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleNaturality
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBoundSubstitution
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafActions
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleLawReduction
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleNaturality
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBoundSubstitution
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafActions
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleLawReduction
 
 /-!
 # Contextual substitution passes beneath actual generalized rule firings
@@ -10,6 +12,9 @@ The original ordered binder-context substitution square preserves each bound
 premise function. The full occurrence specializes at the same actual clone
 point, so the resulting rule function commutes with every semantic environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

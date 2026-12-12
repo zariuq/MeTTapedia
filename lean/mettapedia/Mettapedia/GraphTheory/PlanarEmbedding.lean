@@ -1,6 +1,10 @@
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Finset.Card
-import Mettapedia.GraphTheory.PlanarEmbeddingWithBoundary
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Finset.Card
+public import Mettapedia.GraphTheory.PlanarEmbeddingWithBoundary
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory
 

@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetTheory
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceTermInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetTheory
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceTermInterpretation
+import all Init.Prelude
 
 /-!
 # The laws of the sets in the tower inside the sets
@@ -83,6 +86,9 @@ universe that reads `allClasses` (`typeCode_mem_classes`, `truthValues_mem_class
 under an abstraction of the logic (`lam_val`) is stated beside `app_val` in
 `ZFSetHOLTraceTypeInterpretation`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PreSigningProcessReadout
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCanonicalCommitmentExecution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedCanonicalEntry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PreSigningProcessReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCanonicalCommitmentExecution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedCanonicalEntry
 
 /-!
 # Whole receiver authority computed from its original process
@@ -15,6 +17,9 @@ The result concerns the isolated whole receiver at the established nil-channel
 location. It does not recompute the retained commitment after substitution,
 interpret all generated sorts, or construct an iterative Cost transformer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

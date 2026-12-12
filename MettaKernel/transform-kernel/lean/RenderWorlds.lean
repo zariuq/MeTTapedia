@@ -1,8 +1,8 @@
-import Mettapedia.Logic.TierZero.Kernel2.Examples
+import Mettapedia.Logic.TierZero.LogicalFramework.Examples
 import Mettapedia.Logic.TierZero.Adequacy.HOLWorlds
 
 /-!
-# Messages and verdicts of the Kernel2 test worlds, printed for the running kernel
+# Messages and verdicts of the LogicalFramework test worlds, printed for the running kernel
 
 Classification: derived (the output is computed from the Lean definitions; nothing here is
 checked by hand).
@@ -18,14 +18,14 @@ For every world this prints, one item a line:
 It also prints the presentation `holRules` alone (`presentation hol`), as admissions.
 -/
 
-open Mettapedia.Logic.TierZero.Kernel2
-open Mettapedia.Logic.TierZero.Kernel2.Examples
+open Mettapedia.Logic.TierZero.LogicalFramework
+open Mettapedia.Logic.TierZero.LogicalFramework.Examples
 open Mettapedia.Logic.TierZero.Adequacy.HOL
 open Mettapedia.Logic.TierZero.Adequacy.HOL.Controls
 
 /-! ## Three more worlds
 
-The worlds of `Kernel2.Examples` and `Adequacy.HOLWorlds` never reach a `dv` premise that holds, a
+The worlds of `LogicalFramework.Examples` and `Adequacy.HOLWorlds` never reach a `dv` premise that holds, a
 dummy with its local and local distinct pair, or a claim that waits for a rule.  These do; their
 verdicts are computed by `runWorld` like the others. -/
 

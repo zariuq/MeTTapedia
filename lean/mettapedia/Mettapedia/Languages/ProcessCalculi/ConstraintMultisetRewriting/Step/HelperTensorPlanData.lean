@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorDomain
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorDomain
 
 /-! # Constructing actual helper tensor plans from their exact domain -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

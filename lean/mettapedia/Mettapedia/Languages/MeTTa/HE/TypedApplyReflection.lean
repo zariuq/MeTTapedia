@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
 
 /-!
 # Validated reflection of the typed argument component
@@ -12,6 +14,9 @@ The interaction boundary remains the finite argument services in
 `TypedApplyDerivation.Services`; this module does not implement their inner
 evaluation, effects or native callbacks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

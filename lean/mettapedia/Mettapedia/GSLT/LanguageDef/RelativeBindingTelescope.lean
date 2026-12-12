@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
 
 /-! # Dependent binding arguments over an open ambient context
 
@@ -7,6 +9,8 @@ abstracts. Earlier ambient variables remain free in its closure. In a
 presentation with dependent products, evaluation of the closure on a typed
 spine computes the supplied simultaneous substitution by directed beta steps.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RelativeBindingTelescope
 

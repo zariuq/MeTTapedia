@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutLockedLayer
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutDeterministic
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCountermodels
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutLockedLayer
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutDeterministic
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCountermodels
 
 /-!
 # PNP local route coverage: decoder repair anchors
@@ -9,6 +11,8 @@ import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCountermodels
 CNF readout and short-global-decoder coverage anchors for the local PNP crux
 packet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

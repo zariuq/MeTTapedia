@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualKleisliAdjunction
+module
+
+public import Mettapedia.TypeTheory.ContextualKleisliAdjunction
 
 /-!
 # Contextual computation algebras and the free-computation embedding
@@ -15,6 +17,8 @@ literal programs, including choice occurrences and intents; there is no effect
 quotient or replacement evaluator. This is a candidate semantic interface, not
 adoption of a full dependent CBPV calculus or an implementation of Need sharing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

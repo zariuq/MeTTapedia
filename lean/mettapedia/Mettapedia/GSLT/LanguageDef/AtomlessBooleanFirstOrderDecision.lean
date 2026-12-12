@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AtomlessBooleanTermProfileBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.AtomlessBooleanTermProfileBridge
+
+@[expose] public section
 
 /-!
 # First-order decision for atomless Boolean algebras
@@ -173,3 +177,5 @@ end Canary
 #print axioms Canary.properPartSentence_fails_in_bool
 
 end Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderDecision
+
+end

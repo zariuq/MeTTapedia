@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportMaps
-import Mettapedia.CategoryTheory.InternalCategoryControls
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportMaps
+public import Mettapedia.CategoryTheory.InternalCategoryControls
 
 /-!
 # Evaluation preserves complete paths and nonidentity internal maps
@@ -9,6 +11,8 @@ Its earned composition retains both supplied events. A nonidentity map
 changes endpoint values and occurrence identifiers. Context changes which
 identify endpoint values still retain the entire occurrence list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

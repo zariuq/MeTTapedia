@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
-import Mettapedia.Languages.HOLLight.MeTTa.SourceReplay
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
+public import Mettapedia.Languages.HOLLight.MeTTa.SourceReplay
 
 /-!
 # All primitive inference invocations share the actual source-event boundary
@@ -9,6 +11,9 @@ rule's side conditions. It contains no assumed result derivation or cache
 preservation interface. The execution theorem constructs both from the
 existing rule-specific authored execution laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

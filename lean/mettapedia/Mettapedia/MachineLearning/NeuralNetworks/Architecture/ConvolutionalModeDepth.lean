@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.MeanFieldSignalDepth
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.MeanFieldSignalDepth
 
 /-!
 # Spatial-mode depth scales for normalized convolutional variance kernels
@@ -26,6 +28,8 @@ value distribution, and empirical trainability claims are not formalized
 here.  Runtime use requires a trace binding a concrete convolutional
 linearization to the declared normalized kernel and phase family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

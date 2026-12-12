@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphRuns
 
 /-! # Reusing a table through a committed persistent edit
 
@@ -6,6 +8,9 @@ Physical edits may stage new values and then copy a path. Both operations
 preserve the interpretation of every older handle. After any finite run
 the same matcher table is valid for the new world. Roots and permissions
 are read from the new world. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

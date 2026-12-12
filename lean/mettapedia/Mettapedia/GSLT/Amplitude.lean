@@ -1,16 +1,20 @@
-import Mettapedia.GSLT.Amplitude.TransferOperator
-import Mettapedia.GSLT.Amplitude.Contention
-import Mettapedia.GSLT.Amplitude.Completion
-import Mettapedia.GSLT.Amplitude.Interleavings
-import Mettapedia.GSLT.Amplitude.HaltTagging
-import Mettapedia.GSLT.Amplitude.GradedDenotation
-import Mettapedia.GSLT.Amplitude.Configurations
-import Mettapedia.GSLT.Amplitude.DualRail
-import Mettapedia.GSLT.Amplitude.NormAlongRuns
-import Mettapedia.GSLT.Amplitude.Conventions
-import Mettapedia.GSLT.Amplitude.WhichPath
-import Mettapedia.GSLT.Amplitude.QuantumVertex
-import Mettapedia.GSLT.Amplitude.QuantumSafeFragment
+module
+
+public import Mettapedia.GSLT.Amplitude.TransferOperator
+public import Mettapedia.GSLT.Amplitude.Contention
+public import Mettapedia.GSLT.Amplitude.Completion
+public import Mettapedia.GSLT.Amplitude.Interleavings
+public import Mettapedia.GSLT.Amplitude.HaltTagging
+public import Mettapedia.GSLT.Amplitude.GradedDenotation
+public import Mettapedia.GSLT.Amplitude.Configurations
+public import Mettapedia.GSLT.Amplitude.DualRail
+public import Mettapedia.GSLT.Amplitude.NormAlongRuns
+public import Mettapedia.GSLT.Amplitude.Conventions
+public import Mettapedia.GSLT.Amplitude.WhichPath
+public import Mettapedia.GSLT.Amplitude.QuantumVertex
+public import Mettapedia.GSLT.Amplitude.QuantumSafeFragment
+
+@[expose] public section
 
 /-!
 # Amplitude semantics of graded where-clauses
@@ -35,3 +39,5 @@ the one-step operator on configurations and when it is an isometry.
 * `WhichPath`: which-path records under isometric continuations.
 * `QuantumVertex`: MO2 from a graded program; Mermin's family at the quantum vertex.
 -/
+
+end

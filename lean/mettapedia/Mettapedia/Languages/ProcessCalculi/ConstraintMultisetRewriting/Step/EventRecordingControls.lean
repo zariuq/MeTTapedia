@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RecordedChoice
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeEventLifting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedPublicationsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RecordedChoice
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeEventLifting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedPublicationsControls
 
 /-!
 # Choice recording and escape use the admitted-event layer
@@ -9,6 +11,9 @@ Empty choice fibres create no event. Different actual chosen answers remain
 different records. The existing store-changing escape instance updates its
 public names and is the unique observer lift above its forgotten run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

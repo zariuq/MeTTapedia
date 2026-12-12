@@ -9,8 +9,13 @@ Main exports: RetractCandidateInspection, RetractScanSpine,
   CoupledRetractScan, RetractScanSpine.couple
 [SPEC metta.pl:279-280]
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAlphaFreshFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractOpenFactor
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAlphaFreshFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractOpenFactor
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRetractScanBridge
 

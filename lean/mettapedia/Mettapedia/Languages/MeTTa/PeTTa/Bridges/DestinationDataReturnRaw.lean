@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnDispatch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRawEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnDispatch
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRawEntry
 
 /-!
 # Scalar query fusion and compound return obligations
@@ -9,6 +11,9 @@ ordinary source primitive. Such a template is not arbitrary executed code:
 every actual query result is that same scalar. This case must be proved,
 not removed by requiring every return recipe to be a variable or expression.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

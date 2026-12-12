@@ -1,6 +1,8 @@
-import Mathlib.Basic.Denumerable
-import Mathlib.Logic.Equiv.Basic
-import Mettapedia.Protocols.Symbolic.Message
+module
+
+public import Mathlib.Basic.Denumerable
+public import Mathlib.Logic.Equiv.Basic
+public import Mettapedia.Protocols.Symbolic.Message
 
 /-!
 # Reading strings as symbolic messages
@@ -22,6 +24,8 @@ The reading is a modelling choice, not a parser: it fixes once and for all which
 each string stands for. Nothing about real encodings (hexadecimal keys, base64 ciphertexts) is
 modelled.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic
 

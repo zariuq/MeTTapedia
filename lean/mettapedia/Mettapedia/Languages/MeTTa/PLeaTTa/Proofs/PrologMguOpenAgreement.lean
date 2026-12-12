@@ -11,7 +11,12 @@ Main exports:
   AlphaTreeSubstitutionAgrees,
   SharedAlphaEquationsAgree.orderedMgu_open_spelling_exists
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguValuation
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguValuation
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguOpenAgreement
 
@@ -480,11 +485,11 @@ theorem SharedAlphaEquationsAgree.orderedMgu_open_spelling_exists
 
 /-! ### Anti-vacuity -/
 
-private def unsupportedIdentity : LogicVar := .source "unsupported"
+def unsupportedIdentity : LogicVar := .source "unsupported"
 
-private def supportedIdentity : LogicVar := .source "supported"
+def supportedIdentity : LogicVar := .source "supported"
 
-private def sourceOnlyAlpha : List (LogicVar × String) :=
+def sourceOnlyAlpha : List (LogicVar × String) :=
   [(supportedIdentity, "supported")]
 
 /-- The spelling theorem cannot manufacture a runtime name for a canonical

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
 
 /-!
 # Constructed discrete material identity across successor sites
@@ -11,6 +13,9 @@ carrier, decoded equality, reflexivity and contextual restriction.
 Subsingleton witness comparisons here belong to this discrete model only.
 They do not impose UIP or equality reflection on a native identity calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,12 +44,12 @@ def raiseWitness (point : (ContextualSiteLiftMaterial.context original).base.Ele
     (formed domain left right).family.obj point :=
   PresheafIdentityWitness.encode (congrArg ULift.up (PresheafIdentityWitness.decode witness))
 
-private abbrev upperDiscrete (point : (ContextualSiteLiftMaterial.context original).base.Elements) :
+abbrev upperDiscrete (point : (ContextualSiteLiftMaterial.context original).base.Elements) :
     Subsingleton ((formed domain left right).family.obj point) := by
   change Subsingleton (PresheafIdentityWitness.Witness _ _)
   infer_instance
 
-private abbrev lowerDiscrete (point : original.base.Elements) :
+abbrev lowerDiscrete (point : original.base.Elements) :
     Subsingleton ((domain.identity left right).family.obj point) := by
   change Subsingleton (PresheafIdentityWitness.Witness _ _)
   infer_instance

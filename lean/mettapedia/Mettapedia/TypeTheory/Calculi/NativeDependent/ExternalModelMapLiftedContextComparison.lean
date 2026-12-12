@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapLiftedComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapLiftedComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
 
 /-!
 # Context comparison of generated dependent model maps
@@ -10,6 +12,9 @@ isomorphism gives a natural isomorphism on every retained raw context and every
 admitted substitution. This is an actual context comparison; the displayed
 logical coherence and its classifying uniqueness are further obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

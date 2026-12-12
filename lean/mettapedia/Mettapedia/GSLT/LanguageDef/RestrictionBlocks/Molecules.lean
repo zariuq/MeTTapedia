@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
 
 /-!
 # Molecules of a block
@@ -16,6 +18,8 @@ block is a molecule on its own.
 Replication splits along molecules (`!(νx)(P | Q)` gives each copy its own `x`), and a block is its molecules side
 by side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

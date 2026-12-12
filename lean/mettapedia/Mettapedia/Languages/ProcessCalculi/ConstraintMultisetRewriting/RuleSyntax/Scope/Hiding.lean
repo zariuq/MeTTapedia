@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Renaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Renaming
 
 /-!
 # Hiding knowledge that no row mentions
@@ -29,6 +31,8 @@ openings are fresh depends on what the state mentions, knowledge included; at fi
 depends only on the unknowns mentioned (`HidingFirstOrder.fresh_iff_of_unknowns`), and there the
 relation with equal knowledge unknowns is a bisimulation outright (`HidingFirstOrder`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

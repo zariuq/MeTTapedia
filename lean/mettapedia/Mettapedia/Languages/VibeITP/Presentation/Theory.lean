@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.Rules
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Rules
 
 /-!
 # Vibe-ITP presentation: the facts admitted for a theory
@@ -14,6 +16,9 @@ are exactly the first `allocated` fresh identities, free variables bind
 nothing, axioms are closed well-formed terms, and every definition was
 admissible for its fresh constant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

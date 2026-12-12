@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AuthoredComputation
-import Mettapedia.OSLF.Framework.DerivedModalities
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthoredComputation
+public import Mettapedia.OSLF.Framework.DerivedModalities
 
 /-!
 # A preserved contract for reused computed evidence
@@ -21,6 +23,9 @@ Lookup by the whole query returns related answers. A lookup keyed by less than
 the query — forgetting the theory, for instance — can return the answer of a
 different query, and then the contract fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MM0Admission
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MM0Admission
+
+@[expose] public section
 
 /-!
 # Supplied MM0 requests: proof validity, permission and physical authority
@@ -142,3 +146,5 @@ def run : IO Unit := do
   IO.println "MM0 native consumer: ten finite supplied-request controls; good witness accepted, bad submitted witness refused; public permission, freshness and dummy formation remain separate"
 
 end Mettapedia.OSLF.NativeTypes.Consumers.MM0Admission.Controls
+
+end

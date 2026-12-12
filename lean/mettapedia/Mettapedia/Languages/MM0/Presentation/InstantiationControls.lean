@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
 
 /-! # Admissibility and actual replacement in one authored MM0 computation -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,9 +17,9 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => instantiationProgram
 local notation "H" => computationalHost
 
-private def table : SignatureTable := [(0, ⟨[.regular 0 ∅], 1, ∅⟩), (1, ⟨[], 1, ∅⟩)]
-private def formal : Context := [.bound 0, .regular 1 ∅]
-private def target : Context := [.regular 1 ∅, .bound 0]
+def table : SignatureTable := [(0, ⟨[.regular 0 ∅], 1, ∅⟩), (1, ⟨[], 1, ∅⟩)]
+def formal : Context := [.bound 0, .regular 1 ∅]
+def target : Context := [.regular 1 ∅, .bound 0]
 
 private theorem checked (sourceContext targetContext : Context) (expressions : List Preterm)
     (body : Preterm) (result : Option Preterm)

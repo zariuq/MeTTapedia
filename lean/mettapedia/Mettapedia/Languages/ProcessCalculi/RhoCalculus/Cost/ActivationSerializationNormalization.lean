@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationAdmission
 
 /-!
 # Normalization preserves serialized admission
@@ -9,6 +11,9 @@ signature witnesses and closed quoted code through these operations. Purse
 normalization changes only its fixed nominal index; every ordered singleton
 head remains exactly the same literal key.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

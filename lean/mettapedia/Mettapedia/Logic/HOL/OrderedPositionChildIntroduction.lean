@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.OrderedPositionConversion
-import Mettapedia.Logic.HOL.ConstructorPositionReadback
-import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionConversion
+public import Mettapedia.Logic.HOL.ConstructorPositionReadback
+public import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
 
 /-!
 # Original child guards from converted position plans
@@ -9,6 +11,9 @@ The original field guard and a canonical lookup rebuild the source child
 guard at the same slot and index. Count/label equations are actual retained
 proofs, and no arithmetic law or uniqueness assumption is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

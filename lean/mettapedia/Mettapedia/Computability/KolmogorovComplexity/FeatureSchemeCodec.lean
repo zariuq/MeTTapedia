@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionChain
-import Mettapedia.Computability.KolmogorovComplexity.FeatureIncrementalInformation
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionChain
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureIncrementalInformation
 
 /-!
 # An executable plain description of a feature chain
@@ -18,6 +20,8 @@ plain program, not a prefix-free stream of concatenated packets.
 This is not a replacement for the learner's portable artifact format and does
 not assert that its bounded search discovers ideal shortest features.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

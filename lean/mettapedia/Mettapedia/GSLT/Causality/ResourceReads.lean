@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.ResourceExploration
-import Mathlib.Algebra.BigOperators.Group.Multiset.Defs
-import Mathlib.Data.Multiset.Lattice
+module
+
+public import Mettapedia.GSLT.Causality.ResourceExploration
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Defs
+public import Mathlib.Data.Multiset.Lattice
 
 /-!
 # Shared reads: steps, linear renderings, and ordered access
@@ -27,6 +29,8 @@ Both orders of two firings may be possible and meet although the firings are
 not concurrent; the rendering of a shared read is the example. Such a square
 is concurrency when neither firing produces what the other needs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

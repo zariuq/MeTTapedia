@@ -1,5 +1,7 @@
-import Mettapedia.Computability.StackMachineComposition
-import Mettapedia.Computability.RetainedWordExecution
+module
+
+public import Mettapedia.Computability.StackMachineComposition
+public import Mettapedia.Computability.RetainedWordExecution
 
 /-!
 # Dispatching a finite family in one physical stack arena
@@ -10,6 +12,8 @@ and resets its caller registers before returning. Missing selections drain the
 input and return an explicit refusal. Labels may differ between programs;
 dynamic words are never stored in internal control registers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

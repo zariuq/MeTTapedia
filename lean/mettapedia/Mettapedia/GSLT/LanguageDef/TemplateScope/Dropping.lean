@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Corpus
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Corpus
 
 /-!
 # Template scope, naming part 1: lambda dropping, the inverse of lifting
@@ -34,6 +36,8 @@ lambda.
   and a spine argument that is not a value is evaluated once by the call but
   duplicated by dropping.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

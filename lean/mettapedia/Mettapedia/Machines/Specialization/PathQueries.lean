@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Specialization.PathJoin
-import Mettapedia.Machines.Cursor.EntryQueryTree
+module
+
+public import Mettapedia.Machines.Specialization.PathJoin
+public import Mettapedia.Machines.Cursor.EntryQueryTree
 
 /-!
 # Compiled paths in the ordered query algebra
@@ -8,6 +10,8 @@ These queries have fixed entry reads and a deterministic match on the
 incoming key of a row. The observer keeps an exact row witness, in
 authored order. A terminal predicate may reject a completed witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -103,12 +107,12 @@ theorem prepared_stream (tables : Tables Key Row)
 
 namespace Controls
 
-private def edges : EdgeKeys Nat (Nat × Nat) := ⟨Prod.fst, Prod.snd⟩
+def edges : EdgeKeys Nat (Nat × Nat) := ⟨Prod.fst, Prod.snd⟩
 
-private def readership (openStore right : Bool) : List (Nat × Nat) :=
+def readership (openStore right : Bool) : List (Nat × Nat) :=
   if right then if openStore then [(1, 2)] else [] else [(0, 1), (0, 1)]
 
-private def afterEdit (trace : Trace Bool (List (Nat × Nat))) : List (List (Nat × Nat)) :=
+def afterEdit (trace : Trace Bool (List (Nat × Nat))) : List (List (Nat × Nat)) :=
   match trace with
   | .done _ => []
   | .answer _ _ resume => (resume false).drain.1

@@ -1,0 +1,11 @@
+import "NonDescendingRequest.module" as recursion
+
+Module RecursiveProofChoices {
+  Theory Proofs() {
+    recursion.Context()
+    Rewrites {
+      Base : "Wrap"("Ok") ~> "Ok";
+    }
+  }
+  theory Proofs()
+}

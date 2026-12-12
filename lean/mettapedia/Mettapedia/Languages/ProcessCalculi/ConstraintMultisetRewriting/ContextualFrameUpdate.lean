@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidualContext
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidualContext
 
 /-!
 # Solver updates with an actual replacement declaration family
@@ -8,6 +10,8 @@ The reduction proof is established by the concrete solver case that builds
 it. Composition acts on these same substitutions and queues. A fresh family
 does not require a global supply of variable names or a finite sort carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

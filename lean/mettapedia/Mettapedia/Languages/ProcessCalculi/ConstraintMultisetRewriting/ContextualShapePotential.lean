@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPairRoster
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPairRoster
 
 /-!
 # Finite shape image sizes measure contextual solver work
@@ -10,6 +12,8 @@ shape images may use any target name family; neither ambient family is
 required to be finite. The remaining coordinates are the existing active
 interface cost and equation-tree weight.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

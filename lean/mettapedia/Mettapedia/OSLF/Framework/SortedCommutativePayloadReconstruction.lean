@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativePayloadIPOSystem
-import Mettapedia.OSLF.Framework.SortedCommutativeCombinedReconstruction
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativePayloadIPOSystem
+public import Mettapedia.OSLF.Framework.SortedCommutativeCombinedReconstruction
 
 /-!
 # Complete source reconstruction with process-bearing labels
@@ -15,6 +17,8 @@ need not be unique. The right state is an arbitrary native value, including
 observer-bearing values. Administrative origins are inhabited explicitly.
 The source equation theory here is the closed one-sort AC1 theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

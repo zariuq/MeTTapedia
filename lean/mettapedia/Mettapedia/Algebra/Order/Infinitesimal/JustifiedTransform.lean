@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
+module
+
+public import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
 
 /-!
 # Transformations that carry their justification
@@ -20,6 +22,8 @@ is a value-preserving step; composition retains the assumption annotations.
   identity genuinely fails, so the hypothesis is doing work rather than
   decorating the statement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

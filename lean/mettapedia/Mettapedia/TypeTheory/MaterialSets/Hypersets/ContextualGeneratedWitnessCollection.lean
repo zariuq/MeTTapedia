@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualBoundedCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedMaterialClassification
+module
+
+public import Mettapedia.TypeTheory.ContextualBoundedCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedMaterialClassification
 
 /-!
 # Bounded witness Collection for interpreted material families
@@ -15,6 +17,9 @@ natural witness reading. There is no claim that every wider cover admits
 such a reading or that arbitrary bare material carriers already have
 original-bound generated dictionaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

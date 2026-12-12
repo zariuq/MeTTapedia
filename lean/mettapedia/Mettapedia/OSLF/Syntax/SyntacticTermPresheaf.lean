@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SyntacticCategory
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.OSLF.Syntax.SyntacticCategory
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Intrinsic terms as a presheaf on syntactic contexts
@@ -9,6 +11,8 @@ the substitution action of `SyntacticCategory` as an actual presheaf, so it can
 be used by the generic native dependent-predicate machinery. It is distinct
 from a constant presheaf of erased raw patterns: substitution changes terms.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.Syntactic
 

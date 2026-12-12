@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.LiftedFamilyModel
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
-import Mettapedia.TypeTheory.FamilyEnclosingUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.LiftedFamilyModel
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverse
 
 /-!
 # Material W-types with shape and dependent-position observations
@@ -18,6 +20,8 @@ without selecting an encoding witness or a quotient representative.
 The graph bound is `u + 1`; no same-level collection or native foundational
 axiom package is inferred from this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

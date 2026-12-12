@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTermination
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCursor
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTermination
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCursor
 
 /-!
 # Independent coverage of suspended relation queries
@@ -11,6 +13,9 @@ Cursor bounds follow from the transitions. A drained query contains every
 interpreted answer. The ordinary service additionally supplies finite drainage
 and free-name preservation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -42,7 +47,7 @@ theorem answer_eq_of_readout {environment : Environment} {request : Request}
 def ArgumentsAccepts (environment : Environment) (request : Request)
     (frame : ArgumentsFrame environment request matcher) (wanted : CertifiedAnswer environment request matcher) : Prop :=
   wanted.rowIndex = frame.rowIndex ∧ ∃ traces,
-    Interpreted.TracedArgumentsHold matcher.meaning request.context frame.index frame.assignment frame.schemas frame.values
+    Interpreted.TracedArgumentsHold (matcher.meaning.atArguments request.context frame.argumentTypes) request.context frame.index frame.assignment frame.schemas frame.values
       frame.modes wanted.assignment traces ∧
     TypedAssignment environment request.context wanted.assignment ∧
     wanted.origins = frame.origins ++ traces
@@ -50,8 +55,9 @@ def ArgumentsAccepts (environment : Environment) (request : Request)
 def MatcherAccepts (laws : matcher.CursorLaws) (environment : Environment) (request : Request)
     (frame : MatcherFrame environment request matcher) (wanted : CertifiedAnswer environment request matcher) : Prop :=
   frame.cursor ≤ (matcher.answers frame.state).length ∧ wanted.rowIndex = frame.rowIndex ∧
-    ∃ matched traces, laws.Unread frame.query frame.state frame.cursor matched ∧
-      Interpreted.TracedArgumentsHold matcher.meaning request.context (frame.argumentIndex + 1) (matcher.assignment matched) frame.schemas
+    ∃ matched traces, laws.Unread frame.query frame.state frame.cursor matched frame.scope ∧
+      Interpreted.TracedArgumentsHold (matcher.meaning.atArguments request.context frame.argumentTypes)
+        request.context (frame.argumentIndex + 1) (matcher.assignment matched) frame.schemas
         frame.values frame.modes wanted.assignment traces ∧
       TypedAssignment environment request.context wanted.assignment ∧
       wanted.origins = (frame.origins ++ [(frame.argumentIndex, (matcher.trace matched))]) ++ traces
@@ -66,7 +72,8 @@ def DynamicRowsAccepts (environment : Environment) (request : Request)
     rows[nativeIndex]? = some values ∧
     RowTyped environment.language environment.free request.context.bound signature
       ⟨request.relation, values⟩ ∧
-    Interpreted.TracedArgumentsHold matcher.meaning request.context 0 request.initial request.arguments values signature.modes
+    Interpreted.TracedArgumentsHold (matcher.meaning.atArguments request.context signature.argumentTypes)
+      request.context 0 request.initial request.arguments values signature.modes
       wanted.assignment wanted.origins ∧ TypedAssignment environment request.context wanted.assignment
 
 /-- Pending input resolution denotes the original remaining input judgment,
@@ -115,9 +122,9 @@ def UnreadAccepts (laws : matcher.CursorLaws) (environment : Environment) (reque
 abbrev QueryUnread (laws : matcher.CursorLaws) := UnreadAccepts laws
 
 private theorem matcher_length_mono (laws : matcher.CursorLaws)
-    (query : GeneralScopedMatchMachine.Request) (state : matcher.State) :
-    (matcher.answers state).length ≤ (matcher.answers (matcher.tick query state)).length :=
-  (laws.answers_prefix query state).length_le
+    (query : GeneralScopedMatchMachine.Request) (state : matcher.State) (scope : Option MatchingScope) :
+    (matcher.answers state).length ≤ (matcher.answers (matcher.tick query state scope)).length :=
+  (laws.answers_prefix query state scope).length_le
 
 theorem expand_wellFormed (laws : matcher.CursorLaws) (environment : Environment) (request : Request)
     (task branch : Task environment request matcher) (wellFormed : TaskWellFormed environment request task)
@@ -208,7 +215,7 @@ theorem expand_wellFormed (laws : matcher.CursorLaws) (environment : Environment
         · simp at member
         · simp only [List.mem_singleton] at member
           subst branch
-          exact wellFormed.trans (matcher_length_mono laws frame.query frame.state)
+          exact wellFormed.trans (matcher_length_mono laws frame.query frame.state frame.scope)
 
 theorem start_wellFormed (environment : Environment) (request : Request) :
     StateWellFormed environment request (start environment request matcher) := by
@@ -238,15 +245,15 @@ theorem run_wellFormed (laws : matcher.CursorLaws) (environment : Environment) (
   | succ fuel ih => exact ih (tick_wellFormed laws environment request wellFormed)
 
 
-private theorem traced_nil_readout {context : Context} {index : Nat} {initial final : Assignment}
-    {traces : List (Nat × List matcher.Choice)}
-    (held : Interpreted.TracedArgumentsHold matcher.meaning context index initial [] [] [] final traces) :
+private theorem traced_nil_readout {Choice : Type} {meaning : MatchingInterpretation Choice} {context : Context} {index : Nat} {initial final : Assignment}
+    {traces : List (Nat × List Choice)}
+    (held : Interpreted.TracedArgumentsHold meaning context index initial [] [] [] final traces) :
     final = initial ∧ traces = [] := by cases held; exact ⟨rfl, rfl⟩
 
-private theorem traced_shapes {context : Context} {index : Nat} {initial final : Assignment}
+private theorem traced_shapes {Choice : Type} {meaning : MatchingInterpretation Choice} {context : Context} {index : Nat} {initial final : Assignment}
     {schemas values : List Pattern} {modes : List RelationArgMode}
-    {traces : List (Nat × List matcher.Choice)}
-    (held : Interpreted.TracedArgumentsHold matcher.meaning context index initial schemas values modes final traces) :
+    {traces : List (Nat × List Choice)}
+    (held : Interpreted.TracedArgumentsHold meaning context index initial schemas values modes final traces) :
     (schemas = [] ∧ values = [] ∧ modes = []) ∨
       ∃ schema tailSchemas value tailValues mode tailModes,
         schemas = schema :: tailSchemas ∧ values = value :: tailValues ∧ modes = mode :: tailModes := by
@@ -255,10 +262,7 @@ private theorem traced_shapes {context : Context} {index : Nat} {initial final :
   | input _ _ => exact .inr ⟨_, _, _, _, _, _, rfl, rfl, rfl⟩
   | output _ _ => exact .inr ⟨_, _, _, _, _, _, rfl, rfl, rfl⟩
 
-theorem expandArguments_accepts_iff (laws : matcher.CursorLaws) (represented : ∀ query trace final,
-      matcher.meaning.Matches query trace final →
-      ∃ answer : matcher.Answer,
-        matcher.trace answer = trace ∧ matcher.assignment answer = final) (environment : Environment) (request : Request)
+theorem expandArguments_accepts_iff (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) (environment : Environment) (request : Request)
     (frame : ArgumentsFrame environment request matcher) (wanted : CertifiedAnswer environment request matcher) :
     ExpansionAccepts laws environment request (expandArguments environment request frame) wanted ↔
       ArgumentsAccepts environment request frame wanted := by
@@ -273,7 +277,7 @@ theorem expandArguments_accepts_iff (laws : matcher.CursorLaws) (represented : �
       · intro same
         subst wanted
         exact ⟨rfl, [], by simpa only [schemasFound, valuesFound, modesFound] using
-            (show Interpreted.TracedArgumentsHold matcher.meaning request.context frame.index frame.assignment [] [] [] frame.assignment [] from .nil),
+            (show Interpreted.TracedArgumentsHold (matcher.meaning.atArguments request.context frame.argumentTypes) request.context frame.index frame.assignment [] [] [] frame.assignment [] from .nil),
           checkTypedAssignment_sound checked, by simp⟩
       · rintro ⟨rowSame, traces, held, typed, originsSame⟩
         rw [schemasFound, valuesFound, modesFound] at held
@@ -335,17 +339,19 @@ theorem expandArguments_accepts_iff (laws : matcher.CursorLaws) (represented : �
         · rintro ⟨branch, rfl, bounded, rowSame, matched, traces, unread, tail, typed, originsSame⟩
           refine ⟨rowSame, (frame.index, (matcher.trace matched)) :: traces, ?_, typed, ?_⟩
           · rw [schemasFound, valuesFound, modesFound]
-            exact .output ((laws.start _ _).mp unread) tail
+            exact .output ((laws.start _ _ (request.context.argumentScope frame.argumentTypes frame.index)).mp unread) tail
           · simpa only [List.append_assoc, List.singleton_append] using originsSame
         · rintro ⟨rowSame, traces, held, typed, originsSame⟩
           rw [schemasFound, valuesFound, modesFound] at held
           cases held with
           | @output index initial middle final schema value schemas values modes trace traces matched tail =>
               obtain ⟨answer, answerTrace, answerAssignment⟩ := represented
-                (matchingRequest request frame.index frame.assignment schema value) trace middle matched
+                (matchingRequest request frame.index frame.assignment schema value) trace middle
+                (request.context.argumentScope frame.argumentTypes frame.index) matched
               refine ⟨_, rfl, Nat.zero_le _, rowSame, answer, traces, ?_, ?_, typed, ?_⟩
-              · apply (laws.start _ _).mpr
-                simpa only [matchingRequest, answerTrace, answerAssignment] using matched
+              · apply (laws.start _ _ (request.context.argumentScope frame.argumentTypes frame.index)).mpr
+                rw [answerTrace, answerAssignment]
+                exact matched
               · simpa only [answerAssignment] using tail
               · simpa only [answerTrace, List.append_assoc, List.singleton_append] using originsSame
   · rename_i nilMismatch consMismatch
@@ -372,13 +378,13 @@ theorem expandMatcher_accepts_iff (laws : matcher.CursorLaws) (environment : Env
       · subst branch
         obtain ⟨rowSame, traces, tail, typed, originsSame⟩ := accepted
         exact ⟨wellFormed, rowSame, answer, traces,
-          (laws.split _ _ _ _).mpr (.inl found), tail, typed, originsSame⟩
+          (laws.split _ _ _ _ frame.scope).mpr (.inl found), tail, typed, originsSame⟩
       · subst branch
         obtain ⟨_, rowSame, matched, traces, unread, tail, typed, originsSame⟩ := accepted
         exact ⟨wellFormed, rowSame, matched, traces,
-          (laws.split _ _ _ _).mpr (.inr unread), tail, typed, originsSame⟩
+          (laws.split _ _ _ _ frame.scope).mpr (.inr unread), tail, typed, originsSame⟩
     · rintro ⟨_, rowSame, matched, traces, unread, tail, typed, originsSame⟩
-      rcases (laws.split _ _ _ _).mp unread with head | later
+      rcases (laws.split _ _ _ _ frame.scope).mp unread with head | later
       · have same := Option.some.inj (found.symm.trans head)
         subst matched
         exact ⟨_, .inl rfl, rowSame, traces, tail, typed, originsSame⟩
@@ -401,7 +407,7 @@ theorem expandMatcher_accepts_iff (laws : matcher.CursorLaws) (environment : Env
           (laws.tick frame.reachable wellFormed unavailable).mp unread,
           tail, typed, originsSame⟩
       · rintro ⟨_, rowSame, matched, traces, unread, tail, typed, originsSame⟩
-        exact ⟨_, rfl, wellFormed.trans (matcher_length_mono laws _ _), rowSame, matched, traces,
+        exact ⟨_, rfl, wellFormed.trans (matcher_length_mono laws _ _ frame.scope), rowSame, matched, traces,
           (laws.tick frame.reachable wellFormed unavailable).mpr unread,
           tail, typed, originsSame⟩
 
@@ -413,7 +419,8 @@ private theorem valid_details (environment : Environment) (request : Request)
     (finite : wanted.rowIndex < environment.provider.rows.length) :
     ∃ row, environment.provider.rows[wanted.rowIndex]? = some row ∧
       RowTyped environment.language environment.free request.context.bound signature row ∧
-      Interpreted.TracedArgumentsHold matcher.meaning request.context 0 request.initial request.arguments row.values signature.modes
+      Interpreted.TracedArgumentsHold (matcher.meaning.atArguments request.context signature.argumentTypes)
+      request.context 0 request.initial request.arguments row.values signature.modes
         wanted.assignment wanted.origins ∧ TypedAssignment environment request.context wanted.assignment := by
   rcases wanted with ⟨wantedIndex, wantedAssignment, wantedOrigins, valid⟩
   dsimp only at finite ⊢
@@ -456,7 +463,7 @@ theorem expandRows_accepts_iff (laws : matcher.CursorLaws) (environment : Enviro
           rw [current] at selected
           have same := Option.some.inj (found.symm.trans selected)
           subst actual
-          exact ⟨_, .inl rfl, current, wanted.origins, held, typed, by simp⟩
+          exact ⟨_, .inl rfl, current, wanted.origins, held, typed, by simp [rowArguments]⟩
         · exact ⟨_, .inr rfl, by dsimp only; omega, finite, wanted.valid⟩
     · rename_i unchecked
       simp only [ExpansionAccepts, List.not_mem_nil, false_or, List.mem_singleton]
@@ -596,7 +603,7 @@ theorem expandDynamicRows_accepts_iff (laws : matcher.CursorLaws) (environment :
         · subst nativeIndex
           have same := Option.some.inj (selected.symm.trans found)
           subst actual
-          exact ⟨_, .inl rfl, rowSame, wanted.origins, held, finalTyped, by simp⟩
+          exact ⟨_, .inl rfl, rowSame, wanted.origins, held, finalTyped, by simp [dynamicRowArguments]⟩
         · exact ⟨_, .inr rfl, nativeIndex, actual, by dsimp only; omega,
             rowSame, found, typed, held, finalTyped⟩
     · rename_i unchecked
@@ -663,10 +670,7 @@ theorem expandStart_accepts_iff (laws : matcher.CursorLaws) (environment : Envir
               .row selected found typed held finalTyped⟩
         | dynamicRow enabled _ _ _ _ _ _ _ => exact False.elim (unregistered enabled)
 
-theorem expand_accepts_iff (laws : matcher.CursorLaws) (represented : ∀ query trace final,
-      matcher.meaning.Matches query trace final →
-      ∃ answer : matcher.Answer,
-        matcher.trace answer = trace ∧ matcher.assignment answer = final) (environment : Environment) (request : Request)
+theorem expand_accepts_iff (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) (environment : Environment) (request : Request)
     (task : Task environment request matcher) (wanted : CertifiedAnswer environment request matcher)
     (wellFormed : TaskWellFormed environment request task) :
     ExpansionAccepts laws environment request (expand environment request task) wanted ↔
@@ -680,10 +684,7 @@ theorem expand_accepts_iff (laws : matcher.CursorLaws) (represented : ∀ query 
   | matcher frame => exact expandMatcher_accepts_iff laws _ _ _ _ wellFormed
 
 
-theorem tick_accepts_iff (laws : matcher.CursorLaws) (represented : ∀ query trace final,
-      matcher.meaning.Matches query trace final →
-      ∃ answer : matcher.Answer,
-        matcher.trace answer = trace ∧ matcher.assignment answer = final) (environment : Environment) (request : Request)
+theorem tick_accepts_iff (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) (environment : Environment) (request : Request)
     (state : State environment request matcher) (wanted : CertifiedAnswer environment request matcher)
     (wellFormed : StateWellFormed environment request state) :
     StateAccepts laws environment request (tick environment request state) wanted ↔
@@ -718,10 +719,7 @@ theorem start_accepts_iff (laws : matcher.CursorLaws) (environment : Environment
   simp only [StateAccepts, start, List.not_mem_nil, false_or, List.mem_singleton,
     exists_eq_left, TaskAccepts]
 
-theorem run_accepts_iff (laws : matcher.CursorLaws) (represented : ∀ query trace final,
-      matcher.meaning.Matches query trace final →
-      ∃ answer : matcher.Answer,
-        matcher.trace answer = trace ∧ matcher.assignment answer = final) (environment : Environment) (request : Request) (fuel : Nat)
+theorem run_accepts_iff (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) (environment : Environment) (request : Request) (fuel : Nat)
     (state : State environment request matcher) (wanted : CertifiedAnswer environment request matcher)
     (wellFormed : StateWellFormed environment request state) :
     StateAccepts laws environment request (run environment request fuel state) wanted ↔
@@ -732,10 +730,7 @@ theorem run_accepts_iff (laws : matcher.CursorLaws) (represented : ∀ query tra
       exact (ih (tick environment request state) (tick_wellFormed laws _ _ wellFormed)).trans
         (tick_accepts_iff laws represented _ _ _ _ wellFormed)
 
-theorem state_accepts_iff (laws : matcher.CursorLaws) (represented : ∀ query trace final,
-      matcher.meaning.Matches query trace final →
-      ∃ answer : matcher.Answer,
-        matcher.trace answer = trace ∧ matcher.assignment answer = final) (environment : Environment) (request : Request) (fuel : Nat)
+theorem state_accepts_iff (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) (environment : Environment) (request : Request) (fuel : Nat)
     (wanted : CertifiedAnswer environment request matcher) :
     StateAccepts laws environment request (run environment request fuel (start environment request matcher)) wanted ↔
       Interpreted.TracedQuery matcher.meaning environment request.context request.relation request.arguments request.initial
@@ -763,10 +758,7 @@ theorem unread_empty_of_settled (laws : matcher.CursorLaws) (environment : Envir
     List.drop_eq_nil_iff.mpr (List.getElem?_eq_none_iff.mp unavailable)
   simp only [UnreadAccepts, consumed, settled, List.not_mem_nil, false_and, exists_false, or_self, not_false_eq_true]
 
-theorem unread_tick_of_no_answer (laws : matcher.CursorLaws) (represented : ∀ query trace final,
-      matcher.meaning.Matches query trace final →
-      ∃ answer : matcher.Answer,
-        matcher.trace answer = trace ∧ matcher.assignment answer = final) (environment : Environment) (request : Request)
+theorem unread_tick_of_no_answer (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) (environment : Environment) (request : Request)
     (state : State environment request matcher) (cursor : Nat) (wanted : CertifiedAnswer environment request matcher)
     (wellFormed : StateWellFormed environment request state)
     (bounded : cursor ≤ state.answers.length) (unavailable : state.answers[cursor]? = none) :
@@ -799,10 +791,7 @@ theorem unread_tick_of_no_answer (laws : matcher.CursorLaws) (represented : ∀ 
           · exact .inr ⟨generated, .inl member, accepted⟩
         · exact .inr ⟨branch, .inr later, accepted⟩
 
-theorem answers_complete (laws : matcher.CursorLaws) (represented : ∀ query trace final,
-      matcher.meaning.Matches query trace final →
-      ∃ answer : matcher.Answer,
-        matcher.trace answer = trace ∧ matcher.assignment answer = final) (environment : Environment) (request : Request) (fuel : Nat)
+theorem answers_complete (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches) (environment : Environment) (request : Request) (fuel : Nat)
     (wanted : CertifiedAnswer environment request matcher)
     (settled : (run environment request fuel (start environment request matcher)).agenda = []) :
     wanted ∈ (run environment request fuel (start environment request matcher)).answers := by
@@ -813,9 +802,7 @@ theorem answers_complete (laws : matcher.CursorLaws) (represented : ∀ query tr
 
 
 theorem completedEventually (laws : matcher.CursorLaws) (cost : matcher.CursorCost)
-    (represented : ∀ query trace final, matcher.meaning.Matches query trace final →
-      ∃ answer : matcher.Answer,
-        matcher.trace answer = trace ∧ matcher.assignment answer = final)
+    (represented : matcher.RepresentsMatches)
     (environment : Environment) (request : Request) :
     ∃ fuel, (run environment request fuel (start environment request matcher)).agenda = [] ∧
       ∀ wanted : CertifiedAnswer environment request matcher,
@@ -825,9 +812,7 @@ theorem completedEventually (laws : matcher.CursorLaws) (cost : matcher.CursorCo
     environment request fuel wanted settled⟩
 
 theorem traced_query_eventually (laws : matcher.CursorLaws) (cost : matcher.CursorCost)
-    (represented : ∀ query trace final, matcher.meaning.Matches query trace final →
-      ∃ answer : matcher.Answer,
-        matcher.trace answer = trace ∧ matcher.assignment answer = final)
+    (represented : matcher.RepresentsMatches)
     (environment : Environment) (request : Request)
     {rowIndex : Nat} {assignment : Assignment} {origins : List (Nat × List matcher.Choice)}
     (held : Interpreted.TracedQuery matcher.meaning environment request.context request.relation request.arguments request.initial

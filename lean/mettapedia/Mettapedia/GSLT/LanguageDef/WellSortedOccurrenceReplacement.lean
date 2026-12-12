@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
 
 /-!
 # Typed replacement at an existing occurrence
@@ -10,6 +12,8 @@ the representation form required by each authored parameter on the path.
 This side condition matters for abstraction parameters: an arrow-typed
 variable is not a locally nameless lambda node.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

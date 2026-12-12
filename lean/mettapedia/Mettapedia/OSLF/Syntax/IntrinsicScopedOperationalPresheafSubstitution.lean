@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingStage
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStage
 
 /-!
 # Context arrows for generalized operational substitution
@@ -7,6 +9,9 @@ A semantic environment induces an actual arrow between the generic context
 products. These arrows compose by the binding clone's substitution and
 commute with changes of stage. They act on retained evidence by precomposition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

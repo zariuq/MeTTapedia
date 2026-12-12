@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedQueryRows
-import Mettapedia.Machines.ShortestPathRounds
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedQueryRows
+public import Mettapedia.Machines.ShortestPathRounds
 
 /-!
 # Ordered source edge visits refine weighted relaxation
@@ -10,6 +12,9 @@ actual authored improvement call refines the existing keyed-store operation;
 the entire ordered visit list refines the existing shortest-path scan, keeping
 every changed event and leaving other spaces and state cells untouched.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

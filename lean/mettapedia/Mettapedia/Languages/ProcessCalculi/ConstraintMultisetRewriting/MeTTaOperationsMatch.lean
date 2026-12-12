@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison
 
 /-!
 # `match` as single-read firings of the transform candidate
@@ -35,6 +37,8 @@ shows that reading a stored `(q $z)` whose variable is live binds that
 variable for every later reader: a second query `(q 7)` is refused after
 `(q 5)`. Hyperon Experimental answers both, as does a fresh copy per use.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

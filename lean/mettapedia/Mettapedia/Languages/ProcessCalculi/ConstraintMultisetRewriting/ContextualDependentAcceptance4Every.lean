@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralDeadBinder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralDeadBinder
 
 /-!
 # Dead binders in front of every rule
@@ -18,6 +20,9 @@ The family is conservative over the dead-binder family (`every_run_of_dead`) and
 (`everyRoundAt_const`), so it settles on every class on which, from some budget on, its round is not stuck and keeps the
 class (`everySettledOfConst`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

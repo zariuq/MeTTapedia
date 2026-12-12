@@ -1,6 +1,8 @@
-import Mettapedia.Logic.FutureLTL
-import Mathlib.MeasureTheory.Measure.Map
-import Mathlib.MeasureTheory.MeasurableSpace.Constructions
+module
+
+public import Mettapedia.Logic.FutureLTL
+public import Mathlib.MeasureTheory.Measure.Map
+public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 
 /-! # Measurable temporal truth and the canonical tableau run
 
@@ -10,6 +12,9 @@ locally consistent tableau history. Its probability law is obtained by
 pushing forward the original law. Its first state can depend on a later
 letter even when the present letter is fully observed.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.Hypercube.TemporalPathMeasure
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
 
 /-!
 # Open diagrams of proof-relevant need fragments
@@ -14,6 +16,8 @@ chosen vocabulary.  Rights inclusion induces the corresponding operational
 translation.  Thus operator growth and demand attenuation remain separate
 axes even though both can be executed through the same indexed GSLT waist.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ProofRelevantNeed
 

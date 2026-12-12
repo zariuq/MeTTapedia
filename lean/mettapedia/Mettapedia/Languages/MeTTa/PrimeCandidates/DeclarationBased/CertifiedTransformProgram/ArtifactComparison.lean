@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Execution
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Execution
+import all Init.Data.Repr
+import all Init.Prelude
 
 /-!
 # The draft's native artifacts against the formal package
@@ -53,6 +57,9 @@ definition when a request mentions `Falsum`:
 The library rules come from the binary preceding `1929c593` (the earlier rules)
 and from `36b2cf70` (the current rules).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

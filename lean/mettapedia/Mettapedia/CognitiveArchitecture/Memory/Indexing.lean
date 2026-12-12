@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Memory.MemoryRefinement
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Memory.MemoryRefinement
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Asynchronous indexing and retrieval coverage
@@ -13,6 +15,8 @@ from `MemoryRefinement`.
 Queue emptiness, corpus coverage, view membership and returned results are
 different observations. No assertion about embedding relevance is made here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Memory.Indexing
 

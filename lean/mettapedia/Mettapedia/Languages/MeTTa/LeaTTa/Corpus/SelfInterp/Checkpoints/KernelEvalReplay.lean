@@ -1,5 +1,11 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.ReplayTrace
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.KernelEvalReplay.Quotation
+public meta import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.KernelEvalReplay.Quotation
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.ReplayTrace
+public meta import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.ReplayTrace
+public import Mettapedia.Tools.KernelReflexivity
+public meta import Mettapedia.Tools.KernelReflexivity
 
 /-!
 # Generated checkpoints for closed evaluation proofs
@@ -9,6 +15,8 @@ checks each proposed checkpoint. Adjacent steps keep the exact fuel
 and endpoint required by the reference evaluation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints
@@ -16,12 +24,7 @@ namespace Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints
 open Lean Elab Tactic Meta
 open MeTTaIL
 
-deriving instance Lean.ToExpr for DottedPath
-deriving instance Lean.ToExpr for Cat
-deriving instance Lean.ToExpr for Label
-deriving instance Lean.ToExpr for AST
-
-private def kernelEquality (left right : Expr) : TacticM Expr := do
+private meta def kernelEquality (left right : Expr) : TacticM Expr := do
   let equality ← mkEq left right
   let checkpoint ← mkFreshExprSyntheticOpaqueMVar equality
   let pending ← evalTacticAt (← `(tactic| kernel_reflexivity)) checkpoint.mvarId!

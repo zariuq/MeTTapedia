@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceTreePolicy
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceTreePolicy
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
 
 /-! Compositional invariants on retained source constructors transport to
 their source trees. Applications check their root and every ordered child;
 no property of the native packet producer is needed. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
 
 /-!
 # Decisiveness at one joint budget for a fuel-indexed solver
@@ -22,6 +24,8 @@ The state of a run is exact for every store
 state keeps a nonempty exact residual: the run stops postponed
 (`UnificationWithLevels.DependentFibre.cross_driver_states`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.ProtectedGoals
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.ProtectedGoals
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
 
 /-!
 # GodelClaw Ethics Bodhisattva Example
@@ -18,6 +20,9 @@ This is not claimed to be the only or best ethics encoding.  It is a concrete
 protected query family that lets us state and prove the meta-stability story
 with named ethical anchors.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

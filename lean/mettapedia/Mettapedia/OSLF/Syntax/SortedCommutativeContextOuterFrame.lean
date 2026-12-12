@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
 
 /-!
 # Complete outer frames at nonparallel context targets
@@ -8,6 +10,8 @@ its source, has an actual outer free-constructor frame. The constructor,
 selected position, all sibling terms and inner context are retained. The
 endpoint comparison merely transports the independently declared output sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

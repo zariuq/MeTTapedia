@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoRepresentation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoRepresentation
 
 /-!
 # Source-selected reflective COMM and the original semantic substitution
@@ -8,6 +10,9 @@ On the original closed ambient domain it agrees with the existing authored
 RHS readout and the paper-facing semantic substitution for every derived rho
 body and payload. Received dropped names give a nonidentity family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

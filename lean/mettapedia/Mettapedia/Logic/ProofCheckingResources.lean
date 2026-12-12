@@ -1,83 +1,85 @@
-import Mettapedia.GSLT.LanguageDef.ResourcePreorder
-import Mettapedia.GSLT.LanguageDef.ResourceMachineBounds
-import Mettapedia.GSLT.LanguageDef.ResourceSelection
-import Mettapedia.GSLT.LanguageDef.ResourceExecutionControls
-import Mettapedia.Logic.ProofSearch.CertificateBounds
-import Mettapedia.Logic.ProofSearch.SearchBounds
-import Mettapedia.Logic.ProofSearch.SearchTransportControls
-import Mettapedia.Logic.ProofSearch.ExecutedBudgetsControls
-import Mettapedia.Logic.ProofSearch.FiniteCertificateExecutionControls
-import Mettapedia.Logic.ProofSearch.FirstCertificateExecutionControls
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ProofRunExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.SlotExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AssertionMatchExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecursiveMatchExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
-import Mettapedia.Languages.HOLLight.MM0Meaning
-import Mettapedia.Languages.HOLLight.ModelInstanceCoherence
-import Mettapedia.Languages.HOLLight.ConstantHistoryInstanceCoherence
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionFamily
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionModels
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionSupport
-import Mettapedia.Languages.HOLLight.ConstantHistoryExpandedTypes
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionInstances
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionExtensions
-import Mettapedia.Languages.HOLLight.MixedDefinitionHistory
-import Mettapedia.Languages.HOLLight.InferenceCompilerSize
-import Mettapedia.Languages.HOLLight.QuantifierEmission
-import Mettapedia.Languages.HOLLight.ArgumentVectorProgram
-import Mettapedia.Languages.HOLLight.ArgumentListProgram
-import Mettapedia.Languages.HOLLight.RuleArgumentRendering
-import Mettapedia.Languages.HOLLight.RuleArgumentProgram
-import Mettapedia.Languages.HOLLight.RuleArgumentRetentionProgram
-import Mettapedia.Computability.FramedWordMappingControls
-import Mettapedia.Computability.StackMachineCompositionSpaceControls
-import Mettapedia.Languages.Megalodon.NormalizationGrowth
-import Mettapedia.Languages.Megalodon.NormalizationSharing
-import Mettapedia.Languages.Lean.Lean4LeanRungTwoTypedBoundary
+module
 
-import Mettapedia.Languages.HOLLight.ArgumentNamingMachine
-import Mettapedia.Languages.HOLLight.QuantifierArgumentEmission
-import Mettapedia.Languages.HOLLight.QuantifierArgumentProgram
-import Mettapedia.Languages.HOLLight.MixedDefinitionModelFamily
-import Mettapedia.Languages.HOLLight.MixedTypeDefinitionModels
-import Mettapedia.Languages.HOLLight.MixedTypeDefinitionExtensions
-import Mettapedia.Languages.HOLLight.MixedDefinitionModels
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MatchAuthority
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationResolution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationRunExecution
-import Mettapedia.Languages.HOLLight.DefinitionSchemaClosure
-import Mettapedia.Languages.HOLLight.DefinitionSchemaInstances
-import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
-import Mettapedia.Logic.ProofSearch.ShortCircuitCertificateExecution
-import Mettapedia.Logic.ProofSearch.ShortCircuitBoundedSearch
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ConstructorExecution
-import Mettapedia.Languages.HOLLight.DefinitionSchemaSubstitution
-import Mettapedia.Languages.HOLLight.DefinitionHistorySchemas
-import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
-import Mettapedia.Languages.HOLLight.DefinitionHistoryMeaning
-import Mettapedia.Languages.HOLLight.UniversalDefinitionHistory
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecordedWitnessAuthority
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremMatchExecution
-import Mettapedia.Languages.HOLLight.UniversalDefinitionMeaning
-import Mettapedia.Computability.FramedFieldSelection
-import Mettapedia.Languages.HOLLight.CachedClaimChecking
-import Mettapedia.Languages.HOLLight.CachedClaimCheckingProgram
-import Mettapedia.Languages.HOLLight.SharedPremiseProgram
-import Mettapedia.Languages.HOLLight.SchemaAxiomEmission
-import Mettapedia.Languages.HOLLight.SourceRuleSpecializationProgram
-import Mettapedia.Languages.HOLLight.DynamicModusPonensTreeProgram
-import Mettapedia.Languages.HOLLight.OriginalChildJobsProgram
-import Mettapedia.Languages.HOLLight.AuthoredNodeDispatchProgram
-import Mettapedia.Languages.HOLLight.GraphAddressAdditionProgram
-import Mettapedia.Languages.HOLLight.GraphAddressSequenceProgram
-import Mettapedia.Languages.HOLLight.GraphRelocationEmission
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremApplicationExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremDriverExecution
+public import Mettapedia.GSLT.LanguageDef.ResourcePreorder
+public import Mettapedia.GSLT.LanguageDef.ResourceMachineBounds
+public import Mettapedia.GSLT.LanguageDef.ResourceSelection
+public import Mettapedia.GSLT.LanguageDef.ResourceExecutionControls
+public import Mettapedia.Logic.ProofSearch.CertificateBounds
+public import Mettapedia.Logic.ProofSearch.SearchBounds
+public import Mettapedia.Logic.ProofSearch.SearchTransportControls
+public import Mettapedia.Logic.ProofSearch.ExecutedBudgetsControls
+public import Mettapedia.Logic.ProofSearch.FiniteCertificateExecutionControls
+public import Mettapedia.Logic.ProofSearch.FirstCertificateExecutionControls
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ProofRunExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.SlotExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AssertionMatchExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecursiveMatchExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
+public import Mettapedia.Languages.HOLLight.MM0Meaning
+public import Mettapedia.Languages.HOLLight.ModelInstanceCoherence
+public import Mettapedia.Languages.HOLLight.ConstantHistoryInstanceCoherence
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionFamily
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionModels
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionSupport
+public import Mettapedia.Languages.HOLLight.ConstantHistoryExpandedTypes
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionInstances
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionExtensions
+public import Mettapedia.Languages.HOLLight.MixedDefinitionHistory
+public import Mettapedia.Languages.HOLLight.InferenceCompilerSize
+public import Mettapedia.Languages.HOLLight.QuantifierEmission
+public import Mettapedia.Languages.HOLLight.ArgumentVectorProgram
+public import Mettapedia.Languages.HOLLight.ArgumentListProgram
+public import Mettapedia.Languages.HOLLight.RuleArgumentRendering
+public import Mettapedia.Languages.HOLLight.RuleArgumentProgram
+public import Mettapedia.Languages.HOLLight.RuleArgumentRetentionProgram
+public import Mettapedia.Computability.FramedWordMappingControls
+public import Mettapedia.Computability.StackMachineCompositionSpaceControls
+public import Mettapedia.Languages.Megalodon.NormalizationGrowth
+public import Mettapedia.Languages.Megalodon.NormalizationSharing
+public import Mettapedia.Languages.Lean.Lean4LeanRungTwoTypedBoundary
+
+public import Mettapedia.Languages.HOLLight.ArgumentNamingMachine
+public import Mettapedia.Languages.HOLLight.QuantifierArgumentEmission
+public import Mettapedia.Languages.HOLLight.QuantifierArgumentProgram
+public import Mettapedia.Languages.HOLLight.MixedDefinitionModelFamily
+public import Mettapedia.Languages.HOLLight.MixedTypeDefinitionModels
+public import Mettapedia.Languages.HOLLight.MixedTypeDefinitionExtensions
+public import Mettapedia.Languages.HOLLight.MixedDefinitionModels
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MatchAuthority
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationResolution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationRunExecution
+public import Mettapedia.Languages.HOLLight.DefinitionSchemaClosure
+public import Mettapedia.Languages.HOLLight.DefinitionSchemaInstances
+public import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+public import Mettapedia.Logic.ProofSearch.ShortCircuitCertificateExecution
+public import Mettapedia.Logic.ProofSearch.ShortCircuitBoundedSearch
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ConstructorExecution
+public import Mettapedia.Languages.HOLLight.DefinitionSchemaSubstitution
+public import Mettapedia.Languages.HOLLight.DefinitionHistorySchemas
+public import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
+public import Mettapedia.Languages.HOLLight.DefinitionHistoryMeaning
+public import Mettapedia.Languages.HOLLight.UniversalDefinitionHistory
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecordedWitnessAuthority
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremMatchExecution
+public import Mettapedia.Languages.HOLLight.UniversalDefinitionMeaning
+public import Mettapedia.Computability.FramedFieldSelection
+public import Mettapedia.Languages.HOLLight.CachedClaimChecking
+public import Mettapedia.Languages.HOLLight.CachedClaimCheckingProgram
+public import Mettapedia.Languages.HOLLight.SharedPremiseProgram
+public import Mettapedia.Languages.HOLLight.SchemaAxiomEmission
+public import Mettapedia.Languages.HOLLight.SourceRuleSpecializationProgram
+public import Mettapedia.Languages.HOLLight.DynamicModusPonensTreeProgram
+public import Mettapedia.Languages.HOLLight.OriginalChildJobsProgram
+public import Mettapedia.Languages.HOLLight.AuthoredNodeDispatchProgram
+public import Mettapedia.Languages.HOLLight.GraphAddressAdditionProgram
+public import Mettapedia.Languages.HOLLight.GraphAddressSequenceProgram
+public import Mettapedia.Languages.HOLLight.GraphRelocationEmission
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremApplicationExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremDriverExecution
 /-!
 # Resource-aware proof checking
 
@@ -107,3 +109,5 @@ the original Megalodon conversion algorithm. The Lean boundary distinguishes
 raw beta/delta execution from typed kernel authority. Neither profile claims
 a single universal numeric tier or verification of the whole Lean kernel.
 -/
+
+@[expose] public section

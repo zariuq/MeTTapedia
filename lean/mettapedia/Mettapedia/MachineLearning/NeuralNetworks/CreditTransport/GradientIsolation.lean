@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
+public import Mathlib.Tactic
 
 /-!
 # Gradient-isolation boundaries
@@ -24,6 +26,8 @@ The source's InfoNCE mutual-information lower bound, density-ratio optimum,
 module-local parameter gradients, asynchronous execution costs, learned
 representations, and empirical results are not formalized here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

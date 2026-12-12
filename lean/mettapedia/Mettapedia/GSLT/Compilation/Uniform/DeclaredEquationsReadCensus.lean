@@ -1,40 +1,106 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.GSLT.Corpus.Aliased
-import Mettapedia.GSLT.Corpus.AmbientComm
-import Mettapedia.GSLT.Corpus.AmbientNu
-import Mettapedia.GSLT.Corpus.ByteArithmetic
-import Mettapedia.GSLT.Corpus.ByteDecode
-import Mettapedia.GSLT.Corpus.ByteRecords
-import Mettapedia.GSLT.Corpus.ByteScalars
-import Mettapedia.GSLT.Corpus.ByteValues
-import Mettapedia.GSLT.Corpus.CCS
-import Mettapedia.GSLT.Corpus.CCSRec
-import Mettapedia.GSLT.Corpus.CCSRep
-import Mettapedia.GSLT.Corpus.CHRGroundKernel
-import Mettapedia.GSLT.Corpus.CHRIR
-import Mettapedia.GSLT.Corpus.CollectionNamedSets
-import Mettapedia.GSLT.Corpus.CollectionNestedGuardedPetri
-import Mettapedia.GSLT.Corpus.CollectionPetri
-import Mettapedia.GSLT.Corpus.CollectionQuantifiedWorkflow
-import Mettapedia.GSLT.Corpus.DatalogIR
-import Mettapedia.GSLT.Corpus.DatalogIRJoin
-import Mettapedia.GSLT.Corpus.DatalogIRLookup
-import Mettapedia.GSLT.Corpus.ErlangChannel
-import Mettapedia.GSLT.Corpus.ErlangData
-import Mettapedia.GSLT.Corpus.ErlangMailbox
-import Mettapedia.GSLT.Corpus.FullLambda
-import Mettapedia.GSLT.Corpus.HOLRPrefix
-import Mettapedia.GSLT.Corpus.MicromathKernel
-import Mettapedia.GSLT.Corpus.OCamlIR
-import Mettapedia.GSLT.Corpus.OCamlMachine
-import Mettapedia.GSLT.Corpus.Pi
-import Mettapedia.GSLT.Corpus.PythonSemantics
-import Mettapedia.GSLT.Corpus.Radix16
-import Mettapedia.GSLT.Corpus.Rho
-import Mettapedia.GSLT.Corpus.Rholang
-import Mettapedia.GSLT.Corpus.SouffleGroundKernel
-import Mettapedia.GSLT.Corpus.UnivAlg
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.GSLT.Corpus.Aliased
+public import Mettapedia.GSLT.Corpus.AmbientComm
+public import Mettapedia.GSLT.Corpus.AmbientNu
+public import Mettapedia.GSLT.Corpus.ByteArithmetic
+public import Mettapedia.GSLT.Corpus.ByteDecode
+public import Mettapedia.GSLT.Corpus.ByteRecords
+public import Mettapedia.GSLT.Corpus.ByteScalars
+public import Mettapedia.GSLT.Corpus.ByteValues
+public import Mettapedia.GSLT.Corpus.CCS
+public import Mettapedia.GSLT.Corpus.CCSRec
+public import Mettapedia.GSLT.Corpus.CCSRep
+public import Mettapedia.GSLT.Corpus.CHRGroundKernel
+public import Mettapedia.GSLT.Corpus.CHRIR
+public import Mettapedia.GSLT.Corpus.CollectionNamedSets
+public import Mettapedia.GSLT.Corpus.CollectionNestedGuardedPetri
+public import Mettapedia.GSLT.Corpus.CollectionPetri
+public import Mettapedia.GSLT.Corpus.CollectionQuantifiedWorkflow
+public import Mettapedia.GSLT.Corpus.DatalogIR
+public import Mettapedia.GSLT.Corpus.DatalogIRJoin
+public import Mettapedia.GSLT.Corpus.DatalogIRLookup
+public import Mettapedia.GSLT.Corpus.ErlangChannel
+public import Mettapedia.GSLT.Corpus.ErlangData
+public import Mettapedia.GSLT.Corpus.ErlangMailbox
+public import Mettapedia.GSLT.Corpus.FullLambda
+public import Mettapedia.GSLT.Corpus.HOLRPrefix
+public import Mettapedia.GSLT.Corpus.MicromathKernel
+public import Mettapedia.GSLT.Corpus.OCamlIR
+public import Mettapedia.GSLT.Corpus.OCamlMachine
+public import Mettapedia.GSLT.Corpus.Pi
+public import Mettapedia.GSLT.Corpus.PythonSemantics
+public import Mettapedia.GSLT.Corpus.Radix16
+public import Mettapedia.GSLT.Corpus.Rho
+public import Mettapedia.GSLT.Corpus.Rholang
+public import Mettapedia.GSLT.Corpus.SouffleGroundKernel
+public import Mettapedia.GSLT.Corpus.UnivAlg
+
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+import all Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import all Mettapedia.GSLT.Corpus.Aliased
+import all Mettapedia.GSLT.Corpus.AmbientComm
+import all Mettapedia.GSLT.Corpus.AmbientNu
+import all Mettapedia.GSLT.Corpus.ByteArithmetic
+import all Mettapedia.GSLT.Corpus.ByteDecode
+import all Mettapedia.GSLT.Corpus.ByteRecords
+import all Mettapedia.GSLT.Corpus.ByteScalars
+import all Mettapedia.GSLT.Corpus.ByteValues
+import all Mettapedia.GSLT.Corpus.CCS
+import all Mettapedia.GSLT.Corpus.CCSRec
+import all Mettapedia.GSLT.Corpus.CCSRep
+import all Mettapedia.GSLT.Corpus.CHRGroundKernel
+import all Mettapedia.GSLT.Corpus.CHRIR
+import all Mettapedia.GSLT.Corpus.CollectionNamedSets
+import all Mettapedia.GSLT.Corpus.CollectionNestedGuardedPetri
+import all Mettapedia.GSLT.Corpus.CollectionPetri
+import all Mettapedia.GSLT.Corpus.CollectionQuantifiedWorkflow
+import all Mettapedia.GSLT.Corpus.DatalogIR
+import all Mettapedia.GSLT.Corpus.DatalogIRJoin
+import all Mettapedia.GSLT.Corpus.DatalogIRLookup
+import all Mettapedia.GSLT.Corpus.ErlangChannel
+import all Mettapedia.GSLT.Corpus.ErlangData
+import all Mettapedia.GSLT.Corpus.ErlangMailbox
+import all Mettapedia.GSLT.Corpus.FullLambda
+import all Mettapedia.GSLT.Corpus.HOLRPrefix
+import all Mettapedia.GSLT.Corpus.MicromathKernel
+import all Mettapedia.GSLT.Corpus.OCamlIR
+import all Mettapedia.GSLT.Corpus.OCamlMachine
+import all Mettapedia.GSLT.Corpus.Pi
+import all Mettapedia.GSLT.Corpus.PythonSemantics
+import all Mettapedia.GSLT.Corpus.Radix16
+import all Mettapedia.GSLT.Corpus.Rho
+import all Mettapedia.GSLT.Corpus.Rholang
+import all Mettapedia.GSLT.Corpus.SouffleGroundKernel
+import all Mettapedia.GSLT.Corpus.UnivAlg
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Census: the corpus reads its declared equations as the sorted theory does
@@ -73,7 +139,7 @@ namespace Mettapedia.GSLT.Compilation.Uniform.DeclaredEquationsReadCensus
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (DeclaredEquationsRead OrientationsAligned ReferenceProfile Equivalent
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (DeclaredEquationsRead OrientationsAligned orientationsAligned_of_check ReferenceProfile Equivalent
   equivalent_of_sortedEquationEquiv leftByCapture)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (orientedRule)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (SortedEquationEquiv)
@@ -141,35 +207,40 @@ theorem ambientNuCanonical_read : DeclaredEquationsRead ambientNuCanonical := by
 theorem piCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) piCanonical left right) :
     Equivalent relEnv piCanonical left right :=
-  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel) (by decide +kernel) piCanonical_read
+  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
+    (orientationsAligned_of_check (by decide +kernel)) piCanonical_read
     equivalent
 
 /-- CCS's sorted theory of closed terms is inside its reference equivalence. -/
 theorem ccsCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ccsCanonical left right) :
     Equivalent relEnv ccsCanonical left right :=
-  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel) (by decide +kernel) ccsCanonical_read
+  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
+    (orientationsAligned_of_check (by decide +kernel)) ccsCanonical_read
     equivalent
 
 /-- The sorted theory of closed terms of CCS with recursion is inside its reference equivalence. -/
 theorem ccsRecCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ccsRecCanonical left right) :
     Equivalent relEnv ccsRecCanonical left right :=
-  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel) (by decide +kernel)
+  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
+    (orientationsAligned_of_check (by decide +kernel))
     ccsRecCanonical_read equivalent
 
 /-- The sorted theory of closed terms of CCS with replication is inside its reference equivalence. -/
 theorem ccsRepCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ccsRepCanonical left right) :
     Equivalent relEnv ccsRepCanonical left right :=
-  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel) (by decide +kernel)
+  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
+    (orientationsAligned_of_check (by decide +kernel))
     ccsRepCanonical_read equivalent
 
 /-- The sorted theory of closed terms of the communicating ambient calculus is inside its reference equivalence. -/
 theorem ambientCommCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ambientCommCanonical left right) :
     Equivalent relEnv ambientCommCanonical left right :=
-  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel) (by decide +kernel)
+  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
+    (orientationsAligned_of_check (by decide +kernel))
     ambientCommCanonical_read equivalent
 
 /-- The sorted theory of closed terms of the ambient calculus with restriction is inside its reference
@@ -177,7 +248,8 @@ equivalence. -/
 theorem ambientNuCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ambientNuCanonical left right) :
     Equivalent relEnv ambientNuCanonical left right :=
-  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel) (by decide +kernel)
+  equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
+    (orientationsAligned_of_check (by decide +kernel))
     ambientNuCanonical_read equivalent
 
 end Mettapedia.GSLT.Compilation.Uniform.DeclaredEquationsReadCensus
@@ -190,3 +262,5 @@ end Mettapedia.GSLT.Compilation.Uniform.DeclaredEquationsReadCensus
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredEquationsReadCensus.ccsRepCanonical_sorted_in_reference
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredEquationsReadCensus.ambientCommCanonical_sorted_in_reference
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredEquationsReadCensus.ambientNuCanonical_sorted_in_reference
+
+end

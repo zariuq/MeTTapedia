@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrafilterSemanticAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrafilterSemanticAuthority
 
 /-!
 # A non-principal semantic-authority canary
@@ -22,6 +24,9 @@ SemanticService authority architecture as ordinary semantic faces without redefi
 weakening the checker.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrafilterSemanticAuthorityCanary
@@ -35,16 +40,16 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
 open Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrafilterSemanticAuthority
 open Mettapedia.Logic.Metaphysics
 
-private def claimC : Pattern := .apply "ultrafilter-authority-C" []
-private def claimD : Pattern := .apply "ultrafilter-authority-D" []
+def claimC : Pattern := .apply "ultrafilter-authority-C" []
+def claimD : Pattern := .apply "ultrafilter-authority-D" []
 
-private def ruleC : RuleSchema :=
+def ruleC : RuleSchema :=
   { id := ⟨"ultrafilter-authority-c"⟩
     metavariables := []
     premises := []
     conclusion := claimC }
 
-private def definition : CalculusLanguageDef :=
+def definition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     (LanguageDef.empty "ultrafilter-semantic-authority-canary")
     { judgments :=
@@ -61,7 +66,7 @@ private theorem emptyLanguage_terms (name : String) :
     (LanguageDef.empty name).terms = [] :=
   rfl
 
-private theorem definition_valid : definition.isValid = true := by
+theorem definition_valid : definition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   simp [definition, emptyLanguage_validate, emptyLanguage_terms, ruleC,
     claimC, CalculusLanguageDef.judgmentSignatureValid,
@@ -79,15 +84,15 @@ private theorem definition_valid : definition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def validated : ValidatedCalculusLanguageDef :=
+def validated : ValidatedCalculusLanguageDef :=
   ⟨definition, definition_valid⟩
 
-private def object : CertificateGSLT.Object := ⟨validated⟩
+def object : CertificateGSLT.Object := ⟨validated⟩
 
-private def instanceC : RuleInstance :=
+def instanceC : RuleInstance :=
   ⟨⟨"ultrafilter-authority-c"⟩, []⟩
 
-private theorem c_instantiates :
+theorem c_instantiates :
     instantiateRule? validated instanceC = some ([], claimC) := by
   simp [instantiateRule?, validated, definition, ruleC, instanceC, claimC,
     CalculusLanguageDef.lookupRule?, argumentsValidAt,
@@ -125,27 +130,27 @@ private theorem application_conclusion
 /-! ## Coordinate semantics and selected perspectives -/
 
 /-- `C` is invariant; `D` is the genuinely perspectival coordinate verdict. -/
-private def meaningAt (index : ℕ) (claim : Pattern) : Prop :=
+def meaningAt (index : ℕ) (claim : Pattern) : Prop :=
   claim = claimC ∨ (claim = claimD ∧ index ≠ 0)
 
 /-- A finite variant makes `D` true at coordinate zero as well. -/
-private def meaningWithDAtZero (_index : ℕ) (claim : Pattern) : Prop :=
+def meaningWithDAtZero (_index : ℕ) (claim : Pattern) : Prop :=
   claim = claimC ∨ claim = claimD
 
-private theorem coordinate_rules_sound :
+theorem coordinate_rules_sound :
     CoordinateRulesSound object meaningAt := by
   intro ruleInstance premises conclusion application index _premisesMeaning
   exact Or.inl (application_conclusion ruleInstance application)
 
-private def perspectivePresentation : PerspectivePresentation ℕ where
+def perspectivePresentation : PerspectivePresentation ℕ where
   object := object
   meaningAt := meaningAt
   rulesSoundAt := coordinate_rules_sound
 
-private def principalPresentation : SemanticPresentation :=
+def principalPresentation : SemanticPresentation :=
   perspectivePresentation.select (pure 0)
 
-private noncomputable def freePresentation : SemanticPresentation :=
+noncomputable def freePresentation : SemanticPresentation :=
   perspectivePresentation.select (Filter.hyperfilter ℕ)
 
 theorem claimC_meaning_at_every_coordinate :
@@ -221,7 +226,7 @@ theorem selected_meanings_differ :
 
 /-! ## Directional semantic transport -/
 
-private def principalToFree :
+def principalToFree :
     SemanticEmbedding principalPresentation freePresentation where
   proof := JudgmentEmbedding.identity object
   meaning_preserved := by
@@ -251,15 +256,15 @@ theorem no_identity_semantic_embedding_free_to_principal :
 
 /-! ## Generated authorities: same checker, selected meaning -/
 
-private def closedC : (derivationClone object).Hom [] claimC :=
+def closedC : (derivationClone object).Hom [] claimC :=
   .byRule instanceC
     (instantiateRule?_eq_some_iff_application.mp c_instantiates) .nil
 
-private def principalCertificate :
+def principalCertificate :
     (contract principalPresentation).Certificate () :=
   ⟨claimC, closedC⟩
 
-private noncomputable def generatedTranslation := map principalToFree
+noncomputable def generatedTranslation := map principalToFree
 
 /-- Changing the selected semantics does not change the native checker. -/
 theorem selected_view_changes_meaning_not_checker :

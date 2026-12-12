@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetUnionInclusionProofs
-import Mettapedia.Logic.HOL.SetTraceProductProofs
+module
+
+public import Mettapedia.Logic.HOL.SetUnionInclusionProofs
+public import Mettapedia.Logic.HOL.SetTraceProductProofs
 
 /-!
 # Retained fibre covariance for dependent trace products
@@ -8,6 +10,9 @@ Fibre inclusion transports the indexed union of possible outputs, its union
 of trace values and the resulting pair support. A stored trace keeps both its
 support bound and its application guard in the enlarged product.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

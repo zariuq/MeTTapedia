@@ -1,10 +1,12 @@
-import Mettapedia.KR.ConceptGeometry.EmpiricalIntensionalInformation
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.KR.ConceptOntology.Formation
-import Mettapedia.KR.ConceptOntology.CredalFormation
-import Mettapedia.KR.ConceptOntology.WMBridge
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassing
+module
+
+public import Mettapedia.KR.ConceptGeometry.EmpiricalIntensionalInformation
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.KR.ConceptOntology.Formation
+public import Mettapedia.KR.ConceptOntology.CredalFormation
+public import Mettapedia.KR.ConceptOntology.WMBridge
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassing
 
 /-!
 # Empirical Intensional Information ↔ Tiny Factor-Graph Bridge
@@ -19,6 +21,8 @@ one-factor Boolean factor graph and prove that:
 * the inherited probabilities are read as exact ratios of those weights;
 * the corresponding BP messages and factor belief recover the same local counts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.IntensionalInheritance
 
@@ -1059,22 +1063,22 @@ section FinitePairBridge
 
 variable {Carrier Obj Attr : Type*} [Fintype Obj] [Nonempty Obj]
 
-private abbrev NeitherRegion
+abbrev NeitherRegion
     (I : Mettapedia.KR.ConceptGeometry.AbstractInheritance.Interpretation Carrier Obj Attr)
     (feature witness : Carrier) :=
   {x : Obj // x ∉ (I.meaning feature).extent ∧ x ∉ (I.meaning witness).extent}
 
-private abbrev WitnessOnlyRegion
+abbrev WitnessOnlyRegion
     (I : Mettapedia.KR.ConceptGeometry.AbstractInheritance.Interpretation Carrier Obj Attr)
     (feature witness : Carrier) :=
   {x : Obj // x ∉ (I.meaning feature).extent ∧ x ∈ (I.meaning witness).extent}
 
-private abbrev FeatureOnlyRegion
+abbrev FeatureOnlyRegion
     (I : Mettapedia.KR.ConceptGeometry.AbstractInheritance.Interpretation Carrier Obj Attr)
     (feature witness : Carrier) :=
   {x : Obj // x ∈ (I.meaning feature).extent ∧ x ∉ (I.meaning witness).extent}
 
-private abbrev BothRegion
+abbrev BothRegion
     (I : Mettapedia.KR.ConceptGeometry.AbstractInheritance.Interpretation Carrier Obj Attr)
     (feature witness : Carrier) :=
   {x : Obj // x ∈ (I.meaning feature).extent ∧ x ∈ (I.meaning witness).extent}

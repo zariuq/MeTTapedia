@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GrammarConstructorActionAssembly
-import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarConstructorActionAssembly
+public import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
 
 /-!
 # Typed transparent unary productions
@@ -15,6 +17,9 @@ program is identical to the transparent action. The generic compiler theorem
 then establishes equality of their values on all well-sorted child inputs.
 Finalization still requires actions for every remaining production.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 10000

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.LocatedStatements
+module
+
+public import Mettapedia.Languages.C11.LocatedStatements
 
 /-!
 # Independent transitions for located C11 statement control
@@ -8,6 +10,9 @@ body completion is a source iteration transition, even when its body and
 optional condition are empty; it is not unbounded silent administration.
 Expression boundaries require the complete retained expression judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

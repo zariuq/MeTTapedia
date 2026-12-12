@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Prolog.SWI.StockSnapshotObstruction
+module
+
+public import Mettapedia.Languages.Prolog.SWI.StockSnapshotObstruction
 
 /-!
 # Retained entry observations and live observations in one computation
@@ -9,6 +11,8 @@ This family allows entry and current values to vary independently. The
 continuation gets the entry observation and may make adaptive current
 lookups. Under that interface, both sources of information are necessary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

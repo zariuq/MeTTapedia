@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyDescent
-import Mettapedia.OSLF.Framework.WMCalculusQuotientFunctor
+module
+
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyDescent
+public import Mettapedia.OSLF.Framework.WMCalculusQuotientFunctor
 
 /-!
 # Dependent WM observations across semantic backend maps
@@ -12,6 +14,9 @@ that substitution commutes with reindexing along the raw-state backend map.
 The construction is functorial on the already defined category of behavioral
 reading maps; it does not manufacture a quotient map for an arbitrary backend.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

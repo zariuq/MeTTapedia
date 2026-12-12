@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticRenaming
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticRenaming
 
 /-!
 # Typed substitutions for the structural static presentation
@@ -8,6 +10,9 @@ type. Lifting uses the previously proved renaming action. The transformation
 of judgment trees is then an induction through the original rule data, not a
 new substitution inference rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -69,15 +74,6 @@ def SubstitutionAction (D : Judgment → Type) : Judgment → Type
   | .termEquality ⟨n, Γ⟩ A t u => ∀ {m : Nat} (Δ : RawContext m) (σ : RawSub n m),
       TypedSubstitution D Γ Δ σ → D (termEqual Δ (bind σ t.code) (bind σ u.code) (bind σ A))
   | .substitution _ _ _ => Empty
-
-private theorem bind_lift_projection {n m : Nat} (σ : RawSub n m) (t : RawTm n) :
-    bind (Telescope.lift σ) (bind (Telescope.projection (S := sig) .term n) t) =
-      bind (Telescope.projection (S := sig) .term m) (bind σ t) :=
-  (TermBody.open_substitute σ (.noBind t)).symm
-
-private theorem bind_lift_zero {n m : Nat} (σ : RawSub n m) :
-    bind (Telescope.lift σ) (.var .zero : RawTm (n + 1)) =
-      (.var .zero : RawTm (m + 1)) := rfl
 
 /-- The static rules preserve substitution whose images have the required types. -/
 def substituteRule

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Inversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Inversion
 
 /-!
 # Preservation of typing by the annotated root steps
@@ -40,6 +42,8 @@ its sum with declared datatypes, given the injectivity and no-confusion of that
 package's type formers. The presented package itself is the first case
 (`ChurchRules.ofSchemas_rootPreserving`, `ChurchRules.ofSchemas_rootPremised`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

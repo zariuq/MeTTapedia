@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.Framework.ObserverExtension
-import Mettapedia.OSLF.MeTTaIL.ContextualStepClosedSubsystem
-import Mettapedia.OSLF.MeTTaIL.OccurringLabels
+module
 
+public import Mettapedia.OSLF.Framework.ObserverExtension
+import all Mettapedia.OSLF.Framework.ObserverExtension
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepClosedSubsystem
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepClosedSubsystem
+public import Mettapedia.OSLF.MeTTaIL.OccurringLabels
+import all Mettapedia.OSLF.MeTTaIL.OccurringLabels
 /-!
 # From reading to stepping: the observer's instruments as transitions
 
@@ -142,6 +146,9 @@ What this module still does not do is relate that equality to a larger `=E`; the
 fragment's terms are equal on the nose, and an equational theory over them is a
 further step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

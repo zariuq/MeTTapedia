@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.EvaluationMachineQueries
+module
+
+public import Mettapedia.GSLT.Control.EvaluationMachineQueries
 
 /-! # Observing raw abstract-machine transition depth
 
@@ -8,6 +10,9 @@ specified separately. A bounded query inspects a finite prefix. Its
 denotational threshold is the least raw depth of a branch reporting the
 requested answer, when such a branch exists.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.TransitionCost
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

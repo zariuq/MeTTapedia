@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.Negation
+module
+
+public import Mettapedia.SetTheory.Surreal.Negation
 
 /-!
 # The integers inside the surreals
@@ -23,6 +25,8 @@ surreal addition to be known to be Conway's sum, which is still outstanding
 option families). What is proved here is everything about the integer
 embedding that is independent of it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

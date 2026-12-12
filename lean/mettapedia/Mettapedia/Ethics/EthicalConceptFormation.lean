@@ -1,7 +1,9 @@
-import Mettapedia.Ethics.TargetCenteredVirtue
-import Mettapedia.KR.ConceptOntology.ConstructionBase
-import Mettapedia.KR.ConceptOntology.FCA
-import Mettapedia.PLN.Evidence.BinEvNat
+module
+
+public import Mettapedia.Ethics.TargetCenteredVirtue
+public import Mettapedia.KR.ConceptOntology.ConstructionBase
+public import Mettapedia.KR.ConceptOntology.FCA
+public import Mettapedia.PLN.Evidence.BinEvNat
 
 /-!
 # Ethical Concept Formation from Target-Centered Virtue Structure
@@ -16,6 +18,8 @@ ontology.  They can support learning new candidate groupings of situations and
 responses, while the identities of agents, actions, virtues, values, and
 judgments remain intact.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

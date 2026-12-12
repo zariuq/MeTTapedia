@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoCanonicalNamePairs
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mettapedia.OSLF.Syntax.RhoCanonicalNamePairs
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Complete finite quotation-origin catalogues on rho equation classes
@@ -11,6 +13,9 @@ classes form a catalogue of at most two members. Completeness is proved from
 canonical equality reflection and the actual sorted readback, rather than
 assuming quotation is injective or selecting arbitrary raw representatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

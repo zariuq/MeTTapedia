@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasBodies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasBodies
 
 /-!
 # Continuation readouts on arbitrary schema inputs
@@ -8,6 +10,9 @@ supplied complete function sections. In particular the definition body is
 not required to be the compiler image of a source expression. Its reference
 call and its retained value use different binding scopes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

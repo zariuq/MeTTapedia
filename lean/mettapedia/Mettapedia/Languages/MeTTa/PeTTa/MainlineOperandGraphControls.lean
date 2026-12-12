@@ -1,7 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraph
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraphControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraph
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraphControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraphControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraph
 
 /-! Source operand prefixes feeding the live reduction scheduler. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

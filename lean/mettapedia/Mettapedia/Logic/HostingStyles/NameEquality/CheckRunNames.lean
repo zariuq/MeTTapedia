@@ -1,5 +1,10 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.CheckNames
-import Mettapedia.Logic.HostingStyles.NameEquality.RunningNames
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.CheckNames
+public import Mettapedia.Logic.HostingStyles.NameEquality.RunningNames
+-- kernel evaluation of numeral literals (Nat.ofDigitChars); later home: the natStr route
+-- (rename map row 4)
+import all Init.Data.Nat.ToString
 
 /-!
 # One check of a certificate, run with names as constants
@@ -45,6 +50,8 @@ Negative: in the theory without the axiom the same certificate is refused, in
 beside 2128 with names in letters.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.HostingStyles.NameEquality
@@ -71,7 +78,7 @@ theorem withAxiom_table :
     Mettapedia.Languages.MM0.Presentation.ComputationalTyping.encodeTable,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals]
 
 /-- The table of terms of the theory without the axiom is the same. -/
@@ -82,7 +89,7 @@ theorem withoutAxiom_table :
     Mettapedia.Languages.MM0.Presentation.ComputationalTyping.encodeTable,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals]
 
 set_option maxRecDepth 1000000 in

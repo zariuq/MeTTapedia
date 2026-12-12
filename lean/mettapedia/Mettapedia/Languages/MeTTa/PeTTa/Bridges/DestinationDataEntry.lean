@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataCheckpoint
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataCheckpoint
 
 /-!
 # Compound recipes at actual fresh clause entry
@@ -8,6 +10,9 @@ refinement links a compound formal pattern to the delivered argument. The
 resulting data region earns an alias checkpoint without introducing a ghost
 variable, replacing the binding record or assuming a successful body result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

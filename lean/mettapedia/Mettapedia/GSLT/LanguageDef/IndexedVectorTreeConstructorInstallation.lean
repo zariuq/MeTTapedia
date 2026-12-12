@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorFunctions
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceReading
-import Mettapedia.Logic.HOL.PredicateContextInstantiation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorFunctions
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceReading
+public import Mettapedia.Logic.HOL.PredicateContextInstantiation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentInterpretation
+-- with_unfolding_all rfl evaluates the source context reader (Lean.Name.beq, Nat.land are not exposed upstream)
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Prelude
 
 /-!
 # Original source guards with constructor functions installed
@@ -13,6 +18,8 @@ both case methods retain their original guards.
 The resulting realizer transports retained source-context proofs, without
 claiming a source-term substitution or a model of the source universes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -47,11 +54,16 @@ def branchGuardFor {Ω : Ctx Base} (family : Term Const Ω P) :=
       (Calculi.CumulativePiSigmaId.NativeVectorAll.Reading.vectorCode Native.original Native.selection
         (weaken family) (.var .vz)) (weaken (weaken family)))
 
-private def solvedVariable : Var Source.ambient (Native.E ⇒ Native.E) := .vs (.vs (.vs .vz))
-private def branchVariable : Var Source.ambient (Native.N ⇒ Native.V ⇒ Native.E) := .vs (.vs .vz)
-private def motiveVariable : Var Source.ambient Source.motiveCarrier := .vs (.vs (.vs (.vs .vz)))
-private def familyVariable : Var Source.ambient P := .vs (.vs (.vs (.vs (.vs .vz))))
-private def answerVariable : Var Source.ambient P := .vs (.vs (.vs (.vs (.vs (.vs .vz)))))
+protected def solvedVariable : Var Source.ambient (Native.E ⇒ Native.E) := .vs (.vs (.vs .vz))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (solvedVariable)
+protected def branchVariable : Var Source.ambient (Native.N ⇒ Native.V ⇒ Native.E) := .vs (.vs .vz)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (branchVariable)
+protected def motiveVariable : Var Source.ambient Source.motiveCarrier := .vs (.vs (.vs (.vs .vz)))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (motiveVariable)
+protected def familyVariable : Var Source.ambient P := .vs (.vs (.vs (.vs (.vs .vz))))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (familyVariable)
+protected def answerVariable : Var Source.ambient P := .vs (.vs (.vs (.vs (.vs (.vs .vz)))))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (answerVariable)
 
 private theorem sourceSolvedDomain : Source.ambientContext.telescope.domain solvedVariable =
     solvedGuardFor Source.answerPredicate Source.familyPredicate := by
@@ -109,17 +121,19 @@ theorem rawBranchGuard :
   rw [sourceBranchDomain,branchGuardFor_subst]
   rfl
 
-private theorem rawFamilyGuard :
+protected theorem rawFamilyGuard :
     HOL.subst (rawImages answer family motive solved branch solvedCase branchCase)
       (Source.ambientContext.telescope.guard familyVariable) = .app (PredicateProducts.full P) family := by
   with_unfolding_all rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (rawFamilyGuard)
 
-private theorem rawAnswerGuard :
+protected theorem rawAnswerGuard :
     HOL.subst (rawImages answer family motive solved branch solvedCase branchCase)
       (Source.ambientContext.telescope.guard answerVariable) = .app (PredicateProducts.full P) answer := by
   with_unfolding_all rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (rawAnswerGuard)
 
-private theorem rawMotiveGuard :
+protected theorem rawMotiveGuard :
     HOL.subst (rawImages answer family motive solved branch solvedCase branchCase)
       (Source.ambientContext.telescope.guard motiveVariable) =
       .app (PredicateProducts.pi family (PredicateProducts.full (Native.W ⇒ .prop))) motive := by
@@ -128,13 +142,15 @@ private theorem rawMotiveGuard :
     (HOL.subst (rawImages answer family motive solved branch solvedCase branchCase) (.var motiveVariable)) = _
   rw [sourceMotiveDomain,PredicateProducts.subst_pi,PredicateProducts.subst_full]
   rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (rawMotiveGuard)
 
-@[irreducible] private def fullCodomainProof {Ξ : Ctx Base} {hypotheses : List (Formula Const Ξ)}
+@[irreducible] protected def fullCodomainProof {Ξ : Ctx Base} {hypotheses : List (Formula Const Ξ)}
     (family : Term Const Ξ P) (motive : Term Const Ξ Source.motiveCarrier) :
     ProofSyntax Const hypotheses
       (.app (PredicateProducts.pi family (PredicateProducts.full (Native.W ⇒ .prop))) motive) :=
   PredicateProducts.introduce family (PredicateProducts.full (Native.W ⇒ .prop)) motive
     (.impE (.eqPropER (.beta (.app (weaken motive) (.var .vz)) .top)) .topI)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (fullCodomainProof)
 
 private theorem fullCodomainProof_free {Ξ : Ctx Base} {hypotheses : List (Formula Const Ξ)}
     (family : Term Const Ξ P) (motive : Term Const Ξ Source.motiveCarrier) :
@@ -143,13 +159,15 @@ private theorem fullCodomainProof_free {Ξ : Ctx Base} {hypotheses : List (Formu
   apply PredicateProducts.introduce_free
   trivial
 
-private def fullTypeProof {Ξ : Ctx Base} {hypotheses : List (Formula Const Ξ)} (value : Term Const Ξ P) :
+protected def fullTypeProof {Ξ : Ctx Base} {hypotheses : List (Formula Const Ξ)} (value : Term Const Ξ P) :
     ProofSyntax Const hypotheses (.app (PredicateProducts.full P) value) :=
   .impE (.eqPropER (.beta value .top)) .topI
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (fullTypeProof)
 
-private def rawMapped {type : Ty Base} (index : Var Source.ambient type) : Formula Const Ω :=
+protected def rawMapped {type : Ty Base} (index : Var Source.ambient type) : Formula Const Ω :=
   HOL.subst (rawImages answer family motive solved branch solvedCase branchCase)
     (Source.ambientContext.telescope.guard index)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (rawMapped)
 
 variable {H : List (Formula Const Ω)}
   (solvedPresent : ProofSyntax Const H (rawMapped answer family motive solved branch solvedCase branchCase solvedVariable))
@@ -157,17 +175,20 @@ variable {H : List (Formula Const Ω)}
   (solvedCasePresent : ProofSyntax Const H (rawMapped answer family motive solved branch solvedCase branchCase (.vs .vz)))
   (branchCasePresent : ProofSyntax Const H (rawMapped answer family motive solved branch solvedCase branchCase .vz))
 
-private def rawFamilyProof : ProofSyntax Const H
+protected def rawFamilyProof : ProofSyntax Const H
     (rawMapped answer family motive solved branch solvedCase branchCase familyVariable) :=
   .castIndices rfl (rawFamilyGuard answer family motive solved branch solvedCase branchCase).symm (fullTypeProof family)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (rawFamilyProof)
 
-private def rawAnswerProof : ProofSyntax Const H
+protected def rawAnswerProof : ProofSyntax Const H
     (rawMapped answer family motive solved branch solvedCase branchCase answerVariable) :=
   .castIndices rfl (rawAnswerGuard answer family motive solved branch solvedCase branchCase).symm (fullTypeProof answer)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (rawAnswerProof)
 
-private def rawMotiveProof : ProofSyntax Const H
+protected def rawMotiveProof : ProofSyntax Const H
     (rawMapped answer family motive solved branch solvedCase branchCase motiveVariable) :=
   .castIndices rfl (rawMotiveGuard answer family motive solved branch solvedCase branchCase).symm (fullCodomainProof family motive)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (rawMotiveProof)
 
 private theorem rawFamilyProof_free :
     (rawFamilyProof answer family motive solved branch solvedCase branchCase (H := H)).FunctionExtensionalityFree := by
@@ -243,7 +264,8 @@ variable {Γ : Ctx Base} {A : Ty Base}
 abbrev target (Γ : Ctx Base) : Ctx Base :=
   Source.branchCaseCarrier :: Source.solvedCaseCarrier :: Source.motiveCarrier :: Γ
 
-private def raiseThree : Rename Base Γ (target Γ) := fun {_type} index => .vs (.vs (.vs index))
+protected def raiseThree : Rename Base Γ (target Γ) := fun {_type} index => .vs (.vs (.vs index))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (raiseThree)
 
 def familyProgram : Term Const Γ P :=
   IndexedVectorTreeConstructorFunctions.Native.branchFamily Native.original input parameter numbers one ordinals bottom
@@ -281,11 +303,12 @@ theorem assumptions_length :
   simp only [assumptions,List.length_append,remainingGuards_length,List.length_map]
   omega
 
-private def liftProof {claim : Formula Const Γ} (proof : ProofSyntax Const Δ claim) :
+protected def liftProof {claim : Formula Const Γ} (proof : ProofSyntax Const Δ claim) :
     ProofSyntax Const (assumptions elementSelection arraySelection input parameter numbers one ordinals bottom (Δ := Δ))
       (HOL.rename raiseThree claim) :=
   (proof.renameShared raiseThree).mono (ProofSyntax.OccurrenceMap.appendLeft
     (remainingGuards elementSelection arraySelection input parameter numbers one ordinals bottom) (Δ.map (HOL.rename raiseThree)))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (liftProof)
 
 private theorem liftProof_free {claim : Formula Const Γ} (proof : ProofSyntax Const Δ claim)
     (free : proof.FunctionExtensionalityFree) :
@@ -293,7 +316,7 @@ private theorem liftProof_free {claim : Formula Const Γ} (proof : ProofSyntax C
   simpa only [liftProof,ProofSyntax.functionExtensionalityFree_mono,ProofSyntax.renameShared_eq,
     ProofSyntax.functionExtensionalityFree_rename] using free
 
-private theorem solvedGuard_equation :
+protected theorem solvedGuard_equation :
     mappedGuard elementSelection arraySelection input parameter numbers one ordinals bottom solvedVariable =
       HOL.rename raiseThree (.app (solvedGuardFor (input.predicate parameter)
         (familyProgram input parameter numbers one ordinals bottom))
@@ -301,22 +324,25 @@ private theorem solvedGuard_equation :
   unfold mappedGuard images
   rw [rawSolvedGuard,← solvedGuardFor_rename]
   rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (solvedGuard_equation)
 
-private theorem branchGuard_equation :
+protected theorem branchGuard_equation :
     mappedGuard elementSelection arraySelection input parameter numbers one ordinals bottom branchVariable =
       HOL.rename raiseThree (.app (branchGuardFor (familyProgram input parameter numbers one ordinals bottom))
         (branchProgram elementSelection arraySelection input parameter numbers one ordinals bottom)) := by
   unfold mappedGuard images
   rw [rawBranchGuard,← branchGuardFor_rename]
   rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (branchGuard_equation)
 
-@[irreducible] private def solvedProof : ProofSyntax Const
+@[irreducible] protected def solvedProof : ProofSyntax Const
     (assumptions elementSelection arraySelection input parameter numbers one ordinals bottom (Δ := Δ))
     (mappedGuard elementSelection arraySelection input parameter numbers one ordinals bottom solvedVariable) :=
   .castIndices rfl (solvedGuard_equation elementSelection arraySelection input parameter numbers one ordinals bottom).symm
     (liftProof elementSelection arraySelection input parameter numbers one ordinals bottom
       (IndexedVectorTreeConstructorFunctions.solvedMember
         input parameter numbers Native.original.zero one Native.original.successor ordinals bottom))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (solvedProof)
 
 private theorem solvedProof_free :
     (solvedProof elementSelection arraySelection input parameter numbers one ordinals bottom (Δ := Δ)).FunctionExtensionalityFree := by
@@ -328,13 +354,14 @@ variable (recognition : ProofSyntax Const Δ (IndexedVectorTreeConstructorFuncti
   (premises : (IndexedVectorTreeConstructorFunctions.Native.arrays Native.original elementSelection arraySelection).ComputationPremises Δ)
   (arithmetic : SuccessorOrder.PeanoEvidence Native.original.successor Native.original.zero Δ)
 
-@[irreducible] private def branchProof : ProofSyntax Const
+@[irreducible] protected def branchProof : ProofSyntax Const
     (assumptions elementSelection arraySelection input parameter numbers one ordinals bottom (Δ := Δ))
     (mappedGuard elementSelection arraySelection input parameter numbers one ordinals bottom branchVariable) :=
   .castIndices rfl (branchGuard_equation elementSelection arraySelection input parameter numbers one ordinals bottom).symm
     (liftProof elementSelection arraySelection input parameter numbers one ordinals bottom
       (IndexedVectorTreeConstructorFunctions.Native.branchMember Native.original Native.selection
         elementSelection arraySelection input parameter numbers one ordinals bottom recognition premises arithmetic))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (branchProof)
 
 private theorem branchProof_free (recognitionFree : recognition.FunctionExtensionalityFree)
     (premisesFree : premises.FunctionExtensionalityFree) (arithmeticFree : arithmetic.Free) :
@@ -346,17 +373,19 @@ private theorem branchProof_free (recognitionFree : recognition.FunctionExtensio
     Native.original Native.selection elementSelection arraySelection input parameter numbers one ordinals bottom
     recognition premises arithmetic recognitionFree premisesFree arithmeticFree)
 
-private def branchCaseProof : ProofSyntax Const
+protected def branchCaseProof : ProofSyntax Const
     (assumptions elementSelection arraySelection input parameter numbers one ordinals bottom (Δ := Δ))
     (mappedGuard elementSelection arraySelection input parameter numbers one ordinals bottom .vz) := by
   simp only [assumptions,remainingGuards,List.cons_append,List.nil_append]
   exact .hyp 0
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (branchCaseProof)
 
-private def solvedCaseProof : ProofSyntax Const
+protected def solvedCaseProof : ProofSyntax Const
     (assumptions elementSelection arraySelection input parameter numbers one ordinals bottom (Δ := Δ))
     (mappedGuard elementSelection arraySelection input parameter numbers one ordinals bottom (.vs .vz)) := by
   simp only [assumptions,remainingGuards,List.cons_append,List.nil_append]
   exact .hyp 1
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (solvedCaseProof)
 
 @[irreducible] def realizes : Source.ambientContext.telescope.Realizes
     (images elementSelection arraySelection input parameter numbers one ordinals bottom)
@@ -404,7 +433,7 @@ namespace Reading
 export Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateReading (assumptions)
 end Reading
 
-private def rootTargets (roots : List (ClosedFormula Const))
+protected def rootTargets (roots : List (ClosedFormula Const))
     (rootProofs : ProofSyntax.HypothesisSubstitution (Reading.assumptions roots Γ) Δ) :
     ProofSyntax.HypothesisSubstitution (Reading.assumptions roots (target Γ))
       (assumptions elementSelection arraySelection input parameter numbers one ordinals bottom (Δ := Δ)) :=
@@ -413,6 +442,7 @@ private def rootTargets (roots : List (ClosedFormula Const))
     apply ProofSyntax.castIndices rfl ?_
       (liftProof elementSelection arraySelection input parameter numbers one ordinals bottom (rootProofs original))
     simp only [Reading.assumptions,List.get_eq_getElem,List.getElem_map,original,Fin.val_cast,rename_weakenCtx]
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation (rootTargets)
 
 private theorem rootTargets_free (roots : List (ClosedFormula Const))
     (rootProofs : ProofSyntax.HypothesisSubstitution (Reading.assumptions roots Γ) Δ)

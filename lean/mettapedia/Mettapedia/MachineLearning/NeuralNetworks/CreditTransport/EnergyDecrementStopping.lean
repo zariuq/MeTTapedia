@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
 
 /-!
 # Certified energy-decrement stopping
@@ -16,6 +18,8 @@ the sharp negative boundary: an arbitrarily slow but contractive gradient step
 has a tiny raw energy decrement while remaining unit distance from its fixed
 point.  The contraction-normalized residual test correctly rejects that state.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

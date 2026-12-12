@@ -1,7 +1,9 @@
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.OSLF.Formula
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.OSLF.Formula
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # TUG Visible Semantic Layer
@@ -26,6 +28,9 @@ The combined relation `gfReducesFull` composes all three.
 - Goertzel, "TUG: Universal Grammar via TyLAA" (2026), Section 7
 - Rules V1 (quantifier intro), V2 (scope choice), V3 (referent intro), V4 (pronoun bind)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.VisibleLayer
 

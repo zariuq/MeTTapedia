@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseFrontier
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseFrontier
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
 
 /-!
 # Source-derived collapse of a typed square/range computation
@@ -9,6 +11,8 @@ snapshot collection, fold and return are composed in the existing source
 semantics. The typed call's argument is held until the authored metta step.
 No child result array or whole-call execution is a premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

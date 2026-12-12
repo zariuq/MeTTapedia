@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Megalodon.ComparisonDirectedSteps
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonDirectedSteps
+import all Mettapedia.Languages.Megalodon.ComparisonRecordedMeaning
+
+@[expose] public section
 
 /-! # The directed proof recovered from a positive comparison
 

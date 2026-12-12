@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormedEvidence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsTensor
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Languages.Lean.LeanCheckerAuthorityFlower
-import Mettapedia.Logic.LP.UnificationMGU
-import Mettapedia.Logic.LP.UnificationIdempotence
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormedEvidence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsTensor
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Languages.Lean.LeanCheckerAuthorityFlower
+public import Mettapedia.Logic.LP.UnificationMGU
+public import Mettapedia.Logic.LP.UnificationIdempotence
+public import Mettapedia.Logic.LP.TermEquality
+
+@[expose] public section
 
 /-!
 # The represented program: a term language for transforms, its values, and its checker
@@ -899,3 +903,5 @@ end Checker
 #print axioms resultService_declines_without_fuel
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormed
+
+end

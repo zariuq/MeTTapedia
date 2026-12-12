@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.PresheafSiteLiftTypeFormers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+module
+
+public import Mettapedia.TypeTheory.PresheafSiteLiftTypeFormers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+
+import all Mettapedia.TypeTheory.PresheafSiteLiftTypeFormers
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+@[expose] public section
 
 /-!
 # Actual material product and sum formation across raised sites
@@ -36,14 +42,14 @@ namespace Pi
 def lowerIndex (point : (ContextualSiteLiftMaterial.context original).base.Elements)
     (index : PowerClassContextualMaterialization.FutureArguments (upperDomain domain).family point) :
     PowerClassContextualMaterialization.FutureArguments domain.family ((PresheafSiteLift.elementsDown original.base).obj point) :=
-  ⟨⟨(PresheafSiteLift.elementsDown original.base).obj index.1.1,
-    (PresheafSiteLift.elementsDown original.base).map index.1.2⟩, index.2.down⟩
+  { obj := ⟨(PresheafSiteLift.elementsDown original.base).obj index.1.1,
+    (PresheafSiteLift.elementsDown original.base).map index.1.2⟩, val := index.2.down }
 
 def raiseIndex (point : (ContextualSiteLiftMaterial.context original).base.Elements)
     (index : PowerClassContextualMaterialization.FutureArguments domain.family ((PresheafSiteLift.elementsDown original.base).obj point)) :
     PowerClassContextualMaterialization.FutureArguments (upperDomain domain).family point :=
-  ⟨⟨(PresheafSiteLift.elementsUp original.base).obj index.1.1,
-    (PresheafSiteLift.elementsUp original.base).map index.1.2⟩, ULift.up index.2⟩
+  { obj := ⟨(PresheafSiteLift.elementsUp original.base).obj index.1.1,
+    (PresheafSiteLift.elementsUp original.base).map index.1.2⟩, val := ULift.up index.2 }
 
 def indexEquiv (point : (ContextualSiteLiftMaterial.context original).base.Elements) :
     PowerClassContextualMaterialization.FutureArguments (upperDomain domain).family point ≃
@@ -69,7 +75,7 @@ theorem index_reading (point : (ContextualSiteLiftMaterial.context original).bas
 def outputs (point : (ContextualSiteLiftMaterial.context original).base.Elements)
     (index : PowerClassContextualMaterialization.FutureArguments (upperDomain domain).family point) :
     PresentedType ((Future.result (upperDomain domain).family (upperPosition domain codomain) point).obj index) :=
-  (upperBody domain codomain).model ⟨index.1.1.1, ⟨index.1.1.2, index.2⟩⟩
+  (upperBody domain codomain).model { obj := index.1.1.1, val := ⟨index.1.1.2, index.2⟩ }
 
 theorem output_value (point : (ContextualSiteLiftMaterial.context original).base.Elements)
     (index : PowerClassContextualMaterialization.FutureArguments (upperDomain domain).family point)
@@ -184,7 +190,7 @@ def formed : MaterialFamily (ContextualSiteLiftMaterial.context original) where
   family := PowerClassPresheafProducts.IndexedSigma.family (upperDomain domain).family (upperPosition domain codomain)
   model point := PowerClassContextualMaterialization.sigmaModel (upperDomain domain).family (upperPosition domain codomain)
     point ((upperDomain domain).model point)
-    (fun argument => (upperBody domain codomain).model ⟨point.1, ⟨point.2, argument⟩⟩)
+    (fun argument => (upperBody domain codomain).model { obj := point.1, val := ⟨point.2, argument⟩ })
 
 theorem formed_family : (formed domain codomain).family = ((upperDomain domain).sigma (upperBody domain codomain)).family :=
   congrArg (PowerClassPresheafProducts.IndexedSigma.family (upperDomain domain).family)
@@ -204,12 +210,12 @@ theorem formed_value (point : (ContextualSiteLiftMaterial.context original).base
   let oldPoint := (PresheafSiteLift.elementsDown original.base).obj point
   have upper := PowerClassContextualMaterialization.sigmaModel_value
     (upperDomain domain).family (upperPosition domain codomain) point ((upperDomain domain).model point)
-    (fun argument => (upperBody domain codomain).model ⟨point.1, ⟨point.2, argument⟩⟩) pair
+    (fun argument => (upperBody domain codomain).model { obj := point.1, val := ⟨point.2, argument⟩ }) pair
   have lower := PowerClassContextualMaterialization.sigmaModel_value
     domain.family (lowerPosition domain codomain) oldPoint (domain.model oldPoint)
-    (fun argument => codomain.model ⟨oldPoint.1, ⟨oldPoint.2, argument⟩⟩) (semanticEquiv domain codomain point pair)
+    (fun argument => codomain.model { obj := oldPoint.1, val := ⟨oldPoint.2, argument⟩ }) (semanticEquiv domain codomain point pair)
   exact upper.trans ((HSet.lift_kpair ((domain.model oldPoint).value pair.1.down)
-    ((codomain.model ⟨oldPoint.1, ⟨oldPoint.2, pair.1.down⟩⟩).value pair.2.down)).symm.trans
+    ((codomain.model { obj := oldPoint.1, val := ⟨oldPoint.2, pair.1.down⟩ }).value pair.2.down)).symm.trans
       (congrArg HSet.lift lower.symm))
 
 theorem formed_carrier (point : (ContextualSiteLiftMaterial.context original).base.Elements) :
@@ -236,16 +242,15 @@ theorem first_coordinate (point : (ContextualSiteLiftMaterial.context original).
       HSet.lift ((domain.model ((PresheafSiteLift.elementsDown original.base).obj point)).value pair.1.down) :=
   PowerClassContextualMaterialization.sigmaModel_first_value
     (upperDomain domain).family (upperPosition domain codomain) point ((upperDomain domain).model point)
-    (fun argument => (upperBody domain codomain).model ⟨point.1, ⟨point.2, argument⟩⟩) pair
+    (fun argument => (upperBody domain codomain).model { obj := point.1, val := ⟨point.2, argument⟩ }) pair
 
 theorem second_coordinate (point : (ContextualSiteLiftMaterial.context original).base.Elements)
     (pair : (formed domain codomain).family.obj point) :
     HSet.snd (((formed domain codomain).model point).value pair) =
-      HSet.lift ((codomain.model ⟨((PresheafSiteLift.elementsDown original.base).obj point).1,
-        ⟨((PresheafSiteLift.elementsDown original.base).obj point).2, pair.1.down⟩⟩).value pair.2.down) :=
+      HSet.lift ((codomain.model { obj := ((PresheafSiteLift.elementsDown original.base).obj point).1, val := ⟨((PresheafSiteLift.elementsDown original.base).obj point).2, pair.1.down⟩ }).value pair.2.down) :=
   PowerClassContextualMaterialization.sigmaModel_second_value
     (upperDomain domain).family (upperPosition domain codomain) point ((upperDomain domain).model point)
-    (fun argument => (upperBody domain codomain).model ⟨point.1, ⟨point.2, argument⟩⟩) pair
+    (fun argument => (upperBody domain codomain).model { obj := point.1, val := ⟨point.2, argument⟩ }) pair
 
 theorem semantic_restriction {first second : (ContextualSiteLiftMaterial.context original).base.Elements}
     (step : first ⟶ second) (pair : (formed domain codomain).family.obj first) :
@@ -308,3 +313,5 @@ theorem present_evaluation_not_injective :
 end Growing
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftTypeFormers
+
+end

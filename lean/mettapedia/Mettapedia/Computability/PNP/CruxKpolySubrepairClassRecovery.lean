@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.CruxLedger
+module
+
+public import Mettapedia.Computability.PNP.CruxLedger
 /-!
 # PNP `Kpoly` actual-local recovery subrepair classes
 
 Actual-local recovery-threshold, payload, pairwise-agreement, and region-mass subrepair classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

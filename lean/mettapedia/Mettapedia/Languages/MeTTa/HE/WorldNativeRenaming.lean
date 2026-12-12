@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Renaming the annotated native and snapshot boundaries
@@ -8,6 +10,9 @@ insufficient: the context must merge the renamed binding theory with the renamed
 These laws transport the existing local boundary judgments without assuming anything about
 which primitive outputs a host supplies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

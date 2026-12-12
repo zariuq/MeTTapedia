@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterPolicy
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterPolicy
+
+@[expose] public section
 
 /-! Identifier policy is preserved by scalar, name and value construction. -/
 
@@ -119,3 +123,5 @@ theorem value_holds (value : Mettapedia.Languages.Datalog.Value) (pattern : Patt
   | floating _ => cases built
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter.Policy
+
+end

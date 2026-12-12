@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
-import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
 
 /-!
 # Embedding the modal μ-calculus
@@ -19,6 +21,9 @@ backwards (`Realizes`).
   span of any native structure are its forward and backward steps. So the μ-calculus that the explored
   graphs, the finite checkers and the certificates speak is a fragment of the generated logic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

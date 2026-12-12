@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRVariableCaptures
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHROccurrenceEncoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRVariableCaptures
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHROccurrenceEncoding
 
 /-! Actual bag matches select source occurrences and preserve their residual.
 Each selected head supplies variable readings, its occurrence identity, and
 an instantiation law for every compatible source environment. These are
 postconditions of the existing scoped relation, not a second matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

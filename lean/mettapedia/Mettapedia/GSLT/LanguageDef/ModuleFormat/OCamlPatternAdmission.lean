@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternSchemaTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
-import Mettapedia.OSLF.MeTTaIL.ValidatedRuleBounds
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternSchemaTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
+public import Mettapedia.OSLF.MeTTaIL.ValidatedRuleBounds
 
 /-! Both generated nested-pattern rule forms derive actual admission.
 Source validation supplies the no-new-output-capture condition; the schema
 typing proof supplies the grammar-inference certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

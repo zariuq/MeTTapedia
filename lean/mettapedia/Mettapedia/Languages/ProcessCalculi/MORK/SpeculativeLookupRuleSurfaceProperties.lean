@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.SpeculativeLookupRuleSurface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.SpeculativeLookupRuleSurface
 
 /-!
 # Structural properties of speculative lookup compilation
@@ -7,6 +9,9 @@ Successful positional compilation appends both derived direct handlers to
 the target inventory.  These laws expose that origin without reducing a
 caller-specific finite presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

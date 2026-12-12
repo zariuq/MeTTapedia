@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.ProofCorrespondence
-import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
-import Mettapedia.Languages.MM0.Kernel.ProofExtension
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ProofCorrespondence
+public import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+public import Mettapedia.Languages.MM0.Kernel.ProofExtension
 
 /-!
 # Authored proof checking in the actual MM0 theory
@@ -9,6 +11,9 @@ The program reads the current term, definition and theorem tables. A checked
 admission run supplies statement validity. This composition does not claim
 that the admission algorithm has already been lowered to authored equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

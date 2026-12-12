@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIdentityLevelInstantiation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIdentityLevelInstantiation
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIdentityLevelInstantiation
+import all Init.Prelude
 
 /-!
 # Conditional identity regions in the native dependent calculus
@@ -13,6 +17,9 @@ This does not derive uniqueness for every type or identify proof syntax.
 In particular, an object-language Hedberg derivation is not obtained from
 the external route-family elimination capability by an implicit bridge.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

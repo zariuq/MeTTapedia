@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BoundPrefixProjection
-import Mettapedia.GSLT.LanguageDef.VariableArgumentRecognitionControls
+module
+
+public import Mettapedia.OSLF.Syntax.BoundPrefixProjection
+public import Mettapedia.GSLT.LanguageDef.VariableArgumentRecognitionControls
 
 /-!
 # Bound-prefix projection with a nonempty ordinary context
@@ -8,6 +10,8 @@ These are actual arguments over the LanguageDef-derived signature. The ordinary
 context remains nonempty, including variables with the very same sort as bound
 arguments. Projection and variable recognition remain separate operations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BoundPrefixProjectionControls
 

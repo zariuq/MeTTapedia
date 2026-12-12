@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.SpineRenaming
+module
+
+public import Mettapedia.Languages.Agda.Structural.SpineRenaming
 
 /-!
 # Recursive static rules for administrative equality
@@ -12,6 +14,9 @@ Spine equality acts on an actual typed equality of heads. In particular its
 cons rule requires argument equality and equality of the tails at the left
 instantiated codomain; it does not assert unconditional action endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -152,8 +157,8 @@ noncomputable def core {j : Statics.Judgment} (shape : Statics.RuleShape j)
     (children : Evidence CoreDerivation (Statics.premises shape)) : CoreDerivation j :=
   coreAlgebra.act () j ⟨shape, children⟩
 
-private abbrev stop := noEvidence Derivation
-private abbrev child := @consEvidence _ Derivation
+abbrev stop := noEvidence Derivation
+abbrev child := @consEvidence _ Derivation
 
 def nil {n : Nat} (Γ : RawContext n) (A : RawTy n) : Action Γ A Structural.nil A :=
   fire (.prior (.nil Γ A)) stop

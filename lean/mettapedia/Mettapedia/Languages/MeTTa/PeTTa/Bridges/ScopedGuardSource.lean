@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalSource
 
 /-!
 # Presence-guard steps in the captured-query source profile
@@ -8,6 +10,9 @@ Ordinary control steps share the existing source machine. Primitive result
 slots require an actual freshness proof; pure query absence additionally
 requires a complete admitted current-domain read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

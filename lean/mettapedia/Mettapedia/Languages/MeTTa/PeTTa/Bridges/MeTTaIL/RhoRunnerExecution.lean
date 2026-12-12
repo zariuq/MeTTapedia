@@ -1,11 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramResumptionExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RhoLexCanonicalExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoTotality
-import Mettapedia.Machines.OwnedPullDriver
-import Mettapedia.Machines.ValidatedCommit
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReaction
-import Mettapedia.GSLT.Dynamics.QueryRevision
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramResumptionExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RhoLexCanonicalExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoTotality
+public import Mettapedia.Machines.OwnedPullDriver
+public import Mettapedia.Machines.ValidatedCommit
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReaction
+public import Mettapedia.GSLT.Dynamics.QueryRevision
 
 /-!
 # Running closed rho processes through the PeTTa driver
@@ -50,6 +52,9 @@ The model below is that step. Its theorems:
 - `commit_candidate_returns`: quoted `rho:run:commit-candidate` follows
   `Retained.Execution.commitCandidate`, accepting only whole-wire receipt equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -2369,11 +2374,11 @@ def source : ProgramQuotation.QuotedProgram :=
 def runtime : Program :=
   GeneralProgramResumptionExecution.runtime.append (RhoLexCanonicalExecution.runtime.append source.program)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
 
 /-! ### The code beneath the runner -/
 

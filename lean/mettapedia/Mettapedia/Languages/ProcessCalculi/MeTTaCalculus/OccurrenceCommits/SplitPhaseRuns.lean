@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
 
 /-!
 # Runs of a scheduler: atomic firings, split-phase proposals, batches and observations
@@ -64,6 +66,8 @@ first) although the reader's kept occurrence is gone when it commits
 valid run whose history is not serializable (`write_skew_valid`, `write_skew_not_serializable`);
 two atomic takes of one occurrence are not a valid run (`double_take_refused`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

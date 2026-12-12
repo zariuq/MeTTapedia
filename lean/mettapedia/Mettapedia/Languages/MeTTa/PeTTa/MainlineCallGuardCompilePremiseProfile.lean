@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationPremise
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationPremise
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Source-bound premise profile for the PeTTa call-guard compiler
@@ -16,6 +19,9 @@ signature, while relation truth remains exclusively in the cold relation
 environment.  The profile grants no query answer and performs no guard
 decision.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

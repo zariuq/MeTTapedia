@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.SourceEtaBoundary
-import Mettapedia.Languages.Megalodon.SourceDefinitionInvariant
+module
+
+public import Mettapedia.Languages.Megalodon.SourceEtaBoundary
+public import Mettapedia.Languages.Megalodon.SourceDefinitionInvariant
 
 /-!
 # Publication-style beta/eta normalization
@@ -10,6 +12,8 @@ uses checked binder removal. Their outputs and stability observations agree
 on the protected fragment, not just on a set of closed examples. Finite
 iteration and definition expansion preserve the correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

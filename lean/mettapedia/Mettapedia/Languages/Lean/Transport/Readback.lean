@@ -1,4 +1,6 @@
-import Lean
+module
+
+public meta import Lean
 
 /-!
 # Lean's proofs written back from MeTTa, judged by Lean's kernel
@@ -28,6 +30,8 @@ An erased proof the reading wrote as `_` is filled after elaboration only by a h
 or by reflexivity: by proof irrelevance any proof of its proposition is that one, and no theorem
 is searched for.
 -/
+
+public meta section
 
 open Lean Meta Elab Command Term
 

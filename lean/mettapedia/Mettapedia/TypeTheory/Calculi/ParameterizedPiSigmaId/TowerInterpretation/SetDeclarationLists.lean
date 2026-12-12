@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetExplicitDefinitions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationLists
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetExplicitDefinitions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationLists
 
 /-!
 # A package with an admissible list of declarations has a set model
@@ -51,6 +53,9 @@ before it does not type is not admissible, and neither is a definition before th
 recurses on; over the object package these are shown in `ObjectDatatypes.lean` and
 `ObjectPrograms.lean`, in the executable model of the candidate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

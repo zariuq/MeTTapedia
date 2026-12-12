@@ -6,7 +6,11 @@ Purpose: An independent relational specification of PeTTa's source and runtime
 Trusted boundary: none
 Main exports: ReaderMode, LexState, Lexes, RuntimeLexes, SourceLexes
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.Reader
 

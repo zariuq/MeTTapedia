@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ListCells
+module
+
+public import Mettapedia.Machines.Cursor.ListCells
 
 /-!
 # Conservative keys for relational type declarations
@@ -8,6 +10,8 @@ retain the wildcard bucket. The key deliberately does not decide matching:
 it only rules out a branch whose declaration cannot share a substitution
 instance with the requested subject. Hash collisions retain extra candidates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

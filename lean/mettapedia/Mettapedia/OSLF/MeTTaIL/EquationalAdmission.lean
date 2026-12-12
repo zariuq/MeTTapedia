@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.FlowAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.FlowAdmission
 
 /-!
 # Admission of a language with equations and concrete notation
@@ -17,6 +19,8 @@ gate to conditions on the rows of the definition.
   direction, binds what it reads: it carries no premise and its two sides
   have the same variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

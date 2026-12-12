@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianTreeLiftCriterion
-import Mettapedia.OSLF.Syntax.ResultSortedScopedHistory
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianTreeLiftCriterion
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedHistory
 
 /-!
 # Exact local admission of result-sorted firing trees
@@ -11,6 +13,9 @@ every recursive premise. This is the precise property an executor soundness
 theorem must establish; declaration compilation alone supplies only the
 canonical child-sort portion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

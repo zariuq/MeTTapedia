@@ -1,15 +1,17 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Products
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Curried
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Gradual
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Dependent
-import Mettapedia.Languages.MeTTa.HE.HOLContract.DependentChecker
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Runtime
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Principal
-import Mettapedia.Languages.MeTTa.HE.HOLContract.PrincipalNative
-import Mettapedia.Languages.MeTTa.HE.HOLContract.PrincipalReuse
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.MetaTypes
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Products
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Curried
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Gradual
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Dependent
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.DependentChecker
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Runtime
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Principal
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.PrincipalNative
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.PrincipalReuse
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.MetaTypes
 
 /-!
 # The HOL contract of HE type declarations
@@ -54,3 +56,5 @@ Two bridges sit outside this family, so that the contract depends on neither:
 `HOLContract.Guest` relates contract typing to the hosted HOL Light checker and its model, and
 `HOLContract.Backend` admits replaceable backends.
 -/
+
+@[expose] public section

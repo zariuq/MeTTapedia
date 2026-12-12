@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.FundedStructuralLearner
+module
+
+public import Mettapedia.OSLF.Framework.FundedStructuralLearner
 
 /-!
 # Executable admission of complete structural questions
@@ -9,6 +11,8 @@ existing inductive admission judgment. A successful check constructs the
 question accepted by the funded structural protocol, retaining the whole
 formula. Capability admission is independent of the offered tree and purse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

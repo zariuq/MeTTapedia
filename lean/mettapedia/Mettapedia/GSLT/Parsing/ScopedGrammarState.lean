@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Effective scoped grammar updates
@@ -13,6 +16,8 @@ also exposes whether an existing scoped bucket establishes a local boundary;
 that policy must be qualified for a host release.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.ScopedGrammarState
@@ -23,7 +28,8 @@ structure Frame (Context : Type u) (Value : Type v) where
   value : Value
   context : Context
   delimitsLocal : Bool := true
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.ScopedGrammarState.Frame
 
 namespace Frames
 
@@ -80,7 +86,8 @@ end Frames
 inductive Entry (Namespace : Type u) (Rule : Type v) where
   | global (rule : Rule)
   | scoped (scopeName : Namespace) (rule : Rule)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.ScopedGrammarState.Entry
 
 structure State (Namespace : Type u) (Rule : Type v) (Value : Type w) where
   frames : List (Frame (List Namespace) Value)

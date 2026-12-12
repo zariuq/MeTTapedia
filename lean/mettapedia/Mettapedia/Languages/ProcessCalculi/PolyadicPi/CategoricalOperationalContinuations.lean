@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalGraph
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperations
-import Mettapedia.CategoryTheory.InternalCategoryVertexIso
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalGraph
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperations
+public import Mettapedia.CategoryTheory.InternalCategoryVertexIso
 
 /-!
 # Retained path categories at the complete continuation interface
@@ -11,6 +13,9 @@ The edge object retains the whole finite path, and its function presentation
 is compared with the actual function object of paths. Composition uses the
 chosen matching pullback; elementary firing evidence enters as one-edge paths.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotAdmissionCompleteness
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotAdmissionCompleteness
 
 /-!
 # Every later admitted instance of an actual coupled protected publication
@@ -9,6 +11,9 @@ extracted once. Later substitution uses only the original local inference
 and formation operations, and its finite command actually installs into the
 same data-resident catalog. No original run or proof graph is replayed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

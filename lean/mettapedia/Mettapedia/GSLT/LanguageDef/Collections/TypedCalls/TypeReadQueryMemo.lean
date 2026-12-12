@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRecursive
-import Mettapedia.Machines.RevisionedQueryFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRecursive
+public import Mettapedia.Machines.RevisionedQueryFacts
 
 /-!
 # Recursive memoization of completed retained type replies
@@ -16,6 +18,9 @@ here is the evaluator's mathematical approximation, not a work allowance.
 Physical node identities, compressed stamps and table storage remain separate
 from this operational adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

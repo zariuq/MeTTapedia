@@ -1,13 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofPrenexNormalizationLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfGenerationLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchGenerationLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfNameAllocationLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofPrenexNormalizationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfGenerationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchGenerationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfNameAllocationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationLanguageDef
+
+@[expose] public section
 
 /-!
 # Export the TPTP FOF transformation LanguageDefs
@@ -22,11 +26,11 @@ namespace Mettapedia.OSLF.Tools.ExportTptpFofTransformationLanguageDefs
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef
 
-private structure Artifact where
+structure Artifact where
   filename : String
   language : LanguageDef
 
-private def artifacts : List Artifact := [
+def artifacts : List Artifact := [
   { filename := "official_fof_to_named_v1.metta"
     language := TptpOfficialFofToNamedFormulaLanguageDef.language },
   { filename := "named_fof_to_resolved_v1.metta"
@@ -49,7 +53,7 @@ private def artifacts : List Artifact := [
     language := TptpFofCnfOfficialSerializationLanguageDef.language }
 ]
 
-private def writeArtifact (outDir : System.FilePath)
+def writeArtifact (outDir : System.FilePath)
     (artifact : Artifact) : IO Unit := do
   match CanonicalWire.renderLanguage? artifact.language with
   | some wire => IO.FS.writeFile (outDir / artifact.filename) wire
@@ -57,7 +61,7 @@ private def writeArtifact (outDir : System.FilePath)
       throw (IO.userError
         s!"canonical wire does not support every row of {artifact.language.name}")
 
-private def exportAll (outDir : System.FilePath) : IO Unit := do
+def exportAll (outDir : System.FilePath) : IO Unit := do
   IO.FS.createDirAll outDir
   for artifact in artifacts do
     writeArtifact outDir artifact
@@ -76,3 +80,5 @@ end Mettapedia.OSLF.Tools.ExportTptpFofTransformationLanguageDefs
 
 def main (arguments : List String) : IO UInt32 :=
   Mettapedia.OSLF.Tools.ExportTptpFofTransformationLanguageDefs.runCli arguments
+
+end

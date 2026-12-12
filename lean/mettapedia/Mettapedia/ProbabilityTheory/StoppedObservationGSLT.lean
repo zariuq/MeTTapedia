@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StoppingMonitor
-import Mettapedia.ProbabilityTheory.StoppedObservation
+module
+
+public import Mettapedia.GSLT.Core.StoppingMonitor
+public import Mettapedia.ProbabilityTheory.StoppedObservation
 
 /-! # Stopping a sampled run of a GSLT monitor
 
@@ -8,6 +10,9 @@ advances both the state and the deterministic monitor. The observation
 filtration need only make the visible letters adapted. On an absorbed
 path, equal successive samples after acceptance represent elapsed time.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.StoppedObservation.GSLTMonitor
 

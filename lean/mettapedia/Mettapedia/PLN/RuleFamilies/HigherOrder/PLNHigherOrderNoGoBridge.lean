@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNTopologyCPTNoGo
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNTopologyCPTNoGo
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
 
 /-!
 # Higher-Order No-Go Bridge
@@ -15,6 +17,9 @@ constraints on higher-order chaining:
 * unrevealed higher-order chains consume a variance budget linearly until a
   reset action occurs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

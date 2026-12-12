@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceInteraction
-import Mettapedia.PLN.WorldModel.EvidenceContracts
+module
+
+public import Mettapedia.GSLT.Causality.ResourceInteraction
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
 
 /-!
 # Evidence as conserved shares: linear and fractional use prevent double counting
@@ -38,6 +40,9 @@ identity and subtracting the overlap at revision is the third
 lazily computed value is the natural owner of the shares of what it computed:
 its consumers either split them or carry the identity of the shared value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

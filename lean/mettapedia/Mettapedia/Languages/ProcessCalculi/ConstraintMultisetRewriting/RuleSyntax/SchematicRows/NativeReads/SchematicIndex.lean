@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.RigidIndex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.FrameFilter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.RigidIndex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.FrameFilter
 
 /-!
 # Schematic candidate completeness without sharing local unknowns
@@ -12,11 +14,14 @@ read relation. Successful local substitutions are never cached or shared.
 Both shared and schematic rows use the existing term and frame instance.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.SchematicIndex
 
 open Mettapedia.Logic.LP
+open Mettapedia.Algorithms.Search.Enumeration
 open OneFrame (Terms frames)
 
 variable {signature : LPSignature}
@@ -79,9 +84,9 @@ theorem resolver_word (pattern : Term signature) (label : Occurrence → Datum s
     (sound : ∀ occurrence answer, answer ∈ resolve occurrence →
       ∃ point : Subst signature,
         Row.ReadsAt X (b := PUnit.unit) point (point.applyTerm pattern) (label occurrence)) :
-    (NativeReads.enumerate (fun occurrence => permits pattern (label occurrence)) rows).flatMap resolve =
+    (enumerate (fun occurrence => permits pattern (label occurrence)) rows).flatMap resolve =
       rows.flatMap resolve := by
-  apply NativeReads.enumerate_resolver_word
+  apply enumerate_resolver_word
   intro occurrence _ nonempty
   obtain ⟨answer, member⟩ := List.exists_mem_of_ne_nil _ nonempty
   obtain ⟨point, reading⟩ := sound occurrence answer member

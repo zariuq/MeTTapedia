@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OrderedGuardPipeline
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.Machines.OrderedGuardPipeline
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Ordered member-pattern queries
@@ -24,6 +26,8 @@ argument-demand and current-space activation theorem.
 Suspension, acquisition faults, effectful multi-answer acquisition, surface
 argument demand and adequacy of native implementations are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

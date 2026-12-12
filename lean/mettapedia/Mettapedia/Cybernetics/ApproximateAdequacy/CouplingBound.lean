@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
-import Mettapedia.Cybernetics.ApproximateAdequacy.ApproxBisimulationLaws
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ApproxBisimulationLaws
 
 /-!
 # Coupling bounds for the behavioural pseudometric of labelled Markov chains
@@ -73,6 +75,9 @@ approximate bisimulation gives a two-valued coupling bound
 (`couplingBound_of_isApproxBisimulation`): on deterministic systems the two
 notions are the same certificates.  For `c < 1` the coupling bound is weaker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrenceAbsorption
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrenceAbsorption
 
 /-!
 # Exact rho generator alignment from local static closures
@@ -16,6 +18,9 @@ This module performs that assembly without choosing a second occurrence,
 erasing provenance, or assuming the final executor equality.  Concrete rho
 restoration theorems must still discharge that local closure premise.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

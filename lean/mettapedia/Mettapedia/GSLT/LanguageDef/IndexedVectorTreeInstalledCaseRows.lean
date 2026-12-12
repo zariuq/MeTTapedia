@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceLogicalRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceLogicalRows
 
 /-!
 # Original source case rows with the constructor programs installed
@@ -10,6 +12,8 @@ predicate and actual constructor lambdas replace their source parameters.
 The two case-method guards and the caller's primitive premises remain;
 arbitrary child arrays are not assumed to have a source Vector decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -31,19 +35,21 @@ export IndexedVectorTreeNativeSourceLogicalRows
    solvedRowProof_free closedBranchRowProof_free solved_original_ambient_telescope branch_original_ambient_telescope)
 end Rows
 
-private def originalSolved (roots : List (ClosedFormula Install.Const)) :
+protected def originalSolved (roots : List (ClosedFormula Install.Const)) :
     ProofSyntax Install.Const
       (IndexedVectorTreeNativeSourceReading.ambientContext.hypotheses roots) Rows.solvedRow :=
   .castIndices (by
     simp only [Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateReading.GuardedContext.hypotheses,
       Rows.solved_original_ambient_telescope]) rfl (Rows.solvedRowProof roots)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeInstalledCaseRows (originalSolved)
 
-private def originalBranch (roots : List (ClosedFormula Install.Const)) :
+protected def originalBranch (roots : List (ClosedFormula Install.Const)) :
     ProofSyntax Install.Const
       (IndexedVectorTreeNativeSourceReading.ambientContext.hypotheses roots) Rows.closedBranchRow :=
   .castIndices (by
     simp only [Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateReading.GuardedContext.hypotheses,
       Rows.branch_original_ambient_telescope]) rfl (Rows.closedBranchRowProof roots)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeInstalledCaseRows (originalBranch)
 
 private theorem originalSolved_free (roots : List (ClosedFormula Install.Const)) :
     (originalSolved roots).FunctionExtensionalityFree := by

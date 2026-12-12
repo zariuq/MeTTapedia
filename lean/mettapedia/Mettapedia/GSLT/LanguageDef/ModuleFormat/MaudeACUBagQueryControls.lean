@@ -1,10 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQueryReadout
-import Mettapedia.Languages.Maude.ACUFoldControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQueryReadout
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQueryReadout
+public import Mettapedia.Languages.Maude.ACUFoldControls
+public meta import Mettapedia.Languages.Maude.ACUFoldControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQuery
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQuery
 
 /-! A middle-position residual variable retains duplicate resources.
 Static negatives distinguish one bag variable from repeated or nested
 variables, which require a stronger query profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

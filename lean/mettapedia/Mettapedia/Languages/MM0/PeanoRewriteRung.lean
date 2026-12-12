@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.RewriteRung
+module
+
+public import Mettapedia.Languages.MM0.RewriteRung
 
 /-!
 # The Peano rewriting rung: recursion equations as conversion over MM0
@@ -35,6 +37,8 @@ The two induction theorems are checked natively in the MM0 file that extends
   `suc ((a * b + a) + b)` (`Wide.critical_pair`), so the normal-form checker
   is not a decision procedure for the wider bubble.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

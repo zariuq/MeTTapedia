@@ -1,4 +1,20 @@
-import Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
+import all Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.Metamath.MM2SourceActionExecution
+import all Mettapedia.Languages.Metamath.MM2SourceDVLicenseProjection
+import all Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+import all Mettapedia.Languages.Metamath.MM2NormalDataRows
+import all Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
+import all Mettapedia.Languages.Metamath.MM2SourceActionPlan
+import all Mettapedia.Languages.Metamath.SourceStateNativeTypes
+import all Mettapedia.GSLT.Core.LinkedInventoryLoader
+@[expose] public section
 
 /-!
 # Source-derived Metamath `$d` pair plans for ordinary MM2
@@ -805,18 +821,18 @@ theorem AdmittedSourceDVPairPlans.link_mem_rows_has_source_dj
 
 /-! ## Positive and negative controls -/
 
-private def canarySpan (start stop : Nat) : LocatedByteSpan :=
+def canarySpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "pair-plan.mm", start, stop }
 
-private def canaryName (name : String) (start : Nat) : LocatedName :=
+def canaryName (name : String) (start : Nat) : LocatedName :=
   { span := canarySpan start (start + 1), name }
 
-private def canaryStatement : RawStatement :=
+def canaryStatement : RawStatement :=
   .djDecl (canarySpan 0 2)
     [canaryName "x" 3, canaryName "y" 5, canaryName "z" 7]
     (canarySpan 9 11)
 
-private def canaryPlan : SourceDVPairPlan :=
+def canaryPlan : SourceDVPairPlan :=
   { position := 0
     statement := canaryStatement
     pairs := [("x", "y"), ("x", "z"), ("y", "z")] }
@@ -882,3 +898,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2SourceDVPairPlan
+
+end

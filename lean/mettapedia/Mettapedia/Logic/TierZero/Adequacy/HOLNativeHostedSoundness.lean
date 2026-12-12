@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRefinement
-import Mettapedia.Languages.HOLLight.ProofSystem
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRefinement
+public import Mettapedia.Languages.HOLLight.ProofSystem
 
 /-! Semantic interpretation of a live graph inference. A request on issued,
 derivable premises yields a source derivation with the graph's grant support.
 The interpretation uses the source soundness theorem; execution never builds
 a source certificate. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open Mettapedia.Logic Mettapedia.Languages.HOLLight Mettapedia.Languages.OpenTheory
 open HOLNativeTermGraph

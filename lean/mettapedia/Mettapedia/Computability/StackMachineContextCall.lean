@@ -1,5 +1,7 @@
-import Mettapedia.Computability.StackMachinePortTime
-import Mettapedia.Computability.StackMachineCompositionReflection
+module
+
+public import Mettapedia.Computability.StackMachinePortTime
+public import Mettapedia.Computability.StackMachineCompositionReflection
 
 /-!
 # Physical source calls retaining their original arguments
@@ -12,6 +14,9 @@ All copying, reversal, delimiter and reset transitions are counted.
 
 This is a source-call component, not an IC reconstruction or shortening test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

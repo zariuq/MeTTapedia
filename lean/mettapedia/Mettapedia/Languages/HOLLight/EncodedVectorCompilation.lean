@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ConstructorInjectivity
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorEncodedConstructor
-import Mettapedia.Languages.HOLLight.RetainedCompilation
+module
+
+public import Mettapedia.Logic.HOL.ConstructorInjectivity
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorEncodedConstructor
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
 
 /-!
 # Native certificates for the encoded Vec constructor and computation rows
@@ -10,6 +12,9 @@ The encoded constructor's field theorem is compiled separately so callers
 can cache and reuse it when discharging the original Vec rows. Every output
 retains its exact hypotheses until checked source facts discharge them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

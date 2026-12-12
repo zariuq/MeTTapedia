@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBeliefBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDeductionBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBeliefBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDeductionBridge
 
 /-!
 # PLN ProbHOL Planner Bridge
@@ -24,6 +26,9 @@ already adopted in the repository:
 - Scott Garrabrant, Tsvi Benson-Tilsen, Andrew Critch, Nate Soares, and
   Jessica Taylor, *Logical Induction*, arXiv:1609.03543v5 (2020)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
-import Mettapedia.OSLF.NativeTypes.Decision.Stream
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
+public import Mettapedia.OSLF.NativeTypes.Decision.Stream
 
 /-!
 # Suspended work for the actual local occurrence machine
@@ -9,6 +11,9 @@ ordered, proof-bearing occurrence without repeating earlier execution.
 Accessibility and the finite expansion forest occur only in propositions;
 starting the stream constructs neither the forest nor an exhaustive budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Compilation.Hosting.Replication.Correspondence
-import Mettapedia.GSLT.Compilation.Hosting.Replication.Source
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
-import Mettapedia.GSLT.Compilation.Hosting.Measures
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Replication.Correspondence
+public import Mettapedia.GSLT.Compilation.Hosting.Replication.Source
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # Replication as read occurrences, measured
@@ -33,6 +35,9 @@ under π's rules with replicated communication). A state holds a process when it
   (`firing_of_cold`); without one, the state holds a stuck source state (`stuck_of_apart`).
 * **Not strict** (`not_strict`): heating is silent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedImprovementSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedImprovementSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementControls
 
 /-! Source addition, mutable nested reads, parallel edges and self-loops. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

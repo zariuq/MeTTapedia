@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RetainedElaboration
-import Mettapedia.Languages.OpenTheory.EtaCompletenessHeyting
+module
+
+public import Mettapedia.Languages.HOLLight.RetainedElaboration
+public import Mettapedia.Languages.OpenTheory.EtaCompletenessHeyting
 
 /-!
 # Virtue 7: the HOL Light kernel proves nothing beyond the calculus
@@ -25,6 +27,9 @@ for the implemented checker and indexes them.
   and excluded middle is not provable even with it
   (`EtaCompletenessHeytingExamples.excludedMiddle_not_kernelProvable_etaAxiomPolicy`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

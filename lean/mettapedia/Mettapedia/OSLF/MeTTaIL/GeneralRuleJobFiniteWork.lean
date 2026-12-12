@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
-import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
-import Mettapedia.OSLF.Framework.GeneralFiniteCursorWork
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
+public import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
+public import Mettapedia.OSLF.Framework.GeneralFiniteCursorWork
 
 /-!
 # Derived drainage of actual rule-occurrence jobs
@@ -10,6 +12,9 @@ The work tree is calculated from the real premise machine and its retained
 answer cursor. It provides an executable completion budget without a supplied
 rank, answer list or child oracle. Unresolved obligations survive drainage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

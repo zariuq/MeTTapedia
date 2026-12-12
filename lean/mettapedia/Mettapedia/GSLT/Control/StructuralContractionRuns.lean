@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Control.StructuralContractionFrontiers
+module
+
+public import Mettapedia.GSLT.Control.StructuralContractionFrontiers
 
 /-! # Finite derivations before and after hiding administrative steps -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues
 variable {V : TermView} {E : Type} {s : Strategy V E} {scan : Scanner V E}

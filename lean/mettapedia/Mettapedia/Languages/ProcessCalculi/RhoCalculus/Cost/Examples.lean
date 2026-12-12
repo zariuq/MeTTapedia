@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
+public import Mathlib.Tactic
 
 /-!
 # Executable causal-receipt examples
@@ -7,6 +9,8 @@ import Mathlib.Tactic
 These small receipts pin both positive behavior and malformed emissions.  All
 validity decisions use kernel reduction (`decide`), never a native evaluator.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Examples
 

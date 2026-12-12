@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OrderedInsertGuardBatch
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Machines.OrderedInsertGuardBatch
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Multiplicity summaries for guarded set insertions
@@ -15,6 +17,8 @@ Ordered streams, arbitrary stateful effects, removal, primitive faults and
 intermediate observers are outside this commutative region. The broader
 OrderedInsertGuardBatch model preserves order instead of assuming this law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

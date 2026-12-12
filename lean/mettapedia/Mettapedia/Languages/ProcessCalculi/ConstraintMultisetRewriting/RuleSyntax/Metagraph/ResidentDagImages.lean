@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PathMultiplicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PathMultiplicity
 
 /-! # Materializing a branch image without unfolding the input DAG
 A free first-order variable is a leaf interpreted by a branch-local table.
 An image from the entry heap is spliced as-is, not recursively substituted
 again. A repeated port reads the same image address. The count below is of
 records, not the cost of list indexing, interning or arbitrary cyclic terms. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ResidentDagImages
 open Mettapedia.Algorithms.Compression.CompactDag
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

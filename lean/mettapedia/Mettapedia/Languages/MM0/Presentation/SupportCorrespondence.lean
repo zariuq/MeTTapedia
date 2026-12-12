@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.SupportProgram
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SupportProgram
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
 
 /-!
 # Authored occurrence-support computation
@@ -10,12 +12,16 @@ occurrence lists; their finite-set interpretation is the independent MM0
 support judgment. Refusal and evaluator exhaustion remain distinct.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalSupport
 
 open Kernel ComputationalContext
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
+open Mettapedia.Data.Nat.SortedNaturals (sortedNaturals_eq_sort)
 
 local notation "P" => supportProgram
 local notation "H" => computationalHost
@@ -54,7 +60,13 @@ private theorem binder_computes (binder : Option Kernel.Binder) (index : Nat) :
         | some (.regular _ dependencies) => some (dependencies.sort (· ≤ ·)))) := by
   cases binder with
   | none => exact ⟨1, rfl⟩
-  | some binder => cases binder <;> exact ⟨3, rfl⟩
+  | some binder =>
+      cases binder with
+      | bound => exact ⟨3, rfl⟩
+      | regular =>
+          dsimp only
+          rw [← sortedNaturals_eq_sort]
+          exact ⟨3, rfl⟩
 
 private theorem variable_computes (context : Context) (index : Nat) :
     Applies P H "mm0:support" [encodeContext context, encode (.var index)]

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayRenaming
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayRenaming
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
 
 /-!
 # Substitution of interpreted structural replay
@@ -12,6 +14,8 @@ Substituting a product expression for a variable may add product-domain
 metadata. Value agreement is unconditional; equality of that metadata is
 required when the original subject is itself a product expression.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

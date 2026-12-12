@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSourceProjection
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoRefinement
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeOverlays
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSourceProjection
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoRefinement
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeOverlays
 
 /-!
 # Validated typing scopes own recursive retained replies
@@ -20,6 +22,9 @@ Configuration is fixed across each session history. Native compressed epoch
 and address codecs, counter bounds, primitive implementation and finite work
 accounting remain separate from this source-level authority adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

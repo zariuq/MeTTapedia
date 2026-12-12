@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86WriteWords
-import Mettapedia.Machines.TIsa.X86FrameLoad
+module
+
+public import Mettapedia.Machines.TIsa.X86WriteWords
+public import Mettapedia.Machines.TIsa.X86FrameLoad
 
 /-!
 # Fetched frame-word increment in the original Sail model
@@ -14,6 +16,9 @@ The result frame changes only the data bytes, arithmetic flags and RIP.
 Native buffer placement, the preceding budget checks, complete fuel-prefix
 execution and whole-emitter refinement remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -335,14 +340,14 @@ theorem result_frame (state : State) (base : BitVec 48) (value : Word)
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
 
-private def mapped (value : Word) : State :=
+def mapped (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

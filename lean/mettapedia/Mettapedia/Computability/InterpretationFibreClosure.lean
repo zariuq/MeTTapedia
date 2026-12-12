@@ -1,5 +1,7 @@
-import Mettapedia.Computability.FragmentwiseComputationalTrinity
-import Mettapedia.Computability.FragmentwiseComputationalTrinityCanary
+module
+
+public import Mettapedia.Computability.FragmentwiseComputationalTrinity
+public import Mettapedia.Computability.FragmentwiseComputationalTrinityCanary
 
 /-!
 # Reflecting contextual constraints along interpretation fibres
@@ -20,6 +22,8 @@ observations, stream/bag/set projections, and operational/denotational maps.
 Which distinctions are collapsed remains a property of the supplied
 interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -204,7 +208,7 @@ namespace Canary
 open Mettapedia.Computability.FragmentwiseComputationalTrinityCanary.FirstBit
 open ComputationalTrinity.FirstBitObservation
 
-private def here : ComputationalTrinity.FirstBitObservation.Context.{0}ᵒᵖ :=
+protected def here : ComputationalTrinity.FirstBitObservation.Context.{0}ᵒᵖ :=
   Opposite.op (Discrete.mk PUnit.unit)
 
 /-- Positive control: a constraint on the visible first bit is fixed by the
@@ -219,9 +223,9 @@ theorem visible_constraint_is_fixed :
 reflection; the element with hidden `true` enters its saturation. -/
 theorem hidden_constraint_is_strictly_enlarged :
     (programSecondFalse.{0}.saturate comparison.{0}.programToSpace).holds
-        here (false, true) ∧
+        Canary.here (false, true) ∧
       ¬ programSecondFalse.{0}.holds
-        here (false, true) := by
+        Canary.here (false, true) := by
   constructor
   · exact ⟨(false, false), rfl, rfl⟩
   · change ¬(true = false)

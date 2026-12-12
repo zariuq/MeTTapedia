@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.WorldModelQueryGSLT
-import Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
+module
+
+public import Mettapedia.Languages.OpenTheory.WorldModelQueryGSLT
+public import Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
 
 /-!
 # Theorem-list worlds distinguish state equality from observation
@@ -11,6 +13,9 @@ map is therefore genuinely noninjective, while the quotient reading still
 satisfies the world-model laws. This is a concrete limit on interpreting WM
 agreement as literal state equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

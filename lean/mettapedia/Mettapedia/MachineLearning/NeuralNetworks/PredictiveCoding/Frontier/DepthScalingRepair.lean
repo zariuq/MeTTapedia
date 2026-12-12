@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.CoordinateRescue
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ResidualBoundary
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalityCeiling
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.CoordinateRescue
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ResidualBoundary
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalityCeiling
 
 /-!
 # Depth-scaling repairs for predictive coding
@@ -34,6 +36,8 @@ performance, and universal superiority over passive schedules remain
 empirical reproduction targets.  The exact theorems below state the scalar
 models and assumptions under which the repair mechanisms hold.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

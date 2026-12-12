@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence
-import Mettapedia.Cybernetics.DistinctionCalculus.LedgerControls
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence
+public import Mettapedia.Cybernetics.DistinctionCalculus.LedgerControls
 
 /-!
 # Controls for graded congruences and approximate adequacy
@@ -25,6 +27,8 @@ import Mettapedia.Cybernetics.DistinctionCalculus.LedgerControls
   are separated by a continuation, so the greatest adequate graded congruence
   is strictly finer than `1 − d_F` when some context expands `d_F`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

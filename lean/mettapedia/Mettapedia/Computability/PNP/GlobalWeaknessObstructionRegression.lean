@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.GlobalWeaknessObstruction
+module
+
+public import Mettapedia.Computability.PNP.GlobalWeaknessObstruction
 
 /-!
 # Regression checks for global weakness obstructions
@@ -8,6 +10,8 @@ encoded family of classifiers.  If every selected predictor is decoded only from
 one global weakness value, the family cannot realize all Boolean classifiers on
 any nontrivial state space.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.GlobalWeaknessObstructionRegression
 

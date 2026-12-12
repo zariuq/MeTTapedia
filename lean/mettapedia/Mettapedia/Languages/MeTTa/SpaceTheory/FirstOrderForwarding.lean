@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
 
 /-!
 # A native first-order forwarding rule
@@ -11,6 +13,9 @@ matches, or an invocation of a channel-name interpreter.
 The ambient operation consumes the two matched occurrences and puts
 back the datum, leaving the rest of the multiset alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

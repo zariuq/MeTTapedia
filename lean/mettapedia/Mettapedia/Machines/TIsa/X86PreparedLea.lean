@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86SibQword
-import Mettapedia.Machines.TIsa.X86SubImmediate
+module
+
+public import Mettapedia.Machines.TIsa.X86SibQword
+public import Mettapedia.Machines.TIsa.X86SubImmediate
 
 /-!
 # Address construction by prepared indexed LEA
@@ -9,6 +11,9 @@ the other instruction handlers. The SIB byte selects R13 and an index. The
 displacement is sign-extended from the emitted byte. LEA has no data-memory access and leaves the
 capability check to the preceding prepared address sequence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

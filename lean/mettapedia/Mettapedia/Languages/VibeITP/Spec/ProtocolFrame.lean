@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Spec.Protocol
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Protocol
+public import Mathlib.Tactic
 
 /-! Exact frame properties of successful protocol instructions. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

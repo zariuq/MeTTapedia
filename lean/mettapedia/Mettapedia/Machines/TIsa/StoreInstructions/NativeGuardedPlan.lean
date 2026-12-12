@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAdmittedSearch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellContinuation
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAdmittedSearch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellContinuation
 
 /-!
 # Run an indexed rule through MATCH, TELL, resolution and observation
@@ -9,6 +11,8 @@ The plain reference uses the same snapshot, takes and
 reads the same occurrences, and sees the same successful
 answers, with all occurrence multiplicities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3800000

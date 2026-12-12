@@ -1,4 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
+
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
+
+@[expose] public section
 
 /-!
 # Source-preserving refinement of an official TPTP file to a derivation
@@ -25,22 +31,22 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
 open Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrier
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+protected def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 /-- Canonical semantic identity of one already-resolved source document. -/
 def sourceDigest (digest : String) : Pattern :=
-  a "tptp-semantic:source-digest" [a digest]
+  TptpOfficialDerivationRefinement.a "tptp-semantic:source-digest" [TptpOfficialDerivationRefinement.a digest]
 
 /-- Canonical identity of the input at `index` in one source document. -/
 def occurrence (source : Pattern) (index : Nat) : Pattern :=
-  a "tptp-semantic:occurrence-id" [source, a (toString index)]
+  TptpOfficialDerivationRefinement.a "tptp-semantic:occurrence-id" [source, TptpOfficialDerivationRefinement.a (toString index)]
 
 /-- Reconstruct the unique official list spine for a list of inputs. -/
 def encodeOfficialInputs : List Pattern → Pattern
-  | [] => a "tptp92-ast:list:tptp92ast-tptp-input:nil"
+  | [] => TptpOfficialDerivationRefinement.a "tptp92-ast:list:tptp92ast-tptp-input:nil"
   | first :: rest =>
-      a "tptp92-ast:list:tptp92ast-tptp-input:cons"
+      TptpOfficialDerivationRefinement.a "tptp92-ast:list:tptp92ast-tptp-input:cons"
         [first, encodeOfficialInputs rest]
 
 structure DecodedInputs (encoded : Pattern) where
@@ -59,7 +65,7 @@ def decodeOfficialInputs : (encoded : Pattern) → Option (DecodedInputs encoded
       | some decoded => some {
           inputs := first :: decoded.inputs
           encoded_exact := by
-            simp only [encodeOfficialInputs, a]
+            simp only [encodeOfficialInputs, TptpOfficialDerivationRefinement.a]
             rw [decoded.encoded_exact]
         }
   | _ => none
@@ -73,7 +79,7 @@ theorem decode_encode_official_inputs (inputs : List Pattern) :
   | nil => rfl
   | cons first rest ih =>
       unfold decodeOfficialInputs? at ih ⊢
-      simp only [encodeOfficialInputs, a, decodeOfficialInputs]
+      simp only [encodeOfficialInputs, TptpOfficialDerivationRefinement.a, decodeOfficialInputs]
       generalize restEq :
           decodeOfficialInputs (encodeOfficialInputs rest) = restResult at ih ⊢
       cases restResult with
@@ -177,28 +183,28 @@ theorem refineInputs?_erases {source : Pattern} {index : Nat}
 
 /-- Encode semantic derivation nodes in their original file order. -/
 def encodeDerivationNodes : List AnnotatedInputView → Pattern
-  | [] => a "tptp-semantic:derivation-nodes-nil"
+  | [] => TptpOfficialDerivationRefinement.a "tptp-semantic:derivation-nodes-nil"
   | first :: rest =>
-      a "tptp-semantic:derivation-nodes-cons"
+      TptpOfficialDerivationRefinement.a "tptp-semantic:derivation-nodes-cons"
         [encodeAnnotatedInput first, encodeDerivationNodes rest]
 
 /-- The official syntax tree reconstructed by forgetting semantic occurrence
 identities. -/
 def eraseRefinedFile (views : List AnnotatedInputView) : Pattern :=
-  a "tptp92-ast:tptp-file:alt-1"
+  TptpOfficialDerivationRefinement.a "tptp92-ast:tptp-file:alt-1"
     [encodeOfficialInputs (views.map eraseToOfficialInput)]
 
 structure RefinedFile (digest : String) (officialFile : Pattern) where
   inputs : List Pattern
   inputList_exact :
     officialFile =
-      a "tptp92-ast:tptp-file:alt-1" [encodeOfficialInputs inputs]
+      TptpOfficialDerivationRefinement.a "tptp92-ast:tptp-file:alt-1" [encodeOfficialInputs inputs]
   views : List AnnotatedInputView
   views_exact : refineInputs? (sourceDigest digest) 0 inputs = some views
 
 def RefinedFile.semantic {digest : String} {officialFile : Pattern}
     (refined : RefinedFile digest officialFile) : Pattern :=
-  a "tptp-semantic:derivation"
+  TptpOfficialDerivationRefinement.a "tptp-semantic:derivation"
     [sourceDigest digest, encodeDerivationNodes refined.views]
 
 theorem RefinedFile.source_exact {digest : String} {officialFile : Pattern}
@@ -211,7 +217,7 @@ theorem RefinedFile.erases_exact {digest : String} {officialFile : Pattern}
     eraseRefinedFile refined.views = officialFile := by
   calc
     eraseRefinedFile refined.views =
-        a "tptp92-ast:tptp-file:alt-1"
+        TptpOfficialDerivationRefinement.a "tptp92-ast:tptp-file:alt-1"
           [encodeOfficialInputs refined.inputs] := by
       unfold eraseRefinedFile
       rw [refineInputs?_erases refined.views_exact]
@@ -231,7 +237,7 @@ def refine? (digest : String) (officialFile : Pattern) :
               inputs := decoded.inputs
               inputList_exact := by
                 exact congrArg
-                  (fun list => a "tptp92-ast:tptp-file:alt-1" [list])
+                  (fun list => TptpOfficialDerivationRefinement.a "tptp92-ast:tptp-file:alt-1" [list])
                   decoded.encoded_exact.symm
               views
               views_exact := viewsEq
@@ -256,11 +262,11 @@ theorem refine?_semantic_exact {digest : String} {officialFile : Pattern}
 namespace Canary
 
 def span : Pattern :=
-  a "tptp92-ast:source-span" [a "0", a "1"]
+  TptpOfficialDerivationRefinement.a "tptp92-ast:source-span" [TptpOfficialDerivationRefinement.a "0", TptpOfficialDerivationRefinement.a "1"]
 
 def officialInput (payload : FormulaPayload) : Pattern :=
   eraseToOfficialInput {
-    occurrence := a "ignored"
+    occurrence := TptpOfficialDerivationRefinement.a "ignored"
     payload
     span
   }
@@ -275,16 +281,16 @@ def allFamilyInputs : List Pattern := [
 ]
 
 def allFamilyFile : Pattern :=
-  a "tptp92-ast:tptp-file:alt-1" [encodeOfficialInputs allFamilyInputs]
+  TptpOfficialDerivationRefinement.a "tptp92-ast:tptp-file:alt-1" [encodeOfficialInputs allFamilyInputs]
 
 def includeInput : Pattern :=
-  a "tptp92-ast:tptp-input:alt-2"
-    [a "tptp92-ast:include:alt-1" [
-      a "tptp92-ast:file-name:alt-1" [a "example.p"],
-      a "tptp92-ast:include-optionals:alt-1"], span]
+  TptpOfficialDerivationRefinement.a "tptp92-ast:tptp-input:alt-2"
+    [TptpOfficialDerivationRefinement.a "tptp92-ast:include:alt-1" [
+      TptpOfficialDerivationRefinement.a "tptp92-ast:file-name:alt-1" [TptpOfficialDerivationRefinement.a "example.p"],
+      TptpOfficialDerivationRefinement.a "tptp92-ast:include-optionals:alt-1"], span]
 
 def unresolvedIncludeFile : Pattern :=
-  a "tptp92-ast:tptp-file:alt-1"
+  TptpOfficialDerivationRefinement.a "tptp92-ast:tptp-file:alt-1"
     [encodeOfficialInputs [includeInput]]
 
 theorem all_families_refine :
@@ -303,7 +309,7 @@ theorem unresolved_include_fails_closed :
 
 theorem malformed_list_fails_closed :
     refine? "malformed"
-      (a "tptp92-ast:tptp-file:alt-1" [a "not-a-list"]) = none := by
+      (TptpOfficialDerivationRefinement.a "tptp92-ast:tptp-file:alt-1" [TptpOfficialDerivationRefinement.a "not-a-list"]) = none := by
   rfl
 
 end Canary
@@ -322,3 +328,5 @@ end Canary
 #print axioms Canary.malformed_list_fails_closed
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationRefinement
+
+end

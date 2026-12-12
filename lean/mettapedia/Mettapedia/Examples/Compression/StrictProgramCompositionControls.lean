@@ -1,4 +1,9 @@
-import Mettapedia.Algorithms.Compression.StrictProgramComposition
+module
+
+public import Mettapedia.Algorithms.Compression.StrictProgramComposition
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -7,16 +12,16 @@ namespace Mettapedia.Examples.Compression.StrictProgramCompositionControls
 open Mettapedia.Algorithms.Compression
 open StrictProgramComposition
 
-private def read (bytes : KolmogorovComplexity.BinString) : Leaf Nat String :=
+def read (bytes : KolmogorovComplexity.BinString) : Leaf Nat String :=
   if bytes = [] then .input else .constant 1
 
-private def apply (tag : KolmogorovComplexity.BinString) (values : List Nat) : Except String Nat :=
+def apply (tag : KolmogorovComplexity.BinString) (values : List Nat) : Except String Nat :=
   if tag = [] then .error "operation" else .ok values.sum
 
-private def shifted : FramedTree.Tree := .node [true] [.leaf [true], .leaf []]
-private def doubled : FramedTree.Tree := .node [true] [.leaf [], .leaf []]
-private def ignored : FramedTree.Tree := .leaf [true]
-private def competing : FramedTree.Tree := .node [true] [.node [] [.leaf [true]], .leaf []]
+def shifted : FramedTree.Tree := .node [true] [.leaf [true], .leaf []]
+def doubled : FramedTree.Tree := .node [true] [.leaf [], .leaf []]
+def ignored : FramedTree.Tree := .leaf [true]
+def competing : FramedTree.Tree := .node [true] [.node [] [.leaf [true]], .leaf []]
 
 theorem preceding_constant_does_not_hide_input_failure :
     demand read shifted = .inputDominant ∧ run read apply (.error "earlier") shifted = .error "earlier" := by

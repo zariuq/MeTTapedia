@@ -1,0 +1,52 @@
+(prefix "fresh_close_")
+(store set)
+(family Owner owned)
+(mode owned (in $key) (out $value))
+(mode answer (in $sample) (out $result))
+
+(infer same-owner
+  (fresh $outer
+    (with (Owner $outer $outer)
+      (fresh $inner (owned $outer $outer))))
+  --- (answer Same Yes))
+(infer different-owner
+  (fresh $outer
+    (with (Owner $outer $outer)
+      (fresh $inner (owned $outer $inner))))
+  --- (answer Other Yes))
+(infer escaping-name
+  (fresh $outer (with (Owner Key $outer) (owned Key $value)))
+  --- (answer Escape $value))
+(infer abstracted-name
+  (fresh $outer (with (Owner Key (Box $outer)) (owned Key ($Body $outer))))
+  --- (answer Abstracted (x. ($Body x))))
+(infer different-key
+  (fresh $outer
+    (with (Owner $outer $outer)
+      (fresh $inner (owned $inner $value))))
+  --- (answer Inner $value))
+(infer distinct-guard
+  (fresh $outer
+    (fresh $inner
+      (with (Owner $outer $outer)
+        (check (/= $outer $inner))
+        (owned $outer $outer))))
+  --- (answer GuardDistinct Yes))
+(infer aliased-guard
+  (fresh $outer
+    (fresh $inner
+      (with (Owner $outer $outer)
+        (check (/= $outer $outer))
+        (owned $outer $outer))))
+  --- (answer GuardAlias Yes))
+(infer scope-not-empty
+  (with (Owner Key Yes) (empty (Owner)))
+  --- (answer Nonempty Yes))
+(infer scope-reset-empty
+  (with (Owner Key Yes) (reset (Owner) (empty (Owner))))
+  --- (answer Cleared Yes))
+(infer sibling-openings
+  (fresh $x (empty ()) (with (Owner $x $x) (owned $x $x)))
+  (fresh $x (with (Owner $x $x) (owned $x $x)))
+  (empty (Owner))
+  --- (answer Siblings Yes))

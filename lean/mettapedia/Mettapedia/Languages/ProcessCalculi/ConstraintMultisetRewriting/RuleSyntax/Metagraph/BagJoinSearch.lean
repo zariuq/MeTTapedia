@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagJoinWitnesses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagJoinWitnesses
 
 /-! # Generate joining certificates by bounded exploration
 The search carries the chosen rule at each edge. Erasing this extra
 information gives the existing full exploration in the same order,
 including repeated endpoints and the empty path. A failure to find a
 witness is complete only with the separate decreasing-rank hypothesis. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagJoinWitnesses
 open GroundBagConfluence Relation

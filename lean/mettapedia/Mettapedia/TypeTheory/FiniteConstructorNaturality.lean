@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.FiniteConstructorMaps
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.TypeTheory.FiniteConstructorMaps
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Natural encoding of finite constructor data
@@ -9,6 +11,8 @@ data and the full payload function spaces give two functors into types.
 The actual constructor encoder is an injective natural transformation.
 Guarded payload recovery remains the finer statement in FiniteConstructorMaps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreAdequacy
 
 /-!
 # Second-order fibre conservativity
@@ -22,6 +24,9 @@ So on translated stores, for solutions into translated frames:
 
 The second-order frames are the η-long fibre of the dependent frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

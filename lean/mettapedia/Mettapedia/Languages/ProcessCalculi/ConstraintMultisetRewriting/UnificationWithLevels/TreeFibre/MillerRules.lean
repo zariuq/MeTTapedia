@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerReading
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerReading
 
 /-!
 # The Miller rules as exact updates of the tree's driver
@@ -23,6 +25,9 @@ solutions as the instantiated one (`rereadStore_models`).
 `val` instantiated by the residual, at any universe above `X`'s codomain. The equality at the family follows by
 opening, η, and the reflection of equalities from a larger family to a smaller one (the tree's `Lowers.equal_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

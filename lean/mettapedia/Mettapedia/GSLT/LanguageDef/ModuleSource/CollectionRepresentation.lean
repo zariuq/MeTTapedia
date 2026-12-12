@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 /-! # Constructor-preserving collection representations
 
 Sharing a collection carrier does not identify two authored operations.
@@ -8,6 +10,9 @@ excluded from bare lowering, so different labels remain different after
 recursive collection unwrapping. This does not establish full algebraic
 or binder-lowering adequacy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

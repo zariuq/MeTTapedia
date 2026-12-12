@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.HostChoiceContextualNativeSliceComparison
-import Mathlib.CategoryTheory.HomCongr
+module
+
+public import Mettapedia.TypeTheory.HostChoiceContextualNativeSliceComparison
+public import Mathlib.CategoryTheory.HomCongr
 
 /-!
 # Original-bound small families and the native codomain product
@@ -13,6 +15,9 @@ This optional host interface retains the native category, chosen pullback,
 and right-Kan dependencies. The small product itself was constructed and
 audited separately without external choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

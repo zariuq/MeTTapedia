@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntaxModule
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntaxModule
 
 /-! Ground CHR's ordinary Prolog surface extends the shared sentence
 grammar with CHR operators and a program sequence. It contributes no CHR
 execution rules: interpretation into the independent CHR IR is downstream.
 ISO Prolog and SWI-Prolog retain their separate existing profiles. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ def chrOperators : ReaderOperator.Table := [
 (SWI's `double_quotes=atom`), as C0 names have one atom kind. -/
 def profile : Profile := {swi with doubleQuotes := .atom, operators := chrOperators ++ swi.operators}
 
-private def row (name category : String) (sorts : List String) : GrammarRule :=
+def row (name category : String) (sorts : List String) : GrammarRule :=
   { PrologSyntax.row name category (sorts.map Sum.inr) with label := "chr:" ++ name }
 
 def programRows : List GrammarRule := [

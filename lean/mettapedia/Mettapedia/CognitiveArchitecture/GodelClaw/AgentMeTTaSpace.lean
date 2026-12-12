@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra
+module
+
+public import Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra
 
 /-!
 # An agent using a MeTTa space
@@ -24,6 +26,8 @@ is the useful kernel of the proposed agent integration: processes can meet by
 writing and querying typed atoms in the same MeTTa space, without a bespoke
 host-language join protocol.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.AgentMeTTaSpace
 

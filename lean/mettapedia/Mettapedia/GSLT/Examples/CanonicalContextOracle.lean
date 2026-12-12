@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CanonicalContextOracle
-import Mettapedia.OSLF.Syntax.CanonicalContextFreeModel
-import Mettapedia.GSLT.Examples.CanonicalScopedRuleExecution
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalContextOracle
+public import Mettapedia.OSLF.Syntax.CanonicalContextFreeModel
+public import Mettapedia.GSLT.Examples.CanonicalScopedRuleExecution
 
 /-!
 # The authored lambda rule with a sorted recursive premise query
@@ -9,6 +11,9 @@ The lambda congruence rule asks for an inner beta step in the sort context
 introduced by its binder. A context-indexed oracle can check that sort. Its
 answer carries the same open bound variable into the outer reduct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

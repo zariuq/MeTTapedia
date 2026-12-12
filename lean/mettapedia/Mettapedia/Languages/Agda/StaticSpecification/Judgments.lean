@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Context
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Context
 
 /-!
 # Declarative finite-Set Pi judgments with retained derivations
@@ -21,6 +23,8 @@ decidability, completeness, or full Agda adequacy is asserted.
 These are Type-valued finite derivation trees. Structural substitution is an
 operation on the raw syntax, not a typing or conversion inference rule.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

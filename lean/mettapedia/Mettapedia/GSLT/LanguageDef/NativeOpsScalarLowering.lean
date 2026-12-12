@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetEval
-import Mettapedia.GSLT.LanguageDef.NativeOpsValueDeterminism
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetEval
+public import Mettapedia.GSLT.LanguageDef.NativeOpsValueDeterminism
 
 /-!
 # Preservation and reflection of emitted scalar fragments
@@ -13,6 +15,8 @@ poisoned post-state. Undefined unsigned division or shifting is not admitted
 as an additional value. Operand evaluation and whole-function compilation
 are separate composition obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

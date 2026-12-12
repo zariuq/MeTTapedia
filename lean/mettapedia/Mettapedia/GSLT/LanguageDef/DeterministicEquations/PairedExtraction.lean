@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
-import Mettapedia.Languages.MM0.Presentation.Data
-import Mettapedia.Languages.VibeITP.Spec.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
+public import Mettapedia.Languages.MM0.Presentation.Data
+public import Mettapedia.Languages.VibeITP.Spec.Basic
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
+-- the extraction certifier checks natural literals by unfolding Nat.repr (natural n is the decimal string literal)
+import all Init.Data.Repr
 
 /-!
 # Two source-derived computations with generated certificates
@@ -12,6 +17,8 @@ The source definitions and their checked induction/equation theorems are
 used directly. Runtime realization of the equation evaluator and primitives
 is a separate boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

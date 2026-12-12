@@ -1,7 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedCatalogShapes
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedRequestLifting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MatchingReceiptSelection
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedCatalogShapes
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedRequestLifting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MatchingReceiptSelection
+
+@[expose] public section
 
 /-!
 # Constructing protected physical MM0 executions from source steps
@@ -140,3 +144,5 @@ theorem source_firing_lifts {theory : Theory} (wellFormed : theory.WellFormed) {
       GuardedMultisetRewriting.FiringReceipt.commit, fire] using destination
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0LocatedCompleteness
+
+end

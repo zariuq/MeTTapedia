@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Evaluator register hygiene in the full constructor namespace
 
@@ -8,6 +10,9 @@ constructors use a namespace disjoint from original variables and binders.
 A chosen operand, continuation, or halt register also has a different initial
 character from every new control constructor.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewriteThresholdExamples
-import Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewriteThresholdRegression
+module
+
+public import Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewriteThresholdExamples
+public import Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewriteThresholdRegression
 
 /-!
 # Selector, rewrite, and threshold compositions
@@ -7,3 +9,5 @@ import Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewri
 Worked and regression interfaces composing PLN selector fixtures with rewrite and
 threshold endpoints.
 -/
+
+@[expose] public section

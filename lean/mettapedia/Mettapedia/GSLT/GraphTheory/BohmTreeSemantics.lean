@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.BohmSearchApproximation
-import Mettapedia.GSLT.GraphTheory.BohmObservationControls
-import Mettapedia.GSLT.GraphTheory.BetaEtaConfluence
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmSearchApproximation
+public import Mettapedia.GSLT.GraphTheory.BohmObservationControls
+public import Mettapedia.GSLT.GraphTheory.BetaEtaConfluence
 
 /-!
 # Exact Böhm observations and qualified execution
@@ -16,6 +18,8 @@ The distinction from extensional observational theories follows the taxonomy
 of Intrigila, Manzonetto and Polonsky, "Degrees of extensionality in the
 theory of Böhm trees and Sallé's conjecture", LMCS 15(1):6 (2019).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

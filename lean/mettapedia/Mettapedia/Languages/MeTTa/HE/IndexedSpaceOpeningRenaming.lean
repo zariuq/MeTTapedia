@@ -1,7 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadCoordinates
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+import all Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadCoordinates
 
 /-!
 # A shared name map across indexed atom openings
@@ -12,6 +15,9 @@ extends to the names allocated by that opening. Cached names are in
 the protected interface; a later visit must reuse and preserve them.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
@@ -20,7 +26,7 @@ open Spec.Eval.Entry (Value)
 open EquationFreshening (atomOccurs_iff_mem_atomVariables)
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply (Supply remember_old)
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadCoordinates (extend_fresh_name)
-open private substitute_congr_at_occurrences from Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+open Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit (substitute_congr_at_occurrences)
 
 def renameCache (p : Equiv.Perm String) (entries : List (String × String)) : List (String × String) :=
   entries.map fun (written,instanceName) => (written,p instanceName)

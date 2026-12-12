@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingSignatureABT
-import Mettapedia.GSLT.LanguageDef.ABTHeadMapping
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignatureABT
+public import Mettapedia.GSLT.LanguageDef.ABTHeadMapping
 
 /-!
 # Scoped common ABTs as intrinsic terms of a binding signature
@@ -13,6 +15,8 @@ Scope-checked physical trees read structurally into that presentation.
 Lowering back forgets only the redundant operator arity annotation and
 recovers the original tree, including every binding index and field depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

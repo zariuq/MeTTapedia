@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ArbitraryGraphEnergy
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ArbitraryGraphEnergy
 
 /-!
 # Error-clamped interventions on predictive-coding graphs
@@ -22,6 +24,8 @@ iterate or equilibrium with an interventional distribution still requires
 the source's causal-sufficiency, probabilistic-model, convergence, and
 uniqueness assumptions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

@@ -1,5 +1,7 @@
-import Mathlib.Order.Filter.Cofinite
-import Mathlib.Order.Filter.Germ.Basic
+module
+
+public import Mathlib.Order.Filter.Cofinite
+public import Mathlib.Order.Filter.Germ.Basic
 
 /-!
 # Cofinite reduced powers: explicit tails and library germs
@@ -10,6 +12,8 @@ The order isomorphism below sends each tail class to the germ of the same
 sequence. Library-germ results reuse those constructive proofs; the bridge
 itself inherits the generic filter infrastructure's classical dependencies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.UniversalAlgebra.CofiniteReducedPower

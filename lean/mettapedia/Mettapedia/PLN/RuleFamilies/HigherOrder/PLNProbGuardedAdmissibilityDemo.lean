@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibility
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibility
 
 /-!
 # Probabilistically Guarded Admissibility Demo
@@ -10,6 +12,9 @@ This file instantiates the guarded admissibility object on the explicit
 - Leaky fixture: hard gate blocks, bounded mode certifies a radius, soft mode keeps fallback explicit.
 - Collider fixture: naive abduction remains blocked.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibilityDemo
 

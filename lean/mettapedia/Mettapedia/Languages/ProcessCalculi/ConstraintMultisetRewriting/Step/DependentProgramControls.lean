@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # Dependent schema applications in the cumulative tower
@@ -10,6 +12,9 @@ The comparison uses actual tower judgments and actual dependent-step states.
 Solutions remain symbolic; a model context containing `g` is not a closed
 inhabitant of Ground.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

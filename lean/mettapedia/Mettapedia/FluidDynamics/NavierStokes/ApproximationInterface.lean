@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ColeHopfTopology
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ColeHopfTopology
 
 /-!
 # Approximation Interface for the NS Grassroots Lane
@@ -8,6 +10,8 @@ analysis.  If a future truncation / approximation theorem shows that the chart
 radius observable and the chart statistic both converge along approximants, then
 the cutoff potential and its Cole-Hopf transform converge automatically.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

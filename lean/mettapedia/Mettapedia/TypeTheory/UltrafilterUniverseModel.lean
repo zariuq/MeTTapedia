@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Real.Hyperreal
-import Mettapedia.TypeTheory.FamilyEnclosingUniverse
-import Mettapedia.UniversalAlgebra.PrincipalUltrapower
+module
+
+public import Mathlib.Analysis.Real.Hyperreal
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverse
+public import Mettapedia.UniversalAlgebra.PrincipalUltrapower
 
 /-!
 # Ultrafilter-indexed carriers inside family-enclosing universes
@@ -17,6 +19,8 @@ than every embedded real.  These are genuine nonstandard-model separation
 theorems.  They do not by themselves construct a non-well-founded universe or
 promote an ultrapower to a new proof-theoretic foundation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

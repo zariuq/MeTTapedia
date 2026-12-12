@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ResourceExecution
-import Mettapedia.Computability.StackMachineMicroSpace
+module
+
+public import Mettapedia.GSLT.LanguageDef.ResourceExecution
+public import Mettapedia.Computability.StackMachineMicroSpace
 
 /-!
 # Resource bounds derived from the executed machines
@@ -15,6 +17,9 @@ including primitive mutations inside each command. It does not estimate
 native allocation. All internal alphabets of the resource interface are
 finite; these cell bounds do not silently count arbitrary terms as bits.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

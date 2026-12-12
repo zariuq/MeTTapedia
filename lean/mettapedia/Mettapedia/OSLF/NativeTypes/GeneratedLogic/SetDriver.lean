@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCrossing
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPracticalStage
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplits
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCrossing
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPracticalStage
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplits
 
 /-!
 # The set driver: the membership language read on its hereditary terms
@@ -22,6 +24,9 @@ range over hereditary terms, not over every pattern of the reference structure.
 - **Forward formulas read alike in both structures** (`hereditary_iff_membership`), so on them the set driver and the
   front door of the reference structure agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

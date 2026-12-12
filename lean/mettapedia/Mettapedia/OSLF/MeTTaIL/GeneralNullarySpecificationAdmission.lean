@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressMetadata
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressMetadata
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
 
 /-! A grammar-derived nullary specification is admitted when its capture
 names are unique, its physical occurrence keys are unique and its recorded
 sites are actual unbound occurrences of the authored rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

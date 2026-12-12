@@ -1,6 +1,8 @@
-import Mettapedia.Logic.ProofSearch.Planning
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Logic.ProofSearch.Planning
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Finite indexed proof obligations and their reconstruction
@@ -16,6 +18,8 @@ choose a search controller. Missing premise evidence leaves that route
 unresolved; it does not refute the original goal. Native checking and
 compilation remain separate boundaries.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

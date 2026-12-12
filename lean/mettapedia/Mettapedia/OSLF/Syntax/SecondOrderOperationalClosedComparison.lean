@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClosedInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClosedInterpretation
 
 /-!
 # Scoped premise functions over authored equation contexts
@@ -10,6 +12,9 @@ both endpoints of a binder-local operational premise through that function
 object. Its premise remains a request for firing evidence, not an equation of
 the endpoint programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

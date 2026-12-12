@@ -1,13 +1,18 @@
-import Mettapedia.Languages.Datalog.ProgramGrounding
-import Mettapedia.Languages.Datalog.ProgramStatic
-import Mettapedia.Languages.Datalog.ComparisonControls
+module
+
+public import Mettapedia.Languages.Datalog.ProgramGrounding
+public import Mettapedia.Languages.Datalog.ProgramStatic
+public import Mettapedia.Languages.Datalog.ComparisonControls
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Datalog.ProgramGrounding.Controls
 
-private def tag (value : Int) : GroundFact := ⟨["Tag"], [.number value]⟩
-private def result (value : Int) : GroundFact := ⟨["Result"], [.number value]⟩
+def tag (value : Int) : GroundFact := ⟨["Tag"], [.number value]⟩
+def result (value : Int) : GroundFact := ⟨["Result"], [.number value]⟩
 
 def program : Program := ⟨[
   .declaration ⟨["Tag"], [⟨"value", .number⟩]⟩,
@@ -19,7 +24,7 @@ def program : Program := ⟨[
      .comparison ⟨.less, .var "X", .literal (.number 2)⟩]⟩,
   .declaration ⟨["Result"], [⟨"value", .number⟩]⟩]⟩
 
-private def policy := Comparisons.Controls.integerPolicy
+def policy := Comparisons.Controls.integerPolicy
 
 theorem complete_program_indices_and_results :
     ProgramStatic.checkProgram program = true ∧

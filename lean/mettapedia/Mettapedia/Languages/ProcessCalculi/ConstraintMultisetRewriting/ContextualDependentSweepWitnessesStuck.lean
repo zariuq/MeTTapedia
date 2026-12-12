@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnesses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnesses
 
 /-!
 # The base family is stuck on a projection below an application at an applied base type
@@ -10,6 +12,9 @@ round at budget 16 (`below_stuck`). The store is in the fragment and solvable (`
 
 Stuckness at every budget is not proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

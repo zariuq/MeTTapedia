@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeMinimumReceipts
-import Mettapedia.GSLT.Causality.ComplementaryAssay
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeMinimumReceipts
+public import Mettapedia.GSLT.Causality.ComplementaryAssay
 
 /-!
 # Complementary scope assays with constructed dependent receipts
@@ -10,6 +12,9 @@ refutation proves exclusion at the supplied context. This complement does
 not assert exclusion at all future substitutions. The dependent readout
 applies to independently authored guard firings of the resource assay.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

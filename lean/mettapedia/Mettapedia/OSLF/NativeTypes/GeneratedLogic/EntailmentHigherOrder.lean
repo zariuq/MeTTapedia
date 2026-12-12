@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Judgments
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Judgments
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Entailment proved through higher-order logic
@@ -12,6 +14,9 @@ natural-deduction calculus of higher-order logic proves the entailment in every 
 in the standard model of a native structure; so it proves the entailment at every type of every language
 (`entails_of_entailmentTheorem`). A refuted entailment therefore has no derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

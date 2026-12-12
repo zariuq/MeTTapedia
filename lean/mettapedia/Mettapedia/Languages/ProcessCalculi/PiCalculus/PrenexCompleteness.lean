@@ -1,5 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexForm
+module
 
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexForm
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexForm
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
 /-!
 # π's static theory, decided
 
@@ -10,6 +17,9 @@ restriction kept in front of a guard, one private channel against two, a server 
 calculus, which replicates inputs only, it decides general replication: `!(P | Q)` is `!P | !Q`, `!(P | P)` is `!P`,
 `!!P` is `!P` and `!0` is `0`, while finitely many copies are not a replicated output.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

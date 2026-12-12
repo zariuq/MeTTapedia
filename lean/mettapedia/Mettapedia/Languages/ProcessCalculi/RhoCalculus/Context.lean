@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.Lists.SetFold
-import Mathlib.Data.Set.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.Lists.SetFold
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Contexts and Labeled Transitions for ρ-Calculus (Locally Nameless)
@@ -18,6 +20,8 @@ BVar 0 represents the bound variable.
 
 Meredith (2026): "How the Agents Got Their Present Moment", Section 4.2.1, page 5
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
 

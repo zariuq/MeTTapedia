@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.StepSizes
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Languages.MM0.Translation.LemmaSimulation
-import Mettapedia.Languages.HOLLight.FirstOrder.CalculusControls
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.StepSizes
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Languages.MM0.Translation.LemmaSimulation
+public import Mettapedia.Languages.HOLLight.FirstOrder.CalculusControls
 
 /-!
 # HOL Light's proof graphs as lemma lists of its first-order calculus
@@ -18,6 +20,9 @@ whether the data has the shapes its rule reads, and the node's core is erased
 (`Steps.ruleProof`). Every node the kernel accepts passes the comparisons, so an accepted
 graph translates into an accepted certificate (`graphLemmas_checked`, `graph_preserves`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

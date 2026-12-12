@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLCompleteness
-import Foundation.FirstOrder.SetTheory.Universe
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+module
+
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLCompleteness
+public import Foundation.FirstOrder.SetTheory.Universe
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
 
 /-!
 # Set-Theory ↔ WM Consequence Bridge
@@ -18,6 +20,8 @@ Interpretation:
 This gives a precise "WM as semantic lens on set-theoretic semantics" statement
 for the implication fragment.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridge
 

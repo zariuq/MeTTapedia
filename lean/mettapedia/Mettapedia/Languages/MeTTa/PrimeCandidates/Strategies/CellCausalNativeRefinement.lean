@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CellCausalFrontier
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeReceiptCorrespondence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CellCausalFrontier
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeReceiptCorrespondence
 
 /-!
 # Native receipt projection into the candidate cell-causal machine
@@ -18,6 +20,8 @@ execution refines every transition of the abstract machine.  A full replay
 certificate must additionally connect demand subscriptions and publication
 steps.
 -/
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

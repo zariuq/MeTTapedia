@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightChance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightChance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreControls
 
 /-!
 # Controls: runs of the first-order step in random surroundings
@@ -19,6 +21,9 @@ Surroundings are sets of facts of a finite type, each fact an occurrence with th
   (`counts_two_candidate_measure`). Its grade is neither down- nor up-closed
   (`counts_two_candidate_is_not_monotone`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

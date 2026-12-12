@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerProfiles
+module
+
+public import Mettapedia.Languages.C11.IntegerProfiles
 
 /-!
 # Object access types and scalar alias permissions
@@ -20,6 +22,8 @@ Enum compatibility is not closed transitively. Two distinct enums may each
 be compatible with their selected integer type without being compatible
 with each other. Plain char remains distinct from signed and unsigned char.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

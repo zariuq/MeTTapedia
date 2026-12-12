@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicClauseSemantics
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseSemantics
 
 /-!
 # Finite Boolean tables represented by grounded clause potentials
@@ -13,6 +15,8 @@ one full-width clause per valuation and makes no compactness or performance
 claim. Zero potentials use the general grounded-clause interface; they need
 hard constraints rather than finite real log-weights in a classical MLN.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

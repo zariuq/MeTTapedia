@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusPriority
-import Mettapedia.GSLT.Dedukti.LeanMinusOneVariable
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusPriority
+public import Mettapedia.GSLT.Dedukti.LeanMinusOneVariable
 
 /-!
 # The frozen strategy with the corrected rules agrees with the explicit substitution
@@ -25,6 +27,9 @@ levels in at most one variable, the closed levels among them
 (`frozenCorrected_theorem2_one_variable`).  With the paper's rules they fail
 (`frozen_disagrees_with_explicit`, `frozen_add_incomplete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

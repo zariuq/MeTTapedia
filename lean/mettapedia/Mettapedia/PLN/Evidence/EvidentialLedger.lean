@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Evidence.BinEvNat
-import Mettapedia.PLN.Evidence.EvidenceKind
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import Mettapedia.PLN.Evidence.EvidenceKind
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Evidential Ledger — Generic Evidence Aggregation Framework
@@ -32,6 +34,8 @@ sit above it as extension layers.
 - Green et al. 2007: provenance semirings
 - Sutton & Abrams 2001: Bayesian evidence synthesis
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.EvidentialLedger
 

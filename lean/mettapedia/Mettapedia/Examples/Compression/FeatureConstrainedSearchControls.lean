@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureConstrainedSearch
-import Mettapedia.Examples.Compression.FeatureDecompositionControls
-import Mettapedia.Examples.Compression.FeatureCompressionRatioControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureConstrainedSearch
+public import Mettapedia.Examples.Compression.FeatureDecompositionControls
+public import Mettapedia.Examples.Compression.FeatureCompressionRatioControls
 
 /-!
 # Constraint-preserving residual controls
@@ -10,6 +12,8 @@ An actual partial-recursive search reaches a ratio-admitted residual even
 though an earlier reconstruction computation does not terminate. Rational
 factors include the nonintegral 3/2 case on the canonical universal machine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

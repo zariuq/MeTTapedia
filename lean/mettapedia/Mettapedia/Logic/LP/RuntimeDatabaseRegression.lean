@@ -1,4 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeDatabase
+module
+
+public import Mettapedia.Logic.LP.RuntimeDatabase
+public meta import Mettapedia.Logic.LP.RuntimeDatabase
 
 /-!
 # Executable logical-update database canaries
@@ -8,6 +11,9 @@ references, and persistent generation advance.  They exercise the canonical
 runtime's database component directly; query-state integration is a separate
 next step and is not claimed here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RuntimeDatabaseRegression
 

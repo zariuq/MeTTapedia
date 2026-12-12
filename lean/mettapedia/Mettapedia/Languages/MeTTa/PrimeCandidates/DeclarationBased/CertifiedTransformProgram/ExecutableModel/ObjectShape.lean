@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRules
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRules
+import all Init.Prelude
 
 /-!
 # The root shape of the object package
@@ -16,6 +19,9 @@ rigid in the executable package, so no term is a redex of both. Hence the
 object package has root shape, and the numbers keep their declared
 constructors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

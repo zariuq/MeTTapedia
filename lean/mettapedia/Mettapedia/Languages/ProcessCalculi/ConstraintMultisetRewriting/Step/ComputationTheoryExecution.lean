@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationTheoryMap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationTheoryMap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSupport
 
 /-!
 # Reusing a computation after a qualified change of theory
@@ -11,6 +13,9 @@ license. A checked context footprint derives that license for fresh-name
 extensions. These are re-realized runs: literal physical event identities
 and an external scheduler's choices are not identified across theories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

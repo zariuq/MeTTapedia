@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
 
 /-!
 # MM0 sequential theory admission as data
@@ -8,6 +10,9 @@ The four namespaces retain their complete ordered stores. Admission commands
 distinguish assumptions from proved declarations and retain the exact supplied
 proof. Storage is updated only by the authored admission program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

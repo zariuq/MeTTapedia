@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
-import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
+public import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Material functions and contextual dependent products
@@ -22,6 +24,9 @@ has an empty result fibre, so the contextual right-Kan product is empty.
 No universal equality of material pointwise products and contextual products
 is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -193,7 +198,7 @@ end DiscreteComparison
 
 /-- Reindexing ordinary sections across an equivalence uses only its
 explicit inverse and equality transport. -/
-private def piBaseEquiv {Index Target : Type*} (indices : Index ≃ Target)
+def piBaseEquiv {Index Target : Type*} (indices : Index ≃ Target)
     (Fibre : Target → Sort*) :
     (∀ index, Fibre (indices index)) ≃ (∀ target, Fibre target) where
   toFun function target :=
@@ -208,7 +213,7 @@ private def piBaseEquiv {Index Target : Type*} (indices : Index ≃ Target)
     exact eq_of_heq ((cast_heq _ _).trans
       (congr_arg_heq function (indices.apply_symm_apply target)))
 
-private def materialSectionCongr {Index Target : Type*}
+def materialSectionCongr {Index Target : Type*}
     {Fibre : Index → Sort*} {TargetFibre : Target → Sort*}
     (indices : Index ≃ Target)
     (fibres : ∀ index, Fibre index ≃ TargetFibre (indices index)) :

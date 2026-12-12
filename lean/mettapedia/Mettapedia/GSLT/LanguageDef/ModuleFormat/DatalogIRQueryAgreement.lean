@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQuery
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQuery
 
 /-! Replacing the isolated lookup operation by a finite query preserves and
 reflects every resulting binding assignment. Both sides match the original
 output pattern and merge with the same initial bindings, so already bound
 relation/literal slots and repeated clause variables remain constraints. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RuleInstanceSteps
+module
+
+public import Mettapedia.OSLF.Framework.RuleInstanceSteps
 
 /-!
 # Steps of a rule that rewrites two members of a bag
@@ -23,6 +25,9 @@ statement about instances.
 * `step_of_bagPair`: such bindings give a step to the bag whose first two
   members are the right-side patterns under those bindings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

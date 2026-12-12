@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
 
 /-!
 # Proof-relevant origin at an arbitrary positive-pattern premise
@@ -9,6 +11,9 @@ premise, even when earlier premises have already extended the substitution.
 This permits absence proofs for later premises without evaluating a complete
 closed matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

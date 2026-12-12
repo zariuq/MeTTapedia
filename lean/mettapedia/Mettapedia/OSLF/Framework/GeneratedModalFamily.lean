@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GeneratedHypercube
-import Mettapedia.OSLF.Framework.GeneratedModality
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedHypercube
+public import Mettapedia.OSLF.Framework.GeneratedModality
 
 /-!
 # The whole family a presentation generates
@@ -25,6 +27,9 @@ which fails, and the generated platform, which does not.  That the check
 separates them is the point — a presentation-level property that is true of one
 presentation and false of another is a property, not a formality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

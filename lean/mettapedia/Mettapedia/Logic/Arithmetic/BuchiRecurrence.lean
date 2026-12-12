@@ -1,6 +1,11 @@
-import Mettapedia.Logic.Arithmetic.BuchiAutomaton
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRootBuchiAuthority
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.Logic.Arithmetic.BuchiAutomaton
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRootBuchiAuthority
+public import Mathlib.Data.Fintype.Card
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 open Mettapedia.GSLT.Distinction.ProductiveBlocks

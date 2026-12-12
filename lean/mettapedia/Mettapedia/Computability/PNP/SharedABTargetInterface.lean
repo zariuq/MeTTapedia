@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
+module
+
+public import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
 
 /-!
 # P vs NP grassroots: unified target interfaces for the shared raw `(a, b)` route

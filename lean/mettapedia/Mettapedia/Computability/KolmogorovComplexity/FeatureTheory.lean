@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
-import Mettapedia.Computability.KolmogorovComplexity.FeaturePredicates
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
+public import Mettapedia.Computability.KolmogorovComplexity.FeaturePredicates
 
 /-!
 # Feature minima over the common conditional-machine foundation
@@ -23,6 +25,8 @@ complexity used here is the existing minimum program-length functional. No
 prefix-free, symmetry-of-information or shortest-feature hypothesis is inferred
 from a practical learner's decreasing encoded cost.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity.FeatureTheory
 

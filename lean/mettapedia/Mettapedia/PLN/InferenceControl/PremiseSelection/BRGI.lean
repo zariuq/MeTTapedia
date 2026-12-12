@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Max
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
 
 /-!
 # Finite BRGI Object (Chapter 9 Positive Core)
@@ -14,6 +16,8 @@ batch reasoning graph inference (BRGI):
 
 The focus is theorem-level semantics (not runtime scheduling).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

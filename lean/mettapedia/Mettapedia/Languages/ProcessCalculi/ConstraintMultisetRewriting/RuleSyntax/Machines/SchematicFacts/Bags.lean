@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Specialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.DeterminedRewriting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Specialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.DeterminedRewriting
 
 /-!
 # Schematic states read as bags with facts
@@ -23,6 +25,9 @@ read.
 schematic step consumes the fact; the core step over the variants has no step. A take pattern that overlaps a
 fact breaks the correspondence, so `LeavesFacts` is a condition of the theorem, not a convenience.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,7 +56,7 @@ theorem readsBag_backward_schematic (apart : ∀ r ∈ rules, LeavesFacts facts 
     (stepped : Succ (schematicRowStep (O ⊕ Fin n) rules).toStep t t') :
     ∃ s' bag', DRewrites (variants facts rules) bag bag' ∧ ReadsBag s' bag' ∧ Represents facts s' t' := by
   obtain ⟨s', ⟨g, admitted, rfl⟩, represents'⟩ := zag apart represents stepped
-  obtain ⟨bag', rewrites, reads'⟩ := readsBag_backward_determined reads g (fragment g.rule g.member) admitted
+  obtain ⟨bag', rewrites, reads'⟩ := readsBag_backward_determined reads g (fragment g.rule g.mem_ofList) admitted
   exact ⟨_, bag', rewrites, reads', represents'⟩
 
 /-- **A rewrite of the bag by a variant is a schematic step.** -/
@@ -77,7 +82,7 @@ theorem stuck_iff_schematic [Infinite O] (apart : ∀ r ∈ rules, LeavesFacts f
     obtain ⟨g, admitted, -⟩ := readsBag_forward_determined fragment reads rewrites
     exact stuck _ ⟨g, admitted, rfl⟩
   · rintro none s' ⟨g, admitted, rfl⟩
-    obtain ⟨bag', rewrites, -⟩ := readsBag_backward_determined reads g (fragment g.rule g.member) admitted
+    obtain ⟨bag', rewrites, -⟩ := readsBag_backward_determined reads g (fragment g.rule g.mem_ofList) admitted
     exact none bag' rewrites
 
 /-! ## A read of a fact matches an instance of the fact -/
@@ -132,7 +137,7 @@ theorem takeAny_overlaps : ¬ LeavesFacts anyFact takeAny := fun leaves =>
 theorem core_stuck : ∀ s', ¬ Succ (schematicStep ℕ (variants anyFact [takeAny])).toStep empty s' := by
   rintro s' ⟨g, admitted, -⟩
   obtain ⟨-, ⟨-, -, takeLength, -⟩, enabled, -⟩ := (RuleSyntax.admits_iff g).mp admitted
-  obtain ⟨r, member, c, length, origin⟩ := (mem_variants (facts := anyFact) (rules := [takeAny])).mp g.member
+  obtain ⟨r, member, c, length, origin⟩ := (mem_variants (facts := anyFact) (rules := [takeAny])).mp g.mem_ofList
   rw [List.mem_singleton.mp member] at length origin
   have takes : g.rule.body.take.length = 1 := by
     rw [← origin]
@@ -145,7 +150,7 @@ theorem core_stuck : ∀ s', ¬ Succ (schematicStep ℕ (variants anyFact [takeA
 /-- The schematic firing that takes the fact. -/
 def consume : SchematicRows.Firing (ℕ ⊕ Fin 1) E (program [takeAny]) (withFacts anyFact empty) where
   rule := SchematicRows.Rule.ofShared takeAny
-  member := ⟨List.mem_singleton_self _, rfl⟩
+  member := ⟨Program.mem_ofList.mpr (List.mem_singleton_self _), rfl⟩
   ext := PUnit.unit
   opening := own 2
   selection := ⟨[.inr 0], [], []⟩

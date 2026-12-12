@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Whiskering
-import Mettapedia.TypeTheory.RouteSensitiveDisplayedFamily
+module
+
+public import Mathlib.CategoryTheory.Whiskering
+public import Mettapedia.TypeTheory.RouteSensitiveDisplayedFamily
 
 /-!
 # Observation and displayed-family pullback
@@ -15,6 +17,9 @@ essential image: route-sensitive dependency is outside it.  The compatible
 joint value-and-route observation transports all displayed families because
 its base map is an isomorphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,10 +75,10 @@ namespace OpenTermCanary
 private def unitContext : SetFamilyContextᵒᵖ :=
   Opposite.op ⟨PUnit⟩
 
-private def falseRouteElement : valueRouteTerms.Elements :=
+private noncomputable def falseRouteElement : valueRouteTerms.Elements :=
   valueRouteTerms.elementsMk unitContext (fun _ => (false, false))
 
-private def trueRouteElement : valueRouteTerms.Elements :=
+private noncomputable def trueRouteElement : valueRouteTerms.Elements :=
   valueRouteTerms.elementsMk unitContext (fun _ => (false, true))
 
 /-- The value observation sends the two route-distinct elements to the same

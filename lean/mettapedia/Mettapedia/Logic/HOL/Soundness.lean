@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.DerivationExtensionality
-import Mettapedia.Logic.HOL.Semantics.Extensionality
+module
+
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+public import Mettapedia.Logic.HOL.Semantics.Extensionality
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

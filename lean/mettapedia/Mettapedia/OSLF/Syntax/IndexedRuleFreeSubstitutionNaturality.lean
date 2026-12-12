@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleFreeTransport
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleFreeTransport
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
 
 /-!
 # Transport of event-variable substitution across rule presentations
@@ -10,6 +12,8 @@ translation whenever the two interpretations of each variable agree. This
 is the composition law needed by contextual free operational syntax when
 the program interpretation changes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

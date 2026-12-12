@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FundedNuBudgetSeparation
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuBudgetSeparation
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Complete funded unfolding observation classes
@@ -13,6 +15,9 @@ The resulting finite image has a universal consumer property. A state readout
 factors through the actual profiles exactly when it is constant on the earned
 classes. The observer language remains the declared continuation unfoldings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

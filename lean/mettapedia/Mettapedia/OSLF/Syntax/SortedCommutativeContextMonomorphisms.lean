@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
 
 /-!
 # Earned monicity and complete probe squares
@@ -9,6 +11,8 @@ free-frame and residue actions. Thus every raw quotient arrow is monic. A
 probe square with identity reaction context is consequently an actual IPO:
 every competitor factors uniquely through its complete supplied right leg.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

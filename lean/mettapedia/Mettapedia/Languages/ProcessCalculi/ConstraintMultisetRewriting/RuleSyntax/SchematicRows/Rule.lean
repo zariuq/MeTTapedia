@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.State
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.State
 
 /-!
 # Shared and schematic outputs of a rule
@@ -12,6 +14,8 @@ The scope rule exposes all captured output arguments to the existing freshness
 predicate, in addition to the original checks and collect patterns. Its output
 vector is a scope view, not an extra set of runtime outputs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

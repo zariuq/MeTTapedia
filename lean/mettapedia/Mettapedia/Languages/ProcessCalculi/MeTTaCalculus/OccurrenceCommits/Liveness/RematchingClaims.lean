@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
 
 /-!
 # The claim protocol: re-matching after an abort, deadlock-freedom, and blocking
@@ -48,6 +50,8 @@ why crash-tolerant takes bound claims by leases (`Coordination.FencedLeases`), a
 model of `OptimisticRetries`, which validates at commit time and holds nothing across steps, is
 obstruction-free.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

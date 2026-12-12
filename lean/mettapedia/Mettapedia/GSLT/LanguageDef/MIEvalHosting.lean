@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DerivedHosting
-import Mettapedia.GSLT.LanguageDef.MIEvalEncoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivedHosting
+public import Mettapedia.GSLT.LanguageDef.MIEvalEncoding
 
 /-!
 # MeTTa evaluator tables as hosted LanguageDef reachability inputs
@@ -10,6 +12,9 @@ generic derived hosting.  It does not define a checker and it does not validate
 execution traces; it only exposes the same rewrite data to the generic
 table-to-signature lowering.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MIEvalHosting
 

@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
 
 /-!
 # Stages closed under anti-foundation: one chain at the inaccessible heights
@@ -26,6 +28,9 @@ The height `ω` is not covered by the uniqueness theorem: `B_ℵ₀` is closed u
 and whether a smaller stage of height `ω` is (the hypersets with a finite picture) is not
 decided here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

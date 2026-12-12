@@ -1,6 +1,8 @@
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Tactic.Linarith
-import Mettapedia.GroupTheory.Perm.CycleCount
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Tactic.Linarith
+public import Mettapedia.GroupTheory.Perm.CycleCount
 
 /-!
 # Rotation systems of simple graphs and their Euler characteristic
@@ -24,6 +26,8 @@ map whose faces all have at least five sides has `12 + ∑_{k ≥ 7} (k - 6) p_k
 Face counts of concrete rotation systems are decided through
 `Equiv.Perm.cycleCount` (`faceCount_eq_cycleCount`).
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

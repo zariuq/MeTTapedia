@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationExtensionalApplications
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofCompilerCompleteness
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationExtensionalApplications
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofCompilerCompleteness
 
 /-!
 # All eight proof operations at the common material signature
@@ -11,6 +13,9 @@ comparison prepare the pointwise premise at its exact dependent product.
 Every optional operation is computationally available, with its typing and
 substitution laws; this algebra can therefore host every retained HOL rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -24,7 +29,7 @@ open SetOperationExtensionalProfile
 open SetOperationExtensionalApplications
 open SetOperationSignature (proofName)
 
-private def constructive : Operations reading proofName :=
+def constructive : Operations reading proofName :=
   HOLPredicateEqualityOperations.operations signature proofName fresh
 
 def rawOperations : RawOperations Unit :=

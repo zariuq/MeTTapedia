@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureCodeEmbedding
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureCodeEmbedding
 
 /-!
 # Complete finite-stage proof recovery data
@@ -10,6 +12,9 @@ finite-stage derivation and the complete comparison to the merged language.
 It does not identify raw contexts or assume that equation extensions are
 faithful.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

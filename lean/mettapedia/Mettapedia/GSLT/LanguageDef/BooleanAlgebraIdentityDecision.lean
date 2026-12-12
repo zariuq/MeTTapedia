@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.Logic.StoneGunkDuality
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.Logic.StoneGunkDuality
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Finite decision of identities in infinite Boolean semantic bases
@@ -19,6 +21,9 @@ atomless algebra.  This module proves that statement rather than assuming it:
 The result is an equational decision procedure.  It is not quantifier
 elimination for the full first-order theory of atomless Boolean algebras.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -249,7 +254,7 @@ def TruthTableValid {Var : Type uVar} (equation : Equation Var)
     forall assignment : BoolAssignment Var, assignment ∈ rows ->
       equation.left.eval assignment = equation.right.eval assignment
 
-private instance truthTableValidDecidable
+instance truthTableValidDecidable
     {Var : Type uVar} [Fintype Var] [DecidableEq Var]
     (equation : Equation Var) (rows : TruthTableCertificate Var) :
     Decidable (TruthTableValid equation rows) := by
@@ -287,7 +292,7 @@ theorem truthTableChecker_authority
     · intro assignment _
       exact valid assignment
 
-private instance boolValidDecidable
+instance boolValidDecidable
     {Var : Type uVar} [Fintype Var] [DecidableEq Var]
     (equation : Equation Var) : Decidable (BoolValid equation) := by
   unfold BoolValid ValidIn
@@ -307,7 +312,7 @@ def decisionKernel
 /-- The infinite-primary model used by the Stone-gunk authority. -/
 abbrev CantorAlgebra := Clopens (Nat -> Bool)
 
-private instance cantorAlgebraNontrivial : Nontrivial CantorAlgebra := by
+protected instance cantorAlgebraNontrivial : Nontrivial CantorAlgebra := by
   constructor
   refine ⟨⊥, ⊤, ?_⟩
   intro equal

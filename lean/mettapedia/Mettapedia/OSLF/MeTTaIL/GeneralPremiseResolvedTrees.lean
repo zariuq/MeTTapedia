@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
-import Mettapedia.OSLF.Framework.GeneralFiniteWorkUniqueness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
+public import Mettapedia.OSLF.Framework.GeneralFiniteWorkUniqueness
 
 /-!
 # Actual continuation trees with resolved primitive work
@@ -10,6 +12,9 @@ Their cleanliness is proved from admitted projections and retained query
 invariants. Uniqueness of actual expansion trees connects these proofs to
 the ordinary terminating executor, without replacing its work or answers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

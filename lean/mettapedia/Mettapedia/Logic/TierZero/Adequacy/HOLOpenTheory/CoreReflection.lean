@@ -1,14 +1,19 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Core
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Core
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
 
 /-! Reflection at a typed source instruction. The input recipe states operand
 shapes and typing independently of either kernel. Output hypotheses and axiom
 identities travel alongside the proof judgment, which carries no provenance
 field of its own. -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleCore
 
-open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 def equality (x y : CanonicalTerm) (ty : x.ty = y.ty) : CanonicalTerm :=
@@ -191,13 +196,13 @@ theorem axiom_reflects (policy : AxiomPolicy) (sq : Sequent) (b : sq.IsBool)
 
 end Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleCore
 
-/-! The OpenTheory implementation of a single Kernel2 TRANS is REFL on the
+/-! The OpenTheory implementation of a single LogicalFramework TRANS is REFL on the
 partially applied equality predicate, followed by app and eqMp. Each step
 carries the union of the axiom tags of its actual premises. -/
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleCore
 
-open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 /-- Both routes derive one sequent with the exact union of the source grants. -/

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderSource
+module
+
+public import Mettapedia.Logic.Prolog.ReaderSource
 
 /-!
 # Checked reflection of canonical Prolog clauses
@@ -16,6 +18,9 @@ to obtain executable equality at this boundary. Every compound/control marker
 carries or determines its child count, so no constructor, symbol, argument,
 or variable identity is omitted.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ClauseReflection
 

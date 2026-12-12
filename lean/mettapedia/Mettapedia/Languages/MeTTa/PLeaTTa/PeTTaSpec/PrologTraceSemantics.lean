@@ -6,7 +6,11 @@ Trusted boundary: an abstract ordered-call protocol; imported implementations
   must be justified separately by replayable traces.
 Main exports: OrderedCallProtocol, Process, RawStep, Transition, Steps
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologSemantics
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.Trace
 
@@ -1076,7 +1080,7 @@ inductive State
   | uncaughtCut (session : protocol.Session) (scope : CutScopeId)
       (continuation : Process Request Token Reply Answer Effect Exception)
 
-private def RawTarget.toState
+def RawTarget.toState
     (protocol : OrderedCallProtocol Request Token Reply Effect Exception)
     (session : protocol.Session) :
     RawTarget Request Token Reply Answer Effect Exception →

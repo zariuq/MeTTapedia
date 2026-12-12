@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyStreaming
-import Mettapedia.Languages.MeTTa.HE.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyStreaming
+public import Mettapedia.Languages.MeTTa.HE.Eval
 
 /-!
 # Typed application execution and profile-boundary controls
@@ -10,6 +12,9 @@ merge/binder paths. The final controls check the recursive HE model's tagged
 argument success protocol on raw `Error` data. This example does not assert
 unrestricted correspondence between the two evaluator profiles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

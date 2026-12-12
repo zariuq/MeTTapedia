@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ClosureCriteria
-import Mettapedia.GSLT.LanguageDef.CheckerGSLT
+module
+
+public import Mettapedia.GSLT.Core.ClosureCriteria
+public import Mettapedia.GSLT.LanguageDef.CheckerGSLT
 
 /-!
 # Submission outcomes for Boolean checker families
@@ -33,6 +35,8 @@ the status algebra and its exact refinement laws, not a prematurely fixed ABI.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKDefaultProfile`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKDefaultProfile`; it is now `Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSpectrum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSpectrum
 
 /-!
 # The experimenter: intervention between firings
@@ -46,6 +48,8 @@ triggers at the ports, have equal readouts and are not open bisimilar
 (`Copying.readout_strictly_coarser`); telling them apart takes two experiments from the state
 reached after `a`, that is, a copy of it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

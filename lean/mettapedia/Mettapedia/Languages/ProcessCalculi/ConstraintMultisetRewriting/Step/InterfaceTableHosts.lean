@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SameHost
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementFreshTarget
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RecordedChoice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SameHost
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementFreshTarget
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RecordedChoice
 
 /-!
 # The feature table, with the carrier of each cell
@@ -32,6 +34,9 @@ Other carriers: the rational step is the first-order step over `Frames.ofSubstit
 (the committing step `committing_sound_not_covering`), `PreparedStep` and `RecordedChoice`; the
 two-sorted declaration frames carry `SettlementCoverage.FreshTarget` (`strong_form_strictly_stronger`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.DemandRoute
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.DemandRoute
 
 /-!
 # The compiler, rule by rule
@@ -28,6 +30,9 @@ nothing (`Premises.PerRule.composedRules`). The compiled move clauses stay in it
 * **Negative control** (`stepMove_starts`): the move by a step, hosted as it is, starts an instance at the image of
   every place, whether or not a rule applies there; it is a seed of the whole step relation in another form.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

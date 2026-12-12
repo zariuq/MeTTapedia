@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedFlexProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameFlexPairControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedFlexProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameFlexPairControls
 
 /-!
 # Both repeated-spine models survive a strict named-pair decrease
@@ -9,6 +11,8 @@ repeated occurrence. Both factor through the actual fresh-helper update
 with smaller active work. Recoverable binding still refuses disjoint
 dependencies that require the fresh common interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

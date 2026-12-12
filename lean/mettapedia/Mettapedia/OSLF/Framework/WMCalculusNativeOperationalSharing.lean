@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.LanguagePresheafSharing
-import Mettapedia.OSLF.Framework.WMCalculusEncoding
-import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
+module
+
+public import Mettapedia.OSLF.Framework.LanguagePresheafSharing
+public import Mettapedia.OSLF.Framework.WMCalculusEncoding
+public import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
 
 /-!
 # Typed WM steps in the shared operational presheaf lambda theory
@@ -16,6 +18,9 @@ interpretation of the three-sorted WM syntax. It does not give a sorted
 multi-argument categorical action or a free classifying universal property;
 the four typed constructors are declared separately in the authored grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

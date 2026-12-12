@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Agda.SourceEvidence.CodecExecution
+module
+
+public import Mettapedia.Languages.Agda.SourceEvidence.CodecExecution
+
+@[expose] public section
 
 open Lean Lean.Elab.Command
 

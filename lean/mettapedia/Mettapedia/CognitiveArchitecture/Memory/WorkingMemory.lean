@@ -1,9 +1,11 @@
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.List.MinMax
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
 
 /-!
 # A bounded working memory with attention and forgetting
@@ -63,6 +65,8 @@ names the evidential base of the forgotten conclusion, so the conclusion can
 return when that base changes. Writeback is an event that keeps the derived
 status and the premises of the belief.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

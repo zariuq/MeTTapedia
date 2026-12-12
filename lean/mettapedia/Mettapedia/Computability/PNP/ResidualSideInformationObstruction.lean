@@ -1,4 +1,6 @@
-import Mathlib.Data.Nat.Basic
+module
+
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # P vs NP crux: residual side information cannot be source-only data
@@ -14,6 +16,8 @@ Any repair that keeps such residual information must either prove that the
 residual is determined by the source summary, or expose it as a genuine side
 channel to be handled by the side-channel/resolving-mass theory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

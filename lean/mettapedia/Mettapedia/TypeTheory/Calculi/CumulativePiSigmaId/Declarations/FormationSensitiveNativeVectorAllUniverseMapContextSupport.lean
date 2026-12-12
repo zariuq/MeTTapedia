@@ -1,13 +1,20 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMaps
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextReplay
-import Mettapedia.Tools.KernelReflexivity
+module
 
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMaps
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMaps
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextReplay
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextReplay
+public import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.Tools.KernelReflexivity
 /-! # Exact context dependence of the two native Vector universe maps
 
 Both supplied certificates read every slot in the four-entry telescope.
 Consequently their original full replay accepts exactly the reference
 telescope, although they establish different types for different programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

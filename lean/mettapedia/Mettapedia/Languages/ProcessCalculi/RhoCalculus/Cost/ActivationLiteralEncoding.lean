@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedConfigClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Encoding
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedConfigClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Encoding
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Injective literal authority transport to the existing raw runtime
@@ -10,6 +12,9 @@ The complete generated signature pattern is encoded as one ground string.
 Relabelling preserves cost constructors, quotation boundaries and ordered
 stacks. It does not interpret a signature product as a sum of two keys.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

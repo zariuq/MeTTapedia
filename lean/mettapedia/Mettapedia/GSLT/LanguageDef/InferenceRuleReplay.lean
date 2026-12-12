@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-! A node check after its local rule has been instantiated. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

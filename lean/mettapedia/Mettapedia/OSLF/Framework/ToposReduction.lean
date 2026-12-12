@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mathlib.CategoryTheory.Subfunctor.Basic
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mathlib.CategoryTheory.Subfunctor.Basic
 
 /-!
 # Internal Presheaf Reduction Relation for OSLF
@@ -15,6 +17,9 @@ This gives a concrete internal relation object in `Psh(C)`.  Primitive
 executable steps embed into it; a general semantic edge decomposes into an
 equation change, one executable primitive step, and another equation change.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ToposReduction
 

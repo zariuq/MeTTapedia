@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.HOLProofInference
-import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+module
+
+public import Mettapedia.Languages.Megalodon.HOLProofInference
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+
+@[expose] public section
 
 /-!
 # Native universal specialization by simultaneous substitution
@@ -62,3 +66,5 @@ theorem allE3 {program : Pf}
 #print axioms allE3
 
 end Mettapedia.Languages.Megalodon.HOLProofSpecialization
+
+end

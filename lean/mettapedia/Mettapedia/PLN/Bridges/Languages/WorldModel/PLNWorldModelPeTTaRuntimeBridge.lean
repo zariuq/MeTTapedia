@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
-import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
+public import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # PeTTa Minimal-Instruction -> WM Obligation Bridge
@@ -17,6 +19,9 @@ WM strength/consequence interface already used by other bridges, without touchin
 TwoSortPiSigmaId `A/B/C1` and without smuggling MM2 execution metadata into the
 logical statement.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
 

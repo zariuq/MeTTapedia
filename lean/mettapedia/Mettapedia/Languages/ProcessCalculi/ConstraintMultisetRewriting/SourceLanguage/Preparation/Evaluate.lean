@@ -1,4 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Services
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Services
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Services
+@[expose] public section
 
 /-!
 # Direct evaluation of one source alternative
@@ -122,7 +127,7 @@ def evaluate (world : ExecutionWorld Storage) (knowledge : List (Constraint κ �
       | none =>
         some ⟨world, [⟨knowledge, .eval body, frames, cells⟩], by
           rw [result] at erasure
-          apply Move.removeMissing _ _ _ _ _ _ _ handle determined
+          apply Move.removeAbsent _ _ _ _ _ _ _ handle determined
           intro row member solved
           have rejected := erasure row member
           change machine.solver.satisfiable (knowledge ++ rowUse world.scope row datum) = false at rejected
@@ -207,7 +212,7 @@ theorem available_of_move {world : ExecutionWorld Storage} {branch : Branch κ �
       dsimp only
       split <;> rfl
     | absent missing => exact (missing handle determined).elim
-  | removeMissing knowledge space datum _ _ _ handle determined _ =>
+  | removeAbsent knowledge space datum _ _ _ handle determined _ =>
     simp only [reduce, evaluate]
     cases machine.solver.address knowledge space with
     | found =>
@@ -255,3 +260,5 @@ theorem reduce_none_iff {world : ExecutionWorld Storage} {branch : Branch κ Γ 
 end Evaluation
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation
+
+end

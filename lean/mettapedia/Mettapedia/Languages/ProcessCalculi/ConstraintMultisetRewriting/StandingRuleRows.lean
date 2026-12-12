@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeups
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PropagationHistory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeups
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PropagationHistory
 
 /-!
 # A standing rule's installation is a physical shared read
@@ -13,6 +15,8 @@ Repeat and once-per-read-selection are explicit profiles. The latter uses
 the existing propagation history with the stable installation occurrence,
 not a newly allocated output or activation scope, as its identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

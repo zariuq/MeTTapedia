@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackQuoteSafety
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackQuoteSafety
 
 /-!
 # Exact comparison with the authored closed rho carrier
@@ -8,6 +10,9 @@ quote-safe-representative criterion gives precisely the canonical elements of
 the actual authored closed name and process carriers. This comparison keeps
 the full intrinsic quotient and the sealing admission as separate structures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

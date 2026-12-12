@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Spec.Protocol
-import Mettapedia.Languages.VibeITP.Spec.Execution
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Protocol
+public import Mettapedia.Languages.VibeITP.Spec.Execution
 
 /-!
 # Observation-bearing kernel protocol
@@ -10,6 +12,8 @@ and its output length before publishing the execution theorem and output term.
 The observation ledger records successful publication. Physical realization
 is a separate condition on observations supplied by the execution capability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.ChronologicalInsertion
-import Mettapedia.Computability.BinaryListAppendProgram
-import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
-import Mettapedia.Computability.PhysicalStatementCache
+module
+
+public import Mettapedia.Languages.HOLLight.ChronologicalInsertion
+public import Mettapedia.Computability.BinaryListAppendProgram
+public import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
+public import Mettapedia.Computability.PhysicalStatementCache
 /-!
 # Original chronological insertion instructions and exact execution
 
@@ -11,6 +13,9 @@ the complete configuration and every original transition. The concrete writer
 reuses the original binary append and physically packs the retained root.
 The completion law has the original exact certificate and input clock.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

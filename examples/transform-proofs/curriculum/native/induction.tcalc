@@ -1,0 +1,56 @@
+(store set)
+(prefix "lesson_induction_")
+(store-map prop)
+(store-map signature)
+(store-map inference)
+(store-map proved)
+
+(mode assumptions (in $premises $conclusion) (out $obligation))
+(mode check-case (in $method $schema) (out $evidence))
+(mode check-cases (in $method $names) (out $evidence))
+(mode check-induction (in $goal $proof) (out $evidence) export)
+
+(infer empty-context --- (assumptions nil $q $q))
+(infer premise
+  (assumptions $tail $q $then)
+  ----------------------------------------------------------------
+  (assumptions (cell (same $p) $tail) $q (implies $p $then)))
+(infer context-member
+  (assumptions $tail $q $then)
+  ----------------------------------------------------------------
+  (assumptions (cell (member $p) $tail) $q (implies $p $then)))
+(infer under-assumption
+  (assumptions $tail $q $then)
+  ----------------------------------------------------------------
+  (assumptions (cell (under $p $q0) $tail) $q
+               (implies (implies $p $q0) $then)))
+
+(infer truth-case
+  (assumptions $premises $conclusion $obligation)
+  (all-valuations $variables nil $obligation $proof)
+  ----------------------------------------------------------------
+  (check-case truth (schema $variables $premises $conclusion) $proof))
+(infer finished --- (check-cases $method nil end))
+(infer constructor-case
+  (inference $name $schema)
+  (check-case $method $schema $proof)
+  (check-cases $method $rest $cases)
+  -----------------------------------------------------------------------
+  (check-cases $method (cell $name $rest) (case $name $proof $cases)))
+
+(infer infer-cases
+  (signature $theory $names)
+  (check-cases truth $names $cases)
+  ---------------------------------------------------------------------------
+  (check-induction (preserves-truth $theory) (induct derivation)
+                   (induct derivation $cases)))
+(infer check-written-cases
+  (check-induction $goal (induct derivation) (induct derivation $cases))
+  ---------------------------------------------------------------------------
+  (check-induction $goal (induct derivation $cases) (induct derivation $cases)))
+(admit check
+  (read (prove $name $goal $proof))
+  (absent (proved $name $_value))
+  (check-induction $goal $proof $checked)
+  -----------------------------------------------
+  (proved $name (certified $goal $checked)))

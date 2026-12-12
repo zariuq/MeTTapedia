@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsStatementLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsStatementLowering
 
 /-!
 # Statement execution through actual compiled children
@@ -11,6 +13,8 @@ the actual frame, cell tags, fault state and normally reached checked scope.
 These laws do not supply arbitrary call/heap contracts or replace
 continuation-aware reflection for label-bearing whole blocks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

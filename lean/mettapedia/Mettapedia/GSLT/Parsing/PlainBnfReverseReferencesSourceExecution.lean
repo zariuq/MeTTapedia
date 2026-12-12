@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfTrieOverwriteSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfTrieOverwriteSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
 
 /-!
 # Authored reverse-reference bucket updates
@@ -10,6 +12,9 @@ independent observation is an ordinary list fold over the existing sparse
 trie. Complete node payloads and pre-existing bucket tails remain opaque data.
 This is not whole-worklist or generated-runtime correspondence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfReverseReferencesSourceExecution
 

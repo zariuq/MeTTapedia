@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Characterization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Characterization
 
 /-!
 # The step of a finite program has finitely many results, found in a bounded search
@@ -32,6 +34,9 @@ rules (`infinitely_branching_not_finite`).
   frame-closed relation, among them `Rewrites [freeMake]`, with infinitely many ground rules
   (`guess_presented`), and no finite list of range-restricted rules does (`guess_not_finite`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +106,7 @@ range-restricted positive program read as finitely many bags. -/
 theorem results_finite {O : Type uO} [DecidableEq O] (rules : List SRule)
     (fragment : ∀ r ∈ rules, RangeRestrictedPositive r) {s : SState O} {M : Multiset Expr}
     (reads : ReadsBag s M) :
-    {bag' | ∃ (g : Firing O E {r | r ∈ rules} s.frame)
+    {bag' | ∃ (g : Firing O E (Program.ofList rules) s.frame)
         (admitted : (schematicStep O rules).Admits (s := s) g),
         ReadsBag ((schematicStep O rules).result g admitted) bag'}.Finite := by
   refine (successors_finite rules (fun r member => (fragment r member).2.2) M).subset ?_
@@ -142,7 +147,7 @@ theorem unrestricted_infinite : {M' | Rewrites [freeMake] 0 M'}.Infinite := by
 /-- **A program of any size may branch infinitely**: that relation is rewriting by a set of positive ground
 rules. -/
 theorem guess_presented :
-    ∃ P : Program (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧
+    ∃ P : Program.{0, 0, 0} (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧
       ∀ M M', SetRewrites P M M' ↔ Rewrites [freeMake] M M' :=
   (presented_iff_frameClosed _).mpr fun _ _ N related => rewrites_frame N related
 

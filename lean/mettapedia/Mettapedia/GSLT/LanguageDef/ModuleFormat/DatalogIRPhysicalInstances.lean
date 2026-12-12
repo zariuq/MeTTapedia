@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRInstanceMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRInstanceMatching
 
 /-! Source matches reconstruct the physical fact representation used by the
 native provider. Anonymous slots are local to the actual body occurrence. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

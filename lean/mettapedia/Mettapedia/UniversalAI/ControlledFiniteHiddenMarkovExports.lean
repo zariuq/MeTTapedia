@@ -1,6 +1,36 @@
-import Mettapedia.Logic.WMControlledFiniteHiddenMarkovCredal
-import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovUniversalPredictionBridge
-import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovPlanningExamples
+module
+
+public import Mettapedia.Logic.WMControlledFiniteHiddenMarkovCredal
+public import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovUniversalPredictionBridge
+public import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovPlanningExamples
+
+public meta import Mettapedia.Logic.WMControlledFiniteHiddenMarkovCredal
+import all Mettapedia.Logic.WMControlledFiniteHiddenMarkovCredal
+public meta import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovUniversalPredictionBridge
+import all Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovUniversalPredictionBridge
+public meta import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovPlanningExamples
+import all Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovPlanningExamples
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Controlled Finite HMM Exports (Recommended Import Interface)
@@ -313,3 +343,5 @@ theorem controlledHMM_example_ambiguous_optimalValue_mem_interval_and_no_uniqueA
   ambiguousControlledFamily_optimalValue_mem_interval_and_no_uniqueAction
 
 end Mettapedia.UniversalAI
+
+end

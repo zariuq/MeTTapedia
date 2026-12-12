@@ -1,5 +1,18 @@
-import Mettapedia.TypeTheory.PresheafDependentIdentity
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.TypeTheory.PresheafDependentIdentity
+public import Mathlib.CategoryTheory.Discrete.Basic
+
+import all Mettapedia.TypeTheory.PresheafDependentIdentity
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Controls for the dependent family--slice comparison
@@ -30,7 +43,7 @@ def projection : values ⟶ base where
 def point : Contextᵒᵖ := Opposite.op (Discrete.mk ())
 
 abbrev finiteFibre (n : Nat) :=
-  ((fibreFunctor base).obj (Over.mk projection)).obj ⟨point, n⟩
+  ((fibreFunctor base).obj (Over.mk projection)).obj { obj := point, val := n }
 
 /-- The zero fibre is genuinely empty. -/
 theorem zeroFibre_empty : IsEmpty (finiteFibre 0) := by
@@ -75,3 +88,5 @@ theorem dependent_identity_retains (n : Nat) (index : Fin n) :
   identity_retains_value projection point ⟨n, index⟩
 
 end Mettapedia.TypeTheory.DisplayedPresheafSliceControls
+
+end

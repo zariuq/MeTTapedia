@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13ChargedPublicBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ChargedPublicBudgetObstruction
+
+@[expose] public section
 
 /-!
 # PNP v13: finite charged-public transport certificates
@@ -197,3 +201,5 @@ theorem v13SharedChargedAtomCoordinateSum_eq (targetCount : Nat) :
   simp [v13SharedChargedAtomCoordinateSum]
 
 end Mettapedia.Computability.PNP
+
+end

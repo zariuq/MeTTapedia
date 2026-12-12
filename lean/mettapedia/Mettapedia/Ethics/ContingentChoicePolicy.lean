@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.ContingentChoice
-import Mettapedia.GSLT.Core.ResolverAttainment
+module
+
+public import Mettapedia.Ethics.ContingentChoice
+public import Mettapedia.GSLT.Core.ResolverAttainment
 
 /-! # Synthesizing a policy from the whole finite choice point
 
@@ -8,6 +10,9 @@ menu or supply an explicit selection rule to realize a plan.
 Any total resolver that takes its answer from this menu synthesizes a plan
 that meets the same bounded all-replies contract.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Ethics.ContingentChoice
 variable {W A Q B : Type*}
@@ -21,7 +26,7 @@ abbrev Pick (X : Type*) := (head : X) → (tail : List X) → {x // x ∈ head :
 def Pick.byScore {X V : Type*} [LinearOrder V] (score : X → V) : Pick X := fun head tail =>
   ⟨GSLT.ResolverAttainment.best score head tail, (GSLT.ResolverAttainment.best_spec score head tail).1⟩
 
-private def pick? {X : Type*} (pick : Pick X) : List X → Option X
+def pick? {X : Type*} (pick : Pick X) : List X → Option X
   | [] => none
   | head :: tail => some (pick head tail).val
 

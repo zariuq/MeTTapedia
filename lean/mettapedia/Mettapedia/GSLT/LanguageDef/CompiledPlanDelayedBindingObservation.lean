@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
-import Mettapedia.GSLT.LanguageDef.CompiledPlanActivationViewCompilation
+module
+
+public import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanActivationViewCompilation
 
 /-!
 # Compiled-plan matching as a delayed binding observation
@@ -14,6 +16,8 @@ capability.  It does not add another matcher or term representation.  A
 consumer capable of capturing a variable-bearing source application remains
 outside the admitted activation-view fragment and must use the reference path.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

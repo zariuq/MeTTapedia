@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInstance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInstance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatch
 
 /-!
 # Refutation by a rigid out-of-scope local, with flexible spines anywhere
@@ -17,6 +19,8 @@ locals are among `x̄`. Equal normal terms have the same support, so no solution
 (`refuted_rigidOccurrence`). The rule that reads this on codes, for any metavariable, is
 `ContextualDependentPatternFiring.readingRefute`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

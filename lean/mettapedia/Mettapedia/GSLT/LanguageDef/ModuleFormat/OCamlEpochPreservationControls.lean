@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochResultPreservation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochResultPreservation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointControls
 
 /-! A source value remains pending across a real cache append and normalized
 restart. Values and faults are distinct, terminal faults cannot react, and
 a finite source result constrains every observed runner prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

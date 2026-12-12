@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopedDispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexWakeup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopedDispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexWakeup
 
 /-!
 # Reordered rigid arguments with a dependent result
@@ -11,6 +13,9 @@ F y x = refl x. Exchanging the independent rigid parameters exposes an
 eta-pattern; the actual dispatcher computes F := lambda a b. refl b.
 Every solution of the original scoped equation factors through that answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

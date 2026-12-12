@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
 
 /-!
 # A typed term keeps its set value along every reduction
@@ -28,6 +30,8 @@ keep the value: the model reads functions as traces, the trace of a function doe
 record its domain, so two function types with different domains can have one set, and a
 package may declare them equal (`Instances.MegalodonHOTG.ReductionValueControls`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

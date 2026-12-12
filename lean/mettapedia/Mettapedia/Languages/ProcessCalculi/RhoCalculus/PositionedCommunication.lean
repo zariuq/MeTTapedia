@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.OSLF.Framework.RedexPosition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.OSLF.Framework.RedexPosition
 
 /-! # Transporting a rho step to a parallel component
 
@@ -7,6 +9,8 @@ A general syntax address can point into an input continuation or a name
 quotation. The PAR_ANY rule has a narrower premise: every surrounding
 constructor on that path is a concrete parallel bag. COMM itself uses
 semantic communication substitution, not ordinary beta substitution. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.PositionedCommunication
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.RedexPosition

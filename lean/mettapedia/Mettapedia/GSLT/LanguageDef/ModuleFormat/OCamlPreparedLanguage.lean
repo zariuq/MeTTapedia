@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparationReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparationReadback
 
 /-! Successful preparation preserves the authored grammar and equations;
 only the name and generated rewrite list are replaced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

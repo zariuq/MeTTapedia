@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Delaying case-body materialization across ordered selection
@@ -15,6 +17,8 @@ the selected occurrence, state bindings, final world and complete trace.
 The cost result counts source-body nodes visited by materialization only;
 pattern preparation, frame retention and native allocation are not covered.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.DelayedCaseMaterialization

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlHistory
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafService
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlHistory
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafService
 
 /-!
 # Retained argument-control protocol controls
@@ -13,6 +15,9 @@ fixtures supplying already-evaluated duplicate occurrences. These checks do
 not establish native callback or export correspondence.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.NativeArgumentControlControls
@@ -24,20 +29,20 @@ open NativeArgumentControlHistory
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 open NativeArgumentProjection (Snapshot)
 
-private def a : Atom := .symbol "a"
-private def b : Atom := .symbol "b"
-private def pick : Atom := .expression [.symbol "pick"]
-private def choice : Atom := .symbol "Choice"
-private def errorData : Atom := .expression [.symbol "Error", .symbol "held"]
-private def nested : Atom := .expression [.symbol "let", .var "x", pick,
+def a : Atom := .symbol "a"
+def b : Atom := .symbol "b"
+def pick : Atom := .expression [.symbol "pick"]
+def choice : Atom := .symbol "Choice"
+def errorData : Atom := .expression [.symbol "Error", .symbol "held"]
+def nested : Atom := .expression [.symbol "let", .var "x", pick,
   .expression [.symbol "quote", .expression [.symbol "Pair", .var "x", .var "x"]]]
-private def empty : Bindings := ⟨[], []⟩
-private def bound : Bindings := ⟨[("x", a)], []⟩
-private def arguments : TypedApplyState := ⟨.symbol "same", [pick], [choice], 0, [], empty⟩
-private def resolved : Prepared := ⟨choice, pick, {dialect := .he}⟩
-private def ops : Operations := ⟨fun _ evaluated => some evaluated, fun environment _ _ => some environment⟩
-private def config (frames : List Frame) : Configuration := ⟨frames, [], 7, 0, [], 0⟩
-private def start : Configuration := config [.enter arguments]
+def empty : Bindings := ⟨[], []⟩
+def bound : Bindings := ⟨[("x", a)], []⟩
+def arguments : TypedApplyState := ⟨.symbol "same", [pick], [choice], 0, [], empty⟩
+def resolved : Prepared := ⟨choice, pick, {dialect := .he}⟩
+def ops : Operations := ⟨fun _ evaluated => some evaluated, fun environment _ _ => some environment⟩
+def config (frames : List Frame) : Configuration := ⟨frames, [], 7, 0, [], 0⟩
+def start : Configuration := config [.enter arguments]
 
 theorem initial_history_is_admitted : HistoryInv start :=
   history_empty _ (by simp [PlainFrames, Plain]) 7
@@ -92,9 +97,9 @@ theorem normalization_requests_normal_form_service :
 theorem entry_returns_a_preparation_request :
     inspect ops start = call start [] (.prepare arguments) := rfl
 
-private def waitPrepare : Configuration := issue start [] (.prepare arguments)
-private def prepReply : Reply := ⟨(request waitPrepare (.prepare arguments) 0).endpoint, .prepared resolved, 5⟩
-private def preparedState : Configuration := replied waitPrepare [] prepReply [.prepared arguments resolved]
+def waitPrepare : Configuration := issue start [] (.prepare arguments)
+def prepReply : Reply := ⟨(request waitPrepare (.prepare arguments) 0).endpoint, .prepared resolved, 5⟩
+def preparedState : Configuration := replied waitPrepare [] prepReply [.prepared arguments resolved]
 
 theorem pending_preparation_history_is_admitted : HistoryInv waitPrepare :=
   issue_history initial_history_is_admitted [] (by simp [PlainFrames]) (.prepare arguments)
@@ -142,8 +147,8 @@ theorem full_saved_configuration_round_trip :
 theorem substituted_call_requests_evaluation :
     inspect ops preparedState = call preparedState [] (.evaluate arguments resolved) := rfl
 
-private def duplicateResults : ResultList := [(a, bound), (a, bound), (b, empty)]
-private def selected : Snapshot := selectedSnapshot arguments resolved duplicateResults
+def duplicateResults : ResultList := [(a, bound), (a, bound), (b, empty)]
+def selected : Snapshot := selectedSnapshot arguments resolved duplicateResults
 
 theorem wait_eval_retains_duplicate_order_and_provenance :
     selected.pending = duplicateResults := rfl
@@ -190,10 +195,10 @@ theorem unchanged_error_source_is_data :
       .child (errorData, bound)
         (activate {selected with original := errorData, outcomes := [(errorData, bound)]} errorData bound) := rfl
 
-private def binderDomain : Atom := .expression [.symbol "Binder", .symbol "x", choice]
-private def dependentArguments : TypedApplyState := {arguments with argTypes := [binderDomain]}
-private def dependentPrepared : Prepared := {resolved with policy := {dialect := .prime, dependentTelescope := true}}
-private def binderOps : Operations := {ops with extend := fun environment domain _ => if domain == binderDomain then some environment else none}
+def binderDomain : Atom := .expression [.symbol "Binder", .symbol "x", choice]
+def dependentArguments : TypedApplyState := {arguments with argTypes := [binderDomain]}
+def dependentPrepared : Prepared := {resolved with policy := {dialect := .prime, dependentTelescope := true}}
+def binderOps : Operations := {ops with extend := fun environment domain _ => if domain == binderDomain then some environment else none}
 
 theorem evaluation_domain_is_resolved_but_binder_domain_is_original :
     dependentPrepared.domain = choice ∧ originalDomain dependentArguments = binderDomain := ⟨rfl, rfl⟩
@@ -208,12 +213,12 @@ theorem evaluated_binder_extension_uses_original_telescope_domain :
 theorem replacing_original_domain_with_resolved_domain_would_fail :
     binderOps.extend bound dependentPrepared.domain a = none := rfl
 
-private def evalWait : Configuration := issue preparedState [] (.evaluate arguments resolved)
-private def effectRequest : Atom := .expression [.symbol "println!", .symbol "hello"]
-private def effectToken : Atom := .expression [.symbol "opaque-evaluation-continuation", nested]
-private def effectReply : Reply := ⟨(request evalWait (.evaluate arguments resolved) 2).endpoint,
+def evalWait : Configuration := issue preparedState [] (.evaluate arguments resolved)
+def effectRequest : Atom := .expression [.symbol "println!", .symbol "hello"]
+def effectToken : Atom := .expression [.symbol "opaque-evaluation-continuation", nested]
+def effectReply : Reply := ⟨(request evalWait (.evaluate arguments resolved) 2).endpoint,
   .effectRequired effectToken effectRequest, 3⟩
-private def effectWait : Configuration := replied evalWait [] effectReply
+def effectWait : Configuration := replied evalWait [] effectReply
   [.waiting (.effect arguments resolved effectToken effectRequest) 0]
 
 theorem effect_reply_suspends_with_retained_evaluation :
@@ -231,9 +236,9 @@ theorem inspecting_effect_does_not_commit_or_charge_it :
 
 theorem effect_wait_does_not_publish_answers : effectWait.emitted = [] := rfl
 
-private def returnedEffect : Reply := ⟨(request effectWait (.effect arguments resolved effectToken effectRequest) 3).endpoint,
+def returnedEffect : Reply := ⟨(request effectWait (.effect arguments resolved effectToken effectRequest) 3).endpoint,
   .effectReturned (.symbol "ack"), 7⟩
-private def resumeWait : Configuration := replied effectWait [] returnedEffect
+def resumeWait : Configuration := replied effectWait [] returnedEffect
   [.waiting (.resumeEvaluation arguments resolved effectToken (.symbol "ack")) 0]
 
 theorem effect_return_resumes_the_exact_saved_evaluation :
@@ -266,7 +271,7 @@ theorem unavailable_wait_eval_collector_drops_only_this_branch :
 
 /-- Finite service fixture for complete argument traversals. It returns
 already-evaluated occurrences and never implements expression reduction. -/
-private def fixtureReply : Waiting → ReplyValue
+def fixtureReply : Waiting → ReplyValue
   | .prepare state => .prepared ⟨originalDomain state, original state, {dialect := .he}⟩
   | .transform _ prepared => .transformed (.value prepared.bound)
   | .evaluate _ prepared | .resumeEvaluation _ prepared _ _ =>
@@ -274,7 +279,7 @@ private def fixtureReply : Waiting → ReplyValue
   | .effect _ _ _ _ => .effectReturned (.symbol "ack")
   | .continuation _ _ => .continuationEntered
 
-private def drive : Nat → Configuration → Configuration
+def drive : Nat → Configuration → Configuration
   | 0, state => state
   | fuel + 1, state =>
     match inspect ops state with
@@ -286,7 +291,7 @@ private def drive : Nat → Configuration → Configuration
     | .finish after => after
     | .fail _ => state
 
-private def independentArguments : TypedApplyState :=
+def independentArguments : TypedApplyState :=
   ⟨.symbol "pair", [pick, pick], [choice, choice], 0, [], empty⟩
 
 theorem complete_shared_argument_traversal_keeps_two_correlated_selections :
@@ -324,14 +329,14 @@ theorem pending_service_is_visible_at_every_positive_budget (fuel : Nat) :
 
 /-! ## Checked callbacks, ordered occurrences and retained boundaries -/
 
-private def fixtureEnvironment : Environment Atom Atom Atom Atom := fun endpoint =>
+def fixtureEnvironment : Environment Atom Atom Atom Atom := fun endpoint =>
   match readEndpoint endpoint with
   | some (_, service, _) => ([], .returned (replyData ⟨endpoint, fixtureReply service, 1⟩))
   | none => ([], .faulted (.symbol "invalid-endpoint"))
 
-private def closedFixture := (interactionMachine ops .stop).close interactionCallback fixtureEnvironment
+def closedFixture := (interactionMachine ops .stop).close interactionCallback fixtureEnvironment
 
-private def answerOccurrences (events : List Atom) : ResultList :=
+def answerOccurrences (events : List Atom) : ResultList :=
   events.filterMap fun
     | .expression [.symbol "answer", result] => TypedApplyEncoding.readResult result
     | _ => none
@@ -363,9 +368,9 @@ theorem checked_callback_releases_complete_stack :
     (closedFixture.run 40 (.active start)).2 = .finished (configurationData (drive 40 start)) ∧
       (drive 40 start).frames = [] := ⟨rfl, by decide⟩
 
-private def wrongReply : Reply := {prepReply with value := .continuationEntered}
-private def wrongData : Atom := replyData wrongReply
-private def refused : Interaction := .refused .wrongKind waitPrepare wrongData
+def wrongReply : Reply := {prepReply with value := .continuationEntered}
+def wrongData : Atom := replyData wrongReply
+def refused : Interaction := .refused .wrongKind waitPrepare wrongData
 
 theorem decoded_wrong_reply_kind_is_refused :
     readReply wrongData = some wrongReply ∧
@@ -411,9 +416,9 @@ theorem consumed_callback_cannot_charge_again :
       .refused .noPending preparedState (replyData prepReply) ∧
       preparedState.externalWork = 5 ∧ preparedState.replyHistory = [0] := ⟨rfl, rfl, rfl⟩
 
-private def refusingEnvironment : Environment Atom Atom Atom Atom := fun _ => ([], .returned wrongData)
-private def retrying := (interactionMachine ops .retry).close interactionCallback refusingEnvironment
-private def refusalEvents : List Atom := [callEventData prepReply.endpoint, replyEventData (.returned wrongData)]
+def refusingEnvironment : Environment Atom Atom Atom Atom := fun _ => ([], .returned wrongData)
+def retrying := (interactionMachine ops .retry).close interactionCallback refusingEnvironment
+def refusalEvents : List Atom := [callEventData prepReply.endpoint, replyEventData (.returned wrongData)]
 
 private theorem retrying_active_step : retrying.step (.active waitPrepare) = some (.publish refusalEvents refused) := rfl
 private theorem retrying_refused_step : retrying.step refused = some (.silent (.active waitPrepare)) := rfl
@@ -445,9 +450,9 @@ theorem refusal_forever_diverges_in_both_representations :
   have source : retrying.DivergesWithin (.active waitPrepare) := fun fuel => (refusal_loop_runs fuel).1
   exact ⟨source, (interaction_closed_divergence ops .retry refusingEnvironment _ _ rfl).mp source⟩
 
-private def badCallback : Callback Interaction Atom Atom Atom Atom :=
+def badCallback : Callback Interaction Atom Atom Atom Atom :=
   {interactionCallback with resume := fun _ _ => .active start}
-private def acceptedEnvironment : Environment Atom Atom Atom Atom := fun _ =>
+def acceptedEnvironment : Environment Atom Atom Atom Atom := fun _ =>
   ([], .returned (replyData prepReply))
 
 theorem identical_callback_labels_do_not_determine_retained_result :
@@ -468,13 +473,13 @@ theorem identical_callback_labels_do_not_determine_retained_result :
     (fun result => match result.2 with | .exhausted (.active saved) => saved.frames | _ => []) equal
   cases impossible
 
-private def effectReceipt : Atom := .expression [.symbol "effect-receipt", effectRequest]
-private def effectEnvironment : Environment Atom Atom Atom Atom := fun endpoint =>
+def effectReceipt : Atom := .expression [.symbol "effect-receipt", effectRequest]
+def effectEnvironment : Environment Atom Atom Atom Atom := fun endpoint =>
   match readEndpoint endpoint with
   | some (_, .effect _ _ _ _, _) => ([effectReceipt], .returned (replyData returnedEffect))
   | some (_, service, _) => ([], .returned (replyData ⟨endpoint, fixtureReply service, 1⟩))
   | none => ([], .faulted (.symbol "invalid-endpoint"))
-private def closedEffects := (interactionMachine ops .stop).close interactionCallback effectEnvironment
+def closedEffects := (interactionMachine ops .stop).close interactionCallback effectEnvironment
 
 theorem effect_call_records_handler_receipt_and_saved_resumption :
     closedEffects.run 1 (.active effectWait) =
@@ -494,11 +499,11 @@ theorem represented_effect_prefix_resumes_complete_endpoint (second : Nat) :
   interaction_closed_resume ops .stop effectEnvironment 1 second _ _ _
     effect_call_records_handler_receipt_and_saved_resumption
 
-private def cancelledService : Waiting :=
+def cancelledService : Waiting :=
   .continuation (arguments.advance a bound) (.alternatives (activate selected a bound) resolved)
-private def cancelledWait : Configuration := issue (config [.iterate selected resolved]) [] cancelledService
-private def cancelledReply : Reply := ⟨(request cancelledWait cancelledService 0).endpoint, .continuationCancelled, 2⟩
-private def cancelledParent : Configuration := replied cancelledWait [] cancelledReply
+def cancelledWait : Configuration := issue (config [.iterate selected resolved]) [] cancelledService
+def cancelledReply : Reply := ⟨(request cancelledWait cancelledService 0).endpoint, .continuationCancelled, 2⟩
+def cancelledParent : Configuration := replied cancelledWait [] cancelledReply
   [.afterIterChild (activate selected a bound) resolved]
 
 theorem cancelled_child_reply_has_independent_parent_rule :
@@ -564,11 +569,11 @@ theorem independently_earned_leaf_closed_reply
   rw [entered]
   rfl
 
-private def leafSyntax : Atom := .expression [.symbol "quote",
+def leafSyntax : Atom := .expression [.symbol "quote",
   .expression [.symbol "Pair", .var "fresh", .var "fresh"]]
-private def leafArgument : TypedApplyState := ⟨.symbol "hold", [leafSyntax], [Atom.expressionType], 0, [], bound⟩
-private def leafPrepared : Prepared := ⟨Atom.expressionType, leafSyntax, {dialect := .he}⟩
-private def leafPending : Configuration := issue (config [.enter leafArgument]) [] (.evaluate leafArgument leafPrepared)
+def leafArgument : TypedApplyState := ⟨.symbol "hold", [leafSyntax], [Atom.expressionType], 0, [], bound⟩
+def leafPrepared : Prepared := ⟨Atom.expressionType, leafSyntax, {dialect := .he}⟩
+def leafPending : Configuration := issue (config [.enter leafArgument]) [] (.evaluate leafArgument leafPrepared)
 
 theorem independently_admitted_leaf_demand_is_not_raw :
     leafPrepared.policy.raw (original leafArgument) leafPrepared.domain leafPrepared.bound = false ∧
@@ -608,15 +613,15 @@ open Mettapedia.Machines
 open Mettapedia.Machines.Cursor.OwnedLifecycle
 open OwnedReplyBoundary
 
-private def world : RevisionEnvironment Nat (Option Nat) := ⟨fun key => if key = 0 then none else some 3⟩
-private def capture : Capture Nat (Option Nat) :=
+def world : RevisionEnvironment Nat (Option Nat) := ⟨fun key => if key = 0 then none else some 3⟩
+def capture : Capture Nat (Option Nat) :=
   ⟨5, (CapturedReadView.admit world).consult world 0, effectWait⟩
-private def firstRow : IssuedReturn.Row Atom Nat := ⟨1, 11, configurationData effectWait, 5⟩
-private def secondRow : IssuedReturn.Row Atom Nat := ⟨2, 12, configurationData effectWait, 5⟩
-private def registry : OwnedReplyBoundary.Registry := ⟨19, [firstRow, secondRow]⟩
-private def first : OwnedReplyBoundary.Handle := ⟨19, 7, firstRow⟩
-private def second : OwnedReplyBoundary.Handle := ⟨19, 7, secondRow⟩
-private def remaining : OwnedReplyBoundary.Registry := ⟨19, [secondRow]⟩
+def firstRow : IssuedReturn.Row Atom Nat := ⟨1, 11, configurationData effectWait, 5⟩
+def secondRow : IssuedReturn.Row Atom Nat := ⟨2, 12, configurationData effectWait, 5⟩
+def registry : OwnedReplyBoundary.Registry := ⟨19, [firstRow, secondRow]⟩
+def first : OwnedReplyBoundary.Handle := ⟨19, 7, firstRow⟩
+def second : OwnedReplyBoundary.Handle := ⟨19, 7, secondRow⟩
+def remaining : OwnedReplyBoundary.Registry := ⟨19, [secondRow]⟩
 
 theorem issued_namespace_is_valid : registry.Valid := by
   simp [registry, IssuedReturn.Registry.Valid, firstRow, secondRow]
@@ -684,7 +689,7 @@ theorem new_binding_invalidates_a_consulted_absence :
       (deliverChecked registry (world.update 0 (some 7)) capture first returnedEffect).2.1.captured.current 0 =
         none := ⟨rfl, rfl⟩
 
-private def poisoned : Capture Nat (Option Nat) :=
+def poisoned : Capture Nat (Option Nat) :=
   {capture with view := (deliverChecked registry (world.update 0 (some 7)) capture first returnedEffect).2.1}
 
 theorem restoring_the_world_does_not_clear_an_observed_mismatch :
@@ -756,7 +761,7 @@ theorem stale_dependencies_do_not_prevent_owned_cancellation :
 theorem a_different_parent_cannot_cancel_an_issued_row :
     cancel registry capture {first with parent := 8} = (none, 0) := rfl
 
-private def observedCapture : Capture RevisionDependencySetCanary.Store Nat :=
+def observedCapture : Capture RevisionDependencySetCanary.Store Nat :=
   ⟨5, AuthorityObservationControls.capture, effectWait⟩
 
 theorem dependency_observer_bookkeeping_is_retained_at_admission :

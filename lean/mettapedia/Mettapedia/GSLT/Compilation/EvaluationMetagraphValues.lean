@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.PatternTokens
-import Mettapedia.Algorithms.Compression.FramedTree
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PatternTokens
+public import Mettapedia.Algorithms.Compression.FramedTree
 
 /-! # Ordered graph values for the evaluator's term view
 
@@ -7,6 +9,8 @@ An application has one child port per operand. Other patterns, including
 binders, are reversible opaque leaves for this evaluation strategy. The
 payload uses the existing token representation of locally nameless syntax.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
 open Mettapedia.OSLF.MeTTaIL.PatternTokens (encode decode)
@@ -15,8 +19,8 @@ open Mettapedia.Algorithms.Compression
 open FramedTree (Tree)
 open KolmogorovComplexity (BinString)
 
-private def bits (n : Nat) : BinString := (Nat.digits 2 n).map (fun d => decide (d = 1))
-private def natural (b : BinString) := Nat.ofDigits 2 (b.map Bool.toNat)
+def bits (n : Nat) : BinString := (Nat.digits 2 n).map (fun d => decide (d = 1))
+def natural (b : BinString) := Nat.ofDigits 2 (b.map Bool.toNat)
 
 private theorem natural_bits (n : Nat) : natural (bits n) = n := by
   have digits : ((bits n).map Bool.toNat) = Nat.digits 2 n := by
@@ -36,8 +40,8 @@ def name (b : BinString) : Option String :=
 @[simp] theorem name_tag (s : String) : name (tag s) = some s := by
   simp [name,tag,Framing.decodePadded_encode,List.map_map,Function.comp_def,natural_bits]
 
-private def payload (p : Pattern) := Framing.encodePadded ((encode p).map tag)
-private def unpack (b : BinString) := do
+def payload (p : Pattern) := Framing.encodePadded ((encode p).map tag)
+def unpack (b : BinString) := do
   let words ← Framing.decodePadded b
   decode (← words.mapM name)
 

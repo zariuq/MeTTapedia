@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.CertifiedLogScore
-import Mettapedia.Algorithms.ResumableComparison
+module
+
+public import Mettapedia.Algorithms.CertifiedLogScore
+public import Mettapedia.Algorithms.ResumableComparison
 
 /-!
 # Refining and resuming certified logarithmic decisions
@@ -10,6 +12,8 @@ raw approximations. The resumable checker validates its earlier comparisons
 against these computed intervals. Strict finite score separation is eventually
 resolved; overlapping intervals retain unresolved comparison work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.ResumableLogChoice
 

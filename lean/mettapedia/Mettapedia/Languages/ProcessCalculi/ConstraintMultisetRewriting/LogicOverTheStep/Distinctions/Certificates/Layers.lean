@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Upper
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Lower
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Upper
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Lower
 
 /-!
 # Layered prefixpoints: a sequence of kernels bounds the depth-indexed distances
@@ -26,6 +28,9 @@ layer to the next): acceptance makes the layers, with their diagonals set to zer
 that depth at `0 ≤ c ≤ 1` (`layeredCheck_depthDistance`). When a test of depth at most `n` meets
 layer `n` at a pair, the `n`-th iterate there is exact (`approxMetric_eq_of_meet`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

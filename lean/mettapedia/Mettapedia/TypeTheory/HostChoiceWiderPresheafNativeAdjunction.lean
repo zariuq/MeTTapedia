@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
-import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
-import Mathlib.CategoryTheory.Adjunction.Unique
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
+public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
 # Successor-ambient native codomain adjunctions
@@ -15,6 +17,9 @@ and functor/slice category interfaces. Their external classical dependency
 is not an axiom of a native language or a proof that material member fibres
 have a small bound. Original-bound member comparisons are separate proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.Formation
+module
+
+public import Mettapedia.KR.ConceptOntology.Formation
 
 /-!
 # FCA Recovery for Exact Concept Formation
@@ -10,6 +12,8 @@ formal-concept carrier for the same gated incidence relation.
 That equivalence is the main conceptual reason the classical FCA algorithms and
 order-theoretic results remain the right exact baseline for our theory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

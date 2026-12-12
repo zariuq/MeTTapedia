@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Checkpoint
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataDebt
+module
+
+public import Mettapedia.Machines.Checkpoint
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataDebt
 
 /-!
 # An actual bounded data region stops before its saved caller suffix
@@ -9,6 +11,9 @@ destination machine. Reaching its checkpoint earns the source data path and
 the existing alias-return contract. Exhaustion and source refusal are not
 checkpoint success, and no caller suffix is replayed during this region.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

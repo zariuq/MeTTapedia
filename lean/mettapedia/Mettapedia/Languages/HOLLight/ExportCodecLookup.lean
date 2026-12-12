@@ -1,6 +1,11 @@
-import Mettapedia.Languages.HOLLight.ExportCodec
+module
+
+public import Mettapedia.Languages.HOLLight.ExportCodec
 
 /-! # Symbol-table agreement for structured source decoding -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +46,7 @@ inductive LookupKey where
   | constant (name : String)
   deriving DecidableEq, BEq, Repr
 
-private def headLookups : List Json → List LookupKey
+def headLookups : List Json → List LookupKey
   | .str "op" :: .str name :: _ => [.operator name]
   | .str "const" :: .str name :: _ => [.constant name]
   | _ => []

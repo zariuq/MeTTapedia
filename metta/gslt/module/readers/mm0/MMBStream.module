@@ -1,0 +1,487 @@
+import "../bytes/ByteScalars.module" as scalars
+import "../bytes/ByteRecords.module" as records
+
+-- Full MMB binary format reader compiled from the byte-reader library.
+--
+-- Follows native/mm0/mm0_mmb.c and mm0-c:
+--   * header reserved (offset 6..7), reserved2 (offset 28..31), and advisory p_index (offset 32..39)
+--     are left unchecked; table and proof-section bounds are validated instead;
+--   * 5-byte read-ahead is enforced on every decoded command;
+--   * reserved bit 55 of 64-bit MMB argument/return type words is refused.
+Module MMBStream {
+  Theory Signature(r: records.Data) {
+    r Types {
+      MMBReason;
+      MMBHeaderVal;
+      MMBTypeWords;
+      MMBTypeWordsVecRes;
+      MMBCmds;
+      MMBSorts;
+      MMBCmd5Res;
+      MMBCmdChunkRes;
+    }
+    Terms {
+      MMBFixedField . FieldKind ::= "mmb_fixed_field" "(" Nat ")";
+
+      MMBBadMagic . MMBReason ::= "mmb_bad_magic";
+      MMBBadVersion . MMBReason ::= "mmb_bad_version";
+      MMBTooManySorts . MMBReason ::= "mmb_too_many_sorts";
+      MMBHeaderShort . MMBReason ::= "mmb_header_short";
+      MMBTermTableRange . MMBReason ::= "mmb_term_table_range";
+      MMBThmTableRange . MMBReason ::= "mmb_thm_table_range";
+      MMBProofRange . MMBReason ::= "mmb_proof_range";
+      MMBBadArgsPtr . MMBReason ::= "mmb_bad_args_ptr";
+      MMBReservedTypeBit . MMBReason ::= "mmb_reserved_type_bit";
+      MMBCmdRange . MMBReason ::= "mmb_cmd_range";
+      MMBStmtRange . MMBReason ::= "mmb_stmt_range";
+
+      MMBHeaderData . MMBHeaderVal ::= "mmb_header_data" "(" Nat "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat ")";
+      MMBTysNil . MMBTypeWords ::= "mmb_tys_nil";
+      MMBTysCons . MMBTypeWords ::= "mmb_tys_cons" "(" Nat "," MMBTypeWords ")";
+      MMBTysVecOK . MMBTypeWordsVecRes ::= "mmb_tys_vec_ok" "(" MMBTypeWords "," Bytes ")";
+      MMBTysVecShort . MMBTypeWordsVecRes ::= "mmb_tys_vec_short";
+      MMBTysVecBad . MMBTypeWordsVecRes ::= "mmb_tys_vec_bad";
+      MMBCmdsNil . MMBCmds ::= "mmb_cmds_nil";
+      MMBCmdsCons . MMBCmds ::= "mmb_cmds_cons" "(" Nat "," Nat "," MMBCmds ")";
+      MMBCmdsErr . MMBCmds ::= "mmb_cmds_err" "(" MMBReason ")";
+      MMBSortsNil . MMBSorts ::= "mmb_sorts_nil";
+      MMBSortsCons . MMBSorts ::= "mmb_sorts_cons" "(" Byte "," MMBSorts ")";
+      MMBCmd5Need . MMBCmd5Res ::= "mmb_cmd5_need";
+      MMBCmd5OK . MMBCmd5Res ::= "mmb_cmd5_ok" "(" Nat "," Nat "," Bytes ")";
+      MMBChunkDone . MMBCmdChunkRes ::= "mmb_chunk_done" "(" MMBCmds "," Bytes ")";
+      MMBChunkMore . MMBCmdChunkRes ::= "mmb_chunk_more" "(" MMBCmds "," Bytes ")";
+      MMBChunkShort . MMBCmdChunkRes ::= "mmb_chunk_short" "(" MMBCmds "," Bytes ")";
+
+      -- Output states
+      MMBHeaderOK . CodecState ::= "mmb_header_ok" "(" MMBHeaderVal ")";
+      MMBSortsOK . CodecState ::= "mmb_sorts_ok" "(" MMBSorts ")";
+      MMBTermEntryOK . CodecState ::= "mmb_term_entry_ok" "(" Nat "," Bit "," Nat "," Nat ")";
+      MMBThmEntryOK . CodecState ::= "mmb_thm_entry_ok" "(" Nat "," Nat ")";
+      MMBTypeWordsOK . CodecState ::= "mmb_type_words_ok" "(" MMBTypeWords "," Nat ")";
+      MMBStmtEnd . CodecState ::= "mmb_stmt_end";
+      MMBStmtOK . CodecState ::= "mmb_stmt_ok" "(" Byte "," Nat "," Nat "," Nat "," Nat ")";
+      MMBCmdStreamDone . CodecState ::= "mmb_cmd_stream_done" "(" MMBCmds "," Nat ")";
+      MMBMalformed . CodecState ::= "mmb_malformed" "(" MMBReason ")";
+
+      -- Internal states and entry points
+      MMBHeaderLayout . FieldLayout ::= "mmb_stream_header_layout";
+      MMBReadHeader . CodecState ::= "mmb_read_header" "(" Bytes ")";
+      MMBHeaderFields . CodecState ::= "mmb_stream_header_fields" "(" Nat "," CodecState ")";
+      MMBHeaderMagic . CodecState ::= "mmb_header_magic" "(" Ordering "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat ")";
+      MMBHeaderVersion . CodecState ::= "mmb_header_version" "(" Ordering "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat ")";
+      MMBHeaderSortsCap . CodecState ::= "mmb_header_sorts_cap" "(" Ordering "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat ")";
+      MMBHeaderSortsLen . CodecState ::= "mmb_header_sorts_len" "(" Ordering "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat ")";
+      MMBHeaderTermsLen . CodecState ::= "mmb_header_terms_len" "(" Ordering "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat ")";
+      MMBHeaderThmsLen . CodecState ::= "mmb_header_thms_len" "(" Ordering "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat ")";
+      MMBHeaderProofLen . CodecState ::= "mmb_header_proof_len" "(" Ordering "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat "," Nat ")";
+
+      MMBReadSorts . CodecState ::= "mmb_read_sorts" "(" Bytes "," Nat ")";
+      MMBSortsDrop . CodecState ::= "mmb_sorts_drop" "(" Nat "," CodecState ")";
+      MMBSortsLoop . CodecState ::= "mmb_sorts_loop" "(" Nat "," Bytes "," MMBSorts ")";
+      MMBRevSorts . MMBSorts ::= "mmb_rev_sorts" "(" MMBSorts "," MMBSorts ")";
+
+      MMBReadTermEntry . CodecState ::= "mmb_read_term_entry" "(" Bytes "," Nat "," Nat ")";
+      MMBTermEntrySlice . CodecState ::= "mmb_term_entry_slice" "(" CodecState ")";
+      MMBTermEntryDecode . CodecState ::= "mmb_term_entry_decode" "(" Bytes ")";
+      MMBReadThmEntry . CodecState ::= "mmb_read_thm_entry" "(" Bytes "," Nat "," Nat ")";
+      MMBThmEntrySlice . CodecState ::= "mmb_thm_entry_slice" "(" CodecState ")";
+      MMBThmEntryDecode . CodecState ::= "mmb_thm_entry_decode" "(" Bytes ")";
+
+      MMBReadTypeWords . CodecState ::= "mmb_read_type_words" "(" Bytes "," Nat "," Nat ")";
+      MMBTypeWordsBound . CodecState ::= "mmb_type_words_bound" "(" Ordering "," Bytes "," Nat "," Nat "," Nat ")";
+      MMBTypeWordsSlice . CodecState ::= "mmb_type_words_slice" "(" Nat "," Nat "," CodecState ")";
+      MMBTypeWordsVecFinish . CodecState ::= "mmb_type_words_vec_finish" "(" Nat "," MMBTypeWordsVecRes ")";
+      MMBReadTypeWordsVec . MMBTypeWordsVecRes ::= "mmb_read_type_words_vec" "(" Nat "," Bytes ")";
+      MMBTypeWordsVecGo . MMBTypeWordsVecRes ::= "mmb_type_words_vec_go" "(" Nat "," Bytes ")";
+      MMBTypeWordsVecCheck . MMBTypeWordsVecRes ::= "mmb_type_words_vec_check" "(" Byte "," Nat "," Nat "," Bytes ")";
+      MMBTypeWordsVecPrepend . MMBTypeWordsVecRes ::= "mmb_type_words_vec_prepend" "(" Nat "," MMBTypeWordsVecRes ")";
+
+      MMBReadCmdRaw . CodecState ::= "mmb_read_cmd_raw" "(" Bytes ")";
+      MMBCmdDecoded . CodecState ::= "mmb_cmd_decoded" "(" Byte "," Nat "," Nat "," Bytes ")";
+
+      MMBReadStmt . CodecState ::= "mmb_read_stmt" "(" Bytes "," Nat ")";
+      MMBStmtSlice . CodecState ::= "mmb_stmt_slice" "(" Nat "," Nat "," CodecState ")";
+      MMBStmtCheckEnd . CodecState ::= "mmb_stmt_check_end" "(" Ordering "," Nat "," Nat "," Bytes ")";
+      MMBStmtCheck5 . CodecState ::= "mmb_stmt_check5" "(" Ordering "," Nat "," Nat "," Bytes ")";
+      MMBStmtAfterCmd . CodecState ::= "mmb_stmt_after_cmd" "(" Nat "," Nat "," CodecState ")";
+      MMBStmtCheckBound . CodecState ::= "mmb_stmt_check_bound" "(" Ordering "," Byte "," Nat "," Nat "," Nat "," Nat ")";
+
+      MMBReadCmds . CodecState ::= "mmb_read_cmds" "(" Bytes "," Nat ")";
+      MMBCmdsSlice . CodecState ::= "mmb_cmds_slice" "(" Nat "," Nat "," CodecState ")";
+      MMBReadCmd5 . MMBCmd5Res ::= "mmb_read_cmd5" "(" Bytes ")";
+      MMBReadCmd5Check . MMBCmd5Res ::= "mmb_read_cmd5_check" "(" Ordering "," Bytes ")";
+      MMBReadCmd5Wrap . MMBCmd5Res ::= "mmb_read_cmd5_wrap" "(" CodecState ")";
+      MMBReadCmdChunk . MMBCmdChunkRes ::= "mmb_read_cmd_chunk" "(" Nat "," Bytes ")";
+      MMBReadCmdChunkGo . MMBCmdChunkRes ::= "mmb_read_cmd_chunk_go" "(" Nat "," Bytes ")";
+      MMBReadCmdChunkAfter . MMBCmdChunkRes ::= "mmb_read_cmd_chunk_after" "(" Nat "," Bytes "," MMBCmd5Res ")";
+      MMBChunkPrepend . MMBCmdChunkRes ::= "mmb_chunk_prepend" "(" Nat "," Nat "," MMBCmdChunkRes ")";
+      MMBReadCmdLoop . CodecState ::= "mmb_read_cmd_loop" "(" Nat "," Bytes ")";
+      MMBCmdLoopAfter . CodecState ::= "mmb_cmd_loop_after" "(" Nat "," MMBCmdChunkRes ")";
+      MMBCmdChunkPush . CodecState ::= "mmb_cmd_chunk_push" "(" MMBCmds "," CodecState ")";
+      MMBCmdsAppend . MMBCmds ::= "mmb_cmds_append" "(" MMBCmds "," MMBCmds ")";
+    }
+  }
+
+  Theory Decoder(s: Signature) {
+    s Rewrites {
+      -- Fixed-width field extension for ByteRecords
+      MMBFixedOperand: (ReadOperand limit (MMBFixedField width) xs) ~> (OperandWord (ReadFixedLE width xs));
+
+      -- 40-byte MMB header layout: 4,1,1,2,4,4,4,4,4,4,8
+      MMBStreamHeaderLayout: (MMBHeaderLayout)
+        ~> (FieldNext (MMBFixedField (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+           (FieldNext (MMBFixedField (NatBit (Bit1) (NatZero)))
+           (FieldNext (MMBFixedField (NatBit (Bit1) (NatZero)))
+           (FieldNext (MMBFixedField (NatBit (Bit0) (NatBit (Bit1) (NatZero))))
+           (FieldNext (MMBFixedField (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+           (FieldNext (MMBFixedField (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+           (FieldNext (MMBFixedField (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+           (FieldNext (MMBFixedField (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+           (FieldNext (MMBFixedField (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+           (FieldNext (MMBFixedField (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+           (FieldNext (MMBFixedField (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero))))))
+           (FieldsEnd))))))))))));
+
+      -- Header reading and exact mm0_mmb.c:check_header validation
+      MMBHeaderStart: (MMBReadHeader full)
+        ~> (MMBHeaderFields (ByteLength full) (DecodeFields (NatZero) (MMBHeaderLayout) full));
+      MMBHeaderDecodedFields:
+        (MMBHeaderFields fileLen
+          (FieldsDecoded
+            (OperandsCons (BWord magic)
+            (OperandsCons (BWord version)
+            (OperandsCons (BWord numSorts)
+            (OperandsCons (BWord reserved)
+            (OperandsCons (BWord numTerms)
+            (OperandsCons (BWord numThms)
+            (OperandsCons (BWord pTerms)
+            (OperandsCons (BWord pThms)
+            (OperandsCons (BWord pProof)
+            (OperandsCons (BWord reserved2)
+            (OperandsCons (BWord pIndex)
+            (OperandsNil)))))))))))) rest))
+        ~> (MMBHeaderMagic
+             (NatCompare magic
+               (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit1) (NatBit (Bit1)
+               (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatBit (Bit0)
+               (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit1) (NatBit (Bit1)
+               (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatBit (Bit0)
+               (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0)
+               (NatBit (Bit1) (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit0)
+               (NatBit (Bit0) (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit0)
+               (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))))))))))))))))))))))))))))))
+             version numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBHeaderShortInput: (MMBHeaderFields fileLen (NeedInput)) ~> (MMBMalformed (MMBHeaderShort));
+      MMBHeaderBadInt: (MMBHeaderFields fileLen (BadInteger)) ~> (MMBMalformed (MMBHeaderShort));
+      MMBHeaderLimit: (MMBHeaderFields fileLen (LimitExceeded)) ~> (MMBMalformed (MMBHeaderShort));
+
+      MMBMagicEq: (MMBHeaderMagic (Equal) version numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderVersion (NatCompare version (NatBit (Bit1) (NatZero))) numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBMagicLt: (MMBHeaderMagic (Less) version numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBBadMagic));
+      MMBMagicGt: (MMBHeaderMagic (Greater) version numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBBadMagic));
+
+      MMBVerEq: (MMBHeaderVersion (Equal) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderSortsCap
+             (NatCompare numSorts
+               (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0)
+               (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero))))))))))
+             numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBVerLt: (MMBHeaderVersion (Less) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBBadVersion));
+      MMBVerGt: (MMBHeaderVersion (Greater) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBBadVersion));
+
+      MMBSortsCapLe: (MMBHeaderSortsCap (Less) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderSortsLen
+             (NatCompare
+               (NatAdd (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit1) (NatZero))))))) numSorts)
+               fileLen)
+             numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBSortsCapEq: (MMBHeaderSortsCap (Equal) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderSortsLen
+             (NatCompare
+               (NatAdd (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit1) (NatZero))))))) numSorts)
+               fileLen)
+             numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBSortsCapGt: (MMBHeaderSortsCap (Greater) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBTooManySorts));
+
+      MMBSortsLenLt: (MMBHeaderSortsLen (Less) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderTermsLen
+             (NatCompare
+               (NatAdd pTerms (NatMultiply numTerms (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))))
+               fileLen)
+             numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBSortsLenEq: (MMBHeaderSortsLen (Equal) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderTermsLen
+             (NatCompare
+               (NatAdd pTerms (NatMultiply numTerms (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))))
+               fileLen)
+             numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBSortsLenGt: (MMBHeaderSortsLen (Greater) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBHeaderShort));
+
+      MMBTermsLenLt: (MMBHeaderTermsLen (Less) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderThmsLen
+             (NatCompare
+               (NatAdd pThms (NatMultiply numThms (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))))
+               fileLen)
+             numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBTermsLenEq: (MMBHeaderTermsLen (Equal) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderThmsLen
+             (NatCompare
+               (NatAdd pThms (NatMultiply numThms (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))))
+               fileLen)
+             numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBTermsLenGt: (MMBHeaderTermsLen (Greater) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBTermTableRange));
+
+      MMBThmsLenLt: (MMBHeaderThmsLen (Less) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderProofLen (NatCompare pProof fileLen) numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBThmsLenEq: (MMBHeaderThmsLen (Equal) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderProofLen (NatCompare pProof fileLen) numSorts numTerms numThms pTerms pThms pProof fileLen);
+      MMBThmsLenGt: (MMBHeaderThmsLen (Greater) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBThmTableRange));
+
+      MMBProofLenLt: (MMBHeaderProofLen (Less) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBHeaderOK (MMBHeaderData numSorts numTerms numThms pTerms pThms pProof fileLen));
+      MMBProofLenEq: (MMBHeaderProofLen (Equal) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBProofRange));
+      MMBProofLenGt: (MMBHeaderProofLen (Greater) numSorts numTerms numThms pTerms pThms pProof fileLen)
+        ~> (MMBMalformed (MMBProofRange));
+
+      -- Sort table reader (offset 40, numSorts bytes)
+      MMBSortsStart: (MMBReadSorts full count)
+        ~> (MMBSortsDrop count
+             (TakeBytes (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit1) (NatZero))))))) full));
+      MMBSortsDropOK: (MMBSortsDrop count (Taken ignored slice)) ~> (MMBSortsLoop count slice (MMBSortsNil));
+      MMBSortsDropShort: (MMBSortsDrop count (NeedInput)) ~> (MMBMalformed (MMBHeaderShort));
+      MMBSortsDone: (MMBSortsLoop (NatZero) slice acc) ~> (MMBSortsOK (MMBRevSorts acc (MMBSortsNil)));
+      MMBSortsShort: (MMBSortsLoop (NatBit b n) (BNil) acc) ~> (MMBMalformed (MMBHeaderShort));
+      MMBSortsStep: (MMBSortsLoop (NatBit b n) (BCons m rest) acc)
+        ~> (MMBSortsLoop (NatPred (NatBit b n)) rest (MMBSortsCons m acc));
+      MMBRevSortsNil: (MMBRevSorts (MMBSortsNil) acc) ~> acc;
+      MMBRevSortsCons: (MMBRevSorts (MMBSortsCons m rest) acc) ~> (MMBRevSorts rest (MMBSortsCons m acc));
+
+      -- Term table entry reader (8 bytes at pTerms + 8*idx)
+      MMBTermEntryStart: (MMBReadTermEntry full pTerms idx)
+        ~> (MMBTermEntrySlice
+             (TakeBytes
+               (NatAdd pTerms (NatMultiply idx (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))))
+               full));
+      MMBTermEntrySliceOK: (MMBTermEntrySlice (Taken ignored slice)) ~> (MMBTermEntryDecode slice);
+      MMBTermEntryNeed: (MMBTermEntrySlice (NeedInput)) ~> (MMBMalformed (MMBTermTableRange));
+      MMBTermEntryRead:
+        (MMBTermEntryDecode
+          (BCons n0 (BCons n1
+          (BCons (Byte8 isDef s6 s5 s4 s3 s2 s1 s0)
+          (BCons r3
+          (BCons p0 (BCons p1 (BCons p2 (BCons p3 rest)))))))))
+        ~> (MMBTermEntryOK
+             (PackByte n0 (PackByte n1 (NatZero)))
+             isDef
+             (PackByte (Byte8 (Bit0) s6 s5 s4 s3 s2 s1 s0) (NatZero))
+             (PackByte p0 (PackByte p1 (PackByte p2 (PackByte p3 (NatZero))))));
+      MMBTermEntryShort0: (MMBTermEntryDecode (BNil)) ~> (MMBMalformed (MMBTermTableRange));
+      MMBTermEntryShort1: (MMBTermEntryDecode (BCons b0 (BNil))) ~> (MMBMalformed (MMBTermTableRange));
+      MMBTermEntryShort2: (MMBTermEntryDecode (BCons b0 (BCons b1 (BNil)))) ~> (MMBMalformed (MMBTermTableRange));
+      MMBTermEntryShort3: (MMBTermEntryDecode (BCons b0 (BCons b1 (BCons b2 (BNil))))) ~> (MMBMalformed (MMBTermTableRange));
+      MMBTermEntryShort4: (MMBTermEntryDecode (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BNil)))))) ~> (MMBMalformed (MMBTermTableRange));
+      MMBTermEntryShort5: (MMBTermEntryDecode (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BCons b4 (BNil))))))) ~> (MMBMalformed (MMBTermTableRange));
+      MMBTermEntryShort6: (MMBTermEntryDecode (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BCons b4 (BCons b5 (BNil)))))))) ~> (MMBMalformed (MMBTermTableRange));
+      MMBTermEntryShort7: (MMBTermEntryDecode (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BCons b4 (BCons b5 (BCons b6 (BNil))))))))) ~> (MMBMalformed (MMBTermTableRange));
+
+      -- Theorem table entry reader (8 bytes at pThms + 8*idx)
+      MMBThmEntryStart: (MMBReadThmEntry full pThms idx)
+        ~> (MMBThmEntrySlice
+             (TakeBytes
+               (NatAdd pThms (NatMultiply idx (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))))
+               full));
+      MMBThmEntrySliceOK: (MMBThmEntrySlice (Taken ignored slice)) ~> (MMBThmEntryDecode slice);
+      MMBThmEntryNeed: (MMBThmEntrySlice (NeedInput)) ~> (MMBMalformed (MMBThmTableRange));
+      MMBThmEntryRead:
+        (MMBThmEntryDecode
+          (BCons n0 (BCons n1 (BCons r2 (BCons r3
+          (BCons p0 (BCons p1 (BCons p2 (BCons p3 rest)))))))))
+        ~> (MMBThmEntryOK
+             (PackByte n0 (PackByte n1 (NatZero)))
+             (PackByte p0 (PackByte p1 (PackByte p2 (PackByte p3 (NatZero))))));
+      MMBThmEntryShort0: (MMBThmEntryDecode (BNil)) ~> (MMBMalformed (MMBThmTableRange));
+      MMBThmEntryShort1: (MMBThmEntryDecode (BCons b0 (BNil))) ~> (MMBMalformed (MMBThmTableRange));
+      MMBThmEntryShort2: (MMBThmEntryDecode (BCons b0 (BCons b1 (BNil)))) ~> (MMBMalformed (MMBThmTableRange));
+      MMBThmEntryShort3: (MMBThmEntryDecode (BCons b0 (BCons b1 (BCons b2 (BNil))))) ~> (MMBMalformed (MMBThmTableRange));
+      MMBThmEntryShort4: (MMBThmEntryDecode (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BNil)))))) ~> (MMBMalformed (MMBThmTableRange));
+      MMBThmEntryShort5: (MMBThmEntryDecode (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BCons b4 (BNil))))))) ~> (MMBMalformed (MMBThmTableRange));
+      MMBThmEntryShort6: (MMBThmEntryDecode (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BCons b4 (BCons b5 (BNil)))))))) ~> (MMBMalformed (MMBThmTableRange));
+      MMBThmEntryShort7: (MMBThmEntryDecode (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BCons b4 (BCons b5 (BCons b6 (BNil))))))))) ~> (MMBMalformed (MMBThmTableRange));
+
+      -- 64-bit argument/return type words reader (pArgs, count words; refuses reserved bit 55)
+      MMBTypeWordsStart: (MMBReadTypeWords full pArgs count)
+        ~> (MMBTypeWordsBound
+             (NatCompare
+               (NatAdd pArgs (NatMultiply count (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))))
+               (ByteLength full))
+             full pArgs count
+             (NatAdd pArgs (NatMultiply count (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit1) (NatZero))))))));
+      MMBTypeWordsLt: (MMBTypeWordsBound (Less) full pArgs count afterOff)
+        ~> (MMBTypeWordsSlice count afterOff (TakeBytes pArgs full));
+      MMBTypeWordsEq: (MMBTypeWordsBound (Equal) full pArgs count afterOff)
+        ~> (MMBTypeWordsSlice count afterOff (TakeBytes pArgs full));
+      MMBTypeWordsGt: (MMBTypeWordsBound (Greater) full pArgs count afterOff)
+        ~> (MMBMalformed (MMBBadArgsPtr));
+      MMBTypeWordsSliceOK: (MMBTypeWordsSlice count afterOff (Taken ignored slice))
+        ~> (MMBTypeWordsVecFinish afterOff (MMBReadTypeWordsVec count slice));
+      MMBTypeWordsSliceNeed: (MMBTypeWordsSlice count afterOff (NeedInput))
+        ~> (MMBMalformed (MMBBadArgsPtr));
+      MMBTypeWordsFinishOK: (MMBTypeWordsVecFinish afterOff (MMBTysVecOK tys rest))
+        ~> (MMBTypeWordsOK tys afterOff);
+      MMBTypeWordsFinishShort: (MMBTypeWordsVecFinish afterOff (MMBTysVecShort))
+        ~> (MMBMalformed (MMBBadArgsPtr));
+      MMBTypeWordsFinishBad: (MMBTypeWordsVecFinish afterOff (MMBTysVecBad))
+        ~> (MMBMalformed (MMBReservedTypeBit));
+      MMBTypeWordsVecStart: (MMBReadTypeWordsVec count slice)
+        ~> (MMBTypeWordsVecGo count slice);
+      MMBTypeWordsVecDone: (MMBTypeWordsVecGo (NatZero) slice)
+        ~> (MMBTysVecOK (MMBTysNil) slice);
+      MMBTypeWordsVecStep:
+        (MMBTypeWordsVecGo (NatBit b n)
+          (BCons d0 (BCons d1 (BCons d2 (BCons d3 (BCons d4 (BCons d5 (BCons b6 (BCons b7 rest)))))))))
+        ~> (MMBTypeWordsVecCheck b6
+             (PackByte d0 (PackByte d1 (PackByte d2 (PackByte d3 (PackByte d4 (PackByte d5 (PackByte b6 (PackByte b7 (NatZero)))))))))
+             (NatPred (NatBit b n)) rest);
+      MMBTypeWordsVecCheckOK:
+        (MMBTypeWordsVecCheck (Byte8 (Bit0) d54 d53 d52 d51 d50 d49 d48) word nextCnt rest)
+        ~> (MMBTypeWordsVecPrepend word (MMBTypeWordsVecGo nextCnt rest));
+      MMBTypeWordsVecCheckReserved:
+        (MMBTypeWordsVecCheck (Byte8 (Bit1) d54 d53 d52 d51 d50 d49 d48) word nextCnt rest)
+        ~> (MMBTysVecBad);
+      MMBTypeWordsVecPrependOK:
+        (MMBTypeWordsVecPrepend word (MMBTysVecOK tail rest))
+        ~> (MMBTysVecOK (MMBTysCons word tail) rest);
+      MMBTypeWordsVecPrependShort:
+        (MMBTypeWordsVecPrepend word (MMBTysVecShort)) ~> (MMBTysVecShort);
+      MMBTypeWordsVecPrependBad:
+        (MMBTypeWordsVecPrepend word (MMBTysVecBad)) ~> (MMBTysVecBad);
+      MMBTypeWordsShort0: (MMBTypeWordsVecGo (NatBit b n) (BNil)) ~> (MMBTysVecShort);
+      MMBTypeWordsShort1: (MMBTypeWordsVecGo (NatBit b n) (BCons b0 (BNil))) ~> (MMBTysVecShort);
+      MMBTypeWordsShort2: (MMBTypeWordsVecGo (NatBit b n) (BCons b0 (BCons b1 (BNil)))) ~> (MMBTysVecShort);
+      MMBTypeWordsShort3: (MMBTypeWordsVecGo (NatBit b n) (BCons b0 (BCons b1 (BCons b2 (BNil))))) ~> (MMBTysVecShort);
+      MMBTypeWordsShort4: (MMBTypeWordsVecGo (NatBit b n) (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BNil)))))) ~> (MMBTysVecShort);
+      MMBTypeWordsShort5: (MMBTypeWordsVecGo (NatBit b n) (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BCons b4 (BNil))))))) ~> (MMBTysVecShort);
+      MMBTypeWordsShort6: (MMBTypeWordsVecGo (NatBit b n) (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BCons b4 (BCons b5 (BNil)))))))) ~> (MMBTysVecShort);
+      MMBTypeWordsShort7: (MMBTypeWordsVecGo (NatBit b n) (BCons b0 (BCons b1 (BCons b2 (BCons b3 (BCons b4 (BCons b5 (BCons b6 (BNil))))))))) ~> (MMBTysVecShort);
+
+      -- Raw MMB command decoder (returns 6-bit op, byte size 1/2/3/5, data u32, rest)
+      MMBCmdRawEmpty: (MMBReadCmdRaw (BNil)) ~> (NeedInput);
+      MMBCmdRaw0: (MMBReadCmdRaw (BCons (Byte8 (Bit0) (Bit0) b5 b4 b3 b2 b1 b0) rest))
+        ~> (MMBCmdDecoded (Byte8 (Bit0) (Bit0) b5 b4 b3 b2 b1 b0) (NatBit (Bit1) (NatZero)) (NatZero) rest);
+      MMBCmdRaw1: (MMBReadCmdRaw (BCons (Byte8 (Bit0) (Bit1) b5 b4 b3 b2 b1 b0) (BCons d0 rest)))
+        ~> (MMBCmdDecoded (Byte8 (Bit0) (Bit0) b5 b4 b3 b2 b1 b0) (NatBit (Bit0) (NatBit (Bit1) (NatZero))) (PackByte d0 (NatZero)) rest);
+      MMBCmdRaw1Short: (MMBReadCmdRaw (BCons (Byte8 (Bit0) (Bit1) b5 b4 b3 b2 b1 b0) (BNil))) ~> (NeedInput);
+      MMBCmdRaw2: (MMBReadCmdRaw (BCons (Byte8 (Bit1) (Bit0) b5 b4 b3 b2 b1 b0) (BCons d0 (BCons d1 rest))))
+        ~> (MMBCmdDecoded (Byte8 (Bit0) (Bit0) b5 b4 b3 b2 b1 b0) (NatBit (Bit1) (NatBit (Bit1) (NatZero))) (PackByte d0 (PackByte d1 (NatZero))) rest);
+      MMBCmdRaw2Short0: (MMBReadCmdRaw (BCons (Byte8 (Bit1) (Bit0) b5 b4 b3 b2 b1 b0) (BNil))) ~> (NeedInput);
+      MMBCmdRaw2Short1: (MMBReadCmdRaw (BCons (Byte8 (Bit1) (Bit0) b5 b4 b3 b2 b1 b0) (BCons d0 (BNil)))) ~> (NeedInput);
+      MMBCmdRaw4: (MMBReadCmdRaw (BCons (Byte8 (Bit1) (Bit1) b5 b4 b3 b2 b1 b0) (BCons d0 (BCons d1 (BCons d2 (BCons d3 rest))))))
+        ~> (MMBCmdDecoded (Byte8 (Bit0) (Bit0) b5 b4 b3 b2 b1 b0) (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))) (PackByte d0 (PackByte d1 (PackByte d2 (PackByte d3 (NatZero))))) rest);
+      MMBCmdRaw4Short0: (MMBReadCmdRaw (BCons (Byte8 (Bit1) (Bit1) b5 b4 b3 b2 b1 b0) (BNil))) ~> (NeedInput);
+      MMBCmdRaw4Short1: (MMBReadCmdRaw (BCons (Byte8 (Bit1) (Bit1) b5 b4 b3 b2 b1 b0) (BCons d0 (BNil)))) ~> (NeedInput);
+      MMBCmdRaw4Short2: (MMBReadCmdRaw (BCons (Byte8 (Bit1) (Bit1) b5 b4 b3 b2 b1 b0) (BCons d0 (BCons d1 (BNil))))) ~> (NeedInput);
+      MMBCmdRaw4Short3: (MMBReadCmdRaw (BCons (Byte8 (Bit1) (Bit1) b5 b4 b3 b2 b1 b0) (BCons d0 (BCons d1 (BCons d2 (BNil)))))) ~> (NeedInput);
+
+      -- Statement header decoder (exact mm0_mmb.c:929-935 semantics)
+      MMBStmtStart: (MMBReadStmt full off)
+        ~> (MMBStmtSlice off (ByteLength full) (TakeBytes off full));
+      MMBStmtSliceNeed: (MMBStmtSlice off fileLen (NeedInput)) ~> (MMBMalformed (MMBCmdRange));
+      MMBStmtSliceEmpty: (MMBStmtSlice off fileLen (Taken ignored (BNil))) ~> (MMBMalformed (MMBCmdRange));
+      MMBStmtSliceCons: (MMBStmtSlice off fileLen (Taken ignored (BCons b rest)))
+        ~> (MMBStmtCheckEnd (NatCompare (PackByte b (NatZero)) (NatZero)) off fileLen (BCons b rest));
+      MMBStmtIsEnd: (MMBStmtCheckEnd (Equal) off fileLen slice) ~> (MMBStmtEnd);
+      MMBStmtNotEndLt: (MMBStmtCheckEnd (Less) off fileLen slice) ~> (MMBMalformed (MMBCmdRange));
+      MMBStmtNotEndGt: (MMBStmtCheckEnd (Greater) off fileLen slice)
+        ~> (MMBStmtCheck5
+             (NatCompare (ByteLength slice) (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+             off fileLen slice);
+      MMBStmtCheck5Lt: (MMBStmtCheck5 (Less) off fileLen slice) ~> (MMBMalformed (MMBCmdRange));
+      MMBStmtCheck5Eq: (MMBStmtCheck5 (Equal) off fileLen slice) ~> (MMBStmtAfterCmd off fileLen (MMBReadCmdRaw slice));
+      MMBStmtCheck5Gt: (MMBStmtCheck5 (Greater) off fileLen slice) ~> (MMBStmtAfterCmd off fileLen (MMBReadCmdRaw slice));
+      MMBStmtCmdNeed: (MMBStmtAfterCmd off fileLen (NeedInput)) ~> (MMBMalformed (MMBCmdRange));
+      MMBStmtCmdOK: (MMBStmtAfterCmd off fileLen (MMBCmdDecoded op size data rest))
+        ~> (MMBStmtCheckBound
+             (NatCompare
+               (NatAdd (NatAdd off data) (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+               fileLen)
+             op size data (NatAdd off size) (NatAdd off data));
+      MMBStmtBoundLt: (MMBStmtCheckBound (Less) op size data bodyOff nextOff)
+        ~> (MMBStmtOK op size data bodyOff nextOff);
+      MMBStmtBoundEq: (MMBStmtCheckBound (Equal) op size data bodyOff nextOff)
+        ~> (MMBStmtOK op size data bodyOff nextOff);
+      MMBStmtBoundGt: (MMBStmtCheckBound (Greater) op size data bodyOff nextOff)
+        ~> (MMBMalformed (MMBStmtRange));
+
+      -- 5-byte-ahead 2-bit-tagged LE command decoder (bound to generic tagged-le2 component)
+      MMBCmd5Start: (MMBReadCmd5 slice)
+        ~> (MMBReadCmd5Check
+             (NatCompare (ByteLength slice) (NatBit (Bit1) (NatBit (Bit0) (NatBit (Bit1) (NatZero)))))
+             slice);
+      MMBCmd5Short: (MMBReadCmd5Check (Less) slice) ~> (MMBCmd5Need);
+      MMBCmd5Eq: (MMBReadCmd5Check (Equal) slice) ~> (MMBReadCmd5Wrap (MMBReadCmdRaw slice));
+      MMBCmd5Gt: (MMBReadCmd5Check (Greater) slice) ~> (MMBReadCmd5Wrap (MMBReadCmdRaw slice));
+      MMBCmd5WrapNeed: (MMBReadCmd5Wrap (NeedInput)) ~> (MMBCmd5Need);
+      MMBCmd5WrapOK: (MMBReadCmd5Wrap (MMBCmdDecoded op size data rest))
+        ~> (MMBCmd5OK (PackByte op (NatZero)) data rest);
+
+      -- Bounded-chunk 5-byte-ahead 2-bit-tagged LE command decoder (bound to generic tagged-le2-chunk)
+      MMBCmdChunkStart: (MMBReadCmdChunk limit slice) ~> (MMBReadCmdChunkGo limit slice);
+      MMBCmdChunkZero: (MMBReadCmdChunkGo (NatZero) slice)
+        ~> (MMBChunkMore (MMBCmdsNil) slice);
+      MMBCmdChunkStep: (MMBReadCmdChunkGo (NatBit b n) slice)
+        ~> (MMBReadCmdChunkAfter (NatPred (NatBit b n)) slice (MMBReadCmd5 slice));
+      MMBCmdChunkNeed: (MMBReadCmdChunkAfter rem slice (MMBCmd5Need))
+        ~> (MMBChunkShort (MMBCmdsNil) slice);
+      MMBCmdChunkEnd: (MMBReadCmdChunkAfter rem slice (MMBCmd5OK (NatZero) data rest))
+        ~> (MMBChunkDone (MMBCmdsNil) rest);
+      MMBCmdChunkCont: (MMBReadCmdChunkAfter rem slice (MMBCmd5OK (NatBit b n) data rest))
+        ~> (MMBChunkPrepend (NatBit b n) data (MMBReadCmdChunkGo rem rest));
+      MMBCmdChunkPrependDone: (MMBChunkPrepend op data (MMBChunkDone cmds rest))
+        ~> (MMBChunkDone (MMBCmdsCons op data cmds) rest);
+      MMBCmdChunkPrependMore: (MMBChunkPrepend op data (MMBChunkMore cmds rest))
+        ~> (MMBChunkMore (MMBCmdsCons op data cmds) rest);
+      MMBCmdChunkPrependShort: (MMBChunkPrepend op data (MMBChunkShort cmds rest))
+        ~> (MMBChunkShort (MMBCmdsCons op data cmds) rest);
+
+      -- Streaming command-list decoder (shared by proof and unify streams; safepoint MMBReadCmdLoop)
+      MMBCmdsStart: (MMBReadCmds full off) ~> (MMBCmdsSlice (ByteLength full) off (TakeBytes off full));
+      MMBCmdsSliceOK: (MMBCmdsSlice fileLen off (Taken ignored slice)) ~> (MMBReadCmdLoop fileLen slice);
+      MMBCmdsSliceNeed: (MMBCmdsSlice fileLen off (NeedInput))
+        ~> (MMBCmdStreamDone (MMBCmdsErr (MMBCmdRange)) off);
+      MMBCmdLoopStart: (MMBReadCmdLoop fileLen slice)
+        ~> (MMBCmdLoopAfter fileLen
+             (MMBReadCmdChunk
+               (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0)
+               (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0) (NatBit (Bit0)
+               (NatBit (Bit1) (NatZero))))))))))
+               slice));
+      MMBCmdLoopDone: (MMBCmdLoopAfter fileLen (MMBChunkDone cmds rest))
+        ~> (MMBCmdStreamDone cmds (NatSubtract fileLen (ByteLength rest)));
+      MMBCmdLoopShort: (MMBCmdLoopAfter fileLen (MMBChunkShort cmds rest))
+        ~> (MMBCmdStreamDone (MMBCmdsAppend cmds (MMBCmdsErr (MMBCmdRange)))
+                             (NatSubtract fileLen (ByteLength rest)));
+      MMBCmdLoopMore: (MMBCmdLoopAfter fileLen (MMBChunkMore cmds rest))
+        ~> (MMBCmdChunkPush cmds (MMBReadCmdLoop fileLen rest));
+      MMBCmdChunkPushApply: (MMBCmdChunkPush cmds (MMBCmdStreamDone tail endOff))
+        ~> (MMBCmdStreamDone (MMBCmdsAppend cmds tail) endOff);
+      MMBCmdsAppendNil: (MMBCmdsAppend (MMBCmdsNil) tail) ~> tail;
+      MMBCmdsAppendErr: (MMBCmdsAppend (MMBCmdsErr reason) tail) ~> (MMBCmdsErr reason);
+      MMBCmdsAppendCons: (MMBCmdsAppend (MMBCmdsCons op data rest) tail)
+        ~> (MMBCmdsCons op data (MMBCmdsAppend rest tail));
+    }
+  }
+
+  Theory Format(r: records.Data) {
+    let s = Signature(r) in ({records.Library(r) \/ Decoder(s)})
+  }
+  theory Format(records.Data(scalars.Values()))
+}

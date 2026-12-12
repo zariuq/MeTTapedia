@@ -1,8 +1,30 @@
-import Mettapedia.Algebra.MatrixAffineSummary
-import Mettapedia.GSLT.LanguageDef.AffineExpression
-import Mathlib.Algebra.Tropical.Basic
-import Mathlib.Data.ENat.Basic
-import Mathlib.Data.ENat.Monoid
+module
+
+public import Mettapedia.Algebra.MatrixAffineSummary
+import all Mettapedia.Algebra.MatrixAffineSummary
+public import Mettapedia.GSLT.LanguageDef.AffineExpression
+import all Mettapedia.GSLT.LanguageDef.AffineExpression
+public import Mathlib.Algebra.Tropical.Basic
+public import Mathlib.Data.ENat.Basic
+public import Mathlib.Data.ENat.Monoid
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Init.Data.List.Scan.Basic
+
+@[expose] public section
 
 /-!
 # Affine fold compilation: PeTTa `foldall` as a list homomorphism
@@ -681,3 +703,5 @@ theorem relaxation_order_matters :
 end Tropical
 
 end Mettapedia.GSLT.Dynamics.AffineFoldCompilation
+
+end

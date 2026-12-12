@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.StampedSnapshotsIndex
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshotsIndex
 
 /-!
 # Index replacement preserves the advanced reader's residual
@@ -13,6 +15,8 @@ These list-valued functions are semantic residual observers, not a requirement
 to gather candidates at native opening. Native seek/iterator costs and the
 separate last-key state of a priority reader are outside this row-order model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
 
 /-!
 # Semantic atoms induced by aligned boundary trees
@@ -9,6 +11,9 @@ fundamental congruence: children in the same source/target fibre that are
 hereditarily aligned determine exactly the same atom key.  Boundary origin
 and spelling remain proof-relevant data, but neither enters semantic identity.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.RelationalCardinality
-import Mettapedia.Machines.Cursor.AlternatingProgress
-import Mettapedia.Machines.Cursor.OrderedIntersection
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.RelationalCardinality
+public import Mettapedia.Machines.Cursor.AlternatingProgress
+public import Mettapedia.Machines.Cursor.OrderedIntersection
+public import Mathlib.Tactic
 
 /-!
 # Triangle navigation through alternating conditioned projections
@@ -16,6 +18,8 @@ laws, preparation, parent-prefix work, query width and output are separate
 accounts. Physical occurrence products can exceed the support bound; the count
 consumer handles their weights without asserting a bound on their enumeration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

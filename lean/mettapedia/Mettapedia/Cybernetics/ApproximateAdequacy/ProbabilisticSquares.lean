@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.CouplingBound
-import Mettapedia.Cybernetics.ApproximateAdequacy.SquareIteration
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.CouplingBound
+public import Mettapedia.Cybernetics.ApproximateAdequacy.SquareIteration
 
 /-!
 # Probabilistic update squares give coupling bounds
@@ -30,6 +32,9 @@ bounds is proved as well.
 **Parallel composition of squares** (`ApproxSquare.prod`): deterministic
 squares on products add their errors for the sum of the distances.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

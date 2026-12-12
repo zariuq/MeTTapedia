@@ -1,6 +1,34 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Rigidity
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSite
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Rigidity
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSite
+
+public meta import Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Rigidity
+import all Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Rigidity
+public meta import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSite
+import all Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSite
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # No six-site fermionic GHZ system
@@ -355,3 +383,5 @@ theorem no_isFermiGHZ_six [Infinite F] :
     exact hc ⟨k, fun u => by simpa using hk (e u)⟩
 
 end GHZ.Fermionic
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageCoherent
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveProgramModelReadout
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageCoherent
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveProgramModelReadout
 
 /-!+# Complete program readings for the combined named-layer interpretation
 
@@ -13,6 +15,9 @@ The complete restricted event map and every original program and firing
 arrow are recovered. No entire extended interpretation or runtime execution
 contract is supplied as a local-model field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

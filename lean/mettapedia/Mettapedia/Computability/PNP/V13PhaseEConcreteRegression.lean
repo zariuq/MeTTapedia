@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V13PhaseEConcrete
+module
+
+public import Mettapedia.Computability.PNP.V13PhaseEConcrete
 
 /-!
 # Regression seal for the v13 Phase E concrete smoke instance
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

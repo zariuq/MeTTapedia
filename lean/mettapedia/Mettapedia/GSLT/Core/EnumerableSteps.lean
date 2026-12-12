@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ComputabilityClasses
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferenceSteps
+module
+
+public import Mettapedia.GSLT.Core.ComputabilityClasses
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferenceSteps
 
 /-!
 # The steps of a language are recursively enumerable
@@ -19,6 +21,9 @@ recursively enumerable relation on numbers is the step relation on numerals of
 a language with no relation environment
 (`RewritingUniversality.re_iff_steps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

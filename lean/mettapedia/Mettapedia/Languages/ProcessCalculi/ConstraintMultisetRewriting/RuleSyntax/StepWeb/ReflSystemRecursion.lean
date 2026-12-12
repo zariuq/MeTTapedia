@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemRecursionBase
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemRecursionBase
 
 /-!
 # Recursive reflection through the inner close (`P4`)
@@ -19,6 +21,9 @@ This module proves the forward arbitrary-depth reflection theorems (`P4`) at the
   **N** and **C**) and `@0?(@0?(for(a1 <- @0)a1 | for(0 <- @0)a))` (whose inner reduct carries a
   free variable `"a"`, matching `CorrectedControls.corrected_nested`, hosted under **N**).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

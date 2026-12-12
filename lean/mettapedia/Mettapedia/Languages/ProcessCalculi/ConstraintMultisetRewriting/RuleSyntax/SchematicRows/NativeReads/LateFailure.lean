@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.CursorProtocol
-import Mettapedia.Machines.Cursor.Fold
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.CursorProtocol
+public import Mettapedia.Machines.Cursor.Fold
 
 /-!
 # Failure after a producer pull: retain a loan or abort the private reader
@@ -11,6 +13,8 @@ store, not the internal cursor position or the work already requested.
 Neither profile reports successful exhaustion. Allocation and callback fault
 realization in C remain native obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

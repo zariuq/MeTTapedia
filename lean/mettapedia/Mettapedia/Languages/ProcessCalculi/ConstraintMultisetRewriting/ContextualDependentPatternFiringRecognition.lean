@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringStep
 
 /-!
 # Recognition of a pattern is complete when the argument types agree
@@ -14,6 +16,9 @@ succeeds from the budget on which the type comparison accepts the annotation (`r
 Under cumulativity the compatibility can fail on a fragment equation: `x : U0` passed where `F` declares `U1`
 (`ContextualDependentPatternFiring.Controls.cumulative_unread`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

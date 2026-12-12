@@ -1,5 +1,10 @@
-import Mettapedia.Languages.HOLLight.GraphRelocationEmission
-import Mettapedia.Languages.HOLLight.EmittedCertificateInsertion
+module
+
+public import Mettapedia.Languages.HOLLight.GraphRelocationEmission
+public import Mettapedia.Languages.HOLLight.EmittedCertificateInsertion
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # One physical relocation and chronological insertion
@@ -19,6 +24,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
+
+open scoped Mettapedia.Tools.IdentityHandoff
 
 open Turing Polynomial
 open Mettapedia.Computability Mettapedia.Computability.WordTemplateMachine
@@ -262,10 +269,7 @@ noncomputable def selectedOutputs {arity premiseCount : Nat} (internalCount : Na
     (Equiv.refl (Option Alphabet)) (inputWire payload roots base earlier)
     (Indexed.argumentWire (GraphRelocationEmission.inputFields payload roots base))
     (encodeCertificate (GraphExpansion.expandBlock (List.ofFn roots) base (receipts, block.2)))
-    _ _ selected (by
-      change TM2OutputsInTime (GraphRelocationEmission.machine premiseCount internalCount block safe)
-        ((Indexed.argumentWire (GraphRelocationEmission.inputFields payload roots base)).map id) _ _
-      simpa only [List.map_id] using linear)
+    _ _ selected (identity_handoff% (linear))
   apply WordEqualityMachine.within joined
   have input := input_length payload roots base earlier
   have relocationBound := Nat.mul_le_mul_left
@@ -400,10 +404,7 @@ noncomputable def routedOutputs {arity premiseCount : Nat} (internalCount : Nat)
     (Equiv.refl (Option Alphabet)) (inputWire payload roots base earlier)
     (Indexed.argumentWire (retainedFields payload roots base earlier expanded))
     (EmittedCertificateInsertion.inputWire earlier expanded) _ _
-    (retainedOutputs internalCount block safe receipts payload roots base earlier aligned) (by
-      change TM2OutputsInTime (FramedFieldSelection.machine (Γ := Alphabet) (route arity premiseCount))
-        ((Indexed.argumentWire (retainedFields payload roots base earlier expanded)).map id) _ _
-      simpa only [List.map_id] using routed)
+    (retainedOutputs internalCount block safe receipts payload roots base earlier aligned) (identity_handoff% (routed))
   apply WordEqualityMachine.within joined
   have input := input_length payload roots base earlier
   have length := (emission_length internalCount block safe receipts payload roots base aligned).trans
@@ -450,10 +451,7 @@ noncomputable def outputs {arity premiseCount : Nat} (internalCount : Nat)
     (Equiv.refl (Option Alphabet)) (inputWire payload roots base earlier)
     (EmittedCertificateInsertion.inputWire earlier expanded)
     (encodeCertificate (earlier ++ expanded.1, expanded.2)) _ _
-    (routedOutputs internalCount block safe receipts payload roots base earlier aligned) (by
-      change TM2OutputsInTime EmittedCertificateInsertion.machine
-        ((EmittedCertificateInsertion.inputWire earlier expanded).map id) _ _
-      simpa only [List.map_id] using packed)
+    (routedOutputs internalCount block safe receipts payload roots base earlier aligned) (identity_handoff% (packed))
   apply WordEqualityMachine.within joined
   have input := input_length payload roots base earlier
   have length := (emission_length internalCount block safe receipts payload roots base aligned).trans

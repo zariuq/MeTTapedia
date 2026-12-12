@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductiveSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductiveSemantics
 
 /-!
 # The recursor of a simple inductive type is semantic
@@ -16,6 +18,8 @@ the scrutinees:
   equal results, binder by binder;
 - at a neutral scrutinee, the application is stuck, neutral and convertible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

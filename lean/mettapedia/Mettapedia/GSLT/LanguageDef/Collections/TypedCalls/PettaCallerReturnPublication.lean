@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnMachine
 
 /-!
 # Publication consumes only the owning typed-frame boundary
@@ -12,6 +14,9 @@ therefore earns the input-alias observation.
 Deriving this condition over every source-generated run requires the stronger
 indexed scope/frame invariant; it is not inferred from the return view here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

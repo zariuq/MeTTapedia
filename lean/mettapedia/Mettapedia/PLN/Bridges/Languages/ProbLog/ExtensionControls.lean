@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.Languages.ProbLog.ClauseExtension
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.ClauseExtension
 
 /-!
 # Least-model extension controls
@@ -8,6 +10,8 @@ The recursive program `q :- q` has no support for `q`, so its least model makes
 valuations and gives probability one half instead. The deterministic clause
 extension agrees with the least-model interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +25,7 @@ open Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
 open Mettapedia.PLN.Bridges.Languages.ProbLog.FunctionalExtension
 open Mettapedia.PLN.Bridges.Languages.ProbLog.ClauseExtension
 
-private def signature : LPSignature where
+def signature : LPSignature where
   constants := Unit
   vars := Empty
   relationSymbols := Unit
@@ -29,9 +33,9 @@ private def signature : LPSignature where
   functionSymbols := Empty
   functionArity := Empty.elim
 
-private def queryAtom : GroundAtom signature := ⟨(), Fin.elim0⟩
+def queryAtom : GroundAtom signature := ⟨(), Fin.elim0⟩
 
-private def recursiveProgram : ProbLogProgram signature 0 where
+def recursiveProgram : ProbLogProgram signature 0 where
   probFacts := Fin.elim0
   probs := Fin.elim0
   rules := [⟨queryAtom.toAtom, [queryAtom.toAtom]⟩]
@@ -73,7 +77,7 @@ theorem recursive_clause_query :
       some (0 : ℝ≥0∞) := by
   rw [clause_mass_eq_factor_mass, recursive_factor_query]
 
-private noncomputable def materialRule : GroundMLN Unit Unit where
+noncomputable def materialRule : GroundMLN Unit Unit where
   clauseData _ := {
     clause := {Literal.neg (), Literal.pos ()}
     satisfiedPotential := 1
@@ -88,7 +92,7 @@ private theorem materialRule_weight (world : Unit → Bool) :
   cases value : world () <;>
     simp [materialRule, WeightedGroundClause.eval, GroundClause.holds, Literal.holds, value]
 
-private noncomputable def materialMass : Mettapedia.ProbabilityTheory.MassSemantics
+noncomputable def materialMass : Mettapedia.ProbabilityTheory.MassSemantics
     ((Unit → Bool) → Bool) :=
   Mettapedia.ProbabilityTheory.MassSemantics.ofFiniteWeights
     (materialRule.worldWeight Finset.univ) (fun world => materialRule.worldWeight_ne_top _ world)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeCertificates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeCertificates
 
 /-! # A certificate for two original executions
 Start with the actual completed source, recover its original receipts, and
@@ -6,6 +8,9 @@ replay target labels with the target solver. A completed target preserves
 the roots, the terminal models and the labelled receipts up to interchange.
 An unfinished target retains a real prefix and is never reported as a
 semantic guard refusal. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Firings
 open Mettapedia.OSLF.Binding

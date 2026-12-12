@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Subst
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Subst
 
 /-!
 # Partial renaming and typed strengthening
@@ -8,6 +10,8 @@ renaming is inverted by any total variable map that inverts its successful
 lookups. The construction acts on the existing intrinsic syntax and lifts under
 every binder; it does not forget types or recover them through untyped equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

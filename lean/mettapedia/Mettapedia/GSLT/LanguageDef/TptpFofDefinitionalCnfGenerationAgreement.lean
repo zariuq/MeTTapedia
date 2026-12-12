@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfGenerationLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfGenerationLanguageDef
 
 /-!
 # Exact execution of authored definitional CNF generation
@@ -8,6 +10,9 @@ pattern-level derivation.  The derivation does not invoke the rewrite engine.
 Its execution theorem proves exact singleton reduction, preserving clause
 order and multiplicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

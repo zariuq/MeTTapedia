@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPlainTypes
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipHFSentence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPlainTypes
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipHFSentence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
+
+@[expose] public section
 
 /-!
 # Types of plain bodies, proved in the logic of the sets
@@ -611,3 +615,5 @@ def classify (formula : PlainFormula) (reps : List Pattern)
 end Proofs
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

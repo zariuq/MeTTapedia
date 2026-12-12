@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.EnumerationMetric
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+module
+
+public import Mettapedia.GSLT.Logic.EnumerationMetric
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 
 /-!
 # Finding Mind's enumerated HML metric on an admitted system
@@ -10,6 +12,8 @@ logical equivalence; under the existing image-finiteness hypothesis it is
 bisimilarity, so the ultrapseudometric descends to an ultrametric on those
 classes. Numerical distance retains the chosen enumeration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveEpoch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveEpoch
 
 /-! A service epoch carries source-encoded, meaningful rows, their checked
 closed typing, and the finite-provider contract required by the shared
 runner. The actual append operations preserve every field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

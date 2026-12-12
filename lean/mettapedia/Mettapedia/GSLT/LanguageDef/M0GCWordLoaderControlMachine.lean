@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCWordAddressedMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCWordAddressedMemory
 
 /-!
 # Small-step control machine for the M0GC word loader
@@ -15,6 +17,8 @@ semantics, Pancake program, Clight program, compiler proof, or machine-code
 semantics.  The machine currently refines certificate loading only.  Logical
 replay remains qualified separately by the M0GC core-loop correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

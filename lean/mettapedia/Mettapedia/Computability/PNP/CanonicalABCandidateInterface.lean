@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CanonicalABTargetRoute
+module
+
+public import Mettapedia.Computability.PNP.CanonicalABTargetRoute
 
 /-!
 # P vs NP grassroots: canonical raw `(a, b)` candidate interface
@@ -19,6 +21,8 @@ From that package we recover:
   representation,
 * the corresponding weighted exact-recovery lower bound for that predictor.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

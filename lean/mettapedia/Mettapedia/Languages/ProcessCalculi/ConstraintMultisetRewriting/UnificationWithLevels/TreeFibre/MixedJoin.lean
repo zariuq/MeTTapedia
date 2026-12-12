@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MixedSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CommonRankJoin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MixedSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CommonRankJoin
 
 /-!
 # Stores mixing glb-join families and arrow codes, decided by one solver
@@ -17,6 +19,9 @@ of the glb-join fragment followed by equations between arrow codes.
 otherwise the families with parameters first (`joinFirst`) and the glb-join round. Kept, never stuck, **decided**
 (`mixedJoin_decided`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

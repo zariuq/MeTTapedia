@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.Rho.Record
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+module
+
+public import Mettapedia.GSLT.Readers.Rho.Record
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
 
 /-!
 # Reading the binders of an mrho process: locally nameless terms of Mettapedia's rho calculus
@@ -27,6 +29,9 @@ Results:
   a quote seals; a free name and a receive of the same spelling stay apart; the reference's
   capture-avoiding residual reads as expected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -280,7 +285,7 @@ theorem resolve_closed (p : RProc) (hclosed : p.namesIn FreeSortContext.empty []
 
 /-! ## Controls -/
 
-private def at0 : RName := .quote .nil
+def at0 : RName := .quote .nil
 
 /-- Renaming a binder changes nothing: `for(x <- @0){*x}` and `for(y <- @0){*y}` are one term. -/
 theorem control_alpha :

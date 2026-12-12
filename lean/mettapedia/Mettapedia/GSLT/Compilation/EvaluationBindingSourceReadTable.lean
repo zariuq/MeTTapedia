@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadRows
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceTable
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadRows
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceTable
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceTable
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadRepresentation
+import all Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 /-! # Exact contraction selection after the public module reader
 
@@ -8,6 +13,9 @@ Other control rows may acquire their declarations from binder names.
 Filtering the actually read module retains precisely the ordered guest
 contractions, including different results from overlapping source rows.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL

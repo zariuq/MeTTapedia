@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeSupport
-import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeSupport
+public import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
 
 /-!
 # Full-family ask IPO inversion on complete source equation classes
@@ -15,6 +17,8 @@ ordered pair. The theorem does not select a root view or erase competing
 decompositions. Origins are supplied by the actual step; none are assumed
 inhabited when reconstructing a firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

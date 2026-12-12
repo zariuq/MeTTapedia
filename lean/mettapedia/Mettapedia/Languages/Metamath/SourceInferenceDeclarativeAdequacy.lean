@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.SourceInferenceOperationalAdequacy
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
-import Metamath.Spec.Equivalence
+module
+
+public import Mettapedia.Languages.Metamath.SourceInferenceOperationalAdequacy
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+public import Metamath.Spec.Equivalence
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

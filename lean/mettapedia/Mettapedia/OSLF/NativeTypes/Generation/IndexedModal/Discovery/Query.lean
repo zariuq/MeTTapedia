@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Source
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ExecutionResponses
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusQuery
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Source
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ExecutionResponses
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusQuery
 
 /-!
 # Automatic discovery for finite contextual native questions
@@ -16,6 +18,9 @@ the same executable certified response family. A negative readout requires
 all source agendas to drain; source coverage and its semantic force are
 proved in `QueryLaws`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

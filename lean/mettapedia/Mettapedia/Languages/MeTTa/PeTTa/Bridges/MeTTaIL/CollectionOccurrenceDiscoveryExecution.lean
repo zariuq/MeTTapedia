@@ -1,7 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceMachineExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution.Traversal
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceMachineExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution.Traversal
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceMatcherExecution
+-- Kernel evaluation in this file decides string prefix tests, whose core bodies these modules keep private.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-!
 # Native discovery of retained collection matcher lanes
@@ -10,6 +18,8 @@ Typed rule-job enumeration and residual-context variants produce the actual
 initial matcher lanes. Ordinary and canonical execution share this traversal
 and retain the complete job origins before any continuation is advanced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -37,7 +47,7 @@ theorem checked : library.check = true := CollectionOccurrenceSearchExecution.Se
 private local instance discoveryEquationEq : DecidableEq SpaceSemantics.Equation :=
   SpaceSemantics.Equation.decideEq
 
-private def discoveryMetadataBase : Program :=
+protected def discoveryMetadataBase : Program :=
   (((((RuleExecutionProgram.callFragment ["gslt:automata:append", "gslt:automata:length"]
         RuleExecutionProgram.scopedProgram).append
       (RuleExecutionProgram.callFragment ["gslt:sites:jobs"]
@@ -50,6 +60,7 @@ private def discoveryMetadataBase : Program :=
         (RuleExecutionProgram.interpretedPremiseSupportSources[16]'(by decide +kernel)).program)).append
       (RuleExecutionProgram.callFragment ["gslt:occurrence-machine:from-lanes"]
         (RuleExecutionProgram.interpretedPremiseSupportSources[18]'(by decide +kernel)).program)
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceDiscoveryExecution (discoveryMetadataBase)
 
 def discoveryLibrary : Library := ⟨discoveryMetadataBase, source.program, ["gslt:occurrence-discovery:"]⟩
 def discoveryHeads (head : String) : Bool := !head.startsWith "gslt:" || discoveryLibrary.owns head ||

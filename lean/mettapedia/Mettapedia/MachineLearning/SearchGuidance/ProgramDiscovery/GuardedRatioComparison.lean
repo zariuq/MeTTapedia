@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CostAwareOpportunityControl
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CostAwareOpportunityControl
 
 /-!
 # Guarded relative-coverage comparison
@@ -9,6 +11,8 @@ predicate adds the positivity of the reference and is proved equivalent to
 the unguarded comparison exactly when the reference is positive, monotone in
 the candidate, and false at a zero reference.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

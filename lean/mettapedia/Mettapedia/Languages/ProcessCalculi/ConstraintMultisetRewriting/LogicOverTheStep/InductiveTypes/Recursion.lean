@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Numbers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Numbers
 
 /-!
 # Recursion on the step: addition by structural recursion, bounded by the stage
@@ -37,6 +39,9 @@ rows; it writes no number row (`adder_writes`), so the recursion is a reader of 
 writer: with the owner, membership holds on every run and every closure statement about number rows
 survives the adder (`ownerAndAdder_facts`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

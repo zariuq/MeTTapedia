@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AuthoredComputation
-import Mettapedia.Logic.HostingStyles.Guests.HostedRuns
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthoredComputation
+public import Mettapedia.Logic.HostingStyles.Guests.HostedRuns
 
 /-!
 # The check of a certificate, as it runs
@@ -51,6 +53,9 @@ For a map from the check into any theory:
   certificate; for the candidate presentation the bound is three
   (`not_hostedBy_presented_of_check`, `not_hostedBy_reading_of_check`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

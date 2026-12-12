@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreeBindingTerms
-import Mettapedia.OSLF.Syntax.ContextualFiniteSupport
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingTerms
+public import Mettapedia.OSLF.Syntax.ContextualFiniteSupport
 
 /-!
 # Staging a binding-algebra fold
@@ -9,6 +11,8 @@ takes the dynamic environment and its already prepared arguments.
 The ordinary binding fold supplies the specification for any algebra
 of these functions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

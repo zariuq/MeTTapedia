@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ContextualTarskiUniverseFamilies
-import Mettapedia.TypeTheory.CwfTarskiUniverse
-import Mettapedia.TypeTheory.ContextualIdentityTypes
-import Mathlib.Logic.Small.Basic
+module
+
+public import Mettapedia.TypeTheory.ContextualTarskiUniverseFamilies
+public import Mettapedia.TypeTheory.CwfTarskiUniverse
+public import Mettapedia.TypeTheory.ContextualIdentityTypes
+public import Mathlib.Logic.Small.Basic
 
 /-!
 # Level-indexed Tarski universes over universe-polymorphic CwFs
@@ -23,6 +25,8 @@ This is a semantic compatibility model.  It does not select an object syntax,
 a conversion algorithm, resizing, identity principles, or a product
 language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

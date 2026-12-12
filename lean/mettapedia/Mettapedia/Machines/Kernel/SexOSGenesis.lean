@@ -1,4 +1,7 @@
-import Mettapedia.Machines.Kernel.SingleAddressSpace
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.Kernel.SingleAddressSpace
 
 /-!
 # The SexOS boot genesis
@@ -14,6 +17,8 @@ Main results: `memory_readers_sound` (in every reachable state, a domain reaches
 only if it is listed in `memoryReaders` of the owner) and its concrete readings, `sexdisplay_memory_private`,
 `sexfiles_memory_confined`, `kaleidoscope_memory_confined`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,7 +41,8 @@ inductive Dom where
   | spindle
   | sexnet
   | kaleidoscope
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.SexOSGenesis.Dom
 
 /-- Protection keys, the table's id column. -/
 def key : Dom → Nat

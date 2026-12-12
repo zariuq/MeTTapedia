@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ComputationContract
-import Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ComputationContract
+public import Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
 
 /-!
 # MM0 admissible instantiation as an authored computation
@@ -15,6 +17,9 @@ returns answers outside this relation and has no such contract.
 A calculus qualification for MM0 is the next step: MM0 has no rule package in
 the shared checker yet.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

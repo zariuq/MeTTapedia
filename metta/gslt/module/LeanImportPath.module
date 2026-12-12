@@ -1,0 +1,23 @@
+import "LeanModulePhase.module" as phase
+
+Module LeanImportPath {
+  Theory Paths() {
+    phase.Phases()
+    Types { ImportPath; ImportView; }
+    Terms {
+      "path.nil". |- "path.nil" : ImportPath;
+      "path.cons". e:Bool, a:Bool, m:Bool, tail:ImportPath |- "path.cons" e a m tail : ImportPath;
+      "path.view". s:ImportScope, ir:Bool |- "path.view" s ir : ImportView;
+      "path.run". s:ImportScope, ir:Bool, edges:ImportPath |- "path.run" s ir edges : ImportView;
+    }
+    Rewrites {
+      "END". s:ImportScope, ir:Bool |-
+        "path.run"(s, ir, "path.nil"()) ~> "path.view"(s, ir);
+      "NEXT-IMPORT". s:ImportScope, ir:Bool, e:Bool, a:Bool, m:Bool, tail:ImportPath,
+        t:ImportScope, nextIR:Bool
+        | "scope.follow"(s, e, a) ~> t, "phase.request"(ir, t, m) ~> nextIR |-
+        "path.run"(s, ir, "path.cons"(e, a, m, tail)) ~> "path.run"(t, nextIR, tail);
+    }
+  }
+  theory Paths()
+}

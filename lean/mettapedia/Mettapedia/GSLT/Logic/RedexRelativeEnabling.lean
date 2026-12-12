@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.MinimalEnablingContext
-import Mettapedia.GSLT.Logic.RelativePushout
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
-import Mathlib.CategoryTheory.SingleObj
+module
+
+public import Mettapedia.GSLT.Logic.MinimalEnablingContext
+public import Mettapedia.GSLT.Logic.RelativePushout
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+public import Mathlib.CategoryTheory.SingleObj
 
 /-!
 # Why a label must be least *for its redex*, and not least outright
@@ -38,6 +40,8 @@ categorical notions apply on the nose.  For a general `ContextualRules` the
 context category is a quotient of contexts by agreement on every filling, and
 that construction is not built, so no general transport theorem is claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

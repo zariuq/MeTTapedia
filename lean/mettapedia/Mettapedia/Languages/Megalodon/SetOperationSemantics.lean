@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Megalodon.SetOperationProofCompilation
-import Mettapedia.Languages.Megalodon.HenkinProofSoundness
-import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
-import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
+module
+
+public import Mettapedia.Languages.Megalodon.SetOperationProofCompilation
+public import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+public import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
+public import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
+
+@[expose] public section
 
 /-!
 # Material meanings of the common Megalodon signature
@@ -298,3 +302,5 @@ theorem selfMember_refused (presentation : HSet.Presentation.{w})
 #print axioms selfMember_refused
 
 end Mettapedia.Languages.Megalodon.SetOperationSemantics
+
+end

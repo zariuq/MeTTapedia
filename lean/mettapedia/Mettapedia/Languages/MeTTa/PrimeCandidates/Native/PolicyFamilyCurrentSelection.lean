@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
-import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCapabilitySelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
+public import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCapabilitySelection
 
 /-!
 # Revision-current activation of native selections with policy families
@@ -24,6 +26,9 @@ does not let profitability manufacture semantic or observational capability.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKPolicyFamilyCurrentSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKPolicyFamilyCurrentSelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.PolicyFamilyCurrentSelection`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mettapedia.UniversalAlgebra.EquationalLogic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mettapedia.UniversalAlgebra.EquationalLogic
 
 /-!
 # The monoid equation system and its Mathlib models
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,7 +22,8 @@ open Mettapedia.UniversalAlgebra
 inductive Operation : Type where
   | mul
   | one
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.UniversalAlgebra.Monoid.Operation
 
 def signature : Signature.{0} where
   Operation := Operation

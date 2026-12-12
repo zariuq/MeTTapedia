@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
 
 /-!
 # Retained static spine paths after a prefix replacement
@@ -8,6 +10,9 @@ occurrence.  Replacing an earlier sibling therefore requires recalculating
 the paths of later siblings.  These operations preserve their actual plans,
 source abstract patterns and ordered boundary certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,42 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorAdmission
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorSourceGuards
-import Mettapedia.Logic.HOL.ConstructorFieldRepresentationControls
-import Mettapedia.Logic.HOL.ConstructorPayloadTransport
-import Mettapedia.Logic.HOL.MixedConstructorPayloadMapSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorAdmission
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorSourceGuards
+public import Mettapedia.Logic.HOL.ConstructorFieldRepresentationControls
+public import Mettapedia.Logic.HOL.ConstructorPayloadTransport
+public import Mettapedia.Logic.HOL.MixedConstructorPayloadMapSemantics
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorAdmission
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorSourceGuards
+import all Mettapedia.Logic.HOL.ConstructorFieldRepresentationControls
+import all Mettapedia.Logic.HOL.ConstructorPayloadTransport
+import all Mettapedia.Logic.HOL.MixedConstructorPayloadMapSemantics
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The original arbitrary field guard does not imply the storage image
@@ -202,3 +236,5 @@ theorem original_guarded_uniqueness_refuted :
 #print axioms original_constructor_collision
 #print axioms original_guarded_uniqueness_refuted
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorRepresentedAdmissionControls
+
+end

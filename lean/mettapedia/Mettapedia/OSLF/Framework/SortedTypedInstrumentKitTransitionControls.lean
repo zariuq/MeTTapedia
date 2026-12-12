@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitMonotonicity
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitFiringComparison
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitControls
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeControls
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentUnitReactionCompetition
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitMonotonicity
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitFiringComparison
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitControls
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeControls
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentUnitReactionCompetition
 
 /-!
 # Actual typed kit expansion, future separation and unit competition
@@ -13,6 +15,8 @@ authored rules has no actual firings; opening send strictly separates a send
 process from the unit through its genuine ask IPO. The independent binary
 unit rule still supplies a competing get result with the complete assay.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

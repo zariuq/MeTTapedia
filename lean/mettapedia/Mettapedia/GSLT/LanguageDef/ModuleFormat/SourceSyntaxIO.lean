@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxTextInverse
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxTextInverse
 
 /-! Shared source I/O over a grammar/profile description. Native packets
 propose syntax data; independent replay checks input, declarations and spans.
 Binding and runtime elaboration compose after this retained source boundary. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

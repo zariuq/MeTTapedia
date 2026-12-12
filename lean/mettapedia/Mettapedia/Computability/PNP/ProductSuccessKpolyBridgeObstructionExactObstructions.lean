@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionFiniteCovers
+module
+
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionFiniteCovers
 /-!
 # P vs NP crux: exact-visible bridge obstructions
 
 Exact-visible obstruction corollaries showing that product-bound-only and fielded-switching-only premises cannot imply below-surface exact-visible compression without a semantic finite-image theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

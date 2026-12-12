@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DemandSaturation
-import Mettapedia.GSLT.Compilation.Uniform.DemandRules
+module
+
+public import Mettapedia.GSLT.Compilation.DemandSaturation
+public import Mettapedia.GSLT.Compilation.Uniform.DemandRules
 
 /-!
 # Computing the external premises of compiled clauses
@@ -9,6 +11,9 @@ syntax. Decode the requests, use the source's actual relation and freshness
 functions, and encode their outputs. The decoded term is checked against
 the original code, and authored encodings pass that check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.PatternCode (collectionCode)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable (Builtins)
 
-private def readChars (code : ℕ) : List Char :=
+def readChars (code : ℕ) : List Char :=
   if zero : code = 0 then [] else
     Char.ofNat (code % 1114113 - 1) :: readChars (code / 1114113)
 termination_by code
@@ -45,7 +50,7 @@ private theorem readChars_encoded (characters : List Char) : readChars (charsCod
         omega
       rw [readChars, dite_eq_right positive, digit, tail, Char.ofNat_toNat, ih]
 
-private def checkedDecode {A B : Type} [DecidableEq B] (raw : B → Option A)
+def checkedDecode {A B : Type} [DecidableEq B] (raw : B → Option A)
     (encode : A → B) (code : B) : Option A :=
   do
     let value ← raw code
@@ -67,7 +72,7 @@ def decodeName : ℕ → Option String :=
 @[simp] theorem decodeName_encoded (name : String) : decodeName (labelCode name) = some name := by
   simp [decodeName, checkedDecode, labelCode, readChars_encoded]
 
-private def readNumber : Expr → Option ℕ
+def readNumber : Expr → Option ℕ
   | .sym 0 => some 0
   | .app (.sym 1) tail => Nat.succ <$> readNumber tail
   | _ => none
@@ -77,7 +82,7 @@ private def readNumber : Expr → Option ℕ
   | zero => rfl
   | succ number ih => simp [numeral, readNumber, ih]
 
-private def readOptionalName : Expr → Option (Option String)
+def readOptionalName : Expr → Option (Option String)
   | .sym 0 => some none
   | .code (.sym label) => some <$> decodeName label
   | _ => none
@@ -86,7 +91,7 @@ private def readOptionalName : Expr → Option (Option String)
     readOptionalName (optionRow name) = some name := by
   cases name <;> simp [readOptionalName, optionRow]
 
-private def readNames : Expr → Option (List String)
+def readNames : Expr → Option (List String)
   | .sym 0 => some []
   | .app (.sym label) tail => List.cons <$> decodeName label <*> readNames tail
   | _ => none
@@ -96,7 +101,7 @@ private def readNames : Expr → Option (List String)
   | nil => rfl
   | cons name names ih => simp [readNames, namesRow, ih]
 
-private def readCollection : ℕ → Option CollType
+def readCollection : ℕ → Option CollType
   | 0 => some .vec
   | 1 => some .hashBag
   | 2 => some .hashSet
@@ -107,7 +112,7 @@ private def readCollection : ℕ → Option CollType
   cases kind <;> rfl
 
 mutual
-  private def readPattern : Expr → Option Pattern
+  def readPattern : Expr → Option Pattern
     | .app (.sym 0) index => .bvar <$> readNumber index
     | .app (.sym 1) (.sym name) => .fvar <$> decodeName name
     | .app (.sym 2) (.app (.sym label) args) => .apply <$> decodeName label <*> readPatterns args
@@ -119,7 +124,7 @@ mutual
         .collection <$> readCollection kind <*> readPatterns elements <*> readOptionalName rest
     | _ => none
 
-  private def readPatterns : Expr → Option (List Pattern)
+  def readPatterns : Expr → Option (List Pattern)
     | .sym 0 => some []
     | .app term tail => List.cons <$> readPattern term <*> readPatterns tail
     | _ => none

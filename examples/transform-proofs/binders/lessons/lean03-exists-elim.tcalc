@@ -1,0 +1,6 @@
+; Lean/03_propositions.lean: theorem exists_elim (p : Nat → Prop) (q : Prop) (h : ∃ n, p n) (hpq : ∀ n, p n → q) : q
+; Coq/ICL02_propositions_proofs.v: Lemma ex_elim. intros P Q [n pn] h. apply (h n). exact pn.
+(given p predicate)
+(prop q)
+(claim exists-elim (implies (exists n (p n)) (implies (forall n (implies (p n) q)) q))
+  (intro h (intro hpq (open h n hn (apply (apply hpq n) hn)))))

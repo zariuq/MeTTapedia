@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.LanguageDef.InferenceExtension
-import Mettapedia.GSLT.Core.FreeDocumentNormalization
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.LanguageDef.InferenceExtension
+public import Mettapedia.GSLT.Core.FreeDocumentNormalization
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 
@@ -609,10 +613,10 @@ theorem product_elaboration_commutative
 
 namespace Canary
 
-private def naturals : FreeDocumentLayer Unit :=
+def naturals : FreeDocumentLayer Unit :=
   constant Unit (GSLT.FreeDocumentElaboration.orderedList Nat)
 
-private def booleans : FreeDocumentLayer Unit :=
+def booleans : FreeDocumentLayer Unit :=
   constant Unit (GSLT.FreeDocumentElaboration.orderedList Bool)
 
 /-- Positive: two independently authored layers elaborate from one interleaved
@@ -716,14 +720,14 @@ Why a bare `CoGSLTLayer` cannot be composed: the value the composite assigns to
 a document that mentions no right-hand declaration still depends on the right
 layer.  Two right-hand layers over one carrier make that dependence visible. -/
 
-private def trivialMonoid : PartialMonoid Unit where
+def trivialMonoid : PartialMonoid Unit where
   unit := ()
   op := fun _ _ => some ()
   unit_op := fun _ => rfl
   op_unit := fun _ => rfl
   op_assoc := fun _ _ _ => rfl
 
-private def trivialLayer : CompositionalLayer Unit where
+def trivialLayer : CompositionalLayer Unit where
   Fiber := fun _ => Unit
   system := fun _ =>
     { authoring := GSLT.freeDocumentCompositional (GSLT.stepFree Unit)
@@ -738,21 +742,21 @@ private def trivialLayer : CompositionalLayer Unit where
       elaborate_empty := rfl
       elaborate_append := by intro _ _; rfl }
 
-private def orMonoid : PartialMonoid Bool where
+def orMonoid : PartialMonoid Bool where
   unit := false
   op := fun first second => some (first || second)
   unit_op := by intro value; simp
   op_unit := by intro value; simp
   op_assoc := by intro first second third; simp [Bool.or_assoc]
 
-private def andMonoid : PartialMonoid Bool where
+def andMonoid : PartialMonoid Bool where
   unit := true
   op := fun first second => some (first && second)
   unit_op := by intro value; simp
   op_unit := by intro value; simp
   op_assoc := by intro first second third; simp [Bool.and_assoc]
 
-private def orFlagLayer : CompositionalLayer Unit where
+def orFlagLayer : CompositionalLayer Unit where
   Fiber := fun _ => Bool
   system := fun _ =>
     { authoring := GSLT.freeDocumentCompositional (GSLT.stepFree Unit)
@@ -781,7 +785,7 @@ private def orFlagLayer : CompositionalLayer Unit where
       elaborate_empty := rfl
       elaborate_append := foldWith_append orMonoid (fun _ => true) }
 
-private def andFlagLayer : CompositionalLayer Unit where
+def andFlagLayer : CompositionalLayer Unit where
   Fiber := fun _ => Bool
   system := fun _ =>
     { authoring := GSLT.freeDocumentCompositional (GSLT.stepFree Unit)
@@ -833,9 +837,9 @@ theorem padding_is_authored :
   rw [orComposite_left_only, andComposite_left_only] at equality
   exact Bool.noConfusion (Option.some.inj equality)
 
-private def canaryJudgment : JudgmentDecl := ⟨"Canary", 1⟩
+def canaryJudgment : JudgmentDecl := ⟨"Canary", 1⟩
 
-private def canaryCalculus : ProofCalculus := { judgments := [canaryJudgment] }
+def canaryCalculus : ProofCalculus := { judgments := [canaryJudgment] }
 
 /-! ## The overlap condition
 

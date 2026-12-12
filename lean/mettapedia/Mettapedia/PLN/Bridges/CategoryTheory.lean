@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.CategoryTheory.PLNEnrichedCategory
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel
+module
+
+public import Mettapedia.PLN.Bridges.CategoryTheory.PLNEnrichedCategory
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel
 
 /-!
 # PLN bridges to category-theoretic structure

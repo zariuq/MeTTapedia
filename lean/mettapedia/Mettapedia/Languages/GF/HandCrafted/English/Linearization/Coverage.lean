@@ -1,4 +1,9 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Linearization
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Linearization
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Linearization
 

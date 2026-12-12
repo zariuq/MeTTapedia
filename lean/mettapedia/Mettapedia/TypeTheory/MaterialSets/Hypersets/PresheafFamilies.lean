@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
-import Mettapedia.TypeTheory.DisplayedPresheafSlice
-import Mettapedia.TypeTheory.DisplayedPresheafSupport
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
+public import Mettapedia.TypeTheory.DisplayedPresheafSlice
+public import Mettapedia.TypeTheory.DisplayedPresheafSupport
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Contextual families of material hypersets
@@ -20,6 +22,9 @@ presheaf family by a small material hyperset is asserted. `HSet.{w}` and its
 member carriers live in `Type (w + 1)`, which is also the ambient universe of
 the presheaf context used here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

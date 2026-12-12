@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
-import Mettapedia.Machines.StoreAndDemand.FirstAnswer
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+public import Mettapedia.Machines.StoreAndDemand.FirstAnswer
 
 /-!
 # The actual streaming source as a first-answer provider
@@ -10,6 +12,8 @@ distinct. The common first-answer client stops without inspecting later
 alternatives and retains the paid source residual. Provider request counts
 are not a claim about native instructions or equal old evaluator cutoffs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

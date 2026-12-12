@@ -1,4 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorArgumentRecoveryLaws
+module
+
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Logic.HOL.ConstructorArgumentRecoveryLaws
 
 /-!
 # Reusing a retained universal constructor-recovery theorem
@@ -9,6 +12,9 @@ the supplied admission proof then recover the original payload. This gives
 equivalence of proof existence, including the extensionality-free fragment;
 it does not identify the resulting proof trees or their observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -27,18 +33,8 @@ theorem recoveryStatement_subst (images : Subst Const Γ Ξ)
   simp only [recoveryStatement, GuardedConstructorProjections.admitted, ConstructorProjections.apply,
     HOL.subst, subst_weaken, Subst.lift, HOL.rename, Rename.weaken]
 
-private theorem subst_vars {type : Ty Base} (term : Term Const Γ type) :
+theorem subst_vars {type : Ty Base} (term : Term Const Γ type) :
     HOL.subst (fun {type} (index : Var Γ type) => Term.var index) term = term := subst_id term
-
-private theorem subst_drop_shift {bound type : Ty Base} (value : Term Const Γ bound)
-    (term : Term Const Γ type) :
-    HOL.subst (Subst.comp (Subst.single value) (fun index => Term.var (.vs index))) term = term := by
-  have identity : (Subst.comp (Subst.single value) (fun index => Term.var (.vs index)) : Subst Const Γ Γ) =
-      (fun {type} (index : Var Γ type) => Term.var index) := by
-    funext type index
-    rfl
-  rw [identity]
-  exact subst_id term
 
 @[irreducible] def specializeRecoveryLaw {assumptions : List (Formula Const Γ)}
     (lower : Term Const Γ (source ⇒ target)) (raise : Term Const Γ (target ⇒ source))

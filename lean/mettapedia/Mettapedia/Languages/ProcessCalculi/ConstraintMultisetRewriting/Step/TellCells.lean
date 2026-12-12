@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DispatchControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DispatchControls
 
 /-!
 # Frame changes of tell cells
@@ -9,6 +11,9 @@ equations with the entry store has a model. A frame map that carries models
 therefore preserves these cells. Reflection concerns the full joint store:
 individual and pairwise licensing cannot guarantee reflection of a cube.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -183,14 +188,14 @@ open Mettapedia.Logic.LP
 open Rational (RTree RSubst rationalAction ofStore liftConfig finiteToRational)
 open Rational.Controls (ctlSig Sym X Y un r loop finite_occurs subst_r_var loop_solves)
 
-private abbrev z : Term ctlSig := .var 2
+abbrev z : Term ctlSig := .var 2
 
-private def links : List (EquationStore (Term ctlSig)) :=
+def links : List (EquationStore (Term ctlSig)) :=
   [[(X, Y)], [(Y, z)], [(z, un .f X)]]
 
-private def entry : Configuration (Term ctlSig) Nat := ⟨[], ∅⟩
+def entry : Configuration (Term ctlSig) Nat := ⟨[], ∅⟩
 
-private def label₀ (_ : Nat) : Term ctlSig := .const true
+def label₀ (_ : Nat) : Term ctlSig := .const true
 
 private theorem finite_cycle_refuted :
     ¬ (FirstOrder.action ctlSig).Consistent links.flatten := by

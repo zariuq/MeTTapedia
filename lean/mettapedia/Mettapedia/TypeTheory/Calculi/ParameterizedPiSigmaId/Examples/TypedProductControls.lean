@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualProducts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextualControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualProducts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextualControls
 
 /-!
 # Varying-domain dependent function controls
@@ -10,6 +12,9 @@ supplied argument class although its actual redex has different syntax.
 The selected native operations retain beta, eta and the nonidentity lifted
 context action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

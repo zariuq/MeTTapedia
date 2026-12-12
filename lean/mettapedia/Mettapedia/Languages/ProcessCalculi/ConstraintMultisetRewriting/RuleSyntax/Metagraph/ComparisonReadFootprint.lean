@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredDialectComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredDialectComparison
 
 /-! # Exact dependencies of a stored term's observed value class
 The PeTTa cell observer here reads integer-valued cells. Changing a
 different cell cannot invalidate a class. A key that only indexes the
 kind of an opaque atom may survive even when its equality result does not.
 None of this requires an index or cache when doing an ordinary read. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparisonReadFootprint
 open Mettapedia.Logic.LP PartialTermComparison
 variable {σ : LPSignature.{0,0,0,0}} {K : Type}

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseMachineDebt
-import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseMachineDebt
+public import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
 
 /-!
 # Finite continuation work for the actual equation job
@@ -10,6 +12,9 @@ they advance the real inner machines by one tick. Their finite work trees use
 the scoped matcher's structural work measure and the premise scheduler's
 actual continuation forest; no precomputed answer batch replaces execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

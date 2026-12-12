@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Publishing capacity for parallel arrays
@@ -9,6 +11,8 @@ On refusal the first private allocation may remain larger; retaining the old
 published bound is sufficient for safe retry. This models capacities, not
 native pointer validity, contents, ownership, allocator liveness or overflow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

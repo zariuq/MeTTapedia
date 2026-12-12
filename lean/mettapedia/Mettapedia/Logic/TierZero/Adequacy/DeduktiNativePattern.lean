@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeSession
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeSession
 
 /-! Inspect a rewrite schema once per addressed row. A compact variable set
 preserves the occurrence and linearity tests even when the displayed pattern
 has exponentially many repeated subterms. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative
 open Mettapedia.GSLT.LanguageDef LF LFTyping
 open Mettapedia.GSLT.Dedukti (algebraic patternVars headConst)
@@ -76,13 +81,13 @@ theorem termInfo_scope (t : Term) (k : Nat) : (termInfo t).need ≤ k ↔ WellSc
       cases formed; rename_i left right
       exact ⟨(l _).mpr left,by have := (r _).mpr right; omega⟩
 
-private def infoRow (a : Array Info) : Node → Info
+def infoRow (a : Array Info) : Node → Info
   | .sort _ => infoSort
   | .con c => infoCon c
   | .var k => infoVar k
   | .bin h l r => joinInfo h (a[l]?.getD default) (a[r]?.getD default)
 
-private def scan (g : Arena) : Nat → Array Info
+def scan (g : Arena) : Nat → Array Info
   | 0 => #[]
   | n+1 =>
     let a := scan g n

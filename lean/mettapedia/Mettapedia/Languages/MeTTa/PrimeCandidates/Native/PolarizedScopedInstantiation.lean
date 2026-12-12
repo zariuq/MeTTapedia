@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedParameterTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedEquationInstantiation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolarizedConstraintExecution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedParameterTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedEquationInstantiation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolarizedConstraintExecution
 
 /-!
 # Per-use logical identities in actual polarized execution
@@ -11,6 +13,9 @@ Both raw and consistency-checked successors commute with this instantiation.
 The caller supplies a distinct scope for each private activation; this is not
 an allocation algorithm or an elaborator for dynamic equation expressions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

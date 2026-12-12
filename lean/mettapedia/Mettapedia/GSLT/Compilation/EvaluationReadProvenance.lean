@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationBlockProvenance
-import Mettapedia.GSLT.Compilation.EvaluationFreshGrammarKeys
-import Mettapedia.GSLT.Compilation.EvaluationFreshRuleKeys
-import Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBlockProvenance
+public import Mettapedia.GSLT.Compilation.EvaluationFreshGrammarKeys
+public import Mettapedia.GSLT.Compilation.EvaluationFreshRuleKeys
+public import Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
+import all Mettapedia.GSLT.Compilation.EvaluationSourceInventory
 
 /-! # Source provenance for the emitted evaluator's public module
 
@@ -9,6 +12,9 @@ The constructor signatures, ordered controls, and contraction wrappers enter
 the public module interpreter in a single fresh theory. Its source value
 retains these blocks, including the actual variables in every rule.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.GradedEinsum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.GradedEinsum
 
 /-!
 # Contraction trees: two contractions in sequence are one fused contraction
@@ -19,6 +21,9 @@ Controls: without empty intermediate rows, the stored intermediate annotation co
 (`Controls.intermediate_must_start_empty`); with them, the hypotheses hold in an instance and the two
 evaluations agree (`Controls.two_steps_fuse_when_empty`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,14 +106,14 @@ theorem fireOn_fireOn_eq_fuse (c₁ : Contraction B₁ G) (pre post : List (B₂
     sameSide b₂ member post (fun y yIn => List.mem_append_right _ yIn), intermediate b₂ member,
     Finset.sum_filter, Finset.mul_sum, Finset.sum_mul]
   by_cases out : out₂ b₂ = g
-  · rw [if_pos out]
+  · rw [ite_eq_left out]
     apply Finset.sum_congr rfl
     intro b₁ _
     rw [prod_fuse]
     by_cases agree : c₁.output b₁ = x b₂
     · simp [fuse, out, agree]
     · simp [fuse, out, agree]
-  · rw [if_neg out]
+  · rw [ite_eq_right out]
     symm
     apply Finset.sum_eq_zero
     intro b₁ _

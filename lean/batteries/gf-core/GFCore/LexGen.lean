@@ -8,9 +8,13 @@ Reads lexicon rows (JSONL) and generates:
 Adding a word = adding one JSONL row + regenerating.
 No hand-editing of GF or Lean files.
 -/
+module
 
-import Lean.Data.Json
-import GFCore.Syntax
+meta import GFCore.Tools.ReprMatchers
+public import Lean.Data.Json
+public import GFCore.Syntax
+
+@[expose] public section
 
 namespace GFCore
 
@@ -27,7 +31,9 @@ structure LexRow where
   pp?    : Option String   -- past participle (V/V2 only)
   status : String := "proposed"  -- "proposed" | "verified"
   source : String := "mined"     -- "mined" | "manual" | "llm"
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.LexRow
 
 instance : ToJson LexRow where
   toJson r := Json.mkObj (

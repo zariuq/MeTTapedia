@@ -1,0 +1,46 @@
+import "LeanLogic.module" as lean
+
+-- Fixtures for Lean's logic: a small environment, `Nat : Type`, `Nat.zero : Nat` and the
+-- universe-polymorphic `id.{u} : (α : Sort u) → α → α`, with the universe levels it uses.
+--
+-- A constant is a rule over its level parameters: `id`'s rule has the formals `l` and `m` and the
+-- premise `level(l, m)`, so `id.{l} ≡ id.{m}` whenever the levels are equivalent, at the type of
+-- `id.{l}`.  The levels are the environment's axioms, one per equivalent pair.
+--
+-- A name's string component is a value of the carrier `Text = String`, which a rule's pattern
+-- cannot write: `"Nat"` in a pattern is the constructor `Nat`, not the string.  So the environment
+-- declares each component it uses as a nullary constructor of `Text`, standing for the string.
+-- Its names are therefore `("lean:str" ("lean:anonymous") ("Nat"))`, where a presentation with
+-- string atoms has `(lean:str (lean:anonymous) "Nat")`.
+
+Module LeanLogicFixtures {
+  Theory Environment(base: lean.Lean) {
+    base
+    Terms {
+      "Nat". |- "Nat" : Text;
+      "zero". |- "zero" : Text;
+      "id". |- "id" : Text;
+    }
+    Inferences {
+      LevelZero . |- level("lean:zero", "lean:zero");
+      LevelOne . |- level("lean:succ"("lean:zero"), "lean:succ"("lean:zero"));
+      LevelScheme . |-
+        level("lean:imax"("lean:succ"("lean:zero"),
+                "lean:imax"("lean:zero", "lean:imax"("lean:zero", "lean:zero"))), "lean:zero");
+      ConstNat . |-
+        eq("lean:const"("lean:str"("lean:anonymous", "Nat"), []),
+           "lean:const"("lean:str"("lean:anonymous", "Nat"), []),
+           "lean:sort"("lean:succ"("lean:zero")));
+      ConstNatZero . |-
+        eq("lean:const"("lean:str"("lean:str"("lean:anonymous", "Nat"), "zero"), []),
+           "lean:const"("lean:str"("lean:str"("lean:anonymous", "Nat"), "zero"), []),
+           "lean:const"("lean:str"("lean:anonymous", "Nat"), []));
+      ConstId . l:Level, m:Level | level(l, m) |-
+        eq("lean:const"("lean:str"("lean:anonymous", "id"), [l]),
+           "lean:const"("lean:str"("lean:anonymous", "id"), [m]),
+           "lean:pi"("lean:sort"(l), ^a."lean:pi"(a, ^y.a)));
+    }
+  }
+  Theory Fixtures() { Environment(lean.Lean()) }
+  theory Fixtures()
+}

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
 
 /-!
 # Executable checking for declaration-derived open typing
@@ -16,6 +18,8 @@ finite declaration list.  Explicit substitutions are schema machinery rather
 than object terms, so the object checker rejects them.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
 
 open Mettapedia.GSLT.LanguageDef
@@ -26,8 +30,8 @@ def matchesParameterRepresentation?
     (parameter : TermParam) (pattern : Pattern) : Bool :=
   match parameter, pattern with
   | .simple _ _, _ => true
-  | .abstractionNamed _ _ _, .lambda none _ => true
-  | .multiAbstractionNamed _ _ _, .multiLambda _ [] _ => true
+  | .abstractionNamed _ _ _, .lambda _ _ => true
+  | .multiAbstractionNamed _ _ _, .multiLambda _ _ _ => true
   | _, _ => false
 
 @[simp]
@@ -35,22 +39,8 @@ theorem matchesParameterRepresentation?_eq_true_iff
     (parameter : TermParam) (pattern : Pattern) :
     matchesParameterRepresentation? parameter pattern = true ↔
       MatchesParameterRepresentation parameter pattern := by
-  cases parameter with
-  | simple parameterName parameterType =>
-      cases pattern <;>
-        simp [matchesParameterRepresentation?, MatchesParameterRepresentation]
-  | abstractionNamed binderName bodyName parameterType =>
-      cases pattern <;>
-        simp [matchesParameterRepresentation?, MatchesParameterRepresentation]
-      case lambda binder body =>
-        cases binder <;>
-          simp
-  | multiAbstractionNamed binderNames bodyName parameterType =>
-      cases pattern <;>
-        simp [matchesParameterRepresentation?, MatchesParameterRepresentation]
-      case multiLambda arity binders body =>
-        cases binders <;>
-          simp
+  cases parameter <;> cases pattern <;>
+    simp [matchesParameterRepresentation?, MatchesParameterRepresentation]
 
 /-- Executable recognition of the declaration shape represented by a bare
 collection node. -/
@@ -603,11 +593,11 @@ theorem checkOpenPatternWellSorted_finiteFree (language : LanguageDef)
 
 namespace FiniteFreeControls
 
-private def language : LanguageDef :=
+def language : LanguageDef :=
   { name := "FiniteFreeContext", types := ["Expr", "Name"],
     terms := [], equations := [], rewrites := [] }
 
-private def free : FreeTypeContext := fun name =>
+def free : FreeTypeContext := fun name =>
   if name = "needed" then some (.base "Expr") else some (.base "Name")
 
 /-- A context with a type for every name has a finite view for this one term. -/

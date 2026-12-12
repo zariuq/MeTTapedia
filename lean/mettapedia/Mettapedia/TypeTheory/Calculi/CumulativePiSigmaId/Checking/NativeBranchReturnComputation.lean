@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDeclarationSpineSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDeclarationSpineSubstitution
+import all Init.Prelude
 
 /-!
 # Checked native contractions returning a declared branch argument
@@ -9,6 +12,9 @@ certificate at the instantiated declared type; replay restores the original
 displayed type. Recursive cons cases additionally require construction of the
 recursive branch applications and are not handled by this module.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

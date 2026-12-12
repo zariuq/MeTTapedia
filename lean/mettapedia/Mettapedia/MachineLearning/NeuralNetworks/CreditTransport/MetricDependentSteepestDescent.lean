@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditSpectralGeometry
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditSpectralGeometry
 
 /-!
 # Metric-dependent steepest descent
@@ -15,6 +17,9 @@ larger parameter-space first-order margin, while an inverse-Jacobian credit
 is perfectly aligned with the desired output correction.  The two claims use
 different metrics and are therefore compatible.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

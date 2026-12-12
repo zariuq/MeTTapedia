@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.CodebookRelativity
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mettapedia.InformationTheory.CodebookRelativity
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # An exact countably infinite prefix-code prior
@@ -27,6 +29,8 @@ The geometric construction is standard.  Its use here is an infinite-primary
 extension of the finite recoding analysis in M. T. Bennett, *The Wrong Razor*
 (2026); it is not attributed to Bennett's finite Proposition A.5.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SemanticService
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLRecursiveProofOperationalObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticService
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLRecursiveProofOperationalObservation
 
 /-!
 # Proof qualification of the recursive HOL-to-native proof route
@@ -19,6 +21,9 @@ defined native execution and OSLF semantic observation.
 
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLRecursiveProofNIKQualification`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

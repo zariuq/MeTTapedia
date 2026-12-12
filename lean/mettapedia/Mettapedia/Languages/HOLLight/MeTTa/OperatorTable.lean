@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Representation
-import Mettapedia.Languages.HOLLight.SourceProfile
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Representation
+public import Mettapedia.Languages.HOLLight.SourceProfile
 
 /-!
 # Finite operator tables for registered HOL theory contexts
@@ -10,6 +12,9 @@ preserves its correspondence through the existing declaration extensions.
 The primitive HOL Light context is an instance of the construction. Origins
 remain payloads of their declaration rows; they do not authorize a declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceInstallation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceInstallation
 
 /-!
 # Retained source-job matchers and exact allocation installation accounts
@@ -8,6 +10,9 @@ Only the newly published answer suffix enters allocation preparation. The
 account records complete allocations, including occurrence and nested traces,
 and does not restart earlier continuations when another answer arrives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

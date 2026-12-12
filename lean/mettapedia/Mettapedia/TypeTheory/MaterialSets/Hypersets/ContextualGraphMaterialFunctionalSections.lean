@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalSubstitution
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalSubstitution
 
 /-!
 # Abstraction and application of compatible complete sections
@@ -8,6 +10,9 @@ future functions satisfy the constructed compatibility predicate. Its
 inverse retains each native body receipt. Beta and eta therefore hold on
 literal dependent sections while the material kernel is separately proved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

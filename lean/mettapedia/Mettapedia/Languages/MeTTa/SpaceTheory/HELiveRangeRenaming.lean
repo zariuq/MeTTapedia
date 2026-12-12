@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeScopeRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeScopeRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeSchedule
 
 /-!
 # Corresponding work at the reached HE range handler
@@ -9,6 +11,8 @@ marks. A name change cannot affect stack depth, location, or the
 decision to enter the range. The overflow term still names the actual
 annotated instruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,9 +66,10 @@ theorem PendingRange.enter_action_renamed (p : Equiv.Perm String) (range : Pendi
       mettaEntryAction policy range.args.received.status range.args.received.erase range.args.range.erase := by
   simp only [PendingRange.rename, Args.rename, Value.rename_status, Value.rename_erase, mettaEntryAction_renamed]
 
-private theorem diagnostic_renamed (p : Equiv.Perm String) (term : Value) :
+protected theorem diagnostic_renamed (p : Equiv.Perm String) (term : Value) :
     HERawStackDepth.diagnostic (term.rename p) = (HERawStackDepth.diagnostic term).rename p := by
   simp only [HERawStackDepth.diagnostic, Value.rename_expression, List.map_cons, List.map_nil, Value.rename_symbol]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (diagnostic_renamed)
 
 /-- Local work produced by this handler. The two surrounding sites and
 demands remain parameters: moving this step does not replace either

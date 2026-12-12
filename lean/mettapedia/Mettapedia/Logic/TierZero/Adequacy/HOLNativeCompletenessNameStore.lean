@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEmission
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionFreezing
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEmission
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionFreezing
 
 /-! # Exact reuse of a named input node in the authored compiler -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 

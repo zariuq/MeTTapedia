@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Causality.SemiringFactDeltas
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactDeltas
 
 /-! # Transport of positive inference increments
 A semiring homomorphism transports the new summands themselves, not just
 the endpoint totals. Reordering premise factors needs commutativity;
 changing scalar observers does not. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas
 

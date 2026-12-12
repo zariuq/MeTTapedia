@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnPublication
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnPublication
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasEntry
 
 /-!
 # Composed source-to-packet alias theorem
@@ -10,6 +12,9 @@ The theorem does not assume completion, successful body execution, or a
 value-only callee result. Clause entry earns the initial obligation from the
 actual source matcher and the return-syntax checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.FiniteFactorReadouts
-import Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationCache
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteFactorReadouts
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationCache
 
 /-!
 # Scoped factor cells in GSLT readouts
@@ -10,6 +12,9 @@ polynomial term or retaining its intermediate tables yields the same mass.
 The reference expression describes the arithmetic, including the order of
 primitive requests. A retained evaluator can share that computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,7 +72,7 @@ theorem execute_eq_value {tables : Fin m → Table domains} {term : Pattern} {an
   · exact (Option.some.inj defined).symm
   · contradiction
 
-private def sumTree : List Pattern → Pattern
+def sumTree : List Pattern → Pattern
   | [] => zero
   | term :: rest => add term (sumTree rest)
 

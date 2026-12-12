@@ -7,8 +7,12 @@ and build/verification workflow steps.
 
 Phase B of the GF-Aligned English plan.
 -/
+module
 
-import Mettapedia.Languages.GF.PolicyProcessCNL
+public import Mettapedia.Languages.GF.PolicyProcessCNL
+public meta import Mettapedia.Languages.GF.PolicyProcessCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PolicyProcessCNLEng
 
@@ -16,12 +20,12 @@ open Mettapedia.Languages.GF.PolicyProcessCNL
 
 /-! ## Atom Linearization -/
 
-private def linActor : Actor → String
+def linActor : Actor → String
   | .agent => "the agent"
   | .user => "the user"
   | .named s => s
 
-private def linAction : Action → String
+def linAction : Action → String
   | .use s => "use " ++ s
   | .commit s => "commit " ++ s
   | .create s => "create " ++ s
@@ -41,7 +45,7 @@ private def linAction : Action → String
   | .verify s => "verify " ++ s
   | .generic v o => v ++ " " ++ o
 
-private def linCondition : Condition → String
+def linCondition : Condition → String
   | .uncertain about => "uncertain about " ++ about
   | .blocked blocker => "blocked by " ++ blocker
   | .sorryExists => "sorries exist"

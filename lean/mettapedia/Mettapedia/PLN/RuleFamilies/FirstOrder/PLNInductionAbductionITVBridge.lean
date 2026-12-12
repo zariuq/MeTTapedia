@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesInversionBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesInversionBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
 
 /-!
 # PLN Induction and Abduction Credal Intervals
@@ -10,6 +12,8 @@ existing no-independence deduction ITV interface.  It does not define another
 interval semantics: induction and abduction are Bayes-inversion presentations
 of deduction, and the credal envelope is the one from `PLNDeductionITVBridge`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
-import Mettapedia.OSLF.MeTTaIL.FreeNameMaps
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BindingAgreement
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
+public import Mettapedia.OSLF.MeTTaIL.FreeNameMaps
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BindingAgreement
 
 /-! # Simultaneous name transport for the restriction host
 Both binders and their occurrences are transported. The locally nameless
 translation therefore changes only free object names. No equivariance of
 a particular algorithm for choosing a fresh string is needed here. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionNameAction
 open Mettapedia.Languages.ProcessCalculi.PiCalculus
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance

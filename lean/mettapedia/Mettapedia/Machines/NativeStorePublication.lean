@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!+# Native root publication and confirmation
 
@@ -16,21 +19,26 @@ model. Pure planning, remote effects and application receipt identity remain
 outside this generic publication owner.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Machines.NativeStorePublication
 
 structure State where
   visible : Nat := 0
   stable : Nat := 0
   blocked : Bool := false
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeStorePublication.State
 
 inductive Stage where
   | dataSync | manifestSync | renameBefore | renameAfter | directorySync | success
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeStorePublication.Stage
 
 inductive Answer where
   | io | unknown | committed | recoveryRequired
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeStorePublication.Answer
 
 def publish (state : State) (candidate : Nat) (stage : Stage) : Answer × State :=
   if state.blocked then (.recoveryRequired, state)

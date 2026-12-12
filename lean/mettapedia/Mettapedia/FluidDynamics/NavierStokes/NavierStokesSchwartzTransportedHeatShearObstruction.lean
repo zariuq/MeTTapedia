@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzHeatShearObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzHeatShearObstruction
 
 /-!
 # Schwartz Obstruction for Transported Heat-Shear Data
@@ -13,6 +15,8 @@ direction, so any Schwartz realization would have to vanish identically.
 An explicit zero classification shows that vanishing occurs exactly in the
 degenerate parameter case `b = d = c = 0` and `a * k = 0`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

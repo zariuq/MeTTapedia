@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedPart
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedPart
+
+@[expose] public section
 
 /-!
 # A table with its contexts, in a reading of the sealed part
@@ -360,3 +364,5 @@ theorem sealedPart_hostOf_scopedTabularAt (admitsAtoms : AdmitsAtoms admits) {ta
 #print axioms sealedPart_hostOf_scopedTabularAt
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

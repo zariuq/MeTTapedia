@@ -1,8 +1,10 @@
-import Std.Data.String.ToNat
-import Mettapedia.Languages.Metamath.SourceStateGSLT
-import Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
-import Mettapedia.Languages.ProcessCalculi.MORK.ProofRelevantGSLT
+module
+
+public import Std.Data.String.ToNat
+public import Mettapedia.Languages.Metamath.SourceStateGSLT
+public import Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+public import Mettapedia.Languages.ProcessCalculi.MORK.ProofRelevantGSLT
 
 /-!
 # Lossless Metamath data in an MM2 space
@@ -18,6 +20,9 @@ S-expression language; embedding such a token directly would make printing a
 second, partial parser.  Decimal character codes are ordinary safe MM2 symbols
 and have a proved inverse.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MM2DataEncoding
 
@@ -76,8 +81,8 @@ def decodeCharAtom (atom : Atom) : Option Char :=
     decodeCharAtom (charAtom value) = some value := by
   simp [decodeCharAtom, charAtom]
 
-private def charNilTag : String := "mm-char-nil"
-private def charConsTag : String := "mm-char-cons"
+def charNilTag : String := "mm-char-nil"
+def charConsTag : String := "mm-char-cons"
 
 /-- Canonical character-list payload used by `stringAtom`.  It is public so
 representation theorems can recurse over the exact encoded syntax without
@@ -87,7 +92,7 @@ def charListAtom : List Char → Atom
   | head :: tail =>
       .expression [.symbol charConsTag, charAtom head, charListAtom tail]
 
-private def decodeCharListAtom : Atom → Option (List Char)
+def decodeCharListAtom : Atom → Option (List Char)
   | .expression [.symbol tag] =>
       if tag = charNilTag then some [] else none
   | .expression [.symbol tag, encodedHead, encodedTail] =>
@@ -591,11 +596,11 @@ theorem indexedRows_nodup {Source : Type}
 
 /-! ## The authored inference language as MM2 data -/
 
-private def wireSymbolTag : String := "mm-wire-symbol"
-private def wireNaturalTag : String := "mm-wire-natural"
-private def wireListTag : String := "mm-wire-list"
-private def wireNilTag : String := "mm-wire-nil"
-private def wireConsTag : String := "mm-wire-cons"
+def wireSymbolTag : String := "mm-wire-symbol"
+def wireNaturalTag : String := "mm-wire-natural"
+def wireListTag : String := "mm-wire-list"
+def wireNilTag : String := "mm-wire-nil"
+def wireConsTag : String := "mm-wire-cons"
 
 mutual
   /-- Lossless target data for the canonical inference-language wire

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphFamilies
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphFamilies
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialControls
 
 /-!
 # Retained source occurrences and their observed continuation readout
@@ -13,6 +15,9 @@ The authored growing instance has distinct Boolean occurrences with the
 same observed continuation. A dependent native family retains that tag;
 its incompatible fibres prohibit erasing the occurrences for that consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
 
 /-! # Exact readback of structural matches -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

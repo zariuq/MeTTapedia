@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessReduction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessReduction
 
 /-!
 # PNP v13 atomic-budget ledger auditor canaries
@@ -8,6 +10,8 @@ atomic-budget ledger.  Scalar equality is not enough: the ledger must pass
 no-double-counting, positive-cost coverage, fresh-gauge, incidence, and
 safe-budget checks.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

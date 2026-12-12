@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
 
 /-!
 # Hierarchical rank under changes of observation
@@ -8,6 +10,8 @@ Occurrence families and leaves remain intact. Rank can decrease; preserving
 Commons admissibility additionally needs control of child-rank homogeneity.
 Classification of arbitrary schedule families is a classical construction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.HierarchicalComplexity
 

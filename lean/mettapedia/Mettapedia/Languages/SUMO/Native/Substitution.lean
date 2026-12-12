@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native.Syntax
+module
+
+public import Mettapedia.Languages.SUMO.Native.Syntax
 
 /-!
 # Renaming and simultaneous substitution for native SUMO syntax
@@ -8,6 +10,8 @@ exact finite spines and are spliced into their surrounding argument spine.
 The two operations are lifted independently beneath their corresponding
 binders, which makes capture avoidance a structural property of the API.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

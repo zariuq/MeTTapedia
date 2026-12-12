@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
 
 /-!
 # The members of a bag, one at a time
@@ -26,6 +28,8 @@ that is admitted while no firing of the program is.
 `relabel_append` is the fact about labels that firing one after another needs: relabelling by two lists
 of made identities in turn is relabelling by their concatenation, when the two lists are apart.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

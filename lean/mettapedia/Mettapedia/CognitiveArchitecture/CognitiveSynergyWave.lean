@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.AttentionGuidedMindAgentWave
-import Mettapedia.CognitiveArchitecture.CognitiveSynergy
+module
+
+public import Mettapedia.CognitiveArchitecture.AttentionGuidedMindAgentWave
+public import Mettapedia.CognitiveArchitecture.CognitiveSynergy
 
 /-!
 # Proof-relevant cognitive synergy inside a licensed mind-agent wave
@@ -16,6 +18,9 @@ Changing guidance cannot change either the synergy witness or the activation
 plan.  An opaque delivery channel still blocks mediated synergy even when an
 otherwise valid wave exists.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

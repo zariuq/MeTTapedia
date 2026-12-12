@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetGraphProofs
-import Mettapedia.Logic.HOL.Embedding.ZFSetPairingProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.SetGraphProofs
+public import Mettapedia.Logic.HOL.Embedding.ZFSetPairingProofInterpretation
 
 /-!
 # Positive graph lookup and domain/result refusal controls
@@ -8,6 +10,9 @@ The domain is the singleton powerset of the empty set, and the function is
 the actual identity lambda. The controls produce retained membership and
 refutation proofs under the original five set-profile hypotheses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.SetGraphProofControls

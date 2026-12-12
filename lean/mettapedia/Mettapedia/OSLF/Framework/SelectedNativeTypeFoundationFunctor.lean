@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationRequest
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationRequest
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationValidation
 
 /-!
 # Functorial sparse native-type GSLT generation
@@ -16,6 +18,9 @@ already emitted. The induced calculus-language action is therefore identity
 on private names even though carrier expressions, typing evidence, and
 source-language structure move nontrivially.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
 
 /-!
 # Immediate Need demand and returned-value sequencing
@@ -12,6 +14,9 @@ All correspondences keep the exact final world, including captured origins,
 caches and receipts. They do not identify work, fuel or occurrence counts, nor
 license erasing an allocation or eagerly forcing an unused suspension.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.MachineSteps
+module
+
+public import Mettapedia.Languages.Erlang.MachineSteps
 
 /-!
 # Controls for the step rules
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Erlang.MachineSteps
 One program, its steps derived by the step rules: a step to the next state, the evaluation order (the function before
 its arguments, fields left to right), an internal error, and a halted state that no rule steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

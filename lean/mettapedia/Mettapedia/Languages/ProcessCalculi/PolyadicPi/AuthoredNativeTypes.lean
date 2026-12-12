@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
 
 /-!
 # Existing native predicates read through the authored classification
@@ -10,6 +12,9 @@ No additional operational carrier or native-type construction is introduced.
 The underlying relations are checked by independent syntax and occurrence
 proofs in the imported adequacy modules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

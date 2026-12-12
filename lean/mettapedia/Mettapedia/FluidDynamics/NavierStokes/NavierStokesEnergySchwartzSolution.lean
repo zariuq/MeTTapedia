@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyInequality
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKitIff
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyInequality
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKitIff
 
 /-!
 # Energy Identity for Slice-Schwartz Concrete Navier-Stokes Solutions
@@ -9,6 +11,8 @@ general theorem over an arbitrary concrete Navier-Stokes solution.  The theorem
 uses the actual `R^3` momentum equation, incompressibility, pressure gradient,
 convection, and Laplacian operators from `mkFullyConcreteNavierStokesSurface`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

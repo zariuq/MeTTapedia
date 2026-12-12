@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingGate
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaDispatch
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingGate
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaDispatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
 
 /-!
 # Binding from the actual agenda and dispatch outcome
@@ -10,6 +12,9 @@ decision. The selected register word is the canonical variable
 symbol and the other operand is the replacement handle. A true
 occurrence bit reaches the cycle handler; exhaustion is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -241,7 +246,7 @@ theorem fetched_binding (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
 
 namespace Examples
 
-private def graphExample : Arena :=
+def graphExample : Arena :=
   ⟨#[⟨⟨0, 9⟩, 0, 0⟩, ⟨⟨1, 7⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 1⟩], #[0]⟩
 
 theorem both_sides_pass_the_same_canonical_variable_and_term :

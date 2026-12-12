@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.ZipperExecution
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.ZipperExecution
 
 /-!
 # Trie Zipper — ZipperIterationSound for FTrie
@@ -27,6 +29,9 @@ characterization.
 - ZipperExecution.lean: `ZipperIterationSound` spec
 - FiniteTrie.lean: `FTrie.entries`
 -/
+
+
+@[expose] public section
 
 open Mettapedia.PathMap
 open Mettapedia.OSLF.PathMap.ZipperExecution

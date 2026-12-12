@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzQuantifiedFragment
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.LowerBoundExtensionRegression
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzQuantifiedFragment
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.LowerBoundExtensionRegression
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

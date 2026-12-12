@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationNativePossibility
-import Mettapedia.OSLF.Syntax.RhoScopedEquationBindingControls
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationNativePossibility
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationBindingControls
 
 /-!+# Varying native certificates on actual rho binding occurrences
 
@@ -9,6 +11,9 @@ witness. An actual communication emits an output and admits two certificate
 values; a discarding communication does not admit the second value. Duplicate
 rule origins remain distinct in the native dependent-sum receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +32,7 @@ theorem quotient_count_le_bind {source destination : Ctx sig} (change : Sub sig 
   induction value using Quotient.inductionOn with
   | _ term => exact RhoSourceOutputPredicate.outputCount_le_bind change term
 
-private theorem future_count_le {before after : (values rhoSourceE Srt.pr).Elements}
+theorem future_count_le {before after : (values rhoSourceE Srt.pr).Elements}
     (change : before ⟶ after) :
     RhoSourceOutputPredicate.count before.2.down ≤ RhoSourceOutputPredicate.count after.2.down := by
   have same : bindQ change.hom.unop before.2.down = after.2.down :=

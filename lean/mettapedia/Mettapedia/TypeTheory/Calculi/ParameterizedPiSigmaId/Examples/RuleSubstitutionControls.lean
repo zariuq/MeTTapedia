@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.RuleEvidenceControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.RuleEvidenceControls
 
 /-!
 # Supplied evidence survives substitution under an actual lambda binder
@@ -9,6 +11,8 @@ that proof followed by reflexive cumulativity. Substitution under a lambda
 weakens the supplied proof while preserving its distinct premise history.
 Both resulting trees prove the same scoped judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

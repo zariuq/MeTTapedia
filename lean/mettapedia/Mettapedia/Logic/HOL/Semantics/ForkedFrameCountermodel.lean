@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
 
 /-!
 # Forked-frame countermodel for prelinearity
@@ -8,6 +10,8 @@ incomparable leaves.  The propositional atom `p` is true only at the left leaf,
 and `q` is true only at the right leaf.  The root therefore forces neither
 `p → q` nor `q → p`, so prelinearity is not derivable from the empty theory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

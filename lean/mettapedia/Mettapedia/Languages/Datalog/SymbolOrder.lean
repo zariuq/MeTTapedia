@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Datalog.Comparisons
-import Mathlib.Data.List.Lex
+module
+
+public import Mettapedia.Languages.Datalog.Comparisons
+public import Mathlib.Data.List.Lex
 
 /-! Symbol order compares the decoded UTF-8 bytes lexicographically. It is
 independent of symbol-table insertion order and of execution scheduling. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

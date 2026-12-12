@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerRank
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerRank
 
 /-! # Every actual value-worker step lowers the syntactic potential -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -88,7 +93,7 @@ theorem accessible (cursor : Cursor) : Acc (fun after before => ValueWorker.Step
       Acc (fun after before => ValueWorker.Step before after) cursor.view := by
     intro bound
     induction bound using Nat.strong_induction_on with
-    | h bound smaller =>
+    | ind bound smaller =>
         intro cursor atBound
         refine .intro cursor.view ?_
         intro next edge

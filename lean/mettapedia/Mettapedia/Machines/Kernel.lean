@@ -1,44 +1,46 @@
-import Mettapedia.Machines.Kernel.SingleAddressSpace
-import Mettapedia.Machines.Kernel.SingleAddressSpaceAsWritten
-import Mettapedia.Machines.Kernel.Delegation
-import Mettapedia.Machines.Kernel.SexOSGenesis
-import Mettapedia.Machines.Kernel.TraceReplay
-import Mettapedia.Machines.Kernel.AgentCoordination
-import Mettapedia.Machines.Kernel.CorrelatedReplies
-import Mettapedia.Machines.Kernel.BootAuthority
-import Mettapedia.Machines.Kernel.DelegationPolicy
-import Mettapedia.Machines.Kernel.AuthorityCustody
-import Mettapedia.Machines.Kernel.InvocationContext
-import Mettapedia.Machines.Kernel.IpcTaskWait
-import Mettapedia.Machines.Kernel.NetworkStartup
-import Mettapedia.Machines.Kernel.ProgramNetworkGrant
-import Mettapedia.Machines.Kernel.FilesRetirement
-import Mettapedia.Machines.Kernel.DisplayBands
-import Mettapedia.Machines.Kernel.DurablePublication
-import Mettapedia.Machines.Kernel.TerminalRelay
-import Mettapedia.Machines.Kernel.SessionInput
-import Mettapedia.Machines.Kernel.SharedCalls
-import Mettapedia.Machines.Kernel.EpochTransition
-import Mettapedia.Machines.Kernel.EpochLedger
-import Mettapedia.Machines.Kernel.EpochMemory
-import Mettapedia.Machines.Kernel.FrameLease
-import Mettapedia.Machines.Kernel.EpochHandover
-import Mettapedia.Machines.Kernel.EpochActivation
-import Mettapedia.Machines.Kernel.EpochDevice
-import Mettapedia.Machines.Kernel.EpochWriterLease
-import Mettapedia.Machines.Kernel.DmaLease
-import Mettapedia.Machines.Kernel.EpochDeviceReset
-import Mettapedia.Machines.Kernel.PartitionedFrameAllocation
-import Mettapedia.Machines.Kernel.ParkedCoreReplay
-import Mettapedia.Machines.Kernel.Arm64Phase3
-import Mettapedia.Machines.Kernel.Arm64Phase4
-import Mettapedia.Machines.Kernel.Arm64Phase5
-import Mettapedia.Machines.Kernel.NvmeMsix
-import Mettapedia.Machines.Kernel.BlockReadRun
-import Mettapedia.Machines.Kernel.FpuContext
-import Mettapedia.Machines.Kernel.ProtectionViews
-import Mettapedia.Machines.Kernel.FilesRestartSettlement
-import Mettapedia.Machines.Kernel.DevicePower
+module
+
+public import Mettapedia.Machines.Kernel.SingleAddressSpace
+public import Mettapedia.Machines.Kernel.SingleAddressSpaceAsWritten
+public import Mettapedia.Machines.Kernel.Delegation
+public import Mettapedia.Machines.Kernel.SexOSGenesis
+public import Mettapedia.Machines.Kernel.TraceReplay
+public import Mettapedia.Machines.Kernel.AgentCoordination
+public import Mettapedia.Machines.Kernel.CorrelatedReplies
+public import Mettapedia.Machines.Kernel.BootAuthority
+public import Mettapedia.Machines.Kernel.DelegationPolicy
+public import Mettapedia.Machines.Kernel.AuthorityCustody
+public import Mettapedia.Machines.Kernel.InvocationContext
+public import Mettapedia.Machines.Kernel.IpcTaskWait
+public import Mettapedia.Machines.Kernel.NetworkStartup
+public import Mettapedia.Machines.Kernel.ProgramNetworkGrant
+public import Mettapedia.Machines.Kernel.FilesRetirement
+public import Mettapedia.Machines.Kernel.DisplayBands
+public import Mettapedia.Machines.Kernel.DurablePublication
+public import Mettapedia.Machines.Kernel.TerminalRelay
+public import Mettapedia.Machines.Kernel.SessionInput
+public import Mettapedia.Machines.Kernel.SharedCalls
+public import Mettapedia.Machines.Kernel.EpochTransition
+public import Mettapedia.Machines.Kernel.EpochLedger
+public import Mettapedia.Machines.Kernel.EpochMemory
+public import Mettapedia.Machines.Kernel.FrameLease
+public import Mettapedia.Machines.Kernel.EpochHandover
+public import Mettapedia.Machines.Kernel.EpochActivation
+public import Mettapedia.Machines.Kernel.EpochDevice
+public import Mettapedia.Machines.Kernel.EpochWriterLease
+public import Mettapedia.Machines.Kernel.DmaLease
+public import Mettapedia.Machines.Kernel.EpochDeviceReset
+public import Mettapedia.Machines.Kernel.PartitionedFrameAllocation
+public import Mettapedia.Machines.Kernel.ParkedCoreReplay
+public import Mettapedia.Machines.Kernel.Arm64Phase3
+public import Mettapedia.Machines.Kernel.Arm64Phase4
+public import Mettapedia.Machines.Kernel.Arm64Phase5
+public import Mettapedia.Machines.Kernel.NvmeMsix
+public import Mettapedia.Machines.Kernel.BlockReadRun
+public import Mettapedia.Machines.Kernel.FpuContext
+public import Mettapedia.Machines.Kernel.ProtectionViews
+public import Mettapedia.Machines.Kernel.FilesRestartSettlement
+public import Mettapedia.Machines.Kernel.DevicePower
 
 /-!
 # Kernels of authority
@@ -67,3 +69,5 @@ Abstract cores of capability operating systems, and the instances that check con
 - `EpochLedger`: a bounded committed causal prefix with deterministic replay and the first
   adjacent-event erasure law for independently commuting inputs.
 -/
+
+@[expose] public section

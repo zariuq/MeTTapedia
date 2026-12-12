@@ -24,8 +24,11 @@ unify(a1, a2):
 - Aït-Kaci (1991) §2.3: The unify operation (Figure 2.7)
 - Martelli & Montanari (1982): Efficient unification algorithm
 -/
+module
 
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Machine
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Machine
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.WAM
 

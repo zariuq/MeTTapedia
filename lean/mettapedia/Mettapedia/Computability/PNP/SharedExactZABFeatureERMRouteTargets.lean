@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
 
 /-!
 # P vs NP grassroots: shared exact ZAB feature ERM targets
@@ -7,6 +9,8 @@ This module proves that the shared-basis exact `(zfeat(z), a, b)` ERM families
 land in the corresponding affine-feature and sparse-threshold compression
 targets.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section

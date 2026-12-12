@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerInvariant
-import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceIndex
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerInvariant
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceIndex
+-- rfl/change unfold Batteries.PairingHeapImp.Heap.head? on concrete heaps
+import all Batteries.Data.PairingHeap
 
 /-!
 # Authored Run returns the exact ordered reference packet
@@ -14,6 +18,8 @@ proof unfolds actual source rules and uses the existing controller
 invariant, with explicit live coordinates and reverse-index execution.
 It does not introduce a second interpreter or establish native correspondence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceExecution
 

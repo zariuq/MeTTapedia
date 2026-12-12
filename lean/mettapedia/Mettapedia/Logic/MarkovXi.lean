@@ -1,9 +1,11 @@
-import Mettapedia.Logic.WMMarkov
-import Mettapedia.Logic.WMMarkovCanonical
-import Mettapedia.Logic.MarkovPathXi
-import Mettapedia.Logic.MarkovTransitionXi
-import Mettapedia.Logic.MarkovTransitionXiExamples
-import Mettapedia.Logic.MarkovPredictiveChaining
+module
+
+public import Mettapedia.Logic.WMMarkov
+public import Mettapedia.Logic.WMMarkovCanonical
+public import Mettapedia.Logic.MarkovPathXi
+public import Mettapedia.Logic.MarkovTransitionXi
+public import Mettapedia.Logic.MarkovTransitionXiExamples
+public import Mettapedia.Logic.MarkovPredictiveChaining
 
 /-!
 # Narrow Public Interface for Markov WM / Xi / Predictive Chaining
@@ -17,6 +19,9 @@ integration work:
 * concrete examples and consumer theorems,
 * honest multi-step predictive chaining.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovXi
 

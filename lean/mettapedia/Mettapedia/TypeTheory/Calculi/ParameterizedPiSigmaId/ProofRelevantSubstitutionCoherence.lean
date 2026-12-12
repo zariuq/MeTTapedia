@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantStructuralComputation
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantStructuralComputation
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Coherence capability for proof-relevant root substitution
@@ -15,6 +17,8 @@ It also gives independent positive and negative computations.  Consequently,
 no native-calculus host may infer coherent substitution merely from the
 existence of a substitution function.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

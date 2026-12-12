@@ -1,8 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSearch
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSearch
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
+-- Kernel decide reduction needs List.mergeSort and Int.repr/ToString bodies from Init.
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Int.Repr
+import all Init.Data.ToString.Extra
+import all Init.Data.Repr
 
 /-! A later operand changes the earlier producer's retry world. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

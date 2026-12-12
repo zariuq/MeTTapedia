@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationObstruction
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationObstruction
 
 /-!
 # Regression checks for residual side-information obstructions
@@ -7,6 +9,8 @@ These wrappers pin the functional separation: residual information that varies
 inside one source-summary fiber cannot be decoded, classified, or equality-tested
 from the source summary alone.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ResidualSideInformationObstructionRegression
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ContextualCBPV
-import Mettapedia.Machines.RegisterCode
-import Mettapedia.Machines.SharedContinuation
+module
+
+public import Mettapedia.Machines.ContextualCBPV
+public import Mettapedia.Machines.RegisterCode
+public import Mettapedia.Machines.SharedContinuation
 
 /-!
 # Direct entry into a parameterized computation body
@@ -23,6 +25,9 @@ completed computation; reopening work or cancellation revokes its certificate.
 The native packet classifier, source-price assignment, GC roots, and C loan and
 acknowledgement operations remain native correspondence obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -563,7 +568,7 @@ theorem rewinding_residual_is_detected :
 
 /-- The saved suffix reads the slot already written by the prefix. A rewind
 really changes its result, even though both executions eventually return. -/
-private def sem : Sem Nat Nat Unit Unit Unit where
+def sem : Sem Nat Nat Unit Unit Unit where
   patReads _ := []
   patSlots _ := []
   lit := id
@@ -574,7 +579,7 @@ private def sem : Sem Nat Nat Unit Unit Unit where
   bindLet_local := by intro p value before after agree; exact Option.Rel.none
   enter _ _ := none
 
-private def noCall (_ : Unit) (_ : List Nat) : Option Nat := none
+def noCall (_ : Unit) (_ : List Nat) : Option Nat := none
 
 theorem rewinding_changes_the_earned_value :
     RegisterCode.Retained.observe

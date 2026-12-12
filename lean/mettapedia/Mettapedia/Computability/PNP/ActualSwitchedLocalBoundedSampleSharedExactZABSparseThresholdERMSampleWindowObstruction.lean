@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMSampleBound
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMSampleBound
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
 
 /-!
 # P vs NP route obstruction: bounded-sample sparse-threshold packets have a
@@ -30,6 +32,8 @@ Hence no such packet can live in the intermediate window
 The same forbidden window automatically blocks the manuscript-facing recovery
 packet, since recovery data already contains the exact-family data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

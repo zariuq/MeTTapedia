@@ -1,4 +1,6 @@
-import Mettapedia.Logic.GovernanceReasoning.Bridge
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.Bridge
 
 /-!
 # BinaryEvidence-Graded Actuality and Acceptance Policy
@@ -35,6 +37,8 @@ Three bridge strengths form a hierarchy:
 - Stanford Encyclopedia of Philosophy: "States of Affairs" (obtains/not obtains)
 - Stanford Encyclopedia of Philosophy: "Formal Representations of Belief"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.ActualityPolicy
 

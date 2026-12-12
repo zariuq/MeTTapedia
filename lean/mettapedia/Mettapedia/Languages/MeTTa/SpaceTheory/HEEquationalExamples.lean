@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
 
 /-! Actual firings enter an aliased call and resume its captured work.
 Removing the alias, while leaving both definitions in place, prevents
 new entry. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,7 +22,6 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Frame Policy)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.FrontierControls (rule work)
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge (semanticLoopFree_empty symbol_mismatch_not_match)
-open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation (LogicalMergeRel)
 open Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls (World environment)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines (exists_reads)
 open Atoms (Content Preference)
@@ -25,23 +29,19 @@ open HEFocused (Focus)
 open HENativeTransformExamples (code)
 open HEEquationalExecution (Request State Shows MayEnter encode source theory)
 
-private def raw : Atom := .symbol "alias"
-private def representative : Atom := .symbol "a"
-private def written : Atom := (Content.equation .rightward raw representative []).syntax
-private def world : World := fun active => if active then [rule, written, rule] else []
-private def changed : World := fun active => if active then [rule, rule] else [written]
-private def input : HEInvocationEntry.Input := ⟨[], [], .symbol "alias", Frame.empty⟩
-private def entry : Request Bool World := ⟨world, true, input, Atom.atomType, [], [], []⟩
-private def later : Request Bool World := { entry with world := changed }
+def raw : Atom := .symbol "alias"
+def representative : Atom := .symbol "a"
+def written : Atom := (Content.equation .rightward raw representative []).syntax
+def world : World := fun active => if active then [rule, written, rule] else []
+def changed : World := fun active => if active then [rule, rule] else [written]
+def input : HEInvocationEntry.Input := ⟨[], [], .symbol "alias", Frame.empty⟩
+def entry : Request Bool World := ⟨world, true, input, Atom.atomType, [], [], []⟩
+def later : Request Bool World := { entry with world := changed }
 private def occurrences : List EquationWork := [work 0, work 2]
-
-private theorem merge : LogicalMergeRel Bindings.empty Bindings.empty Bindings.empty := by
-  refine ⟨BindingSourceAgreement.refl _, fun name => .var name, ?_⟩
-  simp [Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement.TypeBindingSatisfied, Bindings.empty]
 
 private theorem hit (position : Nat) :
     EquationRowResultsRel [Atom.atomType] representative Bindings.empty position rule [work position] :=
-  .hit _ _ _ _ _ _ _ (AlphaVariantRel.symbols _ _ _ _ _) (.symSym "a" semanticLoopFree_empty) merge
+  .hit _ _ _ _ _ _ _ (AlphaVariantRel.symbols _ _ _ _ _) (.symSym "a" semanticLoopFree_empty) HEMergeRel.empty
 
 private theorem complete :
     EquationFrontierRel (environment.view world true) [Atom.atomType] representative Bindings.empty occurrences := by
@@ -68,7 +68,7 @@ private def held : State Bool World := .running (HEFocused.restore (entry.captur
 private def captured : HEInvocationEntry.Request :=
   .retained { input with value := Entry.Value.ofAtom representative } (some Atom.atomType) occurrences
 
-private def activeBody : Focus Bool World :=
+def activeBody : Focus Bool World :=
   ⟨world, true, .work (.boundary [Atom.atomType] [] (some representative) .producer (.symbol "result") Frame.empty),
     [.boundaryBatch [] [] none (.returned (Entry.Value.ofAtom representative) Atom.atomType),
       .append (HEInvocationEntry.Request.task (.retained { input with value := Entry.Value.ofAtom representative }

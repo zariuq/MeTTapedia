@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAnnotations
-import Mettapedia.Machines.NativeCostLedger
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAnnotations
+public import Mettapedia.Machines.NativeCostLedger
 
 /-!
 # The native cost ledger as structure on annotations of runs
@@ -37,6 +39,8 @@ trace-equivalent runs (`AnnotationControls.space_cost_not_traced`). The three me
 runtime (native counts, equation admissions and PeTTa evaluator transitions) are valuations of
 three different run categories; no natural transformation between them is claimed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

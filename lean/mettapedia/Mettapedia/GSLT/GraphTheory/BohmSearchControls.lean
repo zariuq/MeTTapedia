@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.GraphTheory.BohmTreeSemantics
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmTreeSemantics
 
 /-! Positive and negative controls for search fuel versus semantic observations. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

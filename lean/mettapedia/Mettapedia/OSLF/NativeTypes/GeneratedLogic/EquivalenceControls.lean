@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Equivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Equivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
 
 /-!
 # Controls: the equivalence native types induce
@@ -15,6 +17,9 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
   and some formula tells them apart (`tiny_separates`). With commutativity they are one term modulo the
   equations, and they agree on every formula (`tinyComm_agree`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

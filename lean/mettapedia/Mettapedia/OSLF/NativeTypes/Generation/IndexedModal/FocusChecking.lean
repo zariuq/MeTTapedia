@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Checking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Checking
 
 /-! # Focus classifiers and their sort witnesses extracted by native rules -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

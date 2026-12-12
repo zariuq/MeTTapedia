@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Identity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Identity
 
 /-!
 # Validity of the structural rules
@@ -12,6 +14,8 @@ every formed context. Rigid constants are semantic by neutral reflection;
 computing constants, constructors and the type constants of inductive types
 need arguments of their own.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

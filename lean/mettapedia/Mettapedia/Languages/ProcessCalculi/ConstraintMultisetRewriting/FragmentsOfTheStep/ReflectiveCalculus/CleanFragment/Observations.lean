@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Operational
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Barbed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Operational
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Barbed
 
 /-!
 # Observations on arbitrary clean target points
@@ -9,6 +11,9 @@ with every output on an observed closed channel counted as a barb. This is
 not a claim of contextual congruence under arbitrary transform programs or
 another convention for reading rho's barbs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

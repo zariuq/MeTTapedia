@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualDependentTypes
-import Mettapedia.TypeTheory.ContextualPiEta
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualDependentTypes
+public import Mettapedia.TypeTheory.ContextualPiEta
 
 /-!
 # Generated external products on the contextual quotient
@@ -9,6 +11,8 @@ retyping complete supplied classes at selected annotations. Mixed annotation
 congruence is used for substitution. Product beta and eta compare complete
 term classes; the inverse body map retains every dependent argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

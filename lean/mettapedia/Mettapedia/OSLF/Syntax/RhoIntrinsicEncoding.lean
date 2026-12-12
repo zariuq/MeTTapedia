@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
-import Mettapedia.OSLF.Syntax.TermClone
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+module
+
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+public import Mettapedia.OSLF.Syntax.TermClone
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
 
 /-!
 # A rho term encoding and its quotation boundary
@@ -13,6 +15,9 @@ quotients or prove operational equivalence. Its exact quote-safety theorem
 exposes the domain restriction needed for such a comparison: canonical rho
 quotation seals its body against surrounding input binders.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.RhoSchema.IntrinsicEncoding
 

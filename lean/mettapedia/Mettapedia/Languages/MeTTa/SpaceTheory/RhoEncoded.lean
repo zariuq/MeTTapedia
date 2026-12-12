@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Contracts.PaperRhoNamed
-import Mettapedia.GSLT.Contracts.PaperRhoOuterBag
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSuccessorInstance
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.Languages.MeTTa.SpaceTheory.FirstOrderForwarding
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRhoNamed
+public import Mettapedia.GSLT.Contracts.PaperRhoOuterBag
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSuccessorInstance
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.Languages.MeTTa.SpaceTheory.FirstOrderForwarding
+
+@[expose] public section
 
 /-!
 # Storing encoded rho processes as ordinary Atoms
@@ -93,13 +97,13 @@ theorem name_key_exact (first second : Name) :
   simp only [nameKey, read_stored_name, Option.map_some, Option.some.injEq]
   exact Adequacy.canonicalize_encodeName_eq_iff first second
 
-private def readResult (result : Pattern) : Option Atom :=
+protected def readResult (result : Pattern) : Option Atom :=
   (Adequacy.decodeProcess (canonicalize rhoReflectivePresentation result)).map storeProcess
 
 def successors (input : Atom) : List Atom :=
   match readProcess input with
   | none => []
-  | some process => (rhoSuccessors (canonicalForm process)).filterMap readResult
+  | some process => (rhoSuccessors (canonicalForm process)).filterMap RhoEncoded.readResult
 
 /-- The encoded stepper preserves and reflects the independent paper
 relation on closed processes; the finite list represents successor
@@ -113,8 +117,8 @@ theorem successors_exact (before after : Process) (closed : ScopedProcess 0 befo
   · intro fires
     obtain ⟨result, advanced, equal⟩ := Adequacy.canonicalStep_of_reduction fires
     obtain ⟨representative, read, same⟩ := decodeProcess_canonicalize after
-    have found : readResult result = some (storeProcess representative) := by
-      unfold readResult
+    have found : RhoEncoded.readResult result = some (storeProcess representative) := by
+      unfold RhoEncoded.readResult
       rw [equal, read]
       rfl
     exact ⟨representative, List.mem_filterMap.mpr ⟨result, mem_rhoSuccessors.mpr advanced, found⟩, same.symm⟩
@@ -124,7 +128,7 @@ theorem successors_exact (before after : Process) (closed : ScopedProcess 0 befo
       ⟨result, mem_rhoSuccessors.mp found, rfl⟩
     obtain ⟨actual, advanced, sameClass⟩ := Adequacy.reduction_of_canonicalStep closed step
     obtain ⟨reached, decoded, reachedClass⟩ := decodeProcess_canonicalize actual
-    unfold readResult at read
+    unfold RhoEncoded.readResult at read
     rw [← sameClass, decoded, Option.map_some] at read
     have same := store_injective (Option.some.inj read)
     exact .equiv (.refl _) advanced (reachedClass.trans (same ▸ desired))
@@ -204,12 +208,12 @@ section Controls
 
 open FirstOrderForwarding (send wait request declaration)
 
-private def base : Name := .quote .zero
-private def aliasName : Name := .quote (.drop base)
-private def payload : Process := .send base .zero
-private def input : Process := .par (.send aliasName payload) (OuterBag.forwarder base)
+protected def base : Name := .quote .zero
+protected def aliasName : Name := .quote (.drop RhoEncoded.base)
+protected def payload : Process := .send RhoEncoded.base .zero
+protected def input : Process := .par (.send RhoEncoded.aliasName RhoEncoded.payload) (OuterBag.forwarder RhoEncoded.base)
 
-private theorem input_closed : ScopedProcess 0 input :=
+private theorem input_closed : ScopedProcess 0 RhoEncoded.input :=
   .par (.send (.literal (.drop (.literal .zero))) (.send (.literal .zero) .zero))
     (.receive (.literal .zero) (.drop (.bound (by decide))))
 
@@ -218,18 +222,20 @@ is not the paper's communication test. The encoded machine follows
 quote-drop, fires, and produces a representative of the payload. -/
 theorem quote_alias_fires_only_with_the_encoded_test :
     ¬ModuleTheories.InstanceOf declaration
-      (request (send (storeName aliasName) (storeProcess payload)) (wait (storeName base))) (storeProcess payload) ∧
-      ∃ reached, storeProcess reached ∈ successors (storeProcess input) ∧ Congruence reached payload := by
+      (request (send (storeName RhoEncoded.aliasName) (storeProcess RhoEncoded.payload)) (wait (storeName RhoEncoded.base))) (storeProcess RhoEncoded.payload) ∧
+      ∃ reached, storeProcess reached ∈ successors (storeProcess RhoEncoded.input) ∧ Congruence reached RhoEncoded.payload := by
   refine ⟨FirstOrderForwarding.different_channel_fails (by decide +kernel), ?_⟩
-  apply (successors_exact input payload input_closed).mp
+  apply (successors_exact RhoEncoded.input RhoEncoded.payload input_closed).mp
   exact .comm (.literal (.drop (.literal .zero))) (.literal .zero) (.send (.literal .zero) .zero)
     (.drop (.bound (by decide))) (.quote_drop _) (.drop_hit (.refl _))
 
 /-- The very same communication is inactive as a held body. -/
 theorem quoted_alias_is_not_a_license_to_enter_a_held_body :
-    successors (storeProcess (.receive base input)) = [] :=
+    successors (storeProcess (.receive RhoEncoded.base RhoEncoded.input)) = [] :=
   suspended_context_is_inactive (.literal .zero) (input_closed.weaken (by decide))
 
 end Controls
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.RhoEncoded
+
+end

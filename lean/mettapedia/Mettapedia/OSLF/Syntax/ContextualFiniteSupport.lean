@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.List.Dedup
-import Mathlib.Data.List.NodupEquivFin
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.List.NodupEquivFin
 
 /-!
 # Finite support frames for contextual declarations
@@ -16,6 +18,8 @@ A term can also be compiled directly into such a frame, without a fallback
 image for unused names. Applying the resulting term to the associated slot
 frame agrees with instantiating the original term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -82,7 +86,7 @@ variable {W X : Type} {middle : W → MetaArity S} {target : X → MetaArity S}
 
 mutual
 
-private def instantiateOn (image : (name : V) → allowed name →
+def instantiateOn (image : (name : V) → allowed name →
     Term (signature S middle) (source name).1 (source name).2) :
     ∀ {Γ : Ctx S} {sort : S.Srt} (term : Term (signature S source) Γ sort),
       (∀ name ∈ support term, allowed name) → Term (signature S middle) Γ sort
@@ -93,7 +97,7 @@ private def instantiateOn (image : (name : V) → allowed name →
         (fun other present => used other (List.mem_cons_of_mem name present))))
         (image name (used name List.mem_cons_self))
 
-private def instantiateArgsOn (image : (name : V) → allowed name →
+def instantiateArgsOn (image : (name : V) → allowed name →
     Term (signature S middle) (source name).1 (source name).2) :
     ∀ {arities : List (MetaArity S)} {Γ : Ctx S}
       (args : Args (signature S source) arities Γ),

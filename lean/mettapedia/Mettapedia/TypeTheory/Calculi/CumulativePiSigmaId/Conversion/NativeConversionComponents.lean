@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionReceiptIngress
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionReceiptIngress
 
 /-!
 # Computed Pi and Sigma component conversion
@@ -9,6 +11,9 @@ joins the actual checked path, then decomposes each directed continuation. The
 codomain remains in the extended context; no binder is dropped or substituted
 by an arbitrary closed term.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

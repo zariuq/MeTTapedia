@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Runtime profiles as a coGSLT-authored extension
@@ -10,6 +12,9 @@ dependent layer rather than in `LanguageDef`.  A setting that changes the
 language's denotation is intentionally absent: such a parameter must elaborate
 to a different five-field language definition.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RuntimeProfileExtension
 
@@ -84,7 +89,7 @@ def runtimeProfileAuthoringGSLT : DeclarationAuthoringGSLT RuntimeSetting :=
 def runtimeProfileDocumentGSLT : GSLT :=
   runtimeProfileAuthoringGSLT.authoring.theory
 
-private def elaborateProfile? (language : LanguageDef)
+def elaborateProfile? (language : LanguageDef)
     (source : DeclarationDocument RuntimeSettingSyntax) :
     Option (AdmittedProfile language) :=
   let profile := settingCodec.elaborate source
@@ -93,7 +98,7 @@ private def elaborateProfile? (language : LanguageDef)
   else
     none
 
-private def quoteProfile (language : LanguageDef)
+def quoteProfile (language : LanguageDef)
     (profile : AdmittedProfile language) :
     DeclarationDocument RuntimeSettingSyntax :=
   settingCodec.quote profile.1
@@ -120,15 +125,15 @@ def layer : CoGSLTLayer LanguageDef where
     layer.erase (layer.attach language profile) = language :=
   rfl
 
-private def exampleLanguage : LanguageDef :=
+def exampleLanguage : LanguageDef :=
   LanguageDef.empty "runtime-profile-example"
 
-private def deterministicSetting : RuntimeSetting :=
+def deterministicSetting : RuntimeSetting :=
   { key := "scheduler"
     value := .keyword "deterministic"
     scope := .operational }
 
-private def deterministicProfile : AdmittedProfile exampleLanguage :=
+def deterministicProfile : AdmittedProfile exampleLanguage :=
   ⟨[deterministicSetting], by decide⟩
 
 example :
@@ -147,7 +152,7 @@ example :
       [{ key := "", value := .bool true, scope := .diagnostic }] = false := by
   decide
 
-private def emptyProfile : AdmittedProfile exampleLanguage :=
+def emptyProfile : AdmittedProfile exampleLanguage :=
   ⟨[], by decide⟩
 
 def runtimeProfileNonTrivialFiber :

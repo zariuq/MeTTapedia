@@ -1,6 +1,8 @@
-import Mettapedia.Logic.WorldModel.Indexed.Doctrine
-import Mettapedia.PLN.WorldModel.WorldModelProfiles
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.Logic.WorldModel.Indexed.Doctrine
+public import Mettapedia.PLN.WorldModel.WorldModelProfiles
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # The one-world base gives back the fixed-question calculus
@@ -20,6 +22,8 @@ the absorbing evidence `(⊤, ⊤)` is additive, yet no additive monoid map
 reproduces it (`absorbingModel_not_profileHom`), so such a model is not an
 object of the slice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

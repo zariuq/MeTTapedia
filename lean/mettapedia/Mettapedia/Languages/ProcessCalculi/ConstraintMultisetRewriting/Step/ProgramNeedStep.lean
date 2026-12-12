@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedShare
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledInterpreter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedShare
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledInterpreter
 
 /-!
 # Call by need on the step: the thread row and one shared row per heap cell
@@ -24,6 +26,9 @@ one per equation:
 Hypotheses: the locations are distinct and include every location the expression binds or demands
 (`Inside`); the program's equations are range restricted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

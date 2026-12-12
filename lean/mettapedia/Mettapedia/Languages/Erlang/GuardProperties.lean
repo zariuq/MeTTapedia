@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Erlang.Machine
+module
+
+public import Mettapedia.Languages.Erlang.Machine
 
 /-! Guard attempts delimit ordinary faults. Failed attempts discard the
 candidate clause's bindings and resume the remaining clauses in the outer
 environment. Internal malformed-IR diagnostics are not language faults and
 are never hidden by these laws. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

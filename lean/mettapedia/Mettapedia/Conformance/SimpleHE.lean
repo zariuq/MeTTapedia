@@ -1,6 +1,14 @@
-import Algorithms.MeTTa.HE.Lowering
-import Algorithms.MeTTa.Simple.Session
-import Mettapedia.Languages.MeTTa.HE.Eval
+module
+
+public import Algorithms.MeTTa.HE.Lowering
+public import Algorithms.MeTTa.Simple.Session
+public import Mettapedia.Languages.MeTTa.HE.Eval
+
+public meta import Algorithms.MeTTa.HE.Lowering
+public meta import Algorithms.MeTTa.Simple.Session
+public meta import Mettapedia.Languages.MeTTa.HE.Eval
+
+public section
 
 namespace Mettapedia.Conformance.SimpleHE
 
@@ -11,7 +19,7 @@ open Algorithms.MeTTa.Simple
 open MeTTailCore.MeTTaIL.Syntax (Pattern Premise RewriteRule)
 
 private def fsym (s : String) : FrozenHEAtom := FrozenHEAtom.symbol s
-private def fvar (s : String) : FrozenHEAtom := FrozenHEAtom.variable s
+def fvar (s : String) : FrozenHEAtom := FrozenHEAtom.variable s
 private def fexpr (xs : List FrozenHEAtom) : FrozenHEAtom := FrozenHEAtom.expr xs
 
 private def atomToFrozen? : Atom → Option FrozenHEAtom
@@ -27,14 +35,14 @@ private def frozenToAtom : FrozenHEAtom → Atom
   | FrozenHEAtom.variable v => .var v
   | FrozenHEAtom.expr xs => .expression (xs.map frozenToAtom)
 
-private def equationFromAtom? : Atom → Option FrozenHEEquation
+def equationFromAtom? : Atom → Option FrozenHEEquation
   | .expression [.symbol "=", lhs, rhs] => do
       let lhs' ← atomToFrozen? lhs
       let rhs' ← atomToFrozen? rhs
       some { lhs := lhs', rhs := rhs' }
   | _ => none
 
-private def frozenConfigOfSpace (space : Space) : FrozenHEConfig :=
+def frozenConfigOfSpace (space : Space) : FrozenHEConfig :=
   { equations := space.atoms.filterMap equationFromAtom?
     maxSteps := 100
     maxNodes := 8192 }
@@ -51,7 +59,7 @@ private def resultAtoms (out : ResultSet) : List Atom :=
 private def toSession (cfg : FrozenHEConfig) : Session :=
   Session.new (toSpecBundle cfg)
 
-private def runSimple (space : Space) (query : Atom) : List Atom :=
+def runSimple (space : Space) (query : Atom) : List Atom :=
   resultAtoms (eval space query 100)
 
 private def runSimpleWithCfg (cfg : FrozenHEConfig) (query : FrozenHEAtom) : List Atom :=
@@ -59,14 +67,14 @@ private def runSimpleWithCfg (cfg : FrozenHEConfig) (query : FrozenHEAtom) : Lis
   let out := Session.eval sess query.toPattern
   out.filterMap (fun p => (FrozenHEAtom.ofPattern? p).map frozenToAtom)
 
-private def spaceSimple : Space :=
+def spaceSimple : Space :=
   Space.ofList [
     Atom.equality
       (.expression [.symbol "f", .symbol "a"])
       (.symbol "b")
   ]
 
-private def spaceNested : Space :=
+def spaceNested : Space :=
   Space.ofList [
     Atom.equality
       (.expression [.symbol "g", .symbol "a"])
@@ -76,7 +84,7 @@ private def spaceNested : Space :=
       (.symbol "b")
   ]
 
-private def spaceNondet : Space :=
+def spaceNondet : Space :=
   Space.ofList [
     Atom.equality
       (.expression [.symbol "choose", .symbol "seed"])
@@ -86,7 +94,7 @@ private def spaceNondet : Space :=
       (.symbol "blue")
   ]
 
-private def spacePatternVar : Space :=
+def spacePatternVar : Space :=
   Space.ofList [
     Atom.equality
       (.expression [.symbol "f", .var "x"])
@@ -100,7 +108,7 @@ private def spaceUntypedId : Space :=
       (.var "x")
   ]
 
-private def spaceDuplicate : Space :=
+def spaceDuplicate : Space :=
   Space.ofList [
     Atom.equality
       (.expression [.symbol "dup", .symbol "seed"])
@@ -118,7 +126,7 @@ private def cfgDuplicate : FrozenHEConfig :=
     maxSteps := 100
     maxNodes := 8192 }
 
-private def cfgPremiseRelation : FrozenHEConfig :=
+def cfgPremiseRelation : FrozenHEConfig :=
   { equations :=
       [ { lhs := fexpr [fsym "fromRel", fsym "seed"]
           rhs := fvar "x"
@@ -131,7 +139,7 @@ private def cfgPremiseRelation : FrozenHEConfig :=
     maxSteps := 100
     maxNodes := 8192 }
 
-private def cfgPremiseBuiltin : FrozenHEConfig :=
+def cfgPremiseBuiltin : FrozenHEConfig :=
   { equations :=
       [ { lhs := fexpr [fsym "fromBuiltin", fsym "seed"]
           rhs := fvar "x"
@@ -144,25 +152,25 @@ private def cfgPremiseBuiltin : FrozenHEConfig :=
     maxSteps := 100
     maxNodes := 8192 }
 
-private def expectedSimple : List Atom := [.symbol "b"]
-private def expectedNested : List Atom := [.symbol "b"]
-private def expectedNondet : List Atom := [.symbol "red", .symbol "blue"]
-private def expectedNoReduction : List Atom := [.expression [.symbol "unknown", .symbol "arg"]]
-private def expectedPatternVar : List Atom := [.expression [.symbol "result", .symbol "hello"]]
-private def expectedDuplicate : List Atom := [.symbol "x", .symbol "x"]
+def expectedSimple : List Atom := [.symbol "b"]
+def expectedNested : List Atom := [.symbol "b"]
+def expectedNondet : List Atom := [.symbol "red", .symbol "blue"]
+def expectedNoReduction : List Atom := [.expression [.symbol "unknown", .symbol "arg"]]
+def expectedPatternVar : List Atom := [.expression [.symbol "result", .symbol "hello"]]
+def expectedDuplicate : List Atom := [.symbol "x", .symbol "x"]
 private def expectedPremiseRelation : List Atom := [.symbol "alpha", .symbol "beta"]
 private def expectedPremiseBuiltin : List Atom := [.symbol "warm", .symbol "cool"]
 private def expectedPremiseRelationRuntimeFallback : List Atom :=
   [.expression [.symbol "fromRel", .symbol "seed"]]
 private def expectedPremiseBuiltinRuntimeFallback : List Atom :=
   [.expression [.symbol "fromBuiltin", .symbol "seed"]]
-private def expectedPremiseRelationPremises : List (List Premise) :=
+def expectedPremiseRelationPremises : List (List Premise) :=
   [[.relationQuery "allowed" [fvar "x" |>.toPattern]]]
-private def expectedPremiseBuiltinPremises : List (List Premise) :=
+def expectedPremiseBuiltinPremises : List (List Premise) :=
   [[.relationQuery "palette" [fvar "x" |>.toPattern]]]
-private def expectedAllowedRows : List (List Pattern) :=
+def expectedAllowedRows : List (List Pattern) :=
   [[fsym "alpha" |>.toPattern], [fsym "beta" |>.toPattern]]
-private def expectedPaletteRows : List (List Pattern) :=
+def expectedPaletteRows : List (List Pattern) :=
   [[fsym "warm" |>.toPattern], [fsym "cool" |>.toPattern]]
 
 def checkSimple : Bool :=
@@ -372,3 +380,5 @@ theorem he_io_anchor_he_duplicate_multiplicity_preserved :
 #guard frontierChecksObserved
 
 end Mettapedia.Conformance.SimpleHE
+
+end

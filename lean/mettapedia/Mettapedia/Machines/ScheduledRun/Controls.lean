@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ScheduledRun.Finite
+module
+
+public import Mettapedia.Machines.ScheduledRun.Finite
 
 /-!
 # Scheduled-run liveness controls from the shared runner fixtures
@@ -10,6 +12,8 @@ import Mettapedia.Machines.ScheduledRun.Finite
 `observe_run_rotating.tcalc` exercises the same schedule choice in a larger
 language state space; no language-to-graph decoding is asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

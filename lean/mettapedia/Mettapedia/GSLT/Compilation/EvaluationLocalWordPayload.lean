@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordPortExecution
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPortExecution
 
 /-! # The public object payload shared by frames and beta queries
 
@@ -7,6 +9,9 @@ a ground atom. Reading this atom back through the independent helper decoder
 gives the existing semantic object encoding. Head tags, list cells, labels,
 binder arities, collection kinds and optional tails keep their own wire forms.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Payload
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

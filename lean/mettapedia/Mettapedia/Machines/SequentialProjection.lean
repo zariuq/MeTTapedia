@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SingletonSequence
-import Mettapedia.Machines.ScopedCommit
+module
+
+public import Mettapedia.Machines.SingletonSequence
+public import Mettapedia.Machines.ScopedCommit
 
 /-!
 # Sequential control without intermediate value lists
@@ -14,6 +16,8 @@ their existing delimiter. Its world is threaded through backtracking; adding
 a sequence does not install a new cut scope. These are component laws, not
 native ownership or whole-runtime refinement theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

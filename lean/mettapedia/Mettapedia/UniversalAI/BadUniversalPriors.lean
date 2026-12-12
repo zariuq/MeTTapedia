@@ -1,7 +1,9 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mettapedia.UniversalAI.BayesianAgents
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mettapedia.UniversalAI.BayesianAgents
 
 /-!
 # Bad Universal Priors and Notions of Optimality
@@ -37,6 +39,8 @@ There can be no invariance theorem for AIXI as there is for Kolmogorov complexit
   JMLR Workshop and Conference Proceedings vol 40:1-16
 - arXiv:1510.05572
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.BadUniversalPriors
 

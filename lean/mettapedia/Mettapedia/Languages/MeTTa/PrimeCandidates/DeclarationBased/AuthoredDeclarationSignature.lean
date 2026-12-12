@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
 
 /-!
 # Source-faithful authored signatures for cumulative cumulative-tower candidate
@@ -20,6 +22,8 @@ The non-injectivity theorem is part of the interface.  An implementation may
 cache or execute the extensional interpretation, but it may not claim to have
 reconstructed the authored program from that interpretation.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -251,10 +255,10 @@ def interpret (source : SourceDocument) : Signature Tower.Head :=
 
 /-! ## Positive and negative controls -/
 
-private def exampleTerm : Tower.Tm 0 := .head .legacyGround
-private def exampleType : Tower.Tm 0 := .head (.sort Tower.zero)
+def exampleTerm : Tower.Tm 0 := .head .legacyGround
+def exampleType : Tower.Tm 0 := .head (.sort Tower.zero)
 
-private def firstEquation : EquationSchema where
+def firstEquation : EquationSchema where
   label := `CumulativeTower.SourceExample.first
   arity := 0
   context := .nil
@@ -262,7 +266,7 @@ private def firstEquation : EquationSchema where
   right := exampleTerm
   type := exampleType
 
-private def secondEquation : EquationSchema where
+def secondEquation : EquationSchema where
   label := `CumulativeTower.SourceExample.second
   arity := 0
   context := .nil
@@ -270,7 +274,7 @@ private def secondEquation : EquationSchema where
   right := exampleTerm
   type := exampleType
 
-private def duplicateEndpointSchemas : List EquationSchema :=
+def duplicateEndpointSchemas : List EquationSchema :=
   [firstEquation, secondEquation]
 
 private def firstDuplicateOccurrence :
@@ -329,19 +333,19 @@ theorem empty_equations_have_no_evidence
   rintro ⟨occurrence⟩
   exact Fin.elim0 occurrence.index
 
-private def shadowedName : DeclName := `CumulativeTower.SourceExample.A
+def shadowedName : DeclName := `CumulativeTower.SourceExample.A
 
-private def firstEntry : Entry Tower.Head where
+def firstEntry : Entry Tower.Head where
   type := .head (.sort Tower.zero)
 
-private def laterEntry : Entry Tower.Head where
+def laterEntry : Entry Tower.Head where
   type := .head (.sort (.succ Tower.zero))
 
-private def shadowedDeclarations : List SourceDeclaration :=
+def shadowedDeclarations : List SourceDeclaration :=
   [.constant shadowedName firstEntry,
    .constant shadowedName laterEntry]
 
-private def singleDeclaration : List SourceDeclaration :=
+def singleDeclaration : List SourceDeclaration :=
   [.constant shadowedName firstEntry]
 
 theorem shadowed_source_differs_from_single :
@@ -385,7 +389,7 @@ theorem semanticSignature_not_injective :
   exact shadowed_source_differs_from_single
     (injective shadowed_and_single_semantic_signatures_equal)
 
-private def nestedDocument : SourceDocument :=
+def nestedDocument : SourceDocument :=
   .bundle
     [.declaration (.equation firstEquation),
      .bundle [.declaration (.equation secondEquation)]]

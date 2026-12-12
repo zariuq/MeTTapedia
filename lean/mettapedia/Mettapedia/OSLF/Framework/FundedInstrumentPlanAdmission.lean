@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.FundedInstrumentQuestionAdmission
+module
+
+public import Mettapedia.OSLF.Framework.FundedInstrumentQuestionAdmission
 
 /-!
 # Ordered authored assay plans and the funded structural learner
@@ -12,6 +14,8 @@ learner through the earned offer comparison. A correctly predicted offered
 candidate survives arbitrary actual prefixes. Inspection positivity bounds
 completed tests, while the campaign retains its exact occurrence ledger.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

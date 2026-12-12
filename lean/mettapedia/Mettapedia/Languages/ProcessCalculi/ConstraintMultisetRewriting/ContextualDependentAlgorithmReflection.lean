@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionReflection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionReflection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
 
 /-!
 # Reflecting algorithmic comparisons through context inclusions
@@ -9,6 +11,8 @@ the existing conversion relation. The neutral case reconstructs its inferred
 type as well as the comparison. Omitted declarations need no inhabitants.
 The root computation must reflect renaming; head equalities are retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

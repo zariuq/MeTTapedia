@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestMethodSpecialization
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedApplicationSpines
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestMethodSpecialization
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedApplicationSpines
 
 /-!
 # Annotated traversal of original constructor-method fields
@@ -10,6 +12,9 @@ recursive and registered nested fields. Erasure agrees with the existing
 declaration-generated specialization. The residual annotated type retains
 the queued induction hypotheses and final motive in their source order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

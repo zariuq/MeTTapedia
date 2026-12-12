@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.CertifiedCallChecking
-import Mettapedia.GSLT.Compilation.Uniform.RowReadback
+module
+
+public import Mettapedia.GSLT.Compilation.CertifiedCallChecking
+public import Mettapedia.GSLT.Compilation.Uniform.RowReadback
 
 /-! # An executable open-sort checker on the compiler's ground calls
 
@@ -7,6 +9,9 @@ The readback understands each type constructor and binder entry emitted by
 the uniform typing clauses. The dispatch rechecks the entire encoded
 request before deciding; malformed requests can fall back to the clauses.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.OpenSortCallReadback
 
@@ -65,9 +70,10 @@ theorem readCall_input (c : SortCall) : readCall c.input = some c := by
 
 /-- Each object query on the actual ground encoding receives a decision.
 The decision incorporates the inferred types of loose indices and free names. -/
-theorem handles_object (L : LanguageDef) (c : SortCall) (object : isObjectPattern c.term = true) :
+theorem handles_object (L : LanguageDef) (c : SortCall) (object : isObjectPattern c.term = true)
+    (canonical : c.term.hasCanonicalBinderMetadata = true) :
     openChecker L readCall typedRelation c.input (.sym 0) = some (OpenSortChecking.accepts L c.bound c.term c.expected) := by
-  simp [openChecker,readCall_input,object]
+  simp [openChecker, readCall_input, object, canonical]
 
 /-- The decoded fast path preserves all answers, including those of
 other recursive relations which issue type queries. -/

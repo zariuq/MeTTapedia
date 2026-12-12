@@ -1,4 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution.Program
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution.Program
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution.Program
 
 /-!
 # Typed occurrence and selected rule enumeration through PeTTa execution
@@ -7,6 +24,9 @@ The authored enumerator reads the original declaration, pattern and permission
 wire. Its outputs use the existing typed site and rule-job codecs, retaining
 physical addresses, exact binder sorts and authored typing alternatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -25,14 +45,12 @@ open Eval
 open ScopedRuleJobReadoutExecution (siteTerm typingFrameTerm jobTerm rulePlanTerm)
 open scoped ProgramQuotation
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
-  .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev sitesValue (sites : List SiteData) : Atom := encoded (encodeList siteTerm sites)
-private abbrev jobsValue (jobs : List Job) : Atom := encoded (encodeList jobTerm jobs)
-private abbrev rulesValue (rules : List RulePlan) : Atom := encoded (encodeList rulePlanTerm rules)
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev sitesValue (sites : List SiteData) : Atom := encoded (encodeList siteTerm sites)
+abbrev jobsValue (jobs : List Job) : Atom := encoded (encodeList jobTerm jobs)
+abbrev rulesValue (rules : List RulePlan) : Atom := encoded (encodeList rulePlanTerm rules)
 
 private def sitePattern : Atom := a "RuleJobSite"
   [v "address", v "context", v "focus", v "bound", v "type", v "frames"]
@@ -69,7 +87,7 @@ private def crossSitesCases : SpaceSemantics.Cases :=
 
 private theorem cross_sites_shape : (equation .crossSites).body =
     a "case" [v "sites", .expression (crossSitesCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem cross_sites_returns (state : State) (ordinal : Nat) (declaration : RulePlan)
     (sites : List SiteData) :
@@ -177,7 +195,7 @@ private def crossRulesCases : SpaceSemantics.Cases :=
 
 private theorem cross_rules_shape : (equation .crossRules).body =
     a "case" [v "rules", .expression (crossRulesCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem cross_rules_returns (state : State) (rules : List RulePlan) (sites : List SiteData) (ordinal : Nat) :
     PureReturns program [] state
@@ -263,7 +281,7 @@ private def wrap_lambda_cases : SpaceSemantics.Cases :=
 
 private theorem wrap_lambda_shape : (equation .wrapLambda).body =
     a "case" [v "sites", .expression (wrap_lambda_cases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem wrap_lambda_returns (state : State) (binder : Option String) (domain : TypeExpr) (sites : List SiteData) :
     PureReturns program [] state
@@ -327,7 +345,7 @@ private def wrap_multi_cases : SpaceSemantics.Cases :=
 
 private theorem wrap_multi_shape : (equation .wrapMulti).body =
     a "case" [v "sites", .expression (wrap_multi_cases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem wrap_multi_returns (state : State) (arity : Nat) (binders : List String) (domain : TypeExpr) (sites : List SiteData) :
     PureReturns program [] state
@@ -391,7 +409,7 @@ private def wrap_application_cases : SpaceSemantics.Cases :=
 
 private theorem wrap_application_shape : (equation .wrapApplication).body =
     a "case" [v "sites", .expression (wrap_application_cases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem wrap_application_returns (state : State) (declaration : Nat) (constructor : String) (arguments : List Pattern) (index : Nat) (sites : List SiteData) :
     PureReturns program [] state
@@ -455,7 +473,7 @@ private def wrap_collection_cases : SpaceSemantics.Cases :=
 
 private theorem wrap_collection_shape : (equation .wrapCollection).body =
     a "case" [v "sites", .expression (wrap_collection_cases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem wrap_collection_returns (state : State) (origin : TypingFrame) (kind : CollType) (elements : List Pattern) (index : Nat) (sites : List SiteData) :
     PureReturns program [] state
@@ -508,7 +526,7 @@ theorem wrap_collection_returns (state : State) (origin : TypingFrame) (kind : C
             PureData.template_return program final state _ templated
 
 
-private abbrev listValue (values : List Term) : Atom := encoded (encodeList id values)
+abbrev listValue (values : List Term) : Atom := encoded (encodeList id values)
 
 private theorem equal_zero_returns (caller : Subst) (state : State) (value : Nat) (name : String)
     (captured : applySubst caller (v name) = number value) :
@@ -545,7 +563,7 @@ private def takeCases : SpaceSemantics.Cases :=
 private theorem take_shape : (equation .take).body =
     a "if" [a "==" [v "count", number 0], .symbol "LNil",
       a "case" [v "items", .expression (takeCases.map fun row => .expression [row.1, row.2])]] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem take_returns (state : State) (count : Nat) (items : List Term) :
     PureReturns program [] state (a Helper.take.head [number count, listValue items]) state
@@ -619,7 +637,7 @@ private def dropCases : SpaceSemantics.Cases :=
 private theorem drop_shape : (equation .drop).body =
     a "if" [a "==" [v "count", number 0], v "items",
       a "case" [v "items", .expression (dropCases.map fun row => .expression [row.1, row.2])]] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem drop_returns (state : State) (count : Nat) (items : List Term) :
     PureReturns program [] state (a Helper.drop.head [number count, listValue items]) state
@@ -692,7 +710,7 @@ theorem member_values_returns (caller : Subst) (state : State)
   · simpa only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]
       using captured.symm
 
-private abbrev permissionsValue (permissions : OperationalPermissions) : Atom :=
+abbrev permissionsValue (permissions : OperationalPermissions) : Atom :=
   encoded (InferenceCettaWire.ContextObservation.permissionsTerm permissions)
 
 private def permissionsPattern : Atom := a "OperationalPermissions"
@@ -719,7 +737,7 @@ private def argumentPermissionCases : SpaceSemantics.Cases :=
 
 private theorem argument_permitted_shape : (equation .argumentPermitted).body =
     a "case" [v "permissions", .expression (argumentPermissionCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem argument_permitted_returns (state : State) (permissions : OperationalPermissions)
     (constructor : String) (index : Nat) :

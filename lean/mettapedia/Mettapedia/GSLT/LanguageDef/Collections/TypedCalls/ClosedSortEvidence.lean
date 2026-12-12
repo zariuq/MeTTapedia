@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedFolds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedFolds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
 
 /-!
 # One certificate, three uses: skip, select and shape
@@ -46,6 +48,9 @@ at `(List Number)` (`list_number_elements`), and the equations `(f Nil)` and
 `(f (Cons $x $xs))` are matched at every certified list (`list_exhaustive`,
 `Controls.lsum_matched`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

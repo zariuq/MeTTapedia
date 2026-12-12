@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverCaseAvailability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverCaseAvailability
 
 /-!
 # Structural views and typed case availability for normalized equations
@@ -8,6 +10,8 @@ occurrence. A model preserves both metadata tags, so distinct declarations
 with independently presented result sorts can enter the actual typed
 flexible-pair recognizer without changing their declaration family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

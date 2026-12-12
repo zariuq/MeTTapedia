@@ -1,7 +1,44 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLSharedCertificate
-import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInferenceReplay
-import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaEncoding
-import Mettapedia.Languages.OpenTheory.SyntaxEncoding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLSharedCertificate
+public import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInferenceReplay
+public import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaEncoding
+public import Mettapedia.Languages.OpenTheory.SyntaxEncoding
+
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLSharedCertificate
+import all Mettapedia.Logic.TierZero.Adequacy.HOLSharedCertificate
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInferenceReplay
+import all Mettapedia.Logic.TierZero.Adequacy.HOLGraphInferenceReplay
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaEncoding
+import all Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaEncoding
+public meta import Mettapedia.Languages.OpenTheory.SyntaxEncoding
+import all Mettapedia.Languages.OpenTheory.SyntaxEncoding
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-! Addressed export of ordinary HOL Light proof receipts. The emitter does
 not execute a primitive to fill its claimed result. It keeps submitted proof
@@ -676,3 +713,5 @@ theorem registered_triangle (policy : AxiomPolicy) [DecidablePred policy] (b : H
 #print axioms registered_triangle
 
 end Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport
+
+end

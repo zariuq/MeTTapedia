@@ -1,7 +1,9 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
-import Mettapedia.Languages.VibeITP.Presentation.CompleteShift
-import Mettapedia.Languages.VibeITP.Presentation.TermShape
-import Mettapedia.Languages.VibeITP.Presentation.Soundness
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteShift
+public import Mettapedia.Languages.VibeITP.Presentation.TermShape
+public import Mettapedia.Languages.VibeITP.Presentation.Soundness
 
 /-!
 # Constructive de Bruijn substitution correspondence
@@ -9,6 +11,9 @@ import Mettapedia.Languages.VibeITP.Presentation.Soundness
 The witnesses retain the specification's reversed parameter order, depth
 pruning and checks on binder offsets and shifted replacement terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

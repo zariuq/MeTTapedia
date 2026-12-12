@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
-import Mettapedia.TypeTheory.TarskiUniverseEmbedding
-import Mettapedia.TypeTheory.FamilyEnclosingUniverseTower
-import Mettapedia.TypeTheory.TarskiDecodedFamilyCoherence
-import Mettapedia.TypeTheory.TarskiClosureRankObstruction
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
+public import Mettapedia.TypeTheory.TarskiUniverseEmbedding
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverseTower
+public import Mettapedia.TypeTheory.TarskiDecodedFamilyCoherence
+public import Mettapedia.TypeTheory.TarskiClosureRankObstruction
 
 /-!
 # Universe formation required by the common native judgments
@@ -27,6 +29,9 @@ Boolean code now derive predicative ranks by Cantor's obstruction, rather
 than requiring rank separation as another model assumption. This does not
 construct the operator or interpret all native judgments.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

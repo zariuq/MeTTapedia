@@ -1,6 +1,114 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+import all Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+import all Mettapedia.OSLF.MeTTaIL.CanonicalBags
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.Data.List.OptionMapM
+import all Mettapedia.GSLT.LanguageDef.DecidableRelations.Core
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
+import all Mettapedia.OSLF.MeTTaIL.CollectionLaws
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStep
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.OSLF.MeTTaIL.SetFree
+import all Mettapedia.GSLT.LanguageDef.SchemaTyping
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Exploration
+import all Mettapedia.OSLF.Framework.ConstructorCategory
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+import all Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.RuleBinding
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.Data.List.CachedMergeSort
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+import all Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Mettapedia.CategoryTheory.LambdaTheory
+import all Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+import all Mettapedia.OSLF.MeTTaIL.CanonicalTyping
+import all Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+import all Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+import all Mettapedia.OSLF.MeTTaIL.Semantics
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.ReflectionExtension
+import all Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+import all Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+import all Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.LanguageDef.BagNormalForm
+import all Mettapedia.GSLT.LanguageDef.CaptureScope
+import all Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
+import all Mettapedia.GSLT.LanguageDef.Extension
+import all Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
+import all Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+import all Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
 /-!
 # Canonical forms for bags with judgment premises
 
@@ -14,7 +122,8 @@ each element of a captured collection (`forAll`). Complemented judgments enter r
 A rule may also query a store over metavariables. The store must answer modulo the bag laws (`RespectsCanon`) and
 offer tuples with no set (`TuplesSetFree`), as tables of first-order rows do.
 
-Such a premise reads the captures only through constructors and whole captured collections. At canonical captures it
+Such a premise reads the captures only through constructors and whole captured collections, each where the rule's
+binding sites capture it, so that the capture convention moves no value (`judgmentPremiseAt`). At canonical captures it
 therefore asks the same judgments of canonical arguments (`applyBindingsScoped_canon_plain`,
 `applyBindingsScoped_canon_rest`), and a query binds the canonical forms of what it bound (`query_canon`). A quantified premise asks them once per
 element, in canonical order (`forAllValid_perm`). So a step of a rule read by the capture convention whose premises are
@@ -24,6 +133,9 @@ the steps inside its premises. Such languages are coherent with sorted bags (`co
 two steps agree, since a label reads the steps among a rule's premises only through `any`, which is blind to their
 order (`StepsAlike`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -126,6 +238,15 @@ def judgmentPremise : Premise → Bool
   | .congruence source target => judgmentStep source target
   | .forAll _ _ (.congruence source target) => judgmentStep source target
   | _ => false
+
+/-- **A premise admitted at binding sites**: an admitted premise whose judgment source uses each metavariable where the
+sites capture it, a quantified premise's at its body's sites, so that the capture convention moves no value
+(`keepsCaptures`). -/
+def judgmentPremiseAt (sites : Pattern) : Premise → Bool
+  | .congruence source target => judgmentStep source target && keepsCaptures sites source
+  | .forAll collection parameter (.congruence source target) =>
+      judgmentStep source target && keepsCaptures (bodySites sites collection parameter) source
+  | premise => judgmentPremise premise
 
 theorem judgmentStep_shape {source target : Pattern} (judged : judgmentStep source target = true) :
     ∃ label arguments, source = .apply label arguments ∧ plainList arguments = true ∧ isFirstOrder target = true := by
@@ -540,6 +661,7 @@ theorem forAllValid_perm {sites : Pattern} {bindings : Bindings} {parameter : St
 step inside it answers. -/
 theorem judgmentCanon {sites : Pattern} {label : String} {arguments : List Pattern} {target : Pattern}
     (plainArguments : plainList arguments = true) (firstTarget : isFirstOrder target = true)
+    (keeps : keepsCaptures sites (.apply label arguments) = true)
     {bindings result : Bindings} {witness : Witness} (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true)
     (simulated : ∀ step ∈ premiseSteps witness, Simulated relEnv language step)
     (valid : PremiseValid relEnv language sites bindings (.congruence (.apply label arguments) target) witness result) :
@@ -548,8 +670,8 @@ theorem judgmentCanon {sites : Pattern} {label : String} {arguments : List Patte
       StepsAlike (premiseSteps witness) (premiseSteps witness') := by
   cases valid with
   | base isBaseTrue _ => simp [isBase] at isBaseTrue
-  | step endpoints stepped matchedTarget merged =>
-    rename_i matched source' target' candidate step
+  | step endpoints moved stepped matchedTarget merged =>
+    rename_i matched source' target' instantiated candidate step
     simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
     obtain ⟨rfl, rfl⟩ := endpoints
     rw [matchPattern_verdict firstTarget] at matchedTarget
@@ -562,7 +684,8 @@ theorem judgmentCanon {sites : Pattern} {label : String} {arguments : List Patte
       subst merged
       have plainSource : plainPattern (.apply label arguments) = true := by simpa [plainPattern] using plainArguments
       have depth : stepDepth sites (.congruence (.apply label arguments) target) = 0 := rfl
-      rw [depth] at stepped
+      rw [depth, applyBindingsMoved?_of_keepsCaptures keeps, Option.some.injEq] at moved
+      subst moved
       obtain ⟨step', target'', stepped', alike, sameCanon⟩ := simulated step (by simp [premiseSteps])
         (setFree_applyBindingsScoped_plain sites valuesFree _ plainSource) stepped
       rw [← applyBindingsScoped_canon_plain sites bindings _ plainSource] at stepped'
@@ -571,8 +694,8 @@ theorem judgmentCanon {sites : Pattern} {label : String} {arguments : List Patte
           (sameCanon.trans (canon_firstOrder ((isFirstOrder_iff target).mp firstTarget)))
       subst reachedTarget
       refine ⟨rfl, .premiseStep step' target'' [] (canonBindings bindings), ?_, ?_⟩
-      · refine .step (source := .apply label arguments) (target := target'') rfl (by rw [depth]; exact stepped') ?_
-          (mergeBindings_nil_right _)
+      · refine .step (source := .apply label arguments) (target := target'') rfl
+          (by rw [depth]; exact applyBindingsMoved?_of_keepsCaptures keeps _) stepped' ?_ (mergeBindings_nil_right _)
         rw [matchPattern_verdict firstTarget]
         simp
       · simpa [premiseSteps] using StepsAlike.single alike
@@ -580,7 +703,8 @@ theorem judgmentCanon {sites : Pattern} {label : String} {arguments : List Patte
 
 /-- Each element's judgment at canonical captures, in the order of the canonical elements' list. -/
 theorem forAllJudgmentCanon {sites : Pattern} {label : String} {arguments : List Pattern} {target : Pattern}
-    (plainArguments : plainList arguments = true) (firstTarget : isFirstOrder target = true) {bindings : Bindings}
+    (plainArguments : plainList arguments = true) (firstTarget : isFirstOrder target = true)
+    (keeps : keepsCaptures sites (.apply label arguments) = true) {bindings : Bindings}
     {parameter : String} (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true) :
     ∀ {elements : List Pattern} {bodies : List Witness}, (∀ element ∈ elements, setFree element = true) →
       (∀ step ∈ premiseStepsList bodies, Simulated relEnv language step) →
@@ -601,10 +725,10 @@ theorem forAllJudgmentCanon {sites : Pattern} {label : String} {arguments : List
         rcases member with rfl | ⟨earlier, _⟩
         · exact elementsFree element List.mem_cons_self
         · exact valuesFree entry earlier
-      obtain ⟨_, witness', head', headAlike⟩ := judgmentCanon plainArguments firstTarget parameterFree
+      obtain ⟨_, witness', head', headAlike⟩ := judgmentCanon plainArguments firstTarget keeps parameterFree
         (fun step member => simulated step (by rw [premiseStepsList_cons]; exact List.mem_append_left _ member)) head
       rw [canonBindings_bindParameter] at head'
-      obtain ⟨bodies', tail', tailAlike⟩ := forAllJudgmentCanon plainArguments firstTarget valuesFree
+      obtain ⟨bodies', tail', tailAlike⟩ := forAllJudgmentCanon plainArguments firstTarget keeps valuesFree
         (fun other member => elementsFree other (List.mem_cons_of_mem _ member))
         (fun step member => simulated step (by rw [premiseStepsList_cons]; exact List.mem_append_right _ member)) tail
       refine ⟨witness' :: bodies', .cons head' tail', ?_⟩
@@ -615,6 +739,7 @@ theorem forAllJudgmentCanon {sites : Pattern} {label : String} {arguments : List
 elements in canonical order, and each is asked the same judgment of its canonical form. -/
 theorem forAllCanon {sites : Pattern} {collection parameter label : String} {arguments : List Pattern}
     {target : Pattern} (plainArguments : plainList arguments = true) (firstTarget : isFirstOrder target = true)
+    (keeps : keepsCaptures (bodySites sites collection parameter) (.apply label arguments) = true)
     {bindings result : Bindings} {witness : Witness} (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true)
     (simulated : ∀ step ∈ premiseSteps witness, Simulated relEnv language step)
     (valid : PremiseValid relEnv language sites bindings
@@ -632,7 +757,7 @@ theorem forAllCanon {sites : Pattern} {collection parameter label : String} {arg
     rw [value] at collectionFree
     obtain ⟨notSet, elementsFree⟩ := setFree_collection collectionFree
     obtain ⟨bodies₁, valid₁, alike₁⟩ :=
-      forAllJudgmentCanon plainArguments firstTarget valuesFree elementsFree simulated validAll
+      forAllJudgmentCanon plainArguments firstTarget keeps valuesFree elementsFree simulated validAll
     have arranged : (elements.map canon).Perm (arrange kind (elements.map canon)) := by
       cases kind with
       | vec => rw [arrange_vec]
@@ -743,7 +868,7 @@ theorem queryResult_free {relEnv : RelationEnv} {language : LanguageDef} (tuples
 tells apart, and keeps captures free of sets. -/
 theorem premiseCanon (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv) {sites : Pattern}
     {premise : Premise} {bindings result : Bindings} {witness : Witness}
-    (admitted : judgmentPremise premise = true) (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true)
+    (admitted : judgmentPremiseAt sites premise = true) (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true)
     (simulated : ∀ step ∈ premiseSteps witness, Simulated relEnv language step)
     (valid : PremiseValid relEnv language sites bindings premise witness result) :
     (∀ entry ∈ result, setFree entry.2 = true) ∧ ∃ witness', PremiseValid relEnv language sites
@@ -751,33 +876,38 @@ theorem premiseCanon (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFr
       StepsAlike (premiseSteps witness) (premiseSteps witness') := by
   cases premise with
   | relationQuery relation arguments =>
-    have metavariables : arguments.all isMetavariable = true := by simpa [judgmentPremise] using admitted
+    have metavariables : arguments.all isMetavariable = true := by
+      simpa [judgmentPremiseAt, judgmentPremise] using admitted
     cases valid with
     | base _ member =>
       exact ⟨queryResult_free tuplesFree metavariables valuesFree member, .base _,
         .base rfl (query_canon respects metavariables member), fun _ => rfl⟩
     | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
   | congruence source target =>
-    obtain ⟨label, arguments, rfl, plainArguments, firstTarget⟩ := judgmentStep_shape admitted
-    obtain ⟨same, witness', valid', alike⟩ := judgmentCanon plainArguments firstTarget valuesFree simulated valid
+    simp only [judgmentPremiseAt, Bool.and_eq_true] at admitted
+    obtain ⟨label, arguments, rfl, plainArguments, firstTarget⟩ := judgmentStep_shape admitted.1
+    obtain ⟨same, witness', valid', alike⟩ :=
+      judgmentCanon plainArguments firstTarget admitted.2 valuesFree simulated valid
     subst same
     exact ⟨valuesFree, witness', valid', alike⟩
   | forAll collection parameter body =>
     cases body with
     | congruence source target =>
-      obtain ⟨label, arguments, rfl, plainArguments, firstTarget⟩ := judgmentStep_shape admitted
-      obtain ⟨same, witness', valid', alike⟩ := forAllCanon plainArguments firstTarget valuesFree simulated valid
+      simp only [judgmentPremiseAt, Bool.and_eq_true] at admitted
+      obtain ⟨label, arguments, rfl, plainArguments, firstTarget⟩ := judgmentStep_shape admitted.1
+      obtain ⟨same, witness', valid', alike⟩ :=
+        forAllCanon plainArguments firstTarget admitted.2 valuesFree simulated valid
       subst same
       exact ⟨valuesFree, witness', valid', alike⟩
-    | _ => simp [judgmentPremise] at admitted
-  | freshness => simp [judgmentPremise] at admitted
-  | scopedStep => simp [judgmentPremise] at admitted
+    | _ => simp [judgmentPremiseAt, judgmentPremise] at admitted
+  | freshness => simp [judgmentPremiseAt, judgmentPremise] at admitted
+  | scopedStep => simp [judgmentPremiseAt, judgmentPremise] at admitted
 
 /-- **Admitted premises at canonical captures** hold, to the canonical captures of their result, with steps no label
 tells apart. -/
 theorem premisesCanon (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv) {sites : Pattern} :
     ∀ (premises : List Premise) {initial final : Bindings} {witnesses : List Witness},
-    premises.all judgmentPremise = true → (∀ entry ∈ initial, setFree entry.2 = true) →
+    premises.all (judgmentPremiseAt sites) = true → (∀ entry ∈ initial, setFree entry.2 = true) →
     (∀ step ∈ premiseStepsList witnesses, Simulated relEnv language step) →
     PremisesValid relEnv language sites initial premises witnesses final →
     ∃ witnesses', PremisesValid relEnv language sites (canonBindings initial) premises witnesses'
@@ -804,7 +934,7 @@ theorem premisesCanon (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetF
 rule, with the same labels and a target with the same canonical form. The steps inside its premises are matched first,
 by the same theorem. -/
 theorem simulatesJudgments (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
-    (admitted : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all judgmentPremise) = true) :
+    (admitted : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (judgmentPremiseAt (captureSites rule))) = true) :
     ∀ witness : Witness, Simulated relEnv language witness
   | .base _ => fun _ valid => by cases valid
   | .premiseStep _ _ _ _ => fun _ valid => by cases valid
@@ -838,7 +968,7 @@ decreasing_by exact sizeOf_lt_rule member
 /-- **Languages whose premises are admitted are coherent with sorted bags.** -/
 theorem coherentJudgments (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
     (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
-    (admitted : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all judgmentPremise) = true)
+    (admitted : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (judgmentPremiseAt (captureSites rule))) = true)
     (fuel : ℕ) :
     Coherent relEnv language fuel sortBags (domain language) List.singleton :=
   coherent_of_simulation (canonical noEquations noAlgebra) fun {redex _ _} _ inDomain valid => by
@@ -850,7 +980,7 @@ theorem coherentJudgments (noEquations : language.equations = []) (noAlgebra : l
 rules whose premises are guards, judgment steps, or judgment steps at each element of a captured collection. -/
 def formsJudgments (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
     (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
-    (admitted : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all judgmentPremise) = true)
+    (admitted : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (judgmentPremiseAt (captureSites rule))) = true)
     (fuel : ℕ) :
     CanonicalForms relEnv language fuel :=
   .ofCoherent (canonical noEquations noAlgebra) (coherentJudgments noEquations noAlgebra respects tuplesFree admitted fuel)

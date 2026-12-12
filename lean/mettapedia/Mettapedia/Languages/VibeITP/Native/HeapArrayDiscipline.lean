@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsArrayBaseDiscipline
-import Mettapedia.Languages.VibeITP.Native.HeapRecordFrames
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsArrayBaseDiscipline
+public import Mettapedia.Languages.VibeITP.Native.HeapRecordFrames
 
 /-! Extract array-base discipline from actual stored guest cells. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

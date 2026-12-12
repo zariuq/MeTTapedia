@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Atoms
-import Mettapedia.GSLT.Core.EndpointSaturation
-import Mettapedia.GSLT.Equations.PreferredSection
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Atoms
+public import Mettapedia.GSLT.Core.EndpointSaturation
+public import Mettapedia.GSLT.Equations.PreferredSection
+public import Mathlib.Logic.Relation
 
 /-!
 # The equation view of native Atoms
@@ -14,6 +16,8 @@ allowing a substitution into their names or payloads.
 This is the explicit equation-aware view; raw inspection and a dialect's
 choice of when to evaluate are independent of it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,11 +109,11 @@ theorem without_generators (atoms : List Atom) (noneWritten : ∀ a b, ¬ Genera
   · rintro rfl
     exact .refl _
 
-private def members : Content → List Atom
+def members : Content → List Atom
   | .equation _ anchor next rest => anchor :: next :: rest
   | _ => []
 
-private def arrows : Content → List (Atom × Atom)
+def arrows : Content → List (Atom × Atom)
   | .equation .rightward anchor next rest =>
       Mettapedia.GSLT.Equations.Preference.consecutive (anchor :: next :: rest)
   | .equation .leftward anchor next rest =>

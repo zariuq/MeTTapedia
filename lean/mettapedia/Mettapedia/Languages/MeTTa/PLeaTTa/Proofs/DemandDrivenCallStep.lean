@@ -7,8 +7,13 @@ Purpose: Add an install-before-pull local-call phase to the fine executable
 Trusted boundary: none
 Main exports: FineConf, Step, local_call_expands_and_collapses
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenStep
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationMacro
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenStep
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationMacro
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.DemandDrivenCallStep
 

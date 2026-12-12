@@ -1,8 +1,10 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingValueObservation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ActiveObservation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquationsNative
-import Mettapedia.GSLT.Core.OperationalReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalCorrespondence
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingValueObservation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ActiveObservation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquationsNative
+public import Mettapedia.GSLT.Core.OperationalReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalCorrespondence
 
 /-!
 # Returned functions inhabit their generated native type
@@ -13,6 +15,9 @@ call channels are excluded by the actual additional context position. Stored
 values remain guarded: a retained definition is not itself a returned value.
 The comparison is invariant under both source and target static equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

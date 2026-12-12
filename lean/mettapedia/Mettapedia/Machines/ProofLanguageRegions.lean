@@ -1,9 +1,11 @@
-import Mettapedia.Machines.SetOutputPublication
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Finset.Option
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Machines.SetOutputPublication
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Option
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Layered deterministic graphs and complete proof languages
@@ -21,6 +23,8 @@ compiler correct, establish native ownership, or preserve an effect order by
 arbitrary language enumeration. Such correspondence obligations remain outside
 this finite graph model. No Prime or solver-draft dependency is imported.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.OrientedRho.CoreView
-import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.OrientedRho.CoreView
+public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
+public import Lean.Meta.StringLitProof
+public meta import Mettapedia.Languages.ProcessCalculi.OrientedRho.CoreView
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -339,10 +346,11 @@ private theorem actual_sum_leftByCapture : (language.rewrites[1]?).map Reference
 private theorem actual_div_leftByCapture : (language.rewrites[2]?).map ReferenceStep.leftByCapture = some true := by
   cbv
 
-private def expandedSumWitness : ReferenceStep.Witness :=
+protected def expandedSumWitness : ReferenceStep.Witness :=
   .rule 1 [("rest",sum []),("S",chaos)]
     [.premiseStep (.rule 2 [] []) chaos [("T",chaos)]
       [("T",chaos),("rest",sum []),("S",chaos)]]
+open Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls.ActualSum (expandedSumWitness)
 
 /-- An exact original reference witness uses the actual RSum row and its
 later RDiv child on the singleton-expanded representative. -/
@@ -389,23 +397,17 @@ theorem actual_expanded_sum_reference :
   have child : ReferenceStep.StepValid Engine.RelationEnv.empty language chaos (.rule 2 [] []) chaos :=
     ReferenceStep.StepValid.rule divDeclared divMatched divBodies
       (by rw [ReferenceStep.ruleReduct?_of_readsByCapture divReads, divTarget])
-  have sourceRead : Match.applyBindingsScoped (ReferenceStep.captureSites sumRule) initial
+  have sourceRead : ReferenceStep.applyBindingsMoved? (ReferenceStep.captureSites sumRule) initial
       (ReferenceStep.stepDepth (ReferenceStep.captureSites sumRule) (.congruence (.fvar "S") (.fvar "T")))
-      (.fvar "S") = chaos := by
+      (.fvar "S") = some chaos := by
     rw [sumSites]
     decide +kernel
-  have childAt : ReferenceStep.StepValid Engine.RelationEnv.empty language
-      (Match.applyBindingsScoped (ReferenceStep.captureSites sumRule) initial
-        (ReferenceStep.stepDepth (ReferenceStep.captureSites sumRule) (.congruence (.fvar "S") (.fvar "T")))
-        (.fvar "S")) (.rule 2 [] []) chaos := by
-    rw [sourceRead]
-    exact child
   have targetMatched : [("T",chaos)] ∈ Match.matchPattern (.fvar "T") chaos := by decide +kernel
   have merged : Match.mergeBindings initial [("T",chaos)] = some final := by decide +kernel
   have premise : ReferenceStep.PremiseValid Engine.RelationEnv.empty language (ReferenceStep.captureSites sumRule)
       initial (.congruence (.fvar "S") (.fvar "T"))
       (.premiseStep (.rule 2 [] []) chaos [("T",chaos)] final) final :=
-    .step rfl childAt targetMatched merged
+    .step rfl sourceRead child targetMatched merged
   have premises : ReferenceStep.PremisesValid Engine.RelationEnv.empty language
       (ReferenceStep.captureSites sumRule) initial sumRule.premises
       [.premiseStep (.rule 2 [] []) chaos [("T",chaos)] final] final := by
@@ -1017,9 +1019,7 @@ theorem canonical_sum_empty_origin_refused {bound : List TypeExpr} {type : TypeE
     (fired : Interpreted.RootFiring RecursiveCollectionHandoff.canonicalMatchingInterpretation
       environment bound type (sum []) 1 trace captured completed history target) : False := by
   obtain ⟨_,_,_,_,_,_,_,_,decision,_,_,_,selected,_,_⟩ := canonical_sum_child_bound fired
-  change ([] : List Pattern)[decision.selected]? = some _ at selected
-  simp only [List.getElem?_nil] at selected
-  cases selected
+  simp [CanonicalBags.arrange, PatternLexOrder.sortLex] at selected
 
 #print axioms canonical_sum_child_event_smaller
 #print axioms canonical_sum_empty_origin_refused

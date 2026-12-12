@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
 
 /-!
 # A held rule that mentions an unknown of the state: the closure's equations
@@ -17,6 +19,8 @@ The two states differ by the one equation `x ≐ 5` of the knowledge. So a tell 
 held rule mentions changes what that rule does at its next firing, through the closure's equations,
 and nothing of the rule's label is rewritten.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

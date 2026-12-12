@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Untagged
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Untagged
 
 /-!
 # Deciding which rows are codes
@@ -24,6 +26,8 @@ not tagged (`loose_not_tagged`); a code-shaped row whose absence check carries a
 tells have one side missing; one with a tenth part; and the code of a rule that drops
 (`dropRule_not_code`): quotation keeps the `drop`, and the rule read back is outside the fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

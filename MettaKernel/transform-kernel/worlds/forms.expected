@@ -1,0 +1,1 @@
+(world forms (accepted (sing-ok sing-dup image-ok sym-ok num-ok name-own name-declared)) (rules (tm-a sing hs-fab image sym-tm num-tm name-tm sing-ok sing-dup image-ok sym-ok num-ok name-declared)))

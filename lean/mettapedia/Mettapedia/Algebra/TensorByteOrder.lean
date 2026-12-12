@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 # Scalar byte order at an immutable tensor boundary
@@ -14,6 +17,8 @@ This does not verify native pointer arithmetic, hardware loads, floating-point
 interpretation, allocation, scratch lifetime or external-owner callbacks.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Algebra.TensorByteOrder
 
@@ -22,13 +27,15 @@ abbrev Byte := Fin 256
 inductive Endian where
   | little
   | big
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.TensorByteOrder.Endian
 
 inductive Declared where
   | native
   | little
   | big
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.TensorByteOrder.Declared
 
 def resolve (host : Endian) : Declared → Endian
   | .native => host
@@ -218,7 +225,8 @@ theorem complete_cell_refines (storage : List Byte) (start width : Nat) :
 structure Storage where
   bytes : List Byte
   declared : Declared
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.TensorByteOrder.Storage
 
 def referenceAt (host : Endian) (storage : Storage) (start width : Nat) : Option Nat :=
   (Reference.cell storage.bytes start width).map (Reference.word (resolve host storage.declared))

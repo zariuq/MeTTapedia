@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # The quadratic form `a^2 + 7*b^2`
@@ -9,6 +11,8 @@ specific to a finite OEIS prefix: representations compose multiplicatively,
 and the cyclotomic cofactor from exponent `n` to exponent `7*n` has an explicit
 representation whenever `n` is positive.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.QuadraticFormSeven
 

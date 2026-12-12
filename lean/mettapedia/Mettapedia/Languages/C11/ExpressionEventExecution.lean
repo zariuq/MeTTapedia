@@ -1,7 +1,9 @@
-import Mettapedia.Languages.C11.ExpressionEvents
-import Mettapedia.Languages.C11.SequencingSchedule
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Languages.C11.ExpressionEvents
+public import Mettapedia.Languages.C11.SequencingSchedule
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Executable integer expression occurrences
@@ -18,6 +20,8 @@ object representation traps retain their exact outcome and endpoint. Missing
 inputs or refused accesses remain model refusals. This does not implement
 signal delivery, volatile interactions or host publication authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

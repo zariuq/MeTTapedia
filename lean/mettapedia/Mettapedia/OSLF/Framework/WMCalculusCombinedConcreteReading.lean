@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralSemantics
-import Mettapedia.OSLF.Framework.WMCalculusSemantics
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralSemantics
+public import Mettapedia.OSLF.Framework.WMCalculusSemantics
 
 /-!
 # A nontrivial counting reading of overlap and scoped forgetting
@@ -12,6 +14,9 @@ Forgetting removes counts in a Boolean scope. The laws here cover the core
 reading and the three root computations of the combined extension; they do not yet
 interpret every authored pattern or certify a relation environment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedConcreteReading
 

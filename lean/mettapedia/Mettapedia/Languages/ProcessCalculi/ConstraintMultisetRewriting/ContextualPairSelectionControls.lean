@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPairSelection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDecompositionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPairSelection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDecompositionControls
 
 /-!
 # Pair selection keeps open mixed-sort declarations
@@ -9,6 +11,8 @@ uses two holes. Reindexing retains unused declarations, their parameter
 sorts, and actual future solutions. It cannot identify the two ports or
 silently replace their different parameter interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

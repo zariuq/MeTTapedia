@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.SourceGSLTState
-import Mettapedia.Languages.Metamath.SourceInferenceDeclarativeAdequacy
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTState
+public import Mettapedia.Languages.Metamath.SourceInferenceDeclarativeAdequacy
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

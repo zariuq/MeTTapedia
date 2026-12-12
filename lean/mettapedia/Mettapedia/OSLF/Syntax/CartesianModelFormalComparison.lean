@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelFinitePresentations
-import Mettapedia.OSLF.Syntax.FormalFiniteLimitObjects
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelFinitePresentations
+public import Mettapedia.OSLF.Syntax.FormalFiniteLimitObjects
 
 /-!
 # Ordinary and authored-relative finite-limit object categories
@@ -12,6 +14,8 @@ the two completions cannot be equivalent over the authored base category.
 This obstruction does not by itself prove a universal property for the
 relative completion; it identifies a necessary distinction in that theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

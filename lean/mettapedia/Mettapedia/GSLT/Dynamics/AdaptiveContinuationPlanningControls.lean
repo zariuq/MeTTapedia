@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.AdaptiveContinuationPlanning
-import Mettapedia.GSLT.Dynamics.ContinuationTransferControls
+module
+
+public import Mettapedia.GSLT.Dynamics.AdaptiveContinuationPlanning
+public import Mettapedia.GSLT.Dynamics.ContinuationTransferControls
 
 /-!
 # Adaptive continuation planning controls
@@ -9,6 +11,8 @@ contexts. An optimization offer arrives after the first answer. Context change,
 refusal and cancellation act on the live residual. Cached plans read a genuine
 declaration dependency; unrelated and relevant revisions are distinguished.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

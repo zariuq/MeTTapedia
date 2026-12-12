@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.WeightedSourceExecution
+module
+
+public import Mettapedia.PLN.WorldModel.WeightedSourceExecution
 
 /-!
 # Schedule-independent adequacy of finite weighted source execution
@@ -9,6 +11,8 @@ preserved. Consequently every quiescent source execution has the same branch
 bag, and every completed collector execution has the same weighted answer
 fold. These statements quantify over all source/collector schedules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

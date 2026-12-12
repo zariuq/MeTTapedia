@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
 
 /-!
 # Canonical metadata survives contextual projection
@@ -7,6 +9,9 @@ Binder displays are preserved by context reindexing. Executing a substitution
 preserves canonical metadata when its two operands are canonical. These laws
 apply to actual captured values and ordinary premise instantiation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

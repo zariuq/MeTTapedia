@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopAlignment
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopAlignment
 
 /-!
 # Absorbing matched free variables into the stop relation
@@ -27,6 +29,8 @@ The enlargement is the least one that works: `StopWithFvars stop` adds
 exactly the matched-variable pairs and nothing else, so a client discharging
 the stop callback sees a disjunction whose second arm is fully explicit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

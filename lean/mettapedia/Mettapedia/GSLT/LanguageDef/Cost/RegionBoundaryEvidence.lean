@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryData
-import Mettapedia.GSLT.LanguageDef.CostStatic
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryData
+public import Mettapedia.GSLT.LanguageDef.CostStatic
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
 
 /-!
 # Retained boundary evidence over the existing language carrier
@@ -9,6 +11,9 @@ Boundary evidence is indexed by the actual language and reflection profile. Tabl
 remain independent at each finite position, including positions with equal
 immutable keys. This layer does not infer a whole-tree normalizer or closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

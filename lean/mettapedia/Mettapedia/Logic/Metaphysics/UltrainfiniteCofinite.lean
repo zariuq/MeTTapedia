@@ -1,5 +1,7 @@
-import Mathlib.Order.Filter.Cofinite
-import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
+module
+
+public import Mathlib.Order.Filter.Cofinite
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
 
 /-!
 # The effable core of the free One: the cofinite filter
@@ -28,6 +30,8 @@ zero" by none (`not_exists_free_eq_zero`); "is even" is open among them (`freeOp
 The free ultrafilters themselves are given by choice (`Filter.hyperfilter` is `Ultrafilter.of`);
 the cofinite filter is defined without it. The meet is the effable part of the indexed One.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

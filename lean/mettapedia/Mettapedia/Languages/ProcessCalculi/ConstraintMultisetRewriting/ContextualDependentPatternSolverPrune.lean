@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolver
 
 /-!
 # Pruning inside the pattern solver
@@ -27,6 +29,8 @@ metavariable and the newest one does not depend on it: the two are exchanged and
 runs for the older one. The full round tries the pattern rule, the prune rule, the exchange rule and
 then the qualified worklist round.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

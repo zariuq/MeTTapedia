@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
-import Mettapedia.GSLT.Parsing.SourcePacketActions
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+public import Mettapedia.GSLT.Parsing.SourcePacketActions
 
 /-! Direct ParserPack data for the shared native reader. This exports the
 already compiled plan and source-packet actions without recompiling a second
 presentation. Native recognition and forest completeness retain their own
 qualification obligations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

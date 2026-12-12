@@ -1,4 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution
+
+import all Mettapedia.Languages.Metamath.MM2SourceAssertionCertificateExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+
+@[expose] public section
 
 /-!
 # Native assertion-frame selection execution
@@ -124,23 +131,23 @@ theorem selectAssertionFrame?_eq_some_iff
 
 /-! ## Ordinary-MM2 templates -/
 
-private def nilTemplate : Atom := .expression [.symbol "mm-nil"]
+protected def nilTemplate : Atom := .expression [.symbol "mm-nil"]
 
-private def consTemplate (head tail : Atom) : Atom :=
+protected def consTemplate (head tail : Atom) : Atom :=
   .expression [.symbol "mm-cons", head, tail]
 
-private def location (name : String) : Atom :=
+protected def location (name : String) : Atom :=
   .expression [.symbol "08", .symbol name]
 
-private def reloadLocation : Atom :=
+protected def reloadLocation : Atom :=
   .expression [.symbol "37", .symbol "mm-source-assertion-frame-selection-reload"]
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+protected def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
 
-private def sinkAtom : Sink → Atom
+protected def sinkAtom : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom =>
@@ -148,13 +155,13 @@ private def sinkAtom : Sink → Atom
   | .tail count atom =>
       .expression [.symbol "tail", natAtom count, atom]
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
-      .expression (.symbol "O" :: sinks.map sinkAtom)]
+      .expression (.symbol "O" :: sinks.map MM2SourceAssertionFrameSelectionExecution.sinkAtom)]
 
-private def mkDirective (atom loc : Atom) (name : String)
+protected def mkDirective (atom loc : Atom) (name : String)
     (patterns : List Atom) (sinks : List Sink) : SourceExecFact :=
   { atom
     loc
@@ -165,40 +172,45 @@ private def mkDirective (atom loc : Atom) (name : String)
         guards := []
         tmpl := mkTemplate sinks } }
 
-private def selectionReloadRuleCaptureTemplate : Atom :=
+protected def selectionReloadRuleCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-selection-reloader",
       .var "assertion-frame-selection-reload-rule"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (selectionReloadRuleCaptureTemplate)
 
-private def rulePair (name stem : String) (patterns : List Atom)
+protected def rulePair (name stem : String) (patterns : List Atom)
     (sinks : List Sink) : Atom × SourceExecFact :=
-  let loc := location name
-  let self := selfTemplate loc stem
+  let loc := MM2SourceAssertionFrameSelectionExecution.location name
+  let self := MM2SourceAssertionFrameSelectionExecution.selfTemplate loc stem
   let allPatterns := self :: selectionReloadRuleCaptureTemplate :: patterns
   let allSinks :=
     .add (.var "assertion-frame-selection-reload-rule") :: sinks
-  let atom := mkRule loc allPatterns allSinks
-  (atom, mkDirective atom loc name allPatterns allSinks)
+  let atom := MM2SourceAssertionFrameSelectionExecution.mkRule loc allPatterns allSinks
+  (atom, MM2SourceAssertionFrameSelectionExecution.mkDirective atom loc name allPatterns allSinks)
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (rulePair)
 
 /-! ## Source-bound shared fields -/
 
-private def formulaShapeTemplate : Atom :=
+protected def formulaShapeTemplate : Atom :=
   .expression
     [.symbol "mm-formula", .var "selection-typecode",
       .var "selection-formula-body"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (formulaShapeTemplate)
 
-private def frameShapeTemplate : Atom :=
+protected def frameShapeTemplate : Atom :=
   .expression
     [.symbol "mm-frame", .var "selection-candidate-distinct",
       .var "selection-candidate-labels"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (frameShapeTemplate)
 
-private def assertionShapeTemplate : Atom :=
+protected def assertionShapeTemplate : Atom :=
   .expression
     [.symbol "mm-assertion", .var "selection-assertion-label",
       formulaShapeTemplate, frameShapeTemplate,
       .var "selection-candidate-hypotheses"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (assertionShapeTemplate)
 
-private def contextShapeTemplate : Atom :=
+protected def contextShapeTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-context",
       .var "selection-position", .var "selection-next-position",
@@ -206,15 +218,17 @@ private def contextShapeTemplate : Atom :=
       .var "selection-assertion-position",
       .var "selection-next-assertion-position",
       .var "selection-mandatory-variables", assertionShapeTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (contextShapeTemplate)
 
-private def certificateEvidenceTemplate : Atom :=
+protected def certificateEvidenceTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-certificate-valid",
       .var "selection-source", contextShapeTemplate,
       .var "selection-all-hypotheses", .var "selection-all-distinct",
       .var "selection-occurrences"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (certificateEvidenceTemplate)
 
-private def hypothesisControlTemplate
+protected def hypothesisControlTemplate
     (remaining candidateHypotheses candidateLabels : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-select-hypotheses",
@@ -222,32 +236,37 @@ private def hypothesisControlTemplate
       .var "selection-all-hypotheses", .var "selection-all-distinct",
       .var "selection-occurrences", remaining, candidateHypotheses,
       candidateLabels]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (hypothesisControlTemplate)
 
-private def distinctControlTemplate
+protected def distinctControlTemplate
     (remaining candidateDistinct : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-select-distinct",
       .var "selection-source", contextShapeTemplate,
       .var "selection-all-hypotheses", .var "selection-all-distinct",
       .var "selection-occurrences", remaining, candidateDistinct]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctControlTemplate)
 
-private def floatingHypothesisTemplate : Atom :=
+protected def floatingHypothesisTemplate : Atom :=
   .expression
     [.symbol "mm-floating", .var "selection-floating-label",
       .var "selection-floating-typecode",
       .var "selection-floating-variable"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (floatingHypothesisTemplate)
 
-private def essentialHypothesisTemplate : Atom :=
+protected def essentialHypothesisTemplate : Atom :=
   .expression
     [.symbol "mm-essential", .var "selection-essential-label",
       .var "selection-essential-formula"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (essentialHypothesisTemplate)
 
-private def pairTemplate : Atom :=
+protected def pairTemplate : Atom :=
   .expression
     [.symbol "mm-pair", .var "selection-distinct-left",
       .var "selection-distinct-right"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (pairTemplate)
 
-private def reloadTriggerTemplate : Atom :=
+protected def reloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-source-assertion-frame-selection",
       .var "selection-source"]
@@ -259,39 +278,47 @@ def assertionPublicationReloadCapabilityRow (rule : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-publication-reloader", rule]
 
-private def membershipReloadTemplate : Atom :=
+protected def membershipReloadTemplate : Atom :=
   .expression
     [.symbol "mm-reload-list-membership", .var "selection-source"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (membershipReloadTemplate)
 
-private def membershipReloadRuleCaptureTemplate : Atom :=
+protected def membershipReloadRuleCaptureTemplate : Atom :=
   membershipReloadCapabilityRow (.var "membership-reload-rule")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (membershipReloadRuleCaptureTemplate)
 
-private def membershipReturnTemplate (ticket : Atom) : Atom :=
+protected def membershipReturnTemplate (ticket : Atom) : Atom :=
   membershipReturnCapabilityRow (.var "selection-source") ticket
-    (.var "assertion-frame-selection-reload-rule") reloadTriggerTemplate
+    (.var "assertion-frame-selection-reload-rule")
+    MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (membershipReturnTemplate)
 
-private def membershipRequestTemplate
+protected def membershipRequestTemplate
     (ticket target remaining : Atom) : Atom :=
   membershipRequestRawAtom (.var "selection-source") ticket target
-    nilTemplate remaining
+    MM2SourceAssertionFrameSelectionExecution.nilTemplate remaining
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (membershipRequestTemplate)
 
-private def membershipFoundTemplate (ticket target : Atom) : Atom :=
+protected def membershipFoundTemplate (ticket target : Atom) : Atom :=
   membershipFoundRawAtom (.var "selection-source") ticket target
     (.var "selection-membership-visited")
     (.var "selection-membership-remaining")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (membershipFoundTemplate)
 
-private def membershipMissingTemplate (ticket target : Atom) : Atom :=
+protected def membershipMissingTemplate (ticket target : Atom) : Atom :=
   membershipMissingRawAtom (.var "selection-source") ticket target
     (.var "selection-membership-visited")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (membershipMissingTemplate)
 
-private def validTemplate : Atom :=
+protected def validTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-valid",
       .var "selection-source", contextShapeTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (validTemplate)
 
 /-! ## Hypothesis synchronization -/
 
-private def startPair : Atom × SourceExecFact :=
+protected def startPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-frame-selection-start"
     "assertion-frame-selection-start" [certificateEvidenceTemplate]
     [.remove certificateEvidenceTemplate,
@@ -299,19 +326,20 @@ private def startPair : Atom × SourceExecFact :=
         (.var "selection-all-hypotheses")
         (.var "selection-candidate-hypotheses")
         (.var "selection-candidate-labels")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (startPair)
 
 def assertionFrameSelectionStartRule : Atom := startPair.1
 def assertionFrameSelectionStartDirective : SourceExecFact := startPair.2
 
-private def essentialPair : Atom × SourceExecFact :=
+protected def essentialPair : Atom × SourceExecFact :=
   let control :=
     hypothesisControlTemplate
-      (consTemplate essentialHypothesisTemplate
+      (MM2SourceAssertionFrameSelectionExecution.consTemplate essentialHypothesisTemplate
         (.var "selection-hypothesis-tail"))
-      (consTemplate essentialHypothesisTemplate
+      (MM2SourceAssertionFrameSelectionExecution.consTemplate essentialHypothesisTemplate
         (.var "selection-candidate-hypothesis-tail"))
-      (consTemplate (.var "selection-essential-label")
+      (MM2SourceAssertionFrameSelectionExecution.consTemplate (.var "selection-essential-label")
         (.var "selection-candidate-label-tail"))
   rulePair "mm-source-assertion-frame-selection-essential"
     "assertion-frame-selection-essential"
@@ -321,12 +349,13 @@ private def essentialPair : Atom × SourceExecFact :=
         (.var "selection-hypothesis-tail")
         (.var "selection-candidate-hypothesis-tail")
         (.var "selection-candidate-label-tail")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (essentialPair)
 
 def assertionFrameSelectionEssentialRule : Atom := essentialPair.1
 def assertionFrameSelectionEssentialDirective : SourceExecFact := essentialPair.2
 
-private def floatingTicketTemplate
+protected def floatingTicketTemplate
     (remaining candidateHypotheses candidateLabels : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-floating-ticket",
@@ -334,23 +363,26 @@ private def floatingTicketTemplate
       .var "selection-all-hypotheses", .var "selection-all-distinct",
       .var "selection-occurrences", remaining, candidateHypotheses,
       candidateLabels, floatingHypothesisTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (floatingTicketTemplate)
 
-private def currentFloatingTicketTemplate : Atom :=
+protected def currentFloatingTicketTemplate : Atom :=
   floatingTicketTemplate (.var "selection-hypothesis-tail")
     (.var "selection-candidate-hypothesis-remaining")
     (.var "selection-candidate-label-remaining")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (currentFloatingTicketTemplate)
 
-private def floatingFoundTicketTemplate : Atom :=
+protected def floatingFoundTicketTemplate : Atom :=
   floatingTicketTemplate (.var "selection-hypothesis-tail")
-    (consTemplate floatingHypothesisTemplate
+    (MM2SourceAssertionFrameSelectionExecution.consTemplate floatingHypothesisTemplate
       (.var "selection-candidate-hypothesis-tail"))
-    (consTemplate (.var "selection-floating-label")
+    (MM2SourceAssertionFrameSelectionExecution.consTemplate (.var "selection-floating-label")
       (.var "selection-candidate-label-tail"))
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (floatingFoundTicketTemplate)
 
-private def floatingLaunchPair : Atom × SourceExecFact :=
+protected def floatingLaunchPair : Atom × SourceExecFact :=
   let control :=
     hypothesisControlTemplate
-      (consTemplate floatingHypothesisTemplate
+      (MM2SourceAssertionFrameSelectionExecution.consTemplate floatingHypothesisTemplate
         (.var "selection-hypothesis-tail"))
       (.var "selection-candidate-hypothesis-remaining")
       (.var "selection-candidate-label-remaining")
@@ -364,12 +396,13 @@ private def floatingLaunchPair : Atom × SourceExecFact :=
         (.var "selection-mandatory-variables")),
       .add (membershipReturnTemplate currentFloatingTicketTemplate),
       .add membershipReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (floatingLaunchPair)
 
 def assertionFrameSelectionFloatingLaunchRule : Atom := floatingLaunchPair.1
 def assertionFrameSelectionFloatingLaunchDirective : SourceExecFact :=
   floatingLaunchPair.2
 
-private def floatingFoundPair : Atom × SourceExecFact :=
+protected def floatingFoundPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-frame-selection-floating-found"
     "assertion-frame-selection-floating-found"
     [membershipFoundTemplate floatingFoundTicketTemplate
@@ -380,13 +413,14 @@ private def floatingFoundPair : Atom × SourceExecFact :=
         (.var "selection-hypothesis-tail")
         (.var "selection-candidate-hypothesis-tail")
         (.var "selection-candidate-label-tail")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (floatingFoundPair)
 
 def assertionFrameSelectionFloatingFoundRule : Atom := floatingFoundPair.1
 def assertionFrameSelectionFloatingFoundDirective : SourceExecFact :=
   floatingFoundPair.2
 
-private def floatingMissingPair : Atom × SourceExecFact :=
+protected def floatingMissingPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-frame-selection-floating-missing"
     "assertion-frame-selection-floating-missing"
     [membershipMissingTemplate currentFloatingTicketTemplate
@@ -397,21 +431,26 @@ private def floatingMissingPair : Atom × SourceExecFact :=
         (.var "selection-hypothesis-tail")
         (.var "selection-candidate-hypothesis-remaining")
         (.var "selection-candidate-label-remaining")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (floatingMissingPair)
 
 def assertionFrameSelectionFloatingMissingRule : Atom := floatingMissingPair.1
 def assertionFrameSelectionFloatingMissingDirective : SourceExecFact :=
   floatingMissingPair.2
 
-private def hypothesesDonePair : Atom × SourceExecFact :=
-  let control := hypothesisControlTemplate nilTemplate nilTemplate nilTemplate
+protected def hypothesesDonePair : Atom × SourceExecFact :=
+  let control :=
+    hypothesisControlTemplate MM2SourceAssertionFrameSelectionExecution.nilTemplate
+      MM2SourceAssertionFrameSelectionExecution.nilTemplate
+      MM2SourceAssertionFrameSelectionExecution.nilTemplate
   rulePair "mm-source-assertion-frame-selection-hypotheses-done"
     "assertion-frame-selection-hypotheses-done"
     [control]
     [.remove control,
       .add (distinctControlTemplate (.var "selection-all-distinct")
         (.var "selection-candidate-distinct")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (hypothesesDonePair)
 
 def assertionFrameSelectionHypothesesDoneRule : Atom := hypothesesDonePair.1
 def assertionFrameSelectionHypothesesDoneDirective : SourceExecFact :=
@@ -419,7 +458,7 @@ def assertionFrameSelectionHypothesesDoneDirective : SourceExecFact :=
 
 /-! ## Distinct-variable synchronization -/
 
-private def distinctLeftTicketTemplate
+protected def distinctLeftTicketTemplate
     (remaining candidateDistinct : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-distinct-left-ticket",
@@ -427,12 +466,14 @@ private def distinctLeftTicketTemplate
       .var "selection-all-hypotheses", .var "selection-all-distinct",
       .var "selection-occurrences", remaining, candidateDistinct,
       pairTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctLeftTicketTemplate)
 
-private def currentDistinctLeftTicketTemplate : Atom :=
+protected def currentDistinctLeftTicketTemplate : Atom :=
   distinctLeftTicketTemplate (.var "selection-distinct-tail")
     (.var "selection-candidate-distinct-remaining")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (currentDistinctLeftTicketTemplate)
 
-private def distinctRightTicketTemplate
+protected def distinctRightTicketTemplate
     (remaining candidateDistinct : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-distinct-right-ticket",
@@ -440,19 +481,24 @@ private def distinctRightTicketTemplate
       .var "selection-all-hypotheses", .var "selection-all-distinct",
       .var "selection-occurrences", remaining, candidateDistinct,
       pairTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctRightTicketTemplate)
 
-private def currentDistinctRightTicketTemplate : Atom :=
+protected def currentDistinctRightTicketTemplate : Atom :=
   distinctRightTicketTemplate (.var "selection-distinct-tail")
     (.var "selection-candidate-distinct-remaining")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (currentDistinctRightTicketTemplate)
 
-private def distinctRightFoundTicketTemplate : Atom :=
+protected def distinctRightFoundTicketTemplate : Atom :=
   distinctRightTicketTemplate (.var "selection-distinct-tail")
-    (consTemplate pairTemplate (.var "selection-candidate-distinct-tail"))
+    (MM2SourceAssertionFrameSelectionExecution.consTemplate pairTemplate
+      (.var "selection-candidate-distinct-tail"))
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctRightFoundTicketTemplate)
 
-private def distinctLeftLaunchPair : Atom × SourceExecFact :=
+protected def distinctLeftLaunchPair : Atom × SourceExecFact :=
   let control :=
     distinctControlTemplate
-      (consTemplate pairTemplate (.var "selection-distinct-tail"))
+      (MM2SourceAssertionFrameSelectionExecution.consTemplate pairTemplate
+        (.var "selection-distinct-tail"))
       (.var "selection-candidate-distinct-remaining")
   rulePair "mm-source-assertion-frame-selection-distinct-left-launch"
     "assertion-frame-selection-distinct-left-launch"
@@ -464,13 +510,14 @@ private def distinctLeftLaunchPair : Atom × SourceExecFact :=
         (.var "selection-mandatory-variables")),
       .add (membershipReturnTemplate currentDistinctLeftTicketTemplate),
       .add membershipReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctLeftLaunchPair)
 
 def assertionFrameSelectionDistinctLeftLaunchRule : Atom :=
   distinctLeftLaunchPair.1
 def assertionFrameSelectionDistinctLeftLaunchDirective : SourceExecFact :=
   distinctLeftLaunchPair.2
 
-private def distinctLeftFoundPair : Atom × SourceExecFact :=
+protected def distinctLeftFoundPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-frame-selection-distinct-left-found"
     "assertion-frame-selection-distinct-left-found"
     [membershipFoundTemplate currentDistinctLeftTicketTemplate
@@ -484,13 +531,14 @@ private def distinctLeftFoundPair : Atom × SourceExecFact :=
         (.var "selection-mandatory-variables")),
       .add (membershipReturnTemplate currentDistinctRightTicketTemplate),
       .add membershipReloadTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctLeftFoundPair)
 
 def assertionFrameSelectionDistinctLeftFoundRule : Atom :=
   distinctLeftFoundPair.1
 def assertionFrameSelectionDistinctLeftFoundDirective : SourceExecFact :=
   distinctLeftFoundPair.2
 
-private def distinctLeftMissingPair : Atom × SourceExecFact :=
+protected def distinctLeftMissingPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-frame-selection-distinct-left-missing"
     "assertion-frame-selection-distinct-left-missing"
     [membershipMissingTemplate currentDistinctLeftTicketTemplate
@@ -499,14 +547,15 @@ private def distinctLeftMissingPair : Atom × SourceExecFact :=
       (.var "selection-distinct-left")),
       .add (distinctControlTemplate (.var "selection-distinct-tail")
         (.var "selection-candidate-distinct-remaining")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctLeftMissingPair)
 
 def assertionFrameSelectionDistinctLeftMissingRule : Atom :=
   distinctLeftMissingPair.1
 def assertionFrameSelectionDistinctLeftMissingDirective : SourceExecFact :=
   distinctLeftMissingPair.2
 
-private def distinctRightFoundPair : Atom × SourceExecFact :=
+protected def distinctRightFoundPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-frame-selection-distinct-right-found"
     "assertion-frame-selection-distinct-right-found"
     [membershipFoundTemplate distinctRightFoundTicketTemplate
@@ -515,14 +564,15 @@ private def distinctRightFoundPair : Atom × SourceExecFact :=
       (.var "selection-distinct-right")),
       .add (distinctControlTemplate (.var "selection-distinct-tail")
         (.var "selection-candidate-distinct-tail")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctRightFoundPair)
 
 def assertionFrameSelectionDistinctRightFoundRule : Atom :=
   distinctRightFoundPair.1
 def assertionFrameSelectionDistinctRightFoundDirective : SourceExecFact :=
   distinctRightFoundPair.2
 
-private def distinctRightMissingPair : Atom × SourceExecFact :=
+protected def distinctRightMissingPair : Atom × SourceExecFact :=
   rulePair "mm-source-assertion-frame-selection-distinct-right-missing"
     "assertion-frame-selection-distinct-right-missing"
     [membershipMissingTemplate currentDistinctRightTicketTemplate
@@ -531,15 +581,18 @@ private def distinctRightMissingPair : Atom × SourceExecFact :=
       (.var "selection-distinct-right")),
       .add (distinctControlTemplate (.var "selection-distinct-tail")
         (.var "selection-candidate-distinct-remaining")),
-      .add reloadTriggerTemplate]
+      .add MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctRightMissingPair)
 
 def assertionFrameSelectionDistinctRightMissingRule : Atom :=
   distinctRightMissingPair.1
 def assertionFrameSelectionDistinctRightMissingDirective : SourceExecFact :=
   distinctRightMissingPair.2
 
-private def distinctDonePair : Atom × SourceExecFact :=
-  let control := distinctControlTemplate nilTemplate nilTemplate
+protected def distinctDonePair : Atom × SourceExecFact :=
+  let control :=
+    distinctControlTemplate MM2SourceAssertionFrameSelectionExecution.nilTemplate
+      MM2SourceAssertionFrameSelectionExecution.nilTemplate
   rulePair "mm-source-assertion-frame-selection-distinct-done"
     "assertion-frame-selection-distinct-done"
     [control,
@@ -549,6 +602,7 @@ private def distinctDonePair : Atom × SourceExecFact :=
       .add (.var "assertion-publication-reload-rule"),
       .add (assertionPhaseReloadTriggerAtom "publication"
         (.var "selection-source"))]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (distinctDonePair)
 
 def assertionFrameSelectionDistinctDoneRule : Atom := distinctDonePair.1
 def assertionFrameSelectionDistinctDoneDirective : SourceExecFact :=
@@ -598,13 +652,14 @@ theorem assertionFrameSelectionRules_extract_exact :
       assertionFrameSelectionDirectives := by
   rfl
 
-private def ruleKinds : List String :=
+protected def ruleKinds : List String :=
   ["start", "essential", "floating-launch", "floating-found",
    "floating-missing", "hypotheses-done", "distinct-left-launch",
    "distinct-left-found", "distinct-left-missing", "distinct-right-found",
    "distinct-right-missing", "distinct-done"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution (ruleKinds)
 
-private def ruleVariables : List String :=
+protected def ruleVariables : List String :=
   ["selection-rule-start", "selection-rule-essential",
    "selection-rule-floating-launch", "selection-rule-floating-found",
    "selection-rule-floating-missing", "selection-rule-hypotheses-done",
@@ -621,7 +676,7 @@ def assertionFrameSelectionRuleCaptureRow (kind : String)
     [.symbol "mm-internal-source-assertion-frame-selection-rule",
       .symbol kind, rule]
 
-private def ruleCaptureTemplate (kind variableName : String) : Atom :=
+protected def ruleCaptureTemplate (kind variableName : String) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-selection-rule",
       .symbol kind, .var variableName]
@@ -630,26 +685,31 @@ def assertionFrameSelectionRuleCaptureRows : List Atom :=
   List.zipWith assertionFrameSelectionRuleCaptureRow ruleKinds
     assertionFrameSelectionRules
 
-private def reloadPatterns : List Atom :=
-  reloadTriggerTemplate ::
-    List.zipWith ruleCaptureTemplate ruleKinds ruleVariables
+protected def reloadPatterns : List Atom :=
+  MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate ::
+    List.zipWith MM2SourceAssertionFrameSelectionExecution.ruleCaptureTemplate ruleKinds
+      MM2SourceAssertionFrameSelectionExecution.ruleVariables
 
-private def reloadSinks : List Sink :=
-  [.remove reloadTriggerTemplate] ++
-    ruleVariables.map fun variableName => .add (.var variableName)
+protected def reloadSinks : List Sink :=
+  [.remove MM2SourceAssertionFrameSelectionExecution.reloadTriggerTemplate] ++
+    MM2SourceAssertionFrameSelectionExecution.ruleVariables.map fun variableName =>
+      .add (.var variableName)
 
 def assertionFrameSelectionReloadRule : Atom :=
-  mkRule reloadLocation reloadPatterns reloadSinks
+  MM2SourceAssertionFrameSelectionExecution.mkRule
+    MM2SourceAssertionFrameSelectionExecution.reloadLocation
+    MM2SourceAssertionFrameSelectionExecution.reloadPatterns
+    MM2SourceAssertionFrameSelectionExecution.reloadSinks
 
 def assertionFrameSelectionReloadDirective : SourceExecFact :=
   { atom := assertionFrameSelectionReloadRule
-    loc := reloadLocation
+    loc := MM2SourceAssertionFrameSelectionExecution.reloadLocation
     rule :=
       { priority := 37
         name := "mm-source-assertion-frame-selection-reload"
-        input := .compat (mkPattern reloadPatterns)
+        input := .compat (mkPattern MM2SourceAssertionFrameSelectionExecution.reloadPatterns)
         guards := []
-        tmpl := mkTemplate reloadSinks } }
+        tmpl := mkTemplate MM2SourceAssertionFrameSelectionExecution.reloadSinks } }
 
 theorem extract_assertionFrameSelectionReloadRule_exact :
     extractSupportedSourceExecFact assertionFrameSelectionReloadRule =
@@ -662,29 +722,29 @@ def assertionFrameSelectionReloadRuleCaptureRow : Atom :=
 
 /-! ## Focused executable controls -/
 
-private def fixtureOwner : Atom := .symbol "frame-selection-source"
+protected def fixtureOwner : Atom := .symbol "frame-selection-source"
 
-private def floatingX : HypothesisView := .floating "vx" "setvar" "x"
-private def floatingZ : HypothesisView := .floating "vz" "setvar" "z"
-private def essentialY : HypothesisView :=
+protected def floatingX : HypothesisView := .floating "vx" "setvar" "x"
+protected def floatingZ : HypothesisView := .floating "vz" "setvar" "z"
+protected def essentialY : HypothesisView :=
   .essential "e1" { typecode := "wff", body := [.var "y"] }
 
-private def fixtureHypotheses : List HypothesisView :=
-  [floatingX, floatingZ, essentialY]
+protected def fixtureHypotheses : List HypothesisView :=
+  [MM2SourceAssertionFrameSelectionExecution.floatingX, MM2SourceAssertionFrameSelectionExecution.floatingZ, MM2SourceAssertionFrameSelectionExecution.essentialY]
 
-private def fixtureDistinct : List (String × String) :=
+protected def fixtureDistinct : List (String × String) :=
   [("x", "y"), ("x", "z"), ("x", "y")]
 
-private def fixtureFormula : ConstantHeadedFormula :=
+protected def fixtureFormula : ConstantHeadedFormula :=
   { typecode := "wff", body := [.var "x", .var "y"] }
 
-private def fixtureState :=
-  sourceStateFromAssertionSnapshot fixtureHypotheses fixtureDistinct
+protected def fixtureState :=
+  sourceStateFromAssertionSnapshot MM2SourceAssertionFrameSelectionExecution.fixtureHypotheses MM2SourceAssertionFrameSelectionExecution.fixtureDistinct
 
-private def fixtureAssertion : SourceAssertion :=
-  sourceAssertionFromCertificate fixtureState "ax" fixtureFormula ["x", "y"]
+protected def fixtureAssertion : SourceAssertion :=
+  sourceAssertionFromCertificate MM2SourceAssertionFrameSelectionExecution.fixtureState "ax" MM2SourceAssertionFrameSelectionExecution.fixtureFormula ["x", "y"]
 
-private def fixtureContext : AssertionFrameContext :=
+protected def fixtureContext : AssertionFrameContext :=
   { position := 3
     nextPosition := 4
     statement :=
@@ -698,277 +758,277 @@ private def fixtureContext : AssertionFrameContext :=
     assertionPosition := 0
     nextAssertionPosition := 1
     certificate := ["x", "y"]
-    assertion := fixtureAssertion }
+    assertion := MM2SourceAssertionFrameSelectionExecution.fixtureAssertion }
 
-private def fixtureCertificateEvidence : AssertionCertificateEvidence :=
-  { context := fixtureContext
-    activeHypotheses := fixtureHypotheses
-    activeDistinctVariables := fixtureDistinct
+protected def fixtureCertificateEvidence : AssertionCertificateEvidence :=
+  { context := MM2SourceAssertionFrameSelectionExecution.fixtureContext
+    activeHypotheses := MM2SourceAssertionFrameSelectionExecution.fixtureHypotheses
+    activeDistinctVariables := MM2SourceAssertionFrameSelectionExecution.fixtureDistinct
     requiredOccurrences := ["y", "x"] }
 
-private def fixtureHypothesisControl
+protected def fixtureHypothesisControl
     (remaining candidateHypotheses candidateLabels : List Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-select-hypotheses",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom fixtureHypotheses,
-      listAtom stringPairAtom fixtureDistinct,
-      listAtom stringAtom fixtureCertificateEvidence.requiredOccurrences,
+      MM2SourceAssertionFrameSelectionExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionFrameSelectionExecution.fixtureContext,
+      listAtom hypothesisAtom MM2SourceAssertionFrameSelectionExecution.fixtureHypotheses,
+      listAtom stringPairAtom MM2SourceAssertionFrameSelectionExecution.fixtureDistinct,
+      listAtom stringAtom MM2SourceAssertionFrameSelectionExecution.fixtureCertificateEvidence.requiredOccurrences,
       encodedListAtom remaining, encodedListAtom candidateHypotheses,
       encodedListAtom candidateLabels]
 
-private def fixtureDistinctControl
+protected def fixtureDistinctControl
     (remaining candidateDistinct : List Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-select-distinct",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom fixtureHypotheses,
-      listAtom stringPairAtom fixtureDistinct,
-      listAtom stringAtom fixtureCertificateEvidence.requiredOccurrences,
+      MM2SourceAssertionFrameSelectionExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionFrameSelectionExecution.fixtureContext,
+      listAtom hypothesisAtom MM2SourceAssertionFrameSelectionExecution.fixtureHypotheses,
+      listAtom stringPairAtom MM2SourceAssertionFrameSelectionExecution.fixtureDistinct,
+      listAtom stringAtom MM2SourceAssertionFrameSelectionExecution.fixtureCertificateEvidence.requiredOccurrences,
       encodedListAtom remaining, encodedListAtom candidateDistinct]
 
-private def fixtureFloatingTicket (remaining candidateHypotheses
+protected def fixtureFloatingTicket (remaining candidateHypotheses
     candidateLabels : List Atom) (hypothesis : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-floating-ticket",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom fixtureHypotheses,
-      listAtom stringPairAtom fixtureDistinct,
-      listAtom stringAtom fixtureCertificateEvidence.requiredOccurrences,
+      MM2SourceAssertionFrameSelectionExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionFrameSelectionExecution.fixtureContext,
+      listAtom hypothesisAtom MM2SourceAssertionFrameSelectionExecution.fixtureHypotheses,
+      listAtom stringPairAtom MM2SourceAssertionFrameSelectionExecution.fixtureDistinct,
+      listAtom stringAtom MM2SourceAssertionFrameSelectionExecution.fixtureCertificateEvidence.requiredOccurrences,
       encodedListAtom remaining, encodedListAtom candidateHypotheses,
       encodedListAtom candidateLabels, hypothesis]
 
-private def fixtureDistinctLeftTicket (remaining candidateDistinct : List Atom)
+protected def fixtureDistinctLeftTicket (remaining candidateDistinct : List Atom)
     (pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-distinct-left-ticket",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom fixtureHypotheses,
-      listAtom stringPairAtom fixtureDistinct,
-      listAtom stringAtom fixtureCertificateEvidence.requiredOccurrences,
+      MM2SourceAssertionFrameSelectionExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionFrameSelectionExecution.fixtureContext,
+      listAtom hypothesisAtom MM2SourceAssertionFrameSelectionExecution.fixtureHypotheses,
+      listAtom stringPairAtom MM2SourceAssertionFrameSelectionExecution.fixtureDistinct,
+      listAtom stringAtom MM2SourceAssertionFrameSelectionExecution.fixtureCertificateEvidence.requiredOccurrences,
       encodedListAtom remaining, encodedListAtom candidateDistinct, pair]
 
-private def fixtureDistinctRightTicket (remaining candidateDistinct : List Atom)
+protected def fixtureDistinctRightTicket (remaining candidateDistinct : List Atom)
     (pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-distinct-right-ticket",
-      fixtureOwner, assertionFrameContextAtom fixtureContext,
-      listAtom hypothesisAtom fixtureHypotheses,
-      listAtom stringPairAtom fixtureDistinct,
-      listAtom stringAtom fixtureCertificateEvidence.requiredOccurrences,
+      MM2SourceAssertionFrameSelectionExecution.fixtureOwner, assertionFrameContextAtom MM2SourceAssertionFrameSelectionExecution.fixtureContext,
+      listAtom hypothesisAtom MM2SourceAssertionFrameSelectionExecution.fixtureHypotheses,
+      listAtom stringPairAtom MM2SourceAssertionFrameSelectionExecution.fixtureDistinct,
+      listAtom stringAtom MM2SourceAssertionFrameSelectionExecution.fixtureCertificateEvidence.requiredOccurrences,
       encodedListAtom remaining, encodedListAtom candidateDistinct, pair]
 
-private def startCanaryProgram : List Atom :=
+protected def startCanaryProgram : List Atom :=
   [assertionFrameSelectionStartRule,
    assertionFrameSelectionReloadRuleCaptureRow,
-   assertionCertificateEvidenceAtom fixtureOwner fixtureCertificateEvidence]
+   assertionCertificateEvidenceAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner MM2SourceAssertionFrameSelectionExecution.fixtureCertificateEvidence]
 
 def startCanaryTarget : List Atom :=
-  cFireReflectiveSourceExecFact startCanaryProgram
+  cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.startCanaryProgram
     assertionFrameSelectionStartDirective
 
 theorem startCanary_emits_exact_synchronized_lists :
-    fixtureHypothesisControl
-        (fixtureHypotheses.map hypothesisAtom)
-        (fixtureAssertion.hypotheses.map hypothesisAtom)
-        (fixtureAssertion.frame.hypothesisLabels.map stringAtom) ∈
+    MM2SourceAssertionFrameSelectionExecution.fixtureHypothesisControl
+        (MM2SourceAssertionFrameSelectionExecution.fixtureHypotheses.map hypothesisAtom)
+        (MM2SourceAssertionFrameSelectionExecution.fixtureAssertion.hypotheses.map hypothesisAtom)
+        (MM2SourceAssertionFrameSelectionExecution.fixtureAssertion.frame.hypothesisLabels.map stringAtom) ∈
       startCanaryTarget := by
   decide +kernel
 
 theorem startCanary_inhabits_exact_native_target :
     (gsltOSLF (reflectiveNativeListExecGSLT .leaveInert)).satisfies
-      startCanaryProgram
+      MM2SourceAssertionFrameSelectionExecution.startCanaryProgram
       (reflectiveNativeListExactTargetNativeType .leaveInert
         startCanaryTarget).pred := by
   apply
     (satisfies_reflectiveNativeListExactTargetNativeType_iff_step
-      .leaveInert startCanaryProgram startCanaryTarget).2
+      .leaveInert MM2SourceAssertionFrameSelectionExecution.startCanaryProgram startCanaryTarget).2
   rfl
 
-private def essentialCanaryProgram : List Atom :=
+protected def essentialCanaryProgram : List Atom :=
   [assertionFrameSelectionEssentialRule,
    assertionFrameSelectionReloadRuleCaptureRow,
-   fixtureHypothesisControl [hypothesisAtom essentialY]
-     [hypothesisAtom essentialY] [stringAtom "e1"]]
+   MM2SourceAssertionFrameSelectionExecution.fixtureHypothesisControl [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.essentialY]
+     [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.essentialY] [stringAtom "e1"]]
 
 theorem essentialCanary_consumes_exact_hypothesis_and_label :
-    fixtureHypothesisControl [] [] [] ∈
-      cFireReflectiveSourceExecFact essentialCanaryProgram
+    MM2SourceAssertionFrameSelectionExecution.fixtureHypothesisControl [] [] [] ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.essentialCanaryProgram
         assertionFrameSelectionEssentialDirective := by
   decide +kernel
 
-private def floatingLaunchCanaryProgram : List Atom :=
+protected def floatingLaunchCanaryProgram : List Atom :=
   [assertionFrameSelectionFloatingLaunchRule,
    assertionFrameSelectionReloadRuleCaptureRow,
    membershipReloadRuleCaptureRow,
-   fixtureHypothesisControl [hypothesisAtom floatingX]
-     [hypothesisAtom floatingX] [stringAtom "vx"]]
+   MM2SourceAssertionFrameSelectionExecution.fixtureHypothesisControl [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.floatingX]
+     [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.floatingX] [stringAtom "vx"]]
 
 theorem floatingLaunchCanary_queries_exact_certificate :
     ∃ request,
-      membershipRequestRawAtom fixtureOwner request (stringAtom "x")
+      membershipRequestRawAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner request (stringAtom "x")
           (encodedListAtom []) (listAtom stringAtom ["x", "y"]) ∈
-        cFireReflectiveSourceExecFact floatingLaunchCanaryProgram
+        cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.floatingLaunchCanaryProgram
           assertionFrameSelectionFloatingLaunchDirective := by
   refine ⟨?_, ?_⟩
   · exact
-      fixtureFloatingTicket [] [hypothesisAtom floatingX]
-        [stringAtom "vx"] (hypothesisAtom floatingX)
+      MM2SourceAssertionFrameSelectionExecution.fixtureFloatingTicket [] [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.floatingX]
+        [stringAtom "vx"] (hypothesisAtom MM2SourceAssertionFrameSelectionExecution.floatingX)
   · decide +kernel
 
-private def floatingFoundCanaryProgram : List Atom :=
+protected def floatingFoundCanaryProgram : List Atom :=
   [assertionFrameSelectionFloatingFoundRule,
    assertionFrameSelectionReloadRuleCaptureRow,
-   membershipFoundRawAtom fixtureOwner
-     (fixtureFloatingTicket [] [hypothesisAtom floatingX]
-       [stringAtom "vx"] (hypothesisAtom floatingX))
+   membershipFoundRawAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+     (MM2SourceAssertionFrameSelectionExecution.fixtureFloatingTicket [] [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.floatingX]
+       [stringAtom "vx"] (hypothesisAtom MM2SourceAssertionFrameSelectionExecution.floatingX))
      (stringAtom "x") (encodedListAtom [])
      (listAtom stringAtom ["y"])]
 
 theorem floatingFoundCanary_consumes_exact_candidate :
-    fixtureHypothesisControl [] [] [] ∈
-      cFireReflectiveSourceExecFact floatingFoundCanaryProgram
+    MM2SourceAssertionFrameSelectionExecution.fixtureHypothesisControl [] [] [] ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.floatingFoundCanaryProgram
         assertionFrameSelectionFloatingFoundDirective := by
   decide +kernel
 
-private def floatingMissingCanaryProgram : List Atom :=
+protected def floatingMissingCanaryProgram : List Atom :=
   [assertionFrameSelectionFloatingMissingRule,
    assertionFrameSelectionReloadRuleCaptureRow,
-   membershipMissingRawAtom fixtureOwner
-     (fixtureFloatingTicket [] [] [] (hypothesisAtom floatingZ))
+   membershipMissingRawAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+     (MM2SourceAssertionFrameSelectionExecution.fixtureFloatingTicket [] [] [] (hypothesisAtom MM2SourceAssertionFrameSelectionExecution.floatingZ))
      (stringAtom "z") (listAtom stringAtom ["y", "x"])]
 
 theorem floatingMissingCanary_skips_unselected_source_entry :
-    fixtureHypothesisControl [] [] [] ∈
-      cFireReflectiveSourceExecFact floatingMissingCanaryProgram
+    MM2SourceAssertionFrameSelectionExecution.fixtureHypothesisControl [] [] [] ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.floatingMissingCanaryProgram
         assertionFrameSelectionFloatingMissingDirective := by
   decide +kernel
 
-private def hypothesesDoneCanaryProgram : List Atom :=
+protected def hypothesesDoneCanaryProgram : List Atom :=
   [assertionFrameSelectionHypothesesDoneRule,
    assertionFrameSelectionReloadRuleCaptureRow,
-   fixtureHypothesisControl [] [] []]
+   MM2SourceAssertionFrameSelectionExecution.fixtureHypothesisControl [] [] []]
 
 theorem hypothesesDoneCanary_starts_exact_distinct_comparison :
-    fixtureDistinctControl (fixtureDistinct.map stringPairAtom)
-        (fixtureAssertion.frame.distinctVariables.map stringPairAtom) ∈
-      cFireReflectiveSourceExecFact hypothesesDoneCanaryProgram
+    MM2SourceAssertionFrameSelectionExecution.fixtureDistinctControl (MM2SourceAssertionFrameSelectionExecution.fixtureDistinct.map stringPairAtom)
+        (MM2SourceAssertionFrameSelectionExecution.fixtureAssertion.frame.distinctVariables.map stringPairAtom) ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.hypothesesDoneCanaryProgram
         assertionFrameSelectionHypothesesDoneDirective := by
   decide +kernel
 
-private def xyPairAtom : Atom := stringPairAtom ("x", "y")
-private def xzPairAtom : Atom := stringPairAtom ("x", "z")
-private def zxPairAtom : Atom := stringPairAtom ("z", "x")
+protected def xyPairAtom : Atom := stringPairAtom ("x", "y")
+protected def xzPairAtom : Atom := stringPairAtom ("x", "z")
+protected def zxPairAtom : Atom := stringPairAtom ("z", "x")
 
-private def distinctLeftFoundCanaryProgram : List Atom :=
+protected def distinctLeftFoundCanaryProgram : List Atom :=
   [assertionFrameSelectionDistinctLeftFoundRule,
    assertionFrameSelectionReloadRuleCaptureRow,
    membershipReloadRuleCaptureRow,
-   membershipFoundRawAtom fixtureOwner
-     (fixtureDistinctLeftTicket [] [xyPairAtom] xyPairAtom)
+   membershipFoundRawAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+     (MM2SourceAssertionFrameSelectionExecution.fixtureDistinctLeftTicket [] [MM2SourceAssertionFrameSelectionExecution.xyPairAtom] MM2SourceAssertionFrameSelectionExecution.xyPairAtom)
      (stringAtom "x") (encodedListAtom [])
      (listAtom stringAtom ["y"])]
 
 theorem distinctLeftFoundCanary_queries_right_endpoint :
-    membershipRequestRawAtom fixtureOwner
-        (fixtureDistinctRightTicket [] [xyPairAtom] xyPairAtom)
+    membershipRequestRawAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+        (MM2SourceAssertionFrameSelectionExecution.fixtureDistinctRightTicket [] [MM2SourceAssertionFrameSelectionExecution.xyPairAtom] MM2SourceAssertionFrameSelectionExecution.xyPairAtom)
         (stringAtom "y") (encodedListAtom [])
         (listAtom stringAtom ["x", "y"]) ∈
-      cFireReflectiveSourceExecFact distinctLeftFoundCanaryProgram
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.distinctLeftFoundCanaryProgram
         assertionFrameSelectionDistinctLeftFoundDirective := by
   decide +kernel
 
-private def distinctLeftMissingCanaryProgram : List Atom :=
+protected def distinctLeftMissingCanaryProgram : List Atom :=
   [assertionFrameSelectionDistinctLeftMissingRule,
    assertionFrameSelectionReloadRuleCaptureRow,
-   membershipMissingRawAtom fixtureOwner
-     (fixtureDistinctLeftTicket [] [] zxPairAtom)
+   membershipMissingRawAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+     (MM2SourceAssertionFrameSelectionExecution.fixtureDistinctLeftTicket [] [] MM2SourceAssertionFrameSelectionExecution.zxPairAtom)
      (stringAtom "z") (listAtom stringAtom ["y", "x"])]
 
 theorem distinctLeftMissingCanary_skips_source_pair :
-    fixtureDistinctControl [] [] ∈
-      cFireReflectiveSourceExecFact distinctLeftMissingCanaryProgram
+    MM2SourceAssertionFrameSelectionExecution.fixtureDistinctControl [] [] ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.distinctLeftMissingCanaryProgram
         assertionFrameSelectionDistinctLeftMissingDirective := by
   decide +kernel
 
-private def distinctRightFoundCanaryProgram : List Atom :=
+protected def distinctRightFoundCanaryProgram : List Atom :=
   [assertionFrameSelectionDistinctRightFoundRule,
    assertionFrameSelectionReloadRuleCaptureRow,
-   membershipFoundRawAtom fixtureOwner
-     (fixtureDistinctRightTicket [] [xyPairAtom] xyPairAtom)
+   membershipFoundRawAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+     (MM2SourceAssertionFrameSelectionExecution.fixtureDistinctRightTicket [] [MM2SourceAssertionFrameSelectionExecution.xyPairAtom] MM2SourceAssertionFrameSelectionExecution.xyPairAtom)
      (stringAtom "y") (listAtom stringAtom ["x"])
      (encodedListAtom [])]
 
 theorem distinctRightFoundCanary_consumes_exact_candidate_occurrence :
-    fixtureDistinctControl [] [] ∈
-      cFireReflectiveSourceExecFact distinctRightFoundCanaryProgram
+    MM2SourceAssertionFrameSelectionExecution.fixtureDistinctControl [] [] ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.distinctRightFoundCanaryProgram
         assertionFrameSelectionDistinctRightFoundDirective := by
   decide +kernel
 
-private def distinctRightMissingCanaryProgram : List Atom :=
+protected def distinctRightMissingCanaryProgram : List Atom :=
   [assertionFrameSelectionDistinctRightMissingRule,
    assertionFrameSelectionReloadRuleCaptureRow,
-   membershipMissingRawAtom fixtureOwner
-     (fixtureDistinctRightTicket [] [] xzPairAtom)
+   membershipMissingRawAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+     (MM2SourceAssertionFrameSelectionExecution.fixtureDistinctRightTicket [] [] MM2SourceAssertionFrameSelectionExecution.xzPairAtom)
      (stringAtom "z") (listAtom stringAtom ["y", "x"])]
 
 theorem distinctRightMissingCanary_skips_source_pair :
-    fixtureDistinctControl [] [] ∈
-      cFireReflectiveSourceExecFact distinctRightMissingCanaryProgram
+    MM2SourceAssertionFrameSelectionExecution.fixtureDistinctControl [] [] ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.distinctRightMissingCanaryProgram
         assertionFrameSelectionDistinctRightMissingDirective := by
   decide +kernel
 
-private def distinctDoneCanaryProgram : List Atom :=
+protected def distinctDoneCanaryProgram : List Atom :=
   [assertionFrameSelectionDistinctDoneRule,
    assertionFrameSelectionReloadRuleCaptureRow,
    assertionPublicationReloadCapabilityRow
      (.symbol "publication-reload-rule"),
-   fixtureDistinctControl [] []]
+   MM2SourceAssertionFrameSelectionExecution.fixtureDistinctControl [] []]
 
 theorem distinctDoneCanary_emits_typed_evidence :
-    assertionFrameSelectionEvidenceAtom fixtureOwner
-        { context := fixtureContext } ∈
-      cFireReflectiveSourceExecFact distinctDoneCanaryProgram
+    assertionFrameSelectionEvidenceAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+        { context := MM2SourceAssertionFrameSelectionExecution.fixtureContext } ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.distinctDoneCanaryProgram
         assertionFrameSelectionDistinctDoneDirective := by
   decide +kernel
 
-private def wrongEssentialCanaryProgram : List Atom :=
+protected def wrongEssentialCanaryProgram : List Atom :=
   [assertionFrameSelectionEssentialRule,
    assertionFrameSelectionReloadRuleCaptureRow,
-   fixtureHypothesisControl [hypothesisAtom essentialY]
-     [hypothesisAtom floatingX] [stringAtom "vx"]]
+   MM2SourceAssertionFrameSelectionExecution.fixtureHypothesisControl [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.essentialY]
+     [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.floatingX] [stringAtom "vx"]]
 
 theorem wrongEssentialCanary_preserves_control_without_validation :
-    fixtureHypothesisControl [hypothesisAtom essentialY]
-        [hypothesisAtom floatingX] [stringAtom "vx"] ∈
-      cFireReflectiveSourceExecFact wrongEssentialCanaryProgram
+    MM2SourceAssertionFrameSelectionExecution.fixtureHypothesisControl [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.essentialY]
+        [hypothesisAtom MM2SourceAssertionFrameSelectionExecution.floatingX] [stringAtom "vx"] ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.wrongEssentialCanaryProgram
         assertionFrameSelectionEssentialDirective ∧
-    assertionFrameSelectionEvidenceAtom fixtureOwner
-        { context := fixtureContext } ∉
-      cFireReflectiveSourceExecFact wrongEssentialCanaryProgram
+    assertionFrameSelectionEvidenceAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+        { context := MM2SourceAssertionFrameSelectionExecution.fixtureContext } ∉
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.wrongEssentialCanaryProgram
         assertionFrameSelectionEssentialDirective := by
   decide +kernel
 
-private def extraCandidateCanaryProgram : List Atom :=
+protected def extraCandidateCanaryProgram : List Atom :=
   [assertionFrameSelectionDistinctDoneRule,
    assertionFrameSelectionReloadRuleCaptureRow,
    assertionPublicationReloadCapabilityRow
      (.symbol "publication-reload-rule"),
-   fixtureDistinctControl [] [xyPairAtom]]
+   MM2SourceAssertionFrameSelectionExecution.fixtureDistinctControl [] [MM2SourceAssertionFrameSelectionExecution.xyPairAtom]]
 
 theorem extraCandidateCanary_preserves_control_without_validation :
-    fixtureDistinctControl [] [xyPairAtom] ∈
-      cFireReflectiveSourceExecFact extraCandidateCanaryProgram
+    MM2SourceAssertionFrameSelectionExecution.fixtureDistinctControl [] [MM2SourceAssertionFrameSelectionExecution.xyPairAtom] ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.extraCandidateCanaryProgram
         assertionFrameSelectionDistinctDoneDirective ∧
-    assertionFrameSelectionEvidenceAtom fixtureOwner
-        { context := fixtureContext } ∉
-      cFireReflectiveSourceExecFact extraCandidateCanaryProgram
+    assertionFrameSelectionEvidenceAtom MM2SourceAssertionFrameSelectionExecution.fixtureOwner
+        { context := MM2SourceAssertionFrameSelectionExecution.fixtureContext } ∉
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameSelectionExecution.extraCandidateCanaryProgram
         assertionFrameSelectionDistinctDoneDirective := by
   decide +kernel
 
 theorem fixture_reference_comparison_is_exact :
-    selectAssertionFrame? fixtureCertificateEvidence =
-      some { context := fixtureContext } := by
+    selectAssertionFrame? MM2SourceAssertionFrameSelectionExecution.fixtureCertificateEvidence =
+      some { context := MM2SourceAssertionFrameSelectionExecution.fixtureContext } := by
   decide +kernel
 
 #print axioms decodeAssertionFrameSelectionEvidenceAtom_encoded

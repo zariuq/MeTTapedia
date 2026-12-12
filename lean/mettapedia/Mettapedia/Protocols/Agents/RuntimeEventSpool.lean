@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Runtime events through a durable spool
@@ -22,6 +24,8 @@ between the two steps loses an event that no process ever saw.
 This is an abstract contract, not a refinement proof of
 `src/runtime_events_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.ProgramComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.ProgramComposition
 
 /-!
 # The program-extension/frontier composite on concrete source programs
@@ -8,6 +10,9 @@ equation cannot match that call, so the composite keeps the reachable bags.
 Adding the matching `(g)` equation to an empty program fails that same
 separation contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

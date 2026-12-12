@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
 
 /-!
 # Single-slot bindings for an open match
@@ -9,6 +11,9 @@ cell can be written; a filled cell is tested without writing it.
 This keeps the consistency check for a repeated variable without
 requiring a second copy of its binding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -185,7 +190,7 @@ theorem matchPattern_represents {table after : Table σ} {history result : Bindi
 
 namespace Examples
 
-private abbrev atoms : LPSignature where
+abbrev atoms : LPSignature where
   constants := ℕ
   vars := ℕ
   relationSymbols := Empty
@@ -197,9 +202,9 @@ private instance : DecidableEq atoms.vars := inferInstanceAs (DecidableEq ℕ)
 private instance : DecidableEq atoms.constants := inferInstanceAs (DecidableEq ℕ)
 private instance : DecidableEq atoms.functionSymbols := inferInstanceAs (DecidableEq Empty)
 
-private def empty : Table atoms := fun _ => none
-private def red : GroundTerm atoms := .const 7
-private def blue : GroundTerm atoms := .const 8
+def empty : Table atoms := fun _ => none
+def red : GroundTerm atoms := .const 7
+def blue : GroundTerm atoms := .const 8
 
 theorem repeated_variable_keeps_one_binding :
     (install empty [(0, red), (0, red)]).bind (· 0) = some red := by decide +kernel

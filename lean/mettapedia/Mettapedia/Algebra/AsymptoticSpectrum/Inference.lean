@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.AsymptoticSpectrum.Spectrum
-import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
+module
+
+public import Mettapedia.Algebra.AsymptoticSpectrum.Spectrum
+public import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
 
 /-!
 # Inference on tables
@@ -28,6 +30,9 @@ every commutative semiring.
 References: Pearl, *Probabilistic Reasoning in Intelligent Systems* (1988), on virtual evidence; Aji and McEliece,
 *The generalized distributive law* (2000); Dubois and Prade, *Possibility Theory* (1988).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.AsymptoticSpectrum
 

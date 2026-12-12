@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CompositeComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CompositeComposition
 
 /-!
 # Inspectable conditional compilation of ordinary firing schedules
@@ -12,6 +14,8 @@ The empty schedule requires a consistent incoming equation store. The result
 compares final occurrence stores and constraints, not observable event traces
 or atomic replacement in an interfering execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

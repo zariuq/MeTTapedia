@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.GeneratedModality
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.GSLT.Meredith.Modal.RewriteModality
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedModality
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.GSLT.Meredith.Modal.RewriteModality
 
 /-!
 # One rely-possibly modality, three carriers
@@ -100,6 +102,9 @@ blocks that follow each bridge re-derive that carrier's own published laws from
 the scheme's, with the statements copied unchanged, so the claim that the
 abstraction suffices is checked by the compiler rather than asserted.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.RelyPossiblyScheme
 

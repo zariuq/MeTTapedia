@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceProjectionProvesRuleInversion
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjectionProvesRuleInversion
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
 
 /-!
 # Raw syntactic shape of projected assertion applications
@@ -14,6 +16,9 @@ Every body remains an arbitrary `Pattern`.  Formula decoding belongs to the
 recursive child-reflection layer: leading `Proves` children and the final
 `ApplySubst` child provide the evidence needed there.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjection
 

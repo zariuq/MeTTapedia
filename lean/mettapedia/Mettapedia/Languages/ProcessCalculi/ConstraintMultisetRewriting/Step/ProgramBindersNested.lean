@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersContexts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersContexts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecution
 
 /-!
 # Calls under binders: the λ contexts
@@ -17,6 +19,8 @@ Every position of a λ-term, under binders too, is a context of the λ grammar.
 - **Scope against capture:** under `λx`, the hole of `(= (k (λz. $N)) $N)` may take `x` but not the
   pattern's own bound `z` (`outer_binder_available`, `inner_binder_refused`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

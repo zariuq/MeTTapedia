@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramFreeBisimilarity.Probes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramFreeBisimilarity.Probes
 
 /-!
 # Bisimilarity of the program-free step is equivalence modulo the knowledge
@@ -42,6 +44,9 @@ characterization the two theorems state one fact: the congruence follows from th
 congruence (`moduloEquivalent_tensor_of_bisimilar`), and their conclusions coincide there
 (`tensor_bisimilar_iff_moduloEquivalent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

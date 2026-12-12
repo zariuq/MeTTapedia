@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
-import Mathlib.MeasureTheory.Measure.DiracProba
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
+public import Mathlib.MeasureTheory.Measure.DiracProba
 
 /-!
 # Finite Hidden Markov Models at the de Finetti Boundary
@@ -17,6 +19,9 @@ spirit as the Borel-side Markov bridge:
 We deliberately stay at the honest prefix-law level here. A measurable kernel
 on the full HMM parameter space is future work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

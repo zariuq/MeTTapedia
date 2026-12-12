@@ -6,6 +6,10 @@ WordNet synsets, SUMO types, and Wikidata QIDs.
 
 Matching prefers synset-level identity over string comparison.
 -/
+module
+
+meta import GFCore.Tools.ReprMatchers
+@[expose] public section
 
 namespace GFCore
 
@@ -18,7 +22,9 @@ structure ConceptId where
   sumoType?: Option String := none -- "Star" (SUMO class)
   qid?     : Option String := none -- "Q523" (Wikidata QID)
   gloss?   : Option String := none -- "a celestial body of hot gases"
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.ConceptId
 
 namespace ConceptId
 

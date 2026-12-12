@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
+public import Mathlib.Logic.Relation
 
 /-!
 # Running lists and their append: one value, reached in a fixed number of steps
@@ -37,6 +39,9 @@ two. Negative example: a value takes no step and its cost is zero; and the two s
 `nil ++ nil` are one and the same step, which no further step completes
 (`ListExpr.not_step_diamond_without_eq`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
-import Mettapedia.SetTheory.Surreal.Birthday
+module
+
+public import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
+public import Mettapedia.SetTheory.Surreal.Birthday
 
 /-!
 # Deciding, computing, and the difference
@@ -25,6 +27,8 @@ trace alone does not decide executability: the positive, negative and exact
 cancellation controls here all reduce in the kernel. An executable fragment
 requires both computations and their general semantic specification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

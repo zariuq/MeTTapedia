@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
+public import Batteries.Tactic.OpenPrivate
 
 /-!
 # Executing emitted demand rules
@@ -11,6 +14,9 @@ including repeated variables, and reads finite lists of condition answers.
 Insertions are idempotent in the runner's table. A relational firing on a
 bag gives the same row additions on its support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

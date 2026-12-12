@@ -1,11 +1,20 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.ENNReal.BigOperators
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
 
 /-!
 # Markov de Finetti — Evidence Basis (Finite Counting Substrate)
@@ -22,6 +31,8 @@ These are the basic objects used by the finite conditioned-prefix counting route
 fix an evidence state, count trajectories or Euler trails inside that fiber, and
 compare prefix-conditioned subevents by exact finite combinatorics.
 -/
+
+@[expose] public section
 
 noncomputable section
 

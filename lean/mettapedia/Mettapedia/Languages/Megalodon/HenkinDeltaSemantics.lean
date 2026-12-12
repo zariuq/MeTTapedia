@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.HenkinDeltaInterpretation
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinDeltaInterpretation
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+
+@[expose] public section
 
 /-!
 # Henkin semantics of successful native definition unfolding
@@ -146,3 +150,5 @@ theorem deltaInterpretation_preserves_denotation_iff
 #print axioms deltaInterpretation_preserves_denotation_iff
 
 end Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+
+end

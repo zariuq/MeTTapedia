@@ -1,5 +1,7 @@
-import Mettapedia.Logic.DisplayedAnytimeEvidence
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mettapedia.Logic.DisplayedAnytimeEvidence
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # Proof-relevant staged evidence for world-model rules
@@ -15,6 +17,8 @@ licensed it.  Products compose two guarded consequence rules at a common
 finite stage.  The same construction applies to sort-indexed higher-order
 world-model queries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

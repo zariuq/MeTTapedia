@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.RawUnitypedErasure
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.UnitypedErasure
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.RawUnitypedErasure
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.UnitypedErasure
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionBoundary
 
 /-!
 # The boundary between raw unityped terms and MeTTaIL Pattern
@@ -22,6 +24,9 @@ morphism into the existing generic `Pattern` substitution action.  A final
 cumulative-tower candidate surface must either expose binders in its chosen view, retain an
 authored substitution route, or prove a different contextual comparison.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

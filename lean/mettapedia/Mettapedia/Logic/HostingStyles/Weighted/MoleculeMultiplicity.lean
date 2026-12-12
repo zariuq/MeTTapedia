@@ -1,11 +1,15 @@
-import Mettapedia.Logic.HostingStyles.Weighted.MoleculeCandidate
-import Mettapedia.Logic.HostingStyles.Weighted.TwoBody
-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Sets
-import Mathlib.Logic.Equiv.Sum
+module
+
+public import Mettapedia.Logic.HostingStyles.Weighted.MoleculeCandidate
+public import Mettapedia.Logic.HostingStyles.Weighted.TwoBody
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Sets
+public import Mathlib.Logic.Equiv.Sum
+
+@[expose] public section
 
 /-!
 # Fibre multiplicity μ = k! ∏_a T_a
@@ -505,3 +509,5 @@ theorem collision_mu_eq_twoBodyMultiplicity :
     twoBodyMultiplicity, twoBodyMatrixCount, Nat.mul_one]
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

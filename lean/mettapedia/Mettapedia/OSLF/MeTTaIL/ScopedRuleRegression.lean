@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
-import Mettapedia.OSLF.MeTTaIL.RuleBindingRegression
-import Mettapedia.OSLF.MeTTaIL.Canonical
-import Mettapedia.OSLF.Syntax.ContextualValueComparison
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+public import Mettapedia.OSLF.MeTTaIL.RuleBindingRegression
+public meta import Mettapedia.OSLF.MeTTaIL.RuleBindingRegression
+public import Mettapedia.OSLF.MeTTaIL.Canonical
+public meta import Mettapedia.OSLF.MeTTaIL.Canonical
+public import Mettapedia.OSLF.Syntax.ContextualValueComparison
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
+public meta import Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-!
 # Scoped conditional-rule controls
@@ -11,6 +18,9 @@ patterns as the historical regression, with explicit dependency declarations.
 They exercise ambient open values, repeated occurrences at different binder
 depths, and a bag rest carrying repeated elements.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression
 

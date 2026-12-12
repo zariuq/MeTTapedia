@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelFinitePresentations
-import Mathlib.CategoryTheory.Presentable.Finite
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelFinitePresentations
+public import Mathlib.CategoryTheory.Presentable.Finite
 
 /-!
 # Filtered presentations of cartesian models
@@ -16,6 +18,8 @@ positive laws do not reflect absence or terminality at an earlier snapshot.
 This is the cartesian-model layer; operational event interpretations and
 compiler preservation require their own constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

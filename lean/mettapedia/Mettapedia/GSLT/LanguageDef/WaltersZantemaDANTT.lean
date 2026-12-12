@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAAddition
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.OSLF.StructuralModal.Formula
-import Mettapedia.OSLF.StructuralModal.Recursive
+module
+
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAAddition
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.OSLF.StructuralModal.Formula
+public import Mettapedia.OSLF.StructuralModal.Recursive
 
 /-!
 # Native types of contextual Walters--Zantema DA reduction
@@ -16,6 +18,9 @@ The spatial endpoints below include both exact finite native types for
 particular numerals and an indexed least-fixed-point structural-modal formula for the full
 unbounded canonical-numeral language.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 
@@ -221,7 +226,7 @@ inductive Branch (schema : Schema) where
   | positiveBase (digit : Fin schema.radix) (nonzero : digit.val ≠ 0)
   | positiveCons (digit : Fin schema.radix)
 
-private def emptyFormula : Formula := .headed "da:empty" []
+def emptyFormula : Formula := .headed "da:empty" []
 
 def describe (schema : Schema) : Branch schema → BranchDescription State
   | .canonicalEmpty => ⟨.canonical, .headed "da:empty", []⟩
@@ -485,13 +490,13 @@ end CanonicalRecursive
 
 /-! ## Behavioral controls over the actual contextual relation -/
 
-private def binaryCarrySource : SemanticTerm :=
+def binaryCarrySource : SemanticTerm :=
   .add (.digit 1 .empty) (.digit 1 .empty)
 
-private def binaryCarryTarget : SemanticTerm :=
+def binaryCarryTarget : SemanticTerm :=
   .digit 0 (.succ (.add .empty .empty))
 
-private def droppedCarryTarget : SemanticTerm :=
+def droppedCarryTarget : SemanticTerm :=
   .digit 0 (.add .empty .empty)
 
 /-- The generated exact-target native type observes the actual paper carry. -/

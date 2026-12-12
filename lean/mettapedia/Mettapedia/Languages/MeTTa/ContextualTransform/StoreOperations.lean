@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
-import Mettapedia.Languages.MeTTa.StoreAndDemand.StoreEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.StoreEffects
 
 /-!
 # List-store operations interpreted as admitted transform effects
@@ -10,6 +12,8 @@ ambient frame knowledge. Decoding forgets identities but retains order and
 equal payload occurrences. Matching is a separate completed selection service;
 these laws do not replace scoped unification by syntactic equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

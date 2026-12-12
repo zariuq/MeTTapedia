@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ModelWeight
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ModelWeight
 
 /-!
 # Model normal forms are the common fixed points
@@ -8,6 +10,9 @@ form all keep is a model normal form (`normal_of_fixed`): nothing is left to spl
 collapse, no quote-drop pair at a constructor, and every set holds canonical elements once. A collapse
 at the root would make the term lighter than itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

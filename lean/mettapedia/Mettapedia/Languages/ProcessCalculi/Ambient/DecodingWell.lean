@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingSettle
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingSettle
 
 /-!
 # Well-located blocks
@@ -25,6 +27,9 @@ Locations outside a block are given (`isLoc`); inside, a restriction is a locati
 - M. Fiore, G. Plotkin & D. Turi (1999), *Abstract Syntax and Variable Binding*, LICS '99, 193–202
   (functoriality of de Bruijn renaming and scope weakening over prenex restriction blocks).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

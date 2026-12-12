@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
 
 /-!
 # Guard and occurrence controls for core-rho header inversion
@@ -7,6 +9,9 @@ Two equal messages are two selectable occurrences even when their contracta
 agree. Canonical normalization retains the unconsumed duplicate. A reaction
 inside an input body remains suspended at every authored descent depth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

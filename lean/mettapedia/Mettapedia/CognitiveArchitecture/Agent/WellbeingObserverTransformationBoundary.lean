@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
-import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
+public import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
 
 /-!
 # Observer-relative transformations and wellbeing appraisals
@@ -16,6 +18,9 @@ observer that also exposes the existing occurrence-sensitive wellbeing
 distinction refuses the same resolution.  An exact removal ledger likewise
 accounts for a change without making every hidden appraisal invariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

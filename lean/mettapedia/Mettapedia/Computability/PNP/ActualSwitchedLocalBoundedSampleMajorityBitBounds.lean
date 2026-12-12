@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
 
 /-!
 # PNP bounded sample-majority bit-fallback bounds
 
 Bit-coded fallback lower bounds, sample-envelope inequalities, zero-sample thresholds, and bit-budget obstruction lemmas.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

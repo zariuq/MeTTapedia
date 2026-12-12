@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.ConcreteStorePrograms
-import Mettapedia.Data.List.RetainedOccurrenceAllocation
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.ConcreteStorePrograms
+public import Mettapedia.Data.List.RetainedOccurrenceAllocation
 
 /-!
 # Existing store programs with a retained-identity allocation profile
@@ -12,6 +14,8 @@ keeps them absent. Retention is a caller-supplied finite live inventory; release
 can choose the original allocator again. Native inventory and pointer lifetime
 correspondence are not supplied by this interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

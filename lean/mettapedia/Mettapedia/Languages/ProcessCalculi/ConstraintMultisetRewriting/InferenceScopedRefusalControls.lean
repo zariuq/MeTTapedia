@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedFrameControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferenceValueControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedFrameControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferenceValueControls
 
 /-!
 # Wrong source origins, arguments and physical spaces cannot pass the bridge
@@ -8,6 +10,9 @@ The routing refusal holds for every actual completed returned update. A fuel
 cutoff is not interpreted as refutation. Source-origin and argument refusals
 also evaluate the original activation path, before any proof projection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocolInstrumentation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolInstrumentation
 
 /-!
 # Instrumented protocol correspondence
@@ -10,6 +12,8 @@ failure is a distinct fail-stop observation and is never reflected as an
 ordinary source outcome. Decline instructions are separately checked against
 the last ordinary Boolean decision, with explicit saturating accounting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

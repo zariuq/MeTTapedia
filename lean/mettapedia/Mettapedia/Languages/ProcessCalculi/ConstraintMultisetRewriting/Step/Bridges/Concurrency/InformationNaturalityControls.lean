@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.InformationNaturality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.InformationNaturality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformationControls
 
 /-!
 # Symbolic target transport and positional cuts of actual native solutions
@@ -10,6 +12,8 @@ their positional cut reverses those values. A diagonal reindexing instead
 loses the second value. Actual target instantiation may also identify distinct
 target terms, so forward model transport supplies no equation-reflection licence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

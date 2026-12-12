@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Collections.FlatBagUnifiers
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Algebra.Collections.FlatBagUnifiers
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # Bags of first-order terms: unifier families per partial matching
@@ -41,6 +43,8 @@ empty rest (`TermBagBasis.closed_solves_iff`,
 cancels (`TermBagBasis.shared_rest_solves_iff`). Bags nested inside elements
 are not covered (`TermBagBasis.Controls.inner_bag_is_not_free_syntax`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.MultiAgent.Nash
+module
+
+public import Mettapedia.UniversalAI.MultiAgent.Nash
 
 /-!
 # Multi-Agent Examples
@@ -16,6 +18,8 @@ This file provides concrete examples of multi-agent systems and their equilibria
 - Shoham & Leyton-Brown (2008). "Multiagent Systems", Chapter 3
 - Osborne & Rubinstein (1994). "A Course in Game Theory"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.MultiAgent.Examples
 

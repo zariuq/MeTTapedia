@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentContextSupport
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentContextSupport
 
 /-!+# Exact source-arrow and source-apex reconstruction from zero support
 
@@ -8,6 +10,8 @@ source preimage. Its target is an original object even when that target was
 not initially supplied as a source image. Additivity also detects each factor
 of a zero-support composite. No ambient fullness is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

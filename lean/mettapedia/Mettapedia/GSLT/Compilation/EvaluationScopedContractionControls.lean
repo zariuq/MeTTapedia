@@ -1,6 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedContraction
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedContraction
+public meta import Mettapedia.GSLT.Compilation.EvaluationScopedContraction
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public meta import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Scope-sensitive beta at a supplied ambient binder
 
@@ -8,6 +15,9 @@ The argument refers to the caller's binder. Inserting that argument beneath
 a retained lambda raises its index. Both displayed results are well typed
 at the caller's context, so typing alone cannot distinguish capture.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.ScopedContraction.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -15,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation
 open Examples
 
-private def lam (p : Pattern) := Pattern.apply "Lam" [.lambda none p]
+def lam (p : Pattern) := Pattern.apply "Lam" [.lambda none p]
 
 /-- The caller index crosses the retained binder for every ambient index. -/
 theorem caller_under_retained_lambda (index : Nat) :

@@ -1,0 +1,122 @@
+Megalodon publication with generated conversion evidence
+========================================================
+
+The authored MegalodonConversion.module supplies the comparison rules.
+This example checks a proof of forall p : prop, p -> p and publishes it
+with the claim forall p : prop, identity(p) -> p. The trace supplies one
+beta step and one unfolding under the binder. The author supplies the
+proof and claim. The generated comparison supplies the conversion.
+
+The receiving operation is ordinary theorem publication.
+
+  (mg:prove theory name claim (Megalodon.withConversion proof receipt))
+
+An already checked theorem can use the same receipt when its claim changes.
+
+  (mg:publish-claim theory theorem name (Megalodon.withConversion claim receipt))
+
+The native checker reads the current theory, checks the proposition types
+and replays each identified primitive step at its field path. The publication
+records the definitions read and the original proof's assumption support.
+
+Build the publication and comparison replay modules in the Mettapedia Lean project.
+
+  lake build Mettapedia.Tools.Formats.Megalodon.PublicationWire \
+    Mettapedia.Validation.Megalodon.ComparisonEvidence
+
+Use the checker with a CeTTa build from the Megalodon branch, that source
+checkout, and a fresh output directory.
+
+  python3 check_megalodon_publication.py CETTA CETTA_SOURCE OUTPUT
+
+The output contains the generated comparison, both native observations, the
+independently checked receipt, and the publication results. The example
+checks the exact published claim and its dependencies. Wrong fields, targets,
+types and revisions are refused. Exhaustion produces no receipt.
+
+The compiled WeakHead route reads the packets from the installed strategy
+regression in metta/gslt/tools/check_scoped_root_rules.sh. Pass its
+WeakHead.json output to the same checker.
+
+  python3 check_megalodon_publication.py CETTA CETTA_SOURCE OUTPUT \
+    --weakhead WEAKHEAD_JSON
+
+This route checks an authored root beta with a typed external name. The
+receipt publishes the result at the receiving theory's revision. Reusing the
+receipt after that publication fails because the theory has advanced.
+
+The same packets contain a compiled step of the authored Lazily comparison.
+
+  python3 check_megalodon_publication.py CETTA CETTA_SOURCE OUTPUT \
+    --lazy WEAKHEAD_JSON
+
+The native program stops at a defined function, reads its ranked entry from
+the prepared snapshot and resumes the definition in the saved application
+frame. Lean checks the selected entry and continuation. Publication replays
+the resulting beta step and unfolding against the live theory.
+
+The compiled structural comparison also supplies an eta step.
+
+  python3 check_megalodon_publication.py CETTA CETTA_SOURCE OUTPUT \
+    --eta WEAKHEAD_JSON
+
+The generated comparison opens the binder and checks its body against the
+eta equation before consulting the stopped head's definition. The receipt
+publishes the eta expansion in the antecedent's argument. Publication
+rechecks the proposition type and rejects a different definition type at
+the same revision.
+
+Run the live read and publication check with the same authored module.
+
+  sh ../../../metta/gslt/tools/check_live_megalodon.sh \
+    RULEC CETTA_SOURCE CETTA OUTPUT
+
+The C fixture borrows the live Megalodon theory at a selected revision.
+When the comparison needs a definition, it reads the visible declaration
+and its admission rank from that theory's existing index. The test
+exercises realization, a retained view across withdrawal, a closed view,
+and work exhaustion.
+
+The same gate runs ordinary dispatch in live HE and PeTTa sessions. Load
+Comparison.so with langdef:load-source-compiler. A checked theorem and a
+claim formed in its context give the endpoints.
+
+  (mg:conversion-trace theory compiler theorem claim work)
+
+The observation carries the theory revision, verdict and generated trace.
+Use `(Megalodon.Live work)` as the allowance to request live authority. An
+equal comparison returns `(Megalodon.live-conversion cut revision trace)`.
+An unequal comparison still returns its verdict, and exhaustion reports
+the work limit.
+
+Lean follows the reachable trace nodes and checks the primitive conversion
+proof. With the resulting receipt in hand, the session can publish the claim.
+
+  (mg:publish-claim theory theorem name
+    (Megalodon.withConversion claim (Megalodon.atCut cut receipt)))
+
+The cut binds the identity and revision of the theory and the exact context
+and endpoints of the comparison. The receiving kernel checks these fields
+and replays the primitive conversion before publication. A receipt without
+a live cut can also be replayed against a receiving theory at the recorded
+revision, including in another session.
+
+Document checking can run the same compiler in audit mode.
+
+  (mg:check-document () path ((comparison-audit compiler)))
+
+The audit compares each non-identical pair reached during native proof
+inference with the authored verdict. The compiled theorem check also
+compares the verdict and the exact axiom and hole support. Comparison
+work is charged to the document budget. The summary records comparison
+counts, open scopes, agreements, deferrals and charged work.
+
+With an authored head-evidence entry, proof elimination also consumes
+forward beta, type-beta and unfolding receipts. The receiving proof kernel
+checks each selected spine position against the current context and the
+pinned definition rank. It accepts the receipt once no head firing applies.
+
+The C fixture writes live-packet.json for independent replay with --live.
+The compiled check from that fixture also accepts --corpus OUTPUT and
+document paths. It captures the declarations, inferred and stated claims,
+and authored comparison traces at the original admission revisions.

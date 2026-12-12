@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
 
 /-!
 # A query footprint does not check the observation
@@ -9,6 +11,8 @@ The query-only selection is valid, and both footprint commits are physically ena
 Counting one is admitted; counting two is refused by the region observation at the actual
 solution. Thus physical enabling of a footprint does not recover region-query admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

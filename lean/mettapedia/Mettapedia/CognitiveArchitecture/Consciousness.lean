@@ -1,13 +1,15 @@
-import Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators
-import Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation
-import Mettapedia.CognitiveArchitecture.Consciousness.Valence
-import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalContent
-import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalRealization
-import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalScrutability
-import Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment
-import Mettapedia.CognitiveArchitecture.Consciousness.AssessmentEvidence
-import Mettapedia.CognitiveArchitecture.Consciousness.AppraisalTrajectory
-import Mettapedia.CognitiveArchitecture.Consciousness.WorkspaceAssessment
+module
+
+public import Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators
+public import Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation
+public import Mettapedia.CognitiveArchitecture.Consciousness.Valence
+public import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalContent
+public import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalRealization
+public import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalScrutability
+public import Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment
+public import Mettapedia.CognitiveArchitecture.Consciousness.AssessmentEvidence
+public import Mettapedia.CognitiveArchitecture.Consciousness.AppraisalTrajectory
+public import Mettapedia.CognitiveArchitecture.Consciousness.WorkspaceAssessment
 
 /-!
 # Consciousness criteria, content presentations and epistemic interpretation
@@ -35,3 +37,5 @@ compatible operational states. Complete chronological profiles retain episodes
 that endpoint and multidimensional totals can erase. Workspace receipt queries
 give an operational currency assay with explicit stale-evidence controls.
 -/
+
+@[expose] public section

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.UGCoreFamily
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+module
+
+public import Mettapedia.Languages.GF.UGCoreFamily
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
 
 /-!
 # Common-View UG Core
@@ -13,6 +15,9 @@ This file formalizes the second UG-core construction:
 Unlike the family-indexed selected core, this construction becomes **coarser**
 as the family grows, because the set of views common to all members shrinks.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.UGCommonViewCore
 

@@ -1,4 +1,34 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseApplication
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseApplication
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseApplication
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Source-domain and completion controls for a supplied mixed case
@@ -22,9 +52,9 @@ open IndexedContainerNativeVectorMethodReading
 open IndexedContainerNativeVectorCaseApplication
 local infixr:60 " ⇒ " => HOL.Ty.arr
 
-private abbrev context := IndexedContainerNativeVectorCaseContext.context
-private abbrev carrier := IndexedContainerNativeVectorCaseContext.carrier
-private abbrev methodCarrier := IndexedContainerNativeVectorCaseContext.methodCarrier
+abbrev context := IndexedContainerNativeVectorCaseContext.context
+abbrev carrier := IndexedContainerNativeVectorCaseContext.carrier
+protected abbrev methodCarrier := IndexedContainerNativeVectorCaseContext.methodCarrier
 
 def swappedDirect : VariablePositions carrier := [⟨W, afterIH⟩, ⟨W, bundleIndex⟩, ⟨W, beforeIH⟩]
 def missingBundle : VariablePositions carrier := [⟨W, beforeIH⟩, ⟨W, afterIH⟩]
@@ -40,7 +70,7 @@ theorem missing_bundle_refused :
     SuppliedArguments.readVariables? roots context missingBundle expectedResidual residualCarrier = none := by rfl
 
 theorem swapped_payload_refused : SuppliedArguments.readVariables? roots context swappedPayload
-    (context.source.lookup methodIndex.toFin) methodCarrier = none := by rfl
+    (context.source.lookup methodIndex.toFin) IndexedContainerNativeVectorCaseControls.methodCarrier = none := by rfl
 
 theorem changed_carrier_refused : SuppliedArguments.readVariables? roots context fieldPositions
     (context.source.lookup methodIndex.toFin) (E ⇒ residualCarrier) = none := by rfl
@@ -68,3 +98,5 @@ theorem prefix_is_not_a_completed_value : ((receivedPrefix roots).get (prefix_ac
 #print axioms prefix_is_not_a_completed_value
 
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseControls
+
+end

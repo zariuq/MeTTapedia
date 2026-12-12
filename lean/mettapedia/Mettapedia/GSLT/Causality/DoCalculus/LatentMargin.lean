@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Distinctions
-import Mettapedia.GSLT.Causality.DoCalculus.ExchangeDelete
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Distinctions
+public import Mettapedia.GSLT.Causality.DoCalculus.ExchangeDelete
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # The observed margin of a latent set
@@ -15,6 +17,8 @@ On the bow, `L = {U}`. The two bow tables share that margin and disagree on
 `bowQuery`. The point mass at one full configuration `Factors` through the
 joint and does not `Factors` through the margin.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

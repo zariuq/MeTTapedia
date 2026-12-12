@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiApplicationEquality
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiApplicationEquality
 
 /-!
 Comparison of dependent result types when both the Pi code and its argument
 change. This is semantic Pi inversion from the concrete clause, not source
 Pi injectivity from an arbitrary derivation of type equality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

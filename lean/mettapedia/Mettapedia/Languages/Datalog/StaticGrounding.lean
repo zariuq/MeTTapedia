@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Datalog.StaticTyping
-import Mettapedia.Languages.Datalog.GroundInstances
+module
+
+public import Mettapedia.Languages.Datalog.StaticTyping
+public import Mettapedia.Languages.Datalog.GroundInstances
 
 /-! The actual finite join preserves the clause's variable types. Consequently
 its ground instruction producer preserves declared relation types, without
 assuming that a successful head check retroactively types its environment. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

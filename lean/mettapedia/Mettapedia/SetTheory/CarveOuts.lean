@@ -1,13 +1,15 @@
-import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
-import Mettapedia.SetTheory.CarveOuts.GraphValues
-import Mettapedia.SetTheory.CarveOuts.HOTGCoverage
-import Mettapedia.SetTheory.CarveOuts.HereditarilyFinite
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.Names
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.Points
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.DoubleNegation
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.Gunky
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.FreePoint
-import Mettapedia.SetTheory.CarveOuts.Distinctions
+module
+
+public import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
+public import Mettapedia.SetTheory.CarveOuts.GraphValues
+public import Mettapedia.SetTheory.CarveOuts.HOTGCoverage
+public import Mettapedia.SetTheory.CarveOuts.HereditarilyFinite
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.Names
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.Points
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.DoubleNegation
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.Gunky
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.FreePoint
+public import Mettapedia.SetTheory.CarveOuts.Distinctions
 
 /-!
 # Carve-outs of the set-theoretic tops

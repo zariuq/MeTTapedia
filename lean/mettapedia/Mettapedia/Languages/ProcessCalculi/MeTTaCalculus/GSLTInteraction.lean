@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedResidual
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedResidual
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReflection
 
 /-!
 # MeTTa-calculus as an interactive GSLT
@@ -39,6 +41,9 @@ used as the behavioral theory here.
 Persistent space observation and linear contact remain distinct access modes,
 as proved in `SpaceChannelBoundary` and `SpaceInteraction`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.GSLTInteraction
 

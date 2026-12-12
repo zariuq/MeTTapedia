@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FiniteConstructorNaturalRealization
+module
+
+public import Mettapedia.TypeTheory.FiniteConstructorNaturalRealization
 
 /-!
 # Represented mixed fields and canonical child arrays
@@ -9,6 +11,8 @@ children remain separate positions. A changed inactive tail is observationally
 erased by construction but fails admission, separating guarded from raw
 function injectivity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

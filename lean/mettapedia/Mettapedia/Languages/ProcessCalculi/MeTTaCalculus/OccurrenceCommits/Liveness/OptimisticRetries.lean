@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ReactiveTransitions
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ReactiveTransitions
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
 
 /-!
 # Optimistic validation with re-matching: progress, and starvation
@@ -63,6 +65,8 @@ step kind (`RefusalRetention.fair_livelock`).
   (`FairRuns.agingRun_stronglyFair`); a runtime whose commits race in parallel cannot, which is what
   the remedies of `PriorityRemedies` address with weak fairness only.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

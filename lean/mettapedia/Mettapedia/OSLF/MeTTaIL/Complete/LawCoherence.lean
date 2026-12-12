@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.CanonicalCoherence
-import Mettapedia.OSLF.MeTTaIL.LawNormalFiring
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.CanonicalCoherence
+public import Mettapedia.OSLF.MeTTaIL.LawNormalFiring
 
 /-!
 # The canonical explorer with collection laws
@@ -24,6 +26,9 @@ A firing at any presentation is transported first to the law-normal form
 - `presented_explores_of_laws`: every state reachable by finitely many presented steps is
   explored, up to equality in the model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

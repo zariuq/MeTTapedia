@@ -1,6 +1,20 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientTransport
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteControls
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CommControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteComm
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteHosting
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientFrame
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationFrames
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
 /-!
 # Where the frame modulo the bag laws and the corrected semantics agree, and where they differ
 
@@ -26,6 +40,9 @@ controls, each with the same program and the same opening as `FiniteControls`.
   no determined reading: two solutions of the result read the first made row as `0` and as the input. The
   syntactic frame refuses that heating at every opening.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -218,7 +235,7 @@ def heatNames : String → String := fun v => if v = "A" then "a0" else if v = "
 
 /-- The heating firing of the finite program: take `0`, make `2` and `3`. -/
 def heatAt (ρ : PSubst) : Firing ℕ E program PUnit.unit :=
-  ⟨FiniteProgram.heatRule, FiniteProgram.heatRule_mem, PUnit.unit, ρ, ⟨[0], [], [2, 3]⟩, []⟩
+  ⟨FiniteProgram.heatRule, FiniteProgram.heatOccurrence, PUnit.unit, ρ, ⟨[0], [], [2, 3]⟩, []⟩
 
 /-- One input, which is not a parallel composition, at `0`. -/
 def rowsInput : ℕ → Pattern

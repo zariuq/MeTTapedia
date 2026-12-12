@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocolSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolSafety
 
 /-!
 # Resource-indexed executable protocol facts
@@ -14,6 +16,8 @@ currentness dependency remains stable under an unrelated write. Linear resource
 claims use the existing acquire/release/transfer semantics. Bound-owner metadata
 records the native predicate used to re-observe the persistent owner.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

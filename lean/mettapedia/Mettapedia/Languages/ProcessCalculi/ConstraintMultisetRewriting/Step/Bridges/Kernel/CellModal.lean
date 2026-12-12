@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellProposals
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellProposals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
 
 /-!
 # Finitary modal adequacy for the checked cell step
@@ -13,6 +15,9 @@ This is modal adequacy, not a decision procedure for equivalence of arbitrary
 unbounded executions. As in the underlying successor logic, event origins
 and multiplicity are not recovered from the successor relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

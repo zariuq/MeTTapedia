@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MacroExportHeader
+module
+
+public import Mettapedia.GSLT.LanguageDef.MacroExportHeader
 
 /-!
 # Every use of a rule in the declared forms is lowered and admitted
@@ -26,6 +28,8 @@ Each lowering step uses a prefix of the names it is given and gives the same
 result from that prefix followed by anything; prefixes compose, so the whole
 lowering needs only the names it took.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroExportComplete
 

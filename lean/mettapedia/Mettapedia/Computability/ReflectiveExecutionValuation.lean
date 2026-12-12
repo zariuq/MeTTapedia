@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.ConcurrentCostValuation
-import Mettapedia.Computability.ReflectiveCode
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+module
+
+public import Mettapedia.Algebra.ConcurrentCostValuation
+public import Mettapedia.Computability.ReflectiveCode
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
 
 /-!
 # Valuations of proof-relevant reflective execution
@@ -19,6 +21,8 @@ endpoint and WorkSpan readout is non-injective, while a product with the
 chronological receipt valuation preserves the distinction.  Thus endpoint
 equality and cost equality do not license receipt erasure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

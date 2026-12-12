@@ -1,8 +1,10 @@
-import Mettapedia.Logic.LP.Provenance
-import Mettapedia.Logic.LP.FunctionFree
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
-import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.Logic.LP.Provenance
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
+public import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
+public import Provenance.Semirings.Which
 
 /-!
 # End-to-End Derivation Tracking Demo
@@ -60,6 +62,8 @@ The uploaded bundle proves the exact inverse theorem for
 
 Then forgetting that scope is proved to recover the base state exactly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.DerivationTrackingDemoPropositional
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedFunctionControls
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.AssumptionContextsModel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedFunctionControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.AssumptionContextsModel
 
 /-!
 # Generated full-motive sums under the actual compiler pullback
@@ -10,6 +12,9 @@ witness. The exact compiler pullback retains this result, and a supplied
 returning rho execution retains its separate certificate and endpoint.
 These are native evidence calculations, not execution of guest Sigma data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

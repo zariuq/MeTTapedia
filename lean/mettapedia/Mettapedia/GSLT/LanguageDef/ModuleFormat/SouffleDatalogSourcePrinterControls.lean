@@ -1,8 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
-import Mettapedia.Languages.Datalog.ProgramStaticControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
+public import Mettapedia.Languages.Datalog.ProgramStaticControls
+public meta import Mettapedia.Languages.Datalog.ProgramStaticControls
+public import Mettapedia.Languages.Datalog.Syntax
+public meta import Mettapedia.Languages.Datalog.Syntax
 
 /-! Canonical source text, independent-IR readback of constructed syntax and
 separating diagnostics. Native packed-parser round trips are a separate gate. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

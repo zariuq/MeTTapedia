@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC
 
 /-!
 # Operational semantics of the PeTTa call-guard StructuredC lowering
@@ -14,6 +16,8 @@ generic semantic model at the end independently reconstructs compilation and
 execution from the same local decisions and proves exact agreement with the G2
 artifact and ordered execution observations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics
 
@@ -32,47 +36,59 @@ open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC
 
 set_option autoImplicit false
 
-private def sc (label : String) (arguments : List Pattern := []) : Pattern :=
+protected def sc (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (sc)
 
-private def token (name : String) : Pattern := sc name
+protected def token (name : String) : Pattern := sc name
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (token)
 
-private def identifier (name : String) : Pattern :=
+protected def identifier (name : String) : Pattern :=
   sc "structured-c:identifier" [token name]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (identifier)
 
 private def externalName (name : String) : Pattern :=
   sc "structured-c:external-name" [token name]
 
-private def valueSymbol (name : String) : Pattern :=
+def valueSymbol (name : String) : Pattern :=
   sc "structured-c:value-symbol" [identifier name]
 
-private def valueUnit : Pattern := sc "structured-c:value-unit"
+protected def valueUnit : Pattern := sc "structured-c:value-unit"
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (valueUnit)
 
-private def evaluationValue (value : Pattern) : Pattern :=
+def evaluationValue (value : Pattern) : Pattern :=
   sc "structured-c:evaluation-value" [value]
 
-private def evaluationFault (fault : Pattern) : Pattern :=
+def evaluationFault (fault : Pattern) : Pattern :=
   sc "structured-c:evaluation-fault" [fault]
 
-private def outcomeReturn (value : Pattern) : Pattern :=
+protected def outcomeReturn (value : Pattern) : Pattern :=
   sc "structured-c:outcome-return" [value]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (outcomeReturn)
 
-private def outcomeFault (fault : Pattern) : Pattern :=
+protected def outcomeFault (fault : Pattern) : Pattern :=
   sc "structured-c:outcome-fault" [fault]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (outcomeFault)
 
-private def environment : Pattern := sc "structured-c:environment-empty"
+protected def environment : Pattern := sc "structured-c:environment-empty"
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (environment)
 
-private def readyReceipt : Pattern := sc "structured-c:receipt-ready"
+protected def readyReceipt : Pattern := sc "structured-c:receipt-ready"
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (readyReceipt)
 
-private def hookReceipt (name : String) (prior : Pattern) : Pattern :=
+protected def hookReceipt (name : String) (prior : Pattern) : Pattern :=
   sc "structured-c:receipt-external"
     [valueSymbol name, valueUnit, valueUnit, prior]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (hookReceipt)
 
-private def receipts (names : List String) : Pattern :=
+protected def receipts (names : List String) : Pattern :=
   names.foldl (fun prior name => hookReceipt name prior) readyReceipt
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (receipts)
 
-private def trueValue : Pattern := valueSymbol "true"
-private def falseValue : Pattern := valueSymbol "false"
+protected def trueValue : Pattern := valueSymbol "true"
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (trueValue)
+protected def falseValue : Pattern := valueSymbol "false"
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (falseValue)
 
 inductive PrimitiveResult where
   | value (value : Pattern)
@@ -81,31 +97,35 @@ deriving DecidableEq, Repr
 
 abbrev PrimitiveCatalog := String → Option PrimitiveResult
 
-private def externalCallName? : Pattern → Option String
+protected def externalCallName? : Pattern → Option String
   | .apply "structured-c:expression-call"
       [.apply "structured-c:external-name" [.apply name []], _] => some name
   | _ => none
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (externalCallName?)
 
-private def evaluateExpression
+protected def evaluateExpression
     (catalog : PrimitiveCatalog) : Pattern → Option PrimitiveResult
   | .apply "structured-c:expression-constant" [value] =>
       some (.value value)
   | expression => externalCallName? expression >>= catalog
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (evaluateExpression)
 
-private def selectBranch? (value thenBranch elseBranch : Pattern) :
+protected def selectBranch? (value thenBranch elseBranch : Pattern) :
     Option Pattern :=
   if value = trueValue then some thenBranch
   else if value = falseValue then some elseBranch
   else none
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (selectBranch?)
 
-private def selectCase? (value : Pattern) : Pattern → Option Pattern
+protected def selectCase? (value : Pattern) : Pattern → Option Pattern
   | .apply "structured-c:cases-nil" [] => none
   | .apply "structured-c:cases-cons"
       [.apply "structured-c:case" [candidate, body], rest] =>
-      if candidate = value then some body else selectCase? value rest
+      if candidate = value then some body else MainlineCallGuardToStructuredCSemantics.selectCase? value rest
   | _ => none
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (selectCase?)
 
-private def referenceEnv (catalog : PrimitiveCatalog) : RelationEnv where
+protected def referenceEnv (catalog : PrimitiveCatalog) : RelationEnv where
   tuples := fun relation arguments =>
     if relation = "StructuredCEvaluate" then
       match arguments with
@@ -138,8 +158,9 @@ private def referenceEnv (catalog : PrimitiveCatalog) : RelationEnv where
       | _ => []
     else
       []
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (referenceEnv)
 
-private def unitHooks : List String := [
+protected def unitHooks : List String := [
   "cetta_petta_call_guard_begin_mode_compilation_v1",
   "cetta_petta_call_guard_skip_declaration_v1",
   "cetta_petta_call_guard_emit_raw_mode_v1",
@@ -160,12 +181,15 @@ private def unitHooks : List String := [
   "cetta_petta_call_guard_advance_result_v1",
   "cetta_petta_call_guard_install_occurrence_v1",
   "cetta_petta_call_guard_advance_plan_v1"]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (unitHooks)
 
-private def unitOrNone (name : String) : Option PrimitiveResult :=
+protected def unitOrNone (name : String) : Option PrimitiveResult :=
   if name ∈ unitHooks then some (.value valueUnit) else none
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (unitOrNone)
 
-private def boolResult (answer : Bool) : PrimitiveResult :=
+protected def boolResult (answer : Bool) : PrimitiveResult :=
   .value (if answer then trueValue else falseValue)
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (boolResult)
 
 /-! ## Complete compiler branch catalog -/
 
@@ -189,7 +213,7 @@ inductive CompileScenario where
   | unknown
 deriving DecidableEq, Repr
 
-private def CompileScenario.tag : CompileScenario → String
+protected def CompileScenario.tag : CompileScenario → String
   | .finish => "CETTA_PETTA_CALL_GUARD_COMPILE_FINISH_V1"
   | .inspectRelevant | .inspectIrrelevant =>
       "CETTA_PETTA_CALL_GUARD_COMPILE_INSPECT_V1"
@@ -203,7 +227,7 @@ private def CompileScenario.tag : CompileScenario → String
   | .halted => "CETTA_PETTA_CALL_GUARD_COMPILE_HALTED_V1"
   | .unknown => "CETTA_PETTA_CALL_GUARD_COMPILE_UNKNOWN_V1"
 
-private def CompileScenario.answer
+protected def CompileScenario.answer
     (scenario : CompileScenario) (name : String) : Option Bool :=
   match name with
   | "cetta_petta_call_guard_declaration_relevant_v1" =>
@@ -237,7 +261,7 @@ private def CompileScenario.answer
       | _ => none
   | _ => none
 
-private def compileCatalog (scenario : CompileScenario) : PrimitiveCatalog :=
+protected def compileCatalog (scenario : CompileScenario) : PrimitiveCatalog :=
   fun name =>
     if name = "cetta_petta_call_guard_compile_state_tag_v1" then
       some (.value (valueSymbol scenario.tag))
@@ -245,8 +269,9 @@ private def compileCatalog (scenario : CompileScenario) : PrimitiveCatalog :=
       match scenario.answer name with
       | some answer => some (boolResult answer)
       | none => unitOrNone name
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (compileCatalog)
 
-private def CompileScenario.outcome : CompileScenario → String
+protected def CompileScenario.outcome : CompileScenario → String
   | .finish => "CETTA_PETTA_CALL_GUARD_COMPILED_V1"
   | .inputOpen | .resultOpen | .outsideFragment =>
       "CETTA_PETTA_CALL_GUARD_FALLBACK_OUTSIDE_FRAGMENT_V1"
@@ -254,7 +279,7 @@ private def CompileScenario.outcome : CompileScenario → String
   | .unknown => "CETTA_PETTA_CALL_GUARD_ENGINE_FAULT_V1"
   | _ => "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"
 
-private def CompileScenario.hooks : CompileScenario → List String
+protected def CompileScenario.hooks : CompileScenario → List String
   | .finish => ["cetta_petta_call_guard_compile_state_tag_v1",
       "cetta_petta_call_guard_finish_compiled_family_v1"]
   | .inspectRelevant => ["cetta_petta_call_guard_compile_state_tag_v1",
@@ -318,12 +343,13 @@ private def CompileScenario.hooks : CompileScenario → List String
       "cetta_petta_call_guard_record_fallback_v1"]
   | .halted | .unknown => ["cetta_petta_call_guard_compile_state_tag_v1"]
 
-private def compileStart (_scenario : CompileScenario) : Pattern :=
+def compileStart (_scenario : CompileScenario) : Pattern :=
   run loweredCompileTransitionBody environment readyReceipt
 
-private def compileDone (scenario : CompileScenario) : Pattern :=
+protected def compileDone (scenario : CompileScenario) : Pattern :=
   halted (outcomeReturn (valueSymbol scenario.outcome)) environment
     (receipts scenario.hooks)
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (compileDone)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
@@ -361,7 +387,7 @@ inductive ExecuteScenario where
   | unknown
 deriving DecidableEq, Repr
 
-private def ExecuteScenario.tag : ExecuteScenario → String
+protected def ExecuteScenario.tag : ExecuteScenario → String
   | .authorityCurrent | .foreignOwner | .staleRevision | .wrongHead |
       .wrongArity => "CETTA_PETTA_CALL_GUARD_EXECUTE_AUTHORITY_V1"
   | .rawAccept | .rawReject | .uncheckedArgument | .exactArgument |
@@ -377,7 +403,7 @@ private def ExecuteScenario.tag : ExecuteScenario → String
   | .outsideFragment => "CETTA_PETTA_CALL_GUARD_EXECUTE_OUTSIDE_V1"
   | .unknown => "CETTA_PETTA_CALL_GUARD_EXECUTE_UNKNOWN_V1"
 
-private def ExecuteScenario.modeTag? : ExecuteScenario → Option String
+protected def ExecuteScenario.modeTag? : ExecuteScenario → Option String
   | .rawAccept | .rawReject => some "CETTA_PETTA_CALL_GUARD_ARG_RAW_V1"
   | .uncheckedArgument =>
       some "CETTA_PETTA_CALL_GUARD_ARG_EVAL_UNCHECKED_V1"
@@ -389,7 +415,7 @@ private def ExecuteScenario.modeTag? : ExecuteScenario → Option String
       some "CETTA_PETTA_CALL_GUARD_RESULT_CHECKED_V1"
   | _ => none
 
-private def ExecuteScenario.answer
+protected def ExecuteScenario.answer
     (scenario : ExecuteScenario) (name : String) : Option Bool :=
   match name with
   | "cetta_petta_call_guard_owner_current_v1" =>
@@ -427,7 +453,7 @@ private def ExecuteScenario.answer
       | _ => none
   | _ => none
 
-private def executeCatalog (scenario : ExecuteScenario) : PrimitiveCatalog :=
+protected def executeCatalog (scenario : ExecuteScenario) : PrimitiveCatalog :=
   fun name =>
     if name = "cetta_petta_call_guard_execute_state_tag_v1" then
       some (.value (valueSymbol scenario.tag))
@@ -438,8 +464,9 @@ private def executeCatalog (scenario : ExecuteScenario) : PrimitiveCatalog :=
       match scenario.answer name with
       | some answer => some (boolResult answer)
       | none => unitOrNone name
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeCatalog)
 
-private def ExecuteScenario.outcome : ExecuteScenario → String
+protected def ExecuteScenario.outcome : ExecuteScenario → String
   | .foreignOwner => "CETTA_PETTA_CALL_GUARD_FALLBACK_FOREIGN_OWNER_V1"
   | .staleRevision => "CETTA_PETTA_CALL_GUARD_FALLBACK_STALE_REVISION_V1"
   | .wrongHead => "CETTA_PETTA_CALL_GUARD_FALLBACK_WRONG_HEAD_V1"
@@ -454,7 +481,7 @@ private def ExecuteScenario.outcome : ExecuteScenario → String
   | .unknown => "CETTA_PETTA_CALL_GUARD_ENGINE_FAULT_V1"
   | _ => "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"
 
-private def ExecuteScenario.hooks : ExecuteScenario → List String
+protected def ExecuteScenario.hooks : ExecuteScenario → List String
   | .authorityCurrent => ["cetta_petta_call_guard_execute_state_tag_v1",
       "cetta_petta_call_guard_owner_current_v1",
       "cetta_petta_call_guard_revision_current_v1",
@@ -538,12 +565,14 @@ private def ExecuteScenario.hooks : ExecuteScenario → List String
   | .empty | .done | .unknown =>
       ["cetta_petta_call_guard_execute_state_tag_v1"]
 
-private def executeStart (_scenario : ExecuteScenario) : Pattern :=
+protected def executeStart (_scenario : ExecuteScenario) : Pattern :=
   run loweredExecuteTransitionBody environment readyReceipt
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeStart)
 
-private def executeDone (scenario : ExecuteScenario) : Pattern :=
+protected def executeDone (scenario : ExecuteScenario) : Pattern :=
   halted (outcomeReturn (valueSymbol scenario.outcome)) environment
     (receipts scenario.hooks)
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeDone)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 12000000 in
@@ -556,26 +585,29 @@ theorem lowered_execute_transition_one_step_adequate
 
 /-! ## Fault, stuckness, and receipt canaries -/
 
-private inductive FaultClass where
+protected inductive FaultClass where
   | language
   | engine
   | resource
 deriving DecidableEq, Repr
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (FaultClass)
 
-private def FaultClass.pattern : FaultClass → Pattern
+protected def FaultClass.pattern : FaultClass → Pattern
   | .language => sc "structured-c:fault-language" [token "primitive"]
   | .engine => sc "structured-c:fault-engine" [token "primitive"]
   | .resource => sc "structured-c:fault-resource" [token "primitive"]
 
-private def faultCatalog (faultClass : FaultClass) : PrimitiveCatalog :=
+protected def faultCatalog (faultClass : FaultClass) : PrimitiveCatalog :=
   fun name =>
     if name = "cetta_petta_call_guard_execute_state_tag_v1" then
       some (.fault faultClass.pattern)
     else none
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (faultCatalog)
 
-private def faultDone (faultClass : FaultClass) : Pattern :=
+protected def faultDone (faultClass : FaultClass) : Pattern :=
   halted (outcomeFault faultClass.pattern) environment
     (hookReceipt "cetta_petta_call_guard_execute_state_tag_v1" readyReceipt)
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (faultDone)
 
 set_option maxRecDepth 100000 in
 theorem primitive_fault_classes_remain_distinct (faultClass : FaultClass) :
@@ -822,7 +854,7 @@ def loweredCompileTargetStart (owned : OwnedSnapshot)
   .inspect owned.owner owned.snapshot.revision head arity
     owned.snapshot.declarations []
 
-private def compileTargetBegin
+protected def compileTargetBegin
     (owner : SpaceOwner) (revision : Nat) (head : String) (arity : Nat)
     (declaration : ArrowDeclaration) (remaining : List ArrowDeclaration)
     (accepted : List GuardPlan) : LoweredCompileTargetState :=
@@ -831,8 +863,9 @@ private def compileTargetBegin
   | expected :: remainingInputs =>
       .input owner revision head arity declaration remaining accepted expected
         remainingInputs []
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (compileTargetBegin)
 
-private def compileTargetAfterInput
+protected def compileTargetAfterInput
     (owner : SpaceOwner) (revision : Nat) (head : String) (arity : Nat)
     (declaration : ArrowDeclaration) (remaining : List ArrowDeclaration)
     (accepted : List GuardPlan) (remainingInputs : List Term)
@@ -844,6 +877,7 @@ private def compileTargetAfterInput
   | expected :: rest =>
       .input owner revision head arity declaration remaining accepted expected
         rest argumentModes
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (compileTargetAfterInput)
 
 def directCompileTargetStep? :
     LoweredCompileTargetState → Option LoweredCompileTargetState
@@ -877,21 +911,23 @@ def directCompileTargetStep? :
   | .emitted _ _ _ _ _ _ => none
   | .halted _ => none
 
-private def inputCompileScenario (expected : Term) : CompileScenario :=
+protected def inputCompileScenario (expected : Term) : CompileScenario :=
   if expected = atomType then .inputRaw
   else if expected = undefinedType then .inputUndefined
   else if expected = holeType then .inputHole
   else if termIsClosed expected then .inputChecked
   else .inputOpen
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (inputCompileScenario)
 
-private def resultCompileScenario (expected : Term) : CompileScenario :=
+protected def resultCompileScenario (expected : Term) : CompileScenario :=
   if expected = undefinedType then .resultUndefined
   else if expected = holeType then .resultHole
   else if expected = atomType then .resultAtom
   else if termIsClosed expected then .resultChecked
   else .resultOpen
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (resultCompileScenario)
 
-private def compileTargetScenario? :
+protected def compileTargetScenario? :
     LoweredCompileTargetState → Option CompileScenario
   | .inspect _ _ _ _ [] _ => some .finish
   | .inspect _ _ head arity (declaration :: _) _ =>
@@ -902,16 +938,18 @@ private def compileTargetScenario? :
       some (resultCompileScenario declaration.outputType)
   | .emit _ _ _ _ _ _ _ => some .emit
   | .emitted _ _ _ _ _ _ | .halted _ => none
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (compileTargetScenario?)
 
-private def compileReadHook (name : String) : Bool :=
+protected def compileReadHook (name : String) : Bool :=
   name = "cetta_petta_call_guard_compile_state_tag_v1" ||
     name = "cetta_petta_call_guard_declaration_relevant_v1" ||
     name = "cetta_petta_call_guard_expected_is_atom_v1" ||
     name = "cetta_petta_call_guard_expected_is_undefined_v1" ||
     name = "cetta_petta_call_guard_expected_is_hole_v1" ||
     name = "cetta_petta_call_guard_expected_is_closed_v1"
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (compileReadHook)
 
-private def applyCompileTargetHook
+protected def applyCompileTargetHook
     (state : LoweredCompileTargetState) (name : String) :
     Option LoweredCompileTargetState :=
   if compileReadHook name then some state else
@@ -986,13 +1024,15 @@ private def applyCompileTargetHook
   | "cetta_petta_call_guard_record_fallback_v1", .result _ _ _ _ _ _ _ _ =>
       some (.halted .outsideFragment)
   | _, _ => none
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (applyCompileTargetHook)
 
-private def runCompileTargetHooks :
+protected def runCompileTargetHooks :
     LoweredCompileTargetState → List String → Option LoweredCompileTargetState
   | state, [] => some state
   | state, hook :: hooks => do
       let next ← applyCompileTargetHook state hook
-      runCompileTargetHooks next hooks
+      MainlineCallGuardToStructuredCSemantics.runCompileTargetHooks next hooks
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (runCompileTargetHooks)
 
 def loweredCompileTargetStep?
     (state : LoweredCompileTargetState) : Option LoweredCompileTargetState := do
@@ -1148,13 +1188,14 @@ theorem runLoweredCompileTarget_add
     runLoweredCompileTarget fuel (.halted result) = .halted result := by
   cases fuel <;> rfl
 
-private def compileTargetInputsState
+protected def compileTargetInputsState
     (owner : SpaceOwner) (revision : Nat) (head : String) (arity : Nat)
     (declaration : ArrowDeclaration) (remaining : List ArrowDeclaration)
     (accepted : List GuardPlan) (expectedTypes : List Term)
     (argumentModes : List ArgMode) : LoweredCompileTargetState :=
   compileTargetAfterInput owner revision head arity declaration remaining
     accepted expectedTypes argumentModes
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (compileTargetInputsState)
 
 set_option maxHeartbeats 2000000 in
 theorem runLoweredCompileTarget_inputs
@@ -1549,7 +1590,7 @@ def loweredExecuteTargetStart (current : OwnedSnapshot) (call : Call) :
   | .outsideFragment => .outsideFragment []
   | .compiled family => .authority current call family
 
-private def executeTargetArgumentsStart
+protected def executeTargetArgumentsStart
     (frame : ExecuteTargetFrame) (plan : GuardPlan) (index : Nat) :
     List ArgMode → List Term → List Term → LoweredExecuteTargetState
   | [], [], [] => .body frame plan
@@ -1558,8 +1599,9 @@ private def executeTargetArgumentsStart
   | _, _, _ =>
       .reject { frame with events := frame.events ++
         [.argumentShapeMismatch index] } plan
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeTargetArgumentsStart)
 
-private def executeTargetPlanStart
+protected def executeTargetPlanStart
     (frame : ExecuteTargetFrame) (plan : GuardPlan) :
     LoweredExecuteTargetState :=
   if plan.declaration.function = frame.call.function then
@@ -1567,14 +1609,16 @@ private def executeTargetPlanStart
       frame.call.sourceArguments frame.call.evaluatedArguments
   else
     .reject frame plan
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeTargetPlanStart)
 
-private def executeTargetBeginPlan
+protected def executeTargetBeginPlan
     (frame : ExecuteTargetFrame) (plan : GuardPlan) :
     LoweredExecuteTargetState :=
   executeTargetPlanStart { frame with events := frame.events ++
     [.beginPlan plan.declarationOccurrence] } plan
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeTargetBeginPlan)
 
-private def executeTargetFirstPlan
+protected def executeTargetFirstPlan
     (current : OwnedSnapshot) (call : Call) :
     List GuardPlan → LoweredExecuteTargetState
   | [] => .empty []
@@ -1585,8 +1629,9 @@ private def executeTargetFirstPlan
         remainingPlans := remainingPlans
         accepted := []
         events := [] } plan
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeTargetFirstPlan)
 
-private def executeTargetNextPlan
+protected def executeTargetNextPlan
     (frame : ExecuteTargetFrame) : LoweredExecuteTargetState :=
   match frame.remainingPlans with
   | [] => .done frame.accepted frame.events
@@ -1595,19 +1640,22 @@ private def executeTargetNextPlan
         frame with
         remainingPlans := remainingPlans
       } plan
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeTargetNextPlan)
 
-private def executeTargetAdvanceArgument
+protected def executeTargetAdvanceArgument
     (frame : ExecuteTargetFrame) (plan : GuardPlan) (index : Nat)
     (remainingModes : List ArgMode) (remainingSources remainingValues : List Term) :
     LoweredExecuteTargetState :=
   executeTargetArgumentsStart frame plan (index + 1) remainingModes
     remainingSources remainingValues
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeTargetAdvanceArgument)
 
-private def executeTargetReject
+protected def executeTargetReject
     (frame : ExecuteTargetFrame) (plan : GuardPlan) :
     LoweredExecuteTargetState :=
   executeTargetNextPlan { frame with events := frame.events ++
     [.rejectOccurrence plan.declarationOccurrence] }
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeTargetReject)
 
 def directExecuteTargetStep? :
     LoweredExecuteTargetState → Option LoweredExecuteTargetState
@@ -1684,7 +1732,7 @@ def directExecuteTargetStep? :
         (events ++ [.fallback .outsideFragment]))
   | .installed _ | .halted _ _ => none
 
-private def executeTargetScenario? :
+protected def executeTargetScenario? :
     LoweredExecuteTargetState → Option ExecuteScenario
   | .authority current call family =>
       some (if family.owner = current.owner then
@@ -1721,8 +1769,9 @@ private def executeTargetScenario? :
   | .done _ _ => some .done
   | .outsideFragment _ => some .outsideFragment
   | .installed _ | .halted _ _ => none
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeTargetScenario?)
 
-private def executeReadHook (name : String) : Bool :=
+protected def executeReadHook (name : String) : Bool :=
   name = "cetta_petta_call_guard_execute_state_tag_v1" ||
     name = "cetta_petta_call_guard_owner_current_v1" ||
     name = "cetta_petta_call_guard_revision_current_v1" ||
@@ -1730,8 +1779,9 @@ private def executeReadHook (name : String) : Bool :=
     name = "cetta_petta_call_guard_arity_matches_v1" ||
     name = "cetta_petta_call_guard_argument_mode_tag_v1" ||
     name = "cetta_petta_call_guard_execution_result_mode_tag_v1"
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (executeReadHook)
 
-private def applyExecuteTargetHook
+protected def applyExecuteTargetHook
     (state : LoweredExecuteTargetState) (name : String) :
     Option LoweredExecuteTargetState :=
   if executeReadHook name then some state else
@@ -1829,21 +1879,24 @@ private def applyExecuteTargetHook
       some (.halted (.fallback .outsideFragment)
         (events ++ [.fallback .outsideFragment]))
   | _, _ => none
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (applyExecuteTargetHook)
 
-private def runExecuteTargetHooks :
+protected def runExecuteTargetHooks :
     LoweredExecuteTargetState → List String → Option LoweredExecuteTargetState
   | state, [] => some state
   | state, hook :: hooks => do
       let next ← applyExecuteTargetHook state hook
-      runExecuteTargetHooks next hooks
+      MainlineCallGuardToStructuredCSemantics.runExecuteTargetHooks next hooks
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (runExecuteTargetHooks)
 
-private def finishExecuteTargetScenario
+protected def finishExecuteTargetScenario
     (scenario : ExecuteScenario) (state : LoweredExecuteTargetState) :
     LoweredExecuteTargetState :=
   match scenario, state with
   | .empty, .empty events => .halted (.executed []) events
   | .done, .done accepted events => .halted (.executed accepted) events
   | _, _ => state
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics (finishExecuteTargetScenario)
 
 def loweredExecuteTargetStep?
     (state : LoweredExecuteTargetState) : Option LoweredExecuteTargetState := do

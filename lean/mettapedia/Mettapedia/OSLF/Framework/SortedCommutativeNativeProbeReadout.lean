@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeFamilyInversion
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeFamilyInversion
 
 /-!
 # Whole native argument readout of the actual probe family
@@ -8,6 +10,8 @@ only pure source values. The exact ask head and the complete selected get
 coordinate survive the independent AC1 quotient. A get may return an
 observer-bearing child; no source retraction or purity assumption is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

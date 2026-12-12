@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # The local scoped grounded-operation boundary
@@ -7,6 +9,9 @@ The effective method observes service updates at the call site. A scoped
 operation is not bypassed by a legacy callback, and its freshness premise
 can inspect the actual logical caller rather than just visible arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

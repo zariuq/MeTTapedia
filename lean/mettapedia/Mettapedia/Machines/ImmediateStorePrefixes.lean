@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ImmediateStorePublication
-import Mettapedia.Machines.Cursor.QueryCore
+module
+
+public import Mettapedia.Machines.ImmediateStorePublication
+public import Mettapedia.Machines.Cursor.QueryCore
 
 /-!
 # Immediate publication through suspended adaptive clients
@@ -10,6 +12,8 @@ cursor account is used unchanged. Equal declared operation tariffs give equal
 accounts; this result does not price the internal administrative work erased
 by the immediate implementation or assert equal machine instructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

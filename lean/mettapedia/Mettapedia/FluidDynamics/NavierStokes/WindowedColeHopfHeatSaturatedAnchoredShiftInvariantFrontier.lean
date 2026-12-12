@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
 
 /-!
 # Anchored Spatial Invariant Frontier for the Saturated Route
@@ -15,6 +17,8 @@ constant absolute magnitude `r`, the anchored blend
 realizes the nonlinear saturated descendant whenever the total coefficient mass
 is `satCoeff / (1 + r)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

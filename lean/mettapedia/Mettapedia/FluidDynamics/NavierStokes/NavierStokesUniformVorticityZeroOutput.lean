@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
 
 /-!
 # Uniform-vorticity zero-output consequences
@@ -7,6 +9,8 @@ Operational zero-data consequences for unrepaired and finite-energy
 uniform-vorticity continuation clauses, plus the regression refuting the
 unrepaired negative-horizon target shape.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

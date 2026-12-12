@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventFunctions
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventFunctions
 
 /-!
 # Actual generalized substitution actions on retained events
@@ -8,6 +10,9 @@ lawful contextual substitution action. The construction transports the real
 context-arrow action through the endpoint-preserving event comparison, and
 commutes with every map of generalized stages.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturn
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlayControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturn
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlayControls
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlayControls
 
 /-!
 # Typed effectful surface-query return controls
@@ -8,6 +11,9 @@ These executed controls use the real source query, equation, let, print and
 typed occurrence drivers. The scalar guard service is separately proved in
 PettaOccurrenceOverlayControls. Native layouts are not supplied by these runs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

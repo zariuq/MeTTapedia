@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedBodyApplicationControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBodyPathCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedBodyApplicationControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBodyPathCoherence
+
+@[expose] public section
 
 /-!
 # Two checked function values related without being equal
@@ -34,14 +38,14 @@ open ZFSetReplayComputedBodyApplicationControls (computedBody lowerBodyCode uppe
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
 private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev oneJoin : Tower.Head :=
+abbrev oneJoin : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
-private abbrev twoJoin : Tower.Head :=
+abbrev twoJoin : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
-private abbrev Replay (m : Nat) := Code Tower.Head NoConversion m
+abbrev Replay (m : Nat) := Code Tower.Head NoConversion m
 
 def lowerLambdaCode : Replay 1 := .lamIntro oneJoin lowerFormation lowerBodyCode
 def upperLambdaCode : Replay 1 := .lamIntro twoJoin upperFormation upperBodyCode
@@ -165,3 +169,5 @@ theorem lambda_values_not_equal (h : CofinalInaccessibles.{u})
 #print axioms lambda_values_not_equal
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayQualifiedFunctionObservationControls
+
+end

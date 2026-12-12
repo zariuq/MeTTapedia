@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsKnownSourceEvaluation
-import Mettapedia.GSLT.LanguageDef.NativeOpsFunctionParameters
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceSwitchReturns
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
-import Mettapedia.Languages.VibeITP.Native.TermHeapCountFrames
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsKnownSourceEvaluation
+public import Mettapedia.GSLT.LanguageDef.NativeOpsFunctionParameters
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceSwitchReturns
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
+public import Mettapedia.Languages.VibeITP.Native.TermHeapCountFrames
 
 /-!
 # Executing the authored term-retain body
@@ -12,6 +14,9 @@ execution retains the complete post-state, including the wrapping reference
 count. Term meaning is established by the independent heap representation.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.VibeITP.Native.TermRetainSource
@@ -19,12 +24,12 @@ namespace Mettapedia.Languages.VibeITP.Native.TermRetainSource
 open Mettapedia.GSLT.LanguageDef
 open NativeOps NativeWord64 HeapCells
 
-private abbrev interface := NativeOpsSourceGuestSnapshot.expectedInterface
-private abbrev tExpr : Expr := .variable "t"
-private abbrev countField : Expr := .field tExpr "rc"
-private abbrev condition : Expr := .binary (.compare .ne) tExpr (.null (.ref (.named "Term")))
-private abbrev increment : Expr := .binary (.word .add) countField (.word 1)
-private abbrev update : Statement := .set countField increment
+abbrev interface := NativeOpsSourceGuestSnapshot.expectedInterface
+abbrev tExpr : Expr := .variable "t"
+abbrev countField : Expr := .field tExpr "rc"
+abbrev condition : Expr := .binary (.compare .ne) tExpr (.null (.ref (.named "Term")))
+abbrev increment : Expr := .binary (.word .add) countField (.word 1)
+abbrev update : Statement := .set countField increment
 
 theorem actual_body : NativeOpsSourceGuestSnapshot.function_026.body =
     [.branch condition [update] [], .return (some tExpr)] := rfl

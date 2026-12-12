@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunRearrangement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockNaturality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentHelperComparisonData
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunRearrangement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockNaturality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentHelperComparisonData
 
 /-!
 # A third dependent firing across a canonical helper diamond
@@ -11,6 +13,8 @@ over the same base map, so their universal property gives alikeness of the
 actual residual firings. Admission of the third firing is therefore preserved
 across the diamond, including its natural predicate queries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

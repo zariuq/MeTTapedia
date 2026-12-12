@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.LayeredFundingHistory
-import Mettapedia.GSLT.Causality.ResourceFundingCompletenessControls
+module
+
+public import Mettapedia.GSLT.Causality.LayeredFundingHistory
+public import Mettapedia.GSLT.Causality.ResourceFundingCompletenessControls
 
 /-!
 # Pooled money does not certify separate funding layers
@@ -9,6 +11,8 @@ and two in its per-step layer. The allocation (3,2) funds the history.
 The allocation (0,5) has the same pooled money but fails the separate
 admission; pouring it funds the pooled price instead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

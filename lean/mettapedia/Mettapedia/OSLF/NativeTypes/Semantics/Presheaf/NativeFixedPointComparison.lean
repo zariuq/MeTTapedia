@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateNaming
-import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateNaming
+public import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
 
 /-!
 # Independent fixed-point comparison for dependent native predicates
@@ -8,6 +10,9 @@ The induction and coinduction arguments restrict to the actual subobject
 where the generic local predicate satisfies its guard. They therefore cover
 all local predicate components of the native dependent product.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

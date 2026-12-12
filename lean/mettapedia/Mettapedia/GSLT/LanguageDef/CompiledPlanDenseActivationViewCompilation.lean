@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanActivationViewCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanActivationViewCompilation
 
 /-!
 # Dense matching directly over admitted activation views
@@ -14,6 +16,8 @@ matcher traverses the immutable source body and the bounded consumer program
 together.  Its exactness theorem factors through the independent materialized
 semantics of both component optimizations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanDenseActivationViewCompilation
 

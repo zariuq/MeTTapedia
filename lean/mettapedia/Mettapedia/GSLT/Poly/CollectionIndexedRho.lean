@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Poly.CollectionIndexedEquiv
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mettapedia.GSLT.Poly.CollectionIndexedEquiv
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Root bag permutation of closed ρ processes
@@ -10,6 +12,9 @@ hash bag, and no other equation, is the same equivalence on those trees and
 on the closed patterns. Permuting the payload of an output is a contextual
 step and is not one of those outermost steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -104,10 +109,10 @@ theorem outputSwapped_object : isObjectPattern outputSwapped = true := by
     isObjectPatternList]
 
 def outputOrderedClosed : ClosedObject rhoCalc "Proc" :=
-  ⟨outputOrdered, outputOrdered_typed, outputOrdered_object⟩
+  ⟨outputOrdered, outputOrdered_typed, outputOrdered_object, by decide⟩
 
 def outputSwappedClosed : ClosedObject rhoCalc "Proc" :=
-  ⟨outputSwapped, outputSwapped_typed, outputSwapped_object⟩
+  ⟨outputSwapped, outputSwapped_typed, outputSwapped_object, by decide⟩
 
 /-- A pattern that is itself a hash bag. -/
 def IsHashBag (pattern : Pattern) : Prop :=

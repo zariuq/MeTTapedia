@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.FiniteConstructorFieldProjection
-import Mettapedia.Logic.HOL.MixedConstructorPayloadMaps
-import Mettapedia.Logic.HOL.ConstructorInjectivity
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorFieldProjection
+public import Mettapedia.Logic.HOL.MixedConstructorPayloadMaps
+public import Mettapedia.Logic.HOL.ConstructorInjectivity
 
 /-!
 # Concrete field representation in a constructor carrier
@@ -14,6 +16,8 @@ The payload element type is independent of the recursive carrier. Neither
 countability nor injectivity of the entire payload space into that carrier
 is an assumption of this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

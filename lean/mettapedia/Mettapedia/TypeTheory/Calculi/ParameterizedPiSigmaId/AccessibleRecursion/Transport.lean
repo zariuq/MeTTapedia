@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Formation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Formation
 
 /-!
 # Transport along an identity, in every package with the identity eliminator
@@ -27,6 +29,8 @@ unfolding `unfold P R F a q` proves the goal about the unfolded call,
 equation is used: the proof term is `J (P a) (rec …) (λ y p. holds (Q y)) h
 (F a …) (unfold P R F a q)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

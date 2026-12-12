@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntax
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelScope
-import Mettapedia.TypeTheory.NativeLocalSumElimination
-import Mettapedia.TypeTheory.NativeLocalPiEta
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntax
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelScope
+public import Mettapedia.TypeTheory.NativeLocalSumElimination
+public import Mettapedia.TypeTheory.NativeLocalPiEta
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
 
 /-!
 # Independent meanings for native refinement declarations
@@ -13,6 +15,9 @@ native presheaf constructions over the supplied small world category.
 Agreement with raw declaration headers is a separate local obligation.
 No generated-judgment soundness theorem is a field of these data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizNativeQualifiedFragmentTheorem
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofQualifiedSemanticQuotient
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizNativeQualifiedFragmentTheorem
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofQualifiedSemanticQuotient
 
 /-!
 # One proof-qualified mathematical and operational connection
@@ -19,6 +21,9 @@ the optimization, the source erasure is not reflective, finite closure does
 not supply the needed list universe, and a same-level code for the full set
 carrier is impossible.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

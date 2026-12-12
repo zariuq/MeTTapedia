@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransitionPreservation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransitionPreservation
 
 /-!
 # Scope preservation along real source prefixes
@@ -7,6 +9,8 @@ Every bounded endpoint and suspended continuation retains the actual variable
 supply. These laws need neither termination nor a successful answer. A later
 activation cannot alias a returned value or a branch's substitution key.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

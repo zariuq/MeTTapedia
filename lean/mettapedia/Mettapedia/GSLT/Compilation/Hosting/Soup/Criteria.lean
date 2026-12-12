@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Correctness
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correctness
 
 /-!
 # Criteria for the class
@@ -22,6 +24,9 @@ Sufficient conditions for `Presentation.Admissible`, on the similarity and on th
   every taken member is headed by a former other than the bag and the unit, and every unknown of a made member is
   rigid in a taken member.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

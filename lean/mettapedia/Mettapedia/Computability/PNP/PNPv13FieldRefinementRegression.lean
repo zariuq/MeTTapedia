@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13FieldRefinement
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FieldRefinement
 
 /-!
 # Regression checks for PNP v13 fixed-field refinement
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13FieldRefinement
 These wrappers pin the theorem that field refinement preserves bad-cell
 obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13FieldRefinementRegression
 

@@ -1,4 +1,30 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+
+public meta import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Const qualification at each pointer level
@@ -85,7 +111,7 @@ def declaratorFunctionText? (names : TypeNames) (characters : List Char) :
   functionTextUsing? (declaratorParameter? names) names characters
 
 theorem unqualified_pointer_depth (type : CDeclaratorType) :
-    type.unqualified.pointers = type.pointerConst.length := rfl
+    type.unqualified.pointers = type.pointerConst.length := by rfl
 
 theorem qualifier_depth_extent (type : CDeclaratorType) (depth : Nat) :
     (type.constAtDepth depth).isSome = true ↔ depth ≤ type.unqualified.pointers := by
@@ -95,12 +121,12 @@ theorem qualifier_depth_extent (type : CDeclaratorType) (depth : Nat) :
       simp [CDeclaratorType.constAtDepth, CDeclaratorType.unqualified]
       omega
 
-private def exampleTypes : TypeNames := ["void".toList, "bool".toList, "Pair".toList]
+def declaratorExampleTypes : TypeNames := ["void".toList, "bool".toList, "Pair".toList]
 
-theorem pointer_level_const_retained : declaratorParameter? exampleTypes
+theorem pointer_level_const_retained : declaratorParameter? declaratorExampleTypes
     [.identifier "Pair".toList, .punctuation ['*'], .identifier "const".toList,
      .punctuation ['*'], .identifier ['p']] =
-    some (⟨⟨"Pair".toList, false, [true, false]⟩, ['p']⟩, []) := rfl
+    some (⟨⟨"Pair".toList, false, [true, false]⟩, ['p']⟩, []) := by rfl
 
 theorem base_and_pointer_const_are_distinct :
     (CDeclaratorType.mk "Pair".toList true [false, false]).constAtDepth 0 = some true ∧
@@ -109,29 +135,29 @@ theorem base_and_pointer_const_are_distinct :
       (CDeclaratorType.mk "Pair".toList false [true, false]).unqualified := by
   exact ⟨rfl, rfl, rfl⟩
 
-theorem multiple_qualifier_levels_retained : declaratorParameter? exampleTypes
+theorem multiple_qualifier_levels_retained : declaratorParameter? declaratorExampleTypes
     [.identifier "const".toList, .identifier "Pair".toList,
      .punctuation ['*'], .identifier "const".toList,
      .punctuation ['*'], .identifier "const".toList, .identifier ['p']] =
-    some (⟨⟨"Pair".toList, true, [true, true]⟩, ['p']⟩, []) := rfl
+    some (⟨⟨"Pair".toList, true, [true, true]⟩, ['p']⟩, []) := by rfl
 
-theorem trailing_base_const_retained : declaratorParameter? exampleTypes
+theorem trailing_base_const_retained : declaratorParameter? declaratorExampleTypes
     [.identifier "Pair".toList, .identifier "const".toList,
      .punctuation ['*'], .identifier ['p']] =
-    some (⟨⟨"Pair".toList, true, [false]⟩, ['p']⟩, []) := rfl
+    some (⟨⟨"Pair".toList, true, [false]⟩, ['p']⟩, []) := by rfl
 
-theorem unsupported_pointer_volatile_refused : declaratorParameter? exampleTypes
+theorem unsupported_pointer_volatile_refused : declaratorParameter? declaratorExampleTypes
     [.identifier "Pair".toList, .punctuation ['*'],
      .identifier "volatile".toList, .identifier ['p']] = none := by decide +kernel
 
-theorem keyword_parameter_name_refused : declaratorParameter? exampleTypes
+theorem keyword_parameter_name_refused : declaratorParameter? declaratorExampleTypes
     [.identifier "bool".toList, .identifier "return".toList] = none := by decide +kernel
 
-theorem unadmitted_base_refused : declaratorParameter? exampleTypes
-    [.identifier "Other".toList, .punctuation ['*'], .identifier ['p']] = none := rfl
+theorem unadmitted_base_refused : declaratorParameter? declaratorExampleTypes
+    [.identifier "Other".toList, .punctuation ['*'], .identifier ['p']] = none := by rfl
 
 theorem excess_input_not_accepted_as_complete_function : declaratorFunctionText?
-    exampleTypes "void f(Pair *const *p) { return; } stray".toList = none :=
+    declaratorExampleTypes "void f(Pair *const *p) { return; } stray".toList = none :=
   by decide +kernel
 
 #print axioms unqualified_pointer_depth
@@ -146,3 +172,5 @@ theorem excess_input_not_accepted_as_complete_function : declaratorFunctionText?
 #print axioms excess_input_not_accepted_as_complete_function
 
 end Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
+
+end

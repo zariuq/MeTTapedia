@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.DeFinettiKernelInterface
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiKernelInterface
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
 
 /-!
 # Sequence-Kernel Permutation Cone and IID Prefix Kernels
@@ -9,6 +11,8 @@ This file adds:
 2. An explicit iid prefix-kernel family (in Mathlib's `Kernel` layer) and direct
    permutation commutation on singleton cylinder events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

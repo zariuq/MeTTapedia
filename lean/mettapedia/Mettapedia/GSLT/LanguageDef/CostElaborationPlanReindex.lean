@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationConservative
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationConservative
 
 /-!
 # Reindexing executable Cost region plans
@@ -9,6 +11,9 @@ selected by its source presentation.  Conservative Cost arrows transport
 that evidence structurally.  The target-side executable checks are derived
 as theorems; they never select a replacement plan.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

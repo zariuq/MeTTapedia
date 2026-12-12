@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralCursors
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralCursors
 
 /-! # Entering, suspending and resuming a typed structural evaluation
 
 Resumption accepts a different value in the hole. The stored siblings and
 outer continuation survive the child's computation at its own sort.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -39,11 +44,13 @@ theorem enterCursor {p : Program} {n : Layout} {l : LanguageDef} (ok : execution
     have entryOK : entryAction n l p.code g ports = true := (c.checked ok).1
     by_cases plain : p.code.fields g.label = some []
     · simp [entryAction,plain] at entryOK
-      simpa [c,Cursor.wire,Cursor.view,plain,whole,OperandView.render,original] using shallow_only entryOK env types k
+      simpa [c,Cursor.wire,Cursor.view,plain,whole,OperandView.render,original] using
+        shallow_only entryOK env types typed.2.1 k
     · cases ports with
       | nil =>
         simp only [entryAction,plain,↓reduceIte] at entryOK
-        simpa [c,Cursor.wire,Cursor.view,plain,focus,whole,OperandView.render,original] using whole_only entryOK env types k
+        simpa [c,Cursor.wire,Cursor.view,plain,focus,whole,OperandView.render,original] using
+          whole_only entryOK env types typed.2.1 k
       | cons port rest =>
         simp only [entryAction,plain,↓reduceIte] at entryOK
         simpa [c,Cursor.wire,Cursor.view,plain,whole,OperandView.render,original] using Forced.one (transfer_step_iff entryOK env as k)

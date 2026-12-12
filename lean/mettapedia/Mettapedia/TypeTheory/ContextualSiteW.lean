@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualFutureSiteW
+module
+
+public import Mettapedia.TypeTheory.ContextualFutureSiteW
 
 /-!
 # Direct full contextual W transport for small future categories
@@ -9,6 +11,9 @@ raised directly; indexed tree recursion retains every actual future arrow
 and position, with proved naturality and both inverse laws. Complete future
 cones instantiate this construction independently of wider parameters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.Machine
+module
+
+public import Mettapedia.Languages.OCaml.Machine
 
 /-! A finite completed source run supplies its own next-step witness unless
 it has already halted. Invalid source transitions cannot occur on that run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

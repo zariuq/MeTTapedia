@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-!
 # Reflection on one sort
@@ -14,13 +16,16 @@ only sort is `Term`:
   rejected, and so is one whose unit is not nullary.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectionOnOneSort
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 /-- A language with one sort: names and processes are both terms. -/
 def oneSort : LanguageDef where

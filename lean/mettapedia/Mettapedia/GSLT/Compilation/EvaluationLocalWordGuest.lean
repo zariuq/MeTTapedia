@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta
-import Mettapedia.GSLT.Compilation.DemandRunner
-import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta
+public import Mettapedia.GSLT.Compilation.DemandRunner
+public import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
 
 /-! # The beta request made by a local evaluation strategy
 
@@ -9,6 +11,9 @@ twenty-five scope clauses. Its answer exists exactly at a beta redex and is
 the capture-avoiding instance. Each such answer appears at a finite budget
 of the Transform demand runner.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Guest
 open Mettapedia.OSLF.MeTTaIL Syntax Substitution

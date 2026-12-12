@@ -1,9 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessLink
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessLink
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
 
 /-! Compile a source certificate against an externally chosen declaration and
 axiom manifest. The same receiving session validates original types,
 polymorphic constant instances, all named rows and each newly issued row. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Compiler
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeHosted HOLNativeInference

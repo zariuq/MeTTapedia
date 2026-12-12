@@ -12,9 +12,12 @@ through this checker: it requires a separately proved conversion-capable
 LF/MIK frontend.  `Canonical.lean` supplies the simple-erasure canonical-action
 substrate; it does not normalize or authenticate the existing DTTBench traces.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.LF.Canonical
-import Mettapedia.GSLT.LanguageDef.LFTyping
+public import Mettapedia.GSLT.LanguageDef.LF.Canonical
+public import Mettapedia.GSLT.LanguageDef.LFTyping
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFProfileChecker
 

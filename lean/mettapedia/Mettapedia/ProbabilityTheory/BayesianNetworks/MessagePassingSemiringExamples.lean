@@ -1,5 +1,7 @@
-import Init.Data.Nat.MinMax
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingLiterature
+module
+
+public import Init.Data.Nat.MinMax
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingLiterature
 
 /-!
 # Tiny Semiring Examples for Belief Propagation
@@ -14,6 +16,8 @@ We use the same one-factor, two-variable graph in two carriers:
 * `MaxTimesNat`, where addition is `max`, so the same update keeps only the
   best hidden state.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

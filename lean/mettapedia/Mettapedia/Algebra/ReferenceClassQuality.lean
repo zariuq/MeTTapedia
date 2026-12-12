@@ -17,14 +17,17 @@ reference class quality and weakness composition via probabilistic OR.
 - Goertzel, "Weakness and Its Quantale"
 - Wang, "Non-Axiomatic Logic" (2013)
 -/
+module
 
-import Mathlib.Tactic
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Operations
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Lattice.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mettapedia.Algebra.QuantaleWeakness
+public import Mathlib.Tactic
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mettapedia.Algebra.QuantaleWeakness
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.ReferenceClassQuality
 

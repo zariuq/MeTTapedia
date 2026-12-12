@@ -9,8 +9,12 @@ Four-layer architecture:
 
 Reference: GPT-5.4 Pro reviews, 2026-03-17 through 2026-03-19
 -/
+module
 
-import Std.Data.HashMap
+meta import GFCore.Tools.ReprMatchers
+public import Std.Data.HashMap
+
+@[expose] public section
 
 namespace GFCore
 
@@ -19,7 +23,9 @@ inductive FunStatus where
   | primitive
   | constructor
   | defined
-  deriving DecidableEq, BEq, Repr, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.FunStatus
 
 /-- A GF abstract function declaration: name, argument categories, result category. -/
 structure FunDecl where
@@ -27,7 +33,9 @@ structure FunDecl where
   argCats   : Array String
   resultCat : String
   status    : FunStatus := .primitive
-  deriving Repr, BEq, Inhabited
+  deriving BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.FunDecl
 
 instance : DecidableEq FunDecl := fun a b =>
   if h₁ : a.name = b.name then
@@ -54,7 +62,9 @@ structure GrammarSig where
   startCats  : Array String
   funs       : Std.HashMap String FunDecl
   sourceHash : String := ""
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.GrammarSig
 
 namespace GrammarSig
 
@@ -78,7 +88,9 @@ end GrammarSig
     Lean 4 nested inductive limitations with pattern matching. -/
 inductive RawTerm where
   | app (funName : String) (catHint? : Option String) (args : Array RawTerm)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.RawTerm
 
 def RawTerm.leaf (funName : String) : RawTerm := .app funName none #[]
 
@@ -107,13 +119,16 @@ structure ParseCandidate where
   prob?    : Option Float := none
   tree     : RawTerm
 
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.ParseCandidate
 
 /-- A checked expression: GF abstract tree verified against a GrammarSig.
     Every node carries its resolved FunDecl, guaranteeing well-typedness. -/
 inductive CheckedExpr where
   | node (decl : FunDecl) (args : Array CheckedExpr)
-  deriving Repr
+
+derive_gf_repr _root_.GFCore.CheckedExpr
 
 instance : Inhabited CheckedExpr :=
   ⟨.node default #[]⟩
@@ -143,7 +158,9 @@ inductive CheckError where
   | wrongArity (funName : String) (expected got : Nat)
   | catMismatch (funName : String) (argIndex : Nat) (expected got : String)
   | inconsistentCatHint (funName : String) (hint actual : String)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.CheckError
 
 namespace CheckError
 
@@ -165,7 +182,9 @@ end CheckError
 inductive Source where
   | direct
   | paraphrased (original : String) (confidence : Float)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.Source
 
 /-- Classification of parse failures (4-bucket taxonomy). -/
 inductive FailureClass where
@@ -173,7 +192,9 @@ inductive FailureClass where
   | wrongFrame (token : String) (detail : String)
   | missingConstruction (description : String)
   | noise (description : String)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.FailureClass
 
 namespace FailureClass
 
@@ -192,7 +213,8 @@ end FailureClass
 inductive Analysis where
   | exact (expr : CheckedExpr) (source : Source)
   | opaque (text : String) (reason : FailureClass)
-  deriving Repr
+
+derive_gf_repr _root_.GFCore.Analysis
 
 namespace Analysis
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLLeibnizInterface
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLLeibnizInterface
 
 /-!
 # Native introduction and use of HOL predicate equality
@@ -8,6 +10,9 @@ existing proof decoder. Their equality premise is a proof of the displayed
 predicate formula, not a new opaque equality constant or native identity.
 Formation of each formula and dependent product is checked independently.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

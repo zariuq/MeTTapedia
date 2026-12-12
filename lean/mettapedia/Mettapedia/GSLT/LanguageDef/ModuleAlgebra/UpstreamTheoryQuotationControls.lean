@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
-import Mettapedia.OSLF.Framework.GrammarDerives
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
-import Mettapedia.Languages.MM0Lite.LanguageDef
-import Mettapedia.Languages.MM0.Presentation.Calculus
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public import Mettapedia.OSLF.Framework.GrammarDerives
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+public import Mettapedia.Languages.MM0Lite.LanguageDef
+public import Mettapedia.Languages.MM0.Presentation.Calculus
 
 /-!
 # Upstream quotation and full-language assembly controls
@@ -14,6 +16,9 @@ base to explicit assembly. HE and MM0 syntax checks compare independently
 authored quotations with existing source declarations. Whole-language split
 and reconstruction controls do not create parallel specifications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

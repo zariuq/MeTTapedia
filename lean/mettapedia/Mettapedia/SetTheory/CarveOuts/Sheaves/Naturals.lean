@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Sections
-import Mathlib.Topology.LocallyConstant.Basic
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Sections
+public import Mathlib.Topology.LocallyConstant.Basic
 
 /-!
 # The natural numbers object of sheaves on a space, and its smallness
@@ -26,6 +28,8 @@ successor act pointwise.
 The level sets are open sets of the space, and the gluing uses points of the space. Choice enters
 through `Classical.choose` in the gluing and through Mathlib's limits and sheaf condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

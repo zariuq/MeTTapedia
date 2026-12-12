@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
-import Mettapedia.Machines.ReadOnlyQueryProjection
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
+public import Mettapedia.Machines.ReadOnlyQueryProjection
 
 /-!
 # Annotation transport through the HE raw matcher
@@ -13,6 +15,9 @@ successful result word, so raw coverage also licenses this replay.
 The order here is the one in the existing raw query. Correspondence to
 a different reconciliation order would need a separate proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -100,7 +105,7 @@ def Request.erase : Request → MatchRequest
 
 abbrev Query := Program Request (List Record)
 
-private def ask (request : Request) : Query (List Record) := .read request .pure
+def ask (request : Request) : Query (List Record) := .read request .pure
 
 /-- Structural matching itself does not select a frame representation or
 reject loops. Those choices belong to the caller of this case analysis. -/
@@ -117,7 +122,7 @@ def structuralBody {Key State Reply : Type} (fresh : State)
     if first.length == later.length then children first later else .pure (completed [])
   | l,r => .pure (other l r)
 
-private def atomBody (left right : Value) : Query (List Record) :=
+def atomBody (left right : Value) : Query (List Record) :=
   structuralBody Record.empty Record.empty.addEquality Record.empty.assign id
     (fun first later => ask (.lists first later [Record.empty]))
     (fun l r => match l,r with

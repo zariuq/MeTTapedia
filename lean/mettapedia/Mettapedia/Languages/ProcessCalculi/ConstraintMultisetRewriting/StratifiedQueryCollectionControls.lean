@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StratifiedQueryCollection
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StratifiedQueryCollection
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
 
 /-! # Actual collection preserves duplicates, order and its stratified cut -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

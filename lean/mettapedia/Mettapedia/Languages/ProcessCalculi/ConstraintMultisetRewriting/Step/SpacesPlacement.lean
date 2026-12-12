@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesReach
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesReach
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
 
 /-!
 # Placing the existing space modules in the step
@@ -32,6 +34,9 @@ restriction of the first-order instance: a reach step is exactly an admitted fir
 `AnnotatedRuns.firstOrder` without predicate queries whose selection the actor's reach admits
 (`reachStep_iff_admitted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

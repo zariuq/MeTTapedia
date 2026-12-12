@@ -1,5 +1,7 @@
-import Mettapedia.Coalgebra.CoherentPrefixTower
-import Mettapedia.TypeTheory.GuardedTimeModeTheory
+module
+
+public import Mettapedia.Coalgebra.CoherentPrefixTower
+public import Mettapedia.TypeTheory.GuardedTimeModeTheory
 
 /-!
 # Guarded uniqueness of final stream behavior
@@ -9,6 +11,8 @@ then gives agreement at every depth, and tower faithfulness gives stream equalit
 This is independent of the direct finality proof. The controls separate strict
 past agreement from agreement now; guarding does not select an evaluation strategy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

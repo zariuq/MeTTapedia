@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullApplicability
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullApplicability
 
 /-!
 # Agreement with the completely enumerated HE planner
@@ -10,6 +12,9 @@ private-name state, not the eventual answer of the application.
 Only finite families have these certificates. The pull planner's prefix
 semantics does not require one for a suffix it never reaches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

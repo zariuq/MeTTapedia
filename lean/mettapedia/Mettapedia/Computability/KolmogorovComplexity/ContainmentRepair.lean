@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.Conditional
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Conditional
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
 
 /-!
 # Repaired algorithmic containment (Franz Theorem 1, direct orientation)
@@ -34,6 +36,8 @@ This file proves the repaired theorem with fully explicit bookkeeping:
 
 No sorries, no new axioms.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.ReductionViewIndexedModalities
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.ReductionViewIndexedModalities
 
 /-!
 # Independent coordinates of operational space views
@@ -15,6 +17,9 @@ to the application layer; no language-specific activation policy is chosen
 by this interface.
 -/
 
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 set_option autoImplicit false

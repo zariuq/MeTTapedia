@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.GSLT.Causality.Trace
-import Mettapedia.GSLT.Dynamics.CostExactness
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.GSLT.Causality.Trace
+public import Mettapedia.GSLT.Dynamics.CostExactness
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Semantic kernel of OSLF
@@ -56,6 +58,8 @@ presheaf uplift, sentience, origins. Those spend this coin.
 Weight is an endofunctor of rates, not claimed as a monad (Finding Mind
 is honest about this; nLab graded monads are the place to settle it).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

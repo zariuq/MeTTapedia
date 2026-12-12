@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
-import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
+public import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
 
 /-!
 # Observation sufficiency for scheduler policies
@@ -15,6 +17,9 @@ still be sufficient for one policy, while being insufficient for another.
 Consequently, scheduler sufficiency is a relation between a declared readout
 and a declared policy; it is not a property of the value carrier in isolation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 

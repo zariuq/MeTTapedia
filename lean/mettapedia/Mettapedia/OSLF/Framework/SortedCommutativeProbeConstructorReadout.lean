@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
-import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentProfile
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
+public import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentProfile
 
 /-!
 # Complete administrative-head readout through the equation quotient
@@ -9,6 +11,8 @@ Comparing whole get/build redex classes therefore compares the entire
 instrument, including its constructor and selected position. AC1 may change
 source decompositions; it cannot identify these fresh administrative heads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +26,7 @@ universe u
 
 variable {Symbols : Type u} {arity : Symbols → Nat}
 
-private def headConstructor {sort : Srt arity}
+def headConstructor {sort : Srt arity}
     (head : Head (signature := signature arity) (Parallel := Parallel arity) sort) : Constructor arity :=
   match head with
   | .node constructor _arguments => constructor

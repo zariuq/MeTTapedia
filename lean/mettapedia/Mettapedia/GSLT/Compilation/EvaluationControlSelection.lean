@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationArrowValue
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationArrowValue
 
 /-! # Inverting a generated control step by a checked constructor shape
 
@@ -7,6 +9,9 @@ exposes the continuation constructor in its second operand. Inspecting these
 two labels can exclude competing rules without deciding a metavariable
 match or invoking a relation provider. A wildcard remains a possible match.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -218,21 +223,13 @@ theorem step_finish_iff (n : Layout) (spec : Mettapedia.GSLT.Control.AuthoredEva
   rw [rebuilt]
   exact ⟨fun h => congrArg some h.symm,fun h => (Option.some.inj h).symm⟩
 
-/-- The selected eta-expanded value rule covers every well-sorted input
-of a validated unary abstraction constructor. The result characterizes all
-steps of the whole module from this initialized control shape. -/
+/-- The selected eta-expanded value rule determines every step from this control shape with a
+label-free abstraction at its operand. -/
 theorem step_arrow_iff {n : Layout} {sort head : String} {l : LanguageDef} {r : RewriteRule}
     (sel : (ControlShape.first (n.eval sort) head).select? l = some r)
-    (read : readsArrowValue n sort head r = true) (valid : l.validate = [])
-    {g : GrammarRule} (member : g ∈ l.terms) {binder : Option String} {name : String} {ty : TypeExpr}
-    (params : g.params = [.abstractionNamed binder name ty]) (label : g.label = head)
-    {free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext} {bound : List TypeExpr}
-    {arg : Pattern} {result : TypeExpr}
-    (typed : Mettapedia.GSLT.LanguageDef.WellSorted.HasType l free bound (.apply head [arg]) result)
-    (env : RelationEnv) (k out : Pattern) :
-    Step env l (.apply (n.eval sort) [.apply head [arg],k]) out ↔ out = .apply (n.ret sort) [.apply head [arg],k] := by
-  obtain ⟨body,rfl⟩ := (LanguageDef.WellSorted.matchesParameterRepresentation_abstractionNamed_iff ..).mp
-    (typed_arrow_argument valid member params label typed)
+    (read : readsArrowValue n sort head r = true) (env : RelationEnv) (body k out : Pattern) :
+    Step env l (.apply (n.eval sort) [.apply head [.lambda none body], k]) out ↔
+      out = .apply (n.ret sort) [.apply head [.lambda none body], k] := by
   exact ((ControlShape.first (n.eval sort) head).step_iff sel env [.lambda none body] k out).trans
     (read_arrow_fires_iff read body k out)
 

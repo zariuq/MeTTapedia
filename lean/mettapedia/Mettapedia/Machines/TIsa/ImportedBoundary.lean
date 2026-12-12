@@ -1,5 +1,13 @@
-import Mettapedia.Machines.TIsa.JsonImport
+module
 
+public import Mettapedia.Machines.TIsa.JsonImport
+import all Mettapedia.Machines.TIsa.JsonImport
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mettapedia.Machines.TIsa.Layout
+import all Mettapedia.Machines.TIsa.NativeImage
+import all Mettapedia.Machines.TIsa.TheoryData
 /-!
 # The actual native manifest's layout and register boundary
 
@@ -7,6 +15,9 @@ The importer quotes ordinary data; the kernel checks its concrete properties.
 These theorems concern exported structure. Wrapper instruction semantics and
 the correspondence to a running native leaf remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
 
 /-!
 # Ownership-closed materialization
@@ -28,6 +30,8 @@ separately prove that equal keys imply equal observations of the requests it
 serves.  The MeTTa term-view specialization states that observer law with an
 explicit binding-version coordinate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

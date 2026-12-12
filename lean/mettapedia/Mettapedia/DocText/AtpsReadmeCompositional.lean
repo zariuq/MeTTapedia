@@ -1,8 +1,18 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.AtpsReadmeCompositional
 
@@ -12,28 +22,28 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
 private def premise_N := regN "premise"
 private def selection_N := regN "selection"
-private def experiment_N := regN "experiment"
-private def selector_N := regN "selector"
-private def inference_N := regN "inference"
+def experiment_N := regN "experiment"
+def selector_N := regN "selector"
+def inference_N := regN "inference"
 private def script_N := regN "script"
-private def preparation_N := regN "preparation"
-private def evaluation_N := regN "evaluation"
-private def result_N := regN "result"
-private def structure_N := regN "structure"
-private def start_N := regN "start"
-private def limit_N := regN "limit"
-private def dependency_N := regN "dependency"
-private def reference_N := regN "reference"
-private def table_N := regN "table"
+def preparation_N := regN "preparation"
+def evaluation_N := regN "evaluation"
+def result_N := regN "result"
+def structure_N := regN "structure"
+def start_N := regN "start"
+def limit_N := regN "limit"
+def dependency_N := regN "dependency"
+def reference_N := regN "reference"
+def table_N := regN "table"
 private def driver_N := regN "driver"
 private def library_N := regN "library"
-private def machine_N := regN "machine"
+def machine_N := regN "machine"
 
 inductive AtpsClaim where
   | runPlnPremiseSelectionExperiments
@@ -267,37 +277,37 @@ inductive AtpsHeading where
   | references
   deriving Repr, DecidableEq, BEq
 
-private def headingNP (cn : EnglishCN) : String :=
+protected def headingNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassNP cn).s (.NCase .Nom)
 
-private def headingPlNP (cn : EnglishCN) : String :=
+protected def headingPlNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassPluralNP cn).s (.NCase .Nom)
 
 def renderAtpsHeading : AtpsHeading → String
   | .title =>
-      headingNP (linAdjCN (linPositA (regA "PLN"))
+      AtpsReadmeCompositional.headingNP (linAdjCN (linPositA (regA "PLN"))
         (linAdjCN (linPositA (regA "premise"))
           (linAdjCN (linPositA (regA "automated")) (linUseN (regN "theorem proving")))))
   | .results =>
-      headingPlNP (linUseN result_N)
+      AtpsReadmeCompositional.headingPlNP (linUseN result_N)
   | .selectors =>
-      headingPlNP (linUseN selector_N)
+      AtpsReadmeCompositional.headingPlNP (linUseN selector_N)
   | .directoryStructure =>
-      headingNP (linUseN structure_N)
+      AtpsReadmeCompositional.headingNP (linUseN structure_N)
   | .quickStart =>
-      headingNP (linAdjCN (linPositA (regA "quick")) (linUseN start_N))
+      AtpsReadmeCompositional.headingNP (linAdjCN (linPositA (regA "quick")) (linUseN start_N))
   | .buildMashTables =>
-      headingNP (linAdjCN (linPositA (regA "MaSh")) (linUseN table_N))
+      AtpsReadmeCompositional.headingNP (linAdjCN (linPositA (regA "MaSh")) (linUseN table_N))
   | .runSelector =>
-      headingNP (linUseN selector_N)
+      AtpsReadmeCompositional.headingNP (linUseN selector_N)
   | .evaluateWithE =>
-      headingNP (linAdjCN (linPositA (regA "E")) (linUseN evaluation_N))
+      AtpsReadmeCompositional.headingNP (linAdjCN (linPositA (regA "E")) (linUseN evaluation_N))
   | .resourceLimits =>
-      headingPlNP (linAdjCN (linPositA (regA "resource")) (linUseN limit_N))
+      AtpsReadmeCompositional.headingPlNP (linAdjCN (linPositA (regA "resource")) (linUseN limit_N))
   | .dependencies =>
-      headingPlNP (linUseN dependency_N)
+      AtpsReadmeCompositional.headingPlNP (linUseN dependency_N)
   | .references =>
-      headingPlNP (linUseN reference_N)
+      AtpsReadmeCompositional.headingPlNP (linUseN reference_N)
 
 def allAtpsHeadings : List AtpsHeading :=
   [ .title
@@ -316,7 +326,7 @@ def allAtpsHeadings : List AtpsHeading :=
 def parseAtpsHeadingLine? (line : String) : Option AtpsHeading :=
   allAtpsHeadings.find? (fun h => renderAtpsHeading h = line)
 
-private def claimBullet (c : AtpsClaim) : ClaimBullet :=
+def claimBullet (c : AtpsClaim) : ClaimBullet :=
   { text := renderAtpsClaim c }
 
 def atpsReadmeBlocks : List ReadmeBlock :=
@@ -441,7 +451,7 @@ theorem atps_heading_image_witness
     parseAtpsHeadingLine? renderAtpsHeading atpsReadmeBlocks
     atps_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List AtpsClaim)) (rendered : String) (c : AtpsClaim) :
+def insertRenderedBucket (acc : List (String × List AtpsClaim)) (rendered : String) (c : AtpsClaim) :
     List (String × List AtpsClaim) :=
   match acc with
   | [] => [(rendered, [c])]

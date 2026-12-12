@@ -1,4 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialDisplayedIdentitySiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialDisplayedIdentitySiteLift
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialDisplayedIdentitySiteLift
+@[expose] public section
 
 /-!
 # Successor identity controls on the infinite observed material site
@@ -32,7 +37,7 @@ def method : (PowerClassPresheafProducts.reindex (DisplayedPresheafIdentity.diag
   DisplayedPresheafIdentity.endpointMethod domain.family
 
 def receipt : context.base.Elements :=
-  ⟨basePoint.1, ⟨⟨⟨basePoint.2, cyclicArgument⟩, cyclicArgument⟩, PresheafIdentityWitness.encode rfl⟩⟩
+  { obj := basePoint.1, val := ⟨⟨⟨basePoint.2, cyclicArgument⟩, cyclicArgument⟩, PresheafIdentityWitness.encode rfl⟩ }
 
 def upperReceipt : upperContext.base.Elements :=
   (PowerClassPresheafProducts.elementMap (DisplayedPresheafIdentitySiteLift.contextTo original.base domain.family)).obj
@@ -86,3 +91,5 @@ theorem diagonal_reflexivity_inhabited : Nonempty (PresheafIdentityWitness.Witne
   ⟨PresheafIdentityWitness.encode rfl⟩
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialDisplayedIdentitySiteLiftControls
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.AlgebrizationObstruction
+module
+
+public import Mettapedia.Computability.PNP.Barriers.AlgebrizationObstruction
 
 /-!
 # PNP all-barriers obstruction
@@ -7,6 +9,8 @@ This module consolidates the current Kpoly-promoted route audit: the local
 ledger is stop-grade, while relativization, natural proofs, and algebrization
 each still block global promotion.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

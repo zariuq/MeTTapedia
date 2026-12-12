@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerExecution
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Comparison
-import Mettapedia.Languages.PartrecMachine.Adequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerExecution
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Comparison
+public import Mettapedia.Languages.PartrecMachine.Adequacy
+
+@[expose] public section
 
 /-!
 # The universal machine through the live runner
@@ -56,13 +60,13 @@ theorem step_iff {state target : Pattern} (typed : spec.Typed state) :
 
 /-! ## Encoded configurations are well-sorted -/
 
-private abbrev language : LanguageDef := spec.plan.snapshot.language
-private abbrev free : FreeTypeContext := spec.plan.snapshot.free
+protected abbrev language : LanguageDef := spec.plan.snapshot.language
+protected abbrev free : FreeTypeContext := spec.plan.snapshot.free
 
 private theorem rule_typed (index : Nat) (bounded : index < terms.length) {arguments : List Pattern}
     (notBare : ¬ UsesBareCollection terms[index])
-    (typed : ArgumentsHaveTypes language free [] arguments terms[index].params) :
-    HasType language free [] (.apply terms[index].label arguments) (.base terms[index].category) :=
+    (typed : ArgumentsHaveTypes GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] arguments terms[index].params) :
+    HasType GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] (.apply terms[index].label arguments) (.base terms[index].category) :=
   HasType.constructor (List.getElem_mem bounded) notBare typed
 
 private theorem not_bare (index : Nat) (bounded : index < terms.length) : ¬ UsesBareCollection terms[index] := by
@@ -72,22 +76,22 @@ private theorem not_bare (index : Nat) (bounded : index < terms.length) : ¬ Use
   interval_cases index <;> simp [terms] at same
 
 private theorem argument {argument : Pattern} {arguments : List Pattern} {name : String} {sort : String}
-    {parameters : List TermParam} (typed : HasType language free [] argument (.base sort))
-    (rest : ArgumentsHaveTypes language free [] arguments parameters) :
-    ArgumentsHaveTypes language free [] (argument :: arguments) (.simple name (.base sort) :: parameters) :=
+    {parameters : List TermParam} (typed : HasType GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] argument (.base sort))
+    (rest : ArgumentsHaveTypes GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] arguments parameters) :
+    ArgumentsHaveTypes GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] (argument :: arguments) (.simple name (.base sort) :: parameters) :=
   .cons trivial rfl typed rest
 
-theorem encNat_typed (n : ℕ) : HasType language free [] (encNat n) (.base "Nat") := by
+theorem encNat_typed (n : ℕ) : HasType GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] (encNat n) (.base "Nat") := by
   induction n with
   | zero => exact rule_typed 0 (by decide) (not_bare 0 (by decide)) .nil
   | succ n ih => exact rule_typed 1 (by decide) (not_bare 1 (by decide)) (argument ih .nil)
 
-theorem encNats_typed (v : List ℕ) : HasType language free [] (encNats v) (.base "Nats") := by
+theorem encNats_typed (v : List ℕ) : HasType GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] (encNats v) (.base "Nats") := by
   induction v with
   | nil => exact rule_typed 2 (by decide) (not_bare 2 (by decide)) .nil
   | cons n v ih => exact rule_typed 3 (by decide) (not_bare 3 (by decide)) (argument (encNat_typed n) (argument ih .nil))
 
-theorem encCode_typed (c : Code) : HasType language free [] (encCode c) (.base "Code") := by
+theorem encCode_typed (c : Code) : HasType GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] (encCode c) (.base "Code") := by
   induction c with
   | zero' => exact rule_typed 4 (by decide) (not_bare 4 (by decide)) .nil
   | succ => exact rule_typed 5 (by decide) (not_bare 5 (by decide)) .nil
@@ -97,11 +101,11 @@ theorem encCode_typed (c : Code) : HasType language free [] (encCode c) (.base "
   | case f g hf hg => exact rule_typed 9 (by decide) (not_bare 9 (by decide)) (argument hf (argument hg .nil))
   | fix f hf => exact rule_typed 10 (by decide) (not_bare 10 (by decide)) (argument hf .nil)
 
-theorem halt_cont_typed : HasType language free [] (encCont .halt) (.base "Cont") :=
+theorem halt_cont_typed : HasType GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] (encCont .halt) (.base "Cont") :=
   rule_typed 11 (by decide) (not_bare 11 (by decide)) .nil
 
 theorem normalTerm_has_type (c : Code) (v : List ℕ) :
-    HasType language free [] (normalTerm c .halt v) (.base "Cfg") :=
+    HasType GeneralLiveRunnerPartrec.language GeneralLiveRunnerPartrec.free [] (normalTerm c .halt v) (.base "Cfg") :=
   rule_typed 18 (by decide) (not_bare 18 (by decide))
     (argument (encCode_typed c) (argument halt_cont_typed (argument (encNats_typed v) .nil)))
 
@@ -276,3 +280,5 @@ theorem done_iff {c : Code} {v w : List ℕ} {quantum : Nat} (positive : 0 < qua
     exact done_of_halts halts positive
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerPartrec
+
+end

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Causality.SemiringFactDeltaTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.GradedStore
-import Mathlib.Algebra.Tropical.Basic
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactDeltaTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.GradedStore
+public import Mathlib.Algebra.Tropical.Basic
 
 /-! # A binding is shared by every premise of a graded firing
 Use the existing every-grain keep rule with its finite catalogue of
 complete substitutions. This result is for one actual snapshot firing,
 which retains the current store, not a saturation tick from a fixed seed. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedBindingRound
 open Mettapedia.GSLT.Causality.ResourceInteraction.Deltas

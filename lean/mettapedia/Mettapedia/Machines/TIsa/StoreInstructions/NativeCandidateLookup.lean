@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ProjectedCandidate
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
-import Mettapedia.Machines.TIsa.X86IndexedAddress
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ProjectedCandidate
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
+public import Mettapedia.Machines.TIsa.X86IndexedAddress
 
 /-!
 # Fetched selection of a candidate bank by ordinal
@@ -10,6 +12,9 @@ the original unsigned ordinal with the count before forming any
 scaled address. A rejected ordinal does not fetch an address from
 the directory, even if scaling it would wrap.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeFiniteStep
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeFiniteStep
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
 
 /-!
 # Actual bounded scope membership for arbitrary decidable atoms
@@ -11,6 +13,9 @@ This measures generation, not runtime work, observer depth or purse funding.
 Positive unbounded membership has a finite successful bound; a terminating
 unbounded rejection still needs the additional finite-dependency argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

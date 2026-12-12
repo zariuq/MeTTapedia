@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ChronologicalDriver
+module
+
+public import Mettapedia.Languages.HOLLight.ChronologicalDriver
 
 /-!
 # Exact chronological controller correspondence
@@ -12,6 +14,9 @@ The task count and emitted node count have linear bounds in the original encoded
 input. Source admission and original binary-machine execution cost remain
 separate obligations; one closing task can emit and replay many HOL requests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

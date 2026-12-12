@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicInfiniteBeliefLineExample
-import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteBeliefLineExample
+public import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
 
 /-!
 # Infinite Bidirectional World-of-Views MLN
@@ -22,6 +24,9 @@ Negative example: if the combined incoming/outgoing trust around some agent can
 exceed the global Dobrushin budget, the present theorem no longer guarantees
 uniqueness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteBidirectionalWorldOfViews
 

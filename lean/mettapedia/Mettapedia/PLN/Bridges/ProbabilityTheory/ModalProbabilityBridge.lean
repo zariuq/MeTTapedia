@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.PLN.WorldModel.WMHypercubeClassification
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.PLN.WorldModel.WMHypercubeClassification
 
 /-!
 # Modal ↔ Probability Bridge: WM Regimes as Probability Vertices
@@ -35,6 +37,8 @@ The remaining 9 axes are set to the WM calculus defaults:
 - `WMHypercubeClassification.lean`: 2-axis KS classification
 - Stay & Wells, "Generating Hypercubes of Type Systems" (2026)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.ModalProbabilityBridge
 

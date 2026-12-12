@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mathlib.Logic.Relation
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.Recursion
-import Mettapedia.Computability.CellularAutomata.Hashlife
+module
+
+public import Mettapedia.GSLT.Memo.Recursion
+public import Mettapedia.Computability.CellularAutomata.Hashlife
 
 /-!
 # Hashlife on a line, as a memoized recursion
@@ -20,6 +22,8 @@ block (`hashlifeMemo_eq_evalWith`).
   middle of the block, a table holding the correct advance of one block answers another block with the same middle
   wrongly. `centre_key_unsound` is its witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

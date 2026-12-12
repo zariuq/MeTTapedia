@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureSameTerms
-import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralPresentation
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureSameTerms
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralPresentation
 
 /-!
 # Intrinsic signature transport between the two combined WM presentations
@@ -10,6 +12,9 @@ inventories, so this file transports only their binding signatures, intrinsic
 terms, and simultaneous substitution. Operational or equation transport must
 be proved separately at the corresponding relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedPresentationSignature
 

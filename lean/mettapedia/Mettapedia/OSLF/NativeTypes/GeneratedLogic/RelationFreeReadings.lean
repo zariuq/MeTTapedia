@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
 
 /-!
 # Readings without relations
@@ -17,6 +19,9 @@ environment.
 - **Languages without premises read alike in every relation environment** (`referenceStructure_withRelations`): in two
   environments their structures differ only in their relations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

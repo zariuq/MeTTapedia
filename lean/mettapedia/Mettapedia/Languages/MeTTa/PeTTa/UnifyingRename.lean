@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransform
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransform
 
 /-!
 # Renaming apart, against matching
@@ -17,6 +19,8 @@ Example: with `(= (f $x) (a $x))` and the call `(f 1)` at use `0`, `Eval.clauses
 gives the body `(a $x)` under `{$x ↦ 1}`; `Unifying.step` gives `(a $x#0)` under
 `{$x#0 ↦ 1}` followed by the caller's bindings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,6 +78,8 @@ theorem lookup_append_renamed {use : Nat} {bindings outer : Subst} (fresh : Fres
       rw [outerFree]
       simpa using renamed.symm
 
+mutual
+
 /-- **Matching a renamed pattern is matching the pattern, renamed**: with the
 caller's substitution `outer` binding no name of the use, the matching of the
 renamed pattern from `renameKeys use σ ++ outer` is the matching of the pattern
@@ -95,10 +101,10 @@ theorem matchAtom_rename {use : Nat} {outer : Subst} (fresh : FreshFor use outer
       cases value with
       | expression values =>
           simp only [rename, matchAtom]
-          exact list patterns values bindings
+          exact matchAtom_rename.list fresh patterns values bindings
       | _ => simp [rename, matchAtom]
-where
-  list : ∀ (patterns values : List Atom) (bindings : Subst),
+
+theorem matchAtom_rename.list {use : Nat} {outer : Subst} (fresh : FreshFor use outer) : ∀ (patterns values : List Atom) (bindings : Subst),
       matchAtom.matchAtomList (renameKeys use bindings ++ outer) (rename.renameList use patterns) values =
         (matchAtom.matchAtomList bindings patterns values).map fun bound => renameKeys use bound ++ outer
     | [], [], _ => rfl
@@ -108,7 +114,9 @@ where
         simp only [rename.renameList, matchAtom.matchAtomList, matchAtom_rename fresh bindings pattern value]
         cases matchAtom bindings pattern value with
         | none => rfl
-        | some middle => exact list patterns values middle
+        | some middle => exact matchAtom_rename.list fresh patterns values middle
+
+end
 
 theorem renameKeys_cons (use : Nat) (name : String) (value : Atom) (bindings : Subst) :
     renameKeys use ((name, value) :: bindings) = (freshName use name, value) :: renameKeys use bindings := rfl

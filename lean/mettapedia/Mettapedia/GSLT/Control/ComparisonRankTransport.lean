@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.PairedComparison
+module
+
+public import Mettapedia.GSLT.Control.PairedComparison
 
 /-! # Transport of declaration ranks through a comparison strategy
 
@@ -8,6 +10,8 @@ every such pair keeps its yielding decision. Tables can therefore use
 sparse ranks, or compact their ranks where this condition holds. Splitting
 a tie can change which subcomputation the machine starts.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.Comparison.Language
 variable {T K : Type} [DecidableEq T] [DecidableEq K]

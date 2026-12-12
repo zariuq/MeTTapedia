@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
+
+@[expose] public section
 
 /-!
 # Finite elaboration plan for generated MM2 syntax trees
@@ -64,7 +68,7 @@ structure PlanRow where
   instruction : Instruction
   deriving Repr, DecidableEq
 
-private def row (label : String) (arity : Nat)
+def row (label : String) (arity : Nat)
     (instruction : Instruction) : PlanRow :=
   { label, arity, instruction }
 
@@ -338,10 +342,10 @@ theorem invented_row_is_not_source_owned :
     ("mm2:invented-exec", 2) ∉ sourceKeys := by
   decide
 
-private def emptyTree : CST :=
+def emptyTree : CST :=
   .node "mm2:program-empty" 0 0 []
 
-private def malformedTree : CST :=
+def malformedTree : CST :=
   .node "mm2:program-open" 0 1 []
 
 theorem compiled_empty_tree : compileRoot emptyTree = .program [] := by
@@ -360,3 +364,5 @@ theorem compiled_malformed_tree : compileRoot malformedTree = .malformedCST := b
 #print axioms successful_render_has_planned_parser_square
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationPlan
+
+end

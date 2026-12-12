@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.DefinitionHistorySemantics
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+module
+
+public import Mettapedia.Logic.HOL.DefinitionHistorySemantics
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
 
 /-!
 # Discharging the equations of checked definition histories
@@ -14,6 +16,8 @@ The construction keeps actual input proofs. General hypothesis substitution
 can add or duplicate branches. The defining equations constructed here expand
 to reflexivity leaves; their proof sizes do not certify independent evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

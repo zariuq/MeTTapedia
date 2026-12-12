@@ -1,4 +1,8 @@
-import MettaHyperonFull.Core.Matching
+module
+
+public import MettaHyperonFull.Core.Matching
+
+@[expose] public section
 
 set_option autoImplicit false
 

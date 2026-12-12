@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Stopping a coding session: settle by the recorded state, not by a report file
 
@@ -24,6 +27,8 @@ These are protocol-level statements about an abstract state, not a refinement
 proof of the runtime.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Agents.CodingStopSettlement
@@ -35,7 +40,8 @@ structure Session where
   report : Bool
   /-- The run's worker is alive. -/
   alive : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.CodingStopSettlement.Session
 
 inductive Step where
   /-- The worker writes its report (first of its two ending writes). -/
@@ -44,7 +50,8 @@ inductive Step where
   | commit
   /-- The scope is stopped: the worker ends, wherever it was. -/
   | stop
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.CodingStopSettlement.Step
 
 def step (s : Session) : Step → Session
   | .writeReport => if s.alive then { s with report := true } else s

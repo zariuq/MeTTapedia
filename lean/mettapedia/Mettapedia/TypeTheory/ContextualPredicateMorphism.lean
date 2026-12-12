@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualPredicateModel
-import Mettapedia.TypeTheory.ContextualComprehensionMorphism
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateModel
+public import Mettapedia.TypeTheory.ContextualComprehensionMorphism
 
 /-!
 # Local predicate comparisons of contextual model maps
@@ -10,6 +12,9 @@ terms, guarded assumption contexts and retained refinement terms have their
 own local comparisons. No expression interpreter, generated judgment
 soundness or classifying universal property is a field of these interfaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

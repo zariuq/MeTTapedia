@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
-import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataKernel
+public import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
 
 /-!
 # Finite applicative signatures in the Mathdata type checker
@@ -15,6 +17,8 @@ identify a flat source arrow with a curried arrow, perform scheme inference,
 or grant any logical axioms. Other named HOL syntax is rejected by this
 particular translation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

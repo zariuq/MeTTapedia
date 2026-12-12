@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Full
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Full
 
 /-!
 # Mobile ambients with capability paths and communication
@@ -28,6 +30,9 @@ read the prefix it makes.
 - Cardelli and Gordon (2000), "Mobile Ambients", Theoretical Computer Science 240(1), sections 2 and 4
 - Cardelli and Gordon (1999), "Types for Mobile Ambients", POPL, the exchange types
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

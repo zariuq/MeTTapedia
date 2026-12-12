@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchemaRuntime
-import Mettapedia.GSLT.LanguageDef.TypedOccurrenceCoverage
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchemaRuntime
+public import Mettapedia.GSLT.LanguageDef.TypedOccurrenceCoverage
 
 /-! A completed native schema check supplies typed term and rest occurrences
 through the existing source zipper. The enclosing context, capture typing and
 executable occurrence depth remain tied to the same original schema. Language
 formation and operational context permissions remain admission obligations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

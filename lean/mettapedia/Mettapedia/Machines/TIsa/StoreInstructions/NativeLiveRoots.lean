@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedWord
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstLeaf
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionReserve
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedWord
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstLeaf
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionReserve
 
 /-!
 # Transporting a live operand slot through a completed graph map
@@ -9,6 +11,9 @@ The same operation serves guard operands and roots for later
 outputs. It replaces a handle, not an occurrence. Other slots
 stay at the same addresses, including slots with equal handles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

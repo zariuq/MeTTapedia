@@ -1,4 +1,6 @@
-import MettaHyperonFull.Proofs.Correspondence
+module
+
+public import MettaHyperonFull.Proofs.Correspondence
 
 /-!
 # Contextual closures of LeaTTa's certified step relations
@@ -8,6 +10,8 @@ programs often need the same correspondence below expression contexts, because t
 fuelled evaluator continues inside constructor results.  This module packages that
 contextual closure once, without claiming full `mettaEval` scheduler correctness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
 

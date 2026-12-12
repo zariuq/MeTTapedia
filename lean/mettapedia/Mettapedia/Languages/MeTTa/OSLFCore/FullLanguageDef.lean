@@ -1,8 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Languages.MeTTa.OSLFCore.Premises
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public meta import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Languages.MeTTa.OSLFCore.Premises
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Premises
 
 /-!
 # MeTTa Full Legacy LanguageDef (First Spec-Facing Slice)
@@ -19,6 +23,9 @@ machine semantics:
 This is intentionally small but spec-facing, and is suitable as the first
 increment toward a fuller MeTTa-as-GSLT client.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
 

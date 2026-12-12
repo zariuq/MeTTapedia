@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePointQuery
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePointQuery
 
 /-!
 # PNP `Kpoly` support/full-rule anchors: adaptive query decoders
 
 Adaptive exact-visible query-tree decoder existence, fiber-constancy, and missed-root obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

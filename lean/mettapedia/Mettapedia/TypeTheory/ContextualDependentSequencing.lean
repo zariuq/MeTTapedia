@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ContextualWorldSequencing
-import Mettapedia.TypeTheory.ContextualComputationKleisli
-import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualWorldSequencing
+public import Mettapedia.TypeTheory.ContextualComputationKleisli
+public import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
 
 /-!
 # Dependent sequencing under the isolated-world handler
@@ -18,6 +20,8 @@ The handler remains the existing isolated-world interpretation, not a new
 runtime strategy.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.ContextualDependentSequencing
@@ -34,13 +38,14 @@ def mapAnswer {State : Type uState} {Answer : Type uAnswer}
     {Other : Type uOther} {Intent : Type uIntent}
     (function : Answer → Other) (world : WorldResult State Answer Intent) :
     WorldResult State Other Intent :=
-  Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer function world
+  { branch := world.branch, answer := function world.answer,
+    state := world.state, intents := world.intents }
 
 /-- A continuation's deferred requests follow the selected prefix's requests. -/
 def prependIntents {State : Type uState} {Answer : Type uAnswer}
     {Intent : Type uIntent} (earlier : List Intent)
     (world : WorldResult State Answer Intent) : WorldResult State Answer Intent :=
-  Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.prependIntents earlier world
+  { world with intents := earlier ++ world.intents }
 
 end WorldResult
 

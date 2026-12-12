@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Dual
-import Mettapedia.GSLT.Distinction.Probabilistic.Completion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionProbability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Dual
+public import Mettapedia.GSLT.Distinction.Probabilistic.Completion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionProbability
 
 /-!
 # Certificates about a region of the transform step
@@ -34,6 +36,9 @@ are checked on it by the same functions.
 * With a policy whose positive mass lies on actual firings (`DistinctionProbability.SoundSupport`),
   every step of positive mass of the region's chain is a firing of the step (`chain_step_fires`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

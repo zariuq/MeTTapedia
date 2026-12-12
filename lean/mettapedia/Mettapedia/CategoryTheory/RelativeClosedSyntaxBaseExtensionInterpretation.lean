@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedBaseInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedBaseInterpretation
 
 /-!
 # Native consistency of an arbitrary augmented presentation
@@ -12,6 +14,8 @@ Both raw evaluator comparisons and every local declaration equation are
 proved. This gives a consistency witness and complete old-diagram readouts,
 rather than a relative free-extension universal property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

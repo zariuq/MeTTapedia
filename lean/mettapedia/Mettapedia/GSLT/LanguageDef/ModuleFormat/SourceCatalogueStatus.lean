@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogue
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogue
 
 /-! Malformed native data, unfinished catalogue construction, differing
 results and completed agreement are separate public outcomes. Preparation
 performs identity/forest validation once before catalogue construction. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

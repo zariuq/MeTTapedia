@@ -1,8 +1,10 @@
-import Mettapedia.Computability.ArithmeticalHierarchy.Basic
-import Mettapedia.Computability.ArithmeticalHierarchy.Closure
-import Mettapedia.Computability.ArithmeticalHierarchy.PolicyEncoding
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Countable
+module
+
+public import Mettapedia.Computability.ArithmeticalHierarchy.Basic
+public import Mettapedia.Computability.ArithmeticalHierarchy.Closure
+public import Mettapedia.Computability.ArithmeticalHierarchy.PolicyEncoding
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Countable
 
 /-!
 # Δ⁰₂-Enumerable Policy Classes
@@ -33,6 +35,8 @@ develop the multi-agent RL framework with Bayes-optimal response operators.
 - Leike (2016). "Nonparametric General Reinforcement Learning", Chapter 7
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.ListModelCategoricity
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
-import Mettapedia.Languages.HOLLight.ExportCodec
+module
+
+public import Mettapedia.Languages.HOLLight.ListModelCategoricity
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+public import Mettapedia.Languages.HOLLight.ExportCodec
 
 /-!
 # Received list laws and their model correspondence
@@ -9,6 +11,9 @@ The reader checks the exact source formulas and declaration identities. Its
 evidence is used in the model constructed from the accepted source history;
 constructor laws are not supplied as assumptions about an arbitrary carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

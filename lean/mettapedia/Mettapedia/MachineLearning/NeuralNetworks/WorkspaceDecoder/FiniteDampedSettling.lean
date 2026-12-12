@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
 
 /-!
 # Finite simultaneous damped settling
@@ -13,6 +15,8 @@ The result is structural.  Memory, control, masks, and slow parameters are
 treated as fixed inside the supplied kernel, and no floating-point,
 convergence, or trained-parameter claim is made.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -201,7 +205,7 @@ noncomputable def nonlinearBroadcastKernel :
     if operator = 0 then 3 else 2 * workspace 0
   gate := fun _operator _workspace _candidate _slot => 1
 
-private noncomputable def initialOne : Workspace OneSlot ℝ := fun _slot => 1
+noncomputable def initialOne : Workspace OneSlot ℝ := fun _slot => 1
 
 theorem nonlinearBroadcastKernel_step_formula
     (workspace : Workspace OneSlot ℝ) :

@@ -1,8 +1,12 @@
-import Mathlib.Algebra.Field.Basic
-import Mathlib.Algebra.Field.Rat
-import Mathlib.Data.Rat.Defs
-import Mettapedia.GSLT.Contexts.TermsAlone
-import Mettapedia.Logic.HostingStyles.Weighted.SemiringTransport
+module
+
+public import Mathlib.Algebra.Field.Basic
+public import Mathlib.Algebra.Field.Rat
+public import Mathlib.Data.Rat.Defs
+public import Mettapedia.GSLT.Contexts.TermsAlone
+public import Mettapedia.Logic.HostingStyles.Weighted.SemiringTransport
+
+@[expose] public section
 
 /-!
 # Hosting for the support of a kernel
@@ -709,3 +713,5 @@ theorem orBool_transitions_kernelPreserving
     exact (orBool_eq_one_of_ne_zero zeroS).trans (orBool_eq_one_of_ne_zero nonzeroT).symm
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

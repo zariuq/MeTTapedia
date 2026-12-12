@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitution
 
 /-!
 # Contextual substitution of rule-local firing histories
@@ -8,6 +10,9 @@ all nodes. Every recursive call lifts the environment beneath that premise's
 binders. Constructor identities, premise addresses, and child histories are
 retained. The action obeys the identity and composition laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

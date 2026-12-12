@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.Collections.Free
-import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
-import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
+module
+
+public import Mettapedia.Algebra.Collections.Free
+public import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
+public import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
 
 /-!
 # Querying every element of a list, and lists of evaluated elements
@@ -28,6 +30,9 @@ each give one list (`combinations_pure`). The evaluation semantics agrees
 (`eval_construct_mem_combinations`), so `list:from` of an expression is the
 derived operation "evaluate the expression, then convert".
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

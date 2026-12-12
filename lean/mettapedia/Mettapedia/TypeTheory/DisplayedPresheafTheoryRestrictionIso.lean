@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestriction
-import Mettapedia.GSLT.Topos.ClassifierRestriction
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestriction
+public import Mettapedia.GSLT.Topos.ClassifierRestriction
 
 /-!
 # Invertible dependent native comparisons under equivalence of theories
@@ -10,6 +12,9 @@ through the evidence-bearing element category and its future arguments.
 This is a sufficient preservation contract, not an assertion that every
 syntax translation is an equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

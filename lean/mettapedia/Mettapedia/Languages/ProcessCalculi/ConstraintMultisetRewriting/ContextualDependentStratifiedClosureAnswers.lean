@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClosure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentInstantiation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClosure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentInstantiation
 
 /-!
 # The stratified fragment under an answer for the newest metavariable
@@ -19,6 +21,8 @@ Only the newest metavariable is instantiated, so no declaration changes and ever
 condition on leading abstractions is explicit: instantiating a bare `F` on the left of another equation by an
 abstraction adds abstractions, and the fragment opens such a side at a different depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

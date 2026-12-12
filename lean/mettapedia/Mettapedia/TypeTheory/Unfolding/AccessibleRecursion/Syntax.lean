@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
 
 /-!
 # Proposition codes with an accessibility recursor: syntax
@@ -35,6 +37,9 @@ The recursive call receives no accessibility proof: the requirement that
 `F` call it only below its argument is the extrinsic `respCode`, stated in the
 logic, rather than a proof argument of the call.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

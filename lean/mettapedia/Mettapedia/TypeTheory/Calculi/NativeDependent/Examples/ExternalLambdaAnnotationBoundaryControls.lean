@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualProducts
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualProducts
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualControls
 
 /-!
 # Codomain annotations and domain-only lambda views
@@ -10,6 +12,8 @@ them. A domain-only view therefore preserves this particular quotient class,
 but cannot reconstruct both authored raw annotations. This distinguishes a
 surface view from the evidence-retaining core presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

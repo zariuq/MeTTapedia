@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.Validation
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Validation
 
 /-!
 # Vibe-ITP presentation: the admitted kernel authority
@@ -7,6 +9,9 @@ The validated kernel definition and the calibration article recorded with it
 in the authority catalog: the kernel's literal theorem `litIsNat(1)`, derived
 through the machine-word bound and the one-byte number literal of `1`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,12 +22,12 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.Languages.VibeITP.Spec
 
-private def node (id : String) (arguments : List Pattern) (children : List RawProof) :
+def node (id : String) (arguments : List Pattern) (children : List RawProof) :
     RawProof :=
   .node { ruleId := ⟨id⟩, arguments } children
 
 /-- `PSucc(p, p + 1)` for a positive numeral `p` made of ones, by the carry chain. -/
-private def succOfOnes : Nat → RawProof
+def succOfOnes : Nat → RawProof
   | 0 => node "vibe-psucc-1" [] []
   | k + 1 => node "vibe-psucc-i" [encPos (2 ^ (k + 1) - 1), encPos (2 ^ (k + 1))]
       [succOfOnes k]

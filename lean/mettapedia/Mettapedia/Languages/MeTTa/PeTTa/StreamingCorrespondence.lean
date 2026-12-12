@@ -1,11 +1,56 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingOnTheStep
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingDemand
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingCallerExtension
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionReachability
-import Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformReadsAtTheCall
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingOnTheStep
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingDemand
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingCallerExtension
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionReachability
+public import Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings.Core
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformReadsAtTheCall
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+public import Mettapedia.GSLT.Core.OperationalReadback
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.StreamingOnTheStep
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingOnTheStep
+public meta import Mettapedia.Languages.MeTTa.PeTTa.StreamingDemand
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingDemand
+public meta import Mettapedia.Languages.MeTTa.PeTTa.StreamingCallerExtension
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingCallerExtension
+public meta import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionReachability
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionReachability
+public meta import Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings.Core
+import all Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings.Core
+public meta import Mettapedia.Languages.MeTTa.PeTTa.LibTransformReadsAtTheCall
+import all Mettapedia.Languages.MeTTa.PeTTa.LibTransformReadsAtTheCall
+public meta import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+public meta import Mettapedia.GSLT.Core.OperationalReadback
+import all Mettapedia.GSLT.Core.OperationalReadback
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # PeTTa's streaming machine and the step, as an operational correspondence
@@ -342,7 +387,7 @@ open Unifying (queryJoin queryLegs joinedBodies)
 
 /-! ## The occurrence read and its actual source continuation -/
 
-private def queueBodies (before : State) (examined : Nat) (bodies : List Unifying.Control)
+def queueBodies (before : State) (examined : Nat) (bodies : List Unifying.Control)
     (caller : List Frame) (pending : List Job) : State :=
   { before with
     world := { before.world with uses := before.world.uses + examined }
@@ -688,12 +733,12 @@ theorem afterFirstCommit_reads_back {before : State} {handle : NamedSpaces.Handl
   by_cases untouched : committed = rows
   · subst committed
     refine ⟨queueBodies before rows.length bodies caller pending, ?_, opened, fun _ _ => rfl, rfl⟩
-    simp only [afterFirstCommit, opened, fired, if_true]
+    simp only [afterFirstCommit, opened, fired, ite_true]
   · obtain ⟨world, written⟩ :=
       NamedSpaces.Store.write_exists_of_read_some _ _ _ committed opened
     refine ⟨queueBodies { before with world := { before.world with state := world } }
         rows.length bodies caller pending, ?_, ?_, ?_, rfl⟩
-    · simp only [afterFirstCommit, opened, fired, if_neg untouched, written]
+    · simp only [afterFirstCommit, opened, fired, ite_eq_right untouched, written]
     · exact NamedSpaces.Store.write_reads_back _ _ _ _ written
     · exact fun other distinct => NamedSpaces.Store.write_read_other _ _ other _ _ written distinct
 
@@ -734,7 +779,7 @@ theorem afterFirstCommit_allRead {before : State} {ids : List O}
   have examined : rows.length = (supply.rowsAt handle ids).length := by rw [labelRows, List.length_map]
   simp only [afterFirstCommit, opened,
     fireFirst_allRead_matches_query rows pattern body before.world.uses ground oneBody,
-    scanned, Option.map_some, if_true, examined, resumeMatch, joinedBodies,
+    scanned, Option.map_some, ite_true, examined, resumeMatch, joinedBodies,
     continuations, List.map_map, Function.comp_def]
 
 /-- Ground snapshot matching needs no supplied selection witness. Its
@@ -841,15 +886,15 @@ theorem source_quote_does_not_run_arithmetic :
       [.expression [.symbol "+", .grounded (.int 1), .grounded (.int 2)]] := by
   decide +kernel
 
-private def callerDemandRegistry (held : Bool) : SpaceSemantics.Program :=
+def callerDemandRegistry (held : Bool) : SpaceSemantics.Program :=
   { equations := [⟨"demand-consumer", [.var "argument"], .symbol "done"⟩]
     declarations := [.expression [.symbol ":", .symbol "demand-consumer",
       .expression [.symbol "->", .symbol (if held then "Atom" else "%Undefined%"), .symbol "Atom"]]]
     layout := [.equation, .declaration] }
 
-private def callerDemandFact : Atom := .expression [.symbol "demand-witness", .symbol "payload"]
+def callerDemandFact : Atom := .expression [.symbol "demand-witness", .symbol "payload"]
 
-private def callerDemandStart (held : Bool) : State :=
+def callerDemandStart (held : Bool) : State :=
   Streaming.enter {state := Effects.loaded (callerDemandRegistry held)}
     (.expression [.symbol "demand-consumer",
       .expression [.symbol "add-atom", .symbol "&self", callerDemandFact]])
@@ -942,9 +987,9 @@ theorem effectful_match_firing_word_keeps_duplicates {store : Fired (machine emp
   rw [← exactWord]
   exact published.2.1
 
-private def coreView (world : World) : List Atom := world.state.core
+def coreView (world : World) : List Atom := world.state.core
 
-private def eraseCut (entry : List Atom × Option Answer) : List Atom × Option Atom :=
+def eraseCut (entry : List Atom × Option Answer) : List Atom × Option Atom :=
   (entry.1, entry.2.map (fun answer => Unifying.resolve answer.bindings answer.value))
 
 /-- Each publication follows the write of its own template on the
@@ -964,7 +1009,7 @@ theorem effectful_match_fires_in_world_and_answer_order {store : Fired (machine 
   rw [word]
   decide +kernel
 
-private def restoreAfterWrite : Atom := .expression [.symbol "let", .var "added",
+def restoreAfterWrite : Atom := .expression [.symbol "let", .var "added",
   .expression [.symbol "add-atom", .symbol "&self", seen a],
   .expression [.symbol "let", .var "removed", .expression [.symbol "remove-atom", .symbol "&self", seen a],
     .symbol "done"]]
@@ -1091,13 +1136,13 @@ theorem separate_named_spaces_do_not_alias :
   decide +kernel
 
 
-private def arithmeticPayload : Atom :=
+def arithmeticPayload : Atom :=
   .expression [.symbol "+", .grounded (.int 1), .grounded (.int 2)]
 
-private def readBody (body : Atom) : Atom :=
+def readBody (body : Atom) : Atom :=
   .expression [.symbol "match", .symbol "&self", seed (.var "x"), body]
 
-private def codeWorld : World := { state := NamedSpaces.Store.new [seed arithmeticPayload] [] }
+def codeWorld : World := { state := NamedSpaces.Store.new [seed arithmeticPayload] [] }
 
 /-- Returning a captured call-shaped value is not the same as splicing that
 value into the template as executable syntax; explicit eval still runs it. -/
@@ -1110,13 +1155,13 @@ theorem capture_retains_demand :
       Streaming.values (Streaming.advance emptyRegistry 36 (Streaming.enter codeWorld arithmeticPayload)) =
         [.grounded (.int 3)] := by decide +kernel
 
-private def bothSeeds : Atom := .expression [.symbol ",", seed (.var "x"), seed (.var "x")]
+def bothSeeds : Atom := .expression [.symbol ",", seed (.var "x"), seed (.var "x")]
 
-private def removeMatched : Atom := .expression [.symbol "match", .symbol "&self", bothSeeds,
+def removeMatched : Atom := .expression [.symbol "match", .symbol "&self", bothSeeds,
   .expression [.symbol "let", .var "removed",
     .expression [.symbol "remove-atom", .symbol "&self", seed (.var "x")], .var "x"]]
 
-private def onceThenOutside : Atom := .expression [.symbol "superpose",
+def onceThenOutside : Atom := .expression [.symbol "superpose",
   .expression [.expression [.symbol "once", removeMatched], .symbol "outside"]]
 
 /-- The second selected body would make a different write. The first
@@ -1139,7 +1184,7 @@ theorem compound_once_reaches_the_step {store : Store Shared PUnit Job Empty}
   rw [representation_unique readback there]
   exact compound_once_keeps_other_row.2.2.2
 
-private def onceAfterSilentDeletion : Atom := .expression [.symbol "once",
+def onceAfterSilentDeletion : Atom := .expression [.symbol "once",
   .expression [.symbol "match",.symbol "&self",bothSeeds,
     .expression [.symbol "if",.expression [.symbol "==",.var "x",a],
       .expression [.symbol "let",.var "removed",
@@ -1156,12 +1201,12 @@ theorem once_needs_entry_view_after_silent_effect :
     reached.agenda = [] ∧ Streaming.values reached = [b] ∧ reached.world.state.core = [seed a] ∧
       reopened.agenda = [] ∧ Streaming.values reopened = [] := by decide +kernel
 
-private def onceFaultAfterWrite : Atom := .expression [.symbol "once",
+def onceFaultAfterWrite : Atom := .expression [.symbol "once",
   .expression [.symbol "let", .var "removed",
     .expression [.symbol "remove-atom", .symbol "&self", seed a],
     .expression [.symbol "match",.grounded (.int 0),bothSeeds,.var "x"]]]
 
-private def paidFaultObservation : Streaming.Outcome → Option (Bool × List Atom × List Atom)
+def paidFaultObservation : Streaming.Outcome → Option (Bool × List Atom × List Atom)
   | .suspended retained => some (false, Streaming.values retained, retained.world.state.core)
   | .fault .invalidSpace stopped => some (true, Streaming.values stopped, stopped.world.state.core)
   | _ => none
@@ -1211,11 +1256,11 @@ theorem once_fault_after_write_has_same_word_at_the_cut
     decide +kernel
   · rw [Mettapedia.Machines.ProgressObservation.observePath_comp, later, quiet, List.append_nil]
 
-private def deletingTemplate : Atom :=
+def deletingTemplate : Atom :=
   .expression [.symbol "let", .var "removed",
     .expression [.symbol "remove-atom", .symbol "&self", seed b], .var "x"]
 
-private def removeWhileReading : Atom :=
+def removeWhileReading : Atom :=
   .expression [.symbol "match", .symbol "&self", bothSeeds, deletingTemplate]
 
 /-- Even a real take by the first body cannot retroactively retract the
@@ -1299,7 +1344,7 @@ theorem unrelated_append_keeps_packets_but_changes_charge :
     left.map Prod.fst = right.map Prod.fst ∧ left.map Prod.snd = some 6 ∧ right.map Prod.snd = some 9 := by
   decide +kernel
 
-private def queryProbe {O : Type} (state : JoinCursor.State O) : Nat :=
+def queryProbe {O : Type} (state : JoinCursor.State O) : Nat :=
   match state.work with
   | .scan _ _ _ _ _ (_ :: _) :: _ => 1
   | _ => 0
@@ -1335,13 +1380,13 @@ theorem lazy_join_does_not_reopen_after_a_write :
           Prod.fst = [[seed a, seed a]] := by
   decide +kernel
 
-private def capturedOperand : State :=
+def capturedOperand : State :=
   at_ effectWorld [.execute ⟨.returned [⟨.symbol "&self", []⟩],
     [.source (.query bothSeeds deletingTemplate)]⟩] []
 
-private def capturedOccurrences := Row.load 0 [seed a, seed b]
+def capturedOccurrences := Row.load 0 [seed a, seed b]
 
-private def drainedReadout :=
+def drainedReadout :=
   (JoinCursor.machine rowSupply.label).run 17
     (JoinCursor.start (rowSupply.rowsAt .self capturedOccurrences) (queryLegs bothSeeds) [] 0)
 
@@ -1403,26 +1448,26 @@ open Mettapedia.Languages.ProcessCalculi.MORK (isGroundAtom)
 open RunsAsFirings (Row rowSupply tracks_load)
 open Unifying (queryLegs queryJoin groundQueryCharge resolve)
 
-private def lastSeed : Atom := .symbol "c"
-private def demandRows : List Atom := [seed a, seed b, seed lastSeed]
-private def demandWorld : World := {state := NamedSpaces.Store.new demandRows []}
-private def demandIds := Row.load 0 demandRows
+def lastSeed : Atom := .symbol "c"
+def demandRows : List Atom := [seed a, seed b, seed lastSeed]
+def demandWorld : World := {state := NamedSpaces.Store.new demandRows []}
+def demandIds := Row.load 0 demandRows
 
-private def eraseThen (value result : Atom) : Atom :=
+def eraseThen (value result : Atom) : Atom :=
   .expression [.symbol "let", .var "discard",
     .expression [.symbol "remove-atom", .symbol "&self", seed value], result]
 
-private def demandedBody : Atom :=
+def demandedBody : Atom :=
   .expression [.symbol "if", .expression [.symbol "==", .var "x", a],
     eraseThen a (.expression [.symbol "empty"]), eraseThen (.var "x") (.var "x")]
 
-private def outside : Job := .execute ⟨.evaluate [] (.symbol "outside"), []⟩
+def outside : Job := .execute ⟨.evaluate [] (.symbol "outside"), []⟩
 
-private def demandEntry : State :=
+def demandEntry : State :=
   at_ demandWorld [.execute ⟨.evaluate [] (.expression [.symbol "once",
     .expression [.symbol "match", .symbol "&self", bothSeeds, demandedBody]]), []⟩, outside] []
 
-private def demandFront : State := Streaming.advance emptyRegistry 3 demandEntry
+def demandFront : State := Streaming.advance emptyRegistry 3 demandEntry
 
 private theorem placed_demand : demandFront.agenda =
     [.execute ⟨.returned [⟨.symbol "&self", []⟩], [.source (.query bothSeeds demandedBody), .first 0]⟩,
@@ -1434,7 +1479,7 @@ private theorem placed_demand_valid : Streaming.Regions.WellFormed demandFront :
     Streaming.Regions.ordered, Streaming.Regions.markers, List.filterMap, Streaming.Regions.boundary,
     Streaming.Regions.linked, Streaming.Regions.jobFits, Streaming.Regions.framesFit]
 
-private def demandCharge :=
+def demandCharge :=
   groundQueryCharge rowSupply.label (rowSupply.rowsAt .self demandIds) (queryLegs bothSeeds) []
 
 private theorem demand_completes :
@@ -1444,7 +1489,7 @@ private theorem demand_completes :
     (List.all_eq_true.mp (by decide +kernel)) (queryLegs bothSeeds) []
     (fun _ impossible => False.elim (List.not_mem_nil impossible)) demandFront.world.uses
 
-private def demandRead :=
+def demandRead :=
   (JoinCursor.machine rowSupply.label).run 13
     (JoinCursor.start (rowSupply.rowsAt .self demandIds) (queryLegs bothSeeds) [] demandFront.world.uses)
 
@@ -1511,7 +1556,7 @@ theorem each_body_may_yield_several_answers :
     let after := Streaming.advance emptyRegistry 64 (Streaming.enter effectWorld (readBody body))
     after.agenda = [] ∧ Streaming.values after = [a, a, b, b] := by decide +kernel
 
-private def noExtension : LibTransform.Sources :=
+def noExtension : LibTransform.Sources :=
   { kernel := [.pat .take (.var "x")], every := some [.pat .read (.symbol "absent-value")] }
 
 /-- A selected take commits even when there are no continuation packets.
@@ -1527,7 +1572,7 @@ theorem answerless_first_commit_keeps_the_later_token :
       some ([b], []) := rfl
   have consumed : ([b] : List Atom) ≠ [a, b] := by decide
   simp only [afterFirstCommit, NamedSpaces.Store.read_self, NamedSpaces.Store.new, fired,
-    if_neg consumed, NamedSpaces.Store.write]
+    ite_eq_right consumed, NamedSpaces.Store.write]
   decide +kernel
 
 /-- This is a real limit of the library's one-sided matching profile, not a
@@ -1549,3 +1594,5 @@ end Controls
 #print axioms Controls.empty_agenda_no_step
 
 end Mettapedia.Languages.MeTTa.PeTTa.StreamingCorrespondence
+
+end

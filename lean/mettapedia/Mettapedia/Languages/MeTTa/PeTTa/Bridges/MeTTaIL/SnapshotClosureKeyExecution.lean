@@ -1,4 +1,30 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosurePlanExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosurePlanExecution
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosurePlanExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosurePlanExecution
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Receipt readback retains the original contextual assignment. Only
 captures with empty dependency and ambient contexts can become Datalog
@@ -29,7 +55,7 @@ private theorem dependencies_test_returns (caller : Subst) (state : State) (depe
     (encodeList InferenceCettaWire.AuthoredRule.typeTerm dependencies) (.symbol "LNil") left right
   cases dependencies <;> simpa [encodeList] using same
 
-private def bindingResult (name : String) (assignment : ScopedRuleMatching.Assignment) : Option Pattern := do
+def bindingResult (name : String) (assignment : ScopedRuleMatching.Assignment) : Option Pattern := do
   let value ← ScopedRuleMatching.lookup assignment name
   if value.dependencies.isEmpty && value.ambient == 0 then some value.body else none
 
@@ -130,3 +156,5 @@ theorem grounding_returns (state : State) (names : List String) (assignment : Sc
 #print axioms grounding_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+
+end

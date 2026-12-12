@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionOddCutoff
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionOddCutoff
 
 /-!
 # Yang-Mills Extraction Remainder Audit
@@ -7,6 +9,8 @@ The RG bootstrap tracks the post-extraction remainder.  This file isolates that
 remainder on the coefficient-surface extraction model and records the basic
 facts needed for route audits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

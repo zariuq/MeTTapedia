@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSumComparison
-import Mettapedia.TypeTheory.ContextualIdentitySubstitution
-import Mettapedia.GSLT.Core.ContextualTypeReindexing
+module
+
+public import Mettapedia.TypeTheory.ContextualSumComparison
+public import Mettapedia.TypeTheory.ContextualIdentitySubstitution
+public import Mettapedia.GSLT.Core.ContextualTypeReindexing
 
 /-!
 # Raw dependent type operations and their separate contextual laws
@@ -16,6 +18,8 @@ representatives, not every possible interpretation up to equivalence.
 No semantic eta, endpoint reflection, proof irrelevance, universe hierarchy,
 native interpretation or evaluation strategy is required by these records.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

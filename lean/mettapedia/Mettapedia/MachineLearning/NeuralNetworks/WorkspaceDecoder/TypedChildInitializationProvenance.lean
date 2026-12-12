@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedChildInitialization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedChildInitialization
 
 /-!
 # Typed child-initialization provenance
@@ -7,6 +9,8 @@ This ledger separates exact source-shaped maps, new carrier-independent
 factorization and invariants, and proved scope boundaries.  It counts theorem
 families rather than declarations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedChildInitializationProvenance
 

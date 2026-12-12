@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 
 /-!
 # Separator plans extracted from scannerless GSLT presentations
@@ -8,6 +10,9 @@ named token separator is one authored character class or end-of-file.  The
 result is an explicit specialization plan; successful extraction carries a
 soundness theorem back to the exact definition in the source presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

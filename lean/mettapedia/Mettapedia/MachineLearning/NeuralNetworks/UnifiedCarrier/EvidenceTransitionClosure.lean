@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.ActiveSlotRestriction
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.StateCarrier
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.ActiveSlotRestriction
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.StateCarrier
 
 /-!
 # Evidence-transition closure for the unified carrier
@@ -13,6 +15,9 @@ are preserved by fade-then-fuse and by the complete evidence-ledger update.
 The final section sends both a legal and an illegal operator through an actual
 indexed carrier step before the shared checker-owned support mask is applied.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

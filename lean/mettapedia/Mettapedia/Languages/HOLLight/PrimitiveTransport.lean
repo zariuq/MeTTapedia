@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.Rules
-import Mettapedia.Languages.HOLLight.GraphExpansion
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
+module
+
+public import Mettapedia.Languages.HOLLight.Rules
+public import Mettapedia.Languages.HOLLight.GraphExpansion
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
 
 /-!
 # Primitive OpenTheory proofs in the HOL Light inference kernel
@@ -13,6 +15,9 @@ operations. General beta conversion is expanded into the source's trivial
 HOL Light's axiom operation admits hypothesis-free sequents. The transport
 therefore records this source admission requirement on the selected policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

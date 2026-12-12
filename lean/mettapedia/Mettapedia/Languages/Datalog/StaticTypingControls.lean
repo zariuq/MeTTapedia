@@ -1,10 +1,15 @@
-import Mettapedia.Languages.Datalog.StaticTyping
+module
+
+public import Mettapedia.Languages.Datalog.StaticTyping
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Datalog.StaticTyping.Controls
 
-private def signature : Signature
+def signature : Signature
   | ["Edge"] => some [.symbol, .symbol]
   | ["Reach"] => some [.symbol, .symbol]
   | ["Count"] => some [.number]
@@ -12,17 +17,17 @@ private def signature : Signature
   | ["Float"] => some [.floating]
   | _ => none
 
-private def context : VariableTypes
+def context : VariableTypes
   | "X" | "Y" => some .symbol
   | "N" => some .number
   | _ => none
 
-private def edge (first second : Argument) : Atom := ⟨["Edge"], [first, second]⟩
-private def reach (first second : Argument) : Atom := ⟨["Reach"], [first, second]⟩
-private def x : Argument := .var "X"
-private def y : Argument := .var "Y"
+def edge (first second : Argument) : Atom := ⟨["Edge"], [first, second]⟩
+def reach (first second : Argument) : Atom := ⟨["Reach"], [first, second]⟩
+def x : Argument := .var "X"
+def y : Argument := .var "Y"
 
-private def guarded : Clause :=
+def guarded : Clause :=
   ⟨reach x y, [.atom (edge x y), .comparison ⟨.different, x, .literal (.symbol "blocked")⟩]⟩
 
 theorem primitive_types_and_bounds :

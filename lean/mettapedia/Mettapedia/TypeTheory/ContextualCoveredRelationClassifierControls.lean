@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualCoveredRelationClassifier
-import Mettapedia.TypeTheory.ContextualImageFactorizationControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+module
+
+public import Mettapedia.TypeTheory.ContextualCoveredRelationClassifier
+public import Mettapedia.TypeTheory.ContextualImageFactorizationControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
 
 /-!
 # Growing covered relation and receipt controls
@@ -16,6 +18,9 @@ misses the newly available related position. A fresh future enumeration
 reaches it. This distinguishes the authored data without asserting that
 pointwise nonemptiness contradicts a host Choice construction of future data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

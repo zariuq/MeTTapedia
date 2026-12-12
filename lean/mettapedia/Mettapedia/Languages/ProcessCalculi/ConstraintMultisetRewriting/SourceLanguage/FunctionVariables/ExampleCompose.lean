@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Hosted
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Hosted
 
 /-!
 # `compose`: two function variables, and two functions that fit a call by its shape
@@ -19,6 +21,8 @@ each call, a pair; which one answers is decided by what the store has bound the 
 * `hosted`: the general theorem (`static_answers`) applies: a frontier of states that runs of the step
   reach from the translation's start answers `{(S (D Z))}`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

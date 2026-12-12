@@ -1,8 +1,12 @@
-import Mettapedia.QuantumTheory.YangMills.ReflectionPositivityGateCanaries
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ReflectionPositivityGateCanaries
 
 /-!
 # Yang-Mills reflection-positivity gate canary regression
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

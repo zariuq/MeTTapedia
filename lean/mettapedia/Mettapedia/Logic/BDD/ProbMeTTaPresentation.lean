@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.ProbMeTTaStateSpace
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaStateSpace
+public import Mathlib.Data.Real.Basic
 
 /-!
 # ProbMeTTa Presentation Layer
@@ -23,6 +25,8 @@ Negative example:
   numeric backend detail of MeTTa. It captures the intended `round-math`
   presentation formula.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

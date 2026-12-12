@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryOccurrenceMap
-import Mettapedia.GSLT.LanguageDef.ContextSupport
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryOccurrenceMap
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Supported substitution for retained occurrence tokens
@@ -12,6 +14,9 @@ current values give a genuine supported open assignment. This boundary-only
 free context does not replace the region planner or infer source-variable
 support; integration with the complete source skeleton remains separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

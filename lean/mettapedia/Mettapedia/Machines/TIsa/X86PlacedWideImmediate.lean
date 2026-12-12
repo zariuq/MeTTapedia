@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
 
 /-! # Fetched qword immediates at a placed instruction
 
@@ -6,6 +8,9 @@ A REX.W immediate supplies a complete destination word and preserves
 the other registers, flags, and memory. The eight immediate bytes are
 decoded by the ordinary instruction reader.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

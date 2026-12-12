@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedBareLogicalReadout
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalReadout
-import Mettapedia.CategoryTheory.RelativeClosedPositionedModalInterpretation
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedBareLogicalReadout
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalReadout
+public import Mettapedia.CategoryTheory.RelativeClosedPositionedModalInterpretation
 
 /-!
 # The shared logical fragment in the actual relative free extension
@@ -11,6 +13,9 @@ uses the adjunction's extension and its compatible original-diagram
 comparison. The independent structural evaluator supplies the other side
 of each meaning comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

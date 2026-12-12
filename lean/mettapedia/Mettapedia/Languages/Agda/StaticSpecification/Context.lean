@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Substitution
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Substitution
 
 /-!
 Raw telescopes and their de Bruijn lookup. The newest type and all older types
@@ -6,6 +8,8 @@ are weakened into the extended scope, as in the `here`/`there` rules of
 `logrel-mltt`, `Definition.Typed`, commit
 `9d6e290064962a1987c9e1a131c2fb967d6ef928`. Scope alone does not imply formation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

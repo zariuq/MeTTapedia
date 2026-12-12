@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.Derivation.OpeningRenaming
-import Mettapedia.Machines.TIsa.Derivation.OpeningAction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.StartPrivacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Renaming
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.OpeningRenaming
+public import Mettapedia.Machines.TIsa.Derivation.OpeningAction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.StartPrivacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Renaming
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Reopening a round preserves its serial tests
@@ -12,6 +14,9 @@ one permutation for logical unknowns and one for physical occurrences.
 Only the rule's opened terms matter; the authored rule and its meaning
 stay fixed. The original store is fixed up to its observable contents.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +36,7 @@ open OpeningAction (Member SameAction)
 universe u p
 variable {σ : LPSignature.{u, u, p, u}} {program : RuleSyntax.Program (Terms (Term σ))}
 
-private abbrev A := FirstOrder.action σ
+abbrev A := FirstOrder.action σ
 
 def unknowns (π : Equiv.Perm σ.vars) : RuleSyntax.Scope.Renaming (A (σ := σ)) where
   forward := fun v => .var (π v)

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeArenaGeometry
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
-import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeArenaGeometry
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
+public import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
 
 /-!
 # A packed agenda with a native root cursor
@@ -10,6 +12,9 @@ in processing order. Slot zero of the native arena is metadata,
 not an equation. Each positive handle names three consecutive
 qwords. Popping a node changes only the root cursor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

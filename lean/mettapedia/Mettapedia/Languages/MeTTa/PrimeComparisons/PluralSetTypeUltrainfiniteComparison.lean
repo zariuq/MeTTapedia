@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStoneQualificationBoundary
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
-import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStoneQualificationBoundary
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding
 
 /-!
 # Extensional set, intensional type, and ultrainfinite grounds in one candidate waist
@@ -27,6 +29,8 @@ Formerly `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralNIKSetTypeUltrainfin
 The namespace was `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralNIKSetTypeUltrainfiniteWaist`; it is now `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison`.
 -/
 
+@[expose] public section
+
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
 
@@ -46,34 +50,42 @@ universe u v
 
 noncomputable section
 
-private abbrev priorTheory :=
+protected abbrev priorTheory :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison.theory.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (priorTheory)
 
-private abbrev priorContract :=
+protected abbrev priorContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison.contract.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (priorContract)
 
-private abbrev ordinaryTheory :=
+protected abbrev ordinaryTheory :=
   Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority.theory
     presentation
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (ordinaryTheory)
 
-private abbrev ordinaryContract :=
+protected abbrev ordinaryContract :=
   Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority.contract
     presentation
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (ordinaryContract)
 
-private abbrev freeTheory :=
+protected abbrev freeTheory :=
   Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority.theory
     freePresentation
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (freeTheory)
 
-private abbrev freeContract :=
+protected abbrev freeContract :=
   Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority.contract
     freePresentation
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (freeContract)
 
 /-! ## Conservative plural host -/
 
-private def stoneTheory := Coproduct.theory ordinaryTheory freeTheory
+protected def stoneTheory := Coproduct.theory ordinaryTheory freeTheory
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (stoneTheory)
 
-private def stoneContract :=
+protected def stoneContract :=
   Coproduct.contract ordinaryTheory freeTheory ordinaryContract freeContract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (stoneContract)
 
 /-- The established candidate waist, ordinary Stone semantics, or the selected
 free-ultrafilter perspective. -/
@@ -91,9 +103,10 @@ def priorInclusion :=
   Coproduct.leftInclusion priorTheory.{u, v} stoneTheory priorContract.{u, v}
     stoneContract
 
-private def stoneInclusion :=
+protected def stoneInclusion :=
   Coproduct.rightInclusion priorTheory.{u, v} stoneTheory priorContract.{u, v}
     stoneContract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (stoneInclusion)
 
 def ordinaryStoneInclusion : CertifiedTranslation ordinaryContract contract :=
   CertifiedTranslation.comp
@@ -136,35 +149,45 @@ theorem freePerspectiveInclusion_conservative :
 
 /-! ## Exact routes for the already earned candidate faces -/
 
-private abbrev stagedTheory :=
+protected abbrev stagedTheory :=
   Mettapedia.GSLT.LanguageDef.GenerativeCantorSemanticGrounding.stagedTheory
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (stagedTheory)
 
-private abbrev stagedContract :=
+protected abbrev stagedContract :=
   Mettapedia.GSLT.LanguageDef.GenerativeCantorSemanticGrounding.stagedContract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (stagedContract)
 
-private abbrev setCoreTheory :=
+protected abbrev setCoreTheory :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.theory
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (setCoreTheory)
 
-private abbrev setCoreContract :=
+protected abbrev setCoreContract :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.contract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (setCoreContract)
 
-private abbrev setOperationTheory :=
+protected abbrev setOperationTheory :=
   Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority.theory
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (setOperationTheory)
 
-private abbrev setOperationContract :=
+protected abbrev setOperationContract :=
   Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority.contract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (setOperationContract)
 
-private abbrev structuralTheory :=
+protected abbrev structuralTheory :=
   Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareAuthority.theory
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (structuralTheory)
 
-private abbrev structuralContract :=
+protected abbrev structuralContract :=
   Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareAuthority.contract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (structuralContract)
 
-private abbrev dependentPiTheory :=
+protected abbrev dependentPiTheory :=
   Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceDependentPiExperiment.CheckerProfile.theory.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (dependentPiTheory)
 
-private abbrev dependentPiContract :=
+protected abbrev dependentPiContract :=
   Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceDependentPiExperiment.CheckerProfile.contract.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (dependentPiContract)
 
 def stagedToWaist : CertifiedTranslation stagedContract contract :=
   CertifiedTranslation.comp
@@ -205,11 +228,12 @@ theorem setOperationToWaist_conservative :
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding.operationToCandidate_conservative.{u, v}
     priorInclusion_conservative.{u, v}
 
-private def dependentPiToBoolean : CertifiedTranslation dependentPiContract
+protected def dependentPiToBoolean : CertifiedTranslation dependentPiContract
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.contract :=
   CertifiedTranslation.comp
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison.dependentPiInclusion.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.primeInclusion.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (dependentPiToBoolean)
 
 private theorem dependentPiToBoolean_conservative :
     dependentPiToBoolean.{u, v}.toTheoryTranslation.Conservative :=
@@ -219,10 +243,11 @@ private theorem dependentPiToBoolean_conservative :
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison.dependentPiInclusion_conservative.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.primeInclusion_conservative.{u, v}
 
-private def dependentPiToAtomless : CertifiedTranslation dependentPiContract
+protected def dependentPiToAtomless : CertifiedTranslation dependentPiContract
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.contract :=
   CertifiedTranslation.comp dependentPiToBoolean.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.priorInclusion.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (dependentPiToAtomless)
 
 private theorem dependentPiToAtomless_conservative :
     dependentPiToAtomless.{u, v}.toTheoryTranslation.Conservative :=
@@ -232,10 +257,11 @@ private theorem dependentPiToAtomless_conservative :
     dependentPiToBoolean_conservative.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.priorInclusion_conservative.{u, v}
 
-private def dependentPiToPrior : CertifiedTranslation dependentPiContract
+protected def dependentPiToPrior : CertifiedTranslation dependentPiContract
     priorContract :=
   CertifiedTranslation.comp dependentPiToAtomless.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison.priorInclusion.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (dependentPiToPrior)
 
 private theorem dependentPiToPrior_conservative :
     dependentPiToPrior.{u, v}.toTheoryTranslation.Conservative :=
@@ -256,18 +282,20 @@ theorem dependentPiToWaist_conservative :
     dependentPiToPrior_conservative.{u, v}
     priorInclusion_conservative.{u, v}
 
-private def structuralToBase : CertifiedTranslation structuralContract
+protected def structuralToBase : CertifiedTranslation structuralContract
     Mettapedia.Languages.MeTTa.PrimeComparisons.GuestAuthorityComparison.contract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.GuestAuthorityComparison.dttInclusion
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (structuralToBase)
 
 private theorem structuralToBase_conservative :
     structuralToBase.toTheoryTranslation.Conservative :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.GuestAuthorityComparison.dttInclusion_conservative
 
-private def structuralToSetCore : CertifiedTranslation structuralContract
+protected def structuralToSetCore : CertifiedTranslation structuralContract
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetCoreComparison.contract :=
   CertifiedTranslation.comp structuralToBase
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetCoreComparison.primeInclusion
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (structuralToSetCore)
 
 private theorem structuralToSetCore_conservative :
     structuralToSetCore.toTheoryTranslation.Conservative :=
@@ -276,10 +304,11 @@ private theorem structuralToSetCore_conservative :
     structuralToBase_conservative
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetCoreComparison.primeInclusion_conservative
 
-private def structuralToDependentPi : CertifiedTranslation structuralContract
+protected def structuralToDependentPi : CertifiedTranslation structuralContract
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison.contract :=
   CertifiedTranslation.comp structuralToSetCore
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison.primeInclusion.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (structuralToDependentPi)
 
 private theorem structuralToDependentPi_conservative :
     structuralToDependentPi.{u, v}.toTheoryTranslation.Conservative :=
@@ -288,10 +317,11 @@ private theorem structuralToDependentPi_conservative :
     structuralToSetCore_conservative
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison.primeInclusion_conservative.{u, v}
 
-private def structuralToBoolean : CertifiedTranslation structuralContract
+protected def structuralToBoolean : CertifiedTranslation structuralContract
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.contract :=
   CertifiedTranslation.comp structuralToDependentPi.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.primeInclusion.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (structuralToBoolean)
 
 private theorem structuralToBoolean_conservative :
     structuralToBoolean.{u, v}.toTheoryTranslation.Conservative :=
@@ -301,10 +331,11 @@ private theorem structuralToBoolean_conservative :
     structuralToDependentPi_conservative.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.primeInclusion_conservative.{u, v}
 
-private def structuralToAtomless : CertifiedTranslation structuralContract
+protected def structuralToAtomless : CertifiedTranslation structuralContract
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.contract :=
   CertifiedTranslation.comp structuralToBoolean.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.priorInclusion.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (structuralToAtomless)
 
 private theorem structuralToAtomless_conservative :
     structuralToAtomless.{u, v}.toTheoryTranslation.Conservative :=
@@ -314,10 +345,11 @@ private theorem structuralToAtomless_conservative :
     structuralToBoolean_conservative.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.priorInclusion_conservative.{u, v}
 
-private def structuralToPrior : CertifiedTranslation structuralContract
+protected def structuralToPrior : CertifiedTranslation structuralContract
     priorContract :=
   CertifiedTranslation.comp structuralToAtomless.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison.priorInclusion.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetTypeUltrainfiniteComparison (structuralToPrior)
 
 private theorem structuralToPrior_conservative :
     structuralToPrior.{u, v}.toTheoryTranslation.Conservative :=

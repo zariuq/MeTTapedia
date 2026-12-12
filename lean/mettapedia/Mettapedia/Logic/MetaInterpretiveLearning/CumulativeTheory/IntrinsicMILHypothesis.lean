@@ -1,4 +1,7 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILSchemaElaboration
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILSchemaElaboration
+import all Init.Prelude
 
 /-!
 # Intrinsic typed hypothesis programs
@@ -16,6 +19,9 @@ No associativity quotient is imposed.  Different chain trees are different
 proof-relevant hypothesis programs, which preserves occurrence multiplicity
 and learned-program provenance.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

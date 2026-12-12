@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationPaths
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationPaths
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitControls
 
 /-!
 # Serialized-admission execution and rejection controls
@@ -10,6 +12,9 @@ nonempty purse tails. Its actual runtime endpoint is read by the old parser.
 Negative controls exclude multi-atom cells, raw signature names, purse-bearing
 quoted code and open quoted names from this explicit parser domain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

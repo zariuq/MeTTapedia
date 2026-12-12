@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ABTHeadMapping
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
-import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
+module
+
+public import Mettapedia.GSLT.LanguageDef.ABTHeadMapping
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
+public import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
 
 /-! # Structural head transport on the common binding trees
 
@@ -9,6 +11,8 @@ It commutes with capture-avoiding substitution and contextual grafting. An
 injective head map therefore changes representation without identifying
 distinct binding trees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

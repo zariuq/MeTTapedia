@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
 
 /-!
 # Partial applications of computing constants
@@ -11,6 +13,8 @@ applications to all remaining arguments are, in every world. This is how a
 recursive call, which fixes the arguments up to the scrutinee, is reducible
 at the type of the remaining arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

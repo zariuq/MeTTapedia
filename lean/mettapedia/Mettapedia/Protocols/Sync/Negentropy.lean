@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Max
-import Mettapedia.Protocols.Sync.Rbsr
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mettapedia.Protocols.Sync.Rbsr
 
 /-!
 # Negentropy V1 between two parties
@@ -45,6 +47,8 @@ reference's 4096 bytes, so that an answer always writes at least one range befor
 responder's shortened id list is modelled by its bound (`idBound`), the largest that fits, not by
 the reference's byte count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.ObservationChecking
-import Mettapedia.Languages.OCaml.Examples
+module
+
+public import Mettapedia.Languages.OCaml.ObservationChecking
+public import Mettapedia.Languages.OCaml.Examples
 
 /-! Observation admission checks complete results, including faults, while
 refusing a wrong result, a pending computation and malformed indexed code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

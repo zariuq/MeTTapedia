@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceEquality
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceEquality
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
 
 /-! Address identity, premise transport across allocations, and the inference
 rules that combine assumptions or retain distinct physical axiom occurrences. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

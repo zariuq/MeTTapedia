@@ -1,4 +1,9 @@
-import Mathlib.Data.List.Sort
+module
+
+public import Mathlib.Data.List.Sort
+import Batteries.Data.List.Perm
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Nodup
 
 /-!
 # Reading a capped relay to its end
@@ -27,6 +32,9 @@ The theorems:
 
 An event is a time and an identifier; the filter's other conditions are fixed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

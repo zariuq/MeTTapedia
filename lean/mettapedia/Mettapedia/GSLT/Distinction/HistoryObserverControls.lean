@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.HistoryObserver
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryObserver
 
 /-!
 # Controls for the history observer
@@ -37,6 +39,8 @@ import Mettapedia.GSLT.Distinction.HistoryObserver
   history that erases the only copy and then copies it, and a positive value
   on the other order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

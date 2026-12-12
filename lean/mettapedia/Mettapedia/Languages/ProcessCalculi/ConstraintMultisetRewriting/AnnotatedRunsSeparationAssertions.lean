@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogicStored
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogicStored
 
 /-!
 # Assertions of separation logic over configurations
@@ -49,6 +51,9 @@ So the upward closure of intuitionistic BI (along frames) and R28's persistence 
 two different Kripke structures on the same classes; they agree on knowledge and part on
 occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

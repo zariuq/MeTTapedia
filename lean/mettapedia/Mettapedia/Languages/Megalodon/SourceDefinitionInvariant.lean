@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.SourceNormalizationInvariant
+module
+
+public import Mettapedia.Languages.Megalodon.SourceNormalizationInvariant
 
 /-!
 # Protected polymorphic regions through definition expansion
@@ -8,6 +10,8 @@ regions. Unfolding can then introduce type abstractions without invalidating
 the substitution correspondence. Cyclic lookup can still exhaust the supplied
 bound; no termination claim follows just from this scope invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,8 +132,8 @@ theorem normalized_substitution_agrees {environment : Environment} (definitions 
   publication_substitution_agrees ((full_normalize_invariants definitions fuel normalized).2 safe) depth replacement
 
 namespace Controls
-private def identity : Tm := .typeLam (.lam (.var 0) (.db 0))
-private def environment : Environment := { terms := [⟨"id", .all (.arr (.var 0) (.var 0)), some identity⟩] }
+def identity : Tm := .typeLam (.lam (.var 0) (.db 0))
+def environment : Environment := { terms := [⟨"id", .all (.arr (.var 0) (.var 0)), some identity⟩] }
 
 theorem polymorphic_definition_admitted : definitionsCheck environment = true := by decide
 

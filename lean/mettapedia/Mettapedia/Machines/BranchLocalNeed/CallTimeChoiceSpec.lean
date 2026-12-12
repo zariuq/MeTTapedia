@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Finset.Union
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Union
 
 /-!
 # Call-time choice: the core calculus and its natural semantics
@@ -39,6 +42,8 @@ a constructor term; `observe` runs a computation and then normalizes its
 result in the same branch.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.BranchLocalNeed.CallTimeChoice
@@ -52,7 +57,8 @@ inductive VExp where
   | var (index : Nat)
   | sym (name : Nat)
   | app (head arg : VExp)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.VExp
 
 /-- Runtime values over a type of cell names. `need` is a memoized
 suspension and `thunk` an ordinary one: both are implicit suspensions, which
@@ -65,7 +71,8 @@ inductive Val (Cell : Type) where
   | need (cell : Cell)
   | thunk (cell : Cell)
   | code (cell : Cell)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Val
 
 namespace Val
 
@@ -280,7 +287,8 @@ theorem Val.matchApp_referencesSatisfy {Cell : Type} {p : Cell → Prop}
 `no`; it stands for kernel judgments and native calls, which inspect terms. -/
 inductive Prim where
   | eq (yes no : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Prim
 
 /-- Apply a primitive to argument values; `none` is a failure (wrong arity). -/
 def Prim.apply {Cell : Type} [DecidableEq Cell] : Prim → List (Val Cell) → Option (Val Cell)
@@ -316,7 +324,8 @@ inductive Comp where
   | quote (code : Comp)
   | run (value : VExp)
   | prim (op : Prim) (args : List VExp)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Comp
 
 /-- An equation `head x₀ … x_{arity-1} = body`; the body sees argument `i` at
 index `i`. -/
@@ -324,7 +333,8 @@ structure Rule where
   head : Nat
   arity : Nat
   body : Comp
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Rule
 
 /-- A program is an ordered list of rule occurrences; equal rules at two
 positions are two occurrences. -/
@@ -341,21 +351,24 @@ inductive Memo where
   | pending
   | evaluating
   | done (value : Val Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Memo
 
 /-- A cell: its immutable origin and its cache. -/
 structure Suspension where
   code : Comp
   env : List (Val Nat)
   memo : Memo
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Suspension
 
 /-- A branch-local store: the cells (cell `ℓ` at position `ℓ`) and the
 events emitted in this branch, oldest first. -/
 structure Store where
   cells : List Suspension
   trace : List Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Store
 
 namespace Store
 
@@ -448,7 +461,8 @@ inductive Outcome where
   | ok (value : Val Nat)
   | fail
   | blackhole
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Outcome
 
 def Outcome.isOk : Outcome → Bool
   | .ok _ => true

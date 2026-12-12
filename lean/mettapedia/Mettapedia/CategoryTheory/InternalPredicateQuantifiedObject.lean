@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
 
 /-!
 # Internal predicate objects with local quantifier diagrams
@@ -9,6 +11,8 @@ the three local quantifier diagrams. These data derive the adjunctions in
 every generalized context. The quantifier choices are determined by the
 conjunctive object; no all-context adjunction or interpretation is a field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockNaturality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockNaturality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopesControls
 
 /-!
 # Typed and provenance controls for three helper blocks
@@ -8,6 +10,9 @@ The two-variable path block contains a term and a proof depending on it.
 Exchanging this entire block preserves that dependency. Equal-typed point
 blocks still have different origins, so their exchange is not the identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

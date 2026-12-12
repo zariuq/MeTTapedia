@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionComparisonLaws
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionComparisonLaws
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Patterns as data of the equation engine
@@ -25,6 +27,8 @@ for every program.
   tags of cells are constructors (`encodeName_passive`): a program may write a
   name in the body of an equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

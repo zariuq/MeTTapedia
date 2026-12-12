@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
 
 /-!
 # Renaming the occurrences of a native state
@@ -38,6 +40,8 @@ same problem with the same budget, and its return is the same.
 The renamings are not yet the step's `Transport`: that also asks for a residual of a firing after
 another firing, which the native data do not determine (`Step/NativeDiamond`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

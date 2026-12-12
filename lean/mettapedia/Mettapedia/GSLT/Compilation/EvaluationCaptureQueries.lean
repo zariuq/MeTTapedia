@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationCaptureReplay
-import Mettapedia.GSLT.Compilation.EvaluationRelayoutOrder
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCaptureReplay
+public import Mettapedia.GSLT.Compilation.EvaluationRelayoutOrder
 
 /-! # Public ordered queries and emitted programs with captured proof events -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout.Captures
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

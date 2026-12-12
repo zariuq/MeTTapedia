@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.EffectiveKernelSearch
-import Mettapedia.Computability.UniversalEffectiveEvidence
-import Mettapedia.GSLT.LanguageDef.ProofSystems
-import Mettapedia.Machines.ExecutionHints
+module
+
+public import Mettapedia.GSLT.LanguageDef.EffectiveKernelSearch
+public import Mettapedia.Computability.UniversalEffectiveEvidence
+public import Mettapedia.GSLT.LanguageDef.ProofSystems
+public import Mettapedia.Machines.ExecutionHints
 
 /-!
 # Completed results and exhaustion of finite-code checking
@@ -11,6 +13,8 @@ denotes acceptance; another completed output denotes refusal. Exhaustion makes
 neither claim. The evaluator bound is not an original-machine clock, a Lean
 heartbeat count, or a bound on the running time of evaluating `evaln`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

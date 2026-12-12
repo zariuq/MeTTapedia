@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
 
 /-!
 # The equivalence native types induce
@@ -20,6 +22,9 @@ Which equivalence remains depends on the formers allowed.
 - **Between the two.** Bisimilarity identifies elements that equality modulo the equations separates.
   Past steps separate elements that forward bisimilarity identifies. Both are in `EquivalenceControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

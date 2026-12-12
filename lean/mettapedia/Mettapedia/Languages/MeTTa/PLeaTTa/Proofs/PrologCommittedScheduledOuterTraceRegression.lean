@@ -6,8 +6,13 @@ Purpose: Pin the exact source-control prefix for one empty outer caller after
   a committed predicate answer, and expose the current resource-region seam.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerResourceBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerResourceBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCommittedScheduledOuterTraceRegression
 

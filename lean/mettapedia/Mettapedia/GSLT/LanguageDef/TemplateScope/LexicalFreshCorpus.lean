@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshCone
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Bridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshCone
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Bridge
 
 /-!
 # Lexical fresh and its translator on the corpus
@@ -31,6 +33,8 @@ kernel-checked computation.
   and a crossing set refines (row 23cs fails on its conflict).
 * `exportJson` — the corpus translations, for `docs/prime`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshCorpus
 

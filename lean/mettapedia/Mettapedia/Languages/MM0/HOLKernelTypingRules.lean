@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.HOLKernelStructuralRules
-import Mettapedia.Languages.MM0.Kernel.RegularSubstitution
-import Mettapedia.Languages.MM0.Kernel.SingleBoundSubstitution
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelStructuralRules
+public import Mettapedia.Languages.MM0.Kernel.RegularSubstitution
+public import Mettapedia.Languages.MM0.Kernel.SingleBoundSubstitution
 
 /-!
 # Native proof schemas for HOL typing in the maintained MM0 theory
@@ -10,6 +12,8 @@ typing declarations. In particular equality and quantifier typing place
 their type parameter before the logical context. Binding rules retain the
 one bound formal and the body's declared dependency on that formal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

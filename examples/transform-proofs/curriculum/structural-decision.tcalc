@@ -1,0 +1,18 @@
+; A decision procedure compares every constructor on the left with every
+; constructor on the right. The recursive case consumes a proper child of
+; each input and preserves either the equality or its refutation.
+(rule design (read (decide-family $s $cs)) (make (outer $s $cs $cs)))
+(rule outer-tail (read (outer $s (more $c $cs) $all)) (make (outer $s $cs $all) (inner $s $c $all)))
+(rule outer-end (read (outer $s end $all)) (make (outer-ok $s end end)))
+(rule inner-tail (read (inner $s $c (more $d $ds))) (make (inner $s $c $ds)))
+(rule inner-end (read (inner $s $c end)) (make (inner-ok $s $c end end)))
+(rule clash (read (inner $s $a (more $b $rest)) (constructor-shape $s $a $xs) (constructor-shape $s $b $ys))
+  (check (/= $a $b)) (make (option $s $a $b unequal)))
+(rule unit (read (inner $s $a (more $a $rest)) (constructor-shape $s $a end)) (make (option $s $a $a equal)))
+(rule recur (read (inner $s $a (more $a $rest)) (constructor-shape $s $a (more $s end)))
+  (make (option $s $a $a (compare-child congruence injectivity))))
+(rule inner-cons (read (inner $s $a (more $b $rest)) (option $s $a $b $p) (inner-ok $s $a $rest $q))
+  (make (inner-ok $s $a (more $b $rest) (more $p $q))))
+(rule outer-cons (read (outer $s (more $a $rest) $all) (inner-ok $s $a $all $row) (outer-ok $s $rest $q))
+  (make (outer-ok $s (more $a $rest) (more $row $q))))
+(rule complete (read (decide-family $s $all) (outer-ok $s $all $proof)) (make (decider $s $proof)))

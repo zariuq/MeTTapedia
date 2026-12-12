@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Arithmetic
+module
+
+public import Mettapedia.Machines.TIsa.X86Arithmetic
 
 /-!
 # Defined logical-operation flags and the original choice provider
@@ -10,6 +12,9 @@ the original generated model's trivialChoiceSource, which selects zero;
 it does not require hardware to select the same undefined AF value.
 Whole-backend refinement must retain the appropriate undefined-bit relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

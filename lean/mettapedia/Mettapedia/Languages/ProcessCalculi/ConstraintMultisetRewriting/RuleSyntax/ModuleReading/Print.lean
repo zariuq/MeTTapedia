@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Reading
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Reading
 
 /-!
 # The reading printed as the library prints it
@@ -12,6 +14,8 @@ A variable `v` prints as `$v`; a constructor, relation or head application as `(
 with no argument; the stage head of rule `l` at index `i` as `l/i`. The text printed is that of the
 rules themselves (`Rule.body.read`, `Rule.body.produce`), each under the name the reading gives it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringResults
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringResults
 
 /-!
 # A chosen joint realization supplies actual CMR result knowledge
@@ -7,6 +9,8 @@ Profile: one first-order occurrence-bag store, ambient rules, after-tells
 one-match judgment. The value agreements are produced by freshness in the
 batch consumer; no result equality or admission conclusion is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

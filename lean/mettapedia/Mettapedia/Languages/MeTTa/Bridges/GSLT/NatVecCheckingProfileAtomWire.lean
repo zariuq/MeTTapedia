@@ -1,6 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorCheckingProfileInteraction
-import Mettapedia.Languages.MeTTa.Bridges.GSLT.FinitePolicyAtomWire
+module
 
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorCheckingProfileInteraction
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorCheckingProfileInteraction
+public import Mettapedia.Languages.MeTTa.Bridges.GSLT.FinitePolicyAtomWire
+import all Mettapedia.Languages.MeTTa.Bridges.GSLT.FinitePolicyAtomWire
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorCheckingProfiles
 /-!
 # Nat/Vec checking profiles as finite MeTTa data
 
@@ -20,6 +25,9 @@ it does not reconstruct a second Nat/Vec calculus.
 The wire does not establish normalization, confluence, conservativity, UIP,
 equality reflection, a Hofmann translation or native runtime qualification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

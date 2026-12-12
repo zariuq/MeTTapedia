@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerQuotient
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.CategoryTheory.Functor.Const
+module
+
+public import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerQuotient
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.CategoryTheory.Functor.Const
 
 /-!
 # Coherent restriction of complete finite-depth observations
@@ -14,6 +16,8 @@ dependent witnesses compare through these same restriction maps.
 Depth is an observation parameter. No price, executor or funding schedule is
 assigned by this diagram.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

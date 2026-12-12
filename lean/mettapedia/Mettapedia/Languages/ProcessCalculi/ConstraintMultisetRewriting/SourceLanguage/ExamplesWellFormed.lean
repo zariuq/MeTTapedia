@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
 
 /-!
 # Well-formedness: a positive and a negative program for each clause, and the controls
@@ -10,6 +12,8 @@ applied to a constant has two solutions with different readings (`outside_class_
 class does not keep such stores out of runs: `ExampleWaiting` has a well-formed program whose run
 reaches one with no most general solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusFreeSemanticModel
-import Mettapedia.OSLF.Framework.WMCalculusReadingCategory
-import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusFreeSemanticModel
+public import Mettapedia.OSLF.Framework.WMCalculusReadingCategory
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Free generated WM reading among observationally separated models
@@ -19,6 +21,9 @@ commutative free state carrier. The universal property concerns semantic
 models of the closed WM algebra, not completeness of the authored directed
 rewrite rules or the generic LanguageDef classifying theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

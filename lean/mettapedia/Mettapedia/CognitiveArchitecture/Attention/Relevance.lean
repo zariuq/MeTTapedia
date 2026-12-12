@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Retrieval.TopKSelection
-import Mettapedia.CognitiveArchitecture.Attention.PremiseActivation
+module
+
+public import Mettapedia.Algorithms.Retrieval.TopKSelection
+public import Mettapedia.CognitiveArchitecture.Attention.PremiseActivation
 
 /-!
 # Conditions under which spreading retrieves useful premises
@@ -9,6 +11,8 @@ utility from numerical iteration error. Observed usage is not automatically a
 calibrated probability of need, and the bound crossing the calibration term
 neither proves monotone utility nor zero benefit from further computation.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.CognitiveArchitecture.Attention.Relevance

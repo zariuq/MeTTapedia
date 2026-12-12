@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.GSLT.Topos.PredicateFibration
+module
+
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.GSLT.Topos.PredicateFibration
 
 /-!
 # WM Hyperdoctrine Layer (Typed Queries + Change-of-Base)
@@ -29,6 +31,8 @@ the evidence of the query at the moved state.  With one state type for all
 objects and identity moves this law says that reindexing does not change
 evidence, which substitution refutes on counting instances.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
 

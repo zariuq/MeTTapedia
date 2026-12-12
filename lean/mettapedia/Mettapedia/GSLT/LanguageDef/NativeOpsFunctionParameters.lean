@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceFunctions
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetFunctions
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetParameterFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceFunctions
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetFunctions
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetParameterFacts
 
 /-!
 # Function parameter frames across native lowering
@@ -13,6 +15,8 @@ entry unchanged. Fresh invocation storage is equivalent on both sides.
 These laws concern entry and scope teardown. They do not assume or establish
 correspondence of the intervening function body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

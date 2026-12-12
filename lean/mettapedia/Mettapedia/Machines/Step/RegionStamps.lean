@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Region stamps: validating a condition that has no rows
@@ -38,6 +40,8 @@ Not modelled: the data structure that keeps a stamp for every region a
 pattern can name.  In an ordered index or a trie it is the maximum of the
 write ticks below a node, kept on the path of each write.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

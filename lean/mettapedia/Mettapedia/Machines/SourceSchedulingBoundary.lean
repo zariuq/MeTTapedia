@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Source scheduling boundary controls
@@ -14,6 +16,8 @@ has an earlier production. Both interleaving and batching satisfy it. These
 controls leave multiplicity, explicit sequencing, mutable dependencies and
 stopping behavior to their separate laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -86,12 +90,10 @@ def productionBeforeConsumption (trace : List OccurrenceEvent) : Prop :=
 theorem interleaving_respects_causality :
     productionBeforeConsumption [.produced 1, .consumed 1, .produced 2, .consumed 2] := by
   simp [productionBeforeConsumption, List.idxOf_cons]
-  decide +kernel
 
 theorem batching_respects_causality :
     productionBeforeConsumption [.produced 1, .produced 2, .consumed 1, .consumed 2] := by
   simp [productionBeforeConsumption, List.idxOf_cons]
-  decide +kernel
 
 theorem early_consumption_rejected :
     ¬ productionBeforeConsumption [.consumed 1, .produced 1] := by

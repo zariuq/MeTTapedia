@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CompositionalJacobianBounds
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CompositionalJacobianBounds
 
 /-!
 # Compositional evaluation-error transport
@@ -19,6 +21,9 @@ to `RegionalJacobianBudget`.  It deliberately does not assign a value to `ℓ`:
 an IEEE-754 analysis, interval checker, or another independently audited
 numerical model must supply each local certificate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -186,7 +191,7 @@ theorem threeStageOutputMismatch_le
 
 /-! ## Positive and negative fixtures -/
 
-private def doubleMap (value : ℝ) : ℝ := 2 * value
+def doubleMap (value : ℝ) : ℝ := 2 * value
 
 /-- With zero local error, a unit input mismatch through `x ↦ 2x` contributes
 exactly two units to the output mismatch budget. -/

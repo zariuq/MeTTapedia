@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublication
 
 /-!
 # Separate answer families share a private bank without sharing variables
@@ -8,6 +10,8 @@ the complete instance set of that answer, including in later declaration
 frames. Unused arities of other answers receive fresh formal generators in
 an extension; no arbitrary inhabitant of their interfaces is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

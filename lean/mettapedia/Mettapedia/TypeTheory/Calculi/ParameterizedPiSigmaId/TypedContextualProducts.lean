@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualDependentTypes
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualDependentTypes
 
 /-!
 # Dependent products on the typed contextual quotient
@@ -8,6 +10,8 @@ application are constructed in the typed calculus, after retyping the supplied
 classes at those representatives. Beta is an equation of the complete term
 classes, including the instantiated dependent annotation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

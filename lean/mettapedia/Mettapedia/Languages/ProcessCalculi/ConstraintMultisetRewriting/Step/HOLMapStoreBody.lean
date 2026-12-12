@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLBodySyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLBodySyntax
 
 /-! # Independent typed body of the mapstore operation
 
@@ -6,6 +8,9 @@ The expected syntax is authored independently and typed by the existing
 named elaborator. The loaded definition is compared with this body in its
 separate receiver module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,11 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
-import Mettapedia.Languages.MM0.Presentation.Calculus
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+public import Mettapedia.Languages.MM0.Presentation.Calculus
+-- kernel evaluation of numeral literals (Nat.ofDigitChars); later home: the natStr route
+-- (rename map row 4)
+import all Init.Data.Nat.ToString
 
 /-!
 # The third kernel operation, end to end: the conversion that a witness establishes
@@ -33,6 +38,8 @@ the reflexivity of the constant of a theory with one constant, twelve steps
 returns (`conversion_instance_kernel`).  In the theory without the constant
 the same call takes seven steps to the refusal (`conversion_instance_refuses`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -223,7 +230,7 @@ theorem conversion_instance_query :
     Mettapedia.Languages.MM0.Presentation.ComputationalTyping.encodeTable,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals,
     Mettapedia.Languages.MM0.Presentation.ComputationalDefinitions.encodeDefinitions,
     Mettapedia.GSLT.LanguageDef.DeterministicEquations.encodeNaturalTable,

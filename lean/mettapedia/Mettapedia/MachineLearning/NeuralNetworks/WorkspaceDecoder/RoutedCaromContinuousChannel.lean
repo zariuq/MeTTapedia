@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromPathCompleteStability
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromPathCompleteStability
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Routed CAROM: continuous metastable phase channels
@@ -13,6 +15,9 @@ The certificate is flow-level rather than vector-field-level.  It does not
 infer an ODE, a generalized Lotka--Volterra realization, phase labels, or a
 trained controller from a sampled trajectory.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

@@ -1,10 +1,44 @@
-import Mettapedia.GSLT.Parsing.SourceScanFinished
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
-import Mettapedia.GSLT.Parsing.SourceSExprAdmission
-import Mettapedia.GSLT.Parsing.SourceSExprSafety
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
-import Batteries.Data.Char.Basic
+module
+
+public import Mettapedia.GSLT.Parsing.SourceScanFinished
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
+public import Mettapedia.GSLT.Parsing.SourceSExprAdmission
+public import Mettapedia.GSLT.Parsing.SourceSExprSafety
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+public import Batteries.Data.Char.Basic
+
+public meta import Mettapedia.GSLT.Parsing.SourceScanFinished
+import all Mettapedia.GSLT.Parsing.SourceScanFinished
+public meta import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
+import all Mettapedia.GSLT.Parsing.SourceAccumulatorLex
+public meta import Mettapedia.GSLT.Parsing.SourceSExprAdmission
+import all Mettapedia.GSLT.Parsing.SourceSExprAdmission
+public meta import Mettapedia.GSLT.Parsing.SourceSExprSafety
+import all Mettapedia.GSLT.Parsing.SourceSExprSafety
+public meta import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+import all Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Segmented checks of the retained CDLP callback and readout text.
 Each replay uses the existing scanner and lexer over arbitrary histories. -/
@@ -17,7 +51,9 @@ namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeSourceReplay
 open Mettapedia.GSLT.Parsing
 open SourceScanSegments SourceScanFinished
 open Algorithms.MeTTa.Simple.Parser
-open private splitProgramForms parserDialectOf tokenizeWith parseSingleSExprWith coalesceEvalPrefixForms ParserDialect.grammarSpec from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser
+  (splitProgramForms parserDialectOf tokenizeWith parseSingleSExprWith coalesceEvalPrefixForms
+    ParserDialect.grammarSpec)
 
 @[local cbv_eval] private theorem getDHead {α : Type} (head : α) (tail : List α) (fallback : α) :
     (head :: tail).getD 0 fallback = head := rfl
@@ -144,3 +180,5 @@ theorem commands_exact : parseSExprCommandsWithDetailed MeTTailCore.MeTTaSyntax.
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeSourceReplay
 
+
+end

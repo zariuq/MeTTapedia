@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.SpecFacts
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SpecFacts
 
 /-!
 # Vibe-ITP presentation: meanings of the kernel judgments
@@ -12,6 +14,9 @@ signature: whenever the input positions are encodings of specification data,
 the output position is the encoding of what the specification computes, and
 the specification function succeeds.  `VThm` means derivability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

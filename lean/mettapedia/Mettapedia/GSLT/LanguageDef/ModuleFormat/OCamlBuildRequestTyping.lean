@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRequestTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRequestTyping
 
 /-! Administrative build requests retain the source build kind, ordered
 values and continuation in the authored machine vocabulary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

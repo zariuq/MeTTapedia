@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketResultModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativeWitnessCuts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketResultModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativeWitnessCuts
 
 /-!
 # Given returned readings recover the original producer model
@@ -9,6 +11,9 @@ is chosen or collapsed. A producer at any original position is recovered
 through the actual residual sequence, including repeated firing values at
 different positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

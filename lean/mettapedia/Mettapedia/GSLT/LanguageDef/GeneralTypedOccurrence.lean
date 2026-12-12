@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
 
 /-!
 # Independently licensed typed occurrences of authored object terms
@@ -9,6 +11,8 @@ Operational permission is separate from structural occurrence selection and
 from typing. Declaration positions record every relevant typing alternative;
 the final binder context records exact sorts, rather than only binder depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Core.WeightOrderedSelection
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Data.Fintype.Vector
-import Mathlib.Data.Vector.Defs
+module
+
+public import Mettapedia.GSLT.Core.WeightOrderedSelection
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Data.Fintype.Vector
+public import Mathlib.Data.Vector.Defs
 
 /-!
 # Priority ordering by explicit keys
@@ -28,6 +30,9 @@ and a symbol tag in `192..255`.  Under lexicographic order on those bytes,
 therefore starve an execution whose key is `b`.  This models the key order
 only.  It is not a proof about MORK's code.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.PriorityKeyOrder
 

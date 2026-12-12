@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Batteries.Data.Except
+import all Init.Data.Repr
 
 /-!
 # Boolean representation at the PeTTa reader boundary
@@ -10,6 +15,9 @@ between those representations and proves its connection to the existing
 source reader. The native-shaped reader uses the independent source grammar,
 so these laws do not verify the compiled reader or native evaluation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

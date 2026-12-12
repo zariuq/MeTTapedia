@@ -1,5 +1,7 @@
-import Mettapedia.Logic.FundedHMLExecution
-import Mettapedia.GSLT.Causality.ComplementaryAssay
+module
+
+public import Mettapedia.Logic.FundedHMLExecution
+public import Mettapedia.GSLT.Causality.ComplementaryAssay
 
 /-!
 # Completed instruction readouts and modal certificates
@@ -9,6 +11,8 @@ unfinished program has no verdict, even when its intermediate stack already
 contains a Boolean. The separate compiler and execution comparisons earn
 sound complementary certificates and the exact funding condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

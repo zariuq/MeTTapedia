@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.ElementPatterns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.ElementPatterns
 
 /-!
 # Exact regular erasure of linear sequence patterns
@@ -10,6 +12,8 @@ works even over an empty alphabet. The total-assignment corollary explicitly
 requires a nonempty alphabet because total assignments also cover unused
 element variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

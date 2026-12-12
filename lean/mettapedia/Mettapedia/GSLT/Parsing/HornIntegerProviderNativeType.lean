@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornIntegerProvider
-import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Parsing.HornIntegerProvider
+public import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
 
 /-!
 # Occurrence-indexed native types of authored integer-provider equations
@@ -14,6 +16,9 @@ selecting that occurrence from several matching native rules, changing an
 open caller's bindings, or realizing unbounded integers in a fixed-width target.
 Those are separate premises of the eventual lowering theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -237,7 +242,7 @@ def checkBinaryType (program : Program) (info : BinaryTypeInfo) :
     Option (BinaryJudgment program) :=
   if valid : info.Authentic program then some ⟨info, valid⟩ else none
 
-private def inferBinaryCandidates (program : Program) (occurrence : Nat)
+def inferBinaryCandidates (program : Program) (occurrence : Nat)
     (relation : String) : List (Bool × Bool) → Option (BinaryJudgment program)
   | [] => none
   | (notLess, successor) :: tail =>

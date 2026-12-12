@@ -1,9 +1,35 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedControlFlow
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedControlFlow
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedControlFlow
+public import Mettapedia.Languages.OCaml.Scope
+import all Mettapedia.Languages.OCaml.Scope
+public meta import Mettapedia.Languages.OCaml.Scope
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public import Mettapedia.Languages.OCaml.Machine
+import all Mettapedia.Languages.OCaml.Machine
+public meta import Mettapedia.Languages.OCaml.Machine
+public import Mettapedia.Languages.OCaml.Syntax
+import all Mettapedia.Languages.OCaml.Syntax
+public meta import Mettapedia.Languages.OCaml.Syntax
+public import Mettapedia.Languages.OCaml.Primitives
+import all Mettapedia.Languages.OCaml.Primitives
+public meta import Mettapedia.Languages.OCaml.Primitives
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
 
 /-! Ordered source clauses distinguish first success, failure fallthrough
 and exhaustive failure. The successful prepared cursor path retains a
 nonempty captured environment and outer continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

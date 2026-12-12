@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.OpenVectorCompilation
+module
+
+public import Mettapedia.Languages.HOLLight.OpenVectorCompilation
+
+@[expose] public section
 
 /-!
 # Compound constant images and the native compilation boundary
@@ -75,3 +79,5 @@ theorem wrong_beta_refused : (ProofSystem.checker emptyAxiomPolicy).check wrongC
 #print axioms eta_not_free
 #print axioms wrong_beta_refused
 end Mettapedia.Languages.HOLLight.OpenVectorCompilation.Controls
+
+end

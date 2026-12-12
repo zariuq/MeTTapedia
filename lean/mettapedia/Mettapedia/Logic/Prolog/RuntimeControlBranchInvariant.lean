@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeBranchInvariant
-import Mettapedia.Logic.Prolog.RuntimeControlMaterializeSoundness
+module
+
+public import Mettapedia.Logic.LP.RuntimeBranchInvariant
+public import Mettapedia.Logic.Prolog.RuntimeControlMaterializeSoundness
 
 /-!
 # Structured branch checkpoints across typed Prolog clause materialization
@@ -9,6 +11,9 @@ Prolog's clause adapter materializes into the LP heap; the branch checkpoint
 therefore follows that allocation history before the canonical graph unifier
 enters the clause head.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.RuntimeControl
 

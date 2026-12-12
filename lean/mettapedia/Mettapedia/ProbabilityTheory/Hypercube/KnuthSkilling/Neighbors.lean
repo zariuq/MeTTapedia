@@ -2,13 +2,15 @@
 Knuth–Skilling slice of the probability hypercube. See the aggregator
 `Mettapedia/ProbabilityTheory/Hypercube/KnuthSkilling.lean` for the overview.
 -/
-import KnuthSkilling.Core.Algebra
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.SequentialSemantics
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.ScaleDichotomy
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.Hypercube.ThetaSemantics
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
+module
+
+public import KnuthSkilling.Core.Algebra
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.SequentialSemantics
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.ScaleDichotomy
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.Hypercube.ThetaSemantics
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
 /-!
 # Families of representations and interval observations
@@ -22,6 +24,9 @@ makes canonical representations agree and hence gives a point envelope.
 The small inference-level enumeration is a toy vocabulary, not a proof that
 particular axioms supply algorithms, measures, conditioning or integration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Derivation
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Renaming
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Derivation
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Renaming
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
 
 /-!
 # The program derived from the reflective calculus is the native placement
@@ -18,6 +20,9 @@ has the unknowns `n`, `p`, `q`, indexed by `Fin 3` in the order the derivation f
 The program is computed from the presentation; the hand-written placement is the same program up to the names of
 its unknowns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

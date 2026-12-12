@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankRound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankRound
 
 /-!
 # The occurs check under abstractions
@@ -15,6 +17,9 @@ So `λ x. G x ≐ λ x. Π (G x) x` at `U0 → U0` is refused: its body would ma
 
 The **ranked occurs round** runs this refutation on the prepared store first, then the ranked round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

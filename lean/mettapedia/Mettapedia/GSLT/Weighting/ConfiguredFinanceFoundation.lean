@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Weighting.ConfiguredFundingControls
-import Mettapedia.GSLT.Weighting.OutcomeFibreRateControls
-import Mettapedia.GSLT.Scope.ConversionRateControls
-import Mettapedia.GSLT.Scope.MonoidalConversionControls
-import Mettapedia.GSLT.Causality.ResourceReservationControls
-import Mettapedia.GSLT.Causality.ResourceCurrencyControls
-import Mettapedia.OSLF.Syntax.RhoScopedEventPriceControls
+module
+
+public import Mettapedia.GSLT.Weighting.ConfiguredFundingControls
+public import Mettapedia.GSLT.Weighting.OutcomeFibreRateControls
+public import Mettapedia.GSLT.Scope.ConversionRateControls
+public import Mettapedia.GSLT.Scope.MonoidalConversionControls
+public import Mettapedia.GSLT.Causality.ResourceReservationControls
+public import Mettapedia.GSLT.Causality.ResourceCurrencyControls
+public import Mettapedia.OSLF.Syntax.RhoScopedEventPriceControls
 
 /-!
 # Configured coefficients, preaccepted histories and currency conversion
@@ -20,3 +22,5 @@ resource histories. Common measures do not supply exchange permissions or
 certificates, and these interfaces do not identify a complete process runtime
 or a stochastic normalization.
 -/
+
+@[expose] public section

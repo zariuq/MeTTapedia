@@ -1,4 +1,8 @@
-import Mettapedia.Sequences.OEIS.Elementary49
+module
+
+public import Mettapedia.Sequences.OEIS.Elementary49
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.Elementary49Export
 

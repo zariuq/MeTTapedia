@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServices
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceInterpretation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartProofSyntax
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServices
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceInterpretation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartProofSyntax
 
 /-!
 # Submitted proof evidence for the shared HOL service
@@ -22,6 +24,9 @@ independent native-environment formation and meaning compatibility. Checking
 the supplied premise lists is not revision freshness or dependency minimality.
 No external proof-byte checker, revision authority or final kernel is selected.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

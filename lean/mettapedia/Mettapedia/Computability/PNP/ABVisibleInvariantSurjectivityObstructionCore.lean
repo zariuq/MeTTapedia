@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.CanonicalABCodeWitness
-import Mettapedia.Computability.PNP.FiniteIIDAgreement
-import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceAffine
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceSparseThreshold
-import Mettapedia.Computability.PNP.SharedExactABERMInterfaceConsequences
+module
+
+public import Mettapedia.Computability.PNP.CanonicalABCodeWitness
+public import Mettapedia.Computability.PNP.FiniteIIDAgreement
+public import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceAffine
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceSparseThreshold
+public import Mettapedia.Computability.PNP.SharedExactABERMInterfaceConsequences
 
 /-!
 # P vs NP crux: raw `(a, b)` fiber invariance
@@ -12,6 +14,8 @@ This module contains the core observation: predictors invariant under the raw
 visible quotient `(z, a, b) ↦ (a, b)` cannot realize rules that separate a
 single raw `(a,b)` fiber.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Core

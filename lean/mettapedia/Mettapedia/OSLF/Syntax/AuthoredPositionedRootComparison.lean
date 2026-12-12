@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.AuthoredPositionedRulePolynomial
-import Mettapedia.OSLF.Syntax.ContextualRootEvents
-import Mettapedia.OSLF.Syntax.Presentation
+module
+
+public import Mettapedia.OSLF.Syntax.AuthoredPositionedRulePolynomial
+public import Mettapedia.OSLF.Syntax.ContextualRootEvents
+public import Mettapedia.OSLF.Syntax.Presentation
 
 /-!
 # Root-event comparison for semantic authored rules
@@ -11,6 +13,8 @@ with their selected authored rule index. The equivalence preserves the
 ambient context, result sort, both endpoints, and the individual occurrence.
 It does not identify a root event with a firing beneath an outer context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

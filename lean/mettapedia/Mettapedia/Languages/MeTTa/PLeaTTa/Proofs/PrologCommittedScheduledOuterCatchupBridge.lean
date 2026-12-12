@@ -9,10 +9,15 @@ Main exports:
   liftCommittedAnswerThroughEmptyContext,
   committedLiftedSuccessor_descends
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerOriginBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledTerminalBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerResourceBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerOriginBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledTerminalBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerResourceBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCommittedScheduledOuterCatchupBridge
 

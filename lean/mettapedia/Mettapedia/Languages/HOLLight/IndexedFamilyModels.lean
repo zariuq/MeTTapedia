@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.RecursiveSpaceSourceReadback
-import Mettapedia.Languages.HOLLight.ModelParameterInterpretation
-import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
+module
+
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceSourceReadback
+public import Mettapedia.Languages.HOLLight.ModelParameterInterpretation
+public import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
 
 /-!
 # Indexed families in the model constructed from source replay
@@ -15,6 +17,9 @@ Natural-slot encodings remain explicit. Constructor equations retain the
 original result index, shape and complete padded child map. The representation
 and its inverse are semantic; this module supplies no executable decoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

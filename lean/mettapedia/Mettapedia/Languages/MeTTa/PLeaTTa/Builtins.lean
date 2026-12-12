@@ -6,20 +6,24 @@ tuple operations are CHAIN versions (values are cons-chains). `and`/`or`/
 `not` are NOT builtins — they are prelude relations (truth tables), so
 boolean constraint enumeration works exactly as in native PeTTa.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
-import Mettapedia.Languages.MeTTa.PLeaTTa.PrologFloat
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Alpha
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Builtins
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.FreeVars
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Grounding
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PrologFloat
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Alpha
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Builtins
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.FreeVars
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Grounding
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
 open Mettapedia.Languages.MeTTa.PLeaTTa.Source (Atom Ground GroundingTable GroundMode ReduceResult)
 
-private def chainList : Atom → Option (List Atom)
+def chainList : Atom → Option (List Atom)
   | Atom.gnd (.external "Mettapedia.Languages.MeTTa.PLeaTTa.internal" "nil") => some []
   | Atom.expr [Atom.sym "#c", h, t] => (chainList t).map (h :: ·)
   | _ => none
@@ -88,18 +92,18 @@ def predicateOp : List Atom → ReduceResult
   | [_] => .noReduce
   | _ => .incorrectArgument "Predicate"
 
-private def groundTermIdentical : Ground → Ground → Bool :=
+def groundTermIdentical : Ground → Ground → Bool :=
   prologGroundIdentical
 
 mutual
-private def atomTermIdentical : Atom → Atom → Bool
+def atomTermIdentical : Atom → Atom → Bool
   | .sym left, .sym right => left == right
   | .var left, .var right => left == right
   | .gnd left, .gnd right => groundTermIdentical left right
   | .expr left, .expr right => atomListTermIdentical left right
   | _, _ => false
 
-private def atomListTermIdentical : List Atom → List Atom → Bool
+def atomListTermIdentical : List Atom → List Atom → Bool
   | [], [] => true
   | left :: lefts, right :: rights =>
       atomTermIdentical left right && atomListTermIdentical lefts rights
@@ -137,7 +141,7 @@ def deconsC : List Atom → ReduceResult
   | [Atom.expr [Atom.sym "#c", h, t]] => .ok [consC h (consC t nilA)]
   | _ => .incorrectArgument "decons-atom"
 
-private def asFloat : Atom → Option Float
+def asFloat : Atom → Option Float
   | Atom.gnd (Ground.int i) => some (Float.ofInt i)
   | Atom.gnd (Ground.float f) => some f
   | _ => none
@@ -171,7 +175,7 @@ def modOp : List Atom → ReduceResult
 
 /-- Convert host floating-point domain failures into PeTTa's arithmetic
     exception instead of exposing an IEEE NaN as a language value. -/
-private def checkedFloatResult (value : Float) : ReduceResult :=
+def checkedFloatResult (value : Float) : ReduceResult :=
   if value.isNaN then .runtimeError "undefined"
   else .ok [Atom.gnd (Ground.float value)]
 
@@ -252,17 +256,17 @@ def repraC : List Atom → ReduceResult
   | [a] => .ok [Atom.sym (prologTermAtomText (unchainify 10000 a))]
   | _ => .incorrectArgument "repra"
 
-private def compareString (a b : String) : Ordering :=
+def compareString (a b : String) : Ordering :=
   if a < b then .lt else if b < a then .gt else .eq
 
-private def atomOrderRank : Atom → Nat
+def atomOrderRank : Atom → Nat
   | Atom.var _ => 0
   | Atom.gnd (Ground.int _) | Atom.gnd (Ground.float _) => 1
   | Atom.gnd _ => 2
   | Atom.sym _ => 3
   | Atom.expr _ => 4
 
-private def compareGround (a b : Ground) : Ordering :=
+def compareGround (a b : Ground) : Ordering :=
   match a, b with
   | Ground.int x, Ground.int y => compare x y
   | Ground.int x, Ground.float y =>
@@ -274,7 +278,7 @@ private def compareGround (a b : Ground) : Ordering :=
   | _, _ => compareString (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Pretty.ground a) (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Pretty.ground b)
 
 mutual
-private def compareAtomFuel : Nat → Atom → Atom → Ordering
+def compareAtomFuel : Nat → Atom → Atom → Ordering
   | 0, a, b => compareString (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Pretty.atom a) (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Pretty.atom b)
   | fuel + 1, a, b =>
       let ra := atomOrderRank a
@@ -287,7 +291,7 @@ private def compareAtomFuel : Nat → Atom → Atom → Ordering
       | Atom.expr xs, Atom.expr ys => compareAtomListsFuel fuel xs ys
       | _, _ => .eq
 
-private def compareAtomListsFuel : Nat → List Atom → List Atom → Ordering
+def compareAtomListsFuel : Nat → List Atom → List Atom → Ordering
   | _, [], [] => .eq
   | _, [], _ :: _ => .lt
   | _, _ :: _, [] => .gt
@@ -299,7 +303,7 @@ private def compareAtomListsFuel : Nat → List Atom → List Atom → Ordering
       | ord => ord
 end
 
-private def cmpAtom (a b : Atom) : Bool :=
+def cmpAtom (a b : Atom) : Bool :=
   compareAtomFuel (a.size + b.size + 1) a b == .lt
 
 def msortC : List Atom → ReduceResult
@@ -432,7 +436,7 @@ def sreadC : List Atom → ReduceResult
       | .error _ => .runtimeError source
   | _ => .incorrectArgument "sread"
 
-private def stringLikeText? : Atom → Option String
+def stringLikeText? : Atom → Option String
   | Atom.gnd (Ground.str value) => some value
   | Atom.sym value => some value
   | _ => none
@@ -451,11 +455,11 @@ def stringConcatC : List Atom → ReduceResult
       | _, _ => .incorrectArgument "string_concat"
   | _ => .incorrectArgument "string_concat"
 
-private def trimCharSet (padding : List Char) (value : List Char) : List Char :=
+def trimCharSet (padding : List Char) (value : List Char) : List Char :=
   let left := value.dropWhile padding.contains
   (left.reverse.dropWhile padding.contains).reverse
 
-private def splitCharSet (separators padding : List Char)
+def splitCharSet (separators padding : List Char)
     (value : String) : List String :=
   let rec go : List Char → List Char → List String → List String
     | [], current, parts =>
@@ -478,7 +482,7 @@ def splitStringC : List Atom → ReduceResult
       | _, _, _ => .incorrectArgument "split_string"
   | _ => .incorrectArgument "split_string"
 
-private def atomicText? : Atom → Option String
+def atomicText? : Atom → Option String
   | Atom.sym value => some value
   | Atom.gnd (Ground.str value) => some value
   | Atom.gnd (Ground.int value) => some (toString value)
@@ -553,7 +557,7 @@ def importedPrologHostBacked : String → Bool
 def translatePredicateMarker : List Atom → ReduceResult := fun _ =>
   .runtimeError "translatePredicate requires the trusted Prolog host bridge"
 
-private def isWholeVar : Atom → Bool
+def isWholeVar : Atom → Bool
   | Atom.var _ => true
   | _ => false
 

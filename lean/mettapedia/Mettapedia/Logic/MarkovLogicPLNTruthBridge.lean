@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
-import Mettapedia.PLN.TruthValues.PLNTruthTower
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
 
 /-!
 # Infinite MLN Query Envelopes as PLN Width-Complement ITVs
@@ -10,6 +12,9 @@ the DLR query-outcome credal set is already packaged as a one-window projective
 credal specification, and finite `Bool` state space lets the existing
 width-complement ITV source discharge boundedness automatically.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicPLNTruthBridge
 

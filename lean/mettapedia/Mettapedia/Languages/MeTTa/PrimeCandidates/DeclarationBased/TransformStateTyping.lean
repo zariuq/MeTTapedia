@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingStates
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Preservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingStates
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Preservation
 
 /-!
 # Typed transform states for the declaration-based certified program
@@ -8,6 +10,9 @@ The candidate's rule certificates instantiate the independent transform
 state-typing theorem. The generic state and helper interfaces do not depend
 on this candidate or on its concrete computation rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

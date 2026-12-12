@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOffers
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOffers
 
 /-! Native producers may inspect the frame they are given. Transport under
 binding presentation requires laws about those primitive operations. The
 annotated binding merge and caller continuation remain language rules. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

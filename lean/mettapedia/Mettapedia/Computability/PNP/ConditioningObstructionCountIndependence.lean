@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.ConditioningObstructionLabelFiber
+module
+
+public import Mettapedia.Computability.PNP.ConditioningObstructionLabelFiber
+
+@[expose] public section
 
 open scoped BigOperators
 

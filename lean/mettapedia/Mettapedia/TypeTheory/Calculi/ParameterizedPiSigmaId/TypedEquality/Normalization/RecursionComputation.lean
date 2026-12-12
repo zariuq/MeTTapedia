@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DefinitionConsequences
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DefinitionConsequences
 
 /-!
 # The equations of a recursive definition as a root computation
@@ -16,6 +18,8 @@ substitution (`matchSub_pattern`).
 Root computations combine: the union of the root computations of distinct
 computing constants is a root computation, deterministic when each part is.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

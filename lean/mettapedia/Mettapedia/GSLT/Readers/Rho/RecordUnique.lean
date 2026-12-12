@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.Rho.Record
-import Mettapedia.GSLT.Readers.Megalodon.RecordUnique
+module
+
+public import Mettapedia.GSLT.Readers.Rho.Record
+public import Mettapedia.GSLT.Readers.Megalodon.RecordUnique
 
 /-!
 # The reference's printing of a rho process has exactly one reading
@@ -24,6 +26,9 @@ The inversion lemmas of the check's printer hold for every grammar; they are tak
 Megalodon reader's file. `items_unique` is the Megalodon reader's argument stated for any grammar and
 any set of prefix-free sorts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

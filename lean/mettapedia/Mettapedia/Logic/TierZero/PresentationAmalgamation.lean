@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.PresentationTransport
+module
+
+public import Mettapedia.Logic.TierZero.PresentationTransport
 
 /-!
 # Combining translated inference rules
@@ -11,6 +13,8 @@ vocabulary requires a *common* expansion of every closed client theory.
 The three-judgment control exhibits two separately conservative components with
 a nonconservative union. The shared intermediate judgment explains the failure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

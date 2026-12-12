@@ -1,4 +1,7 @@
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+module
+
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
 
 /-!
 # Contextual constructor separation and the non-bottom motive
@@ -7,6 +10,9 @@ These proof programs retain open constructor and bottom terms. Quantifier
 specialization and motive application use the ordinary substitution and beta
 rules; neither operation assumes that the carrier has a chosen semantic model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -30,16 +36,11 @@ theorem subst_separation (images : Subst Const Γ Ξ) :
       separation (subst images constructor) (subst images bottom) := by
   simp [separation, subst, subst_weaken, Subst.lift, Rename.weaken]
 
-private theorem subst_vars {type : Ty Base} (term : Term Const Γ type) :
+theorem subst_vars {type : Ty Base} (term : Term Const Γ type) :
     subst (fun index => .var index) term = term :=
   ProofSyntax.term_subst_of_identity (fun _ => rfl) term
 
-private theorem subst_drop_shift {domain type : Ty Base}
-    (argument : Term Const Γ domain) (term : Term Const Γ type) :
-    subst (Subst.comp (Subst.single argument) (fun index => .var (.vs index))) term = term :=
-  ProofSyntax.term_subst_of_identity (fun _ => rfl) term
-
-private theorem subst_drop_two {first second type : Ty Base}
+theorem subst_drop_two {first second type : Ty Base}
     (a : Term Const Γ first) (b : Term Const Γ second) (term : Term Const Γ type) :
     subst (Subst.comp (Subst.single b)
       (Subst.comp (Subst.lift (Subst.single a)) (fun index => .var (.vs (.vs index))))) term = term :=

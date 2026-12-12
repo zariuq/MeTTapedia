@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
 /-!
 # Coverage of existing typed occurrence descent
@@ -8,6 +10,8 @@ whose structural path is operationally permitted and whose source is an
 object term. This comparison rules out silently omitting a typing alternative
 when constructor labels or bare collection sorts are ambiguous.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

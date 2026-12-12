@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMAnalyticReduction
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMAnalyticReduction
+public import Mathlib.Analysis.ODE.Gronwall
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # BKM high-norm continuation assembly
@@ -11,6 +13,8 @@ growth interface.  This module splits the remaining analytic continuation
 lemma into the three concrete ingredients still needed by the classical BKM
 argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

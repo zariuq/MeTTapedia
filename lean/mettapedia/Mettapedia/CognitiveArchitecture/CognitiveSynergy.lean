@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.CognitiveSchematicAttentionEconomy
-import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
+module
+
+public import Mettapedia.CognitiveArchitecture.CognitiveSchematicAttentionEconomy
+public import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
 
 /-!
 # Cognitive synergy as proof-relevant stuck-state escape
@@ -14,6 +16,8 @@ An explicit channel mediates cross-process use.  An opaque channel admits no
 delivery evidence and therefore blocks synergy, even when a useful occurrence
 exists on the producer side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

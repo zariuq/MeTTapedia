@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationNTT
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationNTT
 
 /-!
 # Export the authored FOF Skolemization language and generated NTT
@@ -10,6 +12,9 @@ form an optional source-indexed typing layer over that transformation.  The
 checked-source package retains the exact inference definition together with
 the revision and digest of its generated object-language projection.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Tools.ExportTptpFofSkolemizationNTT
 

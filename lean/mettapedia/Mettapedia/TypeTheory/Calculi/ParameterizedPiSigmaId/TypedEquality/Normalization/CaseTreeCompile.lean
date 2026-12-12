@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTree
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTree
 
 /-!
 # Compiling equations to case trees
@@ -29,6 +31,8 @@ blocked after mismatches (`compile_blocked`). Every split lists the
 constructors of an inductive type (`compile_covers`), and the tree is scoped
 at the arity (`compile_scoped`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

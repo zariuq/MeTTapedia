@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNormalization
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNormalization
 
 /-!
 # Whole function comparisons of the normalized logical map
@@ -8,6 +10,9 @@ comparison followed by the fresh proposition reading is precisely the
 canonical equality transport to the independently chosen target function
 object. Both directions of that comparison are proved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
 
 /-! # Projecting a supplier's formation signature
 
@@ -7,6 +9,9 @@ directives determines its type and constructor tables directly from the
 written signature. This projection avoids normalizing every rewrite when
 certifying an inclusion of formation signatures.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
 

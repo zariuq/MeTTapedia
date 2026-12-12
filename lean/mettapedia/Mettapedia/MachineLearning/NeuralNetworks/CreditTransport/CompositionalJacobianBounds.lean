@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Calculus.FDeriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NonlinearReadoutGradientTransport
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Comp
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NonlinearReadoutGradientTransport
 
 /-!
 # Compositional Jacobian bounds for masked residual readouts
@@ -23,6 +25,9 @@ the inner representation moves, and then acts through the inner Jacobian.
 Regional preservation is an explicit premise, so a certificate cannot be
 composed beyond the domain where its intermediate bounds were established.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

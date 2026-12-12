@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InstantiationArgumentExtraction
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalSetExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InstantiationArgumentExtraction
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalSetExtraction
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
 
 /-! # Complete occurrence support for theorem instantiation
 
@@ -7,6 +10,8 @@ The recursive source computation retains both application children and the
 declared dependencies of target regular variables. Canonical set operations
 are supplied by checked shared library lowering.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,7 +41,6 @@ theorem support_accepts_iff (context : MM0.Kernel.Context) (source : MM0.Kernel.
     exact (MM0.Kernel.Preterm.support_eq_some_iff _ _ _).mp result
   · intro supported
     rw [supported.eval]
-    rfl
 
 run_cmd Lean.Elab.Command.liftTermElabM do
   registerDependency {

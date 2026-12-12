@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
-import Mettapedia.GSLT.LanguageDef.ContextSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
 
 /-!
 # Reflective-support-safe free-variable renaming
@@ -14,6 +16,8 @@ typing together with an arbitrary binder image in
 No injectivity assumption is required: two names may coalesce when their
 typing and reflective-support fibres agree.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -123,18 +127,11 @@ theorem MatchesParameterRepresentation.renameFVars
   | simple name type => trivial
   | abstractionNamed binderName bodyName type =>
       cases pattern with
-      | lambda binder body =>
-          cases binder <;>
-            simp_all [MatchesParameterRepresentation, Pattern.renameFVars]
+      | lambda binder body => simp [MatchesParameterRepresentation, Pattern.renameFVars]
       | _ => simp_all [MatchesParameterRepresentation]
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern with
-      | multiLambda arity binders body =>
-          cases binders with
-          | nil =>
-              simp [MatchesParameterRepresentation, Pattern.renameFVars]
-          | cons binder binders =>
-              simp_all [MatchesParameterRepresentation]
+      | multiLambda arity binders body => simp [MatchesParameterRepresentation, Pattern.renameFVars]
       | _ => simp_all [MatchesParameterRepresentation]
 
 mutual

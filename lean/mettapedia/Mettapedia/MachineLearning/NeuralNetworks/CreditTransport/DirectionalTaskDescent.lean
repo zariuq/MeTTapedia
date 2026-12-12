@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrimalDualContinuation
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrimalDualContinuation
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
 
 /-!
 # Directional task-descent certificates for approximate credit
@@ -10,6 +12,8 @@ This file first derives the norm certificate from the existing four-part
 credit-error budget, then states the sharper finite-step condition in terms of
 the actual first-order margin and a directional second-order upper model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

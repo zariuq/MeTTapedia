@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
-import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+public import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # The platform's equation theory, and the cut on it
@@ -19,6 +21,9 @@ The condition the derived law carries is not dropped here.  A bag is permuted
 freely only where the presentation sorts it, so the statements below carry that
 sorting judgement exactly as the derived law does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

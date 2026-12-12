@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowthBridge
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowthBridge
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
 
 /-!
 # Indexed OSLF semantics for growing algorithmic-feature evidence
@@ -16,6 +18,9 @@ qualification is necessary: the growth map preserves every later-supported
 implication, but it need not cover all implications present at the earlier
 stage and therefore need not commute with diamonds exactly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 

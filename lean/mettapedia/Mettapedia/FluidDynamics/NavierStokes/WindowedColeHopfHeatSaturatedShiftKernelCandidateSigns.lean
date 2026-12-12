@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
 
 /-!
 # Windowed Cole-Hopf Saturated Shift-Kernel: CandidateSigns
 
 Candidate-equality coefficient identity, zero-mass, and sign obstructions for invariant shift kernels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

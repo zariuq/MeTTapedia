@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Chaitin.ExpressionLaws
+module
+
+public import Mettapedia.Languages.Chaitin.ExpressionLaws
 
 /-!
 # Compositional prefixes of historical Lisp execution
@@ -8,6 +10,8 @@ They retain the caller's continuation and all streaming observations. A
 positive internal prefix strictly decreases any successful execution budget;
 this supplies the well-founded measure for backward interpreter proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

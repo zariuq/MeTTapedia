@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOutputs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationPrincipalControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOutputs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationPrincipalControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionControls
 
 /-!
 # Learned typing succeeds without retyping an erased binding
@@ -9,6 +11,9 @@ The coerce output uses the equality learned by the actual match. The beta
 counterexample retains its original function type and is refused at the
 incompatible requested type, even though its normalized raw code checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

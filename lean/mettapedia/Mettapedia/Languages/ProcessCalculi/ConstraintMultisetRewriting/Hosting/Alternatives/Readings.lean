@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
 
 /-!
 # Two readings of a space shared by alternatives
@@ -22,6 +24,8 @@ Neither reading is wired into the elaboration; the separate reading is stated he
 Under the separate reading a write is never seen by a sibling. A merge of writes where alternatives
 are collected would change no bag of answers here, since the source language has no collection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

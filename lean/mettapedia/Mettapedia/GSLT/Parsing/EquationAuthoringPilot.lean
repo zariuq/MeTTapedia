@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.GrammarPresentationTransport
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarPresentationTransport
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls
 
 /-!
 # Token-level English equation authoring
@@ -14,6 +16,9 @@ equation body to the existing origin-sensitive module authoring algebra.
 This finite-operator pilot begins at tokens. Source lexing, scannerless packed
 parsing, arbitrary typed operators and binder lowering remain separate work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

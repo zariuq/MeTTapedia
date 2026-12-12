@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Locally Nameless Infrastructure for MeTTaIL
@@ -13,6 +16,8 @@ syntactically identical.
 - Aydemir et al., "Engineering Formal Metatheory" (POPL 2008)
 - Charguéraud, "The Locally Nameless Representation" (JAR 2012)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.LN
 
@@ -33,7 +38,7 @@ inductive LNPattern where
   | multiLambda : Nat → LNPattern → LNPattern
   | subst : LNPattern → LNPattern → LNPattern
   | collection : CollType → List LNPattern → Option String → LNPattern
-deriving Repr
+derive_repr_matchers _root_.Mettapedia.OSLF.MeTTaIL.LN.LNPattern
 
 /-! ## Custom Induction Principle -/
 

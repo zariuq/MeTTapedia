@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalReflective
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalReflective
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
 
 /-!
 # Firing at canonical forms
@@ -10,6 +12,9 @@ are the canonical forms of the original captures, and the reduct is a permutatio
 (`rootFiring_canon`). A selected reflective binder must distinguish
 parallel multiplicity from set equivalence (`binderOperation_same`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

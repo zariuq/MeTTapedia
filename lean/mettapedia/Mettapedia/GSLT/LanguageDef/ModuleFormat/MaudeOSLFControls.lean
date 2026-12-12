@@ -1,11 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
-import Mettapedia.Languages.Maude.Examples
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+public import Mettapedia.Languages.Maude.Examples
+public meta import Mettapedia.Languages.Maude.Examples
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
 
 /-! Questions about the actual compiled Maude IR. General certificate
 search can establish direct rule firings without deciding the complete
 equation theory. Questions needing equation-normalized representatives stay
 open until the module's certified canonical forms are connected. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

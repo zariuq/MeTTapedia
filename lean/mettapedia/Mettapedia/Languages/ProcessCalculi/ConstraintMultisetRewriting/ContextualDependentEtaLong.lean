@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Transitivity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Transitivity
 
 /-!
 # η-long β-normal forms
@@ -26,6 +28,8 @@ an appeal to uniqueness of types.
 Normal forms are compared syntactically up to the rule package's head equality
 (`SameUpToHeads`), which is the identity for packages with discrete heads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

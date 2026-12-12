@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
-import Mettapedia.Languages.MeTTa.OSLFCore.State
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mathlib.Algebra.Group.Defs
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public import Mettapedia.Languages.MeTTa.OSLFCore.State
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mathlib.Algebra.Group.Defs
 
 /-!
 # Algebraic Structures in MeTTa
@@ -32,6 +34,9 @@ The bridge preserves the monoid structure:
 * Meta-MeTTa paper: multiset semantics
 * OSLF paper: process algebra
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore.Algebra
 

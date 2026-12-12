@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNetAdequacy
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNetAdequacy
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
 
 /-!
 # Saturated bisimilarity as indistinguishability under the native-type observer
@@ -16,6 +18,9 @@ the context-labelled native types it has (`nativeReport`).
   empty marking are indistinguishable, since no rule consumes `D`, and `{A}` and the empty marking are apart
   (`ContextLabelControls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

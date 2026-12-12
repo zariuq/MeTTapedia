@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.AtomicFusion
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SerializedPublication.RevisionValidation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.AtomicFusion
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SerializedPublication.RevisionValidation
 
 /-!
 # Reusing preparation at the store publication boundary
@@ -16,6 +18,8 @@ The before/after states are observations at the serialized publication boundary.
 Callbacks, freshness, permissions or other facts not represented by the occurrence
 effect need their own stability evidence in a richer adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

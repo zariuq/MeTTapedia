@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.CausalGluing
+module
+
+public import Mettapedia.GSLT.Distinction.CausalGluing
 
 /-!
 # Actual causation on footprinted traces
@@ -21,6 +23,8 @@ dependence along the word. A but-for replacement that shares a cell with a
 later effect lies in that past. Double prevention is a but-for cause with no
 such cell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

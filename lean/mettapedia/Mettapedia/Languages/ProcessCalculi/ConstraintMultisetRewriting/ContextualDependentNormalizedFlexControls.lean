@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingBoundary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingBoundary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexControls
 
 /-!
 # The flexible-variable solver handles the raw-checker counterexample
@@ -9,6 +11,9 @@ raw-recovery path fails at every budget, while normalized recovery computes
 the identity function and earns a principal answer for the original redex
 equation. No unchecked source is assigned a type by normalization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

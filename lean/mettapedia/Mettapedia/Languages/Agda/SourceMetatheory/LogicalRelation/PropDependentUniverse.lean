@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropLift
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropUniverses
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropLift
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropUniverses
 
 /-!
 A genuinely dependent semantic Pi: (X : Set k) -> X. Universe membership
@@ -8,6 +10,8 @@ the canonical predicate union; coherence and semantic bound lifting prove
 that it satisfies the required Pi clauses without extracting a pack from
 Prop into Type.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

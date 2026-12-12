@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
 
 /-!
 # Speech acts over proof-relevant evidence
@@ -39,6 +41,8 @@ The load-bearing identifications:
 Positive and negative examples accompany each construction.  No axioms
 beyond the kernel's; audits are printed at the bottom of the file.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Linguistics.SpeechAct
 

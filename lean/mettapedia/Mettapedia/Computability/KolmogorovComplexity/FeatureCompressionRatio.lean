@@ -1,7 +1,9 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureInformation
-import Mettapedia.Computability.KolmogorovComplexity.FeatureBPredicates
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureInformation
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureBPredicates
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Features with a prescribed residual-compression ratio
@@ -15,6 +17,8 @@ empty condition. Its universal feature uses precisely such a shortest source
 description as residual. Prefix-reference information remains a separately
 proved comparison, not a change of the source interpreter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

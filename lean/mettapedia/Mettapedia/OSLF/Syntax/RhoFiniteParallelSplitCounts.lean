@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplits
+module
+
+public import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplits
 
 /-!
 # Sizes of complete parallel-split value catalogues
@@ -9,6 +11,9 @@ component occurrences such pairs. Repeated components are retained in the
 inventory, while selecting equal occurrences can give the same value cut.
 This counts candidate values rather than runtime firings or parser work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

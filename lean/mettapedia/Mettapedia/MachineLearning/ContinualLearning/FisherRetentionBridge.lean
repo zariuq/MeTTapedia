@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherDiagnostic
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherDiagnostic
 
 /-!
 # Fisher-metric bridge for local continual learning
@@ -14,6 +16,8 @@ projection cannot in general be reordered.
 Nothing here identifies the exact nonlinear objectives away from the local
 quadratic model; a cubic fixture records that boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

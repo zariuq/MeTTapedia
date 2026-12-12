@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.WordScalar
+module
+
+public import Mettapedia.Machines.TIsa.WordScalar
 
 /-! # Register frames for structured t-ISA execution
 
@@ -7,6 +9,9 @@ early return, and loop control as well as to scalar instructions. In
 particular, a loop body with a locked index and bound preserves them
 regardless of the chosen branch or the body's outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

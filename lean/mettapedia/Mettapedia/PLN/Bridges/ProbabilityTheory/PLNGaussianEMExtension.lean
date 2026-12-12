@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
-import Mettapedia.PLN.Bridges.ProbabilityTheory.WeightedNormalGammaAdapter
-import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNGaussianEM
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.WeightedNormalGammaAdapter
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNGaussianEM
 
 /-!
 # Advanced Gaussian WM Extensions
@@ -32,6 +34,8 @@ gas-sensor classification fit this layer as hard-label M-step instances: their
 per-class posteriors are exactly the indicator-responsibility reduction of the
 weighted interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFunctionalHomPresheaf
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFunctionalHomPresheaf
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
 # The semantic function object of certificate presheaves
@@ -12,6 +14,9 @@ premise. This identifies the semantic function object without treating it as
 an authored function-type constructor or changing judgmental equality.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
@@ -19,7 +24,7 @@ namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 open _root_.CategoryTheory _root_.CategoryTheory.MonoidalCategory
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def homToTensorNat
+def homToTensorNat
     {definition : ValidatedCalculusLanguageDef}
     (context input output : ClassifyingContext definition)
     (function : ClassifyingContext.concat context input ⟶ output) :
@@ -37,7 +42,7 @@ private def homToTensorNat
         (ClassifyingContext.pair environment argument ≫ function)
     rw [← ClassifyingContext.comp_pair, Category.assoc]
 
-private def tensorNatToHom
+def tensorNatToHom
     {definition : ValidatedCalculusLanguageDef}
     (context input output : ClassifyingContext definition)
     (transformation :

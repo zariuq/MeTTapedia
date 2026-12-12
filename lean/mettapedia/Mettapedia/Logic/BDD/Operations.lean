@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.Core
-import Mettapedia.Logic.BDD.WMC
+module
+
+public import Mettapedia.Logic.BDD.Core
+public import Mettapedia.Logic.BDD.WMC
 
 /-!
 # BDD Operations — Construction Correctness & Conformance
@@ -36,6 +38,8 @@ ProbMeTTa (MeTTa code)  ──structural mirror──▶  Lean mk/apply
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

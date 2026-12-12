@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.TypedHeadData
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.TypedHeadData
 
 /-!
 Proposition-valued semantic clauses for the frozen finite-Set/relevant-Pi
@@ -9,6 +11,8 @@ presentation is imported. Actual source evidence occurs under Nonempty.
 These clauses alone assert no fundamental theorem, Pi injectivity for source
 equality, general subject reduction, or decision procedure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

@@ -1,12 +1,16 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesCore
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesNoVisiblePairBalancing
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesObstructionPackages
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesCore
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesNoVisiblePairBalancing
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesObstructionPackages
 
 /-!
 # Residual side-information resolution cost: supported obstruction packages
 
 Proof-relevant supported obstruction packages extracted from residual repair claims.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

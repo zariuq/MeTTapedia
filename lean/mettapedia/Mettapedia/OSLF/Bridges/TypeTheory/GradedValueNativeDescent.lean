@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.GradedValueObserver
-import Mettapedia.GSLT.Logic.ObservedGradedFamilyDescent
-import Mettapedia.GSLT.Logic.ObservationSpans
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+public import Mettapedia.GSLT.Logic.GradedValueObserver
+public import Mettapedia.GSLT.Logic.ObservedGradedFamilyDescent
+public import Mettapedia.GSLT.Logic.ObservationSpans
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
 /-!
 # Native modal predicates on stabilized graded observation classes
@@ -19,6 +21,8 @@ Arbitrary native predicates require their own kernel constancy, proved here to
 be necessary as well as sufficient. There is no assertion about predecessor
 box, old atomic signatures, selected terms, or occurrence identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

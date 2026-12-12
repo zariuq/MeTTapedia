@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
-import Mettapedia.PLN.TruthValues.PLNBugAnalysis
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+public import Mettapedia.PLN.TruthValues.PLNBugAnalysis
 
 /-!
 # Error-Magnification Grounding (WM ↔ OSLF ↔ BinaryEvidence)
@@ -16,6 +18,9 @@ This module connects three layers:
 
 It also internalizes the double-damping bug gap as a threshold-separation theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.PLNErrorMagnificationGrounding
 

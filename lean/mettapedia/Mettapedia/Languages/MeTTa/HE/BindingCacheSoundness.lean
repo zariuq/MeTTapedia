@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.CacheCorrectness
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CacheCorrectness
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
 
 /-!
 # Binding-Level Cache Soundness
@@ -21,6 +23,9 @@ Exact same-query cache results are about the repaired public `queryEquations`
 interface. Variant-key cache results in this file are legacy simpleMatch-interface
 results; the faithful public matcher needs its own invariance theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.CHR.Machine
+module
+
+public import Mettapedia.Languages.CHR.Machine
 
 /-! Matching laws of the refined CHR machine. Matching only adds bindings for
 unbound variables, and the head then instantiates to the matched value.
 Conversely, any environment that extends the current one and instantiates a
 head to a value is reached by matching that head against that value.
 Instantiation and evaluation depend on an environment only through `lookup`. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

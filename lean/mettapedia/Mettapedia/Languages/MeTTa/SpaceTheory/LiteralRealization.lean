@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.LiveModuleEdits
-import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
+module
+
+public import Mettapedia.GSLT.LanguageDef.LiveModuleEdits
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
 
 /-! An explicitly selected constructor-language interpretation of a space.
 Ordinary MeTTa data are not normalized in storage. An open equation, an
 unrepresented declaration or a malformed reserved form cannot silently
 become an inert atom in this interpretation. The two insertion instances use
 the existing space models, not a shared definition of dialect evaluation. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.LiteralRealization
 

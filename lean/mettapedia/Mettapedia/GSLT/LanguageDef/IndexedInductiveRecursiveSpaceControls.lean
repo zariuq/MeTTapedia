@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
-import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
-import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLoweringControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLPredicate
-import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
+public import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLoweringControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLPredicate
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
 
 /-!
 # Recursive-space controls for admitted Natural and Vector families
@@ -12,6 +14,9 @@ retain unknown raw child maps, reject hidden padding and malformed tags, and
 round-trip an indexed two-element vector. Native certificate interpretation and
 executable adapters retain their separate qualification obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.IndexedInductive.RecursiveSpaceControls

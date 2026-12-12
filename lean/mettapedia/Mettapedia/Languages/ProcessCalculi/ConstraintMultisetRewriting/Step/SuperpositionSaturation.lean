@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGuarded
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGuarded
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionCompleteness
 
 /-!
 # Ground saturation as firings of the guarded step
@@ -38,6 +40,8 @@ Bachmair–Ganzinger sense with respect to the remaining set** (`simplify_takes_
 * A simplification that takes a premise of an inference makes the two **dependent**
   (`simplify_takes_premise_dependent`): after it, the inference is refused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

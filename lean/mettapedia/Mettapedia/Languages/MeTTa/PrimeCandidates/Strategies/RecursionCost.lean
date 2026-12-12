@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.RecursionReference
-import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.RecursionReference
+public import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
 
 /-!
 # Exact work for the candidate recursive reference machine
@@ -15,6 +17,9 @@ It states that every live cell belongs to the world's lineage and has a slot
 below the next allocation slot.  This makes allocation success a theorem and
 keeps the cost proof independent of the finite-map representation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

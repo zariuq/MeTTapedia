@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportTransfer
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportAdaptive
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportTransfer
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportAdaptive
 
 /-!
 # Full-rule support obstruction
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportAdaptive
 The arbitrary-support full-rule construction and the exact-decoder/property/query
 factorization obstructions for missed exact-visible inputs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

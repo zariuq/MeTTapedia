@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
-import Mettapedia.GSLT.Compilation.EvaluationScopedRootCommit
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
+public import Mettapedia.GSLT.Compilation.EvaluationScopedRootCommit
 
 /-! # A public module rule firing on a live typed occurrence
 
@@ -7,6 +9,9 @@ The operator table remains fixed throughout a store's lifetime. Each
 invocation rechecks the supplied object against the selected live root and
 the accumulated knowledge before asking the addressed dispatcher to commit.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding

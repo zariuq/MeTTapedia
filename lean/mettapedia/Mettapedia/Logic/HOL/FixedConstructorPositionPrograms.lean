@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorPositionEdges
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionEdges
 
 /-!
 # Fixed recursive fields as position programs
@@ -8,6 +10,8 @@ predicate. Its slot/index relation retains the original child programs. Active,
 child-index and edge observations agree with the existing fixed-field guards.
 The existing fixed-field programs remain an independently qualified realization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.IndexedConstructorGuards.Inventory

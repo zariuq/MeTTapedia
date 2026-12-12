@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
 
 /-!
 # Terms represented after an authored equation quotient
@@ -8,6 +10,8 @@ are imposed. The hom-set is exactly the term quotient by the authored
 congruence. This makes the relevant represented-term interface explicit
 before adding chosen function objects or operational events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

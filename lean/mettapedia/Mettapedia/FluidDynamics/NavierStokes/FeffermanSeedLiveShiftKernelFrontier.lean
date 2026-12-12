@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveSampleKernelFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveSampleKernelFrontier
 
 /-!
 # Seed/Live Shift-Kernel Pressure-Seeded Frontier
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveSampleKernelFronti
 This file specializes the finite sampled-kernel shell to translation-style
 kernels on an additive state space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

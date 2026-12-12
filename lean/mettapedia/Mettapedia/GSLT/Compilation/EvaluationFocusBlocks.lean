@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationNamedBlocks
-import Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage
-import Mettapedia.GSLT.Control.AuthoredFocusSemantics
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationNamedBlocks
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage
+public import Mettapedia.GSLT.Control.AuthoredFocusSemantics
 
 /-! # Public admission and focus readback for visual strategies -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open LanguageDef.ModuleSource (Module ApplicationPolicy elaborate)

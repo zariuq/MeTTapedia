@@ -1,0 +1,107 @@
+; Names, for an engine whose step has binding. The learner writes (fn x (f x)) and (forall x (= x x)); the
+; checking rules of scoped.tcalc see the engine's binders. The rules here turn a term with names into one with
+; binders (lower) and print such a term with the learner's names (raise). They are not trusted: they propose
+; which claim is checked and how a proved claim is shown. They stand where names.tcalc stands.
+(native-binder lam)
+(binds forall forall) (binds exists exists)
+; What a lesson may add: constants, propositions and binary operations under new names, and claims.
+; A name a lesson declares or binds is one symbol that no rule file mentions (checked when the lesson is loaded).
+(lesson-row given 3) (lesson-row prop 2) (lesson-row binary 2) (lesson-row claim 4) (lesson-row prove 4)
+(declares given 1) (declares prop 1) (declares binary 1) (declares claim 1) (declares prove 1)
+(binding-form fn 1) (binding-form forall 1) (binding-form exists 1)
+(rule given-constant (read (given $x $kind)) (make (constant $x)))
+(rule prop-constant (read (prop $p)) (make (constant $p)))
+
+; (lower S T) asks; (lowered S T U) answers. S is the environment of a proof, or (inner X S) below a binder of
+; T itself that binds the name X. A name bound by T becomes an index. An index is written here as text, with
+; no binder around it yet; the binder is put around it by lower-binder-is and lower-function-is, which copy the
+; body as it stands. This is the one place the lessons copy text.
+(rule lower-here (read (lower (inner $x $rest) $x)) (make (lowered (inner $x $rest) $x ^0)))
+(rule lower-farther (read (lower (inner $y $rest) $x) (name $x)) (check (/= $y $x)) (make (lower $rest $x)))
+; the answer from outside one more binder: written below a binder, it moves; read back as text
+(rule lower-farther-move (read (lower (inner $y $rest) $x) (name $x) (lowered $rest $x $v)) (check (/= $y $x))
+  (make (moved $v (lam $v))))
+(rule lower-farther-is (read (lower (inner $y $rest) $x) (name $x) (lowered $rest $x $v)
+                             (moved $v (lam (@text $w))))
+  (check (/= $y $x)) (make (lowered (inner $y $rest) $x $w)))
+; a variable of the context stands for the term the checking rules gave it
+(rule proof-variable (read (lower (term $x $c $e) $t)) (make (name $x)))
+(rule proof-variable-entered (read (check-proof (term $x $c $e) $g $p)) (make (name $x)))
+(rule proof-variable-opened (read (check-proof (bind $h $a (term $x $c $e)) $g $p)) (make (name $x)))
+(rule lower-variable (read (lower (term $x $c $e) $x)) (make (lowered (term $x $c $e) $x $c)))
+(rule lower-past-variable (read (lower (term $y $c $e) $x) (name $x)) (check (/= $y $x)) (make (lower $e $x)))
+(rule lower-past-variable-is (read (lower (term $y $c $e) $x) (name $x) (lowered $e $x $u)) (check (/= $y $x))
+  (make (lowered (term $y $c $e) $x $u)))
+(rule lower-past-hypothesis (read (lower (bind $h $a $e) $x) (name $x)) (make (lower $e $x)))
+(rule lower-past-hypothesis-is (read (lower (bind $h $a $e) $x) (name $x) (lowered $e $x $u))
+  (make (lowered (bind $h $a $e) $x $u)))
+(rule lower-constant (read (lower $s $c) (constant $c)) (absent (name $c)) (make (lowered $s $c $c)))
+(rule lower-constant-outside (read (lower empty $c) (name $c) (constant $c)) (make (lowered empty $c $c)))
+(rule lower-number (read (lower $s $n)) (check (<= $n $n)) (make (lowered $s $n $n)))
+(rule lower-binder (read (lower $s ($op $x $body)) (binds $op $low))
+  (make (name $x) (lower (inner $x $s) $body)))
+(rule lower-binder-is (read (lower $s ($op $x $body)) (binds $op $low) (lowered (inner $x $s) $body $b))
+  (make (lowered $s ($op $x $body) ($low (lam (@text $b))))))
+(rule lower-function (read (lower $s (fn $x $body))) (make (name $x) (lower (inner $x $s) $body)))
+(rule lower-function-is (read (lower $s (fn $x $body)) (lowered (inner $x $s) $body $b))
+  (make (lowered $s (fn $x $body) (lam (@text $b)))))
+(rule lower-binary (read (lower $s ($op $a $b)) (binary $op)) (make (lower $s $a) (lower $s $b)))
+(rule lower-binary-is (read (lower $s ($op $a $b)) (binary $op) (lowered $s $a $la) (lowered $s $b $lb))
+  (make (lowered $s ($op $a $b) ($op $la $lb))))
+(rule lower-apply (read (lower $s ($f $a))) (make (lower $s $f) (lower $s $a)))
+(rule lower-apply-is (read (lower $s ($f $a)) (lowered $s $f $lf) (lowered $s $a $la))
+  (make (lowered $s ($f $a) (app $lf $la))))
+(rule lower-apply2 (read (lower $s ($f $a $b))) (absent (binds $f $l)) (absent (binary $f)) (check (/= $f fn))
+  (make (lower $s $f) (lower $s $a) (lower $s $b)))
+(rule lower-apply2-is (read (lower $s ($f $a $b)) (lowered $s $f $lf) (lowered $s $a $la) (lowered $s $b $lb))
+  (absent (binds $f $l)) (absent (binary $f)) (check (/= $f fn))
+  (make (lowered $s ($f $a $b) (app (app $lf $la) $lb))))
+
+; (raise S U HINT) asks; (raised S U HINT T) answers. HINT is the learner's own term, read for the names of
+; its binders only; S lists the names of the binders around. The body of a binder is taken at (named X), the
+; name its binder is given, so no index is read. A binder is printed with a name no binder around it has.
+(rule raise-variable (read (raise $s (named $x) $hint)) (make (raised $s (named $x) $hint $x)))
+(rule raise-constant (read (raise $s $c $hint) (constant $c)) (make (raised $s $c $hint $c)))
+(rule raise-number (read (raise $s $n $hint)) (check (<= $n $n)) (make (raised $s $n $hint $n)))
+(rule raise-binder (read (raise $s ($low (lam (@apply $B ^0))) ($op $x $hb)) (binds $op $low))
+  (absent (constant $x)) (make (ask-fresh $x $s)))
+(rule raise-binder-body (read (raise $s ($low (lam (@apply $B ^0))) ($op $x $hb)) (binds $op $low) (fresh $x $s))
+  (make (raise (scope $x $s) (@apply $B (named $x)) $hb)))
+(rule raise-binder-is (read (raise $s ($low (lam (@apply $B ^0))) ($op $x $hb)) (binds $op $low)
+                            (raised (scope $x $s) (@apply $B (named $x)) $hb $rb))
+  (make (raised $s ($low (lam (@apply $B ^0))) ($op $x $hb) ($op $x $rb))))
+(rule raise-function (read (raise $s (lam (@apply $B ^0)) (fn $x $hb))) (absent (constant $x))
+  (make (ask-fresh $x $s)))
+(rule raise-function-body (read (raise $s (lam (@apply $B ^0)) (fn $x $hb)) (fresh $x $s))
+  (make (raise (scope $x $s) (@apply $B (named $x)) $hb)))
+(rule raise-function-is (read (raise $s (lam (@apply $B ^0)) (fn $x $hb))
+                              (raised (scope $x $s) (@apply $B (named $x)) $hb $rb))
+  (make (raised $s (lam (@apply $B ^0)) (fn $x $hb) (fn $x $rb))))
+(rule fresh-none (read (ask-fresh $x none)) (make (fresh $x none)))
+(rule fresh-step (read (ask-fresh $x (scope $y $r))) (check (/= $x $y)) (make (ask-fresh $x $r)))
+(rule fresh-is (read (ask-fresh $x (scope $y $r)) (fresh $x $r)) (check (/= $x $y)) (make (fresh $x (scope $y $r))))
+(rule raise-binary (read (raise $s ($op $a $b) ($op $ha $hb)) (binary $op)) (make (raise $s $a $ha) (raise $s $b $hb)))
+(rule raise-binary-is (read (raise $s ($op $a $b) ($op $ha $hb)) (binary $op) (raised $s $a $ha $ra) (raised $s $b $hb $rb))
+  (make (raised $s ($op $a $b) ($op $ha $hb) ($op $ra $rb))))
+(rule raise-apply (read (raise $s (app $f $a) ($hf $ha))) (make (raise $s $f $hf) (raise $s $a $ha)))
+(rule raise-apply-is (read (raise $s (app $f $a) ($hf $ha)) (raised $s $f $hf $rf) (raised $s $a $ha $ra))
+  (make (raised $s (app $f $a) ($hf $ha) ($rf $ra))))
+(rule raise-apply2 (read (raise $s (app (app $f $a) $b) ($hf $ha $hb))) (absent (binds $hf $l)) (absent (binary $hf))
+  (make (raise $s $f $hf) (raise $s $a $ha) (raise $s $b $hb)))
+(rule raise-apply2-is (read (raise $s (app (app $f $a) $b) ($hf $ha $hb)) (raised $s $f $hf $rf) (raised $s $a $ha $ra)
+                            (raised $s $b $hb $rb))
+  (absent (binds $hf $l)) (absent (binary $hf))
+  (make (raised $s (app (app $f $a) $b) ($hf $ha $hb) ($rf $ra $rb))))
+
+; A claim with a proof: propose the claim to check, and show what the checker proved.
+(rule claim-lower (read (claim $n $s $p)) (make (lower empty $s)))
+(rule claim-propose (read (claim $n $s $p) (lowered empty $s $a)) (make (nameless-claim $n $a $p) (check-proof empty $a $p)))
+(rule claim-raise (read (claim $n $s $p) (proved-nameless $n $a $p)) (make (raise none $a $s)))
+(rule claim-shown (read (claim $n $s $p) (proved-nameless $n $a $p) (raised none $a $s $shown)) (make (shown $n $shown)))
+; An equation cited as eta or beta, the same way.
+(rule eta-lower (read (prove $n $s eta)) (make (lower empty $s)))
+(rule eta-propose (read (prove $n $s eta) (lowered empty $s $a)) (make (nameless-prove $n $a eta)))
+(rule beta-lower (read (prove $n $s beta)) (make (lower empty $s)))
+(rule beta-propose (read (prove $n $s beta) (lowered empty $s $a)) (make (nameless-prove $n $a beta)))
+(rule prove-raise (read (prove $n $s $how) (proved-nameless $n $a $how)) (make (raise none $a $s)))
+(rule prove-shown (read (prove $n $s $how) (proved-nameless $n $a $how) (raised none $a $s $shown)) (make (shown $n $shown)))

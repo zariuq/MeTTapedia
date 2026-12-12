@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.PackageDefinitionOwnership
+module
+
+public import Mettapedia.Languages.OpenTheory.PackageDefinitionOwnership
 
 /-!
 # Controls for package-level OpenTheory definition ownership
@@ -7,6 +9,8 @@ The positive controls distinguish provenance identity from printed-name
 ownership.  The negative control exercises the exact cross-package clash that
 is rejected by the pinned package-combination layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory.PackageDefinitionOwnershipCanary
 

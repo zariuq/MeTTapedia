@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.RevisionPortfolio
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.GraphTheory.Representation.RevisionPortfolio
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Finite hypergraphs as incidence GSLTs
@@ -9,6 +11,8 @@ contains.  Its two-section graph is useful for ordinary adjacency algorithms,
 but it forgets which pairs belonged to one common higher-arity occurrence.
 The Levi graph retains incidence by using separate vertex and hyperedge nodes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.Hypergraph
 

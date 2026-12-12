@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RhoRuntimeSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RhoRuntimeSource
 
 /-!
 # Complete rho query packets modulo quote-drop
@@ -16,6 +18,8 @@ Continuation code uses the scheduler snapshot returned by the target engine.
 The output checker compares every packet field, including premise histories and
 origins, with the independent Lean search before interpreting its verdict.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -146,12 +150,14 @@ def fixtures : List Fixture := [
 def helpers : String :=
   helperSource.text
 
-private def render (atom : Atom) : IO String :=
+protected def render (atom : Atom) : IO String :=
   match ReadAfterRender.render? atom with
   | some text => pure text
   | none => throw (IO.userError "Rho query packet has no exact source rendering")
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RhoRuntime (render)
 
-private def data (atom : Atom) : IO String := do pure ("(quote " ++ (← render atom) ++ ")")
+protected def data (atom : Atom) : IO String := do pure ("(quote " ++ (← render atom) ++ ")")
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RhoRuntime (data)
 
 def code (fixture : Fixture) (snapshot : Option Atom := none) (work : Option Nat := none) : IO String := do
   let plan ← render (planAtom spec)
@@ -170,7 +176,7 @@ def code (fixture : Fixture) (snapshot : Option Atom := none) (work : Option Nat
     "  (case $begun\n" ++
     "    (((ClassMachine $phase $committed $initial $states $receipts) " ++ body ++ "))))")
 
-private def control (fixture : Fixture) (expression : String) : IO String := do
+def control (fixture : Fixture) (expression : String) : IO String := do
   let wanted ← data fixture.packet
   pure ("!(let $packet " ++ expression ++ "\n" ++
     "  (let $printed (println! (RhoNativePacket " ++ reprStr fixture.label ++ " $packet))\n" ++

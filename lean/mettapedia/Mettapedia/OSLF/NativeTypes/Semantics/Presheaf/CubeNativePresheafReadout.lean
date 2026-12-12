@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativePresheafModel
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativePresheafModel
 
 /-!
 # Original native parser reads the independent cube enrichment
@@ -7,6 +9,9 @@ The actual raw syntax is evaluated by the existing common native interpreter.
 Code and typing-family reads preserve the ordered semantic arguments, and the
 closed certified code declarations parse to their constructed Sigma meanings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeInstalledScope
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReportSupport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeInstalledScope
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReportSupport
 
 /-!
 # A generated function return reaches the indexed cast
@@ -9,6 +11,8 @@ Its checked child allocates a private name, then the type search can
 allocate more. The two extensions compose; neither changes the names
 of the reached caller or the scope at which the return is delivered.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

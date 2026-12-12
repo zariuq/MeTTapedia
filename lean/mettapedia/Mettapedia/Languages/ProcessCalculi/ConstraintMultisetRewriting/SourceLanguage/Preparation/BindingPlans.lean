@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
-import Mettapedia.Machines.Specialization.Assembly
-import Mettapedia.OSLF.Syntax.ContextualFiniteSupport
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+public import Mettapedia.Machines.Specialization.Assembly
+public import Mettapedia.OSLF.Syntax.ContextualFiniteSupport
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Static lexical binding plans
@@ -15,6 +17,8 @@ The plan preserves the source's equations rather than replacing them by
 ground values. In particular, unresolved variables and aliases shared
 by a returned value and a continuation remain shared.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

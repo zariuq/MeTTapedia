@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAddressedEquationBranch
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEStoredEquationReceipts
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAddressedEquationBranch
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEStoredEquationReceipts
 
 /-! # Checked lookup declines, duplicate alternatives and changed frames -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEAddressedEquationControls
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEPinnedEquationCommit
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEmission
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEPinnedEquationCommit
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEmission
 
 /-! # Entry, original retry and exhaustion of one HE equation lookup
 
@@ -7,6 +9,9 @@ The retained word is the original completed lookup, not a second run.
 A citation identifies an external lookup ticket as well as coordinates
 inside the word. The caller owns the freshness and lifetime of its tickets.
 No witness here forces evaluation of an alternative an evaluator discarded. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationRetryCursor
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -90,7 +95,7 @@ inductive Verdict where
 /-- The owned case already carries the original schema. The borrowed case
 consults the retained reader at the original slot, not the current guest
 declaration index. An unavailable retained object yields no comparison. -/
-private def checkFrom (call : Invocation) (i : Nat) (source : Offer → Option Atom)
+def checkFrom (call : Invocation) (i : Nat) (source : Offer → Option Atom)
     (p : Completed.Policy) (out : Frame) (guest : Store Nat) (dst : Address Nat)
     (q : TracedFiringPolicy.Strategy Nat C) (writer : Write Nat → StrategyReads.Q Nat Bool)
     (k : EquationStore Tree) (claim : Citation) : Verdict :=
@@ -105,8 +110,8 @@ private def checkFrom (call : Invocation) (i : Nat) (source : Offer → Option A
           | none => .refused
           | some world => .published world
 
-private def owned (o : Offer) : Option Atom := some (raw o.work)
-private def borrowed (s : StampedSnapshots.Store Atom) (r : StampedSnapshots.Reader) (o : Offer) : Option Atom :=
+def owned (o : Offer) : Option Atom := some (raw o.work)
+def borrowed (s : StampedSnapshots.Store Atom) (r : StampedSnapshots.Reader) (o : Offer) : Option Atom :=
   if o.slot < r.ceiling then (StampedSnapshots.atTime s r.time o.slot).map Prod.snd else none
 
 private theorem historical_offers {m : StampedSnapshots.Machine Atom} (events : List (StampedSnapshots.Event Atom))

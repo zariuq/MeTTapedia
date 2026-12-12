@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.PaperRho
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRho
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 
 /-!
 # Parallel replacement for the literal-slot rho profile
@@ -17,6 +19,8 @@ The result is extensional: it describes every one-step successor.
 The component classes below are quotients, not executable key codes.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Contracts.PaperRho
@@ -25,7 +29,7 @@ abbrev ProcessClass := Quotient processEquations
 
 def ofProcess (p : Process) : ProcessClass := Quotient.mk _ p
 
-private def classAdd (p q : ProcessClass) : ProcessClass :=
+def classAdd (p q : ProcessClass) : ProcessClass :=
   Quotient.liftOn₂ p q (fun a b => ofProcess (.par a b))
     (fun _ _ _ _ left right => Quotient.sound (.par left right))
 
@@ -173,11 +177,11 @@ theorem competing_successors :
   · simp [first, components]
   · exact fun same => alias_separation.2.1 (.symm ((procEq_iff_components).mpr same))
 
-private def payload : Process := .drop base
-private def insertion : Process := .par payload .zero
-private def forwards : Process := .send (.bound 0) .zero
-private def forwarded (p : Process) : Process := .send (.quote p) .zero
-private def withOffer (p : Process) : Process :=
+def payload : Process := .drop base
+def insertion : Process := .par payload .zero
+def forwards : Process := .send (.bound 0) .zero
+def forwarded (p : Process) : Process := .send (.quote p) .zero
+def withOffer (p : Process) : Process :=
   .par (.send base p) (.receive base forwards)
 
 private theorem payloadScoped : ScopedProcess 0 payload := .drop (.literal .zero)

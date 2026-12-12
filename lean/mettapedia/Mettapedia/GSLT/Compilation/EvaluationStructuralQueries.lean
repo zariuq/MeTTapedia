@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
-import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
 
 /-! # Fair finite-prefix queries over recursive data evaluation
 
@@ -7,6 +9,9 @@ The public answer-demand scheduler walks one breadth-first frontier at a time.
 Each occurrence keeps its guest-witness word in reverse order until publication.
 A visible value can be shared by several derivations.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -27,7 +32,7 @@ def publish : Thread → Option (List Witness × Pattern)
 def Program.ask (p : Program) (env : Engine.RelationEnv) (t : Pattern) (rounds : Nat) (q : AnswerDemand) :=
   q.run (p.advance env) publish rounds [([], .run (.eval t) [])]
 
-private def extend (revEvents : List Witness) (a : List Witness × Pattern) :=
+def extend (revEvents : List Witness) (a : List Witness × Pattern) :=
   (revEvents.reverse ++ a.1,a.2)
 
 /-- The whole ordered reporting layer equals the list of source-machine

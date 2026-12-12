@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationProfiles
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
-import Mettapedia.OSLF.Syntax.RhoScopedParallelSourceAdequacy
-import Mettapedia.OSLF.Syntax.RhoPayloadResources
-import Mettapedia.OSLF.Syntax.RhoPayloadParameterizedRuntime
-import Mettapedia.OSLF.Syntax.RhoCanonicalWholeNameAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationProfiles
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelSourceAdequacy
+public import Mettapedia.OSLF.Syntax.RhoPayloadResources
+public import Mettapedia.OSLF.Syntax.RhoPayloadParameterizedRuntime
+public import Mettapedia.OSLF.Syntax.RhoCanonicalWholeNameAdmission
 
 /-!
 # Scoped rho/CMR adequacy with one shared interpretation of every occurrence
@@ -23,6 +25,9 @@ The source equations include name quote/drop; admitting operational process
 Drop remains a separate choice of rule profile. Event identities and physical
 selection order are not quotiented into the endpoint comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
-import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameMachinePhysicalRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
+public import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameMachinePhysicalRefinement
 
 /-!
 # Exact-selection compilation for first-order proof machines
@@ -16,6 +18,8 @@ The result describes the direct native execution path: a successful compiled
 fold has exactly the source fold's stack, including every failure.  No proof
 article is replayed to establish this equality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExactFrameProofCompilation
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunication
-import Mettapedia.OSLF.Syntax.ContextualRigidTerms
-import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunication
+public import Mettapedia.OSLF.Syntax.ContextualRigidTerms
+public import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
 
 /-!
 # Two-sided COMM answers reach retained sender continuations
@@ -10,6 +12,9 @@ receiver payload equation additionally binds its shared data. The receiver
 schema's private payload local is opened in a different scope from the
 rule's payload local, and its lexical channel remains an explicit capture.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

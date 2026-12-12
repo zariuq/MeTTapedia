@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.CarrierObjectClosureTransport
-import Mettapedia.OSLF.Framework.DisplayedContextProfileTransport
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundation
+module
+
+public import Mettapedia.OSLF.Framework.CarrierObjectClosureTransport
+public import Mettapedia.OSLF.Framework.DisplayedContextProfileTransport
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundation
 
 /-!
 # Structural transport of selected native-type demands
@@ -17,6 +19,9 @@ cannot disappear.  Keeping these two strengths separate prevents a
 many-to-one source translation from masquerading as slot-preserving
 compilation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

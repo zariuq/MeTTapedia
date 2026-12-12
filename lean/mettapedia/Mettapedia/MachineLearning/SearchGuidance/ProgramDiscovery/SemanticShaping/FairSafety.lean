@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.RepairBoundary
-import Mettapedia.GSLT.LanguageDef.Gauthier.CertifiedMask
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.RepairBoundary
+public import Mettapedia.GSLT.LanguageDef.Gauthier.CertifiedMask
 
 /-!
 # Checker safety and fair baseline reachability
@@ -9,6 +11,9 @@ change checker acceptance.  A periodic two-queue scheduler gives every
 baseline rank an explicit submission time while reserving a positive fraction
 of submissions for the baseline queue.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping
 

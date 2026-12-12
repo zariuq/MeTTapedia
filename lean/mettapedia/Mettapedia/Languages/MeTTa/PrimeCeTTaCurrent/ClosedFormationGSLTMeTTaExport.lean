@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.ClosedFormationGSLT
-import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.ClosedFormationGSLT
+public import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 
 /-!
 # Export the closed structural formation profile
@@ -9,6 +11,9 @@ The emitted artifact is the ordinary generic-inference-checker image used by
 compile-time specializers and independent RawProof replay.  It contains no
 runtime search policy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.ClosedFormationGSLTMeTTaExport
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.EquationCallSemantics
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.EquationCallSemantics
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Occurrence-bearing equation-call receipt checking
@@ -15,6 +17,8 @@ The producer obligation remains empirical: the native runtime must emit traces
 accepted by this checker.  The runtime tournament and killed mutations test that
 obligation separately.
 -/
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

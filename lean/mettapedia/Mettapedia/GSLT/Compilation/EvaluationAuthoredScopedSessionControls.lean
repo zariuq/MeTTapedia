@@ -1,7 +1,15 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
-import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
+public import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+public meta import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedMachine
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
 
 /-! # Two strategies choose different physical ports of the same stored pair -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.SessionControls
 open Mettapedia.OSLF.MeTTaIL

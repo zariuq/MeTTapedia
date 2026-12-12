@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionExecution
 
 /-!
 # Complete authored type-definition events
@@ -8,6 +10,9 @@ the command's name and premise guards, and both inner publications execute
 in the same source machine. This path does not itself authorize an initial
 proof cache or identify native dependent equality with HOL equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

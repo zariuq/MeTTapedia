@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DependencyExtensionalityReadoutSquare
+module
+
+public import Mettapedia.TypeTheory.DependencyExtensionalityReadoutSquare
 
 /-!
 # Application-extensional collapse of a dependent function space
@@ -18,6 +20,8 @@ This is a local extensional reflection of one function space.  It does not
 globally quotient syntax, proof routes, code, occurrences, provenance, or
 cost, and it does not select an equality discipline for an entire language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

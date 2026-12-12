@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
-import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
-import Mettapedia.OSLF.Syntax.ContextualEquationInstances
-import Mettapedia.OSLF.Syntax.EquationalQuotient
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
+public import Mettapedia.OSLF.Syntax.ContextualEquationInstances
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
 
 /-!
 # Typed scope equations on the authored pi signature
@@ -21,6 +23,9 @@ The raw equation compiler currently does not accept binding metavariables, and
 no automatic compilation or full named-structural-congruence comparison is
 asserted here. Atomic-name admissibility remains a separate fragment boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.StaticEquations
 
@@ -123,14 +128,14 @@ abbrev outsideIndex : Fin metavariables.length := ⟨2, by decide⟩
 abbrev otherIndex : Fin metavariables.length := ⟨3, by decide⟩
 abbrev schemaSignature := withMetas signature metavariables
 
-private def schemaNil {Γ : Ctx schemaSignature} : Term schemaSignature Γ processSort :=
+def schemaNil {Γ : Ctx schemaSignature} : Term schemaSignature Γ processSort :=
   .op (.inl nilOperator) .nil
 
-private def schemaParallel {Γ : Ctx schemaSignature}
+def schemaParallel {Γ : Ctx schemaSignature}
     (left right : Term schemaSignature Γ processSort) : Term schemaSignature Γ processSort :=
   .op (.inl parallelOperator) (.cons left (.cons right .nil))
 
-private def schemaRestriction {Γ : Ctx schemaSignature}
+def schemaRestriction {Γ : Ctx schemaSignature}
     (body : Term schemaSignature (nameSort :: Γ) processSort) :
     Term schemaSignature Γ processSort :=
   .op (.inl restrictionOperator) (.cons body .nil)
@@ -140,7 +145,7 @@ private def schemaInput {Γ : Ctx schemaSignature} (channel : Term schemaSignatu
     Term schemaSignature Γ processSort :=
   .op (.inl inputOperator) (.cons channel (.cons body .nil))
 
-private def schemaReplication {Γ : Ctx schemaSignature} (process : Term schemaSignature Γ processSort) :
+def schemaReplication {Γ : Ctx schemaSignature} (process : Term schemaSignature Γ processSort) :
     Term schemaSignature Γ processSort :=
   .op (.inl replicationOperator) (.cons process .nil)
 
@@ -224,7 +229,7 @@ def equations : List (EqAxiom signature metavariables) :=
     replicationPar, replicationIdempotent]
 
 private def identitySub (Γ : Ctx signature) : Sub signature Γ Γ := fun _ v => .var v
-private def emptySub (Γ : Ctx signature) : Sub signature [] Γ := fun _ v => nomatch v
+def emptySub (Γ : Ctx signature) : Sub signature [] Γ := fun _ v => nomatch v
 private def localOne (Γ : Ctx signature) : Sub signature [nameSort] (nameSort :: Γ) :=
   liftSub (emptySub Γ) [nameSort]
 private def localTwo (Γ : Ctx signature) :

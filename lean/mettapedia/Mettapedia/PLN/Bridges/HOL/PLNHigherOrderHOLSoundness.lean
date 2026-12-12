@@ -1,6 +1,10 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLRules
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLRules
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
+public import Mettapedia.Logic.HOL.Soundness
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSoundness
 

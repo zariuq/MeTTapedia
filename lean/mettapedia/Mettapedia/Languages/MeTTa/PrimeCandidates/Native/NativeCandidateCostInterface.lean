@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptPolicyAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostElaborationKeyTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptPolicyAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostElaborationKeyTransport
 
 /-!
 # Language-independent cost, receipt and replay interface
@@ -17,3 +19,5 @@ A consumer of this module may state scheduling, metering, receipt, cache, and
 replay obligations for any `Cost.Layer`.  Concrete inhabitants and
 language-specific counterexamples belong in separate annexes.
 -/
+
+@[expose] public section

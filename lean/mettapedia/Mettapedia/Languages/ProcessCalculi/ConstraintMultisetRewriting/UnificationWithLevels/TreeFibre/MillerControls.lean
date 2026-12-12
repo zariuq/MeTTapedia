@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecided
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.PatternRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecided
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.PatternRules
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Controls for the Miller solver, in the tree's tower
@@ -25,6 +28,9 @@ The Miller solver at the tower's facts, with `legacyGround : U0` as the inhabita
 * **The same local twice, not a pattern** (`twice_*`): `λ y. F y y ≐ λ y. y`; not read as a Miller equation,
   outside the fragment, and the solver stops postponed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

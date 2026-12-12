@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Compact
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Compact
 
 /-!
 # Semantic typing of compact elements
@@ -45,6 +47,8 @@ monotone in the type (`TyTok.mono`, the paper's Proposition 2.17), and the
 typed elements of a type are closed under joins by definition. The least
 element is an element of every type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

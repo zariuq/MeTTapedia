@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances
-import Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances
+public import Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls
+
+@[expose] public section
 
 /-!
 # Controls for the triples under binding declarations

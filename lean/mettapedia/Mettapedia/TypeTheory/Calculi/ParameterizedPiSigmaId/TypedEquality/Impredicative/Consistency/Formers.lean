@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
 
 /-!
 # Type formers as terms of universes
@@ -15,6 +17,8 @@ and related endpoints relate the same pairs.
 A context may also be converted along a type equality at a universe: related
 substitutions for the one extension are related substitutions for the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

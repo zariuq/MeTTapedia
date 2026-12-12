@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Chronological proof-DAG checking
@@ -14,6 +16,8 @@ The logical environment below also retains the recursively reconstructed
 is ghost evidence used to establish that successful chronological checking
 expands to a proof accepted by the ordinary tree checker.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceCheckerDAG
 
@@ -615,29 +619,29 @@ theorem checkStreamingDAGBlocks_exact_derivation
 
 /-! ## Executable boundary fixtures -/
 
-private def fixtureA : Pattern := .apply "DAGA" []
-private def fixtureB : Pattern := .apply "DAGB" []
-private def fixtureC : Pattern := .apply "DAGC" []
+def fixtureA : Pattern := .apply "DAGA" []
+def fixtureB : Pattern := .apply "DAGB" []
+def fixtureC : Pattern := .apply "DAGC" []
 
-private def fixtureAxA : RuleSchema :=
+def fixtureAxA : RuleSchema :=
   { id := ⟨"dag-ax-a"⟩
     metavariables := []
     premises := []
     conclusion := fixtureA }
 
-private def fixtureAxB : RuleSchema :=
+def fixtureAxB : RuleSchema :=
   { id := ⟨"dag-ax-b"⟩
     metavariables := []
     premises := []
     conclusion := fixtureB }
 
-private def fixtureCombine : RuleSchema :=
+def fixtureCombine : RuleSchema :=
   { id := ⟨"dag-combine"⟩
     metavariables := []
     premises := [fixtureA, fixtureB]
     conclusion := fixtureC }
 
-private def fixturePresentation : CalculusLanguageDef :=
+def fixturePresentation : CalculusLanguageDef :=
   { toLanguageDef := LanguageDef.empty "inference-dag-fixture"
     judgments :=
       [{ head := "DAGA", arity := 0 },
@@ -650,7 +654,7 @@ private theorem fixture_emptyLanguage_validate :
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [LanguageDef.empty, LanguageDef.typeNames]
 
-private theorem fixturePresentation_valid :
+theorem fixturePresentation_valid :
     fixturePresentation.isValid = true := by
   simp [fixturePresentation, CalculusLanguageDef.isValid,
     CalculusLanguageDef.judgmentSignatureValid, CalculusLanguageDef.judgmentHeads,
@@ -668,21 +672,21 @@ private theorem fixturePresentation_valid :
     Pattern.hasCanonicalBinderMetadataList]
   decide
 
-private def fixtureValidated : ValidatedCalculusLanguageDef :=
+def fixtureValidated : ValidatedCalculusLanguageDef :=
   ⟨fixturePresentation, fixturePresentation_valid⟩
 
-private def fixtureNodeA : DAGNode :=
+def fixtureNodeA : DAGNode :=
   { id := 0, ruleInstance := ⟨⟨"dag-ax-a"⟩, []⟩, children := [] }
 
-private def fixtureNodeB : DAGNode :=
+def fixtureNodeB : DAGNode :=
   { id := 1, ruleInstance := ⟨⟨"dag-ax-b"⟩, []⟩, children := [] }
 
-private def fixtureNodeC : DAGNode :=
+def fixtureNodeC : DAGNode :=
   { id := 2
     ruleInstance := ⟨⟨"dag-combine"⟩, []⟩
     children := [0, 1] }
 
-private def fixtureBlocks : List (List DAGNode) :=
+def fixtureBlocks : List (List DAGNode) :=
   [[fixtureNodeA, fixtureNodeB], [fixtureNodeC]]
 
 private theorem fixtureNodeA_instantiates :
@@ -747,7 +751,7 @@ theorem fixture_duplicate_id_reject :
     resolveChildren?, findEntry?, fixtureNodeA, fixtureNodeB, fixtureNodeC,
     fixtureNodeA_instantiates, fixtureNodeB_instantiates]
 
-private def fixtureStreamingBlocks : List (List StreamingDAGNode) :=
+def fixtureStreamingBlocks : List (List StreamingDAGNode) :=
   [[{ node := fixtureNodeA, releases := [] },
     { node := fixtureNodeB, releases := [] }],
    [{ node := fixtureNodeC, releases := [0, 1] }]]

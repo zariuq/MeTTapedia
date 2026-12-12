@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
 
 /-!
 # The arithmetic that the kernel uses, as rules on numbers in unary
@@ -31,6 +33,9 @@ faults.
 Not given: `nik:nat-monus`, `nik:nat-max`, `nik:nat-le`, and the product and
 division of the larger host; no program of the kernel calls them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

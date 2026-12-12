@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupHitAdvanceCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupHitAdvanceCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupHitAdvanceCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupHitProbeCanary
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedPremiseSkeleton
-import Mettapedia.OSLF.Syntax.ScopedRuleConstructorFrame
-import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedPremiseSkeleton
+public import Mettapedia.OSLF.Syntax.ScopedRuleConstructorFrame
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
 
 /-!
 # A fixed finite presentation of authored scoped operational shapes
@@ -12,6 +14,9 @@ the recursive premise judgments under their local binder contexts. Runtime
 firings project to these shapes. A reverse tree/execution correspondence is
 not asserted here: selected oracle ordinals are additional event data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

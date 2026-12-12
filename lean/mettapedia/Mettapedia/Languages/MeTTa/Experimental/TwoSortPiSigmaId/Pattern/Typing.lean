@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.BinderOps
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Fragment
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.BinderOps
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Fragment
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # the two-sort experiment: Typing and Conversion (Locally Nameless)
@@ -34,6 +36,9 @@ Most recently bound variable is at the head.
 - Martin-Löf, "Intuitionistic Type Theory" (1984)
 - Adjedj et al., "Martin-Löf à la Coq" (2023, arXiv:2310.06376)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Typing
 

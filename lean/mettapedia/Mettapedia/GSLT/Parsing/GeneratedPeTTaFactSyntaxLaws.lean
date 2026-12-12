@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaFactSyntax
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternLaws
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaFactSyntax
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternLaws
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Soundness and completeness of the generic-fact syntax check
@@ -10,6 +12,8 @@ equation, including its pattern and result. Freshness is checked on the
 rendered head. The laws concern the unconditional generic branch, before
 joining its operational interpretation to the rest of the compiler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

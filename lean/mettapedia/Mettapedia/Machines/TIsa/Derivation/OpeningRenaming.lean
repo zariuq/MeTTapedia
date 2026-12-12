@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.Derivation.FiniteRenaming
-import Mettapedia.Machines.TIsa.Derivation.SymbolicAllocation
-import Mettapedia.Machines.TIsa.Derivation.SymbolicJointReopening
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FreshResultNames
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.FiniteRenaming
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicAllocation
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicJointReopening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FreshResultNames
 
 /-!
 # Freshen the whole opened batch with one renaming
@@ -13,6 +15,9 @@ member, and is the identity on what the incoming state mentions.
 This is suitable for transporting a serial prefix without renaming
 the members independently and accidentally breaking their sharing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

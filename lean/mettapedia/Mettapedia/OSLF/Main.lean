@@ -1,621 +1,626 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Semantics
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.ScopedSyntax
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.MatchEvidence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ContextualCommunication
-import Mettapedia.OSLF.Framework.RewriteSystem
-import Mettapedia.OSLF.Framework.RedexPosition
-import Mettapedia.OSLF.Framework.GeneratedHypercube
-import Mettapedia.OSLF.Framework.GeneratedHypercubeInstances
-import Mettapedia.OSLF.Framework.GeneratedModality
-import Mettapedia.OSLF.Framework.GeneratedModalFamily
-import Mettapedia.OSLF.Framework.GeneratedModalityRho
-import Mettapedia.OSLF.Framework.RelyPossiblyScheme
-import Mettapedia.OSLF.Framework.RhoInstance
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.OSLF.Framework.InitialModalSchema
-import Mettapedia.OSLF.Framework.PureInternalization
-import Mettapedia.OSLF.Framework.ArithmeticEquationCalculus
-import Mettapedia.UniversalAlgebra.OSLF.ModalSemantics
-import Mettapedia.UniversalAlgebra.SemanticService.Authority
-import Mettapedia.OSLF.Framework.InitialityConsistencySeparation
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.Framework.LanguageMorphism
-import Mettapedia.OSLF.Framework.LanguageEqCategory
-import Mettapedia.OSLF.Framework.LanguageEqCategoryLaws
-import Mettapedia.OSLF.Framework.ModeTheory
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
-import Mettapedia.OSLF.Framework.Mode2Skeleton
-import Mettapedia.OSLF.Framework.Mode2PureBoundary
-import Mettapedia.OSLF.Framework.Mode2SkeletonLaws
-import Mettapedia.OSLF.Framework.ModeMapPredCommutingSquares
-import Mettapedia.OSLF.Framework.MATTProvableNow
-import Mettapedia.OSLF.Framework.MATTClaimMap
-import Mettapedia.OSLF.Framework.FULLStatus
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.SelectedNativeTypeCalculusCompilerTransport
-import Mettapedia.OSLF.Framework.DisplayedRewriteOccurrenceTyping
-import Mettapedia.OSLF.StructuralModal.Recursive
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
-import Mettapedia.OSLF.Framework.GeneratedTyping
-import Mettapedia.OSLF.Framework.ToposReduction
-import Mettapedia.OSLF.Framework.LanguagePresheafSharing
-import Mettapedia.OSLF.Framework.LambdaInstance
-import Mettapedia.OSLF.Framework.PetriNetInstance
-import Mettapedia.OSLF.Framework.TinyMLInstance
-import Mettapedia.OSLF.Framework.MeTTaMinimalInstance
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.ConstructorFibration
-import Mettapedia.OSLF.Framework.ModalEquivalence
-import Mettapedia.OSLF.Framework.DerivedTyping
-import Mettapedia.OSLF.Framework.PLNSelectorGSLT
-import Mettapedia.OSLF.Framework.PLNSelectorLanguageDef
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.Languages.MeTTa.OSLFCore.Premises
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
-import Mettapedia.OSLF.Framework.MeTTaFullLegacyInstance
-import Mettapedia.OSLF.Framework.MeTTaLegacyToNTT
-import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
-import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
-import Mettapedia.OSLF.Framework.ModalSubobjectBridge
-import Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
-import Mettapedia.OSLF.Formula
-import Mettapedia.GSLT.LanguageDef.BinderAlphaSemantics
-import Mettapedia.GSLT.LanguageDef.DerivedEquationCanaries
-import Mettapedia.OSLF.StructuralModal.EquationInvariance
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpatialReadingCanary
-import Mettapedia.GSLT.Logic.HennessyMilnerDirections
-import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
-import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
-import Mettapedia.OSLF.Framework.ObserverExtension
-import Mettapedia.OSLF.Framework.ObserverBisimilarity
-import Mettapedia.OSLF.Framework.ObserverReconstruction
-import Mettapedia.OSLF.Framework.FormulaFixpoint
-import Mettapedia.OSLF.Framework.TubeShape
-import Mettapedia.OSLF.Framework.GeneratedScope
-import Mettapedia.OSLF.Framework.GeneratedScopeRho
-import Mettapedia.OSLF.Framework.SourceGenerator
-import Mettapedia.OSLF.StructuralModal.AdmissibleEquations
-import Mettapedia.OSLF.Framework.ScopeComparison
-import Mettapedia.OSLF.Framework.SortedEquationFrame
-import Mettapedia.OSLF.Framework.GeneratorLength
-import Mettapedia.GSLT.Dynamics.EvidenceWeighting
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformSlotLaws
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformValidation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformModalFamily
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformLabels
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformSubstitutability
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquations
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquationDiscipline
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformSourceScope
-import Mettapedia.OSLF.Framework.RelyPossiblyTypeFormer
-import Mettapedia.OSLF.Framework.GeneratedScopeSignature
-import Mettapedia.GSLT.Logic.LeastEnablerBox
-import Mettapedia.GSLT.Logic.IPOBox
-import Mettapedia.GSLT.Logic.RelativePushout
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
-import Mettapedia.GSLT.Logic.BagRelativePushout
-import Mettapedia.GSLT.Logic.RedexRelativeEnabling
-import Mettapedia.GSLT.Logic.ParallelLeastEnablerFails
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.AdmissibleContexts
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
-import Mettapedia.OSLF.Framework.FormulaAdequacy
-import Mettapedia.OSLF.Framework.EnumeratedAdequacy
-import Mettapedia.OSLF.Framework.IndexedOperationalAdequacy
-import Mettapedia.OSLF.StructuralModal.BehaviouralAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionInterpretationCanary
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.GSLT.Logic.HigherOrderHML
-import Mettapedia.GSLT.Logic.HigherOrderHMLControls
-import Mettapedia.GSLT.Logic.MinimalEnablingContext
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
-import Mettapedia.OSLF.Framework.HigherOrderNativeTypeControls
-import Mettapedia.OSLF.Framework.ConcreteHennessyMilnerBridge
-import Mettapedia.OSLF.Framework.MinimalContextNativeTypes
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerInstance
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.BackwardBranchingBoundary
-import Mettapedia.OSLF.Decidability
-import Mettapedia.OSLF.QuantifiedFormula
-import Mettapedia.OSLF.QuantifiedFormula2
-import Mettapedia.OSLF.Framework.DistinctionGraph
-import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
-import Mettapedia.OSLF.Framework.DistinctionGraph.WorldModel
-import Mettapedia.OSLF.Framework.DistinctionGraph.Entropy
-import Mettapedia.OSLF.Bridges.Foundation.Kripke
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.OSLF.Syntax.PartialRenaming
-import Mettapedia.OSLF.Syntax.ScopedMatching
-import Mettapedia.OSLF.Syntax.RedexPositionIsExtraInput
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
-import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
-import Mettapedia.OSLF.Syntax.RhoSchemaSemanticNaturality
-import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
-import Mettapedia.OSLF.Syntax.AuthoredPositionedRulePolynomial
-import Mettapedia.OSLF.Syntax.AuthoredPositionedRootComparison
-import Mettapedia.OSLF.Syntax.RhoPositionedOperationalModel
-import Mettapedia.OSLF.Syntax.SemanticScopedPremiseInterpretation
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFreeGenerators
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextSemantics
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalRelativeLexClassification
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextChange
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalTotalContext
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierContext
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierSetSemantics
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierSetControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedFiniteContext
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedBaseChange
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFree
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFiniteContext
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedBaseChange
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedBindingRestriction
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonNaturality
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFoldComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetCoherence
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetProgramTransport
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetOperations
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetClassificationFold
-import Mettapedia.OSLF.Syntax.CategoricalBindingClosedTargetChange
-import Mettapedia.OSLF.Syntax.CategoricalBindingSquareTargetControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramProducts
-import Mettapedia.OSLF.Syntax.ContextualEquationInstances
-import Mettapedia.OSLF.Syntax.ContextualEquationCongruence
-import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
-import Mettapedia.OSLF.Syntax.CategoricalContextualSatisfactionEquivalence
-import Mettapedia.OSLF.Syntax.CategoricalVaryingEquationSatisfactionCounterexample
-import Mettapedia.OSLF.Syntax.MonoidContextualEquationControl
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionEquations
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionEvaluation
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionYonedaControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafExtensionFold
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramSelectedExponentials
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterApplication
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaVariableMeaning
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningApplication
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningRepresentatives
-import Mettapedia.OSLF.Syntax.CategoricalBindingGenericApplication
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramArgumentProjection
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramConstructorMetavariable
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderCurrying
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramDataProjections
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaStructured
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafProgramModel
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEvents
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafContextHom
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSubstitution
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafNaturalEvidence
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventFunctions
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafActions
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReduction
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSharedComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafExtensionControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedJsonClassifiedInstance
-import Mettapedia.OSLF.Syntax.IntrinsicScopedMonoidClassifiedInstance
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLambdaClassifiedMultiplicity
-import Mettapedia.OSLF.Syntax.IntrinsicScopedRhoExecutorClassifiedInstance
-import Mettapedia.OSLF.Syntax.IntrinsicScopedClassifiedTelescopeCoverageControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedClassifiedSubstitutionGapControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafLambdaControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafMultiplicityControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafCoproductControl
-import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionTargetChange
-import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCoproduct
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEvents
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEventsExtension
-import Mettapedia.OSLF.Syntax.PresheafEventImageComparisonControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedTelescopeCoverageControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionGapControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitution
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPresheaf
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClosedInterpretation
-import Mettapedia.OSLF.Syntax.ClosedBindingControl
-import Mettapedia.OSLF.Syntax.BindingOperationPresheaf
-import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheafControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalComparisonControls
-import Mettapedia.OSLF.Syntax.ModelPresheafExtraEventControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelHistory
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelModal
-import Mettapedia.OSLF.Syntax.LambdaModelHistoryModal
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelObservation
-import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
-import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
-import Mettapedia.OSLF.Syntax.ScopedOperationalPremiseModel
-import Mettapedia.OSLF.Syntax.IntrinsicRulePremiseRequest
-import Mettapedia.OSLF.Syntax.IntrinsicRuleActionComparison
-import Mettapedia.OSLF.Syntax.ScopedPremiseEvidenceComparison
-import Mettapedia.OSLF.Syntax.LambdaScopedEvidence
-import Mettapedia.OSLF.Syntax.SecondOrderContextCategory
-import Mettapedia.OSLF.Syntax.SecondOrderEquationUniversal
-import Mettapedia.OSLF.Syntax.MonoidSecondOrderEquations
-import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
-import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
-import Mettapedia.OSLF.Syntax.SecondOrderEquationRepresentability
-import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
-import Mettapedia.OSLF.Syntax.SecondOrderEquationLexCompletion
-import Mettapedia.OSLF.Syntax.SecondOrderEquationModelFiber
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalEventObject
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalHistory
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalClosedComparison
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalDiagramInterpretation
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalInstances
-import Mettapedia.OSLF.Syntax.PatternSecondOrderEquations
-import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
-import Mettapedia.OSLF.Syntax.RhoPayloadTranslation
-import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
-import Mettapedia.OSLF.Syntax.RhoWholeNameAdmission
-import Mettapedia.OSLF.Syntax.RhoCanonicalWholeNameAdmission
-import Mettapedia.OSLF.Syntax.RhoPayloadConstruction
-import Mettapedia.OSLF.Syntax.RhoPayloadResources
-import Mettapedia.OSLF.Syntax.RhoExecutorResources
-import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
-import Mettapedia.OSLF.Syntax.CategoricalBindingInterpretationMaps
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquivalence
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
-import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
-import Mettapedia.OSLF.Syntax.CategoricalBindingOperationalReindex
-import Mettapedia.OSLF.Syntax.CategoricalBindingEventEquivalence
-import Mettapedia.OSLF.Syntax.CategoricalBindingEventImage
-import Mettapedia.OSLF.Syntax.CategoricalScopedRuleActionMaps
-import Mettapedia.OSLF.Syntax.CategoricalScopedEventBaseChange
-import Mettapedia.OSLF.Syntax.CategoricalScopedEventContravariantTransport
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleInterpretation
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramCarrierMaps
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredScopedInterpretationMaps
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredOperationalModels
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredExtraEvents
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredReductionObservations
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredEventPaths
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredEventModal
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramRestriction
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredEventCocones
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredRulePolynomial
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleFamilyAlgebra
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleFamilyPolynomial
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredFreeAlgebraBoundary
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredNullaryFree
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredNullaryInstances
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredNullaryAdjunction
-import Mettapedia.OSLF.Syntax.IntrinsicCategoricalRuleMapComparison
-import Mettapedia.OSLF.Syntax.IntrinsicLambdaScopedConditionalExample
-import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
-import Mettapedia.OSLF.Syntax.RhoDropProfile
-import Mettapedia.OSLF.Syntax.RhoOperationalClosure
-import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
-import Mettapedia.OSLF.Syntax.RhoEventMultiplicity
-import Mettapedia.OSLF.Syntax.RewriteEventHistory
-import Mettapedia.OSLF.Syntax.RewriteClassEventHistory
-import Mettapedia.OSLF.Syntax.RewriteEventGraphObject
-import Mettapedia.OSLF.Syntax.ContextualRootEvents
-import Mettapedia.OSLF.Syntax.ContextualLocatedEvents
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
-import Mettapedia.OSLF.Syntax.ContextualEventHistoryComparison
-import Mettapedia.OSLF.Syntax.ContextualReductionSubobject
-import Mettapedia.OSLF.Syntax.FreeBindingTermsRho
-import Mettapedia.OSLF.Syntax.BindingSubstitutionAlgebraRho
-import Mettapedia.OSLF.Syntax.FreeBindingClone
-import Mettapedia.OSLF.Syntax.RhoSemanticMetavariables
-import Mettapedia.OSLF.Syntax.RhoEquationModelControls
-import Mettapedia.OSLF.Syntax.RhoFreeBindingEquationModel
-import Mettapedia.OSLF.Syntax.RhoDropBoundary
-import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
-import Mettapedia.OSLF.Syntax.RhoSubstitutionEncoding
-import Mettapedia.OSLF.Syntax.RhoEquationEncoding
-import Mettapedia.OSLF.Syntax.BindingEquationExtension
-import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
-import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
-import Mettapedia.OSLF.Syntax.RhoSourceEventComparison
-import Mettapedia.OSLF.Syntax.EquationExtensionEventGraph
-import Mettapedia.OSLF.Syntax.RhoEquationEventComparison
-import Mettapedia.OSLF.Syntax.RhoContextScopeComparison
-import Mettapedia.OSLF.Syntax.JsonTermRung
-import Mettapedia.OSLF.Syntax.JsonAuthoredComparison
-import Mettapedia.OSLF.Syntax.JsonCollectionRepresentationBoundary
-import Mettapedia.OSLF.Syntax.JsonTaggedDataEncoding
-import Mettapedia.OSLF.Syntax.MonoidEquationRung
-import Mettapedia.OSLF.Syntax.MonoidAuthoredComparison
-import Mettapedia.OSLF.Syntax.AlgebraicOperationalInstances
-import Mettapedia.OSLF.Syntax.MonoidFiniteModelBoundary
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
-import Mettapedia.OSLF.Syntax.LambdaAuthoredBoundary
-import Mettapedia.OSLF.Syntax.BinderLocalPremise
-import Mettapedia.OSLF.Syntax.LambdaIntrinsicPresentation
-import Mettapedia.OSLF.Syntax.ReductionSubobjectInstances
-import Mettapedia.OSLF.Syntax.LambdaReductionSubobject
-import Mettapedia.OSLF.Syntax.LambdaCategoricalModel
-import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
-import Mettapedia.OSLF.Syntax.LambdaFreePresheafEvents
-import Mettapedia.OSLF.Syntax.ContextualTermAbstraction
-import Mettapedia.OSLF.Syntax.BoundTermExponential
-import Mettapedia.OSLF.Syntax.LambdaExponentialComparison
-import Mettapedia.OSLF.Syntax.LambdaChosenExponential
-import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
-import Mettapedia.OSLF.Syntax.BindingEquationContextExtension
-import Mettapedia.OSLF.Syntax.BindingEquationOperationRepresentable
-import Mettapedia.OSLF.Syntax.RhoEquationContextRepresentability
-import Mettapedia.OSLF.Syntax.LawvereFiniteLimitBoundary
-import Mettapedia.OSLF.Syntax.FiniteLimitShapes
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
-import Mettapedia.OSLF.Syntax.FormalFiniteLimitObjects
-import Mettapedia.OSLF.Syntax.FormalFiniteLimitAuthoredBoundary
-import Mettapedia.OSLF.Syntax.CartesianContextModels
-import Mettapedia.OSLF.Syntax.CartesianContextProducts
-import Mettapedia.OSLF.Syntax.CartesianModelOrthogonality
-import Mettapedia.OSLF.Syntax.CartesianModelReflection
-import Mettapedia.OSLF.Syntax.CartesianModelLocalPresentability
-import Mettapedia.OSLF.Syntax.CartesianModelFinitePresentations
-import Mettapedia.OSLF.Syntax.CartesianModelFiniteGeneration
-import Mettapedia.OSLF.Syntax.CartesianModelSetSemantics
-import Mettapedia.OSLF.Syntax.CartesianModelLexRestriction
-import Mettapedia.OSLF.Syntax.CartesianModelLexTarget
-import Mettapedia.OSLF.Syntax.CartesianModelLexUniqueness
-import Mettapedia.OSLF.Syntax.CartesianModelLexGenerationDual
-import Mettapedia.OSLF.Syntax.CartesianModelLexInternalGeneration
-import Mettapedia.OSLF.Syntax.CartesianModelLexPropertyTransport
-import Mettapedia.OSLF.Syntax.CartesianModelLexRepresentability
-import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafExtension
-import Mettapedia.OSLF.Syntax.CartesianModelLexYonedaExtension
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetDescent
-import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetFullness
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
-import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
-import Mettapedia.OSLF.Syntax.CartesianModelFormalComparison
-import Mettapedia.OSLF.Syntax.CartesianModelSiftedColimits
-import Mettapedia.OSLF.Syntax.RhoCartesianContextModels
-import Mettapedia.OSLF.Syntax.RhoCartesianModelOrthogonality
-import Mettapedia.OSLF.Syntax.RhoCartesianModelReflection
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLocalPresentability
-import Mettapedia.OSLF.Syntax.RhoCartesianModelFiniteGeneration
-import Mettapedia.OSLF.Syntax.RhoCartesianModelSetSemantics
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexRestriction
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTarget
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexGenerationDual
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexInternalGeneration
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexPresheafExtension
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTargetEquivalence
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedPresheaves
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedExactInclusion
-import Mettapedia.OSLF.Syntax.FiniteLimitUniversalBoundary
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedAuthoredContexts
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedWithObjects
-import Mettapedia.OSLF.Syntax.RhoEventQuotientDescentBoundary
-import Mettapedia.OSLF.Syntax.RhoOperationalFiniteLimitCategory
-import Mettapedia.OSLF.Syntax.ClosedCommunicationInstances
-import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
-import Mettapedia.OSLF.Syntax.FreePresheafEventGeneratorMaps
-import Mettapedia.OSLF.Syntax.StableRewriteRelationBoundary
-import Mettapedia.OSLF.Syntax.RepresentedReductionTheory
-import Mettapedia.OSLF.Syntax.LanguageReductionRepresentation
-import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
-import Mettapedia.OSLF.Syntax.FreePresheafEventImage
-import Mettapedia.OSLF.Syntax.RhoSourceEquationLexClassification
-import Mettapedia.OSLF.Syntax.LambdaLexExponentialComparison
-import Mettapedia.OSLF.Syntax.ContextualExponentialStructure
-import Mettapedia.OSLF.Syntax.LambdaBetaEtaContextQuotient
-import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
-import Mettapedia.OSLF.Syntax.LambdaRuleTreeSubstitution
-import Mettapedia.OSLF.Syntax.LambdaRuleTreeSubstitutionComparison
-import Mettapedia.OSLF.Syntax.LambdaRuleLocalPremiseComparison
-import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
-import Mettapedia.OSLF.Syntax.CanonicalConditionalRuleFrames
-import Mettapedia.OSLF.Syntax.CanonicalConditionalOperationalClassification
-import Mettapedia.OSLF.Syntax.RhoCanonicalConditionalRuleFrames
-import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
-import Mettapedia.OSLF.Syntax.CanonicalRelationQueryTranslations
-import Mettapedia.OSLF.Syntax.RhoCanonicalRelationQueryEvents
-import Mettapedia.OSLF.Syntax.LambdaFiniteRulePremiseComparison
-import Mettapedia.OSLF.Syntax.RuleAlgebraInterpretationCoherence
-import Mettapedia.OSLF.Syntax.LambdaSemanticRulePolynomial
-import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
-import Mettapedia.OSLF.Syntax.IndexedRuleFreeTransport
-import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
-import Mettapedia.OSLF.Syntax.IndexedRuleTreeFunctor
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraMorphisms
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraCategory
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
-import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
-import Mettapedia.OSLF.Syntax.LambdaRulePolynomialMorphism
-import Mettapedia.OSLF.Syntax.LambdaOperationalPresentationComparison
-import Mettapedia.OSLF.Syntax.LambdaBindingEquationOperationalInterpretation
-import Mettapedia.OSLF.Syntax.LambdaEquationRuleModels
-import Mettapedia.OSLF.Syntax.LambdaAuthoredRulePolynomialComparison
-import Mettapedia.OSLF.Syntax.EventGraphNullaryPolynomial
-import Mettapedia.OSLF.Syntax.RhoEventPolynomialComparison
-import Mettapedia.OSLF.Syntax.EventGraphNullaryPresentationFunctor
-import Mettapedia.OSLF.Syntax.RhoRuleListPolynomialFunctor
-import Mettapedia.OSLF.Syntax.RhoSemanticRulePolynomial
-import Mettapedia.OSLF.Syntax.RhoRulePolynomialMorphism
-import Mettapedia.OSLF.Syntax.RhoEquationRuleModels
-import Mettapedia.OSLF.Syntax.RhoClosedDropComparison
-import Mettapedia.OSLF.Syntax.RhoAuthoredCommRuleCover
-import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
-import Mettapedia.OSLF.Syntax.RhoParCongResidualSimulation
-import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
-import Mettapedia.OSLF.Syntax.EventGraphPolynomialTransport
-import Mettapedia.OSLF.Syntax.RhoSourceLexEventInterpretations
-import Mettapedia.OSLF.Syntax.RhoOperationalProfileInclusion
-import Mettapedia.OSLF.Syntax.GenericEventFreeAdjunction
-import Mettapedia.OSLF.Syntax.EventGraphSlice
-import Mettapedia.OSLF.Syntax.LambdaGeneratedEventGraph
-import Mettapedia.OSLF.Syntax.EventGraphImageMorphism
-import Mettapedia.OSLF.Syntax.LambdaEventImageMultiplicity
-import Mettapedia.OSLF.Syntax.OperationalImageReflection
-import Mettapedia.OSLF.Syntax.CategoricalEventObservations
-import Mettapedia.OSLF.Syntax.VaryingEventObservations
-import Mettapedia.OSLF.Syntax.VaryingEventObservationTargetChange
-import Mettapedia.OSLF.Syntax.IndexedOperationalModelReindex
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationTransport
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionComparison
-import Mettapedia.OSLF.Syntax.CartesianModelLexOperationalInterpretations
-import Mettapedia.OSLF.Syntax.CartesianModelLexObservedInterpretations
-import Mettapedia.OSLF.Syntax.RhoSourceLexObservedInterpretations
-import Mettapedia.OSLF.Syntax.PresentationEventModalComparison
-import Mettapedia.OSLF.Syntax.EventGraphModalTransport
-import Mettapedia.OSLF.Syntax.RewriteEventHistoryForward
-import Mettapedia.OSLF.Syntax.RhoRepresentedReduction
-import Mettapedia.OSLF.Syntax.RhoCommunicationEncoding
-import Mettapedia.OSLF.Syntax.RhoCombinedInterpretedStep
-import Mettapedia.OSLF.Syntax.RhoScopedCombinedComparison
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCaptureCanary
-import Mettapedia.OSLF.Syntax.ProcAsBindingSignature
-import Mettapedia.OSLF.Syntax.SignatureMorphism
-import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
-import Mettapedia.OSLF.Syntax.DeclaredBindingControls
-import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
-import Mettapedia.OSLF.Syntax.SignatureMorphismSlots
-import Mettapedia.OSLF.Syntax.RhoSortErasure
-import Mettapedia.OSLF.Syntax.TheoryMorphism
-import Mettapedia.OSLF.Syntax.PositionEnumeration
-import Mettapedia.OSLF.Syntax.EquationalQuotient
-import Mettapedia.OSLF.Syntax.EquationTransport
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.OSLF.Syntax.StepRelationCaptureWitness
-import Mettapedia.OSLF.Syntax.PatternRepairWitness
-import Mettapedia.OSLF.Syntax.PatternSubstEquation
-import Mettapedia.OSLF.Syntax.SubstitutionRegressionGuard
-import Mettapedia.OSLF.Syntax.CollectionRestWitness
-import Mettapedia.OSLF.Syntax.CollectionRestCaptureWitness
-import Mettapedia.OSLF.Syntax.RuleVariableSurvivalWitness
-import Mettapedia.OSLF.MeTTaIL.RuleBindingRegression
-import Mettapedia.OSLF.MeTTaIL.CollectionMatchingRegression
-import Mettapedia.OSLF.Syntax.ObservationClosure
-import Mettapedia.OSLF.Syntax.ObservationClosureWitness
-import Mettapedia.OSLF.Syntax.NormalFormStrength
-import Mettapedia.OSLF.Syntax.ScopedShift
-import Mettapedia.OSLF.Syntax.ContextualSplitting
-import Mettapedia.OSLF.Syntax.FireSparseness
-import Mettapedia.OSLF.Syntax.SyntacticCategory
-import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
-import Mettapedia.OSLF.Syntax.Presentation
-import Mettapedia.OSLF.Framework.GeneratedLayerAdjunction
-import Mettapedia.OSLF.Framework.LogicalMetric
-import Mettapedia.OSLF.Framework.ScopeStratum
-import Mettapedia.OSLF.Framework.ObserverIdempotence
-import Mettapedia.OSLF.Framework.TypeFormerExtension
-import Mettapedia.Documentation.SourceLedgers.FindingMind
-import Mettapedia.OSLF.Syntax.UniqueDecompositionFails
-import Mettapedia.OSLF.Syntax.UniqueDecompositionRepaired
-import Mettapedia.OSLF.Syntax.UnfoldingBreaksDecomposition
-import Mettapedia.OSLF.Syntax.GSLTBridge
-import Mettapedia.OSLF.Syntax.ModalityAndObservation
-import Mettapedia.OSLF.Syntax.ContextCategory
-import Mettapedia.OSLF.Syntax.LinearContexts
-import Mettapedia.OSLF.Syntax.TermClone
-import Mettapedia.OSLF.Syntax.LawvereContextBoundary
-import Mettapedia.OSLF.MeTTaIL.DepthAlignmentAudit
-import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
-import Mettapedia.OSLF.Syntax.TransitionsAreEvents
-import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
-import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
-import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremiseControls
-import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremiseControls
-import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
-import Mettapedia.OSLF.Syntax.ScopedPremiseElaborationExecution
-import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
-import Mettapedia.OSLF.Syntax.CanonicalContextOracle
-import Mettapedia.OSLF.Syntax.CanonicalContextFreeModel
-import Mettapedia.OSLF.Syntax.SortIndexedScopedOperationalPresentation
-import Mettapedia.OSLF.Syntax.SortIndexedScopedTreeLifting
-import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
-import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
-import Mettapedia.OSLF.Syntax.AdmittedJudgmentRulePresentation
-import Mettapedia.OSLF.Syntax.SortIndexedScopedTypingAdmission
-import Mettapedia.OSLF.Syntax.CanonicalScopedOperationalClassification
-import Mettapedia.GSLT.Examples.ScopedPremiseAuthoring
-import Mettapedia.OSLF.Syntax.LambdaScopedAuthoringComparison
-import Mettapedia.OSLF.Syntax.BindingPatternRendering
-import Mettapedia.OSLF.Syntax.LambdaPatternRendering
-import Mettapedia.OSLF.Syntax.LambdaAuthoredBetaExecutionComparison
-import Mettapedia.OSLF.Syntax.LambdaAuthoredLamCongExecutionComparison
-import Mettapedia.OSLF.Syntax.LambdaAuthoredFullRuleProfile
-import Mettapedia.OSLF.Syntax.LambdaAuthoredAppCongExecutionComparison
-import Mettapedia.OSLF.Syntax.LambdaAuthoredCanonicalFreeComparison
-import Mettapedia.OSLF.Syntax.LambdaAuthoredTypingComparison
-import Mettapedia.OSLF.Syntax.CanonicalCompiledRuleShapeAdmission
-import Mettapedia.OSLF.Syntax.LambdaAuthoredResultSortedShapes
-import Mettapedia.OSLF.Syntax.CanonicalCompiledOneFuelAdmission
-import Mettapedia.OSLF.Syntax.LambdaAuthoredOneFuelResultSorted
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
-import Mettapedia.GSLT.Examples.ScopedLamCongExecution
-import Mettapedia.GSLT.Examples.CanonicalScopedRuleExecution
-import Mettapedia.GSLT.Examples.CanonicalContextOracle
-import Mettapedia.GSLT.Examples.SortIndexedScopedLamCong
-import Mettapedia.GSLT.Examples.ResultSortedScopedLamCongTree
-import Mettapedia.GSLT.Examples.CanonicalScopedFreeModel
-import Mettapedia.GSLT.Examples.TypedScopedLamCongOccurrence
-import Mettapedia.GSLT.LanguageDef.TypedRootPremiseAssignment
-import Mettapedia.GSLT.Examples.TypedRootPremiseAssignment
-import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
-import Mettapedia.GSLT.LanguageDef.TypedPermutedSpineRecovery
-import Mettapedia.GSLT.LanguageDef.RestAwareSupportSubstitution
-import Mettapedia.GSLT.LanguageDef.TypedPartialSpineRecovery
-import Mettapedia.GSLT.LanguageDef.TypedPartialSpineStepResults
-import Mettapedia.GSLT.LanguageDef.TypedOrderedPremiseExecution
-import Mettapedia.GSLT.LanguageDef.TypedOrderedRootPremiseActions
-import Mettapedia.GSLT.Examples.TypedMixedPremiseHistory
-import Mettapedia.OSLF.Syntax.ResultSortedMixedPremises
-import Mettapedia.OSLF.Syntax.SelectedResultSortedMixedPremises
-import Mettapedia.GSLT.Examples.MixedPremiseSortedClassifier
-import Mettapedia.GSLT.Examples.MixedPremiseExactChild
-import Mettapedia.GSLT.Examples.MixedPremiseSortedTree
-import Mettapedia.OSLF.Syntax.CartesianTreeLiftCriterion
-import Mettapedia.OSLF.Syntax.ResultSortedScopedTreeLiftCriterion
-import Mettapedia.GSLT.Examples.MixedPremiseTreeLiftCriterion
-import Mettapedia.GSLT.Examples.ScopedExecutionSortingBoundary
-import Mettapedia.GSLT.Examples.TypedRootProjectionWitness
-import Mettapedia.GSLT.Examples.MixedPremiseAllNodesAdmission
-import Mettapedia.GSLT.Examples.TypedPartialSpineCapture
-import Mettapedia.GSLT.Examples.TypedPartialSpinePremise
-import Mettapedia.GSLT.LanguageDef.TypedFullSpineStepResults
-import Mettapedia.GSLT.Examples.TypedFullSpineLamCong
-import Mettapedia.OSLF.Syntax.CanonicalScopedClassificationBoundary
-import Mettapedia.GSLT.Examples.ScopedLamCongConstructorFrame
-import Mettapedia.GSLT.Examples.ScopedRuleConstructorFrame
-import Mettapedia.GSLT.Examples.ScopedLamCongStepShape
-import Mettapedia.GSLT.Examples.ScopedLamCongPremiseSkeleton
-import Mettapedia.GSLT.Examples.ScopedLamCongFreeModel
-import Mettapedia.OSLF.MeTTaIL.OraclePremiseTransport
-import Mettapedia.OSLF.MeTTaIL.PremiseRouteSemantics
-import Mettapedia.GSLT.Examples.ScopedLamCongOracleTransport
-import Mettapedia.GSLT.Examples.OrderedPremiseOracleTransport
-import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrderControls
-import Mettapedia.TypeTheory.PresheafCodomainFoundationControls
-import Mettapedia.TypeTheory.PresheafEventSubstitution
-import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeControls
-import Mettapedia.OSLF.Syntax.DeterministicGSOSImageFiniteBoundary
-import Mettapedia.OSLF.Syntax.DeterministicGSOSPresentationControls
-import Mettapedia.OSLF.Syntax.BehavioralCorrespondence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionObservationBoundary
-import Mettapedia.OSLF.Framework.FindingMindScopeClassification
-import Mettapedia.OSLF.Framework.FindingMindGeneratedRhoCertificates
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Semantics
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.ScopedSyntax
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.MatchEvidence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ContextualCommunication
+public import Mettapedia.OSLF.Framework.RewriteSystem
+public import Mettapedia.OSLF.Framework.RedexPosition
+public import Mettapedia.OSLF.Framework.GeneratedHypercube
+public import Mettapedia.OSLF.Framework.GeneratedHypercubeInstances
+public import Mettapedia.OSLF.Framework.GeneratedModality
+public import Mettapedia.OSLF.Framework.GeneratedModalFamily
+public import Mettapedia.OSLF.Framework.GeneratedModalityRho
+public import Mettapedia.OSLF.Framework.RelyPossiblyScheme
+public import Mettapedia.OSLF.Framework.RhoInstance
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.OSLF.Framework.InitialModalSchema
+public import Mettapedia.OSLF.Framework.PureInternalization
+public import Mettapedia.OSLF.Framework.ArithmeticEquationCalculus
+public import Mettapedia.UniversalAlgebra.OSLF.ModalSemantics
+public import Mettapedia.UniversalAlgebra.SemanticService.Authority
+public import Mettapedia.OSLF.Framework.InitialityConsistencySeparation
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.Framework.LanguageMorphism
+public import Mettapedia.OSLF.Framework.LanguageEqCategory
+public import Mettapedia.OSLF.Framework.LanguageEqCategoryLaws
+public import Mettapedia.OSLF.Framework.ModeTheory
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
+public import Mettapedia.OSLF.Framework.Mode2Skeleton
+public import Mettapedia.OSLF.Framework.Mode2PureBoundary
+public import Mettapedia.OSLF.Framework.Mode2SkeletonLaws
+public import Mettapedia.OSLF.Framework.ModeMapPredCommutingSquares
+public import Mettapedia.OSLF.Framework.MATTProvableNow
+public import Mettapedia.OSLF.Framework.MATTClaimMap
+public import Mettapedia.OSLF.Framework.FULLStatus
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeCalculusCompilerTransport
+public import Mettapedia.OSLF.Framework.DisplayedRewriteOccurrenceTyping
+public import Mettapedia.OSLF.StructuralModal.Recursive
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+public import Mettapedia.OSLF.Framework.GeneratedTyping
+public import Mettapedia.OSLF.Framework.ToposReduction
+public import Mettapedia.OSLF.Framework.LanguagePresheafSharing
+public import Mettapedia.OSLF.Framework.LambdaInstance
+public import Mettapedia.OSLF.Framework.PetriNetInstance
+public import Mettapedia.OSLF.Framework.TinyMLInstance
+public import Mettapedia.OSLF.Framework.MeTTaMinimalInstance
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.ConstructorFibration
+public import Mettapedia.OSLF.Framework.ModalEquivalence
+public import Mettapedia.OSLF.Framework.DerivedTyping
+public import Mettapedia.OSLF.Framework.PLNSelectorGSLT
+public import Mettapedia.OSLF.Framework.PLNSelectorLanguageDef
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.Languages.MeTTa.OSLFCore.Premises
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+public import Mettapedia.OSLF.Framework.MeTTaFullLegacyInstance
+public import Mettapedia.OSLF.Framework.MeTTaLegacyToNTT
+public import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
+public import Mettapedia.OSLF.Framework.ModalSubobjectBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.GSLT.LanguageDef.BinderAlphaSemantics
+public import Mettapedia.GSLT.LanguageDef.DerivedEquationCanaries
+public import Mettapedia.OSLF.StructuralModal.EquationInvariance
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpatialReadingCanary
+public import Mettapedia.GSLT.Logic.HennessyMilnerDirections
+public import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
+public import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
+public import Mettapedia.OSLF.Framework.ObserverExtension
+public import Mettapedia.OSLF.Framework.ObserverBisimilarity
+public import Mettapedia.OSLF.Framework.ObserverReconstruction
+public import Mettapedia.OSLF.Framework.FormulaFixpoint
+public import Mettapedia.OSLF.Framework.TubeShape
+public import Mettapedia.OSLF.Framework.GeneratedScope
+public import Mettapedia.OSLF.Framework.GeneratedScopeRho
+public import Mettapedia.OSLF.Framework.SourceGenerator
+public import Mettapedia.OSLF.StructuralModal.AdmissibleEquations
+public import Mettapedia.OSLF.Framework.ScopeComparison
+public import Mettapedia.OSLF.Framework.SortedEquationFrame
+public import Mettapedia.OSLF.Framework.GeneratorLength
+public import Mettapedia.GSLT.Dynamics.EvidenceWeighting
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformSlotLaws
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformValidation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformModalFamily
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformLabels
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformSubstitutability
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquations
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquationDiscipline
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformSourceScope
+public import Mettapedia.OSLF.Framework.RelyPossiblyTypeFormer
+public import Mettapedia.OSLF.Framework.GeneratedScopeSignature
+public import Mettapedia.GSLT.Logic.LeastEnablerBox
+public import Mettapedia.GSLT.Logic.IPOBox
+public import Mettapedia.GSLT.Logic.RelativePushout
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+public import Mettapedia.GSLT.Logic.BagRelativePushout
+public import Mettapedia.GSLT.Logic.RedexRelativeEnabling
+public import Mettapedia.GSLT.Logic.ParallelLeastEnablerFails
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.AdmissibleContexts
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+public import Mettapedia.OSLF.Framework.FormulaAdequacy
+public import Mettapedia.OSLF.Framework.EnumeratedAdequacy
+public import Mettapedia.OSLF.Framework.IndexedOperationalAdequacy
+public import Mettapedia.OSLF.StructuralModal.BehaviouralAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionInterpretationCanary
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.GSLT.Logic.HigherOrderHML
+public import Mettapedia.GSLT.Logic.HigherOrderHMLControls
+public import Mettapedia.GSLT.Logic.MinimalEnablingContext
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+public import Mettapedia.OSLF.Framework.HigherOrderNativeTypeControls
+public import Mettapedia.OSLF.Framework.ConcreteHennessyMilnerBridge
+public import Mettapedia.OSLF.Framework.MinimalContextNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerInstance
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.BackwardBranchingBoundary
+public import Mettapedia.OSLF.Decidability
+public import Mettapedia.OSLF.QuantifiedFormula
+public import Mettapedia.OSLF.QuantifiedFormula2
+public import Mettapedia.OSLF.Framework.DistinctionGraph
+public import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
+public import Mettapedia.OSLF.Framework.DistinctionGraph.WorldModel
+public import Mettapedia.OSLF.Framework.DistinctionGraph.Entropy
+public import Mettapedia.OSLF.Bridges.Foundation.Kripke
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.OSLF.Syntax.PartialRenaming
+public import Mettapedia.OSLF.Syntax.ScopedMatching
+public import Mettapedia.OSLF.Syntax.RedexPositionIsExtraInput
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+public import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
+public import Mettapedia.OSLF.Syntax.RhoSchemaSemanticNaturality
+public import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
+public import Mettapedia.OSLF.Syntax.AuthoredPositionedRulePolynomial
+public import Mettapedia.OSLF.Syntax.AuthoredPositionedRootComparison
+public import Mettapedia.OSLF.Syntax.RhoPositionedOperationalModel
+public import Mettapedia.OSLF.Syntax.SemanticScopedPremiseInterpretation
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFreeGenerators
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextSemantics
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalRelativeLexClassification
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextChange
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalTotalContext
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierContext
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierSetSemantics
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierSetControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedFiniteContext
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedBaseChange
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFree
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFiniteContext
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedBaseChange
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedBindingRestriction
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonNaturality
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFoldComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetCoherence
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetProgramTransport
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetOperations
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetClassificationFold
+public import Mettapedia.OSLF.Syntax.CategoricalBindingClosedTargetChange
+public import Mettapedia.OSLF.Syntax.CategoricalBindingSquareTargetControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramProducts
+public import Mettapedia.OSLF.Syntax.ContextualEquationInstances
+public import Mettapedia.OSLF.Syntax.ContextualEquationCongruence
+public import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
+public import Mettapedia.OSLF.Syntax.CategoricalContextualSatisfactionEquivalence
+public import Mettapedia.OSLF.Syntax.CategoricalVaryingEquationSatisfactionCounterexample
+public import Mettapedia.OSLF.Syntax.MonoidContextualEquationControl
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionEquations
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionEvaluation
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionYonedaControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafExtensionFold
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramSelectedExponentials
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterApplication
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaVariableMeaning
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningApplication
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningRepresentatives
+public import Mettapedia.OSLF.Syntax.CategoricalBindingGenericApplication
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramArgumentProjection
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramConstructorMetavariable
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderCurrying
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramDataProjections
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaStructured
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafProgramModel
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEvents
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafContextHom
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSubstitution
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafNaturalEvidence
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventFunctions
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafActions
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReduction
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSharedComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafExtensionControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedJsonClassifiedInstance
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedMonoidClassifiedInstance
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLambdaClassifiedMultiplicity
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedRhoExecutorClassifiedInstance
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedClassifiedTelescopeCoverageControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedClassifiedSubstitutionGapControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafLambdaControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafMultiplicityControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafCoproductControl
+public import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionTargetChange
+public import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCoproduct
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEvents
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEventsExtension
+public import Mettapedia.OSLF.Syntax.PresheafEventImageComparisonControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedTelescopeCoverageControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionGapControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitution
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPresheaf
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClosedInterpretation
+public import Mettapedia.OSLF.Syntax.ClosedBindingControl
+public import Mettapedia.OSLF.Syntax.BindingOperationPresheaf
+public import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheafControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalComparisonControls
+public import Mettapedia.OSLF.Syntax.ModelPresheafExtraEventControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelHistory
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelModal
+public import Mettapedia.OSLF.Syntax.LambdaModelHistoryModal
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelObservation
+public import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
+public import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
+public import Mettapedia.OSLF.Syntax.ScopedOperationalPremiseModel
+public import Mettapedia.OSLF.Syntax.IntrinsicRulePremiseRequest
+public import Mettapedia.OSLF.Syntax.IntrinsicRuleActionComparison
+public import Mettapedia.OSLF.Syntax.ScopedPremiseEvidenceComparison
+public import Mettapedia.OSLF.Syntax.LambdaScopedEvidence
+public import Mettapedia.OSLF.Syntax.SecondOrderContextCategory
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationUniversal
+public import Mettapedia.OSLF.Syntax.MonoidSecondOrderEquations
+public import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
+public import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationRepresentability
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationLexCompletion
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelFiber
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalEventObject
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalHistory
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalClosedComparison
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalDiagramInterpretation
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalInstances
+public import Mettapedia.OSLF.Syntax.PatternSecondOrderEquations
+public import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
+public import Mettapedia.OSLF.Syntax.RhoPayloadTranslation
+public import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+public import Mettapedia.OSLF.Syntax.RhoWholeNameAdmission
+public import Mettapedia.OSLF.Syntax.RhoCanonicalWholeNameAdmission
+public import Mettapedia.OSLF.Syntax.RhoPayloadConstruction
+public import Mettapedia.OSLF.Syntax.RhoPayloadResources
+public import Mettapedia.OSLF.Syntax.RhoExecutorResources
+public import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
+public import Mettapedia.OSLF.Syntax.CategoricalBindingInterpretationMaps
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquivalence
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
+public import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
+public import Mettapedia.OSLF.Syntax.CategoricalBindingOperationalReindex
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEventEquivalence
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEventImage
+public import Mettapedia.OSLF.Syntax.CategoricalScopedRuleActionMaps
+public import Mettapedia.OSLF.Syntax.CategoricalScopedEventBaseChange
+public import Mettapedia.OSLF.Syntax.CategoricalScopedEventContravariantTransport
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleInterpretation
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramCarrierMaps
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredScopedInterpretationMaps
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredOperationalModels
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredExtraEvents
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredReductionObservations
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredEventPaths
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredEventModal
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramRestriction
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredEventCocones
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredRulePolynomial
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleFamilyAlgebra
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleFamilyPolynomial
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredFreeAlgebraBoundary
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredNullaryFree
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredNullaryInstances
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredNullaryAdjunction
+public import Mettapedia.OSLF.Syntax.IntrinsicCategoricalRuleMapComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicLambdaScopedConditionalExample
+public import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
+public import Mettapedia.OSLF.Syntax.RhoDropProfile
+public import Mettapedia.OSLF.Syntax.RhoOperationalClosure
+public import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
+public import Mettapedia.OSLF.Syntax.RhoEventMultiplicity
+public import Mettapedia.OSLF.Syntax.RewriteEventHistory
+public import Mettapedia.OSLF.Syntax.RewriteClassEventHistory
+public import Mettapedia.OSLF.Syntax.RewriteEventGraphObject
+public import Mettapedia.OSLF.Syntax.ContextualRootEvents
+public import Mettapedia.OSLF.Syntax.ContextualLocatedEvents
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+public import Mettapedia.OSLF.Syntax.ContextualEventHistoryComparison
+public import Mettapedia.OSLF.Syntax.ContextualReductionSubobject
+public import Mettapedia.OSLF.Syntax.FreeBindingTermsRho
+public import Mettapedia.OSLF.Syntax.BindingSubstitutionAlgebraRho
+public import Mettapedia.OSLF.Syntax.FreeBindingClone
+public import Mettapedia.OSLF.Syntax.RhoSemanticMetavariables
+public import Mettapedia.OSLF.Syntax.RhoEquationModelControls
+public import Mettapedia.OSLF.Syntax.RhoFreeBindingEquationModel
+public import Mettapedia.OSLF.Syntax.RhoDropBoundary
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
+public import Mettapedia.OSLF.Syntax.RhoSubstitutionEncoding
+public import Mettapedia.OSLF.Syntax.RhoEquationEncoding
+public import Mettapedia.OSLF.Syntax.BindingEquationExtension
+public import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
+public import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
+public import Mettapedia.OSLF.Syntax.RhoSourceEventComparison
+public import Mettapedia.OSLF.Syntax.EquationExtensionEventGraph
+public import Mettapedia.OSLF.Syntax.RhoEquationEventComparison
+public import Mettapedia.OSLF.Syntax.RhoContextScopeComparison
+public import Mettapedia.OSLF.Syntax.JsonTermRung
+public import Mettapedia.OSLF.Syntax.JsonAuthoredComparison
+public import Mettapedia.OSLF.Syntax.JsonCollectionRepresentationBoundary
+public import Mettapedia.OSLF.Syntax.JsonTaggedDataEncoding
+public import Mettapedia.OSLF.Syntax.MonoidEquationRung
+public import Mettapedia.OSLF.Syntax.MonoidAuthoredComparison
+public import Mettapedia.OSLF.Syntax.AlgebraicOperationalInstances
+public import Mettapedia.OSLF.Syntax.MonoidFiniteModelBoundary
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredBoundary
+public import Mettapedia.OSLF.Syntax.BinderLocalPremise
+public import Mettapedia.OSLF.Syntax.LambdaIntrinsicPresentation
+public import Mettapedia.OSLF.Syntax.ReductionSubobjectInstances
+public import Mettapedia.OSLF.Syntax.LambdaReductionSubobject
+public import Mettapedia.OSLF.Syntax.LambdaCategoricalModel
+public import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
+public import Mettapedia.OSLF.Syntax.LambdaFreePresheafEvents
+public import Mettapedia.OSLF.Syntax.ContextualTermAbstraction
+public import Mettapedia.OSLF.Syntax.BoundTermExponential
+public import Mettapedia.OSLF.Syntax.LambdaExponentialComparison
+public import Mettapedia.OSLF.Syntax.LambdaChosenExponential
+public import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
+public import Mettapedia.OSLF.Syntax.BindingEquationContextExtension
+public import Mettapedia.OSLF.Syntax.BindingEquationOperationRepresentable
+public import Mettapedia.OSLF.Syntax.RhoEquationContextRepresentability
+public import Mettapedia.OSLF.Syntax.LawvereFiniteLimitBoundary
+public import Mettapedia.OSLF.Syntax.FiniteLimitShapes
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
+public import Mettapedia.OSLF.Syntax.FormalFiniteLimitObjects
+public import Mettapedia.OSLF.Syntax.FormalFiniteLimitAuthoredBoundary
+public import Mettapedia.OSLF.Syntax.CartesianContextModels
+public import Mettapedia.OSLF.Syntax.CartesianContextProducts
+public import Mettapedia.OSLF.Syntax.CartesianModelOrthogonality
+public import Mettapedia.OSLF.Syntax.CartesianModelReflection
+public import Mettapedia.OSLF.Syntax.CartesianModelLocalPresentability
+public import Mettapedia.OSLF.Syntax.CartesianModelFinitePresentations
+public import Mettapedia.OSLF.Syntax.CartesianModelFiniteGeneration
+public import Mettapedia.OSLF.Syntax.CartesianModelSetSemantics
+public import Mettapedia.OSLF.Syntax.CartesianModelLexRestriction
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTarget
+public import Mettapedia.OSLF.Syntax.CartesianModelLexUniqueness
+public import Mettapedia.OSLF.Syntax.CartesianModelLexGenerationDual
+public import Mettapedia.OSLF.Syntax.CartesianModelLexInternalGeneration
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPropertyTransport
+public import Mettapedia.OSLF.Syntax.CartesianModelLexRepresentability
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafExtension
+public import Mettapedia.OSLF.Syntax.CartesianModelLexYonedaExtension
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetDescent
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetFullness
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
+public import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
+public import Mettapedia.OSLF.Syntax.CartesianModelFormalComparison
+public import Mettapedia.OSLF.Syntax.CartesianModelSiftedColimits
+public import Mettapedia.OSLF.Syntax.RhoCartesianContextModels
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelOrthogonality
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelReflection
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLocalPresentability
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelFiniteGeneration
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelSetSemantics
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexRestriction
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTarget
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexGenerationDual
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexInternalGeneration
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexPresheafExtension
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTargetEquivalence
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedPresheaves
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedExactInclusion
+public import Mettapedia.OSLF.Syntax.FiniteLimitUniversalBoundary
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedAuthoredContexts
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedWithObjects
+public import Mettapedia.OSLF.Syntax.RhoEventQuotientDescentBoundary
+public import Mettapedia.OSLF.Syntax.RhoOperationalFiniteLimitCategory
+public import Mettapedia.OSLF.Syntax.ClosedCommunicationInstances
+public import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
+public import Mettapedia.OSLF.Syntax.FreePresheafEventGeneratorMaps
+public import Mettapedia.OSLF.Syntax.StableRewriteRelationBoundary
+public import Mettapedia.OSLF.Syntax.RepresentedReductionTheory
+public import Mettapedia.OSLF.Syntax.LanguageReductionRepresentation
+public import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
+public import Mettapedia.OSLF.Syntax.FreePresheafEventImage
+public import Mettapedia.OSLF.Syntax.RhoSourceEquationLexClassification
+public import Mettapedia.OSLF.Syntax.LambdaLexExponentialComparison
+public import Mettapedia.OSLF.Syntax.ContextualExponentialStructure
+public import Mettapedia.OSLF.Syntax.LambdaBetaEtaContextQuotient
+public import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
+public import Mettapedia.OSLF.Syntax.LambdaRuleTreeSubstitution
+public import Mettapedia.OSLF.Syntax.LambdaRuleTreeSubstitutionComparison
+public import Mettapedia.OSLF.Syntax.LambdaRuleLocalPremiseComparison
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
+public import Mettapedia.OSLF.Syntax.CanonicalConditionalRuleFrames
+public import Mettapedia.OSLF.Syntax.CanonicalConditionalOperationalClassification
+public import Mettapedia.OSLF.Syntax.RhoCanonicalConditionalRuleFrames
+public import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
+public import Mettapedia.OSLF.Syntax.CanonicalRelationQueryTranslations
+public import Mettapedia.OSLF.Syntax.RhoCanonicalRelationQueryEvents
+public import Mettapedia.OSLF.Syntax.LambdaFiniteRulePremiseComparison
+public import Mettapedia.OSLF.Syntax.RuleAlgebraInterpretationCoherence
+public import Mettapedia.OSLF.Syntax.LambdaSemanticRulePolynomial
+public import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
+public import Mettapedia.OSLF.Syntax.IndexedRuleFreeTransport
+public import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
+public import Mettapedia.OSLF.Syntax.IndexedRuleTreeFunctor
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraMorphisms
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraCategory
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
+public import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
+public import Mettapedia.OSLF.Syntax.LambdaRulePolynomialMorphism
+public import Mettapedia.OSLF.Syntax.LambdaOperationalPresentationComparison
+public import Mettapedia.OSLF.Syntax.LambdaBindingEquationOperationalInterpretation
+public import Mettapedia.OSLF.Syntax.LambdaEquationRuleModels
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredRulePolynomialComparison
+public import Mettapedia.OSLF.Syntax.EventGraphNullaryPolynomial
+public import Mettapedia.OSLF.Syntax.RhoEventPolynomialComparison
+public import Mettapedia.OSLF.Syntax.EventGraphNullaryPresentationFunctor
+public import Mettapedia.OSLF.Syntax.RhoRuleListPolynomialFunctor
+public import Mettapedia.OSLF.Syntax.RhoSemanticRulePolynomial
+public import Mettapedia.OSLF.Syntax.RhoRulePolynomialMorphism
+public import Mettapedia.OSLF.Syntax.RhoEquationRuleModels
+public import Mettapedia.OSLF.Syntax.RhoClosedDropComparison
+public import Mettapedia.OSLF.Syntax.RhoAuthoredCommRuleCover
+public import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
+public import Mettapedia.OSLF.Syntax.RhoParCongResidualSimulation
+public import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
+public import Mettapedia.OSLF.Syntax.EventGraphPolynomialTransport
+public import Mettapedia.OSLF.Syntax.RhoSourceLexEventInterpretations
+public import Mettapedia.OSLF.Syntax.RhoOperationalProfileInclusion
+public import Mettapedia.OSLF.Syntax.GenericEventFreeAdjunction
+public import Mettapedia.OSLF.Syntax.EventGraphSlice
+public import Mettapedia.OSLF.Syntax.LambdaGeneratedEventGraph
+public import Mettapedia.OSLF.Syntax.EventGraphImageMorphism
+public import Mettapedia.OSLF.Syntax.LambdaEventImageMultiplicity
+public import Mettapedia.OSLF.Syntax.OperationalImageReflection
+public import Mettapedia.OSLF.Syntax.CategoricalEventObservations
+public import Mettapedia.OSLF.Syntax.VaryingEventObservations
+public import Mettapedia.OSLF.Syntax.VaryingEventObservationTargetChange
+public import Mettapedia.OSLF.Syntax.IndexedOperationalModelReindex
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationTransport
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionComparison
+public import Mettapedia.OSLF.Syntax.CartesianModelLexOperationalInterpretations
+public import Mettapedia.OSLF.Syntax.CartesianModelLexObservedInterpretations
+public import Mettapedia.OSLF.Syntax.RhoSourceLexObservedInterpretations
+public import Mettapedia.OSLF.Syntax.PresentationEventModalComparison
+public import Mettapedia.OSLF.Syntax.EventGraphModalTransport
+public import Mettapedia.OSLF.Syntax.RewriteEventHistoryForward
+public import Mettapedia.OSLF.Syntax.RhoRepresentedReduction
+public import Mettapedia.OSLF.Syntax.RhoCommunicationEncoding
+public import Mettapedia.OSLF.Syntax.RhoCombinedInterpretedStep
+public import Mettapedia.OSLF.Syntax.RhoScopedCombinedComparison
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCaptureCanary
+public import Mettapedia.OSLF.Syntax.ProcAsBindingSignature
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
+public import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+public import Mettapedia.OSLF.Syntax.DeclaredBindingControls
+public import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+public import Mettapedia.OSLF.Syntax.SignatureMorphismSlots
+public import Mettapedia.OSLF.Syntax.RhoSortErasure
+public import Mettapedia.OSLF.Syntax.TheoryMorphism
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
+public import Mettapedia.OSLF.Syntax.EquationTransport
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.OSLF.Syntax.StepRelationCaptureWitness
+public import Mettapedia.OSLF.Syntax.PatternRepairWitness
+public import Mettapedia.OSLF.Syntax.PatternSubstEquation
+public import Mettapedia.OSLF.Syntax.SubstitutionRegressionGuard
+public import Mettapedia.OSLF.Syntax.CollectionRestWitness
+public import Mettapedia.OSLF.Syntax.CollectionRestCaptureWitness
+public import Mettapedia.OSLF.Syntax.RuleVariableSurvivalWitness
+public import Mettapedia.OSLF.MeTTaIL.RuleBindingRegression
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatchingRegression
+public import Mettapedia.OSLF.Syntax.ObservationClosure
+public import Mettapedia.OSLF.Syntax.ObservationClosureWitness
+public import Mettapedia.OSLF.Syntax.NormalFormStrength
+public import Mettapedia.OSLF.Syntax.ScopedShift
+public import Mettapedia.OSLF.Syntax.ContextualSplitting
+public import Mettapedia.OSLF.Syntax.FireSparseness
+public import Mettapedia.OSLF.Syntax.SyntacticCategory
+public import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
+public import Mettapedia.OSLF.Syntax.Presentation
+public import Mettapedia.OSLF.Framework.GeneratedLayerAdjunction
+public import Mettapedia.OSLF.Framework.LogicalMetric
+public import Mettapedia.OSLF.Framework.ScopeStratum
+public import Mettapedia.OSLF.Framework.ObserverIdempotence
+public import Mettapedia.OSLF.Framework.TypeFormerExtension
+public import Mettapedia.Documentation.SourceLedgers.FindingMind
+public import Mettapedia.OSLF.Syntax.UniqueDecompositionFails
+public import Mettapedia.OSLF.Syntax.UniqueDecompositionRepaired
+public import Mettapedia.OSLF.Syntax.UnfoldingBreaksDecomposition
+public import Mettapedia.OSLF.Syntax.GSLTBridge
+public import Mettapedia.OSLF.Syntax.ModalityAndObservation
+public import Mettapedia.OSLF.Syntax.ContextCategory
+public import Mettapedia.OSLF.Syntax.LinearContexts
+public import Mettapedia.OSLF.Syntax.TermClone
+public import Mettapedia.OSLF.Syntax.LawvereContextBoundary
+public import Mettapedia.OSLF.MeTTaIL.DepthAlignmentAudit
+public import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
+public import Mettapedia.OSLF.Syntax.TransitionsAreEvents
+public import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+public import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
+public import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremiseControls
+public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremiseControls
+public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+public import Mettapedia.OSLF.Syntax.ScopedPremiseElaborationExecution
+public import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
+public import Mettapedia.OSLF.Syntax.CanonicalContextOracle
+public import Mettapedia.OSLF.Syntax.CanonicalContextFreeModel
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedOperationalPresentation
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedTreeLifting
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
+public import Mettapedia.OSLF.Syntax.AdmittedJudgmentRulePresentation
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedTypingAdmission
+public import Mettapedia.OSLF.Syntax.CanonicalScopedOperationalClassification
+public import Mettapedia.GSLT.Examples.ScopedPremiseAuthoring
+public import Mettapedia.OSLF.Syntax.LambdaScopedAuthoringComparison
+public import Mettapedia.OSLF.Syntax.BindingPatternRendering
+public import Mettapedia.OSLF.Syntax.LambdaPatternRendering
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredBetaExecutionComparison
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredLamCongExecutionComparison
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredFullRuleProfile
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredAppCongExecutionComparison
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredCanonicalFreeComparison
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredTypingComparison
+public import Mettapedia.OSLF.Syntax.CanonicalCompiledRuleShapeAdmission
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredResultSortedShapes
+public import Mettapedia.OSLF.Syntax.CanonicalCompiledOneFuelAdmission
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredOneFuelResultSorted
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+public import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+public import Mettapedia.GSLT.Examples.CanonicalScopedRuleExecution
+public import Mettapedia.GSLT.Examples.CanonicalContextOracle
+public import Mettapedia.GSLT.Examples.SortIndexedScopedLamCong
+public import Mettapedia.GSLT.Examples.ResultSortedScopedLamCongTree
+public import Mettapedia.GSLT.Examples.CanonicalScopedFreeModel
+public import Mettapedia.GSLT.Examples.TypedScopedLamCongOccurrence
+public import Mettapedia.GSLT.LanguageDef.TypedRootPremiseAssignment
+public import Mettapedia.GSLT.Examples.TypedRootPremiseAssignment
+public import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
+public import Mettapedia.GSLT.LanguageDef.TypedPermutedSpineRecovery
+public import Mettapedia.GSLT.LanguageDef.RestAwareSupportSubstitution
+public import Mettapedia.GSLT.LanguageDef.TypedPartialSpineRecovery
+public import Mettapedia.GSLT.LanguageDef.TypedPartialSpineStepResults
+public import Mettapedia.GSLT.LanguageDef.TypedOrderedPremiseExecution
+public import Mettapedia.GSLT.LanguageDef.TypedOrderedRootPremiseActions
+public import Mettapedia.GSLT.Examples.TypedMixedPremiseHistory
+public import Mettapedia.OSLF.Syntax.ResultSortedMixedPremises
+public import Mettapedia.OSLF.Syntax.SelectedResultSortedMixedPremises
+public import Mettapedia.GSLT.Examples.MixedPremiseSortedClassifier
+public import Mettapedia.GSLT.Examples.MixedPremiseExactChild
+public import Mettapedia.GSLT.Examples.MixedPremiseSortedTree
+public import Mettapedia.OSLF.Syntax.CartesianTreeLiftCriterion
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedTreeLiftCriterion
+public import Mettapedia.GSLT.Examples.MixedPremiseTreeLiftCriterion
+public import Mettapedia.GSLT.Examples.ScopedExecutionSortingBoundary
+public import Mettapedia.GSLT.Examples.TypedRootProjectionWitness
+public import Mettapedia.GSLT.Examples.MixedPremiseAllNodesAdmission
+public import Mettapedia.GSLT.Examples.TypedPartialSpineCapture
+public import Mettapedia.GSLT.Examples.TypedPartialSpinePremise
+public import Mettapedia.GSLT.LanguageDef.TypedFullSpineStepResults
+public import Mettapedia.GSLT.Examples.TypedFullSpineLamCong
+public import Mettapedia.OSLF.Syntax.CanonicalScopedClassificationBoundary
+public import Mettapedia.GSLT.Examples.ScopedLamCongConstructorFrame
+public import Mettapedia.GSLT.Examples.ScopedRuleConstructorFrame
+public import Mettapedia.GSLT.Examples.ScopedLamCongStepShape
+public import Mettapedia.GSLT.Examples.ScopedLamCongPremiseSkeleton
+public import Mettapedia.GSLT.Examples.ScopedLamCongFreeModel
+public import Mettapedia.OSLF.MeTTaIL.OraclePremiseTransport
+public import Mettapedia.OSLF.MeTTaIL.PremiseRouteSemantics
+public import Mettapedia.GSLT.Examples.ScopedLamCongOracleTransport
+public import Mettapedia.GSLT.Examples.OrderedPremiseOracleTransport
+public import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrderControls
+public import Mettapedia.TypeTheory.PresheafCodomainFoundationControls
+public import Mettapedia.TypeTheory.PresheafEventSubstitution
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeControls
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSImageFiniteBoundary
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSPresentationControls
+public import Mettapedia.OSLF.Syntax.BehavioralCorrespondence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionObservationBoundary
+public import Mettapedia.OSLF.Framework.FindingMindScopeClassification
+public import Mettapedia.OSLF.Framework.FindingMindGeneratedRhoCertificates
+
+@[expose] public section
+
 -- SpecIndex.lean imports Main (not vice versa) — no cycle
 
 /-!

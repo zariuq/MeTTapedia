@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionExecution
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareErasureNaturality
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionExecution
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareErasureNaturality
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 
 /-!
 # Capture-avoiding substitution and beta through authored rule execution
@@ -9,6 +11,9 @@ The canonical binding schema orientations are executed by the generic
 contextual interpreter, then compared with the intrinsic native operation.
 No proof certificate or native substitution callback is an input.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

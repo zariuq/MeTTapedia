@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseStateRefinement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseFrameModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseStateRefinement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseFrameModels
 
 /-!
 # The clause state comparison preserves simultaneous row realizations
@@ -9,6 +11,8 @@ unused private arities are supplied by actual declarations in the resulting
 capture frame. This strengthens single-row matching to the witness form
 needed for dependent joins and subsequent source admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

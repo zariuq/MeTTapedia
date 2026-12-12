@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MultiSortedClone
-import Mettapedia.OSLF.Programs.Completion
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiSortedClone
+public import Mettapedia.OSLF.Programs.Completion
 
 /-!
 # Proof plans as partial derivations
@@ -44,6 +46,9 @@ holds of the goal of every plan whose obligations hold (`Truth.plan_sound`),
 and of every closed derivation.  A plan with an obligation that such an
 assignment refutes has no completion (`Truth.completions_empty`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

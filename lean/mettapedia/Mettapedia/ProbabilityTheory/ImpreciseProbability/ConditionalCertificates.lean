@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalConstraintBounds
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalConstraintBounds
 
 /-!
 # Rational certificates for conditional probability bounds
@@ -8,6 +10,8 @@ an endpoint bound. A feasible rational model can witness attainment.
 Certificate generation is independent of validation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalCertificates
@@ -15,13 +19,13 @@ namespace Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalCertifica
 open Mettapedia.Logic.Arithmetic.FourierMotzkin
 open FiniteConditionalConstraints ConditionalConstraintBounds
 
-private def add {n : Nat} (x y : LinTerm n) : LinTerm n := x.sub (y.scale (-1))
+def add {n : Nat} (x y : LinTerm n) : LinTerm n := x.sub (y.scale (-1))
 
 private theorem add_eval {n : Nat} (x y : LinTerm n) (env : Fin n → ℝ) :
     (add x y).eval env = x.eval env + y.eval env := by
   simp [add, eval_sub, eval_scale, sub_eq_add_neg]
 
-private def combine {n : Nat} (rows : List (Atom n)) (weights : List ℚ) : LinTerm n :=
+def combine {n : Nat} (rows : List (Atom n)) (weights : List ℚ) : LinTerm n :=
   ((rows.zip weights).map (fun (row, weight) => row.term.scale weight)).foldr add (constant 0)
 
 private theorem combine_nonpos {n : Nat} (rows : List (Atom n)) (weights : List ℚ)
@@ -66,7 +70,7 @@ private theorem eval_cast {n : Nat} (term : LinTerm n) (env : Fin n → ℚ) :
     ((term.eval env : ℚ) : ℝ) = term.eval (fun i => (env i : ℝ)) := by
   simp [LinTerm.eval, dot_cast]
 
-private def checkRow {n : Nat} (env : Fin n → ℚ) (row : Atom n) : Bool :=
+def checkRow {n : Nat} (env : Fin n → ℚ) (row : Atom n) : Bool :=
   match row.rel with
   | .le => decide (row.term.eval env ≤ 0)
   | .lt => decide (row.term.eval env < 0)

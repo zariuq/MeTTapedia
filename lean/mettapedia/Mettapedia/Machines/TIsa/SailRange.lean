@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.SailSupport
-import Mathlib.Data.List.Range
+module
+
+public import Mettapedia.Machines.TIsa.SailSupport
+public import Mathlib.Data.List.Range
 
 /-!
 # Inclusive Sail ranges as checked monadic folds
@@ -9,6 +11,8 @@ ordinary finite list fold when each successful iteration yields. The proof
 uses its actual recursion equation, including the empty range. Monadic errors
 retain their original short-circuit behavior.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -78,7 +82,7 @@ theorem zero_iterations :
   rw [forIn_foldlM]
   rfl
 
-private def failingStep (index : Int) (value : Nat) : Except Nat Nat :=
+def failingStep (index : Int) (value : Nat) : Except Nat Nat :=
   if index = 1 then .error 1 else .ok (value + 1)
 
 theorem iteration_error_stops :

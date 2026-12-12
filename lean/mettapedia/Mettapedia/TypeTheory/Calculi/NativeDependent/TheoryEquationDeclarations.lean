@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
-import Mettapedia.TypeTheory.JudgmentDerivationExtension
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+public import Mettapedia.TypeTheory.JudgmentDerivationExtension
 
 /-!
 # Authored theory equations in the full native judgment grammar
@@ -10,6 +12,8 @@ Occurrences are indexed separately from their expressions, so identical
 equations can retain different authored origins. The added rules do not
 create an unformed context or introduce a new type former.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

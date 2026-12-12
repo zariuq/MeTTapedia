@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafContextHom
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafPrograms
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCategoricalModels
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafContextHom
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafPrograms
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCategoricalModels
 
 /-!
 # Actual retained-event function objects
@@ -9,6 +11,9 @@ The existing retained evidence presheaf supplies context-indexed categorical
 event objects. Their source and target are the real program function objects;
 the comparison reads precisely the retained evidence's original endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

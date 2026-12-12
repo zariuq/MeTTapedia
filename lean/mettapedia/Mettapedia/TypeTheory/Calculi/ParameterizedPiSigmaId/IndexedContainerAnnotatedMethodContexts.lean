@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedMethods
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedMethods
 
 /-!
 # Complete source contexts for constructor methods
@@ -8,6 +10,9 @@ The context follows the same description and queue as the method type. Its
 formation follows by opening the derived dependent products, including all
 registered bundle domains.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

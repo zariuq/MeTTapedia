@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicInfiniteGridExample
-import Mettapedia.Logic.MarkovLogicInfiniteReinforcedLineExample
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteGridExample
+public import Mettapedia.Logic.MarkovLogicInfiniteReinforcedLineExample
 
 /-!
 # Infinite MLN PLN contrast
@@ -8,6 +10,9 @@ This module packages the first concrete contrast between a DLR phase-coexistence
 model with positive PLN strict-width semantics and a Dobrushin-regime model
 whose query envelope collapses.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfinitePLNContrast
 

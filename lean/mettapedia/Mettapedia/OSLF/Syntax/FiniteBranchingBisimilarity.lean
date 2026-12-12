@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingBisimulationSpan
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBisimulationSpan
 
 /-!
 # Actual finite labelled bisimilarity
@@ -8,6 +10,8 @@ admitted. It supplies the greatest relation without a final coalgebra.
 Reflexivity, symmetry and composition earn the actual equivalence relation,
 and complete action availability follows from both successor directions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

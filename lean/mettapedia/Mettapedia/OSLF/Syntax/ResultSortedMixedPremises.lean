@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ResultSortedScopedPremises
+module
+
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedPremises
 
 /-!
 # Result sorts for mixed root and scoped premise lists
@@ -8,6 +10,9 @@ child. The following scoped step contributes one child in its own binder
 context and at its declared result sort. This is independent of the selected
 query row and recursive firing evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

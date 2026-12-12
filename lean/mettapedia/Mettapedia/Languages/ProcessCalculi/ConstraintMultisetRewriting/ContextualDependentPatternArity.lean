@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimReads
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInstance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimReads
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInstance
 
 /-!
 # The arity of an unknown is read from its type
@@ -20,6 +22,9 @@ below a type that is not one. For an unknown the arity is the Π count of the no
 arguments, while the type of `F` has one Π binder: an argument that is a type can turn the codomain into a function
 type. In a Miller pattern the arguments are bound locals, so the count is the Π count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

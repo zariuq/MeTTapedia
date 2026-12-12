@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
 
 /-!
 # Strong normalization and Girard's candidates
@@ -20,6 +22,8 @@ closed under the dependent function and pair constructions over any indexed
 family, and under arbitrary intersections, which interpret impredicative
 quantification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
-import Mettapedia.Logic.ModalMuCalculusBuchi
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
+public import Mettapedia.Logic.ModalMuCalculusBuchi
 
 /-!
 # Native types for observed modal fixed-point formulas
@@ -16,6 +18,9 @@ obligation. These semantic comparisons impose no finiteness assumption and
 do not supply a finite enumeration or an executable table for the material
 carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

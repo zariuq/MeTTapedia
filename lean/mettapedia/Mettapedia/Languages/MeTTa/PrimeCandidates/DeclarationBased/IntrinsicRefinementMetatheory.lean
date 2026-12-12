@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyArgumentTyping
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicRefinementAxis
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyArgumentTyping
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicRefinementAxis
+import all Init.Prelude
 
 /-!
 # Intrinsic authority refinement relations
@@ -15,6 +18,9 @@ constructor rather than being rejected by a Boolean side condition.  The
 construction is generic in an outcome signature and does not privilege a
 guest language, checker, or runtime.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

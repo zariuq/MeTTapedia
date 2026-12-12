@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedCollectionCanonicalControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedCollectionCanonicalControls
 
 /-!
 # Colour information lost by raw collection equivalence
@@ -12,6 +14,9 @@ The intrinsic binding family keeps the declaring category. Its comparison
 with raw equations must retain that sorting evidence rather than recover it
 from the erased pattern.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

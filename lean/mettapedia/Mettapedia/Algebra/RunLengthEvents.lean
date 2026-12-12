@@ -1,5 +1,8 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.List.Range
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.List.Range
 
 /-!
 # Run-length encoding of identified events
@@ -13,6 +16,8 @@ Identities here are natural numbers. Bounded machine encodings need a separate
 no-wrap check; the interval-bound theorem states its arithmetic obligation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algebra.RunLengthEvents
@@ -23,7 +28,8 @@ structure Run (Payload : Type uPayload) where
   firstIdentity : Nat
   repetitions : Nat
   payload : Payload
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.RunLengthEvents.Run
 
 abbrev Event (Payload : Type uPayload) := Nat × Payload
 

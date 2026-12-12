@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ArrayFold
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.GSLT.Dynamics.ArrayFold
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Array fold lowering in the shared operational correspondence framework
@@ -9,6 +11,9 @@ apply to bounded array folds. Each arbitrary target step reads back to one
 source fold step, while each source step lifts from every related array slice.
 The framework's existing path theorems then cover complete and partial runs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

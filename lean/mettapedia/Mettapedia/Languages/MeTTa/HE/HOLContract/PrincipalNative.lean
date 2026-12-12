@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Principal
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Runtime
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Principal
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Runtime
 
 /-!
 # The principal-type checker is an admitted native checker
@@ -20,6 +22,9 @@ A variable `(position, name)` of a type term becomes the atom variable named by 
 which is injective, so variables of different declaration occurrences stay apart.  A rigid
 constant has no instance; it reads as `%Undefined%`, which has no ground first-order instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

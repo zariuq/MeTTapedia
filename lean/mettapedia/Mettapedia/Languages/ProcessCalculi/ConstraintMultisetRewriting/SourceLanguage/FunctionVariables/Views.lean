@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ElaborationHygiene
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ElaborationHygiene
 
 /-!
 # Text read with the elements of every tuple kept
@@ -11,6 +13,8 @@ how its arguments are passed, the reading must keep them.
 elements for the empty tuple). `hview` reads text; forgetting the kept elements gives `view`
 (`forget_hview`), so every reading here refines the one the elaboration uses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

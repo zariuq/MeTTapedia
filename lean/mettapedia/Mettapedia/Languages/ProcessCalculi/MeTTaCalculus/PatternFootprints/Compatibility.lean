@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MonotoneFragment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MonotoneFragment
 
 /-!
 # Compatible proposals: one notion of a wave, two tests for it
@@ -34,6 +36,9 @@ never have it, with however many occurrences; whether they are a wave depends on
 the state and on how many they are, and is decided by counting
 (`PatternFootprints.Claims`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.PermissiveComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.PermissiveComparison
 
 /-!
 # Regular two-sort inclusion and the strictness of raw native image typing
@@ -18,6 +20,9 @@ boundary. The separate regular syntactic CwF and its presheaf representation
 use regular judgments directly; they do not repair or identify this older
 native image judgment. CeTTa implementation correspondence is separate.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.TypeTheory.Calculi.StagedScopedReflective.RegularTwoSortImage

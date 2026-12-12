@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenSubstitution
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
-import Mettapedia.OSLF.Syntax.SignatureMorphism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenSubstitution
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
 
 /-!
 # Comparison with the executable reference-only compiler
@@ -10,6 +12,8 @@ compiler clauses. The comparison permits any supplied program-variable
 bodies: the reference-only expression fragment never reads those bodies.
 Both sort positions and all fresh and received names are retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCDeclarator
-import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCDeclarator
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
+import all Batteries.Data.Except
+
+@[expose] public section
 
 /-!
 # Source-retaining reservation syntax controls
@@ -16,7 +21,7 @@ set_option maxHeartbeats 4000000
 
 namespace Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
 
-private def types : TypeNames := ["void".toList, "bool".toList, "Pair".toList,
+def types : TypeNames := ["void".toList, "bool".toList, "Pair".toList,
   "uint32_t".toList]
 
 theorem ordered_aggregate_initializers_retained : expressionText? types
@@ -166,3 +171,5 @@ theorem compound_syntax_does_not_grant_readonly_authority
 #print axioms compound_syntax_does_not_grant_readonly_authority
 
 end Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
+
+end

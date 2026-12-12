@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
-import Mettapedia.OSLF.Syntax.Strengthening
-import Mettapedia.GSLT.Dynamics.PathIntegral
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+public import Mettapedia.OSLF.Syntax.Strengthening
+public import Mettapedia.GSLT.Dynamics.PathIntegral
 
 /-!
 # A private-session unary protocol for binary asynchronous communication
@@ -19,6 +21,9 @@ the private-return-channel discipline of Boudol's encoding. Arbitrary target
 contexts need a protocol discipline, and different source arities on the same
 public name cannot be silently identified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -447,7 +452,7 @@ theorem lower_second_field_fires {Γ : Ctx sig} (first second : Name Γ)
   rw [lower_openPair]
   exact second_field_fires first second (lower body)
 
-private def sourcePath {Γ : Ctx sig} {source source' target : Proc Γ}
+def sourcePath {Γ : Ctx sig} {source source' target : Proc Γ}
     (equal : source = source') (path : (operationalTheory Γ).RewritePath source target) :
     (operationalTheory Γ).RewritePath source' target := equal ▸ path
 

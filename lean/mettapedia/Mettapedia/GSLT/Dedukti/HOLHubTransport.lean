@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.TranslationTransport
-import Mettapedia.Logic.HOL.BetaNormalization
+module
+
+public import Mettapedia.GSLT.Dedukti.TranslationTransport
+public import Mettapedia.Logic.HOL.BetaNormalization
 
 /-!
 # End to end: higher-order logic through the HOL encodings of Dedukti
@@ -50,6 +52,9 @@ and reduces `El (code (σ ⇒ τ))` to `El (code σ) → El (code τ)`.
 - F. Thiré, *Sharing a library between proof assistants: Reaching out to the HOL
   family*, LFMTP 2018, EPTCS 274, pp. 57–71.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

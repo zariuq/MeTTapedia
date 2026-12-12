@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitTerminalCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeDirectProofScheduling
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitTerminalCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeDirectProofScheduling
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

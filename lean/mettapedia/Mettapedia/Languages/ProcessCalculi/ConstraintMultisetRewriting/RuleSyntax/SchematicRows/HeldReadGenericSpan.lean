@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericResources
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericResources
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
 
 /-!
 # Every old-source and datum image is retained by materialization
@@ -9,6 +11,8 @@ held arguments. Capture-length agreement ensures that every parameter image
 is present in a real capture equation. Together they compose the two actual
 freshness judgments back into the direct joint freshness judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

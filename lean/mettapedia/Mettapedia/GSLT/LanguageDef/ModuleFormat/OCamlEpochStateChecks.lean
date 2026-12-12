@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochRequestChecks
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateClosed
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochRequestChecks
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateClosed
 
 /-! Every successfully encoded source state is a closed checked O0 state
 in each provider epoch. This uses source typing, independently of execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

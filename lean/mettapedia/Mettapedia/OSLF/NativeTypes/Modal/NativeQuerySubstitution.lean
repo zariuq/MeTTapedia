@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativePremiseSubstitutionBase
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativePremiseSubstitutionBase
 
 /-!
 # Forward substitution of actual positive query receipts
@@ -8,6 +10,9 @@ indices, bag-choice traces, row index and ordered assignment. Closed provider
 rows are reused unchanged. This is forward preservation; substitution may
 create a previously unmatched query, so reflection is not asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

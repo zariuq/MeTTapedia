@@ -24,8 +24,12 @@ session types correspond to linear logic propositions.
 - Wadler (2012): Propositions as Sessions
 - Toninho & Yoshida (2018): Polymorphic Session Types
 -/
+module
 
-import Mathlib.Data.Finset.Basic
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Basic
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi
 
@@ -40,7 +44,9 @@ inductive BaseType where
   | bool : BaseType
   | string : BaseType
   | unit : BaseType
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.BaseType
+deriving instance Inhabited for _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.BaseType
 
 instance : ToString BaseType where
   toString
@@ -67,7 +73,9 @@ inductive SessionType where
   | var : Nat → SessionType
   /-- Recursive session type binder -/
   | mu : SessionType → SessionType
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.SessionType
+deriving instance Inhabited for _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.SessionType
 
 instance : ToString SessionType where
   toString s := go s
@@ -137,7 +145,9 @@ inductive LLProp where
   | zero : LLProp
   /-- Exponential: !A -/
   | bang : LLProp → LLProp
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.LLProp
+deriving instance Inhabited for _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.LLProp
 
 instance : ToString LLProp where
   toString p := go p
@@ -227,7 +237,8 @@ inductive Proc where
   | selectR : Channel → Proc
   /-- Forward: link two channels -/
   | fwd : Channel → Channel → Proc
-  deriving Repr, Inhabited
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.Proc
+deriving instance Inhabited for _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.Proc
 
 instance : ToString Proc where
   toString p := go p

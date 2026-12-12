@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ProspectiveInterference
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ProspectiveInterference
 
 /-!
 # Exact minimum-interference characterization of prospective repair
@@ -13,6 +15,9 @@ This exact constraint result complements first-order half-space projection.
 It does not claim that every predictive-coding implementation computes a
 Euclidean projection.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

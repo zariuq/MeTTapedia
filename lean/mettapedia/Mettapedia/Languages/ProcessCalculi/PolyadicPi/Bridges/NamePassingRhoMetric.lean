@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.RelationalIsometry
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
+module
+
+public import Mettapedia.GSLT.Distinction.RelationalIsometry
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
 
 /-!
 # Phase-independent public-return logical distance through the full spine
@@ -12,6 +14,9 @@ metric, distinct from the one-event polyadic block metric and from primitive
 communication counts. No finite-branching claim about reachability is inferred
 from finite branching of primitive steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +46,7 @@ noncomputable def sourceReadings (Γ : Ctx sig) := GradedObservations.ofSystem (
 noncomputable def targetReadings {Γ : Ctx sig} (world : NamePassingSpine.World Γ) :=
   GradedObservations.ofSystem (targetObserver world)
 
-private theorem values_agree {Γ : Ctx sig} (world : NamePassingSpine.World Γ)
+theorem values_agree {Γ : Ctx sig} (world : NamePassingSpine.World Γ)
     (observation : Unit) {source : Expr Γ} {current : RhoUnaryReadback.TargetProcess}
     (related : (NamePassingSpine.correspondence world).related source current) :
     (targetReadings world).value observation current = (sourceReadings Γ).value observation source := by

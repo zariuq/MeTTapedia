@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
 
 /-! # Observations and OSLF across the event presentation
 
@@ -7,6 +9,9 @@ The generated future modality agrees with independently specified effects.
 Stateful observations commute with the actual execution map on whole runs.
 Neither statement erases records subsequently read by execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

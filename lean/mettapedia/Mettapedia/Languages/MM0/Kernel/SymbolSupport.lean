@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.Typing
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Typing
 
 /-!
 # Term symbols of an expression
@@ -9,6 +11,8 @@ derivation over every signature that has the same declarations for those
 symbols. This is the step from "typed in the finished theory" to "typed in
 the theory as it stood when the declaration was admitted".
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

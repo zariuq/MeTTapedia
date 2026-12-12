@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.Corpus.Radix16
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.Corpus.Radix16
+public meta import Mettapedia.GSLT.Corpus.Radix16
 
 /-!
 # The intermediate representation of OCaml: the certified view of `OCamlIR.module`
@@ -11,6 +14,9 @@ value (`ocamlIR_loaded`), with the relation signatures elaboration infers for it
 `ocamlIR_signatures`); its binders carry no display names, so it is its own canonical presentation
 (`ocamlIR_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

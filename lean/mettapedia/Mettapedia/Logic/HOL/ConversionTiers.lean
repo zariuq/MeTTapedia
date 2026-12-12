@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.BetaNormalization
-import Mettapedia.GSLT.LanguageDef.TierLattice
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
+module
+
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.BetaNormalization
+public import Mettapedia.GSLT.LanguageDef.TierLattice
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
 
 /-!
 # Beta-conversion tiers of the HOL kernel
@@ -59,6 +61,8 @@ constraint that no extensional requirement selects
 step has no trace-bounded elaboration into the explicit tier
 (`Controls.trusted_not_traceBounded`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

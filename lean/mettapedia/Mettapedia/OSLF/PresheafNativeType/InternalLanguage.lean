@@ -1,11 +1,13 @@
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
-import Mettapedia.GSLT.Topos.PresheafPredicateCartesianClosed
-import Mettapedia.GSLT.Topos.PresheafLogicalTransport
-import Mettapedia.GSLT.Topos.PresheafPredicateReification
-import Mettapedia.GSLT.Topos.PresheafPredicateYonedaRestriction
-import Mathlib.CategoryTheory.Comma.Arrow
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+public import Mettapedia.GSLT.Topos.PresheafPredicateCartesianClosed
+public import Mettapedia.GSLT.Topos.PresheafLogicalTransport
+public import Mettapedia.GSLT.Topos.PresheafPredicateReification
+public import Mettapedia.GSLT.Topos.PresheafPredicateYonedaRestriction
+public import Mathlib.CategoryTheory.Comma.Arrow
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Internal dependent language of the presheaf topos
@@ -33,6 +35,9 @@ This file bundles presheaf infrastructure into endpoints keyed to:
   adjunction compatibility in `PresheafLogicalTransport`. The all-toposes
   2-functor into higher-order dependent theories remains a separate obligation.
 -/
+
+
+@[expose] public section
 
 open CategoryTheory
 

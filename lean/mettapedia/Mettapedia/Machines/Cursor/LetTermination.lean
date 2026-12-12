@@ -1,4 +1,6 @@
-import Mettapedia.Machines.StoreAndDemand.FirstAnswer
+module
+
+public import Mettapedia.Machines.StoreAndDemand.FirstAnswer
 
 /-!
 # Hoisting also has termination, fault and budget obligations
@@ -12,6 +14,8 @@ The examples count producer requests, not dialect fuel or elapsed time.
 The producer state below is its internal progress state; there is no mutable
 user store hidden behind a supposedly pure function.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

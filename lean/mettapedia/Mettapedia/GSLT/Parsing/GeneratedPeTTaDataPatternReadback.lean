@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternCode
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternLaws
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternCode
+import all Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternCode
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternLaws
+import all Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternLaws
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Batteries.Data.Except
 
 /-!
 # Reading the exact emitted constructor spine as source code
@@ -13,6 +19,9 @@ variable identity are retained by the shared leaf reader.
 This is raw-term readback. Anonymous-source admission and clause activation
 have their own scoping contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorTakeDelivery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorTakeDelivery
 
 /-! Actual completed delivery packets preserve and reflect the independent
 FIFO delivery judgment. Observed packets retain every unselected occurrence.
 This is selector correspondence; mailbox commit and actor scheduling are
 separate operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

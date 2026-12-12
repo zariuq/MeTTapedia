@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfDependentRightAdjoint
-import Mettapedia.TypeTheory.RouteQuotientDependentRightAdjoint
+module
+
+public import Mettapedia.TypeTheory.CwfDependentRightAdjoint
+public import Mettapedia.TypeTheory.RouteQuotientDependentRightAdjoint
 
 /-!
 # Dependent discrete embedding and the route-action boundary
@@ -16,6 +18,8 @@ along every route.  Such transport is extra structure and may not exist.  A
 two-point codiscrete context with an inhabited fibre at one point and an empty
 fibre at the other gives the minimal obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

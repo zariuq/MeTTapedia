@@ -1,4 +1,7 @@
-import Mettapedia.PLN.Bridges.PredictiveCoding.EvidenceRegisterBridge
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.PLN.Bridges.PredictiveCoding.EvidenceRegisterBridge
 
 /-!
 # Graded totality evidence with an absolute partiality guard
@@ -10,6 +13,8 @@ verdict can accumulate evidence; a proved-partial verdict can never be
 accepted, regardless of the accumulated counts.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.PredictiveCoding
 
 open Mettapedia.PLN.TruthValues.PLNTruthTower
@@ -19,7 +24,8 @@ inductive TotalityVerdict where
   | provablyTotal
   | undeterminedAtBudget
   | provablyPartial
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.Bridges.PredictiveCoding.TotalityVerdict
 
 /-- The additive identity represented explicitly in the existing counts
 type, whose zero-total state is intentionally allowed. -/

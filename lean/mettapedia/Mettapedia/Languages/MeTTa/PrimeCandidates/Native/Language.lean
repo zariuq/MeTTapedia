@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.UniversalName
-import Mettapedia.Machines.BranchLocalNeed.Worlds
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
-import Mettapedia.GSLT.LanguageDef.CalculusExtension
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.UniversalName
+public import Mettapedia.Machines.BranchLocalNeed.Worlds
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
+public import Mettapedia.GSLT.LanguageDef.CalculusExtension
 
 /-!
 # A candidate occurrence/Need/quotation assembly
@@ -41,6 +43,9 @@ base and lazy reflective layer remain explicit parameters.  Runtime scheduling
 and compilation likewise belong to certified realizations rather than to the
 language nucleus.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

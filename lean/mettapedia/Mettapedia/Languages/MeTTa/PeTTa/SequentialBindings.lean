@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
 
 /-!
 # Source execution of sequential variable bindings
@@ -8,6 +10,8 @@ retains the environment produced by matching. The source let* form expands
 to the existing nested lets; no bindings are projected away and no initializer
 execution is supplied by a separate evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

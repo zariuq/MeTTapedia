@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertifiedMask
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertifiedMask
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
 
 /-!
 # Search guidance under a semantic authority
@@ -15,6 +17,9 @@ found by one producer.  An accepted envelope entails that meaning and hence
 its trace is retained.  Conversely, operational failure or universal
 certificate rejection cannot manufacture accepted evidence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.SearchAuthority
 

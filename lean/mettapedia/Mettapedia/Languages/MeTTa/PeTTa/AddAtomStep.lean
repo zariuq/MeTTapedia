@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
-import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
 
 /-!
 # `add-atom` of the PeTTa machine is an append of the ordered-store step
@@ -22,6 +24,8 @@ function. This module ties it to the machine's transition.
 Negative example: `add_atom_needs_a_space` (when the location is not a space the machine
 takes no such step: the insertion has no result).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

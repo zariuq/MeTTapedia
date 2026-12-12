@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # SAT as an exact two-polarity certificate authority
@@ -15,6 +17,9 @@ The truth-table format is not proposed as an efficient UNSAT format.  It is a
 fully executable completeness canary against which resolution, LRAT, or other
 compressed refutation authorities can later be refined.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompletenessSpectrum.SAT
 
@@ -97,7 +102,7 @@ def TruthTableValid {Var : Type uVar}
     forall assignment : Assignment Var, assignment ∈ rows ->
       formula.eval assignment = false
 
-private instance truthTableValidDecidable
+instance truthTableValidDecidable
     {Var : Type uVar} [Fintype Var] [DecidableEq Var]
     (formula : CNF Var) (rows : TruthTableCertificate Var) :
     Decidable (TruthTableValid formula rows) := by
@@ -165,7 +170,7 @@ theorem polarityChecker_authority
 
 /-- Exhaustive SAT decision for a finite variable type.  Fast solvers may
 replace this producer while retaining the independent assignment checker. -/
-private instance satisfiableDecidable
+instance satisfiableDecidable
     {Var : Type uVar} [Fintype Var] [DecidableEq Var]
     (formula : CNF Var) : Decidable (Satisfiable formula) := by
   unfold Satisfiable

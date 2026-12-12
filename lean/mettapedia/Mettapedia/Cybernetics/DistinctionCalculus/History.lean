@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
 
 /-!
 # Event grammar for the history calculus
@@ -14,6 +16,8 @@ d-calc `erase` deletes a node; Meredith's erasure forgets history. Rho
 has no genuine delete, so its exactness test is the global loop law, not
 the three local copy/erase loops.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

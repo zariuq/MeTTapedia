@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Spec.Basic
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Basic
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
 
 /-!
 # Vibe terms in the shared computational presentation
@@ -9,6 +11,8 @@ at the byte boundary. Word-operation bounds belong to the kernel operations,
 not to this lossless term encoding. In particular an early-exit operation may
 preserve a term whose index is larger than a machine word.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

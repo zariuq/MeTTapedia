@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
 
 /-!
 # Induction / Abduction Rule-Family Profile
@@ -9,6 +11,8 @@ abduction continue to route through Bayes inversion plus the existing deduction
 credal interval, and algorithmic-prior explanation ranking continues to require
 separated prior-weighted intervals.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder
 

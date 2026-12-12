@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostInteraction
 
 /-!
 # Renaming schema names keeps the places of an equation
@@ -8,6 +10,9 @@ binder. So it keeps the capture depth of each renamed metavariable (`captureDept
 metavariables (`captureSitesOf_rename`), which orientations of an equation are read (`readsOriented_rename`), and
 whether an equation keeps its places (`keepsPlace_mapEquationSchemaNames`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

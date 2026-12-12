@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyAdmission
 
 /-!
 # World-independent ordered type matching from resource-free operands
@@ -16,6 +18,9 @@ The result is exact for every argument prefix and first-local-match choice.
 The normalizer is a separate fixed primitive capability; this file does not
 certify all native arithmetic representations or nested wildcard semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

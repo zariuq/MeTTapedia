@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeet
 
 /-!
 # Several parameters: what raising and the meet force, under a telescope of universe binders
@@ -18,6 +20,9 @@ time, so no telescope of several fresh binders is ever built.
   telescope at `U_{pA}` and in the wide one at `U_{pB}`; the two telescopes stay a narrowing below `cA`
   (`NarrowsBelow`), and at the end the meet lemma on normal forms (`small_of_widen`) applies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

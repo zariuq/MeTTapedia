@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
-import Mathlib.Topology.Algebra.InfiniteSum.Order
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
 # Bayes Mixture Environment (Posterior-Predictive)
@@ -13,6 +15,8 @@ where `w(i | h)` is the Bayesian posterior weight from `BayesianPosterior.lean`.
 This is the “right” object for Leike/Hutter-style *learning as prediction* results:
 the posterior weights are history-dependent (they are not a fixed convex combination).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
 

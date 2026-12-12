@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Projections
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Projections
 
 /-!
 # The operations of the domain on ideals
@@ -26,6 +28,8 @@ the body's value (`Ideal.mem_lam_fn`), and a token of an application iff it is
 entailed by the output of one entry whose input is in the argument
 (`Ideal.mem_app`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

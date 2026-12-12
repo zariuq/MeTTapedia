@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalChecking
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizationTower
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalChecking
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizationTower
 
 /-!
 # Every finite typed tower store reaches the bidirectional relation
@@ -10,6 +12,9 @@ derived from the original independent typing; it is not an extra restriction
 on the unifier's inputs. This theorem does not yet give a successful budget
 for the executable checker itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

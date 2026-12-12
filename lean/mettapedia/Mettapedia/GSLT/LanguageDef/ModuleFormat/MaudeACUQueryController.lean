@@ -1,13 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQuery
-import Mettapedia.Machines.ResumableSearchFilter
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQuery
+public import Mettapedia.Machines.ResumableSearchFilter
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
 
 /-! The ACU query controller specializes the shared resumable filter.
 Source substitutions have their own semantic readout. Here a single total
 tick advances one candidate machine and retains the remaining candidates,
 collected answers and complete current search across suspension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

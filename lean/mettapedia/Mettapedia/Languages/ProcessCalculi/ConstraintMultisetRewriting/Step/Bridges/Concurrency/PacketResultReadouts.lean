@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketResultModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativeWitnessCuts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativeProducedModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketResultModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativeWitnessCuts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativeProducedModels
 
 /-!
 # Physical closed readings of the actual annotated packet result
@@ -10,6 +12,9 @@ The packet result is the existing annotated `follow`, with the family's actual c
 Its knowledge is the actual full joint information. The observer decodes the stored conditional row
 at a physically present port under a real model of that final information.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -439,7 +444,7 @@ theorem label_produced {initial : NativeState S O Γ sort} {members : List (Live
   have notOld : occurrence ∉ initial.state.present := by
     intro old
     exact old_not_made clear old members[index] (List.getElem_mem ..) made
-  simp only [NativePacketRounds.label,if_neg notOld,NativePacketRounds.owner_of_clear clear index occurrence made]
+  simp only [NativePacketRounds.label,ite_eq_right notOld,NativePacketRounds.owner_of_clear clear index occurrence made]
 
 /-- The actual final packet and returned native state already agree on every surviving original
 conditional row. Produced rows are handled separately. -/

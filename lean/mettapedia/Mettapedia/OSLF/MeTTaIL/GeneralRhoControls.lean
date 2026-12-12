@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoOrigins
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoOrigins
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
 
 /-!
 # Executed reflective rho controls
@@ -9,6 +11,9 @@ name, and retains duplicate input origins. A source with a process in a Name
 position is rejected by the real grammar gate. The receipt beneath an input
 binder carries the complete typed zipper and actual source body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

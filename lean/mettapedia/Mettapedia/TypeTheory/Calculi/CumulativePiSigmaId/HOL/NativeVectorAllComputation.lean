@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllReading
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllReading
 
 /-!
 # Retained computation of the actual Vector All reading
@@ -8,6 +10,9 @@ The vector recursor supplies nil/cons equations under its existing selection,
 natural-recursion and projection premises. The recursive predicate and vector
 tail remain open. No datatype equation or identity reflection is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

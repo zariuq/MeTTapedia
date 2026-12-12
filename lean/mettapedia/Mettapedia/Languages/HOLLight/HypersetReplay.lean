@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
-import Mettapedia.OSLF.Bridges.TypeTheory.FiniteBranchingHypersetSemantics
-import Mathlib.Logic.Encodable.Basic
+module
+
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
+public import Mettapedia.OSLF.Bridges.TypeTheory.FiniteBranchingHypersetSemantics
+public import Mathlib.Logic.Encodable.Basic
+
+@[expose] public section
 
 /-!
 # Material semantics of future HOL Light replay
@@ -192,3 +196,5 @@ theorem support_agrees_but_meaning_differs (first second : Origin) :
   ⟨Controls.extra_inference_same_support first second, repeated_cache_entry_changes_meaning first second⟩
 
 end Mettapedia.Languages.HOLLight.HypersetReplay
+
+end

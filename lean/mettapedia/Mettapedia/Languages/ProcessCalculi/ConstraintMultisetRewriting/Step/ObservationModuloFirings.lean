@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloControls
 
 /-!
 # Rows modulo the knowledge: congruence for firings
@@ -46,6 +48,8 @@ its own. The congruence factors in two steps:
 * **Positive** (`c2_take_congruent`): at C2 the firing that takes the row `20` with the pattern `X`
   has a counterpart at the second state, and the results are equivalent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

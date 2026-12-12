@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.RuntimeProtectedUndo
-import Mettapedia.Machines.MarkedUndoLog
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Logic.LP.RuntimeProtectedUndo
+public import Mettapedia.Machines.MarkedUndoLog
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Marked compaction of the chronological source trail
@@ -10,6 +12,8 @@ Here its boundaries are interpreted as the positions actually used by
 the source heap's checked reverse undo. Payloads are full cells; moving
 or coalescing history must not turn a saved link into a fresh variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,14 +26,17 @@ open MarkedUndoLog (boundaryMark rollback)
 
 variable {σ : LPSignature}
 
-private def asPair (entry : TrailEntry σ) : Nat × Cell σ :=
+protected def asPair (entry : TrailEntry σ) : Nat × Cell σ :=
   (entry.address, entry.previous)
+open Mettapedia.Logic.LP.RuntimeTrailCompaction (asPair)
 
-private def asEntry (entry : Nat × Cell σ) : TrailEntry σ :=
+protected def asEntry (entry : Nat × Cell σ) : TrailEntry σ :=
   ⟨entry.1, entry.2⟩
+open Mettapedia.Logic.LP.RuntimeTrailCompaction (asEntry)
 
-private def readLog (log : List (TrailEntry σ)) : List (Nat × Option (Cell σ)) :=
+protected def readLog (log : List (TrailEntry σ)) : List (Nat × Option (Cell σ)) :=
   log.map fun entry => (entry.address, some entry.previous)
+open Mettapedia.Logic.LP.RuntimeTrailCompaction (readLog)
 
 def compactInterval (log : List (TrailEntry σ)) : List (TrailEntry σ) :=
   (MarkedUndoLog.coalesce (log.map asPair)).map asEntry

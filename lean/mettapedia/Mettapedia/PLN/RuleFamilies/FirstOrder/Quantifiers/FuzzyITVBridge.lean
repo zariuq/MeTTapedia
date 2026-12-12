@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemantics
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemantics
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 
 /-!
 # Fuzzy Quantifiers on ITV Coordinates
@@ -7,6 +9,8 @@ import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 Direct bridge between Chapter-11 fuzzy quantifier interval semantics and ITV-coordinate
 profiles (`lower`, `upper`, `strength`, `credibility`, `width`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AndersonGainGeometry
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AndersonGainGeometry
 
 /-!
 # One-mode central-flow projection geometry
@@ -24,6 +26,8 @@ trajectory satisfies that approximation, that the top eigenspace is
 one-dimensional, or that the required progressive-sharpening regime holds.
 The results are exact properties of the declared one-mode reduced flow.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

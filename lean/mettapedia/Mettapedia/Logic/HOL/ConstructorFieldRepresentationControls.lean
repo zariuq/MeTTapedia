@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.RepresentedConstructorReflection
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
-import Mettapedia.Logic.HOL.ContextualConstructorAdmissionSemantics
-import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
+module
+
+public import Mettapedia.Logic.HOL.RepresentedConstructorReflection
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmissionSemantics
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
 
 /-!
 # An inhabited recursive-space model for field representation
@@ -12,6 +14,9 @@ Bottom is outside the represented field image, refuting a decoder roundtrip
 on the entire recursive carrier. These are semantic controls, not a source
 cache reading or a native executable comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

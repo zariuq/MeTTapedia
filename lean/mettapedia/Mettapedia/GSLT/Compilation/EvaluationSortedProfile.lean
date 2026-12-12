@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingProfile
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingProfile
 
 /-! # Checking transitions across different operand and result sorts
 
@@ -6,6 +8,9 @@ A focus reads the parameter at its declared position. A resume reads the old
 hole sort and enters the next operand at that next parameter's sort. Both rows
 are compared with the ordered clauses of the actual public target.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax

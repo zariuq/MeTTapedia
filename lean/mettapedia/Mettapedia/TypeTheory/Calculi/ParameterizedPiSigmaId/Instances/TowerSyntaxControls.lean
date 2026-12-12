@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxEval
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxEval
+import all Init.Prelude
 
 /-!
 # Typed syntax against a true inductive family: injectivity, and equality of proofs
@@ -23,6 +26,9 @@ expression for `r` give `x ≡ y`.
 is built by induction on `p` and on `q` with the unit type's recursor. A true inductive family has no
 proof component, so there the two would be one element.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

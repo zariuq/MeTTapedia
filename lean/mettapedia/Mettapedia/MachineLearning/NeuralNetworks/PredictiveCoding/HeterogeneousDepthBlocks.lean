@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DepthPathology
-import Mathlib.Data.NNReal.Basic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DepthPathology
+public import Mathlib.Data.NNReal.Basic
 
 /-!
 # Heterogeneous-depth block relaxation
@@ -16,6 +18,8 @@ has modulus below one.  Each individual block is bounded by the global radius,
 and any unit-coupling block transfers its inverse-depth-squared path gap bound
 directly to the global spectral gap.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

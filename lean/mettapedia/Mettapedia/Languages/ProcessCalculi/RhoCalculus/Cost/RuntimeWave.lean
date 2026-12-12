@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaim
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaim
 
 /-!
 # Selected runtime waves
@@ -9,6 +11,9 @@ This module records the exact embedding of each enabled runtime candidate and
 shows that a family with globally disjoint claimed indices determines one
 `CostMatching`.  No equality of alternative matchings is asserted.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

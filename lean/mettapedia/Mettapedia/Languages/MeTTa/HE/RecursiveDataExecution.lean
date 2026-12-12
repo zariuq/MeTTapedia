@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveEncoding
-import Mettapedia.Languages.MeTTa.HE.RecursiveProductivity
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveEncoding
+public import Mettapedia.Languages.MeTTa.HE.RecursiveProductivity
+public import Mettapedia.GSLT.Distinction.SimulationComposition
 
 /-!
 # Executable data stepping and resumption of retained HE evaluation
@@ -11,6 +13,9 @@ saved outcomes as the constructed control machine. The correspondence is
 proved for arbitrary configurations and finite budgets. Dispatch remains an
 explicit pure parameter; these interfaces do not commit external effects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

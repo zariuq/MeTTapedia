@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.Unification
-import Mettapedia.Logic.LP.SLD
-import Mettapedia.Logic.LP.FunctionFreeEvaluation
+module
+
+public import Mettapedia.Logic.LP.Unification
+public import Mettapedia.Logic.LP.SLD
+public import Mettapedia.Logic.LP.FunctionFreeEvaluation
 
 /-!
 # Logic Programming Kernel: Computational SLD Resolution
@@ -21,6 +23,9 @@ bridge to `SLDTree` (and thereby to the least Herbrand model).
 - Lloyd, *Foundations of Logic Programming*, Ch. 3 (SLD resolution)
 - Sterling & Shapiro, *The Art of Prolog*, Ch. 5 (search strategy)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

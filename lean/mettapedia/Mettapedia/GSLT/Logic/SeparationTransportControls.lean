@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.SeparationTransport
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.GSLT.Logic.SeparationTransport
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Controls for resource-predicate transport
@@ -9,6 +11,8 @@ extensions. Conversely, a map on bag occurrences preserves every separating
 conjunction without being injective on the payloads. These controls distinguish
 the resource laws from preservation of all program observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
 
 /-!
 # Normality of exact runtime type presentations
@@ -10,6 +12,9 @@ Therefore every inferred result package carries a normal, idempotent
 substitution.  This is the representation invariant needed by the concrete
 runtime simulation; it is proved independently of any runtime executable.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ExactNormal
 

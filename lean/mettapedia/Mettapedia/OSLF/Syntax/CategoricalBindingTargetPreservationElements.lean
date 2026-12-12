@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetChange
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetChange
 
 /-!
 # Term interpretation through preserved selected function objects
@@ -6,6 +8,8 @@ import Mettapedia.OSLF.Syntax.CategoricalBindingTargetChange
 The comparison is first proved on image stages. Generic generalized elements
 then determine the interpretation at every stage of the new target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

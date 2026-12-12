@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedCursorBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedCursorBoundary
 
 /-! # Matched-only cursor boundary: theorem dependency audit -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedCursorBoundary.queryBatches_flatten
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedCursorBoundary.equationReturns_append

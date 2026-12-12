@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCellIdentity
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationRealization
+module
+
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCellIdentity
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationRealization
 
 /-!
 # Local-to-complete uniqueness of cells on relative closed syntax
@@ -15,6 +17,8 @@ local generator readings agree on the entire generated category. This result
 does not assume identity components at all generated objects, or assert that
 unrestricted cells preserve the chosen primitive readings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

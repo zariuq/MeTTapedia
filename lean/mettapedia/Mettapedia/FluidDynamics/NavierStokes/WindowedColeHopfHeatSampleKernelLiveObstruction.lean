@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelSeedObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelSeedObstruction
 
 /-!
 # Diagonal Sample-Kernel Live-Coefficient Obstruction
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelSee
 This module was split out of `WindowedColeHopfHeatSampleKernelObstruction.lean`
 to keep the diagonal sample-kernel route obstruction organized by theorem pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

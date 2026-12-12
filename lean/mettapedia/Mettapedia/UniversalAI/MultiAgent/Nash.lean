@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.MultiAgent.BestResponse
+module
+
+public import Mettapedia.UniversalAI.MultiAgent.BestResponse
 
 /-!
 # Nash Equilibrium
@@ -17,6 +19,8 @@ This file defines Nash equilibrium and ε-Nash equilibrium for multi-agent syste
 - Nash (1950). "Equilibrium Points in N-Person Games"
 - Shoham & Leyton-Brown (2008). "Multiagent Systems", Chapter 3
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.MultiAgent
 

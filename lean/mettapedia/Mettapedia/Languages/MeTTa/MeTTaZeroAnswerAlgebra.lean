@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.MeTTaZero
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Algebra.Ring.Defs
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZero
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Algebra.Ring.Defs
 
 /-!
 # The free answer algebra of MeTTa Zero
@@ -22,6 +24,9 @@ answer computation equals interpreting each continuation bag and then the
 outer bag.  This is the free commutative-monad form of query/evaluation
 composition.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZeroAnswerAlgebra
 

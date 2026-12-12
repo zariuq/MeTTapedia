@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.SemiringFactPostings
-import Mathlib.Data.List.Perm.Subperm
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactPostings
+public import Mathlib.Data.List.Perm.Subperm
 
 /-! # Price a posting before choosing whether to scan it
 A resident bucket keeps one conservative tariff for its whole contents:
@@ -7,6 +9,9 @@ full-key comparisons, possible hits (including repeat insert attempts),
 and per-rule work. Collisions and overlap only increase this ceiling.
 The choice itself reads one scalar per changed key; its cost is separate
 from the chosen route. These are counts at named prices, not CPU cycles. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas.Postings.Cost
 open Mettapedia.Util.ListBuckets (build_eq)

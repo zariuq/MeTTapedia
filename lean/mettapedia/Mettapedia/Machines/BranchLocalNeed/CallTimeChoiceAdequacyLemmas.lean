@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSteps
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSteps
 
 /-!
 # Lemmas for the adequacy proof
@@ -15,6 +17,9 @@ import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSteps
 * `commit_pops`: every returned alternative of a forced cell takes one machine
   step through its update frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

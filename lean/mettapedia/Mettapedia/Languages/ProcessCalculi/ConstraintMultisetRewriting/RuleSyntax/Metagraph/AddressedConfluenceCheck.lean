@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedCriticalPairs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedCriticalPairs
 
 /-! # A decision procedure for the finite rank-decreasing literal fragment
 Rank is additive across children. The checker returns "unranked" separately
 from a genuine nonjoinable fork. On the ranked fragment, a passing result
 is equivalent to confluence on every finite input, not just on the finite
 catalogue tested. Neither firing histories nor their costs are identified. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedConfluenceCheck
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open KolmogorovComplexity (BinString)

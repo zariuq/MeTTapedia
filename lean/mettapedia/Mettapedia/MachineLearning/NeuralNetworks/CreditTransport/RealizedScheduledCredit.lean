@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ShootingStructure
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RankedDAGTensorDynamics
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ShootingStructure
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RankedDAGTensorDynamics
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Realized scheduled credit on ranked predictive-coding DAGs
@@ -24,6 +26,9 @@ it agrees with BP only when its state remains the forward state and its local
 force is complete.  An executable chain fixture shows that a genuine state
 sweep generally crosses that boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

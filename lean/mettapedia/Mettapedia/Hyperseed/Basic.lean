@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
-import Mettapedia.Hyperseed.VisibleConsequence
-import Mettapedia.Hyperseed.Ultrainfinitism
+module
+
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
+public import Mettapedia.Hyperseed.VisibleConsequence
+public import Mettapedia.Hyperseed.Ultrainfinitism
 
 /-!
 # Observation ingestion, consequence closure, and visible readouts
@@ -16,6 +18,8 @@ All visibility profiles observe the same closure and synchronous cascade by
 intersection with a region. They do not prune inference. `VisibleConsequence`
 characterizes when a restricted executor has exactly this observed behavior.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Hyperseed
 

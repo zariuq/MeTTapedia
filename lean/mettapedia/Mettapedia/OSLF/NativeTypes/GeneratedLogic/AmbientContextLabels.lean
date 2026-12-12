@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms
-import Mettapedia.Languages.ProcessCalculi.Ambient.CommSuccessors
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms
+public import Mettapedia.Languages.ProcessCalculi.Ambient.CommSuccessors
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
 
 /-!
 # Two-level context labels for mobile ambients
@@ -26,6 +28,9 @@ At the front door of `ambientCommCalc`:
   under them** (`agree_iff_forwardBisimilar`), and **that is two-level saturated reduction bisimilarity**
   (`agree_iff_saturated`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

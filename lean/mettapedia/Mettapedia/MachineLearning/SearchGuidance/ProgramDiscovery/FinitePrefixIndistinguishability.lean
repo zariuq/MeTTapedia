@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CostAwareOpportunityControl
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CostAwareOpportunityControl
 
 /-!
 # Finite prefixes do not identify limiting behaviour
@@ -10,6 +12,8 @@ both.  Second, its yield-curve instance: every finite observed yield prefix
 has both an eventually-zero continuation and a continuation with positive
 yield forever, so no classifier of the prefix decides eventual vanishing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

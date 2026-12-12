@@ -1,4 +1,11 @@
-import Mettapedia.Languages.Lean.Declarations.QuotientProfile
+module
+
+public import Mettapedia.Languages.Lean.Declarations.QuotientProfile
+public meta import Mettapedia.Languages.Lean.Declarations.QuotientProfile
+-- The profile control reads the proof term of funext, which only the full upstream module provides.
+import all Init.Prelude
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Declarations.QuotientProfileControls
 

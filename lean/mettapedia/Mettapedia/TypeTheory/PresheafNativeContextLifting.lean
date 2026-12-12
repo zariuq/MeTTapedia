@@ -1,7 +1,12 @@
-import Mettapedia.TypeTheory.NativeLocalTypeOperations
-import Mettapedia.TypeTheory.ContextualTypePresentationCast
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTypeOperations
+public import Mettapedia.TypeTheory.ContextualTypePresentationCast
 
 /-! # Actual fibres of native presheaf context lifting -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

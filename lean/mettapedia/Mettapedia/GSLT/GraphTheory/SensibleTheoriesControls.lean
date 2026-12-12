@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.GraphTheory.SensibleTheories
-import Mettapedia.GSLT.GraphTheory.SolvabilityControls
+module
+
+public import Mettapedia.GSLT.GraphTheory.SensibleTheories
+public import Mettapedia.GSLT.GraphTheory.SolvabilityControls
 
 /-! Positive and negative controls for genericity and for the least and the
 greatest sensible theory. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.SensibleTheoriesControls
 

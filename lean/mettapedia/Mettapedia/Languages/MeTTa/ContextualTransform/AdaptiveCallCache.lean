@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallCache
-import Mettapedia.Machines.OperatorChoice.ObserverContracts
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallCache
+public import Mettapedia.Machines.OperatorChoice.ObserverContracts
 
 /-!
 # Adaptive source-call classification through program changes
@@ -15,6 +17,8 @@ effects, body results, typing policy or execution costs. A completed finite
 client can be a prefix of a larger interaction; no language termination claim
 or C correspondence is made here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

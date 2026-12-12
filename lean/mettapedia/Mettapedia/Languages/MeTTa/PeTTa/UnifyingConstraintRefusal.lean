@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintPreservation
-import Mettapedia.Logic.LP.UnificationOccurs
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintPreservation
+public import Mettapedia.Logic.LP.UnificationOccurs
 
 /-!
 # Actual unifier clashes refute destination-source solutions
@@ -7,6 +9,9 @@ import Mettapedia.Logic.LP.UnificationOccurs
 An occurs-check failure is justified by finite-term source mathematics.
 Interrupted work is not a clash and is not assigned an empty source meaning.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

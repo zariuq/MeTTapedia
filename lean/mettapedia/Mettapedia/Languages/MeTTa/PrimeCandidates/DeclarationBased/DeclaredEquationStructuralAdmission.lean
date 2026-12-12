@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GroundFactExtension
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclaredEquationInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.GroundFactExtension
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclaredEquationInference
 
 /-!
 # Structural admission of every authored cumulative-tower candidate equation table
@@ -12,6 +14,9 @@ to validate one closed example by normalizing the complete base calculus.
 This remains an authentication layer.  Native object-language substitution
 and typed conversion are separate capabilities.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -184,7 +189,7 @@ theorem family_rules_eq_generated (source : SourceDocument) :
     (family source).calculus.rules = generatedRules (elaborate source) := by
   exact row_rules_eq_generated (elaborate source)
 
-private theorem judgment_fresh :
+theorem judgment_fresh :
     (!(basePresentation.1.judgments.any fun existing =>
       existing.head == judgment.head)) = true := by
   decide

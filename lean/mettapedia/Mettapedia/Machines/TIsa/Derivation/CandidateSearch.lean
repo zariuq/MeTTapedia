@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.ContinuationPassing
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.ContinuationPassing
 
 /-!
 # Candidate access as a refinement of Transform search
@@ -8,6 +10,8 @@ comparison; it cannot discard another occurrence of an equal value.
 The successful continuation receives the same matches in the same
 order, so even a scheduler that commits to the first firing is exact.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

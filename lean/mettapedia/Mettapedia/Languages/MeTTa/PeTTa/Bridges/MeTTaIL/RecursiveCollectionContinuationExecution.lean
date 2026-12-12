@@ -1,11 +1,25 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentExpand
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RootFamily
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionHandoffExecution
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionContinuation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionStateExecution
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentExpand
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RootFamily
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionHandoffExecution
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionContinuation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionStateExecution
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
+-- decide evaluates runner proof-head names with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Native retained continuations for recursive collection allocations
@@ -14,6 +28,8 @@ The wire frame retains the prepared source, original allocation history and
 shared scheduled premise state. Its operations use the established post-match
 continuation and descent machine at the actual complete binder context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -69,13 +85,15 @@ private local instance continuationEquationEq : DecidableEq SpaceSemantics.Equat
     cases same
     exact ⟨rfl, rfl, rfl⟩
 
-private def continuationProofSource : Program := CollectionOccurrenceSearchExecution.SelectedNativeSource.continuationSource.program
+protected def continuationProofSource : Program := CollectionOccurrenceSearchExecution.SelectedNativeSource.continuationSource.program
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution (continuationProofSource)
 
 theorem continuationProof_source_quote : continuationProofSource = source.program := by rfl
 
-private def continuationObservedInheritedHeads : List String :=
+protected def continuationObservedInheritedHeads : List String :=
   ((continuationProofSource.equations.flatMap (fun row => CompleteExecution.sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(continuationProofSource.equations.map (·.head)).contains head)).eraseDups
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution (continuationObservedInheritedHeads)
 
 /-- Direct outward calls derived from the actual family bodies. -/
 def continuationProofInheritedHeads : List String := ["gslt:descent:continue-root-answer", "gslt:collection-backend:expansion-state", "gslt:descent:run"]
@@ -89,25 +107,30 @@ theorem continuationProof_inherited_count : continuationObservedInheritedHeads.l
   rw [continuationProofInheritedHeads_derived]
   decide +kernel
 
-private def continuationScopedMetadataEquations : List SpaceSemantics.Equation :=
+protected def continuationScopedMetadataEquations : List SpaceSemantics.Equation :=
   []
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution (continuationScopedMetadataEquations)
 
-private def continuationPriorMetadataEquations : List SpaceSemantics.Equation :=
+protected def continuationPriorMetadataEquations : List SpaceSemantics.Equation :=
   [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[1]'(by decide +kernel)).program.equations[4]'(by decide +kernel),
     (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[1]'(by decide +kernel)).program.equations[11]'(by decide +kernel),
     (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[5]'(by decide +kernel)]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution (continuationPriorMetadataEquations)
 
-private def continuationScopedMetadataDeclarations : List Atom :=
+protected def continuationScopedMetadataDeclarations : List Atom :=
   []
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution (continuationScopedMetadataDeclarations)
 
-private def continuationPriorMetadataDeclarations : List Atom :=
+protected def continuationPriorMetadataDeclarations : List Atom :=
   [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[1]'(by decide +kernel)).program.declarations[4]'(by decide +kernel),
     (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[1]'(by decide +kernel)).program.declarations[11]'(by decide +kernel),
     (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[5]'(by decide +kernel)]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution (continuationPriorMetadataDeclarations)
 
-private def continuationMetadataBase : Program where
+protected def continuationMetadataBase : Program where
   equations := continuationScopedMetadataEquations ++ continuationPriorMetadataEquations
   declarations := continuationScopedMetadataDeclarations ++ continuationPriorMetadataDeclarations
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution (continuationMetadataBase)
 
 /-- Bounded call and constructor metadata for the shared selected program. -/
 def continuationProofLibrary : Library := ⟨continuationMetadataBase, continuationProofSource, ["gslt:collection-continuation:"]⟩

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86WordLibrary
-import Mettapedia.Machines.TIsa.Control
+module
+
+public import Mettapedia.Machines.TIsa.X86WordLibrary
+public import Mettapedia.Machines.TIsa.Control
 
 /-!
 # Certified word bodies preserve loop data and transfer their continuation
@@ -21,6 +23,9 @@ its loop index and bound, while unsafe counter writes, changed code and wrong
 control labels have separate controls. Whole-loop repetition, actual hosted
 admission and non-word body libraries remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -303,16 +308,16 @@ theorem all_safe (program : Program) (values : Fin 12 → Word) :
 
 namespace Controls
 
-private def add : Instruction := .binary 0 2 2 6 (by decide)
-private def program : Program := Prog.prim add
-private def values (register : Fin 12) : Word :=
+def add : Instruction := .binary 0 2 2 6 (by decide)
+def program : Program := Prog.prim add
+def values (register : Fin 12) : Word :=
   if register = 0 then 8192 else if register = 2 then 0xffffffffffffffff#64
   else if register = 5 then 10 else if register = 6 then 3 else 0
-private def before : Location → Word
+def before : Location → Word
   | .inl name => if name = 0 then 4096 else 777
   | .inr register => values register
 private def finalData : Fin 12 → Word := Function.update values 2 2
-private def raw : List Nat := [0x49,0x89,0xd6,0x4d,0x01,0xd6,0x4c,0x89,0xf2]
+def raw : List Nat := [0x49,0x89,0xd6,0x4d,0x01,0xd6,0x4c,0x89,0xf2]
 
 theorem compiled_bytes : X86BlockCompiler.code spec program = raw := by
   rw [program,X86BlockCompiler.code_prim]
@@ -323,15 +328,15 @@ theorem compiled_bytes : X86BlockCompiler.code spec program = raw := by
 theorem protected_registers : (5 : Fin 12) ∉ writes program ∧ (6 : Fin 12) ∉ writes program := by decide
 theorem unsafe_body_detected : (6 : Fin 12) ∈ writes (Prog.prim (.binary 0 6 6 1 (by decide))) := by decide
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 9).map fun offset => (4096 + offset,BitVec.ofNat 8 ((raw[offset]?).getD 0))
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by decide
 
-private noncomputable def native : State :=
+noncomputable def native : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -436,7 +441,7 @@ theorem native_body (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers
   · exact preserved 5 protected_registers.1
   · exact preserved 6 protected_registers.2
 
-private noncomputable def changed : State := { native with mem := native.mem.insert 4100 (0x29#8) }
+noncomputable def changed : State := { native with mem := native.mem.insert 4100 (0x29#8) }
 theorem changed_arithmetic_rejected : ¬codeLoaded changed 4096 raw := by
   intro loaded
   have wrong := loaded 4 1 (by rfl)

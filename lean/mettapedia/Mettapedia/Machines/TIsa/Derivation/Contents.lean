@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.StepAdequacy
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.StepAdequacy
 
 /-!
 # What a step does to the values of the store
@@ -9,6 +11,8 @@ step theory removes the values of its taken occurrences and adds its made values
 made values. For rules whose take patterns and produced terms are values themselves, these are the
 rule's own (`groundStep_ground_values`), so counting invariants of a program follow from its rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

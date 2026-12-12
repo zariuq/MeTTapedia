@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.Megalodon.Tables
-import Mettapedia.GSLT.Readers.GrammarCorrespondence
+module
+
+public import Mettapedia.GSLT.Readers.Megalodon.Tables
+public import Mettapedia.GSLT.Readers.GrammarCorrespondence
 
 /-!
 # The reader of Megalodon's record checks exactly the `.module` grammar
@@ -19,6 +21,9 @@ the wrong constructor. Not proved here: that the SLR engine finds a tree wheneve
 tables are untrusted), and the agreement of the engines' tokenizers with `TokenProfileV2.tokenize`
 (they are checked against each other on files).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -92,8 +97,8 @@ theorem reader_complete (P : Pattern) (s : String) (toks : List String)
 
 /-! ## Controls -/
 
-private def str (x : String) : Tree := .leaf "str_tok" ("\"" ++ x ++ "\"")
-private def num (n : String) : Tree :=
+def str (x : String) : Tree := .leaf "str_tok" ("\"" ++ x ++ "\"")
+def num (n : String) : Tree :=
   if n == "0" then .node "nat_zero" [.leaf "zero_tok" "0"] else .node "nat_pos" [.leaf "pos_tok" n]
 
 /-- Positive control: `(DEF "False" "5bf6" 0 (PROP) (ALL (PROP) (DB 0)) 5)` (the definition of
@@ -106,16 +111,16 @@ theorem control_def :
         .node "tm_all" [.node "tp_prop" [], .node "tm_db" [num "0"]], num "5"]) = true := by
   decide +kernel
 
-private def thmLine : List String :=
+def thmLine : List String :=
   ["(", "THM", "\"t\"", "\"a1\"", "\"none\"", "0", "(", "IMP", "(", "TMH", "\"c3\"", ")", "(", "TMH",
     "\"c3\"", ")", ")", "1", ")"]
 
-private def thmStatement : Tree :=
+def thmStatement : Tree :=
   .node "tm_imp" [.node "tm_tmh" [str "c3"], .node "tm_tmh" [str "c3"]]
 
-private def identity : Tree := .node "pf_plam" [.node "tm_tmh" [str "c3"], .node "pf_hyp" [num "0"]]
+def identity : Tree := .node "pf_plam" [.node "tm_tmh" [str "c3"], .node "pf_hyp" [num "0"]]
 
-private def identityToks : List String :=
+def identityToks : List String :=
   ["(", "PLAM", "(", "TMH", "\"c3\"", ")", "(", "HYP", "0", ")", ")"]
 
 /-- Positive control: a theorem `c3 -> c3`, the known its check used, the definition it unfolded,

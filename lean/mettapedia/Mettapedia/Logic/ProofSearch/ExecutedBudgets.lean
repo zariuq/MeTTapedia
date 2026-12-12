@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.SearchTransport
-import Mettapedia.GSLT.LanguageDef.ResourceComputation
+module
+
+public import Mettapedia.Logic.ProofSearch.SearchTransport
+public import Mettapedia.GSLT.LanguageDef.ResourceComputation
 
 /-!
 # Finite-budget observations of executed proof-search routes
@@ -16,6 +18,9 @@ The producer may be partial on other inputs, and exhausting this budget does
 not refute theoremhood. No implementation or cost bound for a universal
 interpreter, a route scheduler or exhaustive certificate enumeration is claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,30 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+
+public meta import Mettapedia.GSLT.Distinction.ProductiveBlocks
+import all Mettapedia.GSLT.Distinction.ProductiveBlocks
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Module publication as an effect-aware productive block
@@ -92,7 +118,7 @@ def names (exports : List (Name × Token)) : List Name :=
 
 /-- **A reservation succeeds** when the exported names are distinct, unbound,
 and fit the capacity. -/
-def Reservable (registry : Registry Module Name Token) (exports : List (Name × Token)) : Prop :=
+@[expose] def Reservable (registry : Registry Module Name Token) (exports : List (Name × Token)) : Prop :=
   (names exports).Nodup ∧ (∀ name ∈ names exports, (registry.binding name).isNone = true) ∧
     exports.length ≤ registry.capacity
 
@@ -245,12 +271,12 @@ def setStage (session : Session State Module Name Token Effect Fault) (module : 
 omit [DecidableEq Name] in
 @[simp] theorem setStage_registry (session : Session State Module Name Token Effect Fault)
     (module : Module) (stage : Stage State Name Token) :
-    (session.setStage module stage).registry = session.registry := rfl
+    (session.setStage module stage).registry = session.registry := by rfl
 
 omit [DecidableEq Name] in
 @[simp] theorem setStage_visible (session : Session State Module Name Token Effect Fault)
     (module : Module) (stage : Stage State Name Token) :
-    (session.setStage module stage).visible = session.visible := rfl
+    (session.setStage module stage).visible = session.visible := by rfl
 
 omit [DecidableEq Name] in
 @[simp] theorem setStage_setStage (session : Session State Module Name Token Effect Fault)
@@ -911,3 +937,5 @@ theorem stale_call_refused (machine : Machine State Event Verdict (CallbackId Se
 end CallbackProtocol
 
 end Mettapedia.GSLT.Distinction.PublicationBlocks
+
+end

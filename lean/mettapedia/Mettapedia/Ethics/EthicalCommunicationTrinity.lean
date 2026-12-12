@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.EthicalCommunicationConceptFormation
-import Mettapedia.TypeTheory.DisplayedEvidence
+module
+
+public import Mettapedia.Ethics.EthicalCommunicationConceptFormation
+public import Mettapedia.TypeTheory.DisplayedEvidence
 
 /-!
 # One ethical communication through operational, dependent, and extensional faces
@@ -25,6 +27,9 @@ encode beliefs.  An extensional host can retain the full state by choosing a
 finer object.  The theorem says that the declared outcome quotient cannot
 recover information it deliberately erased.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

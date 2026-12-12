@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
-import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
+public import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
 
 /-!
 # Weighted Numeric Order-Cost Demo (WM-PLN)
@@ -13,6 +15,8 @@ Concrete numeric variant of the order-cost interface using weighted evidence:
 Unlike the `Which`-top demo, this lane carries finite numeric counts
 (`ℝ≥0∞`) induced from effective sample weights.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.OrderCost
 

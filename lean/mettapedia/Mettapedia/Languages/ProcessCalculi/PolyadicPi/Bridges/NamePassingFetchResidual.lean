@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchSelected
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchSelected
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
 
 /-!
 # Exact ordinary-fetch residuals, including unrelated persistent declarations
@@ -10,6 +12,9 @@ inside a server. Origin-selective erasure therefore recovers the actual
 untouched frame of a supplied one-shot fetch even when other listeners share
 its channel or are structurally equal to it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

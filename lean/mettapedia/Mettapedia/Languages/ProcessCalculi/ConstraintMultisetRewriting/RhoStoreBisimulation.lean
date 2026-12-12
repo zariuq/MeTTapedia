@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationPlugging
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationPlugging
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
 # Rho on the step: parallel composition is the union of the store
@@ -33,6 +35,9 @@ Scope: the intrinsic source profile with ordinary substitution of
 `ContextualCommunicationProfiles`, not the paper-faithful semantic-substitution
 profile. Runs: `ContextualCommunicationAdequacy.source_path_iff_firings`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

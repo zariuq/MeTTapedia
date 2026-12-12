@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeFibredCost
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeFibredCost
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
 
 /-!
 # candidate-native parallel authority and rho branching worlds
@@ -15,6 +17,9 @@ branch worlds while that license type is empty.  Therefore failure to prove
 independence neither rejects the branches nor manufactures a sequential
 schedule; ordinary nondeterministic rho execution remains available.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionParallelWorlds

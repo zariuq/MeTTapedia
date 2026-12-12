@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeCapability
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternCaptureOrigin
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeCapability
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternCaptureOrigin
 
 /-!
 # Matcher origin for the compressed assertion resume
@@ -9,6 +11,9 @@ The assertion-rejoin matcher republishes the resume rule captured by its last
 premise.  These theorems reconstruct that value from a concrete carrier in the
 pre-state and then fix it using the role-indexed capability invariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

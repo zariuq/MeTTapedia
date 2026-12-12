@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Chaitin.Syntax
-import Mettapedia.Languages.Chaitin.Reader
-import Mettapedia.Computability.StreamingInput
-import Mathlib.Data.Nat.Digits.Defs
+module
+
+public import Mettapedia.Languages.Chaitin.Syntax
+public import Mettapedia.Languages.Chaitin.Reader
+public import Mettapedia.Computability.StreamingInput
+public import Mathlib.Data.Nat.Digits.Defs
 
 /-!
 # Chaitin's Lisp as a streaming abstract machine
@@ -15,6 +17,8 @@ streaming executor's fuel is a separate bound on abstract-machine actions.
 An outer read requests a bit; it never tests or catches outer exhaustion.
 A `try` installs a private tape whose exhaustion is a language exception.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Chaitin
 
@@ -144,7 +148,7 @@ def evaluateArguments (state : State) (function : SExpr) (reversed remaining : L
       control := .eval first environment depth
       frames := .argument function reversed rest environment depth :: state.frames }
 
-private def tryResult (result value : SExpr) (output : List SExpr) : SExpr :=
+def tryResult (result value : SExpr) (output : List SExpr) : SExpr :=
   .list [result, value, .list output.reverse]
 
 /-- Supply a requested bit, either as a value or to the current record reader. -/
@@ -157,7 +161,7 @@ def supplyBit (state : State) (bit : Bool) : State :=
       | .inr expression => { state with control := .returned expression }
   | _ => state
 
-private def requestBit (state : State) : Action State Observation :=
+def requestBit (state : State) : Action State Observation :=
   match state.input with
   | .outer => .read (supplyBit state)
   | .privateTape (.list (first :: rest)) =>

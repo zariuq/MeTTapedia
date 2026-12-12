@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSimulation
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSimulation
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
 
 /-!
 # Merging the sorts of a presentation
@@ -22,6 +24,9 @@ This module records what that map does and does not change.
 The reading at one sort admits more terms than the presentation it reads:
 arguments that the several sorts kept apart are now of one sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

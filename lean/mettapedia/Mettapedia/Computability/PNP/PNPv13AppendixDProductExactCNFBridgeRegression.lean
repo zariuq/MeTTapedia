@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDProductExactCNFBridge
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDProductExactCNFBridge
 
 /-!
 # Regression checks for exact CNF realization of Appendix D product witnesses
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

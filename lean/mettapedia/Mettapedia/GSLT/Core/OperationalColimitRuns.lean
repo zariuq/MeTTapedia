@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalColimitStageFactorization
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitStageFactorization
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Compiled stages compute the colimit's reachability
@@ -12,6 +14,9 @@ the targets need no maps between stages.
 The observation is positive: some finite run reaches an observed state. Absence,
 terminality, order and multiplicity are not transported.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

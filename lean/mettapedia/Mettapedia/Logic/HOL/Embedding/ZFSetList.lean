@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
-import Mathlib.Logic.Small.List
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
+public import Mathlib.Logic.Small.List
 
 /-!
 # Finite lists as actual sets in the same ambient universe
@@ -10,6 +12,8 @@ range exists at the original ZFSet universe using smallness of a set's element
 type and its finite lists. Membership in a particular closed universe is a
 separate question; no closure under finite lists is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

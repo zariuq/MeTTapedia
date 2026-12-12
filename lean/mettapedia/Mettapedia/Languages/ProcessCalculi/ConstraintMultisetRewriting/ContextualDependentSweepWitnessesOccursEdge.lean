@@ -1,5 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursOuter
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursOuter
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursOuter
+import all Std.Data.DTreeMap.Internal.Operations
+import all Std.Data.TreeMap.Basic
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The edge of the occurs rule at a bound variable
 
@@ -27,6 +34,9 @@ right side holds the left side weakened). The family below is stuck on it wherev
 
 The readings of the compiled runs are evaluations, not theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

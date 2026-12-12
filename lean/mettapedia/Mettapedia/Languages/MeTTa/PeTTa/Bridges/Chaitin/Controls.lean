@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.IterationBisimulation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.TablePrograms
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Controls
-import Mettapedia.Languages.Chaitin.GSLT.Controls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.IterationBisimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.TablePrograms
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Controls
+public import Mettapedia.Languages.Chaitin.GSLT.Controls
 
 /-!
 # Positive and negative controls for the Lisp/PeTTa comparison
@@ -10,6 +12,9 @@ Complete tape contents, missing rows, nonterminating machines and the
 first-match boundary are observed separately. The examples consume the
 general comparison rather than unfolding an entire Lisp execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceObservation
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceObservation
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # Well-scoped proof contexts have canonical physical seed boards
@@ -9,6 +11,9 @@ carry equal judgments. The equation store starts empty. These are concrete
 finite occurrence stores used by the execution category, not proof vectors
 standing in for runtime state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.X86BoundedStoreSites
+module
+
+public import Mettapedia.Machines.TIsa.X86BoundedStoreSites
+
+@[expose] public section
 
 /-! Unaligned checked writes, exact suffixes, and refusal without a payload. -/
 
@@ -7,22 +11,22 @@ namespace Mettapedia.Machines.TIsa.X86BoundedStore.Controls
 open _root_.X86Registers X86RegisterRefinement X86Execution X86StoreRepresentation
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def instruction (wide : Bool) : Instruction := ⟨wide,6,1,0,⟨0,by decide⟩,256,by decide,by decide⟩
-private def word : Word := 0x80000001800000ff
-private def modeControl : Vector (BitVec 64) 7 := Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
-private def length (ready : Bool) : Word := if ready then 32 else 0
+def instruction (wide : Bool) : Instruction := ⟨wide,6,1,0,⟨0,by decide⟩,256,by decide,by decide⟩
+def word : Word := 0x80000001800000ff
+def modeControl : Vector (BitVec 64) 7 := Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
+def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
+def length (ready : Bool) : Word := if ready then 32 else 0
 
-private def cells (wide ready : Bool) : List (Nat × BitVec 8) :=
+def cells (wide ready : Bool) : List (Nat × BitVec 8) :=
   ((List.range (bytes (instruction wide)).length).map (fun index =>
     (4096 + index,BitVec.ofNat 8 (((bytes (instruction wide))[index]?).getD 0))) ++
     (List.range 16).map (fun index => (8192 + index,
       if index < 8 then (12288#64).extractLsb' (8 * index) 8 else (length ready).extractLsb' (8 * (index - 8)) 8))) ++
     (if ready then (List.range 32).map (fun index => (12288 + index,0xa5#8)) else [])
 
-private def before (wide ready : Bool) : State :=
+def before (wide ready : Bool) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -188,3 +192,5 @@ theorem rejection_without_payload (other : OtherOpcodeHandlers) (extra : OtherTw
 #print axioms unaligned_prefix_and_suffix
 #print axioms rejection_without_payload
 end Mettapedia.Machines.TIsa.X86BoundedStore.Controls
+
+end

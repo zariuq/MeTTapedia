@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Typing
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Typing
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
 
 /-!
 # Structural metatheory of the regular two-sort judgment
@@ -15,6 +17,8 @@ dependent family they eliminate.  The introduction rules retain exactly the
 non-derivable premises: lambda codomain formation, dependent-pair domain
 formation, and identity-carrier formation for reflexivity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

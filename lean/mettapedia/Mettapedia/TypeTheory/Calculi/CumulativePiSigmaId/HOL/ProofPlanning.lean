@@ -1,7 +1,12 @@
-import Mettapedia.Logic.ProofSearch.Planning
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
+module
+
+public import Mettapedia.Logic.ProofSearch.Planning
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
 
 /-! # HOL goal planning and compilation into dependent declarations -/
+
+@[expose] public section
+
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 set_option autoImplicit false

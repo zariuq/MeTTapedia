@@ -1,6 +1,8 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Renaming of cells
@@ -13,6 +15,8 @@ A renaming without repetition is injective on values (`ValRel.injective`), so
 structural comparisons by primitives are preserved and reflected
 (`Prim.apply_rel`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

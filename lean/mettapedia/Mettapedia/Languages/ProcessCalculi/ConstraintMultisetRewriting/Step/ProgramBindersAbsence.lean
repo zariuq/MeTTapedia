@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersAbsenceGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersAbsenceGuards
 
 /-!
 # Absence of a matching equation at a contextual firing
@@ -24,6 +26,8 @@ firing of `ProgramBindersAbsenceGuards` for one rule and one family of carriers:
 - **Host** (`unmatched_is_guarded_step`): the firing is a `ContextualGuardedStep.Step`, with the
   checks; the equation firings of `ProgramBindersStep` are the same step with no checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

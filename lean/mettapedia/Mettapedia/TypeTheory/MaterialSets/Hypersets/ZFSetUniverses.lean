@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Universes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetModel
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
-import Mathlib.SetTheory.Cardinal.Order
-import Mathlib.SetTheory.ZFC.Ordinal
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Universes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetModel
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
+public import Mathlib.SetTheory.Cardinal.Order
+public import Mathlib.SetTheory.ZFC.Ordinal
 
 /-!
 # Universes of the well-founded part through `ZFSet`
@@ -49,6 +51,8 @@ A type of level `u` is in bijection with the members of a set (`elementsEquiv`) 
 it, which uses `Classical.choice`. Choosing a graph of a hyperset uses the quotient, and so
 does `decodeHSet`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

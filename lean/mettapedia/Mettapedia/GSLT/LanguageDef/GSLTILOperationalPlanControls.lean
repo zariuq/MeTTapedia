@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILOperationalPlans
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILOperationalPlans
 
 /-!
 # Authored-event controls for operational plans
@@ -7,6 +9,9 @@ Two authored occurrences share visible endpoints but have distinct retained
 receipts. A third authored rule supplies a typed suffix. The controls check
 open reconstruction, filling, occurrence identity, and unauthorized events.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.OperationalPlans.Controls
 

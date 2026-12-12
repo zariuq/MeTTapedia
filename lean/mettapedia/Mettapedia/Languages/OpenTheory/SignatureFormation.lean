@@ -1,6 +1,8 @@
-import Mettapedia.Languages.OpenTheory.Definitions
-import Mettapedia.Languages.OpenTheory.Substitution
-import Mettapedia.Languages.OpenTheory.CanonicalTyping
+module
+
+public import Mettapedia.Languages.OpenTheory.Definitions
+public import Mettapedia.Languages.OpenTheory.Substitution
+public import Mettapedia.Languages.OpenTheory.CanonicalTyping
 
 /-!
 # Signature formation for shared HOL source terms
@@ -14,6 +16,8 @@ checked against the declaration rather than against the occurrence's name.
 Definitions retain their provenance in the registered symbol. Consequently a
 different body with the same printed name is not the registered declaration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

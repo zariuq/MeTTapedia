@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.SiteVectors
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Rigidity
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.SiteVectors
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Rigidity
 
 /-!
 # Rigidity lemmas valid for every number of sites
@@ -25,6 +27,8 @@ orthogonal to both profiles `∑ κ a W(u a, g ·)` and `∑ μ b W(v b, g ·)`.
 be matched to `α` and `β`, the contracted matrix has rank at most two, and so the vectors cannot all
 have nonzero entries.  On four sites there is nothing to contract and this is four-site rigidity.
 -/
+
+@[expose] public section
 
 namespace GHZ.UniformRigidity
 

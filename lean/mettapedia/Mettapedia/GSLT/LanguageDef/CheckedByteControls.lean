@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CheckedByteModules
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedByteModules
 
 /-! Positive and refused ownership, reborrowing and loop-control examples. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

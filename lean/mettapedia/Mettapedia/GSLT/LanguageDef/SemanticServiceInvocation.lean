@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.SemanticServiceFamily
-import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.SnapshotBatch
-import Mettapedia.GSLT.Core.LooseRelationEquipment
-import Mettapedia.GSLT.Distinction.OrderedAdministration
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceFamily
+public import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.SnapshotBatch
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
+public import Mettapedia.GSLT.Distinction.OrderedAdministration
+public import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 
 /-!
 # Invocation of semantically qualified services
@@ -27,6 +29,9 @@ claims compilation/hosting adequacy or a step-for-step backend realization.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKServiceInvocation`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKServiceInvocation`; it is now `Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

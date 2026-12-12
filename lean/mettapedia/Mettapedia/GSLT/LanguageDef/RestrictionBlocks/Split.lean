@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
 
 /-!
 # Splitting a block along the restrictions its parts use
@@ -11,6 +13,9 @@ the result as the first part's block beside the second's.
 
 This file holds the order that does the reordering (`splitOrder`) and the facts about it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

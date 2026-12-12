@@ -1,4 +1,7 @@
-import Mettapedia.Machines.NativeCallReturn
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Machines.NativeCallReturn
 
 /-!
 # Sequential callback completion before row publication
@@ -18,6 +21,8 @@ Native text-to-occurrence parsing, evaluator tag correctness, Python conversion,
 allocation, lifetime and exception correspondence are separate obligations.
 The HE document runner is outside this model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFactors
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitution
-import Mathlib.Data.List.ProdSigma
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFactors
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitution
+public import Mathlib.Data.List.ProdSigma
 
 /-!
 # Executable fixed-label search for complete raw binding firings
@@ -13,6 +15,8 @@ Completeness is compared to the independently defined raw firing record.
 The finite bound is for this supplied label and finite list of actual rule
 instances; it does not solve higher-order instantiation or bound all labels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationObservation
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationObservation
 
 /-!
 # Contextual views for the native dependent-resumption protocol
@@ -21,6 +23,9 @@ Branch histories and old intents are not public consumers here. The resumed
 stage is terminal: no arbitrary further continuation or evaluation strategy
 is selected. Native source and result admission remain separate judgments.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

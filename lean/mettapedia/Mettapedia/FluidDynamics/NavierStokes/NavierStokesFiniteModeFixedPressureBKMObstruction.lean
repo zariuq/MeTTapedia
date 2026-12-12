@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBKMObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBKMObstruction
 
 /-!
 # Finite-Mode Fixed-Pressure BKM Obstructions
@@ -13,6 +15,8 @@ positive-viscosity realization of the same velocity must realize the full
 viscous Laplacian residual as its pressure gradient on the slab. Adding a BKM
 envelope and integral budget does not weaken that exact witness obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

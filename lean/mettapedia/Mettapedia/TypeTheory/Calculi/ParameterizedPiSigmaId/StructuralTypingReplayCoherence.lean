@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
 
 /-!
 # Coherence of retained typing-certificate instantiation
@@ -8,6 +10,8 @@ tree. The mixed laws below retain supplied variable-image certificates,
 including their binder weakenings; they do not identify different proofs
 merely because both replay successfully.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

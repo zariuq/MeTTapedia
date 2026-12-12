@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.ArgumentResultCorrectness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResultCorrectness
 
 /-!
 # Tagged argument protocol controls
@@ -7,6 +9,9 @@ Successful argument data stays distinct from failed evaluation. The controls
 include raw symbols, error-shaped expressions, nested success packets,
 duplicate occurrences, malformed packets and an actual grounded failure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.ArgumentResult.Controls
 

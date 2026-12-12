@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedReindexing
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionElaboration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedReindexing
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionElaboration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionSubstitution
 
 /-!
 # Original structural certificates of interpreted natural conversion trees
@@ -14,6 +16,9 @@ This emits certificates for the interpreted beta/natural-row fragment. Coverage
 of arbitrary incoming structural certificates and contextual congruences is a
 separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

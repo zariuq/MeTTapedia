@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.CartesianEqualizerPullback
-import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
+module
+
+public import Mettapedia.CategoryTheory.CartesianEqualizerPullback
+public import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
 
 /-!
 # Complete product-equalizer presentation of an internal category
@@ -9,6 +11,8 @@ are independently formed as product equalizers. Comparison of their full
 universal lifts derives all seven local diagrams and a complete internal
 category map back to the supplied model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

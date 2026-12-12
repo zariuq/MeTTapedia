@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RawAccountBindingExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RawAccountBindingExtension
 
 /-!
 # Binder lifts and sound equations for relative account expressions
@@ -9,6 +11,9 @@ actual semantic binder lift and substitution.  The equations validated here
 are the prospective generators of a quotient; none is imposed merely because
 it is wanted, and no quotient or free adjunction is asserted in this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

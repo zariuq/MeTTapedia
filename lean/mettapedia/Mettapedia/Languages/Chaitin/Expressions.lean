@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Chaitin.Syntax
+module
+
+public import Mettapedia.Languages.Chaitin.Syntax
 
 /-!
 # Historical Lisp expression constructors
@@ -7,6 +9,8 @@ These constructors build ordinary S-expressions accepted by the evaluator.
 Function values are quoted proper lists; `letValue` is the expansion produced
 by the historical source reader.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Chaitin.Expressions
 

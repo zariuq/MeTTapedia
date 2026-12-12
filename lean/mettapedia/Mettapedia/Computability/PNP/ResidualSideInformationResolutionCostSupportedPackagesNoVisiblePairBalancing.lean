@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
 
 /-!
 # Residual side-information resolution cost: supported packages with visible-balancing blockers
 
 Supported obstruction packages sharpened by the absence of supportwise visible-pair balancing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

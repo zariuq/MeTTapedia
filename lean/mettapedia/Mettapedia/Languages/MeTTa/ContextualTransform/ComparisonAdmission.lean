@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceRemoval
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrenceComparison
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceRemoval
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrenceComparison
 
 /-! # Index checks at two different source removal boundaries
 HE's local removal can decline to compare. PeTTa's structural source
 erasure filters all matching occurrences. Even with the same index keys
 these two consumers must not be identified. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.ContextualTransform.ComparisonAdmission
 open HE.IndexedSpaceEdits
 open HE (IndexedQueryTrie.Trie)
@@ -36,7 +41,7 @@ theorem he_open_not_negative {trie : HE.IndexedQueryTrie.Trie}
     (hit : same match_ = some true) (n : Nat) :
     localRemoval [(unresolved,child),(match_,child)] same (fun _ => some (some n)) = none ∧
     localRemoval [(match_,child)] same (fun _ => some (some n)) = some (some n) := by
-  simp [localRemoval,open_,hit]
+  simp [localRemoval,List.findSomeM?_cons,open_,hit]
 
 open PeTTa.Effects (removalMatches)
 variable {K : Type} [DecidableEq K]

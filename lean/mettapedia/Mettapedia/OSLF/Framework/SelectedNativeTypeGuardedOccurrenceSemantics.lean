@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeDisplayedSemantics
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeDisplayedSemantics
 
 /-!
 # Guarded selected-occurrence semantics
@@ -15,6 +17,9 @@ The factorization is exact.  In particular, matching the left-hand side does
 not grant premise evidence, and a missing relation query cannot be treated as
 an enabled rewrite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -153,9 +158,9 @@ theorem not_canActivate_of_no_premise_evidence
 
 namespace Canary
 
-private def language : LanguageDef := LanguageDef.empty "activation-canary"
+def language : LanguageDef := LanguageDef.empty "activation-canary"
 
-private def missing : Premise :=
+def missing : Premise :=
   .relationQuery "activation-canary:missing" []
 
 /-- A relation premise absent from the explicit environment has no evidence.

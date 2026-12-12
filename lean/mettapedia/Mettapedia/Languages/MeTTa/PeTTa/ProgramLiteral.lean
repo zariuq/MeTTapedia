@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
-import Lean.Elab.Term
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public meta import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public meta import Lean.Elab.Term
+public import Mettapedia.Tools.KernelReflexivity
+public meta import Mettapedia.Tools.KernelReflexivity
 
 /-!
 # Closed programs as literal data
@@ -19,6 +23,8 @@ the literal instead of deriving `p` again; a proof that needs the derivation rew
 
 set_option autoImplicit false
 
+public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -26,6 +32,7 @@ open BridgeKit (atomToExpr)
 open SpaceSemantics (Program Equation FormKind)
 open Lean Elab Term Meta
 
+public meta section
 private def consList (type : Expr) (items : List Expr) : Expr :=
   items.foldr (fun item rest => mkApp3 (mkConst ``List.cons [.zero]) type item rest)
     (mkApp (mkConst ``List.nil [.zero]) type)
@@ -55,9 +62,12 @@ def programExpr (program : Program) : TermElabM Expr := do
     (← atoms program.declarations) (← atoms program.initializers) (← atoms program.facts)
     (← literalList (mkConst ``FormKind) (program.layout.map formKindExpr))
 
+end
+
 /-- `program_literal% p` is the value of the closed program `p` as literal data. -/
 syntax (name := programLiteral) "program_literal% " term : term
 
+public meta section
 @[term_elab programLiteral] def elabProgramLiteral : TermElab := fun stx _ => do
   let source := stx[1]
   let value ← instantiateMVars (← elabTermEnsuringType source (mkConst ``Program))
@@ -67,6 +77,8 @@ syntax (name := programLiteral) "program_literal% " term : term
     throwErrorAt source "program_literal% expects a closed program"
   let program ← unsafe evalExpr Program (mkConst ``Program) value
   programExpr program
+
+end
 
 /-- `sealed_program name := p` defines `name` as the literal value of the closed program `p` and proves
 `name.selected : name = p` by kernel reduction. -/
@@ -79,9 +91,11 @@ macro_rules
     let equation ← `(theorem $selected : $name = $selection := by kernel_reflexivity)
     return mkNullNode #[definition, equation]
 
+@[expose] section
+
 /-! ## Controls -/
 
-private def control : Program :=
+def control : Program :=
   { equations := [⟨"twice", [.var "x"], .expression [.symbol "Pair", .var "x", .var "x"]⟩]
     declarations := [.expression [.symbol ":", .symbol "twice", .expression [.symbol "->", .symbol "Atom",
       .symbol "%Undefined%"]]]
@@ -104,4 +118,6 @@ example : Controls.doubled = control.append control := Controls.doubled.selected
 #guard_msgs in
 example (program : Program) : Program := program_literal% program
 
+end
 end Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
+end

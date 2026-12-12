@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
-import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTILMorphism
-import Mettapedia.GSLT.ReproducibleBuild.GSLTIL
+module
+
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTILMorphism
+public import Mettapedia.GSLT.ReproducibleBuild.GSLTIL
 
 /-!
 # Dependent total receipt sections and relational representability
@@ -13,6 +15,9 @@ requests outside the denotation of those terms. A second dependent product
 over authored requests has its own exact representability criterion; a
 Boolean control proves that the global and authored criteria differ.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 

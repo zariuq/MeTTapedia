@@ -9,8 +9,13 @@ Main exports: FindallFrameVariantPayloadAgrees,
   FindallVariantExitPayloadAgrees,
   ContextualFindallVariantExitPayloadRelates
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallResidualVariantBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallResidualVariantBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallVariantExitPayloadBridge
 

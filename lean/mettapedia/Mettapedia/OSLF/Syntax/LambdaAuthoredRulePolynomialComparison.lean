@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
-import Mettapedia.OSLF.Syntax.LambdaIntrinsicPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
+public import Mettapedia.OSLF.Syntax.LambdaIntrinsicPresentation
 
 /-!
 # The authored lambda beta schema and its indexed constructor
@@ -10,6 +12,8 @@ and every closed beta constructor is an authored root firing. Contextual
 congruence and binder-local premises remain separate constructors; this
 comparison does not claim that the closed root schema expresses them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

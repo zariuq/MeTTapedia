@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.SuccessorOrder
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.NaturalNumeralProofs
-import Mettapedia.Logic.HOL.NaturalRecursionProofs
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrder
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.NaturalNumeralProofs
+public import Mettapedia.Logic.HOL.NaturalRecursionProofs
 
 /-!
 # Retained proofs for the authored successor-closure relations
@@ -11,6 +13,8 @@ steps. Closure elimination consumes retained base and step proofs. Arithmetic
 consequences keep their separation, injectivity and induction premises
 explicit; semantic natural-number interpretations are not certificates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

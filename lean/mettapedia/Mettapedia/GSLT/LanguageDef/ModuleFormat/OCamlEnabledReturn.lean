@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledFamilies
-import Mettapedia.OSLF.MeTTaIL.GeneralRootSecondConstructor
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledFamilies
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootSecondConstructor
 
 /-! The continuation constructor selects the actual authored return rows.
 The finite index is computed from the module's declarations; no hand-picked
 rule family is supplied as an execution assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

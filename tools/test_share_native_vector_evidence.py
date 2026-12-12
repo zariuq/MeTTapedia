@@ -9,9 +9,12 @@ from share_native_vector_evidence import (
     REPLAY_ROWS_IMPORT,
     SYNTAX_MODULE_HEADER,
     SYNTAX_ROWS_HEADER,
+    SYNTAX_SCHEDULE_HEADER,
     expand_private_replay,
     format_private_replay,
     format_syntax_table,
+    modular_syntax_header,
+    modular_table_header,
     read_constructor,
     read_syntax_table,
     replay_template_entries,
@@ -66,6 +69,49 @@ class ScopedSyntaxTests(unittest.TestCase):
             read_constructor(f"{PRESENTATION}.Tm.var 2", "Tower.Tm 2", {})
 
 
+class ScheduledSyntaxTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.declarations = {}
+        term = f"{PRESENTATION}.Tm"
+        for arity in range(3, 140):
+            for variable in (0, 1):
+                read_constructor(f"{term}.lam ({term}.var {variable})", f"Tower.Tm {arity}", cls.declarations)
+        cls.source = (SYNTAX_SCHEDULE_HEADER + format_syntax_table(cls.declarations, schedule=True)
+                      + f"end {MODULE}\n")
+
+    def test_interleaved_aliases_preserve_order_across_chunks(self):
+        self.assertIn("towerRows at 128 take ", self.source)
+        self.assertEqual(list(read_syntax_table(self.source).items()), list(self.declarations.items()))
+
+    def test_module_rows_share_the_same_scoped_nodes(self):
+        body = format_syntax_table(self.declarations, schedule=True, public_templates=True)
+        source = modular_syntax_header(SYNTAX_SCHEDULE_HEADER) + body + f"end {MODULE}\n"
+        self.assertIn("public meta import ", source)
+        self.assertIn("  public term_", body)
+        self.assertEqual(list(read_syntax_table(source).items()), list(self.declarations.items()))
+
+    def test_public_modifier_requires_a_scope_template(self):
+        body = format_syntax_table(self.declarations, public_templates=True)
+        wrong = body.replace("  syntax_", "  public syntax_", 1)
+        self.assertNotEqual(wrong, body)
+        source = modular_syntax_header(SYNTAX_ROWS_HEADER) + wrong + f"end {MODULE}\n"
+        with self.assertRaisesRegex(ValueError, "invalid scoped syntax row"):
+            read_syntax_table(source)
+
+    def test_duplicate_alias_position_is_rejected(self):
+        slots = list(re.finditer(r"\d+(?=: syntax_[0-9a-f]{20} @ )", self.source))
+        first, second = slots[:2]
+        malformed = self.source[:second.start()] + first[0] + self.source[second.end():]
+        with self.assertRaisesRegex(ValueError, "duplicate or out-of-range syntax alias position"):
+            read_syntax_table(malformed)
+
+    def test_reordered_chunk_is_rejected(self):
+        malformed = self.source.replace("towerRows at 128 take ", "towerRows at 129 take ", 1)
+        with self.assertRaisesRegex(ValueError, "syntax chunks must follow the registered order"):
+            read_syntax_table(malformed)
+
+
 class ScopedReplayTests(unittest.TestCase):
     def test_legacy_replay_reader_rejects_unaccounted_declarations(self):
         name = "replay_" + "a" * 20
@@ -76,6 +122,14 @@ class ScopedReplayTests(unittest.TestCase):
                          [(name, "T", "0", ".var")])
         with self.assertRaisesRegex(ValueError, "unexpected replay declaration"):
             list(replay_template_entries(header + declaration + "def omitted := 1\n" + footer))
+
+    def test_module_replay_table_preserves_scope_and_visibility(self):
+        name = "replay_" + "a" * 20
+        declaration = f"declare_scoped_replay (RootCode) [\n  {name} : T 0 := .var\n]\n\n"
+        source = modular_table_header(REPLAY_MODULE_HEADER) + declaration + f"end {REPLAY_MODULE}\n"
+        self.assertEqual(list(replay_template_entries(source)), [(name, "T", "0", ".var")])
+        with self.assertRaisesRegex(ValueError, "unexpected replay module header"):
+            list(replay_template_entries(source.replace("@[expose] public section", "public section")))
 
     def test_private_replay_layout_keeps_code_family_and_binding_order(self):
         body = ("private def e2 : T 3 :=\n.var\n\n"

@@ -1,5 +1,19 @@
-import Mettapedia.Languages.MM0.HOLKernelProofInstantiation
-import Mettapedia.Languages.MM0.HOLKernelExtensionality
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelProofInstantiation
+public import Mettapedia.Languages.MM0.HOLKernelExtensionality
+
+import all Mettapedia.Languages.MM0.HOLKernelSourceBinding
+import all Mettapedia.Languages.MM0.HOLKernelProofEnvironment
+import all Mettapedia.Languages.MM0.HOLKernelProofAllocation
+import all Mettapedia.Languages.MM0.HOLKernelProofInstantiation
+import all Mettapedia.Languages.MM0.HOLKernelExtensionality
+import all Mettapedia.Languages.MM0.HOLKernelCongruence
+import all Mettapedia.Languages.MM0.HOLKernelSubstitution
+import all Mettapedia.Languages.MM0.HOLKernelAlpha
+import all Mettapedia.Languages.MM0.HOLKernelBindingProofs
+import all Mettapedia.Languages.MM0.HOLKernelTermTyping
+@[expose] public section
 
 /-!
 # Extensional HOL equations in an allocated proof environment
@@ -229,3 +243,5 @@ def functionExtensionality
 #print axioms eta
 #print axioms functionExtensionality
 end Mettapedia.Languages.MM0.HOLKernelProofExtensionality
+
+end

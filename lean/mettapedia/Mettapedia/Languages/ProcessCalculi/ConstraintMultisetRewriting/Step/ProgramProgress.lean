@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramAdequacy
-import Mettapedia.Machines.ProgressObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramAdequacy
+public import Mettapedia.Machines.ProgressObservation
 
 /-!
 # Progress observations for the program core and its admitted occurrence firings
@@ -13,6 +15,9 @@ source interpretation follows from the existing occurrence-firing completeness
 theorem, rather than from an assumed source transition. Represented states carry
 the already-defined, unique row readback of their occurrence configuration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

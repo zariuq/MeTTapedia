@@ -2,7 +2,9 @@
 -- typed-apply machine. Bindings accumulated through evaluation must be
 -- loop-free. Connects to TypedApplyDirect's mergeEnv/extendBinder parameters.
 
-import Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
 
 /-!
 # Binding Consistency Invariant
@@ -45,6 +47,9 @@ given `ConsistentMerge` and `ConsistentExtend`.
 | `ConsistentExtend` | `bind_domain_binder_builder` preserves consistency |
 | `BindingsSafe` | loop-freedom of env in every machine state |
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

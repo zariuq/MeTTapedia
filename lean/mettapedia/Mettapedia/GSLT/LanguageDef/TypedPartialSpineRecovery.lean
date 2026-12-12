@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareSupportSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareSupportSubstitution
 
 /-!
 # Support is forced by successful partial-spine recovery
@@ -10,6 +12,9 @@ target uses only selected locals, including occurrences beneath nested binders.
 This discharges the support premise of the typed substitution theorem from
 the actual result of the executable matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

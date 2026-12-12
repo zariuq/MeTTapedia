@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABERMInterfaceConsequences
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABERMInterfaceConsequences
 
 /-!
 # P vs NP grassroots: final ERM interface for the shared-basis raw exact `(a, b)` route

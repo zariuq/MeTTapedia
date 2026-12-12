@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSubstitution
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSubstitution
 
 /-!
 # Substitution of constructed compatible material products
@@ -10,6 +12,9 @@ subfamily has inverse natural receipt maps to the retained substituted
 subfamily. The full attached material carriers, and their whole literal
 sections, are compared through those maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionScopedSearch
-import Mettapedia.Logic.LP.FirstOrderConnectionSemanticControls
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionScopedSearch
+public import Mettapedia.Logic.LP.FirstOrderConnectionSemanticControls
 
 /-!
 # Fresh repeated clause uses in the actual connection replay
@@ -8,6 +10,8 @@ The same authored variable is copied at different activation scopes. A
 two-literal root uses one source unit twice; the old unscoped profile instead
 meets its own variable beneath a constructor and fails the occurs check.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.FirstOrderConnectionScopedControls
 

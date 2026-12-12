@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionMemory
 
 /-!
 # A complete native changed-application step
@@ -8,6 +10,9 @@ lengths, copy the translated edge span, fill the term record,
 and restore a usable remap cursor. Exhaustion precedes all writes
 by this step. The published agenda and lengths are external to it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RecursionEquations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RecursionEquations
 
 /-!
 # A definition by structural recursion has a set model
@@ -49,6 +51,9 @@ of the MeTTa candidate). Negative example: an equation that calls the function a
 argument is not of this form, and `bad ⟶ suc bad` has no set model
 (`ObjectAppendByEquations.lean`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

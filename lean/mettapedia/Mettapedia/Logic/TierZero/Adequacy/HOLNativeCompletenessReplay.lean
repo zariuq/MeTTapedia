@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessSource
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessSource
 
 /-! # Exact acceptance by the native receiver's intermediate claim guards
 
 Every source assertion and the independently supplied final claim are compared
 against the actual issued handles, even for an unused suffix. Sharing remains
 observable through the ordered physical occurrence log. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight Mettapedia.Logic.DerivationGraph
 open HOLNativeTermGraph HOLNativeInference Compiler

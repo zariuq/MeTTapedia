@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryFiring
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryIssue
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryFiring
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryIssue
 
 /-! # Named fact witnesses and actual addressed conditional firings -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

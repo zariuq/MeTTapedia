@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiation
-import Mettapedia.GSLT.LanguageDef.PartialRenamingControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiation
+public import Mettapedia.GSLT.LanguageDef.PartialRenamingControls
 
 /-!
 # Recovered bodies through actual contextual instantiation
@@ -8,6 +10,8 @@ The controls retain the existing LanguageDef-derived signature and assignments.
 They exercise subset/permuted arguments, nested bodies, and instantiation into
 an extension whose body still contains an unresolved metavariable.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiationControls
 

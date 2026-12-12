@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativePremises
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativePremises
 
 /-!
 # Native evidence of complete nondeterministic rule firings
@@ -10,6 +12,9 @@ its event, retaining every supplied positive occurrence and both passive
 sources and authored origins. Its dependent sum and adjoint act on arbitrary
 coherent target families, with full event and dependent-result readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

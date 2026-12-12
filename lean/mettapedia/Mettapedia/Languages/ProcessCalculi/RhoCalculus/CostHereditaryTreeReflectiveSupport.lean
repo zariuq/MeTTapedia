@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryOccurrenceSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryOccurrenceSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
 
 /-!
 # Reflective support through rho Cost region trees
@@ -10,6 +12,9 @@ static node after its boundary children have been normalized.  The mutually
 recursive outer proof then transports that premise through region trees,
 constructor arguments, collection elements, and finite boundary values.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

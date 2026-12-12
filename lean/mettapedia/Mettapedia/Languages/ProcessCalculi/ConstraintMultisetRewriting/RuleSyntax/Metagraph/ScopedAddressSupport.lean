@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportRules
-import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportRules
+public import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
 
 /-! # Support of typed part replacement
 A successful read introduces no metavariable; a path copy can introduce
 only names present in its replacement. All occurrences are accounted for,
 including the operator if it is itself a contextual unknown. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export.Bounds
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualIncrementalPrincipalAsks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAskControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualIncrementalPrincipalAsks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAskControls
 
 /-!
 # Reusing a principal prefix while retaining a real new equation
@@ -10,6 +12,8 @@ for the prefix and does not solve the extra equation, yet it preserves every
 ask about the full problem when the extra equation is retained and transported.
 Both problems have models, so the separation is not inconsistent vacuity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

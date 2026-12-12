@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RedexPosition
-import Mettapedia.OSLF.Framework.WMCalculusOccurrenceTrace
+module
+
+public import Mettapedia.OSLF.Framework.RedexPosition
+public import Mettapedia.OSLF.Framework.WMCalculusOccurrenceTrace
 
 /-!
 # Concrete one-hole positions for world-model computation
@@ -11,6 +13,9 @@ the encoded target. This connects the proof-relevant WM event layer to the
 generic one-hole position API. It concerns positions in running terms; it
 does not identify them with positions in a rule schema's left-hand side.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,23 +39,23 @@ structure EventCut {s : WMSort} (source target : WMTerm s) where
   targetPlug : plug (encodeWM source) position (encodeWM focusTarget) =
     some (encodeWM target)
 
-private theorem binary_left_subterm (name : String) (left right focus : Pattern)
+theorem binary_left_subterm (name : String) (left right focus : Pattern)
     (position : Position) (h : subtermAt left position = some focus) :
     subtermAt (.apply name [left, right]) (0 :: position) = some focus := by
   simpa [subtermAt, childAt, children] using h
 
-private theorem binary_right_subterm (name : String) (left right focus : Pattern)
+theorem binary_right_subterm (name : String) (left right focus : Pattern)
     (position : Position) (h : subtermAt right position = some focus) :
     subtermAt (.apply name [left, right]) (1 :: position) = some focus := by
   simpa [subtermAt, childAt, children] using h
 
-private theorem binary_left_plug (name : String) (left left' right focus : Pattern)
+theorem binary_left_plug (name : String) (left left' right focus : Pattern)
     (position : Position) (rebuild : plug left position focus = some left') :
     plug (.apply name [left, right]) (0 :: position) focus =
       some (.apply name [left', right]) := by
   simp [plug, childAt, children, rebuild, withChildAt]
 
-private theorem binary_right_plug (name : String) (left right right' focus : Pattern)
+theorem binary_right_plug (name : String) (left right right' focus : Pattern)
     (position : Position) (rebuild : plug right position focus = some right') :
     plug (.apply name [left, right]) (1 :: position) focus =
       some (.apply name [left, right']) := by
@@ -124,13 +129,13 @@ def cutOfEvent {s : WMSort} {source target : WMTerm s}
         sourceAt := binary_right_subterm "Combine" _ _ _ _ ih.sourceAt
         targetPlug := binary_right_plug "Combine" _ _ _ _ _ ih.targetPlug }
 
-private def nestedSource : WMTerm .state :=
+def nestedSource : WMTerm .state :=
   .revise (.state "a") (.revise (.state "b") (.state "c"))
 
-private def nestedTarget : WMTerm .state :=
+def nestedTarget : WMTerm .state :=
   .revise (.state "a") (.revise (.state "c") (.state "b"))
 
-private def nestedEvent : WMContextEvent nestedSource nestedTarget :=
+def nestedEvent : WMContextEvent nestedSource nestedTarget :=
   .revise_right (.state "a")
     (.root (.revision_comm (.state "b") (.state "c")))
 

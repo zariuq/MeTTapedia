@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.HerbrandBridge
-import Mettapedia.OSLF.Framework.BackwardNarrowingGround
-import Mettapedia.GSLT.Poly.FirstOrderLanguage
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.Framework.HerbrandBridge
+public import Mettapedia.OSLF.Framework.BackwardNarrowingGround
+public import Mettapedia.GSLT.Poly.FirstOrderLanguage
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Sorts through the Herbrand bridge
@@ -17,6 +19,9 @@ Herbrand terms for root steps (`pastBox_iff`). The sorted root checker decides i
 premises by sort (`pastBox_proved`, `pastBox_refuted`), and the compiled plan has the same backward
 box (`compiled_pastBox_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

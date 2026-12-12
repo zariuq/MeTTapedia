@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanPairCanary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanPairCanary
 
 /-!
 # Canary for restoration-level foreign-boundary closure
@@ -12,6 +14,9 @@ This module rebuilds the exact parent bridge through the generic
 restoration-level congruence rather than the fixture's direct depth-zero
 calculation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

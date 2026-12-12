@@ -11,7 +11,12 @@ Main exports:
   sequential_mgu_composites_are_variants,
   sequential_mgu_composites_are_variants_of_equivalent
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariant
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariant
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologSequentialMgu
 
@@ -314,11 +319,11 @@ theorem singleton_swap_unificationEquivalent (left right : Tree) :
 
 /-! ### Anti-vacuity boundary for equation equivalence -/
 
-private def sharingWitnessX : LogicVar := .source "$sharing_x"
-private def sharingWitnessY : LogicVar := .source "$sharing_y"
-private def sharingWitnessA : Tree := .node (.atom "$sharing_a") []
-private def sharingWitnessB : Tree := .node (.atom "$sharing_b") []
-private def sharingWitnessPair (left right : Tree) : Tree :=
+def sharingWitnessX : LogicVar := .source "$sharing_x"
+def sharingWitnessY : LogicVar := .source "$sharing_y"
+def sharingWitnessA : Tree := .node (.atom "$sharing_a") []
+def sharingWitnessB : Tree := .node (.atom "$sharing_b") []
+def sharingWitnessPair (left right : Tree) : Tree :=
   .node (.compound "$sharing_pair") [left, right]
 
 /-- Semantic equation equivalence does not erase variable sharing.
@@ -379,19 +384,19 @@ theorem OrderedTreeMgu.prepend_topological_of_equations_avoid
 
 /-! ## Anti-vacuity: sequential orientation really remains quotiented -/
 
-private def sequentialX : LogicVar := .source "$sequential_x"
-private def sequentialY : LogicVar := .source "$sequential_y"
-private def sequentialValue : Tree :=
+def sequentialX : LogicVar := .source "$sequential_x"
+def sequentialY : LogicVar := .source "$sequential_y"
+def sequentialValue : Tree :=
   .node (.atom "$sequential_value") []
-private def sequentialFirstBase : TreeSubstitution :=
+def sequentialFirstBase : TreeSubstitution :=
   [(sequentialX, .variable sequentialY)]
-private def sequentialSecondBase : TreeSubstitution :=
+def sequentialSecondBase : TreeSubstitution :=
   [(sequentialY, .variable sequentialX)]
-private def sequentialFirstExtension : TreeSubstitution :=
+def sequentialFirstExtension : TreeSubstitution :=
   [(sequentialY, sequentialValue)]
-private def sequentialSecondExtension : TreeSubstitution :=
+def sequentialSecondExtension : TreeSubstitution :=
   [(sequentialX, sequentialValue)]
-private def sequentialEquation : List TreeEquation :=
+def sequentialEquation : List TreeEquation :=
   [(.variable sequentialX, sequentialValue)]
 
 /-- The ordered solver genuinely chooses opposite raw aliases for the two

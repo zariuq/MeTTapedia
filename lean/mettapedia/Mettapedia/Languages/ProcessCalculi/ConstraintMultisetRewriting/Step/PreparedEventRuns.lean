@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedEventPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedEventPaths
 
 /-!
 # Permission lifting into the existing endpoint-indexed runs
@@ -7,6 +9,8 @@ The event-path equivalence makes a permitted prepared word determine exactly
 one existing run. The initial state and the complete prepared word are fixed;
 equal final states alone do not determine a run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

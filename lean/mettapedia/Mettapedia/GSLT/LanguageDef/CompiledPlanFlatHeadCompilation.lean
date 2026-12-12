@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
 
 /-!
 # Flat positional heads for compiled plans
@@ -9,6 +11,8 @@ slots can be consumed positionally.  The generated runtime need not construct
 the rule-side outer application merely so a matcher can decompose it again.
 Repeated slots are retained and therefore retain their equality constraint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanFlatHeadCompilation
 

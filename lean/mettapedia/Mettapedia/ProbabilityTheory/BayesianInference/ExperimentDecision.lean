@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Information
-import Mettapedia.ProbabilityTheory.BayesianInference.InformationLaws
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.DecisionValueOfInformation
-import Mathlib.Data.Finset.Max
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Information
+public import Mettapedia.ProbabilityTheory.BayesianInference.InformationLaws
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.DecisionValueOfInformation
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Bayesian experiments and downstream decision value
@@ -11,6 +13,8 @@ information gain. A policy may ignore its observation. Finite optimal selection
 therefore gives nonnegative gross decision value, while acquisition cost and
 the declared loss can make an informative experiment worthless.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

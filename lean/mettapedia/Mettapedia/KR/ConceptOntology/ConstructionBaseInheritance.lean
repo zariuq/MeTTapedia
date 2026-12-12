@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
+module
+
+public import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
 
 /-!
 # Construction-Base Inheritance Bridge
@@ -11,6 +13,8 @@ It introduces no new semantics:
 * `inheritanceThatsAll` means the inheritance credal width has collapsed to `0`,
 * `inheritanceOpenWorld` means the inheritance credal width is still positive.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

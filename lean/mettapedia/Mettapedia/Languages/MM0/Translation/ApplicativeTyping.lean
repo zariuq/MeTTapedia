@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Kernel.Typing
-import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
-import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Typing
+public import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
+public import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
 
 /-!
 # Applicative contracts through MM0's native sort checker
@@ -14,6 +16,8 @@ authorize that type. Source constants retain their original inventory entries.
 This is a direct term-typing realization. It installs no theorem axioms and
 does not encode a typing derivation as an equation-rewrite trace.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

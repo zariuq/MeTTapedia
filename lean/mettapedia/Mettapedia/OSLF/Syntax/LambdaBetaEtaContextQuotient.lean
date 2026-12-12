@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.QuotientCwf
-import Mettapedia.OSLF.Syntax.ContextualExponentialStructure
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.QuotientCwf
+public import Mettapedia.OSLF.Syntax.ContextualExponentialStructure
 
 /-!
 # Extensional conversion in the intrinsic lambda context theory
@@ -13,6 +15,9 @@ quotient. The operational beta-step relation is left unchanged.
 This is the single-ground-sort function fragment. The relative classifying
 theory for an arbitrary authored binding signature requires further structure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

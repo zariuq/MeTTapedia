@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Spec.Derivation
-import Mettapedia.Languages.VibeITP.Spec.Instr
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Derivation
+public import Mettapedia.Languages.VibeITP.Spec.Instr
 
 /-!
 # Vibe-ITP specification: the checker protocol
@@ -32,6 +34,8 @@ Protocol facts this module fixes:
 Ghost fields record the admitted axioms and definitions and the statements of
 satisfied challenges; they connect runs to `Derives`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

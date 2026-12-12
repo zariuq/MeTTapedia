@@ -1,7 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayRenaming
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayRenaming
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
 
 /-! # Concrete instances and controls for StructuralTypingReplayRenaming -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 
@@ -10,7 +15,7 @@ namespace StructuralTypingReplay
 
 namespace IdentifyingAssumptions
 
-private def zero : LevelExpr Nat := .const 0
+def zero : LevelExpr Nat := .const 0
 
 def source : Tower.Ctx 3 := .snoc (.snoc (.snoc .nil (sortTm zero)) (sortTm zero)) (.var 1)
 

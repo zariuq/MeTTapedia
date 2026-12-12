@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionCore
-import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionActualInterface
+module
+
+public import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionActualInterface
 
 /-!
 # PNP crux: the raw exact `(zfeat(z), a, b)` decision-list route is structurally

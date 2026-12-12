@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contracts.FrameUpdate
-import Mettapedia.GSLT.Logic.SeparationProduct
-import Mettapedia.Machines.CMemory.Fractional
+module
+
+public import Mettapedia.GSLT.Contracts.FrameUpdate
+public import Mettapedia.GSLT.Logic.SeparationProduct
+public import Mettapedia.Machines.CMemory.Fractional
 
 /-!
 # Controls for authority and its transport
@@ -52,6 +54,8 @@ Boyland's fractional permissions on a C memory cell
 exclusive, a half is shared, and a half never updates to the whole
 (`Fractional.not_frameUpdate_half_whole`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

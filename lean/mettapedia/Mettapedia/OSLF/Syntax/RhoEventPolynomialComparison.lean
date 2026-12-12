@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.EventGraphNullaryPolynomial
-import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
-import Mettapedia.OSLF.Syntax.RhoSourceEventComparison
-import Mettapedia.OSLF.Syntax.FreePresheafEventImage
+module
+
+public import Mettapedia.OSLF.Syntax.EventGraphNullaryPolynomial
+public import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
+public import Mettapedia.OSLF.Syntax.RhoSourceEventComparison
+public import Mettapedia.OSLF.Syntax.FreePresheafEventImage
 
 /-!
 # Rho COMM and Drop as nullary operational constructors
@@ -12,6 +14,9 @@ transports their retained firing objects to nullary rule trees. The Drop
 judgment has a tree in the latter profile and none in the former, so the
 source equations alone do not derive Drop from COMM.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

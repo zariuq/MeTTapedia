@@ -1,0 +1,475 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -505,6 +505,10 @@
+     const TermUniverse *binding_owner;
+     bool binding_return;
+ #endif
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++    TermUniverse *assembly_owner;
++    bool native_calls;
++#endif
+ #ifdef CETTA_TCALC_BINDING_MEMO_PROBE
+     TcalcBindingMemo *binding_memo;
+     bool memo_active;
+@@ -2763,7 +2767,10 @@
+ enum { TCALC_FACT_CAPTURE, TCALC_FACT_DECLINE, TCALC_FACT_FIELDS, TCALC_FACT_EAGER,
+        TCALC_FACT_RETIRED, TCALC_FACT_REUSED_SLOT, TCALC_FACT_BIND_LOAN,
+        TCALC_FACT_FORCE_LOAN, TCALC_FACT_CAR_LOAN, TCALC_FACT_SEND_LOAN,
+-       TCALC_FACT_NORMALIZE_ROOT, TCALC_FACT_SUSPEND_LOAN };
++       TCALC_FACT_NORMALIZE_ROOT, TCALC_FACT_SUSPEND_LOAN,
++       TCALC_FACT_ASSEMBLED = 13, TCALC_FACT_NATIVE_KEY, TCALC_FACT_KEY_HIT,
++       TCALC_FACT_KEY_OWNED, TCALC_FACT_NATIVE_DISPATCH, TCALC_FACT_OWNED_DISPATCH,
++       TCALC_FACT_OWNED_HIT };
+ void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
+ #define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
+ 
+@@ -4819,6 +4826,13 @@
+             entry->binding_owner = (entry->binding_return ||
+                 (binding_opt && strcmp(binding_opt, "1") == 0)) ? resident.owner : NULL;
+ #endif
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++            const char *assembly = entry->binding_owner
++                ? getenv("CETTA_TCALC_NATIVE_ASSEMBLY") : NULL;
++            entry->native_calls = assembly && strcmp(assembly, "calls") == 0;
++            entry->assembly_owner = entry->native_calls ||
++                (assembly && strcmp(assembly, "values") == 0) ? resident.owner : NULL;
++#endif
+             TcTerm call_tc = 0u;
+             if (tcalc_ground_atom_to_tc(entry->terms, entry->bool_sym,
+                                         entry->float_sym, ready_call, 0u,
+@@ -4830,6 +4844,10 @@
+             entry->binding_owner = NULL;
+             entry->binding_return = false;
+ #endif
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++            entry->assembly_owner = NULL;
++            entry->native_calls = false;
++#endif
+         }
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+ #ifdef CETTA_TCALC_BINDING_MEMO_PROBE
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -332,6 +332,107 @@
+     return res;
+ }
+ 
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++static bool tcalc_slg_native_plain(const TermUniverse *u, AtomId atom, uint32_t depth);
++
++static bool tcalc_slg_recipe_borrows(TcTerms *terms, TcTerm pat,
++                                     const TcalcSlgLocal *locals, uint32_t depth) {
++    if (!pat || depth > TCALC_SPACE_MAX_DEPTH || tc_ground(terms, pat))
++        return false;
++    if (tc_kind(terms, pat) == TC_LOCAL)
++        return tcalc_slg_loan_id(locals[tc_index(terms, pat)]) != CETTA_ATOM_ID_NONE;
++    uint32_t arity = tc_length(terms, pat);
++    for (uint32_t i = 0u; i < arity; i++)
++        if (tcalc_slg_recipe_borrows(terms, tc_item(terms, pat, i), locals, depth + 1u))
++            return true;
++    return false;
++}
++
++/* Instantiate only the constructor spine. A loan already holds an entire
++ * child of this result, including when another port names that same child.
++ * The owner has collection inhibited. Interning adds no space occurrence,
++ * and no borrowed header pointer crosses an allocation. */
++static AtomId tcalc_slg_assemble(TcalcSpaceCacheEntry *entry, TcTerm pat,
++                                  const TcalcSlgLocal *locals, uint32_t depth,
++                                  bool *failed) {
++    if (!pat || depth > TCALC_SPACE_MAX_DEPTH)
++        return CETTA_ATOM_ID_NONE;
++    TcTerms *terms = entry->terms;
++    TermUniverse *u = entry->assembly_owner;
++    AtomId atom = CETTA_ATOM_ID_NONE;
++    switch (tc_kind(terms, pat)) {
++    case TC_LOCAL: {
++        if (!locals) return CETTA_ATOM_ID_NONE;
++        TcalcSlgLocal value = locals[tc_index(terms, pat)];
++        AtomId loan = tcalc_slg_loan_id(value);
++        if (loan != CETTA_ATOM_ID_NONE) return loan;
++        return tcalc_slg_assemble(entry, (TcTerm)value, NULL, depth, failed);
++    }
++    case TC_INTEGER:
++        atom = tu_intern_int(u, tc_value(terms, pat));
++        break;
++    case TC_SYMBOL:
++    case TC_STRING: {
++        size_t length = 0u;
++        const char *bytes = tc_bytes(terms, pat, &length);
++        if (!bytes || length > UINT32_MAX || memchr(bytes, '\0', length))
++            return CETTA_ATOM_ID_NONE;
++        if (tc_kind(terms, pat) == TC_SYMBOL) {
++            SymbolId sym = symbol_intern_bytes(g_symbols, (const uint8_t *)bytes,
++                                               (uint32_t)length);
++            if (sym != SYMBOL_ID_NONE) atom = tu_intern_symbol(u, sym);
++        } else {
++            atom = tu_intern_string_n(u, bytes, length);
++        }
++        break;
++    }
++    case TC_EXPRESSION: {
++        uint32_t arity = tc_length(terms, pat);
++        AtomId short_ids[16];
++        AtomId *ids = arity <= 16u ? short_ids : malloc((size_t)arity * sizeof(*ids));
++        if (!ids) { *failed = true; return CETTA_ATOM_ID_NONE; }
++        bool complete = true;
++        for (uint32_t i = 0u; complete && i < arity; i++)
++            complete = (ids[i] = tcalc_slg_assemble(entry, tc_item(terms, pat, i),
++                                      locals, depth + 1u, failed)) != CETTA_ATOM_ID_NONE;
++        if (complete) atom = tu_expr_from_ids(u, ids, arity);
++        if (ids != short_ids) free(ids);
++        if (!complete) return CETTA_ATOM_ID_NONE;
++        break;
++    }
++    default:
++        return CETTA_ATOM_ID_NONE;
++    }
++    if (atom == CETTA_ATOM_ID_NONE) *failed = true;
++    return atom;
++}
++
++static TcalcSlgLocal tcalc_slg_assemble_borrowed(TcalcSpaceCacheEntry *entry, TcTerm pat,
++                                                 const TcalcSlgLocal *locals,
++                                                 bool *failed) {
++    if (!entry->assembly_owner || tc_kind(entry->terms, pat) != TC_EXPRESSION ||
++        !tcalc_slg_recipe_borrows(entry->terms, pat, locals, 0u))
++        return 0u;
++    AtomId atom = tcalc_slg_assemble(entry, pat, locals, 0u, failed);
++    TcalcSlgLocal loan = tcalc_slg_loan(atom);
++    if (loan) TCALC_FACT_EVENT(TCALC_FACT_ASSEMBLED, 1u);
++    return loan;
++}
++
++static bool tcalc_slg_bind_assembled(TcalcSpaceCacheEntry *entry, TcTerm recipe,
++                                      TcTerm target, TcalcSlgLocal *locals,
++                                      bool *failed) {
++    if (!entry->assembly_owner || tc_kind(entry->terms, target) != TC_LOCAL)
++        return false;
++    uint32_t slot = tc_index(entry->terms, target);
++    if (locals[slot]) return false;
++    TcalcSlgLocal built = tcalc_slg_assemble_borrowed(entry, recipe, locals, failed);
++    if (!built) return false;
++    locals[slot] = built;
++    return true;
++}
++#endif
++
+ static TcTerm tcalc_slg_eval_prim(TcalcSpaceCacheEntry *entry,
+                                   CettaLanguageId language_id,
+                                   TcalcPrimOp op, TcTerm a, TcTerm b,
+@@ -583,6 +684,12 @@
+     uint32_t callee_id;
+ } TcalcSlgEdge;
+ 
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++typedef TcalcSlgLocal TcalcSlgCallKey;
++#else
++typedef TcTerm TcalcSlgCallKey;
++#endif
++
+ #ifdef TCALC_SLG_BINDING_LOANS
+ typedef struct {
+     uint32_t deriv;
+@@ -600,14 +707,14 @@
+     TcTerm max_term_seen;
+ 
+     /* Call table (id = 0 .. call_len - 1) */
+-    TcTerm *call_terms;
++    TcalcSlgCallKey *call_keys;
+     uint8_t *call_matched;
+     uint32_t *val_head;
+     uint32_t *waiter_head;
+     uint32_t call_len, call_cap;
+ 
+-    /* Dynamic open-addressed map: call TcTerm -> call_id + 1 */
+-    TcTerm *cm_keys;
++    /* Dynamic open-addressed map: admitted call key -> call_id + 1 */
++    TcalcSlgCallKey *cm_keys;
+     uint32_t *cm_vals;
+     size_t cm_cap;
+ 
+@@ -652,7 +759,7 @@
+ } TcalcSlgState;
+ 
+ static void tcalc_slg_free(TcalcSlgState *st) {
+-    free(st->call_terms);
++    free(st->call_keys);
+     free(st->call_matched);
+     free(st->val_head);
+     free(st->waiter_head);
+@@ -676,7 +783,7 @@
+ 
+ static bool tcalc_slg_grow_cm(TcalcSlgState *st) {
+     size_t ncap = st->cm_cap ? st->cm_cap * 2u : 64u;
+-    TcTerm *nk = calloc(ncap, sizeof(*nk));
++    TcalcSlgCallKey *nk = calloc(ncap, sizeof(*nk));
+     uint32_t *nv = calloc(ncap, sizeof(*nv));
+     if (!nk || !nv) { free(nk); free(nv); return false; }
+     size_t mask = ncap - 1u;
+@@ -695,15 +802,21 @@
+     return true;
+ }
+ 
+-static uint32_t tcalc_slg_demand_call(TcalcSlgState *st, TcTerm call_tc) {
+-    if (call_tc > st->max_term_seen) st->max_term_seen = call_tc;
++static uint32_t tcalc_slg_demand_key(TcalcSlgState *st, TcalcSlgCallKey key) {
++    if (!key) { st->fallback = true; return UINT32_MAX; }
+     if ((size_t)(st->call_len + 1u) * 2u >= st->cm_cap) {
+         if (!tcalc_slg_grow_cm(st)) { st->fallback = true; return UINT32_MAX; }
+     }
+     size_t mask = st->cm_cap - 1u;
+-    size_t slot = (size_t)tcalc_mix64((uint64_t)call_tc) & mask;
++    size_t slot = (size_t)tcalc_mix64((uint64_t)key) & mask;
+     while (st->cm_keys[slot]) {
+-        if (st->cm_keys[slot] == call_tc) {
++        if (st->cm_keys[slot] == key) {
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++            if (tcalc_slg_loan_id(key) != CETTA_ATOM_ID_NONE)
++                TCALC_FACT_EVENT(TCALC_FACT_KEY_HIT, 1u);
++            else if (st->entry->native_calls)
++                TCALC_FACT_EVENT(TCALC_FACT_OWNED_HIT, 1u);
++#endif
+ #ifdef TCALC_SLG_BINDING_LOANS
+             /* A consumer of the root would form a dependency cycle. An
+              * unpublished native root is not in the term/answer table. */
+@@ -722,30 +835,30 @@
+     }
+     if (st->call_len == st->call_cap) {
+         uint32_t ncap = st->call_cap ? st->call_cap * 2u : 32u;
+-        TcTerm *ct = realloc(st->call_terms, (size_t)ncap * sizeof(*ct));
++        TcalcSlgCallKey *ct = realloc(st->call_keys, (size_t)ncap * sizeof(*ct));
+         uint8_t *cm = realloc(st->call_matched, (size_t)ncap * sizeof(*cm));
+         uint32_t *vh = realloc(st->val_head, (size_t)ncap * sizeof(*vh));
+         uint32_t *wh = realloc(st->waiter_head, (size_t)ncap * sizeof(*wh));
+         if (!ct || !cm || !vh || !wh) {
+-            if (ct) st->call_terms = ct;
++            if (ct) st->call_keys = ct;
+             if (cm) st->call_matched = cm;
+             if (vh) st->val_head = vh;
+             if (wh) st->waiter_head = wh;
+             st->fallback = true;
+             return UINT32_MAX;
+         }
+-        st->call_terms = ct;
++        st->call_keys = ct;
+         st->call_matched = cm;
+         st->val_head = vh;
+         st->waiter_head = wh;
+         st->call_cap = ncap;
+     }
+     uint32_t id = st->call_len++;
+-    st->call_terms[id] = call_tc;
++    st->call_keys[id] = key;
+     st->call_matched[id] = 0u;
+     st->val_head[id] = UINT32_MAX;
+     st->waiter_head[id] = UINT32_MAX;
+-    st->cm_keys[slot] = call_tc;
++    st->cm_keys[slot] = key;
+     st->cm_vals[slot] = id + 1u;
+ 
+     if (st->demand_len == st->demand_cap) {
+@@ -759,6 +872,56 @@
+     return id;
+ }
+ 
++static uint32_t tcalc_slg_demand_call(TcalcSlgState *st, TcTerm call_tc) {
++    if (call_tc > st->max_term_seen) st->max_term_seen = call_tc;
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++    TcalcSpaceCacheEntry *entry = st->entry;
++    if (entry->native_calls) {
++#ifdef CETTA_TCALC_RESIDENT_FACT_OBSERVER
++        /* Negative control only: pretend that representation determines
++         * the namespace. The normal call must not use a separate table. */
++        if (getenv("CETTA_TCALC_ASSEMBLY_SPLIT_KEYS_CONTROL"))
++            return tcalc_slg_demand_key(st, call_tc);
++#endif
++        AtomId atom = tcalc_slg_assemble(entry, call_tc, NULL, 0u, &st->fallback);
++        if (st->fallback) return UINT32_MAX;
++        TcalcSlgCallKey key = tcalc_slg_loan(atom);
++        if (key && tcalc_slg_native_plain(entry->assembly_owner, atom, 0u)) {
++            TCALC_FACT_EVENT(TCALC_FACT_NATIVE_KEY, 1u);
++            return tcalc_slg_demand_key(st, key);
++        }
++        TCALC_FACT_EVENT(TCALC_FACT_KEY_OWNED, 1u);
++    }
++#endif
++    return tcalc_slg_demand_key(st, call_tc);
++}
++
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++static uint32_t tcalc_slg_demand_recipe(TcalcSlgState *st, TcTerm recipe,
++                                          const TcalcSlgLocal *locals) {
++    TcalcSpaceCacheEntry *entry = st->entry;
++    if (entry->native_calls) {
++        TcalcSlgLocal loan = tcalc_slg_assemble_borrowed(entry, recipe,
++                                                            locals, &st->fallback);
++        if (st->fallback) return UINT32_MAX;
++        if (loan) {
++            AtomId atom = tcalc_slg_loan_id(loan);
++            if (tcalc_slg_native_plain(entry->assembly_owner, atom, 0u)) {
++                TCALC_FACT_EVENT(TCALC_FACT_NATIVE_KEY, 1u);
++                return tcalc_slg_demand_key(st, loan);
++            }
++            /* A native key must be canonical across both entry paths.
++             * Normalize representation-sensitive values by the very
++             * same route as an already materialized operand. */
++            TcTerm term = tcalc_slg_force(entry, loan, &st->fallback);
++            return st->fallback ? UINT32_MAX : tcalc_slg_demand_call(st, term);
++        }
++    }
++    TcTerm term = tcalc_slg_inst(entry, recipe, locals, 0u, &st->fallback);
++    return st->fallback ? UINT32_MAX : tcalc_slg_demand_call(st, term);
++}
++#endif
++
+ static bool tcalc_slg_seen_cv_insert(TcalcSlgState *st, uint32_t call_id, TcTerm val) {
+     if ((st->cv_len + 1u) * 2u >= st->cv_cap) {
+         size_t ncap = st->cv_cap ? st->cv_cap * 2u : 64u;
+@@ -1227,6 +1390,16 @@
+                 break;
+             }
+ #endif
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++            TcalcSlgLocal built = tcalc_slg_assemble_borrowed(entry, op->primary,
++                                                                locals, &st->fallback);
++            if (st->fallback) return;
++            if (built) {
++                locals[tc_index(terms, op->target)] = built;
++                pc++;
++                break;
++            }
++#endif
+             TcTerm v = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             locals[tc_index(terms, op->target)] = v;
+@@ -1240,6 +1413,13 @@
+                 break;
+             }
+ #endif
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++            if (tcalc_slg_bind_assembled(entry, op->primary, op->target, locals, &st->fallback)) {
++                pc++;
++                break;
++            }
++            if (st->fallback) return;
++#endif
+             TcTerm v = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             TcalcSlgLocal trial_small[32];
+@@ -1265,6 +1445,13 @@
+                 break;
+             }
+ #endif
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++            if (tcalc_slg_bind_assembled(entry, op->primary, op->target, locals, &st->fallback)) {
++                pc++;
++                break;
++            }
++            if (st->fallback) return;
++#endif
+             TcTerm v = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             TcalcSlgLocal trial_small[32];
+@@ -1510,9 +1697,13 @@
+             return;
+         }
+         case TCEXEC_CALL: {
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++            uint32_t sub_id = tcalc_slg_demand_recipe(st, op->primary, locals);
++#else
+             TcTerm sub_tc = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             uint32_t sub_id = tcalc_slg_demand_call(st, sub_tc);
++#endif
+             if (st->fallback || sub_id == UINT32_MAX) return;
+             tcalc_slg_record_edge(st, caller_id, sub_id);
+             if (st->fallback) return;
+@@ -1524,6 +1715,24 @@
+             return;
+         }
+         case TCEXEC_RETURN: {
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++            TcalcSlgLocal built = tcalc_slg_assemble_borrowed(entry, op->primary,
++                                                                 locals, &st->fallback);
++            if (st->fallback) return;
++            if (built) {
++                AtomId id = tcalc_slg_loan_id(built);
++                if (entry->binding_return && !st->presence_only && caller_id == 0u &&
++                    sub_len == 0u && st->waiter_head[0] == UINT32_MAX) {
++                    tcalc_slg_record_native_return(st, clause_idx, branch_ord, id);
++                    return;
++                }
++                TcTerm value = tcalc_slg_force(entry, built, &st->fallback);
++                if (!st->fallback)
++                    tcalc_slg_emit_value(st, caller_id, clause_idx, branch_ord,
++                                         value, sub_off, sub_len);
++                return;
++            }
++#endif
+ #ifdef TCALC_SLG_BINDING_LOANS
+             if (entry->binding_return && !st->presence_only && caller_id == 0u &&
+                 sub_len == 0u && st->waiter_head[0] == UINT32_MAX &&
+@@ -1890,10 +2099,31 @@
+            (st.demand_head < st.demand_len || st.resume_head < st.resume_len)) {
+         while (!st.fallback && st.demand_head < st.demand_len) {
+             uint32_t cid = st.demand_q[st.demand_head++];
+-            TcTerm c_tc = st.call_terms[cid];
+-            if (tc_kind(terms, c_tc) != TC_EXPRESSION || tc_length(terms, c_tc) == 0u)
+-                continue;
+-            TcTerm hd = tc_item(terms, c_tc, 0u);
++            TcalcSlgCallKey key = st.call_keys[cid];
++            TcTerm c_tc = (TcTerm)key;
++            TcTerm hd;
++            uint32_t call_arity;
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++            AtomId native_call = tcalc_slg_loan_id(key);
++            if (native_call != CETTA_ATOM_ID_NONE) {
++                const TermUniverse *u = entry->assembly_owner;
++                SymbolId head = tu_head_sym(u, native_call);
++                call_arity = (uint32_t)tu_arity(u, native_call);
++                if (!call_arity || head == SYMBOL_ID_NONE) continue;
++                hd = tcalc_intern_symbol(terms, head);
++                if (!hd) { st.fallback = true; break; }
++                TCALC_FACT_EVENT(TCALC_FACT_NATIVE_DISPATCH, 1u);
++            } else
++#endif
++            {
++                if (tc_kind(terms, c_tc) != TC_EXPRESSION || tc_length(terms, c_tc) == 0u)
++                    continue;
++                hd = tc_item(terms, c_tc, 0u);
++                call_arity = tc_length(terms, c_tc);
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++                if (entry->native_calls) TCALC_FACT_EVENT(TCALC_FACT_OWNED_DISPATCH, 1u);
++#endif
++            }
+             uint32_t hidx = UINT32_MAX;
+             for (uint32_t i = 0u; i < entry->head_count; i++) {
+                 if (entry->head_syms[i] == hd) { hidx = i; break; }
+@@ -1901,7 +2131,6 @@
+             if (hidx == UINT32_MAX) continue;
+             uint32_t lo = entry->head_off[hidx];
+             uint32_t hi = entry->head_off[hidx + 1u];
+-            uint32_t call_arity = tc_length(terms, c_tc);
+             bool any_same_arity = false;
+             for (uint32_t k = lo; k < hi && !st.fallback; k++) {
+                 uint32_t cidx = entry->head_clause_idx[k];
+@@ -1913,8 +2142,16 @@
+                     ? locals_small : malloc((size_t)cl->nlocals * sizeof(*locals));
+                 if (!locals) { st.fallback = true; break; }
+                 memset(locals, 0, (size_t)cl->nlocals * sizeof(*locals));
+-                if (tcalc_slg_match(terms, entry, cl->lhs_tc, c_tc,
+-                                    locals, 0u, &st.fallback) && !st.fallback) {
++                bool matched;
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++                if (native_call != CETTA_ATOM_ID_NONE)
++                    matched = tcalc_slg_match_resident(entry, entry->assembly_owner,
++                        cl->lhs_tc, native_call, locals, 0u, &st.fallback);
++                else
++#endif
++                    matched = tcalc_slg_match(terms, entry, cl->lhs_tc, c_tc,
++                                              locals, 0u, &st.fallback);
++                if (matched && !st.fallback) {
+                     st.call_matched[cid] = 1u;
+                     tcalc_slg_run_frame(&st, cid, cidx, 0u, 0u, locals, 0u, 0u, 0u);
+                 }

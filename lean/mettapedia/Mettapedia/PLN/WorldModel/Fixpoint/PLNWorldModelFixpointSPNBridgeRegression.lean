@@ -1,11 +1,15 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointSPNBridge
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicyRegression
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointSPNBridge
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicyRegression
 
 /-!
 # Fixpoint-SP/SPN Bridge Regression
 
 Concrete fixtures for the orbit-to-closure bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointSPNBridgeRegression
 

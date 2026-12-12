@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.AntiFoundation.Distinctions
-import Mettapedia.SetTheory.AntiFoundation.Consumers
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Distinctions
+public import Mettapedia.SetTheory.AntiFoundation.Consumers
 
 /-!
 # The five picture axioms on one ledger
@@ -9,6 +11,8 @@ pictures. The ledger records how many Quine atoms each carrier has, whether
 membership induction survives, which equation systems have one solution, the
 embeddings of the carriers, and which denotation factors through which.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

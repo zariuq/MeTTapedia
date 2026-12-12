@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionSurface
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionSurface
 
 /-!
 # Assertion launcher-shell predecessor origin
@@ -7,6 +9,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionS
 The selected assertion launcher is a strictly decoded executable shell and
 cannot inhabit either predecessor data-row family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

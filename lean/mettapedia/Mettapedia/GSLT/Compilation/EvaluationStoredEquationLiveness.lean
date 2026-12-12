@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationCommit
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationCommit
 
 /-! # Entry checks for a receipt even when the store has changed -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL

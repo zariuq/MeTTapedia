@@ -1,4 +1,6 @@
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Sized append views for exact registered replay caches
@@ -10,6 +12,8 @@ its order, duplicate entries and physical addresses. Its lookup work counts
 tree descents, with one Array lookup at a leaf; it is not a machine-time or
 allocation model for the native receiver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,7 +135,7 @@ def build (blocks : List (Block α)) : Packed α :=
       let right := build (all.drop middle)
       ⟨left.1 + right.1, .append left.2 right.2⟩
 termination_by blocks.length
-decreasing_by all_goals simp_wf; all_goals omega
+decreasing_by all_goals simp_wf; omega
 
 theorem build_values (blocks : List (Block α)) : (build blocks).2.values = blockValues blocks := by
   match blocks with
@@ -145,7 +149,7 @@ theorem build_values (blocks : List (Block α)) : (build blocks).2.values = bloc
         (build ((first :: second :: rest).drop ((first :: second :: rest).length / 2))).2.values = _
       rw [build_values, build_values, ← blockValues_append, List.take_append_drop]
 termination_by blocks.length
-decreasing_by all_goals simp_wf; all_goals omega
+decreasing_by all_goals simp_wf; omega
 
 theorem build_size (blocks : List (Block α)) : (build blocks).1 = (blockValues blocks).size := by
   rw [← build_values, View.values_size]

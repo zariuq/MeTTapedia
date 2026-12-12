@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
 
 /-!
 # Source-variable names carry key agreement across any two environments
@@ -25,6 +27,9 @@ Consequently the `sourceFVar` arm of a provenanced stop — which carries
 exactly such joint membership — discharges into the matched-fvar apex through
 `matchedFvar_apex_of_keyAgreement` with no side conditions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,45 +1,47 @@
-import Mettapedia.GraphTheory.Representation.Basic
-import Mettapedia.GraphTheory.Representation.SliceSemantics
-import Mettapedia.GraphTheory.Representation.EdgeList
-import Mettapedia.GraphTheory.Representation.AdjacencyMatrix
-import Mettapedia.GraphTheory.Representation.AdjacencyRows
-import Mettapedia.GraphTheory.Representation.NeighborFinsets
-import Mettapedia.GraphTheory.Representation.IncidenceMatrix
-import Mettapedia.GraphTheory.Representation.CSR
-import Mettapedia.GraphTheory.Representation.RotationSystem
-import Mettapedia.GraphTheory.Representation.Transformations
-import Mettapedia.GraphTheory.Representation.RepresentationGSLT
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixGSLT
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixLanguageDef
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixModule
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixCost
-import Mettapedia.GraphTheory.Representation.SemanticTransport
-import Mettapedia.GraphTheory.Representation.ColoringTransport
-import Mettapedia.GraphTheory.Representation.CostModel
-import Mettapedia.GraphTheory.Representation.CostedRepresentationGSLT
-import Mettapedia.GraphTheory.Representation.RevisionQuery
-import Mettapedia.GraphTheory.Representation.RevisionPortfolio
-import Mettapedia.GraphTheory.Representation.MatrixBridge
-import Mettapedia.GraphTheory.Representation.MatrixSemantics
-import Mettapedia.GraphTheory.Representation.MatrixOperationalTranslation
-import Mettapedia.GraphTheory.Representation.FrontierAffine
-import Mettapedia.GraphTheory.Representation.NeighborTraversal
-import Mettapedia.GraphTheory.Representation.SparseFrontier
-import Mettapedia.GraphTheory.Representation.MaterializedSparseFrontier
-import Mettapedia.GraphTheory.Representation.SparseFrontierControls
-import Mettapedia.GraphTheory.Representation.WeightedSparseFrontier
-import Mettapedia.GraphTheory.Representation.SparseTraversalModule
-import Mettapedia.GraphTheory.Representation.ArraySparseFrontier
-import Mettapedia.GraphTheory.Representation.SparseBackendChoice
-import Mettapedia.GraphTheory.Representation.Hypergraph
-import Mettapedia.GraphTheory.Representation.Metagraph
-import Mettapedia.GraphTheory.Representation.DistinctionBridge
-import Mettapedia.GraphTheory.Representation.WorldModelGSLT
-import Mettapedia.GraphTheory.Representation.SemanticInvariant
-import Mettapedia.GraphTheory.Representation.SemanticRevisionGSLT
-import Mettapedia.GraphTheory.Representation.HigherGraphSemanticGSLT
-import Mettapedia.GraphTheory.Representation.MultiView
-import Mettapedia.GraphTheory.Representation.MigrationExamples
+module
+
+public import Mettapedia.GraphTheory.Representation.Basic
+public import Mettapedia.GraphTheory.Representation.SliceSemantics
+public import Mettapedia.GraphTheory.Representation.EdgeList
+public import Mettapedia.GraphTheory.Representation.AdjacencyMatrix
+public import Mettapedia.GraphTheory.Representation.AdjacencyRows
+public import Mettapedia.GraphTheory.Representation.NeighborFinsets
+public import Mettapedia.GraphTheory.Representation.IncidenceMatrix
+public import Mettapedia.GraphTheory.Representation.CSR
+public import Mettapedia.GraphTheory.Representation.RotationSystem
+public import Mettapedia.GraphTheory.Representation.Transformations
+public import Mettapedia.GraphTheory.Representation.RepresentationGSLT
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixGSLT
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixLanguageDef
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixModule
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixCost
+public import Mettapedia.GraphTheory.Representation.SemanticTransport
+public import Mettapedia.GraphTheory.Representation.ColoringTransport
+public import Mettapedia.GraphTheory.Representation.CostModel
+public import Mettapedia.GraphTheory.Representation.CostedRepresentationGSLT
+public import Mettapedia.GraphTheory.Representation.RevisionQuery
+public import Mettapedia.GraphTheory.Representation.RevisionPortfolio
+public import Mettapedia.GraphTheory.Representation.MatrixBridge
+public import Mettapedia.GraphTheory.Representation.MatrixSemantics
+public import Mettapedia.GraphTheory.Representation.MatrixOperationalTranslation
+public import Mettapedia.GraphTheory.Representation.FrontierAffine
+public import Mettapedia.GraphTheory.Representation.NeighborTraversal
+public import Mettapedia.GraphTheory.Representation.SparseFrontier
+public import Mettapedia.GraphTheory.Representation.MaterializedSparseFrontier
+public import Mettapedia.GraphTheory.Representation.SparseFrontierControls
+public import Mettapedia.GraphTheory.Representation.WeightedSparseFrontier
+public import Mettapedia.GraphTheory.Representation.SparseTraversalModule
+public import Mettapedia.GraphTheory.Representation.ArraySparseFrontier
+public import Mettapedia.GraphTheory.Representation.SparseBackendChoice
+public import Mettapedia.GraphTheory.Representation.Hypergraph
+public import Mettapedia.GraphTheory.Representation.Metagraph
+public import Mettapedia.GraphTheory.Representation.DistinctionBridge
+public import Mettapedia.GraphTheory.Representation.WorldModelGSLT
+public import Mettapedia.GraphTheory.Representation.SemanticInvariant
+public import Mettapedia.GraphTheory.Representation.SemanticRevisionGSLT
+public import Mettapedia.GraphTheory.Representation.HigherGraphSemanticGSLT
+public import Mettapedia.GraphTheory.Representation.MultiView
+public import Mettapedia.GraphTheory.Representation.MigrationExamples
 
 /-!
 # Graph representation and behavioral portfolio
@@ -60,3 +62,5 @@ Weighted sparse operators retain repeated coefficients through composition;
 an authored traversal module, indexed array lowering and amortized backend
 choice connect their operational and matrix meanings.
 -/
+
+@[expose] public section

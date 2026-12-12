@@ -1,5 +1,7 @@
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.Tactic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.Tactic
 
 /-!
 # SoftHebb norm dynamics and initialization boundary
@@ -34,6 +36,8 @@ efficacy.
 Source artifact SHA-256:
 `29bfbc60d94cc3833c505f074452bdb727a2c25d5618ef4030a7800d05e258bf`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringInterchange
 
 /-! # Interchange with guarded reads and accumulated knowledge
 A residual retains the rule, opening, addresses, capture witnesses and
 placements of the original firing. The diamond is for unordered equation
 knowledge, not its insertion history or an observable sequence of effects. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains.Interchange
 open Interface Publication RulePositions
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

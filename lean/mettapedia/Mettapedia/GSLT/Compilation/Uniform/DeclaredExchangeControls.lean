@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus
-import Mettapedia.OSLF.Syntax.RestrictionExchangeControls
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus
+public import Mettapedia.OSLF.Syntax.RestrictionExchangeControls
 
 /-!
 # Controls: π's restriction exchange under its declaration and under the capture convention
@@ -28,6 +30,9 @@ import Mettapedia.OSLF.Syntax.RestrictionExchangeControls
   `ν x. ν y. x<y>`, which is not in order, and no move takes it there (`capture_never_exchanges`,
   `capture_no_exchange_move`); the declared run moves there in one move.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

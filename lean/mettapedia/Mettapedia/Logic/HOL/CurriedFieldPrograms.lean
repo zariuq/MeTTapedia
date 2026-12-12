@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.CurriedPredicateProofs
+module
+
+public import Mettapedia.Logic.HOL.CurriedPredicateProofs
 
 /-!
 # Curried field programs with arbitrary typed results
@@ -8,6 +10,8 @@ has a retained beta derivation at every argument tuple, and abstraction
 commutes with typed substitution. Predicate-valued abstraction agrees with
 the existing constructor-guard operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

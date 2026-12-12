@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.ModalCodes
-import Mettapedia.OSLF.NativeTypes.Generation.ModalFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.ModalCodes
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalFormation
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

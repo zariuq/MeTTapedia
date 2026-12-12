@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentDecidedIdentity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentDecidedIdentity
 
 /-!
 # Decomposing dependent function and pair types with one domain
@@ -23,6 +25,9 @@ continues at once on the decomposed store with the distinct-locals rule and the 
 runs the identity round.
 Every refutation is certified and every progress lowers the rank.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

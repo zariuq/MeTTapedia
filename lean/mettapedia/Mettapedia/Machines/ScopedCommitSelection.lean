@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ScopedCommit
+module
+
+public import Mettapedia.Machines.ScopedCommit
 
 /-!
 # Composing finite answer demands
@@ -7,6 +9,8 @@ Successive demands use the retained continuation and the world left by the
 previous demand. The theorem concerns the existing delimited search evaluator;
 it introduces neither a new evaluator nor a different commitment policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

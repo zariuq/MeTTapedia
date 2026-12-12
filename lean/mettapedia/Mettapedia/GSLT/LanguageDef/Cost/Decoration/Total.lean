@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.EqToHom
-import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.Total
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.EqToHom
+public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.Total
 
 /-!
 # The complete-decoration waist for lawful one-step Cost elaborations
@@ -18,6 +20,9 @@ format.  The checked-tree total category maps fully faithfully into it by
 erasing the dependent fibre indices, typing witnesses, and proof tree while
 retaining the complete computational decoration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

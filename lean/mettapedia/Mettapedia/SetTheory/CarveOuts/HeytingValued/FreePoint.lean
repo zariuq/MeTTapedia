@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.Gunky
-import Mathlib.Data.ENNReal.Inv
+module
+
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.Gunky
+public import Mathlib.Data.ENNReal.Inv
 
 /-!
 # A free point does not collapse to the ground
@@ -18,6 +20,8 @@ affirm; but in the two-valued reading at the point every member of `x` contains 
 (`Name.le_eval_iff_zfHolds`), and here a free point fails the bounded universal
 (`free_point_ball_gap`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

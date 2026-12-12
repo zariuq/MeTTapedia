@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.AtomSubjects
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.WeakEvaluators
-import Mettapedia.Logic.HostingStyles.AmbientSpace.RulesFromSpace
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.AtomSubjects
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.WeakEvaluators
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.RulesFromSpace
+
+@[expose] public section
 
 /-!
 # The evaluator of a region is weak, and takes its rules from two spaces
@@ -308,3 +312,5 @@ theorem atomNotRun_not_answersByStoredRules :
 #print axioms admittedAnswers_guardSpace
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

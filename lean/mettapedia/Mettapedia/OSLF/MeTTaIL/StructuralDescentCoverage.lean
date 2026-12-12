@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentCompleteness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentCompleteness
 
 /-!
 # Earned exhaustive depth for structurally admitted authored languages
@@ -8,6 +10,9 @@ Each recursive source is smaller than its actual matched caller. The caller's
 node count therefore bounds the whole nested firing depth, and the generic
 finite-depth executor covers every occurrence, not merely every endpoint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

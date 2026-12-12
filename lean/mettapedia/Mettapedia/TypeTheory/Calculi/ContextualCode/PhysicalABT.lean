@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Destructuring
+module
+
+public import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Destructuring
 
 /-!
 # Contextual code on the shared physical ABT
@@ -14,6 +16,8 @@ capture-avoiding substitution with the independent binder-eliminating ABT
 operation. Native languages still have to supply these field-depth signatures
 and qualify their syntax and ownership boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.OnceLinearPrograms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.OnceLinearPrograms
 
 /-!
 # Binary sessions as once-linear commit programs
@@ -46,6 +48,8 @@ endpoint's sequence of directions on each channel is the dual of the first's.
   processes and channels with the actions aligned has priorities. So the tree discipline is
   sufficient, not necessary; priorities are exact.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

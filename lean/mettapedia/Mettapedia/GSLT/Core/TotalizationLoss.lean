@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Basic
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Quiescence is free for a relation and paid for by a totalized function
@@ -31,6 +33,8 @@ test the untotalized relation, and to let the fallback live in the observer
 where it belongs.  A calculus whose steps are a relation never incurs the debt
 in the first place.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.TotalizationLoss
 

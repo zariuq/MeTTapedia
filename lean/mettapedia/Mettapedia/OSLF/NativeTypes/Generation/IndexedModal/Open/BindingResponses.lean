@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.FutureResponses
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaInputs
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.FutureResponses
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaInputs
 
 /-!
 # Contextual response classifiers over original binding receipts
@@ -11,6 +13,9 @@ requests after forgetting the program, while keeping its complete evidence
 in the event carrier. Target conditions are natural predicates of those
 events, so universal may membership sees all future substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

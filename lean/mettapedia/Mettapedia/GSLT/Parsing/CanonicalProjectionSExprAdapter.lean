@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodec
-import Mettapedia.GSLT.Parsing.NonemptySeparatorRefactoring
+module
+
+public import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodec
+public import Mettapedia.GSLT.Parsing.NonemptySeparatorRefactoring
 
 /-!
 # Canonical grammar projections and sort-directed codec values
@@ -16,6 +18,9 @@ conversions are exact in both directions. Source grammar derivability remains
 a separate contract; byte readers and native parser implementation are outside
 this structural boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

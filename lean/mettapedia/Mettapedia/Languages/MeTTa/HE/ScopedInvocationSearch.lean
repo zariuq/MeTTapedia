@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.ScopedInvocationSupport
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ScopedInvocationSupport
 
 /-!
 # Checked search of bounded scoped invocations
@@ -8,6 +10,9 @@ every legal family over the chosen alphabet, at each actual use of the
 query. The result is the complete bounded source relation when every
 reached comparison is covered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

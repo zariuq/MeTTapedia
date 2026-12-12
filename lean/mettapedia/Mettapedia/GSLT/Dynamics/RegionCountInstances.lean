@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.GSLT.Dynamics.JoinAggregation
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.GSLT.Dynamics.JoinAggregation
+
+@[expose] public section
 
 /-!
 # A count observer chooses between three concrete join realizations
@@ -167,3 +171,5 @@ end Controls
 #print axioms Controls.chosen_independent_worker_runs
 
 end Mettapedia.GSLT.Dynamics.ObservationQualified.JoinCounts
+
+end

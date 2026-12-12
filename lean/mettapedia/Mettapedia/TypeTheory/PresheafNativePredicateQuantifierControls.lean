@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateQuantifierSubstitution
-import Mettapedia.TypeTheory.PresheafNativePredicateRefinementControls
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateQuantifierSubstitution
+public import Mettapedia.TypeTheory.PresheafNativePredicateRefinementControls
 
 /-!
 # Native quantifiers under a nonidentity context substitution
@@ -9,6 +11,9 @@ the supplied context changes existential and universal readouts through the
 actual weakening and extension-substitution maps. Omitting this map gives
 the wrong proposition, rather than merely a different type presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

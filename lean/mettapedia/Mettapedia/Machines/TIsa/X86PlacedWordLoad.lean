@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86PlacedMemory
-import Mettapedia.Machines.TIsa.X86DataLoad
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedMemory
+public import Mettapedia.Machines.TIsa.X86DataLoad
 
 /-! # Placed loads from an already admitted word cell -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

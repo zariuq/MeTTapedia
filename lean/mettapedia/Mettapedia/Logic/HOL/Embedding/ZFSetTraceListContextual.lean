@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceContextual
-import Mettapedia.Logic.HOL.Embedding.ZFSetListContextual
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceContextual
+public import Mettapedia.Logic.HOL.Embedding.ZFSetListContextual
 
 /-!
 # Actual contextual lists with trace-coded functions
@@ -10,6 +12,8 @@ computation and pullback laws do not assume agreement with graph functions.
 The separately constructed graph eliminator is then compared by application.
 The semantic map equation here is a control, not a retained-proof translation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

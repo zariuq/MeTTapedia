@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualComprehensionSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualComprehensionSyntax
 
 /-!
 # Dependent external comprehension controls
@@ -8,6 +10,8 @@ the function and its eta expansion are different syntax but generated-equal.
 The dependent witness is retyped between those annotations and survives actual
 quotient pairing. An older variable shifts under the newly added binder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

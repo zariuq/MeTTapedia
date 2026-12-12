@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.PolicyFamilyDependentDescent
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.SyntacticJudgmentalIdentityEliminator
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DependentComputation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilyDependentDescent
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.SyntacticJudgmentalIdentityEliminator
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DependentComputation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
 
 /-!
 # Substitution and admitted dependent fibres of syntactic policy views
@@ -19,6 +21,9 @@ substitutions; only the established forward erasure is used. Native identity
 computations retain their authored iota evidence rather than identifying
 their endpoint codes. No K, UIP or evaluation strategy is selected.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

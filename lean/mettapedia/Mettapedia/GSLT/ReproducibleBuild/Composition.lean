@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ReproducibleBuild
+module
+
+public import Mettapedia.GSLT.Core.ReproducibleBuild
 
 /-!
 # Composition laws for relational reproducible builds
@@ -22,6 +24,8 @@ framework of Mokhov, Mitchell, and Peyton Jones, *Build Systems a la Carte*
 model and Hatta's AGI-oriented complete-input requirement; the composition
 theorems and controls here are our formal extensions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

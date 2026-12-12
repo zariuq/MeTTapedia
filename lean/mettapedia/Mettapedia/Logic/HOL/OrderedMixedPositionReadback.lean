@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedMixedPositionCoverage
-import Mettapedia.Logic.HOL.SuccessorOrderUnitSegments
+module
+
+public import Mettapedia.Logic.HOL.OrderedMixedPositionCoverage
+public import Mettapedia.Logic.HOL.SuccessorOrderUnitSegments
 
 /-!
 # Exact region and index readback for mixed ordered positions
@@ -8,6 +10,9 @@ The scalar/vector/scalar plan is read into leading, interior or trailing
 addresses. Every branch retains its original child-index equality. Unit
 segments are reduced by retained arithmetic proofs, not host normalization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.Logic.LP.Provenance
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.Logic.LP.Provenance
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
+public import Provenance.Semirings.Which
 
 /-!
 # Provenance→WM Support Bridge
@@ -16,6 +18,8 @@ different results after a source is withdrawn
 on how-provenance polynomials (`ProvenanceRetraction`) and on scope-labelled
 tracked chunks (`ScopedTrackedRetraction.scopedSupportClosedLayer`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Provenance
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.Types
-import Mettapedia.Languages.MeTTa.PLeaTTa.PrologFloat
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Types
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PrologFloat
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

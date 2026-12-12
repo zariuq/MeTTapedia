@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.IndexedConstructorGuardSource
-import Mettapedia.Languages.HOLLight.SourceNaturalOrder
-import Mettapedia.Logic.HOL.VectorContainerPositionPrograms
-import Mettapedia.Logic.HOL.GeneratedFamilyPredicate
+module
+
+public import Mettapedia.Languages.HOLLight.IndexedConstructorGuardSource
+public import Mettapedia.Languages.HOLLight.SourceNaturalOrder
+public import Mettapedia.Logic.HOL.VectorContainerPositionPrograms
+public import Mettapedia.Logic.HOL.GeneratedFamilyPredicate
 
 /-!
 # Source guards for the registered Vector container
@@ -12,6 +14,9 @@ checked Peano facts. The unindexed outer family's index is represented by the
 Boolean true value. Six source definitions expose the shared constructor/root
 programs and the data-dependent position/edge programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.VectorContainerGuardSource

@@ -1,5 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayExamples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayExamples
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplayExamples
+import all Init.Data.ByteArray.Basic
+@[expose] public section
 
 /-!
 # Resource-transition examples for funded cost-rho
@@ -56,3 +62,5 @@ theorem raw_spend_forgets_funding_factorisation :
 
 end ResourceTransitionExamples
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
+
+end

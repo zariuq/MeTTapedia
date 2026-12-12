@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadDiamond
 
 /-!
 # Iterated native residuals: every order of a clear family is admitted
@@ -33,6 +35,8 @@ admitted firing by firing, pairwise clear in both directions, and jointly solvab
   firing takes or reads what another makes (`Unmade`) has a joint solution of the whole word; so without
   one, no order runs (`no_order_of_not_jointly`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

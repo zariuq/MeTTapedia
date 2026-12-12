@@ -1,4 +1,6 @@
-import Mettapedia.Machines.DemandSummary
+module
+
+public import Mettapedia.Machines.DemandSummary
 
 /-!
 # Shared support observation before native projection
@@ -13,6 +15,9 @@ unavailable read does not establish a negative program fact. Native pruning
 flags, predicate allowances, allocation and pointer correspondence remain
 separate C obligations; the bounds below count metadata combinations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

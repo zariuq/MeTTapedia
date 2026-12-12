@@ -1,13 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProvenancedFVarRestoration
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarSelection
-import Mettapedia.GSLT.LanguageDef.CostCertifiedBoundaryShape
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryView
-import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
-import Mettapedia.GSLT.LanguageDef.ColourTagSeparation
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanProducers
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesLeafClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProvenancedFVarRestoration
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarSelection
+public import Mettapedia.GSLT.LanguageDef.CostCertifiedBoundaryShape
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryView
+public import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
+public import Mettapedia.GSLT.LanguageDef.ColourTagSeparation
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanProducers
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
 
 /-!
 # Provenanced construction of matched rho frame alignment
@@ -17,6 +19,9 @@ restoration interface.  Membership-certified free variables are discharged
 by the common source-or-boundary theorem; the caller supplies only the
 semantic interpretation of an exact reached-plan stop.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

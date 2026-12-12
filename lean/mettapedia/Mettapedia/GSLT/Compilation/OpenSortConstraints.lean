@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Data.List.Basic
 
 /-! # Consistent sort requirements on free names and loose indices
 
@@ -7,6 +9,8 @@ Conjunction threads one assignment through successive checks. Disjunction
 keeps alternative grammar readings separate. A requirement records a sort
 on first use and checks that same sort on every later use.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.OpenSortChecking
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.Evidence.IdentityEvidence
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.Evidence.IdentityEvidence
 
 /-!
 # Identity BinaryEvidence Transfer (Framework-Level)
@@ -13,6 +15,9 @@ This module is intentionally independent of GF/Pi/Rho internals. It provides:
 - conservative disabled-mode equivalence (`enabled = false`),
 - checker-soundness reuse through the disabled-mode bridge.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.IdentityEvidenceTransfer
 

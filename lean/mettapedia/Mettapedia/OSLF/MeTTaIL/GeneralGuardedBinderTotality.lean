@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderQueryTotality
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseResolvedTrees
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobResolution
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobResolution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderQueryTotality
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseResolvedTrees
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobResolution
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobResolution
 
 /-!
 # Total primitive work in the original guarded binder language
@@ -12,6 +14,9 @@ process dependency is projected through its complete Name spine; neither
 orientation nor the two declared consume rules uses a zero-dependency
 approximation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -161,8 +166,9 @@ def resolved_guard_root_body {allowed : List Token} {choice : Choice} {bound : L
   intro result
   cases result with
   | premises completed events valid =>
-      have same : completed = captured := guard_premises_assignment_unchanged
-        (by simpa only [choice.premises] using valid)
+      have hv : PremisesHold (environment allowed) (choice.context bound) [.relationQuery "allow" [.fvar "Q"]] captured completed events := by
+        simpa only [choice.premises] using valid
+      have same : completed = captured := guard_premises_assignment_unchanged hv
       subst completed
       have projected : (reductWith?
           (ScopedReflectiveExecution.binderOperation (environment allowed).reflection choice.rule)

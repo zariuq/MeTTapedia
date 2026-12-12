@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputSpineAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputSpineAdmission
 
 /-!
 # Retained traversal with incremental structural-row work
@@ -14,6 +16,8 @@ cons-cell execution and publication laws in `IndependentTypeOutputSpineRecursive
 This is a model of the separated-source admitted family, not a verification
 of native allocation or the general shared-output interpreter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -459,15 +463,20 @@ theorem retained_independent_output_publication (library : List Declaration)
 
 namespace Controls
 
-private def leafObservation (demand : Memoized.Demand) : Memoized.Observed (List TypeTerm) :=
+protected def leafObservation (demand : Memoized.Demand) : Memoized.Observed (List TypeTerm) :=
   ⟨runSpine [] 1 demand.path demand.subject demand.required, [.enter demand]⟩
-private def eventTag : Memoized.Operation → Memoized.Event :=
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.SpineMemoized.Controls (leafObservation)
+protected def eventTag : Memoized.Operation → Memoized.Event :=
   .local 2 ⟨[], row [], none⟩
-private def childVisits (events : List Memoized.Event) : Nat :=
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.SpineMemoized.Controls (eventTag)
+protected def childVisits (events : List Memoized.Event) : Nat :=
   (events.filter fun event => match event with | .enter _ => true | _ => false).length
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.SpineMemoized.Controls (childVisits)
 
-private def number : TypeTerm := .const (.number "1")
-private def numberType : TypeTerm := named "Number"
+protected def number : TypeTerm := .const (.number "1")
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.SpineMemoized.Controls (number)
+protected def numberType : TypeTerm := named "Number"
+open Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput.SpineMemoized.Controls (numberType)
 /-- A successful row queries its numeric child and records the final empty-tail check. -/
 theorem matching_row_visits_child_and_closes :
     let seen := Memoized.Script.observe leafObservation eventTag

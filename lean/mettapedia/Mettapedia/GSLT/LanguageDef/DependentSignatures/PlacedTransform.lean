@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransformTemplates
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransformTemplates
 
 /-! # Installing a finite dependent place traversal on Transform
 
@@ -7,6 +9,9 @@ projects the hole subject. The return guard verifies the actual result family
 and supplies transported subfields. The return schema constructs the outer
 answer. Every nested instruction leaves its caller attached to the active row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransform
@@ -23,7 +28,7 @@ open CheckedPlacedSearch (Authority Packet rootCodec)
 open StructuralConvertedPrograms (wire)
 open StructuralPhaseRules (frame)
 
-private def canonical {X : Type} (e : Encoding X) (x : Expr) :=
+def canonical {X : Type} (e : Encoding X) (x : Expr) :=
   (e.read x).filter fun t => decide (e.store t = x)
 
 private theorem canonical_iff {X : Type} (e : Encoding X) (x : Expr) (t : X) :

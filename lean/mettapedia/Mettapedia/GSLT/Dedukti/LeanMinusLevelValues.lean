@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusOneVariable
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusOneVariable
 
 /-!
 # The value of a computed set of sublevels, at every valuation of the level variables
@@ -48,6 +50,9 @@ valuation have one computed set, is in `LeanMinusCanonicity`.
   convertible paper codes have equal values at every valuation that is positive
   everywhere (`eval_eq_of_conv_paperCode_explicit`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Witnesses
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Witnesses
 
 /-!
 # Two regions of one file under two policies
@@ -39,6 +41,8 @@ the text.
 lexical-fresh region with different names join, and a query that calls the
 rule-M equation has the same answers in the region and in the join.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

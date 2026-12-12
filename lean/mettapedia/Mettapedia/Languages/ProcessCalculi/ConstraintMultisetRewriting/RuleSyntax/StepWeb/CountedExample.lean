@@ -1,11 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedFibres
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedFibres
 
 /-!
 # An equation written twice: two answers through two competing origins
 
 The source program `Hosting.Alternatives.Controls.dupP` has the equation `(= (f) one)` written at two
-sites; the two equations have one schema, so the translated program is that of the equation written
-once (`Hosting.Alternatives.StepAlone.same_translation_two_bags`). The query `(f)` answers `one`
+sites; the two equations have one schema, so the rules of the translated program are those of the
+equation written once, and the translation holds the schema at two sites
+(`Hosting.Alternatives.StepAlone.same_support_two_bags`). The query `(f)` answers `one`
 twice in the source, as HE and CeTTa answer `[1, 1]`. This module derives that bag from the held
 presentation of `CountedTransitions` (a bag store of rows, one match per step, guards asked after the
 firing's own tells, one knowledge store; the control rules fixed beside the store and the two
@@ -21,7 +24,7 @@ equations held in it as persistent occurrences `0` and `1`).
 * `written_twice_origins`, `written_twice_rule_count`: over the call there are two origins (the
   schema's origin count is `2`, the return's `1`), so the one class by rules of the call and the return
   is counted twice by `bag_by_origin_counts`.
-* `written_twice_run_fibre`: over one actual run of the set presentation (the call, then the return,
+* `written_twice_run_fibre`: over one actual run of the program presentation (the call, then the return,
   openings and row identities fixed), exactly two actual runs of the held-rule step lie: the run
   fibre of `Interface.Bridges.LiveRules.Origins.run_fibre_card` has two elements.
 * `written_twice_conflict`: the two origins **compete**: both held firings take the call's row `2`,
@@ -43,7 +46,7 @@ equations held in it as persistent occurrences `0` and `1`).
 ## Controls
 
 * `once_versus_twice`: the equation written once and twice have the same translated program, so the
-  same transitions of the set presentation; the held states hold one occurrence and two; the bags of
+  same transitions of the program presentation; the held states hold one occurrence and two; the bags of
   answers are `{one}` and `{one, one}`.
 * `different_equations`: with `(= (f) one)` and `(= (f) two)` the two classes have different answers,
   and the bag is `{one, two}`.
@@ -63,6 +66,9 @@ ordered-history control is about the source's interleaving of different alternat
 alternative no two firings can be exchanged (`adjacent_not_exchangeable`). The examples are about the
 first fragment (`ret`, `apply`, `choice`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -184,7 +190,7 @@ theorem finished_classes_pair {P : SourceLanguage.Program mkeys [] () MTy} {M : 
       ν ∈ M.filter fun ν => FinishedHeldClass N P q3 (ν.map (origin N)) := by
     intro ν complete finished
     refine Multiset.mem_filter.mpr ⟨Multiset.count_pos.mp ?_, finished⟩
-    rw [count ν, if_pos complete]
+    rw [count ν, ite_eq_left complete]
     exact Nat.one_pos
   have pairNodup : ({ν₀, ν₁} : Multiset (List RuleName)).Nodup :=
     Multiset.nodup_cons.mpr ⟨fun inside => apart (Multiset.mem_singleton.mp inside), Multiset.nodup_singleton _⟩
@@ -282,14 +288,14 @@ theorem written_twice_rule_count :
   obtain ⟨E, countE, answers⟩ :=
     bag_by_rule_counts N (D := D) q3 (fun _ => 0) dupP_plain trivial q3_unopened runs quiet
   refine ⟨ways, ⟨M, count, ?_⟩, E, countE, ?_, C, runs, answers, answersC⟩
-  · rw [fibres, if_pos completeRule, ways]
-  · rw [countE, if_pos completeRule, ways]
+  · rw [fibres, ite_eq_left completeRule, ways]
+  · rw [countE, ite_eq_left completeRule, ways]
 
 section RunFibre
 
 open Interface.Bridges.LiveRules.Origins (baseEvents HeldRuns projectRun)
 
-/-- **Two held-rule runs over one run of the set presentation.** There is an actual run of the set
+/-- **Two held-rule runs over one run of the program presentation.** There is an actual run of the set
 presentation from the start, the call by the equations' one schema and then the return, with its
 openings and row identities fixed; exactly two actual runs of the held-rule step lie over it: the
 run fibre of `Interface.Bridges.LiveRules.Origins.run_fibre_card` has two elements, one for each
@@ -306,7 +312,7 @@ theorem written_twice_run_fibre :
         projectRun (Interface.Frames.contextual MSig) (RuleSyntax.Contextual.declarations MSig) (fun _ => ())
             (offers N dupP) (Hosting.start N dupP q3) 2 run =
           (RuleSyntax.step (Interface.Frames.contextual MSig) ℕ (RuleSyntax.Contextual.declarations MSig)
-            (controlRules N ∪ equationRules N dupP)).toStep.countedExecutionRunEquiv
+            (offeredRules (controlRules N) (equationRules N dupP))).toStep.countedExecutionRunEquiv
               (fun {_} firing => (firing.rule, firing.selection)) (Hosting.start N dupP q3) 2 exec} = 2 := by
   have plain₀ : PlainBranch (initialBranch (Ty := MTy) q3) := ⟨rfl, .inl ⟨_, rfl, trivial⟩⟩
   have fresh₁ : (3 : ℕ) ∉ (Hosting.start N dupP q3).present := by
@@ -330,7 +336,7 @@ theorem written_twice_run_fibre :
   have retRule' : retRule N = r₂ := Option.some.inj (named₂ : some (retRule N) = some r₂)
   let exec : (baseEvents (Interface.Frames.contextual MSig) (RuleSyntax.Contextual.declarations MSig)
       (P := controlRules N) (Q := equationRules N dupP)).Execution 2 (Hosting.start N dupP q3) :=
-    ⟨⟨g₁, admitted₁⟩, ⟨⟨g₂, admitted₂⟩, PUnit.unit⟩⟩
+    ⟨⟨g₁.toSupport, admitted₁⟩, ⟨⟨g₂.toSupport, admitted₂⟩, PUnit.unit⟩⟩
   have words : ((baseEvents (Interface.Frames.contextual MSig) (RuleSyntax.Contextual.declarations MSig)
       (P := controlRules N) (Q := equationRules N dupP)).word exec).map Prod.fst =
         [schema N (eqAt [1]), retRule N] := by
@@ -350,11 +356,11 @@ theorem written_twice_conflict :
       HeldFires N dupP (.held 0) (Hosting.start N dupP q3) 2 s₀ 3 ∧
         HeldFires N dupP (.held 1) (Hosting.start N dupP q3) 2 s₁ 3) ∧
       ∀ fr : HeldFiring N dupP (Hosting.start N dupP q3),
-        fr.Admits (Interface.Frames.contextual MSig) (controlRules N) →
+        fr.Admits (Interface.Frames.contextual MSig) (controlRules N).support →
           fr.selection.taken = [2] ∧
             ∀ s' : HostState MSig, fr.result (Interface.Frames.contextual MSig) = heldState N dupP s' →
               2 ∉ s'.present ∧ ∀ g : HeldFiring N dupP s',
-                g.Admits (Interface.Frames.contextual MSig) (controlRules N) → 2 ∉ g.selection.taken := by
+                g.Admits (Interface.Frames.contextual MSig) (controlRules N).support → 2 ∉ g.selection.taken := by
   have plain₀ : PlainBranch (initialBranch (Ty := MTy) q3) := ⟨rfl, .inl ⟨_, rfl, trivial⟩⟩
   have fresh : (3 : ℕ) ∉ (Hosting.start N dupP q3).present := by
     rw [q3_present]
@@ -368,7 +374,8 @@ theorem written_twice_conflict :
     obtain ⟨s₁, fired₁, -, -⟩ := simulation_named N dupP_plain move₁ q3_start plain₀ matchedStore_live fresh
     exact ⟨s₀, s₁, heldFires_of_firesNamed fired₀, heldFires_of_firesNamed fired₁⟩
   · intro fr admitted
-    obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted
+    obtain ⟨j, atSite⟩ := heldFiring_member admitted
+    obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted ⟨j, atSite⟩
     obtain ⟨a', taken, made, fresh'⟩ := hosted_takes N q3_start baseAdmitted
     have shaped₀ : StepAlone.Shaped N dupP (Hosting.start N dupP q3) 2 :=
       ⟨q3_start.notRow, q3_start.present, q3_start.rows⟩
@@ -382,7 +389,7 @@ theorem written_twice_conflict :
     have moved : a' ≠ 2 := fun h => fresh' (by rw [h]; exact callPresent)
     have length : dupP.equations.length = 2 := rfl
     refine ⟨taken, fun s' reached => ?_⟩
-    have result : (toProgram fr (heldFiring_member admitted)).result (Interface.Frames.contextual MSig)
+    have result : (toProgram fr ⟨j, atSite⟩).result (Interface.Frames.contextual MSig)
         (Hosting.start N dupP q3) = s' :=
       holding_injective (endpoint.symm.trans reached)
     have gone : (2 : ℕ) ∉ s'.present := by
@@ -424,7 +431,7 @@ theorem fresh_variants_counted_once {M : Multiset (List RuleName)}
   obtain ⟨-, complete₀, -, -⟩ := call_ret_held (P := dupP) dupP_plain matched (i := 0) (site := [1])
     (t := one) rfl (g := csym "one") ⟨matchedStore_live, fun _ _ _ => rfl⟩
   have complete : CompleteHeldRun N dupP q3 (([.eqn 0, .ret] : List RuleName).map (origin N)) := complete₀
-  rw [count, if_pos complete]
+  rw [count, ite_eq_left complete]
 
 section OpeningVariant
 
@@ -434,8 +441,9 @@ abbrev startTwice : HostState MSig := Hosting.start N dupP q3
 /-- The rule of the call: the schema of `(= (f) one)`. -/
 abbrev callRule : CRule MSig := schema N (eqAt [1])
 
-theorem callRule_mem : callRule ∈ translate N dupP :=
-  schema_mem N dupP (by simp [dupP])
+/-- The site of the call's rule: the site of the first equation. -/
+def callRuleSite : (translate N dupP).Occurrences callRule :=
+  schemaSite N dupP (i := 0) rfl
 
 /-- The frame a firing of the call extends the start's frame to, declaring the rule's unknowns. -/
 abbrev callFrame : Interface.Frames.Frame MSig :=
@@ -445,7 +453,7 @@ abbrev callFrame : Interface.Frames.Frame MSig :=
 taking the call's row `2` and making the row `3`. -/
 def callFiring (opening : Assignment callRule.locals.arity callFrame.arity) :
     RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) (translate N dupP) startTwice.frame :=
-  ⟨callRule, callRule_mem, callRule.locals, opening, ⟨[2], [], [3]⟩, []⟩
+  ⟨callRule, callRuleSite, callRule.locals, opening, ⟨[2], [], [3]⟩, []⟩
 
 /-- The canonical opening: each unknown to its own new name. -/
 abbrev canonicalCallOpening : Assignment callRule.locals.arity callFrame.arity :=
@@ -472,7 +480,7 @@ theorem variant_fresh :
     (callFiring variantCallOpening).Fresh (Interface.Frames.contextual MSig) startTwice := by
   intro b g h
   obtain ⟨u, weakened, opened⟩ :=
-    RuleSyntax.Contextual.canonical_fresh startTwice callRule callRule_mem ⟨[2], [], [3]⟩ [] b g h
+    RuleSyntax.Contextual.canonical_fresh startTwice callRule callRuleSite ⟨[2], [], [3]⟩ [] b g h
   refine ⟨u, weakened, fun t member => ?_⟩
   show instantiateObservation u (instantiateObservation variantCallOpening t) = instantiateObservation h t
   rw [variant_terms t member]
@@ -511,14 +519,14 @@ delivered multiset (`fresh_variants_counted_once`); the law that makes this harm
 opening enters a firing only through the opened rule (`variant_terms`). -/
 theorem opening_variants :
     ∃ f₁ f₂ : HeldFiring N dupP startTwice, f₁ ≠ f₂ ∧ f₁.use = .held 0 ∧ f₂.use = .held 0 ∧
-      f₁.Admits (Interface.Frames.contextual MSig) (controlRules N) ∧
-      f₂.Admits (Interface.Frames.contextual MSig) (controlRules N) ∧
+      f₁.Admits (Interface.Frames.contextual MSig) (controlRules N).support ∧
+      f₂.Admits (Interface.Frames.contextual MSig) (controlRules N).support ∧
       f₁.selection = f₂.selection ∧
       f₁.result (Interface.Frames.contextual MSig) = f₂.result (Interface.Frames.contextual MSig) := by
   have canonicalAdmits := callFiring_admits (opening := canonicalCallOpening)
-    (RuleSyntax.Contextual.canonical_fresh startTwice callRule callRule_mem ⟨[2], [], [3]⟩ [])
+    (RuleSyntax.Contextual.canonical_fresh startTwice callRule callRuleSite ⟨[2], [], [3]⟩ [])
   have variantAdmits := callFiring_admits variant_fresh
-  have available : (heldState N dupP startTwice).Available (controlRules N) (.held 0) :=
+  have available : (heldState N dupP startTwice).Available (controlRules N).support (.held 0) :=
     Finset.mem_range.mpr (by decide)
   obtain ⟨f₁, member₁, use₁, same₁, admitted₁, result₁⟩ := lift_admits (Interface.Frames.contextual MSig)
     (callFiring canonicalCallOpening) canonicalAdmits available (rfl : heldRule N dupP 0 = callRule)
@@ -526,7 +534,7 @@ theorem opening_variants :
     (callFiring variantCallOpening) variantAdmits available (rfl : heldRule N dupP 0 = callRule)
   have apart : callFiring canonicalCallOpening ≠ callFiring variantCallOpening := by
     intro same
-    obtain ⟨-, -, openings, -, -⟩ := RuleSyntax.Firing.mk.inj same
+    obtain ⟨-, -, -, openings, -, -⟩ := RuleSyntax.Firing.mk.inj same
     have functions : canonicalCallOpening = variantCallOpening := eq_of_heq openings
     have atName := congrFun functions (.inl (fo [] [1] 0))
     unfold canonicalCallOpening RuleSyntax.Contextual.canonicalOpening variantCallOpening generator at atName
@@ -538,6 +546,9 @@ theorem opening_variants :
       (callFiring variantCallOpening).result (Interface.Frames.contextual MSig) startTwice := rfl
   refine ⟨f₁, f₂, fun same => apart ?_, use₁, use₂, admitted₁, admitted₂, ?_, ?_⟩
   · subst same
+    have sites : member₁ = member₂ :=
+      Subtype.ext ((congrArg RuleSyntax.Firing.site same₁).trans (congrArg RuleSyntax.Firing.site same₂).symm)
+    subst sites
     exact same₁.symm.trans same₂
   · exact (congrArg (fun g : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) (translate N dupP)
       startTwice.frame => g.selection) same₁).trans
@@ -575,12 +586,12 @@ theorem onceP_plain : PlainProgram onceP := by
   subst member
   trivial
 
-/-- **Once against twice.** The equation written once and written twice translate to one set of rules,
-so the step of the set presentation has the same transitions; the held-rule step is one step for every
-program, and the held states hold one occurrence and two; the bags of answers are `{one}` and
-`{one, one}`. -/
+/-- **Once against twice.** The equation written once and written twice translate to bags with one
+set of rules, so the transition relations of their steps are the same; the held-rule step is one step
+for every program, and the held states hold one occurrence and two; the bags of answers are `{one}`
+and `{one, one}`. -/
 theorem once_versus_twice :
-    translate N dupP = translate N onceP ∧
+    (translate N dupP).support = (translate N onceP).support ∧
       (∀ s t : HostState MSig,
         LogicOverTheStep.StepSpan.Succ (hostStep N dupP).toStep s t ↔
           LogicOverTheStep.StepSpan.Succ (hostStep N onceP).toStep s t) ∧
@@ -601,13 +612,11 @@ theorem once_versus_twice :
             C.answers (D := D) = (M.filter fun ν => FinishedHeldClass N dupP q3 (ν.map (origin N))).map
               (classAnswer (D := D) N dupP q3) ∧
             C.answers (D := D) = {{csym "one"}, {csym "one"}} := by
-  have sameRules : translate N dupP = translate N onceP := StepAlone.same_translation_two_bags.1
-  refine ⟨sameRules, fun s t => ?_, ?_, ?_, ?_⟩
-  · show LogicOverTheStep.StepSpan.Succ (RuleSyntax.step (Interface.Frames.contextual MSig) ℕ
-        (RuleSyntax.Contextual.declarations MSig) (translate N dupP)).toStep s t ↔
-      LogicOverTheStep.StepSpan.Succ (RuleSyntax.step (Interface.Frames.contextual MSig) ℕ
-        (RuleSyntax.Contextual.declarations MSig) (translate N onceP)).toStep s t
-    rw [sameRules]
+  have sameSupport : (translate N dupP).support = (translate N onceP).support :=
+    StepAlone.same_support_two_bags.1
+  refine ⟨sameSupport, fun s t => ?_, ?_, ?_, ?_⟩
+  · exact RuleSyntax.transition_iff_of_support (X := Interface.Frames.contextual MSig) (O := ℕ)
+      (E := RuleSyntax.Contextual.declarations MSig) sameSupport s t
   · intro same
     have cards := congrArg Finset.card same
     rw [Finset.card_range, Finset.card_range] at cards
@@ -621,7 +630,7 @@ theorem once_versus_twice :
     have member : ([.eqn 0, .ret] : List RuleName) ∈
         M.filter fun ν => FinishedHeldClass N onceP q3 (ν.map (origin N)) := by
       refine Multiset.mem_filter.mpr ⟨Multiset.count_pos.mp ?_, finished₀⟩
-      rw [count, if_pos complete]
+      rw [count, ite_eq_left complete]
       exact Nat.one_pos
     have one' : Multiset.card (M.filter fun ν => FinishedHeldClass N onceP q3 (ν.map (origin N))) ≤ 1 := by
       have cards := congrArg Multiset.card (answers.symm.trans answersC)

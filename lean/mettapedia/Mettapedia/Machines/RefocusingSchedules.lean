@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Refocusing
-import Mettapedia.Machines.ProductiveCoreOrdered
+module
+
+public import Mettapedia.Machines.Refocusing
+public import Mettapedia.Machines.ProductiveCoreOrdered
 
 /-!
 # Scheduled source paths of refocusing machines
@@ -10,6 +12,9 @@ states, sufficient service reaches the exact source-path boundary in each reserv
 (`SearchCredits.scheduled_source_paths`), and every family of finite source paths is realized by a
 schedule (`SearchCredits.scheduled_source_realization`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

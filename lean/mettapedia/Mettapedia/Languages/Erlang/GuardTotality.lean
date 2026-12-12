@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.GuardProperties
+module
+
+public import Mettapedia.Languages.Erlang.GuardProperties
 
 /-!
 # Guards: the guard sublanguage and its totality
@@ -20,6 +22,8 @@ sublanguage is a check on programs, and a program whose guards fail it is refuse
 * `evalGuard_advance`: the machine reaches that outcome from any continuation in at most `guardSize` steps. A fault
   passes the frames of the guard's own evaluation and reaches the continuation's guard frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13ChargedPublicBudgetFiniteCertificates
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ChargedPublicBudgetFiniteCertificates
+
+@[expose] public section
 
 /-!
 # Regression checks for the v13 charged-public budget obstruction
@@ -28,3 +32,5 @@ namespace Mettapedia.Computability.PNP
 #print axioms v13SharedChargedAtomCoordinateSum_eq
 
 end Mettapedia.Computability.PNP
+
+end

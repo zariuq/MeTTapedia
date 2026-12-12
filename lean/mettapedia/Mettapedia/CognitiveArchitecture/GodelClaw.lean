@@ -1,10 +1,14 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Core
-import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
-import Mettapedia.CognitiveArchitecture.GodelClaw.Mindlock
-import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
-import Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicResolve
-import Mettapedia.CognitiveArchitecture.GodelClaw.MetaMoBridge
-import Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicLove
-import Mettapedia.CognitiveArchitecture.GodelClaw.ToolBroker
-import Mettapedia.CognitiveArchitecture.GodelClaw.GlobalWorkspace
-import Mettapedia.CognitiveArchitecture.GodelClaw.AgentMeTTaSpace
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Core
+public import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Mindlock
+public import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
+public import Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicResolve
+public import Mettapedia.CognitiveArchitecture.GodelClaw.MetaMoBridge
+public import Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicLove
+public import Mettapedia.CognitiveArchitecture.GodelClaw.ToolBroker
+public import Mettapedia.CognitiveArchitecture.GodelClaw.GlobalWorkspace
+public import Mettapedia.CognitiveArchitecture.GodelClaw.AgentMeTTaSpace
+
+@[expose] public section

@@ -1,5 +1,34 @@
-import Mettapedia.GSLT.LanguageDef.CertificateChronologicalTraversal
-import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateChronologicalTraversal
+public import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+
+public meta import Mettapedia.GSLT.LanguageDef.CertificateChronologicalTraversal
+import all Mettapedia.GSLT.LanguageDef.CertificateChronologicalTraversal
+public meta import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+import all Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mathlib.Logic.Equiv.Defs
+public section
 
 /-!
 # Traversal of original open-proof constructors and children
@@ -66,7 +95,7 @@ theorem enterWord_eq (ruleInstance : RuleInstance) :
   rw [enterWord, encodeData_pair]
   rfl
 
-theorem leaveWord_eq : leaveWord = [3, 0, 1, 2] := rfl
+theorem leaveWord_eq : leaveWord = [3, 0, 1, 2] := by rfl
 
 theorem events_reference (index : Nat) :
     events (.premise index) = (referenceWord index).map some ++ [none] := by
@@ -116,7 +145,7 @@ def pushPrefix (node : Bool) (next : TM2.Stmt Cells Phase State) : TM2.Stmt Cell
     (push vectorKey (fun _ => if node then some 1 else some 2)
       (if node then push vectorKey (fun _ => some 2) next else next)))
 
-def machine : FinTM2 where
+@[expose] def machine : FinTM2 where
   K := Key
   k₀ := inputKey
   k₁ := resultKey
@@ -1001,7 +1030,7 @@ local instance : Fintype ((WordHomomorphismMachine.machine (project (definition 
     (WordHomomorphismMachine.machine (project (definition := definition))).k₁) := by
   change Fintype (Option Bool); infer_instance
 
-def applicationMachine : FinTM2 :=
+@[expose] def applicationMachine : FinTM2 :=
   StackMachineComposition.machine (CertificateRuleAdmission.ScopedApplication.machine definition)
     (WordHomomorphismMachine.machine (project (definition := definition))) (Equiv.refl _)
 
@@ -1086,7 +1115,7 @@ def statement (phase : Phase (Program definition).Λ) :
   | .finish => push (Program definition).k₁ (fun state => some state.2.2)
       (load (fun _ => ((Program definition).initialState, none, false)) halt)
 
-def machine : FinTM2 where
+@[expose] def machine : FinTM2 where
   K := (Program definition).K
   k₀ := (Program definition).k₀
   k₁ := (Program definition).k₁
@@ -1470,7 +1499,7 @@ local instance : Inhabited ((FramedWordValidation.retainedMachine
       (Event.machine definition) FramedWordValidation.readBoolean).k₀) := by
   change Inhabited (Option Alphabet); infer_instance
 
-def vectorMachine : FinTM2 := FramedWordValidation.retainedMachine
+@[expose] def vectorMachine : FinTM2 := FramedWordValidation.retainedMachine
   (Event.machine definition) FramedWordValidation.readBoolean
 
 attribute [local implicit_reducible] vectorMachine
@@ -1512,7 +1541,7 @@ noncomputable def vectorOutputs (proof : RawOpenProof) :
 
 def acceptStatus (status : Option Alphabet) : Bool := status == some 1
 
-def dispatcher : FinTM2 := StackMachineComposition.Dispatch.machine
+@[expose] def dispatcher : FinTM2 := StackMachineComposition.Dispatch.machine
   (vectorMachine definition) acceptStatus [.inr false]
 
 attribute [local implicit_reducible] dispatcher
@@ -1530,7 +1559,7 @@ local instance : Fintype (Execution.machine.Γ Execution.machine.k₁) := by
 local instance : Inhabited (Execution.machine.Γ Execution.machine.k₁) := by
   change Inhabited (Option Alphabet); infer_instance
 
-def machine : FinTM2 := StackMachineComposition.machine Execution.machine
+@[expose] def machine : FinTM2 := StackMachineComposition.machine Execution.machine
   (dispatcher definition) (Equiv.refl _)
 
 attribute [local implicit_reducible] machine
@@ -1619,7 +1648,7 @@ def statement (phase : Phase) : TM2.Stmt Program.Γ Phase State :=
       (branch (fun state => state.2.isSome) (goto fun _ => .reject)
         (push Program.k₁ (fun _ => (0 : Alphabet)) (load (fun _ => (Program.initialState, none)) halt)))
 
-def machine : FinTM2 where
+@[expose] def machine : FinTM2 where
   K := Program.K
   k₀ := Program.k₀
   k₁ := Program.k₁
@@ -1845,7 +1874,7 @@ local instance : Fintype ((WordHomomorphismMachine.machine project).Γ
     (WordHomomorphismMachine.machine project).k₁) := by
   change Fintype (Option Bool); infer_instance
 
-def proofMachine : FinTM2 := StackMachineComposition.machine
+@[expose] def proofMachine : FinTM2 := StackMachineComposition.machine
   (Admission.machine definition) (WordHomomorphismMachine.machine project) (Equiv.refl _)
 
 attribute [local implicit_reducible] proofMachine
@@ -1883,7 +1912,7 @@ local instance : Fintype ((proofMachine definition).Γ (proofMachine definition)
 local instance : Inhabited ((proofMachine definition).Γ (proofMachine definition).k₀) := by
   change Inhabited Alphabet; infer_instance
 
-def proofDispatcher : FinTM2 := StackMachineComposition.Dispatch.machine
+@[expose] def proofDispatcher : FinTM2 := StackMachineComposition.Dispatch.machine
   (proofMachine definition) (fun tag : Alphabet => tag == 1) [some false]
 
 attribute [local implicit_reducible] proofDispatcher
@@ -1903,7 +1932,7 @@ local instance : Fintype (Field.machine.Γ Field.machine.k₁) := by
 local instance : Inhabited (Field.machine.Γ Field.machine.k₁) := by
   change Inhabited Alphabet; infer_instance
 
-def fieldMachine : FinTM2 := StackMachineComposition.machine Field.machine
+@[expose] def fieldMachine : FinTM2 := StackMachineComposition.machine Field.machine
   (proofDispatcher definition) (Equiv.refl _)
 
 attribute [local implicit_reducible] fieldMachine
@@ -2029,7 +2058,7 @@ theorem result_words (source : CertificateChronologicalTraversal.Source) :
     List.all_cons, List.all_nil, fieldResult_root, Bool.and_true, result, Function.comp_def]
   simp only [rowLaw]
 
-def vectorMachine : FinTM2 := FramedWordValidation.retainedMachine
+@[expose] def vectorMachine : FinTM2 := FramedWordValidation.retainedMachine
   (fieldMachine definition) FramedWordValidation.readBoolean
 
 attribute [local implicit_reducible] vectorMachine
@@ -2075,7 +2104,7 @@ local instance : Fintype ((vectorMachine definition).Γ (vectorMachine definitio
 local instance : Inhabited ((vectorMachine definition).Γ (vectorMachine definition).k₀) := by
   change Inhabited (Option Alphabet); infer_instance
 
-def dispatcher : FinTM2 := StackMachineComposition.Dispatch.machine
+@[expose] def dispatcher : FinTM2 := StackMachineComposition.Dispatch.machine
   (vectorMachine definition) Admission.acceptStatus [.inr false]
 
 attribute [local implicit_reducible] dispatcher
@@ -2099,7 +2128,7 @@ local instance : Inhabited (CertificateChronologicalTraversal.Execution.machine.
     CertificateChronologicalTraversal.Execution.machine.k₁) := by
   change Inhabited (Option Alphabet); infer_instance
 
-def machine : FinTM2 := StackMachineComposition.machine CertificateChronologicalTraversal.Execution.machine
+@[expose] def machine : FinTM2 := StackMachineComposition.machine CertificateChronologicalTraversal.Execution.machine
   (dispatcher definition) (Equiv.refl _)
 
 attribute [local implicit_reducible] machine
@@ -2324,3 +2353,5 @@ end Packet
 end Admission
 
 end Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+
+end

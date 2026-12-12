@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILFreePath
-import Mettapedia.GSLT.LanguageDef.SemanticService
-import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
-import Mettapedia.OSLF.MeTTaIL.PatternTokens
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILFreePath
+public import Mettapedia.GSLT.LanguageDef.SemanticService
+public import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
+public import Mettapedia.OSLF.MeTTaIL.PatternTokens
 
 /-!
 # Source-native GSLT-ML command evidence
@@ -24,6 +26,9 @@ no substitution, conversion search or implicit normalization. The generic
 local-checker interface alone does not imply that discipline or a resource
 class for an arbitrary installed fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -948,35 +953,35 @@ theorem operation_reindex (workspace : Workspace) (destination : Nat)
 
 namespace Canary
 
-private def atom (name : String) : Pattern := .apply name []
+def atom (name : String) : Pattern := .apply name []
 
-private def space : Pattern := atom "native-command-space"
-private def input : Pattern := atom "native-command-input"
-private def middle : Pattern := atom "native-command-middle"
-private def output : Pattern := atom "native-command-output"
+def space : Pattern := atom "native-command-space"
+def input : Pattern := atom "native-command-input"
+def middle : Pattern := atom "native-command-middle"
+def output : Pattern := atom "native-command-output"
 
-private def localRule : SpaceRule where
+def localRule : SpaceRule where
   occurrence := atom "native-command-local"
   space := space
   source := input
   target := middle
 
-private def duplicateLocalRule : SpaceRule :=
+def duplicateLocalRule : SpaceRule :=
   { localRule with occurrence := atom "native-command-local-duplicate" }
 
-private def declaredRoute : RouteDecl where
+def declaredRoute : RouteDecl where
   occurrence := atom "native-command-route"
   name := "native-command-route"
   sourceSpace := space
   targetSpace := space
 
-private def directRule : RouteRule where
+def directRule : RouteRule where
   occurrence := atom "native-command-direct"
   name := declaredRoute.name
   source := input
   target := output
 
-private def afterLocalRule : RouteRule :=
+def afterLocalRule : RouteRule :=
   { directRule with occurrence := atom "native-command-after-local", source := middle }
 
 def authored : Program where
@@ -1024,9 +1029,9 @@ theorem wrong_endpoint_refused :
       [.transport 0 0] = false := by
   decide +kernel
 
-private def forged : Pattern := atom "native-command-forged"
+def forged : Pattern := atom "native-command-forged"
 
-private def extended : Program :=
+def extended : Program :=
   { authored with routeRules :=
     authored.routeRules ++ [{ directRule with target := forged }] }
 
@@ -1046,13 +1051,13 @@ theorem added_behavior_separated :
     simp [result, forged, space, output, inSpace, routeCall, atom]
   exact absent present
 
-private def malformedProgram : Program :=
+def malformedProgram : Program :=
   { authored with spaceRules := [{ localRule with target := .bvar 0 }] }
 
 theorem dangling_program_refused : (admit? 0 malformedProgram).isNone = true := by
   decide +kernel
 
-private def openProgram : Program where
+def openProgram : Program where
   spaceRules :=
     [{ localRule with
        source := .bvar 0
@@ -1060,7 +1065,7 @@ private def openProgram : Program where
   routes := []
   routeRules := []
 
-private def closing : Mettapedia.OSLF.MeTTaIL.ContextSubstitution.Assignment :=
+def closing : Mettapedia.OSLF.MeTTaIL.ContextSubstitution.Assignment :=
   fun _ => atom "native-command-closed"
 
 /-- Substitution reaches beneath a binder with the shared lifted action. -/
@@ -1077,7 +1082,7 @@ theorem captured_result_refused :
       some (inSpace space (.lambda (some "inner") (.bvar 0))) := by
   decide +kernel
 
-private def separatedSpaces : Program where
+def separatedSpaces : Program where
   spaceRules := [{ localRule with space := .bvar 0 }]
   routes := [{ declaredRoute with sourceSpace := .bvar 1 }]
   routeRules := []

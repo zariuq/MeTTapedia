@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Ledger
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedAdequacy
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Ledger
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedAdequacy
 
 /-!
 # Restriction as issued names: π on the ledger store
@@ -26,6 +28,9 @@ under the issuing discipline (`NamesOnTheStep.Issues`).
   restrictions are no firing at all: the ledger is a set, and an atom is read beside every other under every issued
   name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

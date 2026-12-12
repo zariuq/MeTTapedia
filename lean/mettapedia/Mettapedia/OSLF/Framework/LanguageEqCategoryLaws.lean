@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.Framework.LanguageEqCategory
+module
+
+public import Mettapedia.OSLF.Framework.LanguageEqCategory
 
 /-!
 # LanguageEqCategoryLaws
 
 Bundled category laws for `LanguageEqCategory`, stated over `HomEq`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.LanguageEqCategoryLaws
 

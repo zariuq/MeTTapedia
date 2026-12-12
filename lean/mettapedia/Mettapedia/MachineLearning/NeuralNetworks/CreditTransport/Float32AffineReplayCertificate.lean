@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
+public import Mathlib.Tactic
 
 /-!
 # Exact binary32 affine replay certificates
@@ -19,6 +21,9 @@ external source-correspondence verifier and its hashes must separately bind
 those words to a checkpoint invocation.  A source hash printed in generated
 Lean as a comment is provenance metadata, not kernel evidence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

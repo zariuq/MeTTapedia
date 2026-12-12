@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceControl
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceControl
 
 /-!
 # Exact source dispatch and constant-return arms
@@ -10,6 +12,8 @@ selector fault. Constant-return arms retain memory, fault, local bindings and
 external effects. Selection remains the source machine's ordered case lookup;
 no second dispatch evaluator is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSimpleVariables
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzGenericPredicatesRegression
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSimpleVariables
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzGenericPredicatesRegression
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

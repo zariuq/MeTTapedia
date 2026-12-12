@@ -1,7 +1,14 @@
-import Mettapedia.UniversalAI.UniversalPrediction.ProbabilisticPrograms
-import Mettapedia.UniversalAI.UniversalPrediction.BitProgramTape
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.ProbabilisticPrograms
+public import Mettapedia.UniversalAI.UniversalPrediction.BitProgramTape
+public import Mettapedia.UniversalAI.UniversalPrediction.BitProgramMixture
+public meta import Mettapedia.UniversalAI.UniversalPrediction.BitProgramMixture
 
 /-! # Model selection and an emitted prefix followed by divergence -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -10,7 +17,7 @@ namespace Mettapedia.UniversalAI.UniversalPrediction.ProbabilisticPrograms.Contr
 open Mettapedia.Computability
 open BitGenerator
 
-private def atZero (step : Transition Nat Bool) : Generator Nat Bool where
+def atZero (step : Transition Nat Bool) : Generator Nat Bool where
   initial := 0
   atStage _ := step
   stable _ observed := observed

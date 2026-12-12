@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
-import Mettapedia.Logic.TierZero.Adequacy.HOLOps
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOps
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
 
 /-! Binding rules of the article presentation, interpreted on canonical OpenTheory terms. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleBinding
 
@@ -10,7 +15,7 @@ open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 
 abbrev ArticleDerives (fr : Frame) (lib : List Tm) (j : Tm) :=
   Derivable (presOf (articleEnv 4) fr) lib j
@@ -79,7 +84,7 @@ private theorem abs_sem {v : SourceVar} {p out : Theorem}
   cases step with
   | binding e => exact (absSemantics_iff_bindingStep v p out).mpr ⟨e⟩
 
-/-- Direct Kernel2 BETA for every pinned beta step whose argument is a variable.
+/-- Direct LogicalFramework BETA for every pinned beta step whose argument is a variable.
 Its formation premise may itself have a derivation of any length. -/
 theorem beta_variable {fr : Frame} {lib : List Tm} {redex : CanonicalTerm} {out : Theorem}
     (v : SourceVar) (body : DBTerm)
@@ -172,7 +177,7 @@ theorem abs_instance_of_source {fr : Frame} {v : SourceVar} {p out : Theorem}
   exact ⟨_,actual_abs fr _ _ _ _ v.name.component (encTy v.ty) _ _ fresh'
     (abstract_encoded op v hv l lrsig.1.2) (abstract_encoded op v hv r lrsig.2)⟩
 
-/-- A pinned ABS inference over a faithful signature gives a Kernel2 derivation.
+/-- A pinned ABS inference over a faithful signature gives a LogicalFramework derivation.
 The finite list enumerating the hypotheses may reorder or repeat them. -/
 theorem abs_source {fr : Frame} {lib : List Tm} {v : SourceVar} {p out : Theorem}
     (op : String → TypeOp) (hv : VarOverSig op v) (sig : FreeOverSig op p.sequent.concl.term)
@@ -193,16 +198,16 @@ theorem abs_source {fr : Frame} {lib : List Tm} {v : SourceVar} {p out : Theorem
 
 namespace Controls
 
-private def frame : Frame := ⟨0,[]⟩
-private abbrev M := matcherOf (articleEnv 4) frame article_rules_determined
-private def z := varT "z" boolT
-private def p := varT "p" boolT
-private def idb := bnd boolT (.idx 0)
-private def compound := combT idb p
-private def hyps := [givenTm (str "z"), givenTm (str "p"),
+def frame : Frame := ⟨0,[]⟩
+abbrev M := matcherOf (articleEnv 4) frame article_rules_determined
+def z := varT "z" boolT
+def p := varT "p" boolT
+def idb := bnd boolT (.idx 0)
+def compound := combT idb p
+def hyps := [givenTm (str "z"), givenTm (str "p"),
   givenTm (ex [ex [z,compound]]), givenTm (setT [])]
 
-private def operand : CanonicalTerm :=
+def operand : CanonicalTerm :=
   ⟨.app (.abs Ty.bool (.bound 0)) (.free ⟨Name.global "p",Ty.bool⟩),Ty.bool,by
     simp [DBTerm.inferType,Ty.destFunction?_function]⟩
 
@@ -210,7 +215,7 @@ private def operand : CanonicalTerm :=
 def compoundRedex : CanonicalTerm := ⟨.app (.abs Ty.bool (.bound 0)) operand.term,Ty.bool,by
   simp [DBTerm.inferType,Ty.destFunction?_function,operand]⟩
 
-private def eqResult : CanonicalTerm := ⟨CanonicalTerm.equalityDB Ty.bool compoundRedex.term operand.term,
+def eqResult : CanonicalTerm := ⟨CanonicalTerm.equalityDB Ty.bool compoundRedex.term operand.term,
   Ty.bool,by simp [CanonicalTerm.equalityDB,DBTerm.inferType, Ty.equality,
     Ty.destFunction?_function, compoundRedex,operand]⟩
 
@@ -220,9 +225,9 @@ theorem general_beta_source : PrimitiveStep (.binding (.betaConv compoundRedex))
   ⟨.binding (.betaConv operand eqResult ⟨Ty.bool,.bound 0,operand,rfl,by simp⟩
     ⟨rfl,rfl⟩ ⟨rfl,rfl,rfl⟩)⟩
 
-/-- Kernel2 constructs an identity at bool, contracts it at a fresh variable,
+/-- LogicalFramework constructs an identity at bool, contracts it at a fresh variable,
 then instantiates that variable with the compound operand. -/
-private def steps : List (ChildBound.CNode (presOf (articleEnv 4) frame)) :=
+def steps : List (ChildBound.CNode (presOf (articleEnv 4) frame)) :=
   [("hol:ty.bool",[]), ("hol:tm.var",[.hyp 0,.node 0]), ("hol:tm.var",[.hyp 1,.node 0]),
    ("hol:tm.abs",[.node 1,.node 1]), ("hol:tm.comb",[.node 3,.node 1]),
    ("hol:BETA",[.node 4]), ("hol:tm.comb",[.node 3,.node 2]),

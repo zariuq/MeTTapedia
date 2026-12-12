@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Certified specialization of a two-rule unary fold
@@ -14,6 +16,9 @@ R(succ(x), y, succ(z)) :- R(x, y, z).
 up to vocabulary and rule order.  The compiled evaluator walks the first
 coordinate and constructs the same result without recursive Horn search.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PeanoAddSpecialization
 
@@ -38,7 +43,7 @@ structure Plan (Symbol : Type) where
   successorStep : Nat
 deriving DecidableEq, Repr
 
-private def recognizeOrdered? [DecidableEq Symbol]
+def recognizeOrdered? [DecidableEq Symbol]
     (zeroRule successorRule : Rule Symbol) : Option (Plan Symbol) :=
   match zeroRule, successorRule with
   | ⟨zeroStep, .ternary relationZero

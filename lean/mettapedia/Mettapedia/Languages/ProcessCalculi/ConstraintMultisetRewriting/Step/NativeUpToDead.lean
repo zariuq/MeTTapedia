@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDeadInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDeadInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedControls
 
 /-!
 # Native transport up to dead names
@@ -30,6 +32,8 @@ programs are the programs that do not see dead names (`invariant_iff`). So:
 * **So agreeing states are step bisimilar** (`stepBisimilar_of_deadEquiv`), for every program that
   does not see dead names: the interface's multi-firing steps up to dead names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

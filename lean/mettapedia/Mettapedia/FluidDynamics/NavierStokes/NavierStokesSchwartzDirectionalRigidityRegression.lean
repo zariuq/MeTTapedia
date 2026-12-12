@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
 
 /-!
 # Navier-Stokes Schwartz directional-rigidity regression
 
 Focused theorem-level checks for the Schwartz directional-rigidity obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

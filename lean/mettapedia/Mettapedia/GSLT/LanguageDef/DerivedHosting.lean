@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.LFTyping
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+module
+
+public import Mettapedia.GSLT.LanguageDef.LFTyping
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public meta import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-!
 # Derived hosting inputs for LF and HOL
@@ -15,6 +18,9 @@ It does not discharge O2's graded/bridge obligation, and it does not discharge
 O3's native HOL checker obligation.  The HOL extracted LF signature below is a
 pure-mode shadow only.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DerivedHosting
 

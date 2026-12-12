@@ -1,5 +1,7 @@
-import Mettapedia.Languages.PartrecMachine.HistoryContinued
-import Mettapedia.GSLT.LanguageDef.Continued.EffectiveIsomorphism
+module
+
+public import Mettapedia.Languages.PartrecMachine.HistoryContinued
+public import Mettapedia.GSLT.LanguageDef.Continued.EffectiveIsomorphism
 
 /-!
 # No theory isomorphic to the history theory has an effective section
@@ -16,6 +18,9 @@ particular no effectively continued one, is isomorphic to the history theory.
 The isomorphisms considered keep the name of the built-in equality relation,
 which belongs to the evaluator and not to either theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

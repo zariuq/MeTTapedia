@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
 
 /-! # Reusing a selected firing across another commit
 The receipt covers actual changed occurrences under the joint solutions, not
 just the previously returned matches. Fresh openings and compatible knowledge
 are independent obligations. This one-frame result is for guards after tells.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.RegionalReplay
 open OneFrame (Terms frames ext)
@@ -14,7 +19,7 @@ variable {T S O : Type*} [DecidableEq O] (A : SubstitutionAction T S)
   {P : Program (Terms T)}
 variable (s : State (Terms T) O) (g : Firing O (ext A) P PUnit.unit) (r : OneMember A O P)
 
-private abbrev after := g.result (frames A) s
+abbrev after := g.result (frames A) s
 
 /-- Only written slots need checking. For a removed slot inspect its old
 label; for a made slot inspect its new label. -/

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextChange
-import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
-import Mathlib.CategoryTheory.Grothendieck
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextChange
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
+public import Mathlib.CategoryTheory.Grothendieck
 
 /-!
 # Operational contexts varying with the program interpretation
@@ -10,6 +12,9 @@ variables and free authored firing-tree substitutions. Binding-model maps
 act on those fibers. Their Grothendieck construction keeps the program-model
 map and the event substitution as separate, composable parts of an arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalAttention
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredWeightSpaceMinimality
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalAttention
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredWeightSpaceMinimality
 
 /-!
 # Layer-encoded neural functional self-attention
@@ -16,6 +18,8 @@ minimality proof: moving weights across matrices, using a row action that
 depends on the column, and decoupling the two appearances of a shared hidden
 layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

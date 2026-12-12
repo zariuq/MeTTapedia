@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomTreeAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomTreeAlignment
 
 /-!
 # Common restoration of finite boundary variables
@@ -10,6 +12,9 @@ an occurrence.  Equal complete atom keys then place the two endpoint names in
 one slot of the common semantic-key cospan and yield a restoration apex at
 every depth.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

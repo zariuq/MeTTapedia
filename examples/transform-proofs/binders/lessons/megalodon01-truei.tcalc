@@ -1,0 +1,2 @@
+; Megalodon/01_basics.mg: Theorem TrueI : True.  exact (fun p H => H).   (True is forall p:prop, p -> p)
+(claim TrueI (forall p (implies p p)) (intro p (intro H H)))

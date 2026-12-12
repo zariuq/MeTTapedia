@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceDispatchAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildDispatchAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRemainingDispatchAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceDispatchAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildDispatchAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRemainingDispatchAdmission
 
 /-! All fourteen indexed O0 instruction forms derive selected-rule
 admission, including arbitrary lookup prefixes and recursive groups.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

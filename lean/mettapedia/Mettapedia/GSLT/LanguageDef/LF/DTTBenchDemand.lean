@@ -6,12 +6,15 @@ any witness.  It models the signature-free lambda-Pi fragment used by those
 statements, records every product rule needed during formation, and checks the
 result against the source-extracted profiles in `Profiles.lean`.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.LF.Profiles
-import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
-import Mettapedia.GSLT.Dedukti.PureTypeSystem
-import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaConversion
-import Mettapedia.GSLT.LanguageDef.Pure.DTTBench31
+public import Mettapedia.GSLT.LanguageDef.LF.Profiles
+public import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
+public import Mettapedia.GSLT.Dedukti.PureTypeSystem
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaConversion
+public import Mettapedia.GSLT.LanguageDef.Pure.DTTBench31
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFDTTBenchDemand
 

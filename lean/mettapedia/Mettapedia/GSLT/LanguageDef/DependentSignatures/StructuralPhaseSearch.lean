@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseModulo
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundReachability
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseModulo
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundReachability
 
 /-! # Deciding runs of the installed phase program at a fixed finite supply
 
@@ -8,6 +10,9 @@ of their endpoints before and after a single rewrite. Iterating the resulting
 finite relation decides every finite reaction path under the same evidence.
 A pure equation prefix does not by itself cross a reaction boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseSearch
 

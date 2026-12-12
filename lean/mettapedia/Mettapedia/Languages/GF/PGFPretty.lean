@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.PGFWitnessIR
+module
+
+public import Mettapedia.Languages.GF.PGFWitnessIR
 
 /-!
 # Reversible Pretty View for PGF Witnesses
@@ -12,6 +14,9 @@ a more readable vocabulary.
 The pretty string is presentation only. Reversibility lives in
 `FormalGF.ofExportedTree` and `FormalGF.toExportedTree`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PGFPretty
 
@@ -30,7 +35,7 @@ def ofExportedTree : ExportedTree → FormalGF
 def toExportedTree : FormalGF → ExportedTree
   | ⟨name, args⟩ => .node name (args.map toExportedTree)
 
-private def gfCats : List String :=
+def gfCats : List String :=
   ["N", "N2", "N3", "PN", "LN", "A", "A2", "V", "V2", "V3", "VV", "VS", "VA",
    "VQ", "V2V", "V2S", "Adv", "AdV", "AdA", "AdN", "Prep", "Predet", "Det",
    "Quant", "Conj", "Subj", "Pron", "CN", "NP", "AP", "Card", "Digits",
@@ -39,7 +44,7 @@ private def gfCats : List String :=
 /-- Render a GF WordNet lexeme id such as `power_10_N` as `power ⟨N⟩`,
     stripping the sense number and tagging the category. Non-lexeme names
     (structural function names) are returned unchanged. -/
-private def cleanLex (name : String) : String :=
+def cleanLex (name : String) : String :=
   match (name.splitOn "_").reverse with
   | cat :: rest =>
     if gfCats.contains cat then
@@ -52,7 +57,7 @@ private def cleanLex (name : String) : String :=
     else name
   | [] => name
 
-private def prettyFun : String → String
+def prettyFun : String → String
   | "PhrUtt" => "phrase"
   | "NoPConj" => "no-conjunction"
   | "NoVoc" => "no-vocative"
@@ -87,7 +92,7 @@ private def prettyFun : String → String
 
 /-- Node label: structural functions use the readable vocabulary; leaf
     lexemes are cleaned to `word ⟨CAT⟩`. -/
-private def nodeLabel (name : String) : String :=
+def nodeLabel (name : String) : String :=
   let p := prettyFun name
   if p == name then cleanLex name else p
 

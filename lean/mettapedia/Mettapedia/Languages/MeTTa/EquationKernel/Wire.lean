@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
 
 /-!
 # MeTTa text of programs, certificates and claims
@@ -18,6 +20,8 @@ Rows, bindings and certificates use `ek:refl`, `ek:step`, `ek:congr`,
 Reading this text back into the same data is the host reader's part of the
 trust account; no reader theorem is stated here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

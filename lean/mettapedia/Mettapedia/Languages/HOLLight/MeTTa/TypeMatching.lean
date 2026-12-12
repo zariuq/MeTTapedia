@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeFormation
-import Mettapedia.Languages.HOLLight.TypeMatching
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeFormation
+public import Mettapedia.Languages.HOLLight.TypeMatching
 
 /-!
 # Polymorphic schema matching executed by the authored library
@@ -9,6 +11,9 @@ existing shared HOL substitution. The source table and all declaration
 identities are retained. The selected signature supplies the faithfulness
 needed to compare registered operators and replacement types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

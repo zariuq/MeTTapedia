@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ForwardInitializationOrder
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ForwardInitializationOrder
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
 
 /-!
 # Stream-aligned average initialization
@@ -25,6 +27,8 @@ This is a conditional solver statement, not a claim that class labels,
 previous batches, or model drift automatically satisfy the premise.  Reported
 speedups and test accuracy remain empirical.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

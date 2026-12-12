@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Readers.Export
-import Mettapedia.GSLT.Readers.TreeCheck
-import Mathlib.Data.Nat.Digits.Lemmas
-import Batteries.Data.Char.Basic
+module
+
+public import Mettapedia.GSLT.Readers.Export
+public import Mettapedia.GSLT.Readers.TreeCheck
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Batteries.Data.Char.Basic
 
 /-!
 # Binary token profiles: the lexical layer of a reader of a byte stream
@@ -44,6 +46,8 @@ Results:
   `Spec.mettaText`), the specification `gen-tables` mirrors; `Spec.conflictFree` also refuses a
   state in which two terminals could both be cut at one position.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

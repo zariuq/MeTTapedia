@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ModalMuCalculus
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+public import Mettapedia.Logic.ModalMuCalculus
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-!
 # Wire representation of the existing modal fixed-point formulas
@@ -8,6 +10,8 @@ This representation serializes `ModalMuCalculus.Formula`. It introduces no
 second formula datatype. Free predicate variables are finite environment
 entries; the existing de Bruijn indices shift beneath each fixed-point binder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

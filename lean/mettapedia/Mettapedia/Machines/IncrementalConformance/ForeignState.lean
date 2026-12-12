@@ -1,7 +1,9 @@
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Finset.Filter
-import Mathlib.Data.List.Forall2
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Filter
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Tactic
 
 /-!
 # Retained foreign state versus reconstructing constraint calls
@@ -29,6 +31,8 @@ Relational equality constrains valuations; it does not merge variable identities
 or execute attributed-variable merge hooks. Delayed relations are modeled by
 their later observations, not by a hook wakeup schedule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

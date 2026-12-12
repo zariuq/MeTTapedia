@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.DeterminedTables
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.ContractionComplete
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.DeterminedTables
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.ContractionComplete
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 
 /-!
 # Evaluators that respect the static equivalence
@@ -38,6 +40,9 @@ and says what they can do for the probe with the run constructor.
   them all (`not_hostOf_tabular_terms_of_respectsStatics`), and the evaluator
   that does is not one (`tableRunEvaluator_not_respectsStatics`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

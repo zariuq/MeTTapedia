@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTFiniteAdmission
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTFiniteAdmission
 
 /-!
 # Exact finite admission of the rewarded-choice canary
@@ -16,6 +18,8 @@ The unique bottom class of the finite support graph is its terminal phase, so
 the generic recurrent-class admission gate rejects the shipped learner and
 admits the reward-sensitive control.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTCanaryAdmission

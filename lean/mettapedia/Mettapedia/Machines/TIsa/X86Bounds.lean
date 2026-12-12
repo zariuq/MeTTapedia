@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86BoundsArithmetic
-import Mettapedia.Machines.TIsa.X86QwordBounds
-import Mettapedia.Machines.TIsa.X86ControlFlags
+module
+
+public import Mettapedia.Machines.TIsa.X86BoundsArithmetic
+public import Mettapedia.Machines.TIsa.X86QwordBounds
+public import Mettapedia.Machines.TIsa.X86ControlFlags
 
 /-!
 # Parameterized native memory-bounds templates
@@ -12,6 +14,9 @@ and checked independently of the memory-access semantics. The finer contracts
 retain every nonarithmetic flag bit through all prefixes and bounds outcomes;
 the original interfaces are projected corollaries of those same executions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

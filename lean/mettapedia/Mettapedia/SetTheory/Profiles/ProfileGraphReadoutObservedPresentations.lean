@@ -1,4 +1,8 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutPresentations
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutPresentations
+
+@[expose] public section
 
 /-!
 # Declared outcomes and origins in finite material observations
@@ -191,3 +195,5 @@ theorem receipt_family_does_not_descend :
 end Controls
 
 end Mettapedia.SetTheory.Profiles.ProfileGraphReadout.Presentations.Observed
+
+end

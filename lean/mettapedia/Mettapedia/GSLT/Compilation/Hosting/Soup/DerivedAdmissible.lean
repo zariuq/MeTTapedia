@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.BagLaws
-import Mettapedia.GSLT.Compilation.Hosting.Soup.FirstOrder
-import Mettapedia.GSLT.Compilation.Hosting.Soup.SpecializationLaws
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.BagLaws
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.FirstOrder
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.SpecializationLaws
 
 /-!
 # Accepted and derived: admissible, hence hosted
@@ -27,6 +29,9 @@ derives to an admissible presentation** (`derive_admissible`), so the soup compi
   over it is admissible through the theorem (`ccsPrefixTerm_admissible`). The examples with a rule that takes a bare
   unknown are in `PrefixCCSAdmissible`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

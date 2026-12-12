@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualFamilyFingerprint
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodeControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualFamilyFingerprint
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodeControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualFamilyFingerprint
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodeControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Future-table controls with equal carriers and distinct parallel actions
@@ -37,8 +51,8 @@ def context : LabelledContext C where
       intro first second same
       have bare : first.1.unop.unop = second.1.unop.unop := worlds.injective same
       have parents : first.1 = second.1 := congrArg (fun world => Opposite.op (Opposite.op world)) bare
-      rcases first with ⟨X, a⟩
-      rcases second with ⟨Y, b⟩
+      cases first; rename_i X a
+      cases second; rename_i Y b
       dsimp only at parents
       subst Y
       cases a
@@ -106,9 +120,9 @@ def resetFamily : MaterialFamily context where
       exact pathAction_append first.1.unop.unop.1 second.1.unop.unop.1 term }
   model _ := model
 
-def old : context.base.Elements := ⟨Opposite.op (Opposite.op initial), PUnit.unit⟩
+def old : context.base.Elements := { obj := Opposite.op (Opposite.op initial), val := PUnit.unit }
 
-def later : context.base.Elements := ⟨Opposite.op (Opposite.op next), PUnit.unit⟩
+def later : context.base.Elements := { obj := Opposite.op (Opposite.op next), val := PUnit.unit }
 
 def step (label : Nat) : old ⟶ later :=
   Functor.Elements.homMk (x := old) (y := later) ((extension label).op.op) rfl
@@ -184,3 +198,5 @@ theorem later_carrier_row_visible :
 end Growing
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualFamilyFingerprintControls
+
+end

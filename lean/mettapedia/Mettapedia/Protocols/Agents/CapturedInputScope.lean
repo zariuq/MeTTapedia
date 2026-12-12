@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Agents.InputSettlement
+module
+
+public import Mettapedia.Protocols.Agents.InputSettlement
 
 /-!
 # Captured delivery scopes across a turn
@@ -16,6 +18,8 @@ same mailbox and arrival to demonstrate the competing rule's failure.
 This models delivery settlement, not task achievement, transport durability or
 the implementation's refinement of these transitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

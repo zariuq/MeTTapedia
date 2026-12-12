@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinSourceErasureFoundation
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinSourceErasureFoundation
 
 /-!
 # P vs NP grassroots: finite-coin erasure as finite-count independence
@@ -12,6 +14,8 @@ independence API.  On the two-sided sample space `Bool × Coin`, predicate
 neutrality is exactly exact finite-count independence between the source bit and
 the corresponding output predicate, conditioned on the whole sample space.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

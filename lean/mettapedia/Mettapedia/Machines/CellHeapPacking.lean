@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CellHeapTrail
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Interval.Finset.Fin
+module
+
+public import Mettapedia.Machines.CellHeapTrail
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # Packing addresses and marks in the same age order
@@ -10,6 +12,8 @@ it. The same map relocates each boundary, including boundaries that are not
 addresses of any retained cell. A mark can move or merge with another mark;
 what matters is which live cells fall on either side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

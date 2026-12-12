@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerArithmetic
+module
+
+public import Mettapedia.Languages.C11.IntegerArithmetic
 
 /-!
 # Integer conversion and arithmetic controls
@@ -8,6 +10,8 @@ Narrow formats are conversion targets. Binary arithmetic examples use a
 silently omitted. Conversion signals, modular unsigned results, truncating
 division and undefined signed arithmetic have distinct expected outcomes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

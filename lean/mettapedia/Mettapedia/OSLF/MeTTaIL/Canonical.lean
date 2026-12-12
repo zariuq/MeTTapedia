@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.Canonical
 
@@ -33,15 +37,15 @@ theorem serialize_injective : Function.Injective serialize := by
 
 end CanonicalEvalPolicy
 
-private def quote (s : String) : String :=
+def quote (s : String) : String :=
   "\"" ++ (s.replace "\\" "\\\\").replace "\"" "\\\"" ++ "\""
 
-private def renderCollType : CollType → String
+def renderCollType : CollType → String
   | .vec => "Vec"
   | .hashBag => "HashBag"
   | .hashSet => "HashSet"
 
-private def renderCarrierTypeDecl (typeDecl : TypeDecl) : String :=
+def renderCarrierTypeDecl (typeDecl : TypeDecl) : String :=
   match typeDecl.carrier with
   | .ast => typeDecl.name
   | .tokenLabel => s!"![label] as {typeDecl.name}"
@@ -59,7 +63,7 @@ def renderTypeExpr : TypeExpr → String
   | .collection ct t => s!"{renderCollType ct}({renderTypeExpr t})"
 
 mutual
-private def renderSyntaxOp : SyntaxPatternOp → String
+def renderSyntaxOp : SyntaxPatternOp → String
   | .var name => name
   | .sep collection separator none => s!"*sep({collection},{quote separator})"
   | .sep _ separator (some source) => s!"{renderSyntaxOp source}.*sep({quote separator})"
@@ -72,7 +76,7 @@ private def renderSyntaxOp : SyntaxPatternOp → String
       let renderedInner := String.intercalate " " (inner.map renderSyntaxItem)
       s!"*opt({renderedInner})"
 
-private def renderSyntaxItem : SyntaxItem → String
+def renderSyntaxItem : SyntaxItem → String
   | .terminal t => quote t
   | .nonTerminal n => n
   | .separator s => quote s
@@ -80,7 +84,7 @@ private def renderSyntaxItem : SyntaxItem → String
   | .op op => renderSyntaxOp op
 end
 
-private def renderTermParam : TermParam → String
+def renderTermParam : TermParam → String
   | .simple n t => s!"{n}:{renderTypeExpr t}"
   | .abstractionNamed binder? n t =>
       let binder := binder?.getD "x"
@@ -90,7 +94,7 @@ private def renderTermParam : TermParam → String
         if binders.isEmpty then "xs" else String.intercalate "," binders
       s!"^[{binderText}].{n}:{renderTypeExpr t}"
 
-private def renderRuleContext (ctx : List (String × TypeExpr)) (premises : List Premise) : String :=
+def renderRuleContext (ctx : List (String × TypeExpr)) (premises : List Premise) : String :=
   let typeCtx :=
     ctx.map (fun (n, t) => s!"{n}:{renderTypeExpr t}")
   let premiseCtx := premises.map Premise.renderJson
@@ -103,13 +107,13 @@ private def renderRuleContext (ctx : List (String × TypeExpr)) (premises : List
     String.intercalate " | " blocks ++ " "
 
 /-- Preserve the authored binding contract in canonical rule identity. -/
-private def renderPatternSite : RulePatternSite → String
+def renderPatternSite : RulePatternSite → String
   | .left => "left"
   | .right => "right"
   | .premise index quantifiers argument =>
       s!"premise({index},{quantifiers},{argument})"
 
-private def renderBindingType : TypeExpr → String
+def renderBindingType : TypeExpr → String
   | .base name => "base(" ++ quote name ++ ")"
   | .arrow domain codomain =>
       "arrow(" ++ renderBindingType domain ++ "," ++ renderBindingType codomain ++ ")"
@@ -117,7 +121,7 @@ private def renderBindingType : TypeExpr → String
   | .collection kind inner =>
       "collection(" ++ renderCollType kind ++ "," ++ renderBindingType inner ++ ")"
 
-private def renderRuleBindings : Option RuleBindingSpec → String
+def renderRuleBindings : Option RuleBindingSpec → String
   | none => ""
   | some spec =>
       let dependencies := spec.dependencies.map fun (name, types) =>
@@ -157,7 +161,7 @@ def verboseCanonical (lang : LanguageDef) : String :=
 
 /-- Render a term in Zone-1 shared-core format: label/category/arity/shape only.
     Matches Rust's render_term_zone1 in canonical.rs:147. -/
-private def renderTermZone1Shared (rule : GrammarRule) : String :=
+def renderTermZone1Shared (rule : GrammarRule) : String :=
   let arity := rule.params.length
   let shape := String.intercalate "," (rule.params.map fun
     | .simple _ _ => "arg"
@@ -195,7 +199,7 @@ def zone1SharedCore (lang : LanguageDef) : String :=
       out := out ++ s!"  {rw.name} . {renderRuleContext rw.typeContext rw.premises}|-{rw.left.renderJson}~>{rw.right.renderJson}{renderRuleBindings rw.bindings}\n"
     return out
 
-private def termPolicy : Option TermEvalPolicy → CanonicalEvalPolicy
+def termPolicy : Option TermEvalPolicy → CanonicalEvalPolicy
   | some .fold => .fold
   | some .oracle => .hostCodeOnly
   | _ => .rewrite

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.StoppingMonitor
+module
+
+public import Mettapedia.GSLT.Core.StoppingMonitor
 
 /-! # Forgetting a passive observer
 
@@ -7,6 +9,9 @@ section back into the instrumented system needs a coherent choice of memory
 at each base state. A one-state loop with a parity observer refutes the
 existence of such an inclusion even on its reachable part.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.StoppingMonitor
 
@@ -46,8 +51,8 @@ theorem section_iff (r : Reading S A) (m : DFA A Q) :
              mapEquiv := fun eq => ⟨eq,invariant _ _ eq⟩
              mapStep := fun move => ⟨move,update _ _ move⟩ }, fun _ => rfl⟩
 
-private def tick : Reading GSLT.tickSystem Unit := ⟨fun _ => (), fun _ => rfl⟩
-private def parity : DFA Unit Bool := ⟨fun b _ => !b, false, {true}⟩
+def tick : Reading GSLT.tickSystem Unit := ⟨fun _ => (), fun _ => rfl⟩
+def parity : DFA Unit Bool := ⟨fun b _ => !b, false, {true}⟩
 
 /-- Both memories occur on an actual execution of the one-state clock. -/
 theorem parity_reachable :

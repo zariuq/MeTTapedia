@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.PresheafScopedEvents
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInteractionCertificates
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversionControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionProtocolComparison
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.TypeTheory.PresheafScopedEvents
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInteractionCertificates
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversionControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionProtocolComparison
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Native scope and event certificates on an authored rho synchronization
@@ -17,6 +19,9 @@ The complete closed-rho occurrence presentation supplies a separate exact
 comparison with the whole operational may-step predicate. Header selection
 is a sound positional profile, not an assumed whole-theory presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

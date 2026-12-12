@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedMeaning
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalReadout
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedMeaning
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalReadout
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramControls
 
 /-!
 # Complete named quantification with independent numeric controls
@@ -11,6 +13,9 @@ interpretation and quantified completion. Forgetting the program comparison
 gives an incorrect reduct. A quantifier-created arrow itself receives both
 quantifiers and their complete interpretation squares.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -37,10 +42,10 @@ abbrev targetImplication := HigherOrderInternalPredicateImplication.qualificatio
 
 def independentBase : source.closed.Obj ⥤ target.programTheory.closed.Obj := original.closed.functor
 
-private instance base_finite : PreservesFiniteLimits independentBase :=
+instance base_finite : PreservesFiniteLimits independentBase :=
   original.closed.preservesFiniteLimits
 
-private instance base_closed : MonoidalClosedFunctor independentBase :=
+instance base_closed : MonoidalClosedFunctor independentBase :=
   original.closed.preservesExponentials
 
 abbrev model := RelativeClosedNamedQuantifiedMeaning.localModel source target selected constructors

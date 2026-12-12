@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualPromotedPacket
 
 /-!
 # PNP residual-side-information compatibility umbrella

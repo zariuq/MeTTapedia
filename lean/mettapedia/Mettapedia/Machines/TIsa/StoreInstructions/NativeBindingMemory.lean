@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBoundSubstitution
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBoundSubstitution
 
 /-!
 # Separation of the native binding regions
@@ -9,6 +11,9 @@ the agenda and the trail occupy different canonical arenas.
 Framing a write needs only its destination interval, even
 when the interval was filled in descending order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

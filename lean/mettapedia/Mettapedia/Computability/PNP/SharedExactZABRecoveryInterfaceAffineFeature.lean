@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceData
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceData
 
 /-!
 # P vs NP grassroots: shared exact ZAB affine-feature recovery interface
@@ -7,6 +9,8 @@ This module derives compression, surface-cardinality, and weighted recovery
 consequences from affine-feature recovery data on the shared-basis exact
 `(zfeat(z), a, b)` route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

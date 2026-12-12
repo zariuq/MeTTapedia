@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Theory
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Freshness
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Theory
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Freshness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 
 /-!
@@ -639,9 +644,9 @@ theorem PrivatePresentationExtensionRel.toPresentationExtension
 
 /-! ## Boundary canaries -/
 
-private def privateT : TypeSubst := [("type#t", .symbol "A")]
+def privateT : TypeSubst := [("type#t", .symbol "A")]
 
-private def publicX : Bindings :=
+def publicX : Bindings :=
   ⟨[("x", .symbol "B")], []⟩
 
 /-- Conjoining a finite assignment presentation with an existing spec
@@ -1313,7 +1318,7 @@ namespace Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.RenamingC
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Type.RuntimeRefinement Spec.Type.Presentation
 
-private def distinctValues : TypeSubst := [("x", .symbol "A"), ("y", .symbol "B")]
+def distinctValues : TypeSubst := [("x", .symbol "A"), ("y", .symbol "B")]
 
 /-- One permutation preserves every use of the repeated variable. -/
 theorem swapped_repeated_readout :
@@ -1330,7 +1335,7 @@ theorem collapsing_names_changes_readout :
       renameTypeVars (fun _ => "z") (distinctValues.apply (.var "y")) := by
   simp [distinctValues, TypeSubst.renameVars, TypeSubst.apply, TypeSubst.lookup, renameTypeVars]
 
-private def redundantAlias : Bindings :=
+def redundantAlias : Bindings :=
   ⟨[("x", .var "y")], [("x", "y")]⟩
 
 theorem redundant_alias_is_acyclic :
@@ -2461,7 +2466,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Type.Presentation Spec.Type.RuntimeRefinement Spec.Bindings.ScopeObservation
 open Spec.Match.Merge
 
-private def constraintNames : Constraint → List String
+def constraintNames : Constraint → List String
   | .value key value => key::TypeSubst.typeVars value
   | .equality left right => [left,right]
 

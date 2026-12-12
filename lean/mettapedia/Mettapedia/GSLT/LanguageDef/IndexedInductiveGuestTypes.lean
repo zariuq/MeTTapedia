@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
 
 /-!
 # Dependent declaration types generated from indexed constructor codes
@@ -12,6 +14,8 @@ This module generates intrinsically scoped raw types and proves substitution
 coherence and structural strict positivity. Universe formation, declaration
 formation and computation authority remain judgments of the selected DTT.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

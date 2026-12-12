@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SetGraphProofs
-import Mettapedia.Logic.HOL.Embedding.ZFSetPairingProofInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
+module
+
+public import Mettapedia.Logic.HOL.SetGraphProofs
+public import Mettapedia.Logic.HOL.Embedding.ZFSetPairingProofInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
 
 /-!
 # Comparing retained graph syntax with actual set-coded graphs
@@ -9,6 +11,9 @@ The comparison holds at every typed context and valuation. It uses the
 previously proved denotation of the constructed ordered pair. Retained proof
 production remains separate from this semantic comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

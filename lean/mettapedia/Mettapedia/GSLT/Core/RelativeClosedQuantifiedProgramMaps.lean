@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedRuleFrames
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedHomEquivalence
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedRuleFrames
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedHomEquivalence
 
 /-!
 # Extending independently supplied program maps through quantified completion
@@ -11,6 +13,9 @@ comparison of the quantified universal construction earns the program
 isomorphism and event arrow. Restriction recovers the supplied program map
 through a compatible natural isomorphism, including its entire event map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

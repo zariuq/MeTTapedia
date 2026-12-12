@@ -1141,7 +1141,7 @@ theorem hausdorff_moment_exists (m : ℕ → ℝ)
   have hμprob : IsProbabilityMeasure μ := by
     refine ⟨?_⟩
     have hmeas : AEMeasurable (fun x : I => (x : ℝ)) μI := by fun_prop
-    simp [μ, hmeas, hμI_univ]
+    simp [μ]
 
   have hsupport : μ (Set.Icc (0 : ℝ) 1)ᶜ = 0 := by
     -- The image of `I` is contained in `[0,1]`.

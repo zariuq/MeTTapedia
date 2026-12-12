@@ -1,0 +1,3 @@
+; Iterate successor zero times, starting from an arbitrary m.
+(given m Nat)
+(prove rec-zero (= (iterate s m 0) m) refl)

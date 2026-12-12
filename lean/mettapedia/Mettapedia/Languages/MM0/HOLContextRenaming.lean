@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Kernel.BoundRenaming
-import Mettapedia.Languages.MM0.Translation.VariableIdentificationObstruction
-import Mettapedia.Languages.MM0.HOLSyntaxWire
-import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
+module
+
+public import Mettapedia.Languages.MM0.Kernel.BoundRenaming
+public import Mettapedia.Languages.MM0.Translation.VariableIdentificationObstruction
+public import Mettapedia.Languages.MM0.HOLSyntaxWire
+public import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
 
 /-!
 # Bound names and material values in the HOL reading of MM0 contexts
@@ -16,6 +18,9 @@ MM0 variable-identification counterexample. It records exactly the extra
 apartness information a reflecting host must retain; it does not assert a
 complete proof translation into the maintained `hol.mm0` theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLContextRenaming

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedStep
 
 /-!
 # The REFL correspondence at the name frame: the housekeeping of a reflection
@@ -19,6 +21,9 @@ result:
 Every reading is solution-wise: the target is instantiated by the same solution as the row, so the child
 location may carry the reflected process's variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,24 +52,24 @@ variable {O : Type*}
 /-- The opening at the root: read the reflection `reflection`; make the child's row `made₁` and its token
 `madeTok`. -/
 def openRootAt (ρ : PSubst) (reflection made₁ madeTok : O) : Firing O QNE located PUnit.unit :=
-  ⟨openRoot, openRoot_mem, PUnit.unit, ρ, ⟨[], [reflection], [made₁, madeTok]⟩, []⟩
+  ⟨openRoot, ReflLocated.openRootOccurrence, PUnit.unit, ρ, ⟨[], [reflection], [made₁, madeTok]⟩, []⟩
 
 /-- The same firing at the syntactic frame. -/
 def openRootAtX (ρ : PSubst) (reflection made₁ madeTok : O) : Firing O E located PUnit.unit :=
-  ⟨openRoot, openRoot_mem, PUnit.unit, ρ, ⟨[], [reflection], [made₁, madeTok]⟩, []⟩
+  ⟨openRoot, ReflLocated.openRootOccurrence, PUnit.unit, ρ, ⟨[], [reflection], [made₁, madeTok]⟩, []⟩
 
 /-- Cooling at the syntactic frame. -/
 def coolAtX (ρ : PSubst) (d r d' : O) : Firing O E located PUnit.unit :=
-  ⟨cool, cool_mem, PUnit.unit, ρ, ⟨[d, r], [], [d']⟩, []⟩
+  ⟨cool, ReflLocated.coolOccurrence, PUnit.unit, ρ, ⟨[d, r], [], [d']⟩, []⟩
 
 /-- The close at the root: take the reflection `reflection` and the child's token `token`; make the listener
 `made₁`. -/
 def closeRootAt (ρ : PSubst) (reflection token made₁ : O) : Firing O QNE located PUnit.unit :=
-  ⟨closeRoot, closeRoot_mem, PUnit.unit, ρ, ⟨[reflection, token], [], [made₁]⟩, []⟩
+  ⟨closeRoot, ReflLocated.closeRootOccurrence, PUnit.unit, ρ, ⟨[reflection, token], [], [made₁]⟩, []⟩
 
 /-- The same firing at the syntactic frame. -/
 def closeRootAtX (ρ : PSubst) (reflection token made₁ : O) : Firing O E located PUnit.unit :=
-  ⟨closeRoot, closeRoot_mem, PUnit.unit, ρ, ⟨[reflection, token], [], [made₁]⟩, []⟩
+  ⟨closeRoot, ReflLocated.closeRootOccurrence, PUnit.unit, ρ, ⟨[reflection, token], [], [made₁]⟩, []⟩
 
 theorem openRootAt_eq (ρ : PSubst) (reflection made₁ madeTok : O) :
     openRootAt ρ reflection made₁ madeTok = nameFiring (openRootAtX ρ reflection made₁ madeTok) := rfl
@@ -244,12 +249,12 @@ theorem openRoot_reads [DecidableEq O] (label : O → Pattern) (C : Configuratio
   have label₁ : (res label C (openRootAt ρ reflection made₁ madeTok)).label made₁ =
       psubst ρ (atLoc reflP (childLoc rootLoc channelUnknown reflP)) := by
     show (if made₁ = made₁ then psubst ρ (atLoc reflP (childLoc rootLoc channelUnknown reflP)) else _) = _
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   have label₂ : (res label C (openRootAt ρ reflection made₁ madeTok)).label madeTok =
       psubst ρ (pendingTok (childLoc rootLoc channelUnknown reflP) rootLoc) := by
     show (if madeTok = made₁ then _ else if madeTok = madeTok then
       psubst ρ (pendingTok (childLoc rootLoc channelUnknown reflP) rootLoc) else _) = _
-    rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+    rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
   have child : NameLaws (childLoc rootLoc (psubst σ (psubst ρ channelUnknown)) (psubst σ (psubst ρ reflP)))
       (childLoc rootLoc (psubst σ x) (psubst σ p)) :=
     nameLaws_childLoc_iff.mpr ⟨NameLaws.refl _, chan, proc⟩
@@ -502,7 +507,7 @@ theorem closeRoot_reads [DecidableEq O] (label : O → Pattern) (C : Configurati
   have made : (res label C (closeRootAt ρ reflection token made₁)).label made₁ =
       psubst ρ (atLoc (pFor (tProc accC) channelUnknown pZero) rootLoc) := by
     show (if made₁ = made₁ then psubst ρ (atLoc (pFor (tProc accC) channelUnknown pZero) rootLoc) else _) = _
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   rw [made]
   simp only [psubst_atLoc_any, psubst_pFor, psubst_tProc, psubst_pZero, psubst_rootLoc]
   exact ⟨info_known _ solved, (locatedFrame_name.atLoc_iff _ _ _ _).mpr

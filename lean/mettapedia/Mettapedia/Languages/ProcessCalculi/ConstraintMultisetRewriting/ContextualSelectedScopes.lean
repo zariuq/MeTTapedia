@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
 
 /-!
 # Exact scope allocation for selected ports and their solver helper frame
@@ -8,6 +10,8 @@ Different event port counts change the intermediate scope numbers. Two full
 reservations nevertheless allocate exactly the same final ledger in either
 order; no equality of the two port counts is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

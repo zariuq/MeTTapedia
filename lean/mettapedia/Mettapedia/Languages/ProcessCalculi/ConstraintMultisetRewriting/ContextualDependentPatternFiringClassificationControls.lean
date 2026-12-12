@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRowsControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRowsControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRowsControls
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The flexible rows of the classification, on concrete stores
 
@@ -22,6 +25,9 @@ metavariables of types `U0 → U0` and `U0 → U0 → U0`:
 Each stuck store is in the dynamic pattern fragment and solvable (`unread_flexible_rows`). These are runs at one
 budget, not proofs at every budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

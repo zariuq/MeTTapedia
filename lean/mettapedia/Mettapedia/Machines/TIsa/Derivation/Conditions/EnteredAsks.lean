@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
 
 /-!
 # Specializing a known rule at its entered store
@@ -8,6 +10,9 @@ It uses the actual match bindings there. A dynamic ask is not evaluated
 to discover later static keys: it remains part of the ordinary region.
 The compiled graph is the existing partial evaluation of ask descriptions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

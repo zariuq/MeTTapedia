@@ -1,5 +1,7 @@
-import Mettapedia.Machines.PreparedFrontierTransfer
-import Mettapedia.Machines.SharedContinuation
+module
+
+public import Mettapedia.Machines.PreparedFrontierTransfer
+public import Mettapedia.Machines.SharedContinuation
 
 /-!
 # Sharing the saved callers of a prepared frontier
@@ -14,6 +16,8 @@ relationship. Establishing that relationship for every native cursor frame,
 along with the lifetime of its plans and captured values, remains a C-level
 obligation. Counts here are arena nodes, not allocation bytes or native time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

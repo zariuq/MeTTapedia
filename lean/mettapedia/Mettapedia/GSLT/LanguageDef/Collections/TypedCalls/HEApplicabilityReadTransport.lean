@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Reusing witnessed HE applicability queries
@@ -9,6 +11,9 @@ ordered replies include inference failures as well as types. Replacing
 each witnessed reply with the same fresh reply preserves the ordered offers
 and hence the reports in the same execution world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingWell
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingWell
 
 /-!
 # Where a copy sits
@@ -9,6 +11,9 @@ of a replicated component's argument sits where the replicated component sits, o
 place, the only location its argument uses from outside; or the block's place, which the copy and the argument then
 use alike, since canonical forms keep the variables they use.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.C11.ObjectStores
-import Mettapedia.Languages.C11.IntegerScalar
-import Mettapedia.Languages.C11.IntegerStep
+module
+
+public import Mettapedia.Languages.C11.ObjectStores
+public import Mettapedia.Languages.C11.IntegerScalar
+public import Mettapedia.Languages.C11.IntegerStep
 
 /-!
 # Heterogeneous integer object layouts over one byte memory
@@ -18,6 +20,8 @@ memory and location admitted by those rules. Source type construction,
 subobject/character accesses, volatile interaction and host effect authority
 remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

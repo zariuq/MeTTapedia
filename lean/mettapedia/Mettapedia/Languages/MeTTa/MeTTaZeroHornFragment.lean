@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.MeTTaZero
-import Mettapedia.GSLT.Core.AnnotatedHorn
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZero
+public import Mettapedia.GSLT.Core.AnnotatedHorn
 
 /-!
 # The positive Horn fragment of MeTTa Zero
@@ -14,6 +16,9 @@ with Horn logic.  The final section proves the missing direction: projecting a
 unified reflective space to its non-rule facts cannot preserve observation of
 rules as ordinary data.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZeroHornFragment
 
@@ -125,11 +130,11 @@ def hornStepGSLT (rules : List (DefiniteRule String))
     subst target'
     exact step
 
-private def hornSpace (rules : List (DefiniteRule String))
+def hornSpace (rules : List (DefiniteRule String))
     (assign : String → Multiset α) (atom : String) : Multiset Pattern :=
   witnessSpace atom (stepBag rules assign atom)
 
-private def embedTerm (rules : List (DefiniteRule String))
+def embedTerm (rules : List (DefiniteRule String))
     (assign : String → Multiset α) (atom : String) :
     HornStepTerm → QueryTerm occurrenceModel
   | .request =>

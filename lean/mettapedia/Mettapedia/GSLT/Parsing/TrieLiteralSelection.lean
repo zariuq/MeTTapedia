@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.TrieAutomatonProduct
-import Mathlib.Data.List.MinMax
+module
+
+public import Mettapedia.GSLT.Parsing.TrieAutomatonProduct
+public import Mathlib.Data.List.MinMax
 
 /-!
 # Occurrence-preserving literal tables and shared prefix tries
@@ -9,6 +11,9 @@ terminal occurrence, including repeated equal words. A prefix traversal
 collects only terminals on the input path; selecting the smallest source
 ordinal is independent of the trie edge order and of word length.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -253,7 +258,7 @@ theorem scan_range_minimum (table : Table Scalar Nat) (input : List Scalar)
 
 namespace Controls
 
-private def alternatives : Table Nat Nat := [([97], 0), ([97, 98], 1), ([97], 2)]
+def alternatives : Table Nat Nat := [([97], 0), ([97, 98], 1), ([97], 2)]
 
 theorem shorter_preferred_alternative_wins :
     (candidates false alternatives [97, 98]).min? = some 0 := by decide

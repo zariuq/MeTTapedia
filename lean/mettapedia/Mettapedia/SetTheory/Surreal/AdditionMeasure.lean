@@ -1,7 +1,9 @@
-import Mettapedia.SetTheory.Surreal.Addition
-import Mettapedia.SetTheory.Ordinal.NaturalSum
-import Mathlib.Data.Multiset.DershowitzManna
-import Mathlib.Tactic.Abel
+module
+
+public import Mettapedia.SetTheory.Surreal.Addition
+public import Mettapedia.SetTheory.Ordinal.NaturalSum
+public import Mathlib.Data.Multiset.DershowitzManna
+public import Mathlib.Tactic.Abel
 
 /-!
 # Branching recursion over surreal birthdays
@@ -30,6 +32,8 @@ ordinal powers would require its own correspondence; none is needed here.
 One context-preserving replacement lemma supplies the concrete decreases
 consumed by `AdditionOrder`, `Associativity`, and `AdditionBirthday`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

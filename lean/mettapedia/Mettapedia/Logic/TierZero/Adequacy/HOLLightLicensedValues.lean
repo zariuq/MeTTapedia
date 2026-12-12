@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedActivation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedActivation
 
 /-! # Distinct meanings of private context evidence and exact theorem rows -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

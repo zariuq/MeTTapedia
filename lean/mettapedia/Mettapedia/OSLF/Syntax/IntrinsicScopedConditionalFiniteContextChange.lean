@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteListSkeleton
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFreeGenerators
-import Mettapedia.OSLF.Syntax.IndexedRuleFreeSubstitutionNaturality
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteListSkeleton
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFreeGenerators
+public import Mettapedia.OSLF.Syntax.IndexedRuleFreeSubstitutionNaturality
 
 /-!
 # Changing the binding model of a finite operational context
@@ -10,6 +12,8 @@ position. A binding-model map changes the judgments and transports every
 free authored firing tree, including existing event leaves and recursive
 premises under binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

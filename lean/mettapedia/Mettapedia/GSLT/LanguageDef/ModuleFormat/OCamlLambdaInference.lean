@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
 
 /-! Applying a nonrecursive closure infers the captured environment,
 argument and continuation from the real grammar positions. Its code and
 pattern references remain compact closed payloads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

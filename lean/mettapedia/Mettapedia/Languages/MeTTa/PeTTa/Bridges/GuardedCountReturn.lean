@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCollection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCollection
 
 /-!
 # Copied Boolean tuples return their actual source count
@@ -7,6 +9,9 @@ The collected tuple carries the actual Boolean values. Its size is the
 number of collected producers, whatever their values; an all-`True` tuple
 of ready packets is the special case indexed by its count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

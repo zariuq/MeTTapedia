@@ -1,7 +1,9 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mettapedia.Logic.HOL.Probabilistic.Flattening
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mettapedia.Logic.HOL.Probabilistic.Flattening
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
 
 /-!
 # Benchmark Bridge for Hierarchical Probabilistic HOL
@@ -28,6 +30,9 @@ Pathfinder-style hierarchy over hidden context, admissibility, trust, and
 topology; those additional coordinates are intentionally left as later
 refinements instead of being introduced half-formed here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 
@@ -192,7 +197,7 @@ def regimeMass (weights : GuardRegimeWeights) : GuardRegime → ℝ≥0∞
   | .boundedViolation => ENNReal.ofReal weights.boundedMass
   | .fallbackRequired => ENNReal.ofReal weights.fallbackMass
 
-private theorem sum_regimeMass_eq_one
+theorem sum_regimeMass_eq_one
     (weights : GuardRegimeWeights)
     (hweights : ValidGuardRegimeWeights weights) :
     ∑ g : GuardRegime, regimeMass weights g = 1 := by

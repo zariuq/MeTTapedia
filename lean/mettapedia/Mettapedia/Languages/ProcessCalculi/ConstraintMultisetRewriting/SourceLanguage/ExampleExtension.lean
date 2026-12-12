@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.LawExtension
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.LawExtension
 
 /-!
 # Adding an equation: held as data changes nothing, held as code changes the bag
@@ -16,6 +18,8 @@ The new equation is `(= (h $x) done)`. The program has no other equation.
   the call `(g (h 1))`, which holds `h` as data (`call_condition`), and the bag is `{(g (h 1))}` with or
   without the equation (`call_without`, `call_with`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

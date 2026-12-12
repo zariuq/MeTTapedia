@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalStrategyTransport
-import Mettapedia.GSLT.Control.NamedStrategyFieldTransport
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalStrategyTransport
+public import Mettapedia.GSLT.Control.NamedStrategyFieldTransport
 
 /-! # Public result under per-constructor field permutations -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open LanguageDef.ModuleSource (Module Document ApplicationPolicy elaborate UniqueStrategy select_iff)

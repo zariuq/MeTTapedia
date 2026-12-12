@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Extension
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.Logic.TierZero.Extension
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Translations of tier-zero presentations
@@ -14,6 +16,8 @@ Here a closed theory is a set of judgments closed under the installed rules.
 A rule system with an independently specified exact witness check gives a presentation
 of this form. Its target walks accept exactly its original consequences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

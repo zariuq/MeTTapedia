@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 
 /-!
 # Navier-Stokes critical-norm canaries
@@ -8,6 +10,8 @@ The current finite-energy/BKM route records an `L^2` diagnostic; these canaries
 keep separate the diagnostic scale requirement and the critical-world interface
 requirements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

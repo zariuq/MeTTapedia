@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ParameterTracking
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ParameterTracking
 
 /-!
 # Fixed-point sensitivity for changing credit solvers
@@ -10,6 +12,8 @@ premise.  Local contractions require the previous fixed point to remain in
 the next solver's certified ball; an explicit counterexample shows that this
 overlap condition cannot be removed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

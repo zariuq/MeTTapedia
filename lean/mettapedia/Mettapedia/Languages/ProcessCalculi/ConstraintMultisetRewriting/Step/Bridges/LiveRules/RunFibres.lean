@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.Origins
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.Origins
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Origin fibres over complete actual runs
@@ -8,8 +10,13 @@ A decorated execution splits into its complete base execution and one
 available use at each event. The existing event realization and counted-run
 equivalence transport this split to actual held-rule firing runs. The fibre
 over one specified base run is therefore the product of its origin choices.
-The base fixes all openings and occurrence identities, not only result bags.
+The base runs fire the rules offered, one site per rule of the ambient and
+held programs; they fix all openings and occurrence identities, not only
+result bags.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -98,16 +105,16 @@ theorem decorations_card : ∀ {count : Nat} {state : State Tm O}
 variable [DecidableEq R] (offers : Offers Q ids code)
 
 abbrev HeldRuns (state : State Tm O) (count : Nat) :=
-  {run : (rstep X O R E (ofRules Z) P).toStep.Run (holding state ids code zone) // run.word.length = count}
+  {run : (rstep X O R E (ofRules Z) P.support).toStep.Run (holding state ids code zone) // run.word.length = count}
 
 abbrev BaseRuns (state : State Tm O) (count : Nat) :=
-  {run : (step X O E (P ∪ Q)).toStep.Run state // run.word.length = count}
+  {run : (step X O E (offeredRules P Q)).toStep.Run state // run.word.length = count}
 
 noncomputable def runDecorations (state : State Tm O) (count : Nat) :
     HeldRuns X E (P := P) (ids := ids) (code := code) zone state count ≃
       ((base : (baseEvents X E (P := P) (Q := Q)).Execution count state) ×
         Decorations X E (ids := ids) (code := code) zone base) :=
-  ((rstep X O R E (ofRules Z) P).toStep.countedExecutionRunEquiv
+  ((rstep X O R E (ofRules Z) P.support).toStep.countedExecutionRunEquiv
       (fun {_} firing => firing.use) (holding state ids code zone) count).symm.trans
     (((realization X E offers zone).bisimulation.executions count rfl).symm.trans
       (splitEquiv X E zone state count))
@@ -115,7 +122,7 @@ noncomputable def runDecorations (state : State Tm O) (count : Nat) :
 noncomputable def projectRun (state : State Tm O) (count : Nat)
     (run : HeldRuns X E (P := P) (ids := ids) (code := code) zone state count) :
     BaseRuns X E (P := P) (Q := Q) state count :=
-  (step X O E (P ∪ Q)).toStep.countedExecutionRunEquiv
+  (step X O E (offeredRules P Q)).toStep.countedExecutionRunEquiv
     (fun {_} firing => (firing.rule, firing.selection)) state count
     (runDecorations X E zone offers state count run).1
 
@@ -124,9 +131,9 @@ noncomputable def runFibreEquiv (state : State Tm O) (count : Nat)
     {run : HeldRuns X E (P := P) (ids := ids) (code := code) zone state count //
       projectRun X E zone offers state count run = base} ≃
       Decorations X E (ids := ids) (code := code) zone
-        (((step X O E (P ∪ Q)).toStep.countedExecutionRunEquiv
+        (((step X O E (offeredRules P Q)).toStep.countedExecutionRunEquiv
           (fun {_} firing => (firing.rule, firing.selection)) state count).symm base) := by
-  let baseEquiv := (step X O E (P ∪ Q)).toStep.countedExecutionRunEquiv
+  let baseEquiv := (step X O E (offeredRules P Q)).toStep.countedExecutionRunEquiv
     (fun {_} firing => (firing.rule, firing.selection)) state count
   let actual := runDecorations X E (P := P) zone offers state count
   refine (actual.subtypeEquiv
@@ -142,7 +149,7 @@ theorem run_fibre_card (state : State Tm O) (count : Nat)
     Nat.card {run : HeldRuns X E (P := P) (ids := ids) (code := code) zone state count //
       projectRun X E zone offers state count run = base} =
       ways X E (ids := ids) (code := code) zone
-        (((step X O E (P ∪ Q)).toStep.countedExecutionRunEquiv
+        (((step X O E (offeredRules P Q)).toStep.countedExecutionRunEquiv
           (fun {_} firing => (firing.rule, firing.selection)) state count).symm base) :=
   (Nat.card_congr (runFibreEquiv X E zone offers state count base)).trans (decorations_card X E zone _)
 

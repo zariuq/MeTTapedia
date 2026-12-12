@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.GSLT.Core.SemanticImplementation
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.GSLT.Core.SemanticImplementation
 
 /-!
 # Proof-relevant judgments as operational GSLTs
@@ -13,6 +15,8 @@ intermediate representation.  It induces an exact proof-relevant GSLT
 translation, an equation-class semantic cover after erasure, and an
 equivalence of every fixed query/answer evidence fibre.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

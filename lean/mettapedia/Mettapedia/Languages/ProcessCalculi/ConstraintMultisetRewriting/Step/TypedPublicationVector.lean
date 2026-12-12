@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.VectorAppend
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.VectorAppend
 
 /-!
 # Computing dependent publication: vector append and subsequent use
@@ -9,6 +11,9 @@ m = zero, retaining the typed input ys : vec k and requesting vec(add m k).
 Only the declared, typed zero-addition equation is used; no normalization
 or confluence theorem is inferred from root determinism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

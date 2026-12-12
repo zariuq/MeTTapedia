@@ -1,5 +1,37 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Blocks
+module
 
+public import Mettapedia.Languages.ProcessCalculi.CCS.Blocks
+import all Mettapedia.Languages.ProcessCalculi.CCS.Blocks
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.Languages.ProcessCalculi.CCS.LanguageDef
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.AbsorbSystem
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Closing
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyGroups
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyTwins
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.FormComputable
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Generators
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.GroupsLinked
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Linked
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.MoleculeSplit
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Narrow
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ProtectedRemoval
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Replication
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlign
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlike
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCanonFacts
 /-!
 # The static theory of CCS, decided
 
@@ -17,6 +49,9 @@ The controls decide:
 - **negative**: a restriction under a guard does not leave it;
 - **negative**: a restriction whose name a summand uses is no garbage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

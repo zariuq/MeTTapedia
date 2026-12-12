@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
-import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
-import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
-import Mettapedia.Logic.HOL.HOLLightBooleanConversions
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
+public import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
+public import Mettapedia.Logic.HOL.HOLLightBooleanConversions
 
 /-!
 # The recursive-space induction source profile
@@ -11,6 +13,9 @@ binding scopes. Checked conjunction conversion connects the original base
 and method hypothesis to the native induction formula. The induction theorem
 itself must still be supplied by the checked source cache.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

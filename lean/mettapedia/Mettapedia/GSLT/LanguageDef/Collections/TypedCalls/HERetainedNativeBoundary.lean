@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BoundaryCore
-import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocus
+module
+
+public import Mettapedia.Machines.BoundaryCore
+public import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocus
 
 /-!
 # The shared protocol at a retained stateful HE native boundary
@@ -14,6 +16,9 @@ the same factorization.
 This is a protocol instance over the source host contract, not a proof of a
 particular C callback or native binding codec.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

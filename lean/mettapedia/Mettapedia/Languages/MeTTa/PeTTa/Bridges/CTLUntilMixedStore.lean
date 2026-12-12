@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceCapture
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceCapture
 
 /-!
 # Occurrence-preserving CTL views of mixed source stores
@@ -9,6 +11,9 @@ Formula labels use the existing literal codec, so symbol and integer labels
 are instances of the same laws. Unrelated open declarations require a rigid
 head mismatch; they are not silently treated as ground data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

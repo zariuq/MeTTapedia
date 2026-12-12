@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # The engine's shift is a weakening, and it is the only one that fits
@@ -38,6 +40,8 @@ and the lifting laws are proved once, on the indexed family where they are
 cheap, and reach the untyped engine through erasure instead of being proved a
 second time on `Pattern`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.PatternPresentation
 

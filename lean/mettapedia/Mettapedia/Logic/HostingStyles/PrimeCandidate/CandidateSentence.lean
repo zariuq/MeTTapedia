@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.CombinedCandidate
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.TuringUnion
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.CombinedCandidate
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.TuringUnion
 
 /-!
 # The hosting sentence, with the evaluator named
@@ -48,6 +50,9 @@ from the space answers nothing where the space stores no atom
 (`RulesFromSpace`), as the matching evaluator does
 (`matchingEvaluator_rulesFromSpace`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

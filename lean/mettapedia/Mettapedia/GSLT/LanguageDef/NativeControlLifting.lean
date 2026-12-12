@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
-import Mettapedia.GSLT.LanguageDef.DestinationPassingControls
-import Mettapedia.GSLT.LanguageDef.HostCallMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
+public import Mettapedia.GSLT.LanguageDef.DestinationPassingControls
+public import Mettapedia.GSLT.LanguageDef.HostCallMachine
 
 /-!
 # Outlining a control body into a local relation
@@ -35,6 +37,8 @@ Values and stores are parametric, so closure-valued terms are permitted; no
 claim about the complete semantics of a particular higher-order language is
 made. This is a model of a compiler operation, not a verified C translation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

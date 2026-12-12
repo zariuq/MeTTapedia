@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.HostTables
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateInferenceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.HostTables
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateInferenceControls
 
 /-!
 # Subject reduction of the operational reading: the step's check after the match restores it
@@ -24,6 +26,9 @@ every solution of what the firing learned:
 **A host operation in a type.** With a total, deterministic host table the knowledge computes types
 through it: `vec (0 - 1) ≡ vec 0` under truncated subtraction (`host_in_type`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

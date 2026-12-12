@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedSubtypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedCollection
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedSubtypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedCollection
 
 /-!
 # Constructed contextual separation and typed collection
@@ -18,6 +20,9 @@ witness and proves its naturality. No section carrier or choice operation
 is supplied. These are capabilities of the interpreted typed model, not
 unrestricted fixed-level collection over the whole bare hyperset carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

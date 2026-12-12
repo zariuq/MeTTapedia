@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contexts.ContextMorphism
+module
+
+public import Mettapedia.GSLT.Contexts.ContextMorphism
 
 /-!
 # What the image of the source's observers sees
@@ -21,6 +23,8 @@ Together: an exhausting map that preserves and reflects transitions carries
 bisimilarity over all contexts of the source to bisimilarity over all
 contexts of the target between images of interfaces, and back.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateProjection
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateProjection
 
 /-!
 # A changed predicate and its actual cartesian lift
@@ -13,6 +15,8 @@ its composite uniquely.
 The example concerns the presheaf predicate fibration, not a classifying
 category for generated dependent syntax.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Topos.PredicateProjectionControls
 

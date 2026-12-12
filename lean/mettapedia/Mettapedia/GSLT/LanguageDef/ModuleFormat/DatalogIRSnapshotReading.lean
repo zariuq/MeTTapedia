@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRGuardReading
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRGuardReading
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotRows
 
 /-! Source queries read the exact fact positions of the prepared snapshot.
 Comparison signatures and rows remain those of the authored program. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteSubstitution
-import Mettapedia.Languages.VibeITP.Presentation.OperationsWf
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteSubstitution
+public import Mettapedia.Languages.VibeITP.Presentation.OperationsWf
 
 /-!
 # Constructive second-order instantiation
@@ -9,6 +11,9 @@ shift the replacement under crossed binders, and substitute the recursively
 instantiated arguments in the specified reverse order. The input profile uses
 the actual signature and arities; word guards remain in the executed operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

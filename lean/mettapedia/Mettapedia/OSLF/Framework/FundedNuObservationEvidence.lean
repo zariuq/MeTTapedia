@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FundedNuBudgetDiagram
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuBudgetDiagram
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
 
 /-!
 # Dependent evidence over actual funded observations
@@ -12,6 +14,9 @@ A varying family on the unobserved state need not descend, even up to fibre
 equivalence: the persistent loop and a long finite chain have identical
 funded profiles but can support fibres of different cardinalities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

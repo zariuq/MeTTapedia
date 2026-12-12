@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedSelfProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairProgressControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedSelfProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairProgressControls
+-- Kernel evaluation of the equalizer context sorts its rows with List.mergeSort.
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Actual same-hole pruning needs the secondary measure
@@ -9,6 +13,8 @@ equations. A model using its own lambda binder retains five image nodes,
 while active parameters drop from four to two. Equal maps provide the
 negative control: their helper retains both original parameters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

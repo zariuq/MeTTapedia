@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Terms
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzFullTypedContexts
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Terms
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzFullTypedContexts
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

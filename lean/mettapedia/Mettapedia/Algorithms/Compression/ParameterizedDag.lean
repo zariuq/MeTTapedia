@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.TypedDag
-import Mettapedia.Algorithms.Compression.ParameterRegion
+module
+
+public import Mettapedia.Algorithms.Compression.TypedDag
+public import Mettapedia.Algorithms.Compression.ParameterRegion
 
 /-!
 # Finite shared parameters in chronological DAG templates
@@ -12,6 +14,8 @@ alternatives. Instantiation preserves record positions and agrees with direct
 template execution. Decoder admission and physical payload ownership remain
 separate implementation boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

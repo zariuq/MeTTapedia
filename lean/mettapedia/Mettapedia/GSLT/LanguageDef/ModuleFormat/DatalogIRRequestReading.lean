@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseDictionary
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseDictionary
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderReadout
 
 /-! Pool readback is derived from the actual scoped match of InferSnapshot.
 Later premise bindings retain those reads, so the source atom interpretation
 uses the same relation and literal references as the native request. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

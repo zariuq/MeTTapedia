@@ -27,14 +27,17 @@ For BinaryEvidence counts, we derive similar bounds from the partial order struc
 - Augustin et al., "Introduction to Imprecise Probabilities" (2014)
 - Heyting bounds from HeytingBounds.lean
 -/
+module
 
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Operations
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Order.Lattice
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import KnuthSkilling.Core.HeytingIntervalRepresentation
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Order.Lattice
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import KnuthSkilling.Core.HeytingIntervalRepresentation
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.EvidenceIntervalBounds
 

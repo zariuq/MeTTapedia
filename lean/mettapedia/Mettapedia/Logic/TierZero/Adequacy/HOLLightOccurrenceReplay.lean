@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightOccurrenceWord
-import Mettapedia.Logic.TierZero.ScopedFlat
-import Mettapedia.Logic.TierZero.ScopedFrames
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightOccurrenceWord
+public import Mettapedia.Logic.TierZero.ScopedFlat
+public import Mettapedia.Logic.TierZero.ScopedFrames
 
 /-! # Replaying ordered occurrence constraints of a registered foreign rule
 
@@ -9,6 +11,9 @@ check a proposed call against its installed interface, resolving the ordered
 argument citations and checking the output occurrence. The driver invokes the
 foreign kernel on the original payload only after the control program succeeds.
 World changes and multi-output allocation belong to the registered receiver. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Scoped.HOLLightOccurrenceReplay
 open TierZero
@@ -30,9 +35,9 @@ abbrev theory (entry : Interface) : Theory where
   instanceAt _ op := if op = entry.operation then
     some (entry.premises.map (fun p => ([],p)),entry.conclusion) else none
 
-private def judgement (e : Interface) (f : UInt64) : Sequent (theory e) := ([],f)
+def judgement (e : Interface) (f : UInt64) : Sequent (theory e) := ([],f)
 
-private def row (e : Interface) (op : UInt8) (indices : List Nat) : Node (presentation (theory e)) :=
+def row (e : Interface) (op : UInt8) (indices : List Nat) : Node (presentation (theory e)) :=
   (.applyRule op, [], indices.map Kid.hyp)
 
 def dag (e : Interface) (op : UInt8) (cache : List UInt64) (indices : List Nat) (out : UInt64) : Bool :=
@@ -51,7 +56,7 @@ theorem flat_eq_dag (e : Interface) (op : UInt8) (cache : List UInt64) (indices 
   apply Flat.linked_check
   exact .cons (i := 0) rfl .nil
 
-private def cite (e : Interface) : List Nat → List (Frames.Command (theory e).Rule)
+def cite (e : Interface) : List Nat → List (Frames.Command (theory e).Rule)
   | [] => [.ret,.ret]
   | i :: is => .enter (.citation i) :: .ret :: cite e is
 

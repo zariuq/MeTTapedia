@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Logical pullback inside one presheaf category
@@ -13,6 +15,9 @@ directions keep the same source index and witness. This applies to maps
 inside one presheaf category, independently of the future-arrow conditions
 needed when changing the indexing category itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

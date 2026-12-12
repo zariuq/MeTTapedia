@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
 
 /-! # PeTTa application from physical stored declarations
 The entered call has its argument values. Scan its captured atoms, retain
@@ -6,6 +8,9 @@ the physical ID and the actual one-way argument bindings in each hit, and
 classify absence using the arities of this head (including its misses).
 The bag of citations and the ordered activations are distinct observers.
 This is the existing value matcher, not open or cyclic two-way unification. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaStoredApplication
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

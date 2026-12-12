@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentation
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentation
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
 
 /-!
 # Independent GSOS clauses for the actual binary-choice law
@@ -11,6 +13,8 @@ finite-branching choice law at every natural-number action. This forward
 consumer does not restrict the action alphabet. The equality joins the
 authored clauses to the existing actual source-retaining operational lifting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

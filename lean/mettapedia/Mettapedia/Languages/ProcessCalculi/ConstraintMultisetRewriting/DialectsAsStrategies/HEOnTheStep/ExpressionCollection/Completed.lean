@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ScheduledAlternatives.Completed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ScheduledAlternatives.Completed
 
 /-!
 # Completed evaluation of an expression boundary
@@ -11,6 +13,9 @@ continuations in newest-first order, rather than publishing their inputs.
 The equivalence below also recovers this decomposition from a completed
 collector, without assuming that its body is pure or deterministic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -207,17 +212,19 @@ theorem blocked_child_prevents_completion {before reached : World} {original : O
       simp only [List.reverse_append,List.reverse_singleton,List.singleton_append,List.cons.injEq] at same
       exact blocked _ _ (same.1 ▸ first)
 
-private theorem embedded_results (offers : List (Offer Work Answer)) :
+protected theorem embedded_results (offers : List (Offer Work Answer)) :
     (offers.map (embedOffer (Original := Original))).filterMap Offer.answer? = offers.filterMap Offer.answer? := by
   induction offers with
   | nil => rfl
   | cons first rest ih => cases first <;> simp only [List.map_cons,List.filterMap_cons,embedOffer,Offer.answer?,ih]
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection (embedded_results)
 
-private theorem embedded_tasks (offers : List (Offer Work Answer)) :
+protected theorem embedded_tasks (offers : List (Offer Work Answer)) :
     (offers.map (embedOffer (Original := Original))).filterMap Offer.work? = (offers.filterMap Offer.work?).map Job.ordinary := by
   induction offers with
   | nil => rfl
   | cons first rest ih => cases first <;> simp only [List.map_cons,List.filterMap_cons,embedOffer,Offer.work?,ih]
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection (embedded_tasks)
 
 def ordinaryAgenda (state : Source World Work Answer) : Source World (Job Work Original Answer) Answer :=
   ⟨state.world,state.agenda.map Job.ordinary,state.reports⟩

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ShapeHeadRouting
+module
+
+public import Mettapedia.Machines.ShapeHeadRouting
 
 /-!
 # Adaptive observers of mixed row and compact stores
@@ -10,6 +12,8 @@ traces, returned values and final bags agree with the independent all-rows
 interpreter. The observation grammar has pure predicates and sequential
 effects; it does not include occurrence order or concurrent readers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

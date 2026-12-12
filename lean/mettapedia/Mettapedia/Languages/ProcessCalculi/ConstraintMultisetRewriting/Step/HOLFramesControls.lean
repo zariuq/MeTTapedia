@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesSpecialization
 
 /-! # Action laws do not identify morphism representations
 
@@ -7,6 +9,9 @@ chooses the false representative, so a representation-level identity equation
 fails. The actual loaded frame predicate nevertheless holds, as required by
 the indexed action interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

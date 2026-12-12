@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
 
 /-!
 # Joined reach admission uses the existing contextual execution
@@ -11,6 +13,8 @@ physical selection and future-family solvability therefore supply semantic
 admission to that owner. In the structural-pattern fragment, the existing
 solver constructs a completed actual run. No solver result is a premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

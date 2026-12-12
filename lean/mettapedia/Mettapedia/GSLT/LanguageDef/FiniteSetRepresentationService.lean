@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
-import Mettapedia.GSLT.LanguageDef.EvidenceConditionedBranching
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+public import Mettapedia.GSLT.LanguageDef.EvidenceConditionedBranching
 
 /-!
 # Finite representations and native set-operation services
@@ -22,6 +24,9 @@ This is the native-operation/decision route to a representation contract.
 be theorems of a supplied declarative theory; no such theory or event syntax is
 manufactured here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

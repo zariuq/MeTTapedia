@@ -1,0 +1,9 @@
+; Cite one earlier proof twice. The order and multiplicity are part of the proof.
+(given point object)
+(prove same (= point point) refl)
+(prove twice (= point point) (trans same same))
+
+; The other theorem in the same MM0 file composes two distinct hypotheses.
+(given a object) (given b object) (given c object)
+(premise ab (= a b)) (premise bc (= b c))
+(prove compose (= a c) (trans ab bc))

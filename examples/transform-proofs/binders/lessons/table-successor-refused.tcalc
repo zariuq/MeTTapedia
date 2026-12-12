@@ -1,0 +1,4 @@
+; A lesson that adds a row to the table of successors: 0 is its own successor. Refused.
+(next 0 0)
+(claim one-for-all (forall x (exists y (forall z (= y z))))
+  (intro x (witness x (intro z refl))))

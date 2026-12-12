@@ -1,11 +1,13 @@
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Multiset.FinsetOps
-import Mathlib.Data.Nat.Fib.Basic
-import Mathlib.Data.Rat.Defs
-import Mathlib.Order.Lattice.Nat
-import Mathlib.Tactic
-import Mettapedia.Sequences.OEIS.Constructions
-import Mettapedia.Sequences.OEIS.Elementary49
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Multiset.FinsetOps
+public import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Tactic
+public import Mettapedia.Sequences.OEIS.Constructions
+public import Mettapedia.Sequences.OEIS.Elementary49
 
 /-!
 # Structural specifications from the weak-evidence cohort
@@ -14,6 +16,8 @@ These five entries require finite extremal objects or an asserted finite
 classification.  The definitions below expose the actual proof obligations:
 existence and optimality are not replaced by precomputed numerals.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.AdversarialStructural
 

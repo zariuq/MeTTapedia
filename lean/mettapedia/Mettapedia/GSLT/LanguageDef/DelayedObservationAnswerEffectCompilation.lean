@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
-import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectProgram
+module
+
+public import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
+public import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectProgram
 
 /-!
 # Delayed observations inside answer-effect programs
@@ -16,6 +18,8 @@ predicate admits the closure, or decline otherwise.  Decline remains distinct
 from semantic zero: the ordinary evaluator must handle the program when the
 provider returns `none`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

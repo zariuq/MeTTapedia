@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAmalgamation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAmalgamation
 
 /-!
 # Mixed conditional publication with a dormant incompatible schema
@@ -9,6 +11,8 @@ whose condition is X=0, another template conditioned by X=1, a shared
 output, and an ordinary output. The incompatible schema stays latent;
 its existence does not prevent the other outputs from being published.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

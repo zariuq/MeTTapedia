@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.Vibe.Correspondence
-import Mettapedia.GSLT.Readers.Megalodon.RecordUnique
+module
+
+public import Mettapedia.GSLT.Readers.Vibe.Correspondence
+public import Mettapedia.GSLT.Readers.Megalodon.RecordUnique
 
 /-!
 # Reading Vibe's encoding of an instruction gives back that instruction
@@ -21,6 +23,9 @@ The value-free shape of every row (its label, its sort, the token sorts of its l
 kinds) is decided once for all 27 rows (`shapes_ok`); the values enter only through the generic facts
 about words, lists and bytes in `BinaryTokens`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

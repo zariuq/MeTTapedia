@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.Bindings
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.Bindings
 
 /-!
 # Substitution computed on codes
@@ -9,6 +11,9 @@ codes. By structural recursion on codes, so are the free names of a pattern
 lowering of bound levels (`lowerBVars?`) and the application of bindings to a
 pattern (`applyBindings`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

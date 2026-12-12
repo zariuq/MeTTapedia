@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfolding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAttemptOutcomes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfolding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAttemptOutcomes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidence
 
 /-!
 # Candidate firings from the sources, with explicit incompleteness
@@ -39,6 +41,8 @@ errors dropped, then a zero total read as absorption. With a known enabled firin
 budget it reports absorption; the generator here reports incomplete
 (`AnnotatedRunCandidatesControls`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

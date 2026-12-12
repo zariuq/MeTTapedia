@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.PropositionalChainer
-import Mathlib.Data.Finset.Prod
+module
+
+public import Mettapedia.Logic.LP.PropositionalChainer
+public import Mathlib.Data.Finset.Prod
 
 /-!
 # Backward Chaining via Forward Chaining
@@ -23,6 +25,8 @@ The substantive theorem below is `demandChainerProves_true_iff`: the compiled
 demand program proves `Solved target` by the existing forward chainer exactly
 when the original Horn program declaratively derives `target`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

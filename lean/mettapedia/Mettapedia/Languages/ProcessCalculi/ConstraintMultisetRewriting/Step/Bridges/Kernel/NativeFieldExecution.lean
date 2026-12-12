@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeFieldMeaning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeFieldMeaning
+
+@[expose] public section
 
 /-!
 # Native field schemas as actual fresh occurrence firings
 
-A prepared snapshot has ten field occurrences and one witness certificate.
+A prepared snapshot has one occurrence per field and one witness certificate.
 The canonical opening is fresh. Written fields are taken and replaced at a
 fresh generation; unchanged fields and the certificate are retained. These
 generation numbers are logical occurrence identities.
@@ -19,11 +23,13 @@ set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeFieldExecution
 
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
-open NativeClauseData NativeFieldSchema InterpretedFrames
+open NativeFieldSchema InterpretedFrames
 open DefinitionAdapters
 open MeTTaCalculus.OccurrenceCommits (Enabled)
 
 universe w
+
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
 
 noncomputable def sourceDomains {initial context : TheoryContext} {policy : AxiomPolicy}
     {cache : Array Theorem}
@@ -40,30 +46,34 @@ noncomputable def sourceDomains {initial context : TheoryContext} {policy : Axio
     (TypeFamilySemantics.primitiveFamilies (frame.family.operators other)) assignment
     atomic.val).inhabitant
 
-abbrev Occurrence := (Field × Nat) ⊕ Unit
+/-- The occurrences of a prepared snapshot: a field at a generation, or the certificate. -/
+abbrev Occurrence (Field : Type) := (Field × Nat) ⊕ Unit
 
-def certificate : Occurrence := .inr ()
+def certificate : Occurrence Field := .inr ()
 
-def row (generation : Field → Nat) (field : Field) : Occurrence :=
+def row (generation : Field → Nat) (field : Field) : Occurrence Field :=
   .inl (field, generation field)
 
-def nextRow (generation : Field → Nat) (field : Field) : Occurrence :=
+def nextRow (generation : Field → Nat) (field : Field) : Occurrence Field :=
   .inl (field, generation field + 1)
 
+omit [DecidableEq Field] [FieldIndex Field] in
 theorem row_injective (generation : Field → Nat) : Function.Injective (row generation) :=
   fun _ _ same => congrArg Prod.fst (Sum.inl.inj same)
 
+omit [DecidableEq Field] [FieldIndex Field] in
 theorem nextRow_injective (generation : Field → Nat) : Function.Injective (nextRow generation) :=
   fun _ _ same => congrArg Prod.fst (Sum.inl.inj same)
 
-theorem field_member (field : Field) : field ∈ Field.all := by
-  cases field <;> simp [Field.all]
+omit [DecidableEq Field] in
+theorem field_member (field : Field) : field ∈ (FieldIndex.all : List Field) :=
+  FieldIndex.mem_all field
 
-def present (generation : Field → Nat) : Finset Occurrence :=
-  insert certificate (Field.all.toFinset.image (row generation))
+def present (generation : Field → Nat) : Finset (Occurrence Field) :=
+  insert certificate (FieldIndex.all.toFinset.image (row generation))
 
-def selection {ops : Operations} (spec : Syntax ops) (generation : Field → Nat) :
-    Selection Occurrence where
+def selection {R : RecordSignature Field} (spec : Syntax R) (generation : Field → Nat) :
+    Selection (Occurrence Field) where
   taken := spec.writes.map (row generation)
   read := spec.reads.map (row generation)
   made := spec.writes.map (nextRow generation)
@@ -73,12 +83,12 @@ theorem row_present (generation : Field → Nat) (field : Field) :
   Finset.mem_insert_of_mem (Finset.mem_image.mpr
     ⟨field, List.mem_toFinset.mpr (field_member field), rfl⟩)
 
-theorem read_not_written {ops : Operations} (spec : Syntax ops) (field : Field)
+theorem read_not_written {R : RecordSignature Field} (spec : Syntax R) (field : Field)
     (read : field ∈ spec.reads) : field ∉ spec.writes := by
   simpa only [decide_eq_true_eq] using (List.mem_filter.mp read).2
 
-theorem physical_enabled {ops : Operations} (spec : Syntax ops) (generation : Field → Nat) :
-    Enabled (fun _ : Occurrence => ()) (present generation)
+theorem physical_enabled {R : RecordSignature Field} (spec : Syntax R) (generation : Field → Nat) :
+    Enabled (fun _ : (Occurrence Field) => ()) (present generation)
       ((PreparedRules.Schema.selected certificate (selection spec generation)).commit (T := Unit)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · change (spec.writes.map (row generation)).toFinset ⊆ present generation
@@ -119,12 +129,12 @@ theorem physical_enabled {ops : Operations} (spec : Syntax ops) (generation : Fi
   · intro query member
     cases member
 
-variable {ops : Operations} (table : Fin 29 → Syntax ops)
+variable {R : RecordSignature Field} (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
-    (domains : model.InhabitedDomains) (index : Fin 29)
+    (domains : model.InhabitedDomains) (index : Fin n)
 
 def snapshot (values : model.Valuation ((table index).locals.map Ty.toHOL))
-    (generation : Field → Nat) : RuleSyntax.State (Terms (Value table model)) Occurrence where
+    (generation : Field → Nat) : RuleSyntax.State (Terms (Value table model)) (Occurrence Field) where
   frame := ground.{w+1}
   knowledge := []
   present := present generation
@@ -134,8 +144,8 @@ def snapshot (values : model.Valuation ((table index).locals.map Ty.toHOL))
     | .inr _ => (schema table model domains index).certificate values
 
 def firing (generation : Field → Nat) :
-    RuleSyntax.Firing Occurrence extensions (program table model domains) ground.{w+1} :=
-  (schema table model domains index).firing (rule_member table model domains index)
+    RuleSyntax.Firing (Occurrence Field) extensions (program table model domains) ground.{w+1} :=
+  (schema table model domains index).firing (ruleSite table model domains index)
     certificate (selection (table index) generation)
 
 theorem matches_snapshot
@@ -157,17 +167,17 @@ prepared witness, while the opening itself remains fresh. -/
 theorem admitted_iff
     (values : model.Valuation ((table index).locals.map Ty.toHOL))
     (generation : Field → Nat) :
-    (RuleSyntax.step (frames (Value table model)) Occurrence extensions
+    (RuleSyntax.step (frames (Value table model)) (Occurrence Field) extensions
       (program table model domains)).Admits
       (s := snapshot table model domains index values generation)
       (firing table model domains index generation) ↔
       (model.denote (table index).guard values).down := by
-  change (RuleSyntax.step (frames (Value table model)) Occurrence extensions
+  change (RuleSyntax.step (frames (Value table model)) (Occurrence Field) extensions
     (program table model domains)).Admits
-      ((schema table model domains index).firing (rule_member table model domains index)
+      ((schema table model domains index).firing (ruleSite table model domains index)
         certificate (selection (table index) generation)) ↔ _
   rw [PreparedRules.admitted_iff (schema table model domains index)
-    (rule_member table model domains index)
+    (ruleSite table model domains index)
     (snapshot table model domains index values generation) certificate
     (selection (table index) generation) values (fun _ => rfl)]
   constructor
@@ -189,7 +199,7 @@ theorem guard_refused
     (values : model.Valuation ((table index).locals.map Ty.toHOL))
     (generation : Field → Nat)
     (refused : ¬ (model.denote (table index).guard values).down) :
-    ¬ (RuleSyntax.step (frames (Value table model)) Occurrence extensions
+    ¬ (RuleSyntax.step (frames (Value table model)) (Occurrence Field) extensions
       (program table model domains)).Admits
       (s := snapshot table model domains index values generation)
       (firing table model domains index generation) :=
@@ -197,14 +207,14 @@ theorem guard_refused
 
 def withoutCertificate
     (values : model.Valuation ((table index).locals.map Ty.toHOL))
-    (generation : Field → Nat) : RuleSyntax.State (Terms (Value table model)) Occurrence :=
+    (generation : Field → Nat) : RuleSyntax.State (Terms (Value table model)) (Occurrence Field) :=
   { snapshot table model domains index values generation with
     present := (present generation).erase certificate }
 
 theorem missing_certificate_refused
     (values : model.Valuation ((table index).locals.map Ty.toHOL))
     (generation : Field → Nat) :
-    ¬ (RuleSyntax.step (frames (Value table model)) Occurrence extensions
+    ¬ (RuleSyntax.step (frames (Value table model)) (Occurrence Field) extensions
       (program table model domains)).Admits
       (s := withoutCertificate table model domains index values generation)
       (firing table model domains index generation) := by
@@ -216,7 +226,7 @@ theorem missing_certificate_refused
   have inside := admitted.2.1.kept_subset selected
   simp [withoutCertificate] at inside
 
-def outputRow (generation : Field → Nat) (field : Field) : Occurrence :=
+def outputRow (generation : Field → Nat) (field : Field) : Occurrence Field :=
   if field ∈ (table index).writes then nextRow generation field else row generation field
 
 theorem output_present
@@ -229,10 +239,10 @@ theorem output_present
     (present generation \ ((table index).writes.map (row generation)).toFinset) ∪
       ((table index).writes.map (nextRow generation)).toFinset
   by_cases written : field ∈ (table index).writes
-  · rw [outputRow, if_pos written]
+  · rw [outputRow, ite_eq_left written]
     exact Finset.mem_union_right _ (List.mem_toFinset.mpr
       (List.mem_map.mpr ⟨field, written, rfl⟩))
-  · rw [outputRow, if_neg written]
+  · rw [outputRow, ite_eq_right written]
     apply Finset.mem_union_left
     refine Finset.mem_sdiff.mpr ⟨row_present generation field, ?_⟩
     intro taken
@@ -242,7 +252,7 @@ theorem output_present
 theorem result_readout
     (values : model.Valuation ((table index).locals.map Ty.toHOL))
     (generation : Field → Nat)
-    (admitted : (RuleSyntax.step (frames (Value table model)) Occurrence extensions
+    (admitted : (RuleSyntax.step (frames (Value table model)) (Occurrence Field) extensions
       (program table model domains)).Admits
       (s := snapshot table model domains index values generation)
       (firing table model domains index generation))
@@ -256,9 +266,9 @@ theorem result_readout
         (outputRow table index generation field) environment =
       cell table model (table index).after field values := by
   by_cases written : field ∈ (table index).writes
-  · rw [outputRow, if_pos written]
+  · rw [outputRow, ite_eq_left written]
     apply PreparedRules.produced_readout (schema table model domains index)
-      (rule_member table model domains index)
+      (ruleSite table model domains index)
       (snapshot table model domains index values generation) certificate
       (selection (table index) generation) values (fun _ => rfl) admitted
       (nextRow generation field) (cell table model (table index).after field)
@@ -272,7 +282,7 @@ theorem result_readout
       rw [List.map_map, List.zip_map']
       exact List.mem_map.mpr ⟨field, written, rfl⟩
     · exact satisfies
-  · rw [outputRow, if_neg written]
+  · rw [outputRow, ite_eq_right written]
     have absent : row generation field ∉ (selection (table index) generation).made := by
       intro made
       obtain ⟨other, _, same⟩ := List.mem_map.mp made
@@ -286,7 +296,7 @@ theorem result_readout
       _ = (snapshot table model domains index values generation).label
           (row generation field) environment.1 := by
         exact PreparedRules.other_readout (schema table model domains index)
-          (rule_member table model domains index)
+          (ruleSite table model domains index)
           (snapshot table model domains index values generation) certificate
           (selection (table index) generation) (row generation field) absent environment
       _ = _ := by
@@ -298,29 +308,29 @@ open NativeClauseReadback ProofExecution TypeFamilySemantics in
 /-- A received native step has exactly a prepared field firing with the
 same pre-state, record and post-state. Preparing a subsequent certificate
 and composing the resulting extended states require a separate run contract. -/
-theorem received_prepared_firing (logical : NativeFieldMeaning.LogicalOperations ops)
+theorem received_prepared_firing (logical : NativeFieldMeaning.LogicalOperations R)
     (commands : List Registered.Command) (state : Registered.State)
     (accepted : Registered.replayFrom SourceProfileModels.policy
       (Registered.empty SourceProfile.primitiveContext) commands = some state)
-    (reading : Reading (signature ops) (NativeFieldMeaning.clauses table) state)
+    (reading : Reading (R.signature) (NativeFieldMeaning.clauses table) state)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w})
     (generation : Field → Nat) :
     let model := (SourceProfileModels.sourceReplayFrame commands state accepted).frame.model other assignment
     let domains := sourceDomains (SourceProfileModels.sourceReplayFrame commands state accepted).frame
       other assignment
-    ∀ source record target, (signature ops).stepValue model source record target ↔
+    ∀ source record target, (R.signature).stepValue model source record target ↔
       ∃ index values,
-        source = model.denote (pack ops (table index).before) values ∧
+        source = model.denote (pack R (table index).before) values ∧
         record = model.denote (table index).record values ∧
-        target = model.denote (pack ops (table index).after) values ∧
-        (RuleSyntax.step (frames (Value table model)) Occurrence extensions
+        target = model.denote (pack R (table index).after) values ∧
+        (RuleSyntax.step (frames (Value table model)) (Occurrence Field) extensions
           (program table model domains)).Admits
           (s := snapshot table model domains index values generation)
           (firing table model domains index generation) := by
   let frame := (SourceProfileModels.sourceReplayFrame commands state accepted).frame
   dsimp only
   intro source record target
-  rw [NativeFieldMeaning.received_field_cases ops logical table commands state accepted
+  rw [NativeFieldMeaning.received_field_cases R logical table commands state accepted
     reading other assignment]
   constructor
   · rintro ⟨index, values, before, recordSame, after, guard⟩

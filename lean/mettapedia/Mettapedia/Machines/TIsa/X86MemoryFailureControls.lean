@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.X86MemoryFailureSites
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryFailureSites
+
+@[expose] public section
 
 /-! Genuine source/error-control firings with absent native payload and data. -/
 
@@ -7,30 +11,30 @@ namespace Mettapedia.Machines.TIsa.X86MemoryFailure.Controls
 open _root_.X86Registers X86RegisterRefinement X86Execution X86MemoryView Cells CellEffects Control
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def width (wide : Bool) : SourceSyntax.Width := if wide then .word64 else .word32
-private def layout (wide : Bool) : X86Bounds.Layout := ⟨6,0,⟨0,by decide⟩,if wide then 8 else 4,256⟩
-private def pointer (fault : Fin 3) : Word := if fault.val = 1 then 12287 else if fault.val = 2 then 12321 else 12289
-private def length (fault : Fin 3) : Word := if fault.val = 0 then 0 else 32
+def width (wide : Bool) : SourceSyntax.Width := if wide then .word64 else .word32
+def layout (wide : Bool) : X86Bounds.Layout := ⟨6,0,⟨0,by decide⟩,if wide then 8 else 4,256⟩
+def pointer (fault : Fin 3) : Word := if fault.val = 1 then 12287 else if fault.val = 2 then 12321 else 12289
+def length (fault : Fin 3) : Word := if fault.val = 0 then 0 else 32
 private def modes (write : Bool) : Fin 9 → Word := fun _ => if write then 2 else 1
-private def keys : Finset Key := {.capabilityBase 0,.capabilityLength 0,.capabilityMode 0,.register 1}
-private def values (write : Bool) (fault : Fin 3) : Key → Word
+def keys : Finset Key := {.capabilityBase 0,.capabilityLength 0,.capabilityMode 0,.register 1}
+def values (write : Bool) (fault : Fin 3) : Key → Word
   | .register 0 => 8192
   | .register 1 => pointer fault
   | .capabilityBase 0 => 12288
   | .capabilityLength 0 => length fault
   | .capabilityMode 0 => if write then 2 else 1
   | _ => 0
-private def modeControl : Vector (BitVec 64) 7 := Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
+def modeControl : Vector (BitVec 64) 7 := Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
+def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
 private def profile : X86Readiness.Profile := ⟨controls,visible,0⟩
-private def cells (wide : Bool) (fault : Fin 3) : List (Nat × BitVec 8) :=
+def cells (wide : Bool) (fault : Fin 3) : List (Nat × BitVec 8) :=
   ((List.range (X86Bounds.code (layout wide)).length).map (fun index =>
     (4096 + index,BitVec.ofNat 8 (((X86Bounds.code (layout wide))[index]?).getD 0)))) ++
     (List.range 16).map (fun index => (8192 + index,
       if index < 8 then (12288#64).extractLsb' (8 * index) 8 else (length fault).extractLsb' (8 * (index - 8)) 8))
-@[irreducible] private def native (wide : Bool) (fault : Fin 3) : State :=
+@[irreducible] def native (wide : Bool) (fault : Fin 3) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -155,8 +159,8 @@ private theorem source_firing (write wide : Bool) (fault : Fin 3) :
   · change Memory.access? (12288#64) (length fault) (pointer fault) 0 (width wide).bytes = none
     cases wide <;> fin_cases fault <;> decide
 
-private def controlEdge (write wide : Bool) : Edge Key := ⟨0,0,256,recipe write (width wide) (layout wide) 1⟩
-private def controlledValues (write : Bool) (fault : Fin 3) : Control.Location Key → Word
+def controlEdge (write wide : Bool) : Edge Key := ⟨0,0,256,recipe write (width wide) (layout wide) 1⟩
+def controlledValues (write : Bool) (fault : Fin 3) : Control.Location Key → Word
   | .inl _ => 0
   | .inr observed => values write fault observed
 
@@ -221,3 +225,5 @@ theorem fitting_access_cannot_refuse (write wide : Bool) (following : World) :
 #print axioms wrong_control_refused
 #print axioms fitting_access_cannot_refuse
 end Mettapedia.Machines.TIsa.X86MemoryFailure.Controls
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
-import Mettapedia.GSLT.LanguageDef.QuoteBoundaryDivergence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+public import Mettapedia.GSLT.LanguageDef.QuoteBoundaryDivergence
 
 /-!
 # The apex with its two depths separated
@@ -39,6 +41,9 @@ hypothesis is *false* over every Cost-generated language
 must not be used to migrate evidence.  It is stated for single-colour
 profiles, where it is meaningful.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -835,7 +840,7 @@ structure TwoDepthPermutation
   permutation : List.Perm middle right
 
 /-- Pointwise view of a two-depth apex list. -/
-private theorem twoDepthApexList_toForall₂ {source : CIGSLT}
+theorem twoDepthApexList_toForall₂ {source : CIGSLT}
     {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -852,7 +857,7 @@ private theorem twoDepthApexList_toForall₂ {source : CIGSLT}
   | _, _, .cons head tail => .cons head (twoDepthApexList_toForall₂ tail)
 
 /-- Inverse of the pointwise view. -/
-private theorem twoDepthApexList_ofForall₂ {source : CIGSLT}
+theorem twoDepthApexList_ofForall₂ {source : CIGSLT}
     {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}

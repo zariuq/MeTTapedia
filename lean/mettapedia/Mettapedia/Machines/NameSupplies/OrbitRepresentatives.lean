@@ -1,6 +1,9 @@
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.Data.List.Sections
-import Mathlib.Data.List.Dedup
+module
+
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Data.List.Sections
+public import Mathlib.Data.List.Dedup
+import Mathlib.Data.List.Nodup
 
 /-!
 # Finite representatives of bounded name words
@@ -10,6 +13,9 @@ fresh alphabet. The permutation is global, so equal names stay equal across arbi
 The executable catalogue of bounded words covers all orbits; it need not be an irredundant
 catalogue. An application filters this catalogue by its own legality judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

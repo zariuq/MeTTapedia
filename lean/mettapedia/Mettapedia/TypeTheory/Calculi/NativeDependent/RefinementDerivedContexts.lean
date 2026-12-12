@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
 
 /-!
 # Generated comprehension substitution through complete mixed suffixes
@@ -9,6 +11,8 @@ assumptions in a suffix restrict its context rather than adding data variables.
 The final rule transports an authored consequence and all its dependent suffix
 annotations through the complete refinement substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

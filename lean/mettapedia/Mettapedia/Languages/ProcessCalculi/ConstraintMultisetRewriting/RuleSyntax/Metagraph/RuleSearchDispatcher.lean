@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchInputs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchInputs
 
 /-! # Discover and run stored ground clauses
 Per-pattern matching returns occurrences. Takes, reads, placements and
@@ -7,6 +9,9 @@ computed from the entry state. Only fresh output identities need a
 supplied finite pool; any particular firing uses finitely many of them.
 The code atom is decoded once for each selected occurrence, not per join
 answer. No total order on occurrence identities is needed. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearch
 open Publication RulePositions RuleDomains RuleData GroundLiveDispatcher LiveRuleDispatch RuleDomains.ClosedValues
 open GroundRuleAdmission (Ext)

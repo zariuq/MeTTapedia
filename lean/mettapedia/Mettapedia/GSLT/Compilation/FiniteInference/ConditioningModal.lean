@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.Probability
-import Mettapedia.OSLF.Framework.GeneratedModality
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.Probability
+public import Mettapedia.OSLF.Framework.GeneratedModality
 
 /-!
 # A displayed conditioning site
@@ -9,6 +11,9 @@ same integer units. Only a positive evidence mass admits the normalization
 rule. Its numerator position generates a contextual modality whose rely
 parameter is the evidence mass and whose result is a division expression.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.FiniteInference.ConditioningModal
 
@@ -42,7 +47,7 @@ def rule : RewriteRule where
   left := conditionTerm (.fvar "numerator") (.fvar "evidence")
   right := division (.fvar "numerator") (.fvar "evidence")
 
-private def constructorDecl (label category : String) (args : List TermParam) : GrammarRule :=
+def constructorDecl (label category : String) (args : List TermParam) : GrammarRule :=
   { label := label, category := category, params := args, syntaxPattern := [] }
 
 def inferenceLanguage : LanguageDef where

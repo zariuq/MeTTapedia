@@ -1,7 +1,9 @@
-import Mettapedia.Data.List.PublicationWork
-import Mettapedia.Machines.ImmediateStorePublication
-import Mettapedia.Machines.Cursor.QueryCore
-import Mettapedia.Machines.Cursor.Amortized
+module
+
+public import Mettapedia.Data.List.PublicationWork
+public import Mettapedia.Machines.ImmediateStorePublication
+public import Mettapedia.Machines.Cursor.QueryCore
+public import Mettapedia.Machines.Cursor.Amortized
 
 /-!
 # Concrete deletion work through interactive clients
@@ -16,6 +18,8 @@ about the cost of calculating the meter, C instructions, or wall time. Equal
 inspection budgets preserve observations; equal resource budgets need not
 reach the same prefix after a cost improvement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

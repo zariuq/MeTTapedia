@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.SubjectReduction
-import Mettapedia.Languages.MeTTa.OSLFCore.SubjectReduction
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.SubjectReduction
+public import Mettapedia.Languages.MeTTa.OSLFCore.SubjectReduction
 
 /-!
 # Typed language-definition assembly for the two-sort experiment
@@ -36,6 +38,9 @@ two stated judgments, not an adequacy theorem for a runtime dialect.
 | `SubjectReduction.lean` | 0 | 0 | `typing_subst`, `twoSortDependent_subject_reduction` |
 | `TypedLangDef.lean` | 0 | 0 | `TypedLangDef`, `twoSortDependentTyped` |
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Assembly
 

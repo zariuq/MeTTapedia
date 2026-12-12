@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceJudgmentBoards
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTContextMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceJudgmentBoards
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTContextMaps
 
 /-!
 # Changing the enumeration of one physical judgment board
@@ -9,6 +11,9 @@ identity supplies the judgment-preserving premise permutation between any
 two exact boards. Its interpretation is a proof-relevant isomorphism, and
 changing order through an intermediate board agrees with changing directly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

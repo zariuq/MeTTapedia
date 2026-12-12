@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 
 /-!
 # PeTTa Space Core Fragment -> WM Bridge
@@ -20,6 +22,9 @@ Negative example:
 - this does not claim that atomspace queries are rewrite firings.
 - this does not add `new-space`, which is not yet formalized in the Lean PeTTa stack.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaSpaceCoreBridge
 

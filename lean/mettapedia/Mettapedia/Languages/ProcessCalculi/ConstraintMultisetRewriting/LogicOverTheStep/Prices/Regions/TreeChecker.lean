@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Acceptance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Acceptance
 
 /-!
 # The definition checker's acceptance table: a finite table with the constant bound 16
@@ -11,6 +13,9 @@ a region with the constant bound 16, the first mechanism of a faster checker (`R
 in the abstract). Beyond the table no bound is proved: `konst A a = λ _. a` is not decided at budget 16
 (`konst_undecided`), and whether some budget decides it is not proved in the tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Structural maps of flat calculus language definitions
@@ -17,6 +19,8 @@ usable codomain for syntax-generating operations: transporting only the five
 ordinary `LanguageDef` rows is not enough to transport a generated type
 theory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -394,14 +398,14 @@ instance : CategoryTheory.Category ValidatedCalculusLanguageDef where
 
 namespace CalculusStructuralMorphismCanary
 
-private def judgment : JudgmentDecl :=
+def judgment : JudgmentDecl :=
   { head := "calculus-structural-map:judgment", arity := 0 }
 
-private def sourceDefinition : CalculusLanguageDef :=
+def sourceDefinition : CalculusLanguageDef :=
   { toLanguageDef := LanguageDef.empty "calculus-structural-map:source"
     judgments := [judgment] }
 
-private def emptyDefinition : CalculusLanguageDef :=
+def emptyDefinition : CalculusLanguageDef :=
   { toLanguageDef := LanguageDef.empty "calculus-structural-map:empty" }
 
 private theorem emptyLanguage_validate (name : String) :
@@ -409,7 +413,7 @@ private theorem emptyLanguage_validate (name : String) :
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [LanguageDef.empty, LanguageDef.typeNames]
 
-private theorem source_valid : sourceDefinition.isValid = true := by
+theorem source_valid : sourceDefinition.isValid = true := by
   have validate : sourceDefinition.toLanguageDef.validate = [] := by
     exact emptyLanguage_validate _
   have uniqueHead :
@@ -424,7 +428,7 @@ private theorem source_valid : sourceDefinition.isValid = true := by
     CalculusLanguageDef.ruleIds, uniqueHead,
     LanguageDef.empty, Pattern.zipHead, Pattern.mapHead, Pattern.evalHead]
 
-private theorem empty_valid : emptyDefinition.isValid = true := by
+theorem empty_valid : emptyDefinition.isValid = true := by
   have validate : emptyDefinition.toLanguageDef.validate = [] := by
     exact emptyLanguage_validate _
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
@@ -435,10 +439,10 @@ private theorem empty_valid : emptyDefinition.isValid = true := by
     CalculusLanguageDef.judgmentHeads,
     CalculusLanguageDef.ruleIds]
 
-private def source : ValidatedCalculusLanguageDef :=
+def source : ValidatedCalculusLanguageDef :=
   ⟨sourceDefinition, source_valid⟩
 
-private def empty : ValidatedCalculusLanguageDef :=
+def empty : ValidatedCalculusLanguageDef :=
   ⟨emptyDefinition, empty_valid⟩
 
 /-- Every admitted flat calculus language has its full structural identity. -/

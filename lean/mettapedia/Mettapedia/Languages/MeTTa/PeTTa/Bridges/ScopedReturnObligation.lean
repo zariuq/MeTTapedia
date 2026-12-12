@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnSyntax
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDepth
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnSyntax
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDepth
 
 /-!
 # Pending return obligations in source continuations
@@ -10,6 +12,9 @@ existing continuation operation. Thus this is not a no-delimiter admission
 restriction. The value observation is earned when the recipe is delivered;
 the all-transition scoped invariant is a separate theorem to be composed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

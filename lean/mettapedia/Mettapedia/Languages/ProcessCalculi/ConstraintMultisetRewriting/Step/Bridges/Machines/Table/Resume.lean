@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Driver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Driver
 
 /-!
 # Exact resumption of the executable target-table driver
@@ -7,6 +9,9 @@ Resuming uses the retained target row. The same static table and first-rule
 policy yield exactly the result of a combined event budget, including the
 stopped/exhausted distinction. No source evaluator is involved in this law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

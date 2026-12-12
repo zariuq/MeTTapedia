@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureProofFiniteOrigin
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureProofFiniteOrigin
 
 /-!
 # Complete predicate and route comparisons into closure
@@ -9,6 +11,9 @@ precomposition codes transport through the real declaration map. Finite
 proof recovery therefore supplies an actual typed route whose complete
 translation is the independently supplied closure route.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

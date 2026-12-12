@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Constant-headed application spines
@@ -8,6 +10,8 @@ The constructor stores arguments outermost first. Head and arity are
 observations of that spine; comparison of fixed spines also retains the
 ordered component relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

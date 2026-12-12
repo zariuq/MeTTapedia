@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.FiniteConstructorEncoding
-import Mettapedia.TypeTheory.IndexedPolynomialGuardedRepresentation
-import Mathlib.Data.List.OfFn
-import Mathlib.Logic.Encodable.Basic
-import Mathlib.Logic.Equiv.List
+module
+
+public import Mettapedia.TypeTheory.FiniteConstructorEncoding
+public import Mettapedia.TypeTheory.IndexedPolynomialGuardedRepresentation
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Logic.Encodable.Basic
+public import Mathlib.Logic.Equiv.List
 
 /-!
 # Natural-number realization of represented finite constructor layers
@@ -16,6 +18,8 @@ Field recovery is proved for represented payloads with canonical unused slots.
 An arbitrary joint source condition is retained. The existing slot codec owns
 canonicality; no unrestricted raw-function injectivity is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

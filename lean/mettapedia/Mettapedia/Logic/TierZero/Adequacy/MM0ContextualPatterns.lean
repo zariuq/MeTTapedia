@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualSubstitution
-import Mettapedia.Languages.MM0.Kernel.ContextExtension
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualSubstitution
+public import Mettapedia.Languages.MM0.Kernel.ContextExtension
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
 
 /-!
 # MM0 schematic expressions use the common contextual pattern layer
@@ -12,6 +14,8 @@ context; MM0's dependency restrictions remain the independently checked
 admission conditions. Instantiation is proved to be MM0 simultaneous
 substitution, rather than a separate evaluator for proof nodes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

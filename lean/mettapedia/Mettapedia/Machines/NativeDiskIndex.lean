@@ -1,5 +1,7 @@
-import Std
-import Lean.Elab.Tactic.Omega
+module
+
+public import Std
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Immutable disk index contracts
@@ -15,6 +17,8 @@ proves captured-read preservation and a fuel bound for that checked lookup.
 Keys are abstract bit views; the byte+1/terminator encoding and its injectivity
 remain separate obligations, as do C insertion, codecs, checksums and I/O.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NativeDiskIndex
 

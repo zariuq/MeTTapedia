@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRows
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRows
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRows
 
 /-! The two provider families retain independent meanings across each
 other's extensions. A primitive result cannot serve as pattern-failure
 information, and vice versa.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

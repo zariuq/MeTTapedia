@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.KSValuation
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.KSValuation
 
 /-!
 # KS‑Valued Factor Graphs (Bridge Wrapper)
@@ -8,6 +10,8 @@ This module provides a **small alias layer** that makes the K&S → valuation br
 explicit for factor graphs.  It exposes end‑to‑end VE paths via `ksVE` and
 `ksVE_correct`, without committing to probability normalization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorContexts
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorContexts
 
 /-!
 # Complete frame and one-hole syntax readouts
@@ -7,6 +9,8 @@ These readouts retain actual constructor names and positions. They distinguish
 two paths even when inserting a particular ground value makes their resulting
 closed constructor terms equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchFrameMatch
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeDirectAssertionScheduling
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchFrameMatch
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeDirectAssertionScheduling
 
 /-!
 # Scheduler support for the compressed assertion launch
@@ -9,6 +11,9 @@ dynamic or inert data rows.  Its appended scheduler frame contains the four
 earlier cursor handlers.  Their support inventories are proved compositionally
 so elaboration never normalizes the large embedded assertion rule as data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

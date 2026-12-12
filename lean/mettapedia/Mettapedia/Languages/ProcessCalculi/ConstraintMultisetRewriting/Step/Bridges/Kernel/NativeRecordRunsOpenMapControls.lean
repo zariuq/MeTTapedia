@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsOpenMap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsCorrespondenceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsOpenMap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordFields
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsCorrespondenceControls
 
 /-!
 # Pointed future lifting and failure of raw future lifting
@@ -10,6 +13,9 @@ with zero and prunes one; forgetting the satisfying point carries steps but
 does not lift all raw steps. No native EXPECT_ALPHA guard is asserted here.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -19,6 +25,7 @@ open NativeRecordRuns NativeRecordRunsCorrespondence NativeRecordRunsOpenMap
 open Mettapedia.GSLT Mettapedia.GSLT.IndexedOperational Mettapedia.GSLT.Ultrainfinite
 open Mettapedia.OSLF.Framework.DerivedModalities
 open FragmentsOfTheStep.TransitionMaps
+open NativeRecordFields (Field)
 
 open NativeRecordRunsCorrespondenceControls
 

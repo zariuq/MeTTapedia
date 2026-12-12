@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualDoctrine
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualDoctrine
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementSubstitution
 
 /-!
 # Refinement capabilities of the generated dependent model
@@ -14,6 +16,8 @@ The guard denotes generated entailment. It neither selects a data witness
 from existential truth nor identifies the generated predicate fibre with all
 subobjects of the source context category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

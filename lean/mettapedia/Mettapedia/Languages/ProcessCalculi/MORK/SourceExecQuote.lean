@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
 
 /-! Quoting compatibility-mode directives with ordered additions and removals. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.SourceExecQuote
 

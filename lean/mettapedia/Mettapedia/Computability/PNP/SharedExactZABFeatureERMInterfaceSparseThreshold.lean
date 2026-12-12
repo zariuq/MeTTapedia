@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceData
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceData
 
 /-!
 # P vs NP grassroots: shared exact ZAB sparse-threshold ERM interface
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceData
 This module derives the manuscript-facing sparse-threshold ERM target,
 compression, finite-cover, non-surjectivity, and recovery consequences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

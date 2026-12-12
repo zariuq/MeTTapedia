@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryCuts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryCuts
 
 /-!
 # Concrete region observations of canonical native packet matches
@@ -13,6 +15,9 @@ This is the canonical tagged common image. Query terms have explicit scope
 support below. Freshness of arbitrary openings cannot be inferred from an
 unguarded rule body that does not mention its query-only variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

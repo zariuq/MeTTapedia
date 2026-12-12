@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.LetPlacement
+module
+
+public import Mettapedia.Machines.Cursor.LetPlacement
 
 /-!
 # Discarding, copying and commuting a let computation
@@ -8,6 +10,8 @@ many independent choices it supplies, and its order relative to other code.
 These are separate laws. Total constant values earn all three; read-only,
 nondeterministic and generative computations need their own qualifications.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

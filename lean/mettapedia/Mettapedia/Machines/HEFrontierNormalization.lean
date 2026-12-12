@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Incremental normalization of an HE output frontier
@@ -26,6 +28,8 @@ this three-class domain fold does not introduce another generic scheduler.
 No source/effect scheduling, native cursor, source debit, classifier, C lifetime
 or provider no-replay theorem is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.HEFrontierNormalization

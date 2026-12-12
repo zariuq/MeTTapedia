@@ -1,5 +1,7 @@
-import Mettapedia.Machines.AdditiveFoldInference
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
+module
+
+public import Mettapedia.Machines.AdditiveFoldInference
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericMultiplyExecution
 
 /-!
 # Certified extraction of pure natural counter expressions
@@ -15,6 +17,9 @@ The arithmetic heads have their native meaning in this explicit PeTTa model.
 General equation unfolding, tuple-body extraction, other dialect profiles and
 the C implementation remain additional bridges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

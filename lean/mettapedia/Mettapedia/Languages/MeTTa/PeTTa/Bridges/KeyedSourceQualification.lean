@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementRows
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementRows
+public import Mettapedia.Tools.KernelReflexivity
 
 /-!
 # Source-certificate-generated improvement canaries
@@ -13,6 +15,9 @@ or lifetime certificate. Rendering checks execute the existing text reader
 separately from the kernel-checked source-carrier certificates; no text-parser
 adequacy theorem is claimed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

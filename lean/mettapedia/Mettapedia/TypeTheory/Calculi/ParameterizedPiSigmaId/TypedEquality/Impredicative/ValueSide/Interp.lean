@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Shape
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Shape
 
 /-!
 # The interpretation of types over a level order
@@ -23,6 +25,8 @@ interpretations at the levels below:
 The table of the interpretations below a level is the level order's table
 (`UniverseLevel.below`), and it unfolds by its equation (`levelsBelow_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

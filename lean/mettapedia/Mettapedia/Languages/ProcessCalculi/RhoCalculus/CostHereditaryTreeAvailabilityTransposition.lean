@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAvailabilityTransposition
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAvailabilityTransposition
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
 
 /-!
 # Whole-tree availability transposition for hereditary rho normalization
@@ -8,6 +10,9 @@ The static-node theorem has already discharged the semantic interaction
 between planner support, keyed canonicalization, and endpoint restoration.
 This module lifts that result through the alternating region tree.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

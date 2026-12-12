@@ -1,7 +1,9 @@
-import Mettapedia.Evidence.SourceScoped
-import Mathlib.Data.List.AList
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Group.Prod
+module
+
+public import Mettapedia.Evidence.SourceScoped
+public import Mathlib.Data.List.AList
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Group.Prod
 
 /-!
 An idempotent delivery protocol over the existing association-list store.
@@ -9,6 +11,8 @@ Equal source and payload deliveries retain one packet; a changed payload is
 refused unless explicitly replaced. This protocol concerns source identity,
 and does not assert probabilistic independence of distinct sources.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Evidence.SourcePacketStore
 

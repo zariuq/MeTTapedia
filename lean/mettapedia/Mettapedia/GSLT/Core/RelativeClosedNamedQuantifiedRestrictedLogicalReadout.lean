@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedRestriction
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedRestriction
 
 /-!
 # Old logical readings forced by an arbitrary completed interpretation
@@ -9,6 +11,9 @@ operations identifies their complete function images with the target's
 independently chosen implication and quantifiers. The parameterized readings
 retain every supplied section and its argument context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

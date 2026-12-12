@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
+
+@[expose] public section
 
 /-!
 # Residual-language invariants for emitted regex instructions
@@ -15,7 +19,7 @@ namespace Mettapedia.GSLT.LanguageDef.RegexSelection.Recognition
 
 open Mettapedia.Computability.RegularLanguages
 
-private noncomputable instance : DecidableRel Within := fun _ _ => Classical.propDecidable _
+noncomputable local instance : DecidableRel Within := fun _ _ => Classical.propDecidable _
 
 /-- This value is used only with a successful context-free language witness.
 It does not assign assertions a context-independent meaning. -/
@@ -617,3 +621,5 @@ theorem emit_rows_sound (pattern : Pattern) (regex : Regex Nat) (erased : erase?
           (ih regex erased _ _ _ bodyOutside) instruction bodyMember
 
 end Mettapedia.GSLT.LanguageDef.RegexSelection.Recognition
+
+end

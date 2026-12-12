@@ -1,22 +1,24 @@
-import Mettapedia.GSLT.LanguageDef.Continued.Presentation
-import Mettapedia.GSLT.LanguageDef.Continued.NotContinued
-import Mettapedia.GSLT.LanguageDef.Continued.Sections
-import Mettapedia.GSLT.LanguageDef.Interaction.BaseInteractions
-import Mettapedia.GSLT.LanguageDef.Interaction.MigrationInstances
-import Mettapedia.GSLT.LanguageDef.Interaction.Surfaces
-import Mettapedia.Languages.Calculator.Section
-import Mettapedia.Languages.ProcessCalculi.CCS.Continued
-import Mettapedia.Languages.ProcessCalculi.CCS.Surface
-import Mettapedia.Languages.ProcessCalculi.Ambient.Continued
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Synchronous
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSection
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
-import Mettapedia.Languages.InteractionCategory.Continued
-import Mettapedia.Languages.TuringMachine.NotInteractive
-import Mettapedia.Languages.Transducers.ForcedReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+public import Mettapedia.GSLT.LanguageDef.Continued.NotContinued
+public import Mettapedia.GSLT.LanguageDef.Continued.Sections
+public import Mettapedia.GSLT.LanguageDef.Interaction.BaseInteractions
+public import Mettapedia.GSLT.LanguageDef.Interaction.MigrationInstances
+public import Mettapedia.GSLT.LanguageDef.Interaction.Surfaces
+public import Mettapedia.Languages.Calculator.Section
+public import Mettapedia.Languages.ProcessCalculi.CCS.Continued
+public import Mettapedia.Languages.ProcessCalculi.CCS.Surface
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Continued
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Synchronous
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+public import Mettapedia.Languages.InteractionCategory.Continued
+public import Mettapedia.Languages.TuringMachine.NotInteractive
+public import Mettapedia.Languages.Transducers.ForcedReading
 
 /-!
 # The instance tables, row by row
@@ -41,6 +43,9 @@ The algebraic, effective and restrictive Cost verdicts are kept distinct.
   Read as rewriting, its successor law meets the definition of an interactive
   theory and has an interaction cut.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

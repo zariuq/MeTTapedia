@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Execution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Universal
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Controls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Execution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Universal
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Controls
+
+@[expose] public section

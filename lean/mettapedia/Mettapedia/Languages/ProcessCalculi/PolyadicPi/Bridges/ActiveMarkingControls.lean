@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingActiveOrigins
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingActiveOrigins
 
 /-!
 # Separating controls for scoped prefix-origin tracing
@@ -9,6 +11,9 @@ ambient channel. A matching private pair does execute. Replication contraction
 can discard a distinct duplicate mark, while both actual syntax endpoints
 remain related by the original equation. Input-body marks remain suspended.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

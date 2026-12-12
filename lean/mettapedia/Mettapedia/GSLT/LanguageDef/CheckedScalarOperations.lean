@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CheckedScalarSpans
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedScalarSpans
 
 /-!
 # Checked scalar and span operational primitives
@@ -12,6 +14,8 @@ These laws independently specify Cesta's checked primitives and support its
 differential tests. They do not prove that an arbitrary source function or
 compiler object realizes these semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

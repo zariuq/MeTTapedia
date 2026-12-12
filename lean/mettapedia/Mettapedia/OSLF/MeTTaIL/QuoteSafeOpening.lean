@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Opening a binder across a sealed quotation boundary
@@ -9,6 +11,8 @@ judgment.  The quotation case is substantive: its body is checked at depth
 zero, so the outer binder does not occur there and opening leaves it alone.
 The proof covers every constructor of the shared raw pattern syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

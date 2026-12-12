@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCanonicalExecution
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCanonicalExecution
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarControls
 
 /-! Execution controls for typed initializer normalization and scoped transfers. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

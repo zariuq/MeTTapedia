@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.Logic.Relation
 
 /-!
 # A mode theory for the operational / intensional / extensional triangle
@@ -55,6 +57,8 @@ is the content):
   a two-state mutual cycle is a single extensional point, while its
   evidence completion keeps both states.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -153,7 +157,7 @@ instance : Category ExtType.{u} where
 /-- Pointwise equality of functions off a quotient, from equality on
 representatives.  (Stated with an explicit motive because `Quot.ind`'s
 eliminator elaboration cannot infer it in the contexts below.) -/
-private theorem quot_fun_ext {α : Type u} {r : α → α → Prop} {β : Type u}
+theorem quot_fun_ext {α : Type u} {r : α → α → Prop} {β : Type u}
     (f g : Quot r → β) (h : ∀ a, f (Quot.mk r a) = g (Quot.mk r a)) :
     ∀ q, f q = g q :=
   fun q => @Quot.ind α r (fun q => f q = g q) h q

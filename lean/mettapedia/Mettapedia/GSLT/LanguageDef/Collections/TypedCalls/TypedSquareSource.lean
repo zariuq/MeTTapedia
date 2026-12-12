@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedHEBoundary
-import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedHEBoundary
+public import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Scoped equation source for typed squaring
@@ -8,6 +13,9 @@ The example uses the existing HE scoped equation matcher and the existing
 integer multiplication service. Its exact query result retains the fresh
 equation binding, for every integer and every depth above the stated bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

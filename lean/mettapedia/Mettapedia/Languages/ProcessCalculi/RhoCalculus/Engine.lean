@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public meta import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Executable ρ-Calculus Rewrite Engine (Locally Nameless)
@@ -22,6 +27,8 @@ BVar 0 is the bound variable. No binder name is stored or matched.
 - Meredith & Radestock, "A Reflective Higher-Order Calculus"
 - mettail-rust: `macros/src/logic/rules.rs`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
 
@@ -75,7 +82,7 @@ def findAllComm (elems : List Pattern) : List Pattern :=
 /-! ## One-Step Reduction -/
 
 /-- Reduce all elements of a list, returning `(index, reduct)` pairs. -/
-private def reduceElemsAux (reduceStep : Pattern → List Pattern)
+def reduceElemsAux (reduceStep : Pattern → List Pattern)
     (elems : List Pattern) : List (Nat × Pattern) :=
   (elems.zipIdx.map fun (elem, i) =>
     (reduceStep elem).map fun r => (i, r)).flatten
@@ -605,13 +612,13 @@ instance : ToString Pattern := ⟨patternToString⟩
 /-! ## Executable Tests -/
 
 -- Helper: create common patterns
-private def pzero : Pattern := .apply "PZero" []
-private def pdrop (n : Pattern) : Pattern := .apply "PDrop" [n]
-private def nquote (p : Pattern) : Pattern := .apply "NQuote" [p]
-private def poutput (n q : Pattern) : Pattern := .apply "POutput" [n, q]
-private def pinput (n : Pattern) (body : Pattern) : Pattern :=
+def pzero : Pattern := .apply "PZero" []
+def pdrop (n : Pattern) : Pattern := .apply "PDrop" [n]
+def nquote (p : Pattern) : Pattern := .apply "NQuote" [p]
+def poutput (n q : Pattern) : Pattern := .apply "POutput" [n, q]
+def pinput (n : Pattern) (body : Pattern) : Pattern :=
   .apply "PInput" [n, .lambda none body]
-private def ppar (elems : List Pattern) : Pattern :=
+def ppar (elems : List Pattern) : Pattern :=
   .collection .hashBag elems none
 
 -- Test 1: COMM — x!(0) | for(<-x){#0} should reduce
@@ -680,7 +687,7 @@ between alternative COMM pairings and multi-round causal chaining are real behav
 executable semantics, not artifacts of the abstract model. -/
 
 /-- One send on `x`, two competing receivers: the contention witness. -/
-private def raceWitness : Pattern :=
+def raceWitness : Pattern :=
   ppar [poutput (Pattern.fvar "x") pzero,
         pinput (Pattern.fvar "x") (.bvar 0),
         pinput (Pattern.fvar "x") (pdrop (.bvar 0))]
@@ -694,7 +701,7 @@ theorem raceWitness_two_distinct_reducts :
 
 /-- `send c a | recv c x. send d x | recv d y. 0`: the chaining witness — the `d`-COMM is enabled
 only after the `c`-COMM fires. -/
-private def chainWitness : Pattern :=
+def chainWitness : Pattern :=
   ppar [poutput (Pattern.fvar "c") (nquote pzero),
         pinput (Pattern.fvar "c") (poutput (Pattern.fvar "d") (.bvar 0)),
         pinput (Pattern.fvar "d") pzero]

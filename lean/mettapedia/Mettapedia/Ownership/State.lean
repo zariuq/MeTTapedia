@@ -1,4 +1,6 @@
-import Mettapedia.Ownership.Geometry
+module
+
+public import Mettapedia.Ownership.Geometry
 
 /-!
 # Permission states and their invariant
@@ -13,6 +15,8 @@ result, transfer and suspension records of one function. `Valid` is the
 separation invariant, stated independently of any checker; `validB` decides it
 and `validB_iff` says so.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

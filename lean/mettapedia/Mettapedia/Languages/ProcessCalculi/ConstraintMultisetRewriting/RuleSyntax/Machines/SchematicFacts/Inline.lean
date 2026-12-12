@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Variants
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Variants
 
 /-!
 # A firing of a variant is a schematic firing that reads facts
@@ -26,6 +28,9 @@ schematic step for `r` at the state with facts (`inline c g`):
 * `result_eq`: **its result is the state with facts of `g`'s result**, with the knowledge in the order of the
   schematic information.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -88,7 +93,7 @@ end Uses
 variable {O : Type uO} {n : ℕ} (facts : Fin n → Tm) {rules : List SRule}
 
 /-- The schematic program of a list of rules: each rule with shared outputs only. -/
-abbrev program (rules : List SRule) := SchematicRows.Shared.program {r | r ∈ rules}
+abbrev program (rules : List SRule) := SchematicRows.Shared.program (Program.ofList rules)
 
 /-- The schematic step at the one frame over rows with unknowns. -/
 abbrev schematicRowStep (O : Type uO) [DecidableEq O] (rules : List SRule) :=
@@ -163,7 +168,7 @@ theorem region_withFacts (s : SState O) (P : Tm) (σ : Subst rowSig)
 def inline (o : Origin rules n) {s : SState O} {P : Program (OneFrame.Terms Tm)} (g : Firing O E P s.frame) :
     SchematicRows.Firing (O ⊕ Fin n) E (program rules) (withFacts facts s) where
   rule := SchematicRows.Rule.ofShared o.rule
-  member := ⟨o.member, rfl⟩
+  member := ⟨Program.mem_ofList.mpr o.member, rfl⟩
   ext := g.ext
   opening := g.opening ∘ₛ own (width o.choice)
   selection := ⟨g.selection.taken.map Sum.inl, merge o.choice g.selection.read, g.selection.made.map Sum.inl⟩

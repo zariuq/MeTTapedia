@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 
 /-!
 # Navier-Stokes energy-inequality transport canaries
@@ -8,6 +10,8 @@ route.  The gate requires an energy-inequality transport witness and a finite
 budget in which final energy plus accumulated dissipation fits under initial
 energy plus the represented transport allowance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

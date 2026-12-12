@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Neighbours
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Neighbours
 
 /-!
 # Composition of hosted programs: the controls
@@ -51,6 +53,8 @@ Control rows are data of the source's own signature: `eqn_node_is_data`, `alt_no
 but the conditions above keeps a neighbour's data from being read as control.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -98,7 +102,8 @@ theorem q_unopened : ∀ t ∈ q.data, ∀ x ∈ support t, x.scopes = [] := by
 theorem fires_mono {P P' : SourceLanguage.Program mkeys [] () MTy} (sub : translate N P ⊆ translate N P')
     {s s' : HostState MSig} (fires : Fires N P s s') : Fires N P' s s' := by
   obtain ⟨⟨rule, member, ext, opening, selection, seen⟩, admitted, result⟩ := fires
-  exact ⟨⟨rule, sub member, ext, opening, selection, seen⟩, admitted, result⟩
+  obtain ⟨j, atSite⟩ := sub ⟨member.1, member.2⟩
+  exact ⟨⟨rule, ⟨j, atSite⟩, ext, opening, selection, seen⟩, admitted, result⟩
 
 theorem sub_of_no_equations (P : SourceLanguage.Program mkeys [] () MTy) : translate N P0 ⊆ translate N P := by
   intro r member
@@ -180,7 +185,7 @@ theorem g_ne_d : ({gC} : Set MClosed) ≠ {dC} :=
 /-! ## Rules without rows: the rules of `P0 ∪ Q` from the rows of `P0` -/
 
 theorem sub_union : translate N P0 ⊆ translate N (P0.union Q) := by
-  rw [translate_union]
+  rw [RuleSyntax.Program.subset_iff_support, translate_union]
   exact Set.subset_union_left
 
 /-- **Rules without rows**: the rules of `P0 ∪ Q`, from the start of `P0`, reach in one firing a
@@ -462,11 +467,12 @@ theorem stuck_of_matching_row (lhs : MData)
     (s' : HostState MSig) : ¬ Fires N P0 (Hosting.start N (rowProgram lhs) q) s' := by
   rintro ⟨⟨rule, member, ext, opening, selection, seen⟩, admitted, _⟩
   have rep := start_represents N (rowProgram lhs) q q_unopened
+  obtain ⟨j, atSite⟩ := sub_of_no_equations (rowProgram lhs) ⟨member.1, member.2⟩
   have admitted' : RuleSyntax.Firing.Admits (Interface.Frames.contextual MSig) (Hosting.start N (rowProgram lhs) q)
-      (⟨rule, sub_of_no_equations (rowProgram lhs) member, ext, opening, selection, seen⟩ :
+      (⟨rule, ⟨j, atSite⟩, ext, opening, selection, seen⟩ :
         RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) (translate N (rowProgram lhs))
           (Hosting.start N (rowProgram lhs) q).frame) := admitted
-  rcases (mem_translate N).mp member with control | ⟨e, eMember, _⟩
+  rcases (mem_translate N).mp ⟨member.1, member.2⟩ with control | ⟨e, eMember, _⟩
   · rcases (mem_controlRules N).mp control with rfl | rfl | rfl | rfl | rfl | rfl
     · obtain ⟨_, _, _, B, h, reads, _⟩ := admitted_takes_alternative N rep admitted' rfl rfl rfl
         (fun h => ⟨_, _, congrArg observe (instantiate_altN N h _ _)⟩)
@@ -617,16 +623,16 @@ theorem alternative_row_answers :
 /-- **A rule without checks fires wherever its take pattern matches a present row at a solution of the
 knowledge**: its canonical firing is admitted, whatever other rows and rules there are. -/
 theorem canonical_admits {S : Signature} {Prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
-    {s : HostState S} {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} (member : r ∈ Prog)
+    {s : HostState S} {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} (site : Prog.Occurrences r)
     {pat out : Observation S r.locals.arity} (htake : r.body.take = [pat]) (hread : r.body.read = [])
     (hprod : r.body.produce = [out]) (hchecks : r.body.checks = []) (hcollect : r.collect = []) {a : ℕ}
     (present : a ∈ s.present) {B : Interface.Frames.Frame S} (g : Assignment s.frame.arity B.arity)
     (h : Assignment r.locals.arity B.arity) (known : (Interface.Frames.contextual S).Models g s.knowledge)
     (told : (Interface.Frames.contextual S).Models h r.body.tell)
     (matched : instantiateObservation h pat = instantiateObservation g (s.label a)) :
-    (canonicalAt s r member a).Admits (Interface.Frames.contextual S) s := by
-  have simple := canonical_simple (s := s) (member := member) (a := a) htake hread hprod
-  have shapes := canonical_shapes (s := s) (member := member) (a := a) htake hread hprod hcollect
+    (canonicalAt s r site a).Admits (Interface.Frames.contextual S) s := by
+  have simple := canonical_simple (s := s) (site := site) (a := a) htake hread hprod
+  have shapes := canonical_shapes (s := s) (site := site) (a := a) htake hread hprod hcollect
   obtain ⟨u, solved, _⟩ := simple_amalgamate simple shapes.1 present g h known told matched
   exact ⟨shapes, enabled_single present (freshId_not_mem s), ⟨_, u, solved⟩, entails_of_no_checks hchecks hcollect⟩
 
@@ -643,7 +649,7 @@ abbrev takeProgram : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig) := {t
 /-- The firing of `takeEqn` on the equation row of the start of `Q`'s query. -/
 def takeFiring : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) takeProgram
     (Hosting.start N Q q).frame :=
-  canonicalAt (Hosting.start N Q q) takeEqn (Set.mem_singleton _) 0
+  canonicalAt (Hosting.start N Q q) takeEqn (RuleSyntax.Program.singletonOccurrence _) 0
 
 theorem takeSimple : Simple takeFiring 0 (freshId (Hosting.start N Q q)) (observe (eqnN N (unk .datum)))
     (observe (N.node .outside ![])) :=
@@ -676,7 +682,7 @@ theorem take_told {B : Interface.Frames.Frame MSig} (h : Assignment (unknownArit
 
 /-- **The neighbour's rule fires on the equation row** of the start of `Q`'s query. -/
 theorem takeEqn_fires : takeFiring.Admits (Interface.Frames.contextual MSig) (Hosting.start N Q q) :=
-  canonical_admits (Set.mem_singleton _) rfl rfl rfl rfl rfl (B := ⟨Empty, noNames⟩) (by decide)
+  canonical_admits (RuleSyntax.Program.singletonOccurrence _) rfl rfl rfl rfl rfl (B := ⟨Empty, noNames⟩) (by decide)
     (startFill (closeNames [] (csym "a"))) (takeFill _) (start_Q_empty _) (take_told _) (take_matched _)
 
 /-- **That firing is not apart from the hosted rows of `Q`**: it takes one. -/
@@ -759,7 +765,7 @@ def readEqn : RuleSyntax.Rule (RuleSyntax.Contextual.Terms MSig) where
 /-- The firing of `readEqn` that reads the equation row of the start of `Q`'s query. -/
 def readFiring : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig)
     ({readEqn} : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig)) (Hosting.start N Q q).frame :=
-  RuleSyntax.Contextual.canonical (F := (Hosting.start N Q q).frame) readEqn (Set.mem_singleton _)
+  RuleSyntax.Contextual.canonical (F := (Hosting.start N Q q).frame) readEqn (RuleSyntax.Program.singletonOccurrence _)
     ⟨[], [0], [freshId (Hosting.start N Q q)]⟩ []
 
 theorem enabled_read {present : Finset ℕ} {a a' : ℕ} (ha : a ∈ present) (ha' : a' ∉ present) :
@@ -800,7 +806,7 @@ theorem read_models {B : Interface.Frames.Frame MSig} (g : Assignment (startArit
 
 /-- **The neighbour's rule reads the equation row** of the start of `Q`'s query. -/
 theorem readEqn_fires : readFiring.Admits (Interface.Frames.contextual MSig) (Hosting.start N Q q) :=
-  ⟨⟨RuleSyntax.Contextual.canonical_fresh (Hosting.start N Q q) readEqn (Set.mem_singleton _) _ _,
+  ⟨⟨RuleSyntax.Contextual.canonical_fresh (Hosting.start N Q q) readEqn (RuleSyntax.Program.singletonOccurrence _) _ _,
       List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩,
     enabled_read (by decide) (freshId_not_mem _),
     ⟨⟨Empty, noNames⟩, readSolution (startFill (closeNames [] (csym "a"))), read_models _⟩,
@@ -885,7 +891,7 @@ def pinRule : RuleSyntax.Rule (RuleSyntax.Contextual.Terms MSig) where
 /-- The firing of `pinRule` that reads the alternative's row of the start of the query `ret $x`. -/
 def pinFiring : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig)
     ({pinRule} : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig)) (Hosting.start N P0 qx).frame :=
-  RuleSyntax.Contextual.canonical (F := (Hosting.start N P0 qx).frame) pinRule (Set.mem_singleton _)
+  RuleSyntax.Contextual.canonical (F := (Hosting.start N P0 qx).frame) pinRule (RuleSyntax.Program.singletonOccurrence _)
     ⟨[], [0], [freshId (Hosting.start N P0 qx)]⟩ []
 
 theorem read_queryNames {B : Interface.Frames.Frame MSig} (σ : Assignment (startArity mkeys) B.arity)
@@ -1020,7 +1026,7 @@ theorem pinned_c :
 
 /-- **The neighbour's rule reads the alternative's row** of the start of the query `ret $x`. -/
 theorem pin_fires : pinFiring.Admits (Interface.Frames.contextual MSig) (Hosting.start N P0 qx) :=
-  ⟨⟨RuleSyntax.Contextual.canonical_fresh (Hosting.start N P0 qx) pinRule (Set.mem_singleton _) _ _,
+  ⟨⟨RuleSyntax.Contextual.canonical_fresh (Hosting.start N P0 qx) pinRule (RuleSyntax.Program.singletonOccurrence _) _ _,
       List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩,
     enabled_read (by decide) (freshId_not_mem _),
     ⟨⟨Empty, noNames⟩, pinSolution (closeNames [(([], [7], 0), cC)] (csym "a")), pin_models _ pinned_c⟩,

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
 
 /-! Closure identity includes its kind, code group/slot and captured
 environment. Equal displayed arithmetic values still encode equally.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

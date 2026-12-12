@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Agda.Native.SyntaxCodec
+module
+
+public import Mettapedia.Languages.Agda.Native.SyntaxCodec
+
+@[expose] public section
 
 set_option autoImplicit false
 

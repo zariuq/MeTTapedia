@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedHandler
-import Mettapedia.GSLT.Dynamics.WeightedLinearInterpretation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedHandler
+public import Mettapedia.GSLT.Dynamics.WeightedLinearInterpretation
 
 /-!
 # Native weighted computation in its finite-arity operation theory
@@ -15,6 +17,9 @@ multiplicity and coefficients, while the full frontier remains available
 before observation. No observation turns an unfinished computation into a
 certified completed answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

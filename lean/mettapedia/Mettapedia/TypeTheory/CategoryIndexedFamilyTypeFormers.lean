@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Core.ContextualTypeReindexing
-import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
-import Mettapedia.TypeTheory.ContextualIdentityTypes
-import Mettapedia.TypeTheory.ContextualSumComparison
-import Mettapedia.TypeTheory.ContextualTypeOperations
-import Mathlib.CategoryTheory.Groupoid
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.GSLT.Core.ContextualTypeReindexing
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
+public import Mettapedia.TypeTheory.ContextualIdentityTypes
+public import Mettapedia.TypeTheory.ContextualSumComparison
+public import Mettapedia.TypeTheory.ContextualTypeOperations
+public import Mathlib.CategoryTheory.Groupoid
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Dependent type formers for category-indexed families
@@ -19,6 +21,8 @@ backward.
 This is the proof-relevant counterpart of the route-family variance theorem.
 It does not add intrinsic intensional identity elimination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

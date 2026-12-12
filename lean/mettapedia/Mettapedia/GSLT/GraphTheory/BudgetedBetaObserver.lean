@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.GraphTheory.ParallelReduction
-import Mettapedia.GSLT.Logic.ObserverBubble
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.GraphTheory.ParallelReduction
+public import Mettapedia.GSLT.Logic.ObserverBubble
 
 /-!
 # A default observer: budgeted β-normalisation, and its carve-out
@@ -39,6 +41,8 @@ Controls:
 
 `BudgetedBetaEtaObserver` adds η.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

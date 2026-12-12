@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
 
 /-!
 # Exact factorization of open schedule programs
@@ -27,6 +29,8 @@ frontiers, and compressed controller memory for every finite prefix.  It does
 not assume a queue order, score carrier, fairness property, or physical
 continuation representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

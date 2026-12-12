@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

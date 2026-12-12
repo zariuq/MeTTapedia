@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralBoundary
 
 /-!
 # A positive application typing count does not justify a shown constructor
@@ -12,6 +14,9 @@ These controls use the existing HE applicability checker and evaluator. The
 two Boolean predicates isolate the relevant native clauses; they are not a
 replacement evaluator or a correctness assumption about its body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

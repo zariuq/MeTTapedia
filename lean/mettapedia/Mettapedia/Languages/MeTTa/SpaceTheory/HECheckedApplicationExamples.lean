@@ -1,9 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedApplicationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedApplicationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedApplicationPort
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
 
 /-! Ordered selection, refusal, and an exact application firing. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -80,8 +88,14 @@ private def holdWorld := program [type f kindArrow, type heldOperand openType]
 private def heldRequest := call f heldOperand
 
 /- The structurally admitted operand is passed as syntax. The historical
-profile would need an open type comparison that this checker declines. -/
-#guard (provided holdWorld heldRequest .historical).isNone
+profile compares the operand's open type with `Expression`; the comparison has
+no unifier, so the call fails with a bad argument type. -/
+#guard ((provided holdWorld heldRequest .historical).map (fun catalogue =>
+  match catalogue.replies with
+  | [.failed _ [operand] [.expression [.symbol "Error", _,
+      .expression [.symbol "BadArgType", _, formal, actual]]]] =>
+    operand.erase == heldOperand && formal == Atom.expressionType && actual == openType
+  | _ => false)) == some true
 #guard ((provided holdWorld heldRequest .kind).map (fun catalogue =>
   match catalogue.replies with
   | [.selected _ [operand] signature frames] =>

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyProfileCore
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyProfileCore
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Windowed Smooth-Transition Energy Profile Obstruction
@@ -7,6 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 A windowed smooth profile turns on and later off, so it vanishes at a positive input and
 is no `EnergyProfile`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
 
 /-!
 # Contextual field codes and framed conditional programs
@@ -8,6 +10,8 @@ retains contextual suffixes and checks canonical re-encoding. Prefix freeness
 is derived from the contextual decoding laws, not assumed of the interpreter.
 All codecs are ordinary mathematical data with proved primitive recursion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

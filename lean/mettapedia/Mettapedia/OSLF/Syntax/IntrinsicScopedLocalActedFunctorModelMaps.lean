@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModelLaws
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModelLaws
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
 
 /-!
 # Maps of structure-preserving functors are maps of their models
@@ -10,6 +12,9 @@ event-free objects determines; on events, its components at the generic event
 objects. Naturality at the generic substitutions and generic occurrences of
 rules makes these components commute with the substitution and rule actions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Typed natural-carrier statements with an arbitrary recursion target
@@ -9,6 +11,8 @@ are mathematical statements, independent of a native proof format. The full
 model is parameterized by an actual carrier, zero, successor and target type.
 Constructing the model does not assume the natural-number laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

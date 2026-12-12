@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelRenaming
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelCommutation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelRenaming
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelCommutation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
 
 /-!
 # Interpretation commutes with authored renaming
@@ -10,6 +12,9 @@ successful source evaluation commutes with an actual model renaming whose
 finite variable readouts agree. Binder maps, dependent pair witnesses and
 full sum motives use their earned contextual substitution equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

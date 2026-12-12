@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAbsence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAbsence
 
 /-!
 # Joint query models recover their caller and shared local witnesses
@@ -8,6 +10,8 @@ assignment, one shared query assignment and the separately scoped row
 assignments. This is the converse to witness compilation, not a supplied
 completeness predicate. It characterizes the all-future absence contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

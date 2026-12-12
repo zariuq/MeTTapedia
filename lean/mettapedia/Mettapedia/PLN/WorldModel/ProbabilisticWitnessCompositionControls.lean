@@ -1,6 +1,10 @@
-import Mettapedia.PLN.WorldModel.ProbabilisticWitnessComposition
+module
+
+public import Mettapedia.PLN.WorldModel.ProbabilisticWitnessComposition
 
 /-! # Exact factor messages and dependence counterexamples -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

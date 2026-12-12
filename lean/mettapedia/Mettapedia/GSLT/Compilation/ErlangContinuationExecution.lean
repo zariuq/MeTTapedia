@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.ErlangOperandMachine
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangBindingExecution
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.Core.ComputationQuotient
+module
+
+public import Mettapedia.GSLT.Compilation.ErlangOperandMachine
+import all Mettapedia.GSLT.Compilation.ErlangOperandMachine
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangBindingExecution
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.GSLT.Core.ComputationQuotient
+import all Mettapedia.GSLT.Compilation.ErlangContinuationRules
 
 /-! # Realization of the receiving continuations in indexed Core Erlang
 
@@ -10,6 +14,9 @@ one recursive transition per supplied slot, followed by success or an
 arity diagnostic. The original expected count and value vector are available
 even after several bindings. A sequence immediately enters its body.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ErlangContinuationRules.Execution
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -19,7 +26,6 @@ open Mettapedia.Languages.Erlang.OperandEvaluationOrder (Order)
 open Mettapedia.GSLT.LanguageDef.ModuleFormat
 open ErlangCompilation (node count code values valueList environment extend)
 open private instance_step checkRow from Mettapedia.GSLT.Compilation.ErlangOperandMachine
-open private v from Mettapedia.GSLT.Compilation.ErlangContinuationRules
 
 abbrev machine (o : Order) (input : LanguageDef) := ErlangOperandMachine.install o (install input)
 abbrev Walk (base : BasePremiseEvaluator) (o : Order) (input : LanguageDef) :=

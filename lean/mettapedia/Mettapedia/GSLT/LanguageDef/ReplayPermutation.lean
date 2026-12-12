@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.FinitaryReplayInitiality
-import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutation
-import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutationCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.FinitaryReplayInitiality
+public import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutation
+public import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutationCanary
 
 /-!
 # Premise-permutation invariance at an external replay boundary
@@ -14,6 +16,9 @@ service only, not native SemanticService services in general.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKReplayPermutation`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKReplayPermutation`; it is now `Mettapedia.GSLT.LanguageDef.ReplayPermutation`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveQueries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
-import Mathlib.Data.Finset.Pi
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveQueries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+public import Mathlib.Data.Finset.Pi
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Certified absence of a conjunction over every physical candidate tuple
@@ -11,6 +13,8 @@ repetition allowed for read ports. Acceptance requires a certified worklist
 refutation of every joint problem. Residual equations and exhausted fuel
 never stand for a refutation. The check returns no query or caller binding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

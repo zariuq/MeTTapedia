@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionFrame
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionFrame
+import all Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionFrame
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionSurface
 /-!
 # Exact matcher for the decorated speculative assertion launcher
 
@@ -8,6 +12,9 @@ compact assertion launcher before speculative lookup is compiled.  This file
 matches that derived rule against the exact source-indexed assertion rows and
 proves every consumed and emitted value, including the captured bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,21 +35,21 @@ def decoratedDirectAssertionSliceRows
       (decoratedDirectAssertionMatchSlice context)
       decoratedDirectAssertionDirective.rule.input).map Prod.fst
 
-private def decoratedAssertionSelfInput : Atom :=
+def decoratedAssertionSelfInput : Atom :=
   match decoratedDirectAssertionDirective.atom with
   | .expression [.symbol "exec", _location, input, _output] => input
   | _ => .symbol "mm-impossible-decorated-assertion-input"
 
-private def decoratedAssertionSelfOutput : Atom :=
+def decoratedAssertionSelfOutput : Atom :=
   match decoratedDirectAssertionDirective.atom with
   | .expression [.symbol "exec", _location, _input, output] => output
   | _ => .symbol "mm-impossible-decorated-assertion-output"
 
-private def decoratedAssertionSelfSubst : Subst :=
+def decoratedAssertionSelfSubst : Subst :=
   [("assertion-launch-output", decoratedAssertionSelfOutput),
    ("assertion-launch-input", decoratedAssertionSelfInput)]
 
-private def decoratedAssertionPendingSubst
+def decoratedAssertionPendingSubst
     (context : DirectAssertionContext) : Subst :=
   [("terminal-digit",
       natAtom (CompressedIndexCode.ofNat context.index).terminalDigit),
@@ -54,31 +61,31 @@ private def decoratedAssertionPendingSubst
    ("proof-owner", context.proofOwner),
    ("scope-owner", context.scopeOwner)] ++ decoratedAssertionSelfSubst
 
-private def decoratedAssertionLookupSubst
+def decoratedAssertionLookupSubst
     (context : DirectAssertionContext) : Subst :=
   [("speculative-cursor", context.code context.cursor),
    ("compressed-index", context.code context.index)] ++
     decoratedAssertionPendingSubst context
 
-private def decoratedAssertionHeapSubst
+def decoratedAssertionHeapSubst
     (context : DirectAssertionContext) : Subst :=
   [("assertion-label", stringAtom context.assertionLabel),
    ("assertion-position", natAtom context.assertionPosition)] ++
     decoratedAssertionLookupSubst context
 
-private def decoratedAssertionMachineSubst
+def decoratedAssertionMachineSubst
     (context : DirectAssertionContext) : Subst :=
   [("stack-position", context.code context.stackPosition),
    ("node-next", context.code context.nodeNext),
    ("heap-next", context.code context.heapNext)] ++
     decoratedAssertionHeapSubst context
 
-private def decoratedAssertionHeaderSubst
+def decoratedAssertionHeaderSubst
     (context : DirectAssertionContext) : Subst :=
   [("assertion-hypothesis-count", natAtom context.hypothesisCount)] ++
     decoratedAssertionMachineSubst context
 
-private def decoratedAssertionRejoinSubst
+def decoratedAssertionRejoinSubst
     (context : DirectAssertionContext) : Subst :=
   [("compressed-assertion-rejoin-rule", compressedAssertionRejoinRule)] ++
     decoratedAssertionHeaderSubst context

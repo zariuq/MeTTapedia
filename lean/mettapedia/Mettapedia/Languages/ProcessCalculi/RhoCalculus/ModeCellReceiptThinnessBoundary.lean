@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DependentReflectiveCommunicationCell
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalCellThinness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DependentReflectiveCommunicationCell
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalCellThinness
 
 /-!
 # Thin mode cells and proof-relevant rho receipts are independent
@@ -19,6 +21,9 @@ declared consumer that distinguishes parallel mode transformations after the
 selected coherence equations, not merely distinct terms or execution
 receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

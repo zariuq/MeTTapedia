@@ -12,8 +12,11 @@ English nouns have 4 forms: sg.nom, sg.gen, pl.nom, pl.gen.
 - GF ParadigmsEng.gf: add_s, regN, mk2N, mk4N
 - GF ResEng.gf: mkNoun, genitiveS, regGenitiveS
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.English.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.English.Morphology
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Nouns
 

@@ -1,0 +1,5 @@
+Module InterpreterStrategies {
+    Strategy MeTTa for Default {
+        *: root, demanded(root);
+    }
+}

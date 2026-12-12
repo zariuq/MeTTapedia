@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodec
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+module
+
+public import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodec
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
 
 /-!
 # Sorted canonical codec and indexed admission controls
@@ -11,6 +13,9 @@ Its lexical policy deliberately admits only the named test identifier and
 integer spellings. Literal payload controls use all strings to test the
 representation boundary independently of source-language lexical admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

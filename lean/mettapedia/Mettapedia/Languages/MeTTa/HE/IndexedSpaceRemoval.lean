@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceEdits
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceEdits
 
 /-!
 # Choosing the occurrence for an ordinary space removal
@@ -8,6 +10,9 @@ first tries a spelling already registered under that exact writing;
 only a completed miss proceeds to the other equal spellings. A local
 comparison without an answer does not justify removing a later atom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

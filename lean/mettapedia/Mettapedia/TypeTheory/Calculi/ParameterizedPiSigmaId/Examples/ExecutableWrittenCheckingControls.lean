@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableCheckingControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableCheckingControls
+import all Init.Prelude
 
 /-!
 # Discriminating source-annotation controls
@@ -8,6 +11,9 @@ terms with identical erasures but different written contracts. They also check
 annotations inside expected types and context entries, where early reduction
 could otherwise conceal an invalid source term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

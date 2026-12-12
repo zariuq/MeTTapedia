@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverage
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverage
 
 /-!
 # PNP `Kpoly` subrepair ledger umbrella

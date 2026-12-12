@@ -1,6 +1,11 @@
-import Mettapedia.Protocols.Nostr.Relay
-import Mettapedia.Protocols.Sync.Rbsr
+module
 
+public import Mettapedia.Protocols.Nostr.Relay
+import all Mettapedia.Protocols.Nostr.Relay
+public import Mettapedia.Protocols.Sync.Rbsr
+import all Mettapedia.Protocols.Sync.Rbsr
+import all Mathlib.Data.Finset.Defs
+import all Mettapedia.Protocols.Nostr.Filter
 /-!
 # Reconciling only what the reader may read
 
@@ -27,6 +32,9 @@ read (`wholeStore_leaks`), where the view reports nothing (`view_hides_secret`).
 The model is `Relay.lean`'s store and read rule. Not modelled: the NEG-OPEN,
 NEG-MSG and NEG-CLOSE messages, and the relay's handling of them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,11 +114,11 @@ theorem negView_store_unreadable (r : Relay) (me : PubKey) (f : Filter) {e : Eve
 section Examples
 
 /-- An event from `a` with no `p` tag: `b` may not read it. -/
-private def secret : Event := ⟨⟨"a", 1, 3838, [], ""⟩, "x", ""⟩
+def secret : Event := ⟨⟨"a", 1, 3838, [], ""⟩, "x", ""⟩
 
 /-- Two events addressed to `b`. -/
-private def toB₁ : Event := ⟨⟨"a", 1, 3838, [["p", "b"]], ""⟩, "y", ""⟩
-private def toB₂ : Event := ⟨⟨"a", 2, 3838, [["p", "b"]], ""⟩, "z", ""⟩
+def toB₁ : Event := ⟨⟨"a", 1, 3838, [["p", "b"]], ""⟩, "y", ""⟩
+def toB₂ : Event := ⟨⟨"a", 2, 3838, [["p", "b"]], ""⟩, "z", ""⟩
 
 /-- With a cap of one, a REQ returns one of `b`'s two events; the session's
 view has both. -/

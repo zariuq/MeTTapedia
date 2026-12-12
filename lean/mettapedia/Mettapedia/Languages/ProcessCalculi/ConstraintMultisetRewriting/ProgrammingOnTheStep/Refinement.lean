@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # What a firing learns does not type what it makes
@@ -21,6 +23,9 @@ a type learned by matching or telling is used by later matches (heterogeneously,
 solvability), never by typing. The solution `toGround` types the row (`coerce_typed_at_toGround`):
 a step that settled along such a solution would admit it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

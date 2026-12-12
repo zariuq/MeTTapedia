@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # The refused matchings are not principal
@@ -24,6 +26,9 @@ keeps it, it is no declared unit, and the presentation declares no set. Equation
 matcher: an equation that is premise-free, has plain sides with as many of the former and the same unknowns,
 keeps the count at every instance (`KeepsAtEveryInstance`, `equationInstance_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

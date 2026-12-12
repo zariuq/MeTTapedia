@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoScopedInstrumentAdmission
-import Mettapedia.OSLF.Syntax.RhoScopedFiringSubstitutionControls
-import Mettapedia.OSLF.Syntax.RhoScopedEquationBindingControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedInstrumentAdmission
+public import Mettapedia.OSLF.Syntax.RhoScopedFiringSubstitutionControls
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationBindingControls
 
 /-!
 # Original reactions, dependent binder tests and a partial observation ceiling
@@ -14,6 +16,9 @@ The complete kit transports equation-compatible replacement through an
 actual input frame. With no structural instruments, all names at a fixed
 interface are bisimilar; this observation does not license their capture.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

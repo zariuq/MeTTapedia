@@ -1,49 +1,51 @@
-import Mettapedia.Machines.TIsa.Derivation.Evaluator
-import Mettapedia.Machines.TIsa.Derivation.Solutions
-import Mettapedia.Machines.TIsa.Derivation.Semantics
-import Mettapedia.Machines.TIsa.Derivation.StepAdequacy
-import Mettapedia.Machines.TIsa.Derivation.Contents
-import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
-import Mettapedia.Machines.TIsa.Derivation.ContinuationPassing
-import Mettapedia.Machines.TIsa.Derivation.Defunctionalized
-import Mettapedia.Machines.TIsa.Derivation.Machine
-import Mettapedia.Machines.TIsa.Derivation.Instructions
-import Mettapedia.Machines.TIsa.Derivation.Examples
-import Mettapedia.Machines.TIsa.Derivation.FirstOrderIndex
-import Mettapedia.Machines.TIsa.Derivation.AnswerTableLimits
-import Mettapedia.Machines.TIsa.Derivation.AnswerTableOnMachine
-import Mettapedia.Machines.TIsa.Derivation.AnswerTableSchedule
-import Mettapedia.Machines.TIsa.Derivation.SymbolicFiringExamples
-import Mettapedia.Machines.TIsa.Derivation.SymbolicSelectionSearch
-import Mettapedia.Machines.TIsa.Derivation.SymbolicBatchExamples
-import Mettapedia.Machines.TIsa.Derivation.SymbolicRunExamples
-import Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleExamples
-import Mettapedia.Machines.TIsa.Derivation.OpeningRenaming
-import Mettapedia.Machines.TIsa.Derivation.OpeningAction
-import Mettapedia.Machines.TIsa.Derivation.SerialReopening
-import Mettapedia.Machines.TIsa.Derivation.SymbolicIndex
-import Mettapedia.Machines.TIsa.Derivation.SymbolicIndexedPorts
-import Mettapedia.Machines.TIsa.Derivation.FiniteUnifier
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAskExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableAnswerExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedPollExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterTail
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedCallTable
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Instructions
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableWork
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableRetentionExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSelection
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortSchedule
-import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredTheoryExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.AskWork
-import Mettapedia.Machines.Specialization.InterleavedDriving
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Evaluator
+public import Mettapedia.Machines.TIsa.Derivation.Solutions
+public import Mettapedia.Machines.TIsa.Derivation.Semantics
+public import Mettapedia.Machines.TIsa.Derivation.StepAdequacy
+public import Mettapedia.Machines.TIsa.Derivation.Contents
+public import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
+public import Mettapedia.Machines.TIsa.Derivation.ContinuationPassing
+public import Mettapedia.Machines.TIsa.Derivation.Defunctionalized
+public import Mettapedia.Machines.TIsa.Derivation.Machine
+public import Mettapedia.Machines.TIsa.Derivation.Instructions
+public import Mettapedia.Machines.TIsa.Derivation.Examples
+public import Mettapedia.Machines.TIsa.Derivation.FirstOrderIndex
+public import Mettapedia.Machines.TIsa.Derivation.AnswerTableLimits
+public import Mettapedia.Machines.TIsa.Derivation.AnswerTableOnMachine
+public import Mettapedia.Machines.TIsa.Derivation.AnswerTableSchedule
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicFiringExamples
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicSelectionSearch
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicBatchExamples
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicRunExamples
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleExamples
+public import Mettapedia.Machines.TIsa.Derivation.OpeningRenaming
+public import Mettapedia.Machines.TIsa.Derivation.OpeningAction
+public import Mettapedia.Machines.TIsa.Derivation.SerialReopening
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicIndex
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicIndexedPorts
+public import Mettapedia.Machines.TIsa.Derivation.FiniteUnifier
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAskExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableAnswerExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedPollExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterTail
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedCallTable
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Instructions
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableWork
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableRetentionExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSelection
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortSchedule
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredTheoryExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.AskWork
+public import Mettapedia.Machines.Specialization.InterleavedDriving
 
 /-!
 # The derivation of the transform calculus' abstract machine and instruction set
@@ -54,6 +56,8 @@ instantiated for first-order terms in `FirstOrderTerms`), through continuation-p
 (`Machine`) and its instruction set (`Instructions`); `Examples` runs a multiset program on all of
 them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.TIsa.Derivation
 

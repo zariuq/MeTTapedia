@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSaturationFixed
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSaturationFixed
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationControls
 
 /-!
 # Controls for one coherent schematic saturation
@@ -10,6 +12,9 @@ terms. Empty pair agendas miss a real consequence. A genuinely shared open
 variable is retained by a full round, while contradictory knowledge admits
 no protected execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

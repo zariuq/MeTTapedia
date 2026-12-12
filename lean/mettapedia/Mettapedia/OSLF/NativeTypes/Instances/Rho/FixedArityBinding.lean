@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.CommunicationGeometry
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoReflection
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.CommunicationGeometry
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoReflection
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

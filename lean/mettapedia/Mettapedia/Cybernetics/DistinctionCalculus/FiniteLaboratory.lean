@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.SanityTheorems
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.SanityTheorems
 
 /-!
 # A finite laboratory for pattern, closure and resonance
@@ -26,6 +28,8 @@ are the chapter's. Three objects, two contexts, and the source's numbers.
   exactly over the rationals: weakness, closures, transport, completion costs,
   task scores, report distances, proxies and interference.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

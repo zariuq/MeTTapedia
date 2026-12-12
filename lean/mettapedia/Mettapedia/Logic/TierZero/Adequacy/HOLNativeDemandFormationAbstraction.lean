@@ -1,6 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessAbstraction
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessAbstraction
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
 
 /-! # The allocation footprint of a shared, memoized HOL abstraction
 
@@ -8,6 +11,9 @@ Every term row written by a visit lies below its returned result. A hit can
 therefore avoid expanding its subtree, and an earlier visit can be reused
 without leaving behind an unrepresented output row.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph HOLNativeCompleteness HOLNativeInference
@@ -80,9 +86,7 @@ private theorem unary (child : Covered g h b) (n : TermNode) (lam : n.key = .lam
     Covered g (putNode h n).1 (putNode h n).2 :=
   concat child (insertion h n) (putNode_extends h n) (.body ((putNode_key h n).trans (congrArg some lam)) (.self b))
 
-open private walk Work Work.graph Work.fromSource Work.memo Work.grow Work.record Memo Memo.read
-  Visit Visit.state Visit.id Visit.grows Visit.prepend done beginWork
-  from Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph (walk Work Memo Visit done beginWork)
 
 private theorem walk_covered (src : Graph) (name : Name) (ty : Id) (live : ty < src.types.size) (fuel : Nat)
     (s : Work src name ty) (i d : Id) (v : Visit s i d) (ran : walk src name ty live fuel s i d = some v) :

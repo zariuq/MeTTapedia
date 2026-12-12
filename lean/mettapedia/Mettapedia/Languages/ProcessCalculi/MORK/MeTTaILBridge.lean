@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
-import Mettapedia.Languages.ProcessCalculi.Common.Star
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
+public import Mettapedia.Languages.ProcessCalculi.Common.Star
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # MORK ↔ MeTTaIL Bridge
@@ -27,21 +29,24 @@ This bridge is proved only for rules where:
   (MeTTaIL declarative rewrite systems and GSLT semantics).
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
 /-! ## MeTTaIL type aliases (avoid name clashes with MORK names) -/
 
-private abbrev ILP     := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILCT    := Mettapedia.OSLF.MeTTaIL.Syntax.CollType
-private abbrev ILRRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-private abbrev ILDL    := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
-private abbrev ILBind  := Mettapedia.OSLF.MeTTaIL.Match.Bindings
+abbrev ILP     := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+abbrev ILCT    := Mettapedia.OSLF.MeTTaIL.Syntax.CollType
+abbrev ILRRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
+abbrev ILDL    := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+abbrev ILBind  := Mettapedia.OSLF.MeTTaIL.Match.Bindings
 
-private abbrev ilApplyBindings : ILBind → ILP → ILP :=
+abbrev ilApplyBindings : ILBind → ILP → ILP :=
   Mettapedia.OSLF.MeTTaIL.Match.applyBindings
-private abbrev ilMatchPattern : ILP → ILP → List ILBind :=
+abbrev ilMatchPattern : ILP → ILP → List ILBind :=
   Mettapedia.OSLF.MeTTaIL.Match.matchPattern
 
 /-! ## Pattern → Atom Translation -/
@@ -356,7 +361,7 @@ This section defines the translation for rules where:
 - The RHS is `morkTranslatable`
 -/
 
-private abbrev ILPremise := Mettapedia.OSLF.MeTTaIL.Syntax.Premise
+abbrev ILPremise := Mettapedia.OSLF.MeTTaIL.Syntax.Premise
 
 /-- Translate a single MeTTaIL premise to a MORK source factor.
     Only `relationQuery` with a single-argument pattern maps cleanly to `btm`. -/
@@ -489,10 +494,10 @@ theorem premisesToSourceFactors_length (premises : List ILPremise)
 
 /-! ## Semantic bridge infrastructure -/
 
-private abbrev ilMergeBindings := Mettapedia.OSLF.MeTTaIL.Match.mergeBindings
-private abbrev ilPremiseStepWithEnv := Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv
-private abbrev ilApplyPremisesWithEnv := Mettapedia.OSLF.MeTTaIL.Engine.applyPremisesWithEnv
-private abbrev ILRelEnv := Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv
+abbrev ilMergeBindings := Mettapedia.OSLF.MeTTaIL.Match.mergeBindings
+abbrev ilPremiseStepWithEnv := Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv
+abbrev ilApplyPremisesWithEnv := Mettapedia.OSLF.MeTTaIL.Engine.applyPremisesWithEnv
+abbrev ILRelEnv := Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv
 
 /-- Convert MeTTaIL `Bindings` to MORK `Subst` by translating each bound
     pattern to its atom representation. -/
@@ -647,8 +652,8 @@ The crux theorems connecting MeTTaIL's freshness semantics to MORK's `SourceGuar
 MeTTaIL checks `isFresh x (applyBindings bs term)` while MORK checks
 `isAtomFresh v (applySubst σ pat)`. These agree under `bindingsToSubst`. -/
 
-private abbrev ilFreeVars := Mettapedia.OSLF.MeTTaIL.Substitution.freeVars
-private abbrev ilIsFresh := Mettapedia.OSLF.MeTTaIL.Substitution.isFresh
+abbrev ilFreeVars := Mettapedia.OSLF.MeTTaIL.Substitution.freeVars
+abbrev ilIsFresh := Mettapedia.OSLF.MeTTaIL.Substitution.isFresh
 
 private lemma morkPatternToAtomList_freeVars :
     ∀ (elems : List ILP), morkTranslatableList elems = true →

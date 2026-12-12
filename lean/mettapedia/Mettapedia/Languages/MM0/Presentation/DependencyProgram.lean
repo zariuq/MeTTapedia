@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.SupportCorrespondence
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalMembershipProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SupportCorrespondence
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalMembershipProgram
 
 /-!
 # Authored MM0 dependency checks
@@ -11,6 +13,9 @@ These are different contexts. In particular, occurrence checking here retains
 bound occurrences; definition admission uses a separate free-variable check.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalDependency
@@ -18,8 +23,8 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalDependency
 open Kernel ComputationalContext
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
+def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+def v (name : String) : Term := .var name
 
 def dependencyEquations : Program := [
   ⟨"depends-bound", "mm0:depends", [.list [.sym "MM0:Bound", v "sort"], v "position", v "index"],

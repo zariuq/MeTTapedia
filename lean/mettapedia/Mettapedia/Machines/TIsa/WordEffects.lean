@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.WritePolicy
+module
+
+public import Mettapedia.Machines.TIsa.WritePolicy
 
 /-!
 # Register and allowance effects of structured t-ISA code
@@ -7,6 +9,9 @@ A write policy protects any register outside its allowed set. Code without
 funding sites preserves the allowance and the consumed debit, including on
 an early return or a failed memory access.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -41,11 +41,14 @@ A small housing community/co-op ("Maple Court") with:
 
 0 sorry.
 -/
+module
 
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.MapleCourtDemo
 

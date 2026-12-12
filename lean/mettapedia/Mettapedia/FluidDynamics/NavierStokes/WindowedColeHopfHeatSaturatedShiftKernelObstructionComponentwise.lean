@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionAnchored
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionAnchored
 
 /-!
 # Saturated shift-kernel obstruction under componentwise curl bounds
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftK
 Componentwise `abs ≤` variants of the finite shift-kernel and anchored
 translation saturated obstruction surfaces.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

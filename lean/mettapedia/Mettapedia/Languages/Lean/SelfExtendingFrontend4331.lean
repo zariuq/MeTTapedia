@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Lean.ParserHostEffects4331
-import Mettapedia.GSLT.Parsing.PresentationNative
-import Mettapedia.Languages.Lean.CompiledParserSelection
+module
+
+public import Mettapedia.Languages.Lean.ParserHostEffects4331
+public import Mettapedia.GSLT.Parsing.PresentationNative
+public import Mettapedia.Languages.Lean.CompiledParserSelection
+public meta import Mettapedia.Languages.Lean.ParserHostEffects4331
+public meta import Mettapedia.GSLT.Parsing.PresentationNative
+public meta import Mettapedia.Languages.Lean.CompiledParserSelection
 
 /-!
 # Native GSLT command-stream driver
@@ -10,6 +15,8 @@ certificates are replayed before lexical filtering and syntax readback. The
 Lean parser is used only by the optional comparison gate, after the candidate
 has been selected; it never supplies the stream cursor or an input slice.
 -/
+
+public meta section
 
 namespace Mettapedia.Languages.Lean.SelfExtendingFrontend4331
 

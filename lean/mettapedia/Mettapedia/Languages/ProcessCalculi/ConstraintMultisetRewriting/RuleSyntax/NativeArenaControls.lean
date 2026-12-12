@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Co-present resources are different from elementwise alternatives
@@ -11,6 +13,8 @@ compiler cannot distribute an arena-consuming operation over its elements.
 The example does not equate arbitrary search with isolation of public spaces,
 establish a linear-logic embedding, or choose a universal firing grain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +32,7 @@ def leftOnly : State Tm Nat := ⟨PUnit.unit, [], {0}, labels⟩
 def rightOnly : State Tm Nat := ⟨PUnit.unit, [], {1}, labels⟩
 
 def join : Firing Nat E program PUnit.unit :=
-  ⟨joinRule, Set.mem_singleton _, PUnit.unit, shift, ⟨[0, 1], [], [2]⟩, []⟩
+  ⟨joinRule, Program.singletonOccurrence _, PUnit.unit, shift, ⟨[0, 1], [], [2]⟩, []⟩
 
 theorem join_information : join.information X arena = [(c 1, c 1), (c 2, c 2)] := rfl
 

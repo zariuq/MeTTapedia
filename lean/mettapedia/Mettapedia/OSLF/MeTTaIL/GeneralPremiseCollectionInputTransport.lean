@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseNullaryTransport
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentDepth
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseNullaryTransport
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentDepth
 
 /-!
 # Canonical transport of typed provider queries
@@ -12,6 +14,9 @@ including nested sets. Provider-row occurrences and final captures are retained.
 The whole-variable input results remain specializations. Query semantics is
 unchanged; quantified and child-step premises need additional transport laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedRuntime
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedRuntime
 
 /-!
 # Executable precondition witnesses for budgeted cost-rho
@@ -8,6 +10,9 @@ The differential boundary reports the hypotheses used by the runtime bridge.
 These checks are executable, while the accompanying theorems connect each
 Boolean result to the corresponding proposition.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

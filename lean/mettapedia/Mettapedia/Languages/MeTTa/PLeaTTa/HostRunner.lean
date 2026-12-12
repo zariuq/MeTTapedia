@@ -1,5 +1,36 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostMachine
-import Mettapedia.Languages.MeTTa.PLeaTTa.PythonWorker
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostMachine
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PythonWorker
+
+import all Mettapedia.Languages.MeTTa.PLeaTTa.HostMachine
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PythonWorker
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -12,7 +43,7 @@ structure HostModuleCatalog where
   python : PythonModuleCatalog := []
   prolog : PrologModuleCatalog := []
 
-private def modulePathFor (catalog : HostModuleCatalog) :
+def modulePathFor (catalog : HostModuleCatalog) :
     HostRequest → Option System.FilePath
   | .importModule name => catalog.python.lookup name
   | .call _ _ => none
@@ -20,7 +51,7 @@ private def modulePathFor (catalog : HostModuleCatalog) :
   | .prologCall functor _ _ => catalog.prolog.lookup functor
   | .effect _ => none
 
-private def executeLiveRequest (catalog : HostModuleCatalog)
+def executeLiveRequest (catalog : HostModuleCatalog)
     (worker : PythonWorker) : HostRequest → IO (HostResponse × PythonWorker)
   | .readLine => do
       let stdin ← IO.getStdin
@@ -102,12 +133,12 @@ def runReplay (prog : Prog) (gt : GroundingTable) (fuel : Nat)
     host responses have been consumed by the ordinary machine.  This is a
     verifier boundary for reactive programs; it neither changes their goals
     nor invents a language-level termination signal. -/
-private def checkpointReached (exchangeLimit : Nat)
+def checkpointReached (exchangeLimit : Nat)
     (state : HostMachine.State SubstEngine.executablePersistent.State) : Bool :=
   state.host.cursor >= exchangeLimit && state.host.pending.isNone &&
     state.host.ready.isNone
 
-private def continueReplayCheckpoint (prog : Prog)
+def continueReplayCheckpoint (prog : Prog)
     (gt : GroundingTable) (exchangeLimit : Nat) : Nat →
     HostMachine.State SubstEngine.executablePersistent.State →
     HostMachine.RunOutcome SubstEngine.executablePersistent.State
@@ -141,7 +172,7 @@ def runReplayCheckpoint (prog : Prog) (gt : GroundingTable) (fuel : Nat)
   HostMachine.mapRunOutcome engine.denote <|
     continueReplayCheckpoint prog gt exchangeLimit fuel initial
 
-private partial def continueLiveCheckpoint (prog : Prog)
+partial def continueLiveCheckpoint (prog : Prog)
     (gt : GroundingTable) (catalog : HostModuleCatalog)
     (exchangeLimit : Nat) (checkpoint? : Option System.FilePath) : Nat →
     HostMachine.State SubstEngine.executablePersistent.State → PythonWorker →
@@ -192,3 +223,5 @@ def runLiveCheckpoint (prog : Prog) (gt : GroundingTable)
   pure (HostMachine.mapRunOutcome engine.denote outcome, worker)
 
 end Mettapedia.Languages.MeTTa.PLeaTTa
+
+end

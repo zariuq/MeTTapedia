@@ -1,5 +1,46 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeWitnessControls
-import Mettapedia.Logic.HOL.VectorTabulationPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeWitnessControls
+public import Mettapedia.Logic.HOL.VectorTabulationPrograms
+
+import all Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeWitnessControls
+import all Mettapedia.Logic.HOL.VectorTabulationPrograms
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Both tabulation programs in the same compatible Native4 world
@@ -80,7 +121,7 @@ def secondArrayValue : ProofSyntax Native.Const hypotheses (.eq (.app sourceArra
 def arrayPadding : ProofSyntax Native.Const hypotheses (.eq (.app sourceArray (numeral 2)) bottom) :=
   arrays.singleAtEnd family (numeral 2) sourceVector bottom arrayPremises (liftProof vectorProof)
 
-private def consCongr (length : ClosedTerm Native.Const Native.N)
+def consCongr (length : ClosedTerm Native.Const Native.N)
     {first second : ClosedTerm Native.Const Native.E} {tailFirst tailSecond : ClosedTerm Native.Const Native.V}
     (heads : ProofSyntax Native.Const hypotheses (.eq first second))
     (tails : ProofSyntax Native.Const hypotheses (.eq tailFirst tailSecond)) :
@@ -92,11 +133,11 @@ private def consCongr (length : ClosedTerm Native.Const Native.N)
 def shiftedValue := VectorTabulation.Shifted.tabulate arrays.toSignature shiftedSelection (numeral 2) sourceArray
 def offsetValue := VectorTabulation.Offset.tabulate arrays.toSignature offsetSelection (numeral 2) sourceArray
 
-private def shiftedHead : ProofSyntax Native.Const hypotheses
+def shiftedHead : ProofSyntax Native.Const hypotheses
     (.eq (.app (VectorTabulation.Shifted.shift arrays.toSignature sourceArray) Native.original.zero) zeroBranchValue) :=
   .eqTrans (VectorTabulation.Shifted.shift_apply arrays.toSignature sourceArray Native.original.zero) secondArrayValue
 
-private def shiftedTail : ProofSyntax Native.Const hypotheses
+def shiftedTail : ProofSyntax Native.Const hypotheses
     (.eq (VectorTabulation.Shifted.tabulate arrays.toSignature shiftedSelection one
       (VectorTabulation.Shifted.shift arrays.toSignature sourceArray)) tailVector) :=
   .eqTrans (VectorTabulation.Shifted.atSuccessor arrays.toSignature shiftedSelection shiftedChoice shiftedRecursion
@@ -108,7 +149,7 @@ private def shiftedTail : ProofSyntax Native.Const hypotheses
   .eqTrans (VectorTabulation.Shifted.atSuccessor arrays.toSignature shiftedSelection shiftedChoice shiftedRecursion one sourceArray)
     (consCongr one firstArrayValue shiftedTail)
 
-private def offsetTail : ProofSyntax Native.Const hypotheses
+def offsetTail : ProofSyntax Native.Const hypotheses
     (.eq (VectorTabulation.Offset.fromOffset arrays.toSignature offsetSelection one sourceArray one) tailVector) :=
   .eqTrans (VectorTabulation.Offset.atSuccessor arrays.toSignature offsetSelection offsetChoice offsetRecursion
       Native.original.zero sourceArray one)
@@ -165,3 +206,5 @@ theorem first_inactive_slot_is_bottom : model.denote sourceArray values (model.d
 
 end
 end Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeTabulationControls
+
+end

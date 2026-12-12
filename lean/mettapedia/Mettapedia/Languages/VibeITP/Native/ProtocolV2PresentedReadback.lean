@@ -1,5 +1,9 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentationControls
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofs
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentationControls
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofs
+
+@[expose] public section
 
 /-! Structural readback of the admitted crossing theory. Closed comparisons
 inspect the allocated data fields; signature equality follows by applying
@@ -12,7 +16,7 @@ namespace Mettapedia.Languages.VibeITP.Native.ProtocolV2PresentedReadback
 open Spec Presentation Presentation.SimultaneousPresentation ProtocolV2LogicalControls
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 
-private theorem definition_eq (first second : Definition) :
+theorem definition_eq (first second : Definition) :
     first = second ↔ first.symbol = second.symbol ∧ first.fvars = second.fvars ∧ first.value = second.value := by
   cases first
   cases second
@@ -74,3 +78,5 @@ theorem supplied_witness_transports (witness : SimultaneousProofs.Witness)
 #print axioms supplied_article_transports
 
 end Mettapedia.Languages.VibeITP.Native.ProtocolV2PresentedReadback
+
+end

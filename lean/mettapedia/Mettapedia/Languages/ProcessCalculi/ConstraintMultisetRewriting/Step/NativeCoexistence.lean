@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ScopedEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ScopedEffects
 
 /-!
 # Native interpretations of two coexisting states
@@ -9,6 +11,8 @@ for the two source roles. Its resource and knowledge laws describe the shared
 configuration. They do not assert transition closure: that is an additional
 contract about candidates and their actual admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

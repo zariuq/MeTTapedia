@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.AssumptionContextsModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsBinderCoherence
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.AssumptionContextsModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsBinderCoherence
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Concrete controls for ambient assumptions and full dependent motives
@@ -11,6 +13,9 @@ witnesses; dependent pair elimination observes both coordinates. A
 nonidentity proof-frame substitution drops an ambient assumption while
 retaining the two separately bound pair components.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

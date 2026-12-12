@@ -1,7 +1,11 @@
-import Lean.Elab.Command
+module
+
+public meta import Lean.Elab.Command
 
 /-! Character views select consecutive slices. Chunk boundaries reconstruct the
 named lists used by the source checkers. -/
+
+public meta section
 
 set_option autoImplicit false
 
@@ -32,7 +36,7 @@ elab_rules : command
         let chunk := mkIdentFrom name (name.getId.appendAfter ("_" ++ indexLabel index))
         let block := mkIdentFrom name (name.getId.appendAfter ("Block_" ++ indexLabel index))
         let pieces := slices name start (cut.getNat - start)
-        elabCommand (← `(private def $block : List (List Char) := [$pieces,*]))
+        elabCommand (← `(def $block : List (List Char) := [$pieces,*]))
         elabCommand (← `(def $chunk : List Char := ($block).flatten))
         chunks := chunks.push ⟨chunk.raw⟩
         blocks := blocks.push ⟨block.raw⟩
@@ -69,7 +73,7 @@ elab_rules : command
       for code in codes do
         let character := characterName name code
         let value := Syntax.mkNumLit (toString code)
-        elabCommand (← `(private def $character : Char := Char.ofNat $value:num))
+        elabCommand (← `(def $character : Char := Char.ofNat $value:num))
       start := 0
       for (cut, index) in ends.getElems.zipIdx do
         let slice := mkIdentFrom name (name.getId.appendAfter (indexLabel index))

@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.Formation
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+module
+
+public import Mettapedia.KR.ConceptOntology.Formation
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
 
 /-!
 # Credal Concept-Family Formation
@@ -18,6 +20,8 @@ The intended semantics is deliberately conservative:
 This keeps uncertainty native to the formation process rather than bolting
 credal coordinates onto already-precise formed concepts after the fact.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

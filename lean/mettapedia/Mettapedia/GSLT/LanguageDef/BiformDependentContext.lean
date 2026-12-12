@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.BiformTheory
-import Mettapedia.TypeTheory.ProofRelevantPathContextFunctor
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformTheory
+public import Mettapedia.TypeTheory.ProofRelevantPathContextFunctor
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.TowerSound
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.TowerSound
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
 
 /-!
 # Controls for the facts about weak-head forms of types
@@ -24,6 +26,8 @@ universe tower `U₀ : U₁ : …` and on two packages built from it:
 * **a head typed by a head that is no universe** has a type that is no type: the
   presuppositions need a level model (`Tower.unleveled_type_not_type`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DisplayedPresheafCwf
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafCwf
 
 /-!
 # External parameter families in a presheaf context
@@ -9,6 +11,9 @@ natural maps into that parameter context. The correspondence retains the
 map's action at every world and commutes with arbitrary context substitution.
 This construction does not posit an internal universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

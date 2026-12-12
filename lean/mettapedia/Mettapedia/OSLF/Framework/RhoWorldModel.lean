@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GSLTEvidence
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.OSLF.Framework.GSLTEvidence
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # A BinaryWorldModel of rho-pattern samples
@@ -36,6 +38,9 @@ interpretation would require additional hypotheses.
   §1.2 (Rho calculus as running example)
 - PLNWorldModelKripke.lean (Kripke instance, same pattern)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.RhoWorldModel
 

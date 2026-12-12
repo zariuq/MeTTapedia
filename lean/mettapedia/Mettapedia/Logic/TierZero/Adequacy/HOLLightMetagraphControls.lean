@@ -1,5 +1,43 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphImports
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightTransportControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphImports
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightTransportControls
+
+import all Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphImports
+import all Mettapedia.Logic.TierZero.Adequacy.HOLLightTransportControls
+import all Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraph
+import all Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
+import all Mettapedia.Logic.TierZero.MetagraphReplay
+import all Mettapedia.Logic.TierZero.ScopedProofSearch
+import all Mettapedia.Languages.HOLLight.ProofDataEncoding
+import all Mettapedia.Languages.HOLLight.RegisteredReplayModels
+import all Mettapedia.Logic.TierZero.Adequacy.HOLLightFrames
+import all Mettapedia.Languages.HOLLight.ExportReplay
+import all Mettapedia.Languages.HOLLight.NativeCertificateExport
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.Pattern.String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraph.Controls
@@ -8,7 +46,7 @@ open HOLLightTransport.Controls
 open MetagraphReplay (Port)
 open DefinitionAdapters
 
-private def key := "HOL.core"
+def key := "HOL.core"
 private def alternatives (o : ProofExecution.Origin) := if o.2 = 0 then [1] else [0]
 def searchCycle := embed key alternatives certificate
 
@@ -31,8 +69,8 @@ def falseSuffix : Graph := searchCycle ++
 
 theorem unused_bad_row_refused : check key hol falseSuffix certificate.2 assumption = false := by decide +kernel
 
-private def lib : List Grant := [⟨"local proof of p from p",assumption,certificate⟩]
-private def imported : LibraryGraph hol := [
+def lib : List Grant := [⟨"local proof of p from p",assumption,certificate⟩]
+def imported : LibraryGraph hol := [
   ⟨key,HOLLightTransport.closed hol assumption,.citation 0,origin 4,
     [.alternative 0,.evidence (.grant 0 (some "local proof of p from p"))]⟩]
 

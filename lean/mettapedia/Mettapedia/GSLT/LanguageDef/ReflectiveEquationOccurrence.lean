@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationOccurrence
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationOccurrence
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
 
 /-!
 # Proof-relevant occurrences for a reflection extension
@@ -9,6 +11,9 @@ module adds the independently authored `ReflectionProfile` as an explicit
 index and retains the selected reflective declaration when that extension
 generates the step.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
 

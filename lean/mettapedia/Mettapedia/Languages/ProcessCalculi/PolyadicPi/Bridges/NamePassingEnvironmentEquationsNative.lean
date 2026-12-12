@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNative
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNative
 
 /-!
 # Native interpretation of source application and scope equations
@@ -13,6 +15,9 @@ The comparison retains source and target execution endpoints and uses the
 existing path/account interfaces. It is forward native-predicate transport;
 arbitrary target execution reflection remains an additional obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

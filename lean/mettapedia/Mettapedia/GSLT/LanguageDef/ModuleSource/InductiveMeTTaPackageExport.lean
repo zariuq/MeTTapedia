@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaNaturalPackage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaNaturalPackage
+
+@[expose] public section
 
 /-! # Executable inspection of the qualified Nat/Vec package data -/
 
@@ -68,3 +72,5 @@ end Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaPackageExport
 
 def main (arguments : List String) : IO UInt32 :=
   Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaPackageExport.main arguments
+
+end

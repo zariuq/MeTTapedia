@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivationCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivationCanary
 
 /-!
 # Continuous finite-inventory loading canary
@@ -11,6 +13,9 @@ The comparison with `FiniteInventoryLoader` is deliberately observational:
 this bounded canary does not claim a general simulation theorem for arbitrary
 MM2 matching spaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

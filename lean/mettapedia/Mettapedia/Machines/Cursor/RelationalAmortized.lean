@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.Amortized
-import Mettapedia.Machines.Cursor.RelationalTransfer
-import Mettapedia.Machines.Cursor.SequenceCost
+module
+
+public import Mettapedia.Machines.Cursor.Amortized
+public import Mettapedia.Machines.Cursor.RelationalTransfer
+public import Mettapedia.Machines.Cursor.SequenceCost
 
 /-!
 # Resource bounds under relational cursor migration
@@ -17,6 +19,9 @@ count proposal inspections, protocol requests and materialized residual
 children. They do not count allocator work, backing-prefix traversal during
 conversion, machine instructions or elapsed time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -604,21 +609,21 @@ namespace Mettapedia.Machines.Cursor.PrimitiveProgram.Controls
 
 /-- The alternative representation retains the complete history and a
 representation-local counter. Counter equality is not part of this meter. -/
-private structure AdministrativeWorld where
+structure AdministrativeWorld where
   history : List Bool
   localCounter : Nat
 
-private def administrativeTransition (world : AdministrativeWorld) :
+def administrativeTransition (world : AdministrativeWorld) :
     (op : Operation) → AdministrativeWorld × Except Unit (response op)
   | .record bit =>
       ({ history := world.history ++ [bit], localCounter := world.localCounter + 11 }, .ok ())
   | .refuse =>
       ({ history := world.history ++ [false], localCounter := world.localCounter + 13 }, .error ())
 
-private def administrativeExpense (world : AdministrativeWorld) (op : Operation) : Nat :=
+def administrativeExpense (world : AdministrativeWorld) (op : Operation) : Nat :=
   expense world.history op
 
-private def historyRelation : StateRel (provider administrativeTransition) (provider transition) :=
+def historyRelation : StateRel (provider administrativeTransition) (provider transition) :=
   fun physical logical => physical.history = logical
 
 /-- Distinct retained representations discharge the local semantic law
@@ -681,7 +686,7 @@ theorem administrative_resume_keeps_the_whole_account :
     (charge administrativeExpense administrativeTransition) (charge expense transition)
     administrative_metric_is_calibrated 2 administrative_cut_keeps_the_whole_account
 
-private def undercharge (_ : List Bool) : Operation → Nat
+def undercharge (_ : List Bool) : Operation → Nat
   | .record _ => 1
   | .refuse => 3
 

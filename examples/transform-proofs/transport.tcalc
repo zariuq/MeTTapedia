@@ -1,0 +1,13 @@
+(theory dependent-transport)
+(given A Type)
+(given B (family A))
+(given x A)
+(given y A)
+(given z A)
+(given p (= x y))
+(given q (= y z))
+(given u (B x))
+
+(prove once (B y) (transport p u))
+(prove twice (B z) (transport q once))
+(prove inline (B z) (transport q (transport p u)))

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+
+@[expose] public section
 
 /-!
 # Reaching a late PeTTa application from translated source goals
@@ -93,7 +97,7 @@ theorem prepared_ports_are_live_and_the_trail_is_unchanged
       exact ⟨valid, rfl⟩
     · cases prepared
 
-private def usePrepared : QueryMaterializer Sigma (RuntimeGoal Sigma.scoped) Prepared where
+def usePrepared : QueryMaterializer Sigma (RuntimeGoal Sigma.scoped) Prepared where
   materialize _ _ ready := .ok ready.query
 
 def openPrefix (current : World) (form : PendingReduce) : Except QueryError (Ports × RuntimeControl.Session Sigma) :=
@@ -201,3 +205,5 @@ theorem operand_suspension_does_not_enter_dispatch (schedule : Schedule Pause Re
       fun _ _ _ _ pause session => pause reason session := rfl
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraph
+
+end

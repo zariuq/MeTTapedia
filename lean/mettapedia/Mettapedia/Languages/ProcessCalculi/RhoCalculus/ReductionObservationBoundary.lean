@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 
 /-!
 # The observation boundary of unlabelled rho reduction
@@ -14,6 +16,9 @@ This is the established COMM-only rho profile. It does not add the separate
 book Drop rule or identify reduction bisimilarity with a barbed or labelled
 interface equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

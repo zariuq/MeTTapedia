@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedPresentation
-import Mettapedia.OSLF.Syntax.CategoricalBindingModel
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedPresentation
+public import Mettapedia.OSLF.Syntax.CategoricalBindingModel
 
 /-!
 # Interpretation of generated binding headers in arbitrary closed targets
@@ -13,6 +15,9 @@ Target object and hom universes remain independent. The same primitive data
 also supplies the existing categorical binding model; its whole-term action
 is not assumed as a realization field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -49,7 +54,7 @@ def power (binders : Ctx binding) (result : binding.Srt) : C :=
 
 def family (arities : List (Ctx binding × binding.Srt)) : C := familyOf operations.power arities
 
-private def emptyBase : Base.{v} ⥤ C where
+def emptyBase : Base.{v} ⥤ C where
   obj object := isEmptyElim object
   map {source} _ := isEmptyElim source
   map_id object := isEmptyElim object

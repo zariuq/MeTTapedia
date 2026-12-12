@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.PaidProbeTranslationCoherence
-import Mettapedia.OSLF.Framework.PaidInterventionalDescriptions
+module
+
+public import Mettapedia.GSLT.Causality.PaidProbeTranslationCoherence
+public import Mettapedia.OSLF.Framework.PaidInterventionalDescriptions
 
 /-!
 # Paid answer, description and learner transport
@@ -13,6 +15,8 @@ A compatible translation of predictions earns the version-space comparison.
 The comparison concerns corresponding campaigns; it does not assert that
 an arbitrary target schedule is a translated source schedule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

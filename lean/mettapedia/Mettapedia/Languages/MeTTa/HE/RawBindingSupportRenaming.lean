@@ -1,8 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupport
-import Mettapedia.Languages.MeTTa.HE.RawBindingEditRenaming
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalence
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupport
+public import Mettapedia.Languages.MeTTa.HE.RawBindingEditRenaming
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalence
+import all Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
 
 /-!
 # Name support commutes with the raw comparison action
@@ -10,6 +13,9 @@ import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalen
 The same coordinate change acts on the selected request and the whole
 ordered reply, including representatives and variables in payloads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +27,7 @@ open RawBindingNarrowing (payloadNames)
 open EquationFreshening (atomOccurs_iff_mem_atomVariables)
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply (variables_rename)
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalence (atom_rename_presentation)
-open private substitute_congr_at_occurrences from Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+open RawBindingScopeExit (substitute_congr_at_occurrences)
 
 theorem termSupport_renamed (p : Equiv.Perm String) (value : Value) :
     termSupport (value.rename p) = (termSupport value).map p := by

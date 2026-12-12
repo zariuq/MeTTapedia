@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSyntaxAuthoring
-import Lean.Data.Json
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSyntaxAuthoring
+public import Lean.Data.Json
+
+@[expose] public section
 
 /-!
 # Export the authored compiler to complete modules and equation packets
@@ -20,22 +24,22 @@ open Mettapedia.GSLT.LanguageDef.ModuleFormat
 open Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
 open Lean (toJson)
 
-private def quote (text : String) : String := (Lean.Json.str text).compress
+def quote (text : String) : String := (Lean.Json.str text).compress
 
 mutual
-  private def packetPattern? : Pattern → Option String
+  def packetPattern? : Pattern → Option String
     | .fvar parameterName => some ("?" ++ parameterName)
     | .apply head [] => some head
     | .apply head arguments => do
         pure ("(" ++ head ++ " " ++ String.intercalate " " (← packetPatterns? arguments) ++ ")")
     | _ => none
 
-  private def packetPatterns? : List Pattern → Option (List String)
+  def packetPatterns? : List Pattern → Option (List String)
     | [] => some []
     | first :: rest => do pure ((← packetPattern? first) :: (← packetPatterns? rest))
 end
 
-private def packetEquation? (equation : Equation) : Option String := do
+def packetEquation? (equation : Equation) : Option String := do
   if !equation.premises.isEmpty || equation.bindings.isSome then none else do
     pure ("    (rule " ++ equation.name ++ " (head (metta-equation " ++
       (← packetPattern? equation.left) ++ " " ++ (← packetPattern? equation.right) ++ ")) (body))")
@@ -49,41 +53,41 @@ def equationPacket? (language : LanguageDef) : Option String := do
       "    (operator metta-equation 2)\n" ++ String.intercalate "\n" operators ++
       ")\n  (equations)\n  (rewrites\n" ++ String.intercalate "\n" equations ++ "))\n")
 
-private def readableType? : TypeExpr → Option String
+def readableType? : TypeExpr → Option String
   | .base sort => some sort
   | _ => none
 
-private def readableParameter? : TermParam → Option String
+def readableParameter? : TermParam → Option String
   | .simple parameterName type => do pure (parameterName ++ ":" ++ (← readableType? type))
   | _ => none
 
-private def readableSyntax? : SyntaxItem → Option String
+def readableSyntax? : SyntaxItem → Option String
   | .terminal text => some (quote text)
   | .nonTerminal parameterName => some parameterName
   | _ => none
 
-private def readableTerm? (rule : GrammarRule) : Option String := do
+def readableTerm? (rule : GrammarRule) : Option String := do
   if rule.evalPolicy?.isSome || rule.algebra?.isSome then none else do
     pure ("      " ++ quote rule.label ++ ". " ++
       String.intercalate ", " (← rule.params.mapM readableParameter?) ++ " |- " ++
       String.intercalate " " (← rule.syntaxPattern.mapM readableSyntax?) ++ " : " ++ rule.category ++ ";")
 
 mutual
-  private def readablePattern? : Pattern → Option String
+  def readablePattern? : Pattern → Option String
     | .fvar parameterName => some parameterName
     | .apply head arguments => do
         pure (quote head ++ "(" ++ String.intercalate ", " (← readablePatterns? arguments) ++ ")")
     | _ => none
 
-  private def readablePatterns? : List Pattern → Option (List String)
+  def readablePatterns? : List Pattern → Option (List String)
     | [] => some []
     | first :: rest => do pure ((← readablePattern? first) :: (← readablePatterns? rest))
 end
 
-private def readableBinding? (binding : String × TypeExpr) : Option String := do
+def readableBinding? (binding : String × TypeExpr) : Option String := do
   pure (binding.1 ++ ":" ++ (← readableType? binding.2))
 
-private def readableEquation? (equation : Equation) : Option String := do
+def readableEquation? (equation : Equation) : Option String := do
   if !equation.premises.isEmpty || equation.bindings.isSome then none else do
     pure ("      " ++ quote equation.name ++ ". " ++
       String.intercalate ", " (← equation.typeContext.mapM readableBinding?) ++ " |- " ++
@@ -132,3 +136,5 @@ def run (arguments : List String) : IO UInt32 := do
 end Mettapedia.GSLT.Tools.ExportRegexSelectionCompiler
 
 def main := Mettapedia.GSLT.Tools.ExportRegexSelectionCompiler.run
+
+end

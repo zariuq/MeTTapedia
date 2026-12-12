@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.NativeProofEnvironment
-import Mettapedia.Languages.Megalodon.PreambleFragmentVertical
-import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+module
+
+public import Mettapedia.Languages.Megalodon.NativeProofEnvironment
+public import Mettapedia.Languages.Megalodon.PreambleFragmentVertical
+public import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+
+@[expose] public section
 
 /-!
 # A declaration-sensitive restriction of the native powerset proof
@@ -362,3 +366,5 @@ theorem used_axiom_semantic_boundary :
 #print axioms used_axiom_semantic_boundary
 
 end Mettapedia.Languages.Megalodon.PreambleDependencyRestriction
+
+end

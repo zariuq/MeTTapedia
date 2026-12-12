@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Grothendieck
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Core.InteractionComposition
+module
+
+public import Mathlib.CategoryTheory.Grothendieck
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Core.InteractionComposition
 
 /-!
 # Operational transport of semantic and occurrence paths
@@ -21,6 +23,8 @@ GSLT-IL.  It does not assert that every authored route is functional, nor
 that a Grothendieck category alone represents refinement cells or relational
 routes.  Those are separate comparison obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.IndexedOperational
 

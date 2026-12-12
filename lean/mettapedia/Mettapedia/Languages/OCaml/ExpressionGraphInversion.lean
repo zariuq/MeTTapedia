@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.ExpressionGraph
-import Aesop
+module
+
+public import Mettapedia.Languages.OCaml.ExpressionGraph
+public import Aesop
 
 /-! Instruction lookup determines a tree node's constructor and child readings.
 The result follows from the independent graph relation, not the assembler. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

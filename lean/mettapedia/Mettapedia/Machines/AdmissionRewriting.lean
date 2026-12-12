@@ -1,17 +1,19 @@
-import Mettapedia.Machines.AdmissionRewriting.Syntax
-import Mettapedia.Machines.AdmissionRewriting.Normalizer
-import Mettapedia.Machines.AdmissionRewriting.Semantics
-import Mettapedia.Machines.AdmissionRewriting.Dialects
-import Mettapedia.Machines.AdmissionRewriting.Invariance
-import Mettapedia.Machines.AdmissionRewriting.LocalDeclines
-import Mettapedia.Machines.AdmissionRewriting.MinPolicies
-import Mettapedia.Machines.AdmissionRewriting.Observation
-import Mettapedia.Machines.AdmissionRewriting.TierNormalForms
-import Mettapedia.Machines.AdmissionRewriting.MinMaxSWI
-import Mettapedia.Machines.AdmissionRewriting.MinMaxSelection
-import Mettapedia.Machines.AdmissionRewriting.SortBySelection
-import Mettapedia.Machines.AdmissionRewriting.Binary64Order
-import Mettapedia.Machines.AdmissionRewriting.BuiltinOwnership
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.Syntax
+public import Mettapedia.Machines.AdmissionRewriting.Normalizer
+public import Mettapedia.Machines.AdmissionRewriting.Semantics
+public import Mettapedia.Machines.AdmissionRewriting.Dialects
+public import Mettapedia.Machines.AdmissionRewriting.Invariance
+public import Mettapedia.Machines.AdmissionRewriting.LocalDeclines
+public import Mettapedia.Machines.AdmissionRewriting.MinPolicies
+public import Mettapedia.Machines.AdmissionRewriting.Observation
+public import Mettapedia.Machines.AdmissionRewriting.TierNormalForms
+public import Mettapedia.Machines.AdmissionRewriting.MinMaxSWI
+public import Mettapedia.Machines.AdmissionRewriting.MinMaxSelection
+public import Mettapedia.Machines.AdmissionRewriting.SortBySelection
+public import Mettapedia.Machines.AdmissionRewriting.Binary64Order
+public import Mettapedia.Machines.AdmissionRewriting.BuiltinOwnership
 
 /-!
 # Admission by normal form, and local declines
@@ -115,3 +117,5 @@ effects across the point where fuel runs out.
   single-answer reading answers only the spelling's answer; HE differs on rules 1
   and 8 and on the `case` rule; a bound binder arm falls through.
 -/
+
+@[expose] public section

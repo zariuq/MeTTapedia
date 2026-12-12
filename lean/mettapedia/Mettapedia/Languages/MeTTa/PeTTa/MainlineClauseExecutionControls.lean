@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
 
 /-! Source-arity holding, eta entry and stateful clause retry controls. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

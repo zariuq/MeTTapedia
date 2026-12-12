@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadEncoding
-import Mathlib.Data.Finset.Sum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadEncoding
+public import Mathlib.Data.Finset.Sum
 
 /-!
 # A common mixed source without an arbitrary padding term
@@ -12,6 +14,8 @@ identity. Both views use exactly the same source knowledge and captured terms.
 The ordinary state already supplies its labels. No inhabitant of every term
 frame, universal value variable or new code-installation capability is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

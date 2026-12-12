@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ModalNuUnfoldings
-import Mettapedia.GSLT.Causality.ProbeAssayRounds
+module
+
+public import Mettapedia.Logic.ModalNuUnfoldings
+public import Mettapedia.GSLT.Causality.ProbeAssayRounds
 
 /-!
 # Paid tests of actual greatest-fixed-point unfoldings
@@ -14,6 +16,8 @@ state. A confirming response certifies its actual approximation. On a finite
 state carrier, the earned cardinality bound upgrades that confirmation to the
 original hypothesis. Funding or a successful shallow test alone does not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

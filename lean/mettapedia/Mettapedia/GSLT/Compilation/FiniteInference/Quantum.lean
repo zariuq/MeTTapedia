@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.Probability
-import Mettapedia.Algebra.RationalComplexAmplitude
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteQuantum
-import Mettapedia.GSLT.Amplitude.TransferOperator
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.Probability
+public import Mettapedia.Algebra.RationalComplexAmplitude
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteQuantum
+public import Mettapedia.GSLT.Amplitude.TransferOperator
+
+@[expose] public section
 
 /-!
 # Exact quantum arithmetic in finite inference programs
@@ -286,3 +290,5 @@ theorem rotation_has_no_classical_kernel :
 end Controls
 
 end Mettapedia.GSLT.Compilation.FiniteInference
+
+end

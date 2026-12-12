@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.Syntax
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+public import Mettapedia.Languages.OpenTheory.Syntax
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-!
 # The equality index of HOL abstraction/representation
@@ -13,6 +15,8 @@ establish inconsistency of an untyped presentation or a refinement theorem
 for the MM0 compiler. A concrete source/native declaration comparison must
 retain the supplied presentation and its assumptions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

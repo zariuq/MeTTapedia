@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofPrenexSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofPrenexSemantics
 
 /-!
 # Semantic Skolemization for canonical TPTP FOF NNF
@@ -21,6 +23,9 @@ in the restricted model.  The converse requires constructing interpretations
 for the generated symbols and is proved separately below rather than hidden in
 the transformation definition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

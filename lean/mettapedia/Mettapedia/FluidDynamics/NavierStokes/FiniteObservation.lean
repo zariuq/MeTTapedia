@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateObservableClass
-import Mettapedia.Cybernetics.ApproximateGeometricVisibility
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateObservableClass
+public import Mettapedia.Cybernetics.ApproximateGeometricVisibility
 
 /-!
 # Finite observations and certified tail error
@@ -11,6 +13,9 @@ The hard support detector instead has the sharp uniform error threshold `1/2`
 at every finite depth. These are mathematical readouts, with no native numerical
 implementation or execution authority attached.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

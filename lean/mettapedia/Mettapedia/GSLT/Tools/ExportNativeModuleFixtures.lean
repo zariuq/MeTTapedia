@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.NativeFixtures
-import Lean.Data.Json
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.NativeFixtures
+public import Lean.Data.Json
 
 /-!
 # Export complete portable modules for independent native comparisons
@@ -9,6 +11,9 @@ verified inert text surface; `.sexpr` files expose the physical wire schema.
 The JSON manifest states expected decoding outcomes and exact source counts.
 Native agreement with these specimens is regression evidence, not adequacy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,41 +25,41 @@ open Mettapedia.GSLT.LanguageDef.ModuleFormat
 open Mettapedia.GSLT.LanguageDef.ModuleFormat.NativeFixtures
 open Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
 
-private def field (key value : String) : String × Lean.Json := (key, .str value)
+def field (key value : String) : String × Lean.Json := (key, .str value)
 
-private def coreMetadata (name : String) (language : LanguageDef) : Lean.Json :=
+def coreMetadata (name : String) (language : LanguageDef) : Lean.Json :=
   .mkObj [field "name" name, field "kind" "core", field "expect" "data",
     field "portable" (name ++ ".module"), field "physical" (name ++ ".sexpr"),
     ("types", toJson language.types.length), ("terms", toJson language.terms.length),
     ("equations", toJson language.equations.length), ("rewrites", toJson language.rewrites.length)]
 
-private def sameCore (expected : LanguageDef) (actual : Option LanguageDef) : Bool :=
+def sameCore (expected : LanguageDef) (actual : Option LanguageDef) : Bool :=
   match actual with
   | none => false
   | some actual => coreText actual == coreText expected
 
-private def quote (value : String) : String := (Lean.Json.str value).compress
+def quote (value : String) : String := (Lean.Json.str value).compress
 
-private def readableType? : TypeExpr → Option String
+def readableType? : TypeExpr → Option String
   | .base name => some name
   | _ => none
 
-private def readableTypeDecl? (declaration : TypeDecl) : Option String :=
+def readableTypeDecl? (declaration : TypeDecl) : Option String :=
   match declaration.carrier with
   | .ast => some (declaration.name ++ ";")
   | .builtinString => some (declaration.name ++ " = String;")
   | _ => none
 
-private def readableParameter? : TermParam → Option String
+def readableParameter? : TermParam → Option String
   | .simple name type => do pure (name ++ ":" ++ (← readableType? type))
   | _ => none
 
-private def readableSyntax? : SyntaxItem → Option String
+def readableSyntax? : SyntaxItem → Option String
   | .terminal text => some (quote text)
   | .nonTerminal name => some name
   | _ => none
 
-private def readableTerm? (rule : GrammarRule) : Option String := do
+def readableTerm? (rule : GrammarRule) : Option String := do
   if rule.evalPolicy?.isSome || rule.algebra?.isSome then none else do
     let parameters ← rule.params.mapM readableParameter?
     let syntaxRows ← rule.syntaxPattern.mapM readableSyntax?
@@ -62,28 +67,28 @@ private def readableTerm? (rule : GrammarRule) : Option String := do
       " |- " ++ String.intercalate " " syntaxRows ++ " : " ++ rule.category ++ ";")
 
 mutual
-  private def readablePattern? : Pattern → Option String
+  def readablePattern? : Pattern → Option String
     | .fvar name => some name
     | .apply head arguments => do
         pure (quote head ++ "(" ++ String.intercalate ", " (← readablePatterns? arguments) ++ ")")
     | _ => none
 
-  private def readablePatterns? : List Pattern → Option (List String)
+  def readablePatterns? : List Pattern → Option (List String)
     | [] => some []
     | first :: rest => do pure ((← readablePattern? first) :: (← readablePatterns? rest))
 end
 
-private def readablePremise? : Premise → Option String
+def readablePremise? : Premise → Option String
   | .congruence source target => do
       pure ((← readablePattern? source) ++ " ~> " ++ (← readablePattern? target))
   | .relationQuery relation arguments => do
       pure (quote relation ++ "(" ++ String.intercalate ", " (← readablePatterns? arguments) ++ ")")
   | _ => none
 
-private def readableBinding? (binding : String × TypeExpr) : Option String := do
+def readableBinding? (binding : String × TypeExpr) : Option String := do
   pure (binding.1 ++ ":" ++ (← readableType? binding.2))
 
-private def readableRule? (rule : RewriteRule) : Option String := do
+def readableRule? (rule : RewriteRule) : Option String := do
   if rule.bindings.isSome then none else do
     let context ← rule.typeContext.mapM readableBinding?
     let premises ← rule.premises.mapM readablePremise?
@@ -94,7 +99,7 @@ private def readableRule? (rule : RewriteRule) : Option String := do
 /-- A readable subset of the historical theory-builder surface. Unsupported
 fields return `none`; no complete-core field is silently erased. The native
 reader must independently demonstrate the source-to-core correspondence. -/
-private def readableModule? (language : LanguageDef) : Option String := do
+def readableModule? (language : LanguageDef) : Option String := do
   if !language.equations.isEmpty then none else do
     let types ← language.types.mapM readableTypeDecl?
     let terms ← language.terms.mapM readableTerm?

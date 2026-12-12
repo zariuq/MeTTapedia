@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LiteralHoleRunCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.LiteralHoleRunCompilation
 
 /-!
 # Literal-head separation after compact template compilation
@@ -14,6 +16,8 @@ recognizer inspects only the compiled source value, so different guests may
 select the optimization without extending the generic runtime or its opcode
 vocabulary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LiteralHeadSeparationCompilation
 

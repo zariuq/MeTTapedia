@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
 
 /-!
 # Orbit and stabilizer: joint renaming and automorphisms of a record are one action
@@ -22,6 +24,8 @@ isomorphisms between escaped states with one record are the label-keeping automo
 (`AnnotatedRuns.renaming_iso_iff_relative`), and an escaped state whose record is renamed is
 isomorphic to its renamed-back state with the original record (`AnnotatedRuns.renaming_slice`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

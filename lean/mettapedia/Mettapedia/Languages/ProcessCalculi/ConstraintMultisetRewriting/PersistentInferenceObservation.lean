@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCompleteness
 
 /-!
 # Proof observation of physical execution and its exact converse
@@ -9,6 +11,9 @@ proof-vector observation only. Surjectivity is supplied by the actual source
 compiler, not postulated as a field of execution. Cut is realized by continuing
 at the first execution's physical endpoint and selecting its actual outputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

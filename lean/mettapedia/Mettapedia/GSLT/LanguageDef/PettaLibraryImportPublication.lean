@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.PettaOrderedLibraryResolution
+module
+
+public import Mettapedia.GSLT.LanguageDef.PettaOrderedLibraryResolution
 
 /-!
 # Atomic publication of prepared PeTTa library roots
@@ -18,6 +20,8 @@ authority for PeTTa's nondeterministic `library` relation, so repeated imports
 retain repeated root occurrences even when they update the same mount key.
 Refusal acts as the identity on both views.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

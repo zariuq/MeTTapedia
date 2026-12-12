@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
 
 /-!
 # Ambient substitution on the existing abstract binding trees
@@ -13,6 +15,8 @@ This is an ambient-substitution profile, not a higher-order metavariable
 unification algorithm. Contextual metavariable spines and beta/eta conversion
 require their own solver and preservation laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

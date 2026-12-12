@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogParserHeight
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogParserHeight
+
+@[expose] public section
 
 /-! An independent complete reference forest for the authored Datalog
 grammar. Native packed forests can be compared with its complete catalogue;
@@ -37,3 +41,5 @@ theorem validateNativeCoverage_sound (input : List Nat) (forest : Forest)
   validateCatalogueCoverage_sound (completeCatalogue input) accepted
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourceReader
+
+end

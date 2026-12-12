@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetUniverses
-import Mettapedia.TypeTheory.UniverseLevel.Offsets
-import Mettapedia.TypeTheory.UniverseLevel.Notation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetUniverses
+public import Mettapedia.TypeTheory.UniverseLevel.Offsets
+public import Mettapedia.TypeTheory.UniverseLevel.Notation
 
 /-!
 # The tower of closed universes over a level order
@@ -56,6 +58,8 @@ the stage at `ω`, and the stage at `ω` is the least closed universe with these
 Negative example: the union of the stages below `ω` is not a closed universe, and the
 stage at `ω` is not the least closed universe around any single stage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

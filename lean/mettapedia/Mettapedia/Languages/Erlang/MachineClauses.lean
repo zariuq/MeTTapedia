@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.MachineMatching
+module
+
+public import Mettapedia.Languages.Erlang.MachineMatching
 
 /-!
 # The machine's clause choice and fault raising
@@ -11,6 +13,9 @@ machine with that diagnostic. Each is a dispatch group whose first match compute
 its function (`…_dispatches`), whose arms are sound (`…_sound`) and whose lowered rules make every closed step relation
 answer it (`…_complete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

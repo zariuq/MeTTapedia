@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyDirect
-import Mettapedia.Languages.MeTTa.HE.OwnershipInvariant
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyDirect
+public import Mettapedia.Languages.MeTTa.HE.OwnershipInvariant
 
 /-!
 # Explicit-Stack Typed Ordinary Application Machine
@@ -15,6 +17,9 @@ evaluation, dependent-domain selection and owned runtime frames is separate.
 - `stepConfig_spec` — executable step realizes inductive step
 - `machineRun_reaches` — fuel runner induces reachability
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -950,7 +955,7 @@ theorem typedApplyMachine_cancel_prefix (eval1 applyEnv mergeEnv extendBinder is
   refine ⟨_, typedApplyMachine_budget_residual
     eval1 applyEnv mergeEnv extendBinder isTrivial st budget⟩
 
-private def duplicateArgument : Atom → Atom → Bindings → ResultList :=
+def duplicateArgument : Atom → Atom → Bindings → ResultList :=
   fun _ _ env => [(.symbol "value", env), (.symbol "value", env)]
 
 /-- Two equal argument occurrences produce two equal calls in source order. -/

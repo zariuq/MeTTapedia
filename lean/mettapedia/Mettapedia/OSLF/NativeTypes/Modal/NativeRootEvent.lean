@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventTyping
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventTyping
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
 
 /-!
 # Scoped recursive execution answers enter the native event family
@@ -9,6 +11,9 @@ For a generated root schema, this constructs the actual licensed occurrence
 receipt, retaining its complete recursive premise history and specified RHS.
 The plan may be the independently refined recursive-admission plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

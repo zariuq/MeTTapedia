@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditClosedForm
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditClosedForm
 
 /-!
 # Spectral geometry of settled credit
@@ -14,6 +16,9 @@ perturbation theorem charges a nonlinear credit remainder in norm.  Finally,
 an explicit diagonal field shows that two settling schedules can select
 different directions once curvature is not scalar.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

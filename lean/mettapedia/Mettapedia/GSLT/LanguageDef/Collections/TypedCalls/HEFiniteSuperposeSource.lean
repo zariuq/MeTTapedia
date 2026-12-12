@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessSquareCollection
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessSquareCollection
 
 /-!
 # Finite superposition at the typed square source boundary
@@ -11,6 +13,8 @@ The multiplication operation and checked first-success worker are unchanged.
 The source application and the delivered argument packets are kept separate:
 the source argument of sq is a superpose call, not an integer literal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

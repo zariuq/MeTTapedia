@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
 
 /-!
 # Factoring spine actions through conversions
@@ -9,6 +11,9 @@ and move a suffix beneath a leading argument. Input and output conversions
 are retained and moved to the corresponding side of the composition. No
 formation of an arbitrary proposed input type is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

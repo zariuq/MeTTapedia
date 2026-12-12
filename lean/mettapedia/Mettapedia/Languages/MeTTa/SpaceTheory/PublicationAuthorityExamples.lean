@@ -1,4 +1,34 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.EnteredPublication
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EnteredPublication
+
+import all Mettapedia.Languages.MeTTa.SpaceTheory.EnteredPublication
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # A prepared firing does not carry a write facet
@@ -86,20 +116,20 @@ open Mettapedia.GSLT.Contracts.ReadWindowCuts (Cut)
 open Mettapedia.Machines.VersionedValidation
 open EnteredTheory
 
-private def history : History 1 Unit Unit := fun _ _ => ()
-private def query : Query Nat Atom Nat Atom Unit Unit := fun key => .pure (answers.list key.condition key.2)
-private def version := countingVersion history id
+def history : History 1 Unit Unit := fun _ _ => ()
+def query : Query Nat Atom Nat Atom Unit Unit := fun key => .pure (answers.list key.condition key.2)
+def version := countingVersion history id
 
-private def readWorld : World 1 Nat Atom Atom Nat Unit Unit Unit :=
+def readWorld : World 1 Nat Atom Atom Nat Unit Unit Unit :=
   ⟨matcher, answers.table, [rule], query, history, id, version, countingVersion_isVersioning,
     0, StampedAsks.capture plan, fun _ _ => true⟩
 
-private def receiver : EnteredPublication.Receiver 1 Nat :=
+def receiver : EnteredPublication.Receiver 1 Nat :=
   ⟨fun _ => seals, fun _ => protectedHeads,
     fun snapshot => held (if snapshot.val = 0 then Rights.sealOnly else Rights.unsealOnly), fun _ _ => before⟩
 
-private def liveWorld := EnteredPublication.managed readWorld receiver 3 [0] 7 7
-private def paused := liveWorld.advance 0 [] (begin 0 .compiled (.run 1 before) [.publish, .pass])
+def liveWorld := EnteredPublication.managed readWorld receiver 3 [0] 7 7
+def paused := liveWorld.advance 0 [] (begin 0 .compiled (.run 1 before) [.publish, .pass])
 
 /-- Keep the same continuation and read authority. Only the live facet differs. The
 authorized writer publishes both takes; after losing that facet the same call is refused. -/
@@ -117,3 +147,5 @@ theorem handback_checks_current_facet :
 end Handback
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.PublicationAuthority.Examples
+
+end

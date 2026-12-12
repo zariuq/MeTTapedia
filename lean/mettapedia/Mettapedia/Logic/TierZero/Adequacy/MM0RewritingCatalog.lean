@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingSchedules
-import Mettapedia.Languages.MM0.Kernel.FirstOrderTheories
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingSchedules
+public import Mettapedia.Languages.MM0.Kernel.FirstOrderTheories
 
 /-!
 # The finite MM0 rule catalog covers every declared inference scheme
@@ -7,6 +9,9 @@ import Mettapedia.Languages.MM0.Kernel.FirstOrderTheories
 The catalog is computed from the actual declaration tables. The imported
 context-sort lemma is general; no first-order restriction is imposed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

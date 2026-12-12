@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CellHeapUndoCompaction
-import Mettapedia.Machines.CellHeapCollectedExecution
+module
+
+public import Mettapedia.Machines.CellHeapUndoCompaction
+public import Mettapedia.Machines.CellHeapCollectedExecution
 
 /-!
 # Report traces through repeated cell-heap collection
@@ -10,6 +12,8 @@ rename live addresses in the current environment and in saved choices, but
 do not consume a logical report tick. A held packet uses its own address
 space, independent of subsequent allocation, rollback, and packing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -122,7 +126,7 @@ inductive Instruction (Label : Type) where
   | compactHistory
   | checkpoint (mode : Mode) (retained : Finset Nat)
 
-private def ordinaryStep (reference : Reference Label) (command : Command (TermNode Label)) :
+def ordinaryStep (reference : Reference Label) (command : Command (TermNode Label)) :
     Option (Reference Label × Frame Label) :=
   (mapStep reference.env command).map fun next => ({reference with env := next.1}, some next.2)
 

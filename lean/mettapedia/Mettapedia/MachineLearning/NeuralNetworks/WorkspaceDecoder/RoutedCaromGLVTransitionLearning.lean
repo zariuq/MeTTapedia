@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromGLVLocalDirectionality
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromGLVLocalDirectionality
 
 /-!
 # Routed CAROM: delayed GLV transition learning
@@ -25,6 +27,8 @@ directions.  They do not claim convergence of a learned sequence under
 time-varying activities, existence or robustness of a global heteroclinic
 cycle, or realization by a trained routed carrier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

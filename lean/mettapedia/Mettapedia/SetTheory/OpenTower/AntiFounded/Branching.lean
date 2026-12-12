@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.ClosedStages
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.ClosedStages
 
 /-!
 # The anti-founded universes `B_κ`: hereditarily fewer than `κ` members
@@ -27,6 +29,8 @@ well-founded part is exactly `V_κ` (`toZFSet_branching`).
 it (`ofZFSet_vonNeumann_omega_notMem_branching`): it has infinitely many members. For a finite
 `κ ≥ 1`, `branching κ` is not closed (`hclosed_branching_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteractionValidation
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteractionValidation
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Binder-local activation in the finite Cost lambda calculus
@@ -16,6 +18,9 @@ The generated language is the selected beta fragment.  The results do not
 assert arbitrary contextual reduction or identify structural free-variable
 substitution with the runtime matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

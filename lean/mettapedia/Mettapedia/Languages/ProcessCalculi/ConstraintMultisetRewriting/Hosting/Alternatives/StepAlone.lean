@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
 
 /-!
 # What the bag is a function of, and which equations count as distinct
@@ -7,9 +9,11 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.A
   start state and the identity of the query's row only (`CompleteWord`, `FinishedWord`, `wordAnswer`
   mention no source program). `counted_once_unique`: the multiset that counts each complete word once
   is unique, so the right side is a function of those three.
-* The hypotheses stay hypotheses on a source program: the translation is not injective
-  (`same_translation_two_bags`: one translated program, two source programs, bags `{one, one}` and
-  `{one}`).
+* The hypotheses stay hypotheses on a source program: the set of rules of a translation does not
+  determine the source program (`same_support_two_bags`: one set of rules, two source programs, bags
+  `{one, one}` and `{one}`); the translation as a bag does tell these two apart, the schema at two
+  sites and at one, and the bag read off words of sites needs no hypothesis of distinct schemas
+  (`SiteClasses`).
 * `same_word_same_answer` does not ask for a plain program: the two rules of `let` are rules of every
   translation (`let_rules_translated`), and two histories with one word of rules show the same answer
   whether or not that word has them (`let_words_same_answer`).
@@ -17,6 +21,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.A
   at its own site, has two different schemas; the hypothesis of distinct schemas holds of that
   program of two equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -289,14 +295,17 @@ theorem onceP_source :
   · show Config.answers (D := D) ⟨W0.fresh, {calledDone}⟩ = _
     rw [answers_singleton calledDone_finished matchedStore_live, calledDone_answer]
 
-/-- **One translated program, two source programs, two bags.** -/
-theorem same_translation_two_bags :
-    translate N dupP = translate N onceP ∧
+/-- **One set of rules, two bags of rules, two source programs, two bags of answers.** -/
+theorem same_support_two_bags :
+    (translate N dupP).support = (translate N onceP).support ∧
+      (translate N dupP).multiplicity (schema N (eqAt [1])) =
+        (translate N onceP).multiplicity (schema N (eqAt [1])) + 1 ∧
       (∃ C : Config mkeys [] () MTy, Runs D dupP supply (Config.initial (fun _ => 0) q3) C ∧
         C.Quiescent (D := D) dupP supply ∧ C.answers (D := D) = {{csym "one"}, {csym "one"}}) ∧
       (∃ C : Config mkeys [] () MTy, Runs D onceP supply (Config.initial (fun _ => 0) q3) C ∧
         C.Quiescent (D := D) onceP supply ∧ C.answers (D := D) = {{csym "one"}}) :=
-  ⟨translate_duplicate N onceP (List.mem_singleton_self _) [2], q3_source, onceP_source⟩
+  ⟨translate_duplicate_support N onceP (List.mem_singleton_self _) [2],
+    translate_duplicate_multiplicity N onceP (eqAt [1]) [2], q3_source, onceP_source⟩
 
 end SameTranslation
 
@@ -354,7 +363,7 @@ end TwoSites
 #print axioms let_rules_translated
 #print axioms let_words_same_answer
 #print axioms onceP_source
-#print axioms same_translation_two_bags
+#print axioms same_support_two_bags
 #print axioms varAt_schema_ne
 #print axioms two_sites_distinct
 

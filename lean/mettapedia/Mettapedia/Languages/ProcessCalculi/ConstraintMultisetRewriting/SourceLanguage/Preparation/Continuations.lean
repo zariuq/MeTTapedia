@@ -1,6 +1,38 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Evaluate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.OrderedAgenda
-import Mettapedia.Machines.ScopedCommit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Evaluate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.OrderedAgenda
+public import Mettapedia.Machines.ScopedCommit
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Evaluate
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.OrderedAgenda
+import all Mettapedia.Machines.ScopedCommit
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Continuation passing and its ordered machine
@@ -77,7 +109,7 @@ def advanceCPS (state : State κ Γ star D.Ty Storage) (chosen : Fin state.agend
         charge strategy (state.source machine.spaces) branch reply.branches⟩
   else none
 
-private def publish (state : State κ Γ star D.Ty Storage) (chosen : Fin state.agenda.length)
+def publish (state : State κ Γ star D.Ty Storage) (chosen : Fin state.agenda.length)
     (reply : Reply machine state.world (state.agenda.get chosen)) : Transition κ Γ star D.Ty Storage :=
   ⟨⟨reply.world', OrderedAgenda.replace state.agenda chosen reply.branches⟩,
     charge strategy (state.source machine.spaces) (state.agenda.get chosen) reply.branches⟩
@@ -173,3 +205,5 @@ theorem run_add (schedule : Scheduler machine strategy) (initial remaining : Nat
     | some transition => simp [ih transition.next]
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Machine
+
+end

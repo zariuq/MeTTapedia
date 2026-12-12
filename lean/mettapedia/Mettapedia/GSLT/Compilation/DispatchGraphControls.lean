@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.DispatchGraphQueries
-import Mettapedia.GSLT.Compilation.DispatchRunControls
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchGraphQueries
+public meta import Mettapedia.GSLT.Compilation.DispatchGraphQueries
+public import Mettapedia.GSLT.Compilation.DispatchRunControls
+public meta import Mettapedia.GSLT.Compilation.DispatchRunControls
 
 /-! # A guard that may proceed or wait forever
 
@@ -7,6 +11,9 @@ Both programs in each comparison pass the public module generator. Pairing
 one guest declaration with the other's emitted code exercises the comparison
 on an incorrect lowering as well as a faithful one.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchGraphObservations.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBoolean
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBoolean
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternSource
 
 /-! Returning a match scrutinee and advancing the clause cursor retain the
 authored clause order. The empty cursor represents source match failure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

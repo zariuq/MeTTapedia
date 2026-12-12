@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWhereQueryExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWhereQueryExecution
 
 /-!
 # Complementary receiver executions with a genuinely bound continuation
@@ -9,6 +11,9 @@ are a parallel pair of actual outputs and the null process. Matching,
 continuation substitution, query-row histories and the complete retained
 capture are checked against the executable scoped interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

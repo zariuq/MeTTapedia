@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexInternalGeneration
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTarget
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexInternalGeneration
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTarget
 
 /-!
 # Internal generation and faithful restriction for authored rho contexts
@@ -8,6 +10,9 @@ The actual two-sorted rho context presentation satisfies internal finite-
 limit generation. Consequently a map of left-exact interpretations in any
 finitely complete target is determined by its values on rho contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

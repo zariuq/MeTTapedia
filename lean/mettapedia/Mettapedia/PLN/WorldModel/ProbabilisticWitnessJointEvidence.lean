@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.ProbabilisticWitnessComposition
-import Mettapedia.PLN.Evidence.PLNJointEvidence
-import Mettapedia.PLN.InferenceControl.CertifiedChaining.DependenceAwareChainComposition
+module
+
+public import Mettapedia.PLN.WorldModel.ProbabilisticWitnessComposition
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
+public import Mettapedia.PLN.InferenceControl.CertifiedChaining.DependenceAwareChainComposition
 
 /-!
 # Factor-tree witnesses in the existing PLN evidence semantics
@@ -13,6 +15,9 @@ an abstract finite equivalence, not a BDD variable-order compiler.
 The source-overlap bridge keeps conjunction of a composed proof's premises
 distinct from disjunction of alternative proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

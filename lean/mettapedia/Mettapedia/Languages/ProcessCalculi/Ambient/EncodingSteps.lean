@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingLaws
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingLaws
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
 
 /-!
 # Equivalent ambient processes have equivalent located forms
@@ -21,6 +23,9 @@ binder of a name or of a capability, so the reading carries a frame of both sort
 - L. Gregory Meredith and Matthias Radestock, "Namespace Logic: A Logic for a Reflective
   Higher-Order Calculus", *ENTCS* 141(5):49–67 (2005).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -114,10 +119,11 @@ theorem lcap_fill {free : FreeTypeContext} {bound : List TypeExpr} {here capabil
 theorem linput_fill {free : FreeTypeContext} {bound : List TypeExpr} {label sort : String}
     (listed : (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")]) {here first second : Pattern}
     (hereTyped : HasType locatedCalc free bound here nameType)
-    (equivalent : ProcEquiv locatedCalc locatedBlock free (.base sort :: bound) first second) :
-    ProcEquiv locatedCalc locatedBlock free bound (.apply label [here, .lambda none first])
-      (.apply label [here, .lambda none second]) :=
-  SortedEquiv.fill (.apply label [here] (.lambda none .hole) [])
+    (equivalent : ProcEquiv locatedCalc locatedBlock free (.base sort :: bound) first second)
+    (binder : Option String := none) :
+    ProcEquiv locatedCalc locatedBlock free bound (.apply label [here, .lambda binder first])
+      (.apply label [here, .lambda binder second]) :=
+  SortedEquiv.fill (.apply label [here] (.lambda binder .hole) [])
     (fun _ typed => linput_typed listed hereTyped typed) equivalent
 
 /-- One argument at one place: the others are none. -/
@@ -247,7 +253,7 @@ theorem abstraction_context {language : LanguageDef} {free : FreeTypeContext} {b
     ∃ binder body, inner = .lambda binder body := by
   cases typed with
   | cons representation _ _ _ =>
-      obtain ⟨_, isLambda⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+      obtain ⟨_, _, isLambda⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
       cases inner with
       | hole => exact absurd isLambda (notLambda _ _)
       | lambda binder inner => exact ⟨binder, inner, rfl⟩
@@ -399,15 +405,15 @@ theorem located_fill {free : FreeTypeContext} (names : NameContext free) {source
             simp only [List.nil_append] at argumentsTyped
             obtain ⟨binder, body, rfl⟩ := abstraction_context (source_notLambda shape) argumentsTyped
             simp only [OneHoleContext.fill, List.nil_append] at small sourceTyped targetTyped sourceObject targetObject ⊢
-            obtain ⟨rfl, bodyTyped⟩ := nu_inv sourceTyped
-            obtain ⟨-, targetBodyTyped⟩ := nu_inv targetTyped
+            have bodyTyped := nu_inv sourceTyped
+            have targetBodyTyped := nu_inv targetTyped
             have bodySmall : size (body.fill source) < fuel := by simp only [size, sizeList] at small; omega
             rw [encode_nu, encode_nu]
             exact restrict_fill (language := locatedCalc) (block := locatedBlock)
               (located_fill names shape fuel body bodySmall (frame.lift (sort := nameType) (.inl rfl))
                 (shiftName_sorted nameType hereTyped) (shiftName_object hereObject) bodyTyped targetBodyTyped
                 (by simpa [isObjectPattern, isObjectPatternList] using sourceObject)
-                (by simpa [isObjectPattern, isObjectPatternList] using targetObject))
+                (by simpa [isObjectPattern, isObjectPatternList] using targetObject)) binder
           · obtain ⟨rfl, rfl⟩ := positions_one length
             simp only [List.nil_append] at small sourceTyped targetTyped sourceObject targetObject ⊢
             have innerTyped := rep_inv sourceTyped; have targetInnerTyped := rep_inv targetTyped
@@ -476,22 +482,23 @@ theorem located_fill {free : FreeTypeContext} (names : NameContext free) {source
                simp only [OneHoleContext.fill, List.nil_append] at small sourceTyped targetTyped sourceObject targetObject ⊢
                have bodySmall : size (body.fill source) < fuel := by simp only [size, sizeList] at small; omega
                first
-                 | (obtain ⟨rfl, bodyTyped⟩ := input_inv (sort := "Name") List.mem_cons_self sourceTyped
-                    obtain ⟨-, targetBodyTyped⟩ := input_inv (sort := "Name") List.mem_cons_self targetTyped
+                 | (have bodyTyped := input_inv (sort := "Name") List.mem_cons_self sourceTyped
+                    have targetBodyTyped := input_inv (sort := "Name") List.mem_cons_self targetTyped
                     rw [encode_inName, encode_inName]
                     exact linput_fill (sort := "Name") (by simp) hereTyped
                       (located_fill names shape fuel body bodySmall (frame.lift (sort := nameType) (.inl rfl))
                         (shiftName_sorted nameType hereTyped) (shiftName_object hereObject) bodyTyped targetBodyTyped
                         (by simpa [isObjectPattern, isObjectPatternList] using sourceObject)
-                        (by simpa [isObjectPattern, isObjectPatternList] using targetObject)))
-                 | (obtain ⟨rfl, bodyTyped⟩ := input_inv (sort := "Cap") (List.mem_cons_of_mem _ List.mem_cons_self) sourceTyped
-                    obtain ⟨-, targetBodyTyped⟩ := input_inv (sort := "Cap") (List.mem_cons_of_mem _ List.mem_cons_self) targetTyped
+                        (by simpa [isObjectPattern, isObjectPatternList] using targetObject)) binder)
+                 | (have bodyTyped := input_inv (sort := "Cap") (List.mem_cons_of_mem _ List.mem_cons_self) sourceTyped
+                    have targetBodyTyped := input_inv (sort := "Cap") (List.mem_cons_of_mem _ List.mem_cons_self)
+                      targetTyped
                     rw [encode_inCap, encode_inCap]
                     exact linput_fill (sort := "Cap") (by simp) hereTyped
                       (located_fill names shape fuel body bodySmall (frame.lift (sort := capType) (.inr rfl))
                         (shiftName_sorted capType hereTyped) (shiftName_object hereObject) bodyTyped targetBodyTyped
                         (by simpa [isObjectPattern, isObjectPatternList] using sourceObject)
-                        (by simpa [isObjectPattern, isObjectPatternList] using targetObject))))
+                        (by simpa [isObjectPattern, isObjectPatternList] using targetObject)) binder))
             | (obtain ⟨rfl, rfl⟩ := positions_one length
                simp only [List.nil_append] at sourceTyped targetTyped sourceObject targetObject
                have msgObj : isObjectPattern (inner.fill source) = true := by

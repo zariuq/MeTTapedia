@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualWLocalChange
+module
+
+public import Mettapedia.TypeTheory.ContextualWLocalChange
 
 /-!
 # Constructive W reindexing and signature coherence
@@ -8,6 +10,9 @@ are proved by tree induction, with signature and endpoint transports
 made explicit. These operations need no inverse future functor; the
 separate local-inverse construction supplies the stronger equivalences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

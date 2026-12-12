@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.ProblemSolvingMethods
+module
+
+public import Mettapedia.CognitiveArchitecture.ProblemSolvingMethods
 
 /-!
 # Guided algorithmic memory
@@ -19,6 +21,8 @@ change the guide somewhere.  It deliberately does not assume that priorities
 are probabilities: ranks, code lengths, costs, and calibrated probabilities
 are different realizations of the same controller-facing interface.
 -/
+
+@[expose] public section
 
 -- Record coordinates retain their independent universe parameters.
 set_option linter.checkUnivs false

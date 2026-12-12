@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Surreal.DyadicEmbedding
-import Mettapedia.SetTheory.Surreal.PositiveFloor
+module
+
+public import Mettapedia.SetTheory.Surreal.DyadicEmbedding
+public import Mettapedia.SetTheory.Surreal.PositiveFloor
 
 /-!
 # Unbounded priority tiers with finite cost within each tier
@@ -9,6 +11,8 @@ dyadic cost, without needing multiplication or a full ordered-field port.
 Every dyadic has finite birthday, so changing its value cannot cross a tier
 boundary. This is an ordering contract, not a fairness or termination claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

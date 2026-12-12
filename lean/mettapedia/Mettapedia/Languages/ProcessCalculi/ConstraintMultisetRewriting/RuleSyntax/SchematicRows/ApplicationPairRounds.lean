@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationPairRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationPairRuns
 
 /-!
 # A finite snapshot of occurrence pairs has one coherent actual execution
@@ -9,6 +11,9 @@ Composing their actual protected runs therefore accumulates precisely the
 union of the original pair families. Newly made rows are not used as premises
 until a later round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

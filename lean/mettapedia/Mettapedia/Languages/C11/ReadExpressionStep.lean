@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ReadExpressionHead
+module
+
+public import Mettapedia.Languages.C11.ReadExpressionHead
 
 /-!
 # Exhaustive executable contextual expression reductions
@@ -15,6 +17,8 @@ assert termination of C loops, recursion or external interactions. The
 relation preserves the declared pure memory and scope environment. The full
 C11 side-effect and control machine remains an additional obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

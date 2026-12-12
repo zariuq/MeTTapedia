@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeFiniteReadback
-import Mettapedia.Logic.LP.RuntimeMaterialize
+module
+
+public import Mettapedia.Logic.LP.RuntimeFiniteReadback
+public import Mettapedia.Logic.LP.RuntimeMaterialize
 
 /-!
 # Durable finite exception terms for the canonical runtime
@@ -14,6 +16,9 @@ Rational exception graphs are reported by finite readback and remain an
 explicit later boundary.  They are never truncated or mistaken for finite
 terms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeException

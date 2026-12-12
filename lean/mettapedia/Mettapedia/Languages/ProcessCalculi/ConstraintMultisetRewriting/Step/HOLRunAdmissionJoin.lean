@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionEventSpecialization
-import Mettapedia.Languages.HOLLight.CachedDefinitionHistory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionEventSpecialization
+public import Mettapedia.Languages.HOLLight.CachedDefinitionHistory
 
 /-!
 # Admission and finite runs in one received source model
@@ -10,6 +12,9 @@ equations inside the actual mixed run history. Carrier assignments then earn
 the native packet conversions. The path operation consumes the loaded
 admitted-event predicate in this same model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

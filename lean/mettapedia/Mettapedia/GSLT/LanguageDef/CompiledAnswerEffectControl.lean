@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Core.ObservationDemandControl
-import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectProgram
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Core.ObservationDemandControl
+public import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectProgram
 
 /-!
 # Scheduler-neutral control for compiled answer effects
@@ -20,6 +22,8 @@ The physical adapter is partial.  Declining a deterministic operation returns
 `none` to the enclosing evaluator; it never turns the residual program into
 semantic zero.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

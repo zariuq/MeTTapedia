@@ -1,7 +1,22 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.FormulaComparison
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
-import Mettapedia.OSLF.NativeTypes.Runtime.Search
-import Mettapedia.OSLF.NativeTypes.Runtime.Local
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.FormulaComparison
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.FormulaComparison
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public import Mettapedia.OSLF.NativeTypes.Runtime.Search
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Search
+public import Mettapedia.OSLF.NativeTypes.Runtime.Local
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Local
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public import Mettapedia.OSLF.NativeTypes.Runtime.Session
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Session
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

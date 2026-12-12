@@ -1,11 +1,13 @@
-import Mettapedia.UniversalAI.BayesianAgents
-import Mettapedia.UniversalAI.InfiniteHistory
-import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Probability.Process.Stopping
-import Mathlib.Probability.Process.Filtration
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mettapedia.UniversalAI.InfiniteHistory
+public import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.Process.Stopping
+public import Mathlib.Probability.Process.Filtration
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 
 /-!
 # Phase 1: History ↔ Filtration Bridge
@@ -31,6 +33,8 @@ for proving Bayesian consistency.
 - Leike (2016). PhD Thesis, Chapter 7
 - Williams (1991). "Probability with Martingales"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
 

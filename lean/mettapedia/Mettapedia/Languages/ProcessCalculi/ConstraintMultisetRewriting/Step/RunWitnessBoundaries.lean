@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunSwapWitness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentStateGroupoid
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunSwapWitness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentStateGroupoid
 
 /-!
 # Boundary maps retained by swap factorization
@@ -9,6 +11,8 @@ and their inverses. On the actual dependent state groupoid they cancel,
 leaving exactly the supplied continuation boundary. This is stronger than
 existence of some isomorphic endpoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

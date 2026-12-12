@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureDecompositionInformation
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureDecompositionInformation
 
 /-!
 # Uniform information bounds for incremental shortest-feature chains
@@ -8,6 +10,8 @@ actual extraction, reconstruction and strict-saving witnesses. The information
 bound telescopes over these steps. It concerns ideal program lengths, not the
 physical size of an executable archive with its separate framing and metadata.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

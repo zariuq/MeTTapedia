@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViews
-import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViews
+public import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
 
 /-!
 # Stored contextual schemas and shared values
@@ -13,6 +15,8 @@ Changing the shared declaration frame transports retained shared values and the
 captures of retained schemas. Schema locals stay private. In particular a
 later schema may capture a variable created by an earlier rule activation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

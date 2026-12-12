@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkContracts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnOwned
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkContracts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnOwned
 
 /-!
 # Actual owned surface handlers preserve deterministic return marks
@@ -8,6 +10,9 @@ This uses the existing source handlers and their return-recipe laws. Marks
 come from the computed update on the real reached state. Allocation, world
 and collected-answer data are retained, not replayed from an entry snapshot.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

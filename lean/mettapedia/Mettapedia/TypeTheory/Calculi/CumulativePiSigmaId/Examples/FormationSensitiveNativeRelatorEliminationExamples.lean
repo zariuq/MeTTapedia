@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorEliminationPreservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorEliminationPreservation
+import all Init.Prelude
 
 /-!
 # Selected-index and selected-evidence relator controls
@@ -9,6 +12,9 @@ Redirecting only the recursive evidence is not the installed root step.
 These negative controls distinguish raw root evidence and displayed syntax;
 they do not assert failure of whole-profile conversion or arbitrary typing.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

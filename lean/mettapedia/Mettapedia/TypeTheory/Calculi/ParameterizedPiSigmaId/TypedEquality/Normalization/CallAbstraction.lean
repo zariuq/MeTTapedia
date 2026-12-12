@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
 
 /-!
 # Recursive calls abstracted to variables
@@ -24,6 +26,8 @@ A synthesized type reflects up to reduction: a call of `f` synthesizes a
 reduct of the type its declared type assigns after the arguments, and the
 variable it abstracts has that type unreduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

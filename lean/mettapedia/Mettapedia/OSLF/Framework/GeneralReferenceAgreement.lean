@@ -1,7 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticContracts
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.OSLF.Framework.GeneralCanonicalCongruenceAgreement
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticContracts
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.OSLF.Framework.GeneralCanonicalCongruenceAgreement
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # The general typed semantics is the reference relation on first-order profiles
@@ -29,6 +32,9 @@ relation (`FirstOrderProfile.general_step_iff_reference`). With equations, the c
 theory of a language (`langGSLTUsing`) is the reference relation modulo equations when the rules and
 equations are aligned (`langGSLT_step_iff_stepModulo`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -354,7 +360,7 @@ theorem Validation.firstOrderQueryInputs {provider : GeneralPremise.ProviderSnap
 
 #print axioms Validation.firstOrderQueryInputs
 
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName)
 
 /-- A typed scoped freshness witness supplies the actual literal reference
 base premise, at any quantifier depth. -/
@@ -735,7 +741,7 @@ theorem query_toReference_bindings {environment : GeneralPremise.Environment} {c
     agreement supported held
 
 
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName)
 
 /-- Completed bindings of recursive quantified validation retain exact
 ordinary readback while the reference witnesses are constructed. -/
@@ -1922,6 +1928,20 @@ theorem firstOrder_step_readback (sites : Pattern) (bindings : Bindings) {source
       exact ReferenceStep.applyBindingsScoped_eq_applyBindings_of_notDeeper sites bindings 0 _
         (firstOrder_notDeeper sites (.constructor label arguments children))
 
+/-- **A binder-free source, read at sites that capture every metavariable at the root, is instantiated plainly by
+the capture convention**: every value is used where it was captured. -/
+theorem binderFree_step_moved (sites : Pattern) (bindings : Bindings) {source target : Pattern}
+    (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0) (shape : binderFree source = true) :
+    ReferenceStep.applyBindingsMoved? sites bindings (ReferenceStep.stepDepth sites (.congruence source target))
+      source = some (applyBindings bindings source) :=
+  ReferenceStep.instantiate_source sites bindings (premise := .congruence source target) (by
+    cases source with
+    | fvar => rfl
+    | lambda | multiLambda | subst => simp only [binderFree, Bool.false_eq_true] at shape
+    | bvar | apply | collection =>
+        exact Bool.and_eq_true_iff.mpr
+          ⟨binderFree_notDeeper sites shape, ReferenceStep.keepsCaptures_of_captureDepth_zero rooted _⟩) rfl
+
 /-- Actual declared schema roles in the caller fibre, together with retained
 finite-rest flow, reconstruct a recursive root of a rule whose left side reads
 by the capture convention. The original rule ordinal, occurrence table, raw
@@ -2063,6 +2083,23 @@ theorem DirectedValidation.step_shape {premise : Premise} {source target : Patte
     (endpoints : ReferenceStep.stepEndpoints premise = some (source,target)) :
     premise = .congruence source target ∧ FirstOrder source ∧ FirstOrder target :=
   DirectedValidationWith.step_shape shape endpoints
+
+/-- A directed premise adds binding sites only at the root. -/
+theorem DirectedValidationWith.addsRootSites {Schema : Pattern → Prop} [BinderFreeSyntax Schema] {premise : Premise}
+    (shape : DirectedValidationWith Schema premise) : ReferenceStep.addsRootSites premise = true := by
+  cases shape with
+  | query _ shapes =>
+      exact binderFreeList_of_members fun argument member => BinderFreeSyntax.binderFree (shapes argument member)
+  | freshness _ => rfl
+  | step _ targetShape => exact BinderFreeSyntax.binderFree targetShape
+  | quantified _ => rfl
+
+/-- **A rule with recursively binder-free schemas captures every metavariable at the root.** -/
+theorem directed_captureSites_root {Schema : Pattern → Prop} [BinderFreeSyntax Schema] {rule : RewriteRule}
+    (left : Schema rule.left) (premises : ∀ premise ∈ rule.premises, DirectedValidationWith Schema premise) :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
+  ReferenceStep.captureSitesOf_root (BinderFreeSyntax.binderFree left)
+    (List.all_eq_true.mpr fun premise member => (premises premise member).addsRootSites)
 
 /-- Row eligibility consists of actual source typing, binding, flow and syntax
 facts, and the reading of both sides by the capture convention. No premise or
@@ -2361,7 +2398,7 @@ theorem step_target_fromReference {environment : GeneralPremise.Environment}
 #print axioms step_target_fromReference
 
 
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName)
 
 mutual
 /-- Every literal firing with recursively binder-free schemas has an actual
@@ -2388,7 +2425,8 @@ theorem directed_root_toReference_of_forward {Schema : Pattern → Prop} [Binder
         sameSpec.symm ▸ sourceFlow
       simp only [GeneralPremise.rulePremisesAdmitted,Bool.and_eq_true] at flow
       obtain ⟨witnesses,result,premisesValid,completedReadback⟩ := directed_premises_toReference_of_forward
-        profile relEnv reads (ReferenceStep.captureSites rule) row.premises zero capturedTyped captures flow.1 held
+        profile relEnv reads (ReferenceStep.captureSites rule) (directed_captureSites_root row.left row.premises)
+        row.premises zero capturedTyped captures flow.1 held
       have completedRoots := (held.typed capturedTyped).rootValues zero
       have rhs := binderFree_instantiation_readout (BinderFreeSyntax.binderFree row.right) completedRoots reduct
       have ordinaryRhs : applyBindings result rule.right = target :=
@@ -2409,7 +2447,8 @@ theorem directed_premises_toReference_of_forward {Schema : Pattern → Prop} [Bi
     (reads : ReadsProvider relEnv environment.provider)
     {context : GeneralPremise.Context} {premises : List Premise} {initial final : Assignment}
     {events : List GeneralPremise.Event} {available : List String} {bindings : Bindings}
-    (sites : Pattern) (shapes : ∀ premise ∈ premises,DirectedValidationWith Schema premise)
+    (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
+    (shapes : ∀ premise ∈ premises,DirectedValidationWith Schema premise)
     (zero : GeneralPremise.checkZeroDependencies context.spec = true)
     (typed : GeneralPremise.TypedAssignment environment context initial)
     (agreement : BindingAgreement available initial bindings)
@@ -2424,9 +2463,9 @@ theorem directed_premises_toReference_of_forward {Schema : Pattern → Prop} [Bi
   | .cons head tail => by
       simp only [GeneralPremise.premisesFlow,Bool.and_eq_true] at supported ⊢
       obtain ⟨witness,middle,headValid,next⟩ := directed_premise_toReference_of_forward profile relEnv reads
-        (shapes _ (List.mem_cons_self ..)) sites zero typed agreement supported.1 head
+        (shapes _ (List.mem_cons_self ..)) sites rooted zero typed agreement supported.1 head
       obtain ⟨witnesses,result,tailValid,completed⟩ := directed_premises_toReference_of_forward profile relEnv reads (context := context.next)
-        sites (fun later member => shapes later (List.mem_cons_of_mem _ member)) zero
+        sites rooted (fun later member => shapes later (List.mem_cons_of_mem _ member)) zero
         (head.typed typed) next supported.2 tail
       exact ⟨witness::witnesses,result,.cons headValid tailValid,completed⟩
  termination_by structural held
@@ -2436,7 +2475,7 @@ induction on the actual child derivations, rather than assuming a child bridge. 
 theorem directed_premise_toReference_of_forward {Schema : Pattern → Prop} [BinderFreeSyntax Schema] {environment : GeneralPremise.Environment}
     (profile : DirectedForwardProfile Schema environment) (relEnv : Engine.RelationEnv)
     (reads : ReadsProvider relEnv environment.provider) {premise : Premise}
-    (shape : DirectedValidationWith Schema premise) (sites : Pattern)
+    (shape : DirectedValidationWith Schema premise) (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     {context : GeneralPremise.Context} {initial final : Assignment} {event : GeneralPremise.Event}
     {available : List String} {bindings : Bindings}
     (zero : GeneralPremise.checkZeroDependencies context.spec = true)
@@ -2486,11 +2525,12 @@ theorem directed_premise_toReference_of_forward {Schema : Pattern → Prop} [Bin
             (applyBindings_eq_of_lookup_agreement source (fun key _ =>
               (agreement.lookups key).symm.trans (ordinary_lookup initial key).symm)).trans sourceRead
           obtain ⟨childBindings,childWitnesses,childValid⟩ := directed_root_toReference_of_forward profile relEnv reads child
-          have scopedSource := (binderFree_step_readback sites bindings (target := target) (BinderFreeSyntax.binderFree sourceShape)).trans rawSource
-          rw [← scopedSource] at childValid
+          have movedSource := binderFree_step_moved sites bindings (target := target) rooted
+            (BinderFreeSyntax.binderFree sourceShape)
+          rw [rawSource] at movedSource
           obtain ⟨extension,result,targetRaw,merged,next⟩ := step_target_toReference_recursive zero (BinderFreeSyntax.binderFree targetShape)
             finalTyped agreement targetMatched
-          exact ⟨_,result,.step rfl childValid targetRaw merged,next⟩
+          exact ⟨_,result,.step rfl movedSource childValid targetRaw merged,next⟩
   | .scopedStep _ _ _ _ => by cases shape
   | .quantified (collection := collection) (parameter := parameter) (body := body) read validated => by
       cases shape with
@@ -2506,7 +2546,8 @@ theorem directed_premise_toReference_of_forward {Schema : Pattern → Prop} [Bin
             simp only [GeneralPremise.premiseFlow,Bool.and_eq_true] at parts
             exact parts.2
           obtain ⟨witnesses,bodiesValid⟩ := directed_elements_toReference_of_forward profile relEnv reads bodyShape
-            (ReferenceStep.bodySites sites collection parameter) zero agreement localSupported validated
+            (ReferenceStep.bodySites sites collection parameter) (ReferenceStep.bodySites_root rooted collection parameter)
+            zero agreement localSupported validated
           exact ⟨.forAll witnesses,bindings,.forAll carrier bodiesValid,by
             simpa only [GeneralPremise.premiseFlow,finalEq] using agreement⟩
  termination_by structural held
@@ -2519,7 +2560,7 @@ theorem directed_elements_toReference_of_forward {Schema : Pattern → Prop} [Bi
     {context : GeneralPremise.Context} {body : Premise} {parameter : String} {ordinal : Nat}
     {items : List Pattern} {initial final : Assignment} {events : List (Nat × Pattern × List GeneralPremise.Event)}
     {available : List String} {bindings : Bindings}
-    (shape : DirectedValidationWith Schema body) (sites : Pattern)
+    (shape : DirectedValidationWith Schema body) (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     (zero : GeneralPremise.checkZeroDependencies context.spec = true)
     (agreement : BindingAgreement available initial bindings)
     (supported : (GeneralPremise.premiseFlow environment.language environment.provider context.rule context.spec
@@ -2530,9 +2571,9 @@ theorem directed_elements_toReference_of_forward {Schema : Pattern → Prop} [Bi
   | .nil => ⟨[],.nil⟩
   | .cons localTyped bodyHeld tail => by
       obtain ⟨witness,result,bodyValid,_⟩ := directed_premise_toReference_of_forward profile relEnv reads (context := context.quantified) shape sites
-        zero localTyped (bindingAgreement_bindParameter agreement parameter context.bound _)
+        rooted zero localTyped (bindingAgreement_bindParameter agreement parameter context.bound _)
         supported bodyHeld
-      obtain ⟨witnesses,tailValid⟩ := directed_elements_toReference_of_forward profile relEnv reads shape sites zero
+      obtain ⟨witnesses,tailValid⟩ := directed_elements_toReference_of_forward profile relEnv reads shape sites rooted zero
         agreement supported tail
       exact ⟨witness::witnesses,.cons bodyValid tailValid⟩
  termination_by structural held
@@ -2572,7 +2613,8 @@ theorem directed_premises_toReference {Schema : Pattern → Prop} [BinderFreeSyn
     (reads : ReadsProvider relEnv environment.provider)
     {context : GeneralPremise.Context} {premises : List Premise} {initial final : Assignment}
     {events : List GeneralPremise.Event} {available : List String} {bindings : Bindings}
-    (sites : Pattern) (shapes : ∀ premise ∈ premises,DirectedValidationWith Schema premise)
+    (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
+    (shapes : ∀ premise ∈ premises,DirectedValidationWith Schema premise)
     (specification : context.spec = GeneralRuleBindingInference.inferredSpec context.rule)
     (typed : GeneralPremise.TypedAssignment environment context initial)
     (agreement : BindingAgreement available initial bindings)
@@ -2582,13 +2624,13 @@ theorem directed_premises_toReference {Schema : Pattern → Prop} [BinderFreeSyn
     ∃ witnesses result,ReferenceStep.PremisesValid relEnv environment.language sites bindings premises witnesses result ∧
       BindingAgreement (GeneralPremise.premisesFlow environment.language environment.provider
         context.rule context.spec available premises).available final result :=
-  directed_premises_toReference_of_forward profile.forward relEnv reads sites shapes (by rw [specification]; exact inferred_zero _) typed agreement supported held
+  directed_premises_toReference_of_forward profile.forward relEnv reads sites rooted shapes (by rw [specification]; exact inferred_zero _) typed agreement supported held
 
 
 theorem directed_premise_toReference {Schema : Pattern → Prop} [BinderFreeSyntax Schema] {environment : GeneralPremise.Environment}
     (profile : DirectedProfileWith Schema environment) (relEnv : Engine.RelationEnv)
     (reads : ReadsProvider relEnv environment.provider) {premise : Premise}
-    (shape : DirectedValidationWith Schema premise) (sites : Pattern)
+    (shape : DirectedValidationWith Schema premise) (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     {context : GeneralPremise.Context} {initial final : Assignment} {event : GeneralPremise.Event}
     {available : List String} {bindings : Bindings}
     (specification : context.spec = GeneralRuleBindingInference.inferredSpec context.rule)
@@ -2600,7 +2642,7 @@ theorem directed_premise_toReference {Schema : Pattern → Prop} [BinderFreeSynt
     ∃ witness result,ReferenceStep.PremiseValid relEnv environment.language sites bindings premise witness result ∧
       BindingAgreement (GeneralPremise.premiseFlow environment.language environment.provider
         context.rule context.spec available premise).available final result :=
-  directed_premise_toReference_of_forward profile.forward relEnv reads shape sites (by rw [specification]; exact inferred_zero _) typed agreement supported held
+  directed_premise_toReference_of_forward profile.forward relEnv reads shape sites rooted (by rw [specification]; exact inferred_zero _) typed agreement supported held
 
 
 theorem directed_elements_toReference {Schema : Pattern → Prop} [BinderFreeSyntax Schema] {environment : GeneralPremise.Environment}
@@ -2609,14 +2651,14 @@ theorem directed_elements_toReference {Schema : Pattern → Prop} [BinderFreeSyn
     {context : GeneralPremise.Context} {body : Premise} {parameter : String} {ordinal : Nat}
     {items : List Pattern} {initial final : Assignment} {events : List (Nat × Pattern × List GeneralPremise.Event)}
     {available : List String} {bindings : Bindings}
-    (shape : DirectedValidationWith Schema body) (sites : Pattern)
+    (shape : DirectedValidationWith Schema body) (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     (specification : context.spec = GeneralRuleBindingInference.inferredSpec context.rule)
     (agreement : BindingAgreement available initial bindings)
     (supported : (GeneralPremise.premiseFlow environment.language environment.provider context.rule context.spec
       (parameter::available) body).supported = true)
     (held : GeneralPremise.QuantifiedElements environment context parameter body ordinal items initial final events) :
     ∃ witnesses,ReferenceStep.ForAllValid relEnv environment.language sites bindings parameter body items witnesses :=
-  directed_elements_toReference_of_forward profile.forward relEnv reads shape sites (by rw [specification]; exact inferred_zero _) agreement supported held
+  directed_elements_toReference_of_forward profile.forward relEnv reads shape sites rooted (by rw [specification]; exact inferred_zero _) agreement supported held
 
 
 theorem directed_step_toReference {Schema : Pattern → Prop} [BinderFreeSyntax Schema]
@@ -2785,7 +2827,7 @@ theorem directed_root_fromReference_recursive_with_bindings {Schema : Pattern �
         simp only [GeneralPremise.rulePremisesAdmitted,Bool.and_eq_true] at flow
         obtain ⟨completed,history,sourcePremises,completedReadback⟩ :=
           directed_premises_fromReference_recursive relEnv reads valid choices providerClosed
-            (ReferenceStep.captureSites rule) row.premises
+            (ReferenceStep.captureSites rule) (directed_captureSites_root row.left row.premises) row.premises
             (fun _ _ selected => by simpa using selected) rfl row.admitted row.zero row.inputs row.unique
             facts captures flow.1 row.static eligiblePremises premises
         have completedFacts := facts.afterPremises rfl sourcePremises
@@ -2828,7 +2870,7 @@ theorem directed_premises_fromReference_recursive {Schema : Pattern → Prop} [B
     (providerClosed : GeneralPremise.checkProviderClosed environment.language environment.free environment.provider = true)
     {context : GeneralPremise.Context} {premises : List Premise} {initial : Assignment} {available : List String}
     {refinement : GeneralPremise.Static.Refinement} {bindings result : Bindings}
-    {witnesses : List ReferenceStep.Witness} (sites : Pattern)
+    {witnesses : List ReferenceStep.Witness} (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     (shapes : ∀ premise ∈ premises,DirectedValidationWith Schema premise)
     (locations : ∀ offset premise,premises[offset]? = some premise →
       context.rule.premises[context.premiseIndex + offset]? = some premise)
@@ -2867,7 +2909,7 @@ theorem directed_premises_fromReference_recursive {Schema : Pattern → Prop} [B
             context.rule context.spec context.premiseIndex context.quantifierDepth refinement premise).supported = true :=
           by simpa only [depthZero] using staticSupported.1
         obtain ⟨middle,event,sourceHead,next⟩ := directed_premise_fromReference_recursive relEnv reads valid choices providerClosed
-          (shapes premise (List.mem_cons_self ..)) sites admitted zero
+          (shapes premise (List.mem_cons_self ..)) sites rooted admitted zero
           (inputShapes premise (List.mem_cons_self ..)) contextUnique facts agreement located
           ordinarySupported.1 headStatic headEligibility head
         have tailLocations : ∀ offset later,premises[offset]? = some later →
@@ -2881,7 +2923,7 @@ theorem directed_premises_fromReference_recursive {Schema : Pattern → Prop} [B
               context.premiseIndex 0 refinement premise).refinement middle :=
           ⟨after.typed,after.canonical,by simpa only [depthZero] using after.represented⟩
         obtain ⟨final,history,sourceTail,completed⟩ := directed_premises_fromReference_recursive relEnv reads valid choices providerClosed
-          (context := context.next) sites (fun later member => shapes later (List.mem_cons_of_mem _ member))
+          (context := context.next) sites rooted (fun later member => shapes later (List.mem_cons_of_mem _ member))
           tailLocations rfl admitted zero (fun later member => inputShapes later (List.mem_cons_of_mem _ member)) contextUnique nextFacts next ordinarySupported.2 staticSupported.2 eligibleTail tail
         exact ⟨final,event::history,.cons sourceHead sourceTail,completed⟩
  termination_by sizeOf witnesses
@@ -2894,7 +2936,7 @@ theorem directed_premise_fromReference_recursive {Schema : Pattern → Prop} [Bi
     (valid : environment.language.validate = [])
     (choices : CollectionChoiceDeterministic environment.language)
     (providerClosed : GeneralPremise.checkProviderClosed environment.language environment.free environment.provider = true)
-    {premise : Premise} (shape : DirectedValidationWith Schema premise) (sites : Pattern)
+    {premise : Premise} (shape : DirectedValidationWith Schema premise) (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     {context : GeneralPremise.Context} {initial : Assignment} {available : List String}
     {refinement : GeneralPremise.Static.Refinement} {bindings result : Bindings} {witness : ReferenceStep.Witness}
     (admitted : admittedFor context.rule context.spec = true)
@@ -2929,7 +2971,8 @@ theorem directed_premise_fromReference_recursive {Schema : Pattern → Prop} [Bi
             ordinarySupported staticSupported (.base isBase member)
       | step _ _ => simp [ReferenceStep.isBase] at isBase
       | quantified _ => simp [ReferenceStep.isBase] at isBase
-  | .step (source := source) (target := target) (candidate := candidate) endpoints child matched merged => by
+  | .step (source := source) (target := target) (instantiated := referenceInstance) (candidate := candidate)
+      endpoints moved child matched merged => by
       obtain ⟨samePremise,sourceShape,targetShape⟩ := shape.step_shape endpoints
       have stepLocated : Located context (.congruence source target) := samePremise ▸ located
       have stepStatic : (GeneralPremise.Static.premiseFlow environment.language environment.provider
@@ -2967,16 +3010,15 @@ theorem directed_premise_fromReference_recursive {Schema : Pattern → Prop} [Bi
         have rawSource : applyBindings bindings source = actualSource :=
           (applyBindings_eq_of_lookup_agreement _ (fun name _ =>
             (agreement.lookups name).symm.trans (ordinary_lookup initial name).symm)).trans sourceRead
-        have referenceSource : Match.applyBindingsScoped sites bindings
-            (ReferenceStep.stepDepth sites premise) source = actualSource :=
-          (congrArg (fun current => Match.applyBindingsScoped sites bindings
-            (ReferenceStep.stepDepth sites current) source) samePremise).trans
-              ((binderFree_step_readback sites bindings (target := target)
-                (BinderFreeSyntax.binderFree sourceShape)).trans rawSource)
-        have childTyped := GeneralPremise.Static.step_source_typed facts zero stepStatic sourceFound scopedInstantiation
+        have referenceSource : referenceInstance = actualSource := by
+          have movedSource := binderFree_step_moved sites bindings (target := target) rooted
+            (BinderFreeSyntax.binderFree sourceShape)
+          rw [samePremise] at moved
+          rw [moved, rawSource] at movedSource
+          exact Option.some.inj movedSource
+        have childTyped := GeneralPremise.Static.step_source_typed facts stepStatic sourceFound scopedInstantiation
         have referenceTyped : OpenPatternWellSorted environment.language environment.free context.bound
-            childType (Match.applyBindingsScoped sites bindings
-              (ReferenceStep.stepDepth sites premise) source) := referenceSource.symm ▸ childTyped
+            childType referenceInstance := referenceSource.symm ▸ childTyped
         obtain ⟨childIndex,childInitial,childWitnesses,childTrace,childCaptured,childCompleted,childHistory,
           _,childFired,_⟩ := directed_root_fromReference_recursive_with_bindings relEnv reads valid choices providerClosed
             childEligible referenceTyped child
@@ -3016,7 +3058,8 @@ theorem directed_premise_fromReference_recursive {Schema : Pattern → Prop} [Bi
               facts.typed zero collectionDeclared read
             have canonical := GeneralPremise.finiteCollection?_canonical facts.canonical read
             obtain ⟨events,sourceElements⟩ := directed_elements_fromReference_recursive relEnv reads valid choices
-              providerClosed bodyShape (ReferenceStep.bodySites sites collection parameter) admitted zero inputShapes contextUnique facts agreement located.quantified parameterDeclared parameterDependencies
+              providerClosed bodyShape (ReferenceStep.bodySites sites collection parameter)
+              (ReferenceStep.bodySites_root rooted collection parameter) admitted zero inputShapes contextUnique facts agreement located.quantified parameterDeclared parameterDependencies
               localOrdinary localStatic elementsTyped objects canonical eligibleElements bodies
             exact ⟨initial,_,.quantified read sourceElements,agreement⟩
  termination_by sizeOf witness
@@ -3033,7 +3076,7 @@ theorem directed_elements_fromReference_recursive {Schema : Pattern → Prop} [B
     {initial : Assignment} {available : List String} {bindings : Bindings}
     {refinement : GeneralPremise.Static.Refinement} {proofs : List ReferenceStep.Witness}
     {elementType : TypeExpr} {ordinal : Nat}
-    (shape : DirectedValidationWith Schema body) (sites : Pattern)
+    (shape : DirectedValidationWith Schema body) (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     (admitted : admittedFor context.rule context.spec = true)
     (zero : GeneralPremise.checkZeroDependencies context.spec = true)
     (inputShapes : FirstOrderQueryInputs environment.provider body)
@@ -3070,11 +3113,12 @@ theorem directed_elements_fromReference_recursive {Schema : Pattern → Prop} [B
               ⟨localTyped,facts.canonical.bindParameter parameter canonical.1,
                 facts.represented.bindParameter parameter _⟩
             obtain ⟨localFinal,event,sourceBody,_⟩ := directed_premise_fromReference_recursive relEnv reads valid choices providerClosed
-              (context := context.quantified) shape sites admitted zero inputShapes contextUnique localFacts
+              (context := context.quantified) shape sites rooted admitted zero inputShapes contextUnique localFacts
               (bindingAgreement_bindParameter agreement parameter context.bound _) located ordinarySupported staticSupported
               eligibleHead bodyValid
             obtain ⟨events,sourceTail⟩ := directed_elements_fromReference_recursive relEnv reads valid choices providerClosed (ordinal := ordinal + 1)
-              shape sites admitted zero inputShapes contextUnique facts agreement located parameterDeclared parameterDependencies
+              shape sites rooted admitted zero inputShapes contextUnique facts agreement located parameterDeclared
+              parameterDependencies
               ordinarySupported staticSupported tailTyped objects.2 canonical.2 eligibleTail tail
             exact ⟨(ordinal,_,[event])::events,.cons localTyped sourceBody sourceTail⟩
  termination_by sizeOf proofs
@@ -3164,7 +3208,7 @@ theorem directed_root_fromReference {environment : GeneralPremise.Environment}
       simp only [GeneralPremise.rulePremisesAdmitted,Bool.and_eq_true] at flow
       simp only [GeneralPremise.Static.checkRule,Bool.and_eq_true] at static
       obtain ⟨completed,history,sourcePremises,completedReadback⟩ := directed_premises_fromReference profile
-        relEnv reads (ReferenceStep.captureSites rule) row.premises
+        relEnv reads (ReferenceStep.captureSites rule) (directed_captureSites_root row.left row.premises) row.premises
         (fun _ _ selected => by simpa using selected) rfl rfl row.unique facts captures flow.1 static.1.1.2 premises
       have completedFacts := facts.afterPremises rfl sourcePremises
       have completedTyped := bindingAgreement_capturesTyped completedFacts.typed completedFacts.canonical
@@ -3210,7 +3254,7 @@ theorem directed_premises_fromReference {environment : GeneralPremise.Environmen
     (reads : ReadsProvider relEnv environment.provider)
     {context : GeneralPremise.Context} {premises : List Premise} {initial : Assignment} {available : List String}
     {refinement : GeneralPremise.Static.Refinement} {bindings result : Bindings}
-    {witnesses : List ReferenceStep.Witness} (sites : Pattern)
+    {witnesses : List ReferenceStep.Witness} (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     (shapes : ∀ premise ∈ premises,DirectedValidation premise)
     (locations : ∀ offset premise,premises[offset]? = some premise →
       context.rule.premises[context.premiseIndex + offset]? = some premise)
@@ -3240,7 +3284,7 @@ theorem directed_premises_fromReference {environment : GeneralPremise.Environmen
           context.rule context.spec context.premiseIndex context.quantifierDepth refinement premise).supported = true :=
         by simpa only [depthZero] using staticSupported.1
       obtain ⟨middle,event,sourceHead,next⟩ := directed_premise_fromReference profile relEnv reads
-        (shapes premise (List.mem_cons_self ..)) sites specification contextUnique facts agreement located
+        (shapes premise (List.mem_cons_self ..)) sites rooted specification contextUnique facts agreement located
         ordinarySupported.1 headStatic head
       have tailLocations : ∀ offset later,premises[offset]? = some later →
           context.next.rule.premises[context.next.premiseIndex + offset]? = some later := by
@@ -3253,7 +3297,7 @@ theorem directed_premises_fromReference {environment : GeneralPremise.Environmen
             context.premiseIndex 0 refinement premise).refinement middle :=
         ⟨after.typed,after.canonical,by simpa only [depthZero] using after.represented⟩
       obtain ⟨final,history,sourceTail,completed⟩ := directed_premises_fromReference profile relEnv reads
-        (context := context.next) sites (fun later member => shapes later (List.mem_cons_of_mem _ member))
+        (context := context.next) sites rooted (fun later member => shapes later (List.mem_cons_of_mem _ member))
         tailLocations rfl specification contextUnique nextFacts next ordinarySupported.2 staticSupported.2 tail
       exact ⟨final,event::history,.cons sourceHead sourceTail,completed⟩
  termination_by sizeOf witnesses
@@ -3263,7 +3307,7 @@ children. Local quantifier depths and typed source endpoints are derived. -/
 theorem directed_premise_fromReference {environment : GeneralPremise.Environment}
     (profile : DirectedProfile environment) (relEnv : Engine.RelationEnv)
     (reads : ReadsProvider relEnv environment.provider)
-    {premise : Premise} (shape : DirectedValidation premise) (sites : Pattern)
+    {premise : Premise} (shape : DirectedValidation premise) (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     {context : GeneralPremise.Context} {initial : Assignment} {available : List String}
     {refinement : GeneralPremise.Static.Refinement} {bindings result : Bindings} {witness : ReferenceStep.Witness}
     (specification : context.spec = GeneralRuleBindingInference.inferredSpec context.rule)
@@ -3292,7 +3336,8 @@ theorem directed_premise_fromReference {environment : GeneralPremise.Environment
             ordinarySupported staticSupported (.base isBase member)
       | step _ _ => simp [ReferenceStep.isBase] at isBase
       | quantified _ => simp [ReferenceStep.isBase] at isBase
-  | .step (source := source) (target := target) (candidate := candidate) endpoints child matched merged => by
+  | .step (source := source) (target := target) (instantiated := referenceInstance) (candidate := candidate)
+      endpoints moved child matched merged => by
       obtain ⟨samePremise,sourceShape,targetShape⟩ := shape.step_shape endpoints
       have stepLocated : Located context (.congruence source target) := samePremise ▸ located
       have stepStatic : (GeneralPremise.Static.premiseFlow environment.language environment.provider
@@ -3332,16 +3377,16 @@ theorem directed_premise_fromReference {environment : GeneralPremise.Environment
           have rawSource : applyBindings bindings source = actualSource :=
             (apply_eq_of_same_lookups sourceShape (fun key _ =>
               (agreement.lookups key).symm.trans (ordinary_lookup initial key).symm)).trans sourceRead
-          have referenceSource : Match.applyBindingsScoped sites bindings
-              (ReferenceStep.stepDepth sites premise) source = actualSource :=
-            (congrArg (fun current => Match.applyBindingsScoped sites bindings
-              (ReferenceStep.stepDepth sites current) source) samePremise).trans
-                ((firstOrder_step_readback sites bindings (target := target) sourceShape).trans rawSource)
-          have childTyped := GeneralPremise.Static.step_source_typed facts zero stepStatic sourceFound
+          have referenceSource : referenceInstance = actualSource := by
+            have movedSource := binderFree_step_moved sites bindings (target := target) rooted
+              (BinderFreeSyntax.binderFree sourceShape)
+            rw [samePremise] at moved
+            rw [moved, rawSource] at movedSource
+            exact Option.some.inj movedSource
+          have childTyped := GeneralPremise.Static.step_source_typed facts stepStatic sourceFound
             scopedInstantiation
           have referenceTyped : OpenPatternWellSorted environment.language environment.free context.bound
-              childType (Match.applyBindingsScoped sites bindings
-                (ReferenceStep.stepDepth sites premise) source) :=
+              childType referenceInstance :=
             referenceSource.symm ▸ childTyped
           obtain ⟨childIndex,childInitial,childWitnesses,childTrace,childCaptured,childCompleted,childHistory,
             _,childFired⟩ := directed_root_fromReference profile relEnv reads referenceTyped child
@@ -3382,7 +3427,8 @@ theorem directed_premise_fromReference {environment : GeneralPremise.Environment
             facts.typed zero collectionDeclared read
           have canonical := GeneralPremise.finiteCollection?_canonical facts.canonical read
           obtain ⟨events,sourceElements⟩ := directed_elements_fromReference profile relEnv reads bodyShape
-            (ReferenceStep.bodySites sites collection parameter) specification contextUnique facts agreement located.quantified parameterDeclared parameterDependencies
+            (ReferenceStep.bodySites sites collection parameter) (ReferenceStep.bodySites_root rooted collection parameter)
+            specification contextUnique facts agreement located.quantified parameterDeclared parameterDependencies
             localOrdinary localStatic elementsTyped objects canonical bodies
           exact ⟨initial,_,.quantified read sourceElements,agreement⟩
  termination_by sizeOf witness
@@ -3396,7 +3442,7 @@ theorem directed_elements_fromReference {environment : GeneralPremise.Environmen
     {initial : Assignment} {available : List String} {bindings : Bindings}
     {refinement : GeneralPremise.Static.Refinement} {proofs : List ReferenceStep.Witness}
     {elementType : TypeExpr} {ordinal : Nat}
-    (shape : DirectedValidation body) (sites : Pattern)
+    (shape : DirectedValidation body) (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
     (specification : context.spec = GeneralRuleBindingInference.inferredSpec context.rule)
     (contextUnique : (context.rule.typeContext.map Prod.fst).Nodup)
     (facts : GeneralPremise.Static.InputFacts environment context refinement initial)
@@ -3427,11 +3473,12 @@ theorem directed_elements_fromReference {environment : GeneralPremise.Environmen
             ⟨localTyped,facts.canonical.bindParameter parameter canonical.1,
               facts.represented.bindParameter parameter _⟩
           obtain ⟨localFinal,event,sourceBody,_⟩ := directed_premise_fromReference profile relEnv reads
-            (context := context.quantified) shape sites specification contextUnique localFacts
+            (context := context.quantified) shape sites rooted specification contextUnique localFacts
             (bindingAgreement_bindParameter agreement parameter context.bound _) located ordinarySupported staticSupported
             bodyValid
           obtain ⟨events,sourceTail⟩ := directed_elements_fromReference profile relEnv reads (ordinal := ordinal + 1)
-            shape sites specification contextUnique facts agreement located parameterDeclared parameterDependencies
+            shape sites rooted specification contextUnique facts agreement located parameterDeclared
+            parameterDependencies
             ordinarySupported staticSupported tailTyped objects.2 canonical.2 tail
           exact ⟨(ordinal,_,[event])::events,.cons localTyped sourceBody sourceTail⟩
  termination_by sizeOf proofs
@@ -3566,7 +3613,7 @@ theorem reference_premise_same_core {first second : LanguageDef}
         | forAll _ _ _ => cases shape
         | _ => rfl
       exact .base shape (languageUnused ▸ member)
-  | .step endpoints child matched merged => .step endpoints
+  | .step endpoints moved child matched merged => .step endpoints moved
       (reference_step_same_core sameCore firstCapture secondCapture firstLeftByCapture secondLeftByCapture
         relEnv child) matched merged
   | .forAll selected bodies =>
@@ -3943,7 +3990,7 @@ theorem UniformDirectedProfile.premise_eligible {Schema : Pattern → Prop}
     DirectedInverseEligibility.OnePremise Schema environment rule spec index depth premise witness :=
   match valid with
   | .base _ _ => .base
-  | .step (source := source) (target := target) (candidate := candidate) (matched := matched) (result := result) endpoints child _ _ => by
+  | .step (source := source) (target := target) (candidate := candidate) (matched := matched) (result := result) endpoints _ child _ _ => by
       obtain ⟨same,_,_⟩ := shape.step_shape endpoints
       have present : source ∈ GeneralPremise.stepSources premise := by
         rw [same]

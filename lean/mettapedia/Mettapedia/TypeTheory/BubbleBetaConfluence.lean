@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.BubbleTypingAdmission
-import Mettapedia.TypeTheory.PromotionAdmission.Criterion
+module
+
+public import Mettapedia.TypeTheory.BubbleTypingAdmission
+public import Mettapedia.TypeTheory.PromotionAdmission.Criterion
 
 /-!
 # β is confluent on the comparison core, so the bubble of β is admitted for typing
@@ -29,6 +31,8 @@ The proof uses the commutation laws of shifting and substitution
   decides conversion by normal forms. Admission for typing and the decision of conversion are two
   obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

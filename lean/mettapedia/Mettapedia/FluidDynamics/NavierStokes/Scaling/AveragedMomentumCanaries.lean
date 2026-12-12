@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 
 /-!
 # Navier-Stokes averaged-momentum canaries
@@ -8,6 +10,8 @@ averaged-equation route.  The gate requires componentwise residual balance
 together with the averaged-equation world family and averaged-momentum witness
 interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersDeep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersDeep
 
 /-!
 # Recognizing a pattern up to conversion of its annotation
@@ -19,6 +21,9 @@ comparison reads the budget, and it keeps its results, so the recognition is eve
 The **conversion pattern rule** is the pattern rule with this recognition, and the **recognition
 round** extends the deep round by it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

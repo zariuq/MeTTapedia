@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding
-import Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetOperationChecker
-import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetOperationChecker
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison
 
 /-!
 # Shared candidate grounds after adding selected set operations
@@ -21,6 +23,8 @@ Formerly `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralNIKSetOperationGroun
 The namespace was `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralNIKSetOperationGrounding`; it is now `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased
@@ -34,32 +38,39 @@ open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 
 universe u v
 
-private abbrev stagedTheory :=
+abbrev stagedTheory :=
   Mettapedia.GSLT.LanguageDef.GenerativeCantorSemanticGrounding.stagedTheory
 
-private abbrev stagedContract :=
+abbrev stagedContract :=
   Mettapedia.GSLT.LanguageDef.GenerativeCantorSemanticGrounding.stagedContract
 
-private abbrev setCoreTheory :=
+protected abbrev setCoreTheory :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.theory
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding (setCoreTheory)
 
-private abbrev setCoreContract :=
+protected abbrev setCoreContract :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.contract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding (setCoreContract)
 
-private abbrev operationTheory :=
+protected abbrev operationTheory :=
   Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority.theory
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding (operationTheory)
 
-private abbrev operationContract :=
+protected abbrev operationContract :=
   Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority.contract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding (operationContract)
 
-private abbrev primeTheory :=
+protected abbrev primeTheory :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison.theory.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding (primeTheory)
 
-private abbrev primeContract :=
+protected abbrev primeContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison.contract.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding (primeContract)
 
-private abbrev baseCheckerLayer :=
+protected abbrev baseCheckerLayer :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetOperationChecker.layer
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding (baseCheckerLayer)
 
 /-! ## The two retained guests enter both new hosts -/
 
@@ -76,7 +87,7 @@ theorem stagedToCandidate_conservative :
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralGenerativeAtomlessGrounding.stagedToCandidate_conservative.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison.priorInclusion_conservative.{u, v}
 
-def setCoreToCandidate : CertifiedTranslation setCoreContract primeContract :=
+noncomputable def setCoreToCandidate : CertifiedTranslation setCoreContract primeContract :=
   CertifiedTranslation.comp
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding.setCoreToCandidate.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison.priorInclusion.{u, v}
@@ -221,12 +232,14 @@ theorem operation_replay_is_host_irrelevant
 
 namespace Canary
 
-private def unionCertificate : operationContract.Certificate () :=
+protected def unionCertificate : operationContract.Certificate () :=
   Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority.AxiomTag.unionIntro.proof
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding.Canary (unionCertificate)
 
-private def setCoreIdentityCertificate : setCoreContract.Certificate () :=
+protected def setCoreIdentityCertificate : setCoreContract.Certificate () :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.reflexiveProof
     Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.predicateFormula
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationGrounding.Canary (setCoreIdentityCertificate)
 
 theorem unionIntroduction_replays_in_prime :
     (primeContract.checker (operationToCandidate.{u, v}.mapKind ())).check

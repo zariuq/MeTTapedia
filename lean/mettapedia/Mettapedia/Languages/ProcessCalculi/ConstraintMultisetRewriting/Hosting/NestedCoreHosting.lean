@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NestedCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NestedCore
 
 /-!
 # The nested-calls core, embedded in the source language, on the step
@@ -25,6 +27,8 @@ a most general unifier of the core giving an idempotent most general solution, a
 evaluation contexts read as `let` frames). Queries with variables are not covered: the embedding
 reads a core variable as an already opened name, which the source's query rule does not allow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

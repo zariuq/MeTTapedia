@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringForeign
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringIdentityControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringForeign
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringIdentityControls
 
 /-!
 # A solvable pattern store of the fragment that no solver ever solves
@@ -17,6 +19,9 @@ Over `A T : U0, G : (x : A) → T`, the store `T ≐ A` is
 So newest-first elimination misses a metavariable that a later declaration depends on: solving in
 place, with the dependent declarations instantiated, is missing from the rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

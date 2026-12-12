@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.PositionedEvaluationRunner
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.GSLT.Compilation.PositionedEvaluationRunner
+public import Std.Data.HashMap.Lemmas
 
 /-! # Reusing contractions at a shared metagraph node
 
@@ -7,6 +9,9 @@ The table stores the full ordered matcher output for a node at one language
 and relation environment. Selecting a demanded port, admitting a contraction
 and rebuilding the enclosing value depend on the current occurrence. A hit
 therefore reuses only the matcher output. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)

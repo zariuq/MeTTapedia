@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # A checking service under a budget: the contract of a graded check
@@ -21,6 +23,8 @@ authority's evidence types.
   "nothing found within this budget", which is the exhausted outcome. The Megalodon
   definition search in `Languages.Megalodon.DirectedSearchGradedCheck` is the concrete case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

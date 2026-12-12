@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.HistoryCoverageControls
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
-import Mettapedia.GSLT.Logic.DiscreteReadingCodings
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryCoverageControls
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
+public import Mettapedia.GSLT.Logic.DiscreteReadingCodings
 
 /-!
 # History execution with declared result, fault and cost material rows
@@ -21,6 +23,9 @@ dependency through multiset firing and readings. Its authored integer label
 dictionaries and the generic observed-material construction use no Choice.
 No predecessor-modal or occurrence inverse follows from the forward value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Tactic.FinCases
-import Mettapedia.Protocols.Symbolic.Message
+module
+
+public import Mathlib.Tactic.FinCases
+public import Mettapedia.Protocols.Symbolic.Message
 
 /-!
 # Normal forms for the destructor equations
@@ -19,6 +21,8 @@ terms into `fail`; evaluation in `Msg` does not see the difference between a ter
 form (`realize_normalForm`). Diffie–Hellman commutation is not covered: its normal forms need a
 canonical order on exponents.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic.Destructors
 

@@ -1,9 +1,13 @@
-import Mettapedia.Machines.Cursor.KeyFrontAdmission
-import Mettapedia.Machines.Cursor.KeyFrontSelection
+module
+
+public import Mettapedia.Machines.Cursor.KeyFrontAdmission
+public import Mettapedia.Machines.Cursor.KeyFrontSelection
 
 /-!
 # Ground-front controls: boundaries, variable bands and bounded admission
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

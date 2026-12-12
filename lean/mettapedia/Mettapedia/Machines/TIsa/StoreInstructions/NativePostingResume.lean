@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
 
 /-!
 # The native back edge to a saved posting cursor
@@ -9,6 +11,9 @@ The return reinstalls the cursor pointer and unit register.
 The header's position is already the next posting. No
 store is needed to get back to the parent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

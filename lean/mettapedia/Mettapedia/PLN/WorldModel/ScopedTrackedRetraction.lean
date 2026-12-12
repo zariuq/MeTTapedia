@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
-import Mettapedia.PLN.WorldModel.ForgettingEvidenceLaws
+module
+
+public import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
+public import Mettapedia.PLN.WorldModel.ForgettingEvidenceLaws
 
 /-!
 # Scope-labelled tracked provenance as a support-closed forgetting layer
@@ -15,6 +17,8 @@ evidence grows, and a query whose labels avoid the forgotten ones keeps its evid
 clean-base theorems of `PLNScopedTrackedWhichState` and `PLNProvenanceInference` are instances of
 the interface laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

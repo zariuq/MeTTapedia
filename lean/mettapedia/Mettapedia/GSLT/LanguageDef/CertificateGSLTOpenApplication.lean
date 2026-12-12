@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRawSubstitution
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRawSubstitution
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemantics
 
 /-!
 # Checked application of open rule programs
@@ -13,6 +15,9 @@ to open-derivation plugging; the model law retains the actual supplied values.
 This is the generic proof-calculus judgment. A source language's additional
 context and term-formation obligations remain with its source interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

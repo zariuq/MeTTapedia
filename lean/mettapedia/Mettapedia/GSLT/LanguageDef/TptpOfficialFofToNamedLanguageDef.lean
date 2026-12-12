@@ -1,10 +1,34 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
-import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofElaboration
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+import all Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofElaboration
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialFofElaboration
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+import all Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+import all Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # Official TPTP FOF to named FOF
@@ -384,8 +408,8 @@ private theorem addedTermLabels_disjoint :
         definedPropositionLexemes ++ requestTerms).map (·.label)) := by
   have namespaced :
       (officialDefinition.terms.map (·.label)).all
-        (fun label => label.startsWith "tptp92-ast:") = true := by
-    decide +kernel
+        (fun label => label.startsWith "tptp92-ast:") = true :=
+    TptpOfficialAbstractSyntax.constructorLabels_namespaced
   have addedNotNamespaced :
       ((TptpNamedFofLanguageDef.language.terms ++
         definedPropositionLexemes ++ requestTerms).map (·.label)).all
@@ -398,28 +422,6 @@ private theorem addedTermLabels_disjoint :
   have targetNotNamespaced :=
     (List.all_eq_true.mp addedNotNamespaced) label targetMembership
   simp [sourceNamespaced] at targetNotNamespaced
-
-private theorem validateTerm_mono
-    (source target : LanguageDef) (term : GrammarRule)
-    (clean : source.validateTerm term = [])
-    (typesMonotone : ∀ name ∈ source.typeNames, name ∈ target.typeNames) :
-    target.validateTerm term = [] := by
-  simp only [LanguageDef.validateTerm, List.append_eq_nil_iff] at clean ⊢
-  refine ⟨⟨?_, ?_⟩, clean.2⟩
-  · have sourceCategory : term.category ∈ source.typeNames := by
-      by_contra missing
-      simp [missing] at clean
-    simp [typesMonotone term.category sourceCategory]
-  · rw [List.flatMap_eq_nil_iff]
-    intro parameter parameterMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
-    intro name nameMembership
-    apply typesMonotone name
-    have sourceParameterClean :=
-      (List.flatMap_eq_nil_iff.mp clean.1.2) parameter parameterMembership
-    exact LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
-      source.typeNames s!"term {term.label}"
-      (TermParam.typeExpr parameter) sourceParameterClean nameMembership
 
 private theorem syntaxLanguage_typeNames :
     syntaxLanguage.typeNames =
@@ -514,7 +516,7 @@ theorem syntaxLanguage_validate : syntaxLanguage.validate = [] := by
       · have clean := LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
           TptpNamedFofLanguageDef.language
           TptpNamedFofLanguageDef.language_validate term namedMembership
-        exact validateTerm_mono TptpNamedFofLanguageDef.language
+        exact ConstructorSignatureExtension.validateTerm_mono TptpNamedFofLanguageDef.language
           syntaxLanguage term clean namedTypeName_mem_syntaxLanguage
       · simp only [definedPropositionLexemes, List.mem_cons,
           List.mem_nil_iff, or_false] at lexemeMembership
@@ -744,3 +746,5 @@ end Canary
 #print axioms Canary.malformed_has_no_reduct
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedLanguageDef
+
+end

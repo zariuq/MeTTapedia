@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Congruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Congruence
 
 /-!
 # The control for the restricted composition: knowledge without a solution switches everything off
@@ -29,6 +31,9 @@ knowledge has no solution, switches every system off.
 * Weak barbed bisimilarity with a state that represents nothing: `junk` and the empty state are
   bisimilar (neither moves nor shows a barb), and beside `ω!(0)` they are not (`junk_not_congruence`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

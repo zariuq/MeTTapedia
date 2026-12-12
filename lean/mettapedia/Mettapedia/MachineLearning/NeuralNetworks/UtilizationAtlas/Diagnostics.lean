@@ -1,5 +1,7 @@
-import MeTTailCore.Crypto.SHA256
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Recommendations
+module
+
+public import MeTTailCore.Crypto.SHA256
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Recommendations
 
 /-!
 # Operational diagnostics for the utilization atlas
@@ -10,6 +12,9 @@ here before the quantities are exposed to an experiment record.  The fields
 are deliberately scalar summaries: they do not replace the full certificates
 carried by the corresponding utilization licenses.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

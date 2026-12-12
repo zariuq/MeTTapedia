@@ -1,3 +1,5 @@
+module
+
 /-!
 # Moded shared logic variables, Miller eigenvariable scope, and goal suspension
 
@@ -35,13 +37,15 @@ level lowering, and `in`/`ground` goal suspension with honest 4-valued verdicts
   advances to `otherwise` only upon definite refutation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Control.ModedLogic
 
 /-! ## Small finite-set helpers over a pure core-Lean `dedup` -/
 
-private def dedup {α : Type} [DecidableEq α] : List α → List α
+def dedup {α : Type} [DecidableEq α] : List α → List α
   | [] => []
   | a :: as => if a ∈ as then dedup as else a :: dedup as
 
@@ -1821,7 +1825,7 @@ private theorem applySubstEqs_vars {s' : Subst Con} {ren : Nat → Nat} {id : Na
         · exact ⟨x, by simp [eqsVars_cons, hxr], hne, rfl⟩
         · exact ⟨x, by simp [eqsVars_cons, hxt], hne, rfl⟩
 
-private theorem distinctVarCount_bind_lt {id lvl : Nat} {t u1 u2 : Term Con} {rest : EqList Con}
+theorem distinctVarCount_bind_lt {id lvl : Nat} {t u1 u2 : Term Con} {rest : EqList Con}
     {s s' : Subst Con} {next next' : Nat}
     (hbind : bindVar id lvl t s next = some (s', next'))
     (hid : id < next) (hunbound : lookupSubst s id = none)
@@ -1859,7 +1863,7 @@ structure UnifyInv (eqs : EqList Con) (s : Subst Con) (next : Nat) : Prop where
   eqsLt : EqsAllIdsLt next eqs
   eqsSimp : EqsSimplified s eqs
 
-private theorem unifyInv_bind {id lvl : Nat} {t : Term Con} {rest : EqList Con}
+theorem unifyInv_bind {id lvl : Nat} {t : Term Con} {rest : EqList Con}
     {s s' : Subst Con} {next next' : Nat}
     (hbind : bindVar id lvl t s next = some (s', next'))
     (hid : id < next) (hunbound : lookupSubst s id = none)
@@ -2618,7 +2622,7 @@ theorem no_ground_scopeValid_unifier_of_unify_none [DecidableEq Con]
 
 /-! ## Multi-argument scoped unification (`unifyTermLists`) -/
 
-private theorem lvarsList_allIdsLt_of_forall {next : Nat} :
+theorem lvarsList_allIdsLt_of_forall {next : Nat} :
     ∀ {ts : List (Term Con)}, (∀ t ∈ ts, t.AllIdsLt next) →
       ∀ id ∈ (Term.lvarsList ts).map Prod.fst, id < next
   | [], _, _, h => by simp [Term.lvarsList] at h
@@ -2628,7 +2632,7 @@ private theorem lvarsList_allIdsLt_of_forall {next : Nat} :
       · exact hall t (List.mem_cons_self ..) id h1
       · exact lvarsList_allIdsLt_of_forall (fun x hx => hall x (List.mem_cons_of_mem _ hx)) id h2
 
-private theorem lvarsList_simplified_of_forall {s : Subst Con} :
+theorem lvarsList_simplified_of_forall {s : Subst Con} :
     ∀ {ts : List (Term Con)}, (∀ t ∈ ts, t.SimplifiedUnder s) →
       ∀ id ∈ (Term.lvarsList ts).map Prod.fst, lookupSubst s id = none
   | [], _, _, h => by simp [Term.lvarsList] at h

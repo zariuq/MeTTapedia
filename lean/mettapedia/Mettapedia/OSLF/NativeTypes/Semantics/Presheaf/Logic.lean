@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
 
 /-!
 # Intuitionistic generated formulas in genuine presheaf predicate fibres
@@ -8,6 +10,8 @@ quantifies over every restriction at implication, rather than complementing
 the truth value at the current world. Formula substitution is different from
 presheaf substitution; both comparison laws are proved below.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # The source term fragment and its substitution boundary
@@ -14,6 +16,8 @@ term in this fragment, at every substitution depth and replacement. It makes
 no equivalence assertion on unrestricted Mathdata syntax. Type-variable scope,
 type-argument arity, definition admission and conversion are separate checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

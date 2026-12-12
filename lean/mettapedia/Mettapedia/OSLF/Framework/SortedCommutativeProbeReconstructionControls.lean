@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionReadout
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeSourceControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionReadout
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeSourceControls
 
 /-!
 # Complete payload, all-family reconstruction and unit controls
@@ -11,6 +13,8 @@ origins and wrong targets exclude actual steps. A nontrivial raw unit padding
 is an identity class, while equal ground fillings at different source hole
 positions are retained as genuinely different context classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

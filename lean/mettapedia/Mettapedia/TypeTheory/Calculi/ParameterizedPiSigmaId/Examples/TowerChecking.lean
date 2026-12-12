@@ -1,5 +1,26 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCheckingOSLF
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCheckingOSLF
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCheckingOSLF
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRestriction
+import all Mettapedia.GSLT.Core.IndexedOperational
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSignature
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+import all Mettapedia.Logic.DerivationGraph
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerRawSyntax
+import all Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax
+import all Mettapedia.TypeTheory.UniverseLevel.Algebra
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependencies
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.GSLT.Core.UltrainfiniteTransport
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+@[expose] public section
 
 /-!
 # Positive and negative controls for common cumulative evidence checking
@@ -169,3 +190,5 @@ theorem forged_root_refuses : check (request 0 ground ground) = false := by deci
 
 end Controls
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.Tower.Checking
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
 
 /-!
 # The boundary of the well-founded-member readout
@@ -12,6 +14,8 @@ The exact positive statement allows any parent hyperset: testing membership of a
 well-founded value agrees with testing its corresponding `ZFSet` in the readout.
 This distinguishes the total readout from restriction to the well-founded part.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

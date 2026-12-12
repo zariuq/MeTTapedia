@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Dynamics.ObserverRelativeControlTransport
-import Mettapedia.GSLT.LanguageDef.BiformTheory
+module
+
+public import Mettapedia.GSLT.Dynamics.ObserverRelativeControlTransport
+public import Mettapedia.GSLT.LanguageDef.BiformTheory
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

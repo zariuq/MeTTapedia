@@ -1,6 +1,8 @@
-import Mettapedia.Enactive.Finite
-import Mettapedia.GSLT.Dynamics.ProofRelevantAnswerBag
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Enactive.Finite
+public import Mettapedia.GSLT.Dynamics.ProofRelevantAnswerBag
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Bennett weakness at proof-relevant support quotient
@@ -16,6 +18,8 @@ derivation evidence multiplicity but do not create a second Bennett completion.
 Thus weakness is a useful readout of proof-relevant relations, never a replacement for
 their proof-relevant fibres.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

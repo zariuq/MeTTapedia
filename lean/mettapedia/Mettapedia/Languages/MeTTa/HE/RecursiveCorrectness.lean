@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
 
 /-!
 # Ordered correspondence for retained recursive HE control
@@ -7,6 +9,9 @@ The machine's first-order expansion and the existing recursive evaluator
 are separate computations. Their meanings agree at each internal advance.
 Result publication transfers one retained occurrence into the observed history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

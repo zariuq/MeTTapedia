@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
-import Mettapedia.TypeTheory.HostChoiceContextualSmallMaps
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+public import Mettapedia.TypeTheory.HostChoiceContextualSmallMaps
 
 /-!
 # Small fibres of maps on covered future powers
@@ -17,6 +19,9 @@ from propositional smallness. Arguments may live in independently wider
 universes. Receipt carriers and the code type stay at the context bound;
 full Prop-valued predicates on those carriers are used explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

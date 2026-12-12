@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalRefinement
 
 /-!
 # Delimiters over host goals
@@ -42,6 +44,8 @@ the goal, and then these results relate the two streams but do not make the two
 values equal.  `once` and `collapse` here are delimiters over a host's answer
 stream; the programs' equations contain neither.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

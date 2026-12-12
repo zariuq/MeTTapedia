@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
 
 /-!
 # The run layer's static traces are traces of dependent runs
@@ -11,6 +13,8 @@ words of runs, because statically trace-equivalent words are executable together
 equivalent are trace equivalent as dependent runs (`traceEquiv_of_static`): the word-level trace theory
 of the run layer is an instance of the trace theory over the interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

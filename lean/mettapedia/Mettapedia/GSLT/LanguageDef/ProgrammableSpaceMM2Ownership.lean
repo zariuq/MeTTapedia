@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorControls
-import Mettapedia.GSLT.Logic.ProgrammableSpaceMM2KeyReadings
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorControls
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceMM2KeyReadings
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+
+@[expose] public section
 
 /-!
 # Logical support and an agenda-owned directive
@@ -148,3 +152,5 @@ theorem actual_publication_releases_owned_directive :
 
 end Controls
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Ownership
+
+end

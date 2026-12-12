@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentRules
 
 /-!
 # The prune rule is eventually constant
@@ -12,6 +14,8 @@ step is a reader that does not use the budget. So the prune rule, on one recogni
 reading, on one equation in both orientations, through the store, and at the two newest
 declarations, is **eventually constant on every store**.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

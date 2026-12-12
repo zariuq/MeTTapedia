@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSymbolicCountQueries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeGuardControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSymbolicCountQueries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeGuardControls
 
 /-!
 # A count compiled at its clause's own information cut
@@ -8,6 +10,8 @@ The entry row is box(X). The first clause tells X=1. Its count of box(1)
 is one, and the compiled actual-data table with its finite count check
 has exactly that verdict. Changing the requested count to zero refuses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

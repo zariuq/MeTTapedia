@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantRenamingTransport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantRenamingTransport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
 
 /-!
 # Root computation and decoder transport under constant-name permutations
@@ -10,6 +12,8 @@ transport a qualified finite decoder. Codes stay in the source format while
 the decoded endpoints are renamed; soundness and completeness concern the
 independently transported root relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

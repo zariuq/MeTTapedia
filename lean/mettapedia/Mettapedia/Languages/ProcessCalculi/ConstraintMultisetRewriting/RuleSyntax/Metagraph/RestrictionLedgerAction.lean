@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionNameAction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NameAlignment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionNameAction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NameAlignment
 
 /-! # The restriction observer under a simultaneous renaming
 Move process payloads and equation terms as well as the ledger. A physical
 occurrence in this host is a process paired with a copy number: the number
 stays fixed while the process moves. Residue includes names mentioned by
 reflexive historical equations, not just free names of surviving atoms. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionLedgerAction
 open Mettapedia.Languages.ProcessCalculi.PiCalculus
 open Mettapedia.GSLT.Compilation.Hosting

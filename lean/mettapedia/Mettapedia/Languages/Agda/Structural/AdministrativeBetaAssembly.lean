@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeConsGeneration
-import Mettapedia.Languages.Agda.Structural.AdministrativeSpineLinearization
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeConsGeneration
+public import Mettapedia.Languages.Agda.Structural.AdministrativeSpineLinearization
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

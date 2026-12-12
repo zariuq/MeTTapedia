@@ -1,63 +1,207 @@
-import Mettapedia.Logic.Prolog.Syntax
-import Mettapedia.Logic.Prolog.SourceSignature
-import Mettapedia.Logic.Prolog.SourceSignatureRegression
-import Mettapedia.Logic.Prolog.ReaderLexer
-import Mettapedia.Logic.Prolog.ReaderLexerRegression
-import Mettapedia.Logic.Prolog.ReaderNumber
-import Mettapedia.Logic.Prolog.ReaderNumberRegression
-import Mettapedia.Logic.Prolog.ReaderOperator
-import Mettapedia.Logic.Prolog.ReaderOperatorRegression
-import Mettapedia.Logic.Prolog.ReaderTerm
-import Mettapedia.Logic.Prolog.ReaderTermRegression
-import Mettapedia.Logic.Prolog.ReaderSource
-import Mettapedia.Logic.Prolog.ReaderSourceRegression
-import Mettapedia.Logic.Prolog.ReaderDCG
-import Mettapedia.Logic.Prolog.ReaderDCGRegression
-import Mettapedia.Logic.Prolog.ReaderDCGAudit
-import Mettapedia.Logic.Prolog.ClauseReflection
-import Mettapedia.Logic.Prolog.ClauseReflectionRegression
-import Mettapedia.Logic.Prolog.ClauseReflectionAudit
-import Mettapedia.Logic.Prolog.ReaderLoader
-import Mettapedia.Logic.Prolog.ReaderDirective
-import Mettapedia.Logic.Prolog.ReaderConditional
-import Mettapedia.Logic.Prolog.ReaderConditionalRegression
-import Mettapedia.Logic.Prolog.ReaderSWIProfile
-import Mettapedia.Logic.Prolog.ReaderLoaderRegression
-import Mettapedia.Logic.Prolog.ReaderProgram
-import Mettapedia.Logic.Prolog.ReaderProgramRegression
-import Mettapedia.Logic.Prolog.ReaderProgramAudit
-import Mettapedia.Logic.Prolog.ReaderUnit
-import Mettapedia.Logic.Prolog.ReaderUnitRegression
-import Mettapedia.Logic.Prolog.ReaderUnitClosure
-import Mettapedia.Logic.Prolog.ReaderUnitClosureRegression
-import Mettapedia.Logic.Prolog.ReaderModuleLink
-import Mettapedia.Logic.Prolog.ReaderModuleLinkRegression
-import Mettapedia.Logic.Prolog.ReaderModuleLinkAudit
-import Mettapedia.Logic.Prolog.ReaderLoadRuntime
-import Mettapedia.Logic.Prolog.ReaderLoadRuntimeRegression
-import Mettapedia.Logic.Prolog.ReaderLoadRuntimeAudit
-import Mettapedia.Logic.Prolog.ReaderUnitAudit
-import Mettapedia.Logic.Prolog.RuntimeControl
-import Mettapedia.Logic.LP.RuntimeScopedCommit
-import Mettapedia.Logic.Prolog.RuntimeControlRegression
-import Mettapedia.Logic.Prolog.RuntimeControlMaterializeSoundness
-import Mettapedia.Logic.Prolog.RuntimeControlBranchInvariant
-import Mettapedia.Logic.Prolog.RuntimeControlSoundness
-import Mettapedia.Logic.Prolog.RuntimeControlSoundnessRegression
-import Mettapedia.Logic.Prolog.SourceRuntime
-import Mettapedia.Logic.Prolog.SourceRuntimeRegression
-import Mettapedia.Logic.Prolog.OwnedLists
-import Mettapedia.Logic.Prolog.SingleSidedRuleRegression
-import Mettapedia.Logic.Prolog.SourceTermOrderRegression
-import Mettapedia.Logic.Prolog.RuntimeClauseDecode
-import Mettapedia.Logic.Prolog.RuntimeClauseDecodeRegression
-import Mettapedia.Logic.Prolog.RuntimeClauseDecodeAudit
-import Mettapedia.Logic.Prolog.PureRuntimeSoundness
-import Mettapedia.Logic.Prolog.PureRuntimeRegression
-import Mettapedia.Logic.Prolog.Core
-import Mettapedia.Logic.Prolog.Eval
-import Mettapedia.Logic.Prolog.RuntimeErrorSpec
-import Mettapedia.Logic.Prolog.FixtureCorpus
+module
+
+public import Mettapedia.Logic.Prolog.Syntax
+public import Mettapedia.Logic.Prolog.SourceSignature
+public import Mettapedia.Logic.Prolog.SourceSignatureRegression
+public import Mettapedia.Logic.Prolog.ReaderLexer
+public import Mettapedia.Logic.Prolog.ReaderLexerRegression
+public import Mettapedia.Logic.Prolog.ReaderNumber
+public import Mettapedia.Logic.Prolog.ReaderNumberRegression
+public import Mettapedia.Logic.Prolog.ReaderOperator
+public import Mettapedia.Logic.Prolog.ReaderOperatorRegression
+public import Mettapedia.Logic.Prolog.ReaderTerm
+public import Mettapedia.Logic.Prolog.ReaderTermRegression
+public import Mettapedia.Logic.Prolog.ReaderSource
+public import Mettapedia.Logic.Prolog.ReaderSourceRegression
+public import Mettapedia.Logic.Prolog.ReaderDCG
+public import Mettapedia.Logic.Prolog.ReaderDCGRegression
+public import Mettapedia.Logic.Prolog.ReaderDCGAudit
+public import Mettapedia.Logic.Prolog.ClauseReflection
+public import Mettapedia.Logic.Prolog.ClauseReflectionRegression
+public import Mettapedia.Logic.Prolog.ClauseReflectionAudit
+public import Mettapedia.Logic.Prolog.ReaderLoader
+public import Mettapedia.Logic.Prolog.ReaderDirective
+public import Mettapedia.Logic.Prolog.ReaderConditional
+public import Mettapedia.Logic.Prolog.ReaderConditionalRegression
+public import Mettapedia.Logic.Prolog.ReaderSWIProfile
+public import Mettapedia.Logic.Prolog.ReaderLoaderRegression
+public import Mettapedia.Logic.Prolog.ReaderProgram
+public import Mettapedia.Logic.Prolog.ReaderProgramRegression
+public import Mettapedia.Logic.Prolog.ReaderProgramAudit
+public import Mettapedia.Logic.Prolog.ReaderUnit
+public import Mettapedia.Logic.Prolog.ReaderUnitRegression
+public import Mettapedia.Logic.Prolog.ReaderUnitClosure
+public import Mettapedia.Logic.Prolog.ReaderUnitClosureRegression
+public import Mettapedia.Logic.Prolog.ReaderModuleLink
+public import Mettapedia.Logic.Prolog.ReaderModuleLinkRegression
+public import Mettapedia.Logic.Prolog.ReaderModuleLinkAudit
+public import Mettapedia.Logic.Prolog.ReaderLoadRuntime
+public import Mettapedia.Logic.Prolog.ReaderLoadRuntimeRegression
+public import Mettapedia.Logic.Prolog.ReaderLoadRuntimeAudit
+public import Mettapedia.Logic.Prolog.ReaderUnitAudit
+public import Mettapedia.Logic.Prolog.RuntimeControl
+public import Mettapedia.Logic.LP.RuntimeScopedCommit
+public import Mettapedia.Logic.Prolog.RuntimeControlRegression
+public import Mettapedia.Logic.Prolog.RuntimeControlMaterializeSoundness
+public import Mettapedia.Logic.Prolog.RuntimeControlBranchInvariant
+public import Mettapedia.Logic.Prolog.RuntimeControlSoundness
+public import Mettapedia.Logic.Prolog.RuntimeControlSoundnessRegression
+public import Mettapedia.Logic.Prolog.SourceRuntime
+public import Mettapedia.Logic.Prolog.SourceRuntimeRegression
+public import Mettapedia.Logic.Prolog.OwnedLists
+public import Mettapedia.Logic.Prolog.SingleSidedRuleRegression
+public import Mettapedia.Logic.Prolog.SourceTermOrderRegression
+public import Mettapedia.Logic.Prolog.RuntimeClauseDecode
+public import Mettapedia.Logic.Prolog.RuntimeClauseDecodeRegression
+public import Mettapedia.Logic.Prolog.RuntimeClauseDecodeAudit
+public import Mettapedia.Logic.Prolog.PureRuntimeSoundness
+public import Mettapedia.Logic.Prolog.PureRuntimeRegression
+public import Mettapedia.Logic.Prolog.Core
+public import Mettapedia.Logic.Prolog.Eval
+public import Mettapedia.Logic.Prolog.RuntimeErrorSpec
+public import Mettapedia.Logic.Prolog.FixtureCorpus
+
+public meta import Mettapedia.Logic.Prolog.Syntax
+import all Mettapedia.Logic.Prolog.Syntax
+public meta import Mettapedia.Logic.Prolog.SourceSignature
+import all Mettapedia.Logic.Prolog.SourceSignature
+public meta import Mettapedia.Logic.Prolog.SourceSignatureRegression
+import all Mettapedia.Logic.Prolog.SourceSignatureRegression
+public meta import Mettapedia.Logic.Prolog.ReaderLexer
+import all Mettapedia.Logic.Prolog.ReaderLexer
+public meta import Mettapedia.Logic.Prolog.ReaderLexerRegression
+import all Mettapedia.Logic.Prolog.ReaderLexerRegression
+public meta import Mettapedia.Logic.Prolog.ReaderNumber
+import all Mettapedia.Logic.Prolog.ReaderNumber
+public meta import Mettapedia.Logic.Prolog.ReaderNumberRegression
+import all Mettapedia.Logic.Prolog.ReaderNumberRegression
+public meta import Mettapedia.Logic.Prolog.ReaderOperator
+import all Mettapedia.Logic.Prolog.ReaderOperator
+public meta import Mettapedia.Logic.Prolog.ReaderOperatorRegression
+import all Mettapedia.Logic.Prolog.ReaderOperatorRegression
+public meta import Mettapedia.Logic.Prolog.ReaderTerm
+import all Mettapedia.Logic.Prolog.ReaderTerm
+public meta import Mettapedia.Logic.Prolog.ReaderTermRegression
+import all Mettapedia.Logic.Prolog.ReaderTermRegression
+public meta import Mettapedia.Logic.Prolog.ReaderSource
+import all Mettapedia.Logic.Prolog.ReaderSource
+public meta import Mettapedia.Logic.Prolog.ReaderSourceRegression
+import all Mettapedia.Logic.Prolog.ReaderSourceRegression
+public meta import Mettapedia.Logic.Prolog.ReaderDCG
+import all Mettapedia.Logic.Prolog.ReaderDCG
+public meta import Mettapedia.Logic.Prolog.ReaderDCGRegression
+import all Mettapedia.Logic.Prolog.ReaderDCGRegression
+public meta import Mettapedia.Logic.Prolog.ReaderDCGAudit
+import all Mettapedia.Logic.Prolog.ReaderDCGAudit
+public meta import Mettapedia.Logic.Prolog.ClauseReflection
+import all Mettapedia.Logic.Prolog.ClauseReflection
+public meta import Mettapedia.Logic.Prolog.ClauseReflectionRegression
+import all Mettapedia.Logic.Prolog.ClauseReflectionRegression
+public meta import Mettapedia.Logic.Prolog.ClauseReflectionAudit
+import all Mettapedia.Logic.Prolog.ClauseReflectionAudit
+public meta import Mettapedia.Logic.Prolog.ReaderLoader
+import all Mettapedia.Logic.Prolog.ReaderLoader
+public meta import Mettapedia.Logic.Prolog.ReaderDirective
+import all Mettapedia.Logic.Prolog.ReaderDirective
+public meta import Mettapedia.Logic.Prolog.ReaderConditional
+import all Mettapedia.Logic.Prolog.ReaderConditional
+public meta import Mettapedia.Logic.Prolog.ReaderConditionalRegression
+import all Mettapedia.Logic.Prolog.ReaderConditionalRegression
+public meta import Mettapedia.Logic.Prolog.ReaderSWIProfile
+import all Mettapedia.Logic.Prolog.ReaderSWIProfile
+public meta import Mettapedia.Logic.Prolog.ReaderLoaderRegression
+import all Mettapedia.Logic.Prolog.ReaderLoaderRegression
+public meta import Mettapedia.Logic.Prolog.ReaderProgram
+import all Mettapedia.Logic.Prolog.ReaderProgram
+public meta import Mettapedia.Logic.Prolog.ReaderProgramRegression
+import all Mettapedia.Logic.Prolog.ReaderProgramRegression
+public meta import Mettapedia.Logic.Prolog.ReaderProgramAudit
+import all Mettapedia.Logic.Prolog.ReaderProgramAudit
+public meta import Mettapedia.Logic.Prolog.ReaderUnit
+import all Mettapedia.Logic.Prolog.ReaderUnit
+public meta import Mettapedia.Logic.Prolog.ReaderUnitRegression
+import all Mettapedia.Logic.Prolog.ReaderUnitRegression
+public meta import Mettapedia.Logic.Prolog.ReaderUnitClosure
+import all Mettapedia.Logic.Prolog.ReaderUnitClosure
+public meta import Mettapedia.Logic.Prolog.ReaderUnitClosureRegression
+import all Mettapedia.Logic.Prolog.ReaderUnitClosureRegression
+public meta import Mettapedia.Logic.Prolog.ReaderModuleLink
+import all Mettapedia.Logic.Prolog.ReaderModuleLink
+public meta import Mettapedia.Logic.Prolog.ReaderModuleLinkRegression
+import all Mettapedia.Logic.Prolog.ReaderModuleLinkRegression
+public meta import Mettapedia.Logic.Prolog.ReaderModuleLinkAudit
+import all Mettapedia.Logic.Prolog.ReaderModuleLinkAudit
+public meta import Mettapedia.Logic.Prolog.ReaderLoadRuntime
+import all Mettapedia.Logic.Prolog.ReaderLoadRuntime
+public meta import Mettapedia.Logic.Prolog.ReaderLoadRuntimeRegression
+import all Mettapedia.Logic.Prolog.ReaderLoadRuntimeRegression
+public meta import Mettapedia.Logic.Prolog.ReaderLoadRuntimeAudit
+import all Mettapedia.Logic.Prolog.ReaderLoadRuntimeAudit
+public meta import Mettapedia.Logic.Prolog.ReaderUnitAudit
+import all Mettapedia.Logic.Prolog.ReaderUnitAudit
+public meta import Mettapedia.Logic.Prolog.RuntimeControl
+import all Mettapedia.Logic.Prolog.RuntimeControl
+public meta import Mettapedia.Logic.LP.RuntimeScopedCommit
+import all Mettapedia.Logic.LP.RuntimeScopedCommit
+public meta import Mettapedia.Logic.Prolog.RuntimeControlRegression
+import all Mettapedia.Logic.Prolog.RuntimeControlRegression
+public meta import Mettapedia.Logic.Prolog.RuntimeControlMaterializeSoundness
+import all Mettapedia.Logic.Prolog.RuntimeControlMaterializeSoundness
+public meta import Mettapedia.Logic.Prolog.RuntimeControlBranchInvariant
+import all Mettapedia.Logic.Prolog.RuntimeControlBranchInvariant
+public meta import Mettapedia.Logic.Prolog.RuntimeControlSoundness
+import all Mettapedia.Logic.Prolog.RuntimeControlSoundness
+public meta import Mettapedia.Logic.Prolog.RuntimeControlSoundnessRegression
+import all Mettapedia.Logic.Prolog.RuntimeControlSoundnessRegression
+public meta import Mettapedia.Logic.Prolog.SourceRuntime
+import all Mettapedia.Logic.Prolog.SourceRuntime
+public meta import Mettapedia.Logic.Prolog.SourceRuntimeRegression
+import all Mettapedia.Logic.Prolog.SourceRuntimeRegression
+public meta import Mettapedia.Logic.Prolog.OwnedLists
+import all Mettapedia.Logic.Prolog.OwnedLists
+public meta import Mettapedia.Logic.Prolog.SingleSidedRuleRegression
+import all Mettapedia.Logic.Prolog.SingleSidedRuleRegression
+public meta import Mettapedia.Logic.Prolog.SourceTermOrderRegression
+import all Mettapedia.Logic.Prolog.SourceTermOrderRegression
+public meta import Mettapedia.Logic.Prolog.RuntimeClauseDecode
+import all Mettapedia.Logic.Prolog.RuntimeClauseDecode
+public meta import Mettapedia.Logic.Prolog.RuntimeClauseDecodeRegression
+import all Mettapedia.Logic.Prolog.RuntimeClauseDecodeRegression
+public meta import Mettapedia.Logic.Prolog.RuntimeClauseDecodeAudit
+import all Mettapedia.Logic.Prolog.RuntimeClauseDecodeAudit
+public meta import Mettapedia.Logic.Prolog.PureRuntimeSoundness
+import all Mettapedia.Logic.Prolog.PureRuntimeSoundness
+public meta import Mettapedia.Logic.Prolog.PureRuntimeRegression
+import all Mettapedia.Logic.Prolog.PureRuntimeRegression
+public meta import Mettapedia.Logic.Prolog.Core
+import all Mettapedia.Logic.Prolog.Core
+public meta import Mettapedia.Logic.Prolog.Eval
+import all Mettapedia.Logic.Prolog.Eval
+public meta import Mettapedia.Logic.Prolog.RuntimeErrorSpec
+import all Mettapedia.Logic.Prolog.RuntimeErrorSpec
+public meta import Mettapedia.Logic.Prolog.FixtureCorpus
+import all Mettapedia.Logic.Prolog.FixtureCorpus
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Prolog Syntax and Characterization Barrel
@@ -154,3 +298,5 @@ Mettapedia.Logic.Prolog.PrologGoal     pattern-level ISO characterization
 - Sterling & Shapiro, *The Art of Prolog*, 2nd ed. (1994)
 - PeTTa `translator.pl`: `translate_expr/3`, `call_goals/1`, `reduce/2`
 -/
+
+end

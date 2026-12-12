@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermSubstMeaning
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEquality
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermSubstMeaning
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEquality
 
 /-! # Totality of graph-native ordinary HOL term instantiation
 
@@ -8,6 +10,9 @@ The topological rewrite preserves the exact physical result type and required
 binder depth at each mapped address. Existing constructor hits and fresh
 allocations are both covered. The hypotheses are input validations only.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Ordinary
 open HOLNativeTermGraph HOLNativeInference
 

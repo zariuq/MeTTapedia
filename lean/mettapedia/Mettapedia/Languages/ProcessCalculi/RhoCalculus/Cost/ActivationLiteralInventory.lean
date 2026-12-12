@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLiteralEncoding
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationNormalization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLiteralEncoding
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationNormalization
 
 /-!
 # Literal authority transport preserves purse inventory
@@ -8,6 +10,9 @@ Relabelling changes only ground signing atoms. Every stored temporal stack,
 including stacks quoted as data, is transported without changing occurrence
 multiplicity or temporal length.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

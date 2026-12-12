@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.Language
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.GSLT.LanguageDef.ReflectionExtension
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.Language
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.GSLT.LanguageDef.ReflectionExtension
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Query-first occurrence, Need and quotation presentation
@@ -24,6 +29,9 @@ extension is installed. These results concern this authored presentation and
 its chosen reduction sort.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef
 
 open Mettapedia.GSLT
@@ -42,7 +50,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 def nameType : TypeDecl := TypeDecl.plain "CandidateName"
 def receiptType : TypeDecl := TypeDecl.plain "CandidateReceipt"
 
-private def constructor (label category : String)
+def constructor (label category : String)
     (parameters : List (String × TypeExpr)) : GrammarRule :=
   { label
     category
@@ -591,7 +599,7 @@ abbrev RawExtensions :=
 abbrev AdmittedExtensions (base : LanguageDef) :=
   AdmittedProgram base × (AdmittedLibrary base × AdmittedProfile base)
 
-private def elaborateRawExtensions? (base : LanguageDef)
+def elaborateRawExtensions? (base : LanguageDef)
     (source : (authoredExtensionComposition.system base).authoring.theory.Term) :
     Option (authoredExtensionComposition.Fiber base) :=
   authoredExtensionComposition.elaborate base source
@@ -622,7 +630,7 @@ private theorem elaborateRawExtensions?_rewrite (base : LanguageDef)
   unfold elaborateRawExtensions?
   exact authoredExtensionComposition.elaborate_quote base raw
 
-private def admitExtensions? (base : LanguageDef)
+def admitExtensions? (base : LanguageDef)
     (raw : authoredExtensionComposition.Fiber base) :
     Option (AdmittedExtensions base) := do
   let program := raw.1
@@ -640,19 +648,19 @@ private def admitExtensions? (base : LanguageDef)
   else
     none
 
-private def elaborateExtensions? (base : LanguageDef)
+def elaborateExtensions? (base : LanguageDef)
     (source : (authoredExtensionComposition.system base).authoring.theory.Term) :
     Option (AdmittedExtensions base) :=
   (elaborateRawExtensions? base source).bind (admitExtensions? base)
 
-private def quoteExtensions (base : LanguageDef)
+def quoteExtensions (base : LanguageDef)
     (extensions : AdmittedExtensions base) :
     (authoredExtensionComposition.system base).authoring.theory.Term :=
   authoredExtensionComposition.quote base
     (extensions.1.1,
       (extensions.2.1.1, profileDeclarations extensions.2.2.1))
 
-@[simp] private theorem elaborateExtensions?_quoteExtensions
+@[simp] theorem elaborateExtensions?_quoteExtensions
     (base : LanguageDef) (extensions : AdmittedExtensions base) :
     elaborateExtensions? base (quoteExtensions base extensions) =
       some extensions := by

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebra
-import Mettapedia.OSLF.Syntax.FiniteBranchingFinalSemanticsControls
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebra
+public import Mettapedia.OSLF.Syntax.FiniteBranchingFinalSemanticsControls
 
 /-!
 # A final algebra action with two independently distinguishable futures
@@ -15,6 +17,8 @@ equality, `0 | 0` and `0` are bisimilar, but the test separates them:
 bisimilarity is not a congruence. Since the semantics of every GSOS law makes
 bisimilarity a congruence, no law has these transitions on closed terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.Separation
+module
+
+public import Mettapedia.GSLT.Dedukti.Separation
 
 /-!
 # Four kinds of translation, kept apart
@@ -42,6 +44,8 @@ instance and with the property that tells it from the others.
    transport is a structural morphism (`eraseCast_respects`, `eraseCast_typed`)
    and a left inverse up to beta (`eraseCast_cast`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

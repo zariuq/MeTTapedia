@@ -1,7 +1,17 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
+public meta import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
+public meta import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
+public meta import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -118,8 +128,9 @@ theorem queryOpItemsOfRule_occurrence_sound
   refine ⟨emitted, output, merged, fresh.1, fresh.2, specMatched, ?_, ?_,
     projected, ⟨next, mergedImage⟩, rfl⟩
   · refine ⟨stored, ⟨freshRule_alphaVariant _ _ _ image _ _ _, matchDerivation⟩,
-      (mergeDerivation.logicalMerge
-        ⟨_, specTypeBindingSatisfied_of_heBindingSatisfied satisfied⟩).comm, ?_⟩
+      ⟨(mergeDerivation.logicalMerge
+        ⟨_, specTypeBindingSatisfied_of_heBindingSatisfied satisfied⟩).comm,
+        next.specAssignmentsNonVariable⟩, ?_⟩
     intro valuation outputSatisfied
     unfold HEAtomEquationSatisfied
     rw [encodeModelAtom_decodeModelAtom_of_heImage emittedImage]
@@ -1025,3 +1036,5 @@ theorem every_repeated_declaration_has_source (occurrence : QueryOccurrence)
 end RetainedQueryControls
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaScopedQuery
+
+end

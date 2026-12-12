@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.InferenceNormalFoldReflection
+module
+
+public import Mettapedia.Languages.Metamath.InferenceNormalFoldReflection
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

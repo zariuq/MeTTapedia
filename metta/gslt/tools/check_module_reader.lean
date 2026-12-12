@@ -42,6 +42,7 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../module/controls/Spellings.module"
 #module_file "../module/controls/QuotedVariables.module"
 #module_file "../module/controls/DelimitedLabels.module"
+#module_file "../module/controls/ScopedPremises.module"
 #module_file "../module/KernelPrim.module"
 #module_file "../module/LeanModuleScope.module"
 #module_file "../module/LeanModulePhase.module"
@@ -58,6 +59,12 @@ open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.Engine in
 #guard stripBlockComments "left{- outer {- inner -} -}right" == "left right"
 #guard stripBlockComments "«a{-b»" == "«a{-b»"
 #guard stripBlockComments "--{-line\nnext" == "--{-line\nnext"
+
+open Mettapedia.OSLF.MeTTaIL.Syntax in
+#guard (ScopedPremiseReader.language.toOption.bind fun language =>
+  (language.rewrites.find? (·.name == "ReadNested")).map (·.premises)) == some
+    [.scopedStep ⟨[.base "Key"],.base "Term",.apply "Keep" [.lambda (some "z") (.apply "Touch" [.bvar 0])],
+      .fvar "next"⟩]
 
 def readings : List (String × ModuleData) := [("UnivAlg", UnivAlg.module), ("Rholang", Rholang.module),
     ("RegexCore", RegexCore.module), ("RetryWake", GodelClawRetryWake.module),
@@ -88,6 +95,7 @@ def readings : List (String × ModuleData) := [("UnivAlg", UnivAlg.module), ("Rh
     ("Spellings", Spellings.module),
     ("QuotedVariables", QuotedVariables.module),
     ("DelimitedLabels", DelimitedLabels.module),
+    ("ScopedPremises", ScopedPremiseReader.module),
     ("KernelPrim", KernelPrim.module),
     ("LeanModuleScope", LeanModuleScope.module),
     ("LeanModulePhase", LeanModulePhase.module),

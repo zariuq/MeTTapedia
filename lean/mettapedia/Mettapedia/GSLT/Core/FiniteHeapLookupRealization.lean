@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
-import Mettapedia.GSLT.Core.HeterogeneousHeapDispatch
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+module
+
+public import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+public import Mettapedia.GSLT.Core.HeterogeneousHeapDispatch
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
 
 /-!
 # Finite realization of heterogeneous heap lookup
@@ -16,6 +18,9 @@ exact proof occurrence, an exact opaque occurrence, or an explicit missing
 index.  A surrounding activation calculus is responsible for rejecting a
 cross-owner request before entering this stage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.WitnessedExtension
-import Mettapedia.Logic.HOL.Syntax.FreshConst
-import Mathlib.Data.Nat.Pairing
-import Mathlib.Tactic.Tauto
+module
+
+public import Mettapedia.Logic.HOL.WitnessedExtension
+public import Mettapedia.Logic.HOL.Syntax.FreshConst
+public import Mathlib.Data.Nat.Pairing
+public import Mathlib.Tactic.Tauto
 
 /-!
 # Henkin saturation chain
@@ -21,6 +23,8 @@ This file (Piece 1) builds the chain, the per-stage consistency, and the bound
 machinery.  The limit's consistency (finite character) and the existence property
 are added on top.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

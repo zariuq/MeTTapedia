@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderLoader
+module
+
+public import Mettapedia.Logic.Prolog.ReaderLoader
 
 /-!
 # Read-time directive effects
@@ -9,6 +11,9 @@ the reader environment belong here: local `op/3`, operators exported by a
 `ensure_loaded`. All other directive behavior remains the runtime loader's
 responsibility.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderDirective
 
@@ -31,17 +36,17 @@ inductive Error (rho : Type) where
   | operator (error : ReaderOperator.Error)
   | import (error : rho)
 
-private def application? : SourceSignature.Term ->
+def application? : SourceSignature.Term ->
     Option (String × List SourceSignature.Term)
   | .const (.atom name) => some (name, [])
   | .app indicator arguments => some (indicator.name, List.ofFn arguments)
   | _ => none
 
-private def atomName? : SourceSignature.Term -> Option String
+def atomName? : SourceSignature.Term -> Option String
   | .const (.atom name) => some name
   | _ => none
 
-private def properListAux (lists : SourceSignature.ListEncoding) : Nat -> SourceSignature.Term ->
+def properListAux (lists : SourceSignature.ListEncoding) : Nat -> SourceSignature.Term ->
     Option (List SourceSignature.Term)
   | 0, _ => none
   | _ + 1, .const c => if c = lists.nilConstant then some [] else none
@@ -53,11 +58,11 @@ private def properListAux (lists : SourceSignature.ListEncoding) : Nat -> Source
             pure (head :: rest)
       | _ => none
 
-private def properList? (lists : SourceSignature.ListEncoding) (term : SourceSignature.Term) :
+def properList? (lists : SourceSignature.ListEncoding) (term : SourceSignature.Term) :
     Option (List SourceSignature.Term) :=
   properListAux lists (term.size + 1) term
 
-private def specifier? : String -> Option ReaderOperator.Specifier
+def specifier? : String -> Option ReaderOperator.Specifier
   | "fx" => some .fx
   | "fy" => some .fy
   | "xf" => some .xf
@@ -67,7 +72,7 @@ private def specifier? : String -> Option ReaderOperator.Specifier
   | "yfx" => some .yfx
   | _ => none
 
-private def operatorNames? (lists : SourceSignature.ListEncoding) (term : SourceSignature.Term) : Option (List String) :=
+def operatorNames? (lists : SourceSignature.ListEncoding) (term : SourceSignature.Term) : Option (List String) :=
   if let .const c := term then
     if c = lists.nilConstant then some [] else atomName? term |>.map (fun name => [name])
   else
@@ -77,7 +82,7 @@ private def operatorNames? (lists : SourceSignature.ListEncoding) (term : Source
       let terms <- properList? lists term
       terms.mapM atomName?
 
-private def decodeUpdateArguments (lists : SourceSignature.ListEncoding)
+def decodeUpdateArguments (lists : SourceSignature.ListEncoding)
     (arguments : List SourceSignature.Term) : Option Update := do
   let [priorityTerm, specifierTerm, namesTerm] := arguments | none
   let priority <- match priorityTerm with
@@ -92,31 +97,31 @@ private def decodeUpdate? (lists : SourceSignature.ListEncoding) (term : SourceS
   let (name, arguments) <- application? term
   if name = "op" then decodeUpdateArguments lists arguments else none
 
-private def applyUpdate (update : Update) (operators : ReaderOperator.Table) :
+def applyUpdate (update : Update) (operators : ReaderOperator.Table) :
     Except (Error rho) ReaderOperator.Table :=
   update.names.foldlM (fun table name =>
     (ReaderOperator.declare update.priority update.specifier name table).mapError
       .operator) operators
 
-private def applyUpdates (updates : List Update)
+def applyUpdates (updates : List Update)
     (operators : ReaderOperator.Table) :
     Except (Error rho) ReaderOperator.Table :=
   updates.foldlM (fun table update => applyUpdate update table) operators
 
-private def importSources (lists : SourceSignature.ListEncoding) (term : SourceSignature.Term) :
+def importSources (lists : SourceSignature.ListEncoding) (term : SourceSignature.Term) :
     List SourceSignature.Term :=
   match properList? lists term with
   | some sources => sources
   | none => [term]
 
-private def applyImports (lists : SourceSignature.ListEncoding) (profile : ImportProfile rho)
+def applyImports (lists : SourceSignature.ListEncoding) (profile : ImportProfile rho)
     (sourceTerm : SourceSignature.Term) (operators : ReaderOperator.Table) :
     Except (Error rho) ReaderOperator.Table :=
   (importSources lists sourceTerm).foldlM (fun table source => do
     let updates <- (profile source).mapError .import
     applyUpdates updates table) operators
 
-private def applyExportList (lists : SourceSignature.ListEncoding) (exports : SourceSignature.Term)
+def applyExportList (lists : SourceSignature.ListEncoding) (exports : SourceSignature.Term)
     (operators : ReaderOperator.Table) :
     Except (Error rho) ReaderOperator.Table := do
   let entries <- match properList? lists exports with
@@ -130,7 +135,7 @@ private def applyExportList (lists : SourceSignature.ListEncoding) (exports : So
         | none => .error .malformedOperatorDirective
     | _ => .ok table) operators
 
-private def applyCall (lists : SourceSignature.ListEncoding) (profile : ImportProfile rho)
+def applyCall (lists : SourceSignature.ListEncoding) (profile : ImportProfile rho)
     (atom : SourceSignature.Atom) (operators : ReaderOperator.Table) :
     Except (Error rho) ReaderOperator.Table :=
   let arguments := List.ofFn atom.args
@@ -145,7 +150,7 @@ private def applyCall (lists : SourceSignature.ListEncoding) (profile : ImportPr
   | "ensure_loaded", [source] => applyImports lists profile source operators
   | _, _ => .ok operators
 
-private def applyGoal (lists : SourceSignature.ListEncoding) (profile : ImportProfile rho) :
+def applyGoal (lists : SourceSignature.ListEncoding) (profile : ImportProfile rho) :
     SourceSignature.Goal -> ReaderOperator.Table ->
       Except (Error rho) ReaderOperator.Table
   | .call atom, operators => applyCall lists profile atom operators

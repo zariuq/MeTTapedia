@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # Private unknowns: when two families of terms share no unknown
@@ -40,6 +42,8 @@ Controls: two terms with one common unknown are not independent (`Controls.share
 same unknown beside a constant is (`Controls.fixed_independent`); two terms with different unknowns
 are (`Controls.disjoint_independent`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

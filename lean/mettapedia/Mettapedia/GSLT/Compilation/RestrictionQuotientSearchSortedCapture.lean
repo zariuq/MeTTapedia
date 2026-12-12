@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchControls
-import Mettapedia.GSLT.LanguageDef.Interaction.Fire
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Extensions
-import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+module
+
+public import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchControls
+public import Mettapedia.GSLT.LanguageDef.Interaction.Fire
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Extensions
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
 
 /-! # The sorted verdict on the closed π capture
 
@@ -9,6 +11,9 @@ The necessary tests for an authored equation retain the actual matcher,
 the scope-aware result builder of its reading, and both orientations.
 Presentation-derived bag steps preserve the independent bag normal form.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -58,7 +63,7 @@ theorem sorted_instance_listed {L : LanguageDef} {bound : List TypeExpr} {type :
 
 /-- If the context places a different result at its hole, its source
 and target subterms are among the respective finite lists. -/
-private def permitted (e : Equation) : Orientation → Bool
+def permitted (e : Equation) : Orientation → Bool
   | .forward => true
   | .reverse => e.name != "ScopeExtrusion@0"
 
@@ -112,7 +117,7 @@ private theorem onlyBag : LanguageDef.BagNormalForm.BagTheory bagLanguage
     (bagLanguage.terms[1]'(by decide +kernel)) (some "PiNil") :=
   LanguageDef.BagNormalForm.bagTheory_of_check (by decide +kernel)
 
-private def bagNF := LanguageDef.BagNormalForm.normalForm (some "PiNil")
+def bagNF := LanguageDef.BagNormalForm.normalForm (some "PiNil")
 
 theorem different_bag_forms : bagNF original ≠ bagNF bad := by
   have node : LanguageDef.BagNormalForm.IsBagNode (bagNF outside) := by

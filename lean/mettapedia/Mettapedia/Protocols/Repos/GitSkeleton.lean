@@ -1,8 +1,10 @@
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.List.Dedup
-import Mathlib.Logic.Relation
-import Mettapedia.Protocols.Agents.EvidenceHandoff
+module
+
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Logic.Relation
+public import Mettapedia.Protocols.Agents.EvidenceHandoff
 
 /-!
 # A skeleton index of the git checkouts on a machine
@@ -72,6 +74,8 @@ parent facts, and the last visit's heads (`Index.mem_run_full`, `Index.faithful_
 (`Index.refresh_idem`). Rebuilding from git restores the heads and every commit git
 still lists; the journal, and commits that git no longer has, are the index's own record.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

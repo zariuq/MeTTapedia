@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedPositionFunctionality
-import Mettapedia.Logic.HOL.SuccessorOrderPrefixSums
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionFunctionality
+public import Mettapedia.Logic.HOL.SuccessorOrderPrefixSums
 
 /-!
 # Retained lookup witnesses across dynamic prefixes
@@ -9,6 +11,9 @@ prefix count is handled through the retained sum-existence theorem. Positions
 remain existential, including under open substitutions; no chosen addition
 operation or semantic inverse is used to build proof syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

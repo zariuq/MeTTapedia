@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # Operational presentations that display their sites
@@ -24,6 +26,9 @@ These are presentations, not semantics theorems: `programLanguage` performs
 one equation application at the root, the operational site of equation
 evaluation; congruence and the interpreter's evaluation order are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

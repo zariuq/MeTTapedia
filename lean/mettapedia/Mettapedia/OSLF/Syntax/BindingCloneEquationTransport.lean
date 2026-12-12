@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
 
 /-!
 # First-order equation instances in arbitrary target environments
@@ -9,6 +11,8 @@ any target substitution, including values outside the morphism's image.
 This does not assert satisfaction for arbitrary target metavariable bodies:
 the transported equation has ordinary term variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

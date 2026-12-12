@@ -1,7 +1,9 @@
-import Mettapedia.Machines.RunContracts.TestPlan
-import Mettapedia.Machines.RunContracts.Completion
-import Mettapedia.Machines.RunContracts.Diagnostics
-import Mettapedia.Machines.RunContracts.ScopedOutcome
+module
+
+public import Mettapedia.Machines.RunContracts.TestPlan
+public import Mettapedia.Machines.RunContracts.Completion
+public import Mettapedia.Machines.RunContracts.Diagnostics
+public import Mettapedia.Machines.RunContracts.ScopedOutcome
 
 /-!
 # A framed run reporter with checked test and observation contracts
@@ -30,6 +32,8 @@ Exit integers here follow the proposed convention: 0 succeeds, 2 reports
 unhandled fault evidence, 1 reports other unsuccessful contracts or framing.
 They are a boundary policy, not a definition of language-level Error values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

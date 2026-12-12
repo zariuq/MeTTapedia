@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyContinuationBridge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearEnergyTransport
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyContinuationBridge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearEnergyTransport
 
 /-!
 # Navier-Stokes Energy/Continuation Bridge Regression
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShe
 Small theorem-level checks for the bridge from the corrected energy inequality
 to the finite-time bounded-energy predicate used by continuation witnesses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

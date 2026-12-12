@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
 /-!
 # Exact authored origins of generated rho Cost occurrences
@@ -11,6 +13,9 @@ no third declaration family.  This is declaration classification only.
 Whether an occurrence is selected by, foreign to, or crosses a particular
 region decomposition remains a separate typed theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

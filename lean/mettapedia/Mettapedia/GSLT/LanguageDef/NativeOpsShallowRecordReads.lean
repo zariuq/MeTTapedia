@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
 
 /-! Record reads cannot descend through atomic fields. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

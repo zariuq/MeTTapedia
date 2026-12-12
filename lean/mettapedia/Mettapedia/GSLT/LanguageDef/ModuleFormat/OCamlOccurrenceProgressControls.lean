@@ -1,10 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlProgress
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedControlFlowControls
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSettledPatternFailure
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlProgress
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedControlFlowControls
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedControlFlowControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSettledPatternFailure
 
 /-! Duplicate pattern slots retain their identities. A successful match at
 the later slot enables its own generated rule and cannot authorize failure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public meta import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public meta import Lean
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands.Surface
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands.Surface
 
 /-!
 # `.module` text in Lean
@@ -28,6 +37,8 @@ are names there. The block word `Operations` remains available as a theory or pa
 -/
 
 set_option autoImplicit false
+
+public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
@@ -143,12 +154,15 @@ declare_syntax_cat strategyHead
 declare_syntax_cat strategySeq (behavior := both)
 declare_syntax_cat localFieldVisit
 declare_syntax_cat localWordItem
+declare_syntax_cat fallbackWordItem (behavior := both)
 declare_syntax_cat localWordRow
 declare_syntax_cat strategyContext
 declare_syntax_cat moduleStrategy (behavior := both)
 scoped syntax &"Value" : strategyWild
 scoped syntax "_" : strategyWild
 scoped syntax "_" : strategyMark
+public meta section
+
 def focusHole := leading_parser Parser.symbol "■"
 scoped syntax (name := moduleFocusHole) focusHole : strategyMark
 scoped syntax &"Value" : strategyMark
@@ -163,7 +177,11 @@ scoped syntax &"root" : localWordItem
 scoped syntax localFieldVisit : localWordItem
 scoped syntax localFieldVisit &"when" ident &"is" ident : localWordItem
 scoped syntax localFieldVisit &"unless" ident &"is" ident : localWordItem
+scoped syntax &"root" : fallbackWordItem
+scoped syntax &"demanded" : fallbackWordItem
+scoped syntax &"demanded" "(" &"root" ")" : fallbackWordItem
 scoped syntax ident ":" localWordItem,* ";" : localWordRow
+scoped syntax "*" ":" fallbackWordItem,* ";" : localWordRow
 scoped syntax &"Strategy" ident &"for" ident "{" localWordRow* "}" : moduleStrategy
 scoped syntax &"Strategy" ident &"for" ident "{" &"Value" "{" strategyHead* "}" localWordRow* "}" : moduleStrategy
 scoped syntax moduleImport* "Module" ident "{" moduleTheory* moduleStrategy* (moduleEntry)? "}" : moduleFile
@@ -215,13 +233,35 @@ private def wordRowTerm : TSyntax `localWordRow → MacroM Term
     `(($(strategyId head), $(← listTerm (← items.getElems.mapM wordItemTerm))))
   | bad => Macro.throwErrorAt bad "expected a constructor and its local strategy"
 
+private def fallbackItemTerm : TSyntax `fallbackWordItem → MacroM Term
+  | `(fallbackWordItem| root) => `(Control.LocalStrategy.FallbackItem.root)
+  | `(fallbackWordItem| demanded) => `(Control.LocalStrategy.FallbackItem.demanded false)
+  | `(fallbackWordItem| demanded(root)) => `(Control.LocalStrategy.FallbackItem.demanded true)
+  | bad => Macro.throwErrorAt bad "expected root, demanded or demanded(root)"
+
+private def wordTerms (entries : Array (TSyntax `localWordRow)) : MacroM (Term × Term) := do
+  let mut rows := #[]
+  let mut fallback := none
+  for entry in entries do
+    match entry with
+    | `(localWordRow| * : $items:fallbackWordItem,* ;) =>
+      if fallback.isSome then Macro.throwErrorAt entry "a strategy may have only one fallback word"
+      fallback := some (← listTerm (← items.getElems.mapM fallbackItemTerm))
+    | _ => rows := rows.push (← wordRowTerm entry)
+  let fallbackTerm ← match fallback with
+    | none => `(none)
+    | some items => `(some $items)
+  return (← listTerm rows, fallbackTerm)
+
 private def strategyTerm : TSyntax `moduleStrategy → MacroM Term
   | `(moduleStrategy| Strategy $n:ident for $target:ident { $rs:localWordRow* }) => do
+    let (rows,fallback) ← wordTerms rs
     `(Control.AuthoredEvaluation.Named.StrategyBlock.structural $(strategyId n) $(strategyId target) []
-      (.words .normalForm $(← listTerm (← rs.mapM wordRowTerm))))
+      (.words .normalForm $rows $fallback))
   | `(moduleStrategy| Strategy $n:ident for $target:ident { Value { $vs:strategyHead* } $rs:localWordRow* }) => do
+    let (rows,fallback) ← wordTerms rs
     `(Control.AuthoredEvaluation.Named.StrategyBlock.structural $(strategyId n) $(strategyId target)
-      $(← listTerm (← vs.mapM strategyHeadTerm)) (.words .declaredValue $(← listTerm (← rs.mapM wordRowTerm))))
+      $(← listTerm (← vs.mapM strategyHeadTerm)) (.words .declaredValue $rows $fallback))
   | `(moduleStrategy| Strategy $n:ident for $target:ident { Value { $vs:strategyHead* } Eval { $rs:strategySeq* } }) => do
     let values ← listTerm (← vs.mapM strategyHeadTerm)
     let rows ← rs.mapM fun row => match row with
@@ -265,25 +305,6 @@ private def fragment (termRows : Array (TSyntax `langDefTermDecl)) (equationRows
       equations { $equationRows:langDefEquationDecl* }
       rewrites { $rewriteRows:langDefRewriteDecl* }
     })
-
-/-- At most this many rows of a block are written in one declaration. -/
-def rowsPerPart : Nat := 256
-
-/-- The declaration of the `index`-th part of the module `base`: `base.module.part0`, … -/
-def partName (base : Name) (index : Nat) : Name := base ++ `module ++ Name.mkSimple s!"part{index}"
-
-/-- The state of expanding a module. Equations are numbered within their theory (`owner`), `numbered`
-so far. With `split`, the rows of a block of more than `rowsPerPart` rows are set aside, in order, as
-`parts`: fragments declared on their own, so that each declaration of a large module stays small enough
-to compile. -/
-structure Expansion where
-  base : Name
-  split : Bool
-  owner : String
-  numbered : Nat := 0
-  parts : Array Term := #[]
-
-abbrev Expand := StateT Expansion MacroM
 
 private def nextEquation : Expand Ident := do
   let state ← get
@@ -641,8 +662,12 @@ def elabModuleFile (file : String) (source : TSyntax `moduleFile)
   let defined := (← getCurrNamespace) ++ base
   modifyEnv (moduleFiles.addEntry · (file, defined))
 
+end
+
 /-- `Module X { … }` directly in a Lean file. -/
 scoped syntax (name := moduleCommand) "Module" ident "{" moduleTheory* moduleStrategy* (moduleEntry)? "}" : command
+
+public meta section
 
 @[command_elab moduleCommand] def elabModuleCommand : CommandElab := fun stx => do
   match stx with
@@ -651,8 +676,12 @@ scoped syntax (name := moduleCommand) "Module" ident "{" moduleTheory* moduleStr
         (← `(moduleFile| Module $moduleId:ident { $theories:moduleTheory* $strategies:moduleStrategy* $[$entry:moduleEntry]? }))
   | _ => throwUnsupportedSyntax
 
+end
+
 /-- `#module <module file>`: a module with its `import` lines, directly in a Lean file. -/
 scoped syntax (name := moduleTextCommand) "#module " moduleFile : command
+
+public meta section
 
 @[command_elab moduleTextCommand] def elabModuleTextCommand : CommandElab := fun stx => do
   match stx with
@@ -662,69 +691,6 @@ scoped syntax (name := moduleTextCommand) "#module " moduleFile : command
       | _ => throwUnsupportedSyntax
   | _ => throwUnsupportedSyntax
 
-/-- Drop `{- … -}` comments, which the format uses and Lean does not. Nested comments nest. -/
-partial def stripBlockComments (text : String) : String :=
-  let rec go (chars : List Char) (depth : Nat) (delimiter : Option Char) (out : List Char) : List Char :=
-    match chars, delimiter with
-    | [], _ => out.reverse
-    | '\\' :: 'f' :: rest, some '"' => go rest 0 delimiter ('c' :: '0' :: 'x' :: '\\' :: out)
-    | '\'' :: '\\' :: 'f' :: '\'' :: rest, none =>
-        if depth == 0 then go rest 0 none ('\'' :: 'c' :: '0' :: 'x' :: '\\' :: '\'' :: out) else go rest depth none out
-    | '\'' :: '\\' :: c :: '\'' :: rest, none =>
-        if depth == 0 then go rest 0 none ('\'' :: c :: '\\' :: '\'' :: out) else go rest depth none out
-    | '\'' :: c :: '\'' :: rest, none =>
-        if depth == 0 then go rest 0 none ('\'' :: c :: '\'' :: out) else go rest depth none out
-    | '\\' :: c :: rest, some '"' => go rest 0 delimiter (c :: '\\' :: out)
-    | c :: rest, some last =>
-        go rest 0 (if c == last then none else delimiter) (c :: out)
-    | '{' :: '-' :: rest, none => go rest (depth + 1) none (if depth == 0 then ' ' :: out else out)
-    | '-' :: '}' :: rest, none =>
-        if depth > 0 then go rest (depth - 1) none out else go rest 0 none ('}' :: '-' :: out)
-    | '-' :: '-' :: rest, none =>
-        if depth == 0 then go rest 0 (some '\n') ('-' :: '-' :: out) else go ('-' :: rest) depth none out
-    | c :: rest, none =>
-        if depth > 0 then go rest depth none (if c == '\n' then c :: out else out)
-        else go rest 0 (if c == '«' then some '»' else if c == '"' then some '"' else none) (c :: out)
-  String.ofList (go text.toList 0 none [])
-
-/-- The syntax categories of the format: its own, and those of the rows of `languageDef!` it uses. -/
-def formatCategories : List Name :=
-  [`moduleFile, `moduleStrategy, `localWordRow, `localWordItem, `localFieldVisit, `strategyHead, `strategySeq, `strategyContext, `strategyMark, `strategyWild, `moduleImport, `moduleEntry, `moduleTheory, `moduleParam, `moduleExpr, `moduleBlock,
-    `moduleSortRow, `moduleExport, `moduleReplacement, `moduleEquation, `moduleRewrite,
-    `moduleRegexItem, `moduleTermRow, `moduleOperationRow, `moduleOperationParam, `moduleInductiveFamily, `moduleInductiveConstructor, `moduleInductiveBinder, `moduleInductiveTerm,
-    `langDefTermDecl, `langDefTermParam, `langDefTypeExpr, `langDefTypeAtom, `langDefSyntaxAtom,
-    `langDefSyntaxOp, `langDefSyntaxOpSource, `langDefRuleItem, `langDefEvalPolicy,
-    `langDefEquationDecl, `langDefRewriteDecl, `langDefTypeBinding, `langDefPremise,
-    `langDefPattern, `langDefPatternOp, `langDefPatternOpSource, `langDefRestVar]
-
-/-- The tokens of the format: the atoms of the rules of its categories, as declared in `env`. -/
-def formatTokens (env : Environment) : Parser.TokenTable := Id.run do
-  let categories := (Parser.parserExtension.getState env).categories
-  let mut tokens : Parser.TokenTable := {}
-  for formatCategory in formatCategories do
-    if let some category := Parser.getCategory categories formatCategory then
-      let tables := category.tables
-      let mut rules := tables.leadingParsers ++ tables.trailingParsers
-      for (_, indexed) in tables.leadingTable do rules := indexed ++ rules
-      for (_, indexed) in tables.trailingTable do rules := indexed ++ rules
-      for (rule, _) in rules do
-        for token in rule.info.collectTokens [] do
-          tokens := tokens.insert token token
-  return tokens
-
-/-- Parse one category of the module grammar in an environment where its scopes are active. -/
-def readFormat (env : Environment) (category : Name) (text source : String) : Except String (TSyntax category) := do
-  let input := stripBlockComments text
-  let context := Parser.mkInputContext input source
-  let reader := Parser.andthenFn Parser.whitespace (Parser.categoryParserFnImpl category)
-  let state := reader.run context { env, options := {} } (formatTokens env) (Parser.mkParserState input)
-  if !state.allErrors.isEmpty then
-    throw s!"{source}: {state.toErrorMsg context}"
-  else if !context.atEnd state.pos then
-    throw s!"{source}: {(state.mkError "end of input").toErrorMsg context}"
-  else
-    pure ⟨state.stxStack.back⟩
-
 /-- **Read a `.module` text**, with the format's syntax and its tokens alone. Like `open`, it makes
 the format's syntax and the row syntax of `languageDef!` available in the rest of the file. -/
 def readModuleSyntax (text source : String) : CommandElabM (TSyntax `moduleFile) := do
@@ -732,9 +698,13 @@ def readModuleSyntax (text source : String) : CommandElabM (TSyntax `moduleFile)
   activateScoped `Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
   ofExcept (readFormat (← getEnv) `moduleFile text source)
 
+end
+
 /-- `#module_file "path"`: read a `.module` file and define its module. The path is relative to
 the directory of the current Lean file; the modules it imports must be defined before. -/
 scoped syntax (name := moduleFileCommand) "#module_file " str : command
+
+public meta section
 
 @[command_elab moduleFileCommand] def elabModuleFileCommand : CommandElab := fun stx => do
   match stx with
@@ -746,8 +716,12 @@ scoped syntax (name := moduleFileCommand) "#module_file " str : command
       elabModuleFile (target.fileName.getD path.getString) source
   | _ => throwUnsupportedSyntax
 
+end
+
 /-- Print and reread the entire authored document, including its local strategies. -/
 scoped syntax (name := moduleRoundtripCommand) "#module_roundtrip " ident : command
+
+public meta section
 
 /-- **The module a `.module` text reads as**, with the format's syntax, without its imports' modules. -/
 unsafe def readModuleText (text : String) (source : String := "<text>") : CommandElabM ModuleSource.ModuleData := do
@@ -773,10 +747,14 @@ unsafe def readDocumentText (text : String) (source : String := "<text>") : Comm
   match stx with
   | `(#module_roundtrip $base:ident) => do
       let constant ← liftCoreM (realizeGlobalConstNoOverload (mkIdent (base.getId ++ `module)))
-      let original ← liftTermElabM (evalConst ModuleSource.ModuleData constant)
+      let original ← liftTermElabM
+        (Meta.evalExpr ModuleSource.ModuleData (mkConst ``ModuleSource.ModuleData) (mkConst constant))
       let strategyId := (constant.getPrefix ++ `strategies)
       let strategies ← if (← getEnv).contains strategyId then
-          liftTermElabM (evalConst (List Control.AuthoredEvaluation.Named.StrategyBlock) strategyId)
+          let type := mkApp (mkConst ``List [Level.zero])
+            (mkConst ``Control.AuthoredEvaluation.Named.StrategyBlock)
+          liftTermElabM (Meta.evalExpr (List Control.AuthoredEvaluation.Named.StrategyBlock) type
+            (mkConst strategyId))
         else pure []
       let text := ModuleSource.Printer.printDocument ⟨original,strategies⟩
       let reread ← readDocumentText text "the printed module"
@@ -786,4 +764,7 @@ unsafe def readDocumentText (text : String) (source : String := "<text>") : Comm
         throwError "{base.getId}: the module changed in the round trip\n{text}"
   | _ => throwUnsupportedSyntax
 
+end
+
 end Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+end

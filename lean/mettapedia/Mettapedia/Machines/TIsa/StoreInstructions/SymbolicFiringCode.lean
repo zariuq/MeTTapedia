@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicTestCode
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPublication
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicTestCode
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPublication
 
 /-!
 # The code of a selected symbolic firing
@@ -10,6 +12,9 @@ and settles collects, then pays for and publishes the firing. The
 logical decision and the published terms are derived independently
 of the register execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -23,7 +23,12 @@ Meta-values are critical for AI safety:
 - MacAskill, "Moral Uncertainty" (2014) - Acting under moral uncertainty
 -/
 
-import Mettapedia.CognitiveArchitecture.Values.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Values.Meta
 

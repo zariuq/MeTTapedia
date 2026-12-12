@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
 
 /-!
 # Strong normalization is stable under renaming
@@ -24,6 +26,8 @@ reduction. Reductions from a renamed term are then images of reductions from
 the term, and a renaming of a strongly normalizing term is strongly
 normalizing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

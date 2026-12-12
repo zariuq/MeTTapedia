@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionChecks
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionChecks
 
 /-!
 # Publication in the retained MM0 admission source
@@ -10,6 +12,9 @@ by a separate authorization proof; the publication function itself permits
 duplicates. Cells, the proof space and the preceding cache scope are preserved.
 A new term signature obtains its own cache scope at the next driver reset.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,7 +48,7 @@ private def branch : Admission → Atom
   | .axiomDecl _ _ => (cases[3]'(by decide)).2
   | .theoremDecl _ _ _ _ => (cases[4]'(by decide)).2
 
-private def environment (spaces : Spaces) (admission : Admission) : Subst :=
+def environment (spaces : Spaces) (admission : Admission) : Subst :=
   [("valueInputValue", admissionValue admission), ("valueInput", theoryValue spaces)]
 
 private def fields : Admission → Subst

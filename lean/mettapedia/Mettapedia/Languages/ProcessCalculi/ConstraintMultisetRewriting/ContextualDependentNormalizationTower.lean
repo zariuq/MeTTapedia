@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTowerBudget
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTowerBudget
 
 /-!
 # Finite typed stores reach beta-normal endpoints at a sufficient budget
@@ -10,6 +12,9 @@ one budget suffices to normalize both endpoints and their annotations in
 every equation. This is beta/projection normalization, not eta-long
 completion or a complete unification procedure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

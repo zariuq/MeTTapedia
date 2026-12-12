@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AssertionMatchExecution
-import Mettapedia.Languages.MeTTa.PeTTa.CallComposition
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AssertionMatchExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.CallComposition
 
 /-!
 # Ordered recursion in the original assertion matcher
@@ -9,6 +11,9 @@ compute the original fuel decrement, preserve physical slots and unread command
 suffixes, and propagate explicit refusals. The target entries retain their source
 allocation identity and complete inert payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -395,11 +400,11 @@ private def termEnvironment (fuel term : Nat) (save : Bool) (slots : List Atom)
   [("target", target), ("codes", codes), ("save", boolean save), ("term", natural term),
     ("mode", .symbol "MM0:MMBAssertionMatch"), ("resolver", resolver), ("context", context),
     ("images", images), ("slots", .expression slots), ("fuel", natural fuel)]
-private def termCaptured (fuel term : Nat) (save : Bool) (slots : List Atom)
+def termCaptured (fuel term : Nat) (save : Bool) (slots : List Atom)
     (images context resolver codes target : Atom) : Subst :=
   [("target", target), ("codes", codes), ("save", boolean save), ("term", natural term),
     ("matching", matchingValue slots images context resolver), ("fuel", natural fuel)]
-private def termCall : Atom := .expression [.symbol "mm0:mmb:match-term", .var "fuel", .var "matching",
+def termCall : Atom := .expression [.symbol "mm0:mmb:match-term", .var "fuel", .var "matching",
   .var "term", .var "save", .var "codes", .var "target"]
 private theorem term_unique : program.equations.filter (·.head == "mm0:mmb:match-term") = [termEquation] := by
   decide +kernel
@@ -919,10 +924,10 @@ private def dummyWork := match dummyVariable with | .expression [_, _, work, _] 
 private def dummyEnvironment (sort : Nat) (slots images : List Atom) (context resolver rest target : Atom) : Subst :=
   [("target", target), ("rest", rest), ("sort", natural sort), ("mode", .symbol "MM0:MMBAssertionMatch"),
     ("resolver", resolver), ("context", context), ("images", .expression images), ("slots", listValue slots)]
-private def dummyCaptured (sort : Nat) (slots images : List Atom) (context resolver rest target : Atom) : Subst :=
+def dummyCaptured (sort : Nat) (slots images : List Atom) (context resolver rest target : Atom) : Subst :=
   [("target", target), ("rest", rest), ("sort", natural sort),
     ("matching", matchingValue slots (listValue images) context resolver)]
-private def dummyCall : Atom := .expression [.symbol "mm0:mmb:match-dummy", .var "matching", .var "sort", .var "rest", .var "target"]
+def dummyCall : Atom := .expression [.symbol "mm0:mmb:match-dummy", .var "matching", .var "sort", .var "rest", .var "target"]
 private theorem dummy_unique : program.equations.filter (·.head == "mm0:mmb:match-dummy") = [dummyEquation] := by
   decide +kernel
 private theorem dummy_formals : dummyEquation.arguments =

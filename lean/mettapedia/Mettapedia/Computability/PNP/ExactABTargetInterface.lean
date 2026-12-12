@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactABAffineFamilies
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+module
+
+public import Mettapedia.Computability.PNP.ExactABAffineFamilies
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
 
 /-!
 # P vs NP grassroots: target interfaces for exact raw `(a, b)` affine families
@@ -11,6 +13,8 @@ Unlike the shared-basis routes, these interfaces keep the full code budgets of
 the underlying affine-feature, sparse-threshold, and affine-decision-list
 classes explicit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

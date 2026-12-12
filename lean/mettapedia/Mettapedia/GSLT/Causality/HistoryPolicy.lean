@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.HistoryMonad
-import Mettapedia.GSLT.Core.HistoryResolver
+module
+
+public import Mettapedia.GSLT.Causality.HistoryMonad
+public import Mettapedia.GSLT.Core.HistoryResolver
 
 /-! # History policies on the event writer
 
@@ -10,6 +12,8 @@ histories its path policy permits. Parallel events are retained through
 their labels; the interface can merge events that have the same label and
 the same endpoints.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.HistoryPolicy
 

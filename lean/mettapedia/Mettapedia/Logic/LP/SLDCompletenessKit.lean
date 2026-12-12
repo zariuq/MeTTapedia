@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.SLDCompute
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.Logic.LP.SLDCompute
+public import Mettapedia.Logic.LP.UnificationComplete
 
 /-!
 # Logic Programming Kernel: Completeness Lift Kits
@@ -8,6 +10,9 @@ Reusable packaging for the `hBase` / `hRule` obligations used by
 `sldQuery_complete_of_semantic_lift`, plus a concrete canonical kit for a
 simple concrete KB class (nullary fact-only programs).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

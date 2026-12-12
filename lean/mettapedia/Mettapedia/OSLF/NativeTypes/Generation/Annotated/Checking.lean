@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Coverage
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Coverage
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

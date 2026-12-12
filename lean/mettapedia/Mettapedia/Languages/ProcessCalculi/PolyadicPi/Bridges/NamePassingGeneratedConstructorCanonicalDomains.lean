@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorCanonical
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorCanonical
 
 /-!
 # Chosen complete body comparison
@@ -8,6 +10,9 @@ compiler's canonical function comparison agree. Both independently chosen
 closed interpretations calibrate their exponential comparisons before the
 constructor square is pasted. This retains every function argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

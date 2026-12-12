@@ -1,6 +1,8 @@
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-import Mettapedia.GSLT.Dynamics.OrderedListFold
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
 
 /-!
 # Occurrence-preserving sparse semiring operators
@@ -16,6 +18,8 @@ multiply outer first, inner second, which matters over noncommutative semirings.
 Duplicate aggregation is a mathematical quotient of this representation: it
 does not preserve the entry count or the prefix trajectory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

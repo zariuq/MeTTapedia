@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoScopedScopeDecision
-import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedScopeDecision
+public import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
+-- decide reduces scoped bag contents, which are sorted with List.mergeSort (not exposed upstream)
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Concrete scoped decomposition controls at the original rho quotient
@@ -12,6 +16,8 @@ The suspended-output control has a complete admitted interpretation but
 fails the fast procedure's exposure condition. The unrestricted finite
 search retains both process origins when both are admitted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

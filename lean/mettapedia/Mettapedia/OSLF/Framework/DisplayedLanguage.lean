@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.DisplayedRewriteSiteTransport
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedRewriteSiteTransport
 
 /-!
 # Validated languages with selected OSLF source sites
@@ -12,6 +14,9 @@ selection is covered by the target selection.  These objects and morphisms
 form a category.  Append-only request growth gives a canonical morphism, so a
 later generator can treat the appended suffix as a compilation delta.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

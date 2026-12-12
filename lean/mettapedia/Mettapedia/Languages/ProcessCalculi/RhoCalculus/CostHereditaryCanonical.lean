@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryCanonical
-import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
-import Mettapedia.GSLT.LanguageDef.CostHereditaryContextRoute
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTreeNormalization
-import Mettapedia.GSLT.LanguageDef.CostStaticHereditaryTyping
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryCanonical
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryContextRoute
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTreeNormalization
+public import Mettapedia.GSLT.LanguageDef.CostStaticHereditaryTyping
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
 /-!
 # Hereditary Cost canonicalization for rho
@@ -18,6 +20,9 @@ reflective canonicalizer remains in the declaration-derived constructor
 fragment, then transports its typing and quote-safe support through the Cost
 symbol map and the certified ambient-binder thinning.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

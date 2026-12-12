@@ -1,4 +1,9 @@
-import Mettapedia.Logic.Arithmetic.BuchiRecurrence
+module
+
+public import Mettapedia.Logic.Arithmetic.BuchiRecurrence
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingPresentationEquations
-import Mettapedia.OSLF.Syntax.BindingInstantiationNaturality
-import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
-import Mettapedia.CategoryTheory.InternalCategoryPathMaps
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingPresentationEquations
+public import Mettapedia.OSLF.Syntax.BindingInstantiationNaturality
+public import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
+public import Mettapedia.CategoryTheory.InternalCategoryPathMaps
 
 /-!
 # The retained operational diagram of open name-passing lambda terms
@@ -12,6 +14,8 @@ substitution action changes stored terms and respects the reference binder.
 The complete context-presheaf graph generates an actual internal path
 category; its edge object is not equality of terms or a reachability flag.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

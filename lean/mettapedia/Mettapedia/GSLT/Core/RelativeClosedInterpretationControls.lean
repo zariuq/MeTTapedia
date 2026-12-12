@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.AuthoredClosedTheoryControls
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctor
+module
+
+public import Mettapedia.GSLT.Core.AuthoredClosedTheoryControls
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctor
 
 /-!
 # Complete interpretation and quotient-class separation
@@ -15,6 +17,8 @@ and the nonidentity declared negation are both recovered by the actual
 quotient functor, rather than supplied as a functoriality assumption. The
 interpreted generic function retains both values of its supplied argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

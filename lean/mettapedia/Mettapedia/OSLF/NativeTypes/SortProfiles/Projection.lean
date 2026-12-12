@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.SiteInterfaces
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.SiteInterfaces
 
 /-!
 # Forgetting index coordinates of a generated site
@@ -11,6 +13,8 @@ so it is faithful precisely when the generated site has no index variables.
 This compares coordinates only. It does not identify the formation judgments,
 output carriers, or equation-admission policies of the two constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

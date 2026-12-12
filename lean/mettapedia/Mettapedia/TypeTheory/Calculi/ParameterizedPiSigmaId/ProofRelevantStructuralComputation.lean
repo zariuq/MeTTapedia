@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
-import Mettapedia.TypeTheory.JudgmentalEquality
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
+public import Mettapedia.TypeTheory.JudgmentalEquality
 
 /-!
 # Proof-relevant structural computation for declaration-aware the parameterized calculus
@@ -25,6 +27,8 @@ the declaration-provided root witness.  This is the computational enrichment
 needed by a judgmental/comprehension model; it does not quotient receipts or
 turn their endpoints into Lean equality.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 
@@ -491,7 +495,7 @@ def congPair
     (mapCompatible (fun next => .pair first' next)
       (fun receipt => .congPairSnd receipt) secondConversion)
 
-private def liftSubPointwise
+def liftSubPointwise
     {computation : ProofRelevantRootComputation.{uEvidence} Head}
     {headEq : Head → Head → Prop}
     {source target : Sub Head n m}

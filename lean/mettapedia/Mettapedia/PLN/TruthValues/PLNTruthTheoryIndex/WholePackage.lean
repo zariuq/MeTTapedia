@@ -1,14 +1,19 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCharacterization
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.DefinableCuts
-import Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
-import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
-import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
-import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionBayesianGrounding
-import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionCredalEnvelope
-import Mettapedia.PLN.Bridges.Languages.PLNContextGuardOSLFDescentBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevisionProfile
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionProfile
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCharacterization
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.DefinableCuts
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionBayesianGrounding
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionCredalEnvelope
+public import Mettapedia.PLN.Bridges.Languages.PLNContextGuardOSLFDescentBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevisionProfile
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionProfile
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

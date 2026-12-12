@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Nostr.RegistryVersions
-import Mathlib.Data.Set.Basic
+module
+
+public import Mettapedia.Protocols.Nostr.RegistryVersions
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Grants: anyone may send, and what a message may cause is granted
@@ -37,6 +39,8 @@ keys and grants, is a separate obligation.
 Not modelled: how a delegation is published and verified, for example as events signed by the
 parent's key, and grants that expire.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

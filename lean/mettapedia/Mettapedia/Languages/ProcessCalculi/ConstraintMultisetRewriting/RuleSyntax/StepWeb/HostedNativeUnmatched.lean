@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.HostedNativeRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.UnmatchedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.HostedNativeRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.UnmatchedControls
 
 /-!
 # An admitted `unmatched` firing through the hosted-to-native adapter
@@ -89,6 +91,9 @@ presented by `withRowPresented t` (from `startWithPresented`); the rule is place
   row, a realized live firing takes another row (`quiet_needed`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -105,17 +110,17 @@ section Conditions
 
 variable {S : Signature} {Γ : Ctx S} {star : S.Srt} {κ : Keys S}
   (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ star s) (occupied : Finset ℕ)
-  {P : CProgram S} {r : CRule S} (member : r ∈ P) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ)
+  {P : CProgram S} {r : CRule S} (site : P.Occurrences r) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ)
 
 /-- **Solvable information corresponds**: the hosted information of the canonical firing has a
 solution exactly when the native information of its live firing has one. -/
 theorem solvable_iff :
     (Interface.Frames.contextual S).Solvable
-        ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).information
+        ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).information
           (Interface.Frames.contextual S) s) ↔
       (Interface.Frames.contextual S).Solvable (a := (state κ s p occupied).infoFrame)
         (live N s p occupied pl selection fuel).toNative.information := by
-  rw [information_eq N s p occupied member pl selection fuel]
+  rw [information_eq N s p occupied site pl selection fuel]
   refine (Interface.Frames.contextual_solvable_iff _).trans
     (Iff.trans ?_ (Interface.Frames.contextual_solvable_iff _).symm)
   exact (ContextualConditionalNaturality.solvable_extension_iff
@@ -126,7 +131,7 @@ variable [DecidableEq S.Srt] [∀ result, DecidableEq (S.Op result)]
 /-- **The shapes correspond**: the canonical hosted firing has its shapes exactly when its live firing
 has the native shapes. -/
 theorem shapes_iff :
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).Shapes (Interface.Frames.contextual S) s ↔
+    (RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).Shapes (Interface.Frames.contextual S) s ↔
       native.Shapes (live N s p occupied pl selection fuel).toNative := by
   have take : r.body.take.length = pl.body.take.length := by rw [pl.body_eq]; exact List.length_map ..
   have read : r.body.read.length = pl.body.read.length := by rw [pl.body_eq]; exact List.length_map ..
@@ -148,7 +153,7 @@ theorem shapes_iff :
       exact readLength
     · exact map_relabel _ selection.made _ madeNodup (produceLength.symm.trans produce)
   · rintro ⟨takenNodup, madeNodup, takeLength, readLength, outputs⟩
-    refine ⟨RuleSyntax.Contextual.canonical_fresh s r member selection [], takenNodup, madeNodup, ?_, ?_, ?_,
+    refine ⟨RuleSyntax.Contextual.canonical_fresh s r site selection [], takenNodup, madeNodup, ?_, ?_, ?_,
       collect⟩
     · show r.body.take.length = selection.taken.length
       rw [take]
@@ -164,22 +169,22 @@ theorem shapes_iff :
 exactly when the native guard holds at every solution of the native information. -/
 theorem entails_iff :
     (Interface.Frames.contextual S).Entails
-        ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).information
+        ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).information
           (Interface.Frames.contextual S) s)
-        (fun _ σ => (RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).Holds
+        (fun _ σ => (RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).Holds
           (Interface.Frames.contextual S) s σ) ↔
       (Interface.Frames.contextual S).Entails (a := (state κ s p occupied).infoFrame)
         (live N s p occupied pl selection fuel).toNative.information
         (native.Holds (live N s p occupied pl selection fuel).toNative) := by
-  rw [information_eq N s p occupied member pl selection fuel]
+  rw [information_eq N s p occupied site pl selection fuel]
   constructor
   · intro asked b σ solved
     have restricted := (ContextualResidual.models_mapProblem _ _ _).mp solved
-    exact (holds_iff N s p occupied member pl selection fuel σ).mp (asked b _ restricted)
+    exact (holds_iff N s p occupied site pl selection fuel σ).mp (asked b _ restricted)
   · intro asked b σ solved
     have lifted := (ContextualConditionalNaturality.models_liftModel_iff
       (infoExtension pl s.frame (ruleScope occupied selection)) σ _).mpr solved
-    have held := (holds_iff N s p occupied member pl selection fuel
+    have held := (holds_iff N s p occupied site pl selection fuel
       (b := ⟨(infoExtension pl s.frame (ruleScope occupied selection)).Complement ⊕ b.Names,
         ContextualPrefixModels.extended (infoExtension pl s.frame (ruleScope occupied selection)).complementDeclarations
           b.arity⟩)
@@ -201,10 +206,10 @@ variable {S : Signature} {Γ : Ctx S} {star : S.Srt} {κ : Keys S}
 /-- **No hosted firing, no native one**: at a hosted state where the translated program has no firing,
 no live firing of a placed rule of the program is realized, at any selection, ledger or budget. -/
 theorem refused_of_stuck {s : HostState S} (p : Presented Γ star s) (stuck : ∀ s', ¬ Fires N P s s')
-    {r : CRule S} (member : r ∈ translate N P) (pl : Placed Γ star κ r) (occupied : Finset ℕ)
+    {r : CRule S} (site : (translate N P).Occurrences r) (pl : Placed Γ star κ r) (occupied : Finset ℕ)
     (selection : Selection ℕ) (fuel : ℕ) :
     ¬ (live N s p occupied pl selection fuel).toNative.Realized := fun realized =>
-  stuck _ ⟨_, (admits_iff N s p occupied member pl selection fuel).mpr realized, rfl⟩
+  stuck _ ⟨_, (admits_iff N s p occupied site pl selection fuel).mpr realized, rfl⟩
 
 end Stuck
 
@@ -214,7 +219,7 @@ end Stuck
 abbrev canonicalUnmatched {S : Signature} {Γ : Ctx S} {star : S.Srt} (N : Nodes S Γ star) {κ : Keys S} {Ty : Type}
     (P : SourceLanguage.Program κ Γ star Ty) (w : HostState S) (selection : Selection ℕ) :
     RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations S) (translate N P) w.frame :=
-  RuleSyntax.Contextual.canonical (F := w.frame) (unmatchedRule N) (unmatchedRule_mem N P) selection []
+  RuleSyntax.Contextual.canonical (F := w.frame) (unmatchedRule N) (unmatchedSite N P) selection []
 
 section BesideRows
 
@@ -350,7 +355,7 @@ theorem native_solvable (beside : Beside N P n ⟨K, .eval (.apply t), fs, ps⟩
     (m : ℕ) (p : Presented Γ star w) (occupied : Finset ℕ) (fuel : ℕ) :
     (Interface.Frames.contextual S).Solvable (a := (state κ w p occupied).infoFrame)
       (live N w p occupied (placedUnmatched (κ := κ) N) ⟨[a], [], [m]⟩ fuel).toNative.information :=
-  (solvable_iff N w p occupied (unmatchedRule_mem N P) (placedUnmatched N) ⟨[a], [], [m]⟩ fuel).mp
+  (solvable_iff N w p occupied (unmatchedSite N P) (placedUnmatched N) ⟨[a], [], [m]⟩ fuel).mp
     (unmatched_solvable N beside solvable m)
 
 variable [DecidableEq S.Srt] [∀ result, DecidableEq (S.Op result)]
@@ -365,7 +370,7 @@ theorem realized_iff (beside : Beside N P n ⟨K, .eval (.apply t), fs, ps⟩ w 
     (p : Presented Γ star w) (occupied : Finset ℕ) (selection : Selection ℕ) (fuel : ℕ) :
     (live N w p occupied (placedUnmatched (κ := κ) N) selection fuel).toNative.Realized ↔
       (∃ m, m ∉ w.present ∧ selection = ⟨[a], [], [m]⟩) ∧ NoMatchingRow N w a others :=
-  (admits_iff N w p occupied (unmatchedRule_mem N P) (placedUnmatched N) selection fuel).symm.trans
+  (admits_iff N w p occupied (unmatchedSite N P) (placedUnmatched N) selection fuel).symm.trans
     (canonical_admits_iff N beside quiet none solvable selection)
 
 /-- **Through the adapter, at the selection that takes the call's row and makes a row not present**: the
@@ -376,7 +381,7 @@ theorem realized_iff_noRow (beside : Beside N P n ⟨K, .eval (.apply t), fs, ps
     {m : ℕ} (fresh : m ∉ w.present) (p : Presented Γ star w) (occupied : Finset ℕ) (fuel : ℕ) :
     (live N w p occupied (placedUnmatched (κ := κ) N) ⟨[a], [], [m]⟩ fuel).toNative.Realized ↔
       NoMatchingRow N w a others :=
-  (admits_iff N w p occupied (unmatchedRule_mem N P) (placedUnmatched N) ⟨[a], [], [m]⟩ fuel).symm.trans
+  (admits_iff N w p occupied (unmatchedSite N P) (placedUnmatched N) ⟨[a], [], [m]⟩ fuel).symm.trans
     (admits_iff_noRow N beside none solvable fresh)
 
 /-- **The guard alone decides, in the native step**: at a selection that takes the call's row and makes
@@ -388,9 +393,9 @@ theorem realized_iff_guard (beside : Beside N P n ⟨K, .eval (.apply t), fs, ps
       (Interface.Frames.contextual S).Entails (a := (state κ w p occupied).infoFrame)
         (live N w p occupied (placedUnmatched (κ := κ) N) ⟨[a], [], [m]⟩ fuel).toNative.information
         (native.Holds (live N w p occupied (placedUnmatched (κ := κ) N) ⟨[a], [], [m]⟩ fuel).toNative) :=
-  (admits_iff N w p occupied (unmatchedRule_mem N P) (placedUnmatched N) ⟨[a], [], [m]⟩ fuel).symm.trans
+  (admits_iff N w p occupied (unmatchedSite N P) (placedUnmatched N) ⟨[a], [], [m]⟩ fuel).symm.trans
     ((admits_iff_guard N beside solvable fresh).trans
-      (entails_iff N w p occupied (unmatchedRule_mem N P) (placedUnmatched N) ⟨[a], [], [m]⟩ fuel))
+      (entails_iff N w p occupied (unmatchedSite N P) (placedUnmatched N) ⟨[a], [], [m]⟩ fuel))
 
 end BesideRows
 
@@ -406,10 +411,10 @@ def startWithPresented {S : Signature} {Γ : Ctx S} {star : S.Srt} (N : Nodes S 
   label_eq o := by
     by_cases row : o = P.equations.length + 1
     · subst row
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       show Function.update (startLabel N P q) (P.equations.length + 1) (observe t) (P.equations.length + 1) = _
       exact Function.update_self _ _ _
-    · rw [if_neg row]
+    · rw [ite_eq_right row]
       show Function.update (startLabel N P q) (P.equations.length + 1) (observe t) o = _
       rw [Function.update_of_ne row]
       exact (startPresented N P q).label_eq o
@@ -477,7 +482,7 @@ theorem shared_admitted :
 /-- **Positive, through the adapter**: its live firing is realized, at every ledger and budget. -/
 theorem shared_realized (occupied : Finset ℕ) (fuel : ℕ) :
     (liveWith sharedRow occupied ⟨[0], [], [2]⟩ fuel).toNative.Realized :=
-  (admits_iff N (withRow sharedRow) (withRowPresented sharedRow) occupied (unmatchedRule_mem N P0)
+  (admits_iff N (withRow sharedRow) (withRowPresented sharedRow) occupied (unmatchedSite N P0)
     (placedUnmatched N) ⟨[0], [], [2]⟩ fuel).mp shared_admitted
 
 /-- **Its information**: the native information is the hosted information carried along the
@@ -489,7 +494,7 @@ theorem shared_information (occupied : Finset ℕ) (fuel : ℕ) :
           (ruleScope occupied ⟨[0], [], [2]⟩)).assignment
         ((canonicalUnmatched N P0 (withRow sharedRow) ⟨[0], [], [2]⟩).information
           (Interface.Frames.contextual MSig) (withRow sharedRow)) :=
-  information_eq N (withRow sharedRow) (withRowPresented sharedRow) occupied (unmatchedRule_mem N P0)
+  information_eq N (withRow sharedRow) (withRowPresented sharedRow) occupied (unmatchedSite N P0)
     (placedUnmatched N) ⟨[0], [], [2]⟩ fuel
 
 /-- **Its guard, not vacuously**: the native information has a solution, and at every solution the
@@ -510,16 +515,16 @@ theorem shared_guard (occupied : Finset ℕ) (fuel : ℕ) :
 native result's ledger. -/
 theorem shared_result (occupied : Finset ℕ) (fuel : ℕ) :
     Nonempty (Interface.NativeDead.DeadExtension
-      (resultState N (withRow sharedRow) (withRowPresented sharedRow) occupied (unmatchedRule_mem N P0)
+      (resultState N (withRow sharedRow) (withRowPresented sharedRow) occupied (unmatchedSite N P0)
         (placedUnmatched N) ⟨[0], [], [2]⟩ fuel (shared_realized occupied fuel))
       ((native (S := MSig) (O := ℕ) (Γ := []) (sort := ())).result
         (liveWith sharedRow occupied ⟨[0], [], [2]⟩ fuel).toNative (shared_realized occupied fuel))) :=
-  ⟨resultExtension N (withRow sharedRow) (withRowPresented sharedRow) occupied (unmatchedRule_mem N P0)
+  ⟨resultExtension N (withRow sharedRow) (withRowPresented sharedRow) occupied (unmatchedSite N P0)
     (placedUnmatched N) ⟨[0], [], [2]⟩ fuel (shared_realized occupied fuel)⟩
 
 /-- The unmatched call's firing, as a member of a hosted family. -/
 def sharedMember : Rounds.Member ([] : Ctx MSig) () mkeys (translate N P0) :=
-  ⟨unmatchedRule N, unmatchedRule_mem N P0, placedUnmatched N, ⟨[0], [], [2]⟩, 0⟩
+  ⟨unmatchedRule N, unmatchedSite N P0, placedUnmatched N, ⟨[0], [], [2]⟩, 0⟩
 
 /-- **Its run**: the one-member family is a hosted run, so (`Rounds.sequential_iff`) it runs in the
 native step from the adapted state, ending in a state that agrees with the adapted hosted result up
@@ -531,7 +536,7 @@ theorem shared_run (occupied : Finset ℕ) :
       Interface.NativeDead.DeadEquiv
         (state mkeys ((sharedMember.hosted (withRow sharedRow)).result (Interface.Frames.contextual MSig)
           (withRow sharedRow))
-          (resultPresented (withRow sharedRow) (withRowPresented sharedRow) sharedMember.member sharedMember.placed
+          (resultPresented (withRow sharedRow) (withRowPresented sharedRow) sharedMember.occurrence sharedMember.placed
             sharedMember.selection) (Rounds.nextLedger occupied sharedMember.selection)) u :=
   (Rounds.sequential_iff N [sharedMember] (withRow sharedRow) (withRowPresented sharedRow) occupied).2
     (.cons sharedMember [] shared_admitted (.nil _ _ _))
@@ -557,22 +562,22 @@ translated program has no firing, and no live firing of any placed rule of the p
 at any selection, ledger or budget. -/
 theorem private_no_firing :
     (∀ w', ¬ Fires N P0 (withRow privateRow) w') ∧
-      ∀ {r : CRule MSig}, r ∈ translate N P0 → ∀ (pl : Placed ([] : Ctx MSig) () mkeys r)
+      ∀ {r : CRule MSig}, (translate N P0).Occurrences r → ∀ (pl : Placed ([] : Ctx MSig) () mkeys r)
         (occupied : Finset ℕ) (selection : Selection ℕ) (fuel : ℕ),
         ¬ (live N (withRow privateRow) (withRowPresented privateRow) occupied pl selection fuel).toNative.Realized :=
-  ⟨private_row_stuck, fun member pl occupied selection fuel =>
-    refused_of_stuck N (withRowPresented privateRow) private_row_stuck member pl occupied selection fuel⟩
+  ⟨private_row_stuck, fun site pl occupied selection fuel =>
+    refused_of_stuck N (withRowPresented privateRow) private_row_stuck site pl occupied selection fuel⟩
 
 /-- **Negative, on both sides**: beside the closed row `eqn((g a b))`, which matches the call at one
 solution only, the translated program has no firing, and no live firing of any placed rule of the
 program is realized, at any selection, ledger or budget. -/
 theorem partial_no_firing :
     (∀ w', ¬ Fires N P0 (withRow partialRow) w') ∧
-      ∀ {r : CRule MSig}, r ∈ translate N P0 → ∀ (pl : Placed ([] : Ctx MSig) () mkeys r)
+      ∀ {r : CRule MSig}, (translate N P0).Occurrences r → ∀ (pl : Placed ([] : Ctx MSig) () mkeys r)
         (occupied : Finset ℕ) (selection : Selection ℕ) (fuel : ℕ),
         ¬ (live N (withRow partialRow) (withRowPresented partialRow) occupied pl selection fuel).toNative.Realized :=
-  ⟨partial_match_stuck, fun member pl occupied selection fuel =>
-    refused_of_stuck N (withRowPresented partialRow) partial_match_stuck member pl occupied selection fuel⟩
+  ⟨partial_match_stuck, fun site pl occupied selection fuel =>
+    refused_of_stuck N (withRowPresented partialRow) partial_match_stuck site pl occupied selection fuel⟩
 
 /-- **The guard is what refuses, on both sides**: beside a row that matches the call at a solution, the
 canonical firing taking the call's row `0` and making the row `2` has hosted information with a
@@ -604,7 +609,7 @@ theorem guard_fails_of_matching (t : Term (signature MSig (startArity mkeys)) []
     matching ((withRow_realized_iff t occupied ⟨[0], [], [2]⟩ fuel).mp realized).2
   refine ⟨⟨unmatched_solvable N beside live_nil 2, fun guard => refused ?_⟩,
     ⟨native_solvable N beside live_nil 2 (withRowPresented t) occupied fuel, fun guard => refused ?_⟩⟩
-  · exact (admits_iff N (withRow t) (withRowPresented t) occupied (unmatchedRule_mem N P0) (placedUnmatched N)
+  · exact (admits_iff N (withRow t) (withRowPresented t) occupied (unmatchedSite N P0) (placedUnmatched N)
       ⟨[0], [], [2]⟩ fuel).mp ((admits_iff_guard N beside live_nil fresh).mpr guard)
   · exact (realized_iff_guard N beside live_nil fresh (withRowPresented t) occupied fuel).mpr guard
 
@@ -767,7 +772,7 @@ native state's equations are the pin. -/
 theorem pinned_realized (occupied : Finset ℕ) (fuel : ℕ) :
     (live N pinnedState pinnedPresented occupied (placedUnmatched (κ := mkeys) N) ⟨[0], [], [2]⟩
       fuel).toNative.Realized :=
-  (admits_iff N pinnedState pinnedPresented occupied (unmatchedRule_mem N P0) (placedUnmatched N) ⟨[0], [], [2]⟩
+  (admits_iff N pinnedState pinnedPresented occupied (unmatchedSite N P0) (placedUnmatched N) ⟨[0], [], [2]⟩
     fuel).mp pinned_admitted
 
 /-- **Its guard, not vacuously**: the native information has a solution, and at every solution the
@@ -799,7 +804,7 @@ theorem knowledge_decides (occupied : Finset ℕ) (fuel : ℕ) :
         fuel).toNative.Realized ∧
       ¬ (liveWith privateRow occupied ⟨[0], [], [2]⟩ fuel).toNative.Realized :=
   ⟨rfl, rfl, rfl, rfl, rfl, pinned_realized occupied fuel,
-    private_no_firing.2 (unmatchedRule_mem N P0) (placedUnmatched N) occupied ⟨[0], [], [2]⟩ fuel⟩
+    private_no_firing.2 (unmatchedSite N P0) (placedUnmatched N) occupied ⟨[0], [], [2]⟩ fuel⟩
 
 /-! ### Control of the condition on other rows: a second copy of the call's row -/
 

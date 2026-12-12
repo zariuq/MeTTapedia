@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceRegistry
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInputControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.SourceDAGReceive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceRegistry
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInputControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.SourceDAGReceive
+import all Lean.Data.Json.Basic
 
 /-!
 # Actual initial registry, truth admission and visible-shadow controls
@@ -14,6 +17,8 @@ The shadowing registry is deliberately mismapped. Its control refutes an
 admission-only lookup-preservation claim, not kernel soundness or the honest
 captured input. Hidden duplicate payloads need no declaration authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

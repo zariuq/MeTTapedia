@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.OpenEnded.ClosureSystems
-import Mathlib.Computability.Halting
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Order.Preorder.Finite
+module
+
+public import Mettapedia.GSLT.OpenEnded.ClosureSystems
+public import Mathlib.Computability.Halting
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Order.Preorder.Finite
 
 /-!
 # What Horn presentations decide, approximate and detect
@@ -78,6 +80,8 @@ families that are not closed under intersections.
   (`lowerBoundAnswer_sound`); their portfolio is sound under every schedule
   (`hornPortfolio_sound`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Nat.Basic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # Executable conjunctive guard checking over binary observation covers
@@ -9,6 +11,8 @@ conjunctions. The factored procedure checks each local observation twice.
 Equality is proved for every guard table. Enumeration itself remains available
 and unchanged; only the universal guard certificate avoids materialization.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 namespace AdmissionFactoredBoolean
@@ -61,7 +65,7 @@ theorem flat_eq_factored (guards : List Guard) : flat guards = factored guards :
   | cons guard guards ih =>
     unfold flat
     simp only [List.length_cons, assignments, List.all_flatMap, List.all_cons, List.all_nil,
-      Bool.and_true, evaluate, holds, Bool.false_eq_true, if_false, if_true]
+      Bool.and_true, evaluate, holds, Bool.false_eq_true, ite_false, ite_true]
     have reorder (value : Bool) : ((guard.1 && value) && (guard.2 && value)) = ((guard.1 && guard.2) && value) := by
       cases guard with
       | mk first second => cases first <;> cases second <;> cases value <;> rfl

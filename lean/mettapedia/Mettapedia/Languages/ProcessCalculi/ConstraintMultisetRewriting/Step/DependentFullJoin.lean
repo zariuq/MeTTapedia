@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibre
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibre
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolver
 
 /-!
 # The unconditional fibre join, where the pattern solver decides
@@ -32,6 +34,9 @@ budget, its answer frame is a translated telescope or its answer is a refutation
 holds, and admission through the fibre is the dependent admission condition on the translated data.
 The fragment is the solver's own: no store is assumed to have translated answer frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

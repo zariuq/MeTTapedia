@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilyCwf
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilyCwf
 
 /-!
 # Dependent products and sums in the coded hyperset CwF
@@ -9,6 +11,8 @@ function graph; application decodes that graph at the supplied member.
 Pairing retains both component codes. Formation commutes with the CwF's
 actual extension substitution, and beta/eta retain complete member values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

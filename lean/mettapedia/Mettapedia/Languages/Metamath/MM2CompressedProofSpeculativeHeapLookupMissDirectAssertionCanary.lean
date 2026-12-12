@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissDirectProofCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertFiring
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissDirectProofCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissDirectProofCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertFiring
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertFiring
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

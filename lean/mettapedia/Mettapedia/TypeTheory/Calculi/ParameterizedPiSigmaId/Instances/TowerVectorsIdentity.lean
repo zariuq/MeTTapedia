@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsCoercion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsCoercion
+import all Init.Prelude
 
 /-!
 # Transport of vectors along proved equations between lengths
@@ -24,6 +27,9 @@ can be **proved** inside the package and then used:
 The negative control is `TowerVectorsConversion.vec_right_zero_apart`: without a transport, the
 two types are apart.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

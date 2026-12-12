@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelBubbles
-import Mettapedia.Logic.Diagonal.Lawvere
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelBubbles
+public import Mettapedia.Logic.Diagonal.Lawvere
 
 /-!
 # A non-reflective bubble decides its own equality internally
@@ -22,6 +24,8 @@ processes as channels but never runs a received process: it has no drop.
 The reflective λ-bubble is the opposite case: its codes run, its equality has
 no internal decider (`Mettapedia.GSLT.GraphTheory.ReflectiveBeta`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

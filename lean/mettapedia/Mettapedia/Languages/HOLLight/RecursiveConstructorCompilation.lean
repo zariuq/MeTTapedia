@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.RecursiveSpaceConstructorProofs
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
-import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
+module
+
+public import Mettapedia.Logic.HOL.RecursiveSpaceConstructorProofs
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
 
 /-!
 # Native compilation of conditional recursive-space schemas
@@ -12,6 +14,9 @@ constructor schema retains its shape and complete child-condition hypotheses;
 the unfolding schema retains the supplied membership hypothesis. No datatype
 equation, infinitude statement or additional inference rule is admitted here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -370,7 +375,7 @@ theorem ofSignature_children (family : RecursiveSpacePredicate.Contextual Symbol
 
 end Bindings
 
-private theorem assumptions_congr {Γ : HOL.Ctx AtomicTy}
+theorem assumptions_congr {Γ : HOL.Ctx AtomicTy}
     {first second : RecursiveSpacePredicate.Contextual Symbol Γ} (same : first = second)
     {firstTag : Term Symbol Γ first.number} {secondTag : Term Symbol Γ second.number}
     {firstData : Term Symbol Γ first.payload} {secondData : Term Symbol Γ second.payload}
@@ -385,7 +390,7 @@ private theorem assumptions_congr {Γ : HOL.Ctx AtomicTy}
   cases children
   rfl
 
-private theorem conclusion_congr {Γ : HOL.Ctx AtomicTy}
+theorem conclusion_congr {Γ : HOL.Ctx AtomicTy}
     {first second : RecursiveSpacePredicate.Contextual Symbol Γ} (same : first = second)
     {firstTag : Term Symbol Γ first.number} {secondTag : Term Symbol Γ second.number}
     {firstData : Term Symbol Γ first.payload} {secondData : Term Symbol Γ second.payload}

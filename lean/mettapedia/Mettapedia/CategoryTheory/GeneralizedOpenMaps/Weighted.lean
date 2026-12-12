@@ -1,12 +1,16 @@
-import Mathlib.Logic.Relation
-import Mettapedia.CategoryTheory.GeneralizedOpenMaps
-import Mettapedia.Logic.ModalQuantaleSemantics
+module
+
+public import Mathlib.Logic.Relation
+public import Mettapedia.CategoryTheory.GeneralizedOpenMaps
+public import Mettapedia.Logic.ModalQuantaleSemantics
 
 /-!
 # Weighted/Probabilistic Open-Map Bridge
 
 Instantiates the generalized open-map core for quantale-labeled transition systems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CategoryTheory.GeneralizedOpenMaps.Weighted
 

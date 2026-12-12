@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
 
 /-!
 # Regression checks for randomized-residual post-switch finite-coin anchors
 
 Regression wrappers for exact post-switch finite-coin randomized-residual witness anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

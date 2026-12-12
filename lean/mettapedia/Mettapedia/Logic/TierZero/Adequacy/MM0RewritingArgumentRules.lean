@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
 
 /-!
 # Shared argument admission for MM0 inference schemes
@@ -8,6 +10,8 @@ bound by a request, its premises are ordinary patterns, and its single result
 is an ordinary template. Local inference soundness is proved separately for
 each MM0 constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetProjectionProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetProjectionProofInterpretation
 
 /-!
 # Guarded projection controls and failure of untyped reconstruction
@@ -7,6 +9,9 @@ The admitted value is an actual constructed pair in a nonempty dependent sum.
 An empty set is not an ordered pair; the unguarded reconstruction equation is
 false there and has no proof from the realized theory profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.SetProjectionProofControls

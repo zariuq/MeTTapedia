@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
+module
+
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
 
 /-!
 # Exact optional readout of a dropped source name class
@@ -9,6 +11,9 @@ actual dropped name, with both directions proved on the full intrinsic source
 quotient. This positive constructor readout is separate from future-stable
 negation of constructor availability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

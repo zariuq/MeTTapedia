@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsPrograms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsPrograms
+import all Init.Prelude
 
 /-!
 # The recursive case of append on the dependent step, with the eliminator package
@@ -25,6 +28,9 @@ one firing of the dependent full step `Interface.DependentFull.step`, in two pac
 So the eliminator package admits what the rigid package refuses: the recursive call meets its
 result, at its declared type, in the knowledge of the step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

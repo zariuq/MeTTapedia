@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.NaturalType
-import Mettapedia.Logic.HOL.NaturalFacts
+module
+
+public import Mettapedia.Languages.MM0.NaturalType
+public import Mettapedia.Logic.HOL.NaturalFacts
 
 /-!
 # Native HOL primitive-recursion reference
@@ -11,6 +13,9 @@ compared semantically with the shared natural-fact statement in its standard
 interpretation, where numeral wrapping denotes identity. This is not a
 source-to-MM0 checker refinement or a comparison of arbitrary Henkin models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionAccounting
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceReference
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionAccounting
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceReference
 
 /-!
 # Full receipt accounting for retained recursive matching
@@ -8,6 +10,9 @@ The account retains each captured assignment and its complete ordered
 allocation history. Pending branches and already published records are
 compared to the structural trace reference, not merely to a set of targets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000

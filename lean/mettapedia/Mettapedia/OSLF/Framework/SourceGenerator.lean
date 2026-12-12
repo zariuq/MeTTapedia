@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Decidability
+module
+
+public import Mettapedia.OSLF.Decidability
 
 /-!
 # The source's own generator, as a formula of this language
@@ -21,6 +23,9 @@ a collection algebra derives the singleton law; the atoms of the specimen below
 are therefore stated at singleton collections, and saying so is the content of
 the reading being frame-relative rather than a defect to be hidden.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

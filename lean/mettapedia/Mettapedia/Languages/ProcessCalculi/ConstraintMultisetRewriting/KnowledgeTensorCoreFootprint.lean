@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreControls
 
 /-!
 # Every native event is a framed leaf at its footprint
@@ -19,6 +21,9 @@ firing reads: the lent zone of the logical reading is the overlap of a placement
   refused at the footprint, so the leaves of counting checks are prepared candidates, not
   admitted firings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeCodes
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeCodes
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

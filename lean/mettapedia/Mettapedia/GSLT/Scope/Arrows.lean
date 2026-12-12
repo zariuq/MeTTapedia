@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.Logic.TheoryModel.IdentityCarve
-import Mettapedia.Logic.TheoryModel.InstitutionBridge
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.Logic.TheoryModel.IdentityCarve
+public import Mettapedia.Logic.TheoryModel.InstitutionBridge
 
 /-!
 # Four kinds of scope change
@@ -71,6 +73,8 @@ restriction has an injective reduct and the identity on sentences
 and an injective sentence map (`forgetTranslation_translate_injective`).  The
 laws in which two kinds interact are in `Mettapedia.GSLT.Scope.Interaction`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

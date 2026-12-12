@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompilePremiseEvidence
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
-import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationClaim
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompilePremiseEvidence
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationClaim
 
 /-!
 # Generated premise claims for the cold PeTTa call-guard compiler
@@ -15,6 +18,9 @@ membership in the actual cold `relationEnv`, and the crown theorem proves that
 the complete ordered formula row is exactly the existing proof-relevant
 `PremisesAt` boundary for the same source occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -124,21 +130,21 @@ theorem selectedPremisesAt_iff_claimMeanings
 
 /-! ## Discriminating concrete controls -/
 
-private abbrev skipHeadStar :
+abbrev skipHeadStar :
     SelectedNativeTypeContextualCalculus.Occurrence demand :=
   ⟨2, by
     change 2 < selectedOccurrences.length
     rw [selectedOccurrences_count]
     decide⟩
 
-private abbrev skipHeadBox :
+abbrev skipHeadBox :
     SelectedNativeTypeContextualCalculus.Occurrence demand :=
   ⟨3, by
     change 3 < selectedOccurrences.length
     rw [selectedOccurrences_count]
     decide⟩
 
-private abbrev finishStar :
+abbrev finishStar :
     SelectedNativeTypeContextualCalculus.Occurrence demand :=
   ⟨0, by
     change 0 < selectedOccurrences.length
@@ -157,11 +163,11 @@ theorem skipHeadBox_claim_count :
   rw [length_authoredClaims, selectedPremiseCount]
   decide +kernel
 
-private def skipHeadStarPremise :
+def skipHeadStarPremise :
     Fin (viewsAt premiseProfile skipHeadStar).length :=
   ⟨0, by rw [selectedPremiseCount]; decide +kernel⟩
 
-private def skipHeadBoxPremise :
+def skipHeadBoxPremise :
     Fin (viewsAt premiseProfile skipHeadBox).length :=
   ⟨0, by rw [selectedPremiseCount]; decide +kernel⟩
 
@@ -196,7 +202,7 @@ theorem foreign_occurrence_rejected :
 /-- A structurally overlong skip-head alias is rejected before it can receive
 semantic meaning.  The argument row is manufactured from the source arity, so
 the proof does not normalize the full generated inventory. -/
-private def skipHeadWrongArguments : List Pattern :=
+def skipHeadWrongArguments : List Pattern :=
   List.replicate
     ((sourceView premiseProfile skipHeadStar skipHeadStarPremise).arguments.length + 1)
     (.fvar "extra-query-argument")

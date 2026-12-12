@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeaturePredicates
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeaturePredicates
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Residual-bounded feature predicates
@@ -8,6 +10,8 @@ The real factor describes the mathematical constraint on natural word lengths.
 This interface makes no assumption that comparison with the factor is an
 effective operation, and does not identify restricted and unrestricted minima.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

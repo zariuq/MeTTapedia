@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.PLN.Evidence.BinaryEvidence
 public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Basic.ENNReal.Basic
 
 /-!
 # PLN Deduction as BinaryEvidence Composition

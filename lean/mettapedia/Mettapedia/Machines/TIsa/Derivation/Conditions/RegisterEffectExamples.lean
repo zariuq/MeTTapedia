@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
 
 /-!
 # A singleton return does not discharge a later publication
@@ -9,6 +11,8 @@ answer enables a second rule: it reads the answer, takes an independent
 occurrence and produces an effect. Both runs complete and report the
 same answer occurrence. Passing over the second rule loses its effect.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,43 +27,47 @@ open FiringSchedule (follow Select Publication)
 
 local notation "RTm" => RuleSyntax.Presentation.Schematic.Tm
 
-private def singleton : Answers Nat RTm Expr Bindings :=
+protected def singleton : Answers Nat RTm Expr Bindings :=
   ⟨⟨fun _ _ value => value⟩, fun _ _ => [.sym 4]⟩
+open Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples (singleton)
 
-private def atom (name : Nat) : RTm := (Rows.toGround (.sym name)).toTerm
+protected def atom (name : Nat) : RTm := (Rows.toGround (.sym name)).toTerm
+open Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples (atom)
 
-private def tailRule : RuleWithCondition Nat RTm :=
+protected def tailRule : RuleWithCondition Nat RTm :=
   ⟨⟨PUnit.unit, ⟨[atom 12], [atom 4], [], [], [atom 9]⟩, []⟩, []⟩
+open Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples (tailRule)
 
-private def initial : Store Expr := ⟨[(0, .sym 11), (1, .sym 12)], 2⟩
+protected def initial : Store Expr := ⟨[(0, .sym 11), (1, .sym 12)], 2⟩
 
-private def entered : PointedMatch Expr Bindings :=
+protected def entered : PointedMatch Expr Bindings :=
   ⟨{ Match.start matcher with taken := [0] }, []⟩
+open Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples (entered)
 
 theorem one_answer_in_the_register :
-    (RegisterCode.execute matcher singleton initial [.ask ask] entered).grade = .one := by
+    (RegisterCode.execute matcher singleton Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.initial [.ask ask] entered).grade = .one := by
   decide +kernel
 
-private def poll : FiringCursor.Poll Nat RTm Expr Bindings :=
+protected def poll : FiringCursor.Poll Nat RTm Expr Bindings :=
   FiringCursor.ordinary matcher singleton [rule, tailRule]
 
-private def run (command : Select) :=
-  follow poll 64 (fun _ => true) [.publish, command, .pass] (.run 2 initial)
+protected def run (command : Select) :=
+  follow RegisterEffectExamples.poll 64 (fun _ => true) [.publish, command, .pass] (.run 2 Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.initial)
 
-private def answers (publication : Publication Expr) : List Expr :=
+protected def answers (publication : Publication Expr) : List Expr :=
   publication.made.filter (· == .sym 4)
 
 theorem one_answer_does_not_justify_passing_the_tail :
-    (run .publish).report? answers .ordered = some [.sym 4] ∧
-    (run .pass).report? answers .ordered = some [.sym 4] ∧
-    (run .publish).effects.map Publication.made = [[.sym 4], [.sym 9]] ∧
-    (run .pass).effects.map Publication.made = [[.sym 4]] := by
-  have checked : (run .publish).rest.outcome? = some (.quiescent ⟨[(2, .sym 4), (3, .sym 9)], 4⟩) ∧
-      (run .pass).rest.outcome? = some (.quiescent ⟨[(1, .sym 12), (2, .sym 4)], 3⟩) ∧
-      (run .publish).effects.map answers = [[.sym 4], []] ∧
-      (run .pass).effects.map answers = [[.sym 4]] ∧
-      (run .publish).effects.map Publication.made = [[.sym 4], [.sym 9]] ∧
-      (run .pass).effects.map Publication.made = [[.sym 4]] := by decide +kernel
+    (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .publish).report? Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.answers .ordered = some [.sym 4] ∧
+    (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .pass).report? Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.answers .ordered = some [.sym 4] ∧
+    (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .publish).effects.map Publication.made = [[.sym 4], [.sym 9]] ∧
+    (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .pass).effects.map Publication.made = [[.sym 4]] := by
+  have checked : (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .publish).rest.outcome? = some (.quiescent ⟨[(2, .sym 4), (3, .sym 9)], 4⟩) ∧
+      (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .pass).rest.outcome? = some (.quiescent ⟨[(1, .sym 12), (2, .sym 4)], 3⟩) ∧
+      (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .publish).effects.map Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.answers = [[.sym 4], []] ∧
+      (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .pass).effects.map Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.answers = [[.sym 4]] ∧
+      (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .publish).effects.map Publication.made = [[.sym 4], [.sym 9]] ∧
+      (Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples.run .pass).effects.map Publication.made = [[.sym 4]] := by decide +kernel
   obtain ⟨full, short, fullAnswers, shortAnswers, fullEffects, shortEffects⟩ := checked
   refine ⟨?_, ?_, fullEffects, shortEffects⟩
   · simp only [FiringSchedule.Packet.report?, full, fullAnswers]

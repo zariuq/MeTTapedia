@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.TypedEquations
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.Canonical
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.TypedEquations
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.Canonical
 
 /-!
 # ρ through canonical forms, in its own reading
@@ -24,6 +26,9 @@ about ρ's own semantics. The forms compute canonical forms with an insertion so
 front door's verdicts.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.Rho
@@ -37,7 +42,8 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.ReflectionExtension (rhoReflectionProfile)
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical (canonicalize)
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
-  (canonicalize_proc_hasSort canonicalize_name_hasSort canonicalize_isObjectPattern)
+  (canonicalize_proc_hasSort canonicalize_name_hasSort canonicalize_isObjectPattern
+    canonicalize_hasCanonicalBinderMetadata canonicalize_hasCanonicalBinderMetadata_iff)
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
   (RhoStep RhoStepAt rhoRuleInterpretation rhoBasePremises rhoStep_preserves_closed rhoComm_match_shape
     rhoParCong_match_shape)
@@ -72,41 +78,46 @@ def continuation : Pattern → Bool
 def domain (term : Pattern) : Bool :=
   process term || name term || continuation term
 
-/-- **An admitted process** is a closed object of sort `Proc`, sealed. -/
+/-- **An admitted process** is a closed object of sort `Proc`, sealed, without binder display names: ρ's carrier is
+canonical, and typing reads no display name. -/
 theorem process_iff {term : Pattern} :
     process term = true ↔
-      HasSort rhoCalc FreeTypeContext.empty [] term "Proc" ∧ isObjectPattern term = true ∧ Sealed 0 term := by
+      HasSort rhoCalc FreeTypeContext.empty [] term "Proc" ∧ isObjectPattern term = true ∧ Sealed 0 term ∧
+        term.hasCanonicalBinderMetadata = true := by
   simp only [process, Mettapedia.OSLF.NativeTypes.Instances.Rho.Canonical.admit, Bool.and_eq_true,
     checkOpenPatternWellSorted_eq_true_iff, OpenPatternWellSorted]
   constructor
-  · rintro ⟨⟨typed, -, object, -⟩, sealed⟩
-    exact ⟨typed, object, sealed⟩
-  · rintro ⟨typed, object, sealed⟩
-    exact ⟨⟨typed, metadata_proc typed object, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩, sealed⟩
+  · rintro ⟨⟨typed, canonical, object, -⟩, sealed⟩
+    exact ⟨typed, object, sealed, canonical⟩
+  · rintro ⟨typed, object, sealed, canonical⟩
+    exact ⟨⟨typed, canonical, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩, sealed⟩
 
-/-- **An admitted name** is a closed object of sort `Name`, sealed. -/
+/-- **An admitted name** is a closed object of sort `Name`, sealed, without binder display names. -/
 theorem name_iff {term : Pattern} :
     name term = true ↔
-      HasSort rhoCalc FreeTypeContext.empty [] term "Name" ∧ isObjectPattern term = true ∧ Sealed 0 term := by
+      HasSort rhoCalc FreeTypeContext.empty [] term "Name" ∧ isObjectPattern term = true ∧ Sealed 0 term ∧
+        term.hasCanonicalBinderMetadata = true := by
   simp only [name, Bool.and_eq_true, checkOpenPatternWellSorted_eq_true_iff, OpenPatternWellSorted]
   constructor
-  · rintro ⟨⟨typed, -, object, -⟩, sealed⟩
-    exact ⟨typed, object, sealed⟩
-  · rintro ⟨typed, object, sealed⟩
-    exact ⟨⟨typed, metadata_name typed object, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩, sealed⟩
+  · rintro ⟨⟨typed, canonical, object, -⟩, sealed⟩
+    exact ⟨typed, object, sealed, canonical⟩
+  · rintro ⟨typed, object, sealed, canonical⟩
+    exact ⟨⟨typed, canonical, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩, sealed⟩
 
-/-- **An admitted continuation** abstracts a formed process over one name. -/
+/-- **An admitted continuation** abstracts a formed process without binder display names over one name. -/
 theorem continuation_lambda_iff {body : Pattern} :
-    continuation (.lambda none body) = true ↔ Good FreeTypeContext.empty [TypeExpr.name] 1 body := by
+    continuation (.lambda none body) = true ↔
+      Good FreeTypeContext.empty [TypeExpr.name] 1 body ∧ body.hasCanonicalBinderMetadata = true := by
   simp only [continuation, Bool.and_eq_true, checkOpenPatternWellSorted_eq_true_iff, OpenPatternWellSorted]
   constructor
-  · rintro ⟨⟨typed, -, object, -⟩, sealed⟩
-    exact ⟨object, typed, sealed⟩
-  · rintro ⟨object, typed, sealed⟩
-    exact ⟨⟨typed, metadata_proc typed object, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩, sealed⟩
+  · rintro ⟨⟨typed, canonical, object, -⟩, sealed⟩
+    exact ⟨⟨object, typed, sealed⟩, canonical⟩
+  · rintro ⟨⟨object, typed, sealed⟩, canonical⟩
+    exact ⟨⟨typed, canonical, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩, sealed⟩
 
 theorem continuation_cases {term : Pattern} (admitted : continuation term = true) :
-    ∃ body, term = .lambda none body ∧ Good FreeTypeContext.empty [TypeExpr.name] 1 body := by
+    ∃ body, term = .lambda none body ∧ Good FreeTypeContext.empty [TypeExpr.name] 1 body ∧
+      body.hasCanonicalBinderMetadata = true := by
   match term, admitted with
   | .lambda none body, admitted => exact ⟨body, rfl, continuation_lambda_iff.mp admitted⟩
 
@@ -140,7 +151,7 @@ theorem lambda_of_arrow {term : Pattern}
 /-- An admitted continuation is formed at the type of input continuations. -/
 theorem formed_of_continuation {term : Pattern} (admitted : continuation term = true) :
     Formed rhoCalc FreeTypeContext.empty [] (.arrow TypeExpr.name TypeExpr.proc) (Sealed 0) term := by
-  obtain ⟨body, rfl, good⟩ := continuation_cases admitted
+  obtain ⟨body, rfl, good, -⟩ := continuation_cases admitted
   exact ⟨by simpa [isObjectPattern] using good.object, .lambda good.typed,
     by simpa [Sealed, binderSafeAt] using good.formed⟩
 
@@ -183,9 +194,9 @@ theorem formed_of_domain {term : Pattern} (admitted : domain term = true) :
       Formed rhoCalc FreeTypeContext.empty [] (.arrow TypeExpr.name TypeExpr.proc) (Sealed 0) term := by
   simp only [domain, Bool.or_eq_true] at admitted
   rcases admitted with (admitted | admitted) | admitted
-  · obtain ⟨typed, object, sealed⟩ := process_iff.mp admitted
+  · obtain ⟨typed, object, sealed, -⟩ := process_iff.mp admitted
     exact Or.inl ⟨object, typed, sealed⟩
-  · obtain ⟨typed, object, sealed⟩ := name_iff.mp admitted
+  · obtain ⟨typed, object, sealed, -⟩ := name_iff.mp admitted
     exact Or.inr (Or.inl ⟨object, typed, sealed⟩)
   · exact Or.inr (Or.inr (formed_of_continuation admitted))
 
@@ -223,7 +234,7 @@ theorem judged_cases {type : TypeExpr} (judged : JudgmentTypes.elements.Admits r
   · simp only [rhoCalc, List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp only [List.mem_cons, List.not_mem_nil, or_false] at paramMember <;>
-      (try rcases paramMember with rfl | rfl) <;>
+      (rcases paramMember with rfl | rfl) <;>
       simp [parameterType?, TypeExpr.funType] at typeOf <;> subst typeOf <;>
       simp [TypeExpr.proc, TypeExpr.name, TypeExpr.baseType, TypeExpr.bag]
 
@@ -255,9 +266,31 @@ theorem step_formed {first second : Pattern} (step : ObjectStep relEnv rhoCalc r
   exact ⟨type, judged_cases judged, ⟨firstFormed.object, firstFormed.typed, sealed_iff_scopeSafe.mpr firstFormed.formed⟩,
     ⟨secondFormed.object, secondFormed.typed, sealed_iff_scopeSafe.mpr secondFormed.formed⟩⟩
 
-/-- A term formed as a bag of processes is a process. -/
-theorem process_of_bag {term : Pattern}
+/-- A term formed as a bag of processes is a parallel bag. -/
+theorem bag_of_formed {term : Pattern}
     (formed : Formed rhoCalc FreeTypeContext.empty [] (.collection .hashBag TypeExpr.proc) (Sealed 0) term) :
+    ∃ elements, term = .collection .hashBag elements none := by
+  obtain ⟨object, typed, -⟩ := formed
+  generalize typeEquality : TypeExpr.collection .hashBag TypeExpr.proc = type at typed
+  cases typed with
+  | collection elementsTyped =>
+    cases typeEquality
+    rename_i elements rest
+    simp only [isObjectPattern, Bool.and_eq_true, Option.isNone_iff_eq_none] at object
+    obtain ⟨rfl, -⟩ := object
+    exact ⟨elements, rfl⟩
+  | bvar lookup => simp at lookup
+  | fvar lookup => simp [FreeTypeContext.empty] at lookup
+  | subst => simp [isObjectPattern] at object
+  | lambda => cases typeEquality
+  | multiLambda => cases typeEquality
+  | constructor => cases typeEquality
+  | collectionConstructor => cases typeEquality
+
+/-- A term formed as a bag of processes, without binder display names, is a process. -/
+theorem process_of_bag {term : Pattern}
+    (formed : Formed rhoCalc FreeTypeContext.empty [] (.collection .hashBag TypeExpr.proc) (Sealed 0) term)
+    (canonical : term.hasCanonicalBinderMetadata = true) :
     process term = true ∧ ∃ elements, term = .collection .hashBag elements none := by
   obtain ⟨object, typed, sealed⟩ := formed
   generalize typeEquality : TypeExpr.collection .hashBag TypeExpr.proc = type at typed
@@ -268,7 +301,7 @@ theorem process_of_bag {term : Pattern}
     simp only [isObjectPattern, Bool.and_eq_true, Option.isNone_iff_eq_none] at object
     obtain ⟨rfl, objects⟩ := object
     have good := bag_good (good_of_elements elementsTyped objects (sealed_collection.mp sealed))
-    exact ⟨process_iff.mpr ⟨good.typed, good.object, good.formed⟩, elements, rfl⟩
+    exact ⟨process_iff.mpr ⟨good.typed, good.object, good.formed, canonical⟩, elements, rfl⟩
   | bvar lookup => simp at lookup
   | fvar lookup => simp [FreeTypeContext.empty] at lookup
   | subst => simp [isObjectPattern] at object
@@ -301,7 +334,7 @@ theorem not_continuation_of_sorted {term : Pattern} {sort : String}
     (typed : HasSort rhoCalc FreeTypeContext.empty [] term sort) : continuation term = false := by
   cases admitted : continuation term
   · rfl
-  · obtain ⟨body, rfl, -⟩ := continuation_cases admitted
+  · obtain ⟨body, rfl, -, -⟩ := continuation_cases admitted
     exact absurd typed not_hasSort_lambda
 
 /-- **A step of ρ's equivalence keeps each kind of element, both ways**: processes, names and continuations. -/
@@ -309,26 +342,46 @@ theorem kinds_of_step {first second : Pattern} (step : ObjectStep relEnv rhoCalc
     (process first = true ↔ process second = true) ∧ (name first = true ↔ name second = true) ∧
       (continuation first = true ↔ continuation second = true) := by
   have same := canonicalize_eq_of_objectEquivalent (Relation.EqvGen.rel _ _ step)
+  -- equivalent terms have one canonical form, and a canonical form carries the display names of its term
+  have sameCanonical : first.hasCanonicalBinderMetadata = true ↔ second.hasCanonicalBinderMetadata = true := by
+    rw [← canonicalize_hasCanonicalBinderMetadata_iff, same, canonicalize_hasCanonicalBinderMetadata_iff]
   obtain ⟨type, kind, firstFormed, secondFormed⟩ := step_formed step
   rcases kind with ⟨sort, rfl⟩ | rfl | rfl
   · have sorted : ∀ {one other : Pattern} {target : String},
         Formed rhoCalc FreeTypeContext.empty [] (.base sort) (Sealed 0) one →
         Formed rhoCalc FreeTypeContext.empty [] (.base sort) (Sealed 0) other →
-        (HasSort rhoCalc FreeTypeContext.empty [] one target ∧ isObjectPattern one = true ∧ Sealed 0 one) →
-        HasSort rhoCalc FreeTypeContext.empty [] other target ∧ isObjectPattern other = true ∧ Sealed 0 other := by
-      rintro one other target oneFormed otherFormed ⟨typed, object, -⟩
+        (one.hasCanonicalBinderMetadata = true → other.hasCanonicalBinderMetadata = true) →
+        (HasSort rhoCalc FreeTypeContext.empty [] one target ∧ isObjectPattern one = true ∧ Sealed 0 one ∧
+          one.hasCanonicalBinderMetadata = true) →
+        HasSort rhoCalc FreeTypeContext.empty [] other target ∧ isObjectPattern other = true ∧ Sealed 0 other ∧
+          other.hasCanonicalBinderMetadata = true := by
+      rintro one other target oneFormed otherFormed transfer ⟨typed, object, -, canonical⟩
       have equal := sort_unique object oneFormed.typed typed
       subst equal
-      exact ⟨otherFormed.typed, otherFormed.object, otherFormed.formed⟩
-    refine ⟨⟨fun admitted => process_iff.mpr (sorted firstFormed secondFormed (process_iff.mp admitted)),
-        fun admitted => process_iff.mpr (sorted secondFormed firstFormed (process_iff.mp admitted))⟩,
-      ⟨fun admitted => name_iff.mpr (sorted firstFormed secondFormed (name_iff.mp admitted)),
-        fun admitted => name_iff.mpr (sorted secondFormed firstFormed (name_iff.mp admitted))⟩, ?_⟩
+      exact ⟨otherFormed.typed, otherFormed.object, otherFormed.formed, transfer canonical⟩
+    refine ⟨⟨fun admitted => process_iff.mpr (sorted firstFormed secondFormed sameCanonical.mp
+          (process_iff.mp admitted)),
+        fun admitted => process_iff.mpr (sorted secondFormed firstFormed sameCanonical.mpr
+          (process_iff.mp admitted))⟩,
+      ⟨fun admitted => name_iff.mpr (sorted firstFormed secondFormed sameCanonical.mp (name_iff.mp admitted)),
+        fun admitted => name_iff.mpr (sorted secondFormed firstFormed sameCanonical.mpr (name_iff.mp admitted))⟩,
+      ?_⟩
     rw [not_continuation_of_sorted firstFormed.typed, not_continuation_of_sorted secondFormed.typed]
-  · obtain ⟨firstProcess, firstElements, rfl⟩ := process_of_bag firstFormed
-    obtain ⟨secondProcess, secondElements, rfl⟩ := process_of_bag secondFormed
-    refine ⟨iff_of_true firstProcess secondProcess, ?_, ?_⟩
-    · rw [not_name_of_process firstProcess, not_name_of_process secondProcess]
+  · have bagProcess : ∀ {one : Pattern},
+        Formed rhoCalc FreeTypeContext.empty [] (.collection .hashBag TypeExpr.proc) (Sealed 0) one →
+        (process one = true ↔ one.hasCanonicalBinderMetadata = true) := fun formed =>
+      ⟨fun admitted => (process_iff.mp admitted).2.2.2, fun canonical => (process_of_bag formed canonical).1⟩
+    have processes : process first = true ↔ process second = true :=
+      (bagProcess firstFormed).trans (sameCanonical.trans (bagProcess secondFormed).symm)
+    obtain ⟨firstElements, rfl⟩ := bag_of_formed firstFormed
+    obtain ⟨secondElements, rfl⟩ := bag_of_formed secondFormed
+    have noName : ∀ {elements : List Pattern}, name (.collection .hashBag elements none) = false := by
+      intro elements
+      cases admitted : name (.collection .hashBag elements none)
+      · rfl
+      · exact absurd (collection_sort (name_iff.mp admitted).1).1 (by decide)
+    refine ⟨processes, ?_, ?_⟩
+    · rw [noName, noName]
     · simp [continuation]
   · obtain ⟨firstBinder, firstBody, rfl, firstGood⟩ := lambda_of_arrow firstFormed
     obtain ⟨secondBinder, secondBody, rfl, secondGood⟩ := lambda_of_arrow secondFormed
@@ -338,7 +391,14 @@ theorem kinds_of_step {first second : Pattern} (step : ObjectStep relEnv rhoCalc
     · rw [not_sorted_of_lambda.1, not_sorted_of_lambda.1]
     · rw [not_sorted_of_lambda.2, not_sorted_of_lambda.2]
     · cases firstBinder with
-      | none => exact iff_of_true (continuation_lambda_iff.mpr firstGood) (continuation_lambda_iff.mpr secondGood)
+      | none =>
+          have bodies : firstBody.hasCanonicalBinderMetadata = true ↔
+              secondBody.hasCanonicalBinderMetadata = true := by
+            simpa [Pattern.hasCanonicalBinderMetadata] using sameCanonical
+          exact ⟨fun admitted => continuation_lambda_iff.mpr
+              ⟨secondGood, bodies.mp (continuation_lambda_iff.mp admitted).2⟩,
+            fun admitted => continuation_lambda_iff.mpr
+              ⟨firstGood, bodies.mpr (continuation_lambda_iff.mp admitted).2⟩⟩
       | some _ => simp [continuation]
 
 theorem kinds_of_equivalent {first second : Pattern}
@@ -394,11 +454,11 @@ theorem equivalent_canonicalize {term : Pattern} (admitted : domain term = true)
     ObjectEquivalent relEnv rhoCalc reading term (canonicalize term) := by
   simp only [domain, Bool.or_eq_true] at admitted
   rcases admitted with (admitted | admitted) | admitted
-  · obtain ⟨typed, object, sealed⟩ := process_iff.mp admitted
+  · obtain ⟨typed, object, sealed, -⟩ := process_iff.mp admitted
     exact objectEquivalent_of_chain judged_proc (typed_canonicalize_proc (relEnv := relEnv) typed object sealed)
-  · obtain ⟨typed, object, sealed⟩ := name_iff.mp admitted
+  · obtain ⟨typed, object, sealed, -⟩ := name_iff.mp admitted
     exact objectEquivalent_of_chain judged_name (typed_canonicalize_name (relEnv := relEnv) typed object sealed)
-  · obtain ⟨body, rfl, good⟩ := continuation_cases admitted
+  · obtain ⟨body, rfl, good, -⟩ := continuation_cases admitted
     rw [canonicalize_lambda]
     exact objectEquivalent_of_chain judged_continuation (chain_continuation (relEnv := relEnv) good)
 
@@ -416,24 +476,27 @@ theorem objectEquivalent_iff {first second : Pattern} (firstAdmitted : domain fi
 
 theorem process_canonicalize {term : Pattern} (admitted : process term = true) :
     process (canonicalize term) = true := by
-  obtain ⟨typed, object, sealed⟩ := process_iff.mp admitted
+  obtain ⟨typed, object, sealed, canonical⟩ := process_iff.mp admitted
   exact process_iff.mpr ⟨canonicalize_proc_hasSort typed object, canonicalize_isObjectPattern object,
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping.canonicalize_binderSafeAt _ _ sealed⟩
+    Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping.canonicalize_binderSafeAt _ _ sealed,
+    canonicalize_hasCanonicalBinderMetadata canonical⟩
 
 theorem admitted_canonicalize {term : Pattern} (admitted : domain term = true) :
     domain (canonicalize term) = true := by
   simp only [domain, Bool.or_eq_true] at admitted
   rcases admitted with (admitted | admitted) | admitted
   · exact domain_of_process (process_canonicalize admitted)
-  · obtain ⟨typed, object, sealed⟩ := name_iff.mp admitted
+  · obtain ⟨typed, object, sealed, canonical⟩ := name_iff.mp admitted
     have canonName := name_iff.mpr ⟨canonicalize_name_hasSort typed object, canonicalize_isObjectPattern object,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping.canonicalize_binderSafeAt _ _ sealed⟩
+      Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping.canonicalize_binderSafeAt _ _ sealed,
+      canonicalize_hasCanonicalBinderMetadata canonical⟩
     simp [domain, canonName]
-  · obtain ⟨body, rfl, good⟩ := continuation_cases admitted
+  · obtain ⟨body, rfl, good, canonical⟩ := continuation_cases admitted
     have canonGood : Good FreeTypeContext.empty [TypeExpr.name] 1 (canonicalize body) :=
       ⟨canonicalize_isObjectPattern good.object, canonicalize_proc_hasSort good.typed good.object,
         Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping.canonicalize_binderSafeAt _ _ good.formed⟩
-    simp [domain, canonicalize_lambda, continuation_lambda_iff.mpr canonGood]
+    simp [domain, canonicalize_lambda,
+      continuation_lambda_iff.mpr ⟨canonGood, canonicalize_hasCanonicalBinderMetadata canonical⟩]
 
 theorem closed_of_admitted {term : Pattern} (admitted : domain term = true) : term.isWellScopedAt 0 = true := by
   rcases formed_of_domain admitted with formed | formed | formed <;>

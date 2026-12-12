@@ -1,4 +1,6 @@
-import Algorithms.MeTTa.Simple.Parser
+module
+
+public import Algorithms.MeTTa.Simple.Parser
 
 /-!
 # Structural patterns emitted by the direct PeTTa compiler
@@ -12,6 +14,8 @@ The decoder and check consume complete emitted S-expression trees. This is a
 compiler-evidence boundary; source reading and operational pattern matching
 have their own contracts. No program is evaluated by this module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

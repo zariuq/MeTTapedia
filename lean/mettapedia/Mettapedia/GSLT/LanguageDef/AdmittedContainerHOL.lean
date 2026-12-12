@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveBlockBridge
-import Mettapedia.TypeTheory.IndexedPositiveContainer
-import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+module
+
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveBlockBridge
+public import Mettapedia.TypeTheory.IndexedPositiveContainer
+public import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
 
 /-!
 # HOL constructor proof production from admitted positive blocks
@@ -10,6 +12,8 @@ the selected container meanings. The resulting code list supplies the shared
 HOL field, result and position compilers. Primitive HOL readings and their
 retained field evidence are explicit inputs to the proof-producing route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

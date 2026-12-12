@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
 
 /-!
 # Common source operations for original paths and conservative certificates
@@ -7,6 +9,8 @@ The two instances are existing execution relations. A certificate embeds in
 either; an arbitrary original execution is not promoted to a certificate.
 The operation laws permit one source proof to retain both interpretations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

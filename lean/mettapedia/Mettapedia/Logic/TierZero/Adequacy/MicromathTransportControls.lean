@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MicromathFrames
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MicromathFrames
 
 /-! # Acceptance, aliasing, fresh-definition, sharing, and refusal controls for Micromath Tier-0
 
@@ -16,6 +18,9 @@ This module exercises:
    round-trip decoding (`fromDAG?`, `fromFlat?`, `fromFrames?`) and executable slot recompilation
    (`toInstructions?`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -163,14 +168,14 @@ def sub2Fixture (idx : Nat) : List Claim :=
     else ⟨8, 0, 6, 7⟩
   [c0, c1, c2, c3]
 
-private def checkSub1Mut (b : Backend) (idx : Nat) : Bool :=
+def checkSub1Mut (b : Backend) (idx : Nat) : Bool :=
   match sub1Fixture idx with
   | [c0, c1, c2, c3] =>
       let r : Receipt := ⟨⟨8, 0, 6, 7⟩, .sub1 c0 c1 c2 c3, [0, 1, 2, 3], ("mut1", idx)⟩
       (execute [] [] b [c0, c1, c2, c3] r).isSome
   | _ => false
 
-private def checkSub2Mut (b : Backend) (idx : Nat) : Bool :=
+def checkSub2Mut (b : Backend) (idx : Nat) : Bool :=
   match sub2Fixture idx with
   | [c0, c1, c2, c3] =>
       let r : Receipt := ⟨⟨8, 3, 4, 5⟩, .sub2 c0 c1 c2 c3, [0, 1, 2, 3], ("mut2", idx)⟩

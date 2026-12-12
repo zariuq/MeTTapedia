@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.PartialSections
+module
+
+public import Mettapedia.CategoryTheory.PartialSections
 
 /-!
 # Interpretation-relative assessment from partial observations
@@ -19,6 +21,8 @@ possibilities before combining them can lose the joint-witness requirement.
 The finite controls are independently specified mathematical models.  They
 establish neither experiential adequacy nor wellbeing of a deployed agent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

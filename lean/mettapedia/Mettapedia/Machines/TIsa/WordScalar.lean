@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.WordExecution
+module
+
+public import Mettapedia.Machines.TIsa.WordExecution
 
 /-! Scalar slices inside the same word and capability state. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -123,7 +128,7 @@ theorem continuing_retains (code : Stmt) (before after : Registers) (register : 
       · cases ran
   | ret | fund | counted | early => cases ran
 
-private def joinWrites : Option (Finset Reg) → Option (Finset Reg) → Option (Finset Reg)
+def joinWrites : Option (Finset Reg) → Option (Finset Reg) → Option (Finset Reg)
   | none, right => right
   | left, none => left
   | some left, some right => some (left ∪ right)

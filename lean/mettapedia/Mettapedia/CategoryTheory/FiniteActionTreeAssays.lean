@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeCoiteration
-import Mettapedia.CategoryTheory.FinitePowersetRelation
-import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeCoiteration
+public import Mettapedia.CategoryTheory.FinitePowersetRelation
+public import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
 
 /-!
 # Complete future assays and independently specified coloured bisimulation
@@ -11,6 +13,8 @@ kernel of the actual coloured coiteration is exactly this independently defined
 bisimilarity. Complete relation spans earn the converse; no intersection of
 independently chosen bisimulations is presumed to remain a bisimulation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

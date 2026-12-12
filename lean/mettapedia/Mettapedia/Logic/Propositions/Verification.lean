@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.QuotientObservers
-import Mettapedia.GSLT.Scope.ConsumerDescent
+module
+
+public import Mettapedia.GSLT.Logic.QuotientObservers
+public import Mettapedia.GSLT.Scope.ConsumerDescent
 
 /-!
 # Propositions as data, as types and as truth values
@@ -32,6 +34,8 @@ Each view forgets part of the one before, strictly.
 This axis is independent of the one in `Mettapedia.Logic.Propositions.Views`,
 which concerns how much of the sense and the reference of a sentence is kept.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

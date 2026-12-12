@@ -1,8 +1,12 @@
-import Mettapedia.PLN.WorldModel.FiniteProbabilisticPrograms
-import Mettapedia.PLN.WorldModel.BayesianObservationLedger
-import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+module
+
+public import Mettapedia.PLN.WorldModel.FiniteProbabilisticPrograms
+public import Mettapedia.PLN.WorldModel.BayesianObservationLedger
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 
 /-! # Finite scored programs denote the measurable observation update -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

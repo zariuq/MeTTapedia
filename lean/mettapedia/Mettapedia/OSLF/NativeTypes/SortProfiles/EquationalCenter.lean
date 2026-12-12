@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.Framework.ModalHypercube
-import Mettapedia.UniversalAlgebra.BoundedTerm
-import Mettapedia.UniversalAlgebra.EquationalLogic
-import Mathlib.Data.Fintype.Sigma
+module
+
+public import Mettapedia.OSLF.Framework.ModalHypercube
+public import Mettapedia.UniversalAlgebra.BoundedTerm
+public import Mettapedia.UniversalAlgebra.EquationalLogic
+public import Mathlib.Data.Fintype.Sigma
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

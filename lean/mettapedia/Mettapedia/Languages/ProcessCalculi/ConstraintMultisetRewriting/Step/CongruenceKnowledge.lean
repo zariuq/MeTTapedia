@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceTriggers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceTriggers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # A context with knowledge breaks open bisimilarity
@@ -22,6 +24,9 @@ So the congruence of the minimal and open steps (`TriggeredProgram.tensor_ports`
 `OpenBisimilar.tensor_ports`) holds for contexts of port atoms without knowledge, and fails both for
 atoms outside the ports (`Triggered.nonport_not_congruence`) and for knowledge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

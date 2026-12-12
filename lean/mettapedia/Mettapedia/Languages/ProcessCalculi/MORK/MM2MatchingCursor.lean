@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchCursor
-import Mettapedia.GSLT.LanguageDef.NativeControlCursor
-import Mettapedia.Machines.Cursor.Scheduling
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchCursor
+public import Mettapedia.GSLT.LanguageDef.NativeControlCursor
+public import Mettapedia.Machines.Cursor.Scheduling
 
 /-!
 # Resumable MM2 input matching
@@ -22,6 +24,9 @@ scheduler and private-write kernel, preserving every owned packet and its pull
 account. This finite atom matcher does not implement the C epoch worklist or
 its node, arena, thread-state and invalidation boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

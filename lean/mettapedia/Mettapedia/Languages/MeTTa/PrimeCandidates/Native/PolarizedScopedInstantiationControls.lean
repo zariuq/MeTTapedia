@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolarizedScopedInstantiation
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolarizedScopedInstantiation
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # Two actual calls: private scope versus intentional capture
@@ -8,6 +10,9 @@ Each call uses the same source computation-function shape with a shared Need
 producer inside it. Instantiation acts before execution. Private labels become
 distinct across calls; captured labels retain one identity and one joint store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.Framework.InstrumentRuntime
-import Mettapedia.CategoryTheory.FiniteActionTreeAssays
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentRuntime
+public import Mettapedia.CategoryTheory.FiniteActionTreeAssays
 
 /-!
 # Nonconstant instrument, equation, runtime and future-assay controls
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

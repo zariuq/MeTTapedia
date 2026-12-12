@@ -1,9 +1,13 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! # Index and identity shortcuts for an occurrence comparison
 A dialect's observable comparison need not be reflexive. Logical conversion
 in a frame, physical identity of a stored value, and the identity of a
 consumable occurrence are separate. Candidate order and multiplicity matter. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrenceComparison
 variable {Q A I K : Type} [DecidableEq K]
 

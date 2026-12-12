@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalCompilerReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalCompilerReadout
 
 /-!
 # Source static equations in the genuine target categorical model
@@ -8,6 +10,9 @@ representative, including complete function sections for program variables.
 The authored static scope laws therefore yield equality of the entire
 categorical arrows, rather than equality only on selected calls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

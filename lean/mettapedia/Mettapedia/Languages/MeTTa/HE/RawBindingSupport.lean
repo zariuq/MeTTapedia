@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingNarrowing
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingNarrowing
 
 /-!
 # Name support of a raw binding comparison
@@ -8,6 +10,9 @@ The value can refer to a variable not listed as a member of any class.
 The support of a read includes the request and every offered frame,
 not just the frames retained by the caller's loop check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,13 @@
-import Mettapedia.SetTheory.Hyperuniverse.Membership
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.SetTheory.Cardinal.Continuum
-import Mathlib.SetTheory.Cardinal.Order
-import Mathlib.Tactic
-import Mathlib.Topology.MetricSpace.Perfect
-import Mathlib.Topology.MetricSpace.Polish
-import Mathlib.Topology.Metrizable.CompletelyMetrizable
+module
+
+public import Mettapedia.SetTheory.Hyperuniverse.Membership
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.SetTheory.Cardinal.Continuum
+public import Mathlib.SetTheory.Cardinal.Order
+public import Mathlib.Tactic
+public import Mathlib.Topology.MetricSpace.Perfect
+public import Mathlib.Topology.MetricSpace.Polish
+public import Mathlib.Topology.Metrizable.CompletelyMetrizable
 
 /-!
 # Cardinality of the closed-set limit
@@ -15,6 +17,8 @@ compact metrizable Polish space of cardinality the continuum. A closed subset
 is finite, countably infinite, or of that same cardinality, and each of these
 three sizes is the member type of some code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -226,7 +230,7 @@ theorem tendsto_almostFull : Tendsto almostFull atTop (𝓝 fullThread) := by
 /-! ## Compact subsets of the convergent sequence -/
 
 /-- The full thread together with the threads that eventually leave it. -/
-def threadSet : Set N := insert fullThread (range almostFull)
+noncomputable def threadSet : Set N := insert fullThread (range almostFull)
 
 theorem isCompact_threadSet : IsCompact threadSet :=
   tendsto_almostFull.isCompact_insert_range
@@ -280,7 +284,7 @@ theorem exists_isolate (k : ℕ) :
     exact ⟨⟨hkU, hk_not⟩, Or.inr ⟨k, rfl⟩⟩
 
 /-- The full thread together with a selected subsequence. -/
-def selected (S : Set ℕ) : Set N := insert fullThread (almostFull '' S)
+noncomputable def selected (S : Set ℕ) : Set N := insert fullThread (almostFull '' S)
 
 theorem selected_injective : Function.Injective selected := by
   intro S T hST

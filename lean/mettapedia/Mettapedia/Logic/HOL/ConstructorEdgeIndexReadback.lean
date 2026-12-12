@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorIndexSelection
+module
+
+public import Mettapedia.Logic.HOL.ConstructorIndexSelection
 
 /-!
 # A retained edge supplies its child's root at a checked row index
@@ -8,6 +10,9 @@ relation and its root-index proof. A supplied, uniformly guarded index
 comparison transports that root proof before the witness scope is closed.
 No equality of child values is inferred from equality of their indices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,13 +1,32 @@
-import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadSupport
-import Mettapedia.Util.LinearHash
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
-import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
-import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadSupport
+public meta import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadSupport
+public import Mettapedia.Util.LinearHash
+public meta import Mettapedia.Util.LinearHash
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
+import all Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
+public import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+public meta import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+public import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+public meta import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -2991,13 +3010,13 @@ theorem mergeBindings_applyFull_mostGeneral_of_match
       (DeclMergeSpec.mergeBindings_sound merged) loopFree shape)
 
 namespace OpenMatchControls
-private def query : Atom :=
+def query : Atom :=
   .expression [.symbol "pair",.var "public",.expression [.symbol "F",.var "public"]]
-private def pattern : Atom :=
+def pattern : Atom :=
   .expression [.symbol "pair",.var "privateA",.var "privateB"]
-private def matched : Bindings := (matchAtoms query pattern 32)[0]!
-private def caller : Bindings := ⟨[("public",.symbol "A")],[("public","outside")]⟩
-private def merged : Bindings := (mergeBindings matched caller 32)[0]!
+def matched : Bindings := (matchAtoms query pattern 32)[0]!
+def caller : Bindings := ⟨[("public",.symbol "A")],[("public","outside")]⟩
+def merged : Bindings := (mergeBindings matched caller 32)[0]!
 
 theorem selected_match : matched ∈ matchAtoms query pattern 32 := by decide +kernel
 theorem selected_merge : merged ∈ mergeBindings matched caller 32 := by decide +kernel
@@ -3700,6 +3719,18 @@ theorem unifyReadouts_source
   obtain ⟨matched, matching, selected⟩ := mem_unifyReadouts.mp occurred
   exact mergeReadouts_source input matching selected
 
+/-- Every record `unifyReadouts` returns is in HE's form: the executable merge of an executable
+match with HE's reading of the incoming record holds no bare variable as a value. -/
+theorem unifyReadouts_nonVariable {target pattern : Atom} {incoming output : Bindings}
+    {table : TypeSubst} {depth : Nat}
+    (occurred : (output, table) ∈ unifyReadouts target pattern incoming depth) :
+    Spec.Match.SolutionTheory.HEAssignmentsNonVariable output := by
+  obtain ⟨matched, matching, selected⟩ := mem_unifyReadouts.mp occurred
+  obtain ⟨merged, _, _⟩ := mem_mergeReadouts.mp selected
+  exact (Spec.Match.ModelTheory.assignmentsNonVariable_iff_he output).mp
+    (mergeBindings_assignmentsNonVariable_model merged (matchAtoms_assignmentsNonVariable_model matching)
+      (aliasConstraints_nonvariable incoming))
+
 /-- Complete local matcher and merge coverage is equivalent to the
 independent existence of a satisfiable unify candidate. Both directions
 construct their witnesses, including for arbitrary incoming aliases. -/
@@ -3714,9 +3745,11 @@ theorem covered_unifyReadouts_iff_source
       unifyReadouts_source (.refl incoming) occurred
     have common := (bindingSatisfied_append_iff valuation sourceMatched incoming).mp
       ((agreement.solutions valuation).mp model)
-    exact ⟨_,sourceMatched,matching,LogicalMergeRel.append_of_common_model ⟨valuation,common⟩⟩
+    obtain ⟨merged,heMerge⟩ :=
+      (Spec.Eval.Steps.HEMergeRel.exists_iff_common_model sourceMatched incoming).mpr ⟨valuation,common⟩
+    exact ⟨merged,sourceMatched,matching,heMerge⟩
   · rintro ⟨sourceOutput,sourceMatched,sourceMatch,sourceMerge⟩
-    obtain ⟨valuation,model⟩ := sourceMerge.2
+    obtain ⟨valuation,model⟩ := sourceMerge.model
     have parts := (sourceMerge.solutions valuation).mp model
     let observer : String → Metta.Atom := fun name => encodeModelAtom (valuation name)
     have equation : HEAtomEquationSatisfied observer target pattern :=
@@ -4241,7 +4274,7 @@ theorem unifyCandidate_exists_iff_equation_model (target pattern : Atom) (incomi
         applyTypeValuation valuation target = applyTypeValuation valuation pattern := by
   constructor
   · rintro ⟨output,matched,matching,merged⟩
-    obtain ⟨valuation,satisfied⟩ := merged.2
+    obtain ⟨valuation,satisfied⟩ := merged.model
     have model := (UnifyCandidateRel.solutions ⟨matched,matching,merged⟩ valuation).mp satisfied
     exact ⟨valuation,model.2,model.1⟩
   · rintro ⟨valuation,incomingModel,equation⟩
@@ -4252,8 +4285,9 @@ theorem unifyCandidate_exists_iff_equation_model (target pattern : Atom) (incomi
     obtain ⟨matched,matching,matchedModel⟩ := Spec.Match.Completeness.exists_specMatch_of_solution translated
     have sourceModel : TypeBindingSatisfied valuation matched :=
       (specTypeBindingSatisfied_iff_heBindingSatisfied_translated valuation matched).mpr matchedModel
-    exact ⟨_,matched,matching,LogicalMergeRel.append_of_common_model
-      ⟨valuation,sourceModel,incomingModel⟩⟩
+    obtain ⟨output,merged⟩ := (Spec.Eval.Steps.HEMergeRel.exists_iff_common_model matched incoming).mpr
+      ⟨valuation,sourceModel,incomingModel⟩
+    exact ⟨output,matched,matching,merged⟩
 
 /-- A subsequent source unification reads its operands without changing
 their meaning in any model of the actual incoming frame. -/
@@ -4379,8 +4413,8 @@ theorem UnifyCandidateRel.certifies_paired_pending
     leftCertificate rightCertificate
   obtain ⟨_,_,leftMerge⟩ := left
   have ⟨_,_,rightMerge⟩ := right
-  obtain ⟨leftNext,leftCertified,leftAbsorbs⟩ := leftMerge.certifies_pending leftCertificate
-  obtain ⟨rightNext,rightCertified,rightAbsorbs⟩ := rightMerge.certifies_pending rightCertificate
+  obtain ⟨leftNext,leftCertified,leftAbsorbs⟩ := leftMerge.logical.certifies_pending leftCertificate
+  obtain ⟨rightNext,rightCertified,rightAbsorbs⟩ := rightMerge.logical.certifies_pending rightCertificate
   refine ⟨rightAfter,leftNext,rightNext,right,outputs,leftCertified,rightCertified,?_⟩
   intro pending
   refine ⟨leftAbsorbs pending,rightAbsorbs pending,?_⟩
@@ -4398,8 +4432,8 @@ open Spec.Type.Presentation Spec.Type.Presentation.Theory Spec.Type.Presentation
 open Spec.Type.RuntimeRefinement Spec.Bindings.ScopeObservation Spec.Eval.Steps
 open AliasReadout.Controls
 
-private def firstTable : TypeSubst := [("a",.var "b")]
-private def secondTable : TypeSubst := [("b",.var "a")]
+def firstTable : TypeSubst := [("a",.var "b")]
+def secondTable : TypeSubst := [("b",.var "a")]
 
 private theorem first_certificate : ReadoutCertificate forwardAlias firstTable := by
   apply ReadoutCertificate.of_normal_theory
@@ -4441,7 +4475,7 @@ theorem opposite_aliases_take_next_unification :
   exact ⟨leftAfter,rightAfter,leftNext,rightNext,left,right',agreement,leftCertified,rightCertified,
     (pending [Atom.var "a",.var "b",.var "a"]).2.2⟩
 
-private def uncertifiedTable : TypeSubst := [("a",.symbol "Wrong")]
+def uncertifiedTable : TypeSubst := [("a",.symbol "Wrong")]
 
 /-- Normal table shape alone cannot justify future-operation transport.
 The unearned assignment changes an actual source success into no-match. -/
@@ -4455,7 +4489,7 @@ theorem normal_table_without_certificate_changes_success :
       ⟨fun _ => .symbol "Right",by simp [TypeBindingSatisfied,Bindings.empty],by simp [applyTypeValuation]⟩
   · intro output candidate
     have ⟨_,_,merged⟩ := candidate
-    obtain ⟨valuation,model⟩ := merged.2
+    obtain ⟨valuation,model⟩ := merged.model
     have equation := ((candidate.solutions valuation).mp model).1
     simp [uncertifiedTable,TypeSubst.apply,TypeSubst.lookup,applyTypeValuation] at equation
   · intro certificate

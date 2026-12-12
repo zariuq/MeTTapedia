@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafExtension
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetFold
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafExtension
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetFold
 
 /-!
 # The presheaf extension interprets the original operational fold
@@ -8,6 +10,9 @@ On representables, the extension evaluates every substituted firing tree
 through the model's existing fold. The Kan-unit comparison is natural at
 the actual representative arrow, including rule nodes under local binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

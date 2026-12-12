@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessInformation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessInformation
 
 /-!
 # Common-frame event deltas and original guarded prefixes
@@ -8,6 +10,9 @@ The earlier common-frame problem plus this delta reconstructs its original
 guard problem. These data are suitable for cut-indexed conjunctions without
 silently importing the final equation store into an earlier guard.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

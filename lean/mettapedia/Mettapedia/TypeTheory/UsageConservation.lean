@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.UsageOwnedLent
-import Mettapedia.TypeTheory.BubbleBetaConfluence
+module
+
+public import Mettapedia.TypeTheory.UsageOwnedLent
+public import Mettapedia.TypeTheory.BubbleBetaConfluence
 
 /-!
 # Owned hypotheses are conserved by computation
@@ -26,6 +28,8 @@ reads them, are not defined here.
 * `Controls.reads_twice_not_owned`: the abstraction `λ x. x ≐ x` does not, and its β step changes
   the counts (`UsageOwnedLent.Controls.read_twice_doubles`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

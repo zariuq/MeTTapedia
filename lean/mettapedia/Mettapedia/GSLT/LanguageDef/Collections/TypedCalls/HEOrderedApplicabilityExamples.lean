@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeFrame
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeFrame
 
 /-!
 # Witnesses for ordered HE applicability
@@ -8,6 +10,9 @@ The same declarations distinguish depth-first exploration from grouping
 diagnostics by argument position. Both comparisons use the declared types
 and the ordinary type-match and renewal judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

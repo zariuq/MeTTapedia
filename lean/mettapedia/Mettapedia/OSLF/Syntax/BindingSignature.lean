@@ -1,7 +1,10 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Relation
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Relation
 
 /-!
 # Binding signatures and their term algebra
@@ -28,6 +31,8 @@ context is a term with a distinguished free variable, and plugging is
 substitution.  The sort of that variable is the carrier at which a generated
 modality would live.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 
@@ -1624,7 +1629,8 @@ structure ConnectiveFragment where
   structural : Bool
   modal : Bool
   possibility : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Binding.ConnectiveFragment
 
 /-- Everything the stratification permits. -/
 def fullConnectives : ConnectiveFragment :=
@@ -1681,6 +1687,30 @@ instance {Γ : Ctx S} {s : S.Srt} : DecidableEq (Var Γ s) := decEqVar
 
 variable [opDec : ∀ s : S.Srt, DecidableEq (S.Op s)]
 
+/- Keep the three generated arguments positional in the named eliminator. -/
+open Lean in
+local macro "derive_binding_eliminator " fn:ident s:ident o:ident left:ident right:ident
+    motive:ident yes:ident no:ident : command => do
+  let ctx ← withFreshMacroScope `(ident| x)
+  let sort ← withFreshMacroScope `(ident| x)
+  let value ← withFreshMacroScope `(ident| x)
+  `(set_option linter.auxLemma false in
+    @[instance_reducible] def $fn.{u_1} {$s : Signature}
+        ($ctx : Ctx $s) ($sort : Signature.Srt $s) ($o : Signature.Op $s $sort)
+        ($left $right : Args $s (Signature.arity $s $o) $ctx)
+        ($motive : Decidable ($left = $right) → Sort u_1)
+        ($value : Decidable ($left = $right))
+        ($yes : (h : $left = $right) → $motive (isTrue h))
+        ($no : (h : ¬$left = $right) → $motive (isFalse h)) : $motive $value :=
+      Decidable.casesOn $value fun d p =>
+        Bool.casesOn (motive := fun b =>
+          (h : b.Reflects ($left = $right)) → $motive ⟨b, h⟩)
+          d (fun h => $no h) (fun h => $yes h) p)
+
+set_option linter.auxLemma false in
+derive_binding_eliminator decEqTerm.match_5 S o args args' motive h_1 h_2
+
+set_option linter.auxLemma false in
 mutual
 /-- Equality of terms is decidable. -/
 def decEqTerm : {Γ : Ctx S} → {s : S.Srt} → (t u : Term S Γ s) → Decidable (t = u)
@@ -1693,11 +1723,12 @@ def decEqTerm : {Γ : Ctx S} → {s : S.Srt} → (t u : Term S Γ s) → Decidab
   | _, _, .op o args, .op o' args' =>
       if ho : o = o' then by
         subst ho
-        exact match decEqArgs args args' with
-          | isTrue h => isTrue (by rw [h])
-          | isFalse h => isFalse (fun hh => by
-              injection hh with _ _ _ ha
-              exact h ha)
+        exact decEqTerm.match_5 _ _ o args args'
+          (fun _ => Decidable (Term.op o args = Term.op o args')) (decEqArgs args args')
+          (fun h => isTrue (by rw [h]))
+          (fun h => isFalse (fun hh => by
+            injection hh with _ _ _ ha
+            exact h ha))
       else isFalse (fun hh => by
         injection hh with _ _ hoo _
         exact ho hoo)

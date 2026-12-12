@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainRule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.DependentFibre
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainRule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.DependentFibre
 
 /-!
 # Codomains that use their argument: solving when the right side already fits
@@ -16,6 +18,9 @@ So the boundary drawn earlier at codomains that use their argument is not a boun
 narrowing: when an unknown inside a codomain that uses the argument is declared above `X`'s universe, the forcing that
 narrows it must read through the binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

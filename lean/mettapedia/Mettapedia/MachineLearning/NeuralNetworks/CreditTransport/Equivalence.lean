@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ResourceSemantics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ResourceSemantics
 
 /-!
 # Equivalence notions for credit transport
@@ -7,6 +9,8 @@ Objective, equilibrium, finite dynamics, parameter updates, and downstream
 behavior are distinct observations.  The implication theorems in this module
 state the extra factorization premises needed to pass from one level to another.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

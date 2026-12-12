@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofUse
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofUse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
 
 /-!
 # Publication capabilities discharge proof-use admission
@@ -9,6 +11,9 @@ for the selected output identities. The sole-writer policy then supplies the
 admission condition of hypothesis-use inference and cut. No per-step logical
 admission disjunction is trusted from a schedule's author.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativeInterpretation
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentationControls
-import Mettapedia.OSLF.Syntax.GSOSNativeGuardControls
-import Mathlib.CategoryTheory.SingleObj
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativeInterpretation
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentationControls
+public import Mettapedia.OSLF.Syntax.GSOSNativeGuardControls
+public import Mathlib.CategoryTheory.SingleObj
 
 /-!
 # Retained nondeterministic witnesses under genuine context changes
@@ -13,6 +15,9 @@ endpoint and its dependent finite witness; zero identifies successor values
 while retaining occurrence identifiers. A growing event presheaf separately
 excludes an unrestricted present-absence interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

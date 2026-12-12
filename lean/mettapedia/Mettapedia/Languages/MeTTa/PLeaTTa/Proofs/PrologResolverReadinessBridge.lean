@@ -11,7 +11,12 @@ Main exports:
   ResolverCertifiedCoupledStep,
   ResolverProgressPreservesReady
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFailureRebasePrefixBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFailureRebasePrefixBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologResolverReadinessBridge
 

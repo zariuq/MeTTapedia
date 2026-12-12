@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGenerated
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGenerated
 
 /-!
 # The readout, one constructor at a time
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGenerated
 Each equation is the defining clause of the readout for one generated constructor, stated for
 the readout with its guarantees attached and projected to the term it returns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

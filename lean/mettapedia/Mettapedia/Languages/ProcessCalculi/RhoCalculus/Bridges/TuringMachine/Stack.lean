@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Unbounded half-tapes as finite rho code
@@ -15,6 +17,8 @@ allocated tape boundary needs no preallocated cells or fresh-name primitive.
 operations, not a table interpreter: control lookup and the invariant for
 repeated complete-machine executions are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

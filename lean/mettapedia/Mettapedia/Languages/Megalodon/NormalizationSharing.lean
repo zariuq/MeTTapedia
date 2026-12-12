@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.NormalizationGrowth
-import Mettapedia.GSLT.LanguageDef.InferenceSharedCettaWireCompilation
+module
+
+public import Mettapedia.Languages.Megalodon.NormalizationGrowth
+public import Mettapedia.GSLT.LanguageDef.InferenceSharedCettaWireCompilation
 
 /-!
 # Shared storage for the expanded Mathdata normalization family
@@ -19,6 +21,9 @@ Emitting the full expanded tree wire from these shared packets still requires
 superpolynomial work; merely using the shared representation does not make tree
 serialization or arbitrary semantic checking inexpensive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

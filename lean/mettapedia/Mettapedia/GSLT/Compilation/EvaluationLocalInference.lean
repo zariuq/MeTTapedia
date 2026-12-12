@@ -1,6 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationSymbolicReading
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSymbolicReading
+import all Mettapedia.GSLT.Compilation.EvaluationReaderInventory
+import all Mettapedia.GSLT.LanguageDef.LogicExtension
 
 /-! # Constructing the ordinary public reader from individual rule contexts -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -10,7 +17,7 @@ open LanguageDef.ModuleSource
 open LanguageDef.SchemaSortInference
 open LanguageDef.LanguageSortInference
 open Administration (rawRows)
-open private premiseRelationsAdmitted from Mettapedia.GSLT.LanguageDef.LogicExtension
+open Mettapedia.GSLT.LanguageDef.LogicExtension.LogicProgram (premiseRelationsAdmitted)
 open private canonical_context from Mettapedia.GSLT.Compilation.EvaluationReaderInventory
 
 def typeRows (l : LanguageDef) (context : RewriteRule → List (String × TypeExpr)) : LanguageDef :=

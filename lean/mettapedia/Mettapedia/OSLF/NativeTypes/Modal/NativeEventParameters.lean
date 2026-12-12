@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventTyping
-import Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventTyping
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
 
 /-!
 # Independently typed rely and matched parameter readouts
@@ -9,6 +11,9 @@ left-hand-side variable is retained by scoped matching and subsequent premise
 execution. Its sort and dependency context are recovered from the authored
 declaration, rather than inferred from a returned endpoint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

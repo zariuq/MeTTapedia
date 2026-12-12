@@ -1,6 +1,13 @@
-import Mettapedia.Languages.Metamath.InferenceOneShotByteLog
-import Mettapedia.Languages.Metamath.SourceGSLT
-import Mettapedia.Languages.Metamath.VerifiedCheckerSemantics
+module
+
+public import Mettapedia.Languages.Metamath.InferenceOneShotByteLog
+public meta import Mettapedia.Languages.Metamath.InferenceOneShotByteLog
+public import Mettapedia.Languages.Metamath.SourceGSLT
+public meta import Mettapedia.Languages.Metamath.SourceGSLT
+public import Mettapedia.Languages.Metamath.VerifiedCheckerSemantics
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -34,7 +41,7 @@ open Mettapedia.Languages.Metamath.VerifiedCheckerSemantics
 open Mettapedia.OSLF.Framework.GrammarDerives
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def tokenOfCall (call : TokenCall) : ByteSlice :=
+def tokenOfCall (call : TokenCall) : ByteSlice :=
   InferenceOneShotByteLog.Raw.TokenOrigin.token call.origin
 
 /-- Project one verified-reader token call to the syntax ledger.  The opening

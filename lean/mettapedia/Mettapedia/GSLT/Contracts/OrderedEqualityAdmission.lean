@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
-import Mettapedia.GSLT.Contracts.EquationEpochs
-import Mettapedia.GSLT.LanguageDef.DefinitionalNormalForms
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+module
+
+public import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
+public import Mettapedia.GSLT.Equations.EquationEpochs
+public import Mettapedia.GSLT.LanguageDef.DefinitionalNormalForms
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 
 /-!
 # Reusing ordered query plans when a theory adds equations
@@ -10,15 +12,18 @@ The occurrence list is captured at one cut. The comparison may acquire new
 identifications while the rows and query remain fixed. Count, first-occurrence
 and presence readouts then admit different reuse tests. These tests concern
 ground equality on keys. Body evaluation, general unification and concurrent
-publication have separate contracts.
+publication are separate questions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Contracts.OrderedEqualityAdmission
 
 open CanonicalSuccessorClasses (NormalForms)
-open EquationEpochs (Extends)
+open Mettapedia.GSLT.Equations.EquationEpochs (Extends)
 
 universe u
 
@@ -157,12 +162,12 @@ open Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.DefinitionalEquations
 
-private def cold : Pattern := .apply "Cold" []
-private def warm : Pattern := .apply "Warm" []
-private def probe (key : Pattern) : Pattern := .apply "Probe" [key]
-private def hit : Pattern := .apply "Hit" []
+def cold : Pattern := .apply "Cold" []
+def warm : Pattern := .apply "Warm" []
+def probe (key : Pattern) : Pattern := .apply "Probe" [key]
+def hit : Pattern := .apply "Hit" []
 
-private def base := engineBasePremises RelationEnv.empty
+def base := engineBasePremises RelationEnv.empty
 
 def probeRule : RewriteRule :=
   { name := "ProbeCold", typeContext := [], premises := [], left := probe cold, right := hit }
@@ -181,9 +186,9 @@ def probeLanguage : LanguageDef :=
 
 def withAlias : LanguageDef := { probeLanguage with equations := [coldEquation] }
 
-private def aliasRow : Row := ⟨"Cold", [], warm⟩
+def aliasRow : Row := ⟨"Cold", [], warm⟩
 
-private theorem aliasAcyclic : Acyclic [aliasRow] := by
+theorem aliasAcyclic : Acyclic [aliasRow] := by
   constructor
   · intro row member
     have same : row = aliasRow := by simpa using member
@@ -196,15 +201,15 @@ private theorem aliasAcyclic : Acyclic [aliasRow] := by
     exact (checkAvoids_iff aliasRow.head aliasRow.body).mp (by decide +kernel)
   · simp
 
-private theorem aliasPresented : Presents withAlias [aliasRow] :=
+theorem aliasPresented : Presents withAlias [aliasRow] :=
   presents_of_forall₂ (.cons ⟨rfl, rfl, rfl⟩ .nil)
 
-private def rawForms : NormalForms (equationSetoid base probeLanguage) where
+def rawForms : NormalForms (equationSetoid base probeLanguage) where
   normal := id
   sound state := .refl state
   same same := (equationEquiv_iff_eq_of_no_generators (by rfl) _ _).mp same
 
-private def aliasForms : NormalForms (equationSetoid base withAlias) where
+def aliasForms : NormalForms (equationSetoid base withAlias) where
   normal := expand [aliasRow]
   sound state := Relation.EqvGen.symm _ _ (equationEquiv_expand (base := base) [aliasRow]
     (fun row member => ⟨aliasAcyclic.wellFormed row member, aliasPresented.authored row member⟩) state)
@@ -235,8 +240,8 @@ theorem normalize_only_misses_redex :
       StepModuloEquations base withAlias (probe warm) hit :=
   ⟨by decide +kernel, warm_modulo_step⟩
 
-private def oldOnCold : Nat × Pattern → Bool := keyMatches rawForms Prod.snd cold
-private def currentOnCold : Nat × Pattern → Bool := keyMatches aliasForms Prod.snd cold
+def oldOnCold : Nat × Pattern → Bool := keyMatches rawForms Prod.snd cold
+def currentOnCold : Nat × Pattern → Bool := keyMatches aliasForms Prod.snd cold
 
 private theorem onCold_grows (row : Nat × Pattern) (ready : oldOnCold row = true) :
     currentOnCold row = true :=

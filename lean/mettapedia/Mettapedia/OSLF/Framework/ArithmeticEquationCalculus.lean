@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.PureInternalization
+module
+
+public import Mettapedia.OSLF.Framework.PureInternalization
 
 /-!
 # Arithmetic equations with induction as an authority node
@@ -24,6 +26,9 @@ This is an arithmetic equation calculus with implication and induction
 restricted to equations.  No claim that it is PRA or full first-order PA is
 made here; either identification requires a separate interpretation theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

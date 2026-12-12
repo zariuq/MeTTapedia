@@ -1,11 +1,16 @@
-import Mettapedia.Ownership.Meaning
-import Mettapedia.Ownership.Controls.Frame
+module
+
+public import Mettapedia.Ownership.Meaning
+public import Mettapedia.Ownership.Controls.Frame
 
 /-!
 # Controls: the guarantees
 
 The axiom audit of the guarantees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

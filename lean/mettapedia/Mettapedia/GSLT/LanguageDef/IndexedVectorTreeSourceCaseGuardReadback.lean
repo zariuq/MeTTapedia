@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllNaturality
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorInstallation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllNaturality
+-- kernel decide/rfl on the annotated context compares constant names (Lean.Name.beq) and reaches Nat.land
+import all Init.Prelude
+import all Init.Data.Nat.Bitwise.Basic
 
 /-!
 # Symbolic readback of the two original source case guards
@@ -11,6 +16,8 @@ The branch retains its original third All-W argument and the exact original
 All program. These equations transport guards; they do not synthesize case
 methods or supply a joint model of an installed source environment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

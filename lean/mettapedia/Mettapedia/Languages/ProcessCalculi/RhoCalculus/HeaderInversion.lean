@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LiteralQuotationFiber
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LiteralQuotationFiber
 
 /-!
 # Occurrence inversion for guarded core-rho frontiers
@@ -14,6 +16,9 @@ comparison, and the supplied contractum. Canonical sorting relocates these
 positions but preserves the residual multiset, including duplicate headers.
 No guest language or compiler simulation is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

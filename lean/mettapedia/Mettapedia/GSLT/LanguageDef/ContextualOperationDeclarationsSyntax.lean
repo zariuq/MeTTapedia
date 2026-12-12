@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
 
 /-! # The rows of an `Operations` block
 
@@ -9,6 +11,8 @@ local telescope of its body: `body : [i : Fin n] Nat` has the local `i : Fin n` 
 the body sort `Nat`, and an argument without locals is an ordinary binder. Both
 readers of the format produce these records; reading resolves no name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

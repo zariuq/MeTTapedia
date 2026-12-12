@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.FiniteHornSaturation
-import Mettapedia.GSLT.Parsing.BoundedScheduler
+module
+
+public import Mettapedia.GSLT.Parsing.FiniteHornSaturation
+public import Mettapedia.GSLT.Parsing.BoundedScheduler
 
 /-!
 # Finite grounded charts for scannerless grammars
@@ -15,6 +17,9 @@ against the supplied codepoint list, nonterminal and lookahead obligations
 become chart premises, and source-rule identities are retained in packed
 families.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GroundedChart
 

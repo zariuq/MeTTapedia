@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Tables
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Tables
 
 /-!
 # A table that is not stored: the program holds the graph
@@ -47,6 +49,9 @@ before the run, on states that read as bags: `StoredRuns.stored_run_to_evaluated
 So the function is evaluated, in the first program, by the membership of a rule (`mem_specialized`);
 in the second, by the rows the store holds. The step is `RuleSyntax.step` in both, restricted as above.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -242,11 +247,11 @@ theorem points_to_stored (fixedGraph : ∀ g ∈ G, Fixed A g) {s : State (Terms
     (length : points.length = ρ.conditions.length) (blind : Blind A G ρ.rule)
     (stored : List O) (storedIn : ∀ o ∈ stored, o ∈ tables) (labels : stored.map s.label = points)
     (madeApart : ∀ o ∈ h.selection.made, o ∉ tables) :
-    ∃ (c : Choice O S) (member : ρ.at R points ∈ specialized R G P),
+    ∃ (c : Choice O S) (member : (specialized R G P).Occurrences (ρ.at R points)),
       c.tables = stored ∧ h = pointFiring (A := A) ρ points member c ∧
       (step (frames A) O (ext A) (tabled R P)).Admits (s := withTables s tables)
-        (tableFiring (A := A) ρ (tableRule_mem_tabled (R := R) inP) c) ∧
-      (tableFiring (A := A) ρ (tableRule_mem_tabled (R := R) inP) c).result (frames A) (withTables s tables) =
+        (tableFiring (A := A) ρ (tabledOccurrence (R := R) inP) c) ∧
+      (tableFiring (A := A) ρ (tabledOccurrence (R := R) inP) c).result (frames A) (withTables s tables) =
         withTables (h.result (frames A) s) tables := by
   obtain ⟨fresh, ⟨_, _, _, _, _, _⟩, enabled, _, _⟩ := (admits_iff h).mp admitted
   have blindH : Blind A G h.rule := isRule ▸ blind_at blind points
@@ -282,8 +287,8 @@ theorem stored_to_points (fixedGraph : ∀ g ∈ G, Fixed A g) {s : State (Terms
     (admitted : (step (frames A) O (ext A) (tabled R P)).Admits (s := withTables s tables) g)
     {ρ : RuleWithCondition F T} (inP : ρ ∈ P) (isRule : g.rule = ρ.tableRule R) (blind : Blind A G ρ.rule)
     (readsStored : ∀ o ∈ g.selection.read.drop ρ.rule.body.read.length, o ∈ tables) :
-    ∃ (c : Choice O S) (member : ρ.at R (c.tables.map s.label) ∈ specialized R G P),
-      g = tableFiring (A := A) ρ (tableRule_mem_tabled (R := R) inP) c ∧
+    ∃ (c : Choice O S) (member : (specialized R G P).Occurrences (ρ.at R (c.tables.map s.label))),
+      g = tableFiring (A := A) ρ ⟨g.site, g.rule_site.trans isRule⟩ c ∧
       (c.tables.map s.label).length = ρ.conditions.length ∧ (∀ o ∈ c.tables, o ∈ tables) ∧
       (∀ o ∈ c.made, o ∉ tables) ∧
       (step (frames A) O (ext A) (specialized R G P)).Admits (s := s)

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ReactiveTransitions
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ReactiveTransitions
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
 
 /-!
 # Channels as name-scoped regions: what is the same as a space, and what is not
@@ -52,6 +54,9 @@ holder's rights. Bare nominal equivariance (invariance under renaming every name
 weaker than non-interference: it does not exclude a reader that enumerates names, so it does not
 buy these laws by itself; the restriction comonad does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

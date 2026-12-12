@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.CandidateSearch
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.CandidateSearch
+public import Std.Data.HashMap.Lemmas
 
 /-!
 # Ordered postings for head and argument keys
@@ -10,6 +12,8 @@ Unknown keys, or arguments for which no index was built, leave the
 broader search intact. The comparison after lookup is still the
 original matcher.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

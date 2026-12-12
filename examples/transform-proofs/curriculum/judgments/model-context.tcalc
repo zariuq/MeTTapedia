@@ -1,0 +1,3 @@
+(symbol models Prop Val Ctx)
+(symbol truth Prop Val Form)
+(relation models (?v ?g) (?z) ((h (member ?z ?g))) (truth ?v ?z))

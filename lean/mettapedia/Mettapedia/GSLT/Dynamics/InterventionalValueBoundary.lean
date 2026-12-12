@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ContextualCandidateValuation
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CausalIntervention
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualCandidateValuation
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CausalIntervention
+public import Mathlib.Tactic
 
 /-!
 # Observation, valuation, and intervention are distinct
@@ -16,6 +18,8 @@ authored operation.  Treating a value clamp as an intervention is unsound; the
 predictive-coding bridge imported here independently proves that graph surgery
 is recovered only when the intervened prediction error is also clamped.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

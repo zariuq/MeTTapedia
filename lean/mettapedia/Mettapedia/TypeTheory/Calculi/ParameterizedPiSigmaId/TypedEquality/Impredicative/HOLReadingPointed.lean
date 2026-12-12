@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
 
 /-!
 # Compiling HOL proofs with equality through a reading
@@ -41,6 +43,8 @@ enters only through the embedding `EqualityRaw.pointedByConstant`.
 * Compilation commutes with substitution of the native environment for every
   algebra whose operations do (`compileP_substitute`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

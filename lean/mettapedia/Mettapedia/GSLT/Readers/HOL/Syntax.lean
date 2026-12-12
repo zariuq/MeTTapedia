@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.Readers.TokenProfileV2
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.Readers.TokenProfileV2
+import all Batteries.Data.Except
 
 /-!
 # HOL Light's ProofTrace record, read from its `.module` presentation
@@ -19,6 +22,9 @@ Results:
 * `tokenize_controls`: a proof record is cut into its tokens (the quotes included); a tab and a
   non-ASCII byte are faults.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

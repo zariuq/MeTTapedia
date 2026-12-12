@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.FundedNuObservationClasses
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuObservationClasses
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Resource refinement of the actual unfolding observation classes
@@ -11,6 +13,9 @@ the resource order. Its state sections classify the actual instruction
 profiles. Every old class-dependent family pulls back coherently along these
 maps; the construction does not transport an arbitrary hidden-state family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # What the semantics owes a 24-hour idle agent: cost obligations of the wait index
@@ -48,6 +50,8 @@ writes (`evaluations`).
   one occurrence per real tick wakes every guard on the clock's region at every tick: `T` ticks
   cost `T` evaluations per such guard, where the deadline queue costs one per armed deadline.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

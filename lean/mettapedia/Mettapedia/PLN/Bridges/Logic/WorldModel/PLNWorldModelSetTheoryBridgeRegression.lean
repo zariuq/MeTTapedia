@@ -1,10 +1,14 @@
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridge
+module
+
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridge
 
 /-!
 # Set-Theory ↔ WM Bridge Regression Fixtures
 
 Concrete theorem fixtures consuming the set-theory bridge endpoints.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridgeRegression
 

@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.SourceTaxonomyInference
+module
+
+public import Mettapedia.Ethics.SourceTaxonomyInference
 
 /-!
 # Executable certified-taxonomy check for the Formal Ethics source
@@ -8,6 +10,9 @@ certificates from `SourceTaxonomyInference`.  It also requires rejection of a
 reversed source leaf.  Structural and declaration errors remain fatal, so a
 certificate cannot conceal a malformed input file.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

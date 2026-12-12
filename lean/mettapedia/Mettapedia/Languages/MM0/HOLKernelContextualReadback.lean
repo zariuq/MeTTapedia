@@ -1,4 +1,12 @@
-import Mettapedia.Languages.MM0.HOLKernelEnvironmentReadback
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelEnvironmentReadback
+
+import all Mettapedia.Languages.MM0.HOLKernelProofEnvironment
+import all Mettapedia.Languages.MM0.HOLKernelEnvironmentReadback
+import all Mettapedia.Languages.MM0.HOLKernelSourceBinding
+import all Mettapedia.Languages.MM0.HOLKernelProofAllocation
+@[expose] public section
 
 /-!
 # Contextual readings of maintained HOL compiler environments
@@ -18,6 +26,7 @@ transport or complete compiler-image theorem is asserted here.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 1200000
 namespace Mettapedia.Languages.MM0.HOLKernelEnvironmentReadback
 open Mettapedia.Logic Mettapedia.Logic.HOL
 open Kernel HOLKernelSyntax HOLKernelTermReadback HOLKernelJudgmentReadback
@@ -726,3 +735,5 @@ theorem argument_frame_scope (layout : Layout) (sourceDepth frame : Nat)
 #print axioms argument_frame_scope
 
 end Mettapedia.Languages.MM0.HOLKernelEnvironmentReadback
+
+end

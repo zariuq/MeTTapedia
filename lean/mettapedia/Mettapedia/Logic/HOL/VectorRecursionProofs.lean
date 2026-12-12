@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.NaturalRecursionProofs
-import Mettapedia.Logic.HOL.ProofSyntaxCongruence
+module
+
+public import Mettapedia.Logic.HOL.NaturalRecursionProofs
+public import Mettapedia.Logic.HOL.ProofSyntaxCongruence
 
 /-!
 # Length-indexed vector recursion from natural recursion
@@ -13,6 +15,8 @@ projection premises. No vector recursion equation is assumed.
 These equations concern a total carrier operation. Dependent result typing
 still requires the vector membership guards and their elimination laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

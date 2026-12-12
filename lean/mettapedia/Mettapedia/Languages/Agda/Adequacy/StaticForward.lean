@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticParameters
-import Mettapedia.Languages.Agda.StaticSpecification.Judgments
-import Mettapedia.Languages.Agda.Structural.StaticConstructors
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticParameters
+public import Mettapedia.Languages.Agda.StaticSpecification.Judgments
+public import Mettapedia.Languages.Agda.Structural.StaticConstructors
 
 /-!
 # Source derivations generate structural static rule trees
@@ -14,6 +16,8 @@ This is the forward direction for the canonical application fragment. It is
 not static reflection, subject reduction for administrative computation nodes,
 normalization, or correctness of an executable checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

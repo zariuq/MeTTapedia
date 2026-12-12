@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.DispatchIsolation
+module
+
+public import Mettapedia.GSLT.Control.DispatchIsolation
 
 /-! # Evaluation-context lowering of declared first-match groups
 
@@ -8,6 +10,9 @@ shape-complement and premise rules, closed under the declared strict
 positions. The theorem below observes successful term steps. Pending
 and exhaustion are distinguished by the separate dispatch observation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.FocusedDispatch
 open Mettapedia.Machines.Refocusing

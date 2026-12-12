@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationLaws
 
 /-!
 # The subtyping mode of the witness-indexed relation
@@ -35,6 +37,8 @@ Laws proved here:
   subsumption is conversion;
 * **transitivity** (`RTSub.trans`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

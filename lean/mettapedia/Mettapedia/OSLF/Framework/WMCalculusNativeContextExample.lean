@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
 
 /-!
 # A nonconstant context for native WM observations
@@ -10,6 +12,9 @@ Boolean negation changes which context point inhabits a native observation.
 Thus the substitution action on these predicates is nontrivial, while no
 claim about authored binder substitution follows from this example.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +32,7 @@ open Mettapedia.OSLF.Framework.WMCalculusEncoding
 open Mettapedia.OSLF.Framework.WMCalculusNativeObservation
 open Mettapedia.OSLF.Framework.WMCalculusSemantics
 
-private abbrev wmLanguage : LanguageDef :=
+abbrev wmLanguage : LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A context carrying a Boolean choice at every constructor stage. -/
@@ -74,7 +79,7 @@ theorem trueObservation_invariant :
   change first = second at equal
   exact equal ▸ observed
 
-private def stateStage : Opposite (ConstructorObj wmLanguage) :=
+def stateStage : Opposite (ConstructorObj wmLanguage) :=
   Opposite.op (ConstructorObj.mk ⟨"State", by decide⟩)
 
 /-- The positive context point inhabits the native true-state predicate. -/

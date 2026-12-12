@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseSoundness
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseSoundness
 
 /-! Source range restriction and actual positive query matches make every
 compiled conclusion decodable. Head well-formedness is derived from the body,
 not assumed of the result. The resulting source witness observes facts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

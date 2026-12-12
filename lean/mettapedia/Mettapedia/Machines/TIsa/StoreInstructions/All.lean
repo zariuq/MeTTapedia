@@ -1,258 +1,260 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.Execution
-import Mettapedia.Machines.TIsa.StoreInstructions.FiringLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedIndex
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedUpdates
-import Mettapedia.Machines.TIsa.StoreInstructions.MatchSlots
-import Mettapedia.Machines.TIsa.StoreInstructions.WordTests
-import Mettapedia.Machines.TIsa.StoreInstructions.WordTestImage
-import Mettapedia.Machines.TIsa.StoreInstructions.ClosedMatch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeClosedMatch
-import Mettapedia.Machines.TIsa.StoreInstructions.StorePublication
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
-import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayPlan
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparation
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeArrayUpdate
-import Mettapedia.Machines.TIsa.StoreInstructions.SnapshotPlacement
-import Mettapedia.Machines.TIsa.StoreInstructions.BindingSlots
-import Mettapedia.Machines.TIsa.StoreInstructions.MatchPlan
-import Mettapedia.Machines.TIsa.StoreInstructions.PlannedPremise
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBinding
-import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
-import Mettapedia.Machines.TIsa.StoreInstructions.MemoryCompare
-import Mettapedia.Machines.TIsa.StoreInstructions.OptionalBinding
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPlan
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremise
-import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLevels
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.CandidateProjection
-import Mettapedia.Machines.TIsa.StoreInstructions.ProjectedCandidate
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSelectedMatch
-import Mettapedia.Machines.TIsa.StoreInstructions.IndexedGuard
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedGuard
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicGuardScan
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPortCode
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicTestCode
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPrepared
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCodeExamples
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleEmission
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAppend
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationInputs
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEffect
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEmission
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicPremise
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePackedOccurrence
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicLookup
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicEmission
-import Mettapedia.Machines.TIsa.StoreInstructions.UnifierHeaders
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeUnifierHeaders
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedTerms
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedResolution
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurs
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurs
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedTermEdges
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedUnifierAction
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeArenaGeometry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermSelection
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisionTargets
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermDispatch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRecords
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRead
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaDispatch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDiscardRun
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeChildPair
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSpanPrepare
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaInsert
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecompose
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccursPrefix
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedWord
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMarkTable
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeChildMarkLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursApplication
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursNode
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingGate
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingSelection
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedRemapCoordinates
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstLeaf
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapChildren
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstCompound
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapCopy
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermAppend
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapSnapshot
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionFrame
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionSelect
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionCopyEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionAppendPrep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionCommit
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionMemory
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionChanged
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionBody
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBoundSubstitution
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedAgendaCoordinates
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRemapPair
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingCount
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingWrite
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingFill
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterCopies
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingTrail
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingMemory
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingStep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverImage
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverStep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverRun
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverResources
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationReverse
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvePrepare
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveSource
-import Mettapedia.Machines.TIsa.StoreInstructions.SolverGuardTrichotomy
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardDecision
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardWorkspace
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardTrial
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardOperands
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardPolicy
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardCursor
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardState
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedGuardRoots
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardRegion
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRoots
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRootLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRootEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRootMemory
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRoots
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedWorklist
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverStep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverRun
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedMeaning
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedResolution
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootSlices
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardInstall
-import Mettapedia.Machines.TIsa.StoreInstructions.OccurrenceMask
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMemory
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMark
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectRegion
-import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayBatch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBatchPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.RootedObserverLayout
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardReuse
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverSelect
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverBlock
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringGate
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSymbolicKnowledge
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWorldPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFirstCollect
-import Mettapedia.Machines.TIsa.StoreInstructions.ObserverCandidateCover
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedWorld
-import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTape
-import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTapeExamples
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEqualityObserver
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMaskOutput
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverScratch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverStep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverCode
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
-import Mettapedia.Machines.TIsa.StoreInstructions.FiringObserverProgram
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationInputs
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringObservation
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationFrame
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationHandoff
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservedWorld
-import Mettapedia.Machines.TIsa.StoreInstructions.FiringResolutionInput
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorldCode
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationState
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorld
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAgenda
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaEntrySeal
-import Mettapedia.Machines.TIsa.StoreInstructions.FiringPremiseTape
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseBytes
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicOpen
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedPremiseTape
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseProgram
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseStep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringImage
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaBindingEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseToResolve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInputs
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInstruction
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurrenceFrame
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremisePlan
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseRun
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseSeed
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseHandoff
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseScriptRun
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringRun
-import Mettapedia.Machines.TIsa.StoreInstructions.IndexedPremisePostings
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingWindow
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingOpen
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingVisit
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingEnumeration
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedPremiseScan
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingMatch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCursorMatch
-import Mettapedia.Machines.TIsa.StoreInstructions.PostingChoiceFamilies
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBacktrackArena
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingResume
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortScope
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortRebase
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeChoiceTrace
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortEnter
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlan
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlaced
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedMemory
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedSearch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedSearchMeaning
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaFloor
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveLeaf
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiteralBlock
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLeafReset
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolverFootprint
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolvedSearch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellSuffix
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellContinuation
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSnapshotAppend
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLeafObserver
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAdmittedSearch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardedPlan
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparedEquations
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledFiring
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledExecution
-import Mettapedia.Machines.TIsa.StoreInstructions.GroundSpecialization
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.Execution
+public import Mettapedia.Machines.TIsa.StoreInstructions.FiringLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedIndex
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedUpdates
+public import Mettapedia.Machines.TIsa.StoreInstructions.MatchSlots
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordTests
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordTestImage
+public import Mettapedia.Machines.TIsa.StoreInstructions.ClosedMatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeClosedMatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.StorePublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
+public import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayPlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparation
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeArrayUpdate
+public import Mettapedia.Machines.TIsa.StoreInstructions.SnapshotPlacement
+public import Mettapedia.Machines.TIsa.StoreInstructions.BindingSlots
+public import Mettapedia.Machines.TIsa.StoreInstructions.MatchPlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.PlannedPremise
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBinding
+public import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
+public import Mettapedia.Machines.TIsa.StoreInstructions.MemoryCompare
+public import Mettapedia.Machines.TIsa.StoreInstructions.OptionalBinding
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremise
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLevels
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.CandidateProjection
+public import Mettapedia.Machines.TIsa.StoreInstructions.ProjectedCandidate
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSelectedMatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.IndexedGuard
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedGuard
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicGuardScan
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPortCode
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicTestCode
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPrepared
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCodeExamples
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleEmission
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAppend
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationInputs
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEffect
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEmission
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicPremise
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePackedOccurrence
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicLookup
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicEmission
+public import Mettapedia.Machines.TIsa.StoreInstructions.UnifierHeaders
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeUnifierHeaders
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedTerms
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedResolution
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurs
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurs
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedTermEdges
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedUnifierAction
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeArenaGeometry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermSelection
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisionTargets
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermDispatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRecords
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRead
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaDispatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDiscardRun
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeChildPair
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSpanPrepare
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaInsert
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecompose
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccursPrefix
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedWord
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMarkTable
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeChildMarkLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursApplication
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursNode
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingGate
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingSelection
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedRemapCoordinates
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstLeaf
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapChildren
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstCompound
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapCopy
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermAppend
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapSnapshot
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionFrame
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionSelect
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionCopyEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionAppendPrep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionCommit
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionMemory
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionChanged
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionBody
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBoundSubstitution
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedAgendaCoordinates
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRemapPair
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingCount
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingWrite
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingFill
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterCopies
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingTrail
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingMemory
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverImage
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverRun
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverResources
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationReverse
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvePrepare
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveSource
+public import Mettapedia.Machines.TIsa.StoreInstructions.SolverGuardTrichotomy
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardDecision
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardWorkspace
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardTrial
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardOperands
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardPolicy
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardCursor
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardState
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedGuardRoots
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardRegion
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRoots
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRootLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRootEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRootMemory
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRoots
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedWorklist
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverRun
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedMeaning
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedResolution
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootSlices
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardInstall
+public import Mettapedia.Machines.TIsa.StoreInstructions.OccurrenceMask
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMemory
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMark
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectRegion
+public import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayBatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBatchPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.RootedObserverLayout
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardReuse
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverSelect
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverBlock
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringGate
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSymbolicKnowledge
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWorldPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFirstCollect
+public import Mettapedia.Machines.TIsa.StoreInstructions.ObserverCandidateCover
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedWorld
+public import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTapeExamples
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEqualityObserver
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMaskOutput
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverScratch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverCode
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.FiringObserverProgram
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationInputs
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringObservation
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationFrame
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationHandoff
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservedWorld
+public import Mettapedia.Machines.TIsa.StoreInstructions.FiringResolutionInput
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorldCode
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationState
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorld
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAgenda
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaEntrySeal
+public import Mettapedia.Machines.TIsa.StoreInstructions.FiringPremiseTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseBytes
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicOpen
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedPremiseTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseProgram
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringImage
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaBindingEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseToResolve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInputs
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInstruction
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurrenceFrame
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremisePlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseRun
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseSeed
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseHandoff
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseScriptRun
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringRun
+public import Mettapedia.Machines.TIsa.StoreInstructions.IndexedPremisePostings
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingWindow
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingOpen
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingVisit
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingEnumeration
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedPremiseScan
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingMatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCursorMatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.PostingChoiceFamilies
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBacktrackArena
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingResume
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortScope
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortRebase
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeChoiceTrace
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortEnter
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlaced
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedMemory
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedSearch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedSearchMeaning
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaFloor
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveLeaf
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiteralBlock
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLeafReset
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolverFootprint
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolvedSearch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellSuffix
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellContinuation
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSnapshotAppend
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLeafObserver
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAdmittedSearch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardedPlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparedEquations
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledFiring
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledExecution
+public import Mettapedia.Machines.TIsa.StoreInstructions.GroundSpecialization
 
 /-!
 # t-ISA with store instructions
@@ -261,6 +263,8 @@ The extension of t-ISA's semantics with the store instructions of the transform 
 machine (`Execution`), and the compiled firing loop with its simulation of the derived machine
 (`FiringLoop`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.TIsa.StoreInstructions
 

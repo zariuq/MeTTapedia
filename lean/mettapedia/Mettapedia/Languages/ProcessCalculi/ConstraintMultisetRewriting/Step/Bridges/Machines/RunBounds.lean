@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.NativeBudget
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.NativeBudget
 
 /-!
 # A successful finite source budget bounds every actual native prefix
@@ -9,6 +11,9 @@ state contains at most that many events. This bound includes arbitrary native
 choices of fresh occurrences and openings; it is not restricted to a selected
 forward implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

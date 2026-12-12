@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.GuardedRetraction
-import Mettapedia.Logic.HOL.BooleanFacts
-import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
+module
+
+public import Mettapedia.Logic.HOL.GuardedRetraction
+public import Mettapedia.Logic.HOL.BooleanFacts
+public import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
 
 /-!
 # A nonempty guarded domain and failure of unguarded reflection
@@ -11,6 +13,8 @@ validity premises then reflects an equality between the encoded true/false
 values into a false source equality. The functional-embedding proof provides
 a separate positive representation that separates both Boolean values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.GuardedRetraction.Controls

@@ -1,5 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSpine
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSpine
+import all Init.Prelude
+import all Init.Data.Repr
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Raw preservation for the original natural-only computation policy
@@ -10,6 +15,9 @@ for the two selected original rows, in arbitrary raw contexts, while retaining
 all eight declarations. The unselected vector roots and annotation coherence
 are separate obligations. No raw-to-formed upgrade is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

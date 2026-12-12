@@ -1,4 +1,11 @@
-import Mettapedia.OSLF.Syntax.FiniteRuleSearchCompleteness
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRuleSearchCompleteness
+public import Mettapedia.OSLF.Syntax.FiniteRuleSearch
+public meta import Mettapedia.OSLF.Syntax.FiniteRuleSearch
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

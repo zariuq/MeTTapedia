@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuest
-import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuest
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
 
 /-! # The physical demand program for guest beta and scope operations
 
@@ -8,6 +10,9 @@ native demand rows. Wire sorting distinguishes zero, an empty argument list,
 an absent binder label and the unit returned by a successful comparison.
 Each intermediate row carries each bound register once, in encounter order.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Guest.Wire
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

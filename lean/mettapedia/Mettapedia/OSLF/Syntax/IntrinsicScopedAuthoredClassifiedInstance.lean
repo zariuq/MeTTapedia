@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSharedComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSharedComparison
 
 /-!
 # Authored presentations through the one operational classification theorem
@@ -8,6 +10,9 @@ firing trees supply individual events, their substitution action, and each
 ordered rule constructor. Classification and cocontinuous extension then
 apply to that independently constructed model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

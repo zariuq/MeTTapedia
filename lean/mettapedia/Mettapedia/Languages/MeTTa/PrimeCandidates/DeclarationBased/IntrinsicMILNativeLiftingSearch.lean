@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeListSearch
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.NativeRelationLifting
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeListSearch
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.NativeRelationLifting
 
 /-!
 # Exact native search through declared proof-relevant relation liftings
@@ -23,6 +25,9 @@ Thus declaration-generated native families may earn the strongest justified
 search realization without making List primitive and without confusing strict
 positivity with finitarity.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

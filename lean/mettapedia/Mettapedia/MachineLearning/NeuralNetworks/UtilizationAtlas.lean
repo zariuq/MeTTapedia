@@ -1,15 +1,17 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Core
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.BeliefFrontier
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCInference
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.BPSubsumptionPartition
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.OnlineAdaptationLicense
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.WorkspaceFrontier
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Recommendations
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Diagnostics
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.DiagnosticIdentifiability
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.CertifiedInterface
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Core
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.BeliefFrontier
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCInference
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.BPSubsumptionPartition
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.OnlineAdaptationLicense
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.WorkspaceFrontier
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Recommendations
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Diagnostics
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.DiagnosticIdentifiability
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.CertifiedInterface
 
 /-!
 # Architecture utilization atlas
@@ -25,3 +27,5 @@ training mechanisms while preserving local execution as a separate axis.  The
 online-adaptation crown adds finite-settling error, retention-constrained BP,
 moving-target regret, and frozen-adapter Jacobian reachability.
 -/
+
+@[expose] public section

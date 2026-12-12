@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Meredith.InteractiveGSLT
-import Mettapedia.GSLT.Synthesis.MainConservation
+module
+
+public import Mettapedia.GSLT.Meredith.InteractiveGSLT
+public import Mettapedia.GSLT.Synthesis.MainConservation
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith.RhoExample
 
@@ -95,14 +99,15 @@ theorem rhoIntrinsicTemporalSemanticBridge
 
 @[simp] theorem rhoRewritePathOfReducesN_cast
     {n m : Nat} {p q : Pattern} (hEq : n = m) (h : ReducesN n p q) :
-    rhoRewritePathOfReducesN (cast (by cases hEq; rfl) h) =
+    rhoRewritePathOfReducesN (cast (by cases hEq; rfl) h : ReducesN n p q) =
       rhoRewritePathOfReducesN h := by
   cases hEq
   rfl
 
 theorem reducesN_cast_proof_irrel
     {n m : Nat} {p q : Pattern} (hEq1 hEq2 : n = m) (h : ReducesN n p q) :
-    cast (by cases hEq1; rfl) h = cast (by cases hEq2; rfl) h := by
+    (cast (by cases hEq1; rfl) h : ReducesN n p q) =
+      (cast (by cases hEq2; rfl) h : ReducesN n p q) := by
   apply eq_of_heq
   exact HEq.trans
     (cast_heq (by cases hEq1; rfl) h)
@@ -110,8 +115,8 @@ theorem reducesN_cast_proof_irrel
 
 theorem rhoRewritePathOfReducesN_cast_proof_irrel
     {n m : Nat} {p q : Pattern} (hEq1 hEq2 : n = m) (h : ReducesN n p q) :
-    rhoRewritePathOfReducesN (cast (by cases hEq1; rfl) h) =
-      rhoRewritePathOfReducesN (cast (by cases hEq2; rfl) h) := by
+    rhoRewritePathOfReducesN (cast (by cases hEq1; rfl) h : ReducesN n p q) =
+      rhoRewritePathOfReducesN (cast (by cases hEq2; rfl) h : ReducesN n p q) := by
   exact congrArg rhoRewritePathOfReducesN
     (reducesN_cast_proof_irrel hEq1 hEq2 h)
 
@@ -141,7 +146,7 @@ theorem rhoRewritePathOfReducesN_cast_succ
     {n m : Nat} {p q r : Pattern}
     (hEq : n + 1 = m) (step : Reduces p q) (rest : ReducesN n q r) :
     rhoRewritePathOfReducesN
-      (cast (by cases hEq; rfl) (ReducesN.succ step rest)) =
+      (cast (by cases hEq; rfl) (ReducesN.succ step rest) : ReducesN (n + 1) p r) =
         GSLT.RewritePath.cons (S := rhoGSLT) ⟨step⟩
           (rhoRewritePathOfReducesN rest) := by
   rw [rhoRewritePathOfReducesN_cast (hEq := hEq)]

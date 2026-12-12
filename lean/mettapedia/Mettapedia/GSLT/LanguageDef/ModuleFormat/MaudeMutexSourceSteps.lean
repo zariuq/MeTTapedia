@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagReadout
-import Mettapedia.Languages.Maude.MutexInvariant
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagReadout
+public import Mettapedia.Languages.Maude.MutexInvariant
 
 /-! The normalized ground marking relation is justified by actual mutex
 source rule instances modulo its equations. Permit conservation is proved
 independently; this bridge prevents the marking model from being a separate
 operational oracle. Reflection modulo the full E theory remains separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnostic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnostic
 
 /-!
 # Two-depth keyed canonicalization is order-agnostic
@@ -7,6 +9,9 @@ The two-depth keyed canonicalizer used by hereditary normalization has the
 same structural decisions as ordinary reflective canonicalization.  The two
 outputs may differ only by the order of surviving bare-parallel elements.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

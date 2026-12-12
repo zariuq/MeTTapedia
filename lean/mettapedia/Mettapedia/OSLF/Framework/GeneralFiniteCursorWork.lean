@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
+module
+
+public import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
 
 /-!
 # Residual work and answer-cursor accounting
@@ -7,6 +9,9 @@ The forest is proof infrastructure for actual scheduler expansions. Ordinary
 microsteps do not construct it. Its residual readouts account for answers
 already emitted and answers still in the exact pending work tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

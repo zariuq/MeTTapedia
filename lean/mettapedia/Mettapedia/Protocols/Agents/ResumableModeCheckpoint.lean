@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Agents.CapturedInputScope
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mettapedia.Protocols.Agents.CapturedInputScope
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Recoverable append checkpoints for managed loops
@@ -9,6 +11,8 @@ observes the actual suffix, rejects an unrelated suffix or stale writer, and
 appends only the unobserved part. Settlement follows a completed byte
 observation. This is an abstract protocol contract, not a C refinement proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,7 +55,7 @@ theorem resume_exact {α : Type} [DecidableEq α] (owner : Nat)
     (i : Intent α) (observed : List α) (h : ValidPrefix i observed) :
     resume owner owner i observed = some (i.base ++ i.delta) := by
   unfold resume
-  rw [if_pos ⟨rfl, h⟩]
+  rw [ite_eq_left ⟨rfl, h⟩]
   exact congrArg some (valid_prefix_completes i observed h)
 
 theorem prefix_is_valid {α : Type} (i : Intent α) (n : Nat)

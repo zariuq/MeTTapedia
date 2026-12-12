@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Descend-Until Refinement
@@ -16,6 +18,8 @@ The Rust behavior in `PathMap/src/zipper.rs` is:
 The key point for the public `mork:` expert interface is that the stopping point
 may be an **internal prefix value**, not only a leaf.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

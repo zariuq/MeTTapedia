@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.Controls
-import Mettapedia.GSLT.Logic.GradedSupport
-import Mettapedia.Cybernetics.ApproximateAdequacy.Weighting
-import Mathlib.Data.NNReal.Basic
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.Controls
+public import Mettapedia.GSLT.Logic.GradedSupport
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Weighting
+public import Mathlib.Data.NNReal.Basic
 
 /-!
 # Semiring-weighted GSLTs: probabilistic and possibilistic instances
@@ -41,6 +43,9 @@ observers gives them disagreement zero (`coins_observerReading_zero`), while a
 weighted reading of Larsen–Skou observers charging one probabilistic formula
 separates them (`coins_lsObserverReading_pos`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

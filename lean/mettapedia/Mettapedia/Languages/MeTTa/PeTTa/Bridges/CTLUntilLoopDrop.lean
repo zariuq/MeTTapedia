@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopFrames
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopFrames
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
 
 /-!
 # The reached EU cleanup-let and following source branch
@@ -8,6 +10,9 @@ The producer runs from the actual post-round equations. Its let alias and
 evaluated operand slots are retained through the named cleanup, then the
 existing branch worker reads the reached count and next-round bindings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Separation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Separation
 
 /-!
 # A context per operator: what the separation needs from the target's parallel context
@@ -15,6 +17,9 @@ about the target is `KeepsFirst` for the context the translation chooses. It fai
 that guards its hole: `Controls.guarded_context`, on bags, puts its first hole beside a token the
 target never makes and keeps it only when the token is there.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,11 @@
-import Mettapedia.Languages.Lean.LeanSyntaxReadback4331
-import Mettapedia.GSLT.Parsing.ParserAttemptSelection
+module
+
+public import Mettapedia.Languages.Lean.LeanSyntaxReadback4331
+public import Mettapedia.GSLT.Parsing.ParserAttemptSelection
+public meta import Mettapedia.Languages.Lean.LeanSyntaxReadback4331
+public meta import Mettapedia.GSLT.Parsing.ParserAttemptSelection
+
+public meta section
 
 /-!
 # Local control policy for compiled declarative parser rows
@@ -206,3 +212,5 @@ mutual
 end
 
 end Mettapedia.Languages.Lean.CompiledParserSelection
+
+end

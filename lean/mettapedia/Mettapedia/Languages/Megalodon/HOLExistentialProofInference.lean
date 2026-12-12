@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.HOLProofTemplates
+module
+
+public import Mettapedia.Languages.Megalodon.HOLProofTemplates
+
+@[expose] public section
 
 /-!
 # Existential proof inference with retained witnesses and binders
@@ -119,3 +123,5 @@ theorem exE {witnessProgram bodyProgram : Pf}
 #print axioms exE
 
 end Mettapedia.Languages.Megalodon.HOLExistentialProofInference
+
+end

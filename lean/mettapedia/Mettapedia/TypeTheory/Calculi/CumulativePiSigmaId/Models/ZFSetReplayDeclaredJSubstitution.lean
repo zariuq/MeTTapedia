@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayDeclaredJAgreement
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayTransport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayApplicationComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayDeclaredJAgreement
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayTransport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayApplicationComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
+import all Init.Prelude
 
 /-!
 # Checked substitution of the declared J-iota semantic square
@@ -14,6 +17,9 @@ values agree.
 No certificate is reconstructed from an erased subject, and the target
 validity premise does not assert soundness of arbitrary target programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -239,20 +245,20 @@ theorem checked_j_iota_substitute
 
 namespace Controls
 
-private def methodType : Tower.Tm 4 := Intrinsic.identityIotaResultType
-private def identityFunctionType : Tower.Tm 4 := .pi methodType (rename wk methodType)
-private def computedMethod : Tower.Tm 4 := .app (.lam (.var 0)) (.var 0)
+def methodType : Tower.Tm 4 := Intrinsic.identityIotaResultType
+def identityFunctionType : Tower.Tm 4 := .pi methodType (rename wk methodType)
+def computedMethod : Tower.Tm 4 := .app (.lam (.var 0)) (.var 0)
 
-private def functionProposal : Tower.Tm 4 × Code 4 :=
+def functionProposal : Tower.Tm 4 × Code 4 :=
   (CertificateProposal.term 64 Intrinsic.contextAXPD identityFunctionType).get
     (by decide +kernel)
 
-private def functionLevel? : Option Tower.Head :=
+def functionLevel? : Option Tower.Head :=
   match functionProposal.1 with
   | .head level => some level
   | _ => none
 
-private def functionLevel : Tower.Head := functionLevel?.get (by decide +kernel)
+def functionLevel : Tower.Head := functionLevel?.get (by decide +kernel)
 
 private theorem proposal_is_formation :
     functionProposal.1 = .head functionLevel := by
@@ -264,11 +270,11 @@ private theorem function_formation_checked :
       identityFunctionType (.head functionLevel) functionProposal.2 = true := by
   decide +kernel
 
-private theorem method_supported :
+theorem method_supported :
     ZFSetTypeExpressionInterpretation.supported methodType = true := by
   decide
 
-private def computedMethodCode : Code 4 :=
+def computedMethodCode : Code 4 :=
   .appElim methodType (rename wk methodType)
     (.lamIntro functionLevel functionProposal.2 .var) .var
 
@@ -323,7 +329,7 @@ theorem identity_image_environment (env : Environment.{u} 4) :
   funext index
   rfl
 
-private theorem image_checked (index : Fin 4) :
+theorem image_checked (index : Fin 4) :
     StructuralTypingReplay.check IntrinsicRelator.rules
       NativeRelatorConversionChecking.check Intrinsic.contextAXPD
       (computedMethodSubstitution index)

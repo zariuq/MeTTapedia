@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.FibrewiseFullyFaithfulCwfMorphism
-import Mettapedia.TypeTheory.SetFamilyComprehensionMap
-import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolEquipment
+module
+
+public import Mettapedia.TypeTheory.FibrewiseFullyFaithfulCwfMorphism
+public import Mettapedia.TypeTheory.SetFamilyComprehensionMap
+public import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolEquipment
 
 /-!
 # Response-indexed result families
@@ -21,6 +23,9 @@ locates one inhabited protocol simultaneously in the fully faithful simple
 fragment comparison, the dependent comprehension model, and the loose
 operational equipment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.BiformCertificateBoundary
-import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
-import Mettapedia.Logic.InstitutionCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformCertificateBoundary
+public import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
+public import Mettapedia.Logic.InstitutionCanary
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

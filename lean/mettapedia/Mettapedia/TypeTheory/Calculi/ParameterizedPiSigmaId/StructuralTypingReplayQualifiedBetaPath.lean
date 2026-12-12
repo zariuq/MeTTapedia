@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayResultQualification
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayResultQualification
 
 /-!
 # Finite qualified root-beta paths with retained certificates
@@ -12,6 +14,8 @@ The bounded search returns a path or `none`. Exhausting fuel, reaching an
 unsupported shape, or failing qualification is not evidence of divergence or
 ill typing. No normalization theorem is claimed for all accepted terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

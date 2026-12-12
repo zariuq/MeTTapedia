@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.EvidenceIndexedBranchingRealization
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+module
+
+public import Mettapedia.GSLT.Dynamics.EvidenceIndexedBranchingRealization
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
 
 /-!
 # Observer boundary for endpoint-indexed exact evidence
@@ -17,6 +19,9 @@ results while being too coarse to index the dependent evidence needed by the
 operational theory.  Retaining the endpoint supports the family exactly;
 quotienting endpoints by completion does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

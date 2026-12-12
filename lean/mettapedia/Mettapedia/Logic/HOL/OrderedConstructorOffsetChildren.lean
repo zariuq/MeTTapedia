@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedConstructorSelectedChildren
-import Mettapedia.Logic.HOL.OrderedPositionOffsets
+module
+
+public import Mettapedia.Logic.HOL.OrderedConstructorSelectedChildren
+public import Mettapedia.Logic.HOL.OrderedPositionOffsets
 
 /-!
 # Original child evidence at an exact local segment position
@@ -8,6 +10,9 @@ The offset relation selects the same absolute child application used by the
 existing membership and motive proofs. The result keeps that offset relation
 alongside both conclusions. Constructor fields and the child array stay open.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

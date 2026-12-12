@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionInterpretation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.WorkSpan
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
+module
+
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionInterpretation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.WorkSpan
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
 
 /-!
 # Proof-relevant interaction fibres for MeTTa Native
@@ -32,6 +34,9 @@ Thus namespace predicates may be useful analyses, but operational independence
 is certified by retained occurrence/resource separation rather than by names
 alone.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionFibration

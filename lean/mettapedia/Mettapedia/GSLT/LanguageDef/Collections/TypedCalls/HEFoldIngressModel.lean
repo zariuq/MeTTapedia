@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldSourceInvocation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldSourceInvocation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldControls
 
 /-! The collection fold is invoked through its authored equation in the
 extended collection space. Local snapshot/native services are the existing
 fold instance; only this source slice's closed operator query is required.
 This does not identify the stored-type reader with every HE type-query role. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
-import Mettapedia.Languages.HOLLight.FirstOrder.Completeness
-import Mettapedia.Languages.HOLLight.FirstOrder.PortableKernel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
+public import Mettapedia.Languages.HOLLight.FirstOrder.Completeness
+public import Mettapedia.Languages.HOLLight.FirstOrder.PortableKernel
 
 /-!
 # The complete HOL Light inference catalog on the protected CMR authority path
@@ -17,6 +19,9 @@ HOL object binders in this portable first-order representation are scoped
 source data. Their independently proved freshness and substitution rules are
 not a restriction on CMR's general contextual unification language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

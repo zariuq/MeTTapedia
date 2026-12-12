@@ -1,14 +1,16 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Grothendieck
-import Mathlib.CategoryTheory.Subobject.Basic
-import Mathlib.Order.Category.Preord
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.CategoryTheory.ModalTypes
-import Mettapedia.OSLF.Framework.ConstructorFibration
-import Mettapedia.OSLF.Framework.CategoryBridge
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Grothendieck
+public import Mathlib.CategoryTheory.Subobject.Basic
+public import Mathlib.Order.Category.Preord
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.CategoryTheory.ModalTypes
+public import Mettapedia.OSLF.Framework.ConstructorFibration
+public import Mettapedia.OSLF.Framework.CategoryBridge
 
 /-!
 # Presheaf semantics of Native Type Theory
@@ -45,6 +47,9 @@ obligations, including the full 2-functor of Theorem 23.
 - Johnstone, "Sketches of an Elephant" Vol 1, §1.1 (Grothendieck construction)
 - Our LambdaTheory.lean for SubobjectFibration structure
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PresheafNativeType
 

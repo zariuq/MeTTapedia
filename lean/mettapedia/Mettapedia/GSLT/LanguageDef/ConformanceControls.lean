@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Conformance
+module
+
+public import Mettapedia.GSLT.LanguageDef.Conformance
 
 /-!
 # Controls: the entry admits exactly the closed terms of the sort
@@ -6,6 +8,9 @@ import Mettapedia.GSLT.LanguageDef.Conformance
 A language of one sort `T` with a constant `Z`, a successor `S` and a binder `L`. A closed term of `T` is admitted at
 `T`; a term with a metavariable, a loose bound variable, or an authored binder name is refused as ill-formed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

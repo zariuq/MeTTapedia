@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.GradedIdentity.Typed
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.GradedIdentity.Typed
+import all Init.Prelude
 
 /-!
 # Binary numbers as declared datatypes, with their value in the naturals
@@ -70,6 +73,9 @@ Not here: the integers, the fractions, and division and the greatest common divi
 fixture. The last two are admitted there by a bound on their calls, which the declaration
 lists do not state; and the associativity of the binary sum is not proved in the judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -561,22 +567,22 @@ theorem posBody1_one (atOne : CTm Tower.Head 0) (at0 at1 : CTm Tower.Head 2) (k 
 
 theorem posBody1_bit0 (atOne : CTm Tower.Head 0) (at0 at1 : CTm Tower.Head 2) :
     posBody1 atOne at0 at1 bit0N [.recursive] = at0 :=
-  rfl
+  by rfl
 
 theorem posBody1_bit1 (atOne : CTm Tower.Head 0) (at0 at1 : CTm Tower.Head 2) :
     posBody1 atOne at0 at1 bit1N [.recursive] = at1 :=
-  rfl
+  by rfl
 
 theorem posBody2_one (X atOne : CTm Tower.Head 1) (at0 at1 : CTm Tower.Head 3) (k : DeclName) :
     posBody2 X atOne at0 at1 k [] = atOne := rfl
 
 theorem posBody2_bit0 (X atOne : CTm Tower.Head 1) (at0 at1 : CTm Tower.Head 3) :
     posBody2 X atOne at0 at1 bit0N [.recursive] = at0 :=
-  rfl
+  by rfl
 
 theorem posBody2_bit1 (X atOne : CTm Tower.Head 1) (at0 at1 : CTm Tower.Head 3) :
     posBody2 X atOne at0 at1 bit1N [.recursive] = at1 :=
-  rfl
+  by rfl
 
 section Shapes
 
@@ -1088,21 +1094,21 @@ def nvalPosEq : DefiningEquation Tower.Head where
   left := call1 nvalN (npos (.var 0))
   right := call1 pvalN (.var 0)
 
-theorem psuccDef_equations : psuccDef.equations = [psuccOneEq, psuccBit0Eq, psuccBit1Eq] := rfl
-theorem phalfDef_equations : phalfDef.equations = [phalfOneEq, phalfBit0Eq, phalfBit1Eq] := rfl
+theorem psuccDef_equations : psuccDef.equations = [psuccOneEq, psuccBit0Eq, psuccBit1Eq] := by rfl
+theorem phalfDef_equations : phalfDef.equations = [phalfOneEq, phalfBit0Eq, phalfBit1Eq] := by rfl
 theorem nhalfDef_equations : nhalfDef.equations = [nhalfZeroEq, nhalfPosEq] := rfl
-theorem nsuccPosDef_equations : nsuccPosDef.equations = [nsuccPosZeroEq, nsuccPosPosEq] := rfl
+theorem nsuccPosDef_equations : nsuccPosDef.equations = [nsuccPosZeroEq, nsuccPosPosEq] := by rfl
 theorem low0PosDef_equations :
-    low0PosDef.equations = [low0PosOneEq, low0PosBit0Eq, low0PosBit1Eq] := rfl
-theorem low0Def_equations : low0Def.equations = [low0ZeroEq, low0PosEq] := rfl
+    low0PosDef.equations = [low0PosOneEq, low0PosBit0Eq, low0PosBit1Eq] := by rfl
+theorem low0Def_equations : low0Def.equations = [low0ZeroEq, low0PosEq] := by rfl
 theorem low1PosDef_equations :
-    low1PosDef.equations = [low1PosOneEq, low1PosBit0Eq, low1PosBit1Eq] := rfl
-theorem low1Def_equations : low1Def.equations = [low1ZeroEq, low1PosEq] := rfl
+    low1PosDef.equations = [low1PosOneEq, low1PosBit0Eq, low1PosBit1Eq] := by rfl
+theorem low1Def_equations : low1Def.equations = [low1ZeroEq, low1PosEq] := by rfl
 theorem paddNatDef_equations :
-    paddNatDef.equations = [paddNatOneEq, paddNatBit0Eq, paddNatBit1Eq] := rfl
-theorem paddDef_equations : paddDef.equations = [paddEqEq] := rfl
-theorem pmulDef_equations : pmulDef.equations = [pmulOneEq, pmulBit0Eq, pmulBit1Eq] := rfl
-theorem pvalDef_equations : pvalDef.equations = [pvalOneEq, pvalBit0Eq, pvalBit1Eq] := rfl
+    paddNatDef.equations = [paddNatOneEq, paddNatBit0Eq, paddNatBit1Eq] := by rfl
+theorem paddDef_equations : paddDef.equations = [paddEqEq] := by rfl
+theorem pmulDef_equations : pmulDef.equations = [pmulOneEq, pmulBit0Eq, pmulBit1Eq] := by rfl
+theorem pvalDef_equations : pvalDef.equations = [pvalOneEq, pvalBit0Eq, pvalBit1Eq] := by rfl
 theorem nvalDef_equations : nvalDef.equations = [nvalZeroEq, nvalPosEq] := rfl
 
 /-! ### Typing in the binary package -/

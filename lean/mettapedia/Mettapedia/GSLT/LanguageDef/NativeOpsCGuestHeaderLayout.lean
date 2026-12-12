@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestLayoutFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestLayoutFacts
 
 /-! Complete declaration-layout certificates generated from the actual C header. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

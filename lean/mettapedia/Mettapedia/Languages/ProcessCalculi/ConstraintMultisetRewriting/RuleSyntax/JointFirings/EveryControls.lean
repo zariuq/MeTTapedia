@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Every
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Every
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # `every` and `one` on two tokens that no row tells apart
@@ -39,6 +41,8 @@ Two rows carry the same label, a token `1`. The rule `consume` of `Examples` tak
 `fresh_of_ground_bag`: a bag of rules whose terms every substitution fixes is jointly fresh at every
 state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -104,7 +108,7 @@ def twoTokens : State Tm ℕ := tokensAt {0, 1}
 
 /-- Take the token at `o`, make the identity `n`. -/
 def takeAt (o n : ℕ) : OneMember action ℕ tokens :=
-  ⟨Examples.consume, rfl, Subst.id atoms, ⟨[o], [], [n]⟩, []⟩
+  ⟨Examples.consume, Program.singletonOccurrence _, Subst.id atoms, ⟨[o], [], [n]⟩, []⟩
 
 theorem consume_ground : ∀ t ∈ Examples.consume.terms, ∀ σ : Subst atoms, action.apply σ t = t := by
   intro t member σ
@@ -145,7 +149,7 @@ theorem firing_shape {W : Finset ℕ} (g : Firing ℕ E tokens PUnit.unit)
     ∃ o n, o ∈ W ∧ g.rule = Examples.consume ∧ g.selection = ⟨[o], [], [n]⟩ := by
   obtain ⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := g
   obtain ⟨⟨-, -, -, takeLength, readLength, produceLength, -⟩, enabled, -, -⟩ := admitted
-  have isConsume : rule = Examples.consume := member
+  have isConsume : rule = Examples.consume := member.2.symm
   subst isConsume
   obtain ⟨o, rfl⟩ := List.length_eq_one_iff.mp (show taken.length = 1 from takeLength.symm)
   obtain ⟨n, rfl⟩ := List.length_eq_one_iff.mp (show made.length = 1 from produceLength.symm)
@@ -209,21 +213,22 @@ theorem spendBoth_own : Bag.AdmitsOwn X twoTokens spendBoth := by
         fun q member => absurd member List.not_mem_nil⟩
 
 /-- **The bag of the two matches is admitted as `every`.** -/
-theorem spendBoth_every : Bag.AdmitsEvery X twoTokens tokens spendBoth := by
+theorem spendBoth_every : Bag.AdmitsEvery X twoTokens tokens.support spendBoth := by
   refine ⟨spendBoth_own, fun m inside => ?_, ?_, fun g _ admitted => ?_⟩
   · have listed : m ∈ [takeAt 0 10, takeAt 1 11] := inside
     rcases List.mem_cons.mp listed with rfl | rest
-    · exact rfl
+    · exact ⟨PUnit.unit, rfl⟩
     · rw [List.mem_singleton.mp rest]
-      exact rfl
+      exact ⟨PUnit.unit, rfl⟩
   · show [(takeAt 0 10).key, (takeAt 1 11).key].Nodup
     refine List.nodup_cons.mpr ⟨fun inside => ?_, List.nodup_singleton _⟩
     have differ : ([0] : List ℕ) ≠ [1] := by decide
-    exact differ (congrArg (fun k : Rule Tm × List ℕ × List ℕ => k.2.1) (List.mem_singleton.mp inside))
-  · obtain ⟨o, n, present, rule, selection⟩ := firing_shape g admitted
-    have key : firingKey g = (Examples.consume, [o], []) := by
+    exact differ (congrArg (fun k : tokens.Site × List ℕ × List ℕ => k.2.1) (List.mem_singleton.mp inside))
+  · obtain ⟨o, n, present, -, selection⟩ := firing_shape g admitted
+    have key : firingKey g = (PUnit.unit, [o], []) := by
       unfold firingKey
-      rw [rule, selection]
+      rw [selection]
+      rfl
     have cases : o = 0 ∨ o = 1 := by
       have inside : o ∈ ({0, 1} : Finset ℕ) := present
       simpa using inside
@@ -237,7 +242,7 @@ theorem spendBoth_result : (Bag.result X twoTokens spendBoth).present = {10, 11}
 
 /-- **`every` takes both tokens or neither**: no bag admitted as `every` leaves exactly one. -/
 theorem every_takes_both_or_neither {f : Bag ℕ E tokens PUnit.unit}
-    (every : Bag.AdmitsEvery X twoTokens tokens f) :
+    (every : Bag.AdmitsEvery X twoTokens tokens.support f) :
     0 ∈ (Bag.result X twoTokens f).present ↔ 1 ∈ (Bag.result X twoTokens f).present :=
   every_same_label (fun _ _ => ⟨Subst.id atoms⟩) every rfl (by decide) (by decide)
 
@@ -246,7 +251,7 @@ theorem every_takes_both_or_neither {f : Bag ℕ E tokens PUnit.unit}
 theorem every_not_box_one :
     ∃ φ : State Tm ℕ → Prop,
       (∀ s', Succ (step X ℕ E tokens).toStep twoTokens s' → φ s') ∧
-      ∃ f : Bag ℕ E tokens PUnit.unit, Bag.AdmitsEvery X twoTokens tokens f ∧
+      ∃ f : Bag ℕ E tokens PUnit.unit, Bag.AdmitsEvery X twoTokens tokens.support f ∧
         ¬ φ (Bag.result X twoTokens f) := by
   refine ⟨fun t => 0 ∈ t.present ∨ 1 ∈ t.present, ?_, spendBoth, spendBoth_every, ?_⟩
   · rintro s' ⟨g, admitted, rfl⟩
@@ -261,7 +266,7 @@ theorem every_not_box_one :
 theorem every_not_dia_one :
     ∃ ψ : State Tm ℕ → Prop,
       (¬ ∃ s', Succ (step X ℕ E tokens).toStep twoTokens s' ∧ ψ s') ∧
-      ∃ f : Bag ℕ E tokens PUnit.unit, Bag.AdmitsEvery X twoTokens tokens f ∧
+      ∃ f : Bag ℕ E tokens PUnit.unit, Bag.AdmitsEvery X twoTokens tokens.support f ∧
         ψ (Bag.result X twoTokens f) := by
   refine ⟨fun t => 0 ∉ t.present ∧ 1 ∉ t.present, ?_, spendBoth, spendBoth_every, ?_⟩
   · rintro ⟨s', ⟨g, admitted, rfl⟩, none₀, none₁⟩
@@ -279,7 +284,7 @@ theorem every_not_dia_one :
 firing with the same key, and different identities give different firings. -/
 theorem firings_of_one_match :
     (∀ n, n ∉ twoTokens.present → (takeAt 0 n).firing.Admits X twoTokens ∧
-      firingKey (takeAt 0 n).firing = (Examples.consume, [0], [])) ∧
+      firingKey (takeAt 0 n).firing = (PUnit.unit, [0], [])) ∧
     ∀ n n', (takeAt 0 n).firing = (takeAt 0 n').firing → n = n' := by
   refine ⟨fun n fresh => ⟨takeAt_admitted (by decide) fresh, rfl⟩, fun n n' same => ?_⟩
   have made : [n] = [n'] := congrArg (fun g : Firing ℕ E tokens PUnit.unit => g.selection.made) same
@@ -293,7 +298,7 @@ def copies : Program Tm := {copy}
 
 /-- Read the token at `o`, make the identity `n`. -/
 def readAt (o n : ℕ) : OneMember action ℕ copies :=
-  ⟨copy, rfl, Subst.id atoms, ⟨[], [o], [n]⟩, []⟩
+  ⟨copy, Program.singletonOccurrence _, Subst.id atoms, ⟨[], [o], [n]⟩, []⟩
 
 /-- Two firings of one match: both read the first token. -/
 def twice : Bag ℕ E copies PUnit.unit := bagOf action [readAt 0 10, readAt 0 11]

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.VibeITP.Native.BinarySourceAdmission
-import Mettapedia.Languages.VibeITP.Native.BinaryFile
+module
+
+public import Mettapedia.Languages.VibeITP.Native.BinarySourceAdmission
+public import Mettapedia.Languages.VibeITP.Native.BinaryFile
+
+@[expose] public section
 
 /-!
 # Source-admitted certificate file agreement
@@ -94,3 +98,5 @@ theorem authored_source_file_correct (bytes : List UInt8) :
   exact congrArg some (BinaryFile.file_correct bytes)
 
 end Mettapedia.Languages.VibeITP.Native.SourceFileAgreement
+
+end

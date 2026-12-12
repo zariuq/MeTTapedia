@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCarrierTransport
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCarrierTransport
 
 /-!
 # Typed projections of transported operational evidence
@@ -6,6 +8,9 @@ import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCarrierTransport
 These projections keep the replacement carrier explicit when using a
 transported stage model in a categorical realization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

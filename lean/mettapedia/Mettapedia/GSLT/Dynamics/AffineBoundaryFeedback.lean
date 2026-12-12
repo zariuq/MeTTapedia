@@ -1,8 +1,10 @@
-import Mettapedia.Algebra.MatrixAffineSummary
-import Mettapedia.GSLT.Dynamics.LinearBoundaryReduction
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Algebra.MatrixAffineSummary
+public import Mettapedia.GSLT.Dynamics.LinearBoundaryReduction
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Compiling equilibrium boundaries into existing affine summaries
@@ -18,6 +20,8 @@ not identified with equilibrium, and a unique equilibrium does not imply
 convergence of iteration. Exact rational controls include a coupled internal
 system, singular feedback and a divergent iteration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

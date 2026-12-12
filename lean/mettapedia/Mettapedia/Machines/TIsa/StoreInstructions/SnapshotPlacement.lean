@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparation
-import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparation
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
 
 /-!
 # Contiguous placement of a store snapshot
@@ -9,6 +11,9 @@ the posting array. Valid fields have distinct whole-word homes.
 Offsets are nonnegative signed dwords, while a bank can lie in
 either canonical half of the native address space.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -265,7 +270,7 @@ theorem geometry_of_banks {before target : Snapshot} (old : Bank before) (next :
 
 namespace Examples
 
-private def demo : Snapshot :=
+def demo : Snapshot :=
   ⟨⟨2, #[(7, 42), (9, 42)], 10⟩, ⟨#[(0, 2)], #[0, 1]⟩⟩
 
 theorem positions_read_header_data_directory_then_postings :

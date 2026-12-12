@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.CutoffContinuity
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.CutoffContinuity
+public import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
 # Topological Cole-Hopf Shell for the NS Grassroots Lane
@@ -8,6 +10,8 @@ This file packages the purely topological `W ↦ φ` step of the SG-Cole-Hopf
 route.  It isolates what the analytic route must supply if one wants the actual
 chart-cutoff datum to behave well in the chosen topology.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

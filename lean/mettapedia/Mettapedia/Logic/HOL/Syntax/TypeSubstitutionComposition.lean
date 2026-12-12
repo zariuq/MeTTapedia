@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
-import Mettapedia.Logic.HOL.Syntax.ConstMap
+module
+
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
 
 /-!+# Coherence of type-derived interpretations
 
@@ -7,6 +9,8 @@ Successive interpretations agree with their composite on intrinsically typed
 terms. Heterogeneous equality records the propositional equalities of translated
 contexts and types; it does not identify different source types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

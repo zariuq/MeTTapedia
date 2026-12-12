@@ -1,5 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+import all Std.Data.DTreeMap.Internal.Operations
+import all Std.Data.TreeMap.Basic
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
+import all Mathlib.Data.Multiset.Defs
 /-!
 # An unknown of second order applied to a local function declared below its argument type
 
@@ -13,6 +20,9 @@ a Π type is below the Π type with a larger codomain. The store is in the dynam
 `stuck`: the pattern rules do not read an argument whose declared type is below, and not equal to, the type the
 unknown declares for it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRunTerms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRunTerms
 
 /-!
 # A naturality square for two actual reflexive worklist runs
@@ -8,6 +10,8 @@ it entirely. Each side runs with its own computed normalization-leaf bound.
 The theorem proves both real returns and then the answer square; it does not
 assume an identity update, equal fuel, or a bijection of declaration families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

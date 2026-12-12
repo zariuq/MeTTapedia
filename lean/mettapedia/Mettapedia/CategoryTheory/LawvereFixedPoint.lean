@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
-import Mettapedia.Logic.Diagonal.Lawvere
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mettapedia.Logic.Diagonal.Lawvere
 
 /-!
 # Lawvere's fixed-point theorem in a cartesian closed category
@@ -35,6 +37,8 @@ Controls in the category of types:
   the fixed point of `Mettapedia.Logic.Diagonal.lawvere`
   (`lawvere_types`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

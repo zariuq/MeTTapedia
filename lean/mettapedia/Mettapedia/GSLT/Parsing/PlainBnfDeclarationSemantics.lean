@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Ordered, proof-relevant plain-BNF declaration collection
@@ -16,6 +19,8 @@ execution calculus, parser, or native runtime is part of this model. Source
 representations and their comparison operations are connected separately.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.PlainBnfDeclarationSemantics
 
 universe uN uE uS uT
@@ -24,23 +29,23 @@ structure Definition (Name : Type uN) (Expression : Type uE) (Span : Type uS) wh
   name : Name
   expression : Expression
   span : Span
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.PlainBnfDeclarationSemantics.Definition
 
 inductive Entry (Name : Type uN) (Expression : Type uE) (Span : Type uS)
     (Text : Type uT) where
   | rule (name : Name) (expression : Expression) (span : Span)
   | comment (text : Text) (span : Span)
   | blank (span : Span)
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.PlainBnfDeclarationSemantics.Entry
 
 inductive Diagnostic (Name : Type uN) (Span : Type uS) where
   | duplicate (name : Name) (firstSpan duplicateSpan : Span)
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.PlainBnfDeclarationSemantics.Diagnostic
 
 inductive LookupResult (Expression : Type uE) (Span : Type uS) where
   | missing
   | found (expression : Expression) (span : Span)
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.PlainBnfDeclarationSemantics.LookupResult
 
 variable {Name : Type uN} {Expression : Type uE} {Span : Type uS} {Text : Type uT}
 variable [DecidableEq Name]

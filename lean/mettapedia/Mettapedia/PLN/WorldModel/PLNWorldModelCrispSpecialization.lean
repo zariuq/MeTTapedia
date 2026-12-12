@@ -1,7 +1,9 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.PLN.WorldModel.WorldModelAdditive
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.WorldModel.WorldModelAdditive
 
 /-!
 # The world model of a crisp semantics
@@ -43,6 +45,8 @@ crisp `Prop`-valued satisfaction; and it states no proof theory.  A bridge adds
 its own soundness and completeness theorem, which turns `provable (φ → ψ)` into
 pointwise implication.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
 

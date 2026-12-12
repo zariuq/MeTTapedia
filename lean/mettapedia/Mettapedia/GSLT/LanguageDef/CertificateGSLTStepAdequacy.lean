@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepTraceLanguage
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepTraceLanguage
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Step adequacy: the generated trace checker meets the declarative semantics
@@ -26,6 +28,9 @@ checker's argument discipline; steps preserve it, so it is a hypothesis on
 sources only.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.StepAdequacy
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -41,57 +46,57 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 /-! ## The fixture language -/
 
-private def genType : TypeDecl := TypeDecl.plain "GP"
+def genType : TypeDecl := TypeDecl.plain "GP"
 
-private def genA : GrammarRule :=
+def genA : GrammarRule :=
   { label := "gen-a", category := "GP", params := []
     syntaxPattern := [] }
 
-private def genB : GrammarRule :=
+def genB : GrammarRule :=
   { label := "gen-b", category := "GP", params := []
     syntaxPattern := [] }
 
-private def genF : GrammarRule :=
+def genF : GrammarRule :=
   { label := "gen-f", category := "GP"
     params := [.simple "arg" (.base "GP")]
     syntaxPattern := [] }
 
-private def termA : Pattern := .apply "gen-a" []
-private def termB : Pattern := .apply "gen-b" []
-private def termF (argument : Pattern) : Pattern := .apply "gen-f" [argument]
+def termA : Pattern := .apply "gen-a" []
+def termB : Pattern := .apply "gen-b" []
+def termF (argument : Pattern) : Pattern := .apply "gen-f" [argument]
 
-private def stepJ (source target : Pattern) : Pattern :=
+def stepJ (source target : Pattern) : Pattern :=
   .apply "Step" [source, target]
 
-private def stepsJ (source target : Pattern) : Pattern :=
+def stepsJ (source target : Pattern) : Pattern :=
   .apply "Steps" [source, target]
 
-private def rewriteAB : RewriteRule :=
+def rewriteAB : RewriteRule :=
   { name := "ab"
     typeContext := []
     premises := []
     left := termA
     right := termB }
 
-private def congruenceF : RewriteRule :=
+def congruenceF : RewriteRule :=
   { name := "cong-f"
     typeContext := [("p", .base "GP"), ("q", .base "GP")]
     premises := [.congruence (.fvar "p") (.fvar "q")]
     left := termF (.fvar "p")
     right := termF (.fvar "q") }
 
-private def stepLanguage : LanguageDef :=
+def stepLanguage : LanguageDef :=
   { name := "certificate-gslt-step-adequacy-fixture"
     types := [genType]
     terms := [genA, genB, genF]
     equations := []
     rewrites := [rewriteAB, congruenceF] }
 
-private theorem stepPremisesSupported :
+theorem stepPremisesSupported :
     languageDirectTraceSupported stepLanguage = true := by
   rfl
 
-private def directStepLanguage : DirectTraceLanguage :=
+def directStepLanguage : DirectTraceLanguage :=
   ⟨stepLanguage, stepPremisesSupported⟩
 
 /-! ## Admission of the generated definition -/
@@ -109,7 +114,7 @@ private theorem stepAdequacy_validate :
       LanguageDef.typeNames, TermParam.typeExpr, TypeExpr.baseNames,
       TypeDecl.plain]
 
-private theorem stepAdequacy_valid :
+theorem stepAdequacy_valid :
     (stepTraceDefinition directStepLanguage).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [stepAdequacy_validate]
@@ -132,12 +137,12 @@ private theorem stepAdequacy_valid :
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def traceValidated : ValidatedCalculusLanguageDef :=
+def traceValidated : ValidatedCalculusLanguageDef :=
   ⟨stepTraceDefinition directStepLanguage, stepAdequacy_valid⟩
 
 /-! ## Well-formed terms: the checker's argument discipline -/
 
-private def wellFormed (term : Pattern) : Prop :=
+def wellFormed (term : Pattern) : Prop :=
   Pattern.isGroundAt 0 term = true ∧
     term.hasCanonicalBinderMetadata = true
 
@@ -850,7 +855,7 @@ theorem reachability_iff_exists_checked_certificate {source target : Pattern}
 /-! ## Compression: certificates grow without bound, one induction covers
 them all -/
 
-private def fTower : Nat → Pattern → Pattern
+def fTower : Nat → Pattern → Pattern
   | 0, base => base
   | n + 1, base => termF (fTower n base)
 
@@ -1017,7 +1022,7 @@ theorem established_budget_mono {definition : ValidatedCalculusLanguageDef}
   unfold checkWithinBudget at established ⊢
   split at established
   case isTrue condition =>
-      rw [if_pos ⟨Nat.le_trans condition.1 le, condition.2⟩]
+      rw [ite_eq_left ⟨Nat.le_trans condition.1 le, condition.2⟩]
   case isFalse => cases established
 
 /-- Budget exhaustion is not refutation, witnessed: the tower step at

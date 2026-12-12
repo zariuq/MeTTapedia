@@ -1,4 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllMethodComponents
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllMethodComponents
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
 
 /-!
 # Original native Vector All evidence production and replay
@@ -8,6 +20,8 @@ returned by the original producer. The original final check at fuel 128 and
 its independent term replay are proved with the unchanged source and type.
 Ambient-telescope replay remains a separate publication obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -27,9 +41,9 @@ local instance : DecidableRel NativeVectorAll.rules.cumulative :=
 local instance : DecidableRel NativeVectorAll.rules.headEq :=
   fun h u => inferInstanceAs (Decidable (Tower.rules.headEq h u))
 
-private def source4 : Tower.Tm 5 := .app baseApplication methodSource
-private def type4 : Tower.Tm 5 := inst0 methodSource afterMethodType
-private noncomputable def code4 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
+def source4 : Tower.Tm 5 := .app baseApplication methodSource
+def type4 : Tower.Tm 5 := inst0 methodSource afterMethodType
+noncomputable def code4 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
   .appElim methodType afterMethodType baseApplicationCode methodCode
 
 private theorem aligned4 :
@@ -70,8 +84,8 @@ private theorem replay4 : StructuralTypingReplay.check
     exact baseApplication_replay
   exact congrArg₂ Bool.and (congrArg₂ Bool.and base methodCode_replay) (by simp [type4])
 
-private def lengthDomain : Tower.Tm 5 := match type4 with | .pi a _ => a | _ => .head .legacyGround
-private def lengthBody : Tower.Tm 6 := match type4 with | .pi _ b => b | _ => .head .legacyGround
+def lengthDomain : Tower.Tm 5 := match type4 with | .pi a _ => a | _ => .head .legacyGround
+def lengthBody : Tower.Tm 6 := match type4 with | .pi _ b => b | _ => .head .legacyGround
 private theorem shape4 : type4 = .pi lengthDomain lengthBody := rfl
 
 set_option maxRecDepth 10000 in
@@ -95,9 +109,9 @@ private theorem aligned5 :
   rw [← shape4]
   simp [FormationSensitiveElaboration.align]
 
-private def source5 : Tower.Tm 5 := .app source4 (.var 1)
-private def type5 : Tower.Tm 5 := inst0 (.var 1) lengthBody
-private noncomputable def code5 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
+def source5 : Tower.Tm 5 := .app source4 (.var 1)
+def type5 : Tower.Tm 5 := inst0 (.var 1) lengthBody
+noncomputable def code5 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
   .appElim lengthDomain lengthBody code4 .var
 
 private theorem origin5 : FormationSensitiveElaboration.synth NativeVectorAll.rules NativeVectorAll.choices
@@ -123,8 +137,8 @@ private theorem replay5 : StructuralTypingReplay.check
   rw [shape4] at previous
   exact congrArg₂ Bool.and (congrArg₂ Bool.and previous length_replay) (by simp [type5])
 
-private def vectorDomain : Tower.Tm 5 := match type5 with | .pi a _ => a | _ => .head .legacyGround
-private def vectorBody : Tower.Tm 6 := match type5 with | .pi _ b => b | _ => .head .legacyGround
+def vectorDomain : Tower.Tm 5 := match type5 with | .pi a _ => a | _ => .head .legacyGround
+def vectorBody : Tower.Tm 6 := match type5 with | .pi _ b => b | _ => .head .legacyGround
 private theorem shape5 : type5 = .pi vectorDomain vectorBody := rfl
 
 set_option maxRecDepth 10000 in
@@ -150,7 +164,7 @@ private theorem aligned6 :
 
 private def source6 : Tower.Tm 5 := .app source5 (.var 0)
 private def type6 : Tower.Tm 5 := inst0 (.var 0) vectorBody
-private noncomputable def code6 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
+noncomputable def code6 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
   .appElim vectorDomain vectorBody code5 .var
 
 private theorem origin6 : FormationSensitiveElaboration.synth NativeVectorAll.rules NativeVectorAll.choices

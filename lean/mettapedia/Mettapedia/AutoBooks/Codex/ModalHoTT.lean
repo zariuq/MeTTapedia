@@ -1,4 +1,6 @@
-import Mettapedia.AutoBooks.Codex.ModalHoTT.Chapter4
+module
+
+public import Mettapedia.AutoBooks.Codex.ModalHoTT.Chapter4
 
 /-!
 # Modal HoTT in Codex

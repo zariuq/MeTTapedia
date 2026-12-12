@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScopedCommit
-import Mettapedia.Machines.EquationCut
+module
+
+public import Mettapedia.Machines.ScopedCommit
+public import Mettapedia.Machines.EquationCut
 
 /-!
 # Equation-call unfolding into delimited commitment
@@ -15,6 +17,8 @@ depth belongs to the existing reference semantics; it is not a fixed resource
 limit or a proposed restriction on MeTTa programs. The target fragment uses
 no world effects; the effectful scoped core is verified separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

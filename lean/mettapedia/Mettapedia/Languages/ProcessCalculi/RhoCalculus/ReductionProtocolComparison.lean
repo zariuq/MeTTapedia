@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.GSLT.Dynamics.ProofRelevantRelationProtocol
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.GSLT.Dynamics.ProofRelevantRelationProtocol
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLTBridge
 
 /-!
 # Rho reduction as a dependent protocol
@@ -21,6 +23,9 @@ The closed communication and inert dropped-quotation examples are inherited
 from the existing rho development.  No second process syntax or reduction
 relation is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

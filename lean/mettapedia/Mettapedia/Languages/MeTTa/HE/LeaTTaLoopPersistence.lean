@@ -1,3 +1,5 @@
+module
+
 /-
 Loop persistence for the raw merge-insertion steps.
 
@@ -24,8 +26,15 @@ The engine is two general facts about the bounded resolver:
   each stored value pays for its own descent: failure at the canonical
   budget is always a genuine cycle, never budget shortfall.
 -/
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
-import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+import all MettaHyperonFull.Minimal.Interpreter
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -2470,7 +2479,7 @@ theorem restrictBnd_append_disjoint_frame
       cases relation with
       | val key value => simp
       | eq first second => exact Bool.eq_false_iff.mp (hiddenEdges first second present)
-    rw [localEmpty,List.nil_append]
+    erw [localEmpty]; rw [List.nil_append]
 
 /-! ## Fresh local application admission -/
 
@@ -2925,7 +2934,7 @@ end BindingSupportControls
 
 namespace FreshBinderControls
 
-private def capturedCaller : Metta.Bindings := [.val "body" (.sym "old")]
+def capturedCaller : Metta.Bindings := [.val "body" (.sym "old")]
 
 theorem fresh_local_keeps_the_occupied_caller :
     unifyOp [] (.sym "new") (.var "body#fresh") (.var "body#fresh")
@@ -4221,3 +4230,5 @@ theorem refused_merge_fallback_public_support :
 end ClosedPrefixProjectionControls
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+end

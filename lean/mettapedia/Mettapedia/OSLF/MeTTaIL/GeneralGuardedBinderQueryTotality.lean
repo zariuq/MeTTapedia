@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTotalityReadiness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTotalityReadiness
 
 /-!
 # Resolved guard queries for arbitrary contextual binder captures
@@ -9,6 +11,9 @@ guard comparison. The query input remains available for arbitrary typed
 process bodies with the original Name dependency telescope. Duplicate rows
 retain their original cursor positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

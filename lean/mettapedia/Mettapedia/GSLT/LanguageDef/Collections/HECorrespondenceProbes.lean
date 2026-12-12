@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.HECorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.HECorrespondence
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # The probe table against HE's interpreter, at every budget
@@ -15,6 +20,9 @@ The fourth row needs the largest budget: the result `(h (f a))` of `p4` is
 evaluated at `%Undefined%`, the call of `h` returns `(wrapped (f a))`, and that
 result is evaluated again, its argument giving `5`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

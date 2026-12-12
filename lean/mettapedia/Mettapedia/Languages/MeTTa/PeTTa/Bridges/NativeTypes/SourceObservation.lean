@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.ReceiptCodec
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.ReceiptCodec
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
 
 /-! # Source-indexed observations of retained native execution
 
@@ -8,6 +10,9 @@ The transport retains the finite operational environment, source goal,
 complete scheduler value, pending-work status and full receipt payloads.
 Decoding is data recovery; provenance is supplied by the execution bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,7 +53,7 @@ def Observation.term (observation : Observation) : Term :=
     observation.snapshot, .symbol (if observation.settled then "NativeSettled" else "NativePending"),
     encodeList ReceiptCodec.encodePayload observation.payloads]
 
-private def decodeBool? : Term → Option Bool
+def decodeBool? : Term → Option Bool
   | .symbol "NativeSettled" => some true
   | .symbol "NativePending" => some false
   | _ => none

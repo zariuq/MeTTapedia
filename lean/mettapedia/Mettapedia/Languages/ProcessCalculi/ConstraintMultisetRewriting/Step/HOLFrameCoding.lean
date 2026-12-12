@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsBody
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsBody
 
 /-! # Carrier conversions for the loaded transform predicates
 
@@ -6,6 +8,9 @@ The conversions are constructed from the actual A/T/H parameter assignment.
 Frame predicates, action and finite stores are transported through those
 bijections. Model extension preserves them through its proved carrier equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

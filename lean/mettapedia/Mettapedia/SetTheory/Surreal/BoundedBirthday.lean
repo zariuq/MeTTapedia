@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.CutConstruction
+module
+
+public import Mettapedia.SetTheory.Surreal.CutConstruction
 
 /-!
 # Numbers born before a given day form a small family
@@ -35,6 +37,8 @@ development, not a standing one. Once separation is proved — `AdditionOrder`'s
 `AdditionBirthday.lean`. It could not have been used here, and it does not
 replace smallness, which is what the cut construction itself consumes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

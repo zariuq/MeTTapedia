@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationReadPolicies
-import Mettapedia.GSLT.Compilation.EvaluationPreparationCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationReadPolicies
+public import Mettapedia.GSLT.Compilation.EvaluationPreparationCoverage
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+import all Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 /-! # Uniform compiler admission for first-order evaluator schemata
 
@@ -8,6 +12,9 @@ quantified calls or converse choices. At a single control-state sort, their
 typing can therefore be given by declarative rule typings and a finite
 variable context with each declared variable supplied by the redex.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -24,7 +31,7 @@ open Uniform.TypesRedexesCheck
 open Uniform.CompiledGSLT
 open Uniform.TypedEquations (binderTypes grammarBinderTypes)
 open Administration (rawRows operationalRow)
-open private BaseParams from Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (BaseParams)
 open private control_head from Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 private theorem list_syntax (lhs : Pattern) (ps : List Pattern) (all : ∀ p ∈ ps,
@@ -104,6 +111,7 @@ private theorem aligned {r : RewriteRule} (quiet : r.premises = []) (decl : r.bi
   have plain := leftByCapture_of_binderFree decl left.binderFree
   have syntax' := (ordinary_syntax r.left right).2.2
   simp [ruleAligned,ReferenceStep.extraSites,quiet,readsByCapture,decl,plain,syntax',checkRuleCompilable,
+    ReferenceStep.keepsCaptures_of_premiseFree quiet left.binderFree,
     Uniform.StepPremises.captureCompatible,Uniform.DirectLeftMatching.admits,Uniform.Totality.freshFlows]
 
 private theorem state_candidate {l : LanguageDef} {r : RewriteRule} {t : TypeExpr} (headed : ∃ h args, r.left = .apply h args)

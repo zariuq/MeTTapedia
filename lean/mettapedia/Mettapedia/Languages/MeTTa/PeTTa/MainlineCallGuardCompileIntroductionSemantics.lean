@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileOccurrenceInstantiation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileFormationSemantics
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedIntroductionSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileOccurrenceInstantiation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileFormationSemantics
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedIntroductionSemantics
 
 /-!
 # Guarded introduction semantics for the cold PeTTa call guard
@@ -15,6 +18,9 @@ structurally reconstructed target produce membership in the independently
 defined occurrence-indexed modal former.  Generated derivability and checker
 acceptance do not occur in this construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

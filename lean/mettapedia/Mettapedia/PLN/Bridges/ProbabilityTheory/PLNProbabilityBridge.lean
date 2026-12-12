@@ -1,8 +1,10 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
-import KnuthSkilling.Probability.BooleanRepresentation
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
+public import KnuthSkilling.Probability.BooleanRepresentation
 
 /-!
 # PLN Probability Bridge
@@ -12,6 +14,8 @@ Boolean representation laws validates the exact PLN deduction formula.
 
 This is a PLN bridge layer, not a proof-path module inside Knuth-Skilling.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.PLNProbabilityBridge
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphCurrentMaterial
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphCurrentMaterial
 
 /-!
 # Pointwise material agreement does not supply future matching
@@ -14,6 +16,8 @@ The counterexample concerns full future matching existence, not only
 faithful recovery of proof receipts. The diagrams and all matching trees
 are constructed without selection from propositional bisimilarity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

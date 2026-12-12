@@ -1,11 +1,15 @@
-import Mettapedia.Languages.CHR.Refinement
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.CHR.Refinement
+public import Mathlib.Logic.Relation
 
 /-! Occurrence identity under the refined relation. A step keeps or removes
 store occurrences and adds at most the occurrence it introduces, at the
 state's next identifier; it never changes the constraint of an identifier.
 Along any run from a well-formed state, two store occurrences with the same
 identifier are therefore the same occurrence. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

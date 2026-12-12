@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ASP.WellFounded
-import Mettapedia.Logic.ASP.CheckerControls
+module
+
+public import Mettapedia.Logic.ASP.WellFounded
+public import Mettapedia.Logic.ASP.CheckerControls
 
 /-!
 # Controls for the Kripke–Kleene and well-founded models
@@ -18,6 +20,8 @@ read through `coe_kripkeKleeneFin` and `coe_wellFoundedFin`.
 * `p :- q. q :- p. p :- not r. r :- not p.`: nothing is decided; both stable
   models lie between the bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

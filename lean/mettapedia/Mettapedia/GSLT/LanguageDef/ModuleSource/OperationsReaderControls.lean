@@ -1,11 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsText
-import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsText
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+import all Init.Prelude
 
 /-! # Module and standalone readings of contextual operation declarations
 
 A theory named Operations supplies an argument to the entry theory.
 The same unreserved word starts the block extending that argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.OperationsReaderControls

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
 
 /-!
 # OSLF Optimization Theorems
@@ -24,6 +26,9 @@ the semantics of the OSLF type system.
 - Meredith & Stay, "Operational Semantics in Logical Form" §4, §6
 - Williams & Stay, "Native Type Theory" (ACT 2021) §3
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.OptimizationTheorems
 

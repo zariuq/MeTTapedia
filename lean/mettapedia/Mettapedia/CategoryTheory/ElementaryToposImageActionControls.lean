@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.ElementaryToposImagePseudofunctor
-import Mettapedia.CategoryTheory.ElementaryToposImageMate
-import Mettapedia.CategoryTheory.MonoArrowImageControls
-import Mettapedia.GSLT.Topos.ElementaryToposGeometricControls
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImagePseudofunctor
+public import Mettapedia.CategoryTheory.ElementaryToposImageMate
+public import Mettapedia.CategoryTheory.MonoArrowImageControls
+public import Mettapedia.GSLT.Topos.ElementaryToposGeometricControls
 
 /-!
 # Geometric action on supplied dependent displays
@@ -15,6 +17,8 @@ positions that the image has forgotten.
 
 These are categorical controls, without a runtime execution claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

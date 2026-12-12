@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.FreeVariables
+module
+
+public import Mettapedia.Languages.MM0.Kernel.FreeVariables
 
 /-!
 # Terms without bound-variable dependencies
@@ -9,6 +11,8 @@ dependency, introduces none. An expression typed over such a context and
 such declarations has the empty set of free bound variables. This is the
 free-variable premise of definition admission for first-order bodies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

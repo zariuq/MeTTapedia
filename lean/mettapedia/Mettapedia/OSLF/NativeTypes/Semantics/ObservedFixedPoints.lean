@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Bridges.TypeTheory.ObservedNativeTypes
-import Mettapedia.GSLT.Topos.NativeFixedPointEncodings
+module
+
+public import Mettapedia.OSLF.Bridges.TypeTheory.ObservedNativeTypes
+public import Mettapedia.GSLT.Topos.NativeFixedPointEncodings
 
 /-!
 # Fixed-point observations on represented material states
@@ -11,6 +13,9 @@ uses actual represented observed states and retains the original events.
 No finiteness, termination, or completeness of a rooted exploration is
 inferred from the existence of this semantic interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanOccurrenceCoverage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanPairCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanOccurrenceCoverage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanPairCanary
 
 /-! # Typed occurrence for the breadth coverage fixture -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCanary
 

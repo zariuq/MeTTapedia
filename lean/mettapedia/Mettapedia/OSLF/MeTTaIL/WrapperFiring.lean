@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.WrapperSites
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.WrapperSites
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
 
 /-!
 # Firing at wrapper normal forms
@@ -14,6 +16,9 @@ by a forward chain of quote-drop and wrapper steps (`rootFiring_wrapper`). With 
 under a binder and an empty outer scope, every firing of a plan has a counterpart at the wrapper normal
 form of its source (`primitive_wrapper`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

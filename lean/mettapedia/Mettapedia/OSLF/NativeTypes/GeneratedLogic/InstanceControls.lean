@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.Framework.TinyMLInstance
-import Mettapedia.OSLF.Framework.LambdaInstance
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.Framework.TinyMLInstance
+public import Mettapedia.OSLF.Framework.LambdaInstance
+
+@[expose] public section
 
 /-!
 # Controls: the tree's λ-calculus and TinyML through the front door
@@ -134,3 +138,5 @@ theorem if_on_function_stuck :
   refutes_sound (rounds := 8) (by decide +kernel)
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.InstanceControls
+
+end

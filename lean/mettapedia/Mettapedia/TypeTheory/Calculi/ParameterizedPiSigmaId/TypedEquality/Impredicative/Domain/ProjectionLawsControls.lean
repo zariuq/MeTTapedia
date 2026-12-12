@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ProjectionLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ProjectionLaws
 
 /-!
 # Controls for the laws of the projections
@@ -36,6 +38,8 @@ import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impred
   projection onto the universe of codes (`junk_code_not_fixed`), so the
   hypothesis of `Ideal.typeGenerated_former_pi` cannot be dropped.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

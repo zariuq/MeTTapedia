@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Receipt notices for queued operator messages: pacing and the scan
@@ -32,6 +34,8 @@ lane's last notice, and is noticed a second time.
 This is an abstract contract, not a refinement proof of
 `src/input_notice_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

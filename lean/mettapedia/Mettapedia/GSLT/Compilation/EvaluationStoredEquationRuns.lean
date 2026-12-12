@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationPublic
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationPublic
 
 /-! # Finite paths of actual addressed Transform firings
 
@@ -7,6 +9,9 @@ firing may choose any allowed witnesses, and the next edge inherits the
 previous edge's equation knowledge. The allowed write fixes an occurrence
 and a path, leaving the value to the rule.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL

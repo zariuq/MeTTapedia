@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolRunCompletion
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolRunCompletion
 
 /-!
 Logical reached-state invariants require the protocol's actual guarded
@@ -6,6 +8,9 @@ observation rule, but do not require a hypothesis about physical execution.
 Physical realization of an observation ledger remains a separate property.
 Execution-free decoded streams retain the empty initial observation ledger.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

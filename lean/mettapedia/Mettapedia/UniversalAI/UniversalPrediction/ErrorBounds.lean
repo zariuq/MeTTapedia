@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.UniversalPrediction.ConvergenceCriteria
-import Mettapedia.DecisionTheory.FiniteRisk
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.ConvergenceCriteria
+public import Mettapedia.DecisionTheory.FiniteRisk
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Error Bounds (Hutter 2005, Theorem 3.36)
@@ -24,6 +26,8 @@ Chapter 3 of Hutter's "Universal Artificial Intelligence".
 
 - Hutter, M. (2005). "Universal Artificial Intelligence", Theorem 3.36
 -/
+
+@[expose] public section
 
 noncomputable section
 

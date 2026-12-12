@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarExpressionFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarExpressionFacts
 
 /-!
 # Two-sided lowering of recursive scalar expressions
@@ -13,6 +15,8 @@ the complete post-states and faults of independently justified effectful operand
 Clear entry is explicit at the pure public expression boundary;
 raw target-state preservation does not require clear entry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

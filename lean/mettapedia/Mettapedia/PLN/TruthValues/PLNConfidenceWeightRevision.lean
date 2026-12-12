@@ -1,10 +1,12 @@
-import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
-import KnuthSkilling.Counterexamples.RegradeCounterexample
-import Mathlib.Analysis.SpecialFunctions.Artanh
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-import Mathlib.Topology.Instances.RealVectorSpace
-import Mathlib.Topology.Piecewise
+module
+
+public import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
+public import KnuthSkilling.Counterexamples.RegradeCounterexample
+public import Mathlib.Analysis.SpecialFunctions.Artanh
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Topology.Instances.RealVectorSpace
+public import Mathlib.Topology.Piecewise
 
 /-!
 # Confidence-Weight Revision Charts
@@ -41,6 +43,8 @@ totalized-division singularity `c = 1`.
   exponential hazard chart); Ungar, *Analytic Hyperbolic Geometry and Albert
   Einstein's Special Theory of Relativity* (2008) (tanh / Einstein addition).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNConfidenceWeight
 namespace EvidenceWeightCoordinate

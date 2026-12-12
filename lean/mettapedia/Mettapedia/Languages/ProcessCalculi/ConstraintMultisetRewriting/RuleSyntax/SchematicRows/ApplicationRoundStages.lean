@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationPairRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationPairRounds
 
 /-!
 # One complete occurrence-pair round realizes the immediate consequence operator
@@ -9,6 +11,9 @@ of those rows is infinite. One actual protected run covers exactly the next
 logical stage. This is a selected semantic scheduling policy, not an engine
 default or an implementation of an existential guard oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

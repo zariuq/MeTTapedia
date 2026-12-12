@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
-import Mettapedia.OSLF.Syntax.CanonicalRelationQueryTranslations
-import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
+public import Mettapedia.OSLF.Syntax.CanonicalRelationQueryTranslations
+public import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
 
 /-!
 # Relation-event controls in the authored rho profile
@@ -9,6 +11,9 @@ The built-in equality table deliberately contains two rows for an equal
 concrete pair. Both rows produce the same empty assignment, but they remain
 separate query events. An unequal concrete pair has no event.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,8 +29,8 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings)
 
-private def atomA : Pattern := .apply "a" []
-private def atomB : Pattern := .apply "b" []
+def atomA : Pattern := .apply "a" []
+def atomB : Pattern := .apply "b" []
 
 /-- The actual relation interpreter emits two equal results from its two
 equal rows. The list is intentional: its multiplicity is observable. -/
@@ -41,7 +46,7 @@ theorem equal_pair_recorded_positions :
       [atomA, atomA]).map RecordedEvent.tuplePosition = [0, 1] := by
   decide +kernel
 
-private def firstEvent : Event RelationEnv.empty rhoCalcWithDrop []
+def firstEvent : Event RelationEnv.empty rhoCalcWithDrop []
     "eq" [atomA, atomA] [] where
   tuple := [atomA, atomA]
   selectedTuple := ⟨⟨0, by decide +kernel⟩, by decide +kernel⟩
@@ -49,7 +54,7 @@ private def firstEvent : Event RelationEnv.empty rhoCalcWithDrop []
   selectedMatch := ⟨⟨0, by decide +kernel⟩, by decide +kernel⟩
   merge := by decide +kernel
 
-private def secondEvent : Event RelationEnv.empty rhoCalcWithDrop []
+def secondEvent : Event RelationEnv.empty rhoCalcWithDrop []
     "eq" [atomA, atomA] [] where
   tuple := [atomA, atomA]
   selectedTuple := ⟨⟨1, by decide +kernel⟩, by decide +kernel⟩
@@ -64,7 +69,7 @@ theorem equal_pair_events_distinct : firstEvent ≠ secondEvent := by
 
 /-- Adding external tuples leaves both existing built-in equality events
 distinct. This is an authored instance of faithful table translation. -/
-private def augmentedEnv : RelationEnv where
+def augmentedEnv : RelationEnv where
   tuples := fun _ _ => [[atomB]]
 
 theorem equal_pair_events_survive_environment_extension :
@@ -76,10 +81,10 @@ theorem equal_pair_events_survive_environment_extension :
   decide +kernel
 
 /-- The existing environment preorder forgets row multiplicity. -/
-private def duplicateEnv : RelationEnv where
+def duplicateEnv : RelationEnv where
   tuples := fun _ _ => [[atomA], [atomA]]
 
-private def singletonEnv : RelationEnv where
+def singletonEnv : RelationEnv where
   tuples := fun _ _ => [[atomA]]
 
 theorem duplicate_rows_le_single_row : duplicateEnv ≤ singletonEnv := by
@@ -194,7 +199,7 @@ theorem guardedDrop_has_tree :
   rw [guardedDrop_has_two_firings]
   simp
 
-private def guardedAssignment : Bindings := [("P", zero)]
+def guardedAssignment : Bindings := [("P", zero)]
 
 private theorem guardedQueryResults :
     engineBasePremises RelationEnv.empty rhoCalcWithGuardedDrop
@@ -203,7 +208,7 @@ private theorem guardedQueryResults :
         [guardedAssignment, guardedAssignment] := by
   decide +kernel
 
-private def guardedQueryWitness (position : Fin 2) :
+def guardedQueryWitness (position : Fin 2) :
     ListedWitness
       (engineBasePremises RelationEnv.empty rhoCalcWithGuardedDrop
         guardedAssignment

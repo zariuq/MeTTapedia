@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedErasure
-import Mettapedia.GSLT.Meredith.RhoExample
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedErasure
+public import Mettapedia.GSLT.Meredith.RhoExample
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
 
 /-!
 # Scoped funded execution refines pure rho
@@ -10,6 +12,9 @@ Canonical erasure sends declarative funded configurations to the established
 pure rho carrier.  Each binder-safe funded step becomes one COMM step of the
 committed rho GSLT, and binder safety is preserved along declarative paths.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

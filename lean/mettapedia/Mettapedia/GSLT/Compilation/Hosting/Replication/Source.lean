@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Placement
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.NamedStaticAdequacy
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLaws
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedAdequacy
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Placement
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.NamedStaticAdequacy
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLaws
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedAdequacy
 
 /-!
 # The source with replication: π read modulo the static theory of its presentation
@@ -22,6 +24,9 @@ into π's presentation. Its congruence is the static theory of the presentation.
 * **The coarser theory changes no step** (`source_step_iff`): the steps of a key are the reductions of any one process
   with that key, read through their keys. Which process stands for a key does not matter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

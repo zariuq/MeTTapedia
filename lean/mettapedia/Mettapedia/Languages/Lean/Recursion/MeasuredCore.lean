@@ -1,6 +1,12 @@
-import Mathlib.Data.Nat.Factors
-import Init.Data.List.Sort.Basic
-import Mettapedia.Languages.Lean.Recursion.Derive
+module
+
+public import Mathlib.Data.Nat.Factors
+public import Init.Data.List.Sort.Basic
+public import Mettapedia.Languages.Lean.Recursion.Derive
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Gcd
+
+@[expose] public section
 
 /-!
 # Measure-recursive functions reached by the code-equation slice
@@ -20,3 +26,5 @@ derive_recursion_interface Nat.primeFactorsList as PrimeFactorsList
 derive_recursion_interface Nat.minFacAux as MinFacAux
 
 end Mettapedia.Languages.Lean.Recursion.MeasuredCore
+
+end

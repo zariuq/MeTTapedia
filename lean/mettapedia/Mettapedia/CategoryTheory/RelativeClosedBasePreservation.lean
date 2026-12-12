@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseComparison
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseComparison
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 
 /-!
 # Finite-limit base preservation derived from local comparison diagrams
@@ -9,6 +11,8 @@ square. Transporting the independently proved target limit through that
 isomorphism proves preservation of the actual source equalizer. Terminal and
 product preservation then give genuine finite-limit preservation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

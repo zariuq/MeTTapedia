@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Chaitin.Syntax
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Data.Num.Lemmas
+module
+
+public import Mettapedia.Languages.Chaitin.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Data.Num.Lemmas
 
 /-!
 # Literal historical Lisp data in the authored evaluator grammar
@@ -9,6 +11,8 @@ Words are character lists, numbers are binary, and proper lists preserve
 order and multiplicity. Guest names are data, never MeTTaIL metavariables or
 de Bruijn indices. The decoder provides an inverse on every encoded value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

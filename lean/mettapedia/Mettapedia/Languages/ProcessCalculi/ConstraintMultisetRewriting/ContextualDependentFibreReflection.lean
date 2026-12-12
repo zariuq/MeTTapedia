@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibre
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationEta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibre
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationEta
 
 /-!
 # Second-order fibre conservativity on the image
@@ -27,6 +29,9 @@ On translated stores this gives, for second-order assignments and their translat
 The correspondence is stated on the image of the translation. Dependent solutions into arbitrary
 later frames are not all translations (`ContextualDependentFibreControls.offImage_solution`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoCanonicalNamePairs
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.RhoCanonicalNamePairs
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
 
 /-!
 # Unordered rho pair construction commutes with full substitution
@@ -9,6 +11,9 @@ The constructor comparison holds for arbitrary quotient-valued environments
 between contexts. Passing to unordered pairs uses the independently defined
 `Sym2.map`, rather than a chosen order of representatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

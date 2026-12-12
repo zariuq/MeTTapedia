@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTyped
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTyped
 
 /-!
 # Relation-aware operational projection of the typed call-guard compiler
@@ -12,6 +15,9 @@ disjoint summand and contributes no object rewrite.
 This module instantiates the generic relation-aware totalizer and proves the
 operational erasure boundary before any lowering to StructuredC.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

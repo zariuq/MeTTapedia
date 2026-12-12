@@ -1,9 +1,28 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueryControls
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInventory
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedStutter
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueryControls
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInventory
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedStutter
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueryControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInventory
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedStutter
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+-- decide_cbv reads the control text with the PLeaTTa reader (String.startsWith, drop, splitOn, ...)
+-- and compares Except results; these upstream bodies are not exposed
+import all Batteries.Data.Except
+import all Init.Data.String.Basic
+import all Init.Data.String.FindPos
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-! # Kernel admission of the authored branching evaluator -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.QueryControls
 open Mettapedia.OSLF.MeTTaIL
@@ -11,8 +30,9 @@ open Syntax LanguageDef.ModuleSource
 open Control.AuthoredEvaluation (Machine Spec deriveModule derive_iff deriveModule_iff)
 open scoped LanguageDef.ModuleSource.ComputedViews
 
-private def publicLib : ModuleProgram.Library := [("ConstructedUse.module",TextControls.ConstructedUse.module)]
-private def control := "(evaluation (values \"Nu\" \"Result\"))"
+protected def publicLib : ModuleProgram.Library := [("ConstructedUse.module",TextControls.ConstructedUse.module)]
+open Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.QueryControls (publicLib)
+protected def control := "(evaluation (values \"Nu\" \"Result\"))"
 private def spec : Spec := ⟨["Nu","Result"],[]⟩
 
 private def sourceRows : LanguageDef := module_language_view% ((withEntry publicLib CompetingScopes.module CheckedViews.rows).toOption)
@@ -42,7 +62,7 @@ private def machine : Machine := ⟨source,spec,by
     have empty := List.isEmpty_iff.mp (List.all_eq_true.mp quiet r hr)
     rw [empty] at used; contradiction⟩
 
-private theorem derived : deriveModule publicLib CompetingScopes.module control = .ok machine := by
+private theorem derived : deriveModule publicLib CompetingScopes.module QueryControls.control = .ok machine := by
   apply (deriveModule_iff ..).mpr
   exact ⟨from_text, (Control.AuthoredEvaluation.read_iff ..).mp (by decide_cbv)⟩
 
@@ -55,7 +75,7 @@ private def OrderedBuild (l : LanguageDef) :=
 
 /-- This public source admits all its alternatives, including the implicit
 capture self-loop. The statement exposes its actual rule ordinals. -/
-theorem public_table : ∃ p, compile publicLib CompetingScopes.module control = .ok p ∧ p.rows.map (·.ordinal.val) = [0,1,2] := by
+theorem public_table : ∃ p, compile publicLib CompetingScopes.module QueryControls.control = .ok p ∧ p.rows.map (·.ordinal.val) = [0,1,2] := by
   obtain ⟨rs,h⟩ := Option.isSome_iff_exists.mp builds
   have ok : buildRows annotated = .ok rs := by
     cases t : buildRows annotated with
@@ -76,8 +96,8 @@ theorem public_table : ∃ p, compile publicLib CompetingScopes.module control =
   · cases eq.symm.trans built
   · cases Except.ok.inj (eq.symm.trans built); rfl
 
-theorem public_source : ∃ m, deriveModule publicLib CompetingScopes.module control = .ok m ∧ Covered (effective m.language) :=
-  (public_coverage publicLib CompetingScopes.module control .nominal).mp (by obtain ⟨p,h,_⟩ := public_table; exact ⟨p,h⟩)
+theorem public_source : ∃ m, deriveModule publicLib CompetingScopes.module QueryControls.control = .ok m ∧ Covered (effective m.language) :=
+  (public_coverage publicLib CompetingScopes.module QueryControls.control .nominal).mp (by obtain ⟨p,h,_⟩ := public_table; exact ⟨p,h⟩)
 
 #print axioms public_table
 end Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.QueryControls

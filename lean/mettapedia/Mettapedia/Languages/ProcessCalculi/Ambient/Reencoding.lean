@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadRoot
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonForm
-import Mettapedia.Languages.ProcessCalculi.Ambient.Plain
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadRoot
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonForm
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Plain
 
 /-!
 # A plain well-located block is the located form of its presentation
@@ -18,6 +20,9 @@ content, and that restriction is the block's restriction of its location, pushed
 at a place give back every component reached from it (`placed_reencodes`, up to order by `reached_perm`), and at the
 block's place every component of the block (`form_reencodes`). With fuel enough both hold (`reencodes`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -983,8 +988,9 @@ theorem component_reencodes (names : NameContext free) {fuel : Nat} (forms : For
         rw [placeAt_input isInput] at found
         exact (Option.some.inj found).symm
       obtain ⟨-, inputCase | outputCase⟩ := pair_inv componentTyped
-      · obtain ⟨sort, body', listed, same, bodyTyped⟩ := inputCase
-        obtain ⟨rfl, rfl⟩ := Pattern.lambda.inj same
+      · obtain ⟨sort, binder', body', listed, same, bodyTyped⟩ := inputCase
+        obtain ⟨binderIs, bodyIs⟩ := Pattern.lambda.inj same
+        subst binder' body'
         have sortIs : TypeExpr.base sort = nameType ∨ TypeExpr.base sort = capType := by
           simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
           rcases listed with ⟨-, rfl⟩ | ⟨-, rfl⟩
@@ -998,9 +1004,9 @@ theorem component_reencodes (names : NameContext free) {fuel : Nat} (forms : For
           simpa using lift_typed (language := locatedCalc) (inner := []) (inserted := [TypeExpr.base sort])
             (outer := List.replicate count nameType ++ bound) atTyped
         have decomposed := decompose_sound (language := locatedCalc) (block := locatedBlock) bodyTyped
-        have bodyPlain : Plain body := (componentPlain.argument (.lambda none body) (by simp)).body
+        have bodyPlain : Plain body := (componentPlain.argument (.lambda binder body) (by simp)).body
         have inner := forms innerSorted (underName_locVariables _)
-          (well.bodies _ componentIn label at' none body rfl isInput) decomposed.1
+          (well.bodies _ componentIn label at' binder body rfl isInput) decomposed.1
           (bodyPlain.decompose locatedBlock) liftedTyped (by
             have := mass_decompose (block := locatedBlock) body
             have := Mettapedia.Languages.ProcessCalculi.Ambient.Decoding.size_pos at'
@@ -1008,7 +1014,7 @@ theorem component_reencodes (names : NameContext free) {fuel : Nat} (forms : For
             omega)
         refine simple (by simp [childOf]) ?_
         rw [readComponent_input isInput, decodeAt, encode_input isInput, liftIndex_id]
-        exact linput_fill listed atTyped (.trans _ _ _ inner (.symm _ _ decomposed.2))
+        exact linput_fill listed atTyped (.trans _ _ _ inner (.symm _ _ decomposed.2)) binder
       · obtain ⟨sort, listed, -⟩ := outputCase
         simp only [inputs, List.mem_cons, List.not_mem_nil, or_false] at isInput
         rcases isInput with rfl | rfl <;> simp at listed

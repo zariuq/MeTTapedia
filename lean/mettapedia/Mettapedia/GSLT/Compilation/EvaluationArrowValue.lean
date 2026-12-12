@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory
 
 /-! # The value schema after elaborating one abstraction slot
 
@@ -7,6 +9,9 @@ abstraction slot into a lambda with a body metavariable. On a canonical
 lambda argument the matched body is reinserted at the same binder depth.
 The reference rule therefore returns the original operand and continuation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace Administration
@@ -14,8 +19,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
-private def operand (n : Layout) := register n.forbidden 1 (argName 0)
-private def continuation (n : Layout) := register n.forbidden 1 "continuation"
+def operand (n : Layout) := register n.forbidden 1 (argName 0)
+def continuation (n : Layout) := register n.forbidden 1 "continuation"
 private theorem apart (n : Layout) : continuation n ≠ operand n := register_separate n.forbidden (0 : Fin 1)
 
 def binderTransfer (name src dst head x outer : String) : RewriteRule :=
@@ -27,7 +32,7 @@ def arrowValueRule (n : Layout) (sort head : String) : RewriteRule :=
   controlRule (n.stem ++ "Value_" ++ head) [] (.apply (n.eval sort) [term,.fvar (continuation n)])
     (.apply (n.ret sort) [term,.fvar (continuation n)])
 
-private def filled (control head : String) (body k : Pattern) : Pattern :=
+def filled (control head : String) (body k : Pattern) : Pattern :=
   .apply control [.apply head [.lambda none body],k]
 
 /-- Transferring a body under one binder at the same depth retains the body
@@ -43,8 +48,12 @@ theorem binderTransfer_fires (name src dst head x outer : String) (different : o
   have matching : matchRule row (filled src head body k) = [bs] := by
     rw [matchRule_eq_matchPattern captured]
     simp_all [row,binderTransfer,controlRule,filled,matchPattern,matchArgs,mergeBindings,bs]
+  have keeps : keepsCaptures (captureSites row) row.right = true := by
+    simp_all [row,keepsCaptures,binderTransfer,controlRule,captureSites,captureSitesOf,
+      Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences,
+      Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrencesList,captureDepth,captureDepthList]
   have rebuild : ruleReduct? row bs = some (filled dst head body k) := by
-    rw [ruleReduct?_of_undeclared (rule := row) rfl]
+    rw [ruleReduct?_of_undeclared (rule := row) rfl keeps]
     simp_all [row,binderTransfer,controlRule,filled,captureSites,captureSitesOf,applyBindingsScoped,applyBindingsScopedList,
       captureDepth,captureDepthList,bs]
     change Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars 0 0 body = body ∧
@@ -74,7 +83,7 @@ theorem read_arrow_fires_iff {n : Layout} {sort head : String} {r : RewriteRule}
   rw [←fires_ignores_context r,eq]
   exact arrow_value_fires_iff n sort head body k out
 
-private def rawArrowRule (n : Layout) (sort head : String) : RewriteRule :=
+def rawArrowRule (n : Layout) (sort head : String) : RewriteRule :=
   let term := Pattern.apply head [.fvar (operand n)]
   controlRule (n.stem ++ "Value_" ++ head) [] (.apply (n.eval sort) [term,.fvar (continuation n)])
     (.apply (n.ret sort) [term,.fvar (continuation n)])
@@ -90,16 +99,12 @@ private theorem raw_value (n : Layout) (sort head : String) (arg k out : Pattern
   layout_fires_iff (n := 1) (avoid := n.forbidden) (.whole (n.eval sort) head) (.whole (n.ret sort) head)
     _ [] (fun _ => arg) k out
 
-/-- On a represented binding argument, the changed row has exactly the
+/-- On an abstraction with no outer display label, the elaborated row has exactly the
 same firings as the raw row on this input, for arbitrary candidate output. -/
 theorem arrow_pair_agrees {n : Layout} {sort head : String} {raw read : RewriteRule}
-    (checked : readsArrowPair n sort head raw read = true)
-    (arg k out : Pattern) {binder : Option String} {name : String} {ty : TypeExpr}
-    (represented : LanguageDef.WellSorted.MatchesParameterRepresentation
-      (.abstractionNamed binder name ty) arg) :
-    Fires read (.apply (n.eval sort) [.apply head [arg],k]) out ↔
-      Fires raw (.apply (n.eval sort) [.apply head [arg],k]) out := by
-  obtain ⟨body,rfl⟩ := (LanguageDef.WellSorted.matchesParameterRepresentation_abstractionNamed_iff ..).mp represented
+    (checked : readsArrowPair n sort head raw read = true) (body k out : Pattern) :
+    Fires read (.apply (n.eval sort) [.apply head [.lambda none body], k]) out ↔
+      Fires raw (.apply (n.eval sort) [.apply head [.lambda none body], k]) out := by
   obtain ⟨before,after_⟩ := Bool.and_eq_true_iff.mp checked
   have eq := beq_iff_eq.mp before
   change {raw with typeContext := []} = rawArrowRule n sort head at eq

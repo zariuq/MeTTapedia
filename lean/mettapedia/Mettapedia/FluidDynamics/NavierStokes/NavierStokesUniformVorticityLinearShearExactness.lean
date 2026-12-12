@@ -1,20 +1,22 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBaseShearWitnessObstructions
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstantCandidates
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearCandidates
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Basic
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3LocalOperators
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Smoothness
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrder
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Laplacian
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Vorticity
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3VorticityNorms
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBaseShearWitnessObstructions
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstantCandidates
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearCandidates
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Basic
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3LocalOperators
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Smoothness
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrder
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Laplacian
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Vorticity
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3VorticityNorms
 
 /-!
 # Linear-Shear Exactness for Uniform-Vorticity Continuation
@@ -24,6 +26,8 @@ the explicit and fully concrete Navier--Stokes regularity surfaces.  The
 finite-energy and candidate obstructions live in the upstream linear-shear
 modules; this file assembles them into iff/without-regularity surfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

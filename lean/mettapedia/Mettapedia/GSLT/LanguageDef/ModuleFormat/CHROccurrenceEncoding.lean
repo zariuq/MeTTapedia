@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRValueInjectivity
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRValueInjectivity
+public import Mathlib.Data.List.Forall2
 
 /-! Source occurrences use the existing constraint and packed-ID encodings.
 Their list relation retains positions through selection and erasure, so a
 matched physical row has a particular source occurrence and source remainder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineComposition
+module
+
+public import Mettapedia.Computability.StackMachineComposition
 
 /-!
 # Finite-control word-template instantiation
@@ -8,6 +10,8 @@ copies the complete supplied word, retaining its order and restoring it for
 later holes. The dynamic word lives only on stacks. Control registers and
 program labels are finite, including when holes repeat.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -254,7 +258,7 @@ def finish_run (template : Template Γ) (output input : List Γ) (state : Option
       simpa using EvalsToInTime.trans _ 1 (tail.length + 1) _ _ _ first rest
 
 omit [Fintype Γ] [Inhabited Γ] in
-private theorem suffix_index (template preceding rest : Template Γ) (layout : template = preceding ++ rest) :
+theorem suffix_index (template preceding rest : Template Γ) (layout : template = preceding ++ rest) :
     preceding.length < template.length + 1 := by rw [layout, List.length_append]; omega
 
 /-- The authored template's finite control runs all its remaining instructions.
@@ -788,7 +792,7 @@ def finish_run (template : Template Γ arity) (output result : List Γ) (state :
       simpa using EvalsToInTime.trans _ 1 (tail.length + 1) _ _ _ first rest
 
 omit [Fintype Γ] [Inhabited Γ] in
-private theorem suffix_index (template preceding rest : Template Γ arity) (layout : template = preceding ++ rest) :
+theorem suffix_index (template preceding rest : Template Γ arity) (layout : template = preceding ++ rest) :
     preceding.length < template.length + 1 := by rw [layout, List.length_append]; omega
 
 /-- The indexed authored control processes every literal and selected hole;
@@ -844,14 +848,14 @@ def emit_run (template preceding rest : Template Γ arity) (layout : template = 
           rw [sameBudget] at joined
           simpa [index, List.append_assoc] using joined
 
-private theorem init_eq (template : Template Γ arity) (input : List (Option Γ)) :
+theorem init_eq (template : Template Γ arity) (input : List (Option Γ)) :
     initList (machine template) input = config template (some (.emit ⟨0, by omega⟩)) none input [] [] [] := by
   simp only [initList, machine, config]
   congr 1
   funext stack
   cases stack <;> simp
 
-private theorem halt_eq (template : Template Γ arity) (result : List Γ) :
+theorem halt_eq (template : Template Γ arity) (result : List Γ) :
     haltList (machine template) result = config template none none [] [] [] result := by
   simp only [haltList, machine, config]
   congr 1
@@ -1062,7 +1066,7 @@ theorem reverse_nil (opening center suffix : List Γ) (state : State (Γ := Γ))
   simp [FinTM2.step, machine, config, Turing.TM2.step, Turing.TM2.stepAux]
 
 omit [Fintype Γ] [Inhabited Γ] in
-private theorem suffix_index (opening center suffix : List Γ) (kind : Kind)
+theorem suffix_index (opening center suffix : List Γ) (kind : Kind)
     (preceding rest : List Γ) (layout : word opening center suffix kind = preceding ++ rest) :
     preceding.length < limit opening center suffix + 1 := by
   have bound := word_length_le opening center suffix kind
@@ -1179,7 +1183,7 @@ def reverse_run (opening center suffix : List Γ) (output result : List Γ)
         EvalsToInTime.trans _ 1 (output.length + 1) _ _ _ first
           (ih (head :: result) (state.1, some head))
 
-private theorem init_eq (opening center suffix : List Γ) (input : List Unit) :
+theorem init_eq (opening center suffix : List Γ) (input : List Unit) :
     initList (machine opening center suffix) input =
       config opening center suffix (some .read) (false, none) input [] [] [] := by
   simp only [initList, machine, config]
@@ -1187,7 +1191,7 @@ private theorem init_eq (opening center suffix : List Γ) (input : List Unit) :
   funext stack
   cases stack <;> simp
 
-private theorem halt_eq (opening center suffix : List Γ) (output : List Γ) :
+theorem halt_eq (opening center suffix : List Γ) (output : List Γ) :
     haltList (machine opening center suffix) output =
       config opening center suffix none (false, none) [] [] [] output := by
   simp only [haltList, machine, config]

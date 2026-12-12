@@ -1,3 +1,5 @@
+module
+
 /-!
 # Protection views, PCID stale marks, and INVPCID coherency
 
@@ -14,6 +16,8 @@ Abstract model of per-row protection views over a single shared address space:
 This file proves the abstract page-table and TLB-coherency laws only.
 Native hardware execution is established separately by host and QEMU evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

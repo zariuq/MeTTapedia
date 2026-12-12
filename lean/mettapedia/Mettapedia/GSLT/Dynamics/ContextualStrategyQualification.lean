@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
 
 /-!
 # Qualified removal and reuse of contextual computations
@@ -14,6 +16,8 @@ state updates and intent duplication. This is not a full CBPV calculus, a
 call-by-need implementation, a cost theorem, or a divergence theorem. In
 particular, this evaluator does not record the cost of a read.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

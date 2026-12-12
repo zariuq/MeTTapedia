@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SemanticCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SemanticCoherence
 
 /-!
 # The regular two-sort fundamental lemma
@@ -10,6 +12,9 @@ its semantic type code.  Keeping those faces in one inductive interpretation
 makes conversion across either boundary explicit and prevents `U1` from being
 silently treated as an inhabitant of the semantic universe.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

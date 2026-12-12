@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
-import Mettapedia.PLN.WorldModel.WMCalculusNativeSpace
+module
+
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
+public import Mettapedia.PLN.WorldModel.WMCalculusNativeSpace
 
 /-!
 # Extensional type spaces are the support of multiplicity world-model spaces
@@ -12,6 +14,9 @@ WM behavioral agreement. Thus this existing type interpretation can consume
 the support of a WM space, but cannot by itself be the semantic authority
 for PLN evidence or multiplicity-sensitive revision.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

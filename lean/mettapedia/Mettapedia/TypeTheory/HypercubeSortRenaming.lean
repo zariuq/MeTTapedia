@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.GenericPureTypeSystem
-import Mettapedia.TypeTheory.HypercubeProfileStratification
+module
+
+public import Mettapedia.GSLT.Dedukti.GenericPureTypeSystem
+public import Mettapedia.TypeTheory.HypercubeProfileStratification
 
 /-!
 # Sort-renaming spans above the two-sort hypercube
@@ -16,6 +18,9 @@ The translated `Type : Kind` axiom and `(Type, Type, Type)` rule then give a
 self-typed sort.  Transporting the maintained Hurkens derivation supplies the
 corresponding inconsistency witness in the generic target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

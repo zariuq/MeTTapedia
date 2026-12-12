@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedAdjunction
-import Mathlib.CategoryTheory.Monad.Adjunction
-import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedAdjunction
+public import Mathlib.CategoryTheory.Monad.Adjunction
+public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 
 /-!
 # The induced quantified-completion monad and complete fold readings
@@ -12,6 +14,9 @@ using its canonical complete function-object comparison. Since quantifier
 qualifications are uniquely determined by the conjunctive object, the
 forgetful functor is full and faithful and multiplication is invertible.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

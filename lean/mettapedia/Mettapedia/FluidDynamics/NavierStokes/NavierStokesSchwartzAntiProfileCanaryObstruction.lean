@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzNonzeroSupport
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedStreamFunction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzNonzeroSupport
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedStreamFunction
 
 /-!
 # Anti-Profile Nonzero-Canary Obstruction
@@ -14,6 +16,8 @@ The nonzero solution interface therefore must track nonzero velocity, not just
 nonzero component profiles or a residual expansion that cancels after
 reconstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

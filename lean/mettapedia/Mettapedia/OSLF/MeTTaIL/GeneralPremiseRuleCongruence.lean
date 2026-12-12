@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
 
 /-! Premise admission depends on the declaration context and operational
 fields. Attaching binding metadata preserves these checks when those fields
 are unchanged. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

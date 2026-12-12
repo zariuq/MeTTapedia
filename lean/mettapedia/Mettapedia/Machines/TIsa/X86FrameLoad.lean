@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86ReadWords
+module
+
+public import Mettapedia.Machines.TIsa.X86ReadWords
 
 /-!
 # Fetched 64-bit frame loads in the original Sail model
@@ -13,6 +15,9 @@ architectural state and loaded bytes. No handler execution is assumed.
 Native helper-output identity, frame-pointer layout linkage, compiler-buffer
 behavior, fuel-prefix and ABI composition are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

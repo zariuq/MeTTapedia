@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSubjectReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantStructuralComputation
-import Mettapedia.GSLT.Core.Ultrainfinite
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSubjectReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantStructuralComputation
+public import Mettapedia.GSLT.Core.Ultrainfinite
 
 /-!
 # Formation-sensitive typing of retained structural executions
@@ -15,6 +17,8 @@ when the root support matches the selected typing rules. Effect-machine
 transitions are not thereby admitted into definitional conversion. A guest
 checker still needs its actual source-to-native execution correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

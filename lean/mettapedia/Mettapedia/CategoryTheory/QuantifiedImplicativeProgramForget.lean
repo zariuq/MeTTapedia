@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ImplicativeProgramTheory
+module
+
+public import Mettapedia.CategoryTheory.ImplicativeProgramTheory
 
 /-!
 # Forgetting complete logic to the actual program theory
@@ -7,6 +9,8 @@ The functor forgets the proposition operations and qualifications while
 retaining each closed program map and its compatible program comparison.
 Its morphisms remain classes of independently supplied weak maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,26 +1,31 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.Core.OccurrenceResolution
-import Mettapedia.GSLT.Core.FiniteResolverMemory
-import Mettapedia.GSLT.Core.InfiniteResolverSafety
-import Mettapedia.GSLT.Core.ResolverAttainment
-import Mettapedia.GSLT.Dynamics.GuardedResolution
-import Mettapedia.GSLT.Compilation.ResolvedCommits
-import Mettapedia.CognitiveArchitecture.GreenhouseRho
-import Mettapedia.Logic.Metaphysics.FiniteShadowSafety
-import Mettapedia.GSLT.Control.FocusedDispatchControls
-import Mettapedia.CognitiveArchitecture.ActiveInferenceVisit
-import Mettapedia.CognitiveArchitecture.CertifiedPolicyScores
-import Mettapedia.CognitiveArchitecture.PurposeRevisionOnTransform
-import Mettapedia.CognitiveArchitecture.ReciprocalInteraction
-import Mettapedia.CognitiveArchitecture.CalibrationTransport
-import Mettapedia.CognitiveArchitecture.CharterRevision
-import Mettapedia.CognitiveArchitecture.RevisionAfterSurprise
-import Mettapedia.GSLT.Compilation.InstalledDemandProfile
-import Mettapedia.GSLT.Control.ContextualValueTransport
-import Mettapedia.CognitiveArchitecture.SampledObservation
-import Mettapedia.CognitiveArchitecture.Agent.ContextCuration
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.Core.OccurrenceResolution
+public import Mettapedia.GSLT.Core.FiniteResolverMemory
+public import Mettapedia.GSLT.Core.InfiniteResolverSafety
+public import Mettapedia.GSLT.Core.ResolverAttainment
+public import Mettapedia.GSLT.Dynamics.GuardedResolution
+public import Mettapedia.GSLT.Compilation.ResolvedCommits
+public import Mettapedia.CognitiveArchitecture.GreenhouseRho
+public import Mettapedia.Logic.Metaphysics.FiniteShadowSafety
+public import Mettapedia.GSLT.Control.FocusedDispatchControls
+public import Mettapedia.CognitiveArchitecture.ActiveInferenceVisit
+public import Mettapedia.CognitiveArchitecture.CertifiedPolicyScores
+public import Mettapedia.CognitiveArchitecture.PurposeRevisionOnTransform
+public import Mettapedia.CognitiveArchitecture.ReciprocalInteraction
+public import Mettapedia.CognitiveArchitecture.CalibrationTransport
+public import Mettapedia.CognitiveArchitecture.CharterRevision
+public import Mettapedia.CognitiveArchitecture.RevisionAfterSurprise
+public import Mettapedia.GSLT.Compilation.InstalledDemandProfile
+public import Mettapedia.GSLT.Control.ContextualValueTransport
+public import Mettapedia.CognitiveArchitecture.SampledObservation
+public import Mettapedia.CognitiveArchitecture.Agent.ContextCuration
 
 /-! # Axiom audit for occurrence policies and controlled Transform executions -/
+
+
+@[expose] public section
 
 #audit_standard_axioms [Mettapedia.GSLT.Core.HistoryResolver, Mettapedia.GSLT.Core.ObservableControl,
   Mettapedia.GSLT.Core.OccurrenceResolution, Mettapedia.GSLT.Core.FiniteResolverMemory,

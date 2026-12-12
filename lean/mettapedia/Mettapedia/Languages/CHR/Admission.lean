@@ -1,9 +1,13 @@
-import Mettapedia.Languages.CHR.Syntax
+module
+
+public import Mettapedia.Languages.CHR.Syntax
 
 /-! Static admission of ground CHR programs. Predicate declarations retain
 arity, guards read head variables, and body-local assignments extend the
 available variables in goal order. Numeric type errors remain explicit
 runtime faults: CHR constraints themselves are not numerically typed. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

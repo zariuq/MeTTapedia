@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionVisitCost
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixCost
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionVisitCost
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixCost
 
 /-! # Price preparation, projection writes and probes together
 For one known batch, compare scanning the authoritative occurrences with
@@ -7,6 +9,8 @@ maintaining a single counted projection and using the cheaper eligible
 access path at each probe. Only candidate tests are avoided by the key;
 build, merge, writes and probe overheads keep their own prices. This is a
 costing decision on an observed workload, not automatic engine routing. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionProbeTradeoff
 open ProjectionMerge (align contents Form ordered)
 open RoundPrefixView (Entries prepare)

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.OccurrenceMask
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.OccurrenceMask
 
 /-!
 # A common pruning law for symbolic observers
@@ -9,6 +11,9 @@ and the original identities of a determinate collection.
 Omitting a merely possible occurrence is unsound, even if it
 cannot itself furnish a certain witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +106,7 @@ theorem source_collect (answer : Subst σ) (pattern : Term σ) (atoms : List (Sy
 
 namespace Examples
 
-private def keys : List (ℕ × Observation) := [(7, .assured), (8, .impossible), (9, .assured)]
+def keys : List (ℕ × Observation) := [(7, .assured), (8, .impossible), (9, .assured)]
 
 theorem a_discarded_impossible_occurrence_keeps_both_equal_matches :
     gather Prod.fst Prod.snd (keys.filter (fun pair => pair.1 != 8)) = some [7, 9] := by decide +kernel

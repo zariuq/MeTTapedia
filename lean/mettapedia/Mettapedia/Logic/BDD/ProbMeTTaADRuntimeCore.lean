@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
 
 /-!
 # ProbMeTTa AD Runtime Core
@@ -29,6 +31,8 @@ Negative example:
   definitionally equal to `expandAD`; instead it provides a clean bridge back to
   the normalized AD source language already formalized in Lean.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

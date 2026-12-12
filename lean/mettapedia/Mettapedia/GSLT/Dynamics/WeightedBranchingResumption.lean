@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.Dynamics.WeightedResumption
-import Mettapedia.GSLT.Core.BoundedSelection
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Core.WeightOrderedSelection
-import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
-import Mathlib.Data.List.OfFn
-import Mathlib.Algebra.Group.Hom.Defs
-import Mathlib.Data.List.Flatten
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Dynamics.WeightedResumption
+public import Mettapedia.GSLT.Core.BoundedSelection
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Core.WeightOrderedSelection
+public import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Algebra.Group.Hom.Defs
+public import Mathlib.Data.List.Flatten
+public import Mathlib.Logic.Relation
 
 /-!
 # Weighted branching coalgebras as free resumptions
@@ -20,6 +22,9 @@ The free unfolding and the direct weighted frontier recursion are independent
 algorithms. Their comparison theorem preserves both returned answers and open
 states. Its resumption law keeps the accumulated coefficient in execution order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2572,7 +2577,7 @@ end Histories
 
 namespace Controls
 
-private def effectful : Callback (Nat × Nat) Nat Nat Bool Nat :=
+def effectful : Callback (Nat × Nat) Nat Nat Bool Nat :=
   fun job => .inl (some (.inr job.1), job.2 + 1)
 
 /-- The next callback receives the completed normalization's world.
@@ -2589,7 +2594,7 @@ theorem empty_snapshot_still_normalizes :
     contributions (indexedSource effectful (pureMultiply id)) 1 ⟨[], 0, (2, 10)⟩ =
       [(.inl ⟨[], 0, .inr 2, 11⟩, 1)] := rfl
 
-private def duplicates : Callback Bool Nat (List Nat) Bool Nat
+def duplicates : Callback Bool Nat (List Nat) Bool Nat
   | false => .inr [(true, 0), (true, 0)]
   | true => .inl (some (.inr 7), [9])
 

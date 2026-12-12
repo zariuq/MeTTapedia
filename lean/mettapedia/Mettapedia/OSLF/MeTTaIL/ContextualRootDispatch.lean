@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Root-indexed contextual-rule dispatch
@@ -9,6 +11,9 @@ application root may be removed before matching without changing that list.
 The result is a reusable optimization and a convenient exactness lemma; it
 does not select a first rule or assume determinism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

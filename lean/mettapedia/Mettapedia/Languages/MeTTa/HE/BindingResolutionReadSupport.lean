@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.Types
-import Mettapedia.Languages.MeTTa.HE.EqualityClosure
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Types
+public import Mettapedia.Languages.MeTTa.HE.EqualityClosure
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Assignment read support for equality-aware HE resolution
@@ -20,6 +22,9 @@ The same holds of `applyFull`, the application of bindings to an atom that the
 HE evaluator performs: its support is the support of each variable occurrence.
 It makes no claim about an interpreter, mutable C storage, or pointer lifetime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

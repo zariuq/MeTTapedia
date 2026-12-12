@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveAdjunction
-import Mathlib.CategoryTheory.Monad.Adjunction
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveAdjunction
+public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
 # The conjunctive construction monad and its complete fold readings
@@ -9,6 +11,9 @@ theory contains the added vocabulary; multiplication is the independently
 interpreted counit, which folds the second added truth and conjunction into
 the first operations while retaining every old object and arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

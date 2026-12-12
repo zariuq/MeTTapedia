@@ -1,6 +1,96 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Replay
-import Mettapedia.Languages.MM0.Presentation.AdmissionControls
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Replay
+public import Mettapedia.Languages.MM0.Presentation.AdmissionControls
+
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Replay
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
+import all Mettapedia.Languages.MM0.Presentation.AdmissionControls
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.List.Erase
+import all Init.Data.List.Find
+import all Init.Control.Except
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.Languages.MM0.Presentation.AdmissionData
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+import all Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
+import all Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
+import all Mettapedia.Languages.MM0.Kernel.ProofChecking
+import all Mettapedia.Languages.MM0.Kernel.SpecificationAdmission
+import all Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionExecution
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Candidate
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Comparison
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.NormalForms
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Restriction
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.SeparatedTables
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Termination
+
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
+import all Init.WF
+import all Init.SizeOf
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Encoding
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Instantiation
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Letters
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Lists
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Lookup
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Naturals
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Obstruction
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Overlap
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.SharedHost
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Simulation
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.SmallPrograms
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Translation
+import all Init.Data.Nat.Bitwise.Basic
+@[expose] public section
 
 /-!
 # The admission of a development, run by the candidate
@@ -50,6 +140,7 @@ is `Stores.run_result_iff`.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Logic.HostingStyles.StoredPrograms
 
@@ -332,7 +423,7 @@ theorem restatedDevelopment_data :
     Mettapedia.Languages.MM0.Presentation.ComputationalDeclaration.encodeSort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals,
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeTheorem,
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeProof,
@@ -360,7 +451,7 @@ theorem restatedTheory_data :
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeTheorems,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals,
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeTheorem,
     Mettapedia.Languages.MM0.Presentation.ComputationalArguments.encodeExpressions,
@@ -374,7 +465,7 @@ theorem undeclaredSort_data :
   simp [encodeAdmissions, encodeAdmission,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals]
 
 /-- **The trace of the admission of the development**: 343 steps, each the

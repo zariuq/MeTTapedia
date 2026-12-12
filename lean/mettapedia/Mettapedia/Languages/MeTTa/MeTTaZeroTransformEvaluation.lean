@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.MeTTaZeroWorkClosure
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZeroWorkClosure
 
 /-!
 # Evaluation as one transform that routes between work and answers
@@ -42,6 +44,9 @@ exactly when the runner completes with it (`loop_delivers_iff_runner_completes`)
   program that interprets nothing, the evaluative destination delivers exactly the instance
   (`evaluative_eq_raw_of_empty_program`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZero
 

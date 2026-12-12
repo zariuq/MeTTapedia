@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.List.Basic
 
 /-!
 # Admission laws for prepared collection regions
@@ -14,6 +16,8 @@ The fold model separates extensional results from representation cost. Copying
 the previous accumulator before every prepend computes the same list as sharing
 it, but its accumulated copy count is triangular rather than linear.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

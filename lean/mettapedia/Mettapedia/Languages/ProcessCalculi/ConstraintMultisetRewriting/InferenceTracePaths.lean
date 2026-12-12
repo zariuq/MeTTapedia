@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferencePathFunctor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferencePathFunctor
 
 /-!
 # Canonical path presentation of each existing selected trace
@@ -8,6 +10,9 @@ edge. Recovering its bundled trace is exactly the input trace. Arbitrary
 paths may choose other intermediate boards; no converse equality of such
 paths or injectivity of the logical projection is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

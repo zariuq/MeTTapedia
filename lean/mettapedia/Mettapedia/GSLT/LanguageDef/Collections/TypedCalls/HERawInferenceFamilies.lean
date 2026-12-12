@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRawTypes
-import Mettapedia.Languages.MeTTa.HE.RawReducedTypes
-import Mettapedia.Languages.MeTTa.HE.AtomComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRawTypes
+public import Mettapedia.Languages.MeTTa.HE.RawReducedTypes
+public import Mettapedia.Languages.MeTTa.HE.AtomComparison
+
+@[expose] public section
 
 /-!
 # Serving recursive HE type families with raw binding classes
@@ -47,3 +51,5 @@ def indexedSource (object : RawReducedTypes.UndefinedObject) (profile : RawBindi
     lookup := some (HEImportedRawTypes.lookup freshName) }
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawInferenceFamilies
+
+end

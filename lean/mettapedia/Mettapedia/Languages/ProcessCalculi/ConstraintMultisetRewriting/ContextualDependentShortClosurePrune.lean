@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosureClosed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosureClosed
 
 /-!
 # The stratified Miller class under pruning and intersection
@@ -14,6 +16,9 @@ by the answer), and under the **intersection progress** (`stratifiedMiller_inter
 instantiated intersection equation, certified valid), whatever the other equations of the store are and whether or
 not they mention `G`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

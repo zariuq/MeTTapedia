@@ -1,10 +1,12 @@
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Sigma
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
-import Mathlib.LinearAlgebra.Finsupp.LSum
+module
+
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Sigma
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+public import Mathlib.LinearAlgebra.Finsupp.LSum
 
 /-!
 # Single-species Behr–Krivine rule algebra with read and exhaust structure
@@ -32,6 +34,8 @@ We construct:
 4. Exact associativity `(A * B) * C = A * (B * C)` and `Semiring SingleRuleAlgebra`,
    deduced conceptually from faithfulness of `occRho1`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -412,7 +416,7 @@ noncomputable def occRule1 (r : SingleRule) (c : OccCount) : OccCount →₀ ℕ
   occStepOn r (canonU c.1) (canonR c.1 c.2.1) (canonN c.1 c.2.1 c.2.2)
 
 /-- Linear scaling map `k ↦ k • v` into `OccCount →₀ ℕ`. -/
-private noncomputable def scaleOcc (v : OccCount →₀ ℕ) : ℕ →ₗ[ℕ] (OccCount →₀ ℕ) where
+noncomputable def scaleOcc (v : OccCount →₀ ℕ) : ℕ →ₗ[ℕ] (OccCount →₀ ℕ) where
   toFun k := k • v
   map_add' a b := add_smul a b v
   map_smul' a b := by simp [mul_smul]

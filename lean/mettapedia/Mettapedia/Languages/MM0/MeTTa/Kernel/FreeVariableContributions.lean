@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.FreeVariableImages
-import Mettapedia.Languages.MM0.MeTTa.Kernel.NaturalDifference
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.FreeVariableImages
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.NaturalDifference
 
 /-!
 # Binder contributions in the retained MM0 source
@@ -8,6 +10,9 @@ The actual source resolves declared binder images, removes exactly those
 occurrences from each regular argument, and concatenates the remaining lists.
 Bound arguments contribute no occurrences. Every branch is read-only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,9 +34,9 @@ private def casesOf (body : Atom) : SpaceSemantics.Cases :=
   | .expression [_, _, .expression rows] => (readCases rows).getD []
   | _ => []
 
-private def free_contributionsEquation : SpaceSemantics.Equation :=
+def free_contributionsEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 171)[170]'(by decide +kernel)
-private def free_contributionsEnvironment (target full arguments formal free_lists : Atom) : Subst :=
+def free_contributionsEnvironment (target full arguments formal free_lists : Atom) : Subst :=
   [("free-lists", free_lists), ("formal", formal), ("arguments", arguments), ("full", full), ("target", target)]
 private theorem free_contributions_unique :
     program.equations.filter (fun entry => entry.head == "mm0:free-contributions") = [free_contributionsEquation] := by decide +kernel
@@ -187,7 +192,7 @@ private theorem free_contribution_tail_cases_shape :
       (.expression [.symbol "Some", .var "rest"], free_contribution_tailBody1),
       (.var "mm0Malformed", .symbol "MM0:Malformed")] := by decide +kernel
 
-private def freeListsValue (values : List (List Nat)) : Atom := listValue (values.map indicesValue)
+def freeListsValue (values : List (List Nat)) : Atom := listValue (values.map indicesValue)
 
 private theorem tail_body_returns (state : State) (free : List Nat) (tail : Option (List Nat)) :
     PureReturns program (free_contribution_tailEnvironment (indicesValue free) (resultValue tail)) state

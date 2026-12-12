@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelContexts
-import Mettapedia.OSLF.Syntax.RhoScopedEquationEventControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelContexts
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationEventControls
 
 /-!
 # Complete readout of the declared rho reaction contexts
@@ -10,6 +12,9 @@ process class. Conversely every such class is realized by a permitted raw
 path. The readout includes both parallel positions and arbitrary stored
 siblings; no input, payload, drop or quotation position is enabled.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

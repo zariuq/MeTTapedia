@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmittedWrapperExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmittedWrapperExecution
 
 /-! Every finite independent source evaluation has a completed execution
 through the named entry of an admitted emitted O0 module. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

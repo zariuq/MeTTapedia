@@ -1,0 +1,3 @@
+; The same, with "an abstraction of type Bool is true" said outright instead of ruled out. Refused.
+(theorem canonical_forms_bool ((v (value $t)) (h (typed $t bool))) (is-bool $t)
+  (induct v (v_abs () (bool-tru)) (v_tru () (bool-tru)) (v_fls () (bool-fls))))

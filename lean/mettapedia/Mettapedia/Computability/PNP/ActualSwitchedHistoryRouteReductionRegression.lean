@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedHistoryRouteReduction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedHistoryRouteReduction
 
 /-!
 # Regression checks for actual switched-history route reduction
@@ -7,6 +9,8 @@ These checks keep the remaining manuscript-facing switched-history route tied to
 the existing finite-image obligations, rather than letting it drift into a new
 bridge principle.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

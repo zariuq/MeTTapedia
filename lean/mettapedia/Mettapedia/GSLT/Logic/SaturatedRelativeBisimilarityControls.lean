@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Logic.ObserverDetermination
-import Mettapedia.GSLT.Dynamics.UnfoldingTraversal
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Logic.ObserverDetermination
+public import Mettapedia.GSLT.Dynamics.UnfoldingTraversal
 
 /-!
 # Controls for saturated relative bisimilarity and observer determination
@@ -26,6 +28,8 @@ Three small systems, each a negative control for one tempting claim.
   coarse one (`release`).  Consequently there are classes `A ≤ B` with
   `A.determined obs ≰ B.determined obs` (`determined_not_monotone`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

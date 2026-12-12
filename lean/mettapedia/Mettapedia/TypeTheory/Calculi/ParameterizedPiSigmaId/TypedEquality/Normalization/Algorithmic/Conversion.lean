@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Basic
 
 /-!
 # Changing the context and the type of an algorithmic comparison
@@ -10,6 +12,8 @@ same former and equal components, so each comparison is made at the new
 components. Spines keep their comparison; the type their head assigns is
 replaced by an equal one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

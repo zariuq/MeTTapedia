@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Agent.RevisionLineage
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.RevisionLineage
 
 /-!
 # Occurrence-indexed patienthood and observer-indexed wellbeing
@@ -13,6 +15,8 @@ two observationally equivalent occurrences need not have interchangeable
 welfare evidence.  No personal-identity relation or scalar aggregation is
 chosen here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

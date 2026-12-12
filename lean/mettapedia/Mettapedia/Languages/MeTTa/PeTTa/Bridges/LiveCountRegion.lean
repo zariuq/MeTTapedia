@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
 
 /-!
 # A counted match region of the ordinary live space evaluator
@@ -14,6 +16,9 @@ loop computes its terminal count without constructing the collection of
 template results. Soundness is a path to the same complete configuration in
 the live PeTTa evaluator, including the store and suspended caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -139,10 +144,10 @@ theorem run_append (query : Query) (bindings : Subst) (left right : List Atom) (
       run query bindings ⟨left, initial⟩ + run query bindings ⟨right, 0⟩ := by
   simp [run_count, List.countP_append, Nat.add_assoc]
 
-private def localControl (base : Configuration) (control : Control) : Configuration :=
+def localControl (base : Configuration) (control : Control) : Configuration :=
   {base with control, frames := []}
 
-private abbrev LivePath := LiveRegistry.theory.MultiStep
+abbrev LivePath := LiveRegistry.theory.MultiStep
 
 private theorem liveInstruction {before after : Configuration}
     (step : Eval.step (SpaceSemantics.index before.state.core) before = some after) :

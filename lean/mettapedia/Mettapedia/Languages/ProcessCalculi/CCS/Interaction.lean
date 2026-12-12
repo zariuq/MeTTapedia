@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.LanguageDef
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.LanguageDef
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
 
 /-!
 # CCS as an interactive GSLT
@@ -12,6 +14,9 @@ that must match are the names the two prefixes carry.
 
 The closed controls react on a private name, so that the processes they mention have no free name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

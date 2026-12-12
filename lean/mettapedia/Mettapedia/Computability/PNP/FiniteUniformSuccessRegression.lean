@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteUniformSuccess
+module
+
+public import Mettapedia.Computability.PNP.FiniteUniformSuccess
 
 /-!
 # Regression checks for finite uniform bit-budget success bounds
@@ -7,6 +9,8 @@ These wrappers pin the bit-budget specialization of the finite uniform ERM
 success theorem.  They keep the grassroots PNP compression route connected to
 the explicit `2^s` code budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteUniformSuccessRegression
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Definitions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Definitions
 
 /-!
 # Pattern telescopes
@@ -15,6 +17,8 @@ matching substitution that instantiates the pattern at a given argument list
 whose scrutinee is `k a₁ ⋯ aₐ`; instantiating the pattern by the match gives
 back the arguments with the scrutinee replaced by the constructor form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

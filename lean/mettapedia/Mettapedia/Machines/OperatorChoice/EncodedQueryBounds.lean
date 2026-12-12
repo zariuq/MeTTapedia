@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.QueryLowerBound
+module
+
+public import Mettapedia.Machines.Cursor.QueryLowerBound
 
 /-!
 # Query lower bounds relative to precomputed encodings
@@ -17,6 +19,8 @@ explicit preprocessing read show why a zero-query online phase is compatible
 with the fresh-input lower bound. Footprint cardinality is not a claim about
 the encoding's size, preprocessing time, CPU instructions, or wall time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

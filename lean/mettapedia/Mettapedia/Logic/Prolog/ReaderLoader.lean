@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderSource
+module
+
+public import Mettapedia.Logic.Prolog.ReaderSource
 
 /-!
 # Sequential Prolog source loading
@@ -12,6 +14,9 @@ execute arbitrary directives nor imports host state. A runtime loader can
 execute a directive and return the resulting table; the pinned-source reader
 can use the checked read-time operator profile in `ReaderDirective`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderLoader
 
@@ -53,7 +58,7 @@ structure Result where
 structure StatefulResult (state : Type) extends Result where
   state : state
 
-private def loadTokensStateAux (processor : Processor state epsilon) : Nat ->
+def loadTokensStateAux (processor : Processor state epsilon) : Nat ->
     state -> ReaderOperator.Table -> List ReaderLexer.Token ->
     List ReaderSource.Form -> Except (Error epsilon) (StatefulResult state)
   | 0, _, _, _, _ => .error .exhaustedInputMeasure
@@ -86,7 +91,7 @@ def loadSourceStateWith (processor : Processor state epsilon)
   | .error error => .error (.lexer error)
   | .ok tokens => loadTokensStateWith processor initialState operators tokens
 
-private def liftEffect (effect : Effect epsilon) : Processor Unit epsilon :=
+def liftEffect (effect : Effect epsilon) : Processor Unit epsilon :=
   fun form _ operators => do
     let nextOperators <- effect form operators
     pure { state := (), operators := nextOperators, retain := true }

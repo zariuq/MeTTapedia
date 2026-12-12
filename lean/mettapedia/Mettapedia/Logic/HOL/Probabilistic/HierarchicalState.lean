@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Probabilistic.Semantics
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
+module
+
+public import Mettapedia.Logic.HOL.Probabilistic.Semantics
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
 
 /-!
 # Hierarchical States for Probabilistic HOL
@@ -19,6 +21,8 @@ The key choice is to represent higher-order uncertainty as a probability
 distribution over probability measures on a fixed indexed model space, rather
 than as an explicit tower of nested probability syntax.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Probabilistic
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.Layouts
-import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
-import Mettapedia.GSLT.Core.SemanticInvariant
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.Layouts
+public import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
+public import Mettapedia.GSLT.Core.SemanticInvariant
 
 /-!
 # Cell and array interfaces to the same finite sequence
@@ -15,6 +17,9 @@ observation. The semantic observer may read a whole suffix; execution need
 not construct that observation. Closedness is an admission condition of this
 finite-sequence interface, not a restriction on the general list layout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

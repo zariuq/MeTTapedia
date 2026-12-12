@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.Domination
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.Domination
 
 /-!
 # Controls for probabilistic GSLTs and their distances
@@ -23,6 +25,9 @@ probability at least `1/4`.
   discount `c` the support distance of `biased` and `doomed` is at least `c`,
   above their Kantorovich distance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

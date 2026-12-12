@@ -1,12 +1,16 @@
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalPluginFamilies
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalSparseThreshold
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdSurjective
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalPluginFamilies
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalSparseThreshold
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdSurjective
 
 /-!
 # CruxSynthesisRegressionKpolyVisibleActualLocalExamples
 
 Concrete surjective actual-local visible-width regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

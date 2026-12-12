@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionOddCutoff
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionOddCutoff
 
 /-!
 # Yang-Mills Odd-Cutoff Extraction Regression
@@ -6,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.ExtractionOddCutoff
 Regression wrappers for the odd-cutoff obstruction on the manuscript's
 even-dimensional extraction surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

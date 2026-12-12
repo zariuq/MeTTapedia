@@ -1,4 +1,6 @@
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # P vs NP crux: feature-preserving involutions force exact `1/2` accuracy
@@ -14,6 +16,8 @@ Then any classifier depending only on `u` has exactly `1/2` average accuracy.  I
 any proposed feature-collapse theorem that removes the component changed by the involution
 cannot support a domination argument.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

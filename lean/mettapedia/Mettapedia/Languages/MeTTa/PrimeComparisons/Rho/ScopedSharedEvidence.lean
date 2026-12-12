@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServiceWire
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Emission
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServiceWire
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Emission
 
 /-!
 # Shared explicit evidence for the scoped native rho profile
@@ -16,6 +18,8 @@ Comparison counts are distinct from a whole checker machine clock. The
 complete-image equality machine below charges its own binary-word steps,
 with serialization and cache access left as separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -188,7 +192,7 @@ theorem comparison_work_le (claim : Claim) (proof : Proof) :
     (Shared.checkJudgmentsWithWork proof claim).2.2 ≤ 2 * proof.rows.length + 1 := by
   have actual := Shared.checkJudgments_work_le proof claim
   have inventory := premiseSlots_le proof.rows
-  exact ⟨actual.1, by omega⟩
+  exact ⟨actual.1, Nat.le_trans actual.2 (Nat.add_le_add_right inventory 1)⟩
 
 theorem accepted_comparison_work (claim : Claim) (proof : Proof)
     (accepted : checkClaim claim proof = true) :
@@ -242,7 +246,7 @@ def reference_outputs (table : List Claim) (rule : Row)
 
 /-- The arity is fixed by the decoded original rule. No extra or missing
 reference can be ignored by the row decoder. -/
-private def references : (arity : Nat) → Codec (Fin arity → Nat)
+protected def references : (arity : Nat) → Codec (Fin arity → Nat)
   | 0 =>
       { put := fun _ => .atom 0
         get := fun data => if data = .atom 0 then some Fin.elim0 else none
@@ -252,13 +256,14 @@ private def references : (arity : Nat) → Codec (Fin arity → Nat)
           funext index
           exact Fin.elim0 index }
   | arity + 1 =>
-      (Codec.prod Codec.nat (references arity)).mapped
+      (Codec.prod Codec.nat (Storage.references arity)).mapped
         (fun value => (value 0, fun index => value index.succ))
         (fun value => some (Fin.cases value.1 value.2))
         (fun value => by
           apply congrArg some
           funext index
           cases index using Fin.cases <;> rfl)
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedSharedEvidence.Storage (references)
 
 /-- All original rule fields and all premise references survive storage. -/
 def row : Codec Row :=
@@ -280,12 +285,13 @@ existing compact- and tree-proof external formats are unchanged. -/
 abbrev Packet := Σ context : Ctx sig, Σ _sort : Srt,
   EquationRequest context.length × Proof
 
-private def payload : Codec Packet :=
+protected def payload : Codec Packet :=
   Codec.sigma (Codec.list Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices.sorts) fun context =>
     Codec.sigma Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices.sorts fun _ =>
       Codec.prod
         (Codec.prod (ScopedServiceWire.termRequest context.length)
           (ScopedServiceWire.termRequest context.length)) proof
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedSharedEvidence.Storage (payload)
 
 /-- The version selects the graph role; the original fixed declaration
 header retains every installed rho declaration and its actual native type. -/

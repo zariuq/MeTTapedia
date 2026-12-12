@@ -1,4 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Syntax.Settler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Syntax.Settler
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Syntax.Settler
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Multiset.Defs
+@[expose] public section
 
 /-!
 # The interpreter's add row on the converting step
@@ -308,3 +316,5 @@ end NativeTypesOnTheStep.Computing.Syntax
 #print axioms NativeTypesOnTheStep.Computing.Syntax.boolRow_refused
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
+
+end

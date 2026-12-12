@@ -1,3 +1,5 @@
+module
+
 -- SPDX-License-Identifier: Apache-2.0
 
 /-
@@ -6,8 +8,34 @@ Purpose: Indexed views of retained alternative banks, their erasure laws,
   and the exact conversion obligations at the executable boundary.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.IndexedAlternativeBank
 
@@ -64,7 +92,7 @@ def toControl
     {resources : List RetainedAlternativeSegment}
     {base : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
     (control : IndexedControl resources base) :
-    control.toControl.alts = flattenOwnedAlts resources base := rfl
+    control.toControl.alts = flattenOwnedAlts resources base := by rfl
 
 /-- Forget an ordinary control's alternative list while retaining every other
 field.  Recovering the original control is deliberately a separate theorem:
@@ -126,7 +154,7 @@ def toOpenConf
     {resources : List RetainedAlternativeSegment}
     {base : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
     (state : IndexedOpenConf resources base) :
-    state.toOpenConf.control.alts = flattenOwnedAlts resources base := rfl
+    state.toOpenConf.control.alts = flattenOwnedAlts resources base := by rfl
 
 def ofOpenConf
     {resources : List RetainedAlternativeSegment}
@@ -166,7 +194,7 @@ def pullAux
     {resources : List RetainedAlternativeSegment}
     {base : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
     (state : IndexedOpenConf resources base) :
-    state.pullAux = Mettapedia.Languages.MeTTa.PLeaTTa.pullAux (flattenOwnedAlts resources base) := rfl
+    state.pullAux = Mettapedia.Languages.MeTTa.PLeaTTa.pullAux (flattenOwnedAlts resources base) := by rfl
 
 /-- Cached pulling is likewise definitionally tied to the indexed bank. -/
 def pullAuxTracked
@@ -182,7 +210,7 @@ def pullAuxTracked
     (state : IndexedOpenConf resources base) :
     state.pullAuxTracked =
       Mettapedia.Languages.MeTTa.PLeaTTa.pullAuxTracked state.toOpenConf.control.barriers
-        (flattenOwnedAlts resources base) := rfl
+        (flattenOwnedAlts resources base) := by rfl
 
 end IndexedOpenConf
 
@@ -230,7 +258,7 @@ real source occurrence while the certified conservative scan emits no
 alternative.  Any useful index must therefore describe a whole retained
 region, including zero-width regions, rather than index each `Alt` by one
 source clause. -/
-private def wrongArityClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def wrongArityClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := []
     result := .sym "result"
     body := [] }
@@ -560,3 +588,5 @@ theorem ground_two_frame_root_closed_indexed_pull_is_inhabited
       classified⟩
 
 end Mettapedia.Languages.MeTTa.PLeaTTa.IndexedAlternativeBank
+
+end

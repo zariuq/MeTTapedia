@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.PLN_KS_Bridge
-import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
-import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
+module
+
+public import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+public import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
+public import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
 
 /-!
 # BinaryEvidence/Probability Decision Tree (PLN + NARS)
@@ -36,6 +38,8 @@ Use the strongest layer justified by assumptions:
 - NARS mirror includes implementation guards:
   `NARSMettaTruthFunctions.truthRevision`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Comparisons.SemanticsDecisionTree
 

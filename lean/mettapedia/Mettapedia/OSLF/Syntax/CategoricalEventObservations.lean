@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.EventGraphSlice
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.EventGraphSlice
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
 # Event evidence and its least reduction observation
@@ -14,6 +16,9 @@ predicate. The construction is left adjoint to forgetting the predicate.
 Only image existence is assumed here; preservation under substitution or
 base change requires further hypotheses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,7 +35,7 @@ noncomputable section
 variable {D : Type u} [Category.{v} D]
 variable (programs : D) [HasBinaryProduct programs programs]
 
-private abbrev Pairs := programs ⨯ programs
+abbrev Pairs := programs ⨯ programs
 
 /-- A reduction predicate justified by a retained graph of firing events. -/
 structure Observation where

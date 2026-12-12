@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentBoundaryRefinement
-import Mettapedia.GSLT.LanguageDef.CostSemanticSection
-import Mettapedia.GSLT.LanguageDef.Cost.CodeAuthority
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentBoundaryRefinement
+public import Mettapedia.GSLT.LanguageDef.CostSemanticSection
+public import Mettapedia.GSLT.LanguageDef.Cost.CodeAuthority
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
 
 /-!
 # A real rho principal grafted into a static quotation frame
@@ -16,6 +18,9 @@ restoration is exact, and its literal code introduces no current authority.
 These controls do not compile every original rho term, interpret complete
 source commitments, or assert an unfunded operational communication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,17 +1,21 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationTickets
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationRecordSelection
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedAtomPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnOffers
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationTickets
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationRecordSelection
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedAtomPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnOffers
 
 /-! Select the condition catalogue of the reached HE instruction. These
 catalogues authorize replies to the shared Transform rules; they do not
 perform the transition. A failed catalogue is distinct from an available
 catalogue whose list is empty. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -103,7 +107,7 @@ inductive Work (source : Provider Context World) (p : Policy) (world : World) (l
   | selectedBody {task : Task} (checked : HEBodyOffers.Selected retained (source.environment.view world label) p task) :
       Work source p world label retained allowance task
 
-private def ordinaryWork (source : Provider Context World) (p : Policy) (world : World) (label : Context)
+protected def ordinaryWork (source : Provider Context World) (p : Policy) (world : World) (label : Context)
     (retained : List String) (allowance : Nat) (book : Book) (task : Task) :
     Option (Work source p world label retained allowance task) := do
   let env := source.environment
@@ -137,6 +141,7 @@ private def ordinaryWork (source : Provider Context World) (p : Policy) (world :
             (HEMinimalOffers.compile env.dispatch p allowance task).map Work.minimal
           else
             (HEApplicationOffers.prepare task).map Work.application
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedOffers (ordinaryWork)
 
 def prepareWork (source : Provider Context World) (p : Policy) (world : World) (label : Context)
     (retained : List String) (allowance : Nat) (book : Book) (task : Task)

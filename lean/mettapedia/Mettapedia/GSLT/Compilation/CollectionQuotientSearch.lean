@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.RepresentativeSearch
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
+module
+
+public import Mettapedia.GSLT.Compilation.RepresentativeSearch
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
 
 /-! # Search from a certified enumeration of equation classes
 
@@ -8,6 +10,9 @@ of one-step successor classes. These data supply the representative-search
 contract. For closed ρ processes this uses the depth-one COMM enumerator
 and the canonical form including quote/drop and the parallel laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
 
 /-!
 # Authored Three-Phase Protocol → MM2 Work Queue
@@ -29,6 +31,9 @@ This means pattern matching happens against the original space, and the
 match+sink pipeline reduces to `Finset.erase` + `Finset.union` — exactly
 what the abstract phase steps do.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

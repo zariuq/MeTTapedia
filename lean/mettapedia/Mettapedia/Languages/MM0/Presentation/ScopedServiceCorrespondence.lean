@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MM0.Presentation.ScopedServiceProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ScopedServiceProgram
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory

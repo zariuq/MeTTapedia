@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.SuffixForwarding
+module
+
+public import Mettapedia.Machines.Cursor.SuffixForwarding
 
 /-!
 # Forwarded table stores
@@ -27,6 +29,8 @@ action, its destination is the generator's unbound answer variable, no
 delayed goal or type obligation waits on it, and both inputs are ground. Here
 it is a premise, not a theorem about the machine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

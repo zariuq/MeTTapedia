@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionDecisionList
-import Mettapedia.Computability.PNP.SharedExactZABERMInterface
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionDecisionList
+public import Mettapedia.Computability.PNP.SharedExactZABERMInterface
 
 /-!
 # P vs NP crux: final shared exact ZAB ERM obstruction
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.SharedExactZABERMInterface
 This module records the final `BitVec n` exact-surface obstruction for the
 named shared-basis exact ERM family and manuscript-facing ERM recovery data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

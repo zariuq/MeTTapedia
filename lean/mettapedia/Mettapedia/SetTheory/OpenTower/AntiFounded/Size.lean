@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
 
 /-!
 # At height `ω` the anti-founded stage is uncountable
@@ -14,6 +16,9 @@ members at every step, so it is hereditarily finitely branching (`stream_mem_bra
 distinct sets give distinct streams (`stream_injective`): `∅ ∈ streamAt A n` exactly when
 `n ∈ A` (`empty_mem_streamAt_iff`). No stream is well-founded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

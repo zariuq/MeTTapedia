@@ -1,17 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionScope
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionScope
 
 /-! Ownership and byte-comparison controls. No machine code is executed. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.NativeExecutionScope
 
-private def handle : NativeOps.Address := ⟨1, 0, []⟩
-private def other : NativeOps.Address := ⟨2, 0, []⟩
-private def request : Request := ⟨⟨[195], [], []⟩, ⟨1, by decide +kernel⟩⟩
-private def observed : Observation := ⟨request, [7]⟩
-private def replacement : Observation := ⟨request, [9]⟩
-private def scope : Scope := complete [] handle observed
+def handle : NativeOps.Address := ⟨1, 0, []⟩
+def other : NativeOps.Address := ⟨2, 0, []⟩
+def request : Request := ⟨⟨[195], [], []⟩, ⟨1, by decide +kernel⟩⟩
+def observed : Observation := ⟨request, [7]⟩
+def replacement : Observation := ⟨request, [9]⟩
+def scope : Scope := complete [] handle observed
 
 theorem completed_output_readable : targetOutput scope (some handle) = some [7] := by
   decide +kernel
@@ -54,7 +58,7 @@ theorem reused_handle_refuses_old_output :
     targetMatches (complete (targetRelease scope (some handle)) handle replacement)
       (some handle) request.inputs [7] = false := by decide +kernel
 
-private def emptyObserved : Observation :=
+def emptyObserved : Observation :=
   ⟨⟨request.inputs, ⟨0, by decide +kernel⟩⟩, []⟩
 
 theorem completed_empty_output_is_present :

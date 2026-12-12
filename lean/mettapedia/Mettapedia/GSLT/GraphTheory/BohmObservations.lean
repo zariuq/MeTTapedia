@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.BohmTree
-import Mettapedia.GSLT.GraphTheory.ParallelReduction
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmTree
+public import Mettapedia.GSLT.GraphTheory.ParallelReduction
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Mathematical finite-depth Böhm observations
@@ -11,6 +13,8 @@ head extractor, reduction relation, and finite tree datatype are shared with
 the existing graph-lambda development. No graph realization or maximality
 theorem is assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

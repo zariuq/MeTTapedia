@@ -1,75 +1,77 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping
-import Mettapedia.Languages.MeTTa.PeTTa.TableReuse
-import Mettapedia.Languages.MeTTa.PeTTa.Answers
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformControls
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformQuery
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRunner
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Answers
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.FaultObservation
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
-import Mettapedia.Languages.MeTTa.PeTTa.UpstreamAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.PythonTextBoundary
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataNormalizedExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ContextualRuleExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ModuleAssemblyExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationContextExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleJobExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleDriverExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramDriverExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramResumptionExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerPartrec
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerEmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RhoCanonicalEmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RhoLexCanonicalExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RhoRunnerExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes
-import Mettapedia.Languages.MeTTa.PeTTa.DispatchCoverage
-import Mettapedia.Languages.MeTTa.PeTTa.BodyClosureFusion
-import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
-import Mettapedia.Languages.MeTTa.PeTTa.FunctionFreeLPBridge
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
-import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
-import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
-import Mettapedia.Languages.MeTTa.PeTTa.StdLib
-import Mettapedia.Languages.MeTTa.PeTTa.GroundedOracle
-import Mettapedia.Languages.MeTTa.PeTTa.PrologBridge
-import Mettapedia.Languages.MeTTa.PeTTa.TranslateExpr
-import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
-import Mettapedia.Languages.MeTTa.PeTTa.BindingForms
-import Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
-import Mettapedia.Languages.MeTTa.PeTTa.CallArityDispatch
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGroundProvider
-import Mettapedia.Languages.MeTTa.PeTTa.DispatchErrorScope
-import Mettapedia.Languages.MeTTa.PeTTa.RaiseFree
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.DeclarativeSpec
-import Mettapedia.Languages.MeTTa.PeTTa.SemanticForms
-import Mettapedia.Languages.MeTTa.PeTTa.ProfileBridge
-import Mettapedia.Languages.MeTTa.PeTTa.ScopeContract
-import Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
-import Mettapedia.Languages.MeTTa.PeTTa.RewriteIR
-import Mettapedia.Languages.MeTTa.PeTTa.RewriteIRV2
-import Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
-import Mettapedia.Languages.MeTTa.PeTTa.MeTTaZeroExtension
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping
+public import Mettapedia.Languages.MeTTa.PeTTa.TableReuse
+public import Mettapedia.Languages.MeTTa.PeTTa.Answers
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformControls
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformQuery
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRunner
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Answers
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.FaultObservation
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+public import Mettapedia.Languages.MeTTa.PeTTa.UpstreamAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.PythonTextBoundary
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataNormalizedExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ContextualRuleExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ModuleAssemblyExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationContextExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleJobExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleDriverExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramDriverExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramResumptionExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerPartrec
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerEmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RhoCanonicalEmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RhoLexCanonicalExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RhoRunnerExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes
+public import Mettapedia.Languages.MeTTa.PeTTa.DispatchCoverage
+public import Mettapedia.Languages.MeTTa.PeTTa.BodyClosureFusion
+public import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+public import Mettapedia.Languages.MeTTa.PeTTa.FunctionFreeLPBridge
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
+public import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
+public import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLib
+public import Mettapedia.Languages.MeTTa.PeTTa.GroundedOracle
+public import Mettapedia.Languages.MeTTa.PeTTa.PrologBridge
+public import Mettapedia.Languages.MeTTa.PeTTa.TranslateExpr
+public import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
+public import Mettapedia.Languages.MeTTa.PeTTa.BindingForms
+public import Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
+public import Mettapedia.Languages.MeTTa.PeTTa.CallArityDispatch
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGroundProvider
+public import Mettapedia.Languages.MeTTa.PeTTa.DispatchErrorScope
+public import Mettapedia.Languages.MeTTa.PeTTa.RaiseFree
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.DeclarativeSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.SemanticForms
+public import Mettapedia.Languages.MeTTa.PeTTa.ProfileBridge
+public import Mettapedia.Languages.MeTTa.PeTTa.ScopeContract
+public import Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.RewriteIR
+public import Mettapedia.Languages.MeTTa.PeTTa.RewriteIRV2
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
+public import Mettapedia.Languages.MeTTa.PeTTa.MeTTaZeroExtension
 
 /-!
 # PeTTa
@@ -251,3 +253,5 @@ in `LPSoundness`; its modal laws are the framework's generic ones; the lookup
 plan is `Algorithms.MeTTa.LookupPlans`; the shared-variable `spaceMatch`
 checks are examples in `PatternRewrite.Space`.
 -/
+
+@[expose] public section

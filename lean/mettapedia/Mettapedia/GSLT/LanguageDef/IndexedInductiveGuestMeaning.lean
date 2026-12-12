@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestInstantiation
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestInstantiation
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
+public import Mathlib.Data.List.OfFn
+
+@[expose] public section
 
 /-!
 # Dependent meaning of generated indexed eliminators
@@ -340,3 +344,5 @@ theorem recursiveArguments_fields_positionVector (indices : IndexSyntax I Head)
 #print axioms results_positionVector
 #print axioms recursiveArguments_fields_positionVector
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Meaning
+
+end

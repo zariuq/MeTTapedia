@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Controls
 
 /-!
 # Knowledge beside a hosted program: of whose unknown it speaks
@@ -37,6 +39,8 @@ finished row whose answer contains `(h e)` (`RowName.extra_answer`), and every a
 step shows from it are, as a set, the source's answers of `(h $x)` (`Discard.discarded_name_same_answers`):
 the program discards its argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -408,7 +412,7 @@ theorem not_represents : ¬ Represents N Ph 0 (initialBranch qe) rowPinned 1 :=
 /-- The canonical firing of the unmatched call's rule on the alternative's row. -/
 def unmatchedFiring : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) (translate N Ph)
     rowPinned.frame :=
-  canonicalAt rowPinned (unmatchedRule N) (unmatchedRule_mem N Ph) 1
+  canonicalAt rowPinned (unmatchedRule N) (unmatchedSite N Ph) 1
 
 theorem unmatchedSimple : Simple unmatchedFiring 1 (freshId rowPinned)
     (observe (altN N (evalN N (applyN N (unk .datum))) (unk .stack)))

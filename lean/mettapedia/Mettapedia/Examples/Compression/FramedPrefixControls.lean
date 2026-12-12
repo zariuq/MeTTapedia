@@ -1,4 +1,15 @@
-import Mettapedia.Computability.KolmogorovComplexity.FramedPrefixMachine
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FramedPrefixMachine
+
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json.Printer
+public meta import Lean.Elab.Command
+import all Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
+import all Mettapedia.Computability.KolmogorovComplexity.FramedProgramModel
+import all Mettapedia.Computability.KolmogorovComplexity.FramedPrefixMachine
+
+@[expose] public section
 
 /-!
 # Concrete framed-prefix admission and reference-comparison controls

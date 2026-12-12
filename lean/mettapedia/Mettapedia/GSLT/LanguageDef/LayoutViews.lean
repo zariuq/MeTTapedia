@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LayoutLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.LayoutLowering
 
 /-!
 # Views of a layout by case and by key
@@ -19,6 +21,8 @@ the layout keeps no copy of its case boundaries or bounds.
 - `eval_pack`: for an admitted value, the unchecked encoder, which dispatches
   on the key with one comparison per case, writes the value's word.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -243,7 +247,7 @@ theorem eval_byKey (j : Nat) (leafExpr : Case → Expr) (g : Case → Nat) {x : 
       obtain ⟨hf, hg⟩ := h l (by simp)
       by_cases hr : l.1.reserved = true
       · have : holds j x l = false := by simp [holds, hr]
-        simp only [byKey, hr, if_true, hrest, List.find?_cons, this]
+        simp only [byKey, hr, ite_true, hrest, List.find?_cons, this]
       · have hr' : l.1.reserved = false := by simpa using hr
         cases hp : l.1.places[j]? with
         | none =>
@@ -419,7 +423,7 @@ theorem eval_packChain {W : Nat} (hW : W ≤ 64) (j : Nat) {v : List Nat} (hv : 
         have hqf := fits_bounds (hf m (by simp) q (List.mem_of_getElem? hq))
         have hle : eval v (atMost (.var j) q.hi) = some 1 := by
           rw [eval_atMost hvar hxt hqf.2]; simp [hqhi]
-        simp only [packChain, hq, eval, hle, choose_some, ne_eq, Nat.one_ne_zero, not_false_eq_true, if_true]
+        simp only [packChain, hq, eval, hle, choose_some, ne_eq, Nat.one_ne_zero, not_false_eq_true, ite_true]
         exact eval_packedWord hW hwl hfit hlen hadm
       · have hlr : l ∈ r :: rs := by
           rcases List.mem_cons.mp hl with h | h
@@ -435,7 +439,7 @@ theorem eval_packChain {W : Nat} (hW : W ≤ 64) (j : Nat) {v : List Nat} (hv : 
               rw [eval_atMost hvar hxt hpf.2]
               have : ¬ v[j] ≤ p.hi := by omega
               simp [this]
-            simp only [packChain, hp', eval, hgt, choose_some, ne_eq, not_true_eq_false, if_false]
+            simp only [packChain, hp', eval, hgt, choose_some, ne_eq, not_true_eq_false, ite_false]
             exact eval_packChain hW j hv hwl hfit hlen hadm (r :: rs) hlr hp.2
               (fun m' hm' => hf m' (List.mem_cons_of_mem _ hm'))
 

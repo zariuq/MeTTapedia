@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.PeanoAdd
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.PeanoAdd
 
 /-!
 # Verified MeTTa, entry 02 -- list append and length over LeaTTa
@@ -9,6 +11,9 @@ are Peano numerals, so the theorem is a genuine all-input computation theorem:
 append computes Lean list append, length computes Lean list length, and the
 length of an append reaches the Peano sum of the input lengths.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.Corpus.ListAppendLength
 

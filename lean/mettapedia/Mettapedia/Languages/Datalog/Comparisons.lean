@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Datalog.Grounding
+module
+
+public import Mettapedia.Languages.Datalog.Grounding
 
 /-! Guard evaluation is relative to a declared comparison interpretation.
 The operator family supplies its independent relation and an exact checker.
 Missing operands are distinct from a refuted guard. Concrete native numeric
 profiles require their own correspondence before execution admission. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

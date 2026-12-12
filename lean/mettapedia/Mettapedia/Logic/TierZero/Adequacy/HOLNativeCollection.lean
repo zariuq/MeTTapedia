@@ -1,10 +1,15 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-! Release of public HOL handles. A row stores the beginning of its ordered
 input segment in one shared buffer. Public IDs start at one. The sweep reads
 old segment boundaries from left to right, copies marked segments to the write
 cursor, and leaves a vacant row at each retired ID. `movePorts` models memmove
 with an immutable read of the source range, including overlapping moves. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCollection
 
 universe u
@@ -13,17 +18,20 @@ variable {α : Type u}
 structure Row (α : Type u) where
   payload : Option α
   start : Nat
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.TierZero.Adequacy.HOLNativeCollection.Row
+deriving instance DecidableEq for _root_.Mettapedia.Logic.TierZero.Adequacy.HOLNativeCollection.Row
 
 structure Table (α : Type u) where
   rows : List (Row α)
   ports : List Nat
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.TierZero.Adequacy.HOLNativeCollection.Table
+deriving instance DecidableEq for _root_.Mettapedia.Logic.TierZero.Adequacy.HOLNativeCollection.Table
 
 structure Cell (α : Type u) where
   payload : Option α
   parents : List Nat
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.TierZero.Adequacy.HOLNativeCollection.Cell
+deriving instance DecidableEq for _root_.Mettapedia.Logic.TierZero.Adequacy.HOLNativeCollection.Cell
 
 /-- The row after the current one supplies its end. At the final row the
 original total number of ports supplies the end. -/

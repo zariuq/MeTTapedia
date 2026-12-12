@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalColimitPathSupport
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitPathSupport
 
 /-!
 # Positive witnesses after an explicitly named source stage
@@ -8,6 +10,8 @@ actual route out of it. This strengthens existence of arbitrary stage
 representatives without assuming that stage maps are injective or reflect
 reductions. The witness is positive; no future absence follows from it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

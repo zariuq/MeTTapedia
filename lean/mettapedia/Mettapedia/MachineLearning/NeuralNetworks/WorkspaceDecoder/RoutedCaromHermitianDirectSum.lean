@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromHermitianWordStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromHermitianWordStability
 
 /-!
 # Routed CAROM: finite Hermitian direct-sum assembly
@@ -9,6 +11,9 @@ orthogonal in the ambient norm.  This file performs the algebraic assembly
 on a finite dependent product.  Each component may have its own state type
 and energy, but every component must use the same strict rate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

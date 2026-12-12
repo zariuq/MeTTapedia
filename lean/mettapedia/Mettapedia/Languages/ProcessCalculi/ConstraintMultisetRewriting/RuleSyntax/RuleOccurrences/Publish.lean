@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
 
 /-!
 # Publishing a closed row is a firing that makes a rule occurrence
@@ -25,6 +27,8 @@ So a published row carries the knowledge its publisher had and nothing later. Th
 a rule, a code with arguments (`Spec.makes`), shares the arguments' unknowns with the state: such a
 rule is reached by a later tell (`Closure.bound_admitted`, `Closure.unbound_refused`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanWeakSelfModel
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanWeakSelfModel
 
 /-!
 # Seeded Self-Model for the Fefferman Bridge
@@ -13,6 +15,8 @@ two genuinely nontrivial output-side predicates:
 
 So the current NS route now closes more than a bare boundedness-only target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

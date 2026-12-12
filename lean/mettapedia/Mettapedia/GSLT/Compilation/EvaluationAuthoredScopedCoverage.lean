@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedMachine
-import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedMachine
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Exact module coverage and ordered rule inventory for scoped evaluation
 
@@ -7,6 +10,9 @@ Membership is tested entirely on the source signature, the two original
 typed rule sides and their contextual occurrences. All eligible source
 sorts and all ordinals must pass. An unsupported row rejects the build.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding

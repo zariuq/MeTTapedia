@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.NaturalPrimitiveProfiles
-import Mettapedia.Logic.HOL.NaturalNumeralProofs
+module
+
+public import Mettapedia.Languages.HOLLight.NaturalPrimitiveProfiles
+public import Mettapedia.Logic.HOL.NaturalNumeralProofs
 
 /-!
 # Finite constructor-tag proofs from the native natural profiles
@@ -8,6 +10,9 @@ The two premises are the existing native separation and injectivity formulas.
 The general numeral proof builder retains them as explicit assumptions until
 their actual checked cache roots are supplied by hypothesis discharge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

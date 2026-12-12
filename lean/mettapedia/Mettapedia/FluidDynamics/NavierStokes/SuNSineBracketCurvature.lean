@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.GalerkinBakryEmeryCurvature
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.GalerkinBakryEmeryCurvature
 
 /-!
 # Bi-invariant su(N) trace-metric curvature sanity table
@@ -27,6 +29,8 @@ local (H1)/(H2) chart estimates rather than a global curvature bound.  No
 Navier-Stokes regularity theorem, SG curvature-dimension input, or realization
 of Ben's curvature intuition is claimed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Intrinsic.Interpretation
-import Mettapedia.Languages.Agda.Intrinsic.Reduction
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Interpretation
+public import Mettapedia.Languages.Agda.Intrinsic.Reduction
 
 /-!
 # Exact operational comparison for the authored dependent core
@@ -9,6 +11,9 @@ The presented relation is the image of free firing trees generated from the
 authored rule list. Both directions retain open contexts and binder-local
 premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

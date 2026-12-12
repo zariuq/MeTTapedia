@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Metamath.SourceGSLTParserPrefixBisimulation
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTParserPrefixBisimulation
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

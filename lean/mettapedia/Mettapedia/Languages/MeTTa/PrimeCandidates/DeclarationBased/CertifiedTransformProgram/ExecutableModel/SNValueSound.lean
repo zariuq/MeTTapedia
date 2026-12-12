@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLevels
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelPackage
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLevels
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelPackage
+import all Init.Prelude
 
 /-!
 # The object package with identity elimination is sound for the transport value model
@@ -39,6 +42,9 @@ is the package's strong normalization theorem (`objectRules_sn`,
   (`mismatchJ_not_spineFacts`), so the redex has no typing at `U0`
   (`mismatchJ_untypable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

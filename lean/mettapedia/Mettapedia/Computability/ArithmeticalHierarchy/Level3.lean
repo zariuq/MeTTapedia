@@ -1,5 +1,7 @@
-import Mathlib.Computability.Partrec
-import Mettapedia.Computability.ArithmeticalHierarchy.Basic
+module
+
+public import Mathlib.Computability.Partrec
+public import Mettapedia.Computability.ArithmeticalHierarchy.Basic
 
 /-!
 # Arithmetical Hierarchy Level 3 (Σ⁰₃, Π⁰₃, Δ⁰₃)
@@ -17,6 +19,8 @@ Extension to level 3 of the arithmetical hierarchy for computability of Choquet 
 - Hutter (2024). "Universal Artificial Intelligence", Chapter 6, Definition 6.2
 - Wyeth & Hutter (2025). "Value Under Ignorance", Section 5 (Δ⁰₃-computability)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.ArithmeticalHierarchy
 

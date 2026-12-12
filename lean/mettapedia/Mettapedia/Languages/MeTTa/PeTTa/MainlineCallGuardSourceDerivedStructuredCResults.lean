@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredC
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredC
+
+@[expose] public section
 
 /-!
 # Result-mode qualification for source-derived call-guard bodies
@@ -34,3 +38,5 @@ theorem bodyOptionAt_openResult :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredC
+
+end

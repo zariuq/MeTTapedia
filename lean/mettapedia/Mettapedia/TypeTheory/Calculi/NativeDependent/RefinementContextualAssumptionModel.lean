@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualDoctrine
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualDoctrine
 
 /-!
 # Guarded assumptions in the generated dependent model
@@ -8,6 +10,8 @@ uses the supplied substitution and an actual derivation of its pulled guard.
 The monic inclusion and its consequence law are earned from the mixed
 generated context category and predicate order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DynamicFrontierTrace
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DynamicFrontierTrace
 
 /-!
 # Hysteretic active-frontier selection
@@ -13,6 +15,9 @@ The result concerns selection stability only.  It does not certify that the
 selected frontier captures enough credit mass or decreases task loss; those
 obligations remain in `ActiveFrontierSettling` and `DynamicFrontierTrace`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

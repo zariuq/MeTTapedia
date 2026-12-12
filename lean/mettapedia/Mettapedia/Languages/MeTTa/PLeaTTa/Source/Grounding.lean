@@ -13,7 +13,11 @@ Trusted boundary: none
 Main exports: GroundMode, Grounding, GroundingTable, GroundingTable.lookup, callGrounded
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Types
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Types
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

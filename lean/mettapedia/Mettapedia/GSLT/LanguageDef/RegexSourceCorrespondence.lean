@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RegexSourceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSourceSemantics
 
 /-!
 # Source executions and selected-capture compiler correspondence
@@ -8,6 +10,8 @@ the compiler and its graph. The correspondence maps owned target occurrences
 to source occurrences while retaining every capture register, position and
 priority bit. It reflects complete executions as well as preserving them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -283,10 +287,10 @@ theorem compiled_selected_iff_source {pattern : Pattern} {length : Nat}
 
 namespace Controls
 
-private def emptyProbe : Probe Graph.CharacterClass String 0 :=
+def emptyProbe : Probe Graph.CharacterClass String 0 :=
   ⟨fun _ _ => false, fun _ _ => false⟩
 
-private def emptyFirst : Thread Address 0 := ⟨(.root, 0), fun _ => none, []⟩
+def emptyFirst : Thread Address 0 := ⟨(.root, 0), fun _ => none, []⟩
 
 /-- The empty word succeeds through an actual source continuation step. -/
 theorem epsilon_execution :
@@ -295,9 +299,9 @@ theorem epsilon_execution :
   refine .next ⟨.jump .ending, .inside (.epsilon _ _), rfl⟩ ?_
   exact .done ⟨.accept (), .finish, rfl⟩ rfl
 
-private def opened : Thread Address 0 := emptyFirst.saved (.body .root) 0
-private def beforeClose : Thread Address 0 := opened.at (.close .root)
-private def closed : Thread Address 0 := beforeClose.saved .ending 1
+def opened : Thread Address 0 := emptyFirst.saved (.body .root) 0
+def beforeClose : Thread Address 0 := opened.at (.close .root)
+def closed : Thread Address 0 := beforeClose.saved .ending 1
 
 /-- Participating empty captures write both boundaries; an untouched group
 remains absent rather than acquiring an empty span. -/

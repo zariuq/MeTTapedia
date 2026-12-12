@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
-import Mettapedia.Logic.TheoryModel.IdentityCarve
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
+public import Mettapedia.Logic.TheoryModel.IdentityCarve
 
 /-!
 # Controls: Type : Type, identity, and impredicativity in the set model
@@ -42,6 +44,9 @@ The candidate's rule format uses one `join` for Π and for Σ, and Σ over a
 universe never lands in a universe of truth values; its impredicativity enters
 through the proposition codes, whose reading is the positive case above.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingConstructorPredicatePresheaf
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+module
+
+public import Mettapedia.OSLF.Syntax.BindingConstructorPredicatePresheaf
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
 
 /-!
 # Native negation of binding predicates
@@ -10,6 +12,9 @@ Heyting pseudocomplement of that same subfunctor. Present exclusion is only
 one of its consequences. The largest disjoint native predicate is earned
 directly from substitution, without a present-absence assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

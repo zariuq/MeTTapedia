@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeData
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.ChoiceExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeData
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.ChoiceExtension
 
 /-!
 # One constructor and one rewrite: hosting on terms is then the evaluator's
@@ -44,6 +46,9 @@ The hosting power on terms of a presentation with a delegated premise is the
 power of its evaluator.  A hosting statement about such a candidate has to
 say which evaluator it is about.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

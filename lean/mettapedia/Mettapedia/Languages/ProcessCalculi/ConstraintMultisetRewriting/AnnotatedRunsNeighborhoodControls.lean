@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsNeighborhood
-import Mathlib.Data.List.Permutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsNeighborhood
+public import Mathlib.Data.List.Permutation
 
 /-!
 # Evidence and belief over the round of the taker and the reader
@@ -30,6 +32,9 @@ Two reports of the order of the round, one for each order, are evidence where th
 * what is believed of the round's end is a predicate on traces (`believed_round_trace_predicate`),
   while one order alone is not (`AnnotatedRuns.PredicateControls.order_not_trace_predicate`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

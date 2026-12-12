@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SetDependentSumProofs
+module
+
+public import Mettapedia.Logic.HOL.SetDependentSumProofs
 
 /-!
 # Retained projections of constructed ordered pairs
@@ -8,6 +10,9 @@ second field. Reconstruction requires an actual pair-existence proof.
 The beta laws on constructor pairs follow from retained injectivity.
 No projection or computation axiom is added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

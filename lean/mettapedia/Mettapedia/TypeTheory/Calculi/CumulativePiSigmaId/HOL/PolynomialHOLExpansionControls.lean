@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.PlanExpansion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofObligations
+module
+
+public import Mettapedia.Logic.ProofSearch.PlanExpansion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofObligations
 
 /-!
 # Branching HOL controls for composite-method expansion
@@ -9,6 +11,9 @@ method has four dependent-pair child occurrences and expands to three existing
 two-child methods. The translation retains the exact HOL proof tree, and one
 missing occurrence blocks reconstruction despite all four queries being equal.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

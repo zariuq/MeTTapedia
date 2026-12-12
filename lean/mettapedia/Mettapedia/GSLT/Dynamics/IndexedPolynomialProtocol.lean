@@ -1,8 +1,11 @@
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Indexed polynomials as dependent interaction protocols
@@ -30,6 +33,8 @@ This is general protocol mathematics.  It does not select a process syntax,
 session discipline, scheduler, effect theory, cost algebra, or product
 calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -210,7 +215,8 @@ inductive Phase where
   | start
   | unitDone
   | boolDone
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol.VaryingCanary.Phase
 
 /-- The sole query command is available only at the initial phase. -/
 inductive QueryCommand : Phase -> Type where

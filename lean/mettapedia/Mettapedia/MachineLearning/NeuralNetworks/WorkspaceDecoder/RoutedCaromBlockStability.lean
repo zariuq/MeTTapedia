@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromScalarShiftStability
-import Mathlib.LinearAlgebra.Matrix.Block
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromScalarShiftStability
+public import Mathlib.LinearAlgebra.Matrix.Block
 
 /-!
 # Routed CAROM: assembling common metrics across invariant blocks
@@ -12,6 +14,9 @@ common certificate on the block-diagonal direct sum.
 The theorem is stated for a finite dependent family of block index types, so
 it can later consume generalized eigenspaces of unequal dimensions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

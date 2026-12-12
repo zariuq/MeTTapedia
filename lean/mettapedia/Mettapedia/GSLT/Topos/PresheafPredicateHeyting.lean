@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
 
 /-!
 # Heyting implication of presheaf predicates, pointwise
@@ -39,6 +41,8 @@ positive result below is stated for presheaf morphisms only.
   restriction-quantified reading of implication).
 - Johnstone, "Sketches of an Elephant" (2002), A1.4.
 -/
+
+@[expose] public section
 
 open _root_.CategoryTheory
 

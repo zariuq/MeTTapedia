@@ -1,13 +1,18 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousTraversalCompleteness
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousKernelSoundness
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousPackage
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousExtension
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousTraversalCompleteness
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousKernelSoundness
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousPackage
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousExtension
 
 /-! The independent static v2 calculus and its actual validated first-order
 presentation derive exactly the same encoded statements over hosted theories.
 Completeness constructs the structural inference derivation, retaining all
 replacement checks and finite-word guards. Raw-article coverage is existential;
 it does not extract runtime data from an erased proof. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

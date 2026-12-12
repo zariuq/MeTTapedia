@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
 
 /-!
 # Fresh insertion followed by an authored continuation
@@ -12,6 +14,8 @@ callbacks with printed or input traces need the corresponding trace judgment.
 The worker is a private state computation; failure supplies no rollback law
 for an implementation which already published its insertion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

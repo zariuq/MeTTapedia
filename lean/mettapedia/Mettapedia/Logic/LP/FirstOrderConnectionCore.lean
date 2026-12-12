@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.ConnectionAgenda
-import Mettapedia.Logic.LP.Unification
+module
+
+public import Mettapedia.Logic.LP.ConnectionAgenda
+public import Mettapedia.Logic.LP.Unification
 
 /-!
 # First-order connection replay with branch-local ancestor paths
@@ -14,6 +16,8 @@ first-order model soundness is proved in `FirstOrderConnectionSoundness`;
 the operational correspondence here is not its logical justification.
 Completeness of a fresh-instance connection calculus is separate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

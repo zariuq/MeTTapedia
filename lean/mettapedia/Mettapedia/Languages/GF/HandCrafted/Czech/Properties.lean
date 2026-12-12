@@ -13,9 +13,14 @@ These theorems are correctness certificates: a broken implementation
 cannot satisfy them all simultaneously.
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
-import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
-import Mettapedia.Languages.GF.HandCrafted.Czech.Examples
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Examples
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Properties
 

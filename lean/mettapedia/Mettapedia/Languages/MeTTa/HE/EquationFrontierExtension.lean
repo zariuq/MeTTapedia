@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-! Complete frontier transport across independently rejected appended rows. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

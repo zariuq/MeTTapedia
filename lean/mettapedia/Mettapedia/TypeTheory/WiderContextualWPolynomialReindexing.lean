@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.WiderContextualWLocalChange
-import Mettapedia.TypeTheory.ContextualSmallFamilyWCone
+module
+
+public import Mettapedia.TypeTheory.WiderContextualWLocalChange
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWCone
 
 /-!
 # Full contextual polynomial reindexing with an independent result universe
@@ -8,6 +10,9 @@ The original shapes and positions are retained. Polynomial branch values
 may be wider, and actual future inverses construct both directions of
 their reindexing while preserving every context arrow and typed position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

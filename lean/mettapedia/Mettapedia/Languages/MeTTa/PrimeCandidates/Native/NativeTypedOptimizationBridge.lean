@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.LanguageDef.OptimizationAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationAdmission
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.LanguageDef.OptimizationAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationAdmission
 
 /-!
 # Typed candidate optimization as ordinary Operational admission
@@ -29,6 +31,9 @@ only specifies input/output observation equality.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedOptimizationNIKBridge`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedOptimizationNIKBridge`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedOptimizationBridge`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedOptimizationBridge
 

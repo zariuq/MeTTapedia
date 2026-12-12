@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
-import Mettapedia.GSLT.LanguageDef.CostStaticRootView
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
+public import Mettapedia.GSLT.LanguageDef.CostStaticRootView
 
 /-!
 # Root classification for rho static-to-structural canonical pairs
@@ -15,6 +17,9 @@ Thus every genuinely asymmetric static-to-structural canonical pair is
 oriented by a collapsing root on the static endpoint.  This is the exact
 syntax-level entry point for the semantic-atom terminal.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

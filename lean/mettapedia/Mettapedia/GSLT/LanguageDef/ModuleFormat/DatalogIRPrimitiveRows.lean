@@ -1,9 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
+public import Std.Data.String.ToNat
 
 /-! The emitted primitive rows preserve and reflect the source comparisons.
 Their indices address the prepared literal pool; different indices cannot
 alias through the physical reference encoding. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

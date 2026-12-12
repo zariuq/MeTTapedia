@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedOperationAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedOperationAdmission
 
 /-!
 # Composition of typed candidate operations at a common SemanticService world
@@ -19,6 +21,9 @@ composition law is nevertheless stated for arbitrary endpoint-indexed route
 programs, while a negative theorem records why this particular signature
 cannot supply two consecutive proper-route examples.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILTypedOperationComposition
 

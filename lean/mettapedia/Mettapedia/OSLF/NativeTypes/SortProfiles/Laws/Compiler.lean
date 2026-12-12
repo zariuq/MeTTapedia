@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter
-import Mettapedia.OSLF.Framework.RedexPosition
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter
+public import Mettapedia.OSLF.Framework.RedexPosition
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

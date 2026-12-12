@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalSections
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalSections
 
 /-!
 # Universe raising commutes with actual family substitution and abstraction
@@ -12,6 +14,9 @@ and the actual upper abstraction agrees with the raised lower abstraction
 through the constructed product comparison. Literal receipt decoders and
 material carriers satisfy the corresponding comparison squares.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftCoherence

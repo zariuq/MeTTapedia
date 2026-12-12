@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedResolution
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverBlock
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedResolution
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverBlock
+
+@[expose] public section
 
 /-!
 # Resolution either refuses or enters the first observer
@@ -266,3 +270,5 @@ theorem fetched_encoded (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
     input.savedAgenda input.fuel input.wordBudget input.need input.plan input.fits
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
+
+end

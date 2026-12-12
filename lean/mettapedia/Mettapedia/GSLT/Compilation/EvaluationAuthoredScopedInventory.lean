@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCoverage
 
 /-! # Public admission and declaration order in a generated scoped machine -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.MeTTaIL.Syntax

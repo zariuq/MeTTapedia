@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
-import Mettapedia.OSLF.MeTTaIL.LinearMatch
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+public import Mettapedia.OSLF.MeTTaIL.LinearMatch
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Definitional equations
@@ -26,6 +28,9 @@ what is special about the definitional case:
 The carrier is the raw pattern type. Sorts and typing enter later, where
 statements and derivations are compared.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

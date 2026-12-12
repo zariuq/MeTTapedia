@@ -1,7 +1,9 @@
-import Mathlib.Data.Multiset.Basic
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationBridge
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationBridge
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Canonical Semantic WM: Factorization + Marginalization
@@ -19,6 +21,8 @@ operations. In particular, this construction does not identify adding a
 factor to one probabilistic model with revising a world model by an
 independent evidence source.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

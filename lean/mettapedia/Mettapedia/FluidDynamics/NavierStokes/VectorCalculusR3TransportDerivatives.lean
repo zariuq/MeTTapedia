@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
 
 /-!
 # Vector Calculus R3: Transport Derivatives
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
 This module contains spatial/time derivative, divergence, initial divergence,
 and initial-value matching identities for transported heat-shear fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

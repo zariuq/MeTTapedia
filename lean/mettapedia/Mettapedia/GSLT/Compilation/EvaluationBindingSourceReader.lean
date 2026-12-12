@@ -1,4 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+import all Mettapedia.GSLT.Compilation.EvaluationSymbolicReading
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceProjection
 
 /-! # The applied evaluator source at the public representation stage
 
@@ -6,6 +12,9 @@ For grammars of base operands and fixed single-name abstraction parameters,
 the complete represented row list can be obtained from the guest. The
 schema transformations still act on bound variables and declared rules.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -15,9 +24,9 @@ open LanguageDef.ModuleSource
 open SourceInventory
 open DeclarationKeys (allTypes allTerms)
 open private declareAlgebras_nil from Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceProjection
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private groups_nil from Mettapedia.GSLT.Compilation.EvaluationSymbolicReading
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 def BindingParameter : TermParam → Prop
   | .simple _ (.base _) | .abstractionNamed .. => True

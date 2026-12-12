@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Dataflow.Semantics
-import Mettapedia.Machines.ResumableRegion
-import Mettapedia.Machines.OwnedPullDriverCost
+module
+
+public import Mettapedia.Languages.Dataflow.Semantics
+public import Mettapedia.Machines.ResumableRegion
+public import Mettapedia.Machines.OwnedPullDriverCost
 
 /-!
 # Data-driven execution and adequacy
@@ -26,6 +28,8 @@ no confluence argument.  The diamond property proved at the end is about
 *states*, which is the stronger statement the process-calculus layer will
 need.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Dataflow
 

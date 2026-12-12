@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternOccurs
-import Mettapedia.OSLF.Syntax.BindingRenamingInverse
-import Mettapedia.OSLF.Syntax.BindingVariableSpineApplications
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternOccurs
+public import Mettapedia.OSLF.Syntax.BindingRenamingInverse
+public import Mettapedia.OSLF.Syntax.BindingVariableSpineApplications
 
 /-!
 # Certified scope and finite-pattern occurs refusals on contextual equations
@@ -11,6 +13,8 @@ image under every finite assignment. These are refutations over all later
 declaration frames. Failed recovery of other applications stays unresolved;
 in particular a flexible application may erase an argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

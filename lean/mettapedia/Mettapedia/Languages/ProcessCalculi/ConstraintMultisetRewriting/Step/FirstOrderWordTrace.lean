@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextRuns
 
 /-!
 # The native first-order trace quotient on complete firing words
@@ -8,6 +10,9 @@ orders must be admitted; the native result transport closes the square.
 Similarity adds no firing-word equations in this one-frame profile. This
 presentation is distinct from the stronger write-ignorance test for rounds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

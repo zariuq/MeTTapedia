@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
-import Mathlib.Algebra.Group.Action.Defs
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
+public import Mathlib.Algebra.Group.Action.Defs
 
 /-!
 # Open account expressions acting on full binding values
@@ -13,6 +15,8 @@ the complete value, including function values beneath binders.
 The action is specified only at its selected result sort. This does not
 assert that it commutes through arbitrary language constructors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

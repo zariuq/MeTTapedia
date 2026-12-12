@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorPayloadTransport
-import Mettapedia.Logic.HOL.GuardedConstructorProjectionProofs
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPayloadTransport
+public import Mettapedia.Logic.HOL.GuardedConstructorProjectionProofs
 
 /-!
 # Guarded constructor uniqueness through payload recovery
@@ -10,6 +12,9 @@ Recovery on the admitted domain, expressed by a retained proof producer at
 every typed substitution, reflects source equality to the stored payload.
 The admission relation may constrain all three ports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

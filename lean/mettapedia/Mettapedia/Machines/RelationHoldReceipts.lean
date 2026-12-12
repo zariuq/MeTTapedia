@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RelationColumnOwnership
+module
+
+public import Mettapedia.Machines.RelationColumnOwnership
 
 /-!
 # Zero-crossing retain and release receipts
@@ -8,6 +10,8 @@ of owned IDs. These executable receipt lists follow the same per-column
 updates as the relation bookkeeping. Their membership and no-duplicate laws
 establish exactly one callback at each required zero crossing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

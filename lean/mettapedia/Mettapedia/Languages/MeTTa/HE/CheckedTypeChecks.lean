@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
-import Mettapedia.Algorithms.ErasedCover
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
+public import Mettapedia.Algorithms.ErasedCover
 
 /-!
 # Complete contextual checks of an ordered type family
@@ -8,6 +10,9 @@ An inferred argument or a return check must consider every applicable type
 occurrence, not just the first one. A supported comparison computes its one
 certified outcome; a declined comparison does not supply an error outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,7 +45,7 @@ def Exact.pair {α β : Type*} {judgment : α → β → Prop}
       | cons head tail =>
         exact congrArg₂ List.cons (first.unique _ head) (rest.unique _ tail)⟩
 
-private def rejected (p : Policy) (before : Frame) (expected actual : Atom)
+def rejected (p : Policy) (before : Frame) (expected actual : Atom)
     (noMatch : ∀ out, ¬TypeMatchRel expected actual before.bindings out) :
     Exact (TypeCheckRel p expected before actual) :=
   let denied := CheckedTypeComparison.not_policy_match noMatch p.matching
@@ -49,7 +54,7 @@ private def rejected (p : Policy) (before : Frame) (expected actual : Atom)
     | rejected => rfl
     | accepted advanced => exact (noMatch _ advanced.source).elim⟩
 
-private def retained (p : Policy) (before : Frame) (expected actual : Atom)
+def retained (p : Policy) (before : Frame) (expected actual : Atom)
     (matching : TypeMatchRel expected actual before.bindings before.bindings)
     (only : ∀ out, TypeMatchRel expected actual before.bindings out → out = before.bindings) :
     Exact (TypeCheckRel p expected before actual) :=
@@ -66,7 +71,7 @@ private def retained (p : Policy) (before : Frame) (expected actual : Atom)
           (CheckedAnnotatedUnification.unchanged_of_same_theory unified
             before.certified (same ▸ after.certified)))⟩
 
-private def changed (p : Policy) (before : Frame) (expected actual : Atom)
+def changed (p : Policy) (before : Frame) (expected actual : Atom)
     (output : Bindings) (different : output ≠ before.bindings)
     (matching : TypeMatchRel expected actual before.bindings output)
     (only : ∀ out, TypeMatchRel expected actual before.bindings out → out = output)
@@ -76,7 +81,7 @@ private def changed (p : Policy) (before : Frame) (expected actual : Atom)
       (Entry.Value.ofAtom expected) (Entry.Value.ofAtom actual) environment) :
     Exact (TypeCheckRel p expected before actual) :=
   let next : Frame := ⟨output, environment,
-    unified.certifies before.certified (CheckedCastBatch.modelled_candidate matching different model)⟩
+    unified.certifies_constraint before.certified (CheckedCastBatch.modelled_candidate matching different model)⟩
   let valid := CheckedTypeComparison.policy_match matching model p.matching
   ⟨.inr next, .accepted (.unified valid unified), fun _ source => by
     cases source with
@@ -121,7 +126,7 @@ theorem eventually_checked (p : Policy) (before : Frame) (expected actual : Atom
       simp only [ofComparison, dif_pos same]
       exact ⟨_, rfl⟩
     · obtain ⟨environment, unified, _⟩ :=
-        Entry.Value.UnifyRel.of_source_candidate (policy := p.rebuilding) before.certified
+        Entry.Value.UnifyRel.of_source_constraint (policy := p.rebuilding) before.certified
           (CheckedCastBatch.modelled_candidate matching same model)
       obtain ⟨needed, runs⟩ := CheckedAnnotatedUnification.solve_eventually p.rebuilding unified
       refine ⟨needed, fun fuel enough => ?_⟩

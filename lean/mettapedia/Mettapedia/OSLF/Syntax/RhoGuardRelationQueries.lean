@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackConstructors
-import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackRoundtrip
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
-import Mettapedia.GSLT.Causality.ComplementaryAssay
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackConstructors
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackRoundtrip
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+public import Mettapedia.GSLT.Causality.ComplementaryAssay
 
 /-!
 # Payload-sensitive complementary rho relation queries
@@ -17,6 +19,9 @@ spellings. Malformed or open payloads rejected by the closed readback
 enable neither branch. These are explicit relation-interpreter semantics,
 not an implementation of a guard in the unextended rho COMM rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

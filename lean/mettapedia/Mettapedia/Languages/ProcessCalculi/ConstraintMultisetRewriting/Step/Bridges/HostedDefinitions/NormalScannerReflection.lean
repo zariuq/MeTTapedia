@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerCallMoves
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerPhaseMoves
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerCallMoves
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerPhaseMoves
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerExecution
 
 /-!
 # Every completed live scanner branch certifies its original native input
@@ -10,6 +12,9 @@ selected equation and continuation move is covered. Unrelated alternatives
 cannot supply its certificate. Source scoping earns fresh call admission;
 the typed parent stack retains context at binders throughout the run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

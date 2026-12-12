@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
 
 /-!
 # Closing a guarded realizer over its original telescope
@@ -8,6 +10,9 @@ The existing single-binder abstraction discharges its precise predicate guard;
 closed root assumptions remain. Empty predicates are allowed. This constructs
 a function of the original inputs, without asserting that those inputs exist.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,13 @@
-import Mettapedia.Logic.TierZero.ScopedTransform
-import Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
-import Lean4Lean.Theory.Typing.Basic
-import Lean4Lean.Theory.LevelDecide
+module
+
+public import Mettapedia.Logic.TierZero.ScopedTransform
+public import Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+public import Lean4Lean.Theory.Typing.Basic
+public import Lean4Lean.Theory.LevelDecide
+import all Mettapedia.Logic.TierZero.ScopedTransform
+import all Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+
+@[expose] public section
 
 /-! # The Lean4Lean typed equality judgment as scoped inference
 
@@ -23,10 +29,10 @@ open Mettapedia.Logic.TierZero
 scoped instance exprDecidableEq : DecidableEq VExpr := fun a b => decidable_of_iff (vExprStructEq a b = true)
   (vExprStructEq_eq_true_iff a b)
 
-private def constKey (ci : VConstant) := (ci.uvars,ci.type)
+def constKey (ci : VConstant) := (ci.uvars,ci.type)
 local instance : DecidableEq VConstant := fun a b =>
   decidable_of_iff (constKey a = constKey b) (by cases a; cases b; simp [constKey])
-private def eqKey (df : VDefEq) := (df.uvars,df.lhs,df.rhs,df.type)
+def eqKey (df : VDefEq) := (df.uvars,df.lhs,df.rhs,df.type)
 local instance : DecidableEq VDefEq := fun a b =>
   decidable_of_iff (eqKey a = eqKey b) (by cases a; cases b; simp [eqKey])
 
@@ -40,9 +46,9 @@ abbrev Judgment := VExpr × VExpr × VExpr
 abbrev Entry := List VExpr × Judgment
 abbrev Row := List Entry × Judgment
 
-private def atCaller (s : Judgment) : Entry := ([],s)
-private def inBinder (a : VExpr) (s : Judgment) : Entry := ([a],s)
-private def typed (e a : VExpr) : Judgment := (e,e,a)
+def atCaller (s : Judgment) : Entry := ([],s)
+def inBinder (a : VExpr) (s : Judgment) : Entry := ([a],s)
+def typed (e a : VExpr) : Judgment := (e,e,a)
 
 def lookupTy : List VExpr → Nat → Option VExpr
   | [],_ => none
@@ -184,15 +190,15 @@ theorem transform_iff (env : VEnv) [DecidablePred env.defeqs] (u : Nat) (Γ : Li
       env.IsDefEq u Γ a b ty :=
   (Physical.scoped_iff (T := theory env u) [] _).trans (judgment_iff env u Γ a b ty)
 
-private abbrev emptyKernel := theory (snapshot [] []) 0
-private def propSort : VExpr := .sort .zero
-private def inner : VExpr := .lam (.bvar 0) (.bvar 0)
-private def innerType : VExpr := .forallE (.bvar 0) (.bvar 1)
-private def polyId := VExpr.lam propSort inner
-private def polyIdType := VExpr.forallE propSort innerType
+abbrev emptyKernel := theory (snapshot [] []) 0
+def propSort : VExpr := .sort .zero
+def inner : VExpr := .lam (.bvar 0) (.bvar 0)
+def innerType : VExpr := .forallE (.bvar 0) (.bvar 1)
+def polyId := VExpr.lam propSort inner
+def polyIdType := VExpr.forallE propSort innerType
 
 /-- The inner binder types the variable at the lifted outer type. -/
-private def identityGraph (bodyParent : Nat) : Graph emptyKernel :=
+def identityGraph (bodyParent : Nat) : Graph emptyKernel :=
   [(.applyRule (.sort .zero .zero),[],[]),
    (.localAt 0,[propSort],[]),
    (.localAt 0,[.bvar 0,propSort],[]),
@@ -208,3 +214,5 @@ theorem wrong_body_context_refused :
 
 
 end Mettapedia.Logic.TierZero.Scoped.LeanEquality
+
+end

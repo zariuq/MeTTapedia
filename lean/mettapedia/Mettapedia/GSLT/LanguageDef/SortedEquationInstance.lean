@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
 
 /-!
 # Equations at the sort of their place
@@ -65,6 +67,8 @@ different presentation.  A predicate respected by every typed step of a closed
 term is respected by the whole disciplined theory
 (`sortedEquationEquiv_invariant`), which is what a frame of predicates needs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -663,13 +667,13 @@ theorem representationCompatible_of_not_binder {source : Pattern} (target : Patt
       cases parameter with
       | simple => trivial
       | abstractionNamed binderName bodyName parameterType =>
-          obtain ⟨body, shape⟩ :=
+          obtain ⟨label, body, shape⟩ :=
             (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
-          exact absurd shape (notLambda none body)
+          exact absurd shape (notLambda label body)
       | multiAbstractionNamed binderNames bodyName parameterType =>
-          obtain ⟨arity, body, shape⟩ :=
+          obtain ⟨arity, labels, body, shape⟩ :=
             (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
-          exact absurd shape (notMultiLambda arity [] body)
+          exact absurd shape (notMultiLambda arity labels body)
   | apply _ _ _ _ =>
       cases parameter <;> simp_all [MatchesParameterRepresentation, OneHoleContext.fill]
   | lambda binder _ =>

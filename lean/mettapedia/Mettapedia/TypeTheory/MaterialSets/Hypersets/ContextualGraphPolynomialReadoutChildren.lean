@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadout
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadout
 
 /-!
 # Literal child recovery for constructed polynomial readouts
@@ -7,6 +9,9 @@ The left and right tags in the constructed graph let child recovery
 retain a computational orientation. No existential graph edge is used
 to choose a child or select a presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CapturedRowReaders
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.Machines.CapturedRowReaders
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Bag-preserving row take-over for one relation
@@ -15,6 +17,8 @@ must exclude observation of its copy-before-delete window, preserve captured
 readers and implement its allocation/marking guarantees. Bag equality alone
 does not permit adopting an old ordered reader's revision.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

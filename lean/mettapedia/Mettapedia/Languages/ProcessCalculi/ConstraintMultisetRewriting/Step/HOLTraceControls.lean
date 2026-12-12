@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLTraceModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTraceControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchangeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLTraceModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTraceControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchangeControls
 
 /-!
 # Loaded traces on higher-order native runs and separating controls
@@ -11,6 +13,8 @@ words and the trace use the same received source model. Other controls keep
 transport similarity separate from canonical interchange and reject an
 invalid sentinel or an empty generating relation as substitutes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

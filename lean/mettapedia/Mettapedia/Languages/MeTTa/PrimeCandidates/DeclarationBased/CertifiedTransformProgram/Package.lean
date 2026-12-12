@@ -1,7 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Basic
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.CertifiedTransforms
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Basic
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.CertifiedTransforms
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
+import all Init.Prelude
 
 /-!
 # The certified-transform declarations of the Prime draft
@@ -28,6 +31,9 @@ The successor equations of `composeCert` and `iterCert` are the authored shared
 applications `(λ pack. step₂ (fst pack) (snd pack)) (step x e)`, which is
 `CertifiedTransforms.shared`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

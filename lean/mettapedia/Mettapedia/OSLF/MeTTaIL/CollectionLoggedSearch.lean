@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
-import Mettapedia.OSLF.MeTTaIL.CollectionPlanMachine
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mettapedia.Machines.ResumableSearchRunner
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
+public import Mettapedia.OSLF.MeTTaIL.CollectionPlanMachine
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mettapedia.Machines.ResumableSearchRunner
 
 /-!
 # Append-only collection search
@@ -12,6 +14,9 @@ published, and appends only newly observed firings to a chronological log.
 The resulting search satisfies the generic explorer's `Search.Lawful`
 contract without changing collection matching or its receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

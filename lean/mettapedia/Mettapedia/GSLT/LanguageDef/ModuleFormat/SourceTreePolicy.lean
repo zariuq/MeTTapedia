@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedMeaning
 
 /-! Local source policies can be proved on CST nodes before selecting a
 parser certificate. Exact row labels and spans transport that evidence to
 every family of any derivation of the tree. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

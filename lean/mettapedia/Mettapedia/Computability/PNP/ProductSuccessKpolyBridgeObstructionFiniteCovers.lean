@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionEquivalences
+module
+
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionEquivalences
 /-!
 # P vs NP crux: finite-cover consequences
 
 Consequences extracting finite predictor-image covers, representative-index covers, and quotient-code presentations from true product-bound-only or fielded-switching-only exact-visible bridges.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

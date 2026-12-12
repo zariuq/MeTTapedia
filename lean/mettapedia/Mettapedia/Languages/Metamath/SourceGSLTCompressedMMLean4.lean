@@ -1,7 +1,24 @@
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
-import Mettapedia.Languages.Metamath.ByteSliceForInSupport
-import Metamath.Verify
-import Metamath.PrefixTraceCompressed
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+import all Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+public import Mettapedia.Languages.Metamath.ByteSliceForInSupport
+import all Mettapedia.Languages.Metamath.ByteSliceForInSupport
+public import Metamath.Verify
+public import Metamath.PrefixTraceCompressed
+import Mathlib.Tactic.NormNum
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Std.Data.ByteSlice
+import all Init.Data.UInt.Basic
 
 /-!
 # Compressed action decoding agreement with mm-lean4
@@ -11,6 +28,9 @@ byte boundary.  The source decoder is independent.  The universal byte theorem
 below relates it to the named per-byte transition used by the implementation;
 the iterator and whole-program lifts remain separate theorems.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTCompressedMMLean4
 

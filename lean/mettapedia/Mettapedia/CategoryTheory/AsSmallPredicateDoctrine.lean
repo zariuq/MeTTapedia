@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.AsSmallYoneda
-import Mettapedia.CategoryTheory.PredicateDoctrine
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mettapedia.CategoryTheory.AsSmallYoneda
+public import Mettapedia.CategoryTheory.PredicateDoctrine
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Predicate doctrines across the actual category universe equivalence
@@ -11,6 +13,8 @@ Its equivalence preserves pullbacks, so both base-change equations retain
 their genuine pullback premise. The generic predicate is raised with its
 entire characteristic arrow, including classification and uniqueness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

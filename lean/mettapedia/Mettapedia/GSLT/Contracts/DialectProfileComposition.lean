@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Contracts.ScopedTheoryImports
+module
+
+public import Mettapedia.GSLT.Contracts.ScopedTheoryImports
 
 /-! Profiles have two different composition laws. A local policy may replace
 an inherited policy; ordered rule occurrences accumulate. A client discovers
 which of either kind it uses by reading the composed theory. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Contracts.DialectProfileComposition
 
@@ -83,9 +88,9 @@ theorem transport_region {V W O : Type*} (p₁ p₂ : Layer S K B R)
   obtain ⟨hp, hs⟩ := (agrees_append _ _ _).mp agreement
   rwa [run_eq_of_agrees _ _ plan hp, run_eq_of_agrees _ _ spec hs]
 
-private def off : Layer Unit Unit Bool Bool := empty
-private def on : Layer Unit Unit Bool Bool := ⟨fun _ => some true, fun _ => []⟩
-private def consult : Program (Port Unit Unit) (Reply Bool Bool) Bool :=
+def off : Layer Unit Unit Bool Bool := empty
+def on : Layer Unit Unit Bool Bool := ⟨fun _ => some true, fun _ => []⟩
+def consult : Program (Port Unit Unit) (Reply Bool Bool) Bool :=
   .read (.inl ()) fun answer => .pure (answer == .inl (some true))
 
 /-- Watching only the optimized route is not enough: a constant plan

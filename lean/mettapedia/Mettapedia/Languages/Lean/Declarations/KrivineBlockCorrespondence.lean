@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Lean.Declarations.CEKBlockCorrespondence
+module
+
+public import Mettapedia.Languages.Lean.Declarations.CEKBlockCorrespondence
 
 /-!
 # Source Krivine thunks and the admitted thunk/list block
@@ -8,6 +10,8 @@ two source fibres retain terms and complete thunk environments. Their
 constructor-layer bijection and source induction instantiate the shared
 indexed-polynomial representation theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

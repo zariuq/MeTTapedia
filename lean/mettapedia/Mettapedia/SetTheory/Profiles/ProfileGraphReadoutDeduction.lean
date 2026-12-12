@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFamilies
-import Mettapedia.SetTheory.Profiles.ProfileIndexedInterpretation
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFamilies
+public import Mettapedia.SetTheory.Profiles.ProfileIndexedInterpretation
 
 /-!
 # Source deductions consumed by material graph readouts
@@ -10,6 +12,9 @@ can then use the corresponding quotient equalities and memberships.
 This erasure does not assert that an arbitrary evidence-sensitive family
 or an entire proof-relevant formula descends.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

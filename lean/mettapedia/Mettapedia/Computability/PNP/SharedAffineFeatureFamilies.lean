@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactAffineRecovery
+module
+
+public import Mettapedia.Computability.PNP.ExactAffineRecovery
 
 /-!
 # P vs NP grassroots: shared affine-feature families on the exact data domain
@@ -20,6 +22,8 @@ bounds:
 The file proves both compression and weighted recovery interfaces for these
 shared-basis exact-data domain families.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

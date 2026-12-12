@@ -1,7 +1,9 @@
-import Mettapedia.Computability.EffectiveBitGenerator
-import Mettapedia.UniversalAI.UniversalPrediction.BitGeneratorSemimeasure
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
-import Mettapedia.Computability.HutterComputabilityClosure
+module
+
+public import Mettapedia.Computability.EffectiveBitGenerator
+public import Mettapedia.UniversalAI.UniversalPrediction.BitGeneratorSemimeasure
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
+public import Mettapedia.Computability.HutterComputabilityClosure
 
 /-!
 # Solomonoff-style prediction indexed by probabilistic program codes
@@ -13,6 +15,8 @@ bit budget between the code description and the code's input, giving an
 executable dyadic lower approximation to the mixture. The posterior and next
 output are ratios of these masses at positive support.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

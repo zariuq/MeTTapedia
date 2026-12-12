@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafSliceLogicalAction
+module
+
+public import Mettapedia.TypeTheory.PresheafSliceLogicalAction
 
 /-!
 # Complete sieve readouts of the chosen slice classifier
@@ -9,6 +11,9 @@ classifier therefore retains both the full future sieve and the base
 coordinate. These are readouts of the chosen categorical classifier, not
 an independently supplied classification function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

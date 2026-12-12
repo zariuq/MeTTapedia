@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareChartIndex
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareChartIndex
 
 /-! Root-directed ParserPack chart obligations. Recursive calls are requested
 only after their preceding items have been recognized. A requested child is
 never omitted merely because the following suffix has not yet succeeded. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

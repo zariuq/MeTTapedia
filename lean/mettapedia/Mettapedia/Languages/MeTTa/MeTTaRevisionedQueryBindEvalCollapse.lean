@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.CollapseObservationContract
-import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
+module
+
+public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
+public import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
 
 /-!
 # Collapse folds for revisioned MeTTa queries
@@ -16,6 +18,9 @@ The resulting `DirectFold` is phrased over the semantic producer interface.
 It can therefore be pulled back along a new evaluator presentation without
 changing the fold or its proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPattern
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPattern
 
 /-!
 # Composition of spine reindexing, up to transport
@@ -20,6 +22,8 @@ All statements are heterogeneous equalities between objects whose indices are
 equal but not definitionally equal; their homogeneous consequences on codes in
 a fixed context follow by the congruence lemmas below.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredJPointFormation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayDeclaredJSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredJPointFormation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayDeclaredJSubstitution
 
 /-!
 # Interpreting a checked replacement of J's base point
@@ -11,6 +13,9 @@ the entire interpreted substitution has the original environment's values there.
 The value hypothesis is explicit: checker acceptance alone is not a semantic
 typing or certificate-coherence theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +52,7 @@ theorem images_check (point : Tower.Tm 4) (pointCode : Code 4)
   NativeDeclaredJPointFormation.complete_images_check
     point pointCode pointConversion pointChecked pointConverted
 
-private theorem image_checked (point : Tower.Tm 4) (pointCode : Code 4)
+theorem image_checked (point : Tower.Tm 4) (pointCode : Code 4)
     (pointConversion : NativeRelatorConversionChecking.Code 4)
     (pointChecked : StructuralTypingReplay.check IntrinsicRelator.rules
       NativeRelatorConversionChecking.check Intrinsic.contextAXPD

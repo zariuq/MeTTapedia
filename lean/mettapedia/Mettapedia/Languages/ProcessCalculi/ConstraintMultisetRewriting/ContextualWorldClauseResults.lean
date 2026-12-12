@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldClauseAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldClauseAdmission
 
 /-!
 # A resolved clause preserves the world comparison
@@ -9,6 +11,8 @@ the returned environment, and reusable outputs use the proved equivalence
 of complete conditional source instances. The resulting comparison has
 the same form and can therefore be used by another clause.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

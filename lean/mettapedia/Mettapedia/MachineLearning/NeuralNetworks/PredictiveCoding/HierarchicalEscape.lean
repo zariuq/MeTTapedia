@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalPreconditionedRate
-import Mathlib.Analysis.Calculus.Deriv.Pow
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalPreconditionedRate
+public import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Honest hierarchical residuals and the multigrid boundary
@@ -16,6 +18,8 @@ multigrid coarse correction must preserve that optimum.  Thus the honest
 predictive-coding hierarchy specified here is a different objective, not a
 two-grid solver for the original one.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

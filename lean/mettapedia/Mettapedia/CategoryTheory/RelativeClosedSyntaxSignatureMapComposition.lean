@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMap
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMap
 
 /-!
 # Composition of declaration-local maps
@@ -8,6 +10,8 @@ name maps. Complete object and arrow renaming earns all six local header and
 equation comparisons. The resulting map transports the actual generated
 judgments, rather than only listing a composite family of names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

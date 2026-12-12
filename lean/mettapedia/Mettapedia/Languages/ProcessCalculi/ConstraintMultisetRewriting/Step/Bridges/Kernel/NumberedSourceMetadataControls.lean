@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceProofMetadata
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceProofsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceProofMetadata
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceProofsControls
+import Std.Data.TreeMap.Lemmas
+import all Lean.Data.Json.Basic
 
 /-!
 # Actual receiver metadata and a mismatched conclusion control
@@ -8,6 +12,8 @@ The same two auxiliary proof calls retain source conclusions at their real
 cache addresses. Changing only the source-conclusion metadata does not change
 the registered proof history, but fails the separate checked-conclusion law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

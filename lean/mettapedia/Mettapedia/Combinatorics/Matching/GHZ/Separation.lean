@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
 
 /-!
 # Matching sums factor across a cut
@@ -15,6 +17,8 @@ Otherwise every amplitude factors, every part's constant sums are non-zero in ev
 and colouring the two parts differently gives a non-constant colouring with non-zero
 amplitude.
 -/
+
+@[expose] public section
 
 namespace GHZ.Separation
 

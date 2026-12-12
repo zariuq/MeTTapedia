@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryExecution
 
 /-!
 # Uniform admission through the actual nested source traversal
@@ -8,6 +10,9 @@ the live invariant to the next sibling; nothing assumes a future successful
 run. Actual query entry must construct a capture, and every captured child
 must retain the source-frame conditions needed by its suffix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

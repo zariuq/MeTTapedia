@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNaturality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNaturality
 
 /-!
 # Target binder padding does not change the compiled handler
@@ -8,6 +10,9 @@ source counterpart. In a closed source-name environment, padding those
 unused target binders preserves the emitted process. The statement is proved
 for the concrete compiler, including all recursive source scopes and servers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
-import Mettapedia.OSLF.NativeTypes.Executable.InfiniteSourceControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
+public import Mettapedia.OSLF.NativeTypes.Executable.InfiniteSourceControls
 
 /-!
 # Incoming observations distinguish the authored ambient carrier
@@ -10,6 +12,9 @@ counter state. Its incoming edge has no counterpart in the natural-successor
 system. Thus the existing complete outgoing observation cannot be promoted to
 incoming coverage or arbitrary two-direction formula transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

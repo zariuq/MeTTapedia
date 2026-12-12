@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Cast
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Cast
 
 /-!
 # The upper certificate: a checked prefixpoint
@@ -38,6 +40,9 @@ the symmetric minimum and the minimum with one are coupling bounds below it
 most one and `c ≤ 1`). Under the shape the fill-ins of the reverse pairs and of the pairs at
 kernel one never fail (`coveredAt_reverse`, `coveredAt_of_one_le`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

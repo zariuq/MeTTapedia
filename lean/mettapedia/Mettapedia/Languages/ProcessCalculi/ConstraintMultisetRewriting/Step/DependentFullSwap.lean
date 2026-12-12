@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullQueries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullQueries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
 
 /-!
 # The diamond of helper firings at dependent frames, up to the telescope swap
@@ -32,6 +34,8 @@ every residual after a helper firing are read along the lift, which never reache
 `x`. A second firing whose made row's type mentions `x` (for instance `Id A x x`) is therefore the
 residual of no firing at the start: the run admits no swap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControlNTT
-import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControlNTT
+public import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-!
 # StructuredC lowering for PeTTa mainline call-guard transitions
@@ -15,6 +17,8 @@ The external functions in this module are narrow hooks.  None returns a
 precomputed plan, family decision, or successful-declaration list.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -22,136 +26,169 @@ open Mettapedia.GSLT.LanguageDef
 
 set_option autoImplicit false
 
-private def sc (label : String) (arguments : List Pattern := []) : Pattern :=
+protected def sc (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (sc)
 
-private def token (name : String) : Pattern := sc name
+protected def token (name : String) : Pattern := sc name
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (token)
 
-private def identifier (name : String) : Pattern :=
+protected def identifier (name : String) : Pattern :=
   sc "structured-c:identifier" [token name]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (identifier)
 
-private def functionName (name : String) : Pattern :=
+protected def functionName (name : String) : Pattern :=
   sc "structured-c:function-name" [token name]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (functionName)
 
-private def externalName (name : String) : Pattern :=
+protected def externalName (name : String) : Pattern :=
   sc "structured-c:external-name" [token name]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (externalName)
 
-private def namedType (name : String) : Pattern :=
+protected def namedType (name : String) : Pattern :=
   sc "structured-c:type-named" [identifier name]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (namedType)
 
-private def pointerType (name : String) (isConst : Bool) : Pattern :=
+protected def pointerType (name : String) (isConst : Bool) : Pattern :=
   let base := namedType name
   let target := if isConst then sc "structured-c:type-const" [base] else base
   sc "structured-c:type-pointer" [target]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (pointerType)
 
-private def valueSymbol (name : String) : Pattern :=
+@[expose] def valueSymbol (name : String) : Pattern :=
   sc "structured-c:value-symbol" [identifier name]
 
-private def constant (name : String) : Pattern :=
+protected def constant (name : String) : Pattern :=
   sc "structured-c:expression-constant" [valueSymbol name]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (constant)
 
-private def variableExpression (name : String) : Pattern :=
+protected def variableExpression (name : String) : Pattern :=
   sc "structured-c:expression-variable" [identifier name]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (variableExpression)
 
-private def expressionList : List Pattern → Pattern
+protected def expressionList : List Pattern → Pattern
   | [] => sc "structured-c:expressions-nil"
   | expression :: rest =>
-      sc "structured-c:expressions-cons" [expression, expressionList rest]
+      sc "structured-c:expressions-cons" [expression, Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC.expressionList rest]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (expressionList)
 
-private def call (name : String) (arguments : List Pattern) : Pattern :=
+protected def call (name : String) (arguments : List Pattern) : Pattern :=
   sc "structured-c:expression-call" [externalName name,
     expressionList arguments]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (call)
 
-private def statements : List Pattern → Pattern
+protected def statements : List Pattern → Pattern
   | [] => sc "structured-c:statements-nil"
   | statement :: rest =>
-      sc "structured-c:statements-cons" [statement, statements rest]
+      sc "structured-c:statements-cons" [statement, Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC.statements rest]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (statements)
 
-private def effect (expression : Pattern) : Pattern :=
+protected def effect (expression : Pattern) : Pattern :=
   sc "structured-c:effect" [expression]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (effect)
 
-private def returnSymbol (name : String) : Pattern :=
+protected def returnSymbol (name : String) : Pattern :=
   sc "structured-c:return" [constant name]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (returnSymbol)
 
-private def ifStatement (condition thenBranch elseBranch : Pattern) : Pattern :=
+protected def ifStatement (condition thenBranch elseBranch : Pattern) : Pattern :=
   sc "structured-c:if" [condition, thenBranch, elseBranch]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (ifStatement)
 
-private def caseStatement (value body : Pattern) : Pattern :=
+protected def caseStatement (value body : Pattern) : Pattern :=
   sc "structured-c:case" [value, body]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (caseStatement)
 
-private def cases : List Pattern → Pattern
+protected def cases : List Pattern → Pattern
   | [] => sc "structured-c:cases-nil"
-  | one :: rest => sc "structured-c:cases-cons" [one, cases rest]
+  | one :: rest => sc "structured-c:cases-cons" [one, Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC.cases rest]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (cases)
 
-private def switchStatement
+protected def switchStatement
     (scrutinee cases defaultBranch : Pattern) : Pattern :=
   sc "structured-c:switch" [scrutinee, cases, defaultBranch]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (switchStatement)
 
-private def parameter (name typeName : String) (isConst : Bool) : Pattern :=
+protected def parameter (name typeName : String) (isConst : Bool) : Pattern :=
   sc "structured-c:parameter" [identifier name,
     pointerType typeName isConst]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (parameter)
 
-private def valueParameter (name typeName : String) : Pattern :=
+protected def valueParameter (name typeName : String) : Pattern :=
   sc "structured-c:parameter" [identifier name, namedType typeName]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (valueParameter)
 
-private def parameterList : List Pattern → Pattern
+protected def parameterList : List Pattern → Pattern
   | [] => sc "structured-c:parameters-nil"
   | one :: rest =>
-      sc "structured-c:parameters-cons" [one, parameterList rest]
+      sc "structured-c:parameters-cons" [one, Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC.parameterList rest]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (parameterList)
 
-private def function (name : String) (parameters body : Pattern) : Pattern :=
+protected def function (name : String) (parameters body : Pattern) : Pattern :=
   sc "structured-c:function" [functionName name,
     namedType "CettaPeTTaCallGuardTransitionOutcomeV1", parameters, body]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (function)
 
-private def externalFunction (name returnType : String)
+protected def externalFunction (name returnType : String)
     (parameters : Pattern) : Pattern :=
   sc "structured-c:external-function" [externalName name,
     namedType returnType, parameters]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (externalFunction)
 
-private def externalFunctions : List Pattern → Pattern
+protected def externalFunctions : List Pattern → Pattern
   | [] => sc "structured-c:external-functions-nil"
   | one :: rest =>
       sc "structured-c:external-functions-cons" [one,
-        externalFunctions rest]
+        Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC.externalFunctions rest]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (externalFunctions)
 
-private def functions : List Pattern → Pattern
+protected def functions : List Pattern → Pattern
   | [] => sc "structured-c:functions-nil"
   | one :: rest =>
-      sc "structured-c:functions-cons" [one, functions rest]
+      sc "structured-c:functions-cons" [one, Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC.functions rest]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (functions)
 
-private def stateParameters : Pattern := parameterList [
+protected def stateParameters : Pattern := parameterList [
   parameter "state" "CettaPeTTaCallGuardTransitionStateV1" false,
   parameter "receipt" "CettaPeTTaCallGuardTransitionReceiptV1" false]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (stateParameters)
 
-private def stateOnlyParameters : Pattern := parameterList [
+protected def stateOnlyParameters : Pattern := parameterList [
   parameter "state" "CettaPeTTaCallGuardTransitionStateV1" false]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (stateOnlyParameters)
 
-private def engineFault : Pattern := statements [
+protected def engineFault : Pattern := statements [
   returnSymbol "CETTA_PETTA_CALL_GUARD_ENGINE_FAULT_V1"]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (engineFault)
 
-private def advanced : Pattern := statements [
+protected def advanced : Pattern := statements [
   returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (advanced)
 
-private def rejected : Pattern := statements [
+protected def rejected : Pattern := statements [
   effect (call "cetta_petta_call_guard_reject_plan_v1" [variableExpression "state"]),
   returnSymbol "CETTA_PETTA_CALL_GUARD_REJECTED_V1"]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (rejected)
 
-private def fallback (reason : String) : Pattern := statements [
+protected def fallback (reason : String) : Pattern := statements [
   effect (call "cetta_petta_call_guard_record_fallback_v1"
     [variableExpression "state", constant reason]),
   returnSymbol reason]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (fallback)
 
-private def emitInputChecked : Pattern := statements [
+protected def emitInputChecked : Pattern := statements [
   effect (call "cetta_petta_call_guard_emit_eval_checked_mode_v1"
     [variableExpression "state"]),
   returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (emitInputChecked)
 
-private def emitInputUnchecked : Pattern := statements [
+protected def emitInputUnchecked : Pattern := statements [
   effect (call "cetta_petta_call_guard_emit_eval_unchecked_mode_v1"
     [variableExpression "state"]),
   returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (emitInputUnchecked)
 
-private def compileInputMode : Pattern := statements [ifStatement
+protected def compileInputMode : Pattern := statements [ifStatement
   (call "cetta_petta_call_guard_expected_is_atom_v1" [variableExpression "state"])
   (statements [
     effect (call "cetta_petta_call_guard_emit_raw_mode_v1"
@@ -171,18 +208,21 @@ private def compileInputMode : Pattern := statements [ifStatement
         emitInputChecked
         (fallback
           "CETTA_PETTA_CALL_GUARD_FALLBACK_OUTSIDE_FRAGMENT_V1")])])])]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (compileInputMode)
 
-private def emitResultUnchecked : Pattern := statements [
+protected def emitResultUnchecked : Pattern := statements [
   effect (call "cetta_petta_call_guard_emit_result_unchecked_mode_v1"
     [variableExpression "state"]),
   returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (emitResultUnchecked)
 
-private def emitResultChecked : Pattern := statements [
+protected def emitResultChecked : Pattern := statements [
   effect (call "cetta_petta_call_guard_emit_result_checked_mode_v1"
     [variableExpression "state"]),
   returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (emitResultChecked)
 
-private def compileResultMode : Pattern := statements [ifStatement
+protected def compileResultMode : Pattern := statements [ifStatement
   (call "cetta_petta_call_guard_expected_is_undefined_v1"
     [variableExpression "state"])
   emitResultUnchecked
@@ -200,8 +240,9 @@ private def compileResultMode : Pattern := statements [ifStatement
         emitResultChecked
         (fallback
           "CETTA_PETTA_CALL_GUARD_FALLBACK_OUTSIDE_FRAGMENT_V1")])])])]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (compileResultMode)
 
-private def compileStateCases : Pattern := cases [
+protected def compileStateCases : Pattern := cases [
   caseStatement (valueSymbol "CETTA_PETTA_CALL_GUARD_COMPILE_FINISH_V1")
     (statements [
       effect (call "cetta_petta_call_guard_finish_compiled_family_v1"
@@ -233,6 +274,7 @@ private def compileStateCases : Pattern := cases [
     (fallback "CETTA_PETTA_CALL_GUARD_FALLBACK_OUTSIDE_FRAGMENT_V1"),
   caseStatement (valueSymbol "CETTA_PETTA_CALL_GUARD_COMPILE_HALTED_V1")
     (statements [returnSymbol "CETTA_PETTA_CALL_GUARD_TERMINAL_V1"])]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (compileStateCases)
 
 /-- One explicit cold compiler micro-transition. -/
 def loweredCompileTransitionBody : Pattern := statements [
@@ -240,7 +282,7 @@ def loweredCompileTransitionBody : Pattern := statements [
     (call "cetta_petta_call_guard_compile_state_tag_v1" [variableExpression "state"])
     compileStateCases engineFault]
 
-private def executeCheckedArgument : Pattern := statements [
+def executeCheckedArgument : Pattern := statements [
   effect (call "cetta_petta_call_guard_evaluate_argument_v1"
     [variableExpression "state", variableExpression "receipt"]),
   ifStatement
@@ -259,7 +301,7 @@ private def executeCheckedArgument : Pattern := statements [
         returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"])
       rejected])]
 
-private def executeArgumentCases : Pattern := cases [
+protected def executeArgumentCases : Pattern := cases [
   caseStatement (valueSymbol "CETTA_PETTA_CALL_GUARD_ARG_RAW_V1")
     (statements [ifStatement
       (call "cetta_petta_call_guard_raw_argument_equal_v1"
@@ -278,8 +320,9 @@ private def executeArgumentCases : Pattern := cases [
       returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"]),
   caseStatement (valueSymbol "CETTA_PETTA_CALL_GUARD_ARG_EVAL_CHECKED_V1")
     executeCheckedArgument]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (executeArgumentCases)
 
-private def executeCheckedResult : Pattern := statements [
+protected def executeCheckedResult : Pattern := statements [
   ifStatement
     (call "cetta_petta_call_guard_get_result_type_v1"
       [variableExpression "state", variableExpression "receipt"])
@@ -295,8 +338,9 @@ private def executeCheckedResult : Pattern := statements [
           [variableExpression "state"]),
         returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"])
       rejected])]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (executeCheckedResult)
 
-private def executeResultCases : Pattern := cases [
+protected def executeResultCases : Pattern := cases [
   caseStatement (valueSymbol "CETTA_PETTA_CALL_GUARD_RESULT_UNCHECKED_V1")
     (statements [
       effect (call "cetta_petta_call_guard_advance_result_v1"
@@ -304,31 +348,35 @@ private def executeResultCases : Pattern := cases [
       returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"]),
   caseStatement (valueSymbol "CETTA_PETTA_CALL_GUARD_RESULT_CHECKED_V1")
     executeCheckedResult]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (executeResultCases)
 
-private def arityCheck : Pattern := statements [ifStatement
+protected def arityCheck : Pattern := statements [ifStatement
   (call "cetta_petta_call_guard_arity_matches_v1" [variableExpression "state"])
   (statements [
     effect (call "cetta_petta_call_guard_begin_plan_v1"
       [variableExpression "state"]),
     returnSymbol "CETTA_PETTA_CALL_GUARD_ADVANCED_V1"])
   (fallback "CETTA_PETTA_CALL_GUARD_FALLBACK_WRONG_ARITY_V1")]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (arityCheck)
 
-private def headCheck : Pattern := statements [ifStatement
+protected def headCheck : Pattern := statements [ifStatement
   (call "cetta_petta_call_guard_head_matches_v1" [variableExpression "state"])
   arityCheck
   (fallback "CETTA_PETTA_CALL_GUARD_FALLBACK_WRONG_HEAD_V1")]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (headCheck)
 
-private def revisionCheck : Pattern := statements [ifStatement
+protected def revisionCheck : Pattern := statements [ifStatement
   (call "cetta_petta_call_guard_revision_current_v1" [variableExpression "state"])
   headCheck
   (fallback "CETTA_PETTA_CALL_GUARD_FALLBACK_STALE_REVISION_V1")]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (revisionCheck)
 
-private def currentnessChecks : Pattern := statements [ifStatement
+def currentnessChecks : Pattern := statements [ifStatement
   (call "cetta_petta_call_guard_owner_current_v1" [variableExpression "state"])
   revisionCheck
   (fallback "CETTA_PETTA_CALL_GUARD_FALLBACK_FOREIGN_OWNER_V1")]
 
-private def executeStateCases : Pattern := cases [
+protected def executeStateCases : Pattern := cases [
   caseStatement (valueSymbol "CETTA_PETTA_CALL_GUARD_EXECUTE_AUTHORITY_V1")
     currentnessChecks,
   caseStatement (valueSymbol "CETTA_PETTA_CALL_GUARD_EXECUTE_ARGUMENT_V1")
@@ -364,6 +412,7 @@ private def executeStateCases : Pattern := cases [
     (statements [returnSymbol "CETTA_PETTA_CALL_GUARD_EXECUTED_V1"]),
   caseStatement (valueSymbol "CETTA_PETTA_CALL_GUARD_EXECUTE_OUTSIDE_V1")
     (fallback "CETTA_PETTA_CALL_GUARD_FALLBACK_OUTSIDE_FRAGMENT_V1")]
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (executeStateCases)
 
 /-- One explicit hot executor micro-transition. -/
 def loweredExecuteTransitionBody : Pattern := statements [
@@ -379,11 +428,13 @@ def loweredExecuteTransition : Pattern :=
   function "cetta_generated_petta_call_guard_execute_transition_v1"
     stateParameters loweredExecuteTransitionBody
 
-private def stateHook (name returnType : String) : Pattern :=
+protected def stateHook (name returnType : String) : Pattern :=
   externalFunction name returnType stateOnlyParameters
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (stateHook)
 
-private def stateReceiptHook (name returnType : String) : Pattern :=
+protected def stateReceiptHook (name returnType : String) : Pattern :=
   externalFunction name returnType stateParameters
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC (stateReceiptHook)
 
 def primitiveHooks : List Pattern := [
   stateHook "cetta_petta_call_guard_compile_state_tag_v1" "CettaTagV1",
@@ -460,7 +511,7 @@ theorem lowered_program_has_type :
 
 /-! Syntactic mutation canaries for the load-bearing target order. -/
 
-private def metatypeBeforeExactMutation : Pattern := statements [
+def metatypeBeforeExactMutation : Pattern := statements [
   effect (call "cetta_petta_call_guard_evaluate_argument_v1"
     [variableExpression "state", variableExpression "receipt"]),
   ifStatement
@@ -472,7 +523,7 @@ private def metatypeBeforeExactMutation : Pattern := statements [
         [variableExpression "state", variableExpression "receipt"])
       advanced rejected])]
 
-private def revisionBeforeOwnerMutation : Pattern := statements [
+def revisionBeforeOwnerMutation : Pattern := statements [
   ifStatement
     (call "cetta_petta_call_guard_revision_current_v1" [variableExpression "state"])
     advanced

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.Interpretation
+module
+
+public import Mettapedia.GSLT.Dedukti.Interpretation
 
 /-!
 # Pure type systems in a sort-annotated presentation
@@ -35,6 +37,8 @@ be determined by the raw term, uniqueness of types; the latter holds for
 functional systems.  Those are the hypotheses under which the published
 translation is a function of the raw term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

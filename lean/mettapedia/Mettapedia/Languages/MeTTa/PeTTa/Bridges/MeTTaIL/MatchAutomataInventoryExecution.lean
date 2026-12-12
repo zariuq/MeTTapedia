@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataCompilationExecution
-import Mettapedia.GSLT.LanguageDef.MeTTaILSubtermMatchAutomata
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataCompilationExecution
+public import Mettapedia.GSLT.LanguageDef.MeTTaILSubtermMatchAutomata
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-!
 # Lowering and interning the retained matching inventory
@@ -10,6 +12,9 @@ inventory entries in first-occurrence order. This inventory is separate from
 the authored rule list: interning instructions does not erase derivations.
 The source/wire adapters reuse the canonical first-order syntax and views.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -114,13 +119,13 @@ private theorem pattern_values (plans : List PatternPlan) :
   simp only [listValue, encodeList_map]
   rfl
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
 
-private inductive Helper where
+inductive Helper where
   | unique | subpatterns | subpatternsList | shape | shapes | subject | subjects
-private def Helper.head : Helper → String
+def Helper.head : Helper → String
   | .unique => "gslt:automata:unique"
   | .subpatterns => "gslt:automata:subpatterns"
   | .subpatternsList => "gslt:automata:subpatterns-list"
@@ -128,13 +133,13 @@ private def Helper.head : Helper → String
   | .shapes => "gslt:automata:shapes"
   | .subject => "gslt:automata:subject"
   | .subjects => "gslt:automata:subjects"
-private def Helper.argument : Helper → String
+def Helper.argument : Helper → String
   | .unique => "xs"
   | .subpatterns | .shape | .subject => "p"
   | .subpatternsList | .shapes | .subjects => "ps"
-private def equation (helper : Helper) : SpaceSemantics.Equation :=
+def equation (helper : Helper) : SpaceSemantics.Equation :=
   (equations helper.head)[0]'(by cases helper <;> decide +kernel)
-private def environment (helper : Helper) (value : Atom) : Subst := [(helper.argument, value)]
+def environment (helper : Helper) (value : Atom) : Subst := [(helper.argument, value)]
 private theorem helper_clause (helper : Helper) (value : Atom) :
     clauses program helper.head [value] = [.evaluate (environment helper value) (equation helper).body] := by
   rw [clauses_use_only_the_named_equations]
@@ -323,9 +328,9 @@ private theorem unique_cons (first : Term) (rest seen : List Term) :
     rw [List.removeAll_cons]
     simp [List.removeAll, List.filter_filter, Bool.and_comm]
 
-private def uniqueAccEquation : SpaceSemantics.Equation :=
+def uniqueAccEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:unique-acc")[0]'(by decide +kernel)
-private def uniqueAccEnv (values seen : List Term) : Subst := [("seen", listValue seen), ("xs", listValue values)]
+def uniqueAccEnv (values seen : List Term) : Subst := [("seen", listValue seen), ("xs", listValue values)]
 private def uniqueSeen : Atom := a "gslt:automata:unique-acc" [v "rest", v "seen"]
 private def uniqueNew : Atom :=
   a "let*" [.expression [.expression [v "seen-next", a "LCons" [v "x", v "seen"]],

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyCompleteness
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestIdentityWire
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyCompleteness
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestIdentityWire
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
 
 /-!
 # Resolved exact qualification for a native ParserPack forest
@@ -13,6 +15,9 @@ not by itself prove that the backend exported every valid ParserPack
 derivation; `RootParserComplete` records that separate backward-lift
 obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -220,14 +225,14 @@ noncomputable def ParserCompleteRepresentation.sourceRootDerivationEquiv
 
 /-! ## Omission canary -/
 
-private def omissionProfile : ParserProfileLayer := {
+def omissionProfile : ParserProfileLayer := {
   name := "ParserCompletenessOmissionCanary"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def omissionPlan : CompiledParserPackPlan := {
+def omissionPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "ParserCompletenessOmissionCanary"
     startSort := "Value"
@@ -242,31 +247,31 @@ private def omissionPlan : CompiledParserPackPlan := {
   structural := []
 }
 
-private def omissionLeftCertificate : Certificate :=
+def omissionLeftCertificate : Certificate :=
   .lexical 0 (.char 65) 0 1
 
-private def omissionForest : Forest :=
+def omissionForest : Forest :=
   pack [("Value", omissionLeftCertificate)]
 
-private def omissionRightCertificate : Certificate :=
+def omissionRightCertificate : Certificate :=
   .lexical 1 (.char 65) 0 1
 
-private def omissionRightTree : CST :=
+def omissionRightTree : CST :=
   .node "value-right" 0 1 [.terminal [65] 0 1]
 
-private def omissionCatalogueRows : List (Certificate × CST) := [
+def omissionCatalogueRows : List (Certificate × CST) := [
   (omissionLeftCertificate,
     .node "value-left" 0 1 [.terminal [65] 0 1]),
   (omissionRightCertificate, omissionRightTree)
 ]
 
-private def omissionFullForest : Forest :=
+def omissionFullForest : Forest :=
   pack [
     ("Value", omissionLeftCertificate),
     ("Value", omissionRightCertificate)
   ]
 
-private theorem omissionRootHeightBound :
+theorem omissionRootHeightBound :
     RootHeightBound omissionProfile omissionPlan [65] 1 := by
   intro tree derivation
   cases derivation with
@@ -274,7 +279,7 @@ private theorem omissionRootHeightBound :
   | structural position valid _ _ _ =>
       simp [omissionPlan] at valid
 
-private def omissionCatalogue :
+def omissionCatalogue :
     RootCertificateCatalogue omissionProfile omissionPlan [65] :=
   RootCertificateCatalogue.ofHeightBound omissionRootHeightBound
 

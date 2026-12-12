@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneBaseChange
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneBaseChange
 
 /-!
 # Composed native operator substitution
@@ -7,6 +9,9 @@ Actual native operator values retain the original operator along two
 successive substitutions. Hereditary monotonicity and fixed-point transport
 therefore apply in the restricted contexts used by induction and coinduction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

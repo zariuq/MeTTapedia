@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-! # Transport through a typed reading's object domain -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

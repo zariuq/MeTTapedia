@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringInterchange
 
 /-! # Two real firings whose jointly accumulated constraints have no solution
 Both rules read the same open occurrence, never consume or make an atom,
 and have a ground tell. Separately either color can be chosen. The frame
 action fixes literal payloads, so both colors cannot be chosen together. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains.Interchange.JointControl
 open Interface Publication RulePositions
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -24,20 +29,20 @@ def frames : Frames T (fun _ _ => Assignment) where
   act_comp _ _ _ := rfl
   preserves := by intro a b f x y eq; exact congrArg f.act eq
 
-private def x : Tree := .node [] []
-private def lit (b : Bool) : Tree := .leaf [b]
+def x : Tree := .node [] []
+def lit (b : Bool) : Tree := .leaf [b]
 private def assign (b : Bool) : Assignment :=
   ⟨fun | .node _ _ => lit b | .leaf n => .leaf n,fun _ => rfl⟩
 
-private def rule (b : Bool) : Rule T :=
+def rule (b : Bool) : Rule T :=
   ⟨(),⟨[],[lit b],[(lit b,lit b)],[],[]⟩,[]⟩
-private def clause (b : Bool) : Clause Unit := {core := rule b,outputs := []}
-private def rs : Rules Unit := {clauses := Set.range clause}
-private def source : Store Nat := ⟨{0},fun _ => x⟩
-private def event (b : Bool) : Event frames rs Nat () :=
-  ⟨rule b,⟨clause b,⟨b,rfl⟩,[],rfl⟩,PUnit.unit,frames.id (),⟨[],[.site (0,[])],[]⟩,[]⟩
+def clause (b : Bool) : Clause Unit := {core := rule b,outputs := []}
+def rs : Rules Unit := {clauses := Set.range clause}
+def source : Store Nat := ⟨{0},fun _ => x⟩
+def event (b : Bool) : Event frames rs Nat () :=
+  ⟨rule b,⟨⟨(clause b,[]),⟨b,rfl⟩⟩,rfl⟩,PUnit.unit,frames.id (),⟨[],[.site (0,[])],[]⟩,[]⟩
 
-private def prepared (b : Bool) : Prepared frames rs Nat () where
+def prepared (b : Bool) : Prepared frames rs Nat () where
   event := event b
   clause := clause b
   captures := []

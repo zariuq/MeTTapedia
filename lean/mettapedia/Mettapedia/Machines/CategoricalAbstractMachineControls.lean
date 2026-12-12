@@ -1,4 +1,10 @@
-import Mettapedia.Machines.CategoricalAbstractMachineGraph
+module
+
+public import Mettapedia.Machines.CategoricalAbstractMachineGraph
+-- Kernel evaluation in this file needs these core bodies (string order and rendering, numeral bit operations), which their modules keep private.
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
 
 /-!
 # Historical CAM controls
@@ -26,6 +32,8 @@ checkpoint isolation, exact resumption, failed production and wrong-origin
 refusal. Instruction-count comparisons name the programs and the two strategies;
 they make no physical runtime claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -223,8 +231,9 @@ theorem omega_has_no_completed_source_result (value : Value) : ¬ Evaluation ome
   rw [finished] at pending
   cases pending
 
-private def silentlyClassifiedCAM : Machine State CategoricalAbstractMachine.Occurrence NativeValue Empty where
+protected def silentlyClassifiedCAM : Machine State CategoricalAbstractMachine.Occurrence NativeValue Empty where
   step state := (CategoricalAbstractMachine.step .neutral state).map .silent
+open Mettapedia.Machines.CategoricalAbstractMachineControls (silentlyClassifiedCAM)
 
 theorem all_computation_cannot_be_silent_administration : IsEmpty silentlyClassifiedCAM.Productive := by
   refine silentlyClassifiedCAM.not_productive_of_silent_region omegaRegion ?_ omegaCycle0 (.inl rfl)
@@ -1526,7 +1535,7 @@ theorem nested_cbn_source : Graph.Evaluation nested .unit (.literal (.integer 84
   exact .app (.lam _ _) (.freeze _ _) (.value _ trivial)
     (.closure (.primitive (.pair one one) (.value _ trivial) (.value _ trivial) (.value _ trivial)))
 
-private theorem source_of_summary {budget : Nat} {term : Graph.Term} {root : Graph.Word}
+protected theorem source_of_summary {budget : Nat} {term : Graph.Term} {root : Graph.Word}
     {owners entries : Nat} {commits : List (Nat × Graph.Word)}
     (found : summary budget term = some (root, owners, entries, commits)) :
     ∃ world, Graph.Need.Evaluation term .unit Graph.Need.World.empty root world := by
@@ -1541,6 +1550,7 @@ private theorem source_of_summary {budget : Nat} {term : Graph.Term} {root : Gra
       subst value
       exact ⟨world, evaluated⟩
   | faulted | suspended _ _ | stuck _ | exhausted _ => simp [summary, outcome] at found
+open Mettapedia.Machines.CategoricalAbstractMachineControls.MemoizingControls (source_of_summary)
 
 /-- These source judgments follow from the full reverse theorem, including
 the second cached demand, rather than from a special program evaluator. -/

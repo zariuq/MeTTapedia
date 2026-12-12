@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentEquationReconstruction
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentEquationReconstruction
 
 /-!
 # Unit, commutativity, least-count descent and retained decomposition controls
@@ -10,6 +12,8 @@ decomposition witnesses even when padding has the same entire quotient
 target. A separately authored all-pairs equation theory honestly collapses
 the quotient; no nondegeneracy assumption is hidden in reconstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

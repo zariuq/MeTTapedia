@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
 
 /-!
 # Retained comparison of primitive and binary-relation HOL equality
@@ -11,6 +13,8 @@ other instantiates the quantified relation with a typed equality test and
 uses its explicit beta equations. No semantic-validity or full-domain premise
 is used to construct these proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Megalodon.RelationEqualityComparison

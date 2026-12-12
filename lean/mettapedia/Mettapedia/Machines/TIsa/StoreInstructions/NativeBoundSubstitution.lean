@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionLoop
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionLoop
 
 /-!
 # From an accepted binding to the staged substitution
@@ -9,6 +11,9 @@ entries. A successful run retains the original agenda and the
 cursor of its unconsumed suffix; committing the rewritten suffix
 and extending the substitution trail are separate operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

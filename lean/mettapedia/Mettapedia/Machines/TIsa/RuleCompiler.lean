@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.RuleTable
-import Mathlib.Data.List.Indexes
+module
+
+public import Mettapedia.Machines.TIsa.RuleTable
+public import Mathlib.Data.List.Indexes
 
 /-!
 # Coordinate compilation of declarative tuple rules
@@ -9,6 +11,8 @@ property of the pattern table, independent of any execution result. The
 compiler emits equality guards and a gather plan; the source still quantifies
 over one assignment shared by all premise patterns.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

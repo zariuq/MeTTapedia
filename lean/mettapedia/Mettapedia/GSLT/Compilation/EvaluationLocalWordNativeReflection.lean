@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackRun
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackRun
 
 /-! # Reconstructing the source path of every reachable native control row
 
@@ -7,6 +9,9 @@ activations and replies retained from earlier requests. The single control
 read gives the source prefix to extend. Intermediate tests and choices
 select the justified continuation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Readback
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

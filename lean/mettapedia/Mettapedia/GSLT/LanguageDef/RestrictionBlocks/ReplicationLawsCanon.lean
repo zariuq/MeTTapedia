@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationTails
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationTails
 
 /-!
 # Each law keeps the canonical block
@@ -8,6 +10,9 @@ For object terms whose restrictions bind, both sides of every law have one canon
 restriction (`canonP_restrictionNil`, `canonP_exchange`, `canonP_extrusion`, `canonP_extrusion_reverse`,
 `canonP_emptyUnit`) and of the bag (`canonP_bag_perm`, `canonP_flatten`, `canonP_singleton`, `canonP_unitElim`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

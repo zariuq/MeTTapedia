@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPrograms
 
 /-! # Fixed structural rules for closed dependent calls
 
@@ -6,6 +8,9 @@ A template may contain binders introduced when an authored operation
 expands to an eliminator. Locally bound indices stay literal. A schema
 variable below binders matches the unchanged encoding of its closed value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,7 @@ open NamesOnTheStep (Expr)
 open RuleSyntax.Presentation.Schematic (toTerm inst inst_toTerm)
 open RuleSyntax.ComputedConditions
 
-private abbrev Row := RuleSyntax.Presentation.Schematic.Tm
+abbrev Row := RuleSyntax.Presentation.Schematic.Tm
 variable {H : Type} {k n : Nat}
 variable (codec : KernelAuthority.Checker.PartialCodec H Pattern) (scalars : PatternCodec.ScalarCodecs)
 

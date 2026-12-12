@@ -1,17 +1,23 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeCorrespondence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeProbes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Unification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeCorrespondence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeProbes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Unification
 
 /-!
 # Concrete native expansions and incomplete-probe controls
 
-Two closed duplicate equations are represented by two compiler names and one
-canonical physical firing. The expansion builder retains two native children.
-Omitting the second name violates coverage, even though its rule and result
-agree with the first. A pending probe family finds no candidates but does not
+Two closed duplicate equations are represented by two compiler names and two
+canonical physical firings, one at the site of each equation, with one rule and
+one result. The expansion builder retains two native children. Omitting the
+second name violates coverage, even though its rule and result agree with the
+first. A pending probe family finds no candidates but does not
 certify failure on this actual enabled input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -29,10 +35,10 @@ abbrev before : Leaf MSig := initialLeaf (D := D) N P2 q
 theorem start_represents : Hosting.Represents N P2 0 (initialBranch q) before.state before.active :=
   Hosting.start_represents N P2 q Hosting.Answers.Bags.q_unopened
 
-def physical := canonicalAt before.state (schema N eqF) (schema_mem N P2 List.mem_cons_self) before.active
+def physical := canonicalAt before.state (schema N eqF) (schemaSite N P2 (i := 0) rfl) before.active
 
 theorem physical_admitted : physical.Admits (Interface.Frames.contextual MSig) before.state :=
-  (schema_admitted_iff N start_represents List.mem_cons_self).mpr live_ff
+  (schema_admitted_iff N start_represents (schemaSite N P2 (i := 0) rfl)).mpr live_ff
 
 def first : Invocation (D := D) N P2 before (.eqn 0) where
   firing := physical
@@ -42,15 +48,32 @@ def first : Invocation (D := D) N P2 before (.eqn 0) where
   made := rfl
   admitted := physical_admitted
 
+/-- The canonical firing of the schema at the site of the second equation. -/
+def physicalSecond :=
+  canonicalAt before.state (schema N eqF)
+    (schemaSite N P2 (i := 1) (e := ⟨[401], fT, .ret Hosting.Answers.Bags.oneT⟩) rfl) before.active
+
+theorem physicalSecond_admitted : physicalSecond.Admits (Interface.Frames.contextual MSig) before.state :=
+  (schema_admitted_iff N start_represents
+    (schemaSite N P2 (i := 1) (e := ⟨[401], fT, .ret Hosting.Answers.Bags.oneT⟩) rfl)).mpr live_ff
+
 def second : Invocation (D := D) N P2 before (.eqn 1) where
-  firing := physical
+  firing := physicalSecond
   named := rfl
   afterActive := freshId before.state
   taken := rfl
   made := rfl
-  admitted := physical_admitted
+  admitted := physicalSecond_admitted
 
-theorem same_physical_result : first.firing = second.firing ∧ first.after = second.after := ⟨rfl, rfl⟩
+/-- **Two physical firings, at the two sites of the schema, with one result.** -/
+theorem same_physical_result :
+    first.firing.site ≠ second.firing.site ∧ first.firing.rule = second.firing.rule ∧
+      first.after = second.after := by
+  refine ⟨fun same => ?_, rfl, rfl⟩
+  -- the two sites are the positions `0` and `1` of the schemas
+  have positions : (0 : ℕ) = 1 := congrArg (fun site : (translate N P2).Site =>
+    Sum.elim (fun _ => 0) (fun j => (RuleSyntax.Program.ofListIndex _ j : ℕ)) site) same
+  exact absurd positions (by decide)
 
 theorem initial_related : Related (D := D) N P2 q [] before :=
   ⟨⟨_, HostedEvents.initial (D := D) (N := N) (P := P2) (q := q) sp (by trivial)

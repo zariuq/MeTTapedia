@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.KernelFlipInvolution
-import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
+module
+
+public import Mettapedia.Computability.PNP.KernelFlipInvolution
+public import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
 
 /-!
 # PNP v13 Phase E: scaled gauge-buffered locked family
@@ -14,6 +16,8 @@ The hard-core theorem proved here is intentionally modest: target-blind payload
 observers, including the boundary pivot used by this scaled ledger, have exact
 half success.  This is a bounded-observer discharge, not a P versus NP claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

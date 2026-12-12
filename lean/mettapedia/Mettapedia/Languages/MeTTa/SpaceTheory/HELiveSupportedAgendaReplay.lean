@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReportSupport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReportSupport
 
 /-!
 # Sequential replay preserves pending jobs and earlier readout
@@ -8,6 +10,8 @@ depth. The agenda runs those local steps in their actual order. A
 later map must still rename the earlier public presentations exactly,
 and the larger validation depth serves both completed parts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

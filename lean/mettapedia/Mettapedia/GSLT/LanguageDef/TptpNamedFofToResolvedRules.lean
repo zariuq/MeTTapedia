@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpResolvedFofLanguageDef
-import Mettapedia.GSLT.LanguageDef.PatternEqualityDecision
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpResolvedFofLanguageDef
+public import Mettapedia.GSLT.LanguageDef.PatternEqualityDecision
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+
+@[expose] public section
 
 /-!
 # Named FOF to binder-resolved FOF
@@ -317,3 +321,5 @@ theorem rewrite_count : rewrites.length = 23 := by
   decide
 
 end Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedLanguageDef
+
+end

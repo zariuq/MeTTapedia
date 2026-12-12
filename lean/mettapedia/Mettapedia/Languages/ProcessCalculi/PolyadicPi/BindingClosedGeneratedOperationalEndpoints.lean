@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalModel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalModel
 
 /-!
 # Complete operational endpoint comparisons
@@ -8,6 +10,9 @@ choose differently presented objects. Equality of their full typed arrow
 codes earns the endpoint squares. The generator equations then give genuine
 edges of the actual target category, with both independently authored ends.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

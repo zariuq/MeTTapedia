@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.EquationalLogic
-import Mettapedia.Logic.RuleConservativeExtension
+module
+
+public import Mettapedia.UniversalAlgebra.EquationalLogic
+public import Mettapedia.Logic.RuleConservativeExtension
 
 /-!
 # Conservative extension of equation systems
@@ -10,6 +12,8 @@ that criterion from substitution admissibility and also proves its sharp
 negative boundary: adjoining a genuinely underivable equation changes the
 consequence relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

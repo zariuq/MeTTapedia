@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
+public import Mathlib.Tactic
 
 /-!
 # Persistent bounded index for reference Need heaps
@@ -23,6 +25,9 @@ and insertion bounds follow from the maintained compression invariant.
 Both representations instantiate the same heap-refinement lookup view.
 These are representation models, not compiled-C verification.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedHeapIndex
 
@@ -980,13 +985,13 @@ theorem insertNodes_le (tree : CompressedTrie α) (valid : tree.WellFormed) (key
 
 namespace Controls
 
-private def zeroKey : Key := ⟨List.replicate 16 0, by simp⟩
-private def lastOneKey : Key := ⟨List.replicate 15 0 ++ [1], by simp⟩
-private def prefixOneKey : Key := ⟨1 :: List.replicate 15 0, by simp⟩
+def zeroKey : Key := ⟨List.replicate 16 0, by simp⟩
+def lastOneKey : Key := ⟨List.replicate 15 0 ++ [1], by simp⟩
+def prefixOneKey : Key := ⟨1 :: List.replicate 15 0, by simp⟩
 
-private def first : CompressedTrie Nat := .leaf zeroKey 10
-private def second : CompressedTrie Nat := first.insert lastOneKey 20
-private def updated : CompressedTrie Nat := second.insert zeroKey 70
+def first : CompressedTrie Nat := .leaf zeroKey 10
+def second : CompressedTrie Nat := first.insert lastOneKey 20
+def updated : CompressedTrie Nat := second.insert zeroKey 70
 
 private theorem first_valid : first.WellFormed := trivial
 private theorem second_valid : second.WellFormed := wellFormed_insert first first_valid _ _
@@ -1189,33 +1194,33 @@ end HeapRefinement
 
 namespace Controls
 
-private def first : CellId := ⟨7, [], 1, 0⟩
-private def second : CellId := ⟨7, [0], 1, 0⟩
-private def unallocated : CellId := ⟨7, [1], 1, 0⟩
-private def firstKey : Key := ⟨List.replicate 16 0, by simp⟩
-private def secondKey : Key := ⟨List.replicate 16 1, by simp⟩
+def first : CellId := ⟨7, [], 1, 0⟩
+def second : CellId := ⟨7, [0], 1, 0⟩
+def unallocated : CellId := ⟨7, [1], 1, 0⟩
+def firstKey : Key := ⟨List.replicate 16 0, by simp⟩
+def secondKey : Key := ⟨List.replicate 16 1, by simp⟩
 
 private theorem second_ne_first : second ≠ first := by decide
 private theorem secondKey_ne_firstKey : secondKey ≠ firstKey := by decide
 
-private def firstHeap : Heap Nat Nat Nat where
+def firstHeap : Heap Nat Nat Nat where
   current := Function.update (fun _ => none) first (some ⟨10, .suspended⟩)
   spine := [.allocate first 10]
 
-private def secondHeap : Heap Nat Nat Nat where
+def secondHeap : Heap Nat Nat Nat where
   current := Function.update firstHeap.current second (some ⟨20, .suspended⟩)
   spine := .allocate second 20 :: firstHeap.spine
 
-private def firstAssignment : CellId → Option Key :=
+def firstAssignment : CellId → Option Key :=
   assignKey (fun _ => none) first firstKey
 
-private def secondAssignment : CellId → Option Key :=
+def secondAssignment : CellId → Option Key :=
   assignKey firstAssignment second secondKey
 
-private def firstIndex : Trie (CellRecord Nat Nat Nat) :=
+def firstIndex : Trie (CellRecord Nat Nat Nat) :=
   Trie.empty.insertKey firstKey ⟨10, .suspended⟩
 
-private def secondIndex : Trie (CellRecord Nat Nat Nat) :=
+def secondIndex : Trie (CellRecord Nat Nat Nat) :=
   firstIndex.insertKey secondKey ⟨20, .suspended⟩
 
 private theorem first_allocated :
@@ -1268,10 +1273,10 @@ theorem cache_update_preserves_two_cells :
     sibling_births_have_distinct_keys.1 ⟨10, .suspended⟩ (.value 70)
     (Trie.lookupKey_insert _ _ _)
 
-private def compressedFirst : CompressedTrie (CellRecord Nat Nat Nat) :=
+def compressedFirst : CompressedTrie (CellRecord Nat Nat Nat) :=
   CompressedTrie.insertOption none firstKey ⟨10, .suspended⟩
 
-private def compressedSecond : CompressedTrie (CellRecord Nat Nat Nat) :=
+def compressedSecond : CompressedTrie (CellRecord Nat Nat Nat) :=
   compressedFirst.insert secondKey ⟨20, .suspended⟩
 
 private theorem empty_compressed_valid :

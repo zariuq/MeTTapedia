@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
+module
+
+public import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
 
 /-!
 # Integration bridges: the new inheritance theory ↔ the existing PLN/credal stack
@@ -17,6 +19,8 @@ proxy that the credal inheritance table uses). Consequently the full inheritance
 strength refines the existing table strength: it is dominated by it, with the deficit
 exactly the intensional content the proxy ignores.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
 

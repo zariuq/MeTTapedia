@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResolvedBindingAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResolvedBindingAuthority
 
 /-!
 # Compound dependencies and the full-resolution boundary
@@ -9,6 +11,8 @@ The idempotent interpretation exposes the missing dependency. The contextual
 control separately shows why support fixation is not necessary for preserving
 one specialized higher-order observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDeadInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIdentity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDeadInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIdentity
 
 /-!
 # The renaming transport is a transport up to dead names
@@ -17,6 +19,8 @@ but they are a transport up to dead names over the whole native step, with no de
   bisimilar** (`renamed_bisimilar`): R81's `native_bisimilar_of_renamed`, as an instance of the
   interface's theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

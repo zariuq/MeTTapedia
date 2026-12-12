@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedPresentation
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramReadout
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateModelMaps
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedPresentation
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramReadout
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateModelMaps
 
 /-!
 # Independent local models of the complete named quantified theory
@@ -12,6 +14,9 @@ construction extends it, recovering every old arrow, program and firing.
 Candidate interpretations are compared through compatible isomorphisms;
 raw context objects are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Steps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Steps
 
 /-!
 # Simulation and reflection, step by step
@@ -16,6 +18,8 @@ Both directions hold for every admitted firing: any extension, any fresh opening
 identity. A step whose bag is empty (`fail`, or an equation whose copy does not unify with the call)
 has no firing, and an alternative that has finished has none either.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -49,20 +53,21 @@ theorem simulation (plainP : PlainProgram P) {w w' : World κ Γ star} {b : Bran
   case ret K t fs ps =>
     rw [Multiset.mem_singleton] at child
     subst child
-    obtain ⟨s', a', fires, rep'⟩ := fire_simple N (retRule_mem N P) rfl rfl rfl rfl rep
+    obtain ⟨s', a', fires, rep'⟩ := fire_simple N (retSite N P) rfl rfl rfl rfl rep
       (fun B q => transfer_ret N rfl q) live (entails_of_no_checks rfl rfl)
       (branchBelow_focus rep.fresh rfl rfl (by simp [focusData, Comp.data])) rep.noPending
     exact ⟨s', a', fires, rep', noFrames, .inr ⟨t, rfl⟩⟩
   case apply K t fs ps matched =>
     obtain ⟨e, eMember, rfl⟩ := List.mem_map.mp (Multiset.mem_coe.mp child)
-    obtain ⟨s', a', fires, rep'⟩ := fire_simple N (schema_mem N P eMember) rfl rfl rfl rfl rep
+    obtain ⟨site⟩ := schema_site_nonempty N P eMember
+    obtain ⟨s', a', fires, rep'⟩ := fire_simple N site rfl rfl rfl rfl rep
       (fun B q => transfer_schema N e rfl rep.fresh q) live (entails_of_no_checks rfl rfl)
       (branchBelow_call rep.fresh e) rep.noPending
     exact ⟨s', a', fires, rep', noFrames, .inl ⟨_, rfl, plainComp_mapData _ _ (plainP e eMember)⟩⟩
   case unmatched K t fs ps none =>
     rw [Multiset.mem_singleton] at child
     subst child
-    obtain ⟨s', a', fires, rep'⟩ := fire_simple N (unmatchedRule_mem N P) rfl rfl rfl rfl rep
+    obtain ⟨s', a', fires, rep'⟩ := fire_simple N (unmatchedSite N P) rfl rfl rfl rfl rep
       (fun B q => transfer_unmatched N rfl q) live (unmatched_guard N rep none)
       (branchBelow_focus rep.fresh rfl rfl (by simp [focusData, Comp.data])) rep.noPending
     exact ⟨s', a', fires, rep', noFrames, .inr ⟨t, rfl⟩⟩
@@ -72,7 +77,7 @@ theorem simulation (plainP : PlainProgram P) {w w' : World κ Γ star} {b : Bran
       · cases same; exact pc
       · cases same
     rcases Multiset.mem_cons.mp child with rfl | other
-    · obtain ⟨s', a', fires, rep'⟩ := fire_simple N (choiceLeftRule_mem N P) rfl rfl rfl rfl rep
+    · obtain ⟨s', a', fires, rep'⟩ := fire_simple N (choiceLeftSite N P) rfl rfl rfl rfl rep
         (fun B q => transfer_choiceLeft N rfl q) live (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl
           (fun t' member => by simp only [focusData, Comp.data] at member ⊢; exact List.mem_append_left _ member))
@@ -80,7 +85,7 @@ theorem simulation (plainP : PlainProgram P) {w w' : World κ Γ star} {b : Bran
       exact ⟨s', a', fires, rep', noFrames, .inl ⟨c, rfl, plainCD.1⟩⟩
     · rw [Multiset.mem_singleton] at other
       subst other
-      obtain ⟨s', a', fires, rep'⟩ := fire_simple N (choiceRightRule_mem N P) rfl rfl rfl rfl rep
+      obtain ⟨s', a', fires, rep'⟩ := fire_simple N (choiceRightSite N P) rfl rfl rfl rfl rep
         (fun B q => transfer_choiceRight N rfl q) live (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl
           (fun t' member => by simp only [focusData, Comp.data] at member ⊢; exact List.mem_append_right _ member))
@@ -102,7 +107,7 @@ theorem reflection (plainP : PlainProgram P) {w : World κ Γ star} {b : Branch 
   obtain ⟨noFrames, shape⟩ := plain
   simp only at noFrames
   subst noFrames
-  rcases (mem_translate N).mp member with control | ⟨e, eMember, rfl⟩
+  rcases (mem_translate N).mp ⟨member.1, member.2⟩ with control | ⟨e, eMember, rfl⟩
   · rcases (mem_controlRules N).mp control with rfl | rfl | rfl | rfl | rfl | rfl
     · -- `ret`
       obtain ⟨a', simple, fresh, B, h, reads, _⟩ := admitted_takes_alternative N rep admitted rfl rfl rfl

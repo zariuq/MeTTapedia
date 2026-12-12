@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Algebra
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Realizers
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Algebra
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Realizers
 
 /-!
 # The realizer algebra of Kripke candidates
@@ -24,6 +26,8 @@ At the numbers the constructor candidates are the candidates of the shapes of
 numbers (`kcand_ctorReal_num`), and the candidate reading of the algebra is the
 candidate reading of model SN (`kcandReading_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

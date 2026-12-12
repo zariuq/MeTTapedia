@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
-import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
-import Mettapedia.OSLF.Framework.CarrierObjectClosure
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+public import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
+public import Mettapedia.OSLF.Framework.CarrierObjectClosure
 
 /-!
 # Structural transport of sparse carrier-object closure
@@ -15,6 +17,9 @@ The counterexample at the end records why ordinary structural morphisms are
 not enough: a non-injective sort action can merge two requested carriers and
 change the generated inventory cardinality.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -226,7 +231,7 @@ end Request
 
 namespace TransportCanary
 
-private def collapseSorts : LanguageDefSymbolMap where
+def collapseSorts : LanguageDefSymbolMap where
   sort := fun _ => "carrier-closure-transport:merged"
   constructor := _root_.id
   relation := _root_.id

@@ -1470,10 +1470,12 @@ static uint32_t env_new_typedef(uint32_t env, HolName tyname, HolName absname,
   if (lookup_type(env, tyname) || lookup_const(env, absname) ||
       lookup_const(env, repname) || absname == repname)
     return 0;
-  const ThmRec *w = &thms[witness_thm];
-  if (w->nhyps != 0) return 0;
+  /* Publishing the first output may move the theorem table. Both outputs
+     inherit the evidence from the same original witness. */
+  const ThmRec witness = thms[witness_thm];
+  if (witness.nhyps != 0) return 0;
   uint32_t wc; Term wty, P, x;
-  tm_inspect(w->concl, &wc, &wty, &P, &x);
+  tm_inspect(witness.concl, &wc, &wty, &P, &x);
   if ((int)wc != C_COMB || !freesin_closed(P)) return 0;
   Term rty, cod;
   if (!ty_is_fun(tm_type(P), &rty, &cod) || cod != T_BOOL) return 0;
@@ -1507,19 +1509,19 @@ static uint32_t env_new_typedef(uint32_t env, HolName tyname, HolName absname,
   Term c2 = tm_eq(tm_comb(P, vr), tm_eq(tm_comb(rep_c, tm_comb(abs_c, vr)), vr));
 
   uint32_t *d1 = NULL, *d2 = NULL;
-  if (w->ndeps) {
-    d1 = (uint32_t *)malloc((size_t)w->ndeps * sizeof(uint32_t));
-    d2 = (uint32_t *)malloc((size_t)w->ndeps * sizeof(uint32_t));
-    memcpy(d1, w->deps, (size_t)w->ndeps * sizeof(uint32_t));
-    memcpy(d2, w->deps, (size_t)w->ndeps * sizeof(uint32_t));
+  if (witness.ndeps) {
+    d1 = (uint32_t *)malloc((size_t)witness.ndeps * sizeof(uint32_t));
+    d2 = (uint32_t *)malloc((size_t)witness.ndeps * sizeof(uint32_t));
+    memcpy(d1, witness.deps, (size_t)witness.ndeps * sizeof(uint32_t));
+    memcpy(d2, witness.deps, (size_t)witness.ndeps * sizeof(uint32_t));
   }
   Term ta[4] = { P, x, c1, c2 };
   Occ ot = tc_post(SPACE_REL, tc_app(C_TYDEF_CERT, ta));
-  Occ prem[2] = { w->occ, ot };
+  Occ prem[2] = { witness.occ, ot };
   Occ o1 = tc_fire(R_NEW_TYDEF1, NULL, prem, NULL);
   Occ o2 = tc_fire(R_NEW_TYDEF2, NULL, prem, NULL);
-  uint32_t th1 = thm_register(o1, T_HNIL, c1, w->deps_term, NULL, 0, d1, w->ndeps);
-  uint32_t th2 = thm_register(o2, T_HNIL, c2, w->deps_term, NULL, 0, d2, w->ndeps);
+  uint32_t th1 = thm_register(o1, T_HNIL, c1, witness.deps_term, NULL, 0, d1, witness.ndeps);
+  uint32_t th2 = thm_register(o2, T_HNIL, c2, witness.deps_term, NULL, 0, d2, witness.ndeps);
   decls[dt].thm1 = th1; decls[dt].thm2 = th2;
   decls[dabs].thm1 = th1; decls[dabs].thm2 = th2;
   decls[drep].thm1 = th1; decls[drep].thm2 = th2;
@@ -2890,6 +2892,25 @@ static int run_self_tests(void) {
   uint32_t env2 = env_new_definition(env, tm_eq(vid, id_x));
   CHECK(env2 != 0 && decls[env2].thm1 != 0, "valid conservative definition accepted");
   CHECK(env_new_definition(env2, tm_eq(vid, id_x)) == 0, "redefining constant refused");
+
+  /* A paired type definition inherits the same one-axiom support on
+     both outputs, even across growth of the theorem handle table. */
+  uint32_t exists_env = env_new_axiom(env2, 0, tm_eq(id_x, id_x));
+  CHECK(exists_env != 0, "closed type witness admitted");
+  if (exists_env) {
+    uint32_t prior_capacity = capthms;
+    while (nthms + 1 < prior_capacity && rule_REFL(vx)) { }
+    uint32_t extended = env_new_typedef(exists_env, name_intern("small_fun", 9),
+        name_intern("abstract_fun", 12), name_intern("represent_fun", 13),
+        decls[exists_env].thm1);
+    CHECK(extended != 0 && capthms > prior_capacity, "type-definition pair spans table growth");
+    if (extended) {
+      uint32_t first = decls[extended].thm1, second = decls[extended].thm2;
+      CHECK(first && second && thms[first].ndeps == 1 && thms[second].ndeps == 1 &&
+            thms[first].deps[0] == exists_env && thms[second].deps[0] == exists_env,
+            "both theorem handles retain the original declaration identity");
+    }
+  }
 
   /* Policy enforcement on axioms */
   uint32_t env_std = env_set_policy(env2, POL_STANDARD);

@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.SubjectReduction
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.SubjectReduction
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Assembly
 

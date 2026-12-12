@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Localized function-candidate applicability
@@ -15,6 +17,9 @@ existing presentation fold, its freshness theorem, and the exact semantic
 extension of the caller binding theory.  It introduces no second matcher and
 contains no executable or fuel premise.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.CandidateLocalization
 
@@ -152,7 +157,7 @@ theorem LocalizedSelectedTypePolicyRel.scopedInert
 
 /-! ## Boundary canaries -/
 
-private def closedPolicy : SelectedTypePolicy :=
+def closedPolicy : SelectedTypePolicy :=
   ⟨.expression [.symbol "->", .symbol "R"], [], .symbol "R", rfl⟩
 
 /-- Positive: a closed nullary arrow localizes without adding a private
@@ -171,7 +176,7 @@ theorem closed_nullary_policy_localizes :
         simp [AtomsAvoid, specBindingVars, Bindings.empty]) (by
         simp [AtomsAvoid, specBindingVars, Bindings.empty]))
 
-private def capturingPolicy : SelectedTypePolicy :=
+def capturingPolicy : SelectedTypePolicy :=
   ⟨.expression [.symbol "->", .var "public", .symbol "R"],
     [.var "public"], .symbol "R", rfl⟩
 

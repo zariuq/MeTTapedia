@@ -1,0 +1,183 @@
+Native curriculum replay, December 5, 2026
+
+A character is one character of the proof expression, excluding its claim.
+Firing counts use the single-step schedule unless noted; they are not timings.
+The comparison is local to each named exercise and its installed rules.
+Run python3 run.py to reproduce this ledger.
+
+01-equality
+01: (= x x), refl / (refl x): 4/8 proof characters, 2/2 firings
+  Micromath: stock projection signature; issued slot matches only the requested positive equation
+  Lean: accepted original, refused changed endpoint
+  Rocq: accepted original, refused changed endpoint
+  Agda: accepted original, refused changed endpoint
+  HOL4: accepted original, refused changed endpoint
+  Megalodon: accepted original, refused changed endpoint
+  Dedukti: accepted original, refused changed endpoint
+  MM0: original checked by mm0-c; changed external statement refused
+  Ordered transitivity: shared middle inferred, reversed parents refused.
+  Lean equality chapter: eq_compute, eq_symm, eq_trans, congr_succ, subst_pred
+  Symmetry: needs the receiving equality law. Reflexivity and transitivity alone also hold of ≤.
+
+02-induction
+  Original Lean statements rechecked: zero_add, succ_add, add_comm, add_assoc
+  right-zero: (induct n refl (cong s ih)); author 10 chars/32 firings, written 27 chars/32 firings
+  successor-natural: (induct n (nat_ordsucc zero nat_0) (nat_ordsucc (s (rigid successor-natural tail)) ih)); 10/87 chars, 40/40 firings; stock Egal
+  add_comm: (induct a (symm (cite add-zero)) (trans (cong s ih) (symm (cite add-succ)))); two prior lemmas derived; 133 firings for three proofs
+
+03-functions
+  Original Lean statements rechecked: negb_negb, double_two
+  double-not: (cases b refl refl); author 9 chars/20 firings, written 19 chars/20 firings
+
+04-propositions
+  Original Lean statements rechecked: imp_self, imp_trans, and_comm, or_comm, not_not_intro, false_elim, exists_zero, exists_elim
+  swap: 32/44 proof characters; 26/28 firings
+
+05-conversion
+  two-plus-two: (compute (s (s (s (s zero))))); author 4 chars/20 firings, written 7 chars/19 firings
+
+06-elimination
+  swap-or: 40/58 proof characters; 38/46 firings
+
+07-dependent-pairs
+  Original Lean statements rechecked: sigmaPair_fst, witnessThree_val, head_v123
+  four-witness: (witness 2 refl); author 11/16 chars, 18/18 firings
+
+08-inductive-predicates
+  Original Lean statements rechecked: myAdd_zero, myLength_cons
+  even-four: (evSS (evSS ev0)); author 12/17 chars, 11/11 firings
+
+09-lists
+  append-nil: (induct xs refl (cong2 cons refl ih)); author 11 chars/36 firings, written 37 chars/36 firings
+
+10-term-substitution
+  identity-substitution: (induct t refl refl (cong2 Node ih-left ih-right)); 10/50 chars, 39/39 firings
+
+11-natural-deduction
+  identity: 11/17 proof characters; 11/13 firings
+
+12-tableau
+  closed: (cases P leaf leaf); 9/19 chars, 17/17 firings; countermodel (assign P true nil)
+
+13-gentzen
+  swap: (impR (andL zero (andR (ax (s zero)) (ax zero)))); 27 proof chars, 16 firings
+
+14-soundness
+  soundness for the ten constructors, 19/642 proof characters; invalid disjunction rule has a countermodel
+
+15-completeness
+  complete: (remove-atoms (dedup (vars A)) (forall (fresh complete) (weaken (use-validity (kalmar A (fresh complete)))))); 24 proof chars, 11 firings; every listed lemma dependency exercised
+
+16-decision
+  peirce: (cases P (cases Q leaf leaf) (cases Q leaf leaf)); 6/49 chars, 55/55 firings; countermodel (assign Q false (assign P false nil))
+  correct: (iff (allAssign-complete eval-ext forallb-forall) forallb-forall); 16 proof chars, 6 firings; every listed lemma dependency exercised
+
+17-recursors
+  rec-zero: (compute (rigid ambient m)), 10 firings
+
+18-typeclasses
+  commute: (project nat-add Nat.add_comm a b), 1 firings; implicit and explicit dictionary projections agree
+
+19-monads
+  right-unit: (option-cases m refl refl), 11 firings
+
+20-tactic-proofs
+  imp-trans: 51/69 proof characters; 52/64 firings
+
+21-focused-rewrite
+  congr-succ: (cong s h), 2 firings
+
+22-metaprogramming
+  twice-nine: (expanded (+ 9 9) refl), 47 firings
+
+23-quotients
+  same-class: (Quot.sound even refl), 8 firings
+
+24-conversion-laws
+  proof irrelevance and fixed-index K: 12 firings; removing either declaration loses precisely its own proof
+
+25-impredicativity
+  big: (imax u zero), 1 firings
+
+26-binders
+  lean16-binders: 5/5 named roots
+  lean16-capture-claim-refused: 0/1 named roots
+  lean14-eta: 1/1 named roots
+  lean14-eta-renamed: 1/1 named roots
+  lean14-eta-refused: 0/1 named roots
+  hol06-beta: 1/1 named roots
+  icl03-beta: 1/1 named roots
+  icl03-beta-refused: 0/1 named roots
+
+27-sets
+  subset-use: (subset-elim h member); 22/26 author chars, 9/9 firings; source 03, explicit dependencies []
+
+28-extensionality
+  ext-self: (ext (subset-refl X) (subset-refl X)); 37/41 author chars, 6/6 firings; source 04, explicit dependencies ['set_ext']
+
+29-tarski-universes
+  power-twice: (power-in (power-in (univ-in N))); 33/59 author chars, 8/8 firings; source 05, explicit dependencies ['UnivOf_In', 'UnivOf_Power']
+
+30-pairs-and-unions
+  pair-left: (union-left (single y) (single-in x)); 37/46 author chars, 7/7 firings; source 06, explicit dependencies ['SingI', 'binunionI1']
+
+31-replacement
+  image: (repl-in F h); 13/15 author chars, 7/7 firings; source 07, explicit dependencies ['ReplI']
+
+32-recursive-definitions
+  double-two: (compute (s (s (s (s zero))))); author 4 chars/20 firings, written 7 chars/19 firings
+
+33-choice
+  selected: (select P x witness), 16/20 chars, 1 firing(s); missing choice refused
+
+34-classical-logic
+  excluded-middle: (exclude-middle P), 9/18 chars, 1 firing(s); missing excluded-middle refused
+
+35-shared-equality
+  twice and compose: 6 firings; both MM0 proof bodies regenerated; exact original MMB bytes
+
+36-binary-operations
+  involution: 4 proof characters, 38 firings; stock Micromath used 14 slots
+
+37-length-of-append
+  length-append: (induct xs refl (cong s ih)); author 11 chars/68 firings, written 28 chars/68 firings
+
+38-program-evaluation
+  prog_eval: (then (assign 0 2) (put empty 0 2) (assign 1 (+ (get 0) 1))), 3/60 chars, 23/23 firings
+  if_eval: (if-true (assign 1 1)), 3/22 chars, 22/22 firings
+
+39-hoare
+  eqb-refl, update-eq, hoare-skip, hoare-asgn, hoare-seq, hoare-consequence-pre, hoare-asgn-example: Transform proofs and closed Rocq readbacks; 2 native refusal controls; proof characters 314 with abbreviations, 554 expanded
+
+40-canonical-forms
+  bool_canonical, nat_canonical, progress, preservation: Transform proofs and closed Rocq readbacks; 5 native refusal controls
+
+41-stlc-values
+  canonical_arrow, progress: Transform proofs and closed Rocq readbacks; 2 native refusal controls; proof characters 71 with invert, 85 with constructor names
+
+42-preservation
+  extend-context, weakening, update-eq, update-neq, context-invariance, free-in-context, typable-empty-closed, substitution-on-syntax, typed-syntax, substitution, preservation: Transform proofs and closed Rocq readbacks; 12 native refusal controls; proof characters 221 with invert, 249 with constructor names
+
+Source chapters beyond the first 261 declarations
+
+Translation is checked declaration by declaration by run.py --chapter all.
+The additional 242 comprise 73 Rocq, 72 Lean, 33 program verification,
+27 Dedukti, 14 Micromath, four MM0 declarations and 19 CrossSmoke.
+The two MM0 inference axioms are receiver grants. Rocq and Lean check
+the polymorphic identity at a free universe parameter. Lean checks both
+the recursive definition of log2 for every input and its unfolding at 1.
+
+Proof characters, with the claim and theory omitted and spacing normalized.
+python3 spellings.py checks equality of the returned terms and types.
+
+                                      learner    explicit
+  Dedukti K, (assume (h g) h)              16          55
+  Dedukti addition at zero, refl            4           7
+  Micromath first substitution, walk      168         241
+  Micromath second substitution, walk     161         239
+
+K's two implication constructors and their proposition arguments come from
+the goal. The Micromath author still specifies the hole in each congruence
+context. The proposer supplies reversed endpoints and threads the predicate
+and evidence through the walk. Both Dedukti profiles and the Micromath
+interpretation additionally compare each returned body with its stock body.

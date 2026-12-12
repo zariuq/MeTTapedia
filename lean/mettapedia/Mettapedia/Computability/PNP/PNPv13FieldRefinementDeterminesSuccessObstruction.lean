@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13FieldRefinement
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FieldRefinement
 
 /-!
 # PNP v13 field-refinement obstruction for success-determining fields
@@ -8,6 +10,8 @@ the current history support, then refining that field cannot help: every fine
 cell sits inside a single coarse cell, so the finer field is still
 success-determining on the same support.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

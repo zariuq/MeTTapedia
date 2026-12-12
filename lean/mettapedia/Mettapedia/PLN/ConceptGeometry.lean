@@ -1,4 +1,6 @@
-import Mettapedia.PLN.ConceptGeometry.AssocPat
+module
+
+public import Mettapedia.PLN.ConceptGeometry.AssocPat
 
 /-!
 # PLN Concept Geometry
@@ -6,3 +8,5 @@ import Mettapedia.PLN.ConceptGeometry.AssocPat
 PLN-specific concept-geometry machinery, including Chapter-12 ASSOC/PAT
 interfaces and typed intensional world-model channels.
 -/
+
+@[expose] public section

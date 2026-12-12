@@ -1,5 +1,10 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
-import Mettapedia.Ethics.ChoicePoint
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
+public import Mettapedia.Ethics.ChoicePoint
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

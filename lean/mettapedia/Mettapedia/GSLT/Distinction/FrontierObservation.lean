@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.OrderedSimulation
+module
+
+public import Mettapedia.GSLT.Distinction.OrderedSimulation
 
 /-!
 # What an observation of a frontier may forget
@@ -33,6 +35,8 @@ separate success observer. The controls distinguish a halted fault from a later
 successful value. These laws describe independent frontier states; they do not
 license discarding shared-world effects or retained resource authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

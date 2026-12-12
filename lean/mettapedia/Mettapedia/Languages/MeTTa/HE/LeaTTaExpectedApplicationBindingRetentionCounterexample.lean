@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
+
+@[expose] public section
 
 /-!
 # Expected-application output binding retention counterexample
@@ -21,23 +25,23 @@ open Metta
 open Metta.Minimal
 open Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
 
-private def selected : SelectedFunctionType :=
+def selected : SelectedFunctionType :=
   { functionType := .expr [.sym "->", .sym "Atom"]
     argumentTypes := []
     returnType := .sym "Atom"
     typeBindings := [] }
 
-private def unusedExpectedEvaluator
+def unusedExpectedEvaluator
     (state : St) (bindings : Metta.Bindings) (atom _expected : Metta.Atom) :
     List (Metta.Atom × Metta.Bindings) × St :=
   ([(atom, bindings)], state)
 
-private def emitA
+def emitA
     (state : St) (_application : Metta.Atom) :
     List (Metta.Atom × Metta.Bindings) × St :=
   ([(.sym "A", [])], state)
 
-private def emitAWithPrivate
+def emitAWithPrivate
     (state : St) (_application : Metta.Atom) :
     List (Metta.Atom × Metta.Bindings) × St :=
   ([(.sym "A", [.val "private#26" (.sym "C")])], state)
@@ -171,13 +175,13 @@ theorem expectedApplicationFrom_discards_unrelated_private :
     restrict_expectedOnlySeed_private, returnsAtom, notReducibleA,
     instantiate_nil, notSentinel, notApplication, atomReturn]
 
-private def expectedOnlyNested : Metta.Atom :=
+def expectedOnlyNested : Metta.Atom :=
   .expr [.sym "metta", .expr [.sym "f"], .var "t", .sym "&self"]
 
-private def expectedOnlyTemplate : Metta.Atom :=
+def expectedOnlyTemplate : Metta.Atom :=
   .expr [.sym ":", .var "res", .var "t"]
 
-private def expectedOnlyContinuation : Stack :=
+def expectedOnlyContinuation : Stack :=
   [{ atom := .expr [.sym "chain", expectedOnlyNested, .var "res",
         expectedOnlyTemplate]
      ret := .chain
@@ -213,11 +217,11 @@ theorem embeddedMetta_retains_live_expected_assignment :
   rw [restrict_expectedOnlySeed, merge_empty_expectedOnlySeed]
   rfl
 
-private def letLocalContinuation : Stack :=
+def letLocalContinuation : Stack :=
   [{ atom := .expr [.sym "return", .var "result"]
      vars := ["typecode", "mvar"] }]
 
-private def letLocalBindings : Metta.Bindings :=
+def letLocalBindings : Metta.Bindings :=
   [.val "mvar" (.sym "Q"), .val "typecode" (.sym "wff")]
 
 /-- Negative hygiene canary: variables produced inside a `%Undefined%`
@@ -268,3 +272,5 @@ theorem embeddedMetta_cast_failure_retains_incoming :
   rfl
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedApplicationBindingRetentionCounterexample
+
+end

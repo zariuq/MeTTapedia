@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.IndependentOutputUnification
+module
+
+public import Mettapedia.Logic.LP.IndependentOutputUnification
 
 /-!
 # Successful finite computations of the chosen total unifier
@@ -7,6 +9,8 @@ A successful fuel-bounded computation determines the exact substitution
 chosen by the total unifier, not merely an equivalent solution family.
 An exhausted bounded computation supplies no rejection certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

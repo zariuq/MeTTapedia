@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypingInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
 
 /-!
 # Inversion of typing at a bound variable and at a binder
@@ -7,6 +9,8 @@ A bound variable is typed by the bound context at its index.  A binder node
 is typed at an arrow, by typing its body under one more bound variable; a
 multiple-binder node, under as many bound variables as its arity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

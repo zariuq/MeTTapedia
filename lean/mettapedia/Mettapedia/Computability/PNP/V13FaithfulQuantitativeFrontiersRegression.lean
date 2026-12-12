@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+
+@[expose] public section
 
 /-!
 # Regression checks for the faithful quantitative v13 statement layer
@@ -51,3 +55,5 @@ set_option autoImplicit false
 #print axioms V13FaithfulAnalyticFrontiers
 
 end Mettapedia.Computability.PNP
+
+end

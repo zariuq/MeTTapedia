@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaBudget
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaBudget
 
 /-!
 # The worklist round is eventually constant
@@ -17,6 +19,8 @@ With every round eventually constant, settling reduces to two conditions on a cl
 from some budget on the round is not stuck, and when it progresses its residual store stays in the
 class (`Settled.ofConst`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -356,19 +360,19 @@ theorem worklistRound_const {Γ : Context S.R} (problem : EquationStore (TotalTe
       dsimp only
       unfold ContextualDependentWorklist.round
       by_cases clash : ContextualDependentRigid.storeClashes problem = true
-      · rw [dif_pos clash, dif_pos clash]
-      · rw [dif_neg clash, dif_neg clash]
+      · rw [dite_eq_left clash, dite_eq_left clash]
+      · rw [dite_eq_right clash, dite_eq_right clash]
         by_cases shorter : (Conversion.scan facts roots heads algebra reducer t₁ problem).length < problem.length
         · have shorterAt : ∀ fuel', t₁ ≤ fuel' →
               (Conversion.scan facts roots heads algebra reducer fuel' problem).length < problem.length :=
             fun fuel' enough' => by rw [scanned fuel' enough']; exact shorter
-          rw [dif_pos (shorterAt fuel e₁), dif_pos (shorterAt _ f₁)]
+          rw [dite_eq_left (shorterAt fuel e₁), dite_eq_left (shorterAt _ f₁)]
           congr 1
           rw [converted fuel e₁, converted _ f₁]
         · have notShorter : ∀ fuel', t₁ ≤ fuel' →
               ¬ (Conversion.scan facts roots heads algebra reducer fuel' problem).length < problem.length :=
             fun fuel' enough' => by rw [scanned fuel' enough']; exact shorter
-          rw [dif_neg (notShorter fuel e₁), dif_neg (notShorter _ f₁)]
+          rw [dite_eq_right (notShorter fuel e₁), dite_eq_right (notShorter _ f₁)]
           erw [newest fuel e₂, viewRun, newest _ f₂, viewRun]
   | some view =>
       obtain ⟨t₃, dispatched⟩ := (throughNewest_const view problem
@@ -385,19 +389,19 @@ theorem worklistRound_const {Γ : Context S.R} (problem : EquationStore (TotalTe
       dsimp only
       unfold ContextualDependentWorklist.round
       by_cases clash : ContextualDependentRigid.storeClashes problem = true
-      · rw [dif_pos clash, dif_pos clash]
-      · rw [dif_neg clash, dif_neg clash]
+      · rw [dite_eq_left clash, dite_eq_left clash]
+      · rw [dite_eq_right clash, dite_eq_right clash]
         by_cases shorter : (Conversion.scan facts roots heads algebra reducer t₁ problem).length < problem.length
         · have shorterAt : ∀ fuel', t₁ ≤ fuel' →
               (Conversion.scan facts roots heads algebra reducer fuel' problem).length < problem.length :=
             fun fuel' enough' => by rw [scanned fuel' enough']; exact shorter
-          rw [dif_pos (shorterAt fuel e₁), dif_pos (shorterAt _ f₁)]
+          rw [dite_eq_left (shorterAt fuel e₁), dite_eq_left (shorterAt _ f₁)]
           congr 1
           rw [converted fuel e₁, converted _ f₁]
         · have notShorter : ∀ fuel', t₁ ≤ fuel' →
               ¬ (Conversion.scan facts roots heads algebra reducer fuel' problem).length < problem.length :=
             fun fuel' enough' => by rw [scanned fuel' enough']; exact shorter
-          rw [dif_neg (notShorter fuel e₁), dif_neg (notShorter _ f₁)]
+          rw [dite_eq_right (notShorter fuel e₁), dite_eq_right (notShorter _ f₁)]
           erw [newest fuel e₂, viewRun, newest _ f₂, viewRun]
           dsimp only
           erw [dispatched fuel e₃, dispatched _ f₃]

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverFactorTransport
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverFactorTransport
 
 /-!
 # Regression checks for PNP Kpoly finite-cover factor-through transport
 
 Regression anchors for generic factor-through transport, right-inverse transfer, and surjective-view lower bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

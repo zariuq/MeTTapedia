@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
-import Mettapedia.PLN.Evidence.EvidenceSTVBridge
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
+public import Mettapedia.PLN.Evidence.EvidenceSTVBridge
 
 /-!
 # BinaryEvidence-STV Bridge
@@ -28,6 +30,9 @@ The mapping:
 - BinaryEvidence.lean: BinaryEvidence quantale with toStrength, toConfidence
 - PLNMeTTaCore.lean: STV operations with soundness proofs
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.PLNMeTTaCoreEvidence
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86BoundedLoad
-import Mettapedia.Machines.TIsa.X86MemoryLoadRepresentation
-import Mettapedia.Machines.TIsa.X86MemoryStore
+module
+
+public import Mettapedia.Machines.TIsa.X86BoundedLoad
+public import Mettapedia.Machines.TIsa.X86MemoryLoadRepresentation
+public import Mettapedia.Machines.TIsa.X86MemoryStore
 
 /-!
 # Resource load firings realized by complete native load templates
@@ -10,6 +12,9 @@ backing-byte equations. Descriptor observations supply the native bounds
 facts. A successful source firing therefore constructs all data inputs of
 the original fetched block; no expected result or machine run is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86BoundedLoadSource

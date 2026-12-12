@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutRenaming
 
 /-!
 # A coherent variable action on raw binding frames
@@ -8,6 +10,9 @@ A renaming changes the members, representative, and annotated payload of
 each class together. The presentation order stays fixed. This is a
 coordinate change of raw classes, not reflection into a finite-tree model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

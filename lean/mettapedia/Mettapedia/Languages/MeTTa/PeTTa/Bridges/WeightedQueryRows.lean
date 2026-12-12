@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedImprovementSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedImprovementSource
 
 /-!
 # Exact distance and outgoing-edge source queries
@@ -8,6 +10,9 @@ slots. Distance fibres retain occurrence multiplicity; encoded edge lists
 retain authored order and parallel occurrences. No matching oracle or set
 quotient stands between source reads and the weighted graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

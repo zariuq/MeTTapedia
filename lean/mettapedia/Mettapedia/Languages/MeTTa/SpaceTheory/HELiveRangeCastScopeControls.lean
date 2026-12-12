@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveIndexedRangeAgenda
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReportExtension
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveIndexedRangeAgenda
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReportExtension
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls
+-- decide evaluates Nat.repr / toString on fresh binder names
+import all Init.Data.Repr
+import all Init.Data.ToString.Basic
 
 /-!
 # An indexed cast through a saved handler and a live parent
@@ -13,6 +18,8 @@ has already referred to a different variable belonging to the caller.
 Two successive casts exercise the agenda theorem with distinct fresh
 names in the second cast and the same reached parent throughout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -37,46 +44,58 @@ open TypeReadSupply (Supply)
 open IndexedSpaceQuery (NameExtension)
 open MachineReports.UpToRenaming (Fixes)
 open ScheduledAlternatives (EvalWork EvalAgenda SourceStep)
-open private base payload site from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls
-open private view views stable source subject ground external p live first second keep_first keep_second
-  from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
-open private limits request observed rejected word reached_read
-  from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (base payload site)
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls (view views stable source subject ground external p live first second keep_first keep_second)
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (limits request observed rejected word reached_read)
 
-private abbrev State := Session Unit Nat
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (State)
 private abbrev Job := ExpressionCollection.Job (Work Bool Nat) Atom Answer
-private def caller := site.withTypeContext true
-private def atContext (named : Bool) (_ : Unit) : HEImportedRawTypes.Snapshot := if named then view else stable
-private def reads (depth : Nat) (named : Bool) : CastReads Unit :=
+protected def caller := site.withTypeContext true
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (caller)
+protected def atContext (named : Bool) (_ : Unit) : HEImportedRawTypes.Snapshot := if named then view else stable
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (atContext)
+protected def reads (depth : Nat) (named : Bool) : CastReads Unit :=
   CastReads.indexedAt (atContext named) () ⟨"type-match"⟩ external "result-type" ground 6 ⟨limits.orderedDepth,depth⟩
-private abbrev scheduled (depth : Nat) := machineInstruction (Parent := Nat) (base 0) .ready (reads depth) 0
-private abbrev machine := scheduled limits.sourceDepth
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (reads)
+protected abbrev scheduled (depth : Nat) := machineInstruction (Parent := Nat) (base 0) .ready (reads depth) 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (scheduled)
+protected abbrev machine := scheduled limits.sourceDepth
 
-private def before : State := ⟨(),first,fun address => if address = caller.parent then some ["old"] else none,[],none,[],fun _ => some 4⟩
-private def other : State :=
+protected def before : State := ⟨(),first,fun address => if address = caller.parent then some ["old"] else none,[],none,[],fun _ => some 4⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (before)
+protected def other : State :=
   {before with names := second, parentScope := fun address => if address = caller.parent then some ["moved-old"] else none}
-private def finished : State := {before with names := observed.2}
-private def noCaller : State := {finished with parentScope := fun _ => none}
-private def demand := ReturnDemand.atRoot (.var "authored")
-private def armed : PendingRange :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (other)
+protected def finished : State := {before with names := observed.2}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (finished)
+protected def noCaller : State := {finished with parentScope := fun _ => none}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (noCaller)
+def demand := ReturnDemand.atRoot (.var "authored")
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (demand)
+protected def armed : PendingRange :=
   ⟨⟨.var "authored",Value.ofAtom subject,.ofAtom (.symbol "NoCompatibleType"),payload true⟩,
     ["only-request"],some 6,[.expose ["old"],.fillPrivate "old"]⟩
 
-private def prints (raw : HEPullRawCast.Result) : Answer := .raw (resultSlot "old" raw.1,[])
-private def reports := word.reverse.map prints
+protected def prints (raw : HEPullRawCast.Result) : Answer := .raw (resultSlot "old" raw.1,[])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (prints)
+protected def reports := word.reverse.map prints
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (reports)
 
-private theorem empty_record : Presents Bindings.empty [] := by
+protected theorem empty_record : Presents Bindings.empty [] := by
   refine ⟨List.nodup_nil,?_,fun _ => rfl⟩
   intro _ member
   cases member
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (empty_record)
 
-private theorem empty_exit (visible : List String) (value : Value) :
+protected theorem empty_exit (visible : List String) (value : Value) :
     RawBindingScopeExit.Exits [] visible.contains ⟨[],[]⟩ value value [] := by
   have complete : RawBindingScopeExit.complete [] visible.contains ⟨[],[]⟩ := by
     simp [RawBindingScopeExit.complete,RawBindingScopeExit.names]
   refine .returnToParent complete ?_ (.nil []) .nil
   exact (RawBindingScopeExit.exposes_iff ..).mpr (by
     simp [RawBindingScopeExit.expose,RawBindingScopeExit.departing,RawBindingScopeExit.names,Value.substitute_identity])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (empty_exit)
 
 private theorem issues_empty_records (types : List Atom) (raw : HEPullRawCast.Result)
     (mem : raw ∈ HEPullRawCast.reports request (.exhausted types)) : raw.2 = Bindings.empty := by
@@ -87,52 +106,54 @@ private theorem issues_empty_records (types : List Atom) (raw : HEPullRawCast.Re
 
 private theorem completed_reply (state : State) (visible : caller.visible state = some ["old"])
     (raw : HEPullRawCast.Result) (empty : raw.2 = Bindings.empty) :
-    EvalWork machine state (.ordinary (.castReturn (caller.withSavedScope armed.scope) raw (.range caller armed.readback)))
+    EvalWork HELiveRangeCastScopeControls.machine state (.ordinary (.castReturn (caller.withSavedScope HELiveRangeCastScopeControls.armed.scope) raw (.range caller HELiveRangeCastScopeControls.armed.readback)))
       [prints raw] state := by
   have shape : Presents raw.2 [] := empty ▸ empty_record
-  have read : Readback armed.readback (raw.1,[]) (resultSlot "old" raw.1,[]) :=
-    .expose (empty_exit _ _) (.fill (.done _))
-  apply (completed_range_cast_reply_iff (range := armed) (site := caller)).mpr
-  refine ⟨[],⟨[],[]⟩,raw.1,[],shape,empty_exit _ _,?_⟩
-  exact (completed_range_publication_iff (site := caller) (word := armed.readback)
+  have read : Readback HELiveRangeCastScopeControls.armed.readback (raw.1,[]) (resultSlot "old" raw.1,[]) :=
+    .expose (HELiveRangeCastScopeControls.empty_exit _ _) (.fill (.done _))
+  apply (completed_range_cast_reply_iff (range := HELiveRangeCastScopeControls.armed) (site := caller)).mpr
+  refine ⟨[],⟨[],[]⟩,raw.1,[],shape,HELiveRangeCastScopeControls.empty_exit _ _,?_⟩
+  exact (completed_range_publication_iff (site := caller) (word := HELiveRangeCastScopeControls.armed.readback)
     (source := (raw.1,[]))).mpr
-    ⟨(resultSlot "old" raw.1,[]),["old"],⟨[],[]⟩,_,[],read,visible,empty_exit _ _,rfl,rfl⟩
+    ⟨(resultSlot "old" raw.1,[]),["old"],⟨[],[]⟩,_,[],read,visible,HELiveRangeCastScopeControls.empty_exit _ _,rfl,rfl⟩
 
 private theorem completed_order (state : State) (visible : caller.visible state = some ["old"])
     (order : List HEPullRawCast.Result)
     (empty : ∀ raw ∈ order, raw.2 = Bindings.empty) :
-    EvalAgenda machine state (castReplyAgenda caller armed order) (order.map prints) state := by
+    EvalAgenda HELiveRangeCastScopeControls.machine state (castReplyAgenda caller HELiveRangeCastScopeControls.armed order) (order.map prints) state := by
   induction order with
   | nil => exact .empty _
   | cons raw tail ih =>
     exact .cons (completed_reply state visible raw (empty raw List.mem_cons_self))
       (ih fun later mem => empty later (List.mem_cons_of_mem _ mem))
 
-private theorem chooses : HERawInvocationSyntax.mettaEntryAction Policy.ready.reentry armed.args.received.status
-    armed.args.received.erase armed.args.range.erase = .cast := by cbv
+protected theorem chooses : HERawInvocationSyntax.mettaEntryAction Policy.ready.reentry HELiveRangeCastScopeControls.armed.args.received.status
+    HELiveRangeCastScopeControls.armed.args.received.erase HELiveRangeCastScopeControls.armed.args.range.erase = .cast := by cbv
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (chooses)
 
-private theorem left_run : EvalWork machine before (.ordinary (armed.enter caller demand [])) reports finished := by
+private theorem left_run : EvalWork HELiveRangeCastScopeControls.machine before (.ordinary (HELiveRangeCastScopeControls.armed.enter caller demand [])) reports finished := by
   apply (completed_range_cast_iff chooses).mpr
   refine ⟨Bindings.empty,observed.2,word,empty_record,?_,?_⟩
   · apply (CastReads.casts_exact ..).mpr
-    change HEPullRawCast.Read view.read source limits (rangeCastRequest armed demand Bindings.empty) first observed.2 word
-    rw [show rangeCastRequest armed demand Bindings.empty = request from by cbv]
+    change HEPullRawCast.Read view.read source limits (rangeCastRequest HELiveRangeCastScopeControls.armed demand Bindings.empty) first observed.2 word
+    rw [show rangeCastRequest HELiveRangeCastScopeControls.armed demand Bindings.empty = request from by cbv]
     exact reached_read
   · exact completed_order finished rfl word.reverse
       (fun raw member => issues_empty_records rejected raw (List.mem_reverse.mp member))
 
-private def diagnosticType (answer : Answer) : Option String :=
+protected def diagnosticType (answer : Answer) : Option String :=
   match answer.value.erase with
   | .expression [.symbol "Error",_,.expression [.symbol "BadType",_,.expression (.symbol head :: _)]] => some head
   | _ => none
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (diagnosticType)
 
 theorem the_reached_cast_reports_each_diagnostic_in_stack_order :
-    EvalWork machine before (.ordinary (armed.enter caller demand [])) reports finished ∧
+    EvalWork HELiveRangeCastScopeControls.machine before (.ordinary (HELiveRangeCastScopeControls.armed.enter caller demand [])) reports finished ∧
       reports.map diagnosticType = [some "Imported",some "Local",some "Root"] :=
   ⟨left_run,by cbv⟩
 
 theorem the_same_cast_offers_cannot_finish_without_the_reached_parent {answer : List Answer} {after : State} :
-    ¬ EvalAgenda machine noCaller (castReplyAgenda caller armed word.reverse) answer after := by
+    ¬ EvalAgenda HELiveRangeCastScopeControls.machine noCaller (castReplyAgenda caller HELiveRangeCastScopeControls.armed word.reverse) answer after := by
   intro ran
   cases order : word.reverse with
   | nil =>
@@ -143,28 +164,33 @@ theorem the_same_cast_offers_cannot_finish_without_the_reached_parent {answer : 
     rw [order] at ran
     cases ran with
     | cons occurrence _ =>
-      obtain ⟨_,_,value,frame,_,_,inner⟩ := (completed_range_cast_reply_iff (range := armed) (site := caller)).mp occurrence
+      obtain ⟨_,_,value,frame,_,_,inner⟩ := (completed_range_cast_reply_iff (range := HELiveRangeCastScopeControls.armed) (site := caller)).mp occurrence
       obtain ⟨_,_,_,_,_,_,visible,_,_,_⟩ := (completed_range_publication_iff (source := (value,frame))).mp inner
       have missing : caller.visible noCaller = none := rfl
       rw [missing] at visible
       cases visible
 
-private def earlierRaw : HERawEquationEntry.Result := (.expression .held [.symbol "Already",.var "old"],[])
-private def earlier : List Answer := [.raw earlierRaw]
-private def otherEarlier : List Answer := [.raw (earlierRaw.1.rename p,renameFrame p earlierRaw.2)]
-private def authored : List String := ["authored"]
-private def requestedKeys : List String := ["old"]
+protected def earlierRaw : HERawEquationEntry.Result := (.expression .held [.symbol "Already",.var "old"],[])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (earlierRaw)
+protected def earlier : List Answer := [.raw earlierRaw]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (earlier)
+protected def otherEarlier : List Answer := [.raw (earlierRaw.1.rename p,renameFrame p earlierRaw.2)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (otherEarlier)
+protected def authored : List String := ["authored"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (authored)
+protected def requestedKeys : List String := ["old"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (requestedKeys)
 
-private theorem known : armed.returnNames (caller.visible before) ⊆ live ++ armed.scope := by
-  have mentions : armed.returnNames (caller.visible before) = ["only-request","old","old","old"] := by cbv
-  have kept : live ++ armed.scope = ["authored","old","only-request"] := by cbv
+private theorem known : HELiveRangeCastScopeControls.armed.returnNames (caller.visible before) ⊆ live ++ HELiveRangeCastScopeControls.armed.scope := by
+  have mentions : HELiveRangeCastScopeControls.armed.returnNames (caller.visible before) = ["only-request","old","old","old"] := by cbv
+  have kept : live ++ HELiveRangeCastScopeControls.armed.scope = ["authored","old","only-request"] := by cbv
   rw [mentions,kept]
   intro name member
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member ⊢
   tauto
 
 private theorem already_published : HECanonicalReports.traceNames
-    ((HELiveRawPublicReports.word .ready requestedKeys earlier).map fun report => [report]) ⊆ live ++ armed.scope := by
+    ((HELiveRawPublicReports.word .ready requestedKeys earlier).map fun report => [report]) ⊆ live ++ HELiveRangeCastScopeControls.armed.scope := by
   have mentions : HECanonicalReports.traceNames
       ((HELiveRawPublicReports.word .ready requestedKeys earlier).map fun report => [report]) = ["old","old","old"] := by cbv
   rw [mentions]
@@ -175,10 +201,10 @@ private theorem already_published : HECanonicalReports.traceNames
 
 theorem the_indexed_range_appends_to_the_existing_canonical_word :
     ∃ (q : Equiv.Perm String) (reached : List String) (required : Nat) (otherIssued : Supply),
-      NameExtension p (live ++ armed.scope) q reached ∧ reached.map q ⊆ otherIssued.used ∧
+      NameExtension p (live ++ HELiveRangeCastScopeControls.armed.scope) q reached ∧ reached.map q ⊆ otherIssued.used ∧
       ∀ depth, required ≤ depth → ∃ replies, List.Forall₂ (RenamedAnswer q) reports replies ∧
         Relation.ReflTransGen (SourceStep (scheduled depth))
-          ⟨other,[.ordinary ((armed.rename p).enter caller (demand.rename p) (renameFrame p []))],otherEarlier⟩
+          ⟨other,[.ordinary ((HELiveRangeCastScopeControls.armed.rename p).enter caller (demand.rename p) (renameFrame p []))],otherEarlier⟩
           ⟨{other with names := otherIssued},[],otherEarlier ++ replies⟩ ∧
         canonicalWord .ready authored (requestedKeys.map p) (otherEarlier ++ replies) =
           canonicalWord .ready authored requestedKeys (earlier ++ reports) := by
@@ -197,52 +223,65 @@ theorem the_indexed_range_appends_to_the_existing_canonical_word :
     have same : name = "authored" := by simpa [authored] using member
     subst name
     cbv
-  have authoredLive : authored ⊆ live ++ armed.scope := fun _ member =>
+  have authoredLive : authored ⊆ live ++ HELiveRangeCastScopeControls.armed.scope := fun _ member =>
     List.mem_append_left _ (List.mem_append_left ["old"] member)
-  have keysLive : requestedKeys ⊆ live ++ armed.scope := fun _ member =>
+  have keysLive : requestedKeys ⊆ live ++ HELiveRangeCastScopeControls.armed.scope := fun _ member =>
     List.mem_append_left _ (List.mem_cons_of_mem "authored" member)
   have earlierAgrees : List.Forall₂ (RenamedAnswer p) earlier otherEarlier :=
     .cons (.raw ⟨rfl,RawBindingScopeExit.graph_reads_renamed p earlierRaw.2⟩) .nil
   exact canonical_word_append_after_extension .ready authored requestedKeys growth fixed authoredLive keysLive
     already_published earlierAgrees agrees
 
-private def queuedNames := live ++ armed.scope
-private def queuedStart : State := {before with names := ⟨queuedNames,first.next⟩}
-private def queuedOther : State := {other with names := ⟨queuedNames.map p,second.next⟩}
-private def queuedEntry : SymbolCastEntry .ready := ⟨⟨armed,demand,[]⟩,"task",by cbv,chooses⟩
-private def queued := [queuedEntry,queuedEntry]
+protected def queuedNames := live ++ HELiveRangeCastScopeControls.armed.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (queuedNames)
+protected def queuedStart : State := {before with names := ⟨queuedNames,first.next⟩}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (queuedStart)
+protected def queuedOther : State := {other with names := ⟨queuedNames.map p,second.next⟩}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (queuedOther)
+protected def queuedEntry : SymbolCastEntry .ready := ⟨⟨HELiveRangeCastScopeControls.armed,demand,[]⟩,"task",by cbv,chooses⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (queuedEntry)
+protected def queued := [queuedEntry,queuedEntry]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (queued)
 
-private def queried (state : State) := (run view.read (HEPullRawCast.plan source limits request 30 state.names)).answer
+protected def queried (state : State) := (run view.read (HEPullRawCast.plan source limits request 30 state.names)).answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (queried)
 
-private def declinedTypes (state : State) : List Atom :=
+protected def declinedTypes (state : State) : List Atom :=
   match (queried state).1 with
   | .decided (.exhausted types) => types
   | _ => []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (declinedTypes)
 
-private def queriedWord (state : State) := HEPullRawCast.reports request (.exhausted (declinedTypes state))
-private def afterQuery (state : State) : State := {state with names := (queried state).2}
-private def queryReports (state : State) := (queriedWord state).reverse.map prints
+protected def queriedWord (state : State) := HEPullRawCast.reports request (.exhausted (declinedTypes state))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (queriedWord)
+protected def afterQuery (state : State) : State := {state with names := (queried state).2}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (afterQuery)
+protected def queryReports (state : State) := (queriedWord state).reverse.map prints
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (queryReports)
 
 private theorem completed_query (state : State) (atCaller : caller.visible state = some ["old"])
     (exhausted : (queried state).1 = .decided (.exhausted (declinedTypes state))) :
-    EvalWork machine state (symbolCastJob caller queuedEntry) (queryReports state) (afterQuery state) := by
-  apply (completed_range_cast_iff (range := armed) (demand := demand) (site := caller) chooses).mpr
+    EvalWork HELiveRangeCastScopeControls.machine state (symbolCastJob caller queuedEntry) (queryReports state) (afterQuery state) := by
+  apply (completed_range_cast_iff (range := HELiveRangeCastScopeControls.armed) (demand := demand) (site := caller) chooses).mpr
   refine ⟨Bindings.empty,(queried state).2,queriedWord state,empty_record,?_,?_⟩
   · apply (CastReads.casts_exact ..).mpr
-    change HEPullRawCast.Read view.read source limits (rangeCastRequest armed demand Bindings.empty)
+    change HEPullRawCast.Read view.read source limits (rangeCastRequest HELiveRangeCastScopeControls.armed demand Bindings.empty)
       state.names (queried state).2 (queriedWord state)
-    rw [show rangeCastRequest armed demand Bindings.empty = request from by cbv]
+    rw [show rangeCastRequest HELiveRangeCastScopeControls.armed demand Bindings.empty = request from by cbv]
     exact (HEPullRawCast.read_exact ..).mpr ⟨30,.exhausted (declinedTypes state),Prod.ext exhausted rfl,rfl⟩
   · exact completed_order (afterQuery state) atCaller (queriedWord state).reverse
       (fun raw member => issues_empty_records (declinedTypes state) raw (List.mem_reverse.mp member))
 
-private def onceQueried := afterQuery queuedStart
-private def twiceQueried := afterQuery onceQueried
-private def bothWords := queryReports queuedStart ++ queryReports onceQueried
+protected def onceQueried := afterQuery queuedStart
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (onceQueried)
+protected def twiceQueried := afterQuery onceQueried
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (twiceQueried)
+protected def bothWords := queryReports queuedStart ++ queryReports onceQueried
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (bothWords)
 
 private theorem completed_queue :
-    EvalAgenda machine queuedStart (queued.map (symbolCastJob caller)) bothWords twiceQueried := by
-  have later : EvalAgenda machine onceQueried [symbolCastJob caller queuedEntry]
+    EvalAgenda HELiveRangeCastScopeControls.machine queuedStart (queued.map (symbolCastJob caller)) bothWords twiceQueried := by
+  have later : EvalAgenda HELiveRangeCastScopeControls.machine onceQueried [symbolCastJob caller queuedEntry]
       (queryReports onceQueried) twiceQueried := by
     simpa only [List.append_nil] using
       EvalAgenda.cons (completed_query onceQueried rfl (by cbv)) (.empty twiceQueried)
@@ -277,10 +316,12 @@ theorem two_indexed_casts_preserve_the_six_reports_in_agenda_order :
   have advances : decide (onceQueried.names.next < twiceQueried.names.next) = true := by cbv
   exact ⟨by cbv,of_decide_eq_true advances,q,reached,required,otherLast,growth,supported,replay⟩
 
-private def laterReadback : RangeCastEntry :=
-  {queuedEntry.1 with range := {armed with readback := [.expose ["old"],.fillPrivate "waiting-binder"]}}
+protected def laterReadback : RangeCastEntry :=
+  {queuedEntry.1 with range := {HELiveRangeCastScopeControls.armed with readback := [.expose ["old"],.fillPrivate "waiting-binder"]}}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (laterReadback)
 
-private def changingOnlyTheWaitingBinder : Equiv.Perm String := Equiv.swap "waiting-binder" "unrelated"
+protected def changingOnlyTheWaitingBinder : Equiv.Perm String := Equiv.swap "waiting-binder" "unrelated"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (changingOnlyTheWaitingBinder)
 
 theorem preserving_the_published_word_does_not_preserve_a_pending_binder :
     (HELiveRawPublicReports.word .ready requestedKeys earlier).map (HECanonicalReports.renameReport changingOnlyTheWaitingBinder) =

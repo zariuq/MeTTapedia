@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecutionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecutionControls
 
 /-!
 # A real caller-frame binding accompanies protected inference publication
@@ -8,6 +10,9 @@ also occurs in a retained continuation root and a stored-template capture.
 The inference projection forgets that external equation, while the receipt
 retains its native result, concrete answer and complete scope inventory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

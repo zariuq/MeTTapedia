@@ -1,8 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedFiringDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedFiringDiamond
 /-! # Finite firing histories modulo guarded adjacent exchanges
 A square is certified at its prefix, not merely by looking at two rule
 names. Continuations are transported across a permutation of accumulated
 equations, which also preserves which terms freshness can inspect. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains.TraceInterchange
 open Interface Publication RulePositions Interchange
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

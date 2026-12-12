@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionFrame
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotExamples
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionFrame
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotExamples
 
 /-!
 # Template scope: the two matching directions on examples
@@ -52,6 +54,8 @@ model and in the identity model, under rule M and under lexical fresh.
   false: `$f` holds `1`, `(let $f (lam z z) (Got ($f 2)))` gives no answer, and
   the substituted body answers `(Got 2)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionExamples
 

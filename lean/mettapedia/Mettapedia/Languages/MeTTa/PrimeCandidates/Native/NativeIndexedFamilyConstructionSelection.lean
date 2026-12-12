@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyConstruction
+module
+
+public import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyConstruction
 
 /-!
 # SemanticService capability selection for constructional indexed-family kernels
@@ -20,6 +22,9 @@ not a dispatcher priority or an unchecked assertion.
 
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeIndexedFamilyConstructionNIKSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

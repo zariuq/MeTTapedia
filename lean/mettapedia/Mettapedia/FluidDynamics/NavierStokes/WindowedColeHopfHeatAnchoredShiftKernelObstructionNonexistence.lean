@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelObstructionBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelObstructionBridge
 
 /-!
 # Anchored Shift-Kernel No-Bridge Corollaries
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKe
 This layer packages coefficient incompatibilities as nonexistence corollaries
 for anchored shift-kernel top-down bridges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

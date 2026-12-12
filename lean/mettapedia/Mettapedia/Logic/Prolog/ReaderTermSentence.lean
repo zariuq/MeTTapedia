@@ -1,9 +1,15 @@
-import Mettapedia.Logic.Prolog.ReaderTerm
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Logic.Prolog.ReaderTerm
+import all Mettapedia.Logic.Prolog.ReaderTerm
+public import Batteries.Tactic.OpenPrivate
 
 /-! The reader reads exactly one sentence. No term consumes a full stop, so a
 text that `readOneWith` accepts lexes to tokens without a full stop followed
 by one full stop (`readOneWith_sentence`). -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,9 +17,6 @@ namespace Mettapedia.Logic.Prolog.ReaderTerm
 
 open ReaderLexer ReaderOperator
 
-open private parseExpressionAux parsePrefixOrPrimaryAux parsePrefixAux parsePrimaryAux parseApplicationAux
-  parseArgumentsAux parseListAux parseListTailAux parseTailAux consumePunctuation failAt operatorName?
-  firstEligiblePrefix from Mettapedia.Logic.Prolog.ReaderTerm
 
 /-- `before` is `after` behind tokens none of which is a full stop. -/
 def Consumed (before after : List Token) : Prop :=

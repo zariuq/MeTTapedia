@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstraintPropagation
+module
+
+public import Mettapedia.Machines.ConstraintPropagation
 
 /-!
 # Registering conditional answers on the shared delayed-goal table
@@ -17,6 +19,8 @@ actual completed prefix. It does not assert that a C suspension is atomic under
 allocation failure, rollback of foreign effects, or permission to replay a failed
 registration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.ConditionalRegistration

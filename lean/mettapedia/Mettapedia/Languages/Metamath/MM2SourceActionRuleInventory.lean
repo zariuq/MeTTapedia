@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2SourceActionExecution
-import Mettapedia.Languages.Metamath.MM2Transformation
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+public import Mettapedia.Languages.Metamath.MM2Transformation
 
 /-!
 # Concrete normal-rule inventory for source-action execution
@@ -10,6 +12,9 @@ normal MM2 verifier.  It introduces no alternate proof semantics and owns no
 source data: it is solely the realization-selection boundary between the
 generic verifier and the reusable action extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

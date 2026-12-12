@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ArenaHeldResources
-import Mettapedia.Languages.MeTTa.MetavariableFrameStoreGrowth
+module
+
+public import Mettapedia.Machines.ArenaHeldResources
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStoreGrowth
 
 /-!
 # Reclaiming the frame identities of dead structure
@@ -24,6 +26,8 @@ reference.
 The two models share the discipline that each hold is one reference; this
 module proves each side, not that the runtime's counts follow the holds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

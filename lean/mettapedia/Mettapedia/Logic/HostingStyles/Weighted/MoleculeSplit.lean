@@ -1,8 +1,12 @@
-import Mettapedia.Logic.HostingStyles.Weighted.MoleculeMultiplicity
-import Mathlib.Data.Fintype.Vector
-import Mathlib.Data.Finsupp.Multiset
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Sym.Card
+module
+
+public import Mettapedia.Logic.HostingStyles.Weighted.MoleculeMultiplicity
+public import Mathlib.Data.Fintype.Vector
+public import Mathlib.Data.Finsupp.Multiset
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Sym.Card
+
+@[expose] public section
 
 /-!
 # Constant-part splits and the two readings of `k!`
@@ -328,3 +332,5 @@ theorem collision_readings_separate :
     factorial_below_two⟩
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

@@ -1,8 +1,82 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleInstantiation
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+import all Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleInstantiation
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleInstantiation
+public import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.Tools.KernelReflexivity
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBindingExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MeTTa.PeTTa.PureData
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataDerivativeExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataSourceExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLib
+import all Mettapedia.OSLF.MeTTaIL.BindingAgreement
+import all Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+import all Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCoherentSubstitution
+import all Mettapedia.OSLF.MeTTaIL.RuleBinding
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
+import all Mettapedia.Languages.MeTTa.PeTTa.Effects
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Mettapedia.Languages.MeTTa.OSLFCore.ByteString
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.OSLF.MeTTaIL.CanonicalBags
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationSupport
+import all Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseLocal
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+import all Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.ScopedReflectiveExecution
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
+import all Mathlib.Data.Multiset.Defs
 
 /-!
 # Scoped RHS and source-selected reflective substitution execution
@@ -12,6 +86,8 @@ source-selected binder operation. They preserve occurrence metadata, dependency
 arguments and opaque inserted values. Captured call and completed-observation
 laws transport these operations to larger programs with ordered row agreement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -65,25 +141,25 @@ theorem retained_program_agreement (allowed : String → Bool)
     ProgramAgreementOn allowed RuleExecutionProgram.program runtime :=
   appended_program_agreement allowed RuleExecutionProgram.program sourceProgram freshEquations freshDeclarations
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
-private abbrev textValue (value : String) : Atom := encoded (.string value)
-private abbrev declarationValue (declaration : ReflectivePresentationDecl) : Atom :=
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
+abbrev textValue (value : String) : Atom := encoded (.string value)
+abbrev declarationValue (declaration : ReflectivePresentationDecl) : Atom :=
   encoded (InferenceCettaWire.AuthoredRule.reflectivePresentationTerm declaration)
 
 attribute [local simp] Effects.boolean encoded number patternValue patternsValue textValue declarationValue
 
-private inductive Helper where
+inductive Helper where
   | normalize | normalizeList | normalizeFinish | replacement
   | binderHead | binderHeadList | binderHeadJoin | binderHeadFold | binderHeadApply
   | leaves | leavesList | append | exposedDrop | resolveFinish | resolve | resolveList
   | receive | substitute | substituteList | substituteApply | substituteUnary | operation
-private def Helper.head : Helper → String
+def Helper.head : Helper → String
   | .normalize => "gslt:rule:scope-reflective-normalize"
   | .normalizeList => "gslt:rule:scope-reflective-normalize-list"
   | .normalizeFinish => "gslt:rule:scope-reflective-normalize-finish"
@@ -151,15 +227,6 @@ private def equations (head : String) : List SpaceSemantics.Equation := sourcePr
 private def equation (helper : Helper) : SpaceSemantics.Equation := (equations helper.head)[0]'(by cases helper <;> decide +kernel)
 private def environment (helper : Helper) (values : List Atom) : Subst := (helper.names.zip values).reverse
 
-private theorem helper_clause (helper : Helper) (values : List Atom)
-    (length : values.length = helper.names.length) :
-    clauses runtime helper.head values = [.evaluate (environment helper values) (equation helper).body] :=
-  PureData.named_equation_clause runtime helper.head (equation helper) helper.names values
-    (by
-      exact (BridgeKit.Library.owned_equations library_checked (helper_owned helper)).trans
-        (by cases helper <;> kernel_reflexivity)) (by cases helper <;> decide +kernel)
-    (by cases helper <;> decide) length
-
 private theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < helper.names.length) :
     argumentIsRaw runtime helper.head index = true := by
   have checked : (List.range helper.names.length).all
@@ -167,23 +234,20 @@ private theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < he
     cases helper <;> decide +kernel
   exact raw_of_source (List.all_eq_true.mp checked index (List.mem_range.mpr bounded))
 
+private theorem helper_row (helper : Helper) :
+    PureData.NamedRawRow runtime helper.head (equation helper) helper.names :=
+  ⟨(BridgeKit.Library.owned_equations library_checked (helper_owned helper)).trans
+      (by cases helper <;> kernel_reflexivity), by cases helper <;> decide +kernel,
+    by cases helper <;> decide, by cases helper <;> decide, by cases helper <;> decide,
+    by cases helper <;> decide, helper_raw helper⟩
+
 private theorem helper_call (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns runtime (environment helper values) state (equation helper).body state answer) :
-    PureReturns runtime caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_authored_call_return runtime caller (environment helper values) state state
-    helper.head arguments (equation helper).body answer
-    (by cases helper <;> decide) (by cases helper <;> decide) (by cases helper <;> decide)
-    (registered_of_source (by cases helper <;> decide +kernel))
-  · intro index bounded
-    apply helper_raw helper index
-    have same : arguments.length = values.length := by simpa using congrArg List.length captured
-    omega
-  · rw [captured]
-    exact helper_clause helper values length
-  · exact returned
+    PureReturns runtime caller state (a helper.head arguments) state answer :=
+  (helper_row helper).returns caller state state arguments values answer length captured returned
 
 private theorem captured_closed (values : List Atom) : values.map (applySubst []) = values := by
   have unchanged : applySubst [] = id := by
@@ -195,13 +259,8 @@ private theorem helper_capture (helper : Helper) (caller : Subst) (state : State
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns runtime [] state (a helper.head values) state answer) :
-    PureReturns runtime caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_capture_returns runtime [] caller state state helper.head values arguments answer
-    (by simp only [registered_of_source (head := helper.head) (by cases helper <;> decide +kernel), Bool.or_true])
-    _ (by cases helper <;> decide) _ returned
-  · intro index bounded
-    exact helper_raw helper index (by omega)
-  · simpa only [captured_closed] using captured.symm
+    PureReturns runtime caller state (a helper.head arguments) state answer :=
+  (helper_row helper).reuseClosed caller state state arguments values answer length captured returned
 
 private theorem branch_returns (caller selected : Subst) (state : State)
     (expression value : Atom) (rows : SpaceSemantics.Cases) (body answer : Atom)
@@ -1044,17 +1103,17 @@ theorem normalize_returns (state : State) (declaration : ReflectivePresentationD
 
 /-! ## The binder head of a normalized name -/
 
-private def headValue : ReflectiveSubstitution.BinderHead → Atom
+def headValue : ReflectiveSubstitution.BinderHead → Atom
   | .index level => a "BinderIndex" [number level]
   | .unit => .symbol "BinderUnit"
   | .drop name => a "BinderDrop" [headValue name]
   | .opaque => .symbol "BinderOpaque"
 
-private def headsValue : List ReflectiveSubstitution.BinderHead → Atom
+def headsValue : List ReflectiveSubstitution.BinderHead → Atom
   | [] => .symbol "LNil"
   | head :: rest => a "LCons" [headValue head, headsValue rest]
 
-private abbrev kindValue (declaration : ReflectivePresentationDecl) : Atom :=
+abbrev kindValue (declaration : ReflectivePresentationDecl) : Atom :=
   encoded (InferenceCettaWire.encodeCollectionType declaration.parallelCollection)
 
 attribute [local simp] headsValue headValue kindValue
@@ -1675,18 +1734,18 @@ private def optionValue : Option Pattern → Atom
   | some name => a "Some" [patternValue name]
 
 /-- What a bound index becomes when the binder at `level` is eliminated. -/
-private abbrev eliminate (replacement : Pattern) (level index : Nat) : Pattern :=
+abbrev eliminate (replacement : Pattern) (level index : Nat) : Pattern :=
   Substitution.instantiateBVarAt level replacement (.bvar index)
 
 /-- The runtime spelling of what substitution does at a genuine quotation. -/
-private def modeValue : Option Pattern → Atom
+def modeValue : Option Pattern → Atom
   | none => .symbol "Opaque"
   | some value => a "Enter" [patternValue value]
 
 /-- Substitution in a resolved term at a mode: `none` keeps every genuine
 quotation opaque; `some value` enters it, with `value` as the selected binder's
 value inside. -/
-private def substituteMode (declaration : ReflectivePresentationDecl) :
+def substituteMode (declaration : ReflectivePresentationDecl) :
     Option Pattern → Pattern → Nat → Pattern → Pattern
   | none, replacement, depth, pattern =>
       ReflectiveSubstitution.substituteResolved declaration (eliminate replacement) depth pattern
@@ -2632,7 +2691,10 @@ private theorem substitute_unary_returns (state : State) (declaration : Reflecti
           unfold substituteDrop
           apply named_let_returns caller state "binder" _ (headValue binder) _ _
           · simp [caller, values, environment, Helper.names, Subst.lookup]
-          · apply helper_capture .binderHead caller state _ _ _ rfl _ (binder_head_returns state declaration payload)
+          · apply helper_capture .binderHead caller state _
+              [textValue declaration.quoteConstructor, textValue declaration.dropConstructor,
+                kindValue declaration, textValue declaration.parallelUnitConstructor, patternValue payload]
+              _ rfl _ (binder_head_returns state declaration payload)
             simp [caller, values, environment, Helper.names, applySubst, Subst.lookup]
           · have binderBound : applySubst final (v "binder") = headValue binder := by
               simp [final, applySubst, Subst.lookup]
@@ -3341,8 +3403,8 @@ def controlDeclaration : ReflectivePresentationDecl :=
     parallelUnitConstructor := "Zero", quoteDropEquation := "quote-drop",
     -- Closed, as rho; `viewDeclaration` varies the scope.
     quoteScope := .closed }
-private def controlProcess : Pattern := .apply "ProcessPayload" []
-private def controlQuote : Pattern := .apply "Quote" [controlProcess]
+def controlProcess : Pattern := .apply "ProcessPayload" []
+def controlQuote : Pattern := .apply "Quote" [controlProcess]
 
 structure Control where
   label : String
@@ -3351,7 +3413,7 @@ structure Control where
   expected : Pattern
   deriving DecidableEq
 
-private def collectionControl (kind : CollType) : Control :=
+def collectionControl (kind : CollType) : Control :=
   { label := "collection-kind-order-rest",
     replacement := controlQuote,
     body := .collection kind [.apply "Drop" [.bvar 0], .apply "Quote" [.apply "Drop" [.fvar "literal"]], .bvar 1] (some "tail"),
@@ -3359,11 +3421,11 @@ private def collectionControl (kind : CollType) : Control :=
 
 /-- A drop of the quotation of a parallel pair whose first component drops the
 selected name. -/
-private def parallelWrappedDrop (kind : CollType) (partner : Pattern) : Pattern :=
+def parallelWrappedDrop (kind : CollType) (partner : Pattern) : Pattern :=
   .apply "Drop" [.apply "Quote" [.collection kind [.apply "Drop" [.bvar 0], partner] none]]
 
 /-- A quotation whose payload drops a free name beside the declared unit. -/
-private def hiddenQuoteDrop : Pattern :=
+def hiddenQuoteDrop : Pattern :=
   .apply "Quote" [.collection .hashBag [.apply "Drop" [.fvar "x"], .apply "Zero" []] none]
 
 def controls : List Control :=
@@ -3432,7 +3494,7 @@ def controls : List Control :=
       expected := .apply "Send" [controlQuote, .bvar 0] }]
 
 /-- A quotation of code that mentions the eliminated binder: `@y` read as code. -/
-private def quotedIndex : Pattern := .apply "Quote" [.bvar 0]
+def quotedIndex : Pattern := .apply "Quote" [.bvar 0]
 
 /-- **Negative admission controls.** These bodies mention the eliminated binder
 inside genuine quoted code, so they are outside the closed-code fragment;
@@ -3627,7 +3689,7 @@ theorem source_equation_heads_unique : (sourceProgram.equations.map (·.head)).N
 #print axioms retained_closed
 #print axioms retained_agreement
 #print axioms retained_returns
-#print axioms helper_clause
+#print axioms helper_row
 #print axioms helper_raw
 #print axioms helper_call
 #print axioms captured_closed
@@ -3792,25 +3854,25 @@ private theorem retained_returns {caller : Subst} {state : State} {code answer :
     PureReturns runtime caller state code state answer :=
   path_of_closed_agreement retained_closed retained_agreement ⟨supported, rfl⟩ returned
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
 private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
-private abbrev patternOptionValue (result : Option Pattern) : Atom :=
+abbrev patternOptionValue (result : Option Pattern) : Atom :=
   encoded (MatchAutomataBindingExecution.patternOptionTerm result)
 private abbrev payloadOptionValue (result : Option Term) : Atom :=
   encoded (MatchAutomataBindingExecution.payloadOptionTerm result)
-private abbrev ruleValue (rule : RewriteRule) : Atom := encoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
-private abbrev specValue (spec : RuleBindingSpec) : Atom := encoded (InferenceCettaWire.AuthoredRule.bindingSpecTerm spec)
-private abbrev siteValue (site : RulePatternSite) : Atom := encoded (InferenceCettaWire.AuthoredRule.siteTerm site)
-private abbrev pathValue (path : List Nat) : Atom := encoded (encodeList Term.natural path)
-private abbrev assignmentValue (assignment : Assignment) : Atom := encoded (scopedAssignmentTerm assignment)
-private abbrev stringValue (name : String) : Atom := encoded (.string name)
+abbrev ruleValue (rule : RewriteRule) : Atom := encoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
+abbrev specValue (spec : RuleBindingSpec) : Atom := encoded (InferenceCettaWire.AuthoredRule.bindingSpecTerm spec)
+abbrev siteValue (site : RulePatternSite) : Atom := encoded (InferenceCettaWire.AuthoredRule.siteTerm site)
+abbrev pathValue (path : List Nat) : Atom := encoded (encodeList Term.natural path)
+abbrev assignmentValue (assignment : Assignment) : Atom := encoded (scopedAssignmentTerm assignment)
+abbrev stringValue (name : String) : Atom := encoded (.string name)
 
-private abbrev declarationValue (declaration : ReflectivePresentationDecl) : Atom :=
+abbrev declarationValue (declaration : ReflectivePresentationDecl) : Atom :=
   encoded (InferenceCettaWire.AuthoredRule.reflectivePresentationTerm declaration)
 
 def operationValue (selection : Option ReflectivePresentationDecl) : Atom :=
@@ -3838,15 +3900,6 @@ private def equations (head : String) : List SpaceSemantics.Equation := sourcePr
 private def equation (helper : Helper) : SpaceSemantics.Equation := (equations helper.head)[0]'(by cases helper <;> decide +kernel)
 private def environment (helper : Helper) (values : List Atom) : Subst := (helper.names.zip values).reverse
 
-private theorem helper_clause (helper : Helper) (values : List Atom)
-    (length : values.length = helper.names.length) :
-    clauses runtime helper.head values = [.evaluate (environment helper values) (equation helper).body] :=
-  PureData.named_equation_clause runtime helper.head (equation helper) helper.names values
-    (by
-      exact (BridgeKit.Library.owned_equations library_checked (helper_owned helper)).trans
-        (by cases helper <;> kernel_reflexivity)) (by cases helper <;> decide +kernel)
-    (by cases helper <;> decide) length
-
 private theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < helper.names.length) :
     argumentIsRaw runtime helper.head index = true := by
   have checked : (List.range helper.names.length).all
@@ -3854,23 +3907,20 @@ private theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < he
     cases helper <;> decide +kernel
   exact raw_of_source (List.all_eq_true.mp checked index (List.mem_range.mpr bounded))
 
+private theorem helper_row (helper : Helper) :
+    PureData.NamedRawRow runtime helper.head (equation helper) helper.names :=
+  ⟨(BridgeKit.Library.owned_equations library_checked (helper_owned helper)).trans
+      (by cases helper <;> kernel_reflexivity), by cases helper <;> decide +kernel,
+    by cases helper <;> decide, by cases helper <;> decide, by cases helper <;> decide,
+    by cases helper <;> decide, helper_raw helper⟩
+
 private theorem helper_call (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns runtime (environment helper values) state (equation helper).body state answer) :
-    PureReturns runtime caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_authored_call_return runtime caller (environment helper values) state state
-    helper.head arguments (equation helper).body answer
-    (by cases helper <;> decide) (by cases helper <;> decide) (by cases helper <;> decide)
-    (registered_of_source (by cases helper <;> decide +kernel))
-  · intro index bounded
-    apply helper_raw helper index
-    have same : arguments.length = values.length := by simpa using congrArg List.length captured
-    omega
-  · rw [captured]
-    exact helper_clause helper values length
-  · exact returned
+    PureReturns runtime caller state (a helper.head arguments) state answer :=
+  (helper_row helper).returns caller state state arguments values answer length captured returned
 
 private theorem captured_closed (values : List Atom) : values.map (applySubst []) = values := by
   have unchanged : applySubst [] = id := by
@@ -3882,15 +3932,8 @@ private theorem helper_capture (helper : Helper) (caller : Subst) (state : State
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns runtime [] state (a helper.head values) state answer) :
-    PureReturns runtime caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_capture_returns runtime [] caller state state helper.head values arguments answer
-    (by simp only [registered_of_source (head := helper.head) (by cases helper <;> decide +kernel), Bool.or_true])
-    _ (by cases helper <;> decide) _ returned
-  · intro index bounded
-    exact helper_raw helper index (by omega)
-  · have unchanged : applySubst [] = id := by
-      funext value; exact Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil value
-    simpa only [unchanged, List.map_id] using captured.symm
+    PureReturns runtime caller state (a helper.head arguments) state answer :=
+  (helper_row helper).reuseClosed caller state state arguments values answer length captured returned
 
 private theorem branch_returns (caller selected : Subst) (state : State)
     (expression value : Atom) (rows : SpaceSemantics.Cases) (body answer : Atom)

@@ -1,5 +1,38 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaLanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaLanguageDef
+
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+import all Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaLanguageDef
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.Match
+@[expose] public section
 
 /-!
 # Operational canaries for official TPTP FOF formula elaboration
@@ -21,7 +54,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 open Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedLanguageDef
-open Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
+open Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef hiding a mkRule
 
 namespace Canary
 
@@ -115,3 +148,5 @@ end Canary
 #print axioms rewriteAt_eq_root_filter
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaLanguageDef
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mathlib.Data.List.Flatten
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mathlib.Data.List.Flatten
 
 /-!
 # Partial discovery of identity interpretations
@@ -13,6 +15,9 @@ inclusion preserves the premise-free engine's answers as a sublist, without
 claiming reflection or conservativity. Native decoding and correspondence to
 this checker remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -96,28 +101,28 @@ the display name. A correspondence must still retain occurrence identities. -/
 theorem rule_name_independent (rule : RewriteRule) (name : String) (term : Pattern) :
     applyRule { rule with name := name } term = applyRule rule term := rfl
 
-private def nullary (name spelling : String) : GrammarRule :=
+def nullary (name spelling : String) : GrammarRule :=
   { label := name, category := "T", params := [], syntaxPattern := [.terminal spelling] }
 
-private def source : LanguageDef :=
+def source : LanguageDef :=
   { name := "source", types := [TypeDecl.plain "T"],
     terms := [nullary "A" "a", nullary "B" "b"], equations := [], rewrites := [] }
 
-private def notationChange : LanguageDef :=
+def notationChange : LanguageDef :=
   { source with terms := [nullary "A" "zero", nullary "B" "one"] }
 
 theorem different_notation_succeeds : signatureFits source notationChange = true := by decide
 
-private def collectionRule : GrammarRule where
+def collectionRule : GrammarRule where
   label := "Sequence"
   category := "T"
   params := [.simple "elements" (.collection .vec (.base "T"))]
   syntaxPattern := []
 
-private def bareCollection : LanguageDef :=
+def bareCollection : LanguageDef :=
   { source with terms := [collectionRule] }
 
-private def wrappedCollection : LanguageDef :=
+def wrappedCollection : LanguageDef :=
   { bareCollection with terms := bareCollection.terms.map fun rule =>
       { rule with collectionRepresentation := .wrapped } }
 
@@ -127,17 +132,17 @@ theorem identical_collection_signature_succeeds :
 theorem changed_collection_representation_refused :
     signatureFits bareCollection wrappedCollection = false := by decide
 
-private def renamed : LanguageDef :=
+def renamed : LanguageDef :=
   { source with terms := [nullary "Z" "zero", nullary "S" "one"] }
 
 theorem renamed_identity_search_fails : signatureFits source renamed = false := by decide
 
-private def validatedSource : ValidatedLanguageDef := ⟨source, by
+def validatedSource : ValidatedLanguageDef := ⟨source, by
   simp [source, nullary, LanguageDef.validate, LanguageDef.typeNames, TypeDecl.plain]⟩
-private def validatedRenamed : ValidatedLanguageDef := ⟨renamed, by
+def validatedRenamed : ValidatedLanguageDef := ⟨renamed, by
   simp [renamed, source, nullary, LanguageDef.validate, LanguageDef.typeNames, TypeDecl.plain]⟩
 
-private def renameSymbols : LanguageDefSymbolMap :=
+def renameSymbols : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with constructor := fun name =>
       if name = "A" then "Z" else if name = "B" then "S" else name }
 
@@ -161,11 +166,11 @@ theorem unknown_identity_has_another_interpretation :
       Nonempty (TypingMorphism validatedSource validatedRenamed) :=
   ⟨renamed_identity_search_fails, ⟨renamedTyping⟩⟩
 
-private def extraRule : RewriteRule :=
+def extraRule : RewriteRule :=
   { name := "added", typeContext := [], premises := [],
     left := .apply "A" [], right := .apply "B" [] }
 
-private def extra : LanguageDef := { source with rewrites := [extraRule] }
+def extra : LanguageDef := { source with rewrites := [extraRule] }
 
 theorem extra_signature_succeeds : signatureFits source extra = true := by decide
 

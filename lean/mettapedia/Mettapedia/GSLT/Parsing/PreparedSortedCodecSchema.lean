@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.SortedCodecMetadataAdmission
+module
+
+public import Mettapedia.GSLT.Parsing.SortedCodecMetadataAdmission
 
 /-!
 # Preparing finite codec shape tables
@@ -10,6 +12,9 @@ can therefore be kernel-checked against `prepare` once, then used for many
 template checks. This does not replace metadata admission or prove a native
 exporter's correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

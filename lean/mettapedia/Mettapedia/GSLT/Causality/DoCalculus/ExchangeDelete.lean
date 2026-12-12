@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.CondMass
-import Mettapedia.GSLT.Causality.DoCalculus.MultiIntervention
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.CondMass
+public import Mettapedia.GSLT.Causality.DoCalculus.MultiIntervention
 
 /-!
 # Exchange and deletion for finite interventions
@@ -16,6 +18,8 @@ out of `Z` lands in `X ∪ Z`. In the graph with arrows into `X` deleted, no
 arrows into `Z` isolates `Z`, and the g-formula marginal of any set disjoint
 from `Z` is unchanged by the second intervention.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBaseComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalPresheafComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBaseComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalPresheafComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
 
 /-!
 # The actual shared operational presheaf through the unpruned local adapter
@@ -11,6 +13,9 @@ generic reduction extension covers precisely the existing shared model's
 reduction sections. This statement does not apply to a pruned telescope
 without a separately proved assignment-extension coverage hypothesis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

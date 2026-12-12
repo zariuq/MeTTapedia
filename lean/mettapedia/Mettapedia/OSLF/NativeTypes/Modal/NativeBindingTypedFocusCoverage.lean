@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingInstantiationArguments
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingMatchInstantiation
-import Mettapedia.OSLF.NativeTypes.Modal.NativeFocusSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingInstantiationArguments
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingMatchInstantiation
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeFocusSubstitution
 
 /-!
 # Universal typed focus coverage through authored source instantiation
@@ -10,6 +12,9 @@ source inhabitants. Unique constructor labels recover the same authored
 parameter at each context frame. No assignment-typing oracle or hand-written
 site inventory supplies the local focus type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

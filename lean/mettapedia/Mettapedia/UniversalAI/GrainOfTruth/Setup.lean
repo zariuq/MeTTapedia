@@ -1,15 +1,17 @@
-import Mettapedia.UniversalAI.GrainOfTruth.Core
-import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
-import Mettapedia.UniversalAI.MultiAgent.Environment
-import Mettapedia.UniversalAI.MultiAgent.Policy
-import Mettapedia.UniversalAI.MultiAgent.Value
-import Mettapedia.Computability.ArithmeticalHierarchy.PolicyClasses
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.Core
+public import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
+public import Mettapedia.UniversalAI.MultiAgent.Environment
+public import Mettapedia.UniversalAI.MultiAgent.Policy
+public import Mettapedia.UniversalAI.MultiAgent.Value
+public import Mettapedia.Computability.ArithmeticalHierarchy.PolicyClasses
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Subjective environments and ε-best responses
@@ -47,6 +49,8 @@ optimal in mean. Neither fact is proved in this directory.
 - Kalai & Lehrer (1993). "Rational Learning Leads to Nash Equilibrium"
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth
 
@@ -92,7 +96,7 @@ full histories consistent with the player view.
 -/
 
 -- `JointHistElem n` is equivalent to a finite sum type, hence it is finite.
-private def jointHistElemEquivSum {n : ℕ} :
+def jointHistElemEquivSum {n : ℕ} :
     JointHistElem n ≃ Sum (JointAction n) (JointPercept n) where
   toFun
     | JointHistElem.act ja => Sum.inl ja
@@ -295,7 +299,7 @@ private lemma ofFn_splitLastFunEquiv_symm {α : Type*} {m : ℕ} (f : Fin m → 
   simpa [splitLastFunEquiv, List.ofFn_succ', List.concat_eq_append] using
     (List.ofFn_succ' (f := Fin.lastCases a f))
 
-private theorem playerViewProbability_tsum_append_per_le {n : ℕ} (i : Fin n) (σ : MultiAgentEnvironment n)
+theorem playerViewProbability_tsum_append_per_le {n : ℕ} (i : Fin n) (σ : MultiAgentEnvironment n)
     (π : MultiAgentPolicy n) (h : History)
     (hw : h.wellFormed = true) (hlast : ∃ a : Action, h.getLast? = some (HistElem.act a)) :
     (∑' x : Percept, playerViewProbability i σ π (h ++ [HistElem.per x])) ≤

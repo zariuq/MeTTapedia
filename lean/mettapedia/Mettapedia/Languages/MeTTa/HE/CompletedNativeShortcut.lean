@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocus
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocus
 
 /-!
 # A source-derived shortcut for completed native returns
@@ -10,6 +12,9 @@ declines to the canonical post-primitive cursor; operands and effects are not
 replayed. The equivalence observes complete ordered results and the final world,
 not the number of administrative transitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

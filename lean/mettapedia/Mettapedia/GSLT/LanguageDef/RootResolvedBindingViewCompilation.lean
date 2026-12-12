@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.MixedQueryViewCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.MixedQueryViewCompilation
+
+@[expose] public section
 
 /-!
 # Root resolution of finite triangular binding stores
@@ -296,15 +300,15 @@ theorem observe_runPrefix_exact (rootBudget fuel : Nat) (work : List (View × Vi
 
 namespace Canaries
 
-private def x : LogicVariable := ⟨1, 0⟩
-private def y : LogicVariable := ⟨1, 1⟩
-private def otherX : LogicVariable := ⟨2, 0⟩
-private def box (value : OpenTerm) : OpenTerm :=
+def x : LogicVariable := ⟨1, 0⟩
+def y : LogicVariable := ⟨1, 1⟩
+def otherX : LogicVariable := ⟨2, 0⟩
+def box (value : OpenTerm) : OpenTerm :=
   .application [10] (.cons value .nil)
-private def pair (left right : OpenTerm) : OpenTerm :=
+def pair (left right : OpenTerm) : OpenTerm :=
   .application [11] (.cons left (.cons right .nil))
-private def chain : Store := [(x, .variable y), (y, box (.integer 7))]
-private def openChain : Store := [(x, box (.variable y))]
+def chain : Store := [(x, .variable y), (y, box (.integer 7))]
+def openChain : Store := [(x, box (.variable y))]
 
 theorem acyclic_chain_admitted : check chain = true := by decide
 
@@ -336,9 +340,9 @@ theorem later_binding_changes_observation :
     force openChain (.variable x) ≠
       force (openChain ++ [(y, .integer 9)]) (.variable x) := by decide
 
-private def sharedLeft : View :=
+def sharedLeft : View :=
   ⟨openChain, by decide, pair (.variable x) (.variable y)⟩
-private def sharedRight : View :=
+def sharedRight : View :=
   .eager (pair (box (.integer 3)) (.integer 4))
 
 /-- The first field binds y=3; the repeated use in the second then conflicts.
@@ -364,3 +368,5 @@ end Canaries
 #print axioms observe_runPrefix_exact
 
 end Mettapedia.GSLT.LanguageDef.RootResolvedBindingViewCompilation
+
+end

@@ -1,5 +1,9 @@
-import Mettapedia.Logic.Prolog.PureRuntimeSoundness
-import Mettapedia.Logic.LP.RuntimeQueryRegression
+module
+
+public import Mettapedia.Logic.Prolog.PureRuntimeSoundness
+public meta import Mettapedia.Logic.Prolog.PureRuntimeSoundness
+public import Mettapedia.Logic.LP.RuntimeQueryRegression
+public meta import Mettapedia.Logic.LP.RuntimeQueryRegression
 
 /-!
 # Canonical pure-Prolog runtime regressions
@@ -9,6 +13,9 @@ runs a source-ordered Prolog program through the one `Logic.LP.RuntimeQuery`
 state.  The negative cases ensure that Prolog control is rejected by the pure
 specialization instead of being erased or encoded as an ordinary predicate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.PureRuntimeRegression
 

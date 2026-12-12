@@ -1,5 +1,7 @@
-import Mettapedia.Coalgebra.FiniteViewComputationalTrinity
-import Mettapedia.Coalgebra.StreamGSLT
+module
+
+public import Mettapedia.Coalgebra.FiniteViewComputationalTrinity
+public import Mettapedia.Coalgebra.StreamGSLT
 
 /-!
 # Stream specialization of the computational trinity
@@ -9,6 +11,8 @@ defined interpretation maps. Their comparison is exact when unfolding is both
 faithful and complete. The constant and tagged coalgebras separate those two
 premises, and the final stream coalgebra satisfies both.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

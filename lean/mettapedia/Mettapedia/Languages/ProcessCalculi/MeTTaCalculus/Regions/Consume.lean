@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Waves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Waves
 
 /-!
 # `consume`: the smallest step that is a publication
@@ -31,6 +33,9 @@ with a guard that is a readout of a proposition.
   the removal, the second agent does not get past its first step
   (`TokenRace.consume_excludes_the_second`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionITVBridge
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceSolomonoffBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionITVBridge
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceSolomonoffBridge
 
 /-!
 # Algorithmic-Prior Abduction Ranking
@@ -17,6 +19,8 @@ bridge used by WM-PLN:
 The file does not claim that a point score is tight.  Robust ranking is by
 separated prior-weighted intervals.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder
 

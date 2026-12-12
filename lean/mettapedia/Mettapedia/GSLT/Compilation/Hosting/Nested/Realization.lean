@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Ambients
-import Mettapedia.Languages.ProcessCalculi.Ambient.Reencoding
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Ambients
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Reencoding
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
 
 /-!
 # The located form of a nested world's read-back is its named block
@@ -21,6 +23,9 @@ the read-back is the located form of the world's process at the root's location,
 closed under the names' restrictions (`located_readback_eq`); reading the bag as its block (`decomposeList_sound`)
 gives the named block.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

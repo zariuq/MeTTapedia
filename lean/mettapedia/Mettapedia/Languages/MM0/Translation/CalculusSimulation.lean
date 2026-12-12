@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Translation.CertificateEquivalence
-import Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayPresentation
+module
+
+public import Mettapedia.Languages.MM0.Translation.CertificateEquivalence
+public import Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayPresentation
 
 /-!
 # MM0 and the first-order calculi of the inference checker
@@ -42,6 +44,9 @@ still be any ground patterns, binders included.
   such a calculus within polynomial bounds is therefore p-simulated by MM0
   (`traceSimulation`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

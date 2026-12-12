@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
+
+@[expose] public section
 
 /-!
 # UTF-8 boundary for maximal-token MM2 parsing
@@ -77,3 +81,5 @@ theorem invalid_utf8_is_rejected :
 #print axioms invalid_utf8_is_rejected
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenUTF8
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.BareContextualFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.BareContextualFamilies
 
 /-!
 # Contextual dependent formation from bare material seeds
@@ -10,6 +12,9 @@ Pi, material Sigma, discrete identity and hereditary W constructors then
 form their actual graphs and inverse decoders at the common successor
 bound. The external generated carrier enclosure lives one further level up.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.KnowledgeFrames
-import Mettapedia.TypeTheory.BubbleWeakness
+module
+
+public import Mettapedia.TypeTheory.KnowledgeFrames
+public import Mettapedia.TypeTheory.BubbleWeakness
 
 /-!
 # Assumed equations on the dependent comparison core
@@ -47,6 +49,8 @@ knowledge at positions outside binders, where the controls use it. Under a binde
 equation speaks of another variable; `KnowledgeUnderBinders` gives the trap and the scoped
 reading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

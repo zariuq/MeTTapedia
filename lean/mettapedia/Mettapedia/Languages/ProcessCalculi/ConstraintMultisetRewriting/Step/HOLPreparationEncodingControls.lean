@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedEffectEncoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProfileControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedEffectEncoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProfileControls
 
 /-! # Empty preparations, retained choices and refused event packets
 
@@ -8,6 +10,9 @@ The controls use the existing store-changing evaluator alternatives. Their
 equal endpoints do not collapse their event packets. A restricted admission
 profile has no packet even though its preparation remains available.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

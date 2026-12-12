@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.EtaNormalization
-import Mettapedia.Logic.HOL.CoreReduction
+module
+
+public import Mettapedia.Logic.HOL.EtaNormalization
+public import Mettapedia.Logic.HOL.CoreReduction
 
 /-!
 # Confluence of typed eta contraction
@@ -9,6 +11,8 @@ overlap between an outer contraction and a contraction inside its function is
 resolved by reflecting the inner step through weakening; no inhabitance of
 the bound type is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

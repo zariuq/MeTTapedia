@@ -1,7 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeQuerySubstitution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls
-import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalAdmission
-import Mettapedia.OSLF.NativeTypes.Modal.NativeContextualSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeQuerySubstitution
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeQuerySubstitution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalAdmission
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalAdmission
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeContextualSubstitution
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeContextualSubstitution
 
 /-!
 # A closed positive provider does not give substitution reflection
@@ -12,6 +18,9 @@ that row. The original firing is absent, the substituted firing exists, and
 both scopes are independently sorted. Positive admission therefore cannot be
 used as a two-sided semantic comparison or as a pullback assertion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

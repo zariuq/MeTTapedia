@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Monad.Adjunction
-import Mathlib.CategoryTheory.Types.Basic
-import Mettapedia.TypeTheory.ContextualComputationKleisli
+module
+
+public import Mathlib.CategoryTheory.Monad.Adjunction
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mettapedia.TypeTheory.ContextualComputationKleisli
 
 /-!
 # The contextual Kleisli adjunction
@@ -17,6 +19,8 @@ or equality on effects. These are free-computation Kleisli objects, not a claim
 that all computation algebras or the type formers of dependent CBPV have been
 constructed. In particular, the counit does not allocate or memoize a Need cell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

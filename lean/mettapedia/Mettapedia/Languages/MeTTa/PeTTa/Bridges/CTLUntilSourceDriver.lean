@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedSeed
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRecursion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedSeed
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRecursion
 
 /-!
 # The authored EU driver from its actual named invocation
@@ -9,6 +11,9 @@ The source seeds the output, prepares its actual recursive invocation and
 executes finite-support recursion. The enclosing predicate delimiter is then
 restored. No successful source execution or body-adequacy premise is supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

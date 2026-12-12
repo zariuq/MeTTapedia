@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
-import Mettapedia.OSLF.Framework.PaidInterventionalNativeEvidence
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+public import Mettapedia.OSLF.Framework.PaidInterventionalNativeEvidence
 
 /-!
 # Paid delivery of emitted typed occurrence evidence
@@ -12,6 +14,9 @@ path. Unfinished empty searches and underfunded inspections remain silent.
 Search work, equation administration, primitive events and payment each keep
 their own account; a supplied price schedule does not equate these measures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

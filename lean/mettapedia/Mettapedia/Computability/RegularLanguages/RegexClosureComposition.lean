@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeVM
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeVM
 
 /-!
 # Composition of first-visit closures
@@ -9,6 +11,8 @@ root list to incremental closure calls sharing the visited set. Thread data
 is retained literally, including capture snapshots. This is a closure law,
 not the whole Pike winner-selection theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -305,18 +309,18 @@ end Graph
 
 namespace Controls
 
-private def graph : Fin 3 → Node (Fin 3) Unit Unit Unit := fun pc =>
+def graph : Fin 3 → Node (Fin 3) Unit Unit Unit := fun pc =>
   match pc.val with
   | 0 => .save 0 1
   | 1 => .accept ()
   | _ => .jump 1
 
-private def probe : OrderedGraphSearch.Probe Unit Unit 1 := ⟨fun _ _ => false, fun _ _ => false⟩
+def probe : OrderedGraphSearch.Probe Unit Unit 1 := ⟨fun _ _ => false, fun _ _ => false⟩
 
-private def initial (pc : Fin 3) (old : Option (Fin 2)) : Thread (Fin 3) 1 :=
+def initial (pc : Fin 3) (old : Option (Fin 2)) : Thread (Fin 3) 1 :=
   ⟨(pc, 0), fun _ => old, []⟩
 
-private def observed (result : Option (List (Thread (Fin 3) 1))) : Option (List (Nat × Option Nat)) :=
+def observed (result : Option (List (Thread (Fin 3) 1))) : Option (List (Nat × Option Nat)) :=
   result.map (List.map (fun thread => (thread.point.1.val, (thread.registers 0).map Fin.val)))
 
 theorem earlier_save_retains_its_capture :

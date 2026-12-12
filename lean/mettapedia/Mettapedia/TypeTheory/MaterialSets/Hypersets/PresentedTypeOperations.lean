@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedMemberGraphs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedMemberGraphs
 
 /-!
 # Same-bound operations on actual presented material types
@@ -9,6 +11,8 @@ are constructed from all occurrences below that graph. Products collect
 authored function graphs over the small semantic domain; their decoder uses
 bounded fibre separation and union, rather than selecting a section witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

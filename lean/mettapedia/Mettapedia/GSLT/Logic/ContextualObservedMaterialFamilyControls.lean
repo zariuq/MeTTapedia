@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
 
 /-!
 # Growing dependent families over actual observed material members
@@ -14,6 +16,9 @@ Each actual fibre is compared with the independently formed finite interval,
 and the whole varying family has its constructed future-universe classifier
 and decoder. Provenance aliases cannot be recovered through the observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

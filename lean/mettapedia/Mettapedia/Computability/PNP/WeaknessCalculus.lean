@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.NoThreadingLemma
+module
+
+public import Mettapedia.Computability.PNP.NoThreadingLemma
 
 /-!
 # Finite weakness calculus
@@ -12,6 +14,8 @@ minus the local-budget spectrum.
 The open SW/domination input is represented as an explicit structure.  No
 unconditional P versus NP separation is asserted.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
 
 /-!
 # Back-door premises for the finite checker
@@ -14,6 +16,8 @@ The door graph `Z → X`, `Z → Y`, `X → Y` meets the criterion at `{Z}`.
 Both endpoint orders are accepted, and rule 3's checker accepts
 `P(Z | do(X)) = P(Z)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

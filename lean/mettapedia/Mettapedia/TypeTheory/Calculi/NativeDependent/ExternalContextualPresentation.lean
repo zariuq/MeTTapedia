@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualComparison
-import Mettapedia.TypeTheory.ContextualModelTelescopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualComparison
+public import Mettapedia.TypeTheory.ContextualModelTelescopes
 
 /-!
 # Chosen-comprehension presentations of generated contexts
@@ -16,6 +18,8 @@ components on the chosen presentation image. These are presentation and
 coherent-cell uniqueness results; no arbitrary-model interpretation or
 classifying initiality is asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

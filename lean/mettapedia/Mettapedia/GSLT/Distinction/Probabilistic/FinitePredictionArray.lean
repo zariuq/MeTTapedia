@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.FiniteSubprediction
-import Mettapedia.GraphTheory.Representation.SparseBackendChoice
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.FiniteSubprediction
+public import Mettapedia.GraphTheory.Representation.SparseBackendChoice
 
 /-!
 # Array realization and resource account for finite prediction rows
@@ -14,6 +16,9 @@ Theorems account for entry reads, accumulator updates and cursor advances.
 They do not assert C instruction counts, allocation behavior, floating-point
 rounding or wall-clock speed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

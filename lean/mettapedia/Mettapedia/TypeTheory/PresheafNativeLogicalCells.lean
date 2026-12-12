@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafNativeLogicalAction
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeLogicalAction
 
 /-!
 # Logical comparisons and the actual native theory cells
@@ -10,6 +12,9 @@ These maps agree with the corrected contextual theory cell before and after
 rebuilding the dependent sum. All identity and composition laws retain the
 supplied program point and evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

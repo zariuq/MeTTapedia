@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayRenaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayRenaming
 
 /-!
 # Scope transport for the replay-assembled set interpretation
@@ -9,6 +11,8 @@ environment reindexing. Both the set value and the retained product domain
 are transported, including beneath nested lambdas. No injectivity or model
 soundness assumption is needed for this structural law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

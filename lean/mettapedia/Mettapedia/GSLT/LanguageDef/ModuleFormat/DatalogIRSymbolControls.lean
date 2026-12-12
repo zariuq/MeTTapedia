@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
 
 /-! Ordered symbol guards are admitted, with lexical rather than insertion
 order. Mixed scalar types and unbound guard operands remain rejected. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

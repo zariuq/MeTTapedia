@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDelivery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDelivery
 
 /-!
 # Administrative rho phases preserve the source readout
@@ -9,6 +11,9 @@ parallel equations. An arbitrary frame and every duplicate occurrence are
 retained. Server restoration requires the same stored handler template;
 the inventory proves that condition for actual matching image occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

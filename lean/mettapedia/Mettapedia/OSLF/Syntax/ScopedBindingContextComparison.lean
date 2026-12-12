@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingContexts
-import Mettapedia.GSLT.Logic.RelativePushoutFullComparison
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingContexts
+public import Mettapedia.GSLT.Logic.RelativePushoutFullComparison
 
 /-!
 # The actual binding-context category comparison
@@ -9,6 +11,8 @@ earned readouts construct a full, faithful, object-surjective functor into
 the independently formed sorted constructor category. All competing IPO
 apices and mediators are therefore included in the comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRequestTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRequestTyping
 
 /-! Ordered clause-selection configurations retain the source clause list,
 scrutinee, environment and complete continuation in the authored grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.RegisteredReplayModels
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
-import Mettapedia.Logic.HOL.ImpredicativeConnectives
+module
+
+public import Mettapedia.Languages.HOLLight.RegisteredReplayModels
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
+public import Mettapedia.Logic.HOL.ImpredicativeConnectives
+
+@[expose] public section
 
 /-!
 # Executable exact reading of cached source formulas

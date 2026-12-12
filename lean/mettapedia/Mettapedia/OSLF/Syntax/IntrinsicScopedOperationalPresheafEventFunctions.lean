@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafNaturalEvidence
-import Mathlib.CategoryTheory.HomCongr
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafNaturalEvidence
+public import Mathlib.CategoryTheory.HomCongr
 
 /-!
 # Generalized retained events as natural evidence
@@ -9,6 +11,9 @@ Contextual event sections are equivalent to arrows from the full context
 product into the original retained-event presheaf. This comparison preserves
 source and target, rather than forgetting the event witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

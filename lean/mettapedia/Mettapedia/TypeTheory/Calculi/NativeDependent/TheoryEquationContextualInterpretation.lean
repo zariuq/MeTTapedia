@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationEvidenceExtraction
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualCwf
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualPredicates
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationEvidenceExtraction
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualCwf
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualPredicates
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
 
 /-!
 # Semantic descent of independently equation-extended native judgments
@@ -15,6 +17,9 @@ descent to the independently authored quotients.
 Raw contexts remain objects. The semantic readouts retain supplied dependent
 values; no complete interpreter or classifying property is a model field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

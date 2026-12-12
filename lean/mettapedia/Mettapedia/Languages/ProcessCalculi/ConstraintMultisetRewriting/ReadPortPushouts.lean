@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceIdentification
-import Mathlib.CategoryTheory.Limits.Types.Pushouts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceIdentification
+public import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 /-!
 # Pushout squares for physical selections with aliased read ports
@@ -9,6 +11,8 @@ physical occurrence. Take positions remain distinct and cannot meet the
 retained context. The universal property is in the category of types and
 functions; equation solving and term labels remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +51,7 @@ theorem sum_interface_pushout {I K D G : Type u}
   have : Mono (↾included) := (mono_iff_injective _).mpr context_injective
   have surjective : Set.range (↾included) ⊔ Set.range (↾(Sum.elim consume read)) = Set.univ := by
     ext g
-    simp only [Set.sup_eq_union, Set.mem_union, Set.mem_range, Set.mem_univ, iff_true]
+    simp only [Set.mem_union, Set.mem_range, Set.mem_univ, iff_true]
     rcases covered g with ⟨i, same⟩ | ⟨d, same⟩
     · exact Or.inr ⟨Sum.inl i, same⟩
     · exact Or.inl ⟨d, same⟩

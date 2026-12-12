@@ -1,12 +1,18 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
-import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+module
 
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
+import all Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
+public import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+import all Mettapedia.OSLF.MeTTaIL.CanonicalMatching
 /-!
 # Ordinary collection matches at canonical carriers
 
 The outer allocator permits set reuse and overlap after canonicalization.
 Element schemas retain the existing set-free scoped matching semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

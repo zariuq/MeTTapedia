@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Memory
-import Mettapedia.FoundationalMeaning.Autonomy
-import Mettapedia.GSLT.Dynamics.InterventionalValueBoundary
+module
+
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Memory
+public import Mettapedia.FoundationalMeaning.Autonomy
+public import Mettapedia.GSLT.Dynamics.InterventionalValueBoundary
 
 /-!
 # Participation, advice and visibility
@@ -21,6 +23,8 @@ Model-relative imagination is a separate thread associated with Henri
 Corbin's *Mundus Imaginalis*, not an essay by Bey. Scenario tags in `Memory`
 record an interpretation scope; they establish no metaphysical claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

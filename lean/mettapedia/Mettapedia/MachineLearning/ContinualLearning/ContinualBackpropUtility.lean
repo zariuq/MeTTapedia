@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Continual-backpropagation utility and replacement boundaries
@@ -29,6 +31,8 @@ The paper's low-utility ranking, stochastic replacement process, optimizer
 interaction, effective-rank diagnostics, and empirical plasticity claims are
 not formalized here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

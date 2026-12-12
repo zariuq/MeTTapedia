@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Typing.Judgment
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.VectorAppend
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Typing.Judgment
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.VectorAppend
 
 /-!
 # A typed program with real takes: append's empty clause, then the first element
@@ -38,6 +40,9 @@ own tells: well typed where addition computes (`declared_toldNil_wellTyped`, wit
 its firing on the call, `declared_told_answer_typed`), not in the rigid package
 (`rigid_toldNil_not_wellTyped`). It fires on the call in every package (`toldFiring_admitted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -169,9 +174,15 @@ def firstOf : Rule (Terms K.R) := telescopeRule (consTelescope K) (consBody K) [
 /-- **The program.** -/
 def program : Program (Terms K.R) := {appendNil K, firstOf K}
 
-theorem appendNil_mem : appendNil K ∈ program K := Set.mem_insert _ _
+/-- The site of `appendNil` in the program. -/
+abbrev appendNilSite : (program K).Occurrences (appendNil K) := ⟨none, rfl⟩
 
-theorem firstOf_mem : firstOf K ∈ program K := Set.mem_insert_of_mem _ (Set.mem_singleton _)
+/-- The site of `firstOf` in the program. -/
+abbrev firstOfSite : (program K).Occurrences (firstOf K) := ⟨some PUnit.unit, rfl⟩
+
+theorem appendNil_mem : appendNil K ∈ program K := ⟨_, (appendNilSite K).2⟩
+
+theorem firstOf_mem : firstOf K ∈ program K := ⟨_, (firstOfSite K).2⟩
 
 theorem appendNil_ne_firstOf : appendNil K ≠ firstOf K := by
   intro same
@@ -216,7 +227,7 @@ def start : State (Terms K.R) ℕ := ⟨empty K.R, [], {0}, fun _ => callRow K�
 
 /-- **`appendNil` fires on the call**, opened along its canonical opening, making row `1`. -/
 def firstFiring : Firing ℕ (helperExtensions (rules := K.R)) (program K) (start K).frame :=
-  canonicalFiring (nilTelescope K) (nilBody K) [] (appendNil_mem K) (start K).frame ⟨[0], [], [1]⟩ []
+  canonicalFiring (nilTelescope K) (nilBody K) [] (appendNilSite K) (start K).frame ⟨[0], [], [1]⟩ []
 
 /-- The closed solution `k ↦ 1, ys ↦ [2]`. -/
 def firstSolution : empty K.R ⟶ (firstFiring K).ext.frame :=
@@ -256,7 +267,7 @@ theorem firstResult_label :
 
 /-- **`firstOf` takes the answer**, opened along its canonical opening, making row `2`. -/
 def secondFiring : Firing ℕ (helperExtensions (rules := K.R)) (program K) (firstResult K).frame :=
-  canonicalFiring (consTelescope K) (consBody K) [] (firstOf_mem K) (firstResult K).frame
+  canonicalFiring (consTelescope K) (consBody K) [] (firstOfSite K) (firstResult K).frame
     ⟨[1], [], [2]⟩ []
 
 /-- The closed solution `k ↦ 1, ys ↦ [2], n ↦ 0, x ↦ 2, xs ↦ nil`. -/
@@ -363,7 +374,7 @@ def toldProgram : Program (Terms K.R) := {toldNil K}
 
 /-- It fires on the closed call. -/
 def toldFiring : Firing ℕ (helperExtensions (rules := K.R)) (toldProgram K) (start K).frame :=
-  canonicalFiring (toldTelescope K) (toldBody K) [] (Set.mem_singleton _) (start K).frame
+  canonicalFiring (toldTelescope K) (toldBody K) [] (Program.singletonOccurrence _) (start K).frame
     ⟨[0], [], [1]⟩ []
 
 /-- The closed solution `m ↦ 0, k ↦ 1, xs ↦ nil, ys ↦ [2]`. -/
@@ -444,10 +455,10 @@ theorem declared_appendNil_wellTyped :
 theorem declared_wellTyped :
     WellTypedProgram declared.levels (program declared) (answers declared) := by
   intro r member
-  rcases member with rfl | member
+  rcases Program.mem_insert.mp member with rfl | member
   · rw [answers_appendNil]
     exact declared_appendNil_wellTyped
-  · rw [Set.mem_singleton_iff] at member
+  · rw [Program.mem_singleton] at member
     subst member
     rw [answers_firstOf]
     exact wellTypedRule_nil declared declared.levels _

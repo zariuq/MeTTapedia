@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMBitCode
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMBitCode
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP crux: actual switched-local shared exact sparse-threshold ERM data
@@ -26,6 +28,8 @@ So even before the stronger injective-branch arguments are invoked, the current
 shared sparse-threshold route cannot repair the full-rule actual-local endpoint
 with extractor width below roughly half the visible width.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

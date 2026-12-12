@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.PredicateDoctrineCartesian
-import Mettapedia.GSLT.Topos.PresheafPredicateFirstOrder
-import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrineCartesian
+public import Mettapedia.GSLT.Topos.PresheafPredicateFirstOrder
+public import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
 
 /-!
 # Generic truth for the actual predicate fibration
@@ -11,6 +13,8 @@ characteristic map gives an actual Cartesian arrow in the existing total
 predicate category, and its full Cartesian universal property determines that
 arrow uniquely. Arbitrary entailing arrows into truth are not classifications.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

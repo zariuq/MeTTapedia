@@ -1,7 +1,9 @@
-import Mettapedia.Machines.NameSupplies.OrbitRepresentatives
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsUpToRenamingControls
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETypedPlanPorts
+module
+
+public import Mettapedia.Machines.NameSupplies.OrbitRepresentatives
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsUpToRenamingControls
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETypedPlanPorts
 
 /-!
 # Finite representatives for the two-equation HE lookup
@@ -11,6 +13,9 @@ can reuse an original declaration name if that name is not visible to the query.
 names beyond the rigid declaration names cover all these choices up to one permutation.
 The catalogue is executable and each of its plans is licensed by the original lookup.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

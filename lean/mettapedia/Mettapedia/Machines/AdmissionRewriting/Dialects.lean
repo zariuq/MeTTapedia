@@ -1,4 +1,6 @@
-import Mettapedia.Machines.AdmissionRewriting.Semantics
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.Semantics
 
 /-!
 # Three dialects, a metered one, and the spellings that look equal but are not
@@ -39,6 +41,8 @@ branch), `petta_case1_empty`, `petta_id`, `petta_size`, `petta_min_protocol` (th
 form of `min` answers and prints as `min` does), and in HE on settled answers
 `he_id_settled`, `he_case1_productive`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,8 @@
-import Mettapedia.Machines.RunContracts.ScopedOutcome
-import Mettapedia.Machines.RunContracts.Completion
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Machines.RunContracts.ScopedOutcome
+public import Mettapedia.Machines.RunContracts.Completion
 
 /-!
 # Explicit result observation at a declared handler boundary
@@ -20,6 +23,8 @@ No native evaluator, foreign exception adapter, recursive search, or effectful
 handler distribution is verified here. In a strict language a surface handler
 must receive a suspended computation before its body is evaluated.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

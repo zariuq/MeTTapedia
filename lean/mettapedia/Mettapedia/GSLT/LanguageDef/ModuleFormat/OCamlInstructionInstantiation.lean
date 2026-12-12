@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-! Actual indexed instruction-rule bodies under their runtime bindings.
 Code and literal data remain fixed; captured environments and complete
 continuations are substituted through the same rule representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 5000000

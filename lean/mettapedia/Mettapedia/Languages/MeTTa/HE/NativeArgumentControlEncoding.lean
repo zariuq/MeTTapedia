@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlMachine
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlMachine
+public import Mettapedia.GSLT.Distinction.SimulationComposition
 
 /-!
 # Lossless data for retained argument control
@@ -10,6 +12,9 @@ request endpoint is tied to that entire configuration. Structural identity
 prevents splicing replies between different retained endpoints; it does not
 provide cryptographic authenticity or establish native ownership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.PartrecMachine.HistoryEquivalence
-import Mettapedia.Languages.PartrecMachine.Rice
-import Mettapedia.GSLT.LanguageDef.EffectiveSection
+module
+
+public import Mettapedia.Languages.PartrecMachine.HistoryEquivalence
+public import Mettapedia.Languages.PartrecMachine.Rice
+public import Mettapedia.GSLT.LanguageDef.EffectiveSection
 
 /-!
 # An interactive theory with undecidable static equivalence
@@ -22,6 +24,9 @@ recursive function with code `n` on `0`.  The two histories `Now(c n)` and
 * An effective section would decide the predicate.  So no section of the
   history theory is effective, although, like every theory, it has sections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

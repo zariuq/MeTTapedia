@@ -1,12 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Conservation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.NormalizationErasure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawScope
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
-import Mathlib.Data.List.Sigma
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Conservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.NormalizationErasure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawScope
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
+public import Mathlib.Data.List.Sigma
+public import Mathlib.Tactic
 
 /-!
 # Declarative/executable cost-step bridge
@@ -15,6 +17,9 @@ The executable side remains the independent raw traversal from `Runtime`.
 This module relates its occurrence indices and exact covers to the typed
 `CostStep` relation, modulo the declared structural normalization boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 
@@ -2521,8 +2526,7 @@ theorem CostStep.exists_shape
         outerSig.RuntimeValid ∧
         Nonempty (LocatedTokenCover channel outerSig available residual) ∧
         source = context +
-          ({.signed (.par (.recv channel body) (.send channel payload))
-            outerSig} : CostConfig String) +
+          ({CostTerm.signed (.par (.recv channel body) (.send channel payload)) outerSig} : CostConfig String) +
           LocatedPurse.configComponents available ∧
         observed = channel ∧ spent = outerSig ∧
         target = context + (body.commSubst payload).components +
@@ -2531,8 +2535,7 @@ theorem CostStep.exists_shape
         outerSig.RuntimeValid ∧
         Nonempty (LocatedTokenCover channel outerSig available residual) ∧
         source = context +
-          ({.signed (.par (.send channel payload) (.recv channel body))
-            outerSig} : CostConfig String) +
+          ({CostTerm.signed (.par (.send channel payload) (.recv channel body)) outerSig} : CostConfig String) +
           LocatedPurse.configComponents available ∧
         observed = channel ∧ spent = outerSig ∧
         target = context + (body.commSubst payload).components +
@@ -2542,8 +2545,8 @@ theorem CostStep.exists_shape
         Nonempty (LocatedTokenCover channel (recvSeal + sendSeal)
           available residual) ∧
         source = context +
-          ({.signed (.recv channel body) recvSeal} : CostConfig String) +
-          ({.signed (.send channel payload) sendSeal} : CostConfig String) +
+          ({CostTerm.signed (.recv channel body) recvSeal} : CostConfig String) +
+          ({CostTerm.signed (.send channel payload) sendSeal} : CostConfig String) +
           LocatedPurse.configComponents available ∧
         observed = channel ∧ spent = recvSeal + sendSeal ∧
         target = context + (body.commSubst payload).components +
@@ -2569,8 +2572,7 @@ private theorem wholeRecvSend_complete
     {outerSig : CostSig String}
     (cover : LocatedTokenCover channel outerSig available residual)
     (source_eq : decodeRawConfig config = context +
-      ({.signed (.par (.recv channel body) (.send channel payload))
-        outerSig} : CostConfig String) +
+      ({CostTerm.signed (.par (.recv channel body) (.send channel payload)) outerSig} : CostConfig String) +
       LocatedPurse.configComponents available)
     {target : CostConfig String}
     (target_eq : target = context + (body.commSubst payload).components +
@@ -2687,8 +2689,7 @@ private theorem wholeSendRecv_complete
     {outerSig : CostSig String}
     (cover : LocatedTokenCover channel outerSig available residual)
     (source_eq : decodeRawConfig config = context +
-      ({.signed (.par (.send channel payload) (.recv channel body))
-        outerSig} : CostConfig String) +
+      ({CostTerm.signed (.par (.send channel payload) (.recv channel body)) outerSig} : CostConfig String) +
       LocatedPurse.configComponents available)
     {target : CostConfig String}
     (target_eq : target = context + (body.commSubst payload).components +

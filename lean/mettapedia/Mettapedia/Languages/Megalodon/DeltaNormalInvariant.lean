@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.NativeSupport
-import Mettapedia.Languages.Megalodon.ProofJudgment
-import Mettapedia.Languages.Megalodon.SourcePublicationNormalization
+module
+
+public import Mettapedia.Languages.Megalodon.NativeSupport
+public import Mettapedia.Languages.Megalodon.ProofJudgment
+public import Mettapedia.Languages.Megalodon.SourcePublicationNormalization
 
 /-!
 # Definition-normal results and avoiding repeated expansion
@@ -11,6 +13,8 @@ the invariant needed to skip repeated delta expansion in local proof rules;
 the optimization is justified by retained meaning, not a pointer-equality
 heuristic or a claim that one proof row has constant cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

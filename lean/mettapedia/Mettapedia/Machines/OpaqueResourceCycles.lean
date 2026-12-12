@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.FiniteDependencyClosure
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Logic.LP.FiniteDependencyClosure
+public import Mathlib.Tactic
 
 /-!
 # Counted roots and opaque resource cycles
@@ -13,6 +15,8 @@ The count correspondence is an explicit obligation of the native census. This
 module proves the resulting classification and finite closure laws; it does
 not claim that C root discovery, synchronization or finalization is verified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

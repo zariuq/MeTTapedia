@@ -1,6 +1,8 @@
-import Mettapedia.Computability.OriginalMachineTraceCode
-import Mettapedia.Languages.HOLLight.EffectiveEvidenceCompilation
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
+module
+
+public import Mettapedia.Computability.OriginalMachineTraceCode
+public import Mettapedia.Languages.HOLLight.EffectiveEvidenceCompilation
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
 
 /-!
 # Generated original-machine trace checking hosted by HOL Light
@@ -16,6 +18,9 @@ artifacts. Numeric fuel, trace transitions, packet bit lengths, extracted source
 payload and emitted HOL bytes are accounted separately. No polynomial bound in
 the original configuration or trace bytes is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

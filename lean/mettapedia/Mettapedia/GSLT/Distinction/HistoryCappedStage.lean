@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.HistoryTwoSidedObserver
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryTwoSidedObserver
 
 /-!
 # A justified stage certificate for the history grammar, and why capping the observation fails
@@ -47,6 +49,8 @@ system and is choice-free: its sums use the integer lemmas of the core
 library, because Mathlib's ordered-ring instance of the integers carries
 choice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

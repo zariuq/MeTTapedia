@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalTrees
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalTrees
 
 /-!
 # Unification over rational trees is unitary
@@ -34,6 +36,8 @@ graph (`RationalSolvedForm`). The executable comparison that remembers compound 
 (`Logic.LP.RuntimeUnification`) is a further algorithmic side; its rational soundness is not proved
 here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

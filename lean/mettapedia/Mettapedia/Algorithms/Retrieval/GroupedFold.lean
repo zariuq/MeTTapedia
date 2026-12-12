@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Function.Basic
 
 /-!
 An ordered keyed fold may update a table once per occurrence instead of
@@ -8,6 +10,8 @@ arbitrary: neither associativity nor commutativity is assumed. Consequently
 the law also applies to an explicitly scheduled, non-associative accumulator.
 This is an algorithmic law, not a proof of a native hash-table implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Retrieval.GroupedFold
 

@@ -1,6 +1,33 @@
-import Mettapedia.Languages.MM0.HOLKernelProofAllocation
-import Mettapedia.Languages.MM0.HOLKernelSourceBinding
-import Mettapedia.Languages.MM0.HOLKernelAssumptions
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelProofAllocation
+public import Mettapedia.Languages.MM0.HOLKernelSourceBinding
+public import Mettapedia.Languages.MM0.HOLKernelAssumptions
+
+import all Mettapedia.Languages.MM0.HOLKernelProofAllocation
+import all Mettapedia.Languages.MM0.HOLKernelSourceBinding
+import all Mettapedia.Languages.MM0.HOLKernelAssumptions
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Contextual environments for retained HOL proof compilation
@@ -15,6 +42,7 @@ proof fold. The environment contains no whole-proof compilation assertion.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 namespace Mettapedia.Languages.MM0.HOLKernelProofEnvironment
 open Mettapedia.Logic.HOL
 open Kernel HOLKernelSyntax HOLKernelJudgment HOLKernelTermAssignments
@@ -172,7 +200,7 @@ def windows (environment : Environment (definitions := definitions) (theorems :=
   workDisjoint := by
     intro first firstSmall second secondSmall same
     exact layout.work_temporary_apart frame (by omega) (Layout.names_injective initial same)
-private theorem holdsIndependent (observer : Nat) (value : Preterm)
+theorem holdsIndependent (observer : Nat) (value : Preterm)
     (independent : ¬ Preterm.HasVar (NativeContext signature layout initial) observer value) :
     ¬ Preterm.HasVar (NativeContext signature layout initial) observer (holds signature.symbol value) := by
   apply HOLKernelTypeSupport.applySymbol_independent _ observer signature.symbol .thm [value]
@@ -180,7 +208,7 @@ private theorem holdsIndependent (observer : Nat) (value : Preterm)
   have same : expression = value := by simpa using member
   simpa only [same] using independent
 
-private theorem conjunctionIndependent (observer : Nat) (first second : Preterm)
+theorem conjunctionIndependent (observer : Nat) (first second : Preterm)
     (firstIndependent : ¬ Preterm.HasVar (NativeContext signature layout initial) observer first)
     (secondIndependent : ¬ Preterm.HasVar (NativeContext signature layout initial) observer second) :
     ¬ Preterm.HasVar (NativeContext signature layout initial) observer (conjunction signature.symbol first second) := by
@@ -189,7 +217,7 @@ private theorem conjunctionIndependent (observer : Nat) (first second : Preterm)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl <;> assumption
 
-private theorem antecedentIndependent (observer : Nat) (formation : Preterm)
+theorem antecedentIndependent (observer : Nat) (formation : Preterm)
     (independent : ¬ Preterm.HasVar (NativeContext signature layout initial) observer formation) :
     ∀ (assumptions : List Preterm),
       (∀ value ∈ assumptions, ¬ Preterm.HasVar (NativeContext signature layout initial) observer value) →
@@ -761,3 +789,5 @@ end Environment
 end RetainedScope
 
 end Mettapedia.Languages.MM0.HOLKernelProofEnvironment
+
+end

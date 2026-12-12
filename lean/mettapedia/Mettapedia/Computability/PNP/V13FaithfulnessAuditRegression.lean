@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V13FaithfulnessAudit
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulnessAudit
 
 /-!
 # Regression seal for the v13 faithfulness audit
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

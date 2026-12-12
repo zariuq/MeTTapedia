@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Whiskering
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+module
+
+public import Mathlib.CategoryTheory.Whiskering
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
 /-!
 # Indexed and lax OSLF modal transport
@@ -21,6 +23,9 @@ appropriate continuity or accessibility theorem; contravariance suggests a
 pro-object on the native side.  No such preservation theorem is assumed
 here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.IndexedModalFunctor
 

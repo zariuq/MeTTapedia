@@ -1,26 +1,31 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceSessions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConflictRetention
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredBagConfluenceEdits
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceSessions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConflictRetention
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredBagConfluenceEdits
 
 /-! # Catalogue edits that preserve, invalidate, or repair an overlap
 The same fork survives deletion of a third rule that closed it. A
 different route can repair that fork; losing one cached path alone
 cannot certify nonconfluence. Only bag endpoints are observed here. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceEdits.Controls
 open GroundBagConfluence BagJoinWitnesses
-private def edge (x y : Nat) : GroundBagConfluence.Rule Nat := ([x],[y])
-private def fork_ := [edge 0 1,edge 0 2]
-private def finish3 := [edge 1 3,edge 2 3]
-private def finish4 := [edge 1 4,edge 2 4]
-private def rank_ : Nat → Nat
+def edge (x y : Nat) : GroundBagConfluence.Rule Nat := ([x],[y])
+def fork_ := [edge 0 1,edge 0 2]
+def finish3 := [edge 1 3,edge 2 3]
+def finish4 := [edge 1 4,edge 2 4]
+def rank_ : Nat → Nat
   | 0 => 2
   | 1 | 2 => 1
   | _ => 0
-private def at_ (x : Nat) : Bag Nat := [x]
-private def via3 : Proof (at_ 1) (at_ 2) :=
+def at_ (x : Nat) : Bag Nat := [x]
+def via3 : Proof (at_ 1) (at_ 2) :=
   ⟨[edge 1 3],[edge 2 3],at_ 3,by decide,by decide⟩
-private def cache := [Entry.mk _ _ via3]
+def cache := [Entry.mk _ _ via3]
 
 /-- Words must be runnable from the reported endpoints and agree at
 their destination. Neither a disabled source nor a split target passes. -/

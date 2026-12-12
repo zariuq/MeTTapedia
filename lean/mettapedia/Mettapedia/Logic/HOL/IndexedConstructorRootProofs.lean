@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedConstructorRootGuards
-import Mettapedia.Logic.HOL.CurriedPredicateProofs
-import Mettapedia.Logic.HOL.PredicateFixedPoint
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorRootGuards
+public import Mettapedia.Logic.HOL.CurriedPredicateProofs
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
 
 /-!
 # Retained introduction of generated constructor root indices
@@ -10,6 +12,8 @@ result index and complete child function. Existential witnesses retain that
 same occurrence and data. Recursive child membership is a separate premise
 of recursive-space introduction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

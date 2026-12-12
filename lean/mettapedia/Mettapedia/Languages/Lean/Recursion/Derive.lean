@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Lean.Recursion.Inspect4331
-import Mettapedia.Languages.Lean.Recursion.AccessibleRecipe
+module
+
+public import Mettapedia.Languages.Lean.Recursion.Inspect4331
+public meta import Mettapedia.Languages.Lean.Recursion.Inspect4331
+public import Mettapedia.Languages.Lean.Recursion.AccessibleRecipe
+public meta import Mettapedia.Languages.Lean.Recursion.AccessibleRecipe
 
 /-!
 # Named recursion interfaces derived from actual Lean definitions
@@ -9,6 +13,8 @@ accessible interpretation, and proves its equality to the source declaration.
 Each recursive call contributes a kernel-checked named decrease theorem.
 Branch hypotheses are retained even when the proof uses only some of them.
 -/
+
+public meta section
 
 namespace Mettapedia.Languages.Lean.Recursion.Derive
 
@@ -58,6 +64,7 @@ def define (name : Name) (levels : List Name) (value : Expr) : MetaM Unit := do
   checkWithKernel value
   let type ← inferType value
   addDecl (.defnDecl { name, levelParams := levels, type, value, hints := .regular 0, safety := .safe })
+    (forceExpose := true)
 
 def prove (name : Name) (levels : List Name) (type value : Expr) : MetaM Unit := do
   -- The kernel checks the expected type, including compiled recursor bodies.

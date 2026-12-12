@@ -1,5 +1,33 @@
-import Mettapedia.GSLT.Distinction.PublicationBlocks
-import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+module
+
+public import Mettapedia.GSLT.Distinction.PublicationBlocks
+public import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+
+public meta import Mettapedia.GSLT.Distinction.PublicationBlocks
+import all Mettapedia.GSLT.Distinction.PublicationBlocks
+public meta import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+import all Mettapedia.Languages.MeTTa.HE.ModuleSpace
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # HE module imports as publication blocks
@@ -90,7 +118,7 @@ theorem link_realizes_importModule (registry : Registry ModId Name Token) (node 
 /-- Installing exports does not touch links. -/
 theorem importsOf_install (registry : Registry ModId Name Token) (module : ModId)
     (exports : List (Name × Token)) (importer : ModId) :
-    importsOf (registry.install module exports) importer = importsOf registry importer := rfl
+    importsOf (registry.install module exports) importer = importsOf registry importer := by rfl
 
 variable {State Effect Fault Verdict : Type}
 
@@ -120,3 +148,5 @@ theorem repeated_import_realizes_guard (registry : Registry ModId Name Token) (n
   exact link_realizes_importModule registry node importer module recorded
 
 end Mettapedia.Languages.MeTTa.HE.ModulePublication
+
+end

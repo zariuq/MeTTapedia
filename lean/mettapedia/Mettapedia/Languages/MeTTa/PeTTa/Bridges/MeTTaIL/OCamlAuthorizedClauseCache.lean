@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochCacheExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochCacheExecution
 
 /-! The ordered clause service's loaded table extension retains admission,
 source-valid failure keys and prior row positions under the same canonical
 runner contract used by emitted execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

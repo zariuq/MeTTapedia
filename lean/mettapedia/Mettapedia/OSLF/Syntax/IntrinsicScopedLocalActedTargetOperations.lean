@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetFold
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetTransport
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetFold
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetTransport
 
 /-!
 # Actual operation arrows under change of target
@@ -10,6 +12,9 @@ comparisons for program and event objects. Evaluating the corresponding
 generic trees is precomposition with the image of the original operation
 arrow, defined by the independent free firing-tree fold.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootCommit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootCommit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
 
 /-! # The existing plain-source hosting on the addressed root step
 The translator and its fresh choices are unchanged. The insertion/erasure
@@ -7,6 +9,8 @@ batch is not the definition of source reduction: adequacy composes with the
 existing simulation and reflection for plain branches. This does not turn
 nested-world movement into ordinary constructor descent.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.HostedRoots
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

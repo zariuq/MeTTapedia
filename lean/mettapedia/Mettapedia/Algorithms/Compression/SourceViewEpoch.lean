@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedDependencyOverlay
+module
+
+public import Mettapedia.Machines.OrderedDependencyOverlay
 
 /-!
 # Complete source-view epochs at preparation and publication
@@ -13,6 +15,8 @@ an execution permission nor a read interval. Finite-width clock allocation,
 native lifetime management and the C read guard are separate implementation
 obligations; no native-verification claim is made here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

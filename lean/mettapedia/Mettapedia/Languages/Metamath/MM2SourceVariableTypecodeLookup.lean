@@ -1,5 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2SourceObjectLookup
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSourceExecAdd
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSourceExecAdd
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaFixedHeadSafety
+import all Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+
+public section
 
 /-!
 # Historical variable-typecode lookup in ordinary MM2
@@ -55,12 +61,12 @@ def semanticEntry (occurrence : VariableTypecodeOccurrence) :
 abbrev SemanticState :=
   FiniteOccurrenceLookup.State String VariableTypecodeOccurrence
 
-def semanticGSLT : GSLT :=
+@[expose] def semanticGSLT : GSLT :=
   FiniteOccurrenceLookup.gslt String VariableTypecodeOccurrence
 
 /-- The historical lookup GSLT is interpreted through OSLF before its exact
 target native type is used. -/
-def semanticOSLF :=
+@[expose] def semanticOSLF :=
   Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltOSLF semanticGSLT
 
 def semanticNTT (target : SemanticState) :=
@@ -184,6 +190,25 @@ def variableTypecodeLedgerRows (owner : Atom)
     (occurrences : List VariableTypecodeOccurrence) : List Atom :=
   variableTypecodeInventoryRows owner occurrences ++
     variableTypecodeBindingRows owner occurrences
+
+/-- The empty variable-typecode ledger of a ground owner consists of ground rows. -/
+theorem variableTypecodeLedgerRows_nil_all_ground {owner : Atom}
+    (ground : isGroundAtom owner = true) :
+    (variableTypecodeLedgerRows owner []).all isGroundAtom = true := by
+  simpa [variableTypecodeLedgerRows, variableTypecodeInventoryRows,
+    variableTypecodeBindingRows] using MM2SourceObjectLookup.objectInventoryRows_nil_all_ground
+    (owner := variableTypecodeLedgerOwner owner)
+    (by simp [variableTypecodeLedgerOwner, isGroundAtom, isGroundAtom.isGroundList, ground])
+
+/-- The empty variable-typecode ledger of a schema-safe owner is schema-safe. -/
+theorem variableTypecodeLedgerRows_nil_all_schemaSafe (schemas : List RawExecFact)
+    {owner : Atom} (safe : executableSchemaTemplateSafe schemas owner = true) :
+    (variableTypecodeLedgerRows owner []).all (executableSchemaTemplateSafe schemas) = true := by
+  simpa [variableTypecodeLedgerRows, variableTypecodeInventoryRows,
+    variableTypecodeBindingRows] using MM2SourceObjectLookup.objectInventoryRows_nil_all_schemaSafe
+    schemas (owner := variableTypecodeLedgerOwner owner)
+    (by simp [variableTypecodeLedgerOwner, executableSchemaTemplateSafe,
+      executableSchemaTemplatesSafe, safe])
 
 /-- Decode the linked key inventory and binding records independently, then
 require exact occurrence-for-occurrence agreement. -/
@@ -309,23 +334,23 @@ private def genericFoundTemplate : Atom :=
       candidateTemplate,
       historicalObjectTemplate]
 
-private def bindingTemplate : Atom :=
+def bindingTemplate : Atom :=
   .expression
     [.symbol "mm-source-variable-typecode-binding", .var "source",
       historicalObjectTemplate, payloadTemplate]
 
-private def foundTemplate : Atom :=
+def foundTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-variable-typecode-found", .var "source",
       .var "request", candidateTemplate, historicalObjectTemplate,
       payloadTemplate]
 
-private def genericMissingTemplate : Atom :=
+def genericMissingTemplate : Atom :=
   .expression
     [.symbol "mm-source-object-missing", ledgerOwnerTemplate, .var "request",
       candidateTemplate]
 
-private def missingTemplate : Atom :=
+def missingTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-variable-typecode-missing", .var "source",
       .var "request", candidateTemplate]
@@ -391,6 +416,16 @@ theorem extract_variableTypecodeMissingRule_exact :
 def variableTypecodeLookupRules : List Atom :=
   [variableTypecodeFoundRule, variableTypecodeMissingRule]
 
+/-- No variable-typecode lookup rule is a normal body cursor. -/
+theorem variableTypecodeLookupRules_no_normal_body_carrier :
+    variableTypecodeLookupRules.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No variable-typecode lookup rule contains a variable-headed expression. -/
+theorem variableTypecodeLookupRules_fixedExpressionHeads :
+    variableTypecodeLookupRules.all fixedExpressionHeads = true := by
+  decide +kernel
+
 def variableTypecodeLookupDirectives : List SourceExecFact :=
   [variableTypecodeFoundDirective, variableTypecodeMissingDirective]
 
@@ -400,9 +435,9 @@ theorem variableTypecodeLookupRules_extract_exact :
 
 /-! ## Symbolic firing and OSLF/NTT controls -/
 
-private def fixtureOwner : Atom := .symbol "variable-typecode-source"
+def fixtureOwner : Atom := .symbol "variable-typecode-source"
 private def fixtureRequest : Atom := .symbol "floating-request"
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "typecode.mm", start, stop }
 private def fixtureLabel : LocatedName :=
   { span := fixtureSpan 10 12, name := "wx" }
@@ -412,7 +447,7 @@ private def fixtureVariable : LocatedName :=
   { span := fixtureSpan 17 18, name := "x" }
 private def fixtureCandidate : LocatedName :=
   { span := fixtureSpan 30 31, name := "x" }
-private def fixtureOccurrence : VariableTypecodeOccurrence :=
+def fixtureOccurrence : VariableTypecodeOccurrence :=
   { statementPosition := 2
     label := fixtureLabel
     typecode := fixtureTypecode
@@ -421,7 +456,7 @@ private def fixtureOccurrence : VariableTypecodeOccurrence :=
 private def fixtureGenericFound : Atom :=
   lookupFoundAtom (variableTypecodeLedgerOwner fixtureOwner) fixtureRequest
     fixtureCandidate (variableTypecodeObjectOccurrence fixtureOccurrence)
-private def fixtureBinding : Atom :=
+def fixtureBinding : Atom :=
   variableTypecodeBindingAtom fixtureOwner fixtureOccurrence
 private def foundRead : List Atom :=
   [variableTypecodeFoundRule, fixtureGenericFound, fixtureBinding]
@@ -462,7 +497,7 @@ theorem canonicalBinding_matches_adapter_binding :
   rfl
 
 private def foundOSLFAtoms : List Atom := foundRead
-private def foundOSLFSource : Space := foundOSLFAtoms.toFinset
+def foundOSLFSource : Space := foundOSLFAtoms.toFinset
 private theorem foundOSLFAtoms_nodup : foundOSLFAtoms.Nodup := by
   simp [foundOSLFAtoms, foundRead, foundRule_ne_genericFound,
     foundRule_ne_binding, genericFound_ne_binding]
@@ -487,7 +522,7 @@ theorem foundCanary_inhabits_target_native_type :
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected foundOSLF_selects)
 
-private def fixtureGenericMissing : Atom :=
+def fixtureGenericMissing : Atom :=
   lookupMissingAtom (variableTypecodeLedgerOwner fixtureOwner) fixtureRequest
     fixtureCandidate
 theorem missingAdapter_emits_instantiated
@@ -544,3 +579,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2SourceVariableTypecodeLookup
+
+end

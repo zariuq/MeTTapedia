@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingReduction
 
 /-!
 # Executable conversion commutes with context embeddings
@@ -14,6 +16,8 @@ budget, provided the reduction strategy commutes with renaming:
 Injectivity is needed: neutral comparison decides variable equality, and a renaming that
 identifies two variables makes distinct neutral terms equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

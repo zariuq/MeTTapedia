@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochFailureAuthorization
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochFailureAuthorization
 
 /-! Ordered clause success is still available after provider extension.
 A settled epoch at that request can authorize a failure only for the actual
 source pattern; the retained later clauses remain separately encoded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

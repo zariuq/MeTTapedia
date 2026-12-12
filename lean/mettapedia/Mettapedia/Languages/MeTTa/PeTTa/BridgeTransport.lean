@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
-import Mettapedia.Languages.MeTTa.PeTTa.PureData
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public import Mettapedia.Languages.MeTTa.PeTTa.PureData
 
 /-!
 # Moving proved facts between programs
@@ -10,6 +12,8 @@ runtime agrees with its base on the heads it leaves alone, and a call fragment a
 source on the heads it keeps. A chain of these moves a fact from the program it was proved in into
 any library stacked above it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

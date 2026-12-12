@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFirings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadoutsTraces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFirings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadoutsTraces
 
 /-!
 # The ordinary step: queries that read labels through solutions
@@ -66,6 +68,8 @@ Pointwise equivalence is not preserved by every admitted semantic firing: the ob
 answer (`PointwiseEquivalent.semantic_counterpart_of_principal`), hence for every admitted semantic
 firing of the first-order profile (`firstOrder_pointwise_counterpart`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -7,7 +7,12 @@ a real proven case (the machine and the relation share their constructions,
 so the proof is: unfold `step`, case on the inner matches, apply the matching
 `Step` constructor).
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

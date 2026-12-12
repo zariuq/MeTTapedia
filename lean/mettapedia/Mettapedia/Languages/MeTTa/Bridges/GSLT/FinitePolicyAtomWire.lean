@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Finite policy indices as MeTTa data
@@ -8,6 +10,8 @@ This module supplies one structural encoding in the existing MeTTa `Atom`
 carrier.  Decoding a bounded index checks the submitted bound; it does not
 silently truncate an out-of-range number.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mathlib.Logic.Equiv.Nat
-import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolumeTransport
-import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
-import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
-import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
+module
+
+public import Mathlib.Logic.Equiv.Nat
+public import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolumeTransport
+public import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
+public import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 
 /-!
 # Reinforced Half-Line MLN
@@ -13,6 +15,9 @@ the position; this is the small formal target for a domain-wall phase-splitting
 argument where increasingly strong couplings can preserve boundary influence at
 the origin.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteReinforcedLineExample
 

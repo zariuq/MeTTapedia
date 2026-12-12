@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILPatternPlan
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILPatternPlan
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
 
 /-!
 # First-order rule plans for MeTTaIL
@@ -20,6 +22,9 @@ as the next input to a StructuredC lowering without turning a family tag, an
 arbitrary premise callback, or a handwritten case number into semantic
 authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1951,16 +1956,16 @@ theorem RuleProgram.rootFrontier_firstOrder (relations : RelationEnv) (language 
 
 namespace ClosureControls
 
-private def escapingPayload : Pattern := .lambda (some "bound") (.bvar 0)
+def escapingPayload : Pattern := .lambda (some "bound") (.bvar 0)
 
-private def escapingRule : RulePlan :=
+def escapingRule : RulePlan :=
   { name := "provider-value"
     typeContext := []
     premises := [⟨"value", [.metavariable "x"]⟩]
     left := .application "Start" []
     right := .metavariable "x" }
 
-private def escapingRelations : RelationEnv where
+def escapingRelations : RelationEnv where
   tuples _ _ := [[escapingPayload]]
 
 /-- Captured variables are literal admissible data; syntax closure does not
@@ -1986,8 +1991,8 @@ end ClosureControls
 
 namespace RelationControls
 
-private def left : Pattern := .apply "Left" []
-private def right : Pattern := .apply "Right" []
+def left : Pattern := .apply "Left" []
+def right : Pattern := .apply "Right" []
 
 theorem argument_order_retained :
     (PremisePlan.matchTuple? [] ⟨"edge", [.metavariable "x", .metavariable "y"]⟩ [left, right]) =

@@ -1,7 +1,9 @@
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.Fin.Embedding
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Nat.Log
+module
+
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Data.Fin.Embedding
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Nat.Log
 
 /-! # Pack the remaining choices, not a separate word for each choice
 
@@ -11,6 +13,8 @@ codec attains the exact fixed-width bit floor for independent choices.
 It does not include the dictionaries, framing, or indexing metadata in
 that conditional budget, and does not promise constant-time random access.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

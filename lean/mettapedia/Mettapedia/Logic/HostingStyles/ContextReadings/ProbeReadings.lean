@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.HostSentence
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.RunExtension
-import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.HostSentence
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.RunExtension
+public import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
 
 /-!
 # The three readings of the candidate presentation
@@ -67,6 +69,9 @@ kernel over a model read with all holes free
 (`cartesianKernel_not_hosting_framework`,
 `cartesianKernel_not_preserves_tableEvaluator`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

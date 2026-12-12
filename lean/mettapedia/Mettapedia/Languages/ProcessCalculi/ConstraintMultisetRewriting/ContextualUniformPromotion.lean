@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSituatedFormation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSituatedFormation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
 
 /-!
 # Uniform guarded expansion retains its installed schema prerequisites
@@ -16,6 +18,9 @@ schema registry, and introduces a fresh schema name. Every invocation rechecks
 its guards and situated rights. The construction certifies expansion into
 existing steps; it does not infer an anti-unifier from one successful run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

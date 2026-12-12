@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingReturningLambda
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedCommunicationInversion
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingReturningLambda
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedCommunicationInversion
 
 /-!
 # Physical lambda guards and retained environments
@@ -11,6 +13,9 @@ than a predicate obtained after identifying names. Opening the guard at the
 source argument gives the compiled source successor with the identical
 environment frame. The construction is uniform in the public return name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +52,7 @@ structure Envelope {Γ Δ : Ctx sig} {function : Expr Srt.nm Γ}
       (scope.close (par
         (compile (instantiate body bodyArgument) references (scope.inclusion Srt.nm result)) frame))
 
-private theorem frame_under_scope {Γ Δ : Ctx sig} (scope : Scope Γ Δ)
+theorem frame_under_scope {Γ Δ : Ctx sig} (scope : Scope Γ Δ)
     (body frame : Proc Δ) (server : Proc Γ) :
     StructuralEq (par (scope.close (par body frame)) server)
       (scope.close (par body (par frame (rename scope.inclusion server)))) :=
@@ -124,7 +129,7 @@ theorem opening {Γ Δ : Ctx sig} (body : Expr Srt.nm (Srt.nm :: Γ))
     cases name <;> rfl
   exact congrArg (fun environment => compile body environment result) environments
 
-private theorem expose_pair {Γ : Ctx sig} (input frame output : Proc Γ) :
+theorem expose_pair {Γ : Ctx sig} (input frame output : Proc Γ) :
     StructuralEq (par (par input frame) output) (par (par output input) frame) :=
   .trans (.parAssoc input frame output)
     (.trans (.par (.refl input) (.parComm frame output))

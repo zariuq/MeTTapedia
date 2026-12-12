@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualRangeActivationAudit
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalSourceInvocation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualRangeActivationAudit
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalSourceInvocation
 
 /-! Audited exact branch capture, complete clause coverage and source invocation.
 This endpoint delivers branch syntax; recursive evaluation and macro lowering remain separate.
 -/
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding.resolve_fresh
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding.ground_substitution

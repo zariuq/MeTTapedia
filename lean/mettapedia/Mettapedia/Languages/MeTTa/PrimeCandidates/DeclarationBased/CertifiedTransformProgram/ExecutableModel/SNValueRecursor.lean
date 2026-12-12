@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueNumbers
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelTypings
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueNumbers
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelTypings
 
 /-!
 # The recursor on the numbers in the transport value model
@@ -20,6 +22,9 @@ elimination: the universe relation relates types with one pack and one shape at 
 The step's type and its instances (`vstepType`, `vinst0_stepCod`, `vinst0_sucMotive`) are the
 shapes the conversion model reads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Fork+Chain Demand Demo: Demand Propagation on a Non-Trivial BN
 
@@ -38,6 +41,8 @@ All values × 1000 as Nat for kernel-checkable arithmetic.
 0 sorry.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Examples.PLN.WMForkDemandDemo
 
 /-! ## §1: Fork+chain nodes
@@ -50,7 +55,8 @@ Query target: D. -/
 structure STV1k where
   s : Nat  -- strength × 1000
   c : Nat  -- confidence × 1000
-  deriving DecidableEq, BEq, Repr
+  deriving DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Examples.PLN.WMForkDemandDemo.STV1k
 
 -- STVs from the BN parameters (strengths = marginal probabilities × 1000)
 def vH    : STV1k := ⟨200, 0⟩      -- P(H=1)=0.2, HIDDEN (unobserved)

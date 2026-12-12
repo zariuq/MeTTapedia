@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ReproducibleBuild
-import Mettapedia.GSLT.LanguageDef.GSLTHosting
+module
+
+public import Mettapedia.GSLT.Core.ReproducibleBuild
+public import Mettapedia.GSLT.LanguageDef.GSLTHosting
 
 /-!
 # Reproducible execution builds transported through two-sided hosting
@@ -16,6 +18,9 @@ fibres are equivalent only under `ProofRelevantHosting`.  The existing fusion
 canary remains the strict negative control: it is exact on public results while
 its forward path map collapses distinct administrative histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -273,9 +278,9 @@ theorem behavioral_result_exact_but_forward_fibre_not_injective :
 
 namespace ExtraBehavior
 
-private abbrev extraSourceObserved :=
+abbrev extraSourceObserved :=
   Mettapedia.GSLT.LanguageDef.GSLTHosting.ExtraBehaviorCanary.sourceObserved
-private abbrev extraTargetObserved :=
+abbrev extraTargetObserved :=
   Mettapedia.GSLT.LanguageDef.GSLTHosting.ExtraBehaviorCanary.targetObserved
 
 /-- Target executions pulled back through the one-way compiler in the

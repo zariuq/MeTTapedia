@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawWrapperSections
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawWrapperSections
+
+@[expose] public section
 
 /-!
 # Exact launch of a mixed HE function body
@@ -355,3 +359,5 @@ theorem valid_function_emission_completion_iff {env : Environment Context World}
     exact .direct (Instruction.emittedFunction rfl visible installed exposed) tail
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

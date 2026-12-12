@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
 
 /-!
 # Executable addresses of collection rests
@@ -8,6 +10,8 @@ hole. Its address selects the enclosing collection together with a one-hole
 context for that collection. This representation keeps the existing zipper
 calculus while distinguishing rest sites from ordinary term occurrences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.RestOccurrenceAddress
 

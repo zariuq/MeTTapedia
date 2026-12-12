@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
-import Mettapedia.Machines.ReadCertifiedQueryReuse
-import Mathlib.Algebra.Group.Action.End
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
+public import Mathlib.Algebra.Group.Action.End
 
 /-!
 # Read-certified reuse is observationally invisible under updates
@@ -28,6 +30,8 @@ Under this contract the necessity of recording absence is not a choice of
 cache layout: the states are separated by a permitted future update, so no
 sound merge may identify them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.LambdaReductionSubobject
-import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaReductionSubobject
+public import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
 
 /-!
 # The Chapter 7 lambda reduction as a subobject of programs squared
@@ -12,6 +14,8 @@ subobject of `Pr × Pr`. Factorization through that mono is equivalent to the
 four-rule reduction judgment at every test context. This model is not the
 free finite-limit cartesian-closed classifying category of the presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

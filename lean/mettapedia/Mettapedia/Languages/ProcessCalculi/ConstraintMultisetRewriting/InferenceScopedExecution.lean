@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedInventory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedInventory
 
 /-!
 # Installed inference receipts connect actual scoped returns to open proofs
@@ -8,6 +10,9 @@ not a derivability judgment. Its scope reservation is computed from the full
 root inventory. The independently constructed ordinary firing feeds the
 existing proof-relevant protected-judgment projection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

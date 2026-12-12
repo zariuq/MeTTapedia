@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecksControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecksControls
 
 /-!
 # The minimized absence example on the one-frame step
@@ -27,6 +29,8 @@ every present occurrence; the scan is sound exactly under coverage
 (`Check.entails_absent_iff_of_covered`), and the partial scan of this example lacks it
 (`FirstOrderChecks.Controls.OpenAbsence.the_partial_scan_lacks_coverage`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,15 @@
-import Mettapedia.Data.List.OptionMapM
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.List.Sigma
+module
+
+public import Mettapedia.Data.List.OptionMapM
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.Sigma
 
 /-! Finite names receive distinct natural indices. A preferred allocation
 is retained only when it covers the complete scope without collisions;
 otherwise source positions provide a total fresh allocation. Repeated uses
 of one name share its first allocation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

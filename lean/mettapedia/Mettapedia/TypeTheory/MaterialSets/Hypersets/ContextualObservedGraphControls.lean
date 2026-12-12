@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphFamilies
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphFamilies
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialControls
 
 /-!
 # The actual growing observed execution in the joint graph universe
@@ -14,6 +16,9 @@ Declared result classes survive the literal readout. Successor-only
 material matching can still equate distinct terminal results; these are
 two different readout contracts, not an implicit identification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

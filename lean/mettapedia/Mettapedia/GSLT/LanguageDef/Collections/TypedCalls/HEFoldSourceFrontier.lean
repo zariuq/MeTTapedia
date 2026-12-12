@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldParameterCapture
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSpaceExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldParameterCapture
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSpaceExtension
 
 /-! The standard fold equation is selected from the collection source space.
 Its actual fresh rule instance earns the open-parameter capture and complete
 physical equation frontier. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -91,9 +95,8 @@ theorem complete_fixed_frame (policy : Policy) (live : List Atom) (before : Fram
     rw [← encodeModelAtom_applyTypeValuation, ← encodeModelAtom_applyTypeValuation]
     exact congrArg encodeModelAtom equation
   obtain ⟨matched, matching, matchedModel⟩ := Spec.Match.Completeness.exists_specMatch_of_solution modelEquation
-  have merged := LogicalMergeRel.append_of_common_model
+  obtain ⟨output, merged⟩ := (Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.HEMergeRel.exists_iff_common_model matched before.bindings).mpr
     ⟨valuation, (specTypeBindingSatisfied_iff_heBindingSatisfied_translated valuation matched).mpr matchedModel, incoming⟩
-  let output : Bindings := ⟨matched.assignments ++ before.bindings.assignments, matched.equalities ++ before.bindings.equalities⟩
   have candidate : UnifyCandidateRel (query (operatorName := operatorName) (itemsMark := itemsMark) pairs init left right).erase (Entry.Value.ofAtom chosen.1).erase before.bindings output := by
     simpa only [Entry.Value.erase_ofAtom] using
       (show UnifyCandidateRel (query (operatorName := operatorName) (itemsMark := itemsMark) pairs init left right).erase chosen.1 before.bindings output from ⟨matched, matching, merged⟩)

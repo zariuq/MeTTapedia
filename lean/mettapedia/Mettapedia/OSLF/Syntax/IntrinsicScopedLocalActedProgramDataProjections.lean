@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
 
 /-!
 # Selected evaluator projections of the canonical program data
@@ -6,6 +8,9 @@ import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
 The canonical program interpretation carries precisely the independently
 constructed represented powers, evaluators and currying operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

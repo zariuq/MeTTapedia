@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRecognition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatchControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRecognition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatchControls
 
 /-!
 # Recognition of actual scoped equations
@@ -8,6 +10,9 @@ The actual equation `F x y ≐ Id T y x` is recognized from its syntax, and
 the recognized pattern is solved by the general step. The non-pattern
 `F x x ≐ Id T y x` is not recognized; it stays with the caller, pending.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

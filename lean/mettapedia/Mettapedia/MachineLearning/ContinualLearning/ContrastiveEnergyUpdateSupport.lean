@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Update support of contrastive energy learning
@@ -23,6 +25,8 @@ two labels: parameter sharing can transport either local energy-coordinate
 update through the common network.  It also does not prove the source's
 empirical forgetting or accuracy results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

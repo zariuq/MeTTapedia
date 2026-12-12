@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCoverage
 
 /-! Within the checked row profile, equal packets cannot conceal different
 physical production certificates at a fixed input, sort and whole-input span.
 Ambiguity with distinct constructors therefore survives packet transport. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

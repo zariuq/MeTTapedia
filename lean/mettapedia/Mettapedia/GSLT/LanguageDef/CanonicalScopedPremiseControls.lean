@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
-import Mettapedia.OSLF.Framework.LambdaInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+public import Mettapedia.OSLF.Framework.LambdaInstance
 
 /-!
 # Controls for canonical scoped premises on the lambda calculus
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Framework.LambdaInstance
 Root premises elaborate only when their sorts are declared; lambda congruence under its binder
 uses the explicit scoped form, and an escaping local variable fails elaboration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

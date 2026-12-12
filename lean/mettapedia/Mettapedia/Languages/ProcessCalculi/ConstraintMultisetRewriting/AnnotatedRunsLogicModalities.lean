@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsOmega
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsOmega
 
 /-!
 # Modalities along runs: dynamic and tense logic of histories, and ω-runs with fairness
@@ -67,6 +69,8 @@ fair versions `AlwaysFair`, `EventuallyFair` (every ω-run strongly fair for eve
   the open candidate step a teller can tell `X = 1`, after which the taker is refused for ever, so a
   strongly fair ω-run need not consume the occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

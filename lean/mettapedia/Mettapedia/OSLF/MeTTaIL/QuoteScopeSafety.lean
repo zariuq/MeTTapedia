@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # The scope safety a declared quote scope asks for
@@ -11,6 +13,8 @@ the view's substitution needs only ordinary locally nameless scope
 (`ReflectiveContextualQuote.applyView_scoped`, `freezeView_scoped`,
 `closureView_scoped`), so ordinary scope is all it asks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

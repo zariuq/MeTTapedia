@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
 
 /-! Relate emitted administrative configurations to the independent source
 machine state they finish realizing. The rank measures administrative
 work only; executing a source step may start a new administrative phase.
 No source transition or runtime executor is defined here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

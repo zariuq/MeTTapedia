@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingLiterature
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationBridge
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingLiterature
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationBridge
 
 /-!
 # Local Bridge from BP Messages to the VE / Valuation Spine
@@ -15,6 +17,8 @@ equations and the existing exact-inference stack:
 These are the reusable local facts we need before stating a full tree-exactness
 theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

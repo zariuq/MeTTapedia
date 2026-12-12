@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationEncoding
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationSource
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationEncoding
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationSource
 
 /-!
 # Source paths realizing the complete typed BNF declaration pass
@@ -10,6 +12,9 @@ is required exactly where the source uses its canonicalizing disequality provide
 This is finite source-path existence, not native execution, answer enumeration,
 or a reverse source-path theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDeclarationRealization
 

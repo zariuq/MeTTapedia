@@ -1,4 +1,6 @@
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Finite switching admissibility
@@ -8,6 +10,8 @@ boundary-law/product-success route.  It does not assert that the manuscript's
 switched histories satisfy the hypotheses.  Instead it records the exact
 counting interface a successful switching theorem must instantiate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

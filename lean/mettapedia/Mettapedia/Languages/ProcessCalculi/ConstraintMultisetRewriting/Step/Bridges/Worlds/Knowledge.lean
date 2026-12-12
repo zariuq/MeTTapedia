@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Firings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Firings
 
 /-!
 # Closed-row knowledge survives the subsequent actual firing run
@@ -9,6 +11,9 @@ run still solves both the reader's original knowledge and the captured
 publisher knowledge along their respective transports. This composes the
 candidate's exact joint-information theorem with the step's existing run law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -43,13 +48,13 @@ theorem admitted_continuation_solvable {program : Program Tm} {state : State Tm 
   run_last_solvable X E program rest admitted.2.2.1
 
 theorem imported_run_joint (program : Program Tm) (publisher reader : State Tm O)
-    (atom : Tm publisher.frame) (member : snapshot publisher atom ∈ program)
+    (atom : Tm publisher.frame) (occurrence : program.Occurrences (snapshot publisher atom))
     (ext : E.Ext reader.frame) (opening : Hom publisher.frame (E.target ext))
     (selection : Selection O) (seen : List (Finset O))
-    (admitted : (⟨snapshot publisher atom, member, ext, opening, selection, seen⟩ :
+    (admitted : (⟨snapshot publisher atom, occurrence, ext, opening, selection, seen⟩ :
       Firing O E program reader.frame).Admits X reader)
     (rest : (step X O E program).toStep.Run
-      ((⟨snapshot publisher atom, member, ext, opening, selection, seen⟩ :
+      ((⟨snapshot publisher atom, occurrence, ext, opening, selection, seen⟩ :
         Firing O E program reader.frame).result X reader))
     {b : Obj} (model : Hom rest.last.frame b) (solved : X.Models model rest.last.knowledge) :
     ∃ run : (step X O E program).toStep.Run reader,
@@ -57,7 +62,7 @@ theorem imported_run_joint (program : Program Tm) (publisher reader : State Tm O
       X.Models (X.comp (X.comp model rest.toLast) (E.weaken ext)) reader.knowledge ∧
       X.Models (X.comp (X.comp model rest.toLast) opening) publisher.knowledge := by
   refine ⟨.cons _ admitted rest, rfl, rfl, ?_⟩
-  exact import_knows publisher reader atom member ext opening selection seen _
+  exact import_knows publisher reader atom occurrence ext opening selection seen _
     (rest.models_start model solved)
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Worlds

@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAlgebra.SyntacticCategory
+module
+
+public import Mettapedia.UniversalAlgebra.SyntacticCategory
 
 /-!
 # Finite products in an equational syntactic category
@@ -8,6 +10,8 @@ terminal, the two blocks of variables give projections, and concatenation of
 term tuples gives pairing.  The equations below prove the universal property
 directly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

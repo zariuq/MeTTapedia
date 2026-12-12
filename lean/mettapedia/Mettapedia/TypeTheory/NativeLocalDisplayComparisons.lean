@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NativeLocalTheoryRestriction
-import Mettapedia.TypeTheory.ContextualLocalUniversesDisplay
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTheoryRestriction
+public import Mettapedia.TypeTheory.ContextualLocalUniversesDisplay
 
 /-!
 # Native logical comparisons in the actual display categories
@@ -10,6 +12,9 @@ display arrows. Product comparisons become invertible under the same future
 coverage that supplies the native function inverse. The complete program
 point and supplied evidence are carried by these arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

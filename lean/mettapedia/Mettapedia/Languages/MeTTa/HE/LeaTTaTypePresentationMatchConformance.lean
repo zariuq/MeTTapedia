@@ -1,7 +1,16 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.WildcardProvenanceCounterexample
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeCanonicalSubst
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.WildcardProvenanceCounterexample
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeCanonicalSubst
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all MettaHyperonFull.Core.Substitution
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -234,10 +243,10 @@ theorem undefined_preserves_empty_presentation (actual : Atom) :
   · exact .undefinedLeft [] actual
   · exact typePresentationState_empty _
 
-private def initialVariableSymbolSpec : TypeSubst :=
+def initialVariableSymbolSpec : TypeSubst :=
   [("t", .symbol "A")]
 
-private def initialVariableSymbolLea : Metta.Bindings :=
+def initialVariableSymbolLea : Metta.Bindings :=
   [Metta.BindingRel.val "t" (.sym "A")]
 
 /-- Positive reduced-leaf base case: the first variable-to-symbol match has
@@ -367,3 +376,5 @@ theorem repaired_runtime_rejects_nested_resolved_wildcard_conflict :
     repaired_runtime_rejects_resolved_wildcard_conflict]
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationMatchConformance
+
+end

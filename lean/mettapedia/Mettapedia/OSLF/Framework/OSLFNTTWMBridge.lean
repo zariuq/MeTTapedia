@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.MeTTaLegacyToNTT
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
-import Mettapedia.OSLF.Framework.EvidenceSemantics
-import Mettapedia.OSLF.Framework.ToposReduction
+module
+
+public import Mettapedia.OSLF.Framework.MeTTaLegacyToNTT
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
+public import Mettapedia.OSLF.Framework.ToposReduction
 
 /-!
 # OSLF -> NTT -> WM Triangle Bridge
@@ -16,6 +18,9 @@ This module exposes a concrete atom-level endpoint for the composed route:
 It is intentionally assumption-parameterized and does not change TwoSortPiSigmaId/
 OSLF semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.OSLFNTTWMBridge
 

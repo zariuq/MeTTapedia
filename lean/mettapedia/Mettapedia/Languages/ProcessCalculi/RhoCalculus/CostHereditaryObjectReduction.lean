@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryReflectiveSupportTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryReflectiveSupportTransport
 
 /-!
 # The rho cost layer object over its two node-local semantic obligations
@@ -28,6 +30,9 @@ and `RhoCostStaticReflectiveSupportPreserving rhoHereditaryStaticNormalizer`.
 No executor, region-tree, or coeffect-boundary reasoning remains in either
 obligation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

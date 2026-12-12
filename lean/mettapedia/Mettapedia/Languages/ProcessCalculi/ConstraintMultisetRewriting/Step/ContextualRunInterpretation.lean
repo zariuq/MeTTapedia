@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCoexistence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCoexistence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunTransport
 
 /-!
 # A shared one-step contract for contextual execution
@@ -10,6 +12,8 @@ separate from permission. A result isomorphism in the profile's transport
 carries the remaining native control. Whole executions are constructed from
 these local data; a complete target run is never an assumption of the contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

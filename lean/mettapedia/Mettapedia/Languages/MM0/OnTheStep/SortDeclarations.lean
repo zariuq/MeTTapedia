@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.OnTheStep.DeclarationProgram
+module
+
+public import Mettapedia.Languages.MM0.OnTheStep.DeclarationProgram
 
 /-!
 # Files of sort declarations: the step accepts exactly what MM0's sort rule accepts
@@ -24,6 +26,9 @@ holding the file's row alone:
   combination of modifiers) and CeTTa's `sort_repeated_identical.mm0` are accepted on the step; CeTTa's
   `sort_redeclared_conflict.mm0` (`provable sort wff; strict sort wff;`) is refused: no run reaches `accepted`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

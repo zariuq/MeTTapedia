@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.UnificationIdempotence
-import Mettapedia.Logic.LP.UnificationRenaming
+module
+
+public import Mettapedia.Logic.LP.UnificationIdempotence
+public import Mettapedia.Logic.LP.UnificationRenaming
 
 /-!
 # Publishing an output after first-order constraint solving
@@ -14,6 +16,8 @@ reorders alternatives. It does not say that a procedural query may discover
 its alternatives under different bindings. Such a transformation additionally
 needs a query-specific independence theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

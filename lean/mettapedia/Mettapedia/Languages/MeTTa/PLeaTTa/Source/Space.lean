@@ -14,7 +14,11 @@ Main exports: Space, Space.empty, Space.singleton, Space.insert, Space.append, S
   Space.removeOne, Space.query, Space.transform, Space.typeAssignments, Space.equalityRules
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Matching
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Matching
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

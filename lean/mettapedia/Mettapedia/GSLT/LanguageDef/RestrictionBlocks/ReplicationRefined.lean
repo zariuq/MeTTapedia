@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationInstance
+module
 
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationInstance
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationInstance
+import all Mettapedia.OSLF.MeTTaIL.Syntax
 /-!
 # The refined labelling
 
@@ -19,6 +22,9 @@ have distinct signatures has one reading.
   reading order where every order gives 120 (`refined_orders_one`), and the refined canonical form tells two
   arrangements of it equivalent and a variant apart (`refined_same`, `refined_apart`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -65,10 +71,6 @@ abbrev refinedBlock : ReplicationBlock := { repBlock with refined := true }
 
 instance refinedLanguage : ReplicationLanguage repCalc refinedBlock := repLanguage.withRefined true
 
-private def out (channel datum : Pattern) : Pattern := .apply "ROut" [channel, datum]
-private def bang (process : Pattern) : Pattern := .apply "RRep" [process]
-private def a : Pattern := .fvar "a"
-private def b : Pattern := .fvar "b"
 
 /-- Five restrictions with distinct signatures: `r₁⟨a⟩ | !r₂⟨a⟩ | r₃⟨r₄⟩ | !r₄⟨a⟩ | !r₅⟨r₃⟩` under `(νr₁…r₅)`, the
 innermost restriction `r₁` being the bound variable `0`. -/

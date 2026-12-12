@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInstantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInstantiation
 
 /-! Source-machine transitions at the actual instruction compiler boundary.
 The emitted instruction body is instantiated by its runtime environment and
@@ -6,6 +8,9 @@ continuation, then compared with the encoded source-machine successor.
 Matcher coverage and the intermediate application/service states are separate
 parts of the complete operational correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.LocalStrategySyntax
-import Mettapedia.Machines.Refocusing
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategySyntax
+public import Mettapedia.Machines.Refocusing
 
 /-! # Local evaluation strategies with root attempts and subsidiary strategies
 
@@ -12,6 +14,9 @@ The derived traversal uses the frame stack of the refocusing machine.
 A frame carries the remaining sequence and the place where its returned
 child belongs. The outer strategy resumes after a subsidiary call.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy
 open Mettapedia.Machines Refocusing
@@ -45,7 +50,7 @@ inductive Offer (T M F E : Type) where
 def test (l : Language T M F E) (t : T) (guard : HeadTest F) : Option Bool :=
   (l.locate t guard.field).map fun x => l.hasHead x.child guard.head == guard.positive
 
-private def visit (l : Language T M F E) (mode : M) (t : T) (f : F) (sub : Option M)
+def visit (l : Language T M F E) (mode : M) (t : T) (f : F) (sub : Option M)
     (rest : List (Item M F)) : Offer T M F E :=
   match l.locate t f with
   | some x => .child (sub.getD mode) x rest
@@ -132,7 +137,7 @@ def Offer.decision (m : M) (t : T) : Offer T M F E → Decision (signature T M F
   | .root e es => .redex (t,e,es)
   | .child sub x rest => .descend (inner := sub) x.child ⟨x.put,rest⟩
 
-private theorem reconstruct {l : Language T M F E} {m t word out} (offer : Offers l m t word out) :
+theorem reconstruct {l : Language T M F E} {m t word out} (offer : Offers l m t word out) :
     (Offer.decision m t out).reconstruct = t := by
   induction offer with
   | child selected | guardHit _ selected => exact l.readback selected

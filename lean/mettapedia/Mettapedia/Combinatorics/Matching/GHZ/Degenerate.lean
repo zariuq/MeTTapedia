@@ -1,9 +1,11 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
-import Mettapedia.Combinatorics.Matching.GHZ.SingleFlip
-import Mettapedia.Combinatorics.Matching.GHZ.Covectors
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
+public import Mettapedia.Combinatorics.Matching.GHZ.SingleFlip
+public import Mettapedia.Combinatorics.Matching.GHZ.Covectors
 
 /-!
 # Some colour is degenerate
@@ -17,6 +19,8 @@ the extra block on that colour's named line; the flip relation would put each ba
 in the span of a named column and an extra column; and the three lines would collapse,
 leaving two distinct basis vectors on one line.
 -/
+
+@[expose] public section
 
 namespace GHZ.Degenerate
 

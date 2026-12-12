@@ -1,4 +1,7 @@
-import Mathlib.Logic.Function.Defs
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Logic.Function.Defs
 
 /-!
 # Python text at the PeTTa boundary
@@ -36,6 +39,8 @@ PeTTa's surface syntax.  PeTTa's `True` and `False` are the symbols `true` and `
 and `None` is the empty expression.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.PythonTextBoundary
 
 /-- The Python values a `py-call` result is drawn from here. -/
@@ -44,7 +49,8 @@ inductive PyValue where
   | bool (b : Bool)
   | int (n : Int)
   | none
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.PythonTextBoundary.PyValue
 
 /-- The PeTTa atoms involved. -/
 inductive Atom where
@@ -53,7 +59,7 @@ inductive Atom where
   | int (n : Int)
   | var (name : String)
   | expr (items : List Atom)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.MeTTa.PeTTa.PythonTextBoundary.Atom
 
 /-- PeTTa's booleans are the symbols `true` and `false`. -/
 def boolAtom : Bool → Atom

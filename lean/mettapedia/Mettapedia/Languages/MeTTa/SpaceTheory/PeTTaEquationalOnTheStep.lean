@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaLiveOnTheStep
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationEntry
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaLiveOnTheStep
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationEntry
 
 /-!
 # An explicit equational PeTTa request
@@ -10,6 +12,9 @@ structurally. The result is the ordinary configuration for the sequence
 of alternatives, including an admitted empty sequence. No ordinary
 call is changed by this extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -97,21 +102,21 @@ def operations (entryView : EntryView) : Relations := fun name args reply =>
   else if name = 2 then captureAt entryView args reply
   else PeTTaLiveOnTheStep.operations name args reply
 
-private def taken : Tm := pattern 7 ([0, 1, 2, 3, 4].map .var)
+def taken : Tm := pattern 7 ([0, 1, 2, 3, 4].map .var)
 
 private def configurationFields (parts : List Expr) : Expr :=
   packet 2 [.sym (labelCode "ground-atom-expression-v1"),
     .app (.sym 6) (.app (.sym (collectionCode .vec)) (.app (fields parts) (.sym 0)))]
 
-private def configTag : Expr := encoded (.symbol "petta-configuration-v1")
+def configTag : Expr := encoded (.symbol "petta-configuration-v1")
 
-private def made : Tm :=
+def made : Tm :=
   let vec := appTerm (symTerm 6) (appTerm (symTerm (collectionCode .vec))
     (appTerm ([toTerm configTag, .var 0, .var 6, .var 1, .var 2, .var 3].foldr appTerm (symTerm 0)) (symTerm 0)))
   appTerm (symTerm 2) (appTerm (symTerm (labelCode "ground-atom-expression-v1")) (appTerm vec (symTerm 0)))
 
-private def equality : Condition Nat Tm := { name := 1, arguments := [.var 0, .var 4], value := .var 5 }
-private def capture : Condition Nat Tm := { name := 2, arguments := [.var 0, .var 5], value := .var 6 }
+def equality : Condition Nat Tm := { name := 1, arguments := [.var 0, .var 4], value := .var 5 }
+def capture : Condition Nat Tm := { name := 2, arguments := [.var 0, .var 5], value := .var 6 }
 
 def entryRule : RuleWithCondition Nat Tm := StateRulesOnTheStep.rule taken made [equality, capture]
 
@@ -283,7 +288,7 @@ def nextNames (before : State) (names : List String) : List String :=
 
 noncomputable def rules : List (RuleWithCondition Nat Tm) := entryRule :: PeTTaLiveOnTheStep.rules
 
-private noncomputable abbrev program (entryView : EntryView) :=
+noncomputable abbrev program (entryView : EntryView) :=
   specialized rows (relationGraph (operations entryView)) {r | r ∈ rules}
 
 noncomputable def theory (O : Type) [DecidableEq O] (entryView : EntryView := id) : GSLT :=

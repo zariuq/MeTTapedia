@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingPreservation
-import Mettapedia.OSLF.Syntax.CategoricalBindingHom
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingPreservation
+public import Mettapedia.OSLF.Syntax.CategoricalBindingHom
 
 /-!
 # The universal property of the second-order context category
@@ -18,6 +20,8 @@ functor of every model preserves the structure, and its model is isomorphic
 to the original one. Uniqueness is the uniqueness of the interpretation fold:
 a meaning that commutes with the constructors is the interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

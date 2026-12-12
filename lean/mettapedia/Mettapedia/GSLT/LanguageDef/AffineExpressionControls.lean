@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AffineExpressionOSLF
-import Mettapedia.GSLT.LanguageDef.AffineExpressionRealization
+module
+
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionOSLF
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionRealization
 
 /-!
 # Positive and negative controls for affine admission
@@ -8,6 +10,8 @@ These controls check source syntax, compiler decisions, evaluated artifacts,
 order, duplicate occurrences, interrupted folds, and numeric near misses.
 They use kernel reduction and the general correctness theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.AffineExpression.Controls
 

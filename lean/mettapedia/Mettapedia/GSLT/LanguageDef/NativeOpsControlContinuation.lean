@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsControlCorrespondence
-import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringBoundaries
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsControlCorrespondence
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringBoundaries
 
 /-!
 # Continuations of the existing label-resolving target
@@ -9,6 +11,8 @@ They retain each instruction's actual state effects. A normal prefix runs its
 continuation once; a return or outward jump skips it. Label freshness belongs
 to the compilation supply, independently of the execution relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

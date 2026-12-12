@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClosureInference
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferredRuleAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClosureInference
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferredRuleAdmission
 
 /-! Closure-producing dispatch satisfies the real selected-rule checks
 without assuming whole-program admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

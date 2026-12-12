@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ArrowDecision
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ArrowDecision
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Controls for equations between arrow codes, in the tree's tower
@@ -20,6 +23,9 @@ evaluated by the kernel.
 * **Just outside** (`level_outside_arrows`, `level_stuck_arrows`, `over_outside_arrows`, `over_stuck_arrows`):
   incomparable declared universes, and an unknown at a codomain; the solver is stuck on both.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

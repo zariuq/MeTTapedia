@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
-import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
-import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
+public import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
+public import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
 
 /-!
 # Functional extensionality for Megalodon's defined equality
@@ -14,6 +16,9 @@ The full set and hyperset interpretations satisfy the functional principle.
 The existing lambda-closed monotone-Boolean model refutes it. The comparison
 concerns the interpreted HOL fragment and selects no whole Prime calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

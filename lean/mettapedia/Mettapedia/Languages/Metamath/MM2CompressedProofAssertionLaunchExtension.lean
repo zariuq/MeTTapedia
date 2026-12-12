@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchSquare
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchSquare
 
 /-!
 # Scheduler-inert extension of the compressed assertion launch
@@ -8,6 +10,9 @@ canonical launch slice.  Positive matching is monotone, while rows with no
 supported executable shell leave the scheduler inventory unchanged.  This
 module lifts the launch square across exactly that frame boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

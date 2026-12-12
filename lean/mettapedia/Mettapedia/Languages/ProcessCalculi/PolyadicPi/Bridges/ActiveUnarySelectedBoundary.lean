@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginObservations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.FlatMarkedCommunicationExposure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginObservations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.FlatMarkedCommunicationExposure
 
 /-!
 # Exact readback of a selected unary boundary
@@ -10,6 +12,9 @@ while the selected input body and message field are read from the original
 syntax modulo its authored equations. One-shot residuals retain every other
 component, including unrelated persistent servers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

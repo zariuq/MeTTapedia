@@ -1,6 +1,11 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolAdmission
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolAdmission
 
 /-! Logical preservation of native protocol allocation and slot publication. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

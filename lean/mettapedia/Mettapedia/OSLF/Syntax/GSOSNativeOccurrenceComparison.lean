@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.GSOSNativeFiringOccurrences
+module
+
+public import Mettapedia.OSLF.Syntax.GSOSNativeFiringOccurrences
 
 /-!
 # Occurrence expansion, normalization and complete native receipts
@@ -9,6 +11,9 @@ normalizing selects one of the original occurrences. Expansion is a section
 of normalization; the converse need not hold. The occurrence event span
 retains the entire inventory and the exact dependent target certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

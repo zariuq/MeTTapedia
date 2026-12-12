@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDProductConstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDProductConstruction
 
 /-!
 # Regression tests for the Appendix D product construction
@@ -8,6 +10,8 @@ readout is inherited from locked-core rigidity, and the neutral-public one-bit
 locked-core countermodel lifts through trivial gauge, buffer, and auxiliary
 clauses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CommittedFallbackNative
-import Mettapedia.Machines.EquationCut
+module
+
+public import Mettapedia.GSLT.LanguageDef.CommittedFallbackNative
+public import Mettapedia.Machines.EquationCut
 
 /-!
 # Locality of nested committed queries
@@ -18,6 +20,8 @@ finite nesting, including suspension and query faults.
 This is a frame/control theorem. It does not establish the ownership or
 liveness of pointers in a C realization, nor implement answer consumers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

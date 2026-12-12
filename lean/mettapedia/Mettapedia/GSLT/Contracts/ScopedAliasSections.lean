@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.ScopedAliasDispatch
+module
+
+public import Mettapedia.GSLT.Contracts.ScopedAliasDispatch
 
 /-! # Scoped aliases: any section of the classes, and incremental re-filing
 
@@ -22,6 +24,9 @@ changing those answers.
   mention the absorbed class (`canon_relabel_avoid`). So a merge re-files only
   the rows that mention a member of the absorbed class.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Contracts.ScopedAliasSections
 

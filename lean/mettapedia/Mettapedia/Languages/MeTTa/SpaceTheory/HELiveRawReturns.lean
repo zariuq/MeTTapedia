@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSnapshotRestore
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawFunctionFrames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ScheduledAlternatives
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSnapshotRestore
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawFunctionFrames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ScheduledAlternatives
+
+@[expose] public section
 
 /-!
 # HE's scheduled raw returns
@@ -273,3 +277,5 @@ theorem ordinary_run_lifts {env : WorldEnvironment Context World} {policy : Poli
 #print axioms ordinary_run_lifts
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturns
+
+end

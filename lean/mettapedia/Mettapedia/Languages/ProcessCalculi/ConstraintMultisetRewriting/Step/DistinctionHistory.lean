@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMachine
-import Mettapedia.GSLT.Distinction.HistoryGrammar
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMachine
+public import Mettapedia.GSLT.Distinction.HistoryGrammar
 
 /-!
 # The d-calc history grammar interpreted by transform
@@ -13,6 +15,8 @@ This serial interpreter preserves labelled histories. It does not claim to
 preserve true concurrency: its shared state token serializes events. A
 distributed representation needs a separate independence-preserving lowering.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionHistory

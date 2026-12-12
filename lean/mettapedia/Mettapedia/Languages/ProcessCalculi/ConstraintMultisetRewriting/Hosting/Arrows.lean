@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
 
 /-!
 # `let` on the step: the two control rules, and the hygiene the correspondence needs
@@ -24,6 +26,8 @@ body) do not open anything.
 That every alternative reachable from a well-formed query and program is hygienic is proved in
 `Hygiene` (`reachableHygienic_of_wellFormed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

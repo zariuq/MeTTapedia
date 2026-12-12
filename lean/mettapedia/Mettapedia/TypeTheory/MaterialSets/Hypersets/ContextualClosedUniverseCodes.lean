@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
-import Mathlib.Data.Quot
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
+public import Mathlib.Data.Quot
 
 /-!
 # Constructor-closed formation codes
@@ -13,6 +15,9 @@ Dependent quotient eliminators construct Pi, Sigma, identity and W codes
 from actual input codes. No formation derivation is selected from Nonempty.
 A dependent body remains over its domain's actual comprehension context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

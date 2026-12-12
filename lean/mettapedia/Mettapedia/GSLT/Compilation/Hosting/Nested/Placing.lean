@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Ambients
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Ambients
 
 /-!
 # Every world has a placement
@@ -11,6 +13,9 @@ apart from finitely many further names too (`exists_placement`).
   location outside the names, and its worlds are placed one after another, each apart from the names, from that
   location and from the locations of the worlds placed before it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

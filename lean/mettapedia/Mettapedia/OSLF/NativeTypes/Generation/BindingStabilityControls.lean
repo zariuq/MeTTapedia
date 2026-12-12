@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingStability
-import Mettapedia.OSLF.NativeTypes.Generation.BindingEquationControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingStability
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingEquationControls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SuccessorOrderPrefixSums
-import Mettapedia.Logic.HOL.OrderedPositionFunctionalityControls
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderPrefixSums
+public import Mettapedia.Logic.HOL.OrderedPositionFunctionalityControls
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
 
 /-!
 # Positive prefix witnesses and an unreachable-count countermodel
@@ -10,6 +12,9 @@ separate proposition carrier with identity successor has an unreachable count;
 its closure relation therefore has no output at that count. It is a
 countermodel to removing induction, not a natural-number representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

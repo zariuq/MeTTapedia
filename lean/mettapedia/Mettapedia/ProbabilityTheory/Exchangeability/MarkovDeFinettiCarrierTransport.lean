@@ -1,11 +1,15 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransportCore
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransportCore
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
 
 /-!
 # Carrier Transport: Bridge segmentSwap to hCarrierTransport
 
 Closes the carrier transport sub-obligation for the Markov de Finetti theorem.
 -/
+
+@[expose] public section
 
 noncomputable section
 

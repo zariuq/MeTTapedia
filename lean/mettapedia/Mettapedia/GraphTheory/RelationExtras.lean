@@ -1,4 +1,8 @@
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Relation
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory
 

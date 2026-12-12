@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ManuscriptChartPackage
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ManuscriptChartPackage
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Windowed Cutoff Through the NS Approximation Shell
@@ -11,6 +13,8 @@ interfaces, because those interfaces only require cutoff continuity.
 So leaving the stricter `EnergyProfile` shell does not, by itself, block the
 chart-side truncation and Cole-Hopf convergence story.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativePeTTaBoundCalls
-import Mettapedia.Languages.HOLLight.MeTTa.AxiomCacheHistory
-import Mettapedia.Languages.HOLLight.MeTTa.DeclarationEvents
-import Mettapedia.Languages.HOLLight.MeTTa.DefinitionHistory
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionCacheHistory
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativePeTTaBoundCalls
+public import Mettapedia.Languages.HOLLight.MeTTa.AxiomCacheHistory
+public import Mettapedia.Languages.HOLLight.MeTTa.DeclarationEvents
+public import Mettapedia.Languages.HOLLight.MeTTa.DefinitionHistory
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionCacheHistory
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
 
 /-!
 # Actual captured HOL dispatch over the native typed configuration graph
@@ -13,6 +15,9 @@ reused. Source reading, a dispatcher prefix and full refusal paths produce
 native state paths. These are operational executions, separate from dependent
 conversion and native proofs of successful HOL propositions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

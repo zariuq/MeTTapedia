@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRigidRefutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRigidRefutation
 
 /-!
 # One certified solver step for general pattern equations
@@ -19,6 +21,8 @@ Every outcome has the same fixed-target reading, so a later worklist can
 keep closed and symbolic solvability separate without inspecting how the
 outcome was produced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

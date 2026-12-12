@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorPayloadComparison
-import Mettapedia.TypeTheory.IndexedPositiveContainerInventory
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorPayloadComparison
+public import Mettapedia.TypeTheory.IndexedPositiveContainerInventory
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Non-Boolean payload and structural refusal controls
@@ -10,6 +12,8 @@ functional, higher-universe and empty payload carriers. Empty payloads refuse
 the solved constructor but still admit the zero-child branch. Separate
 controls reject a changed field sort and a changed scoped length reference.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

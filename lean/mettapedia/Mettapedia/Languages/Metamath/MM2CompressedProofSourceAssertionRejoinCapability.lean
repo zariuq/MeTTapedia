@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCanonicalAssertionRejoinCapability
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSourceLaunch
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCanonicalAssertionRejoinCapability
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSourceLaunch
 
 /-!
 # Source-relative assertion-rejoin capability
@@ -7,6 +9,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSourceL
 Appending source-derived dynamic rows to the canonical decorated frame cannot
 introduce another assertion-rejoin payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

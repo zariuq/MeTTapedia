@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.SourceTermFragment
+module
+
+public import Mettapedia.Languages.Megalodon.SourceTermFragment
 
 /-!
 # Term-variable scope at polymorphic regions
@@ -8,6 +10,8 @@ A type abstraction can appear internally after unfolding a closed definition.
 The relevant stronger invariant is that each type-level region is closed in
 term variables. Type variables can still refer to the enclosing type context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

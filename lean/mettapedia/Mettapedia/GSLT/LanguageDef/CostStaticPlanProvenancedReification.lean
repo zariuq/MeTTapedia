@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalReification
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalReification
 
 /-!
 # Provenance-bearing reified stops
@@ -30,6 +32,9 @@ Concretely:
   composition boundary: the caller's callback is invoked only at plan
   stops and at membership-certified free variables.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

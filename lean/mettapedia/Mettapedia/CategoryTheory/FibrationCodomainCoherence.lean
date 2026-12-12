@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.FibrationCodomainAction
+module
+
+public import Mettapedia.CategoryTheory.FibrationCodomainAction
 
 /-!+# Horizontal coherence of the actual fibration action
 
@@ -7,6 +9,8 @@ identity/composition comparisons. Full comprehension respects the complete
 two-cell square. These laws involve the actual mapped displays and their
 components, rather than only an equality of base functors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

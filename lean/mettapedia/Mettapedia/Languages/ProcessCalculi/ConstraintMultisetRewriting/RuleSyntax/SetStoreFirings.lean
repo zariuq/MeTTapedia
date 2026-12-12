@@ -1,8 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FirstOrderFreshFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FirstOrderFreshFamily
 
 /-! # Actual rule-syntax firings supply ground propagation instances -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -58,7 +62,7 @@ def settledMember (rows : Finset (Term signature)) (ground : GroundRows rows)
     (member : OneMember (FirstOrder.action signature) (Term signature × ℕ) P)
     (inside : member ∈ candidate.members) : GroundMatch P where
   rule := member.rule
-  member := member.member
+  occurrence := member.occurrence
   propagates := pure member.rule member.member
   assignment := answer.comp member.opening
   groundReads term read := ground _ (selected_read_value rows ground candidate yes answer solved member inside term read)

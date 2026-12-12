@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CallerCursorJoin
+module
+
+public import Mettapedia.Machines.CallerCursorJoin
 
 /-!
 # Conservative refutation before relational matching
@@ -13,6 +15,8 @@ private, and every successful match survives selection with the same bindings.
 The C n-ary stack, list views, representation tags and native graph facts have
 separate correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

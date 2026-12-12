@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropLift
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropLift
 
 /-!
 Exact source annotations give a uniform sufficient semantic bound. This
 eliminates arbitrary existential bounds from the subsequent validity layer;
 it changes no source type or derivation and does not assert cumulativity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

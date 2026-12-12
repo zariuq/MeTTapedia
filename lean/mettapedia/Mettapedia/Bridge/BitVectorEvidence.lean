@@ -33,12 +33,15 @@ The Beta distribution emerges as the limit distribution when N → ∞.
 - Goertzel et al., "Probabilistic Logic Networks", Chapter 6
 - Mathlib `Mathlib.InformationTheory.Hamming`
 -/
+module
 
-import Mathlib.InformationTheory.Hamming
-import Mathlib.Data.Finset.Card
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Rat.Cast.CharZero
-import Mettapedia.PLN.TruthValues.PLNDistributional
+public import Mathlib.InformationTheory.Hamming
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Rat.Cast.CharZero
+public import Mettapedia.PLN.TruthValues.PLNDistributional
+
+@[expose] public section
 
 
 namespace Mettapedia.Bridge.BitVectorEvidence

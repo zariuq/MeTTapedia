@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.StateTransducer
-import Mettapedia.Algebra.Order.FixedPointIteration
+module
+
+public import Mettapedia.Logic.BDD.StateTransducer
+public import Mettapedia.Algebra.Order.FixedPointIteration
 
 /-!
 # Resumable symbolic fixed points
@@ -14,6 +16,8 @@ state spaces guarantee eventual completion when more fuel is supplied.
 The operator and its domain remain fixed across a resume. No theorem here
 identifies these pass counts with a MeTTa evaluator's source instruction count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

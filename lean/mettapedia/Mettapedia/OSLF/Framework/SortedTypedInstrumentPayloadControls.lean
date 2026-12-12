@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadReconstruction
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadContextAction
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentCombinedReconstructionControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadReconstruction
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadContextAction
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentCombinedReconstructionControls
 
 /-!
 # Same-fixed-point typed payload controls and complete context substitution
@@ -17,6 +19,8 @@ Empty residues cannot introduce additional firing-label presentations.
 The source characterization has explicit inhabited administrative origins
 and applies to original classes against arbitrary native right values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

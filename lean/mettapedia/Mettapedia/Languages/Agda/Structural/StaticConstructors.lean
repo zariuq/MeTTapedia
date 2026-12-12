@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.StaticRules
-import Mettapedia.OSLF.Syntax.FiniteRulePremiseEvidence
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticRules
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseEvidence
 
 /-!
 # Constructing complete static rule trees
@@ -9,6 +11,9 @@ child. The proof family remains the generic indexed-polynomial fixed point;
 there is no second inductive typing relation or separate checking algorithm.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Agda.Structural.Statics
@@ -16,8 +21,8 @@ namespace Mettapedia.Languages.Agda.Structural.Statics
 open Mettapedia.OSLF.Binding
 open Mettapedia.OSLF.Binding.FiniteRulePremiseLists
 
-private abbrev emptyChildren := noEvidence Derivation
-private abbrev child := @consEvidence _ Derivation
+abbrev emptyChildren := noEvidence Derivation
+abbrev child := @consEvidence _ Derivation
 
 namespace Derivation
 

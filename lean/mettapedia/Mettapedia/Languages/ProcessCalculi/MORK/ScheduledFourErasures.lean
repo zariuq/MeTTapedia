@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ScheduledMinimum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ScheduledMinimum
 
 /-!
 # Least scheduling after four exact erasures
@@ -8,6 +10,9 @@ particular language.  If four obsolete candidates are erased from a duplicate-
 free finite inventory, the earlier of the two remaining candidates is selected
 regardless of list order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

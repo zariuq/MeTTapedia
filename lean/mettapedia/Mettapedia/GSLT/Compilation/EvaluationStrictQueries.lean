@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrictProgress
-import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrictProgress
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
 
 /-! # Closed public queries and fair source answer membership
 
@@ -7,6 +9,9 @@ The same closed request can be asked of the published Transform program
 or of the independently derived fair answer machine. A value may already
 be observable while exhaustive enumeration is pending.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)

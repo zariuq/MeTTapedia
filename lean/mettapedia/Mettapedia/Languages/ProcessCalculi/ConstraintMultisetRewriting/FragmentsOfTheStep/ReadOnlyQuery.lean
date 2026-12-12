@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.GroundFirings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.GroundFirings
 
 /-!
 # Read-only queries
@@ -28,6 +30,9 @@ asks a guard can be refused after a firing that changes what the guard reads.
   `query_first` fails.
 * The direction that fails: `Controls.taker_disables_query`: a taker of `A` disables the query of `A`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

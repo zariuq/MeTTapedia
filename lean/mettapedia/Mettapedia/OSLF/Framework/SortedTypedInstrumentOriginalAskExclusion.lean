@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalAskFactorization
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalAskFactorization
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
 
 /-!
 # Actual original-rule exclusion at heterogeneous ask IPOs
@@ -10,6 +12,8 @@ probe support. Original rules at the source origin have a separate candidate.
 The result permits arbitrary original rules, sorts and unit redexes; it
 excludes no original get firing merely by its declaration namespace.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

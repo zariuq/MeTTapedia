@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticReification
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticReification
 
 /-!
 # Source dependent formation readouts
@@ -8,6 +10,9 @@ trees. The chosen domain representative is compared with the authored domain
 by a typed extension isomorphism. Product and sum formation recover their
 authored annotations through this comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

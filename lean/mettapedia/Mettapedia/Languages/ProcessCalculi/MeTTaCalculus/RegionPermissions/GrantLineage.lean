@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.ServiceGrants
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.ServiceGrants
 
 /-!
 # The space service's grant table refines the delegation core
@@ -49,6 +51,8 @@ Revocation is matched by no core step: the core state keeps the capabilities of 
 which only over-approximates. The service's own revocation (a revoked grant, and every grant below
 it, is no longer live) is `Live` itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

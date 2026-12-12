@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualComprehensionSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualComprehensionSyntax
 
 /-!
 # Actual dependent type formation with typed annotation comparison
@@ -8,6 +10,8 @@ The codomain is formed in the actual extension of its domain. Congruence
 compares different domain annotations through their typed context isomorphism,
 and raw substitution uses the actual lifted variable substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

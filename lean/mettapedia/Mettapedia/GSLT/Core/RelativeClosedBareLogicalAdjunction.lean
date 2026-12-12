@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedHomEquivalence
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedHomEquivalence
 
 /-!
 # The free complete logical extension of bare program theories
@@ -12,6 +14,9 @@ primitive-admission field. The target carries finite implication and
 complete quantifier qualifications; stronger logical capabilities are
 separate structures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

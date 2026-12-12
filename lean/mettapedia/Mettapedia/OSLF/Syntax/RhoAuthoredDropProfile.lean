@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Syntax.RhoOperationalClosure
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Syntax.RhoOperationalClosure
 
 /-!
 # The Chapter 7 Drop rule as an authored LanguageDef profile
@@ -9,6 +11,9 @@ source's process-sorted Drop rule to its actual list of authored rules, which
 already contains COMM and ParCong.  The intrinsic binary-ACU profile and this
 hash-bag profile still require a proved general interpretation between them.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.RhoSchema.Authored
 

@@ -1,11 +1,15 @@
-import Mettapedia.Machines.OrderedProtocol.Offers
-import Mettapedia.Logic.ConstraintTypes.Execution
+module
+
+public import Mettapedia.Machines.OrderedProtocol.Offers
+public import Mettapedia.Logic.ConstraintTypes.Execution
 
 /-! # Observing an ordered search without spending its retry
 A listener may mark a boundary in the result. It must not enumerate the
 remaining answers. A client can discard the retry, call it in a changed
 world, cut to the saved retry, raise or pause. Erasure is quantified over
 all such related continuations, not just clients collecting a final list. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Machines.OrderedProtocol.Erasure
 open Mettapedia.Logic.ConstraintTypes (Trace)

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.HaltDeclarations
-import Mettapedia.GSLT.Core.PrefixVerdicts
+module
+
+public import Mettapedia.GSLT.Compilation.HaltDeclarations
+public import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Early positive answers and certified negative answers
 
@@ -8,6 +10,9 @@ Completed enumeration certifies absence. Fuel exhaustion can leave an
 inconclusive answer. The equations below relate this early-return evaluator
 to the ordinary completion evaluator at the same fuel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.DemandMembershipVerdict
 

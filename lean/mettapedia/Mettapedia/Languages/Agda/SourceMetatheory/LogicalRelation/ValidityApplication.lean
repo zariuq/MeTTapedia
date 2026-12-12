@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityPiEquality
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiInstantiationEquality
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityPiEquality
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiInstantiationEquality
 
 /-!
 Validity of dependent application and its congruence rule. Result type
 validity uses semantic comparison at both the changed function code and the
 changed argument. No syntactic matching of a converted lambda is used.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

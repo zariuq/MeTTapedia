@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
 
 /-!
 # Fullness of relative finite-limit restriction in a small target
@@ -9,6 +11,8 @@ transformation; full faithfulness of Yoneda then descends it. Thus
 restriction along authored contexts is fully faithful in every small
 finitely complete target, not just in sets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

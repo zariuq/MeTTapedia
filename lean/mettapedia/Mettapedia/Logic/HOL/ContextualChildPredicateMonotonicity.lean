@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedChildHypotheses
-import Mettapedia.Logic.HOL.PredicateFixedPointInduction
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.IndexedChildHypotheses
+public import Mettapedia.Logic.HOL.PredicateFixedPointInduction
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Changing a child predicate through a proved inclusion
@@ -9,6 +11,9 @@ The original activity, edges, child values and inactive padding are retained.
 Only the active member proof is transported through the supplied predicate
 inclusion, under the same fresh slot and hypothesis occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

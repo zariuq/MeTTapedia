@@ -1,7 +1,10 @@
-import MettaHyperonFull.Proofs.Results
-import MettaHyperonFull.Proofs.TypeSoundness
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
+module
+
+import all MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.Results
+public import MettaHyperonFull.Proofs.TypeSoundness
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
 
 /-!
 # Runtime-correctness boundary lemmas for LeaTTa's minimal interpreter
@@ -14,6 +17,8 @@ deliberately narrow: a scheduler item whose top frame is `(eval x)` or
 These lemmas keep later proofs from expanding `interpretStack1` while proving the
 larger interpreter-correctness theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
 
@@ -1531,8 +1536,10 @@ theorem restrictBnd_eq_nil_of_resolves_self_and_no_public_eqs
         | BindingRel.eq left right =>
             vars.contains left && vars.contains right
         | _ => false)) = []
-  rw [hsolved, heqs]
-  rfl
+  rw [hsolved, List.nil_append, ← heqs]
+  apply List.filter_congr
+  intro relation _
+  cases relation <;> rfl
 
 /-- Empty argument readouts remain empty after LeaTTa's merge-and-retain step, even when the
 surrounding expression has query variables. -/
@@ -4917,7 +4924,7 @@ def ApplicationPolicyProjection.untypedTupleWithRecursionNeutral
     planCorresponds
     (selectedApplicationRecursionNeutral_untypedTuple args.length)
 
-private def expectedArgumentFoldStep
+def expectedArgumentFoldStep
     (evalRecursive : St → Bindings → Atom → Atom → List (Atom × Bindings) × St)
     (queryVars : List String) (source : List Atom)
     (acc : List (List Atom × Bindings) × St)
@@ -5677,7 +5684,7 @@ private theorem mem_of_mem_zip_right {α β : Type} {x : α} {y : β}
           · exact Or.inl (Prod.mk.inj h).2
           · exact Or.inr (ih h)
 
-private def expectedResultFoldStep
+def expectedResultFoldStep
     (evalRecursive : St → Bindings → Atom → Atom → List (Atom × Bindings) × St)
     (reduceApplication : St → Atom → List (Atom × Bindings) × St)
     (queryVars : List String) (op : String) (args : List Atom)
@@ -7930,9 +7937,9 @@ end BinaryArgumentReadout
 
 namespace BinaryArgumentOriginControls
 
-private def caller : Bindings := [.val "held" (.sym "saved")]
+def caller : Bindings := [.val "held" (.sym "saved")]
 
-private def branchingEval (state : St) (bindings : Bindings)
+def branchingEval (state : St) (bindings : Bindings)
     (argument _expected : Atom) : List (Atom × Bindings) × St :=
   if argument == .sym "first" then
     ([(.sym "same", bindings), (.sym "same", bindings)],
@@ -7941,18 +7948,18 @@ private def branchingEval (state : St) (bindings : Bindings)
     ([(.sym (if state.counter == 1 then "one" else "two"), bindings)],
       { state with counter := state.counter + 1 })
 
-private def stoppedEval (state : St) (bindings : Bindings)
+def stoppedEval (state : St) (bindings : Bindings)
     (argument _expected : Atom) : List (Atom × Bindings) × St :=
   if argument == .sym "first" then
     ([(emptyA, bindings)], { state with counter := state.counter + 1 })
   else
     ([(.sym "unexpected", bindings)], { state with counter := state.counter + 10 })
 
-private def branchingRun :=
+def branchingRun :=
   expectedApplicationArgumentFold branchingEval caller St.init
     [.sym "first", .sym "second"] (untypedTupleSelectedType 2)
 
-private def stoppedRun :=
+def stoppedRun :=
   expectedApplicationArgumentFold stoppedEval caller St.init
     [.sym "first", .sym "second"] (untypedTupleSelectedType 2)
 

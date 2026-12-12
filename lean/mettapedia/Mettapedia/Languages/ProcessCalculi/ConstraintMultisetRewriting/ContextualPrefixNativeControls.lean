@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixNativePublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixNativePublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
 
 /-!
 # An unfinished native publication retains a nontrivial prefix condition
@@ -9,6 +11,8 @@ Z to 1. A private saved copy still admits box(2), while its retained prefix
 condition excludes bare 2. This holds at every finite solver budget,
 including a zero-budget result with a nonempty residual problem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

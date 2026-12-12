@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
 
 /-!
 # Rules whose premises query relations are instances over a graph
@@ -21,6 +23,9 @@ Controls: the successor relation is moded and answers data (`Controls.successor_
 `Controls.successor_data`). A relation that looks at its output slot is not moded
 (`Controls.peek_not_moded`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

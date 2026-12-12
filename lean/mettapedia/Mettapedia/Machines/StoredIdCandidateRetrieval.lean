@@ -1,5 +1,7 @@
-import Mettapedia.Machines.StoredIdUnification
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Machines.StoredIdUnification
+public import Mathlib.Data.List.Basic
 
 /-!
 # Complete candidate filtering before stored-ID unification
@@ -14,6 +16,8 @@ states, in source occurrence order. Zero fuel must retain the unscreened
 pending work. A pause is not a negative answer. These are finite-term
 correctness and resumption laws, not a transfer of ground-key join costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

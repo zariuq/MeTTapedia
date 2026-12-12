@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramCarrierMaps
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
-import Mathlib.CategoryTheory.Comma.Basic
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramCarrierMaps
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
+public import Mathlib.CategoryTheory.Comma.Basic
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # The program carrier as a cocone on interpreted sorts
@@ -12,6 +14,8 @@ sorts, not a coproduct assumption on the semantic target. Packaging the
 carrier as a comma object exposes the extension that must be classified when
 the binding-equation equivalence is enlarged by operational evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLTraceSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTrace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLTraceSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTrace
 
 /-!
 # Native residual interchanges in the source trace carrier
@@ -9,6 +11,8 @@ sentinel inhabits the raw HOL carrier without inventing a valid event fibre.
 The generators are actual canonical residual interchanges and transport
 similarities. Their generated relation is the existing native trace relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,14 +1,16 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
-import Mettapedia.ProbabilityTheory.FiniteMeasureSupport
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Real.Pointwise
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Order
-import Mathlib.Tactic
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
+public import Mettapedia.ProbabilityTheory.FiniteMeasureSupport
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Basic.Real.Pointwise
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Order
+public import Mathlib.Tactic
 
 /-!
 # Projective Credal Systems
@@ -31,6 +33,8 @@ modeled as a lower envelope of compatible precise previsions, the shared base is
 finite-additive/functional, and σ-additivity/conglomerability are refinement
 axes rather than hidden assumptions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
 
@@ -3445,8 +3449,20 @@ noncomputable def equivStdSimplex : FiniteWeights Ω ≃ stdSimplex ℝ Ω where
 /-- The actual finite compactness input: finite weights live on Mathlib's
 compact standard simplex. -/
 theorem stdSimplexCarrierCompact :
-    IsCompact (stdSimplex ℝ Ω) :=
-  isCompact_stdSimplex ℝ Ω
+    IsCompact (stdSimplex ℝ Ω) := by
+  have hclosed : IsClosed ((⋂ i : Ω, { f : Ω → ℝ | 0 ≤ f i }) ∩ { f | ∑ i, f i = 1 }) :=
+    IsClosed.inter
+      (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i))
+      (isClosed_eq (by fun_prop) continuous_const)
+  have hsub : ((⋂ i : Ω, { f : Ω → ℝ | 0 ≤ f i }) ∩ { f | ∑ i, f i = 1 }) ⊆
+      Set.Icc (0 : Ω → ℝ) 1 := by
+    rintro f ⟨hnn, hsum⟩
+    simp only [Set.mem_iInter, Set.mem_ofPred_eq] at hnn hsum
+    exact ⟨hnn, fun i => (Finset.single_le_sum (fun j _ => hnn j) (Finset.mem_univ i)).trans_eq hsum⟩
+  convert IsCompact.of_isClosed_subset isCompact_Icc hclosed hsub using 1
+  ext f
+  simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
+  rfl
 
 section AtomicRepresentation
 
@@ -3725,9 +3741,8 @@ theorem precisePrevisionOfStdSimplex_continuous :
       inferInstance finiteEvaluationTopology precisePrevisionOfStdSimplex := by
   rw [finiteEvaluationTopology, continuous_induced_rng]
   have h : (fun P : PrecisePrevision Ω => finiteEvaluationCoordinate P) ∘
-      precisePrevisionOfStdSimplex = fun w : stdSimplex ℝ Ω => w := by
-    funext w
-    simp [finiteEvaluationCoordinate_precisePrevisionOfStdSimplex]
+      precisePrevisionOfStdSimplex = id :=
+    funext (finiteEvaluationCoordinate_precisePrevisionOfStdSimplex (Ω := Ω))
   rw [h]
   exact continuous_id
 
@@ -3736,24 +3751,12 @@ evaluation topology, by transport from the compact standard simplex. -/
 theorem finiteEvaluationTopology_univCompact :
     @IsCompact (PrecisePrevision Ω) finiteEvaluationTopology Set.univ := by
   let : TopologicalSpace (PrecisePrevision Ω) := finiteEvaluationTopology
-  have hcont :
-      @Continuous (stdSimplex ℝ Ω) (PrecisePrevision Ω)
-        inferInstance finiteEvaluationTopology precisePrevisionOfStdSimplex :=
-    precisePrevisionOfStdSimplex_continuous (Ω := Ω)
-  have hcompact :
-      IsCompact
-        (precisePrevisionOfStdSimplex '' (Set.univ : Set (stdSimplex ℝ Ω))) :=
-    isCompact_univ.image hcont
-  have himage :
-      precisePrevisionOfStdSimplex '' (Set.univ : Set (stdSimplex ℝ Ω)) =
-        (Set.univ : Set (PrecisePrevision Ω)) := by
+  have hcompact : IsCompact (Set.range (precisePrevisionOfStdSimplex (Ω := Ω))) :=
+    isCompact_range (precisePrevisionOfStdSimplex_continuous (Ω := Ω))
+  have himage : Set.range (precisePrevisionOfStdSimplex (Ω := Ω)) = Set.univ := by
     ext P
-    constructor
-    · intro _hP
-      simp
-    · intro _hP
-      exact ⟨finiteEvaluationCoordinate P, by simp,
-        precisePrevisionOfStdSimplex_finiteEvaluationCoordinate P⟩
+    exact ⟨fun _ => trivial, fun _ => ⟨finiteEvaluationCoordinate P,
+      precisePrevisionOfStdSimplex_finiteEvaluationCoordinate P⟩⟩
   simpa [himage] using hcompact
 
 /-- Every finite-evaluation closed subset of the finite precise-prevision

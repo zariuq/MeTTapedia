@@ -1,8 +1,12 @@
-import Mettapedia.Machines.Cursor.ReaderResidualIndex
+module
+
+public import Mettapedia.Machines.Cursor.ReaderResidualIndex
 
 /-!
 # Residual index controls with duplicate payloads and unique occurrence IDs
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

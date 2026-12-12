@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ElementaryToposPredicateDoctrine
-import Mettapedia.CategoryTheory.MonoArrowFibration
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateDoctrine
+public import Mettapedia.CategoryTheory.MonoArrowFibration
 
 /-!
 # The actual based equivalence of predicate totals
@@ -10,6 +12,8 @@ entailment determines the complete square through the selected pullback;
 conversely a supplied square factors through that pullback. Every original
 mono is recovered by its actual representative isomorphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

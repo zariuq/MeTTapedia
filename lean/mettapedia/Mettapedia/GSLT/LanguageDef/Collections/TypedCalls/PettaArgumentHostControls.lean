@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentMachine
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentMachine
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
 
 /-!
 # Argument production with older work and an actual collection parent
@@ -9,6 +11,9 @@ fixture, before any typed frame exists. The nested source starts with collapse;
 the older frontier call has a different return type and remains unrestricted
 by the selected call's return recipe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

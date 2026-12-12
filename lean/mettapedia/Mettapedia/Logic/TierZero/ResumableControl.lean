@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.TransactionalControl
+module
+
+public import Mettapedia.Logic.TierZero.TransactionalControl
 
 /-! # Interruptible transactional search
 
@@ -7,6 +9,8 @@ bound values). Fuel counts visits to agenda entries. An interruption exposes
 the pending agenda without publishing a store. A revision check at publication
 serializes competing successful plans against the original snapshot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.TransactionalControl.Resumable

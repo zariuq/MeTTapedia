@@ -10,9 +10,12 @@ The bounded decision replaces the former `tokens + depth - 1` heuristic, which
 was unsound for reachability in a signature containing arity-three and
 arity-five operators.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSkeletonMask
 

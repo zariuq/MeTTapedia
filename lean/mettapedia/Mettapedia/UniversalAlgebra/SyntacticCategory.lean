@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.UniversalAlgebra.BoundedTerm
-import Mettapedia.UniversalAlgebra.EquationalLogic
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.UniversalAlgebra.BoundedTerm
+public import Mettapedia.UniversalAlgebra.EquationalLogic
 
 /-!
 # The finite-context syntactic category of an equation system
@@ -10,6 +12,8 @@ of terms using only variables below `n`.  Arrows are raw tuples modulo
 pointwise generated equational consequence, and composition is simultaneous
 substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.StoppingTraces
+module
+
+public import Mettapedia.GSLT.Causality.StoppingTraces
 
 /-!
 # Selecting a stopping cut from a finite trace
@@ -14,6 +16,8 @@ This is the finite-trace form of the consistency condition in S. Abbes,
 The predicate of admissible cuts may be mathematical; a computable
 selector also requires an effective way of recognizing the prefixes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

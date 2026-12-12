@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Simulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Simulation
 
 /-!
 # The interpreter and the stored-rule program are strongly bisimilar
@@ -30,6 +32,8 @@ extension. `U` is one fixed program, independent of `F`: one interpreter rule pe
 fixes the numbers of takes, reads, made rows, tells and collect patterns and the list of check kinds
 with their count numbers, so one arity carries infinitely many rules (`Limits`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

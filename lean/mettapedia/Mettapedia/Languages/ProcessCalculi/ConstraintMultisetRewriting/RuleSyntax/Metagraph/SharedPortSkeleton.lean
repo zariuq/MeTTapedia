@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartRequests
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartRequests
 
 /-! # Finite shared observations of constructor ports
 An address is an occurrence and a path, not a physical node identity.
 Every demanded edge must be a child of the *same* parent value at that
 address. A common prefix need not be guessed separately for each query. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.SharedPortSkeleton
 open Mettapedia.Logic.LP PrincipalPart JointPartRequests
 variable {σ : LPSignature} {O : Type}

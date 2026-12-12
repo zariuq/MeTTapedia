@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Foundation
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Foundation
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
 
 /-!
 # GodelClaw Ethics Meta-Stability
@@ -24,6 +26,9 @@ stable under remote rewrites.
 **Negative example.**  If a rewrite reaches the protected region itself, or if
 the Dobrushin budget fails, these theorems do not apply.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

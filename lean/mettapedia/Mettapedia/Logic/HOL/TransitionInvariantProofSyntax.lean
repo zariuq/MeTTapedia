@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.TransitionInvariant
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.TransitionInvariant
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Retained proof syntax for relation-refinement invariants
@@ -10,6 +12,8 @@ nodes and its four hypothesis occurrences.  Consumers can therefore inspect,
 compile, or transport the evidence without reconstructing an arbitrary tree
 from proof-irrelevant derivability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

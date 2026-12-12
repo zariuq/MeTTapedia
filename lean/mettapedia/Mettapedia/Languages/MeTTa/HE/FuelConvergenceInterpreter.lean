@@ -59,9 +59,13 @@ hypothesis here instead of being smuggled in as a lemma.
 `converges_interpretFuel_pending` discharges it for a concrete unfinished
 item, so the step lemma is demonstrably usable and not merely well typed.
 -/
-import Mettapedia.Logic.Function.EventualStability
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.Substitution
+module
+
+public import Mettapedia.Logic.Function.EventualStability
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.Substitution
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.FuelConvergenceInterpreter
 

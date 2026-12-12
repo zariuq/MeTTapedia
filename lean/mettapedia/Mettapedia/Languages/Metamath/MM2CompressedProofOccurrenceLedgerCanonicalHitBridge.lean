@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedgerBridge
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHitCanonicalFrame
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedgerBridge
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHitCanonicalFrame
 
 /-!
 # Source-derived occurrence ledger to canonical MM2 proof hit
@@ -10,6 +12,9 @@ execution and heap lookup; callers supply only the ordinary target frontier
 and scanner context.  Scheduler order, matcher substitution, concrete rows,
 and output representation are all consequences of the canonical compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

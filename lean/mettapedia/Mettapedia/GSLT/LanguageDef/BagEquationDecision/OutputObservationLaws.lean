@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.BagEquationDecision.SourceMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagEquationDecision.SourceMatching
+import all Mettapedia.GSLT.LanguageDef.BagEquationDecision.SourceMatching
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -98,43 +103,6 @@ private theorem wrapped_append_account (wrap : SiteData → SiteData)
     ((first.map (fun entry : OutputOrigin => {entry with site := wrap entry.site}) ++ later).map OutputOrigin.origin) ++
       suffix = origins := by
   rw [List.map_append,wrapped_origins,List.append_assoc,tail,head]
-
-private theorem readArguments_account_of (language : LanguageDef) (bound : List TypeExpr)
-    (declaration : Nat) (label : String) (allArguments : List Pattern) (arguments : List Pattern) :
-    ∀ (parameterRows : List TermParam) (start : Nat) (origins : List TypedOrigin)
-      (entries : List OutputOrigin) (suffix : List TypedOrigin),
-      (∀ argument ∈ arguments, ∀ expected origins entries suffix,
-        readAt language bound expected argument origins = some (entries,suffix) →
-          entries.map OutputOrigin.origin ++ suffix = origins) →
-      readArguments language bound declaration label allArguments start arguments parameterRows origins = some (entries,suffix) →
-      entries.map OutputOrigin.origin ++ suffix = origins := by
-  intro parameters start origins entries suffix each accepted
-  revert each
-  refine readArguments_induct language bound declaration label allArguments _ ?_ ?_
-    start arguments parameters origins entries suffix accepted
-  · intro _ _ _
-    rfl
-  · intro _ argument _ _ _ expected origins first afterFirst _ _ _ _ firstRead recurse each
-    exact wrapped_append_account _ (each argument (.head _) expected origins first afterFirst firstRead)
-      (recurse (fun item member => each item (.tail _ member)))
-
-private theorem readElements_account_of (language : LanguageDef) (bound : List TypeExpr)
-    (element : TypeExpr) (frame : TypingFrame) (kind : CollType) (allElements : List Pattern) (elements : List Pattern) :
-    ∀ (start : Nat) (origins : List TypedOrigin) (entries : List OutputOrigin) (suffix : List TypedOrigin),
-      (∀ item ∈ elements, ∀ origins entries suffix,
-        readAt language bound element item origins = some (entries,suffix) →
-          entries.map OutputOrigin.origin ++ suffix = origins) →
-      readElements language bound element frame kind allElements start elements origins = some (entries,suffix) →
-      entries.map OutputOrigin.origin ++ suffix = origins := by
-  intro start origins entries suffix each accepted
-  revert each
-  refine readElements_induct language bound element frame kind allElements _ ?_ ?_
-    start elements origins entries suffix accepted
-  · intro _ _ _
-    rfl
-  · intro _ item _ origins first afterFirst _ _ firstRead recurse each
-    exact wrapped_append_account _ (each item (.head _) origins first afterFirst firstRead)
-      (recurse (fun value member => each value (.tail _ member)))
 
 private theorem after_root_account {root : OutputOrigin} {head : TypedOrigin}
     {children entries : List OutputOrigin} {remaining suffix last : List TypedOrigin}
@@ -278,55 +246,6 @@ theorem readAt_target_typed (language : LanguageDef) (free : FreeTypeContext)
   rw [boundRead,valueRead] at localTyping
   exact localTyping
 
-/-- Every successful read of this child consumes an ordered prefix of origins. -/
-private abbrev ReadAtAccounts (language : LanguageDef) (bound : List TypeExpr)
-    (target : Pattern) : Prop :=
-  ∀ expected origins entries suffix,
-    readAt language bound expected target origins = some (entries,suffix) →
-    entries.map OutputOrigin.origin ++ suffix = origins
-
-private theorem readArguments_target_typed
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
-    (declaration : Nat) (label : String) (allArguments : List Pattern) (arguments : List Pattern) :
-    ∀ (parameterRows : List TermParam) (start : Nat) (origins : List TypedOrigin)
-      (entries : List OutputOrigin) (suffix : List TypedOrigin),
-      (∀ argument ∈ arguments, ReadAtAccounts language bound argument) →
-      LocallyTyped language free origins →
-      readArguments language bound declaration label allArguments start arguments parameterRows origins = some (entries,suffix) →
-      ArgumentsHaveTypes language free bound arguments parameterRows := by
-  intro parameters start origins entries suffix childAccount typed accepted
-  revert childAccount typed
-  refine readArguments_induct language bound declaration label allArguments _ ?_ ?_
-    start arguments parameters origins entries suffix accepted
-  · intro _ _ _ _
-    exact .nil
-  · intro _ argument _ parameter _ expected origins first afterFirst _ _ representation parameterRead firstRead recurse childAccount typed
-    have consumed := childAccount argument (.head _) expected origins first afterFirst firstRead
-    exact .cons ((matchesParameterRepresentation?_eq_true_iff parameter argument).mp representation)
-      parameterRead (readAt_target_typed language free bound expected argument typed firstRead)
-      (recurse (fun other member => childAccount other (.tail _ member))
-        (locallyTyped_suffix consumed typed))
-
-private theorem readElements_target_typed
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
-    (element : TypeExpr) (frame : TypingFrame) (kind : CollType) (allElements : List Pattern) (elements : List Pattern) :
-    ∀ (start : Nat) (origins : List TypedOrigin) (entries : List OutputOrigin) (suffix : List TypedOrigin),
-      (∀ item ∈ elements, ReadAtAccounts language bound item) →
-      LocallyTyped language free origins →
-      readElements language bound element frame kind allElements start elements origins = some (entries,suffix) →
-      ElementsHaveType language free bound elements element := by
-  intro start origins entries suffix childAccount typed accepted
-  revert childAccount typed
-  refine readElements_induct language bound element frame kind allElements _ ?_ ?_
-    start elements origins entries suffix accepted
-  · intro _ _ _ _
-    exact .nil bound element
-  · intro _ item _ origins first afterFirst _ _ firstRead recurse childAccount typed
-    have consumed := childAccount item (.head _) element origins first afterFirst firstRead
-    exact .cons (readAt_target_typed language free bound element item typed firstRead)
-      (recurse (fun other member => childAccount other (.tail _ member))
-        (locallyTyped_suffix consumed typed))
-
 /-- The actual normalization trace supplies local typing for every survivor
 from its independently typed original visit and the checked role reducer. -/
 theorem reduceAtTagged_survivors_locallyTyped
@@ -381,88 +300,99 @@ private theorem object_at_row {rows : List Pattern} {index : Nat} {item : Patter
   simp only [CanonicalBags.isObjectPatternList_eq_all,List.all_eq_true] at objects
   exact objects item (List.mem_of_getElem? atIndex)
 
-private theorem readArguments_supported_of
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
-    (declaration : Nat) (label : String) (allArguments : List Pattern) (allParameters : List TermParam)
-    (parentType : TypeExpr) (parent : Pattern)
-    (objects : isObjectPatternList allArguments = true)
-    (outer : ∀ index argument parameter expected inner,
-      allArguments[index]? = some argument → allParameters[index]? = some parameter →
-      parameterType? parameter = some expected →
-      Licensed language free OperationalPermissions.all bound expected argument inner →
-      Licensed language free OperationalPermissions.all bound parentType parent
-        (inner.wrapApplication declaration label allArguments index))
-    (arguments : List Pattern) :
-    ∀ (parameterRows : List TermParam) (start : Nat) (origins : List TypedOrigin)
+/-- A successful child read consumes an exact ordered prefix of original
+visits. Licensing the output sites also needs the complete local typing
+and object evidence. -/
+private abbrev ReadbackObservation (language : LanguageDef) (bound : List TypeExpr)
+    (expected : TypeExpr) (target : Pattern) (origins : List TypedOrigin)
+    (entries : List OutputOrigin) (suffix : List TypedOrigin) : Prop :=
+  entries.map OutputOrigin.origin ++ suffix = origins ∧
+  ∀ free, isObjectPattern target = true → LocallyTyped language free origins →
+    ∀ entry ∈ entries, Supported language free bound expected target entry
+
+/-- Read the argument spine once for all three observations. The frame license
+    is supplied after the full argument typing has been recovered. -/
+private theorem readArguments_observations
+    (language : LanguageDef) (bound : List TypeExpr) (declaration : Nat) (label : String)
+    (allArguments : List Pattern) (allParameters : List TermParam) (arguments : List Pattern) :
+    ∀ (parameters : List TermParam) (start : Nat) (origins : List TypedOrigin)
       (entries : List OutputOrigin) (suffix : List TypedOrigin),
-      allArguments.drop start = arguments → allParameters.drop start = parameterRows →
-      (∀ argument ∈ arguments, ReadAtAccounts language bound argument) →
-      (∀ argument ∈ arguments, ∀ expected origins entries suffix,
-        isObjectPattern argument = true → LocallyTyped language free origins →
-        readAt language bound expected argument origins = some (entries,suffix) →
-        ∀ entry ∈ entries, Supported language free bound expected argument entry) →
-      LocallyTyped language free origins →
-      readArguments language bound declaration label allArguments start arguments parameterRows origins = some (entries,suffix) →
-      ∀ entry ∈ entries, Supported language free bound parentType parent entry := by
-  intro parameters start origins entries suffix argumentSuffix parameterSuffix childAccount each typed accepted
-  revert argumentSuffix parameterSuffix childAccount each typed
+      allArguments.drop start = arguments → allParameters.drop start = parameters →
+      (∀ arg ∈ arguments, ∀ ty input output rest, readAt language bound ty arg input = some (output,rest) →
+        ReadbackObservation language bound ty arg input output rest) →
+      readArguments language bound declaration label allArguments start arguments parameters origins = some (entries,suffix) →
+      (entries.map OutputOrigin.origin ++ suffix = origins) ∧
+      ∀ free, LocallyTyped language free origins →
+        ArgumentsHaveTypes language free bound arguments parameters ∧
+        ∀ parentType parent, isObjectPatternList allArguments = true →
+          (∀ index arg param ty inner, allArguments[index]? = some arg → allParameters[index]? = some param →
+            parameterType? param = some ty → Licensed language free OperationalPermissions.all bound ty arg inner →
+            Licensed language free OperationalPermissions.all bound parentType parent
+              (inner.wrapApplication declaration label allArguments index)) →
+          ∀ entry ∈ entries, Supported language free bound parentType parent entry := by
+  intro parameters start origins entries suffix atArgs atParams each accepted
+  revert atArgs atParams each
   refine readArguments_induct language bound declaration label allArguments _ ?_ ?_
     start arguments parameters origins entries suffix accepted
-  · intro _ _ _ _ _ _ _ entry member
-    cases member
-  · intro start argument _ parameter _ expected origins first afterFirst _ _ _ parameterRead firstRead recurse
-      argumentSuffix parameterSuffix childAccount each typed entry member
-    rcases List.mem_append.mp member with inFirst | inLater
+  · intro _ _ _ _ _
+    exact ⟨rfl, fun _ _ => ⟨.nil, by intro _ _ _ _ _ member; cases member⟩⟩
+  · intro index arg _ param _ ty input first afterFirst later rest representation rowType firstRead recurse
+      argsSuffix paramsSuffix each
+    have head := each arg (.head _) ty input first afterFirst firstRead
+    have tail := recurse (suffix_tail argsSuffix) (suffix_tail paramsSuffix)
+      (fun child member => each child (.tail _ member))
+    refine ⟨wrapped_append_account _ head.1 tail.1, ?_⟩
+    intro free typed
+    have later := tail.2 free (locallyTyped_suffix head.1 typed)
+    refine ⟨.cons ((matchesParameterRepresentation?_eq_true_iff param arg).mp representation) rowType
+      (readAt_target_typed language free bound ty arg typed firstRead) later.1, ?_⟩
+    intro parentType parent objects outer entry mem
+    rcases List.mem_append.mp mem with inFirst | inLater
     · obtain ⟨child,childMember,rfl⟩ := List.mem_map.mp inFirst
-      have atArgument := suffix_head argumentSuffix
-      have atParameter := suffix_head parameterSuffix
-      obtain ⟨licensed,metadata⟩ := each argument (.head _) expected origins first afterFirst
-        (object_at_row objects atArgument) typed firstRead child childMember
-      exact ⟨outer start argument parameter expected child.site atArgument atParameter parameterRead licensed,metadata⟩
-    · have consumed := childAccount argument (.head _) expected origins first afterFirst firstRead
-      exact recurse (suffix_tail argumentSuffix) (suffix_tail parameterSuffix)
-        (fun other member => childAccount other (.tail _ member))
-        (fun item itemMember => each item (.tail _ itemMember))
-        (locallyTyped_suffix consumed typed) entry inLater
+      have argAt := suffix_head argsSuffix
+      have paramAt := suffix_head paramsSuffix
+      obtain ⟨licensed,metadata⟩ := head.2 free (object_at_row objects argAt) typed child childMember
+      exact ⟨outer index arg param ty child.site argAt paramAt rowType licensed,metadata⟩
+    · exact later.2 parentType parent objects outer entry inLater
 
-private theorem readElements_supported_of
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
-    (element : TypeExpr) (frame : TypingFrame) (kind : CollType) (allElements : List Pattern)
-    (parentType : TypeExpr) (parent : Pattern)
-    (objects : isObjectPatternList allElements = true)
-    (outer : ∀ index item inner, allElements[index]? = some item →
-      Licensed language free OperationalPermissions.all bound element item inner →
-      Licensed language free OperationalPermissions.all bound parentType parent
-        (inner.wrapCollection frame kind allElements index))
-    (elements : List Pattern) :
+/-- The same ordered-prefix algebra for children with a uniform element type. -/
+private theorem readElements_observations
+    (language : LanguageDef) (bound : List TypeExpr) (element : TypeExpr) (frame : TypingFrame)
+    (kind : CollType) (allElements : List Pattern) (elements : List Pattern) :
     ∀ (start : Nat) (origins : List TypedOrigin) (entries : List OutputOrigin) (suffix : List TypedOrigin),
       allElements.drop start = elements →
-      (∀ item ∈ elements, ReadAtAccounts language bound item) →
-      (∀ item ∈ elements, ∀ origins entries suffix,
-        isObjectPattern item = true → LocallyTyped language free origins →
-        readAt language bound element item origins = some (entries,suffix) →
-        ∀ entry ∈ entries, Supported language free bound element item entry) →
-      LocallyTyped language free origins →
+      (∀ item ∈ elements, ∀ input output rest, readAt language bound element item input = some (output,rest) →
+        ReadbackObservation language bound element item input output rest) →
       readElements language bound element frame kind allElements start elements origins = some (entries,suffix) →
-      ∀ entry ∈ entries, Supported language free bound parentType parent entry := by
-  intro start origins entries suffix elementSuffix childAccount each typed accepted
-  revert elementSuffix childAccount each typed
+      (entries.map OutputOrigin.origin ++ suffix = origins) ∧
+      ∀ free, LocallyTyped language free origins →
+        ElementsHaveType language free bound elements element ∧
+        ∀ parentType parent, isObjectPatternList allElements = true →
+          (∀ index item inner, allElements[index]? = some item →
+            Licensed language free OperationalPermissions.all bound element item inner →
+            Licensed language free OperationalPermissions.all bound parentType parent
+              (inner.wrapCollection frame kind allElements index)) →
+          ∀ entry ∈ entries, Supported language free bound parentType parent entry := by
+  intro start origins entries suffix elementSuffix each accepted
+  revert elementSuffix each
   refine readElements_induct language bound element frame kind allElements _ ?_ ?_
     start elements origins entries suffix accepted
-  · intro _ _ _ _ _ _ entry member
-    cases member
-  · intro start item _ origins first afterFirst _ _ firstRead recurse elementSuffix childAccount each typed entry member
-    rcases List.mem_append.mp member with inFirst | inLater
+  · intro _ _ _ _
+    exact ⟨rfl, fun _ _ => ⟨.nil bound element, by intro _ _ _ _ _ member; cases member⟩⟩
+  · intro index item _ input first afterFirst later rest firstRead recurse elementSuffix each
+    have head := each item (.head _) input first afterFirst firstRead
+    have tail := recurse (suffix_tail elementSuffix) (fun child member => each child (.tail _ member))
+    refine ⟨wrapped_append_account _ head.1 tail.1, ?_⟩
+    intro free typed
+    have later := tail.2 free (locallyTyped_suffix head.1 typed)
+    refine ⟨.cons (readAt_target_typed language free bound element item typed firstRead) later.1, ?_⟩
+    intro parentType parent objects outer entry mem
+    rcases List.mem_append.mp mem with inFirst | inLater
     · obtain ⟨child,childMember,rfl⟩ := List.mem_map.mp inFirst
-      have atItem := suffix_head elementSuffix
-      obtain ⟨licensed,metadata⟩ := each item (.head _) origins first afterFirst
-        (object_at_row objects atItem) typed firstRead child childMember
-      exact ⟨outer start item child.site atItem licensed,metadata⟩
-    · have consumed := childAccount item (.head _) element origins first afterFirst firstRead
-      exact recurse (suffix_tail elementSuffix)
-        (fun other member => childAccount other (.tail _ member))
-        (fun item member => each item (.tail _ member))
-        (locallyTyped_suffix consumed typed) entry inLater
+      have itemAt := suffix_head elementSuffix
+      obtain ⟨licensed,metadata⟩ := head.2 free (object_at_row objects itemAt) typed child childMember
+      exact ⟨outer index item child.site itemAt licensed,metadata⟩
+    · exact later.2 parentType parent objects outer entry inLater
 
 private theorem after_root_supported
     {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
@@ -562,29 +492,20 @@ private theorem readAt_observations (language : LanguageDef) (target : Pattern) 
                   subst expected
                   simp only [Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
                   obtain ⟨⟨children,last⟩,childRead,returned⟩ := accepted
-                  have childAccount : ∀ argument ∈ arguments, ReadAtAccounts language bound argument :=
-                    fun argument member expected origins entries suffix read =>
-                      (recurse argument member bound expected origins entries suffix read).1
-                  have account := readArguments_account_of language bound declaration rule.label arguments arguments
-                    rule.params 0 remaining children last childAccount childRead
-                  refine ⟨after_root_account rfl returned account, ?_⟩
+                  have observed := readArguments_observations language bound declaration rule.label
+                    arguments rule.params arguments rule.params 0 remaining children last rfl rfl
+                    (fun arg member ty input output rest read => recurse arg member bound ty input output rest read)
+                    childRead
+                  refine ⟨after_root_account rfl returned observed.1, ?_⟩
                   intro free object typed
-                  have remainingTyped := locallyTyped_suffix (first := [origin]) rfl typed
+                  have childrenObserved := observed.2 free (locallyTyped_suffix (first := [origin]) rfl typed)
                   have ordinary : ¬ UsesBareCollection rule :=
                     fun bare => Bool.false_ne_true (notBare.symm.trans ((usesBareCollection?_eq_true_iff rule).mpr bare))
-                  have argumentsTyped := readArguments_target_typed language free bound declaration rule.label
-                    arguments arguments rule.params 0 remaining children last childAccount remainingTyped childRead
-                  have childrenSupported := readArguments_supported_of language free bound declaration rule.label
-                    arguments rule.params (.base rule.category) (.apply rule.label arguments)
-                    (by simpa only [isObjectPattern] using object)
-                    (fun index argument parameter parameterType inner selected selectedParameter parameterRead licensed =>
-                      .application (List.mk_mem_zipIdx_iff_getElem?.mpr declared) ordinary argumentsTyped
-                        (by simpa only [isObjectPattern] using object)
-                        selected selectedParameter parameterRead (.inl rfl) licensed)
-                    arguments rule.params 0 remaining children last rfl rfl childAccount
-                    (fun argument member expected origins entries suffix object typed read =>
-                      (recurse argument member bound expected origins entries suffix read).2 free object typed)
-                    remainingTyped childRead
+                  have objects : isObjectPatternList arguments = true := by simpa only [isObjectPattern] using object
+                  have childrenSupported := childrenObserved.2 (.base rule.category) (.apply rule.label arguments)
+                    objects (fun _ _ _ _ _ selected selectedParam roleRead licensed =>
+                      .application (List.mk_mem_zipIdx_iff_getElem?.mpr declared) ordinary childrenObserved.1
+                        objects selected selectedParam roleRead (.inl rfl) licensed)
                   exact after_root_supported returned (rootSupported free object typed) childrenSupported
                 · cases accepted
           · cases accepted
@@ -656,27 +577,20 @@ private theorem readAt_observations (language : LanguageDef) (target : Pattern) 
           obtain ⟨rfl,_,_,_,frame,element,children,admitted,childRead,rfl⟩ :=
             (readAt_collection_eq_some_iff language bound expected kind elements rest
               origin remaining entries suffix).mp accepted
-          have childAccount : ∀ item ∈ elements, ReadAtAccounts language bound item :=
-            fun item member expected origins entries suffix read =>
-              (recurse item member bound expected origins entries suffix read).1
-          have account := readElements_account_of language bound element frame kind elements elements
-            0 remaining children suffix (fun item member => childAccount item member element) childRead
-          refine ⟨after_root_account rfl rfl account, ?_⟩
+          have observed := readElements_observations language bound element frame kind elements elements
+            0 remaining children suffix rfl
+            (fun item member input output rest read => recurse item member bound element input output rest read)
+            childRead
+          refine ⟨after_root_account rfl rfl observed.1, ?_⟩
           intro free object typed
           have rootSupported := readAt_head_supported language free bound expected
             (.collection kind elements none) origin remaining object typed accepted
-          have remainingTyped := locallyTyped_suffix (first := [origin]) rfl typed
+          have childrenObserved := observed.2 free (locallyTyped_suffix (first := [origin]) rfl typed)
           have objects : isObjectPatternList elements = true := by
             simpa only [isObjectPattern,Option.isNone_none,Bool.true_and] using object
-          have childrenTyped := readElements_target_typed language free bound element frame
-            kind elements elements 0 remaining children suffix childAccount remainingTyped childRead
-          have liftChild := admitted.license_child free bound elements childrenTyped objects
           exact after_root_supported (suffix := suffix) rfl rootSupported
-            (readElements_supported_of language free bound element frame kind elements expected
-              (.collection kind elements none) objects liftChild elements 0 remaining children suffix rfl childAccount
-              (fun item member origins entries suffix object typed read =>
-                (recurse item member bound element origins entries suffix read).2 free object typed)
-              remainingTyped childRead)
+            (childrenObserved.2 expected (.collection kind elements none) objects
+              (admitted.license_child free bound elements childrenObserved.1 objects))
 
 /-- Every successful subtree read consumes exactly its original prefix.
 Neither missing entries nor equal values allow a source visit to be reused. -/
@@ -832,3 +746,5 @@ theorem reduceAtTagged_readOutput_capture
 
 
 end Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites
+
+end

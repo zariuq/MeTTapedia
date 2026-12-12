@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveHomEquivalence
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveHomEquivalence
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
 # The free-forgetful adjunction for the conjunctive stratum
@@ -15,6 +17,9 @@ The category retains all theory objects and identifies only weak maps through
 compatible natural isomorphisms. This is one logical stratum, not a claim
 about modal or structural generators.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
-import Mettapedia.Computability.RegularLanguages.RegexSelectionCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
+public import Mettapedia.Computability.RegularLanguages.RegexSelectionCorrespondence
 
 /-!+# The actual symbolic regex program as a finite tagged graph
 
@@ -7,6 +9,8 @@ Owned states are actual emitted definition addresses. The compiler's closed
 targets and unique definitions justify instruction interpretation; no parser,
 second pattern compiler, or implicit repair of missing targets is involved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -280,11 +284,11 @@ theorem compiled_graph_ne_incomplete (pattern : Pattern) {length : Nat}
 
 namespace Controls
 
-private def initial (pattern : Pattern) (length : Nat) :
+def initial (pattern : Pattern) (length : Nat) :
     RegexTaggedGraph.Thread (Owned (compile pattern)) length :=
   ⟨(⟨.root, compile_entry_owned pattern⟩, 0), fun _ => none, []⟩
 
-private def testProbe (length : Nat) (holds : String → Fin (length + 1) → Bool) :
+def testProbe (length : Nat) (holds : String → Fin (length + 1) → Bool) :
     OrderedGraphSearch.Probe CharacterClass String length :=
   ⟨fun class_ position =>
       if position.val < length then
@@ -295,21 +299,21 @@ private def testProbe (length : Nat) (holds : String → Fin (length + 1) → Bo
       else false,
     holds⟩
 
-private def observed {pattern : Pattern} {length : Nat} :
+def observed {pattern : Pattern} {length : Nat} :
     RegexPikeVM.Result (RegexTaggedGraph.Thread (Owned (compile pattern)) length) Unit →
       Option (Nat × Option Nat × Option Nat)
   | .incomplete | .finished none => none
   | .finished (some (thread, _)) =>
       some (thread.point.2.val, (thread.registers 2).map Fin.val, (thread.registers 3).map Fin.val)
 
-private def captureThenLiteral : Pattern := .seq (.capture 1 (.literal 97)) (.literal 98)
+def captureThenLiteral : Pattern := .seq (.capture 1 (.literal 97)) (.literal 98)
 
 theorem actual_compiled_graph_selects_capture_and_full_span :
     observed (RegexPikeVM.run (graphOf (checkedCompile captureThenLiteral))
       (testProbe 2 (fun _ _ => false)) RegexPikeVM.atInputEnd 100 3 [initial captureThenLiteral 2]) =
       some (2, some 0, some 1) := by decide
 
-private def assertedCapture : Pattern := .seq (.capture 1 .epsilon) (.assertion "input-end")
+def assertedCapture : Pattern := .seq (.capture 1 .epsilon) (.assertion "input-end")
 
 theorem actual_compiled_graph_executes_successful_assertion :
     observed (RegexPikeVM.run (graphOf (checkedCompile assertedCapture))

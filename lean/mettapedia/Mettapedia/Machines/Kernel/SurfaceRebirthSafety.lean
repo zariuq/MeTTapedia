@@ -10,6 +10,11 @@
   3. Unsettled retirement blocks registration rather than silently aliasing a live handle.
   4. User-initiated close guards remain preserved for dead or already-closing slots.
 -/
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+@[expose] public section
+
 namespace Mettapedia.Machines.Kernel.SurfaceRebirthSafety
 
 /-- Lifecycle phase of a slot-hosted presented resource. -/
@@ -18,13 +23,15 @@ inductive ResourcePhase where
   | active
   | closing
   | retired
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.SurfaceRebirthSafety.ResourcePhase
 
 /-- Explicit settlement status of a backend retirement/deactivation obligation. -/
 inductive Settlement where
   | settled
   | unsettled
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.SurfaceRebirthSafety.Settlement
 
 /-- Reusable custody slot parameterized over an arbitrary generation/incarnation type `Inc`. -/
 structure SlotState (Inc : Type) where
@@ -33,7 +40,8 @@ structure SlotState (Inc : Type) where
   closePending  : Bool
   phase         : ResourcePhase
   backendActive : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.SurfaceRebirthSafety.SlotState
 
 /-- User-initiated close policy: allowed iff a live, non-closing owner holds an active resource. -/
 def userCloseAllowed {Inc : Type} (s : SlotState Inc) : Bool :=
@@ -78,7 +86,8 @@ inductive RegisterResult (Inc : Type) where
   | accept (s : SlotState Inc)
   | rejectAlreadyRegistered
   | rejectWrongIncarnation
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.SurfaceRebirthSafety.RegisterResult
 
 /-- Resource registration: requires matching live incarnation and zero residual presentation state. -/
 def register {Inc : Type} [DecidableEq Inc] (s : SlotState Inc) (caller : Inc) :

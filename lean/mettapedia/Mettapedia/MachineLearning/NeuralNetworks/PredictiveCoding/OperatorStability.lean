@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
-import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
+public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # Full-spectrum stability of predictive-coding residual operators
@@ -10,6 +12,8 @@ The stability criterion here applies to arbitrary elements of a complex
 Banach algebra.  It therefore includes nonnormal finite matrices and block
 continuous-linear operators; diagonalization or a modal basis is not assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

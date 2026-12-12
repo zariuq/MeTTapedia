@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneComparison
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneSyntaxTransport
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneComparison
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneSyntaxTransport
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneFormation
 
 /-!
 # Checked generation of arbitrary native operator fixed points
@@ -11,6 +13,9 @@ the independent least and greatest fixed points of that actual operator.
 Every finite native typing and monotonicity derivation yields accepted
 certificates for this same executable generation interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

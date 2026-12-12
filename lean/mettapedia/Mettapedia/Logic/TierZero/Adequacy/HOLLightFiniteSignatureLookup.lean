@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.DeclarationTable
-import Mettapedia.Languages.OpenTheory.SyntaxEncoding
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.DeclarationTable
+public import Mettapedia.Languages.OpenTheory.SyntaxEncoding
 
 /-!
 # Existing finite declaration tables recover the exact source signature
@@ -9,6 +11,9 @@ keys. The registered/complete fields of the original finite table owners
 prove equality with the original function-valued signature. No printed-name
 guess or replay of declaration history is needed to recover that function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

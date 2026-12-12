@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestOccurrenceTyping
-import Mettapedia.GSLT.Examples.ScopedRhoBinding
-import Mettapedia.GSLT.Examples.TypedOccurrenceSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestOccurrenceTyping
+public import Mettapedia.GSLT.Examples.ScopedRhoBinding
+public import Mettapedia.GSLT.Examples.TypedOccurrenceSubstitution
 
 /-!
 # Authored collection-rest addresses
@@ -10,6 +12,9 @@ many-sorted schema places a bag rest below a lambda binder. The general
 address theorem extracts their actual typed collection sites and binder
 prefixes. Ordinary term holes and absent rests remain distinct controls.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Examples.TypedRestOccurrenceAddress
 
@@ -22,8 +27,8 @@ open Mettapedia.OSLF.MeTTaIL.RestOccurrenceAddress
 
 set_option autoImplicit false
 
-private abbrev atom : TypeExpr := .base "Atom"
-private abbrev proc : TypeExpr := .base "Proc"
+abbrev atom : TypeExpr := .base "Atom"
+abbrev proc : TypeExpr := .base "Proc"
 
 theorem rhoLeftRestSummary :
     (restSiteAt? scopedCommRewrite.left [2]).map
@@ -89,7 +94,7 @@ theorem rhoRightRestTyped :
     decoded, nameEq, focusTyped, lookup, by simpa using prefixEq,
     prefixLength, runtimeDepth⟩
 
-private def restFree : WellSorted.FreeTypeContext :=
+def restFree : WellSorted.FreeTypeContext :=
   WellSorted.FreeTypeContext.ofList
     [("rest", .collection .hashBag proc)]
 

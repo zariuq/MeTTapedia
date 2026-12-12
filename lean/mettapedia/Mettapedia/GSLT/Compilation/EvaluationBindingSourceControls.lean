@@ -1,8 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
-import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+public import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+public meta import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
 
 /-! # Forward admission and preservation of a captured body -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.Controls
 open Mettapedia.OSLF.MeTTaIL

@@ -11,8 +11,11 @@ Proper assertions that FAIL when declensions are wrong.
 1. "pes" genitive: produces "pese", should be "psa" (irregular stem alternation)
 2. "okno" gen pl: produces "okn", should be "oken" (epenthetic e for consonant clusters)
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Tests
 

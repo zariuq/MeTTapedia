@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.GenericJoinRegions
-import Mettapedia.Machines.Cursor.PrefixProjectionIndex
-import Mathlib.Data.List.Sublists
+module
+
+public import Mettapedia.GSLT.Dynamics.GenericJoinRegions
+public import Mettapedia.Machines.Cursor.PrefixProjectionIndex
+public import Mathlib.Data.List.Sublists
 
 /-!
 # Source-derived layouts for conditioned factor projections
@@ -11,6 +13,8 @@ only when the captured environment supplies a value. Repeated variables keep
 all their column tests. A prefix index prepared for this layout returns the
 same conditioned projection as the independent source-row filter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

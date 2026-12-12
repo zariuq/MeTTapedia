@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Laws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Irrelevance
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Laws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Irrelevance
 
 /-!
 # Simple inductive types are families
@@ -16,6 +18,8 @@ is convertible to itself (`simple_eqTy`). The hypotheses the laws of the family 
 for hold at this reading (`simpleFamily_rigid` and the others), so the laws of the family
 pack specialise to simple inductive types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

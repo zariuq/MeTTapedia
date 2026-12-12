@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyReturn
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyReturn
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnSyntax
 
 /-!
 # Held-body execution and policy-separation controls
@@ -12,6 +14,9 @@ body mode and native execution escapes still require their own bridge.
 The RHS contains an actual effect or failure expression, so replacing
 quotation by eager execution is observably wrong.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 24000

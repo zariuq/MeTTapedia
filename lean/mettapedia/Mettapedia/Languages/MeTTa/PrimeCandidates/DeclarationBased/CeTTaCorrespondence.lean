@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OutcomeContract
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OutcomeContract
 
 /-!
 # Native authority correspondence and run gates
@@ -12,6 +14,9 @@ Only checked refutation may remove a candidate occurrence from learning.
 Only checked establishment may authorize execution.  Operational faults stay
 outside the semantic outcome and authorize neither action.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

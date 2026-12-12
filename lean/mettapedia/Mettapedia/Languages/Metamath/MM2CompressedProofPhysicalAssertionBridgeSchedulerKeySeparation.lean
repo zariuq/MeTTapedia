@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDataKeySeparation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDataKeySeparation
 
 /-!
 # Assertion-scheduler key separation
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDa
 Every predecessor scheduler directive is physically distinct from the
 captured normal-dispatch bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

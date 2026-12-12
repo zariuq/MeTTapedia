@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.AuthoredSortedGSLT
-import Mettapedia.GSLT.Corpus.UnivAlg
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.AuthoredSortedGSLT
+public import Mettapedia.GSLT.Corpus.UnivAlg
+
+@[expose] public section
 
 /-!
 # Controls: the checks of the compiled GSLT

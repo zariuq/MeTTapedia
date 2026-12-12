@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedFormationSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedFormationSemantics
 
 /-!
 # Universe and formation semantics for the cold PeTTa call-guard compiler
@@ -18,6 +21,9 @@ This layer does not interpret introduction or elimination.  In particular,
 it does not use generated derivability, checker acceptance, the call-guard
 reference executor, or a target implementation as semantic meaning.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

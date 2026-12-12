@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Logic.ContextHML
-import Mettapedia.GSLT.Causality.Trace
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Logic.ContextHML
+public import Mettapedia.GSLT.Causality.Trace
 
 /-!
 # Synchronization Trees and Causal Structure
@@ -30,6 +32,8 @@ open tree is a pure interface: it does nothing alone but responds to everything.
 - Milner, "Communication and Concurrency"
 - Bombelli, Lee, Meyer, Sorkin, "Space-Time as a Causal Set"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 

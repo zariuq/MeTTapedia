@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEmbedding
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEmbedding
 
 /-!
 # Executed first-class closure and sharing discriminators
@@ -10,6 +12,9 @@ faults but classify closure values; full closures, heap entries and receipts
 remain in the frontier. Native terms here are raw syntax. The controls are
 execution evidence, not an independent claim of native logical admission.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 
@@ -261,13 +266,13 @@ theorem sequence_unit_does_not_preserve_full_frontier :
 
 namespace EmbeddedReplay
 
-private def duplicateOld : ScopedNeedMachine.NeedMachine Nat Unit Nat Unit Unit 0 where
+def duplicateOld : ScopedNeedMachine.NeedMachine Nat Unit Nat Unit Unit 0 where
   world := ⟨0, [], .empty, .empty, 0, 0⟩
   control := .run (.evaluate
     ⟨0, 0, .choose (.returnValue (.head 10)) (.returnValue (.head 10)), ids, Fin.elim0⟩
     .done) []
 
-private def paths :=
+def paths :=
   NeedLocalSteps.pathMachine machineExtension (PolarizedNeedEmbedding.representation.mapMachine duplicateOld)
 
 /-- Equal producer bodies retain two concrete branch indices. Three machine

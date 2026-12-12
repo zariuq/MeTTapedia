@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoTyping
 
 /-!
 # Object representation through the selected reflective operation
@@ -7,6 +9,9 @@ These structural laws retain canonical binder metadata and exclude pending
 schema substitutions and open tails. They are independent of scoped typing
 and apply to every reflective declaration on the shared Pattern carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

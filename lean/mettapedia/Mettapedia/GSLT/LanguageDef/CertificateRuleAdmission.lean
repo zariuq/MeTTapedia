@@ -1,8 +1,13 @@
-import Mettapedia.Computability.CommonArenaDispatch
-import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
-import Mettapedia.Computability.RetainedWordExecution
-import Mettapedia.Computability.FramedWordValidation
-import Mettapedia.GSLT.LanguageDef.PatternScopeExecution
+module
+
+public import Mettapedia.Computability.CommonArenaDispatch
+public import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+public import Mettapedia.Computability.RetainedWordExecution
+public import Mettapedia.Computability.FramedWordValidation
+public import Mettapedia.GSLT.LanguageDef.PatternScopeExecution
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Executed lookup of authored certificate rules
@@ -20,6 +25,8 @@ the original source checker; deeper formals retain their declared depths.
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+
+open scoped Mettapedia.Tools.IdentityHandoff
 open Mettapedia.OSLF.Binding.WireCodec Mettapedia.OSLF.Binding.WireCodec.Binary
 open Mettapedia.OSLF.MeTTaIL.Syntax InferenceChecker InferenceExtension
 open Mettapedia.Computability Turing Polynomial
@@ -250,11 +257,7 @@ noncomputable def argumentOutputs (arity : Nat) (ruleInstance : RuleInstance) :
     (argumentOutput arity ruleInstance)
     (4 * (encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 3)
     (7 * (encodeWith (Codec.list CertificateDataEncoding.patternCodec) ruleInstance.arguments).length + 8 + 1)
-    selectedArguments (by
-      change TM2OutputsInTime (StackMachineComposition.Dispatch.machine
-          (CertificateArgumentFraming.Execution.machine arity) statusAccepted [some 0])
-        (((1 : Alphabet) :: encodeWith (Codec.list CertificateDataEncoding.patternCodec) ruleInstance.arguments).map id) _ _
-      simpa only [List.map_id_fun, id_eq] using dispatched)
+    selectedArguments (identity_handoff% (dispatched))
   apply WordEqualityMachine.within joined
   have bounded := arguments_length_le ruleInstance
   simp only [List.length_cons]
@@ -792,7 +795,7 @@ noncomputable def dispatchOutputs (definition : CalculusLanguageDef) (ruleInstan
   | none =>
     have refused := StackMachineComposition.Dispatch.outputs_refused ArgumentScope.machine
       scopeAccepted [.inr false] (some (0 : Alphabet)) [] (by rfl)
-    apply WordEqualityMachine.within (by
+    apply WordEqualityMachine.within (bound := (([] : List (Option Alphabet)).length + 2)) (by
       simpa only [scopeDispatcher, admissionOutput_eq, found, CertificateArgumentFraming.statusWire,
         scopeOutput, scopeResult, scopeTail, Option.isSome_none, Bool.false_and,
         Option.map_none, Option.getD_none, TM2OutputsInTime] using refused)
@@ -805,7 +808,7 @@ noncomputable def dispatchOutputs (definition : CalculusLanguageDef) (ruleInstan
       (ArgumentScope.output ruleInstance.arguments)
       (20020 * ((ArgumentScope.vector ruleInstance.arguments).length + 1)^2)
       (by rfl) (ArgumentScope.outputs ruleInstance.arguments)
-    apply WordEqualityMachine.within (by
+    apply WordEqualityMachine.within (bound := (20020 * ((ArgumentScope.vector ruleInstance.arguments).length + 1)^2 + 1)) (by
       simpa only [scopeDispatcher, admissionOutput_eq, found, CertificateArgumentFraming.statusWire,
         scopeOutput, scopeResult, scopeTail, Option.isSome_some, Bool.true_and,
         Option.map_some, Option.getD_some, ArgumentScope.output, TM2OutputsInTime] using admitted)
@@ -856,9 +859,7 @@ noncomputable def scopeOutputs (definition : CalculusLanguageDef) (ruleInstance 
     (admissionOutput definition ruleInstance) (scopeOutput definition ruleInstance)
     (29 * (encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 39)
     (20020 * ((encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 1)^2 + 2)
-    (admissionOutputs definition ruleInstance) (by
-      change TM2OutputsInTime scopeDispatcher ((admissionOutput definition ruleInstance).map id) _ _
-      simpa only [List.map_id_fun, id_eq] using dispatchOutputs definition ruleInstance)
+    (admissionOutputs definition ruleInstance) (identity_handoff% (dispatchOutputs definition ruleInstance))
   apply WordEqualityMachine.within joined
   have size := framing_length_le definition ruleInstance
   nlinarith
@@ -893,7 +894,9 @@ noncomputable def savedOutputs (definition : CalculusLanguageDef) (ruleInstance 
     (scopeTail definition ruleInstance)
     (20100 * ((encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 1)^2)
     (scopeOutputs definition ruleInstance)
-  apply WordEqualityMachine.within (by
+  apply WordEqualityMachine.within (bound := (20100 * ((encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 1)^2 +
+      3 * (encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length +
+      (scopeTail definition ruleInstance).length + 5)) (by
     simpa only [savedMachine, savedOutput, readScope, TM2OutputsInTime] using saved)
   have size := scopeTail_length_le definition ruleInstance
   nlinarith
@@ -941,10 +944,7 @@ noncomputable def relookupOutputs (definition : CalculusLanguageDef) (ruleInstan
     (2 * (savedOutput definition ruleInstance).length +
       2 * (encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 2)
     (12 * (encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 15)
-    projected (by
-      change TM2OutputsInTime (CertificateRuleAdmission.machine definition)
-        ((encodeWith CertificateDataEncoding.instanceCodec ruleInstance).map id) _ _
-      simpa only [List.map_id_fun, id_eq] using CertificateRuleAdmission.outputs definition ruleInstance)
+    projected (identity_handoff% (CertificateRuleAdmission.outputs definition ruleInstance))
   convert joined using 1
   all_goals first
     | rfl
@@ -1015,9 +1015,7 @@ noncomputable def outputs (definition : CalculusLanguageDef) (ruleInstance : Rul
     (savedOutput definition ruleInstance) (output definition ruleInstance)
     (20120 * ((encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 1)^2)
     (22 * (encodeWith CertificateDataEncoding.instanceCodec ruleInstance).length + 29)
-    (savedOutputs definition ruleInstance) (by
-      change TM2OutputsInTime (selectedMachine definition) ((savedOutput definition ruleInstance).map id) _ _
-      simpa only [List.map_id_fun, id_eq] using selectedOutputs definition ruleInstance)
+    (savedOutputs definition ruleInstance) (identity_handoff% (selectedOutputs definition ruleInstance))
   apply WordEqualityMachine.within joined
   simp only [savedOutput, List.length_cons, List.length_map]
   nlinarith

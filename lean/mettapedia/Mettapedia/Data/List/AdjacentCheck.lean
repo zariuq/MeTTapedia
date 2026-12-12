@@ -1,7 +1,11 @@
-import Mathlib.Data.List.Chain
+module
+
+public import Mathlib.Data.List.Chain
 
 /-! A Boolean scan for a relational chain, with the relational proof kept out
 of the computed result. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -72,13 +76,31 @@ theorem append {relation : α → α → Prop} {left right : List (List α)}
 
 end OrderedChunks
 
+/-- Join two checked label blocks without revisiting their rows. -/
+theorem all_flatten_append_true {left right : List (List α)} {test : α → Bool}
+    (leftChecked : left.flatten.all test = true) (rightChecked : right.flatten.all test = true) :
+    (left ++ right).flatten.all test = true := by
+  rw [List.flatten_append, List.all_append, leftChecked, rightChecked] <;> rfl
+
 section Controls
 
-example : checkAdjacent (fun a b : String => decide (a < b)) ["aa", "ab", "ba"] = true := rfl
+theorem decide_string_lt_toList (left right : String) :
+    decide (left < right) = decide (left.toList < right.toList) := by
+  apply Bool.eq_iff_iff.mpr
+  simpa only [decide_eq_true_eq] using (String.toList_lt_toList_iff (s := left) (t := right)).symm
 
-example : checkAdjacent (fun a b : String => decide (a < b)) ["aa", "aa", "ba"] = false := rfl
 
-example : checkAdjacent (fun a b : String => decide (a < b)) ["ab", "aa", "ba"] = false := rfl
+example : checkAdjacent (fun a b : String => decide (a < b)) ["aa", "ab", "ba"] = true := by
+  simp only [decide_string_lt_toList]
+  decide +kernel
+
+example : checkAdjacent (fun a b : String => decide (a < b)) ["aa", "aa", "ba"] = false := by
+  simp only [decide_string_lt_toList]
+  decide +kernel
+
+example : checkAdjacent (fun a b : String => decide (a < b)) ["ab", "aa", "ba"] = false := by
+  simp only [decide_string_lt_toList]
+  decide +kernel
 
 
 end Controls

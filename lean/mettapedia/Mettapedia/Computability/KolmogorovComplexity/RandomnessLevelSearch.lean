@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureRandomness
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureRandomness
 
 /-!
 # Stable effective enumeration of finite randomness-test levels
@@ -9,6 +11,8 @@ Published indices never change when an earlier-in-lexicographic-order string
 is discovered later. The decoder searches for its fixed index, not for the
 final sorted level set, whose completion is generally undecidable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinDefectFormula
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinDefectFormula
 
 /-!
 # P vs NP grassroots: finite-coin tolerance quantization
@@ -13,6 +15,8 @@ to exact balanced fibers.  This is a bottom-up obstruction to repairing a
 balanced-fiber finite-coin recoding by asking for only a very small approximate
 independence slack.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

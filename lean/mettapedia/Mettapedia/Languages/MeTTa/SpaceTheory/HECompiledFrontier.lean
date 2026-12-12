@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFrontierTransport
-import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFrontierTransport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
 
 /-!
 # HE snapshot compilation with relocated occurrence evidence
@@ -14,6 +16,9 @@ Selection, scoped typing, grounded operations, return, and publication
 use the original rules and reached world. The theorem preserves all
 seven observations of that same rule program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

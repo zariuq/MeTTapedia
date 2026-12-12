@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverLowerBounds
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverLowerBounds
 
 /-!
 # PNP `Kpoly` section-backed finite-probe pullback anchors
@@ -7,6 +9,8 @@ This module packages the section-backed finite-probe lower bounds and negative
 forms for finite covers, representative covers, quotient-code presentations,
 and clocked finite-learning payloads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

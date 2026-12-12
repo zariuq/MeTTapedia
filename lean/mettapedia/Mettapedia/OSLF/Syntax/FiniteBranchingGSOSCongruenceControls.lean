@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCongruence
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCongruence
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
 
 /-!
 # Distinct choice contexts and a stopped-state separator
@@ -10,6 +12,8 @@ and their repeated occurrences in nested choice contexts. An independent
 syntax fold distinguishes the complete terms, while stopped and enabled
 terms fail even the action-availability consequence of bisimilarity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

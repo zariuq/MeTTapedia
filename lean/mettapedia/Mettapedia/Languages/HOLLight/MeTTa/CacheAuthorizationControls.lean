@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorization
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorization
 
 /-!
 # Constructed authored-cache evidence and refusal controls
@@ -7,6 +9,9 @@ A source event constructs an authorized theorem in the actual primitive
 declaration context. Its next authored lookup consumes the returned cache.
 Different logical records cannot be substituted under the same address.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

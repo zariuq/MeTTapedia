@@ -21,7 +21,12 @@ OpenPsi and MicroPsi to handle the full scope of known human values.
 - Kluckhohn, "Values and Value-Orientations" (1951)
 -/
 
-import Mettapedia.CognitiveArchitecture.OpenPsi.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.OpenPsi.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Values
 

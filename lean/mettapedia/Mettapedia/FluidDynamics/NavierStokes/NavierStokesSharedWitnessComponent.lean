@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesComponentShadowIncoherence
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesComponentShadowIncoherence
 
 /-!
 # Shared-Witness Component Clause on the Concrete Navier-Stokes Surface
@@ -16,6 +18,8 @@ component shadow to this shared-witness clause.  The constant-data countermodel
 from `NavierStokesComponentShadowIncoherence` shows that the present shadow
 does not do so.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

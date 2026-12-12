@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.PartialPairCompletionStep
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPairCompletionStep
 
 /-!
 # Canonical-successor controls
@@ -9,17 +11,19 @@ distinct tokens carrying their entire old inputs. Further inputs using those
 fresh tokens are still undefined.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.CompletionStepControls
 
 open Mettapedia.GSLT.Core CompletionStep
 
-private def opposite (D₁ D₂ : GraphModel) (x : D₁.Carrier) (y : D₂.Carrier) :
+def opposite (D₁ D₂ : GraphModel) (x : D₁.Carrier) (y : D₂.Carrier) :
     Missing (disjointUnion D₁ D₂) :=
   ⟨(({Sum.inr y} : Finset (D₁.Carrier ⊕ D₂.Carrier)), Sum.inl x),
     disjointUnionCode_inl_none_of_inr_mem D₁ D₂ _ x y
       (Finset.mem_singleton_self (Sum.inr y))⟩
 
-private def mixed (D₁ D₂ : GraphModel) (x : D₁.Carrier) (y : D₂.Carrier) :
+def mixed (D₁ D₂ : GraphModel) (x : D₁.Carrier) (y : D₂.Carrier) :
     Missing (disjointUnion D₁ D₂) :=
   ⟨(({Sum.inl x, Sum.inr y} : Finset (D₁.Carrier ⊕ D₂.Carrier)), Sum.inl x),
     disjointUnionCode_inl_none_of_inr_mem D₁ D₂ _ x y (by simp)⟩

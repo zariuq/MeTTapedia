@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteSoundness
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteSoundness
 
 /-!
 # Arbitrary-Domain PLN Quantifier Canary Suite
@@ -9,6 +11,8 @@ The fixtures here use `Nat` as a genuinely infinite domain. The main mixed fixtu
 splits the domain into even and odd numbers, so it does not collapse to a finite-support
 encoding while still remaining easy to reason about.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
 

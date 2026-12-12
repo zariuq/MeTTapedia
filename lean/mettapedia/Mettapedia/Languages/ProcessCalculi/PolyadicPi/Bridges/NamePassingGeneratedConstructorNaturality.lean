@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorComparison
-import Mathlib.CategoryTheory.Whiskering
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorComparison
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # The coherent whole-source constructor comparison
@@ -10,6 +12,9 @@ Its squares apply to every arrow, not just the five primitive expressions.
 The independent ordinary source readings then give the comparison directly
 on the source guest's chosen binding constructors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

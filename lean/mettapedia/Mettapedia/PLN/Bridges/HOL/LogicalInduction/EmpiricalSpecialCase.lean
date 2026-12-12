@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.Bridges.HOL.LogicalInductionWorldModelBridge
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+module
+
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.Bridges.HOL.LogicalInductionWorldModelBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
 
 /-!
 # Empirical Special Case of the HOL Logical-Induction Day Interface
@@ -21,6 +23,8 @@ This file packages that special case by:
   query strength.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.HOL.LogicalInduction
 
 open Mettapedia.Logic.HOL
@@ -36,7 +40,7 @@ universe u v w
 
 variable {Base : Type u} {Const : Ty Base → Type v}
 
-private theorem countP_le_card
+theorem countP_le_card
     (W : Multiset (HenkinModel.{u, v, w} Base Const))
     (p : HenkinModel.{u, v, w} Base Const → Prop)
     [DecidablePred p] :

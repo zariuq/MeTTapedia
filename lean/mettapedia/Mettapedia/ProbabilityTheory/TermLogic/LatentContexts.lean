@@ -1,7 +1,9 @@
-import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Basic.NNReal.Basic
+module
+
+public import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Basic.NNReal.Basic
 
 /-!
 # Latent contexts of a world model, and what cancellation buys
@@ -30,6 +32,8 @@ explain an `r`-valued shared label and no fewer do (`le_of_sharedLabel_univ_hasL
 References: Strassen, *Gaussian elimination is not optimal* (1969); Bürgisser, Clausen and Shokrollahi, *Algebraic
 Complexity Theory* (1997), ch. 14–15; Lazarsfeld and Henry, *Latent Structure Analysis* (1968).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.TermLogic
 

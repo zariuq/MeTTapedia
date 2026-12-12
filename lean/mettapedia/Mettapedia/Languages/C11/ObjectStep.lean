@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ObjectLayout
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.C11.ObjectLayout
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Executable byte/object operations and their retained step state
@@ -22,6 +24,8 @@ The driver saves the complete finite state after one response. Its events
 are semantic receipts, not authority to commit host effects. Step charges
 count kernel requests; separate accounts count byte reads and writes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationRows
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
-import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationRows
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
+public import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsSyntax
 
 /-!
 # The `.module` format, as data
@@ -24,6 +26,8 @@ coercion and layout directives. Their concrete rows stay in source order.
 Both readers produce this data: the Lean commands of `ModuleSource.Commands` and the
 grammar-driven reader. Elaboration (`ModuleSource.Elaborate`) gives it its meaning.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

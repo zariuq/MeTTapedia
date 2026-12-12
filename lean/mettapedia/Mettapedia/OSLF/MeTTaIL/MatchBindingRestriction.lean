@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
 
 /-! Restriction keeps the original binding order and every lookup at a used
 name. Compiled constructor/vector instances are unchanged when all their
 metavariables remain in the retained domain. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Upstream.Lean3Admissibility
-import Mettapedia.Languages.MM0.Presentation.UnfoldingTheory
+module
+
+public import Mettapedia.Languages.MM0.Upstream.Lean3Admissibility
+public import Mettapedia.Languages.MM0.Presentation.UnfoldingTheory
 
 /-!
 # Stored definition bodies and the pinned MM0 unfolding premises
@@ -18,6 +20,9 @@ This module connects these premises to the existing authored `mm0:unfold`
 operation. It does not define a new checker or equate the full historical
 curried conversion relation with the current saturated conversion relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -419,21 +424,21 @@ namespace Controls
 open Kernel
 open Presentation ComputationalContext ComputationalArguments ComputationalTyping ComputationalDefinitions
 
-private def setSort : Admission := .sort 0 {}
-private def propositionSort : Admission := .sort 1 { provable := true }
-private def relation : Admission := .term 0 ⟨[.regular 0 ∅, .regular 0 ∅], 1, ∅⟩
-private def quantifier : Admission := .term 1 ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
-private def rel (left right : Nat) : Preterm := .app (.app (.term 0) (.var left)) (.var right)
-private def all (image : Nat) (expression : Preterm) : Preterm := .app (.app (.term 1) (.var image)) expression
-private def binderBody : Definition.Body := ⟨[0], all 1 (rel 0 1)⟩
-private def closedBody : Definition.Body := ⟨[0, 0], all 0 (all 1 (rel 0 1))⟩
-private def binderDefinition : Admission := .definition 2 ⟨[.bound 0], 1, {0}⟩ binderBody
-private def closedDefinition : Admission := .definition 3 ⟨[], 1, ∅⟩ closedBody
-private def beforeBodies : Theory := [setSort, propositionSort, relation, quantifier].foldl Admission.insert {}
-private def history : List Admission :=
+def setSort : Admission := .sort 0 {}
+def propositionSort : Admission := .sort 1 { provable := true }
+def relation : Admission := .term 0 ⟨[.regular 0 ∅, .regular 0 ∅], 1, ∅⟩
+def quantifier : Admission := .term 1 ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
+def rel (left right : Nat) : Preterm := .app (.app (.term 0) (.var left)) (.var right)
+def all (image : Nat) (expression : Preterm) : Preterm := .app (.app (.term 1) (.var image)) expression
+def binderBody : Definition.Body := ⟨[0], all 1 (rel 0 1)⟩
+def closedBody : Definition.Body := ⟨[0, 0], all 0 (all 1 (rel 0 1))⟩
+def binderDefinition : Admission := .definition 2 ⟨[.bound 0], 1, {0}⟩ binderBody
+def closedDefinition : Admission := .definition 3 ⟨[], 1, ∅⟩ closedBody
+def beforeBodies : Theory := [setSort, propositionSort, relation, quantifier].foldl Admission.insert {}
+def history : List Admission :=
   [setSort, propositionSort, relation, quantifier, binderDefinition, closedDefinition]
-private def admitted : Theory := history.foldl Admission.insert {}
-private def target : Kernel.Context := [.bound 0, .bound 0]
+def admitted : Theory := history.foldl Admission.insert {}
+def target : Kernel.Context := [.bound 0, .bound 0]
 
 theorem concrete_definitions_are_admitted : Theory.run? {} history = some admitted := by
   apply (Theory.run_eq_some_iff _ _ _).mpr

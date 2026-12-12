@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
 
 /-!
 # Inexact Moreau-gradient certificates
@@ -19,6 +21,8 @@ directional task-descent theorem.  Two negative fixtures record why neither
 zero growth nor a unit relative-error factor can support the corresponding
 conclusions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

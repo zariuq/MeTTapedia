@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CartesianModelReflection
-import Mathlib.CategoryTheory.Functor.KanExtension.StrongGenerator
-import Mathlib.CategoryTheory.Presentable.Adjunction
-import Mathlib.CategoryTheory.Presentable.Type
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelReflection
+public import Mathlib.CategoryTheory.Functor.KanExtension.StrongGenerator
+public import Mathlib.CategoryTheory.Presentable.Adjunction
+public import Mathlib.CategoryTheory.Presentable.Type
 
 /-!
 # Local finite presentability of authored cartesian models
@@ -16,6 +18,8 @@ This provides the model-theoretic starting point for a relative finite-limit
 presentation. It does not add the generated operations, exponentials, or
 proof-relevant reductions of the full classifying theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

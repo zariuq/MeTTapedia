@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
-import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Propositional
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Propositional
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

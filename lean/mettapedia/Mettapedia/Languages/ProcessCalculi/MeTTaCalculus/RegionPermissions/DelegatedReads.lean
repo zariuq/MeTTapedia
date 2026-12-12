@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.OwnedReads
-import Mettapedia.Machines.Kernel.Delegation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.OwnedReads
+public import Mettapedia.Machines.Kernel.Delegation
 
 /-!
 # Reads under delegated authority: exactly when a universal read is safe without validation
@@ -41,6 +43,9 @@ An existential read needs none of this for correctness: its witnesses validate i
 `Controls.granted_other_falsifies` and `Controls.unreachable_other_cannot` are a genesis in which
 another subject can reach `send` (the owner may grant to it) and one in which it cannot.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

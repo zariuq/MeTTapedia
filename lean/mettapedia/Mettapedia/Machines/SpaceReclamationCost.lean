@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.Machines.ArenaHeldResources
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Machines.ArenaHeldResources
 
 /-!
 # Reclaiming spaces: kept for the session, or freed with their region
@@ -24,6 +26,8 @@ before.  This file proves:
   keeping every space retains all of them;
 * `kept_card_of_fresh`: keeping every space retains as many as were made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

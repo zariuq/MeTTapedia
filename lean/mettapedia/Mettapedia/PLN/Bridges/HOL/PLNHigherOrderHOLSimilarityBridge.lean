@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
-import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
+public import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
 
 /-!
 # Higher-Order HOL Predicate Similarity Bridge
@@ -10,6 +12,8 @@ similarity formula interface. Predicate-level similarity is not a new relation:
 it is mutual abstract inheritance, with `twoInh2Sim` consuming the two directed
 crisp inheritance strengths in the collapsed 0/1 case.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
 

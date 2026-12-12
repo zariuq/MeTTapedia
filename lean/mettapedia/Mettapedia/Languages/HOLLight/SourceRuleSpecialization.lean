@@ -1,8 +1,47 @@
-import Mettapedia.Languages.HOLLight.ScopedRuleSpecialization
-import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
-import Mettapedia.Languages.HOLLight.ArgumentListRendering
-import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
-import Mettapedia.Computability.FramedFieldSelection
+module
+
+public import Mettapedia.Languages.HOLLight.ScopedRuleSpecialization
+public import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+public import Mettapedia.Languages.HOLLight.ArgumentListRendering
+public import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+public import Mettapedia.Computability.FramedFieldSelection
+
+public meta import Mettapedia.Languages.HOLLight.ScopedRuleSpecialization
+import all Mettapedia.Languages.HOLLight.ScopedRuleSpecialization
+public meta import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+import all Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+public meta import Mettapedia.Languages.HOLLight.ArgumentListRendering
+import all Mettapedia.Languages.HOLLight.ArgumentListRendering
+public meta import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+import all Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+public meta import Mettapedia.Computability.FramedFieldSelection
+import all Mettapedia.Computability.FramedFieldSelection
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Logic.Equiv.Defs
+public section
 
 /-!
 # Original source arguments execute an authored-row specialization
@@ -61,14 +100,14 @@ local instance (arity : Nat) : Fintype ((CertificateArgumentFraming.Execution.ma
 local instance (arity : Nat) : Inhabited ((CertificateArgumentFraming.Execution.machine arity).Γ
     (CertificateArgumentFraming.Execution.machine arity).k₁) := inferInstanceAs (Inhabited (Option Alphabet))
 
-def scopeDispatch : FinTM2 := StackMachineComposition.Dispatch.machine scopeProgram scopeAccepted [.inr false]
-def listAdmissionMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
+@[expose] def scopeDispatch : FinTM2 := StackMachineComposition.Dispatch.machine scopeProgram scopeAccepted [.inr false]
+@[expose] def listAdmissionMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
   (CertificateArgumentFraming.Execution.machine arity) scopeDispatch (Equiv.refl (Option Alphabet))
 local instance : Fintype ((Indexed.machine sourceSelector).Γ (Indexed.machine sourceSelector).k₁) :=
   inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited ((Indexed.machine sourceSelector).Γ (Indexed.machine sourceSelector).k₁) :=
   inferInstanceAs (Inhabited Alphabet)
-def selectedAdmissionMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
+@[expose] def selectedAdmissionMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
   (Indexed.machine sourceSelector) (listAdmissionMachine arity) (Equiv.refl Alphabet)
 
 def admitted (arity : Nat) (arguments : List Pattern) : Bool :=
@@ -135,7 +174,7 @@ local instance (arity : Nat) : Fintype ((selectedAdmissionMachine arity).Γ
     (selectedAdmissionMachine arity).k₁) := inferInstanceAs (Fintype (Option Alphabet ⊕ Bool))
 local instance (arity : Nat) : Inhabited ((selectedAdmissionMachine arity).Γ
     (selectedAdmissionMachine arity).k₀) := inferInstanceAs (Inhabited (Option Alphabet))
-def retainedAdmissionMachine (arity : Nat) : FinTM2 := RetainedWordExecution.machine
+@[expose] def retainedAdmissionMachine (arity : Nat) : FinTM2 := RetainedWordExecution.machine
   (selectedAdmissionMachine arity) CertificateRuleAdmission.ScopedApplication.readScope
 def admissionTail (arity : Nat) (arguments : List Pattern) : List (Option Alphabet ⊕ Bool) :=
   if arguments.length = arity then (CertificateRuleAdmission.ArgumentScope.vector arguments).map Sum.inl else []
@@ -153,7 +192,7 @@ local instance (arity : Nat) : Fintype ((retainedAdmissionMachine arity).Γ
     (retainedAdmissionMachine arity).k₁) := inferInstanceAs (Fintype (Option Alphabet ⊕ Bool))
 local instance (arity : Nat) : Inhabited ((retainedAdmissionMachine arity).Γ
     (retainedAdmissionMachine arity).k₁) := inferInstanceAs (Inhabited (Option Alphabet ⊕ Bool))
-def admissionMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
+@[expose] def admissionMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
   (retainedAdmissionMachine arity) (WordHomomorphismMachine.machine project) (Equiv.refl _)
 def gateClock (arity : Nat) (arguments : List Pattern) (origin : Origin) : Nat :=
   selectedAdmissionClock arity arguments origin + 11 * (inputWire arguments origin).length +
@@ -202,7 +241,7 @@ local instance : Inhabited (SourceQuantifierEmission.rawMachine.Γ SourceQuantif
   inferInstanceAs (Inhabited Alphabet)
 local instance : Inhabited (SourceQuantifierEmission.rawMachine.Γ SourceQuantifierEmission.rawMachine.k₁) :=
   inferInstanceAs (Inhabited Alphabet)
-def rawVectorMachine : FinTM2 := FramedWordMapping.machine SourceQuantifierEmission.rawMachine
+@[expose] def rawVectorMachine : FinTM2 := FramedWordMapping.machine SourceQuantifierEmission.rawMachine
 def rawVectorClock (arguments : List Pattern) : Nat := FramedWordMapping.totalClock
   SourceQuantifierEmission.rawMachine (fun pattern => encodeWith canonicalCodec (renderedArgument pattern))
   rawWire (fun pattern => 10 * ((encodeWith canonicalCodec (renderedArgument pattern)).length + 1)) arguments
@@ -220,10 +259,10 @@ local instance (arity : Nat) : Fintype ((ArgumentListRendering.machine arity).Γ
     (ArgumentListRendering.machine arity).k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance (arity : Nat) : Inhabited ((ArgumentListRendering.machine arity).Γ
     (ArgumentListRendering.machine arity).k₁) := inferInstanceAs (Inhabited (Option Alphabet))
-def renderedRawMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
+@[expose] def renderedRawMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
   (ArgumentListRendering.machine arity)
   (StackMachineComposition.Dispatch.machine rawVectorMachine scopeAccepted []) (Equiv.refl _)
-def selectedRawMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
+@[expose] def selectedRawMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
   (Indexed.machine sourceSelector) (renderedRawMachine arity) (Equiv.refl Alphabet)
 def selectedRawClock (arity : Nat) (arguments : List Pattern) (origin : Origin) : Nat :=
   8 * ((inputWire arguments origin).length + 1) +
@@ -291,12 +330,12 @@ local instance (arity : Nat) : Inhabited ((selectedRawMachine arity).Γ (selecte
   inferInstanceAs (Inhabited (Option Alphabet))
 local instance (arity : Nat) : Inhabited ((selectedRawMachine arity).Γ (selectedRawMachine arity).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def retainedRawMachine (arity : Nat) : FinTM2 := RetainedWordExecution.WithOutput.machine (selectedRawMachine arity)
+@[expose] def retainedRawMachine (arity : Nat) : FinTM2 := RetainedWordExecution.WithOutput.machine (selectedRawMachine arity)
 local instance (arity : Nat) : Fintype ((retainedRawMachine arity).Γ (retainedRawMachine arity).k₁) :=
   inferInstanceAs (Fintype (Option Alphabet ⊕ Option Alphabet))
 local instance (arity : Nat) : Inhabited ((retainedRawMachine arity).Γ (retainedRawMachine arity).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet ⊕ Option Alphabet))
-def rawMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine (retainedRawMachine arity)
+@[expose] def rawMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine (retainedRawMachine arity)
   (WordHomomorphismMachine.machine collapse) (Equiv.refl _)
 def rawPacket (arguments : List Pattern) (origin : Origin) : List (Option Alphabet) :=
   inputWire arguments origin ++ rawVector arguments
@@ -363,7 +402,7 @@ local instance : Inhabited (ArgumentNamingMachine.machine.Γ ArgumentNamingMachi
   inferInstanceAs (Inhabited Alphabet)
 local instance : Inhabited (ArgumentNamingMachine.machine.Γ ArgumentNamingMachine.machine.k₁) :=
   inferInstanceAs (Inhabited Alphabet)
-def namedVectorMachine : FinTM2 := FramedWordMapping.machine ArgumentNamingMachine.machine
+@[expose] def namedVectorMachine : FinTM2 := FramedWordMapping.machine ArgumentNamingMachine.machine
 def namedVectorClock (arguments : List Pattern) : Nat := FramedWordMapping.totalClock
   ArgumentNamingMachine.machine rawWire namedWire (fun pattern => 3 * ((rawWire pattern).length+1)+1) arguments
 
@@ -377,7 +416,7 @@ local instance (arity : Nat) : Fintype ((FramedFieldSelection.machine (Γ := Alp
     (FramedFieldSelection.machine (Γ := Alphabet) (rawIndices arity)).k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance (arity : Nat) : Inhabited ((FramedFieldSelection.machine (Γ := Alphabet) (rawIndices arity)).Γ
     (FramedFieldSelection.machine (Γ := Alphabet) (rawIndices arity)).k₁) := inferInstanceAs (Inhabited (Option Alphabet))
-def selectedNamingMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
+@[expose] def selectedNamingMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine
   (FramedFieldSelection.machine (Γ := Alphabet) (rawIndices arity)) namedVectorMachine (Equiv.refl _)
 def selectedNamingClock (arity : Nat) (arguments : List Pattern) (origin : Origin) : Nat :=
   (8*arity+12)*((rawPacket arguments origin).length+1) +
@@ -407,12 +446,12 @@ local instance (arity : Nat) : Inhabited ((selectedNamingMachine arity).Γ (sele
   inferInstanceAs (Inhabited (Option Alphabet))
 local instance (arity : Nat) : Inhabited ((selectedNamingMachine arity).Γ (selectedNamingMachine arity).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def retainedNamingMachine (arity : Nat) : FinTM2 := RetainedWordExecution.WithOutput.machine (selectedNamingMachine arity)
+@[expose] def retainedNamingMachine (arity : Nat) : FinTM2 := RetainedWordExecution.WithOutput.machine (selectedNamingMachine arity)
 local instance (arity : Nat) : Fintype ((retainedNamingMachine arity).Γ (retainedNamingMachine arity).k₁) :=
   inferInstanceAs (Fintype (Option Alphabet ⊕ Option Alphabet))
 local instance (arity : Nat) : Inhabited ((retainedNamingMachine arity).Γ (retainedNamingMachine arity).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet ⊕ Option Alphabet))
-def namingMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine (retainedNamingMachine arity)
+@[expose] def namingMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine (retainedNamingMachine arity)
   (WordHomomorphismMachine.machine collapse) (Equiv.refl _)
 def preparedPacket (arguments : List Pattern) (origin : Origin) : List (Option Alphabet) :=
   rawPacket arguments origin ++ namedVector arguments
@@ -448,7 +487,7 @@ local instance (arity : Nat) : Fintype ((rawMachine arity).Γ (rawMachine arity)
   inferInstanceAs (Fintype (Option Alphabet))
 local instance (arity : Nat) : Inhabited ((rawMachine arity).Γ (rawMachine arity).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def preparedMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine (rawMachine arity)
+@[expose] def preparedMachine (arity : Nat) : FinTM2 := StackMachineComposition.machine (rawMachine arity)
   (namingMachine arity) (Equiv.refl _)
 def preparedClock (arity : Nat) (arguments : List Pattern) (origin : Origin) : Nat :=
   rawClock arity arguments origin + 2*(rawPacket arguments origin).length+2+namingClock arity arguments origin
@@ -592,7 +631,7 @@ local instance (arity prior : Nat) (within : prior < arity) : Inhabited
     ((FramedFieldSelection.machine (Γ := Alphabet) (tupleIndices arity prior within)).Γ
       (FramedFieldSelection.machine (Γ := Alphabet) (tupleIndices arity prior within)).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def tupleMachine (arity prior : Nat) (within : prior < arity) : FinTM2 :=
+@[expose] def tupleMachine (arity prior : Nat) (within : prior < arity) : FinTM2 :=
   FramedFieldSelection.machine (Γ := Alphabet) (tupleIndices arity prior within)
 def tupleWire (arity prior : Nat) (within : prior < arity) (arguments : List Pattern) (origin : Origin) :
     List (Option Alphabet) :=
@@ -631,7 +670,7 @@ local instance (arity : Nat) : Fintype ((preparedMachine arity).Γ (preparedMach
   inferInstanceAs (Fintype (Option Alphabet))
 local instance (arity : Nat) : Inhabited ((preparedMachine arity).Γ (preparedMachine arity).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def sourceTupleMachine (arity prior : Nat) (within : prior < arity) : FinTM2 :=
+@[expose] def sourceTupleMachine (arity prior : Nat) (within : prior < arity) : FinTM2 :=
   StackMachineComposition.machine (preparedMachine arity) (tupleMachine arity prior within) (Equiv.refl _)
 def sourceTupleClock (arity prior : Nat) (arguments : List Pattern) (origin : Origin) : Nat :=
   preparedClock arity arguments origin + 2*(preparedPacket arguments origin).length+2+tupleClock arity prior arguments origin
@@ -654,7 +693,7 @@ local instance (arity prior : Nat) (within : prior < arity) : Fintype
 local instance (arity prior : Nat) (within : prior < arity) : Inhabited
     ((sourceTupleMachine arity prior within).Γ (sourceTupleMachine arity prior within).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def successMachine (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSpecialization.rowArity rule) : FinTM2 :=
+@[expose] def successMachine (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSpecialization.rowArity rule) : FinTM2 :=
   StackMachineComposition.machine (sourceTupleMachine (ScopedRuleSpecialization.rowArity rule) prior within)
     (Indexed.machine (ScopedRuleSpecialization.template rule prior within)) (Equiv.refl _)
 
@@ -692,13 +731,13 @@ noncomputable def successOutputs (policy : AxiomPolicy) [DecidablePred policy] (
         ((tupleWire (ScopedRuleSpecialization.rowArity rule) prior within arguments origin).map id) _ _
       simpa only [List.map_id,tupleWire,emissionClock] using emitted)
 
-def guardedMachine (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSpecialization.rowArity rule) : FinTM2 :=
+@[expose] def guardedMachine (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSpecialization.rowArity rule) : FinTM2 :=
   StackMachineComposition.Dispatch.machine (successMachine rule prior within) scopeAccepted []
 local instance (arity : Nat) : Fintype ((admissionMachine arity).Γ (admissionMachine arity).k₁) :=
   inferInstanceAs (Fintype (Option Alphabet))
 local instance (arity : Nat) : Inhabited ((admissionMachine arity).Γ (admissionMachine arity).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
-def machine (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSpecialization.rowArity rule) : FinTM2 :=
+@[expose] def machine (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSpecialization.rowArity rule) : FinTM2 :=
   StackMachineComposition.machine (admissionMachine (ScopedRuleSpecialization.rowArity rule))
     (guardedMachine rule prior within) (Equiv.refl _)
 def output (policy : AxiomPolicy) [DecidablePred policy] (rule : RuleSchema) (prior : Nat)
@@ -1248,3 +1287,5 @@ theorem finiteAlphabet (rule : RuleSchema) (prior : Nat) (within : prior < Scope
   · exact indexed_finite _
 
 end Mettapedia.Languages.HOLLight.SourceRuleSpecialization
+
+end

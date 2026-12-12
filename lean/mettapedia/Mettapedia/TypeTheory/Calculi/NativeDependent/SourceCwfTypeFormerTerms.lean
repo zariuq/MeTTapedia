@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTypeFormerComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTypeFormerComparison
 
 /-!
 # Complete generated dependent terms retain unique source origins
@@ -8,6 +10,9 @@ Inverting them and the original comprehension equivalence recovers the exact
 original term. The recovery is relative to its supplied original type
 presentation; equal decoded families do not erase source type codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
 
 /-!
 # The proof-relevant source-state GSLT for Metamath
@@ -14,6 +16,9 @@ the preceding source-expansion stage and composes with this state GSLT at the
 source boundary.  Keeping that stage separate prevents filesystem traversal
 from being confused with a Metamath declaration or proof step.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceStateGSLT
 

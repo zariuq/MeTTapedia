@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRenamingEvaluation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalBinderSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRenamingEvaluation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalBinderSubstitution
 
 /-!
 # Actual model substitutions for external expressions
@@ -10,6 +12,9 @@ the equivalence with this local qualification. Binder lifting evaluates
 older components after actual weakening and supplies the new generic
 section.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

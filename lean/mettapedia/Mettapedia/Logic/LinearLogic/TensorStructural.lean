@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LinearLogic.TensorSequent
+module
+
+public import Mettapedia.Logic.LinearLogic.TensorSequent
 
 /-!
 # Resource-preserving tensor packaging and exchange
@@ -7,6 +9,8 @@ Changing the parenthesization, order or unit packaging of a tensor uses only
 the sequent calculus's structural tensor/unit rules. These derivations add no
 transition uses. They do not delete or duplicate atom occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

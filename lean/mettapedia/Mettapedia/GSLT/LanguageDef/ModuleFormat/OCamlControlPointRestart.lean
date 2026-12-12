@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceEpochInvariant
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceEpochInvariant
 
 /-! Reinitializing the actual normalized runner after a provider change
 preserves the source control point. Canonical commitment cannot change its
 encoded state; the fresh runner has the shared reached invariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

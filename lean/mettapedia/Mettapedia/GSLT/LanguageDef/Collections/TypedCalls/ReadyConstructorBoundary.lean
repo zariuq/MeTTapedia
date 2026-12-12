@@ -1,6 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampInference
+-- kernel decide of HE evaluation reaches these upstream bodies (string order/defs, Int/Nat repr, Nat.land, min/max factories)
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Int.Repr
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Defs
 
 /-!
 # Constructor restoration at the reached ordinary-call boundary
@@ -17,6 +26,8 @@ completed absence in the checked worker. Checked construction may additionally
 consult inferred types, but it does not establish the earlier source argument
 applicability and delivery phase.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

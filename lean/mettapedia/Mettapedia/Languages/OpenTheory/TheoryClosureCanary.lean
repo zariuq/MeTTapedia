@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.TheoryClosure
-import Mettapedia.Languages.OpenTheory.AxiomPolicyCanary
+module
+
+public import Mettapedia.Languages.OpenTheory.TheoryClosure
+public import Mettapedia.Languages.OpenTheory.AxiomPolicyCanary
 
 /-!
 # Canaries for policy-qualified OpenTheory derivability
@@ -9,6 +11,9 @@ different axiom that the bare primitive kernel accepts.  The rejection follows
 from least-closure provenance, not from a special-case comparison of theorem
 conclusions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

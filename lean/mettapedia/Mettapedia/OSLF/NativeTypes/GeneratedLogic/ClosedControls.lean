@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
 
 /-!
 # Controls: closed regions
@@ -15,6 +17,9 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
 - **Not every region closes.** The growing term's region does not close in four rounds
   (`growing_unclosed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

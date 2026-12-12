@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Exact bounded completion for semantic decoding
@@ -9,6 +11,8 @@ exactly.  This module defines the executable search and proves both witness
 directions.  The action enumeration is part of the semantic authority: a
 transition available outside that enumeration is intentionally irrelevant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -204,7 +208,7 @@ theorem lowerBound_fit_does_not_imply_completion :
 
 /-! ## Executable controls -/
 
-private abbrev countdown : FiniteMachine where
+abbrev countdown : FiniteMachine where
   State := Nat
   Action := Unit
   actions := [()]
@@ -220,7 +224,7 @@ theorem countdown_one_step_is_insufficient :
     countdown.canComplete 1 2 = false := by
   decide
 
-private abbrev unenumeratedShortcut : FiniteMachine where
+abbrev unenumeratedShortcut : FiniteMachine where
   State := Bool
   Action := Bool
   actions := [false]

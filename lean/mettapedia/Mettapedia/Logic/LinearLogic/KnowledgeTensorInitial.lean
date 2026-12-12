@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorZoned
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorZoned
 
 /-!
 # The proof calculi are freely generated, and runs are the initial model
@@ -24,6 +26,8 @@ two proofs of one sequent.
 * `ZonedSystem.Proves.initial`: the graded proofs map into every graded model.
 * `ZonedSystem.runsUnder_model`: runs under every admitted extra context are a graded model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixGSLT
-import Mettapedia.GraphTheory.Representation.CostModel
-import Mettapedia.GSLT.Core.GSLTConstructions
+module
+
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixGSLT
+public import Mettapedia.GraphTheory.Representation.CostModel
+public import Mettapedia.GSLT.Core.GSLTConstructions
 
 /-!
 # Resource accounts derived from detailed materialization events
@@ -15,6 +17,8 @@ symbolic symmetric update with physical cell writes, validate a mutable
 implementation, or equate this account with a separately chosen dense
 materialization schedule. Zero charges still permit nonempty execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

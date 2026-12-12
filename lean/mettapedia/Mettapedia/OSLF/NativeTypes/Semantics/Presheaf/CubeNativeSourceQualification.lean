@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSourceExtension
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualInterpretation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSourceExtension
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualInterpretation
 
 /-!
 # Contextual interpretation of source-preserving cube enrichment
@@ -9,6 +11,9 @@ The computed source, cube and injection declarations share the concrete native
 presheaf evaluator. Its full dependent interpretation and logical operations
 qualify this actual model as a target of the free contextual grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

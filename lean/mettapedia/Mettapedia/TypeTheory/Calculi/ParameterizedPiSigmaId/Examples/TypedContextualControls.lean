@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCwf
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCwf
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
 
 /-!
 # Typed contextual comprehension with eta-sensitive annotations
@@ -12,6 +14,9 @@ annotations and enters the selected quotient comprehension. Eta-equal supplied
 functions also give equal quotient arrows, while original syntax cannot be
 recovered uniformly from their quotient classes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

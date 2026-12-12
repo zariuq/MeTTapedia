@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
 
 /-!
 # Common fresh declaration families for independent matching witnesses
@@ -9,6 +11,8 @@ assignment square fixes their shared declarations and keeps their unused
 names separate. This is a logical renaming construction, independent of
 physical storage or a runtime snapshot operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
-import Mettapedia.TypeTheory.ContextualImageFactorization
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
+public import Mettapedia.TypeTheory.ContextualImageFactorization
 
 /-!
 # Material decoders from small receipt enumerations
@@ -15,6 +17,8 @@ uses full powerset strength rather than only exponentiation. Neither an
 arbitrary host-type inverse nor a uniform family of enumeration data is
 inferred from pointwise existence of enumerations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

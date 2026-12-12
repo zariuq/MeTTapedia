@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.X86Sub1Exit
+module
+
+public import Mettapedia.Machines.TIsa.X86Sub1Exit
+
+@[expose] public section
 
 /-!
 # Public entry and return for Micromath sub1
@@ -19,7 +23,7 @@ open X86Sub1Allowance (sub1 afterSaves)
 open X86Sub1Exit (SavedStack handlers)
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private theorem outside_last_save {state : State} (five : X86Prologue.Inputs state) (bottom : BitVec 48)
+theorem outside_last_save {state : State} (five : X86Prologue.Inputs state) (bottom : BitVec 48)
     (step : bottom.toInt + 8 = five.bottom.toInt) (slot : Fin 6) (byte : Nat) (within : byte < 8) :
     X86WriteWords.physicalAddress (address five.bottom.toInt (8 * slot.val)) byte ∉
       X86WriteWords.written bottom (List.range 8) := by
@@ -197,11 +201,11 @@ structure Arguments.Apart {state : State} (args : Arguments state) (spills : Fin
   storeBase : ∀ i : Fin 4, ∀ n < 8, X86WriteWords.physicalAddress (args.stores i).baseAddress n ∉ spills
   storeLength : ∀ i : Fin 4, ∀ n < 8, X86WriteWords.physicalAddress (args.stores i).lengthAddress n ∉ spills
 
-private theorem load_pointer (i : Fin 18) :
+theorem load_pointer (i : Fin 18) :
     key (X86BoundedLoad.physical (X86Sub1Guards.OperandLoads.instructionAt i).base) ∉ entryRegisters := by
   fin_cases i <;> exact of_decide_eq_true (by kernel_reflexivity)
 
-private theorem store_pointer (i : Fin 4) :
+theorem store_pointer (i : Fin 4) :
     key (X86BoundedStore.layout (X86Sub1Output.Stores.instructionAt i)).pointer ∉ entryRegisters := by
   fin_cases i <;> exact of_decide_eq_true (by kernel_reflexivity)
 
@@ -508,3 +512,5 @@ end Mettapedia.Machines.TIsa.X86Sub1Entry
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Entry.capacity_stop_from_caller
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Entry.completes_from_caller
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Entry.returns_from_caller
+
+end

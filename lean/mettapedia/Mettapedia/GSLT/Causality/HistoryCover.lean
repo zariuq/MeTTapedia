@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.WriterGSLT
-import Mettapedia.GSLT.Causality.OccurrenceHistory
+module
+
+public import Mettapedia.GSLT.Core.WriterGSLT
+public import Mettapedia.GSLT.Causality.OccurrenceHistory
 
 /-!
 # Occurrence history is the writer GSLT of a site
@@ -16,6 +18,8 @@ places that object in the category of GSLTs:
 Reversible (backward) steps stay in `Trace.ReversibleStep`.  They are a path
 category, not a second GSLT of stored history.  No LanguageDef.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.checkUnivs false

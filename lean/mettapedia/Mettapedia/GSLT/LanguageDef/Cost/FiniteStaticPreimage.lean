@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteDeclarationInventory
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteDeclarationInventory
 
 /-!
 # Authored static preimages for finite Cost profiles
@@ -10,6 +12,9 @@ uses the actual nonprincipal inventory; principal continuation retyping is
 kept outside static regions. This is the declaration prerequisite for
 migrating the existing retained planner, not another region compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

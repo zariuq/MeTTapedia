@@ -1,13 +1,15 @@
-import Mettapedia.Languages.Agda.Adequacy.Controls
-import Mettapedia.Languages.Agda.Adequacy.PresentedComputation
-import Mettapedia.Languages.Agda.Adequacy.Retraction
-import Mettapedia.Languages.Agda.Adequacy.NormalForms
-import Mettapedia.Languages.Agda.Structural.Presentation
-import Mettapedia.Languages.Agda.Structural.RuleInterpretation
-import Mettapedia.Languages.Agda.Structural.RootCorrespondence
-import Mettapedia.Languages.Agda.Structural.PresentationSoundness
-import Mettapedia.Languages.Agda.Specification.Audit
-import Lean.Util.CollectAxioms
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.Controls
+public import Mettapedia.Languages.Agda.Adequacy.PresentedComputation
+public import Mettapedia.Languages.Agda.Adequacy.Retraction
+public import Mettapedia.Languages.Agda.Adequacy.NormalForms
+public import Mettapedia.Languages.Agda.Structural.Presentation
+public import Mettapedia.Languages.Agda.Structural.RuleInterpretation
+public import Mettapedia.Languages.Agda.Structural.RootCorrespondence
+public import Mettapedia.Languages.Agda.Structural.PresentationSoundness
+public import Mettapedia.Languages.Agda.Specification.Audit
+public import Lean.Util.CollectAxioms
 
 /-!
 # Axiom gate for the structural application fragment
@@ -17,6 +19,9 @@ structural fragment, and adequacy component. Only propositional extensionality
 and quotient soundness are admitted. The gate rejects holes and any additional
 axiom dependency; it does not qualify Agda typing or declaration admission.
 -/
+
+
+@[expose] public section
 
 open Lean Lean.Elab.Command
 

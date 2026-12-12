@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.HornGroundMatching
-import Mettapedia.GSLT.Parsing.HornCertificateGSLT
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.GSLT.Parsing.HornGroundMatching
+public import Mettapedia.GSLT.Parsing.HornCertificateGSLT
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Occurrence-sensitive translation validation for finite fact tables
@@ -14,6 +16,9 @@ The semantic specification is substitution into an actual source occurrence,
 not acceptance by the compiler or its output. Premise-bearing rules are not
 facts and are never silently admitted by this validator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -100,11 +105,11 @@ theorem checked_cell_terminal_path {program : Program} {domain : List GroundAtom
     (theory program).MultiStep [(1, cell.2)] [] :=
   sourceInstance_terminal_path ((checked_iff_instances checked cell).mp member).2
 
-private def duplicateProgram : Program :=
+def duplicateProgram : Program :=
   [⟨"first", ⟨"p", .cons (.var 0) .nil⟩, []⟩,
    ⟨"second", ⟨"p", .cons (.var 0) .nil⟩, []⟩]
 
-private def goal : GroundAtom := ⟨"p", .cons (.atom "a") .nil⟩
+def goal : GroundAtom := ⟨"p", .cons (.atom "a") .nil⟩
 
 theorem equal_answers_preserve_both_occurrences :
     check duplicateProgram [goal] [(0, goal), (1, goal)] = true := by decide

@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86RowTableStore
-import Mettapedia.Algebra.FiniteCoordinateBuffer
+module
+
+public import Mettapedia.Machines.TIsa.X86RowTableStore
+public import Mettapedia.Algebra.FiniteCoordinateBuffer
+
+@[expose] public section
 
 /-!
 # Publishing one prepared shaped buffer through the shared row interface
@@ -116,3 +120,5 @@ end Controls
 #print axioms Controls.no_shape_truncation
 #print axioms Controls.dimensions_remain_explicit
 end Mettapedia.Machines.TIsa.BufferPublication
+
+end

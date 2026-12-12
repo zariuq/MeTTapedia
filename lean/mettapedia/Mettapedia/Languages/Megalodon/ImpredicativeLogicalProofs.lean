@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Native proof combinators for the impredicative logical connectives
@@ -8,6 +10,8 @@ implication and universal quantification. The actual proof programs import
 no known propositions. Their checking equations quantify over the native
 environment and the ambient term and proof contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

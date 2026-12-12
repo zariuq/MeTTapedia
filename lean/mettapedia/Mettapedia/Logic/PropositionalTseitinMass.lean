@@ -1,5 +1,7 @@
-import Mettapedia.Logic.PropositionalTseitin
-import Mettapedia.ProbabilityTheory.FiniteWeightedExtension
+module
+
+public import Mettapedia.Logic.PropositionalTseitin
+public import Mettapedia.ProbabilityTheory.FiniteWeightedExtension
 
 /-!
 # Definitional clauses preserve world mass and mixture revision
@@ -14,6 +16,8 @@ The resulting interpretation preserves every declared joint observation,
 partition mass, conditioning and additive mixture revision. It does not turn
 material implications into a logic program's least-model semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

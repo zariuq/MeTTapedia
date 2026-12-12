@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Reusing the checked arity of a nominal callable
@@ -13,6 +15,8 @@ retains no arguments, binding state or completed answer. Mutable program and
 library admission, actual worker selection and native C correspondence remain
 separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

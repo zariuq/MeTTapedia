@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellOccurrences
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Execution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellOccurrences
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Execution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
 
 /-!
 # Executable admission, occurrence firings and resource readouts compose
@@ -11,6 +13,9 @@ reads back to one accepted call. Both directions hold from every generation
 assignment. Projection to the existing resource theory preserves exactly the
 declared cells. The composed correspondence adds no administrative divergence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEventPrices
-import Mettapedia.OSLF.Syntax.RhoScopedEquationNativeControls
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEventPrices
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationNativeControls
 
 /-!
 # A native certificate can survive a substitution that raises its price
@@ -9,6 +11,9 @@ variable by an output transports the native certificate but increases an
 equation-invariant target-sensitive price from one to two. Budget one admits
 the original event and rejects the mapped one; budget two admits both.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

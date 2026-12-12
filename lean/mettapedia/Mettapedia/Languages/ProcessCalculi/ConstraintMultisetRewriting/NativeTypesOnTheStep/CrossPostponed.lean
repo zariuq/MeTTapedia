@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SettlingStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SettlingStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Postponement: the cross store has a comprehension and no representing frame
@@ -29,6 +32,9 @@ row is not typed in the frame (`crossRow_untyped`: the domains `U1` and `U0` cla
 at the solution `X := λx. x, Y := λz. z` (`crossRow_typed_at_identity`). So for every settler it is
 postponed and not admitted, while a refusal would contradict that solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

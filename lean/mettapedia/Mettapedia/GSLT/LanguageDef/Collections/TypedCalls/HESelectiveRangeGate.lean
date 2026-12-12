@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEUniqueRangeGate
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEUniqueRangeGate
 
 /-!
 # Selective uniqueness at an instantiated HE boundary
@@ -16,6 +18,8 @@ it erase a private record just because the formal is disjoint from the range;
 argument delivery can still observe its instance. Native record projection
 and source-to-delivered-value typing remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
-import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
+public import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
 
 /-!
 # Supported WM answer families under backend maps
@@ -10,6 +12,9 @@ has a canonical section and is isomorphic to that support context. A
 backend map transports this isomorphism when it preserves support, in
 addition to the ordinary WM reading operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

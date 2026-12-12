@@ -1,5 +1,7 @@
-import Mettapedia.Machines.PortfolioReach.Program
-import Mathlib.Data.List.GetD
+module
+
+public import Mettapedia.Machines.PortfolioReach.Program
+public import Mathlib.Data.List.GetD
 
 /-!
 # Raise-freedom by entry typing
@@ -32,6 +34,8 @@ symbol, a parameter one call site passes a symbol to, an operand read from a spa
 that pruning skips (`Controls.skipped_raise`), and the measured arithmetic loop, admitted and
 answered (`Controls.arithmetic_loop`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

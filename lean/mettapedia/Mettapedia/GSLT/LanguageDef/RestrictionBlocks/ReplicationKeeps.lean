@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawsCanon
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawsCanon
 
 /-!
 # What each law keeps
@@ -8,6 +10,9 @@ and binding restrictions alike, and, when they have no pending substitution and 
 readings have one canonical block (`Keeps`). The relation is symmetric (`Keeps.symm`), so one orientation of each
 law suffices; a raw match of a bag may leave a tail on the matched term, which the object reading closes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

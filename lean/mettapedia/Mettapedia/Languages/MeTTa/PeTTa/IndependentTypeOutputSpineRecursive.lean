@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputSpine
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputSpine
 
 /-!
 # Recursive incremental intrinsic typing
@@ -11,6 +13,8 @@ successive children. It then proves full recursive equivalence under source
 and type-name separation, derives that admission for each recursive child,
 and proves completion at a sufficient finite source-size bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

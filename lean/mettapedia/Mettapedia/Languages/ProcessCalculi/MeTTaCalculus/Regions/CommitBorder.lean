@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Waves
-import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Waves
+public import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
 
 /-!
 # The commit border over the atomic snapshot transaction
@@ -38,6 +40,9 @@ boundary.
   the work: **a refused proposal changes nothing and keeps its work**; no work
   vanishes in either case (`Explored.publication_ledger`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,19 +1,25 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedPrimitiveUnify
-import Mettapedia.Languages.MeTTa.HE.RawAliasPresentation
-import Mettapedia.Languages.MeTTa.HE.CheckedNativeOutcome
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedPrimitiveUnify
+public import Mettapedia.Languages.MeTTa.HE.RawAliasPresentation
+public import Mettapedia.Languages.MeTTa.HE.CheckedNativeOutcome
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
 
 /-! The minimal instruction chooses its immediate continuation. It neither
 evaluates its operands nor handles a context, snapshot or host request.
-Unification offers the principal record and the certified single-edge
-alternatives. Later raw type comparisons still see the selected record. -/
+Unification offers the principal record. A record that presents one of its
+equalities as a variable value is no `unify` result, since HE never stores a
+variable as a value (`RawAliasPresentation.alternative_not_candidate`). Later
+raw type comparisons still see the selected record. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalOffers
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open Mettapedia.Languages.MeTTa.HE.RawAliasPresentation (alternatives candidate_transport)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps (UnifyNoMatchRel UnifyCandidateRel)
@@ -64,7 +70,7 @@ private theorem read_agrees (p : Policy) (value : Entry.Value) {first second : F
     (environment : first.environment = second.environment) : first.read p value = second.read p value := by
   simp only [Frame.read, environment]
 
-private theorem ordered {dispatch : GroundedDispatch} {p : Policy} {a b : Task} {body other : Leaf}
+theorem ordered {dispatch : GroundedDispatch} {p : Policy} {a b : Task} {body other : Leaf}
     {front frames : List Continuation} (licensed : Plan dispatch p a body front)
     (planned : Plan dispatch p b other frames) (same : b = a) : LeafAgreement other body ∧ frames = front := by
   cases licensed <;> cases planned
@@ -88,11 +94,11 @@ private theorem ordered {dispatch : GroundedDispatch} {p : Policy} {a b : Task} 
       · exact environment_unique (by assumption) (by assumption)
       · exact candidates_agree (by assumption) (by assumption)
 
-private def single {dispatch : GroundedDispatch} {p : Policy} {task : Task} {body : Leaf} {front : List Continuation}
+def single {dispatch : GroundedDispatch} {p : Policy} {task : Task} {body : Leaf} {front : List Continuation}
     (licensed : Plan dispatch p task body front) : Catalogue dispatch p task :=
   ⟨body, front, licensed, fun _ _ plan => ordered licensed plan rfl, []⟩
 
-private def unifyOffer (dispatch : GroundedDispatch) (p : Policy) (live : List Atom) (scope : List String)
+def unifyOffer (dispatch : GroundedDispatch) (p : Policy) (live : List Atom) (scope : List String)
     (caller : Option Atom) (status : Entry.Status) (activation : Frame) (allowance : Nat) (tail : List Entry.Value) :
     Option (Catalogue dispatch p (.minimal live scope caller (.expression status (.symbol "unify" :: tail)) activation)) :=
   if bad : tail.length ≠ 4 then some (single (.badArity bad))
@@ -102,13 +108,10 @@ private def unifyOffer (dispatch : GroundedDispatch) (p : Policy) (live : List A
       match checked with
       | .missed negative => return single (.noMatch negative)
       | .matched after positive annotated =>
-        let canonical := single (.unify (yes := yes) (no := no) positive annotated)
-        return { canonical with alternatives := (alternatives after).map fun alternate =>
-          ⟨_, _, .unify (candidate_transport alternate.property positive)
-            (by simpa only [← alternate.property.environment] using annotated)⟩ }
+        return single (.unify (yes := yes) (no := no) positive annotated)
     | _ => none
 
-private def instruction (dispatch : GroundedDispatch) (p : Policy) (live : List Atom) (scope : List String)
+def instruction (dispatch : GroundedDispatch) (p : Policy) (live : List Atom) (scope : List String)
     (caller : Option Atom) (activation : Frame) (allowance : Nat) : (value : Entry.Value) →
     Option (Catalogue dispatch p (.minimal live scope caller value activation))
   | .expression _ [.symbol "eval", _] => some (single .eval)
@@ -201,9 +204,9 @@ theorem compile_plan (dispatch : GroundedDispatch) (p : Policy) {task : Task} {b
 
 variable {Context World : Type}
 
-private def family : PrimitiveFamily := .plain
+def family : PrimitiveFamily := .plain
 
-private def offerAt (code : Presentation Context World) (env : WorldEnvironment Context World) (p : Policy)
+def offerAt (code : Presentation Context World) (env : WorldEnvironment Context World) (p : Policy)
     (task : Task) (candidate : Candidate env.dispatch p task) (width : Width)
     (size : candidate.front.length = width.slots.length) : Offer (operations code env p) :=
   ⟨family.port width, [atom (taskData task)], replyData candidate.body candidate.front, by

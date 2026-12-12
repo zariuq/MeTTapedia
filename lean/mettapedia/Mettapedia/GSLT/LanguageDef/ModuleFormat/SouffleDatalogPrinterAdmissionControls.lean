@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionCheck
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinterControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionCheck
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinterControls
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionCheck
+
+@[expose] public section
 
 /-! Total-printing controls cover admitted programs and independent refusal
 conditions. Positive source existence follows from the universal theorem. -/
@@ -54,3 +59,5 @@ theorem empty_program_admitted : checkProgram ⟨[]⟩ = true := rfl
 #print axioms admitted_symbol_strings_print
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter.AdmissionControls
+
+end

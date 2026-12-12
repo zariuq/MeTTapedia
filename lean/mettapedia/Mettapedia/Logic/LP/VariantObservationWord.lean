@@ -1,8 +1,12 @@
-import Mettapedia.Logic.LP.IncrementalVariantMatching
+module
+
+public import Mettapedia.Logic.LP.IncrementalVariantMatching
 
 /-! # A single renaming of a word of labelled observations
 Labels are literal; only the indicated term fields vary by namespace.
 A word denotes the reported prefix, not completion of the search. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Logic.LP.VariantObservationWord
 open Mettapedia.Util.IncrementalNameAlignment

@@ -1,9 +1,11 @@
-import Mettapedia.Logic.Supervaluation
-import Mettapedia.GSLT.Contracts.PrefixObservation
-import Mettapedia.GSLT.Compilation.FiniteMustQuery
-import Mettapedia.GSLT.Core.PrefixTopology
-import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
-import Mettapedia.GSLT.Core.PrefixVerdictComputability
+module
+
+public import Mettapedia.Logic.Supervaluation
+public import Mettapedia.GSLT.Contracts.PrefixObservation
+public import Mettapedia.GSLT.Compilation.FiniteMustQuery
+public import Mettapedia.GSLT.Core.PrefixTopology
+public import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
+public import Mettapedia.GSLT.Core.PrefixVerdictComputability
 
 /-!
 # Early answers of observations are supervaluations
@@ -25,6 +27,9 @@ admissible completions, so the general laws apply to it without a further proof:
 * **The limit** (`UniversalProbe`): the supervaluation is settled at every state, yet no computable policy is exact
   (`no_computable_exact`). Permission to stop exists; finding it is not effective.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

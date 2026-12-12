@@ -1,13 +1,17 @@
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalDecisionListGap
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdActualLocal
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdSurjective
+module
+
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalDecisionListGap
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdActualLocal
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdSurjective
 
 /-!
 # Kpoly bridge example width anchors
 
 Regression anchors for extractor-width consequences of the concrete full-rule examples.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

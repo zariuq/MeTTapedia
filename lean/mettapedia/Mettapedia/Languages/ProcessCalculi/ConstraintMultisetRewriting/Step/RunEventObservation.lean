@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunInterchangeWitness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunInterchangeWitness
 
 /-!
 # Local observation laws for native event provenance
@@ -9,6 +11,8 @@ are separate local conditions. The labels along an interchange follow its
 actual event-position map. Selection sizes give a nonconstant instance over
 every transport, without declaring raw occurrence identifiers invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

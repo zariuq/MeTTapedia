@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInspectionAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralInferredContext
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInspectionAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralInferredContext
 
 /-! Omitted-binding inference succeeds for premise-free constructor/vector
 schemas whose inspected occurrences assign each capture one result sort.
 The theorem derives every specification check from the actual inspections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

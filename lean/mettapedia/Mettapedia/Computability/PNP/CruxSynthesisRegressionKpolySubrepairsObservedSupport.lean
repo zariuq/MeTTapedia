@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverage
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverage
 
 /-!
 # Regression checks for PNP Kpoly subrepairs: observed-support subrepair membership checks
@@ -7,6 +9,8 @@ This module is part of the decomposed Kpoly subrepair regression ledger.
 It keeps the historical `CruxSynthesisRegression` theorem namespace while
 separating membership checks by mathematical role.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

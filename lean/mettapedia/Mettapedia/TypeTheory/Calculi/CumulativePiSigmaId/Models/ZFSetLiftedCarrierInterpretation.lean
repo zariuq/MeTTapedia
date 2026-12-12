@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetContextualUniverseInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetContextualUniverseInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
 
 /-!
 # The full lower ZFSet carrier in the larger set-coded universe hierarchy
@@ -11,6 +13,8 @@ No lower-level cofinality assumption is silently promoted to the next Lean
 universe, and this construction does not select a global native universe
 policy or provide all-term native soundness.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 

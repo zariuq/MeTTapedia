@@ -1,15 +1,17 @@
-import Mettapedia.OSLF.Syntax.FiniteLimitShapes
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
-import Mathlib.CategoryTheory.ObjectProperty.ColimitsClosure
-import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
-import Mathlib.CategoryTheory.Limits.Types.Limits
-import Mathlib.CategoryTheory.Limits.Types.Colimits
-import Mathlib.CategoryTheory.Limits.Types.Coproducts
-import Mathlib.CategoryTheory.Limits.FullSubcategory
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteLimitShapes
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
+public import Mathlib.CategoryTheory.ObjectProperty.ColimitsClosure
+public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+public import Mathlib.CategoryTheory.Limits.Types.Limits
+public import Mathlib.CategoryTheory.Limits.Types.Colimits
+public import Mathlib.CategoryTheory.Limits.Types.Coproducts
+public import Mathlib.CategoryTheory.Limits.FullSubcategory
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Formal finite-limit objects of a small category
@@ -23,6 +25,8 @@ This differs from closing contravariant representables under limits in a
 presheaf category: that latter construction preserves limits which happened
 to exist already in the base, and is useful as an ambient semantic model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

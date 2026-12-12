@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.SourceGSLTSpecGrounding
-import Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTSpecGrounding
+public import Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
 
 /-!
 # Dummy allocation and extended-frame reconciliation
@@ -42,6 +44,9 @@ the support boundary's counterexample.
 Negative calibration: the boundary theorem
 `not_frameDerivable_target` shows the extension is genuinely needed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceDummyAllocation
 

@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.X86QwordZero
-import Mettapedia.Machines.TIsa.X86ConditionByte
-import Mettapedia.Machines.TIsa.X86LoadCapture
-import Mettapedia.Machines.TIsa.ScalarInstructions
+module
+
+public import Mettapedia.Machines.TIsa.X86QwordZero
+public import Mettapedia.Machines.TIsa.X86ConditionByte
+public import Mettapedia.Machines.TIsa.X86LoadCapture
+public import Mettapedia.Machines.TIsa.ScalarInstructions
+
+@[expose] public section
 
 /-!
 # Captured full-word zero comparison
@@ -171,11 +175,11 @@ theorem resource_step (keys : Finset SourceSyntax.Reg) (before : SourceSyntax.Re
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 7).map (fun index => (4096 + index, BitVec.ofNat 8 ((code[index]?).getD 0)))
 
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by
@@ -184,7 +188,7 @@ private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1)
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private noncomputable def before (value : Word) (old : Word) : State :=
+noncomputable def before (value : Word) (old : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -300,7 +304,7 @@ theorem no_materialized_boolean :
     X86LoadCapture.propImage.view.read 144 = some (0x85#8) := by
   constructor <;> kernel_reflexivity
 
-private noncomputable def changedRex : State :=
+noncomputable def changedRex : State :=
   { before (0x100000000#64) (0xffffffffffffffff#64) with
     mem := (before (0x100000000#64) (0xffffffffffffffff#64)).mem.insert 4096 (0x41#8) }
 
@@ -317,3 +321,5 @@ end Controls
 
 
 end Mettapedia.Machines.TIsa.X86QwordCompareCapture
+
+end

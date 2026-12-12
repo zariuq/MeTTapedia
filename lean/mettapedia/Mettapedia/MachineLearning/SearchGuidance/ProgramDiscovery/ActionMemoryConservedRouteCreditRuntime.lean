@@ -1,5 +1,34 @@
-import MeTTailCore.Crypto.SHA256
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCredit
+module
+
+public import MeTTailCore.Crypto.SHA256
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCredit
+
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCredit
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Source-bound runtime conformance for conserved route credit
@@ -359,40 +388,40 @@ theorem runtime_forged_source_preserves_state
 
 /-! ## JSON parser and fixed source boundary -/
 
-private def crcStringField (json : Json) (field : String) :
+def crcStringField (json : Json) (field : String) :
     Except String String :=
   json.getObjVal? field >>= Json.getStr?
 
-private def crcNatField (json : Json) (field : String) :
+def crcNatField (json : Json) (field : String) :
     Except String Nat :=
   json.getObjVal? field >>= Json.getNat?
 
-private def crcArrayField (json : Json) (field : String) :
+def crcArrayField (json : Json) (field : String) :
     Except String (List Json) := do
   let values ← json.getObjVal? field >>= Json.getArr?
   pure values.toList
 
-private def crcStringArray (json : Json) (field : String) :
+def crcStringArray (json : Json) (field : String) :
     Except String (List String) := do
   (← crcArrayField json field).mapM Json.getStr?
 
-private def crcNatArray (json : Json) (field : String) :
+def crcNatArray (json : Json) (field : String) :
     Except String (List Nat) := do
   (← crcArrayField json field).mapM Json.getNat?
 
-private def crcParseSource (json : Json) : Except String RuntimeSourceBinding := do
+def crcParseSource (json : Json) : Except String RuntimeSourceBinding := do
   pure
     { role := ← crcStringField json "role"
       path := ← crcStringField json "path"
       sha256 := ← crcStringField json "sha256" }
 
-private def crcParseRootReceipt (json : Json) :
+def crcParseRootReceipt (json : Json) :
     Except String RuntimeRootReceipt := do
   pure
     { causalRoot := ← crcStringField json "causal_root"
       sourceReceiptSha256 := ← crcStringField json "source_receipt_sha256" }
 
-private def crcParseTrace (json : Json) : Except String RuntimeRouteUseTrace := do
+def crcParseTrace (json : Json) : Except String RuntimeRouteUseTrace := do
   let receiptJson ← crcArrayField json "used_root_receipts"
   pure
     { schema := ← crcStringField json "schema"
@@ -403,7 +432,7 @@ private def crcParseTrace (json : Json) : Except String RuntimeRouteUseTrace := 
       evidenceInterpretation :=
         ← crcStringField json "evidence_interpretation" }
 
-private def crcParseCheckedReceipt (json : Json) :
+def crcParseCheckedReceipt (json : Json) :
     Except String RuntimeCheckedRouteReceipt := do
   pure
     { trace := ← json.getObjVal? "trace" >>= crcParseTrace
@@ -414,13 +443,13 @@ private def crcParseCheckedReceipt (json : Json) :
       receiptIdMaterial := ← crcStringField json "receipt_id_material"
       receiptId := ← crcStringField json "receipt_id" }
 
-private def crcParseRootCredit (json : Json) :
+def crcParseRootCredit (json : Json) :
     Except String RuntimeRootCredit := do
   pure
     { causalRoot := ← crcStringField json "causal_root"
       credit := ← crcNatField json "credit" }
 
-private def crcParseState (json : Json) : Except String RuntimeRouteCreditState := do
+def crcParseState (json : Json) : Except String RuntimeRouteCreditState := do
   let creditJson ← crcArrayField json "root_credit"
   pure
     { reserve := ← crcNatField json "reserve"
@@ -429,7 +458,7 @@ private def crcParseState (json : Json) : Except String RuntimeRouteCreditState 
       declaredTotal := ← crcNatField json "declared_total"
       computedTotal := ← crcNatField json "computed_total" }
 
-private def crcParseRedemption (json : Json) :
+def crcParseRedemption (json : Json) :
     Except String RuntimeRouteCreditRedemption := do
   pure
     { status := ← crcStringField json "status"
@@ -437,7 +466,7 @@ private def crcParseRedemption (json : Json) :
       eligibleRoots := ← crcStringArray json "eligible_roots"
       state := ← json.getObjVal? "state" >>= crcParseState }
 
-private def crcParseRoute (json : Json) : Except String RuntimeExactRoute := do
+def crcParseRoute (json : Json) : Except String RuntimeExactRoute := do
   pure
     { queryId := ← crcStringField json "query_id"
       causalRoot := ← crcStringField json "causal_root"
@@ -504,3 +533,5 @@ def checkConservedRouteCreditRuntimeSources
 #print axioms changed_conserved_route_credit_source_is_rejected
 
 end Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
+
+end

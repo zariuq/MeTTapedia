@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationInputs
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationInputs
 
 /-!
 # A fetched equation effect and the symbolic tell instruction
@@ -8,6 +10,9 @@ share one fetched trace. A symbolic tell makes exactly one
 pending equation and returns the t-ISA success word. It makes no
 assertion about whether the enlarged problem is solvable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

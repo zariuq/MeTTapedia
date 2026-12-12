@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 
 /-!
 # Typed and executable substitution agree on the pattern signature
@@ -12,6 +14,8 @@ simultaneous substitution on `Pattern`. The raw assignment is total because it
 has no source-context index; the comparison only constrains indices that occur
 in the typed source context.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.PatternPresentation
 

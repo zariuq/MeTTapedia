@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRelations
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRelations
 
 /-! A grouped declaration first compiles its attributes, then expands its
 relation names over the same complete program suffix. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -30,6 +35,11 @@ def attributesPremise : Premise := .congruence attributesSource (.fvar "attrs")
 def relationsPremise : Premise := .congruence relationsSource (.fvar "out")
 
 theorem rule_at : language.rewrites[5]? = some rule := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectItemInto"
     [source (.fvar "space") (.fvar "relations") (.fvar "before") (.fvar "start") (.fvar "attributes"),
       .fvar "tail"] := by decide +kernel
@@ -75,21 +85,16 @@ theorem step (environment : Engine.RelationEnv) (space relations before start at
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨withAttributes (initial space relations before start attributes tail) fields,?_,?_⟩
-    · rw [attributesPremise,ReferenceStep.congruence_iff]
+    · rw [attributesPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
       refine ⟨projectedAttributes fields,[("attrs",projectedAttributes fields)],?_,by simp [matchPattern],?_⟩
-      · change ReferenceStep.Step environment language
-          (applyBindingsScoped _ (initial space relations before start attributes tail) 0 attributesSource) _
-        rw [attributes_instantiated,AttributeLists.reference_exact,fieldsProjected]
+      · rw [attributes_instantiated,AttributeLists.reference_exact,fieldsProjected]
         rfl
       · simp [initial,withAttributes,mergeBindings]
     · rw [ReferenceStep.premises_cons_iff]
       refine ⟨extended (initial space relations before start attributes tail) fields result,?_,⟨[],.nil _⟩⟩
-      rw [relationsPremise,ReferenceStep.congruence_iff]
+      rw [relationsPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
       refine ⟨program result,[("out",program result)],?_,by simp [matchPattern],?_⟩
-      · change ReferenceStep.Step environment language
-          (applyBindingsScoped _ (withAttributes (initial space relations before start attributes tail) fields) 0
-            relationsSource) _
-        rw [relations_instantiated,Relations.reference_exact,relationsProjected]
+      · rw [relations_instantiated,Relations.reference_exact,relationsProjected]
         rfl
       · simp [initial,withAttributes,extended,mergeBindings]
 
@@ -112,7 +117,7 @@ theorem readback (environment : Engine.RelationEnv) (input target : Pattern) (ta
   subst bindings
   rw [rule_premises,ReferenceStep.premises_cons_iff] at holds
   obtain ⟨middle,child,later⟩ := holds
-  rw [attributesPremise,ReferenceStep.congruence_iff] at child
+  rw [attributesPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨fieldsResult,extension,fieldsStep,fieldsMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial space relations before start attributes tail) 0 attributesSource) fieldsResult at fieldsStep
@@ -126,7 +131,7 @@ theorem readback (environment : Engine.RelationEnv) (input target : Pattern) (ta
   obtain ⟨last,child,remaining⟩ := later
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [relationsPremise,ReferenceStep.congruence_iff] at child
+  rw [relationsPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨result,extension,relationsStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (withAttributes (initial space relations before start attributes tail) fields) 0 relationsSource)

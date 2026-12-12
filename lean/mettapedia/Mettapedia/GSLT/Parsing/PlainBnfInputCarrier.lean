@@ -1,7 +1,26 @@
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
-import Mathlib.Tactic
-import Std.Data.String.ToInt
+module
+
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+import all Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+public import Mathlib.Tactic
+public import Std.Data.String.ToInt
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+import all Init.Data.Nat.ToString
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Int.Repr
 
 /-!
 # Structural Integer transport in the authored plain-BNF input carrier
@@ -18,6 +37,9 @@ or native admission correspondence is asserted here. Integer leaves need
 only have a successful `String.toInt?`, not canonical token spelling, Unicode
 membership, machine bounds, or increasing order.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfInputCarrier
 

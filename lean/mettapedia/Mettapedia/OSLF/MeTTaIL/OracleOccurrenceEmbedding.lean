@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
-import Mathlib.Data.List.NodupEquivFin
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+public import Mathlib.Data.List.NodupEquivFin
 
 /-!
 # Occurrence embeddings for proof-relevant step oracles
@@ -10,6 +12,9 @@ evidence survive. An occurrence embedding retains a strictly ordered map of
 positions together with the relation satisfied by the selected results. It
 does not identify equal entries or presume an identity-on-history inclusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

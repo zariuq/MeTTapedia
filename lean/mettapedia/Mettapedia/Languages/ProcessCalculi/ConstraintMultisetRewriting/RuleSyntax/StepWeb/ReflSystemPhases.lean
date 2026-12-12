@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceChild
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceLive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceChild
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceLive
 
 /-!
 # Solution-wise token phases and the three-state child epoch
@@ -31,6 +33,9 @@ label, matching `ReflCorrespondence.Clean` and `ReflCorrespondence.Live`:
   both `PendingPhaseS` and `DonePhaseS` while failing `ReflLocatedStep`'s groundness side condition
   (`nonGround_pending_phase_example`, `nonGround_not_ground_example`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -184,7 +189,7 @@ theorem check_fails_row_at {label : O → Pattern} {C : Configuration Pattern O}
     apply MeTTaCalculus.Corrected.psubst_getD_congr_on
     intro v occurs
     have notY : v ≠ "Y" := fun same => apart (same ▸ occurs)
-    simp only [h, if_neg notY, Option.getD_some]
+    simp only [h, ite_eq_right notY, Option.getD_some]
     rw [psubst_comp]
     rfl
   obtain ⟨u, solvedU, onState, onRule⟩ := Comm.information_amalgamates_matched (Y := QN) (s := embed label C) g

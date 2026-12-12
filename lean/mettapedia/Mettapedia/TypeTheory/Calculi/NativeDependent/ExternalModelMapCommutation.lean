@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMap
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMap
 
 /-!
 # External interpretation commutes with local model maps
@@ -9,6 +11,9 @@ Successful source readouts commute using only the local contextual,
 logical-constructor and primitive-meaning capabilities. Failed source
 checks are not reflected by an arbitrary noninjective model map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

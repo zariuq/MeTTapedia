@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
-import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
+public import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
+public import Provenance.Semirings.Which
 
 /-!
 # Provenance Order-Cost Demo (WM-PLN)
@@ -18,6 +20,8 @@ This gives a small but explicit application interface for the book:
 - negative example (order-cost): two-step schedules can have top error under
   order reversal.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.OrderCost
 
@@ -96,7 +100,7 @@ noncomputable def provenanceRightBiasOverlapLayer :
     change I₂ q = I₁ q + I₂ q
     simp [hleft]
 
-private noncomputable abbrev provenanceRightBiasOverlapLayerFor
+noncomputable abbrev provenanceRightBiasOverlapLayerFor
     (σ : LPSignature) (n : ℕ) :
     OverlapLayer (KRelation σ (Which (Fin n))) (GroundAtom σ) (Which (Fin n)) Unit :=
   provenanceRightBiasOverlapLayer

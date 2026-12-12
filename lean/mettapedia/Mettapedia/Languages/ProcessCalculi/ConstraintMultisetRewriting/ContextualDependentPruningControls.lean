@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInversionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInversionControls
 
 /-!
 # Computed dependent telescope pruning
@@ -8,6 +10,8 @@ The selection algorithm itself constructs the smaller context and its typed
 inclusion. It removes the unused middle declaration, retains the dependency
 of x on A, and fails honestly when asked to keep x but drop A.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

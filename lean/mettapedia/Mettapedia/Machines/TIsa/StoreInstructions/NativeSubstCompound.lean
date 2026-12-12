@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapChildren
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapChildren
 
 /-!
 # Reusing an unchanged native application
@@ -8,6 +10,9 @@ and checks the initialized remap. If no child moves it restores
 the tag constant and writes the original handle to the map.
 The changed continuation is reached with no stores.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

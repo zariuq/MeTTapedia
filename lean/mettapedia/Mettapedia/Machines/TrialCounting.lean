@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TrialRollback
+module
+
+public import Mettapedia.Machines.TrialRollback
 
 /-!
 # Cardinality from independent reversible trials
@@ -16,6 +18,8 @@ These are pure binding-store and count laws. Native allocation, conditional
 trailing coverage, candidate coverage, logical-update snapshots, errors and
 budget admission remain implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedTyping
 
 /-!
 # Quote-collapse exclusion from reflective scope safety
@@ -9,6 +11,9 @@ whose body satisfies the quote-aware binder-safety invariant cannot thereby
 expose a bare bound variable.  The proof combines collapse inversion with the
 scope-preservation theorem for ordinary canonicalization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpace
-import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagModel
-import Mettapedia.OSLF.NativeTypes.Instances.SpatialBag
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpace
+public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagModel
+public import Mettapedia.OSLF.NativeTypes.Instances.SpatialBag
 
 /-!
 # Source-derived space contracts as shared spatial formulas
@@ -14,6 +16,9 @@ occurrence judgment and the existing exact packet contract.
 The observation does not reconstruct provenance from counts, authorize a
 rejected article, or identify Zero evaluation with PeTTa's selected-rule table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

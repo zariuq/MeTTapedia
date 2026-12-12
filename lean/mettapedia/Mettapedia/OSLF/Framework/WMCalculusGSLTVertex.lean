@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.OSLF.Framework.WMProbabilityEmbedding
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.Framework.WMProbabilityEmbedding
 
 /-!
 # WM Calculus as GSLT Vertex Family
@@ -31,6 +33,9 @@ by rule-subset containment with `mapTerm = id`.
 - `WMProbabilityEmbedding.lean` — `wmToProbabilityVertex`, monotonicity
 - `WMCalculusLanguageDef.lean` — `wmVertexLanguageDef`, `wmExtVertexLanguageDef`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusGSLTVertex
 

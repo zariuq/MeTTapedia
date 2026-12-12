@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
 
 /-!
 # A firing of a plain code at a closed state is a firing of the present step, with the rule shapes
@@ -19,6 +21,8 @@ So a plain code adds to a rule of the present step exactly this: which occurrenc
 is kept, and which rule occurrences are made.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences
@@ -29,10 +33,30 @@ open MeTTaCalculus.OccurrenceCommits (Enabled fire)
 universe uO uT uH uE uOcc uR uC uZ
 
 variable {Obj : Type uO} {Tm : Obj → Type uT} {Hom : Obj → Obj → Type uH}
+  {O : Type uOcc} {R : Type uR} {C : Type uC} {Z : Type uZ}
+
+/-- Interpret codes as ordinary rules, with no rule queries or explicit rule updates. -/
+abbrev Codes.ofRules (rule : C → Rule Tm) : Codes Tm C Z :=
+  ⟨fun c => Spec.ofRule (rule c), fun _ _ _ => False, fun _ _ _ => none⟩
+
+/-- Hold named rules persistently and without arguments. -/
+def holding (s : State Tm O) (rules : Finset R) (code : R → C) (zone : R → Z) :
+    RState Tm O R C Z :=
+  ⟨s, rules, fun ρ => ⟨code ρ, [], .persistent, zone ρ⟩⟩
+
+theorem holding_injective {s t : State Tm O} {rules : Finset R} {code : R → C} {zone : R → Z}
+    (same : holding s rules code zone = holding t rules code zone) : s = t :=
+  congrArg RState.toState same
+
+theorem closed_holding (s : State Tm O) (rules : Finset R) (code : R → C) (zone : R → Z) :
+    (holding s rules code zone).Closed :=
+  fun _ _ => rfl
 
 namespace RFiring
 
-variable (X : Frames Tm Hom) {O : Type uOcc} {R : Type uR} {C : Type uC} {Z : Type uZ}
+section PlainSpecs
+
+variable (X : Frames Tm Hom)
   {E : Extensions.{uO, uH, uE} Hom} {codes : Codes Tm C Z} {s : RState Tm O R C Z}
   (f : RFiring O R E codes s)
 
@@ -114,6 +138,47 @@ theorem toState_result_of_plain (plain : f.spec.Plain) :
   rw [info]
   rfl
 
+end PlainSpecs
+
+section OrdinaryRules
+
+variable {rule : C → Rule Tm} {E : Extensions.{uO, uH, uE} Hom} {s : RState Tm O R C Z}
+  (f : RFiring O R E (Codes.ofRules rule) s)
+
+/-- At a closed state the occurrence shapes for an ordinary rule require an
+available use and empty lists of explicit rule updates. -/
+theorem ruleShapes_iff_ofRules (closed : s.Closed) (ambient : Set C) :
+    f.RuleShapes ambient ↔ s.Available ambient f.use ∧ f.madeRules = [] ∧
+      f.installed = [] ∧ f.removedRules = [] ∧ f.published = [] := by
+  constructor
+  · intro shapes
+    exact ⟨shapes.available, List.length_eq_zero_iff.mp shapes.madeLength.symm,
+      List.length_eq_zero_iff.mp shapes.installed, List.length_eq_zero_iff.mp shapes.removed,
+      List.length_eq_zero_iff.mp shapes.published⟩
+  · rintro ⟨available, made, installed, removed, published⟩
+    have arguments := RState.argsOf_of_closed closed available
+    refine ⟨available, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp_all
+
+variable (X : Frames Tm Hom) [DecidableEq O] [DecidableEq R]
+  {base : State Tm O} {rules : Finset R} {code : R → C} {zone : R → Z}
+
+/-- The result of firing an ordinary rule with a fixed set of persistent
+held rules is the ordinary successor with those same rules held. -/
+theorem result_holding
+    (g : RFiring O R E (Codes.ofRules rule) (holding base rules code zone))
+    (made : g.madeRules = []) (removed : g.removedRules = []) :
+    g.result X = holding (g.base.result X base) rules code zone := by
+  have information := g.information_of_plain X (Spec.plain_ofRule _)
+  have kept : g.kept = rules := by
+    cases used : g.use with
+    | ambient c => exact g.kept_ambient used removed
+    | held ρ => exact g.kept_persistent used rfl removed
+  unfold RFiring.result
+  rw [information, kept, made, List.toFinset_nil, Finset.union_empty]
+  rfl
+
+end OrdinaryRules
+
 end RFiring
 
 #print axioms RFiring.fresh_iff_base
@@ -121,5 +186,7 @@ end RFiring
 #print axioms RFiring.holds_iff_base
 #print axioms RFiring.admits_plain
 #print axioms RFiring.toState_result_of_plain
+#print axioms RFiring.ruleShapes_iff_ofRules
+#print axioms RFiring.result_holding
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences

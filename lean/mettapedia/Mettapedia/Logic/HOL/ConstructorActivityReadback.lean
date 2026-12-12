@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorPositionReadback
-import Mettapedia.Logic.HOL.ConstructorActiveProgramProofs
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionReadback
+public import Mettapedia.Logic.HOL.ConstructorActiveProgramProofs
 
 /-!
 # Original scoped position witnesses from encoded activity
@@ -10,6 +12,9 @@ the same existential, without choosing a global index or assuming uniqueness.
 Both directions retain proof programs and their function-extensionality-free
 fragment witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

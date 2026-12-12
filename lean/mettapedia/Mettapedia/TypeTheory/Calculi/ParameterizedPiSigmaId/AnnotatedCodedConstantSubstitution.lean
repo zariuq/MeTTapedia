@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedCodedReading
-import Mettapedia.Logic.HOL.Syntax.ConstantSubstitutionComposition
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedCodedReading
+public import Mettapedia.Logic.HOL.Syntax.ConstantSubstitutionComposition
 
 /-!
 # Closed definitions commute with the uniform coded reader
@@ -8,6 +10,8 @@ Replacing each operation's constants by closed terms gives the same result
 as replacing them after reading a source term. The theorem covers binders,
 source instantiation and arbitrary target contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedCodedReading

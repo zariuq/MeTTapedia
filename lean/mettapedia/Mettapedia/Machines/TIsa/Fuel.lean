@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.CellEffects
+module
+
+public import Mettapedia.Machines.TIsa.CellEffects
 
 /-!
 # Retained p0 instruction fuel as ordinary resource accounting
@@ -7,6 +9,8 @@ The p0 native interface uses zero for an unlimited allowance and a 64-bit used
 counter. A positive allowance prevents counter wraparound. Exhaustion leaves
 the completed prefix available and does not authorize another instruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

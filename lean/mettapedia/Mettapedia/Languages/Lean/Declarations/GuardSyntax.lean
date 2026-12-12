@@ -1,4 +1,6 @@
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Scoped propositions of constructor proof fields
@@ -8,6 +10,8 @@ one variable in its body and none in its domain. A field that is an erased
 proof is referred to as `proof`: every proof of a proposition is one value. This syntax is separate from
 the first-order index expressions admitted by a family profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

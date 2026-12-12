@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarSourceControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarInvocationControls
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarSourceControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarInvocationControls
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Owned-module foundation audit for typed scalar callback extraction. -/
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.TypedScalar.Expr.eval_agrees
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarSource.Elaborates.returns

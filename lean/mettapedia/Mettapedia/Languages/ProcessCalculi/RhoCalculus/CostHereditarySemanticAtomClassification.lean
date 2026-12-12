@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImageRejection
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryParallelFrontier
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryTreeAvailabilityTransposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImageRejection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryParallelFrontier
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryTreeAvailabilityTransposition
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

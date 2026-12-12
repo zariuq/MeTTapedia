@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
-import Foundation.Modal.Neighborhood.Basic
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
+public import Foundation.Modal.Neighborhood.Basic
 
 /-!
 # Neighborhood models as a crisp world model
@@ -11,6 +13,8 @@ world model of the crisp semantics `PointedNeighborhood.satisfies`
 (`PLNWorldModelCrispSpecialization.crispWorldModel`), so it shares the whole
 consequence theory of the Kripke world model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhood
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.MachineCoreResidual
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2ResumableExecution
+module
+
+public import Mettapedia.Machines.MachineCoreResidual
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2ResumableExecution
 
 /-!
 # Whole-rule MM2 suspension as a shared-residual program
@@ -14,6 +16,9 @@ Suspension inside a firing (a long match or sink batch) is not covered: it
 needs the match position, workspace authority and uncommitted sink phase in
 the residual, a finer instance of the same interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

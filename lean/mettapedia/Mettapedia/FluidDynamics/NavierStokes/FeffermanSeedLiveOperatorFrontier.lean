@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveProfileFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveProfileFrontier
 
 /-!
 # Seed/Live Operator Pressure-Seeded Frontier
@@ -10,6 +12,8 @@ as it obeys a uniform bound in terms of seeded/live sup envelopes.
 The pointwise `SeedLiveProfile` shell embeds into this operator shell, and a
 simple anchored non-pointwise blend is provided as a concrete instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

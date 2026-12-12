@@ -1,7 +1,39 @@
-import Mettapedia.GSLT.Parsing.BinaryRecordSource
-import Mettapedia.GSLT.Parsing.SourceSExprAdmission
-import Mettapedia.Languages.VibeITP.Native.GeneratedBinaryLex
-import Mettapedia.Languages.VibeITP.Native.BinarySyntaxAdmission
+module
+
+public import Mettapedia.GSLT.Parsing.BinaryRecordSource
+public import Mettapedia.GSLT.Parsing.SourceSExprAdmission
+public import Mettapedia.Languages.VibeITP.Native.GeneratedBinaryLex
+public import Mettapedia.Languages.VibeITP.Native.BinarySyntaxAdmission
+
+public meta import Mettapedia.GSLT.Parsing.BinaryRecordSource
+import all Mettapedia.GSLT.Parsing.BinaryRecordSource
+public meta import Mettapedia.GSLT.Parsing.SourceSExprAdmission
+import all Mettapedia.GSLT.Parsing.SourceSExprAdmission
+public meta import Mettapedia.Languages.VibeITP.Native.GeneratedBinaryLex
+import all Mettapedia.Languages.VibeITP.Native.GeneratedBinaryLex
+public meta import Mettapedia.Languages.VibeITP.Native.BinarySyntaxAdmission
+import all Mettapedia.Languages.VibeITP.Native.BinarySyntaxAdmission
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 Independent admission of the verbatim authored binary component. The exact
@@ -77,3 +109,5 @@ theorem admitted_opcode_identity_unique :
   exact List.nodup_range
 
 end Mettapedia.Languages.VibeITP.Native.BinarySourceAdmission
+
+end

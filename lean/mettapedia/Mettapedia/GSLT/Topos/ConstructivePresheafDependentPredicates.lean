@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionPredicates
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionPredicates
 
 /-!
 # Function predicates with argument-dependent results
@@ -8,6 +10,8 @@ must satisfy it at every future restriction. This is a predicate on the
 ordinary internal function object, not a construction of dependent product
 objects in every slice category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.GroundPathRelativePushout
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+module
+
+public import Mettapedia.CategoryTheory.GroundPathRelativePushout
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
 
 /-!
 # Earned contextual congruence for closed-value path categories
@@ -9,6 +11,8 @@ spans have the actual path RPO. The shared IPO replay theorem therefore earns
 literal-label bisimulation congruence for every typed path context and every
 chosen rule set. Behavioral comparison of labels is a separate question.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
 
 /-!
 # Universal policy-family readouts for observation architectures
@@ -13,6 +15,9 @@ The theorem does not identify semantic values with scheduler scores and does
 not require the scheduler readout to be faithful.  Loss is permitted exactly
 when every declared policy is constant on the forgotten fibres.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Renaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Renaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Renaming the native equation theory
@@ -10,6 +12,9 @@ It transports the whole equation class, including equations inside an
 expression. An authored firing judgment can be reindexed through that
 signature action; a rename does not, by itself, evaluate a module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -117,9 +122,9 @@ def operationMap (names : Equiv.Perm String) (tokens : FixesEquations names)
 
 section Controls
 
-private def rename := Equiv.swap "A" "B"
-private def stringA : Atom := .grounded (.string "A")
-private def written : Atom := (Content.equation .rightward (.symbol "A") stringA []).syntax
+def rename := Equiv.swap "A" "B"
+def stringA : Atom := .grounded (.string "A")
+def written : Atom := (Content.equation .rightward (.symbol "A") stringA []).syntax
 
 theorem symbol_changes_but_grounded_literal_does_not :
     AtomEquations.Equivalent ([written].map (Renaming.atom rename)) (.symbol "B") stringA := by
@@ -128,8 +133,8 @@ theorem symbol_changes_but_grounded_literal_does_not :
     AtomEquations.authored ⟨.rightward, stringA, [], List.mem_cons_self, List.mem_cons_self⟩
   exact (equivalent_iff rename tokens [written] (.symbol "A") stringA).mpr original
 
-private def notEquation : Atom := .expression [.symbol "marker", .symbol "A", .symbol "B"]
-private def wrongRename := Equiv.swap "marker" "=e"
+def notEquation : Atom := .expression [.symbol "marker", .symbol "A", .symbol "B"]
+def wrongRename := Equiv.swap "marker" "=e"
 
 theorem changing_the_equation_token_changes_the_theory :
     ¬ AtomEquations.Equivalent [notEquation] (.symbol "A") (.symbol "B") ∧

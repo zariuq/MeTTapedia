@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Judgments
-import Mathlib.Logic.Encodable.Basic
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Judgments
+public import Mathlib.Logic.Encodable.Basic
 
 /-!
 Finite, unindexed codes for the frozen finite-Set/relevant-Pi source syntax.
@@ -9,13 +11,32 @@ Natural-number serialization is provided separately by NumeralCode.
 No presentation-generated rule is imported.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.Agda.SourceEvidence.Codec
 open Mettapedia.Languages.Agda.StaticSpecification
 
 inductive Code where
   | atom : Nat → Code
   | pair : Code → Code → Code
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+local macro "code_formatter " formatter:ident : command =>
+  `(def $formatter (x : Code) (prec : Nat) : Std.Format :=
+    let indent := if prec ≥ 1024 then 1 else 2
+    match x with
+    | .atom a =>
+      Repr.addAppParen ((Std.Format.nest indent
+        (Std.Format.text "Mettapedia.Languages.Agda.SourceEvidence.Codec.Code.atom" ++
+          Std.Format.line ++ reprArg a)).group) prec
+    | .pair a a_1 =>
+      Repr.addAppParen ((Std.Format.nest indent
+        (Std.Format.text "Mettapedia.Languages.Agda.SourceEvidence.Codec.Code.pair" ++
+          Std.Format.line ++ $formatter a 1024 ++ Std.Format.line ++
+          $formatter a_1 1024)).group) prec)
+
+code_formatter instReprCode.repr
+instance instReprCode : Repr Code := ⟨instReprCode.repr⟩
 
 namespace Code
 

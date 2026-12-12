@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshCorpus
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Adjoints
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Hygiene
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshCorpus
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Adjoints
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Hygiene
 
 /-!
 # Lexical fresh: connections
@@ -28,6 +30,8 @@ small theorem on the model with a positive and a negative example.
 * **The adjoint reading** (remark, one lemma per row) and **the rho reading**
   (`per_call_replicas`, `per_closure_shared`, with the corpus rows).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

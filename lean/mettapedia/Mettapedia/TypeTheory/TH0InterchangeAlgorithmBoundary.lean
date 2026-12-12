@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Basic
-import Mettapedia.Logic.HOL.Syntax.Closed
-import Mettapedia.TypeTheory.Authority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mettapedia.Logic.HOL.Syntax.Closed
+public import Mettapedia.TypeTheory.Authority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
 
 /-!
 # TH0 interchange and algorithm boundary
@@ -24,6 +26,9 @@ CeTTa-facing adapters may carry and inspect it, but an adapter earns semantic
 authority only by agreeing with the intrinsic decoder.  Higher-order search is
 a replaceable consumer of the checked packet, not part of parsing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

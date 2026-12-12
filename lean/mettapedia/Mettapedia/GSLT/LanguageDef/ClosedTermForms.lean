@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypingInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
 
 /-!
 # What the closed terms of a sort look like
@@ -21,6 +23,8 @@ reads each of them at a constructor application.
 Together they turn "closed term of sort `s`" into a case analysis on the
 constructors of `s`, in both directions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

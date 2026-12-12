@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
-import Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
-import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+public import Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
+public import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
+import all Batteries.Data.Except
 
 /-!
 # Occurrence and profile checks for CeTTa eager source replay
@@ -26,6 +29,9 @@ correctness and compiled execution refinement are independent obligations.
 In particular, a named service dependency is retained metadata, not a proof
 that the service implements the Lean primitive or preserves authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

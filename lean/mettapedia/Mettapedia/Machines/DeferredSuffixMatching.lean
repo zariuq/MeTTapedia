@@ -1,5 +1,7 @@
-import Mettapedia.Machines.FreshFrameNoninterference
-import Mettapedia.Logic.LP.ListTerms
+module
+
+public import Mettapedia.Machines.FreshFrameNoninterference
+public import Mettapedia.Logic.LP.ListTerms
 
 /-!
 # Postponing suffix materialization past a failed head match
@@ -13,6 +15,8 @@ The result is a cost refinement: postponement never adds a request and avoids
 one on every rejected head. No optimality theorem about arbitrary matching
 algorithms, arena allocation, native carriers or the C implementation is claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

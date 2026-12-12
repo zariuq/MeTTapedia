@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualCollectionReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualCollectionReadback
 
 /-! Retained-caller collection replay and exact annotated readback audit. -/
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualCollectionReadback.snapshot_absorbs
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualCollectionReadback.unifier_keys_mono

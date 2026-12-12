@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Union
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Union
 
 /-!
 # Which relations on bags of rows are steps of positive programs
@@ -11,10 +13,11 @@ arise.
 
 ## Programs of any size
 
-* **Rewriting by a set of rules** (`SetRewrites`): a rule of the set rewrites the bag. A firing uses one rule, so
-  the correspondence between rewriting and the step holds for every set of rules, finite or not (`set_backward`,
-  `set_forward`: the list form applied to the one rule of the firing, through `Equivalence.reprogram`); for a
-  list it is `Machines.Rewrites` (`rewrites_iff_set`).
+* **Rewriting by the rules of a program** (`SetRewrites`): a rule of the program rewrites the bag. A firing
+  uses one rule, so the correspondence between rewriting and the step holds for every program, finite or not
+  (`set_backward`, `set_forward`: the list form applied to the one rule of the firing, moved between the
+  program and the one-site program of its rule by `Firing.relocate`); for a list it is `Machines.Rewrites`
+  (`rewrites_iff_set`).
 * **A frame-closed relation** (`FrameClosed`): a transition of a bag is a transition of the bag beside any
   further rows, which stay. Rewriting by any set of rules is frame-closed (`setRewrites_frame`); this is the
   locality of the step, read on bags.
@@ -56,6 +59,9 @@ of them. A finite program computes that set along a run, with further rows; that
 `Machines`, which is about runs and not about one step.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation
@@ -65,7 +71,6 @@ open Interface (Frames)
 open NamesOnTheStep (Expr)
 open Presentation.Schematic
 open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines
-open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence (reprogram)
 
 universe uO
 
@@ -77,13 +82,14 @@ def SetRewrites (P : Program (OneFrame.Terms Tm)) (bag bag' : Multiset Expr) : P
 
 /-- Rewriting by a list of rules is rewriting by the set of its rules. -/
 theorem rewrites_iff_set (rules : List SRule) (bag bag' : Multiset Expr) :
-    Rewrites rules bag bag' ↔ SetRewrites {r | r ∈ rules} bag bag' := by
+    Rewrites rules bag bag' ↔ SetRewrites (Program.ofList rules) bag bag' := by
   constructor
   · rintro ⟨r, member, θ, rest, split, readsIn, equations, made⟩
-    exact ⟨r, member, r, List.mem_singleton_self r, θ, rest, split, readsIn, equations, made⟩
+    exact ⟨r, Program.mem_ofList.mpr member, r, List.mem_singleton_self r, θ, rest, split, readsIn,
+      equations, made⟩
   · rintro ⟨r, member, r', inside, θ, rest, split, readsIn, equations, made⟩
     obtain rfl := List.mem_singleton.mp inside
-    exact ⟨_, member, θ, rest, split, readsIn, equations, made⟩
+    exact ⟨_, Program.mem_ofList.mp member, θ, rest, split, readsIn, equations, made⟩
 
 section Step
 
@@ -99,7 +105,7 @@ theorem set_backward {P : Program (OneFrame.Terms Tm)} (fragment : ∀ r ∈ P, 
     rw [List.mem_singleton.mp member]
     exact fragment f.rule f.member
   obtain ⟨bag', rewrites, reads'⟩ :=
-    readsBag_backward single reads (reprogram f (List.mem_singleton_self f.rule)) admitted
+    readsBag_backward single reads (f.relocate ⟨none, rfl⟩) admitted
   exact ⟨bag', ⟨f.rule, f.member, rewrites⟩, reads'⟩
 
 /-- **Every rewrite by a set of rules is an admitted firing**, at a state that reads as the bag, when
@@ -114,11 +120,9 @@ theorem set_forward [Infinite O] {P : Program (OneFrame.Terms Tm)}
     rw [List.mem_singleton.mp inside]
     exact fragment r member
   obtain ⟨g, admitted, reads'⟩ := readsBag_forward fragmentR reads single
-  have isRule : g.rule = r := List.mem_singleton.mp (show g.rule ∈ [r] from g.member)
-  have inP : g.rule ∈ P := by
-    rw [isRule]
-    exact member
-  exact ⟨reprogram g inP, admitted, reads'⟩
+  have isRule : g.rule = r := List.mem_singleton.mp g.mem_ofList
+  obtain ⟨i, atSite⟩ := member
+  exact ⟨g.relocate ⟨i, atSite.trans isRule.symm⟩, admitted, reads'⟩
 
 /-- **The step of a program reads as a relation on bags**: at every state that reads as a bag, an admitted
 firing is a transition of the relation whose result reads as its target, and every transition of the relation
@@ -197,40 +201,48 @@ theorem rewrites_groundRule_iff (taken made : List Expr) (M M' : Multiset Expr) 
       fun q member => absurd member List.not_mem_nil, fun e member => absurd member List.not_mem_nil,
       made'.trans (congrArg (fun l : List Expr => (l : Multiset Expr) + rest) (map_inst_toTerm _ made)).symm⟩
 
-/-- **The program of a relation on bags**: one ground rule for each of its transitions. -/
+/-- **The program of a relation on bags**: one ground rule for each of its transitions, written as lists,
+at the transition's site. -/
 def kernelProgram (R : Multiset Expr → Multiset Expr → Prop) : Program (OneFrame.Terms Tm) :=
-  {r | ∃ taken made : List Expr, R (taken : Multiset Expr) (made : Multiset Expr) ∧ r = groundRule taken made}
+  ⟨{p : List Expr × List Expr // R (p.1 : Multiset Expr) (p.2 : Multiset Expr)},
+    fun p => groundRule p.1.1 p.1.2⟩
 
 theorem kernelProgram_fragment (R : Multiset Expr → Multiset Expr → Prop) :
     ∀ r ∈ kernelProgram R, RangeRestrictedPositive r := by
-  rintro r ⟨taken, made, -, rfl⟩
+  rintro r ⟨⟨⟨taken, made⟩, -⟩, rfl⟩
   exact groundRule_fragment taken made
 
 /-- **The program of a frame-closed relation rewrites as the relation.** -/
 theorem setRewrites_kernel_iff {R : Multiset Expr → Multiset Expr → Prop} (closed : FrameClosed R)
     (M M' : Multiset Expr) : SetRewrites (kernelProgram R) M M' ↔ R M M' := by
   constructor
-  · rintro ⟨r, ⟨taken, made, related, rfl⟩, rewrites⟩
+  · rintro ⟨r, ⟨⟨⟨taken, made⟩, related⟩, rfl⟩, rewrites⟩
     obtain ⟨rest, rfl, rfl⟩ := (rewrites_groundRule_iff taken made M M').mp rewrites
     exact closed _ _ rest related
   · intro related
-    refine ⟨groundRule M.toList M'.toList, ⟨M.toList, M'.toList, ?_, rfl⟩,
+    refine ⟨groundRule M.toList M'.toList, ⟨⟨⟨M.toList, M'.toList⟩, ?_⟩, rfl⟩,
       (rewrites_groundRule_iff _ _ M M').mpr ⟨0, ?_, ?_⟩⟩
-    · rw [Multiset.coe_toList, Multiset.coe_toList]
+    · show R ((M.toList : List Expr) : Multiset Expr) ((M'.toList : List Expr) : Multiset Expr)
+      rw [Multiset.coe_toList, Multiset.coe_toList]
       exact related
     · rw [Multiset.coe_toList, add_zero]
     · rw [Multiset.coe_toList, add_zero]
 
 /-! ## Exactly the frame-closed relations -/
 
+/-- **Rewriting by a program is frame-closed**, for a program with sites in any universe. -/
+theorem frameClosed_of_setRewrites {P : Program (OneFrame.Terms Tm)} {R : Multiset Expr → Multiset Expr → Prop}
+    (same : ∀ M M', SetRewrites P M M' ↔ R M M') : FrameClosed R := fun M M' N related =>
+  (same _ _).mp (setRewrites_frame N ((same M M').mpr related))
+
 /-- **The relations on bags of ground rows that are rewriting by a set of range-restricted positive rules are
 exactly the frame-closed ones.** -/
 theorem presented_iff_frameClosed (R : Multiset Expr → Multiset Expr → Prop) :
-    (∃ P : Program (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧
+    (∃ P : Program.{0, 0, 0} (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧
         ∀ M M', SetRewrites P M M' ↔ R M M') ↔ FrameClosed R := by
   constructor
-  · rintro ⟨P, -, same⟩ M M' N related
-    exact (same _ _).mp (setRewrites_frame N ((same M M').mpr related))
+  · rintro ⟨P, -, same⟩
+    exact frameClosed_of_setRewrites same
   · intro closed
     exact ⟨kernelProgram R, kernelProgram_fragment R, setRewrites_kernel_iff closed⟩
 
@@ -267,11 +279,11 @@ theorem setRewrites_of_presents {P : Program (OneFrame.Terms Tm)} {R : Multiset 
 /-- **On `RuleSyntax.step`: the relations on bags that the step of some set of range-restricted positive rules
 reads as are exactly the frame-closed ones.** -/
 theorem presents_iff_frameClosed (R : Multiset Expr → Multiset Expr → Prop) :
-    (∃ P : Program (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧ Presents ℕ P R) ↔
+    (∃ P : Program.{0, 0, 0} (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧ Presents ℕ P R) ↔
       FrameClosed R := by
   constructor
   · rintro ⟨P, fragment, presents⟩
-    exact (presented_iff_frameClosed R).mp ⟨P, fragment, setRewrites_of_presents fragment presents⟩
+    exact frameClosed_of_setRewrites (setRewrites_of_presents fragment presents)
   · intro closed
     exact ⟨kernelProgram R, kernelProgram_fragment R, frameClosed_presented closed⟩
 
@@ -290,7 +302,7 @@ theorem oracle_frameClosed (K : Set Expr) : FrameClosed (Oracle K) := by
 
 /-- **The oracle of any set of rows is rewriting by a set of positive rules.** Nothing is asked of the set. -/
 theorem oracle_presented (K : Set Expr) :
-    ∃ P : Program (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧
+    ∃ P : Program.{0, 0, 0} (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧
       ∀ M M', SetRewrites P M M' ↔ Oracle K M M' :=
   (presented_iff_frameClosed (Oracle K)).mpr (oracle_frameClosed K)
 
@@ -367,13 +379,14 @@ theorem wholeStore_not_frameClosed (a b : Expr) : ¬ FrameClosed (WholeStore a b
 theorem wholeStore_not_presented (a b : Expr) :
     ¬ ∃ P : Program (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧
       ∀ M M', SetRewrites P M M' ↔ WholeStore a b M M' :=
-  fun presented => wholeStore_not_frameClosed a b ((presented_iff_frameClosed _).mp presented)
+  fun ⟨_, _, same⟩ => wholeStore_not_frameClosed a b (frameClosed_of_setRewrites same)
 
 #print axioms rewrites_iff_set
 #print axioms set_backward
 #print axioms set_forward
 #print axioms setRewrites_frame
 #print axioms groundRule_fragment
+#print axioms frameClosed_of_setRewrites
 #print axioms presented_iff_frameClosed
 #print axioms frameClosed_presented
 #print axioms setRewrites_of_presents

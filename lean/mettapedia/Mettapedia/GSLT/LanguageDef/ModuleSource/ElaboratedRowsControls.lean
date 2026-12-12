@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 
 /-!
 # Controls: explicit substitutions and the kinds of literals
@@ -31,6 +35,9 @@ equal to theirs by evaluation (`#guard`).
   `[Q/#0]([D/#0]P)`, the rule is typed at `Proc` (`orientedComm_typed`), and it fires on its redex to the object term
   that acts on the substituted continuation twice (`oriented_reduct`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -242,7 +249,8 @@ theorem namedSetsBefore_not_compiled : ∃ program, clausesOf namedSetsBefore []
     (EquationRules.LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide +kernel) _) (by decide +kernel)).mp derived
   obtain ⟨rule, member, initial, -, -, matched, -⟩ :=
-    (StepPremises.step_iff (clausesOf_spec computed).1.byCapture).mp step
+    (StepPremises.step_iff (by decide_cbv :
+      ∀ rule ∈ namedSetsBefore.rewrites, StepPremises.captureCompatible rule = true)).mp step
   have every : ∀ rule ∈ namedSetsBefore.rewrites, kindMismatch namedSetsBefore none rule.left = true := by
     decide_cbv
   have none := matchPattern_eq_nil_of_kindMismatch namedSetsBefore_valid

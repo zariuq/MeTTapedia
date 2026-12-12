@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessors
-import Mettapedia.OSLF.Framework.FundedNuInstructionAssays
-import Mettapedia.OSLF.Framework.FiniteAssayLearner
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessors
+public import Mettapedia.OSLF.Framework.FundedNuInstructionAssays
+public import Mettapedia.OSLF.Framework.FiniteAssayLearner
 
 /-!
 # Funded finite inspection of the original scoped rho reaction system
@@ -12,6 +14,9 @@ are supplied; inspection prices count the declared inspection instructions.
 The resource protocol and its retained paths do not assert execution of an
 inspection implementation inside rho or refinements to host work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

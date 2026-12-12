@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Weighting.WeightTheory
-import Mettapedia.GSLT.Weighting.RateGenerator
+module
+
+public import Mettapedia.GSLT.Weighting.WeightTheory
+public import Mettapedia.GSLT.Weighting.RateGenerator
+
+@[expose] public section
 
 /-!
 # The chain on configurations
@@ -104,3 +108,5 @@ end Augmented
 end Chain
 
 end Mettapedia.GSLT.Weighting
+
+end

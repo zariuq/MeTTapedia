@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
 
 /-!
 # Height-bounded enumeration of class-aware ParserPack derivations
@@ -11,6 +13,9 @@ certificate/CST fibre below an explicit intrinsic derivation height.
 The construction is independent of GLL and GLR output.  A later grammar
 progress theorem may supply a complete height bound for a particular plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -564,7 +569,7 @@ theorem rootCatalogueRows_complete
 
 /-! ## Executable controls -/
 
-private def terminalCanaryProfile : ParserProfileLayer := {
+def terminalCanaryProfile : ParserProfileLayer := {
   name := "TerminalEnumerationCanary"
   startSort := "Value"
   classes := [
@@ -595,7 +600,7 @@ theorem terminal_eof_negative :
     terminalMatch? terminalCanaryProfile [65] .eof 0 = none := by
   decide
 
-private def alternativePlan : CompiledParserPackPlan := {
+def alternativePlan : CompiledParserPackPlan := {
   lexical := {
     profileName := terminalCanaryProfile.name
     startSort := "Value"
@@ -609,7 +614,7 @@ private def alternativePlan : CompiledParserPackPlan := {
   structural := []
 }
 
-private def singleAlternativePlan : CompiledParserPackPlan := {
+def singleAlternativePlan : CompiledParserPackPlan := {
   lexical := {
     profileName := terminalCanaryProfile.name
     startSort := "Value"

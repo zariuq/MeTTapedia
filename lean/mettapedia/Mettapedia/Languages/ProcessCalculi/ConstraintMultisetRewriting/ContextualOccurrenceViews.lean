@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRowPacking
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleRowAssembly
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRowPacking
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleRowAssembly
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationRenaming
 
 /-!
 # One conditional row view for entry occurrences and authored creations
@@ -10,6 +12,8 @@ creation origins. It is independent of the source clause grammar. Private
 declaration banks are packed once; initial physical names read entry rows,
 and allocated names read their authored creation descriptions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

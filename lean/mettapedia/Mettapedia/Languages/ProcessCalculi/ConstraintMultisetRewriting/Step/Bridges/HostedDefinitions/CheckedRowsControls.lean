@@ -1,5 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.CheckedRowsNative
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Controls.CheckedCalls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.CheckedRowsNative
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Controls.CheckedCalls
+-- decide runs the definitions compiler, which compares names, masks bits and prints numbers with these Init bodies.
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Prelude
 
 /-!
 # The dependent append example through the actual compiled public query
@@ -9,6 +16,8 @@ uses the existing tagged-tuple node implementation and explicit discipline.
 Append reaches its declared answer; a shorter answer is excluded by the
 joined theorem, not by a post-processing filter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

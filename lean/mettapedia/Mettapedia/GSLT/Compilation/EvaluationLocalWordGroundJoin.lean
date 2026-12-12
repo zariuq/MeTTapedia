@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSetStore
-import Mettapedia.Languages.ProcessCalculi.MORK.InvertibleHead
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSetStore
+public import Mettapedia.Languages.ProcessCalculi.MORK.InvertibleHead
 
 /-! # Executable joins on finite ground Transform stores
 
@@ -7,6 +9,9 @@ A read can reuse an occurrence. All reads share the same first-order
 assignment. The join enumerates every valuation relevant to a rule whose
 output and checks use only variables introduced by the reads.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.GroundJoin
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

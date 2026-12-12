@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Mettapedia.Languages.MeTTa.PeTTa.Answers
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.Answers
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # An ordered-store transform profile and its laws
@@ -136,6 +138,8 @@ tuple), and `collect` binds its variable to the list at firing (`fire_collect_re
 `fire_collect_read_joint`). The source-level `(once c)` commits only the first match that
 validates (`fire_once_take`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

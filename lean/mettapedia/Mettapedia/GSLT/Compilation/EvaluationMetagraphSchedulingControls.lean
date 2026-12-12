@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphScheduling
-import Mettapedia.GSLT.Control.EvaluationObservationControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphScheduling
+public import Mettapedia.GSLT.Control.EvaluationObservationControls
 
 /-! # Two live roots sharing the Start node of the authored search fork
 
@@ -7,6 +9,9 @@ The selected root must reach Spin or Answer on its own first firing. Its peer
 can instead choose Spin and keep firing Forever. The two roots initially
 refer to the same heap node. The selected root remains enabled at every tick.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation.SchedulingControls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -16,13 +21,18 @@ open Control.AuthoredEvaluation
 open Control.AuthoredEvaluation.Examples
 open EvaluationMetagraphValues (tree)
 open InevitableObservation (Inevitable)
-open private spin spinSelected from Mettapedia.GSLT.Control.EvaluationObservationControls
+open Mettapedia.GSLT.Control.AuthoredEvaluation (spin spinSelected)
 
-private abbrev env := RelationEnv.empty
-private abbrev start := node "Start"
-private abbrev spinTerm := node "Spin"
-private abbrev answer := node "Answer"
-private def advanced (p : Pattern) := p = spinTerm ∨ p = answer
+protected abbrev env := RelationEnv.empty
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SchedulingControls (env)
+protected abbrev start := node "Start"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SchedulingControls (start)
+protected abbrev spinTerm := node "Spin"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SchedulingControls (spinTerm)
+protected abbrev answer := node "Answer"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SchedulingControls (answer)
+protected def advanced (p : Pattern) := p = spinTerm ∨ p = answer
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SchedulingControls (advanced)
 
 private theorem next_of_mem (s v : Pattern) :
     SourceStep env spin.language spin.spec s v ↔ v ∈ sourceNext env spin.language spin.spec s := by

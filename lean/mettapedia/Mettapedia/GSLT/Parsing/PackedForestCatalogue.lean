@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.PackedForestSelection
+module
+
+public import Mettapedia.GSLT.Parsing.PackedForestSelection
 
 /-! Finite catalogues over the existing packed-forest extraction operation.
 A closed catalogue covers every finite selected unfolding, including forests
 with cycles. Closure is checked rather than inferred from a depth budget. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,7 +18,7 @@ open PackedForestSelection
 universe u v
 
 mutual
-  private def equalTree {Family : Type v} [DecidableEq Family] :
+  def equalTree {Family : Type v} [DecidableEq Family] :
       (left right : Derivation Family) → Decidable (left = right)
     | .node first children, .node second others =>
       if same : first = second then
@@ -22,7 +27,7 @@ mutual
         | isFalse rest => isFalse (by intro h; cases h; exact rest rfl)
       else isFalse (by intro h; cases h; exact same rfl)
 
-  private def equalTrees {Family : Type v} [DecidableEq Family] :
+  def equalTrees {Family : Type v} [DecidableEq Family] :
       (left right : List (Derivation Family)) → Decidable (left = right)
     | [], [] => isTrue rfl
     | [], _ :: _ => isFalse (by intro h; cases h)

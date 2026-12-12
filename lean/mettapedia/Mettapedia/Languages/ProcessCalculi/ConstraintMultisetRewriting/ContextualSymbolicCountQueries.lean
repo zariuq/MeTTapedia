@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SymbolicPredicateTable
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeGuardViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SymbolicPredicateTable
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeGuardViews
 
 /-!
 # Conditional count tables at the actual native information cut
@@ -9,6 +11,8 @@ matches. Each future model selects its own matching subset. A predicate
 query validates that behavior against actual supplied input labels.
 No completed principal update is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

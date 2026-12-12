@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.PureTypeSystem
+module
+
+public import Mettapedia.GSLT.Dedukti.PureTypeSystem
 
 /-!
 # The Cousineau–Dowek embedding of a pure type system
@@ -57,6 +59,8 @@ of sort `s` is `e s |A|`.
   up to beta (`backTranslate_translate`): the back translation of the
   translation of `Π x : A. B` is `Π x : A. (λ x : A. B) x`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

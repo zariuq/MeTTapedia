@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteContextData
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteContextData
 
 /-!
 # Finite source declarations decode to their original registered context
@@ -8,6 +10,9 @@ source signature. The finite decoder recovers that exact function-valued
 TheoryContext, including occupied names and provenance-sensitive symbols,
 without replaying the history that built it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceCompilation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceCompilation
 
 /-!
 # The rows of a transform without a matcher, and agreement up to the theory
@@ -40,6 +42,8 @@ transform fires exactly the commits of the declarative linear rows, up to `E` on
 `SourceControls` shows an incomplete matcher missing a row and a redundant one counting a row
 twice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

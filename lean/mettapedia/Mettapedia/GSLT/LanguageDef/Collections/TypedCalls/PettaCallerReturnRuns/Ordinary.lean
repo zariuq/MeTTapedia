@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
-import Mettapedia.Tools.CbvDestinationSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+public import Mettapedia.Tools.CbvDestinationSupport
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 64000000
@@ -21,3 +27,5 @@ theorem execution : observed services ordinary = some ([num 4, num 4, num 4], [n
   all_goals cbv
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRuns.Ordinary
+
+end

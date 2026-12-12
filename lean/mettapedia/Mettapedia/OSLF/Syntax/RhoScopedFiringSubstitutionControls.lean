@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoScopedFiringSubstitution
-import Mettapedia.OSLF.Syntax.RhoScopedConstructorInventory
-import Mettapedia.OSLF.Syntax.RhoScopedInstanceReadout
-import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedFiringSubstitution
+public import Mettapedia.OSLF.Syntax.RhoScopedConstructorInventory
+public import Mettapedia.OSLF.Syntax.RhoScopedInstanceReadout
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveControls
 
 /-!
 # Original communication loses leastness under actual channel identification
@@ -12,6 +14,9 @@ event, while its mapped label and surrounding input now overlap. The mapped
 complete receipt is therefore not admitted as an IPO receipt with those same
 readouts. An identity-labelled firing remains admitted under that closing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

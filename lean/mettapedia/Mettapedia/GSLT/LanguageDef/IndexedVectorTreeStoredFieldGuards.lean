@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ConstructorShapeDataGuard
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
-import Mettapedia.Logic.HOL.VectorTreePayloadRecovery
-import Mettapedia.Logic.HOL.IndexedContainerFieldReadback
+module
+
+public import Mettapedia.Logic.HOL.ConstructorShapeDataGuard
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
+public import Mettapedia.Logic.HOL.VectorTreePayloadRecovery
+public import Mettapedia.Logic.HOL.IndexedContainerFieldReadback
 
 /-!
 # Stored-field guards for the complete parsed Vector-tree inventory
@@ -16,6 +18,9 @@ The retained application equivalence commutes with typed substitution and
 preserves freedom from function extensionality. It asserts no semantic field
 image completeness or complete source-context/native-consumer qualification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

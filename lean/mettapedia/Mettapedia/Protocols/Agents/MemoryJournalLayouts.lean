@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Agents.CrossModeMemory
+module
+
+public import Mettapedia.Protocols.Agents.CrossModeMemory
 
 /-!
 # Layouts for an agent's shared history
@@ -9,6 +11,8 @@ published order. A snapshot head commits to that order and its lineage.
 The layout below proves the step that preserves it under append. Reading a
 head from an external store still requires a durable, coherent capture.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -164,9 +168,9 @@ theorem read_range_agrees_with_complete_read [DecidableEq Id]
     (range : start ≤ head) (ok : s.readThrough head = some records) :
     s.readRange start head = some (records.drop start) := by
   by_cases bound : head ≤ s.order.length
-  · simp only [IndexedLog.readThrough, if_pos bound] at ok
+  · simp only [IndexedLog.readThrough, ite_eq_left bound] at ok
     unfold IndexedLog.readRange
-    rw [if_pos ⟨range, bound⟩]
+    rw [ite_eq_left ⟨range, bound⟩]
     exact resolve_drop ok start
   · simp [IndexedLog.readThrough, bound] at ok
 
@@ -187,10 +191,10 @@ theorem append_preserves_pinned_order [DecidableEq Shard] [DecidableEq Id]
       have length := congrArg List.length exactOrder
       rw [List.length_take] at length
       omega
-    simp only [IndexedLog.readPinned, if_pos exactOrder] at pinned
+    simp only [IndexedLog.readPinned, ite_eq_left exactOrder] at pinned
     have stable : ordered = (s.append shard row).order.take ordered.length := by
       simpa [IndexedLog.append, List.take_append_of_le_length bound] using exactOrder
-    simp only [IndexedLog.readPinned, if_pos stable]
+    simp only [IndexedLog.readPinned, ite_eq_left stable]
     exact resolve_preserved (fun _ _ prior => append_preserves_address s shard row prior) pinned
   · simp [IndexedLog.readPinned, exactOrder] at pinned
 
@@ -202,8 +206,8 @@ theorem append_preserves_captured_read [DecidableEq Shard] [DecidableEq Id]
   by_cases h : head ≤ s.order.length
   · have longer : head ≤ (s.append shard row).order.length := by
       simp [IndexedLog.append]; omega
-    simp only [IndexedLog.readThrough, if_pos h] at captured
-    rw [IndexedLog.readThrough, if_pos longer]
+    simp only [IndexedLog.readThrough, ite_eq_left h] at captured
+    rw [IndexedLog.readThrough, ite_eq_left longer]
     simp only [IndexedLog.append, List.take_append_of_le_length h]
     exact resolve_preserved (fun _ _ prior => append_preserves_address s shard row prior) captured
   · simp [IndexedLog.readThrough, h] at captured
@@ -214,7 +218,7 @@ theorem append_extends_complete_history [DecidableEq Shard] [DecidableEq Id]
     (captured : s.readThrough s.order.length = some records) :
     let next := s.append shard row
     next.readThrough next.order.length = some (records ++ [row]) := by
-  simp only [IndexedLog.readThrough, Nat.le_refl, if_true, List.take_length] at captured ⊢
+  simp only [IndexedLog.readThrough, Nat.le_refl, ite_true, List.take_length] at captured ⊢
   change resolve (s.append shard row).read (s.order ++ [s.address shard row]) =
     some (records ++ [row])
   exact resolve_append
@@ -269,9 +273,9 @@ theorem different_keys_commute [DecidableEq Id] (facts : Id → Option Payload)
   funext id
   by_cases ha : id = a.id <;> by_cases hb : id = b.id
   · exact (independent (ha.symm.trans hb)).elim
-  · simp only [applyChange, if_pos ha, if_neg hb]
-  · simp only [applyChange, if_neg ha, if_pos hb]
-  · simp only [applyChange, if_neg ha, if_neg hb]
+  · simp only [applyChange, ite_eq_left ha, ite_eq_right hb]
+  · simp only [applyChange, ite_eq_right ha, ite_eq_left hb]
+  · simp only [applyChange, ite_eq_right ha, ite_eq_right hb]
 
 def queryComplete (predicate : Row → Bool) (observed : Option (List Row)) : Option (List Row) :=
   observed.map (List.filter predicate)
@@ -281,8 +285,8 @@ theorem unavailable_index_cannot_certify_absence (predicate : Row → Bool) :
 
 /-! ## Discriminating traces -/
 
-private def mixed : List (Occurrence Nat Bool Nat) := [⟨1, true, 7⟩, ⟨2, false, 9⟩, ⟨3, true, 7⟩]
-private def byMode : IndexedLog Bool Nat Bool Nat := indexed Occurrence.origin mixed
+def mixed : List (Occurrence Nat Bool Nat) := [⟨1, true, 7⟩, ⟨2, false, 9⟩, ⟨3, true, 7⟩]
+def byMode : IndexedLog Bool Nat Bool Nat := indexed Occurrence.origin mixed
 
 theorem shard_concatenation_changes_order :
     byMode.storage true ++ byMode.storage false ≠ mixed ∧

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCall
+module
+
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCall
 
 /-!
 # Publishing retained integers through a checked small-word guard
@@ -12,6 +14,9 @@ These laws preserve integers and provider faults. They do not preserve
 storage identity, resource availability or costs across representation changes.
 Native ownership and allocation behavior require separate qualification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

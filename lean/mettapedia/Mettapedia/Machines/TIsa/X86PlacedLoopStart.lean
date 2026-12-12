@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
-import Mettapedia.Machines.TIsa.X86LoopEntry
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
+public import Mettapedia.Machines.TIsa.X86LoopEntry
 
 /-! # The checked first iteration of a prepared loop -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -82,7 +87,7 @@ theorem begins (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vec
   change cleared.regs.get? .rip = some
     ((if limit.toNat ≤ site.capacity.toNat then address (address base.toInt site.start).toInt 18
       else address base.toInt site.overCap).signExtend 64) at rip
-  rw [if_pos fits] at began zero rip
+  rw [ite_eq_left fits] at began zero rip
   rw [point.relative_address _ _ (by omega)] at rip
   let atIndex := point.advance initialized (X86LoopEntry.writes_data 11) rip flags flagsKnown
   have passes : Comparison.lessUnsigned.evaluate (0#64) limit = true := by
@@ -91,7 +96,7 @@ theorem begins (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vec
   obtain ⟨allowed, indexRun, indexFrame, ⟨atEnabled⟩⟩ :=
     X86PlacedScalar.compare_branch other extra vector atIndex .lessUnsigned 11 0 indexCode 0 limit zero retained
   have landing : (if Comparison.lessUnsigned.evaluate (0#64) limit then site.start + 18 + 9 else site.stop) =
-      site.start + 27 := by rw [if_pos passes]
+      site.start + 27 := by rw [ite_eq_left passes]
   have testAt : At image allowed base (site.start + 27) := landing ▸ atEnabled
   let clearAndCheck := initialized.trans indexFrame
   let gate : X86BranchGate.Inputs allowed 10 :=
@@ -118,7 +123,7 @@ theorem begins (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vec
     X86BranchGate.executes h extra vector allowed 10 gate
   change after.regs.get? .rip = some ((if (1#64) = (0#64) then address base.toInt site.stop
     else address (address base.toInt (site.start + 27)).toInt 9).signExtend 64) at finalRip
-  rw [if_neg (by decide : (1#64) ≠ (0#64)), point.relative_address _ _ (by omega),
+  rw [ite_eq_right (by decide : (1#64) ≠ (0#64)), point.relative_address _ _ (by omega),
     show site.start + 27 + 9 = site.start + 36 by omega] at finalRip
   have ran := @X86FuelPrefix.fetches_then h vector 4 2 native cleared allowed began indexRun
   refine ⟨after, @X86FuelPrefix.fetches_then h vector 6 2 native allowed after ran tested,

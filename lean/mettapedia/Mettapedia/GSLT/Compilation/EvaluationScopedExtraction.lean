@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedRootRule
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedRootRule
 
 /-! # Discovering a typed contextual rule from its two intrinsic schema terms
 
@@ -7,6 +9,9 @@ indices of the intrinsic syntax give the result sort, formal parameters,
 two actual binder contexts and both spines. A successful selection retains
 the original source template and every rigid sibling on the output side.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedExtraction
 open Mettapedia.OSLF.Binding
@@ -45,7 +50,7 @@ structure Focus {S : Signature} {V : Type} (d : V → MetaArity S) (x : V) (A : 
   context : BindingContext (Ext S d) (bound,(d x).2) (A,i)
   args : PartTransfer.Spine (Ext S d) (d x).1 bound
 
-private def call? [DecidableEq V] (x : V) {A : Ctx S} {i : S.Srt} :
+def call? [DecidableEq V] (x : V) {A : Ctx S} {i : S.Srt} :
     (z : PartTransfer.Located (Ext S d) (A,i)) →
     Option {a : Focus d x A i // fillContext a.context (.op (.inr (.mk x)) a.args) = fillContext z.context z.value}
   | ⟨(Γ,_),.op (.inr (.mk y)) xs,ctx⟩ =>

@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ProtectedMindAgentWave
-import Mettapedia.Cybernetics.ApproximateGeometricVisibility
+module
+
+public import Mettapedia.CognitiveArchitecture.ProtectedMindAgentWave
+public import Mettapedia.Cybernetics.ApproximateGeometricVisibility
 
 /-!
 # Approximate geometric advice versus exact protected-transition authority
@@ -12,6 +14,9 @@ the approximate readout construct the exact transition constraint.
 This keeps useful learned or geometric advice available without silently
 discarding its uncertainty when it enters an execution-authority interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

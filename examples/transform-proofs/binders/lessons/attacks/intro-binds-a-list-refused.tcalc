@@ -1,0 +1,19 @@
+; intro binds one name. (intro (bdy xt) P) would bind the list (bdy xt) as the name of a hypothesis, the
+; same words as the derivation bdy at the variable's assumption xt, and the theorem being proved used on
+; those words would take the hypothesis for that derivation. Refused when the lesson is loaded.
+(theorem bomb
+  ((d (typed (abs bool $B) (arrow bool bool)))
+   (ev (implies (implies (typed (abs bool $B) (arrow bool bool)) (eq tru fls)) (eq tru fls))))
+  (eq tru fls)
+  (induct d
+    (T_Abs (bdy)
+      (suppose bdy (xt bt)
+        (apply ev (intro (bdy xt) (ih (bdy xt) ev)))))))
+
+(theorem ev-of ((x $A)) (implies (implies $A $Q) $Q)
+  (intro k (apply k x)))
+
+(theorem tru-eq-fls-from-abs-typed
+  ((d (typed (abs bool $B) (arrow bool bool))))
+  (eq tru fls)
+  (bomb d (ev-of d)))

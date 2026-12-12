@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankRound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankRound
 
 /-!
 # The metavariable-arity rank, and why the rounds keep the weight rank
@@ -27,6 +29,9 @@ chosen so that its progress lowers that rank:
 What remains of the classical argument is the decrease of the normal weight under a pruning instantiation at
 every occurrence of the pruned metavariable; this file does not assume it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

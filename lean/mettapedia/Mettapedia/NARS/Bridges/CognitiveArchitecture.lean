@@ -1,4 +1,6 @@
-import Mettapedia.NARS.Bridges.CognitiveArchitecture.MetaMo
+module
+
+public import Mettapedia.NARS.Bridges.CognitiveArchitecture.MetaMo
 
 /-!
 # NARS and cognitive-architecture bridges
@@ -6,3 +8,5 @@ import Mettapedia.NARS.Bridges.CognitiveArchitecture.MetaMo
 Explicit comparisons between source-faithful NARS architectures and reusable
 cognitive-architecture mathematics.
 -/
+
+@[expose] public section

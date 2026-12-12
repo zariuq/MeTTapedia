@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.SequentialOver
-import Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.SequentialOver
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.LargerHost
 
 /-!
 # The table of a program that calls the larger host, for every spelling
@@ -28,6 +30,9 @@ With names as constants the library fits (`libraryConstants_fit`).  Negative:
 with a spelling that writes all names alike it does not
 (`blankSpelling_not_fit`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

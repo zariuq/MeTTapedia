@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCarom
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCarom
 
 /-!
 # Routing under action-set expansion
@@ -8,6 +10,9 @@ Adding a finite-logit action to a softmax changes the normalization even when
 every old logit and parameter is frozen.  This module isolates that behavioral
 boundary from parameter retention and records exact preservation conditions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PositionedRewriteFrameTransport
-import Mettapedia.CategoryTheory.PositionedModalOutgoingComparison
+module
+
+public import Mettapedia.GSLT.Core.PositionedRewriteFrameTransport
+public import Mettapedia.CategoryTheory.PositionedModalOutgoingComparison
 
 /-!
 # Shared program and predicate action on complete rule frames
@@ -11,6 +13,8 @@ is derived. Its postcondition input uses the independently earned outgoing
 isomorphism, including the program comparison, and its rely input remains
 independent. Actual supplied events retain the separate frame action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

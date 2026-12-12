@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFormulaRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedDeduction
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedDeduction
 
 /-!
 # First-order deduction in the varying graph realization
@@ -13,6 +15,8 @@ uses the graph model's future matching action on the entire formula.
 The interpretation uses the same authored proof syntax as the constant
 graph model, with the contextual interpretation's stronger future clauses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

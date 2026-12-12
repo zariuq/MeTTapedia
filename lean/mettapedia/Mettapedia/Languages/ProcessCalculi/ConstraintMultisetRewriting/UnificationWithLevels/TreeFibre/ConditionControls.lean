@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FitControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FitControls
 
 /-!
 # A store just outside the condition "every declaration is a universe family"
@@ -15,6 +17,9 @@ the declaration `z : A → A` depends on an unknown, so the condition fails alth
 
 The condition is a condition of these answers, not a statement about principality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

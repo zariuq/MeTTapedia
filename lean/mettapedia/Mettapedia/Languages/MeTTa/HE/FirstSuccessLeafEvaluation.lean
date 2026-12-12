@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRawExecution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRawExecution
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
+
+@[expose] public section
 
 /-!
 # Earned prepared evaluation replies

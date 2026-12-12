@@ -1,12 +1,17 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.InferenceControl.CertifiedChaining.DependenceAwareChainComposition
-import Mettapedia.Examples.PLN.MapleCourtOverlapDemo
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.InferenceControl.CertifiedChaining.DependenceAwareChainComposition
+public import Mettapedia.Examples.PLN.MapleCourtOverlapDemo
 
 /-!
 # Dependence-aware chain-composition examples
 
 Positive and negative fixtures for the W1 two-hop composition interface.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.DependenceAwareChainComposition
 

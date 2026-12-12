@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextSimilarity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunSwapWitness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextSimilarity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunSwapWitness
 
 /-!
 # Context placement of actual residual firings
@@ -9,6 +11,8 @@ changes the occurrence set. The result-state equality therefore carries
 the placed old residual to the literal new residual. The accompanying cast
 laws expose complete run heads without changing their accepted effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

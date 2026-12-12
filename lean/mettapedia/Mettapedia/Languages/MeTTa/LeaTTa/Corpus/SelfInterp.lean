@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Add
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Append
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Reverse
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.ReverseInvolution
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Query
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Add
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Append
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Reverse
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.ReverseInvolution
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Query
+
+@[expose] public section
 
 /-!
 # Verified MeTTa, entry 05 -- self-interpreter finite corpus checks

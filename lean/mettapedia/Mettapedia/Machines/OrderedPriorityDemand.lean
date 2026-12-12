@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OrderedPriorityTraversal
-import Mettapedia.Machines.StoreAndDemand.FirstAnswer
+module
+
+public import Mettapedia.Machines.OrderedPriorityTraversal
+public import Mettapedia.Machines.StoreAndDemand.FirstAnswer
 
 /-!
 # First demand over an ordered priority phase
@@ -13,6 +15,8 @@ One provider request either observes a ready answer or performs one local
 traversal transition. A missing local transition is interruption, never source
 exhaustion. Request counts are not language fuel or internal host-work bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

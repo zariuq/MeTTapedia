@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+
+@[expose] public section
 
 /-!
 # Grounded Metamath Semantics (mm-lean4 backed)

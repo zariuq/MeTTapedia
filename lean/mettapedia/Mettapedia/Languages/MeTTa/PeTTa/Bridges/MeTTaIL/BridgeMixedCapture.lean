@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mathlib.Tactic.IntervalCases
 
 /-! Calls at captured values retain mixed demand: raw data arguments remain
 raw, while evaluated arguments must be passive literals or variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

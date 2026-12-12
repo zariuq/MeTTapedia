@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DeepErrorCoordinateAcceleration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DeepErrorCoordinateAcceleration
 
 /-!
 # Finite-horizon acceleration under curvature drift
@@ -13,6 +15,9 @@ pointwise drift budget then lifts to a simultaneous Euclidean contraction
 bound.  Local sampled Ritz values do not supply that budget: the certificate
 requires a bound for every declared mode and both ordered sweeps.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

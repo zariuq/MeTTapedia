@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.RegexSelectionGraph
-import Mettapedia.Computability.RegularLanguages.RegexPikeCorrespondence
-import Mettapedia.GSLT.LanguageDef.RegexRelationEnumeration
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionGraph
+public import Mettapedia.Computability.RegularLanguages.RegexPikeCorrespondence
+public import Mettapedia.GSLT.LanguageDef.RegexRelationEnumeration
+
+@[expose] public section
 
 /-!
 # Finite literal-graph admission and exact ordered executions
@@ -366,3 +370,5 @@ theorem pike_of_evaluate_head {State : Type u} [DecidableEq State] [Fintype Stat
         first entry answer rest selected, trace.sound.2.1⟩
 
 end Mettapedia.GSLT.LanguageDef.RegexLiteralGraphPlan
+
+end

@@ -1,9 +1,14 @@
-import Mettapedia.Machines.GroupedModeRegion
-import Mettapedia.Machines.BinaryModeInformation
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.GroupedModeRegion
+public import Mettapedia.Machines.BinaryModeInformation
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Declaration and primitive-axiom inventory for aggregation inference,
 sorted source mode and continuation-relative information boundaries. -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.ModeAggregation.countLoop_exact
 #print axioms Mettapedia.Machines.ModeAggregation.mode_spec

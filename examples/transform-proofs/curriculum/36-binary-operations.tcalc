@@ -1,0 +1,6 @@
+; Reading Binary(x,y) at both projections leaves the operation unchanged.
+(theory binary-operations)
+(binary f)
+(define (opposite x y) (f y x))
+(define (twice a b) (opposite b a))
+(prove involution (x y) (= (twice x y) (f x y)) refl)

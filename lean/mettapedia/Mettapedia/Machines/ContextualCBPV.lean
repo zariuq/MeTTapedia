@@ -1,6 +1,8 @@
-import Mettapedia.Machines.NativeCallReturn
-import Mettapedia.Machines.ResumableRegion
-import Mettapedia.Machines.ScopedCommit
+module
+
+public import Mettapedia.Machines.NativeCallReturn
+public import Mettapedia.Machines.ResumableRegion
+public import Mettapedia.Machines.ScopedCommit
 
 /-!
 # Contextual computations and retained continuations
@@ -23,6 +25,8 @@ source fuel. Worker-internal accounting requires the worker's own refinement.
 This module does not assert that every C transition has yet been related to
 this kernel or that its abstract transitions have unit native cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -130,7 +134,7 @@ def initial (world : World) (context : Context)
       (Delay := Delay) (Suspension := Suspension) (Context := Context) (World := World) (Worker := Worker) :=
   ⟨world, ⟨.compute context code, []⟩, [], [], 0, 0, []⟩
 
-private def continueAlternatives
+def continueAlternatives
     (state : KernelState (Value := Value) (Call := Call) (Effect := Effect)
       (Fault := Fault) (Delay := Delay) (Suspension := Suspension)
       (Context := Context) (World := World) (Worker := Worker)) :=

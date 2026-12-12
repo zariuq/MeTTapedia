@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.AutonomousExecution
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.AutonomousExecution
 
 /-!
 # Finite directionality of autonomous carrier execution
@@ -13,6 +15,8 @@ The results remain finite and transition-level.  Continuous-time itinerant or
 heteroclinic dynamics require additional entry, attraction, dwell, exit, and
 halting certificates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

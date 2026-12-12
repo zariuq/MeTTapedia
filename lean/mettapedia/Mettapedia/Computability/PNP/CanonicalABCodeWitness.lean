@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CanonicalABCandidateInterface
+module
+
+public import Mettapedia.Computability.PNP.CanonicalABCandidateInterface
 
 /-!
 # P vs NP grassroots: explicit code witnesses for the canonical raw `(a, b)` route
@@ -10,6 +12,8 @@ If the switched family is exactly the family induced by such a code assignment,
 then the canonical candidate-data package, compression theorem, and per-index
 recovery theorem all follow automatically.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

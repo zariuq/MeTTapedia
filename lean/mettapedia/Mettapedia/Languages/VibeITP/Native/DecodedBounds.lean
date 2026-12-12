@@ -1,7 +1,12 @@
-import Mettapedia.Languages.VibeITP.Spec.InstructionBounds
-import Mettapedia.Languages.VibeITP.Native.BinaryDecoder
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.InstructionBounds
+public import Mettapedia.Languages.VibeITP.Native.BinaryDecoder
 
 /-! Actual decoder outputs satisfy the kernel's machine-word input domain. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

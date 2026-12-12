@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.CwfSimpleDependentInstitution
+module
+
+public import Mettapedia.TypeTheory.CwfSimpleDependentInstitution
 
 /-!
 # When simple types suffice: the descent criterion
@@ -20,6 +22,8 @@ exactly.
   `false = true`.  Transport in the family of finite types is another, with
   the computation rule at reflexivity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

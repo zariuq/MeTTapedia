@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCredit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCredit
 
 /-!
 # Every guarded unary compiler result has a concrete active image
@@ -9,6 +11,9 @@ their suspended reply continuation. Input bodies remain guarded. The source
 readout equals the original source modulo its own structural equations;
 the actual header bag equals the supplied compiler result modulo rho's.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

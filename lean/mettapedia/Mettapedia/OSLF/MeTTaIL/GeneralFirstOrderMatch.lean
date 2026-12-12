@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
-import Mettapedia.OSLF.MeTTaIL.LinearMatch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
+public import Mettapedia.OSLF.MeTTaIL.LinearMatch
 
 /-!
 # First-order matching of substitution instances
@@ -8,6 +10,9 @@ Merging partial readbacks of one substitution cannot produce a conflicting
 assignment. This fact supplies ordinary relational matches for constructor
 patterns instantiated by that substitution, including repeated metavariables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

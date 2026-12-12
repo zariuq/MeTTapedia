@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PacketQuotationExtensions
-import Mettapedia.Languages.HOLLight.EqualityExpansion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PacketQuotationExtensions
+public import Mettapedia.Languages.HOLLight.EqualityExpansion
 
 /-!
 # Explicit EQ_MP evidence at a quoted source boundary
@@ -9,6 +11,9 @@ existing primitive check. Finset representation order is normalized as an
 equality of the actual sets; no alternative inference rule or checker is
 introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DeclaredComputation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaElimination
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.RigidReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DeclaredComputation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaElimination
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.RigidReadback
+import all Init.Prelude
 
 /-!
 # Vector append: the match settles the length, declared addition computes the type
@@ -39,6 +42,9 @@ here (`add_solvable`, `add_equation_solvable`).
   distinct normal forms `1` and `0` (`bad_breaks_uniqueness`), so the knowledge would solve
   `1 ≐ 0` (`bad_solves_one_zero`), which the rigid package refutes (`rigid_one_zero_unsolvable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

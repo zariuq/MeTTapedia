@@ -1,5 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Structural.Semantics
-import Mettapedia.OSLF.NativeTypes.Structural.SpatialLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.Semantics
+public import Mettapedia.OSLF.NativeTypes.Structural.ControlFixtures
+public import Mettapedia.OSLF.NativeTypes.Structural.SpatialLaws
+import all Batteries.Data.Except
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -21,10 +28,9 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-private def rhoParallelFormer : Former := ⟨3, rhoCalc.terms[3]'(by decide)⟩
-private def rhoParallelShape : SpatialShape :=
+def rhoParallelFormer : Former := ⟨3, rhoCalc.terms[3]'(by decide)⟩
+def rhoParallelShape : SpatialShape :=
   ⟨"ps", { flatten := true, unit := some "PZero" }⟩
-private def noAtoms : Nat → Option TypeExpr := fun _ => none
 
 private theorem rhoParallel_member : rhoParallelFormer ∈ structuralFormers rhoCalc := by
   apply (mem_structuralFormers_iff _ _).mpr

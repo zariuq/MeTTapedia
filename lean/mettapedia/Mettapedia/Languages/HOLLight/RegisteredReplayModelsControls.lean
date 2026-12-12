@@ -1,8 +1,10 @@
-import Mettapedia.Languages.HOLLight.SourceProfileModels
-import Mettapedia.Languages.HOLLight.SourceProfileModels
-import Mettapedia.Languages.HOLLight.RegisteredPointedModels
-import Mettapedia.Languages.HOLLight.DefinitionReplayModels
-import Mettapedia.Languages.HOLLight.CheckedInferenceTrace
+module
+
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+public import Mettapedia.Languages.HOLLight.RegisteredPointedModels
+public import Mettapedia.Languages.HOLLight.DefinitionReplayModels
+public import Mettapedia.Languages.HOLLight.CheckedInferenceTrace
 
 /-!
 # Replay-to-model controls
@@ -13,6 +15,8 @@ type program. An independently translated falsity theorem is excluded from
 that interpreted cache. These controls do not interpret the retained source
 profile's additional axiom commitments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.RegisteredReplayModels.Controls

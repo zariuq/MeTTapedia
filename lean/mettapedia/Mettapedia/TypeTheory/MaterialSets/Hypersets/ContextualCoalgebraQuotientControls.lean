@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReachableCoalgebrasControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReachableCoalgebrasControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReachableCoalgebrasControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite contextual quotient and observation controls
@@ -60,8 +74,7 @@ theorem no_class_decoder_recovers_all_receipts :
 
 theorem cyclic_future_survives :
     (quotientCoalgebra.app initialPoint (observe.app initialPoint rootReceipt)).val.holds
-      ⟨⟨observedPoint model worldCoding futureRaw, futureArrow⟩,
-        observe.app (observedPoint model worldCoding futureRaw) newCyclicReceipt⟩ :=
+      { obj := ⟨observedPoint model worldCoding futureRaw, futureArrow⟩, val := observe.app (observedPoint model worldCoding futureRaw) newCyclicReceipt } :=
   (ContextualCoalgebraQuotient.quotient_truth original initialPoint rootReceipt
     ⟨observedPoint model worldCoding futureRaw, futureArrow⟩ _).mpr
       ⟨newCyclicReceipt, rfl, generated_cyclic_future⟩
@@ -136,7 +149,7 @@ theorem no_present_children (tag : Nat) (argument : states.obj initial) :
   cases impossible
 
 theorem emitted_label_iff (tag other : Nat) (argument : states.obj next) :
-    (coalgebra.app initial (result tag)).val.holds ⟨⟨next, extension other⟩, argument⟩ ↔
+    (coalgebra.app initial (result tag)).val.holds { obj := ⟨next, extension other⟩, val := argument } ↔
       tag = other := by
   change (∃ rest, [other] = tag :: rest) ↔ _
   constructor
@@ -178,8 +191,8 @@ theorem declared_result_classes_differ :
 
 theorem parallel_endpoints_distinct_truth :
     (extension 0).val.length = (extension 1).val.length ∧
-      (coalgebra.app initial (result 0)).val.holds ⟨⟨next, extension 0⟩, child 0⟩ ∧
-      ¬ (coalgebra.app initial (result 0)).val.holds ⟨⟨next, extension 1⟩, child 0⟩ :=
+      (coalgebra.app initial (result 0)).val.holds { obj := ⟨next, extension 0⟩, val := child 0 } ∧
+      ¬ (coalgebra.app initial (result 0)).val.holds { obj := ⟨next, extension 1⟩, val := child 0 } :=
   ⟨rfl, (emitted_label_iff 0 0 _).mpr rfl,
     fun available => Nat.zero_ne_one ((emitted_label_iff 0 1 _).mp available)⟩
 
@@ -234,3 +247,5 @@ theorem unencoded_terminal_tags_merge :
 end UnobservedTerminals
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
+
+end

@@ -1,0 +1,2 @@
+; Use the two equations of double, on an input whose outer constructor is known.
+(prove double-two (= (double 2) 4) refl)

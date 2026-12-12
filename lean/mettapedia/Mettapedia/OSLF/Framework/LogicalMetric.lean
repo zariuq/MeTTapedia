@@ -1,6 +1,8 @@
-import Mathlib.Topology.MetricSpace.PiNat
-import Mettapedia.GSLT.Logic.LogicalMetric
-import Mettapedia.OSLF.Framework.EnumeratedAdequacy
+module
+
+public import Mathlib.Topology.MetricSpace.PiNat
+public import Mettapedia.GSLT.Logic.LogicalMetric
+public import Mettapedia.OSLF.Framework.EnumeratedAdequacy
 
 /-!
 # Logical observation metrics and behavioral equivalence classes
@@ -50,6 +52,9 @@ of terms different distances -- so the ordering is a parameter of the
 construction, and a statement about the metric that does not name it is
 incomplete.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.LogicalMetric
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Authored
-import Mathlib.Order.WellFounded
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Authored
+public import Mathlib.Order.WellFounded
 
 /-!
 # Termination and infinite execution at the executable machine boundary
@@ -11,6 +13,9 @@ infinite execution by iterating the existing frame step. These are statements
 about the actual authored reduction, not a scheduler or a normalization
 assumption supplied by a caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

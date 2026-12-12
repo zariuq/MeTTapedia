@@ -1,7 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
-import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
-import Mettapedia.GSLT.Distinction.SimulationComposition
-import Mettapedia.Machines.ProductiveCoreAdapters
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
+public import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+public import Mettapedia.Machines.ProductiveCoreAdapters
+import all Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+meta import Mettapedia.Tools.KernelReflexivity
+
+@[expose] public section
 
 /-!
 # Reflected execution of the first-success recursive strategy
@@ -649,39 +655,39 @@ private def declaration : Atom :=
 private def source : Space := Space.ofList
   [annotation (arrow Atom.atomType Atom.atomType),
    annotation (arrow (.symbol "Number") (.symbol "Number")), declaration]
-private def seven : Atom := .grounded (.int 7)
+@[no_expose] def seven : Atom := .grounded (.int 7)
 private def call : Atom := .expression [.symbol "ident", seven]
-private def start : Configuration := Configuration.initial source
+@[no_expose] def start : Configuration := Configuration.initial source
   (.atom call Atom.undefinedType Bindings.empty 16 [])
 
 
 
-private def typedItem : Atom := .symbol "item"
+@[no_expose] def typedItem : Atom := .symbol "item"
 private def argumentSource : Space := Space.ofList
   [.expression [.symbol ":", typedItem, .symbol "A"],
    .expression [.symbol ":", typedItem, .symbol "B"],
    annotation (arrow Atom.atomType Atom.atomType), declaration]
 private def argumentCall : Atom := .expression [.symbol "ident", typedItem]
-private def argumentStart : Configuration := Configuration.initial argumentSource
+@[no_expose] def argumentStart : Configuration := Configuration.initial argumentSource
   (.atom argumentCall Atom.undefinedType Bindings.empty 16 [])
 
 
 theorem overloaded_type_scan_selects_one_answer :
     ((FirstSuccessRecursiveExecution.Checked.machine GroundedDispatch.none).run 1000 start).1.map Prod.fst =
-      [seven] := by decide +kernel
+      [seven] := by kernel_reflexivity
 
 theorem repeated_argument_types_select_one_answer :
     ((FirstSuccessRecursiveExecution.Checked.machine GroundedDispatch.none).run 1000 argumentStart).1.map Prod.fst =
-      [typedItem] := by decide +kernel
+      [typedItem] := by kernel_reflexivity
 
 private def duplicateSource : Space := Space.ofList
   [annotation (arrow (.symbol "Number") (.symbol "Number")), declaration, declaration]
-private def duplicateStart : Configuration := Configuration.initial duplicateSource
+@[no_expose] def duplicateStart : Configuration := Configuration.initial duplicateSource
   (.atom call Atom.undefinedType Bindings.empty 16 [])
 
 theorem duplicate_equation_occurrences_remain_two_answers :
     ((FirstSuccessRecursiveExecution.Checked.machine GroundedDispatch.none).run 1000 duplicateStart).1.map Prod.fst =
-      [seven, seven] := by decide +kernel
+      [seven, seven] := by kernel_reflexivity
 
 
 theorem repeated_type_paths_are_not_duplicate_answers :
@@ -709,30 +715,30 @@ set_option maxHeartbeats 4000000
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open RecursiveTasks
 
-private def arrow : Atom := .expression [.symbol "->", .var "t", .var "t"]
-private def source : Space := Space.ofList
+@[no_expose] def arrow : Atom := .expression [.symbol "->", .var "t", .var "t"]
+@[no_expose] def source : Space := Space.ofList
   [.expression [.symbol ":", .symbol "ident", arrow],
    .expression [.symbol "=", .expression [.symbol "ident", .var "x"], .var "x"]]
-private def seven : Atom := .grounded (.int 7)
-private def yes : Atom := .grounded (.bool true)
-private def pairCall : Atom := .expression [.symbol "Pair",
+@[no_expose] def seven : Atom := .grounded (.int 7)
+@[no_expose] def yes : Atom := .grounded (.bool true)
+@[no_expose] def pairCall : Atom := .expression [.symbol "Pair",
   .expression [.symbol "ident", seven], .expression [.symbol "ident", yes]]
-private def pairStart : Configuration := Configuration.initial source
+@[no_expose] def pairStart : Configuration := Configuration.initial source
   (.atom pairCall Atom.undefinedType Bindings.empty 16 [])
 
 /-- Two calls of one schematic signature in one retained tuple are typed by
 independent call-site instances: the first call's choice of `t` is not reused. -/
 theorem independent_calls_of_one_schematic_signature :
     ((Checked.machine GroundedDispatch.none scopedTypes).run 1000 pairStart).1.map Prod.fst =
-      [.expression [.symbol "Pair", seven, yes]] := by decide +kernel
+      [.expression [.symbol "Pair", seven, yes]] := by kernel_reflexivity
 
-private def swappedStart : Configuration := Configuration.initial source
+@[no_expose] def swappedStart : Configuration := Configuration.initial source
   (.atom (.expression [.symbol "Pair", .expression [.symbol "ident", yes],
     .expression [.symbol "ident", seven]]) Atom.undefinedType Bindings.empty 16 [])
 
 theorem independent_calls_in_either_order :
     ((Checked.machine GroundedDispatch.none scopedTypes).run 1000 swappedStart).1.map Prod.fst =
-      [.expression [.symbol "Pair", yes, seven]] := by decide +kernel
+      [.expression [.symbol "Pair", yes, seven]] := by kernel_reflexivity
 
 /-- A caller that already binds the schematic name `t` keeps its binding:
 call-site instances avoid every reached binding name. -/
@@ -740,23 +746,23 @@ theorem caller_binding_of_the_schematic_name_is_protected :
     ((Checked.machine GroundedDispatch.none scopedTypes).run 1000
       (Configuration.initial source (.atom pairCall Atom.undefinedType
         (Bindings.empty.assign "t" (.symbol "Number")) 16 []))).1.map Prod.fst =
-      [.expression [.symbol "Pair", seven, yes]] := by decide +kernel
+      [.expression [.symbol "Pair", seven, yes]] := by kernel_reflexivity
 
 /-- The historical literal-annotation profile reuses `t` across the two calls
 and rejects the second argument, so the two profiles are observably different. -/
 theorem literal_profile_leaks_the_first_instance :
     (((Checked.machine GroundedDispatch.none).run 1000 pairStart).1.map Prod.fst).map
-      isEmptyOrError = [true] := by decide +kernel
+      isEmptyOrError = [true] := by kernel_reflexivity
 
 /-- Declaration inspection stays literal; only invocation queries instantiate. -/
 theorem annotation_lookup_stays_raw : getAtomTypes source (.symbol "ident") = [arrow] := by
-  decide +kernel
+  kernel_reflexivity
 
 private def correlated : Atom := .expression [.symbol "->", .var "t", .var "t", .symbol "Bool"]
 private def correlatedSource : Space := Space.ofList
   [.expression [.symbol ":", .symbol "same", correlated],
    .expression [.symbol "=", .expression [.symbol "same", .var "x", .var "y"], .symbol "True"]]
-private def start (call : Atom) : Configuration := Configuration.initial correlatedSource
+@[no_expose] def start (call : Atom) : Configuration := Configuration.initial correlatedSource
   (.atom call Atom.undefinedType Bindings.empty 16 [])
 
 /-- One instance is shared by every position of a single signature, so a
@@ -764,14 +770,14 @@ within-signature conflict is still a type error. -/
 theorem within_signature_conflict_still_rejects :
     (((Checked.machine GroundedDispatch.none scopedTypes).run 1000
       (start (.expression [.symbol "same", seven, yes]))).1.map Prod.fst).map isEmptyOrError =
-      [true] := by decide +kernel
+      [true] := by kernel_reflexivity
 
 theorem within_signature_agreement_succeeds :
     ((Checked.machine GroundedDispatch.none scopedTypes).run 1000
       (start (.expression [.symbol "same", seven, .grounded (.int 8)]))).1.map Prod.fst =
-      [.symbol "True"] := by decide +kernel
+      [.symbol "True"] := by kernel_reflexivity
 
-private def pendingPair : Configuration := Configuration.initial source
+@[no_expose] def pendingPair : Configuration := Configuration.initial source
   (.atom pairCall Atom.undefinedType Bindings.empty 0 [])
 
 private theorem pending_pair_request (policy : TypePolicy) :

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionEntryGuards
-import Mettapedia.GSLT.LanguageDef.NativeExecutionByteCopy
-import Mettapedia.GSLT.LanguageDef.NativeSystemAllocation
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionEntryGuards
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionByteCopy
+public import Mettapedia.GSLT.LanguageDef.NativeSystemAllocation
 
 /-!
 The native copy_bytes helper, including its caller-pointer writes and resource
@@ -11,6 +13,9 @@ supplied execution evidence. Initial allocation bytes are arbitrary and are
 overwritten by a successful copy. Source and target relations retain the
 ordered stores and the complete memory post-state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

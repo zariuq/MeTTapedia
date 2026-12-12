@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ProofState
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ProofState
 
 /-!
 # Yang-Mills Euclidean-covariance gate canaries
@@ -7,6 +9,8 @@ This module records finite canaries for the Euclidean-covariance interface
 inside the constructive-QFT gate.  It does not construct a continuum
 Yang-Mills measure or covariance action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.UnificationIdempotence
-import Mettapedia.Logic.LP.Narrowing
+module
+
+public import Mettapedia.Logic.LP.UnificationIdempotence
+public import Mettapedia.Logic.LP.Narrowing
 
 /-!
 # Unifying linear terms
@@ -15,6 +17,8 @@ A term is linear when no variable occurs in it twice (`Term.Linear`, decided by
   overlaying their sides: the most general unifier sends the variables of the left sides to linear
   terms, pairwise without a shared variable (`unifyTotal_overlay`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

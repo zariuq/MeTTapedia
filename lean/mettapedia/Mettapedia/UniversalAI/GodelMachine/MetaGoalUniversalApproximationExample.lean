@@ -1,8 +1,10 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalUniversalApproximationBridge
-import Mettapedia.Logic.MarkovLogicTrustTriangleExample
-import Mettapedia.UniversalAI.UniversalPrediction.Optimality
-import Mettapedia.UniversalAI.UniversalPredictionConditionalApproximation
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalUniversalApproximationBridge
+public import Mettapedia.Logic.MarkovLogicTrustTriangleExample
+public import Mettapedia.UniversalAI.UniversalPrediction.Optimality
+public import Mettapedia.UniversalAI.UniversalPredictionConditionalApproximation
 
 /-!
 # Concrete Example: Protected Goals + Approximate Universal Prediction
@@ -25,6 +27,9 @@ Negative example:
   at `[]` stays bounded below by `1/2`; without that denominator floor, the
   conditional bound would not apply.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.MetaGoalUniversalApproximationExample
 

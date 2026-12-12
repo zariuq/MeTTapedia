@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayQualifiedBetaPath
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayQualifiedBetaPath
 
 /-!
 # Bounded search recovers finite qualified beta paths
@@ -8,6 +10,8 @@ the finite root-beta paths represented by `QualifiedBetaPath`; this is not a
 normalization result for arbitrary accepted terms. A failed bounded search
 remains inconclusive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

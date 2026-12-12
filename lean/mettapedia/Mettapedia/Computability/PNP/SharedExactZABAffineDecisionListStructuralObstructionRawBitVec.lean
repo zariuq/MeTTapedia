@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.AffineFeatureFamily
-import Mettapedia.Computability.PNP.FirstActiveFeature
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.AffineFeatureFamily
+public import Mettapedia.Computability.PNP.FirstActiveFeature
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP crux: raw BitVec first-active affine signatures are noninjective
@@ -9,6 +11,8 @@ This module contains the raw `BitVec` obstruction used by the shared exact ZAB
 affine decision-list route.  The exact-ZAB transport layer lives in
 `SharedExactZABAffineDecisionListStructuralObstructionExactZAB`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

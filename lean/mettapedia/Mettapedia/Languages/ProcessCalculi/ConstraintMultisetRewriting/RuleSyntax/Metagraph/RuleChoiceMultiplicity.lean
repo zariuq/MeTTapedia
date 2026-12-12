@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
 
 /-! # No identical proposal is emitted twice by a selected code occurrence
 Each field that distinguishes choices remains in the proposed firing:
 take/read identity and order, fresh destinations and captured span. Equal
 output states need not have equal proposals. No equality on whole states
 or clause bodies is needed for this counting result. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearch
 open Publication RulePositions RuleDomains RuleData GroundLiveDispatcher LiveRuleDispatch RuleDomains.ClosedValues
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

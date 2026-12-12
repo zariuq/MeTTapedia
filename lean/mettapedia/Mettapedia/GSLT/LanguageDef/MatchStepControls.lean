@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MatchStepMachine
-import Mettapedia.GSLT.LanguageDef.HostCallControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.MatchStepMachine
+public import Mettapedia.GSLT.LanguageDef.HostCallControls
 
 /-!
 # Controls for match steps
@@ -30,6 +32,8 @@ through their stores (`readAnswer`).
   empty space.  The match has no candidate, its alternative fails, and the second
   equation still delivers `Z`, in both machines (`empty_runs`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

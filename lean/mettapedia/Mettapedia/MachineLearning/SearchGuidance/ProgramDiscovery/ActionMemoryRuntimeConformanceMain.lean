@@ -1,4 +1,30 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryRuntimeConformance
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryRuntimeConformance
+
+public meta import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryRuntimeConformance
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryRuntimeConformance
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Verified-action-memory runtime conformance executable
@@ -35,3 +61,5 @@ def main (args : List String) : IO UInt32 := do
   | _ =>
       IO.eprintln usage
       pure 4
+
+end

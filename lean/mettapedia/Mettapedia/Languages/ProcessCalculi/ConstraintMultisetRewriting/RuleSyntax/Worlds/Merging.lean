@@ -1,11 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Confinement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLine
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.SystemsCalculus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Confinement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLine
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.SystemsCalculus
 
 /-!
 # Side by side, and merged: the two compositions at the twin-binder frames
 
-The calculus of systems of `Encodings.Strict` composes two systems by the union of their programs and
+The calculus of systems of `Encodings.Strict` composes two systems by the sum of their programs and
 the tensor of their states: one world that holds both. In a bag of worlds that composite is one move
 away from the two systems side by side: the **merge** by the tensor (`tensorJoining`), admitted
 exactly under the condition `stepParallelSolvable` asks of a composable pair, solvable joint knowledge
@@ -32,12 +34,16 @@ exactly under the condition `stepParallelSolvable` asks of a composable pair, so
   same step with the same rules: the criterion separates two compositions of one calculus. Under the
   tensor an absence check reads the neighbour's rows; side by side it does not.
 * `image_par_is_one_merge`: the translation of a parallel composition of the reflective calculus is one
-  merge away from the translations of its two components side by side. The composition of the
-  reflective calculus corresponds to the merge, not to side by side.
+  merge away from the translations of its two components side by side, up to the same rules (the
+  merged world holds the rules of both translations). The composition of the reflective calculus
+  corresponds to the merge, not to side by side.
 * `succeeds_of_merged`: whatever a composable pair reaches when merged, the two side by side reach.
 * `merge_gives_a_reduction`: two worlds of which neither has a reduction, and whose merge has one.
   Worlds side by side do interact, through the merge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,7 +72,7 @@ def tensorJoining : Joining knowledge ℕ where
 
 /-- **Bags of worlds at the twin-binder frames, as a calculus with a parallel composition**: side by
 side; success the output barb on `ω` in some world. -/
-def worldsParallel (ω : G [] .nm) : ParallelCalculus.{1} :=
+def worldsParallel (ω : G [] .nm) : ParallelCalculus.{2} :=
   bagParallel knowledge tensorJoining (events knowledge ℕ decl) (OutBarb ω)
 
 /-- **Persistent**, for every program. -/
@@ -99,21 +105,21 @@ theorem succeeds_of_merged {ω : G [] .nm} {S T : TwinSystem}
     (succeeds_of_world (OutBarb ω) run shows 0 ∅)
 
 /-- **The translation of a parallel composition is one merge away from the translations side by
-side.** -/
+side**, up to the same rules: the merged world holds the rules of both translations, and has the rules
+and the state of the translation of the composition. -/
 theorem image_par_is_one_merge {ω : G [] .nm} (closed : Closed ω) (P Q : (rhoParallel ω).Term) :
     Move knowledge tensorJoining (events knowledge ℕ decl)
       ⟨((rhoIntoStepSolvable closed).map P : TwinSystem) ::ₘ
         ((rhoIntoStepSolvable closed).map Q : TwinSystem) ::ₘ 0, ∅⟩
-      ⟨((rhoIntoStepSolvable closed).map ((rhoParallel ω).par P Q) : TwinSystem) ::ₘ 0, ∅⟩ := by
-  have same : (rhoIntoStepSolvable closed).map ((rhoParallel ω).par P Q) =
-      (stepParallelSolvable ω).par ((rhoIntoStepSolvable closed).map P)
-        ((rhoIntoStepSolvable closed).map Q) :=
-    (rhoIntoStepSolvable closed).homomorphic P Q trivial
-  rw [same]
-  exact merge_of_composable (image_composable closed P Q)
+      ⟨((stepParallelSolvable ω).par ((rhoIntoStepSolvable closed).map P)
+        ((rhoIntoStepSolvable closed).map Q) : TwinSystem) ::ₘ 0, ∅⟩ ∧
+      Equivalence.SameRules ((rhoIntoStepSolvable closed).map ((rhoParallel ω).par P Q))
+        ((stepParallelSolvable ω).par ((rhoIntoStepSolvable closed).map P)
+          ((rhoIntoStepSolvable closed).map Q)) :=
+  ⟨merge_of_composable (image_composable closed P Q), (rhoIntoStepSolvable closed).homomorphic P Q trivial⟩
 
 /-- One world is not two worlds side by side. -/
-theorem one_world_ne_two (a b c : TwinSystem) (R R₁ R₂ : Program (Contextual.Terms sig)) :
+theorem one_world_ne_two (a b c : TwinSystem) (R R₁ R₂ : Set (Rule (Contextual.Terms sig))) :
     (⟨{a}, R⟩ : Bag (Contextual.Terms sig) ℕ) ≠
       (⟨{b}, R₁⟩ : Bag (Contextual.Terms sig) ℕ).beside ⟨{c}, R₂⟩ := by
   intro same
@@ -126,8 +132,8 @@ theorem one_world_ne_two (a b c : TwinSystem) (R R₁ R₂ : Program (Contextual
 
 /-- **With equality as the static equivalence, the translation of the reflective calculus is not
 homomorphic for side by side**: the translation of a parallel composition is one world, and the
-translations of its components side by side are two. It is homomorphic for the merge
-(`Encodings.encode_par`, `image_par_is_one_merge`). -/
+translations of its components side by side are two. It is homomorphic for the merge, up to the same
+rules (`Encodings.encode_par`, `image_par_is_one_merge`). -/
 theorem image_par_not_side_by_side {ω : G [] .nm} (closed : Closed ω) (P Q : (rhoParallel ω).Term) :
     (⟨{((rhoIntoStepSolvable closed).map ((rhoParallel ω).par P Q) : TwinSystem)}, ∅⟩ :
         Bag (Contextual.Terms sig) ℕ) ≠
@@ -151,7 +157,7 @@ theorem junk_as_a_world {ω : G [] .nm} (closed : Closed ω) :
 /-- **The junk system is no neighbour**: beside it, in any bag and with any space, the bag reaches
 success on `ω` exactly when it does without it. An instance of `dead_world_is_no_neighbour`. -/
 theorem junk_is_no_neighbour (ω : G [] .nm) (ws : Multiset TwinSystem)
-    (R : Program (Contextual.Terms sig)) :
+    (R : Set (Rule (Contextual.Terms sig))) :
     (worldsParallel ω).Succeeds ⟨junkSystem ::ₘ ws, R⟩ ↔ (worldsParallel ω).Succeeds ⟨ws, R⟩ :=
   dead_world_is_no_neighbour
     (fun _ unsolvable => Equivalence.not_mayBarb_of_unsolvable unsolvable) junk_unsolvable ws R

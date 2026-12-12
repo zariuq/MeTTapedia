@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Queries
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DirectedRules
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Queries
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DirectedRules
+import all Init.Prelude
 
 /-!
 # Directed rules, read in the sets
@@ -15,6 +18,9 @@ reading is impossible. The pair `c ⟶ 5`, `d ⟶ 5` does not: a reading that se
 `6` to the numeral `6` and every other constant to the numeral `5` respects its
 root steps, and still separates `5` from `6`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -108,10 +114,10 @@ theorem pair_keeps_numeral_reading {Head : Type} {n : Nat} {t u : Tm Head n}
         (erasedComputation (pairRules.map promote))).step t u) :
     answerReading t = answerReading u := by
   rcases pair_equation_step step with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · simp only [answerReading, if_neg (by decide : (`c : DeclName) ≠ `six),
-      if_neg (by decide : (`five : DeclName) ≠ `six)]
-  · simp only [answerReading, if_neg (by decide : (`d : DeclName) ≠ `six),
-      if_neg (by decide : (`five : DeclName) ≠ `six)]
+  · simp only [answerReading, ite_eq_right (by decide : (`c : DeclName) ≠ `six),
+      ite_eq_right (by decide : (`five : DeclName) ≠ `six)]
+  · simp only [answerReading, ite_eq_right (by decide : (`d : DeclName) ≠ `six),
+      ite_eq_right (by decide : (`five : DeclName) ≠ `six)]
 
 /-- Under that reading, `c` and `d` answer `5`, and `5` stays apart from `6`. -/
 theorem pair_reading_answers {Head : Type} {n : Nat} :
@@ -122,12 +128,12 @@ theorem pair_reading_answers {Head : Type} {n : Nat} :
       answerReading (.const `five : Tm Head n) ≠
         answerReading (.const `six : Tm Head n) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · simp only [answerReading, if_neg (by decide : (`c : DeclName) ≠ `six)]
-  · simp only [answerReading, if_neg (by decide : (`d : DeclName) ≠ `six)]
-  · simp only [answerReading, if_neg (by decide : (`five : DeclName) ≠ `six)]
-  · simp only [answerReading, if_true]
+  · simp only [answerReading, ite_eq_right (by decide : (`c : DeclName) ≠ `six)]
+  · simp only [answerReading, ite_eq_right (by decide : (`d : DeclName) ≠ `six)]
+  · simp only [answerReading, ite_eq_right (by decide : (`five : DeclName) ≠ `six)]
+  · simp only [answerReading, ite_true]
   · intro same
-    simp only [answerReading, if_neg (by decide : (`five : DeclName) ≠ `six), if_true] at same
+    simp only [answerReading, ite_eq_right (by decide : (`five : DeclName) ≠ `six), ite_true] at same
     exact absurd (numeral_injective same) (by decide : (5 : ℕ) ≠ 6)
 
 /-! ## Axioms -/

@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
 
 /-!
 # Paired-design estimands for bounded search
@@ -11,6 +13,8 @@ difference-in-differences contrast records its orientation; and population
 inference requires an explicit sampling law --- agreement of two observed
 worlds does not determine an unseen world.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

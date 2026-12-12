@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
 
 /-!
 # Reordered blocks
@@ -14,6 +16,9 @@ forms, and it implies similarity (`Reordered.similar`).
 * Renaming the variables past a block by a permutation reorders the block with restrictions added for them
   (`renameOuter_restrictOuter`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

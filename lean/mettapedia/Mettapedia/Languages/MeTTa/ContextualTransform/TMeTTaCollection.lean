@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.AnswerCollection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Nodes
-import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaQuery
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.AnswerCollection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Nodes
+public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaQuery
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # Delimited collection of constrained answers
@@ -15,6 +17,9 @@ Finishing a child appends an immutable bag to the answer heap and resumes
 the caller with one rigid handle. Reopening that handle reuses the stored
 caller identities. Handles are separate operators from authored MeTTa terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -39,19 +44,19 @@ section Tuples
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting
 variable {A : Type} {decl : A → MetaArity RuntimeSig} {ctx : Ctx RuntimeSig}
 
-private def firstTag : {arities : List (List Unit × Unit)} →
+def firstTag : {arities : List (List Unit × Unit)} →
     Args (signature RuntimeSig decl) arities ctx → Option String
   | _, .cons (.op (.inl (.inl (.sym label))) _) _ => some label
   | _, _ => none
 
-private def tagOf {sort : Unit} : Term (signature RuntimeSig decl) ctx sort → Option String
+def tagOf {sort : Unit} : Term (signature RuntimeSig decl) ctx sort → Option String
   | .op (.inl _) args => firstTag args
   | _ => none
 
-private def runtimeSymbol (name : String) : Term (signature RuntimeSig decl) ctx () :=
+def runtimeSymbol (name : String) : Term (signature RuntimeSig decl) ctx () :=
   .op (.inl (.inl (.sym name))) .nil
 
-private def runtimeTuple (n : Nat)
+def runtimeTuple (n : Nat)
     (args : Args (signature RuntimeSig decl) (List.replicate n ([], ())) [] ) :
     Term (signature RuntimeSig decl) [] () := .op (.inl (.inl (.tup n))) args
 
@@ -61,12 +66,12 @@ private theorem runtimeTuple_inj {n : Nat}
   unfold runtimeTuple at same
   injection same
 
-private def runtimeNode (kind : Tag) (args : Fin kind.arity → Term (signature RuntimeSig decl) [] ()) :
+def runtimeNode (kind : Tag) (args : Fin kind.arity → Term (signature RuntimeSig decl) [] ()) :
     Term (signature RuntimeSig decl) [] () :=
   runtimeTuple (kind.arity + 1)
     (Args.cons (bs := []) (runtimeSymbol kind.name) (argsOfFn kind.arity args))
 
-private theorem runtimeNode_tag (kind : Tag) (args : Fin kind.arity → Term (signature RuntimeSig decl) [] ()) :
+theorem runtimeNode_tag (kind : Tag) (args : Fin kind.arity → Term (signature RuntimeSig decl) [] ()) :
     tagOf (runtimeNode kind args) = some kind.name := rfl
 
 /-- The same tagged control tuples admit runtime constants in their arguments. -/
@@ -249,16 +254,16 @@ def collectorHead (head : String) : Prop := head = "reify" ∨ head = "collapse"
 instance (head : String) : Decidable (collectorHead head) :=
   inferInstanceAs (Decidable (head = "reify" ∨ head = "collapse"))
 
-private def isService (code : Comp keys [] () D.Ty) : Prop :=
+def isService (code : Comp keys [] () D.Ty) : Prop :=
   ∃ arg, (∃ head, collectorHead head ∧ code = .apply (unary head arg)) ∨
     code = .apply (unary "reflect" arg) ∨ code = .run arg
 
-private def isQuery (code : Comp keys [] () D.Ty) : Bool :=
+def isQuery (code : Comp keys [] () D.Ty) : Bool :=
   match code with
   | .query .. => true
   | _ => false
 
-private def publicWrite : Comp keys [] () D.Ty → Bool
+def publicWrite : Comp keys [] () D.Ty → Bool
   | .add .. | .remove .. | .new .. => true
   | _ => false
 
@@ -270,7 +275,7 @@ def permitsMove (atRoot : Prop) (focus : Focus keys [] () D.Ty) : Prop :=
       (atRoot ∨ publicWrite (D := D) code = false))
   | _ => True
 
-private abbrev available (stack : List (Delimiter D)) (focus : Focus keys [] () D.Ty) : Prop :=
+abbrev available (stack : List (Delimiter D)) (focus : Focus keys [] () D.Ty) : Prop :=
   permitsMove (stack = []) focus
 
 def selectedBranch (caller : Branch keys [] () D.Ty) (pattern template : Datum) (scope : Nat)
@@ -345,8 +350,9 @@ private theorem closure_label (scope : Nat) (address : Region) (view : Store (So
         (Query.openStoredRow (scope + i) row).atom) := by
   simp only [closure, (keyed_slot view i row found).2, Option.getD_some, Closure.capturedStore]
 
-private theorem ruleMember :
-    rule runtimeNodes ∈ ({rule runtimeNodes} : RuleSyntax.Program Observed) := Set.mem_singleton _
+/-- The one site of the rule in its one-rule program. -/
+abbrev ruleSite : ({rule runtimeNodes} : RuleSyntax.Program Observed).Occurrences (rule runtimeNodes) :=
+  ⟨PUnit.unit, rfl⟩
 
 theorem candidate_models (control scope : Nat) (caller : Branch keys [] () D.Ty)
     (space pattern template : Datum) (address : Region) (view : Store (SourceLanguage.Row keys [] ()))
@@ -357,7 +363,7 @@ theorem candidate_models (control scope : Nat) (caller : Branch keys [] () D.Ty)
     let cut := keyed view
     let catalogue := closure scope address view
     let s := openedState runtimeNodes host address cut catalogue i
-    let f := readSchema runtimeNodes host address cut catalogue i ruleMember control cut.clock
+    let f := readSchema runtimeNodes host address cut catalogue i ruleSite control cut.clock
     let lift := RuleSyntax.Contextual.weakenNames RuntimeSig host.frame (closureAt cut catalogue i).schema.locals
     let b := selectedBranch caller pattern template (scope + i) row
     (Models point b.store ∧ observe (encBranch runtimeNodes (instantiate point) b) = answer) ↔
@@ -377,7 +383,7 @@ theorem candidate_models (control scope : Nat) (caller : Branch keys [] () D.Ty)
   let stack := encStack runtimeNodes (fun t : Datum => t) caller.frames
   have rowLabel := closure_label scope address view i row found
   have well : (catalogue i).WellFormed := rfl
-  have result := schema_answer_models runtimeNodes host address cut catalogue i ruleMember control
+  have result := schema_answer_models runtimeNodes host address cut catalogue i ruleSite control
     present (Finset.mem_singleton_self _) space pattern template stack rfl
     r.atom rowLabel well point answer
   refine Iff.trans ?_ result
@@ -426,7 +432,7 @@ theorem candidate_admits (control scope stamp : Nat) (caller : Branch keys [] ()
     let cut := keyed view
     let catalogue := closure scope address view
     ((openSchema runtimeNodes host address cut catalogue i).Admits frames ∅ ∧
-      (readSchema runtimeNodes host address cut catalogue i ruleMember control stamp).Admits frames
+      (readSchema runtimeNodes host address cut catalogue i ruleSite control stamp).Admits frames
         (openedState runtimeNodes host address cut catalogue i)) ↔
     stamp = view.clock ∧ Solvable (selectedBranch caller pattern template (scope + i) row).store := by
   dsimp only
@@ -438,11 +444,11 @@ theorem candidate_admits (control scope stamp : Nat) (caller : Branch keys [] ()
   have liveKey := (keyed_slot view i row found).1
   have label := closure_label scope address view i row found
   have well : (catalogue i).WellFormed := rfl
-  have admission := schema_admits_iff runtimeNodes host address cut catalogue i ruleMember control stamp
+  have admission := schema_admits_iff runtimeNodes host address cut catalogue i ruleSite control stamp
     liveKey (Finset.mem_singleton_self _) space pattern template stack rfl _ label well
   refine Iff.trans admission (and_congr_right fun _ => ?_)
   have reply {target : Interface.Frames.Frame RuntimeSig} (point : Assignment (fam keys) target.arity) :=
-    schema_answer_models runtimeNodes host address cut catalogue i ruleMember control
+    schema_answer_models runtimeNodes host address cut catalogue i ruleSite control
       liveKey (Finset.mem_singleton_self _) space pattern template stack rfl _ label well point
       (observe (encBranch runtimeNodes (instantiate point) b))
   have stackImage {target : Interface.Frames.Frame RuntimeSig} (point : Assignment (fam keys) target.arity) :
@@ -472,7 +478,7 @@ noncomputable def admittedRows (control scope : Nat) (caller : Branch keys [] ()
   let catalogue := closure scope address view
   (liveRows view).filter fun (i, _) => decide
     ((openSchema runtimeNodes host address cut catalogue i).Admits frames ∅ ∧
-      (readSchema runtimeNodes host address cut catalogue i ruleMember control cut.clock).Admits frames
+      (readSchema runtimeNodes host address cut catalogue i ruleSite control cut.clock).Admits frames
         (openedState runtimeNodes host address cut catalogue i))
 
 open Classical in
@@ -878,14 +884,14 @@ theorem nested_returns_one (w : World keys [] ()) (caller : Branch keys [] () D.
     simp
 
 /-- Concrete nested source programs constructed from the empty producer. -/
-private def emptyText : Datum :=
+def emptyText : Datum :=
   .op (.inl (.inl (.tup 1))) (.cons (.op (.inl (.inl (.sym "empty"))) .nil) .nil)
 
-private def nest : Nat → Datum
+def nest : Nat → Datum
   | 0 => emptyText
   | n+1 => unary "reify" (nest n)
 
-private noncomputable def nestedProgram (D : Discipline RuntimeSig [] ()) : Program keys [] () D.Ty := by
+noncomputable def nestedProgram (D : Discipline RuntimeSig [] ()) : Program keys [] () D.Ty := by
   classical
   exact ⟨[], fun t => if t = emptyText then .fail else .apply t⟩
 
@@ -894,8 +900,8 @@ private theorem nest_ne_empty (n : Nat) : nest (n+1) ≠ emptyText := by
   injection same with _ _ op
   simp at op
 
-private abbrev branch (code : Comp keys [] () D.Ty) : Branch keys [] () D.Ty := ⟨[], .eval code, [], []⟩
-private abbrev result (id : Nat) : Branch keys [] () D.Ty := ⟨[], .value (token id), [], []⟩
+abbrev branch (code : Comp keys [] () D.Ty) : Branch keys [] () D.Ty := ⟨[], .eval code, [], []⟩
+abbrev result (id : Nat) : Branch keys [] () D.Ty := ⟨[], .value (token id), [], []⟩
 private theorem consistent : Solvable ([] : List (Constraint keys [] ())) :=
   ⟨_, _, generator (fam keys), fun _ h => nomatch h⟩
 
@@ -903,7 +909,7 @@ def layers (base : Nat) : Nat → List (Branch keys [] () D.Ty)
   | 0 => []
   | n+1 => [result (base+n)]
 
-private def wrapped (base level : Nat) : AnswerSpace keys [] () D :=
+def wrapped (base level : Nat) : AnswerSpace keys [] () D :=
   ⟨(layers (D := D) base level : Multiset (Branch keys [] () D.Ty)), by
     cases level with
     | zero => exact fun b h => (Multiset.notMem_zero b h).elim
@@ -912,7 +918,7 @@ private def wrapped (base level : Nat) : AnswerSpace keys [] () D :=
       obtain rfl := List.mem_singleton.mp (Multiset.mem_coe.mp hb)
       exact ⟨⟨rfl, _, rfl⟩, consistent⟩⟩
 
-private def extendHeap (heap : Heap D) : Nat → Heap D
+def extendHeap (heap : Heap D) : Nat → Heap D
   | 0 => heap
   | n+1 => extendHeap heap n ++ [wrapped heap.length n]
 

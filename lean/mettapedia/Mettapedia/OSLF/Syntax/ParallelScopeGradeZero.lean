@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.SupportSeparatedDecomposition
-import Mettapedia.OSLF.Syntax.UniqueDecompositionRepaired
+module
+
+public import Mettapedia.Algebra.SupportSeparatedDecomposition
+public import Mettapedia.OSLF.Syntax.UniqueDecompositionRepaired
 
 /-!
 # Name-based grade-zero separation in the parallel presentation
@@ -15,6 +17,8 @@ does not discharge the source's grade-zero hypothesis. These results concern
 the declared parallel presentation; binding and reflective name equations
 require their own support comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

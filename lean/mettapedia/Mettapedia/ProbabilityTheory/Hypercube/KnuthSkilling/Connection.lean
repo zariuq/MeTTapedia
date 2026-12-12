@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Common.OrderedCombination
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.Common.OrderedCombination
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
 
 /-!
 # Ordered representations and interval refinement

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-! # The display names of simultaneous source binders
 
@@ -7,6 +9,8 @@ binder supplies one name per bound variable, even in a variadic slot.
 The check runs on written terms, before a beta or eta transformation can
 remove the source binder. Quantified premises contribute their body terms.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity

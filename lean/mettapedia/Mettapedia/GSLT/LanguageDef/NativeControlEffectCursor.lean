@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeControlCursor
-import Mettapedia.GSLT.LanguageDef.NativeControlCollection
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeControlCursor
+public import Mettapedia.GSLT.LanguageDef.NativeControlCollection
 
 /-!
 # World-preserving host controls in the common cursor protocol
@@ -23,6 +25,9 @@ handle ownership, cancellation, faults and disposal remain implementation
 obligations. Polling an exhausted provider manually is not prohibited by this
 internal protocol; this collecting client stops polling on its first `done`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

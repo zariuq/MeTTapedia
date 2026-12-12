@@ -1,6 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # The return instruction in the represented binding evaluator -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 
@@ -10,7 +17,9 @@ open Control.AuthoredEvaluation (Spec)
 open LanguageDef.ModuleSource
 open SourceInventory
 open private params_found from Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
-open private sortCtors app var_ from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (var_)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (app)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 theorem represent_halt {l : LanguageDef} (s : Spec) {sort : String} (valid : l.validate = [])
     (decl : sort ∈ l.typeNames) :

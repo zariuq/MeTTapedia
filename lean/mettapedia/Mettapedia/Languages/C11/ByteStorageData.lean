@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ObjectStep
+module
+
+public import Mettapedia.Languages.C11.ObjectStep
 
 /-!
 # Checked numeric data for finite byte storage
@@ -14,6 +16,8 @@ authenticate execution history, source declarations, physical addresses or
 external publication authority. The data are Lean records and lists. A
 Cesta/GSLT or MeTTa term codec requires its own constructed syntax adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

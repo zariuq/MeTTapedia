@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
 
 /-!
 # Extensional truth fibres and strict native proof decoding
@@ -13,6 +15,8 @@ This is a boundary of this strict set-code interpretation, not a contradiction
 in either source logic and not an obstruction to a separately coherent weak
 interpretation or a different choice of semantic proof objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

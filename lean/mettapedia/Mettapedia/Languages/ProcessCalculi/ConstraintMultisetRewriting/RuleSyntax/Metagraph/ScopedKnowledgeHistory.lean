@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeObservations
 
 /-! # Checkpoints for edits to a live equation history
 Each occurrence carries its original constraints and continuation budget.
@@ -6,6 +8,8 @@ A removal or replacement restores the actual solver cut immediately before
 that occurrence. Only surviving later batches are run again. Index zero is
 the most recent occurrence; equal equations are not the same occurrence.
 This is a host edit to the history, not a new tcalc command for untelling. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.History
 open Mettapedia.OSLF.Binding

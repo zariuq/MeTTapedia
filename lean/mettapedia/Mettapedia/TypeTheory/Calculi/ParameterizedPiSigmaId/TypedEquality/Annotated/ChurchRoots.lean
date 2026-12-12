@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Soundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchDefinitions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Soundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchDefinitions
 
 /-!
 # Root steps of constants that carry their declared types
@@ -13,6 +15,8 @@ In particular, a constant defined by one equation `f x₁ ⋯ x_k ⟶ E`, declar
 spine facts whose contractum is an element of the spine's type
 (`SpineFacts.defConst_root`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

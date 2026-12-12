@@ -7,7 +7,12 @@ Trusted boundary: none
 Main exports: residual_alias_breaks_exact_materialization,
   residual_alias_copies_still_runtime_agree
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerValueBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerValueBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallResidualVariantBridge
 
@@ -100,27 +105,27 @@ theorem runtimeTermAgrees
 
 end FindallMaterializationProducerAgrees
 
-private def residualAliasX : LogicVar := .source "$findall_x"
-private def residualAliasY : LogicVar := .source "$findall_y"
+def residualAliasX : LogicVar := .source "$findall_x"
+def residualAliasY : LogicVar := .source "$findall_y"
 
-private def residualSourceBindings : Substitution :=
+def residualSourceBindings : Substitution :=
   [(residualAliasX, .variable residualAliasY)]
 
-private def residualRuntimeBindings : Subst :=
+def residualRuntimeBindings : Subst :=
   [("$findall_y", .var "$findall_x")]
 
-private def residualAlpha : List (LogicVar × String) :=
+def residualAlpha : List (LogicVar × String) :=
   [(residualAliasX, "$findall_x"),
    (residualAliasY, "$findall_y")]
 
-private def residualCanonical : TreeSubstitution :=
+def residualCanonical : TreeSubstitution :=
   [(residualAliasX, .variable residualAliasY)]
 
 private def residualRepresentative : TreeSubstitution :=
   [(residualAliasY, .variable residualAliasX)]
 
-private def residualTemplate : Term := .variable residualAliasX
-private def residualRuntimeTemplate : Atom := .var "$findall_x"
+def residualTemplate : Term := .variable residualAliasX
+def residualRuntimeTemplate : Atom := .var "$findall_x"
 
 private theorem source_materialized :
     residualSourceBindings.applyTerm residualTemplate =
@@ -389,12 +394,12 @@ theorem residual_alias_copies_still_runtime_agree
       CanonicalRuntimeAgrees.variable (by
         simp [RuntimeAlpha.graph, copiedName])
 
-private def sharedSourceValue : Term :=
+def sharedSourceValue : Term :=
   .list
     [.variable residualAliasX, .variable residualAliasX]
     none
 
-private def splitRuntimeValue : Atom :=
+def splitRuntimeValue : Atom :=
   consC (.var "$split_left")
     (consC (.var "$split_right") nilA)
 

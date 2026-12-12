@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Causality.EventConcurrency
-import Mettapedia.GSLT.Dynamics.InteractionEventValuation
-import Mathlib.Algebra.Order.Sub.Basic
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Tactic.Abel
+module
+
+public import Mettapedia.GSLT.Causality.EventConcurrency
+public import Mettapedia.GSLT.Dynamics.InteractionEventValuation
+public import Mathlib.Algebra.Order.Sub.Basic
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Tactic.Abel
 
 /-!
 # Interaction on a bag of resources: linear consumption and persistent reads
@@ -18,6 +20,8 @@ consumed by both firings puts them in conflict: after either, the other is
 disabled. A read resource is shared, so firings that read it in common are
 concurrent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

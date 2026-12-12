@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Contextual substitution over an arbitrary family of declarations
@@ -13,6 +15,8 @@ Instantiation preserves object-variable renaming and substitution, and its
 composition is associative. No solver, most-general-answer assumption, or
 restriction on general application spines is imposed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

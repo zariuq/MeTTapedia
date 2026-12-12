@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
 
 /-!
 # Enumerating replay as a search-cost comparison
@@ -19,6 +21,9 @@ No new source syntax or premise semantics is introduced. Quoted syntax,
 scoped child contexts, query/bag origins, duplicate quantified occurrences
 and lexical parameter restoration retain their original owners.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -716,7 +721,7 @@ private theorem ruleFields_injective : Function.Injective ruleFields := by
 
 /-- Compare every original declaration field, including origin index,
 binding plan and the complete authored rule rather than its elaborated RHS. -/
-private def samePlan (first second : RulePlan) : Bool :=
+def samePlan (first second : RulePlan) : Bool :=
   decide (first.declarationIndex = second.declarationIndex ∧
     first.authored.name = second.authored.name ∧
     first.authored.typeContext = second.authored.typeContext ∧
@@ -741,7 +746,7 @@ private theorem samePlan_exact (first second : RulePlan) : samePlan first second
     subst second
     exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-private def sameJob (first second : GeneralRuleJobs.Job) : Bool :=
+def sameJob (first second : GeneralRuleJobs.Job) : Bool :=
   decide (first.ordinal = second.ordinal) && samePlan first.declaration second.declaration &&
     decide (first.site = second.site)
 
@@ -900,7 +905,7 @@ theorem queryFuel_complete {environment : Environment} {request : Query.Request}
     (query_drains environment request _ _ (Nat.le_refl _))
 
 
-private def greatest : List Nat → Nat
+def greatest : List Nat → Nat
   | [] => 0
   | first :: rest => max first (greatest rest)
 

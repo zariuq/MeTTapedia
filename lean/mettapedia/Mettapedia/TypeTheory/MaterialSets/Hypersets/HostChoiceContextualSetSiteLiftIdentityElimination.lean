@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftIdentity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftIdentity
 
 /-!
 # Full dependent J through the actual member and site inverses
@@ -14,6 +16,9 @@ reflection nor assumes an arbitrary upper motive has a lower presentation.
 The actual set-model member recovery remains explicitly external Choice.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftIdentityElimination
@@ -28,7 +33,7 @@ universe u v h a b c d
 variable {D : Type u} [Category.{u} D] {P : D ⥤ Type v}
 variable (parent : NaturalHom P (lowerSets (D := D)))
 
-private def pullSection {E : Type a} {F : Type b} [Category.{c} E] [Category.{d} F]
+def pullSection {E : Type a} {F : Type b} [Category.{c} E] [Category.{d} F]
     (change : E ⥤ F) (family : F ⥤ Type h) (term : family.sections) :
     (PresheafSiteLift.compose change family).sections :=
   ⟨fun point => term.val (change.obj point), fun step => term.property (change.map step)⟩

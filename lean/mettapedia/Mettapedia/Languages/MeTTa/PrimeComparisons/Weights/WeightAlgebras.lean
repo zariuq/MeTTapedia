@@ -1,21 +1,84 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
-import Mettapedia.GSLT.Logic.GradedSupport
-import Mettapedia.GSLT.Core.WriterGSLT
-import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
-import Mettapedia.Algebra.TropicalAffineSummary
-import Mettapedia.Algorithms.CertifiedRealCircuit
-import Mettapedia.Algorithms.OrdinalPriority
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeOrdinalAdvice
-import Mettapedia.GSLT.Core.WeightOrderedSelection
-import Mettapedia.Algebra.FiniteCoordinateBuffer
-import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
-import Mettapedia.GSLT.Dynamics.WeightedResumption
-import Mettapedia.Algebra.RationalComplexAmplitude
-import Mettapedia.GSLT.Scope.WeightedReadout
-import Mettapedia.PLN.Evidence.BinEvNat
-import Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
-import Mettapedia.PLN.Bridges.GSLT.EvidenceRevisionSufficiency
-import Mettapedia.GSLT.Distinction.FrontierWitnesses.Weights
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+public import Mettapedia.GSLT.Logic.GradedSupport
+public import Mettapedia.GSLT.Core.WriterGSLT
+public import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
+public import Mettapedia.Algebra.TropicalAffineSummary
+public import Mettapedia.Algorithms.CertifiedRealCircuit
+public import Mettapedia.Algorithms.OrdinalPriority
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeOrdinalAdvice
+public import Mettapedia.GSLT.Core.WeightOrderedSelection
+public import Mettapedia.Algebra.FiniteCoordinateBuffer
+public import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+public import Mettapedia.GSLT.Dynamics.WeightedResumption
+public import Mettapedia.Algebra.RationalComplexAmplitude
+public import Mettapedia.GSLT.Scope.WeightedReadout
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceRevisionSufficiency
+public import Mettapedia.GSLT.Distinction.FrontierWitnesses.Weights
+
+public meta import Mettapedia.GSLT.Distinction.OptionGraph
+import all Mettapedia.GSLT.Distinction.OptionGraph
+public meta import Mettapedia.GSLT.Logic.GradedSupport
+import all Mettapedia.GSLT.Logic.GradedSupport
+public meta import Mettapedia.GSLT.Core.WriterGSLT
+import all Mettapedia.GSLT.Core.WriterGSLT
+public meta import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
+import all Mettapedia.GSLT.LanguageDef.GradedLanguageDef
+public meta import Mettapedia.Algebra.TropicalAffineSummary
+import all Mettapedia.Algebra.TropicalAffineSummary
+public meta import Mettapedia.Algorithms.CertifiedRealCircuit
+import all Mettapedia.Algorithms.CertifiedRealCircuit
+public meta import Mettapedia.Algorithms.OrdinalPriority
+import all Mettapedia.Algorithms.OrdinalPriority
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeOrdinalAdvice
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeOrdinalAdvice
+public meta import Mettapedia.GSLT.Core.WeightOrderedSelection
+import all Mettapedia.GSLT.Core.WeightOrderedSelection
+public meta import Mettapedia.Algebra.FiniteCoordinateBuffer
+import all Mettapedia.Algebra.FiniteCoordinateBuffer
+public meta import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+import all Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+public meta import Mettapedia.Algebra.RationalComplexAmplitude
+import all Mettapedia.Algebra.RationalComplexAmplitude
+public meta import Mettapedia.GSLT.Scope.WeightedReadout
+import all Mettapedia.GSLT.Scope.WeightedReadout
+public meta import Mettapedia.PLN.Evidence.BinEvNat
+import all Mettapedia.PLN.Evidence.BinEvNat
+public meta import Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
+import all Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
+public meta import Mettapedia.PLN.Bridges.GSLT.EvidenceRevisionSufficiency
+import all Mettapedia.PLN.Bridges.GSLT.EvidenceRevisionSufficiency
+public meta import Mettapedia.GSLT.Distinction.FrontierWitnesses.Weights
+import all Mettapedia.GSLT.Distinction.FrontierWitnesses.Weights
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # What a weight means, placed in the option graph
@@ -561,3 +624,5 @@ theorem targets_kernelChecked : targetWitnesses.all Witness.kernelChecked = true
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.Weights.WeightAlgebras
+
+end

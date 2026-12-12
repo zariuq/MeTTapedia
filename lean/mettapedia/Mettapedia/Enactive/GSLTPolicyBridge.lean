@@ -1,6 +1,8 @@
-import Mettapedia.Enactive.SemanticClosure
-import Mettapedia.Enactive.RelationalSupport
-import Mettapedia.GSLT.Core.PolicyFamilyTransport
+module
+
+public import Mettapedia.Enactive.SemanticClosure
+public import Mettapedia.Enactive.RelationalSupport
+public import Mettapedia.GSLT.Core.PolicyFamilyTransport
 
 /-!
 # World and completion queries as GSLT policy families
@@ -22,6 +24,8 @@ sufficient readout is semantic closure. It supports all completion queries
 only in layers where every statement is already closed: logical redundancy
 can be invisible to worlds while remaining visible to completion observers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64
-import Mettapedia.Languages.VibeITP.Spec.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeWord64
+public import Mettapedia.Languages.VibeITP.Spec.Basic
+public import Mathlib.Tactic
 
 /-!
 Unsigned native term-cache accumulation versus independent recursive metadata.
 Argument storage, ownership and actual function execution are separate bridges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -80,15 +84,15 @@ theorem push_depth (cache : Cache) (argument : Argument) :
   by_cases contributes : argument.binders < argument.depth
   · have subtraction := subtraction_no_borrow argument.depth argument.binders (BitVec.le_of_lt contributes)
     by_cases bigger : cache.depth < argument.depth - argument.binders
-    · simp only [contributes, bigger, and_self, if_true, subtraction]
+    · simp only [contributes, bigger, and_self, ite_true, subtraction]
       rw [max_eq_right]
       exact Nat.le_of_lt (by simpa only [BitVec.lt_def, subtraction] using bigger)
-    · simp only [contributes, bigger, and_false, if_false]
+    · simp only [contributes, bigger, and_false, ite_false]
       rw [max_eq_left]
       simpa only [BitVec.lt_def, subtraction, not_lt] using bigger
   · have bounded : argument.depth.toNat ≤ argument.binders.toNat := by
       simpa only [BitVec.lt_def, not_lt] using contributes
-    simp only [contributes, false_and, if_false, Nat.sub_eq_zero_of_le bounded, max_zero]
+    simp only [contributes, false_and, ite_false, Nat.sub_eq_zero_of_le bounded, max_zero]
 
 theorem push_free (cache : Cache) (argument : Argument) :
     (push cache argument).free = (cache.free || argument.free) := rfl

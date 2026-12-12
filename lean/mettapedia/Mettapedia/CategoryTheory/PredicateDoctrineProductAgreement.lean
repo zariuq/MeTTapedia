@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.PredicateDoctrineProduct
-import Mettapedia.CategoryTheory.PositionedRewritePredicateLogic
-import Mettapedia.CategoryTheory.PredicateDoctrineQuantifierCoherence
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrineProduct
+public import Mettapedia.CategoryTheory.PositionedRewritePredicateLogic
+public import Mettapedia.CategoryTheory.PredicateDoctrineQuantifierCoherence
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Simultaneous satisfaction of two predicate coordinates
@@ -11,6 +13,8 @@ quantification. Existential quantification supplies only a comparison: a
 common witness supplies two witnesses, while the converse need not hold.
 The same comparison applies to the actual positioned rewrite modality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

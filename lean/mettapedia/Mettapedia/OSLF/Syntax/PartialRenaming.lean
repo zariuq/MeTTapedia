@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.Strengthening
+module
+
+public import Mettapedia.OSLF.Syntax.Strengthening
 
 /-!
 # Exact image laws for the existing strengthening operation
@@ -7,6 +9,8 @@ The operation and inverse laws are those of `Strengthener`, `strengthenT`,
 and `strengthenA`. This theorem suite adds their exact image characterization;
 it introduces no second variable map, traversal, or lifting implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

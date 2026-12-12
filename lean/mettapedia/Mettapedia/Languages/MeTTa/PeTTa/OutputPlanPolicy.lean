@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
 
 /-!
 # Runtime branch constraints do not add compiler-time aliases
@@ -8,6 +10,8 @@ goals. Its compiler leaves the incoming alias relation unchanged, rather than
 merging source inputs while assembling different alternatives. Runtime
 unification remains meaningful; this is not an erasure of branch constraints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

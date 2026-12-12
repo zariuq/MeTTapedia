@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Admission
-import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Admission
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PreSigningProcessReadout
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientInventory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PreSigningProcessReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientInventory
 
 /-!
 # Source-associated commitments at closed locations and in parallel frames
@@ -15,6 +17,9 @@ configuration parser's explicit location index. The source key describes the
 selected original pair; ambient code is retained separately. A signature
 continues to be one opaque literal authority atom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

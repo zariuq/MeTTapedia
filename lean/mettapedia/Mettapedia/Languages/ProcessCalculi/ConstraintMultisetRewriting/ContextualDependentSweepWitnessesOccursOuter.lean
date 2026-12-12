@@ -1,6 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccurs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepBound
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccurs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccurs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepBound
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepBound
+import all Std.Data.DTreeMap.Internal.Operations
+import all Std.Data.TreeMap.Basic
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The occurs rule at a bound variable on the witnesses of the fourth stuck family
 
@@ -22,6 +30,9 @@ budgets 16 and 64. Those readings are evaluations, not theorems.
 **Controls of the reader.** The rule reads both equations (`boundOccurs_read`, `otherOuter_read`) and does not read
 `λ x. Q x ≐ λ x. Π (y : A). A`, which the solver commits (`constant_not_read`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

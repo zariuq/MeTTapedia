@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldWorldServices
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionArithmetic
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldWorldServices
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionArithmetic
 
 /-!
 # The authored numeric fold consumer
@@ -8,6 +10,8 @@ The same minimal-fold emitter and fresh equation capture used by collection
 append now execute addition. Each iteration derives an actual typed arithmetic
 call and resumes the emitted chain; no complete fold result is a service.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

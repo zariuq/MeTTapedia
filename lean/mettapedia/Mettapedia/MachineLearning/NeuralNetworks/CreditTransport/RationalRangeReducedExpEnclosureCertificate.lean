@@ -1,4 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalExpEnclosureCertificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalExpEnclosureCertificate
+
+@[expose] public section
 
 /-!
 # Power-of-two range reduction for rational exponential certificates
@@ -170,3 +174,5 @@ theorem negativeReducedLower_is_rejected :
 end RationalRangeReducedExpEnclosureCertificate
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

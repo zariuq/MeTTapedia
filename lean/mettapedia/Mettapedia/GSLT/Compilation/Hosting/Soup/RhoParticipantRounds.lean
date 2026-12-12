@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoSelectedCommunication
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoSelectedCommunication
 
 /-! # Independent communications on the compiled ρ store
 
@@ -6,6 +8,9 @@ The original receiver and sender identifiers of an unrelated communication
 remain usable without heating its successor. A newly produced continuation
 may itself be unheated. The result below compares process inventories, not
 fresh occurrence identifiers or intermediate traces. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Binding.ContextualFamily

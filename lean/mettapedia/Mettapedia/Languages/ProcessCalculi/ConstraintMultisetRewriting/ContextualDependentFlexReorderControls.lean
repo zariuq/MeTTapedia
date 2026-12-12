@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexReorder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsRoundControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexReorder
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexReorder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsRoundControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsRoundControls
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Controls for the reorder round
 
@@ -16,6 +20,9 @@ fragment and has no solution: reordering, pruning `G` and solving `F` leaves `λ
 check refutes. The reorder round fires on the first store at depth `1`, through its general firing lemmas
 (`far_reorder_fires`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

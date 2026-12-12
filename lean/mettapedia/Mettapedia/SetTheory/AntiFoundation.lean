@@ -1,10 +1,14 @@
-import Mettapedia.SetTheory.AntiFoundation.Core
-import Mettapedia.SetTheory.AntiFoundation.Graphs
-import Mettapedia.SetTheory.AntiFoundation.Denotations
-import Mettapedia.SetTheory.AntiFoundation.Distinctions
-import Mettapedia.SetTheory.AntiFoundation.Consumers
-import Mettapedia.SetTheory.AntiFoundation.Library
-import Mettapedia.SetTheory.AntiFoundation.ReadingExecution
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Core
+public import Mettapedia.SetTheory.AntiFoundation.Graphs
+public import Mettapedia.SetTheory.AntiFoundation.Denotations
+public import Mettapedia.SetTheory.AntiFoundation.Distinctions
+public import Mettapedia.SetTheory.AntiFoundation.Consumers
+public import Mettapedia.SetTheory.AntiFoundation.Library
+public import Mettapedia.SetTheory.AntiFoundation.ReadingExecution
+
+@[expose] public section
 
 /-!
 # Anti-foundation axioms as views
@@ -19,3 +23,5 @@ Forti and Honsell's hyperuniverses, and positive set theory with a universal
 set, are outside this development. They are not identifications of pointed
 graphs in this family.
 -/
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.KernelSoundness
-import Mettapedia.Languages.VibeITP.Presentation.SoundAdmissions
-import Mettapedia.Languages.VibeITP.Presentation.Validation
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.KernelSoundness
+public import Mettapedia.Languages.VibeITP.Presentation.SoundAdmissions
+public import Mettapedia.Languages.VibeITP.Presentation.Validation
 
 /-!
 # Vibe-ITP presentation: complete static package soundness
@@ -10,6 +12,9 @@ preserves the independently specified judgment meaning. Induction over
 actual first-order derivations yields specification derivability; the generic
 checker bridge transfers this result to accepted raw articles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

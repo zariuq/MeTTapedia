@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
 
 /-! Pattern-success coverage survives replacement provider tables because
 the actual compiled pattern rows and signatures are retained. Thus every
 settled epoch, including epochs after prior cached answers, authorizes only
 source pattern failures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

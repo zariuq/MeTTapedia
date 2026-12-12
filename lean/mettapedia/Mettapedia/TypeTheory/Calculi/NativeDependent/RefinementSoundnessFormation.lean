@@ -1,10 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementConstructorInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionEvaluation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPairContextInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementConstructorInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionEvaluation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPairContextInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessFormation
 
 /-!
 # Native refinement formation and introduction readouts
@@ -14,6 +16,9 @@ supplied sections from its interpreted local premises. Proposition assumptions
 select their satisfying context. These local theorems contain no whole-model
 soundness or evaluator compatibility field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIterated
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIterated
 
 /-!
 # Every order of a clear family agrees up to dead names, through the cube
@@ -42,6 +44,8 @@ read after them is read from one firing at the joint state.
 * **Every order of a clear family agrees** with every other (`orders_agree`), so all of them agree
   with the run of the family as given (`every_order_agrees`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

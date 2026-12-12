@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Evaluation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Evaluation
 
 /-!
 # Control: a row that holds an unknown nothing determines
@@ -15,6 +17,9 @@ The same row is the control for the hypothesis `Fixed` of `tableFiring_admits_if
 it is a point that is not fixed, its table read is admitted and the rule at that point is refused
 (`box_not_fixed`, `nullary_table_admitted`, `nullary_point_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -129,7 +134,7 @@ theorem vars_read {x : ℕ} (inside : x ∈ (box (.var 0)).freeVars) : x ≠ 100
 theorem probe_point_admitted :
     (step X ℕ E {probe.at rows (probe.pointRows argumentPoints)}).Admits (s := openRow)
       (pointFiring (A := Presentation.Schematic.A) probe (probe.pointRows argumentPoints)
-        (Set.mem_singleton _) choice) := by
+        (Program.singletonOccurrence _) choice) := by
   refine (admits_iff _).mpr ⟨fresh_openRow _ rfl ?_, ⟨List.nodup_nil, List.nodup_singleton 1, rfl, rfl, rfl, rfl⟩,
     ?_, ?_, fun check inside => absurd inside List.not_mem_nil, fun q inside => absurd inside List.not_mem_nil⟩
   · intro t inside x inX
@@ -166,12 +171,12 @@ theorem probe_point_admitted :
 nothing determines; the ask fails at the solution sending it to `8`. -/
 theorem probe_eval_refused :
     ¬ (step X ℕ E {probe.evalAt argumentPoints}).Admits (s := openRow)
-      (evalFiring probe argumentPoints (Set.mem_singleton _) choice) := by
+      (evalFiring probe argumentPoints (Program.singletonOccurrence _) choice) := by
   intro admitted
   obtain ⟨-, -, -, -, checks, -⟩ := (admits_iff _).mp admitted
   let σ : Subst rowSig := fun x => if x = 1 then toTerm (.sym 5) else toTerm (.sym 8)
   have solved : X.Models (a := PUnit.unit) (b := PUnit.unit) σ
-      ((evalFiring probe argumentPoints (Set.mem_singleton _) choice).information X openRow) := by
+      ((evalFiring probe argumentPoints (Program.singletonOccurrence _) choice).information X openRow) := by
     intro eq inside
     have cases : eq = ((Subst.id rowSig).applyTerm (box (.var 0)), (Subst.id rowSig).applyTerm (box (.var 100))) ∨
         eq = ((Subst.id rowSig).applyTerm (.var 1), (Subst.id rowSig).applyTerm (toTerm (.sym 5))) := by
@@ -240,7 +245,7 @@ theorem nullary_labels : tableChoice.tables.map openRow.label = [box (.var 100)]
 /-- **The table read of the open row is admitted.** -/
 theorem nullary_table_admitted :
     (step X ℕ E {nullary.tableRule rows}).Admits (s := openRow)
-      (tableFiring (A := Presentation.Schematic.A) nullary (Set.mem_singleton _) tableChoice) := by
+      (tableFiring (A := Presentation.Schematic.A) nullary (Program.singletonOccurrence _) tableChoice) := by
   refine (admits_iff _).mpr ⟨fresh_openRow _ rfl ?_, ⟨List.nodup_nil, List.nodup_singleton 1, rfl, rfl, rfl, rfl⟩,
     ?_, ?_, fun check inside => absurd inside List.not_mem_nil, fun q inside => absurd inside List.not_mem_nil⟩
   · intro t inside x inX
@@ -270,7 +275,7 @@ theorem nullary_table_admitted :
 for the unknown the point shares with the state. -/
 theorem nullary_point_refused :
     ¬ (step X ℕ E {nullary.at rows [box (.var 100)]}).Admits (s := openRow)
-      (pointFiring (A := Presentation.Schematic.A) nullary [box (.var 100)] (Set.mem_singleton _)
+      (pointFiring (A := Presentation.Schematic.A) nullary [box (.var 100)] (Program.singletonOccurrence _)
         tableChoice) := by
   intro admitted
   obtain ⟨fresh, -⟩ := (admits_iff _).mp admitted

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvePrepare
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvePrepare
 
 /-!
 # The emitted resolution TEST on the original equation chains
@@ -9,6 +11,9 @@ abstract knowledge, not from a manually prepared solver
 state. Capacity bounds are taken from the reference run's
 resource plan and refer to real initialized backing arenas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

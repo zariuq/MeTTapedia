@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseJoins
-import Mettapedia.GSLT.Compilation.EvaluationConstructorEqualityWire
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseJoins
+public import Mettapedia.GSLT.Compilation.EvaluationConstructorEqualityWire
+import all Mettapedia.GSLT.Compilation.EvaluationConstructorEqualityWire
+import all Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
 
 /-! # Closed raw-step tables under synchronous positive joins
 
@@ -8,6 +12,9 @@ Each enabled guest clause writes a result and a hit marker in the same round
 that closes the ready question. Only a later round tests absence. Requests
 may arrive throughout the computation and may share proper subterms.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ClosedPremises
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -139,7 +146,7 @@ private theorem child_typed {sig ss xs} (kids : Objects sig ss xs) {x} (inside :
       · exact ih tl m
 
 open private child_height from Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
-open private known from Mettapedia.GSLT.Compilation.EvaluationConstructorEqualityWire
+open Mettapedia.GSLT.Compilation.ConstructorEquality.Wire (known)
 
 /-- After a question enters the need set, three synchronous rounds per
 constructor level suffice for its full answer table, under arbitrary later

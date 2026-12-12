@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.HOLNormalForms
-import Mettapedia.Languages.Megalodon.TypedProofApplication
+module
+
+public import Mettapedia.Languages.Megalodon.HOLNormalForms
+public import Mettapedia.Languages.Megalodon.TypedProofApplication
+
+@[expose] public section
 
 /-!
 # Native inference with typed HOL goals and ordered contexts
@@ -221,3 +225,5 @@ theorem refuses_other_normal_form {depth : Nat}
 #print axioms checked_of_inferred
 
 end Mettapedia.Languages.Megalodon.HOLProofInference
+
+end

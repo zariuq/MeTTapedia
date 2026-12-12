@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeAllFromChildren
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeAllFromChildren
 
 /-!
 # Value-dependent reflexive evidence for an indexed induction motive
@@ -8,6 +10,9 @@ are retained, with no fixed evidence value or proof-irrelevance principle.
 The inclusion can strengthen an independently proved child contract through
 child-predicate monotonicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

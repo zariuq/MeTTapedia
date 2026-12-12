@@ -1,11 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SharedChecking
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SourceInjection
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Controls
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.CheckingLaws
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ReceiptChecking
-import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SharedChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SourceInjection
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Controls
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.CheckingLaws
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ReceiptChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
 
 /-! # Formation, carrier, vocabulary and authored-language separating controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

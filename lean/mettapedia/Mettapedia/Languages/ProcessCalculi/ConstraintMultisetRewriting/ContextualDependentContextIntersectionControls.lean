@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextIntersection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSelectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextIntersection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSelectionControls
 
 /-!
 # A genuine overlapping intersection and its dependency controls
@@ -9,6 +11,9 @@ and index 0 on the right. The computed cone factor is unique. A right-only
 parameter cannot factor through this intersection. The dependent example
 retains both a type parameter and its value while omitting an unrelated type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

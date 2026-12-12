@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Tower
-import Mathlib.Data.Rat.Floor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Tower
+public import Mathlib.Data.Rat.Floor
 
 /-!
 # HE's remainder meets every law
@@ -24,6 +26,8 @@ value law and coherence (`NumberLens.storedQuotient_not_respects`,
 (`FastPaths.checkedMul_not_respects`, `Dialects.no_cliffs`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Remainder
@@ -41,14 +45,14 @@ theorem truncQ_div_nat (m : ℤ) {d : ℕ} (positive : 0 < d) : truncQ ((m : ℚ
   by_cases nonneg : 0 ≤ m
   · have quotientNonneg : (0 : ℚ) ≤ (m : ℚ) / d :=
       div_nonneg (by exact_mod_cast nonneg) (Nat.cast_nonneg d)
-    rw [if_pos quotientNonneg, Rat.floor_intCast_div_natCast, Int.tdiv_eq_ediv_of_nonneg nonneg]
+    rw [ite_eq_left quotientNonneg, Rat.floor_intCast_div_natCast, Int.tdiv_eq_ediv_of_nonneg nonneg]
   · have negative : m < 0 := lt_of_not_ge nonneg
     have quotientNeg : ¬ (0 : ℚ) ≤ (m : ℚ) / d := by
       rw [not_le]
       exact div_neg_of_neg_of_pos (by exact_mod_cast negative) (by exact_mod_cast positive)
     have flip : m.tdiv d = -((-m).tdiv d) := by
       rw [Int.neg_tdiv, neg_neg]
-    rw [if_neg quotientNeg, Rat.ceil_intCast_div_natCast, flip,
+    rw [ite_eq_right quotientNeg, Rat.ceil_intCast_div_natCast, flip,
       Int.tdiv_eq_ediv_of_nonneg (show 0 ≤ -m by omega)]
 
 /-- **The truncation of `m / n` is the integer quotient toward zero.** -/
@@ -115,7 +119,7 @@ theorem heRem_rows :
   · show remQ (11 / 2) ((2 : ℤ) : ℚ) = 3 / 2
     have quotient : truncQ ((11 / 2 : ℚ) / ((2 : ℤ) : ℚ)) = 2 := by
       unfold truncQ
-      rw [if_pos (show (0 : ℚ) ≤ (11 / 2 : ℚ) / ((2 : ℤ) : ℚ) by norm_num), Int.floor_eq_iff]
+      rw [ite_eq_left (show (0 : ℚ) ≤ (11 / 2 : ℚ) / ((2 : ℤ) : ℚ) by norm_num), Int.floor_eq_iff]
       norm_num
     unfold remQ
     rw [quotient]
@@ -123,7 +127,7 @@ theorem heRem_rows :
   · show remQ (-11 / 2) ((2 : ℤ) : ℚ) = -3 / 2
     have quotient : truncQ ((-11 / 2 : ℚ) / ((2 : ℤ) : ℚ)) = -2 := by
       unfold truncQ
-      rw [if_neg (show ¬ (0 : ℚ) ≤ (-11 / 2 : ℚ) / ((2 : ℤ) : ℚ) by norm_num), Int.ceil_eq_iff]
+      rw [ite_eq_right (show ¬ (0 : ℚ) ≤ (-11 / 2 : ℚ) / ((2 : ℤ) : ℚ) by norm_num), Int.ceil_eq_iff]
       norm_num
     unfold remQ
     rw [quotient]

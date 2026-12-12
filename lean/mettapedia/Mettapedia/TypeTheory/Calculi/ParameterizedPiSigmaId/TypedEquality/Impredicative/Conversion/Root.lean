@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Equality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TypeLike
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Equality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TypeLike
 
 /-!
 # Root computations and head equality in the conversion model
@@ -23,6 +25,8 @@ generic equality relates identified heads at a universe. When the value type is
 a universe, the candidate of its values is the types, which relate the two
 heads (`ValidEqN.headEq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

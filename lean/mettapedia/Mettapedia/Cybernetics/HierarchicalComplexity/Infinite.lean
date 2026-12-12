@@ -1,5 +1,7 @@
-import Mathlib.SetTheory.Cardinal.Arithmetic
-import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
+module
+
+public import Mathlib.SetTheory.Cardinal.Arithmetic
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
 
 /-!
 # Infinite branching and the boundary of the finite `phi` law
@@ -8,6 +10,8 @@ Finite order `n` has minimum leaf count `2^n`. The countable limit chain
 instead has rank `omega` and only `aleph0` leaves, strictly below `2^aleph0`.
 This is a boundary control, not a Commons--Pekker transfinite claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceBetaInstantiation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceBetaInstantiation
 
 /-!
 # Domain information is necessary for native trace reduction soundness
@@ -12,6 +14,9 @@ substitution theorem.
 No semantic cast is installed as native conversion. These are controls for the
 semantic relation alone; they do not establish a checker or runtime defect.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

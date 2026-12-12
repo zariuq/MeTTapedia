@@ -1,10 +1,14 @@
-import Mettapedia.Machines.RationalTermGraphOrder
+module
+
+public import Mettapedia.Machines.RationalTermGraphOrder
 
 /-! # Stored comparison directly on shared, ordered term graphs
 A graph may contain different presentations of the same logical
 variable, or a leaf that never compares equal. The observation here is
 literal comparison of unfoldings; it is not graph isomorphism, mutable
 allocation identity, or a new rewrite rule for cyclic terms. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartialGraphComparison
 open Mettapedia.Machines.RationalTermGraph
 variable {A B L K : Type}

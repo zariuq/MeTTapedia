@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicQuantifiers
-import Mettapedia.CategoryTheory.RelativeClosedRawInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicQuantifiers
+public import Mettapedia.CategoryTheory.RelativeClosedRawInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
 
 /-!
 # Independent meanings for the generated predicate-law presentation
@@ -11,6 +13,9 @@ structural evaluator. The admission record contains only the four
 conjunctive diagrams and the three diagrams for each logical operation;
 it contains no whole-expression or generated-equation soundness field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-! Constructor typing from an actual declaration lookup. The certificate
 retains the constructor's representation choice, parameter order and sorts;
 checking a label alone grants no typing authority. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Poly.CollectionIndexedCong
+module
+
+public import Mettapedia.GSLT.Poly.CollectionIndexedCong
 
 /-!
 # Pattern congruence on one collection
@@ -7,6 +9,9 @@ A hash bag stays a hash bag. Its elements are related by permutation and by
 the pattern congruence at one position. A hash set has those steps and also
 deletes one of two equal elements. A vector is not given the permutation step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

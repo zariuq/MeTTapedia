@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductive
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductive
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
 
 /-!
 # Indexed computation schemas from admitted constructor telescopes
@@ -15,6 +17,8 @@ Mutual families are represented by one indexed family with tagged indices.
 Formation of the family and its dependent eliminator, and whether these raw
 equations have judgmental authority, remain obligations of the DTT profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

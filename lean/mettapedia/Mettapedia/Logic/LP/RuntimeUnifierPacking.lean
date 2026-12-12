@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimePackedDeref
-import Mettapedia.Logic.LP.RuntimeUnification
+module
+
+public import Mettapedia.Logic.LP.RuntimePackedDeref
+public import Mettapedia.Logic.LP.RuntimeUnification
 
 /-!
 # Packing the source unifier's state and local memory operations
@@ -8,6 +10,9 @@ Pending and visited pairs are ordered lists of addresses. The unifier's
 rollback mark counts chronological trail records, not heap cells. Moving
 the heap with the whole trail must leave this mark unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

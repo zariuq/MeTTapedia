@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Ownership conservation at an observation publication barrier
@@ -20,6 +22,8 @@ Visibility is process-local publication, not fsync, crash durability, execution
 authority, byte/order fidelity, or exactly-once output. This is an abstract
 protocol contract, not a refinement proof of Python or its libraries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

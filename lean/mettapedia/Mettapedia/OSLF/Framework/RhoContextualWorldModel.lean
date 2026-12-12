@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
-import Mettapedia.OSLF.Framework.GSLTWorldModel
-import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
+public import Mettapedia.OSLF.Framework.GSLTWorldModel
+public import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
+
+@[expose] public section
 
 /-!
 # Parallel environments as queryable world models
@@ -271,3 +275,5 @@ theorem extendWorld_respects_agree (world : String â†’ State) (query : String â†
   exact agree (test.withPartner partner)
 
 end Mettapedia.OSLF.Framework.RhoContextualWorldModel
+
+end

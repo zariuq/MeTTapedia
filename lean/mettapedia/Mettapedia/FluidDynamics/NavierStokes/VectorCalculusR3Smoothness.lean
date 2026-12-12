@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3SmoothnessPart2
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3SmoothnessPart2
 
 /-!
 # VectorCalculusR3Smoothness

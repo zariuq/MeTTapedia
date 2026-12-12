@@ -1,0 +1,7 @@
+; Imp from Software Foundations. The second assignment reads the UPDATED store.
+(program example (seq (assign 0 2) (assign 1 (+ (get 0) 1))))
+(show evaluation (exec example empty (put (put empty 0 2) 1 3)) run)
+
+; The store holds 2 at slot 0, so the comparison chooses the first assignment.
+(program branch (if (le (get 0) 5) (assign 1 1) (assign 1 0)))
+(show if_eval (exec branch (put empty 0 2) (put (put empty 0 2) 1 1)) run)

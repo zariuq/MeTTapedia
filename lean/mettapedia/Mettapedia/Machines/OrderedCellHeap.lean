@@ -1,4 +1,7 @@
-import Mettapedia.Machines.TrialRollback
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.TrialRollback
 
 /-!
 # Logical cells and ordered alias writes
@@ -8,6 +11,8 @@ at either an unbound cell or a term cell. A write between two free
 representatives goes from the younger representative to the older
 one. This orders aliases, not the edges inside compound terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,8 @@ inductive Cell (Term : Type u) where
   | free
   | alias (target : Nat)
   | value (term : Term)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.OrderedCellHeap.Cell
 
 structure Heap (Term : Type u) where
   top : Nat

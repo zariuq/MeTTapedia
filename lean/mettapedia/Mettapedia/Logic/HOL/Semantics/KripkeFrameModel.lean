@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
 
 /-!
 # The full Kripke-Henkin model over a frame
@@ -24,6 +26,8 @@ at every world.
 The hand-built countermodels of `ForkedFrameCountermodel` follow this
 construction at one fixed frame.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Facts
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Facts
 
 /-!
 # Denotations of types in the value model
@@ -22,6 +24,8 @@ A denotation of a type in normal form is given by the clause of its former:
   closed field types, and the numbers by the inductive pack of the numbers;
 * the codes, by their meanings, and a decoding, by the meaning of its code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

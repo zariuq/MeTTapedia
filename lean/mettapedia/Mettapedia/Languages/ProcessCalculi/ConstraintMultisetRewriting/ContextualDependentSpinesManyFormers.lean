@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursFullUnder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursFullUnder
 
 /-!
 # Decomposing type formers under abstractions
@@ -21,6 +23,9 @@ formed context (`underParts_exact`), and the pieces weigh two less in normal wei
 equation (`underParts_weight`): abstractions weigh nothing, and the normal form of `λ x̄. F` is
 `λ x̄. N` for the normal form `N` of `F`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

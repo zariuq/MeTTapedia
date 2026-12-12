@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.OrthogonalCheck
-import Mettapedia.Logic.Relation.NormalFormDecision
+module
+
+public import Mettapedia.GSLT.Dedukti.OrthogonalCheck
+public import Mettapedia.Logic.Relation.NormalFormDecision
 
 /-!
 # Commutativity is decided by no rewrite rules
@@ -44,6 +46,8 @@ mechanism (Peterson and Stickel 1981; Jouannaud and Kirchner 1986), and why
 translations that need `max` on universe levels to commute either use it or
 represent the level variables by closed codes (`LeanMinusLevelNormalization`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

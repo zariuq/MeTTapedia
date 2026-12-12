@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DefinitionalNormalForms
-import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefinitionalNormalForms
+public import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
 
 /-!
 # Unfolding a definition preserves typing
@@ -15,6 +17,9 @@ The instance of the body at an argument vector is the positional
 substitution that instantiates inference rules, so the existing typing
 theorem for that substitution applies unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -130,11 +135,8 @@ theorem matchesParameterRepresentation_unfoldOne (row : Row) (parameter : TermPa
   | simple => exact fun _ => trivial
   | abstractionNamed binder body type =>
     cases pattern <;> simp [MatchesParameterRepresentation]
-    case lambda binderName body => cases binderName <;> simp
   | multiAbstractionNamed binders body type =>
     cases pattern <;> simp [MatchesParameterRepresentation]
-    case multiLambda arity binderNames body =>
-      cases binderNames <;> simp
 
 mutual
   /-- **Subject reduction.** Unfolding a typed definition preserves the type

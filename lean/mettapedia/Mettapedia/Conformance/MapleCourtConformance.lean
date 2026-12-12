@@ -1,6 +1,8 @@
-import Mettapedia.Examples.PLN.MapleCourtDemo
-import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
-import Mettapedia.OSLF.Framework.WMCalculusEncoding
+module
+
+public import Mettapedia.Examples.PLN.MapleCourtDemo
+public import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
+public import Mettapedia.OSLF.Framework.WMCalculusEncoding
 
 /-!
 # Maple Court Conformance: Algebraic Model ↔ Typed Rewrite Calculus
@@ -29,6 +31,9 @@ proved algebraically in the `WorldModel` typeclass are ALSO derivable
 as typed rewrite steps in the WM calculus.  The algebra and the
 operational semantics agree.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Conformance.MapleCourtConformance
 

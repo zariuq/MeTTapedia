@@ -1,8 +1,10 @@
-import Mettapedia.Machines.Step.SeekerJoin
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.Machines.Step.SeekerJoin
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # The triangle query: the square-root bound, for the answers and for the work
@@ -40,6 +42,8 @@ Positive example: `Controls.min_rule_example`.  Negative example:
 `Controls.product_bound_fails_for_fixed` (the fixed leg's work on the star with
 three leaves exceeds the square-root bound).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

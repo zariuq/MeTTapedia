@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPredictionApproximationWMBridge
-import Mettapedia.PLN.WorldModel.WorldModelProfiles
+module
+
+public import Mettapedia.UniversalAI.UniversalPredictionApproximationWMBridge
+public import Mettapedia.PLN.WorldModel.WorldModelProfiles
 
 /-!
 # Universal-Mixture Conditional Queries as WM Queries
@@ -22,6 +24,8 @@ Negative example:
 - this file does **not** claim conditional approximants are monotone in the
   approximation budget; only the exact WM interpretation is provided here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction
 

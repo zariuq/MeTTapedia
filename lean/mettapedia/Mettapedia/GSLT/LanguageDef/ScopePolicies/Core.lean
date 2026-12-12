@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRenaming
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.ReadAlong
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRenaming
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.ReadAlong
 
 /-!
 # The core of the scope policies, as a theory
@@ -59,6 +61,8 @@ with a first-order answer it keeps the answer, the store and the sharing of
 cells, up to a one-to-one correspondence of names
 (`coreEquiv_done_firstOrder`, in `ScopePolicies.Observations`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

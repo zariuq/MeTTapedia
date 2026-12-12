@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadOnlyContextExtension
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadOnlyContextExtension
 
 /-! # Context extension commutes with reindexing its retained premises -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

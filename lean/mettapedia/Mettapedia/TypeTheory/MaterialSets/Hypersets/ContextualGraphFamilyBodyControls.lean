@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
 
 /-!
 # Growing families with genuinely different attached material bodies
@@ -10,6 +12,9 @@ cyclic graph value; every positive receipt carries a terminal value. The
 attached construction preserves this exact two-class material kernel,
 while retaining all distinct positive receipts and their context action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

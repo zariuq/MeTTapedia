@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanConstraintAdmission
-import Lean.Elab.Tactic.Cbv
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanConstraintAdmission
+public import Lean.Elab.Tactic.Cbv
 
 /-!
 # Positive and negative controls for the source binding bridge
@@ -8,6 +10,9 @@ The source solver, runtime substitution and finite-term unifier are executed
 separately. An unserved budget remains distinct from a source contradiction.
 Raw shadowed list entries are not substituted for first-lookup semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

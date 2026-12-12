@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveLicensingSteps
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationSession
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveLicensingSteps
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationSession
 
 /-! # Every fired primitive preserves a fixed registered HOL world
 
@@ -8,6 +10,9 @@ code-level arity and constant-instance checks. This includes every new
 equality head, every intermediate substitution row, and rows contributed
 by abstraction, independent of proof scheduling or search.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveLicensing
 open HOLNativeTermGraph HOLNativeSignature HOLNativeInference HOLNativeCompleteness
 open HOLNativeHosted HOLNativeDemandFormation HOLNativeSessionCompleteness

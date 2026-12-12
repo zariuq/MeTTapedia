@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys
 
 /-!
 # Authored conditional-equation execution profile
@@ -10,6 +12,9 @@ administrative evidence. The completion construction drains the actual scheduler
 occurrence certificate. Its hypotheses are discharged from the authored
 snapshot, rather than supplied as an external completion promise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

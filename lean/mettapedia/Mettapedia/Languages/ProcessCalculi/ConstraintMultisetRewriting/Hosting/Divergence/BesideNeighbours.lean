@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.NeighbourControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.NeighbourControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Examples
 
 /-!
 # Divergence beside a neighbour's rules
@@ -48,6 +50,9 @@ runs (`Composition.AlongRuns.BothWaysAlong`):
   direction alone the forward step can be lost at once: `Composition.NeighbourControls.switched_off`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -82,16 +87,16 @@ theorem spawn_forever {w : HostState S} (solvable : (Interface.Frames.contextual
 query.** -/
 theorem union_diverges {Ty : Type} (P : SourceLanguage.Program κ Γ star Ty) (q : Comp κ Γ star Ty) :
     ∃ f : ℕ → HostState S, f 0 = start N P q ∧
-      ∀ k, FiresIn (translate N P ∪ {spawnRule N}) (f k) (f (k + 1)) := by
+      ∀ k, FiresIn (translate N P + {spawnRule N}) (f k) (f (k + 1)) := by
   obtain ⟨f, first, fires⟩ := spawn_forever N (NeighbourControls.start_solvable N P q)
-  exact ⟨f, first, fun k => (firesIn_union _ _ _ _).mpr (.inr (fires k))⟩
+  exact ⟨f, first, fun k => (firesIn_add _ _ _ _).mpr (.inr (fires k))⟩
 
 /-- **A source that terminates, and its union with the spawning rule, which does not.** -/
 theorem terminating_source_diverging_union :
     Acc (fun C' C => SourceLanguage.Step Examples.D Examples.empty Examples.supply C C')
         (Config.initial Examples.sp Examples.returned) ∧
       ∃ f : ℕ → HostState Elaboration.MSig, f 0 = start Examples.N Examples.empty Examples.returned ∧
-        ∀ k, FiresIn (translate Examples.N Examples.empty ∪ {spawnRule Examples.N}) (f k) (f (k + 1)) :=
+        ∀ k, FiresIn (translate Examples.N Examples.empty + {spawnRule Examples.N}) (f k) (f (k + 1)) :=
   ⟨Examples.ret_source_terminates, union_diverges Examples.N Examples.empty Examples.returned⟩
 
 /-! ## Counting the firings of the translated program -/
@@ -99,7 +104,7 @@ theorem terminating_source_diverging_union :
 /-- **A run of the union in which the translated program fires infinitely often.** -/
 def TranslatedInfinitely {Ty : Type} (P : SourceLanguage.Program κ Γ star Ty)
     (R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) (w₀ : HostState S) : Prop :=
-  ∃ f : ℕ → HostState S, f 0 = w₀ ∧ (∀ k, FiresIn (translate N P ∪ R) (f k) (f (k + 1))) ∧
+  ∃ f : ℕ → HostState S, f 0 = w₀ ∧ (∀ k, FiresIn (translate N P + R) (f k) (f (k + 1))) ∧
     ∀ k, ∃ j, k ≤ j ∧ Fires N P (f j) (f (j + 1))
 
 /-- Every state of a run is reached by its prefix. -/
@@ -136,7 +141,7 @@ theorem tracks_hosted
 configuration. -/
 theorem tracks_neighbour {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)} {w₀ : HostState S}
     (along : DisciplinedAlong N P R w₀) {C : Config κ Γ star D.Ty} {w w' : HostState S}
-    (reached : Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w)
+    (reached : Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w)
     (tracks : TracksBeside N spaces q P supply C w) (fires : FiresIn R w w') :
     TracksBeside N spaces q P supply C w' := by
   obtain ⟨runs, b, a, others, member, beside, quiet, arrow⟩ := tracks
@@ -147,7 +152,7 @@ theorem tracks_neighbour {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)
 
 /-- Between two firings of the translated program the neighbour's firings keep the configuration. -/
 theorem tracks_stretch {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)} {f : ℕ → HostState S}
-    (along : DisciplinedAlong N P R (f 0)) (steps : ∀ k, FiresIn (translate N P ∪ R) (f k) (f (k + 1)))
+    (along : DisciplinedAlong N P R (f 0)) (steps : ∀ k, FiresIn (translate N P + R) (f k) (f (k + 1)))
     {C : Config κ Γ star D.Ty} {k : ℕ} (tracks : TracksBeside N spaces q P supply C (f k)) (d : ℕ) :
     (∀ i, k ≤ i → i < k + d → ¬ Fires N P (f i) (f (i + 1))) → TracksBeside N spaces q P supply C (f (k + d)) := by
   induction d with
@@ -155,7 +160,7 @@ theorem tracks_stretch {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)} 
   | succ d ih =>
       intro silent
       have prev := ih (fun i hk hi => silent i hk (by omega))
-      rcases (firesIn_union _ _ _ _).mp (steps (k + d)) with hosted | neighbour
+      rcases (firesIn_add _ _ _ _).mp (steps (k + d)) with hosted | neighbour
       · exact absurd hosted (silent (k + d) (by omega) (by omega))
       · exact tracks_neighbour N spaces q along (run_reached steps (k + d)) prev neighbour
 
@@ -208,7 +213,7 @@ theorem arrow_diverges_iff_beside
   · rintro ⟨run, first, steps⟩
     obtain ⟨f, f0, fires⟩ :=
       arrow_divergence_preserved N spaces q equations qScoped qDistinct arrowQ run first steps
-    exact ⟨f, f0, fun k => (firesIn_union _ _ _ _).mpr (.inl (fires k)), fun k => ⟨k, le_refl k, fires k⟩⟩
+    exact ⟨f, f0, fun k => (firesIn_add _ _ _ _).mpr (.inl (fires k)), fun k => ⟨k, le_refl k, fires k⟩⟩
   · intro infinitely
     exact source_diverges_of_translated_infinitely N spaces q equations qScoped qDistinct arrowQ along
       ((beside_empty N).mpr (start_represents N P q (query_unopened qScoped qDistinct arrowQ)))
@@ -264,7 +269,7 @@ with the spawning rule diverges, and it has no run in which the translated progr
 often. -/
 theorem returned_not_translated_infinitely :
     (∃ f : ℕ → HostState Elaboration.MSig, f 0 = start Examples.N Examples.empty Examples.returned ∧
-        ∀ k, FiresIn (translate Examples.N Examples.empty ∪ {spawnRule Examples.N}) (f k) (f (k + 1))) ∧
+        ∀ k, FiresIn (translate Examples.N Examples.empty + {spawnRule Examples.N}) (f k) (f (k + 1))) ∧
       ¬ TranslatedInfinitely Examples.N Examples.empty {spawnRule Examples.N}
         (start Examples.N Examples.empty Examples.returned) := by
   refine ⟨union_diverges Examples.N Examples.empty Examples.returned, fun infinitely => ?_⟩
@@ -296,7 +301,7 @@ theorem along_forward_step
   obtain ⟨w', a', fires, beside', kept, arrow'⟩ :=
     simulation_beside N (fun e inside => (equations e inside).2.2) move beside arrow
       (hygienic_of_scopedAt inv) (fun _ _ _ => noMatchingRow_of_neverReads N noEquationRow) child live
-  have fires' : FiresIn (translate N P ∪ R) w w' := (firesIn_union _ _ _ _).mpr (.inl fires)
+  have fires' : FiresIn (translate N P + R) w w' := (firesIn_add _ _ _ _).mpr (.inl fires)
   exact ⟨w', fires, reached.tail fires', a', others, beside', arrow',
     scopedAt_children equations move inv b' child, kept _ noAlternative, kept _ noEquationRow⟩
 
@@ -318,7 +323,7 @@ theorem along_hosted_step
     obtain ⟨B, u, solved⟩ := admitted.2.2.1
     obtain ⟨σ, solvedσ, _⟩ := (beside'.hosted.reads B _).mp ⟨u, solved, rfl⟩
     exact ⟨B.Names, B.arity, σ, solvedσ⟩
-  have fires' : FiresIn (translate N P ∪ R) w w' := (firesIn_union _ _ _ _).mpr (.inl hosted)
+  have fires' : FiresIn (translate N P + R) w w' := (firesIn_add _ _ _ _).mpr (.inl hosted)
   exact ⟨(v', b'), ⟨live_beside N beside hosted, bs, move, child, live'⟩, reached.tail fires', a', others,
     beside', arrow', scopedAt_children equations move inv b' child, kept _ noAlternative, kept _ noEquationRow⟩
 
@@ -329,7 +334,7 @@ theorem along_neighbour_step {R : RuleSyntax.Program (RuleSyntax.Contextual.Term
   obtain ⟨reached, a, others, beside, arrow, scoping, noAlternative, noEquationRow⟩ := rel
   obtain ⟨f, admitted, rfl⟩ := fires
   obtain ⟨apart, madeAlt, madeEqn⟩ := along _ reached f beside noAlternative noEquationRow admitted
-  exact ⟨reached.tail ((firesIn_union _ _ _ _).mpr (.inr ⟨f, admitted, rfl⟩)), a, _,
+  exact ⟨reached.tail ((firesIn_add _ _ _ _).mpr (.inr ⟨f, admitted, rfl⟩)), a, _,
     beside_after_other N beside admitted apart, arrow, scoping,
     neverReads_fire admitted (others_sub N beside) noAlternative madeAlt,
     neverReads_fire admitted (others_sub N beside) noEquationRow madeEqn⟩
@@ -360,7 +365,7 @@ theorem reached_representsAlong
     {qsite : κ.Site} (qScoped : q.Scoped [qsite]) (qDistinct : (qsite :: q.sites).Nodup)
     (arrowQ : ArrowComp q) {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
     (along : BothWaysAlong N P R (start N P q)) {w : HostState S}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ R)) (start N P q) w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + R)) (start N P q) w) :
     ∃ x, Relation.ReflTransGen (alternativeSystem D P supply).Step (⟨0, 0, spaces⟩, initialBranch q) x ∧
       RepresentsAlong N P R (start N P q) x w := by
   induction run with
@@ -371,7 +376,7 @@ theorem reached_representsAlong
         (fun o inside => absurd inside (Finset.notMem_empty o))⟩
   | tail _ fires ih =>
       obtain ⟨x, reachX, rel⟩ := ih
-      rcases (firesIn_union _ _ _ _).mp fires with hosted | neighbour
+      rcases (firesIn_add _ _ _ _).mp fires with hosted | neighbour
       · obtain ⟨y, fired, rel'⟩ := along_hosted_step N (supply := supply) equations rel hosted
         exact ⟨y, reachX.tail fired, rel'⟩
       · exact ⟨x, reachX, along_neighbour_step N along rel neighbour⟩

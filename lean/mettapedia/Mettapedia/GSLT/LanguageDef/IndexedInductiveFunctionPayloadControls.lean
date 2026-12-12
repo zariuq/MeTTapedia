@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialFunctionPayload
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveConstructorDataControls
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialFunctionPayload
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveConstructorDataControls
 
 /-!
 # Function payloads of admitted Vector constructor data
@@ -9,6 +11,8 @@ its constructor occurrence, round-trips through the guarded function image,
 and remains distinct from a tuple with a changed length. The absent marker is
 distinct from present data. The inverse is semantic rather than executable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

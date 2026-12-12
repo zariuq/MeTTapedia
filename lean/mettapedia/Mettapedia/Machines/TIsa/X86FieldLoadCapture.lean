@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86Bounds
-import Mettapedia.Machines.TIsa.X86QwordLoadCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86Bounds
+public import Mettapedia.Machines.TIsa.X86QwordLoadCapture
+
+@[expose] public section
 
 /-!
 # The premise field used by output construction
@@ -176,3 +180,5 @@ theorem load_executes (other : OtherOpcodeHandlers) (extraHandlers : OtherTwoByt
 #print axioms load_executes
 
 end Mettapedia.Machines.TIsa.X86FieldLoadCapture
+
+end

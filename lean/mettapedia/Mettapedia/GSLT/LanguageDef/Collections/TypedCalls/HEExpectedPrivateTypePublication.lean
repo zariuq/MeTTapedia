@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateTypePublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateTypePublication
 
 /-! A fresh authored formal is the expected side of an applicability check.
 This orientation is proved from its actual var/nonvariable match and local
 merge; the opposite, range-style orientation is not used as a substitute. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

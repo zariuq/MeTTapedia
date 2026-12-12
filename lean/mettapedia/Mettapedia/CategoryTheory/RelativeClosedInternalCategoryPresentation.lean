@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryEndpoints
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryEndpoints
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
 
 /-!
 # The actual finite closed presentation of operational categories
@@ -10,6 +12,8 @@ category presentation. Native base comparisons preserve the original
 theory's finite limits and function objects; category laws do not equate
 an operational edge with its source or target program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.Pinsker
+module
+
+public import Mettapedia.InformationTheory.Pinsker
 
 /-!
 # Recovery from finite deterministic observations
@@ -8,6 +10,8 @@ Every recovery row is normalized; a zero-reference observation uses the referenc
 law itself. Supported inputs give those fallback rows zero weight. The exact
 information-loss identity concerns deterministic observations, not noisy channels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

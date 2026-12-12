@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.DerivedTyping
+module
+
+public import Mettapedia.OSLF.Framework.DerivedTyping
 
 /-!
 # Modal typing is indexed by an operational reduction view
@@ -12,6 +14,9 @@ generic classification laws.  The view selects the reduction carrier; the
 language's sorts and constructor crossings alone do not make that selection.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

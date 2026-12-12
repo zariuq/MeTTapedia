@@ -7,8 +7,12 @@ constant namespace, universe hierarchy, conversion rule, or reduction rule.
 External binder names are interned separately; the trusted syntax below uses
 only natural-number indices.
 -/
+module
 
-import Mathlib.Tactic
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Pure
 
@@ -19,7 +23,8 @@ inductive Expr where
   | pi : Expr → Expr → Expr
   | lam : Expr → Expr → Expr
   | app : Expr → Expr → Expr
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.Pure.Expr
 
 abbrev Ctx := List Expr
 
@@ -188,7 +193,7 @@ theorem ctxLookup_some_lt {context : Ctx} {index : Nat} {type : Expr}
 inductive Nf where
   | lam : Expr → Nf → Nf
   | head : Nat → List Nf → Nf
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.Pure.Nf
 
 namespace Nf
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
 
 /-!
 # Case trees
@@ -28,6 +30,8 @@ its path of splits refines. A scoped tree evaluates exactly at the instances
 of its leaves' neighbourhoods, to the leaves' right sides at those instances
 (`CaseTree.eval_iff_leaf`): the tree computes by its leaf equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

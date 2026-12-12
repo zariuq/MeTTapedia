@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.FDeriv.Congr
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Congr
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
 
 /-!
 # Strict and non-strict saddles of equilibrated PC energy
@@ -18,6 +20,8 @@ paper's unrestricted conjecture that every equilibrated-energy saddle is
 strict: `(w₁,w₂) = (1,0)` is critical and has rising and falling cubic-order
 approach curves, while every second directional curvature is zero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

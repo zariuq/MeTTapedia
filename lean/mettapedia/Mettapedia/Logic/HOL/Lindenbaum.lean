@@ -1,5 +1,9 @@
-import Mathlib.Order.Heyting.Basic
-import Mettapedia.Logic.HOL.DerivationExtensionality
+module
+
+public import Mathlib.Order.Heyting.Basic
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

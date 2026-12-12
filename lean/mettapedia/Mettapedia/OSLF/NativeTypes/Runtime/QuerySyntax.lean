@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Description
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -32,7 +37,7 @@ inductive Query where
   | separating (name : String) (left right : Query)
   deriving DecidableEq, Repr
 
-private def combine {Item : Type} (operation : Item → Item → Item)
+def combine {Item : Type} (operation : Item → Item → Item)
     (left right : Except String Item) : Except String Item :=
   match left, right with
   | .error reason, _ => .error reason

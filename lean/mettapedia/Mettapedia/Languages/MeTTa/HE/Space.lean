@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Matching
-import Mettapedia.Data.List.EraseDups
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Matching
+public import Mettapedia.Data.List.EraseDups
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # A list representation of HE spaces
@@ -21,6 +26,9 @@ must be related to those contracts rather than supplying their authority.
 * `queryEquationsAvoiding` - The same query with rule instances fresh for a call scope
 * `GroundedResult` / `GroundedDispatch` - Grounded operation dispatch
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -194,7 +202,7 @@ def freshMapping (counter : Nat) (vars : List String) : List (String × String) 
     is not already present in `avoid`. The search window is bounded by the
     number of distinct visible names, which is enough to find a gap among the
     candidate spellings. -/
-private def chooseFreshNameLoop (base : String) (avoid : List String) : Nat → Nat → String × Nat
+def chooseFreshNameLoop (base : String) (avoid : List String) : Nat → Nat → String × Nat
   | 0, n => (s!"{base}#{n}", n + 1)
   | fuel + 1, n =>
       let cand := s!"{base}#{n}"

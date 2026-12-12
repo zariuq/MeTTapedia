@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.Uniform.PremiseVariableControls
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.PremiseVariableControls
+public meta import Mettapedia.GSLT.Compilation.Uniform.PremiseVariableControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import all Batteries.Data.Except
 
 /-!
 # Controls: a quantified parameter in the premise flow of the general executor
@@ -19,6 +24,9 @@ binding specification (`ConditionalEquationExecution.AssignmentTyped`, `GeneralP
 So the flow refuses the row as the sort inference writes it, and admits its core, which declares the parameter at the
 element sort with no dependencies (`CoreReduction.coreAt`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

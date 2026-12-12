@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CMemory.Fractional
-import Mettapedia.Machines.CMemory.Borrowing
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Machines.CMemory.Fractional
+public import Mettapedia.Machines.CMemory.Borrowing
+public import Mathlib.Data.Finset.Basic
 
 /-!+# State-indexed resources
 
@@ -15,6 +17,8 @@ transport attempts have distinct types. A C frontend may map its local block
 numbers injectively into allocation identities; no numerical address is an
 allocation identity in this interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

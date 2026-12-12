@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessNameStore
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessNameStore
 
 /-! # Constructive emission of named, higher-order HOL source operands -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 

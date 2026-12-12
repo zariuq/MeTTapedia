@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualBasedIdentityOperations
+module
+
+public import Mettapedia.TypeTheory.ContextualBasedIdentityOperations
 
 /-!
 # Scoped based identity elimination and total extension
@@ -15,6 +17,8 @@ substitution-stable elimination operation. An endpoint-sensitive motive with
 an empty off-reflexivity fibre prevents any boundary-correct total extension.
 The restricted instance is a control, not a proposed scope for native J.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

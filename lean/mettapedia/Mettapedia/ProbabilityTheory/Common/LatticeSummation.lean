@@ -1,5 +1,7 @@
-import Mettapedia.Order.FiniteIncidence
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.Order.FiniteIncidence
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Real lower-set sums
@@ -8,6 +10,8 @@ These probability-facing names specialize the generic finite incidence sum.
 Order assumptions are needed only by the laws that use them; no lattice or
 normalization is required merely to add entries below a query.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Common
 open Finset

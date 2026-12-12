@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ConversionEvidenceBridge
-import Mettapedia.TypeTheory.ConversionDecisionComparison
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ConversionEvidenceBridge
+public import Mettapedia.TypeTheory.ConversionDecisionComparison
 
 /-!
 # Conversion-decision interfaces for the dependent comparison calculus
@@ -22,6 +24,8 @@ The interfaces deliberately do not claim that normalization, normalization
 by evaluation, or an erased conversion algorithm has already been built for
 this calculus.  Supplying one means inhabiting the corresponding structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

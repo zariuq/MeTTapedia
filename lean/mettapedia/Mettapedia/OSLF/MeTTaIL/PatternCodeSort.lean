@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PrimrecSort
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mettapedia.Computability.PrimrecSort
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Sorting patterns, on codes
@@ -8,6 +10,9 @@ import Mettapedia.OSLF.MeTTaIL.PatternCode
 codes it is therefore the sorting of a list of natural numbers, which is
 primitive recursive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CartesianModelFilteredPresentation
-import Mathlib.CategoryTheory.Limits.FintypeCat
-import Mathlib.CategoryTheory.ComposableArrows.One
-import Mathlib.CategoryTheory.Limits.Shapes.Preorder.TransfiniteCompositionOfShape
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelFilteredPresentation
+public import Mathlib.CategoryTheory.Limits.FintypeCat
+public import Mathlib.CategoryTheory.ComposableArrows.One
+public import Mathlib.CategoryTheory.Limits.Shapes.Preorder.TransfiniteCompositionOfShape
 
 /-!
 # Finite observations that merge after stage transport
@@ -12,6 +14,8 @@ context identifies them. This is a filtered diagram of genuinely finitely
 presented cartesian models, with an explicit colimit and a single-route
 equality witness. Equality at the initial stage is false.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

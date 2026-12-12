@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.Logic.Institution
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.Logic.Institution
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # The global-inhabitation institution of a category with families
@@ -16,6 +18,8 @@ types.  This construction exposes the logical face already present in every
 such CwF and gives comparisons of simple and dependent CwFs a common semantic
 target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

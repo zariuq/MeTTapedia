@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnMachine
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnFunction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnMachine
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnFunction
 
 /-!
 # Actual checked clause frontiers enter the typed body region
@@ -12,6 +14,9 @@ already-implements-the-return premise is supplied.
 The entry here is the post-selection body region. The enclosing typed call's
 argument/result frame and final publication remain separate joins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

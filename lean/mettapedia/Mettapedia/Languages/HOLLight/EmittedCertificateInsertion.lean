@@ -1,5 +1,10 @@
-import Mettapedia.Languages.HOLLight.ChronologicalInsertion
-import Mettapedia.GSLT.LanguageDef.CertificateDataTraversal
+module
+
+public import Mettapedia.Languages.HOLLight.ChronologicalInsertion
+public import Mettapedia.GSLT.LanguageDef.CertificateDataTraversal
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Insert the original emitted certificate without supplied decoded fields
@@ -25,6 +30,8 @@ open Mettapedia.OSLF.Binding.WireCodec Mettapedia.OSLF.Binding.WireCodec.Binary
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.Languages.OpenTheory Mettapedia.Logic.DerivationGraph
 open ProofExecution ProofDataEncoding
+
+open scoped Mettapedia.Tools.IdentityHandoff
 
 abbrev Alphabet := Binary.Alphabet
 
@@ -119,10 +126,7 @@ noncomputable def parsedOutputs {arity : Nat} (index : Fin arity) (second : Bool
   have joined := StackMachineComposition.outputs (Indexed.machine (componentPlan index))
     (CertificateDataTraversal.ProductField.machine second) (Equiv.refl Alphabet)
     (Indexed.argumentWire packet) (encodeCertificate block)
-    ((1 : Alphabet) :: componentWord second block) _ _ copied (by
-      change TM2OutputsInTime (CertificateDataTraversal.ProductField.machine second)
-        ((encodeCertificate block).map id) _ _
-      simpa only [List.map_id] using parsed)
+    ((1 : Alphabet) :: componentWord second block) _ _ copied (identity_handoff% (parsed))
   apply WordEqualityMachine.within joined
   have within := field_length_le packet index
   rw [stored] at within
@@ -143,9 +147,7 @@ noncomputable def componentOutputs {arity : Nat} (index : Fin arity) (second : B
     word word _ (by decide) identity
   have joined := StackMachineComposition.outputs (parsedMachine index second)
     BinaryListAppend.stripMachine (Equiv.refl Alphabet) (Indexed.argumentWire packet)
-    ((1 : Alphabet) :: word) word _ _ (parsedOutputs index second packet block stored) (by
-      change TM2OutputsInTime BinaryListAppend.stripMachine (((1 : Alphabet) :: word).map id) _ _
-      simpa only [List.map_id, BinaryListAppend.stripMachine] using stripped)
+    ((1 : Alphabet) :: word) word _ _ (parsedOutputs index second packet block stored) (identity_handoff% (stripped))
   apply WordEqualityMachine.within joined
   have within := field_length_le packet index
   rw [stored] at within
@@ -294,10 +296,7 @@ noncomputable def parsedPacketOutputs (earlier : List Receipt) (block : ProofSys
   have joined := StackMachineComposition.outputs firstMachine secondMachine
     (Equiv.refl (Option Alphabet)) (inputWire earlier block)
     (Indexed.argumentWire (firstFields earlier block))
-    (Indexed.argumentWire (secondFields earlier block)) _ _ (firstOutputs earlier block) (by
-      change TM2OutputsInTime secondMachine
-        ((Indexed.argumentWire (firstFields earlier block)).map id) _ _
-      simpa only [List.map_id] using secondOutputs earlier block)
+    (Indexed.argumentWire (secondFields earlier block)) _ _ (firstOutputs earlier block) (identity_handoff% (secondOutputs earlier block))
   apply WordEqualityMachine.within joined
   rw [first_length]
   have length := component_input_length false earlier block
@@ -313,10 +312,7 @@ noncomputable def routedOutputs (earlier : List Receipt) (block : ProofSystem.Ce
     (FramedFieldSelection.machine (Γ := Alphabet) route) (Equiv.refl (Option Alphabet))
     (inputWire earlier block) (Indexed.argumentWire (secondFields earlier block))
     (ChronologicalInsertion.inputWire earlier block.1 block.2) _ _
-    (parsedPacketOutputs earlier block) (by
-      change TM2OutputsInTime (FramedFieldSelection.machine (Γ := Alphabet) route)
-        ((Indexed.argumentWire (secondFields earlier block)).map id) _ _
-      simpa only [List.map_id] using routed)
+    (parsedPacketOutputs earlier block) (identity_handoff% (routed))
   apply WordEqualityMachine.within joined
   rw [second_length, first_length]
   have first := component_input_length false earlier block
@@ -333,10 +329,7 @@ noncomputable def outputs (earlier : List Receipt) (block : ProofSystem.Certific
   have joined := StackMachineComposition.outputs routedMachine ChronologicalInsertion.machine
     (Equiv.refl (Option Alphabet)) (inputWire earlier block)
     (ChronologicalInsertion.inputWire earlier block.1 block.2)
-    (encodeCertificate (earlier ++ block.1, block.2)) _ _ (routedOutputs earlier block) (by
-      change TM2OutputsInTime ChronologicalInsertion.machine
-        ((ChronologicalInsertion.inputWire earlier block.1 block.2).map id) _ _
-      simpa only [List.map_id] using ChronologicalInsertion.outputs earlier block.1 block.2)
+    (encodeCertificate (earlier ++ block.1, block.2)) _ _ (routedOutputs earlier block) (identity_handoff% (ChronologicalInsertion.outputs earlier block.1 block.2))
   apply WordEqualityMachine.within joined
   rw [routed_length]
   omega

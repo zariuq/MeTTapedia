@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutFamilies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedProcessCounterexamples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutFamilies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedProcessCounterexamples
 
 /-!
 # Distinct guard causes and the prohibition on retroactive binding
@@ -7,6 +9,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedPr
 Two distinct indexed tells state the same equation. Either can justify a
 later ask, but the common final solution cannot justify asking before both.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

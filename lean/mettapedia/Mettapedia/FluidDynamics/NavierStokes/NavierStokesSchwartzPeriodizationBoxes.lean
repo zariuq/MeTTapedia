@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPartialPeriodization
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPartialPeriodization
 
 /-!
 # Navier-Stokes Schwartz Periodization Boxes
@@ -9,6 +11,8 @@ specialize the general finite partial-periodization interface from
 `NavierStokesSchwartzPartialPeriodization.lean` to the concrete exhaustion net
 used in Appendix H.2/H.4.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

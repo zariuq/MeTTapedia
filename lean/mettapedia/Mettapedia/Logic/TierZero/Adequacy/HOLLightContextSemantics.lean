@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
 
 /-! # Exact source judgment soundness of actual selected registered firings -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

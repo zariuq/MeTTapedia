@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
 
 /-!
 # Root steps in the set tower: controls
@@ -30,6 +32,9 @@ alone.
   dependent function types that holds in the model says nothing of their domains: the facts a
   typed instance needs cannot be read off values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

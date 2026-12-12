@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StopAtObservation
-import Mathlib.Order.WellFounded
+module
+
+public import Mettapedia.GSLT.Core.StopAtObservation
+public import Mathlib.Order.WellFounded
 
 /-! # Inevitable success on every maximal execution
 
@@ -7,6 +9,9 @@ A run that stops before success in a deadlock and an infinite run avoiding
 success are the two counterexamples. The branching judgment below quantifies
 over all enabled moves. Fairness restrictions would change this quantifier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.InevitableObservation
 

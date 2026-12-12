@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.GSLT.LanguageDef.ProofSystems
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobExecution
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
-import Mettapedia.Languages.MeTTa.MeTTaZeroNativeKernel
-import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
-import Mettapedia.Languages.MeTTa.MeTTaSupportIndexedABTWire
-import Mettapedia.Languages.MeTTa.PeTTa.CellHistory
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.GSLT.LanguageDef.ProofSystems
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+public import Mettapedia.Languages.MeTTa.MeTTaZeroNativeKernel
+public import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
+public import Mettapedia.Languages.MeTTa.MeTTaSupportIndexedABTWire
+public import Mettapedia.Languages.MeTTa.PeTTa.CellHistory
 
 /-!
 # Finite native realization of revisioned named-space operations
@@ -25,6 +27,9 @@ scoped fillings and binder transport. They retain explicit substitution and
 collection-rest syntax rather than identifying this fragment with a whole
 Prime, HE or PeTTa operational profile.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel
 
@@ -4241,7 +4246,7 @@ def checker (environment : Environment) :
         RootFiring environment evidence claim.1 claim.2 := by
   simp only [checker, decide_eq_true_eq, runRoot_exact]
 
-private theorem accepted_present {environment : Environment} {claim : Atom × Atom}
+theorem accepted_present {environment : Environment} {claim : Atom × Atom}
     (accepted : AcceptedCertificateFibre (checker environment) claim) :
     (readEvidence accepted.1).isSome := by
   obtain ⟨evidence, image, _⟩ := (checker_exact _ _ _).mp accepted.2
@@ -4306,9 +4311,9 @@ open Mettapedia.Languages.MeTTa.PeTTa
 open Mettapedia.Languages.ProcessCalculi.MORK
 open Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval.AuthoredActivation.AtomCommands.Conditional
 
-private def a : Atom := .symbol "a"
-private def done : Atom := .symbol "done"
-private def call (name : String) (args : List Atom) : Atom := .expression (.symbol name :: args)
+def a : Atom := .symbol "a"
+def done : Atom := .symbol "done"
+def call (name : String) (args : List Atom) : Atom := .expression (.symbol name :: args)
 
 /-- A concrete original Atom tree. Equal subtrees may share host pointers;
 the source free-variable traversal still materializes every leaf occurrence. -/

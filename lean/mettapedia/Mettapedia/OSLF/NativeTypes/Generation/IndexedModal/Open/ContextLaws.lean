@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SyntaxSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SyntaxSubstitution
 
 /-!
 # Open modal applications and operational inclusions
@@ -8,6 +10,9 @@ terms. Formation is preserved by the native substitution and context-lifting
 rules. The two operational symbol inclusions and the source-to-code injection
 retain their symbols while substitutions pass beneath dependent binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

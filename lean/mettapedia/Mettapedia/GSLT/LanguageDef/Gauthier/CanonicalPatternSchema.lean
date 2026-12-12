@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.RoleIndexedAntiUnification
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.RoleIndexedAntiUnification
 
 /-!
 # Canonical identities for role-indexed program schemas
@@ -13,6 +15,8 @@ represented by its role and the position of its first occurrence in the
 preorder hole stream.  Repeated holes therefore retain their sharing, while a
 bijective renaming of concrete memo keys cannot change the exported schema.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierCanonicalSchema
 

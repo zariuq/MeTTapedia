@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxRunnerAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxRunnerAgreement
 
 /-! Whole-machine mailbox resumption retains the original source path.
 The public actor adapter resumes this machine, rather than replaying a
 trace-only entry or restarting a pending mailbox operation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

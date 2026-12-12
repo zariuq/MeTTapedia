@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
 
 /-!
 # Recursion along the subterm order of an inductive carrier
@@ -23,6 +25,9 @@ the Ackermann function, and addition with an accumulator are computed on the emb
 natural numbers. An equation that does not descend along a subterm may have no
 solution, or more than one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

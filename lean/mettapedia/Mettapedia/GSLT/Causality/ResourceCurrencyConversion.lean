@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Scope.ConversionPotentials
-import Mettapedia.GSLT.Causality.ResourceRuns
-import Mathlib.Data.Multiset.Replicate
+module
+
+public import Mettapedia.GSLT.Scope.ConversionPotentials
+public import Mettapedia.GSLT.Causality.ResourceRuns
+public import Mathlib.Data.Multiset.Replicate
 
 /-!
 # Admitted integer-batch currency conversions
@@ -14,6 +16,8 @@ A common graph measure preserves value through every actual conversion
 history. It does not manufacture an integer-batch realization of an arbitrary
 real rate, a permission or the token occurrences required to fire.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

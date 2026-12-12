@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+
+@[expose] public section
 
 /-!
 # Mainline type queries with an already constrained output

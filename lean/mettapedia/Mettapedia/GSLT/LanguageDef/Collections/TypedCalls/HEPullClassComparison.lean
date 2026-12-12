@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullSymbolComparison
-import Mettapedia.Languages.MeTTa.HE.ClassTypeComparison
-import Mettapedia.Languages.MeTTa.HE.ContextualUnificationFrame
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullSymbolComparison
+public import Mettapedia.Languages.MeTTa.HE.ClassTypeComparison
+public import Mettapedia.Languages.MeTTa.HE.ContextualUnificationFrame
+
+@[expose] public section
 
 /-!
 # Pull comparisons at a reached type class
@@ -23,10 +27,10 @@ open ClassTypeComparison (Closed)
 open HEImportedPullApplicability (Comparison)
 open Spec.Type.MatchModels (Widens)
 
-private instance (value : Atom) : Decidable (Closed value) :=
+instance (value : Atom) : Decidable (Closed value) :=
   inferInstanceAs (Decidable (Spec.Type.Presentation.TypeSubst.typeVars value = []))
 
-private instance (before : Bindings) (name : String) :
+instance (before : Bindings) (name : String) :
     Decidable (∀ prior ∈ before.classValues name, Closed prior) := List.decidableBAll _ _
 
 /-- The raw constraint mentions the original variable. The contextual write
@@ -241,3 +245,5 @@ def readings (policy : Policy) (operator operand : HEOrderedApplicability.Lookup
 #print axioms ordered_variable_family
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullClassComparison
+
+end

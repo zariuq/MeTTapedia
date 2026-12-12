@@ -1,8 +1,10 @@
-import Mettapedia.Languages.OpenTheory.CanonicalTyping
-import Mettapedia.Languages.OpenTheory.TheoryClosure
-import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+module
+
+public import Mettapedia.Languages.OpenTheory.CanonicalTyping
+public import Mettapedia.Languages.OpenTheory.TheoryClosure
+public import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
 
 /-!
 # The OpenTheory primitive kernel in extensional higher-order logic
@@ -61,6 +63,9 @@ background sentences that prove its axiom tags.
   without its freshness condition, `abs` maps a derivable theorem to a
   sequent that fails in a two-element model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2550,7 +2555,7 @@ theorem assumeP_derives :
   derives_of_nullary_check emptyAxiomPolicy (.core (.assume pTerm)) assumeP rfl trivial
     (by simpa [checkPrimitive, checkCore] using assumeP_accepted)
 
-private theorem pEqualityAvailable : (pTerm.mkEquality? pTerm).isSome = true := by
+theorem pEqualityAvailable : (pTerm.mkEquality? pTerm).isSome = true := by
   simp [CanonicalTerm.mkEquality?, pTerm, boolVariable]
 
 def pEquality : CanonicalTerm := (pTerm.mkEquality? pTerm).get pEqualityAvailable
@@ -2620,7 +2625,7 @@ theorem wellTypedApplication_translates :
 
 /-! ### The freshness condition of `abs` carries weight -/
 
-private theorem xEqYAvailable : (freeX.mkEquality? freeY).isSome = true := by
+theorem xEqYAvailable : (freeX.mkEquality? freeY).isSome = true := by
   simp [CanonicalTerm.mkEquality?, freeX, freeY]
 
 /-- The Boolean term `x = y` for `x y : ind`. -/
@@ -2657,7 +2662,7 @@ def leftAbs : CanonicalTerm := freeX.abstractFree xIndividual
 /-- `λ x. y`. -/
 def rightAbs : CanonicalTerm := freeY.abstractFree xIndividual
 
-private theorem relaxedEqualityAvailable :
+theorem relaxedEqualityAvailable :
     (leftAbs.mkEquality? rightAbs).isSome = true := by
   simp [CanonicalTerm.mkEquality?, leftAbs, rightAbs, CanonicalTerm.abstractFree,
     freeX, freeY]

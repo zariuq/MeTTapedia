@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphData
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedLength
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphData
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedLength
 
 /-!
 # The reached PeTTa reducer over graph operands
@@ -10,6 +12,9 @@ logical graphs, independently of the current non-backtrackable world.
 An invocation is a frontier action, separate from the service that runs
 it. Returned data uses the canonical unifier and the graph-wide test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

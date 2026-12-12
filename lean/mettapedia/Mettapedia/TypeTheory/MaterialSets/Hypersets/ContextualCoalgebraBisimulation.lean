@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
 
 /-!
 # Greatest contextual bisimulation of small-covered coalgebras
@@ -13,6 +15,9 @@ state readings or authored event identities are not inferred from it.
 Small covers remain propositional data; no cover or representative is
 selected in the equivalence proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

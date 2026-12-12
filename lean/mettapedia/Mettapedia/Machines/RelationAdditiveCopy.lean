@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RelationBagTransfer
+module
+
+public import Mettapedia.Machines.RelationBagTransfer
 
 /-!
 # Additive copying into private relation storage
@@ -18,6 +20,8 @@ Native code must additionally preserve those references' lifetimes, enumerate
 the actual source sequence and implement the private construction boundary.
 No C root discovery, allocation, concurrency or iterator refinement is claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

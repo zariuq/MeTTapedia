@@ -1,7 +1,11 @@
-import Mettapedia.Algorithms.FiniteBayesRefinement
-import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
+module
+
+public import Mettapedia.Algorithms.FiniteBayesRefinement
+public import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
 
 /-! # Checked rational aggregation of finite Bayesian states -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteBayes
 

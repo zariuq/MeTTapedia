@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSource
-import Mettapedia.Logic.LP.RuntimeListCompletion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSource
+public import Mettapedia.Logic.LP.RuntimeListCompletion
+
+@[expose] public section
 
 /-!
 # Goal selection in a reached PeTTa invocation
@@ -251,3 +255,5 @@ theorem protected_goal_uses_the_canonical_decoder (state : State) (roots : Roots
   RuntimeQuery.stepCoreWithMeta_metaCall_of_dispatch _ _ _ _ _ _ _ phase current rfl
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolution
+
+end

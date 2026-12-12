@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Compilation.DispatchGraphObservations
-import Mettapedia.GSLT.Compilation.DispatchPositiveSearch
-import Mettapedia.GSLT.Compilation.DispatchMaximalCommits
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchGraphObservations
+public import Mettapedia.GSLT.Compilation.DispatchPositiveSearch
+public import Mettapedia.GSLT.Compilation.DispatchMaximalCommits
 
 /-! # Public reach and maximal commitment observations for cyclic dispatch -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchGraphObservations
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

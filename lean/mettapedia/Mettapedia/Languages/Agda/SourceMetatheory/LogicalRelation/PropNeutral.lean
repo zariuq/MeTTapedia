@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropReflexivity
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropReflexivity
 
 /-!
 Neutral reflection for the concrete relation. This supplies the variable
@@ -6,6 +8,8 @@ case of semantic validity and the fresh-variable argument for semantic Pi
 component extraction. It is derived for every current-level Pi family; no
 source Pi-injectivity or general subject-reduction premise is used.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

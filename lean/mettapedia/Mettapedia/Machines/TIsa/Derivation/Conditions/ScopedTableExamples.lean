@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableService
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableAnswerExamples
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableService
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableAnswerExamples
 
 /-!
 # A bound argument, two possible continuations, and a productive cycle
@@ -8,6 +10,9 @@ The ordinary condition service recognizes a grounded input and returns its occur
 not consult the compiled catalog. Both the count cover and the support cover are proved for every
 variant of the recorded request, including different input and output variable names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

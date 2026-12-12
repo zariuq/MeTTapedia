@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDispatchAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDoubleContinuationInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDispatchAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDoubleContinuationInference
 
 /-! Two-payload branch/let continuations use the same selected-rule checks
 as the single-payload dispatch families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

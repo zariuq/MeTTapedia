@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.RholangForms
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Rights
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.RholangForms
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Rights
+import all Batteries.Data.Except
 
 /-!
 # `select` with join arms
@@ -26,6 +29,9 @@ arm would be, identifies a select over a join with a select over a single receiv
 is not injective and cannot be exact (`Controls.firstBind_not_injective`); the encoding of
 `RholangForms` tells them apart (`Controls.encode_separates`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -79,17 +85,17 @@ section PreparedReceive
 open Prepared
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Rights (prepareReceiveBinds)
 
-private def narrow : Datum Nat := ⟨7, 0, false⟩
-private def wide : Datum Nat := ⟨9, 1, false⟩
-private def candidates : Nat → List (Datum Nat)
+def narrow : Datum Nat := ⟨7, 0, false⟩
+def wide : Datum Nat := ⟨9, 1, false⟩
+def candidates : Nat → List (Datum Nat)
   | 0 => [narrow, wide]
   | _ + 1 => [wide]
 
-private def capture (any : Bool) (raw : Nat) : Option (List Nat) :=
+def capture (any : Bool) (raw : Nat) : Option (List Nat) :=
   if any || raw == 7 then some [raw + 100] else none
 
-private def twoBinds : List (Nat × Bool) := [(0, false), (1, true)]
-private def twoMatches : List (Match Nat Nat) := [⟨narrow, [107]⟩, ⟨wide, [109]⟩]
+def twoBinds : List (Nat × Bool) := [(0, false), (1, true)]
+def twoMatches : List (Match Nat Nat) := [⟨narrow, [107]⟩, ⟨wide, [109]⟩]
 
 /-- The worker visits channel 1 first, but returns channel 0's bindings
 first. The continuation's index zero refers to the last pushed capture;
@@ -124,14 +130,14 @@ theorem persistent_pick_retains_the_suffix :
     pick capture false [wide, shared, wide] = some (⟨shared, [107]⟩, [shared, wide]) := by
   decide +kernel
 
-private def peekBody (_ : Unit) (_ : List Nat) : Multiset (RhoLbl Nat Nat Bool Unit) :=
+def peekBody (_ : Unit) (_ : List Nat) : Multiset (RhoLbl Nat Nat Bool Unit) :=
   {.msg 2 107}
 
-private def samplePeek : Rule (RhoLbl Nat Nat Bool Unit) :=
+def samplePeek : Rule (RhoLbl Nat Nat Bool Unit) :=
   ⟨{.recv (.receipt .peek (0, false) [(1, true)] ())}, {.msg 0 7, .msg 1 9}, peekBody () [7, 9],
     fun _ => false⟩
 
-private def mixedPacket : List (Match Nat Nat) :=
+def mixedPacket : List (Match Nat Nat) :=
   [⟨narrow, [107]⟩, ⟨{ wide with persistent := true }, [109]⟩]
 
 /-- The locked cut loses the linear raw row `7`, keeps the persistent
@@ -157,10 +163,10 @@ theorem split_peek_has_an_observable_cut :
 
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits (Enabled fire)
 
-private def parkedJoinData (channel : Nat) : List (Datum Nat) :=
+def parkedJoinData (channel : Nat) : List (Datum Nat) :=
   if channel = 1 then [wide] else []
 
-private def offeredPacket (persist : Bool) : List (Match Nat Nat) :=
+def offeredPacket (persist : Bool) : List (Match Nat Nat) :=
   [⟨⟨7, -1, persist⟩, [107]⟩, ⟨wide, [109]⟩]
 
 /-- A join can use the just-offered value and a stored value without
@@ -229,8 +235,8 @@ theorem aliased_deletions_shift_the_later_index :
       applyStoredRemovals [(0, 1), (0, 0)] (fun _ : Nat => [7, 8, 9]) 0 = [9] := by
   decide +kernel
 
-private def takeWaiting : List (Nat × Bool) := [(0, false)]
-private def linearOfferPacket : List (Match Nat Nat) := [⟨⟨7, -1, false⟩, [107]⟩]
+def takeWaiting : List (Nat × Bool) := [(0, false)]
+def linearOfferPacket : List (Match Nat Nat) := [⟨⟨7, -1, false⟩, [107]⟩]
 
 /-- The next consume is blocked while the original data is out of the
 store. The actual repost request then prepares an enabled linear receive
@@ -259,9 +265,9 @@ theorem repost_can_wake_a_waiting_take :
     rfl
   · exact avoids_none _
 
-private def repeatRequest : List (Nat × Bool) × Unit := ([(0, true)], ())
-private def firstDelivery : List (Match Nat Nat) := [⟨narrow, [107]⟩]
-private def secondDelivery : List (Match Nat Nat) := [⟨wide, [109]⟩]
+def repeatRequest : List (Nat × Bool) × Unit := ([(0, true)], ())
+def firstDelivery : List (Match Nat Nat) := [⟨narrow, [107]⟩]
+def secondDelivery : List (Match Nat Nat) := [⟨wide, [109]⟩]
 
 /-- An active persistent receive searches again after its first removal.
 Here it accepts two different stored occurrences, then has no packet and
@@ -285,15 +291,15 @@ theorem repeated_active_receive_searches_the_reached_view :
 
 /-! ## Body entry after communication and `new` -/
 
-private def seedPacket (receiver first : Nat) (more : List Nat) : Nat :=
+def seedPacket (receiver first : Nat) (more : List Nat) : Nat :=
   more.foldl (fun acc seed => 10 * acc + seed) (10 * receiver + first)
 
 /-! ## Locked misses and the next array view -/
 
-private def coldArray (channel : Nat) : List (Datum Nat) :=
+def coldArray (channel : Nat) : List (Datum Nat) :=
   if channel = 1 then [⟨9, 0, false⟩] else []
 
-private def registeredBinds (_ : Nat) : List (Nat × Bool) := twoBinds
+def registeredBinds (_ : Nat) : List (Nat × Bool) := twoBinds
 
 /-- Park a two-bind receive, store a send that still cannot complete
 the join, then wake it on the other channel. The stored send owns a
@@ -353,7 +359,7 @@ theorem omitted_join_is_not_absence :
 
 /-! ## Ordered offer selection and launching follow-ups -/
 
-private def nativeIdentity (waiter : Nat) : Nat :=
+def nativeIdentity (waiter : Nat) : Nat :=
   if waiter = 13 then 12 else waiter
 
 /-- Starting from the empty index, install a waiter, park an ordinary
@@ -433,15 +439,15 @@ theorem last_linear_waiter_retires_only_its_vector :
       after.waitersAt [0, 2] = [16] := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-private def emptyBucket (waiters : List Nat) : WaitView Nat Nat Nat := (fun _ => [], waiters)
+def emptyBucket (waiters : List Nat) : WaitView Nat Nat Nat := (fun _ => [], waiters)
 
-private def offerBinds (waiter : Nat) : List (Nat × Bool) :=
+def offerBinds (waiter : Nat) : List (Nat × Bool) :=
   if waiter = 20 then [(0, true), (2, true)] else [(0, waiter != 14)]
 
-private def waitingViews : List (WaitView Nat Nat Nat) :=
+def waitingViews : List (WaitView Nat Nat Nat) :=
   [emptyBucket [20], emptyBucket [11, 12, 14]]
 
-private def packetEight : List (Match Nat Nat) := [⟨⟨8, -1, false⟩, [108]⟩]
+def packetEight : List (Match Nat Nat) := [⟨⟨8, -1, false⟩, [108]⟩]
 
 /-- Search skips an entire failing join and the last-shuffled nonmatching
 waiter in the next bucket. It takes just the first ready waiter, not all
@@ -514,7 +520,7 @@ theorem repost_and_body_can_compete_for_the_same_waiter :
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
-private def errorDigits (faults : List Nat) : Nat := faults.foldl (fun acc fault => 10 * acc + fault) 0
+def errorDigits (faults : List Nat) : Nat := faults.foldl (fun acc fault => 10 * acc + fault) 0
 
 /-- A peek with no linear datum to repost is still joined. A joined
 failure waits for all workers; aggregates reflect the order of the
@@ -544,14 +550,14 @@ theorem joined_return_is_not_completion_order_or_direct_dispatch :
       again (some (.error 0))) = some (.error 0) := by
   decide +kernel
 
-private def nameDraw (seed : Nat) : Nat × Nat := (seed, seed + 1)
+def nameDraw (seed : Nat) : Nat × Nat := (seed, seed + 1)
 
-private def chargeTest (cost : Nat) (balance : Int) : Int × Except String Unit :=
+def chargeTest (cost : Nat) (balance : Int) : Int × Except String Unit :=
   if balance < 0 then (balance, .error "charge") else
     let left := balance - (cost : Int)
     (left, if left < 0 then .error "charge" else .ok ())
 
-private def testUris : Nat → Except String Nat :=
+def testUris : Nat → Except String Nat :=
   resolveNewUri (fun uri => if uri < 2 then some 70 else none)
     (fun uri => if uri == 2 then .ok 80 else .error "URI")
 

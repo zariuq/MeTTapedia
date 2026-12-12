@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.Names
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Names
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-!
 # Intrinsic HOL syntax in the native MM0 HOL presentation
@@ -12,6 +14,8 @@ printing a term grants no typing or theorem authority.
 Renaming commutes with printing through the supplied variable naming map.
 Freshness of the chosen names is a separate requirement of a concrete export.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

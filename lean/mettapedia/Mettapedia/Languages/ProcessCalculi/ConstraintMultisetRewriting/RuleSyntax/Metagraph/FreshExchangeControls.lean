@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionLedgerExchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionLedgerExchange
 
 /-! # Positive and negative controls for fresh-name interchange and restriction transport
 Exercises every module in the fresh-name interchange tranche:
@@ -12,6 +14,9 @@ Exercises every module in the fresh-name interchange tranche:
   continuations (`RestrictionLedgerExchange`);
 * Residue invariance with reflexive historical equations vs. garbage names, and
   negative controls showing both public-name fixing and capture-freedom are necessary. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeControls
@@ -88,14 +93,14 @@ def stateUV : FiniteOpeningObservation.World sig Nat where
 
 def evU : FiniteOpeningObservation.Event sig Nat progUV where
   rule := ruleU
-  member := Or.inl rfl
+  occurrence := ⟨none, rfl⟩
   opening := mkSub (.var 20) (.var 21)
   selection := ⟨[0], [], [2]⟩
   seen := []
 
 def evV : FiniteOpeningObservation.Event sig Nat progUV where
   rule := ruleV
-  member := Or.inr rfl
+  occurrence := ⟨some PUnit.unit, rfl⟩
   opening := mkSub (.var 22) (.var 23)
   selection := ⟨[1], [], [3]⟩
   seen := []
@@ -246,14 +251,14 @@ def progClash : Program (Terms (Term sig)) := {ruleClashU, ruleClashV}
 
 def evClashU : FiniteOpeningObservation.Event sig Nat progClash where
   rule := ruleClashU
-  member := Or.inl rfl
+  occurrence := ⟨none, rfl⟩
   opening := mkSub (.var 20) (.var 21)
   selection := ⟨[0], [], [2]⟩
   seen := []
 
 def evClashV : FiniteOpeningObservation.Event sig Nat progClash where
   rule := ruleClashV
-  member := Or.inr rfl
+  occurrence := ⟨some PUnit.unit, rfl⟩
   opening := mkSub (.var 22) (.var 23)
   selection := ⟨[1], [], [3]⟩
   seen := []

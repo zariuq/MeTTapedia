@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
-import Mettapedia.TypeTheory.ContextualImageFactorization
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+public import Mettapedia.TypeTheory.ContextualImageFactorization
 
 /-!
 # Actual weak-pullback comparison for small-covered future powers
@@ -16,6 +18,9 @@ single match. This does not identify all relations with the same projected
 images, supply a natural inverse to a small cover, or establish collection
 or indexed finality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

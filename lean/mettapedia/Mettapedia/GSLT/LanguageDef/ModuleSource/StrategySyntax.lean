@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Control.LocalStrategySyntax
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategySyntax
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
 
 /-! # Inert strategy declarations attached to a module presentation -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Focus
 
@@ -24,6 +28,7 @@ inductive Directives where
   | seq (rows : List (String × List String))
   | focus (rows : List (String × List Focus.Mark))
   | words (finish : LocalStrategy.Completion) (rows : LocalStrategy.NamedRows)
+      (fallback : Option (List LocalStrategy.FallbackItem) := none)
   deriving DecidableEq, Repr
 
 /-- Each mark says whether that immediate field must itself be a value. -/
@@ -61,6 +66,20 @@ def StrategyBlock.label : StrategyBlock → String
 def StrategyBlock.target : StrategyBlock → String
   | .named b => b.theoryName
   | .focus _ theoryName _ _ | .structural _ theoryName _ _ => theoryName
+
+def StrategyBlock.renameTheory (f : String → String) : StrategyBlock → StrategyBlock
+  | .structural key target vs body => .structural key (f target) vs body
+  | .named b => .named {b with theoryName := f b.theoryName}
+  | .focus key target vs rs => .focus key (f target) vs rs
+
+@[simp] theorem StrategyBlock.renamed_target (f : String → String) (b : StrategyBlock) :
+    (renameTheory f b).target = f b.target := by cases b <;> rfl
+
+@[simp] theorem StrategyBlock.renamed_label (f : String → String) (b : StrategyBlock) :
+    (renameTheory f b).label = b.label := by cases b <;> rfl
+
+theorem StrategyBlock.rename_comp (f g : String → String) (b : StrategyBlock) :
+    renameTheory g (renameTheory f b) = renameTheory (g ∘ f) b := by cases b <;> rfl
 
 end Mettapedia.GSLT.Control.AuthoredEvaluation.Named
 

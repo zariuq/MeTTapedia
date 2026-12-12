@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PositiveInductiveBlock
+module
+
+public import Mettapedia.TypeTheory.PositiveInductiveBlock
 
 /-!
 # Agent-facing scenarios for staged positive-inductive admission
@@ -14,6 +16,8 @@ The examples model useful cognitive data independently of surface syntax.
 The shared `.module`-data lowering now reaches the search-tree block exactly;
 the mutual-family surface join and guest typing remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

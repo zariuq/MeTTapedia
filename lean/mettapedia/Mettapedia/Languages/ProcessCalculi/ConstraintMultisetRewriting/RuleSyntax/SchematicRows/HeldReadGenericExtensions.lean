@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadExtensionSum
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadExtensionSum
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
 
 /-!
 # Held firings in an explicitly extended capability family
@@ -9,6 +11,8 @@ distinct identity branch. Their actual information, freshness, admission and
 results are preserved. This is an embedding, not an unrestricted equivalence
 of the extended candidate with the original one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

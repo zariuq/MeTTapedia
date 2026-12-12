@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCalculus
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCalculus
 
 /-!
 # Compositional validation of source-indexed selected native types
@@ -15,6 +17,9 @@ validation, judgment-head uniqueness, authored-pattern validity, and the
 selected occurrence admission.  Formation and introduction then validate for
 every selected occurrence without enumerating emitted rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

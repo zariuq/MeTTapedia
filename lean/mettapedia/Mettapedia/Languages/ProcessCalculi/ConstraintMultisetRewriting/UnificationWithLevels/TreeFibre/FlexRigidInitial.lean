@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbGroupsInitial
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidGlb
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbGroupsInitial
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidGlb
 
 /-!
 # Initial solutions for flex-rigid equations without the chain
@@ -16,6 +18,9 @@ theorem applies to (`flexRigidGlb_solved_initial`), as for glb groups (`glbGroup
 * **Narrowing to greatest lower bounds and solving is such a step** (`flexRigidGlbRound_inPlace`); the driver keeps
   the shape (`driveFR_inPlace`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

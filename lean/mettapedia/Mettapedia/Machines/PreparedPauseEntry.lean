@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Machines.SourceWordAdmission
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Machines.SourceWordAdmission
 
 /-!
 # Pause an optimization inquiry before preparing its operands
@@ -16,6 +18,8 @@ observations below concern optimization hints only; they certify no permanent
 program refusal. Native authority construction, allocation, source purity and
 C storage remain separate correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

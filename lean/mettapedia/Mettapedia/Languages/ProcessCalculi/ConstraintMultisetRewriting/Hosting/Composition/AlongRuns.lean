@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Readback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Readback
 
 /-!
 # The discipline of a neighbour's rules: both directions, and asked along a run
@@ -59,6 +61,9 @@ every union diverges (`Divergence.BesideNeighbours.union_diverges`). What is kep
 counted by the firings of the translated program (`Divergence.BesideNeighbours.arrow_diverges_iff_beside`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -114,13 +119,13 @@ def DisciplinedBothWays (P : SourceLanguage.Program κ Γ star D.Ty)
 program with the neighbour's rules reaches from `w₀`. -/
 def DisciplinedAlong (P : SourceLanguage.Program κ Γ star D.Ty)
     (R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) (w₀ : HostState S) : Prop :=
-  ∀ w : HostState S, Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w → DisciplinedAt N P R w
+  ∀ w : HostState S, Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w → DisciplinedAt N P R w
 
 /-- **The discipline for both directions asked along a run**: at every state that a run of the union
 reaches from `w₀`. -/
 def BothWaysAlong (P : SourceLanguage.Program κ Γ star D.Ty)
     (R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) (w₀ : HostState S) : Prop :=
-  ∀ w : HostState S, Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w → BothWaysAt N P R w
+  ∀ w : HostState S, Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w → BothWaysAt N P R w
 
 variable {P : SourceLanguage.Program κ Γ star D.Ty} {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
 
@@ -219,7 +224,7 @@ theorem runs_reflected_along
     {others₀ : Finset ℕ} {w₀ : HostState S} {a₀ : ℕ} (along : DisciplinedAlong N P R w₀)
     (start : Beside N P 0 (initialBranch q) w₀ a₀ others₀)
     (quiet : NeverReads (IsAlternative N) w₀ others₀) {w : HostState S}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w) :
     ∃ (C : Config κ Γ star D.Ty) (b : Branch κ Γ star D.Ty) (a : ℕ) (others : Finset ℕ),
       Runs D P supply (Config.initial spaces q) C ∧ b ∈ C.branches ∧
         Beside N P C.world.scope b w a others ∧ NeverReads (IsAlternative N) w others ∧ ArrowBranch b := by
@@ -229,7 +234,7 @@ theorem runs_reflected_along
         .inl ⟨q, rfl, arrowQ⟩⟩
   | tail before fires ih =>
       obtain ⟨C, b, a, others, runs, member, beside, quiet', arrow⟩ := ih
-      rcases (firesIn_union _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
+      rcases (firesIn_add _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
       · have hygienic := reachableHygienic_of_scoped spaces q equations qScoped qDistinct arrowQ C runs b member
         obtain ⟨v', bs, b', a', move, child, beside', kept, arrow'⟩ :=
           reflection_beside N (supply := supply) (fun e inside => (equations e inside).2.2) beside quiet' arrow
@@ -256,7 +261,7 @@ theorem runs_both_ways_along
     (start : Beside N P 0 (initialBranch q) w₀ a₀ others₀)
     (quietAlt : NeverReads (IsAlternative N) w₀ others₀)
     (quietEqn : NeverReads (IsEquationRow N) w₀ others₀) {w : HostState S}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w) :
     ∃ (C : Config κ Γ star D.Ty) (b : Branch κ Γ star D.Ty) (a : ℕ) (others : Finset ℕ),
       Runs D P supply (Config.initial spaces q) C ∧ b ∈ C.branches ∧
         Beside N P C.world.scope b w a others ∧ NeverReads (IsAlternative N) w others ∧
@@ -267,7 +272,7 @@ theorem runs_both_ways_along
         trivial, .inl ⟨q, rfl, arrowQ⟩⟩
   | tail before fires ih =>
       obtain ⟨C, b, a, others, runs, member, beside, quietAlt', quietEqn', arrow⟩ := ih
-      rcases (firesIn_union _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
+      rcases (firesIn_add _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
       · have hygienic := reachableHygienic_of_scoped spaces q equations qScoped qDistinct arrowQ C runs b member
         obtain ⟨v', bs, b', a', move, child, beside', kept, arrow'⟩ :=
           reflection_beside N (supply := supply) (fun e inside => (equations e inside).2.2) beside quietAlt'
@@ -295,7 +300,7 @@ theorem forward_along
     (start : Beside N P 0 (initialBranch q) w₀ a₀ others₀)
     (quietAlt : NeverReads (IsAlternative N) w₀ others₀)
     (quietEqn : NeverReads (IsEquationRow N) w₀ others₀) {w : HostState S}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w) :
     ∃ (C : Config κ Γ star D.Ty) (b : Branch κ Γ star D.Ty) (a : ℕ) (others : Finset ℕ),
       Runs D P supply (Config.initial spaces q) C ∧ b ∈ C.branches ∧
         Beside N P C.world.scope b w a others ∧
@@ -322,7 +327,7 @@ theorem runs_neighbour_both_ways
     (start : Beside N P 0 (initialBranch q) w₀ a₀ others₀)
     (quietAlt : NeverReads (IsAlternative N) w₀ others₀)
     (quietEqn : NeverReads (IsEquationRow N) w₀ others₀) {w : HostState S}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w) :
     ∃ (C : Config κ Γ star D.Ty) (b : Branch κ Γ star D.Ty) (a : ℕ) (others : Finset ℕ),
       Runs D P supply (Config.initial spaces q) C ∧ b ∈ C.branches ∧
         Beside N P C.world.scope b w a others ∧ NeverReads (IsAlternative N) w others ∧
@@ -339,7 +344,7 @@ theorem forward_after_neighbour
     (start : Beside N P 0 (initialBranch q) w₀ a₀ others₀)
     (quietAlt : NeverReads (IsAlternative N) w₀ others₀)
     (quietEqn : NeverReads (IsEquationRow N) w₀ others₀) {w : HostState S}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w) :
     ∃ (C : Config κ Γ star D.Ty) (b : Branch κ Γ star D.Ty) (a : ℕ) (others : Finset ℕ),
       Runs D P supply (Config.initial spaces q) C ∧ b ∈ C.branches ∧
         Beside N P C.world.scope b w a others ∧
@@ -388,13 +393,13 @@ def alongReadback
     {qsite : κ.Site} (qScoped : q.Scoped [qsite]) (qDistinct : (qsite :: q.sites).Nodup)
     (arrowQ : ArrowComp q) {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)} {w₀ : HostState S}
     (along : DisciplinedAlong N P R w₀) :
-    OperationalReadback (Divergence.sourceSystem D P supply) (programSystem (translate N P ∪ R)) where
-  related C w := Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w ∧ TracksBeside N spaces q P supply C w
+    OperationalReadback (Divergence.sourceSystem D P supply) (programSystem (translate N P + R)) where
+  related C w := Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w ∧ TracksBeside N spaces q P supply C w
   readStep := by
     rintro C w w' ⟨reached, runs, b, a, others, member, beside, quiet, arrow⟩ fires
-    have fires' : FiresIn (translate N P ∪ R) w w' := fires
+    have fires' : FiresIn (translate N P + R) w w' := fires
     have reached' := reached.tail fires'
-    rcases (firesIn_union _ _ _ _).mp fires' with hosted | ⟨f, admitted, rfl⟩
+    rcases (firesIn_add _ _ _ _).mp fires' with hosted | ⟨f, admitted, rfl⟩
     · have hygienic := reachableHygienic_of_scoped spaces q equations qScoped qDistinct arrowQ C runs b member
       obtain ⟨v', bs, b', a', move, child, beside', kept, arrow'⟩ :=
         reflection_beside N (supply := supply) (fun e inside => (equations e inside).2.2) beside quiet arrow
@@ -417,7 +422,7 @@ equation rows. The rows are not fixed: the neighbour's firings change them. -/
 def RepresentsAlong (P : SourceLanguage.Program κ Γ star D.Ty)
     (R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) (w₀ : HostState S)
     (x : World κ Γ star × Branch κ Γ star D.Ty) (w : HostState S) : Prop :=
-  Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w ∧
+  Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w ∧
     ∃ a others, Beside N P x.1.scope x.2 w a others ∧ ArrowBranch x.2 ∧ Scoping x.1.scope x.2 ∧
       NeverReads (IsAlternative N) w others ∧ NeverReads (IsEquationRow N) w others
 
@@ -430,13 +435,13 @@ def alongCorrespondence
     {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)} {w₀ : HostState S}
     (along : BothWaysAlong N P R w₀) :
     OperationalCorrespondence (Divergence.alternativeSystem D P supply)
-      (programSystem (translate N P ∪ R)) where
+      (programSystem (translate N P + R)) where
   related := RepresentsAlong N P R w₀
   readStep := by
     rintro ⟨v, b⟩ w w' ⟨reached, a, others, beside, arrow, ⟨Vis, L, Ls, inv⟩, noAlternative, noEquationRow⟩ fires
-    have fires' : FiresIn (translate N P ∪ R) w w' := fires
+    have fires' : FiresIn (translate N P + R) w w' := fires
     have reached' := reached.tail fires'
-    rcases (firesIn_union _ _ _ _).mp fires' with hosted | ⟨f, admitted, rfl⟩
+    rcases (firesIn_add _ _ _ _).mp fires' with hosted | ⟨f, admitted, rfl⟩
     · obtain ⟨v', bs, b', a', move, child, beside', kept, arrow'⟩ :=
         reflection_beside N (supply := supply) (fun e inside => (equations e inside).2.2) beside noAlternative
           arrow (hygienic_of_scopedAt inv) hosted
@@ -458,7 +463,7 @@ def alongCorrespondence
     obtain ⟨w', a', fires, beside', kept, arrow'⟩ :=
       simulation_beside N (fun e inside => (equations e inside).2.2) move beside arrow
         (hygienic_of_scopedAt inv) (fun _ _ _ => noMatchingRow_of_neverReads N noEquationRow) child live
-    have fires' : FiresIn (translate N P ∪ R) w w' := (firesIn_union _ _ _ _).mpr (.inl fires)
+    have fires' : FiresIn (translate N P + R) w w' := (firesIn_add _ _ _ _).mpr (.inl fires)
     exact ⟨w', ⟨.cons ⟨fires'⟩ (.refl _)⟩, reached.tail fires', a', others, beside', arrow',
       scopedAt_children equations move inv b' child, kept _ noAlternative, kept _ noEquationRow⟩
 
@@ -483,17 +488,17 @@ section Answers
 that runs of the union of the translated program with the neighbour's rules reach from it. -/
 def unionAnswersFrom {Ty : Type} (P : SourceLanguage.Program κ Γ star Ty)
     (R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) (w₀ : HostState S) : Set (Set (Term S Γ star)) :=
-  {A | ∃ s a, Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ s ∧ a ∈ s.present ∧
+  {A | ∃ s a, Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ s ∧ a ∈ s.present ∧
     StateFinished N s a ∧ stateAnswer N s a = A}
 
 /-- A run of the translated program is a run of its union with any rules. -/
 theorem lift_run {Ty : Type} {P : SourceLanguage.Program κ Γ star Ty}
     {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)} {w₀ s : HostState S}
     (run : Relation.ReflTransGen (Fires N P) w₀ s) :
-    Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ s := by
+    Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ s := by
   induction run with
   | refl => exact .refl
-  | tail _ fires ih => exact ih.tail ((firesIn_union _ _ _ _).mpr (.inl fires))
+  | tail _ fires ih => exact ih.tail ((firesIn_add _ _ _ _).mpr (.inl fires))
 
 variable {D : Discipline S Γ star} {P : SourceLanguage.Program κ Γ star D.Ty} {supply : ℕ → Term S Γ star}
   (spaces : Term S Γ star → Multiset (Row κ Γ star)) (q : Comp κ Γ star D.Ty)

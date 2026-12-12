@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorRowChildProofs
+module
+
+public import Mettapedia.Logic.HOL.ConstructorRowChildProofs
 
 /-!
 # Requested child indices through retained comparisons
@@ -8,6 +10,9 @@ identifies its guarded row index with the requested one. Equality transports
 both membership and the motive before the witness scope is closed. The
 comparison is an explicit proof obligation, separate from activity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

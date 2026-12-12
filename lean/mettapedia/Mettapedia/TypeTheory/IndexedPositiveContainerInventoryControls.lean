@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPositiveContainerInventory
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.TypeTheory.IndexedPositiveContainerInventory
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Complete two-constructor inventory with data-dependent Vector lengths
@@ -9,6 +11,8 @@ Vector branch code. Every branch length is retained in its position fibre.
 Separate controls retain duplicate constructor ordinals and refuse missing
 constructors, changed lengths and changed constructor occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

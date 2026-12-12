@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.KantorovichDuality
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.KantorovichDuality
 
 /-!
 # The bisimulation metric is the logical distance
@@ -34,6 +36,9 @@ under the lattice operations, truncated subtraction, `1 −` and constants.
 * So `δ` is a prefixed point of the operator, hence above its least fixed
   point, the metric; soundness gives the converse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

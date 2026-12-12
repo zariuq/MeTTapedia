@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorContainerFamilyModel
-import Mettapedia.Logic.HOL.MappedFamilyPredicate
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorContainerFamilyModel
+public import Mettapedia.Logic.HOL.MappedFamilyPredicate
 
 /-!
 # Exact reading of the generated Vector-container guards
@@ -8,6 +10,8 @@ The actual typed guard programs are compared with the mapped source guards.
 The comparison uses the registered code's shapes and slot decoder, rather than
 assigning ideal guard meanings to fresh primitive symbols.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

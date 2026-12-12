@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
-import Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
+public import Mettapedia.OSLF.MeTTaIL.DeclaredMatching
 
 /-!
 # Frame monotonicity: non-membership needs a premise over the rest
@@ -18,6 +20,9 @@ So no language of local rules has its steps (`Copying.nonMembership_needs_premis
 rules that leave the rest of the bag alone: it needs a premise over the rest, such as `forAll` with a complemented
 disequality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -673,6 +678,12 @@ private theorem not_rest_of_avoids {rest : String} {pattern : Pattern} (avoids :
       obtain ⟨argument, member, named⟩ := inside
       exact inner argument member name named
 
+/-- A local rule's binding sites have no binder, so it uses every value where it is captured or deeper. -/
+theorem LocalRule.keepsCaptures {rule : RewriteRule} {kind : CollType} {rest : String}
+    (local_ : LocalRule rule kind rest) : ReferenceStep.keepsCaptures (captureSites rule) rule.right = true :=
+  keepsCaptures_of_binderFree (by
+    simp [captureSites, captureSitesOf, local_.noPremises, binderFree, binderFreeList, local_.left_binderFree]) _
+
 /-- The frame action commutes with the actual reduct, including refusal by a declaration. -/
 theorem ruleReduct?_local_frame {rule : RewriteRule} {kind : CollType} {rest : String}
     (local_ : LocalRule rule kind rest) {bindings : Bindings} {remaining frame : List Pattern}
@@ -696,7 +707,8 @@ theorem ruleReduct?_local_frame {rule : RewriteRule} {kind : CollType} {rest : S
     rw [equal]
   cases declared : rule.bindings with
   | none =>
-      rw [ruleReduct?_of_undeclared declared, ruleReduct?_of_undeclared declared, Option.map_some, applied]
+      rw [ruleReduct?_of_undeclared declared local_.keepsCaptures,
+        ruleReduct?_of_undeclared declared local_.keepsCaptures, Option.map_some, applied]
   | some spec =>
       cases reads : readsByCapture rule with
       | true =>
@@ -917,7 +929,8 @@ theorem copy_step (relEnv : RelationEnv) :
   obtain ⟨index, position⟩ := List.mem_iff_getElem?.mp (show copyRule ∈ language.rewrites by simp [language])
   have reduced : ruleReduct? copyRule (nonMemberBindings a (.collection .hashBag [] none)) =
       some (.collection .hashBag [a, a] none) := by
-    rw [ruleReduct?_of_undeclared (rfl : copyRule.bindings = none), copy_result a_firstOrder (by simp)]
+    rw [ruleReduct?_of_undeclared (rfl : copyRule.bindings = none) (keepsCaptures_of_binderFree rfl _),
+      copy_result a_firstOrder (by simp)]
   exact ⟨_, .rule position (by rw [matchRule_eq_matchPattern copyRule_leftByCapture]; exact matched) premises
     reduced⟩
 

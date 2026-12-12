@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationReadPolicies
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationReadPolicies
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+import all Mettapedia.GSLT.Compilation.EvaluationReadSignature
 
 /-! # The evaluator's represented source before inference
 
@@ -6,6 +10,9 @@ This presents the actual generated signature and ordered rule schemata as a
 function of the guest and its demand order. The ordinary module reader enters
 this exact five-field presentation, including its implicit sort policy.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL

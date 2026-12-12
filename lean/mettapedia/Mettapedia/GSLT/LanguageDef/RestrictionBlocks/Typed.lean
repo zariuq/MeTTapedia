@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
 
 /-!
 # Typing facts of restriction blocks
@@ -9,9 +11,13 @@ Over any calculus with restriction (`BlockLanguage`), in a context whose free an
 - a filled context of a base sort, of the type of abstractions between base sorts, or of a bag over a base sort,
   types a filling that is no abstraction at a base sort or a bag over one, under some context of base sorts, and
   every term of that type can be put back (`fill_typed`);
-- a typed object term carries no binder names (`metadata_of_typed`);
+- each argument of a typed application has its parameter's type (`argument_typed`); binder display names are not
+  read by typing, so a typed term may carry them;
 - a map acting on bags member by member and fixing the unit carries a bag law to a bag law (`derived_map`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -256,7 +262,7 @@ theorem fill_typed {free : FreeTypeContext} (context : OneHoleContext) {bound : 
     fill_typed_pair context baseContext typed typed typeIs object object notLambda
   exact ⟨holeBound, holeType, holeContext, holeKind, originalTyped, rebuild⟩
 
-/-! ## Typed terms carry no binder names -/
+/-! ## Arguments of typed applications -/
 
 omit laws in
 /-- Each argument of a typed application meets its parameter's representation and has its parameter's type. -/
@@ -273,98 +279,6 @@ theorem argument_typed {free : FreeTypeContext} {bound : List TypeExpr} :
       · exact ⟨_, List.mem_cons_self, _, representation, found, firstTyped⟩
       · obtain ⟨param, member, type, represented, found', typed'⟩ := argument_typed restTyped argument later
         exact ⟨param, List.mem_cons_of_mem _ member, type, represented, found', typed'⟩
-
-include laws in
-/-- An abstraction argument has no display name. -/
-theorem abstraction_binder {rule : GrammarRule} (member : rule ∈ language.terms) (notBare : ¬ UsesBareCollection rule)
-    (notMultiset : rule.label ∉ block.multisets)
-    {param : TermParam} (paramMember : param ∈ rule.params) {domain sort : String}
-    (found : parameterType? param = some (.arrow (.base domain) (.base sort)))
-    {binder : Option String} {body : Pattern} (representation : MatchesParameterRepresentation param (.lambda binder body)) :
-    binder = none := by
-  obtain ⟨declared, bodyName, rfl⟩ :=
-    laws.arrowsAbstract rule member notBare notMultiset param paramMember domain sort found
-  cases binder <;> simp_all [MatchesParameterRepresentation]
-
-include laws in
-/-- **A typed object term carries no binder names**, nor does the body of a typed abstraction, nor a bag over a
-base sort. -/
-theorem metadata_of_typed (term : Pattern) : ∀ {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr},
-    HasType language free bound term type → isObjectPattern term = true →
-      ((∃ sort, type = .base sort) → term.hasCanonicalBinderMetadata = true) ∧
-      ((∃ domain sort, type = .arrow (.base domain) (.base sort)) → ∀ binder body, term = .lambda binder body →
-        body.hasCanonicalBinderMetadata = true) ∧
-      ((∃ sort, type = .collection .hashBag (.base sort)) → term.hasCanonicalBinderMetadata = true) := by
-  induction term using Pattern.inductionOn with
-  | hbvar => intros; exact ⟨fun _ => rfl, ⟨fun _ _ _ equal => (by cases equal), fun _ => rfl⟩⟩
-  | hfvar => intros; exact ⟨fun _ => rfl, ⟨fun _ _ _ equal => (by cases equal), fun _ => rfl⟩⟩
-  | happly label arguments recurse =>
-    intro free bound type typed object
-    obtain ⟨rule, member, labelIs, notBare, typeIs, argumentsTyped⟩ := hasType_apply_inversion typed
-    refine ⟨fun _ => ?_, ⟨fun _ _ _ equal => (by cases equal), fun ⟨sort, collectionIs⟩ => ?_⟩⟩
-    swap
-    · rw [typeIs] at collectionIs
-      cases collectionIs
-    simp only [isObjectPattern, isObjectPatternList_iff] at object
-    simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff]
-    intro argument inside
-    obtain ⟨param, paramMember, argumentType, representation, found, argumentTyped⟩ :=
-      argument_typed argumentsTyped argument inside
-    by_cases isMultiset : rule.label ∈ block.multisets
-    · obtain ⟨-, -, parameterName, sort, params, -⟩ := laws.multisetShape rule member isMultiset
-      rw [params, List.mem_singleton] at paramMember
-      subst paramMember
-      simp only [parameterType?, Option.some.injEq] at found
-      subst found
-      exact (recurse argument inside argumentTyped (object argument inside)).2.2 ⟨sort, rfl⟩
-    rcases laws.params rule member notBare isMultiset param paramMember with ⟨sort, shape⟩ | ⟨domain, sort, shape⟩ <;>
-      rw [found, Option.some.injEq] at shape <;> subst shape
-    · exact (recurse argument inside argumentTyped (object argument inside)).1 ⟨sort, rfl⟩
-    · cases argument with
-      | bvar => rfl
-      | fvar => rfl
-      | lambda binder body =>
-          cases abstraction_binder (block := block) member notBare isMultiset paramMember found representation
-          simpa [Pattern.hasCanonicalBinderMetadata] using
-            (recurse _ inside argumentTyped (object _ inside)).2.1 ⟨domain, sort, rfl⟩ none body rfl
-      | apply => cases argumentTyped
-      | multiLambda => cases argumentTyped
-      | subst => exact absurd (object _ inside) (by simp [isObjectPattern])
-      | collection => cases argumentTyped
-  | hlambda binder body recurse =>
-    intro free bound type typed object
-    refine ⟨fun ⟨sort, typeIs⟩ => (by subst typeIs; exact (lambda_untyped typed).elim),
-      ⟨fun ⟨domain, sort, typeIs⟩ _ _ equal => ?_, fun ⟨sort, typeIs⟩ => (by subst typeIs; cases typed)⟩⟩
-    cases equal
-    subst typeIs
-    cases typed with
-    | lambda bodyTyped => exact (recurse bodyTyped (by simpa [isObjectPattern] using object)).1 ⟨sort, rfl⟩
-  | hmultiLambda arity binders body _ =>
-    intro free bound type typed _
-    refine ⟨fun ⟨sort, typeIs⟩ => (by subst typeIs; cases typed), ⟨fun _ _ _ equal => (by cases equal),
-      fun ⟨sort, typeIs⟩ => (by subst typeIs; cases typed)⟩⟩
-  | hsubst => intro _ _ _ _ object; simp [isObjectPattern] at object
-  | hcollection kind elements rest recurse =>
-    intro free bound type typed object
-    simp only [isObjectPattern, Bool.and_eq_true, isObjectPatternList_iff] at object
-    refine ⟨fun ⟨sort, typeIs⟩ => ?_, ⟨fun _ _ _ equal => (by cases equal), fun ⟨sort, typeIs⟩ => ?_⟩⟩
-    · subst typeIs
-      simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff]
-      obtain ⟨-, -, elementsTyped⟩ := laws.bag_members typed
-      intro element inside
-      exact (recurse element inside (elementsHaveType_iff.mp elementsTyped element inside) (object.2 element inside)).1
-        ⟨block.proc, rfl⟩
-    · subst typeIs
-      simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff]
-      rcases hasType_collection_inversion typed with ⟨elementType, typeIs', elementsTyped⟩ |
-        ⟨_, _, _, _, _, typeIs', _⟩
-      swap
-      · cases typeIs'
-      simp only [TypeExpr.collection.injEq] at typeIs'
-      obtain ⟨-, rfl⟩ := typeIs'
-      intro element inside
-      exact (recurse element inside (elementsHaveType_iff.mp elementsTyped element inside) (object.2 element inside)).1
-        ⟨sort, rfl⟩
 
 /-! ## Bag laws under structural maps -/
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.AuthoredBindingTransport
-import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
+module
+
+public import Mettapedia.GSLT.Control.AuthoredBindingTransport
+public import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
 
 /-! # Transport of contextual rule values and their occurrence substitutions
 
@@ -8,6 +10,9 @@ that spine and substituting the resulting arguments commute with structural
 symbol maps. Binder indices, ambient context lengths and the order of the
 dependency spine are preserved.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredBindingTransport
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.RuleBinding
@@ -120,14 +125,14 @@ theorem recover_map (inj : Function.Injective f.constructor) (ds : List TypeExpr
     split <;> rfl
 
 namespace Controls
-private def sortN := TypeExpr.base "N"
-private def site : RulePatternSite := .premise 0 1 0
-private def testRule : RewriteRule :=
+def sortN := TypeExpr.base "N"
+def site : RulePatternSite := .premise 0 1 0
+def testRule : RewriteRule :=
   ⟨"observe",[("X",sortN)],[.forAll "xs" "u" (.scopedStep ⟨[sortN],sortN,
     .lambda "v" (.fvar "X"),.fvar "u"⟩)],.apply "Start" [],.apply "Stop" [],none⟩
-private def declared (i : Nat) : RuleBindingSpec :=
+def declared (i : Nat) : RuleBindingSpec :=
   ⟨[("X",[sortN,sortN])],[⟨"X",site,[0],[.bvar i,.bvar 0]⟩]⟩
-private def value : ContextualValue := ⟨[sortN,sortN],0,.apply "Pair" [.bvar 0,.bvar 1]⟩
+def value : ContextualValue := ⟨[sortN,sortN],0,.apply "Pair" [.bvar 0,.bvar 1]⟩
 
 /-- One binder comes from the scoped premise and one from its source pattern.
 The swapped arguments survive renaming the constructor and sort. -/

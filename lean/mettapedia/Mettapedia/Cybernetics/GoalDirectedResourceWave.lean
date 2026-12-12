@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.MultiscaleGoalCostControl
-import Mettapedia.GSLT.Core.ResourceAwareControl
+module
+
+public import Mettapedia.Cybernetics.MultiscaleGoalCostControl
+public import Mettapedia.GSLT.Core.ResourceAwareControl
 
 /-!
 # Goal-directed resource waves
@@ -12,6 +14,8 @@ The package does not create a transition, a resource decomposition, or an
 observer.  It retains independently supplied evidence for all three and adds
 only the fact that the common reference target lies in the preferred region.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

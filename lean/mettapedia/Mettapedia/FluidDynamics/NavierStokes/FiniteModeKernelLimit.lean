@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.FiniteModeLimit
-import Mettapedia.FluidDynamics.NavierStokes.KernelSemigroupInterface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FiniteModeLimit
+public import Mettapedia.FluidDynamics.NavierStokes.KernelSemigroupInterface
 
 /-!
 # Finite-Mode-to-Kernel Limit Interface for the NS Grassroots Lane
@@ -13,6 +15,8 @@ So if a future NS route supplies both a kernel semigroup and finite-mode
 truncation estimates converging to the limit data, the current vorticity bridge
 is available directly on the kernel-founded limit object.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

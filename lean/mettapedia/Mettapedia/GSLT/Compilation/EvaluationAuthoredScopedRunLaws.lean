@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedMenu
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedMenu
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueries
 
 /-! # Invariants and observable termination of a live scoped session
 
@@ -8,6 +10,9 @@ labels and records both the chosen redex and its retained inner read. A
 value is reported only when the corresponding physical occurrence is live
 and decodes to the value recorded by the guest evaluator.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.MeTTaIL

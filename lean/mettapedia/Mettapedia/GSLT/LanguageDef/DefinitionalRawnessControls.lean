@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DefinitionalAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefinitionalAdmission
 
 /-!
 # First-order definition metadata controls
@@ -7,6 +9,9 @@ Binding metadata does not change the rawness of a binder-free schema. The
 existing row recognizer and definitional contract retain those equations.
 A binder-bearing schema belongs to the declared-equation route instead.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DefinitionalRawnessControls

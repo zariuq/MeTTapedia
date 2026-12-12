@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeRows
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeRows
 
 /-!
 # Source-arity locality of equation-body entry policy
@@ -12,6 +14,9 @@ countermodel, not a substitute source policy or a native implementation proof.
 This concerns body entry, independently of the result guard. Explicit native
 execution escapes and complete native body-mode realization remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,15 +69,15 @@ def arityErased (program : SpaceSemantics.Program) (head : String) : Bool :=
 
 namespace Controls
 
-private def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private def num (value : Int) : Atom := .grounded (.int value)
+def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+def num (value : Int) : Atom := .grounded (.int value)
 
-private def baseline : SpaceSemantics.Program :=
+def baseline : SpaceSemantics.Program :=
   {equations := [⟨"f", [], .grounded (.string "zero")⟩,
       ⟨"f", [.var "n"], call "+" [.var "n", num 1]⟩],
     declarations := [declaration "f" (arrow [.sym "Number"] (.sym "Number"))]}
 
-private def overloaded : SpaceSemantics.Program :=
+def overloaded : SpaceSemantics.Program :=
   {baseline with declarations := baseline.declarations ++ [declaration "f" (arrow [] (.sym "Atom"))]}
 
 theorem unary_body_is_evaluated : OutputPlan.rawOutput baseline "f" 1 = false := by cbv

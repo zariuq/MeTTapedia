@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthPieces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthPieceGap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthPieces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthPieceGap
 
 /-!
 # Controls for the piece family
@@ -13,6 +15,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
 * It keeps the outcomes of the η-long prepared and skeleton families on their controls, and decides R119's 44 classification
   stores as the in-place family does (`piece_of_final`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

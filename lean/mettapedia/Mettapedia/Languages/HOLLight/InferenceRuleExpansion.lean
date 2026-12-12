@@ -1,10 +1,14 @@
-import Mettapedia.Languages.HOLLight.InferenceHosting
-import Mettapedia.Languages.HOLLight.FirstOrder.InferenceTranslation
-import Mettapedia.Logic.HOL.Embedding.InferenceRuleInstances
-import Mettapedia.Languages.HOLLight.GraphExpansion
-import Mettapedia.Languages.HOLLight.QuantifierExpansion
-import Mettapedia.Languages.HOLLight.ImplicationExpansion
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceHosting
+public import Mettapedia.Languages.HOLLight.FirstOrder.InferenceTranslation
+public import Mettapedia.Logic.HOL.Embedding.InferenceRuleInstances
+public import Mettapedia.Languages.HOLLight.GraphExpansion
+public import Mettapedia.Languages.HOLLight.QuantifierExpansion
+public import Mettapedia.Languages.HOLLight.ImplicationExpansion
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
+
+@[expose] public section
 
 /-!
 # Concrete HOL Light expansion of admitted inference rules
@@ -89,7 +93,7 @@ def renderOpen {context : HOL.Ctx HOL.Embedding.FirstOrder.BaseTy}
     (formula : HOL.Formula HOL.Embedding.InferenceRules.Symbol context) : DBTerm :=
   ReverseTranslation.reverseTermOpen (term formula)
 
-private def closeSpine : List Ty → DBTerm → DBTerm
+def closeSpine : List Ty → DBTerm → DBTerm
   | [], body => body
   | domain :: domains, body =>
       closeSpine domains (DerivedRules.forallAppDB domain (.abs domain body))

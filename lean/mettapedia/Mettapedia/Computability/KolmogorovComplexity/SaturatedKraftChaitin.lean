@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinEffective
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinEffective
 
 /-!
 # Saturating online Kraft--Chaitin streams
@@ -14,6 +16,8 @@ bound.  The request stream is safe for every proposal; a separate
 condition-local budget theorem proves that all requests are accepted when the
 proposal has the intended value.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

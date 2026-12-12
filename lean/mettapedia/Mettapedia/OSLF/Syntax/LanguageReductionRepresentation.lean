@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.LanguagePresheafSharing
-import Mettapedia.OSLF.Syntax.RepresentedReductionTheory
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
-import Mathlib.CategoryTheory.EpiMono
+module
+
+public import Mettapedia.OSLF.Framework.LanguagePresheafSharing
+public import Mettapedia.OSLF.Syntax.RepresentedReductionTheory
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+public import Mathlib.CategoryTheory.EpiMono
 
 /-!
 # The canonical language reduction has a representing subobject
@@ -11,6 +13,9 @@ pointwise operational relation is the factorization predicate of an actual
 mono into the product of program objects. This is an additional theorem about
 that language model; it does not follow from substitution stability alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

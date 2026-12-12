@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedStepCoverage
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedStepCoverage
 
 /-! Availability of a retry is propagated by the reached book, not
 reestablished from the current space. Resuming a saved task transfers
 its ticket, and advancing an entered equation uses a suffix of it. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

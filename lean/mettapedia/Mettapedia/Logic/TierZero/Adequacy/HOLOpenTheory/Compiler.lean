@@ -1,12 +1,17 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.BindingGeneral
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Core
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Typing
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.BindingGeneral
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Core
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Typing
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
 
 /-! Composition of finite ordinary data citations, authorized source grants,
 and the fixed logical rules of an owner-installed HOL table. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
-open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 noncomputable def hypList (sq : Sequent) := sq.hyp.toList
@@ -123,7 +128,7 @@ end Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
 formation for input terms on the declared syntax fragment. Sets introduced
 by a logical rule are ordinary data. -/
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
-open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 open ArticleCore (assertion typing)
 

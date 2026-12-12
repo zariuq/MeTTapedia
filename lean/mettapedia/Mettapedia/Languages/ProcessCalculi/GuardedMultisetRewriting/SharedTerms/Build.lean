@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Store
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Store
 
 /-!
 # Building shared terms in a canonical store
@@ -28,6 +30,8 @@ variable stores the body first and then its lowered copy, so bottom-up building 
 node (`SharingControls.t2_garbage`). Thinnings on edges, which record exactly which outer variables a
 child uses, would build without that copy; they are the comparison to measure later.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

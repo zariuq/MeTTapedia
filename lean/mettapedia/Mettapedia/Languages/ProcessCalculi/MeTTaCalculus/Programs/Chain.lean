@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.SearchScheduling
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.SearchScheduling
 
 /-!
 # A program's continuation as a chain of tokens
@@ -36,6 +38,9 @@ may read the tokens (inspecting the continuation) and query their region.
   and makes none. After it no step of the program ever fires again, in any run: the continuation
   is gone and nothing remakes it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

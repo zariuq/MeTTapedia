@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Lean.Recursion.AccessibleRecipe
+module
+
+public import Mettapedia.Languages.Lean.Recursion.AccessibleRecipe
 
 /-!
 # Structural fuel for exported measure recipes
@@ -8,6 +10,8 @@ Its zero-fuel seed is arbitrary. A bound derived from the recipe's measure
 proves that the seed is never observed, and identifies the result with the
 accessible interpretation. Without that bound a fuel result is unqualified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

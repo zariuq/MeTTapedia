@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeLogicalAction
-import Mettapedia.GSLT.Topos.PresheafImageComprehension
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeLogicalAction
+public import Mettapedia.GSLT.Topos.PresheafImageComprehension
 
 /-!
 # Predicate refinement of varying native families
@@ -11,6 +13,9 @@ propositional. Its full comprehension space is isomorphic to the actual
 predicate subfunctor, and its forgetful display arrow is the inclusion of
 that subfunctor expressed over the original program context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

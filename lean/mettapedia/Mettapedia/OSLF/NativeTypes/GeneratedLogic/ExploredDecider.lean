@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.MuEmbedding
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
-import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.MuEmbedding
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
+public import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
 
 /-!
 # Explored graphs as a certified decider
@@ -22,6 +24,9 @@ finitely many. Its verdicts become front-door answers.
   verdict, exactly (`decides_exact`); asked through `askWith`, its answers are front-door answers with the evidence
   `decided`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

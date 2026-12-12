@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidPatterns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameImitationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidPatterns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameImitationControls
 
 /-!
 # Normalized fields keep their actual structural-fragment checks
@@ -8,6 +10,8 @@ Two flexible field equations and a unary hole under a lambda remain patterns.
 A compound application remains an ordinary retained equation outside that
 fragment; normalization does not manufacture a successful pattern check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

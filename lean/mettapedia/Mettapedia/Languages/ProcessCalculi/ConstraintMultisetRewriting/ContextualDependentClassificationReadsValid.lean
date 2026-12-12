@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReads
 
 /-!
 # The classification half of coverage: valid equations
@@ -11,6 +13,9 @@ read** from some budget on, by the first row of the upper chain (`tower_underRea
 
 The statement is about an equation of the store itself: the scan reads the store before preparation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostScheduleObservation
-import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerOperationalAdequacy
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostScheduleObservation
+public import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerOperationalAdequacy
 
 /-!
 # candidate fibred schedules as capability-indexed observations
@@ -17,6 +19,9 @@ value type, including the desirable value `(2, 1)`, cannot create a separation
 certificate for a contested resource.  Values observe licensed execution;
 they do not authorize it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeFibredScheduleObservation
 

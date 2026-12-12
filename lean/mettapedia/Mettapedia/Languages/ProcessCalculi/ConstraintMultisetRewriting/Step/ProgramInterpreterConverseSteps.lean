@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterConverseStages
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterConverseStages
 
 /-!
 # The interpreter-join converse: every step keeps the stage invariant
@@ -17,6 +19,9 @@ One lemma per stage of `joinMeta`, for every step under every most general unifi
 
 `reached_step` gathers them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.PredicateFixedPoint
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
 
 /-!
 # Predicate lifting from constructor and child relations
@@ -14,6 +16,8 @@ child occurrences require a separate occurrence-preserving observation.
 Datatype-specific constructor definitions, representations and recursion are
 not provided by the logical schemas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.PolynomialPredicate

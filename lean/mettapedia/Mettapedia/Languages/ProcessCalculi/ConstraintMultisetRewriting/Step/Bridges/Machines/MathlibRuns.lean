@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.PartialRecursive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.PartialRecursive
 
 /-!
 # Existing Mathlib macro paths as actual firing runs
@@ -8,6 +10,9 @@ These paths lift to actual runs of the nineteen-rule program with exactly
 the same number of events. The structural bounds from `MacroCost` therefore
 apply to these native runs. They count firings, not matching time or bytes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

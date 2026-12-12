@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
 
 /-!
 # Infinitary PLN First-Order Logic
@@ -38,6 +40,8 @@ The infinitary version uses the same mathematical definitions, just with differe
 - Goertzel, "Weakness and Its Quantale"
 - Foundation project (first-order model theory)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionCompletion
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionCompletion
 
 /-!
 # Parallel development with retained native metadata coherence
@@ -8,6 +10,9 @@ authored conversion evidence for duplicated metadata. Its contractions are
 sound for authored conversion; they are not claimed to be single runtime
 steps. Primitive and chain branches retain their actual, distinct reducts.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
-import Mathlib.Data.Set.Operations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+public import Mathlib.Data.Set.Operations
 
 /-!
 # The hypersets form the final graph
@@ -47,6 +49,8 @@ P. Aczel, *Non-well-founded Sets*, CSLI Lecture Notes 14, 1988 (the final coalge
 J. J. M. M. Rutten, *Universal coalgebra: a theory of systems*, Theoretical Computer Science
 249, 2000; J. Barwise and L. Moss, *Vicious Circles*, CSLI Lecture Notes 60, 1996.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

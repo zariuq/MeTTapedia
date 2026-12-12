@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLGuardModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLGuardModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesControls
 
 /-! # Solvability, guard truth and profile-domain controls
 
@@ -8,6 +10,9 @@ An unsolvable information store makes a false guard vacuously entailed but
 still cannot prepare. A representative-sensitive guard sees both maps.
 Profile inclusion need not hold outside the preparation domain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

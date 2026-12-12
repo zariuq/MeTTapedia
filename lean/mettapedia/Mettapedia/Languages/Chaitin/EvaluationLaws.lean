@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Chaitin.PureEvaluation
+module
+
+public import Mettapedia.Languages.Chaitin.PureEvaluation
 
 /-!
 # Compositional evaluation laws
@@ -7,6 +9,8 @@ Pure derivations execute in arbitrary caller continuations and preserve input,
 output, and debug state. The laws provide finite executable witnesses without
 expanding the evaluator inside each proof.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Chaitin.PureEvaluation
 

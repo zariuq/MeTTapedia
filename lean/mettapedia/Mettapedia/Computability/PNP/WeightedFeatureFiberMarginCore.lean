@@ -1,16 +1,20 @@
-import Mettapedia.Computability.PNP.WeightedFiberNeutralityObstruction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.Computability.PNP.WeightedFiberNeutralityObstruction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Weighted feature-fiber margin: core masses
 
 Subtype equivalences, filtered fiber-mass formulas, and the visible-fiber majority classifier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

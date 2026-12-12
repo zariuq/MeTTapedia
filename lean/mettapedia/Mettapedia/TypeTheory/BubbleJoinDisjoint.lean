@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleJoinCongruence
+module
+
+public import Mettapedia.TypeTheory.BubbleJoinCongruence
 
 /-!
 # When decisions of bubbles compose
@@ -61,6 +63,9 @@ and changes every nonempty ordered result (`doubled_rows_same_bubble`,
 `oneRow_fires`), so no statement about bubbles implies one about ordered
 results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
-import Mathlib.CategoryTheory.Elements
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+public import Mathlib.CategoryTheory.Elements
 
 /-!
 # The interface between proof-relevant families and predicates
@@ -45,6 +47,8 @@ The comparison is the place to record that boundary, not to hide it.
   not).
 - Mac Lane–Moerdijk, "Sheaves in Geometry and Logic" (1994), Ch. I.3.
 -/
+
+@[expose] public section
 
 open _root_.CategoryTheory
 

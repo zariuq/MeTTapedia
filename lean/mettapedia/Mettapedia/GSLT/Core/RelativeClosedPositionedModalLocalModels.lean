@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRelyInputs
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationLimits
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRelyInputs
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionModels
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationLimits
 
 /-!
 # Independently supplied local models of positioned-modal declarations
@@ -16,6 +18,9 @@ environment-only rely expression are recovered after augmentation. Raw
 objects remain retained. This fixed-presentation construction does not yet
 assemble a varying-theory free/forgetful action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureLocal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureLocal
 
 /-!
 # Closure of the cumulative round: R98's decomposition of identity types
@@ -10,6 +12,9 @@ and runs R75's pattern rule. The endpoint codes are the endpoints of the reading
 (`idDecomposeActive_codes`); a normal form of `Id A a b` is an identity type of normal forms, so the endpoints have
 Miller normal reducts (`endpoint_reducts`), and the rule keeps the permuted class (`idDecomposeSearch_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

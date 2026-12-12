@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.NameSorting
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.NameSorting
 
 /-!
 # Constructed parameters of an authored type-definition event
@@ -8,6 +10,9 @@ native sorting and type-parameter constructor produce a distinct list with
 exactly the predicate's parameters. Scoped private names are not silently
 converted to strings. The retained source representation supplies the order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OptionalCallExtraction
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OptionalCallExtraction
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
 
 /-!
 # Snapshot-qualified extraction of match/collapse/count source regions
@@ -14,6 +16,8 @@ the complete snapshot. A mismatch declines with the entrance state unchanged.
 This is an Atom-level validity law, not a native root, allocation or lifetime
 proof. Preparation and answer storage costs are not hidden in a speed claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

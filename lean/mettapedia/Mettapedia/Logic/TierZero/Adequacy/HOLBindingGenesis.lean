@@ -1,9 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLBindingMetagraph
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphGenesis
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLBindingMetagraph
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphGenesis
 
 /-! Addressed term and theorem operands for a history with historical worlds
 and receiver-owned grant libraries. Each successful submission returns the
 chronological theory-genesis graph that the receiving kernel can replay. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLBindingGenesis
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLLightMetagraphGenesis

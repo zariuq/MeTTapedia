@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.EvidentialLedger
+module
+
+public import Mettapedia.PLN.Evidence.EvidentialLedger
 
 /-!
 # UWCSE Compatibility Gate Demo: Evidence Roles in Link Prediction
@@ -40,6 +42,8 @@ Reference: MarkovLogicUWCSE.lean (585 lines, 0 sorry — basic MLN canary)
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.WMUWCSEGateDemo
 

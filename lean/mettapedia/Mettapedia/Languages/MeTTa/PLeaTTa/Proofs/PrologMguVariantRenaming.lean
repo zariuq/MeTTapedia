@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: MutualInstanceRenaming,
   TreeSubstitutionVariants.apply_has_mutualInstanceRenaming
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguOpenAgreement
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariant
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguOpenAgreement
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariant
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguVariantRenaming
 
@@ -536,19 +541,19 @@ end TreeSubstitutionVariants
 
 /-! ## Anti-vacuity: both factorization directions are load-bearing -/
 
-private def splitLeft : LogicVar := .source "$variant_left"
-private def splitRight₁ : LogicVar := .source "$variant_right_1"
-private def splitRight₂ : LogicVar := .source "$variant_right_2"
+def splitLeft : LogicVar := .source "$variant_left"
+def splitRight₁ : LogicVar := .source "$variant_right_1"
+def splitRight₂ : LogicVar := .source "$variant_right_2"
 
-private def repeatedLeftTree : Tree :=
+def repeatedLeftTree : Tree :=
   .node (.compound "f")
     [.variable splitLeft, .variable splitLeft]
 
-private def splitRightTree : Tree :=
+def splitRightTree : Tree :=
   .node (.compound "f")
     [.variable splitRight₁, .variable splitRight₂]
 
-private def collapseSplitRight : TreeSubstitution :=
+def collapseSplitRight : TreeSubstitution :=
   [(splitRight₁, .variable splitLeft),
    (splitRight₂, .variable splitLeft)]
 

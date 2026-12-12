@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.PathIntegral
-import Mathlib.Data.Complex.Basic
+module
+
+public import Mettapedia.GSLT.Dynamics.PathIntegral
+public import Mathlib.Data.Complex.Basic
 
 /-!
 # Construction 10.1 and the Main Conservation Kernel
@@ -30,6 +32,8 @@ those hypotheses explicit instead of pretending they have already been earned.
 - Meredith, "Computation, Causality, and Consciousness" (2026), §§7, 9, 10
 - Feynman & Hibbs, "Quantum Mechanics and Path Integrals"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 

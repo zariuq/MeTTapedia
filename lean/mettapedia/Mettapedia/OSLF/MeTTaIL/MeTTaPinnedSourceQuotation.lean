@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
-import MeTTailCore.Crypto.SHA256
-import Lean.Elab.Term
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+public import MeTTailCore.Crypto.SHA256
+public import Lean.Elab.Term
 
 /-!
 # Pinned S-expression source quotation
@@ -13,6 +15,9 @@ elaboration boundaries; the digest supplies no semantic judgment.
 Quoting modules must register their retained files as Lake inputs.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.MeTTaIL.MeTTaPinnedSourceQuotation
 
 meta section
@@ -20,7 +25,7 @@ meta section
 open Lean Elab Term
 open scoped Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 
-private def elaboratePinnedFile (petta : Bool) (path pin : TSyntax `str)
+def elaboratePinnedFile (petta : Bool) (path pin : TSyntax `str)
     (expectedType : Expr) : TermElabM Expr := do
   let context ← readThe Lean.Core.Context
   let some parent := (System.FilePath.mk context.fileName).parent

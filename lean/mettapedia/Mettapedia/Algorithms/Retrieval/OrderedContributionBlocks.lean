@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Retrieval.OrderedGroupedFold
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Algorithms.Retrieval.OrderedGroupedFold
+public import Mathlib.Tactic.Ring
 
 /-!
 An append accumulator repeatedly copies the prefix it has already collected.
@@ -8,6 +10,8 @@ The laws retain the entire occurrence stream and first-key order, without
 reassociating the accumulator. The work model counts copied sequence slots;
 it is not a claim about C allocation counts or machine instructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Retrieval.OrderedContributionBlocks
 

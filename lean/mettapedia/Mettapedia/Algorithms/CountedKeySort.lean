@@ -1,6 +1,9 @@
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic
 
 /-!
 # Counted balanced merge sorting by a supplied key
@@ -11,6 +14,8 @@ than assuming that an externally provided sorting oracle has logarithmic
 cost. The bound counts key comparisons, not allocator or cache costs.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algorithms.CountedKeySort
@@ -20,7 +25,8 @@ variable {Row Key : Type*} [LinearOrder Key]
 structure Result (Row : Type*) where
   rows : List Row
   comparisons : Nat
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algorithms.CountedKeySort.Result
+deriving instance DecidableEq for _root_.Mettapedia.Algorithms.CountedKeySort.Result
 
 def merge (key : Row → Key) : List Row → List Row → Result Row
   | [], right => ⟨right, 0⟩

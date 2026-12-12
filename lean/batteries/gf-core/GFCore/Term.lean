@@ -5,16 +5,22 @@ Terms represent entities and events with modifier structure.
 Modifiers can contain Terms (e.g., prepPhrase), making this
 a mutually recursive definition.
 -/
+module
 
-import GFCore.Syntax
-import GFCore.Frame  -- for GroundedLexeme
+meta import GFCore.Tools.ReprMatchers
+public import GFCore.Syntax
+public import GFCore.Frame
+
+@[expose] public section  -- for GroundedLexeme
 
 namespace GFCore
 
 /-- Semantic role labels for event arguments. -/
 inductive Role where
   | agent | patient | theme | instrument | location | cause | goal | unspecified
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.Role
 
 /-- Typed modifier on an entity term.
     Uses GroundedLexeme for PP objects (not full Term) to avoid mutual recursion. -/
@@ -25,7 +31,9 @@ inductive Modifier where
   | appos   (head : GroundedLexeme)                   -- apposition: "sun" in ApposCN
   | superl  (a : GroundedLexeme)                      -- superlative: "most common"
   | opaqueMod (raw : String)                          -- fallback
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.Modifier
 
 /-- A structured semantic term.
     Entities have head + typed modifiers.
@@ -36,7 +44,9 @@ inductive Term where
   | event   (pred : GroundedLexeme) (args : List (Role × Term))
   | var     (name : String)
   | opaque  (description : String)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.Term
 
 namespace Term
 

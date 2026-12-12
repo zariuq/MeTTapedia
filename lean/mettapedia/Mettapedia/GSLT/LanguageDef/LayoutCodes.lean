@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LayoutAlgebra
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.LayoutAlgebra
 
 /-!
 # Layouts: values presented in words
@@ -28,6 +31,8 @@ bounds of two admitting cases are apart in some field, and that the slot
 ranges of any two cases are apart in some field.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.LayoutCodes
@@ -44,12 +49,16 @@ structure Place where
   offset : Nat
   lo : Nat
   hi : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LayoutCodes.Place
 
 structure Case where
   places : List Place
   reserved : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LayoutCodes.Case
 
 def slotsOf (places : List Place) : List Slot := places.map Place.slot
 
@@ -193,20 +202,20 @@ theorem readPlaces_ne : ∀ (ps qs : List Place) (a b : Nat),
 inductive Trie where
   | leaf (c : Case)
   | node (zero one : Trie)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie
 
 namespace Trie
 
 def depth : Trie → Nat
-  | .leaf _ => 0
-  | .node z o => max z.depth o.depth + 1
+  | .leaf a => 0
+  | .node a a_1 => max a.depth a_1.depth + 1
 
 /-- Every case with its prefix: the value of its path and the path's length. -/
 def leaves : Trie → List (Case × Nat × Nat)
-  | .leaf c => [(c, 0, 0)]
-  | .node z o =>
-      (z.leaves.map fun l => (l.1, l.2.1, l.2.2 + 1)) ++
-        (o.leaves.map fun l => (l.1, 2 ^ l.2.2 + l.2.1, l.2.2 + 1))
+  | .leaf a => [(a, 0, 0)]
+  | .node a a_1 =>
+      (a.leaves.map fun l => (l.1, l.2.1, l.2.2 + 1)) ++
+        (a_1.leaves.map fun l => (l.1, 2 ^ l.2.2 + l.2.1, l.2.2 + 1))
 
 /-- The case a word of `bits` bits selects, read from its top bit down. -/
 def locate : Trie → Nat → Nat → Case × Nat × Nat
@@ -341,7 +350,7 @@ end Trie
 structure Code where
   width : Nat
   trie : Trie
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LayoutCodes.Code
 
 /-- Every pair of list elements, the earlier first, satisfies `R`. -/
 def pairwiseB {α : Type} (R : α → α → Bool) : List α → Bool

@@ -1,7 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.AdmittedBySetSolution
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectShape
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.AdmittedBySetSolution
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectShape
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
+import all Init.Prelude
 
 /-!
 # The endless stream: the three faces joined
@@ -48,6 +51,9 @@ foundation imported by this candidate triangle.
 Not here: the reading of the stream as a hyperset, the solution of a labelled graph with one
 edge out of every node.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

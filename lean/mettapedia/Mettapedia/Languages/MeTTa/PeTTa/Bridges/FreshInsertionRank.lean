@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionContinuation
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.SDiff
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionContinuation
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.SDiff
 
 /-!
 # Finite fresh-entry budgets from actual insertion receipts
@@ -14,6 +16,8 @@ calls, evaluator instructions, or arbitrary callback execution. Finite
 branching and source-to-agenda correspondence are additional obligations for
 a complete recursive driver's termination theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RadixDigitRelationCatalog
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.RadixDigitRelationCatalog
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
 
 /-!
 # OSLF and native-type diagnostics for the radix-digit machine
@@ -12,6 +14,9 @@ modalities come from the supplied operational relation environment.  The
 closed mathematical implementation of the bounded primitive relation remains
 `RadixDigitRelationCatalog.executePrimitive`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RadixDigitNTT
 
@@ -42,19 +47,19 @@ theorem no_registers_outcome_crossing :
       unaryCrossings language := by
   decide
 
-private def program : Pattern := a "radix-digit:demo-program"
-private def pcZero : Pattern := a "radix-digit:demo-pc-zero"
-private def pcOne : Pattern := a "radix-digit:demo-pc-one"
-private def buffers : Pattern := a "radix-digit:demo-buffers"
-private def registers : Pattern := a "radix-digit:demo-registers"
-private def fuelZero : Pattern := a "radix-digit:demo-fuel-zero"
-private def fuelOne : Pattern := a "radix-digit:demo-fuel-one"
-private def receiptNil : Pattern := a "radix-digit:demo-receipt-nil"
-private def instruction : Pattern := a "radix-digit:jump" [pcOne]
-private def receiptAfter : Pattern :=
+def program : Pattern := a "radix-digit:demo-program"
+def pcZero : Pattern := a "radix-digit:demo-pc-zero"
+def pcOne : Pattern := a "radix-digit:demo-pc-one"
+def buffers : Pattern := a "radix-digit:demo-buffers"
+def registers : Pattern := a "radix-digit:demo-registers"
+def fuelZero : Pattern := a "radix-digit:demo-fuel-zero"
+def fuelOne : Pattern := a "radix-digit:demo-fuel-one"
+def receiptNil : Pattern := a "radix-digit:demo-receipt-nil"
+def instruction : Pattern := a "radix-digit:jump" [pcOne]
+def receiptAfter : Pattern :=
   a "radix-digit:receipt-cons"
     [a "radix-digit:execute-event" [pcZero], receiptNil]
-private def primitiveResult : Pattern :=
+def primitiveResult : Pattern :=
   a "radix-digit:result-next" [buffers, registers, pcOne, receiptAfter]
 
 /-- Finite executable evidence for one jump.  This is an OSLF diagnostic
@@ -79,10 +84,10 @@ theorem radixDigit_galois :
       (langBoxUsing demoRelationEnv language) :=
   langGaloisUsing demoRelationEnv language
 
-private def start : Pattern :=
+def start : Pattern :=
   run program pcZero buffers registers fuelOne receiptNil
 
-private def next : Pattern :=
+def next : Pattern :=
   run program pcOne buffers registers fuelZero receiptAfter
 
 theorem jump_step_exact :

@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualNaturality
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualNaturality
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualControls
+import all Init.Prelude
 
 /-!
 # Contextual substitution and permission controls
@@ -9,6 +12,9 @@ replaces the predecessor variable by zero in a dependent application. Closed
 type-valued computations are embedded into the original open telescope, where
 their domain annotations and predicate products remain checked separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TransactionalSearchCode
-import Mettapedia.GSLT.LanguageDef.CompiledTwoSidedHeadProgram
+module
+
+public import Mettapedia.Machines.TransactionalSearchCode
+public import Mettapedia.GSLT.LanguageDef.CompiledTwoSidedHeadProgram
 
 /-!
 # Joining two-sided compiled heads to transactional search bodies
@@ -23,6 +25,8 @@ exceptions, scheduler fairness or native C correspondence. Templates are
 instantiated at entry to this residual region. Extending the theorem to a
 mutable program requires the explicit revision authority of the entry protocol.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

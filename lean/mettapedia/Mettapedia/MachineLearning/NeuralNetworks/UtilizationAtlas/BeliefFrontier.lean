@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Core
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FusionBoundaryProvenance
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SequentialSelectivity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Core
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FusionBoundaryProvenance
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SequentialSelectivity
 
 /-!
 # Belief-policy frontier
@@ -21,6 +23,9 @@ The multimodality statement is deliberately finite and narrow.  It concerns a
 single Gaussian moment slot followed by nearest-mean action selection; it is
 not a claim that every one-vector neural representation has Gaussian semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

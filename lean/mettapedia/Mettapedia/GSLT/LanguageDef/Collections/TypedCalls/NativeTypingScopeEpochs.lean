@@ -1,5 +1,7 @@
-import Mettapedia.Machines.IssuedEpochDirectory
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryScope
+module
+
+public import Mettapedia.Machines.IssuedEpochDirectory
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryScope
 
 /-!
 # Chronological compression of source typing-scope certificates
@@ -18,6 +20,9 @@ not infer that comparison of arbitrary maxima is sufficient, or that native
 counters can wrap. The native cache payload and heap representation retain
 their existing independent contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

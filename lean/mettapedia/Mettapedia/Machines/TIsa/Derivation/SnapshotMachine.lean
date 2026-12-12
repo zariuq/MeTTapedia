@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Instructions
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Instructions
 
 /-!
 # Shared control for a prepared firing
@@ -10,6 +12,8 @@ and publish a completed one. Preparation and checks do not move the
 world. This same evaluator, CPS form, and instruction loop can drive
 one occurrence firing or any validated batch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSumComprehension
+module
+
+public import Mettapedia.TypeTheory.ContextualSumComprehension
 
 /-!
 # Varying dependent motives and the separate sum-eta obligation
@@ -12,6 +14,9 @@ satisfy beta and strict substitution, but pairing omits that Boolean. A
 motive detecting the omitted value has an inhabited branch and no section
 over the whole sum context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

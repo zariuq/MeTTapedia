@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.SubjectReduction
 

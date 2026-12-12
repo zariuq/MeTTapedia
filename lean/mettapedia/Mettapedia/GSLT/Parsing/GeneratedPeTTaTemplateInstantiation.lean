@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaResultBinding
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaSyntax
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaResultBinding
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaSyntax
 
 /-!
 # Instantiation of actual generated PeTTa templates
@@ -13,6 +15,9 @@ encoded data. A missing binding or a value outside the codec image yields
 These laws describe substitution and compatible frames, not generated-body
 execution or full PeTTa evaluation. No target syntax or evaluator is added.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaTemplateInstantiation
 

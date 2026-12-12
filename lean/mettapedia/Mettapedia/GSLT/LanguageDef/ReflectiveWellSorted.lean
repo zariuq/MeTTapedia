@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ReflectionExtension
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectionExtension
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
 
 /-!
 # Well-sorted carriers with an explicit reflection profile
@@ -11,6 +13,8 @@ reflection profile: each presentation asks what its declared quote scope needs
 (`scopeSafeAt`), quotation sealing for a closed scope and ordinary scope for a
 reaching one.  Erasing the profile leaves the core carrier literally unchanged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
 

@@ -1,0 +1,12 @@
+(step every)
+(store set)
+(observe outcomes)
+(rule empty-zero-vector (read (check-zero nil)) (make (zero-vector nil)))
+(rule check-tail (read (check-zero (cons 0 $xs))) (make (check-zero $xs)))
+(rule zero-cons (read (check-zero (cons 0 $xs)) (zero-vector $xs)) (make (zero-vector (cons 0 $xs))))
+(rule inspect-source-combination
+ (read (impossible (bounds 1 0) $xs $v (tidy (bounds 1 unbounded) $xs $v (lower -1 $xs $v $rel))))
+ (make (check-zero $xs)))
+(rule checked-source-combination
+ (read (impossible (bounds 1 0) $xs $v (tidy (bounds 1 unbounded) $xs $v (lower -1 $xs $v $rel)))
+       (zero-vector $xs)) (make (linear-conflict $rel)))

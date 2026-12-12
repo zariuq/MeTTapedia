@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission
-import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
-import Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
+public import Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
 
 /-!
 # Packed finite-support admission for compiled plans
@@ -14,6 +16,8 @@ The result licenses a generic runtime implementation with one bit per dense
 slot.  No source-language variable name, proof rule, or guest vocabulary is
 part of the transformation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanFiniteSupportCompilation
 

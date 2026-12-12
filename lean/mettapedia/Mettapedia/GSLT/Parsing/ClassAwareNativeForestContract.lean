@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
 
 /-!
 # Contract for a native binary packed forest
@@ -13,6 +15,9 @@ The view below is not a semantics for a parser backend.  A native backend must
 separately show that its exported arrays satisfy `Represents`.  In particular,
 matching summaries or digests do not establish this contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -462,14 +467,14 @@ noncomputable def nativeDerivationEquiv
 
 /-! ## Positive and negative controls -/
 
-private def canaryProfile : ParserProfileLayer := {
+def canaryProfile : ParserProfileLayer := {
   name := "NativeForestCanary"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def canarySymbolNode : Node := {
+def canarySymbolNode : Node := {
   kind := .symbol 3
   scalarStart := 0
   scalarStop := 1
@@ -479,7 +484,7 @@ private def canarySymbolNode : Node := {
   choiceCount := 1
 }
 
-private def canaryTerminalNode : Node := {
+def canaryTerminalNode : Node := {
   kind := .terminal 10 (.scalar 65)
   scalarStart := 0
   scalarStop := 1
@@ -489,7 +494,7 @@ private def canaryTerminalNode : Node := {
   choiceCount := 0
 }
 
-private def canaryChoice : Choice := {
+def canaryChoice : Choice := {
   parent := 0
   prefixNode := none
   childNode := 1
@@ -498,7 +503,7 @@ private def canaryChoice : Choice := {
   bytePivot := 0
 }
 
-private def canaryView : ForestView := {
+def canaryView : ForestView := {
   nodes := [canarySymbolNode, canaryTerminalNode]
   choices := [canaryChoice]
   roots := [0]
@@ -506,7 +511,7 @@ private def canaryView : ForestView := {
   byteOffsets := [0, 1]
 }
 
-private def canaryTable : IdentityTable := {
+def canaryTable : IdentityTable := {
   symbolSort? := fun symbolId => if symbolId = 3 then some "Value" else none
   terminalMatcher? := fun terminalId =>
     if terminalId = 10 then some (.char 65) else none
@@ -514,7 +519,7 @@ private def canaryTable : IdentityTable := {
     if production = 7 then some (.structural 2) else none
 }
 
-private def canaryFamily : Family := {
+def canaryFamily : Family := {
   parent := ⟨"Value", 0, 1⟩
   production := .structural 2
   children := [.terminal (.char 65) 0 1]

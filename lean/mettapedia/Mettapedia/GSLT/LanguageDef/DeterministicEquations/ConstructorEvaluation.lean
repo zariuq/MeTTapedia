@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # Constructor evaluation with no host primitives
@@ -7,6 +9,8 @@ An undefined ordinary head remains a constructor after its operands are
 evaluated in order. A program equation can claim the head and then selects
 the applicable computation instead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.Compilation.EvaluationWirePhysical
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWirePhysical
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRuns
+
+import all Mettapedia.GSLT.Compilation.EvaluationWirePhysical
+import all Mettapedia.GSLT.Compilation.EvaluationStoredEquationRuns
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Runs on encoded objects using the addressed Transform step
 
@@ -172,3 +203,5 @@ theorem installed_physical_queries {lib : ModuleProgram.Library} {src : Module} 
   simpa only [←raw,old] using queries v target
 
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths
+
+end

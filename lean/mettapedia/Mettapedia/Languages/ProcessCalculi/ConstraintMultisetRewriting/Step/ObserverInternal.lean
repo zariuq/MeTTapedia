@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
 
 /-!
 # Internal observers: records inside the state, renamed jointly with it
@@ -26,6 +28,8 @@ At `{5, 6}`, both labelled `0`:
   taking `6`, both sighting `{5, 6}`, are trace equivalent; the sighted set is in the internal record
   and the environment's record stays empty.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

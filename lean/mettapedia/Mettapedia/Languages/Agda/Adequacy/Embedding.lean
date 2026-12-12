@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Specification.Syntax
-import Mettapedia.Languages.Agda.Structural.Syntax
+module
+
+public import Mettapedia.Languages.Agda.Specification.Syntax
+public import Mettapedia.Languages.Agda.Structural.Syntax
 
 /-!
 # Source-spine embedding into structural terms
@@ -9,6 +11,8 @@ import components. This module connects their scopes and syntax. Source
 neutral heads carry their spines; the structural term explicitly eliminates
 that head. Type sort annotations and both abstraction forms are preserved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

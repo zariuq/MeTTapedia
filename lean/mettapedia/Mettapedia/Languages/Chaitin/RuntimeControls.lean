@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.Evaluator
-import Mettapedia.Languages.Chaitin.Expressions
+module
+
+public import Mettapedia.Languages.Chaitin.Evaluator
+public import Mettapedia.Languages.Chaitin.Expressions
 
 /-!
 # Historical Lisp observations
@@ -10,15 +12,18 @@ in Chaitin's `examples.l`. They also distinguish a language timeout from an
 executor that has not yet returned.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Chaitin.RuntimeControls
 
 open Expressions
 
-private def sandbox (limit body input : SExpr) : SExpr :=
+def sandbox (limit body input : SExpr) : SExpr :=
   call "try" [limit, quote body, quote input]
-private def success (value : SExpr) (output debug : List SExpr := []) : Observation :=
+def success (value : SExpr) (output debug : List SExpr := []) : Observation :=
   ⟨.success value, output, debug⟩
-private def reported (tag : String) (value : SExpr) (output : List SExpr := []) : SExpr :=
+def reported (tag : String) (value : SExpr) (output : List SExpr := []) : SExpr :=
   .list [.symbol tag, value, .list output]
 
 theorem atomic_car : execute 20 (call "car" [quote (.symbol "abc")]) [] =

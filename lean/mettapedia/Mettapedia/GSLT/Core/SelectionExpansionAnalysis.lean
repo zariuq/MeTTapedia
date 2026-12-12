@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Core.InferenceControl
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
+
+@[expose] public section
 
 /-!
 # Selection, expansion, and analysis
@@ -70,11 +74,6 @@ def analyze (controller : Controller Node Answer Memory) (memory : Memory)
   controller.advance memory expansion.selected expansion.emission
     expansion.successors
 
-private def eventFor (node : Node) :
-    Option Answer -> List (Emission Node Answer)
-  | none => []
-  | some answer => [⟨node, answer⟩]
-
 /-- Execute select -> expand -> analyze using an admitted expansion
 realization.  Reordering and frontier integration remain scheduler concerns;
 the realization supplies only the selected occurrence's forward expansion. -/
@@ -90,7 +89,7 @@ def tickWith (system : BranchingSystem Node Answer)
       let expansion := realization.expand node
       { search :=
           { events := snapshot.search.events ++
-              eventFor expansion.selected expansion.emission
+              BranchingTemporal.eventFor expansion.selected expansion.emission
             frontier := scheduler.integrate pending expansion.successors }
         memory := analyze controller snapshot.memory expansion }
 
@@ -112,8 +111,7 @@ theorem tickWith_eq_tick
   · rename_i node pending reordered
     rw [realization.exact node]
     simp [BranchingTemporal.tick, reordered, semanticExpansion, analyze,
-      eventFor]
-    cases system.emit node <;> rfl
+      BranchingTemporal.eventFor]
 
 /-! ## Positive and negative controls -/
 
@@ -161,3 +159,5 @@ end Canary
 #print axioms Canary.droppingExpansion_is_not_exact
 
 end Mettapedia.GSLT.Core.SelectionExpansionAnalysis
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Letters
-import Mettapedia.Logic.HostingStyles.StoredPrograms.SharedHost
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Letters
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.SharedHost
 
 /-!
 # Comparing data by rules: the equality of data, and matching
@@ -34,6 +36,9 @@ mentions the constants it compares, and a finite table mentions finitely many:
 no finite table decides the equality of two symbols written as constants
 (`Obstruction.lean`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

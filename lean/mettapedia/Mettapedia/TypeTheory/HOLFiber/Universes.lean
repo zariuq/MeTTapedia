@@ -1,8 +1,10 @@
-import Mathlib.Computability.Halting
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.Computability.ArithmeticalHierarchy.Basic
-import Mettapedia.TypeTheory.HOLFiber.PropositionalDecision
+module
+
+public import Mathlib.Computability.Halting
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.Computability.ArithmeticalHierarchy.Basic
+public import Mettapedia.TypeTheory.HOLFiber.PropositionalDecision
 
 /-!
 # The verification universe and the computational universe
@@ -57,6 +59,8 @@ instances are the bounded-evaluation checker of halting
 of the HOL fiber (`propositionalSearch_reflects`), whose search answers at
 fuel one or never.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

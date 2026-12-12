@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerObservations
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerObservations
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+
+@[expose] public section
 
 /-!
 # Actual partner synchronization and occurrence-sensitive controls
@@ -156,3 +160,5 @@ theorem free_drop_empty_partner : successors (fromProcess closedFreeDrop) empty 
   exact CanonicalReactionControls.free_drop_has_no_reaction ⟨target, reaction⟩
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerControls
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Driver
-import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Driver
+public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
 
 /-!
 # The local driver, read at the front door
@@ -24,6 +26,9 @@ reference relation, this driver is read faithfully in the language's reference s
 So the local driver has a faithful reading (`reading`) covering every test a name looks up (`lookup_covered`), and its
 decided answers are the truth of closed generated formulas (`Embeddings.decided_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

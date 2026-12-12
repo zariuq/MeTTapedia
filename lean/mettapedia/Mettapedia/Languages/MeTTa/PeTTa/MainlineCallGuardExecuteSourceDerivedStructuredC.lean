@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCSemantics
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCSemantics
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-!
 # Source-derived hot StructuredC body for the completed-call executor
@@ -19,6 +21,9 @@ delta shapes is rejected, never approximated.  `generatedHotBody` is stated
 from the explicit row inventory, and `sourceDerived_eq` checks that the
 generic chain produces exactly that body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,21 +64,21 @@ inductive EventPlan where
   | queryResultMetatype (expected : String) (accepted : Bool)
 deriving DecidableEq, Repr
 
-private def m (name : String) : PatternPlan := .metavariable name
+def m (name : String) : PatternPlan := .metavariable name
 
-private def app (constructor : String) (arguments : List PatternPlan := []) : PatternPlan :=
+def app (constructor : String) (arguments : List PatternPlan := []) : PatternPlan :=
   .application constructor arguments
 
-private def mv? : PatternPlan → Option String
+def mv? : PatternPlan → Option String
   | .metavariable name => some name
   | _ => none
 
-private def flag? : PatternPlan → Option Bool
+def flag? : PatternPlan → Option Bool
   | .application "petta-call-guard-hot:true" [] => some true
   | .application "petta-call-guard-hot:false" [] => some false
   | _ => none
 
-private def flagPlan (accepted : Bool) : PatternPlan :=
+def flagPlan (accepted : Bool) : PatternPlan :=
   app (if accepted then "petta-call-guard-hot:true" else "petta-call-guard-hot:false")
 
 def decodeEvent? : PatternPlan → Option EventPlan
@@ -166,17 +171,17 @@ structure DeltaCall where
   closed : List Pattern
 deriving DecidableEq, Repr
 
-private def callVars? : PatternPlan → Option (List String)
+def callVars? : PatternPlan → Option (List String)
   | .application "petta-call-guard-hot:call" [function, sources, values, result] => do
       pure [← mv? function, ← mv? sources, ← mv? values, ← mv? result]
   | _ => none
 
-private def declarationVars? : PatternPlan → Option (List String)
+def declarationVars? : PatternPlan → Option (List String)
   | .application "petta-call-guard:declaration" [occurrence, function, inputs, output] => do
       pure [← mv? occurrence, ← mv? function, ← mv? inputs, ← mv? output]
   | _ => none
 
-private def planVars? : PatternPlan → Option (String × String × String × List String)
+def planVars? : PatternPlan → Option (String × String × String × List String)
   | .application "petta-call-guard-hot:plan" [occurrence, modes, mode, declaration] => do
       pure (← mv? occurrence, ← mv? modes, ← mv? mode, ← declarationVars? declaration)
   | _ => none
@@ -319,28 +324,28 @@ def decodeDeltaCall? : PatternPlan → Option DeltaCall
           declarationFunction, inputs, output, remaining, accepted, events], []⟩
   | _ => none
 
-private def callPlan (function sources values result : String) : PatternPlan :=
+def callPlan (function sources values result : String) : PatternPlan :=
   app "petta-call-guard-hot:call" [m function, m sources, m values, m result]
 
-private def declarationPlan (occurrence function inputs output : String) : PatternPlan :=
+def declarationPlan (occurrence function inputs output : String) : PatternPlan :=
   app "petta-call-guard:declaration" [m occurrence, m function, m inputs, m output]
 
-private def planPlan (occurrence modes mode : String) (declaration : PatternPlan) : PatternPlan :=
+def planPlan (occurrence modes mode : String) (declaration : PatternPlan) : PatternPlan :=
   app "petta-call-guard-hot:plan" [m occurrence, m modes, m mode, declaration]
 
-private def plansPlan (snapshot call remaining accepted events : PatternPlan) : PatternPlan :=
+def plansPlan (snapshot call remaining accepted events : PatternPlan) : PatternPlan :=
   app "petta-call-guard-hot:plans" [snapshot, call, remaining, accepted, events]
 
-private def argumentsPlan (snapshot call plan remaining index modes sources values accepted
+def argumentsPlan (snapshot call plan remaining index modes sources values accepted
     events : PatternPlan) : PatternPlan :=
   app "petta-call-guard-hot:arguments"
     [snapshot, call, plan, remaining, index, modes, sources, values, accepted, events]
 
-private def resultPlan (snapshot call plan remaining accepted events : PatternPlan) :
+def resultPlan (snapshot call plan remaining accepted events : PatternPlan) :
     PatternPlan :=
   app "petta-call-guard-hot:result" [snapshot, call, plan, remaining, accepted, events]
 
-private def haltedPlan (outcome events : PatternPlan) : PatternPlan :=
+def haltedPlan (outcome events : PatternPlan) : PatternPlan :=
   app "petta-call-guard-hot:halted" [app "petta-call-guard-hot:observation" [outcome, events]]
 
 /-- Re-encode a delta call as the right-hand side it must have come from. -/

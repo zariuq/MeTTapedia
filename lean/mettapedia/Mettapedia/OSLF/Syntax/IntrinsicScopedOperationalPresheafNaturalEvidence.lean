@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSubstitution
-import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentAction
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSubstitution
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentAction
 
 /-!
 # Substitution of natural retained evidence
@@ -8,6 +10,9 @@ Evidence over a generalized contextual judgment is an arrow out of its
 context product, with the original endpoint conditions. Semantic substitution
 acts by precomposition with the actual context arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

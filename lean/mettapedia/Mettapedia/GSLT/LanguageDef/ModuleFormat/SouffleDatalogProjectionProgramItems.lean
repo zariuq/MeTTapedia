@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionItems
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionItems
 
 /-! The source list is traversed right to left, threading the complete suffix
 through both actual child premises. The resulting program remains in source order. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -33,6 +38,11 @@ def headPremise : Premise := .congruence headSource (.fvar "out")
 def lhs (kind : Fin 2) : Pattern := .apply "ProjectItemsInto"
   [(if kind.val = 0 then empty else more (.fvar "head") (.fvar "gap") (.fvar "rest")),.fvar "tail"]
 theorem rule_at (kind : Fin 2) : language.rewrites[3 + kind.val]? = some (rule kind) := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root (kind : Fin 2) :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites (rule kind)) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? (rule_at kind))
 theorem rule_left (kind : Fin 2) : (rule kind).left = lhs kind := by fin_cases kind <;> decide +kernel
 theorem empty_right : (rule 0).right = .fvar "tail" := by decide +kernel
 theorem more_right : (rule 1).right = .fvar "out" := by decide +kernel
@@ -88,20 +98,16 @@ theorem more_step (environment : Engine.RelationEnv) (head gap rest : Pattern) (
     exact List.mem_singleton_self _
   · rw [more_premises,ReferenceStep.premises_cons_iff]
     refine ⟨withTail (initial head gap rest tail) afterTail,?_,?_⟩
-    · rw [tailPremise,ReferenceStep.congruence_iff]
+    · rw [tailPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)]
       refine ⟨program afterTail,[("afterTail",program afterTail)],?_,by simp [matchPattern],?_⟩
-      · change ReferenceStep.Step environment language
-          (applyBindingsScoped _ (initial head gap rest tail) 0 tailSource) _
-        rw [tail_instantiated]
+      · rw [tail_instantiated]
         exact tailChild
       · simp [initial,withTail,mergeBindings]
     · rw [ReferenceStep.premises_cons_iff]
       refine ⟨extended (initial head gap rest tail) afterTail result,?_,⟨[],.nil _⟩⟩
-      rw [headPremise,ReferenceStep.congruence_iff]
+      rw [headPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)]
       refine ⟨program result,[("out",program result)],?_,by simp [matchPattern],?_⟩
-      · change ReferenceStep.Step environment language
-          (applyBindingsScoped _ (withTail (initial head gap rest tail) afterTail) 0 headSource) _
-        rw [head_instantiated]
+      · rw [head_instantiated]
         exact headChild
       · simp [initial,withTail,extended,mergeBindings]
 
@@ -143,7 +149,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     subst bindings
     rw [more_premises,ReferenceStep.premises_cons_iff] at holds
     obtain ⟨middle,child,later⟩ := holds
-    rw [tailPremise,ReferenceStep.congruence_iff] at child
+    rw [tailPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)] at child
     obtain ⟨tailResult,extension,tailStep,tailMatched,merged⟩ := child
     change ReferenceStep.Step environment language
       (applyBindingsScoped _ (initial head gap rest tail) 0 tailSource) tailResult at tailStep
@@ -158,7 +164,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     obtain ⟨last,child,remaining⟩ := later
     have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
     subst final
-    rw [headPremise,ReferenceStep.congruence_iff] at child
+    rw [headPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)] at child
     obtain ⟨result,extension,headStep,resultMatched,merged⟩ := child
     change ReferenceStep.Step environment language
       (applyBindingsScoped _ (withTail (initial head gap rest tail) afterTail) 0 headSource) result at headStep

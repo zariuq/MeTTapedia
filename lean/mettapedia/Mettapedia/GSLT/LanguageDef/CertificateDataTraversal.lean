@@ -1,6 +1,10 @@
-import Mettapedia.Computability.StackMachineRegisters
-import Mettapedia.GSLT.LanguageDef.SharedReferenceExecution
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+module
+
+public import Mettapedia.Computability.StackMachineRegisters
+public import Mettapedia.GSLT.LanguageDef.SharedReferenceExecution
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+
+@[expose] public section
 
 /-!
 # Finite traversal of certificate data frames
@@ -186,7 +190,10 @@ noncomputable def traversal (value : Data) (input frames output : List Alphabet)
       have a := EvalsToInTime.trans _ 1 (scanCost first) _ _ _ begin firstRun
       have b := EvalsToInTime.trans _ (scanCost first + 1) 1 _ _ _ a separator
       have c := EvalsToInTime.trans _ (1 + (scanCost first + 1)) (scanCost second) _ _ _ b secondRun
-      have d := EvalsToInTime.trans _ (scanCost second + (1 + (scanCost first + 1))) 1 _ _ _ c (by simpa [List.append_assoc] using finish)
+      have d := EvalsToInTime.trans _ (scanCost second + (1 + (scanCost first + 1))) 1 _ _
+        (some (config (some .complete) (some 1) input frames
+          (4 :: ((postorderWire second).reverse ++ ((postorderWire first).reverse ++ output)))))
+        c (by simpa [List.append_assoc] using finish)
       convert d using 1
       all_goals simp [writeData, postorderWire, finalState, scanCost, List.reverse_append, List.append_assoc]
       all_goals omega
@@ -553,7 +560,7 @@ def emptyOutputs : TM2OutputsInTime machine ([] : List Alphabet) (some ([0] : Li
 
 namespace SecondField
 
-private abbrev original := CertificateDataTraversal.machine
+abbrev original := CertificateDataTraversal.machine
 
 /-- The original data walker keeps the caller's first/second-field mode in a
 separate Boolean register. Both fields are fully scanned; only the second is
@@ -669,7 +676,10 @@ noncomputable def walk (value : Data) (input frames output : List Alphabet)
       have a := EvalsToInTime.trans _ 1 (scanCost first) _ _ _ begin firstRun
       have b := EvalsToInTime.trans _ (scanCost first + 1) 1 _ _ _ a separator
       have c := EvalsToInTime.trans _ (1 + (scanCost first + 1)) (scanCost secondValue) _ _ _ b secondRun
-      have d := EvalsToInTime.trans _ (scanCost secondValue + (1 + (scanCost first + 1))) 1 _ _ _ c (by simpa [List.append_assoc] using finish)
+      have d := EvalsToInTime.trans _ (scanCost secondValue + (1 + (scanCost first + 1))) 1 _ _
+        (some (embedded (some .complete) (some 1) second input frames
+          (4 :: ((postorderWire secondValue).reverse ++ ((postorderWire first).reverse ++ output)))))
+        c (by simpa [List.append_assoc] using finish)
       convert d using 1
       all_goals simp [writeData, postorderWire, finalState, scanCost, List.reverse_append, List.append_assoc]
       all_goals omega
@@ -909,16 +919,16 @@ namespace PrefixField
 
 set_option backward.isDefEq.respectTransparency false
 
-private abbrev original := CertificateDataTraversal.machine
+abbrev original := CertificateDataTraversal.machine
 open Mettapedia.Computability.StackMachineRegisters
 
-private def afterRead : original.Stmt → original.Stmt
+def afterRead : original.Stmt → original.Stmt
   | .pop _ _ rest => rest
   | statement => statement
 
 /-- Capture a physically read symbol on the caller's extra stack, retaining
 exactly the original parser's remaining statement and state update. -/
-private def capture (rest : original.Stmt) :
+def capture (rest : original.Stmt) :
     Turing.TM2.Stmt (withStackAlphabet original.Γ Alphabet) Phase (Option Alphabet) :=
   pop (some Stack.input) (fun _ value => value)
     (branch (fun state => state.isSome)
@@ -1113,8 +1123,11 @@ noncomputable def walkInto (value : Data) (input frames output memo : List Alpha
       have a := EvalsToInTime.trans _ 1 (scanCost first) _ _ _ begin firstRun
       have b := EvalsToInTime.trans _ (scanCost first + 1) 1 _ _ _ a separator
       have c := EvalsToInTime.trans _ (1 + (scanCost first + 1)) (scanCost second) _ _ _ b secondRun
-      have d := EvalsToInTime.trans _ (scanCost second + (1 + (scanCost first + 1))) 1 _ _ _ c
-        (by simpa [List.append_assoc] using finish)
+      have d := EvalsToInTime.trans _ (scanCost second + (1 + (scanCost first + 1))) 1 _ _
+        (some (embed (config (some .complete) (some 1) input frames
+          (4 :: ((postorderWire second).reverse ++ ((postorderWire first).reverse ++ output)))
+          ((encodeData second).reverse ++ ((encodeData first).reverse ++ 4 :: memo)))))
+        c (by simpa [List.append_assoc] using finish)
       convert d using 1
       all_goals simp [writeData, postorderWire, finalState, scanCost, encodeData_pair,
         List.reverse_cons, List.reverse_append, List.append_assoc]

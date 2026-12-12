@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Candidate
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Candidate
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+
+@[expose] public section
 
 /-!
 # The candidate of spaces and regions runs stored programs
@@ -572,3 +576,5 @@ theorem addition_call_contained (target : Contexts.Term spacesAndRegions closedA
 #print axioms addition_call_contained
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

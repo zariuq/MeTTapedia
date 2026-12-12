@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressSoundness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressSoundness
 
 /-! Constructor/vector traversal records each physical occurrence once.
 Repeated metavariable names retain distinct paths; a later sibling cannot
 reuse a path belonging to an earlier constructor argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

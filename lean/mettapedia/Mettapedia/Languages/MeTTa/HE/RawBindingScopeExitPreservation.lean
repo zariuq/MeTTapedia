@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
 
 /-!
 # When an HE scope exit is an identity
@@ -7,6 +9,9 @@ An enclosing scope that protects every name of the reached binding
 frame changes neither the marked value nor the saved classes. This
 criterion concerns the actual frame, not merely the names in the value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

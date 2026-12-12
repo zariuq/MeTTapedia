@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.InvariantScoreObstruction
-import Init.Omega
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Computability.PNP.InvariantScoreObstruction
+public import Init.Omega
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # P vs NP crux: invariant-score signal comes only from weight asymmetry
@@ -10,6 +12,8 @@ If the retained score inputs are involution-invariant and the target flips under
 the involution, then any signed correlation carried by an invariant soft score
 must come entirely from the antisymmetric part of the weighting.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

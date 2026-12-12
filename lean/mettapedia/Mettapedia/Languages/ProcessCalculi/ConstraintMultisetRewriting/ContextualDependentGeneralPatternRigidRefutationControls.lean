@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRigidRefutation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatchControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternFlexControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRigidRefutation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatchControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternFlexControls
 
 /-!
 # A rigid out-of-image local beside an outer metavariable
@@ -10,6 +12,9 @@ outer metavariable `T` as an identity carrier and the non-argument local
 `y` rigidly. It has no solution in any future context. The outer-free
 refutation does not apply, because `T` occurs; the rigid refutation does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

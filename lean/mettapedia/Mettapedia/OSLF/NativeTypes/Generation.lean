@@ -1,157 +1,161 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.RuntimeControls
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.LambdaFormation
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.LetCaseFormation
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.MachineFormation
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.Policies
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.Receipts
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.SharedFormation
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.CenterStability
-import Mettapedia.OSLF.NativeTypes.Generation.Authored
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeRuntimeControls
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.EmptyAmbient
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.ValueRepresentation
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.ActiveSystem
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.BindingCodec
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.BindingControls
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerOrigins
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerRenaming
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerSemantics
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardControls
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardDescent
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardedExecution
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardedSource
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.NullaryGuards
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Boundaries
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Controls
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Formation
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.GraphLaws
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Source
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Stability
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableConsequences
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableControls
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableGraphLaws
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableQuotient
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableSource
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableSubstitution
-import Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.ArrowControls
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.ArrowFormation
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.BetaChecking
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Checking
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Coverage
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.PendingControls
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Schemas
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Sources
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.SubstitutionControls
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.SubstitutionFormation
-import Mettapedia.OSLF.NativeTypes.Generation.EquationAdmission
-import Mettapedia.OSLF.NativeTypes.Generation.ModalChecking
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingIsolation
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingWrongRHS
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCoverage
-import Mettapedia.OSLF.NativeTypes.Generation.ModalFormation
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
-import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodes
-import Mettapedia.OSLF.NativeTypes.Generation.ReadoutSound
-import Mettapedia.OSLF.NativeTypes.Generation.SchemaAdmission
-import Mettapedia.OSLF.NativeTypes.Generation.Schemas
-import Mettapedia.OSLF.NativeTypes.Generation.StructuralCodes
-import Mettapedia.OSLF.NativeTypes.Generation.Core
-import Mettapedia.OSLF.NativeTypes.Generation.BindingCenter
-import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
-import Mettapedia.OSLF.NativeTypes.Generation.BindingEquationControls
-import Mettapedia.OSLF.NativeTypes.Generation.BindingStability
-import Mettapedia.OSLF.NativeTypes.Generation.BindingStabilityControls
-import Mettapedia.OSLF.NativeTypes.Generation.BudgetControls
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedCenter
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedCenterControls
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedModalCenter
-import Mettapedia.OSLF.NativeTypes.Generation.Checking
-import Mettapedia.OSLF.NativeTypes.Generation.Controls
-import Mettapedia.OSLF.NativeTypes.Generation.GuardControls
-import Mettapedia.OSLF.NativeTypes.Generation.GuardedCenter
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer
-import Mettapedia.OSLF.NativeTypes.Modal.Annotations
-import Mettapedia.OSLF.NativeTypes.Modal.CatalogueCoverage
-import Mettapedia.OSLF.NativeTypes.Modal.Comparison
-import Mettapedia.OSLF.NativeTypes.Modal.ConditionalControls
-import Mettapedia.OSLF.NativeTypes.Modal.ContextControls
-import Mettapedia.OSLF.NativeTypes.Modal.ContextEquations
-import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
-import Mettapedia.OSLF.NativeTypes.Modal.DescentAnnotations
-import Mettapedia.OSLF.NativeTypes.Modal.Equations
-import Mettapedia.OSLF.NativeTypes.Modal.Formation
-import Mettapedia.OSLF.NativeTypes.Modal.HiddenAssignments
-import Mettapedia.OSLF.NativeTypes.Modal.Instantiation
-import Mettapedia.OSLF.NativeTypes.Modal.NativeElimination
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEvidence
-import Mettapedia.OSLF.NativeTypes.Modal.Possibility
-import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
-import Mettapedia.OSLF.NativeTypes.Modal.ProgramCarrierControls
-import Mettapedia.OSLF.NativeTypes.Modal.ProgramCarriers
-import Mettapedia.OSLF.NativeTypes.Modal.Rules
-import Mettapedia.OSLF.NativeTypes.Modal.SourceCarrierControls
-import Mettapedia.OSLF.NativeTypes.Modal.SourceCarriers
-import Mettapedia.OSLF.NativeTypes.Modal.SourceControls
-import Mettapedia.OSLF.NativeTypes.Modal.SourceIntroduction
-import Mettapedia.OSLF.NativeTypes.Modal.SourceProfile
-import Mettapedia.OSLF.NativeTypes.Structural.ObservationControls
-import Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTables
-import Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTablesControls
-import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodeControls
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.CommunicationGeometry
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityBinding
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityConsumer
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.SchemaConsumer
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Checker
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Completeness
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Licensed
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Source
-import Mettapedia.OSLF.NativeTypes.Generation.Occurrences
-import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Controls
-import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.NameBridge
-import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Typing
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.GeneratedCodes
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.LambdaControls
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeCodes
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeIntroduction
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeTransport
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.PropositionalCodes
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Slots
-import Mettapedia.OSLF.NativeTypes.SortProfiles.SiteInterfaces
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Inhabitation
-import Mettapedia.OSLF.NativeTypes.Generation.ObservationBoundary
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.AdmissionControls
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Codes
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Formation
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Laws
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.ModalCodes
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.RhoControls
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Syntax
-import Mettapedia.OSLF.NativeTypes.Structural.AC
-import Mettapedia.OSLF.NativeTypes.Structural.ComponentReadout
-import Mettapedia.OSLF.NativeTypes.Structural.Controls
-import Mettapedia.OSLF.NativeTypes.Structural.DecompositionControls
-import Mettapedia.OSLF.NativeTypes.Structural.DecompositionReadout
-import Mettapedia.OSLF.NativeTypes.Structural.Execution
-import Mettapedia.OSLF.NativeTypes.Structural.Formers
-import Mettapedia.OSLF.NativeTypes.Structural.FrontierReadout
-import Mettapedia.OSLF.NativeTypes.Structural.Logic
-import Mettapedia.OSLF.NativeTypes.Structural.PropositionalReadout
-import Mettapedia.OSLF.NativeTypes.Structural.RhoSpatial
-import Mettapedia.OSLF.NativeTypes.Structural.Semantics
-import Mettapedia.OSLF.NativeTypes.Structural.SpatialDeclarations
-import Mettapedia.OSLF.NativeTypes.Structural.SpatialLaws
-import Mettapedia.OSLF.NativeTypes.Structural.SpatialSplitReadout
-import Mettapedia.OSLF.NativeTypes.Structural.SplitReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.RuntimeControls
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.LambdaFormation
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.LetCaseFormation
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.MachineFormation
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.Policies
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.Receipts
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.RuntimeBatches.SharedFormation
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.CenterStability
+public import Mettapedia.OSLF.NativeTypes.Generation.Authored
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeRuntimeControls
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.EmptyAmbient
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.ValueRepresentation
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.ActiveSystem
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.BindingCodec
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.BindingControls
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerOrigins
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerRenaming
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerSemantics
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardControls
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardDescent
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardedExecution
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardedSource
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.NullaryGuards
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Boundaries
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Controls
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Formation
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.GraphLaws
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Source
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Stability
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableConsequences
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableControls
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableGraphLaws
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableQuotient
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableSource
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableSubstitution
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.ArrowControls
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.ArrowFormation
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.BetaChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Checking
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Coverage
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.PendingControls
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Schemas
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Sources
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.SubstitutionControls
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.SubstitutionFormation
+public import Mettapedia.OSLF.NativeTypes.Generation.EquationAdmission
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingIsolation
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingWrongRHS
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCoverage
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalFormation
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
+public import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodes
+public import Mettapedia.OSLF.NativeTypes.Generation.ReadoutSound
+public import Mettapedia.OSLF.NativeTypes.Generation.SchemaAdmission
+public import Mettapedia.OSLF.NativeTypes.Generation.Schemas
+public import Mettapedia.OSLF.NativeTypes.Generation.StructuralCodes
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingCenter
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingEquationControls
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingStability
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingStabilityControls
+public import Mettapedia.OSLF.NativeTypes.Generation.BudgetControls
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedCenter
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedCenterControls
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedModalCenter
+public import Mettapedia.OSLF.NativeTypes.Generation.Checking
+public import Mettapedia.OSLF.NativeTypes.Generation.Controls
+public import Mettapedia.OSLF.NativeTypes.Generation.GuardControls
+public import Mettapedia.OSLF.NativeTypes.Generation.GuardedCenter
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer
+public import Mettapedia.OSLF.NativeTypes.Modal.Annotations
+public import Mettapedia.OSLF.NativeTypes.Modal.CatalogueCoverage
+public import Mettapedia.OSLF.NativeTypes.Modal.Comparison
+public import Mettapedia.OSLF.NativeTypes.Modal.ConditionalControls
+public import Mettapedia.OSLF.NativeTypes.Modal.ContextControls
+public import Mettapedia.OSLF.NativeTypes.Modal.ContextEquations
+public import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+public import Mettapedia.OSLF.NativeTypes.Modal.DescentAnnotations
+public import Mettapedia.OSLF.NativeTypes.Modal.Equations
+public import Mettapedia.OSLF.NativeTypes.Modal.Formation
+public import Mettapedia.OSLF.NativeTypes.Modal.HiddenAssignments
+public import Mettapedia.OSLF.NativeTypes.Modal.Instantiation
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeElimination
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEvidence
+public import Mettapedia.OSLF.NativeTypes.Modal.Possibility
+public import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
+public import Mettapedia.OSLF.NativeTypes.Modal.ProgramCarrierControls
+public import Mettapedia.OSLF.NativeTypes.Modal.ProgramCarriers
+public import Mettapedia.OSLF.NativeTypes.Modal.Rules
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceCarrierControls
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceCarriers
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceControls
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceIntroduction
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceProfile
+public import Mettapedia.OSLF.NativeTypes.Structural.ObservationControls
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTables
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTablesControls
+public import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodeControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.CommunicationGeometry
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityBinding
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityConsumer
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.SchemaConsumer
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Checker
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Completeness
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Licensed
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Source
+public import Mettapedia.OSLF.NativeTypes.Generation.Occurrences
+public import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Controls
+public import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.NameBridge
+public import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Typing
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.GeneratedCodes
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.LambdaControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeCodes
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeIntroduction
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeTransport
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.PropositionalCodes
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Slots
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.SiteInterfaces
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Inhabitation
+public import Mettapedia.OSLF.NativeTypes.Generation.ObservationBoundary
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.AdmissionControls
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Codes
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Formation
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Laws
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.ModalCodes
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.RhoControls
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Syntax
+public import Mettapedia.OSLF.NativeTypes.Structural.AC
+public import Mettapedia.OSLF.NativeTypes.Structural.ComponentReadout
+public import Mettapedia.OSLF.NativeTypes.Structural.Controls
+public import Mettapedia.OSLF.NativeTypes.Structural.DecompositionControls
+public import Mettapedia.OSLF.NativeTypes.Structural.DecompositionReadout
+public import Mettapedia.OSLF.NativeTypes.Structural.Execution
+public import Mettapedia.OSLF.NativeTypes.Structural.Formers
+public import Mettapedia.OSLF.NativeTypes.Structural.FrontierReadout
+public import Mettapedia.OSLF.NativeTypes.Structural.Logic
+public import Mettapedia.OSLF.NativeTypes.Structural.PropositionalReadout
+public import Mettapedia.OSLF.NativeTypes.Structural.RhoSpatial
+public import Mettapedia.OSLF.NativeTypes.Structural.Semantics
+public import Mettapedia.OSLF.NativeTypes.Structural.SpatialDeclarations
+public import Mettapedia.OSLF.NativeTypes.Structural.SpatialLaws
+public import Mettapedia.OSLF.NativeTypes.Structural.SpatialSplitReadout
+public import Mettapedia.OSLF.NativeTypes.Structural.SplitReadout
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

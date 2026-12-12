@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.VectorContainerPositionPrograms
-import Mettapedia.Logic.HOL.OrderedPositionPrograms
-import Mettapedia.TypeTheory.IndexedPositiveContainerPositions
-import Mettapedia.Logic.HOL.SuccessorOrder
-import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
+module
+
+public import Mettapedia.Logic.HOL.VectorContainerPositionPrograms
+public import Mettapedia.Logic.HOL.OrderedPositionPrograms
+public import Mettapedia.TypeTheory.IndexedPositiveContainerPositions
+public import Mettapedia.Logic.HOL.SuccessorOrder
+public import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
 
 /-!
 # Position guards for the registered indexed Vector container
@@ -12,6 +14,8 @@ the actual registered code's selected natural-slot decoder and child index.
 Lengths zero, two and three distinguish an empty position fibre and a boundary
 that moves with constructor data. The Boolean false index is refused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

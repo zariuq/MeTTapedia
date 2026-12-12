@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobFiniteWork
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobFiniteWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
 
 /-!
 # Schema-derived finite work for every actual authored equation job
@@ -10,6 +12,9 @@ therefore has an executable work bound with no finite carrier, execution rank,
 answer list or completeness hypothesis supplied by its caller. Its result is
 settled; unresolved obligations remain explicit and prevent completeness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

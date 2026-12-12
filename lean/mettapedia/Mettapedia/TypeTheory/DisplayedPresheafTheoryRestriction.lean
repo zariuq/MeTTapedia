@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
-import Mettapedia.TypeTheory.DisplayedPresheafPi
-import Mettapedia.TypeTheory.DependentProductNativeComparison
-import Mettapedia.TypeTheory.DependentProductRestrictionCoverage
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
+public import Mettapedia.TypeTheory.DisplayedPresheafPi
+public import Mettapedia.TypeTheory.DependentProductNativeComparison
+public import Mettapedia.TypeTheory.DependentProductRestrictionCoverage
 
 /-!
 # Theory change in the shared dependent native model
@@ -12,6 +14,9 @@ and dependent sums retain both components. The dependent-product comparison
 is induced by the already chosen indexed right adjoint. Context substitution
 and changing the syntax category remain different operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CanonicalZABERMInterface
+module
+
+public import Mettapedia.Computability.PNP.CanonicalZABERMInterface
 
 /-!
 # P vs NP crux: noninjective shared `z` extractors already block exact surjectivity
@@ -12,6 +14,8 @@ That is already enough to block surjectivity on the full exact rule class:
 there are Boolean rules on the exact surface that separate two such colliding
 points, but no predictor realized by the route can do so.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContextMetric
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoMetric
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBlockMetric
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpineControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryObservationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContextMetric
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoMetric
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBlockMetric
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpineControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryObservationControls
 
 /-!
 # Compiler metric controls at concrete programs
@@ -15,6 +17,9 @@ blocked free reference have weak public-return distance one at actual rho
 states. Finally, the existing four-step scope initialization witnesses why
 primitive target readiness cannot replace block/weak observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

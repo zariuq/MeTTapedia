@@ -8,8 +8,11 @@ Verifies that every function name exists in the signature,
 arity matches, and child result categories match expected argument categories.
 Literals (str/int/float) pass through as-is. Meta variables are rejected.
 -/
+module
 
-import GFCore.Syntax
+public import GFCore.Syntax
+
+@[expose] public section
 
 namespace GFCore
 

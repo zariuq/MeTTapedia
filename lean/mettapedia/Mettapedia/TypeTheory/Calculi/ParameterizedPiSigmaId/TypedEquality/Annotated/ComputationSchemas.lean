@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
 
 /-!
 # The declared computations as rewrite schemas
@@ -25,6 +27,8 @@ Every left side of these schemas is first-order; for a given package they are
 checked left-linear by evaluation. The schemas are read off the computations'
 own data: nothing is restated per constant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

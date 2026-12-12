@@ -1,6 +1,13 @@
-import Mettapedia.Languages.Lean.Recursion.FuelCore
+module
+
+public import Mettapedia.Languages.Lean.Recursion.FuelCore
+-- simp unfolds List.mergeSort in the derived fuel equations; the derivation reads Nat.gcd's source body
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Gcd
 
 /-! Source-derived fuel interfaces, including the bound and refusal controls. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Recursion.FuelDerivedControls
 

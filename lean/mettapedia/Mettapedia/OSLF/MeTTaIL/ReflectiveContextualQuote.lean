@@ -1,7 +1,45 @@
-import Mathlib.Data.Fintype.EquivFin
-import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
-import Mettapedia.OSLF.MeTTaIL.ReflectiveQuoteAdmission
-import Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
+module
+
+public import Mathlib.Data.Fintype.EquivFin
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveQuoteAdmission
+public import Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
+
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
+import all Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveQuoteAdmission
+import all Mathlib.Data.Fintype.EquivFin
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.List.Sort
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+@[expose] public section
 
 /-!
 # Contextual quotation: the core of reflective substitution and its views
@@ -164,7 +202,7 @@ theorem instantiate_eq (declaration : ReflectivePresentationDecl) (depth : Nat)
     (replacement body : Pattern) :
     instantiate declaration depth replacement body =
       substituteResolved declaration (lowering replacement) depth
-        (resolveQuotes declaration body) := rfl
+        (resolveQuotes declaration body) := by rfl
 
 /-! ## The core and its views -/
 
@@ -1151,7 +1189,7 @@ theorem everyQuotationList_iff (declaration : ReflectivePresentationDecl) (test 
 
 /-- **The admission restriction**: no genuine quotation mentions the eliminated
 binder. -/
-def Sealed (declaration : ReflectivePresentationDecl) (depth : Nat) (body : Pattern) : Prop :=
+@[expose] def Sealed (declaration : ReflectivePresentationDecl) (depth : Nat) (body : Pattern) : Prop :=
   everyQuotation declaration (fun level payload => !mentions level payload) depth
     (resolveQuotes declaration body) = true
 
@@ -1847,11 +1885,11 @@ theorem substituteUnder_respects (scope : QuoteScope) (depth : Nat) (replacement
 
 theorem substituteUnder_closed (depth : Nat) (replacement body : Pattern) :
     substituteUnder declaration .closed depth replacement body =
-      instantiate declaration depth replacement body := rfl
+      instantiate declaration depth replacement body := by rfl
 
 theorem substituteUnder_apply (depth : Nat) (replacement body : Pattern) :
     substituteUnder declaration (.reaching .apply) depth replacement body =
-      applyView declaration depth replacement body := rfl
+      applyView declaration depth replacement body := by rfl
 
 theorem substituteUnder_freeze (depth : Nat) (frozen : FrozenSpelling) (replacement body : Pattern) :
     substituteUnder declaration (.reaching (.freeze frozen)) depth replacement body =
@@ -1942,7 +1980,7 @@ end Declared
 section Controls
 
 /-- One carrier: names and processes share a sort. -/
-private def oneCarrier : ReflectivePresentationDecl where
+def oneCarrier : ReflectivePresentationDecl where
   name := "oneCarrier"
   processSort := "Term"
   nameSort := "Term"
@@ -1954,14 +1992,14 @@ private def oneCarrier : ReflectivePresentationDecl where
   -- Closed: the baseline; each view below is passed to the operations explicitly.
   quoteScope := .closed
 
-private def quoteOf (process : Pattern) : Pattern := .apply "Quote" [process]
-private def dropOf (name : Pattern) : Pattern := .apply "Drop" [name]
-private def par (first second : Pattern) : Pattern := .collection .hashBag [first, second] none
-private def nil : Pattern := .apply "Nil" []
+def quoteOf (process : Pattern) : Pattern := .apply "Quote" [process]
+def dropOf (name : Pattern) : Pattern := .apply "Drop" [name]
+def par (first second : Pattern) : Pattern := .collection .hashBag [first, second] none
+def nil : Pattern := .apply "Nil" []
 private def f (argument : Pattern) : Pattern := .apply "F" [argument]
 private def lam (body : Pattern) : Pattern := .lambda none body
 /-- The replacement: the quotation of `G(g)`. -/
-private def received : Pattern := quoteOf (.apply "G" [.fvar "g"])
+def received : Pattern := quoteOf (.apply "G" [.fvar "g"])
 
 /-- `*@(*y | 0)`: the name equations resolve the quotation first, so the body is
 the drop `*y`, which receives the replacement under every view. -/
@@ -2113,7 +2151,7 @@ example : scopeAdmits oneCarrier (.reaching .apply) 0 quotedDrop = true := rfl
 /-! ### Admission and the declared equations -/
 
 /-- `@(*y)`: by the quote-drop equation, the name `y`. -/
-private def quotedBinder : Pattern := quoteOf (dropOf (.bvar 0))
+def quotedBinder : Pattern := quoteOf (dropOf (.bvar 0))
 
 /-- `F(@(λ. *0) | *@(*y))`: `sealedBody` respelled by commutativity and the
 quote-drop equation. -/
@@ -2183,7 +2221,7 @@ example : everyQuotation oneCarrier (fun level payload => !mentions level payloa
 
 /-- `@(*(y | 0) | *y)`: one genuine quotation spells the binder's drop twice,
 once through the unit. It is resolved. -/
-private def twoSpellings : Pattern := quoteOf (par (dropOf (par (.bvar 0) nil)) (dropOf (.bvar 0)))
+def twoSpellings : Pattern := quoteOf (par (dropOf (par (.bvar 0) nil)) (dropOf (.bvar 0)))
 
 /-- `instantiate` keeps both spellings; the traversal with `keepIndex` writes
 both as `*y`, which is equal modulo the equations. -/

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Erlang.PatternMatching
+module
+
+public import Mettapedia.Languages.Erlang.PatternMatching
 
 /-! Successful Core patterns supply exactly their declared number of fresh
 slots. Pinned outer slots supply none; aliases supply the whole value before
 the inner pattern's bindings. A pinned slot matches only its own binding. This source property does not assume the
 shared GSLT matcher or frontend lowering. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

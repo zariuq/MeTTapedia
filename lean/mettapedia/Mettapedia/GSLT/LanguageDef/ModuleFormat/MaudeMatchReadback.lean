@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatching
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatchValues
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatching
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatchValues
 
 /-! First-order captures decode to source valuations. A successful sorted
 row match and its instantiated contractum therefore determine a typed source
 instance. The valuation is read from the returned bindings, not supplied by
 the producer being checked. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

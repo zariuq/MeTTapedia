@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedRemovalExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCleanup
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedFrame
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedRemovalExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedFrame
 
 /-!
 # Live captured cleanup queries
@@ -12,6 +14,9 @@ payloads which have already disappeared from the target. Each packet carries
 the reply of its own removal, so a repeated payload's later removals reply
 false.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

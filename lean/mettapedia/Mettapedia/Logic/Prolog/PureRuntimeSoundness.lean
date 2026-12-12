@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Prolog.PureRuntime
-import Mettapedia.Logic.LP.RuntimeUnificationSoundness
+module
+
+public import Mettapedia.Logic.Prolog.PureRuntime
+public import Mettapedia.Logic.LP.RuntimeUnificationSoundness
 
 /-!
 # Soundness of the canonical pure Prolog entrypoint
@@ -8,6 +10,9 @@ The theorem in this module does not restate resolution.  It transports the
 already-proved `Logic.LP.runtimeAnswer_leastModel` theorem through the exact
 pure projection of `Logic.Prolog.Goal` and `Logic.Prolog.Program`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.PureRuntime
 

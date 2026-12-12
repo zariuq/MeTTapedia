@@ -1,5 +1,7 @@
-import ProbabilityTheory.Cox
-import Mettapedia.ProbabilityTheory.Cox.Regraduation
+module
+
+public import ProbabilityTheory.Cox
+public import Mettapedia.ProbabilityTheory.Cox.Regraduation
 
 /-!
 # Cox probability foundations

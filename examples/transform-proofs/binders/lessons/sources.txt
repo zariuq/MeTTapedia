@@ -1,0 +1,12 @@
+# lesson | source file in MettaKernel/Curriculum | first line | last line  (the statement and its proof there)
+lean16-binders|Lean/16_binders_debruijn.lean|24|43
+lean14-eta|Lean/14_proof_irrelevance_eta.lean|13|13
+hol06-beta|HOL/HOL06_lcf_kernelScript.sml|11|11
+icl03-beta|Coq/ICL03_def_vs_prop_equality.v|11|11
+lean03-exists-zero|Lean/03_propositions.lean|32|32
+lean03-exists-elim|Lean/03_propositions.lean|34|37
+hol04-pred-mono|HOL/HOL04_higher_orderScript.sml|5|9
+megalodon01-truei|Megalodon/01_basics.mg|13|15
+megalodon02-test-witness|Megalodon/02_tactics.mg|74|79
+megalodon03-subq-ref|Megalodon/03_sets.mg|74|78
+megalodon03-subq-tra|Megalodon/03_sets.mg|80|88

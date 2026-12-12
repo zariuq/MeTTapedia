@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.LazyRankFamilies
+module
+
+public import Mettapedia.Algorithms.LazyRankFamilies
 
 /-!
 # Truncating child caches for Cartesian derivations
@@ -8,6 +10,8 @@ Here independently valid child prefixes supply distinct cheap replacements
 for omitted parent derivations. This proves that bounded child caches suffice
 for lazy parent selection; optimality is not assumed as an algorithm premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

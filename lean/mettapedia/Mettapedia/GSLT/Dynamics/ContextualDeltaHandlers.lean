@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
-import Mettapedia.GSLT.Dynamics.MonotoneWorldHandler
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+public import Mettapedia.GSLT.Dynamics.MonotoneWorldHandler
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Contextual delta handlers
@@ -20,6 +22,8 @@ The resolver returns an `Option`: incompatible deltas remain unresolved.  A
 join-semilattice supplies the monotone-union instance.  A first-occurrence
 resolver is proved inadmissible for unordered alternatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionMachine
-import Mettapedia.OSLF.MeTTaIL.CanonicalCompare
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionMachine
+public import Mettapedia.OSLF.MeTTaIL.CanonicalCompare
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
 
 /-!
 # Name-table support retained by recursive matching
@@ -10,6 +12,9 @@ new target names: child tasks inspect subterms and collection allocations
 remove or retain existing elements. This keeps the table obligation local to
 the original input, rather than assuming it for a whole future run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

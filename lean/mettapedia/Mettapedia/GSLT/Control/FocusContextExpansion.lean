@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.Control.AuthoredFocusSemantics
+module
+
+public import Mettapedia.GSLT.Control.AuthoredFocusSemantics
 
 /-! # Elaborating a named seq directive into typed visual contexts -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Named
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Declaration (FieldContext fieldContexts)
 open Focus (Mark)
 
-private def markAt (row : FieldContext) (q : Nat) : Mark :=
+def markAt (row : FieldContext) (q : Nat) : Mark :=
   if q = row.hole then .hole else if q ∈ row.prerequisites then .value else .wildcard
 
 def display (arity : Nat) (row : FieldContext) := List.ofFn fun i : Fin arity => markAt row i

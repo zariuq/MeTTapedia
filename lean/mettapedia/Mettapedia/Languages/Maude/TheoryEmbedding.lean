@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Maude.HookedEquivalence
+module
+
+public import Mettapedia.Languages.Maude.HookedEquivalence
 
 /-! Inclusion of sorted declarations and authored equations. The embedding
 transports the actual conditional derivation, including every premise, into
 the enlarged imported theory. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

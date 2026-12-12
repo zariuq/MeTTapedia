@@ -1,5 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceReception
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeclarationsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceReception
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeclarationsControls
+-- Kernel evaluation in this file needs these upstream bodies (copied from sibling NumberedSourceDeclarationsControls).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Prelude
+import all Lean.Data.Json.Basic
 
 /-!
 # Mixed reception on the same carried input
@@ -9,6 +20,8 @@ auxiliary type fixture. Source records, intermediate registries and both type
 outputs pass through the mixed dispatcher. The input window is finite; missing
 or unsupported records do not establish semantic source refusal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

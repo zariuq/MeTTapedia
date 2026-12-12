@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCategory
-import Mettapedia.GSLT.Core.ContextualComprehension
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCategory
+public import Mettapedia.GSLT.Core.ContextualComprehension
 
 /-!
 # Categories with families from the actual dependent contexts
@@ -11,6 +13,8 @@ into the common CwF interface without changing either judgment relation.
 The formation-sensitive and typed-equality presentations remain distinct.
 No equality of conversion theories is asserted by this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetObjects
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFoldComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetObjects
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFoldComparison
 
 /-!
 # Change of target for the actual free firing-tree fold
@@ -8,6 +10,9 @@ At every stage of the new target, a represented firing-tree arrow is the
 image of the original operational fold applied to its new generalized point.
 This includes stages outside the image of the target-change functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

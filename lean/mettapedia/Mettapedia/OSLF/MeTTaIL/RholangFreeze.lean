@@ -1,5 +1,17 @@
-import Mettapedia.OSLF.MeTTaIL.RholangReaching
-import Mettapedia.GSLT.Contracts.PaperRhoNamed
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RholangReaching
+public import Mettapedia.GSLT.Contracts.PaperRhoNamed
+
+import all Mettapedia.OSLF.MeTTaIL.RholangReaching
+import all Mettapedia.GSLT.Contracts.PaperRhoNamed
+import all Init.WF
+import all Init.SizeOf
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Legacy
+
+@[expose] public section
 
 /-!
 # Rholang's core with the freeze view
@@ -31,7 +43,8 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.Rholang.Freeze
 
-open _root_.Mettapedia.OSLF.MeTTaIL.Syntax Reflection ReflectiveSubstitution ReflectiveContextualQuote
+open _root_.Mettapedia.OSLF.MeTTaIL.Syntax Reflection ReflectiveSubstitution
+open _root_.Mettapedia.OSLF.MeTTaIL.ReflectiveContextualQuote hiding received
 open Mettapedia.GSLT.LanguageDef Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
 open Mettapedia.GSLT.Contracts.PaperRho
@@ -192,8 +205,11 @@ theorem compilation_complete : plan.complete = true := by
     rfl
   have ruleChecks : (GeneralExecutionAdmission.selectedRules snapshot permissions).flatMap
       (fun (rule, index) => GeneralExecutionAdmission.ruleObligations snapshot index rule) = [] := by
+    have scopedChecked : GeneralExecutionAdmission.scopedPremisesChecked language GeneralRho.comm
+        GeneralRho.declaration.binding = true :=
+      GeneralExecutionAdmission.scopedPremisesChecked_of_noScopedStep _ _ _ rfl
     rw [selected_rules]
-    simp only [List.flatMap_cons, List.flatMap_nil, GeneralExecutionAdmission.ruleObligations,
+    simp only [List.flatMap_cons, List.flatMap_nil, GeneralExecutionAdmission.ruleObligations, scopedChecked,
       show snapshot.language = language from rfl, binding_compiled,
       show GeneralRho.declaration.binding.elaborate GeneralRho.comm = GeneralRho.comm from rfl,
       show GeneralRho.declaration.binding.spec = Mettapedia.GSLT.Examples.ScopedRhoBinding.scopedCommBindingSpec

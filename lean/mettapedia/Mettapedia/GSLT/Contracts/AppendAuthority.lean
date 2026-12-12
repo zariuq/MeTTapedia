@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Contracts.RelyGuaranteeClaims
-import Mettapedia.GSLT.Contracts.AuthorityControls
-import Mettapedia.GSLT.Contracts.CoordinationFreedom
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mettapedia.GSLT.Contracts.RelyGuaranteeClaims
+public import Mettapedia.GSLT.Contracts.AuthorityControls
+public import Mettapedia.GSLT.Coordination.CoordinationFreedom
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Append and monotone-read authority: when appends coordinate freely
@@ -43,9 +45,9 @@ appending and monotone reading occupy.
 ## Presence-only rules hold append rights
 
 Every step of a presence-only rule
-(`Mettapedia.GSLT.Contracts.Coordination.PresenceOnly`) lies within the guarantee
+(`Mettapedia.GSLT.Coordination.CoordinationFreedom.PresenceOnly`) lies within the guarantee
 of an appender (`presenceOnly_step_within_append`).  The coordination freedom of
-such programs (`Mettapedia.GSLT.Contracts.Coordination.coordinationFree_of_presenceOnly`)
+such programs (`Mettapedia.GSLT.Coordination.CoordinationFreedom.coordinationFree_of_presenceOnly`)
 and the coexistence of their rights are two sides of one condition, the
 condition of the CALM theorem.
 
@@ -53,6 +55,8 @@ What remains outside: appends that must also keep a key unique, respect a quota,
 or be received by a consuming reader are not appends in this sense; the first two
 make predicate queries of the store, and a consuming receive writes it fully.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -309,7 +313,7 @@ def ofAccessHom : Hom Mettapedia.GSLT.Contracts.Access Rights where
 /-- **Every step of a presence-only rule lies within the guarantee of an
 appender.** -/
 theorem presenceOnly_step_within_append {α : Type u} [CompleteLattice α] {ι : Type u}
-    {rules : ι → α → α} (presence : Mettapedia.GSLT.Contracts.Coordination.PresenceOnly rules)
+    {rules : ι → α → α} (presence : Mettapedia.GSLT.Coordination.CoordinationFreedom.PresenceOnly rules)
     (rule : ι) (store : α) :
     (toClaim appender : RGClaim α).guarantee store (rules rule store) :=
   presence.inflationary rule store

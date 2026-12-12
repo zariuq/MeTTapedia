@@ -1,6 +1,47 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintReadout
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingAnswerTransport
-import Lean.Elab.Tactic.Cbv
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintReadout
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintReadout
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingAnswerTransport
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingAnswerTransport
+public import Lean.Elab.Tactic.Cbv
+import all Mettapedia.Languages.MeTTa.PeTTa.AnswerReadout
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlanConstraintAdmission
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+import all Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
+import all Mettapedia.Logic.LP.MutualInstantiation
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlanGate
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingSpec
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintRefusal
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixScopes
+import all Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
+import all Mettapedia.Data.List.FirstOccurrence
+import all Mettapedia.Logic.LP.UnificationIdempotence
+import all Mettapedia.Logic.LP.UnificationRenaming
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlan
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingReturns
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintPreservation
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransitionPreservation
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+import all Mettapedia.Logic.LP.TotalUnification
+import all Mettapedia.Logic.LP.UnificationOccurs
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingPhases
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintPresentation
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingPreservation
+import all Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+import all Mettapedia.Languages.ProcessCalculi.MORK.Syntax
+import all Mettapedia.Data.FreshString
+import all Mettapedia.Logic.LP.MMMeasure
+import all Mettapedia.Logic.LP.UnificationComplete
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+import all Mettapedia.Languages.MeTTa.PeTTa.Streaming
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingContinuationScopes
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrimitiveScopes
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+import all Mettapedia.Logic.LP.Unification
+import all Mettapedia.Logic.LP.UnificationMGU
+import all Mettapedia.Tools.ExposedRepr
 
 /-!
 # Different actual representatives, one shared observation
@@ -10,6 +51,9 @@ y=x in the other. Their actual readouts differ, while the general MGU bridge
 proves equality of joint observations. Caller controls retain both the inverse
 basis and branch bindings instead of executing displayed labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.GuardTiming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.GuardTiming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingControls
 
 /-!
 # Guard-timing controls on the supplied world event families
@@ -9,6 +11,8 @@ The existing token program supplies a positive event before the tells. These
 are firing comparisons; fork and other structural world moves are not
 silently classified as local firings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

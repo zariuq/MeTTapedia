@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeclaredBindingContextTransport
-import Mettapedia.OSLF.Syntax.LambdaIntrinsicPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.DeclaredBindingContextTransport
+public import Mettapedia.OSLF.Syntax.LambdaIntrinsicPresentation
 
 /-!
 # Derived binding reduction and an actual lambda-equation model
@@ -11,6 +13,9 @@ substitution-compatible denotation. Administrative result erasure preserves
 raw lowering; consuming a `where` performs beta, preserving equation-class
 denotation while advancing the reduction observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -170,7 +175,7 @@ def valuation {Γ : Ctx Target.sig} (body : Term Target.sig (.term :: Γ) .term)
   | ⟨1, _⟩ => value
   | ⟨_ + 2, impossible⟩ => by simp [metas, LambdaIntrinsicPresentation.metas] at impossible
 
-private def emptyEnvironment (Γ : Ctx Target.sig) : Sub Target.sig [] Γ :=
+def emptyEnvironment (Γ : Ctx Target.sig) : Sub Target.sig [] Γ :=
   fun _ x => nomatch x
 
 theorem instantiate_lhs {Γ : Ctx Target.sig}

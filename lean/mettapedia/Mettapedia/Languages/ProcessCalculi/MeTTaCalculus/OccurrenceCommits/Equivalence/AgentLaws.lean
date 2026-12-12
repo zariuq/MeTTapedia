@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.Gaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.Gaps
 
 /-!
 # Laws of `await`, `whenever` and `choose`
@@ -49,6 +51,8 @@ every admissible class.
   equivalence here interleaves single commits; telling the two apart needs a true-concurrency
   equivalence (steps labelled by sets of independent commits).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

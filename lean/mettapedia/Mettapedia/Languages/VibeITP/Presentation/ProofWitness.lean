@@ -1,5 +1,10 @@
-import Mettapedia.Languages.VibeITP.Presentation.DefinitionSignature
-import Mettapedia.Languages.VibeITP.Presentation.LiteralCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.DefinitionSignature
+public import Mettapedia.Languages.VibeITP.Presentation.LiteralCorrespondence
+import all Mettapedia.Languages.VibeITP.Presentation.LiteralProgram
+
+@[expose] public section
 
 /-!
 # Supplied static Vibe proofs
@@ -234,3 +239,5 @@ theorem derives_iff_checked {theory : Spec.Theory} {allocated : Nat} (hosted : H
     exact ProofWitness.check_sound checked
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalProofs
+
+end

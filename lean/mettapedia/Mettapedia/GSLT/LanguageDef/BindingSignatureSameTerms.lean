@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureTransport
 
 /-!
 # Binding-signature transport across presentations with the same constructors
@@ -9,6 +11,8 @@ signatures then have a strict operator map, even when there is no structural
 language morphism preserving the two rule inventories. This map transports
 syntax and substitution only; it is not an operational simulation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax
 

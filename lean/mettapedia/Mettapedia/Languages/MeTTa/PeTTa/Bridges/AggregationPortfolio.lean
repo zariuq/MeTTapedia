@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationWordBridge
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationWordBridge
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # Source-derived additive word workers in an observation-qualified portfolio
@@ -14,6 +16,9 @@ This covers the existing additive source fragment and value-observed IR batch.
 It does not extend extraction to arbitrary fold bodies or identify IR steps
 with source evaluator budgets. Those remain separate parts of the compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

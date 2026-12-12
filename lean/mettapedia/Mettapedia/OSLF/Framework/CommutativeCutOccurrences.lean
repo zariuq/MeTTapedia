@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.CommutativeCutReactiveSystem
+module
+
+public import Mettapedia.OSLF.Framework.CommutativeCutReactiveSystem
 
 /-!
 # Selected raw positions and their actual minimal interaction firings
@@ -11,6 +13,8 @@ positions remain receipt data even when AC1 identifies their contexts and
 complete result classes. This selector covers actual subtrees; arbitrary
 AC1 rearrangements still use the more general equation-bearing receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

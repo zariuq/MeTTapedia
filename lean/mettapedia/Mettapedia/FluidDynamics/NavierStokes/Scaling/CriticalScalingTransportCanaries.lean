@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 
 /-!
 # Navier-Stokes critical-scaling transport canaries
@@ -8,6 +10,8 @@ averaged-equation route.  The gate requires source and transported diagnostics
 that are critical-or-better, preservation of the finite scaling numerator, and
 the critical-scaling transport witness itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

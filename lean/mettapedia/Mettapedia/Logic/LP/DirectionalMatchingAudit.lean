@@ -1,10 +1,12 @@
-import Mettapedia.Logic.LP.MatchingControls
-import Mettapedia.Logic.LP.RigidUnificationControls
-import Mettapedia.Logic.LP.VariantMatchingControls
-import Mettapedia.Logic.LP.ClauseSubsumptionControls
-import Mettapedia.Logic.LP.ClauseSubsumptionEnumeration
-import Mettapedia.Logic.LP.DirectionalMatchingScope
-import Mettapedia.Logic.LP.DirectionalMatchingSearch
+module
+
+public import Mettapedia.Logic.LP.MatchingControls
+public import Mettapedia.Logic.LP.RigidUnificationControls
+public import Mettapedia.Logic.LP.VariantMatchingControls
+public import Mettapedia.Logic.LP.ClauseSubsumptionControls
+public import Mettapedia.Logic.LP.ClauseSubsumptionEnumeration
+public import Mettapedia.Logic.LP.DirectionalMatchingScope
+public import Mettapedia.Logic.LP.DirectionalMatchingSearch
 
 /-!
 # Dependency audit for directional matching
@@ -13,6 +15,9 @@ These are laws about the executable first-order models. The native graph
 implementation has separate correspondence and ownership tests; importing this
 module does not prove a C translation or a garbage collector correct.
 -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Logic.LP.matchTerm_sound
 #print axioms Mettapedia.Logic.LP.matchAtom_sound

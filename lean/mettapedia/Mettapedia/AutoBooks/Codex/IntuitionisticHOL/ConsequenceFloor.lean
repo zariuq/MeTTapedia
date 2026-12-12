@@ -1,6 +1,10 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SemanticConsequenceBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzCompletenessBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModelCountermodel
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SemanticConsequenceBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzCompletenessBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModelCountermodel
+
+@[expose] public section
 
 /-!
 On 2026-10-20 the `awodey_butz_completeness*` theorems used here were renamed
@@ -377,3 +381,5 @@ def closedFrontierFloor (F : CompletenessFrontier Const []) :
 end CompletenessFrontier
 
 end Mettapedia.AutoBooks.Codex.IntuitionisticHOL
+
+end

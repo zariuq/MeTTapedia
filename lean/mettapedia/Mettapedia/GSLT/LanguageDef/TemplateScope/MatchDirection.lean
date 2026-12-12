@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRun
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Surface
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRun
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Surface
 
 /-!
 # Template scope: which side of a `let` may be filled
@@ -69,6 +71,8 @@ reading of the same three fields.
 * `run_sublist_runDir` — **both sides only adds answers**: when both runs are
   defined, the pattern-only bag is a sublist of the both-sides bag.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Closed semantic terms from executable checks
@@ -8,6 +10,8 @@ of five conditions, each of which has an executable test.  This module
 packages the tests, so that a concrete term of an authored language can be
 placed in its carrier by evaluation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

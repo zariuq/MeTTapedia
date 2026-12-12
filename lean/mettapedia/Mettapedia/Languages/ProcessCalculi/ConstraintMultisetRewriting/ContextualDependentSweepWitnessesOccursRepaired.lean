@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursOuter
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursStuck
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursOuter
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursStuck
 
 /-!
 # The repair of the witness, as kernel statements
@@ -8,6 +10,9 @@ On `λ x. Q x ≐ λ x. Π (y : A). Q y` the family with the occurs rule at a bo
 at budget 16 (`boundOccurs_bound_refuted`). So the store is in the fragment, has no solution, the family below is
 stuck on it, and this family refutes it (`boundOccurs_repaired`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

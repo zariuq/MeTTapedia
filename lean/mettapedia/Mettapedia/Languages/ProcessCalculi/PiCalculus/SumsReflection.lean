@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Sums
-import Mettapedia.OSLF.MeTTaIL.MatchReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Sums
+public import Mettapedia.OSLF.MeTTaIL.MatchReflection
 
 /-!
 # The rule firing of the π-calculus with sums, by occurrence
@@ -16,6 +18,9 @@ CUP 1999), by occurrence index:
 
 The authored rules fire exactly as the specification says (`step_iff_raw`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

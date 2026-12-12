@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllMapComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllMapComputation
+
+@[expose] public section
 
 /-!
 # Round-trip structure of the All universe maps
@@ -328,3 +332,5 @@ theorem roundtrip_cons_equal (direction : Direction) {n : Nat} {context : Tower.
 #print axioms roundtrip_cons_equal
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllMapInverse
+
+end

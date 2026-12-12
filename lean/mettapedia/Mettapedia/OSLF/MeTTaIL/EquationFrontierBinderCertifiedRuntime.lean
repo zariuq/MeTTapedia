@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileComparisons
-import Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts
-import Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileComparisons
+public import Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts
+public import Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated
 
 /-!
 # Certified actual runtime frontiers for the guarded binder family
@@ -17,6 +19,9 @@ primitive readout below identifies an occurrence by its representative,
 authored declaration, original provider row and target; equation histories
 are retained as justification and do not increase its physical event count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

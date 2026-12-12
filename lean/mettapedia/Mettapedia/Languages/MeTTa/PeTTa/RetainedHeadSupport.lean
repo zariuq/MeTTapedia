@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.CoordinateSupport
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
-import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+module
+
+public import Mettapedia.GSLT.Core.CoordinateSupport
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
 
 /-! # Exact support of an ordered call-row observation
 
@@ -9,6 +11,8 @@ an equation head or a literal arrow declaration in the program. Multiplicity
 and order are observable in the rows. For deciding whether a predicate retains
 any rows, membership of the call heads suffices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

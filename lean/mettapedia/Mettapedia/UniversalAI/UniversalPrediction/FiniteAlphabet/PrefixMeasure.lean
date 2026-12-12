@@ -92,7 +92,7 @@ noncomputable def xiPrefixMeasure {α ι : Type*} [Fintype α] (ν : ι → Pref
           _ = ∑' i : ι, ∑' a : α, w i * (ν i).toSemimeasure (x ++ [a]) := by
                   -- Expand `xiFun` and commute the two `tsum`s.
                   simpa [xiFun, -tsum_fintype] using
-                    (ENNReal.tsum_comm (f := fun a i => w i * (ν i).toSemimeasure (x ++ [a])))
+                    (tsum_comm (f := fun a i => w i * (ν i).toSemimeasure (x ++ [a])))
           _ = ∑' i : ι, ∑ a : α, w i * (ν i).toSemimeasure (x ++ [a]) := by
                   refine tsum_congr ?_
                   intro i

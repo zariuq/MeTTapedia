@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWay
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWay
 
 /-!
 # Controls: two-way native types of the hereditarily finite sets
@@ -17,6 +19,9 @@ hereditary terms.
   with a part containing `0` (`container_split_keeps_zero`); `1` splits into two parts both `1`
   (`one_splits_into_ones`), parts that share their member.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

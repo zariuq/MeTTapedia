@@ -1,7 +1,53 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorRepresentedAdmission
-import Mettapedia.Logic.HOL.IndexedContainerFieldReadback
-import Mettapedia.Logic.HOL.RepresentedConstructorAdmission
-import Mettapedia.Logic.HOL.ContextualConstructorAdmissionTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorRepresentedAdmission
+public import Mettapedia.Logic.HOL.IndexedContainerFieldReadback
+public import Mettapedia.Logic.HOL.RepresentedConstructorAdmission
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmissionTransport
+
+public meta import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorRepresentedAdmission
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorRepresentedAdmission
+public meta import Mettapedia.Logic.HOL.IndexedContainerFieldReadback
+import all Mettapedia.Logic.HOL.IndexedContainerFieldReadback
+public meta import Mettapedia.Logic.HOL.RepresentedConstructorAdmission
+import all Mettapedia.Logic.HOL.RepresentedConstructorAdmission
+public meta import Mettapedia.Logic.HOL.ContextualConstructorAdmissionTransport
+import all Mettapedia.Logic.HOL.ContextualConstructorAdmissionTransport
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Whole-domain uniqueness for the represented original constructor
@@ -379,3 +425,5 @@ theorem fromSource_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ 
 #print axioms fieldInjective
 #print axioms fromSource_free
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorRepresentedUniqueness
+
+end

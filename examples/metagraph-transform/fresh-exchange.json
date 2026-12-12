@@ -1,0 +1,610 @@
+{
+  "version": 1,
+  "alignments": [
+    {
+      "name": "fresh_swap_fixing_public",
+      "protectedNames": ["a"],
+      "lhs": ["f0", "f1"],
+      "rhs": ["f1", "f0"],
+      "expectAligned": true,
+      "probeOutside": ["a", "z", "other"]
+    },
+    {
+      "name": "repeated_alias_consistent",
+      "protectedNames": ["a"],
+      "lhs": ["f0", "f1", "f0"],
+      "rhs": ["g0", "g1", "g0"],
+      "expectAligned": true,
+      "probeOutside": ["a", "unused"]
+    },
+    {
+      "name": "mixed_public_and_fresh",
+      "protectedNames": ["a", "b"],
+      "lhs": ["a", "f0", "b", "f1"],
+      "rhs": ["a", "f1", "b", "f0"],
+      "expectAligned": true,
+      "probeOutside": ["a", "b", "c"]
+    },
+    {
+      "name": "three_cycle_fresh_rotation",
+      "protectedNames": ["pub"],
+      "lhs": ["f0", "f1", "f2"],
+      "rhs": ["f1", "f2", "f0"],
+      "expectAligned": true,
+      "probeOutside": ["pub", "extra"]
+    },
+    {
+      "name": "empty_alignment",
+      "protectedNames": ["a"],
+      "lhs": [],
+      "rhs": [],
+      "expectAligned": true,
+      "probeOutside": ["a", "x"]
+    },
+    {
+      "name": "public_identity_only",
+      "protectedNames": ["a", "b"],
+      "lhs": ["a", "b", "a"],
+      "rhs": ["a", "b", "a"],
+      "expectAligned": true,
+      "probeOutside": ["a", "b", "z"]
+    },
+    {
+      "name": "refuse_moving_public_name",
+      "protectedNames": ["a"],
+      "lhs": ["a", "f0"],
+      "rhs": ["f0", "a"],
+      "expectAligned": false
+    },
+    {
+      "name": "refuse_fresh_into_public",
+      "protectedNames": ["a"],
+      "lhs": ["f0"],
+      "rhs": ["a"],
+      "expectAligned": false
+    },
+    {
+      "name": "refuse_inconsistent_alias",
+      "protectedNames": ["a"],
+      "lhs": ["f0", "f0"],
+      "rhs": ["g0", "g1"],
+      "expectAligned": false
+    },
+    {
+      "name": "refuse_noninjective_merge",
+      "protectedNames": ["a"],
+      "lhs": ["f0", "f1"],
+      "rhs": ["g0", "g0"],
+      "expectAligned": false
+    },
+    {
+      "name": "refuse_length_mismatch",
+      "protectedNames": ["a"],
+      "lhs": ["f0"],
+      "rhs": ["g0", "g1"],
+      "expectAligned": false
+    }
+  ],
+  "variants": [
+    {
+      "name": "swapped_batch_variants",
+      "protectedNames": ["pub"],
+      "lhs": ["(pair ?f0 c0)", "(tag ?f1 ?f0)"],
+      "rhs": ["(pair ?f1 c0)", "(tag ?f0 ?f1)"],
+      "expectAligned": true,
+      "checkMaps": [["f0", "f1"], ["f1", "f0"], ["pub", "pub"]]
+    },
+    {
+      "name": "compound_term_with_protected_caller",
+      "protectedNames": ["pub"],
+      "lhs": ["(pair ?pub (box ?f0 c1))"],
+      "rhs": ["(pair ?pub (box ?f1 c1))"],
+      "expectAligned": true,
+      "checkMaps": [["pub", "pub"], ["f0", "f1"]]
+    },
+    {
+      "name": "shared_var_across_terms",
+      "protectedNames": [],
+      "lhs": ["(pair ?x ?y)", "(tag ?x c0)", "(wrap ?y)"],
+      "rhs": ["(pair ?u ?v)", "(tag ?u c0)", "(wrap ?v)"],
+      "expectAligned": true,
+      "checkMaps": [["x", "u"], ["y", "v"]]
+    },
+    {
+      "name": "refuse_constructor_mismatch",
+      "protectedNames": [],
+      "lhs": ["(pair ?x c0)"],
+      "rhs": ["(tag ?x c0)"],
+      "expectAligned": false
+    },
+    {
+      "name": "refuse_constant_mismatch",
+      "protectedNames": [],
+      "lhs": ["(pair ?x c0)"],
+      "rhs": ["(pair ?x c1)"],
+      "expectAligned": false
+    },
+    {
+      "name": "refuse_protected_caller_swap",
+      "protectedNames": ["pub"],
+      "lhs": ["(pair ?pub ?f0)"],
+      "rhs": ["(pair ?f0 ?pub)"],
+      "expectAligned": false
+    },
+    {
+      "name": "refuse_cross_term_alias_conflict",
+      "protectedNames": [],
+      "lhs": ["(pair ?x ?y)", "(tag ?x c0)"],
+      "rhs": ["(pair ?a ?b)", "(tag ?b c0)"],
+      "expectAligned": false
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "guarded_swapped_allocators",
+      "atoms": ["(inU ?c0 c0)", "(inV ?c1 c0)"],
+      "caller": ["c0", "c1"],
+      "u": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "checks": ["(none (blkU ?x c0))"],
+          "produce": ["(outU ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?u0"},
+          {"var": "r", "term": "?u1"}
+        ],
+        "taken": [0],
+        "made": [2]
+      },
+      "v": {
+        "rule": {
+          "take": ["(inV ?x c0)"],
+          "checks": ["(none (blkV ?x c0))"],
+          "produce": ["(outV ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?v0"},
+          {"var": "r", "term": "?v1"}
+        ],
+        "taken": [1],
+        "made": [3]
+      },
+      "altU": [
+        {"var": "x", "term": "?v0"},
+        {"var": "r", "term": "?v1"}
+      ],
+      "altV": [
+        {"var": "x", "term": "?u0"},
+        {"var": "r", "term": "?u1"}
+      ],
+      "expectFreshU": true,
+      "expectFreshV": true,
+      "expectApartUV": true,
+      "expectApartVU": true,
+      "expectIndependent": true,
+      "expectCompare": true,
+      "checkSwaps": [["u0", "v0"], ["u1", "v1"], ["v0", "u0"], ["v1", "u1"], ["c0", "c0"], ["c1", "c1"]]
+    },
+    {
+      "name": "unused_local_ignored_by_freshness",
+      "atoms": ["(inU ?c0 c0)", "(inV ?c1 c0)"],
+      "caller": ["c0", "c1"],
+      "u": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "produce": ["(outU ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?u0"},
+          {"var": "r", "term": "?u1"},
+          {"var": "unused", "term": "(junk c0 c1)"}
+        ],
+        "taken": [0],
+        "made": [2]
+      },
+      "v": {
+        "rule": {
+          "take": ["(inV ?x c0)"],
+          "produce": ["(outV ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?v0"},
+          {"var": "r", "term": "?v1"}
+        ],
+        "taken": [1],
+        "made": [3]
+      },
+      "altU": [
+        {"var": "x", "term": "?v0"},
+        {"var": "r", "term": "?v1"},
+        {"var": "unused", "term": "differentConst"}
+      ],
+      "altV": [
+        {"var": "x", "term": "?u0"},
+        {"var": "r", "term": "?u1"}
+      ],
+      "expectFreshU": true,
+      "expectFreshV": true,
+      "expectApartUV": true,
+      "expectApartVU": true,
+      "expectIndependent": true,
+      "expectCompare": true,
+      "checkSwaps": [["u1", "v1"], ["v1", "u1"]]
+    },
+    {
+      "name": "shared_read_witness_survives_exchange",
+      "atoms": ["(inU ?c0 c0)", "(inV ?c1 c0)", "(marker ok)"],
+      "caller": ["c0", "c1"],
+      "u": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "read": ["(marker ?m)"],
+          "produce": ["(outU ?x ?m ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?u0"},
+          {"var": "m", "term": "?u1"},
+          {"var": "r", "term": "?u2"}
+        ],
+        "taken": [0],
+        "read": [2],
+        "made": [3]
+      },
+      "v": {
+        "rule": {
+          "take": ["(inV ?x c0)"],
+          "read": ["(marker ?m)"],
+          "produce": ["(outV ?x ?m ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?v0"},
+          {"var": "m", "term": "?v1"},
+          {"var": "r", "term": "?v2"}
+        ],
+        "taken": [1],
+        "read": [2],
+        "made": [4]
+      },
+      "altU": [
+        {"var": "x", "term": "?v0"},
+        {"var": "m", "term": "?v1"},
+        {"var": "r", "term": "?v2"}
+      ],
+      "altV": [
+        {"var": "x", "term": "?u0"},
+        {"var": "m", "term": "?u1"},
+        {"var": "r", "term": "?u2"}
+      ],
+      "expectFreshU": true,
+      "expectFreshV": true,
+      "expectApartUV": true,
+      "expectApartVU": true,
+      "expectIndependent": true,
+      "expectCompare": true,
+      "checkSwaps": [["u2", "v2"], ["v2", "u2"]]
+    },
+    {
+      "name": "refuse_compound_opening",
+      "atoms": ["(inU ?c0 c0)", "(inV ?c1 c0)"],
+      "caller": ["c0", "c1"],
+      "u": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "produce": ["(outU ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "(wrap ?u0 c0)"},
+          {"var": "r", "term": "?u1"}
+        ],
+        "taken": [0],
+        "made": [2]
+      },
+      "v": {
+        "rule": {
+          "take": ["(inV ?x c0)"],
+          "produce": ["(outV ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?v0"},
+          {"var": "r", "term": "?v1"}
+        ],
+        "taken": [1],
+        "made": [3]
+      },
+      "altU": [
+        {"var": "x", "term": "(wrap ?v0 c0)"},
+        {"var": "r", "term": "?v1"}
+      ],
+      "altV": [
+        {"var": "x", "term": "?u0"},
+        {"var": "r", "term": "?u1"}
+      ],
+      "expectFreshU": false,
+      "expectFreshV": true,
+      "expectApartUV": true,
+      "expectApartVU": true,
+      "expectIndependent": false,
+      "expectCompare": true,
+      "checkSwaps": [["u0", "v0"], ["u1", "v1"]]
+    },
+    {
+      "name": "refuse_captured_state_unknown",
+      "atoms": ["(inU ?c0 c0)", "(inV ?c1 c0)"],
+      "caller": ["c0", "c1"],
+      "u": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "produce": ["(outU ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?c0"},
+          {"var": "r", "term": "?u1"}
+        ],
+        "taken": [0],
+        "made": [2]
+      },
+      "v": {
+        "rule": {
+          "take": ["(inV ?x c0)"],
+          "produce": ["(outV ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?v0"},
+          {"var": "r", "term": "?v1"}
+        ],
+        "taken": [1],
+        "made": [3]
+      },
+      "altU": [
+        {"var": "x", "term": "?c0"},
+        {"var": "r", "term": "?v1"}
+      ],
+      "altV": [
+        {"var": "x", "term": "?v0"},
+        {"var": "r", "term": "?u1"}
+      ],
+      "expectFreshU": false,
+      "expectFreshV": true,
+      "expectApartUV": true,
+      "expectApartVU": true,
+      "expectIndependent": false,
+      "expectCompare": true,
+      "checkSwaps": [["c0", "c0"], ["u1", "v1"]]
+    },
+    {
+      "name": "refuse_aliased_used_locals",
+      "atoms": ["(inU ?c0 c0)", "(inV ?c1 c0)"],
+      "caller": ["c0", "c1"],
+      "u": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "produce": ["(outU ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?u0"},
+          {"var": "r", "term": "?u0"}
+        ],
+        "taken": [0],
+        "made": [2]
+      },
+      "v": {
+        "rule": {
+          "take": ["(inV ?x c0)"],
+          "produce": ["(outV ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?v0"},
+          {"var": "r", "term": "?v1"}
+        ],
+        "taken": [1],
+        "made": [3]
+      },
+      "altU": [
+        {"var": "x", "term": "?v0"},
+        {"var": "r", "term": "?v0"}
+      ],
+      "altV": [
+        {"var": "x", "term": "?u0"},
+        {"var": "r", "term": "?v1"}
+      ],
+      "expectFreshU": false,
+      "expectFreshV": true,
+      "expectApartUV": true,
+      "expectApartVU": true,
+      "expectIndependent": false,
+      "expectCompare": true,
+      "checkSwaps": [["u0", "v0"], ["v0", "u0"]]
+    },
+    {
+      "name": "refuse_joint_solution_guard_interference",
+      "atoms": ["(inU ?c0 c0)", "(inV ?c1 c0)"],
+      "caller": ["c0", "c1"],
+      "u": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "produce": ["(shared c0 ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?u0"},
+          {"var": "r", "term": "?u1"}
+        ],
+        "taken": [0],
+        "made": [2]
+      },
+      "v": {
+        "rule": {
+          "take": ["(inV ?x c0)"],
+          "checks": ["(none (shared ?r c1))"],
+          "produce": ["(outV ?x c0)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?v0"},
+          {"var": "r", "term": "?v1"}
+        ],
+        "taken": [1],
+        "made": [3]
+      },
+      "altU": [
+        {"var": "x", "term": "?v0"},
+        {"var": "r", "term": "?v1"}
+      ],
+      "altV": [
+        {"var": "x", "term": "?u0"},
+        {"var": "r", "term": "?u1"}
+      ],
+      "expectFreshU": true,
+      "expectFreshV": true,
+      "expectApartUV": false,
+      "expectApartVU": true,
+      "expectIndependent": false,
+      "expectCompare": true,
+      "checkSwaps": [["u1", "v1"], ["v1", "u1"]]
+    },
+    {
+      "name": "refuse_conflicting_takes_same_occurrence",
+      "atoms": ["(inU ?c0 c0)", "(inV ?c1 c0)"],
+      "caller": ["c0", "c1"],
+      "u": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "produce": ["(outU ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?u0"},
+          {"var": "r", "term": "?u1"}
+        ],
+        "taken": [0],
+        "made": [2]
+      },
+      "v": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "produce": ["(outV ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?v0"},
+          {"var": "r", "term": "?v1"}
+        ],
+        "taken": [0],
+        "made": [3]
+      },
+      "altU": [
+        {"var": "x", "term": "?v0"},
+        {"var": "r", "term": "?v1"}
+      ],
+      "altV": [
+        {"var": "x", "term": "?u0"},
+        {"var": "r", "term": "?u1"}
+      ],
+      "expectFreshU": true,
+      "expectFreshV": true,
+      "expectApartUV": false,
+      "expectApartVU": false,
+      "expectIndependent": false,
+      "expectCompare": true,
+      "checkSwaps": [["u0", "v0"], ["u1", "v1"]]
+    },
+    {
+      "name": "independent_but_alt_moves_caller_protected",
+      "atoms": ["(inU ?c0 c0)", "(inV ?c1 c0)"],
+      "caller": ["c0", "c1", "reserved"],
+      "u": {
+        "rule": {
+          "take": ["(inU ?x c0)"],
+          "produce": ["(outU ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?u0"},
+          {"var": "r", "term": "?u1"}
+        ],
+        "taken": [0],
+        "made": [2]
+      },
+      "v": {
+        "rule": {
+          "take": ["(inV ?x c0)"],
+          "produce": ["(outV ?x ?r)"]
+        },
+        "opening": [
+          {"var": "x", "term": "?v0"},
+          {"var": "r", "term": "?v1"}
+        ],
+        "taken": [1],
+        "made": [3]
+      },
+      "altU": [
+        {"var": "x", "term": "?v0"},
+        {"var": "r", "term": "?reserved"}
+      ],
+      "altV": [
+        {"var": "x", "term": "?u0"},
+        {"var": "r", "term": "?u1"}
+      ],
+      "expectFreshU": true,
+      "expectFreshV": true,
+      "expectApartUV": true,
+      "expectApartVU": true,
+      "expectIndependent": true,
+      "expectCompare": false
+    }
+  ],
+  "restrictions": [
+    {
+      "name": "capture_free_deterministic_allocator_swap",
+      "publicNames": ["a"],
+      "proc1": "(par (in x z nil) (out x a))",
+      "binder1": "x",
+      "proc2": "(out y a)",
+      "binder2": "y",
+      "freshLeft": ["f0", "f1"],
+      "freshRight": ["f1", "f0"],
+      "expectAligned": true,
+      "expectCapture1": false,
+      "expectLiteralCommutes": true,
+      "expectPatternAgrees": true,
+      "expectPresentDistinct": true
+    },
+    {
+      "name": "capture_free_with_disjoint_inner_nu",
+      "publicNames": ["a"],
+      "proc1": "(nu b (out x b))",
+      "binder1": "x",
+      "proc2": "(out y a)",
+      "binder2": "y",
+      "freshLeft": ["f0", "f1"],
+      "freshRight": ["f1", "f0"],
+      "expectAligned": true,
+      "expectCapture1": false,
+      "expectLiteralCommutes": true,
+      "expectPatternAgrees": true,
+      "expectPresentDistinct": true
+    },
+    {
+      "name": "capturing_allocator_collides_with_inner_binder",
+      "publicNames": ["a"],
+      "proc1": "(nu b (out x b))",
+      "binder1": "x",
+      "proc2": "(out y a)",
+      "binder2": "y",
+      "freshLeft": ["b", "f1"],
+      "freshRight": ["f1", "b"],
+      "expectAligned": true,
+      "expectCapture1": true,
+      "expectLiteralCommutes": false,
+      "expectPatternAgrees": true,
+      "expectPresentDistinct": true
+    },
+    {
+      "name": "refuse_issuing_public_name",
+      "publicNames": ["a"],
+      "proc1": "(out x a)",
+      "binder1": "x",
+      "proc2": "(out y a)",
+      "binder2": "y",
+      "freshLeft": ["a", "f1"],
+      "freshRight": ["f1", "a"],
+      "expectAligned": false
+    }
+  ]
+}

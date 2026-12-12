@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Predictive value projection
@@ -12,6 +14,8 @@ The source-to-branch correspondence and lookahead coverage are premises. The
 native generator, DFA compiler, UTF-8 decoder and allocation implementation
 are not verified by this file; differential checks exercise those boundaries.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.PredictiveValueProjection

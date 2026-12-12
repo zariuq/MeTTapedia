@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualPredicatePropositions
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicatePropositions
 
 /-!
 # Guarded comprehension as a pullback of ordinary truth
@@ -9,6 +11,8 @@ uses actual guarded selection, its monicity, and the full ordinary proposition
 readout. This classifies the represented predicate displays; it does not
 identify the represented predicates with all context-category subobjects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

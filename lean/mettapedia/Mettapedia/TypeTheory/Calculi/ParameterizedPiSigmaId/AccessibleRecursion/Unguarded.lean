@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Formation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Formation
 
 /-!
 # The unguarded recursor
@@ -13,6 +15,8 @@ Its declared types are formed (`recTypeU_typed`, `unfoldTypeU_typed`) and its
 full applications are typed (`recU_apply`, `unfoldU_apply`). The Curry
 derivation over it is in `Curry`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

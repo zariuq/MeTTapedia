@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-! # Executable materialization of checked inference proofs -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

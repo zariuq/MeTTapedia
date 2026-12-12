@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualRunNaturality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualRunNaturality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
 
 /-!
 # Sequential composition of contextual run interpretations
@@ -8,6 +10,8 @@ Local plans concatenate and retain their final placement. Interpreting that
 concatenation is similar to composing the actual native executions with the
 proved endpoint transport. Hence it agrees in the existing trace quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

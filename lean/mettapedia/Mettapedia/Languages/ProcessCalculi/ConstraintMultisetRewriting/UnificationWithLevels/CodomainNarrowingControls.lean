@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CodomainNarrowing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CodomainNarrowing
 
 /-!
 # Controls for narrowing
@@ -26,6 +28,8 @@ that raises a domain is missing.
 narrowing where `a < b` and is instantiated directly where `b ≤ a`; the empty level store decides neither, and at every
 valuation the store has a principal answer. Unlike the cross store, only the form of the answer depends on the levels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

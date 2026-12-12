@@ -1,4 +1,6 @@
-import Mettapedia.Languages.PartrecMachine.UndecidableContinued
+module
+
+public import Mettapedia.Languages.PartrecMachine.UndecidableContinued
 
 /-!
 # The interaction cut of the history theory
@@ -29,6 +31,9 @@ only component the history theory can lack.  By the preceding module no
 section it carries is effective, and `historyContinued_not_effective` records
 that for the assembled theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

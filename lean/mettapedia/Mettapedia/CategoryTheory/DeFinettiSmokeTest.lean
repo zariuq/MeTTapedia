@@ -1,7 +1,12 @@
-import Mettapedia.CategoryTheory.DeFinettiExports
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiExports
 
 /-! # De Finetti Smoke Test
 Type-checks that headline aliases and key API theorems resolve correctly. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CategoryTheory
 

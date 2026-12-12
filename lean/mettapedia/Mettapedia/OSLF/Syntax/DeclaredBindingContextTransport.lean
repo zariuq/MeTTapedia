@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeclaredBindingInterpretation
-import Mettapedia.GSLT.LanguageDef.MultiSortedCloneOperationPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.DeclaredBindingInterpretation
+public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneOperationPresheaf
 
 /-!
 # Coherent contextual transport for the declared binding interpretation
@@ -10,6 +12,9 @@ It induces the established finite-product context functor. Target model
 morphisms act on the derived source model, so interpretation, further model
 transport and simultaneous substitution form commuting squares.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

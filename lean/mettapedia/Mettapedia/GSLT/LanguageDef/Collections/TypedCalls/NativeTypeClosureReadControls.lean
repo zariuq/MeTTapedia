@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeClosureReadWorlds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeClosureControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeClosureReadWorlds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeClosureControls
 
 /-! # Closure-port completion and retained-alias controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

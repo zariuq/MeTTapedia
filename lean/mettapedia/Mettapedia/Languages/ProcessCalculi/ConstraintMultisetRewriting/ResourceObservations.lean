@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
-import Mettapedia.Cybernetics.ObservedVariety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
+public import Mettapedia.Cybernetics.ObservedVariety
 
 /-!
 # Retaining a resource footprint preserves its supported future observations
@@ -18,6 +20,8 @@ The footprint limits all future tests and writes. It does not classify native
 pointers as dead, supply a C ownership invariant, identify execution histories,
 or permit an arbitrary future program to observe a discarded occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

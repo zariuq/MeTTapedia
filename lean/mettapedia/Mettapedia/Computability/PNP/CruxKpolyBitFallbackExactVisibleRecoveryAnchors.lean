@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleRecoveryObstructions
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleRecoveryThresholds
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleRecoveryObstructions
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleRecoveryThresholds
 
 /-!
 # PNP `Kpoly` exact-visible bit-fallback recovery anchors

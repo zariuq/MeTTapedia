@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ChoiceInteraction
-import Mettapedia.CognitiveArchitecture.EmbodiedChoice
+module
+
+public import Mettapedia.CognitiveArchitecture.ChoiceInteraction
+public import Mettapedia.CognitiveArchitecture.EmbodiedChoice
 
 /-! # Coupling a choice protocol to another participant
 
@@ -9,6 +11,9 @@ own state. Projecting the combined system to the first model always maps
 actual replies to modeled replies. The stronger coverage needed to transfer
 an all-replies policy has an additional, exact participation condition.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.ReciprocalInteraction
 open Mettapedia.Ethics.ContingentChoice EmbodiedChoice

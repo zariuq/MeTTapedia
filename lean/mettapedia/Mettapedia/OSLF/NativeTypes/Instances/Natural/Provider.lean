@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.ExactArithmetic
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCall
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.ExactArithmetic
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCall
 
 /-!
 # Authored naturals through a represented integer provider
@@ -20,6 +22,9 @@ The external-call reference machine's ordered-receipt theorem remains in
 `ExactArithmetic`: the provider hosting theorem here does not claim that an
 arbitrary provider returns those receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

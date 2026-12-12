@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
 
 /-!
 # Exact selected scalar instances under arbitrary private names
@@ -7,6 +9,9 @@ The state is obtained from the existing matcher. Its successful selection
 and repeated-formal behaviour are checked before transport by a permutation;
 no second unifier or assumed selected-substitution equation is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

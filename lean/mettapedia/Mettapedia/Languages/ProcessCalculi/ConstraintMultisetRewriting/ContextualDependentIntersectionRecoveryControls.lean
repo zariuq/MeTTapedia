@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionRecovery
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextIntersectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionRecovery
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextIntersectionControls
 
 /-!
 # Common endpoint recovery factors both sides, including eta
@@ -8,6 +10,9 @@ The dependent recovered endpoint solves both original images. A function
 eta control recovers the expanded function and proves it solves the bare
 function endpoint through the intersection, despite unequal raw syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

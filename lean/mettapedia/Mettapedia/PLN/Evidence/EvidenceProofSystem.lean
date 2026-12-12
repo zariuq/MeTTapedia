@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.Evidence.BinEvNat
-import Mettapedia.PLN.Evidence.EvidenceClass
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import Mettapedia.PLN.Evidence.EvidenceClass
 
 /-!
 # Evidence Algebra as a Proof System (Curry-Howard for Evidence)
@@ -41,6 +43,8 @@ center determines which sort assignments are admissible.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.EvidenceProofSystem
 

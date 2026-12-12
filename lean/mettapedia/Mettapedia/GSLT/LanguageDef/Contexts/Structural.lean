@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Presented
-import Mettapedia.GSLT.LanguageDef.EquationSimulation
-import Mettapedia.GSLT.Contexts.TransitionProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Presented
+public import Mettapedia.GSLT.LanguageDef.EquationSimulation
+public import Mettapedia.GSLT.Contexts.TransitionProfile
 
 /-!
 # Maps of declarations as maps of theories
@@ -21,6 +23,9 @@ including algebraic unit references, under the evaluator's transport laws.
 Constructor injectivity is unnecessary. Reflection of reductions remains a
 separate condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

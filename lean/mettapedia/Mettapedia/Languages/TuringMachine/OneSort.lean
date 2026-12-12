@@ -1,5 +1,7 @@
-import Mettapedia.Languages.TuringMachine.NotInteractive
-import Mettapedia.GSLT.LanguageDef.SortMerging
+module
+
+public import Mettapedia.Languages.TuringMachine.NotInteractive
+public import Mettapedia.GSLT.LanguageDef.SortMerging
 
 /-!
 # A Turing machine at one sort
@@ -18,6 +20,9 @@ among them.
 The map of declarations from the machine to its one-sort presentation fixes
 every constructor and sends every sort to the one sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

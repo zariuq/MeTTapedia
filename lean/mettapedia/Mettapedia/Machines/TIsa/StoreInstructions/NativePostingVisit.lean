@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurrenceFrame
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurrenceFrame
 
 /-!
 # Fetch an occurrence named by the posting cursor
@@ -10,6 +12,9 @@ occurrence lookup. The lookup returns the original
 identity and term cells. Directory registers are reloaded;
 the cursor position and the two arrays remain resident.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2300000

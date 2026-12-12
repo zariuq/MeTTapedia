@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldSourceFrontier
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionAppendSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldSourceFrontier
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionAppendSource
 
 /-! The authored fold equation joins its earned fresh frame to the actual
 function body and local primitives. This is a source invocation, not a body
 correctness premise. The full collection space and its live world are explicit. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

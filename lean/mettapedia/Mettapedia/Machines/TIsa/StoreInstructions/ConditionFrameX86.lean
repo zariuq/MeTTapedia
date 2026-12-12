@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrameTIsa
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeConditionCandidate
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrameTIsa
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeConditionCandidate
 
 /-! Installing or restoring a condition frame by fetched x86 instructions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.BubbleBetaTyping
-import Mettapedia.TypeTheory.KnowledgePeeling
+module
+
+public import Mettapedia.TypeTheory.BubbleBetaTyping
+public import Mettapedia.TypeTheory.KnowledgePeeling
 
 /-!
 # What typing asks of a bubble
@@ -27,6 +29,8 @@ termination of the rules is used by none of these properties: it is needed to de
 * `Controls.arith_admitted`: the recursion equations of addition are admitted.
 * `Controls.zeroToNat_not_admitted`: the rule `0 ↦ nat` is not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

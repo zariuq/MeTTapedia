@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentPublicContext
-import Mettapedia.GSLT.Core.PolicyFamilyTransport
-import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentPublicContext
+public import Mettapedia.GSLT.Core.PolicyFamilyTransport
+public import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
 
 /-!+# Live dependencies of retained service-program observations
 
@@ -17,6 +19,9 @@ all future public operations. Its revisions change an actual native binding
 and an unrelated annotation. Neither this example nor the generic theorem
 selects snapshot or live quotation as the only language interface.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

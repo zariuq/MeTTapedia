@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
-import Mettapedia.Languages.MeTTa.HE.Space
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+public import Mettapedia.Languages.MeTTa.HE.Space
 
 /-!
 # Bag-Space Invariance
@@ -13,6 +15,9 @@ Proves that key Space operations are permutation-invariant, making the
 - `getAnnotatedTypes_perm` — type annotation queries are perm-invariant
 - `Space.BagEquiv` — equivalence relation for bag-equivalent spaces
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

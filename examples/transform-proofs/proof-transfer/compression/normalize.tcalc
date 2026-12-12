@@ -1,0 +1,7 @@
+(step every)
+(store set)
+(observe outcomes)
+(rule return-recursive-value (read (continue $term $rhs $args $rule) (value $rhs $result $trace))
+ (make (value $term $result (reduce $args $rule $trace))))
+(rule checked-normal-form (read (evaluate $a $b) (value $a $b $p)) (make (normal-form $p)))
+(rule demand-root (read (evaluate $a $b)) (make (demand $a)))

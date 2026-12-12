@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.RegexDependentProjection
-import Mettapedia.GSLT.LanguageDef.RegexExtendedLoweringExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexDependentProjection
+public import Mettapedia.GSLT.LanguageDef.RegexExtendedLoweringExecution
+
+import all Mettapedia.GSLT.LanguageDef.RegexDependentProjection
+import all Mettapedia.GSLT.LanguageDef.RegexExtendedLoweringExecution
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Selected regex source through the actual authored compiler
@@ -192,15 +223,15 @@ theorem projected_authored_terminates (catalog : RegexClassMaterialization.Catal
 
 namespace Controls
 
-private def reverseSource : SourcePattern :=
+def reverseSource : SourcePattern :=
   .look .reverseBehind (.binary false (.regular (.literal 97)) (.regular (.literal 98)))
 
-private def reverseInput : Term :=
+def reverseInput : Term :=
   .expr [.sym "re:lookbehind", .sym "Reverse", .expr [.sym "re:seq",
     .expr [.sym "re:literal", RegexExtendedEquationExecution.natural 97],
     .expr [.sym "re:literal", RegexExtendedEquationExecution.natural 98]]]
 
-private def reverseTarget : Executable := .look .reverseBehind (.seq (.literal 98) (.literal 97))
+def reverseTarget : Executable := .look .reverseBehind (.seq (.literal 98) (.literal 97))
 
 /-- Written order survives encoding; actual lowering reverses it once. -/
 theorem reversed_compilation_has_the_independently_resolved_rows (result : Term) :
@@ -233,3 +264,5 @@ theorem count_one_uses_plus_not_copy_then_star :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexDependentAuthored
+
+end

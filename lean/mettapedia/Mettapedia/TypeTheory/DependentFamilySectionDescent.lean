@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-import Mathlib.Data.Setoid.Basic
+module
+
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+public import Mathlib.Data.Setoid.Basic
 
 /-!
 # Sections and total spaces of descending dependent families
@@ -15,6 +17,8 @@ quotient, rather than the unquotiented source total space, is equivalent to the
 observed total space. Reindexing along a commuting square preserves the term
 comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

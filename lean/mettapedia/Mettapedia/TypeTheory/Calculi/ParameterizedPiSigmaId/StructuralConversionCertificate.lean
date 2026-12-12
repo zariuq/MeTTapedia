@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeCongruence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeCongruence
 
 /-!
 # Compositional certificates for structural conversion
@@ -8,6 +10,8 @@ decoder. The operations below compute codes using the existing congruence
 transformers. This packages their check theorems for dependent consumers; it
 does not introduce a conversion relation or infer a certificate from endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

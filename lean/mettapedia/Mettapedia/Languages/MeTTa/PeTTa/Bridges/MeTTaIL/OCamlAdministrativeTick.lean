@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAdmittedRunningTick
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeNormalized
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTyping
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAdmittedRunningTick
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeNormalized
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTyping
 
 /-! Loaded MeTTa running ticks at pending administrative configurations
 execute the existing normalized runner and preserve their source state.
 Preparation and source provider evidence discharge admission and typing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

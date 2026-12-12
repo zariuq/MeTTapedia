@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeConversion
-import Mettapedia.GSLT.Dedukti.TypePreservation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeConversion
+public import Mettapedia.GSLT.Dedukti.TypePreservation
 
 /-! A resident Dedukti signature, context store and chronological occurrence
 log. A context is extended using a previously issued sort judgment. A term
 and a proof address have different roles. Different proof steps may issue
 the same typing judgment and retain distinct occurrence identities. -/
+
+public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative
 open Mettapedia.GSLT.LanguageDef LF LFTyping
 open Mettapedia.GSLT.Dedukti (Theory HasType Conv WellFormedCtx)
@@ -42,7 +47,7 @@ theorem ScopeOK.later (c : ScopeOK θ g ctx) (grow : Extends g h) (extend : Theo
   ⟨c.live.later grow,by rw [c.live.den_eq grow]; exact ctx_mono extend c.formed⟩
 
 structure Session where
-  private mk ::
+  mk ::
   arena : Arena
   world : World
   scopes : Array (List Nat)
@@ -53,7 +58,7 @@ structure Session where
   legal : ∀ (i : Nat) r, proofs[i]? = some r → Valid (world.source arena) arena r.claim
   chronology : ∀ (i : Nat) r, proofs[i]? = some r → ∀ j ∈ r.call.parents, j < i
 
-def start : Session :=
+@[expose] def start : Session :=
   ⟨{}, {}, #[[]], #[], ⟨by simp,by simp⟩,by simp [World.Unique],by
     intro i ctx seen
     cases i <;> simp at seen
@@ -65,12 +70,12 @@ theorem Session.reachable_row (s : Session) {i : Nat} {n} (found : s.proofs[i]? 
     n.claim.Holds (s.world.source s.arena) s.arena ∧ (∀ j ∈ n.call.parents, j < i) :=
   ⟨(s.legal _ _ found).holds,s.chronology _ _ found⟩
 
-private def Session.grow (s : Session) (g : Arena) (e : Extends s.arena g) : Session :=
+@[expose] def Session.grow (s : Session) (g : Arena) (e : Extends s.arena g) : Session :=
   ⟨g,s.world,s.scopes,s.proofs,s.registryLive.later e,s.unique,
     fun i ctx rd => (s.localOK i ctx rd).later e (s.registryLive.meaning e ▸ Theory.Extends.refl _),
     fun i row rd => (s.legal i row rd).later e (s.registryLive.meaning e ▸ Theory.Extends.refl _),s.chronology⟩
 
-def Session.syntax (s : Session) (n : Node) : Option (Session × Nat) := do
+@[expose] def Session.syntax (s : Session) (n : Node) : Option (Session × Nat) := do
   let b ← make s.arena n
   return (s.grow b.arena b.grows,b.addr)
 
@@ -78,7 +83,7 @@ def Session.encode (s : Session) (t : Term) : Option (Session × Nat) := do
   let b ← emit t s.arena
   return (s.grow b.arena b.grows,b.addr)
 
-def Session.parent (s : Session) (i : Nat) : Option (Signed (s.world.source s.arena) s.arena) := do
+@[expose] def Session.parent (s : Session) (i : Nat) : Option (Signed (s.world.source s.arena) s.arena) := do
   let ⟨row,found⟩ ← observed s.proofs[i]?
   return ⟨row.claim,s.legal _ _ found⟩
 
@@ -96,7 +101,7 @@ theorem Session.parents_live {s : Session} {ps : List (Signed (s.world.source s.
     obtain ⟨r,atR,_⟩ := s.parent_found head
     simpa using And.intro (Array.getElem?_eq_some_iff.mp atR).1 (ih read)
 
-def prepare (s : Session) (op : Op) (ps : List (Signed (s.world.source s.arena) s.arena)) :
+@[expose] def prepare (s : Session) (op : Op) (ps : List (Signed (s.world.source s.arena) s.arena)) :
     Option (Issued s.arena (s.world.source s.arena)) := do
   match op with
   | .sort c => typing s.world s.arena s.registryLive (.sort (← s.scopes[c]?)) ps
@@ -108,7 +113,7 @@ def prepare (s : Session) (op : Op) (ps : List (Signed (s.world.source s.arena) 
   | .conv => typing s.world s.arena s.registryLive .conv ps
   | .eq e => equality s.world s.arena s.registryLive e ps
 
-private def publish (s : Session) (call : Call) (p : Issued s.arena (s.world.source s.arena))
+@[expose] def publish (s : Session) (call : Call) (p : Issued s.arena (s.world.source s.arena))
     (prior : ∀ i ∈ call.parents, i < s.proofs.size) : Session :=
   let next := s.grow p.arena p.grows
   let record : Occurrence := ⟨call,p.fact.statement⟩
@@ -127,7 +132,7 @@ private def publish (s : Session) (call : Call) (p : Issued s.arena (s.world.sou
       · subst i; cases Option.some.inj (Array.getElem?_push_size.symm.trans rd); exact prior
       · exact next.chronology i row (by simpa [next,Session.grow,Array.getElem?_push,endId] using rd) }
 
-def Session.issue (s : Session) (c : Call) : Option (Session × Nat) := do
+@[expose] def Session.issue (s : Session) (c : Call) : Option (Session × Nat) := do
   let ⟨ps,read⟩ ← observed (c.parents.mapM s.parent)
   let result ← prepare s c.op ps
   return (publish s c result (s.parents_live _ read),s.proofs.size)
@@ -149,7 +154,7 @@ def Session.attempt (s : Session) (c : Call) : Session × Option Nat :=
 theorem refusal_atomic {s : Session} (declined : s.issue c = none) : s.attempt c = (s,none) := by
   simp [Session.attempt,declined]
 
-private def insertScope (s : Session) (ctx : List Nat) (valid : ScopeOK (s.world.source s.arena) s.arena ctx) :
+def insertScope (s : Session) (ctx : List Nat) (valid : ScopeOK (s.world.source s.arena) s.arena ctx) :
     Session × Nat :=
   match s.scopes.findIdx? (fun xs => decide (xs=ctx)) with
   | some i => (s,i)
@@ -186,5 +191,20 @@ def Session.installWorld (s : Session) (w : World) (well : w.Live s.arena) (uniq
     (e : (s.world.source s.arena).Extends (w.source s.arena)) : Session :=
   ⟨s.arena,w,s.scopes,s.proofs,well,unique,fun i c r => (s.localOK i c r).later (.refl _) e,
     fun i j r => (s.legal i j r).later (.refl _) e,s.chronology⟩
+
+theorem Session.installWorld_world (s : Session) (w : World) (well : w.Live s.arena) (unique : w.Unique)
+    (e : (s.world.source s.arena).Extends (w.source s.arena)) :
+    (s.installWorld w well unique e).world = w := by
+  unfold Session.installWorld; rfl
+
+theorem Session.installWorld_arena (s : Session) (w : World) (well : w.Live s.arena) (unique : w.Unique)
+    (e : (s.world.source s.arena).Extends (w.source s.arena)) :
+    (s.installWorld w well unique e).arena = s.arena := by
+  unfold Session.installWorld; rfl
+
+theorem Session.installWorld_proofs (s : Session) (w : World) (well : w.Live s.arena) (unique : w.Unique)
+    (e : (s.world.source s.arena).Extends (w.source s.arena)) :
+    (s.installWorld w well unique e).proofs = s.proofs := by
+  unfold Session.installWorld; rfl
 
 end Mettapedia.Logic.TierZero.Adequacy.DeduktiNative

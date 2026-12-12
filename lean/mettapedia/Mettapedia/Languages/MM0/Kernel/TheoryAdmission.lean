@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
+module
+
+public import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
 
 /-!
 # Sequential admission of fully supplied MM0 declarations
@@ -12,6 +14,8 @@ source-boundary obligation, not inferred from payload validity.
 Definitions here have bodies, as in an implementation/proof file. Matching
 omitted specification bodies and auxiliary declarations is handled separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

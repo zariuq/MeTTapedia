@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesUniverse
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesUniverse
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesUniverse
+import all Mathlib.Data.Multiset.Defs
 /-!
 # An unknown equated above its own universe: the kernel statements
 
@@ -11,6 +14,9 @@ commits nor refutes (`raised_gap`). The same holds for `X ≐ Π (_ : A). A` at 
 
 Stuckness at every budget is not proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

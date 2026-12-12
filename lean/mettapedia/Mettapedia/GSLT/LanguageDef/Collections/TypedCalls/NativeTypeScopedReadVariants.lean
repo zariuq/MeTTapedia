@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupplyVariants
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupplyVariants
 
 /-! # Actual annotation reads earn independent ordered signature instances -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

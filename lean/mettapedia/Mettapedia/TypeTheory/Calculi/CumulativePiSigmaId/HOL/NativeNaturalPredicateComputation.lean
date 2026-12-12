@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateTelescope
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateTelescope
 
 /-!
 # Retained root proofs for the original natural computation rows
@@ -10,6 +12,9 @@ rows. The source rows are the independently typed original declarations.
 This proves their explicit HOL equalities, not general normalization or a
 soundness theorem for every dependent judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

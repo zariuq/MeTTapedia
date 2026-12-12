@@ -1,4 +1,8 @@
-import MettaHyperonFull.Minimal.Interpreter
+module
+
+public import MettaHyperonFull.Minimal.Interpreter
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa
 

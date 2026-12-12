@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundary
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundary
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceControls
 
 /-!
 # Declared dependencies are not ambient depth
@@ -10,6 +12,8 @@ derived binding signature. No second constructor inventory or metavariable
 calculus is introduced. Both declaration styles are represented in the same
 existing `withMetas` extension.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MetaDependencyControls
 

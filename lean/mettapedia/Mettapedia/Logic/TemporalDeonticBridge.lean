@@ -1,6 +1,8 @@
-import Mettapedia.Logic.DDLPlus.Core
-import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporalCausalInference
-import Mettapedia.Logic.GovernanceReasoning.Core
+module
+
+public import Mettapedia.Logic.DDLPlus.Core
+public import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporalCausalInference
+public import Mettapedia.Logic.GovernanceReasoning.Core
 
 /-!
 # Temporal-Deontic Bridge
@@ -33,6 +35,9 @@ These together give the **temporal-lag persistence** theorem: ideal obligation a
 - Shanahan, M. (1999). "The event calculus explained" (temporal shift intuition)
 - Goertzel, B. et al. *Probabilistic Logic Networks* (extensional vs intensional)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TemporalDeonticBridge
 

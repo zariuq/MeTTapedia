@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionAppendPrep
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionAppendPrep
 
 /-!
 # Closing the private changed-node update
@@ -7,6 +9,9 @@ After the new record and its edges are initialized, install
 its handle in the remap prefix and update the two staged
 lengths. No live length or agenda field is written here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

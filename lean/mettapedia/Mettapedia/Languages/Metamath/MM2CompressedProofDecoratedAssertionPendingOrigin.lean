@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionSurface
-import Mettapedia.Languages.ProcessCalculi.MORK.RuleScopedMatchFactorOrigin
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionSurface
+public import Mettapedia.Languages.ProcessCalculi.MORK.RuleScopedMatchFactorOrigin
 
 /-!
 # Pending-factor origin for the decorated assertion matcher
@@ -8,6 +10,9 @@ The decorated assertion input contains one pending-request factor.  Any
 successful compatible match replays that factor from a concrete row in the
 matcher read space.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorExpectedRegret
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorExpectedRegret
 
 /-!
 # Posterior concentration and the posterior-expected regret
@@ -33,6 +35,8 @@ none is the convergence to equilibrium of Leike, Taylor and Fallenstein 2016.
 
 - Leike (2016). PhD Thesis, Chapter 5
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.Main
 

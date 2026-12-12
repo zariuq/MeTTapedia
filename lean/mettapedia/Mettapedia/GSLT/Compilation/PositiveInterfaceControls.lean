@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.PositiveInterfaceQueries
+module
+
+public import Mettapedia.GSLT.Compilation.PositiveInterfaceQueries
 
 /-! # A positive interface and an extra target step
 
@@ -6,6 +8,9 @@ The supplying presentation moves the original rule to a different index
 and adds a reset. The original tick still fires. A reset on the old terms
 has no witness in the required presentation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositiveInterfaceControls
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -13,18 +18,18 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.GSLT.LanguageDef.PositiveInterface (check)
 
-private def constructor (s : String) : GrammarRule :=
+def constructor (s : String) : GrammarRule :=
   {label := s,category := "State",params := [],syntaxPattern := [.terminal s]}
-private def idle : Pattern := .apply "Idle" []
-private def doneState : Pattern := .apply "Done" []
-private def tick : RewriteRule := ⟨"Tick",[],[],idle,doneState,none⟩
-private def reset : RewriteRule := ⟨"Reset",[],[],doneState,idle,none⟩
-private def timer : LanguageDef :=
+def idle : Pattern := .apply "Idle" []
+def doneState : Pattern := .apply "Done" []
+def tick : RewriteRule := ⟨"Tick",[],[],idle,doneState,none⟩
+def reset : RewriteRule := ⟨"Reset",[],[],doneState,idle,none⟩
+def timer : LanguageDef :=
   { LanguageDef.empty "Timer" with
     «types» := [TypeDecl.plain "State"]
     terms := [constructor "Idle",constructor "Done"]
     rewrites := [tick] }
-private def resetTimer : LanguageDef := {timer with rewrites := [reset,tick]}
+def resetTimer : LanguageDef := {timer with rewrites := [reset,tick]}
 
 theorem included : check timer resetTimer = true := by decide +kernel
 

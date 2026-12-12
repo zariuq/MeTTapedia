@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
 
 /-!
 # Calculus-neutral programs from admitted official TSTP derivations
@@ -18,6 +20,9 @@ The list implementation is the theorem-level reference compiler.  A native
 artifact may replace its association lists by direct finite arenas, but must
 refine the program produced here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

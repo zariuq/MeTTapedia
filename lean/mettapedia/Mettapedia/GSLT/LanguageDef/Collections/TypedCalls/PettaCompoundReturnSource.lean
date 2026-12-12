@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnActive
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnActive
 
 /-!
 # Complete owned-source dispatch preserves computed compound obligations
@@ -9,6 +11,9 @@ All reached worlds and records remain the actual source results. This is the
 owned-source part of the host proof, not the typed interception/run join or
 native lowered-body adequacy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

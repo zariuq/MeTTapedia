@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Hintikka
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Hintikka
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

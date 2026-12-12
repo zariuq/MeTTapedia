@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.BiformTheory
-import Mettapedia.GSLT.LanguageDef.HOLHenkinBiformCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformTheory
+public import Mettapedia.GSLT.LanguageDef.HOLHenkinBiformCanary
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

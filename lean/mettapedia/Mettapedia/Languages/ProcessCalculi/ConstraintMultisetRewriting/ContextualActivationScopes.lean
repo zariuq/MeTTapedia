@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mathlib.Data.Finset.Max
-import Mathlib.Order.Interval.Finset.Nat
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Order.Interval.Finset.Nat
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Fresh scopes for a rule and its selected occurrence uses
@@ -15,6 +17,8 @@ Relating that ledger to a complete runtime world is a separate obligation.
 Scopes are natural numbers with no fixed bound. The reservation retains old
 scopes, so a later reservation cannot reuse a scope still in this ledger.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

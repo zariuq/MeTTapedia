@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.MatchSolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.MatchSolutionTheory
 
 /-!
 # Completeness of finite type presentations
@@ -9,6 +11,9 @@ well-founded measure is the size of the two atoms after applying a satisfying
 valuation; this measure is invariant under presentation extension and drops
 strictly when an expression is decomposed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
 

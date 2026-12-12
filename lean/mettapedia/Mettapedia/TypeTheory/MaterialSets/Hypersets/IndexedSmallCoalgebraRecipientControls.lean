@@ -1,5 +1,18 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipientBaseChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotientControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipientBaseChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotientControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipientBaseChange
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotientControls
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite growing and noninjective-substitution recipient controls
@@ -135,10 +148,10 @@ theorem pulled_future_retains_tag (level : Nat) (tag : Bool)
     (child : (IndexedSmallCoalgebraRecipientBaseChange.pulledFamily growingTarget growingSource forgetTag).obj (world level))
     (available : ((IndexedSmallCoalgebraRecipientBaseChange.pulledCoalgebra growingTarget growingSource forgetTag).app
       (world 0) (pulled tag)).val.holds
-        ⟨⟨world level, (homOfLE (Nat.zero_le level)).op.op⟩, child⟩) : child.val.2.2 = tag := by
+        { obj := ⟨world level, (homOfLE (Nat.zero_le level)).op.op⟩, val := child }) : child.val.2.2 = tag := by
   have supported := ((IndexedSmallCoalgebraRecipientBaseChange.pulledIndexedCoalgebra
     growingTarget growingSource forgetTag).app (world 0) (pulled tag)).property
-      ⟨⟨world level, (homOfLE (Nat.zero_le level)).op.op⟩, child⟩ available
+      { obj := ⟨world level, (homOfLE (Nat.zero_le level)).op.op⟩, val := child } available
   exact congrArg Prod.snd supported
 
 theorem whole_substitution_square :
@@ -159,3 +172,5 @@ theorem whole_pulled_indexed_square :
   IndexedSmallCoalgebraRecipientBaseChange.forward_indexed_square growingTarget growingSource forgetTag
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipientControls
+
+end

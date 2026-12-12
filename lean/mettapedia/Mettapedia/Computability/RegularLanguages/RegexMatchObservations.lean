@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Regex observations and selection from an admitted ordered relation
@@ -11,6 +14,8 @@ restricts eligibility before selection. This file does not identify the order
 of arbitrary nullable paths with a well-order, or establish a source compiler.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Computability.RegularLanguages.RegexMatchObservations
@@ -20,7 +25,8 @@ universe u v
 structure Span where
   start : Nat
   stop : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.RegularLanguages.RegexMatchObservations.Span
 
 def Span.Valid (span : Span) (length : Nat) : Prop :=
   span.start ≤ span.stop ∧ span.stop ≤ length
@@ -30,7 +36,8 @@ structure Observation where
   span : Span
   captures : List (Option Span)
   priority : List Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.RegularLanguages.RegexMatchObservations.Observation
 
 def Observation.Valid (observation : Observation) (length : Nat) : Prop :=
   observation.span.Valid length ∧

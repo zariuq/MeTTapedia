@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingEquivalences
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingEquivalences
 
 /-!
 # PNP v13 switching: repeated-step obstructions
 
 Repeated success-event blockers for abstract and concrete v13 switching interfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

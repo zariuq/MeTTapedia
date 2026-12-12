@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.ComputationalData
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ComputationalData
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
 
 /-!
 # Authored Vibe signature lookup, depth and shifting equations
@@ -17,6 +19,9 @@ operations; there is no signature, depth or shift callback.
 evaluator outcome. Input indices, identities, arities and binder counts have
 no incidental representation bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,12 +64,13 @@ def encodeTermsResult : Option (List Spec.Term) → Term
   | none => .sym "None"
   | some terms => .expr [.sym "Some", .list (encodeTerms terms)]
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
-  ⟨name, head, arguments, body⟩
 
-def shiftProgram : Program := [
+def shiftProgram : Program := 
+  let call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+  let slot (name : String) : Term := .var name
+  let equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+    ⟨name, head, arguments, body⟩
+  [
   equation "symbol-builtin-builtin" "vibe:symbol-eq"
     [.list [.sym "Builtin", slot "i"], .list [.sym "Builtin", slot "j"]]
     (call "nik:nat-eq" [slot "i", slot "j"]),
@@ -204,13 +210,13 @@ def shiftProgram : Program := [
     (call "Some" [call "nik:list-cons" [slot "first", slot "rest"]])]
 
 theorem shiftProgram_leftLinear : LeftLinear shiftProgram := by
-  simp [LeftLinear, shiftProgram, equation, call, slot, patternVarsList, patternVars]
+  simp [LeftLinear, shiftProgram, patternVarsList, patternVars]
 
 theorem shiftProgram_dataSeparated : DataSeparated shiftProgram computationalHost where
   undefined := by
     intro head member
     simp [constructorHeads] at member
-    rcases member with rfl | rfl | rfl <;> simp [Program.defines, shiftProgram, equation]
+    rcases member with rfl | rfl | rfl <;> simp [Program.defines, shiftProgram]
   unhandled := by
     intro head member arguments
     simp [constructorHeads] at member

@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
 
 /-!
 # Four vertices genuinely admit three colours
@@ -20,6 +22,8 @@ different classes, and such a matching would be admitted by a colouring constant
 each of its edges without being constant overall.  That bounds this construction,
 not the problem.
 -/
+
+@[expose] public section
 
 namespace GHZ.FourVertexConstruction
 

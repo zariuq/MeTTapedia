@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
 
 /-!
 # Firing identity and complete replay records
@@ -11,6 +13,9 @@ detours stay in the receipt while the replay record excludes them. Application
 identity separately retains the rule, typed site, assignments and premise
 citations; matcher permutations remain guidance in the lossless replay record.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

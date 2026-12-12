@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitFacts
 
 /-!
 # Exact target execution of a short-circuit constructor
@@ -7,6 +9,8 @@ Selected arms execute the real right-operand fragment before assignment and
 scope closure. Skipped arms require no right-operand read or execution. The
 split retains raw early returns and the complete actual post-state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

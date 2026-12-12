@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Congruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Congruence
 
 /-!
 # The congruence of systems is the contextual congruence of the candidate, in the persistent case
@@ -11,17 +13,19 @@ the frame, and **rules** (`Equivalence.Congruent`).
 Here a **configuration** (`Config`) is the candidate in the persistent case: an ambient program,
 finitely many identities each holding a rule persistently (through a fixed assignment
 `code : R → Rule Tm`), and a state of rows. It **presents** the system whose program is the ambient
-program together with the rules held (`Config.system`), and it is a state of the candidate
+program beside the rules held, one site each (`Config.system`), and it is a state of the candidate
 (`Config.rstate`).
 
-* **Moves** (`Moves`): the transitions of the candidate with the configuration's ambient program.
-  Every transition of the candidate from the state of a configuration is a move (`moves_of_succ`),
-  and the moves of a configuration are exactly the reductions of the system it presents
-  (`moves_iff`, from `program_eq`).
+* **Moves** (`Moves`): the transitions of the candidate with the rules of the configuration's ambient
+  program. Every transition of the candidate from the state of a configuration is a move
+  (`moves_of_succ`), and the moves of a configuration are exactly the reductions of the system it
+  presents (`moves_iff`, from `program_eq`).
 * **Contexts** (`CBasic`): the contexts of `Equivalence` acting on the rows, the knowledge, the
   frame and the ambient program, and one more: **hold finitely many more rules** (`CBasic.hold`).
-  Applying a context commutes with presenting (`system_apply`); holding more rules presents as adding
-  those rules to the program.
+  Applying a context commutes with presenting up to the sites of the program: the two systems have
+  the same rules and the same state (`system_apply`, `Equivalence.SameRules`), and the congruence
+  does not tell such systems apart (`Equivalence.SameRules.congruent`). Holding more rules presents as adding those rules to the
+  program.
 * **The contextual congruence of configurations** (`CCongruent`): the largest symmetric relation that
   preserves the barbs and is closed under moves and under these contexts.
 * **`ccongruent_iff`**: two configurations are congruent exactly when the systems they present are
@@ -38,6 +42,8 @@ as one (`system_twice`), in agreement with `program_eq`; so the two configuratio
 derivations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences
@@ -45,7 +51,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSy
 open Interface (Frames)
 open LogicOverTheStep.StepSpan (Succ)
 open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence
-  (System Basic Reduces)
+  (System Basic Reduces SameRules)
 
 universe uO uT uH uE uOcc uR uZ uB
 
@@ -54,7 +60,7 @@ variable {Obj : Type uO} {Tm : Obj → Type uT} {Hom : Obj → Obj → Type uH}
 /-- **A configuration**: an ambient program, finitely many identities that each hold a rule
 persistently, and a state of rows. -/
 structure Config (Tm : Obj → Type uT) (O : Type uOcc) (R : Type uR) where
-  ambient : Program Tm
+  ambient : Program.{uO, uT, max uO uT} Tm
   held : Finset R
   state : State Tm O
 
@@ -62,10 +68,10 @@ variable {O : Type uOcc} {R : Type uR} {Z : Type uZ}
 
 namespace Config
 
-/-- **The system a configuration presents**: its program is the ambient program together with the
-rules held. -/
+/-- **The system a configuration presents**: its program is the ambient program beside the rules
+held, one site each. -/
 def system (code : R → Rule Tm) (κ : Config Tm O R) : System Tm O :=
-  ⟨κ.ambient ∪ code '' ↑κ.held, κ.state⟩
+  ⟨κ.ambient + Program.ofSet (code '' ↑κ.held), κ.state⟩
 
 /-- **A configuration as a state of the candidate.** -/
 def rstate (code : R → Rule Tm) (zone : R → Z) (κ : Config Tm O R) : RState Tm O R (Rule Tm) Z :=
@@ -74,8 +80,10 @@ def rstate (code : R → Rule Tm) (zone : R → Z) (κ : Config Tm O R) : RState
 end Config
 
 /-- The rules held are exactly the image of the identities. -/
-theorem offers_image (code : R → Rule Tm) (held : Finset R) : Offers (code '' ↑held) held code := by
+theorem offers_image (code : R → Rule Tm) (held : Finset R) :
+    Offers (Program.ofSet (code '' ↑held)) held code := by
   intro r
+  rw [Program.mem_ofSet]
   constructor
   · rintro ⟨ρ, inside, rfl⟩
     exact ⟨ρ, Finset.mem_coe.mp inside, rfl⟩
@@ -84,7 +92,8 @@ theorem offers_image (code : R → Rule Tm) (held : Finset R) : Offers (code '' 
 
 /-- **Holding a rule twice presents the same system**: the system does not see how often a rule is
 held. -/
-theorem system_twice [DecidableEq R] (code : R → Rule Tm) (ambient : Program Tm) (held : Finset R)
+theorem system_twice [DecidableEq R] (code : R → Rule Tm) (ambient : Program.{uO, uT, max uO uT} Tm)
+    (held : Finset R)
     (state : State Tm O) {ρ ρ' : R} (inside : ρ ∈ held) (same : code ρ' = code ρ) :
     (⟨ambient, insert ρ' held, state⟩ : Config Tm O R).system code =
       (⟨ambient, held, state⟩ : Config Tm O R).system code := by
@@ -99,15 +108,15 @@ section Moves
 variable (X : Frames Tm Hom) [DecidableEq O] [DecidableEq R] (E : Extensions.{uO, uH, uE} Hom)
   (code : R → Rule Tm) (zone : R → Z)
 
-/-- **A move of a configuration**: a transition of the candidate with its ambient program; the
-ambient program and the identities that hold rules stay. -/
+/-- **A move of a configuration**: a transition of the candidate with the rules of its ambient program;
+the ambient program and the identities that hold rules stay. -/
 def Moves (κ κ' : Config Tm O R) : Prop :=
   κ'.ambient = κ.ambient ∧ κ'.held = κ.held ∧
-    Succ (rstep X O R E (ofRules Z) κ.ambient).toStep (κ.rstate code zone) (κ'.rstate code zone)
+    Succ (rstep X O R E (ofRules Z) κ.ambient.support).toStep (κ.rstate code zone) (κ'.rstate code zone)
 
 /-- **Every transition of the candidate from the state of a configuration is a move.** -/
 theorem moves_of_succ (κ : Config Tm O R) {u : RState Tm O R (Rule Tm) Z}
-    (reached : Succ (rstep X O R E (ofRules Z) κ.ambient).toStep (κ.rstate code zone) u) :
+    (reached : Succ (rstep X O R E (ofRules Z) κ.ambient.support).toStep (κ.rstate code zone) u) :
     ∃ κ' : Config Tm O R, u = κ'.rstate code zone ∧ Moves X E code zone κ κ' := by
   obtain ⟨t, rfl, -⟩ := holding_closed R X E (offers_image code κ.held) zone reached
   exact ⟨⟨κ.ambient, κ.held, t⟩, rfl, rfl, rfl, reached⟩
@@ -119,7 +128,7 @@ theorem moves_iff (κ κ' : Config Tm O R) :
   constructor
   · rintro ⟨ambient, held, moved⟩
     refine ⟨ambient, held, ?_, ?_⟩
-    · show κ'.ambient ∪ code '' ↑κ'.held = κ.ambient ∪ code '' ↑κ.held
+    · show κ'.ambient + Program.ofSet (code '' ↑κ'.held) = κ.ambient + Program.ofSet (code '' ↑κ.held)
       rw [ambient, held]
     · unfold Config.rstate at moved
       rw [held] at moved
@@ -137,7 +146,7 @@ end Moves
 /-- **A basic context of configurations**: a context of `Equivalence` (add rows, enlarge the ambient
 program, tell, extend the frame), or hold finitely many more rules. -/
 inductive CBasic (Tm : Obj → Type uT) (O : Type uOcc) (R : Type uR)
-    (E : Extensions.{uO, uH, uE} Hom) : Type (max uO uT uOcc uE uR) where
+    (E : Extensions.{uO, uH, uE} Hom) : Type (max (uO + 1) (uT + 1) uOcc uE uR) where
   | system (c : Basic Tm O E)
   | hold (added : Finset R)
 
@@ -149,7 +158,7 @@ variable {E : Extensions.{uO, uH, uE} Hom}
 as adding those rules to the program. -/
 def toBasic (code : R → Rule Tm) : CBasic Tm O R E → Basic Tm O E
   | .system c => c
-  | .hold added => .rules (code '' ↑added)
+  | .hold added => .rules (Program.ofSet (code '' ↑added))
 
 /-- The same context with its added row identities renamed. -/
 def rename (π : Equiv.Perm O) : CBasic Tm O R E → CBasic Tm O R E
@@ -172,23 +181,28 @@ def apply : CBasic Tm O R E → Config Tm O R → Config Tm O R
       ⟨(c.apply X ⟨κ.ambient, κ.state⟩).program, κ.held, (c.apply X ⟨κ.ambient, κ.state⟩).state⟩
   | .hold added, κ => ⟨κ.ambient, κ.held ∪ added, κ.state⟩
 
-/-- **Applying a context commutes with presenting.** -/
+/-- **Applying a context commutes with presenting**, up to the sites of the program: the same rules
+and the same state. -/
 theorem system_apply (code : R → Rule Tm) (c : CBasic Tm O R E) (κ : Config Tm O R) :
-    (c.apply X κ).system code = (c.toBasic code).apply X (κ.system code) := by
+    SameRules ((c.apply X κ).system code) ((c.toBasic code).apply X (κ.system code)) := by
   cases c with
   | system c =>
       cases c with
-      | rows ids label => rfl
+      | rows ids label => exact SameRules.refl _
       | rules added =>
-          show (⟨(κ.ambient ∪ added) ∪ code '' ↑κ.held, κ.state⟩ : System Tm O) =
-            ⟨(κ.ambient ∪ code '' ↑κ.held) ∪ added, κ.state⟩
-          rw [Set.union_right_comm]
-      | tell equations => rfl
-      | extend extension => rfl
+          refine ⟨?_, rfl⟩
+          show (κ.ambient + added + Program.ofSet (code '' ↑κ.held)).support =
+            (κ.ambient + Program.ofSet (code '' ↑κ.held) + added).support
+          simp only [Program.support_add]
+          exact Set.union_right_comm _ _ _
+      | tell equations => exact SameRules.refl _
+      | extend extension => exact SameRules.refl _
   | hold added =>
-      show (⟨κ.ambient ∪ code '' ↑(κ.held ∪ added), κ.state⟩ : System Tm O) =
-        ⟨(κ.ambient ∪ code '' ↑κ.held) ∪ code '' ↑added, κ.state⟩
-      rw [Finset.coe_union, Set.image_union, Set.union_assoc]
+      refine ⟨?_, rfl⟩
+      show (κ.ambient + Program.ofSet (code '' ↑(κ.held ∪ added))).support =
+        (κ.ambient + Program.ofSet (code '' ↑κ.held) + Program.ofSet (code '' ↑added)).support
+      simp only [Program.support_add, Program.support_ofSet, Finset.coe_union, Set.image_union,
+        Set.union_assoc]
 
 end CBasic
 
@@ -221,7 +235,7 @@ theorem system_of_program {μ : Config Tm O R} {T : System Tm O}
     (same : T.program = (μ.system code).program) :
     (⟨μ.ambient, μ.held, T.state⟩ : Config Tm O R).system code = T := by
   obtain ⟨program, state⟩ := T
-  have programs : program = μ.ambient ∪ code '' ↑μ.held := same
+  have programs : program = μ.ambient + Program.ofSet (code '' ↑μ.held) := same
   subst programs
   rfl
 
@@ -253,36 +267,55 @@ theorem ccandidate_congruent :
       exact applies'
     · show Equivalence.Congruent X O E obs ((c.apply X κ).system code)
         (((c.rename π).apply X μ).system code)
-      rw [CBasic.system_apply, CBasic.system_apply, CBasic.toBasic_rename]
-      exact related'
+      rw [← CBasic.toBasic_rename] at related'
+      exact ((CBasic.system_apply X code c κ).congruent (X := X) (E := E) (obs := obs)).trans
+        (related'.trans
+          ((CBasic.system_apply X code (c.rename π) μ).congruent (X := X) (E := E) (obs := obs)).symm)
 
-/-- **A candidate on configurations presents a candidate on systems.** -/
+/-- **A candidate on configurations presents a candidate on systems**: the systems with the rules and
+the states that related configurations present. -/
 theorem candidate_of_ccandidate {Rel : Config Tm O R → Config Tm O R → Prop}
     (candidate : CCandidate X E code zone obs Rel) :
     Equivalence.Candidate X O E obs
       (fun S T : System Tm O => ∃ κ μ : Config Tm O R,
-        κ.system code = S ∧ μ.system code = T ∧ Rel κ μ) where
+        SameRules (κ.system code) S ∧ SameRules (μ.system code) T ∧ Rel κ μ) where
   symm := by
-    rintro S T ⟨κ, μ, rfl, rfl, related⟩
-    exact ⟨μ, κ, rfl, rfl, candidate.symm related⟩
+    rintro S T ⟨κ, μ, sameS, sameT, related⟩
+    exact ⟨μ, κ, sameT, sameS, candidate.symm related⟩
   barbs := by
-    rintro S T ⟨κ, μ, rfl, rfl, related⟩ β holds
-    exact candidate.barbs related β holds
+    rintro S T ⟨κ, μ, sameS, sameT, related⟩ β holds
+    have holdsκ : obs β κ.state := by
+      rw [show κ.state = S.state from sameS.state]
+      exact holds
+    rw [← show μ.state = T.state from sameT.state]
+    exact candidate.barbs related β holdsκ
   reduces := by
-    rintro S T ⟨κ, μ, rfl, rfl, related⟩ S' reduces
-    have presented := system_of_program (code := code) (μ := κ) reduces.1
-    have moved : Moves X E code zone κ ⟨κ.ambient, κ.held, S'.state⟩ := by
-      refine (moves_iff X E code zone κ _).mpr ⟨rfl, rfl, ?_⟩
-      rw [presented]
-      exact reduces
+    rintro S T ⟨κ, μ, sameS, sameT, related⟩ S' ⟨programSame, stepped⟩
+    -- the step of `S` is a step of the system `κ` presents, which has its rules and its state
+    have steppedκ : Succ (step X O E (κ.system code).program).toStep (κ.system code).state S'.state := by
+      rw [show (κ.system code).state = S.state from sameS.state]
+      exact (transition_iff_of_support sameS.support.symm S.state S'.state).mp stepped
+    have moved : Moves X E code zone κ ⟨κ.ambient, κ.held, S'.state⟩ :=
+      (moves_iff X E code zone κ _).mpr ⟨rfl, rfl, rfl, steppedκ⟩
     obtain ⟨μ', moved', related'⟩ := candidate.moves related moved
-    exact ⟨μ'.system code, ((moves_iff X E code zone μ μ').mp moved').2.2,
-      ⟨κ.ambient, κ.held, S'.state⟩, μ', presented, rfl, related'⟩
+    obtain ⟨ambient, held, -, steppedμ⟩ := (moves_iff X E code zone μ μ').mp moved'
+    refine ⟨⟨T.program, μ'.state⟩, ⟨rfl, ?_⟩, ⟨κ.ambient, κ.held, S'.state⟩, μ', ⟨?_, rfl⟩, ⟨?_, rfl⟩,
+      related'⟩
+    · rw [← show μ.state = T.state from sameT.state]
+      exact (transition_iff_of_support sameT.support μ.state μ'.state).mp steppedμ
+    · show (κ.system code).program.support = S'.program.support
+      rw [programSame]
+      exact sameS.support
+    · show (μ'.ambient + Program.ofSet (code '' ↑μ'.held)).support = T.program.support
+      rw [ambient, held]
+      exact sameT.support
   context := by
-    rintro S T ⟨κ, μ, rfl, rfl, related⟩ c applies
-    obtain ⟨π, applies', related'⟩ := candidate.context related (.system c) applies
-    exact ⟨π, applies', (CBasic.system c).apply X κ, (CBasic.system (c.rename π)).apply X μ,
-      CBasic.system_apply X code (.system c) κ, CBasic.system_apply X code (.system (c.rename π)) μ,
+    rintro S T ⟨κ, μ, sameS, sameT, related⟩ c applies
+    obtain ⟨π, applies', related'⟩ := candidate.context related (.system c) (sameS.symm.applies applies)
+    exact ⟨π, sameT.applies (c := c.rename π) applies', (CBasic.system c).apply X κ,
+      (CBasic.system (c.rename π)).apply X μ,
+      (CBasic.system_apply X code (.system c) κ).trans (sameS.apply X c),
+      (CBasic.system_apply X code (.system (c.rename π)) μ).trans (sameT.apply X (c.rename π)),
       related'⟩
 
 /-- **The congruence of systems is the contextual congruence of configurations**: two
@@ -292,7 +325,7 @@ theorem ccongruent_iff (κ μ : Config Tm O R) :
       Equivalence.Congruent X O E obs (κ.system code) (μ.system code) := by
   constructor
   · rintro ⟨Rel, candidate, related⟩
-    exact ⟨_, candidate_of_ccandidate candidate, κ, μ, rfl, rfl, related⟩
+    exact ⟨_, candidate_of_ccandidate candidate, κ, μ, SameRules.refl _, SameRules.refl _, related⟩
   · intro related
     exact ⟨_, ccandidate_congruent, related⟩
 
@@ -302,7 +335,8 @@ theorem ccongruent_refl (κ : Config Tm O R) : CCongruent X E code zone obs κ �
 
 /-- **The congruence does not count**: a configuration that holds a rule persistently at one more
 identity is congruent to the configuration that does not, for every family of barbs. -/
-theorem ccongruent_twice (ambient : Program Tm) (held : Finset R) (state : State Tm O) {ρ ρ' : R}
+theorem ccongruent_twice (ambient : Program.{uO, uT, max uO uT} Tm) (held : Finset R) (state : State Tm O)
+    {ρ ρ' : R}
     (inside : ρ ∈ held) (same : code ρ' = code ρ) :
     CCongruent X E code zone obs ⟨ambient, insert ρ' held, state⟩ ⟨ambient, held, state⟩ := by
   rw [ccongruent_iff, system_twice code ambient held state inside same]

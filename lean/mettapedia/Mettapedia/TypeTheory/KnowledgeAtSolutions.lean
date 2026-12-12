@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.KnowledgeUnsolved
+module
+
+public import Mettapedia.TypeTheory.KnowledgeUnsolved
 
 /-!
 # The frame's conversion and truth at every solution
@@ -19,6 +21,8 @@ the values of a variable, and everything true of the restricted values follows.
 So the frame's conversion is a syntactic part of the entailment that the reading by sets has in
 full. It is the part that needs no search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

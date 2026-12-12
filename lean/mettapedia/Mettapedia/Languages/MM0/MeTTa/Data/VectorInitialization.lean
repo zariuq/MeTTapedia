@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.SpaceClearing
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.SpaceClearing
 
 /-!
 # Initializing the retained proof vector
@@ -8,6 +10,9 @@ hypotheses in order. The resulting indexed rows are exactly the dense prefix,
 with no stale entries. Other spaces and state cells are preserved. The values
 are data: loading them does not execute expressions stored as hypotheses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -166,7 +171,7 @@ private theorem load_body_returns (remaining processed : List Atom) (before : St
         rw [otherAfter other different, Effects.insert_read_other inserted different]
       · rw [cellsAfter, Effects.insert_preserves_cells inserted]
 
-private def vectorEnvironment (items : List Atom) : Subst := [("items", .expression items)]
+def vectorEnvironment (items : List Atom) : Subst := [("items", .expression items)]
 
 private def clearedBody : Atom :=
   match vectorEquation.body with

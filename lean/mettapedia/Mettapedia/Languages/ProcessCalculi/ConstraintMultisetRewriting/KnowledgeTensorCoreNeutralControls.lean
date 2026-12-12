@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrderPairing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrderPairing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreControls
 
 /-!
 # Controls for neutral states and for the checks of a word
@@ -18,6 +20,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Knowledge
 * `nine_is_not_neutral`: the configuration that holds the occurrence `9` is not neutral: the
   firing that checks its absence is admitted alone and refused beside it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.MatchExistenceAdmission
+module
+
+public import Mettapedia.Machines.MatchExistenceAdmission
 
 /-!
 # Existence evidence is indexed by its observation domain
@@ -12,6 +14,8 @@ store. Partial evidence also keeps unknown distinct from proved absence.
 All transport results hold for one fixed matching predicate. Changing its
 bindings, program meaning or captured revision needs separate justification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

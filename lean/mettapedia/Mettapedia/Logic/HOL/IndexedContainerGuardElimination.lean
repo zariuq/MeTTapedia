@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
 
 /-!
 # Recovering retained evidence from generated field guards
@@ -7,6 +9,8 @@ Elimination follows the same constructor description and source field order
 as guard introduction. Recursive membership stays in the separate child
 condition; data and nested-shape guards recover their actual premise proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

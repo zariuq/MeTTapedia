@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcomposition
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcomposition
 
 /-!
 # Actual image objects for a change of operational target
@@ -8,6 +10,9 @@ comparisons with the images of the original program and event objects.
 The endpoint comparisons use the original endpoints, rather than only the
 existence of an abstract equivalence of models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

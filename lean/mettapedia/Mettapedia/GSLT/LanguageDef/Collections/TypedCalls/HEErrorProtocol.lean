@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDispatchDeopt
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDispatchDeopt
 
 /-!
 # HE's error protocol at `let`, `switch`, `case` and the cast walker
@@ -28,6 +30,9 @@ them, as data. In HE's interpreter (`Languages.MeTTa.HE.evalAtom`):
   answered as it is at every expected type, so it agrees with every reading
   of the walker, cast, left or neutral (`empty_agrees`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

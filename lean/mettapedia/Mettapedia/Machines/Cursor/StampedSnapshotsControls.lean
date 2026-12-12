@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.StampedSnapshots
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshots
 
 /-!
 # Schedules distinguishing stable-slot snapshots from live reads
@@ -9,6 +11,8 @@ refreshing a death stamp, reusing an issued slot, physically deleting a row,
 and clearing the only historical candidate from an index. All expectations
 are kernel-checked, not obtained from native store output.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

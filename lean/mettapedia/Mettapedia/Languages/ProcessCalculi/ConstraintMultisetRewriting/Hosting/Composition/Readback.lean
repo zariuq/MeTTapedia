@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Neighbours
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Systems
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Systems
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Neighbours
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Systems
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Systems
 
 /-!
 # The hosted program beside a neighbour, as a readback with silent steps; the union of two programs
@@ -25,6 +27,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.D
   that matches a call of the other changes that call's answer (`Controls.only_d` against
   `Controls.p0_only_g`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -70,11 +75,11 @@ def neighbourReadback
     {qsite : κ.Site} (qScoped : q.Scoped [qsite]) (qDistinct : (qsite :: q.sites).Nodup)
     (arrowQ : ArrowComp q) {R : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
     (disciplined : Disciplined N P R) :
-    OperationalReadback (Divergence.sourceSystem D P supply) (programSystem (translate N P ∪ R)) where
+    OperationalReadback (Divergence.sourceSystem D P supply) (programSystem (translate N P + R)) where
   related := TracksBeside N spaces q P supply
   readStep := by
     rintro C w w' ⟨runs, b, a, others, member, beside, quiet, arrow⟩ fires
-    rcases (firesIn_union _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
+    rcases (firesIn_add _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
     · have hygienic := reachableHygienic_of_scoped spaces q equations qScoped qDistinct arrowQ C runs b member
       obtain ⟨v', bs, b', a', move, child, beside', kept, arrow'⟩ :=
         reflection_beside N (supply := supply) (fun e inside => (equations e inside).2.2) beside quiet arrow

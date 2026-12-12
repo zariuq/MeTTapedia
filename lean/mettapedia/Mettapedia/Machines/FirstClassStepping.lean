@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OutcomeRunner
+module
 
+public import Mettapedia.Machines.OutcomeRunner
+import all Mettapedia.Machines.OutcomeRunner
 /-!
 # Retained advancement to declared observation boundaries
 
@@ -21,6 +23,9 @@ affine authority: host issuance, duplication policy, external effects and lifeti
 remain the native capability contract's obligations. Recording is optional; the
 unrecorded driver does not accumulate an event journal.
 -/
+
+
+public section
 
 set_option autoImplicit false
 
@@ -332,7 +337,7 @@ def resume {machine : Machine State Event Verdict Request} {initial : State}
 
 theorem resume_checkpoint {machine : Machine State Event Verdict Request} {initial : State}
     (capability : Capability machine initial) (fuel requests : Nat) :
-    (capability.resume fuel requests).checkpoint = drive machine fuel requests capability.checkpoint := rfl
+    (capability.resume fuel requests).checkpoint = drive machine fuel requests capability.checkpoint := by rfl
 
 theorem resume_add {machine : Machine State Event Verdict Request} {initial : State}
     (capability : Capability machine initial) (fuel first later : Nat) :

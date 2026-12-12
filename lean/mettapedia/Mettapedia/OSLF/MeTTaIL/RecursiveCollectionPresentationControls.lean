@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationProofs
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationProofs
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationProofs
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionControls
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionControls
 
 /-! # Complete ordinary replay and altered-history controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

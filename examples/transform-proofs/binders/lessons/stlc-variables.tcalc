@@ -1,0 +1,3 @@
+; The simply typed lambda-calculus with variables: a variable is assumed in typed, with one type.
+; (Read after stlc.tcalc. With this row, cases on typed answer for variables too; see contexts.tcalc.)
+(assumption typed $x (typed $x $A))

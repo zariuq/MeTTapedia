@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.OrderedPositionFunctionality
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionFunctionality
 
 /-!
 # Original child premises from an ordered lookup
@@ -7,6 +9,9 @@ The positive original-field lookup constructs its own guarded index
 comparison. It then yields membership and the motive at the requested
 index, retaining the lookup and the same child slot in one conjunction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

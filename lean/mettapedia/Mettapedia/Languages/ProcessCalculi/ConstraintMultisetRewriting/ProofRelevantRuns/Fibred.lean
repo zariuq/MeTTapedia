@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrames
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrames
 
 /-!
 # Witnessed runs over frames: the fibred structure
@@ -25,6 +27,8 @@ A run lies over a frame map: the composite of the frame maps of its firings.
 * `lift`, `lift_unique`, `paths_initial`: **the witnessed runs over frames are the initial
   proof-relevant model of the frame-indexed calculus.**
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

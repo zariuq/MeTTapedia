@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.GroundPathFramePermissionRPO
-import Mettapedia.GSLT.Logic.RelativePushoutIdentity
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+module
+
+public import Mettapedia.CategoryTheory.GroundPathFramePermissionRPO
+public import Mettapedia.GSLT.Logic.RelativePushoutIdentity
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
 
 /-!
 # Retained firings and actual context congruence for permitted frames
@@ -11,6 +13,8 @@ target. Permission restriction reflects precisely ambient firings with a
 permitted reaction context. It does not assert reflection from a permitted
 label alone. Literal-label congruence is earned by actual redex RPOs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

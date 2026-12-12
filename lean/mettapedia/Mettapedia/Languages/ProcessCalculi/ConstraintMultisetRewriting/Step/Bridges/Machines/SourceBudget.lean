@@ -1,5 +1,7 @@
-import Mettapedia.Languages.PartrecMachine.BoundedReduction
-import Mettapedia.Languages.PartrecMachine.Realization
+module
+
+public import Mettapedia.Languages.PartrecMachine.BoundedReduction
+public import Mettapedia.Languages.PartrecMachine.Realization
 
 /-!
 # Resumable bounded observation of the partial-recursive machine
@@ -14,6 +16,9 @@ the budget by resuming the retained state agrees with a single combined budget;
 successful answers persist. For every code and input, an answer occurs at some
 budget exactly when it belongs to Mathlib's partial evaluation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

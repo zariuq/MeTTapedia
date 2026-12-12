@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.RuleShapes
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.RuleShapes
 
 /-!
 # Constructive arithmetic witnesses for the Vibe-ITP presentation
@@ -7,6 +9,9 @@ The first-order rules derive the canonical binary representation of every
 arithmetic result.  The arithmetic witnesses are unbounded naturals; the word
 bound is imposed only by the `VNWord` judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

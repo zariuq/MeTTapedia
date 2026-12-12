@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalHeaders
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalHeaders
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
 
 /-!
 # Native operational declarations sharing authored program carriers
@@ -8,6 +10,9 @@ The extension preserves every authored constructor header. Each generated
 modal event is indexed by its actual input; source, specified target and focus
 projections use the independently decoded authored native carriers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +30,14 @@ abbrev Index (count : Nat) := Fin count
 inductive TypeSymbol (count : Nat) where
   | input (index : Index count)
   | event (index : Index count)
-  deriving DecidableEq, Encodable
+  deriving DecidableEq
+
+@[no_expose] instance {count : Nat} : Encodable (TypeSymbol count) :=
+  Encodable.ofEquiv (Index count ⊕ Index count)
+    { toFun := fun | .input i => .inl i | .event i => .inr i
+      invFun := fun | .inl i => .input i | .inr i => .event i
+      left_inv := fun | .input _ => rfl | .event _ => rfl
+      right_inv := fun | .inl _ => rfl | .inr _ => rfl }
 
 inductive TermSymbol (count : Nat) (rely matched : Fin count → Nat) where
   | source (index : Index count)

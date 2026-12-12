@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyNeutral
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyNeutral
 
 /-!
 # Neutral spines with dependent heads
@@ -19,6 +21,9 @@ arguments.
 The non-dependent telescopes of `ContextualDependentSpinesManyNeutral` are the special case where
 every codomain is a weakening.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

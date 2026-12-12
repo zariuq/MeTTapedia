@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculusExtensions
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculusExtensions
 
 /-!
 # Occurrence and origin dependencies of profile deductions
@@ -8,6 +10,8 @@ It retains repeated syntactic uses and declaration origins. Formula equality
 does not authorize discarding this information: two duplicate assumptions
 can be consumed at different positions by the same logical rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

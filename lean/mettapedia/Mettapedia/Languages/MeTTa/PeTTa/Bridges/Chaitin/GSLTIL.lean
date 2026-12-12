@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.IterationBisimulation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.TablePrograms
-import Mettapedia.Languages.TuringMachine.Bridges.GSLTIL
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.IterationBisimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.TablePrograms
+public import Mettapedia.Languages.TuringMachine.Bridges.GSLTIL
 
 /-!
 # Historical Lisp iteration blocks in GSLT-IL
@@ -17,6 +19,9 @@ also agree on returned configurations. This comparison selects table programs
 and complete iteration boundaries; it does not equate elementary evaluator
 steps, arbitrary ambient contexts, or implementations in C.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -75,7 +80,7 @@ def targetObserved (machine : Machine) : ObservedGSLT (TuringMachine.Bridges.GSL
   observes := fun final state => state = TuringMachine.Bridges.GSLTIL.command final.term ∧
     (TuringMachine.Bridges.GSLTIL.theory machine).IsNormalForm state
 
-private theorem target_observation_resp (machine : Machine) (atom : Configuration)
+theorem target_observation_resp (machine : Machine) (atom : Configuration)
     {left right : Pattern}
     (same : (TuringMachine.Bridges.GSLTIL.theory machine).Equiv left right) :
     (targetObserved machine).observes atom left ↔ (targetObserved machine).observes atom right := by

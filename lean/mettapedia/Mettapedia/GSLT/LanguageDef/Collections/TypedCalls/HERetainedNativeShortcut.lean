@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundary
-import Mettapedia.Languages.MeTTa.HE.CompletedNativeShortcut
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundary
+public import Mettapedia.Languages.MeTTa.HE.CompletedNativeShortcut
 
 /-!
 # Checked completed-native regions in the shared boundary protocol
@@ -9,6 +11,9 @@ the source-derived completed-return shortcut instead of its canonical queue.
 The admission decision reads only the producer provenance and literal demand.
 Decline retains the reached world and the exact canonical return cursor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

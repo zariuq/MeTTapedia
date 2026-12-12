@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationContextAction
-import Mettapedia.OSLF.Syntax.ScopedBindingPermissionSubstitution
-import Mettapedia.OSLF.Syntax.ContextualRootEvents
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationContextAction
+public import Mettapedia.OSLF.Syntax.ScopedBindingPermissionSubstitution
+public import Mettapedia.OSLF.Syntax.ContextualRootEvents
 
 /-!
 # Permitted binding occurrences and their exact equation-class endpoints
@@ -15,6 +17,8 @@ The root rules here are unconditional binding schemas. Context permission is
 explicit; the construction does not certify every authored language or
 silently enable reactions beneath inactive binders or quotations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

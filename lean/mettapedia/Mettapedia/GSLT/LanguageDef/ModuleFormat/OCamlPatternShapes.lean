@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternRuleReadback
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternRuleReadback
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
 
 /-! Compiled OCaml patterns use only ordinary constructors, metavariables
 and fixed vectors, so the shared scoped root readout applies to their rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

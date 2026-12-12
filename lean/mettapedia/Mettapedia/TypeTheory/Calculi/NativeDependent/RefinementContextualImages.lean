@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuantifierSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuantifierSubstitution
 
 /-!
 # Generated type images are existential support
@@ -8,6 +10,8 @@ quantification of truth. Both implications use actual image and existential
 elimination rules. This comparison concerns entailment; it does not select a
 data section from an image proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
-import Mettapedia.Languages.TPTP.CheckerAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+public import Mettapedia.Languages.TPTP.CheckerAuthority
 
 /-!
 # Statusful submission frontend for TPTP proof DAGs
@@ -11,6 +13,8 @@ module places that authority behind the common statusful SemanticService fronten
 Formerly `Mettapedia.Languages.TPTP.NIKDefault`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.TPTP.NIKDefault`; it is now `Mettapedia.Languages.TPTP.SubmissionProfile`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.TPTP.SubmissionProfile
 

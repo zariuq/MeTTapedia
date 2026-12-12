@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProfile
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProfile
 
 /-!
 # Rigid typed probes and complete heterogeneous residue payloads
@@ -9,6 +11,8 @@ observer-bearing values at an uninhabited original source sort. A parallel
 residue is read as its whole AC1 value with both inventory roundtrips.
 No source-sort inhabitant or total erasure is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

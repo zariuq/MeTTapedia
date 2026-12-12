@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.EvidenceSpaces
+module
+
+public import Mettapedia.PLN.WorldModel.EvidenceSpaces
 
 /-! # Which weighted witnesses survive a replacement?
 
@@ -7,6 +9,9 @@ present only before, and those present only afterwards. These pieces are
 supplied by the edit, not inferred by subtracting totals. A product whose
 premises require incompatible versions contributes nothing in either.
 The three fields store the shared component once. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEdits
 open Mettapedia.PLN.WorldModel.EvidenceSpaces
 
@@ -34,13 +39,13 @@ instance : Mul (Change K) := ⟨fun x y =>
     (mk a b c * mk d e f) = mk (a*d) (b*(d+e)+a*e) (c*(d+f)+a*f) := rfl
 
 omit [CommSemiring K] in
-private theorem pair_injective : Function.Injective (fun x : Change K =>
+theorem pair_injective : Function.Injective (fun x : Change K =>
     ((⟨x.kept,x.lost⟩ : Evidence K),(⟨x.kept,x.gained⟩ : Evidence K))) := by
   intro x y h
   exact Change.ext (congrArg (fun p => p.1.pos) h) (congrArg (fun p => p.1.neg) h)
     (congrArg (fun p => p.2.neg) h)
 
-private def pair (x : Change K) : Evidence K × Evidence K := (⟨x.kept,x.lost⟩,⟨x.kept,x.gained⟩)
+def pair (x : Change K) : Evidence K × Evidence K := (⟨x.kept,x.lost⟩,⟨x.kept,x.gained⟩)
 private theorem pair_add (x y : Change K) : pair (x+y) = pair x + pair y := rfl
 private theorem pair_mul (x y : Change K) : pair (x*y) = pair x * pair y := by
   cases x; cases y
@@ -74,9 +79,9 @@ def side (after : Bool) : Change K →+* Evidence K where
 def total (after : Bool) : Change K →+* K := Evidence.totalHom.comp (side after)
 def common : Change K →+* K := Evidence.posHom.comp (side false)
 
-@[simp] theorem common_apply (x : Change K) : common x = x.kept := rfl
-@[simp] theorem total_before (x : Change K) : total false x = x.kept+x.lost := rfl
-@[simp] theorem total_after (x : Change K) : total true x = x.kept+x.gained := rfl
+@[simp] theorem common_apply (x : Change K) : common x = x.kept := by rfl
+@[simp] theorem total_before (x : Change K) : total false x = x.kept+x.lost := by rfl
+@[simp] theorem total_after (x : Change K) : total true x = x.kept+x.gained := by rfl
 
 /-- A source shared between versions, and the two exclusive source tags. -/
 def stable : K →+* Change K where

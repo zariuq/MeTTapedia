@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedFiniteContext
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFreeGenerators
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextChange
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedFiniteContext
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFreeGenerators
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextChange
 
 /-!
 # Changing the binding base of substitution-closed events
@@ -10,6 +12,9 @@ variable substitution, and the complete authored firing tree. Retaining the
 substitution arrow is essential when two program judgments become equal after
 the base change while their event positions remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

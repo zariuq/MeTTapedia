@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedCompressedProgramPlanCompilation
-import Mettapedia.GSLT.LanguageDef.PreparedIndexedValueTableCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedCompressedProgramPlanCompilation
+public import Mettapedia.GSLT.LanguageDef.PreparedIndexedValueTableCompilation
+import all Batteries.Data.Except
 
 /-!
 # Composed indexed compressed-execution refinement
@@ -16,6 +19,9 @@ The theorem remains polymorphic in prepared values, saved values, logical
 state, and failures.  A proof checker, parser action machine, or process
 scheduler supplies an effect algebra; none is named by this lowering.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.IndexedCompressedExecutionCompilation
 
@@ -39,11 +45,11 @@ theorem lookupSplit_eq_sourceSplitLookup
   by_cases inside : index.toNat < prepared.length
   · have arrayInside : index.toNat < prepared.toArray.size := by
       simpa using inside
-    rw [if_pos arrayInside]
+    rw [ite_eq_left arrayInside]
     simp [inside, indexedValueToSum]
   · have arrayOutside : ¬index.toNat < prepared.toArray.size := by
       simpa using inside
-    rw [if_neg arrayOutside]
+    rw [ite_eq_right arrayOutside]
     have listOutside : prepared[index.toNat]? = none := by
       exact List.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inside)
     rw [listOutside]
@@ -76,14 +82,12 @@ theorem runPhysicalMachine_refines_of_compile
   | true =>
     cases decoded : runChunksFrom plan initialState chunks with
     | error failure =>
-        simp [compile?, validEq, decoded, bind, Except.bind, pure,
-          Except.pure] at compiled
+        simp [compile?, validEq, decoded, bind, Except.bind] at compiled
     | ok result =>
         obtain ⟨decodedInstructions, finalDecoder⟩ := result
         cases phaseEq : finalDecoder.phase with
         | openIndex accumulator =>
-            simp [compile?, validEq, decoded, phaseEq, bind, Except.bind,
-              pure, Except.pure] at compiled
+            simp [compile?, validEq, decoded, phaseEq, bind, Except.bind] at compiled
         | betweenUses =>
           have instructionEq : decodedInstructions = instructions := by
             simpa [compile?, validEq, decoded, phaseEq, bind, Except.bind,

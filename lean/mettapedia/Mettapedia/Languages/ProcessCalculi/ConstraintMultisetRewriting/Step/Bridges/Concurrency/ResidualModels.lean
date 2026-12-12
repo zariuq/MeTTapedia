@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalNaturality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalNaturality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformation
 
 /-!
 # Every given joint model lifts through an actual native residual
@@ -14,6 +16,8 @@ The source/target equations are those of the actual execution and its actual
 residual. No ground reading, replacement solver, or whole-state consistency
 condition is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -82,7 +86,7 @@ theorem amalgam_left (joint : Joint s first second target) :
         (.inl (ScopedVar.at (name.scope + shift execution) (.inl name.name)))).trans ?_
       change (if shift execution ≤ name.scope + shift execution then _ else _) = _
       have bound : shift execution ≤ name.scope + shift execution := by omega
-      refine (if_pos bound).trans ?_
+      refine (ite_eq_left bound).trans ?_
       exact congrArg (fun openedScope : Nat => instantiate (Γ := (s.locals name.name).1) (sort := (s.locals name.name).2)
         (inclusion execution target)
         (joint.left (.inl (ScopedVar.at openedScope name.name)))) (Nat.add_sub_cancel name.scope (shift execution))

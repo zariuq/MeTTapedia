@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
 
 /-!
 # Independent outgoing readout contracts
@@ -8,6 +10,9 @@ Positive possibilities and universal counterexamples retain actual firing
 witnesses. Absence and positive outgoing universals use proved coverage after
 the actual matcher and premise agenda has drained without obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

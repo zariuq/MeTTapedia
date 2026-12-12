@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
-import Mettapedia.GSLT.Logic.ObservationSpans
+module
+
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
+public import Mettapedia.GSLT.Logic.ObservationSpans
 
 /-!
 # Span maps as modal maps
@@ -14,6 +16,9 @@ No lifting is needed. With both liftings, pullback commutes with the two modalit
 (`diamond_pullback`, `box_pullback`), and the map is a morphism of modal predicate theories
 (`SpanMap.exactModal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

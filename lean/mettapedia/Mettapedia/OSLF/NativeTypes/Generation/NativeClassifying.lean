@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
-import Mettapedia.OSLF.NativeTypes.Certificates.ClassifyingInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public import Mettapedia.OSLF.NativeTypes.Certificates.ClassifyingInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
 
 /-!
 # Classifying native models of computed authored declarations
@@ -13,6 +15,9 @@ target retains the full native local operations and dependent evidence.
 This is classification of the installed declaration grammar. Authored
 operational firing fibres and their comparison are separate additions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

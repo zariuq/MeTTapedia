@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Union
-import Mettapedia.GSLT.Core.ComputationQuotient
+module
+
+public import Mathlib.Data.Finset.Union
+public import Mettapedia.GSLT.Core.ComputationQuotient
 
 /-! # Certified representative search on a finite region
 
@@ -9,6 +11,8 @@ after replacing the source by its representative. Once checked, the result
 applies to every finite word over the declared labels. Failure still permits
 raw exploration followed by the same output projection.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.FiniteQuotientSearch
 

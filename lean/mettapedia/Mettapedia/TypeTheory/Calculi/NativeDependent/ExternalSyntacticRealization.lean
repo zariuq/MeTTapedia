@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticContextReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRankedSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticContextReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRankedSoundness
 
 /-!
 # Realization of formed ordered declarations in the source model
@@ -10,6 +12,9 @@ soundness step. The complete source readouts then identify its actual context
 and result with the independently constructed primitive meanings. Rank
 induction earns all declaration-local realization equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

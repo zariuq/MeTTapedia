@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteCommandWitnesses
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteCommandWitnesses
 
 /-!
 # Finite data envelopes for the existing registered commands
@@ -8,6 +10,9 @@ decoding constructs that original Command directly. The finite certificate
 graph replaces only its function-valued provider. The original checker is
 the sole local admission operation, not a new proof interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

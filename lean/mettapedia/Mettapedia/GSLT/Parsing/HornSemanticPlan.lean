@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornRequestDiscovery
-import Mettapedia.GSLT.Parsing.HornSpecializationBody
+module
+
+public import Mettapedia.GSLT.Parsing.HornRequestDiscovery
+public import Mettapedia.GSLT.Parsing.HornSpecializationBody
 
 /-!
 # Semantic meaning of normalized Horn parser rules
@@ -9,6 +11,9 @@ Neither belongs to the meaning of the compiled grammar.  This module proves
 that existence of a checked request is exactly certificate-independent Horn
 specialization followed by declarative stream-path linearization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornSemanticPlan
 

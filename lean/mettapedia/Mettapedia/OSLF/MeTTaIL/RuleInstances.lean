@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Steps of a theory whose rules carry no premise
@@ -11,6 +13,9 @@ When the left sides are matched exactly, the source is the left side under
 those bindings as well, so a step is a pair of instances of the two sides of
 one rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

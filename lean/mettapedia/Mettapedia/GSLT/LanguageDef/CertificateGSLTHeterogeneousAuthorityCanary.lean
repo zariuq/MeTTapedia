@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
 
 /-!
 # A syntax- and meaning-changing authority-generation canary
@@ -17,6 +19,9 @@ being validated by an identity claim map, a shared semantics, or a one-node
 rule lookup.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthorityCanary
@@ -28,21 +33,21 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 open Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
 open Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
 
-private def sourceA : Pattern := .apply "heterogeneous-source-A" []
-private def sourceB : Pattern := .apply "heterogeneous-source-B" []
-private def sourceC : Pattern := .apply "heterogeneous-source-C" []
-private def sourceD : Pattern := .apply "heterogeneous-source-D" []
+def sourceA : Pattern := .apply "heterogeneous-source-A" []
+def sourceB : Pattern := .apply "heterogeneous-source-B" []
+def sourceC : Pattern := .apply "heterogeneous-source-C" []
+def sourceD : Pattern := .apply "heterogeneous-source-D" []
 
 /-- A genuine representation change rather than a renaming theorem asserted
 about the identity function. -/
-private def embedClaim (claim : Pattern) : Pattern :=
+def embedClaim (claim : Pattern) : Pattern :=
   .apply "heterogeneous-target-claim" [claim]
 
-private def targetA : Pattern := embedClaim sourceA
-private def targetB : Pattern := embedClaim sourceB
-private def targetC : Pattern := embedClaim sourceC
+def targetA : Pattern := embedClaim sourceA
+def targetB : Pattern := embedClaim sourceB
+def targetC : Pattern := embedClaim sourceC
 
-private theorem embedClaim_injective : Function.Injective embedClaim := by
+theorem embedClaim_injective : Function.Injective embedClaim := by
   intro left right equality
   simp only [embedClaim] at equality
   have argumentsEqual : [left] = [right] := by
@@ -52,31 +57,31 @@ private theorem embedClaim_injective : Function.Injective embedClaim := by
 private theorem sourceC_not_targetC : sourceC ≠ targetC := by
   simp [sourceC, targetC, embedClaim]
 
-private def sourceRuleC : RuleSchema :=
+def sourceRuleC : RuleSchema :=
   { id := ⟨"heterogeneous-source-c"⟩
     metavariables := []
     premises := []
     conclusion := sourceC }
 
-private def targetRuleA : RuleSchema :=
+def targetRuleA : RuleSchema :=
   { id := ⟨"heterogeneous-target-a"⟩
     metavariables := []
     premises := []
     conclusion := targetA }
 
-private def targetRuleAB : RuleSchema :=
+def targetRuleAB : RuleSchema :=
   { id := ⟨"heterogeneous-target-a-b"⟩
     metavariables := []
     premises := [targetA]
     conclusion := targetB }
 
-private def targetRuleBC : RuleSchema :=
+def targetRuleBC : RuleSchema :=
   { id := ⟨"heterogeneous-target-b-c"⟩
     metavariables := []
     premises := [targetB]
     conclusion := targetC }
 
-private def sourceDefinition : CalculusLanguageDef :=
+def sourceDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     (LanguageDef.empty "heterogeneous-authority-source")
     { judgments :=
@@ -84,7 +89,7 @@ private def sourceDefinition : CalculusLanguageDef :=
           { head := "heterogeneous-source-D", arity := 0 }]
       rules := [sourceRuleC] }
 
-private def targetLanguage : LanguageDef :=
+def targetLanguage : LanguageDef :=
   { name := "heterogeneous-authority-target"
     types := [TypeDecl.plain "heterogeneous-embedded-source"]
     terms :=
@@ -107,7 +112,7 @@ private def targetLanguage : LanguageDef :=
     equations := []
     rewrites := [] }
 
-private def targetDefinition : CalculusLanguageDef :=
+def targetDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     targetLanguage
     { judgments :=
@@ -128,7 +133,7 @@ private theorem targetLanguage_validate : targetLanguage.validate = [] := by
     simp [targetLanguage, LanguageDef.typeNames, TypeDecl.plain,
       TermParam.typeExpr]
 
-private theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
+theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   simp [sourceDefinition, emptyLanguage_validate, emptyLanguage_terms,
     sourceRuleC, sourceC,
@@ -147,7 +152,7 @@ private theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private theorem targetDefinition_valid : targetDefinition.isValid = true := by
+theorem targetDefinition_valid : targetDefinition.isValid = true := by
   have definitionLanguageValid :
       targetDefinition.toLanguageDef.validate = [] := by
     simpa [targetDefinition] using targetLanguage_validate
@@ -172,28 +177,28 @@ private theorem targetDefinition_valid : targetDefinition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def sourceValidated : ValidatedCalculusLanguageDef :=
+def sourceValidated : ValidatedCalculusLanguageDef :=
   ⟨sourceDefinition, sourceDefinition_valid⟩
 
-private def targetValidated : ValidatedCalculusLanguageDef :=
+def targetValidated : ValidatedCalculusLanguageDef :=
   ⟨targetDefinition, targetDefinition_valid⟩
 
-private def sourceObject : CertificateGSLT.Object := ⟨sourceValidated⟩
-private def targetObject : CertificateGSLT.Object := ⟨targetValidated⟩
+def sourceObject : CertificateGSLT.Object := ⟨sourceValidated⟩
+def targetObject : CertificateGSLT.Object := ⟨targetValidated⟩
 
-private def sourceInstanceC : RuleInstance :=
+def sourceInstanceC : RuleInstance :=
   ⟨⟨"heterogeneous-source-c"⟩, []⟩
 
-private def targetInstanceA : RuleInstance :=
+def targetInstanceA : RuleInstance :=
   ⟨⟨"heterogeneous-target-a"⟩, []⟩
 
-private def targetInstanceAB : RuleInstance :=
+def targetInstanceAB : RuleInstance :=
   ⟨⟨"heterogeneous-target-a-b"⟩, []⟩
 
-private def targetInstanceBC : RuleInstance :=
+def targetInstanceBC : RuleInstance :=
   ⟨⟨"heterogeneous-target-b-c"⟩, []⟩
 
-private theorem source_c_instantiates :
+theorem source_c_instantiates :
     instantiateRule? sourceValidated sourceInstanceC =
       some ([], sourceC) := by
   simp [instantiateRule?, sourceValidated, sourceDefinition, sourceRuleC,
@@ -201,7 +206,7 @@ private theorem source_c_instantiates :
     argumentsValidAt, RuleSchema.sideConditionsHold, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_a_instantiates :
+theorem target_a_instantiates :
     instantiateRule? targetValidated targetInstanceA =
       some ([], targetA) := by
   simp [instantiateRule?, targetValidated, targetDefinition, targetRuleA,
@@ -210,7 +215,7 @@ private theorem target_a_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_ab_instantiates :
+theorem target_ab_instantiates :
     instantiateRule? targetValidated targetInstanceAB =
       some ([targetA], targetB) := by
   simp [instantiateRule?, targetValidated, targetDefinition, targetRuleA,
@@ -220,7 +225,7 @@ private theorem target_ab_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_bc_instantiates :
+theorem target_bc_instantiates :
     instantiateRule? targetValidated targetInstanceBC =
       some ([targetB], targetC) := by
   simp [instantiateRule?, targetValidated, targetDefinition, targetRuleA,
@@ -230,21 +235,21 @@ private theorem target_bc_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private def targetAOpen : OpenDerivation targetValidated [] targetA :=
+def targetAOpen : OpenDerivation targetValidated [] targetA :=
   .byRule targetInstanceA
     (instantiateRule?_eq_some_iff_application.mp target_a_instantiates) .nil
 
-private def targetBOpen : OpenDerivation targetValidated [] targetB :=
+def targetBOpen : OpenDerivation targetValidated [] targetB :=
   .byRule targetInstanceAB
     (instantiateRule?_eq_some_iff_application.mp target_ab_instantiates)
     (.cons targetAOpen .nil)
 
-private def targetCOpen : OpenDerivation targetValidated [] targetC :=
+def targetCOpen : OpenDerivation targetValidated [] targetC :=
   .byRule targetInstanceBC
     (instantiateRule?_eq_some_iff_application.mp target_bc_instantiates)
     (.cons targetBOpen .nil)
 
-private theorem source_application_shape
+theorem source_application_shape
     (ruleInstance : RuleInstance) {premises : List Pattern}
     {conclusion : Pattern}
     (application : RuleApplication sourceValidated ruleInstance premises
@@ -274,7 +279,7 @@ private theorem source_application_shape
           have outputs := reconstructed.outputs_unique canonical
           exact ⟨rfl, outputs.1, outputs.2⟩
 
-private def judgmentEmbedding : JudgmentEmbedding sourceObject targetObject where
+def judgmentEmbedding : JudgmentEmbedding sourceObject targetObject where
   mapClaim := embedClaim
   mapClaim_injective := embedClaim_injective
   onRule := by
@@ -285,13 +290,13 @@ private def judgmentEmbedding : JudgmentEmbedding sourceObject targetObject wher
 
 /-! ## Genuinely different independent semantics -/
 
-private def SourceMeaning (claim : Pattern) : Prop :=
+def SourceMeaning (claim : Pattern) : Prop :=
   claim = sourceC
 
-private def TargetMeaning (claim : Pattern) : Prop :=
+def TargetMeaning (claim : Pattern) : Prop :=
   claim = targetA ∨ claim = targetB ∨ claim = targetC
 
-private theorem source_rules_sound : RulesSound sourceObject SourceMeaning := by
+theorem source_rules_sound : RulesSound sourceObject SourceMeaning := by
   intro ruleInstance premises conclusion application _premisesMeaning
   change RuleApplication sourceValidated ruleInstance premises conclusion at application
   exact (source_application_shape ruleInstance application).2.2
@@ -357,22 +362,22 @@ private theorem target_application_conclusion
               exact Or.inr (Or.inr
                 (reconstructed.outputs_unique canonical).2)
 
-private theorem target_rules_sound : RulesSound targetObject TargetMeaning := by
+theorem target_rules_sound : RulesSound targetObject TargetMeaning := by
   intro ruleInstance premises conclusion application _premisesMeaning
   change RuleApplication targetValidated ruleInstance premises conclusion at application
   exact target_application_conclusion ruleInstance application
 
-private def sourcePresentation : SemanticPresentation where
+def sourcePresentation : SemanticPresentation where
   object := sourceObject
   Meaning := SourceMeaning
   rulesSound := source_rules_sound
 
-private def targetPresentation : SemanticPresentation where
+def targetPresentation : SemanticPresentation where
   object := targetObject
   Meaning := TargetMeaning
   rulesSound := target_rules_sound
 
-private def semanticEmbedding :
+def semanticEmbedding :
     SemanticEmbedding sourcePresentation targetPresentation where
   proof := judgmentEmbedding
   meaning_preserved := by
@@ -381,16 +386,16 @@ private def semanticEmbedding :
     subst claim
     exact Or.inr (Or.inr rfl)
 
-private def sourceClosed :
+def sourceClosed :
     (derivationClone sourceObject).Hom [] sourceC :=
   .byRule sourceInstanceC
     (instantiateRule?_eq_some_iff_application.mp source_c_instantiates) .nil
 
-private def sourceCertificate :
+def sourceCertificate :
     (contract sourcePresentation).Certificate () :=
   ⟨sourceC, sourceClosed⟩
 
-private def generatedTranslation := map semanticEmbedding
+def generatedTranslation := map semanticEmbedding
 
 /-! ## Positive and negative controls -/
 

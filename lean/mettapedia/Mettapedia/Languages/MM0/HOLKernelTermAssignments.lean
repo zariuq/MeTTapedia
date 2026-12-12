@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelSyntax
-import Mettapedia.Languages.MM0.HOLKernelTypeSupport
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSyntax
+public import Mettapedia.Languages.MM0.HOLKernelTypeSupport
 
 /-!
 # Intrinsic HOL terms under native MM0 term assignments
@@ -14,6 +16,8 @@ Literal insertion and encoding of source substitution can have different bound
 spellings, even for a closed lambda argument. The separation control retains
 that distinction. A propositional alpha equation is a further proof obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelTermAssignments

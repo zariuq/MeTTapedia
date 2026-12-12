@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Meredith.LambdaTheory
-import Mettapedia.GSLT.Topos.SubobjectClassifier
-import Mettapedia.OSLF.Syntax.StableRewriteRelationBoundary
+module
+
+public import Mettapedia.GSLT.Meredith.LambdaTheory
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
+public import Mettapedia.OSLF.Syntax.StableRewriteRelationBoundary
 
 /-!
 # Represented operational reduction
@@ -11,6 +13,8 @@ product of program objects whose factorization predicate is that relation.
 The two interfaces are kept separate because stability alone does not imply
 representability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

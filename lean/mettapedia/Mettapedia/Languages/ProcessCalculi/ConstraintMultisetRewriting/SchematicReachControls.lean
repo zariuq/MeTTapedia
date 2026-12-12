@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
 
 /-!
 # One physical schema, two private read instances and an atomic delivery
@@ -10,6 +12,8 @@ occurrence retains an explicit shared reference. The joint problem accepts
 every assignment of that retained caller reference. Replacing the reusable
 schema by the shared reference makes the same two reads inconsistent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

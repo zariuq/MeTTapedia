@@ -1,17 +1,28 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport
-import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInferenceControls
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightBinderPublication
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport
+public import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInferenceControls
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightBinderPublication
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInferenceControls
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLLightBinderPublication
+public meta import Mettapedia.Languages.HOLLight.ProofDataEncoding
 
 /-! Live control on the complete five-inference stock binder publication.
 The source corpus also covers the other primitive requests and refusal paths. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport.Controls
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLGraphInference ProofExecution
 open DefinitionAdapters SignatureFormation
 
-private abbrev binderCert := HOLLightBinderPublication.certificate
-private abbrev binderClaim := HOLLightBinderPublication.claim .bool
+protected abbrev binderCert := HOLLightBinderPublication.certificate
+open Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport.Controls (binderCert)
+protected abbrev binderClaim := HOLLightBinderPublication.claim .bool
+open Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport.Controls (binderClaim)
 
 theorem binder_roundtrip :
     let img := emit binderClaim binderCert
@@ -24,16 +35,19 @@ theorem binder_acceptance :
   (export_acceptance emptyAxiomPolicy binderClaim binderCert
     (links_of_accepted emptyAxiomPolicy HOLLightBinderPublication.replay)).trans HOLLightBinderPublication.replay
 
-private def context : TheoryContext :=
+protected def context : TheoryContext :=
   ContextControls.coreContext.addConstant (.mk (Name.global "cross_pred") .undefined)
     (.function (.var (Name.global "A")) .bool)
     ((typeFormedB_eq_true_iff _ _).mp (by decide +kernel)) (by decide +kernel)
+open Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport.Controls (context)
 
-private def require (name : String) (ok : Bool) : IO Unit := unless ok do throw (IO.userError name)
+protected def require (name : String) (ok : Bool) : IO Unit := unless ok do throw (IO.userError name)
+open Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport.Controls (require)
 
-private def same (img : Image) (claim : Theorem) (c : ProofSystem.Certificate) : Bool := Id.run do
+protected def same (img : Image) (claim : Theorem) (c : ProofSystem.Certificate) : Bool := Id.run do
   let some (out,got) := projectSource img.syntaxRows img.certificate | return false
   return out.structuralSame claim && ProofDataEncoding.certificateCodec.put got == ProofDataEncoding.certificateCodec.put c
+open Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport.Controls (same)
 
 def controls : IO Unit := do
   let some img := export? binderClaim binderCert | throw (IO.userError "binder links")

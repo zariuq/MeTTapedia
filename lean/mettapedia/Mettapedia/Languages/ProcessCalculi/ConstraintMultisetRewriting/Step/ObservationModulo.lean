@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationViews
 
 /-!
 # Rows modulo the knowledge: client-respecting equivalence and full abstraction
@@ -56,6 +58,8 @@ context (`JointModuloEquivalent`); it is an equivalence that contains joint priv
 (`JointEquivalent.modulo`), keeps the number of evidence records (`evidence_card`), and for a common
 client whose identities are fixed is equivalence modulo the knowledge (`jointModuloEquivalent_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

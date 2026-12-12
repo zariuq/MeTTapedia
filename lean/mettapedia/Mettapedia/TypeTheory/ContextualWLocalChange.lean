@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualFutureConeChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWBaseChange
+module
+
+public import Mettapedia.TypeTheory.ContextualFutureConeChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWBaseChange
 
 /-!
 # W transport through constructed local future inverses
@@ -11,6 +13,9 @@ tree recursion. Prefix maps are instantiated with independently proved
 category inverses, even when their complete histories are not globally
 injective.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.CanonicalRowBags
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.StructuralBreadthFirst
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.CanonicalRowBags
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.StructuralBreadthFirst
 
 /-! # Structural order for exploration of open row bags
 A prefix-free distinction of constructors and injective pairing give each
@@ -8,6 +10,9 @@ normalized enumerations orders states independently of term or slot IDs.
 This finite reference key is for unordered bags of these expressions; a
 machine with observable names, effects or residual knowledge needs more.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.StructuralBagExploration
 open CanonicalRowBags Search.StructuralBreadthFirst
@@ -32,7 +37,7 @@ theorem number_injective : Function.Injective number := by
     intro u; cases u <;> simp [number,Nat.pair_eq_pair] <;> first | omega | exact fun a b => ⟨ha a,hb b⟩
 
 def words (xs : List Expr) := (key xs).image (List.map number)
-private theorem nonempty (xs : List Expr) : (words xs).Nonempty :=
+theorem nonempty (xs : List Expr) : (words xs).Nonempty :=
   (key_nonempty xs).image _
 def structural (xs : List Expr) : List Nat := (words xs).min' (nonempty xs)
 
@@ -76,8 +81,8 @@ theorem bag_frontier {S T : Type*} (left : List Nat → List S) (right : List Na
 
 /-- Distinguish the role of each row. Names in the knowledge and in data
 share one namespace; normalize only after placing the two parts together. -/
-private def dataRow (t : Expr) := Expr.cell (.sym 0) t
-private def equationRow (e : Expr × Expr) := Expr.cell (.sym 1) (.cell e.1 e.2)
+def dataRow (t : Expr) := Expr.cell (.sym 0) t
+def equationRow (e : Expr × Expr) := Expr.cell (.sym 1) (.cell e.1 e.2)
 private def takeData : Expr → Option Expr
   | .cell (.sym 0) t => some t
   | _ => none

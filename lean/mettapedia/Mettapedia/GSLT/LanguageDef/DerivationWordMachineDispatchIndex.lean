@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
-import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
-import Mathlib.Data.List.SplitBy
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
+public import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
+public import Mathlib.Data.List.SplitBy
 
 /-! # Compiling word-machine dispatch
 
@@ -8,6 +10,9 @@ The finite rule index consumes the source transition inventory once. A bucket
 contains already lifted rules in their authored order. A table containing a
 wildcard schema can still dispatch by scanning its source rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,7 +50,7 @@ private theorem keep_of_key (row : RewriteRule) (key : RecordKey) (tag : String)
     simp [keepForRecord, h]
   · contradiction
 
-private def liftBuckets (index : BucketIndex RecordKey RewriteRule) : BucketIndex RecordKey RewriteRule :=
+def liftBuckets (index : BucketIndex RecordKey RewriteRule) : BucketIndex RecordKey RewriteRule :=
   index.map fun (key, rows) => (key, rows.filterMap liftRewrite?)
 
 private theorem lookup_liftBuckets (key : RecordKey) (index : BucketIndex RecordKey RewriteRule) :

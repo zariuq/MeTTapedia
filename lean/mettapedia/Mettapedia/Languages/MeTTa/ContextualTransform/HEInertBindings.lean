@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEStatefulContexts
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEStatefulContexts
 
 /-!
 # Erasing an inert HE chain binder
@@ -9,6 +11,9 @@ template must not mention the bound name. Other template variables and their
 caller bindings remain unrestricted. Semantic erasure hides administrative
 chain work; it does not assert equal finite implementation fuel cutoffs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

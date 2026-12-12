@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterChoiceTIsa
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterChoiceTIsa
 
 /-! The actual x86 choice exit installs the condition frame. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

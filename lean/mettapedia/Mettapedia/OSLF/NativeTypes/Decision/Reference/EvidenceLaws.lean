@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Recorded
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Recorded
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

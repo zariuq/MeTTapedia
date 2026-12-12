@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Settler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Settler
+import all Init.Prelude
 
 /-!
 # Why the vectors package needs its own family
@@ -11,6 +14,9 @@ identity (`vecZeroUnit_identity`), because `vec A zero` computes to `unit`. The 
 whose step discharges equations by the package's conversion and refutes nothing, settles it, by
 kernel evaluation (`vecZeroUnit_settled`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

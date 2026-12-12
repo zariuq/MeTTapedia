@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
-import Mettapedia.Logic.ConstraintTypes.TraceAnswers
-import Mathlib.Data.List.Sigma
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
+public import Mettapedia.Logic.ConstraintTypes.TraceAnswers
+public import Mathlib.Data.List.Sigma
 
 /-!
 # Variant fibres local to one PeTTa answer occurrence
@@ -12,6 +14,8 @@ fibre. Neither a canonical label nor a representative erases the original
 substitution. Transport of the witnesses to a representative is separate
 from partitioning them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

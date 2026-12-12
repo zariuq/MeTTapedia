@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.CachedSourceDefinitionClosure
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceDefinitionClosure
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
 
 /-!
 # Checked source-profile transport
@@ -10,6 +12,9 @@ typed intermediate syntax, compiles the composed proof and discharges the
 actual source cache entries. Profiles do not select a foundation or admit
 new axioms. The interface is over the existing HOL source language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactRequestExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactRequestExecution
 
 /-!
 # Snapshot copying by ordinary occurrence rules
@@ -14,6 +16,9 @@ reserved before its cursor starts and becomes ready only at completion.
 The reachable-prefix invariant supplies coverage; a bare cursor or stamp is
 not an authentication mechanism for an arbitrary surrounding program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

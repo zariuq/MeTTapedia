@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluing
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls
-import Mettapedia.OSLF.Syntax.BindingCloneFoldSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluing
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls
+public import Mettapedia.OSLF.Syntax.BindingCloneFoldSubstitution
 
 /-!
 # Varying-signature gluing controls with an active binder
@@ -10,6 +12,9 @@ gluing controls. Components declare distinct private constants and one shared
 binding operator. The binding operator evaluates its body with the bound
 variable set to a specified Boolean; older variables retain their values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,7 +111,7 @@ theorem retains_right (entry : Member right) :
     combined (includeRight joined entry) = assignment false right entry :=
   glueDependent_right joined _ _ agree_on_shared entry
 
-private def noVariables : SemanticGluingControls.Valuation [] := fun _ var => nomatch var
+def noVariables : SemanticGluingControls.Valuation [] := fun _ var => nomatch var
 
 def boundVariable : FamilyArgs base sharedSubstitution.Carrier [([()], ())] [] :=
   .cons (sharedSubstitution.injectVar .zero) .nil

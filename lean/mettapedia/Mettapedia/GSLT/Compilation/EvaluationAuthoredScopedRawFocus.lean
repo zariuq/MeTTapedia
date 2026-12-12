@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedPlug
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSingleRaw
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedPlug
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSingleRaw
 
 /-! # The raw source word at a licensed port of the physical machine
 
@@ -8,6 +10,9 @@ On an unrestricted write, the physical output word is the raw source
 match/reduct word at the focus with the original continuation plugged
 around each result. The claimed scope is one source row at that sort.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding
@@ -48,7 +53,7 @@ private theorem at_sort {r d} {obj : Term (signatureOf l) [] (.base root)}
   exact ⟨cut.child,cut.context,cut.typed,cut.view,cut.atPort,cut.replace⟩
 
 /-- The source focus sort selects the row instance. The context determines
-the inner address, and raw matching determines the entire local result word. -/
+the address and plugs the raw results after binder-label erasure. -/
 theorem Program.raw_focus_word (derived : derive? l n ty = some c)
     {shape : EvaluationScopedSource.Shape} (syntax_ : EvaluationScopedSource.extract? l (l.rewrites.get n) = some shape)
     (base : EvaluationMachineLowering.BaseSlotsFor l s)
@@ -60,7 +65,8 @@ theorem Program.raw_focus_word (derived : derive? l n ty = some c)
       TypeExpr.base cut.sort = ty →
         ((c.fireAt? table (object obj) (PositionedEvaluation.shell s.declaration ctx).path focus store o history
           (fun _ => true)).map Event.answer).toList =
-        (((matchRuleAt (l.rewrites.get n) c.input.spec 0 focus).filterMap (reduct? (l.rewrites.get n) c.input.spec 0)).map ctx.plug) := by
+        (((matchRuleAt (l.rewrites.get n) c.input.spec 0 focus).filterMap
+          (fun raw => (reduct? (l.rewrites.get n) c.input.spec 0 raw).map Pattern.eraseBinderMetadata)).map ctx.plug) := by
   obtain ⟨cut⟩ := EvaluationScopedFocusReadback.context_cut (r := l.rewrites.get n) (d := c.input.spec)
     base ctx obj typed focus whole
   refine ⟨cut,fun agrees => ?_⟩

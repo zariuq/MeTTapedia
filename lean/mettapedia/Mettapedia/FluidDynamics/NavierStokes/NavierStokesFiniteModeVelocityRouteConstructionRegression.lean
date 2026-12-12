@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVelocityRouteConstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVelocityRouteConstruction
 
 /-!
 # Finite-Mode Velocity-Route Construction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVelocityRoute
 Focused regression checks for the constructive finite-mode pressure-agnostic
 velocity-route packaging.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankParts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRankParts
 
 /-!
 # The ranked round: decomposition commits unconditionally
@@ -18,6 +20,9 @@ variant: a decomposition is a step of its own, because it lowers the normal weig
 
 Neutral spines (R94's two-argument spine rule) are still decomposed only through the full occurs round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

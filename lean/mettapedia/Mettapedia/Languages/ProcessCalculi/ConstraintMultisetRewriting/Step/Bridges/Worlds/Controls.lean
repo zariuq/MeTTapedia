@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Events
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Scope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Events
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Scope
 
 /-!
 # Live executions beside a concrete inconsistent world
@@ -9,6 +11,9 @@ There is a real firing on the live side, so the event/run equivalences are
 exercised beyond two idle systems. The inconsistent publisher is the actual
 state whose knowledge equates the distinct constants one and two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -21,7 +26,7 @@ open RuleSyntax.Worlds.Controls (fiveRow emptyReader deadPublisher deadPublisher
 open EventMultiplicity
 open Mettapedia.GSLT.IndexedOperational
 
-abbrev liveProgram : Program Tm := (∅ : Program Tm) ∪ {fiveRow}
+abbrev liveProgram : Program Tm := (∅ : Program Tm) + Program.ofSet {fiveRow}
 
 def liveRun : (step X Nat E liveProgram).toStep.Run emptyReader :=
   .cons isolatedImport isolatedImport_admitted (.nil _)

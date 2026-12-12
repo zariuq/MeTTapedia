@@ -1,11 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.FlowAdmission
-import Mettapedia.OSLF.MeTTaIL.EquationalAdmission
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.Interaction.Migration
-import Mettapedia.GSLT.LanguageDef.Interaction.IntroducedOperands
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.FlowAdmission
+public import Mettapedia.OSLF.MeTTaIL.EquationalAdmission
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.Interaction.Migration
+public import Mettapedia.GSLT.LanguageDef.Interaction.IntroducedOperands
 
 /-!
 # The asynchronous pi calculus as an interactive GSLT
@@ -20,6 +22,9 @@ module establishes, for that one definition,
   the asynchronous output, whose parameters are the channel and the name it carries, has none
   (`piOutput_no_continuation`). The synchronous calculus, whose output continues as a process, is the cut.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

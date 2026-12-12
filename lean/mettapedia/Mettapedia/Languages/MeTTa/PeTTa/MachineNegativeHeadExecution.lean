@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineHeadSelectionApart
-import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeSchematicReading
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineHeadSelectionApart
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeSchematicReading
 
 /-!
 # Computed negative-frame head matches execute through the existing protocol
@@ -10,6 +12,9 @@ one correlated packet. The actual computed answer constructs the caller and
 local reading; neither matching information solvability nor an admitted run
 is supplied as a premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

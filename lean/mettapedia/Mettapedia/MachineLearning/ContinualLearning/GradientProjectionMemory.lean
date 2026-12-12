@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mathlib.Algebra.Ring.Idempotent
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Algebra.Ring.Idempotent
 
 /-!
 # Gradient-projection memory
@@ -25,6 +27,8 @@ implementation detail.  These are first-order gradient identities; finite
 nonlinear retention still requires a separate curvature or fixed-Jacobian
 certificate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

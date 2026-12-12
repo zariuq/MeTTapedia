@@ -1,0 +1,5 @@
+; One y for every x gives, for every x, some y.
+(given R relation)
+(claim some-for-all-gives-each-has-some
+  (implies (exists y (forall x (R x y))) (forall x (exists y (R x y))))
+  (intro h (intro x (open h y k (witness y (apply k x))))))

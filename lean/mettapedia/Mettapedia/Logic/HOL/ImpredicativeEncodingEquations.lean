@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ProofSyntaxCongruence
-import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxCongruence
+public import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
 
 /-!
 # Retained equations for the impredicative connective interpretation
@@ -11,6 +13,8 @@ in the existing extensional HOL calculus. The comparison traverses all term
 constructors and constructs the local connective equations. Proof transport
 substitutes actual evidence for each ordered hypothesis occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.ImpredicativeEncodingEquations

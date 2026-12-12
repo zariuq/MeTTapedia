@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionRatio
-import Mettapedia.Computability.KolmogorovComplexity.FeaturePrefixInformation
-import Mettapedia.Computability.KolmogorovComplexity.FeatureIncompressibility
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionRatio
+public import Mettapedia.Computability.KolmogorovComplexity.FeaturePrefixInformation
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureIncompressibility
 
 /-!
 # Bounded-feature information and machine correspondences
@@ -9,6 +11,8 @@ All definitions of residual-bounded features come from FeatureCompressionRatio.
 This module connects their minimum programs to prefix observations and retains
 the residual bound when comparing competing reconstruction programs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

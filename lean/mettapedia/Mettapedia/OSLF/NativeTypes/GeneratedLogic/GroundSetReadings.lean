@@ -1,6 +1,19 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mathlib.Data.List.Sublists
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mathlib.Data.List.Sublists
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Mathlib.Data.List.Dedup
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
 
 /-!
 # The three readings of ground set rules
@@ -20,6 +33,9 @@ Consequences:
 - consume encodes the other two, by giving back what it takes: keep is consume with each rule giving back all it
   takes, and either is consume with each rule giving back each part of it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -954,7 +970,9 @@ theorem GroundSetRule.binderFree_left {rule : RewriteRule} {takes gives : List S
 theorem giveBack_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) : GroundSetRule (giveBack rule) takes (gives ++ takes) rest := by
   rw [giveBack_eq ground]
-  exact ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl,
+  exact ⟨ground.left, rfl, ground.noPremises, ground.distinct,
+    readsByCapture_of_binderFree rfl (by simp [captureSites, captureSitesOf, ground.noPremises, binderFree,
+      binderFreeList, ground.binderFree_left]),
     leftByCapture_of_binderFree rfl ground.binderFree_left⟩
 
 theorem keepParts_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
@@ -969,7 +987,9 @@ theorem keepPart_ground {rule : RewriteRule} {takes gives part : List String} {r
     (ground : GroundSetRule rule takes gives rest) :
     GroundSetRule { rule with right := .collection .hashSet ((gives ++ part).map token) (some rest), bindings := none }
       takes (gives ++ part) rest :=
-  ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl,
+  ⟨ground.left, rfl, ground.noPremises, ground.distinct,
+    readsByCapture_of_binderFree rfl (by simp [captureSites, captureSitesOf, ground.noPremises, binderFree,
+      binderFreeList, ground.binderFree_left]),
     leftByCapture_of_binderFree rfl ground.binderFree_left⟩
 
 theorem giveBack_language (lang : GroundSetLanguage language carrier sort) :

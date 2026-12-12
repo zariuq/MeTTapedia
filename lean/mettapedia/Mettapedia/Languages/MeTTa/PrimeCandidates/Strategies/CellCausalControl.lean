@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CellCausalFrontier
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CellCausalFrontier
 
 /-!
 # Policy-neutral control for candidate cell-causal search
@@ -12,6 +14,8 @@ Breadth-first and depth-first integration are concrete inhabitants of the same
 interface.  Term orders, learned rankings, and weighted control fields belong
 in additional inhabitants rather than in the semantic step relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.CellCausalControl
 

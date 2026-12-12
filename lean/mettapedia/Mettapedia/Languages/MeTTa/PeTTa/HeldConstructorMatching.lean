@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
-import Mettapedia.Languages.MeTTa.PeTTa.HeldArgumentSpecialization
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+public import Mettapedia.Languages.MeTTa.PeTTa.HeldArgumentSpecialization
 
 /-!
 # Constructor matching at a captured continuation boundary
@@ -19,6 +21,8 @@ lexical locals. The projection theorem states the required freshness law.
 This is a primitive/continuation correspondence, not a verification of the
 C implementation or of the complete text of a library.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

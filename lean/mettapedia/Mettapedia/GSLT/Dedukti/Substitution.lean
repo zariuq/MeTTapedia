@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LFTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.LFTyping
 
 /-!
 # Lifting, substitution and instantiation of λΠ terms
@@ -17,6 +19,8 @@ declared rewrite rules needs on top of them.
   unchanged by lifting and by substitution above `n`.  This is what makes the
   interpretation of a constant by a closed term commute with substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

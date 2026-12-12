@@ -1,4 +1,6 @@
-import Mettapedia.Logic.CTLFixedPoints
+module
+
+public import Mettapedia.Logic.CTLFixedPoints
 
 /-!
 # Nested existential CTL with independent path semantics
@@ -9,6 +11,8 @@ state domain. Existential next also requires its starting state in that
 domain. A deadlock has no implicit successor; stuttering must be supplied
 as an explicit different relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

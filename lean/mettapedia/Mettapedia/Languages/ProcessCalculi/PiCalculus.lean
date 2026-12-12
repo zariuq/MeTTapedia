@@ -1,56 +1,60 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisim
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimDerived
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimOpenMapBridge
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BranchingBisim
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.OpenMapBridgeRegression
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardAdminReflection
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.NameServerLemmas
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredRFComparison
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReflectionControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.StaticEquationFamily
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceToolkit
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceKeys
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceSubstitution
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EarlyTransitions
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SaturatedReduction
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexForm
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCoherence
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexTyped
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSubstitution
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSteps
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexReflection
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousStepReflection
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSteps
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSection
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Sums
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsReflection
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsSteps
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsStore
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexClosing
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.NamedStaticAdequacy
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBack
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackAlpha
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackCanonical
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointOperational
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoNativeTransport
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoNativeTransportControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoSpatial
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoSpatialControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRunsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisim
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimDerived
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimOpenMapBridge
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BranchingBisim
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.OpenMapBridgeRegression
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardAdminReflection
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.NameServerLemmas
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredRFComparison
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReflectionControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.StaticEquationFamily
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceToolkit
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceKeys
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceSubstitution
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EarlyTransitions
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SaturatedReduction
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexForm
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCoherence
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexTyped
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSubstitution
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSteps
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexReflection
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousStepReflection
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSteps
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSection
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Sums
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsReflection
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsSteps
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsStore
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexClosing
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.NamedStaticAdequacy
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBack
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackAlpha
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackCanonical
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointOperational
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoNativeTransport
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoNativeTransportControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoSpatial
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoSpatialControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRunsControls
+
+@[expose] public section
 
 /-!
 # Process Calculi: π-Calculus
@@ -77,3 +81,5 @@ The scoped rho bridges provide payload-preserving core servers and a stateful
 allocator with actual authored firing blocks. They do not identify the older
 derived restriction/replication sketch with a complete core-rho compilation.
 -/
+
+end

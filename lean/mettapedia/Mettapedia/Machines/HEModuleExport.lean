@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedDependencyBatch
+module
+
+public import Mettapedia.Machines.OrderedDependencyBatch
 
 /-!
 # Module export, completed effects and profile-specific publication
@@ -13,6 +15,8 @@ Default naming is recorded per importer, independently of transitive links.
 These are executable transition-model laws, not a refinement proof for C,
 Python, allocation, exception transport or the ownership services.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

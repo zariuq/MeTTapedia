@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Eval
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Eval
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Argument-result invariants and raw-data preservation
@@ -14,6 +16,9 @@ sufficient fuel value. It preserves list order and occurrences.
 These are argument-protocol guarantees. They do not establish correspondence
 of complete HE, PeTTa, Prime or native evaluator configurations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

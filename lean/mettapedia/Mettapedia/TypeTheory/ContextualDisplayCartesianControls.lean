@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualCorrectedBaseLift
+module
+
+public import Mettapedia.TypeTheory.ContextualCorrectedBaseLift
 
 /-!
 # Dependent controls for cartesian display factorization
@@ -7,6 +9,8 @@ The positive factor retains a supplied bounded witness while its base moves
 from n to n+1. The negative control has a valid display substitution but the
 wrong base movement, so no factor can recover it along that requested lift.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

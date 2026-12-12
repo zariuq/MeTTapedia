@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.Compilation.RestrictionQuotientSearch
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
+module
+
+public import Mettapedia.GSLT.Compilation.RestrictionQuotientSearch
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
+import all Mathlib.Data.List.Sort
 
 /-! # Static reading and operational controls for restriction standard forms
 
@@ -11,6 +14,9 @@ under a binder (`raw_extrusion_lifts`); moved without the lift, the
 remainder would identify two distinct private names
 (`capture_changes_standard_form`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -82,10 +88,10 @@ section Replication
 
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
 
-private def listener : Pattern := .apply "PiInp" [.bvar 0, .lambda none (.apply "PiNil" [])]
-private def server : Pattern := .apply "PiRep" [listener]
-private def waiting := restrict (bag [server, out (.bvar 0)])
-private def exposed := restrict (bag [server, listener, out (.bvar 0)])
+def listener : Pattern := .apply "PiInp" [.bvar 0, .lambda none (.apply "PiNil" [])]
+def server : Pattern := .apply "PiRep" [listener]
+def waiting := restrict (bag [server, out (.bvar 0)])
+def exposed := restrict (bag [server, listener, out (.bvar 0)])
 
 /-- A closed replicated listener and an output are ready to communicate
 modulo unfolding. Directly stepping the single standard representative

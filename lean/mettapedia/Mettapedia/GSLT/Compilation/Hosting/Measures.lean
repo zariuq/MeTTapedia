@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Measures on a hosting
@@ -49,6 +51,9 @@ parameter, and reads only the hosting relation `related`.
 The demand run of the uniform compiler is measured in `DemandRunCollapse`, the native placement of the reflective
 calculus in `NativePlacementControl`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

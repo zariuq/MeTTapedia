@@ -1,5 +1,8 @@
-import Provenance.Util.ValueTypeString
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+import all Init.Data.Repr
+public import Provenance.Util.ValueTypeString
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Generated names, and telling them apart
@@ -14,6 +17,8 @@ which the decoder in `Provenance.Util.ValueTypeString` gives.  This module is
 where that lives for name generation, so a presentation's metatheory does not
 have to reach into a provenance utility for it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

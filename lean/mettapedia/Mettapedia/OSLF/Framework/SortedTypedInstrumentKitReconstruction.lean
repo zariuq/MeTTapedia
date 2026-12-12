@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitProbeReadout
-import Mettapedia.OSLF.Framework.SortedTypedPartialStructuralObservations
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitProbeReadout
+public import Mettapedia.OSLF.Framework.SortedTypedPartialStructuralObservations
 
 /-!
 # The observational ceiling on the typed generated subalgebra of a kit
@@ -15,6 +17,8 @@ Administrative origins are explicitly inhabited. No source-sort inhabitance,
 unique get output, faithful ground action, or current-view adequacy for
 unopened source values is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

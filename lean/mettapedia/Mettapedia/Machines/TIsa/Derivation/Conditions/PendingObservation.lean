@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Evaluator
-import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Evaluator
+public import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
 
 /-!
 # What a count observer can ask after resumption
@@ -8,6 +10,9 @@ A caller that asks only for a count now may later refine the pending matches by 
 Such a refinement runs from each match's own bindings. It is therefore compatible with permutation
 of the pending occurrences, but not in general with forgetting the matches and keeping a count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

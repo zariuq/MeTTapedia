@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
-import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
+public import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
 
 /-!
 # Actual operational models as scoped premise requests
@@ -12,6 +14,9 @@ of state presheaves. The full-endpoint request recovers precisely the
 existing scoped-evidence function object, which is naturally equivalent to
 evidence under the extended context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

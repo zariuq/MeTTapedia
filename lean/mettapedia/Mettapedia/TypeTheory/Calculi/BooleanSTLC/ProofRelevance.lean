@@ -1,5 +1,7 @@
-import Mathlib.Logic.Equiv.Defs
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ObservationalEquality
+module
+
+public import Mathlib.Logic.Equiv.Defs
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ObservationalEquality
 
 /-!
 # Proofs of propositions: irrelevance and propositional extensionality
@@ -31,6 +33,8 @@ outside the hypothesis of an implication.
   (`Tm.propBridge`); so observational equality at `prop`, logical equivalence,
   is equivalence of proof types (`obsEq_prop_iff_proofEquiv`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoSubstitutionEncoding
-import Mettapedia.OSLF.Syntax.RhoDropProfile
-import Mettapedia.OSLF.Syntax.EquationalQuotient
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+module
+
+public import Mettapedia.OSLF.Syntax.RhoSubstitutionEncoding
+public import Mettapedia.OSLF.Syntax.RhoDropProfile
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
 
 /-!
 # Equations respected by the intrinsic-to-authored rho encoding
@@ -13,6 +15,9 @@ constant on each intrinsic equation class. This gives a well-defined map from
 the intrinsic quotient; no injectivity, surjectivity or operational comparison
 is inferred from that fact alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.RhoSchema.IntrinsicEncoding
 

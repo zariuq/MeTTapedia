@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
 
 /-!
 # Occurrence composition and cut for the core theorem-space invariant
@@ -13,6 +15,9 @@ The independent closure also admits cut and conservative extension by derived
 rules. A derived rule retains all premises of its supplied derivation. These
 results do not supply open-schema overlap enumeration or guest adequacy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

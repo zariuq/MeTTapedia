@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13EvidenceNormalization
-import Mettapedia.Computability.PNP.PNPv13RandomCoinTraceCapture
-import Mettapedia.Computability.PNP.PNPv13TraceCaptureImageBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13EvidenceNormalization
+public import Mettapedia.Computability.PNP.PNPv13RandomCoinTraceCapture
+public import Mettapedia.Computability.PNP.PNPv13TraceCaptureImageBudgetObstruction
 
 /-!
 # PNP local route coverage: evidence and trace anchors
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.PNPv13TraceCaptureImageBudgetObstruction
 Evidence-normalization and trace-capture coverage anchors for the local PNP
 crux packet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

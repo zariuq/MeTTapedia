@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SharedContinuation
+module
+
+public import Mettapedia.Machines.SharedContinuation
 
 /-!
 # Separating caller metadata from captured data
@@ -12,6 +14,8 @@ The splitting theorem covers every instruction, including refused addresses,
 and arbitrary bounded execution. Metadata interning, native pointer movement,
 capture-port installation and source-plan admission are further obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

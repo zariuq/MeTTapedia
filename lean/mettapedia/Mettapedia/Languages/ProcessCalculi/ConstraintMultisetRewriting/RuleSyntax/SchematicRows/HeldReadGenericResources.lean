@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericModels
 
 /-!
 # The held read protocol preserves the same public occurrences and labels
@@ -8,6 +10,8 @@ remain, and every public live label agrees with the independent direct read.
 Absent label slots are not identified with live resources. These laws do not
 make fresh identities private to arbitrary contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

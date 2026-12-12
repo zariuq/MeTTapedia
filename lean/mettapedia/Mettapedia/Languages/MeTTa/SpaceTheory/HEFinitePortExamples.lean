@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFinitePorts
-import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFinitePorts
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
 
 /-! Exact finite ports for the authored two-context model, including a silent edit. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleJobExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentCodec
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleJobExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentCodec
 
 /-!
 # Exact target data for native source receipts
@@ -12,6 +14,9 @@ symbols, strings, natural numbers and applications. It rejects negative
 integers, variables, other grounded values and expressions without a symbol
 head.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

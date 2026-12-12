@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
 
 /-!
 # Atom-shape dispatch for the nonboundary cross-tie inversion
@@ -12,6 +14,9 @@ whose free variables are fixed by the assignment.  It also records why the
 abstract bare-bound-variable counterexample normal can never satisfy the
 certified closure invariant.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 namespace NonBoundaryCrossTie

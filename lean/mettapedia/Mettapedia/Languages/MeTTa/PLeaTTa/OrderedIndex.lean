@@ -8,10 +8,14 @@ reverse order so appending a live clause updates its bucket in O(1); candidate
 lookup reverses only the selected bucket and therefore returns exactly the
 same order as naive filtering of the canonical clause list.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Types
-import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
-import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubstCore
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Types
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubstCore
+public import Std.Data.HashMap.Lemmas
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

@@ -1,5 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryHeavyRegionCharacterization
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.ProbabilityTheory.EmpiricalPMF
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryHeavyRegionCharacterization
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -45,7 +50,7 @@ noncomputable def bitVec1SkewSupportActualSparseRecoveryHeavyRegion :
 
 noncomputable def bitVec1SkewMeasureActualSparseRecoveryHeavyRegion :
     PMF (ExactVisiblePostSwitchData (BitVec 1) 0) :=
-  PMF.ofMultiset bitVec1SkewSupportActualSparseRecoveryHeavyRegion (by
+  Mettapedia.ProbabilityTheory.empiricalPMF bitVec1SkewSupportActualSparseRecoveryHeavyRegion (by
     simp [bitVec1SkewSupportActualSparseRecoveryHeavyRegion])
 
 private theorem bitVec1SkewMeasureActualSparseRecoveryHeavyRegion_apply_one :
@@ -72,7 +77,7 @@ private theorem bitVec1SkewMeasureActualSparseRecoveryHeavyRegion_apply_one :
         (bitVec1SkewSupportActualSparseRecoveryHeavyRegion.count
             bitVec1OneVisiblePointActualSparseRecoveryHeavyRegion : ℝ≥0∞) /
           Multiset.card bitVec1SkewSupportActualSparseRecoveryHeavyRegion := by
-            simp [bitVec1SkewMeasureActualSparseRecoveryHeavyRegion, PMF.ofMultiset_apply]
+            simp [bitVec1SkewMeasureActualSparseRecoveryHeavyRegion, Mettapedia.ProbabilityTheory.empiricalPMF_apply]
     _ = (1 : ℝ≥0∞) / Multiset.card bitVec1SkewSupportActualSparseRecoveryHeavyRegion := by
       simpa using
         congrArg

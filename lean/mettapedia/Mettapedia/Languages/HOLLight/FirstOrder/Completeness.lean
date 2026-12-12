@@ -1,5 +1,8 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Closure
-import Mettapedia.Languages.OpenTheory.FunctionRecognition
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Closure
+public import Mettapedia.Languages.OpenTheory.FunctionRecognition
+import all Init.Data.Repr
 
 /-!
 # Every derivation of HOL Light's kernel is a derivation of its first-order calculus
@@ -9,6 +12,9 @@ the data HOL Light computes with into a derivation: firing a rule (`fire`, `fire
 arguments that are encodings, with the derivations of its premises as children. The
 derivations are values, so their erasures are the certificates the checker accepts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

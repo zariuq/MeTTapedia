@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartners
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartners
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
 
 /-!
 # Parallel partners of CCS with recursion at the front door
@@ -21,6 +23,9 @@ With recursion that equivalence is strictly coarser than strong bisimilarity (`C
 loop answers every reduction beside a partner. Strong bisimilarity is characterized by the least partners with a
 fresh sentinel (`leastPartnerBisimilar_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

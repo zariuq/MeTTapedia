@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Presented
-import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Presented
+public import Mettapedia.OSLF.MeTTaIL.Complete.Explore
 
 /-!
 # Completeness of the normalized explorer for the presented GSLT
@@ -25,6 +27,9 @@ followed by law moves. Both local conditions are properties of the plan's rules,
 laws: permutation by comparing repeated metavariables up to canonical form
 (`CanonicalBags.matchAtWith_same`), flattening by rules that match collections with a rest.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Pattern-matrix compilation for MeTTaIL rewrite languages
@@ -19,6 +21,9 @@ For every successful compilation, interpreting the decision program with the
 canonical rule continuation gives exactly `InterpretedContextualStep.rewriteAt`:
 the complete reduct list, source order, and multiplicity are preserved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
-import Mathlib.Order.WellFoundedSet
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+public import Mathlib.Order.WellFoundedSet
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 
 /-!

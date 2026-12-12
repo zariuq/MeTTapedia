@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.CacheUnion
-import Mettapedia.Languages.HOLLight.MeTTa.DeductionAntisymmetry
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheUnion
+public import Mettapedia.Languages.HOLLight.MeTTa.DeductionAntisymmetry
 
 /-!
 # Ordered hypothesis discharge in an authorized cache
@@ -9,6 +11,9 @@ and then merges the resulting lists. Registered identity reflection connects
 that operation to the shared calculus's two finite-set erasures. Dependencies
 retain their labels and their existing ordered union.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

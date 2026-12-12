@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryTargetSteps
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventoryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryTargetSteps
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventoryControls
 
 /-!
 # Independently constructed runtime prefixes for the compiled fragment
@@ -11,6 +13,9 @@ invoking readback. Its target is the literal selected contractum. A lambda
 program with a persistent definition and a binary application supplies a
 concrete instance of this execution and of the composed runtime comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,7 +65,7 @@ theorem pending_compile {Γ : Ctx sig} {body : Proc (.nm :: Γ)}
   rw [compiled_spec guarded (liftWorld world.world)]
   rfl
 
-private theorem pending_runtime {Γ : Ctx sig} {body : Proc (.nm :: Γ)}
+theorem pending_runtime {Γ : Ctx sig} {body : Proc (.nm :: Γ)}
     (guarded : GuardedUnary body) (world : SeedWorld Γ) :
     StructuralCongruence
       (RhoUnaryExecution.runtime (Code.reserve (ordinary guarded world.world)) world.available)

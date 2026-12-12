@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
 
 /-!
 # Solution-factorizing updates for equations under rigid parameters
@@ -12,6 +14,8 @@ solutions of the original scoped constraints, not merely their displayed
 lambda encodings. An unavailable universe join leaves the scoped input
 unresolved; it cannot manufacture a negative judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

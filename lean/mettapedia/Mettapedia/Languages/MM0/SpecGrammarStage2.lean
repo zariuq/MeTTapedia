@@ -1,6 +1,27 @@
-import Mettapedia.GSLT.Readers.MM0.Math
-import Mettapedia.Languages.MM0.SpecGrammarStage1
-import Mettapedia.Languages.MM0.RuleModuleSpecSoundness
+module
+
+public import Mettapedia.GSLT.Readers.MM0.Math
+public import Mettapedia.Languages.MM0.SpecGrammarStage1
+public import Mettapedia.Languages.MM0.RuleModuleSpecSoundness
+
+public meta import Mettapedia.GSLT.Readers.MM0.Math
+import all Mettapedia.GSLT.Readers.MM0.Math
+public meta import Mettapedia.Languages.MM0.SpecGrammarStage1
+import all Mettapedia.Languages.MM0.SpecGrammarStage1
+public meta import Mettapedia.Languages.MM0.RuleModuleSpecSoundness
+import all Mettapedia.Languages.MM0.RuleModuleSpecSoundness
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # Stage 2 Declarative `.mm0` Math Lexer, Expression Unambiguity, Coercion Forest, and File Meaning (Phase D.2)
@@ -4012,7 +4033,7 @@ theorem stepStmt_refuses_io (st st' : SpecDeclEnv) (k : String) (out : Option Sp
 
 /-! ## Section 6: Positive and Negative Controls -/
 
-private def ctrlEnv0 : Env :=
+def ctrlEnv0 : Env :=
   let e0 : Env := {}
   let e1 := (envAddSort e0 "wff" true).toOption.getD e0
   let e2 := (envAddSort e1 "nat" false).toOption.getD e1
@@ -4257,3 +4278,5 @@ theorem ctrl_stage2_specFileMeaning :
   exact .consSome hs1 (.consSome hs2 (.consNone hs3 (.consSome hs4 (.nil _))))
 
 end Mettapedia.Languages.MM0.SpecGrammarStage2
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
 
 /-!
 # Static checks for total structural occurrence interpretation
@@ -9,6 +11,9 @@ Constructor, binder and explicit-substitution nodes are interpreted by the
 existing scoped traversal. Symbolic collection tails require an additional
 representation check and are kept outside this admission class.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

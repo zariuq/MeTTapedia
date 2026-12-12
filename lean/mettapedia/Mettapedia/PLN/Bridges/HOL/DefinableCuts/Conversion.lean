@@ -1,4 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.AnalogyTransfer
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.AnalogyTransfer
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 

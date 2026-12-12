@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.AveragedGradientProjection
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.AveragedGradientProjection
 
 /-!
 # Gradient episodic memory: the multi-constraint boundary
@@ -25,6 +27,8 @@ The two-dimensional fixture is deliberately nondegenerate: both replay
 gradients are nonzero, their average is nonzero, and the two projections are
 different.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

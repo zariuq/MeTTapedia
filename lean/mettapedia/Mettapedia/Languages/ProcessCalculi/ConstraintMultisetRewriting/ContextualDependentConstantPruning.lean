@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantConstraint
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopedDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantConstraint
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopedDispatch
 
 /-!
 # Replacing an argument-independent function metavariable
@@ -9,6 +11,9 @@ and replaces F by H:C. The answer substitution is F := lambda x.H.
 The source constraint is the actual scoped equation F x = F y under two
 fresh arguments, rather than an assumed absence of an argument dependency.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalFunctor
-import Mettapedia.Languages.LambdaCalculus.NamePassingOperationalOccurrenceComparison
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalFunctor
+public import Mettapedia.Languages.LambdaCalculus.NamePassingOperationalOccurrenceComparison
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenControls
 
 /-!
 # Actual communication trees, binder positions and complete path controls
@@ -11,6 +13,8 @@ retains a binary then unary reaction. Target substitution changes both the
 complete supplied program bodies and the communicated names. Two actual
 parallel firings also demonstrate that endpoints cannot decode occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

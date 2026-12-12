@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterFormation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterLexicalLaws
-import Init.Data.Nat.ToString
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterFormation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterLexicalLaws
+public import Init.Data.Nat.ToString
 
 /-! Source admission for the independent Datalog printer is expressed using
 the declared lexical classes and IR shape. These conditions do not invoke the
 printer. Every admitted lexical value constructs formed source-core data. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

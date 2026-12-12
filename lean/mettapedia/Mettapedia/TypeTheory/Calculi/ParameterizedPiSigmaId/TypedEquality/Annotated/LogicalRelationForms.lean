@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.FormFacts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationFundamental
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.FormFacts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationFundamental
 
 /-!
 # The weak-head forms of annotated types, read off the relation
@@ -29,6 +31,8 @@ match with no further condition.
 weak-head form match, for every equation derivable in a sub-package whose declared constants
 are adequate; with every constant adequate, the facts hold for the package.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

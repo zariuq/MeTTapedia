@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesInstances
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependenceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesInstances
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependenceControls
 
 /-!
 # Disequations at dependent frames and at declaration frames: controls
@@ -21,6 +23,9 @@ constrains an older name (`ContextualDiamond`); the identifying firing therefore
 * **a firing that tells `H ≠ 8` is admitted** (`apartEight_admitted`), with a solution into the empty
   frame that values `H` by `7`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

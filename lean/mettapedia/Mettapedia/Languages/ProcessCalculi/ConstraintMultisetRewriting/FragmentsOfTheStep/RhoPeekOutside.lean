@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoChannelFragment
-import Mettapedia.OSLF.Syntax.RhoScopedChannelSeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoChannelFragment
+public import Mettapedia.OSLF.Syntax.RhoScopedChannelSeparation
 
 /-!
 # A receive that keeps its message is not rho
@@ -13,6 +15,9 @@ Representation is therefore not a bisimulation for the peek rule set, and the re
 the step is bisimilar to rho's communication with ordinary substitution
 (`RhoChannelFragment.channel_fragment_bisimulation`) excludes reads, as it excludes absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

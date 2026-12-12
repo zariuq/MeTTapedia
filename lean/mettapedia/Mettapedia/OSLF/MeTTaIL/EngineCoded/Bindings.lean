@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.PatternCoded
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PatternCoded
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Binding operations computed on codes
@@ -9,6 +11,9 @@ up, merging two binding lists (`mergeBindings`), the free names of a pattern,
 eliminating a bound level (`instantiateBVarAt`) and applying bindings to a
 pattern (`applyBindings`) are computable on codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

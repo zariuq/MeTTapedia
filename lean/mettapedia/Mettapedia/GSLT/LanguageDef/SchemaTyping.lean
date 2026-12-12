@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Typed equation and rewrite schemas
@@ -9,6 +11,8 @@ judgment for the two sides of every equation and rewrite.  This module states
 that judgment over the exact authored declaration; it does not copy or
 reinterpret the language definition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -26,6 +30,18 @@ def ofList : List (String × TypeExpr) → FreeTypeContext
 
 @[simp]
 theorem ofList_nil : ofList [] = empty := rfl
+
+theorem ofList_lookup (context : List (String × TypeExpr)) (name : String) :
+    ofList context name = context.lookup name := by
+  induction context with
+  | nil => rfl
+  | cons pair rest ih =>
+    rcases pair with ⟨key, value⟩
+    by_cases same : key = name
+    · subst key
+      simp [FreeTypeContext.ofList, List.lookup]
+    · have tested : (name == key) = false := by simpa using Ne.symm same
+      simpa only [FreeTypeContext.ofList, same, ite_false, List.lookup, tested] using ih
 
 /-- Mapping schema annotations commutes with interpreting the schema
 context. -/

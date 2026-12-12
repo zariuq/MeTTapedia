@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryWorld
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryWorld
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
 
 /-!+# Concrete active headers of the scoped unary compiler
 
@@ -15,6 +17,9 @@ The ordinary handler is obtained from the concrete option-valued compiler;
 its equation below identifies it with any supplied successful compiler
 result. No source transition relation authorizes the rendered rho steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,13 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmissionControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmissionControls
 
 /-!
 The actual size/collapse fixture obtains its numeric prefix from initial
 source evidence and usable capacity. Its child completion and copy receipt
 are conclusions. An arbitrary older caller tail is retained unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

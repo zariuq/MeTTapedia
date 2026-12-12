@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeEventCoverage
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeEventCoverage
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceChecking
 
 /-!
 # Executable admission of original receipts into generated native families
@@ -9,6 +11,9 @@ binding term. The generated schema checker then checks focus, scope, sorting
 and source reconstruction. The complete receipt remains unchanged. The
 semantic comparison uses the independently constructed common native model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -11,6 +11,7 @@ Module Spellings {
       "Sum" . gs:HashBag(Guard) |- "[" gs sep("+") "]" : Proc ![wrapped];
       "Bag" . xs:HashBag(Term) |- "bag" xs : Term ![];
       "Inp" . x:Name, ^body:[Name -> Proc] |- x "(" ")" "." body : Proc;
+      "Out" . x:Name, z:Name |- x "<" z ">" : Proc;
       "Nu" . ^body:[Name -> Proc] |- "ν" body : Proc;
       "Node" . kids:Vec(Term) |- "node" kids.*delim("(", ")") : Term;
     }

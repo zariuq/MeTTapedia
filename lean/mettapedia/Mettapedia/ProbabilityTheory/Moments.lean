@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Moments.MomentSequences
-import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
+module
+
+public import Mettapedia.ProbabilityTheory.Moments.MomentSequences
+public import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
 
 /-!
 # Moment Problems

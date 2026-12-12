@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.MarkovProjection
+module
+
+public import Mettapedia.InformationTheory.MarkovProjection
 
 /-!
 # Both endpoint marginals of the finite Markov projection
@@ -7,6 +9,8 @@ Marginalizing the projected `(A,B,C)` law over the middle variable preserves
 both endpoint laws. Empty middle branches are covered by the existing
 projection marginal identities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlExecution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlExecution
 
 /-!
 # Continuation-preserving arithmetic and guard execution
@@ -7,6 +9,8 @@ These laws execute the existing interpreter's control prefixes. They retain
 the surrounding stack, work queue, accumulated answers and binding frame, so
 the resulting computation can be used inside a larger generated function.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

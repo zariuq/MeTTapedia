@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCalculus
-import Mettapedia.Logic.TheoryModel.Weakness
+module
+
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCalculus
+public import Mettapedia.Logic.TheoryModel.Weakness
 
 /-!
 # The weakest kernel
@@ -33,6 +35,8 @@ weakness is soundness.
 Concrete admissibility and rejection controls for a selected checking package
 are supplied separately in `PrimeComparisons.BootstrapCell.ReplayCalculusCalibration`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

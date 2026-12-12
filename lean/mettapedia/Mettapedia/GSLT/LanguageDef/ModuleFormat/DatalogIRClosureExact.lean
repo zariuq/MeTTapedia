@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureCanonical
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSearchCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureCanonical
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSearchCoverage
 
 /-! Completed actual closure-model runs compute exactly the independent
 least positive source semantics. Canonical snapshots, seed preservation,
 admission transport and stable-publication evidence are derived from the run.
 Finite completion and the textual frontend remain separate contracts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

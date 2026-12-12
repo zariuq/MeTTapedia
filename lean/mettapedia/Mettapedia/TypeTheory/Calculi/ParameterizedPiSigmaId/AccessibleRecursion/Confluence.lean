@@ -1,5 +1,34 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Init.Prelude
+public section
 
 /-!
 # Church–Rosser for the base of the accessibility package, and the separation
@@ -103,7 +132,7 @@ structure Names (J : DeclName) (K : Codes Head) : Prop where
 /-! ## The computation is the equations -/
 
 theorem subst_elimLeft (J : DeclName) {n : Nat} (σ : Sub Head 6 n) :
-    subst σ (elimLeft J) = appSpine (.const J) [σ 0, σ 1, σ 2, σ 3, σ 4, .refl (σ 5)] := rfl
+    subst σ (elimLeft J) = appSpine (.const J) [σ 0, σ 1, σ 2, σ 3, σ 4, .refl (σ 5)] := by rfl
 
 theorem subst_allRight (K : Codes Head) (A : Tm Head 0) {n : Nat} (σ : Sub Head 1 n) :
     subst σ (allRight K A) =
@@ -537,7 +566,7 @@ theorem spineHead_recSpine {n : Nat} (P R F a q : Tm Head n) :
     spineHead (S.recSpine P R F a q) = some (S.recursor, 5) := rfl
 
 theorem varHead_unfolding {n : Nat} (P R a q : Tm Head n) (i : Fin n) :
-    varHead (S.unfolding P R (.var i) a q) = some i := rfl
+    varHead (S.unfolding P R (.var i) a q) = some i := by rfl
 
 /-- **Conversion does not identify the recursor with its unfolding.** In a
 presentation of the accessibility package by constructor patterns in which the
@@ -595,3 +624,5 @@ theorem holds_separation {J : DeclName}
 end Signature
 
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion
+
+end

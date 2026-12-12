@@ -1,16 +1,18 @@
-import Mettapedia.Languages.GF.HandCrafted.Core
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.Typing
-import Mettapedia.Languages.GF.LinguisticInvariance
-import Mettapedia.Languages.GF.EquationCanonicalSection
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.EvidenceSemantics
-import Mettapedia.OSLF.QuantifiedFormula
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.Typing
+public import Mettapedia.Languages.GF.LinguisticInvariance
+public import Mettapedia.Languages.GF.EquationCanonicalSection
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
+public import Mettapedia.OSLF.QuantifiedFormula
 
 /-!
 # BinaryEvidence-Grounded Semantics for GF via World Models
@@ -37,6 +39,9 @@ graph, but atom meaning comes from evidence extraction.
 2. Threshold monotonicity: lower threshold → more atoms satisfied (proved)
 3. Query encoding: atom names are incorporated into the query pattern
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.WorldModelSemantics
 
@@ -185,7 +190,7 @@ Two structurally different parses produce different query patterns.
 (Placed before the section so these concrete defs don't inherit section variables.) -/
 
 /-- Garden-path parse 1: "The old man walks" (adjective reading). -/
-private def gpParse1 : AbstractNode := mkApp2 "PredVP" "NP" "VP" "Cl"
+def gpParse1 : AbstractNode := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp2 "AdjCN" "AP" "CN" "CN"
@@ -194,7 +199,7 @@ private def gpParse1 : AbstractNode := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V"))
 
 /-- Garden-path parse 2: "The old mans the boat" (verb reading). -/
-private def gpParse2 : AbstractNode := mkApp2 "PredVP" "NP" "VP" "Cl"
+def gpParse2 : AbstractNode := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp1 "UseN" "N" "CN" (mkLeaf "old" "N")))

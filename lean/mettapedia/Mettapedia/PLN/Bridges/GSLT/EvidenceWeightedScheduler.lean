@@ -16,10 +16,15 @@ Two uses of evidence remain deliberately distinct:
 Neither representation authorizes an inference edge.
 -/
 
-import Mettapedia.GSLT.Core.WeightedMuScheduler
-import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
-import Mettapedia.PLN.Bridges.GSLT.GuidanceOptimization
-import Mettapedia.PLN.Evidence.EvidenceHplusQuantale
+module
+
+public import Mettapedia.GSLT.Core.WeightedMuScheduler
+public import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
+public import Mettapedia.PLN.Bridges.GSLT.GuidanceOptimization
+public import Mettapedia.PLN.Evidence.EvidenceHplusQuantale
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

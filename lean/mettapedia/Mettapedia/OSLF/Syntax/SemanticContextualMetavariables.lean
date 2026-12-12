@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+module
+
+public import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
 
 /-!
 # Semantic metavariables with ambient context
@@ -10,6 +12,8 @@ Applying the value supplies both environments at once. The construction is
 defined for any semantic binding clone and agrees with the established
 syntactic contextual assignment when that clone is the term model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

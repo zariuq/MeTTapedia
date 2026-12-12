@@ -1,8 +1,8 @@
 module
 
 public import Mathlib.Algebra.Order.Monoid.Defs
-public import Mathlib.Data.ENNReal.Basic
-public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Basic.ENNReal.Basic
+public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Algebra.Order.Group.Multiset
 
 @[expose] public section

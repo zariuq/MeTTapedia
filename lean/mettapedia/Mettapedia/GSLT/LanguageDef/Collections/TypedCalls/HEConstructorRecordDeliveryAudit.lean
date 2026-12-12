@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorRecordDelivery
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorRecordDelivery
 
 /-! # Constructor delivery and selected-record dependencies -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorRecordDelivery
 

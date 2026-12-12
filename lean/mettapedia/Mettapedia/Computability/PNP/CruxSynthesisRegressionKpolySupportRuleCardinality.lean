@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleCardinality
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleCardinality
 
 /-!
 # CruxSynthesisRegressionKpolySupportRuleCardinality
 
 Finite-cardinality exact-decoder obstruction regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

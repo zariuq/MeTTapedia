@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyReceiptNaturality
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyReceiptNaturality
 
 /-!
 # Authored/native indexed-family receipts as equipment cells
@@ -15,6 +17,9 @@ transport and native realization agree without quotienting receipt identity.
 It is not a claim that the surrounding syntax already carries all bicategorical
 or higher coherences.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

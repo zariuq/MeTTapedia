@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
-import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
-import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
+public import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
+public import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
 
 /-!
 # Theory restriction of generated quantifier interpretations
@@ -11,6 +13,9 @@ The comparisons use the actual theory functor, including its action on
 worlds and arrows. They do not identify arbitrary reflective observers
 with the admitted source context image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

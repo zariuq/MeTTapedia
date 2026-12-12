@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.FundedAssayCompletion
+module
+
+public import Mettapedia.GSLT.Causality.FundedAssayCompletion
 
 /-!
 # Funded assay controls
@@ -7,6 +9,8 @@ Complete computed outcomes retain session, origin and received payload.
 Underfunding and unfinished scheduling are distinguished from falsity, and
 erasing origins loses distinctions present in the complete receipt readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

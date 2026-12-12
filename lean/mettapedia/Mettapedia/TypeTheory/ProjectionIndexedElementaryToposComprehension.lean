@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ProjectionIndexedCodomainComprehension
-import Mettapedia.TypeTheory.ProjectionIndexedGenericKind
-import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismBaseChange
-import Mettapedia.TypeTheory.ElementaryToposCodomainClosedProfile
-import Mettapedia.CategoryTheory.ElementaryToposPredicateDoctrine
+module
+
+public import Mettapedia.TypeTheory.ProjectionIndexedCodomainComprehension
+public import Mettapedia.TypeTheory.ProjectionIndexedGenericKind
+public import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismBaseChange
+public import Mettapedia.TypeTheory.ElementaryToposCodomainClosedProfile
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateDoctrine
 
 /-!
 # Projection-indexed closed comprehension in an elementary topos
@@ -12,6 +14,8 @@ The codomain calculation earns their actual chosen Beck--Chevalley mates.
 The classifier is the domain of an actual terminal kind, and generic truth
 is classified on that domain through the earned presentation comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

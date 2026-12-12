@@ -1,4 +1,11 @@
-import Mettapedia.Combinatorics.Matching.GraphFactorization
+module
+
+public import Mettapedia.Combinatorics.Matching.GraphFactorization
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+import Mathlib.Tactic.FinCases
+
+
+@[expose] public section
 
 open SimpleGraph
 

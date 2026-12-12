@@ -1,4 +1,7 @@
-import Lean
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Lean
 
 /-!
 # Module inventories for declaration exporters
@@ -10,6 +13,8 @@ instances. A bare module name is a source entry. The inventory is data, so a
 new export target does not require editing the exporter script's imports.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.Lean.Declarations.TargetEnvironment
 
 open _root_.Lean
@@ -17,7 +22,8 @@ open _root_.Lean
 structure Modules where
   sources : Array Name := #[]
   imports : Array Name := #[]
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.Declarations.TargetEnvironment.Modules
 
 def parse (text : String) : Except String Modules := do
   let mut result : Modules := {}

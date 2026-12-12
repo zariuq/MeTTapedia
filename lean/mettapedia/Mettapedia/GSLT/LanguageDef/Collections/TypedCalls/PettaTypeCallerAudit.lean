@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypeQueryReplies
-import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQueryCompletion
-import Mettapedia.Languages.MeTTa.PeTTa.StableTypeCallerBindingControls
-import Mettapedia.Languages.MeTTa.PeTTa.StableTypeQueryAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypeQueryReplies
+public import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQueryCompletion
+public import Mettapedia.Languages.MeTTa.PeTTa.StableTypeCallerBindingControls
+public import Mettapedia.Languages.MeTTa.PeTTa.StableTypeQueryAuthority
 
 /-! Audit of the corrected query boundary, reached caller record, and private reply schemes. -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypeQueryReplies.decode_substitution
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypeQueryReplies.closed_assignment_unifies

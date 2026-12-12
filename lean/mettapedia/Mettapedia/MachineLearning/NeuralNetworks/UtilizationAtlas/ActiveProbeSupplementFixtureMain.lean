@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
 
 /-!
 # Active-probe supplement fixture exporter
@@ -7,9 +9,12 @@ This executable writes or checks the canonical supplement envelope using the
 same Lean renderer and SHA-256 pins as the formal selector.
 -/
 
+
+@[expose] public section
+
 open Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "Usage:"
     , "  lake env lean --run Mettapedia/MachineLearning/NeuralNetworks/UtilizationAtlas/ActiveProbeSupplementFixtureMain.lean write <output.json>"

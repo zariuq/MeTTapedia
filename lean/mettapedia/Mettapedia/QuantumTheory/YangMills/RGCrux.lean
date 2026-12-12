@@ -1,5 +1,7 @@
-import Mettapedia.QuantumTheory.YangMills.Clustering
-import Mettapedia.QuantumTheory.YangMills.RGBootstrap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.Clustering
+public import Mettapedia.QuantumTheory.YangMills.RGBootstrap
 
 /-!
 # Yang-Mills RG Route Crux
@@ -16,6 +18,8 @@ manuscript-shape even-depth audit: `dmax = 15` contracts numerically, but it is
 not one of the even canonical-dimension cutoffs `4, 6, ..., dmax` used by the
 manuscript.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

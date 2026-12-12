@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceTransport
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceTransport
 
 /-!
 # Dependent sums as functors of native evidence families
@@ -9,6 +11,9 @@ Under comprehension this action is composition of slice projections. Its
 comparison with dependent transport is natural in the codomain, so the
 sum's adjunction uses the same evidence-bearing objects as the shared CwF.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

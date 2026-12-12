@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornRootUniverse
-import Mettapedia.GSLT.Parsing.HornSpecializationBody
+module
+
+public import Mettapedia.GSLT.Parsing.HornRootUniverse
+public import Mettapedia.GSLT.Parsing.HornSpecializationBody
 
 /-!
 # Child-grammar discovery from admitted Horn bodies
@@ -10,6 +12,8 @@ name, arity, and groundness checks.  It proves that every recursive call in
 certificate-independent body semantics has a corresponding source atom and
 therefore a structurally discovered child grammar.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornChildDiscovery
 

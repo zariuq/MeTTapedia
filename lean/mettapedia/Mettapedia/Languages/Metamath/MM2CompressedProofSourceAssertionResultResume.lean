@@ -1,9 +1,45 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionSourceBoundary
-import Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultResumeSquare
-import Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
-import Mettapedia.Languages.Metamath.MM2NormalAddressSegment
-import Mettapedia.Languages.Metamath.MM2NormalAssertionEntryAddressed
-import Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionSourceBoundary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultResumeSquare
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
+public import Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+public import Mettapedia.Languages.Metamath.MM2NormalAssertionEntryAddressed
+public import Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
+
+public meta import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionSourceBoundary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionSourceBoundary
+public meta import Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultResumeSquare
+import all Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultResumeSquare
+public meta import Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
+public meta import Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+import all Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+public meta import Mettapedia.Languages.Metamath.MM2NormalAssertionEntryAddressed
+import all Mettapedia.Languages.Metamath.MM2NormalAssertionEntryAddressed
+public meta import Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
+import all Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Source assertion result through compressed scanner resumption
@@ -793,3 +829,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofSourceAssertionResultResume
+
+end

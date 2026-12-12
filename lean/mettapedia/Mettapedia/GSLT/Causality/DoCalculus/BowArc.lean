@@ -1,7 +1,9 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.MeasureTheory.MeasurableSpace.Instances
-import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.MeasureTheory.MeasurableSpace.Instances
+public import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
 
 /-!
 # Bow-arc: an effect that is not identified
@@ -12,6 +14,8 @@ different laws of `Y` under `do(X = true)`. The disagreement sits off the
 observational support of `Y`'s parents, which is exactly the region the
 intervention selects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

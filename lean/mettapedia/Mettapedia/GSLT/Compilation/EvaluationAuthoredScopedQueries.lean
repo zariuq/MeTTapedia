@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
-import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
 
 /-! # Ordered answer requests on the live scoped evaluator
 
@@ -8,6 +10,9 @@ One answer occurrence is reported for each derivation ending at a value.
 The existing fair breadth-first query supplies first, k and all answers
 and reports a pending frontier if exploration runs out of budget.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.MeTTaIL.Syntax

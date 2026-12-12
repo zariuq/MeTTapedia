@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.V13FaithfulM4PhaseA
-import Mettapedia.Computability.PNP.V13FaithfulM4AdaptiveGaugeProduct
-import Mettapedia.Computability.PNP.V13FaithfulM4BitFixingObstruction
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulM4PhaseA
+public import Mettapedia.Computability.PNP.V13FaithfulM4AdaptiveGaugeProduct
+public import Mettapedia.Computability.PNP.V13FaithfulM4BitFixingObstruction
+
+@[expose] public section
 
 /-!
 # Regression seals for the concrete faithful-M4 construction attempt
@@ -43,3 +47,5 @@ namespace Mettapedia.Computability.PNP
 #print axioms v13M4ScaffoldFaithfulPhaseA
 
 end Mettapedia.Computability.PNP
+
+end

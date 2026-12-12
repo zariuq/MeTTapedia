@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WrittenDomains
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WrittenDomains
 
 /-!
 # Executable checking that retains written lambda domains
@@ -14,6 +16,8 @@ The public boundary reconstructs context formation and source expected-type
 formation. Failure of this finite-fuel procedure establishes no negative
 judgment by itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -63,7 +67,7 @@ private theorem piFormation {n : Nat} {context : Ctx Head n} {domain : Tm Head n
 omit [DecidableEq Head] [DecidableRel S.R.headEq]
     [∀ head, Decidable (S.R.isUniverse head)] [DecidableRel S.R.cumulative] in
 include facts roots headSteps algebra in
-private theorem writtenLambda {n : Nat} {context : Ctx Head n} {written : ATm Head n}
+theorem writtenLambda {n : Nat} {context : Ctx Head n} {written : ATm Head n}
     {domain : Tm Head n} {body : ATm Head (n+1)} {codomain : Tm Head (n+1)} {u : Head}
     (formed : CtxFormed S.R context) (writtenTyped : ATyped S.R context written (.head u))
     (hu : S.R.isUniverse u) (compared : Algorithm S.R (.types context written.erase domain))

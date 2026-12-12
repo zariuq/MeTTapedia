@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSmallMapClassification
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseCodes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSmallMapClassification
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseCodes
 
 /-!
 # Constructed classification of interpreted contextual material maps
@@ -21,6 +23,9 @@ Pi, Sigma, identity and W operations. It does not select original-bound
 dictionaries for arbitrary bare carrier functions into the hyperset
 quotient, and it does not establish Collection for arbitrary wider covers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

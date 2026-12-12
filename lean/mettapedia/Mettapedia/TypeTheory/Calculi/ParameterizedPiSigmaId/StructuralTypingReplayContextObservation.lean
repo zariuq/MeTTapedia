@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Context observations of structural variable replay
@@ -8,6 +10,8 @@ At a variable rule, replay consults exactly one telescope entry. Agreement
 on all proposed result types recovers that entry. A cache indexed by
 the proof row and its binder depth can therefore merge different verdicts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

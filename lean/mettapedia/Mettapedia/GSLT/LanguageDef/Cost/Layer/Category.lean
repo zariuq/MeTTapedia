@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
-import Mathlib.CategoryTheory.Widesubcategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+public import Mathlib.CategoryTheory.Widesubcategory
 
 /-!
 # The normalizer-indexed one-step Cost category
@@ -15,6 +17,9 @@ This file builds that action in layers.  It does not accept an output
 the source morphism, and later layers add only the irreducible laws
 needed for reflection, selected-normalizer naturality, and canonical keys.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

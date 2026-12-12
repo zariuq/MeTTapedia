@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Alpha
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Alpha
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Alpha uniqueness of principal finite type presentations
@@ -16,6 +18,9 @@ factorizations and extends it to a permutation of all variable names.  It
 does not choose equality-class representatives or compare presentation
 order.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.PrincipalAlpha
 
@@ -300,9 +305,9 @@ theorem observedTypeAlpha_of_solution_equiv
 
 /-! ## Boundary examples -/
 
-private def aliasPresentation : TypeSubst := [("x", .var "y")]
+def aliasPresentation : TypeSubst := [("x", .var "y")]
 
-private def aliasModel (name : String) : Atom :=
+def aliasModel (name : String) : Atom :=
   if name = "x" then .var "w"
   else if name = "y" then .var "w"
   else if name = "w" then .var "y"

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKeySeparation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKeySeparation
 
 /-!
 # Assertion-data key separation
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKe
 The finite assertion data slice is physically distinct from the captured
 normal-dispatch bridge by its certified non-executable constructor heads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

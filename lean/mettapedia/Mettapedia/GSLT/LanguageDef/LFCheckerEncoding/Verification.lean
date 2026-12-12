@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding.Program
-import Mettapedia.GSLT.LanguageDef.LFEngineCorrespondence
-import Mettapedia.GSLT.LanguageDef.MeTTaILRuleTable.Quotation
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding.Program
+public import Mettapedia.GSLT.LanguageDef.LFEngineCorrespondence
+public import Mettapedia.GSLT.LanguageDef.MeTTaILRuleTable.Quotation
+public import Mettapedia.Tools.KernelReflexivity
+import all Init.Prelude
+meta import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding.Program
+
+@[expose] public section
 
 /-! The LF checker corpus uses one table checked against the authored rules. -/
 
@@ -14,7 +20,7 @@ open scoped MeTTaILRuleTable
 set_option maxRecDepth 30000
 set_option maxHeartbeats 1000000
 
-private def ruleTable : MeTTaILRuleTable.Table := rule_table% pTC.rewrites
+def ruleTable : MeTTaILRuleTable.Table := rule_table% pTC.rewrites
 
 private theorem table_checked : ruleTable = MeTTaILRuleTable.expected pTC.rewrites := by
   decide +kernel

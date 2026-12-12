@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
 
 /-!
 # Construction algebras derived from a LanguageDef grammar
@@ -12,6 +14,9 @@ lookup. This module relates that carrier to `GrammarDerives` in both
 directions. It covers the structural compiler's terminal/nonterminal domain;
 it does not establish raw-byte lexing or a particular compact interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

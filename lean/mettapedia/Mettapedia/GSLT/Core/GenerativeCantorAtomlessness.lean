@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Grade
-import Mathlib.Topology.MetricSpace.PiNat
-import Mettapedia.GSLT.Core.UltrainfiniteDoctrineFactorization
-import Mettapedia.Logic.GunkyMereology
+module
+
+public import Mathlib.Data.Finset.Grade
+public import Mathlib.Topology.MetricSpace.PiNat
+public import Mettapedia.GSLT.Core.UltrainfiniteDoctrineFactorization
+public import Mettapedia.Logic.GunkyMereology
 
 /-!
 # Atomlessness generated from finite Boolean stages
@@ -24,6 +26,8 @@ two children at the next.  The ambient Cantor-clopen algebra is independently
 known to be gunky.  Thus finite presentation and atomless semantic ground are
 compatible without pretending that any finite stage is itself atomless.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRHeadCorrespondence
-import Mettapedia.Languages.CHR.Instantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRHeadCorrespondence
+public import Mettapedia.Languages.CHR.Instantiation
 
 /-! Every variable in a matched compiled term has an encoded source value in
 the retained assignment. The value comes from the actual source input, not
 from an assumed source environment. Repeated variables share that assignment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

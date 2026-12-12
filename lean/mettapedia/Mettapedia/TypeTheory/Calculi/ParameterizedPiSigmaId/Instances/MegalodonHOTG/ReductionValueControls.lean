@@ -1,7 +1,44 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ReductionValues
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetProofs
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ReductionValues
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetProofs
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ReductionValues
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetProofs
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Sets
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.ClosedChains
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetEliminators
+import all Mettapedia.Logic.HOL.Embedding.ZFSetLiftedUniverseClosure
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantFamilies
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetLaws
+import all Mettapedia.Logic.HOL.ImpredicativeProofModulo
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # Steps, set values and set models: two controls
@@ -135,13 +172,13 @@ function types. -/
 abbrev twoDomains := withFamily (bare L) (decls L) [domains L]
 
 /-- `one` is declared at the least universe. -/
-theorem decls_one : decls L oneN = some U0 := rfl
+theorem decls_one : decls L oneN = some U0 := by rfl
 
 /-- `two` is declared at the least universe. -/
-theorem decls_two : decls L twoN = some U0 := rfl
+theorem decls_two : decls L twoN = some U0 := by rfl
 
 /-- `point` is declared at `two`. -/
-theorem decls_point : decls L pointN = some cTwo := rfl
+theorem decls_point : decls L pointN = some cTwo := by rfl
 
 /-! ## In the judgment -/
 
@@ -232,13 +269,13 @@ noncomputable def values : DeclName → ZFSet.{u} := fun c =>
   (tableLookup valueTable c).getD ∅
 
 /-- The value of `one`. -/
-theorem values_one : values.{u} oneN = {∅} := rfl
+theorem values_one : values.{u} oneN = {∅} := by rfl
 
 /-- The value of `two`. -/
-theorem values_two : values.{u} twoN = {∅, {∅}} := rfl
+theorem values_two : values.{u} twoN = {∅, {∅}} := by rfl
 
 /-- The value of `point`. -/
-theorem values_point : values.{u} pointN = {∅} := rfl
+theorem values_point : values.{u} pointN = {∅} := by rfl
 
 /-- An assignment that gives the constants their values reads `one` as `{∅}`. -/
 theorem reads_one (base : DeclName → ZFSet.{u}) :
@@ -483,3 +520,5 @@ end Falsum
 end ValueControls
 end MegalodonHOTG
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation
+
+end

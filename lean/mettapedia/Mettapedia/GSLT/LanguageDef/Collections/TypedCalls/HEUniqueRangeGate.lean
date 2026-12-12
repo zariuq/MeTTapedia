@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenRangeTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenRangeTransport
 
 /-!
 # A constructed unique-record gate for instantiated HE call ranges
@@ -22,6 +24,8 @@ a separate argument-delivery and observation projection theorem. Inputs here
 belong to the source applicability phase, not silently to a post-evaluation
 value phase. Resource coverage is explicit when entering a checked worker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

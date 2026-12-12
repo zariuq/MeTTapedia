@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.Execution
-import Mettapedia.Machines.TIsa.Derivation.Machine
-import Mettapedia.Machines.TIsa.Derivation.Semantics
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.Execution
+public import Mettapedia.Machines.TIsa.Derivation.Machine
+public import Mettapedia.Machines.TIsa.Derivation.Semantics
 
 /-!
 # The firing loop of the transform calculus, compiled to t-ISA
@@ -40,6 +42,9 @@ Every store size up to the loop cap is supported.
   the compiled program realizes the whole run: it ends with the machine's outcome and store, when
   every store of the run fits the loop cap.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

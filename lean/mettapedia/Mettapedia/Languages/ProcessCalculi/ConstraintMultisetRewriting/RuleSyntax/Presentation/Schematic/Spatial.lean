@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Possibility
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Spatial
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Possibility
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Spatial
 
 /-!
 # The spatial law, for programs with unknowns
@@ -24,6 +26,9 @@ Substitutability is not carried over here: the tree's Hennessy–Milner theorem 
 unknowns stands for infinitely many ground instances and is not such a step (it would share its unknowns with the
 caller: `RuleSyntax.OneFrame.Controls.instanceSet_captures`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -81,16 +86,35 @@ theorem extraNotDeeperList_termCode (lhs : Pattern) (extra : List Pattern) : ∀
       simp only [List.map_cons, Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeperList,
         extraNotDeeper_termCode lhs extra p, extraNotDeeperList_termCode lhs extra ps, Bool.and_self]
 
-/-- **Every rewrite of the presentation is aligned**: its premises are relation queries, its right side moves
-no metavariable across a binder, and its binder-free left side reads by capture. -/
+/-- **The rewrite of a rule captures every metavariable at the root**: its left side and the arguments of its
+queries are binder-free. -/
+theorem schematicRewrite_sites_root (index : ℕ) (r : SRule) :
+    ∀ name depth, Mettapedia.OSLF.MeTTaIL.Match.captureDepth name 0
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSites (schematicRewrite index r)) = some depth → depth = 0 := by
+  refine Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSitesOf_root
+    (by simpa [schematicRewrite, Mettapedia.OSLF.MeTTaIL.Match.binderFree] using binderFreeList_termCode (r.body.take))
+    (List.all_eq_true.mpr fun p member => ?_)
+  rcases List.mem_append.mp member with read | equation
+  · obtain ⟨j, q, rfl⟩ := List.mem_mapIdx.mp read
+    simp [readPremise, Mettapedia.OSLF.MeTTaIL.ReferenceStep.addsRootSites, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList,
+      Mettapedia.OSLF.MeTTaIL.Match.binderFree, binderFree_termCode]
+  · obtain ⟨e, -, rfl⟩ := List.mem_map.mp equation
+    simp [equationPremise, Mettapedia.OSLF.MeTTaIL.ReferenceStep.addsRootSites,
+      Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, binderFree_termCode]
+
+/-- **Every rewrite of the presentation is aligned**: it reads by capture (it declares no binding and captures
+at the root), its premises are relation queries, its right side moves no metavariable across a binder, and its
+binder-free left side reads by capture. -/
 theorem schematicRewrite_ruleAligned (index : ℕ) (r : SRule) :
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleAligned (schematicRewrite index r) = true := by
   unfold Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleAligned
-  rw [Bool.and_eq_true, Bool.and_eq_true]
-  refine ⟨⟨List.all_eq_true.mpr fun p member => ?_, ?_⟩,
+  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true]
+  refine ⟨⟨⟨?_, List.all_eq_true.mpr fun p member => ?_⟩, ?_⟩,
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture_of_binderFree rfl
       (by simpa [schematicRewrite, Mettapedia.OSLF.MeTTaIL.Match.binderFree] using
         binderFreeList_termCode (r.body.take))⟩
+  · simp only [Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture, schematicRewrite]
+    exact Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_captureDepth_zero (schematicRewrite_sites_root index r) _
   · rcases List.mem_append.mp member with read | equation
     · obtain ⟨j, -, rfl⟩ := List.mem_mapIdx.mp read
       rfl
@@ -194,8 +218,8 @@ theorem fires_beside [Infinite O] (fragment : ∀ r ∈ rules, RangeRestrictedPo
     {rows : O → Expr} (groundS : GroundLabels s rows) (groundT : GroundLabels t rows)
     (apart : Disjoint s.present t.present) (knowledgeS : TrivialKnowledge s.knowledge)
     (knowledgeT : TrivialKnowledge t.knowledge)
-    (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g) :
-    ∃ (g' : Firing O E {r | r ∈ rules} (unionStates s t).frame)
+    (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g) :
+    ∃ (g' : Firing O E (Program.ofList rules) (unionStates s t).frame)
       (admitted' : (schematicStep O rules).Admits (s := unionStates s t) g'),
       ∀ bag, ReadsAs ((schematicStep O rules).result g admitted) bag →
         ReadsAs ((schematicStep O rules).result g' admitted') (bag + t.present.val.map rows) := by
@@ -220,7 +244,8 @@ theorem fires_beside [Infinite O] (fragment : ∀ r ∈ rules, RangeRestrictedPo
         t.present.val.map rows) = (unionStates s t).present.val.map rows := by
     show _ = (s.present ∪ t.present).val.map rows
     rw [val_union_of_disjoint apart, Multiset.map_add, ← add_assoc, takesS]
-  obtain ⟨g', admitted', -, readsU⟩ := admitted_of_match groundU knowledgeU g.member (fragment g.rule g.member) split
+  have member : g.rule ∈ rules := Program.mem_ofList.mp g.member
+  obtain ⟨g', admitted', -, readsU⟩ := admitted_of_match groundU knowledgeU member (fragment g.rule member) split
     (fun q inRead => Multiset.mem_add.mpr (Or.inl (Multiset.mem_coe.mpr (fires.reads q inRead)))) fires.equations
   refine ⟨g', admitted', fun bag reads => ?_⟩
   obtain ⟨-, -, -, solvable, -, -⟩ := (admits_iff g).mp admitted

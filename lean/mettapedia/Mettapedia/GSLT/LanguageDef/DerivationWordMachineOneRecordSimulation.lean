@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineFinishSimulation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineFinishSimulation
 
 /-!
 # Exact one-record simulation for the derivation-word machine
@@ -10,6 +12,9 @@ current instruction and values produced by its declared calculus service must
 belong to the proof-local finite arenas.  It is deliberately not a global
 claim that a finite arena encodes every value of an open semantic type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

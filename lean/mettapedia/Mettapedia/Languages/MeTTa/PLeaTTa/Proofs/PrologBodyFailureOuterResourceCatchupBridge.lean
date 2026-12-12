@@ -12,8 +12,13 @@ Main exports:
   SpinedExhaustedPostFailureOffsetRelates.catchupTerminal,
   SpinedExhaustedPostFailureOffsetRelates.catchupClassified
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureExhaustedResourceTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureExhaustedResourceTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologBodyFailureOuterResourceCatchupBridge
 
@@ -184,7 +189,7 @@ theorem pullAuxTracked_flattenOwnedAlts_all_empty
 
 /-! ## Executable anti-vacuity witnesses -/
 
-private def trackedEmptyWitnessResource : RetainedAlternativeSegment :=
+def trackedEmptyWitnessResource : RetainedAlternativeSegment :=
   { callIdentity :=
       { callGeneration := 0
         predicate := "tracked-empty-witness"
@@ -202,7 +207,7 @@ private def trackedEmptyWitnessResource : RetainedAlternativeSegment :=
     alts := []
     finalCounter := 0 }
 
-private def trackedLiveWitnessResource : RetainedAlternativeSegment :=
+def trackedLiveWitnessResource : RetainedAlternativeSegment :=
   { trackedEmptyWitnessResource with
     barrier := 2
     alts := [.br [.call "witness" [] (.sym "result")] []] }
@@ -377,7 +382,7 @@ theorem RejectedPullsN.frameRetainedFrontierContextStepsN
 
 /-! ## Source anti-vacuity witness -/
 
-private def crossedRejectedReference : VersionedClause :=
+def crossedRejectedReference : VersionedClause :=
   { id := 0
     clause :=
       { predicate := "ranked"
@@ -385,15 +390,15 @@ private def crossedRejectedReference : VersionedClause :=
         body := [] }
     created := 0 }
 
-private def crossedRejectedExecutable : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def crossedRejectedExecutable : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := []
     result := .gnd (.int 2)
     body := [] }
 
-private def crossedRejectedBranch : ClauseBranch :=
+def crossedRejectedBranch : ClauseBranch :=
   preparedBranchOf 0 [.integer 1] [] 0 crossedRejectedReference
 
-private def crossedRejectedCursor : PreparedCursor :=
+def crossedRejectedCursor : PreparedCursor :=
   { callGeneration := 0
     predicate := "ranked"
     arguments := [.integer 1]
@@ -405,7 +410,7 @@ private def crossedRejectedCursor : PreparedCursor :=
 private def crossedRejectedFinish : PreparedCursor :=
   crossedRejectedCursor.advance crossedRejectedBranch []
 
-private def crossedRejectedResource : RetainedAlternativeSegment :=
+def crossedRejectedResource : RetainedAlternativeSegment :=
   { callIdentity := PreparedCallIdentity.ofCursor crossedRejectedCursor
     argsv := []
     args := []
@@ -418,7 +423,7 @@ private def crossedRejectedResource : RetainedAlternativeSegment :=
     alts := []
     finalCounter := 0 }
 
-private def crossedRejectedFrame : ActiveProductFrame :=
+def crossedRejectedFrame : ActiveProductFrame :=
   { callerScope := 0
     predicateScope := 1
     retained := .clauses 1 crossedRejectedCursor
@@ -565,10 +570,10 @@ theorem one_rejected_crossed_frame_is_inhabited :
         (by rfl) crossedRejectedOwnership (by rfl) crossedRejectedPull
         (by rfl) .nil
 
-private def partitionLiveBranch : ClauseBranch :=
+def partitionLiveBranch : ClauseBranch :=
   preparedBranchOf 0 [.integer 2] [] 0 crossedRejectedReference
 
-private def partitionLiveCursor : PreparedCursor :=
+def partitionLiveCursor : PreparedCursor :=
   { callGeneration := 0
     predicate := "ranked"
     arguments := [.integer 2]
@@ -577,7 +582,7 @@ private def partitionLiveCursor : PreparedCursor :=
     remaining := [partitionLiveBranch]
     reservedUntil := 0 }
 
-private def partitionLiveAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
+def partitionLiveAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt [] [] (.gnd (.int 2)) [] [] (.sym "query") 2 0
     crossedRejectedExecutable
 
@@ -594,7 +599,7 @@ private theorem partitionLiveAlt_shape :
     partitionLiveAlt = .br partitionLiveGoals [] := by
   rfl
 
-private def partitionLiveResource : RetainedAlternativeSegment :=
+def partitionLiveResource : RetainedAlternativeSegment :=
   { callIdentity := PreparedCallIdentity.ofCursor partitionLiveCursor
     argsv := []
     args := []
@@ -607,7 +612,7 @@ private def partitionLiveResource : RetainedAlternativeSegment :=
     alts := [partitionLiveAlt]
     finalCounter := 1 }
 
-private def partitionLiveFrame : ActiveProductFrame :=
+def partitionLiveFrame : ActiveProductFrame :=
   { callerScope := 3
     predicateScope := 2
     retained := .clauses 2 partitionLiveCursor
@@ -700,7 +705,7 @@ private theorem twoCrossedPartitionWork :
       (by rfl) crossedRejectedOwnership (by rfl) crossedRejectedPull
       (by rfl) oneCrossedPartitionWork
 
-private def partitionWitnessSegment (barrier : Nat) : ControlSegment :=
+def partitionWitnessSegment (barrier : Nat) : ControlSegment :=
   { barrier := barrier
     references := []
     executables := [] }
@@ -781,7 +786,7 @@ theorem two_crossed_then_terminal_partition_is_inhabited :
 
 /-! ## Recursive chronology anti-vacuity -/
 
-private def chronologyBranch (seed : Nat) : ClauseBranch :=
+def chronologyBranch (seed : Nat) : ClauseBranch :=
   preparedBranchOf 0 [.integer 2] [] seed crossedRejectedReference
 
 @[simp] private theorem chronologyBranch_firstFresh (seed : Nat) :
@@ -791,14 +796,14 @@ private def chronologyBranch (seed : Nat) : ClauseBranch :=
     LocalClause.variables, termsVariables, termVariables, goalsVariables,
     variablesGeneratedCeiling, buildFreshening]
 
-@[simp] private theorem chronologyBranch_nextFresh (seed : Nat) :
+@[simp] theorem chronologyBranch_nextFresh (seed : Nat) :
     (chronologyBranch seed).nextFresh = seed := by
   simp [chronologyBranch, preparedBranchOf, LocalClause.freshCopy,
     crossedRejectedReference, LocalClause.generatedCeiling,
     LocalClause.variables, termsVariables, termVariables, goalsVariables,
     variablesGeneratedCeiling, buildFreshening]
 
-private def chronologyCursor (seed : Nat) : PreparedCursor :=
+def chronologyCursor (seed : Nat) : PreparedCursor :=
   { callGeneration := 0
     predicate := "ranked"
     arguments := [.integer 2]
@@ -807,12 +812,12 @@ private def chronologyCursor (seed : Nat) : PreparedCursor :=
     remaining := [chronologyBranch seed]
     reservedUntil := (chronologyBranch seed).nextFresh }
 
-private def chronologyAlt
+def chronologyAlt
     (barrier counter : Nat) : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt [] [] (.gnd (.int 2)) [] [] (.sym "query") barrier counter
     crossedRejectedExecutable
 
-private def chronologyResource
+def chronologyResource
     (seed barrier counter : Nat) : RetainedAlternativeSegment :=
   { callIdentity := PreparedCallIdentity.ofCursor (chronologyCursor seed)
     argsv := []
@@ -826,12 +831,12 @@ private def chronologyResource
     alts := [chronologyAlt barrier counter]
     finalCounter := counter + 1 }
 
-private def chronologySegment (barrier : Nat) : ControlSegment :=
+def chronologySegment (barrier : Nat) : ControlSegment :=
   { barrier := barrier
     references := []
     executables := [] }
 
-private def chronologyFrame
+def chronologyFrame
     (predicateScope callerScope : CutScopeId) (seed : Nat) :
     ActiveProductFrame :=
   { callerScope := callerScope
@@ -901,7 +906,7 @@ private theorem chronologyQuery (seed : Nat) :
       (AlphaTermAgrees.integer (alpha := []) 2)
       AlphaTermsAgree.nil)
 
-private theorem chronologyOwnership
+theorem chronologyOwnership
     (seed barrier counter : Nat) :
     (chronologyResource seed barrier counter).HasIndexedOwnershipAt []
       (chronologyCursor seed) := by
@@ -924,7 +929,7 @@ private theorem chronologyOwnership
         (counter + 1) [] (by simpa using retained)
         (ResolutionScan.nil (counter + 1)))
 
-private def emptyRuntimeTopological :
+def emptyRuntimeTopological :
     Mettapedia.Languages.MeTTa.PLeaTTa.SubstTopological [] := by
   refine
     { order := []
@@ -936,7 +941,7 @@ private def emptyRuntimeTopological :
   · intro source value dependency lookup
     simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup] at lookup
 
-private theorem emptyTaskData :
+theorem emptyTaskData :
     TaskDataAgrees [] [] [] [] [] [] := by
   refine
     { alphaShared := ?_
@@ -952,11 +957,11 @@ private theorem emptyTaskData :
     · intro identity name member
       simp at member
 
-private theorem chronologyCallerAgrees (barrier : Nat) :
+theorem chronologyCallerAgrees (barrier : Nat) :
     (chronologySegment barrier).Agrees [] := by
   exact .nil
 
-private theorem chronologyCallControl (barrier : Nat) :
+theorem chronologyCallControl (barrier : Nat) :
     NormalizedAlphaGoalsAgree [] barrier
       [.call "ranked" [.integer 2]]
       [.call "ranked" [] (.gnd (.int 2))] := by
@@ -966,7 +971,7 @@ private theorem chronologyCallControl (barrier : Nat) :
         (AlphaTermAgrees.integer (alpha := []) 2))
       .nil
 
-private def chronologySnapshot
+def chronologySnapshot
     (seed activationCutScope resourceBarrier counter callerBarrier : Nat)
     (outer : List ControlSegment)
     (outerControl : ControlSpineAgrees [] outer)
@@ -1058,7 +1063,7 @@ private def chronologySnapshot
 control origin.  The logical payload comes from `chronologySnapshot`; only
 the deliberately non-persistent alternative/cache/frame provenance is
 replaced. -/
-private def chronologyOriginSnapshot
+def chronologyOriginSnapshot
     (seed activationCutScope resourceBarrier counter callerBarrier : Nat)
     (outer : List ControlSegment)
     (outerControl : ControlSpineAgrees [] outer)
@@ -1086,7 +1091,7 @@ private def chronologyOriginSnapshot
           bodyBarrierTag := bodyBarrierTag }
       controlOriginBarrier := rfl }
 
-private def chronologyControlBaseAlts : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
+def chronologyControlBaseAlts : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   [chronologyAlt 7 0]
 
 /-- Three literal retained-call cells whose stored cache origins are
@@ -1094,7 +1099,7 @@ successively `some 9`, `some 8`, and `some 7` above a nonempty base bank.
 
 This fixture is separate from `chronologyOrderedZipper`: the latter stresses
 allocator separation, while this one stresses exact control-origin recovery. -/
-private def chronologyOriginZipper :
+def chronologyOriginZipper :
     SourceControlResourcePayloadContextAgrees [] [] (.sym "query") 10
       [chronologySegment 9, chronologySegment 8, chronologySegment 7]
       [chronologyResource 6 10 6, chronologyResource 4 9 4,
@@ -1202,7 +1207,7 @@ theorem three_cell_control_origin_rejects_disabled_live_cache :
   simp [recordedBaseBarrierCache, installedBarrierCache, chronologyOriginZipper,
     chronologyOriginSnapshot] at installed
 
-private def chronologyOrderedZipper :
+def chronologyOrderedZipper :
     SourceControlResourcePayloadContextAgrees [] [] (.sym "query") 30
       [chronologySegment 20, chronologySegment 10, chronologySegment 0]
       [chronologyResource 6 30 6, chronologyResource 4 20 4,
@@ -1239,7 +1244,7 @@ private def chronologyOrderedZipper :
         (chronologySnapshot 2 1 10 2 0 [] .nil rfl (by omega))
         (.nil 0 0)))
 
-private def chronologySwappedZipper :
+def chronologySwappedZipper :
     SourceControlResourcePayloadContextAgrees [] [] (.sym "query") 30
       [chronologySegment 20, chronologySegment 10, chronologySegment 0]
       [chronologyResource 6 30 6, chronologyResource 2 20 2,
@@ -1300,7 +1305,7 @@ theorem three_cell_activation_order_is_inhabited :
 in the concrete three-cell zipper.  Generation and fresh-name chronology are
 both strict, while the three delimiter high-waters remain independently
 accounted for. -/
-private def chronologyLaterSession : Session :=
+def chronologyLaterSession : Session :=
   { resolver :=
       { database := { generation := 1 }
         nextFresh := 7 }

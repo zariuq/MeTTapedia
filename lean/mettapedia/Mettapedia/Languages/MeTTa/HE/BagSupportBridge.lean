@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
-import Mathlib.Data.Finset.Dedup
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
+public import Mathlib.Data.Finset.Dedup
 
 /-!
 # Bag–Support Bridge for HE MeTTa
@@ -41,6 +43,9 @@ cleanly through the support projection.
 - Corsini & Leoreanu (2003): quotient hyperstructures
 - Mathlib: `Multiset.toFinset`, `LawfulMonad Multiset`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SubtermMatching
-import Mettapedia.GSLT.LanguageDef.BottomUpMatchAutomaton
+module
+
+public import Mettapedia.GSLT.LanguageDef.SubtermMatching
+public import Mettapedia.GSLT.LanguageDef.BottomUpMatchAutomaton
 
 /-!
 # Top-down position derivatives for shared matching
@@ -13,6 +15,8 @@ the paper's partition-and-lift normalization and independent-task scheduling.
 
 The source structural matcher is used only in the correctness theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

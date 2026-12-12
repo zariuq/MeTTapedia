@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SuperposeFusion
-import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
+module
+
+public import Mettapedia.Machines.SuperposeFusion
+public import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
 
 /-!
 # Reusable callbacks for finite relational list mapping
@@ -21,6 +23,8 @@ scoped commitment are not inferred from list equality. A runtime lowering
 must preserve their continuation boundaries or leave those bodies on the
 original execution route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

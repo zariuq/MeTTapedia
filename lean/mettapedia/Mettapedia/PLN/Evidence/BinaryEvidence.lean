@@ -2,10 +2,10 @@ module
 
 public import Mathlib.Tactic
 public import Mathlib.Algebra.Order.Quantale
-public import Mathlib.Data.ENNReal.Basic
-public import Mathlib.Data.ENNReal.Operations
-public import Mathlib.Data.ENNReal.Inv
-public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Basic.ENNReal.Basic
+public import Mathlib.Basic.ENNReal.Operations
+public import Mathlib.Basic.ENNReal.Inv
+public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mettapedia.PLN.Evidence.EvidenceClass

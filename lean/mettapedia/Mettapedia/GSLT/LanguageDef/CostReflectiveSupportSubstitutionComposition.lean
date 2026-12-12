@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitution
 
 /-!
 # Structural composition for reflective support substitution
@@ -6,6 +8,8 @@ import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitution
 This module supplies binder weakening, ambient coeffect extension, and the
 structural composition theorem over the proof-relevant alignment algebra.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -28,12 +32,8 @@ private theorem matchesParameterRepresentation_reflectiveSupport_liftBVars
   | simple => exact fun _ => trivial
   | abstractionNamed binderName bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, liftBVars]
-      case lambda binder body =>
-        cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, liftBVars]
-      case multiLambda arity binders body =>
-        cases binders <;> simp
 
 /-- Inserting binders and lifting their de Bruijn indices preserves a
 reflective-support certificate without changing its coeffect.  The generated

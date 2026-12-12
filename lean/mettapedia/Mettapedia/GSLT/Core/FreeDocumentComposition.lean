@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Core.StructuralIsomorphism
+module
+
+public import Mettapedia.GSLT.Core.StructuralIsomorphism
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 
@@ -460,9 +464,13 @@ def product {Left : Type u} {Right : Type v}
     FreeDocumentElaboration (Left × Right) where
   generators := disjointSum left.generators right.generators
   elaboration :=
-    { elaborate := productElaborate left right
-      equation := productElaborate_equation left right
-      rewrite := productElaborate_rewrite left right
+    { elaborate := fun source =>
+          match left.elaboration.elaborate (MixedDocument.left source),
+              right.elaboration.elaborate (MixedDocument.right source) with
+          | some leftValue, some rightValue => some (leftValue, rightValue)
+          | _, _ => none
+      equation := by exact productElaborate_equation left right
+      rewrite := by exact productElaborate_rewrite left right
       quote := fun value =>
         (left.elaboration.quote value.1).map Sum.inl ++
           (right.elaboration.quote value.2).map Sum.inr

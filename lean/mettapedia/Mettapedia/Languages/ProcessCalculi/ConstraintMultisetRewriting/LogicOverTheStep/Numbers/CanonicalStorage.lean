@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Coherence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Coherence
 
 /-!
 # Canonical storage: the value law met a second way, and why it is not coherence
@@ -32,6 +34,8 @@ rationals (`toFrac`, which stores a whole number as a fraction, as `5` becomes `
 Either way the language with this `/` at the whole numbers and the rationals' division at the
 rationals is incoherent (`Coherence.storageDiv_incoherent`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

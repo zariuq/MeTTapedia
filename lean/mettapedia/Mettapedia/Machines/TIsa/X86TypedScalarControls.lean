@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.X86TypedScalarLibrary
+module
+
+public import Mettapedia.Machines.TIsa.X86TypedScalarLibrary
 
 /-! A compiled mixed-width bit-classification block and its concrete frame controls. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86TypedScalarLibrary.Controls
@@ -8,19 +13,19 @@ open _root_.X86Registers X86RegisterRefinement X86RegisterEncoding X86Execution
 open Mettapedia.GSLT.Logic.AbstractSeparationLogic
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def signedShift : Instruction := .inr (.inr ⟨.rightSigned,true,2,1,31,by decide⟩)
-private def narrowShift : Instruction := .inr (.inr ⟨.left,false,5,2,1,by decide⟩)
-private def wideShift : Instruction := .inr (.inl ⟨.rightUnsigned,3,5,31,by decide⟩)
-private def sub : Instruction := .inl (.inl (.binary 1 4 3 4 (by decide)))
-private def bor : Instruction := .inl (.inr ⟨.or,3,4,by decide⟩)
+def signedShift : Instruction := .inr (.inr ⟨.rightSigned,true,2,1,31,by decide⟩)
+def narrowShift : Instruction := .inr (.inr ⟨.left,false,5,2,1,by decide⟩)
+def wideShift : Instruction := .inr (.inl ⟨.rightUnsigned,3,5,31,by decide⟩)
+def sub : Instruction := .inl (.inl (.binary 1 4 3 4 (by decide)))
+def bor : Instruction := .inl (.inr ⟨.or,3,4,by decide⟩)
 
-private def program : Program :=
+def program : Program :=
   Prog.bind (Prog.prim signedShift) fun _ =>
     Prog.bind (Prog.prim narrowShift) fun _ =>
       Prog.bind (Prog.prim wideShift) fun _ =>
         Prog.bind (Prog.prim sub) fun _ => Prog.prim bor
 
-private def raw : List Nat :=
+def raw : List Nat :=
   [0x48,0x89,0xf2,0xc1,0xfa,0x1f,0x48,0x63,0xd2,
    0x49,0x89,0xd1,0x41,0xc1,0xe1,0x01,0x45,0x89,0xc9,
    0x4c,0x89,0xc9,0x48,0xc1,0xe9,0x1f,
@@ -50,15 +55,15 @@ theorem compiled_bytes : X86BlockCompiler.code spec program = raw := by
 
 theorem compiled_steps : X86BlockCompiler.steps spec program = 12 := rfl
 
-private def values (choice : Bool) (register : Fin 12) : Word :=
+def values (choice : Bool) (register : Fin 12) : Word :=
   if register = 0 then (8192#64) else if register = 1 then
     (if choice then (0xdeadbeef80000000#64) else (0xffffffff7fffffff#64))
   else if register = 4 then (0xfffffffffffffffe#64) else 0
-private def signedValue (choice : Bool) : Word := if choice then (0xffffffffffffffff#64) else 0
-private def narrowValue (choice : Bool) : Word := if choice then (0xfffffffe#64) else 0
+def signedValue (choice : Bool) : Word := if choice then (0xffffffffffffffff#64) else 0
+def narrowValue (choice : Bool) : Word := if choice then (0xfffffffe#64) else 0
 private def bitValue (choice : Bool) : Word := if choice then 1 else 0
 private def subValue (choice : Bool) : Word := if choice then 3 else 2
-private def maskValue (choice : Bool) : Word := if choice then 3 else 2
+def maskValue (choice : Bool) : Word := if choice then 3 else 2
 private def afterSigned (choice : Bool) := Function.update (values choice) 2 (signedValue choice)
 private def afterNarrow (choice : Bool) := Function.update (afterSigned choice) 5 (narrowValue choice)
 private def afterWide (choice : Bool) := Function.update (afterNarrow choice) 3 (bitValue choice)
@@ -79,14 +84,14 @@ private theorem source_wp (choice : Bool) : program.wp spec.action
   apply source_wp_step sub (afterWide choice) (subValue choice) (by cases choice <;> decide)
   exact source_wp_step bor (afterSub choice) (maskValue choice) (by cases choice <;> decide) _ rfl
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 38).map (fun index => (4096 + index,BitVec.ofNat 8 ((raw[index]?).getD 0)))
 
-private def before (choice : Bool) : State :=
+def before (choice : Bool) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
 
 /-!
 # Coherent residuals represent compatible solution pairs
@@ -8,6 +10,8 @@ and compatible pairs of solutions, after quotienting maps by their action on
 terms. This is a solution-level amalgamation property. It does not assert
 pushouts of raw frame morphisms or uniqueness of principal answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

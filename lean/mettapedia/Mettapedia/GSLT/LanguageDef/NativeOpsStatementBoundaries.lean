@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsControlContinuation
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceSwitchReturns
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetSwitchReturns
-import Mettapedia.GSLT.LanguageDef.NativeOpsFunctionParameters
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsControlContinuation
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceSwitchReturns
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetSwitchReturns
+public import Mettapedia.GSLT.LanguageDef.NativeOpsFunctionParameters
 
 /-!
 # Structured local compilation and continuation boundaries
@@ -18,6 +20,8 @@ It preserves and reflects the complete caller state and returned observation.
 Whole-program operational adequacy and arbitrary heap/call contracts remain
 separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

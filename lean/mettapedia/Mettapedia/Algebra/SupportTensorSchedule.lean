@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.SupportTensor
+module
+
+public import Mettapedia.Algebra.SupportTensor
 
 /-!
 # Independent-row interleaving without reassociation
@@ -8,6 +10,8 @@ rather than finish one row at a time. The observation of each row is its
 original left fold. The step is arbitrary, so the law needs neither
 associativity nor commutativity and applies to a specified rounded step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

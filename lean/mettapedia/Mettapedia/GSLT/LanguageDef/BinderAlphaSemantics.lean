@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
 
 /-!
 # Binder alpha semantics at the LanguageDef carrier boundary
@@ -13,6 +15,8 @@ source-preserving patterns are quotiented by
 section.  There is no additional alpha equation generator inside the GSLT;
 on admitted terms alpha-equivalence is exactly equality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BinderAlphaSemantics
 

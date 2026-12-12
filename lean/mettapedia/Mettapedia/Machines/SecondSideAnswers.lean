@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # The second side of a relation kept by its first column: same answers, linear runs
@@ -21,6 +23,8 @@ This file adds what that rule needs besides its price:
   besides each probe's answers and one step for each probe, and so at most
   `3 * pairs + 4 * rows` for one probe per row.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

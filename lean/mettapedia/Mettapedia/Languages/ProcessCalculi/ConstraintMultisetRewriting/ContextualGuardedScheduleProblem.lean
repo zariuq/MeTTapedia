@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBodies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUniformBirthProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleInputModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualEntryGuardCompilation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBodies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUniformBirthProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleInputModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualEntryGuardCompilation
 
 /-!
 # Ordinary/shared schedules as compiled native bodies
@@ -13,6 +15,8 @@ The body supplies the selections, shapes, cuts and their entry
 representations, the admission characterization and net-input facts; the guard problem, its views and the
 exact guarded admission are then the generic ones of `ContextualNativeBodies`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

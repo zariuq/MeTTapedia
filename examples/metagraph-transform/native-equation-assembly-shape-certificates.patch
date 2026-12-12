@@ -1,0 +1,142 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -439,6 +439,11 @@
+     AtomId id[TCALC_BINDING_MEMO_SIZE];
+     TcTerm term[TCALC_BINDING_MEMO_SIZE];
+     AtomId nonplain_plus_one;
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++    AtomId shape_id[TCALC_BINDING_MEMO_SIZE];
++    /* Zero is unknown, one is nonplain, larger values encode height. */
++    uint32_t shape[TCALC_BINDING_MEMO_SIZE];
++#endif
+ } TcalcBindingMemo;
+ #endif
+ 
+@@ -2746,20 +2751,28 @@
+         book->storage == u->storage_epoch && book->collection == u->collection_epoch;
+ }
+ 
+-static void tcalc_binding_memo_enter(TcalcSpaceCacheEntry *entry, const TermUniverse *u) {
++static TcalcBindingMemo *tcalc_binding_memo_prepare(TcalcSpaceCacheEntry *entry,
++                                                     const TermUniverse *u) {
+     if (!entry->binding_memo)
+         entry->binding_memo = calloc(1u, sizeof(*entry->binding_memo));
+     TcalcBindingMemo *book = entry->binding_memo;
+-    if (!book) return;
++    if (!book) return NULL;
+     if (!tcalc_binding_memo_current(book, u)) {
+         memset(book->term, 0, sizeof(book->term));
+         book->nonplain_plus_one = 0u;
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++        memset(book->shape, 0, sizeof(book->shape));
++#endif
+         book->owner = u;
+         book->instance = u->instance_id;
+         book->storage = u->storage_epoch;
+         book->collection = u->collection_epoch;
+     }
+-    entry->memo_active = true;
++    return book;
++}
++
++static void tcalc_binding_memo_enter(TcalcSpaceCacheEntry *entry, const TermUniverse *u) {
++    entry->memo_active = tcalc_binding_memo_prepare(entry, u) != NULL;
+ }
+ #endif
+ 
+@@ -2770,7 +2783,7 @@
+        TCALC_FACT_NORMALIZE_ROOT, TCALC_FACT_SUSPEND_LOAN,
+        TCALC_FACT_ASSEMBLED = 13, TCALC_FACT_NATIVE_KEY, TCALC_FACT_KEY_HIT,
+        TCALC_FACT_KEY_OWNED, TCALC_FACT_NATIVE_DISPATCH, TCALC_FACT_OWNED_DISPATCH,
+-       TCALC_FACT_OWNED_HIT };
++       TCALC_FACT_OWNED_HIT, TCALC_FACT_SHAPE_HIT };
+ void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
+ #define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
+ 
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -333,7 +333,65 @@
+ }
+ 
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+-static bool tcalc_slg_native_plain(const TermUniverse *u, AtomId atom, uint32_t depth);
++/* The observation is the exact representation and its size in nesting,
++ * not a cached match or yield. A depth refusal is contextual: never
++ * store it as nonplain for a later shallower use. */
++static uint32_t tcalc_slg_plain_height(const TermUniverse *u, AtomId atom,
++                                        uint32_t depth, bool *limited,
++                                        TcalcBindingMemo *book) {
++    if (depth > TCALC_SPACE_MAX_DEPTH) {
++        *limited = true;
++        return 0u;
++    }
++    size_t slot = tcalc_mix64(atom) & (TCALC_BINDING_MEMO_SIZE - 1u);
++    if (book && book->shape[slot] && book->shape_id[slot] == atom) {
++        TCALC_FACT_EVENT(TCALC_FACT_SHAPE_HIT, 1u);
++        uint32_t height = book->shape[slot] - 1u;
++        if (height && height - 1u > TCALC_SPACE_MAX_DEPTH - depth) {
++            *limited = true;
++            return 0u;
++        }
++        return height;
++    }
++    const CettaTermHdr *hdr = tu_hdr(u, atom);
++    if (!hdr) return 0u;
++    uint32_t height = 0u;
++    if (hdr->tag == ATOM_SYMBOL) {
++        SymbolId sym = hdr->sym_or_head;
++        const char *name = symbol_bytes(g_symbols, sym);
++        if (name && !memchr(name, '\0', symbol_len(g_symbols, sym))) height = 1u;
++    } else if (hdr->tag == ATOM_GROUNDED) {
++        GroundedKind k = tu_ground_kind(u, atom);
++        if (k == GV_INT) height = 1u;
++        else if (k == GV_STRING) {
++            const char *bytes = tu_string_cstr(u, atom);
++            if (bytes && !memchr(bytes, '\0', tu_string_len(u, atom))) height = 1u;
++        }
++    } else if (hdr->tag == ATOM_EXPR && !(hdr->aux32 & CETTA_TERM_HDR_HAS_VARS)) {
++        height = 1u;
++        CettaExprLen length = hdr->aux32 & CETTA_TERM_HDR_DATA_MASK;
++        for (CettaExprLen i = 0u; i < length; i++) {
++            uint32_t found = tcalc_slg_plain_height(u, tu_child(u, atom, i), depth + 1u,
++                                                     limited, book);
++            if (!found) { height = 0u; break; }
++            if (found + 1u > height) height = found + 1u;
++        }
++    }
++    if (book && !*limited) {
++        book->shape_id[slot] = atom;
++        book->shape[slot] = height + 1u;
++    }
++    return height;
++}
++
++static bool tcalc_slg_certified_plain(TcalcSpaceCacheEntry *entry, AtomId atom) {
++    bool limited = false;
++    const TermUniverse *u = entry->assembly_owner;
++    TcalcBindingMemo *book = entry->binding_memo;
++    if (!tcalc_binding_memo_current(book, u))
++        book = tcalc_binding_memo_prepare(entry, u);
++    return tcalc_slg_plain_height(u, atom, 0u, &limited, book) != 0u;
++}
+ 
+ static bool tcalc_slg_recipe_borrows(TcTerms *terms, TcTerm pat,
+                                      const TcalcSlgLocal *locals, uint32_t depth) {
+@@ -886,7 +944,7 @@
+         AtomId atom = tcalc_slg_assemble(entry, call_tc, NULL, 0u, &st->fallback);
+         if (st->fallback) return UINT32_MAX;
+         TcalcSlgCallKey key = tcalc_slg_loan(atom);
+-        if (key && tcalc_slg_native_plain(entry->assembly_owner, atom, 0u)) {
++        if (key && tcalc_slg_certified_plain(entry, atom)) {
+             TCALC_FACT_EVENT(TCALC_FACT_NATIVE_KEY, 1u);
+             return tcalc_slg_demand_key(st, key);
+         }
+@@ -906,7 +964,7 @@
+         if (st->fallback) return UINT32_MAX;
+         if (loan) {
+             AtomId atom = tcalc_slg_loan_id(loan);
+-            if (tcalc_slg_native_plain(entry->assembly_owner, atom, 0u)) {
++            if (tcalc_slg_certified_plain(entry, atom)) {
+                 TCALC_FACT_EVENT(TCALC_FACT_NATIVE_KEY, 1u);
+                 return tcalc_slg_demand_key(st, loan);
+             }

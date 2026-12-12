@@ -1,14 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
-import Mettapedia.GSLT.LanguageDef.TptpOfficialSourceLocation
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialSourceLocation
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Source-preserving semantic carrier for official TPTP syntax
@@ -37,6 +39,8 @@ The derivation list is only a topological-order candidate for a verifier.
 set_option autoImplicit false
 set_option maxRecDepth 10000
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrier
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -50,18 +54,15 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
-private def ctor (label category : String)
-    (parameters : List (String × String)) : GrammarRule := {
-  label := label
-  category := category
-  params := parameters.map fun parameter =>
-    .simple parameter.1 (.base parameter.2)
-  syntaxPattern := []
-  evalPolicy? := none
-}
+local notation "ctor" =>
+  (fun (label category : String) (parameters : List (String × String)) =>
+    GrammarRule.mk label category
+      (List.map (fun parameter => TermParam.simple
+        (Prod.fst parameter) (TypeExpr.base (Prod.snd parameter))) parameters)
+      [] none none CollectionRepresentation.bare)
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
-  .apply label arguments
+local notation "a" =>
+  (fun (label : String) (arguments : optParam (List Pattern) []) => Pattern.apply label arguments)
 
 def addedTypes : List TypeDecl := [
   "TptpSemantic:source-digest",
@@ -73,37 +74,33 @@ def addedTypes : List TypeDecl := [
   "TptpSemantic:derivation-nodes",
   "TptpSemantic:derivation"]
 
+/-- The six semantic families in official annotated-wrapper order. -/
+def familyInputSignature (slot : Fin 6) : String × String :=
+  ([
+    ("tptp-semantic:thf-input", "Tptp92Ast:thf-annotated"),
+    ("tptp-semantic:tff-input", "Tptp92Ast:tff-annotated"),
+    ("tptp-semantic:tcf-input", "Tptp92Ast:tcf-annotated"),
+    ("tptp-semantic:fof-input", "Tptp92Ast:fof-annotated"),
+    ("tptp-semantic:cnf-input", "Tptp92Ast:cnf-annotated"),
+    ("tptp-semantic:tpi-input", "Tptp92Ast:tpi-annotated")
+  ] : List (String × String)).get slot
+
+/-- Add source occurrence and span to one named payload sort. -/
+def familyInputRuleFor (label payloadSort : String) : GrammarRule :=
+  ctor label "TptpSemantic:annotated-input"
+    [("occurrence", "TptpSemantic:occurrence-id"),
+     ("formula", payloadSort),
+     ("span", "Tptp92Ast:source-span")]
+
+def familyInputRule (slot : Fin 6) : GrammarRule :=
+  familyInputRuleFor (familyInputSignature slot).1 (familyInputSignature slot).2
+
 def addedTerms : List GrammarRule := [
   ctor "tptp-semantic:source-digest" "TptpSemantic:source-digest"
     [("value", "String")],
   ctor "tptp-semantic:occurrence-id" "TptpSemantic:occurrence-id"
-    [("source", "TptpSemantic:source-digest"), ("index", "Integer")],
-
-  ctor "tptp-semantic:thf-input" "TptpSemantic:annotated-input"
-    [("occurrence", "TptpSemantic:occurrence-id"),
-     ("formula", "Tptp92Ast:thf-annotated"),
-     ("span", "Tptp92Ast:source-span")],
-  ctor "tptp-semantic:tff-input" "TptpSemantic:annotated-input"
-    [("occurrence", "TptpSemantic:occurrence-id"),
-     ("formula", "Tptp92Ast:tff-annotated"),
-     ("span", "Tptp92Ast:source-span")],
-  ctor "tptp-semantic:tcf-input" "TptpSemantic:annotated-input"
-    [("occurrence", "TptpSemantic:occurrence-id"),
-     ("formula", "Tptp92Ast:tcf-annotated"),
-     ("span", "Tptp92Ast:source-span")],
-  ctor "tptp-semantic:fof-input" "TptpSemantic:annotated-input"
-    [("occurrence", "TptpSemantic:occurrence-id"),
-     ("formula", "Tptp92Ast:fof-annotated"),
-     ("span", "Tptp92Ast:source-span")],
-  ctor "tptp-semantic:cnf-input" "TptpSemantic:annotated-input"
-    [("occurrence", "TptpSemantic:occurrence-id"),
-     ("formula", "Tptp92Ast:cnf-annotated"),
-     ("span", "Tptp92Ast:source-span")],
-  ctor "tptp-semantic:tpi-input" "TptpSemantic:annotated-input"
-    [("occurrence", "TptpSemantic:occurrence-id"),
-     ("formula", "Tptp92Ast:tpi-annotated"),
-     ("span", "Tptp92Ast:source-span")],
-
+    [("source", "TptpSemantic:source-digest"), ("index", "Integer")]
+] ++ List.ofFn familyInputRule ++ [
   ctor "tptp-semantic:document-formula" "TptpSemantic:document-input"
     [("input", "TptpSemantic:annotated-input")],
   ctor "tptp-semantic:document-include" "TptpSemantic:document-input"
@@ -129,23 +126,21 @@ def addedTerms : List GrammarRule := [
      ("nodes", "TptpSemantic:derivation-nodes")]
 ]
 
-private def base : CalculusLanguageDef :=
+/-- The unmodified official syntax at the base of the semantic extension. -/
+def officialBase : CalculusLanguageDef :=
   CalculusLanguageDef.extend TptpOfficialAbstractSyntax.language {}
 
 def extension : CalculusLanguageExtension :=
   ConstructorSignatureExtension.ofLists addedTypes addedTerms
     (some "TptpOfficialSemanticCarrierV9200")
 
-def calculusLanguage : CalculusLanguageDef := extension.apply base
+def calculusLanguage : CalculusLanguageDef := extension.apply officialBase
 
 def language : LanguageDef := calculusLanguage.toLanguageDef
 
-theorem extension_disjoint : extension.disjointFrom base = true := by
-  decide +kernel
-
 theorem appendOnly :
-    AppendOnlyCalculusRefinement base calculusLanguage :=
-  extension.apply_appendOnly base
+    AppendOnlyCalculusRefinement officialBase calculusLanguage :=
+  extension.apply_appendOnly officialBase
 
 theorem official_types_exact_prefix :
     TptpOfficialAbstractSyntax.language.types.IsPrefix language.types := by
@@ -165,12 +160,12 @@ private theorem added_type_names_nodup :
 
 private theorem added_type_names_absent :
     addedTypes.all (fun declaration =>
-      !(base.types.any fun existing => existing.name == declaration.name)) =
+      !(officialBase.types.any fun existing => existing.name == declaration.name)) =
         true := by
   decide +kernel
 
 private theorem added_type_names_disjoint :
-    List.Disjoint base.toLanguageDef.typeNames (addedTypes.map (·.name)) := by
+    List.Disjoint officialBase.toLanguageDef.typeNames (addedTypes.map (·.name)) := by
   have absent := added_type_names_absent
   simp only [List.all_eq_true, Bool.not_eq_true', List.any_eq_false] at absent
   rw [List.disjoint_left]
@@ -187,14 +182,45 @@ private theorem added_term_labels_nodup :
     (addedTerms.map (·.label)).Nodup := by
   decide +kernel
 
-private theorem added_term_labels_absent :
-    addedTerms.all (fun declaration =>
-      !(base.terms.any fun existing => existing.label == declaration.label)) =
-        true := by
+private theorem incompatible_label_prefixes (name : String)
+    (withinOfficial : name.startsWith "tptp92-ast:")
+    (withinSemantic : name.startsWith "tptp-semantic:") : False := by
+  have official := (String.startsWith_string_iff.mp withinOfficial).getElem
+    (show 4 < "tptp92-ast:".toList.length by decide)
+  have semantic := (String.startsWith_string_iff.mp withinSemantic).getElem
+    (show 4 < "tptp-semantic:".toList.length by decide)
+  exact (by decide : ('9' : Char) ≠ '-') (official.trans semantic.symm)
+
+private theorem added_labels_namespaced :
+    (addedTerms.map (·.label)).all (fun name => name.startsWith "tptp-semantic:") = true := by
+  have startsWith_chars (value pat : String) :
+      value.startsWith pat = List.isPrefixOf pat.toList value.toList := by
+    apply Bool.eq_iff_iff.mpr
+    exact String.startsWith_string_iff.trans List.isPrefixOf_iff_prefix.symm
+  simp only [startsWith_chars]
   decide +kernel
 
+private theorem added_term_labels_absent :
+    addedTerms.all (fun declaration =>
+      !(officialBase.terms.any fun existing => existing.label == declaration.label)) =
+        true := by
+  simp only [List.all_eq_true, Bool.not_eq_true', List.any_eq_false]
+  intro newTerm added oldTerm retained equality
+  have oldPrefix := List.all_eq_true.mp TptpOfficialAbstractSyntax.constructorLabels_namespaced
+    oldTerm.label (List.mem_map_of_mem retained)
+  have newPrefix := List.all_eq_true.mp added_labels_namespaced newTerm.label
+    (List.mem_map_of_mem added)
+  have equal : oldTerm.label = newTerm.label := beq_iff_eq.mp equality
+  apply incompatible_label_prefixes newTerm.label _ newPrefix
+  rw [← equal]
+  exact oldPrefix
+
+theorem extension_disjoint : extension.disjointFrom officialBase = true := by
+  simp [extension, ConstructorSignatureExtension.ofLists, CalculusLanguageExtension.disjointFrom,
+    added_type_names_absent, added_term_labels_absent]
+
 private theorem added_term_labels_disjoint :
-    List.Disjoint (base.terms.map (·.label)) (addedTerms.map (·.label)) := by
+    List.Disjoint (officialBase.terms.map (·.label)) (addedTerms.map (·.label)) := by
   have absent := added_term_labels_absent
   simp only [List.all_eq_true, Bool.not_eq_true', List.any_eq_false] at absent
   rw [List.disjoint_left]
@@ -220,9 +246,9 @@ private theorem added_terms_valid (term : GrammarRule)
 
 theorem language_validate : language.validate = [] := by
   apply ConstructorSignatureExtension.apply_language_validate
-    base addedTypes addedTerms
+    officialBase addedTypes addedTerms
     (some "TptpOfficialSemanticCarrierV9200")
-  · simpa [base] using TptpOfficialAbstractSyntax.language_validate
+  · simpa [officialBase] using TptpOfficialAbstractSyntax.language_validate
   · rfl
   · rfl
   · exact added_type_names_nodup
@@ -249,7 +275,10 @@ theorem constructorLabels_namespaced :
     intro label membership
     have astNamespace := source label membership
     simp [constructorLabelNamespaced, astNamespace]
-  · decide +kernel
+  · apply List.all_eq_true.mpr
+    intro label membership
+    have semanticNamespace := List.all_eq_true.mp added_labels_namespaced label membership
+    simp [constructorLabelNamespaced, semanticNamespace]
 
 theorem language_inventory :
     language.types.length = 259 ∧ language.terms.length = 483 ∧
@@ -268,88 +297,65 @@ theorem no_unchecked_derivation_constructor :
 
 private theorem addedTerm_mem_language (term : GrammarRule)
     (membership : term ∈ addedTerms) : term ∈ language.terms := by
-  change term ∈ base.terms ++ addedTerms
+  change term ∈ officialBase.terms ++ addedTerms
   exact List.mem_append_right _ membership
 
-private def thfInputRuleIndex : Fin addedTerms.length := ⟨2, by decide⟩
-private def tffInputRuleIndex : Fin addedTerms.length := ⟨3, by decide⟩
-private def tcfInputRuleIndex : Fin addedTerms.length := ⟨4, by decide⟩
-private def fofInputRuleIndex : Fin addedTerms.length := ⟨5, by decide⟩
-private def cnfInputRuleIndex : Fin addedTerms.length := ⟨6, by decide⟩
-private def tpiInputRuleIndex : Fin addedTerms.length := ⟨7, by decide⟩
 
-def thfInputRule : GrammarRule := addedTerms.get thfInputRuleIndex
-def tffInputRule : GrammarRule := addedTerms.get tffInputRuleIndex
-def tcfInputRule : GrammarRule := addedTerms.get tcfInputRuleIndex
-def fofInputRule : GrammarRule := addedTerms.get fofInputRuleIndex
-def cnfInputRule : GrammarRule := addedTerms.get cnfInputRuleIndex
-def tpiInputRule : GrammarRule := addedTerms.get tpiInputRuleIndex
+def thfInputRule : GrammarRule := familyInputRule 0
+def tffInputRule : GrammarRule := familyInputRule 1
+def tcfInputRule : GrammarRule := familyInputRule 2
+def fofInputRule : GrammarRule := familyInputRule 3
+def cnfInputRule : GrammarRule := familyInputRule 4
+def tpiInputRule : GrammarRule := familyInputRule 5
 
 theorem thfInputRule_shape :
-    thfInputRule =
-      ctor "tptp-semantic:thf-input" "TptpSemantic:annotated-input"
-        [("occurrence", "TptpSemantic:occurrence-id"),
-         ("formula", "Tptp92Ast:thf-annotated"),
-         ("span", "Tptp92Ast:source-span")] := by
-  rfl
+    thfInputRule = familyInputRuleFor
+      "tptp-semantic:thf-input" "Tptp92Ast:thf-annotated" := rfl
 
 theorem tffInputRule_shape :
-    tffInputRule =
-      ctor "tptp-semantic:tff-input" "TptpSemantic:annotated-input"
-        [("occurrence", "TptpSemantic:occurrence-id"),
-         ("formula", "Tptp92Ast:tff-annotated"),
-         ("span", "Tptp92Ast:source-span")] := by
-  rfl
+    tffInputRule = familyInputRuleFor
+      "tptp-semantic:tff-input" "Tptp92Ast:tff-annotated" := rfl
 
 theorem tcfInputRule_shape :
-    tcfInputRule =
-      ctor "tptp-semantic:tcf-input" "TptpSemantic:annotated-input"
-        [("occurrence", "TptpSemantic:occurrence-id"),
-         ("formula", "Tptp92Ast:tcf-annotated"),
-         ("span", "Tptp92Ast:source-span")] := by
-  rfl
+    tcfInputRule = familyInputRuleFor
+      "tptp-semantic:tcf-input" "Tptp92Ast:tcf-annotated" := rfl
 
 theorem fofInputRule_shape :
-    fofInputRule =
-      ctor "tptp-semantic:fof-input" "TptpSemantic:annotated-input"
-        [("occurrence", "TptpSemantic:occurrence-id"),
-         ("formula", "Tptp92Ast:fof-annotated"),
-         ("span", "Tptp92Ast:source-span")] := by
-  rfl
+    fofInputRule = familyInputRuleFor
+      "tptp-semantic:fof-input" "Tptp92Ast:fof-annotated" := rfl
 
 theorem cnfInputRule_shape :
-    cnfInputRule =
-      ctor "tptp-semantic:cnf-input" "TptpSemantic:annotated-input"
-        [("occurrence", "TptpSemantic:occurrence-id"),
-         ("formula", "Tptp92Ast:cnf-annotated"),
-         ("span", "Tptp92Ast:source-span")] := by
-  rfl
+    cnfInputRule = familyInputRuleFor
+      "tptp-semantic:cnf-input" "Tptp92Ast:cnf-annotated" := rfl
 
 theorem tpiInputRule_shape :
-    tpiInputRule =
-      ctor "tptp-semantic:tpi-input" "TptpSemantic:annotated-input"
-        [("occurrence", "TptpSemantic:occurrence-id"),
-         ("formula", "Tptp92Ast:tpi-annotated"),
-         ("span", "Tptp92Ast:source-span")] := by
-  rfl
+    tpiInputRule = familyInputRuleFor
+      "tptp-semantic:tpi-input" "Tptp92Ast:tpi-annotated" := rfl
+
+/-- The ordered family block occurs verbatim in the assembled language. -/
+theorem familyInputRule_mem_language (slot : Fin 6) :
+    familyInputRule slot ∈ language.terms := by
+  apply addedTerm_mem_language
+  rw [addedTerms]
+  exact List.mem_append_left _ (List.mem_append_right _ (List.mem_ofFn.mpr ⟨slot, rfl⟩))
 
 theorem thfInputRule_mem_language : thfInputRule ∈ language.terms :=
-  addedTerm_mem_language _ (List.get_mem addedTerms thfInputRuleIndex)
+  familyInputRule_mem_language 0
 
 theorem tffInputRule_mem_language : tffInputRule ∈ language.terms :=
-  addedTerm_mem_language _ (List.get_mem addedTerms tffInputRuleIndex)
+  familyInputRule_mem_language 1
 
 theorem tcfInputRule_mem_language : tcfInputRule ∈ language.terms :=
-  addedTerm_mem_language _ (List.get_mem addedTerms tcfInputRuleIndex)
+  familyInputRule_mem_language 2
 
 theorem fofInputRule_mem_language : fofInputRule ∈ language.terms :=
-  addedTerm_mem_language _ (List.get_mem addedTerms fofInputRuleIndex)
+  familyInputRule_mem_language 3
 
 theorem cnfInputRule_mem_language : cnfInputRule ∈ language.terms :=
-  addedTerm_mem_language _ (List.get_mem addedTerms cnfInputRuleIndex)
+  familyInputRule_mem_language 4
 
 theorem tpiInputRule_mem_language : tpiInputRule ∈ language.terms :=
-  addedTerm_mem_language _ (List.get_mem addedTerms tpiInputRuleIndex)
+  familyInputRule_mem_language 5
 
 def symbolicFamilyInputContext (payloadSort : String) :
     WellSorted.FreeTypeContext := fun name =>
@@ -389,112 +395,115 @@ private theorem symbolicFamilyInput_has_type
   have typed := HasType.constructor ruleMembership
     (by
       rw [ruleShape]
-      simp [ctor, WellSorted.UsesBareCollection])
+      simp [WellSorted.UsesBareCollection])
     argumentsTyped
-  simpa [symbolicFamilyInput, ruleShape, ctor, a] using typed
+  simpa [symbolicFamilyInput, ruleShape] using typed
+
+/-- The selected row supplies both the constructor and the payload sort. -/
+theorem familyInput_has_type (slot : Fin 6) :
+    HasType language (symbolicFamilyInputContext (familyInputSignature slot).2) []
+      (symbolicFamilyInput (familyInputSignature slot).1)
+      (.base "TptpSemantic:annotated-input") :=
+  symbolicFamilyInput_has_type _ _ (familyInputRule slot)
+    (familyInputRule_mem_language slot) rfl
 
 theorem thf_symbolic_input_has_type :
     HasType language
       (symbolicFamilyInputContext "Tptp92Ast:thf-annotated") []
       (symbolicFamilyInput "tptp-semantic:thf-input")
       (.base "TptpSemantic:annotated-input") :=
-  symbolicFamilyInput_has_type _ _ thfInputRule
-    thfInputRule_mem_language thfInputRule_shape
+  familyInput_has_type 0
 
 theorem tff_symbolic_input_has_type :
     HasType language
       (symbolicFamilyInputContext "Tptp92Ast:tff-annotated") []
       (symbolicFamilyInput "tptp-semantic:tff-input")
       (.base "TptpSemantic:annotated-input") :=
-  symbolicFamilyInput_has_type _ _ tffInputRule
-    tffInputRule_mem_language tffInputRule_shape
+  familyInput_has_type 1
 
 theorem tcf_symbolic_input_has_type :
     HasType language
       (symbolicFamilyInputContext "Tptp92Ast:tcf-annotated") []
       (symbolicFamilyInput "tptp-semantic:tcf-input")
       (.base "TptpSemantic:annotated-input") :=
-  symbolicFamilyInput_has_type _ _ tcfInputRule
-    tcfInputRule_mem_language tcfInputRule_shape
+  familyInput_has_type 2
 
 theorem fof_symbolic_input_has_type :
     HasType language
       (symbolicFamilyInputContext "Tptp92Ast:fof-annotated") []
       (symbolicFamilyInput "tptp-semantic:fof-input")
       (.base "TptpSemantic:annotated-input") :=
-  symbolicFamilyInput_has_type _ _ fofInputRule
-    fofInputRule_mem_language fofInputRule_shape
+  familyInput_has_type 3
 
 theorem cnf_symbolic_input_has_type :
     HasType language
       (symbolicFamilyInputContext "Tptp92Ast:cnf-annotated") []
       (symbolicFamilyInput "tptp-semantic:cnf-input")
       (.base "TptpSemantic:annotated-input") :=
-  symbolicFamilyInput_has_type _ _ cnfInputRule
-    cnfInputRule_mem_language cnfInputRule_shape
+  familyInput_has_type 4
 
 theorem tpi_symbolic_input_has_type :
     HasType language
       (symbolicFamilyInputContext "Tptp92Ast:tpi-annotated") []
       (symbolicFamilyInput "tptp-semantic:tpi-input")
       (.base "TptpSemantic:annotated-input") :=
-  symbolicFamilyInput_has_type _ _ tpiInputRule
-    tpiInputRule_mem_language tpiInputRule_shape
+  familyInput_has_type 5
 
 private theorem symbolicFamilyInput_is_object (label : String) :
     WellSorted.isObjectPattern (symbolicFamilyInput label) = true := by
   rfl
+
+theorem familyInput_admitted (slot : Fin 6) :
+    checkHasType language (symbolicFamilyInputContext (familyInputSignature slot).2) []
+      (symbolicFamilyInput (familyInputSignature slot).1)
+      (.base "TptpSemantic:annotated-input") = true :=
+  checkHasType_complete_of_object (familyInput_has_type slot)
+    (symbolicFamilyInput_is_object _)
 
 theorem thf_symbolic_input_admitted :
     checkHasType language
       (symbolicFamilyInputContext "Tptp92Ast:thf-annotated") []
       (symbolicFamilyInput "tptp-semantic:thf-input")
       (.base "TptpSemantic:annotated-input") = true :=
-  checkHasType_complete_of_object thf_symbolic_input_has_type
-    (symbolicFamilyInput_is_object _)
+  familyInput_admitted 0
 
 theorem tff_symbolic_input_admitted :
     checkHasType language
       (symbolicFamilyInputContext "Tptp92Ast:tff-annotated") []
       (symbolicFamilyInput "tptp-semantic:tff-input")
       (.base "TptpSemantic:annotated-input") = true :=
-  checkHasType_complete_of_object tff_symbolic_input_has_type
-    (symbolicFamilyInput_is_object _)
+  familyInput_admitted 1
 
 theorem tcf_symbolic_input_admitted :
     checkHasType language
       (symbolicFamilyInputContext "Tptp92Ast:tcf-annotated") []
       (symbolicFamilyInput "tptp-semantic:tcf-input")
       (.base "TptpSemantic:annotated-input") = true :=
-  checkHasType_complete_of_object tcf_symbolic_input_has_type
-    (symbolicFamilyInput_is_object _)
+  familyInput_admitted 2
 
 theorem fof_symbolic_input_admitted :
     checkHasType language
       (symbolicFamilyInputContext "Tptp92Ast:fof-annotated") []
       (symbolicFamilyInput "tptp-semantic:fof-input")
       (.base "TptpSemantic:annotated-input") = true :=
-  checkHasType_complete_of_object fof_symbolic_input_has_type
-    (symbolicFamilyInput_is_object _)
+  familyInput_admitted 3
 
 theorem cnf_symbolic_input_admitted :
     checkHasType language
       (symbolicFamilyInputContext "Tptp92Ast:cnf-annotated") []
       (symbolicFamilyInput "tptp-semantic:cnf-input")
       (.base "TptpSemantic:annotated-input") = true :=
-  checkHasType_complete_of_object cnf_symbolic_input_has_type
-    (symbolicFamilyInput_is_object _)
+  familyInput_admitted 4
 
 theorem tpi_symbolic_input_admitted :
     checkHasType language
       (symbolicFamilyInputContext "Tptp92Ast:tpi-annotated") []
       (symbolicFamilyInput "tptp-semantic:tpi-input")
       (.base "TptpSemantic:annotated-input") = true :=
-  checkHasType_complete_of_object tpi_symbolic_input_has_type
-    (symbolicFamilyInput_is_object _)
+  familyInput_admitted 5
 
-private def documentRuleIndex : Fin addedTerms.length := ⟨12, by decide⟩
-private def derivationRuleIndex : Fin addedTerms.length := ⟨15, by decide⟩
+local notation "documentRuleIndex" => (⟨12, by decide⟩ : Fin addedTerms.length)
+local notation "derivationRuleIndex" => (⟨15, by decide⟩ : Fin addedTerms.length)
 
 def documentRule : GrammarRule := addedTerms.get documentRuleIndex
 def derivationRule : GrammarRule := addedTerms.get derivationRuleIndex
@@ -551,9 +560,9 @@ private theorem symbolicRoot_has_type
   have typed := HasType.constructor ruleMembership
     (by
       rw [ruleShape]
-      simp [ctor, WellSorted.UsesBareCollection])
+      simp [WellSorted.UsesBareCollection])
     argumentsTyped
-  simpa [symbolicRoot, ruleShape, ctor, a] using typed
+  simpa [symbolicRoot, ruleShape] using typed
 
 theorem symbolic_document_has_type :
     HasType language
@@ -802,7 +811,7 @@ def stepDecision : EffectiveStructure.StepDecision theory where
     simp only [Bool.false_eq_true, false_iff]
     exact theory_no_step source target
 
-def oslf := langOSLF language "TptpSemantic:derivation"
+noncomputable def oslf := langOSLF language "TptpSemantic:derivation"
 
 theorem galois :
     GaloisConnection (langDiamond language) (langBox language) :=

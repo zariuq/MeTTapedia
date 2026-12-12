@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PatternSolverControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PatternSolverControls
 
 /-!
 # The occurs check is the null "no well-founded solution"
@@ -26,6 +28,8 @@ solution; the clash `gnd ≐ arr gnd gnd` has no tree solution (`ground_arrow_in
 `par ≐ gnd` (`parameter_ground_in_trees`), although its sides are solved by one tree at the
 parameter `gndT`, because a tree solution must hold at every parameter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedVectorPredicate
-import Mettapedia.Logic.HOL.UniversalArgumentProofs
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPredicate
+public import Mettapedia.Logic.HOL.UniversalArgumentProofs
 
 /-!
 # Least positional lookup for indexed vectors
@@ -9,6 +11,9 @@ The head lies at zero; passing through a cons advances both the vector index
 and the local position. The rules retain the original constructor arguments.
 Their closure and elimination are object-language HOL proof programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

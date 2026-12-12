@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
 
 /-!
 # Store effects at the dialect adapter boundary
@@ -15,6 +17,8 @@ laws below. They are semantic acceptance contracts, not a C-correspondence theor
 In particular the Boolean returned here is the changed-store policy of CeTTa's
 PeTTa expression-removal path; other source-language return policies are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

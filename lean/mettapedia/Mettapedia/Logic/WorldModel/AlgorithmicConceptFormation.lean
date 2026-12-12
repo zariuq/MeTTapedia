@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConceptFormationBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConceptFormationBridge
 
 /-!
 # A strict finite hierarchy of algorithmic concepts
@@ -17,6 +19,8 @@ The control establishes all three required facts:
 The general closure, order-equivalence, and additive-slack boundary remain in
 the imported concept-formation and inheritance bridges.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.AlgorithmicConceptFormation
 

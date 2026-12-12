@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
 
 /-! # Effects, independently admitted steps, and certified profiles
 
@@ -8,6 +10,8 @@ certificates. `Step.Standard` is the explicit guarded, literally exact builder;
 its certificates are inferred for consumers that require them. No evaluator,
 coverage law or recording obligation is imposed by the general step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

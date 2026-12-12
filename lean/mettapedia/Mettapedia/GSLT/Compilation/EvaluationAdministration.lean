@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationFrameReadback
-import Mettapedia.GSLT.Compilation.EvaluationRuleBindings
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.List.InsertIdx
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFrameReadback
+public import Mettapedia.GSLT.Compilation.EvaluationRuleBindings
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.List.InsertIdx
+public import Std.Data.String.ToNat
 
 /-! # Firings of the emitted evaluation and continuation schemas
 
@@ -12,6 +14,9 @@ A focused control stores one operand at the head and the others in the
 frame. Both representations recover exactly the same substitution data.
 The firing judgment below uses the reference matcher and rule reduct.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace Administration
@@ -130,9 +135,10 @@ private theorem direct_match {name ctx l r} (left : isMatchCorrectAux l = true) 
     matchRule (controlRule name ctx l r) s = matchPattern l s :=
   matchRule_eq_matchPattern (leftByCapture_of_binderFree rfl (binderFree_of_isMatchCorrectAux _ left)) s
 
-private theorem direct_result {name ctx l r} (right : isMatchCorrectAux r = true) (b : Bindings) :
-    ruleReduct? (controlRule name ctx l r) b = some (applyBindings b r) := by
-  rw [ruleReduct?_of_undeclared (rule := controlRule name ctx l r) rfl]
+private theorem direct_result {name ctx l r} (left : isMatchCorrectAux l = true) (right : isMatchCorrectAux r = true)
+    (b : Bindings) : ruleReduct? (controlRule name ctx l r) b = some (applyBindings b r) := by
+  rw [ruleReduct?_of_undeclared (rule := controlRule name ctx l r) rfl
+    (keepsCaptures_of_premiseFree rfl (binderFree_of_isMatchCorrectAux _ left))]
   exact congrArg some (applyBindingsScoped_zero_of_binderFree _ _ _ (binderFree_of_isMatchCorrectAux _ right))
 
 /-- A rule transfers the same operand assignment and continuation across two
@@ -162,12 +168,12 @@ theorem layout_instance_iff {n : Nat} {avoid : List String} (source target : Ope
   rw [direct_match leftOK]
   constructor
   · rintro ⟨bs,found,reduced⟩
-    rw [direct_result rightOK,Option.some.injEq] at reduced
+    rw [direct_result leftOK rightOK,Option.some.injEq] at reduced
     exact reduced.symm.trans (result found)
   · rintro rfl
     obtain ⟨bs,found,_⟩ := matchPattern_applyBindings_complete (bs := initial) leftOK
     rw [instantiated] at found
-    exact ⟨bs,found,(direct_result rightOK bs).trans (congrArg some (result found))⟩
+    exact ⟨bs,found,(direct_result leftOK rightOK bs).trans (congrArg some (result found))⟩
 
 /-- The actual match/substitute relation on a rule between two operand
 layouts is the graph of reusing the very same operands and continuation.

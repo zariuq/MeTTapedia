@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Languages.OpenTheory.SyntaxEncoding
-import Mettapedia.OSLF.Syntax.BindingWireBinary
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Languages.OpenTheory.SyntaxEncoding
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
 
 /-! # Compiling source HOL receipts to the native sharing graph
 
@@ -10,6 +12,9 @@ installs input syntax and independent observations before proof execution;
 the proof bank starts empty. A submitted axiom can select only a pinned
 closed grant. Compiling a statement never publishes an instance of it.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Compiler
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

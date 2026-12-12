@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.KnowledgeBasedPrograms
+module
+
+public import Mettapedia.GSLT.Logic.KnowledgeBasedPrograms
 
 /-!
 # Ranked systems are decided: a criterion for knowledge-based programs
@@ -24,6 +26,8 @@ references through truth, and so through knowledge tests, are well founded.
   "act if I know I will act" reads itself, is not ranked
   (`Controls.teller_not_ranked`), and is undetermined.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

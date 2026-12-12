@@ -1,4 +1,6 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms
 
 /-!
 # Chapter 13 Worked Examples
@@ -6,6 +8,8 @@ import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgor
 Concrete finite fixtures that instantiate the Chapter-13 inference-control pipeline
 with explicit scorers, checklist assumptions, and a dependency set.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlExamples
 

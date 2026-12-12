@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedSnapshots
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedSnapshots
 
 /-!
 # Executed snapshot-copy controls
@@ -8,6 +10,9 @@ suspensions at different indices and an undemanded suspension. Every result
 is the preceding world's ordinary firing result; no store is reconstructed
 between events. Negative controls exercise admission, not a separate model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

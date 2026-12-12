@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeSemantics
-import Mettapedia.OSLF.Syntax.FreePresheafEventImage
-import Mettapedia.CategoryTheory.AsSmallYoneda
-import Mettapedia.CategoryTheory.ProgramReductionTheoryIsoClasses
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImagePresentation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeSemantics
+public import Mettapedia.OSLF.Syntax.FreePresheafEventImage
+public import Mettapedia.CategoryTheory.AsSmallYoneda
+public import Mettapedia.CategoryTheory.ProgramReductionTheoryIsoClasses
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImagePresentation
 
 /-!
 # Actual authored carrier and receipt reduction theory
@@ -13,6 +15,9 @@ and specified target determine the endpoint-image reduction subobject. The
 original constructor arguments and arrows supply the structural origins;
 the retained receipt families supply the modal rule diagrams.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

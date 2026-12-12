@@ -1,4 +1,9 @@
-import MeTTailCore.MeTTaIL.Syntax
+module
+
+public import MeTTailCore.MeTTaIL.Syntax
+public meta import MeTTailCore.MeTTaIL.Syntax
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaIL.Substitution
 

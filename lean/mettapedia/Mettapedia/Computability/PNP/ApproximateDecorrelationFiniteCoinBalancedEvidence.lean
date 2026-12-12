@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinFibers
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinFibers
 
 /-!
 # Balanced finite-coin recoding evidence boundaries
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

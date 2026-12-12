@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceBisimulation
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceComparisonControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceBisimulation
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceComparisonControls
 
 /-!
 # A nonempty reaction family and genuine pure-label bisimulation controls
@@ -15,6 +17,8 @@ firings. A genuine administrative observer firing has positive label
 support and is excluded. No equality with structural observation, full
 administrative bisimulation or the interactive current-view kernel follows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

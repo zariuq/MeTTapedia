@@ -1,5 +1,10 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalEthicsKernel
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalEthicsKernel
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

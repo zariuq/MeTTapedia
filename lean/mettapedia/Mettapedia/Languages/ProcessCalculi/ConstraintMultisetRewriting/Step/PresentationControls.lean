@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectStore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSubmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectStore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSubmission
 
 /-! # An executable constraint-store consumer of the authored event presentation
 
@@ -8,6 +10,9 @@ all Boolean functions, so the equation `true = false` is a genuine constraint:
 identity fails it and either constant substitution solves it. The prepared
 effect tells that equation, while this admission profile refuses a duplicate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosure
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosure
 
 /-!
 # Observed executions and actual sets over one context site
@@ -16,6 +18,9 @@ Natural atomic membership encoding is constructed by stable separation,
 and exists exactly for transport-stable atomic truth. Arbitrary changing
 observations remain in the structured interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

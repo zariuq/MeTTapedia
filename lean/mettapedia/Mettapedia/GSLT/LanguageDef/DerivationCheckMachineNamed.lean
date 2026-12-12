@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
 
 /-!
 # Calculus-neutral named derivations
@@ -11,6 +13,8 @@ witnesses.  It does not inspect rule names, infer missing evidence, or decide
 any calculus judgment.  Those operations remain the responsibility of the
 service catalog during the single machine pass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

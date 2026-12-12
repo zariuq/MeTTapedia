@@ -1,0 +1,12 @@
+(store-set visited 2)
+
+(admit batch
+  (read (batch $key))
+  (read (slot $key $old))
+  --- (slot $key $old) (slot $key Third) (visited $key Third) (visited $key Third))
+
+(admit consume-read
+  (read (consume-read $key $new))
+  (take (slot $key $old))
+  (read (slot $key $old))
+  --- (slot $key $new))

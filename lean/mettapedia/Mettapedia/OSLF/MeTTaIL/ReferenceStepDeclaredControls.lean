@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationControls
-import Mettapedia.OSLF.MeTTaIL.Upstream.Ambient
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationControls
+public import Mettapedia.OSLF.MeTTaIL.Upstream.Ambient
+public meta import Mettapedia.OSLF.MeTTaIL.Upstream.Ambient
 
 /-!
 # Controls: declared equations in the reference relation
@@ -15,6 +18,9 @@ An equation with binders that declares the bound names its metavariables may use
 - **Negative**: a component that uses the restricted name is not moved out of its scope (`dependent_not_extruded`), and
   the ordinary matcher no longer reads either equation (`newComm_not_raw`, `extrusion_not_raw`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

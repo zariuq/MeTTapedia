@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceTransitionCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceTransitionCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
 
 /-! Actual selected admission rows retain the binding inference used by
 the source vocabulary. Base-row coverage derives that evidence from the
 compiled plan's origin instead of asking a caller to reconstruct it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

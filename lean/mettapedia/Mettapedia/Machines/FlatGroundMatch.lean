@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Eliminating the traversal stack for flat ground patterns
@@ -21,13 +24,15 @@ The compiler comparison outside Prolog is specialization of pattern matching
 in ML: https://moscova.inria.fr/~maranget/papers/ml05e-maranget.pdf
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Machines.FlatGroundMatch
 
 inductive Value where
   | atom (value : Nat)
   | node (tag : Nat) (fields : List Value)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Machines.FlatGroundMatch.Value
 
 inductive Pattern (Leaf : Type) where
   | leaf (operation : Leaf)
@@ -39,7 +44,8 @@ inductive Outcome (State : Type) where
   | declined (state : State)
   | error (state : State)
   | exhausted (state : State)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.FlatGroundMatch.Outcome
 
 variable {Leaf State Result : Type}
 

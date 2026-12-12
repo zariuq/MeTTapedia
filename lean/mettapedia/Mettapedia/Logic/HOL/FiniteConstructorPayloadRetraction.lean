@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.FiniteConstructorPayloadMapComputations
-import Mettapedia.Logic.HOL.ConstructorDataPredicates
-import Mettapedia.Logic.HOL.FiniteConstructorCaseProofs
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorPayloadMapComputations
+public import Mettapedia.Logic.HOL.ConstructorDataPredicates
+public import Mettapedia.Logic.HOL.FiniteConstructorCaseProofs
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
 
 /-!
 # Guarded recovery through actual finite payload programs
@@ -12,6 +14,9 @@ extending that result to every admitted payload. Hypothesis occurrences and
 typed substitution are retained. There is no inverse premise for the entire
 payload function space or a whole-payload inverse among the inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -35,7 +40,7 @@ def returnedArguments (lower : InventoryMaps Const Γ source target)
     (occurrence_roundtrip lower raise index)) ▸
       (raise.row (lower.occurrence index)).apply ((lower.row index).apply arguments)
 
-private theorem encode_transport {first second : Fin source.length} (same : first = second)
+theorem encode_transport {first second : Fin source.length} (same : first = second)
     (arguments : Arguments Const Γ (source.get first)) :
     encode source first arguments = encode source second
       ((congrArg (fun occurrence => Arguments Const Γ (source.get occurrence)) same) ▸ arguments) := by

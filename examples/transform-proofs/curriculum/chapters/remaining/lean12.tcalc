@@ -1,0 +1,5 @@
+; In the source the multiplication is syntax sugar. The tactic example builds a pair.
+(macro-equality example#1 twice 2 21 42)
+(macro-equality example#2 thrice 3 4 12)
+(prove example#3 (forall ((P Prop) (Q Prop)) (-> P Q (both P Q))) bothI)
+(literal-equality example#4 seven 7 7)

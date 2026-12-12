@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
 
 /-!
 # Public resumable readout for structurally admitted scoped execution
@@ -9,6 +11,9 @@ retains individual matcher/query continuations, ordered complete receipts,
 unresolved obligations and spent work. Its initial recursion depth is derived
 from the source, and its declaration frontier is the original declaration list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,7 +62,7 @@ private theorem root_index_boundWith {matcher : MatchingExecution} {environment 
   | fire declared _ _ _ _ _ _ _ _ => exact (List.getElem?_eq_some_iff.mp declared).1
 
 theorem drained_receiptsWith_complete {matcher : MatchingExecution} (laws : matcher.CursorLaws)
-    (represented : Represents matcher) {measure : Pattern → Nat} {environment : Environment}
+    (represented : matcher.RepresentsMatches) {measure : Pattern → Nat} {environment : Environment}
     (certificate : SourceMeasureCertificate matcher environment measure)
     (bound : List TypeExpr) (type : TypeExpr) (source : Pattern) (fuel : Nat)
     (drained : (run environment (sourceGoalWith measure environment bound type source) fuel
@@ -76,7 +81,7 @@ theorem drained_receiptsWith_complete {matcher : MatchingExecution} (laws : matc
   exact List.mem_map.mpr ⟨wanted,covered,rfl⟩
 
 theorem finishSourceWith_receipts_complete {matcher : MatchingExecution} (cost : matcher.CursorCost)
-    (laws : matcher.CursorLaws) (represented : Represents matcher)
+    (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches)
     {measure : Pattern → Nat} {environment : Environment}
     (certificate : SourceMeasureCertificate matcher environment measure)
     (bound : List TypeExpr) (type : TypeExpr) (source : Pattern)
@@ -88,7 +93,7 @@ theorem finishSourceWith_receipts_complete {matcher : MatchingExecution} (cost :
 
 /-- The source-bound join preserves the entire selected-interpreter receipt. -/
 theorem finishSourceWith_occurrences {matcher : MatchingExecution} (cost : matcher.CursorCost)
-    (laws : matcher.CursorLaws) (represented : Represents matcher)
+    (laws : matcher.CursorLaws) (represented : matcher.RepresentsMatches)
     {measure : Pattern → Nat} {environment : Environment}
     (certificate : SourceMeasureCertificate matcher environment measure)
     (bound : List TypeExpr) (type : TypeExpr) (source : Pattern) (index : Nat)

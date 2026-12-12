@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
 
 /-!
 # Original all-future asks reflect names-only prefix extension
@@ -9,6 +11,8 @@ extension supplies fresh unused names without their future constraints.
 Physical regions and counts are unchanged, and the result retains universal
 quantification over arbitrary later declaration families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.GroundPathFramePermissionFiring
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.CategoryTheory.GroundPathFramePermissionFiring
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Ground-rule transitions at the distinguished origin
@@ -10,6 +12,8 @@ records. At the distinguished origin, IPO minimality forces the reaction
 context to have length zero. The complete target is therefore an authored
 reactum, with its original scope retained in the dependent readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

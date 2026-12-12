@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.BayesianAgents.PosteriorSampling
-import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents.PosteriorSampling
+public import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
 
 /-!
 # Posterior sampling over a countable class
@@ -25,6 +27,8 @@ proved here for either policy.
   agree whenever the history has positive mixture probability. They differ
   when it has probability zero: one returns the prior, the other a point mass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

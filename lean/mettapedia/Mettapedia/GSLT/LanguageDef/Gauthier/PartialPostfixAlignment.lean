@@ -10,9 +10,12 @@ The alignment score is syntactic specificity of the role-indexed LGG.  Ties
 are resolved by the earliest prefix in the canonical postfix stream.  This is
 an evidence-ranking layer only: it never changes checker-owned legal support.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.RoleIndexedAntiUnification
-import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonMask
+public import Mettapedia.GSLT.LanguageDef.Gauthier.RoleIndexedAntiUnification
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonMask
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierPartialPostfixAlignment
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedNativePaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferencePathControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedNativePaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferencePathControls
 
 /-!
 # A nonidentity caller refinement survives the entire native path
@@ -9,6 +11,9 @@ protected judgment. Its family-changing path retains that frame, the actual
 selected premise and the complete helper ledger. Logical projection is a
 separate observation of this full native result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RuleAlgebraInterpretationCoherence
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.OSLF.Syntax.RuleAlgebraInterpretationCoherence
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Lambda rule constructors over semantic binding-clone models
@@ -11,6 +13,8 @@ the interpreted application, abstraction and semantic substitution. A
 binding-clone morphism preserves those endpoints. This is the syntax-model
 part of transporting the rule polynomial into a presented equation model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

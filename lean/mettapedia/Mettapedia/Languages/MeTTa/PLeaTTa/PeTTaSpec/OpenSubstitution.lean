@@ -7,7 +7,11 @@ Main exports: Substitution, Unifies, ResolvesAliasGoals,
   ContinuationRespectsInstantiation,
   explicit_alias_prefix_equivalent_to_shared
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.OpenSubstitution
 

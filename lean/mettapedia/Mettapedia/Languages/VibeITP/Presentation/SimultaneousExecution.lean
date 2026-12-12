@@ -1,5 +1,10 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProgram
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProgram
+import all Mettapedia.Languages.VibeITP.Presentation.SimultaneousProgram
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+@[expose] public section
 
 /-!
 # Execution of the authored simultaneous environment
@@ -228,3 +233,5 @@ theorem prepare_computes (table : SignatureTable) (replacements : List (Spec.Sym
 #print axioms prepare_computes
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalSimultaneous
+
+end

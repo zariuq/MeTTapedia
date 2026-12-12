@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRefutation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViewControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRefutation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViewControls
 
 /-!
 # Scoped guards distinguish private instances from future caller bindings
@@ -9,6 +11,8 @@ A schematic row counts once under every model. A shared unknown does not
 license absence from its identity instance. The bounded absence checker
 requires actual refutation and never treats exhausted fuel as absence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

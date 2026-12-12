@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.Languages.Metamath.SourceGSLT
-import Mettapedia.GSLT.Readers.RowShape
-import Mettapedia.GSLT.Readers.TokenProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.Languages.Metamath.SourceGSLT
+public import Mettapedia.GSLT.Readers.RowShape
+public import Mettapedia.GSLT.Readers.TokenProfile
 
 /-!
 # Metamath's database syntax, read from its `.module` presentation
@@ -22,6 +24,9 @@ Results:
   the same separator bytes, label bytes, math-symbol bytes, compressed-proof bytes and comment
   brackets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -46,7 +51,7 @@ def grammar : LanguageDef := grammar?.get (by decide +kernel)
 
 theorem grammar_elaborated : grammar? = some grammar := (Option.some_get _).symm
 
-private def source : LanguageDef := Mettapedia.Languages.Metamath.SourceGSLT.sourceGrammar
+def source : LanguageDef := Mettapedia.Languages.Metamath.SourceGSLT.sourceGrammar
 
 theorem grammar_types : grammar.types = source.types := by decide +kernel
 

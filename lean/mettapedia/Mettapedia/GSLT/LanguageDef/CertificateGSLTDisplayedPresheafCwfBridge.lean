@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafCwf
-import Mettapedia.TypeTheory.DisplayedPresheafSupport
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafCwf
+public import Mettapedia.TypeTheory.DisplayedPresheafSupport
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
 
 /-!
 # Exact certificate proofs in the displayed-presheaf CwF
@@ -10,6 +12,9 @@ CwF. Its dependent last variable reads the actual authored proof retained
 in the context extension. This is not yet an interpretation of authored
 Prime dependent syntax or a source-faithful HOL/HOTG adequacy theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

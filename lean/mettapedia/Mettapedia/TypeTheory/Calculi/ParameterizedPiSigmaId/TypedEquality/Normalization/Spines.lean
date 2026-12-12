@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Preservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Preservation
 
 /-!
 # Typings of applied constants
@@ -11,6 +13,8 @@ instantiated body as its least type, and every other type is above it. The
 proof inverts the application one argument at a time, using injectivity of
 dependent function types from the facts about the weak-head forms of types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

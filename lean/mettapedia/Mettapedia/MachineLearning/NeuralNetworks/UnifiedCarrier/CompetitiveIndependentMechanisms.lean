@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RecurrentIndependentMechanisms
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RecurrentIndependentMechanisms
 
 /-!
 # Competitive independent mechanisms
@@ -18,6 +20,8 @@ The theorem concerns state locality and execution order.  It does not claim
 that competition discovers the data-generating mechanisms, that winners are
 unique, or that the learned experts generalize.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetEqualitySharpness
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetEqualitySharpness
 
 /-!
 # PNP v13 atomic evidence budget exactness reduction
@@ -8,6 +10,8 @@ The equality-sharpness file proves that on the exact-budget surface,
 packages the actual route obligation and blocks the next misuse: equivalence of
 the two side conditions is still weaker than either one being true.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

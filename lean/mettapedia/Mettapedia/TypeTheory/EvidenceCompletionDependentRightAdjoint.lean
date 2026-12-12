@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.CwfDependentRightAdjoint
-import Mettapedia.TypeTheory.OperationalFamilyCwf
-import Mettapedia.TypeTheory.RouteFamilyCwf
+module
+
+public import Mettapedia.TypeTheory.CwfDependentRightAdjoint
+public import Mettapedia.TypeTheory.OperationalFamilyCwf
+public import Mettapedia.TypeTheory.RouteFamilyCwf
 
 /-!
 # Dependent evidence completion and its reflexivity boundary
@@ -18,6 +20,8 @@ reflexive route.  Such a family cannot be reused unchanged as a route family.
 The obstruction is exactly `ReflexivityCoherent`, not a failure of the context
 adjunction itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

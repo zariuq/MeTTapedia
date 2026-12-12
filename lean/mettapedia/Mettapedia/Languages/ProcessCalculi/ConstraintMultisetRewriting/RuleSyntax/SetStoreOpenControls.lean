@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreLifting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SynchronousUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreLifting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SynchronousUpdate
 
 /-!
 # An open input gives two terminal outcomes without takes or tells
@@ -10,6 +12,8 @@ Their matching information makes different refinements. Each branch reaches
 a different closed set. This separates the general lane from monotone ground
 propagation without relying on negation, side effects or a scheduler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,12 +44,17 @@ theorem choose_propagates (n : ℕ) : Propagates (choose n) := by
 
 theorem program_propagates : ∀ rule ∈ program, Propagates rule := by
   intro rule member
-  simp only [program, Set.mem_insert_iff, Set.mem_singleton_iff] at member
+  simp only [program, Program.mem_insert, Program.mem_singleton] at member
   rcases member with rfl | rfl <;> exact choose_propagates _
+
+/-- The site of `choose n` in the program, for `n` one of `5` and `6`. -/
+def chooseOccurrence (n : ℕ) (which : n = 5 ∨ n = 6) : program.Occurrences (choose n) :=
+  if five : n = 5 then ⟨none, congrArg choose five.symm⟩
+  else ⟨some PUnit.unit, (congrArg choose (which.resolve_left five)).symm⟩
 
 def chooseFiring (n : ℕ) (which : n = 5 ∨ n = 6) :
     Firing (Term atoms × ℕ) (ext action) program PUnit.unit :=
-  ⟨choose n, by rcases which with rfl | rfl <;> simp [program], PUnit.unit, Subst.id atoms,
+  ⟨choose n, chooseOccurrence n which, PUnit.unit, Subst.id atoms,
     ⟨[], [(v, 0)], [(c (n + 10), 1)]⟩, []⟩
 
 theorem choose_information (n : ℕ) (which : n = 5 ∨ n = 6) :
@@ -122,15 +131,17 @@ theorem target_ground (n : ℕ) : GroundRows (target n) := by
 theorem target_closed_five : SetStoreClosure.Closed (consequence (P := program)) (target 5) := by
   intro match_ enabled
   obtain ⟨rule, member, pure, assignment, reads, checks⟩ := match_
-  simp only [program, Set.mem_insert_iff, Set.mem_singleton_iff] at member
-  rcases member with rfl | rfl <;>
+  have inProgram : rule ∈ program := ⟨member.1, member.2⟩
+  simp only [program, Program.mem_insert, Program.mem_singleton] at inProgram
+  rcases inProgram with rfl | rfl <;>
     simp [consequence, choose, target, c, Subst.applyTerm] at enabled ⊢
 
 theorem target_closed_six : SetStoreClosure.Closed (consequence (P := program)) (target 6) := by
   intro match_ enabled
   obtain ⟨rule, member, pure, assignment, reads, checks⟩ := match_
-  simp only [program, Set.mem_insert_iff, Set.mem_singleton_iff] at member
-  rcases member with rfl | rfl <;>
+  have inProgram : rule ∈ program := ⟨member.1, member.2⟩
+  simp only [program, Program.mem_insert, Program.mem_singleton] at inProgram
+  rcases inProgram with rfl | rfl <;>
     simp [consequence, choose, target, c, Subst.applyTerm] at enabled ⊢
 
 theorem targets_differ : target 5 ≠ target 6 := by

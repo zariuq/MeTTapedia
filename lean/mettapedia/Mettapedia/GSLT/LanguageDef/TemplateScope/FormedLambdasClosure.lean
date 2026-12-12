@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas
 
 /-!
 # The closure-part row
@@ -8,6 +10,8 @@ A lambda formed later applies that closure. Formation does not decide `$n`
 again. The answer bag is `(Pair 1 5)`, the same bag as `written_captures`.
 The closure cell is spelling `y`: the spelling inductive has no `g`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas
 

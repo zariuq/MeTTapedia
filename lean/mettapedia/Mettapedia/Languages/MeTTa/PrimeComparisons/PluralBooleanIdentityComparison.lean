@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityAuthority
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
-import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityAuthority
+import all Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityAuthority
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+import all Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison
+import all Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison
+@[expose] public section
 
 /-!
 # An infinite-primary Boolean peer in the candidate comparison
@@ -42,16 +48,16 @@ open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceDepende
 
 universe u v
 
-private abbrev primeTheory :=
+abbrev primeTheory :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison.theory.{u, v}
 
-private abbrev primeContract :=
+abbrev primeContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison.contract.{u, v}
 
-private abbrev booleanTheory :=
+abbrev booleanTheory :=
   Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityAuthority.theory
 
-private abbrev booleanContract :=
+abbrev booleanContract :=
   Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityAuthority.contract
 
 /-- The established candidate waist or an arity-indexed Boolean identity. -/
@@ -201,3 +207,5 @@ theorem boolean_incomplete_distributive_certificate_rejected :
 #print axioms boolean_incomplete_distributive_certificate_rejected
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison
+
+end

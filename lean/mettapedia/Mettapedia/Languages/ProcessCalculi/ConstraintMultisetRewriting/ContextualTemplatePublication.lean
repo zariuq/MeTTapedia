@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplateSource
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplateSource
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationExecution
 
 /-!
 # Publishing a constructed template with declared shared captures
@@ -11,6 +13,8 @@ object binders and repeated occurrences are transported by contextual
 instantiation. Publication does not normalize a shared capture into an unrelated
 returned helper or identify distinct production-port origins.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

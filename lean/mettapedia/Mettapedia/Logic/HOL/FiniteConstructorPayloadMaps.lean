@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorFieldMaps
-import Mettapedia.Logic.HOL.FiniteConstructorReadout
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorFieldMaps
+public import Mettapedia.Logic.HOL.FiniteConstructorReadout
 
 /-!
 # Constructor-occurrence preserving maps between finite payload signatures
@@ -9,6 +11,8 @@ actual whole-row field program. Duplicate rows remain distinct occurrences.
 The payload map abstracts the target handlers and precomposes each with its
 row program. No inverse on arbitrary payload functions is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

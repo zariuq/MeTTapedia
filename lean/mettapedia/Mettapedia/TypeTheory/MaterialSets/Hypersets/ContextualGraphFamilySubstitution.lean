@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyCones
-import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyCones
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
 
 /-!
 # Substitution between independently constructed contextual receipt graphs
@@ -9,6 +11,9 @@ constructed for the substituted family have inverse natural receipt
 comparisons. Their native decoders commute on complete sections. No
 equality of the two authored graph diagrams is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

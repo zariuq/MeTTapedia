@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfinitePositive
+module
+
+public import Mettapedia.Logic.MarkovLogicInfinitePositive
 
 /-!
 # Infinite MLN Exhaustions and Finite-Volume Kernel Sequences
@@ -15,6 +17,9 @@ explicit the approximation family that the existence step will quantify over:
 - the corresponding sequence of boundary-conditioned finite-volume measures,
 - the induced sequence of local `Mettapedia.ProbabilityTheory.MassSemantics` objects.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteExhaustion
 

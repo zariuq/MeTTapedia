@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Erlang.Mailbox
+module
+
+public import Mettapedia.Languages.Erlang.Mailbox
 
 /-! Exact first-match selection, with the unmatched prefix retained. The
 selector includes pattern and guard checks; its implementation is a separate
 sequential-language obligation. These laws quantify over arbitrary selectors
 and retain duplicate message occurrences. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

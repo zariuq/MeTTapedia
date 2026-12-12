@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessHistory
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessHistory
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
 
 /-! # A source-facing static linker for the native HOL instruction stream
 
@@ -7,12 +9,15 @@ This pass reads physical syntax, scope, receiver grants and parent metadata.
 No proof instruction executes during linking. Its evidence is erased before
 the actual native replay, and is suitable for the constructive history theorem.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 
 namespace Link
 
-private def witness {α : Type} (o : Option α) : Option {x : α // o = some x} :=
+def witness {α : Type} (o : Option α) : Option {x : α // o = some x} :=
   match o with
   | none => none
   | some x => some ⟨x,rfl⟩
@@ -55,7 +60,7 @@ def resident? (v : Vocabulary) (g : Graph) (i : Id) (t : CanonicalTerm) : Option
   let ⟨⟨key,d,0⟩,row⟩ ← witness g.terms[i]? | none
   return ⟨d,⟨key,row⟩,(← type? v g d t.ty).down,(← term? v g [] i t.term).down⟩
 
-private def nameCell? (v : Vocabulary) (g : Graph) (i : Id) (k : NamedKey) (t : SourceTerm) :
+def nameCell? (v : Vocabulary) (g : Graph) (i : Id) (k : NamedKey) (t : SourceTerm) :
     Option (NameCell v g i k t) := do
   let ⟨⟨key,r⟩,row⟩ ← witness g.named[i]?
   if e : key = k then
@@ -84,13 +89,13 @@ def named? (v : Vocabulary) (g : Graph) (i : Id) : (t : SourceTerm) → Option (
     guard (name = n)
     return ⟨.abs (← type? v g d ty).down (← named? v g b body).down (← nameCell? v g i (.abs n d b) (.abs n ty body))⟩
 
-private def typeMap? (v : Vocabulary) (g : Graph) : (es : Maplets) → (ss : List (Ty × Ty)) → Option (PLift (TypeMaplets v g es ss))
+def typeMap? (v : Vocabulary) (g : Graph) : (es : Maplets) → (ss : List (Ty × Ty)) → Option (PLift (TypeMaplets v g es ss))
   | [],[] => some ⟨.nil⟩
   | (a,b)::rest,(x,y)::more => do
     return ⟨.cons ⟨(← type? v g a x).down,(← type? v g b y).down⟩ (← typeMap? v g rest more).down⟩
   | _,_ => none
 
-private def termMap? (v : Vocabulary) (g : Graph) : (es : Maplets) → (ss : List SourceSubstitution.TermMaplet) →
+def termMap? (v : Vocabulary) (g : Graph) : (es : Maplets) → (ss : List SourceSubstitution.TermMaplet) →
     Option (PLift (Ordinary.SourceMaplets v g es ss))
   | [],[] => some ⟨.nil⟩
   | (a,b)::rest,(x,.var n ty)::more => do
@@ -160,7 +165,7 @@ def flatTape (atRow : Id) : List Instruction → List FlatOp
   | [] => []
   | c::cs => ⟨atRow,c.parents,c.origin⟩ :: flatTape (atRow+1) cs
 
-private theorem indices (keys : Array Primitive) (cs : List Instruction) (n : Id)
+protected theorem indices (keys : Array Primitive) (cs : List Instruction) (n : Id)
     (rows : ∀ i c, cs[i]? = some c → keys[n+i]? = some c.rule) : Linked keys (flatTape n cs) cs := by
   induction cs generalizing n with
   | nil => exact .nil
@@ -168,6 +173,7 @@ private theorem indices (keys : Array Primitive) (cs : List Instruction) (n : Id
     obtain ⟨op,parents,origin⟩ := c
     exact .cons (by simpa using rows 0 _ rfl)
       (ih (n+1) (fun i r atR => by simpa [Nat.add_comm,Nat.add_assoc,Nat.add_left_comm] using rows (i+1) r atR))
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Link (indices)
 
 theorem Checked.transport {v ms cert} {policy : AxiomPolicy} [DecidablePred policy] (x : Checked v ms cert)
     {claim : Theorem} (accepted : (ProofSystem.checker policy).check claim cert = true) :

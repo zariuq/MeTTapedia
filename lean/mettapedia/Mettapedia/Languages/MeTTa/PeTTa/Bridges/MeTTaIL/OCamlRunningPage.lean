@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerAdvanceInvariant
-import Mettapedia.Machines.ResumableSearchRunnerPrefix
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerAdvanceInvariant
+public import Mettapedia.Machines.ResumableSearchRunnerPrefix
 
 /-! Running model prefixes execute as actual loaded controller pages.
 An arbitrary subsequent page can be appended, including a service restart
 or completion; no stopped model tick is mistaken for controller dispatch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

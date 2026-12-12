@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Agreement
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Agreement
 
 /-!
 # Admission controls: natural numbers, polymorphic lists, and refused declarations
@@ -19,6 +21,8 @@ Negative controls, each refused with its reason:
 * a repeated variable: `(same $x $x) = T` (`nonlinear_refused`);
 * an ill-sorted right side: `(bad $n) = Nil` at sort `Nat` (`untyped_refused`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

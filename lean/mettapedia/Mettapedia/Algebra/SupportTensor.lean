@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.FiniteCoordinateBuffer
-import Mettapedia.Algebra.SparseLinearMap
+module
+
+public import Mettapedia.Algebra.FiniteCoordinateBuffer
+public import Mettapedia.Algebra.SparseLinearMap
 
 /-!
 # Support-aware finite tensors
@@ -10,6 +12,8 @@ The sparse contraction below executes only jointly present entries; its
 agreement with filled contraction uses zero/annihilator laws, not a floating
 point reassociation assumption. Coordinates are traversed in the given order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

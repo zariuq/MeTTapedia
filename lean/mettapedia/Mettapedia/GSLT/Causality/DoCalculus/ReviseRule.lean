@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.DoCalculus.AdjustCounts
-import Mettapedia.GSLT.Causality.DoCalculus.BowBound
-import Mettapedia.GSLT.Causality.DoCalculus.LanguageDef
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.AdjustCounts
+public import Mettapedia.GSLT.Causality.DoCalculus.BowBound
+public import Mettapedia.GSLT.Causality.DoCalculus.LanguageDef
 
 /-!
 # Revise the interventional truth value from observation
@@ -12,6 +14,9 @@ bow that checker returns false. Where it returns true, for the front door and
 the back door, pooling an experimental count is `Counts.revise` of the
 interventional state derived from the adjustment counts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

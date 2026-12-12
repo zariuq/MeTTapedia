@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceSideConditionsRuntimeBridge
+module
+
+public import Mettapedia.Languages.Metamath.InferenceSideConditionsRuntimeBridge
 
 /-!
 # Extensional runtime substitutions for Metamath inference
@@ -15,6 +17,9 @@ from a visible finite binding, and every visible binding must be the selected
 runtime value.  Distinct source keys are therefore explicit whenever the
 relation is used as a functional representation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceRuntimeSubstitutionRelation
 

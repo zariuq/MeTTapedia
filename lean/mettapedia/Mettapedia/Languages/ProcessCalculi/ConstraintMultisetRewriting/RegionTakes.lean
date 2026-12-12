@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionUpserts
-import Mettapedia.Algebra.RuleAlgebra.SingleSpecies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionUpserts
+public import Mettapedia.Algebra.RuleAlgebra.SingleSpecies
 
 /-!
 # Counted takes from a region: a range of counts and a choice of count
@@ -63,6 +65,8 @@ What each setting does:
     and no finite set of rules takes every fiber whole (`takeAll_not_finitely_many_rules`). Take-all is a family of
     rules, not a finite set of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

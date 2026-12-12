@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.RankedReachability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteHosting
+module
+
+public import Mettapedia.Logic.Relation.RankedReachability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteHosting
 
 /-!
 # The finite program along runs with nested binding
@@ -57,6 +59,9 @@ whose knowledge fixes a variable represents no bag in which that variable occurs
 (`pinned_represents_nothing`). `FiniteNestedControls` gives a process outside the convention where the
 fifth clause fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -794,7 +799,7 @@ theorem vars_disjoint {c d : Pattern} (closedC : Scoped [] c) (closedD : Scoped 
   exact apart f inF g inG y yF yG
 
 theorem pattern_frame {t x k : Pattern} {y : String} (inT : y ∈ pvars t) : pvars t ∈ frames (pFor t x k) := by
-  rw [frames_pFor, if_neg (List.ne_nil_of_mem inT)]
+  rw [frames_pFor, ite_eq_right (List.ne_nil_of_mem inT)]
   simp
 
 theorem continuation_frame {t x k : Pattern} {f : List String} (member : f ∈ frames k) :
@@ -1336,7 +1341,7 @@ theorem comm_result_nested {s : State Tm ℕ} {M : Multiset Pattern} {comp : ℕ
       obtain ⟨o, oPresent, inO⟩ := inComp
       rw [agree₁ o oPresent y inO]
       show (if y ∈ pvars t ++ pvars u then bs.lookup y else τ y).getD (.fvar y) = _
-      rw [if_pos inKeys]
+      rw [ite_eq_left inKeys]
     have unify₁ : psubst σ₁ t = psubst σ₁ u := by
       rw [MeTTaCalculus.Corrected.psubst_getD_congr_on (τ := bs.lookup) (p := t)
           fun y inT => onKeys y (List.mem_append_left _ inT),
@@ -1353,7 +1358,7 @@ theorem comm_result_nested {s : State Tm ℕ} {M : Multiset Pattern} {comp : ℕ
     obtain ⟨m, mentioned, inM⟩ := mentions_of oPresent (nestedBy.mentioned o' oPresent y inO)
     rw [agree_of_mentioned state mentioned inM, agree₁ o' oPresent y inO]
     show (if y ∈ pvars t ++ pvars u then bs.lookup y else τ y).getD (.fvar y) = _
-    rw [if_neg notKey]
+    rw [ite_eq_right notKey]
   · -- the bag after
     rw [resultPresent]
     unfold bagOf
@@ -1969,7 +1974,7 @@ substitution on patterns. Through `RepresentsNested`, with the bag of parallel p
 5. every source step is matched by housekeeping firings and one communication;
 6. a run of `k` housekeeping firings has `k` at most the spine weight of the parts. -/
 theorem manuscript_calculus_nested :
-    program.Finite ∧
+    Finite program.Site ∧
     (∀ P : Pattern, NestedProcess P → ∃ s, RepresentsNested s (parts P)) ∧
     (∀ s s' : State Tm ℕ,
       Succ (RuleSyntax.step X ℕ E program).toStep s s' ↔ Communicates s s' ∨ Administers s s') ∧

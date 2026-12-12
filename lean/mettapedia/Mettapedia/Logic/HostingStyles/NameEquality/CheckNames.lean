@@ -1,5 +1,36 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.RunningNames
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Check
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.RunningNames
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Check
+
+import all Mettapedia.Logic.HostingStyles.NameEquality.RunningNames
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Check
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The check of an MM0 certificate, with names as constants
@@ -297,3 +328,5 @@ theorem checkNames_without_axiom_refused :
 #print axioms checkNames_without_axiom_refused
 
 end Mettapedia.Logic.HostingStyles.NameEquality
+
+end

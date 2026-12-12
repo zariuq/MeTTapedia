@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollection
-import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollection
+public import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollection
+import all Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+@[expose] public section
 
 /-!
 # Constructive propositions in the observed material-family model
@@ -132,9 +138,9 @@ variable (noNegative : ∀ point, ¬ Nonempty ((negation domain arrows).family.o
 family. No pointwise witness or natural section is chosen. -/
 def doubleNegationSection : (negation (negation domain arrows) arrows).family.sections :=
   PowerClassPresheafProducts.piLambda
-    (⟨fun point => (noNegative ⟨point.1, point.2.1⟩ ⟨point.2.2⟩).elim, by
+    (⟨fun point => (noNegative { obj := point.1, val := point.2.1 } ⟨point.2.2⟩).elim, by
       intro first second step
-      exact (noNegative ⟨first.1, first.2.1⟩ ⟨first.2.2⟩).elim⟩ :
+      exact (noNegative { obj := first.1, val := first.2.1 } ⟨first.2.2⟩).elim⟩ :
       (MaterialFamily.empty (negation domain arrows).extension).family.sections)
 
 theorem doubleNegationSection_value (point : context.base.Elements) :
@@ -176,8 +182,8 @@ def positive : StableProposition actualContext where
   holds point := 0 < point.1.unop.unop.length
   map {first second} step proof := by
     exact Nat.lt_of_lt_of_le proof
-      ((Nat.le_add_right first.1.unop.unop.length step.val.unop.unop.val.length).trans_eq
-        step.val.unop.unop.property)
+      ((Nat.le_add_right first.1.unop.unop.length step.hom.unop.unop.val.length).trans_eq
+        step.hom.unop.unop.property)
 
 def proposition : MaterialFamily actualContext := positive.family
 
@@ -188,7 +194,7 @@ def extendStep (point : actualContext.base.Elements) : point.1 ⟶ extendWorld p
   (show point.1.unop.unop ⟶ (extendWorld point).unop.unop from ⟨[0], rfl⟩).op.op
 
 def extended (point : actualContext.base.Elements) : actualContext.base.Elements :=
-  ⟨extendWorld point, actualContext.base.map (extendStep point) point.2⟩
+  { obj := extendWorld point, val := actualContext.base.map (extendStep point) point.2 }
 
 def extensionArrow (point : actualContext.base.Elements) : point ⟶ extended point :=
   ⟨extendStep point, rfl⟩
@@ -271,3 +277,5 @@ theorem double_negation_not_present_support :
 end LabelledHistory
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualConstructiveLogic
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 
 /-!
 # Scoped rho substitution in the authored pattern carrier
@@ -17,6 +19,9 @@ where they carry mathematical content. This is a raw-syntax theorem; passage
 through canonicalization and the authored equation quotient requires the
 separate support and quotation hypotheses of that layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.RhoSchema.IntrinsicEncoding
 

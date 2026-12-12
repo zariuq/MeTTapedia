@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.OnTheStep.TermDeclarations
-import Mettapedia.GSLT.Readers.MM0.SpecCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.OnTheStep.TermDeclarations
+public import Mettapedia.GSLT.Readers.MM0.SpecCorrespondence
 
 /-!
 # The step's input, read by the grammar of `MM0Syntax.module`
@@ -21,6 +23,9 @@ The rows the program of `DeclarationProgram` reads are the trees of the `.mm0` g
 The trees of the other examples are written by hand as the module's rows prescribe; checking each against tokens
 asks the kernel to elaborate the module, which the reader's own file does with a raised heartbeat budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

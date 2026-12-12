@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Continual evaluation and the stability gap
@@ -22,6 +24,8 @@ The definitions are independent of a particular learner or data set.  They can
 therefore be used as trace obligations for predictive-coding, backpropagation,
 or any other continual learner.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

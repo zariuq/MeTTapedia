@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
 
 /-!
 # Extending an authored binding-equation presentation
@@ -9,6 +11,8 @@ operator and quotient-valued simultaneous substitution. It is surjective on
 each context-and-sort fibre; it need not be injective when the new equations
 identify previously distinct terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.VibeITP.Native.ComputedSubstitution
+module
+
+public import Mettapedia.Languages.VibeITP.Native.ComputedSubstitution
 
 /-! # Computed Vibe substitution: binders, order, structural guards and overflow -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -9,7 +14,7 @@ namespace Mettapedia.Languages.VibeITP.Native.ComputedSubstitutionControls
 open Mettapedia.Languages.VibeITP.Spec
 open Mettapedia.Languages.VibeITP.Native.ComputedSubstitution
 
-private def signature : Sig := sigOf fun index =>
+def signature : Sig := sigOf fun index =>
   if index = 0 then some { kind := .constant, binders := [1] } else none
 
 /-- Vibe parameters are consumed in reverse de Bruijn order. -/

@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.Hyperstructure
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Order.Hom.CompleteLattice
+module
+
+public import Mettapedia.Algebra.Hyperstructure
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Order.Hom.CompleteLattice
 
 /-!+# Powerset quantales of associative multivalued operations
 
@@ -10,6 +12,8 @@ Associativity is required; totality, a unit and commutativity are not.
 Exact maps induce direct-image maps preserving both multiplication and all
 suprema. Residuation gives the corresponding universal output condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.BetaPredictive
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
-import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.BetaPredictive
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+public import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
 
 /-!
 # Exact run-length inference for changing Bernoulli rates
@@ -10,6 +12,9 @@ resets with the declared hazard. Missing data keeps the period and its
 hazard, while contributing no observation likelihood. Input lists put
 the most recent period first.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,10 +37,10 @@ def incorporate (counts : BooleanCPTEntry) (reading : Option Bool) : BooleanCPTE
 def stat (runs : List Run) (query : Nat → BooleanCPTEntry → ℚ) : ℚ :=
   (runs.map (fun run => run.weight * query run.length run.counts)).sum
 
-private def seed (mass : ℚ) (reading : Option Bool) : Run :=
+def seed (mass : ℚ) (reading : Option Bool) : Run :=
   ⟨1, incorporate empty reading, mass * likelihood empty reading⟩
 
-private def grow (hazard : UnitProbability) (reading : Option Bool) (run : Run) : Run :=
+def grow (hazard : UnitProbability) (reading : Option Bool) (run : Run) : Run :=
   ⟨run.length + 1, incorporate run.counts reading,
     run.weight * (1 - hazard.val) * likelihood run.counts reading⟩
 
@@ -49,7 +54,7 @@ def filter (hazard : UnitProbability) : List (Option Bool) → List Run
     if older.isEmpty then [seed 1 reading]
     else advance hazard reading (filter hazard older)
 
-private def branch (hazard : UnitProbability) (reading : Option Bool) (runs : List Run) : List Run :=
+def branch (hazard : UnitProbability) (reading : Option Bool) (runs : List Run) : List Run :=
   runs.flatMap fun run => [seed (run.weight * hazard.val) reading, grow hazard reading run]
 
 /-- Direct enumeration of reset and continuation choices. -/

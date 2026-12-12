@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedEventPresheaf
-import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveSystem
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedEventPresheaf
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveSystem
 
 /-!
 # Full firing substitution and the exact least-label admission condition
@@ -13,6 +15,9 @@ by endpoint agreement or by the ability to express a native predicate.
 Identity-labelled native events need no additional condition: their empty
 label remains empty under every capture-avoiding substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

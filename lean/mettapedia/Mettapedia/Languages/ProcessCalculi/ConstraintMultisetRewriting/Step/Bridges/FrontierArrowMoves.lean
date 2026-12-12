@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowNames
 
 /-!
 # Every arrow move has its exact finite named child bag
@@ -7,6 +9,9 @@ Unsolvable children remain in the full source bag and disappear only in the
 live filter. In particular a pattern bind may have no live child, without
 being an explicit fail expression.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

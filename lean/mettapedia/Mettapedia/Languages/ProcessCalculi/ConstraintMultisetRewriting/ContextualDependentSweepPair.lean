@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPairFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPairFamily
 
 /-!
 # The top family, as a compiled program, and its sweep
@@ -8,6 +10,9 @@ The round of `pairTower` restated as a compiled program (`towerPairRound`), equa
 at every budget and number of rounds (`endingPair_run`); and the verdict of a problem under the family
 (`Problem.verdictPair`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

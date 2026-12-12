@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeSearch
 
 /-!
 # The live subtype search builds a well-founded ancestry
@@ -8,6 +10,9 @@ responses. Regardless of their content, an admitted occurrence points
 only to the earlier occurrence whose query produced it. Consequently
 the finite ancestor walker is exact on all states the search reaches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

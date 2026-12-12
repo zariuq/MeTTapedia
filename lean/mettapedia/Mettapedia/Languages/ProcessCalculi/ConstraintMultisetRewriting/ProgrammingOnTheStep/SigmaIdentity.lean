@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # Dependent pairs and identity types, on the dependent full step
@@ -22,6 +24,9 @@ is a state of the step (its empty knowledge is solvable), and matching `refl z` 
 refused, since it would equate `Ground` with `Ground → Ground`: the absurd case is refuted by the
 unifier, not by a coverage check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

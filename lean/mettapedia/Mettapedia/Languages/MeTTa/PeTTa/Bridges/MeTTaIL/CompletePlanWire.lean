@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RulePlanWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RulePlanWire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures
 
 /-!
 # The complete machine's plan as MeTTa data
@@ -9,6 +11,9 @@ import Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures
 `(CompletePlan environment permissions bound expected rules equations admitted)`, read by
 `gslt_complete.metta`. Shared by the emitter and the controls generators.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

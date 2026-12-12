@@ -1,6 +1,20 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Steps
-import Mettapedia.OSLF.MeTTaIL.Complete.EquationJob
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Steps
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Steps
+public import Mettapedia.OSLF.MeTTaIL.Complete.EquationJob
+import all Mettapedia.OSLF.MeTTaIL.Complete.EquationJob
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # How deep an equation's premises go
 
@@ -9,6 +23,9 @@ premises descend, and the capture binds every variable of the left side, every p
 fits in the left side's constant size plus the sizes of the captured values; otherwise there is no
 bound. The MeTTa reads the equation's depth declaration by its position, then weighs the capture.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

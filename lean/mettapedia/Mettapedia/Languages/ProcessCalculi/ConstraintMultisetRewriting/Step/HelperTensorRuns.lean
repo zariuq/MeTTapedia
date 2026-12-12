@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRebaseDomain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualTensorInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRebaseDomain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualTensorInterpretation
 
 /-!
 # Selected composition of two complete source-local helper runs
@@ -9,6 +11,8 @@ input in the resulting left context. Its exact domain retains the raw empty
 run case, checks initial joint consistency when work occurs and checks only
 the output freshness needed by this order. It chooses no ambient scheduler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

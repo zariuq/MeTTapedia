@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.PresentationAmalgamation
+module
+
+public import Mettapedia.Logic.TierZero.PresentationAmalgamation
 
 /-!
 # Deciding consequence transport for finite presentations
@@ -10,13 +12,15 @@ a target expansion. The test ranges over finite truth tables, even though proof
 contexts, proof lengths and repeated uses of rules are unbounded.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.PresentationTransport
 
 universe u v
 
-private def allowsInstance (P : Presentation) (m : P.J → Bool) (r : P.R) (a : P.A) : Bool :=
+def allowsInstance (P : Presentation) (m : P.J → Bool) (r : P.R) (a : P.A) : Bool :=
   match P.inst r a with
   | none => true
   | some (ps,c) => !((obligations P ps).all m) || m c
@@ -130,7 +134,7 @@ local instance : Fintype Signal where
 local instance (a b : Signal) : Fintype (edge a b).J := inferInstanceAs (Fintype Signal)
 local instance (a b : Signal) : DecidableEq (edge a b).J := inferInstanceAs (DecidableEq Signal)
 
-private abbrev joined : Presentation := combine (edge .request .relay) (edge .relay .answer)
+abbrev joined : Presentation := combine (edge .request .relay) (edge .relay .answer)
   (id : Signal → Signal) (id : Signal → Signal)
 
 local instance : Fintype joined.R := inferInstanceAs (Fintype ((Unit × Unit) ⊕ (Unit × Unit)))

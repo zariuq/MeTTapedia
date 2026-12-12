@@ -1,4 +1,6 @@
-import Exchangeability.DeFinetti.TheoremViaL2
+module
+
+public import Exchangeability.DeFinetti.TheoremViaL2
 
 /-!
 # External Exchangeability Bridge
@@ -6,6 +8,8 @@ import Exchangeability.DeFinetti.TheoremViaL2
 Minimal bridge from the vendored `exchangeability` package into
 `Mettapedia.CategoryTheory`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

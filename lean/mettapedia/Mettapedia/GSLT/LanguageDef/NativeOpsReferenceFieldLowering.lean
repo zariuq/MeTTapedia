@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReadExpressionLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsControlContinuation
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReadExpressionLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsControlContinuation
 
 /-!
 # Checked reference-field addresses and reads
@@ -8,6 +10,9 @@ The source looks up the declared field. The target checks the base reference,
 forms its positional field address, then reads memory. A missing cell remains
 undefined; nominal reference types do not establish the loaded value's tag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -839,7 +844,7 @@ theorem value_field_equal_code_missing {World : Type} {interface : Interface}
 
 namespace ValueFieldEqualControls
 
-private def frame (value : BitVec 64) : TargetFrame :=
+def frame (value : BitVec 64) : TargetFrame :=
   targetDeclareTemporary ⟨3, 0, [], [], fun _ => none⟩ 0 (.record "R" [.word value])
 
 private theorem frame_bound (value : BitVec 64) : TemporaryNamesBound (frame value) 0 := by
@@ -847,7 +852,7 @@ private theorem frame_bound (value : BitVec 64) : TemporaryNamesBound (frame val
   simp [frame, targetDeclareTemporary] at live
   omega
 
-private def code : List Instruction :=
+def code : List Instruction :=
   valueFieldEqualCode (.temporary 0 (.named "R")) "R" 0 1 2
 
 /-- Equal and unequal fields take the same two instructions, yielding their

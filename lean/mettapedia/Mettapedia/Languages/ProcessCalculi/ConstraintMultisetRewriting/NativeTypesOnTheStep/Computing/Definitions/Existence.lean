@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Whole
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Correspondence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Whole
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Correspondence
+public import Mettapedia.Tools.KernelReflexivity
+import all Init.Prelude
 
 /-!
 # Every ground call of the compiled function answers: existence by induction on the numeral
@@ -28,6 +32,9 @@ argument's body.
 These are statements about the compiled term, the interpretation of a definition in the package
 without new rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -522,15 +529,115 @@ theorem call_exists {fuel : Nat} {c : Tower.Tm 0} {q j : Nat} (check : existence
     (by simp [sufVars]) (sufVars_values σ values)
   exact ⟨v, inst.trans answer.1, answer.2⟩
 
+/-- The append motive shares the vector telescope. The result length
+distinguishes the two choices of recursor. -/
+private def appendMotiveOf (length : Tower.Tm 9) : Tower.Tm 5 :=
+  .lam (.pi numC (.pi (vecC (.var 6) (.var 1))
+    (.pi (vecC (.var 7) (.var 1)) (vecC (.var 8) length))))
+
+private def appendCheckMotive : Tower.Tm 5 :=
+  appendMotiveOf (addC (.var 3) (.var 2))
+
+private def appendRCheckMotive : Tower.Tm 5 :=
+  appendMotiveOf (.app
+    (numRecAt (.lam (.pi numC numC)) (.lam (.var 0))
+      (.lam (.lam (.lam (succC (.app (.var 1) (.var 0)))))) (.var 3))
+    (.var 2))
+
+private def appendCheckZero : Tower.Tm 5 := .lam (.lam (.lam (.var 0)))
+
+private def appendCheckSucc : Tower.Tm 5 :=
+  .lam (.lam (.lam (.lam (.lam (.pair (.fst (.var 1))
+    (spine (.var 3) [.var 2, .snd (.var 1), .var 0]))))))
+
+private theorem appendR_open_check_normalized :
+    vecNormalize level1 40 (spine (liftClosed appendRTerm) (allVars 3 1)) =
+      some (spine (numRecAt appendRCheckMotive appendCheckZero appendCheckSucc (.var (idx 3 1))) (sufVars 3 1)) := by
+  kernel_reflexivity
+
+private theorem appendR_inner_check_exact :
+    innerParts 40 appendRTerm 3 1 = some (appendRCheckMotive, appendCheckZero, appendCheckSucc) := by
+  unfold innerParts
+  rw [appendR_open_check_normalized]
+  rfl
+
+
+private theorem append_open_check_normalized :
+    vecNormalize level1 40 (spine (liftClosed appendTerm) (allVars 3 1)) =
+      some (spine (numRecAt appendCheckMotive appendCheckZero appendCheckSucc (.var (idx 3 1))) (sufVars 3 1)) := by
+  kernel_reflexivity
+
+private theorem append_inner_check_exact :
+    innerParts 40 appendTerm 3 1 = some (appendCheckMotive, appendCheckZero, appendCheckSucc) := by
+  unfold innerParts
+  rw [append_open_check_normalized]
+  rfl
+
+/-- A staged certificate checks the open recursor once, then checks each of
+its two answer shapes against the exact terms that evaluation returns. -/
+theorem existenceCheck_of_phases {fuel q j : Nat} {c : Tower.Tm 0}
+    {P Z S B₀ B₁ : Tower.Tm (q + 1 + j)}
+    (parts : innerParts fuel c q j = some (P, Z, S))
+    (pPrefix : Vectors.Checker.mentions (fun x => decide (x.val ≤ q)) P = false)
+    (zPrefix : Vectors.Checker.mentions (fun x => decide (x.val ≤ q)) Z = false)
+    (sPrefix : Vectors.Checker.mentions (fun x => decide (x.val ≤ q)) S = false)
+    (zeroResult : vecNormalize level1 fuel (spine (numRecAt P Z S zeroC) (sufVars q j)) = some B₀)
+    (zeroShape : shape? q none fuel B₀ = true)
+    (succResult : vecNormalize level1 fuel
+      (spine (numRecAt P Z S (succC (.var (idx q j)))) (sufVars q j)) = some B₁)
+    (succShape : shape? q (some (numRecAt P Z S (.var (idx q j)))) fuel B₁ = true) :
+    existenceCheck fuel c q j = true := by
+  simp [existenceCheck, parts, pPrefix, zPrefix, sPrefix, zeroResult, zeroShape, succResult, succShape]
+
+/-- In both vector-append programs the successor builds one cell and calls
+the predecessor on the tail. Only the recursor motive changes. -/
+private def appendCheckAnswer (motive : Tower.Tm 5) : Tower.Tm 5 :=
+  .pair (.fst (.var 1))
+    (spine (numRecAt motive appendCheckZero appendCheckSucc (.var (idx 3 1)))
+      [.var 2, .snd (.var 1), .var 0])
+
+private theorem append_branch_shape (head : Tower.Tm 5) :
+    shape? 3 (some head) 40 (.pair (.fst (.var 1))
+      (spine head [.var 2, .snd (.var 1), .var 0])) = true := by
+  let args : List (Tower.Tm 5) := [.var 2, .snd (.var 1), .var 0]
+  have pairCase :
+      shape? 3 (some head) 40 (.pair (.fst (.var 1)) (spine head args)) =
+        (shape? 3 (some head) 39 (.fst (.var 1)) && shape? 3 (some head) 39 (spine head args)) := rfl
+  have left : shape? 3 (some head) 39 (.fst (.var 1)) = true := rfl
+  have arguments : args.all (shape? 3 (some head) 38) = true := rfl
+  have right : shape? 3 (some head) 39 (spine head args) =
+      (((head == head) && args.all (shape? 3 (some head) 38)) || false) := rfl
+  have same : (head == head) = true := beq_iff_eq.mpr rfl
+  change shape? 3 (some head) 40 (.pair (.fst (.var 1)) (spine head args)) = true
+  rw [pairCase, left, right, same, arguments]
+  rfl
+
+private theorem append_check_successor_shape (motive : Tower.Tm 5) :
+    shape? 3 (some (numRecAt motive appendCheckZero appendCheckSucc (.var (idx 3 1))))
+      40 (appendCheckAnswer motive) = true :=
+  append_branch_shape (numRecAt motive appendCheckZero appendCheckSucc (.var (idx 3 1)))
+
 /-! ## The instances -/
 
 theorem add_existence : existenceCheck 30 addTerm 1 0 = true := by decide +kernel
 
-theorem appendR_existence : existenceCheck 40 appendRTerm 3 1 = true := by decide +kernel
+theorem appendR_existence : existenceCheck 40 appendRTerm 3 1 = true := by
+  exact existenceCheck_of_phases
+    (B₀ := .var 0) (B₁ := appendCheckAnswer appendRCheckMotive)
+    appendR_inner_check_exact
+    (by kernel_reflexivity) (by kernel_reflexivity) (by kernel_reflexivity)
+    (by kernel_reflexivity) rfl (by kernel_reflexivity)
+    (append_check_successor_shape appendRCheckMotive)
 
 theorem append_existence :
     ((compile 0 Vectors.Checker.appendDef).map fun c => existenceCheck 40 c 3 1) = some true := by
-  decide +kernel
+  rw [append_compiles, Option.map_some]
+  exact congrArg some (existenceCheck_of_phases
+    (B₀ := .var 0) (B₁ := appendCheckAnswer appendCheckMotive)
+    append_inner_check_exact
+    (by kernel_reflexivity) (by kernel_reflexivity) (by kernel_reflexivity)
+    (by kernel_reflexivity) rfl (by kernel_reflexivity)
+    (append_check_successor_shape appendCheckMotive))
 
 theorem acc_existence : ((compile 0 accDef).map fun c => existenceCheck 30 c 1 0) = some true := by
   decide +kernel

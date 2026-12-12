@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureIncrementalInformation
-import Mettapedia.Examples.Compression.FeatureDecompositionControls
-import Mettapedia.Examples.Compression.FeatureCompressionChainControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureIncrementalInformation
+public import Mettapedia.Examples.Compression.FeatureDecompositionControls
+public import Mettapedia.Examples.Compression.FeatureCompressionChainControls
 
 /-!
 # Incremental shortest-feature controls
@@ -9,6 +11,8 @@ A concrete two-step chain retains minimum programs at both steps and
 reconstructs its original source. Canonical-machine controls instantiate the
 uniform information theorem on an unbounded nonempty family of sources.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

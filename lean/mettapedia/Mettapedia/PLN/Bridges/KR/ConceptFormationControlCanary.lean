@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptOntology.LoopConjectureScrutability
-import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
-import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
+module
+
+public import Mettapedia.KR.ConceptOntology.LoopConjectureScrutability
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
 
 /-!
 # Control Canaries for Credal Concept-Formation ITVs
@@ -11,6 +13,9 @@ records the PLN readout: a permissive-but-not-robust concept displays full
 semantic width, while a concept absent from the permissive family displays exact
 zero.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
 

@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.Control.EvaluationMachineQueries
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Control.EvaluationMachineQueries
+public meta import Mettapedia.GSLT.Control.EvaluationMachineQueries
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
 
 /-! # Executable controls at the public derivation and query interface -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax

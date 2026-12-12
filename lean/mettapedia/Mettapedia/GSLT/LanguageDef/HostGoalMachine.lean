@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostCallRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostCallRefinement
 
 /-!
 # Host goals evaluated by the machines
@@ -65,6 +67,8 @@ exhausted.
 This is a model of the interface between the tier and the enclosing machine,
 not a verified translation of the C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySelect
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationSites
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySelect
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationSites
 
 /-! # Issuing conditional equation receipts from live declaration and fact roots -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

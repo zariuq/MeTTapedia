@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsPeTTaRows
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsPeTTaRows
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
 
 /-!
 # Executable reports from compiled PeTTa firings
@@ -9,6 +11,9 @@ compose that correspondence with scheduled specialization. Every reported answer
 source run, and a finite compiled schedule can realize each completed source observation.
 The publication trace, not the compiled instruction count, measures the timed demand.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

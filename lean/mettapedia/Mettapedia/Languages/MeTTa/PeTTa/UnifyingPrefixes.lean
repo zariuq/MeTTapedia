@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
-import Mettapedia.Machines.BoundedDeterministicRun
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+public import Mettapedia.Machines.BoundedDeterministicRun
 
 /-!
 # Actual source prefixes and resumption through runtime error scopes
@@ -14,6 +16,8 @@ faults and suspended states. A failed internal unifier can still leave the
 source step undefined; this does not make it logical exhaustion or provide an
 internal-unifier suspension mechanism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

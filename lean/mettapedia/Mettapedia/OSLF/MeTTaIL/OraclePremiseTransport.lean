@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.OracleOccurrenceEmbedding
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OracleOccurrenceEmbedding
 
 /-!
 # Transport of ordered conditional-premise executions
@@ -9,6 +11,9 @@ while each selected step ordinal is transported by its oracle occurrence
 embedding.  Root freshness and relation premises have their own, unchanged
 selection list when the language and relation environment are fixed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

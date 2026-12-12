@@ -1,5 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionExpressionCertificate
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SiLUTransitionBounds
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionExpressionCertificate
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SiLUTransitionBounds
+
+@[expose] public section
 
 /-!
 # Registered nonlinear expression certificates
@@ -233,11 +237,11 @@ def registeredUnaryError
 
 /-! ## Positive and negative fixtures -/
 
-private abbrev OneVariable := Fin 1
+abbrev OneVariable := Fin 1
 
-private def exactEnvironment : OneVariable → ℝ := fun _ => 1
+def exactEnvironment : OneVariable → ℝ := fun _ => 1
 
-private def input : ScalarExpr OneVariable := .variable 0
+def input : ScalarExpr OneVariable := .variable 0
 
 private def inputRange : ExactRangeCertificate exactEnvironment input 2 :=
   .ofVariable 0 2 (by norm_num) (by norm_num [exactEnvironment])
@@ -273,3 +277,5 @@ end
 end RegisteredUnaryExpressionCertificate
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

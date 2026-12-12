@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedVectorPositions
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPositions
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Retained equality transport of indexed Vector lookups
@@ -9,6 +11,9 @@ through a single typed hole. Array observation transports the position and
 its actual selected element together. The recipes preserve the original
 ordered hypotheses and introduce neither eta nor function extensionality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

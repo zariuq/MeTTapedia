@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NaturalEvidenceCoordinates
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.WeightedEvidenceDynamics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NaturalEvidenceCoordinates
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.WeightedEvidenceDynamics
 
 /-!
 # Evidence-coordinate belief carriers
@@ -9,6 +11,9 @@ The primal state of each carrier is evidence, not its displayed
 strength-confidence chart.  Exact natural evidence uses additive revision;
 weighted evidence uses fade-then-fuse with an explicit retention route.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

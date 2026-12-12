@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsExec
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsExec
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm
 
 /-!
 # Where the MeTTa operation encodings meet MeTTa-IL, OSLF and MM2
@@ -28,6 +30,9 @@ This file adds two boundaries with separating examples.
   the distinct-element reading of a MeTTa-IL bag pattern. Conjunctive queries
   are reads; bag left-hand sides are takes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

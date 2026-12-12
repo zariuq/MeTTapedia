@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PredicateFixedPoint
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Interpretation of the least-predicate program
@@ -8,6 +10,8 @@ The object-language least predicate quantifies over admissible predicates and
 tests closure at admissible values. The law retains those domain conditions;
 full-domain clients can discharge them with their model's established theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.PredicateFixedPoint

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.OpenTheory.Syntax
+module
+
+public import Mettapedia.Languages.OpenTheory.Syntax
+import Mathlib.Basic.Logic.Basic
 
 /-!
 # OpenTheory type and term substitution
@@ -20,6 +23,9 @@ is structural rather than dependent on a fresh-name convention.  A later
 module will connect this operation to an independent named substitution
 relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

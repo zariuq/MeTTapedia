@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderRunControls
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderRunControls
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage
 
 /-!
 # Operational equation and provider settings affect actual execution
@@ -9,6 +11,9 @@ leaving directed authored rules intact. Its independent semantics omits those
 conversion generators when the coordinate is disabled. A finite provider
 snapshot separately controls the conditional guards of both kinds of action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

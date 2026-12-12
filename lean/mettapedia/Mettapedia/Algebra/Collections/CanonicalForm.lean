@@ -1,10 +1,14 @@
-import Mathlib.Data.List.Sort
-import Mathlib.Data.List.Lex
-import Mathlib.Data.Sum.Order
-import Mathlib.Logic.Relation
-import Mathlib.Data.Prod.Lex
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.List.Lex
+public import Mathlib.Data.Sum.Order
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Fintype.EquivFin
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Nodup
 
 /-!
 # Canonical forms of nested collections
@@ -78,6 +82,9 @@ needs a bare-representation premise. The kinds here have no law that changes a
 node's kind or removes a node, so both halves hold and every type is
 preserved with no representation premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

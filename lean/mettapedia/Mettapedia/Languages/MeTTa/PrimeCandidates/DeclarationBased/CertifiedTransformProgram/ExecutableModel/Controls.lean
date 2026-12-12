@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Restriction
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Restriction
+import all Init.Prelude
 
 /-!
 # Identity controls for the executable package
@@ -10,6 +13,9 @@ import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTran
 * **No uniqueness of identity proofs by conversion.** A variable proof of
   `zero = zero` is not equal to `refl zero` in the package's typed equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

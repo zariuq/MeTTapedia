@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitude
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitude
 
 /-!
 # Frames and interference verdicts
@@ -19,6 +21,9 @@ A frame that brings a nonzero path into the region refutes a cancellation
 (`query_frame_iff`): the query's side condition and the stability of its verdicts are one
 condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

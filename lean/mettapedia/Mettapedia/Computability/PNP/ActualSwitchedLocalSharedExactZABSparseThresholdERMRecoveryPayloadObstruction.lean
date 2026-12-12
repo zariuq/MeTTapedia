@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
 
 /-!
 # P vs NP route obstruction: manuscript-facing sparse-threshold recovery packets
@@ -24,6 +26,8 @@ payload budget, no sparse-threshold recovery packet can exist:
 So the route cannot appeal to finite-learning / good-sample consequences unless
 it first proves a genuinely small predictor image.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

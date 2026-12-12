@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
 
 /-!
 # Equation schema checks under inferred binding annotations
@@ -7,6 +9,9 @@ Compiled declarations retain the original schema and attach a checked binding
 specification. Attaching that specification does not change occurrence sites,
 variable spines, static balance or the admission result computed from it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.GeneralEquationAnnotations

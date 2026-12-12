@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13FaithfulM4ClockedKpolyObstruction
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulM4ClockedKpolyObstruction
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -13,3 +17,5 @@ namespace Mettapedia.Computability.PNP
 #print axioms v13M4Concrete_not_globalMessageIncompressibility
 
 end Mettapedia.Computability.PNP
+
+end

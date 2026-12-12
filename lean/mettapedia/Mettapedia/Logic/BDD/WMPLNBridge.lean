@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
-import Mettapedia.Logic.BDD.ProbMeTTaBridge
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
+public import Mettapedia.Logic.BDD.ProbMeTTaBridge
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # WM-PLN, ProbLog, and BDD: weight correspondence
@@ -37,6 +39,8 @@ sources contributed.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

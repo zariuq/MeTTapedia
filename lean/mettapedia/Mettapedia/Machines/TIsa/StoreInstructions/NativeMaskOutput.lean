@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMemory
+
+@[expose] public section
 
 /-!
 # Set the private destination of one collection
@@ -78,3 +82,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (X86FuelPrefix.fetches_then 1 1 before a b opened emitted) wrote, exact, saved, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeMaskOutput
+
+end

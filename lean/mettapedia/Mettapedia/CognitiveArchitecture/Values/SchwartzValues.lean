@@ -32,9 +32,14 @@ Stimulation              |            Tradition
 - Schwartz & Bilsky, "Toward a Universal Psychological Structure" (1987)
 -/
 
-import Mettapedia.CognitiveArchitecture.Values.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Values.Schwartz
 

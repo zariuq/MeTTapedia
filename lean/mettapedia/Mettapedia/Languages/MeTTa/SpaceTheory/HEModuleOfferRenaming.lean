@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEOrderedOfferRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEOrderedOfferRenaming
+
+@[expose] public section
 
 /-!
 # A single name map across a space and its ordered dependencies
@@ -119,3 +123,5 @@ theorem moduleReader_related {p : Equiv.Perm String} {live : List String} {leftP
 #print axioms moduleReader_related
 
 end Mettapedia.Languages.MeTTa.HE.OrderedSpaceReads
+
+end

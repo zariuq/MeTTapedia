@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessLink
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionTerms
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessLink
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionTerms
 
 /-! # Constructing linked native syntax while compiling a source certificate
 
 The authored emitter retains every pre-existing term, type and named origin.
 Type-key validity follows from the actual guarded allocation operations.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 

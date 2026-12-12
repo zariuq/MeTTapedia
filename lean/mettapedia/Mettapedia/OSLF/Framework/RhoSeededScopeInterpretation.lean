@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoSeededScopeStages
+module
+
+public import Mettapedia.OSLF.Framework.RhoSeededScopeStages
 
 /-!
 # The finite rho strata are exactly the authored seeded scope
@@ -9,6 +11,9 @@ names in some constructed finite stratum. Thus the finite-set counts concern
 the scope expression's real source equation classes, not merely a recurrence
 or a separately selected tree carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

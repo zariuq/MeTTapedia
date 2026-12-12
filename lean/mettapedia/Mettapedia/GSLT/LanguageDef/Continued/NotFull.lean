@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactContinued
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactContinued
 
 /-!
 # The forgetful functor from continued theories is not full
@@ -14,6 +16,9 @@ The same morphism is a morphism of the wrappable theories under that
 continued theory.  The failure of fullness therefore already occurs when only
 the section is forgotten.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

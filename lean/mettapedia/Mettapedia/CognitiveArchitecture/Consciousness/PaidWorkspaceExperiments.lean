@@ -1,9 +1,11 @@
-import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalRealization
-import Mettapedia.GSLT.Causality.ContextualRealization
-import Mettapedia.GSLT.Causality.ProbeCampaignCompletion
-import Mettapedia.GSLT.Causality.PaidProbeTranslation
-import Mettapedia.GSLT.Causality.PaidProbeReplay
-import Mettapedia.OSLF.Framework.FiniteAssayLearner
+module
+
+public import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalRealization
+public import Mettapedia.GSLT.Causality.ContextualRealization
+public import Mettapedia.GSLT.Causality.ProbeCampaignCompletion
+public import Mettapedia.GSLT.Causality.PaidProbeTranslation
+public import Mettapedia.GSLT.Causality.PaidProbeReplay
+public import Mettapedia.OSLF.Framework.FiniteAssayLearner
 
 /-!
 # Paid component experiments on an existing workspace
@@ -21,6 +23,9 @@ All finite intervention words commute, and paid command paths retain their
 charges. Compression forgets the event counter, which remains in the concrete
 receipt rather than being reconstructed from its public answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -252,20 +257,20 @@ theorem underfunded_silent (experiment : Experiment state question budget sessio
   have affordable := (experiment.response_sound response present).1
   omega
 
-private theorem probeRemaining_replay (complete : question.commands.length ≤ budget) (extra : Nat) :
+theorem probeRemaining_replay (complete : question.commands.length ≤ budget) (extra : Nat) :
     probeRemaining question budget + extra = probeRemaining question (budget + extra) := by
   have more : question.commands.length ≤ budget + extra := by omega
   simp only [probeRemaining, probeCount, Nat.min_eq_right complete, Nat.min_eq_right more]
   omega
 
-private theorem request_replay (complete : question.commands.length ≤ budget) (extra : Nat) :
+theorem request_replay (complete : question.commands.length ≤ budget) (extra : Nat) :
     request state question budget session provider client =
       request state question (budget + extra) session provider client := by
   have more : question.commands.length ≤ budget + extra := by omega
   simp only [request, if_pos complete, if_pos more, probeEndpoint,
     List.take_of_length_le complete, List.take_of_length_le more]
 
-private def castRound {first second : Request Question Bool Nat Nat} {before after : Nat}
+def castRound {first second : Request Question Bool Nat Nat} {before after : Nat}
     (offered : first = second) (funding : before = after)
     (round : Round protocol first before) : Round protocol second after :=
   funding ▸ offered ▸ round

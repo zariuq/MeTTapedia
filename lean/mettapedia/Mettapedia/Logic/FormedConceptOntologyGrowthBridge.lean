@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.KR.ConceptClosure.FormedConceptFixpointClosureBridge
-import Mettapedia.Logic.MarkovLogicOntologyGrowth
+module
+
+public import Mettapedia.PLN.Bridges.KR.ConceptClosure.FormedConceptFixpointClosureBridge
+public import Mettapedia.Logic.MarkovLogicOntologyGrowth
 
 /-!
 # Formed Concept ↔ Ontology-Growth Bridge
@@ -15,6 +17,9 @@ stable under distant ontology growth, then threshold-validity of that seed
 family is preserved under the growth step. Generic WM consequence closure can
 then be re-applied on the grown side without re-proving the semantic slice.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.FormedConceptOntologyGrowthBridge
 

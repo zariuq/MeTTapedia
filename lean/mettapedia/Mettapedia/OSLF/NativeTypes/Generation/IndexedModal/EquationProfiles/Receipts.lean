@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Frontier
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Frontier
 
 /-!
 # Receipt-sensitive native checking modulo declared laws
@@ -10,6 +12,9 @@ cannot establish it. The existing equation/law tiling, followed by complete
 physical occurrence coverage, derives the full source specification below
 from those local obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

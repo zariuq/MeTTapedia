@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Directed unions of finitary rule systems
@@ -12,6 +14,8 @@ constructs a semantic model nor lets a theory certify its own consistency.
 The adversarial control shows why directed monotonicity is load-bearing: two
 separately bottom-free rule sets can derive bottom after an undirected union.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

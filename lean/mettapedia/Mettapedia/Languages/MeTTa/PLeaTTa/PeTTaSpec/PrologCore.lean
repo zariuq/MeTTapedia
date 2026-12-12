@@ -5,7 +5,11 @@ Purpose: Independent syntax for the Prolog term and goal fragment emitted by
 Trusted boundary: none
 Main exports: Term, Goal, Literal, Quotes, TranslatesExpr
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PrologFloat
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PrologFloat
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore
 

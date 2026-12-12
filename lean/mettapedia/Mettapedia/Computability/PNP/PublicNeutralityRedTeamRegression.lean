@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PublicNeutralityRedTeam
+module
+
+public import Mettapedia.Computability.PNP.PublicNeutralityRedTeam
 
 /-!
 # Regression checks for the public-neutrality red-team suite
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

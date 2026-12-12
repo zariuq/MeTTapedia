@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCoproductOperational
-import Mettapedia.GSLT.LanguageDef.StructuralPatternBindingNaturality
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.IdentityInterface
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.EquationSite
-import Mettapedia.Logic.Relation.ObservationTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproductOperational
+public import Mettapedia.GSLT.LanguageDef.StructuralPatternBindingNaturality
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.IdentityInterface
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.EquationSite
+public import Mettapedia.Logic.Relation.ObservationTransport
 
 /-!
 # Conservativity of extensions, per observation class
@@ -39,6 +41,9 @@ on an old term creates a new answer and falsifies a vacuous must-claim
 added equation keeps every successor while falsifying a must-claim and
 determinism (`adding_equation_preserves_may_only`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

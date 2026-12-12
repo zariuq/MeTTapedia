@@ -1,11 +1,16 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Nodup
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
 
 /-! A matching key keeps the full assignment list and the first occurrence
 of each directed equality edge. Repeated copies cannot change the actual
 values read by reconciliation, or the constraint orders it may choose.
 This is a key for matching queries, not an exact result record. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

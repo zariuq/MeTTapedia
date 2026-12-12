@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
 
 /-!
 # Guided replay of finite authored premise recipes
@@ -28,6 +30,9 @@ trace. Contextual capture, substitution, sorting, reflection and dynamic
 services retain their actual computation. No polynomial or physical-time
 bound follows from these exactness theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,7 +92,7 @@ theorem resolveInputs_exact (context : Context) (index : Nat) (initial : Assignm
       DynamicInputs context index initial schemas modes values :=
   ⟨resolveInputs_sound, resolveInputs_complete⟩
 
-private def argumentRequest (context : Context) (index : Nat) (initial : Assignment)
+def argumentRequest (context : Context) (index : Nat) (initial : Assignment)
     (schema value : Pattern) : GeneralScopedMatchMachine.Request :=
   ⟨context.rule, context.spec, context.bound.length, context.site index, [], 0, initial, schema, value⟩
 
@@ -126,7 +131,8 @@ theorem arguments_complete {context : Context} {index : Nat} {initial final : As
   induction held with
   | nil => rfl
   | input interpreted tail ih =>
-      dsimp only [ordinaryInterpretation] at interpreted
+      dsimp only [ordinaryInterpretation, MatchingInterpretation.Input, MatchingInterpretation.ofUntyped]
+        at interpreted
       obtain ⟨later, ran, same⟩ := Option.map_eq_some_iff.mp ih
       cases same
       simp only [arguments?.eq_2, interpreted, true_and, ↓reduceDIte, ran]

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoScopedFundedInspection
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedFundedInspection
 
 /-!
 # Actual scoped rho firings with paid target-state evidence
@@ -9,6 +11,9 @@ of that exact target class. Reporting produces a certificate about the
 current reaction endpoint. Unfinished inspection produces no verdict.
 The paid inspection is the declared resource machine, not a rho backend.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

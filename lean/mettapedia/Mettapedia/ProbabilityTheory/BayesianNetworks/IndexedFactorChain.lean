@@ -1,5 +1,7 @@
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+module
+
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 /-!
 # Retaining the products of an ordered factor chain
@@ -8,6 +10,8 @@ A chain of binary factors with one shared coordinate between neighbors can be
 eliminated by matrix multiplication. A tree records a parenthesization of
 that ordered product. Each admitted edit selects a leaf of the same tree.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks.IndexedFactorChain
 
@@ -115,10 +119,10 @@ theorem refreshed_pathMass (factors : Factors (Matrix S S R) shape) (slot : Slot
 
 section Controls
 
-private def diagonal : Matrix (Fin 2) (Fin 2) Nat :=
+def diagonal : Matrix (Fin 2) (Fin 2) Nat :=
   fun i j => if i = j then i.val + 1 else 0
-private def coupled : Matrix (Fin 2) (Fin 2) Nat := fun _ _ => 1
-private def twoFactors : Factors (Matrix (Fin 2) (Fin 2) Nat) (.fork .leaf .leaf) :=
+def coupled : Matrix (Fin 2) (Fin 2) Nat := fun _ _ => 1
+def twoFactors : Factors (Matrix (Fin 2) (Fin 2) Nat) (.fork .leaf .leaf) :=
   .fork (.leaf diagonal) (.leaf coupled)
 
 /-- A scope-preserving substitution changes the query mass from 1 to 2. -/

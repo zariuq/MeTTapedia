@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteLambdaActivation
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteActivePair
-import Mettapedia.GSLT.LanguageDef.Cost.CodeAuthority
-import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteLambdaActivation
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteActivePair
+public import Mettapedia.GSLT.LanguageDef.Cost.CodeAuthority
+public import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
 
 /-!
 # Funded lambda activation with contextual bodies
@@ -14,6 +16,9 @@ separately from the caller's ambient context, then the existing executable
 substitution computes the contractum. No ambient-closed body assignment is
 required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -162,7 +167,7 @@ theorem scoped_funded_beta (ambient : List TypeExpr) (body argument signature ta
         (.apply costTokenStackConsConstructorName [signature, tail])) =
       [fundedTarget body argument tail] := by
   simp only [applyRuleAt, applyRuleWithAt, applyRuleComparedWithAt,
-    show rule.bindings = some bindingSpec from rfl, binding_admitted, if_true]
+    show rule.bindings = some bindingSpec from rfl, binding_admitted, ite_true]
   rw [matchRuleWithAt_literal, match_funded_beta ambient body argument signature tail
     bodyScoped argumentScoped signatureScoped tailScoped]
   have noPremises : rule.premises = [] := rfl

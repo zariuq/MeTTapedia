@@ -1,5 +1,7 @@
-import Mettapedia.Languages.SUMO.Native.SignatureSemantics
-import Mettapedia.Languages.SUMO.Native.CheckerAuthority
+module
+
+public import Mettapedia.Languages.SUMO.Native.SignatureSemantics
+public import Mettapedia.Languages.SUMO.Native.CheckerAuthority
 
 /-!
 # Source-signature inference for native SUMO
@@ -20,6 +22,8 @@ signature.  Soundness requires two semantic laws:
 No object-language domain fact is accepted merely because it was requested by
 a certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

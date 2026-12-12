@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWBaseChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWElimination
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.LabelledDependentProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWBaseChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWElimination
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.LabelledDependentProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
 
 /-!
 # Material contextual W base change
@@ -17,6 +19,9 @@ material values are preserved literally. That equality is a consequence of
 the constructed W inverse; it is not asserted for arbitrary fresh labels.
 All graph carriers remain at the original common graph bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
 
 /-!
 # Rigid-rigid equations: decomposition and certified refutation
@@ -27,6 +29,8 @@ The checks are executable (`equationClashes`, `storeClashes`). They are conserva
 without a rigid shape, such as a metavariable application or an abstraction, never clashes.
 Abstractions and pairs are not compared with neutral terms, since eta equates them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

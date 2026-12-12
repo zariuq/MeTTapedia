@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
 
 /-! # Constructing public evaluator admission from staged readings
 
@@ -6,6 +8,9 @@ The ordinary compiler's totality result constructs the installed Transform
 clauses from its finite checks. The proof does not reduce a whole generated
 clause program in order to establish that an output exists.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
@@ -25,7 +30,7 @@ private theorem installed_of_checks {code : Code} {entry : ModuleProgram.Entry} 
   · rename_i err failure
     cases failure.symm.trans standard
 
-private theorem quiet_emit (m : Machine) {code : Code} (emitted : emit m = .ok code) :
+protected theorem quiet_emit (m : Machine) {code : Code} (emitted : emit m = .ok code) :
     let search : Control.AuthoredEvaluation.RecursiveSearch.Search :=
       ⟨m.language,m.spec,m.admitted.valid,m.admitted.strategy,m.admitted.equationFree⟩
     RecursiveGuestLowering.emit search = .ok code := by
@@ -37,6 +42,7 @@ private theorem quiet_emit (m : Machine) {code : Code} (emitted : emit m = .ok c
   rw [quiet]
   change (emit m).mapError _ = .ok code
   rw [emitted]; rfl
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution (quiet_emit)
 
 /-- Sufficient stage certificates for the ordinary program returned by
 `DerivedEvaluator.compile`. In particular, no enumeration of the Transform

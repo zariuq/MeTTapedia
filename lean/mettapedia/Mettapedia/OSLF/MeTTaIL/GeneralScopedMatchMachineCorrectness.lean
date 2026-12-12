@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
 
 /-!
 # Scoped matcher continuation correctness
@@ -8,6 +10,8 @@ Independent tree derivations give meaning to pending tasks. The state
 invariant accounts jointly for already emitted answers and unfinished work,
 so every suspension retains exactly the complete traced search space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

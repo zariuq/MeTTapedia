@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessCompiler
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEquality
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessCompiler
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEquality
 
 /-! # Constructive completeness of native type emission
 
@@ -7,6 +9,9 @@ A source type belongs to the domain when its operator provenance occurs in
 the selected vocabulary, its primitive arities are legal, and its arguments
 belong to the same domain. This condition is independent of graph allocation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph Compiler

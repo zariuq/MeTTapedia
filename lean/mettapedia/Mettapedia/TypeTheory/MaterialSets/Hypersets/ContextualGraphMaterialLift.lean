@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLiftPairs
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLiftPairs
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Actual material families at the raised site and fibre bound
@@ -10,6 +12,9 @@ Material body attachment is rebuilt at the upper bound, and its complete
 future membership agrees with the lifted lower carrier, including members
 whose presentations are arbitrary upper graphs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

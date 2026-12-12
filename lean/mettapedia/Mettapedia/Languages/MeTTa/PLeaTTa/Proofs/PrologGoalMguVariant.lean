@@ -10,8 +10,13 @@ Main exports:
   AlphaGoalsResidualVariantAgrees,
   AlphaGoalsResidualVariantAgrees.term
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalAlpha
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariant
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalAlpha
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariant
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologGoalMguVariant
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # Ground, range-restricted rule instances as positive set propagation
@@ -10,6 +12,8 @@ Range restriction covers produced rows and equation guards. No existing
 unknown is refined in the ground-store fragment. Rules retain their actual
 syntax and substitutions; this is not a replacement unifier or match key.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -82,12 +86,17 @@ variable {P : Program (Terms (Term signature))}
 
 structure GroundMatch (P : Program (Terms (Term signature))) where
   rule : Rule (Terms (Term signature))
-  member : rule ∈ P
+  occurrence : P.Occurrences rule
   propagates : Propagates rule
   assignment : Subst signature
   groundReads : ∀ term ∈ rule.body.read, (assignment.applyTerm term).isGround
   checked : ∀ left right, Check.equal left right ∈ rule.body.checks →
     assignment.applyTerm left = assignment.applyTerm right
+
+omit [DecidableEq signature.constants] [DecidableEq signature.functionSymbols] in
+/-- The rule of a ground match is a rule of the program. -/
+theorem GroundMatch.member (match_ : GroundMatch P) : match_.rule ∈ P :=
+  ⟨match_.occurrence.1, match_.occurrence.2⟩
 
 def consequence (match_ : GroundMatch P) : SetStoreClosure.Instance (Term signature) :=
   ⟨(match_.rule.body.read.map match_.assignment.applyTerm).toFinset,

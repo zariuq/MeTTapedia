@@ -1,9 +1,14 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousRules
-import Mettapedia.Languages.VibeITP.Presentation.Instances
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousRules
+public import Mettapedia.Languages.VibeITP.Presentation.Instances
 
 /-! Exact v2 rule-instance shapes, generated from the actual schemas by
 `scripts/generate_vibe_itp_simultaneous_shapes.py`. These are structural
 instantiation and introduction laws, not specification soundness proofs. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

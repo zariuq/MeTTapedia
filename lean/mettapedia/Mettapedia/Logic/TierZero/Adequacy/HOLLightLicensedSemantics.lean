@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedValues
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedValues
 
 /-! # Actual ordinary firings preserve rooted context and theorem authority -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

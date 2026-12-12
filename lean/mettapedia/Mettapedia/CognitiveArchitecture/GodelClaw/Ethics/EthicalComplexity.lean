@@ -1,4 +1,9 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalResolution
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalResolution
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

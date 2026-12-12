@@ -1,5 +1,7 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingPresentation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingPresentation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
 
 /-!
 # Continuation interpretation of the open name-passing presentation
@@ -14,6 +16,8 @@ simultaneous substitutions commute with it, including substitutions in the
 supplied program bodies and underneath every fresh name. The complete source
 substitution comparison is constructed in the companion module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

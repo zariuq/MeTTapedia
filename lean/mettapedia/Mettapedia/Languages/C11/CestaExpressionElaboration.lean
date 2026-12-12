@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaObjectAccess
-import Mettapedia.Languages.C11.LocatedExpressions
+module
+
+public import Mettapedia.Languages.C11.CestaObjectAccess
+public import Mettapedia.Languages.C11.LocatedExpressions
 
 /-!
 # Integer formation in selected Cesta canonical syntax
@@ -18,6 +20,9 @@ Octal, hexadecimal, suffixes and the larger candidate-type selection required
 by C11 remain outside this literal profile. Admission of an ordinary C token,
 the native parser and selection of a parse are separate boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCarrier
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCarrier
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
 
 /-!
 # Covered coalgebra on the constructed material recipient
@@ -19,6 +21,9 @@ small branch-enumeration data, has a constructed unique coalgebra map into
 these recipients. This is relative to the fixed context and branch bound;
 unrestricted Collection and slice-indexed finality remain separate claims.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

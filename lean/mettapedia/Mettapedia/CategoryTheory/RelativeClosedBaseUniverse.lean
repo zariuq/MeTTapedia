@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseConservativity
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseConservativity
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Universe transport for closed base conservativity
@@ -12,6 +14,8 @@ equivalent small presentation. Finite limits and closedness transport
 through that equivalence. Composing with generated-base conservativity
 retains every original arrow and all formal object comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

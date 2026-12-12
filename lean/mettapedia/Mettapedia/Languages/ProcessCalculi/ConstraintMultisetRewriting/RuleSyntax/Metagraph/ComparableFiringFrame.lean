@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartialTermComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrenceComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartialTermComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrenceComparison
 
 /-! # When the stored comparison is a frame equality
 The carrier restriction belongs to an optional logical interpretation,
 not to the space. The raw-space observer below still scans incomparable
 atoms and preserves the order and identities of matching occurrences. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableFiringFrame
 open Mettapedia.Logic.LP PartialTermComparison
 variable {σ : LPSignature.{0,0,0,0}} {K : Type} [DecidableEq σ.vars]

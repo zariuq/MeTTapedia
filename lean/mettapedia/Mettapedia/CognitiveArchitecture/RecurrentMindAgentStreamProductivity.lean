@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.RecurrentMindAgentGSLTILRouteBridge
-import Mettapedia.GSLT.Core.ObservationDemandControl
-import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteStreamPresentation
+module
+
+public import Mettapedia.CognitiveArchitecture.RecurrentMindAgentGSLTILRouteBridge
+public import Mettapedia.GSLT.Core.ObservationDemandControl
+public import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteStreamPresentation
 
 /-!
 # Stream productivity of the recurrent mind-agent route
@@ -21,6 +23,9 @@ occurrences.  It does not promote route generation to proof-relevant service
 fulfillment, payment, semantic truth, or ambient-state mutation.  Those
 remain separately certified effects of the corresponding mind-agent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

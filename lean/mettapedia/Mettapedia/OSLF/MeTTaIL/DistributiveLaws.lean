@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.WrapperLaws
-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.WrapperLaws
+public meta import Mettapedia.OSLF.MeTTaIL.WrapperLaws
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+import all Mathlib.Data.List.Sort
 
 /-!
 # Composition distributing over an idempotent sum
@@ -25,6 +29,9 @@ does; a law making it annihilate every composition would identify it with the ab
 then every process with that element, since the empty sum is the unit of summation through
 flattening.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1252,7 +1259,7 @@ theorem sumOf_canonical (valid : decl.Valid) {cs : List (List Pattern)} (atomic 
   obtain ⟨ps, found, same, atomsPs⟩ := products_sumOf valid atomic
   exact ⟨.inr ⟨ps, found, atomsPs, sumOf_eq same⟩, by simp [value, found, same]⟩
 
-theorem sortLex_singleton (pattern : Pattern) : sortLex [pattern] = [pattern] := rfl
+theorem sortLex_singleton (pattern : Pattern) : sortLex [pattern] = [pattern] := by rfl
 
 theorem atom_canonical {atom : Pattern} (isAtom : IsAtom decl atom) : Canonical decl atom := by
   refine .inr ⟨[[atom]], products_atom isAtom, by simpa [Atoms] using isAtom, ?_⟩

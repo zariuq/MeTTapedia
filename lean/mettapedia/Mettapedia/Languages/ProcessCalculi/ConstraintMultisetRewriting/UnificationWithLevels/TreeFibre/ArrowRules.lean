@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidSolver
 
 /-!
 # Equations between arrow codes: rigid decomposition and clashes, as exact rules
@@ -15,6 +17,9 @@ formers and heads:
 * **Clashes** (`headClash_refutes`, `headPi_refutes`, `piHead_refutes`, `codomainClash_refutes`): two different
   heads, a head against a Π type, and Π types with different codomain heads have no solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.Presentation.CalculusProgramContract
-import Mettapedia.Languages.MM0.Presentation.CalculusControls
+module
+
+public import Mettapedia.Languages.MM0.Presentation.CalculusProgramContract
+public import Mettapedia.Languages.MM0.Presentation.CalculusControls
+
+@[expose] public section
 
 /-!
 # Controls for the checker of the MM0 calculus
@@ -135,3 +139,5 @@ theorem extra_child_refused :
     simp [checkChildren] at children
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalCalculus.Controls
+
+end

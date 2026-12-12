@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.RGBootstrapSlack
+module
+
+public import Mettapedia.QuantumTheory.YangMills.RGBootstrapSlack
 
 /-!
 # Toy RG dynamics inhabiting the bootstrap slack
@@ -32,6 +34,8 @@ Honest scope: this is a toy dynamical system realizing the *shape* and the
 map; deriving that map's recursion inequality (and the constant `C`) remains
 the open analytic input.  No continuum statement is made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

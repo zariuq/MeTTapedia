@@ -1,9 +1,12 @@
-import Mettapedia.Logic.Prolog.SourceSignature
-import Mettapedia.Logic.Prolog.ReaderNumber
-import Mettapedia.Logic.Prolog.RuntimeControl
-import Mettapedia.Logic.Prolog.RuntimeClauseDecode
-import Mettapedia.Logic.Prolog.ClauseReflection
-import Mettapedia.Logic.Prolog.SourceTermOrder
+module
+
+public import Mettapedia.Logic.Prolog.SourceSignature
+public import Mettapedia.Logic.Prolog.ReaderNumber
+public import Mettapedia.Logic.Prolog.RuntimeControl
+public import Mettapedia.Logic.Prolog.RuntimeClauseDecode
+public import Mettapedia.Logic.Prolog.ClauseReflection
+public import Mettapedia.Logic.Prolog.SourceTermOrder
+import all Init.Data.Repr
 
 /-!
 # Concrete callable decoding for Prolog source terms
@@ -20,6 +23,9 @@ functor and existing arguments, and `call/N` appends the extra arguments.
 With no extra arguments, the standard control functors are decoded back into
 the same typed control constructors produced by the source reader.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.SourceRuntime
 
@@ -171,7 +177,7 @@ def termHashEncoding : LP.RuntimeTermHash.Encoding Sigma where
   functorName symbol := symbol.name
   resultConstant hash := .integer (Int.ofNat hash.toNat)
 
-private def integerOperation (symbol : CompoundIndicator) :
+def integerOperation (symbol : CompoundIndicator) :
     Option LP.RuntimeQuery.IntegerOperation :=
   if symbol.arity = 2 then
     match symbol.name with
@@ -234,14 +240,14 @@ theorem predicateOfCompound_arity (symbol : CompoundIndicator)
     (predicateOfCompound symbol extraArity).arity =
       symbol.arity + extraArity := rfl
 
-private def ordinaryCall (name : String) (arguments : List Addr) :
+def ordinaryCall (name : String) (arguments : List Addr) :
     RuntimeGoal Sigma.scoped :=
   .call {
     symbol := { name, arity := arguments.length }
     args := arguments.toArray
   }
 
-private def compoundCall (symbol : CompoundIndicator)
+def compoundCall (symbol : CompoundIndicator)
     (arguments extraArgs : List Addr) : RuntimeGoal Sigma.scoped :=
   .call {
     symbol := predicateOfCompound symbol extraArgs.length
@@ -250,7 +256,7 @@ private def compoundCall (symbol : CompoundIndicator)
 
 /-- Dereference one callable root without exposing trail/checkpoint authority
 to the decoder. -/
-private def dereferencedCell (heap : Heap Sigma.scoped) (address : Addr) :
+def dereferencedCell (heap : Heap Sigma.scoped) (address : Addr) :
     Except LP.RuntimeQuery.QueryError (Cell Sigma.scoped) :=
   match heap.deref address with
   | .error error => .error (.memory error)
@@ -376,7 +382,7 @@ def decodeCallable (heap : Heap Sigma.scoped) (address : Addr)
 instructions.  Each element remains a distinct dynamic call, so each receives
 the shared engine's usual predicate-like cut boundary.  The decoder reads only
 the live heap; it cannot execute a closure or select its clauses. -/
-private def decodeMaplist (heap : Heap Sigma.scoped) (closure list : Addr) :
+def decodeMaplist (heap : Heap Sigma.scoped) (closure list : Addr) :
     Except LP.RuntimeQuery.QueryError (List (RuntimeGoal Sigma.scoped)) := do
   let elements ← LP.RuntimeQuery.decodeAddressList collectionEncoding heap list
   pure <| elements.map fun element => ordinaryCall "call" [closure, element]
@@ -386,7 +392,7 @@ wholly unbound root requests a new result spine; a partial spine remains a
 visible unsupported open-list case instead of being silently treated as
 complete.  SWI-Prolog can extend such a partial spine; that relational
 generation is deliberately outside this finite native fragment. -/
-private def decodeMaplistOutput (heap : Heap Sigma.scoped) (output : Addr) :
+def decodeMaplistOutput (heap : Heap Sigma.scoped) (output : Addr) :
     Except LP.RuntimeQuery.QueryError (Option (List Addr)) :=
   match LP.RuntimeQuery.decodeAddressList collectionEncoding heap output with
   | .ok elements => .ok (some elements)
@@ -400,7 +406,7 @@ private def decodeMaplistOutput (heap : Heap Sigma.scoped) (output : Addr) :
 /-- Decode finite `maplist/3` without allocating.  The returned plan contains
 only input roots and ordinary `call/3` instructions; the shared engine owns
 the optional fresh output spine and its one canonical output unification. -/
-private def decodeMaplist3 (heap : Heap Sigma.scoped)
+def decodeMaplist3 (heap : Heap Sigma.scoped)
     (closure input output : Addr) :
     Except LP.RuntimeQuery.QueryError
       (LP.RuntimeQuery.MetaCallPlan Sigma (RuntimeGoal Sigma.scoped)) := do
@@ -470,7 +476,7 @@ def format? (goal : RuntimeAtom Sigma.scoped) : Option LP.RuntimeQuery.FormatReq
 
 /-- SWI's `phrase_input/1` accepts an unbound variable, `[]`, or any outer
 list cell.  It deliberately does not traverse the tail at this boundary. -/
-private def checkPhraseState (heap : Heap Sigma.scoped) (address : Addr) :
+def checkPhraseState (heap : Heap Sigma.scoped) (address : Addr) :
     Except LP.RuntimeQuery.QueryError Unit := do
   let cell ← dereferencedCell heap address
   match cell with
@@ -483,12 +489,12 @@ private def checkPhraseState (heap : Heap Sigma.scoped) (address : Addr) :
       else .error .invalidDcgState
   | .var _ (some _) => .error (.memory .illFormedHeap)
 
-private def stringCodeConstants (value : String) :
+def stringCodeConstants (value : String) :
     List SourceSignature.Constant :=
   value.toList.map fun character =>
     .integer (Int.ofNat character.toNat)
 
-private def formatText (heap : Heap Sigma.scoped) (address : Addr) :
+def formatText (heap : Heap Sigma.scoped) (address : Addr) :
     Except LP.RuntimeQuery.QueryError String := do
   let cell ← dereferencedCell heap address
   match cell with
@@ -500,7 +506,7 @@ private def formatText (heap : Heap Sigma.scoped) (address : Addr) :
 one atom, integer, or string.  Compound and floating-point writing and the
 other format directives remain typed unsupported cases rather than being
 approximated. -/
-private def renderWriteAtomic (heap : Heap Sigma.scoped) (address : Addr) :
+def renderWriteAtomic (heap : Heap Sigma.scoped) (address : Addr) :
     Except LP.RuntimeQuery.QueryError String := do
   let cell ← dereferencedCell heap address
   match cell with
@@ -516,7 +522,7 @@ private def renderWriteAtomic (heap : Heap Sigma.scoped) (address : Addr) :
 currently supported source path.  It owns no heap mutation: every `~w` reads
 one existing atomic root, while `~n` and `~~` consume no argument.  Other
 directives remain structured errors rather than guessed output. -/
-private def renderFormatAux (heap : Heap Sigma.scoped) :
+def renderFormatAux (heap : Heap Sigma.scoped) :
     List Char → List Addr → Except LP.RuntimeQuery.QueryError (List Char)
   | [], [] => .ok []
   | [], _ => .error .invalidFormatArguments
@@ -535,7 +541,7 @@ private def renderFormatAux (heap : Heap Sigma.scoped) :
       let tail ← renderFormatAux heap formatTail arguments
       pure (character :: tail)
 
-private def renderFormat (heap : Heap Sigma.scoped) (format : String)
+def renderFormat (heap : Heap Sigma.scoped) (format : String)
     (arguments : List Addr) : Except LP.RuntimeQuery.QueryError String := do
   String.ofList <$> renderFormatAux heap format.toList arguments
 
@@ -570,22 +576,22 @@ def decodeFormat (heap : Heap Sigma.scoped) : LP.RuntimeQuery.FormatRequest →
         LP.RuntimeQuery.decodeAddressList collectionEncoding heap arguments
       pure (.output (← renderFormat heap text argumentRoots))
 
-private inductive TextConversionKind where
+inductive TextConversionKind where
   | atom
   | string
 
-private def TextConversionKind.value? : TextConversionKind →
+def TextConversionKind.value? : TextConversionKind →
     SourceSignature.Constant → Option String
   | .atom, .atom value => some value
   | .string, .string value => some value
   | _, _ => none
 
-private def TextConversionKind.constant : TextConversionKind → String →
+def TextConversionKind.constant : TextConversionKind → String →
     SourceSignature.Constant
   | .atom, value => .atom value
   | .string, value => .string value
 
-private def codeCharacter (heap : Heap Sigma.scoped) (root : Addr) :
+def codeCharacter (heap : Heap Sigma.scoped) (root : Addr) :
     Except LP.RuntimeQuery.QueryError Char := do
   let cell ← dereferencedCell heap root
   match cell with
@@ -598,11 +604,11 @@ private def codeCharacter (heap : Heap Sigma.scoped) (root : Addr) :
       else .error .invalidCharacterCode
   | _ => .error .invalidCharacterCode
 
-private def codeCharacters (heap : Heap Sigma.scoped) (roots : List Addr) :
+def codeCharacters (heap : Heap Sigma.scoped) (roots : List Addr) :
     Except LP.RuntimeQuery.QueryError (List Char) :=
   roots.mapM (codeCharacter heap)
 
-private def decodedCodeRoots (heap : Heap Sigma.scoped) (codes : Addr) :
+def decodedCodeRoots (heap : Heap Sigma.scoped) (codes : Addr) :
     Except LP.RuntimeQuery.QueryError (List Addr) :=
   match LP.RuntimeQuery.decodeAddressList collectionEncoding heap codes with
   | .ok roots => .ok roots
@@ -613,7 +619,7 @@ private def decodedCodeRoots (heap : Heap Sigma.scoped) (codes : Addr) :
 /-- Decode the two ISO directions without binding either argument.  Ground
 text produces code constants after first validating any bound list spine;
 unbound text consumes a finite proper list of valid Unicode scalar codes. -/
-private def decodeTextConversion (kind : TextConversionKind)
+def decodeTextConversion (kind : TextConversionKind)
     (heap : Heap Sigma.scoped) (text codes : Addr) :
     Except LP.RuntimeQuery.QueryError
       (LP.RuntimeQuery.TextConversionPlan Sigma) := do
@@ -647,7 +653,7 @@ def atomCodesDecoder : LP.RuntimeQuery.TextConversionDecoder Sigma where
 def stringCodesDecoder : LP.RuntimeQuery.TextConversionDecoder Sigma where
   decode := decodeTextConversion .string
 
-private def characterAtom (heap : Heap Sigma.scoped) (root : Addr) :
+def characterAtom (heap : Heap Sigma.scoped) (root : Addr) :
     Except LP.RuntimeQuery.QueryError Char := do
   let cell ← dereferencedCell heap root
   match cell with
@@ -660,15 +666,15 @@ private def characterAtom (heap : Heap Sigma.scoped) (root : Addr) :
   | .const (.integer _) => codeCharacter heap root
   | _ => .error .invalidTextCodes
 
-private def characterAtoms (heap : Heap Sigma.scoped) (roots : List Addr) :
+def characterAtoms (heap : Heap Sigma.scoped) (roots : List Addr) :
     Except LP.RuntimeQuery.QueryError (List Char) :=
   roots.mapM (characterAtom heap)
 
-private def characterAtomConstants (value : String) :
+def characterAtomConstants (value : String) :
     List SourceSignature.Constant :=
   value.toList.map fun character => .atom (String.singleton character)
 
-private def decodeCharacterText (heap : Heap Sigma.scoped)
+def decodeCharacterText (heap : Heap Sigma.scoped)
     (characters : Addr) : Except LP.RuntimeQuery.QueryError String := do
   let charactersCell ← dereferencedCell heap characters
   match charactersCell with
@@ -683,7 +689,7 @@ plan as `atom_codes/2`.  List input accepts one-scalar character atoms and
 integer character codes; SWI string input is accepted as a whole text value.
 The decoder remains read-only and the shared engine owns list allocation and
 unification. -/
-private def decodeAtomChars (heap : Heap Sigma.scoped)
+def decodeAtomChars (heap : Heap Sigma.scoped)
     (atom characters : Addr) :
     Except LP.RuntimeQuery.QueryError
       (LP.RuntimeQuery.TextConversionPlan Sigma) := do
@@ -716,14 +722,14 @@ private def decodeAtomChars (heap : Heap Sigma.scoped)
 def atomCharsDecoder : LP.RuntimeQuery.TextConversionDecoder Sigma where
   decode := decodeAtomChars
 
-private def sourceTextValue? : SourceSignature.Constant → Option String
+def sourceTextValue? : SourceSignature.Constant → Option String
   | .atom value | .string value => some value
   | _ => none
 
 /-- Decode the atom/string modes exercised by pinned PeTTa's `sread/2` and
 `swrite/2` wrappers.  Either a source atom or string may supply the textual
 value; conversion still returns only one bounded constant-unification plan. -/
-private def decodeAtomString (heap : Heap Sigma.scoped)
+def decodeAtomString (heap : Heap Sigma.scoped)
     (atom string : Addr) :
     Except LP.RuntimeQuery.QueryError
       (LP.RuntimeQuery.TextConversionPlan Sigma) := do
@@ -749,7 +755,7 @@ private def decodeAtomString (heap : Heap Sigma.scoped)
 def atomStringDecoder : LP.RuntimeQuery.TextConversionDecoder Sigma where
   decode := decodeAtomString
 
-private def negateNumberConstant : SourceSignature.Constant →
+def negateNumberConstant : SourceSignature.Constant →
     Except LP.RuntimeQuery.QueryError SourceSignature.Constant
   | .integer value => pure (.integer (-value))
   | .floatBits bits => pure (.floatBits (bits ^^^ 0x8000000000000000))
@@ -757,7 +763,7 @@ private def negateNumberConstant : SourceSignature.Constant →
 
 /-- Parse the numeric text accepted by the canonical source reader, adding
 the unary sign that `ReaderNumber.parse` deliberately leaves to its caller. -/
-private def parseNumberText (text : String) :
+def parseNumberText (text : String) :
     Except LP.RuntimeQuery.QueryError SourceSignature.Constant := do
   let (negative, unsigned) :=
     match text.toList with
@@ -776,7 +782,7 @@ private def parseNumberText (text : String) :
 accepts the numeric forms already normalized by `ReaderNumber`; forward
 conversion is exact for arbitrary-precision integers.  Float rendering stays
 typed unsupported until its SWI decimal-roundtrip rule is represented. -/
-private def decodeNumberCodes (heap : Heap Sigma.scoped)
+def decodeNumberCodes (heap : Heap Sigma.scoped)
     (number codes : Addr) :
     Except LP.RuntimeQuery.QueryError
       (LP.RuntimeQuery.TextConversionPlan Sigma) := do
@@ -839,7 +845,7 @@ supports only ground ASCII `space` and `digit` tests.  Other valid SWI class
 modes, Unicode classification, and generative modes remain explicit
 unsupported cases rather than being approximated. -/
 
-private def asciiCharacterCode (heap : Heap Sigma.scoped) (root : Addr) :
+def asciiCharacterCode (heap : Heap Sigma.scoped) (root : Addr) :
     Except LP.RuntimeQuery.QueryError Nat := do
   let cell ← dereferencedCell heap root
   match cell with
@@ -853,7 +859,7 @@ private def asciiCharacterCode (heap : Heap Sigma.scoped) (root : Addr) :
         else .error .unsupportedInstruction
   | _ => .error .invalidCharacterCode
 
-private def decodeCodeType (heap : Heap Sigma.scoped) (code kindRoot : Addr) :
+def decodeCodeType (heap : Heap Sigma.scoped) (code kindRoot : Addr) :
     Except LP.RuntimeQuery.QueryError Bool := do
   let code ← asciiCharacterCode heap code
   let classCell ← dereferencedCell heap kindRoot
@@ -880,31 +886,31 @@ def binaryTest? (goal : RuntimeAtom Sigma.scoped) :
       else none
   | _, _ => none
 
-private inductive SortKind where
+inductive SortKind where
   | sort
   | msort
   | keysort
   | sortBy (key order : Addr)
 
-private def sortError : SourceTermOrder.Error → LP.RuntimeQuery.QueryError
+def sortError : SourceTermOrder.Error → LP.RuntimeQuery.QueryError
   | .memory error => .memory error
   | .comparisonBudgetExhausted => .standardOrderBudgetExhausted
   | .unsupportedClauseReference => .unsupportedSortReference
   | .invalidSortKey => .invalidSortKey
 
-private def sortListError : LP.RuntimeQuery.QueryError →
+def sortListError : LP.RuntimeQuery.QueryError →
     LP.RuntimeQuery.QueryError
   | .invalidUnivList | .univListUnbound => .invalidSortList
   | error => error
 
-private def sortKeyIndex (heap : Heap Sigma.scoped) (root : Addr) :
+def sortKeyIndex (heap : Heap Sigma.scoped) (root : Addr) :
     Except LP.RuntimeQuery.QueryError Nat := do
   match ← dereferencedCell heap root with
   | .const (.integer value) =>
       if value > 0 then return value.toNat else .error .invalidSortKey
   | _ => .error .invalidSortKey
 
-private def decodeSortKey (heap : Heap Sigma.scoped) (root : Addr) :
+def decodeSortKey (heap : Heap Sigma.scoped) (root : Addr) :
     Except LP.RuntimeQuery.QueryError SourceTermOrder.Key := do
   match ← dereferencedCell heap root with
   | .const (.integer value) =>
@@ -922,7 +928,7 @@ private def decodeSortKey (heap : Heap Sigma.scoped) (root : Addr) :
       else .error .invalidSortKey
   | _ => .error .invalidSortKey
 
-private def decodeSortOrder (heap : Heap Sigma.scoped) (root : Addr) :
+def decodeSortOrder (heap : Heap Sigma.scoped) (root : Addr) :
     Except LP.RuntimeQuery.QueryError
       (SourceTermOrder.Direction × Bool) := do
   match ← dereferencedCell heap root with
@@ -936,7 +942,7 @@ private def decodeSortOrder (heap : Heap Sigma.scoped) (root : Addr) :
       return (.descending, false)
   | _ => .error .invalidSortOrder
 
-private def decodeSortSpec (heap : Heap Sigma.scoped) : SortKind →
+def decodeSortSpec (heap : Heap Sigma.scoped) : SortKind →
     Except LP.RuntimeQuery.QueryError SourceTermOrder.Spec
   | .sort => .ok {
       key := .whole
@@ -960,7 +966,7 @@ private def decodeSortSpec (heap : Heap Sigma.scoped) : SortKind →
 
 /-- Read and order existing roots only.  The result list is not built here;
 `RuntimeQuery.sortStep` allocates its spine and invokes the canonical unifier. -/
-private def decodeSort (kind : SortKind) (input output : Addr)
+def decodeSort (kind : SortKind) (input output : Addr)
     (heap : Heap Sigma.scoped) :
     Except LP.RuntimeQuery.QueryError (LP.RuntimeQuery.SortPlan Sigma) := do
   let addresses ←
@@ -1001,7 +1007,7 @@ def termCompareEncoding : LP.RuntimeQuery.TermCompareEncoding Sigma where
   equal := .atom "="
   greater := .atom ">"
 
-private def termCompareError : SourceTermOrder.Error →
+def termCompareError : SourceTermOrder.Error →
     LP.RuntimeQuery.QueryError
   | .memory error => .memory error
   | .comparisonBudgetExhausted => .standardOrderBudgetExhausted
@@ -1011,7 +1017,7 @@ private def termCompareError : SourceTermOrder.Error →
 /-- Validate the result mode before comparing, matching SWI's distinction
 between a non-order atom and a non-atom.  The decoder remains read-only and
 returns no answer content beyond `Ordering`. -/
-private def validateTermCompareResult (heap : Heap Sigma.scoped)
+def validateTermCompareResult (heap : Heap Sigma.scoped)
     (result : Addr) : Except LP.RuntimeQuery.QueryError Unit := do
   let (_, cell) ← LP.RuntimeQuery.dereferencedRootCell heap result
   match cell with
@@ -1121,15 +1127,15 @@ def decodeDcg (heap : Heap Sigma.scoped) (body input rest : Addr) :
   checkPhraseState heap rest
   decodeDcgAux (heap.size + 1) heap body input rest
 
-private def isAtomConstant : SourceSignature.Constant → Bool
+def isAtomConstant : SourceSignature.Constant → Bool
   | .atom _ => true
   | _ => false
 
-private def isNumberConstant : SourceSignature.Constant → Bool
+def isNumberConstant : SourceSignature.Constant → Bool
   | .integer _ | .floatBits _ => true
   | _ => false
 
-private def isStringConstant : SourceSignature.Constant → Bool
+def isStringConstant : SourceSignature.Constant → Bool
   | .string _ => true
   | _ => false
 
@@ -1236,7 +1242,7 @@ def termVariablesPredicate : PredicateIndicator := {
 /-- Decode one `singletons(Boolean)` option.  This is deliberately the finite
 option fragment used by pinned PeTTa; malformed or additional options fail
 closed rather than being ignored. -/
-private def decodeNumberVariablesSingletonOption
+def decodeNumberVariablesSingletonOption
     (heap : Heap Sigma.scoped) (root : Addr) :
     Except LP.RuntimeQuery.QueryError Bool := do
   let cell ← dereferencedCell heap root
@@ -1374,7 +1380,7 @@ def integerIs? (goal : RuntimeAtom Sigma.scoped) :
       else none
   | _, _ => none
 
-private def integerComparisonOfName : String →
+def integerComparisonOfName : String →
     Option LP.RuntimeQuery.IntegerComparison
   | "<" => some .less
   | "=<" => some .lessEqual

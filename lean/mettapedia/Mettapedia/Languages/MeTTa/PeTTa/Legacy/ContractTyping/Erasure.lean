@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Rules
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Rules
 
 /-!
 # Runs with checks, retained obligations, and erasure
@@ -23,6 +25,8 @@ check on compat evidence turns a type error into an answer (`open_alias_needs_re
 retained condition is then weaker than the immediate one, and `retained_check_redundant` covers
 such a check only on runs without type errors, through `erasure_preserves_observations`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFailureRestart
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlClauseServiceCorrespondence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFailureRestart
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlClauseServiceCorrespondence
 
 /-! Clause-failure service execution includes its actual fresh runner start.
 All operational subcalls are discharged from existing loaded execution
 theorems and the source request, with epoch and source invariants retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

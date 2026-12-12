@@ -1,4 +1,30 @@
-import Mettapedia.Languages.Megalodon.NativeTheorem
+module
+
+public import Mettapedia.Languages.Megalodon.NativeTheorem
+
+public meta import Mettapedia.Languages.Megalodon.NativeTheorem
+import all Mettapedia.Languages.Megalodon.NativeTheorem
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Ordered native Megalodon admission under a selected import authority
@@ -204,8 +230,8 @@ theorem Admits.retains_known {authority : Authority} {fuel : Nat} {initial final
   | parameter | definition | conjecture => exact found
 
 namespace Controls
-private def authority : Authority := ⟨.mizar, [("p", .prop)], [⟨"axiom", .named "p"⟩]⟩
-private def env : Environment := { terms := [⟨"p", .prop, none⟩] }
+def authority : Authority := ⟨.mizar, [("p", .prop)], [⟨"axiom", .named "p"⟩]⟩
+def env : Environment := { terms := [⟨"p", .prop, none⟩] }
 
 theorem parameter_without_import_authority_refused :
     admit authority 8 {} (.parameter "unknown" .prop) = none := by decide
@@ -229,3 +255,5 @@ theorem profile_tag_alone_grants_nothing :
 end Controls
 
 end Mettapedia.Languages.Megalodon.NativeAdmission
+
+end

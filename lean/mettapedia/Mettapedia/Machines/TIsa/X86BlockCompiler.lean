@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.NativeRefinement
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86StateFrame
+module
+
+public import Mettapedia.Machines.TIsa.NativeRefinement
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86StateFrame
 
 /-!
 # Native block layout and source/WP composition from local templates
@@ -20,6 +22,9 @@ Conditional/loop lowering, non-unit replies, admission and public return/ABI
 composition retain separate obligations. Concrete libraries must construct the
 local certificates and provide inhabited source/native controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

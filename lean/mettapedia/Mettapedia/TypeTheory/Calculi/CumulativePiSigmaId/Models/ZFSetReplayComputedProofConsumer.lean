@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayApplicationComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReflexivityAdmission
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayApplicationComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReflexivityAdmission
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Consuming an accepted proof with an unqualified typing tree
@@ -11,6 +14,9 @@ identity functions retain different formation certificates for its domain.
 The local proof-membership and application laws, rather than a global
 semantic-typing assertion, compare their execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,12 +36,12 @@ open ZFSetReplayQualifiedTypingControls (functionType functionFormation independ
 
 universe u
 
-private abbrev identityLevel : Tower.Head :=
+abbrev identityLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
-private abbrev consumerLevel : Tower.Head :=
+abbrev consumerLevel : Tower.Head :=
   .sort (.max (.max (.succ Tower.zero) (.succ Tower.zero))
     (.max (.succ Tower.zero) (.succ Tower.zero)))
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def exactIdentityFormation : Replay 0 :=
   .idForm identityLevel functionFormation lowerIndependentCode lowerIndependentCode

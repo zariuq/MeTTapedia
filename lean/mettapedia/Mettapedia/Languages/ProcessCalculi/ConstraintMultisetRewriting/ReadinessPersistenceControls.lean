@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FairFiringRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FairFiringRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # A consistent tell can kill a finite window of selected readiness
@@ -10,6 +12,8 @@ one. Both stores are globally consistent, but the selected call cannot run
 after the tell. A shared reflexive read has no new port binding and survives.
 Strong fairness still does not guarantee service during a finite window.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

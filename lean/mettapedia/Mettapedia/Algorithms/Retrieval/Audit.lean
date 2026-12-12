@@ -1,7 +1,11 @@
-import Mettapedia.Algorithms.Retrieval.TopKSelection
-import Mettapedia.Algorithms.Retrieval.BlendedTopK
+module
+
+public import Mettapedia.Algorithms.Retrieval.TopKSelection
+public import Mettapedia.Algorithms.Retrieval.BlendedTopK
 
 /-! Kernel dependencies of utility regret and exact selection certificates. -/
+
+@[expose] public section
 #print axioms Mettapedia.Algorithms.Retrieval.TopKSelection.isTopK_iff
 #print axioms Mettapedia.Algorithms.Retrieval.TopKSelection.topk_frozen
 #print axioms Mettapedia.Algorithms.Retrieval.TopKSelection.certified_topk

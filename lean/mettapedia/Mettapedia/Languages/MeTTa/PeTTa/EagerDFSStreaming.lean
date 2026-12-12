@@ -1,13 +1,44 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSProducer
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.Machines.Cursor.OwnedLifecycle
-import Mettapedia.Machines.CMemory.EffectStatements
-import Mettapedia.Machines.CMemory.Tactic
-import Mettapedia.Machines.CMemory.ProductiveBlocks
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
-import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSProducer
+import all Mettapedia.Languages.MeTTa.PeTTa.EagerDFSProducer
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+import all Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.Machines.ProductiveCoreAdapters
+import all Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
+import all Mettapedia.Machines.Cursor.OwnedLifecycle
+public import Mettapedia.Machines.CMemory.EffectStatements
+import all Mettapedia.Machines.CMemory.EffectStatements
+public import Mettapedia.Machines.CMemory.Tactic
+import all Mettapedia.Machines.CMemory.Tactic
+public import Mettapedia.Machines.CMemory.ProductiveBlocks
+import all Mettapedia.Machines.CMemory.ProductiveBlocks
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.UInt.Basic
+import all Mathlib.Data.Finset.Defs
 
 /-!
 # Streaming source execution through labelled finite runs
@@ -39,6 +70,9 @@ The module and namespace were formerly named
 that this is a streaming adapter for the pure-Lean eager DFS machine, while
 CeTTa-specific native obligations remain in separately named modules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1011,11 +1045,11 @@ open Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
 open Mettapedia.Machines.CMemory
 open Mettapedia.GSLT.Logic.AbstractSeparationLogic
 
-private def id (name : String) : CExpr := .identifier name.toList
-private def sourceElement (index : CExpr) : CExpr :=
+def id (name : String) : CExpr := .identifier name.toList
+def sourceElement (index : CExpr) : CExpr :=
   .index (.field (.field (id "expression") "expr".toList true) "elems".toList false) index
-private def barrier : CExpr := .field (id "goal") "barrier".toList true
-private def planChild (index : CExpr) : CExpr :=
+def barrier : CExpr := .field (id "goal") "barrier".toList true
+def planChild (index : CExpr) : CExpr :=
   .call "petta_plan_child".toList [id "plan", index]
 
 def solveCall (index destination : CExpr) : CExpr :=
@@ -1043,8 +1077,16 @@ def relationalRightFailure : CExpr := .binary .or
 def eagerFailureSource : String := "!value || !petta_push_solve_planned(machine, expression->expr.elems[3], expected, goal->barrier, petta_plan_child(plan, 3u)) || !petta_push_unify(machine, expression->expr.elems[binder_index], value, goal->barrier) || !petta_push_solve_planned(machine, expression->expr.elems[source_index], value, goal->barrier, petta_plan_child(plan, source_index))"
 def eagerFailureTokens : List Token := [.punctuation "!".toList, .identifier "value".toList, .punctuation "||".toList, .punctuation "!".toList, .identifier "petta_push_solve_planned".toList, .punctuation "(".toList, .identifier "machine".toList, .punctuation ",".toList, .identifier "expression".toList, .punctuation "->".toList, .identifier "expr".toList, .punctuation ".".toList, .identifier "elems".toList, .punctuation "[".toList, .number "3".toList, .punctuation "]".toList, .punctuation ",".toList, .identifier "expected".toList, .punctuation ",".toList, .identifier "goal".toList, .punctuation "->".toList, .identifier "barrier".toList, .punctuation ",".toList, .identifier "petta_plan_child".toList, .punctuation "(".toList, .identifier "plan".toList, .punctuation ",".toList, .number "3u".toList, .punctuation ")".toList, .punctuation ")".toList, .punctuation "||".toList, .punctuation "!".toList, .identifier "petta_push_unify".toList, .punctuation "(".toList, .identifier "machine".toList, .punctuation ",".toList, .identifier "expression".toList, .punctuation "->".toList, .identifier "expr".toList, .punctuation ".".toList, .identifier "elems".toList, .punctuation "[".toList, .identifier "binder_index".toList, .punctuation "]".toList, .punctuation ",".toList, .identifier "value".toList, .punctuation ",".toList, .identifier "goal".toList, .punctuation "->".toList, .identifier "barrier".toList, .punctuation ")".toList, .punctuation "||".toList, .punctuation "!".toList, .identifier "petta_push_solve_planned".toList, .punctuation "(".toList, .identifier "machine".toList, .punctuation ",".toList, .identifier "expression".toList, .punctuation "->".toList, .identifier "expr".toList, .punctuation ".".toList, .identifier "elems".toList, .punctuation "[".toList, .identifier "source_index".toList, .punctuation "]".toList, .punctuation ",".toList, .identifier "value".toList, .punctuation ",".toList, .identifier "goal".toList, .punctuation "->".toList, .identifier "barrier".toList, .punctuation ",".toList, .identifier "petta_plan_child".toList, .punctuation "(".toList, .identifier "plan".toList, .punctuation ",".toList, .identifier "source_index".toList, .punctuation ")".toList, .punctuation ")".toList]
 theorem eagerFailure_lex : lex eagerFailureSource.toList = .ok eagerFailureTokens := by
-  apply lex_of_completed
-  decide +kernel
+  let pieces : List (String × List Token) := [
+    ("!value || ", eagerFailureTokens.take 3),
+    ("!petta_push_solve_planned(machine, expression->expr.elems[3], expected, goal->barrier, petta_plan_child(plan, 3u)) || ", (eagerFailureTokens.drop 3).take 28),
+    ("!petta_push_unify(machine, expression->expr.elems[binder_index], value, goal->barrier) || ", (eagerFailureTokens.drop 31).take 21),
+    ("!petta_push_solve_planned(machine, expression->expr.elems[source_index], value, goal->barrier, petta_plan_child(plan, source_index))", (eagerFailureTokens.drop 52))]
+  have sourceEq : String.join (pieces.map Prod.fst) = eagerFailureSource := rfl
+  have tokensEq : pieces.flatMap Prod.snd = eagerFailureTokens := rfl
+  rw [← sourceEq, ← tokensEq]
+  exact lex_completed_string_pieces pieces
+    (And.intro (by rfl) (And.intro (by rfl) (And.intro (by rfl) (by rfl))))
 theorem eagerFailure_parsed : expressionText? [] eagerFailureSource.toList = some eagerFailure := by
   unfold expressionText?
   rw [eagerFailure_lex]
@@ -1708,16 +1750,17 @@ open Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming.DestinationReturn
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 open Mettapedia.Logic.LP
 
-private def bindings : Bindings := ⟨[], [("x", "y")]⟩
-private def table : TypeSubst := [("x", .var "y")]
+def bindings : Bindings := ⟨[], [("x", "y")]⟩
+def table : TypeSubst := [("x", .var "y")]
 
-private theorem certified : ReadoutCertificate bindings table := by
+protected theorem certified : ReadoutCertificate bindings table := by
   apply ReadoutCertificate.of_fold
   change EquationListPresentationRel [(.var "x", .var "y")] [] [("x", .var "y")]
   refine .cons (.ordinary (TypeSubst.apply_empty _) (TypeSubst.apply_empty _) ?_) (.nil _)
   simpa [TypeSubst.bind, TypeSubst.erase] using
     (AppliedReducedTypeMatchRel.bindLeft (substitution := []) (name := "x")
       (right := .var "y") (by decide))
+open Mettapedia.Languages.MeTTa.PeTTa.EagerDFS.Destination.PresentationControls (certified)
 
 def pair (first second : Atom) : Atom := .expression [.symbol "Pair", first, second]
 def program : SpaceSemantics.Program := { equations := [], declarations := [] }
@@ -1735,7 +1778,7 @@ def afterReturn : Cursor String :=
     bindings := bindingAtomEquations bindings ++ [(.symbol "A", .var "y")],
     goals := older.map (Goal.readout table) } }
 
-private theorem accepted : Refinement (bindingAtomEquations bindings) (.symbol "A") (.var "x")
+protected theorem accepted : Refinement (bindingAtomEquations bindings) (.symbol "A") (.var "x")
     (some (bindingAtomEquations bindings ++ [(.symbol "A", .var "x")])) := by
   let environment : Environment := fun name =>
     if name = "x" ∨ name = "y" then encode (.symbol "A") else .var name
@@ -1756,7 +1799,7 @@ theorem return_pause_keeps_full_cursor :
     (machine .relational program).run 1 (cursor.readout table) = ([], .exhausted afterReturn) := by
   simpa [afterReturn, table, TypeSubst.apply, TypeSubst.lookup] using
     certified_return_pause .relational program cursor certified rfl
-      (.symbol "A") (.var "x") older rfl accepted
+      (.symbol "A") (.var "x") older rfl PresentationControls.accepted
 
 theorem return_keeps_world_and_outer_work :
     afterReturn.world = world ∧ afterReturn.context = "outer-caller" ∧
@@ -1846,13 +1889,13 @@ open Mettapedia.Languages.MeTTa.MetavariableFrameStore
 open MetavariableFrameStore.Shared
 open Mettapedia.Logic.LP
 
-private def caller : Token := ⟨0, 3⟩
-private def child : Token := ⟨1, 8⟩
-private def callerName : String := CurrentStore.referenceName (caller.ref 0)
-private def childName : String := CurrentStore.referenceName (child.ref 0)
-private def unitName : String := CurrentStore.referenceName (child.ref 1)
-private def pair (first second : Atom) : Atom := .expression [.symbol "pair", first, second]
-private def image : ImageOf CurrentStore.ContextualOperand :=
+def caller : Token := ⟨0, 3⟩
+def child : Token := ⟨1, 8⟩
+def callerName : String := CurrentStore.referenceName (caller.ref 0)
+def childName : String := CurrentStore.referenceName (child.ref 0)
+def unitName : String := CurrentStore.referenceName (child.ref 1)
+def pair (first second : Atom) : Atom := .expression [.symbol "pair", first, second]
+def image : ImageOf CurrentStore.ContextualOperand :=
   ⟨#[some (EntryOf.initial 3 ["x"] (fun _ => some (child, .var "x"))),
      some (EntryOf.initial 8 ["x", "unit"] (fun _ => none))], 11⟩
 attribute [local simp] CurrentStore.prepareScoped? CurrentStore.operandScope
@@ -1865,19 +1908,19 @@ attribute [local simp] CurrentStore.prepareScoped? CurrentStore.operandScope
   MetavariableFrame.indexOf CurrentStore.referenceName CurrentStore.freeName Token.ref
   caller child callerName childName unitName image pair
 
-private def snapshot : List CurrentStore.Row := (CurrentStore.contextualRows? image).get (by decide)
+def snapshot : List CurrentStore.Row := (CurrentStore.contextualRows? image).get (by decide)
 attribute [local simp] snapshot
 
-private def table : TypeSubst := CurrentStore.normalize (CurrentStore.assignments snapshot)
-private def older : List Goal :=
+def table : TypeSubst := CurrentStore.normalize (CurrentStore.assignments snapshot)
+def older : List Goal :=
   [.invoke "println!" [pair (.var callerName) (.var callerName)] (.var unitName)]
-private def operands : List CurrentStore.ContextualOperand :=
+def operands : List CurrentStore.ContextualOperand :=
   [(caller, .symbol "A"), (caller, .var "x"),
     (caller, pair (.var "x") (.var "x")), (child, .var "unit"),
     (caller, pair (.var "x") (.var "x"))]
-private def world : EagerDFS.World := ⟨Effects.empty, [], [.symbol "earlier"]⟩
-private def program : SpaceSemantics.Program := { equations := [], declarations := [] }
-private def cursor : Cursor String :=
+def world : EagerDFS.World := ⟨Effects.empty, [], [.symbol "earlier"]⟩
+def program : SpaceSemantics.Program := { equations := [], declarations := [] }
+def cursor : Cursor String :=
   ⟨world,
     { bindings := bindingAtomEquations ⟨CurrentStore.assignments snapshot, []⟩
       goals := .equate (.symbol "A") (.var callerName) :: older
@@ -1888,9 +1931,9 @@ private def cursor : Cursor String :=
 private theorem actual_assignments :
     CurrentStore.assignments snapshot = [(callerName, .var childName)] := by simp
 
-private def rank (name : String) : Nat := if name = callerName then 1 else 0
+protected def rank (name : String) : Nat := if name = callerName then 1 else 0
 
-private theorem ranked : CurrentStore.Ranked rank (CurrentStore.assignments snapshot) := by
+protected theorem ranked : CurrentStore.Ranked CurrentStoreControls.rank (CurrentStore.assignments snapshot) := by
   rw [actual_assignments]
   intro name value member
   simp only [List.mem_singleton, Prod.mk.injEq] at member
@@ -1898,15 +1941,15 @@ private theorem ranked : CurrentStore.Ranked rank (CurrentStore.assignments snap
   intro varName occurs
   simp only [TypeSubst.typeVars, List.mem_singleton] at occurs
   subst varName
-  simp [rank]
+  simp [CurrentStoreControls.rank]
 
 private theorem actual_table : table = [(callerName, .var childName)] := by simp [table]
 
-private theorem prepared : CurrentStore.prepareScoped? [] image operands = some
+protected theorem prepared : CurrentStore.prepareScoped? [] image operands = some
     (snapshot, .symbol "A" :: .var callerName :: cursor.control.destination ::
       older.flatMap Goal.atoms ++ []) := by simp [operands, cursor, older, Goal.atoms]
 
-private theorem accepted : Refinement cursor.control.bindings (.symbol "A") (.var callerName)
+protected theorem accepted : Refinement cursor.control.bindings (.symbol "A") (.var callerName)
     (some (cursor.control.bindings ++ [(.symbol "A", .var callerName)])) := by
   let environment : Environment := fun _ => encode (.symbol "A")
   refine .accepted environment ?_ ?_
@@ -1926,7 +1969,7 @@ theorem actual_joint_preparation :
       [.symbol "A", .var childName, pair (.var childName) (.var childName),
         .var unitName, pair (.var childName) (.var childName)] := by
   have result := current_store_live_readout (.symbol "A") (.var callerName)
-    cursor.control.destination older [] [] prepared
+    cursor.control.destination older [] [] CurrentStoreControls.prepared
   simpa [cursor, older, Goal.readout, Goal.atoms] using result
 
 /-- The open target is a live slot, while an old incarnation is not a free variable. -/
@@ -1955,13 +1998,13 @@ theorem current_store_pause_preserves_parent :
         bindings := cursor.control.bindings ++ [(table.apply (.symbol "A"), table.apply (.var callerName))],
         goals := older.map (Goal.readout table) } }) :=
   current_store_return_pause .relational program cursor (.symbol "A") (.var callerName)
-    older [] [] prepared ranked rfl rfl accepted
+    older [] [] CurrentStoreControls.prepared CurrentStoreControls.ranked rfl rfl CurrentStoreControls.accepted
 
-private def printed (result : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
+def printed (result : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
     (Cursor String) (Result × Cursor String) Boundary) : Option (List Atom) :=
   (observed result).map (fun state => state.1.output)
 
-private def answer (result : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
+protected def answer (result : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
     (Cursor String) (Result × Cursor String) Boundary) : Option Atom :=
   match result with
   | .finished (.value atom _, _) => some atom
@@ -1979,13 +2022,13 @@ private def restartAfterPrint : Option (List Atom) := do
       printed ((EagerDFS.Destination.machine .relational program).run 4 restarted).2
   | _ => none
 
-#guard answer ((EagerDFS.Destination.machine .relational program).run 4
+#guard CurrentStoreControls.answer ((EagerDFS.Destination.machine .relational program).run 4
   (cursor.readout table)).2 == some (pair (.symbol "A") (.symbol "A"))
 #guard resumeAfterPrint == some [.symbol "earlier", pair (.symbol "A") (.symbol "A")]
 #guard restartAfterPrint == some [.symbol "earlier", pair (.symbol "A") (.symbol "A"),
   pair (.symbol "A") (.symbol "A")]
 
-private def badCursor : Cursor String :=
+def badCursor : Cursor String :=
   { cursor with control := { cursor.control with
       goals := .equate (.symbol "A") (.symbol "B") :: older } }
 private def badOperands : List CurrentStore.ContextualOperand :=
@@ -2005,7 +2048,7 @@ theorem actual_inconsistent_return_refused :
     (EagerDFS.Destination.machine .relational program).run 8 (badCursor.readout table) =
       ([], .finished (.noValue badCursor.control.bindings, badCursor.readout table)) :=
   current_store_refused_run .relational program badCursor (.symbol "A") (.symbol "B")
-    older [] [] badPrepared ranked rfl rfl incompatible 7
+    older [] [] badPrepared CurrentStoreControls.ranked rfl rfl incompatible 7
 
 theorem refused_preserves_world_and_pending_occurrence :
     printed ((EagerDFS.Destination.machine .relational program).run 8
@@ -2322,12 +2365,12 @@ attribute [local simp] CurrentStore.prepareScoped? CurrentStore.operandScope
   MetavariableFrame.indexOf CurrentStore.referenceName CurrentStore.freeName Token.ref
   caller child callerName childName unitName image pair snapshot
 
-private def argumentError : Atom := .expression [.symbol "Error", pair (.var callerName) (.var callerName)]
-private def argumentOlder : List Goal :=
+def argumentError : Atom := .expression [.symbol "Error", pair (.var callerName) (.var callerName)]
+def argumentOlder : List Goal :=
   [.invoke "later" [pair (.var callerName) (.var callerName)] (.symbol "ok")]
-private def argumentYounger : List Goal :=
+def argumentYounger : List Goal :=
   [.invoke "println!" [.symbol "skipped"] (.var unitName)]
-private def argumentCursor : Cursor String :=
+def argumentCursor : Cursor String :=
   {cursor with control := {cursor.control with goals :=
       (.argumentReturn argumentError (.var unitName) argumentOlder.length ::
         (argumentYounger ++ argumentOlder))}}
@@ -2342,7 +2385,7 @@ private theorem argumentPrepared : CurrentStore.prepareScoped? [] image argument
       (argumentYounger ++ argumentOlder).flatMap Goal.atoms ++ []) := by
   simp [argumentOperands, argumentCursor, cursor, argumentError, argumentOlder, argumentYounger, Goal.atoms]
 
-private def argumentEnvironment : Environment :=
+def argumentEnvironment : Environment :=
   Subst.single callerName (encode (.var childName))
 private theorem argumentResolved : resolve argumentCursor.control.bindings = some argumentEnvironment := by
   simp [argumentCursor, cursor, bindingAtomEquations, argumentEnvironment, resolve, equations,
@@ -2369,7 +2412,7 @@ theorem scoped_argument_pause_keeps_open_correlation :
             [(EagerDFS.Destination.read argumentEnvironment argumentError, table.apply (.var unitName))],
           goals := argumentOlder.map (Goal.readout table) } }) :=
   current_store_argument_error_pause .relational program argumentCursor argumentError (.var unitName)
-    argumentYounger argumentOlder [] [] argumentPrepared ranked rfl rfl argumentResolved argumentIsError argumentAccepted
+    argumentYounger argumentOlder [] [] argumentPrepared CurrentStoreControls.ranked rfl rfl argumentResolved argumentIsError argumentAccepted
 
 theorem scoped_argument_readout_keeps_correlation :
     table.apply argumentError = .expression [.symbol "Error", pair (.var childName) (.var childName)] ∧
@@ -2383,7 +2426,7 @@ theorem scoped_guard_keeps_parent_and_effect_prefix :
       (argumentCursor.readout table).world.output = [.symbol "earlier"] := by
   exact ⟨rfl, rfl, rfl⟩
 
-private def cyclicArgumentCursor : Cursor String :=
+def cyclicArgumentCursor : Cursor String :=
   {argumentCursor with control := {argumentCursor.control with goals :=
       (.argumentReturn argumentError (.var callerName) argumentOlder.length ::
         (argumentYounger ++ argumentOlder))}}
@@ -2405,7 +2448,7 @@ theorem scoped_argument_occurs_refusal :
       ([], .finished (.noValue cyclicArgumentCursor.control.bindings, cyclicArgumentCursor.readout table)) := by
   apply (EagerDFS.Destination.machine .relational program).run_succ_finish (fuel := 0)
   apply (current_store_argument_refused_square .relational program cyclicArgumentCursor argumentError
-    (.var callerName) argumentYounger argumentOlder [] [] cyclicArgumentPrepared ranked rfl rfl
+    (.var callerName) argumentYounger argumentOlder [] [] cyclicArgumentPrepared CurrentStoreControls.ranked rfl rfl
     argumentResolved argumentIsError).mp
   apply (argumentReturn_refused_square .relational program cyclicArgumentCursor argumentError
     (.var callerName) argumentYounger argumentOlder rfl argumentResolved argumentIsError).mp
@@ -2538,13 +2581,13 @@ open EagerDFS.Destination
 open EagerDFS.Destination.ClauseChoice
 open Mettapedia.Logic.LP
 
-private def pair (x y : Atom) : Atom := .expression [.symbol "Pair", x, y]
-private def argument := Atom.var (CurrentStore.referenceName CurrentStore.Controls.callerX)
-private def destination := Atom.var (CurrentStore.referenceName CurrentStore.Controls.callerOpen)
-private def equation : SpaceSemantics.Equation := ⟨"f", [.var "x"], pair (.var "x") (.var "x")⟩
-private def program : SpaceSemantics.Program := {equations := [equation, equation], declarations := []}
-private def older : List Goal := [.invoke "println!" [pair argument argument] (Effects.boolean true)]
-private def cursor : Cursor String :=
+def pair (x y : Atom) : Atom := .expression [.symbol "Pair", x, y]
+def argument := Atom.var (CurrentStore.referenceName CurrentStore.Controls.callerX)
+def destination := Atom.var (CurrentStore.referenceName CurrentStore.Controls.callerOpen)
+def equation : SpaceSemantics.Equation := ⟨"f", [.var "x"], pair (.var "x") (.var "x")⟩
+def program : SpaceSemantics.Program := {equations := [equation, equation], declarations := []}
+def older : List Goal := [.invoke "println!" [pair argument argument] (Effects.boolean true)]
+def cursor : Cursor String :=
   { world := ⟨Effects.empty, [], [.symbol "earlier-effect"]⟩
     control :=
       { bindings := bindingAtomEquations ⟨CurrentStore.assignments CurrentStore.Controls.snapshot, []⟩
@@ -2552,11 +2595,12 @@ private def cursor : Cursor String :=
         destination := destination
         reserved := {"older-sibling"} }
     context := "parent" }
-private def table := CurrentStore.normalize (CurrentStore.assignments CurrentStore.Controls.snapshot)
-private def operands : List CurrentStore.ContextualOperand :=
+def table := CurrentStore.normalize (CurrentStore.assignments CurrentStore.Controls.snapshot)
+protected def operands : List CurrentStore.ContextualOperand :=
   [(CurrentStore.Controls.caller, .var "x"), (CurrentStore.Controls.caller, .var "open"),
    (CurrentStore.Controls.caller, .var "open"), (CurrentStore.Controls.caller, Effects.boolean true),
    (CurrentStore.Controls.caller, pair (.var "x") (.var "x"))]
+open Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming.DestinationReturn.ChoiceStoreControls (operands)
 
 attribute [local simp] CurrentStore.prepareScoped? CurrentStore.operandScope
   TypeSubst.typeVars TypeSubst.typeVarsList CurrentStore.prepare? CurrentStore.contextualRows?
@@ -2570,37 +2614,38 @@ attribute [local simp] CurrentStore.prepareScoped? CurrentStore.operandScope
   CurrentStore.Controls.callerOpen CurrentStore.Controls.childX CurrentStore.Controls.image
   CurrentStore.Controls.snapshot
 
-private theorem prepared : CurrentStore.prepareScoped? [] CurrentStore.Controls.image operands =
+protected theorem prepared : CurrentStore.prepareScoped? [] CurrentStore.Controls.image operands =
     some (CurrentStore.Controls.snapshot,
       [argument] ++ destination :: cursor.control.destination :: older.flatMap Goal.atoms ++ []) := by
   simp [operands, argument, destination, cursor, older, pair, Goal.atoms, Effects.boolean]
 
-private def environment := (resolve cursor.control.bindings).getD (Subst.id signature)
-private theorem resolved : resolve cursor.control.bindings = some environment := by
+def environment := (resolve cursor.control.bindings).getD (Subst.id signature)
+protected theorem resolved : resolve cursor.control.bindings = some environment := by
   obtain ⟨actual, result⟩ := certified_resolves CurrentStore.Controls.actual_certificate
   change resolve cursor.control.bindings = some actual at result
   simp [environment, result]
 
-private def alternatives := choices program (cursor.readout table).control "f"
+def alternatives := choices program (cursor.readout table).control "f"
   ([argument].map (EagerDFS.Destination.read environment)) (table.apply destination)
   (older.map (Goal.readout table))
-private def first := (alternatives.head?.map Prod.snd).getD cursor.control
-private def execution (budget : Nat) :=
-  (EagerDFS.Destination.machine .relational program).run budget {cursor with control := first}
-private def answer := match (execution 48).2 with
+protected def first := (alternatives.head?.map Prod.snd).getD cursor.control
+protected def execution (budget : Nat) :=
+  (EagerDFS.Destination.machine .relational program).run budget {cursor with control := ChoiceStoreControls.first}
+open Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming.DestinationReturn.ChoiceStoreControls (execution)
+protected def answer := match (execution 48).2 with
   | .finished (.value value _, _) => some value
   | _ => none
-private def output := ((observed (execution 48).2).map fun (state : EagerDFS.World × Control) => state.1.output)
+protected def output := ((observed (execution 48).2).map fun (state : EagerDFS.World × Control) => state.1.output)
 private def resumedOutput := match (execution 5).2 with
   | .exhausted saved => ((observed
       ((EagerDFS.Destination.machine .relational program).run 43 saved).2).map fun (state : EagerDFS.World × Control) => state.1.output)
   | _ => none
 
 #guard alternatives.map Prod.fst == [0, 1]
-#guard answer == some (pair (.symbol "A") (.symbol "A"))
-#guard output == some [.symbol "earlier-effect", pair (.symbol "A") (.symbol "A")]
-#guard resumedOutput == output
-#guard first.reserved == cursor.control.reserved
+#guard ChoiceStoreControls.answer == some (pair (.symbol "A") (.symbol "A"))
+#guard ChoiceStoreControls.output == some [.symbol "earlier-effect", pair (.symbol "A") (.symbol "A")]
+#guard resumedOutput == ChoiceStoreControls.output
+#guard ChoiceStoreControls.first.reserved == cursor.control.reserved
 #guard CurrentStore.prepareScoped? [] CurrentStore.Controls.image
   [(⟨0, 4⟩, .var "x")] == none
 
@@ -2609,7 +2654,7 @@ theorem actual_scoped_invocation_request (later : Nat) :
       ([], .suspended (.invoke "f" ([argument].map (EagerDFS.Destination.read environment))
         (table.apply destination)) (cursor.readout table)) :=
   current_store_invocation_request .relational program cursor "f" [argument] destination older [] []
-    prepared CurrentStore.Controls.actual_rank rfl rfl (by decide) resolved later
+    ChoiceStoreControls.prepared CurrentStore.Controls.actual_rank rfl rfl (by decide) ChoiceStoreControls.resolved later
 
 theorem every_actual_occurrence_has_joint_source_readout (occurrence : Nat) (next : Control)
     (selected : (occurrence, next) ∈ alternatives) :
@@ -2619,7 +2664,7 @@ theorem every_actual_occurrence_has_joint_source_readout (occurrence : Nat) (nex
           pending.map (EagerDFS.Destination.read reached) := by
   obtain ⟨_, equation, reached, _row, _source, solved, absorbed, _world, _context⟩ :=
     current_store_clause_selection .relational program cursor "f" [argument] destination older [] []
-      prepared CurrentStore.Controls.actual_rank rfl rfl (by decide) resolved occurrence next selected 0
+      ChoiceStoreControls.prepared CurrentStore.Controls.actual_rank rfl rfl (by decide) ChoiceStoreControls.resolved occurrence next selected 0
   exact ⟨reached, solved, absorbed⟩
 
 end Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming.DestinationReturn.ChoiceStoreControls
@@ -2853,54 +2898,54 @@ open EagerDFS.Destination
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-private def program : SpaceSemantics.Program := {equations := [], declarations := []}
-private def x : Atom := .var "x"
-private def a : Atom := .var "a"
-private def b : Atom := .var "b"
-private def quote (atom : Atom) : Atom := .expression [.symbol "quote", atom]
+def program : SpaceSemantics.Program := {equations := [], declarations := []}
+protected def x : Atom := .var "Controls.x"
+protected def a : Atom := .var "Controls.a"
+protected def b : Atom := .var "Controls.b"
+def quote (atom : Atom) : Atom := .expression [.symbol "quote", atom]
 private def collapse (atom : Atom) : Atom := .expression [.symbol "collapse", atom]
 private def superpose (atoms : List Atom) : Atom := .expression [.symbol "superpose", .expression atoms]
-private def pair (one two : Atom) : Atom := .expression [.symbol "Pair", one, two]
+protected def pair (one two : Atom) : Atom := .expression [.symbol "Pair", one, two]
 private def letE (pattern value body : Atom) : Atom := .expression [.symbol "let", pattern, value, body]
 private def equality (one two : Atom) : Atom := .expression [.symbol "==", one, two]
-private def seed (expression : Atom) : Control :=
+protected def seed (expression : Atom) : Control :=
   {bindings := [(.var "caller", .symbol "retained")]
    goals := [.evaluate expression (.var "out")]
    destination := .var "out"}
-private def loaded (expression : Atom) (capacity : Nat := 12) :=
-  loadScoped? (Allocator.empty capacity 3) [] [("remember", pair x x)] [] (seed expression) [x, x]
-private def execute (expression : Atom) (fuel : Nat := 150) (capacity : Nat := 12) :=
-  (loaded expression capacity).map fun state =>
+protected def loaded (expression : Atom) (capacity : Nat := 12) :=
+  loadScoped? (Allocator.empty capacity 3) [] [("remember", Controls.pair Controls.x Controls.x)] [] (Controls.seed expression) [Controls.x, Controls.x]
+protected def execute (expression : Atom) (fuel : Nat := 150) (capacity : Nat := 12) :=
+  (Controls.loaded expression capacity).map fun state =>
     (EagerDFSStreaming.machine program (.scopedDestination (Token × List Atom) .relational)).run fuel state
-private def answers (expression : Atom) (fuel : Nat := 150) :=
-  (execute expression fuel).map fun result => result.1.map CollectedAnswer.value
-private def saved (expression : Atom) (fuel : Nat) :=
-  (execute expression fuel).bind fun result => Scoped.readback result.2
-private def output (expression : Atom) (fuel : Nat := 150) :=
-  (saved expression fuel).map fun state => state.2.world.output
+protected def answers (expression : Atom) (fuel : Nat := 150) :=
+  (Controls.execute expression fuel).map fun result => result.1.map CollectedAnswer.value
+protected def saved (expression : Atom) (fuel : Nat) :=
+  (Controls.execute expression fuel).bind fun result => Scoped.readback result.2
+protected def output (expression : Atom) (fuel : Nat := 150) :=
+  (Controls.saved expression fuel).map fun state => state.2.world.output
 private def finished (expression : Atom) :=
-  (execute expression).map fun result => match result.2 with
+  (Controls.execute expression).map fun result => match result.2 with
     | .finished _ => true
     | _ => false
 
-private def comparison := letE (.expression [a, b]) (collapse (superpose [x, x])) (equality a b)
-#guard answers comparison == some [Effects.boolean false]
+private def comparison := letE (.expression [Controls.a, Controls.b]) (collapse (superpose [Controls.x, Controls.x])) (equality Controls.a Controls.b)
+#guard Controls.answers comparison == some [Effects.boolean false]
 #guard finished comparison == some true
 
-private def sharing := letE (.expression [pair a b]) (collapse (quote (pair x x))) (equality a b)
-#guard answers sharing == some [Effects.boolean true]
+private def sharing := letE (.expression [Controls.pair Controls.a Controls.b]) (collapse (quote (Controls.pair Controls.x Controls.x))) (equality Controls.a Controls.b)
+#guard Controls.answers sharing == some [Effects.boolean true]
 
-private def nested := collapse (collapse (quote (pair x x)))
-#guard (answers nested).map (fun values => match values with
+private def nested := collapse (collapse (quote (Controls.pair Controls.x Controls.x)))
+#guard (Controls.answers nested).map (fun values => match values with
   | [.expression [.expression [.expression [.symbol "Pair", .var one, .var two]]]] => one == two
   | _ => false) == some true
 
 private def printEffect : Atom := .expression [.symbol "println!", .symbol "effect"]
-private def effectful := collapse (letE (.var "unit") printEffect (quote (pair x x)))
-#guard output effectful 8 == some [.symbol "effect"]
-#guard output effectful 150 == some [.symbol "effect"]
+private def effectful := collapse (letE (.var "unit") printEffect (quote (Controls.pair Controls.x Controls.x)))
+#guard Controls.output effectful 8 == some [.symbol "effect"]
+#guard Controls.output effectful 150 == some [.symbol "effect"]
 private def resumedOutput : Option (List Atom) := do
-  let paused ← execute effectful 8
+  let paused ← Controls.execute effectful 8
   match paused.2 with
   | .exhausted state =>
     (Scoped.readback ((EagerDFSStreaming.machine program
@@ -2911,58 +2956,58 @@ private def resumedOutput : Option (List Atom) := do
 private def refusedAfterEffect := collapse (superpose [
   letE (.var "unit") printEffect (letE (.symbol "A") (.symbol "B") (.symbol "unreachable")),
   quote (.symbol "survivor")])
-#guard answers refusedAfterEffect == some [.expression [.symbol "survivor"]]
-#guard output refusedAfterEffect == some [.symbol "effect"]
+#guard Controls.answers refusedAfterEffect == some [.expression [.symbol "survivor"]]
+#guard Controls.output refusedAfterEffect == some [.symbol "effect"]
 private def emptyCollection := collapse (superpose [])
-#guard answers emptyCollection == some [.expression []]
+#guard Controls.answers emptyCollection == some [.expression []]
 private def literalError := collapse (quote (.expression [.symbol "Error", .symbol "data", .symbol "message"]))
-#guard answers literalError == some [.expression [.expression [.symbol "Error", .symbol "data", .symbol "message"]]]
+#guard Controls.answers literalError == some [.expression [.expression [.symbol "Error", .symbol "data", .symbol "message"]]]
 private def partialFault := collapse (superpose [quote (.symbol "first"),
   .expression [.symbol "%", .grounded (.int 1), .grounded (.int 0)]])
-#guard (execute partialFault).map (fun result => (result.1.length, match result.2 with
+#guard (Controls.execute partialFault).map (fun result => (result.1.length, match result.2 with
   | .suspended (.fault .zeroDivisor) _ => true
   | _ => false)) == some (0, true)
-#guard (saved partialFault 150).map (fun state => state.2.scopes.head?.map fun scope =>
+#guard (Controls.saved partialFault 150).map (fun state => state.2.scopes.head?.map fun scope =>
   scope.collected.map CollectedAnswer.value) == some (some [.symbol "first"])
-#guard (execute (collapse (quote x)) 30 1).map (fun result => match result.2 with
+#guard (Controls.execute (collapse (quote Controls.x)) 30 1).map (fun result => match result.2 with
   | .suspended .allocation _ => true
   | _ => false) == some true
 
 /-- A restarted child repeats its output; exact saved-cursor resumption above does not. -/
 private def replayedOutput : Option (List Atom) := do
-  let initial ← loaded effectful
-  let reached ← saved effectful 8
+  let initial ← Controls.loaded effectful
+  let reached ← Controls.saved effectful 8
   let replay := (initial.1, {initial.2 with world := reached.2.world})
   (Scoped.readback ((EagerDFSStreaming.machine program
     (.scopedDestination (Token × List Atom) .relational)).run 8 replay).2).map fun final => final.2.world.output
 #guard replayedOutput == some [.symbol "effect", .symbol "effect"]
-#guard output effectful 7 == some []
+#guard Controls.output effectful 7 == some []
 
-private def remembered := letE (.expression [a]) (collapse (quote x))
-  (letE (pair b b) (.expression [.symbol "get-state", .symbol "remember"]) (equality a b))
-#guard answers remembered == some [Effects.boolean false]
-private def syntaxAndString := collapse (quote (pair x (.grounded (.string "slot:6"))))
-#guard (answers syntaxAndString).map (fun values => match values with
+private def remembered := letE (.expression [Controls.a]) (collapse (quote Controls.x))
+  (letE (Controls.pair Controls.b Controls.b) (.expression [.symbol "get-state", .symbol "remember"]) (equality Controls.a Controls.b))
+#guard Controls.answers remembered == some [Effects.boolean false]
+private def syntaxAndString := collapse (quote (Controls.pair Controls.x (.grounded (.string "slot:6"))))
+#guard (Controls.answers syntaxAndString).map (fun values => match values with
   | [.expression [.expression [.symbol "Pair", .var _, .grounded (.string text)]]] => text == "slot:6"
   | _ => false) == some true
 
-private def row : SpaceSemantics.Equation := ⟨"f", [x], pair x x⟩
-private def repeatedProgram : SpaceSemantics.Program := {equations := [row, row], declarations := []}
-private def repeatedRun := (loaded (.expression [.symbol "f", .symbol "B"])).map fun initial =>
+protected def row : SpaceSemantics.Equation := ⟨"f", [Controls.x], Controls.pair Controls.x Controls.x⟩
+private def repeatedProgram : SpaceSemantics.Program := {equations := [Controls.row, Controls.row], declarations := []}
+private def repeatedRun := (Controls.loaded (.expression [.symbol "f", .symbol "B"])).map fun initial =>
   (EagerDFSStreaming.machine repeatedProgram (.scopedDestination (Token × List Atom) .relational)).run 60 initial
 #guard repeatedRun.map (fun result => result.1.map CollectedAnswer.value) ==
-  some [pair (.symbol "B") (.symbol "B"), pair (.symbol "B") (.symbol "B")]
+  some [Controls.pair (.symbol "B") (.symbol "B"), Controls.pair (.symbol "B") (.symbol "B")]
 #guard repeatedRun.map (fun result => result.1.map CollectedAnswer.occurrences) == some [[0], [1]]
 
 private def delayed : ScopedCursor Unit := (Allocator.empty 4 3,
   ⟨⟨NamedSpaces.Store.new [] [], [], [.symbol "before"]⟩,
-    [⟨[], [⟨x, [], [2], [pair x x]⟩], some (seed x, a, (), [1])⟩,
-      ⟨[(seed (.symbol "older"), (), [0])], [], none⟩]⟩)
+    [⟨[], [⟨Controls.x, [], [2], [Controls.pair Controls.x Controls.x]⟩], some (Controls.seed Controls.x, Controls.a, (), [1])⟩,
+      ⟨[(Controls.seed (.symbol "older"), (), [0])], [], none⟩]⟩)
 #guard match (EagerDFSStreaming.machine program (.scopedDestination Unit .relational)).run 20 delayed with
   | ([], .suspended .associatedWork saved) => saved.1 == delayed.1 &&
-      saved.2.scopes.head?.map (fun scope => scope.collected.map CollectedAnswer.associated) == some [[pair x x]]
+      saved.2.scopes.head?.map (fun scope => scope.collected.map CollectedAnswer.associated) == some [[Controls.pair Controls.x Controls.x]]
   | _ => false
-#guard (execute comparison 0).map (fun result => match result.2 with
+#guard (Controls.execute comparison 0).map (fun result => match result.2 with
   | .exhausted _ => result.1.isEmpty
   | _ => false) == some true
 
@@ -3048,63 +3093,63 @@ open EagerDFS.Destination
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-private def program : SpaceSemantics.Program := {equations := [], declarations := []}
-private def a : Atom := .var "a"
-private def b : Atom := .var "b"
-private def c : Atom := .var "c"
+def program : SpaceSemantics.Program := {equations := [], declarations := []}
+def a : Atom := .var "a"
+def b : Atom := .var "b"
+protected def c : Atom := .var "NamedParseControls.c"
 private def d : Atom := .var "d"
 private def parse (text : String) : Atom := .expression [.symbol "parse", .grounded (.string text)]
 private def letE (pattern value body : Atom) : Atom := .expression [.symbol "let", pattern, value, body]
 private def equality (one two : Atom) : Atom := .expression [.symbol "==", one, two]
-private def pair (one two : Atom) : Atom := .expression [.symbol "Pair", one, two]
-private def seed (expression : Atom) : Control :=
+protected def pair (one two : Atom) : Atom := .expression [.symbol "Pair", one, two]
+protected def seed (expression : Atom) : Control :=
   {bindings := [(.var "caller", .symbol "retained")], goals := [.evaluate expression (.var "out")], destination := .var "out"}
-private def loaded (expression : Atom) (capacity : Nat := 12) :=
-  loadScoped? (Allocator.empty capacity 4) [] [("remember", .symbol "initial")] [] (seed expression) []
-private def execute (expression : Atom) (fuel : Nat := 180) (capacity : Nat := 12) := do
-  let initial ← loaded expression capacity
+protected def loaded (expression : Atom) (capacity : Nat := 12) :=
+  loadScoped? (Allocator.empty capacity 4) [] [("remember", .symbol "initial")] [] (NamedParseControls.seed expression) []
+protected def execute (expression : Atom) (fuel : Nat := 180) (capacity : Nat := 12) := do
+  let initial ← NamedParseControls.loaded expression capacity
   pure ((EagerDFSStreaming.machine program (.scopedDestination (Token × List Atom) .relational)).run fuel initial)
-private def answers (expression : Atom) :=
-  (execute expression).map fun result => result.1.map CollectedAnswer.value
-private def saved (expression : Atom) (fuel : Nat) (capacity : Nat := 12) :=
-  (execute expression fuel capacity).bind fun result => Scoped.readback result.2
-private def output (expression : Atom) (fuel : Nat := 180) :=
-  (saved expression fuel).map fun state => state.2.world.output
+protected def answers (expression : Atom) :=
+  (NamedParseControls.execute expression).map fun result => result.1.map CollectedAnswer.value
+protected def saved (expression : Atom) (fuel : Nat) (capacity : Nat := 12) :=
+  (NamedParseControls.execute expression fuel capacity).bind fun result => Scoped.readback result.2
+protected def output (expression : Atom) (fuel : Nat := 180) :=
+  (NamedParseControls.saved expression fuel).map fun state => state.2.world.output
 private def separate := letE a (parse "$x") (letE b (parse "$x") (equality a b))
-#guard answers separate == some [Effects.boolean false]
-#guard (execute separate).map (fun result => match result.2 with | .finished _ => true | _ => false) == some true
+#guard NamedParseControls.answers separate == some [Effects.boolean false]
+#guard (NamedParseControls.execute separate).map (fun result => match result.2 with | .finished _ => true | _ => false) == some true
 private def authored := letE a (parse "$x") (equality a (.var "x"))
-#guard answers authored == some [Effects.boolean false]
+#guard NamedParseControls.answers authored == some [Effects.boolean false]
 private def within := letE (.var "parsed") (parse "(Pair $x $x)")
-  (letE (pair a b) (.var "parsed") (equality a b))
-#guard answers within == some [Effects.boolean true]
+  (letE (NamedParseControls.pair a b) (.var "parsed") (equality a b))
+#guard NamedParseControls.answers within == some [Effects.boolean true]
 private def twoPairs := letE (.var "p") (parse "(Pair $x $x)")
   (letE (.var "q") (parse "(Pair $x $x)")
-    (letE (pair a b) (.var "p")
-      (letE (pair c d) (.var "q")
-        (.expression [.symbol "Checks", equality a b, equality c d, equality a c]))))
-#guard answers twoPairs == some [.expression [.symbol "Checks", Effects.boolean true, Effects.boolean true, Effects.boolean false]]
+    (letE (NamedParseControls.pair a b) (.var "p")
+      (letE (NamedParseControls.pair NamedParseControls.c d) (.var "q")
+        (.expression [.symbol "Checks", equality a b, equality NamedParseControls.c d, equality a NamedParseControls.c]))))
+#guard NamedParseControls.answers twoPairs == some [.expression [.symbol "Checks", Effects.boolean true, Effects.boolean true, Effects.boolean false]]
 private def boundOne := letE a (parse "$x") (letE b (parse "$x")
   (letE a (.symbol "A") (equality a b)))
-#guard answers boundOne == some [Effects.boolean false]
+#guard NamedParseControls.answers boundOne == some [Effects.boolean false]
 private def sharedBinding := letE (.var "p") (parse "(Pair $x $x)")
-  (letE (pair a b) (.var "p") (letE a (.symbol "A") (equality b (.symbol "A"))))
-#guard answers sharedBinding == some [Effects.boolean true]
+  (letE (NamedParseControls.pair a b) (.var "p") (letE a (.symbol "A") (equality b (.symbol "A"))))
+#guard NamedParseControls.answers sharedBinding == some [Effects.boolean true]
 private def rawSpelling := letE a (parse "$slot:0") (equality a (.var "slot:0"))
-#guard answers rawSpelling == some [Effects.boolean false]
+#guard NamedParseControls.answers rawSpelling == some [Effects.boolean false]
 private def strings := letE (.var "p") (parse "(Pair $x \"$x\")")
-  (letE (pair a b) (.var "p") (equality a b))
-#guard answers strings == some [Effects.boolean false]
+  (letE (NamedParseControls.pair a b) (.var "p") (equality a b))
+#guard NamedParseControls.answers strings == some [Effects.boolean false]
 private def quotedSyntax := letE (.var "p") (parse "(quote $x)")
   (letE (.expression [.symbol "quote", a]) (.var "p") (equality a (.var "x")))
-#guard answers quotedSyntax == some [Effects.boolean false]
+#guard NamedParseControls.answers quotedSyntax == some [Effects.boolean false]
 
 private def printEffect : Atom := .expression [.symbol "println!", .symbol "effect"]
 private def effectful := letE (.var "unit") printEffect separate
-#guard output effectful 8 == some [.symbol "effect"]
-#guard output effectful == some [.symbol "effect"]
+#guard NamedParseControls.output effectful 8 == some [.symbol "effect"]
+#guard NamedParseControls.output effectful == some [.symbol "effect"]
 private def resumed : Option (List Atom × List Atom) := do
-  let paused ← execute effectful 8
+  let paused ← NamedParseControls.execute effectful 8
   match paused.2 with
   | .exhausted state =>
     let completed := (EagerDFSStreaming.machine program
@@ -3117,14 +3162,14 @@ private def resumed : Option (List Atom × List Atom) := do
 private def collected := letE (.expression [a, b])
   (.expression [.symbol "collapse", .expression [.symbol "superpose",
     .expression [parse "$x", parse "$x"]]]) (equality a b)
-#guard answers collected == some [Effects.boolean false]
+#guard NamedParseControls.answers collected == some [Effects.boolean false]
 private def stored := letE a (parse "$x")
   (letE (.var "unit") (.expression [.symbol "change-state!", .symbol "remember", a])
     (letE b (parse "$x")
-      (letE c (.expression [.symbol "get-state", .symbol "remember"]) (equality b c))))
-#guard answers stored == some [Effects.boolean false]
+      (letE NamedParseControls.c (.expression [.symbol "get-state", .symbol "remember"]) (equality b NamedParseControls.c))))
+#guard NamedParseControls.answers stored == some [Effects.boolean false]
 
-private def noCapacity := execute effectful 180 1
+private def noCapacity := NamedParseControls.execute effectful 180 1
 #guard noCapacity.map (fun result => match result.2 with
   | .suspended .allocation state => (result.1.isEmpty, state.2.world.output)
   | _ => (false, [])) == some (true, [.symbol "effect"])
@@ -3139,18 +3184,18 @@ private def noCapacity := execute effectful 180 1
   | _ => false) == some true
 
 private def malformed := letE (.var "unit") printEffect (parse "(")
-#guard (execute malformed).map (fun result => match result.2 with
+#guard (NamedParseControls.execute malformed).map (fun result => match result.2 with
   | .suspended (.fault (.invalidArguments "parse")) state => (result.1.isEmpty, state.2.world.output)
   | _ => (false, [])) == some (true, [.symbol "effect"])
 
 /- Anonymous source occurrences remain independent through actual parsing,
 owned loading, pattern binding and the retained caller. -/
 private def anonymous := letE (.var "p") (parse "(Pair $_ $_)")
-  (letE (pair a b) (.var "p") (equality a b))
-#guard answers anonymous == some [Effects.boolean false]
+  (letE (NamedParseControls.pair a b) (.var "p") (equality a b))
+#guard NamedParseControls.answers anonymous == some [Effects.boolean false]
 private def anonymousBinding := letE (.var "p") (parse "(Pair $_ $_)")
-  (letE (pair a b) (.var "p") (letE a (.symbol "A") (equality b (.symbol "A"))))
-#guard answers anonymousBinding == some [Effects.boolean false]
+  (letE (NamedParseControls.pair a b) (.var "p") (letE a (.symbol "A") (equality b (.symbol "A"))))
+#guard NamedParseControls.answers anonymousBinding == some [Effects.boolean false]
 
 end Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming.Scoped.NamedParseControls
 
@@ -3163,62 +3208,62 @@ open EagerDFS.Destination
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-private def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private def pair (left right : Atom) : Atom := call "Pair" [left, right]
-private def a : Atom := .symbol "A"
-private def b : Atom := .symbol "B"
-private def c : Atom := .symbol "C"
-private def left : Atom := .symbol "Left"
-private def right : Atom := .symbol "Right"
-private def x : Atom := .var "x"
-private def y : Atom := .var "y"
-private def out : Atom := .var "out"
-private def program : SpaceSemantics.Program :=
+def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+def pair (left right : Atom) : Atom := call "Pair" [left, right]
+def a : Atom := .symbol "A"
+def b : Atom := .symbol "B"
+protected def c : Atom := .symbol "C"
+def left : Atom := .symbol "Left"
+def right : Atom := .symbol "Right"
+def x : Atom := .var "x"
+def y : Atom := .var "y"
+def out : Atom := .var "out"
+def program : SpaceSemantics.Program :=
   {equations := [
     {head := "route", arguments := [a], body := left},
     {head := "other", arguments := [a], body := .symbol "Skipped"},
     {head := "route", arguments := [b], body := right},
     {head := "route", arguments := [a], body := left}], declarations := []}
-private def control : Control :=
+def control : Control :=
   {bindings := [(x, y)], goals := [.invoke "route" [x] out], destination := pair x out}
-private def world : World := ⟨Effects.loaded program, [], []⟩
-private def initial (allocator : Allocator) : ScopedCursor Unit :=
+def world : World := ⟨Effects.loaded program, [], []⟩
+def initial (allocator : Allocator) : ScopedCursor Unit :=
   (allocator, ⟨world, [⟨[(control, (), [])], [], none⟩]⟩)
-private def execute (fuel : Nat) (source : ScopedCursor Unit) :=
+protected def execute (fuel : Nat) (source : ScopedCursor Unit) :=
   (EagerDFSStreaming.machine program (.scopedDestination Unit .relational)).run fuel source
 
 
-private def allocator : Allocator := Allocator.empty 0 0
+def allocator : Allocator := Allocator.empty 0 0
 
-#guard ((execute 14 (initial allocator)).1.map CollectedAnswer.value) ==
+#guard ((OrderedCallControls.execute 14 (initial allocator)).1.map CollectedAnswer.value) ==
   [pair a left, pair b right, pair a left]
-#guard ((execute 14 (initial allocator)).1.map CollectedAnswer.occurrences) == [[0], [2], [3]]
-#guard (match (execute 14 (initial allocator)).2 with | .finished _ => true | _ => false)
-#guard ((execute 14 (initial allocator)).1.map CollectedAnswer.value).length != 2
+#guard ((OrderedCallControls.execute 14 (initial allocator)).1.map CollectedAnswer.occurrences) == [[0], [2], [3]]
+#guard (match (OrderedCallControls.execute 14 (initial allocator)).2 with | .finished _ => true | _ => false)
+#guard ((OrderedCallControls.execute 14 (initial allocator)).1.map CollectedAnswer.value).length != 2
 
-#guard ((execute 5 (initial allocator)).1.map CollectedAnswer.occurrences) == [[0]]
-#guard ((Scoped.readback (execute 5 (initial allocator)).2).map fun saved =>
+#guard ((OrderedCallControls.execute 5 (initial allocator)).1.map CollectedAnswer.occurrences) == [[0]]
+#guard ((Scoped.readback (OrderedCallControls.execute 5 (initial allocator)).2).map fun saved =>
   saved.2.scopes.head?.map fun scope => scope.frontier.map (fun work => work.2.2)) ==
     some (some [[2], [3]])
 
-private def older : ScopedCursor Unit :=
+protected def older : ScopedCursor Unit :=
   (allocator, ⟨world, [⟨[(control, (), []),
     ({bindings := [], goals := [], destination := .symbol "Older"}, (), [99])], [], none⟩]⟩)
-#guard ((execute 16 older).1.map CollectedAnswer.value) ==
+#guard ((OrderedCallControls.execute 16 OrderedCallControls.older).1.map CollectedAnswer.value) ==
   [pair a left, pair b right, pair a left, .symbol "Older"]
 
 private def impossible : ScopedCursor Unit :=
-  (allocator, ⟨world, [⟨[({control with bindings := [(x, c)]}, (), [])], [], none⟩]⟩)
-#guard (execute 2 impossible).1.isEmpty
-#guard (match (execute 2 impossible).2 with | .finished _ => true | _ => false)
+  (allocator, ⟨world, [⟨[({control with bindings := [(x, OrderedCallControls.c)]}, (), [])], [], none⟩]⟩)
+#guard (OrderedCallControls.execute 2 impossible).1.isEmpty
+#guard (match (OrderedCallControls.execute 2 impossible).2 with | .finished _ => true | _ => false)
 
 private def collected : ScopedCursor Unit :=
   (Allocator.empty 8 1, ⟨world, [⟨[({control with
     goals := [.evaluate (call "collapse" [call "route" [x]]) out]}, (), [])], [], none⟩]⟩)
-#guard (match (execute 30 collected).1.map CollectedAnswer.value with
+#guard (match (OrderedCallControls.execute 30 collected).1.map CollectedAnswer.value with
   | [.expression [.symbol "Pair", .var _, .expression values]] => values == [left, right, left]
   | _ => false)
-#guard (match (execute 30 collected).2 with | .finished _ => true | _ => false)
+#guard (match (OrderedCallControls.execute 30 collected).2 with | .finished _ => true | _ => false)
 
 end Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming.Scoped.OrderedCallControls
 
@@ -3292,18 +3337,18 @@ theorem ready_answer_starved (allocator : Allocator) (world : World) (value : At
   intro pair present
   cases present
 
-private def choice (value : Atom) : Atom := .expression [.symbol "superpose",
+def choice (value : Atom) : Atom := .expression [.symbol "superpose",
   .expression [DFSLoop.term, .expression [.symbol "quote", value]]]
-private def choiceControl (value : Atom) : Control :=
+def choiceControl (value : Atom) : Control :=
   {bindings := [], goals := [.evaluate (choice value) (.var "out")], destination := .var "out"}
-private def choiceStart (allocator : Allocator) (world : World) (value : Atom) : ScopedCursor Unit :=
+def choiceStart (allocator : Allocator) (world : World) (value : Atom) : ScopedCursor Unit :=
   (allocator, ⟨world, [⟨[(choiceControl value, (), [])], [], none⟩]⟩)
-private def firstControl (value : Atom) : Control :=
+protected def firstControl (value : Atom) : Control :=
   {choiceControl value with goals := [.evaluate DFSLoop.term (.var "out")]}
 private def laterWork (value : Atom) : CollectionWork Unit :=
   ({choiceControl value with goals := [.evaluate (.expression [.symbol "quote", value]) (.var "out")]}, (), [1])
 private def choiceEntered (allocator : Allocator) (world : World) (value : Atom) : ScopedCursor Unit :=
-  (allocator, ⟨world, [⟨[(firstControl value, (), [0]), laterWork value], [], none⟩]⟩)
+  (allocator, ⟨world, [⟨[(DFSControls.firstControl value, (), [0]), laterWork value], [], none⟩]⟩)
 
 /-- The authored source choice reaches the invariant through the actual
 superpose rule, rather than starting from an assumed compiled frontier. -/
@@ -3316,14 +3361,14 @@ theorem authored_choice_diverges (allocator : Allocator) (world : World) (value 
   | succ fuel =>
       have entered : scopeStep .relational DFSLoop.program (choiceStart allocator world value) =
           .silent (choiceEntered allocator world value) := by
-        simpa [choiceStart, choiceEntered, firstControl, laterWork, superposeWork] using
+        simpa [choiceStart, choiceEntered, DFSControls.firstControl, laterWork, superposeWork] using
           scope_superpose_entry .relational DFSLoop.program allocator world
             (⟨[(choiceControl value, (), [])], [], none⟩ : CollectionScope Unit)
             [] (choiceControl value) () [] [] [DFSLoop.term, .expression [.symbol "quote", value]]
             (.var "out") [] rfl rfl
       have active : DFSLoop.Active allocator world (⟨[], [], none⟩ : CollectionScope Unit) []
           [laterWork value] (.var "out") [] (choiceEntered allocator world value) := by
-        refine ⟨firstControl value, (), [0], rfl, ⟨[],Or.inr rfl⟩, Mettapedia.Logic.LP.Subst.id signature, ?_⟩
+        refine ⟨DFSControls.firstControl value, (), [0], rfl, ⟨[],Or.inr rfl⟩, Mettapedia.Logic.LP.Subst.id signature, ?_⟩
         intro pair present
         cases present
       obtain ⟨saved, following, _⟩ := dfs_loop_every_budget .relational allocator world _ []
@@ -3533,17 +3578,17 @@ open EagerDFS.Destination
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-private def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private def quote (value : Atom) : Atom := call "quote" [value]
-private def choice (values : List Atom) : Atom := call "superpose" [.expression values]
-private def once (value : Atom) : Atom := call "once" [value]
-private def bind (pattern value body : Atom) : Atom := call "let" [pattern,value,body]
-private def a : Atom := .symbol "A"
-private def b : Atom := .symbol "B"
-private def c : Atom := .symbol "C"
-private def outer : Atom := .symbol "Outer"
-private def cut : Atom := call "cut" []
-private def program : SpaceSemantics.Program :=
+def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+def quote (value : Atom) : Atom := call "quote" [value]
+def choice (values : List Atom) : Atom := call "superpose" [.expression values]
+def once (value : Atom) : Atom := call "once" [value]
+def bind (pattern value body : Atom) : Atom := call "let" [pattern,value,body]
+def a : Atom := .symbol "A"
+def b : Atom := .symbol "B"
+def c : Atom := .symbol "C"
+def outer : Atom := .symbol "Outer"
+def cut : Atom := call "cut" []
+def program : SpaceSemantics.Program :=
   {equations := [
     {head := "f",arguments := [],body := bind (.var "ignored") cut (quote a)},
     {head := "f",arguments := [],body := quote b},
@@ -3552,73 +3597,73 @@ private def program : SpaceSemantics.Program :=
     {head := "h",arguments := [],body := bind (.var "ignored") cut (call "empty" [])},
     {head := "h",arguments := [],body := quote b},
     {head := "dfs-loop",arguments := [],body := call "dfs-loop" []}],declarations := []}
-private def loaded (expression : Atom) :=
+protected def loaded (expression : Atom) :=
   loadScoped? (Allocator.empty 8 2) [] [] []
     {bindings := [],goals := [.evaluate expression (.var "out")],destination := .var "out"} []
-private def execute (expression : Atom) (policy : Policy := .relational) (fuel : Nat := 80) :=
-  (loaded expression).map fun source =>
+protected def execute (expression : Atom) (policy : Policy := .relational) (fuel : Nat := 80) :=
+  (CommitControls.loaded expression).map fun source =>
     (EagerDFSStreaming.machine program (.scopedDestination (Token × List Atom) policy)).run fuel source
-private def answers (expression : Atom) (policy : Policy := .relational) :=
-  (execute expression policy).map fun result => result.1.map CollectedAnswer.value
+protected def answers (expression : Atom) (policy : Policy := .relational) :=
+  (CommitControls.execute expression policy).map fun result => result.1.map CollectedAnswer.value
 private def finished (expression : Atom) (policy : Policy := .relational) :=
-  (execute expression policy).map fun result => match result.2 with | .finished _ => true | _ => false
+  (CommitControls.execute expression policy).map fun result => match result.2 with | .finished _ => true | _ => false
 private def reachedOutput (expression : Atom) (fuel : Nat := 80) :=
-  (execute expression .relational fuel).bind fun result =>
+  (CommitControls.execute expression .relational fuel).bind fun result =>
     (Scoped.readback result.2).map fun saved => saved.2.world.output
 
 -- Inner commitment leaves the older outer choice intact.
 private def nested := choice [once (choice [quote a,quote b]),quote outer]
-#guard answers nested == some [a,outer]
-#guard answers nested .eagerValue == some [a,outer]
+#guard CommitControls.answers nested == some [a,outer]
+#guard CommitControls.answers nested .eagerValue == some [a,outer]
 #guard finished nested == some true
-#guard answers nested != some [a]
+#guard CommitControls.answers nested != some [a]
 
 -- A predicate cut removes that predicate's later clauses, not its caller.
-#guard answers (choice [call "f" [],quote outer]) == some [a,outer]
-#guard answers (choice [call "f" [],quote outer]) .eagerValue == some [a,outer]
-#guard answers (call "g" []) == some [a,c]
-#guard answers (call "h" []) == some []
+#guard CommitControls.answers (choice [call "f" [],quote outer]) == some [a,outer]
+#guard CommitControls.answers (choice [call "f" [],quote outer]) .eagerValue == some [a,outer]
+#guard CommitControls.answers (call "g" []) == some [a,c]
+#guard CommitControls.answers (call "h" []) == some []
 #guard finished (call "h" []) == some true
-#guard answers (choice [once (call "empty" []),quote outer]) == some [outer]
+#guard CommitControls.answers (choice [once (call "empty" []),quote outer]) == some [outer]
 
 private def correlated := bind (call "Pair" [.var "left",.var "right"])
   (once (choice [quote (call "Pair" [.var "x",.var "x"]),quote (call "Pair" [.var "y",.var "z"])]))
   (call "==" [.var "left",.var "right"])
-#guard answers correlated == some [Effects.boolean true]
+#guard CommitControls.answers correlated == some [Effects.boolean true]
 
 -- A cut under quotation is ordinary data; collection has its own delimiter.
-#guard answers (choice [quote cut,quote outer]) == some [cut,outer]
-#guard answers (choice [call "collapse" [choice [bind (.var "ignored") cut (quote a),quote b]],quote outer]) ==
+#guard CommitControls.answers (choice [quote cut,quote outer]) == some [cut,outer]
+#guard CommitControls.answers (choice [call "collapse" [choice [bind (.var "ignored") cut (quote a),quote b]],quote outer]) ==
   some [.expression [a],outer]
 
 -- Once need not exhaust the alternatives after its first success.
 private def valueThenLoop := choice [quote a,call "dfs-loop" []]
-#guard answers (once valueThenLoop) == some [a]
+#guard CommitControls.answers (once valueThenLoop) == some [a]
 #guard finished (once valueThenLoop) == some true
 #guard finished (call "collapse" [valueThenLoop]) == some false
 
 private def effectful := once (bind (.var "ignored") (call "println!" [.symbol "committed"])
   (choice [quote a,quote b]))
-#guard answers effectful == some [a]
+#guard CommitControls.answers effectful == some [a]
 #guard reachedOutput effectful == some [.symbol "committed"]
 
-private def effectPause := (execute effectful .relational 9).bind fun result => Scoped.readback result.2
+private def effectPause := (CommitControls.execute effectful .relational 9).bind fun result => Scoped.readback result.2
 private def effectResume := effectPause.map fun saved =>
   (EagerDFSStreaming.machine program (.scopedDestination (Token × List Atom) .relational)).run 80 saved
 #guard reachedOutput effectful 9 == some [.symbol "committed"]
-#guard (execute effectful .relational 9).map (fun result => match result.2 with
+#guard (CommitControls.execute effectful .relational 9).map (fun result => match result.2 with
   | .exhausted _ => true | _ => false) == some true
 #guard effectResume.map (fun result => result.1.map CollectedAnswer.value) == some [a]
 #guard (effectResume.bind fun result => Scoped.readback result.2).map
   (fun saved => saved.2.world.output) == some [.symbol "committed"]
 
-private def cutProbe (retained : Nat) : ScopedCursor Unit :=
+def cutProbe (retained : Nat) : ScopedCursor Unit :=
   (Allocator.empty 0 0,⟨⟨Effects.empty,[],[]⟩,
     [⟨[({bindings := [],goals := [.commit,.restoreCommit 0],destination := a,cutBoundary := retained},(),[0]),
        ({bindings := [],goals := [],destination := outer},(),[1])],[],none⟩]⟩)
-private def answerA : CollectedAnswer := ⟨a,[],[0],[]⟩
-private def answerOuter : CollectedAnswer := ⟨outer,[],[1],[]⟩
-private def cutFinished (answers : List CollectedAnswer) : ScopedCursor Unit :=
+def answerA : CollectedAnswer := ⟨a,[],[0],[]⟩
+def answerOuter : CollectedAnswer := ⟨outer,[],[1],[]⟩
+def cutFinished (answers : List CollectedAnswer) : ScopedCursor Unit :=
   (Allocator.empty 0 0,⟨⟨Effects.empty,[],[]⟩,[⟨[],answers,none⟩]⟩)
 
 private theorem cut_run_exact (protectOuter : Bool) :
@@ -4632,31 +4677,31 @@ namespace Controls
 
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared
 
-private def program : SpaceSemantics.Program :=
+def program : SpaceSemantics.Program :=
   {equations := [⟨"outer", [], .expression [.symbol "inner"]⟩,
     ⟨"inner", [], .symbol "B"⟩, ⟨"inner", [], .symbol "B"⟩], declarations := []}
-private def world : EagerDFS.World := ⟨Effects.empty, [], []⟩
-private def suffix : List Goal := [.equate (.var "public") (.var "result")]
-private def control : Control :=
+def world : EagerDFS.World := ⟨Effects.empty, [], []⟩
+def suffix : List Goal := [.equate (.var "public") (.var "result")]
+def control : Control :=
   {bindings := [], goals := [.invoke "outer" [] (.var "result")],
     destination := .var "result", reserved := {"public", "result"}}
-private def initial : ScopedCursor Unit := (Allocator.empty 0 1, ⟨world, [⟨[(control, (), [])], [], none⟩]⟩)
-private def outerSelected : Control :=
+def initial : ScopedCursor Unit := (Allocator.empty 0 1, ⟨world, [⟨[(control, (), [])], [], none⟩]⟩)
+def outerSelected : Control :=
   {protectControl control (collectionSupport initial.2) with
     bindings := [(.expression [.symbol "outer"], .expression [.symbol "outer"])],
     goals := [.evaluate (.expression [.symbol "inner"]) (.var "result")]}
-private def firstControl : Control := predicateEntry 0 outerSelected
+def firstControl : Control := predicateEntry 0 outerSelected
 private def firstWork : List (CollectionWork Unit) := [(firstControl, (), [0])]
-private def expanded : Control :=
+def expanded : Control :=
   {firstControl with goals := [.invoke "inner" [] (.var "result"), .restoreCommit 0]}
-private def middle : ScopedCursor Unit := (initial.1, ⟨world, [⟨[(expanded, (), [0])], [], none⟩]⟩)
-private def innerSelected : Control :=
+def middle : ScopedCursor Unit := (initial.1, ⟨world, [⟨[(expanded, (), [0])], [], none⟩]⟩)
+def innerSelected : Control :=
   {protectControl expanded (collectionSupport middle.2) with
     bindings := expanded.bindings ++ [(.expression [.symbol "inner"], .expression [.symbol "inner"])],
     goals := [.evaluate (.symbol "B") (.var "result"), .restoreCommit 0]}
-private def finalWork : List (CollectionWork Unit) :=
+def finalWork : List (CollectionWork Unit) :=
   [(predicateEntry 0 innerSelected, (), [0, 1]), (predicateEntry 0 innerSelected, (), [0, 2])]
-private def reached : ScopedCursor Unit := (initial.1, ⟨world, [⟨finalWork, [], none⟩]⟩)
+def reached : ScopedCursor Unit := (initial.1, ⟨world, [⟨finalWork, [], none⟩]⟩)
 
 theorem recursive_duplicate_prefix :
     Derivation (preReturnRule .eagerValue program) 3 initial [] (.exhausted reached) := by
@@ -4755,18 +4800,18 @@ theorem unshifted_depth_loses_caller :
     callerSuffix? 0 suffix ≠ some suffix := by
   decide
 
-private def returnedControl (forget : Bool) : Control :=
+def returnedControl (forget : Bool) : Control :=
   {bindings := if forget then [] else [(.var "caller", .var "result"), (.var "result", .symbol "B")]
    goals := []
    destination := .expression [.symbol "Pair", .var "caller", .var "result"]
    reserved := {"caller", "result", "outer"}}
-private def returnedSuffix : List Goal :=
+def returnedSuffix : List Goal :=
   [.argumentReturn (.var "result") (.var "outer") 1, .equate (.var "caller") (.symbol "B")]
-private def returnedWorld : EagerDFS.World := ⟨Effects.empty, [], [.symbol "prior-effect"]⟩
-private def returnedScope : CollectionScope String :=
+def returnedWorld : EagerDFS.World := ⟨Effects.empty, [], [.symbol "prior-effect"]⟩
+def returnedScope : CollectionScope String :=
   ⟨[(returnedControl false, "caller-context", [3, 0]),
       (returnedControl false, "caller-context", [3, 1])], [], none⟩
-private def returnedStart : ScopedCursor String :=
+def returnedStart : ScopedCursor String :=
   attachState returnedSuffix (MetavariableFrameStore.Shared.Allocator.empty 0 0,
     ⟨returnedWorld, [returnedScope]⟩)
 
@@ -4958,19 +5003,19 @@ namespace Controls
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def control : Control :=
+def control : Control :=
   {bindings := [],goals := [.commit],destination := .symbol "answer",cutBoundary := 2}
 
-private def work (owner : Nat) : CollectionWork Nat := (control,owner,[])
-private def younger : List (CollectionWork Nat) := [work 7,work 8,work 9]
-private def kept : List (CollectionWork Nat) := [work 7,work 7]
-private def world : World := ⟨Effects.empty,[],[.symbol "already committed"]⟩
-private def allocator : Allocator := Allocator.empty 0 0
-private def caller : CollectionCaller Nat := (control,.symbol "collected",11,[])
-private def scope : CollectionScope Nat := ⟨work 10 :: younger ++ kept,[],some caller⟩
-private def parent : CollectionScope Nat := ⟨[work 12],[],none⟩
-private def before : ScopedCursor Nat := (allocator,⟨world,[scope,parent]⟩)
-private def after : ScopedCursor Nat :=
+def work (owner : Nat) : CollectionWork Nat := (control,owner,[])
+def younger : List (CollectionWork Nat) := [work 7,work 8,work 9]
+def kept : List (CollectionWork Nat) := [work 7,work 7]
+def world : World := ⟨Effects.empty,[],[.symbol "already committed"]⟩
+def allocator : Allocator := Allocator.empty 0 0
+def caller : CollectionCaller Nat := (control,.symbol "collected",11,[])
+def scope : CollectionScope Nat := ⟨work 10 :: younger ++ kept,[],some caller⟩
+def parent : CollectionScope Nat := ⟨[work 12],[],none⟩
+def before : ScopedCursor Nat := (allocator,⟨world,[scope,parent]⟩)
+def after : ScopedCursor Nat :=
   (allocator,⟨world,[{scope with frontier := ({control with goals := []},10,[]) :: kept},parent]⟩)
 
 /-- An actual cut drops three younger occurrences, but retires only their
@@ -4999,8 +5044,8 @@ theorem discarded_occurrences_do_not_authorize_whole_context_cancellation :
       7 ∈ contextSupport after ∧ 7 ∉ retiredContexts before after {8} ∧
       8 ∉ retiredContexts before after {8} := by decide
 
-private def roots : Roots Nat (Fin 3) := {(7,0),(8,1),(9,0)}
-private def resources : OwnedLifecycle.Session Nat (Fin 3) Nat World :=
+def roots : Roots Nat (Fin 3) := {(7,0),(8,1),(9,0)}
+def resources : OwnedLifecycle.Session Nat (Fin 3) Nat World :=
   ⟨Examples.cyclicHeap,roots,world⟩
 
 /-- The surviving alternative and discarded alternative share the same
@@ -5162,7 +5207,7 @@ abbrev SelectionView (Context : Type) :=
   List (Context × List Nat) × List (Context × List Nat)
 abbrev PublicationView := List CollectedAnswer
 
-private def headAndParents {Context Item : Type}
+def headAndParents {Context Item : Type}
     (read : CollectionScope Context → List Item) (state : ScopedCursor Context) :
     List Item × List Item :=
   match state.2.scopes with

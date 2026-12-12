@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRealizers
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Comparison
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRealizers
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Comparison
+import all Init.Prelude
 
 /-!
 # The root steps of the object package, constant by constant
@@ -23,6 +26,9 @@ constant. So each computing constant steps only as its equations say:
 The computing constants keep their roles in the object package
 (`objectRoles_add`, `objectRoles_eqAt`, …).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

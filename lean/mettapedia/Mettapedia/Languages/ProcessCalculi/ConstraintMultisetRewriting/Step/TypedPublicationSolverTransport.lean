@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationQueryTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationQueryTransport
 
 /-!
 # Exact solver information under invertible change of source frame
@@ -8,6 +10,9 @@ target frame and the same residual equations, with its answer composed with
 the inverse comparison. No residual refinement is asserted to be invertible,
 and a pending update is not turned into a principal solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Root
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Inclusion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Root
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Inclusion
 
 /-!
 # Structural inclusion and the typing facts of spines and heads
@@ -19,6 +21,8 @@ structurally above a universe under related valuations (`HeadFactsN`), so it is
 a universe there (`HeadFactsN.type_universe`). A head starts it at its universe, and
 inclusion and conversion carry it to the new type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

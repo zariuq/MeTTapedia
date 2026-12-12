@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAlgebra.BoundedTerm
+module
+
+public import Mettapedia.UniversalAlgebra.BoundedTerm
 
 /-!
 # Interpretations between finitary algebraic signatures
@@ -11,6 +13,8 @@ operations, without choosing an arbitrary carrier element.
 This file concerns signatures and models.  Preservation of a particular
 equation system is added separately by `EquationSystem.Interpretation`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

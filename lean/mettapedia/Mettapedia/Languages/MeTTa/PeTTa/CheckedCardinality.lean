@@ -1,4 +1,7 @@
-import Mettapedia.Machines.AnswerCardinality
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.AnswerCardinality
 
 /-!
 # Checked answer bounds for a finite relational control language
@@ -8,6 +11,8 @@ reconstructs bounds from syntax; foreign operations have no inferred bound.
 Explicit commitment is a constructor. Determinism metadata does not insert it.
 The theorem concerns completed finite executions, not termination or effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,7 +71,8 @@ theorem inferred_sound {A F : Type*} {body : Expr A F} {grade : Grade}
 
 inductive Declaration where
   | det | semidet | multi | nondet | failure
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CheckedCardinality.Declaration
 
 def Declaration.grade : Declaration → Grade
   | .det => .one

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSourceRunningTick
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSourceRunningTick
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
 
 /-! Actual loaded-controller ticks derive their plan admission from the
 prepared source program and checked provider table. The reached runner,
 source encoding and retained epoch history remain the execution inputs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
-import Mettapedia.OSLF.Syntax.IndexedOperationalModelReindex
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
+public import Mettapedia.OSLF.Syntax.IndexedOperationalModelReindex
 
 /-!
 # Operational extension of the binding-equation comparison
@@ -13,6 +15,8 @@ forgetting to the authored base.
 The actual authored scoped-rule presentation must still be constructed as
 such a functor; this theorem is its categorical compatibility obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.checkUnivs false

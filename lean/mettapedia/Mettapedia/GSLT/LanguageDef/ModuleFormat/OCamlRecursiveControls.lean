@@ -1,10 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveInstantiation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallLoweringControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveInstantiation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveInstantiation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallLoweringControls
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallLoweringControls
 
 /-! A two-function group exercises slot-preserving dispatch through the
 actual shared matcher. Other slots, missing slots and environments are
 separating controls; the group remains ordinary indexed source code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

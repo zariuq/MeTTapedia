@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Generated Typing Rules from LanguageDef
@@ -27,6 +29,9 @@ The typing rules are **determined** by the grammar rules:
 - Meredith & Stay, "Operational Semantics in Logical Form" §5–§6
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GeneratedTyping
 

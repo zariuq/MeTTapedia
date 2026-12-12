@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
-import Mettapedia.Machines.TIsa.X86IndexedAddress
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
+public import Mettapedia.Machines.TIsa.X86IndexedAddress
 
 /-!
 # Fetched register copies between native phases
@@ -8,6 +10,9 @@ A finite shuffle has sequential meaning. In particular, a
 later copy reads the register value left by earlier copies.
 Unspecified registers need not be initialized by a caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

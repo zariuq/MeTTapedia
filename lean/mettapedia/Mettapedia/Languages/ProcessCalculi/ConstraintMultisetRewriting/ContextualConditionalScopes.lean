@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationScope
 
 /-!
 # Scope coverage travels with conditional stored values
@@ -12,6 +14,8 @@ and the returned declarations without requiring the solver queue to finish.
 These finite support laws concern scope formation. They do not infer a
 source-language ownership policy or authority from physical presence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

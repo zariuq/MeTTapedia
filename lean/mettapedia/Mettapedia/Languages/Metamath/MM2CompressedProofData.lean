@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
 
 /-!
 # Compact source data for the MM2 compressed-proof verifier
@@ -8,6 +10,9 @@ checker.  It retains lexical proof words, derives the source-owned mandatory
 header, and emits only linear-size cursor/allocation infrastructure.  The MM2
 verifier remains responsible for decoding actions and checking proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

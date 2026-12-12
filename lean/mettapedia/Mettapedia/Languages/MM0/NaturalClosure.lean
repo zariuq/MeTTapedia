@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.NaturalClosure
-import Mettapedia.Languages.MM0.HOLSyntaxWire
+module
+
+public import Mettapedia.Logic.HOL.NaturalClosure
+public import Mettapedia.Languages.MM0.HOLSyntaxWire
 
 /-!
 # The typed reference for MM0's HOL natural-closure proofs
@@ -14,6 +16,8 @@ It does not yet export primitive recursion, no-confusion or infinity. The
 supplied HOL presentation and its full axiom inventory are not identified with
 the independently verified configured HOL-to-MM0 translation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

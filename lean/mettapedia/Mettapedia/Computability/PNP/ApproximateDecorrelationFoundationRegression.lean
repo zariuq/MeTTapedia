@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFoundation
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFoundation
 
 /-!
 # Regression wrappers for finite-count foundations used by approximate decorrelation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ApproximateDecorrelationObstructionRegression
 

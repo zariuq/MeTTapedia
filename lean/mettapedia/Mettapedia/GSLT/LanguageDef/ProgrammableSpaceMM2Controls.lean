@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2
+
+@[expose] public section
 
 /-!
 # Source controls for one-shot and standing MM2 programmes
@@ -188,3 +192,5 @@ theorem standing_eventually_never_quiescent (consumerFirst : Bool) (later : Nat)
   exact Option.some_ne_none _
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Controls
+
+end

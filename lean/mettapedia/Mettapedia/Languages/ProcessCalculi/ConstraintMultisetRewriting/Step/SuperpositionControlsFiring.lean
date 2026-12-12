@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionFiring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionFiring
 
 /-!
 # Control: the empty clause from `{p(a), ¬p(x)}` on the shared step
@@ -19,6 +21,8 @@ Two clauses are stored: `p(a) ≈ ⊤` at occurrence `0` and `p(x₀) ≉ ⊤` a
   `notAbove_every_refused`, `notAbove_closure_admitted`): `x₁ ⋡ x₀` holds at the most general
   unifier of the empty problem and fails at the instance `x₁ ↦ p(x₀)`; its closure is admitted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

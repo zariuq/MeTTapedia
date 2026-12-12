@@ -1,7 +1,13 @@
-import Mettapedia.Languages.VibeITP.Native.ComputedArithmetic
-import Mettapedia.Languages.VibeITP.Presentation.KernelControls
+module
 
+public import Mettapedia.Languages.VibeITP.Native.ComputedArithmetic
+import all Mettapedia.Languages.VibeITP.Native.ComputedArithmetic
+public import Mettapedia.Languages.VibeITP.Presentation.KernelControls
+import all Mettapedia.Languages.VibeITP.Presentation.KernelControls
 /-! Positive and negative uses of computed evidence inside actual Vibe rules. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

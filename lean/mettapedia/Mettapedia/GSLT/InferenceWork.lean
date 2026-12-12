@@ -1,8 +1,10 @@
-import Mettapedia.Machines.Cursor
-import Mettapedia.GSLT.Dynamics.GuardedWork
-import Mettapedia.GSLT.Dynamics.GuardedCursor
-import Mettapedia.GSLT.Dynamics.ValuedAgenda
-import Mettapedia.GSLT.Core.ResumableGivenClause
+module
+
+public import Mettapedia.Machines.Cursor
+public import Mettapedia.GSLT.Dynamics.GuardedWork
+public import Mettapedia.GSLT.Dynamics.GuardedCursor
+public import Mettapedia.GSLT.Dynamics.ValuedAgenda
+public import Mettapedia.GSLT.Core.ResumableGivenClause
 
 /-!
 # Guarded, valued, resumable inference work
@@ -30,3 +32,5 @@ not receive an unconditional license. Native implementations still discharge
 their local realization and ownership obligations. Neither this import nor
 the reference instance certifies a textual MeTTa compiler or a C ABI.
 -/
+
+@[expose] public section

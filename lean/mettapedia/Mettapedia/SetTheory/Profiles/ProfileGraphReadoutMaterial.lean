@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutSubstitution
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphCurrentMaterial
-import Mettapedia.SetTheory.CarveOuts.WellFoundedReadout
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphCurrentMaterial
+public import Mettapedia.SetTheory.CarveOuts.WellFoundedReadout
 
 /-!
 # Current hyperset observations and the partial Foundation reading
@@ -15,6 +17,9 @@ equality on that domain. It does not reflect full future equality from one
 current picture. Cyclic values are outside the domain, rather than mapped
 to an empty value by this partial reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

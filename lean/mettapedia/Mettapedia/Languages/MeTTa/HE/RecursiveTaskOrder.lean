@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveCorrectness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveCorrectness
 
 /-!
 # Well-founded dependencies of retained evaluator requests
@@ -8,6 +10,9 @@ or a finite traversal moves to a lower layer, or its remaining list shortens.
 The order does not require source evaluation to terminate without fuel.
 Continuation requests use the retained selected results, including bindings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerProofs
-import Mettapedia.Logic.HOL.IndexedConstructorInduction
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerProofs
+public import Mettapedia.Logic.HOL.IndexedConstructorInduction
 
 /-!
 # Original admitted constructor cases in retained indexed induction
@@ -11,6 +13,9 @@ the result-index equation with `Reading.resultProof`; it does not assume a
 layer-closure theorem. Primitive constructor injectivity is discharged by the
 selected representation profile separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -46,21 +51,21 @@ theorem inventoryArguments_sourceArguments
       (sourceArguments block registered occurrence arguments) = arguments :=
   cast_back (fields_get reading (codes block registered) occurrence) arguments
 
-private theorem subst_field_transport (family : List (Ty Base) → Ty Base)
+theorem subst_field_transport (family : List (Ty Base) → Ty Base)
     {first second : List (Ty Base)} (same : first = second) (images : Subst Const Γ Ξ)
     (term : Term Const Γ (family second)) :
     HOL.subst images (same.symm ▸ term) = same.symm ▸ HOL.subst images term := by
   cases same
   rfl
 
-private theorem applyArguments_transport {first second : List (Ty Base)} (same : first = second)
+theorem applyArguments_transport {first second : List (Ty Base)} (same : first = second)
     (condition : Term Const Ξ (handlerType second)) (arguments : Arguments Const Ξ first) :
     applyArguments first (same.symm ▸ condition) arguments =
       applyArguments second condition (same ▸ arguments) := by
   cases same
   rfl
 
-private theorem applyFields_transport {first second : List (Ty Base)} (same : first = second)
+theorem applyFields_transport {first second : List (Ty Base)} (same : first = second)
     {result : Ty Base} (function : Term Const Ξ (FunctionType second result))
     (arguments : Arguments Const Ξ first) :
     applyFields first (same.symm ▸ function) arguments =
@@ -160,7 +165,7 @@ private theorem comp_assoc {Φ Ψ Θ Ω : Ctx Base}
   funext type entry
   exact HOL.subst_comp third second (first entry)
 
-private theorem allowed_after_recompile {Ω : Ctx Base}
+theorem allowed_after_recompile {Ω : Ctx Base}
     (images0 : Subst Const Γ Ξ) (images : Subst Const Ξ Ω)
     (occurrence : Fin ((codes block registered).map reading.fields).length) :
     (((inventory block registered guards rho numeral).subst images0).subst images).allowed occurrence =
@@ -172,7 +177,7 @@ private theorem allowed_after_recompile {Ω : Ctx Base}
     subst_field_transport handlerType (fields_get reading (codes block registered) occurrence) images,
     guards.compile_subst, guards.compile_subst, comp_assoc]
 
-private theorem result_after_recompile {Ω : Ctx Base}
+theorem result_after_recompile {Ω : Ctx Base}
     (images0 : Subst Const Γ Ξ) (images : Subst Const Ξ Ω)
     (occurrence : Fin ((codes block registered).map reading.fields).length) :
     (((inventory block registered guards rho numeral).subst images0).subst images).result occurrence =

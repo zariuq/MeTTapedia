@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardInstall
-import Mettapedia.Machines.TIsa.StoreInstructions.OccurrenceMask
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardInstall
+public import Mettapedia.Machines.TIsa.StoreInstructions.OccurrenceMask
+
+@[expose] public section
 
 /-!
 # The private occurrence mask
@@ -116,3 +120,5 @@ theorem Geometry.stable_after_marks (space : Geometry term map frame agenda trai
       stable.directory.occurrences.kept run (fun i => Covered.separate space.tableApart.symm (Covered.word table i) wrote)⟩⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMemory
+
+end

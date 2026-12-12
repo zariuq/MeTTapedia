@@ -1,24 +1,29 @@
-import Mettapedia.Machines.TIsa.X86TypedShiftBlock
+module
+
+public import Mettapedia.Machines.TIsa.X86TypedShiftBlock
 
 /-! A signed typed shift initializes an absent destination and preserves its frame. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86TypedShiftBlock.Controls
 open _root_.X86Registers X86RegisterRefinement X86RegisterEncoding X86Execution
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def instruction : Instruction := ⟨.rightSigned,true,2,1,31,by decide⟩
-private def raw : List Nat := [0x48,0x89,0xf2,0xc1,0xfa,0x1f,0x48,0x63,0xd2]
+def instruction : Instruction := ⟨.rightSigned,true,2,1,31,by decide⟩
+def raw : List Nat := [0x48,0x89,0xf2,0xc1,0xfa,0x1f,0x48,0x63,0xd2]
 private def values (value : Word) (register : Fin 12) : Word := if register = 1 then value else 0
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 9).map (fun index => (4096 + index,BitVec.ofNat 8 ((raw[index]?).getD 0)))
 
-private def before (value : Word) : State :=
+def before (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

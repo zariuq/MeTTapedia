@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
-import Mettapedia.Logic.HOL.ProofSyntaxModulo
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
+public import Mettapedia.Logic.HOL.ProofSyntaxModulo
 
 /-!
 # Proofs modulo conversion in Kripke–Henkin general models
@@ -13,6 +15,8 @@ Every proof modulo the defining equations is sound in every such model where the
 A conversion step keeps the denotation (`sourceStep_denote`), and instantiating a universal quantifier uses that every
 term denotes an admissible value (`term_closed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

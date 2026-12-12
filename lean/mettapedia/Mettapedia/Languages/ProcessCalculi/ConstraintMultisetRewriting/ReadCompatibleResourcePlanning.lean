@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceSchedules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadPortPushouts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceSchedules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadPortPushouts
 
 /-!
 # Resource planning with source-compatible read ports
@@ -14,6 +16,8 @@ This refines the instance carrier of `ResourceInteraction.System`. It adds
 no transition calculus. Its observation is a complete sequential resource
 bag, not physical identity or a quotient of concurrent traces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

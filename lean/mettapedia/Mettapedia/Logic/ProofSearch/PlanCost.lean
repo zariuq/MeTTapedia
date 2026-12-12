@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.PlanExpansion
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+module
+
+public import Mettapedia.Logic.ProofSearch.PlanExpansion
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 
 /-!
 # Displayed accounting of the same branching proof plan
@@ -14,6 +16,8 @@ The account is not a semantic rule grade. Expansion preserves an account only wh
 the actual inner-plus-outer charges. Equality of proofs alone does not imply
 equality of accounts.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

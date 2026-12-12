@@ -1,6 +1,8 @@
-import Mettapedia.Machines.OrderedBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
-import Mettapedia.Languages.MeTTa.HE.LetChainResumption
+module
+
+public import Mettapedia.Machines.OrderedBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+public import Mettapedia.Languages.MeTTa.HE.LetChainResumption
 
 /-!
 # Ordered HE return boundaries and retained return obligations
@@ -14,6 +16,9 @@ remaining evaluator fuel, and live-context list. The declaration space and
 grounded dispatcher are fixed parameters of this return-stage model. It is
 not yet an extraction or lifetime proof for a native cursor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelEvents
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelEvents
 
 /-!
 # Least-context transitions of the actual scoped rho event system
@@ -9,6 +11,9 @@ rather than supplied by an execution. Every competing bound has the same
 least label and reaction residue. Identity-labelled transitions agree in
 both directions with the independently authored permitted-path events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

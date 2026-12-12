@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.RuleModuleSourceDefs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.MM0.RuleModuleSourceDefs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # Source-Bound Soundness — Slice 01 (Rows 0–95)
@@ -22,6 +26,32 @@ open Mettapedia.Languages.MM0.RuleModuleSourceDataDefs
 open Mettapedia.Languages.MM0.RuleModuleSourceMmbDefs
 open Mettapedia.Languages.MM0.RuleModuleSourceSemDefs
 open Mettapedia.Languages.MM0.RuleModuleSourceDefs
+
+private theorem dsSingleZeroRead : dsSingle? .z = some (.bit .b1 .z) := by
+  rw [dsSingle?]
+
+private theorem dsSingleB0Read (n : MM0Nat) :
+    dsSingle? (.b0 n) = (natPred? (.b0 n)).bind (fun pk => (dsSingle? pk).map (dsPushFn .b0)) := by
+  conv_lhs => rw [dsSingle?]
+  split <;> rename_i h <;> simp only [h, Option.bind_none, Option.bind_some]
+
+private theorem dsSingleB1Read (n : MM0Nat) :
+    dsSingle? (.b1 n) = (natPred? (.b1 n)).bind (fun pk => (dsSingle? pk).map (dsPushFn .b0)) := by
+  conv_lhs => rw [dsSingle?]
+  split <;> rename_i h <;> simp only [h, Option.bind_none, Option.bind_some]
+
+private theorem dsMaskZeroRead : dsMask? .z = some .z := by
+  rw [dsMask?]
+
+private theorem dsMaskB0Read (n : MM0Nat) :
+    dsMask? (.b0 n) = (natPred? (.b0 n)).bind (fun pk => (dsMask? pk).map (dsPushFn .b1)) := by
+  conv_lhs => rw [dsMask?]
+  split <;> rename_i h <;> simp only [h, Option.bind_none, Option.bind_some]
+
+private theorem dsMaskB1Read (n : MM0Nat) :
+    dsMask? (.b1 n) = (natPred? (.b1 n)).bind (fun pk => (dsMask? pk).map (dsPushFn .b1)) := by
+  conv_lhs => rw [dsMask?]
+  split <;> rename_i h <;> simp only [h, Option.bind_none, Option.bind_some]
 
 def slice01Idxs : List (Fin mm0Rows.length) :=
   [
@@ -50,9 +80,11 @@ theorem slice01_rows_sound {Rel : Set (FAtom (Fin mm0Rows.length))} :
     natEqFn, natLtFn, dsPushFn, bitOrFn,
     bitAndFn, bitAndnotFn, dsOrFn, dsAndFn,
     dsAndnotFn, dsEqFn, dsIsZeroFn, dsDisjointFn,
-    dsSubsetFn, dsSingle?, dsSingle?_b0, dsSingle?_b1,
-    dsMask?, dsMask?_b0, dsMask?_b1, dsBelow?,
+    dsSubsetFn, dsSingleZeroRead, dsSingleB0Read, dsSingleB1Read,
+    dsMaskZeroRead, dsMaskB0Read, dsMaskB1Read, dsBelow?, Option.bind_none,
     nsEqFn
   ]
 
 end Mettapedia.Languages.MM0.RuleModuleSourceSlice01
+
+end

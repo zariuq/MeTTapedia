@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.KeyFrontCompleteness
-import Mettapedia.Machines.Cursor.TermPathPosting
+module
+
+public import Mettapedia.Machines.Cursor.KeyFrontCompleteness
+public import Mettapedia.Machines.Cursor.TermPathPosting
 
 /-!
 # Ordinary structural terms inhabit the front-range interface
@@ -13,6 +15,8 @@ Rigid scalar ranks here are natural labels. A dialect adapter must separately
 preserve its admitted scalar order and stop fronts at non-identity equality.
 This does not verify the C term-universe encoding or alpha-normalization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

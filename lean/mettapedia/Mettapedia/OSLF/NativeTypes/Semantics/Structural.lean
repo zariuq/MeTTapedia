@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeIntroduction
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeTransport
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeIntroduction
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeTransport
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

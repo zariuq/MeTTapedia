@@ -1,197 +1,199 @@
+module
+
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.StepCases
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PredicateAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenStep
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.FindallCopy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariantRenaming
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallCopyBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallResidualVariantBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerValueBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenCallStep
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallEntryBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallFrameZipperBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActiveControlContextBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductActiveControlEmbeddingBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCollectionBoundedProductBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallEntryPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallChainBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallPrefixInductionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundNestedCallRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootRejectedPrefixRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMaterializedOperandRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterTraceRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledFirstLiveRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallClosedBankBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallClosedBankUnifyBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionExitBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallVariantExitPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallBagAlphaBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerOriginBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerResourceBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologDisjunctionStepBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerResourceBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerExitBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallLocalLiveCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAlphaFreshFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallEntryBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallStepBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionUnifyTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedUnifyTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAdministrativeTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionFailurePayloadTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPostFailureActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFailureRebaseRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionExhaustedPayloadCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionFailureTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRecursiveCallPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallPrefilterBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeTaskActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeStepActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologTaskContinuationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologControlSegmentSpineBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeProductActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivatedProductStepBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductSchedulingBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSourceProductContextBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSpinedSourceActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceContextBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAltBankCharacterization
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedRetainedPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerPropagationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledHistoryBuildBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadLandingBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadLandingRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSelectedHeadOffsetBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessCarrierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledSuccessPrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionPullBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionPullRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledRejectionReachabilityRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedAnswerBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerValueBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerVisibilityBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundPublicAnswerRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSegmentedProductStepBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalMguSimulation
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRuntimeDecode
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPartialCompoundProvenanceRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractEncodingBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSequentialMgu
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterScanBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterCallBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCursorAlternativeBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCursorAlternativeBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCallFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguValuation
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguOpenAgreement
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguTopology
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguExecutableOpenFactor
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguDirectSimulation
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariant
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationUnifierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationFailureBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeadFailureContinuationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureBacktrackingBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureExhaustedResourceTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalRuntimeReading
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBooleanAliasSafety
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalAlpha
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationMacro
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.BarrierCache
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Reachability
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Simulation
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerDesugaring
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerProgramDesugaring
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ObservationAgreement
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenBindingAgreement
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFreshness
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeFreshening
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeCollectionAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedBranchAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedSharedResultAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerCounter
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFuel
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGeneratedNames
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFinalization
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenOrderedStep
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ReaderAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PettaClawHistory
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.HostProvenance
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenOrdered
-import Mettapedia.Languages.MeTTa.PLeaTTa.SubstEngine
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostMachine
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostReplay
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAliasFinalizationAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerSubstitutionAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGoalSubstitutionAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTranslationSupportAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologResidualForestBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalTermForestBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalControlCarryBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallTailForestBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTraceSemantics
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTermAlgebra
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologMgu
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologResolver
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCopy
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologGoalSemantics
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.StepCases
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PredicateAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenStep
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.FindallCopy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariantRenaming
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallCopyBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallResidualVariantBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerValueBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenCallStep
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallEntryBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallFrameZipperBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActiveControlContextBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductActiveControlEmbeddingBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCollectionBoundedProductBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallEntryPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallChainBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallPrefixInductionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundNestedCallRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootRejectedPrefixRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMaterializedOperandRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterTraceRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledFirstLiveRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallClosedBankBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallClosedBankUnifyBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionExitBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallVariantExitPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallBagAlphaBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerOriginBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerResourceBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologDisjunctionStepBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerResourceBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerExitBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallLocalLiveCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAlphaFreshFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallEntryBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallStepBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionUnifyTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedUnifyTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAdministrativeTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionFailurePayloadTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPostFailureActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFailureRebaseRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionExhaustedPayloadCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionFailureTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRecursiveCallPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallPrefilterBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeTaskActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeStepActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologTaskContinuationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologControlSegmentSpineBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeProductActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivatedProductStepBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductSchedulingBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSourceProductContextBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSpinedSourceActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceContextBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAltBankCharacterization
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedRetainedPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerPropagationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledHistoryBuildBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadLandingBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadLandingRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSelectedHeadOffsetBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessCarrierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledSuccessPrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionPullBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionPullRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledRejectionReachabilityRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedAnswerBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerValueBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerVisibilityBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundPublicAnswerRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSegmentedProductStepBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalMguSimulation
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRuntimeDecode
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPartialCompoundProvenanceRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractEncodingBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSequentialMgu
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterScanBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterCallBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCursorAlternativeBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCursorAlternativeBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCallFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguValuation
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguOpenAgreement
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguTopology
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguExecutableOpenFactor
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguDirectSimulation
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariant
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationUnifierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationFailureBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeadFailureContinuationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureBacktrackingBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureExhaustedResourceTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalRuntimeReading
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBooleanAliasSafety
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalAlpha
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationMacro
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.BarrierCache
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Reachability
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Simulation
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerDesugaring
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerProgramDesugaring
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ObservationAgreement
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenBindingAgreement
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFreshness
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeFreshening
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeCollectionAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedBranchAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedSharedResultAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerCounter
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFuel
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGeneratedNames
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFinalization
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenOrderedStep
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ReaderAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PettaClawHistory
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.HostProvenance
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenOrdered
+public import Mettapedia.Languages.MeTTa.PLeaTTa.SubstEngine
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostMachine
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostReplay
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAliasFinalizationAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerSubstitutionAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGoalSubstitutionAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTranslationSupportAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologResidualForestBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalTermForestBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalControlCarryBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallTailForestBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTraceSemantics
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTermAlgebra
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologMgu
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologResolver
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCopy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologGoalSemantics
 
 -- Non-reflexive primitive unification through the materialized q(7) call.
 
@@ -211,8 +213,228 @@ import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologGoalSemantics
 
 -- Exact scheduled answer-to-successful-head operational composition.
 
+import all Mettapedia.Tools.AuditStandardAxioms
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.StepCases
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PredicateAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenStep
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.FindallCopy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariantRenaming
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallCopyBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallResidualVariantBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerValueBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenCallStep
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallEntryBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallFrameZipperBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActiveControlContextBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductActiveControlEmbeddingBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCollectionBoundedProductBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallEntryPayloadBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallChainBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallPrefixInductionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundNestedCallRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledPayloadBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootRejectedPrefixRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMaterializedOperandRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterTraceRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledFirstLiveRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallClosedBankBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallClosedBankUnifyBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionExitBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitPayloadBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallVariantExitPayloadBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallBagAlphaBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerOriginBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerResourceBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologDisjunctionStepBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerResourceBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerExitBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallLocalLiveCatchupBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAlphaFreshFrontierBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallEntryBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallStepBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionUnifyTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedUnifyTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAdministrativeTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionFailurePayloadTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPostFailureActivationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFailureRebaseRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionExhaustedPayloadCatchupBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionFailureTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRecursiveCallPayloadBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallPrefilterBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeActivationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeTaskActivationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeStepActivationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologTaskContinuationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologControlSegmentSpineBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeProductActivationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivatedProductStepBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductSchedulingBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSourceProductContextBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSpinedSourceActivationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceContextBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAltBankCharacterization
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedRetainedPayloadBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerPropagationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledHistoryBuildBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadLandingBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadLandingRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSelectedHeadOffsetBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessCarrierBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledSuccessPrefixBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionPullBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionPullRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledRejectionReachabilityRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedAnswerBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerValueBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerVisibilityBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundPublicAnswerRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadCatchupBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadActivationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSegmentedProductStepBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalMguSimulation
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRuntimeDecode
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPartialCompoundProvenanceRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractEncodingBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSequentialMgu
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterScanBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallPayloadBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterCallBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCursorAlternativeBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCursorAlternativeBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCallFrontierBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguValuation
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguOpenAgreement
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguTopology
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguExecutableOpenFactor
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguDirectSimulation
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationUnifierBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationFailureBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeadFailureContinuationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureBacktrackingBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureExhaustedResourceTransitionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceActivationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalRuntimeReading
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBooleanAliasSafety
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalAlpha
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationMacro
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.BarrierCache
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Reachability
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Simulation
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractRegression
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerDesugaring
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerProgramDesugaring
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ObservationAgreement
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenBindingAgreement
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFreshness
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeFreshening
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeCollectionAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedBranchAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedSharedResultAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerCounter
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFuel
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGeneratedNames
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFinalization
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenOrderedStep
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ReaderAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PettaClawHistory
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.HostProvenance
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenOrdered
+import all Mettapedia.Languages.MeTTa.PLeaTTa.SubstEngine
+import all Mettapedia.Languages.MeTTa.PLeaTTa.HostMachine
+import all Mettapedia.Languages.MeTTa.PLeaTTa.HostReplay
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAliasFinalizationAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerSubstitutionAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGoalSubstitutionAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTranslationSupportAdequacy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologResidualForestBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalTermForestBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalControlCarryBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallTailForestBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTraceSemantics
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTermAlgebra
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologMgu
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologResolver
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCopy
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologGoalSemantics
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
+
 /-! Materialized clause-body operands across packet-free cut commitment. -/
 
 /-! Retained-resource alternative-bank pull characterizations. -/
 
 #audit_standard_axioms [Mettapedia.Languages.MeTTa.PLeaTTa]
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachTemplatePublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachTemplatePublication
 
 /-!
 # One publication of independently reusable schema values
@@ -9,6 +11,9 @@ All private names in a value remain private to its later uses. This is
 the publication stage; a caller collecting answers must retain its complete
 query certificate at the same admission cut.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

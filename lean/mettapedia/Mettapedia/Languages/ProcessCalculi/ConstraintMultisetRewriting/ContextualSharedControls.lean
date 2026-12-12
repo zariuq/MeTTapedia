@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSharedApplication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingControls
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceInstantiation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSharedApplication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingControls
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceInstantiation
 
 /-!
 # Executed contextual applications on the shared store
@@ -10,6 +12,8 @@ existing store operations, then run the reference-only graft. They exercise
 symbolic images, reordered and repeated parameters, application under an
 object binder, and scope and arity refusals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
-import Mettapedia.GSLT.Dynamics.ContextIndexedSwitching
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
+public import Mettapedia.GSLT.Dynamics.ContextIndexedSwitching
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Scoped multi-hole contexts across execution representations
@@ -17,6 +19,8 @@ rollback), publication and cancellation are explicit boundary operations.
 This is a context-assembly fragment, not the concurrent rho reaction scheduler,
 the source rho compiler, or the semantics of a MeTTa quotation form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

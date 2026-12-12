@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ExpressionSourceExecution
-import Mettapedia.Languages.C11.ExpressionEventHistory
+module
+
+public import Mettapedia.Languages.C11.ExpressionSourceExecution
+public import Mettapedia.Languages.C11.ExpressionEventHistory
 
 /-!
 # Source histories realized by retained expression execution
@@ -15,6 +17,8 @@ The located, call-free integer syntax remains the declared source profile.
 These finite-expression results do not assert termination of arbitrary C
 programs or grant authority for external effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

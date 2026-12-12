@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ExecutionInvariant
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgram
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ExecutionInvariant
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgram
 
 /-!
 # One directed-reduction episode with the normal-profile continuation
@@ -9,6 +11,9 @@ The episode stops at the new normal-next continuation. Its source native
 term stays fixed, and every successful return carries one genuine directed
 step. Global evaluator prefixes are composed outside this local episode.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -20,6 +25,7 @@ open Presentation TypedEquality TypedEquality.Normalization
 open SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
 open ContextStack
+open SourceLanguage.HeadSeparation
 
 def nextContinuation : MClosed := nodeC NormalProgram.nextTag []
 

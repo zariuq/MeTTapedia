@@ -1,6 +1,10 @@
-import Lean
+module
+
+public import Lean
 
 /-! A source fixture for command replay across local, global and scoped notation. -/
+
+@[expose] public section
 
 namespace FrontendScopeFixture
 

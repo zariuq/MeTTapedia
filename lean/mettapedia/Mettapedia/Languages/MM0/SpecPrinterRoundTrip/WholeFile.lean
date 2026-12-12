@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MM0.SpecPrinterRoundTrip.Stage2MathPrinter
-import Mettapedia.Languages.MM0.SpecParserSoundness
+module
+
+public import Mettapedia.Languages.MM0.SpecPrinterRoundTrip.Stage2MathPrinter
+public import Mettapedia.Languages.MM0.SpecParserSoundness
+
+public meta import Mettapedia.Languages.MM0.SpecPrinterRoundTrip.Stage2MathPrinter
+import all Mettapedia.Languages.MM0.SpecPrinterRoundTrip.Stage2MathPrinter
+public meta import Mettapedia.Languages.MM0.SpecParserSoundness
+import all Mettapedia.Languages.MM0.SpecParserSoundness
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Whole-File Kernel `SpecificationEntry` Printer & End-to-End Round-Trip (Phase D.4, Layer 3)
@@ -2299,3 +2327,5 @@ theorem printSpecEntries_verify_sound
   exact ⟨hver, hruns, hwfT, hax⟩
 
 end Mettapedia.Languages.MM0.SpecPrinterRoundTrip
+
+end

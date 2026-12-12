@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternMeaning
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternLaws
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternMeaning
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternLaws
 
 /-!
 # Exact meaning of the compiler's native constructor graph
@@ -10,6 +12,8 @@ carrier, arbitrary finite source trees, and the actual standard primitive.
 It does not assert that the passive-pattern evaluator implements a computed
 binding pattern, nor decide which open substitutions a runtime enumerates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

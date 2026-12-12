@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13TraceCaptureImageBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13TraceCaptureImageBudgetObstruction
 
 /-!
 # Regression checks for the PNP v13 trace-capture image-budget obstruction
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13TraceCaptureImageBudgetObstructionRegression
 

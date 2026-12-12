@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadBindings
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadBindings
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Representing a guest contraction under the generated control tags
 
@@ -6,6 +10,9 @@ A guest whose binder positions are already filled, whose names are
 resolved, and whose applications use their explicit-substitution form
 retains its operational row when embedded under the machine constructor.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -14,7 +21,7 @@ open Control.AuthoredEvaluation (Spec)
 open SourceInventory
 open LanguageDef.ModuleSource
 open private params_found from Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 /-- Fixed points of the three guest spelling passes. This tests the source
 pattern against its own signature, before it acquires a machine address. -/

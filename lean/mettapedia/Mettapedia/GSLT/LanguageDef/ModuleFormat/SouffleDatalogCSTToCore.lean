@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCorePrinter
-import Mettapedia.GSLT.Parsing.DeclaredConstructorReifier
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCorePrinter
+public import Mettapedia.GSLT.Parsing.DeclaredConstructorReifier
 
 /-! Executable CST-to-Core construction joined to original source evidence.
 This fold is independent of source derivation objects. Exact parser replay
 must precede its use as a source reading: reification alone does not authorize
 terminal spellings or structural spans. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

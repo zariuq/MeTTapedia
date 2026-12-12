@@ -1,7 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.EquationAdmission
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableEvaluationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.EquationAdmission
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableEvaluationControls
+import all Init.Prelude
 
 /-! # Positive and separating controls for computed equation admission -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32ActivationReplayCertificate
-import Mathlib.Algebra.Order.BigOperators.Group.List
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32ActivationReplayCertificate
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+
+@[expose] public section
 
 /-!
 # Finite batches of binary32 activation replay certificates
@@ -133,3 +137,5 @@ end
 end Float32ActivationReplayBatchCertificate
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

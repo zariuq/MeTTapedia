@@ -1,0 +1,4 @@
+; Work backward to expose the inputs; use the two functions in order.
+(prop P) (prop Q) (prop R)
+(claim imp-trans (implies (implies P Q) (implies (implies Q R) (implies P R)))
+  (intro f (intro g (intro x (apply g (apply f x))))))

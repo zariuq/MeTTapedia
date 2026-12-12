@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ProfileRecoveryContract
-import Mettapedia.Machines.HierarchyCompactionContract
-import Mettapedia.Machines.HandleNameDomain
-import Mettapedia.Machines.CollectorEvacuation
+module
+
+public import Mettapedia.Machines.ProfileRecoveryContract
+public import Mettapedia.Machines.HierarchyCompactionContract
+public import Mettapedia.Machines.HandleNameDomain
+public import Mettapedia.Machines.CollectorEvacuation
 
 /-!
 Concrete witnesses to missing links in four original draft runtime contracts.
@@ -9,6 +11,8 @@ The historical rules remain executable beside the repaired interfaces.  The
 old declarations still exhibit their defects; new theorems check closure-aware
 admission, owner isolation, and exact ordered transport.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.RuntimeContractReviewWitnesses
 

@@ -1,6 +1,8 @@
-import Mathlib.Logic.Relation
-import Mathlib.Tactic
-import Mettapedia.Languages.MeTTa.TensorDSL.Valence
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic
+public import Mettapedia.Languages.MeTTa.TensorDSL.Valence
 
 /-!
 # MeTTa Tensor DSL Reduction and Equality
@@ -8,6 +10,8 @@ import Mettapedia.Languages.MeTTa.TensorDSL.Valence
 Formal one-step reduction rules (structural/algebraic) and an induced
 equivalence relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.TensorDSL
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
 
 /-!
 # Portable module text through the shared MeTTa reader
@@ -16,6 +18,8 @@ distinct from the historical BNFC and upstream Rust theory-builder grammars.
 It supplies textual transport, not execution authority or a claim that those
 other grammars have been implemented.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,7 +64,8 @@ mutual
         rfl
 end
 
-private def codepoint? : Term → Option Char
+/-- Decode a wire natural only when it represents a Unicode scalar exactly. -/
+def codepoint? : Term → Option Char
   | .natural value =>
       if (Char.ofNat value).toNat = value then some (Char.ofNat value) else none
   | _ => none
@@ -78,8 +83,8 @@ def string? : Term → Option String
 @[simp] theorem string_roundtrip (value : String) : string? (string value) = some value := by
   rfl
 
-private def reserved (head : String) : Bool :=
-  ["module:codepoints", "module:symbol", "module:application"].contains head
+local notation "reserved" => (fun head : String =>
+  List.contains ["module:codepoints", "module:symbol", "module:application"] head)
 
 mutual
   def escape : Term → Term
@@ -156,7 +161,7 @@ mutual
             cases h : reserved head <;> simp_all
           have different : head ≠ "module:codepoints" ∧ head ≠ "module:symbol" ∧
               head ≠ "module:application" := by
-            simpa [reserved, List.contains_cons, List.contains_nil] using notReserved
+            simpa [List.contains_cons, List.contains_nil] using notReserved
           unfold unescape?
           simp [different.1, different.2.1, different.2.2,
             unescapeMany_escapeMany arguments]
@@ -269,8 +274,8 @@ end
 def document (value : Term) : Atom :=
   .expression [.symbol "module:document", CettaWireAtom.encode (escape value)]
 
-private def program (value : Term) : SpaceSemantics.Program :=
-  { equations := [], declarations := [], facts := [document value], layout := [.fact] }
+local notation "program" => (fun value =>
+  SpaceSemantics.Program.mk [] [] [] [document value] [SpaceSemantics.FormKind.fact])
 
 /-- Rendering uses the ordinary, independently implemented MeTTa text renderer. -/
 def render? (value : Term) : Option String := ReadAfterRender.renderProgram? (program value)
@@ -305,10 +310,10 @@ def render (value : Term) : String := (render? value).get (render_defined value)
 theorem read_render_of_some (value : Term) (source : String)
     (rendered : render? value = some source) : read? source = some value := by
   have parsed := ReadAfterRender.read_render rendered (by
-    simp [program, SpaceSemantics.loadedAtoms, SpaceSemantics.loadedAtoms.go,
+    simp [SpaceSemantics.loadedAtoms, SpaceSemantics.loadedAtoms.go,
       ReadAfterRender.AllExpressions, document])
   change SpaceSemantics.readProgram source = .ok (program value) at parsed
-  simp [read?, parsed, program, document, Except.toOption]
+  simp [read?, parsed, document, Except.toOption]
 
 
 @[simp] theorem read_render (value : Term) : read? (render value) = some value :=

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.DefinitionConversionKernel
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.GSLT.LanguageDef.InferenceABTWireRefinement
+module
+
+public import Mettapedia.Languages.Megalodon.DefinitionConversionKernel
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.GSLT.LanguageDef.InferenceABTWireRefinement
 
 /-!
 # Exact wire refinement for the Megalodon definition canary
@@ -10,6 +12,9 @@ then transported through the exact CeTTa carrier.  The physical runtime model
 uses the same decoded definition, goal, proof tree, constructor vocabulary,
 and side-condition semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastCoordinates
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastCoordinates
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+import Batteries.Tactic.OpenPrivate
+meta import Batteries.Tactic.OpenPrivate
+import all Mettapedia.Languages.MeTTa.HE.EquationFreshening
+
+@[expose] public section
 
 /-!
 # Coordinates retained by a reached raw cast
@@ -26,7 +33,7 @@ open QueryBindingProjection.SourceSupport (match_support merge_support)
 open Mettapedia.Machines.ReadOnlyQuery (run)
 open HEImportedPullApplicability (TypeSource)
 open TypeReadSupply (Supply)
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 theorem atom_coordinates_agree (p q : Equiv.Perm String) (live : List String) (atom : Atom)
     (known : atomVariables atom ⊆ live) (agrees : ∀ name ∈ live, p name = q name) :
@@ -185,3 +192,5 @@ theorem reports_supported (request : Request) (decision : Decision) :
 #print axioms reports_supported
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCast
+
+end

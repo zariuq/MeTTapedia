@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredClassified
-import Mettapedia.CategoryTheory.InternalCategoryPathMaps
-import Mettapedia.GSLT.Core.LambdaTheory
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredClassified
+public import Mettapedia.CategoryTheory.InternalCategoryPathMaps
+public import Mettapedia.GSLT.Core.LambdaTheory
 
 /-!
 # Names, terms and retained events in the actual quotient-clone model
@@ -16,6 +18,9 @@ composable-edge pullback. Its one-edge endpoint image is compared with the
 actual classified reduction. This concrete model is not identified with a
 free finite-limit/closed guest presentation by the path construction alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

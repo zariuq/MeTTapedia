@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.TemporalRTRLInfluence
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OptimizerTransport
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Sequences
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.TemporalRTRLInfluence
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OptimizerTransport
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Sequences
 
 /-!
 # Recurrent-gradient horizon bounds
@@ -26,6 +28,8 @@ The last fixture records the source's logical boundary: a large Jacobian norm
 is necessary for some forms of explosion but is not by itself sufficient for
 a particular temporal contribution to explode.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

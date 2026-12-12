@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.PrefixRunIndex
+module
+
+public import Mettapedia.Machines.Cursor.PrefixRunIndex
 
 /-!
 # Conditioned projection ranges from prepared prefix indexes
@@ -9,6 +11,8 @@ distinct-key array, not a newly filtered or sorted source projection. A
 missing prefix has a complete empty range. This is distinct from refusal of
 an unqualified layout or stale index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

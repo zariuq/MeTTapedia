@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
 
 /-!
 # Interpretations act on ordered certificate contexts
@@ -11,6 +13,9 @@ classifying context categories. It also preserves ordered proof-vector
 pairing exactly. No preservation of implication or a full internal logic is
 inferred from this finite-product fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

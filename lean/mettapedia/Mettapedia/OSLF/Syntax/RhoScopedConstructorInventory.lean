@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedInstanceReadout
-import Mettapedia.OSLF.Syntax.RhoScopedParallelInventory
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedInstanceReadout
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelInventory
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
 
 /-!
 # Complete scoped constructor arguments in finite process inventories
@@ -10,6 +12,9 @@ binder. Input and output argument readouts are injective on the source equation
 classes. Consequently an actual finite parallel inventory contains only
 finitely many such argument pairs, including open and reflective bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

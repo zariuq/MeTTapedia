@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
+module
+
+public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 
 /-!
 # Field-generic implicit equilibrium branches
@@ -9,6 +11,8 @@ its strict derivative at a declared base equilibrium, and invertibility of
 the state Jacobian determine a locally unique branch.  The branch derivative
 is the inverse-Jacobian sensitivity; it is not included as independent data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

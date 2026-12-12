@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityClauseTransfers
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRegularityTransfers
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityClauseTransfers
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRegularityTransfers
 
 /-!
 # Uniform-vorticity target-surface transfers
@@ -9,6 +11,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRegular
 Transfer lemmas between the concrete Navier-Stokes theorem surfaces and the
 uniform-vorticity continuation clauses/targets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

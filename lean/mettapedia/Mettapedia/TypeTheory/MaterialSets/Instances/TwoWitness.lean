@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Instances.ZFSet
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Instances.ZFSet
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Two witnesses for every membership
@@ -23,6 +25,8 @@ over `one = {∅}`:
   Over the constant fibre `{∅}` its members number two and the dependent sum
   has four elements, so the two are not equivalent (`no_sigmaSetEquiv`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILTypedEvidenceRoutes
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILTypedEvidenceRoutes
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationSyntax
 
 /-!
 # Proof-world interpretation of intrinsic candidate route programs
@@ -22,6 +24,9 @@ and a history-collapsing one.  Typed route syntax determines the structural
 action, but proof-world transport and reflection are additional capabilities;
 neither may be inferred from the route name alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

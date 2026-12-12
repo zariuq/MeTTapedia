@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraQuotient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerControls
 
 /-!
 # Infinite growing indexed-coalgebra controls
@@ -14,6 +16,9 @@ previous restriction. Receipts with different provenance remain distinct
 in the source while their indexed readings agree. These facts instantiate
 the general parameter-supported quotient construction, not indexed finality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

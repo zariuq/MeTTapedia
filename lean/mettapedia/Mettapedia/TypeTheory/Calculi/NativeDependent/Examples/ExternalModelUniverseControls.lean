@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelControls
 
 /-!
 # Generated dependent certificates on enlarged external carriers
@@ -9,6 +11,9 @@ function-indexed finite fibres. Common lifting retains the actual primitive
 headers, complete sum-elimination witness and exchanged variable readings.
 An incompatible annotation remains rejected after changing carrier sizes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

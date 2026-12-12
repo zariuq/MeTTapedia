@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
 
 /-!
 # Legacy structural model of minimal instructions
@@ -37,6 +39,9 @@ The minimal-metta spec defines interpreter state as a plan of
 `(<atom>, <bindings>)` pairs. Each instruction receives input bindings
 and produces output `(result_atom, result_bindings)` pairs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

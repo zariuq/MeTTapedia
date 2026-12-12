@@ -1,6 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterTypes
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterTypes
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterTypes
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public meta import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
+public meta import Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public meta import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Mixed-sort local binders distinguish dependency and function order
@@ -10,6 +18,9 @@ function parameters use outermost-first domains. Two unequal sorts expose
 the distinction: the generated function header types the actual nested
 binder body, while the unreversed header is rejected by independent typing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

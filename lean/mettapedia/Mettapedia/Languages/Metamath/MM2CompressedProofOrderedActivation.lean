@@ -1,10 +1,24 @@
-import Mettapedia.GSLT.Core.LinkedInventoryLoader
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeaderExecution
-import Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
-import Mettapedia.Languages.Metamath.MM2SourceActionExecution
-import Mettapedia.Languages.Metamath.MM2SourceActionKindDispatch
-import Mettapedia.Languages.Metamath.MM2Transformation
-import Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
+module
+
+public import Mettapedia.GSLT.Core.LinkedInventoryLoader
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeaderExecution
+public import Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
+public import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+public import Mettapedia.Languages.Metamath.MM2SourceActionKindDispatch
+public import Mettapedia.Languages.Metamath.MM2Transformation
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
+import all Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Languages.Metamath.MM2SourceActionKindDispatch
+import all Mettapedia.Languages.Metamath.MM2Transformation
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+
+@[expose] public section
 
 /-!
 # Ordered activation of the compressed MM2 verifier
@@ -45,27 +59,27 @@ def inputSurface (patterns : List Atom) : Atom :=
 def outputSurface (sinks : List Sink) : Atom :=
   .expression (.symbol "O" :: sinks.map sinkSurface)
 
-private def activationLocation : Atom :=
+def activationLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-source-compressed-proof-activate"]
 
 def loadLocation : Atom :=
   .expression [.symbol "04", .symbol "mm-source-compressed-rule-load"]
 
-private def finishLocation : Atom :=
+def finishLocation : Atom :=
   .expression [.symbol "05", .symbol "mm-source-compressed-rule-finish"]
 
 def sourceProofOwnerTemplate : Atom :=
   .expression
     [.symbol "mm-source-proof-owner", .var "source", .var "position"]
 
-private def sourceTheoremStatementTemplate : Atom :=
+def sourceTheoremStatementTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem", .var "theorem-site",
       .var "theorem-label", .var "theorem-typecode",
       .var "theorem-body", .var "theorem-proof",
       .var "theorem-separator", .var "theorem-terminator"]
 
-private def proofRequestTemplate : Atom :=
+def proofRequestTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-proof-request", .var "source",
       .var "position", .var "next-position",
@@ -83,7 +97,7 @@ def compressedDispatchReloadTemplate : Atom :=
     [.symbol "mm-reload-compressed-dispatch", .var "scope-owner",
       .var "proof-owner"]
 
-private def sourceCompressedDispatchReloadTemplate : Atom :=
+def sourceCompressedDispatchReloadTemplate : Atom :=
   .expression
     [.symbol "mm-reload-compressed-dispatch", .var "source",
       sourceProofOwnerTemplate]
@@ -91,14 +105,14 @@ private def sourceCompressedDispatchReloadTemplate : Atom :=
 /-- Verifier-owned opaque continuation used to arm a compact dispatch round.
 The source rows can request a reload, but only this static row can release the
 ordinary MM2 `exec` that implements it. -/
-private def compressedDispatchReloadCaptureTemplate : Atom :=
+def compressedDispatchReloadCaptureTemplate : Atom :=
   .expression [.symbol "mm-internal-compressed-dispatch-reload",
     .var "compressed-dispatch-reload-rule"]
 
-private def compressedDispatchReloadCaptureVariable : Atom :=
+def compressedDispatchReloadCaptureVariable : Atom :=
   .var "compressed-dispatch-reload-rule"
 
-private def preparedHeaderControlTemplate : Atom :=
+def preparedHeaderControlTemplate : Atom :=
   .expression
     [.symbol "mm-source-proof-control-prepared", .var "source",
       sourceProofOwnerTemplate, headerControlTemplate]
@@ -123,21 +137,21 @@ def compressedRuleLoadingTemplate : Atom :=
       .var "position", sourceProofOwnerTemplate, headerControlTemplate,
       .var "rule-position"]
 
-private def initialLoadingTemplate : Atom :=
+def initialLoadingTemplate : Atom :=
   .expression
     [.symbol "mm-source-compressed-rule-loading", .var "source",
       .var "position", sourceProofOwnerTemplate, headerControlTemplate,
       natAtom 0]
 
-private def activationSelf : Atom :=
+def activationSelf : Atom :=
   .expression
     [.symbol "exec", activationLocation,
       .var "activation-input", .var "activation-output"]
 
-private def activationPatterns : List Atom :=
+def activationPatterns : List Atom :=
   [activationSelf, proofRequestTemplate, preparedHeaderControlTemplate]
 
-private def activationSinks : List Sink :=
+def activationSinks : List Sink :=
   [.add activationSelf,
    .remove proofRequestTemplate,
    .remove preparedHeaderControlTemplate,
@@ -445,12 +459,12 @@ def normalFloatingTypecodePrepareCaptureTemplate : Atom :=
   .expression [.symbol "mm-internal-normal-floating-typecode-prepare",
     .var "normal-floating-typecode-prepare-rule"]
 
-private def compressedNormalConsumedStackTemplate : Atom :=
+def compressedNormalConsumedStackTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-stack-cell", .var "proof",
       .var "stack-position", .var "compressed-child-node"]
 
-private def compressedNormalFloatingChildNodeTemplate : Atom :=
+def compressedNormalFloatingChildNodeTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-node", .var "proof",
       .var "compressed-child-node",
@@ -481,7 +495,7 @@ def normalFloatingTypecodePrepareCaptureRow : Atom :=
   .expression [.symbol "mm-internal-normal-floating-typecode-prepare",
     normalFloatingTypecodePrepareRuleWithCompactStackConsumption]
 
-private def compressedNormalEssentialChildNodeTemplate : Atom :=
+def compressedNormalEssentialChildNodeTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-node", .var "proof",
       .var "compressed-child-node",
@@ -542,7 +556,7 @@ private theorem compressedNormalVerdictRules_prepare_replaceable :
       (sourceVerdictRules normalProofMachineRuleInventory)).isSome = true := by
   decide +kernel
 
-private def compressedNormalMirrorVerdictRules : List Atom :=
+def compressedNormalMirrorVerdictRules : List Atom :=
   (replaceMatching? normalFloatingTypecodePrepareRule
     normalFloatingTypecodePrepareRuleWithCompactStackConsumption
     (sourceVerdictRules normalProofMachineRuleInventory)).get
@@ -581,7 +595,7 @@ private theorem normalProofMachineRules_begin_replaceable :
       normalProofMachineRulesWithCompressedRejoin).isSome = true := by
   decide +kernel
 
-private def normalProofMachineRulesWithCompressedRejoinAndPreparedTypecode :
+def normalProofMachineRulesWithCompressedRejoinAndPreparedTypecode :
     List Atom :=
   (replaceMatching? normalAssertionBeginRule
     normalAssertionBeginRuleWithTypecodePrepare
@@ -617,21 +631,21 @@ def normalProofMachineRulesWithCompressedRejoinAndSourceVerdict : List Atom :=
 /-- Owner-bound request which re-arms one normal assertion transition after a
 compact proof has crossed into the normal submachine.  It is distinct from the
 bridge request that initially loads the finite normal inventory. -/
-private def compressedNormalRearmTriggerTemplate : Atom :=
+def compressedNormalRearmTriggerTemplate : Atom :=
   .expression [.symbol "mm-reload-compressed-normal-rearm",
     .var "proof-owner"]
 
 /-- Opaque verifier-owned code row for the low-priority normal rearming
 dispatcher.  Normal rules capture this value as code rather than copying an
 `exec` shell across their expression-local substitution boundary. -/
-private def compressedNormalRearmCaptureTemplate : Atom :=
+def compressedNormalRearmCaptureTemplate : Atom :=
   .expression [.symbol "mm-internal-compressed-normal-rearm",
     .var "compressed-normal-rearm-rule"]
 
-private def compressedNormalRearmCaptureVariable : Atom :=
+def compressedNormalRearmCaptureVariable : Atom :=
   .var "compressed-normal-rearm-rule"
 
-private def compressedNormalHandoffSourceRules : List Atom :=
+def compressedNormalHandoffSourceRules : List Atom :=
   normalProofMachineRulesWithCompressedRejoinAndSourceVerdict ++
     compressedNormalVerdictRules
 
@@ -741,7 +755,7 @@ theorem normalProofMachineRulesWithCompressedRejoinAndSourceVerdict_exact :
         normalProofMachineRulesWithCompressedRejoinAndSourceVerdict := by
   decide +kernel
 
-private def compressedNormalHandoffRuleOwner : Atom :=
+def compressedNormalHandoffRuleOwner : Atom :=
   .symbol "mm-compressed-normal-handoff-rule-inventory"
 
 /-- A second concrete use of the generic finite rule presentation: compact
@@ -759,13 +773,13 @@ def compressedNormalHandoffRuleRows : List Atom :=
 def compressedNormalHandoffRuleEnd : Atom :=
   compressedNormalHandoffRulePresentation.endRow
 
-private def compressedNormalHandoffLoadLocation : Atom :=
+def compressedNormalHandoffLoadLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-compressed-normal-handoff-load"]
 
-private def compressedNormalHandoffFinishLocation : Atom :=
+def compressedNormalHandoffFinishLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-compressed-normal-handoff-z-finish"]
 
-private def compressedNormalHandoffLoadingTemplate : Atom :=
+def compressedNormalHandoffLoadingTemplate : Atom :=
   .expression [.symbol "mm-compressed-normal-handoff-loading",
     .var "proof-owner", .var "normal-rule-position"]
 
@@ -775,11 +789,11 @@ def compressedNormalHandoffInitialLoadingTemplate : Atom :=
   .expression [.symbol "mm-compressed-normal-handoff-loading",
     .var "proof-owner", natAtom 0]
 
-private def compressedNormalHandoffNextLoadingTemplate : Atom :=
+def compressedNormalHandoffNextLoadingTemplate : Atom :=
   .expression [.symbol "mm-compressed-normal-handoff-loading",
     .var "proof-owner", .var "next-normal-rule-position"]
 
-private def compressedNormalHandoffRuleRowTemplate : Atom :=
+def compressedNormalHandoffRuleRowTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row",
       stringAtom compressedNormalHandoffRulePresentation.family,
@@ -787,16 +801,16 @@ private def compressedNormalHandoffRuleRowTemplate : Atom :=
       .var "normal-rule-position", .var "next-normal-rule-position",
       .var "normal-handoff-rule"]
 
-private def compressedNormalHandoffLoadSelf : Atom :=
+def compressedNormalHandoffLoadSelf : Atom :=
   .expression
     [.symbol "exec", compressedNormalHandoffLoadLocation,
       .var "normal-handoff-load-input", .var "normal-handoff-load-output"]
 
-private def compressedNormalHandoffLoadPatterns : List Atom :=
+def compressedNormalHandoffLoadPatterns : List Atom :=
   [compressedNormalHandoffLoadSelf, compressedNormalHandoffLoadingTemplate,
    compressedNormalHandoffRuleRowTemplate]
 
-private def compressedNormalHandoffLoadSinks : List Sink :=
+def compressedNormalHandoffLoadSinks : List Sink :=
   [.add compressedNormalHandoffLoadSelf,
    .remove compressedNormalHandoffLoadingTemplate,
    .add (.var "normal-handoff-rule"),
@@ -811,26 +825,26 @@ def compressedNormalHandoffLoadRule : Atom :=
       inputSurface compressedNormalHandoffLoadPatterns,
       outputSurface compressedNormalHandoffLoadSinks]
 
-private def compressedNormalHandoffFinishSelf : Atom :=
+def compressedNormalHandoffFinishSelf : Atom :=
   .expression
     [.symbol "exec", compressedNormalHandoffFinishLocation,
       .var "normal-handoff-finish-input",
       .var "normal-handoff-finish-output"]
 
-private def compressedNormalHandoffEndTemplate : Atom :=
+def compressedNormalHandoffEndTemplate : Atom :=
   .expression [.symbol compressedNormalHandoffRulePresentation.endTag,
     .var "normal-rule-position"]
 
-private def compressedNormalHandoffFinishPatterns : List Atom :=
+def compressedNormalHandoffFinishPatterns : List Atom :=
   [compressedNormalHandoffFinishSelf, compressedNormalHandoffLoadingTemplate,
    compressedNormalHandoffEndTemplate]
 
-private def compressedNormalHandoffFinishSinks : List Sink :=
+def compressedNormalHandoffFinishSinks : List Sink :=
   [.remove compressedNormalHandoffLoadingTemplate]
 
 /-- The raw terminal loader step releases the already-loaded normal profile.
 It does not synthesize or inspect a normal proof label. -/
-private def compressedNormalHandoffFinishRuleRaw : Atom :=
+def compressedNormalHandoffFinishRuleRaw : Atom :=
   .expression
     [.symbol "exec", compressedNormalHandoffFinishLocation,
       inputSurface compressedNormalHandoffFinishPatterns,
@@ -852,10 +866,10 @@ def compressedNormalHandoffFinishRule : Atom :=
     compressedNormalHandoffFinishRuleRaw).get
       (by simpa using compressedNormalHandoffFinishRule_rearmable)
 
-private def compressedNormalDispatchBridgeLocation : Atom :=
+def compressedNormalDispatchBridgeLocation : Atom :=
   .expression [.symbol "31", .symbol "mm-compressed-normal-dispatch-bridge"]
 
-private def compressedNormalDispatchBridgeSelf : Atom :=
+def compressedNormalDispatchBridgeSelf : Atom :=
   .expression
     [.symbol "exec", compressedNormalDispatchBridgeLocation,
       .var "normal-bridge-input", .var "normal-bridge-output"]
@@ -936,27 +950,27 @@ theorem compressedNormalDispatchBridge_before_assertionRejoin :
 
 /-! ### Trigger-created normal rearming dispatcher -/
 
-private def compressedNormalRearmLocation : Atom :=
+def compressedNormalRearmLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-compressed-normal-rearm"]
 
-private def compressedNormalRearmSelf : Atom :=
+def compressedNormalRearmSelf : Atom :=
   .expression
     [.symbol "exec", compressedNormalRearmLocation,
       .var "compressed-normal-rearm-input",
       .var "compressed-normal-rearm-output"]
 
-private def compressedNormalRearmRuleRow (rule : Atom) : Atom :=
+def compressedNormalRearmRuleRow (rule : Atom) : Atom :=
   .expression [.symbol "mm-internal-compressed-normal-rearm-rule", rule]
 
-private def compressedNormalRearmRuleRowTemplate : Atom :=
+def compressedNormalRearmRuleRowTemplate : Atom :=
   .expression [.symbol "mm-internal-compressed-normal-rearm-rule",
     .var "compressed-normal-rearm-target-rule"]
 
-private def compressedNormalRearmPatterns : List Atom :=
+def compressedNormalRearmPatterns : List Atom :=
   [compressedNormalRearmSelf, compressedNormalRearmTriggerTemplate,
    compressedNormalRearmRuleRowTemplate]
 
-private def compressedNormalRearmSinks : List Sink :=
+def compressedNormalRearmSinks : List Sink :=
   [.remove compressedNormalRearmTriggerTemplate,
    .add (.var "compressed-normal-rearm-target-rule")]
 
@@ -985,14 +999,14 @@ theorem extract_compressedNormalRearmRule_exact :
       some compressedNormalRearmDirective := by
   rfl
 
-private def compressedNormalRearmCaptureRow : Atom :=
+def compressedNormalRearmCaptureRow : Atom :=
   .expression [.symbol "mm-internal-compressed-normal-rearm",
     compressedNormalRearmRule]
 
-private def compressedNormalRearmRuleRows : List Atom :=
+def compressedNormalRearmRuleRows : List Atom :=
   compressedNormalHandoffRules.map compressedNormalRearmRuleRow
 
-private def compressedNormalDispatchBridgeCaptureTemplate : Atom :=
+def compressedNormalDispatchBridgeCaptureTemplate : Atom :=
   .expression [.symbol "mm-internal-compressed-normal-dispatch-bridge",
     .var "normal-bridge-rule"]
 
@@ -1094,7 +1108,7 @@ def compressedBodyRulesWithNormalBridgeAndSourceVerdict : List Atom :=
     compressedBodyRulesWithNormalBridge).get
       (by simpa using compressedBodyRules_source_verdict_replaceable)
 
-private def compressedProofFaultCaptureVariable : Atom :=
+def compressedProofFaultCaptureVariable : Atom :=
   .var "compressed-source-theorem-fault-reject-rule"
 
 /-- One compact rule is transformed only through the strict observation
@@ -1141,7 +1155,7 @@ private theorem compressedHeapLookupFaultRule_fault_captureable :
       true := by
   decide +kernel
 
-private def compressedHeapLookupFaultRuleWithSourceTheoremFaultReject : Atom :=
+def compressedHeapLookupFaultRuleWithSourceTheoremFaultReject : Atom :=
   (captureCompressedProofFaultRule? compressedHeapLookupFaultRule).get
     (by simpa using compressedHeapLookupFaultRule_fault_captureable)
 
@@ -1150,7 +1164,7 @@ private theorem compressedInvalidByteRule_fault_captureable :
       true := by
   decide +kernel
 
-private def compressedInvalidByteRuleWithSourceTheoremFaultReject : Atom :=
+def compressedInvalidByteRuleWithSourceTheoremFaultReject : Atom :=
   (captureCompressedProofFaultRule? compressedInvalidByteRule).get
     (by simpa using compressedInvalidByteRule_fault_captureable)
 
@@ -1159,7 +1173,7 @@ private theorem compressedQuestionOpenFaultRule_fault_captureable :
       true := by
   decide +kernel
 
-private def compressedQuestionOpenFaultRuleWithSourceTheoremFaultReject : Atom :=
+def compressedQuestionOpenFaultRuleWithSourceTheoremFaultReject : Atom :=
   (captureCompressedProofFaultRule? compressedQuestionOpenFaultRule).get
     (by simpa using compressedQuestionOpenFaultRule_fault_captureable)
 
@@ -1167,7 +1181,7 @@ private theorem compressedSaveFaultRule_fault_captureable :
     (captureCompressedProofFaultRule? compressedSaveFaultRule).isSome = true := by
   decide +kernel
 
-private def compressedSaveFaultRuleWithSourceTheoremFaultReject : Atom :=
+def compressedSaveFaultRuleWithSourceTheoremFaultReject : Atom :=
   (captureCompressedProofFaultRule? compressedSaveFaultRule).get
     (by simpa using compressedSaveFaultRule_fault_captureable)
 
@@ -1175,14 +1189,14 @@ private theorem compressedIncompleteRule_fault_captureable :
     (captureCompressedProofFaultRule? compressedIncompleteRule).isSome = true := by
   decide +kernel
 
-private def compressedIncompleteRuleWithSourceTheoremFaultReject : Atom :=
+def compressedIncompleteRuleWithSourceTheoremFaultReject : Atom :=
   (captureCompressedProofFaultRule? compressedIncompleteRule).get
     (by simpa using compressedIncompleteRule_fault_captureable)
 
-private def compressedAssertionLaunchCaptureRow : Atom :=
+def compressedAssertionLaunchCaptureRow : Atom :=
   compressedOwnedRuntimeRuleRow "assertion-launch" compressedAssertionLaunchRule
 
-private def compressedAssertionLaunchCaptureRowWithNormalBridge : Atom :=
+def compressedAssertionLaunchCaptureRowWithNormalBridge : Atom :=
   compressedOwnedRuntimeRuleRow "assertion-launch"
     compressedAssertionLaunchRuleWithNormalBridge
 
@@ -1201,10 +1215,10 @@ def compressedScannerRuleCaptureRowsWithNormalBridge : List Atom :=
     compressedScannerRuleCaptureRows).get
       (by simpa using compressedAssertionLaunchCapture_replaceable)
 
-private def compressedAcceptCaptureRow : Atom :=
+def compressedAcceptCaptureRow : Atom :=
   compressedOwnedRuntimeRuleRow "accept" compressedAcceptRule
 
-private def compressedAcceptCaptureRowWithSourceVerdict : Atom :=
+def compressedAcceptCaptureRowWithSourceVerdict : Atom :=
   compressedOwnedRuntimeRuleRow "accept"
     compressedAcceptRuleWithSourceTheoremSuccess
 
@@ -1227,7 +1241,7 @@ def compressedScannerRuleCaptureRowsWithNormalBridgeAndSourceVerdict :
 /-- Exact opaque-row adapter for a verifier-owned scanner reload entry.  It
 does not inspect source rows: both the selected and replacement rule values
 are supplied by the compact verifier transformation. -/
-private def replaceCompressedScannerCapture? (tag : String)
+def replaceCompressedScannerCapture? (tag : String)
     (source replacement : Atom) (rows : List Atom) : Option (List Atom) :=
   replaceMatching? (compressedOwnedRuntimeRuleRow tag source)
     (compressedOwnedRuntimeRuleRow tag replacement) rows
@@ -1240,7 +1254,7 @@ private theorem compressedScannerLookupFaultCapture_replaceable :
         true := by
   decide +kernel
 
-private def compressedScannerRowsWithLookupFaultSourceReject : List Atom :=
+def compressedScannerRowsWithLookupFaultSourceReject : List Atom :=
   (replaceCompressedScannerCapture? "lookup-fault"
     compressedHeapLookupFaultRule
     compressedHeapLookupFaultRuleWithSourceTheoremFaultReject
@@ -1253,7 +1267,7 @@ private theorem compressedScannerInvalidByteCapture_replaceable :
       compressedScannerRowsWithLookupFaultSourceReject).isSome = true := by
   decide +kernel
 
-private def compressedScannerRowsWithInvalidByteSourceReject : List Atom :=
+def compressedScannerRowsWithInvalidByteSourceReject : List Atom :=
   (replaceCompressedScannerCapture? "invalid-byte" compressedInvalidByteRule
     compressedInvalidByteRuleWithSourceTheoremFaultReject
     compressedScannerRowsWithLookupFaultSourceReject).get
@@ -1266,7 +1280,7 @@ private theorem compressedScannerQuestionOpenFaultCapture_replaceable :
       compressedScannerRowsWithInvalidByteSourceReject).isSome = true := by
   decide +kernel
 
-private def compressedScannerRowsWithQuestionOpenFaultSourceReject :
+def compressedScannerRowsWithQuestionOpenFaultSourceReject :
     List Atom :=
   (replaceCompressedScannerCapture? "question-open-fault"
     compressedQuestionOpenFaultRule
@@ -1280,7 +1294,7 @@ private theorem compressedScannerSaveFaultCapture_replaceable :
       compressedScannerRowsWithQuestionOpenFaultSourceReject).isSome = true := by
   decide +kernel
 
-private def compressedScannerRowsWithSaveFaultSourceReject : List Atom :=
+def compressedScannerRowsWithSaveFaultSourceReject : List Atom :=
   (replaceCompressedScannerCapture? "save-fault" compressedSaveFaultRule
     compressedSaveFaultRuleWithSourceTheoremFaultReject
     compressedScannerRowsWithQuestionOpenFaultSourceReject).get
@@ -1305,17 +1319,17 @@ def compressedScannerRuleCaptureRowsWithSourceFaultReject : List Atom :=
 It is transformed through the same exact target-surface pass as the scanner
 capture row, so the compact assertion boundary cannot reinstall the raw
 launcher through a different verifier-owned continuation. -/
-private def compressedAssertionLookupHandlerRow : Atom :=
+def compressedAssertionLookupHandlerRow : Atom :=
   .expression
     [.symbol "mm-compressed-owned-lookup-handler", .symbol "assertion",
       compressedAssertionLaunchRule]
 
-private def compressedAssertionLookupHandlerRowWithNormalBridge : Atom :=
+def compressedAssertionLookupHandlerRowWithNormalBridge : Atom :=
   .expression
     [.symbol "mm-compressed-owned-lookup-handler", .symbol "assertion",
       compressedAssertionLaunchRuleWithNormalBridge]
 
-private def compressedStaticRowsBeforeNormalBridge : List Atom :=
+def compressedStaticRowsBeforeNormalBridge : List Atom :=
   compressedVerifierStaticRowsWithScannerCaptureRows
     compressedScannerRuleCaptureRowsWithNormalBridgeAndSourceVerdict
 
@@ -1334,12 +1348,12 @@ def compressedVerifierStaticRowsWithNormalBridge : List Atom :=
     compressedStaticRowsBeforeNormalBridge).get
       (by simpa using compressedAssertionLookupHandler_replaceable)
 
-private def compressedHeapLookupFaultHandlerRow : Atom :=
+def compressedHeapLookupFaultHandlerRow : Atom :=
   .expression
     [.symbol "mm-compressed-owned-lookup-handler", .symbol "fault",
       compressedHeapLookupFaultRule]
 
-private def compressedHeapLookupFaultHandlerRowWithSourceTheoremFaultReject :
+def compressedHeapLookupFaultHandlerRowWithSourceTheoremFaultReject :
     Atom :=
   .expression
     [.symbol "mm-compressed-owned-lookup-handler", .symbol "fault",
@@ -1351,7 +1365,7 @@ private theorem compressedHeapLookupFaultHandler_replaceable :
       compressedHeapLookupReloadRows).isSome = true := by
   decide +kernel
 
-private def compressedHeapLookupReloadRowsWithSourceFaultReject : List Atom :=
+def compressedHeapLookupReloadRowsWithSourceFaultReject : List Atom :=
   (replaceMatching? compressedHeapLookupFaultHandlerRow
     compressedHeapLookupFaultHandlerRowWithSourceTheoremFaultReject
     compressedHeapLookupReloadRows).get
@@ -1363,7 +1377,7 @@ private theorem compressedHeapLookupAssertionHandler_replaceable :
       compressedHeapLookupReloadRowsWithSourceFaultReject).isSome = true := by
   decide +kernel
 
-private def compressedHeapLookupReloadRowsWithNormalBridgeAndSourceFaultReject :
+def compressedHeapLookupReloadRowsWithNormalBridgeAndSourceFaultReject :
     List Atom :=
   (replaceMatching? compressedAssertionLookupHandlerRow
     compressedAssertionLookupHandlerRowWithNormalBridge
@@ -1412,7 +1426,7 @@ def compressedVerifierRuleRowTemplate : Atom :=
       compressedVerifierRulePresentation.owner, .var "rule-position",
       .var "next-rule-position", .var "compressed-verifier-rule"]
 
-private def compressedDispatchRuleRowTemplate : Atom :=
+def compressedDispatchRuleRowTemplate : Atom :=
   .expression
     [.symbol "mm-internal-compressed-dispatch-rule",
       .var "compressed-verifier-rule"]
@@ -1458,20 +1472,20 @@ theorem extract_sourceCompressedRuleLoadRule_exact :
       some sourceCompressedRuleLoadDirective := by
   rfl
 
-private def ruleEndTemplate : Atom :=
+def ruleEndTemplate : Atom :=
   .expression
     [.symbol compressedVerifierRulePresentation.endTag,
       .var "rule-position"]
 
-private def finishSelf : Atom :=
+def finishSelf : Atom :=
   .expression
     [.symbol "exec", finishLocation,
       .var "finish-input", .var "finish-output"]
 
-private def finishPatterns : List Atom :=
+def finishPatterns : List Atom :=
   [finishSelf, compressedRuleLoadingTemplate, ruleEndTemplate]
 
-private def finishSinks : List Sink :=
+def finishSinks : List Sink :=
   [.add finishSelf,
    .remove compressedRuleLoadingTemplate,
    .add headerControlTemplate,
@@ -1518,19 +1532,19 @@ theorem extract_sourceCompressedRuleFinishRule_exact :
 
 /-- Location of the bootstrap dispatcher that consumes an owner-bound reload
 request and reinstalls one verifier-owned compact rule. -/
-private def compressedDispatchReloadLocation : Atom :=
+def compressedDispatchReloadLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-compressed-dispatch-reload"]
 
-private def compressedDispatchReloadSelf : Atom :=
+def compressedDispatchReloadSelf : Atom :=
   .expression
     [.symbol "exec", compressedDispatchReloadLocation,
       .var "compressed-reload-input", .var "compressed-reload-output"]
 
-private def compressedDispatchReloadPatterns : List Atom :=
+def compressedDispatchReloadPatterns : List Atom :=
   [compressedDispatchReloadSelf, compressedDispatchReloadTemplate,
    compressedDispatchRuleRowTemplate]
 
-private def compressedDispatchReloadSinks : List Sink :=
+def compressedDispatchReloadSinks : List Sink :=
   [.remove compressedDispatchReloadTemplate,
    .add (.var "compressed-verifier-rule")]
 

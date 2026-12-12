@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Pairwise
-import Mathlib.Order.Defs.LinearOrder
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.List.Pairwise
+public import Mathlib.Order.Defs.LinearOrder
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # First-binding two/three-tree index for declaration names
@@ -11,6 +13,8 @@ Insertion propagates a child split upward, preserving in-order bindings.
 The source's structured-text comparison must separately be related to the
 lawful key order used here; no source or native correspondence is assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfNameIndex
 

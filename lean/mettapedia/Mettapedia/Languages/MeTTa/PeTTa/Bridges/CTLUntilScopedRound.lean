@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafPublication
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedCapture
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCandidateAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedFrame
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafPublication
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedCapture
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCandidateAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedFrame
 
 /-!
 # Typed store preservation through a live EU query round
@@ -11,6 +13,9 @@ query's handle preparation. Query snapshots are read from the current world.
 Completed leaves derive typed writes from their actual receipts; a suspended
 or reference result is not treated as a completed round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetContextualUniverseInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
-import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
-import Mettapedia.TypeTheory.Models.SetCodedTypeOperations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetTypeExpressionInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetContextualUniverseInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+public import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
+public import Mettapedia.TypeTheory.Models.SetCodedTypeOperations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetTypeExpressionInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
 
 /-!
 # Trace products, lists and type expressions in the internal universe tower
@@ -16,6 +18,8 @@ A natural-index seed additionally closes every level under actual lists.
 The scoped type-expression interpretation respects universe specialization.
 These components do not yet establish full native syntax soundness.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 

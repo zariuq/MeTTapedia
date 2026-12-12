@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFreshEquationLookup
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAddressedEquationBranch
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFreshEquationLookup
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAddressedEquationBranch
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
 
 /-! # HE scheduling from an alpha-checked native word
 
 The original HE frontier is computed on the captured space. The native
 word is checked with a single correspondence, then re-enters the existing
 addressed-branch theorem. A declined lookup never certifies an empty word. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEAlignedEquationPublication
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -15,7 +20,7 @@ open Spec.Eval Spec.Eval.Steps Spec.Eval.Completed
 open Spec.Type.RuntimeRefinement (renameTypeVars)
 open Spec.Type.Presentation.TypeSubst (typeVars)
 open Spec.Type.Presentation (encodeModelAtom_vars_eq_typeVars)
-open Spec.Bindings.ScopeObservation (renameBindings LogicalMergeRel)
+open Spec.Bindings.ScopeObservation (renameBindings)
 open HEAddressedEquationBranch (Call ready)
 open HEEquationWordAlignment
 open HEWorldStepRenaming.TraceExtension (bindingNames frameNames atom_fixed value_agrees frame_agrees)
@@ -68,7 +73,7 @@ private theorem fixed_frontier (p : Equiv.Perm String) {space : Space} {live : L
       exact .hit _ l r _ _ (renameBindings p m) _
         (by simpa only [hl,hq,he] using Renaming.alpha_variant_schematic p variant)
         (by simpa only [hq] using Renaming.match_rename p match_)
-        (by simpa only [he] using LogicalMergeRel.rename p merge)
+        (by simpa only [he] using HEMergeRel.rename p merge)
   cases observed with
   | @completed bs r =>
     rw [List.map_flatten]

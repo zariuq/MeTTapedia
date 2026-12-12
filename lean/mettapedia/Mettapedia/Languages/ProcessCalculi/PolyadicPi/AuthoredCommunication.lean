@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
 
 /-!
 # Exact open instances of the authored polyadic communication schemas
@@ -7,6 +9,8 @@ The target of the name-passing lambda compiler uses these actual intrinsic
 rewrite declarations. The comparisons retain the supplied continuation and
 all ambient variables, including variables below both binary receiver names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

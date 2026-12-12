@@ -1,6 +1,9 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Induction
-import Mathlib.Data.List.Enum
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Induction
+public import Mathlib.Data.List.Enum
 
 /-!
 # Ordered occurrence cursors
@@ -16,12 +19,15 @@ runtime may realize the captured sequence with a flat snapshot, persistent
 chunks, or a revision-pinned occurrence log, provided `drain_exact` holds.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Data.List.OrderedOccurrenceCursor
 
 structure Occurrence (α : Type*) where
   identity : Nat
   value : α
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Data.List.OrderedOccurrenceCursor.Occurrence
 
 abbrev OrderedSpace (α : Type*) := List (Occurrence α)
 
@@ -30,7 +36,7 @@ unconsumed suffix. -/
 structure Cursor (α : Type*) where
   captured : List (Occurrence α)
   remaining : List (Occurrence α)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Data.List.OrderedOccurrenceCursor.Cursor
 
 namespace Cursor
 

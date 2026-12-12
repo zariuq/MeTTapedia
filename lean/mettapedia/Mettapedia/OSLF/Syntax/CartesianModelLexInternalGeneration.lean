@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteClosureFullSubcategory
-import Mettapedia.OSLF.Syntax.CartesianModelLexGenerationDual
-import Mettapedia.OSLF.Syntax.CartesianModelLexUniqueness
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteClosureFullSubcategory
+public import Mettapedia.OSLF.Syntax.CartesianModelLexGenerationDual
+public import Mettapedia.OSLF.Syntax.CartesianModelLexUniqueness
 
 /-!
 # Internal finite-limit generation of relative cartesian presentations
@@ -11,6 +13,8 @@ finite colimits into finite limits of the relative object category. This
 closes the generation premise of the arbitrary-target uniqueness theorem;
 constructing arbitrary-target extensions remains a distinct obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

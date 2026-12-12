@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstraction
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstraction
 
 /-!
 # Naturality of fresh-variable abstraction
@@ -7,6 +9,8 @@ Changing the original metavariable assignment retains every newly introduced
 nullary declaration. Abstraction and restoration commute with that assignment
 for arbitrary dependency contexts, sorts, and operator binder lists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralBinding
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlContinuationInference
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRuleAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralBinding
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlContinuationInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRuleAdmission
 
 /-! Source dispatch families satisfy selected-rule admission in every
 snapshot with the authored O0 grammar and sorts. Provider-row validity and
 whole-program assembly remain separate snapshot obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

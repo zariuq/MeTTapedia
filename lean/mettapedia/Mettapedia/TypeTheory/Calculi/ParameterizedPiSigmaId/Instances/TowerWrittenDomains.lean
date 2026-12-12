@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WrittenDomains
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WrittenDomains
 
 /-!
 # Written domains in the cumulative tower
@@ -9,6 +11,8 @@ lowest universe erase to the same term, and each is typed, yet they are equal at
 no type; and a λ whose written domain disagrees with the domain it is checked at
 is rejected, though its erasure is typed there.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

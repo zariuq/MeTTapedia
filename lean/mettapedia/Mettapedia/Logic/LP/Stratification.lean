@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.Compilation
+module
+
+public import Mettapedia.Logic.BDD.Compilation
 
 /-!
 # Stratified Semantics for Normal Logic Programs
@@ -30,6 +32,8 @@ The stratified model layers normal rules on top of the definite-clause
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

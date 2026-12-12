@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.SLDCompletenessKit
+module
+
+public import Mettapedia.Logic.LP.SLDCompletenessKit
 
 /-!
 # Logic Programming Kernel: Completeness Canaries
@@ -6,6 +8,9 @@ import Mettapedia.Logic.LP.SLDCompletenessKit
 Concrete finite fixtures exercising the semantic completeness endpoint
 `sldQuery_complete_of_semantic_lift` through `NullaryFactOnlyKB`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

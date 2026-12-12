@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
-import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Proof calculi as goal-stack rewriting
@@ -30,6 +32,9 @@ A rule with a premise metavariable that is not in its conclusion has infinitely 
 (the middle term of transitivity, for example), so it is not a rewrite, and the presentation leaves it
 out.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -219,6 +224,24 @@ theorem presentationRule_leftByCapture : leftByCapture (presentationRule rule) =
     split at captured
     · exact captured.symm
     · cases captured
+
+/-- **A moded rule's presentation keeps its captures**: its metavariables are captured at depth 0, so every use is at
+least as deep as its capture. -/
+theorem presentationRule_keepsCaptures :
+    keepsCaptures (captureSites (presentationRule rule)) (presentationRule rule).right = true := by
+  have hole := (parts isModed).2.2.2.1
+  refine keepsCaptures_of_captureDepth_zero (fun name depth captured => ?_) _
+  have sitesIs : captureSites (presentationRule rule) =
+      .apply "" [.collection .vec [rule.conclusion] (some restName)] := rfl
+  rw [sitesIs] at captured
+  cases inConclusion : captureDepth name 0 rule.conclusion with
+  | some found =>
+    simp only [captureDepth, captureDepthList, inConclusion, Option.some.injEq] at captured
+    rw [← captured, captureDepth_of_holeSkeleton hole _ 0 found inConclusion]
+  | none =>
+    simp only [captureDepth, captureDepthList, inConclusion] at captured
+    repeat' split at captured
+    all_goals simp_all
 
 theorem rest_not_in_premises : restName ∉ patternsOccurrenceNames rule.premises := fun inside =>
   rest_not_in_conclusion isModed ((parts isModed).2.2.2.2.2.2.2.2.2.2.2 _ inside)
@@ -565,6 +588,7 @@ theorem step_sound {goals : List Pattern} {witness : Witness} {target : Pattern}
     rename_i index rewrite initial final witnesses
     obtain ⟨rule, inRules, isModed, rfl⟩ := presentation_rule found
     cases premises
+    rw [ruleReduct?_of_undeclared rfl (presentationRule_keepsCaptures isModed), Option.some.injEq] at reduced
     cases reduced
     rw [matchRule_eq_matchPattern (presentationRule_leftByCapture isModed)] at matched
     obtain ⟨goal, rest, conclusionBindings, rfl, conclusionMatched, merged⟩ := match_stack matched
@@ -598,7 +622,7 @@ theorem step_complete {goals goals' : List Pattern} (proper : ∀ goal ∈ goals
     exact .cons (matchPattern_iff_matchRel.mp matched) .nil (by simp [mergeBindings])
   have fired := StepValid.rule (relEnv := relEnv) found
     (by rw [matchRule_eq_matchPattern (presentationRule_leftByCapture isModed)]; exact stackMatched)
-    (PremisesValid.nil _) rfl
+    (PremisesValid.nil _) (ruleReduct?_of_undeclared rfl (presentationRule_keepsCaptures isModed) _)
   rw [fire_stack isModed] at fired
   have samePremises : rule.premises.map (applyBindings bindings) = premises := by
     rw [premisesShape]

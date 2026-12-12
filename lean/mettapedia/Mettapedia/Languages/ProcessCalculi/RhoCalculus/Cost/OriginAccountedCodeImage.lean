@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginSignatureRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginSignatureRefinement
 
 /-!
 # Scoped account fold of origin-refined generated code
@@ -14,6 +16,9 @@ The target is the existing full rho binding-account model. This is a supported
 source readout, not a mixed-sort model of arbitrary generated Cost contexts or
 a resource transition interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

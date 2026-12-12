@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedPullbacks
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedPullbacks
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
 
 /-!
 # Independent generators for a category of operational evidence
@@ -10,6 +12,8 @@ raw matching-endpoint object, not on all pairs of evidence. The four endpoint
 diagrams are independent authored equations, and their generated inclusion
 retains every original base object and arrow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

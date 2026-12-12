@@ -1,15 +1,20 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.CoreReflection
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Owner
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compiler
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.FormationMeaning
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.BindingReflection
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Meaning
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.CoreReflection
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Owner
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compiler
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.FormationMeaning
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.BindingReflection
 
 /-! Reconstruction of nonbinding source derivations from the actual rule
 instances and the independent source meanings of their child atoms. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleCore
 
-open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 private theorem length_of_instance {ru : Rule} {fr : Frame} {args ps : List Tm} {j : Tm}
@@ -233,7 +238,7 @@ theorem obtained in the conclusion has an actual derivation in the least
 closure of the nine pinned primitives under the receiver's axiom policy. -/
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2 Mettapedia.Logic.TierZero
+open Mettapedia.Logic.TierZero.LogicalFramework Mettapedia.Logic.TierZero
 open DeclaredFormation FormationMeaning ArticleCore ArticleBinding OpenTheorySubstitution
 
 private theorem hol_preserves {sig p} (heads : LogicalHeads sig) :
@@ -299,7 +304,7 @@ theorem owner_derivation_sound {sig ds p fr hs g c}
   (atom_of_derivable (owner_preserves s lic) start d).thm_inv
 
 /-- The selected atom may be an earlier node or an imported hypothesis.
-The final cache is the result of the actual chronological Kernel2 walk. -/
+The final cache is the result of the actual chronological LogicalFramework walk. -/
 theorem owner_walk_sound {sig ds p fr hs g c}
     (s : ArticleReceiver sig) (lic : OwnerLicensed sig ds) (det : EnvDetermined (OwnerEnv ds))
     (start : ∀ j ∈ hs, SourceAtom sig p j)
@@ -351,7 +356,7 @@ theorem owner_checked_sequent {sig ds p fr}
 end Mettapedia.Logic.TierZero.Adequacy.HOL
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleNames
-open Mettapedia.Logic Mettapedia.Logic.TierZero.Kernel2 Mettapedia.Languages.OpenTheory
+open Mettapedia.Logic Mettapedia.Logic.TierZero.LogicalFramework Mettapedia.Languages.OpenTheory
 
 /-- The receiving vocabulary for the full, escaped source-name presentation. -/
 abbrev nameReceiver : ArticleSignature :=

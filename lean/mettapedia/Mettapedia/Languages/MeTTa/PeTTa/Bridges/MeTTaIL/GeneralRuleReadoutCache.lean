@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleJobExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobReadoutCache
-import Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleJobExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobReadoutCache
+public import Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
 
 /-!
 # Pure replacement-decision reuse in the actual rule-job readout
@@ -12,6 +14,9 @@ each receipt from the current occurrence. Its key contains the complete
 request projection, root goal and local target. Only an actual original
 readout can introduce a retained decision.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -37,14 +42,14 @@ def source : ProgramQuotation.QuotedProgram :=
 
 def runtime : Program := RuleExecutionProgram.scopedProgram.append source.program
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
 private abbrev number (value : Nat) : Atom := encoded (.natural value)
 
-private inductive Helper where | key | target | rebuild | miss | step | loop | accounted | readouts
-private def Helper.head : Helper → String
+inductive Helper where | key | target | rebuild | miss | step | loop | accounted | readouts
+def Helper.head : Helper → String
   | .key => "gslt:rule:job-readout-key"
   | .target => "gslt:rule:job-readout-target"
   | .rebuild => "gslt:rule:job-readout-rebuild"
@@ -185,7 +190,7 @@ private theorem bool_if_returns (caller : Subst) (state : State)
     cases value <;> decide +kernel
   simpa only [boolean_same] using continued
 
-private def dataHeads : List String :=
+def dataHeads : List String :=
   ["ReadoutKey", "ReadoutUncacheable", "ReadoutRebuild", "ReadoutCache", "ReadoutCached", "ReadoutBatch",
     "Some", "RuleJobReceipt", "LCons"]
 
@@ -211,7 +216,7 @@ private def keyCases : SpaceSemantics.Cases :=
     (v "____________", a "ReadoutUncacheable" [v "request", v "result"])]
 
 private theorem key_shape : (equation .key).body =
-    a "case" [v "result", .expression (keyCases.map fun row => .expression [row.1, row.2])] := rfl
+    a "case" [v "result", .expression (keyCases.map fun row => .expression [row.1, row.2])] := by rfl
 
 theorem key_returns (state : State) (request : GeneralRuleJobExecution.Request)
     (result : GeneralPremise.Execution.Result request.environment request.goal) :
@@ -250,7 +255,7 @@ private def targetCases : SpaceSemantics.Cases :=
       a "Some" [v "target"]), (v "____________", .symbol "None")]
 
 private theorem target_shape : (equation .target).body =
-    a "case" [v "readout", .expression (targetCases.map fun row => .expression [row.1, row.2])] := rfl
+    a "case" [v "readout", .expression (targetCases.map fun row => .expression [row.1, row.2])] := by rfl
 
 theorem target_returns (state : State) (receipt : Option GeneralRuleJobs.Receipt) :
     PureReturns runtime [] state
@@ -313,7 +318,7 @@ private def rebuildCases : SpaceSemantics.Cases :=
     (v "____________", .symbol "None")]
 private theorem rebuild_shape : (equation .rebuild).body =
     a "case" [a "ReadoutRebuild" [v "request", v "result", v "endpoint"],
-      .expression (rebuildCases.map fun row => .expression [row.1, row.2])] := rfl
+      .expression (rebuildCases.map fun row => .expression [row.1, row.2])] := by rfl
 
 private theorem rebuild_template : PureData.Template runtime rebuildBody := by
   apply data_template "Some" _ (by simp [dataHeads])
@@ -418,7 +423,7 @@ def cacheTerm (request : GeneralRuleJobExecution.Request) :
   | some entry => .application "ReadoutCache"
       [resultKey request entry.key, encodeOption InferenceCettaWire.encodePattern entry.value]
 
-private def cachedTerm (readout cache : Term) (calls : Nat) : Term :=
+def cachedTerm (readout cache : Term) (calls : Nat) : Term :=
   .application "ReadoutCached" [readout, cache, .natural calls]
 
 private def missData : Atom :=
@@ -426,7 +431,7 @@ private def missData : Atom :=
 private def missBody : Atom :=
   a "let" [v "readout", a "gslt:rule:job-finish-root" [v "request", v "result"],
     a "let" [v "endpoint", a "gslt:rule:job-readout-target" [v "readout"], missData]]
-private theorem miss_shape : (equation .miss).body = missBody := rfl
+private theorem miss_shape : (equation .miss).body = missBody := by rfl
 
 private theorem miss_template : PureData.Template runtime missData := by
   apply data_template "ReadoutCached" _ (by simp [dataHeads])
@@ -591,7 +596,7 @@ private def loopCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", a "ReadoutBatch" [.symbol "LNil", number 0]),
    (a "LCons" [v "result", v "rest"], loopBody)]
 private theorem loop_shape : (equation .loop).body =
-    a "case" [v "results", .expression (loopCases.map fun row => .expression [row.1, row.2])] := rfl
+    a "case" [v "results", .expression (loopCases.map fun row => .expression [row.1, row.2])] := by rfl
 
 private theorem loopData_template : PureData.Template runtime loopData := by
   apply data_template "ReadoutBatch" _ (by simp [dataHeads])

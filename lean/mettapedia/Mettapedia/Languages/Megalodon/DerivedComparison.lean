@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Control.PairedComparison
-import Mettapedia.Logic.TierZero.ConversionChains
-import Mettapedia.Languages.Megalodon.ConversionEvidence
+module
+
+public import Mettapedia.GSLT.Control.PairedComparison
+public import Mettapedia.Logic.TierZero.ConversionChains
+public import Mettapedia.Languages.Megalodon.ConversionEvidence
 
 /-!
 # The comparison derived from Megalodon's computation decides its conversion
@@ -21,6 +23,9 @@ unfoldings (`waiting`), the name declared later first.
   acyclic definitions, it answers yes exactly on the convertible pairs, and it always answers (`decided`,
   `decided_prop`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

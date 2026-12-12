@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ObserverExtension
-import Mettapedia.OSLF.Framework.KSUnificationSketch
+module
+
+public import Mettapedia.OSLF.Framework.ObserverExtension
+public import Mettapedia.OSLF.Framework.KSUnificationSketch
 
 /-!
 # What the observer's instruments change, and where they change nothing
@@ -29,6 +31,9 @@ in the fragment at all.  So the conservativity theorem for formulas is stated
 for the fragment of the logic without the past modality and without generators,
 and the boundary is named rather than crossed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

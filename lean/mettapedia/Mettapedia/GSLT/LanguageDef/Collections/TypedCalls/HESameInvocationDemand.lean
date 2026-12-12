@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEWorldCallBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEWorldCallBoundary
 
 /-!
 # Demand after overload selection
@@ -9,6 +11,9 @@ Changing the caller demand therefore transports the invocation when those
 protected names agree. This does not license bypassing entry, changing the
 selected arrow or frame, or using the law on the independent tuple branch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoSourceLexEventInterpretations
-import Mettapedia.OSLF.Syntax.RhoSourceEventComparison
-import Mettapedia.OSLF.Syntax.FreePresheafEventGeneratorMaps
-import Mettapedia.OSLF.Syntax.RhoRuleListPolynomialFunctor
+module
+
+public import Mettapedia.OSLF.Syntax.RhoSourceLexEventInterpretations
+public import Mettapedia.OSLF.Syntax.RhoSourceEventComparison
+public import Mettapedia.OSLF.Syntax.FreePresheafEventGeneratorMaps
+public import Mettapedia.OSLF.Syntax.RhoRuleListPolynomialFunctor
 
 /-!
 # The rho COMM profile includes into the COMM-and-Drop interpretation
@@ -11,6 +13,9 @@ map therefore fixes the interpreted states and includes individual COMM
 firings. The event-equipped finite-limit classifier carries this map without
 identifying it with an equality of endpoint predicates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

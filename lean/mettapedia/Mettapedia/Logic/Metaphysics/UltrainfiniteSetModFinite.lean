@@ -1,7 +1,9 @@
-import Mathlib.Order.Filter.Germ.Basic
-import Mathlib.Order.Filter.Cofinite
-import Mathlib.Data.Nat.Nth
-import Mettapedia.Logic.StoneGunkDuality
+module
+
+public import Mathlib.Order.Filter.Germ.Basic
+public import Mathlib.Order.Filter.Cofinite
+public import Mathlib.Data.Nat.Nth
+public import Mettapedia.Logic.StoneGunkDuality
 
 /-!
 # The bridge model `P(ℕ)/fin`
@@ -21,6 +23,8 @@ This is a bridge model, not a foundation: it is built from the subsets of `ℕ`,
 and its zero is the finite sets. The identification of its Stone points with the free ultrafilters
 on `ℕ` is not proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

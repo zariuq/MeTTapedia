@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Tactic
 
 /-!
 # Structured plain-BNF denotation
@@ -17,6 +19,9 @@ reference order, source spans, duplicate alternatives, and lexical declaration
 order remain observable.  Validation and parsing are separate constructions;
 their correspondence with this denotation requires separate theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -947,13 +952,13 @@ theorem denote_lexical_lengths (document : Document)
 
 /-! ## Positive and negative multiplicity controls -/
 
-private def zeroSpan : SourceSpan := { start := 0, stop := 0 }
+def zeroSpan : SourceSpan := { start := 0, stop := 0 }
 
-private def duplicateAlternative : Alternative :=
+def duplicateAlternative : Alternative :=
   { elements := [.literal "x" zeroSpan]
     span := zeroSpan }
 
-private def ambiguousDocument : Document :=
+def ambiguousDocument : Document :=
   { entries := [
       .rule "ambiguous"
         { alternatives := [duplicateAlternative, duplicateAlternative]
@@ -961,7 +966,7 @@ private def ambiguousDocument : Document :=
         zeroSpan]
     span := zeroSpan }
 
-private def emptyAuthority : GrammarAuthority :=
+def emptyAuthority : GrammarAuthority :=
   { startName := "ambiguous", lexicalDeclarations := [] }
 
 /-- Positive control: equal-looking alternatives remain two ordered constructor

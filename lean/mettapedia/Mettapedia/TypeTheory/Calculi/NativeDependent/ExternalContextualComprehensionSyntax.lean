@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualComparison
-import Mettapedia.TypeTheory.ContextualTypeOperations
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualComparison
+public import Mettapedia.TypeTheory.ContextualTypeOperations
 
 /-!
 # External generated sections and selected contextual lifts
@@ -11,6 +13,8 @@ to the shared contextual self-extension and extension-substitution operations
 using comprehension uniqueness. No reconstruction of original syntax from
 a quotient point is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

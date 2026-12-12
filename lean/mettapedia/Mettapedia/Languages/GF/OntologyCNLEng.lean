@@ -13,8 +13,11 @@ variation. This keeps the linearization simple and provably deterministic.
 The full Syntax engine (linPredVP, mkClause, etc.) is available for future
 modules (Instruction, Paper) that need richer linguistic structure.
 -/
+module
 
-import Mettapedia.Languages.GF.OntologyCNL
+public import Mettapedia.Languages.GF.OntologyCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.OntologyCNLEng
 
@@ -22,15 +25,15 @@ open Mettapedia.Languages.GF.OntologyCNL
 
 /-! ## Helpers -/
 
-private def strengthStr : Strength → String
+def strengthStr : Strength → String
   | .strong => "strong"
   | .moderate => "moderate"
   | .weak => "weak"
 
-private def sourceStr (s : SourceLoc) : String :=
+def sourceStr (s : SourceLoc) : String :=
   s.file ++ ":" ++ toString s.line
 
-private def articleFor (name : String) : String :=
+def articleFor (name : String) : String :=
   match name.toList.head? with
   | some c => if c ∈ ['A', 'E', 'I', 'O', 'U', 'a', 'e', 'i', 'o', 'u']
               then "an" else "a"

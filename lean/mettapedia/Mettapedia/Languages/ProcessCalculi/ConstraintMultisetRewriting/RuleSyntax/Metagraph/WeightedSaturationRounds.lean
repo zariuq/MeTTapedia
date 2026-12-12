@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Causality.SemiringFactBudgets
-import Mettapedia.Machines.BoundedPositiveClosure
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactBudgets
+public import Mettapedia.Machines.BoundedPositiveClosure
 
 /-! # The public positive set round as an observation of weighted rounds
 Project with unit rule weights and with every asserted occurrence present.
 Only fact membership and the complete/fuel-exhausted bit are compared.
 An assertion and a nullary rule occupy different cuts: seeds are already
 visible with zero fuel; the rule first fires in a purchased round. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedSaturationRounds
 open Mettapedia.GSLT.Causality.ResourceInteraction (System)

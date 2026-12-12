@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedTraceClasses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.InterchangeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedTraceClasses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.InterchangeControls
 
 /-! # A class backed by actual reads, a count, a collection and two tells
 Both writes are to different children of the same host. The address test
 is only one premise: both directions of the read audit and joint knowledge
 consistency are checked, and the original write grants remain in force. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedTraceClasses.Controls
 open Publication RulePositions RuleDomains RuleDomains.Interchange RuleDomains.TraceInterchange
 open RuleDomains.Interchange.Examples

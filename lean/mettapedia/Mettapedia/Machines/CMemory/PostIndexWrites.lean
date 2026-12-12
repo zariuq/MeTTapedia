@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CMemory.ReadBlock
-import Mettapedia.Machines.CMemory.Array
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalStore
+module
+
+public import Mettapedia.Machines.CMemory.ReadBlock
+public import Mettapedia.Machines.CMemory.Array
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalStore
 
 /-!
 # Retained post-index pointer stores on physical memory
@@ -15,6 +17,9 @@ does not assume a successful assignment or reconstruct the statement from an
 expected result. Native byte layout and general C expression sequencing remain
 outside this fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

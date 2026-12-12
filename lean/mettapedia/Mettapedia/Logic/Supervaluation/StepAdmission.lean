@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Supervaluation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+module
+
+public import Mettapedia.Logic.Supervaluation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
 
 /-!
 # The step's admission is a supervaluation
@@ -10,6 +12,8 @@ settled answer `true` (`entails_iff_settles`). Asks persist along any morphism t
 store to solutions of the earlier one (`entails_along`): the general pullback of settled answers, which is what the
 step's `cut_preserved` uses along a run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

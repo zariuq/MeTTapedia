@@ -8,11 +8,16 @@ Trusted boundary: none
 Main exports: RuntimeTermAgrees, DeferredCopyAgreesAt,
   CollectionCopyFrontier, CopyPaymentAgrees
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.FindallCopy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguOpenAgreement
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariantRenaming
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.FindallCopy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguOpenAgreement
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguVariantRenaming
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallCopyBridge
 

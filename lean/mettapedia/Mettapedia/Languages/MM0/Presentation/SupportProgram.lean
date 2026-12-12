@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.SupportData
-import Mettapedia.Languages.MM0.Presentation.TypingLookup
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListAppendProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SupportData
+public import Mettapedia.Languages.MM0.Presentation.TypingLookup
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListAppendProgram
 
 /-!
 # Authored MM0 occurrence-support equations
@@ -12,6 +14,9 @@ undefined child. This program reuses the authored context lookup and list
 append programs; there is no guest-support primitive.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalSupport
@@ -19,9 +24,9 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalSupport
 open Kernel ComputationalContext
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+def slot (name : String) : Term := .var name
+def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
   ⟨name, head, arguments, body⟩
 
 def supportEquations : Program := [

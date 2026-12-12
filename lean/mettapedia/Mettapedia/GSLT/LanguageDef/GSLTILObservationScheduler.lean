@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationPolicy
-import Mettapedia.GSLT.Dynamics.ObservationSchedulerSufficiency
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationPolicy
+public import Mettapedia.GSLT.Dynamics.ObservationSchedulerSufficiency
 
 /-!
 # Scheduler sufficiency along represented GSLT-IL routes
@@ -14,6 +16,9 @@ This result grants no new route representation, execution independence, or
 scheduler policy.  It only says that an already declared policy can use the
 pulled-back readout exactly when it could use the target readout.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.RouteEquipment
 

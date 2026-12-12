@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
 
 /-!
 # Algebra of the binary-evidence tensor
@@ -36,6 +38,8 @@ confidence for a conclusion.
 - PLN tensor product (BinaryEvidence.lean)
 - BinaryEvidence-Beta connection (EvidenceBeta.lean)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.ConfidenceCompoundingTheorem
 

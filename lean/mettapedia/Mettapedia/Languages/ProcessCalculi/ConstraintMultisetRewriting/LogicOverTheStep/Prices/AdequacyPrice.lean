@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ConstructiveModalStrength
-import Mettapedia.Logic.ReverseMathematics.Omniscience
+module
+
+public import Mettapedia.GSLT.Logic.ConstructiveModalStrength
+public import Mettapedia.Logic.ReverseMathematics.Omniscience
 
 /-!
 # The price of finitary adequacy
@@ -36,6 +38,8 @@ logically equivalent" into a witness (`apart_of_mp`), and LPO decides between th
 bisimulation, given as a certificate, and "a different type" by a distinguishing formula; logical
 equivalence is only the absence of the second.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

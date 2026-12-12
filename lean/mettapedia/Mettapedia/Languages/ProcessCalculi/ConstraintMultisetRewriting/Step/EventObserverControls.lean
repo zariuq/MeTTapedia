@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
 
 /-! # Order and feedback boundaries for event observations
 
@@ -7,6 +9,8 @@ to identifying events by endpoints, or commuting them for an order-sensitive
 observer. The feedback graph deliberately reads its record to enable an edge;
 it therefore fails the unique-lifting property of a passive observer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

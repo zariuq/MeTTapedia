@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Types.Basic
-import Mettapedia.Logic.HOL.Embedding.ContextualStructure
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mettapedia.Logic.HOL.Embedding.ContextualStructure
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Contextual Henkin semantics for the live HOL syntax
@@ -17,6 +19,8 @@ the same function on valuations.  This is why the syntactic `Scwf`, its
 semantic models, and a replay checker remain separate objects in the
 metatheory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

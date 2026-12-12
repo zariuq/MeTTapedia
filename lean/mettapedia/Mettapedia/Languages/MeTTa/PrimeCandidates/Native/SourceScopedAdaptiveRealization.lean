@@ -1,8 +1,10 @@
-import Mettapedia.Evidence.SourceScoped
-import Mettapedia.GSLT.Dynamics.AnswerDistinctionConservation
-import Mettapedia.GSLT.LanguageDef.OptimizationAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostLayerIterationBoundary
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyAdmission
+module
+
+public import Mettapedia.Evidence.SourceScoped
+public import Mettapedia.GSLT.Dynamics.AnswerDistinctionConservation
+public import Mettapedia.GSLT.LanguageDef.OptimizationAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostLayerIterationBoundary
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyAdmission
 
 /-!
 # Source-scoped adaptive realization
@@ -30,6 +32,9 @@ The Cost instance supplies the concrete proof-history obstruction: compact
 term erasure may support selected observations while failing exact replay,
 whereas retained elaboration provenance supports every fibre observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

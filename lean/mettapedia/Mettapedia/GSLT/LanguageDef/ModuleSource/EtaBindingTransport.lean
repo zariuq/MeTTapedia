@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceTransport
 
 /-! # Admission of a binding declaration transported across eta expansion
 
@@ -6,6 +8,9 @@ The declaration retains its dependency arities. Its old dependency
 arguments are weakened by the additional binder depth of each occurrence.
 Unique source sites stay unique even when several occurrences share a name.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceAddresses
 open Mettapedia.OSLF.MeTTaIL

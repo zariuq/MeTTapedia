@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
-import Mettapedia.TypeTheory.IndexedPolynomialConstructorClosure
-import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
-import Mettapedia.Logic.HOL.IndexedConstructorRootProofs
-import Mettapedia.Logic.HOL.IndexedContainerInventoryRepresentation
-import Mettapedia.TypeTheory.IndexedPositiveContainerInventoryAdapters
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
+public import Mettapedia.TypeTheory.IndexedPolynomialConstructorClosure
+public import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
+public import Mettapedia.Logic.HOL.IndexedConstructorRootProofs
+public import Mettapedia.Logic.HOL.IndexedContainerInventoryRepresentation
+public import Mettapedia.TypeTheory.IndexedPositiveContainerInventoryAdapters
 
 /-!
 # Generated HOL carriers for admitted registered blocks
@@ -17,6 +19,9 @@ without assuming induction on the ambient HOL carrier.
 The semantic inverse is noncomputable. No source reader, byte codec or native
 implementation refinement is inferred from this representation theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

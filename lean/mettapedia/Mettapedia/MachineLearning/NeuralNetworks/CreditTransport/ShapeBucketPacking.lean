@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Exact shape-and-operator bucket packing
@@ -18,6 +20,8 @@ The operator part of the signature is essential.  A two-node fixture has equal
 feature widths but different logical operators; grouping those nodes by shape
 alone and applying one shared operator gives the wrong result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

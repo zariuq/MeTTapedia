@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationScope
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionEndpoints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationScope
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionEndpoints
 
 /-!
 # Reusable and shared output metadata in the same actual firing result
@@ -11,6 +13,8 @@ profile: the original admission, occurrence commit, equations, retained
 roots and fresh-scope ledger remain those of the existing execution owner.
 No intermediate publication transition is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

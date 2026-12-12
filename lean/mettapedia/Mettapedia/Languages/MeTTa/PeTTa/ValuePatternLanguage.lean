@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MatchValueExtension
-import Mettapedia.Logic.LP.TotalUnificationStructural
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MatchValueExtension
+public import Mettapedia.Logic.LP.TotalUnificationStructural
+public import Mathlib.Tactic.FinCases
 
 /-! # The value language of a stored PeTTa clause head
 Pattern variables belong to their clause. In an already supplied value,
 a variable atom is just a captured atom for this one-way matcher.
 A pattern headed by binary cons expects a nonempty proper expression;
 ordinary expressions describe their complete ordered children. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)

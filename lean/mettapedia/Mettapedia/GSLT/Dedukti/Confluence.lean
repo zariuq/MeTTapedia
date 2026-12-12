@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.TypingSubstitution
+module
+
+public import Mettapedia.GSLT.Dedukti.TypingSubstitution
 
 /-!
 # Confluence of beta with orthogonal declared rules
@@ -47,6 +49,8 @@ those calculi sends a redex to a redex and a term without redex to one.
 Each is used, and three of them fail in theories that are not confluent
 (`ConfluenceExamples`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

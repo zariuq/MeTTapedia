@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.ModalChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalChecking
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureChain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosurePermutedTransfer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureChain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosurePermutedTransfer
 
 /-!
 # Closure of the cumulative round: the obligations discharged on the permuted Miller class
@@ -10,6 +12,9 @@ The obligations of `ContextualDependentCumulativeClosure.Obligations`, for the c
 * **twin collapse** retypes twins equation by equation (`collapse_keeps`, R119's `permutedMiller_collapse_update`);
 * **the conversion scan** drops the equations that hold at every substitution (`scan_eq_filter`, `conversion_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

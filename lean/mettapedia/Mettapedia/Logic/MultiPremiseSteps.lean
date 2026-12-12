@@ -1,4 +1,6 @@
-import Mettapedia.Logic.RuleMulticategoryGraphs
+module
+
+public import Mettapedia.Logic.RuleMulticategoryGraphs
 
 /-!
 # Atomic multi-pattern steps as multi-premise rules
@@ -41,6 +43,8 @@ counts, not all categorical presentations of consuming processes. A monoidal
 presentation is not formalized here. Negative reads (absence) are outside this
 step shape.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalRangeReducedActivationEnclosureCertificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalRangeReducedActivationEnclosureCertificate
+
+@[expose] public section
 
 /-!
 # Binary32 activation replay certificates
@@ -221,3 +225,5 @@ end
 end Float32ActivationReplayCertificate
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

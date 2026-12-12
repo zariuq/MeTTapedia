@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.ScopedConstraints
-import Mettapedia.Logic.ConstraintTypes.RegularTree
+module
+
+public import Mettapedia.Logic.ConstraintTypes.ScopedConstraints
+public import Mettapedia.Logic.ConstraintTypes.RegularTree
 
 /-!
 # Parametric constructor typing as scoped equations
@@ -14,6 +16,8 @@ Lookup contexts are explicit. They can describe one fixed declaration world or
 the rule reads at individual occurrences; no global type-world snapshot is part
 of the algorithm.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

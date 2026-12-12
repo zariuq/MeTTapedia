@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineInvariant
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineInvariant
 
 /-!
 # Selecting Need instructions from the atoms of a Transform state
@@ -7,6 +9,9 @@ The source model is used in the proof, not in the selector. A controller
 determines what to examine. A heap edit advances one request, one cell,
 or one publication at a time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,9 +100,9 @@ theorem ReadsAtoms.cell {atoms : List Row} {world : World} {name : Nat} {store :
     exact ⟨.heap (.cell name index b),
       (represent _).mpr ((has_heap_iff _ _).mpr ((cells.exact _ _).mpr found)), by simp⟩
 
-private abbrev Controller := (Nat × Control Nat) ⊕ (Nat × Plan)
+abbrev Controller := (Nat × Control Nat) ⊕ (Nat × Plan)
 
-private def controllerOf : Row → Option Controller
+def controllerOf : Row → Option Controller
   | .control next c => some (.inl (next, c))
   | .waiting job plan => some (.inr (job, plan))
   | .heap _ => none
@@ -135,7 +140,7 @@ theorem Running.startAt_eq {program : Program} {atoms : List Row} {world : World
   · intro name mentioned index
     exact represent.cell (running.published name (running.bounded name mentioned)).cells index
 
-private def auxiliaryOf : Row → Option (SnapshotCopy.Row Suspension)
+def auxiliaryOf : Row → Option (SnapshotCopy.Row Suspension)
   | .heap (row@(.request ..)) | .heap (row@(.cursor ..)) | .heap (row@(.reply ..)) => some row
   | _ => none
 

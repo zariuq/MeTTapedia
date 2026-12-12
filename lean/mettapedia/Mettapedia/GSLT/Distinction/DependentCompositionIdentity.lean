@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialIdentityObservation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialIdentityObservation
 
 /-!
 # Dependent identity elimination through composite observations
@@ -35,6 +37,8 @@ These are comparisons between constructed identity models. They do not
 interpret a syntax, select a foundation, or replace intensional identity by
 material equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

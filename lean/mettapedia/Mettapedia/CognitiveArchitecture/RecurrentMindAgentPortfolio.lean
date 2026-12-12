@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.TriggeredOccurrenceRouteRealization
+module
+
+public import Mettapedia.CognitiveArchitecture.TriggeredOccurrenceRouteRealization
 
 /-!
 # A checked recurrent portfolio of foreground and background mind-agents
@@ -18,6 +20,9 @@ resident in an authored triggered space.  Same-cycle generated-work selection
 and ECAN long-term protection are proved separately.  This is a semantic
 portfolio canary, not a claim that the current CeTTa store realizes it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

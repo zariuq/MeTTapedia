@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaSchedules
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaSchedules
+
+@[expose] public section
 
 /-!
 # Independent MM0 interpretation of actual installed-schema inferences
@@ -77,3 +81,5 @@ theorem derivable_valid (system : MM0LocatedKernel.System theory target C X I O 
   | infer actual children earlier => exact infers_valid system wellFormed formed hypotheses payload actual earlier
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0LocatedInference
+
+end

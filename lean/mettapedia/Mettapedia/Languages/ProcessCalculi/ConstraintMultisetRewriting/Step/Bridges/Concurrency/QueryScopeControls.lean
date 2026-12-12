@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ObservedBags
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ObservedBags
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
 
 /-!
 # Query-only unknowns need freshness on their scope
@@ -14,6 +16,8 @@ Putting the count pattern in the actual raw rule restores the missing freshness 
 the captured opening is refused, while the separate opening is fresh but its count is not entailed.
 This control concerns arbitrary openings; it makes no claim against a compiler's fixed opening.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +43,7 @@ def queryOnly : Rule Tm := ⟨PUnit.unit, ⟨[], [], [], [], []⟩, []⟩
 def program : Program Tm := {queryOnly}
 
 def raw (opening : Subst atoms) : Firing Nat E program PUnit.unit :=
-  ⟨queryOnly, Set.mem_singleton _, PUnit.unit, opening, ⟨[], [], []⟩, []⟩
+  ⟨queryOnly, RuleSyntax.Program.singletonOccurrence _, PUnit.unit, opening, ⟨[], [], []⟩, []⟩
 
 def captured : Subst atoms := Subst.id atoms
 def separate : Subst atoms := fun name => .var (name + 1)
@@ -149,7 +153,7 @@ def counted : Rule Tm := ⟨PUnit.unit, ⟨[], [], [], [.count x 1], []⟩, []�
 def countedProgram : Program Tm := {counted}
 
 def countedFiring (opening : Subst atoms) : Firing Nat E countedProgram PUnit.unit :=
-  ⟨counted, Set.mem_singleton _, PUnit.unit, opening, ⟨[], [], []⟩, []⟩
+  ⟨counted, ⟨PUnit.unit, rfl⟩, PUnit.unit, opening, ⟨[], [], []⟩, []⟩
 
 theorem counted_terms : counted.terms = [x] := rfl
 

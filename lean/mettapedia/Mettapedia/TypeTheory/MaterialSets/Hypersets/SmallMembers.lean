@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
-import Mettapedia.TypeTheory.FamilyEnclosingUniverse
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverse
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Small member types and dependent families of hypersets
@@ -19,6 +21,8 @@ its reduced fibres also fit the existing family-enclosing semantic capability.
 This does not construct native universe syntax or assert that arbitrary
 higher-universe families are representable by hypersets at this size.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -141,7 +145,7 @@ open AccessiblePointedGraph
 /- Equality elimination suffices for the following comparisons. The local
 proofs avoid the classical proof wrappers of the library congruence maps. -/
 
-private def piBaseEquiv {α β : Type*} (e : α ≃ β) (P : β → Sort*) :
+def piBaseEquiv {α β : Type*} (e : α ≃ β) (P : β → Sort*) :
     (∀ a, P (e a)) ≃ (∀ b, P b) where
   toFun f b := cast (congrArg P (e.apply_symm_apply b)) (f (e.symm b))
   invFun f a := f (e a)
@@ -152,18 +156,18 @@ private def piBaseEquiv {α β : Type*} (e : α ≃ β) (P : β → Sort*) :
     funext b
     exact eq_of_heq ((cast_heq _ _).trans (congr_arg_heq f (e.apply_symm_apply b)))
 
-private def sectionCongr {α β : Type*} {P : α → Sort*} {Q : β → Sort*}
+def sectionCongr {α β : Type*} {P : α → Sort*} {Q : β → Sort*}
     (e : α ≃ β) (fibres : ∀ a, P a ≃ Q (e a)) : (∀ a, P a) ≃ (∀ b, Q b) :=
   (Equiv.piCongrRight fibres).trans (piBaseEquiv e Q)
 
-private def sigmaFibreEquiv {α : Type*} {P Q : α → Type*}
+def sigmaFibreEquiv {α : Type*} {P Q : α → Type*}
     (fibres : ∀ a, P a ≃ Q a) : Sigma P ≃ Sigma Q where
   toFun value := ⟨value.1, fibres value.1 value.2⟩
   invFun value := ⟨value.1, (fibres value.1).symm value.2⟩
   left_inv value := congrArg (Sigma.mk value.1) ((fibres value.1).symm_apply_apply value.2)
   right_inv value := congrArg (Sigma.mk value.1) ((fibres value.1).apply_symm_apply value.2)
 
-private def sumCongr {α β : Type*} {P : α → Type*} {Q : β → Type*}
+def sumCongr {α β : Type*} {P : α → Type*} {Q : β → Type*}
     (e : α ≃ β) (fibres : ∀ a, P a ≃ Q (e a)) : Sigma P ≃ Sigma Q :=
   (sigmaFibreEquiv fibres).trans (Equiv.sigmaCongrLeft e)
 

@@ -14,7 +14,12 @@ Main exports:
   pullAuxTracked_flattenOwnedAlts_all_empty,
   pullAuxTracked_flattenOwnedAlts_local
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologAltBankCharacterization
 
@@ -68,7 +73,7 @@ theorem BranchOnlyResources.ofPayload
 The prefilter can reject even a same-arity, structurally incompatible source
 clause before it reaches the alternative bank, so source occurrences and
 runtime alternatives are not in one-to-one correspondence. -/
-private def prefilterRejectedClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def prefilterRejectedClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := [.sym "different"]
     result := .sym "result"
     body := [] }

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedSnapshotFrames
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedSnapshotFrames
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+public import Mettapedia.Data.List.OptionMapM
 
 /-!
 # Checked snapshot plans at the shared Transform port
@@ -9,6 +11,9 @@ The snapshot reader supplies the exact primitive choices. The local
 checker bounds only the annotated frame merge; a deferred merge cannot
 be mistaken for a rejected result. Reached worlds remain explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -61,7 +66,7 @@ structure Catalogue (services : WorldServices Context World) (p : Policy)
   covers : ∀ next body front, Plan services p world scope task next body front →
     ∃ selected ∈ packets, selected.next = next ∧ LeafAgreement body selected.body ∧ selected.front = front
 
-private def single {services : WorldServices Context World} {p : Policy} {world : World}
+def single {services : WorldServices Context World} {p : Policy} {world : World}
     {scope : Context} {task : Task} (target : Packet services p world scope task)
     (correct : ∀ next body front, Plan services p world scope task next body front →
       next = target.next ∧ body = target.body ∧ front = target.front) : Catalogue services p world scope task :=
@@ -69,7 +74,7 @@ private def single {services : WorldServices Context World} {p : Policy} {world 
     obtain ⟨rfl, rfl, rfl⟩ := correct next body front plan
     exact ⟨target, List.mem_singleton_self _, rfl, .same _, rfl⟩⟩
 
-private def capturing {services : WorldServices Context World} (provided : Provider services) (p : Policy)
+def capturing {services : WorldServices Context World} (provided : Provider services) (p : Policy)
     (world : World) (scope : Context) (first : Result) (rest : List Result) (saved : List Entry.Value) (caller : Frame)
     (nonempty : first.1.erase ≠ Atom.empty) :
     Option (Catalogue services p world scope (.capture (first :: rest) saved caller)) := do
@@ -89,13 +94,13 @@ private def capturing {services : WorldServices Context World} (provided : Provi
       exact ⟨build witness, List.mem_map.mpr ⟨witness, List.mem_attach _ _, rfl⟩,
         rfl, .same _, rfl⟩⟩
 
-private structure Probed {services : WorldServices Context World} (model : SnapshotServices Context World)
+structure Probed {services : WorldServices Context World} (model : SnapshotServices Context World)
     (p : Policy) (world : World) (scope : Context) (payload : GroundedValue) (caller : Frame) where
   frame : Frame
   read : model.restore scope world payload frame
   tested : CheckedSnapshotFrames.Merge p frame caller
 
-private def retaining {services : WorldServices Context World} (provided : Provider services) (p : Policy)
+def retaining {services : WorldServices Context World} (provided : Provider services) (p : Policy)
     (world : World) (scope : Context) (status : Entry.Status) (value : Entry.Value) (payload : GroundedValue)
     (rest : List Entry.Value) (saved : List Result) (caller : Frame)
     (checked : Probed (services := services) provided.model p world scope payload caller) :
@@ -106,7 +111,7 @@ private def retaining {services : WorldServices Context World} (provided : Provi
   | .rejected absent =>
     ⟨world, .work (.restore rest saved caller), [], .reject provided.enabled checked.read absent⟩
 
-private def scanRestore {services : WorldServices Context World} (provided : Provider services) (p : Policy)
+def scanRestore {services : WorldServices Context World} (provided : Provider services) (p : Policy)
     (world : World) (scope : Context) (status : Entry.Status) (value : Entry.Value) (payload : GroundedValue)
     (rest : List Entry.Value) (saved : List Result) (caller : Frame) (allowance : Nat) :
     Option (Catalogue services p world scope (.restore (.expression status [value, .grounded payload] :: rest) saved caller)) := do
@@ -342,7 +347,7 @@ theorem replay_plan {services : WorldServices Context World} (provided : Provide
     refine ⟨.packet index, 0, packet, ?_, exactWorld, other_body_exact planned restoring agreement, exactFront⟩
     simp only [replay, compiled, Option.bind_some, found]
 
-private def family : PrimitiveFamily := .bindings
+def family : PrimitiveFamily := .bindings
 
 def offersAt (code : Presentation Context World) (env : WorldEnvironment Context World)
     (p : Policy) (world : World) (scope : Context) (task : Task) (packets : List (Packet env.services p world scope task))

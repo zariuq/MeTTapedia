@@ -10,7 +10,12 @@ Main exports:
   SpinedRepresentativeProductActivation.sourceStep_throughContext,
   SpinedRepresentativeProductActivation.sourceStep_throughAlignedContext
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSourceProductContextBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSourceProductContextBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologSpinedSourceActivationBridge
 

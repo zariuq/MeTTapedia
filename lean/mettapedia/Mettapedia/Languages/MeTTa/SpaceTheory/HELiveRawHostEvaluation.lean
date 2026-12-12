@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyDepth
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepth
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyDepth
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepth
+
+@[expose] public section
 
 /-!
 # A host abort at the reached HE agenda
@@ -217,3 +221,5 @@ theorem aborted_firing_iff (Frame : Type) (env : Environment Context World) (pol
 #print axioms aborted_firing_iff
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

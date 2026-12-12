@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.WorldOfViews
-import Mettapedia.TypeTheory.JointObservationDependentDescent
+module
+
+public import Mettapedia.GSLT.Dynamics.WorldOfViews
+public import Mettapedia.TypeTheory.JointObservationDependentDescent
 
 /-!
 # Dependent families over a jointly faithful world of views
@@ -14,6 +16,8 @@ This bridge does not assert that arbitrary tuples of local states are
 globally compatible, manufacture functional translations between different
 views, or choose one local module as foundational.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

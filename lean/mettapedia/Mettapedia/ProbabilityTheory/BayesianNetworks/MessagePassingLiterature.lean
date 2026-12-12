@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingSchedule
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingSchedule
 
 /-!
 # Literature-Facing Views of the Abstract BP Core
@@ -6,6 +8,8 @@ import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingSchedule
 This file gives thin naming wrappers so different BP traditions can reuse the
 same core definitions without forking the mathematics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.BagCoordinates
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricOffers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.BagCoordinates
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricOffers
 
 /-!
 # Symmetric CMR completeness and uniqueness under rule re-presentation
@@ -9,6 +11,8 @@ finite bags, guards after each member's own tells. Local renaming changes
 neither admission nor completeness. Ordered and named-origin profiles remain
 separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,7 +72,7 @@ theorem coordinates_every_unique
 def renameMember (names : Names signature.vars) {a : PUnit}
     {x : (ext (FirstOrder.action signature)).Ext a}
     (m : Member O (ext (FirstOrder.action signature)) P x)
-    (member : renameRule names.forward m.rule ∈ P') :
+    (member : P'.Occurrences (renameRule names.forward m.rule)) :
     Member O (ext (FirstOrder.action signature)) P' x :=
   ⟨renameRule names.forward m.rule, member, fun v => m.opening (names.backward v), m.selection, m.seen⟩
 
@@ -76,7 +80,7 @@ def renameBag (names : Names signature.vars)
     (bag : Bag O (ext (FirstOrder.action signature)) P s.frame) :
     Bag O (ext (FirstOrder.action signature)) (renamedProgram names P) s.frame :=
   ⟨bag.ext, bag.members.map fun m => renameMember (P' := renamedProgram names P)
-    names m (renamedProgram_member names m.member)⟩
+    names m (renamedOccurrence names m.occurrence)⟩
 
 omit [DecidableEq O] in
 theorem renameBag_coordinates (names : Names signature.vars)
@@ -86,7 +90,7 @@ theorem renameBag_coordinates (names : Names signature.vars)
   change List.Forall₂ _ bag.members (bag.members.map _)
   apply List.forall₂_map_right_iff.mpr
   exact List.forall₂_same.mpr (fun m _ =>
-    ⟨coordinates_rename (P' := renamedProgram names P) names m (renamedProgram_member names m.member)⟩)
+    ⟨coordinates_rename (P' := renamedProgram names P) names m (renamedOccurrence names m.occurrence)⟩)
 
 omit [DecidableEq O] in
 theorem renameBag_keys (names : Names signature.vars)
@@ -95,7 +99,7 @@ theorem renameBag_keys (names : Names signature.vars)
   dsimp only [renameBag, Bag.keysBy]
   rw [List.map_map]
   exact List.map_congr_left fun m _ => renameFiring_key (P' := renamedProgram names P)
-    names m.firing (renamedProgram_member names m.member)
+    names m.firing (renamedOccurrence names m.occurrence)
 
 theorem renameBag_every_unique (names : Names signature.vars)
     (bag : Bag O (ext (FirstOrder.action signature)) P s.frame) (region : Class signature O → Prop) :

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerAnnotatedMethods
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Elaboration
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalVectorProfileControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerAnnotatedMethods
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Elaboration
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalVectorProfileControls
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Annotated mixed constructor telescope controls
@@ -91,3 +96,5 @@ theorem non_function_refused :
 #print axioms missing_product_refused
 
 end Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerAnnotatedMethodControls
+
+end

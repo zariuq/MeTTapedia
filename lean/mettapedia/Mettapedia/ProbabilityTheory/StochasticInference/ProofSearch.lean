@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.ProbLogic
-import Mettapedia.ProbabilityTheory.StochasticInference.Readouts
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.ProbLogic
+public import Mettapedia.ProbabilityTheory.StochasticInference.Readouts
 
 /-!
 # Certified bounds from partial proof search
@@ -9,6 +11,8 @@ can only remove completed proofs. Each selected proof retains its full
 lineage, including shared premises, in the lower event. An upper event
 can be checked by Boolean implication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

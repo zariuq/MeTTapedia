@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelStructuralRules
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelStructuralRules
 
 /-!
 # Ordered logical assumptions over a HOL formation context
@@ -13,6 +15,9 @@ Their accepted conclusions agree, so acceptance alone does not recover the
 selected occurrence. These are native context proofs, independent of a full
 source-proof compiler or byte serializer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelAssumptions
@@ -94,7 +99,7 @@ private theorem right_index_ne_compose (signature : Signature sorts terms)
     (Option.some.inj declarations)
   simp [Rule.declaration] at lengths
 
-private theorem duplicate_sorted (signature : Signature sorts terms) (proposition : Preterm)
+theorem duplicate_sorted (signature : Signature sorts terms) (proposition : Preterm)
     (sorted : Preterm.HasType terms context proposition [] signature.ids.wff) :
     ∀ value ∈ [proposition, proposition], Preterm.HasType terms context value [] signature.ids.wff := by
   intro value member

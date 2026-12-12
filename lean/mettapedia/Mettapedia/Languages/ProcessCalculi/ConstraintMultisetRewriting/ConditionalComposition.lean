@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SequentialComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SequentialComposition
 
 /-!
 # Inspectable conditions for two symbolic occurrence firings
@@ -13,6 +15,8 @@ In particular, a later binding may not retroactively discharge an earlier
 undecided check. This module concerns fixed occurrence selections, not overlap
 enumeration or atomic replacement in an interfering concurrent execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

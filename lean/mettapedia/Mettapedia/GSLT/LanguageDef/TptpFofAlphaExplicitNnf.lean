@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofNnfLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofNnfLanguageDef
 
 /-!
 # Alpha-explicit TPTP view of canonical first-order NNF
@@ -15,6 +17,9 @@ printable identity from the surrounding binder-ID environment.  Erasing the
 extra labels returns exactly the source NNF, so the view cannot change a
 formula's binding structure or semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

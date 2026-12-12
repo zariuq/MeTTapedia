@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.HighwayGateBoundary
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.HighwayGateBoundary
 
 /-!
 # Layer-normalization invariance and stabilization boundary
@@ -19,6 +21,9 @@ scope conditions explicit:
 These boundaries matter when a normalization identity is used inside a
 recurrent or predictive-coding stability argument.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 
@@ -234,7 +239,7 @@ theorem exactLayerNormalize_neg_scale {width : ℕ}
 
 /-! ## Exact fixtures and the stabilizer boundary -/
 
-private def opposedPair (index : Fin 2) : ℝ :=
+def opposedPair (index : Fin 2) : ℝ :=
   if index = 0 then -1 else 1
 
 theorem opposedPair_mean :

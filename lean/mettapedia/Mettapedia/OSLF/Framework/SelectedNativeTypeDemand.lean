@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ProfiledRewriteOccurrence
-import Mettapedia.OSLF.Framework.SelectedNativeTypeVertex
+module
+
+public import Mettapedia.OSLF.Framework.ProfiledRewriteOccurrence
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeVertex
 
 /-!
 # Intrinsically profiled demands for sparse native-type generation
@@ -15,6 +17,9 @@ They are useful factors for proofs and specialized compilation, but they are
 not additional stores and do not form a second generated-language
 representation.  The generator still returns one flat calculus GSLT.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -39,7 +44,7 @@ def foundation {source : ValidatedLanguageDef}
       List.mem_map.mp typingMembership
     exact occurrence.grounded
 
-private def vertexOf {source : ValidatedLanguageDef} :
+def vertexOf {source : ValidatedLanguageDef} :
     (occurrences : List (ProfiledRewriteOccurrence source)) →
       SelectedNativeTypeVertex.Vertex
         (occurrences.map ProfiledRewriteOccurrence.typing)
@@ -108,7 +113,7 @@ theorem append_occurrences {source : ValidatedLanguageDef}
       first.occurrences ++ second.occurrences :=
   rfl
 
-private def constantOccurrences {source : ValidatedLanguageDef}
+def constantOccurrences {source : ValidatedLanguageDef}
     (foundation : SelectedNativeTypeFoundation.Demand source)
     (code : CarrierUniverseSignature.Code) :
     List (ProfiledRewriteOccurrence source) :=

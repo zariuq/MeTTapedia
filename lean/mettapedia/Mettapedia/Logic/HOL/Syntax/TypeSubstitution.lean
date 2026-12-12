@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Subst
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Subst
 
 /-!
 # Type substitution in intrinsic HOL syntax
@@ -8,6 +10,8 @@ on contexts and terms when constants are assigned symbols at their translated
 types. This is the syntactic component of a type-derived interpretation; it
 does not supply a reduct of arbitrary Henkin models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativePresheafRealization
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
-import Mettapedia.OSLF.NativeTypes.Certificates.Interpretation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativePresheafRealization
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
+public import Mettapedia.OSLF.NativeTypes.Certificates.Interpretation
 
 /-! # Complete checked native trees read the independent free cube model -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

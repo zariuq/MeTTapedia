@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionPositionalAction
-import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionPositionalAction
+public import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
 
 /-!
 # Original-value round trip for positional retained restoration
@@ -11,6 +13,9 @@ round trip without adding another restoration traversal. Current independent
 values still use finite positions; key projection is only a proof device for
 the original vector.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

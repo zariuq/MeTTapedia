@@ -1,7 +1,9 @@
-import Mettapedia.Languages.PartrecMachine.LanguageDef
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.GSLT.Meredith.GSLT
+module
+
+public import Mettapedia.Languages.PartrecMachine.LanguageDef
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.GSLT.Meredith.GSLT
 
 /-!
 # Adequacy of the authored partial-recursive machine
@@ -37,6 +39,9 @@ computation reaches its halted configuration.  The variant without the
 empty-list case for `succ` still validates, yet fails adequacy on
 `Code.succ` at the empty list, where Mathlib's machine returns `[1]`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

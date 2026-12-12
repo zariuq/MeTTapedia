@@ -1,9 +1,32 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIR
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepRuleViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIR
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepRuleViews
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIR
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepRuleViews
 
 /-! Source-independent fact enumeration. The two authored rules enumerate an
 ordered vector; a compiled clause filters their results with its own atom
 pattern, sharing the clause's variable bindings across premises. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -61,9 +84,20 @@ theorem match_later (fact : Pattern) (rest : List Pattern) :
     ← ReferenceStep.matchRule_eq_matchPattern here_byCapture]
   exact match_here fact rest
 
-theorem child_instantiated (sites fact : Pattern) (rest : List Pattern) :
-    applyBindingsScoped sites (initial fact rest) 0 childSource = call rest := by
-  simp [childSource,initial,call,applyBindingsScoped_apply,applyBindingsScoped_fvar_zero,applyBindings]
+theorem rest_captured : captureDepth "rest" 0 (ReferenceStep.captureSites later) = some 0 := by decide +kernel
+
+theorem premise_depth :
+    ReferenceStep.stepDepth (ReferenceStep.captureSites later) (.congruence childSource (.fvar "result")) = 0 := by
+  kernel_reflexivity
+
+theorem child_instantiated (fact : Pattern) (rest : List Pattern) :
+    ReferenceStep.applyBindingsMoved? (ReferenceStep.captureSites later) (initial fact rest)
+      (ReferenceStep.stepDepth (ReferenceStep.captureSites later) (.congruence childSource (.fvar "result")))
+      childSource = some (call rest) := by
+  rw [premise_depth, childSource, ReferenceStep.applyBindingsMoved?_apply, ReferenceStep.applyBindingsMovedList?_cons,
+    ReferenceStep.applyBindingsMovedList?_nil]
+  simp [ReferenceStep.applyBindingsMoved?, initial, rest_captured, ReferenceStep.moveBVars,
+    Substitution.liftBVars_zero, call]
 
 theorem here_instantiated (sites fact : Pattern) (rest : List Pattern) :
     applyBindingsScoped sites (initial fact rest) 0 here.right = fact := by
@@ -99,11 +133,8 @@ theorem later_step (environment : Engine.RelationEnv) (fact result : Pattern) (r
   · rw [later_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended fact rest result,?_,⟨[],.nil _⟩⟩
     rw [premise,ReferenceStep.congruence_iff]
-    refine ⟨result,[("result",result)],?_,by simp [matchPattern],?_⟩
-    · change ReferenceStep.Step environment language
-        (applyBindingsScoped _ (initial fact rest) 0 childSource) result
-      rw [child_instantiated]; exact child
-    · simp [initial,extended,mergeBindings]
+    refine ⟨call rest,result,[("result",result)],child_instantiated fact rest,child,by simp [matchPattern],?_⟩
+    simp [initial,extended,mergeBindings]
 
 theorem member_step (environment : Engine.RelationEnv) {facts : List Pattern} {result : Pattern}
     (member : result ∈ facts) : ReferenceStep.Step environment language (call facts) result := by
@@ -160,10 +191,9 @@ theorem step_member (environment : Engine.RelationEnv) (facts : List Pattern) (r
       have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
       subst final
       rw [premise,ReferenceStep.congruence_iff] at child
-      obtain ⟨candidate,extension,childStep,candidateMatched,merged⟩ := child
-      change ReferenceStep.Step environment language
-        (applyBindingsScoped _ (initial fact rest) 0 childSource) candidate at childStep
-      rw [child_instantiated] at childStep
+      obtain ⟨instantiated,candidate,extension,moved,childStep,candidateMatched,merged⟩ := child
+      rw [child_instantiated, Option.some.injEq] at moved
+      subst moved
       have present := ih candidate childStep
       simp only [matchPattern,List.mem_singleton] at candidateMatched
       subst extension

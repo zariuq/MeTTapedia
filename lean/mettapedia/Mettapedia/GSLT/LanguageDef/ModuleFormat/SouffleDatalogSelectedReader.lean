@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterShared
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReader
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePolicy
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterShared
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReader
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePolicy
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedMeaning
 
 /-! The Datalog frontend uses the shared checked source reader with the
 grammar's declared selection policy. Its core is the replayed source fold. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

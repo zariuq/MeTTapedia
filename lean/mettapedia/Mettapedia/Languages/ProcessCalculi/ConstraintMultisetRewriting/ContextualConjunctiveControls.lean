@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveBoundaries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveRefusal
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViewControls
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveBoundaries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveRefusal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViewControls
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Shared query variables, fresh row uses and empty-query controls
@@ -10,6 +12,8 @@ The two unary tags are rigid constructor shapes. The same local query key
 occurs in both patterns. Stored-schema locals open per use; caller captures
 do not become query locals. All executable checks use the actual worklist.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

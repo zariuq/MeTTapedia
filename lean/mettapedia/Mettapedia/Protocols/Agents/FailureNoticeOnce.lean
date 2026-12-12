@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # The turn-failure notice: one intent per episode, through crashes and restarts
@@ -25,6 +27,8 @@ would be told twice.
 This is an abstract contract, not a refinement proof of
 `channels/telegram_failure_notice.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

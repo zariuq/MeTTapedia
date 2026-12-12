@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCore
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCore
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 
 /-!
 # Executing the authored event boundary
@@ -9,6 +11,9 @@ most one target; permission is a separate query. This interface needs neither
 a finite state space nor enumeration of all firings. Interpretation of these
 queries against effects is supplied in `PresentationInterpretation`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

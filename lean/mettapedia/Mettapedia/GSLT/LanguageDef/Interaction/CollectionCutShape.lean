@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InteractionCut
+module
+
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
 
 /-!
 # The operands of a rule headed by a collection contact
@@ -13,6 +15,9 @@ A core contact is an ordered binary constructor only when its constructor has
 two plain parameters, so in a signature without such a constructor every core
 is a collection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

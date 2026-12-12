@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentActionPresheaf
-import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentActionPresheaf
+public import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
 
 /-!
 # Context-indexed operational events in the clone presheaf target
@@ -9,6 +11,9 @@ actual retained evidence after extending each ambient stage by that context.
 Its endpoints are the existing binder-body presheaves. Larger evidence
 universes are retained by explicitly raising the endpoint universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

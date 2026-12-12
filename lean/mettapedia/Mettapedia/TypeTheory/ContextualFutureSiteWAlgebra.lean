@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualFutureSiteWCones
-import Mettapedia.TypeTheory.ContextualSiteWAlgebra
-import Mettapedia.TypeTheory.WiderContextualWLocalChange
+module
+
+public import Mettapedia.TypeTheory.ContextualFutureSiteWCones
+public import Mettapedia.TypeTheory.ContextualSiteWAlgebra
+public import Mettapedia.TypeTheory.WiderContextualWLocalChange
 
 /-!
 # Complete future-cone algebra comparison at independent universe bounds
@@ -10,6 +12,9 @@ induces an algebra on the independently formed raised signature. The
 construction uses actual branch maps and context inverses. Its fold agrees
 with the original fold on every natural tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

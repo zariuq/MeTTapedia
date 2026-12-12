@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMixedSourceExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadProtected
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMixedSourceExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadProtected
 
 /-!
 # Original mixed-source reads instantiate the protected plan family
@@ -9,6 +11,8 @@ held execution. Original admission derives the protected plan; its primitive
 run returns the canonical decoded live view of that independent original read.
 No abstract protocol realizer or endpoint-adequacy hypothesis is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

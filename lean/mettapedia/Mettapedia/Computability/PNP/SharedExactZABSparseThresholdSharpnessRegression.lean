@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawBitVec
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawRealization
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessExactZAB
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawBitVec
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawRealization
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessExactZAB
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

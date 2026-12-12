@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
-import Mettapedia.TypeTheory.IndexedPositiveContainer
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FunctionArgumentAdapters
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
+public import Mettapedia.TypeTheory.IndexedPositiveContainer
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FunctionArgumentAdapters
 
 /-!
 # Open declaration types for registered positive containers
@@ -26,6 +28,8 @@ Admission and computation authority remain separate obligations.
 An unindexed family omits the index argument only when the semantic index type
 is a subsingleton; an indexed family retains the actual index expression.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

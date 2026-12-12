@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.WordExecution
+module
+
+public import Mettapedia.Machines.TIsa.WordExecution
 
 /-!
 # Observations after a t-ISA branch
@@ -8,6 +10,9 @@ its exact input register inventory. A returned packet observes the
 status, payload and private storage. A continuing block also observes
 the registers read by its continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

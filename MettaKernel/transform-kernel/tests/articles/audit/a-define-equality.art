@@ -1,0 +1,141 @@
+# defineConst "=" := (\x y. x) at bool -> bool -> bool, then |- p.
+#
+# Stock: defineConst makes a DEFINED constant named "=" (Thm.sml:283-286),
+# distinct from primitive equality (Const.isEq requires undefined provenance,
+# Const.sml:111-113).  The eqMp below then fails (Thm.sml:231): the
+# article is rejected.  Expected stock verdict: error at eqMp.
+6
+version
+"bool"
+typeOp
+nil
+opType
+0
+def
+pop
+"x"
+0
+ref
+var
+4
+def
+pop
+"y"
+0
+ref
+var
+5
+def
+pop
+"p"
+0
+ref
+var
+6
+def
+pop
+# K = \x. \y. x
+4
+ref
+5
+ref
+4
+ref
+varTerm
+absTerm
+absTerm
+7
+def
+pop
+# defineConst "=" K : pushes the constant, then |- "=" = K
+"="
+7
+ref
+defineConst
+8
+def
+pop
+9
+def
+pop
+# p as a term
+6
+ref
+varTerm
+10
+def
+pop
+# |- "=" p = K p ; |- "=" p p = K p p
+8
+ref
+10
+ref
+refl
+appThm
+10
+ref
+refl
+appThm
+11
+def
+pop
+# |- K p = (\y. p) ; |- K p p = (\y. p) p
+7
+ref
+10
+ref
+appTerm
+betaConv
+10
+ref
+refl
+appThm
+14
+def
+pop
+# |- (\y. p) p = p
+5
+ref
+10
+ref
+absTerm
+10
+ref
+appTerm
+betaConv
+17
+def
+pop
+# |- K p p = p ; |- "=" p p = p
+14
+ref
+17
+ref
+trans
+18
+def
+pop
+11
+ref
+18
+ref
+trans
+19
+def
+pop
+# eqMp with |- p = p : |- p
+19
+ref
+10
+ref
+refl
+eqMp
+20
+def
+pop
+20
+ref
+nil
+10
+ref
+thm

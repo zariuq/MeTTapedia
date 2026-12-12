@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativePartialTypeWorldControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativePartialTypeWorldControls
 
 /-! # Partial type-plan world congruence: theorem dependency audit -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.ReadOnlyQueryPartialComposition.run_demand_bind
 #print axioms Mettapedia.Machines.ReadOnlyQueryPartialComposition.run_demand_map

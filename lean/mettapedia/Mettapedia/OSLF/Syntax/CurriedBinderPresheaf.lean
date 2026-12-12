@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualFunctionEvaluation
-import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFunctionEvaluation
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 /-!
 # Natural currying for represented ordered binder contexts
@@ -10,6 +12,9 @@ between an iterated base-sort function object and the whole ordered binder
 function object. Every naturality law is inherited from actual clone
 composition, product pairing and closed-category adjunctions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

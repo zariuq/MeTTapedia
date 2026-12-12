@@ -1,10 +1,12 @@
-import Mathlib.Order.Heyting.Basic
-import Mathlib.Order.CompleteLatticeIntervals
-import Mathlib.Algebra.Order.Interval.Set.Instances
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Topology.UnitInterval
-import Mathlib.Tactic.Linarith
-import KnuthSkilling.Literature.Residuated
+module
+
+public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.CompleteLatticeIntervals
+public import Mathlib.Algebra.Order.Interval.Set.Instances
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Topology.UnitInterval
+public import Mathlib.Tactic.Linarith
+public import KnuthSkilling.Literature.Residuated
 
 /-!
 # Frame and product-quantale semantics on the unit interval
@@ -16,6 +18,8 @@ product implication. Product is bounded by minimum, but fails its idempotence
 away from the endpoints. Its adjunction supplies arbitrary-join preservation
 and Mathlib's quantale structure, without identifying these two connectives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

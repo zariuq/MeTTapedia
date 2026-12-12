@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Derivation
-import Mettapedia.GSLT.Logic.PropositionalResolution
-import Mettapedia.GSLT.Logic.PropositionalResolutionComplete
+module
+
+public import Mettapedia.Logic.Derivation
+public import Mettapedia.GSLT.Logic.PropositionalResolution
+public import Mettapedia.GSLT.Logic.PropositionalResolutionComplete
 
 /-!
 # Checker authority for propositional resolution
@@ -16,6 +18,8 @@ No Foundation. No LanguageDef.
 
 Formerly `Mettapedia.GSLT.Logic.PropositionalResolutionNIK`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

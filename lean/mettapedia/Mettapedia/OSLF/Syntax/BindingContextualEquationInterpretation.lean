@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
+module
+
+public import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
 
 /-!
 # Interpreting contextual equation instances
@@ -13,6 +15,8 @@ Contextual equation satisfaction quantifies over all captured ambient values
 and ordinary environments. Its instance soundness uses this comparison;
 dependency-only equation satisfaction is a separate condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

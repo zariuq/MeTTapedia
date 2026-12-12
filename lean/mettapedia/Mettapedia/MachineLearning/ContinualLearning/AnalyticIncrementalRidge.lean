@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Analytic incremental ridge regression
@@ -27,6 +29,8 @@ proves statistical generalization or accuracy, or upgrades exemplar-free
 storage to a privacy theorem.  A scalar recovery lemma instead records that
 an inverse normal statistic can reveal an exact feature-square statistic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

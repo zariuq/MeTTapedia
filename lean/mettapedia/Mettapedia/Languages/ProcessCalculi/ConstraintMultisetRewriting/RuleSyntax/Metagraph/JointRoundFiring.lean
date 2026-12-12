@@ -1,26 +1,31 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRoundCheck
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundDomain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRoundCheck
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundDomain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
 
 /-! # The finite cube counterexample as actual labelled rule firings
 Events 0 and 1 consume their respective occurrences of the same atom.
 Event 2 asks for any witness and makes an alarm. The ask sees the current
 prefix, not the initial round snapshot. The checker is not a new evaluator. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRound.Model
 open RuleDomains RuleDomains.ClosedValues Interface
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open MeTTaCalculus.OccurrenceCommits (fire)
-private def token : Tree := .leaf []
-private def alarm : Tree := .leaf [true]
-private def tag (o : Nat) : Tree := if o < 2 then token else alarm
+def token : Tree := .leaf []
+def alarm : Tree := .leaf [true]
+def tag (o : Nat) : Tree := if o < 2 then token else alarm
 def source (s : Finset Nat) (k : EquationStore Tree) : State T Nat := ⟨(),k,s,tag⟩
-private def consume : Rule T := ⟨(),⟨[token],[],[],[],[]⟩,[]⟩
-private def emit_ : Rule T := ⟨(),⟨[],[],[],[.predicate .any token],[alarm]⟩,[]⟩
+def consume : Rule T := ⟨(),⟨[token],[],[],[],[]⟩,[]⟩
+def emit_ : Rule T := ⟨(),⟨[],[],[],[.predicate .any token],[alarm]⟩,[]⟩
 def program : Program T := {consume,emit_}
-private def takeEvent (i : Nat) : Firing Nat E program () :=
-  ⟨consume,by simp [program],PUnit.unit,(),⟨[i],[],[]⟩,[]⟩
-private def signalEvent : Firing Nat E program () :=
-  ⟨emit_,by simp [program],PUnit.unit,(),⟨[],[],[2]⟩,[]⟩
+def takeEvent (i : Nat) : Firing Nat E program () :=
+  ⟨consume,⟨none,rfl⟩,PUnit.unit,(),⟨[i],[],[]⟩,[]⟩
+def signalEvent : Firing Nat E program () :=
+  ⟨emit_,⟨some PUnit.unit,rfl⟩,PUnit.unit,(),⟨[],[],[2]⟩,[]⟩
 def event (i : Nat) := if i < 2 then takeEvent i else signalEvent
 def delta (i : Nat) : EquationStore Tree := if i < 2 then [(token,token)] else []
 private theorem fresh (s k) (f : Firing Nat E program ()) : f.Fresh ground (source s k) :=

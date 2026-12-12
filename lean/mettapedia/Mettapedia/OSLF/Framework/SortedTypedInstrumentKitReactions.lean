@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitOccurrenceSupport
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitOccurrenceSupport
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
 
 /-!
 # Authored typed kit declarations with complete retained occurrences
@@ -10,6 +12,8 @@ authored origin, typed argument tuple and selected position, with the kit
 permissions derived for that occurrence. Expansion changes no occurrence.
 Whole old-redex support reconstructs its unique old declaration preimage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSingleRaw
-import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSingleRaw
+public import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSingleRaw
+public meta import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
 
 /-! # The raw matcher's ambient bound and the closed authored runner -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.RawControls
 open Mettapedia.OSLF.MeTTaIL
@@ -63,5 +70,26 @@ private def uncapturedReplacement : Option (List Bool) := do
     c.run? DeclaredRewriteRuleControls.start == some DeclaredRewriteRuleControls.captured]
 
 #guard uncapturedReplacement == some [false,false,false,true,true]
+
+private def nameContractum : Pattern → Pattern
+  | .apply "Result" [.apply "Nu" [.lambda _ inner]] =>
+      .apply "Result" [.apply "Nu" [.lambda (some "display") inner]]
+  | pattern => pattern
+
+private def namedContractumComparison : Option (List Pattern × List Pattern × Pattern) := do
+  let entry ← (ModuleProgram.read [] TextControls.ConstructedUse.module).toOption
+  let original ← entry.language.rewrites[0]?
+  let rule := {original with right := nameContractum original.right.eraseBinderMetadata}
+  let language := {entry.language with rewrites := [rule]}
+  let ⟨_, program⟩ ← row? language 0 (.base "Proc")
+  let start := DeclaredRewriteRuleControls.start
+  let raw := (matchRuleAt rule program.input.spec 0 start).filterMap (reduct? rule program.input.spec 0)
+  let answer ← program.run? start
+  return (raw, raw.map Pattern.eraseBinderMetadata, answer)
+
+-- The raw answer retains the display label, and erasing it agrees with the runner.
+#guard namedContractumComparison ==
+  some ([nameContractum Controls.compoundValue], [Controls.compoundValue], Controls.compoundValue)
+#guard nameContractum Controls.compoundValue != Controls.compoundValue
 
 end Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.RawControls

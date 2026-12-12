@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.BoundedPublication
+module
+
+public import Mettapedia.GSLT.Core.BoundedPublication
 
 /-!
 # Pure advisory work and semantic observation
@@ -13,6 +15,8 @@ can certify that all source answers have been observed even when a pure
 advisory computation is still running. Whole-work closure remains a different
 judgment. Effectful computations cannot use this erasure contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

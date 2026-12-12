@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Order.Group.Multiset
-import Mettapedia.Logic.LinearLogic.KnowledgeTensor
+module
+
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensor
 
 /-!
 # Proof terms of the two-zone calculus, and their structural quotient
@@ -29,6 +31,8 @@ and with framing, fixes the identity, and is absorbed by a leaf.
 The normal form computes the residual frame of each use by subtraction, so the atoms have
 decidable equality here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

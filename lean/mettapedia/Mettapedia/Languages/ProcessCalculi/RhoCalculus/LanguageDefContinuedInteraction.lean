@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
-import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+public import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
 
 /-!
 # Continued-interaction data derived from `rhoCalc`
@@ -12,6 +14,9 @@ copy; the contractum uses the parallel and quotation copies.  Consequently
 the transformed contractum has the wrapped-term sort without exposing a new
 unguarded communication redex.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 

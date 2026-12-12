@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseCommutation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseCommutation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualInterpretation
 
 /-!
 # Declaration and generated-certificate readouts at lifted sizes
@@ -9,6 +11,9 @@ and arrow. Primitive header realization and the local product equations
 qualify the lifted model. Generated section extraction then returns the
 original supplied section, independently of either certificate tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

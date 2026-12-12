@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileDisplayedDerivationSoundness
-import Mettapedia.OSLF.Framework.SelectedNativeTypeDemandImage
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileDisplayedDerivationSoundness
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeDemandImage
 
 /-!
 # Selected-image adequacy for the PeTTa call-guard native calculus
@@ -13,6 +16,9 @@ Representability here is intentionally proof relevant: a witness retains the
 exact selected position.  It is not the false claim that every fact in an
 arbitrary external carrier model has a closed generated derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -238,7 +244,7 @@ theorem allStar_not_coversEveryRootEndpoint :
 
 /-- The second full-demand slot is the box endpoint of the first authored
 root. -/
-private def fullFirstBox :
+def fullFirstBox :
     SelectedNativeTypeContextualCalculus.Occurrence demand :=
   ⟨1, by
     change 1 < selectedOccurrences.length
@@ -247,7 +253,7 @@ private def fullFirstBox :
 
 /-- The second all-star slot is instead the star endpoint of the second
 authored root. -/
-private def allStarSecondStar :
+def allStarSecondStar :
     SelectedNativeTypeContextualCalculus.Occurrence allStarDemand :=
   ⟨1, by
     change 1 < allStarOccurrences.length

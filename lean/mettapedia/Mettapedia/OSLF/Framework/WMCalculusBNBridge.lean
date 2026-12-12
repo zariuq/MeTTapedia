@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.OSLF.Framework.WMCalculusContextClosure
-import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
-import Mettapedia.OSLF.Framework.WMCalculusEncoding
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.Framework.WMCalculusContextClosure
+public import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
+public import Mettapedia.OSLF.Framework.WMCalculusEncoding
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # WM Calculus — Premise-Guarded Inference and Evidence Interpretation
@@ -25,6 +27,9 @@ Architecture:
   collider `A → C ← B`, the path is blocked without conditioning on `C` or a
   descendant and becomes open when such conditioning occurs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusBNBridge
 

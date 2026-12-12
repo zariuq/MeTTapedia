@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
 
 /-!
 # A schematic type compared with a closed type
@@ -10,6 +12,9 @@ again. With no visible value, the match adds a constraint. Neither comparison
 silently replaces a conflicting value. The wildcard cases are handled by the
 outer type matcher, not by the comparison of two stored class values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

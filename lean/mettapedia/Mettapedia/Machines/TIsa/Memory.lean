@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.CellEffects
-import Mettapedia.Machines.TIsa.Bytes
-import Mettapedia.Machines.TIsa.Address
+module
+
+public import Mettapedia.Machines.TIsa.CellEffects
+public import Mettapedia.Machines.TIsa.Bytes
+public import Mettapedia.Machines.TIsa.Address
 
 /-!
 # Loads and stores as byte-resource recipes
@@ -10,6 +12,8 @@ address selects a finite footprint; the guard checks that choice against
 the actual pointer and capability cells. Read-only views can share byte keys.
 Stores consume exactly their byte keys and preserve every other cell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

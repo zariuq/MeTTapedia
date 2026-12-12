@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Megalodon.ComparisonQuestion
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonQuestion
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 /-! # A work limit on the public Megalodon comparison
 
@@ -29,9 +34,11 @@ open Mettapedia.Logic.TierZero.ComputedConversion (conversion)
 inductive Reply where
   | answer (bit : Bool)
   | unknown | missing | ambiguous
-  deriving DecidableEq, Repr
+  deriving DecidableEq
 
-private def mark : Atom → Bool
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.ComparisonText.Query.Reply
+
+def mark : Atom → Bool
   | .expression (.symbol "verdict" :: _) => true
   | _ => false
 

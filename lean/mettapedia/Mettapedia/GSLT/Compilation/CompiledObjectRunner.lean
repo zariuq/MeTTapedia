@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.PrefixVerdicts
-import Mettapedia.GSLT.Compilation.CompiledDemandRunner
-import Mettapedia.GSLT.Compilation.DemandFrontier
-import Mettapedia.GSLT.Compilation.CompiledMoveObservations
+module
+
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public import Mettapedia.GSLT.Compilation.CompiledDemandRunner
+public import Mettapedia.GSLT.Compilation.DemandFrontier
+public import Mettapedia.GSLT.Compilation.CompiledMoveObservations
 
 /-! # Executing a sorted object query on stored compiled clauses
 
@@ -10,6 +12,9 @@ bounds the number of committed object moves explored. A target already
 listed is witnessed even when more answers are pending. Exclusion requires
 a completed move query for every visited row and closure under its answers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.CompiledObjectRunner

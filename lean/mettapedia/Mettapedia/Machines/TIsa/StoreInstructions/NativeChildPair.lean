@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermArena
 
 /-!
 # Reading corresponding packed children at a runtime index
@@ -8,6 +10,9 @@ index, forms one address into each span, and loads the actual
 handles. The operands remain ordered, even when the spans overlap
 or when several positions hold the same handle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

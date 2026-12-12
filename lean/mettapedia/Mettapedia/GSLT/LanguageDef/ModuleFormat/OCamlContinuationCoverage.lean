@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPool
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateClosed
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPool
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateClosed
 
 /-! A continuation carries patterns declared by the prepared program pool.
 That syntactic coverage is sufficient for total compact state encoding; it
 does not assume a successful target run or an evaluation result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

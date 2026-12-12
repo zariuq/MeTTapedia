@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.FiniteConstructorReadout
-import Mettapedia.Logic.HOL.ConstructorProjections
-import Mettapedia.Logic.HOL.NaturalRecursionProofs
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorReadout
+public import Mettapedia.Logic.HOL.ConstructorProjections
+public import Mettapedia.Logic.HOL.NaturalRecursionProofs
 
 /-!
 # Vector constructor programs in a recursive-space carrier
@@ -10,6 +12,8 @@ original index/head order. Its child function returns the tail at zero and
 bottom at successors. Payload observation and the zero child equation derive
 field injectivity from the underlying recursive-space constructor fact.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

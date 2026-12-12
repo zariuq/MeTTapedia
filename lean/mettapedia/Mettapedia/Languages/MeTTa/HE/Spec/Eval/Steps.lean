@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
-import Mettapedia.Logic.HostingStyles.NameEquality.NameSymmetry
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+public import Mettapedia.Logic.HostingStyles.NameEquality.NameSymmetry
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Merge
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
@@ -12,7 +18,8 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 This module formalizes non-recursive constraint and branch-selection
 judgments for `unify`, ordered switching, and equation-rule selection,
 including their negative cases. Every judgment is fuel-free and uses the
-independent matching and logical constraint conjunction. Exact primitive execution in
+independent matching and HE's merge (`HEMergeRel`: the logical constraint
+conjunction, in the record form HE keeps). Exact primitive execution in
 `Spec.Eval` additionally requires the selected binding-frame materialization;
 a constraint-only step does not determine the emitted syntax.
 -/
@@ -25,17 +32,34 @@ open Spec.Match.Merge Spec.Bindings.ScopeObservation
 
 /-! ## Primitive unify -/
 
-/-- One surviving match-and-merge candidate for primitive `unify`. -/
+/-- One surviving match-and-merge candidate for primitive `unify`: a match, and HE's merge of the
+incoming bindings into it. -/
 def UnifyCandidateRel
+    (target pattern : Atom) (incoming output : Bindings) : Prop :=
+  ∃ matched,
+    MatchRel equalityGroundedSemantic target pattern matched ∧
+      HEMergeRel matched incoming output
+
+/-- The constraint form of a candidate: a match, and any record with the meaning and the names of
+the incoming bindings merged into it (`LogicalMergeRel`). A readout certificate needs no more, and
+a typed renewal provides it from its own type match. -/
+def UnifyConstraintRel
     (target pattern : Atom) (incoming output : Bindings) : Prop :=
   ∃ matched,
     MatchRel equalityGroundedSemantic target pattern matched ∧
       LogicalMergeRel matched incoming output
 
-/-- A surviving unification candidate presents exactly its new equation and
-the full incoming constraint theory, independently of its record layout. -/
-theorem UnifyCandidateRel.solutions {target pattern : Atom} {incoming output : Bindings}
-    (candidate : UnifyCandidateRel target pattern incoming output) (valuation : String → Atom) :
+/-- Every candidate has the constraint form. -/
+theorem UnifyCandidateRel.constraint {target pattern : Atom} {incoming output : Bindings}
+    (candidate : UnifyCandidateRel target pattern incoming output) :
+    UnifyConstraintRel target pattern incoming output :=
+  let ⟨matched, matching, merged⟩ := candidate
+  ⟨matched, matching, merged.logical⟩
+
+/-- A constraint form presents exactly its new equation and the full incoming constraint theory,
+independently of its record layout. -/
+theorem UnifyConstraintRel.solutions {target pattern : Atom} {incoming output : Bindings}
+    (candidate : UnifyConstraintRel target pattern incoming output) (valuation : String → Atom) :
     Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation output ↔
       Spec.Type.RuntimeRefinement.applyTypeValuation valuation target =
         Spec.Type.RuntimeRefinement.applyTypeValuation valuation pattern ∧
@@ -49,6 +73,16 @@ theorem UnifyCandidateRel.solutions {target pattern : Atom} {incoming output : B
     ← Spec.Bindings.ScopeObservation.ModelTransport.encodeModelAtom_applyTypeValuation,
     ← Spec.Bindings.ScopeObservation.ModelTransport.encodeModelAtom_applyTypeValuation]
   exact Spec.Match.SolutionTheory.encodeModelAtom_injective.eq_iff
+
+/-- A surviving unification candidate presents exactly its new equation and
+the full incoming constraint theory, independently of its record layout. -/
+theorem UnifyCandidateRel.solutions {target pattern : Atom} {incoming output : Bindings}
+    (candidate : UnifyCandidateRel target pattern incoming output) (valuation : String → Atom) :
+    Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation output ↔
+      Spec.Type.RuntimeRefinement.applyTypeValuation valuation target =
+        Spec.Type.RuntimeRefinement.applyTypeValuation valuation pattern ∧
+      Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation incoming :=
+  candidate.constraint.solutions valuation
 
 /-- Constraint-only observation of successful `unify` selection. The atom is
 equal to the template in every model of the merged bindings. Exact primitive
@@ -199,11 +233,12 @@ def EquationRuleMatchRel
       EquationRuleInstanceRel live query incoming rawLhs rawRhs freshPattern freshRhs matched
 
 /-- The selected match and caller constraints form one satisfiable logical
-conjunction with exact support. RHS observation describes this query item before
-invocation or recursive evaluation; it does not select a concrete representative. -/
+conjunction with exact support, in the record form HE keeps (`HEMergeRel`). RHS
+observation describes this query item before invocation or recursive evaluation;
+it does not select a concrete representative. -/
 def EquationQueryResultRel (incoming matched : Bindings) (freshRhs emitted : Atom)
     (output : Bindings) : Prop :=
-  LogicalMergeRel matched incoming output ∧
+  HEMergeRel matched incoming output ∧
     ∀ valuation : String → Metta.Atom,
       Spec.Match.SolutionTheory.HEBindingSatisfied valuation output →
         Spec.Match.SolutionTheory.HEAtomEquationSatisfied valuation emitted freshRhs
@@ -331,13 +366,13 @@ inductive EquationRowResultsRel (live : List Atom) (query : Atom) (incoming : Bi
       (∀ otherPattern otherBody,
         AlphaVariantRel live query incoming left right otherPattern otherBody →
         ∀ matched output, ¬(MatchRel equalityGroundedSemantic query otherPattern matched ∧
-          LogicalMergeRel matched incoming output)) →
+          HEMergeRel matched incoming output)) →
       EquationRowResultsRel live query incoming position
         (.expression [.symbol "=",left,right]) []
   | hit (position : Nat) (left right pattern body : Atom) (matched output : Bindings) :
       AlphaVariantRel live query incoming left right pattern body →
       MatchRel equalityGroundedSemantic query pattern matched →
-      LogicalMergeRel matched incoming output →
+      HEMergeRel matched incoming output →
       EquationRowResultsRel live query incoming position
         (.expression [.symbol "=",left,right])
         [⟨position,left,right,pattern,body,output⟩]
@@ -619,18 +654,13 @@ def EquationQueryAllFilteredRel
 
 /-! ## Boundary examples -/
 
-private theorem mergeEmptyEmpty :
-    LogicalMergeRel Bindings.empty Bindings.empty Bindings.empty := by
-  refine ⟨BindingSourceAgreement.refl _, fun name => .var name, ?_⟩
-  simp [Spec.Type.RuntimeRefinement.TypeBindingSatisfied, Bindings.empty]
-
 private theorem equalSymbolUnifySuccess (branch : Atom) :
     UnifySuccessRel
       (.symbol "a") (.symbol "a") branch
       Bindings.empty branch Bindings.empty := by
   refine ⟨⟨Bindings.empty,
     MatchRel.symSym "a" semanticLoopFree_empty,
-    mergeEmptyEmpty⟩, ?_⟩
+    HEMergeRel.empty⟩, ?_⟩
   intro valuation _
   rfl
 
@@ -689,7 +719,7 @@ query candidate without any executable query operation. -/
 example : EquationQueryCandidateRel oneRuleSpace []
     (.symbol "a") Bindings.empty (.symbol "result") Bindings.empty := by
   refine ⟨.symbol "a", .symbol "result", Bindings.empty, ?_,
-    mergeEmptyEmpty, ?_⟩
+    HEMergeRel.empty, ?_⟩
   · refine ⟨.symbol "a", .symbol "result", ?_, AlphaVariantRel.symbols _ _ _ _ _,
       MatchRel.symSym "a" semanticLoopFree_empty⟩
     simp [oneRuleSpace, Space.ofList]
@@ -714,7 +744,7 @@ def work (position : Nat) : EquationWork :=
 private theorem hit (position : Nat) :
     EquationRowResultsRel [] (.symbol "a") Bindings.empty position rule [work position] :=
   .hit _ _ _ _ _ _ _ (AlphaVariantRel.symbols _ _ _ _ _)
-    (.symSym "a" semanticLoopFree_empty) mergeEmptyEmpty
+    (.symSym "a" semanticLoopFree_empty) HEMergeRel.empty
 
 private theorem miss (live : List Atom) (incoming : Bindings) (position : Nat) :
     EquationRowResultsRel live (.symbol "a") incoming position missedRule [] := by
@@ -794,7 +824,7 @@ theorem rename_list_alpha (rename : String → String) (atoms : List Atom) :
 termination_by 2 * sizeOf atoms + 1
 decreasing_by
   all_goals simp_wf
-  all_goals omega
+  omega
 
 end
 
@@ -1321,18 +1351,18 @@ namespace Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Type.RuntimeRefinement Spec.Bindings.ScopeObservation Spec.Match.Merge
 
-/-- Representation changes preserve logical success without imposing a shape
-condition on the caller's assignment rows. -/
+/-- Representation changes preserve success without imposing a shape condition on
+the caller's assignment rows. -/
 theorem unifyCandidate_congr_incoming {target pattern : Atom} {incoming other output : Bindings}
     (agreement : BindingSourceAgreement incoming other) :
     UnifyCandidateRel target pattern incoming output ↔ UnifyCandidateRel target pattern other output := by
   constructor
-  · rintro ⟨matched, matching, logical⟩
+  · rintro ⟨matched, matching, merged⟩
     exact ⟨matched, matching,
-      (LogicalMergeRel.congr_inputs (BindingSourceAgreement.refl matched) agreement).mp logical⟩
-  · rintro ⟨matched, matching, logical⟩
+      (HEMergeRel.congr_inputs (BindingSourceAgreement.refl matched) agreement).mp merged⟩
+  · rintro ⟨matched, matching, merged⟩
     exact ⟨matched, matching,
-      (LogicalMergeRel.congr_inputs (BindingSourceAgreement.refl matched) agreement).mpr logical⟩
+      (HEMergeRel.congr_inputs (BindingSourceAgreement.refl matched) agreement).mpr merged⟩
 
 theorem unifyNoMatch_congr_incoming {target pattern : Atom} {incoming other : Bindings}
     (agreement : BindingSourceAgreement incoming other) :
@@ -1354,7 +1384,8 @@ theorem unifyCandidate_exists_iff_common_model (target pattern : Atom) (incoming
   · rintro ⟨output, matched, matching, logical⟩
     exact ⟨matched, matching, logical.common_model⟩
   · rintro ⟨matched, matching, common⟩
-    exact ⟨_, matched, matching, LogicalMergeRel.append_of_common_model common⟩
+    obtain ⟨output, merged⟩ := (HEMergeRel.exists_iff_common_model matched incoming).mpr common
+    exact ⟨output, matched, matching, merged⟩
 
 theorem unifyNoMatch_iff_no_common_model (target pattern : Atom) (incoming : Bindings) :
     UnifyNoMatchRel target pattern incoming ↔
@@ -1375,7 +1406,7 @@ theorem equationQueryResult_congr_inputs {incoming other matched otherMatched ou
     (matching : BindingSourceAgreement matched otherMatched) :
     EquationQueryResultRel incoming matched freshRhs emitted output ↔
       EquationQueryResultRel other otherMatched freshRhs emitted output := by
-  exact and_congr (LogicalMergeRel.congr_inputs matching caller) Iff.rfl
+  exact and_congr (HEMergeRel.congr_inputs matching caller) Iff.rfl
 
 /-- The negative query judgment retains its quantification over every actual
 freshened match. Finite incompatibility, rather than a concrete row layout,
@@ -1393,9 +1424,9 @@ theorem equationQueryAllFiltered_iff_no_common_model
   · rintro ⟨existsMatch, filtered⟩
     refine ⟨existsMatch, ?_⟩
     intro pattern rhs matched matching common
-    apply filtered rhs _
-    exact ⟨pattern, rhs, matched, matching,
-      LogicalMergeRel.append_of_common_model common, fun _ _ => rfl⟩
+    obtain ⟨output, merged⟩ := (HEMergeRel.exists_iff_common_model matched incoming).mpr common
+    apply filtered rhs output
+    exact ⟨pattern, rhs, matched, matching, merged, fun _ _ => rfl⟩
   · rintro ⟨existsMatch, incompatible⟩
     refine ⟨existsMatch, ?_⟩
     rintro emitted output ⟨pattern, rhs, matched, matching, logical, _observed⟩
@@ -1427,15 +1458,33 @@ theorem logical_alias_conjunction : LogicalMergeRel matched aliases conjoined :=
     ⟨fun _ => .symbol "One", by simp [TypeBindingSatisfied, matched, Bindings.empty, Bindings.addEquality],
       aliases_model⟩
 
-theorem redundant_alias_accepted : UnifyCandidateRel (.var "u") (.var "v") aliases conjoined :=
-  ⟨matched, .varVar _ _ (semanticLoopFree_of_assignments_nil rfl), logical_alias_conjunction⟩
+/-- HE keeps `u = w`, `w = v` where `aliases` writes `u := $w`, `w := $v`; with the match's
+`u = v` the three names form one class. -/
+theorem heRecord_merge : HEMergeRel matched aliases
+    (Spec.Type.Presentation.BindingTheory.aliasConstraints conjoined) := by
+  obtain ⟨valuation, model⟩ := logical_alias_conjunction.2
+  exact ⟨⟨(HEMergeRel.alias_agreement conjoined).trans logical_alias_conjunction.1, valuation,
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints_models conjoined valuation).mpr model⟩,
+    HEMergeRel.alias_nonVariable conjoined⟩
+
+theorem redundant_alias_accepted : UnifyCandidateRel (.var "u") (.var "v") aliases
+    (Spec.Type.Presentation.BindingTheory.aliasConstraints conjoined) :=
+  ⟨matched, .varVar _ _ (semanticLoopFree_of_assignments_nil rfl), heRecord_merge⟩
 
 theorem redundant_alias_cannot_be_refused : ¬UnifyNoMatchRel (.var "u") (.var "v") aliases :=
-  fun refused => refused conjoined redundant_alias_accepted
+  fun refused => refused _ redundant_alias_accepted
 
 theorem representative_cycle_does_not_make_constraints_inconsistent :
     conjoined.hasLoop = true ∧ LogicalMergeRel matched aliases conjoined :=
   ⟨by decide +kernel, logical_alias_conjunction⟩
+
+/-- **Negative control**: the record with the variable values `u := $w`, `w := $v` has a loop, and it
+is no candidate, though it is a logical merge: HE never holds a variable as a value. -/
+theorem representative_cycle_refused :
+    conjoined.hasLoop = true ∧ ¬UnifyCandidateRel (.var "u") (.var "v") aliases conjoined := by
+  refine ⟨by decide +kernel, ?_⟩
+  rintro ⟨_, _, merged⟩
+  exact merged.nonVariable "u" "w" (by simp [conjoined, aliases])
 
 theorem conflicting_ground_assignment_refused :
     UnifyNoMatchRel (.var "x") (.symbol "A") (⟨[("x", .symbol "B")], []⟩ : Bindings) := by
@@ -1471,22 +1520,29 @@ private theorem duplicated_at (position : Nat)
     (stored : duplicated.atoms[position]? = some (.expression [.symbol "=", .symbol "A", .symbol "Result"])) :
     EquationQueryOccurrenceRel duplicated [] (.symbol "A") aliases position
       (.symbol "A") (.symbol "Result") (.symbol "A") (.symbol "Result")
-      Bindings.empty (.symbol "Result") aliases := by
+      Bindings.empty (.symbol "Result")
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints aliases) := by
   refine ⟨stored, ⟨?_, .symSym _ semanticLoopFree_empty⟩, ?_, ?_⟩
   · refine ⟨id, Function.injective_id, .symbol _, .symbol _, ?_⟩
     intro name occurs
     rcases occurs with occurs | occurs <;> cases occurs
-  · exact ⟨BindingSourceAgreement.refl _, _, aliases_model⟩
+  · exact ⟨⟨HEMergeRel.alias_agreement aliases, _,
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints_models aliases _).mpr aliases_model⟩,
+      HEMergeRel.alias_nonVariable aliases⟩
   · intro valuation _model
     rfl
 
+/-- Both stored copies of the equation are occurrences of the query, each with HE's record of the
+incoming aliases (`u = w`, `w = v`). -/
 theorem both_physical_occurrences_retained :
     EquationQueryOccurrenceRel duplicated [] (.symbol "A") aliases 0
       (.symbol "A") (.symbol "Result") (.symbol "A") (.symbol "Result")
-      Bindings.empty (.symbol "Result") aliases ∧
+      Bindings.empty (.symbol "Result")
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints aliases) ∧
     EquationQueryOccurrenceRel duplicated [] (.symbol "A") aliases 1
       (.symbol "A") (.symbol "Result") (.symbol "A") (.symbol "Result")
-      Bindings.empty (.symbol "Result") aliases :=
+      Bindings.empty (.symbol "Result")
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints aliases) :=
   ⟨duplicated_at 0 (by rfl), duplicated_at 1 (by rfl)⟩
 
 theorem absent_physical_position_refused :

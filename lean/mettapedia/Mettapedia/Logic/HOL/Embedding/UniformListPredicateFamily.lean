@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.HenkinPredicateFamilyInterpretation
-import Mettapedia.Logic.HOL.UniformListMapFusion
+module
+
+public import Mettapedia.Logic.HOL.Embedding.HenkinPredicateFamilyInterpretation
+public import Mettapedia.Logic.HOL.UniformListMapFusion
 
 /-!
 # Uniform HOL induction supplies dependent refinement witnesses
@@ -17,6 +19,8 @@ sample families but has no universal section, and the equations-only junk
 model has no map-length section. These are semantic dependent families, not
 native dependent proof terms or a model of HOTG.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

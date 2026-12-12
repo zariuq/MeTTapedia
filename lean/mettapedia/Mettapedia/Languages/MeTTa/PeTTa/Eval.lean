@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+public import Mettapedia.GSLT.Core.GSLT
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2991,15 +2995,15 @@ theorem programAgreementOn_of_retained_rows (allowed : String → Bool) (first s
 
 namespace RetainedRowsControls
 
-private def owner (head : String) : Bool := head == "owned"
-private def row (head : String) (value : Int) : Equation :=
+def owner (head : String) : Bool := head == "owned"
+def row (head : String) (value : Int) : Equation :=
   ⟨head, [], .grounded (.int value)⟩
-private def declaration (head domain : String) : Atom :=
+def declaration (head domain : String) : Atom :=
   .expression [.symbol ":", .symbol head, .expression [.symbol "->", .symbol domain, .symbol "%Undefined%"]]
-private def first : Program :=
+def first : Program :=
   { equations := [row "owned" 1, row "unrelated" 7, row "owned" 2]
     declarations := [declaration "owned" "Atom", declaration "unrelated" "Number"] }
-private def relocated : Program :=
+def relocated : Program :=
   { equations := [row "another" 19, row "owned" 1, row "owned" 2, row "unrelated" 23]
     declarations := [declaration "unrelated" "Atom", declaration "owned" "Atom"] }
 

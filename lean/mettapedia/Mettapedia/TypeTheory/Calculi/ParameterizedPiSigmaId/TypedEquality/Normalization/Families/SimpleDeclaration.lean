@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Simple
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Transport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Declaration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Simple
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Transport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Declaration
 
 /-!
 # Simple inductive types as declared families
@@ -15,6 +17,8 @@ the reducible terms, the reducible equalities and, when the field packs are refl
 their types, the reducibly equal types of `indPack` (`simpleDecl_redTm`, `simpleDecl_eqTm`,
 `simpleDecl_eqTy`), and is equal to it (`simpleDecl_pack_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

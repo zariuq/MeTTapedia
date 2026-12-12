@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVelocityRouteObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVelocityRouteObstruction
 
 /-!
 # One-One Finite-Mode Velocity-Route Obstruction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVelocityRoute
 Focused regression checks for the bundled pressure-agnostic finite-mode
 velocity-route obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

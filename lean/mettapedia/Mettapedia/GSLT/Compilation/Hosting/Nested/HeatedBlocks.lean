@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecomposeEncode
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingRename
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
-import Mettapedia.GSLT.LanguageDef.WellSortedClosing
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecomposeEncode
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingRename
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+public import Mettapedia.GSLT.LanguageDef.WellSortedClosing
 
 /-!
 # The named block of a heated state
@@ -19,6 +21,9 @@ the names closed, located at that location's variable, and its block is well-loc
 world it is inside, which comes earlier in the order of the locations, so the locations nest. Every world is named, so
 every location is marked, and by one marker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,7 +92,7 @@ private theorem encode_cold {process : Pattern} (typed : HasType ambientCoreCalc
         cases argumentsTyped with
         | cons representation _ _ rest =>
             cases rest
-            obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+            obtain ⟨_, _, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
             exact (cold (by simp [Heatable])).elim
       · exact absurd (by simp [labels]) notRep
       · -- an ambient
@@ -124,8 +129,8 @@ private theorem encode_cold {process : Pattern} (typed : HasType ambientCoreCalc
       · cases argumentsTyped with
         | cons representation _ _ rest =>
             cases rest
-            obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
-            exact ⟨_, _, _, _, by decide, encode_inName relabel here _ _⟩
+            obtain ⟨binder, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+            exact ⟨_, _, _, _, by decide, encode_inName relabel here binder body⟩
       · cases argumentsTyped with
         | cons _ found messageTyped rest =>
             cases rest
@@ -134,8 +139,8 @@ private theorem encode_cold {process : Pattern} (typed : HasType ambientCoreCalc
       · cases argumentsTyped with
         | cons representation _ _ rest =>
             cases rest
-            obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
-            exact ⟨_, _, _, _, by decide, encode_inCap relabel here _ _⟩
+            obtain ⟨binder, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+            exact ⟨_, _, _, _, by decide, encode_inCap relabel here binder body⟩
       · cases argumentsTyped with
         | cons _ found messageTyped rest =>
             cases rest

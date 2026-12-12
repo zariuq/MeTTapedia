@@ -13,9 +13,14 @@ and each colour's symbol action a section.  Realization is literal here:
 action.
 -/
 
-import Mettapedia.GSLT.LanguageDef.CostStaticTyping
-import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticTyping
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

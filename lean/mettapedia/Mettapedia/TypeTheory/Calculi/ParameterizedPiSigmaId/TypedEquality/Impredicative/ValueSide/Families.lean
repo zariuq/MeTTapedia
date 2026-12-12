@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Transport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Levels
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Transport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Levels
 
 /-!
 # Universes, families, functions, pairs and identity types on the value side
@@ -26,6 +28,8 @@ Facts about denotations that hold over every realizer algebra:
 * **Identity types.** Identity types over related carriers with related
   endpoints have one pack, and are of one shape as leaves (`interp_ident`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,10 @@
-import Mathlib.Logic.Relation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReflection
+module
+
+public import Mathlib.Logic.Relation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReflection
+import all Mathlib.Data.List.Sort
 
 /-!
 # The pattern frame modulo the bag laws
@@ -50,6 +53,9 @@ binder).
 
 No solver is claimed here: the frame's admission stays semantic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -262,7 +268,7 @@ theorem bagCanon_collection (ct : CollType) (elems : List Pattern) (rest : Optio
 theorem bagCanon_pPar (xs : List Pattern) :
     bagCanon (pPar xs) = bagOf (codeOrder ((xs.map bagCanon).flatMap components)) := by
   rw [pPar, bagCanon_collection]
-  exact if_pos ⟨rfl, rfl⟩
+  exact ite_eq_left ⟨rfl, rfl⟩
 
 theorem bagCanon_pZero : bagCanon pZero = pZero := rfl
 
@@ -297,7 +303,7 @@ theorem leaves_codeOrder {L : List Pattern} (leaves : ∀ c ∈ L, components c 
 theorem codeOrder_codeOrder (L : List Pattern) : codeOrder (codeOrder L) = codeOrder L :=
   codeOrder_eq_of_perm (codeOrder_perm L)
 
-theorem codeOrder_singleton (c : Pattern) : codeOrder [c] = [c] := rfl
+theorem codeOrder_singleton (c : Pattern) : codeOrder [c] = [c] := by rfl
 
 /-- A canonical form is a bag of sorted leaves (possibly `0` or one leaf), or a leaf. -/
 theorem bagCanon_shape (p : Pattern) :
@@ -320,9 +326,9 @@ theorem bagCanon_shape (p : Pattern) :
       rw [bagCanon_collection]
       by_cases bag : ct = .hashBag ∧ rest = none
       · refine .inl ⟨(elems.map bagCanon).flatMap components, leaves_flatMap _, ?_⟩
-        exact if_pos bag
+        exact ite_eq_left bag
       · right
-        rw [show bagNode ct rest (elems.map bagCanon) = .collection ct (elems.map bagCanon) rest from if_neg bag]
+        rw [show bagNode ct rest (elems.map bagCanon) = .collection ct (elems.map bagCanon) rest from ite_eq_right bag]
         exact components_collection_of_ne bag
 
 /-- Re-bagging the components of a canonical form gives it back. -/

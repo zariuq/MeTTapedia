@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaPackageControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedPolynomialGeneratedReceipts
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaPackageControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedPolynomialGeneratedReceipts
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Authored Nat declarations through the simple-inductive generator
@@ -141,3 +146,5 @@ theorem generated_receipts {row : Data.Row Tower.Head} (member : row ∈ natural
 #print axioms captured_field_refused
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaNaturalPackage
+
+end

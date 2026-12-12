@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledTwoSidedHeadProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledTwoSidedHeadProgram
 
 /-!
 # Code trees over compiled equation heads
@@ -47,6 +49,8 @@ Costs, and the C realization: the C cursor (`cetta_open_equation_cursor_pending`
 activates the equations of a relation one at a time in authored order, which is
 `runEach`; a C code tree has to produce the same ordered list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

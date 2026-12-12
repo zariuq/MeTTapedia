@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TraceObservationBoundary
-import Mettapedia.Machines.ResourceOwnership
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Finset.Union
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.TraceObservationBoundary
+public import Mettapedia.Machines.ResourceOwnership
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Tactic
 
 /-!
 # Branch-local call-by-need reference semantics
@@ -62,6 +64,9 @@ predecessors; the projection does not assert minimal data dependence.
 * L. Lamport, "Time, Clocks, and the Ordering of Events in a Distributed
   System", *Commun. ACM* 21(7):558–565, 1978 (monotone causal event histories).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedReference
 
@@ -418,8 +423,8 @@ instance [DecidableEq Origin] [DecidableEq Value] [DecidableEq StableFault] :
 
 namespace Controls
 
-private def cell : CellId := ⟨1, [], 0, 0⟩
-private def forgotten : Heap Unit Nat Unit :=
+def cell : CellId := ⟨1, [], 0, 0⟩
+def forgotten : Heap Unit Nat Unit :=
   ⟨fun c => if c = cell then some ⟨(), .value 7⟩ else none, []⟩
 
 /-- A missing update makes finite-history comparison unsound on unrestricted
@@ -1621,10 +1626,10 @@ end Dynamics
 
 namespace ReceiptGraph.Controls
 
-private abbrev Graph := ReceiptGraph Unit Unit Nat Unit Unit Unit
-private def sharedStart : Graph := ((ReceiptGraph.empty : Graph).append [] (.effect ())).1
-private def left : Graph := (sharedStart.append [0] (.effect ())).1
-private def right : Graph := (sharedStart.append [1] (.effect ())).1
+abbrev Graph := ReceiptGraph Unit Unit Nat Unit Unit Unit
+def sharedStart : Graph := ((ReceiptGraph.empty : Graph).append [] (.effect ())).1
+def left : Graph := (sharedStart.append [0] (.effect ())).1
+def right : Graph := (sharedStart.append [1] (.effect ())).1
 
 /-- Equal event payloads remain distinct after a fork, while the inherited
 occurrence and its predecessor identity remain shared. -/

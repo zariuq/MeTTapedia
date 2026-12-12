@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.Finite
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
+module
+
+public import Mettapedia.Enactive.Finite
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
 
 /-!
 # Credal task uncertainty and completion weakness
@@ -17,6 +19,8 @@ freedom on different tasks, and a nonuniform distribution can distinguish
 them.  Consequently Bennett weakness and credal uncertainty compose cleanly,
 but only after the distributional premise is made explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

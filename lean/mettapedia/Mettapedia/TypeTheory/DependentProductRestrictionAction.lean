@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DependentProductNativeComparison
+module
+
+public import Mettapedia.TypeTheory.DependentProductNativeComparison
 
 /-!
 # The dependent-product comparison is natural in evidence families
@@ -8,6 +10,8 @@ codomain. Naturality is established before conjugating by the canonical
 right-adjoint comparison. This gives the colax action on the chosen native
 product functors, rather than only unrelated component maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

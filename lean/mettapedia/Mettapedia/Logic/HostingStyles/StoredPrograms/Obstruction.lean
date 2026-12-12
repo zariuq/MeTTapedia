@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Why the equality of data needs a finite alphabet
@@ -21,6 +23,9 @@ So data are compared with their names written in a finite alphabet
 a name may stay a constant: the lookup and the instance of a theorem are run
 with names as constants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

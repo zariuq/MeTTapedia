@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Closed first-order reification into the declaration-derived signature
@@ -16,6 +18,9 @@ semantics is changed. Ambiguous declarations can yield different intrinsic
 typing witnesses with the same erasure. No canonical ambiguity policy or
 matching adequacy follows from choosing a successful witness here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification
 
@@ -195,11 +200,11 @@ theorem simple_parameter_of_firstOrder
   cases parameter with
   | simple name type => exact ⟨name, type, rfl⟩
   | abstractionNamed binder name type =>
-      obtain ⟨body, rfl⟩ :=
+      obtain ⟨_, body, rfl⟩ :=
         (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
       simp [compilePattern?] at accepted
   | multiAbstractionNamed binders name type =>
-      obtain ⟨count, body, rfl⟩ :=
+      obtain ⟨count, _, body, rfl⟩ :=
         (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp representation
       simp [compilePattern?] at accepted
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceAdmission
-import Mettapedia.GSLT.Parsing.PlainBnfSourceRank
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceAdmission
+public import Mettapedia.GSLT.Parsing.PlainBnfSourceRank
 
 /-!
 # Authored worklist rank execution
@@ -10,6 +12,9 @@ relation. The independently defined structural ranks specify the observation;
 they are not providers used by execution. Source quotation, generated PeTTa,
 heap execution, and the complete discovery loop remain separate boundaries.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfRankSourceExecution
 

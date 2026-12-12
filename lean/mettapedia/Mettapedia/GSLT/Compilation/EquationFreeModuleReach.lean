@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DerivedEvaluatorReach
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Mettapedia.GSLT.Compilation.DerivedEvaluatorReach
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 
 /-! # Reference reachability for the ordinary equation-free target
 
@@ -9,6 +11,9 @@ collection laws, both changes of representative in an object step are
 identities. The ordinary endpoint query can therefore be used directly on
 finite reference paths, under the same row contract as its uniform backend.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ModuleProgram
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -20,7 +25,7 @@ open LanguageDef.SortedRewriting
 open LanguageDef.EquationSemantics
 open Mettapedia.GSLT.Compilation.Uniform
 
-private abbrev RefStep := Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step
+abbrev RefStep := Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step
 
 theorem no_equation_at {env : RelationEnv} {l : LanguageDef} {bound : List TypeExpr} {ty : TypeExpr}
     (free : l.isEquationFree = true) {x y : Pattern} :

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.GFlowNetConservation
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.GFlowNetConservation
+public import Mathlib.Tactic
 
 /-!
 # Residual budgets for approximate flow-matching execution
@@ -22,6 +24,9 @@ This generalizes the finite-DAG flow equations in:
 Primary source artifact SHA-256:
 `b27eab696862ec01c2661905129afce0834c2c54a4aa9d35f323777f7d9db257`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
 

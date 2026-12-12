@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProgrammableSpaceInference
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Core.ProgrammableSpaceInference
+public import Mathlib.Tactic
 
 /-!
 # Infinite growth and boundaries of support agreement
@@ -13,6 +15,8 @@ enabled instance. A recurring job can starve one of its ground instances.
 Destructive updates invalidate persistence. Finally, fair policies can agree
 on support while differing in successful firing provenance, count and cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -151,7 +155,16 @@ def run : Run theory where
   facts _ := {false}
   selected _ := some false
   initial := rfl
-  advance _ := by ext atom; simp [Theory.step, Theory.Enabled, theory]
+  advance _ := by
+    ext atom
+    change atom = false ↔ atom = false ∨ ∃ index : Bool,
+      some false = some index ∧ (∀ premise ∈ [false], premise = false) ∧ index = atom
+    constructor
+    · intro h
+      exact Or.inl h
+    · rintro (h | ⟨index, hsel, _, hhead⟩)
+      · exact h
+      · exact hhead.symm.trans (Option.some.inj hsel).symm
 
 theorem loop_fires_forever (tick : Nat) : run.Fires false tick := by
   exact ⟨rfl, by simp [Theory.Enabled, theory, run]⟩
@@ -220,10 +233,59 @@ abbrev first := execute theory consumerFirst
 abbrev second := execute theory producerFirst
 
 theorem first_final_support : first.facts 3 = {Atom.p false, Atom.q false, Atom.p true} := by
-  ext atom
-  cases atom with
-  | p value => cases value <;> simp [execute, iterate, theory, consumerFirst, Theory.step, Theory.Enabled]
-  | q value => cases value <;> simp [execute, iterate, theory, consumerFirst, Theory.step, Theory.Enabled]
+  have step1 : ∀ atom, atom ∈ first.facts 1 ↔ atom = Atom.p false ∨ atom = Atom.q false := by
+    intro atom
+    change atom = Atom.p false ∨
+      (∃ ruleIndex : RuleIndex, some (some false) = some ruleIndex ∧
+        theory.Enabled ruleIndex {Atom.p false} ∧ (theory.rule ruleIndex).head = atom) ↔ _
+    constructor
+    · rintro (h | ⟨idx, hsel, _, hhead⟩)
+      · exact Or.inl h
+      · have hidx : idx = some false := (Option.some.inj hsel).symm
+        subst hidx
+        exact Or.inr hhead.symm
+    · rintro (h | h)
+      · exact Or.inl h
+      · refine Or.inr ⟨some false, rfl, ?_, h.symm⟩
+        intro prem hmem
+        exact List.mem_singleton.mp hmem
+  have step2 : ∀ atom, atom ∈ first.facts 2 ↔ atom = Atom.p false ∨ atom = Atom.q false := by
+    intro atom
+    change atom ∈ first.facts 1 ∨
+      (∃ ruleIndex : RuleIndex, some (some true) = some ruleIndex ∧
+        theory.Enabled ruleIndex (first.facts 1) ∧ (theory.rule ruleIndex).head = atom) ↔ _
+    constructor
+    · rintro (h | ⟨idx, hsel, henab, _⟩)
+      · exact (step1 atom).mp h
+      · have hidx : idx = some true := (Option.some.inj hsel).symm
+        subst hidx
+        have hmem : Atom.p true ∈ first.facts 1 :=
+          henab (Atom.p true) (List.mem_singleton_self _)
+        rcases (step1 (Atom.p true)).mp hmem with h1 | h2
+        · exact nomatch h1
+        · exact nomatch h2
+    · intro h
+      exact Or.inl ((step1 atom).mpr h)
+  apply Set.ext
+  intro atom
+  change atom ∈ first.facts 2 ∨
+    (∃ ruleIndex : RuleIndex, some (none : RuleIndex) = some ruleIndex ∧
+      theory.Enabled ruleIndex (first.facts 2) ∧ (theory.rule ruleIndex).head = atom) ↔
+    atom = Atom.p false ∨ atom = Atom.q false ∨ atom = Atom.p true
+  constructor
+  · rintro (h | ⟨idx, hsel, _, hhead⟩)
+    · rcases (step2 atom).mp h with h1 | h2
+      · exact Or.inl h1
+      · exact Or.inr (Or.inl h2)
+    · have hidx : idx = none := (Option.some.inj hsel).symm
+      subst hidx
+      exact Or.inr (Or.inr hhead.symm)
+  · rintro (h | h | h)
+    · exact Or.inl ((step2 atom).mpr (Or.inl h))
+    · exact Or.inl ((step2 atom).mpr (Or.inr h))
+    · refine Or.inr ⟨none, rfl, ?_, h.symm⟩
+      intro prem hmem
+      exact nomatch hmem
 
 theorem first_stops : ∀ tick, 3 ≤ tick → first.selected tick = none := by
   intro tick later
@@ -240,7 +302,7 @@ theorem first_stops : ∀ tick, 3 ≤ tick → first.selected tick = none := by
 theorem later_producer_cannot_replay_consumer (extra : Nat) :
     Atom.q true ∉ first.facts (3+extra) := by
   rw [first.idle_prefix_stable first_stops extra, first_final_support]
-  simp
+  rintro (h | h | h) <;> exact nomatch h
 
 theorem first_misses_forever : Atom.q true ∉ first.support := by
   rintro ⟨tick, present⟩
@@ -265,7 +327,10 @@ theorem one_shot_policies_have_different_support : first.support ≠ second.supp
 
 theorem late_instance_is_enabled : theory.Enabled (some true) (first.facts 3) := by
   rw [first_final_support]
-  simp [Theory.Enabled, theory]
+  intro atom hmem
+  have h : atom = Atom.p true := List.mem_singleton.mp hmem
+  subst h
+  exact Or.inr (Or.inr rfl)
 
 theorem one_shot_not_rule_instance_fair : ¬ first.RuleInstanceFair := by
   intro fair
@@ -386,8 +451,27 @@ theorem same_support_distinct_counted_cost :
 theorem same_current_support_distinct_cost :
     firstRun.facts 3 = repeatRun.facts 3 ∧ cost firstRun 3 ≠ cost repeatRun 3 := by
   constructor
-  · ext atom
-    cases atom <;> simp [execute, iterate, first, repeated, Theory.step, Theory.Enabled, theory]
+  · have hfirst : ∀ atom, atom ∈ firstRun.facts 3 ↔ atom = true := by
+      intro atom
+      constructor
+      · rintro (((h | ⟨_, _, _, h⟩) | ⟨_, _, _, h⟩) | ⟨_, _, _, h⟩)
+        · exact False.elim h
+        · exact h.symm
+        · exact h.symm
+        · exact h.symm
+      · intro h
+        exact Or.inl (Or.inl (Or.inr ⟨false, rfl, (fun _ hm => nomatch hm), h.symm⟩))
+    have hrepeat : ∀ atom, atom ∈ repeatRun.facts 3 ↔ atom = true := by
+      intro atom
+      constructor
+      · rintro (((h | ⟨_, _, _, h⟩) | ⟨_, _, _, h⟩) | ⟨_, _, _, h⟩)
+        · exact False.elim h
+        · exact h.symm
+        · exact h.symm
+        · exact h.symm
+      · intro h
+        exact Or.inl (Or.inl (Or.inr ⟨false, rfl, (fun _ hm => nomatch hm), h.symm⟩))
+    exact Set.ext fun atom => (hfirst atom).trans (hrepeat atom).symm
   · decide +kernel
 
 theorem ordered_receipts_cannot_descend_to_support :

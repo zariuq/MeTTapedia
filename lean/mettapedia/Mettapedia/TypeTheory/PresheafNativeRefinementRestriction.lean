@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeStableRefinement
-import Mettapedia.TypeTheory.PresheafNativeLogicalCells
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeStableRefinement
+public import Mettapedia.TypeTheory.PresheafNativeLogicalCells
 
 /-!
 # Chosen native refinement under theory restriction
@@ -10,6 +12,9 @@ the restricted native family. The comparison is a genuine display
 isomorphism over the actual restricted program context; no inverse for the
 general truth-object or dependent-product comparison is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

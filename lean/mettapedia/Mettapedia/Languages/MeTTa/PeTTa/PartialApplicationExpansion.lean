@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Completion of certified PeTTa partial applications
@@ -13,6 +15,8 @@ The carrier type below is the admission certificate: authored syntax which
 merely prints as `partial` is not a `Partial`. Dispatch authority, arity,
 effects, type guards and fallback remain obligations of the caller.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
 

@@ -1,5 +1,44 @@
-import Mettapedia.Languages.HOLLight.SourceProfileModels
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
+module
+
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+import Mathlib.Tactic.FinCases
+import all Init.Data.Repr
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+import all Init.Prelude
+import all Init.Data.Nat.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Init.Data.List.Sort.Basic
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.Languages.MM0.Presentation.AdmissionData
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+import all Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
+import all Mettapedia.Languages.HOLLight.DefinitionAdapters
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+
+@[expose] public section
 
 /-!
 # Source-profile model controls
@@ -23,7 +62,7 @@ universe w
 def selected (index : Fin 3) : Sequent :=
   commitments.get ⟨index.val, by simp [commitments]⟩
 
-private theorem axiom_available (index : Fin 3) :
+theorem axiom_available (index : Fin 3) :
     (checkAxiom (selected index)).isSome = true := by
   fin_cases index <;> decide +kernel
 
@@ -1035,3 +1074,5 @@ def verdicts : List (String × Bool) :=
 #print axioms reference_selection_model
 #print axioms reference_infinity_model
 end Mettapedia.Languages.HOLLight.SourceProfileModels.Controls
+
+end

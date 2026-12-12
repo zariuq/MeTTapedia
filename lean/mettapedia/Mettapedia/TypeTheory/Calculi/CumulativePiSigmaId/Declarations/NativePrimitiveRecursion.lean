@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
-import Mettapedia.Logic.Saturation.RecursiveSynthesis
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
+public import Mettapedia.Logic.Saturation.RecursiveSynthesis
+import all Init.Prelude
 
 /-!
 # Primitive recursion implemented by native Peano elimination
@@ -13,6 +16,9 @@ Directed computation is kept separate from typing and from semantic
 universe-head equality. The theorem does not assert normalization of every
 well-typed term, nor realization of these declarations by a C runtime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PathMultiplicity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparisonPresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PathMultiplicity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparisonPresentation
 
 /-! # Counting paths to all presentations of a literal leaf
 Physical lookup may count paths to one record. A dialect query asks for
 every part whose logical value it matches. The chronological fold visits
 records, not every path. Ordered child ports remain separate contributions. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparisonPathCounts
 open Mettapedia.Algorithms.Compression.CompactDag
 open KolmogorovComplexity (BinString)

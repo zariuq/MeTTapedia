@@ -1,7 +1,9 @@
-import Mettapedia.CognitiveArchitecture.Agent.WellbeingObserverTransformationBoundary
-import Mettapedia.CognitiveArchitecture.MicroPsi.Basic
-import Mettapedia.GSLT.Dynamics.EffectTraceInterleaving
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WellbeingObserverTransformationBoundary
+public import Mettapedia.CognitiveArchitecture.MicroPsi.Basic
+public import Mettapedia.GSLT.Dynamics.EffectTraceInterleaving
+public import Mathlib.Tactic.Ring
 
 /-!
 # Transition appraisals and conservative assessment under uncertainty
@@ -40,6 +42,9 @@ References:
 * Long et al. (2024), "Taking AI Welfare Seriously",
   https://arxiv.org/abs/2411.00986
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStep
 
 /-!
 # Principal answers of the binder-bearing equation core on the step
@@ -15,6 +17,8 @@ under that answer.
 `principal_answers_on_step`: at a call that every solution reads the same way, the answers of the
 equation's branch are exactly those instances.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

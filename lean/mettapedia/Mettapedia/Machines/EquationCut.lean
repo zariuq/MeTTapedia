@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Infix
-import Mettapedia.Machines.ScopedCommit
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Infix
+public import Mettapedia.Machines.ScopedCommit
 
 /-!
 # An equation's cut on a frame stack
@@ -30,6 +32,8 @@ Controls: a barrier one frame higher keeps the call's untried equations alive
 (`Controls.barrier_above_own_frame`), and a barrier at the bottom drops the
 alternatives of the caller (`Controls.barrier_at_bottom`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

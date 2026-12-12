@@ -1,0 +1,16 @@
+--- a/src/runtime_prelude.c
++++ b/src/runtime_prelude.c
+@@ -403,7 +403,12 @@
+     }
+     /* Extended profiles carry the public wrapper directly, without importing
+      * a module or making the program an importer. */
+-    if (language == CETTA_LANGUAGE_HE)
++    if (language == CETTA_LANGUAGE_HE) {
++        Atom *fact = atom_expr3(arena, atom_symbol(arena, "prefixed-data"),
++                                atom_symbol(arena, "key"), atom_symbol(arena, "imported-value"));
++        if (!fact) return false;
++        if (!space_admit_atom(space, arena, fact)) space_add(space, fact);
+         (void)space_mark_imported_prefix(space);
++    }
+     return true;
+ }

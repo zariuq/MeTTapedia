@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationSolver
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationSolver
 
 /-!
 # Ordered executable realization of the PeTTa type relation
@@ -8,6 +10,9 @@ order, with the last argument varying fastest. Its erasure is the existing
 `TypeRelation`, and every consistency test uses the existing total unifier.
 Only type derivations are enumerated here; values are never evaluated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

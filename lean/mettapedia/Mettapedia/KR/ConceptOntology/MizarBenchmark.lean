@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptOntology.BenchmarkControl
-import Mettapedia.KR.ConceptOntology.CredalFormation
-import Mettapedia.KR.ConceptOntology.Generated.MizarConlat1
+module
+
+public import Mettapedia.KR.ConceptOntology.BenchmarkControl
+public import Mettapedia.KR.ConceptOntology.CredalFormation
+public import Mettapedia.KR.ConceptOntology.Generated.MizarConlat1
 
 /-!
 # Mizar Concept-Formation Benchmark
@@ -13,6 +15,8 @@ FCA recovery order isomorphism. A threshold-gate family then witnesses a real
 credal split: the `ObjectDerivation` base concept is formed under the loose
 gate but not robust under the stricter one.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

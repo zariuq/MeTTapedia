@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2SourceAssertionPlan
-import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceAssertionPlan
+public import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+
+@[expose] public section
 
 /-!
 # Source-relative assertion-frame certificates
@@ -405,11 +409,11 @@ theorem assertionFrameChecksSnapshot_source_iff
 
 /-! ## Positive and adversarial controls -/
 
-private def fixtureFormula : ConstantHeadedFormula :=
+def fixtureFormula : ConstantHeadedFormula :=
   { typecode := "wff"
     body := [.var "x", .const "imp", .var "x", .var "y"] }
 
-private def fixtureState : SourceState :=
+def fixtureState : SourceState :=
   { initialState with
     activeHypotheses :=
       [.floating "vx" "setvar" "x",
@@ -506,3 +510,5 @@ theorem fixture_duplicate_variable_rejected :
 #print axioms fixture_duplicate_variable_rejected
 
 end Mettapedia.Languages.Metamath.MM2SourceAssertionFrame
+
+end

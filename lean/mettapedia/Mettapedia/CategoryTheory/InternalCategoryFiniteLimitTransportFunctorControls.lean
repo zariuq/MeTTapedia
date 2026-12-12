@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportFunctor
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportControls
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportFunctor
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportControls
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Complete functor action and the limit-preserving information boundary
@@ -11,6 +13,8 @@ separator: evaluation at one context preserves limits while identifying
 internal functors that differ in the other context, including their
 occurrence identifiers. Faithfulness is therefore substantive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

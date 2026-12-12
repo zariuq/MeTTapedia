@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
 
 /-!
 # Template scope, part 10: surface syntax
@@ -42,6 +44,8 @@ Inferred own lists are metadata: no surface printer shows them.  The
 canonical form of elaborated terms (`printCanon`) keeps them, losslessly
 (`readCanon_printCanon`), and substitution keeps them (`lamMeta_subst_sublist`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

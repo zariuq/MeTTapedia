@@ -1,6 +1,18 @@
-import Mettapedia.Algorithms.Compression.TensorSelection
-import Lean.Util.CollectAxioms
-import Lean.Data.Json.Printer
+module
+
+public import Mettapedia.Algorithms.Compression.TensorSelection
+public import Lean.Util.CollectAxioms
+public import Lean.Data.Json.Printer
+
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json.Printer
+public meta import Lean.Elab.Command
+public meta import Lean.Meta.Constructions.CtorIdx
+import all Mettapedia.Algorithms.Compression.TensorSelection
+import all Batteries.Data.Except
+import all Init.Data.Repr
+
+@[expose] public section
 
 namespace Mettapedia.Examples.Compression.TensorSelectionControls
 
@@ -70,7 +82,11 @@ run_cmd do
       unless moduleName.isPrefixOf declName do continue
       let some info := env.checked.get.find? declName | throwError "missing declaration {declName}"
       if info.isUnsafe || info.isPartial then
-        unless declName.toString.endsWith "._unsafe_rec" do throwError "nonlogical declaration {declName}"
+        let origin := declName.getPrefix
+        let isConstructorIndexImpl := (Lean.isCtorIdxCore? env origin).isSome &&
+          Lean.Compiler.getImplementedBy? env origin == some declName
+        unless declName.toString.endsWith "._unsafe_rec" || isConstructorIndexImpl do
+          throwError "nonlogical declaration {declName}"
         compilerImplementations := compilerImplementations + 1
         continue
       if info matches .axiomInfo _ then throwError "added axiom {declName}"

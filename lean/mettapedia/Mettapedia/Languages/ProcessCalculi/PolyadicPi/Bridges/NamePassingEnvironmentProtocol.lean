@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquationsNative
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquationsNative
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRealization
 
 /-!
 # The corrected environment source through the existing unary protocol
@@ -9,6 +11,9 @@ compiler and its existing one-or-four-communication protocol. Static source
 equations introduce no additional communications. The supplied source path
 and literal lowered endpoint are retained in the composed execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

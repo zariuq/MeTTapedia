@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRGroundKernel
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRGroundKernel
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRGroundKernel
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
 
 /-! Front-door probes for the existing CHR transaction and Datalog
 kept-premise kernels. Their generated bag/set equations prevent using the
@@ -8,6 +13,9 @@ equation-free decider. Generic certificate search retains the intended
 positive and negative questions for a certified equality reading; an unknown
 answer is not a negative semantic verdict. No contextual-equivalence
 decidability follows. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

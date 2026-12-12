@@ -1,8 +1,10 @@
-import Algorithms.GF.Generated.ProjectCoreSig
-import Mettapedia.Languages.GF.GFRealSyntaxBridge
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Algorithms.GF.Generated.ProjectCoreSig
+public import Mettapedia.Languages.GF.GFRealSyntaxBridge
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Project-Core Real GF Syntax → OSLF → NTT Diagnostics
@@ -21,6 +23,9 @@ This remains intentionally syntax-only:
 - the reduction relation is still empty, so modal structure is honest and
   vacuous until a separate grounded semantic layer exists above the grammar.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFProjectCoreNTTDiagnostics
 
@@ -55,7 +60,7 @@ theorem usePron_crossing :
     ("UsePron", "Pron", "NP") ∈ unaryCrossings projectCoreSyntaxLangKR := by
   decide
 
-private def presTempPattern : Pattern :=
+def presTempPattern : Pattern :=
   .apply "TTAnt" [.apply "TPres" [], .apply "ASimul" []]
 
 def somethingNPPattern : Pattern :=
@@ -115,7 +120,7 @@ end
 abbrev ProjectCoreSNativeType := langNativeType projectCoreSyntaxLangKR "S"
 abbrev ProjectCoreQSNativeType := langNativeType projectCoreSyntaxLangKR "QS"
 
-private def projectCorePredicate (predicate : Pattern → Prop) :
+def projectCorePredicate (predicate : Pattern → Prop) :
     EquationPredicate (langGSLT projectCoreSyntaxLangKR) :=
   equationPredicateOfEquationFree (by rfl) predicate
 

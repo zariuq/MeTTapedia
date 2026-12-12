@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompiler
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundRead
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompiler
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundRead
 
 /-!
 # Recovering used native-pattern images in arbitrary source families
@@ -9,6 +11,9 @@ instances therefore recovers the images of every variable used by the native
 pattern. Images may still contain unresolved source names; no closed decoder
 or native scope guess is used in this lemma.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

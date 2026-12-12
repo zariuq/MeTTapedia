@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataEntry
 
 /-!
 # Constructor-region controls on the actual destination machine
@@ -8,6 +10,9 @@ a different internal path but the same completed read in this fixture.
 Equal fuel cutoffs are deliberately not identified. Deleting the skeleton
 equation and treating exhausted work as completed are refuted separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationComposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleExecution
-import Mettapedia.GSLT.Parsing.ConstructorArgumentRouting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationComposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleExecution
+public import Mettapedia.GSLT.Parsing.ConstructorArgumentRouting
 
 /-! # Same-sort argument order can change a valid resource effect
 
@@ -9,6 +11,9 @@ argument routing. Skipping that routing swaps two same-sort arguments; both
 resulting firings can pass admission while consuming different occurrence
 identities. A correct step checker cannot repair the source lowering error.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

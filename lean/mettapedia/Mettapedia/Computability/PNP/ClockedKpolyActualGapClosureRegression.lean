@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ClockedKpolyActualGapClosure
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyActualGapClosure
 
 /-!
 # Regression checks for actual clocked `Kpoly` gap closure
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ClockedKpolyActualGapClosureRegression
 

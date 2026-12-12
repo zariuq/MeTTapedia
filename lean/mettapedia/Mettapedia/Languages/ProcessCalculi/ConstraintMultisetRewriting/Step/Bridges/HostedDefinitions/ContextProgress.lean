@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.TraversalProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.SearchReadback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PlugReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.TraversalProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.SearchReadback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PlugReadback
 
 /-!
 # Context traversal terminates whenever its actual boundary does
@@ -9,6 +11,9 @@ These transfers use the literal size decreases proved for the actual
 traversal clauses. Typed representation is retained to identify the boundary's
 native term and scope; no global choice of representation is made.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +38,7 @@ theorem search {dev : Definitions.Development} (built : Compiled dev) {outer : N
       Terminates built (seekC (encodeTm focus) (code stack) continuation) := by
     intro bound
     induction bound using Nat.strong_induction_on with
-    | h bound ih =>
+    | ind bound ih =>
         intro inner focus stack sized restored
         refine .intro _ ?_
         intro next moved
@@ -64,7 +69,7 @@ theorem reconstruct {dev : Definitions.Development} (built : Compiled dev) {oute
       Terminates built (plugC (encodeTm focus) (code stack) continuation) := by
     intro bound
     induction bound using Nat.strong_induction_on with
-    | h bound ih =>
+    | ind bound ih =>
         intro inner focus stack sized restored
         refine .intro _ ?_
         intro next moved

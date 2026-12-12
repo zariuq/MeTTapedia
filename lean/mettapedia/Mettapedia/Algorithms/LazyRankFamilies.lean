@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.LazyCartesianRanks
+module
+
+public import Mettapedia.Algorithms.LazyCartesianRanks
 
 /-!
 # Lazy extraction across alternative derivation families
@@ -9,6 +11,8 @@ Only each family's zero vector enters the frontier; coordinate increments
 are admitted when a candidate is extracted. The independent finite source
 is the disjoint union of all the family's Cartesian combinations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlGeneratedSchemaTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInput
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlGeneratedSchemaTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInput
 
 /-! Arbitrarily long environment-lookup prefixes and recursive groups
 derive actual selected-rule admission from their source-schema typing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

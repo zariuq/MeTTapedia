@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FirstOrderAskLicence
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FirstOrderAskLicence
 
 /-!
 # Testing a batch at its declared observation boundary
@@ -10,6 +12,8 @@ guards, guards proved by each member alone, snapshot resource reads,
 and guards before the tells are different readings. Every reading
 still needs one solution of the whole information before publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

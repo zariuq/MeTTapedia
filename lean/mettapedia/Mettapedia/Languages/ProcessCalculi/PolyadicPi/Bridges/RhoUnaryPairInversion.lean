@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPhase
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPhase
 
 /-!
 # Inverting actual unary compiler frontiers by their communication roles
@@ -9,6 +11,9 @@ private-name delivery, persistent rearming, or an allocator phase. The
 rearming case retains both handler templates until a separate owner
 coherence proof identifies them; equal channels alone cannot do that.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

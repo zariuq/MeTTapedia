@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86PlainFetch
-import Mettapedia.Machines.TIsa.X86CodePlacement
+module
+
+public import Mettapedia.Machines.TIsa.X86PlainFetch
+public import Mettapedia.Machines.TIsa.X86CodePlacement
 
 /-!
 # A placed instruction boundary
@@ -7,6 +9,9 @@ import Mettapedia.Machines.TIsa.X86CodePlacement
 This view uses an arbitrary checked byte image. Register-only segments
 transport the placement and mode facts to their next instruction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

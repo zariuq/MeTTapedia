@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ArenaHeldResources
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.ArenaHeldResources
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Tactic
 
 /-!
 # Exact column ownership of live relation entries
@@ -14,6 +16,8 @@ The counters use naturals. `removeColumns_safe` proves that a represented row
 can be removed without decrementing zero; native word-range checks and the
 implementation of retain/release callbacks remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

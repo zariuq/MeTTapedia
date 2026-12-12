@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshAnswerControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshAnswerControls
 
 /-!
 # A fresh helper cannot justify an unrelated contextual frame guard
@@ -9,6 +11,8 @@ two selected holes. Its retained interface also includes the surviving frame
 and the proposed constant. Transporting the actual occurrence firing therefore
 rejects the invented frame guard, both before and after solving.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

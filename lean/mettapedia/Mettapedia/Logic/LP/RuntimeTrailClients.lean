@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeQuery
-import Mettapedia.Logic.LP.RuntimeTrailCompaction
+module
+
+public import Mettapedia.Logic.LP.RuntimeQuery
+public import Mettapedia.Logic.LP.RuntimeTrailCompaction
 
 /-!
 # Source choice and query checkpoints after trail maintenance
@@ -8,6 +10,8 @@ The source cut prunes alternatives but leaves the query cleanup
 checkpoint alive. Undo compaction has no additional source step or
 observation. A subsequent retry or cleanup reads the remapped mark.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

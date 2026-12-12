@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePatternData
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePatternData
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
 
 /-! # Exact atom representation of an addressed Transform clause
 All ten fields are explicit children of the rule atom, including the
 declared frame. Literal terms remain the existing trees. The symbol codec
 and evaluation policy belong to the hosting language, not to the stored
 rule. Ordinary atoms that fail to decode do not become executable rules. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleData
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open RuleDomains
@@ -35,10 +40,10 @@ def capture : Codec Capture := (record [] (field input (field group (field raw d
 
 def tag : List Bool := "Transform/Clause/1".toList.flatMap fun c => (List.range 8).map (fun i => c.toNat.testBit i)
 
-private abbrev Layout (Obj : Type) := Obj × List Tree × List Tree × EquationStore Tree ×
+abbrev Layout (Obj : Type) := Obj × List Tree × List Tree × EquationStore Tree ×
   List (Check Tree) × List Tree × List Tree × List Placement × List (Input × Regex RegularParts.Letter) × List Capture × Unit
 
-private def layout : Clause Obj ≃ Layout Obj where
+def layout : Clause Obj ≃ Layout Obj where
   toFun c := (c.core.locals,c.core.body.take,c.core.body.read,c.core.body.tell,c.core.body.checks,
     c.core.body.produce,c.core.collect,c.outputs,c.routes,c.captures,())
   invFun | (a,t,r,k,q,p,v,out,routes,cs,_) => ⟨⟨a,⟨t,r,k,q,p⟩,v⟩,out,routes,cs⟩

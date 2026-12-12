@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
 
 /-!
 # Validation of a proposal, and serializability
@@ -33,6 +35,9 @@ Results.
   `publishWithKeptReads_serializable` is the same with every publication
   validated by kept reads against the snapshot its proposal was explored from.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

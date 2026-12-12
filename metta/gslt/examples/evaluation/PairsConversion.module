@@ -1,0 +1,37 @@
+-- Pairs, and when two of them are convertible.
+--
+-- A projection of a pair computes.  Conversion adds that every term is the pair of its projections, and that a defined
+-- name may be unfolded: the definitions are the atoms of the relation "defined".  Of two defined names, the one declared
+-- earlier unfolds first.
+Module PairsConversion {
+  Theory Computation() {
+    Types { Tm; Name; }
+    Terms {
+      "Named" . name:Name |- name : Tm;
+      "Pair" . left:Tm, right:Tm |- "(" left "," right ")" : Tm;
+      "Fst" . pair:Tm |- "fst" pair : Tm;
+      "Snd" . pair:Tm |- "snd" pair : Tm;
+    }
+    Equations {}
+    Rewrites {
+      "First" . |- "Fst"("Pair"(left, right)) ~> left;
+      "Second" . |- "Snd"("Pair"(left, right)) ~> right;
+    }
+  }
+  Theory Conversion() {
+    Computation()
+    Equations {
+      "Surjective" . p:Tm |- "Pair"("Fst"(p), "Snd"(p)) = p;
+    }
+    Rewrites {
+      "Unfold" . name:Name, body:Tm | "defined"(name, body) |- "Named"(name) ~> body;
+    }
+  }
+  Strategy WeakHead for Computation {
+    Value { Pair(_, _); }
+  }
+  Strategy Lazily for Conversion {
+    Unfold: earlier;
+  }
+  theory Conversion()
+}

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeclaredTables
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeclaredTables
 
 /-!
 # Finite executable protocols
@@ -17,6 +19,8 @@ assert the condition's negation or revoke live memory loans. Resource operations
 must preserve certificates; a mutating operation is represented by a hook.
 Neither this syntax nor its lowering introduces an implicit resumable machine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

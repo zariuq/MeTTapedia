@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Outcomes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Worlds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Outcomes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Worlds
 
 /-!
 # Two alternatives that share a space: a set of bags, or alternatives as worlds
@@ -25,6 +27,8 @@ and p7 with `[2, 1]`; the engine's HE lane answers p6 with `[1, 2]` and p7 with 
 one of the bags of the shared semantics, so each implementation is one schedule of it; each
 implementation answers one of the two queries with `2`, which alternatives as worlds never gives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

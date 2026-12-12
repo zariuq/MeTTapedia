@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+module
+
+public import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
 
 /-!
 # What a signature morphism keeps of a rule
@@ -15,6 +17,8 @@ the slots are carried too, and the inclusion of a signature in its free extensio
 
 The controls are in `RhoSortErasure`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

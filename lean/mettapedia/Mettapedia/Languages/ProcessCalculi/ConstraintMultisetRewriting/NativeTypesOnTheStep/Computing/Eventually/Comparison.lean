@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Unfold
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Transitivity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Unfold
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Transitivity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
 
 /-!
 # The executable comparison of a qualified package succeeds eventually on typed equal terms
@@ -29,6 +31,9 @@ normalization of typed terms (`normalize_whnfEventually`), so the comparison ove
 every such package with that hypothesis (`sn_compare_eventually`, and `normalize_compare_eventually` for a
 qualified package).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

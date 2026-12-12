@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingVector
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingVector
 
 /-!
 # Equal-compute predictive-coding versus backpropagation comparisons
@@ -10,6 +12,8 @@ update.  Cost equalities and finite-speed lower bounds are exact.  Which
 method attains lower nonlinear test risk at that budget remains an empirical
 measurement and is represented as such rather than assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

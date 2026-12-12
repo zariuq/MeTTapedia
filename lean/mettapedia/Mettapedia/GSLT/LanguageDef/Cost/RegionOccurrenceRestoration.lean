@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionPlanAbstraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionPlanAbstraction
 
 /-!
 # Hygienic restoration of positional retained boundaries
@@ -8,6 +10,9 @@ disjoint. Their combined context restores authored free variables literally
 and reads each current retained value from its existing finite position.
 This construction does not infer origins or require equal-key coherence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

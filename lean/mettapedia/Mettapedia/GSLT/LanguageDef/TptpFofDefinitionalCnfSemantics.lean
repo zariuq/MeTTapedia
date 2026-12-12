@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingSemantics
 
 /-!
 # Evidence-bearing CNF for definitionally named Skolem FOF matrices
@@ -13,6 +15,9 @@ Truth constants remain explicit references in this semantic form.  Removing
 them is a later equivalence-preserving simplification, not an implicit special
 case in clause generation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

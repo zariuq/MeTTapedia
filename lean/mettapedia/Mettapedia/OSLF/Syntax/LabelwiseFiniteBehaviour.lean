@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSBehaviour
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Finset.Option
-import Mathlib.Data.Set.Finite.Lattice
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSBehaviour
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Finset.Option
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Labelwise finite behavior and total branching
@@ -13,6 +15,8 @@ support is finite; an arbitrary action alphabet cannot be omitted from
 this distinction. No nondeterministic rule correspondence is inferred
 from the embedding alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

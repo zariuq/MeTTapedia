@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
 
 /-!
 # Resource-wave controls on actual funded rho events
@@ -8,6 +10,8 @@ The existing same-channel and contested-purse configurations distinguish
 compatible parallel work from scheduling a winner among conflicting matches.
 Equal event values retain multiplicity when the source has enough occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

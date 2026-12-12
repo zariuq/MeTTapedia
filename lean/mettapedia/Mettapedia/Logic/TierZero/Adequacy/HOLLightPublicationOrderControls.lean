@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPhysicalControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CompletedOutputOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequiredLocation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPhysicalControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CompletedOutputOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequiredLocation
 
 /-!
 # The existing HOL snapshot client under completed-output rotation
@@ -11,6 +13,9 @@ occurrences block the client's actual installation and proof-use rules, even
 if a public copy of the payload remains. No runtime default is changed and no
 abstract partial-fault state is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

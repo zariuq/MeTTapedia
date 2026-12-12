@@ -1,5 +1,7 @@
-import Mettapedia.Computability.BoundedTapeRuns
-import Mathlib.Computability.PartrecCode
+module
+
+public import Mettapedia.Computability.BoundedTapeRuns
+public import Mathlib.Computability.PartrecCode
 
 /-!
 # Probabilistic machines on a prefix-stable encoding of the tape
@@ -34,6 +36,8 @@ offered, so no run halts with a budget of at most the number of bits
 (`runPTMR_eq_none_of_fuel_le`). The stages therefore bound the budget and the
 prefix separately, and the prefix law lets the budget grow.
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Filter
 open scoped ENNReal NNReal

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixScopes
-import Mettapedia.Data.List.FirstSelectionInvariant
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixScopes
+public import Mettapedia.Data.List.FirstSelectionInvariant
 
 /-!
 # Allocated variable support across the streaming world and frontier
@@ -10,6 +12,8 @@ cells participate. Public rows, private clauses and unread input remain source
 templates copied at their existing boundaries. This adds no reserved spelling
 or runtime scan. Region-marker association is a separate invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

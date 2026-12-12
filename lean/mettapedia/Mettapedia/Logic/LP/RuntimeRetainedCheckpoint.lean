@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeTerm
+module
+
+public import Mettapedia.Logic.LP.RuntimeTerm
 
 /-!
 # Restoring a logical checkpoint with a retained heap suffix
@@ -8,6 +10,8 @@ restore can keep additional cells without changing any address of the
 logical checkpoint. The prefix retains cell identity, not merely a
 readback up to renaming.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

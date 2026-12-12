@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FiniteCells
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellFibres
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FiniteCells
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellFibres
 
 /-!
 # Checked finite packets: aliases, invalid indices and actual results
@@ -9,6 +11,9 @@ a wrong output length, conflicting aliases and a wrong proposed sum have
 different causes. Rejecting one proposal does not mean that the state has no
 admitted transition. Infinitely many raw proposals can share one finite packet.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,7 +53,7 @@ theorem agreeing_aliases_decoded :
     apply congrArg (Sigma.mk agreeing.1)
     funext index
     fin_cases index <;> rfl
-  exact if_pos coherent
+  exact ite_eq_left coherent
 
 def wrong : OutputCode [edge] := ⟨⟨0, by decide⟩, fun _ => 15⟩
 
@@ -62,10 +67,10 @@ theorem one_bad_proposal_does_not_mean_stuck :
         funext index
         fin_cases index
         rfl
-      rw [fire?, decode?, if_pos coherent]
+      rw [fire?, decode?, ite_eq_left coherent]
       have refused : ¬ CheckedAdmission.eligible (unpack wrong).edge state.keys state.values
           (Kernel.CellProposals.normalize (unpack wrong)).candidate := by decide
-      exact if_neg refused
+      exact ite_eq_right refused
     · exact ⟨result state firing, firing, admitted, rfl⟩
 
 theorem same_packet_for_raw_family (first second : Nat) :

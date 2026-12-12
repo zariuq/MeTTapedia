@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CoherentTypeQuery
-import Mettapedia.Machines.ConstraintPropagation.ResidualChecks
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CoherentTypeQuery
+public import Mettapedia.Machines.ConstraintPropagation.ResidualChecks
 
 /-!
 # Conditional PeTTa type checks
@@ -13,6 +15,9 @@ This is a source-level model of retained checks and their answer semantics.
 It is not a correspondence theorem for SWI's freeze/2, open polymorphic
 unification, native closures, mutable classifiers, or the C implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

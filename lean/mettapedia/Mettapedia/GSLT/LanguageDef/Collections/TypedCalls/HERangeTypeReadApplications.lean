@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadPrimitives
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadPrimitives
 
 /-!
 # Local inferred application queries reached by range
@@ -7,6 +9,8 @@ The actual occurrence-scoped reader is used with the existing source-shaped
 normalizer. Grounded intrinsic replies, raw operator rows and complete
 inference remain distinct roles. Supply changes are retained explicitly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

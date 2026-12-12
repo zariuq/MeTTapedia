@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTypeInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTermInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceContextual
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTypeInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTermInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceContextual
 
 /-!
 # Uniform HOL arrows as contextual trace products
@@ -11,6 +13,8 @@ the codomain outside the domain; bounded products do not inspect those values.
 This module identifies their actual set codes and applications. It does not
 identify arbitrary dependent products with HOL arrows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

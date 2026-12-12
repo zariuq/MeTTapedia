@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
 
 /-!
 # The parts of bags
@@ -18,6 +20,9 @@ elements into two (`deals`), and those of a vector by its cuts.
   vector, complete and sound for the language's splits, with emptiness read off the canonical form. A language with
   bag laws then decides splits at the front door (`partsDecider` with these canonical forms and this listing).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

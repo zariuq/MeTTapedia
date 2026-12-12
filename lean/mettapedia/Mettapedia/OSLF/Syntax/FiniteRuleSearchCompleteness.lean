@@ -1,8 +1,12 @@
-import Mettapedia.OSLF.Syntax.FiniteRuleSearch
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRuleSearch
 
 /-! Bounded completeness relative to the actual selected rule instances and
 the recursive depth of a derivation. This is not a syntax-height bound and
 does not assert that candidate generation covers every derivation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

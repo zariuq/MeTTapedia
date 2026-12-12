@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Semantics.Henkin
+module
+
+public import Mettapedia.Logic.HOL.Semantics.Henkin
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

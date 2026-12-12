@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAvailability
-import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedRestoration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAvailability
+public import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedRestoration
 
 /-!
 # Exact planner availability at rho occurrences
@@ -9,6 +11,9 @@ planner leaf is exactly the availability computed from its structural zipper.
 Applications reset that availability precisely at authored quotation
 constructors; collections merely preserve it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

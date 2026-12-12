@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
 
 /-! # Publishing a decision with several pinned declaration reads
 One firing reads the named physical slots, takes one addressed control
 slot, and puts its new value back there. The read list need not be
 nonempty. A client's proof that this is a complete snapshot is separate:
 positive reads alone cannot establish that an unlisted equation is absent. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open RuleDomains RulePositions Publication
@@ -15,10 +20,10 @@ abbrev Read (O : Type) := Address O × Tree
 def clause (decl : List Tree) (old next : Tree) : Clause Unit :=
   {core := ⟨(),⟨[old],decl,[],[],[next]⟩,[]⟩, outputs := [.atTake 0]}
 def code (decl : List Tree) (old next : Tree) : Rules Unit := {clauses := {clause decl old next}}
-private abbrev E := Extensions.identity.{0,0,0,0} ground
+abbrev E := Extensions.identity.{0,0,0,0} ground
 def issue (rs : List (Read O)) (dst : Address O) (old next : Tree) :
     Firing (Slot O) E (rulesOf (code (rs.map Prod.snd) old next)) () :=
-  ⟨(clause (rs.map Prod.snd) old next).core,⟨_,rfl,[],rfl⟩,PUnit.unit,(),
+  ⟨(clause (rs.map Prod.snd) old next).core,⟨⟨(clause (rs.map Prod.snd) old next,[]),rfl⟩,rfl⟩,PUnit.unit,(),
     ⟨[.site dst],rs.map (fun x => .site x.1),[.output dst]⟩,[]⟩
 
 def prepared (rs : List (Read O)) (dst : Address O) (old next : Tree) :

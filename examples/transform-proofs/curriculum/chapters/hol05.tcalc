@@ -1,0 +1,3 @@
+(finite excluded_middle (P) (or P (not P)) cases)
+(finite double_neg (P) (iff (not (not P)) P) cases)
+(finite peirce (P Q) (implies (implies (implies P Q) P) P) cases)

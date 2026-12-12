@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Substitution as an algebra
@@ -27,6 +29,8 @@ uses these laws when it implements this substitution contract. Opaque quotation
 and binding-aware object-language substitution have separate contracts; the
 shared atom datatype alone does not identify them with this operation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
@@ -113,17 +117,18 @@ theorem subst_congr_on_vars (σ τ : Subst) (a : Atom)
       (fun b _ hb => subst_congr_on_vars σ τ b hb) (by simpa [vars] using h)]
 termination_by sizeOf a
 
-/-- The empty substitution is the identity on every atom. -/
-theorem subst_empty (a : Atom) : subst empty a = a := by
-  match a with
-  | .symbol _ => rfl
-  | .grounded _ => rfl
-  | .var _ => rfl
-  | .expression es =>
-    simp only [subst]
-    rw [substList_empty es (fun b _ => subst_empty b)]
-where
-  substList_empty (as : List Atom)
+mutual
+  /-- The empty substitution is the identity on every atom. -/
+  theorem subst_empty (a : Atom) : subst empty a = a := by
+    match a with
+    | .symbol _ => rfl
+    | .grounded _ => rfl
+    | .var _ => rfl
+    | .expression es =>
+      simp only [subst]
+      rw [subst_empty.substList_empty es (fun b _ => subst_empty b)]
+
+  theorem subst_empty.substList_empty (as : List Atom)
       (ih : ∀ a ∈ as, subst empty a = a) :
       subst.substList empty as = as := by
     induction as with
@@ -133,6 +138,7 @@ where
       rw [ih first (List.mem_cons_self ..),
         inductionHypothesis
           (fun b member => ih b (List.mem_cons_of_mem first member))]
+end
 /-- Substitution is extensionally inert on a ground term.  A runtime may use
 this equality to return the existing representation without traversing or
 rebuilding it; physical reuse is not part of this theorem. -/

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionInterpretation
-import Mettapedia.GSLT.Core.RelativeClosedInterpretationControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionInterpretation
+public import Mettapedia.GSLT.Core.RelativeClosedInterpretationControls
 
 /-!
 # Retained declarations after actual base augmentation
@@ -10,6 +12,8 @@ arrows: an independently realized native model still separates their full
 values. The whole old interpretation and a two-valued function survive the
 actual inclusion. Original and comparison origins are also kept separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

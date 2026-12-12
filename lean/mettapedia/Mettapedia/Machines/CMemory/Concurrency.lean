@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.Fractional
-import Mettapedia.GSLT.Logic.LockInvariant
+module
+
+public import Mettapedia.Machines.CMemory.Fractional
+public import Mettapedia.GSLT.Logic.LockInvariant
 
 /-!
 # Layer 3 for C memory: data-race freedom
@@ -37,6 +39,8 @@ the bridge from these proofs to compiled, threaded C.
   be split between the threads (`shared_counter_unsplittable`); freeing a
   block while another thread loads from it faults (`free_races_with_load`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

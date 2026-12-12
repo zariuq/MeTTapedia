@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.Data.Set.Operations
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.Data.Set.Operations
 
 /-!
 # Recovering observations from supplied costs
@@ -11,6 +13,8 @@ the observation is constant on cost fibres. No value is chosen for unrealized
 costs; in particular, an empty execution type needs no inhabited attribute type.
 Concrete operational collisions belong in the execution adapter.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 

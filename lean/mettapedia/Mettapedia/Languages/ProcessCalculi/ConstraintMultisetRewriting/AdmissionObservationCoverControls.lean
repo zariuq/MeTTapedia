@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AdmissionObservationCover
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AdmissionObservationCover
 
 /-!
 # Correlated solution controls for guard-observation covers
@@ -9,6 +11,8 @@ correlated. Each coordinate nevertheless has the exact cover {false,true}.
 The cover suffices for universal local conjunctions without replacing the
 correlated solution family by an independent product.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 namespace AdmissionObservationCover.Controls

@@ -1,11 +1,13 @@
-import Mettapedia.Combinatorics.Kuhn.GridSimplex
-import Mettapedia.GSLT.Dynamics.EffectTraceInterleaving
-import Mettapedia.GSLT.Dynamics.OrderedListFold
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Combinatorics.Kuhn.GridSimplex
+public import Mettapedia.GSLT.Dynamics.EffectTraceInterleaving
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Executable coordinate schedules for Kuhn simplices
@@ -32,6 +34,9 @@ The rewrite theory alone cannot distinguish dimensions, especially for the
 empty schedule.  This is a Lean executor and serialization correspondence; it
 does not assert realization by a native runtime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -179,7 +184,7 @@ def activePattern (remaining history : List (Fin n)) : Pattern :=
 def donePattern (history : List (Fin n)) : Pattern :=
   .apply "Done" [finCoordinatesPattern history]
 
-private def context : List (String × TypeExpr) :=
+def context : List (String × TypeExpr) :=
   [("coordinate", .base "Coordinate"), ("rest", .base "Coordinates"),
     ("history", .base "Coordinates")]
 
@@ -324,7 +329,7 @@ theorem successors_encodeState (state : TypedState n) :
 
 /-! ## Proof-relevant module execution -/
 
-private theorem equationLaws : ReductionRespectsEquationsUsing .empty language :=
+theorem equationLaws : ReductionRespectsEquationsUsing .empty language :=
   ReductionRespectsEquationsUsing.of_equation_free _ rfl
 
 /-- The contextual GSLT denoted by the admitted schedule language. -/

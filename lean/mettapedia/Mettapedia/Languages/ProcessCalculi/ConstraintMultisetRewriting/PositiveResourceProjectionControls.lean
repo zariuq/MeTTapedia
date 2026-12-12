@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceSchedules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceSchedules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
 
 /-!
 # Resource-planning controls for physical reads and shared substitution
@@ -10,6 +12,8 @@ The constructive converse allocates distinct output occurrences even when
 their values coincide. One shared solution also interprets surviving caller
 syntax; a local solve that leaves that frame arbitrary is rejected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

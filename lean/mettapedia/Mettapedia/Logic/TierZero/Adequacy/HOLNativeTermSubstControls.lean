@@ -1,18 +1,23 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermSubstMeaning
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermSubstMeaning
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphControls
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference.TermInstantiation.Controls
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph
 
-private def x := Name.global "x"
-private def y := Name.global "y"
-private def z := Name.global "z"
-private def boundName := Name.global "b"
+def x := Name.global "x"
+def y := Name.global "y"
+def z := Name.global "z"
+def boundName := Name.global "b"
 
 /-- The first x maplet wins. Its y replacement remains y even though y has
 its own maplet. The other argument remains the same bound index under lambda. -/
-private def binderCase : Option Bool := do
+def binderCase : Option Bool := do
   let (g,t) := boolTy {}
   let (g,funTy) ← mkArrow g t t
   let (g,funTy2) ← mkArrow g t funTy
@@ -34,7 +39,7 @@ private def binderCase : Option Bool := do
 
 theorem repeated_simultaneous_under_binder : binderCase = some true := by decide +kernel
 
-private def enteringResult : Option (List Id × List Id) := do
+def enteringResult : Option (List Id × List Id) := do
   let (g,b) := boolTy {}
   let (g,p) ← mkFree g x b
   let (g,q) ← mkFree g y b
@@ -48,7 +53,7 @@ theorem hypothesis_collapse_and_original_grants :
   refine ⟨by decide +kernel,?_⟩
   simp
 
-private def refusedCases : Option Bool := do
+def refusedCases : Option Bool := do
   let (g,t) := boolTy {}
   let (g,t') ← mkType g (.var (.global "A"))
   let (g,vx) ← mkFree g x t
@@ -64,7 +69,7 @@ private def refusedCases : Option Bool := do
 
 theorem shadowed_bad_type_open_replacement_key_and_root : refusedCases = some true := by decide +kernel
 
-private def reachableCases :=
+def reachableCases :=
   let children := fun i : Nat => if i = 3 then [0,0] else if i = 1 then [1] else []
   (HOLNativeReachable.compute 4 children [3,3],HOLNativeReachable.compute 4 children [3,1],
     HOLNativeReachable.compute 4 children [4])
@@ -72,7 +77,7 @@ private def reachableCases :=
 theorem disjoint_cycle_only_rejects_its_dependency_cone :
     reachableCases = (some #[true,false,false,true],none,none) := by decide +kernel
 
-private def reassemble (f : Id) : Nat → Graph → Id → Option (Graph × Id)
+def reassemble (f : Id) : Nat → Graph → Id → Option (Graph × Id)
   | 0,g,leaf => some (g,leaf)
   | n+1,g,leaf => do
     let (g',t) ← reassemble f n g leaf

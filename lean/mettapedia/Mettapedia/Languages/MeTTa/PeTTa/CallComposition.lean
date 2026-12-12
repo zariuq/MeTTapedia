@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Reusing completed original calls after argument evaluation
@@ -8,6 +10,8 @@ They retain the original evaluator, resulting state, answer occurrences and I/O.
 A completed captured call can therefore be reused at its actual function stage
 when an enclosing source operation has computed one of the arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
-import Mettapedia.GSLT.LanguageDef.HostGoalElimination
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
+public import Mettapedia.GSLT.LanguageDef.HostGoalElimination
 
 /-!
 # `once` under the order doctrine
@@ -49,6 +51,8 @@ a doomed branch forever and delivers nothing, while the output-first `once`
 answers a witness from the bag.  `once` is a delimiter over a host's answer
 stream, as in `HostGoalDelimiters`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

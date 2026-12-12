@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryCuts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryCuts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualModels
 
 /-!
 # A third tell hides a genuine pair-cut countermodel
@@ -15,6 +17,9 @@ All packet cuts use one family, its original positional indices and its
 original use tags. The countermodel also realizes every capture anchor, so
 its exclusion cannot be attributed to an uninitialized omitted packet.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -33,10 +38,10 @@ open NativePacketRounds (useTag)
 local instance : DecidableEq base.Srt := inferInstanceAs (DecidableEq Unit)
 local instance (sort : base.Srt) : DecidableEq (base.Op sort) := inferInstanceAs (DecidableEq Nat)
 
-private abbrev A := packetAction (S := base) (O := Nat) (Γ := []) (sort := ())
-private abbrev target : Frames.Frame base := ⟨Empty,locals⟩
-private abbrev projection : Assignment active target.arity := model locals (.var .zero)
-private abbrev constantZero : Assignment active target.arity := model locals (literal 0)
+abbrev A := packetAction (S := base) (O := Nat) (Γ := []) (sort := ())
+abbrev target : Frames.Frame base := ⟨Empty,locals⟩
+abbrev projection : Assignment active target.arity := model locals (.var .zero)
+abbrev constantZero : Assignment active target.arity := model locals (literal 0)
 
 /-- The existing writer with only its tell removed. -/
 def pureWriter : LiveFiring state where

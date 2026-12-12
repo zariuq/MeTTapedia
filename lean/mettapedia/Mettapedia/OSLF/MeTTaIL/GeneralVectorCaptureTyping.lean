@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorTypedMatch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorTypedMatch
 
 /-! Constructor/vector match typing needs only unambiguous constructor
 labels and collection roles. Selecting operational rules does not alter
 these grammar properties.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

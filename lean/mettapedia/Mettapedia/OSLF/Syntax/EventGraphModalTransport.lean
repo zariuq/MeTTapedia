@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.EventGraphImageMorphism
-import Mettapedia.OSLF.Syntax.OperationalImageReflection
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.Syntax.EventGraphImageMorphism
+public import Mettapedia.OSLF.Syntax.OperationalImageReflection
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # OSLF may-observations of proof-relevant graph maps
@@ -10,6 +12,9 @@ an extensional GSLT step relation. A graph morphism transports individual
 events and therefore preserves the generated may-step modality. This is the
 forward direction only: target firings need not come from the source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -69,31 +74,31 @@ namespace NoninjectiveControl
 
 open Mettapedia.OSLF.Binding.OperationalImageReflection.NoninjectiveControl
 
-private def stage : Index := Discrete.mk PUnit.unit
+protected def stage : Index := Discrete.mk PUnit.unit
 
 /-- The target of a state-collapsing graph map has a may-step. -/
 theorem target_may :
-    gsltDiamond (theoryAt target stage)
+    gsltDiamond (theoryAt target NoninjectiveControl.stage)
       (fun candidate => candidate = PUnit.unit) PUnit.unit := by
-  apply (gsltDiamond_singleton_iff_step (theoryAt target stage) _ _).mpr
+  apply (gsltDiamond_singleton_iff_step (theoryAt target NoninjectiveControl.stage) _ _).mpr
   exact target_step
 
 /-- That target may-step does not reflect at the chosen source state,
 despite surjectivity on events and exact endpoint coverage. -/
 theorem source_not_may :
-    ¬ gsltDiamond (theoryAt source stage)
+    ¬ gsltDiamond (theoryAt source NoninjectiveControl.stage)
       (fun candidate => candidate = true) true := by
   intro may
   exact source_no_step
-    ((gsltDiamond_singleton_iff_step (theoryAt source stage) _ _).mp may)
+    ((gsltDiamond_singleton_iff_step (theoryAt source NoninjectiveControl.stage) _ _).mp may)
 
 /-- Forward modal preservation is strictly weaker than pointwise reflection
 even for a graph map surjective on firing occurrences. -/
 theorem forward_not_reflecting :
     (∀ X, Function.Surjective (collapse.edgeMap.app X)) ∧
-    gsltDiamond (theoryAt target stage)
+    gsltDiamond (theoryAt target NoninjectiveControl.stage)
       (fun candidate => candidate = PUnit.unit) PUnit.unit ∧
-    ¬ gsltDiamond (theoryAt source stage)
+    ¬ gsltDiamond (theoryAt source NoninjectiveControl.stage)
       (fun candidate => candidate = true) true :=
   ⟨collapse_event_surjective, target_may, source_not_may⟩
 

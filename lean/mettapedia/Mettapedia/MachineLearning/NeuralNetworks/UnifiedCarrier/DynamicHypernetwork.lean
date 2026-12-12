@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Dynamic hypernetwork row scaling
@@ -23,6 +25,8 @@ No theorem here claims parameter savings for a concrete implementation,
 learnability of the scale generator, gradient improvement, or the source's
 empirical results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntries
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntries
 
 /-!
 # Entries along the moves of normalization
@@ -8,6 +10,9 @@ The entries of a block's places stay the same when its restrictions are renamed 
 components are permuted (`isEntry_perm`), and when a replicated duplicate is dropped (`isEntry_cons_duplicate`,
 `isEntry_dedupReplicated`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

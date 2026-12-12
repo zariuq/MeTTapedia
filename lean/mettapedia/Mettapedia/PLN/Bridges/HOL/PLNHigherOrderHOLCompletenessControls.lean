@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
-import Mettapedia.Logic.HOL.TermModel.HenkinCompletenessControls
-import Mettapedia.PLN.Bridges.HOL.PLNHeytingHOLWorldModelBridge
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
+public import Mettapedia.Logic.HOL.TermModel.HenkinCompletenessControls
+public import Mettapedia.PLN.Bridges.HOL.PLNHeytingHOLWorldModelBridge
 
 /-!
 # Controls for the classical HO-PLN completeness bridges
@@ -36,6 +38,8 @@ Negative:
   (`atom_countermodel`), the interval of `p₀` has full width `1` (`atom_width_one`), and the
   indicator cut of `p₀` does not collapse (`atom_indicatorCut_width_ne_zero`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

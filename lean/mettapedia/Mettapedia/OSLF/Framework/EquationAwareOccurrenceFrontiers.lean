@@ -1,27 +1,29 @@
-import Mettapedia.OSLF.Framework.FiniteEquationCoverage
-import Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier
-import Mettapedia.OSLF.Framework.ResumableEquationCoverage
-import Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated
-import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
-import Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution
-import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
-import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSearch
-import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSemantics
-import Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierAdmissionControls
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileExecution
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileRuntime
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileComparisons
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedRuntime
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderSearch
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedSearch
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContexts
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContextSearch
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderRunControls
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierSettingControls
+module
+
+public import Mettapedia.OSLF.Framework.FiniteEquationCoverage
+public import Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier
+public import Mettapedia.OSLF.Framework.ResumableEquationCoverage
+public import Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated
+public import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
+public import Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution
+public import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
+public import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSearch
+public import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSemantics
+public import Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierAdmissionControls
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileExecution
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileRuntime
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileComparisons
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedRuntime
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderSearch
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedSearch
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContexts
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContextSearch
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderRunControls
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierSettingControls
 
 /-!
 # Typed equation-aware occurrence frontiers
@@ -36,3 +38,5 @@ comparison retains its explicit binder-metadata quotient. Additional terms,
 contexts or premise forms require their own admission and coverage proofs;
 the executor preserves those obligations instead of certifying absence.
 -/
+
+@[expose] public section

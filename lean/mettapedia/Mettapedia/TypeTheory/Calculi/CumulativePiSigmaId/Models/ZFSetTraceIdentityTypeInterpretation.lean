@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetTypeExpressionInterpretation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceIdentityDeclaration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetTypeExpressionInterpretation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceIdentityDeclaration
 
 /-!
 # The native identity declaration type denotes its constructed set code
@@ -8,6 +10,8 @@ Interpret the existing declaration syntax structurally, and compare it with
 the independently constructed six-argument trace function type. The two
 routes share actual set codes, not just isomorphic decoded types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

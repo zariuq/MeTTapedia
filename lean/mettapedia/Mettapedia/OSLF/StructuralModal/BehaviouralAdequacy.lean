@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.StructuralModal.EquationInvariance
-import Mettapedia.GSLT.Logic.HennessyMilnerDirections
+module
+
+public import Mettapedia.OSLF.StructuralModal.EquationInvariance
+public import Mettapedia.GSLT.Logic.HennessyMilnerDirections
 
 /-!
 # Adequacy of the behavioural structural-modal fragment
@@ -15,6 +17,9 @@ The fragment is not expressive enough for the converse of the first fact: it
 has no forward box and no backward diamond, so it cannot separate every pair
 of non-bisimilar terms, and no such claim is made.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

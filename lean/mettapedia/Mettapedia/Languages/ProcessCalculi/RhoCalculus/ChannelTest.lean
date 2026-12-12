@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderExecution
 
 /-!
 # A communication test for actual rho name equality
@@ -8,6 +10,9 @@ the same canonical name. Both directions concern the authored, sorted,
 equation-saturated rho theory. Suspended continuation code is arbitrary.
 The negative direction quantifies over all actual target representatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

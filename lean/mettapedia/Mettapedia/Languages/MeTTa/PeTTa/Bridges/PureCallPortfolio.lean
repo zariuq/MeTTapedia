@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
 
 /-!
 # Pure-call extraction at the completed-source observation boundary
@@ -13,6 +15,8 @@ reference evaluator until a separate source-debit/residual correspondence
 licenses a faster page. Program, captured environment and source occurrence
 index the certificate; currentness is still required before cache reuse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

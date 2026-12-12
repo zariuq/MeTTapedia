@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInputQuery
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInputQuery
 
 /-! Typed constructor/vector provider outputs extend the actual scoped
 assignment. A two-input/one-output query constructs a root firing with its
 real provider-row position and output matching trace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

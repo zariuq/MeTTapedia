@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelModal
-import Mettapedia.OSLF.Syntax.VaryingEventObservations
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelModal
+public import Mettapedia.OSLF.Syntax.VaryingEventObservations
 
 /-!
 # Chosen reduction observations over substitution-operational models
@@ -10,6 +12,9 @@ then constructs the least justified reduction mono and its universal map.
 This uses images in the selected target category; it does not claim that
 finite limits alone produce them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

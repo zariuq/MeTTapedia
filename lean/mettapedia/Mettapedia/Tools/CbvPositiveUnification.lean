@@ -1,6 +1,9 @@
-import Mettapedia.Logic.LP.PositiveUnificationEvaluation
-import Lean.Elab.Tactic.CbvSimproc
-import Lean.Meta.Tactic.Cbv.Main
+module
+
+public import Mettapedia.Logic.LP.PositiveUnificationEvaluation
+public meta import Mettapedia.Logic.LP.PositiveUnificationEvaluation
+public meta import Lean.Elab.Tactic.CbvSimproc
+public meta import Lean.Meta.Tactic.Cbv.Main
 
 /-!
 # Opt-in checked evaluation of successful finite unification
@@ -9,6 +12,8 @@ The existing bounded solver proposes a substitution. Its equality certificate
 and the exact bounded/total correspondence justify the rewrite. A bounded
 failure declines the shortcut; it is never treated as total rejection.
 -/
+
+public meta section
 
 set_option autoImplicit false
 

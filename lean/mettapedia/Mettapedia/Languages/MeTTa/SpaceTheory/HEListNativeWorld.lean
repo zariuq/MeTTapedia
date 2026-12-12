@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEListNativeReports
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEListNativeReports
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
 
 /-!
 # Coherent native traces for the modeled live host
@@ -11,6 +13,9 @@ The finite provider and the world service are executable. Apply one permutation 
 the request, the actual world, the enclosing stacks, and the observed word. The machine
 has exactly the transported completed traces on the same Transform rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.PreparedSequenceViews
+module
+
+public import Mettapedia.Machines.TIsa.PreparedSequenceViews
 
 /-! An ordinary expression can prepend one element by retaining a second
 edge to its previously visible tail. The header records the logical length. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

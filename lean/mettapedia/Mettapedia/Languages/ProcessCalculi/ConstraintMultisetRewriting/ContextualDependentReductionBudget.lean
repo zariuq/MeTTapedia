@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
 
 /-!
 # Sufficient budgets for the actual dependent normalizer
@@ -8,6 +10,8 @@ The executable strategy performs directed reductions, not arbitrary head
 equalities. Strong normalization therefore supplies a finite successful
 budget. Once successful, larger budgets preserve the returned term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralComparisonAlignment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralComparisonAlignment
 
 /-! # Indexing a literal live variable versus matching up to renaming
 A literal observer can refine a bucket with the full logical variable
 identity. A variant observer, even on a single variable, cannot do that.
 Neither operation may reject aliases on the basis of their display spelling. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralVariableKeys
 open Mettapedia.Logic.LP PartialTermComparison
 variable {σ : LPSignature.{0,0,0,0}} {K H : Type}

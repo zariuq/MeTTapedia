@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquations
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.OSLF.Framework.SortedEquationFrame
-import Mettapedia.OSLF.Framework.SourceGenerator
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquations
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.OSLF.Framework.SortedEquationFrame
+public import Mettapedia.OSLF.Framework.SourceGenerator
 
 /-!
 # What the generated equation theory does with an equation's type context
@@ -31,6 +33,9 @@ declares for it.  That is a change to the equation layer rather than to any
 presentation, and it is not made here; what is made here is the evidence that it
 is needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

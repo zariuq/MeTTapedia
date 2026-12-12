@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelation
 
 /-!
 # The partial-equivalence and conversion laws of the witness-indexed relation
@@ -34,6 +36,8 @@ type's relation at `a`. The first projection's class of terms with a common redu
 is closed under head expansion and head reduction, so conversion reads the
 family's relation at one argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

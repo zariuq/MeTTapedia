@@ -1,9 +1,11 @@
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
-import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
-import Mettapedia.TypeTheory.DisplayedEvidenceNeed
-import Mettapedia.Machines.BranchLocalNeed.LocalSteps
-import Mettapedia.Machines.BranchLocalNeed.InferenceControl
-import Mettapedia.GSLT.LanguageDef.NativeControlCursor
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+public import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
+public import Mettapedia.TypeTheory.DisplayedEvidenceNeed
+public import Mettapedia.Machines.BranchLocalNeed.LocalSteps
+public import Mettapedia.Machines.BranchLocalNeed.InferenceControl
+public import Mettapedia.GSLT.LanguageDef.NativeControlCursor
 
 /-!
 # Dependent services on the reference Need machine
@@ -25,6 +27,9 @@ oracle. The exact transition counts describe the surrounding Need protocol,
 not the native cost of producing a reply. No evaluator or type profile is
 replaced by this instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

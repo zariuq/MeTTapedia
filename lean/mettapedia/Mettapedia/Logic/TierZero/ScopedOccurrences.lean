@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.ScopedTransform
+module
+
+public import Mettapedia.Logic.TierZero.ScopedTransform
 
 /-! # Named parent edges survive a physical Transform firing
 
@@ -7,6 +9,8 @@ proof cache if looking up an address agrees with membership of the addressed
 occurrence. A successful firing preserves this representation after appending the
 result, including when two premises read the same physical occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Physical

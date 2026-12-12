@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessFormation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSubstitutionReadout
-import Mettapedia.TypeTheory.ContextualPredicateLogic
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessFormation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSubstitutionReadout
+public import Mettapedia.TypeTheory.ContextualPredicateLogic
 
 /-!
 # Proposition and refinement rules in local predicate models
@@ -13,6 +15,9 @@ inhabitant only when the actual predicate holds throughout the satisfying
 context; forgetting and its computation laws retain that complete inhabitant.
 Proof-tree identity is separate from these semantic value equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

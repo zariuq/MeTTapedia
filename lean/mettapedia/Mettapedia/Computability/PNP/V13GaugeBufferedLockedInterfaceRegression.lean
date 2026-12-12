@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
+module
+
+public import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
 
 /-!
 # Regression checks for the v13 gauge-buffered locked ledger
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

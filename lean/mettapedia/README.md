@@ -4,40 +4,30 @@ Mettapedia hosts formalizations across probability theory, information theory, l
 
 ## High-level structure
 
-The package layout is:
+The library's top-level areas are the directories of `Mettapedia/`:
 
 ```
-Mettapedia/
-├── Algebra/
-├── Bridge/
-├── CategoricalLogic/
-├── CategoryTheory/
-├── CognitiveArchitecture/
-├── Computability/
-├── Examples/
-├── GraphTheory/
-├── GSLT/
-├── Implementation/
-├── InformationTheory/
-├── Languages/
-├── Logic/
-├── MeasureTheory/
-├── Metatheory/
-├── OSLF/
-├── ProbabilityTheory/
-├── QuantumTheory/
-├── SetTheory/
-├── UniversalAI/
-└── externals/
+Algebra/  Algorithms/  Analysis/  AutoBooks/  Bridge/  CategoricalLogic/  CategoryTheory/
+Coalgebra/  CognitiveArchitecture/  Combinatorics/  Computability/  Conformance/  Cybernetics/
+Data/  DecisionTheory/  DocText/  Documentation/  Enactive/  Ethics/  Evidence/  Examples/
+Exploratory/  FluidDynamics/  FoundationalMeaning/  GSLT/  GraphTheory/  GroupTheory/  Hyperseed/
+Implementation/  InformationTheory/  KR/  Languages/  LearningTheory/  Linguistics/  Lists/
+Logic/  MachineLearning/  Machines/  MeasureTheory/  MettaKernel/  NARS/  OSLF/  Order/
+Ownership/  PLN/  ProbabilityTheory/  Problems/  Protocols/  QuantumTheory/  Sequences/
+SetTheory/  Tools/  Topology/  TypeTheory/  UniversalAI/  UniversalAlgebra/  Util/  Validation/
+external/
 ```
 
 ## Toolchain
 
 - The toolchain uses Lean 4.36.0 (see `lean-toolchain`).
 - The Mathlib revision is recorded in `lake-manifest.json`.
-- The default local developer configuration is `lakefile.lean`, which uses
-  local repos in `../externals/` for Foundation, exchangeability, provenance,
-  OrderedSemigroups, Metatheory, CertifyingDatalog, and `mm-lean4`.
+- The default local developer configuration is `lakefile.lean`. It uses local
+  repos in `../externals/` (TauCeti, OrderedSemigroups, Foundation, cslib, PolyFun,
+  exchangeability, provenance, Metatheory, CertifyingDatalog, lean4lean and
+  spectral-books), in `../standalone/` (`mm-lean4` and the Knuth-Skilling
+  foundations), and the sibling packages `../algorithms`,
+  `../batteries/mettail-core` and `../batteries/gf-core`.
 - `../bootstrap_local_repos.sh` records published dependency revisions;
   `../upgrades/4.36.0/externals.json` records migration source fingerprints
   and the migration patches applied to fresh checkouts.
@@ -82,6 +72,35 @@ The complete inventory, coverage lists and current source hashes are written to
 different output file. Run the tooling's regression tests with
 `python3 scripts/test_library_sanity.py`.
 
+## Lean modules
+
+Every file under `Mettapedia/` is a module of Lean's module system. An edit
+rebuilds only the files whose imports see a changed interface, rather than
+everything above the edited file.
+
+- A file starts with `module`, imports with `public import`, and puts its
+  declarations in `@[expose] public section`, so that importers can unfold its
+  definitions in `rfl` and `decide`.
+- Public statements and exposed bodies can name only public declarations. A
+  helper they use is public, or `protected` with qualified uses when its short
+  name would collide; helpers used only in proofs stay `private`. When a private
+  helper becomes public, check that no reference to its short name now resolves
+  to a same-named public declaration of an opened namespace instead.
+- A `@[simp] private` lemma is not a simp lemma in importing files.
+- Commands that run imported code (`#eval`, `#guard`, kernel replays) need
+  `public meta import M` beside `public import M`.
+- Kernel evaluation of core functions whose bodies Lean does not expose (for
+  example `Nat.repr` or the string prefix tests) needs an `import all` of exactly
+  those core modules, with a comment, in the file that evaluates them. Do not
+  `import all` Mettapedia modules.
+- A `def main` must be `public` for a `lean_exe` to link.
+
+### Optional integrations
+
+Three integrations build only on request: LeaTTa (`-Kleatta`), the transform
+engine's Lean specification (`-Ktcalc`) and the con-leche set model
+(`-Kconleche`). The comments in `lakefile.lean` give the exact commands.
+
 ## Notable subprojects
 
 - `Examples/PLN/`
@@ -109,6 +128,12 @@ different output file. Run the tooling's regression tests with
 
 - `GSLT/`
   - GSLT hosts the categorical specification layer for OSLF
+
+- `GSLT/Compilation/`
+  - GSLT/Compilation hosts the compiler from GSLT language definitions to the
+    transform calculus and its correctness proofs: for every language
+    definition, reachability under the compiled rules coincides with the
+    language's multi-step reduction followed by its equivalence
 
 - `Languages/GF/`
   - Languages/GF hosts GF abstract syntax, Czech morphology, English clause construction, and an NTT semantic bridge

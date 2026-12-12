@@ -1,6 +1,13 @@
-import Mettapedia.GSLT.Parsing.SourcePendingScan
-import Mettapedia.GSLT.Parsing.SourceLexPrefix
-import Lean.Elab.Command
+module
+
+public import Mettapedia.GSLT.Parsing.SourcePendingScan
+public import Mettapedia.GSLT.Parsing.SourceLexPrefix
+public import Lean.Elab.Command
+public meta import Mettapedia.GSLT.Parsing.SourcePendingScan
+public meta import Mettapedia.GSLT.Parsing.SourceLexPrefix
+public meta import Lean.Elab.Command
+
+public meta section
 
 /-! Candidate tables for the scanner and quoted lexer. Each row is checked
 against the original reader, and checked transitions compose over arbitrary
@@ -154,3 +161,5 @@ elab_rules : command
 
 end Lex
 end Mettapedia.GSLT.Parsing.SourceAccumulatorReplay
+
+end

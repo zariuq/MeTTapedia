@@ -12,10 +12,14 @@ core (`AlphaEquivalent` = equal `canonicalizeVars`) with no counter-matching.
 Core crux: `canonicalizeVars_renBy_of_injective`. Backbone: a total-function renamer `renBy` that
 composes cleanly (the list-based `Metta.renameVars` does not).
 -/
-import MettaHyperonFull.Core.Alpha
-import MettaHyperonFull.Proofs.Basic
-import MettaHyperonFull.Proofs.Alpha
-import Mathlib
+module
+
+public import MettaHyperonFull.Core.Alpha
+public import MettaHyperonFull.Proofs.Basic
+public import MettaHyperonFull.Proofs.Alpha
+public import Mathlib
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.CanonAbsorbsFreshening
 

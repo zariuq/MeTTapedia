@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.GSLT.Core.Composition
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Compiling an inference-rule package to a register-machine program
@@ -36,6 +39,8 @@ byte format to this IR — those remain open, and a concrete encoder claiming
 to realize this IR would owe its own round-trip and conformance theorems.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.RuleMachineCompilation
 
 /-! ## Object language -/
@@ -49,7 +54,8 @@ inductive Ty where
   | imp : Ty → Ty → Ty
   | fn : Ty → Ty → Ty
   | neg : Ty → Ty
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RuleMachineCompilation.Ty
 
 /-- Proof terms: the identity combinator, axiom constants, application of a
 partial proof to an axiom, and the inverse-modus-ponens wrapper. -/
@@ -58,7 +64,8 @@ inductive Proof where
   | ax : String → Proof
   | app : Proof → Proof → Proof
   | inv : String → Proof → Proof
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RuleMachineCompilation.Proof
 
 /-- A substitution as a total map on metavariable indices. -/
 abbrev Subst := Nat → Option Ty
@@ -99,7 +106,7 @@ chainer runs forwards. -/
 inductive Rule where
   | axiomRule (id : String) (schema : Ty) (label : String)
   | inverseMP (id : String) (label : String)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RuleMachineCompilation.Rule
 
 /-- Every rule carries its identity; compilation must preserve it. -/
 def Rule.id : Rule → String
@@ -109,7 +116,7 @@ def Rule.id : Rule → String
 /-- An authored package is an ordered rule inventory. -/
 structure Package where
   rules : List Rule
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RuleMachineCompilation.Package
 
 /-- Nil Geisweiller's propositional Hilbert package with inverse modus ponens:
 the sole semantic rule inventory of the backward-via-forward search. -/
@@ -134,7 +141,8 @@ structure MState where
   proof : Proof
   hyps : Nat
   fresh : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RuleMachineCompilation.MState
 
 /-- **Declarative** meaning of applying a rule to a state.  Written in the
 object logic's own vocabulary, with no registers and no instruction list. -/
@@ -178,7 +186,8 @@ inductive Instr where
   | hypDec
   | hypInc
   | emit
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RuleMachineCompilation.Instr
 
 /-- A compiled rule: its preserved identity, its freshened schema (absent for
 rules with no template), and its instruction block. -/
@@ -186,7 +195,7 @@ structure CompiledRule where
   id : String
   schema : Option Ty
   code : List Instr
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RuleMachineCompilation.CompiledRule
 
 /-! ## The compiler -/
 

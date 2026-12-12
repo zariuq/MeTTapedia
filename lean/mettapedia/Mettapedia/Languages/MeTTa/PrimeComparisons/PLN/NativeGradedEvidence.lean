@@ -1,6 +1,38 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
-import Mettapedia.PLN.Bridges.GSLT.RevisionPinnedEvidenceExecution
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedControls
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
+public import Mettapedia.PLN.Bridges.GSLT.RevisionPinnedEvidenceExecution
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedControls
+
+import all Mettapedia.PLN.Bridges.GSLT.EvidenceResolutionAlgebra
+import all Mettapedia.PLN.Bridges.GSLT.RevisionPinnedEvidenceExecution
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Exact evidence grades on native MeTTa continuations
@@ -473,14 +505,14 @@ theorem native_revision_guarded_readout {StoreId Revision : Type}
     (claim := ⟨space, expected⟩) (certificate := ⟨occurrences⟩)
   simpa only [native_revision_check_encoded] using accepted
 
-private def revisionExampleSpace : RevisionedEvidenceSpace Nat Nat where
+def revisionExampleSpace : RevisionedEvidenceSpace Nat Nat where
   currentRevision store := if store = 0 then 7 else 10
   entries store := if store = 0 then [(3, 1), (3, 1), (7, 1)] else [(0, 1)]
 
-private def revisionExampleId (position : Nat) : StoreOccurrenceId Nat Nat :=
+def revisionExampleId (position : Nat) : StoreOccurrenceId Nat Nat :=
   ⟨⟨0, 7⟩, position⟩
 
-private def revisionExampleCertificate := [revisionExampleId 0, revisionExampleId 1]
+def revisionExampleCertificate := [revisionExampleId 0, revisionExampleId 1]
 
 theorem equal_payloads_distinct_observations_validate :
     nativeRevisionCheck revisionExampleSpace.currentRevision
@@ -541,3 +573,5 @@ theorem reordered_observations_keep_total_and_distinct_certificate :
 
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.PLN.NativeGradedEvidence
+
+end

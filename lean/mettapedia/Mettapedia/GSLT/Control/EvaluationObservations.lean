@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Control.EvaluationMachineQueries
-import Mettapedia.Logic.Supervaluation
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+public import Mettapedia.GSLT.Control.EvaluationMachineQueries
+public import Mettapedia.Logic.Supervaluation
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
 /-! # Modal observations of a finite publication prefix
 
@@ -11,6 +13,9 @@ target name the answer. These generated OSLF predicates characterize each
 resolution exactly. A projection of reports selects what counts as an answer.
 Completion status is available separately on the query result.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Publication
@@ -44,7 +49,7 @@ def Resolution.select {A : Type} [DecidableEq A] :
   | .multiplicity, n, xs, a => n < xs.count a
   | .order, i, xs, a => xs[i]? = some a
 
-private def action {A : Type} [DecidableEq A] (mode : Resolution) (label : mode.Label) :
+def action {A : Type} [DecidableEq A] (mode : Resolution) (label : mode.Label) :
     Sum (List A) A → Sum (List A) A → Prop
   | .inl xs, .inr a => mode.select label xs a
   | _, _ => False

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedMeaning
 
 /-! A complete native catalogue returns every independently selected source
 core through the checked reader. This join is uniform in grammar, lexical
 profile, leaf representation and declared selection filters. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.Chaitin.TablePrograms
-import Mettapedia.Languages.Chaitin.GSLT.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.Chaitin.TablePrograms
+public import Mettapedia.Languages.Chaitin.GSLT.Controls
 
 /-!
 # Historical Lisp execution controls at the rho boundary
@@ -9,6 +11,9 @@ halted machine still requires dispatch: the initial controller packet is
 not itself a target normal form. These examples do not assert reflection
 of arbitrary target executions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

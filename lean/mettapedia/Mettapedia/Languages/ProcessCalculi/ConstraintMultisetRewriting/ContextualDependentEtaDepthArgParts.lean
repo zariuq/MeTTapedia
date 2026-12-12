@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeletonFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeletonFamily
 
 /-!
 # Spines of one local along the reducts of the instantiated types
@@ -25,6 +27,9 @@ each argument.
   (`normalCode`), at spines and at their projections (`baseShape`, `projShape`); it is a relational reading
   (`dependentUnderN_rel`) and eventually constant in the budget (`dependentUnderN_const`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

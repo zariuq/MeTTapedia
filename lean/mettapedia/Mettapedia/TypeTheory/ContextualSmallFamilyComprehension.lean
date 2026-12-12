@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerCoherence
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerCoherence
 
 /-!
 # Actual comprehension for small families over wider parameters
@@ -9,6 +11,9 @@ their actual context arrows and are explicitly inverse. Their section
 comparison therefore applies to displayed bodies on the genuine
 comprehension context, including when the parameter presheaf is wider.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

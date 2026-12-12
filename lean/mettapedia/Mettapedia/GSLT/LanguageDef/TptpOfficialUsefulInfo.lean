@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
-import Mettapedia.Languages.TPTP.StatusSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
+public import Mettapedia.Languages.TPTP.StatusSemantics
 
 /-!
 # Official TPTP useful-information projection
@@ -14,6 +16,9 @@ service must decide whether a status is supported, whether assumptions are
 properly propagated or discharged, and whether introduced symbols are fresh.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
@@ -22,7 +27,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
 open Mettapedia.Languages.TPTP.StatusSemantics
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 def decodeCommaGeneralTerms? : Pattern -> Option (List Pattern)

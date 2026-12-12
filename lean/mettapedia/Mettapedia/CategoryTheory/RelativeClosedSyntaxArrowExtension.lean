@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxDeclarationBounds
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapClosed
-import Mettapedia.GSLT.Core.LambdaTheory
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxDeclarationBounds
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapClosed
+public import Mettapedia.GSLT.Core.LambdaTheory
 
 /-!
 # Adjoining independently typed primitive arrows
@@ -12,6 +14,8 @@ The actual generated inclusion preserves finite limits and function objects.
 New operators are genuine primitive arrows between the mapped authored
 objects; no equation or target satisfaction is assumed for them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

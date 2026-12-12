@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearHornAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearHornAdequacy
 
 /-!
 # Static linear connections between selected occurrence ports
@@ -14,6 +16,8 @@ use; productions are fresh from the boundary. Untaken identities are the
 explicit residual boundary. These are the pure consume/produce connections,
 without shared reads, checks or a general linear-mating correctness criterion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

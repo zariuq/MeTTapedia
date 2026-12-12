@@ -7,16 +7,19 @@ This file contains the classical Hamiltonicity theorems from Bondy & Murty Chapt
 
 Reference: Bondy & Murty, "Graph Theory" (GTM 244), Chapter 18
 -/
+module
 
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-import Mathlib.Combinatorics.SimpleGraph.Circulant
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.EquivFin
-import Mettapedia.GraphTheory.HamiltonianDegree
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import Mathlib.Combinatorics.SimpleGraph.Circulant
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.EquivFin
+public import Mettapedia.GraphTheory.HamiltonianDegree
+
+@[expose] public section
 
 set_option checkBinderAnnotations false
 

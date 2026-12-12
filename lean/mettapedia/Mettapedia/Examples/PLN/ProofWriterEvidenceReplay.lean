@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorQueries
-import Mettapedia.ProbabilityTheory.FiniteEventMass
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorQueries
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
 
 /-!
 # Joint evidence in ProofWriter RelNoneg-OWA-D5-683
@@ -11,6 +13,9 @@ eight premise configurations. Here we check the Bayesian readout of that
 event through the executable WM factor query. The observation model is a
 controlled extension of the benchmark.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

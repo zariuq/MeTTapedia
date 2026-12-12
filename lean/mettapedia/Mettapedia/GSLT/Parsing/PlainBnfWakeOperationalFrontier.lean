@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfWakeContextualExecution
-import Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
-import Mettapedia.GSLT.Parsing.PlainBnfWakeGraphInitialization
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeContextualExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeGraphInitialization
 
 /-!
 # Authored Wake execution and the exact pending frontier
@@ -11,6 +13,9 @@ and mark-provenance laws. These are conditional controller interfaces: the
 caller must establish index consistency, heap order, and mark provenance.
 They do not prove the enclosing Run/Closure loop or generated native code.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfWakeOperationalFrontier
 

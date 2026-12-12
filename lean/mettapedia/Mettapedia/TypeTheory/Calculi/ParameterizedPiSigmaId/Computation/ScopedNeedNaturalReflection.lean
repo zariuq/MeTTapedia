@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalMachineLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalMachineLaws
 
 /-!
 # Reflecting completed owned-machine runs into source evaluation
@@ -11,6 +13,9 @@ Neither source typing nor a derivation of the initial computation is assumed.
 The conclusion concerns completed finite paths. It does not count derivations
 or identify source observations with the machine's work counters.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

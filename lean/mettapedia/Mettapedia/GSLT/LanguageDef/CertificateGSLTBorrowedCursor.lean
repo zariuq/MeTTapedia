@@ -1,8 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLT
-import Mettapedia.OSLF.NativeTypes.Certificates.DerivationGraph
-import Mettapedia.Logic.DerivationGraph.CheckedCursor
-import Mettapedia.Machines.Cursor.ProofChecking
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLT
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLT
+public import Mettapedia.OSLF.NativeTypes.Certificates.DerivationGraph
+import all Mettapedia.OSLF.NativeTypes.Certificates.DerivationGraph
+public import Mettapedia.Logic.DerivationGraph.CheckedCursor
+import all Mettapedia.Logic.DerivationGraph.CheckedCursor
+public import Mettapedia.Machines.Cursor.ProofChecking
+import all Mettapedia.Machines.Cursor.ProofChecking
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+import all Mettapedia.GSLT.Distinction.SimulationComposition
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
+@[expose] public section
 
 /-!
 # Borrowed source evidence for an authored calculus definition
@@ -323,33 +336,33 @@ theorem checking_run_add (definition : ValidatedCalculusLanguageDef) (source : S
 
 namespace Controls
 
-private def a : Pattern := .apply "BorrowedA" []
-private def b : Pattern := .apply "BorrowedB" []
+def a : Pattern := .apply "BorrowedA" []
+def b : Pattern := .apply "BorrowedB" []
 
-private def axiomA : RuleSchema :=
+def axiomA : RuleSchema :=
   { id := ⟨"borrowed-axiom"⟩, metavariables := [], premises := [], conclusion := a }
 
-private def twice : RuleSchema :=
+def twice : RuleSchema :=
   { id := ⟨"borrowed-twice"⟩, metavariables := [], premises := [a, a], conclusion := b }
 
-private def definitionData (includeAxiom : Bool) : CalculusLanguageDef :=
+def definitionData (includeAxiom : Bool) : CalculusLanguageDef :=
   { toLanguageDef := LanguageDef.empty "borrowed-calculus"
     judgments := [{ head := "BorrowedA", arity := 0 }, { head := "BorrowedB", arity := 0 }]
     rules := if includeAxiom then [axiomA, twice] else [twice] }
 
-private def definition (includeAxiom : Bool) : ValidatedCalculusLanguageDef :=
+def definition (includeAxiom : Bool) : ValidatedCalculusLanguageDef :=
   ⟨definitionData includeAxiom, by cases includeAxiom <;> decide +kernel⟩
 
-private def axiomRow : DAGNode := ⟨0, ⟨⟨"borrowed-axiom"⟩, []⟩, []⟩
-private def twiceRow : DAGNode := ⟨1, ⟨⟨"borrowed-twice"⟩, []⟩, [0, 0]⟩
+def axiomRow : DAGNode := ⟨0, ⟨⟨"borrowed-axiom"⟩, []⟩, []⟩
+def twiceRow : DAGNode := ⟨1, ⟨⟨"borrowed-twice"⟩, []⟩, [0, 0]⟩
 
-private def source : Source :=
+def source : Source :=
   ⟨7, fun address => match address with
     | 0 => some axiomRow
     | 1 => some twiceRow
     | _ => none⟩
 
-private def checkedRoot (definition : ValidatedCalculusLanguageDef) (source : Source)
+def checkedRoot (definition : ValidatedCalculusLanguageDef) (source : Source)
     (schedule : List Nat) (address : Nat) : Option Pattern := do
   let checked ← (begin definition source).advance schedule
   (checked.root address).map Mettapedia.Logic.DerivationGraph.CheckedJudgment.judgment
@@ -374,7 +387,7 @@ theorem source_and_reference_agree :
     checkedRoot (definition true) source [0, 1] 1 = some b ∧
       checkDAGBlocks (definition true) b 1 [[axiomRow], [twiceRow]] = true := by decide +kernel
 
-private def completedCheck (definition : ValidatedCalculusLanguageDef) (schedule : List Nat) :
+def completedCheck (definition : ValidatedCalculusLanguageDef) (schedule : List Nat) :
     Option Bool :=
   Mettapedia.Machines.Cursor.ProofChecking.completedVerdict
     ((checkingObject definition source).machine.run (schedule.length + 2)
@@ -401,3 +414,5 @@ end Controls
 #print axioms authored_source_and_graph
 
 end Mettapedia.GSLT.LanguageDef.CertificateGSLT.BorrowedCursor
+
+end

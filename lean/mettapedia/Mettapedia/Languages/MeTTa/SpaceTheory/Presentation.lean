@@ -1,14 +1,16 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Atoms
-import Mettapedia.GSLT.LanguageDef.RootRewriting
-import Mettapedia.Languages.MeTTa.SpaceTheory.ConstructorSyntax
-import Mettapedia.Languages.MeTTa.SpaceTheory.Assignments
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.MeTTa.HE.Spec.Type
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
-import Mettapedia.GSLT.LanguageDef.LiveModuleEdits
-import Mettapedia.GSLT.Equations.Preference
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
-import Mettapedia.Data.List.OptionMapMReflection
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Atoms
+public import Mettapedia.GSLT.LanguageDef.RootRewriting
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ConstructorSyntax
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Assignments
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
+public import Mettapedia.GSLT.LanguageDef.LiveModuleEdits
+public import Mettapedia.GSLT.Equations.Preference
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
+public import Mettapedia.Data.List.OptionMapMReflection
 
 /-!
 # Reading a live MeTTa space at a snapshot
@@ -20,6 +22,9 @@ assignments contribute to the static judgment in the same snapshot.
 Ready-root rewriting does not itself specify either dialect's evaluation
 strategy, type checking of calls, or effects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -71,24 +76,6 @@ theorem he_readers (s : HE.Space) :
     List.filter_congr (fun a _ => Bool.eq_iff_iff.mpr
       (by simpa only [decide_eq_true_eq] using kind_typed a))⟩
 
-/-- Written assignments are exactly the declarations in HE's independent
-annotation judgment. The judgement neither invents an intrinsic type nor
-uses the undefined-type fallback as an assignment. -/
-theorem he_has_written_assignment {atoms types : List Atom} {subject type : Atom}
-    (lookup : HE.Spec.Type.AnnotationTypesRel subject atoms types) :
-    Assignments.TypeAssignment atoms subject type ↔ type ∈ types := by
-  induction lookup with
-  | nil => simp [Assignments.TypeAssignment]
-  | @hit first tail rest next ih =>
-    have headEq : (Content.assignment subject type).syntax =
-        .expression [.symbol ":", subject, first] ↔ type = first := by
-      simp [Content.syntax]
-    simpa only [Assignments.TypeAssignment, Multiset.mem_coe, List.mem_cons, headEq] using
-      (or_congr Iff.rfl ih)
-  | @skip first tail rest missing next ih =>
-    have different := Ne.symm (missing type)
-    simpa [Assignments.TypeAssignment, Content.syntax, different] using ih
-
 open PeTTa.SpaceSemantics (Indexes Program index)
 open PeTTaPresentation (readEquation readEquation_shape)
 
@@ -99,7 +86,7 @@ private theorem definition_decode_kept (atoms : List Atom) :
   | cons atom rest ih =>
     cases eq : HE.Space.isEquation atom with
     | true =>
-      simp only [List.filter_cons, eq, if_true, List.filterMap_cons, ih]
+      simp only [List.filter_cons, eq, ite_true, List.filterMap_cons, ih]
     | false =>
       have no : readEquation atom = none := by
         rw [readEquation_shape]
@@ -537,23 +524,23 @@ section Examples
 
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 
-private def atomCall (h : String) (a : Atom) : Atom := .expression [.symbol h, a]
-private def a : Atom := .symbol "A"
-private def q : Pattern := .apply "Inspect" [.apply "A" []]
-private def ok : Pattern := .apply "OK" []
-private def sourceRule : Atom :=
+def atomCall (h : String) (a : Atom) : Atom := .expression [.symbol h, a]
+def a : Atom := .symbol "A"
+def q : Pattern := .apply "Inspect" [.apply "A" []]
+def ok : Pattern := .apply "OK" []
+def sourceRule : Atom :=
   .expression [.symbol "=", atomCall "Inspect" (atomCall "Next" a), .symbol "OK"]
-private def cycle : Atom := .expression [.symbol "=e", a, atomCall "Next" a]
-private def core : LanguageDef := .empty "space-presentation"
-private def raw : HE.Space := .ofList [sourceRule]
-private def rewrite : RewriteRule :=
+def cycle : Atom := .expression [.symbol "=e", a, atomCall "Next" a]
+def core : LanguageDef := .empty "space-presentation"
+def raw : HE.Space := .ofList [sourceRule]
+def rewrite : RewriteRule :=
   { name := "space definition", typeContext := [], premises := [],
     left := .apply "Inspect" [.apply "Next" [.apply "A" []]], right := ok }
-private def equality : Equation :=
+def equality : Equation :=
   { name := "space alias", typeContext := [], premises := [],
     left := .apply "A" [], right := .apply "Next" [.apply "A" []] }
-private def earlier : LanguageDef := { core with rewrites := [rewrite] }
-private def later : LanguageDef := { earlier with equations := [equality] }
+def earlier : LanguageDef := { core with rewrites := [rewrite] }
+def later : LanguageDef := { earlier with equations := [equality] }
 
 private theorem literal_later : LiteralRoots later := by
   intro r hr
@@ -626,23 +613,23 @@ theorem type_assignment_is_not_a_rewrite :
       Assignments.HasType (fun _ _ => False) (fun _ _ => False) atoms subject type := by
   exact ⟨rfl, Assignments.type_assignment (by simp [Assignments.TypeAssignment])⟩
 
-private def sameHead (x y : Atom) := Atom.expression [.symbol "same", x, y]
-private def schematicLhs : Atom := sameHead (.var "x") (.var "x")
-private def choice (h : String) : Atom :=
+def sameHead (x y : Atom) := Atom.expression [.symbol "same", x, y]
+def schematicLhs : Atom := sameHead (.var "x") (.var "x")
+def choice (h : String) : Atom :=
   (Content.definition schematicLhs (atomCall h (.var "x"))).syntax
 
-private def choices : List Atom := [choice "left", choice "right"]
-private def openInput (s t : String) : Pattern :=
+def choices : List Atom := [choice "left", choice "right"]
+def openInput (s t : String) : Pattern :=
   .apply "same" [.apply s [], .apply t []]
-private def openResult (h : String) : Pattern := .apply h [.apply "A" []]
-private def openRule (h : String) : RewriteRule :=
+def openResult (h : String) : Pattern := .apply h [.apply "A" []]
+def openRule (h : String) : RewriteRule :=
   { name := "space definition", typeContext := [], premises := []
     left := .apply "same" [.fvar "x", .fvar "x"], right := .apply h [.fvar "x"] }
 
-private def openSpace : PresentedSpace :=
+def openSpace : PresentedSpace :=
   ⟨choices, { core with rewrites := [openRule "left", openRule "right"] }⟩
 
-private def equatedOpen : PresentedSpace :=
+def equatedOpen : PresentedSpace :=
   ⟨choices ++ [(Content.equation .indifferent (.symbol "A") (.symbol "B") []).syntax],
     { openSpace.language with equations := aliasEquations (.apply "A" []) [.apply "B" []] }⟩
 

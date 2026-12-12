@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSimulation
 
 /-!
 # Controls for the private-session tuple protocol
@@ -9,6 +11,9 @@ outputs on one channel is included as an unsafe comparison. The cross-arity
 control refutes primitive-step reflection for arbitrary untyped names, rather
 than assuming a source/target channel discipline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

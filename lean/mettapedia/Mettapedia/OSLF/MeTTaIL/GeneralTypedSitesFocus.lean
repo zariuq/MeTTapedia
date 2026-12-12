@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts
 
 /-!
 # Ordinary object and canonical focus readouts
@@ -8,6 +10,9 @@ Independent occurrence licensing retains the object representation of its
 focus. A canonical caller therefore licenses a fully sorted local source
 with the actual complete binder context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

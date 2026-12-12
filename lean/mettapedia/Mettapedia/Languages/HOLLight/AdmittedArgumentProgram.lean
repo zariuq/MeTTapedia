@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.AdmittedArgumentRendering
-import Mettapedia.Computability.RetainedWordProgram
+module
+
+public import Mettapedia.Languages.HOLLight.AdmittedArgumentRendering
+public import Mettapedia.Computability.RetainedWordProgram
+
+@[expose] public section
 
 /-!
 # Executable table of the admitted argument renderer

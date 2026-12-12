@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Specialization.PathJoin
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Machines.Specialization.PathJoin
+public import Mathlib.Data.List.Nodup
 
 /-! # Proof-relevant composition of finite supplied relations
 
@@ -7,6 +9,8 @@ Each relation argument is an ordered finite provider. Its receipt type can
 carry an occurrence identity, a proof, or both. The result retains both
 selected rows. The prepared two-read transform and direct enumeration
 agree as lists, including equal receipts occurring at different positions. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,7 +33,7 @@ def compose (left right : Relation Key Evidence) (source target : Key) : List (W
 
 def keys : PathJoin.EdgeKeys Key (Row Key Evidence) := ⟨Row.source, Row.target⟩
 
-private def pair : List (Row Key Evidence) → List (Witness Key Evidence)
+def pair : List (Row Key Evidence) → List (Witness Key Evidence)
   | [first, second] => [(first, second)]
   | _ => []
 
@@ -168,13 +172,13 @@ theorem denote_nodup (distinct : ∀ name, (bank name).Nodup) (expr : Expr Name)
 
 namespace Controls
 
-private def transport : String → Relation String String
+def transport : String → Relation String String
   | "rail" => [⟨"east", "hub", "ticket"⟩, ⟨"east", "hub", "ticket"⟩]
   | "ferry" => [⟨"hub", "west", "crossing"⟩]
   | "bus" => [⟨"west", "pier", "transfer"⟩]
   | _ => []
 
-private def trip : Expr String := .chain (.chain (.base "rail") (.base "ferry")) (.base "bus")
+def trip : Expr String := .chain (.chain (.base "rail") (.base "ferry")) (.base "bus")
 
 theorem a_composite_argument_keeps_equal_ticket_occurrences :
     let proof : Proof String String := .via "west" (.via "hub" (.leaf "ticket") (.leaf "crossing")) (.leaf "transfer")

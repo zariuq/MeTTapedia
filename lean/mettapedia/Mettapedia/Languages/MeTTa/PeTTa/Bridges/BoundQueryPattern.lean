@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
 
 /-!
 # Query patterns fixed by the current substitution
@@ -9,6 +11,9 @@ replace the incoming bindings. Checked capture also requires a literal
 result and ordinary query heads. Open captures and active query forms refuse.
 This is not the scoped unifier's principal-environment capture operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalPi
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticNaturalModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NaturalModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantStructuralComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalPi
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticNaturalModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NaturalModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantStructuralComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
 
 /-! # Concrete examples of SyntacticJudgmentalPi -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -24,9 +29,9 @@ namespace TowerExamples
 
 open SyntacticContextual.TowerExamples
 
-private abbrev levelOne : LevelExpr Nat := .succ Tower.zero
-private abbrev levelTwo : LevelExpr Nat := .succ levelOne
-private abbrev levelThree : LevelExpr Nat := .succ levelTwo
+abbrev levelOne : LevelExpr Nat := .succ Tower.zero
+abbrev levelTwo : LevelExpr Nat := .succ levelOne
+abbrev levelThree : LevelExpr Nat := .succ levelTwo
 
 /-- The dependent constant family `U1` over one `U1` variable. -/
 def identityCodomain : TypeOver (extendContext empty universeOne) :=

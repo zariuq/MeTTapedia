@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.Denotational
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.Denotational
 
 /-!
 # MQ-Calculus: Facade and Integration Tests
@@ -27,6 +29,8 @@ sole source of quantum behavior.
 `MQOut i | MQIn i P Q` fires ALL matching pairs simultaneously (Born-rule per pair),
 identical to MORK's parallel multi-subcall (unfold N; fold all N).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 

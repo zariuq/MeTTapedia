@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
-import Mettapedia.Computability.PNP.PNPv13TraceCaptureCardinalityObstruction
+module
+
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+public import Mettapedia.Computability.PNP.PNPv13TraceCaptureCardinalityObstruction
 
 /-!
 # PNP v13 trace-capture image-budget obstruction
@@ -18,6 +20,8 @@ Consequently a trace alphabet of size `|Trace|` can induce at most
 observers are captured, the target-relevant support therefore contributes the
 full lower bound `2^|relevant support| ≤ 2^|Trace|`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

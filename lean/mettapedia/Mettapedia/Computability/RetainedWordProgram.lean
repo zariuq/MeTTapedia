@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RetainedWordExecution
+module
+
+public import Mettapedia.Computability.RetainedWordExecution
 
 /-!
 # Executing retained-word composition without enumerating control states
@@ -8,6 +10,8 @@ original program as a parameter. It omits the finite-type enumeration data
 from the executable arguments. The equality below connects it to the
 unchanged machine used by the retained-word execution theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

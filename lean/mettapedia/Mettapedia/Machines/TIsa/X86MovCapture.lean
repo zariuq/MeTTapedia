@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.JsonImport
-import Mettapedia.Machines.TIsa.X86ResourceCopy
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Machines.TIsa.JsonImport
+public import Mettapedia.Machines.TIsa.X86ResourceCopy
+public import Mettapedia.Tools.KernelReflexivity
 
 /-!
 # Captured bytes from the actual C MOV helper
@@ -14,6 +16,9 @@ The qualification command regenerates the capture from the current source.
 These finite output checks do not assert C compilation correctness for
 arbitrary buffer states or certify a complete emitted program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

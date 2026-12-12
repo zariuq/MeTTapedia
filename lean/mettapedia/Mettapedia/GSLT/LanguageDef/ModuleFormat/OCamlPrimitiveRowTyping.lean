@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRows
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRowTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRows
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRowTyping
 
 /-! Primitive answers inhabit the declared provider signature. The
 independent source-evaluation invariant remains a separate requirement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

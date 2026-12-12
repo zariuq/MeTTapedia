@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PreparedSharedFrontier
+module
+
+public import Mettapedia.Machines.PreparedSharedFrontier
 
 /-!
 # Cost of reconstructing nested caller suffixes
@@ -9,6 +11,8 @@ is the sum of those list lengths. A shared arena stores one node per caller.
 These are explicit model counts, not a bound on native allocation, lookup,
 effects, elapsed time or the cost of individual captured values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

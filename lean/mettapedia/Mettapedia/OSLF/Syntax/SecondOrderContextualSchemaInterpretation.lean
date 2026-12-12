@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderSchemaInterpretation
-import Mettapedia.OSLF.Syntax.BindingContextualEquationInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderSchemaInterpretation
+public import Mettapedia.OSLF.Syntax.BindingContextualEquationInterpretation
 
 /-!
 # Contextual authored schemas in an extended term algebra
@@ -9,6 +11,8 @@ its ambient second-order context remain separate. The shared contextual
 semantic fold in that extended term algebra is exactly the established
 syntactic instantiator on the lifted schema.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

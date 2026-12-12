@@ -1,5 +1,8 @@
-import Mettapedia.Logic.Prolog.SourceSignature
-import Mettapedia.Logic.LP.RuntimeQuery
+module
+
+public import Mettapedia.Logic.Prolog.SourceSignature
+public import Mettapedia.Logic.LP.RuntimeQuery
+import Mathlib.Data.List.Nodup
 
 /-!
 # Standard order and stable sorting of source-runtime terms
@@ -16,6 +19,9 @@ compound edges.  Non-identical rational cycles fail explicitly when the
 heap-sized comparison budget is exhausted; no finite order is fabricated for
 that still-open fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.SourceTermOrder
 
@@ -34,37 +40,37 @@ inductive Error where
   | invalidSortKey
 deriving Repr, DecidableEq
 
-private def compareNat (left right : Nat) : Ordering :=
+def compareNat (left right : Nat) : Ordering :=
   if left < right then .lt else if right < left then .gt else .eq
 
-private def compareInt (left right : Int) : Ordering :=
+def compareInt (left right : Int) : Ordering :=
   if left < right then .lt else if right < left then .gt else .eq
 
-private def compareString (left right : String) : Ordering :=
+def compareString (left right : String) : Ordering :=
   compare left right
 
-private def reverseOrdering : Ordering → Ordering
+def reverseOrdering : Ordering → Ordering
   | .lt => .gt
   | .eq => .eq
   | .gt => .lt
 
-private def signBit (bits : UInt64) : Bool :=
+def signBit (bits : UInt64) : Bool :=
   (bits &&& 0x8000000000000000) != 0
 
-private def exponentBits (bits : UInt64) : Nat :=
+def exponentBits (bits : UInt64) : Nat :=
   ((bits >>> 52) &&& 0x7ff).toNat
 
-private def fractionBits (bits : UInt64) : Nat :=
+def fractionBits (bits : UInt64) : Nat :=
   (bits &&& 0x000fffffffffffff).toNat
 
-private def isNaNBits (bits : UInt64) : Bool :=
+def isNaNBits (bits : UInt64) : Bool :=
   exponentBits bits == 0x7ff && fractionBits bits != 0
 
-private def isInfinityBits (bits : UInt64) : Bool :=
+def isInfinityBits (bits : UInt64) : Bool :=
   exponentBits bits == 0x7ff && fractionBits bits == 0
 
 /-- Exact rational value of one finite IEEE-754 binary64 payload. -/
-private def finiteFloatRat (bits : UInt64) : Rat :=
+def finiteFloatRat (bits : UInt64) : Rat :=
   let exponent := exponentBits bits
   let fraction := fractionBits bits
   let effectiveExponent := if exponent = 0 then 1 else exponent
@@ -78,13 +84,13 @@ private def finiteFloatRat (bits : UInt64) : Rat :=
 
 /-- SWI orders NaNs by the finite payload obtained by replacing the all-ones
 exponent with the bias exponent (`NaN_value` in `src/pl-write.c`). -/
-private def nanPayloadRat (bits : UInt64) : Rat :=
+def nanPayloadRat (bits : UInt64) : Rat :=
   let normalized :=
     (bits &&& UInt64.ofNat 0x800fffffffffffff) |||
       (UInt64.ofNat 0x3ff <<< 52)
   finiteFloatRat normalized
 
-private def compareRat (left right : Rat) : Ordering :=
+def compareRat (left right : Rat) : Ordering :=
   if left < right then .lt else if right < left then .gt else .eq
 
 /-- Exact SWI-style comparison of two stored binary64 payloads, including
@@ -109,7 +115,7 @@ def compareFloatBits (left right : UInt64) : Ordering :=
 
 /-- Mixed integer/float comparison follows SWI's non-ISO numeric standard
 order.  Equal numeric values still order the float before the integer. -/
-private def compareFloatInt (floatBits : UInt64) (integer : Int) : Ordering :=
+def compareFloatInt (floatBits : UInt64) (integer : Int) : Ordering :=
   if isNaNBits floatBits then .lt
   else if isInfinityBits floatBits then
     if signBit floatBits then .lt else .gt
@@ -118,7 +124,7 @@ private def compareFloatInt (floatBits : UInt64) (integer : Int) : Ordering :=
     | .eq => .lt
     | order => order
 
-private def rootCell (heap : Heap Sigma.scoped) (address : Addr) :
+def rootCell (heap : Heap Sigma.scoped) (address : Addr) :
     Except Error (Addr × Cell Sigma.scoped) :=
   match heap.deref address with
   | .error error => .error (.memory error)
@@ -129,7 +135,7 @@ private def rootCell (heap : Heap Sigma.scoped) (address : Addr) :
       | some cell => .ok (root, cell)
       | none => .error (.memory (.invalidAddress root))
 
-private def compareConstants : Constant → Constant → Except Error Ordering
+def compareConstants : Constant → Constant → Except Error Ordering
   | .nil, .nil => .ok .eq
   | .nil, .atom _ => .ok .lt
   | .atom _, .nil => .ok .gt
@@ -214,7 +220,7 @@ structure Spec where
   removeDuplicates : Bool
 deriving Repr, DecidableEq
 
-private def keyAtPositions (heap : Heap Sigma.scoped) :
+def keyAtPositions (heap : Heap Sigma.scoped) :
     List Nat → Addr → Except Error Addr
   | [], address => rootCell heap address |>.map Prod.fst
   | index :: indices, address => do
@@ -227,7 +233,7 @@ private def keyAtPositions (heap : Heap Sigma.scoped) :
           | none => .error .invalidSortKey
       | _ => .error .invalidSortKey
 
-private def keyAt (heap : Heap Sigma.scoped) (key : Key) (address : Addr) :
+def keyAt (heap : Heap Sigma.scoped) (key : Key) (address : Addr) :
     Except Error Addr := do
   match key with
   | .whole => return (← rootCell heap address).1
@@ -243,11 +249,11 @@ private def keyAt (heap : Heap Sigma.scoped) (key : Key) (address : Addr) :
           else .error .invalidSortKey
       | _ => .error .invalidSortKey
 
-private structure Item where
+structure Item where
   term : Addr
   key : Addr
 
-private def prepareItems (heap : Heap Sigma.scoped) (key : Key) :
+def prepareItems (heap : Heap Sigma.scoped) (key : Key) :
     List Addr → Except Error (List Item)
   | [] => .ok []
   | term :: tail => do
@@ -255,7 +261,7 @@ private def prepareItems (heap : Heap Sigma.scoped) (key : Key) :
       let rest ← prepareItems heap key tail
       return { term, key := keyRoot } :: rest
 
-private def compareItems (heap : Heap Sigma.scoped) (direction : Direction)
+def compareItems (heap : Heap Sigma.scoped) (direction : Direction)
     (left right : Item) : Except Error Ordering := do
   let result ← compareAt heap left.key right.key
   return match direction with
@@ -264,7 +270,7 @@ private def compareItems (heap : Heap Sigma.scoped) (direction : Direction)
 
 /-- Stable insertion into an already-sorted list.  Equal keys place the
 earlier source item first. -/
-private def insertItem (compareItem : Item → Item → Except Error Ordering)
+def insertItem (compareItem : Item → Item → Except Error Ordering)
     (item : Item) : List Item → Except Error (List Item)
   | [] => .ok [item]
   | head :: tail => do
@@ -272,7 +278,7 @@ private def insertItem (compareItem : Item → Item → Except Error Ordering)
       | .lt | .eq => return item :: head :: tail
       | .gt => return head :: (← insertItem compareItem item tail)
 
-private def stableSortItems
+def stableSortItems
     (compareItem : Item → Item → Except Error Ordering) :
     List Item → Except Error (List Item)
   | [] => .ok []
@@ -280,7 +286,7 @@ private def stableSortItems
       let sorted ← stableSortItems compareItem tail
       insertItem compareItem head sorted
 
-private def removeAdjacentDuplicates
+def removeAdjacentDuplicates
     (compareItem : Item → Item → Except Error Ordering) :
     List Item → Except Error (List Item)
   | [] => .ok []

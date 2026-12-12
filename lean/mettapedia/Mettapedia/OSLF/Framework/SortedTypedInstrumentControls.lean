@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentFiring
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentFiring
 
 /-!
 # Genuine heterogeneous coordinates and the empty-source-sort boundary
@@ -10,6 +12,8 @@ sort. Raw administrative syntax can construct an observer-bearing value at
 that sort, so no total erasure to source terms can exist. This distinguishes
 typed raw syntax from admitted administrative firing and source purity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

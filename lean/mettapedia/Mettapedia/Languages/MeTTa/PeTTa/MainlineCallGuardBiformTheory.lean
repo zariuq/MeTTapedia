@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.BiformTheory
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardMatchMachinePass
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardMatchMachinePass
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

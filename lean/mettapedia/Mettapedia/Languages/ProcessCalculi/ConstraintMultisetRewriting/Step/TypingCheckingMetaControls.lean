@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingCheckingMeta
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingCheckingMeta
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongControls
 
 /-!
 # Checking with metavariables: controls in the cumulative tower
@@ -19,6 +21,8 @@ The frame is `G : U0, g : G, x : Ground`: `G` is a metavariable type and `g` a m
   application firing is refused: its residual `G ≐ Ground → Ground` cannot hold with the
   knowledge (`refuted_by_knowledge`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -108,7 +112,7 @@ def third : GoalFiring second.after := varFiring second.after 2 .nil 1 second_go
 
 theorem third_goal : third.after.goal 3 = ⟨0, .nil, .check, .var 0, ground⟩ := by
   show (if (3 : Nat) ∈ third.made then third.premise 3 else second.after.goal 3) = _
-  rw [if_neg (by simp [third, varFiring])]
+  rw [ite_eq_right (by simp [third, varFiring])]
   exact second_goal₃
 
 /-- Switch to synthesis for the argument. -/
@@ -280,7 +284,7 @@ def lam₄ : GoalFiring lam₃.after := varFiring lam₃.after 3 local₁ 2 lam�
 
 theorem lam₄_goal : lam₄.after.goal 4 = ⟨1, local₁, .check, .var 0, ground⟩ := by
   show (if (4 : Nat) ∈ lam₄.made then lam₄.premise 4 else lam₃.after.goal 4) = _
-  rw [if_neg (by simp [lam₄, varFiring])]
+  rw [ite_eq_right (by simp [lam₄, varFiring])]
   exact lam₃_goal₄
 
 def lam₅ : GoalFiring lam₄.after := switchFiring lam₄.after 4 5 local₁ (.var 0) ground ground lam₄_goal

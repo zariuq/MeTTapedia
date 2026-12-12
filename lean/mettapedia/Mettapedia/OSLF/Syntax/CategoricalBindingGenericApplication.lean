@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCongruence
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCongruence
 
 /-!
 # Actual argument assignments for generic operator and evaluation arrows
@@ -12,6 +14,9 @@ and performs the existing capture-avoiding ordinary substitution.
 These calculations use the established instantiation and prefix laws. They
 do not introduce another traversal of terms or another notion of application.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.Binding.CategoricalBindingModel

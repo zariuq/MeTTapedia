@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Settled
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Settled
 
 /-!
 # The transition graph of an exploration
@@ -16,6 +18,9 @@ reach a state found along another path.
 - `edges_cover_steps`: for the search modulo equations, every GSLT step out of an explored
   state appears as an edge, up to equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

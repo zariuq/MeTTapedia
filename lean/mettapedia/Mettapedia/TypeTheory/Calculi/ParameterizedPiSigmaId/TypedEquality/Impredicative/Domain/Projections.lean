@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Typing
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Typing
 
 /-!
 # Ideals and finitary projections
@@ -27,6 +29,8 @@ Negative: the projection never adds a token (`proj_le`), and it drops the tokens
 typed nowhere: no token of a function is typed at the numbers, so the projection
 of a function onto the numbers is the least element.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

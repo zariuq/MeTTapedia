@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoEquationGeneratedScope
-import Mathlib.Data.Nat.Find
+module
+
+public import Mettapedia.OSLF.Framework.RhoEquationGeneratedScope
+public import Mathlib.Data.Nat.Find
 
 /-!
 # Strata determined by actual scope derivations
@@ -13,6 +15,9 @@ These bounded stages are semantic predicates. An executable enumeration or
 decision procedure additionally needs complete, finite presentations of the
 relevant equation-class decompositions and atomic tests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

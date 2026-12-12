@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceContextual
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceContextual
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingSourceContextual
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingSourceControls
 
 /-! # The subject-reduction check at the guest and evaluator places -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.Controls
 open Mettapedia.OSLF.MeTTaIL

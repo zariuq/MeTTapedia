@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationWire
-import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationWire
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
 
 /-!
 # Original authored binding-equation services
@@ -15,6 +17,9 @@ No target type calculus or literal target image is required by source checking.
 Optional typed representations consume this source boundary downstream.
 The source wire alone makes no executed resource-bound claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,7 +92,7 @@ theorem admitEndpoint?_endpoint (scope : Lean.Name) {context : List TypeExpr} {s
     admitEndpoint? scope context sort (endpoint scope source) = some source :=
   (admitEndpoint?_exact scope context sort (endpoint scope source) source).mpr rfl
 
-private def declarationCodec (context : List TypeExpr) (sort : TypeExpr) :=
+def declarationCodec (context : List TypeExpr) (sort : TypeExpr) :=
   Codec.prod (Wire.termCodec language context sort) (Wire.termCodec language context sort)
 
 /-- The complete retained endpoints, context and source sort identify each
@@ -615,7 +620,7 @@ theorem quotient_equality_iff_service (scope : Lean.Name)
 
 namespace External
 
-private def data : Codec Data := ⟨id, some, fun _ => rfl⟩
+def data : Codec Data := ⟨id, some, fun _ => rfl⟩
 def word : Codec (List Binary.Alphabet) := Codec.string.mapped Binary.Text.render
   Binary.Text.parse Binary.Text.parse_render
 
@@ -633,9 +638,9 @@ def requestCodec (arity : Nat) : Codec (Request arity) :=
       fields.2.2.1, fields.2.2.2.1, fields.2.2.2.2.1,
       fields.2.2.2.2.2.1, fields.2.2.2.2.2.2⟩) (fun _ => rfl)
 
-private def roleNumber : Role → Nat
+def roleNumber : Role → Nat
   | .sourceAdmission => 0 | .sourceEquation => 1 | .submittedTableEquation => 2
-private def readRole : Nat → Option Role
+def readRole : Nat → Option Role
   | 0 => some .sourceAdmission | 1 => some .sourceEquation | 2 => some .submittedTableEquation | _ => none
 
 def roles : Codec Role := Codec.nat.mapped roleNumber readRole (fun role => by cases role <;> rfl)
@@ -651,12 +656,12 @@ def Fields (arity : Nat) : Role → Type
 
 abbrev Packet := Σ context : List TypeExpr, Σ _sort : TypeExpr, Σ role : Role, Fields context.length role
 
-private def fieldsCodec (arity : Nat) : (role : Role) → Codec (Fields arity role)
+def fieldsCodec (arity : Nat) : (role : Role) → Codec (Fields arity role)
   | .sourceAdmission => Codec.prod (requestCodec arity) word
   | .sourceEquation => Codec.prod (requestCodec arity) submittedCodec
   | .submittedTableEquation => Codec.prod (requestCodec arity) submittedCodec
 
-private def payload : Codec Packet := Codec.sigma (Codec.list Wire.typeCodec)
+def payload : Codec Packet := Codec.sigma (Codec.list Wire.typeCodec)
   (fun context => Codec.sigma Wire.typeCodec (fun _ => Codec.sigma roles (fieldsCodec context.length)))
 
 /-- The versioned envelope distinguishes this proof service from other

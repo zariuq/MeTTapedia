@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxSemantics
+
+@[expose] public section
 
 /-!
 # UTF-8 input boundary for generated MM2 parsing
@@ -99,3 +103,5 @@ theorem invalid_utf8_is_rejected :
 #print axioms invalid_utf8_is_rejected
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxUTF8
+
+end

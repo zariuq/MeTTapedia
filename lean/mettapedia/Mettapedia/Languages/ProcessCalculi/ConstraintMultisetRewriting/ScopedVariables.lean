@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Logic.LP.StandardizeApart
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Logic.LP.StandardizeApart
 
 /-!
 # Fresh rule locals and captured shared variables
@@ -13,6 +15,8 @@ with the take, read and output terms.
 This is the first-order freshening profile. Binding signatures and their
 contextual support restrictions remain a separate profile obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

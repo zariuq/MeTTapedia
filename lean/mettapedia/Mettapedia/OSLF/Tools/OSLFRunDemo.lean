@@ -1,4 +1,12 @@
-import Mettapedia.OSLF.Framework.ConstructorCategory
+module
+
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public meta import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public meta import Mettapedia.OSLF.MeTTaIL.Syntax
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.MeTTaIL.Syntax

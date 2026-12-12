@@ -1,16 +1,20 @@
-import Mettapedia.Machines.RelationOwnershipCostBridge
-import Mettapedia.Machines.RelationRootOwners
-import Mettapedia.Machines.RelationNumberingCorrespondence
-import Mettapedia.Machines.RelationTransferCoordinates
-import Mettapedia.Machines.RelationBinaryUseBound
-import Mettapedia.Machines.RelationTransferPublication
-import Mettapedia.Machines.RelationSnapshotMetadata
-import Mettapedia.Machines.RelationProviderRegistry
-import Mettapedia.Machines.MatchExistenceAdmission
-import Mettapedia.Machines.MatchExistencePartition
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.RelationOwnershipCostBridge
+public import Mettapedia.Machines.RelationRootOwners
+public import Mettapedia.Machines.RelationNumberingCorrespondence
+public import Mettapedia.Machines.RelationTransferCoordinates
+public import Mettapedia.Machines.RelationBinaryUseBound
+public import Mettapedia.Machines.RelationTransferPublication
+public import Mettapedia.Machines.RelationSnapshotMetadata
+public import Mettapedia.Machines.RelationProviderRegistry
+public import Mettapedia.Machines.MatchExistenceAdmission
+public import Mettapedia.Machines.MatchExistencePartition
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Owned-module foundation audit for relation ownership and transfer. -/
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.RelationProviderRegistry.census_add
 #print axioms Mettapedia.Machines.RelationProviderRegistry.census_remove

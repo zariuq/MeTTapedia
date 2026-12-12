@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstEquations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstEquations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
 
 /-!
 # The authored right-hand sides of a definition admitted through its scrutinee-first form
@@ -15,6 +17,8 @@ about the weak-head forms of types; and the declared function satisfies each
 authored equation with its authored right-hand side, an arbitrary term the
 rewriting is applied to.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

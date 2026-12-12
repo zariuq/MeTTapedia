@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.UnificationIdempotence
-import Mettapedia.Logic.LP.TermEquality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm
+module
+
+public import Mettapedia.Logic.LP.UnificationIdempotence
+public import Mettapedia.Logic.LP.TermEquality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm
 
 /-!
 # Principal syntactic unification for MeTTa-IL patterns
@@ -17,6 +19,9 @@ kernel-evaluable Martelli–Montanari solver (`solveEquations`), proven equivale
 - F. Baader and W. Snyder, *Unification Theory*, in *Handbook of Automated Reasoning*
   (A. Robinson and A. Voronkov, eds.), Vol. I, Ch. 8, Elsevier/MIT Press, 2001.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

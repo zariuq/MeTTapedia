@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.FunctionalEvaluation
-import Mettapedia.GSLT.LanguageDef.Collections.EvaluationControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.FunctionalEvaluation
+public import Mettapedia.GSLT.LanguageDef.Collections.EvaluationControls
 
 /-!
 # Actual functional programs and exact probe rows
@@ -9,6 +11,9 @@ obligation directly. Exact outcomes below combine its independently derived
 positive executions with the general uniqueness theorem. The comparison of the
 model's HE setting with HE's interpreter is `HECorrespondence`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

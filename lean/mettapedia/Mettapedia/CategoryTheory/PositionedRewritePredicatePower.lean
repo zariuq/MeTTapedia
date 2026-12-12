@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.CartesianTensorPullback
-import Mettapedia.CategoryTheory.PositionedRewritePredicateLogic
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+module
+
+public import Mettapedia.CategoryTheory.CartesianTensorPullback
+public import Mettapedia.CategoryTheory.PositionedRewritePredicateLogic
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
 
 /-!
 # A uniform higher-order positioned modality
@@ -11,6 +13,8 @@ and currying its characteristic map. Its complete evaluation and arbitrary
 parameter substitution are derived from classification, the exponential
 adjunction, and two actual Cartesian pullback squares.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

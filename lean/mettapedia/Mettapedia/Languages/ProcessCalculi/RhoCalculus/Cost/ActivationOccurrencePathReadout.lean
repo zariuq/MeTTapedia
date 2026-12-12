@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationPaths
 
 /-!
 # Source-bearing readout of existing finite cost paths
@@ -8,6 +10,9 @@ selected runtime candidate at each existing path constructor. Its projections
 are the established candidate sequence and chronological receipt emission.
 It adds no execution relation or enabledness rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

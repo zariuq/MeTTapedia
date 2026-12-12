@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ReverseMathematics.LeftmostPath
-import Mettapedia.GSLT.OpenEnded.SufficientBubbles
+module
+
+public import Mettapedia.Logic.ReverseMathematics.LeftmostPath
+public import Mettapedia.GSLT.OpenEnded.SufficientBubbles
 
 /-!
 # Least sufficient subsystems: reverse mathematics as a bubble question
@@ -63,6 +65,8 @@ There are two orders on bubbles.
 * C. G. Jockusch Jr., R. I. Soare, *Π⁰₁ classes and degrees of theories*,
   Trans. AMS 173 (1972) 33–56.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -352,8 +356,10 @@ theorem exists_infinite_homogeneous (C : Set ℕ) : ∃ H : Set ℕ, H.Infinite 
       by_cases hy : Nat.pair a y ∈ C <;> simp [hy]
     rw [split] at above
     rcases Set.infinite_union.mp above with one | zero
-    · exact ⟨a, ha, true, _, fun y hy => hy.1.1, one, fun y hy => ⟨hy.1.2, by simp [hy.2]⟩⟩
-    · exact ⟨a, ha, false, _, fun y hy => hy.1.1, zero, fun y hy => ⟨hy.1.2, by simp [hy.2]⟩⟩
+    · exact ⟨a, ha, true, {y | (y ∈ H ∧ a < y) ∧ Nat.pair a y ∈ C},
+        fun y hy => hy.1.1, one, fun y hy => ⟨hy.1.2, by simp [hy.2]⟩⟩
+    · exact ⟨a, ha, false, {y | (y ∈ H ∧ a < y) ∧ Nat.pair a y ∉ C},
+        fun y hy => hy.1.1, zero, fun y hy => ⟨hy.1.2, by simp [hy.2]⟩⟩
   choose a _ b H' sub infinite spec using step
   let seq : ℕ → {H : Set ℕ // H.Infinite} := fun n =>
     Nat.rec ⟨Set.univ, Set.infinite_univ⟩ (fun _ S => ⟨H' S.1 S.2, infinite S.1 S.2⟩) n

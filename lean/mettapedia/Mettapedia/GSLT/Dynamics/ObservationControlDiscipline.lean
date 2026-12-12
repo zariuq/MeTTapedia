@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ObservationControlContract
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+module
+
+public import Mettapedia.GSLT.Core.ObservationControlContract
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
 
 /-!
 # Observation-control contracts as GSLT observation disciplines
@@ -14,6 +16,8 @@ Multiple observation axes share the same retained history.  They are not run
 as independent computations and then paired.  This matters for values,
 coverage, faults, and provenance, whose coordinates must describe one run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

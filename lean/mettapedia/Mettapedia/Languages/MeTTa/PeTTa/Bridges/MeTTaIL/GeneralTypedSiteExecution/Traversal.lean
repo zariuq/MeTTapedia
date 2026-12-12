@@ -1,4 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralTypedSiteExecution
 
 /-!
 # Grammar-driven typed traversal in the authored PeTTa enumerator
@@ -7,6 +24,9 @@ Execution follows the original typed-site generator. Intermediate loops retain
 physical list indices and declaration alternatives; recursive premises below are
 supplied by the structural induction on the original subject.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -26,29 +46,21 @@ open InferenceCettaWire (encodePattern encodePatterns)
 open PremiseOperationsExecution.DeclarationTyping (declarationsTerm freeContextTerm boundContextTerm)
 open PremiseOperationsExecution.GeneralExecution.EnvironmentExecution (named_let_returns bool_if_returns)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev sitesValue (sites : List SiteData) : Atom := encoded (encodeList siteTerm sites)
-private abbrev listValue (values : List Term) : Atom := encoded (encodeList id values)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (encodePatterns patterns)
-private abbrev permissionsValue (permissions : OperationalPermissions) : Atom :=
-  encoded (InferenceCettaWire.ContextObservation.permissionsTerm permissions)
+abbrev patternsValue (patterns : List Pattern) : Atom := encoded (encodePatterns patterns)
 
-private def generateValues (language : LanguageDef) (free : List (String × TypeExpr))
+def generateValues (language : LanguageDef) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) : List Atom :=
   [encoded (declarationsTerm language.terms), encoded (freeContextTerm free), permissionsValue permissions,
    encoded (boundContextTerm bound), encoded (typeTerm expected), encoded (encodePattern source)]
 
-private def collectionChildrenValues (language : LanguageDef) (free : List (String × TypeExpr))
+def collectionChildrenValues (language : LanguageDef) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (type : TypeExpr) (kind : CollType)
     (elements : List Pattern) (origin : TypingFrame) (remaining : List Pattern) (index : Nat) : List Atom :=
   [encoded (declarationsTerm language.terms), encoded (freeContextTerm free), permissionsValue permissions,
    encoded (boundContextTerm bound), encoded (typeTerm type), encoded (InferenceCettaWire.encodeCollectionType kind),
    patternsValue elements, encoded (typingFrameTerm origin), patternsValue remaining, number index]
 
-private def collectionChildrenSites (language : LanguageDef) (free : List (String × TypeExpr))
+def collectionChildrenSites (language : LanguageDef) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (type : TypeExpr) (kind : CollType)
     (elements : List Pattern) (origin : TypingFrame) (remaining : List Pattern) (index : Nat) : List SiteData :=
   (remaining.zipIdx index).flatMap fun (element, position) =>
@@ -73,7 +85,7 @@ private def collectionChildrenCases : SpaceSemantics.Cases :=
 
 private theorem collection_children_shape : (equation .collectionChildren).body =
     a "case" [v "remaining", .expression (collectionChildrenCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem collection_children_returns_of (state : State) (language : LanguageDef)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
@@ -187,14 +199,14 @@ private theorem collection_code_injective : Function.Injective InferenceCettaWir
   intro left right equal
   cases left <;> cases right <;> simp_all [InferenceCettaWire.encodeCollectionType]
 
-private def directCollectionValues (language : LanguageDef) (free : List (String × TypeExpr))
+def directCollectionValues (language : LanguageDef) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (kind : CollType)
     (elements : List Pattern) : List Atom :=
   [encoded (declarationsTerm language.terms), encoded (freeContextTerm free), permissionsValue permissions,
    encoded (boundContextTerm bound), encoded (typeTerm expected), encoded (InferenceCettaWire.encodeCollectionType kind),
    patternsValue elements]
 
-private def directCollectionSites (language : LanguageDef) (free : List (String × TypeExpr))
+def directCollectionSites (language : LanguageDef) (free : List (String × TypeExpr))
     (permissions : OperationalPermissions) (bound : List TypeExpr) (expected : TypeExpr) (kind : CollType)
     (elements : List Pattern) : List SiteData :=
   match expected with
@@ -218,7 +230,7 @@ private def directCollectionCases : SpaceSemantics.Cases :=
 
 private theorem direct_collection_shape : (equation .directCollection).body =
     a "case" [v "expected", .expression (directCollectionCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem direct_collection_returns_of (state : State) (language : LanguageDef)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
@@ -290,15 +302,14 @@ theorem direct_collection_returns_of (state : State) (language : LanguageDef)
           · simpa [same, directCollectionSites, sitesValue, encodeList, CettaWireAtom.encode] using
               symbol_returns program selected state "LNil"
   | base sort | arrow domain codomain | multiBinder domain =>
-      all_goals
-        apply case_returns program caller (("other", applySubst caller (v "expected")) :: caller) state state state
-          (v "expected") (applySubst caller (v "expected")) (.symbol "LNil") _ _ directCollectionCases (read_cases_encoded _)
-        · simpa [caller, values, directCollectionValues, environment, Helper.names, applySubst, Subst.lookup] using
-            variable_returns program caller state "expected"
-        · simp [directCollectionCases, typeTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany,
-            SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
-            matchAtom, caller, values, directCollectionValues, environment, Helper.names, applySubst, Subst.lookup]
-        · exact symbol_returns program _ state "LNil"
+      apply case_returns program caller (("other", applySubst caller (v "expected")) :: caller) state state state
+        (v "expected") (applySubst caller (v "expected")) (.symbol "LNil") _ _ directCollectionCases (read_cases_encoded _)
+      · simpa [caller, values, directCollectionValues, environment, Helper.names, applySubst, Subst.lookup] using
+          variable_returns program caller state "expected"
+      · simp [directCollectionCases, typeTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany,
+          SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
+          matchAtom, caller, values, directCollectionValues, environment, Helper.names, applySubst, Subst.lookup]
+      · exact symbol_returns program _ state "LNil"
 
 
 private inductive DeclarationTraversal where | application | collection
@@ -446,7 +457,7 @@ private def collectionRowCases : SpaceSemantics.Cases :=
 private theorem collection_row_shape : (equation .collectionRow).body =
     a "case" [.expression [v "row", v "expected"],
       .expression (collectionRowCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem collection_row_fallback (caller : Subst) (row : GrammarRule) (expected : TypeExpr)
     (fresh : Subst.lookup caller "ordinary" = none)
@@ -786,7 +797,7 @@ private def applicationChildrenCases : SpaceSemantics.Cases :=
 
 private theorem application_children_shape : (equation .applicationChildren).body =
     a "case" [v "remaining", .expression (applicationChildrenCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem application_children_returns_of (state : State) (language : LanguageDef)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
@@ -892,7 +903,7 @@ private def applicationRowCases : SpaceSemantics.Cases :=
    (a "GrammarTypingWrappedV1" [v "label", v "category", v "parameters"], applicationRowBody .wrapped)]
 private theorem application_row_shape : (equation .applicationRow).body =
     a "case" [v "row", .expression (applicationRowCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem application_parameters_fallback (caller : Subst) (row : GrammarRule)
     (mode : row.collectionRepresentation = .bare)
@@ -1121,18 +1132,24 @@ private theorem generate_unfold (language : LanguageDef) (free : List (String ×
         | none =>
             simp only [descendSites]
             by_cases permitted : kind ∈ permissions.collectionKinds
-            · simp only [permitted, ite_true]
+            · simp only [permitted, ite_true, CollectionCarrier.declarations, List.flatMap_append]
               apply congrArg₂ List.append
               · cases expected with
                 | collection actual type =>
-                    simp only [directCollectionSites]
-                    split
-                    · exact attach_zipIdx_flatMap elements 0 (fun element index =>
-                        (generate language (FreeTypeContext.ofList free) permissions bound type element).map
-                          (SiteData.wrapCollection (.directCollection kind) kind elements index))
-                    · rfl
+                    by_cases same : actual = kind
+                    · subst actual
+                      by_cases typed : checkElementsHaveType language (FreeTypeContext.ofList free)
+                          bound elements type = true
+                      · simpa [CollectionCarrier.elementType?, directCollectionSites, typed,
+                          List.flatMap_singleton, collectionChildrenSites] using
+                          attach_zipIdx_flatMap elements 0 (fun element index =>
+                            (generate language (FreeTypeContext.ofList free) permissions bound type element).map
+                              (SiteData.wrapCollection (.directCollection kind) kind elements index))
+                      · simp [CollectionCarrier.elementType?, directCollectionSites, typed]
+                    · simp [CollectionCarrier.elementType?, directCollectionSites, same]
                 | _ => rfl
-              · apply congrArg (List.flatMap · language.terms.zipIdx)
+              · rw [List.filterMap_eq_flatMap_toList, List.flatMap_assoc]
+                apply congrArg (List.flatMap · language.terms.zipIdx)
                 funext entry
                 rcases entry with ⟨row, declaration⟩
                 dsimp only
@@ -1140,7 +1157,7 @@ private theorem generate_unfold (language : LanguageDef) (free : List (String ×
                 cases bareCollectionElementType? row kind expected with
                 | none => rfl
                 | some type =>
-                    dsimp only
+                    simp only [Option.map_some, Option.toList_some, List.flatMap_singleton]
                     split
                     · exact attach_zipIdx_flatMap elements 0 (fun element index =>
                         (generate language (FreeTypeContext.ofList free) permissions bound type element).map
@@ -1205,7 +1222,7 @@ private def descentOuterCases : SpaceSemantics.Cases :=
   [(a "OperationalPermissions" [v "enabled", v "all", v "slots", v "lambda", v "multi", v "kinds"], descentBody)]
 private theorem descend_shape : (equation .descend).body =
     a "case" [v "permissions", .expression (descentOuterCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem descend_dispatch_returns (state : State) (language : LanguageDef)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
@@ -1554,14 +1571,13 @@ private theorem descend_returns_of (state : State) (language : LanguageDef)
               caller, descentCaller, descentPermissions, generateValues, environment, Helper.names, Subst.lookup]
           · exact symbol_returns program _ state "LNil"
   | bvar index | fvar name | subst left right =>
-      all_goals
-        apply case_returns program caller (("leaf", applySubst caller (v "source")) :: caller) state state state
-          (v "source") (applySubst caller (v "source")) (.symbol "LNil") _ _ descentCases (read_cases_encoded _)
-        · exact variable_returns program caller state "source"
-        · simp [descentCases, encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
-            SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom,
-            caller, descentCaller, descentPermissions, generateValues, environment, Helper.names, applySubst, Subst.lookup]
-        · exact symbol_returns program _ state "LNil"
+      apply case_returns program caller (("leaf", applySubst caller (v "source")) :: caller) state state state
+        (v "source") (applySubst caller (v "source")) (.symbol "LNil") _ _ descentCases (read_cases_encoded _)
+      · exact variable_returns program caller state "source"
+      · simp [descentCases, encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
+          SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom,
+          caller, descentCaller, descentPermissions, generateValues, environment, Helper.names, applySubst, Subst.lookup]
+      · exact symbol_returns program _ state "LNil"
 
 private def generationPairs : List (Atom × Atom) :=
   [(v "tail", a Helper.descend.head [v "declarations", v "free", v "permissions", v "bound", v "expected", v "source"]),
@@ -1583,7 +1599,7 @@ private def generationCases : SpaceSemantics.Cases :=
 
 private theorem generation_shape : (equation .generate).body =
     a "case" [v "permissions", .expression (generationCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem generate_returns_of (state : State) (language : LanguageDef)
     (free : List (String × TypeExpr)) (permissions : OperationalPermissions) (bound : List TypeExpr)
@@ -1706,15 +1722,11 @@ theorem generate_captured_returns (caller : Subst) (state : State) (language : L
   helper_capture .generate caller state arguments _ _ rfl captured
     (generate_returns state language free permissions bound expected source)
 
-private abbrev rulesValue (rules : List GeneralExecutionAdmission.RulePlan) : Atom :=
-  encoded (encodeList ScopedRuleJobReadoutExecution.rulePlanTerm rules)
-private abbrev jobsValue (jobs : List Job) : Atom :=
-  encoded (encodeList ScopedRuleJobReadoutExecution.jobTerm jobs)
 
 private theorem jobs_shape : (equation .jobs).body = a "let"
     [v "sites", a Helper.generate.head [v "declarations", v "free", v "permissions", v "bound", v "expected", v "source"],
      a Helper.crossRules.head [v "rules", v "sites", number 0]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- Enumeration retains selected rule order, declaration alternatives and every
 physical typed occurrence, including duplicate sites from distinct derivations. -/

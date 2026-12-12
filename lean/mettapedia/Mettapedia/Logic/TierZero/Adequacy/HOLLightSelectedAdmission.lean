@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ProofExecution
-import Mettapedia.Logic.DerivationGraph.SelectedPremises
+module
+
+public import Mettapedia.Languages.HOLLight.ProofExecution
+public import Mettapedia.Logic.DerivationGraph.SelectedPremises
 
 /-!
 # Exact-context HOL declaration admission from actual selected proof addresses
@@ -10,6 +12,9 @@ Only its actual selected cache addresses supply proof authority. Context
 inclusion, all theorem hypotheses, axiom dependencies, and the type-definition
 existence premise remain those of the independent original source judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

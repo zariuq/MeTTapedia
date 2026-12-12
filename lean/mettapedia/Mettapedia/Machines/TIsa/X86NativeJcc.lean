@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86EscapeFetch
-import Mettapedia.Machines.TIsa.X86PlainFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86EscapeFetch
+public import Mettapedia.Machines.TIsa.X86PlainFetch
 
 /-!
 # Near control transfers for prepared comparisons
@@ -8,6 +10,9 @@ The ordinary unsigned and equality cases use the existing condition
 proofs. Signed greater-or-equal reads sign and overflow from the same
 RFLAGS word. Both cases use the same fetched rel32 handler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

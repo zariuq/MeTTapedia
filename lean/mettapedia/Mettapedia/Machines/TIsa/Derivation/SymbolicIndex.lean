@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.FirstOrderIndex
-import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.FirstOrderIndex
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
 
 /-!
 # Indexing unresolved first-order terms
@@ -10,6 +12,9 @@ posting list for these unknowns, common to every compatible lookup.
 Equal answers never share an occurrence merely because they share
 a posting key. Key collisions can retain a candidate, not reject it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -246,7 +251,7 @@ end Source
 
 namespace Examples
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   constants := ℕ
   vars := ℕ
   relationSymbols := Empty
@@ -254,13 +259,13 @@ private abbrev signature : LPSignature where
   functionSymbols := Bool
   functionArity := fun _ => 1
 
-private def wrap (f : Bool) (argument : Term signature) : Term signature := .app f (fun _ => argument)
+def wrap (f : Bool) (argument : Term signature) : Term signature := .app f (fun _ => argument)
 
-private def encode : Head signature → ℕ
+def encode : Head signature → ℕ
   | .inl c => c + 2
   | .inr f => if f then 0 else 1
 
-private def store : List (ℕ × Term signature) :=
+def store : List (ℕ × Term signature) :=
   [(0, .var 9), (1, wrap true (.var 0)), (2, wrap true (.const 7)),
    (3, wrap true (.const 7)), (4, wrap true (.const 8)), (5, wrap false (.const 7))]
 

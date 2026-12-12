@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.NativeControlCollection
-import Mettapedia.GSLT.LanguageDef.NativeControlCase
-import Mettapedia.GSLT.LanguageDef.NativeControlLifting
-import Mettapedia.GSLT.LanguageDef.NativeControlOnce
-import Mettapedia.GSLT.LanguageDef.NativeControlScopedLifting
-import Mettapedia.GSLT.LanguageDef.NativeControlCursor
-import Mettapedia.GSLT.LanguageDef.NativeControlEffectCursor
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeControlCollection
+public import Mettapedia.GSLT.LanguageDef.NativeControlCase
+public import Mettapedia.GSLT.LanguageDef.NativeControlLifting
+public import Mettapedia.GSLT.LanguageDef.NativeControlOnce
+public import Mettapedia.GSLT.LanguageDef.NativeControlScopedLifting
+public import Mettapedia.GSLT.LanguageDef.NativeControlCursor
+public import Mettapedia.GSLT.LanguageDef.NativeControlEffectCursor
 
 /-!
 # Native answer-control refinements
@@ -21,3 +23,5 @@ a new Prime syntax. Source constraint placement, pattern preparation, variable
 ownership, exported-value lifetime and resource cleanup remain obligations
 of each concrete realization.
 -/
+
+@[expose] public section

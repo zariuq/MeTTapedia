@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.InteractionEventAuthority
-import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.InteractionEventAuthority
+public import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # Occurrence-authenticated interaction authority for reference Need
@@ -26,6 +28,9 @@ view is not an owner, a selector, or a permission. Current authority stays
 an owned runtime obligation. `actionIntent` reads a perform effect from the
 action.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedInteractionAuthority
 

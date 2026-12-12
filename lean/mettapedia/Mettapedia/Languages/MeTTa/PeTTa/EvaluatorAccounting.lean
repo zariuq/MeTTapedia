@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Exact source-evaluator debit and retained pages
@@ -14,6 +17,8 @@ different machine's ticks. Split pages retain the exact configuration.
 This is accounting for the declared evaluator profile. It does not identify
 these transitions with native instruction counts or wall time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Isometry
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.GSLT.Distinction.Isometry
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Metric transport through a span of related execution states
@@ -12,6 +14,9 @@ phases without selecting a decoder or collapsing them to a single compiler
 image. Behavioral distance additionally requires the existing finite-branching
 hypotheses; logical transport itself does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

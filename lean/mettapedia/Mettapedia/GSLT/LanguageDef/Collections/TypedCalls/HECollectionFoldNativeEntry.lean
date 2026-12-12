@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldReadback
 
 /-! The minimal fold helper enters the existing invocation boundary and
 returns exactly one emitted instruction. This entry does not execute the
 fold or assume its final value. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

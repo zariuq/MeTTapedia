@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PresentationExprSemantics
+module
+
+public import Mettapedia.GSLT.Parsing.PresentationExprSemantics
 
 /-!
 # Checking finite derivations of presentation expressions
@@ -11,6 +13,9 @@ returned witness inhabits the pre-existing presentation semantics.
 Fuel bounds certificate checking, not source rejection. Failure of this
 checker must not be reported as evidence that the grammar rejects the input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

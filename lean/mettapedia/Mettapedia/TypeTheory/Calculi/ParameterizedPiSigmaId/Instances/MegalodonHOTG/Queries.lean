@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
 
 /-!
 # A query is a type; its answers are its terms
@@ -79,6 +81,9 @@ Not here: the stored occurrences as atoms of a space and the key as a pattern wi
 left sides have variables, matched by unification. No statement here says that running
 stops.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

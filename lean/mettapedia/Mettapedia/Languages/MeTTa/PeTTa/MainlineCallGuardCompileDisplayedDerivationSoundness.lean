@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileDisplayedFormationSoundness
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedRuleOrigin
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileDisplayedFormationSoundness
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedRuleOrigin
 
 /-!
 # Binder-free derivation soundness for the generated PeTTa call-guard calculus
@@ -16,6 +19,9 @@ the carrier bridge: private modal and family-application syntax can receive
 its stronger displayed evidence, but can never be smuggled through the generic
 direct-typing rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

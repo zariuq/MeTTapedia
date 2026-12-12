@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Renaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Renaming
 
 /-!
 # Kripke candidates
@@ -28,6 +30,8 @@ constants of exact arity, so that applications and projections of inert terms
 have no root redex, and that the root computation reflects renaming, so that
 the reducts of a renamed term are renamed reducts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

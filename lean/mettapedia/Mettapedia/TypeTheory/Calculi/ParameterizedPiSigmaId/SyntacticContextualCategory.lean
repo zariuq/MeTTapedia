@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Terminal
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
 
 /-!
 # The declaration-aware syntactic contextual category
@@ -20,6 +22,8 @@ The category and terminal-object laws hold before quotienting.  The later
 semantic-CwF theorem must still choose the equality notion for types and
 terms; nothing here prejudges that boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 namespace SyntacticContextual

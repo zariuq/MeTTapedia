@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeExamples
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeExamples
+public meta import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeExamples
 
 /-! Runtime controls for ResponsesLambda. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

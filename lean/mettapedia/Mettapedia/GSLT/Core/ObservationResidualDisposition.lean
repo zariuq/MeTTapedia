@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ObservationScopeCompletion
+module
+
+public import Mettapedia.GSLT.Core.ObservationScopeCompletion
 
 /-!
 # Residual disposition after an observation stops
@@ -13,6 +15,8 @@ observation contraction is local to the owned search scope: it neither proves
 execution closure nor grants state-commit, external-effect, or permanent
 space-pruning authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

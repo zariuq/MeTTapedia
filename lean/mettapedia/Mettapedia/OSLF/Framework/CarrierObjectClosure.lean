@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Nodup
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Finite closure of requested carrier objects
@@ -19,6 +21,8 @@ hereditary: every constituent of a retained object is retained as well.  A
 request also carries evidence that every referenced base sort belongs to the
 source language, so generation cannot silently mint a foreign carrier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -357,28 +361,28 @@ end Request
 
 namespace Canary
 
-private def carrierA : TypeDecl :=
+def carrierA : TypeDecl :=
   TypeDecl.plain "carrier-object-closure-canary:A"
 
-private def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef :=
   { name := "carrier-object-closure-canary"
     types := [carrierA]
     terms := []
     equations := []
     rewrites := [] }
 
-private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
+theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [sourceLanguage, LanguageDef.typeNames, carrierA, TypeDecl.plain]
 
-private def source : ValidatedLanguageDef :=
+def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
 
-private def baseA : TypeExpr := .base carrierA.name
-private def vectorA : TypeExpr := .collection .vec baseA
-private def arrowToVector : TypeExpr := .arrow baseA vectorA
+def baseA : TypeExpr := .base carrierA.name
+def vectorA : TypeExpr := .collection .vec baseA
+def arrowToVector : TypeExpr := .arrow baseA vectorA
 
-private def request : Request source where
+def request : Request source where
   roots := [arrowToVector]
   grounded := by
     intro object objectMembership
@@ -388,7 +392,7 @@ private def request : Request source where
     simpa [arrowToVector, vectorA, baseA, TypeExpr.baseNames, source,
       sourceLanguage, LanguageDef.typeNames] using nameMembership
 
-private def baseRequest : Request source where
+def baseRequest : Request source where
   roots := [baseA]
   grounded := by
     intro object objectMembership

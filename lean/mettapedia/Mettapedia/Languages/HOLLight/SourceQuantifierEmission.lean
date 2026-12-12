@@ -1,5 +1,10 @@
-import Mettapedia.Languages.HOLLight.QuantifierArgumentEmission
-import Mettapedia.Languages.HOLLight.ArgumentVectorRendering
+module
+
+public import Mettapedia.Languages.HOLLight.QuantifierArgumentEmission
+public import Mettapedia.Languages.HOLLight.ArgumentVectorRendering
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Source admission, argument rendering and SPEC emission under one clock
@@ -22,6 +27,8 @@ judgment is relative to the supplied original incoming theorem and policy.
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+
+open scoped Mettapedia.Tools.IdentityHandoff
 open Turing Polynomial
 open Mettapedia.Computability Mettapedia.Computability.WordTemplateMachine
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.OpenTheory.SyntaxEncoding
@@ -69,9 +76,7 @@ noncomputable def rawOutputs (value : CanonicalTerm) :
     (encodeWith dbTermCodec value.term) _ (by decide) copied
   have joined := StackMachineComposition.outputs firstField stripStatus (Equiv.refl Alphabet)
     (encodeWith canonicalCodec value) ((1 : Alphabet) :: encodeWith dbTermCodec value.term)
-    (encodeWith dbTermCodec value.term) _ _ selected (by
-      change TM2OutputsInTime stripStatus (((1 : Alphabet) :: encodeWith dbTermCodec value.term).map id) _ _
-      simpa only [List.map_id, stripStatus] using stripped)
+    (encodeWith dbTermCodec value.term) _ _ selected (identity_handoff% (stripped))
   apply WordEqualityMachine.within joined
   have bounded := term_length_le value
   simp only [List.length_cons]
@@ -86,9 +91,7 @@ noncomputable def renderOutputs (pattern : Pattern) (admitted : argumentValidAt 
       (3000100000 * ((patternWire pattern).length + 1)^3) := by
   have rendered := Classical.choice (Full.outputs pattern admitted)
   have joined := StackMachineComposition.outputs Full.machine rawMachine (Equiv.refl Alphabet)
-    (patternWire pattern) (argumentWire pattern) (rawWire pattern) _ _ rendered (by
-      change TM2OutputsInTime rawMachine ((argumentWire pattern).map id) _ _
-      simpa only [List.map_id, argumentWire, rawWire] using rawOutputs (renderedArgument pattern))
+    (patternWire pattern) (argumentWire pattern) (rawWire pattern) _ _ rendered (identity_handoff% (rawOutputs (renderedArgument pattern)))
   apply WordEqualityMachine.within joined
   have time := Full.clock_polynomial pattern
   have size := ArgumentVectorRendering.argument_length pattern
@@ -166,9 +169,7 @@ noncomputable def selectedOutputs (pattern : Pattern) (origin : Origin)
   have rendered := renderOutputs pattern admitted
   have joined := StackMachineComposition.outputs (Indexed.machine selector) renderMachine
     (Equiv.refl Alphabet) (inputWire pattern origin) (patternWire pattern) (rawWire pattern)
-    _ _ selected (by
-      change TM2OutputsInTime renderMachine ((patternWire pattern).map id) _ _
-      simpa only [List.map_id] using rendered)
+    _ _ selected (identity_handoff% (rendered))
   apply WordEqualityMachine.within joined
   have bound := pattern_length_le pattern origin
   have cube := Nat.pow_le_pow_left (Nat.add_le_add_right bound 1) 3
@@ -248,10 +249,7 @@ noncomputable def selectedNamingOutputs (pattern : Pattern) (origin : Origin) :
   have named := ArgumentNamingMachine.argumentOutputs pattern
   have joined := StackMachineComposition.outputs (Indexed.machine namingSelector) ArgumentNamingMachine.machine
     (Equiv.refl _) (preparedWire pattern origin) (rawWire pattern)
-    (QuantifierArgumentEmission.namedWire pattern) _ _ selected (by
-      change TM2OutputsInTime ArgumentNamingMachine.machine ((rawWire pattern).map id)
-        (some (QuantifierArgumentEmission.namedWire pattern)) _
-      simpa only [List.map_id, QuantifierArgumentEmission.namedWire] using named)
+    (QuantifierArgumentEmission.namedWire pattern) _ _ selected (identity_handoff% (named))
   apply WordEqualityMachine.within joined
   have bound := raw_prepared_length pattern origin
   change 4 * (1 + 1) * ((preparedWire pattern origin).length + 1) +
@@ -320,10 +318,7 @@ noncomputable def emissionOutputs (policy : AxiomPolicy) [DecidablePred policy]
   have joined := StackMachineComposition.outputs namedMachine (Indexed.machine (template input body checked))
     (Equiv.refl (Option Alphabet)) (preparedWire pattern origin) (namedWire pattern origin)
     (encodeCertificate (QuantifierEmission.built policy input dataType body checked
-      (renderedArgument pattern) (renderedArgument_ty pattern) shape origin)) _ _ prepared (by
-        change TM2OutputsInTime (Indexed.machine (template input body checked))
-          ((namedWire pattern origin).map id) _ _
-        simpa only [List.map_id, namedWire] using emitted)
+      (renderedArgument pattern) (renderedArgument_ty pattern) shape origin)) _ _ prepared (identity_handoff% (emitted))
   apply WordEqualityMachine.within joined
   have size := named_length pattern origin
   change 60 * ((preparedWire pattern origin).length + 1) + 2 * (namedWire pattern origin).length + 2 +
@@ -354,10 +349,7 @@ noncomputable def successOutputs (policy : AxiomPolicy) [DecidablePred policy]
   have joined := StackMachineComposition.outputs preparedMachine (emissionMachine input body checked)
     (Equiv.refl (Option Alphabet)) (inputWire pattern origin) (preparedWire pattern origin)
     (encodeCertificate (QuantifierEmission.built policy input dataType body checked
-      (renderedArgument pattern) (renderedArgument_ty pattern) shape origin)) _ _ rendered (by
-        change TM2OutputsInTime (emissionMachine input body checked)
-          ((preparedWire pattern origin).map id) _ _
-        simpa only [List.map_id] using emitted)
+      (renderedArgument pattern) (renderedArgument_ty pattern) shape origin)) _ _ rendered (identity_handoff% (emitted))
   apply WordEqualityMachine.within joined
   have size := prepared_length pattern origin
   have linear : (inputWire pattern origin).length + 1 ≤ ((inputWire pattern origin).length + 1)^3 :=
@@ -404,9 +396,7 @@ noncomputable def scopeOutputs (pattern : Pattern) (origin : Origin) :
     inputFields, Matrix.cons_val_zero] at selected
   have admissionRun := Mettapedia.GSLT.LanguageDef.PatternScopeExecution.OriginalAdmission.outputs pattern
   have joined := StackMachineComposition.outputs (Indexed.machine selector) scopeMachine (Equiv.refl Alphabet)
-    (inputWire pattern origin) (patternWire pattern) [some (argumentValidAt 0 pattern)] _ _ selected (by
-      change TM2OutputsInTime scopeMachine ((patternWire pattern).map id) _ _
-      simpa only [List.map_id, scopeMachine, patternWire] using admissionRun)
+    (inputWire pattern origin) (patternWire pattern) [some (argumentValidAt 0 pattern)] _ _ selected (identity_handoff% (admissionRun))
   apply WordEqualityMachine.within joined
   have bound := pattern_length_le pattern origin
   have square := Nat.pow_le_pow_left (Nat.add_le_add_right bound 1) 2
@@ -446,9 +436,7 @@ noncomputable def admissionOutputs (pattern : Pattern) (origin : Origin) :
   have joined := StackMachineComposition.outputs savedScopeMachine
     (WordHomomorphismMachine.machine project) (Equiv.refl _)
     (inputWire pattern origin) (tagged pattern origin)
-    (status (argumentValidAt 0 pattern) :: inputWire pattern origin) _ _ (savedScopeOutputs pattern origin) (by
-      change TM2OutputsInTime (WordHomomorphismMachine.machine project) ((tagged pattern origin).map id) _ _
-      simpa only [List.map_id] using mapped)
+    (status (argumentValidAt 0 pattern) :: inputWire pattern origin) _ _ (savedScopeOutputs pattern origin) (identity_handoff% (mapped))
   apply WordEqualityMachine.within joined
   simp only [tagged, List.length_cons, List.length_map]
   have linear : (inputWire pattern origin).length + 1 ≤ ((inputWire pattern origin).length + 1)^2 :=
@@ -519,10 +507,7 @@ noncomputable def outputs (policy : AxiomPolicy) [DecidablePred policy]
   have joined := StackMachineComposition.outputs admissionMachine (guardedMachine input body checked)
     (Equiv.refl (Option Alphabet)) (inputWire pattern origin)
     (status (argumentValidAt 0 pattern) :: inputWire pattern origin)
-    (output policy input body checked shape pattern origin) _ _ (admissionOutputs pattern origin) (by
-      change TM2OutputsInTime (guardedMachine input body checked)
-        ((status (argumentValidAt 0 pattern) :: inputWire pattern origin).map id) _ _
-      simpa only [List.map_id] using guardedOutputs policy input body checked shape pattern origin)
+    (output policy input body checked shape pattern origin) _ _ (admissionOutputs pattern origin) (identity_handoff% (guardedOutputs policy input body checked shape pattern origin))
   apply WordEqualityMachine.within joined
   have square : ((inputWire pattern origin).length + 1)^2 ≤ ((inputWire pattern origin).length + 1)^3 :=
     Nat.pow_le_pow_right (by omega) (by decide)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Transport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Transport
 
 /-!
 # Controls: what does not transport, and why
@@ -27,6 +29,9 @@ only makes a row: it takes nothing, tells nothing, guards nothing and asks nothi
 negation `S X → ⊥` is a family, and it has a respect term, by the backward map
 (`SetTheory.negRespect_typed`), so non-membership transports where absence does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

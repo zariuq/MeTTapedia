@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # A total-or-faulting structured C presentation
@@ -15,6 +17,9 @@ The final rendering into compiler-accepted C is a separate realization.  Its
 adequacy obligation is therefore visible rather than hidden inside this
 presentation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StructuredC
 

@@ -1,27 +1,32 @@
-import Mettapedia.Languages.MinskyLite.LookupPlan
-import Mettapedia.Languages.MinskyLite.RewriteIR
-import Mettapedia.Languages.MinskyLite.TransitionSpec
-import Mettapedia.Languages.MinskyLite.SpecProfile
+module
+
+public import Mettapedia.Languages.MinskyLite.LookupPlan
+public import Mettapedia.Languages.MinskyLite.RewriteIR
+public import Mettapedia.Languages.MinskyLite.TransitionSpec
+public import Mettapedia.Languages.MinskyLite.SpecProfile
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Tools.ExportMinskyLiteArtifacts
 
-private def defaultOutDir : System.FilePath := "artifacts/minskylite"
+def defaultOutDir : System.FilePath := "artifacts/minskylite"
 
-private def exportAll (outDir : System.FilePath) : IO UInt32 := do
+def exportAll (outDir : System.FilePath) : IO UInt32 := do
   let a <- Mettapedia.Languages.MinskyLite.LookupPlan.exportMinskyLiteLookupPlan outDir
   let b <- Mettapedia.Languages.MinskyLite.TransitionSpec.exportMinskyLiteTransitionSpec outDir
   let c <- Mettapedia.Languages.MinskyLite.RewriteIR.exportMinskyLiteRewriteIR outDir
   let d <- Mettapedia.Languages.MinskyLite.SpecProfile.exportProfile outDir
   if a == 0 && b == 0 && c == 0 && d == 0 then pure 0 else pure 2
 
-private def checkAll (outDir : System.FilePath) : IO UInt32 := do
+def checkAll (outDir : System.FilePath) : IO UInt32 := do
   let a <- Mettapedia.Languages.MinskyLite.LookupPlan.checkMinskyLiteLookupPlan outDir
   let b <- Mettapedia.Languages.MinskyLite.TransitionSpec.checkMinskyLiteTransitionSpec outDir
   let c <- Mettapedia.Languages.MinskyLite.RewriteIR.checkMinskyLiteRewriteIR outDir
   let d <- Mettapedia.Languages.MinskyLite.SpecProfile.checkProfile outDir
   if a == 0 && b == 0 && c == 0 && d == 0 then pure 0 else pure 3
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "minskylite artifact commands:"
     , "  export-all <out-dir>"

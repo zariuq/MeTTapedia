@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
 
 /-!
 # Scoped presentation and active-profile controls
@@ -9,6 +11,9 @@ even after arbitrary static rearrangement. The closed-root contextual
 adapter has a distinct carrier boundary: this signature has no closed name,
 so a closed root occurrence cannot represent the private communication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

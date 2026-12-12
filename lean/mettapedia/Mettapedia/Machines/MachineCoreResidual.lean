@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SharedContinuation
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Machines.SharedContinuation
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # A deterministic machine as a one-task residual program
@@ -17,6 +19,8 @@ resumption at transition boundaries, already proved for `runSlice`, are
 instances of the shared residual interface and inherit its arena realization.
 Interrupting inside a transition needs a finer residual; nothing here claims it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

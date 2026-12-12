@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.InferenceInterpretation
-import Mettapedia.Languages.HOLLight.UniversalDefinitionModels
-import Mettapedia.Languages.HOLLight.ProofExecution
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceInterpretation
+public import Mettapedia.Languages.HOLLight.UniversalDefinitionModels
+public import Mettapedia.Languages.HOLLight.ProofExecution
+
+@[expose] public section
 
 /-!
 # Constructed models for registered HOL declaration replay
@@ -115,7 +119,7 @@ noncomputable def adjoinSchemas (primitives : Primitives initial)
     licensed := allLicensed
     family := frame.family.retheorize _ ?_
     authorized := authorized
-    cacheProvable := fun fact member => translated_mono (background_prefix _ _) (frame.cacheProvable fact member)
+    cacheProvable := fun fact member => (by exact translated_mono (background_prefix _ _) (frame.cacheProvable fact member)),
     valid := fun fact member => (frame.valid fact member).mono_policy included }
   · intro formula member
     exact (List.mem_append.mp member).elim (frame.ordinary formula) (ordinary formula)
@@ -323,11 +327,11 @@ noncomputable def constantAdmitted
     cacheProvable := ?_
     valid := ?_}
   · intro sequent authorized
-    exact translated_mono (background_prefix _ _) (frame.authorized sequent authorized)
+    exact (by exact translated_mono (background_prefix _ _) (frame.authorized sequent authorized))
   · intro fact member
     have present : fact ∈ cache ∨ fact = result.output.definitionTheorem := by simpa using member
     rcases present with old | rfl
-    · exact translated_mono (background_prefix _ _) (frame.cacheProvable _ old)
+    · exact (by exact translated_mono (background_prefix _ _) (frame.cacheProvable _ old))
     · exact newProof
   · intro fact member
     have present : fact ∈ cache ∨ fact = result.output.definitionTheorem := by simpa using member
@@ -341,8 +345,11 @@ noncomputable def constant [DecidablePred policy]
     (output : ProofExecution.Registered.Output)
     (accepted : (ProofExecution.Registered.Command.constant origin name source instances).check policy context cache = some output) :
     Frame.{w} initial policy output.context (cache ++ output.theorems.toArray) :=
-  let result := (constant_result accepted).choose
-  let facts := (constant_result accepted).choose_spec
+  let checked : ∃ result, admitConstantInTheory context instances name source = some result ∧
+      TheoremFormed result.context.signature result.output.definitionTheorem ∧
+      output = ⟨result.context,[result.output.definitionTheorem]⟩ := by exact constant_result accepted
+  let result := checked.choose
+  let facts := checked.choose_spec
   (constantAdmitted primitives frame instances name source result facts.1 facts.2.1).transfer
     (by rw [facts.2.2]) (by rw [facts.2.2])
 
@@ -444,9 +451,9 @@ noncomputable def typeAdmitted
     · exact ⟨_,List.mem_append_right _ List.mem_cons_self,first⟩
     · exact ⟨_,List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self),second⟩
   have firstProof : TranslatedProvable (schemaBackground schemas) result.output.abstractionRepresentationTheorem.sequent :=
-    translated_mono localSubset (definition_rows_translated_provable admitted _ List.mem_cons_self)
+    (by exact translated_mono localSubset (definition_rows_translated_provable admitted _ List.mem_cons_self))
   have secondProof : TranslatedProvable (schemaBackground schemas) result.output.representationAbstractionTheorem.sequent :=
-    translated_mono localSubset (definition_rows_translated_provable admitted _ (List.mem_cons_of_mem _ List.mem_cons_self))
+    (by exact translated_mono localSubset (definition_rows_translated_provable admitted _ (List.mem_cons_of_mem _ List.mem_cons_self)))
   refine {
     schemas := schemas
     ordinary := ordinary
@@ -456,12 +463,12 @@ noncomputable def typeAdmitted
     cacheProvable := ?_
     valid := ?_}
   · intro sequent authorized
-    exact translated_mono (background_prefix _ _) (frame.authorized sequent authorized)
+    exact (by exact translated_mono (background_prefix _ _) (frame.authorized sequent authorized))
   · intro fact member
     have present : fact ∈ cache ∨ fact = result.output.abstractionRepresentationTheorem ∨
         fact = result.output.representationAbstractionTheorem := by simpa using member
     rcases present with old | rfl | rfl
-    · exact translated_mono (background_prefix _ _) (frame.cacheProvable _ old)
+    · exact (by exact translated_mono (background_prefix _ _) (frame.cacheProvable _ old))
     · exact firstProof
     · exact secondProof
   · intro fact member
@@ -478,8 +485,13 @@ noncomputable def typeDefinition [DecidablePred policy]
     (index : Nat) (instances : InstanceWitnesses) (output : ProofExecution.Registered.Output)
     (accepted : (ProofExecution.Registered.Command.typeDefinition origin request index instances).check policy context cache = some output) :
     Frame.{w} initial policy output.context (cache ++ output.theorems.toArray) :=
-  let result := (type_definition_result accepted).choose
-  let facts := (type_definition_result accepted).choose_spec
+  let checked : ∃ result, admitSourceTypeInTheory context instances request = some result ∧ request.existence ∈ cache ∧
+      (TheoremFormed result.context.signature result.output.abstractionRepresentationTheorem ∧
+        TheoremFormed result.context.signature result.output.representationAbstractionTheorem) ∧
+      output = ⟨result.context,[result.output.abstractionRepresentationTheorem,
+        result.output.representationAbstractionTheorem]⟩ := by exact type_definition_result accepted
+  let result := checked.choose
+  let facts := checked.choose_spec
   (typeAdmitted primitives frame instances request result facts.1 facts.2.1 facts.2.2.1).transfer
     (by rw [facts.2.2.2]) (by rw [facts.2.2.2])
 
@@ -509,8 +521,11 @@ noncomputable def apply [DecidablePred policy]
     (frame : Frame.{w} initial policy before.context before.cache) (next : ProofExecution.Registered.Command)
     (accepted : ProofExecution.Registered.apply policy before next = some after) :
     Frame.{w} initial policy after.context after.cache :=
-  let output := (apply_result accepted).choose
-  let facts := (apply_result accepted).choose_spec
+  let checked : ∃ output, next.check policy before.context before.cache = some output ∧
+      after = ⟨output.context,before.cache ++ output.theorems.toArray,
+        before.receipts.push ⟨next,output.theorems⟩⟩ := by exact apply_result accepted
+  let output := checked.choose
+  let facts := checked.choose_spec
   (command primitives frame next output facts.1).transfer
     (by rw [facts.2]) (by rw [facts.2])
 
@@ -534,8 +549,10 @@ noncomputable def replay [DecidablePred policy]
       (congrArg ProofExecution.Registered.State.context (Option.some.inj accepted))
       (congrArg ProofExecution.Registered.State.cache (Option.some.inj accepted))
   | head::tail =>
-    let middle := (replay_cons_result accepted).choose
-    let facts := (replay_cons_result accepted).choose_spec
+    let checked : ∃ middle, ProofExecution.Registered.apply policy before head = some middle ∧
+      ProofExecution.Registered.replayFrom policy middle tail = some after := by exact replay_cons_result accepted
+    let middle := checked.choose
+    let facts := checked.choose_spec
     replay primitives middle after (apply primitives before middle frame head facts.1) tail facts.2
 termination_by commands
 

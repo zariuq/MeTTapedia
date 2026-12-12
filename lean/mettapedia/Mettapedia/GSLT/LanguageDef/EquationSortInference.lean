@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SortedStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedStep
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 
 /-!
 # The positions of an equation's variables
@@ -41,12 +44,16 @@ never at an element sort that nothing written determines. So `mem_candidates` as
 All definitions recurse structurally, so they evaluate by `decide` and `rfl` on concrete presentations.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.EquationSortInference
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst allNoExplicitSubst)
+open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope EquationTyping)
@@ -93,13 +100,16 @@ parameters. -/
 def constructorRule? (language : LanguageDef) (label : String) : Option GrammarRule :=
   language.terms.find? fun rule => rule.label == label
 
-/-- The collection sort, a kind and an element sort, of a collection literal of a kind standing at an expected sort:
-the expected collection type, whose kind the literal takes as the authored notation reads a collection filling a
-parameter (`CoreReduction.unwrap`), or the parameter of a bare rule of the literal's kind at the expected category. -/
+/-- Read a collection literal at a single element sort. At an explicit
+collection type, the expected kind determines the literal's notation. At a
+base sort, all candidate declarations must agree on the element type.
+`CollectionCarrier.elementType?` resolves a particular declaration. -/
 def collectionSort? (language : LanguageDef) (kind : CollType) : TypeExpr → Option (CollType × TypeExpr)
   | .collection actual element => some (actual, element)
-  | .base category => (language.terms.findSome? fun rule =>
-      bareCollectionElementType? rule kind (.base category)).map (kind, ·)
+  | .base category =>
+      let carriers := CollectionCarrier.declarations language.terms kind (.base category)
+      (carriers.head?.bind fun (_, element) =>
+        if carriers.all (fun candidate => candidate.2 == element) then some element else none).map (kind, ·)
   | _ => none
 
 /-- An occurrence of a schema variable or of a collection rest, read top-down: the binders above it, innermost first,
@@ -382,23 +392,32 @@ theorem collectionSort?_eq {language : LanguageDef} (choice : CollectionChoiceDe
     {rule : GrammarRule} (member : rule ∈ language.terms) {parameterName : String} {kind : CollType}
     {element : TypeExpr} (shape : rule.bareParams = [.simple parameterName (.collection kind element)]) :
     collectionSort? language kind (.base rule.category) = some (kind, element) := by
-  simp only [collectionSort?, Option.map_eq_some_iff, Prod.mk.injEq, true_and, exists_eq_right]
-  have exists_some : ∃ rule' ∈ language.terms,
-      (bareCollectionElementType? rule' kind (.base rule.category)).isSome := by
-    refine ⟨rule, member, ?_⟩
-    have «given» : bareCollectionElementType? rule kind (.base rule.category) = some element :=
-      (bareCollectionElementType?_eq_some_iff _ _ _ _).mpr ⟨rfl, parameterName, shape⟩
-    simp [«given»]
-  cases found : language.terms.findSome? (fun rule' => bareCollectionElementType? rule' kind (.base rule.category)) with
-  | none =>
-      rw [List.findSome?_eq_none_iff] at found
-      obtain ⟨rule', member', isSome⟩ := exists_some
-      rw [found rule' member'] at isSome
-      cases isSome
-  | some other =>
-      obtain ⟨rule', member', «given»⟩ := List.exists_of_findSome?_eq_some found
-      obtain ⟨categoryEq, parameterName', shape'⟩ := (bareCollectionElementType?_eq_some_iff _ _ _ _).mp «given»
-      rw [choice member' member shape' shape (TypeExpr.base.inj categoryEq).symm]
+  let carriers := CollectionCarrier.declarations language.terms kind (.base rule.category)
+  obtain ⟨index, entry⟩ := List.getElem?_of_mem member
+  have present : (TypingFrame.authoredCollection index, element) ∈ carriers :=
+    CollectionCarrier.mem_declarations.mpr ⟨rule, parameterName, entry, rfl, shape⟩
+  have agrees : ∀ carrier ∈ carriers, carrier.2 = element := by
+    rintro ⟨frame, otherType⟩ inside
+    have declared := CollectionCarrier.mem_declarations.mp inside
+    cases frame with
+    | authoredCollection index =>
+        obtain ⟨other, parameter, entry, category, otherShape⟩ := declared
+        exact choice (List.mem_of_getElem? entry) member otherShape shape (TypeExpr.base.inj category).symm
+    | directCollection _ => cases declared.2
+    | application | lambda | multiLambda => exact declared.elim
+  change (carriers.head?.bind fun (_, first) =>
+    if carriers.all (fun candidate => candidate.2 == first) then some first else none).map
+      (kind, ·) = some (kind, element)
+  cases found : carriers with
+  | nil =>
+      simp [found] at present
+  | cons first later =>
+      obtain ⟨frame, firstType⟩ := first
+      have firstEq : firstType = element := agrees (frame, firstType) (by simp [found])
+      subst firstType
+      have allAgree : ((frame, element) :: later).all (fun carrier => carrier.2 == element) = true :=
+        List.all_eq_true.mpr fun carrier listed => beq_iff_eq.mpr (agrees carrier (found.symm ▸ listed))
+      simp only [List.head?_cons, Option.bind_some, allAgree, ite_true, Option.map_some]
 
 /-- What a descent records agrees with a metavariable context: the context answers every occurrence, at its binders,
 with its sort, and every variable of the schema has an occurrence. -/

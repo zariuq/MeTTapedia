@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeTypedSubstitution
-import Mettapedia.Languages.Agda.Structural.AdministrativeContextRegularity
-import Mettapedia.Languages.Agda.Structural.AdministrativeTypeViews
-import Mettapedia.Languages.Agda.Structural.StaticEvidenceOperations
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeTypedSubstitution
+public import Mettapedia.Languages.Agda.Structural.AdministrativeContextRegularity
+public import Mettapedia.Languages.Agda.Structural.AdministrativeTypeViews
+public import Mettapedia.Languages.Agda.Structural.StaticEvidenceOperations
 
 /-!
 # Derived evidence operations on administrative static trees
@@ -11,6 +13,9 @@ The canonical algebra is its actual restriction, so its recursive children
 may contain spine-generated typing trees. This instance adds no rule and
 assumes no preservation or normalization theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

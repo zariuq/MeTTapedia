@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtraction
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtraction
 
 /-!
 # Proof production for extracted equations
@@ -8,6 +11,8 @@ Recursive calls must be justified by a source induction hypothesis. The
 producer fails if a source case cannot be proved; no unchecked certificate
 or assumed simulation is installed in the environment.
 -/
+
+public meta section
 
 set_option autoImplicit false
 
@@ -319,6 +324,30 @@ private def selected (program : Lean.Expr) (head : String) (arguments : List Lea
     #[program, mkStrLit head, mkNatLit arguments.length]) (mkConst ``Bool.true)
   return (row, environment, defined, selection)
 
+/-- A value read from the run environment is `(fun x => x.2) (name, value)`: the value itself,
+so that a certificate's encoder patterns meet the encoded value first-order. -/
+private partial def readEnvironmentValue (expression : Lean.Expr) : MetaM Lean.Expr := do
+  let expression := (← instantiateMVars expression).headBeta
+  let pair? : Option Lean.Expr :=
+    if expression.isAppOfArity ``Prod.snd 3 then some expression.appArg!
+    else match expression with
+      | .proj typeName 1 pair => if typeName == ``Prod then some pair else none
+      | _ => none
+  let some pair := pair? | return expression
+  let pair := pair.headBeta
+  unless pair.isAppOfArity ``Prod.mk 4 do return expression
+  readEnvironmentValue pair.appArg!
+
+/-- The four comparisons of a certificate with a call, in order: each runs only after the
+previous one succeeded. -/
+private def appliesMatches (parts : Array Lean.Expr) (program host : Lean.Expr) (head : String)
+    (arguments : List Lean.Expr) : MetaM Bool := do
+  unless parts.size == 5 do return false
+  unless ← isDefEq parts[0]! program do return false
+  unless ← isDefEq parts[1]! host do return false
+  unless ← isDefEq parts[2]! (mkStrLit head) do return false
+  isDefEq parts[3]! (listExpr irType (← arguments.mapM readEnvironmentValue))
+
 private def matchInduction (program host : Lean.Expr) (head : String) (arguments : List Lean.Expr)
     (declaration : LocalDecl) : MetaM (Option RunProof) := do
   if declaration.userName == `selectionCache then return none
@@ -326,9 +355,7 @@ private def matchInduction (program host : Lean.Expr) (head : String) (arguments
   let type := (← instantiateMVars type).headBeta
   if type.getAppFn.isConstOf ``Applies then
     let parts := type.getAppArgs
-    if parts.size == 5 && (← isDefEq parts[0]! program) &&
-        (← isDefEq parts[1]! host) && (← isDefEq parts[2]! (mkStrLit head)) &&
-        (← isDefEq parts[3]! (listExpr irType arguments)) then
+    if ← appliesMatches parts program host head arguments then
       let proof ← instantiateMVars (mkAppN declaration.toExpr parameters)
       unless proof.hasMVar do
         return some ⟨← instantiateMVars parts[4]!, proof⟩
@@ -446,6 +473,30 @@ private def decisionEvidence? (condition : Lean.Expr) : MetaM (Option (Bool × L
     saved.restore
   return none
 
+/-- The structure argument of a field projection, in either form Lean uses for it. -/
+private def projectionStructure? (expression : Lean.Expr) : MetaM (Option Lean.Expr) := do
+  match expression with
+  | .proj _ _ record => return some record
+  | _ =>
+    let some name := expression.getAppFn.constName? | return none
+    let some info ← getProjectionFnInfo? name | return none
+    if info.fromClass || expression.getAppNumArgs != info.numParams + 1 then return none
+    return some expression.appArg!
+
+/-- The local variable a chain of field projections starts from, when its type is a structure:
+casing that variable makes every projection of it reduce definitionally to a field variable.
+Each structure argument is read up to reduction, so `(a, b).1.1` starts from `a`. -/
+private partial def projectionRoot? (expression : Lean.Expr) : MetaM (Option Lean.Expr) := do
+  let some record ← projectionStructure? (← instantiateMVars expression) | return none
+  let record ← whnf record
+  unless record.isFVar do return ← projectionRoot? record
+  let type ← whnf (← inferType record)
+  let some name := type.getAppFn.constName? | return none
+  let .inductInfo information ← getConstInfo name | return none
+  unless information.ctors.length == 1 && information.numIndices == 0 && !information.isRec do
+    return none
+  return some record
+
 mutual
 
 private partial def evaluateIR (program host environment expression : Lean.Expr)
@@ -529,11 +580,11 @@ private partial def applyIR (program host : Lean.Expr) (head : String) (argument
         let function := condition.getAppFn
         let inputs := condition.getAppArgs
         let rewrite ← if function.isConstOf ``Not && inputs.size == 1 then
-            pure (some (← mkAppM ``decision_not #[inputs[0]!]))
+            pure (some (← mkAppOptM ``decision_not #[some inputs[0]!, none, none]))
           else if function.isConstOf ``And && inputs.size == 2 then
-            pure (some (← mkAppM ``decision_and #[inputs[0]!, inputs[1]!]))
+            pure (some (← mkAppOptM ``decision_and #[some inputs[0]!, some inputs[1]!, none, none, none]))
           else if function.isConstOf ``Or && inputs.size == 2 then
-            pure (some (← mkAppM ``decision_or #[inputs[0]!, inputs[1]!]))
+            pure (some (← mkAppOptM ``decision_or #[some inputs[0]!, some inputs[1]!, none, none, none]))
           else pure none
         if let some rewrite := rewrite then
           let some (_, left, right) := (← inferType rewrite).eq? |
@@ -657,7 +708,22 @@ private partial def eliminateEncoded (program host : Lean.Expr) (head : String)
       let target ← mkAppM ``Applies #[program, host, mkStrLit head,
         listExpr irType (← arguments.mapM normalizeEncoded), ← normalizeEncoded result]
       let goal ← mkFreshExprSyntheticOpaqueMVar target
+      -- A projection of a structure variable: case the structure first (structure eta), so the
+      -- projection reduces to a field variable, which the next elimination cases directly.
+      if let some record ← projectionRoot? reduced then
+        for branch in ← goal.mvarId!.cases record.fvarId! do
+          branch.mvarId.withContext do
+            let parts := (← branch.mvarId.getType).getAppArgs
+            let computed ← eliminateEncoded program host head (← listElements parts[3]!) parts[4]!
+            unless ← isDefEq (← inferType computed.proof) (← branch.mvarId.getType) do
+              throwError "structure case does not prove its actual source observation:\nproduced: {← inferType computed.proof}\nrequired: {← branch.mvarId.getType}"
+            branch.mvarId.assign computed.proof
+        let proof ← instantiateMVars goal
+        unless !proof.hasMVar do throwError "structure elimination left an unresolved branch"
+        return ⟨result, proof⟩
       let cases ← if source.isFVar then goal.mvarId!.cases source.fvarId!
+        else if reduced.isFVar && (← projectionStructure? source).isSome then
+          goal.mvarId!.cases reduced.fvarId!
         else
           let (generalized, branchGoal) ← goal.mvarId!.generalize
             #[{ expr := source, xName? := some `selectedSource, hName? := some `sourceCase }]

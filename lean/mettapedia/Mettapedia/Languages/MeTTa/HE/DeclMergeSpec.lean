@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Types
-import Mettapedia.Languages.MeTTa.HE.Matching
-import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Types
+public import Mettapedia.Languages.MeTTa.HE.Matching
+public import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
 
 /-!
 # Declarative HE merge specification (Phase G2 scaffold)
@@ -30,6 +32,9 @@ do not unify) has **no** valid `AddVarBindingRel` derivation — no overwrite, n
 proof routes through the already-proven `matchRel_symSym_inv` (different symbols do not match), so the
 merge spec inherits the match spec's faithfulness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
 

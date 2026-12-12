@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CertificateGSLTSearchProfileRevision
-import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
+module
+
+public import Mettapedia.TypeTheory.CertificateGSLTSearchProfileRevision
+public import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
 
 /-!
 # Consumer-indexed provenance readouts of certificate search
@@ -23,6 +25,9 @@ separates the two causes.
 No probabilistic-independence conclusion is drawn.  Turning cause identities
 into random events remains a separate semantic authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

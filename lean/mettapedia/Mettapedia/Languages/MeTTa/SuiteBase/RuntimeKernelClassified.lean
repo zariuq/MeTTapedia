@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.ElaboratedCoreBase
-import MeTTailCore
+module
+
+public import Mettapedia.Languages.MeTTa.ElaboratedCoreBase
+public import MeTTailCore
 
 /-!
 # Runtime-Kernel Classified Fragments
 
 Internal classified-fragment layer for the MeTTa runtime-boundary package.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.ElaboratedCore
 

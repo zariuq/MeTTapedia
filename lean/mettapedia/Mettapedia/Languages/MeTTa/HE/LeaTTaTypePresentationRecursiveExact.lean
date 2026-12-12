@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationApplicationExact
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Freshness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationApplicationExact
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Freshness
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -1503,3 +1507,5 @@ theorem runtimeTypePackages_alpha_unique
       (runtimeTypePackages_complete index rightRel))
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationRecursiveExact
+
+end

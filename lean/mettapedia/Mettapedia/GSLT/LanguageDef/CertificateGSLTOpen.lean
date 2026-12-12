@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLT
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 /-!
 # Open derivations for CertificateGSLTs
@@ -14,6 +16,9 @@ calculus below is proof relevant and supports genuine substitution laws; it
 does not identify a shared premise occurrence with two copied derivation
 trees.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

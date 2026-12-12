@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelReadbackRenaming
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelReadbackRenaming
 
 /-!
 # Simultaneous-substitution readback of native HOL term assignments
@@ -14,6 +16,8 @@ substitution therefore have the same exact source reading. Their raw native
 preterms can still differ. These are syntax interpretation laws; admission
 of the recursively generated equality receipts is a separate theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelTermReadback

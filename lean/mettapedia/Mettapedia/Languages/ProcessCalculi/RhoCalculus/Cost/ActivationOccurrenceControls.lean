@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceCover
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceCover
 
 /-!
 # Exact participant and purse occurrence controls
@@ -7,6 +9,9 @@ The same cover interface exposes actual ambient borrowing and two-cell split
 funding. Equal signing atoms still require two distinct physical cells. The
 whole borrowing witness retains an empty purse in its unconsumed frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

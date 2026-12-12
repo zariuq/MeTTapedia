@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # Prefix meeting for first-order list values
@@ -15,6 +17,8 @@ uses the already-proved total Martelli--Montanari algorithm after decomposition.
 The native binding store, ownership and contextual matcher are separate
 implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

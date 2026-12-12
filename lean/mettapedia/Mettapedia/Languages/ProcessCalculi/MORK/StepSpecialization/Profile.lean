@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
-import Mettapedia.Languages.ProcessCalculi.MORK.StepSpecialization.EveryStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.StepSpecialization.EveryStep
 
 /-!
 # The MM2 profile names an instance of the step
@@ -33,6 +35,9 @@ The wire is rendered by Lean today (`MM2ExecutionProfileWire.render`, `writeWire
 `OSLF/Tools/ExportMM2ExecutionProfile.lean`). Generation in CeTTa belongs in C or MeTTa; this file
 only reads `presentation` and generates nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

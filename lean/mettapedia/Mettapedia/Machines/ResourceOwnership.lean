@@ -1,9 +1,11 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.GSLT.Dynamics.StoreReachability
-import Mettapedia.Algebra.OccurrenceIdentity
-import Mettapedia.Logic.LP.FiniteDependencyClosure
-import Mathlib.Data.Finset.Union
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.GSLT.Dynamics.StoreReachability
+public import Mettapedia.Algebra.OccurrenceIdentity
+public import Mettapedia.Logic.LP.FiniteDependencyClosure
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Finite resource heaps and owner roots
@@ -30,6 +32,8 @@ payloads and outgoing references transported together. These conditions imply
 preservation and reflection of complete paths and aliases; owner retagging
 alone cannot certify a copied continuation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -5165,12 +5169,12 @@ theorem service_invalid_rows {Refusal : Type w} (rows : Rows A V) (roots : List 
 
 namespace Controls
 
-private def cell (value : Nat) (ordered : List Nat) : Cell Nat Nat := ⟨value, ordered.toFinset, 8⟩
-private def row (address value : Nat) (ordered : List Nat) : Nat × Descriptor Nat Nat :=
+def cell (value : Nat) (ordered : List Nat) : Cell Nat Nat := ⟨value, ordered.toFinset, 8⟩
+def row (address value : Nat) (ordered : List Nat) : Nat × Descriptor Nat Nat :=
   (address, (some (cell value ordered), ordered))
-private def selfRows := [row 0 7 [0]]
-private def mutualRows := [row 0 7 [1], row 1 9 [0]]
-private def sharedRows := [row 0 7 [1, 1], row 1 9 []]
+def selfRows := [row 0 7 [0]]
+def mutualRows := [row 0 7 [1], row 1 9 [0]]
+def sharedRows := [row 0 7 [1, 1], row 1 9 []]
 
 theorem empty_capture_admits_empty_heap :
     (admitRows ([] : Rows Nat Nat) []).isSome = true ∧
@@ -5222,7 +5226,7 @@ theorem conflicting_header_bytes_are_rejected :
     check [(0, (some (cell 7 []), [])),
       (0, (some {cell 7 [] with bytes := 9}, []))] ([] : List Nat) = false := by decide
 
-private def reorderedRows : Rows Nat Nat :=
+def reorderedRows : Rows Nat Nat :=
   [(0, (some (cell 7 [1, 2]), [1, 2])), (0, (some (cell 7 [1, 2]), [2, 1])),
     row 1 9 [], row 2 9 []]
 

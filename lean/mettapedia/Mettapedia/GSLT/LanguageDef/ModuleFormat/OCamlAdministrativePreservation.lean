@@ -1,14 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledKernelVariants
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowDependencies
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternRowIdentity
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointQueries
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointDispatch
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedOrderedSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledKernelVariants
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowDependencies
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternRowIdentity
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointQueries
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointDispatch
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedOrderedSelection
 
 /-! Every actual prepared administrative firing realizes the same independent
 source state and strictly decreases its administrative rank. All declaration
 families and pattern indices are recovered from the firing itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

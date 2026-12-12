@@ -1,8 +1,10 @@
-import Mettapedia.Languages.HOLLight.AdmittedSourcePayloads
-import Mettapedia.Languages.HOLLight.NaturalPrimitiveProfiles
-import Mettapedia.Languages.HOLLight.ConstructorSeparationProfile
-import Mettapedia.Languages.HOLLight.ConstructorInjectivityProfile
-import Mettapedia.Languages.HOLLight.RecursiveSpaceInductionProfile
+module
+
+public import Mettapedia.Languages.HOLLight.AdmittedSourcePayloads
+public import Mettapedia.Languages.HOLLight.NaturalPrimitiveProfiles
+public import Mettapedia.Languages.HOLLight.ConstructorSeparationProfile
+public import Mettapedia.Languages.HOLLight.ConstructorInjectivityProfile
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceInductionProfile
 
 /-!
 # Checked native profiles at admitted payload instances
@@ -13,6 +15,9 @@ roots, and returns the emitted graph with its exact conclusion, dependencies
 and receipt count. Constructor fields come from the separately checked payload
 instance; no constructor-specific inference is added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -171,7 +176,7 @@ section PayloadTransport
 
 open HOL
 
-private def castPayload {number payload target space : HOL.Ty AtomicTy}
+def castPayload {number payload target space : HOL.Ty AtomicTy}
     (same : payload = target)
     (constructor : HOL.ClosedTerm Symbol
       (number ⇒ payload ⇒ (number ⇒ space) ⇒ space)) :
@@ -186,7 +191,7 @@ private theorem castPayload_statement {number payload target space : HOL.Ty Atom
   cases same
   rfl
 
-private theorem weakenCtx_statement {number payload space : HOL.Ty AtomicTy}
+theorem weakenCtx_statement {number payload space : HOL.Ty AtomicTy}
     (context : HOL.Ctx AtomicTy)
     (constructor : HOL.ClosedTerm Symbol (number ⇒ payload ⇒ (number ⇒ space) ⇒ space)) :
     HOL.weakenCtx context (HOL.ConstructorInjectivity.statement constructor) =

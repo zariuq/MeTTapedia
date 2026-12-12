@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GSOSBehaviour
-import Mettapedia.CategoryTheory.FiniteActionTreeObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GSOSBehaviour
+public import Mettapedia.CategoryTheory.FiniteActionTreeObservations
 
 /-!
 # The set-based final observation is a strict coarsening of event multiplicity
@@ -10,6 +12,9 @@ choice. Its set-based final observation identifies that choice with a single
 leaf, while the event-fibre comparison distinguishes them. Existing GSOS
 context congruence remains scoped to the set-based observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -60,7 +65,9 @@ theorem repeated_not_event_bisimilar :
 
 theorem repeated_successor_sets_equal (action : Nat) :
     observedSuccessors repeated action = observedSuccessors (GSOSControls.pure (0 : Nat)) action := by
-  simp [observed_successors_eq, repeated, successors_choose]
+  classical
+  simp only [observed_successors_eq, repeated, successors_choose]
+  exact Finset.union_self _
 
 theorem repeated_final_observations_equal : observe repeated = observe (GSOSControls.pure (0 : Nat)) := by
   apply FiniteActionTree.Tree.ext (Subsingleton.elim _ _)

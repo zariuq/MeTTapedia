@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramHomEquivalence
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramHomEquivalence
 
 /-!
 # Quantified program completion and its earned adjunction
@@ -10,6 +12,9 @@ Naturality and both triangle laws hold in the existing categories of
 compatible map classes. This is the quantified program stratum, not an
 unrestricted extension by every logical or binding constructor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

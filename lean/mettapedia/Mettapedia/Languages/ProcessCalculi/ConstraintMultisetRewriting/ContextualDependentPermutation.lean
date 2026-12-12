@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecomposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecomposition
 
 /-!
 # General permutation: bringing a deep metavariable to the newest position
@@ -19,6 +21,8 @@ the new newest declaration.
 The **permuting round** runs the rigid round and, when that round is stuck, tries every rotation
 deeper than the two newest declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

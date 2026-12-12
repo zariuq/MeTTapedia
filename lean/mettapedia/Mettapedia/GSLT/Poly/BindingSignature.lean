@@ -1,8 +1,10 @@
-import Mathlib.Logic.Equiv.Defs
-import PolyFun.IPFunctor.Free.Family
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.OSLF.Syntax.ScopedBindingSortedSignature
-import Mettapedia.GSLT.Poly.SortedSignature
+module
+
+public import Mathlib.Logic.Equiv.Defs
+public import PolyFun.IPFunctor.Free.Family
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.OSLF.Syntax.ScopedBindingSortedSignature
+public import Mettapedia.GSLT.Poly.SortedSignature
 
 /-!
 # Binding terms as the free monad of a context-indexed polynomial
@@ -20,6 +22,8 @@ readings agree through the closed-term equivalence of that encoding.
 that moves the root into another context is transported from the binding
 algebra instead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.PropositionalConnectionChainer
+module
+
+public import Mettapedia.Logic.LP.PropositionalConnectionChainer
 
 /-!
 # Independent Boolean and branch-restoration controls
@@ -8,6 +10,8 @@ the trace that would close a sibling against a completed branch. Genuine
 proofs close both root siblings separately and use reduction against a live
 ancestor after nested extensions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.PropositionalConnectionControls
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseSource
 
 /-!
 # Authored collapse controls, including duplicates and an empty collection
@@ -7,6 +9,8 @@ These runs start at the actual typed source expression with a nonempty alias
 frame. They execute the authored shell and child, rather than supplying a
 finished fold body or a fabricated snapshot array.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

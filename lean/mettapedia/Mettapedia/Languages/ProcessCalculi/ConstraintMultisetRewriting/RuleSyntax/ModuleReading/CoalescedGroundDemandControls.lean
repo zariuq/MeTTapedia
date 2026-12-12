@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.CoalescedGroundDemands
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Choice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.CoalescedGroundDemands
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Choice
 
 /-!
 # Two alternatives stay with their tagged call
@@ -10,6 +12,9 @@ answers survive batching; neither is attributed to the uncallable
 constructor just because the result table contains it.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading
@@ -18,7 +23,7 @@ namespace CoalescedGroundDemandControls
 open Mettapedia.Logic.LP (Term)
 open Toss
 
-private def roots : Finset T := {coin, toss coin}
+def roots : Finset T := {coin, toss coin}
 
 private theorem rootsGround : ∀ root ∈ roots, root.isGround := by
   intro r member

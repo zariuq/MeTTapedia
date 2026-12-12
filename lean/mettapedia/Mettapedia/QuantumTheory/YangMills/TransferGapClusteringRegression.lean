@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.TransferGapClustering
+module
+
+public import Mettapedia.QuantumTheory.YangMills.TransferGapClustering
 
 /-!
 # Transfer gap/clustering regression checks
@@ -10,6 +12,8 @@ defeats the moment argument; and prefactor absorption into a rate slack.
 Axiom audits are guarded so any future `sorry` or extra axiom fails the
 build.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

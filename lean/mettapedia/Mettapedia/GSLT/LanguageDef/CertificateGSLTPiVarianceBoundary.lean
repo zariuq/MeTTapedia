@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
-import Mettapedia.TypeTheory.CategoryIndexedFamilyTypeFormers
-import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyTypeFormers
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
 
 /-!
 # Pointwise dependent-product variance at certificate substitutions
@@ -16,6 +18,9 @@ This is a limitation of that particular product construction, not a
 nonexistence theorem for dependent products in a presheaf topos or for Prime.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
@@ -28,10 +33,10 @@ open Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
 
 variable (definition : ValidatedCalculusLanguageDef) (judgment : Pattern)
 
-private def duplicatePremises : ClassifyingContext definition :=
+def duplicatePremises : ClassifyingContext definition :=
   ⟨[judgment, judgment]⟩
 
-private def singlePremise : ClassifyingContext definition :=
+def singlePremise : ClassifyingContext definition :=
   ⟨[judgment]⟩
 
 /-- A checked context substitution uses one assumption to fill both premise
@@ -41,7 +46,7 @@ def contractionSubstitution :
   .cons (.assumption (context := [judgment]) (0 : Fin 1))
     (.cons (.assumption (context := [judgment]) (0 : Fin 1)) .nil)
 
-private abbrev goalIndexedProofFamily :
+abbrev goalIndexedProofFamily :
     IndexedFamily (Cat.of (goalFace definition).Elements) :=
   derivationFamily definition
 

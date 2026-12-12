@@ -1,7 +1,76 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceRestoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryValueControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedCollectionEquationModel
+module
 
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceRestoration
+import all Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceRestoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryValueControls
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryValueControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedCollectionEquationModel
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedCollectionEquationModel
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedEquationPresentation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RetainedBoundaryGraftControls
+import all Mettapedia.GSLT.LanguageDef.Cost.BoundaryOccurrenceValues
+import all Mettapedia.GSLT.LanguageDef.Cost.RegionPlanAbstraction
+import all Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+import all Mettapedia.GSLT.LanguageDef.Cost.CodeAuthority
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+import all Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceTokens
+import all Mettapedia.GSLT.LanguageDef.Cost.RetainedBoundaryOriginTransport
+import all Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentBoundaryRefinement
+import all Mettapedia.GSLT.LanguageDef.BindingSignature
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureEquationPresentation
+import all Mettapedia.GSLT.LanguageDef.CostRegionTree
+import all Mettapedia.GSLT.LanguageDef.CostSemanticSection
+import all Mettapedia.GSLT.LanguageDef.EquationOccurrence
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.OSLF.MeTTaIL.LawNormalTyping
+import all Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
+import all Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafProgramModel
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.EquationSubstitution
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteStatic
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticAction
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticPreimage
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
+import all Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryOccurrenceMap
+import all Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentPrefixRefinement
+import all Mettapedia.GSLT.LanguageDef.Cost.StaticLeafBoundaryRefinement
+import all Mettapedia.GSLT.LanguageDef.Cost.StaticTypeThinning
+import all Mettapedia.Data.List.OptionMapM
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureOpenReification
+import all Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+import all Mettapedia.GSLT.LanguageDef.ConstructorSupportTransport
+import all Mettapedia.GSLT.LanguageDef.ContextRenamingScope
+import all Mettapedia.GSLT.LanguageDef.ContextSupport
+import all Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
+import all Mettapedia.GSLT.LanguageDef.ContinuedCategory
+import all Mettapedia.GSLT.LanguageDef.CostCanonicalSection
+import all Mettapedia.GSLT.LanguageDef.CostElaborationTransport
+import all Mettapedia.GSLT.LanguageDef.CostRegionNormalization
+import all Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
+import all Mettapedia.GSLT.LanguageDef.CostSemanticRelation
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.NamedFreeContext
+import all Mettapedia.GSLT.LanguageDef.ReflectiveWellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.SchemaTyping
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+import all Mettapedia.OSLF.MeTTaIL.DecimalNames
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
+import all Mettapedia.OSLF.MeTTaIL.LawNormalInstantiation
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Mettapedia.OSLF.Syntax.BindingCloneContextComparison
+import all Mettapedia.OSLF.Syntax.BindingEquationFamilyCongruence
+import all Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
+import all Mettapedia.OSLF.Syntax.BindingSignature
+import all Mettapedia.OSLF.Syntax.BindingTermCongruenceQuotient
+import all Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
+import all Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEquations
+import all Mettapedia.Tools.ExposedRepr
 /-!
 # Positional restoration of the actual repeated-input region plan
 
@@ -11,6 +80,9 @@ an actual second-position `setTree` update. This is restoration of a retained
 state; it does not assert that the child replacement is a process reduction or
 that source canonicalization already transports the occurrence origins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

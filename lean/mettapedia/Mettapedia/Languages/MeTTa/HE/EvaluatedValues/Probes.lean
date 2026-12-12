@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CoherenceCheck
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CodeFree
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CoherenceCheck
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CodeFree
 
 /-!
 # The three return rules on concrete programs
@@ -54,6 +56,8 @@ choice, 4 answers). `quote` has an `Atom` parameter and result; the stuck call
 `(quote (fr a))` is a value, while its child `(fr a)` is still code: `unquote`
 evaluates it. Marks are per node, not hereditary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 

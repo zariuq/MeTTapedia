@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
 
 /-!
 # Parallel composition of observation disciplines
@@ -18,6 +20,8 @@ component remains visible jointly.  It deliberately makes no claim that the
 two collection disciplines support a monad distributive law or a single merged
 logic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 

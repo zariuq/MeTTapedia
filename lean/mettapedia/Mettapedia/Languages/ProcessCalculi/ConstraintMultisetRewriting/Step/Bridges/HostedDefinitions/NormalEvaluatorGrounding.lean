@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingCompiled
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingCompiled
 
 /-!
 # Ground fields of the actual normal evaluator driver and original rows
@@ -9,6 +11,9 @@ Fresh admission uses the reached source scoping invariant and grafting. The
 original row output law uses the dependency licence proved for the actual
 compiled list, including its substitution helpers and generated native rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

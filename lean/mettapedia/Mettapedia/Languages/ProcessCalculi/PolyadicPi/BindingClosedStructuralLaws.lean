@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralValues
 
 /-!
 # Structural arrow laws earned from authored schema satisfaction
@@ -8,6 +10,9 @@ arbitrary generalized process values and private-name functions. Supplied
 functions are not restricted to syntactically represented bodies. The
 generated equation guest supplies this schema satisfaction independently.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

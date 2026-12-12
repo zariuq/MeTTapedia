@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
+module
+
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
 
 /-!
 # P vs NP crux: resolved-mass equivalences
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
 This module records when orbit-resolving mass is zero, total, or exactly tied
 to supported correctness on an invariant-feature-plus-residual classifier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

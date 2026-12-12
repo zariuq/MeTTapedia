@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
 
 /-!
 # Keyed singleton absorption for bare parallel collections
@@ -14,6 +16,9 @@ whose canonical form is itself a bare parallel collection — reduces to the
 statement that keyed canonical outputs are key-sorted and unit-free; it is
 deliberately not claimed here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

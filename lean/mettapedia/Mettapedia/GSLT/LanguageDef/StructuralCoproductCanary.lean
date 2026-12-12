@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
 
 /-!
 # Falsification controls for structural presentation coproducts
@@ -10,6 +12,9 @@ when the constructor images collide.  Rooted rules over disjoint constructor
 images remain silent on the other component.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.StructuralCoproductCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -17,14 +22,14 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.StructuralCoproduct
 
-private def prefixedSymbols (tag : String) : LanguageDefSymbolMap where
+def prefixedSymbols (tag : String) : LanguageDefSymbolMap where
   sort := fun name => tag ++ "sort:" ++ name
   constructor := fun name => tag ++ "constructor:" ++ name
   relation := fun name => tag ++ "relation:" ++ name
   equation := fun name => tag ++ "equation:" ++ name
   rewrite := fun name => tag ++ "rewrite:" ++ name
 
-private def unrootedRule : RewriteRule where
+def unrootedRule : RewriteRule where
   name := "unrooted"
   typeContext := []
   premises := []
@@ -41,17 +46,17 @@ theorem unrooted_rule_crosses_disjoint_images :
   simp [applyRule, mapRewriteRule, mapPattern, prefixedSymbols, unrootedRule,
     matchPattern, Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings]
 
-private def rootedRule : RewriteRule where
+def rootedRule : RewriteRule where
   name := "rooted"
   typeContext := []
   premises := []
   left := .apply "input" []
   right := .apply "result" []
 
-private def collidingLeftSymbols : LanguageDefSymbolMap :=
+def collidingLeftSymbols : LanguageDefSymbolMap :=
   prefixedSymbols "shared:"
 
-private def collidingRightSymbols : LanguageDefSymbolMap :=
+def collidingRightSymbols : LanguageDefSymbolMap :=
   prefixedSymbols "shared:"
 
 /-- Constructor-rootedness alone does not prevent interference when the two

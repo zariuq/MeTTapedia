@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
-import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
+public import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
 
 /-!
 # Replaceable backends of the contract
@@ -25,6 +27,9 @@ the contract's simple types are its non-dependent slice.  What that core does
 not supply is computation (it has no conversion rule) and an executable
 checker; a backend that runs needs both, with the same two laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

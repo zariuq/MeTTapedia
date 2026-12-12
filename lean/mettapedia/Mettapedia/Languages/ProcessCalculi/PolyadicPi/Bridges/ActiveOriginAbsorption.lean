@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
 
 /-!
 # Observed copies of an existing guarded server
@@ -11,6 +13,9 @@ those observations identify actual copies of the supplied receiver. The
 existing server can therefore absorb the copies without changing its own
 multiplicity. Unused scopes are strengthened with their exact physical body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

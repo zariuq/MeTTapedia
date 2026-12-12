@@ -1,5 +1,9 @@
-import MeTTailCore
-import Algorithms.MeTTa.Simple.Relations
+module
+
+public import MeTTailCore
+public import Algorithms.MeTTa.Simple.Relations
+
+public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.PeTTaCore
 
@@ -1016,22 +1020,38 @@ theorem evalIntrinsic_preserves
                                   · subst hQuote; simp [evalIntrinsic, hP]
                                   · by_cases hReduce : ctor = "reduce"
                                     · subst hReduce
-                                      simpa [evalIntrinsic] using
-                                        H.evalDeterministic_preserves
-                                          (s := s) (fuel := 1024)
-                                          (term := match a with | .apply "quote" [q] => q | other => other)
-                                          rfl hP
+                                      cases a with
+                                      | apply c args =>
+                                          cases args with
+                                          | cons q rest =>
+                                              cases rest <;> by_cases hQ : c = "quote" <;>
+                                                simpa [evalIntrinsic, hQ] using
+                                                  H.evalDeterministic_preserves (s := s) (fuel := 1024) rfl hP
+                                          | nil =>
+                                              simpa [evalIntrinsic] using
+                                                H.evalDeterministic_preserves (s := s) (fuel := 1024) rfl hP
+                                      | _ =>
+                                          simpa [evalIntrinsic] using
+                                            H.evalDeterministic_preserves (s := s) (fuel := 1024) rfl hP
                                     · by_cases hEval : ctor = "eval"
                                       · subst hEval
                                         simpa [evalIntrinsic] using
                                           eval_preserves_via_det I P H s a hP
                                       · by_cases hCall : ctor = "call"
                                         · subst hCall
-                                          simpa [evalIntrinsic] using
-                                            H.evalDeterministic_preserves
-                                              (s := s) (fuel := 1024)
-                                              (term := match a with | .apply "quote" [q] => q | other => other)
-                                              rfl hP
+                                          cases a with
+                                          | apply c args =>
+                                              cases args with
+                                              | cons q rest =>
+                                                  cases rest <;> by_cases hQ : c = "quote" <;>
+                                                    simpa [evalIntrinsic, hQ] using
+                                                      H.evalDeterministic_preserves (s := s) (fuel := 1024) rfl hP
+                                              | nil =>
+                                                  simpa [evalIntrinsic] using
+                                                    H.evalDeterministic_preserves (s := s) (fuel := 1024) rfl hP
+                                          | _ =>
+                                              simpa [evalIntrinsic] using
+                                                H.evalDeterministic_preserves (s := s) (fuel := 1024) rfl hP
                                         · simp [evalIntrinsic, hId, hCar, hCdr, hFirst, hSecond,
                                             hIsVar, hIsSpace, hGetType, hLength, hIsExpr, hQuote,
                                             hReduce, hEval, hCall]
@@ -1101,12 +1121,17 @@ theorem evalIntrinsic_preserves
                       | nil =>
                           by_cases hUnify : ctor = "unify"
                           · subst hUnify
-                            by_cases hSpace :
-                                (match a with
-                                | .apply ctor [] => ctor.startsWith "&"
-                                | _ => false)
-                            · simpa [evalIntrinsic, hSpace] using H.eval_preserves rfl hP
-                            · simpa [evalIntrinsic, hSpace] using H.eval_preserves rfl hP
+                            cases a with
+                            | apply c args =>
+                                cases args with
+                                | nil =>
+                                    by_cases hSpace : c.startsWith "&"
+                                    · simpa [evalIntrinsic, hSpace] using H.eval_preserves rfl hP
+                                    · simpa [evalIntrinsic, hSpace] using H.eval_preserves rfl hP
+                                | cons x xs =>
+                                    simpa [evalIntrinsic] using H.eval_preserves rfl hP
+                            | _ =>
+                                simpa [evalIntrinsic] using H.eval_preserves rfl hP
                           · by_cases hFold : ctor = "foldl-atom"
                             · subst hFold
                               simp [evalIntrinsic]
@@ -1123,3 +1148,5 @@ theorem evalIntrinsic_preserves
                               simp [evalIntrinsic]
 
 end Algorithms.MeTTa.Simple.Semantics.PeTTaCore
+
+end

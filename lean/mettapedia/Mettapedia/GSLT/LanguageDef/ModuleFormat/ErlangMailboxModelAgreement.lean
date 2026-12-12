@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxExecution
-import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
-import Mettapedia.OSLF.MeTTaIL.Complete.Termination
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxExecution
+public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+public import Mettapedia.OSLF.MeTTaIL.Complete.Termination
 
 /-! The actual compiled mailbox plan preserves and reflects authored root
 steps. Receipts retain their ordinals, captures and histories. Their readback
 does not assume that a target is already in the queue encoding image. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

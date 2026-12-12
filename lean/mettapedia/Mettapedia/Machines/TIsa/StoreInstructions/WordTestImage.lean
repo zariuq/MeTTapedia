@@ -1,4 +1,21 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.WordTests
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordTests
+
+public meta import Mettapedia.Machines.TIsa.StoreInstructions.WordTests
+import all Mettapedia.Machines.TIsa.StoreInstructions.WordTests
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+public section
 
 /-!
 # Emitting the instantiated equality block
@@ -99,3 +116,5 @@ theorem emitted_block (left right result : Fin 16) :
       X86Immediate32.code_length, X86UnconditionalJump.Block.code_length] using here
 
 end Mettapedia.Machines.TIsa.StoreInstructions.WordTestImage
+
+end

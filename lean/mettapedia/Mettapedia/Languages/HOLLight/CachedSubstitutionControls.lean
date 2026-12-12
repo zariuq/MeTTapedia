@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.CachedParameterCompilationControls
+module
+
+public import Mettapedia.Languages.HOLLight.CachedParameterCompilationControls
 
 /-!
 # Cache provenance and physical-reference controls
@@ -7,6 +9,9 @@ The expected theorem check includes axiom dependencies. Equal theorem values
 at different roots remain different receipt dependencies. These observations
 do not identify derivations or recover ordered hypothesis multiplicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

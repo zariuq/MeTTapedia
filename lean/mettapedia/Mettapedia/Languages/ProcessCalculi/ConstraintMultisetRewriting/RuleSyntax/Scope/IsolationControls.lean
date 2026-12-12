@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.CompositionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.CompositionControls
 
 /-!
 # Controls for isolation: a shared unknown crosses spaces, a private one does not
@@ -16,6 +18,8 @@ row and tells it equal to `1`, `tellTwo` tells it equal to `2`.
   own unknown `x₇`, `isolation` applies, and the right space's read-and-tell is admitted before and
   after the left space fires.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,11 +63,12 @@ def rightOwn : State Tm ℕ := ⟨PUnit.unit, [], {1}, fun _ => Term.var 7⟩
 def shiftTwo : Subst atoms := fun v => Term.var (v + 2)
 
 /-- The left read-and-tell: row `0`, told `1`, opened as `x₁`. -/
-def oneAt : Firing ℕ E spacesProgram PUnit.unit := ⟨tellRow 1, Or.inl rfl, PUnit.unit, shift, ⟨[], [0], []⟩, []⟩
+def oneAt : Firing ℕ E spacesProgram PUnit.unit :=
+  ⟨tellRow 1, ⟨none, rfl⟩, PUnit.unit, shift, ⟨[], [0], []⟩, []⟩
 
 /-- The right read-and-tell: row `1`, told `2`, opened as `x₂`. -/
 def twoAt : Firing ℕ E spacesProgram PUnit.unit :=
-  ⟨tellRow 2, Or.inr rfl, PUnit.unit, shiftTwo, ⟨[], [1], []⟩, []⟩
+  ⟨tellRow 2, ⟨some PUnit.unit, rfl⟩, PUnit.unit, shiftTwo, ⟨[], [1], []⟩, []⟩
 
 theorem apart_shared : Disjoint leftSpace.present rightShared.present := by
   show Disjoint ({0} : Finset ℕ) ({1} : Finset ℕ)

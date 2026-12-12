@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
-import Mettapedia.GSLT.Dynamics.DemandAgreement
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
+public import Mettapedia.GSLT.Dynamics.DemandAgreement
 
 /-!
 # When eager, lazy and resampling evaluation agree
@@ -28,6 +30,8 @@ at the first use, and resampling once per use; and that eager and lazy order it
 differently against the body's own events. Agreement of answers therefore says
 nothing about traces unless the producer is effect-free.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

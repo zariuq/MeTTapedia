@@ -1,13 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Name Server Progress Lemmas
 
 Operational lemmas for the Lybech-style name server used by the π→ρ encoding.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

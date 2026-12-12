@@ -1,0 +1,24 @@
+; Comparison instances for weakening and the three cases of preservation.
+(show weaken-open (weaken (decl old unit nil) extra (arrow unit unit)
+  (abs unit (x. (var old))) (arrow unit unit)) derive)
+(show weaken-under-binder (weaken nil extra unit
+  (abs unit (x. x)) (arrow unit unit)) derive)
+(show beta
+  (preserve nil
+    (ap (abs (arrow unit unit) (x. x)) (abs unit (x. x)))
+    (abs unit (x. x)) (arrow unit unit))
+  ST_AppAbs)
+(show left
+  (preserve nil
+    (ap (ap (abs (arrow unit unit) (x. (abs (arrow unit unit) (y. x)))) (abs unit (z. z)))
+      (abs unit (z. z)))
+    (ap (abs (arrow unit unit) (y. (abs unit (z. z)))) (abs unit (z. z)))
+    (arrow unit unit))
+  (ST_App1 ST_AppAbs))
+(show right
+  (preserve nil
+    (ap (abs (arrow unit unit) (x. x))
+      (ap (abs (arrow unit unit) (x. x)) (abs unit (z. z))))
+    (ap (abs (arrow unit unit) (x. x)) (abs unit (z. z)))
+    (arrow unit unit))
+  (ST_App2 ST_AppAbs))

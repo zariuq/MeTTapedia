@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Judgments
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Judgments
 
 /-! Context formation is recovered from the actual static derivation trees. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

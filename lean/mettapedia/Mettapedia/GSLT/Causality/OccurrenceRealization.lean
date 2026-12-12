@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.OccurrenceHistory
-import Mettapedia.CategoryTheory.RunAccount
+module
+
+public import Mettapedia.GSLT.Causality.OccurrenceHistory
+public import Mettapedia.CategoryTheory.RunAccount
 
 /-!
 # Realizing occurrence histories by execution blocks
@@ -15,6 +17,8 @@ blocks, and pull accounts back through those functors. It introduces no new
 history or cost monad. Reflection of arbitrary target schedules remains an
 additional obligation on a particular implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

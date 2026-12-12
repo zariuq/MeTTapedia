@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
-import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
+public import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
 
 /-!
 # Named pi binding and the authored locally nameless presentation
@@ -13,6 +15,9 @@ These are binding and contraction comparisons. Context closure and structural
 congruence still require their own comparison with the authored rule/equation
 presentation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.StableOccurrenceContraction
+module
+
+public import Mettapedia.GSLT.Dynamics.StableOccurrenceContraction
 
 /-!
 # Coordinate transport through a registered leaf family
@@ -14,6 +16,8 @@ registration. Initial tree traversal, dynamic-array allocation, compiled C
 and hardware costs are separate obligations. Native controls exercise cache
 creation, newly populated nodes, empty-store reuse and detached readers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

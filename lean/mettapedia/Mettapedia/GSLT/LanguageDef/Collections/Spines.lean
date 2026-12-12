@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Unification.ListSpliceTerms
-import Mettapedia.GSLT.LanguageDef.Collections.Layouts
-import Mathlib.Data.Stream.Init
+module
+
+public import Mettapedia.Logic.Unification.ListSpliceTerms
+public import Mettapedia.GSLT.LanguageDef.Collections.Layouts
+public import Mathlib.Data.Stream.Init
 
 /-!
 # Partial lists: spines, terminals and finite trees
@@ -22,6 +24,8 @@ A list value in splice normal form (`Logic.Unification.ListSplice`) is proper
   infinite streams it has one (`Controls.stream_solves_cycle`): the occurs
   check is the finite-tree reading of that equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

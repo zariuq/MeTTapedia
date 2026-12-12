@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeCanonicalSizeBound
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeCanonicalSizeBound
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
 
 /-!
 # Retained scope receipts can exceed the membership decision cutoff
@@ -9,6 +11,9 @@ name equations without changing its readout. Its extra unfolding and premise
 occurrences are retained. The canonical-size theorem supplies a shorter
 available witness; it does not erase this history or bound every receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

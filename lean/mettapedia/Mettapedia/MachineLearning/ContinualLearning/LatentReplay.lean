@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Latent replay
@@ -26,6 +28,8 @@ weights with mutable batch-normalization state do not satisfy the exact-cache
 premise.  Storage, wall-clock savings, and continual-learning accuracy remain
 empirical.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # Separating host abort, language overflow, and completion
@@ -8,6 +10,8 @@ The controls use authored programs and their reached agendas. The
 same empty expression returns below the limit and aborts at it. A
 private collector does not turn that abort into a captured error.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 1700
@@ -32,8 +36,9 @@ open HERawFunctionFrames (Cursor)
 open HELiveRawPublicReports (ObservesSource ObservesFiring public_execution_iff)
 open ScheduledAlternatives (Offer Source SourceStep)
 
-private def address : GroundedValue := .custom "Space" "home"
-private def env (maximum : Nat) : Environment Unit Unit where
+protected def address : GroundedValue := .custom "Space" "home"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (address)
+protected def env (maximum : Nat) : Environment Unit Unit where
   view _ _ := Space.empty
   services := {contextPayload := fun _ => address, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
@@ -41,27 +46,38 @@ private def env (maximum : Nat) : Environment Unit Unit where
   equations := fun _ _ _ _ _ => none
   classes := fun _ _ => RawBindingReconciliation.structural
   maxStackDepth := maximum
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (env)
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
-private def views (_ : Unit) : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨1,1⟩,fun _ => snapshot.read,none⟩
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Unit Nat := ⟨0,.head ⟨⟨[],[],.active,.symbol "authored",[],Atom.atomType⟩,signature⟩,(),[],[],none,none⟩
-private abbrev State := Session Unit Nat
+protected def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (snapshot)
+protected def views (_ : Unit) : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨1,1⟩,fun _ => snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (views)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (signature)
+protected def site : Site Unit Nat := ⟨0,.head ⟨⟨[],[],.active,.symbol "authored",[],Atom.atomType⟩,signature⟩,(),[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (site)
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (State)
 private abbrev Task := Work Unit Nat
 private abbrev Job := ScheduledJob Unit Nat
 private abbrev Conf := Source State Job Answer
-private def initial : State := {ambient := (), names := ⟨[],0⟩, parentScope := fun _ => none}
+protected def initial : State := {ambient := (), names := ⟨[],0⟩, parentScope := fun _ => none}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (initial)
 private abbrev core (maximum : Nat) := Instruction (Parent := Nat) (env maximum) .ready views 0
-private abbrev machine (maximum : Nat) := machineInstruction (Parent := Nat) (env maximum) .ready views 0
+protected abbrev machine (maximum : Nat) := machineInstruction (Parent := Nat) (env maximum) .ready views 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (machine)
 private abbrev Step (maximum : Nat) := SourceStep (machine maximum)
 private abbrev Path (maximum : Nat) := Relation.ReflTransGen (Step maximum)
 private def pending (work : Task) : Conf := ⟨initial,[.ordinary work],[]⟩
 
-private def empty : Value := .expression .held []
+protected def empty : Value := .expression .held []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (empty)
 private def root (input : Value) : Cursor := ⟨input,[],[],.root⟩
 private def active (input : Value) : Task := .functionBody site (ReturnDemand.atRoot input) (root input) []
-private def emptyAbort (maximum depth : Nat) := HostAbort.emptyHead empty maximum depth
-private def missingOperand : Value := .expression .held [.symbol "collapse-bind"]
+protected def emptyAbort (maximum depth : Nat) := HostAbort.emptyHead empty maximum depth
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (emptyAbort)
+protected def missingOperand : Value := .expression .held [.symbol "collapse-bind"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (missingOperand)
 
 private theorem moves {maximum : Nat} {work next : Task}
     (step : core maximum work initial [.pending next] initial) : Step maximum (pending work) (pending next) :=
@@ -118,7 +134,8 @@ theorem a_missing_capture_operand_aborts_before_opening_a_child :
   refine ⟨[],⟨[],.ordinary (active missingOperand),Relation.ReflTransGen.single (launch (by cbv)),?_⟩,rfl⟩
   exact AbortsAt.missingOperand rfl
 
-private def unknown : Cursor := ⟨empty,[],[],.operandResult⟩
+protected def unknown : Cursor := ⟨empty,[],[],.operandResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (unknown)
 
 theorem an_unknown_depth_is_neither_a_return_nor_an_abort :
     let work := Work.functionBody site (ReturnDemand.atRoot empty) unknown []
@@ -147,7 +164,8 @@ theorem an_unknown_depth_is_neither_a_return_nor_an_abort :
       cases depth
     | missingOperand shape => simp [unknown,empty] at shape
 
-private def capture : Value := .expression .active [.symbol "collapse-bind",empty]
+protected def capture : Value := .expression .active [.symbol "collapse-bind",empty]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostControls (capture)
 private def demand := ReturnDemand.atRoot capture
 private def child : Cursor := ⟨empty,[],[],.operandResult (some .capture) (some 1)⟩
 private def opening := Work.openCaptureOperand site demand [] empty [] (some 1)

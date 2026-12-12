@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceWaves
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PaidResourceSystem
+module
+
+public import Mettapedia.GSLT.Causality.ResourceWaves
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PaidResourceSystem
 
 /-!
 # Resource selection for located funded rho events
@@ -13,6 +15,8 @@ The catalogue is supplied explicitly. Its ordering is a scheduling policy;
 selection does not establish catalogue completeness, fairness, or exhaustive
 search. Deferred occurrences remain available as separate alternatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

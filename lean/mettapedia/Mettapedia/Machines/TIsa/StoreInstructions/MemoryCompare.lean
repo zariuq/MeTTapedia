@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.MatchPlan
-import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.MatchPlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
 
 /-!
 # Native comparison of a loaded constructor
@@ -9,6 +11,9 @@ The absence of a path is encoded too, and is never the expected key
 of a constructor test. The observed key is read from the candidate
 array; only the expected key is a literal in the emitted code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

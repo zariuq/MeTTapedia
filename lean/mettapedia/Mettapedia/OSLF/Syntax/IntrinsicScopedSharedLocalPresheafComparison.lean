@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalTreeComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalTreeComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheaf
 
 /-!
 # Retained-event comparison for the unpruned shared-to-local presentation
@@ -9,6 +11,9 @@ through their whole-history equivalence and genuine substitution actions.
 The common action-presheaf construction then supplies the event and endpoint
 comparison. No unused assignment is forgotten.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.StackMachineSpaceGrowth
-import Mettapedia.Computability.StackMachineComposition
+module
+
+public import Mettapedia.Computability.StackMachineSpaceGrowth
+public import Mettapedia.Computability.StackMachineComposition
 
 /-!
 # Physical input and output lengths in original stack-machine time
@@ -13,6 +15,9 @@ lengths are bounded by the actual number of successful transitions.
 An in-place identity machine is a counterexample without the distinct-port
 condition. These bounds count alphabet cells, not native allocator bytes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

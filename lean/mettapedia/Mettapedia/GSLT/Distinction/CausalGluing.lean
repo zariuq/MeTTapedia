@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TraceObservationBoundary
-import Mettapedia.Machines.BranchLocalNeed.Worlds
-import Mettapedia.GSLT.Causality.SiteValuationDescent
-import Mettapedia.Algebra.OrderedProductCommutation
+module
+
+public import Mettapedia.Machines.TraceObservationBoundary
+public import Mettapedia.Machines.BranchLocalNeed.Worlds
+public import Mettapedia.GSLT.Causality.SiteValuationDescent
+public import Mettapedia.Algebra.OrderedProductCommutation
 
 /-!
 # Causal prefix gluing and the swap law of footprinted occurrences
@@ -53,6 +55,8 @@ Nothing here concerns the physical lock-freedom of a runtime, and a
 commutative syntax for parallel composition does not by itself supply any of
 these premises (the controls).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

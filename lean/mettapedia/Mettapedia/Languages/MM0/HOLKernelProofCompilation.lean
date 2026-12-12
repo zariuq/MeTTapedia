@@ -1,4 +1,25 @@
-import Mettapedia.Languages.MM0.HOLKernelProofExtensionality
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelProofExtensionality
+
+import all Mettapedia.Languages.MM0.HOLKernelProofExtensionality
+import all Mettapedia.Languages.MM0.HOLKernelProofInstantiation
+import all Mettapedia.Languages.MM0.HOLKernelProofEnvironment
+import all Mettapedia.Languages.MM0.HOLKernelSourceInstantiation
+import all Mettapedia.Languages.MM0.HOLKernelCongruence
+import all Mettapedia.Languages.MM0.HOLKernelSourceBinding
+import all Mettapedia.Languages.MM0.HOLKernelSubstitution
+import all Mettapedia.Logic.HOL.ProofSyntaxBindingDepth
+import all Mettapedia.Languages.MM0.HOLKernelAlpha
+import all Mettapedia.Languages.MM0.Formats.MMB.Statements
+import all Mettapedia.Languages.MM0.Kernel.ProofChecking
+import all Mettapedia.Languages.MM0.HOLKernelTermTyping
+import all Mettapedia.Languages.MM0.HOLKernelTermCongruence
+import all Mettapedia.Logic.HOL.DerivationExtensionality
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Logic.HOL.Syntax.Subst
+import all Mettapedia.Languages.MM0.Kernel.Conversion
+@[expose] public section
 
 /-!
 # Constructive compilation of all retained HOL rules to maintained MM0 HOL
@@ -568,3 +589,5 @@ def compileFromInitial (signature : Signature sorts terms)
 #print axioms compile_accepted
 #print axioms compile_refuses_changed_conclusion
 end Mettapedia.Languages.MM0.HOLKernelProofCompilation
+
+end

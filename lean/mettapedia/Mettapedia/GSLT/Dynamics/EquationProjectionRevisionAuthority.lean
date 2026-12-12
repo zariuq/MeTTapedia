@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.RevisionViewRealizationProduct
+module
+
+public import Mettapedia.GSLT.Dynamics.RevisionViewRealizationProduct
 
 /-!
 # Equation-projection revision authority
@@ -13,6 +15,8 @@ broad authored-order observation, but can still be finer than one particular
 head observer.  Per-head physical sharing is therefore a separate realization
 choice, not part of the semantic key law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

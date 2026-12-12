@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterConverseStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterConverseStore
 
 /-!
 # The interpreter-join converse: the stage invariant
@@ -19,6 +21,9 @@ general unifier. This file defines the stages and proves the step lemmas they sh
 fires as the matcher followed by a renaming (`single_step`), and the renamings compose on the caller
 (`reached_next`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

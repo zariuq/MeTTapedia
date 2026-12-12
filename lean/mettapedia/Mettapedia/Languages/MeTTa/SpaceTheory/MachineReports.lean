@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
-import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
 
 /-!
 # The interpreter is the machine: HE and PeTTa evaluation reported by the derived machine
@@ -20,6 +22,9 @@ machine's correspondence to the Transform theory (`Rows.reports_iff`). The hypot
 that its values are rows of the relations' graph (`Conditions.Sound`) and that it loses no such row
 at the stores the machine reaches (`Conditions.CompleteAt`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

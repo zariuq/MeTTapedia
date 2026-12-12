@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderZoned
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderFourBlock
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderZoned
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderFourBlock
 
 /-!
 # The first-order step: native runs are zoned proofs
@@ -26,6 +28,9 @@ dependent words of admitted firings of `Step.Run`, are here the objects of the l
   orders are in the grade.
 * `knowledge_tensor`: the knowledge of a tensor of configurations is the meet of the knowledges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

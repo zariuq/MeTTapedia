@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionArithmetic
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredIfSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionArithmetic
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredIfSource
 
 /-! The range conditional's actual inferred selection and argument delivery
 in the collection world. Its two operator queries earn separate fresh result
 variables; the comparison runs once and the branches remain held syntax. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A query's body on the compiled tier: captures, and where per-path work runs
@@ -39,6 +41,8 @@ This file proves:
   and `interpreted_unbounded`: with every path filtered out, the interpreted
   route's transitions grow with the paths while the tier route's stay one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

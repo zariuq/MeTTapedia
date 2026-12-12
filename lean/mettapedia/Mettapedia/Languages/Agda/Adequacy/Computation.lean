@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Agda.Adequacy.Embedding
-import Mettapedia.Languages.Agda.Specification.Reduction
-import Mettapedia.Languages.Agda.Structural.Reduction
-import Mettapedia.OSLF.Syntax.BindingCompatiblePaths
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.Embedding
+public import Mettapedia.Languages.Agda.Specification.Reduction
+public import Mettapedia.Languages.Agda.Structural.Reduction
+public import Mettapedia.OSLF.Syntax.BindingCompatiblePaths
 
 /-!
 # Finite hereditary computation is realized by structural paths
@@ -11,6 +13,8 @@ Structural substitution is a total raw operation, and its resulting redexes
 are reduced explicitly. The comparison consequently retains finite paths;
 it is not a claim of syntactic equality or strong normalization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

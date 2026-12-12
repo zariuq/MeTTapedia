@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxEmissionAgreement
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxResumptionAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxEmissionAgreement
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxResumptionAgreement
 
 /-! Full-machine begin and advance calls used by the emitted Erlang actor
 adapter. Pending searches, state history and receipts are returned intact.
 Completed packet readback does not assume that its target decodes to a
 source queue. The actor callback and native-rho transfer are separate joins. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

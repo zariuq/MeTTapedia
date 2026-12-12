@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.MachineInvariants
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.MachineInvariants
 
 /-!
 # The machine at 64-bit words: a run, a refusal, and the control for the trusted operations
@@ -25,6 +27,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   table of operations with the encoding of words, together with the hypothesis that the state reads as the rows
   of a store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

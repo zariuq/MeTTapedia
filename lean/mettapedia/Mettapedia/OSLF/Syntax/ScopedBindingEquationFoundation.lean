@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedEquationNativeControls
-import Mettapedia.OSLF.Syntax.RhoScopedEquationInteractionControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationNativeControls
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationInteractionControls
 
 /-!+# Permitted binding events, complete equation-class actions and native receipts
 
@@ -14,3 +16,5 @@ capture avoidance, distinct origins and certificates, varying future fibres,
 inactive input positions, interaction separation and the failure to reflect
 raw minimality through the semantic context quotient.
 -/
+
+@[expose] public section

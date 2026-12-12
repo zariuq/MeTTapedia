@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedAppendObstructions
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedAppendObstructions
 
 /-!
 # PNP v13 fielded switching: sequential admissibility and product bounds
 
 Consequences from fielded certificates to sequential half-admissibility and tower product bounds, including repeated-step and product-violation blockers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceSubst
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceSubst
 
 /-! # Constructing theorem handles directly in the HOL term graph
 
@@ -7,6 +9,9 @@ select earlier proof occurrences. Each successful inference constructs its own
 conclusion, interns the sequent, and issues one new theorem occurrence. The
 grant vector is supplied by the receiver and is never writable by a proof.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
@@ -80,7 +85,7 @@ def unionParts (p q : Parts) (hypotheses : List Id) (c : Id) : Parts :=
 def binaryParts (p q : Parts) (c : Id) : Parts :=
   unionParts p q (p.hypotheses ++ q.hypotheses) c
 
-private def instantiated (types : Bool) (g : Graph) (entries : Maplets) (p : Parts) : Option (Graph × Parts) := do
+def instantiated (types : Bool) (g : Graph) (entries : Maplets) (p : Parts) : Option (Graph × Parts) := do
   let (g', roots) ← substitute types g entries (p.conclusion :: p.hypotheses)
   let c :: hs := roots | none
   return (g',⟨hs,c,p.grants⟩)

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeTerm
+module
+
+public import Mettapedia.Logic.LP.RuntimeTerm
 
 /-!
 # Small-step runtime unification
@@ -21,6 +23,8 @@ tags.  The semantic mechanisms are the same:
 The public stepper is total.  A step budget returns a still-running machine;
 it never fabricates failure or completion.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeUnification

@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.CompletionFibre
-import Mettapedia.Evidence.SourceScoped
+module
+
+public import Mettapedia.Enactive.CompletionFibre
+public import Mettapedia.Evidence.SourceScoped
 
 /-!
 # Protected semantic and executable freedom
@@ -23,6 +25,8 @@ No cardinality is installed as the definition of freedom.  The finite canary
 at the end shows why: maximizing unconstrained completion count can select an
 ignorant policy that still permits a declared unsafe completion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Control.FocusCounterexamples
-import Mettapedia.GSLT.Control.SortedEvaluation
+module
+
+public import Mettapedia.GSLT.Control.FocusCounterexamples
+public import Mettapedia.GSLT.Control.SortedEvaluation
 
 /-! # Sequential focus under statically settled operands -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Focus
 open Declaration (FieldContext)

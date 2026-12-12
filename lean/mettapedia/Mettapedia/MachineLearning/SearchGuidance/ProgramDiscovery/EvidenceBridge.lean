@@ -1,9 +1,11 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
-import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
-import Mettapedia.PLN.Evidence.EvidentialLedger
-import Mettapedia.PLN.Evidence.Convergence.IIDBernoulli
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
-import Mathlib.Probability.Moments.Variance
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
+public import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
+public import Mettapedia.PLN.Evidence.EvidentialLedger
+public import Mettapedia.PLN.Evidence.Convergence.IIDBernoulli
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Provenance- and dependence-aware WM-PLN bridge
@@ -14,6 +16,8 @@ training.  Arithmetic aggregation and epistemic licensing are separated:
 lists always have a mechanical fold, while an additive revision license also
 contains a proof of source separation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

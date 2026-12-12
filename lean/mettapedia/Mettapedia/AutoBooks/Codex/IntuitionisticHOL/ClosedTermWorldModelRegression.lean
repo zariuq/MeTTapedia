@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModelRegression
 

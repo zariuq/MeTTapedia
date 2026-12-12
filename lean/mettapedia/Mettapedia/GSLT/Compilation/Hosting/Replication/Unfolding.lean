@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Replication.Controls
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Replication.Controls
 
 /-!
 # Replication by unfolding: the separating placement
@@ -20,6 +22,9 @@ issuing are as before (`UnfoldRule`), and so is the transport (`unfoldTransport`
 * **So no weak correspondence hosts a replicated input here** (`not_hosted`): a weak correspondence relates no stuck
   source state to a state of an infinite run (`not_related_of_diverging`), since its silent steps lower a potential.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

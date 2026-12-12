@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RawRelativeBindingLaws
-import Mettapedia.OSLF.Syntax.BindingFirstOrderFamilyTransport
+module
+
+public import Mettapedia.OSLF.Syntax.RawRelativeBindingLaws
+public import Mettapedia.OSLF.Syntax.BindingFirstOrderFamilyTransport
 
 /-!
 # Generated congruence for a relative binding extension
@@ -13,6 +15,9 @@ Every generator and congruence derivation is checked in an independently
 specified target satisfying the extra equations. The derivations and raw
 expressions remain data, separate from their later quotient classes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

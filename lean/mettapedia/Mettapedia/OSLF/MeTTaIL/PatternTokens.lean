@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Data.Nat.Digits.Defs
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Data.Nat.Digits.Defs
 
 /-!
 # Flat structural tokens for shared patterns
@@ -9,6 +11,8 @@ payloads are separate tokens, so their content needs no escaping. Numeric fields
 use binary digits, followed by an explicit terminator. The executable reader
 returns the unused suffix; complete decoding rejects trailing tokens.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.PatternTokens

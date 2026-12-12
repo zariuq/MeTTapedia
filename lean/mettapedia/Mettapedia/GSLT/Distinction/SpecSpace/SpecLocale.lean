@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.SpecSpace.ChuWitnessTopology
-import Mettapedia.Logic.StoneGunkDuality
-import Mathlib.Topology.Sets.Opens
+module
+
+public import Mettapedia.GSLT.Distinction.SpecSpace.ChuWitnessTopology
+public import Mettapedia.Logic.StoneGunkDuality
+public import Mathlib.Topology.Sets.Opens
 
 /-!
 # Formal locale of observable specification properties and Stone/gunk lift
@@ -26,6 +28,8 @@ observations primary:
   automorphisms preserve every open set's topological structure while moving individual
   specifications, witnessing connected-not-contractible symmetry inside spec space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Rules
-import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedPresheafReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Rules
+public import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedPresheafReadout
 
 /-!
 # Scoped operational occurrences as native dependent event fibres
@@ -16,6 +18,9 @@ Continuation evidence is checked in the same full native judgment grammar.
 The event declaration and its meaning are generic; finite symbol installation
 and the universal rely formula are separate from this relation-level bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
 
 /-!
 # The list-versus-set seam of MM2 spaces
@@ -11,6 +13,8 @@ comment: without `Nodup`, the two carriers genuinely disagree.  It is the
 smallest concrete instance of the bag-versus-set face distinction in the
 computational trinity, at the exact point where MM2 execution lives.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.OccurrenceSeam
 

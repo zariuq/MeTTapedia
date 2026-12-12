@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
 
 /-!
 # Typed semantic atoms for hereditary Cost normalization
@@ -17,6 +19,9 @@ The distinction permits two differently sourced occurrences to share one atom
 when their complete typed normalized values agree, without losing either
 occurrence or its position.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

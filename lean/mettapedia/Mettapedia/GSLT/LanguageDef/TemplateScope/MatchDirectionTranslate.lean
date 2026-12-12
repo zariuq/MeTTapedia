@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCoverExamples
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCoverExamples
 
 /-!
 # Template scope: from rule M with both sides to lexical fresh with pattern-only
@@ -31,6 +33,8 @@ exchanged.  `toLexicalFill` is `toLexical` after it.  The rewriting is the law
 * `let_is_not_unify_LF` — under lexical fresh a `let` is not `unify`, at either
   direction; under rule M it is (`answersDirCfg_letToUnify`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

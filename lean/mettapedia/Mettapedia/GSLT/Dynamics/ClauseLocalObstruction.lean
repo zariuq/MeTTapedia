@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.DialectObstructions
-import Mathlib.Data.Finset.Dedup
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mettapedia.GSLT.Dynamics.DialectObstructions
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Multiset.AddSub
 
 /-!
 # An equation-local translation obstruction
@@ -22,6 +24,8 @@ that the prefix/control information is necessary somewhere: in generated
 atoms, compiled guards, or a manager.  It cannot be recovered from an
 order-insensitive equation-local image.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.EquationLocalObstruction
 

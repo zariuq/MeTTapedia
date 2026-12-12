@@ -1,6 +1,8 @@
-import Mettapedia.Enactive.GeneralizationOptimality
-import Mettapedia.UniversalAI.ZetaProgramPrior
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mettapedia.Enactive.GeneralizationOptimality
+public import Mettapedia.UniversalAI.ZetaProgramPrior
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Stochastic task processes and the boundary of weakness optimality
@@ -28,6 +30,8 @@ Entropy is represented only with an explicit summability certificate.  The file
 does not assert the numerical entropy approximations or feasibility claims in
 Ozkural's paper.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

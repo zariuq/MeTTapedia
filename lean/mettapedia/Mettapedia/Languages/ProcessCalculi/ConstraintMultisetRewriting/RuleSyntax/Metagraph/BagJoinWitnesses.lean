@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundBagConfluence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundBagConfluence
 
 /-! # Reusable joining paths for literal bag rules
 A path records the rule used at each step. Copies of an equal rule are
 interchangeable only for this observer: bag endpoints, not physical
 firings or their multiplicities. Replaying a word checks each take in
 the reached bag. Eligibility of the rules is a separate catalogue check. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagJoinWitnesses
 open GroundBagConfluence

@@ -110,11 +110,11 @@
      (((TermSimple $name $type) True)
       ((TermAbstraction $binder $name $type)
        (case $pattern
-         (((PLam BNone $body) True)
+         (((PLam $metadata $body) True)
           ($bad False))))
       ((TermMultiAbstraction $binders $name $type)
        (case $pattern
-         (((PMultiLam $arity LNil $body) True)
+         (((PMultiLam $arity $metadata $body) True)
           ($bad False))))
       ($bad False))))
 

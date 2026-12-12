@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsExpressionLeaves
-import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExpressionLeaves
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringComposition
 
 /-!
 # Structural bounds of recursive scalar expression lowering
@@ -10,6 +12,8 @@ is an ordinary private temporary declaration. The original runtime state is
 preserved even when it already carries a fault; observing a recursive source
 expression additionally requires the source's first-fault discipline.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSelectedAdmission
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSelectedAdmission
+public import Mathlib.Logic.Relation
 
 /-!
 # Minimal rooted context licensing from original selected source admissions
@@ -10,6 +12,9 @@ outside those selected addresses is irrelevant. This is a projection onto
 declaration contexts, not an assertion of exact cache/history correspondence.
 The latter is a separate observation of original registered-state traces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

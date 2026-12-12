@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDeclaredAgreement
+module
+
+public import Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDeclaredAgreement
 
 /-!
 # Controls: a declared equation with premises in the reference relation
@@ -14,6 +16,9 @@ the extruded component. Its rules are aligned and its equation is read alike by 
 - **a revoked key blocks it**: with no key allowed, a tucked state has no step in the reference relation modulo the
   equation (`reference_blocked`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

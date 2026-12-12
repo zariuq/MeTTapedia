@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13FaithfulM4Spec
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FaithfulM4Spec
+
+@[expose] public section
 
 /-!
 # Regression checks for the faithful Appendix D/I M4 specification
@@ -39,3 +43,5 @@ set_option autoImplicit false
 #print axioms V13M4OpenConstructionObligations
 
 end Mettapedia.Computability.PNP
+
+end

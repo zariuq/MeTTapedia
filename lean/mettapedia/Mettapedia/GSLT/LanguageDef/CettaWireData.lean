@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mettapedia.Languages.MeTTa.PeTTa.StringLiteral
-import Lean.Data.Json.Printer
+module
+
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mettapedia.Languages.MeTTa.PeTTa.StringLiteral
+public import Lean.Data.Json.Printer
 
 /-! Text transport of physical carrier data. A string is written in the
 canonical spelling of module text: the quote and the backslash escaped,
@@ -9,6 +11,8 @@ newline, carriage return and tab as named escapes, other controls and DEL as
 The data reader decodes
 it back to the string (`decodeBody_canonicalBody`). Executable MeTTa source
 rendering is a separate dialect-dependent operation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Cast
-import Mettapedia.GSLT.Distinction.Probabilistic.LogicalDistance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Cast
+public import Mettapedia.GSLT.Distinction.Probabilistic.LogicalDistance
 
 /-!
 # The lower certificate: a test formula as a shared DAG
@@ -30,6 +32,9 @@ two states (`testGap`) is the absolute difference of its root's values there, wi
 `max`, `sub` (with a rational constant) and `next`. Read on an indicator chain, an observation is an
 indicator test, `oneMinus` is negation, and `next a` includes the discount.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

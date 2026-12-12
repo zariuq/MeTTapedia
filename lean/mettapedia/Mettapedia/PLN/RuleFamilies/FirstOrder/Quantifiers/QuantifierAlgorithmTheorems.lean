@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemantics
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemantics
 
 /-!
 # Chapter-11 Quantifier Algorithm Theorem Pack
@@ -9,6 +11,8 @@ Theorems about the algorithmic quantifier layer itself:
 2. Crisp-as-fuzzy endpoint characterizations.
 3. Rule-4 discrepancy bounds for conjunction-vs-quantification interaction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

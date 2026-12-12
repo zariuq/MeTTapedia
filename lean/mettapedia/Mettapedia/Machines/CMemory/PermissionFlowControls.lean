@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.PermissionFlow
+module
+
+public import Mettapedia.Machines.CMemory.PermissionFlow
 
 /-!
 # Controls: permission plans
@@ -6,6 +8,8 @@ import Mettapedia.Machines.CMemory.PermissionFlow
 Mandatory first iterations run from a recording transition: continue, break,
 the mandatory body, and a refused step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

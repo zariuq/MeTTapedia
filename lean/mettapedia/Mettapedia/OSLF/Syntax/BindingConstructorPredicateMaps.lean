@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingConstructorPredicates
-import Mettapedia.OSLF.Syntax.BindingOperationPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.BindingConstructorPredicates
+public import Mettapedia.OSLF.Syntax.BindingOperationPresheaf
 
 /-!
 # Interpretation and coherence of binding constructor receipts
@@ -10,6 +12,9 @@ argument lifting and value injectivity; it is not inferred from object
 coverage. The receipt substitution laws reuse the full binder-sensitive
 argument substitution laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

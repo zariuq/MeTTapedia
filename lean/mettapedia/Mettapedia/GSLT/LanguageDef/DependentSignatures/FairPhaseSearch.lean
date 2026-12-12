@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseSearch
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairNativeProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseSearch
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairNativeProfiles
 
 /-! # Finite answers and fair enumeration for installed dependent schemas
 
@@ -8,6 +10,9 @@ program can therefore be searched to closure even when its equation rules
 cycle. Every finite source path eventually appears for a profile with the
 stated codecs. Hints only add candidates to the fair stream.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.FairPhaseSearch
 

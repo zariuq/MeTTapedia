@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineRuleTable
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Syntax
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineRuleTable
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Syntax
 
 /-!
 # Checked condition syntax of the complete production machine table
@@ -13,6 +15,9 @@ A binding condition also exposes its existing computed-condition interface,
 with the source computation as its argument. This supplies syntax, not an
 extensional interpretation of state-sensitive tests or an execution theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

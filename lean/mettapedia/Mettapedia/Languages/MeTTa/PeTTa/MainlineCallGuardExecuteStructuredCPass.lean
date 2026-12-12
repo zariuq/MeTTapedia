@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCTotalRealization
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteMatchMachinePass
-import Mettapedia.GSLT.LanguageDef.IRRunView
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCTotalRealization
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteMatchMachinePass
+public import Mettapedia.GSLT.LanguageDef.IRRunView
 
 /-!
 # The hot lowering as a pass on steps
@@ -20,6 +22,9 @@ steps from canonical states are covered by StructuredC invocations.  This
 replaces the mode-decision cover as the hot cover on steps; the dispatch
 cover remains the mode projection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdRegions
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdRegions
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalSparseThreshold
 
 /-!
 # PNP `Kpoly` surjective endpoint combined threshold anchors
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.CruxKpolyActualLocalSparseThreshold
 This module contains the final surjective actual-local wrappers that combine
 the visible-width, shared-ERM, and lightest-point threshold obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

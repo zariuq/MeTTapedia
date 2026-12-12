@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrenceComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OccurrenceComparison
 
 /-! # Two independent permissions for comparing handles
 A handle might be one of several encodings of the same logical term.
 Self-comparison can also be false. Decisions here concern a specified
 observer and live candidate range, not what the term store may intern. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparisonHandleShortcuts
 variable {H I : Type} [DecidableEq H]
 

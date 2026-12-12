@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.TermClone
+module
+
+public import Mettapedia.OSLF.Syntax.TermClone
 
 /-!
 # A typed variable is its position
@@ -6,6 +8,8 @@ import Mettapedia.OSLF.Syntax.TermClone
 Two variables of one sort in one context that occupy the same position are
 the same variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

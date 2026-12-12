@@ -1,0 +1,18 @@
+Module ScopedDock {
+  Theory Dock() {
+    Types { World; Name; Private; }
+    Terms {
+      "Board" . members:HashBag(World) |- "board" members : World ![wrapped];
+      "Parcel" . ^body:[Private -> Name] |- "parcel" body : World;
+      "Dock" . ^body:[Name -> Vec(World)] |- "dock" body : World;
+      "Start" . ^body:[Name -> World] |- "start" body : World;
+      "Arrived" . ^body:[Name -> World] |- "arrived" body : World;
+    }
+    Rewrites {
+      "Enter" . p:Name, rest:HashBag(World) |-
+        "Start"(^outer."Board"({"Parcel"(^own.p), "Dock"(^inner.[]), ...rest}))
+        ~> "Arrived"(^outer."Board"({"Dock"(^inner.["Parcel"(^own.p)]), ...rest}));
+    }
+  }
+  theory Dock()
+}

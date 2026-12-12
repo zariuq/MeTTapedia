@@ -1,6 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaBindingCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaBindingCorrespondence
+-- rfl on the pattern matcher reaches these upstream bodies (string order, Nat.land, min/max factories, Nat.repr)
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
 
 /-! # Binding and refusal controls for the emitted MeTTa patterns -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

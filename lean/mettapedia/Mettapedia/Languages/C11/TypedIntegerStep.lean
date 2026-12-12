@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.TypedIntegerArithmetic
-import Mettapedia.Languages.C11.IntegerStep
+module
+
+public import Mettapedia.Languages.C11.TypedIntegerArithmetic
+public import Mettapedia.Languages.C11.IntegerStep
 
 /-!
 # Represented integer reductions with source operand types
@@ -22,6 +24,8 @@ These are numeric C expression components, not whole C configurations.
 Decoding constructs a valid numeric state, not proof of its execution history
 or authority to publish external effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

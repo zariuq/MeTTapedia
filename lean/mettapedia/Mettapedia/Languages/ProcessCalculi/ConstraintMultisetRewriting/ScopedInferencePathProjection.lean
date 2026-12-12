@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTracePaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTracePaths
 
 /-!
 # Returned scoped inference receipts supply actual classifying paths
@@ -10,6 +12,9 @@ ordinary selected firing; the qualified path functor maps that exact edge.
 External caller equations and the scope inventory remain on the retained
 native receipt, even though the protected proof view erases them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

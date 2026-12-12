@@ -5,8 +5,13 @@ Common GF infrastructure used by all compositional README modules:
 properNameNP, ppAdv, linConjNP, mkPresPos, withParenRef, etc.
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.ReadmeGFHelpers
 

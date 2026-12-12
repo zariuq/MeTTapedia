@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.AsymptoticSpectrum.Spectrum
+module
+
+public import Mettapedia.Algebra.AsymptoticSpectrum.Spectrum
 
 /-!
 # The price of freshness: name restriction as a shared label
@@ -24,6 +26,9 @@ more than the wire's value at a step (`value_extrude_le`), and along any run of 
 
 Reflection makes knowing a name free; fresh correlation is what costs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.AsymptoticSpectrum
 

@@ -1,12 +1,16 @@
-import Mettapedia.GSLT.Meredith.InteractiveGSLT
-import Mettapedia.GSLT.Meredith.Bisimulation
-import Mettapedia.GSLT.Meredith.WeaknessBridge
-import Mettapedia.GSLT.Meredith.RhoExample
+module
+
+public import Mettapedia.GSLT.Meredith.InteractiveGSLT
+public import Mettapedia.GSLT.Meredith.Bisimulation
+public import Mettapedia.GSLT.Meredith.WeaknessBridge
+public import Mettapedia.GSLT.Meredith.RhoExample
 
 /-! # Agent Population
 
 A population of agents modeled as bisimulation classes of GSLT processes,
 with interaction witnesses tracked between ordered pairs. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith
 

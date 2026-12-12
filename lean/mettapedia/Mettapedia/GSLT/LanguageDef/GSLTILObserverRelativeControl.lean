@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ObserverRelativeControlTransport
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationControlContract
+module
+
+public import Mettapedia.GSLT.Dynamics.ObserverRelativeControlTransport
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationControlContract
 
 /-!
 # Observer-relative control along represented GSLT-IL routes
@@ -18,6 +20,9 @@ injective; a many-to-one compiler map cannot acquire reflection merely because
 the target index is exact.  Completion demand, semantic value, and scheduler
 readout are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

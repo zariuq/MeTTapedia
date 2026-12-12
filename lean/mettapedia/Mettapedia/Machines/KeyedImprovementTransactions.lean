@@ -1,4 +1,6 @@
-import Mettapedia.Machines.KeyedImprovement
+module
+
+public import Mettapedia.Machines.KeyedImprovement
 
 /-!
 # Validated publication of a prepared keyed improvement
@@ -9,6 +11,8 @@ An exact fallback recomputes the decision against the live store. This is an
 atomic logical publication operation, not a proof of a native compare/exchange
 or of an arbitrary remove/add spelling under intermediate observers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

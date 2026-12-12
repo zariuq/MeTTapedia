@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullWorld
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastChecked
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullClassComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullWorld
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastChecked
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullClassComparison
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+@[expose] public section
 
 /-!
 # Imported first-witness selection in a recursive HE run
@@ -294,3 +301,5 @@ theorem reading_names_alone_does_not_exclude_a_hidden_effect :
 #print axioms reading_names_alone_does_not_exclude_a_hidden_effect
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERecursivePullControls
+
+end

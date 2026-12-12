@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.Genericity
-import Mettapedia.GSLT.GraphTheory.Interpretation
-import Mettapedia.GSLT.GraphTheory.ParallelReduction
+module
+
+public import Mettapedia.GSLT.GraphTheory.Genericity
+public import Mettapedia.GSLT.GraphTheory.Interpretation
+public import Mettapedia.GSLT.GraphTheory.ParallelReduction
 
 /-!
 # The least and the greatest sensible theory
@@ -55,6 +57,8 @@ under contexts.
 * H. P. Barendregt, *The Lambda Calculus: Its Syntax and Semantics*,
   chapters 4 and 16.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

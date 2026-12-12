@@ -1,12 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLookup
-import Mettapedia.Languages.Datalog.RangeRestriction
-import Mettapedia.Languages.Datalog.IRCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLookup
+public import Mettapedia.Languages.Datalog.RangeRestriction
+public import Mettapedia.Languages.Datalog.IRCodec
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLookup
+import all Mettapedia.Languages.Datalog.RangeRestriction
+import all Mettapedia.Languages.Datalog.IRCodec
 
 /-! Clause compilation for the independent IR. Relation names and literal
 values are bound by the request's explicit pools, before body matching.
 Clause variables share one environment across all positive body premises.
 Scalar comparisons are retained as declared provider queries. This file
 defines compilation, not a fixed-point completion certificate. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -29,7 +53,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 def baseLanguage? : Option LanguageDef := DatalogJoinAuthoring.DatalogIRJoin.language.toOption
 def baseLanguage : LanguageDef := module_language_view% baseLanguage?
-theorem baseLanguage_exact : baseLanguage? = some baseLanguage := by decide +kernel
+theorem baseLanguage_exact : baseLanguage? = some baseLanguage := by kernel_reflexivity
 
 structure Pools where
   relations : List QualifiedName

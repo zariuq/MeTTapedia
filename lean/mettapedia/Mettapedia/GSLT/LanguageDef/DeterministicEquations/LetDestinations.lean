@@ -1,5 +1,7 @@
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.List.Basic
 
 /-!
 # Let destinations: value first and destination first
@@ -57,6 +59,8 @@ Main results:
 The controls (`LetDestinationsControls`) give the clashes on which the two
 readings differ and lets the evidence admits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

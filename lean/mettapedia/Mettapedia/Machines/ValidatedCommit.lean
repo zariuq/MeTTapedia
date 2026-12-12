@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Machines.OwnedPullDriver
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Machines.OwnedPullDriver
 
 /-!
 # Validated commitment of writes computed from reads
@@ -28,6 +30,8 @@ This is optimistic concurrency control with backward validation (Kung and
 Robinson, ACM TODS 6(2), 1981). A refused owner may run its transaction again
 on a fresh snapshot; replaying the refused writes would lose an update.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

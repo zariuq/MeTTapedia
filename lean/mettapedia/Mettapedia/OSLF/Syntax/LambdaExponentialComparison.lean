@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BoundTermExponential
+module
+
+public import Mettapedia.OSLF.Syntax.BoundTermExponential
 
 /-!
 # Categorical body evaluation and authored beta in the Chapter 7 lambda model
@@ -9,6 +11,8 @@ The authored application of an authored abstraction is a distinct syntax tree;
 the checked comparison is the operational beta witness in the reduction
 subobject, rather than an equality of raw terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

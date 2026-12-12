@@ -1,5 +1,7 @@
-import Mettapedia.Combinatorics.Matching.Noncrossing
-import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPartitions
+module
+
+public import Mettapedia.Combinatorics.Matching.Noncrossing
+public import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPartitions
 
 /-!
 # Noncrossing pairings are noncrossing partitions
@@ -12,6 +14,8 @@ the noncrossing perfect matchings counted by `NoncrossingMatching.card_noncrossi
 are the noncrossing partitions all of whose blocks have two elements, the pairings
 indexing the moments of a free semicircular element.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FreeProbability
 

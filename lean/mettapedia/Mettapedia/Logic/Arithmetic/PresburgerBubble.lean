@@ -1,4 +1,6 @@
-import Mathlib.ModelTheory.Arithmetic.Presburger.Definability
+module
+
+public import Mathlib.ModelTheory.Arithmetic.Presburger.Definability
 
 /-!
 # Presburger bubble
@@ -33,6 +35,8 @@ quantifier is the same step applied to the inner formula first. The one-variable
 bound `Formula.exists_iff_below` remains the certificate search used by the
 witness checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

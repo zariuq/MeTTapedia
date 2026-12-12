@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationAddressedExecution
-import Mettapedia.GSLT.Control.NamedEvaluationStrategy
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedExecution
+public import Mettapedia.GSLT.Control.NamedEvaluationStrategy
 
 /-! # Named Strategy blocks on the public addressed evaluator -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open Control.AuthoredEvaluation (DerivationError Spec)

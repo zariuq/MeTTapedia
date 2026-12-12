@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
 
 /-!
 # Solved branch substitutions as source constraint presentations
@@ -10,6 +12,9 @@ and logical solver. It does not define source admission by a native answer.
 Readback and model laws are separate from unifier completeness and operational
 simulation of an entire producer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

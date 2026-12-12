@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Aliasing an unassigned contextual variable to a fresh representative
@@ -9,6 +11,9 @@ adds an equality while the existing contextual binder updates older values.
 The frame certificate is derived from that source unification and a source
 match/merge, not assumed for the output.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,9 +34,10 @@ def aliasBindings (before : Bindings) (left right : String) : Bindings :=
   let matched := Bindings.empty.addEquality left right
   ⟨matched.assignments ++ before.assignments, matched.equalities ++ before.equalities⟩
 
-theorem candidate (before : Frame) (left right : String)
+/-- The alias record is the constraint form of the unification at every frame. -/
+theorem constraint (before : Frame) (left right : String)
     (rightFresh : right ∉ specBindingVars before.bindings) (different : left ≠ right) :
-    UnifyCandidateRel (.var left) (.var right) before.bindings (aliasBindings before.bindings left right) := by
+    UnifyConstraintRel (.var left) (.var right) before.bindings (aliasBindings before.bindings left right) := by
   obtain ⟨oldModel, oldSatisfied⟩ := before.certified.satisfiable
   let model : String → Atom := fun name => if name = right then oldModel left else oldModel name
   have preserved : TypeBindingSatisfied model before.bindings := by
@@ -43,6 +49,17 @@ theorem candidate (before : Frame) (left right : String)
     simp [TypeBindingSatisfied, Bindings.empty, Bindings.addEquality, model, different]
   exact ⟨Bindings.empty.addEquality left right, .varVar left right (semanticLoopFree_of_assignments_nil rfl),
     LogicalMergeRel.append_of_common_model ⟨model, paired, preserved⟩⟩
+
+/-- At a frame in HE's form (no value a bare variable), the alias record is a `unify` candidate:
+HE's merge of `left = right` into the frame only adds the equality. -/
+theorem candidate (before : Frame) (left right : String)
+    (rightFresh : right ∉ specBindingVars before.bindings) (different : left ≠ right)
+    (shape : HEAssignmentsNonVariable before.bindings) :
+    UnifyCandidateRel (.var left) (.var right) before.bindings (aliasBindings before.bindings left right) := by
+  obtain ⟨matched, matching, merged⟩ := constraint before left right rightFresh different
+  refine ⟨matched, matching, merged, fun key target stored => ?_⟩
+  simp only [aliasBindings, Bindings.empty, Bindings.addEquality, List.nil_append] at stored
+  exact shape key target stored
 
 theorem unifies (policy : Policy) (before : Frame) (left right : String)
     (fixed : before.read policy (.var left) = .var left)
@@ -60,8 +77,8 @@ def aliasFrame (policy : Policy) (before : Frame) (left right : String)
     (rightFresh : right ∉ specBindingVars before.bindings) (different : left ≠ right) : Frame :=
   ⟨aliasBindings before.bindings left right,
    Entry.Value.bind policy.rebuilding before.environment left (.var right),
-   (unifies policy before left right fixed rightFresh different).certifies before.certified
-     (by simpa only [Entry.Value.erase] using candidate before left right rightFresh different)⟩
+   (unifies policy before left right fixed rightFresh different).certifies_constraint before.certified
+     (by simpa only [Entry.Value.erase] using constraint before left right rightFresh different)⟩
 
 private theorem lookup_filter_map (entries : Entry.Value.Environment) (name key : String)
     (transform : Entry.Value → Entry.Value) (different : name ≠ key) :

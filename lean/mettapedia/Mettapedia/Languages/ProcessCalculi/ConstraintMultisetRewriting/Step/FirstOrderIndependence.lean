@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExactQueryAlphabet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExactQueryAlphabet
 
 /-!
 # Transport and independence in the one-frame instance
@@ -27,6 +29,8 @@ residuals as themselves (`firstOrderTransport`).
 * **Site accounts** are properties of the one-frame traces in every commutative monoid
   (`firstOrder_account_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

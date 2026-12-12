@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsFiniteStorage
-import Mettapedia.GSLT.LanguageDef.NativeExecutionBufferCopy
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsFiniteStorage
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionBufferCopy
 
 /-!
 # Storage support through allocation and execution-buffer copying
@@ -14,6 +16,9 @@ Logical allocation and physical C allocation remain distinct realization
 boundaries. These laws neither guarantee physical allocation success nor
 establish a concrete pointer/ABI representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,9 +39,9 @@ theorem source_install_bound {memory : SourceMemory} {bound : Nat}
     subst candidate
     exact Nat.not_succ_le_self storage (Nat.le_trans (Nat.le_max_right _ _) above)
   constructor
-  · simpa only [sourceInstall, if_neg different] using old.1
+  · simpa only [sourceInstall, ite_eq_right different] using old.1
   · intro position
-    simpa only [sourceInstall, if_neg different] using old.2 position
+    simpa only [sourceInstall, ite_eq_right different] using old.2 position
 
 theorem target_install_bound {memory : TargetMemory} {bound : Nat}
     (bounded : TargetStorageBound memory bound) (storage : Nat)
@@ -50,9 +55,9 @@ theorem target_install_bound {memory : TargetMemory} {bound : Nat}
     subst candidate
     exact Nat.not_succ_le_self storage (Nat.le_trans (Nat.le_max_right _ _) above)
   constructor
-  · simpa only [targetInstall, if_neg (Ne.symm different)] using old.1
+  · simpa only [targetInstall, ite_eq_right (Ne.symm different)] using old.1
   · intro position
-    simpa only [targetInstall, if_pos different] using old.2 position
+    simpa only [targetInstall, ite_eq_left different] using old.2 position
 
 theorem source_install_finite {memory : SourceMemory}
     (finite : SourceFiniteStorage memory) (storage : Nat)

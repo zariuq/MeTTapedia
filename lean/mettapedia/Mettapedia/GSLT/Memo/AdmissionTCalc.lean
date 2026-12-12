@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.Admission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Counter
+module
+
+public import Mettapedia.GSLT.Memo.Admission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Counter
 
 /-!
 # Admission on the tcalc step, through a lockstep reading
@@ -32,6 +34,9 @@ changes no configuration observed at the end (`tcalc_served_results_eq`). From a
 served the entry `(2, 1) ↦ {(0, 3)}`, the run ends reading `(3; 0, 3, 6)`, as the program's does
 (`tcalc_served_example`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

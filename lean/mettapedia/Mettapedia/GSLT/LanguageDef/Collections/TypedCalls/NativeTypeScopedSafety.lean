@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadSafety
 
 /-!
 # Resource-safe occurrence-scoped type ports
@@ -9,6 +11,9 @@ supply. External-world equality includes that supply, including unsuccessful
 matches and unfinished closure. Safety is derived from the captured source
 rows and the actual returned value, not from an assumed completed oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

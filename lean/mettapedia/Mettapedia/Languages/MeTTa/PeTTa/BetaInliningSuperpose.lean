@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BetaInlining
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BetaInlining
 
 /-!
 # Inlining every equation of a call as an ordered superposition
@@ -20,6 +22,8 @@ faults have the same reason, store and input/output; `Equivalent` lifts it to co
 beneath every continuation. Sequencing respects it (`sequence_equivalent`), and empty
 sequencing frames are transparent (`transparent_sequences`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

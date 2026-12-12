@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Interface
-import Mettapedia.OSLF.Framework.FiniteEquationCoverage
-import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Interface
+public import Mettapedia.OSLF.Framework.FiniteEquationCoverage
+public import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
 
 /-!
 # Finite native execution modulo a certified normal form
@@ -15,6 +17,9 @@ The selected equation relation is explicit. Connecting this extension to an
 authored presentation requires equality and transition correspondence at the
 language adapter; an arbitrary larger equality is not silently conservative.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

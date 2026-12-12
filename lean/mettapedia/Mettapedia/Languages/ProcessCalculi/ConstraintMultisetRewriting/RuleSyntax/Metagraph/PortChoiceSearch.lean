@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPortPossibility
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPortPossibility
 
 /-! # Searching constructor choices one constraint at a time
 The full finite product is the independent reference. The search below
 does not materialize it: it solves the endpoint equations once, shares
 their principal solution, and drops an entire inconsistent prefix.
 The count measures attempted constructor equations, not unifier cost. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortChoiceSearch
 open Mettapedia.Logic.LP ConjunctiveUnification PrincipalPart PortEquationPlans
 variable {σ : LPSignature} {X E : Type}

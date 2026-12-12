@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
-import Mettapedia.GSLT.Corpus.FullLambda
-import Mettapedia.GSLT.Corpus.Aliased
-import Mettapedia.GSLT.Corpus.CollectionPetri
-import Mettapedia.GSLT.Corpus.CollectionNestedGuardedPetri
-import Mettapedia.GSLT.Corpus.CollectionQuantifiedWorkflow
-import Mettapedia.GSLT.Corpus.CollectionNamedSets
-import Mettapedia.GSLT.Corpus.UnivAlg
-import Mettapedia.GSLT.Corpus.Rholang
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
+public import Mettapedia.GSLT.Corpus.FullLambda
+public import Mettapedia.GSLT.Corpus.Aliased
+public import Mettapedia.GSLT.Corpus.CollectionPetri
+public import Mettapedia.GSLT.Corpus.CollectionNestedGuardedPetri
+public import Mettapedia.GSLT.Corpus.CollectionQuantifiedWorkflow
+public import Mettapedia.GSLT.Corpus.CollectionNamedSets
+public import Mettapedia.GSLT.Corpus.UnivAlg
+public import Mettapedia.GSLT.Corpus.Rholang
 
 /-!
 # The checks on the authored corpus: the λ-calculus, collection presentations and two upstream presentations
@@ -16,6 +18,9 @@ for it runs as its sorted GSLT there (`CompiledGSLT.compile_correct_at`): `fullL
 `guardedPetri`, `quantifiedWorkflow`, `namedSets`, `univAlg`, `rholang`. The census of the whole corpus is in
 `TotalityCorpus`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

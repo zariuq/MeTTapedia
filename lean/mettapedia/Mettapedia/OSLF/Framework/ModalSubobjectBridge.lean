@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.Framework.ToposReduction
-import Mettapedia.OSLF.Framework.MeTTaFullLegacyInstance
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
+module
+
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.Framework.ToposReduction
+public import Mettapedia.OSLF.Framework.MeTTaFullLegacyInstance
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
 
 /-!
 # Modal Subobject Bridge (Presheaf/Subobject Route)
@@ -20,6 +22,9 @@ subobjects:
 This module intentionally reuses existing `CategoryBridge` and
 `BeckChevalleyOSLF` primitives without introducing alternative semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ModalSubobjectBridge
 

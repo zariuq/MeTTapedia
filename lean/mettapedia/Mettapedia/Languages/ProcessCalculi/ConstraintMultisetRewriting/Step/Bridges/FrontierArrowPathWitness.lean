@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowRuns
-import Mettapedia.GSLT.Core.CorrespondencePathWitness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowRuns
+public import Mettapedia.GSLT.Core.CorrespondencePathWitness
 
 /-!
 # Path bisimulation of the actual source and whole-frontier controller
@@ -13,6 +15,9 @@ This is an instance of the existing path-bisimulation interface on the sum
 of the two state carriers. It constructs no category of models and asserts
 no bijection between controller steps and individual native firings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

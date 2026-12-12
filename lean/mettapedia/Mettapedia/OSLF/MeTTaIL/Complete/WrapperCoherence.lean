@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
-import Mettapedia.OSLF.MeTTaIL.WrapperFiring
-import Mettapedia.OSLF.MeTTaIL.ModelNormality
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceLocalReplacement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
+public import Mettapedia.OSLF.MeTTaIL.WrapperFiring
+public import Mettapedia.OSLF.MeTTaIL.ModelNormality
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceLocalReplacement
 
 /-!
 # The explorer is complete modulo the declared collection algebra
@@ -19,6 +21,9 @@ form keeps, a model normal form (`Wrappers.normal_of_fixed`). After as many roun
 the firing sits at the canonical form (`iterate_eq`). The typing every stage needs comes from the firing
 itself (`primitive_source_sorted`), so no invariant restricts the sources.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

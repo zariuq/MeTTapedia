@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.LocalSteps
-import Mettapedia.Machines.OccurrenceMachine
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.LocalSteps
+public import Mettapedia.Machines.OccurrenceMachine
 
 /-!
 # Finite occurrence paths for the local-step Need extension
@@ -10,6 +12,9 @@ completed paths agree; this existential correspondence is not a claim about
 uniqueness, branch multiplicity, termination, or equality of work costs.
 Extra fuel preserves completed endpoints, not arbitrary running controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

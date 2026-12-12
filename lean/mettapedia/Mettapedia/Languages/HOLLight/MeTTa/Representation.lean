@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeSubstitution
-import Mettapedia.Languages.HOLLight.DefinitionAdapters
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeSubstitution
+public import Mettapedia.Languages.HOLLight.DefinitionAdapters
 
 /-!
 # Contextual representations of the existing shared HOL terms
@@ -10,6 +12,9 @@ annotation from that context, and proves that closed checked replacements have
 the same representation beneath additional binders. A missing context entry is
 represented explicitly by `None`; it is never assigned an invented carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

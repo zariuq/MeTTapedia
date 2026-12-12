@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionRange
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionRange
 
 /-! Controls for the extended-space inferred range endpoint. Type-service
 completion, source result multiplicity and program-world retention are
 checked separately rather than conflated into one answer observation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

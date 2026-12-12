@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Fold
+module
+
+public import Mettapedia.Machines.Cursor.Fold
 
 /-!
 # Copying tails versus retained sequence views
@@ -13,6 +15,8 @@ reference-counting, client, startup, or wall-clock costs. The model therefore
 isolates a representation cost rather than predicting a runtime speed ratio.
 The generic client laws include early stopping and suspended residuals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

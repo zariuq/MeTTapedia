@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxInterpretation
-import Mettapedia.Languages.HOLLight.RetainedCompilation
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxInterpretation
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
 
 /-!
 # Compiling retained proofs through a typed term interpretation
@@ -9,6 +11,9 @@ interpretation supplies closed terms at the native HOL types. Compilation
 retains the complete translated hypothesis set and conclusion; source facts
 must discharge those hypotheses separately.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.InterpretedCompilation

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Typed context substitution for authored language definitions
@@ -17,6 +19,8 @@ support-aware boundary layer because quotation resets ambient binder scope;
 that layer can reuse these weakening and typing results without changing the
 runtime matcher.  No second term language or notion of sorting is introduced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -436,12 +440,8 @@ private theorem matchesParameterRepresentation_liftBVars
   | simple => exact fun _ => trivial
   | abstractionNamed binderName bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map]
-      case lambda binder body =>
-        cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map]
-      case multiLambda arity binders body =>
-        cases binders <;> simp
 
 mutual
   /-- Inserting a list of binder types after an existing inner prefix
@@ -572,11 +572,9 @@ theorem matchesParameterRepresentation_substituteAt
   | abstractionNamed binderName bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation, ContextSubstitution.substituteAt]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation, ContextSubstitution.substituteAt]
-      case multiLambda arity binders body => cases binders <;> simp
 
 mutual
   /-- A typed simultaneous assignment acts on every sorted term while

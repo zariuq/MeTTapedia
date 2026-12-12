@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticSpineReflection
-import Mettapedia.Languages.Agda.Structural.AdministrativeContextRegularity
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticSpineReflection
+public import Mettapedia.Languages.Agda.Structural.AdministrativeContextRegularity
 
 /-!
 # Conditional source interpretation of administrative spine equality
@@ -9,6 +11,9 @@ Spine equality additionally records both successful spine observations and an
 actual source equality transformer. It consumes a typed equality of heads;
 it does not supply formation or either action endpoint by itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

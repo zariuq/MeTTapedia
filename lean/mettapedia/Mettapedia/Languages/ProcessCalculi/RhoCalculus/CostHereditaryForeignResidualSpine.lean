@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryResidualSwitchboard
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopFvarAbsorption
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryResidualSwitchboard
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopFvarAbsorption
 
 /-!
 # The foreign residual reduced to the two root-cospan callbacks
@@ -34,6 +36,9 @@ closure: its two hypotheses are not inhabited here, and it must not be
 counted as progress on the residual until they are.  What it does establish
 is that nothing else remains.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

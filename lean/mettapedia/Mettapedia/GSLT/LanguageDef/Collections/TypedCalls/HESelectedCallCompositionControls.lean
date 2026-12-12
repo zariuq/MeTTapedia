@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedCallComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedCallComposition
 
 /-!
 # A selected typed constructor with an absent equation call
@@ -7,6 +9,8 @@ The control is an actual source call of `hold : Number -> Box` with one
 grounded operand. Its type selection, operator cast, checked argument and absent
 ordinary call are derived separately, then composed without an equation body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

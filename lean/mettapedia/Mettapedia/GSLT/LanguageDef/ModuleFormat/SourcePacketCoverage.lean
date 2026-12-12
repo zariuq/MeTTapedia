@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketEncoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketEncoding
 
 /-! Every compiled source derivation has a packet accepted by the existing
 certificate proposer. The statement preserves the physical production and
 all ordered child certificates. It does not assume native enumeration. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

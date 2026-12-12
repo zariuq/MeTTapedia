@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalStructuralAlignment
-import Mettapedia.GSLT.LanguageDef.CostReflectiveRootClassification
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalStructuralAlignment
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveRootClassification
 
 /-!
 # Paired Cost elaboration under reflective canonical equality
@@ -16,6 +18,9 @@ normalization law and not the desired alignment restated without content.
 Concrete languages must still construct the restoration bridge for every
 such pair.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

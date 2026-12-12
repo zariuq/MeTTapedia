@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLTraceReadback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLNativeTrace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordModel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLTraceReadback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLNativeTrace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordModel
 
 /-!
 # Preparation, finite words and native traces in one received model
@@ -11,6 +13,8 @@ sentinel. The existing preparation/admission/word interpretations remain
 available under this assignment. The loaded trace operator then denotes
 exactly native interchange and transport equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

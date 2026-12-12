@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalControls
 
 /-!
 # Deciding equality and unifiability of rational trees from finite presentations
@@ -19,6 +21,8 @@ Comparing or unifying presented trees therefore needs only finitely many pairs o
 controls run both procedures by `decide`: `X = f(X)` is accepted, `f(X) = g(Y)` refuted, and the two
 nodes of a two-cycle of `f` unfold alike.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

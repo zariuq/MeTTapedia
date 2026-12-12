@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionCompleteness
 
 /-!
 # Static physical layouts with retained, potentially aliased reads
@@ -7,6 +9,8 @@ These resource and equation conditions do not assert source executability.
 They retain original rules, including their checks. The remaining guard
 obligation is deliberately separate from the one common consistency model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

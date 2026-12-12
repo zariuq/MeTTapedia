@@ -1,28 +1,33 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionReader
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionReflection
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionReader
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionReflection
 
 /-! Discriminators for raw article list order, post-type keys, binders, and
 name components. The checked source and kernel computations run separately. -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution.Controls
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
-private def v (n : String) (ty : Ty := Ty.bool) : SourceVar := ⟨Name.global n,ty⟩
-private def atom (n : String) (ty : Ty := Ty.bool) := CheckedSourceTerm.ofVariable (v n ty)
-private def A := Ty.var (Name.global "A")
-private def B := Ty.var (Name.global "B")
-private def C := Ty.var (Name.global "C")
+def v (n : String) (ty : Ty := Ty.bool) : SourceVar := ⟨Name.global n,ty⟩
+def atom (n : String) (ty : Ty := Ty.bool) := CheckedSourceTerm.ofVariable (v n ty)
+def A := Ty.var (Name.global "A")
+def B := Ty.var (Name.global "B")
+def C := Ty.var (Name.global "C")
 
-private def rawTermList : Entries := [(v "p", atom "q"),(v "p", atom "r")]
-private def sourceMap : TermSubst := TermSubst.ofList TypeSubst.empty rawTermList
-private def subst : TypeCorrectTermSubstitution := ⟨sourceMap, TermSubst.typeCorrectB_eq_true_iff _ |>.mp (by decide_cbv)⟩
-private def p := (atom "p").canonical
-private def q := (atom "q").canonical
-private def r := (atom "r").canonical
-private def src := Theorem.emptyResult {p} p
+def rawTermList : Entries := [(v "p", atom "q"),(v "p", atom "r")]
+def sourceMap : TermSubst := TermSubst.ofList TypeSubst.empty rawTermList
+def subst : TypeCorrectTermSubstitution := ⟨sourceMap, TermSubst.typeCorrectB_eq_true_iff _ |>.mp (by decide_cbv)⟩
+def p := (atom "p").canonical
+def q := (atom "q").canonical
+def r := (atom "r").canonical
+def src := Theorem.emptyResult {p} p
 
 /-- Two well-typed entries, no namespaces: the article-order term list and
 the normalized source primitive produce distinct claims. -/
@@ -31,7 +36,7 @@ theorem repeated_term_key :
     (checkPrimitive (.subst subst src)).map (fun th => encCT th.sequent.concl) = some (encCT r) ∧
     encCT q ≠ encCT r := by decide_cbv
 
-private def rawTypes : List (Name × Ty) := [(Name.global "A",B),(Name.global "A",C)]
+def rawTypes : List (Name × Ty) := [(Name.global "A",B),(Name.global "A",C)]
 
 theorem repeated_type_key :
     substT (encTypeSubst ⟨rawTypes⟩) (encTy A) = encTy B ∧
@@ -91,7 +96,7 @@ theorem arbitrary_output_set_checks :
     instRule.instance fr [g,encCT p,pairsValue ps,setT [encCT q,encCT r,encCT p],encCT r] = none := by
   decide_cbv
 
-private def receiver : ArticleSignature :=
+def receiver : ArticleSignature :=
   ⟨fun n => .mk (Name.global n) .undefined, fun n => .mk (Name.global n) .undefined⟩
 
 private theorem boolVarOver (n : String) : VarOverSig receiver.operator (v n) := by
@@ -162,29 +167,29 @@ theorem recovered_from_raw_children :
 end Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution.Controls
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution.Controls
-open Mettapedia.Logic.TierZero.Kernel2 Mettapedia.Languages.OpenTheory
+open Mettapedia.Logic.TierZero.LogicalFramework Mettapedia.Languages.OpenTheory
 
-private def namedLambda (binder body : String) : SourceTerm :=
+def namedLambda (binder body : String) : SourceTerm :=
   .abs (.global binder) Ty.bool (.var (.global body) Ty.bool)
 
-private def encodedLambda (binder body : String) : Tm :=
+def encodedLambda (binder body : String) : Tm :=
   encDB ((namedLambda binder body).toDB [])
 
-private def lambdaEquation (f : Tm) := eqT (funT boolT boolT) f f
+def lambdaEquation (f : Tm) := eqT (funT boolT boolT) f f
 
-private def changeX : TypeCorrectTermSubstitution :=
+def changeX : TypeCorrectTermSubstitution :=
   ⟨TermSubst.ofList TypeSubst.empty [(v "x",atom "y")],
     (TermSubst.typeCorrectB_eq_true_iff _).mp (by decide_cbv)⟩
 
-private def constantFunction : CanonicalTerm :=
+def constantFunction : CanonicalTerm :=
   ⟨.abs Ty.bool (.free (v "x")),Ty.function Ty.bool Ty.bool,by simp [DBTerm.inferType,v]⟩
 
-private def substitutedSource := do
+def substitutedSource := do
   let before ← checkPrimitive (.core (.refl constantFunction))
   let after ← checkPrimitive (.subst changeX before)
   return encCT after.sequent.concl
 
-private def substitutedKernel :=
+def substitutedKernel :=
   let initial := [givenTm (str "x"),givenTm (str "y"),
     givenTm (pairsValue [(varT "x" boolT,varT "y" boolT)]),givenTm (setT [])]
   let proof := [("hol:ty.bool",[]),("hol:tm.var",[Kid.hyp 0,.node 0]),
@@ -218,9 +223,9 @@ theorem named_capture_control :
 end Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution.Controls
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution.Controls
-open Mettapedia.Logic.TierZero.Kernel2 Mettapedia.Languages.OpenTheory
+open Mettapedia.Logic.TierZero.LogicalFramework Mettapedia.Languages.OpenTheory
 
-private def identityFunction : CheckedSourceTerm :=
+def identityFunction : CheckedSourceTerm :=
   ⟨namedLambda "x" "x",Ty.function Ty.bool Ty.bool,by simp [namedLambda,SourceTerm.inferType]⟩
 
 /-- The stock raw substitution for {x} ⊢ x may include w:bool ↦ λx.x.

@@ -1,13 +1,17 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesAnySuccess
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesAnySuccess
 
 /-!
 # PNP residual-side-information V13 counterexample subcoverage
 
 This module packages the balanced four-point V13 counterexample.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

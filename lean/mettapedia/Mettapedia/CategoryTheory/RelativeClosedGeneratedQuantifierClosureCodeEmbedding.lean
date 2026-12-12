@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureFiniteOrigin
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxCodeMapInjective
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureFiniteOrigin
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxCodeMapInjective
 
 /-!
 # Exact stage images of names and complete expressions
@@ -9,6 +11,9 @@ name map is injective and covers precisely the names born by that stage.
 Consequently its whole object and arrow code maps reflect equality. This
 does not claim that adjoining equations is faithful on quotient arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

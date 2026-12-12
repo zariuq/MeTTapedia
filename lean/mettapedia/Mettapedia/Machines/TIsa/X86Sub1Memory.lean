@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.EntryMemory
-import Mettapedia.Machines.TIsa.X86BoundedLoadSites
-import Mettapedia.Machines.TIsa.X86BoundedStoreSites
-import Mettapedia.Machines.TIsa.X86FrameLoadCapture
+module
+
+public import Mettapedia.Machines.TIsa.EntryMemory
+public import Mettapedia.Machines.TIsa.X86BoundedLoadSites
+public import Mettapedia.Machines.TIsa.X86BoundedStoreSites
+public import Mettapedia.Machines.TIsa.X86FrameLoadCapture
+
+@[expose] public section
 
 /-!
 # Micromath sub1 source memory accesses and x86 sites
@@ -217,7 +221,7 @@ theorem load_from_entry_region
     apply (MemoryInstructions.load_rewrite_iff .u64 .word64 instruction.region.val instruction.destination
       instruction.base (X86BoundedLoad.displacement instruction).toInt address view.keys values updated).mpr
     refine ⟨value, ?_, mode, accessOK, ?_, rfl⟩
-    · simpa only [X86BoundedLoadSource.recipe, wide, X86BoundedLoadSource.tag, X86BoundedLoadSource.width, if_true] using included
+    · simpa only [X86BoundedLoadSource.recipe, wide, X86BoundedLoadSource.tag, X86BoundedLoadSource.width, ite_true] using included
     · change MemoryInstructions.loadValue .u64 ((Memory.byteKeys address 8).map values) = some value
       rw [observed, MemoryInstructions.load_byteWords]
       rfl
@@ -225,7 +229,7 @@ theorem load_from_entry_region
       BitVec.ofNat 48 (X86DataLoad.byteCount instruction.wide - 1) = (0#48) := by
     right
     have presentFirst : Memory.Key.byte address ∈ view.keys := by simpa only [Nat.add_zero] using present 0 (by decide)
-    simpa only [wide, X86DataLoad.byteCount, if_true] using
+    simpa only [wide, X86DataLoad.byteCount, ite_true] using
       aligned_readback view values native address entry.known presentFirst aligned
   obtain ⟨_, after, flags, run, frame, represented, rip, changedFlags, quiet, controls, holds, loaded, _⟩ :=
     X86BoundedLoadSites.source_executes other extra vector sub1 span instruction site decoded
@@ -296,8 +300,8 @@ theorem store_from_entry_region
     apply (X86MemoryStore.source_store_iff .word64 instruction.region.val instruction.base
       instruction.source (X86BoundedStore.displacement instruction).toInt address view.keys values following).mpr
     refine ⟨produced, ?_, mode, accessOK, output, ?_⟩
-    · simpa only [X86BoundedStoreSource.recipe, wide, X86BoundedLoadSource.width, if_true] using included
-    · simp only [following, recipe, X86BoundedStoreSource.recipe, wide, X86BoundedLoadSource.width, if_true]
+    · simpa only [X86BoundedStoreSource.recipe, wide, X86BoundedLoadSource.width, ite_true] using included
+    · simp only [following, recipe, X86BoundedStoreSource.recipe, wide, X86BoundedLoadSource.width, ite_true]
   have presentFirst : Memory.Key.byte address ∈ view.keys := by
     apply included
     change Memory.Key.byte address ∈ recipe.support
@@ -307,13 +311,13 @@ theorem store_from_entry_region
   have safe : entry.profile.enabled = false ∨ X86MemoryStore.target address &&&
       BitVec.ofNat 48 (X86DataStore.byteCount instruction.wide - 1) = (0#48) := by
     right
-    simpa only [X86MemoryStore.target, wide, X86DataStore.byteCount, if_true] using
+    simpa only [X86MemoryStore.target, wide, X86DataStore.byteCount, ite_true] using
       aligned_readback view values native address entry.known presentFirst aligned
   obtain ⟨_, after, flags, run, frame, represented, stored, rip, changedFlags, quiet, controls, holds, loaded, _⟩ :=
     X86BoundedStoreSites.source_executes other extra vector sub1 span instruction site decoded
       view values native entry address following safe rewritten descriptors codeApart
   exact ⟨following, after, flags, rewritten, run, frame, represented,
-    by simpa only [wide, X86DataStore.byteCount, if_true] using stored,
+    by simpa only [wide, X86DataStore.byteCount, ite_true] using stored,
     rip, changedFlags, quiet, controls, holds, loaded⟩
 
 namespace FrameReads
@@ -353,7 +357,7 @@ theorem slots : sites.map (fun site => (site.destination, site.slot)) = [(6,22),
 
 theorem checked_sites : sites.all (fun site => site.checkOn sub1 sub1.view) = true := by kernel_reflexivity
 
-private noncomputable def changeSlot (site : Site) : NativeImage.View :=
+noncomputable def changeSlot (site : Site) : NativeImage.View :=
   ⟨sub1.size, fun offset =>
     if offset = site.span.offset + 3 then some (0xa0#8) else sub1.view.read offset⟩
 
@@ -560,3 +564,5 @@ theorem executes
 end FrameReads
 
 end Mettapedia.Machines.TIsa.X86Sub1Memory
+
+end

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Comparison
-import Mettapedia.OSLF.SatisfactionUndecidable
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Comparison
+public import Mettapedia.OSLF.SatisfactionUndecidable
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

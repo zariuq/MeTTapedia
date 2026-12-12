@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.DemandCommitTraces
-import Mettapedia.GSLT.Core.HistoryResolver
-import Mathlib.Combinatorics.Quiver.SingleObj
+module
+
+public import Mettapedia.GSLT.Compilation.DemandCommitTraces
+public import Mettapedia.GSLT.Core.HistoryResolver
+public import Mathlib.Combinatorics.Quiver.SingleObj
 
 /-!
 # Running a controller in lockstep with the commits of an emitted program
@@ -10,6 +12,9 @@ nondeterministically. Its memory is threaded through the entire execution.
 Internal Transform firings preserve it. The physical run projects to the
 same committed word as the controlled row transitions.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ControlledCommitTraces
 

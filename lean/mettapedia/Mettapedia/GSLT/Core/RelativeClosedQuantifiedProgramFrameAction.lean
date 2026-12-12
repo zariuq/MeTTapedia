@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMaps
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMaps
 
 /-!
 # Actual frame operators in independently supplied extension targets
@@ -13,6 +15,9 @@ The target relation is independently supplied; it is not defined as the
 image relation of the source. Implication is locally qualified on both
 sides, separately from the quantified completion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

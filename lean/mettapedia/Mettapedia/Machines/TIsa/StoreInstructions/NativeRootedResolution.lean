@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvePrepare
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverRun
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedMeaning
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvePrepare
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverRun
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedMeaning
 
 /-!
 # From original equation chains to normalized native roots
@@ -11,6 +13,9 @@ replaying the trail after success. The returned true bit
 comes with a physical vector for exactly the original terms
 under the principal answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

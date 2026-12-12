@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedCatalogActivation
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReaches
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedCatalogActivation
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReaches
+
+@[expose] public section
 
 /-!
 # Natural scoped MM0 requests execute on ordinary constraint steps
@@ -127,3 +131,5 @@ theorem scoped_reaches_iff_derives {theory : Theory} (wellFormed : theory.WellFo
     (MM0ConstraintReaches.constraint_reaches_iff_derives wellFormed formed hypotheses expression)
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ScopedProcess
+
+end

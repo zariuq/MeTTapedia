@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDetermined
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDetermined
 
 /-!
 # Fixed points under steps back
@@ -28,6 +30,9 @@ So a step back over a guarded formula is decided by trying `x` with the subsets 
 closure (`sometimeBefore_guarded_iff`, `guardedBound`), and some set has a guarded formula exactly when a set of that
 stage has it (`someOf_guarded_iff`). The evaluation is in `SetMembershipFixedPointDecision`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

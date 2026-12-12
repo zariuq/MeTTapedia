@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredProtocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredProtocol
 
 /-!
 # Authored range with the actual inferred-reader argument protocol
@@ -9,6 +11,8 @@ ports. It retains every result frame and the terminal Empty occurrence.
 The theorem is for the named internal reader/source profile, not a global
 public-HE type-service equivalence or native instruction-lowering theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

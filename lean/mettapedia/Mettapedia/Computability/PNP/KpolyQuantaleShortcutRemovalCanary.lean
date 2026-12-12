@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.KpolyQuantaleShortcutRemovalObstruction
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Computability.PNP.KpolyQuantaleShortcutRemovalObstruction
+public import Mathlib.Tactic
 
 /-!
 # Positive canary for the Kpoly/quantale shortcut-removal route class
@@ -12,6 +14,8 @@ The canary is deliberately small.  It proves that the obstruction packet is a
 non-vacuous necessary-condition theorem for this route class, not a P versus NP
 claim and not a meaningful scaled route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

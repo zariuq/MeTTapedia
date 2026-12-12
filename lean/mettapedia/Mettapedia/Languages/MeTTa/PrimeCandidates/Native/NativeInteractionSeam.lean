@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Seam
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionEffectAnalysis
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Seam
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionEffectAnalysis
 
 /-!
 # The gradual-typing seam for native interaction
@@ -22,6 +24,9 @@ authenticated path does not become a typed fast path until an exact license is
 attached.  Conflict and exactness inherit the gradual seam's persistence and
 rigidity laws.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionSeam

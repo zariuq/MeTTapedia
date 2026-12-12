@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Kernel-flip involution for the PNP steelman
@@ -14,6 +16,8 @@ with the states with bit `i = 1`.
 No probability space is used here; exact neutrality is recorded as equality of
 finite fiber cardinalities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

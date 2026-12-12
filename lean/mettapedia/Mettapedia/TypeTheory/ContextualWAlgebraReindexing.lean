@@ -1,8 +1,13 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWAlgebra
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWAlgebra
 
 /-!
 # Explicit algebra and fold transport through whole signatures
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

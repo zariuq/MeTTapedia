@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.Logic.HOL.Derivation
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.Logic.HOL.Derivation
 
 /-!
 # HOL / Henkin as a GSLT seed
@@ -18,6 +20,8 @@ resolution is a consumer of the GSLT kernel.
 
 No Foundation. No LanguageDef.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FreeWhiskeredCell
+module
+
+public import Mettapedia.TypeTheory.FreeWhiskeredCell
 
 /-!
 # Observation boundaries for free whiskered-cell coherence
@@ -15,6 +17,8 @@ it is invariant under left and right vertical units and reassociation.
 an inserted vertical unit.  The contrast is representation independent and
 does not select a global coherence quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

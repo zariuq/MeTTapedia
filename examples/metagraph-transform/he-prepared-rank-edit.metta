@@ -1,0 +1,6 @@
+(rank-padding removable)
+(= (rank-witness $x) (seen $x))
+(= (rank-witness $x) (seen $x))
+!(collapse (rank-witness sample))
+!(remove-atom &self (rank-padding removable))
+!(collapse (rank-witness sample))

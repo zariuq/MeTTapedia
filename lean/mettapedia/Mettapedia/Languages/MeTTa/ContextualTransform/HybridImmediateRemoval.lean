@@ -1,6 +1,8 @@
-import Mettapedia.Machines.HybridStorePublication
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ImmediatePublication
+module
+
+public import Mettapedia.Machines.HybridStorePublication
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ImmediatePublication
 
 /-!
 # Mixed-storage publication agrees with ordered transform deletion
@@ -11,6 +13,8 @@ have the same bag when their input representations agree. It does not infer an
 order from the hybrid bag or change scoped unification into value equality.
 The studied fragment is completed exact-key selection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Root
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Package
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Root
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Package
 
 /-!
 # The code constants in the consistency model
@@ -16,6 +18,8 @@ valid term of its declared type:
 * implication, the quantifiers and the equation codes send arguments with
   common meanings to codes with a common truth value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedPublicRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedPublicRuns
 
 /-! # Universal value observations on actual directional Transform commits
 
@@ -7,6 +9,9 @@ work between commits. A finite maximal execution ending away from the
 requested value and an infinite productive execution avoiding it both refute
 the corresponding guarantee.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ASP.CNF
-import Mettapedia.Logic.ASP.Solver
+module
+
+public import Mettapedia.Logic.ASP.CNF
+public import Mettapedia.Logic.ASP.Solver
 
 /-!
 # Nogoods as clauses, and the SAT personality as completion
@@ -59,6 +61,8 @@ into the theory of a CNF; `Borrowing` states it as a conservative route of
 `InstitutionBorrowing`. Completion alone always borrows soundly (its models
 include the stable models) but loses theorems unless the program is tight.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

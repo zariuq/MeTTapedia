@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyFormers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyFormers
 
 /-!
 # Neutral spines with any number of arguments
@@ -17,6 +19,9 @@ R94 decomposed a local applied to two arguments, at a non-dependent binary type.
 This module gives the readers and the raw theory: `spineOf`, `telescope`, `telescopeOf`, the typing of
 spines along a telescope, injectivity, congruence and the normal forms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

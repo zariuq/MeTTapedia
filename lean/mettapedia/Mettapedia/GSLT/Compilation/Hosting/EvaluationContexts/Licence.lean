@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.ValueSorts
-import Mettapedia.GSLT.Compilation.PositionedEvaluation
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.ValueSorts
+public import Mettapedia.GSLT.Compilation.PositionedEvaluation
 
 /-!
 # The licence of an evaluation declaration as a policy
@@ -17,6 +19,9 @@ sibling values, so it is in general not a replacement map.
   a part of an encoded term is an encoded term; a substitution acts on an edit of an encoded term at the edited
   part only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

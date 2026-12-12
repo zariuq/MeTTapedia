@@ -1,4 +1,9 @@
-import Mettapedia.Languages.IMP.LanguageDef
+module
+
+public import Mettapedia.Languages.IMP.LanguageDef
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.IMP.SpecProfile
 
@@ -15,17 +20,17 @@ structure IMPSyntaxProfile where
   syntaxTerminals : List String
 deriving Repr, DecidableEq, BEq
 
-private def sortStrings (xs : List String) : List String :=
+def sortStrings (xs : List String) : List String :=
   (xs.toArray.qsort (fun a b => a < b)).toList
 
-private def terminalsOfRule (g : GrammarRule) : List String :=
+def terminalsOfRule (g : GrammarRule) : List String :=
   g.syntaxPattern.filterMap (fun
     | .terminal t => some t
     | .separator t => some t
     | .op _ => none
     | _ => none)
 
-private def premiseRelations : List String :=
+def premiseRelations : List String :=
   imp.rewrites.foldl
     (fun acc rw =>
       acc ++ rw.premises.filterMap (fun
@@ -42,7 +47,7 @@ def profile : IMPSyntaxProfile :=
     premiseRelations := premiseRelations
     syntaxTerminals := sortStrings ((imp.terms.foldl (fun acc g => acc ++ terminalsOfRule g) []).eraseDups) }
 
-private def jsonEscape (s : String) : String :=
+def jsonEscape (s : String) : String :=
   s.foldl
     (fun acc c =>
       acc ++
@@ -55,12 +60,12 @@ private def jsonEscape (s : String) : String :=
       | _ => String.singleton c)
     ""
 
-private def jsonStr (s : String) : String :=
+def jsonStr (s : String) : String :=
   "\"" ++ jsonEscape s ++ "\""
 
-private def jsonNat (n : Nat) : String := toString n
+def jsonNat (n : Nat) : String := toString n
 
-private def jsonArr (xs : List String) : String :=
+def jsonArr (xs : List String) : String :=
   "[" ++ String.intercalate "," (xs.map jsonStr) ++ "]"
 
 def IMPSyntaxProfile.renderJson (p : IMPSyntaxProfile) : String :=
@@ -74,8 +79,8 @@ def IMPSyntaxProfile.renderJson (p : IMPSyntaxProfile) : String :=
     ++ "\"syntax_terminals\":" ++ jsonArr p.syntaxTerminals
   ++ "}"
 
-private def fnv64Offset : UInt64 := 14695981039346656037
-private def fnv64Prime : UInt64 := 1099511628211
+def fnv64Offset : UInt64 := 14695981039346656037
+def fnv64Prime : UInt64 := 1099511628211
 
 def checksumText (text : String) : UInt64 :=
   text.toList.foldl

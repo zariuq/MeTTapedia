@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
 
 /-!
 # Shared raw `(a,b)` target interfaces
@@ -8,6 +10,8 @@ This module packages the generic target data for the shared affine-feature,
 sparse-threshold, and decision-list routes and derives their compression and
 surjectivity bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

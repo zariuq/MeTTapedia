@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
 
 /-!
 # Nested source queries with current-state reads
@@ -12,6 +14,8 @@ This is a completed-execution law for the effectful evaluator profile, not
 an identification with the separate scoped raw-template/once profile. A
 failed private worker alone does not authorize rollback after publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

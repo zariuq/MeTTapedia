@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.TypedExpansion
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.TypedExpansion
 
 /-!
 The semantic application case uses the actual Pi clauses, pack coherence,
 and explicitly typed reduction under an application head. Its output type
 is the dependent codomain instantiated by the supplied source argument.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

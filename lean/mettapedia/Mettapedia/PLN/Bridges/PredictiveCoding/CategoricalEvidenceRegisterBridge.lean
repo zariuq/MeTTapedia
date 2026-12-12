@@ -12,9 +12,12 @@ A mask is applied only after the shared posterior has been formed.  Thus a
 checker can remove support identically for a static readout and for the PC
 equilibrium, while neither readout can manufacture legal support.
 -/
+module
 
-import Mettapedia.PLN.Bridges.PredictiveCoding.EvidenceRegisterBridge
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.EvidentialOpinion
+public import Mettapedia.PLN.Bridges.PredictiveCoding.EvidenceRegisterBridge
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.EvidentialOpinion
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.PredictiveCoding
 

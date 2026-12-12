@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamily
-import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
-import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
-import Mettapedia.Logic.HOL.IndexedContainerIndexPrograms
-import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamily
+public import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
+public import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+public import Mettapedia.Logic.HOL.IndexedContainerIndexPrograms
+public import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Typed substitution of the family derived from the parsed inventory
@@ -13,6 +15,9 @@ programs and bottom are transported together. Inventory equality follows
 from the actual compiled row guards and position programs; the family is
 never identified with an independently supplied predicate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

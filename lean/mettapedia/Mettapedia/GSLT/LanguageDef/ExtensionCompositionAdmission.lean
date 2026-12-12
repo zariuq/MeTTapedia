@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Admission boundary for composed inference layers
@@ -10,6 +12,8 @@ proves that admission is not closed under unconstrained payload composition.
 The separation keeps the algebraic operation foundational while making its
 validation boundary explicit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExtensionCompositionAdmission
 

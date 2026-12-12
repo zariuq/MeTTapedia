@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.DeclarationProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DeclarationProgram
 
 /-! # Shared computations used by MM0 declaration admission -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Hypercube.RectangularEventual
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.RectangularEventual
 
 /-! # Realizing mixtures of eventual first-passage probabilities
 
@@ -8,6 +10,8 @@ action is recorded in the observable history and identifies the choice on
 all later visits. This produces the same convex combination at every finite
 horizon and in the limit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.Hypercube.RectangularEventualMixtures

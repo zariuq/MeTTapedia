@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ObserverDetermination
-import Mettapedia.Logic.TheoryModel.Forgetting
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.GSLT.Logic.ObserverDetermination
+public import Mettapedia.Logic.TheoryModel.Forgetting
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # The observer presheaf and its hyperdoctrine
@@ -52,6 +54,8 @@ All results in this module use only `propext` and `Quot.sound`, except the order
 packaging (`existsReindexInsertion`, `reindexForallCoinsertion`), which inherits
 `Classical.choice` from Mathlib's order instance on `Set`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

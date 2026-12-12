@@ -1,9 +1,11 @@
-import Mettapedia.CognitiveArchitecture.Agent.WorldState
-import Mettapedia.GSLT.Core.PredicateInvariance
-import Mettapedia.GSLT.Logic.PrivilegedView
-import Mettapedia.GSLT.Logic.ObserverRefinement
-import Mettapedia.Logic.DisplayedAnytimeEvidence
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WorldState
+public import Mettapedia.GSLT.Core.PredicateInvariance
+public import Mettapedia.GSLT.Logic.PrivilegedView
+public import Mettapedia.GSLT.Logic.ObserverRefinement
+public import Mettapedia.Logic.DisplayedAnytimeEvidence
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
 /-!
 # Architectural indicators, causal realization and observation refinement
@@ -30,6 +32,8 @@ Compression is checked by a two-sided system cover; observer refinement is
 relative to the admitted commands and atomic observations. Proof receipts
 retain the concrete starting state separately from the compressed view.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

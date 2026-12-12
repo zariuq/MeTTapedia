@@ -1,10 +1,15 @@
-import Mettapedia.Languages.GF.GFWMObligationAdapter
+module
+
+public import Mettapedia.Languages.GF.GFWMObligationAdapter
 
 /-!
 # GF → WM Obligation Adapter Regression
 
 Concrete fixtures that consume the pure-interface-aligned GF adapter interface.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFWMObligationAdapterRegression
 

@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.PatternCodeComputable
-import Mettapedia.OSLF.MeTTaIL.PatternLexOrder
-import Mettapedia.Computability.ComputableLists
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PatternCodeComputable
+public import Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+public import Mettapedia.Computability.ComputableLists
+import all Mathlib.Data.List.Sort
 
 /-!
 # The lexicographic order of patterns is computable on codes
@@ -11,6 +14,9 @@ them. The comparison of serializations is a left fold (`lexLe_eq_foldl`), and th
 its negation reversed (`decide_lt_eq_lexLe`). So the order of patterns (`PatternLe`), sorting by it and the least of
 a list of sorted candidates are computable on codes (`sortCode_computable`, `leastCode_computable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

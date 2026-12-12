@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.Common.Common
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.Common.Common
 
 /-!
 # Multi-Step Reduction for π-Calculus
 
 Defines reflexive-transitive closure of reduction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

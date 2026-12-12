@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OperatorClassification
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OperatorClassification
 
 /-!
 # Discrete monotone-operator splitting
@@ -15,6 +17,9 @@ adds a nonzero monotone forward operator and proves the exact
 forward--backward fixed-point equation.  Both discrete steps are
 nonsymmetric, so neither is an affine Euclidean scalar-potential update.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

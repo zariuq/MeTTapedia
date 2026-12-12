@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceWire
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbersWeakHead
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceWire
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbersWeakHead
 
 /-!
 # Checking native source wires at a constructed signature
@@ -12,6 +14,8 @@ Changing the declaration header, even while keeping the same term, refuses
 this interpretation. This is a checked reference procedure; equivalence to
 the native provider's whole C implementation is not asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

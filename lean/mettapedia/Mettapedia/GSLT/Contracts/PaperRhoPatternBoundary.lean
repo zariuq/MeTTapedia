@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.PaperRho
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRho
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
 
 /-!
 # The literal-slot profile and the older Pattern equations
@@ -9,6 +11,8 @@ it does not resolve names, execute drops, or use a target normalizer.
 The existing Pattern equations contain the translated source equations,
 but the converse is false even for closed subject spellings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbJoinSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.PatternInitiality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbJoinSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.PatternInitiality
 
 /-!
 # Initial solutions of join answers
@@ -25,6 +27,9 @@ and Miller patterns; what the epimorphism needs is a new kind of covering.
   solvable store of its fragment has an initial solution (`glbJoin_initial`). The fragment contains the join-meet
   fragment, so join answers with a meet are covered too.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRegion
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRegion
 
 /-!
 # Native weak constancy and the derived Boolean uniqueness theorem
@@ -9,6 +11,9 @@ proof; opposite-constructor branches use the native discrimination proof.
 The closed native Hedberg construction then derives uniqueness. No UIP,
 decision oracle or external path-elimination capability is assumed.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

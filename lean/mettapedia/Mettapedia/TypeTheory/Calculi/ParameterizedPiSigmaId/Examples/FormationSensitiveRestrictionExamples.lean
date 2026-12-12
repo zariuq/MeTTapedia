@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRestriction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRestriction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationConversion
+import all Init.Prelude
 
 /-!
 # Restriction retains hidden declaration and conversion dependencies
@@ -11,6 +14,9 @@ declaration and its computation while preserving the full refined judgment.
 Deleting only the hidden type declaration keeps the displayed constant lookup
 and a raw proof, but destroys every refined typing of that constant.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

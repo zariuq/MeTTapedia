@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaCollection
-import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaCollection
+public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
+import Mathlib.Data.List.Nodup
 
 /-!
 # Owned collector frontiers
@@ -9,6 +12,9 @@ Each open collector owns its ready work, suspended work, journal and return
 continuation. The public world and its revisions are shared. A fresh owner
 also reserves the opaque name of its eventual result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -47,7 +53,7 @@ theorem Job.attempt_models (job : Job D) (fuel : Nat) {V : Type} {declaration : 
     Query.NativeSolver.modelsThrough (job.attempt fuel) point ↔ Models point job.branch.store :=
   (Query.NativeSolver.modelsThrough_exact _ _).trans (ContextualResidual.models_observeProblem _ _)
 
-private def resumeStore {before after : List (Constraint keys [] ())}
+def resumeStore {before after : List (Constraint keys [] ())}
     (prior : ContextualFrameWorklist.Result (problem before)) (fuel : Nat)
     (extra : List (Constraint keys [] ())) (extended : after = before ++ extra) :
     ContextualFrameWorklist.Result (problem after) :=
@@ -91,13 +97,13 @@ structure Input where
 
 /-- Contextual inputs bind an intrinsic closure over the declared parameters.
 Nullary inputs add the ordinary input equation. -/
-private def abstract {V : Type} {declaration : V → MetaArity RuntimeSig} :
+def abstract {V : Type} {declaration : V → MetaArity RuntimeSig} :
     {Γ : List Unit} → Term (signature RuntimeSig declaration) Γ () →
       Term (signature RuntimeSig declaration) [] ()
   | [], term => term
   | () :: _, term => abstract (.op (.inl (.inl .lam)) (.cons term .nil))
 
-private def closeTerm {V : Type} {declaration : V → MetaArity RuntimeSig}
+def closeTerm {V : Type} {declaration : V → MetaArity RuntimeSig}
     {Γ : List Unit} {sort : Unit} (term : Term (signature RuntimeSig declaration) Γ sort) :
     Term (signature RuntimeSig declaration) [] () := by
   cases sort
@@ -294,7 +300,7 @@ theorem wake_keeps_decision (input : Input) (fuel later : Nat) (waiting : Wait D
   exact ⟨⟨input.refine waiting.branch, some (resumeInput waiting.job input fuel)⟩,
     by simp [wakeOne, watches, closed, Wait.branch, offerInput, Job.attempt], rfl, closed, rfl⟩
 
-private def pendingCandidates (fuel : Nat) (candidates : List (Job D)) : List (Job D) :=
+def pendingCandidates (fuel : Nat) (candidates : List (Job D)) : List (Job D) :=
   candidates.filter fun candidate => !(ContextualQueryAnswers.closed (candidate.attempt fuel))
 
 structure CallWake (D : Discipline RuntimeSig [] ()) where

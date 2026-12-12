@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredEquations
-import Mettapedia.Languages.LambdaCalculus.NamePassingOperationalOccurrenceComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalRawReadout
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredEquations
+public import Mettapedia.Languages.LambdaCalculus.NamePassingOperationalOccurrenceComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalRawReadout
 
 /-!
 # Independently authored name-passing root and active-position rules
@@ -11,6 +13,9 @@ exactly one reference binder, while its stored value is outside it.
 Generated rule evidence is compared with the actual supplied active-edge
 occurrences. Abstraction and the stored-value positions have no active rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -23,35 +28,35 @@ open Mettapedia.OSLF.Binding.AuthoredPositionedRulePolynomial (Judgment)
 open Mettapedia.OSLF.Binding.IntrinsicScopedLocalPolynomial (LocalRule Instance Tree)
 open Presentation
 
-private def schemaAbs {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
+def schemaAbs {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
     (body : Term (withMetas signature M) (.nm :: Γ) .tm) :
     Term (withMetas signature M) Γ .tm := .op (.inl .abstraction) (.cons body .nil)
 
-private def schemaApp {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
+def schemaApp {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
     (function : Term (withMetas signature M) Γ .tm)
     (argument : Term (withMetas signature M) Γ .nm) :
     Term (withMetas signature M) Γ .tm :=
   .op (.inl .application) (.cons function (.cons argument .nil))
 
-private def schemaDef {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
+def schemaDef {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
     (value : Term (withMetas signature M) Γ .tm)
     (body : Term (withMetas signature M) (.nm :: Γ) .tm) :
     Term (withMetas signature M) Γ .tm :=
   .op (.inl .definition) (.cons value (.cons body .nil))
 
-private def schemaCarrier {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
+def schemaCarrier {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
     (name : Term (withMetas signature M) Γ .nm)
     (value body : Term (withMetas signature M) Γ .tm) :
     Term (withMetas signature M) Γ .tm :=
   .op (.inl .carrier) (.cons name (.cons value (.cons body .nil)))
 
-private def schemaRef {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
+def schemaRef {M : List (MetaArity signature)} {Γ : Ctx (withMetas signature M)}
     (name : Term (withMetas signature M) Γ .nm) :
     Term (withMetas signature M) Γ .tm := .op (.inl .reference) (.cons name .nil)
 
 abbrev betaMetas : List (MetaArity signature) := [([Srt.nm], Srt.tm)]
 
-private def betaBody {Γ : Ctx (withMetas signature betaMetas)}
+def betaBody {Γ : Ctx (withMetas signature betaMetas)}
     (argument : Term (withMetas signature betaMetas) Γ .nm) :
     Term (withMetas signature betaMetas) Γ .tm :=
   .op (.inr (MetaOp.mk (M := betaMetas) 0)) (.cons argument .nil)
@@ -86,7 +91,7 @@ def application : IntrinsicScopedConditionalPolynomial.Rule signature [] where
 abbrev definitionMetas : List (MetaArity signature) :=
   [([Srt.nm], Srt.tm), ([Srt.nm], Srt.tm)]
 
-private def definitionBody {Γ : Ctx (withMetas signature definitionMetas)}
+def definitionBody {Γ : Ctx (withMetas signature definitionMetas)}
     (index : Fin definitionMetas.length) (argument : Term (withMetas signature definitionMetas) Γ .nm) :
     Term (withMetas signature definitionMetas) Γ .tm := by
   rcases index with ⟨index, bound⟩

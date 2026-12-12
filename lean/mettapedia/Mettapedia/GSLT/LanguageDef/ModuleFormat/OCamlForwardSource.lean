@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardEvaluation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardReturn
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceStepNormalized
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardEvaluation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardReturn
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceStepNormalized
 
 /-! Every encoded successful source step enables a genuine prepared step.
 The target enters the successor's administrative control point, and its
 canonical commitment is already fixed by that source relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

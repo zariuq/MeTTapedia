@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.LocallyPresentedCoalgebras
-import Mettapedia.TypeTheory.ContextualWitnessCover
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.LocallyPresentedCoalgebras
+public import Mettapedia.TypeTheory.ContextualWitnessCover
 
 /-!
 # Small generated contextual coalgebras
@@ -15,6 +17,9 @@ stored in its carrier. The natural endpoint map covers every future
 successor of the original coalgebra. Enumeration data are inputs; their
 mere propositional existence does not provide a selected enumeration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

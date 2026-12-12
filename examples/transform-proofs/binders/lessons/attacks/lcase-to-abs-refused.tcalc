@@ -1,0 +1,3 @@
+; The same hole in the calculus with lists (theory languages/more-lists.tcalc). Refused.
+(theorem lcase-to-abs ((s (step (lcase (cons $a $b) $n $c) (abs $ty $body)))) (value (app $a $a))
+  (invert s () nope))

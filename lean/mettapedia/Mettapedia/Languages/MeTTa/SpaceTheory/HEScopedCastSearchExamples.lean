@@ -1,10 +1,19 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECastPresentationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedAtomPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECastPresentationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedAtomPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HECastPresentationPort
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedAtomPort
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public meta import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
 
 /-!
 # Independent cast reads and coherent contextual output
@@ -14,6 +23,8 @@ successful raw pair and the actual annotated output still have a common
 family witness. The executable catalogue keeps all bounded cast outputs,
 including choices sharing a variable with a prior publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -37,23 +48,34 @@ open ScopedInvocationSupport (boundedLookup)
 open Mettapedia.Machines.TIsa.Derivation.Conditions
 open FinitePortQueries (portPoints)
 
-private def subject : Atom := .symbol "datum"
-private def wanted : Atom := .var "wanted"
-private def number : Atom := .symbol "Number"
-private def pair (name : String) : Atom := .expression [.symbol "Pair", .var name, .var name]
-private def declared (type : Atom) : Atom := .expression [.symbol ":", subject, type]
-private def rawSpace : Space := ⟨[declared number, declared (pair "template")]⟩
-private def original := Entry.Value.ofAtom subject
-private def observed := invocationTypeScope [] [] subject wanted Frame.empty.bindings
-private def types (name : String) := [number, pair name]
+protected def subject : Atom := .symbol "datum"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (subject)
+protected def wanted : Atom := .var "wanted"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (wanted)
+protected def number : Atom := .symbol "Number"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (number)
+protected def pair (name : String) : Atom := .expression [.symbol "Pair", .var name, .var name]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (pair)
+protected def declared (type : Atom) : Atom := .expression [.symbol ":", subject, type]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (declared)
+protected def rawSpace : Space := ⟨[declared number, declared (pair "template")]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (rawSpace)
+protected def original := Entry.Value.ofAtom subject
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (original)
+protected def observed := invocationTypeScope [] [] subject wanted Frame.empty.bindings
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (observed)
+protected def types (name : String) := [number, pair name]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (types)
 
 section CompoundRecords
 
 open Spec.Match.Merge (MatchRel MergeRel MergeConstraintsRel Constraint equalityGroundedSemantic
   hasLoop_eq_false_iff_semanticLoopFree)
 
-private def patternType : Atom := .expression [.var "left", .var "right"]
-private def concreteType : Atom := .expression [.symbol "A", .symbol "B"]
+protected def patternType : Atom := .expression [.var "left", .var "right"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (patternType)
+protected def concreteType : Atom := .expression [.symbol "A", .symbol "B"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (concreteType)
 private def firstRecord := Bindings.empty.assign "left" (.symbol "A")
 private def secondRecord := Bindings.empty.assign "right" (.symbol "B")
 private def forwardRecord := firstRecord.assign "right" (.symbol "B")
@@ -142,7 +164,8 @@ private theorem read_types (name : String) (fresh : name ≠ "wanted") :
     simp [same, move, fresh, observed, invocationTypeScope, number, wanted, subject,
       Frame.empty, Bindings.empty, specBindingVars, typeVars, typeVarsList]
 
-private def learned := Bindings.empty.assign "wanted" number
+protected def learned := Bindings.empty.assign "wanted" number
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort.Examples (learned)
 
 private theorem comparison : TypeMatchRel wanted number Frame.empty.bindings learned := by
   apply TypeMatchRel.structural (by intro h; cases h) (by intro h; cases h)
@@ -203,7 +226,7 @@ theorem independent_source_reads :
 private def world (inventory : List Atom) : World := (fun localSpace => if localSpace then inventory else [], [])
 private def openWorld := world [declared (pair "schema"), declared (pair "suffix")]
 private def failureWorld := world [declared number, declared number]
-private def env : WorldEnvironment Bool World :=
+protected def env : WorldEnvironment Bool World :=
   {HESnapshotExamples.env with arguments := .historical, lookup := scopedLookup}
 private def startFrame : Frame := Spec.Eval.Completed.Controls.heldFrame
 private def request (expected : Atom) : Request := ⟨[], [], original, expected, startFrame⟩
@@ -217,17 +240,17 @@ private def withChoice (name : String) : Reply → Bool
       (returned.read .ready (.var "x")).status == .held
   | _ => false
 
-private def bounded := compileOn alphabet env.arguments (env.view openWorld true) .ready openRequest 24
+private def bounded := compileOn alphabet Examples.env.arguments (Examples.env.view openWorld true) .ready openRequest 24
 
 #guard bounded.map (fun compiled => compiled.replies.any (withChoice "parked") &&
   compiled.replies.any (withChoice "new")) == some true
-#guard (compileOn alphabet env.arguments (env.view openWorld true) .ready openRequest 0).isNone
-#guard (compileOn [] env.arguments (env.view openWorld true) .ready openRequest 24).map
+#guard (compileOn alphabet Examples.env.arguments (Examples.env.view openWorld true) .ready openRequest 0).isNone
+#guard (compileOn [] Examples.env.arguments (Examples.env.view openWorld true) .ready openRequest 24).map
   (fun compiled => compiled.replies.isEmpty) == some true
 
 private def diagnostic := mkError subject (.badType (.symbol "Bool") number)
 
-#guard (compileOn alphabet env.arguments (env.view failureWorld true) .ready badRequest 0).map
+#guard (compileOn alphabet Examples.env.arguments (Examples.env.view failureWorld true) .ready badRequest 0).map
   (fun compiled => match compiled.replies with
     | [.cast [first, second]] =>
       first.1.erase == diagnostic && second.1.erase == diagnostic &&
@@ -238,14 +261,14 @@ private def older : List Continuation := [.tupleTail (.var "parked")]
 private def earlier : Result := (.var "parked", Frame.empty)
 private def entered := entry openWorld true openRequest older [] [earlier]
 private def retained := nameFence entered [[earlier], [earlier]] ["parked"]
-private def allOffers := compile retained env.arguments (env.view openWorld true) .ready openRequest 24
+private def allOffers := compile retained Examples.env.arguments (Examples.env.view openWorld true) .ready openRequest 24
 
-private def runs (catalogue : Catalogue env.arguments (env.view openWorld true) .ready openRequest
-    (boundedLookup (castAlphabet retained (env.view openWorld true) .ready openRequest)) .cast) : Bool :=
+private def runs (catalogue : Catalogue Examples.env.arguments (Examples.env.view openWorld true) .ready openRequest
+    (boundedLookup (castAlphabet retained (Examples.env.view openWorld true) .ready openRequest)) .cast) : Bool :=
   match catalogue.replies with
   | [] => false
   | first :: _ =>
-    let service := Rows.answers (portPoints (offers code env rfl .ready openRequest openWorld true catalogue))
+    let service := Rows.answers (portPoints (offers code Examples.env rfl .ready openRequest openWorld true catalogue))
     let before := HEAtomOnTransform.requestAtom code openRequest openWorld true older [] [earlier]
     let after := HEAtomOnTransform.outcomeAtom code .ready openRequest first openWorld true older [] [earlier]
     let packet := FiringSchedule.follow (FiringCursor.ordinary Rows.matcher service HEControlOnTransform.rules)
@@ -282,13 +305,13 @@ private def start := entry openWorld true openRequest [] parent [earlier]
 private def window := nameFence start [[earlier], [earlier]] ["parked"]
 
 private def castsThroughParent
-    (compiled : Prepared window .historical (env.view openWorld true) .ready openRequest) : Bool :=
+    (compiled : Prepared window .historical (Examples.env.view openWorld true) .ready openRequest) : Bool :=
   match compiled with
   | .casting catalogue =>
     match catalogue.replies with
     | .cast [value] :: _ =>
       let service := Rows.answers (portPoints
-        (HEScopedAtomPort.offers code env .historical rfl rfl .ready openRequest openWorld true compiled))
+        (HEScopedAtomPort.offers code Examples.env .historical rfl rfl .ready openRequest openWorld true compiled))
       let cursor := FiringCursor.ordinary Rows.matcher service HEControlOnTransform.rules
       let initial := HEControlOnTransform.encodeFocus code start
       let final := HEControlOnTransform.encodeFocus code ⟨openWorld, false, .returning [], [], [], [earlier, value]⟩
@@ -301,7 +324,7 @@ private def castsThroughParent
     | _ => false
   | _ => false
 
-#guard (prepare window .historical (env.view openWorld true) .ready openRequest 24).map castsThroughParent == some true
+#guard (prepare window .historical (Examples.env.view openWorld true) .ready openRequest 24).map castsThroughParent == some true
 
 private def reversed := Spec.Eval.Completed.Controls.representedAliasFrame
 private def repeatedEdges : Bindings := ⟨[], [("x", "y"), ("x", "y")]⟩
@@ -323,9 +346,9 @@ private def throughRepresentation (activation : Frame) (expected : Atom) (allowa
   let request : Request := ⟨[], [], original, expected, activation⟩
   let source := HEAtomCatalogue.entry failureWorld true request [] parent [earlier]
   let retained := nameFence source [[earlier]] ["parked"]
-  let catalogue ← compile retained env.arguments (env.view failureWorld true) .ready request allowance
+  let catalogue ← compile retained Examples.env.arguments (Examples.env.view failureWorld true) .ready request allowance
   let [.cast results] := catalogue.replies | none
-  let service := Rows.answers (portPoints (offers code env rfl .ready request failureWorld true catalogue))
+  let service := Rows.answers (portPoints (offers code Examples.env rfl .ready request failureWorld true catalogue))
   let final := HEControlOnTransform.encodeFocus code ⟨failureWorld, false, .returning [], [], [], earlier :: results⟩
   let steps := 2 + results.length
   let run := FiringSchedule.follow (FiringCursor.ordinary Rows.matcher service HEControlOnTransform.rules)

@@ -1,12 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionCounterexamplesBasic
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesConstant
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesAffineShear
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesHeatShear
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesConstant
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesAffineShear
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesHeatShear
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesEnvelopeOperations
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstantContinuation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionCounterexamplesBasic
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesConstant
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesAffineShear
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesHeatShear
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesConstant
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesAffineShear
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesHeatShear
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesEnvelopeOperations
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstantContinuation
 
 /-!
 # Affine-Shear Continuation Counterexample Regressions
@@ -14,6 +16,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstan
 This module checks linear, vertical-drift, horizontal-drift, and full-drift
 affine-shear repaired regularity, uniform-vorticity, and BKM counterexamples.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.HutterComputability
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.FiniteHorizon
-import Mettapedia.UniversalAI.UniversalPrediction
+module
+
+public import Mettapedia.Computability.HutterComputability
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.FiniteHorizon
+public import Mettapedia.UniversalAI.UniversalPrediction
 
 /-!
 # Hutter-Style Computable Enumerations (Finite Alphabet)
@@ -20,6 +22,8 @@ prefix measures on `Word α := List α`.
 The corresponding “enumeration theorem” implementation lives in:
 * `Mettapedia/UniversalAI/UniversalPrediction/FiniteAlphabet/HutterEnumerationTheoremSemimeasure.lean`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

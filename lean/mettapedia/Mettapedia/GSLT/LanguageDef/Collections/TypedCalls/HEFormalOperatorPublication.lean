@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOperatorAliasPublication
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpectedPrivateTypePublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOperatorAliasPublication
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpectedPrivateTypePublication
 
 /-!
 # Authored formal applicability followed by the operator alias cast
@@ -9,6 +11,8 @@ source-derived frame feeds the actual fresh operator query and repeated-slot
 arrow match. This keeps formal applicability distinct from range selection
 while delivering the exact annotated packet required by scoped publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

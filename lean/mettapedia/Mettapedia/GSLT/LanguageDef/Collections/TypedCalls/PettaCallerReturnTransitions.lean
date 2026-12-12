@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnView
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnView
 
 /-!
 # Return-invariant preservation through actual typed transition phases
@@ -6,6 +8,9 @@ import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnView
 Each phase installs the exact work list returned by its existing operation.
 Guard refusal, unserved guards and repeated successful stores remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

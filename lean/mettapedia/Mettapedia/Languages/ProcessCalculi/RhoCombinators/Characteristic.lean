@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.HereditaryCongruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.HereditaryCongruence
 
 /-!
 # Characteristic spatial formulas for the combinators
@@ -29,6 +31,8 @@ agreement theorem, so each one is a computation rather than a claim.
 The size bound the recursion needs is `Seeds.names_size_lt`: every argument of
 an atom is one of its names, hence a strictly smaller term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -20,7 +20,13 @@ classifies them by type.
 - `foet_only`     — concept defined only in FOET, absent from both SUMO and GF
 -/
 
-import Mettapedia.Languages.GF.SUMO.SumoAbstract
+module
+
+public import Mettapedia.Languages.GF.SUMO.SumoAbstract
+public meta import Mettapedia.Languages.GF.SUMO.SumoAbstract
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SUMO.RepairRunner
 

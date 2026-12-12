@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundTwoPresentations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundTwoPresentations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
 
 /-!
 # The runtime's round: a bag whose members fire one after another, in every order, to its result
@@ -56,6 +58,9 @@ the runtime asks, and `admitsOwn_of_runtimeRound` uses no comparison of end stat
   embedded state, keeping labels, fires in the one-match step, its run is the embedding of the base run of
   its images, and the images of any two orders are one contextual trace of the base layer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

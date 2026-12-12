@@ -1,10 +1,21 @@
-import Mettapedia.GSLT.Examples.ScopedRhoBinding
-import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
-import Mettapedia.OSLF.Syntax.RhoCombinedInterpretedStep
-import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
-import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
-import Mettapedia.OSLF.MeTTaIL.OracleOccurrenceEmbedding
+module
+
+public import Mettapedia.GSLT.Examples.ScopedRhoBinding
+public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+public import Mettapedia.OSLF.Syntax.RhoCombinedInterpretedStep
+public import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
+public import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
+public import Mettapedia.OSLF.MeTTaIL.OracleOccurrenceEmbedding
+
+import all Mettapedia.GSLT.Examples.ScopedRhoBinding
+import all Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+import all Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+import all Mettapedia.OSLF.Syntax.RhoCombinedInterpretedStep
+import all Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
+import all Mettapedia.OSLF.Syntax.ScopedOperationalCertification
+import all Mettapedia.OSLF.MeTTaIL.OracleOccurrenceEmbedding
+@[expose] public section
 
 /-!
 # The scoped and reflective rho operational profiles
@@ -36,7 +47,7 @@ open Mettapedia.OSLF.Binding.ScopedOperationalCertification
 open Mettapedia.OSLF.Binding.ScopedOperationalHistory
 open Mettapedia.OSLF.MeTTaIL.OracleOccurrenceEmbedding
 
-private def zeroPattern : Pattern := .apply "PZero" []
+protected def zeroPattern : Pattern := .apply "PZero" []
 
 /-- Drop has no metavariable dependency on a binder. -/
 def scopedDropBindingSpec : RuleBindingSpec :=
@@ -53,7 +64,7 @@ def rhoCalcScopedWithDrop : LanguageDef :=
 
 theorem scoped_combined_rule_names :
     rhoCalcScopedWithDrop.rewrites.map (·.name) =
-      ["Comm", "ParCong", "Drop"] := rfl
+      ["Comm", "ParCong", "Drop"] := by rfl
 
 theorem scoped_combined_valid :
     rhoCalcScopedWithDrop.validate = [] := by
@@ -115,7 +126,7 @@ theorem communication_source_agrees :
 
 /-! ### An open COMM target generated beyond the literal-source boundary -/
 
-private def selectOpenComm : RuleHistory × Pattern → Option Pattern
+protected def selectOpenComm : RuleHistory × Pattern → Option Pattern
   | (.fire 0 [], result) => some result
   | _ => none
 
@@ -129,7 +140,7 @@ theorem open_comm_executor_fires :
   have tagged :
       some (.collection .hashBag [encodeTerm openCommTarget] none) ∈
         (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 1 1
-          (encodeTerm openCommSource)).map selectOpenComm := by
+          (encodeTerm openCommSource)).map RhoScopedCombinedComparison.selectOpenComm := by
     decide +kernel
   obtain ⟨⟨history, result⟩, member, selected⟩ := List.mem_map.mp tagged
   cases history with
@@ -140,11 +151,11 @@ theorem open_comm_executor_fires :
           | nil =>
               have equal : result =
                   .collection .hashBag [encodeTerm openCommTarget] none := by
-                simpa [selectOpenComm] using selected
+                simpa [RhoScopedCombinedComparison.selectOpenComm] using selected
               subst result
               exact member
-          | cons first rest => simp [selectOpenComm] at selected
-      | succ index => simp [selectOpenComm] at selected
+          | cons first rest => simp [RhoScopedCombinedComparison.selectOpenComm] at selected
+      | succ index => simp [RhoScopedCombinedComparison.selectOpenComm] at selected
 
 /-- The executor's open COMM contractum is exactly the general contextual
 binder substitution after encoding. This compares the generated result, not
@@ -211,7 +222,7 @@ theorem communication_output_is_intrinsic_representative :
 
 /-- A tag for the exact nullary COMM occurrence. It avoids imposing proof
 irrelevance or a decidable equality on recursive firing histories. -/
-private def selectComm : RuleHistory × Pattern → Option Pattern
+protected def selectComm : RuleHistory × Pattern → Option Pattern
   | (.fire 0 [], result) => some result
   | _ => none
 
@@ -222,7 +233,7 @@ theorem scoped_comm_fires :
         communicationInput := by
   have tagged : some communicationOutput ∈
       (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 1 0
-        communicationInput).map selectComm := by
+        communicationInput).map RhoScopedCombinedComparison.selectComm := by
     decide +kernel
   obtain ⟨⟨history, result⟩, member, selected⟩ := List.mem_map.mp tagged
   cases history with
@@ -232,11 +243,11 @@ theorem scoped_comm_fires :
           cases premises with
           | nil =>
               have equal : result = communicationOutput := by
-                simpa [selectComm] using selected
+                simpa [RhoScopedCombinedComparison.selectComm] using selected
               subst result
               exact member
-          | cons first rest => simp [selectComm] at selected
-      | succ index => simp [selectComm] at selected
+          | cons first rest => simp [RhoScopedCombinedComparison.selectComm] at selected
+      | succ index => simp [RhoScopedCombinedComparison.selectComm] at selected
 
 /-- The corresponding reflective COMM step occurs in the combined profile. -/
 theorem reflective_comm_fires :
@@ -265,40 +276,40 @@ theorem comm_results_not_structural :
           (encodeTerm RhoSchema.commTarget))) same
   exact notStructurallyCongruent unwrapped
 
-private def selectDrop : RuleHistory × Pattern → Option Pattern
+protected def selectDrop : RuleHistory × Pattern → Option Pattern
   | (.fire 2 [], result) => some result
   | _ => none
 
 /-- The new authored Drop rule executes on the intrinsic COMM result. -/
 theorem scoped_drop_fires :
-    (.fire 2 [], zeroPattern) ∈
+    (.fire 2 [], RhoScopedCombinedComparison.zeroPattern) ∈
       rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 1 0
         (encodeTerm RhoSchema.commTarget) := by
-  have tagged : some zeroPattern ∈
+  have tagged : some RhoScopedCombinedComparison.zeroPattern ∈
       (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 1 0
-        (encodeTerm RhoSchema.commTarget)).map selectDrop := by
+        (encodeTerm RhoSchema.commTarget)).map RhoScopedCombinedComparison.selectDrop := by
     decide +kernel
   obtain ⟨⟨history, result⟩, member, selected⟩ := List.mem_map.mp tagged
   cases history with
   | fire index premises =>
       cases index with
-      | zero => simp [selectDrop] at selected
+      | zero => simp [RhoScopedCombinedComparison.selectDrop] at selected
       | succ index =>
           cases index with
-          | zero => simp [selectDrop] at selected
+          | zero => simp [RhoScopedCombinedComparison.selectDrop] at selected
           | succ index =>
               cases index with
               | zero =>
                   cases premises with
                   | nil =>
-                      have equal : result = zeroPattern := by
-                        simpa [selectDrop] using selected
+                      have equal : result = RhoScopedCombinedComparison.zeroPattern := by
+                        simpa [RhoScopedCombinedComparison.selectDrop] using selected
                       subst result
                       exact member
-                  | cons first rest => simp [selectDrop] at selected
-              | succ index => simp [selectDrop] at selected
+                  | cons first rest => simp [RhoScopedCombinedComparison.selectDrop] at selected
+              | succ index => simp [RhoScopedCombinedComparison.selectDrop] at selected
 
-private def selectParDrop : RuleHistory × Pattern → Option Pattern
+protected def selectParDrop : RuleHistory × Pattern → Option Pattern
   | (.fire 1 [.step 0 0 (.fire 2 [])], result) => some result
   | _ => none
 
@@ -306,15 +317,15 @@ private def selectParDrop : RuleHistory × Pattern → Option Pattern
 keeping both authored rule positions in the history. -/
 theorem scoped_par_drop_fires :
     (.fire 1 [.step 0 0 (.fire 2 [])],
-      .collection .hashBag [zeroPattern] none) ∈
+      .collection .hashBag [RhoScopedCombinedComparison.zeroPattern] none) ∈
       rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 2 0
         communicationOutput := by
-  have tagged : some (.collection .hashBag [zeroPattern] none) ∈
+  have tagged : some (.collection .hashBag [RhoScopedCombinedComparison.zeroPattern] none) ∈
       (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 2 0
-        communicationOutput).map selectParDrop := by
+        communicationOutput).map RhoScopedCombinedComparison.selectParDrop := by
     decide +kernel
   obtain ⟨⟨history, result⟩, member, selected⟩ := List.mem_map.mp tagged
-  unfold selectParDrop at selected
+  unfold RhoScopedCombinedComparison.selectParDrop at selected
   split at selected <;> simp_all
 
 /-- The fixed free operational model receives the exact scoped ParCong over
@@ -322,13 +333,13 @@ Drop execution, with its selected child and ordinal certified. -/
 theorem scoped_par_drop_has_certified_tree :
     ∃ tree : (presentation RelationEnv.empty rhoCalcScopedWithDrop).Derivation ()
         ⟨2, 0, communicationOutput,
-          .collection .hashBag [zeroPattern] none⟩,
+          .collection .hashBag [RhoScopedCombinedComparison.zeroPattern] none⟩,
       CertifiedTree RelationEnv.empty rhoCalcScopedWithDrop _ tree ∧
         decodeHistory? RelationEnv.empty rhoCalcScopedWithDrop _ tree =
           some (.fire 1 [.step 0 0 (.fire 2 [])]) := by
   exact runtime_to_certified_tree RelationEnv.empty
     rhoCalcScopedWithDrop 2 0 communicationOutput
-    (.collection .hashBag [zeroPattern] none)
+    (.collection .hashBag [RhoScopedCombinedComparison.zeroPattern] none)
     (.fire 1 [.step 0 0 (.fire 2 [])]) scoped_par_drop_fires
 
 /-! ## An occurrence-ordinal obstruction to identity-on-history inclusion -/
@@ -358,17 +369,17 @@ def nestedCommTarget : Pattern :=
     [.collection .hashBag
       [communicationOutput, encodeTerm RhoSchema.commTarget] none] none
 
-private def innerCommTarget : Pattern :=
+protected def innerCommTarget : Pattern :=
   .collection .hashBag
     [communicationOutput, encodeTerm RhoSchema.commTarget] none
 
-private def innerCommHistory : RuleHistory :=
+protected def innerCommHistory : RuleHistory :=
   .fire 1 [.step 0 0 (.fire 0 [])]
 
-private def innerCommResult : RuleHistory × Pattern :=
-  (innerCommHistory, innerCommTarget)
+protected def innerCommResult : RuleHistory × Pattern :=
+  (RhoScopedCombinedComparison.innerCommHistory, RhoScopedCombinedComparison.innerCommTarget)
 
-private def selectInnerCommAt (wanted : Nat) :
+protected def selectInnerCommAt (wanted : Nat) :
     ((RuleHistory × Pattern) × Nat) → Option Pattern
   | ((.fire 1 [.step 0 0 (.fire 0 [])], result), actual) =>
       if actual == wanted then some result else none
@@ -376,13 +387,13 @@ private def selectInnerCommAt (wanted : Nat) :
 
 private theorem selectedInnerCommAt (values : List (RuleHistory × Pattern))
     (wanted : Nat)
-    (selected : some innerCommTarget ∈
-      values.zipIdx.map (selectInnerCommAt wanted)) :
-    (innerCommResult, wanted) ∈ values.zipIdx := by
+    (selected : some RhoScopedCombinedComparison.innerCommTarget ∈
+      values.zipIdx.map (RhoScopedCombinedComparison.selectInnerCommAt wanted)) :
+    (RhoScopedCombinedComparison.innerCommResult, wanted) ∈ values.zipIdx := by
   obtain ⟨⟨⟨history, result⟩, ordinal⟩, listed, tagged⟩ :=
     List.mem_map.mp selected
-  unfold selectInnerCommAt at tagged
-  split at tagged <;> simp_all [innerCommResult, innerCommHistory]
+  unfold RhoScopedCombinedComparison.selectInnerCommAt at tagged
+  split at tagged <;> simp_all [RhoScopedCombinedComparison.innerCommResult, RhoScopedCombinedComparison.innerCommHistory]
 
 /-- The actual inner oracle result lists used by the outer ParCong premise. -/
 def coreInnerResults : List (RuleHistory × Pattern) :=
@@ -407,9 +418,9 @@ private theorem extended_one_bound : 1 < extendedInnerResults.length := by
   omega
 
 private theorem core_inner_at_zero :
-    coreInnerResults.get ⟨0, core_zero_bound⟩ = innerCommResult := by
-  have selected : some innerCommTarget ∈
-      coreInnerResults.zipIdx.map (selectInnerCommAt 0) := by
+    coreInnerResults.get ⟨0, core_zero_bound⟩ = RhoScopedCombinedComparison.innerCommResult := by
+  have selected : some RhoScopedCombinedComparison.innerCommTarget ∈
+      coreInnerResults.zipIdx.map (RhoScopedCombinedComparison.selectInnerCommAt 0) := by
     decide +kernel
   have listed := selectedInnerCommAt coreInnerResults 0 selected
   obtain ⟨bound, equality⟩ := List.mem_zipIdx' listed
@@ -417,15 +428,15 @@ private theorem core_inner_at_zero :
 
 private theorem extended_inner_at_one :
     extendedInnerResults.get ⟨1, extended_one_bound⟩ =
-      innerCommResult := by
-  have selected : some innerCommTarget ∈
-      extendedInnerResults.zipIdx.map (selectInnerCommAt 1) := by
+      RhoScopedCombinedComparison.innerCommResult := by
+  have selected : some RhoScopedCombinedComparison.innerCommTarget ∈
+      extendedInnerResults.zipIdx.map (RhoScopedCombinedComparison.selectInnerCommAt 1) := by
     decide +kernel
   have listed := selectedInnerCommAt extendedInnerResults 1 selected
   obtain ⟨bound, equality⟩ := List.mem_zipIdx' listed
   exact equality.symm
 
-private def innerPosition :
+protected def innerPosition :
     Fin coreInnerResults.length ↪o Fin extendedInnerResults.length :=
   OrderEmbedding.ofMapLEIff
     (fun i => (⟨i.val + 1, by
@@ -442,7 +453,7 @@ individual firing evidence, moves unchanged to position one. The outer
 history must change its stored ordinal to select it. -/
 def innerOccurrenceEmbedding :
     Embedding Eq coreInnerResults extendedInnerResults where
-  position := innerPosition
+  position := RhoScopedCombinedComparison.innerPosition
   relates := by
     intro i
     have atZero : i.val = 0 := by
@@ -453,7 +464,7 @@ def innerOccurrenceEmbedding :
       Fin.ext atZero
     rw [indexEq]
     have targetIndex :
-        innerPosition ⟨0, core_zero_bound⟩ =
+        RhoScopedCombinedComparison.innerPosition ⟨0, core_zero_bound⟩ =
           ⟨1, extended_one_bound⟩ := by
       apply Fin.ext
       rfl
@@ -461,9 +472,9 @@ def innerOccurrenceEmbedding :
 
 theorem innerOccurrenceEmbedding_reindexes :
     (innerOccurrenceEmbedding.position
-      ⟨0, by rw [core_inner_results_length]; omega⟩).val = 1 := rfl
+      ⟨0, by rw [core_inner_results_length]; omega⟩).val = 1 := by rfl
 
-private def innerEvidenceEmbedding :
+protected def innerEvidenceEmbedding :
     Embedding
       (fun oldResult newResult =>
         oldResult.2 = newResult.2 ∧ oldResult.1 = newResult.1)
@@ -474,50 +485,50 @@ private def innerEvidenceEmbedding :
     have same := innerOccurrenceEmbedding.relates i
     exact ⟨congrArg Prod.snd same, congrArg Prod.fst same⟩
 
-private def outerCapture : Assignment :=
+protected def outerCapture : Assignment :=
   (matchRuleAt scopedParCongRewrite scopedParCongBindingSpec 0
     wrappedMixedParallel).head!
 
-private def outerCompleted : Assignment :=
-  ("T", (⟨[], 0, innerCommTarget⟩ : ContextualValue)) :: outerCapture
+protected def outerCompleted : Assignment :=
+  ("T", (⟨[], 0, RhoScopedCombinedComparison.innerCommTarget⟩ : ContextualValue)) :: RhoScopedCombinedComparison.outerCapture
 
-private def selectOldOuterPremise :
+protected def selectOldOuterPremise :
     (PremiseEvent RuleHistory × Assignment) → Option Assignment
   | (.step 0 0 (.fire 1 [.step 0 0 (.fire 0 [])]), completed) =>
       some completed
   | _ => none
 
 private theorem old_outer_premise_selected :
-    ((.step 0 0 innerCommHistory), outerCompleted) ∈
+    ((.step 0 0 RhoScopedCombinedComparison.innerCommHistory), RhoScopedCombinedComparison.outerCompleted) ∈
       stepResults
         (rewriteAt RelationEnv.empty rhoCalcWithScopedSchemas 2)
         scopedParCongRewrite scopedParCongBindingSpec 0 0 0
-        (.fvar "S") (.fvar "T") outerCapture := by
-  have selected : some outerCompleted ∈
+        (.fvar "S") (.fvar "T") RhoScopedCombinedComparison.outerCapture := by
+  have selected : some RhoScopedCombinedComparison.outerCompleted ∈
       (stepResults
         (rewriteAt RelationEnv.empty rhoCalcWithScopedSchemas 2)
         scopedParCongRewrite scopedParCongBindingSpec 0 0 0
-        (.fvar "S") (.fvar "T") outerCapture).map
-          selectOldOuterPremise := by
+        (.fvar "S") (.fvar "T") RhoScopedCombinedComparison.outerCapture).map
+          RhoScopedCombinedComparison.selectOldOuterPremise := by
     decide +kernel
   obtain ⟨⟨event, completed⟩, listed, tagged⟩ :=
     List.mem_map.mp selected
-  unfold selectOldOuterPremise at tagged
-  split at tagged <;> simp_all [innerCommHistory]
+  unfold RhoScopedCombinedComparison.selectOldOuterPremise at tagged
+  split at tagged <;> simp_all [RhoScopedCombinedComparison.innerCommHistory]
 
 /-- The general scoped-premise transport theorem applies to the actual outer
 ParCong premise: it preserves the completed contextual assignment and its
 inner COMM evidence, while changing the selected inner ordinal from zero to
 one. -/
 theorem authored_outer_premise_reindexed :
-    ((.step 0 1 innerCommHistory), outerCompleted) ∈
+    ((.step 0 1 RhoScopedCombinedComparison.innerCommHistory), RhoScopedCombinedComparison.outerCompleted) ∈
       stepResults
         (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 2)
         scopedParCongRewrite scopedParCongBindingSpec 0 0 0
-        (.fvar "S") (.fvar "T") outerCapture := by
+        (.fvar "S") (.fvar "T") RhoScopedCombinedComparison.outerCapture := by
   have instantiated :
       instantiateAt? scopedParCongRewrite scopedParCongBindingSpec 0
-        (.premise 0 0 0) [] 0 outerCapture (.fvar "S") =
+        (.premise 0 0 0) [] 0 RhoScopedCombinedComparison.outerCapture (.fvar "S") =
           some mixedParallel := by
     decide +kernel
   obtain ⟨bound, newEvidence, selected, sameEvidence⟩ :=
@@ -526,42 +537,42 @@ theorem authored_outer_premise_reindexed :
       (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 2)
       scopedParCongRewrite scopedParCongBindingSpec 0 0 0
       (.fvar "S") (.fvar "T") mixedParallel
-      outerCapture outerCompleted 0
-      innerCommHistory
-      instantiated innerEvidenceEmbedding old_outer_premise_selected
+      RhoScopedCombinedComparison.outerCapture RhoScopedCombinedComparison.outerCompleted 0
+      RhoScopedCombinedComparison.innerCommHistory
+      instantiated RhoScopedCombinedComparison.innerEvidenceEmbedding old_outer_premise_selected
   cases sameEvidence
   have sameIndex :
-      (innerEvidenceEmbedding.position ⟨0, bound⟩).val = 1 := by
+      (RhoScopedCombinedComparison.innerEvidenceEmbedding.position ⟨0, bound⟩).val = 1 := by
     have boundEq : (⟨0, bound⟩ : Fin coreInnerResults.length) =
         ⟨0, core_zero_bound⟩ := Fin.ext rfl
     rw [boundEq]
     exact innerOccurrenceEmbedding_reindexes
   exact (congrArg
     (fun ordinal : Nat =>
-      ((PremiseEvent.step 0 ordinal innerCommHistory, outerCompleted) ∈
+      ((PremiseEvent.step 0 ordinal RhoScopedCombinedComparison.innerCommHistory, RhoScopedCombinedComparison.outerCompleted) ∈
         stepResults
           (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 2)
           scopedParCongRewrite scopedParCongBindingSpec 0 0 0
-          (.fvar "S") (.fvar "T") outerCapture)) sameIndex).mp selected
+          (.fvar "S") (.fvar "T") RhoScopedCombinedComparison.outerCapture)) sameIndex).mp selected
 
 /-- The actual extended ParCong run consumes the reindexed COMM witness and
 keeps its completed contextual assignment through the whole premise list. -/
 theorem authored_outer_run_reindexed :
-    (outerCompleted, [.step 0 1 innerCommHistory]) ∈
+    (RhoScopedCombinedComparison.outerCompleted, [.step 0 1 RhoScopedCombinedComparison.innerCommHistory]) ∈
       runPremises
         (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 2)
         RelationEnv.empty rhoCalcScopedWithDrop scopedParCongRewrite
         scopedParCongBindingSpec 0 0 scopedParCongRewrite.premises
-        outerCapture := by
-  change (outerCompleted, [.step 0 1 innerCommHistory]) ∈
+        RhoScopedCombinedComparison.outerCapture := by
+  change (RhoScopedCombinedComparison.outerCompleted, [.step 0 1 RhoScopedCombinedComparison.innerCommHistory]) ∈
     runPremises
       (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 2)
       RelationEnv.empty rhoCalcScopedWithDrop scopedParCongRewrite
       scopedParCongBindingSpec 0 0
-      [.congruence (.fvar "S") (.fvar "T")] outerCapture
+      [.congruence (.fvar "S") (.fvar "T")] RhoScopedCombinedComparison.outerCapture
   simp only [runPremises, List.mem_flatMap, List.mem_map]
-  exact ⟨(.step 0 1 innerCommHistory, outerCompleted),
-    authored_outer_premise_reindexed, (outerCompleted, []),
+  exact ⟨(.step 0 1 RhoScopedCombinedComparison.innerCommHistory, RhoScopedCombinedComparison.outerCompleted),
+    authored_outer_premise_reindexed, (RhoScopedCombinedComparison.outerCompleted, []),
     by simp, rfl⟩
 
 /-- The same actual rule matcher and reduct constructor consume that complete
@@ -572,21 +583,21 @@ theorem authored_outer_firing_reindexed :
         (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 2)
         RelationEnv.empty rhoCalcScopedWithDrop 0
         scopedParCongRewrite wrappedMixedParallel,
-      firing.history = [.step 0 1 innerCommHistory] ∧
+      firing.history = [.step 0 1 RhoScopedCombinedComparison.innerCommHistory] ∧
       firing.target = nestedCommTarget := by
   let firing : RuleFiring RuleHistory :=
-    { captured := outerCapture, completed := outerCompleted,
-      history := [.step 0 1 innerCommHistory],
+    { captured := RhoScopedCombinedComparison.outerCapture, completed := RhoScopedCombinedComparison.outerCompleted,
+      history := [.step 0 1 RhoScopedCombinedComparison.innerCommHistory],
       target := nestedCommTarget }
-  have captured : outerCapture ∈
+  have captured : RhoScopedCombinedComparison.outerCapture ∈
       matchRuleAt scopedParCongRewrite scopedParCongBindingSpec 0
         wrappedMixedParallel := by
     decide +kernel
   have finished : finish? scopedParCongRewrite scopedParCongBindingSpec
-      0 outerCapture outerCompleted [.step 0 1 innerCommHistory] =
+      0 RhoScopedCombinedComparison.outerCapture RhoScopedCombinedComparison.outerCompleted [.step 0 1 RhoScopedCombinedComparison.innerCommHistory] =
         some firing := by
     have reduct : reduct? scopedParCongRewrite scopedParCongBindingSpec
-        0 outerCompleted = some nestedCommTarget := by
+        0 RhoScopedCombinedComparison.outerCompleted = some nestedCommTarget := by
       decide +kernel
     have hscoped : nestedCommTarget.isWellScopedAt 0 = true := by
       decide +kernel
@@ -596,12 +607,12 @@ theorem authored_outer_firing_reindexed :
       RelationEnv.empty rhoCalcScopedWithDrop 0 scopedParCongRewrite
       wrappedMixedParallel :=
     (mem_applyRuleWithOracle_iff _ _ _ _ _ _ _).mpr
-      ⟨scopedParCongBindingSpec, outerCapture, outerCompleted,
-        [.step 0 1 innerCommHistory], rfl, by decide +kernel,
+      ⟨scopedParCongBindingSpec, RhoScopedCombinedComparison.outerCapture, RhoScopedCombinedComparison.outerCompleted,
+        [.step 0 1 RhoScopedCombinedComparison.innerCommHistory], rfl, by decide +kernel,
         captured, authored_outer_run_reindexed, finished⟩
   exact ⟨firing, listed, rfl, rfl⟩
 
-private def selectOldNestedCommOutput : RuleHistory × Pattern → Option Pattern
+protected def selectOldNestedCommOutput : RuleHistory × Pattern → Option Pattern
   | (.fire 1 [.step 0 0 (.fire 1 [.step 0 0 (.fire 0 [])])], result) =>
       some result
   | _ => none
@@ -612,10 +623,10 @@ theorem nested_comm_core_fires :
         wrappedMixedParallel := by
   have selected : some nestedCommTarget ∈
       (rewriteAt RelationEnv.empty rhoCalcWithScopedSchemas 3 0
-        wrappedMixedParallel).map selectOldNestedCommOutput := by
+        wrappedMixedParallel).map RhoScopedCombinedComparison.selectOldNestedCommOutput := by
     decide +kernel
   obtain ⟨⟨history, target⟩, member, accepted⟩ := List.mem_map.mp selected
-  unfold selectOldNestedCommOutput at accepted
+  unfold RhoScopedCombinedComparison.selectOldNestedCommOutput at accepted
   split at accepted <;> simp_all [oldNestedCommHistory]
 
 theorem nested_comm_reindexed_fires :
@@ -636,7 +647,7 @@ theorem nested_comm_reindexed_fires :
     rfl
   · exact targetEq.symm
 
-private def selectsOldNestedComm : RuleHistory × Pattern → Bool
+protected def selectsOldNestedComm : RuleHistory × Pattern → Bool
   | (.fire 1 [.step 0 0 (.fire 1 [.step 0 0 (.fire 0 [])])], _) => true
   | _ => false
 
@@ -651,23 +662,23 @@ theorem old_nested_comm_history_not_literal_in_extension :
           wrappedMixedParallel := by
   have selectedResults :
       (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 3 0
-        wrappedMixedParallel).map selectsOldNestedComm =
+        wrappedMixedParallel).map RhoScopedCombinedComparison.selectsOldNestedComm =
         [false, false] := by
     decide +kernel
   intro target member
   have selected : true ∈
       (rewriteAt RelationEnv.empty rhoCalcScopedWithDrop 3 0
-        wrappedMixedParallel).map selectsOldNestedComm :=
+        wrappedMixedParallel).map RhoScopedCombinedComparison.selectsOldNestedComm :=
     List.mem_map.mpr
       ⟨(oldNestedCommHistory, target), member,
-        by simp [selectsOldNestedComm, oldNestedCommHistory]⟩
+        by simp [RhoScopedCombinedComparison.selectsOldNestedComm, oldNestedCommHistory]⟩
   rw [selectedResults] at selected
   simp at selected
 
 /-- The unrestricted core cannot perform the newly admitted Drop firing. -/
 theorem reflective_core_missing_drop :
     ¬ Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep.RhoStep
-      (encodeTerm RhoSchema.commTarget) zeroPattern := by
+      (encodeTerm RhoSchema.commTarget) RhoScopedCombinedComparison.zeroPattern := by
   exact interpretedDrop_is_properExtension.2
 
 #print axioms scoped_combined_valid
@@ -694,3 +705,5 @@ theorem reflective_core_missing_drop :
 #print axioms reflective_core_missing_drop
 
 end Mettapedia.OSLF.Binding.RhoScopedCombinedComparison
+
+end

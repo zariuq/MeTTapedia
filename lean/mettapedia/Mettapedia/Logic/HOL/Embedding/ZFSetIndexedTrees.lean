@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetInductiveFunctions
-import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetInductiveFunctions
+public import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
 
 /-!
 # Indexed well-founded trees in a closed universe
@@ -27,6 +29,9 @@ as the replacement image of those path codes.
 - M. Abbott, T. Altenkirch, and N. Ghani, *Containers: Constructing strictly positive
   types*, Theoretical Computer Science 342(1), 2005, pp. 3–27.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

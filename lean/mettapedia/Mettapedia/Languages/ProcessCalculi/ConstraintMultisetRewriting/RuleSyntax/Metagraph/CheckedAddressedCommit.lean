@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressedInterchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressedInterchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
 
 /-! # Check a selected addressed firing under its actual strategy and writer
 The checked structural instance does not select a rule, simulate the
 guest's effects, or infer authority. It uses the original body checker
 and stages the whole physical batch only after the writer grants it. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressed.Checked
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -21,14 +26,25 @@ structure World (I : Type) where
   log : List (I × Word)
 
 def ready? (m : Policy) (k : EquationStore Tree) (s : Store Nat) (p : Prepared ground ds Nat ()) :=
+  let view := entered m () k s
   RuleRouteAdmission.checked m ds.symbols (state () k s) p.event.selection p.clause p.captures &&
-    GroundRuleAdmission.accepts (entered m () k s) p.event
+    (GroundRuleAdmission.shape view p.event &&
+      Ground.validateAt m s p.event.selection &&
+      Ground.consistent (p.event.information ground view) &&
+      GroundRuleAdmission.holds view p.event)
+
+theorem ready_reference (m : Policy) (k : EquationStore Tree) (s : Store Nat) (p : Prepared ground ds Nat ()) :
+    ready? m k s p =
+      (RuleRouteAdmission.checked m ds.symbols (state () k s) p.event.selection p.clause p.captures &&
+        GroundRuleAdmission.accepts (entered m () k s) p.event) := by
+  rw [ready?,Ground.validateAt_exact]
+  rfl
 
 theorem ready_exact (m : Policy) (k : EquationStore Tree) (s : Store Nat) (p : Prepared ground ds Nat ()) :
     ready? m k s p = true ↔ Ready ground m k s p := by
-  simp only [ready?,Bool.and_eq_true,Ready,RuleRouteAdmission.checked_exact,GroundRuleAdmission.accepts_exact]
+  simp only [ready_reference,Bool.and_eq_true,Ready,RuleRouteAdmission.checked_exact,GroundRuleAdmission.accepts_exact]
 
-private def publishUsing (f : Item ds C) (i : I) (s : World I)
+def publishUsing (f : Item ds C) (i : I) (s : World I)
     (gate : Observation (Key Nat) (Option Datum) (C × Option Tree)) : Option (World I) := do
   let m := TracedFiringPolicy.mode f.policy gate.answer.1
   if Slot.site f.site ∈ f.plan.event.selection.taken ++ f.plan.event.selection.read ∧

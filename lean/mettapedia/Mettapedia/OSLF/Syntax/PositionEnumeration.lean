@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # The structural derivative: enumerating one-hole contexts
@@ -25,6 +27,8 @@ Completeness is proved: every shallow linear redex position of a term is in its
 derivative.  A negative control exhibits a position that is linear but not
 shallow, so the characterisation is not vacuous.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

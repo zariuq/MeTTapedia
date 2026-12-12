@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryForward
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryForward
 
 /-!
 # Repeated persistent-service controls for the concrete rho compiler
@@ -9,6 +11,9 @@ the second request leaves two equal replies and the same persistent server.
 The target paths are executions of the actual authored rho theory, and their
 witnesses represent the supplied endpoints, including that retained copy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

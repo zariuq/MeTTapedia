@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Parsing.HornCertificate
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Parsing.HornCertificate
 
 /-!
 # Operational GSLT for bounded Horn-certificate derivability
@@ -14,6 +16,8 @@ The central theorem is two-sided: bounded Horn derivability is equivalent to
 reaching the empty obligation list in this GSLT.  Certificate replay therefore
 has the same exact operational reading through the existing replay theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

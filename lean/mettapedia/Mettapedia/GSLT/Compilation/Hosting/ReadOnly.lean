@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Measures
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreGrowthControls
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreGrowthControls
 
 /-!
 # Read-only rules on the set store: one firing per ground instance, quiescence at the least model
@@ -35,6 +37,9 @@ The target is the step of the same program on the set store, which holds each fa
   - Termination needs a finite closed carrier: the same one-rule program has finite input and no finite closed
     carrier (`SetStoreGrowthControls.finite_input_no_closed_carrier`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

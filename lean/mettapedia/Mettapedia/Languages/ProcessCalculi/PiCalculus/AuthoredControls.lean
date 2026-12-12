@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Synchronous
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PresentationBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Synchronous
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PresentationBoundary
 /-!
 # Controls for authored pi binding and execution
 
@@ -10,6 +12,9 @@ occurrence multiplicity, and synchronous output continuations. They also separat
 monoid quotient and the atomic-name fragment from process-valued messages
 admitted by the one-sort presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredControls

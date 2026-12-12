@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.SpecFacts
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SpecFacts
 
 /-!
 # Signature and arity profiles for kernel operations
@@ -9,6 +11,9 @@ unbounded; the operation itself checks the word arithmetic it performs.
 Kernel formation implies the profile. The distinction also applies to
 definition-generated eta terms in theories with unrestricted natural arities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

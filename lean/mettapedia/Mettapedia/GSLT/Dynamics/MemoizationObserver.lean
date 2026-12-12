@@ -1,7 +1,9 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Option.Basic
-import Mathlib.Tactic.ByContra
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.Option.Basic
+public import Mathlib.Tactic.ByContra
+public import Mathlib.Data.List.Basic
 
 /-!
 # Memoization is an observer
@@ -32,6 +34,8 @@ The law composes in the two directions a runtime needs: a key that refines a
 sound key is sound, and a consumer that factors through a served consumer is
 served by the same key.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.MemoizationObserver
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEObservationReplacement
-import Mettapedia.Languages.MeTTa.SpaceTheory.EquationalLookupProtection
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEObservationReplacement
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EquationalLookupProtection
 
 /-!
 # Snapshot replacement for an equation-aware HE call
@@ -10,6 +12,9 @@ the saved alternatives and the ordinary reached-world rules decide
 the rest. Preserving both supports retains full timed observations,
 without demanding that unrelated classes or definitions stay fixed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

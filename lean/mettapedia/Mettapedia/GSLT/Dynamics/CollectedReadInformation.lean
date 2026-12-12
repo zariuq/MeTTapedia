@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.CollectedReadRegion
-import Mettapedia.Machines.RegionReadCensus
+module
+
+public import Mettapedia.GSLT.Dynamics.CollectedReadRegion
+public import Mettapedia.Machines.RegionReadCensus
 
 /-!
 # Exact information normal forms for retained-handle clients
@@ -12,6 +14,8 @@ minimal allocation and cell-weight results remain representation-relative.
 This does not grant clients arbitrary access to unrooted addresses, recover
 freed identities, or claim a globally shortest physical representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

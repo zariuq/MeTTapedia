@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.MeTTa.Session.SessionProtocol
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Session.SessionProtocol
+public import Std.Data.String.ToNat
+
+@[expose] public section
 
 /-!
 # Finite frontend input bindings
@@ -502,11 +506,11 @@ theorem Materializes.pool_value_returns {constructors : List Constructor} {value
 
 namespace Controls
 
-private def leaf : Preterm := .term 7
-private def repeated : Preterm := .app leaf leaf
-private def doubled : Preterm := .app repeated repeated
-private def sharedPlan : List Constructor := [.term 7, .application 0 0, .application 1 1]
-private def sharedValues : List Preterm := [leaf, repeated, doubled]
+def leaf : Preterm := .term 7
+def repeated : Preterm := .app leaf leaf
+def doubled : Preterm := .app repeated repeated
+def sharedPlan : List Constructor := [.term 7, .application 0 0, .application 1 1]
+def sharedValues : List Preterm := [leaf, repeated, doubled]
 
 private theorem shared_plan_materializes : Materializes [] sharedPlan sharedValues := by
   exact .cons (.term 7)
@@ -525,9 +529,9 @@ theorem repeated_child_sufficient_fuel (before : State) :
   obtain ⟨fuel, completed⟩ := pure_returns_has_sufficient_fuel program [] before before _ _ (repeated_child_returns before)
   exact ⟨fuel, fun extra => completed_run_more_fuel program fuel extra _ before _ [] [] completed⟩
 
-private def startupDeclaration : Kernel.TheoremDecl := ⟨[], [], doubled⟩
-private def startupSpecification : List Kernel.SpecificationEntry := [.axiomDecl 10 startupDeclaration]
-private def startupRequest : Request :=
+def startupDeclaration : Kernel.TheoremDecl := ⟨[], [], doubled⟩
+def startupSpecification : List Kernel.SpecificationEntry := [.axiomDecl 10 startupDeclaration]
+def startupRequest : Request :=
   ⟨sharedPlan, sharedValues, ListAccess.listValue [ListAccess.listValue
     [.symbol "MM0:SpecAxiom", Store.natural 10, ListAccess.listValue
       [.symbol "MM0:Theorem", Data.context [], ListAccess.listValue [], .var (inputName 2)]]]⟩
@@ -721,3 +725,5 @@ theorem print_body_not_safe (constructors : List Constructor) :
 end Controls
 
 end Mettapedia.Languages.MM0.MeTTa.FrontendBindings
+
+end

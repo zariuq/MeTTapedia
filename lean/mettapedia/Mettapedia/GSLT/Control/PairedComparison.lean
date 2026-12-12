@@ -810,6 +810,14 @@ inductive Ends : T → List (Frame T K) → End T K → Prop
   /-- It moves on. -/
   | there {t u : T} {fs gs : List (Frame T K)} {v : End T K} : L.move t fs = .inl (u, gs) → Ends u gs v → Ends t fs v
 
+/-- Find an evaluation end with at most the given number of calls to `move`. -/
+def runToEnd : ℕ → (t : T) → (fs : List (Frame T K)) → Option {e // L.Ends t fs e}
+  | 0, _, _ => none
+  | n + 1, t, fs =>
+      match observed : L.move t fs with
+      | .inr e => some ⟨e, .here observed⟩
+      | .inl (u, gs) => (runToEnd n u gs).map fun ⟨e, ended⟩ => ⟨e, .there observed ended⟩
+
 variable [DecidableEq T] [DecidableEq K]
 
 /-- A question is answered `r`. -/

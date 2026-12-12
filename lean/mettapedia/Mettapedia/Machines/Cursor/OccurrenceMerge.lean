@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.Sequence
-import Mathlib.Data.Finset.Max
+module
+
+public import Mettapedia.Machines.Cursor.Sequence
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Lazy declaration-order merging of occurrence streams
@@ -18,6 +20,8 @@ The native heap is a realization of least-head selection, checked separately
 against declaration-order row oracles. These laws concern the merge transition
 and its head/advance accounting, not compiled C, allocator bytes or CPU time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

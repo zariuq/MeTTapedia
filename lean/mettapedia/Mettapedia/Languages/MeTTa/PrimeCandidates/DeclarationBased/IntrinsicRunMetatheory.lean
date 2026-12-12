@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.InternalAuthorityMetatheory
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.InternalAuthorityMetatheory
+import all Init.Prelude
 
 /-!
 # Intrinsic authority runs
@@ -15,6 +18,9 @@ is one later interpretation, not a premise of the declaration.  As with the
 intrinsic outcome family, formation, strict positivity, and exact typed iota
 schemas produce a candidate.  Raw conversion authority remains separate.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

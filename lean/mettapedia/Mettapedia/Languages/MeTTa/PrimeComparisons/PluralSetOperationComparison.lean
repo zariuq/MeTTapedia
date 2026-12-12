@@ -1,6 +1,50 @@
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
-import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison
-import Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison
+public import Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
+
+public meta import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+import all Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+public meta import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison
+import all Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison
+public meta import Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
+import all Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Selected set operations in the candidate comparison
@@ -32,16 +76,16 @@ open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 
 universe u v
 
-private abbrev priorTheory :=
+abbrev priorTheory :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.theory.{u, v}
 
-private abbrev priorContract :=
+abbrev priorContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.contract.{u, v}
 
-private abbrev operationTheory :=
+abbrev operationTheory :=
   Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority.theory
 
-private abbrev operationContract :=
+abbrev operationContract :=
   Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority.contract
 
 /-- The established candidate authority graph or the selected set-operation
@@ -49,15 +93,15 @@ authority. -/
 abbrev Kind := Sum
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.Kind Unit
 
-def atomlessBooleanKind : Kind :=
+@[expose] def atomlessBooleanKind : Kind :=
   .inl
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.atomlessBooleanKind
 
-def setOperationKind : Kind := .inr ()
+@[expose] def setOperationKind : Kind := .inr ()
 
-def theory := Coproduct.theory priorTheory.{u, v} operationTheory
+@[expose] def theory := Coproduct.theory priorTheory.{u, v} operationTheory
 
-def contract :=
+@[expose] def contract :=
   Coproduct.contract priorTheory.{u, v} operationTheory priorContract.{u, v}
     operationContract
 
@@ -176,3 +220,5 @@ end Canary
 #print axioms Canary.operation_certificate_rejected_at_atomless_kind
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetOperationComparison
+
+end

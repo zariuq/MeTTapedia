@@ -1,5 +1,20 @@
-import Mettapedia.Languages.VibeITP.Presentation.Validation
+module
 
+public import Mettapedia.Languages.VibeITP.Presentation.Validation
+import all Mettapedia.Languages.VibeITP.Presentation.Validation
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Additive rule schemas for simultaneous instantiation
 
@@ -8,6 +23,9 @@ judgments retain validation, first-match hit/miss evidence, original-child
 traversal and final closure. The empty environment has its own copying rule.
 Structural validation of this package is separate from semantic soundness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzNonzeroSupport
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzNonzeroSupport
 
 /-!
 # No Uniform Past Dissipation for Slice-Schwartz Solutions
@@ -14,6 +16,8 @@ This sharpens the exact nonzero-canary search: a bounded whole-time Stokes or
 pressure-closure candidate cannot be certified by a uniform past spectral-gap
 lower bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

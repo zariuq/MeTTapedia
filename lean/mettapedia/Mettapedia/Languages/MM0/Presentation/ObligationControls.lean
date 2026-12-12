@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MM0.Presentation.ObligationGSLT
-import Mettapedia.Languages.MM0.Presentation.KernelFormation
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+public import Mettapedia.Languages.MM0.Presentation.KernelFormation
+
+public meta import Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+import all Mettapedia.Languages.MM0.Presentation.ObligationGSLT
+public meta import Mettapedia.Languages.MM0.Presentation.KernelFormation
+import all Mettapedia.Languages.MM0.Presentation.KernelFormation
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Ordered local resolution, completed refusals and no invented proofs -/
 
@@ -13,14 +41,14 @@ open ComputationalProof ComputationalConversion ComputationalAdmission
 open Mettapedia.GSLT Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def declaration : TheoremDecl := ⟨[], [.term 0, .term 0, .term 1], .term 2⟩
-private def theory : Theory :=
+def declaration : TheoremDecl := ⟨[], [.term 0, .term 0, .term 1], .term 2⟩
+def theory : Theory :=
   { sorts := [(0, { provable := true })]
     terms := [(0, ⟨[], 0, ∅⟩), (1, ⟨[], 0, ∅⟩), (2, ⟨[], 0, ∅⟩)]
     theorems := [(0, declaration)] }
-private def context : Context := []
-private def hypotheses : List Preterm := [.term 0, .term 1]
-private def unfoldingTheory : Theory := { theory with definitions := [(0, ⟨[], .term 1⟩)] }
+def context : Context := []
+def hypotheses : List Preterm := [.term 0, .term 1]
+def unfoldingTheory : Theory := { theory with definitions := [(0, ⟨[], .term 1⟩)] }
 
 theorem theorem_step_retains_order_multiplicity_and_suffix (suffix : List Preterm) :
     Resolves theory context hypotheses (.term 2 :: suffix)
@@ -130,3 +158,5 @@ theorem native_type_has_an_actual_checked_witness :
     ((singleton_discharge_iff _ _ _ _).mp duplicate_premises_have_a_complete_finite_discharge)
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalObligations.Controls
+
+end

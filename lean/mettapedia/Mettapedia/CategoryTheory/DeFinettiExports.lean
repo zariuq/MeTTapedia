@@ -1,11 +1,13 @@
-import Mettapedia.CategoryTheory.DeFinettiStableExports
-import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
-import Mettapedia.CategoryTheory.DeFinettiHigherOrderGiryBridge
-import Mettapedia.CategoryTheory.FiniteHiddenMarkovDeFinettiBridge
-import Mettapedia.CategoryTheory.DeFinettiExternalBridge
-import Mettapedia.CategoryTheory.DeFinettiMarkovCategoryBridge
-import Mettapedia.UniversalAI.SolomonoffExchangeable
-import Mettapedia.PLN.Bridges.ProbabilityTheory.CategoricalNuPLNBridge
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiStableExports
+public import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
+public import Mettapedia.CategoryTheory.DeFinettiHigherOrderGiryBridge
+public import Mettapedia.CategoryTheory.FiniteHiddenMarkovDeFinettiBridge
+public import Mettapedia.CategoryTheory.DeFinettiExternalBridge
+public import Mettapedia.CategoryTheory.DeFinettiMarkovCategoryBridge
+public import Mettapedia.UniversalAI.SolomonoffExchangeable
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.CategoricalNuPLNBridge
 
 /-!
 # De Finetti Category Exports (Recommended Import Interface)
@@ -37,6 +39,9 @@ It re-exports the stable theorem chain needed by downstream users.
 For the full API map and legacy migration list, see the section "Migration Map" and
 the stable layer `Mettapedia.CategoryTheory.DeFinettiStableExports`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

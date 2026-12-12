@@ -1,12 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveFiringPolicy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
-import Mettapedia.Machines.ReadOnlyQueryExpansion
-import Mettapedia.Machines.ReadOnlyQuery.RecordedReplay
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveFiringPolicy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
+public import Mettapedia.Machines.ReadOnlyQueryExpansion
+public import Mettapedia.Machines.ReadOnlyQuery.RecordedReplay
 
 /-! # The shape of an ancestor is not the value of the ancestor
 An authorized replacement strictly below a node preserves its tag and
 arity, but need not preserve its value. Missing addresses are observations
 too. The key describes the observation, not a required storage path. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StrategyReads
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationNativeRootFallback
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationNativeRootFallback
+import Mathlib.Data.List.Nodup
 
 /-! # The root menu observed by the source and emitted rule scanners
 
@@ -7,6 +10,9 @@ each matching occurrence has no remaining premise. The ordered reference
 scanner therefore agrees with the checked complete root table, with a
 separate administrative tag on the unique return.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.NativeRootFallback
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
@@ -15,7 +21,7 @@ open LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration (sourceHeight
 open EvaluationMachineLowering
 open EvaluationStructuralValues
 
-private def label (l : LanguageDef) (tag : RewriteRule → Option String) : Witness × Pattern → Option (Option String × Pattern)
+def label (l : LanguageDef) (tag : RewriteRule → Option String) : Witness × Pattern → Option (Option String × Pattern)
   | (.rule i ..,u) => l.rewrites[i]?.map fun r => (tag r,u)
   | _ => none
 
@@ -63,6 +69,14 @@ theorem scanEvents_exact (l : LanguageDef) (tag : RewriteRule → Option String)
         cases red : ruleReduct? r b <;> simp [red,label,found,ih]
 
 
+private theorem Installed.unconditional_at_root {p mode head tbl} (cert : Installed p mode head tbl)
+    (xs : List Pattern) (r : RewriteRule) (mem : r ∈ p.presentation.rewrites) (b : Bindings)
+    (ok : b ∈ matchRule r (.apply head xs)) : r.premises = [] := by
+    have inSrc : r ∈ cert.group.hits.map (fun h => h.arm.rule) :=
+      cert.original.symm ▸ List.mem_filter.mpr ⟨mem,EvaluationLocalWords.ValueRoots.matched_candidate ok⟩
+    obtain ⟨h,_,rfl⟩ := List.mem_map.mp inSrc
+    exact h.arm.unconditional
+
 theorem Installed.scan {p mode head tbl} (cert : Installed p mode head tbl) (xs : List Pattern)
     (arity : xs.length = cert.group.arity)
     (typed : Control.Conforms (signature p.presentation) cert.sort (.apply head xs)) (k : Pattern) :
@@ -74,11 +88,6 @@ theorem Installed.scan {p mode head tbl} (cert : Installed p mode head tbl) (xs 
       if guest.isEmpty then [(none,.apply (NativeTable.layout.ret cert.sort) [t,k])]
       else guest.map (fun (id,v) => (id,.apply (NativeTable.layout.eval cert.sort) [v,k])) := by
   intro t guest tags target
-  have original (r) (mem : r ∈ p.presentation.rewrites) (b) (ok : b ∈ matchRule r t) : r.premises = [] := by
-    have inSrc : r ∈ cert.group.hits.map (fun h => h.arm.rule) :=
-      cert.original.symm ▸ List.mem_filter.mpr ⟨mem,EvaluationLocalWords.ValueRoots.matched_candidate ok⟩
-    obtain ⟨h,_,rfl⟩ := List.mem_map.mp inSrc
-    exact h.arm.unconditional
   have physical (r) (mem : r ∈ tbl.rows) (b) (ok : b ∈ matchRule r (.apply cert.stage [t,k])) : r.premises = [] := by
     let ctl := Administration.ControlShape.first cert.stage head
     have inside : r ∈ tbl.rows.filter (fun q => ctl.admits q.left) := List.mem_filter.mpr ⟨mem,ctl.admits_of_match r xs k ok⟩
@@ -89,7 +98,7 @@ theorem Installed.scan {p mode head tbl} (cert : Installed p mode head tbl) (xs 
     | inl h => obtain ⟨x,_,rfl⟩ := List.mem_map.mp h; exact x.physical.unconditional
     | inr h => obtain ⟨x,_,rfl⟩ := List.mem_map.mp h; exact x.physical.unconditional
   rw [scanEvents_exact target tags cert.stage [t,k] physical]
-  have source : guest = edges p.presentation.rewrites (fun r => some r.name) t := scanEvents_exact p.presentation _ head xs original
+  have source : guest = edges p.presentation.rewrites (fun r => some r.name) t := scanEvents_exact p.presentation _ head xs (cert.unconditional_at_root xs)
   rw [source]
   exact cert.rows xs arity typed k
 
@@ -142,7 +151,10 @@ theorem Installed.offer {p mode head tbl} (cert : Installed p mode head tbl) (xs
   have ready := cert.atRoot.ready xs returned
   have reads := cert.scan xs arity typed k
   let f := label p.presentation (fun r => some r.name)
-  change rows = (if ((p.interface.roots t).filterMap f).isEmpty then _ else _) at reads
+  have scan : p.interface.roots t = run (table p.presentation) t :=
+    EvaluationLocalWords.RootScan.run_eq_of_unconditional _ _ (cert.unconditional_at_root xs)
+  change rows = (if ((run (table p.presentation) t).filterMap f).isEmpty then _ else _) at reads
+  rw [← scan] at reads
   have closed : p.interface.closed t = true := rfl
   cases h : p.interface.roots t with
   | nil =>
@@ -156,8 +168,8 @@ theorem Installed.offer {p mode head tbl} (cert : Installed p mode head tbl) (xs
     simp only [Control.LocalStrategy.inspect,h]
     simp only [h,List.filterMap_cons,first,List.isEmpty_cons,Bool.false_eq_true,ite_false] at reads
     rw [reads]
-    change List.Forall₂ _ _ (((p.interface.roots t).filterMap f).map _)
-    rw [h]
+    change List.Forall₂ _ _ (((run (table p.presentation) t).filterMap f).map _)
+    rw [← scan, h]
     exact keep
 
 end Mettapedia.GSLT.Compilation.NativeRootFallback

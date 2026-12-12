@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SourceInterfaces
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Checking
-import Mettapedia.OSLF.NativeTypes.Generation.Displayed
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.InstallationLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SourceInterfaces
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Checking
+public import Mettapedia.OSLF.NativeTypes.Generation.Displayed
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.InstallationLaws
 
 /-!
 # Authored indexed modal formation and operational declarations in one checker
@@ -11,6 +13,9 @@ checked before installation. The operational signature remains on the left;
 the target-premised classifier signature is on the right. No equation-stable
 profile is identified with finite displayed matching.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

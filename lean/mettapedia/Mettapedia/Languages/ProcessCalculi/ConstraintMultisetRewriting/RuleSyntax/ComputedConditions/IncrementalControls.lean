@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Incremental
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Incremental
 
 /-! # Edits to a finite tcalc program with relation premises -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Incremental.Controls
 
@@ -8,13 +13,13 @@ open NamesOnTheStep (Expr)
 open Presentation.Schematic (toTerm)
 open Mettapedia.Machines.ReadOnlyQuery
 
-private def subject := Expr.sym 4
-private def other := Expr.sym 90
+def subject := Expr.sym 4
+def other := Expr.sym 90
 
-private def rule (s : Expr) (port : Nat) : Executable.Schema :=
+def rule (s : Expr) (port : Nat) : Executable.Schema :=
   ⟨toTerm s, [⟨.var 0, port, [toTerm s]⟩], .var 0⟩
 
-private def initial : World where
+def initial : World where
   order := [0, 1]
   lookup
     | 0 => some (rule subject 0)
@@ -24,11 +29,11 @@ private def initial : World where
     | 1, [_] => [.sym 5, .sym 6]
     | _, _ => []
 
-private def add (s : Expr) (port : Nat) : World :=
+def add (s : Expr) (port : Nat) : World :=
   {initial with order := initial.order ++ [2],
                 lookup := fun id => if id = 2 then some (rule s port) else initial.lookup id}
 
-private def receipt := certify initial subject
+def receipt := certify initial subject
 
 theorem exact_reads_include_the_empty_answer :
     receipt.observation.reads =

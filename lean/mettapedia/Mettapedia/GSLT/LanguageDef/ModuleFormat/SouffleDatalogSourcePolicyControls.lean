@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionControls
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionCheck
+
+@[expose] public section
 
 /-! The authored word policy and independent printer admission agree on
 reserved names. String contents are not identifiers, and NUL is outside
@@ -50,3 +55,5 @@ theorem nul_symbol_is_refused :
 #print axioms every_reserved_declaration_refused
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePolicy.Controls
+
+end

@@ -1,7 +1,10 @@
-import Mettapedia.Logic.HOL.ContextualRecursiveSpacePredicate
-import Mettapedia.Logic.HOL.PredicateFixedPointInduction
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+module
+
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpacePredicate
+public import Mettapedia.Logic.HOL.PredicateFixedPointInduction
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
 
 /-!
 # Retained construction and induction for open recursive-space operators
@@ -11,6 +14,9 @@ shape, active-child edge and membership evidence, and inactive padding remain
 explicit. The existing positive-code and fixed-point programs build the
 resulting proof syntax without a new inference rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -82,16 +88,11 @@ end Reading
       (signature.subst theta).childConditions (HOL.subst theta predicate) (HOL.subst theta payload) (HOL.subst theta children) := by
   simp [childConditions, Contextual.subst, HOL.subst, subst_weaken, Subst.lift]
 
-private theorem subst_variables {type : Ty Base} (term : Term Const Γ type) :
+theorem subst_variables {type : Ty Base} (term : Term Const Γ type) :
     HOL.subst (fun index => .var index) term = term :=
   ProofSyntax.term_subst_of_identity (fun _ => rfl) term
 
-private theorem subst_drop_shift {domain type : Ty Base}
-    (value : Term Const Γ domain) (term : Term Const Γ type) :
-    HOL.subst (Subst.comp (Subst.single value) (fun index => .var (.vs index))) term = term :=
-  ProofSyntax.term_subst_of_identity (fun _ => rfl) term
-
-private theorem subst_drop_two {first second type : Ty Base}
+theorem subst_drop_two {first second type : Ty Base}
     (a : Term Const Γ first) (b : Term Const Γ second) (term : Term Const Γ type) :
     HOL.subst (Subst.comp (Subst.single b)
       (Subst.comp (Subst.lift (Subst.single a)) (fun index => .var (.vs (.vs index))))) term = term :=

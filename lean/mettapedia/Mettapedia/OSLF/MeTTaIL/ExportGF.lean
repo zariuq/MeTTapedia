@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public meta import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+public meta import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
 
 /-!
 # ExportGF — Grammatical Framework grammars from a language definition
@@ -68,6 +73,9 @@ the names of the equations and rewrites as comments.
 
 - GF Reference Manual: http://www.grammaticalframework.org/doc/gf-refman.html
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ExportGF
 

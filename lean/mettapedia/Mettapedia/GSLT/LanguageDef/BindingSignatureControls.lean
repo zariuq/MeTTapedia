@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
-import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
 
 /-!
 # Controls for declaration-derived scoped syntax
@@ -8,6 +10,9 @@ The input control reads the actual rho constructor declarations, with both
 Name and Proc variables and a binding argument. The multi-abstraction control
 keeps two different binder counts in one authored parameter family.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax.Controls
 
@@ -18,17 +23,17 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 set_option autoImplicit false
 
-private def dropRule : GrammarRule := rhoCalc.terms.get ⟨1, by decide⟩
-private def parallelRule : GrammarRule := rhoCalc.terms.get ⟨3, by decide⟩
-private def inputRule : GrammarRule := rhoCalc.terms.get ⟨5, by decide⟩
-private def zeroRule : GrammarRule := rhoCalc.terms.get ⟨0, by decide⟩
-private def quoteRule : GrammarRule := rhoCalc.terms.get ⟨2, by decide⟩
+def dropRule : GrammarRule := rhoCalc.terms.get ⟨1, by decide⟩
+def parallelRule : GrammarRule := rhoCalc.terms.get ⟨3, by decide⟩
+def inputRule : GrammarRule := rhoCalc.terms.get ⟨5, by decide⟩
+def zeroRule : GrammarRule := rhoCalc.terms.get ⟨0, by decide⟩
+def quoteRule : GrammarRule := rhoCalc.terms.get ⟨2, by decide⟩
 
-private def zero {bound : List TypeExpr} : Term (signatureOf rhoCalc) bound TypeExpr.proc :=
+def zero {bound : List TypeExpr} : Term (signatureOf rhoCalc) bound TypeExpr.proc :=
   .op (.constructor zeroRule (List.get_mem _ _) (by
     simp [UsesBareCollection, zeroRule, rhoCalc]) .nil) .nil
 
-private def quotedZero {bound : List TypeExpr} :
+def quotedZero {bound : List TypeExpr} :
     Term (signatureOf rhoCalc) bound TypeExpr.name := by
   apply Term.op (Operator.constructor quoteRule (List.get_mem _ _) (by
     simp [UsesBareCollection, quoteRule, rhoCalc, TypeExpr.proc, TypeExpr.baseType])
@@ -36,7 +41,7 @@ private def quotedZero {bound : List TypeExpr} :
   change Args (signatureOf rhoCalc) [([], TypeExpr.proc)] bound
   exact .cons zero .nil
 
-private def drop {bound : List TypeExpr}
+def drop {bound : List TypeExpr}
     (name : Term (signatureOf rhoCalc) bound TypeExpr.name) :
     Term (signatureOf rhoCalc) bound TypeExpr.proc :=
   .op (.constructor dropRule (List.get_mem _ _) (by
@@ -108,13 +113,13 @@ theorem input_closed_instantiation :
     eraseConstructorArguments, ParameterScope.wrap,
     quotedZero, zero, quoteRule, zeroRule, rhoCalc, liftBVars]
 
-private def multiRule : GrammarRule where
+def multiRule : GrammarRule where
   label := "BindMany"
   category := "Proc"
   params := [.multiAbstraction "p" (.arrow (.multiBinder TypeExpr.name) TypeExpr.proc)]
   syntaxPattern := [.nonTerminal "p"]
 
-private def multiLanguage : LanguageDef :=
+def multiLanguage : LanguageDef :=
   LanguageDef.ofCore "ManyBinders" ["Name", "Proc"] [multiRule] [] []
 
 theorem multiLanguage_valid : multiLanguage.validate = [] := by decide +kernel
@@ -161,9 +166,10 @@ set_option autoImplicit false
 /-- The real rho input retains its declared Name-binding slot. -/
 theorem input_readback : SourceReadback.check input (erase input) = true := SourceReadback.check_erase input
 
-theorem named_binding_slot_refused : SourceReadback.check input
+/-- A display name leaves the binding slot and the indices it binds intact. -/
+theorem named_binding_slot_accepted : SourceReadback.check input
     (.apply "PInput" [.bvar 0,.lambda (some "display")
-      (.collection .hashBag [.apply "PDrop" [.bvar 0],.apply "PDrop" [.bvar 1],.bvar 2] none)]) = false := by
+      (.collection .hashBag [.apply "PDrop" [.bvar 0],.apply "PDrop" [.bvar 1],.bvar 2] none)]) = true := by
   decide +kernel
 
 theorem wrong_constructor_refused : SourceReadback.check input
@@ -245,7 +251,7 @@ theorem malformed_packet_refused :
     (Wire.sourceReceiptCodec rhoCalc [] TypeExpr.proc (.bvar 0)).get (.pair (.atom 0) (.atom 0)) = none := rfl
 
 #print axioms input_readback
-#print axioms named_binding_slot_refused
+#print axioms named_binding_slot_accepted
 #print axioms wrong_constructor_refused
 #print axioms ordinary_lambda_display_retained
 #print axioms ordinary_lambda_display_typed

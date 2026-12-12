@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Multifunctor
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.Languages.HOLLight.FirstOrder.Validation
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Multifunctor
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.Languages.HOLLight.FirstOrder.Validation
 
 /-!
 # HOL Light's kernel as a portable module
@@ -17,6 +19,9 @@ Loading a module grants no theorem authority beyond what the original validator
 admits; definitions and type definitions extend the theory and are replayed
 separately by the export receiver.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

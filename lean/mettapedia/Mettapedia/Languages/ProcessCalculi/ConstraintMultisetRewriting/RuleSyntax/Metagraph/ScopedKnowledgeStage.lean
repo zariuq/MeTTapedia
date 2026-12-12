@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeCut
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeCut
 
 /-! # Prepare the two original knowledge cuts without publishing a tell
 The matching and tell batches are staged privately. The before-tell ask
 uses the first saved cut, not the last one. Either cut carries exactly
 its own outstanding disequalities. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Cut
 open Mettapedia.OSLF.Binding

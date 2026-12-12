@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualHeterogeneousFlexPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairActive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualHeterogeneousFlexPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairActive
 
 /-!
 # The heterogeneous flexible-pair update strictly decreases active model work
@@ -9,6 +11,8 @@ interface is computed. The actual update drops the solved selected equation
 and retains every other instantiated equation. Its active potential is at
 most that of the full mapped problem, whose strict decrease is proved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

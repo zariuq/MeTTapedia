@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalComputationSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalComputationSoundness
 
 /-!
 # Soundness of all generated external dependent judgments
@@ -12,6 +14,9 @@ No global model soundness, syntactic classifying property or internal
 universe operation is assumed. The theorem concerns this strict class of
 selected dependent-model representatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

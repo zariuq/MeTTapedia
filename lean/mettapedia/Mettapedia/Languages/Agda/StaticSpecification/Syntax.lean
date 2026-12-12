@@ -1,4 +1,6 @@
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Raw syntax for finite-Set relevant Pi statics
@@ -20,6 +22,8 @@ This raw syntax is separate from beta-normal internal terms. It does not assert
 that Agda's internal `Term` datatype stores general beta redexes. No authored
 presentation or operational specification is imported.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

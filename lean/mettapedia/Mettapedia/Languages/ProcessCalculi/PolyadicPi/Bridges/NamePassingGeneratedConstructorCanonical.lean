@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorNaturality
-import Mettapedia.CategoryTheory.ClosedFunctorNativeReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorNaturality
+public import Mettapedia.CategoryTheory.ClosedFunctorNativeReadout
 
 /-!
 # Canonical native constructor squares
@@ -9,6 +11,9 @@ joined through the actual constructor natural isomorphism. Their native
 product and full function domains use the compiler's canonical comparisons,
 including the contravariant function argument and padded-context readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

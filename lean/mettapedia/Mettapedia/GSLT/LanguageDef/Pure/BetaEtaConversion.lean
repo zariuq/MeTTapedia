@@ -7,8 +7,11 @@ contraction, congruence, and transitivity.  The normalizer is then proved to
 produce a reduct, so equality of computed normal forms is a sound conversion
 test.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.Statics
+public import Mettapedia.GSLT.LanguageDef.Pure.Statics
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureBetaEta
 

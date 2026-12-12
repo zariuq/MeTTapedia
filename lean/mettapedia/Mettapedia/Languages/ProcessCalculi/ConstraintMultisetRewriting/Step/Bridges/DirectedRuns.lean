@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Directed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Directed
 
 /-!
 # Directed runs retain native effects and their original declared type
@@ -9,6 +11,9 @@ reached by directed reduction and has the initial row's declared type in the
 initial context. The client supplies an actual restricted run, not a source
 profile or a source-reduction certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaKernel
-import Mettapedia.OSLF.Syntax.CommonABTBindingSignature
-import Mettapedia.OSLF.Syntax.ContextualRigidReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaKernel
+public import Mettapedia.OSLF.Syntax.CommonABTBindingSignature
+public import Mettapedia.OSLF.Syntax.ContextualRigidReflection
 
 /-!
 # Structural intrinsic encodings of scoped physical inference values
@@ -12,6 +14,9 @@ Protected judgments and admitted requests satisfy it by their existing
 source admission rules. This is a rigid data profile; contextual metavariable
 assignments still range over the general calculus without specialization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

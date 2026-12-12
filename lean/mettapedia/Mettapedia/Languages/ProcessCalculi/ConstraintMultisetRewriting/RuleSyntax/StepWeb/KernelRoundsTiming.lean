@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsDepth
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreTimedOutcomes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsDepth
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreTimedOutcomes
 
 /-!
 # The round licences under both explicit ask-quantifier readings
@@ -9,6 +11,8 @@ The existing no-tell equivalence transfers stages and round lower bounds in
 the propagation fragment. Nothing identifies those readings outside that
 fragment, and neither is selected as a default.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,12 +47,12 @@ theorem quantified_every_step_eq_immediate {timing : SetStore.AskTiming}
 
 theorem quantified_every_run_stage (slots : signature.vars ≃ Nat) (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (execution : Nat → Finset (Term signature)) (ground : GroundRows (execution 0))
     (advances : ∀ n, QuantifiedEveryAdvance timing P (execution n) (execution (n + 1))) (n : Nat) :
     GroundRows (execution n) ∧
       (execution n : Set (Term signature)) = stage (consequence (P := P)) (execution 0 : Set (Term signature)) n :=
-  every_run_stage slots timing pure rules covers execution ground
+  every_run_stage slots timing pure sites covers execution ground
     (fun k => (quantified_advance_iff pure).mp (advances k)) n
 
 theorem quantified_prefix_bound (discipline : Discipline) (timing : SetStore.AskTiming)

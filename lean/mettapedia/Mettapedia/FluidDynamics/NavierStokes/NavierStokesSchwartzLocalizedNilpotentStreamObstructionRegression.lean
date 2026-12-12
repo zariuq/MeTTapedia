@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedNilpotentStreamObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedNilpotentStreamObstruction
 
 /-!
 # Regression checks for localized nilpotent stream obstructions
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

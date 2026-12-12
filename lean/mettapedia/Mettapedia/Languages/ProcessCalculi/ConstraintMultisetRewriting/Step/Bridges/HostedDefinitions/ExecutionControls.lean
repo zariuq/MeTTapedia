@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ExecutionReflection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Agreement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ExecutionReflection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Agreement
+-- decide runs the declaration checker, which compares names and bitmasks with these Init bodies.
+import all Init.Prelude
+import all Init.Data.Nat.Bitwise.Basic
 
 /-!
 # Positive execution and the value endpoint's exact normal-form boundary
@@ -9,6 +14,8 @@ vector table. A beta redex reaches zero through its source program. A normal
 identity lambda has no value-profile result, showing why normal functions
 need the additional normal-form endpoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

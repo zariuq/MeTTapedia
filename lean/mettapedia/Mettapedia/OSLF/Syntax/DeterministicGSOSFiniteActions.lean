@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSObservation
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Finite.Sigma
-import Mathlib.Data.Finite.Prod
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Data.Set.Finite.Range
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSObservation
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Finite.Sigma
+public import Mathlib.Data.Finite.Prod
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Set.Finite.Range
 
 /-!
 # Image-finite rule presentations and finite-action recovery
@@ -15,6 +17,8 @@ a bound yields a finite rule presentation. Finite action carriers supply
 this bound for every complete guarded schema. Arbitrarily many finite
 premise rules have the weaker successful-observation characterization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

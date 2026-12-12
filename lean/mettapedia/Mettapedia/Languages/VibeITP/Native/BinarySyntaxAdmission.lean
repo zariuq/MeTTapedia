@@ -1,5 +1,33 @@
-import Mettapedia.GSLT.Parsing.BinaryRecordSource
-import Mettapedia.Languages.VibeITP.Native.GeneratedBinarySource
+module
+
+public import Mettapedia.GSLT.Parsing.BinaryRecordSource
+public import Mettapedia.Languages.VibeITP.Native.GeneratedBinarySource
+
+public meta import Mettapedia.GSLT.Parsing.BinaryRecordSource
+import all Mettapedia.GSLT.Parsing.BinaryRecordSource
+public meta import Mettapedia.Languages.VibeITP.Native.GeneratedBinarySource
+import all Mettapedia.Languages.VibeITP.Native.GeneratedBinarySource
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Admission of the exported binary syntax through the existing canonical
 GSLT source decoder, closed signature validation and binary descriptor decoder.
@@ -96,3 +124,5 @@ theorem authored_binary_syntax_exact : admit? GeneratedBinarySource.binarySyntax
   exact grammar_assembled
 
 end Mettapedia.Languages.VibeITP.Native.BinarySyntaxAdmission
+
+end

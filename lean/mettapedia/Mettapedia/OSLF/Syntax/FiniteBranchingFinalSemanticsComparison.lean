@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeFinalSemantics
-import Mettapedia.OSLF.Syntax.FiniteBranchingFinalSemantics
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeFinalSemantics
+public import Mettapedia.OSLF.Syntax.FiniteBranchingFinalSemantics
 
 /-!
 # Canonical comparison with general indexed final observations
@@ -10,6 +12,8 @@ the two earned final objects; every actual observation arrow commutes with
 it. This comparison introduces no signature requirement on generic indexed
 coalgebras.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

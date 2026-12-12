@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineProjection
-import Mettapedia.OSLF.NativeTypes.Semantics.ModalSimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineProjection
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalSimulation
 
 /-!
 # Behavioral observation of actual controlled copying
@@ -12,6 +14,9 @@ with positive fixed-point bodies, including nested least and greatest fixed
 points. This is a comparison of the copying subsystem and heap observations.
 It is not a whole-machine, spatial, authority or runtime-cost equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

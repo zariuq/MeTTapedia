@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionExactDecisionList
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedAffineFeature
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedDecisionList
-import Mettapedia.Computability.PNP.SameWidthZABObstructionArithmetic
+module
+
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionExactDecisionList
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedAffineFeature
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedDecisionList
+public import Mettapedia.Computability.PNP.SameWidthZABObstructionArithmetic
 
 /-!
 # Same-width exact ZAB obstruction: exact ERM consequence
@@ -9,6 +11,8 @@ import Mettapedia.Computability.PNP.SameWidthZABObstructionArithmetic
 This module applies the same-width arithmetic budget bound to the exact
 decision-list ERM route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section ExactERM

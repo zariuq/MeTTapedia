@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalFallbackZeroSampleImage
-import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalFallbackZeroSampleImage
+public import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
 
 /-!
 # PNP `Kpoly` sample-majority anchors: fallback-family zero sample layer
 
 Structured fallback-family anchors that identify the zero-sample wrapper with the raw fallback family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

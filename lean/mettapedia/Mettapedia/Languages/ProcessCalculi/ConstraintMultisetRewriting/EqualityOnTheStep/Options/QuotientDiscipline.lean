@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.RespectComposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Observability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.RespectComposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Observability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
 
 /-!
 # A publication discipline for class equations
@@ -40,6 +42,9 @@ right there (the sole-writer policy). Then:
 * without the sole-writer policy, a writer other than the kernel publishes any equation with no
   evidence (`writer_publishes_without_evidence`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

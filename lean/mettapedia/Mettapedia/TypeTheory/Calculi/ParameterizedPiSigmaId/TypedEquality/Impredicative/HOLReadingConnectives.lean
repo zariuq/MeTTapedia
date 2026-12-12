@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
 
 /-!
 # The derived connectives through a reading
@@ -33,6 +35,8 @@ Together (`Laws.expandProofModulo?_compiles_typed`): every retained proof of
 the connective fragment compiles, under a total constant reading, to a term of
 the selected judgment at the decoding of the code of its expanded conclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

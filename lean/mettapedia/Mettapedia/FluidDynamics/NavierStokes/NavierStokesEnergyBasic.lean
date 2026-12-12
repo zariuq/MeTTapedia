@@ -1,30 +1,34 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Basic
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3LocalOperators
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Smoothness
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrder
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Laplacian
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Vorticity
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3VorticityNorms
-import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.FDeriv.Bilinear
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Basic
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3LocalOperators
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Smoothness
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrder
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Laplacian
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Vorticity
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3VorticityNorms
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.FDeriv.Bilinear
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Navier-Stokes Energy: Basic
 
 Basic energy, enstrophy, dissipation, and pressure-pairing definitions on the concrete R^3 surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

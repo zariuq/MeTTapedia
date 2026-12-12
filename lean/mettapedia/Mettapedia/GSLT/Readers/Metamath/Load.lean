@@ -1,15 +1,20 @@
-import Mettapedia.GSLT.Readers.TreeCheck
+module
+
+public import Mettapedia.GSLT.Readers.TreeCheck
+public import Mettapedia.Logic.TierZero.LogicalFramework.Protocol
 
 /-!
-# Loading a Metamath database into kernel version 2
+# Loading a Metamath database into the logical framework
 
 The generated C reader turns a `.mm` file into checked statement items. This module is Metamath's
 loading semantics, as an executable definition: it walks the items in source order, keeps the
 scopes (`${ $}`), the active variables, hypotheses and distinct-variable pairs, computes each
 assertion's frame (the mandatory floating hypotheses of the variables that occur, every active
 essential hypothesis, the distinct pairs among mandatory variables), decodes normal and compressed
-proofs, and prints kernel-version-2 messages:
+proofs, and prints messages of the logical framework (`programText` makes them a program):
 
+* a typecode `tc` becomes the unary judgment `mm.tc`, declared before the first message that uses
+  it;
 * an axiom becomes `(admit-rule mm:L FORMALS PREMISES CONCLUSION)`; a syntax axiom
   `wi $a wff ( ph -> ps ) $.` is the constructor rule
   `(admit-rule mm:wi ($v1 $v2) (prem (mm.wff $v1) (prem (mm.wff $v2) no-prem)) (mm.wff (mm:wi $v1 $v2)))`;
@@ -23,12 +28,15 @@ grammatical convention of set.mm) by a memoizing top-down parser, which is untru
 accepted only by `TreeCheck.check` against the grammar of those axioms.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Readers.Metamath.Load
 
 open Mettapedia.GSLT.Readers.SLR (Sym Prod)
 open Mettapedia.GSLT.Readers.TreeCheck (Tree Grammar)
+open Mettapedia.Logic.TierZero.LogicalFramework (sendAdmissionSrc sendClaimSrc programSrc)
 
 /-! ## The reader's items -/
 
@@ -266,23 +274,11 @@ partial def treeVars : Tree → List String
 def consList (xs : List String) : String :=
   xs.foldr (fun x acc => s!"(prem {x} {acc})") "no-prem"
 
-/-- Some of a proof's nodes (each `N RULE CHILDREN`) as the cell chain
+/-- A proof's nodes (each `N RULE CHILDREN`) as the cell chain
 `(node N RULE CHILDREN (node ... TAIL))`, built in one pass. -/
 def proofCells (nodes : List String) (tail : String) : String :=
   String.join (nodes.map fun nd => "(node " ++ nd ++ " ") ++ tail ++
     String.ofList (List.replicate nodes.length ')')
-
-/-- Nodes per message: the kernel keeps every step of a command until the command ends, so a long
-proof goes as a claim carrying its first nodes and `(chunk ID K CHAIN)` messages carrying the rest. -/
-def chunkNodes : Nat := 50
-
-/-- A proof's chains: the first ends in `(more 1)` when a chunk follows, chunk `k` in `(more k+1)`,
-and the last in `no-node`. -/
-def proofChunks (nodes : List String) : List String :=
-  let parts := (nodes.toChunks chunkNodes)
-  let parts := if parts.isEmpty then [[]] else parts
-  parts.zipIdx.map fun (p, k) =>
-    proofCells p (if k + 1 < parts.length then s!"(more {k + 1})" else "no-node")
 
 /-! ## The database fold -/
 
@@ -304,9 +300,17 @@ structure St where
   syntaxTcs : List String := []
   asserts : Std.HashMap String Assertion := {}
   out : Array String := #[]
+  /-- the typecodes declared as judgments, each once, before the first message that uses it -/
+  judgments : Array String := #[]
   errors : Array String := #[]
   claims : Nat := 0
   admitted : Nat := 0
+
+/-- A typecode declared as a unary judgment, once, before the first message that uses it. -/
+def declare (st : St) (tc : String) : St :=
+  if st.judgments.contains tc then st
+  else { st with out := st.out.push (sendAdmissionSrc s!"(admit-judgment {tc' tc} 1)"),
+                 judgments := st.judgments.push tc, admitted := st.admitted + 1 }
 
 def activeVarTcs (st : St) : List (String × String) :=
   st.hyps.toList.filterMap fun h => match h with
@@ -424,6 +428,7 @@ def step (st : St) (ev : Ev) : IO St := do
       let pairs := syms.flatMap fun x => syms.filterMap fun y => if x != y then some (x, y) else none
       return { st with dvs := st.dvs ++ pairs.toArray }
   | .f lab tc v =>
+      let st := declare st tc
       let st := if st.syntaxTcs.contains tc then st else { st with syntaxTcs := tc :: st.syntaxTcs }
       return { st with hyps := st.hyps.push (.flt lab tc v),
                        asserts := st.asserts.insert lab ⟨0⟩ }
@@ -433,12 +438,15 @@ def step (st : St) (ev : Ev) : IO St := do
       | tc :: body =>
           match ← parseFormula st.rows.toList (activeVarTcs st) (parseTc st tc) body with
           | .error msg => return { st with errors := st.errors.push s!"{lab}: {msg}" }
-          | .ok t => return { st with hyps := st.hyps.push (.ess lab tc t (treeVars t).eraseDups) }
+          | .ok t =>
+              let st := declare st tc
+              return { st with hyps := st.hyps.push (.ess lab tc t (treeVars t).eraseDups) }
   | .a lab form =>
       match form with
       | [] => return { st with errors := st.errors.push s!"{lab}: empty" }
       | tc :: body =>
           let vtc := activeVarTcs st
+          let st := declare st tc
           let st := if isSyntaxTc tc && !st.syntaxTcs.contains tc then { st with syntaxTcs := tc :: st.syntaxTcs } else st
           if isSyntaxTc tc then
             -- a syntax axiom: its tree is the constructor applied to its variables in order
@@ -466,7 +474,7 @@ where
       (dvAmong st order).map fun (x, y) => s!"(dv {vn x} {vn y})"
     let msg := s!"(admit-rule mm:{lab} (" ++ " ".intercalate (order.map vn) ++ ") " ++
       consList prems ++ s!" ({tc' tc} {treeMetta vn t}))"
-    return { st with out := st.out.push s!"!(transform &admit () (add-atom &admit {msg}))",
+    return { st with out := st.out.push (sendAdmissionSrc msg),
                      asserts := st.asserts.insert lab ⟨hs.length⟩, admitted := st.admitted + 1 }
   emitTheorem (st : St) (lab : String) (form : List String) (steps : List (Sum String Nat))
       (hdr : List String) (compressed : Bool) : IO St := do
@@ -476,6 +484,7 @@ where
         match ← parseFormula st.rows.toList (activeVarTcs st) (parseTc st tc) body with
         | .error msg => return { st with errors := st.errors.push s!"{lab}: {msg}" }
         | .ok t =>
+            let st := declare st tc
             let (hs, order) := frame st (treeVars t).eraseDups
             let mandLabels := hs.map fun h => match h with | .flt l _ _ => l | .ess l _ _ _ => l
             -- optional floats: the active floats of non-mandatory variables that the proof cites
@@ -508,12 +517,13 @@ where
                   " ".intercalate locals ++ ") (" ++
                   " ".intercalate (dvl.map fun (x, y) => s!"({vn x} {vn y})") ++ ") " ++
                   s!"({tc' tc} {treeMetta vn t}) () "
-                let chains := proofChunks nodes
-                let first := s!"!(transform &submit () (add-atom &submit {msg}{chains.headD "no-node"})))"
-                let rest := (chains.drop 1).zipIdx.map fun (ch, k) =>
-                  s!"!(transform &submit () (add-atom &submit (chunk mm:{lab} {k + 1} {ch})))"
-                return { st with out := (st.out.push first) ++ rest.toArray,
+                return { st with out := st.out.push (sendClaimSrc (msg ++ proofCells nodes "no-node" ++ ")")),
                                  asserts := st.asserts.insert lab ⟨hs.length⟩, claims := st.claims + 1 }
+
+/-- **The program of a load**, importing the MeTTa logical framework from `kernelDir`: its messages,
+each followed by a run (`programSrc`). -/
+def programText (kernelDir : String) (st : St) : String :=
+  programSrc kernelDir st.out.toList
 
 /-- Load events; stop after `maxClaims` theorems. -/
 def load (evs : List Ev) (maxClaims : Nat) : IO St := do

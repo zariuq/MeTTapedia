@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
 
 /-!
 # Computable sharing of generated typed rule derivations
@@ -8,6 +10,9 @@ complete rule and ordered premise references. Every emitted graph rechecks
 against the original independent rule presentation. Operational receipt
 payloads are outside this proof-sharing table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.GovernanceReasoning.PeTTaRefinement
-import Mettapedia.Logic.GovernanceReasoning.LetStarInterface
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.PeTTaRefinement
+public import Mettapedia.Logic.GovernanceReasoning.LetStarInterface
 
 /-!
 # Governance DTS Rules: HE MeTTa Refinement Theorems
@@ -35,6 +37,8 @@ instead of `PeTTaEval s p [q]`.
 - HE MeTTa spec: `trueagi-io.github.io/hyperon-experimental/metta/`
 - DTS theorems: `Mettapedia.Logic.GovernanceReasoning.Core`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.HERefinement
 

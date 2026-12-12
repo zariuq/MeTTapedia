@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedMaterialDecoder
-import Mettapedia.TypeTheory.GeneratedUniverseCoherence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedMaterialDecoder
+public import Mettapedia.TypeTheory.GeneratedUniverseCoherence
 
 /-!
 # Successor comparisons of actual presented material types
@@ -10,6 +12,8 @@ The material comparison is equality of encoded values after universe lifting;
 graphs themselves may have different node carriers and are compared by
 bisimilarity. This is successor coherence, not an internal closure operator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,7 +34,7 @@ theorem liftModel_carrier {T : Type u} (model : PresentedType T) :
 theorem liftModel_value {T : Type u} (model : PresentedType T) (term : ULift.{u + 1, u} T) :
     (liftModel model).value term = HSet.lift (model.value term.down) := rfl
 
-private def piBaseEquiv {α : Type u} {β : Type v} (base : α ≃ β) (family : β → Sort w) :
+protected def piBaseEquiv {α : Type u} {β : Type v} (base : α ≃ β) (family : β → Sort w) :
     (∀ a, family (base a)) ≃ (∀ b, family b) where
   toFun term b := cast (congrArg family (base.apply_symm_apply b)) (term (base.symm b))
   invFun term a := term (base a)
@@ -43,13 +47,13 @@ private def piBaseEquiv {α : Type u} {β : Type v} (base : α ≃ β) (family :
 
 private theorem piBaseEquiv_apply {α : Type u} {β : Type v} (base : α ≃ β) (family : β → Sort w)
     (term : ∀ a, family (base a)) (a : α) :
-    piBaseEquiv base family term (base a) = term a :=
+    PresentedTypeCumulativity.piBaseEquiv base family term (base a) = term a :=
   eq_of_heq ((cast_heq _ _).trans (congr_arg_heq term (base.symm_apply_apply a)))
 
 def piEquiv {A : Type u} {A' : Type v} {B : A → Type u} {B' : A' → Type v}
     (base : A' ≃ A) (fibres : ∀ a', B' a' ≃ B (base a')) :
     (∀ a', B' a') ≃ (∀ a, B a) :=
-  (Equiv.piCongrRight fibres).trans (piBaseEquiv base B)
+  (Equiv.piCongrRight fibres).trans (PresentedTypeCumulativity.piBaseEquiv base B)
 
 theorem piEquiv_apply {A : Type u} {A' : Type v} {B : A → Type u} {B' : A' → Type v}
     (base : A' ≃ A) (fibres : ∀ a', B' a' ≃ B (base a'))
@@ -57,7 +61,7 @@ theorem piEquiv_apply {A : Type u} {A' : Type v} {B : A → Type u} {B' : A' →
     piEquiv base fibres term (base a') = fibres a' (term a') :=
   piBaseEquiv_apply base B (fun a' => fibres a' (term a')) a'
 
-private def sigmaBaseEquiv {α : Type u} {β : Type v} (base : α ≃ β) (family : β → Type w) :
+protected def sigmaBaseEquiv {α : Type u} {β : Type v} (base : α ≃ β) (family : β → Type w) :
     (Σ a, family (base a)) ≃ (Σ b, family b) where
   toFun value := ⟨base value.1, value.2⟩
   invFun value :=
@@ -65,7 +69,7 @@ private def sigmaBaseEquiv {α : Type u} {β : Type v} (base : α ≃ β) (famil
   left_inv value := Sigma.ext (base.symm_apply_apply value.1) (cast_heq _ _)
   right_inv value := Sigma.ext (base.apply_symm_apply value.1) (cast_heq _ _)
 
-private def sigmaFibreEquiv {α : Type v} {first : α → Type v} {second : α → Type u}
+protected def sigmaFibreEquiv {α : Type v} {first : α → Type v} {second : α → Type u}
     (fibres : ∀ a, first a ≃ second a) : Sigma first ≃ Sigma second where
   toFun value := ⟨value.1, fibres value.1 value.2⟩
   invFun value := ⟨value.1, (fibres value.1).symm value.2⟩
@@ -74,7 +78,7 @@ private def sigmaFibreEquiv {α : Type v} {first : α → Type v} {second : α �
 
 def sigmaEquiv {A : Type u} {A' : Type v} {B : A → Type u} {B' : A' → Type v}
     (base : A' ≃ A) (fibres : ∀ a', B' a' ≃ B (base a')) : Sigma B' ≃ Sigma B :=
-  (sigmaFibreEquiv fibres).trans (sigmaBaseEquiv base B)
+  (PresentedTypeCumulativity.sigmaFibreEquiv fibres).trans (PresentedTypeCumulativity.sigmaBaseEquiv base B)
 
 def identityEquiv {A : Type u} {A' : Type v} (base : A' ≃ A) (left right : A) :
     ULift.{v, 0} (PLift (base.symm left = base.symm right)) ≃ ULift.{u, 0} (PLift (left = right)) where

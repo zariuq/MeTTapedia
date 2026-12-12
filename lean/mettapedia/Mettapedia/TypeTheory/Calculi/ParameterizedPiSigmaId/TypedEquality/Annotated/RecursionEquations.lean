@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DefinedConstants
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DefinedConstants
 
 /-!
 # The equations of a definition by structural recursion
@@ -30,6 +32,9 @@ context is the telescope of its fields (`methodCtx_zero`). Negative example: a c
 no constructor to match has no equation (`recursionEquations_nil`), so a function on a
 datatype without constructors computes nowhere.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Frontier
-import Mettapedia.OSLF.Syntax.LambdaAuthoredTypingComparison
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Frontier
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredTypingComparison
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

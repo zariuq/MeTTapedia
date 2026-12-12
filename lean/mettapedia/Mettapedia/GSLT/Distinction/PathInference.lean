@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.Cybernetics.DistinctionCalculus.Completeness
-import Mettapedia.Cybernetics.DistinctionCalculus.Examples
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.Cybernetics.DistinctionCalculus.Completeness
+public import Mettapedia.Cybernetics.DistinctionCalculus.Examples
 
 /-!
 # The path-inference fragment of the distinction calculus as a GSLT
@@ -33,6 +35,8 @@ definition.
   theorem does not apply to the distinction calculus's own proof search
   without a finiteness restriction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

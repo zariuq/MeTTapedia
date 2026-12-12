@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QuerySetMaterialization
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QuerySetMaterialization
 
 /-! Scope, aliasing, count and refusal controls for materialization phases. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

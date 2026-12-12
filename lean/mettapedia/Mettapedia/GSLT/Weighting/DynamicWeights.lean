@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Weighting.WeightTheory
-import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.GSLT.Weighting.WeightTheory
+public import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Dynamic weights are a property of configurations
@@ -13,6 +15,9 @@ weight `(1 + 1) · 2 = 4`, firing `b` first leaves `1 · 2 + 1 = 3`. So the same
 term is reached with two maps, and the rate of its redex is four or three: no
 rate that is a function of the term alone gives both.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterShared
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterProgramLaws
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogReferenceReader
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterShared
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterProgramLaws
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogReferenceReader
+
+@[expose] public section
 
 /-! Datalog's independent program printer produces genuine source syntax.
 The shared print inverse supplies the grammar/profile derivation; the program
@@ -41,3 +45,5 @@ theorem printed_program_in_reference (program : Program) (text : String)
   ReferenceReader.programs_complete _ _ (printed_program_source program text printed)
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter
+
+end

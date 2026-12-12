@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
 
 /-!
 # Positive occurrence firings with computed contextual views
@@ -14,6 +16,8 @@ This profile requires the rule's check list to be empty. Local-instantiation
 semantics for absence and counts, logical admission of published schemas and
 the runtime occupied-ledger invariant are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import MeTTailCore
-import Algorithms.MeTTa.Simple.Relations
+module
+
+public import MeTTailCore
+public import Algorithms.MeTTa.Simple.Relations
+
+public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.StateEffects
 
@@ -446,14 +450,16 @@ theorem evalIntrinsic_preserves
       | cons a rest =>
           cases rest with
           | nil =>
-              simpa [evalIntrinsic] using
-                evalIntrinsicApply1_preserves I P H s ctor a hP
+              have h1 := evalIntrinsicApply1_preserves I P H s ctor a hP
+              cases hRes : evalIntrinsicApply1 I s ctor a <;> simpa [evalIntrinsic, hRes] using h1
           | cons b rest' =>
               cases rest' with
               | nil =>
-                  simpa [evalIntrinsic] using
-                    evalIntrinsicApply2_preserves I P H s ctor a b hP
+                  have h2 := evalIntrinsicApply2_preserves I P H s ctor a b hP
+                  cases hRes : evalIntrinsicApply2 I s ctor a b <;> simpa [evalIntrinsic, hRes] using h2
               | cons c cs =>
                   simp [evalIntrinsic]
 
 end Algorithms.MeTTa.Simple.Semantics.StateEffects
+
+end

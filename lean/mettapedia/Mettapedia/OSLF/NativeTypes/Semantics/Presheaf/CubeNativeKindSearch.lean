@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeKindEncoding
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeKindEncoding
 
 /-!
 # Executable cube kind inference emits common native certificates
@@ -8,6 +10,9 @@ inference emits an ordinary native witness and its complete finite rule tree.
 The independent free-code formation relation characterizes inference exactly;
 the full native checker validates every emitted tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

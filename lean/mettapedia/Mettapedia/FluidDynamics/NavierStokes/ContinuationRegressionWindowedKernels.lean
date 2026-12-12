@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSampleKernels
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedShiftKernels
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedConstantMagnitude
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSampleKernels
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedShiftKernels
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedConstantMagnitude
 
 /-!
 # Windowed kernel regression compatibility surface

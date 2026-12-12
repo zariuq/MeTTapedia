@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Continuation
+module
+
+public import Mettapedia.Machines.TIsa.Continuation
 
 /-!
 # Data projection and reconstruction of controlled resource firings
@@ -8,6 +10,8 @@ Its data firing projects to that same recipe, and any guarded data firing
 can be lifted back with the declared successor. This reuses the existing
 resource system for memory effects as well as scalar operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.Control

@@ -1,0 +1,130 @@
+--- /dev/null
++++ b/Metatheory/Tools/ExposedRepr.lean
+@@ -0,0 +1,32 @@
++module
++
++public meta import Lean.Elab.Deriving.Repr
++
++/-! Derive a `Repr` whose formatter is a reducible part of the public interface. -/
++
++public meta section
++
++namespace Metatheory.Tools
++open Lean Elab Command Deriving
++
++/-- Use Lean's `Repr` derivation for a public inductive and expose its total formatter.
++This also exposes the matchers that reduction of the formatter can require. -/
++elab "derive_exposed_repr " id:ident : command => do
++  let decl ← liftCoreM (realizeGlobalConstNoOverloadWithInfo id)
++  let cmds ← liftTermElabM do
++    let ctx ← mkContext ``_root_.Repr "repr" decl
++    if ctx.typeInfos.any (fun t => isPrivateName t.name || t.ctors.any isPrivateName) then
++      throwErrorAt id "the representation requires public constructors"
++    if ctx.usePartial then
++      throwErrorAt id "the derived formatter is partial and has no public reduction rule"
++    let block ← Repr.mkMutualBlock ctx
++    let exposed ← block.replaceM fun stx => do
++      if stx matches `(Parser.Term.attrInstance| no_expose) then
++        return some (← `(Parser.Term.attrInstance| expose)).raw
++      return none
++    if exposed == block then
++      throwErrorAt id "unrecognized visibility of the derived formatter"
++    return #[exposed] ++ (← mkInstanceCmds ctx ``_root_.Repr #[decl])
++  withScope (fun sc => { sc with isPublic := true }) (cmds.forM elabCommand)
++
++end Metatheory.Tools
+--- a/Metatheory/Rewriting/Basic.lean
++++ b/Metatheory/Rewriting/Basic.lean
+@@ -20,6 +20,9 @@
+ - Terese, "Term Rewriting Systems" (2003), Chapter 1
+ - Huet, "Confluent Reductions: Abstract Properties and Applications" (1980)
+ -/
++module
++
++@[expose] public section
+ 
+ namespace Rewriting
+ 
+--- a/Metatheory/SystemF/Types.lean
++++ b/Metatheory/SystemF/Types.lean
+@@ -23,6 +23,10 @@
+ - Pierce, "Types and Programming Languages" (2002), Chapter 23
+ - Girard, Lafont & Taylor, "Proofs and Types" (1989)
+ -/
++module
++
++meta import Metatheory.Tools.ExposedRepr
++@[expose] public section
+ 
+ namespace Metatheory.SystemF
+ 
+@@ -36,7 +40,8 @@
+   | arr : Ty → Ty → Ty
+   /-- Universal type (∀α. τ) -/
+   | all : Ty → Ty
+-  deriving Repr, DecidableEq
++derive_exposed_repr Ty
++deriving instance DecidableEq for Ty
+ 
+ namespace Ty
+ 
+--- a/Metatheory/SystemF/Terms.lean
++++ b/Metatheory/SystemF/Terms.lean
+@@ -20,8 +20,12 @@
+ - Reynolds, "Towards a theory of type structure" (1974)
+ - Pierce, "Types and Programming Languages" (2002), Chapter 23
+ -/
+-
+-import Metatheory.SystemF.Types
++module
++
++meta import Metatheory.Tools.ExposedRepr
++public import Metatheory.SystemF.Types
++
++@[expose] public section
+ 
+ namespace Metatheory.SystemF
+ 
+@@ -41,7 +45,8 @@
+   | tlam : Term → Term
+   /-- Type application (M [τ]) -/
+   | tapp : Term → Ty → Term
+-  deriving Repr, DecidableEq
++derive_exposed_repr Term
++deriving instance DecidableEq for Term
+ 
+ namespace Term
+ 
+--- a/Metatheory/SystemF/Typing.lean
++++ b/Metatheory/SystemF/Typing.lean
+@@ -31,8 +31,11 @@
+ - Pierce, "Types and Programming Languages" (2002), Chapter 23
+ - Girard, Lafont & Taylor, "Proofs and Types" (1989)
+ -/
+-
+-import Metatheory.SystemF.Terms
++module
++
++public import Metatheory.SystemF.Terms
++
++@[expose] public section
+ 
+ namespace Metatheory.SystemF
+ 
+--- a/Metatheory/SystemF/StrongReduction.lean
++++ b/Metatheory/SystemF/StrongReduction.lean
+@@ -7,9 +7,12 @@
+ `Metatheory.SystemF.Term.Step` is a weak/evaluation relation used for progress.
+ For strong normalization we work with the full relation `StrongStep` here.
+ -/
++module
+ 
+-import Metatheory.SystemF.Terms
+-import Metatheory.Rewriting.Basic
++public import Metatheory.SystemF.Terms
++public import Metatheory.Rewriting.Basic
++
++@[expose] public section
+ 
+ namespace Metatheory.SystemF
+ 

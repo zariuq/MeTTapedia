@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Loopless
+module
+
+public import Mettapedia.Combinatorics.Matching.Loopless
 
 /-!
 # Support neighbourhoods of coloured matching weights
@@ -6,6 +8,8 @@ import Mettapedia.Combinatorics.Matching.Loopless
 The support graph forgets colours and remembers whether some coloured entry over
 an unordered vertex pair is nonzero. Loop erasure preserves this graph.
 -/
+
+@[expose] public section
 
 namespace MatchingSupport
 

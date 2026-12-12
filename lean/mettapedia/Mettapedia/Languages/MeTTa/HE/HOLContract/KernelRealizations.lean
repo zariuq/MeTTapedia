@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Megalodon
-import Mettapedia.Languages.MeTTa.HE.HOLContract.MM0
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Guest
-import Mettapedia.Languages.MM0.Kernel.ProofComplexity
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Megalodon
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.MM0
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Guest
+public import Mettapedia.Languages.MM0.Kernel.ProofComplexity
 
 /-!
 # Agreement and structural cost of the three flat-contract realizations
@@ -17,6 +19,9 @@ running-time bounds: they exclude signature construction, type annotations,
 index bit lengths, equality cost and sharing. No native speed ranking follows
 from them alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

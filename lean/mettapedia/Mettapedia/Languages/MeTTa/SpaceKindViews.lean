@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceKindTheories
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKindTheories
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # Views of a space instance as morphisms
@@ -42,6 +44,9 @@ in turn (`through_comp`).
   every write is a snapshot: no later write changes what it reads
   (`snapshot_frozen`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

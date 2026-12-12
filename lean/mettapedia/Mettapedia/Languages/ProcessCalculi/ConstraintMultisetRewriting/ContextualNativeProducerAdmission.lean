@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBindingProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationInputs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBindingProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationInputs
 
 /-!
 # One native producer firing for every compiled body
@@ -12,6 +14,8 @@ solver firing exists at every budget. Source guard queries must
 additionally be attached before this is a source-admission comparison.
 No complete-body guard claim follows from this stage alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

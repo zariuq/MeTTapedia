@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWPolynomial
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWPolynomial
 
 /-!
 # Full future polynomial comparison with the wider contextual family
@@ -8,6 +10,9 @@ with the independently formed polynomial of its transported parameter.
 The comparison retains the complete branch table and has actual natural
 inverse maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

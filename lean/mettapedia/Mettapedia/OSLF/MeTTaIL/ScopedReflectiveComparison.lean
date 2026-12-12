@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-!
 # Source-selected comparison of captured name bodies
@@ -13,6 +15,8 @@ nor traverses an input term. The scoped matcher must separately retain exact
 dependency and ambient contexts and keep the first captured raw value.
 Compatibility with general occurrence substitutions is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

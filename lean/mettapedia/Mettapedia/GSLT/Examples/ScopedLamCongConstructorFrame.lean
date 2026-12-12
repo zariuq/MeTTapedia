@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedStepConstructorFrame
-import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedStepConstructorFrame
+public import Mettapedia.GSLT.Examples.ScopedLamCongExecution
 
 /-!
 # The authored LamCong firing contains a scoped child constructor
@@ -8,6 +10,9 @@ The general frame comparison is applied to the actual conditional-rule
 execution. Its child is requested in the one-variable context of the lambda
 body, with the selected premise event retained in the outer history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

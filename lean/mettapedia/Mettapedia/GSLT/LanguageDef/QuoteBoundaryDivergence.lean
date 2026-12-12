@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
-import Mettapedia.GSLT.LanguageDef.ContextSupport
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
 
 /-!
 # Two quotation boundaries, and why they must not be conflated
@@ -40,6 +42,9 @@ The divergence forces two indices exactly where one index would have to be
 canonicalized.  In `CommonRestorationApex` that happens only at the bare
 `parallel` constructor.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

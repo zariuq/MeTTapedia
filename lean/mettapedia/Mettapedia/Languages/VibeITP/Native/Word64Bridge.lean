@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64
-import Mettapedia.Languages.VibeITP.Spec.Kernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeWord64
+public import Mettapedia.Languages.VibeITP.Spec.Kernel
 
 /-!
 # Native unsigned primitives and Vibe-ITP's literal specification
@@ -15,6 +17,8 @@ natural-word guard used for binder offsets, bound-variable depth, and literal
 allocation length.  Storage allocation and complete source-function execution
 are not established here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

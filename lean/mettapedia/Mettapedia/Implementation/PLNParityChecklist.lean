@@ -1,14 +1,16 @@
-import Mettapedia.Implementation.MettaVerification
-import Mettapedia.NARS.TruthFunctions
-import Mettapedia.PLN.Evidence.PLN_KS_Bridge
-import Mettapedia.PLN.Evidence.PLNDerivedFromEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
-import Mettapedia.PLN.TruthValues.WMPLNDistributionalTruthFunctions
-import Mettapedia.Examples.PLN.WMPLNDistributionalExamples
-import Mettapedia.PLN.Comparisons.PeTTa.PeTTaLibPLNFormalAnalysis
+module
+
+public import Mettapedia.Implementation.MettaVerification
+public import Mettapedia.NARS.TruthFunctions
+public import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+public import Mettapedia.PLN.Evidence.PLNDerivedFromEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
+public import Mettapedia.PLN.TruthValues.WMPLNDistributionalTruthFunctions
+public import Mettapedia.Examples.PLN.WMPLNDistributionalExamples
+public import Mettapedia.PLN.Comparisons.PeTTa.PeTTaLibPLNFormalAnalysis
 
 /-!
 # PLN Parity Checklist (MeTTa / PLN Book / Lean)
@@ -189,6 +191,9 @@ Worked examples:
     `hypergeometric_20_10_10_cdf95_width_nonneg`,
     `hypergeometric_20_10_10_cdf95_bounds_in_unit`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Implementation.PLNParityChecklist
 end Mettapedia.Implementation.PLNParityChecklist

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsInterpretation
 
 /-!
 # Structural substitution and the dependent pair context
@@ -8,6 +10,9 @@ maps. Their object projection equations are derived from the constructor
 operations. Packing and unpacking use the existing native dependent-sum
 comprehension isomorphism and retain both supplied witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

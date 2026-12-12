@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalConstraintBounds
-import Mettapedia.Logic.Arithmetic.FourierMotzkinBudget
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalConstraintBounds
+public import Mettapedia.Logic.Arithmetic.FourierMotzkinBudget
 
 /-!
 # Anytime bounds for conditional credal queries
@@ -9,6 +11,8 @@ admissible models with positive support. A work budget limits arithmetic
 projection. The readout intersects new outer bounds with earlier ones.
 Exhaustive projection gives both attainable endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

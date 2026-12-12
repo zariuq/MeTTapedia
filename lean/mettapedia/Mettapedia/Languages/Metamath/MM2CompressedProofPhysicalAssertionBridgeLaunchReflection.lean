@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeLiveKeyReflection
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeLiveKeyReflection
 
 /-!
 # Physical bridge-key reflection across assertion launch
@@ -7,6 +9,9 @@ Source rows and exact authored additions share one pointwise invariant: any
 live representative at the normal-dispatch bridge key is the captured bridge
 itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

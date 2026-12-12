@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeReadout
-import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeReadout
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Actual operational edges with varying native certificates
@@ -11,6 +13,9 @@ Two supplied occurrence identifiers produce different native receipts with
 the same source, target and finite witness. Complete native event readout
 retains the identifier that scalar observation omits.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

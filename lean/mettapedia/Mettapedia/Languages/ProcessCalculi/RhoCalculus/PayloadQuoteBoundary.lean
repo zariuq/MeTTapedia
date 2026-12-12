@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.AdmissibleContexts
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.AdmissibleContexts
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
 /-!
 # An output payload is a delayed quote
@@ -27,6 +29,9 @@ This module checks this at the rule level for the pair `a!(0)` and `a!(*@0)`:
 As in `AdmissibleContexts.quoting_context_separates`, the separation is by a
 rule match; no bisimulation over the full rho calculus is constructed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

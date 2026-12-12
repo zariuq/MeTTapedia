@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.Parsing.HornGroundMatching
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Terms
-import Std.Data.String.ToInt
+module
+
+public import Mettapedia.GSLT.Parsing.HornGroundMatching
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Terms
+public import Std.Data.String.ToInt
 
 /-! # Fact syntax for finite Horn exchange
 
 The relation name and its arguments are data. Separate tags distinguish the
 facts in a snapshot from the facts published by the current round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

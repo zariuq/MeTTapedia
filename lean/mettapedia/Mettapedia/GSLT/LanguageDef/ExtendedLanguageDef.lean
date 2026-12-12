@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
 
 /-!
 # Language definitions with compositional extension layers
@@ -39,6 +41,8 @@ extendedLanguageDef!
 The notation expands only to `ExtendedLanguageDef.addLayer`; it introduces no
 second representation and supports any finite number of compositional layers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -183,15 +187,15 @@ macro_rules
 
 namespace ExtendedLanguageDefSyntaxCanary
 
-private def base : LanguageDef :=
+def base : LanguageDef :=
   LanguageDef.empty "three-layer-authoring-canary"
 
-private def marker : ProofCalculus :=
+def marker : ProofCalculus :=
   { judgments := [{ head := "Marked", arity := 0 }] }
 
 /-- Positive: the notation accepts any finite nonempty layer sequence and
 retains the written, left-associated order. -/
-private def threeLayers :
+def threeLayers :
     ExtendedLanguageDef
       ((calculusLayer.product calculusLayer).product calculusLayer) :=
   extendedLanguageDef! base
@@ -208,7 +212,7 @@ private def threeLayers :
       ((ProofCalculus.empty, ProofCalculus.empty), marker) :=
   rfl
 
-private def threeEmptyLayers :
+def threeEmptyLayers :
     ExtendedLanguageDef
       ((calculusLayer.product calculusLayer).product calculusLayer) :=
   extendedLanguageDef! base

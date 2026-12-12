@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86BranchGate
-import Mettapedia.Machines.TIsa.X86BlockCompiler
-import Mettapedia.Machines.TIsa.X86UnconditionalJump
-import Mettapedia.Machines.TIsa.X86WordLibrary
+module
+
+public import Mettapedia.Machines.TIsa.X86BranchGate
+public import Mettapedia.Machines.TIsa.X86BlockCompiler
+public import Mettapedia.Machines.TIsa.X86UnconditionalJump
+public import Mettapedia.Machines.TIsa.X86WordLibrary
 
 /-!
 # Conditional layout and native composition of certified source blocks
@@ -25,6 +27,9 @@ conditional over certified straight-line arms; recursive control/loops, full
 admission/hosting and public return/ABI remain separate obligations. Source
 control-token firings are related to the gate in X86BranchGate.realizes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -467,14 +472,14 @@ theorem word_correct (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers
 namespace Controls
 open X86WordLibrary
 
-private def yes : X86BlockCompiler.Program Instruction := Prog.prim (.binary 0 2 1 1 (by decide))
-private def no : X86BlockCompiler.Program Instruction := Prog.prim (.binary 1 2 1 1 (by decide))
-private def values (choice : Bool) (register : Fin 12) : Word :=
+def yes : X86BlockCompiler.Program Instruction := Prog.prim (.binary 0 2 1 1 (by decide))
+def no : X86BlockCompiler.Program Instruction := Prog.prim (.binary 1 2 1 1 (by decide))
+def values (choice : Bool) (register : Fin 12) : Word :=
   if register = 0 then 8192 else if register = 1 then 0xffffffffffffffff#64
   else if register = 7 then booleanWord choice else 0
-private def finalValues (choice : Bool) : Fin 12 → Word :=
+def finalValues (choice : Bool) : Fin 12 → Word :=
   Function.update (values choice) 2 (if choice then 0xfffffffffffffffe#64 else 0)
-private def raw : List Nat :=
+def raw : List Nat :=
   [0x4d,0x85,0xdb,0x0f,0x84,14,0,0,0,
     0x49,0x89,0xf6,0x49,0x01,0xf6,0x4c,0x89,0xf2,
     0xe9,9,0,0,0,
@@ -487,14 +492,14 @@ theorem compiled_bytes : code (wordCompatible 7).condition
   rw [binaryBytes_exact, binaryBytes_exact]
   rfl
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 32).map fun index => (4096 + index, BitVec.ofNat 8 ((raw[index]?).getD 0))
 
-private noncomputable def before (choice : Bool) : State :=
+noncomputable def before (choice : Bool) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -607,7 +612,7 @@ theorem conditional_wraparound (other : OtherOpcodeHandlers) (extra : OtherTwoBy
     have preserved := prefixes count within reached executed
     exact ⟨preserved.lookup 4 (by decide), preserved.lookup 7 (by decide), fun address => preserved.memory address (by simp [spec])⟩
 
-private noncomputable def changed (choice : Bool) : State :=
+noncomputable def changed (choice : Bool) : State :=
   { before choice with mem := (before choice).mem.insert 4101 (15#8) }
 
 theorem changed_jump_rejected (choice : Bool) : ¬codeLoaded (changed choice) 4096 raw := by

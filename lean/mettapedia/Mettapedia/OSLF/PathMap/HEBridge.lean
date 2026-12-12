@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.UnitBridge
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.UnitBridge
 
 /-!
 # PathMap ↔ HE Bag/Support Bridge
@@ -39,6 +41,9 @@ of the support. Multiplicity lives in a separate layer.
 - UnitBridge.lean: FTrie Unit ↔ path sets
 - Fujita/Smarandache: reduced superhypergroup = support quotient
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.HEBridge
 

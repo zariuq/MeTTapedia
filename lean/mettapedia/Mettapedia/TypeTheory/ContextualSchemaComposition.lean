@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSchemaTelescopes
+module
+
+public import Mettapedia.TypeTheory.ContextualSchemaTelescopes
 
 /-!+# Opening dependent schemas in stages
 
@@ -7,6 +9,8 @@ recursive tuple operation. Splitting reverses that operation. The actual
 substitution obtained from the combined tuple equals the substitution
 obtained by opening the two telescopes in stages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

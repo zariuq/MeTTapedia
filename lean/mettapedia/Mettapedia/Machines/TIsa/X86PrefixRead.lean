@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86EffectiveFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86EffectiveFetch
 
 /-!
 # Reading a REX prefix and MOV opcode in the pinned Sail scanner
@@ -8,6 +10,9 @@ The REX classification covers both word widths and every physical register
 pair. Pointer advancement requires the signed canonical-address bounds.
 The concrete controls check the returned REX byte and a truncated code image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -154,13 +159,13 @@ theorem scan_missing_opcode (state : State) (address : BitVec 48)
 
 namespace Controls
 
-private def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def mapped : State :=
+def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def mapped : State :=
   ⟨(((∅ : Std.ExtDHashMap Register RegisterType).insert .app_view true).insert .rip (0x1000#64)).insert
       .seg_hidden_attrs attributes,
     (), ((∅ : Std.ExtHashMap Nat (BitVec 8)).insert 4096 (0x48#8)).insert 4097 (0x89#8), (), 0, #[]⟩
 
-private def packetPrefix : BitVec 52 := Functions._update_prefixes_num
+def packetPrefix : BitVec 52 := Functions._update_prefixes_num
   (Functions._update_prefixes_nxt (0#52) (0x89#8)) (1#4)
 
 theorem read_packet : (Functions.get_prefixes .Mode_64bit (0x1000#48) (0#52) (0#8) 15).run mapped =
@@ -181,7 +186,7 @@ theorem wrong_rex_refused :
   have bytes := congrArg Prod.snd (EStateM.Result.ok.inj wrong).1
   exact (by decide : (0x48#8) ≠ (0x49#8)) bytes
 
-private def truncated : State :=
+def truncated : State :=
   { mapped with mem := (∅ : Std.ExtHashMap Nat (BitVec 8)).insert 4096 (0x48#8) }
 
 theorem missing_opcode :

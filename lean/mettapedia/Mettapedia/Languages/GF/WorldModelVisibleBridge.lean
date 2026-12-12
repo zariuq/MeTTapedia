@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.VisibleLayer
-import Mettapedia.OSLF.QuantifiedFormula2
+module
+
+public import Mettapedia.Languages.GF.VisibleLayer
+public import Mettapedia.OSLF.QuantifiedFormula2
 
 /-!
 # Store-Aware Semantic Bridge: VisibleLayer ↔ BinaryEvidence Semantics
@@ -30,6 +32,9 @@ to evidence-valued quantified semantics (`qsemE2`) via **store-native** evaluati
 - Montague, "The Proper Treatment of Quantification" (1973) — scope ordering
 - Kamp, "A Theory of Truth and Semantic Representation" (1981) — DRT anaphora
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.WorldModelVisibleBridge
 

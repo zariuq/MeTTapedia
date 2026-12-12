@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Translation
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Translation
 
 /-!
 # The engine's value is reached by the table
@@ -28,6 +30,9 @@ matches; the rule of that equation is in the table and fires.  What an
 overlap costs is not the engine's value: it is that the table reaches other
 terms as well (`NormalForms.lean`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

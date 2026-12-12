@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A shared retained-storage budget for optional indexes
@@ -15,6 +17,8 @@ candidate-array ownership, scope validation and the producer's index-soundness
 law remain separate obligations. Native bookkeeping must keep its running
 byte ledger equal to these weights for each constant-time budget check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

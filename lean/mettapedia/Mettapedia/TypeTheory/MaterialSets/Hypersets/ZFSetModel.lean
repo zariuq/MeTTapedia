@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
-import Mettapedia.TypeTheory.MaterialSets.Instances.ZFSet
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
+public import Mettapedia.TypeTheory.MaterialSets.Instances.ZFSet
 
 /-!
 # The well-founded part and the `ZFSet` model of the membership interface
@@ -18,6 +20,8 @@ interface, the well-founded hypersets and `Instances.ZFSetModel`:
 Dependent replacement in the `ZFSet` model is defined through `Classical.allZFSetDefinable`, so
 `equiv_image` depends on `Classical.choice`. The other statements do not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

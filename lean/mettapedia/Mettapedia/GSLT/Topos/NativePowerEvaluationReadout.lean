@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.NativePowerApplicationComparison
-import Mettapedia.GSLT.Topos.NativePowerContextComparison
+module
+
+public import Mettapedia.GSLT.Topos.NativePowerApplicationComparison
+public import Mettapedia.GSLT.Topos.NativePowerContextComparison
 
 /-!
 # Predicate application retains local power evaluation
@@ -9,6 +11,9 @@ The evaluation body is the existing dependent-product counit, and its
 truth readout is exactly membership in that local predicate. This compares
 independently constructed evaluators, including every generalized argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

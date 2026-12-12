@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Monotone
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.PositiveTell
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Monotone
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.PositiveTell
 
 /-!
 # A necessary condition for switching, on the step of rule instances: an absence or count check, or a shared unknown
@@ -40,6 +42,9 @@ firing whose information mentions the neighbour's unknown (`tell_shares_with_nei
 control: beside a neighbour whose knowledge constrains another unknown, the same request succeeds,
 by the theorem (`tell_beside_other`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

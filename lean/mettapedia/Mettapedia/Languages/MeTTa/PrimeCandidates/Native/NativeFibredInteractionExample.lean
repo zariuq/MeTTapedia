@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
-import Mettapedia.GSLT.Dynamics.InteractionEventValuation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeAgentInteractionExample
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
+public import Mettapedia.GSLT.Dynamics.InteractionEventValuation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeAgentInteractionExample
 
 /-!
 # candidate-native fibred parallel interaction
@@ -19,6 +21,9 @@ factorization is the license.  The concrete Cost-rho route is supplied by
 returns the separation certificate from which the product square and
 one-wave schedule are derived.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeFibredInteractionExample

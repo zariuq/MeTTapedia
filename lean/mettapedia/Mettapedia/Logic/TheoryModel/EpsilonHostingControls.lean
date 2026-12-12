@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TheoryModel.EpsilonHosting
-import Mettapedia.Logic.TheoryModel.IdentityProofs
-import Mettapedia.Logic.TheoryModel.InstitutionBridge
+module
+
+public import Mettapedia.Logic.TheoryModel.EpsilonHosting
+public import Mettapedia.Logic.TheoryModel.IdentityProofs
+public import Mettapedia.Logic.TheoryModel.InstitutionBridge
 
 /-!
 # ε-hosting: comorphisms and controls
@@ -30,6 +32,8 @@ every weighting and theory (`zeroHosts_of_coversModelsUpToIso`).
 The zero-hosting results for the ladder decide `uip` and `connected` for an
 arbitrary structure; they use `Classical.em` deliberately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

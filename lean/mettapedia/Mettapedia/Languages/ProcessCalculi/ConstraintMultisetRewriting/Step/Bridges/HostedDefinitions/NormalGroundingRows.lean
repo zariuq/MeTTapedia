@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingPatterns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompilation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingPatterns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompilation
 
 /-!
 # Actual generated native rows preserve ground source calls
@@ -9,6 +11,9 @@ padding elsewhere. Equality of left instances determines those used slots
 and the continuation, so every target family gets the same right instance.
 The complete native body stays literal data, including beneath binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -55,9 +60,9 @@ theorem generated_grounding (entry : RowCompilation.Entry)
           intro template member
           obtain ⟨index, _, rfl⟩ := List.mem_map.mp member
           by_cases used : 0 < AlgebraicSchema.variableMultiplicity index entry.2.1
-          · rw [if_pos used]
+          · rw [ite_eq_left used]
             exact recovered index used
-          · rw [if_neg used]
+          · rw [ite_eq_right used]
             simp only [instantiate_literal]
         simp only [RowCompiler.active, RuleBuilder.instantiate_node, List.map_cons, List.map_nil,
           instantiate_literal, sameEnvironment, fields.2.2]

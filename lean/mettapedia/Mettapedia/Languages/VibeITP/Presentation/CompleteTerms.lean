@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteLists
-import Mettapedia.Languages.VibeITP.Presentation.SoundAdmissions
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteLists
+public import Mettapedia.Languages.VibeITP.Presentation.SoundAdmissions
 
 /-!
 # Constructive term-formation and annotation witnesses
@@ -9,6 +11,9 @@ Formation checks the actual word bounds, argument counts and recursively
 formed arguments. Annotation witnesses also apply to terms without a formation
 assumption, when their explicit binder lists have the matching length.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

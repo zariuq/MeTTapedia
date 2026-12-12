@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredC
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredC
 
 /-!
 # Lifecycle qualification for source-derived call-guard bodies
@@ -7,6 +9,9 @@ Each theorem below evaluates exactly one authored source occurrence.  Keeping
 these certificates separate bounds elaboration while preserving an explicit,
 auditable correspondence between source rules and StructuredC bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

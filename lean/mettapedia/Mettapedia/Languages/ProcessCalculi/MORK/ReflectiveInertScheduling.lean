@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertFiring
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertFiring
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 
 /-!
 # Scheduling after an inert reflective probe
@@ -7,6 +9,9 @@ import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 This interface composes remove-before-interpret semantics without expanding
 the concrete space produced by the probe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

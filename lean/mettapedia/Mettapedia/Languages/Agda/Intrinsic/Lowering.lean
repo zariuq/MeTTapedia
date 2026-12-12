@@ -1,6 +1,9 @@
-import Mettapedia.Languages.Agda.Intrinsic.Rules
-import Mettapedia.Languages.Agda.Intrinsic.Rendering
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Rules
+public import Mettapedia.Languages.Agda.Intrinsic.Rendering
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+import all Init.Data.Repr
 
 /-!
 # Lowering the authored operational table to contextual rule execution
@@ -15,6 +18,9 @@ The declaration checks below validate every output rule. The complete
 semantic comparison of this compiler with the intrinsic interpretation is
 separate from declaration validity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -93,7 +99,7 @@ def premise? {Γ : Ctx Authored.schema} (index : Nat)
       ⟨premise.binders.map (fun _ => termType), termType, source.pattern, target.pattern⟩,
     atSite (.premise index 0 0) source ++ atSite (.premise index 0 1) target)
 
-private def rule? (index : Nat) (rule : Rule sig metas) : Option RewriteRule := do
+def rule? (index : Nat) (rule : Rule sig metas) : Option RewriteRule := do
   if !rule.conclusion.ctx.isEmpty then none else do
     let source ← schema? rule.conclusion.lhs
     let target ← schema? rule.conclusion.rhs

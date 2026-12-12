@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
 
 /-! Application scheduling preserves corresponding pending occurrences,
 including a stopped argument and the untried siblings behind it. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripke
-import Mettapedia.OSLF.NativeTypes.Executable.ContextualControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripke
+public import Mettapedia.OSLF.NativeTypes.Executable.ContextualControls
 
 /-!
 # Controls: certificates refute native formulas
@@ -22,6 +24,9 @@ proves formulas without negation and diamonds.
   reachability verdicts of the λ controls, with β at the root and with β anywhere
   (`clean_never_errs_as_formula`, `clean_stays_clean_as_formula`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

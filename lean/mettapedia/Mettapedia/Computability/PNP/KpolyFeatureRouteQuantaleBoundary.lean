@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
+module
+
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
 
 /-!
 # Kpoly feature-route and weakness boundary
@@ -10,6 +12,8 @@ Boolean rule exactly when it separates the exact-visible surface.  On the
 weakness side, any feature classifier with positive advantage must separate a
 positive-weight involution pair.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

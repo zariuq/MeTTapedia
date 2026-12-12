@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFiniteContext
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedBaseChange
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFiniteContext
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedBaseChange
 
 /-!
 # Base change for rule-local acted firing trees
@@ -8,6 +10,9 @@ A binding-clone interpretation maps the selected local rule valuation and
 every premise under its declared binders. An event-variable leaf retains its
 original variable position and its contextual substitution arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

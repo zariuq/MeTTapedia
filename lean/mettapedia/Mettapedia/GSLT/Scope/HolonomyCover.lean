@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Scope.Holonomy
-import Mathlib.Algebra.Group.End
-import Mathlib.Algebra.Group.Subgroup.Lattice
+module
+
+public import Mettapedia.GSLT.Scope.Holonomy
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.Group.Subgroup.Lattice
 
 /-!
 # Disparity, individuation and identification
@@ -117,6 +119,8 @@ descend (`quotientTranslate`), and the quotient has trivial holonomy
   (`Apart.empty_register_without_gluing`), and the cover from one index
   misses the view at the other (`Apart.fibre_empty`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

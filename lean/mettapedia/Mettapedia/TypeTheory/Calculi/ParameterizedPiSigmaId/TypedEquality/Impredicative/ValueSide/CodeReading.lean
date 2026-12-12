@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Carriers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.CodeConstants
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Carriers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.CodeConstants
 
 /-!
 # The code constants on the value side
@@ -19,6 +21,8 @@ have meanings at their carriers, in every world:
 * an equation, the identity candidate of the equality of the meanings of its
   arguments (`read_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

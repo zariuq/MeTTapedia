@@ -1,4 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
+@[expose] public section
 
 /-!
 # Carrier-only observations do not transport generated type codes
@@ -107,7 +112,7 @@ def substitutedInput : ContextualUniverseCodes.Code Seeds observedSeedModel arro
   ContextualUniverseCodes.reindex Seeds observedSeedModel arrowCoding (PowerClassPresheafProducts.projection input.family) inputCode
 
 def laterComprehension : input.extension.base.Elements :=
-  ⟨later.1, ⟨later.2, PowerClassContextualMaterialization.Growing.futureArgument⟩⟩
+  { obj := later.1, val := ⟨later.2, PowerClassContextualMaterialization.Growing.futureArgument⟩ }
 
 theorem substituted_input_retains_cyclic_member :
     (((ContextualUniverseCodes.decodeFamily Seeds observedSeedModel arrowCoding substitutedInput).model laterComprehension).value
@@ -130,3 +135,5 @@ theorem comprehension_projection_not_injective :
   exact HSet.empty_ne_quineAtom (empty.symm.trans (values.symm.trans cyclic_leaf_shape))
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodeControls
+
+end

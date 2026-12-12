@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A lookup's key past the match trie's window gets an index
@@ -21,6 +23,8 @@ a lookup asks for both.  This file proves:
 * `lookups_quadratic` and `lookups_linear`: asking each of `n` such rows once
   costs `n * n` offered rows through the trie and `n` through the index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

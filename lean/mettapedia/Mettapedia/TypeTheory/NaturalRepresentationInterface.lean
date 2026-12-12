@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NaturalAlgebra
-import Mettapedia.TypeTheory.RouteTransportDiscriminator
+module
+
+public import Mettapedia.TypeTheory.NaturalAlgebra
+public import Mettapedia.TypeTheory.RouteTransportDiscriminator
 
 /-!
 # Coherent transport over natural-number presentations
@@ -15,6 +17,8 @@ The implementation factors through the initial natural algebra, and the index
 theorem proves that this action agrees with the supplied structured route.
 The semantic inverse need not be an executable decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

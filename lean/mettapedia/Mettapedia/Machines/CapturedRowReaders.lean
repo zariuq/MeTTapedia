@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RevisionedOccurrenceStore
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.RevisionedOccurrenceStore
+public import Mathlib.Tactic
 
 /-!
 # Captured row readers across representation mutations
@@ -15,6 +17,8 @@ Epoch adoption is also sound when the entire captured prefix is unchanged.
 That is a value-level condition; index coordinates and pointer lifetimes must
 be certified by a native implementation before it uses that alternative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

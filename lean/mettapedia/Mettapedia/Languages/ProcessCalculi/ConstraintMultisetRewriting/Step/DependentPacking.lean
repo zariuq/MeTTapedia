@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFibre
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFibre
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Packing telescopes: the simple fibre for every store
@@ -23,6 +25,8 @@ hypothesis (`Consumer.tiny_fibre`); the frame `x : g → g, y : Id (g → g) x x
 retract of a simple frame (`Consumer.dependent_frame_packed`). The candidate's universe tower has joins,
 so the theorem holds there too (`tower_fibre`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

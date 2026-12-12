@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
 
 /-!
 # Rule bodies have a finite data layout and a checked structural decoder
@@ -8,6 +10,8 @@ every term-bearing position, in the existing ruleTerms order. Decoding
 consumes that payload without interpreting its terms or inventing missing
 ones. A malformed payload fails; every encoded rule decodes to itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedConstructorRowClauses
-import Mettapedia.Languages.HOLLight.InterpretedCompilation
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorRowClauses
+public import Mettapedia.Languages.HOLLight.InterpretedCompilation
 
 /-!
 # Compiling a datatype spine with schematic motives and child conditions
@@ -10,6 +12,9 @@ and child condition. Explicit original-field row clauses remain hypotheses;
 no universally quantified arbitrary-condition method is assumed. The typed
 interpretation supplies the selected native carriers and operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

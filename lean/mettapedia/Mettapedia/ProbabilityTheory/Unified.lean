@@ -1,6 +1,8 @@
-import ProbabilityTheory.Cox
-import Mettapedia.ProbabilityTheory.Cox.Regraduation
-import Mettapedia.ProbabilityTheory.ImpreciseProbability
+module
+
+public import ProbabilityTheory.Cox
+public import Mettapedia.ProbabilityTheory.Cox.Regraduation
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability
 -- Note: BeliefFunctions and QuantumProbability imported separately
 
 /-!
@@ -11,6 +13,8 @@ labels proves agreement of those flags, not equivalence of theories or a
 probability-representation theorem. Concrete Cox regraduation and ordered
 combination are imported separately, with their actual hypotheses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Unified
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.VectorChildArrays
-import Mettapedia.Logic.HOL.IndexedVectorPositions
+module
+
+public import Mettapedia.Logic.HOL.VectorChildArrays
+public import Mettapedia.Logic.HOL.IndexedVectorPositions
 
 /-!
 # The constructed child array agrees with least vector lookup
@@ -9,6 +11,9 @@ vector, position and element. The six primitive premises retain the two
 distinct selection/recursion instances and the original constructor projections.
 No vector inversion, constructor injectivity or Peano separation is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

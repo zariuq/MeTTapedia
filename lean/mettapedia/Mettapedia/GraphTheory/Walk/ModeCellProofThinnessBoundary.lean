@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Walk.NativeTypeExamples
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalCellThinness
+module
+
+public import Mettapedia.GraphTheory.Walk.NativeTypeExamples
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalCellThinness
 
 /-!
 # Thin mode cells and proof-relevant graph walks are independent
@@ -15,6 +17,9 @@ modalities.  The graph proof-length observer fails to descend through a thin
 reflection of its proof fibre even while the operational-to-extensional factor
 cell remains inhabited in the locally thin mode theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

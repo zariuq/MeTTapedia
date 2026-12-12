@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayNeutralCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayNeutralCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
 
 /-!
 # Computation against independently supplied reduct certificates
@@ -17,6 +19,8 @@ Membership of the argument in the lambda's retained domain is explicit.
 Neither global semantic typing nor unrestricted conversion soundness is an
 assumption hidden in this comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

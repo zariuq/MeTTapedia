@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+module
+
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
 
 /-!
 # A recursive-element predicate at one declared root index
@@ -7,6 +9,8 @@ The predicate is an explicit section of the original root programme. Its
 retained beta proof returns the actual root-index judgment, so using it as
 an element guard does not replace root evidence by an unconnected predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

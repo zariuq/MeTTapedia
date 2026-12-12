@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionMembers
-import Mettapedia.OSLF.Framework.RedexPosition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionMembers
+public import Mettapedia.OSLF.Framework.RedexPosition
 
 /-! # Nested collection positions on existing Pattern syntax
 Ordered constructors and vectors expose operand numbers. A closed bag or
 set exposes members by their canonical value. Concrete port numbers below
 are local to the selected representative; they are not member identities
 stable across edits. Addressability alone is not evaluator permission. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionRoutes
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon BagStep canon_iff)

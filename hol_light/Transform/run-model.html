@@ -1,0 +1,309 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Transform calculus in HOL Light</title><style>body{max-width:1100px;margin:3rem auto;padding:0 1.5rem;font:17px/1.55 system-ui;color:#18232d;background:#fafbf8}h1{font-size:2rem}input{font:inherit;padding:.6rem;width:95%;margin:1rem 0}details{border-top:1px solid #ccd6ce;padding:1rem 0}summary{cursor:pointer;font-weight:600}small{font-weight:400;color:#596b62;margin-left:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace;background:white;padding:1rem;border-radius:6px}</style><h1>Transform calculus in HOL Light</h1><p>Definitions and theorems printed by HOL Light. The exported theorem derivations were replayed by CeTTa. This view is for reading; the HOLR certificate carries the proof evidence.</p><p>Notation: <code>!</code> for all; <code>?</code> exists; <code>\</code> lambda; <code>/\</code> and; <code>\/</code> or; <code>==&gt;</code> implies; <code>&lt;=&gt;</code> iff.</p><input id="filter" aria-label="Filter declarations" placeholder="Filter by name, module, or formula…"><details open><summary>Definition tc_enabled <small>core.ml</small></summary><pre>|- forall taken read made present.
+       tc_enabled present taken read made &lt;=&gt;
+       (forall occ. taken occ ==&gt; present occ) /\
+       (forall occ. read occ ==&gt; present occ) /\
+       (forall occ. ~(taken occ /\ read occ)) /\
+       (forall occ. made occ ==&gt; ~present occ)</pre></details>
+<details open><summary>Definition tc_fire <small>core.ml</small></summary><pre>|- forall present taken made occ.
+       tc_fire present taken made occ &lt;=&gt;
+       present occ /\ ~taken occ \/ made occ</pre></details>
+<details open><summary>Definition tc_models <small>core.ml</small></summary><pre>|- forall hom a store eq b act sigma.
+       tc_models hom eq act a b sigma store &lt;=&gt;
+       hom a b sigma /\
+       (forall x y. store x y ==&gt; eq b (act sigma x) (act sigma y))</pre></details>
+<details open><summary>Definition tc_solvable <small>core.ml</small></summary><pre>|- forall hom eq act a store.
+       tc_solvable hom eq act a store &lt;=&gt;
+       (exists b sigma. tc_models hom eq act a b sigma store)</pre></details>
+<details open><summary>Definition tc_entails <small>core.ml</small></summary><pre>|- forall hom eq act a store holds.
+       tc_entails hom eq act a store holds &lt;=&gt;
+       (forall b sigma.
+            tc_models hom eq act a b sigma store ==&gt; holds b sigma)</pre></details>
+<details open><summary>Definition tc_map_store <small>core.ml</small></summary><pre>|- forall store u v act e.
+       tc_map_store act e store u v &lt;=&gt;
+       (exists x y. store x y /\ u = act e x /\ v = act e y)</pre></details>
+<details open><summary>Definition tc_separates <small>core.ml</small></summary><pre>|- forall apart eq b act sigma.
+       tc_separates eq act b sigma apart &lt;=&gt;
+       (forall x y. apart x y ==&gt; ~eq b (act sigma x) (act sigma y))</pre></details>
+<details open><summary>Definition tc_solution <small>core.ml</small></summary><pre>|- forall hom a store eq act b sigma apart.
+       tc_solution hom eq act a store apart b sigma &lt;=&gt;
+       tc_models hom eq act a b sigma store /\
+       tc_separates eq act b sigma apart</pre></details>
+<details open><summary>Definition tc_preparable <small>core.ml</small></summary><pre>|- forall ready solution.
+       tc_preparable ready solution &lt;=&gt; ready /\ (exists s. solution s)</pre></details>
+<details open><summary>Definition tc_admits <small>core.ml</small></summary><pre>|- forall ready solution holds.
+       tc_admits ready solution holds &lt;=&gt;
+       tc_preparable ready solution /\ (forall s. solution s ==&gt; holds s)</pre></details>
+<details open><summary>Definition tc_faithful <small>core.ml</small></summary><pre>|- forall terms c act j eq b.
+       tc_faithful terms eq act b c j &lt;=&gt;
+       (forall x y.
+            terms b x /\ terms b y /\ eq c (act j x) (act j y) ==&gt; eq b x y)</pre></details>
+<details open><summary>Definition tc_covers <small>core.ml</small></summary><pre>|- forall store hom r settled terms a eq act e.
+       tc_covers terms hom eq act a r e store settled &lt;=&gt;
+       (forall b sigma.
+            tc_models hom eq act a b sigma store
+            ==&gt; (exists c j tau.
+                     hom b c j /\
+                     tc_faithful terms eq act b c j /\
+                     tc_models hom eq act r c tau settled /\
+                     (forall t.
+                          terms a t
+                          ==&gt; eq c (act j (act sigma t)) (act tau (act e t)))))</pre></details>
+<details open><summary>Definition tc_same_target_covers <small>core.ml</small></summary><pre>|- forall store hom r settled terms a eq act e.
+       tc_same_target_covers terms hom eq act a r e store settled &lt;=&gt;
+       (forall b sigma.
+            tc_models hom eq act a b sigma store
+            ==&gt; (exists tau.
+                     tc_models hom eq act r b tau settled /\
+                     (forall t.
+                          terms a t
+                          ==&gt; eq b (act sigma t) (act tau (act e t)))))</pre></details>
+<details open><summary>Definition tc_covering_family <small>core.ml</small></summary><pre>|- forall source branch recovery.
+       tc_covering_family source branch recovery &lt;=&gt;
+       (forall i r. branch i r ==&gt; (exists s. recovery s i r)) /\
+       (forall i r s. branch i r /\ recovery s i r ==&gt; source s) /\
+       (forall s. source s ==&gt; (exists i r. branch i r /\ recovery s i r))</pre></details>
+<details open><summary>Definition tc_prepares <small>core.ml</small></summary><pre>|- forall ready solution preparation.
+       tc_prepares ready solution preparation &lt;=&gt;
+       (forall f.
+            tc_preparable (ready f) (solution f)
+            ==&gt; (exists p. preparation f p))</pre></details>
+<details open><summary>Definition tc_move <small>core.ml</small></summary><pre>|- forall ready solution holds preparation w result f.
+       tc_move ready solution holds preparation result f w &lt;=&gt;
+       tc_admits (ready f) (solution f) (holds f) /\
+       (exists p. preparation f p /\ w = result f p)</pre></details>
+<details open><summary>Definition tc_sound <small>core.ml</small></summary><pre>|- forall after before back.
+       tc_sound before after back &lt;=&gt; (forall r. after r ==&gt; before (back r))</pre></details>
+<details open><summary>Definition tc_frames <small>frames.ml</small></summary><pre>|- forall objects identity comp hom terms eq act.
+       tc_frames objects terms hom eq act identity comp &lt;=&gt;
+       (forall a t. terms a t ==&gt; objects a) /\
+       (forall a b f. hom a b f ==&gt; objects a /\ objects b) /\
+       (forall a. objects a ==&gt; hom a a (identity a)) /\
+       (forall a b c f g. hom a b f /\ hom b c g ==&gt; hom a c (comp g f)) /\
+       (forall a b f t. hom a b f /\ terms a t ==&gt; terms b (act f t)) /\
+       (forall a t. terms a t ==&gt; act (identity a) t = t) /\
+       (forall a b c f g t.
+            hom a b f /\ hom b c g /\ terms a t
+            ==&gt; act (comp g f) t = act g (act f t)) /\
+       (forall a t. terms a t ==&gt; eq a t t) /\
+       (forall a x y. terms a x /\ terms a y /\ eq a x y ==&gt; eq a y x) /\
+       (forall a x y z.
+            terms a x /\ terms a y /\ terms a z /\ eq a x y /\ eq a y z
+            ==&gt; eq a x z) /\
+       (forall a b f x y.
+            hom a b f /\ terms a x /\ terms a y /\ eq a x y
+            ==&gt; eq b (act f x) (act f y))</pre></details>
+<details open><summary>Definition tc_store <small>frames.ml</small></summary><pre>|- forall store terms a.
+       tc_store terms a store &lt;=&gt;
+       (forall x y. store x y ==&gt; terms a x /\ terms a y)</pre></details>
+<details open><summary>Definition tc_prepared_effect <small>prepared.ml</small></summary><pre>|- forall read terms a hom m b old extension next act settle information after present taken made.
+       tc_prepared_effect terms hom act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after &lt;=&gt;
+       tc_store terms a old /\
+       tc_store terms m information /\
+       hom a m extension /\
+       hom m b settle /\
+       (forall x y.
+            old x y ==&gt; information (act extension x) (act extension y)) /\
+       (forall x y. next x y &lt;=&gt; tc_map_store act settle information x y) /\
+       (forall occ. after occ &lt;=&gt; tc_fire present taken made occ)</pre></details>
+<details open><summary>Definition tc_admitted_effect <small>prepared.ml</small></summary><pre>|- forall terms a b extension settle old next after shapes present taken read made hom eq act m information holds.
+       tc_admitted_effect terms hom eq act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       holds &lt;=&gt;
+       tc_prepared_effect terms hom act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after /\
+       shapes /\
+       tc_enabled present taken read made /\
+       tc_solvable hom eq act m information /\
+       tc_entails hom eq act m information holds</pre></details>
+<details open><summary>Definition tc_semantic_effect <small>semantic_effects.ml</small></summary><pre>|- forall read terms a extension old b next hom eq act m comp settle information after present taken made.
+       tc_semantic_effect terms hom eq act comp a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after &lt;=&gt;
+       tc_store terms a old /\
+       tc_store terms m information /\
+       tc_store terms b next /\
+       hom a m extension /\
+       hom m b settle /\
+       (forall c sigma.
+            tc_models hom eq act m c sigma information
+            ==&gt; tc_models hom eq act a c (comp sigma extension) old) /\
+       (forall c sigma.
+            tc_models hom eq act b c sigma next
+            ==&gt; tc_models hom eq act m c (comp sigma settle) information) /\
+       (forall occ. after occ &lt;=&gt; tc_fire present taken made occ)</pre></details>
+<details open><summary>Definition tc_exact_knowledge <small>semantic_effects.ml</small></summary><pre>|- forall m comp settle information hom eq act b next.
+       tc_exact_knowledge hom eq act comp m b settle information next &lt;=&gt;
+       (forall c sigma.
+            hom b c sigma /\
+            tc_models hom eq act m c (comp sigma settle) information
+            ==&gt; tc_models hom eq act b c sigma next)</pre></details>
+<details open><summary>Definition tc_prepared_event <small>admission.ml</small></summary><pre>|- forall preparation t result s f p.
+       tc_prepared_event preparation result s f p t &lt;=&gt;
+       preparation s f p /\ t = result s f p</pre></details>
+<details open><summary>Definition tc_admitted_event <small>admission.ml</small></summary><pre>|- forall preparation result t allow s f p.
+       tc_admitted_event preparation result allow s f p t &lt;=&gt;
+       tc_prepared_event preparation result s f p t /\ allow s f p</pre></details>
+<details open><summary>Definition tc_solution_preparation <small>admission.ml</small></summary><pre>|- forall ready solution witness s f p.
+       tc_solution_preparation ready solution witness s f p &lt;=&gt;
+       ready s f /\ (exists v. solution s f v) /\ witness s f p</pre></details>
+<details open><summary>Definition tc_guard_profile <small>admission.ml</small></summary><pre>|- forall solution holds s f p.
+       tc_guard_profile solution holds s f p &lt;=&gt;
+       (forall v. solution s f v ==&gt; holds s f p v)</pre></details>
+<details open><summary>Definition tc_profile_inclusion <small>admission.ml</small></summary><pre>|- forall preparation first second.
+       tc_profile_inclusion preparation first second &lt;=&gt;
+       (forall s f p. preparation s f p /\ first s f p ==&gt; second s f p)</pre></details>
+<details open><summary>Definition tc_path <small>runs.ml</small></summary><pre>|- (tc_path step [] s t &lt;=&gt; s = t) /\
+   (tc_path step (CONS event events) s t &lt;=&gt;
+    (exists u. step s event u /\ tc_path step events u t))</pre></details>
+<details open><summary>Definition tc_pullback <small>runs.ml</small></summary><pre>|- tc_pullback back [] value = value /\
+   tc_pullback back (CONS event events) value =
+   back event (tc_pullback back events value)</pre></details>
+<details open><summary>Definition tc_observes <small>runs.ml</small></summary><pre>|- forall step events s answer observe.
+       tc_observes step observe events s answer &lt;=&gt;
+       (exists t. tc_path step events s t /\ answer = observe t)</pre></details>
+<details open><summary>Definition tc_simulates <small>runs.ml</small></summary><pre>|- forall step target label encode.
+       tc_simulates step target encode label &lt;=&gt;
+       (forall s event t.
+            step s event t ==&gt; target (encode s) (label event) (encode t))</pre></details>
+<details open><summary>Definition tc_bisimulation <small>runs.ml</small></summary><pre>|- forall target step relation.
+       tc_bisimulation step target relation &lt;=&gt;
+       (forall s u event t.
+            relation s u /\ step s event t
+            ==&gt; (exists v. target u event v /\ relation t v)) /\
+       (forall s u event v.
+            relation s u /\ target u event v
+            ==&gt; (exists t. step s event t /\ relation t v))</pre></details>
+<details open><summary>Definition tc_absent <small>runs.ml</small></summary><pre>|- forall present region.
+       tc_absent present region &lt;=&gt;
+       (forall occ. ~(present occ /\ region occ))</pre></details>
+<details open><summary>Theorem TC_RUN_LIST_SEPARATION <small>run_interpretation.ml</small></summary><pre>|- forall h t. ~(CONS h t = [])</pre></details>
+<details open><summary>Theorem TC_RUN_LIST_INJECTIVITY <small>run_interpretation.ml</small></summary><pre>|- forall h1 h2 t1 t2. CONS h1 t1 = CONS h2 t2 &lt;=&gt; h1 = h2 /\ t1 = t2</pre></details>
+<details open><summary>Theorem TC_RUN_LIST_INDUCTION <small>run_interpretation.ml</small></summary><pre>|- forall P. P [] /\ (forall h t. P t ==&gt; P (CONS h t)) ==&gt; (forall l. P l)</pre></details>
+<details open><summary>Theorem TC_RUN_PATH_NIL <small>run_interpretation.ml</small></summary><pre>|- forall step s t. tc_path step [] s t &lt;=&gt; s = t</pre></details>
+<details open><summary>Theorem TC_RUN_PATH_CONS <small>run_interpretation.ml</small></summary><pre>|- forall step event events s t.
+       tc_path step (CONS event events) s t &lt;=&gt;
+       (exists u. step s event u /\ tc_path step events u t)</pre></details>
+<details open><summary>Theorem TC_RUN_PULLBACK_NIL <small>run_interpretation.ml</small></summary><pre>|- forall back value. tc_pullback back [] value = value</pre></details>
+<details open><summary>Theorem TC_RUN_PULLBACK_CONS <small>run_interpretation.ml</small></summary><pre>|- forall back event events value.
+       tc_pullback back (CONS event events) value =
+       back event (tc_pullback back events value)</pre></details>
+<details open><summary>Theorem TC_INTERPRET_IDENTITY <small>interpretation_definitions.ml</small></summary><pre>|- I = (\x. x)</pre></details>
+<details open><summary>Theorem TC_INTERPRET_FIRE <small>interpretation_definitions.ml</small></summary><pre>|- forall present taken made occ.
+       tc_fire present taken made occ &lt;=&gt;
+       present occ /\ ~taken occ \/ made occ</pre></details>
+<details open><summary>Theorem TC_INTERPRET_MODELS <small>interpretation_definitions.ml</small></summary><pre>|- forall hom a store eq b act sigma.
+       tc_models hom eq act a b sigma store &lt;=&gt;
+       hom a b sigma /\
+       (forall x y. store x y ==&gt; eq b (act sigma x) (act sigma y))</pre></details>
+<details open><summary>Theorem TC_INTERPRET_SOLVABLE <small>interpretation_definitions.ml</small></summary><pre>|- forall hom eq act a store.
+       tc_solvable hom eq act a store &lt;=&gt;
+       (exists b sigma. tc_models hom eq act a b sigma store)</pre></details>
+<details open><summary>Theorem TC_INTERPRET_MAP_STORE <small>interpretation_definitions.ml</small></summary><pre>|- forall store u v act e.
+       tc_map_store act e store u v &lt;=&gt;
+       (exists x y. store x y /\ u = act e x /\ v = act e y)</pre></details>
+<details open><summary>Theorem TC_INTERPRET_FRAMES <small>interpretation_definitions.ml</small></summary><pre>|- forall objects identity comp hom terms eq act.
+       tc_frames objects terms hom eq act identity comp &lt;=&gt;
+       (forall a t. terms a t ==&gt; objects a) /\
+       (forall a b f. hom a b f ==&gt; objects a /\ objects b) /\
+       (forall a. objects a ==&gt; hom a a (identity a)) /\
+       (forall a b c f g. hom a b f /\ hom b c g ==&gt; hom a c (comp g f)) /\
+       (forall a b f t. hom a b f /\ terms a t ==&gt; terms b (act f t)) /\
+       (forall a t. terms a t ==&gt; act (identity a) t = t) /\
+       (forall a b c f g t.
+            hom a b f /\ hom b c g /\ terms a t
+            ==&gt; act (comp g f) t = act g (act f t)) /\
+       (forall a t. terms a t ==&gt; eq a t t) /\
+       (forall a x y. terms a x /\ terms a y /\ eq a x y ==&gt; eq a y x) /\
+       (forall a x y z.
+            terms a x /\ terms a y /\ terms a z /\ eq a x y /\ eq a y z
+            ==&gt; eq a x z) /\
+       (forall a b f x y.
+            hom a b f /\ terms a x /\ terms a y /\ eq a x y
+            ==&gt; eq b (act f x) (act f y))</pre></details>
+<details open><summary>Theorem TC_INTERPRET_STORE <small>interpretation_definitions.ml</small></summary><pre>|- forall store terms a.
+       tc_store terms a store &lt;=&gt;
+       (forall x y. store x y ==&gt; terms a x /\ terms a y)</pre></details>
+<details open><summary>Theorem TC_INTERPRET_PREPARED_EFFECT <small>interpretation_definitions.ml</small></summary><pre>|- forall read terms a hom m b old extension next act settle information after present taken made.
+       tc_prepared_effect terms hom act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after &lt;=&gt;
+       tc_store terms a old /\
+       tc_store terms m information /\
+       hom a m extension /\
+       hom m b settle /\
+       (forall x y.
+            old x y ==&gt; information (act extension x) (act extension y)) /\
+       (forall x y. next x y &lt;=&gt; tc_map_store act settle information x y) /\
+       (forall occ. after occ &lt;=&gt; tc_fire present taken made occ)</pre></details>
+<details open><summary>Theorem TC_INTERPRET_SEMANTIC_EFFECT <small>interpretation_definitions.ml</small></summary><pre>|- forall read terms a extension old b next hom eq act m comp settle information after present taken made.
+       tc_semantic_effect terms hom eq act comp a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after &lt;=&gt;
+       tc_store terms a old /\
+       tc_store terms m information /\
+       tc_store terms b next /\
+       hom a m extension /\
+       hom m b settle /\
+       (forall c sigma.
+            tc_models hom eq act m c sigma information
+            ==&gt; tc_models hom eq act a c (comp sigma extension) old) /\
+       (forall c sigma.
+            tc_models hom eq act b c sigma next
+            ==&gt; tc_models hom eq act m c (comp sigma settle) information) /\
+       (forall occ. after occ &lt;=&gt; tc_fire present taken made occ)</pre></details>
+<details open><summary>Theorem TC_INTERPRET_EXACT_KNOWLEDGE <small>interpretation_definitions.ml</small></summary><pre>|- forall m comp settle information hom eq act b next.
+       tc_exact_knowledge hom eq act comp m b settle information next &lt;=&gt;
+       (forall c sigma.
+            hom b c sigma /\
+            tc_models hom eq act m c (comp sigma settle) information
+            ==&gt; tc_models hom eq act b c sigma next)</pre></details>
+<details open><summary>Theorem TC_INTERPRET_PREPARED_EVENT <small>interpretation_definitions.ml</small></summary><pre>|- forall preparation t result s f p.
+       tc_prepared_event preparation result s f p t &lt;=&gt;
+       preparation s f p /\ t = result s f p</pre></details>
+<details open><summary>Theorem TC_INTERPRET_ADMITTED_EVENT <small>interpretation_definitions.ml</small></summary><pre>|- forall preparation result t allow s f p.
+       tc_admitted_event preparation result allow s f p t &lt;=&gt;
+       tc_prepared_event preparation result s f p t /\ allow s f p</pre></details>
+<details open><summary>Theorem TC_INTERPRET_SOLUTION_PREPARATION <small>interpretation_definitions.ml</small></summary><pre>|- forall ready solution witness s f p.
+       tc_solution_preparation ready solution witness s f p &lt;=&gt;
+       ready s f /\ (exists v. solution s f v) /\ witness s f p</pre></details>
+<details open><summary>Theorem TC_INTERPRET_GUARD_PROFILE <small>interpretation_definitions.ml</small></summary><pre>|- forall solution holds s f p.
+       tc_guard_profile solution holds s f p &lt;=&gt;
+       (forall v. solution s f v ==&gt; holds s f p v)</pre></details>
+<details open><summary>Theorem TC_INTERPRET_PROFILE_INCLUSION <small>interpretation_definitions.ml</small></summary><pre>|- forall preparation first second.
+       tc_profile_inclusion preparation first second &lt;=&gt;
+       (forall s f p. preparation s f p /\ first s f p ==&gt; second s f p)</pre></details><script>document.getElementById("filter").addEventListener("input",function(){const q=this.value.toLowerCase();document.querySelectorAll("details").forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(q));});</script></html>

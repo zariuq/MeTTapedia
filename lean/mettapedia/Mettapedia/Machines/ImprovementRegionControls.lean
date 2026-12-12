@@ -1,6 +1,8 @@
-import Mettapedia.Machines.LatticeRelaxationClosure
-import Mettapedia.Machines.RelaxationAdjacency
-import Mettapedia.Machines.KeyedImprovementTransactions
+module
+
+public import Mettapedia.Machines.LatticeRelaxationClosure
+public import Mettapedia.Machines.RelaxationAdjacency
+public import Mettapedia.Machines.KeyedImprovementTransactions
 
 /-!
 # Controls delimiting the keyed-improvement region
@@ -11,6 +13,8 @@ enqueue and non-strict guards exhibit premature quiescence and endless churn.
 Negative weights, finite infinity sentinels, stale reads and changed graphs
 remain outside the proved static nonnegative region.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

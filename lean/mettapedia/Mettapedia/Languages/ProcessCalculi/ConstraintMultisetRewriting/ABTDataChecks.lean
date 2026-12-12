@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ABTProtectedParameters
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ABTProtectedParameters
 
 /-!
 # Boolean data conditions as ordinary ABT equality checks
@@ -9,6 +11,9 @@ action fixes both codes. This proves the representation law; an application
 must still retain and justify the computation that produced its decision.
 An independently supplied true code has no such computational provenance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

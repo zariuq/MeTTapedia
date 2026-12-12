@@ -1,9 +1,11 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.EvidenceContexts
-import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.EvidenceContexts
+public import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Sanity theorems for distinction, pattern and resonance
@@ -38,6 +40,8 @@ of `HS4.02` are in `Ledger` (rational observers); this module adds the rest.
   max-product quantale and breaks expectation; the square root breaks metric
   coherence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

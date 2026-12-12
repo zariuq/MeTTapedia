@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
 
 /-!
 # Sorted authored equation instances at the root of a free-variable context
@@ -11,6 +13,9 @@ value under no binder of the equation.  This relation feeds the generated
 equation theory; it changes neither the authored equation matcher nor the
 disciplined theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

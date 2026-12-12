@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingFacts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingFacts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
 
 /-!
 # Induction over the admitted inductive sorts of a reading
@@ -21,6 +23,8 @@ recursor's case type at the code motive (`Laws.equal_holds_caseCode`), so the
 realization is typed at the decoding of the code of the induction principle
 (`AdmittedInductive.realization_typed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

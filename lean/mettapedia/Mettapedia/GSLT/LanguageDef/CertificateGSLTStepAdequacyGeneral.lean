@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepTraceLanguage
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepTraceLanguage
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 
 /-!
 # General trace adequacy: the adequate fragment of direct trace languages
@@ -34,6 +36,9 @@ checked `Step`/`Steps` derivations from checker-well-formed sources
 correspond exactly to declarative `langReduces` steps and their
 reflexive-transitive closure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

@@ -1,17 +1,19 @@
-import Mettapedia.OSLF.Main
-import Mettapedia.OSLF.Framework.GeneratedLayerAdjunction
-import Mettapedia.OSLF.Framework.LogicalMetric
-import Mettapedia.OSLF.Framework.ScopeStratum
-import Mettapedia.OSLF.Framework.ObserverIdempotence
-import Mettapedia.OSLF.Framework.TypeFormerExtension
-import Mettapedia.Documentation.SourceLedgers.FindingMind
-import Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting
-import Mettapedia.GSLT.Examples.AuthoredRuleSorting
-import Mettapedia.GSLT.Meredith.Bisimulation
-import Mettapedia.GSLT.Logic.HigherOrderBisimulation
-import Mettapedia.GSLT.Logic.HigherOrderContextClosureControls
-import Mettapedia.OSLF.Syntax.OperatorInterpretationRegression
-import Mettapedia.OSLF.Framework.ContextualModalSignatureTransport
+module
+
+public import Mettapedia.OSLF.Main
+public import Mettapedia.OSLF.Framework.GeneratedLayerAdjunction
+public import Mettapedia.OSLF.Framework.LogicalMetric
+public import Mettapedia.OSLF.Framework.ScopeStratum
+public import Mettapedia.OSLF.Framework.ObserverIdempotence
+public import Mettapedia.OSLF.Framework.TypeFormerExtension
+public import Mettapedia.Documentation.SourceLedgers.FindingMind
+public import Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting
+public import Mettapedia.GSLT.Examples.AuthoredRuleSorting
+public import Mettapedia.GSLT.Meredith.Bisimulation
+public import Mettapedia.GSLT.Logic.HigherOrderBisimulation
+public import Mettapedia.GSLT.Logic.HigherOrderContextClosureControls
+public import Mettapedia.OSLF.Syntax.OperatorInterpretationRegression
+public import Mettapedia.OSLF.Framework.ContextualModalSignatureTransport
 
 /-!
 # Referenced constructions and their axiom trails
@@ -25,6 +27,8 @@ This module proves neither completeness of the development nor fidelity to a
 source theorem. Such claims require auditing the actual statements, explicit
 hypotheses, instances, negative controls and operational correspondence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.DeliverableAudit
 

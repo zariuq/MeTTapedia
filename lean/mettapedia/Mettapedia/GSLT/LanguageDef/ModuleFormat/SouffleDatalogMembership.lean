@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogKernel
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogKernel
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-! Source membership is implemented by the actual authored set-pattern rule.
 The result is uniform in the fact store, rather than a finite fixture claim. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

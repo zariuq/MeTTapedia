@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortSchedule
 
 /-!
 # Read a certified machine trace as an HE execution
@@ -9,6 +11,9 @@ Every machine publication in a finite schedule built with licensed port answers 
 step, even when the condition service omits unsupported replies. The proof covers the actual
 sequence of published stores. This direction does not need coverage of unobserved branches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

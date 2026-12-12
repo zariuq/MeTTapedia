@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationFundedRedex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationFundedRedex
 
 /-!
 # Canonical runtime entry for the generated whole activation at the nil channel
@@ -8,6 +10,9 @@ contact at the nil channel, and its firing (`CodeImage.canonical_entry_path_rhs`
 `ConfigImage.funded_redex_fires_readback` with whole funding and an empty frame. Literal raw
 endpoint equality is kept separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

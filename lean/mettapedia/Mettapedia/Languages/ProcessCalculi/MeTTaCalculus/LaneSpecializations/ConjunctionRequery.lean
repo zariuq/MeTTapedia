@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.LaneSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.LaneSpecialization
 
 /-!
 # A conjunction re-queried after effects (the PeTTa lane) against the snapshot (the transform)
@@ -23,6 +25,8 @@ for each of them the rows of `q` come from the store as the earlier answers' eff
 The model is generic: rows are any functions of the store, so the theorem holds for every matcher
 and every term layer. Only the effects' region matters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

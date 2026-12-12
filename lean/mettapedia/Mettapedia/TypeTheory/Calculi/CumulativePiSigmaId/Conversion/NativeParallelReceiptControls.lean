@@ -1,5 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptSubstitution
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelSubstitution
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceipt
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceipt
 
 /-!
 # Native parallel replay with converted metadata and binding
@@ -9,6 +18,9 @@ five non-reflexive metadata certificates. The open nil example is instantiated
 with a reducing argument, then exercised beneath a binder. Changed witnesses,
 wrong results and captured variables fail the same authored checker.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

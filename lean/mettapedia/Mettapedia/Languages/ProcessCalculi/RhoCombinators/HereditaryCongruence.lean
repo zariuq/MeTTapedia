@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Occupancy
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
-import Mettapedia.GSLT.Logic.SpatialCharacteristic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Occupancy
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
+public import Mettapedia.GSLT.Logic.SpatialCharacteristic
 
 /-!
 # Hereditary structural congruence
@@ -24,6 +26,8 @@ The thirteen constructor congruences are one rule, stated through the shape
 and argument view of an atom: an atom is its shape applied to its arguments,
 and `rebuild` witnesses that the view loses nothing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

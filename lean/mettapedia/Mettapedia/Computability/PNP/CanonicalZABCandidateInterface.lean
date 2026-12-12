@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactZABTargetInterface
-import Mettapedia.Computability.PNP.CanonicalZABTargetRoute
+module
+
+public import Mettapedia.Computability.PNP.ExactZABTargetInterface
+public import Mettapedia.Computability.PNP.CanonicalZABTargetRoute
 
 /-!
 # P vs NP grassroots: canonical exact `(zfeat(z), a, b)` candidate interface
@@ -20,6 +22,8 @@ From that package we recover:
   decision-list representation,
 * the corresponding weighted exact-recovery lower bound.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleExactDecoder
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleExactDecoder
 
 /-!
 # CruxSynthesisRegressionKpolySupportRuleExactDecoder
 
 Exact decoder and observed-rule injectivity regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

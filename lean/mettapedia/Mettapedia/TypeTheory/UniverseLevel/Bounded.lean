@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.UniverseLevel.Algebra
-import Mettapedia.TypeTheory.UniverseLevel.Notation
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Algebra
+public import Mettapedia.TypeTheory.UniverseLevel.Notation
 
 /-!
 # Level comparisons under bounded variables
@@ -27,6 +29,8 @@ supremum of `x + 1` over `x < 3` is `3`; over the ordinal notations, `x + 1 ≤ 
 fails for `x < 3`, at the valuation `x = 2`; `ω + 1 ≤ ω` fails, so `ω` is not a value of a
 variable below `ω`; under the bound `x < 0` the false comparison `1 ≤ 0` holds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

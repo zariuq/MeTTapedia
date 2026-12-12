@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationRoundStages
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationRoundStages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationClosure
 
 /-!
 # One coherent execution realizes all DTL stages and their limit
@@ -14,6 +16,9 @@ processing pairs when its set of readings is closed. This is not a decidable
 native saturation test, physical termination of the occurrence-bag machine,
 or a claim about chronological or multiplicity observers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

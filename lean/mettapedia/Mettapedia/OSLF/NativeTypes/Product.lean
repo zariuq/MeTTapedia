@@ -1,11 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Product.Query
-import Mettapedia.OSLF.NativeTypes.Product.Export
-import Mettapedia.OSLF.NativeTypes.Product.AcceptanceRows
-import Mettapedia.OSLF.NativeTypes.Product.CertifiedForms
-import Mettapedia.OSLF.NativeTypes.Product.LanguageRows
-import Mettapedia.OSLF.NativeTypes.Product.FormerRows
-import Mettapedia.OSLF.NativeTypes.Product.ReaderParityControls
-import Mettapedia.OSLF.NativeTypes.Product.FileRoundTrip
+module
+
+public import Mettapedia.OSLF.NativeTypes.Product.Query
+public import Mettapedia.OSLF.NativeTypes.Product.Export
+public import Mettapedia.OSLF.NativeTypes.Product.AcceptanceRows
+public import Mettapedia.OSLF.NativeTypes.Product.CertifiedForms
+public import Mettapedia.OSLF.NativeTypes.Product.LanguageRows
+public import Mettapedia.OSLF.NativeTypes.Product.FormerRows
+public import Mettapedia.OSLF.NativeTypes.Product.ReaderParityControls
+public import Mettapedia.OSLF.NativeTypes.Product.FileRoundTrip
 
 /-!
 # Executable OSLF as a product
@@ -28,3 +30,5 @@ import Mettapedia.OSLF.NativeTypes.Product.FileRoundTrip
 
 The executable itself is `lake exe oslf` (`Product.Main`).
 -/
+
+@[expose] public section

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.IndependentFiniteSampling
+module
+
+public import Mettapedia.ProbabilityTheory.IndependentFiniteSampling
 
 /-!
 # Coordinatewise pushforward of a finite independent sample
@@ -8,6 +10,8 @@ This connects a law stated directly on final states to a realization that
 first samples per-identity inputs and then transforms each private state.
 The proof compares every output probability by finite sum/product expansion.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.IndependentFiniteSampling
 

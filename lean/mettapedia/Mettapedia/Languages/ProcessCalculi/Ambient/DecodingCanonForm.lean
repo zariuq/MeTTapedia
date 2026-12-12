@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRoot
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMultisets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRoot
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMultisets
 
 /-!
 # Reading back a block's canonical form in the located calculus
@@ -20,6 +22,9 @@ This file holds:
 - M. Merro and F. Zappa Nardelli, *Behavioral Theory for Mobile Ambients*, Journal of the ACM 52(6), 961–1023, 2005.
 - L. G. Meredith and M. Radestock, *A Reflective Higher-Order Calculus*, ENTCS 141(5), 49–67, 2005.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -437,7 +442,7 @@ theorem decode_canonParts {bound : List TypeExpr} {isLoc : Pattern → Prop} {ou
     exact ⟨⟨idx, rfl⟩, canonWell, contTyped, contObj, least, reads⟩
   have bodyFacts : ∀ c ∈ components, ∀ label at' binder body,
       c = .apply label [at', .lambda binder body] → label ∈ inputs →
-      (∃ index, at' = .bvar index) ∧ binder = none ∧ ∃ sort, (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")] ∧
+      (∃ index, at' = .bvar index) ∧ ∃ sort, (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")] ∧
         WellLocated (underName (insideLoc isLoc count components)) (liftBVars 0 1 at') (canonP locatedRepBlock body) ∧
         HasType locatedCalc free (.base sort :: (List.replicate count nameType ++ bound)) body procType ∧
         isObjectPattern body = true ∧
@@ -449,7 +454,7 @@ theorem decode_canonParts {bound : List TypeExpr} {isLoc : Pattern → Prop} {ou
     obtain ⟨idx, rfl⟩ := atBvarOf hc (placeAt_input listed _ _)
     have innerWell := well.bodies _ hc label _ binder body rfl listed
     rw [show liftBVars 0 1 (Pattern.bvar idx) = .bvar (idx + 1) by simp [liftBVars]] at innerWell ⊢
-    obtain ⟨-, ⟨sort, body', sorted, same, bodyTyped⟩ | ⟨_, sorted, -⟩⟩ := pair_inv (members _ hc)
+    obtain ⟨-, ⟨sort, binder', body', sorted, same, bodyTyped⟩ | ⟨_, sorted, -⟩⟩ := pair_inv (members _ hc)
     · simp only [Pattern.lambda.injEq] at same; obtain ⟨rfl, rfl⟩ := same
       have bodyObj := isObject_input_body (objects _ hc)
       obtain ⟨innerMembers, -⟩ := decompose_sound (language := locatedCalc) (block := locatedBlock) bodyTyped
@@ -457,7 +462,7 @@ theorem decode_canonParts {bound : List TypeExpr} {isLoc : Pattern → Prop} {ou
         canonBelow _ (lighterOf body hc (by simp only [size, sizeList]; omega))
           innerWell (underName_locVariables _) (innerContext.cons sort) innerMembers (objects_of_decompose bodyObj)
       rw [canonP_toPattern_decompose bodyTyped bodyObj] at canonWell reads
-      exact ⟨⟨idx, rfl⟩, rfl, sort, sorted, canonWell, bodyTyped, bodyObj, least, reads⟩
+      exact ⟨⟨idx, rfl⟩, sort, sorted, canonWell, bodyTyped, bodyObj, least, reads⟩
     · exfalso; apply not_output_of_input listed
       simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at sorted
       rcases sorted with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp
@@ -563,7 +568,7 @@ theorem decode_canonParts {bound : List TypeExpr} {isLoc : Pattern → Prop} {ou
         · cases isIn
         · simp only [Pattern.apply.injEq, List.cons.injEq, Pattern.lambda.injEq, and_true] at isIn
           obtain ⟨rfl, rfl, rfl, rfl⟩ := isIn
-          obtain ⟨-, -, _, -, bodyWell, bodyTyped, bodyObject, -⟩ := bodyFacts _ ho _ _ _ _ rfl l'Mem
+          obtain ⟨-, _, -, bodyWell, bodyTyped, bodyObject, -⟩ := bodyFacts _ ho _ _ _ _ rfl l'Mem
           rwa [decompose_canonR bodyTyped bodyObject])
   · obtain ⟨low, lowReads⟩ := exists_upper (holds := fun c fuel =>
         (∀ label at' name cont, c = .apply label [at', name, cont] → (label ∈ capabilities ∨ label = "LCap") →
@@ -584,7 +589,7 @@ theorem decode_canonParts {bound : List TypeExpr} {isLoc : Pattern → Prop} {ou
           exact reads fuel enough
         · by_cases isBody : ∃ label at' binder body, c = .apply label [at', .lambda binder body] ∧ label ∈ inputs
           · obtain ⟨label, at', binder, body, rfl, listed⟩ := isBody
-            obtain ⟨-, -, sort, sorted, -, -, -, least, reads⟩ := bodyFacts _ hc label at' binder body rfl listed
+            obtain ⟨-, sort, sorted, -, -, -, least, reads⟩ := bodyFacts _ hc label at' binder body rfl listed
             refine ⟨least, fun fuel enough => ⟨fun _ _ _ _ same _ => by simp at same, fun _ _ _ _ sort' same sorted' => ?_⟩⟩
             simp only [Pattern.apply.injEq, List.cons.injEq, Pattern.lambda.injEq, and_true] at same
             obtain ⟨rfl, rfl, rfl, rfl⟩ := same
@@ -632,10 +637,11 @@ theorem decode_canonParts {bound : List TypeExpr} {isLoc : Pattern → Prop} {ou
       simp only [decodeAt]; rw [decompose_canonR contTyped contObj]
       exact acap_fill messageTyped ((lowReads _ member fuel' floor).1 "LCap" at' msg cont rfl (.inr rfl))
     · rw [placeAt_input listed, Option.some.injEq] at placed; subst placed
-      obtain ⟨-, rfl, sort, sorted, -, bodyTyped, bodyObj, -⟩ := bodyFacts _ member label at' binder body rfl listed
+      obtain ⟨-, sort, sorted, -, bodyTyped, bodyObj, -⟩ := bodyFacts _ member label at' binder body rfl listed
       rw [readComponent_input listed, readComponent_input listed]
       simp only [decodeAt]; rw [decompose_canonR bodyTyped bodyObj]
-      exact input_fill (ambientInput_listed sorted) ((lowReads _ member fuel' floor).2 label at' none body sort rfl sorted)
+      exact input_fill (ambientInput_listed sorted)
+        ((lowReads _ member fuel' floor).2 label at' binder body sort rfl sorted) binder
 
 /-! ## Replications replaced by their canonical molecules -/
 

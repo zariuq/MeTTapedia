@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
-import Mettapedia.Languages.Metamath.SourceGSLT
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+public import Mettapedia.Languages.Metamath.SourceGSLT
 
 /-!
 # Scannerless parser generated from the Metamath source GSLT
@@ -13,6 +15,9 @@ The exported artifact is consumed by GSLT2Parse.  It is not a second authored
 grammar: `compiledRules_preserve_source` and `compiledRules_preserve_syntax`
 tie every generated structural rule back to the ordered `LanguageDef` root.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
 
@@ -99,21 +104,21 @@ theorem sourceCategories_compile :
       compiledSourceRules = some compiledCategoryDefinitions := by
   rfl
 
-private def literal (codepoints : List Nat) : Expr :=
+def literal (codepoints : List Nat) : Expr :=
   .literal codepoints
 
-private def lexicalName (name : String) : String :=
+def lexicalName (name : String) : String :=
   name ++ "-lexeme"
 
-private def separatedLexeme (name : String) (body : Expr) : Definition :=
+def separatedLexeme (name : String) (body : Expr) : Definition :=
   { name := lexicalName name
     body := .left body (.ref "token-separator") }
 
-private def separatedToken (name : String) : Definition :=
+def separatedToken (name : String) : Definition :=
   { name
     body := .left (.ref (lexicalName name)) (.ref "skip") }
 
-private def keywordDefinitions
+def keywordDefinitions
     (name : String) (codepoints : List Nat) : List Definition :=
   [separatedLexeme name (literal codepoints), separatedToken name]
 
@@ -149,7 +154,7 @@ set_option maxRecDepth 100000 in
 theorem lexicalMemberCount : lexicalMembers.length = 375 := by
   decide
 
-private def lexicalCoreDefinitions : List Definition :=
+def lexicalCoreDefinitions : List Definition :=
   [{ name := "token-separator"
      body := .alt (.class "whitespace") .eof },
    { name := "comment"

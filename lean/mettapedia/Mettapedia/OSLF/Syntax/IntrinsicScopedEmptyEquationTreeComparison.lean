@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedEmptyEquationClassComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedEmptyEquationClassComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
 
 /-!
 # Firing coverage across the actual empty equation quotient
@@ -8,6 +10,9 @@ The independently proved inverse binding-clone maps transport complete
 existing local trees. No events are identified merely because their
 endpoints agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

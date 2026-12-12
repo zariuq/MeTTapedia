@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopology
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceTrackedState
-import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
+module
+
+public import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopology
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceTrackedState
+public import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
 
 /-!
 # Semitopology × Provenance Bridge
@@ -18,6 +20,8 @@ This first non-additive slice stays honest:
 We do **not** claim exact additive recovery on the raw `Which` evidence itself,
 because `Which.wset ∅` and `0 = Which.wbot` are intentionally distinct.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Semitopology
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalBag
+module
+
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalBag
 
 /-!
 # Complete intrinsic rho processes as context-indexed parallel inventories
@@ -10,6 +12,9 @@ the supplied source context, without imposing the separate sealed quotation
 profile. Sorted readback reconstructs every inventory. Both inverse laws
 compare independently formed process classes and multiset inventories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

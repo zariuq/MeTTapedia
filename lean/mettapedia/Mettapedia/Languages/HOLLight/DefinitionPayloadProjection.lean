@@ -1,8 +1,13 @@
-import Mettapedia.Languages.HOLLight.ExportCodecLookup
-import Mettapedia.Languages.HOLLight.DefinitionReplayExtension
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+module
+
+public import Mettapedia.Languages.HOLLight.ExportCodecLookup
+public import Mettapedia.Languages.HOLLight.DefinitionReplayExtension
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
 
 /-! # Exact observations of an accepted source definition -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,10 +16,10 @@ namespace Mettapedia.Languages.HOLLight.DefinitionReplayExtension
 open Mettapedia.Languages.OpenTheory Mettapedia.Logic
 open DefinitionAdapters ProofExecution Lean
 
-private def rawName (arguments : List Json) : Option String :=
+def rawName (arguments : List Json) : Option String :=
   arguments[1]?.bind ExportCodec.string?
 
-private def rawBody (arguments : List Json) : Option Json :=
+def rawBody (arguments : List Json) : Option Json :=
   arguments[0]?.bind ExportCodec.definitionBody?
 
 def definitionBodyFromRecord? (json : Json) : Option Json := do
@@ -234,7 +239,7 @@ def definitionPayload? (symbols : Symbols) (record : Json) : Option DefinitionPa
     let result ← checkConstantDefinition (.global name) body
     pure (name, result)
 
-private def Symbols.bindDefinition (symbols : Symbols) (payload : DefinitionPayload) : Symbols :=
+def Symbols.bindDefinition (symbols : Symbols) (payload : DefinitionPayload) : Symbols :=
   { symbols with constants := (payload.1, payload.2.constant) :: symbols.constants }
 
 /-- Project the defining payloads and symbol bindings in source order. -/

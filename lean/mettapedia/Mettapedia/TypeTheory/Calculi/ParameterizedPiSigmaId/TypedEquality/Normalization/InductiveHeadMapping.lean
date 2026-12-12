@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.IotaComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.IotaComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
 
 /-!
 # Head substitution preserves constructor recursor equations
@@ -8,6 +10,8 @@ Closed field types change with their heads; recursive field positions and
 constructor occurrences stay in their original order. Both sides of every
 recursor equation are transported, including all recursive calls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

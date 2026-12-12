@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Extension
+module
+
+public import Mettapedia.GSLT.LanguageDef.Extension
 
 /-!
 # Authored exact-integer arithmetic as a coGSLT layer
@@ -21,6 +23,9 @@ This is an authoring layer, not a C implementation.  C-like machines and live
 CeTTa code are separate realizations and must establish their own two-sided
 adequacy at a declared observation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ArithmeticExtension
 
@@ -156,11 +161,11 @@ abbrev AdmittedTheory :=
 def theoryDocumentGSLT : GSLT :=
   ExactDeclarationCodec.documentGSLT OperationSyntax
 
-private def decodeOperations? (source : DeclarationDocument OperationSyntax) :
+def decodeOperations? (source : DeclarationDocument OperationSyntax) :
     Option (List OperationDecl) :=
   source.values.mapM decodeOperation?
 
-private def elaborateTheory? (source : DeclarationDocument OperationSyntax) :
+def elaborateTheory? (source : DeclarationDocument OperationSyntax) :
     Option AdmittedTheory := do
   let declarations ← decodeOperations? source
   if admitted : TheoryAdmissible declarations = true then
@@ -168,7 +173,7 @@ private def elaborateTheory? (source : DeclarationDocument OperationSyntax) :
   else
     none
 
-private def quoteTheory (theory : AdmittedTheory) :
+def quoteTheory (theory : AdmittedTheory) :
     DeclarationDocument OperationSyntax :=
   .bundle ((theory.1.map encodeOperation).map
     DeclarationDocument.declaration)
@@ -189,7 +194,7 @@ private def quoteTheory (theory : AdmittedTheory) :
   rw [DeclarationDocument.values_bundle_map]
   exact decodeOperations?_map_encode declarations
 
-@[simp] private theorem elaborateTheory?_quoteTheory (theory : AdmittedTheory) :
+@[simp] theorem elaborateTheory?_quoteTheory (theory : AdmittedTheory) :
     elaborateTheory? (quoteTheory theory) = some theory := by
   rcases theory with ⟨declarations, admitted⟩
   simp [elaborateTheory?, decodeOperations?_quoteTheory, admitted]
@@ -276,11 +281,11 @@ abbrev AdmittedSection (theory : AdmittedTheory) :=
 def surfaceDocumentGSLT : GSLT :=
   ExactDeclarationCodec.documentGSLT SurfaceSyntax
 
-private def decodeSurfaces? (source : DeclarationDocument SurfaceSyntax) :
+def decodeSurfaces? (source : DeclarationDocument SurfaceSyntax) :
     Option (List SurfaceBinding) :=
   source.values.mapM decodeSurface?
 
-private def elaborateSection? (theory : AdmittedTheory)
+def elaborateSection? (theory : AdmittedTheory)
     (source : DeclarationDocument SurfaceSyntax) :
     Option (AdmittedSection theory) := do
   let bindings ← decodeSurfaces? source
@@ -289,7 +294,7 @@ private def elaborateSection? (theory : AdmittedTheory)
   else
     none
 
-private def quoteSection (theory : AdmittedTheory)
+def quoteSection (theory : AdmittedTheory)
     (profileSection : AdmittedSection theory) : DeclarationDocument SurfaceSyntax :=
   .bundle ((profileSection.1.map encodeSurface).map
     DeclarationDocument.declaration)
@@ -333,7 +338,7 @@ private theorem decodeSurfaces?_map_encode
     exact section_binding_nonempty theory ⟨bindings, admitted⟩ binding member
   exact decodeSurfaces?_map_encode bindings nonempty
 
-@[simp] private theorem elaborateSection?_quoteSection
+@[simp] theorem elaborateSection?_quoteSection
     (theory : AdmittedTheory) (profileSection : AdmittedSection theory) :
     elaborateSection? theory (quoteSection theory profileSection) =
       some profileSection := by
@@ -365,7 +370,7 @@ def lookup (theory : AdmittedTheory) (profileSection : AdmittedSection theory)
 
 /-! ## Positive and negative controls -/
 
-private def commonBindings : List SurfaceBinding :=
+def commonBindings : List SurfaceBinding :=
   [{ spelling := "+", op := .add },
    { spelling := "-", op := .sub },
    { spelling := "*", op := .mul }]

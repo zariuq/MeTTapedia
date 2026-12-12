@@ -1,6 +1,23 @@
-import Mettapedia.Languages.Metamath.MM2Transformation
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+module
 
+public import Mettapedia.Languages.Metamath.MM2Transformation
+import all Mettapedia.Languages.Metamath.MM2Transformation
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Owned-code closure for assembled normal-proof execution
 
@@ -11,6 +28,9 @@ rules from that owned inventory.  This module packages the corresponding
 two-part closure result: the reloader preserves both the executable whitelist
 and the protected-row invariant in every source-relative owned state.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MM2NormalProofOwnedClosure
 
@@ -1511,7 +1531,7 @@ theorem NormalProofMachineCapabilityState.fire_owned
 
 /-! ## Negative control -/
 
-private def protectedCarrier : Atom :=
+def protectedCarrier : Atom :=
   .expression
     [.symbol "mm-internal-normal-dispatch-rule", .symbol "forged"]
 
@@ -1522,7 +1542,7 @@ theorem protectedCarrier_is_internal :
     isVerifierOwnedInternalRowShape protectedCarrier = true := by
   rfl
 
-private def forgedContinuationExec : Atom :=
+def forgedContinuationExec : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "999", .symbol "forged-continuation"],
       .expression [.symbol ","], .expression [.symbol "O"]]
@@ -1533,7 +1553,7 @@ private def forgedContinuationRaw : RawExecFact where
   inputExpr := .expression [.symbol ","]
   templateExpr := .expression [.symbol "O"]
 
-private def forgedContinuationCarrier : Atom :=
+def forgedContinuationCarrier : Atom :=
   .expression
     [.symbol "mm-body-match", .symbol "proof", .symbol "pc",
       .expression [.symbol "mm-nil"], .expression [.symbol "mm-nil"],

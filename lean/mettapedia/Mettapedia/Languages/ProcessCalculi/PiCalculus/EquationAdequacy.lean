@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AtomicFragment
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
-import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AtomicFragment
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
 
 /-!
 # π's parallel fragment, and the restriction laws beyond it
@@ -12,6 +14,9 @@ exchange of restrictions and scope extrusion. Each control below gives named pro
 congruent, that `piCalc` identifies, and that the fragment's normal form separates. Replication unfolding is not an
 authored law: guarded replication keeps its server when it communicates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance

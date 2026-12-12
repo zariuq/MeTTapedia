@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.MutualInstantiation
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import Mettapedia.Logic.LP.MutualInstantiation
+public import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # One renaming for simultaneous observations
@@ -10,6 +12,8 @@ the whole family, so it preserves sharing between terms. It agrees
 with the witnessed substitution on the observed variables and need
 not specify how unused variables are permuted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

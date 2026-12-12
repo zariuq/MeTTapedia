@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicBoundary
 
 /-!
 # Selected public rendezvous controls with competing framed actors
@@ -9,6 +11,9 @@ The persistent trace unfolds one receiver while retaining the original server.
 A separate actual communication of the frame has different selected origins;
 it does not satisfy the tuple receipt's selected-publication premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

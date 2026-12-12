@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnEntry
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnEntry
 
 /-!
 # Binding snapshots in a live HE space
@@ -8,6 +10,9 @@ Capture may extend the world with a handle. Restore reads a handle in
 the reached world and merges with the current activation. A rejected
 merge consumes that alternative without replacing the world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

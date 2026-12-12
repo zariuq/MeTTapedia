@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassing
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassing
 
 /-!
 # The two-sort constructor presentation of name-passing lambda terms
@@ -13,6 +15,8 @@ its actual constructor trees. Root edges are independently authored; their
 targets use the shared simultaneous substitution beneath the reference binder.
 This is constructor syntax and not yet its finite-limit and closed completion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

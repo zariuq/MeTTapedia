@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OracleProgramsExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.OracleProgramsExecution
 
 /-!
 # Deterministic realization of an oracle contract
@@ -7,6 +9,8 @@ A single deterministic handler can realize a relational contract exactly when a
 request at a world determines its returned pattern and its next world, wherever
 it is enabled. This existence statement uses choice for arbitrary contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.OraclePrograms

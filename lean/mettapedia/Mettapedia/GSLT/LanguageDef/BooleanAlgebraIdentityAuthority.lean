@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentitySemanticBasis
+module
+
+public import Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentitySemanticBasis
+import all Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentitySemanticBasis
+
+@[expose] public section
 
 /-!
 # A finite Boolean-identity authority with infinite-primary meaning
@@ -119,3 +124,5 @@ end Canary
 #print axioms Canary.incomplete_distributive_certificate_rejected
 
 end Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityAuthority
+
+end

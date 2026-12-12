@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.MatchSolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.MatchSolutionTheory
 
 /-!
 # Matching independently private alpha presentations
@@ -9,6 +11,9 @@ same source type under a second, independently fresh spelling.  This module
 constructs a genuine finite-presentation match between those siblings while
 preserving an existing normal presentation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.PrivateAlphaMatch
 

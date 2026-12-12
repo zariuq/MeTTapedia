@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
-import Mettapedia.OSLF.Syntax.VariablePosition
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+module
+
+public import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+public import Mettapedia.OSLF.Syntax.VariablePosition
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
 
 /-!
 # Binding signatures interpreted by declared native constructors
@@ -19,6 +21,9 @@ make its literal images injective and normal when declared root computation
 is absent. Operational source equations and artifact execution require their
 own comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1175,7 +1180,7 @@ open StructuralConversionCode FormationCheckedTelescopePrograms
 
 abbrev Evidence (Head : Type) (scope : Nat) := Code Head (fun _ => Empty) scope
 
-private def abstractEvidence {gamma : Binding.Ctx S} : (bound : List S.Srt) →
+def abstractEvidence {gamma : Binding.Ctx S} : (bound : List S.Srt) →
     Evidence Head (bound ++ gamma).length → Evidence Head gamma.length
   | [], code => code
   | _ :: bound, code => abstractEvidence bound (Code.mapContext Tm.lam StepCode.congLam code)
@@ -1193,7 +1198,7 @@ private theorem abstractEvidence_checked [DecidableEq Head] {gamma : Binding.Ctx
         (Code.check_mapContext (fun _ _ => False) noRoot Tm.lam StepCode.congLam
           (fun _ => rfl) accepted)
 
-private def applyArgumentsEvidence : {n m : Nat} → (telescope : Ctx Head n) →
+def applyArgumentsEvidence : {n m : Nat} → (telescope : Ctx Head n) →
     Sub Head n m → Sub Head n m → Tm Head m → (Fin n → Evidence Head m) → Evidence Head m
   | _, _, .nil, _, _, function, _ => .refl function
   | _, _, .snoc prior _, first, second, function, codes =>
@@ -1545,7 +1550,7 @@ theorem compile_judgment {names : Names S} {rules : Rules Head}
   ⟨realization.toSortRealization.context_formed target,
     compile_typing realization bodies environment valuation term⟩
 
-private def noRootSubstitute {n m : Nat} (_ : Sub Head n m) (code : Empty) : Empty := nomatch code
+def noRootSubstitute {n m : Nat} (_ : Sub Head n m) (code : Empty) : Empty := nomatch code
 
 /-- The existing structural code substitution transports the computed replay.
 The source bodies remain fixed; both submitted source assignments compose

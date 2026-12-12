@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticTypeViews
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticTypeViews
 
 /-!
 # Derived equivalence operations on structural type equality
@@ -8,6 +10,8 @@ term-equality rules at its universe. Transitivity reconciles the intermediate
 type code before joining the ordered equality children. No equality rule is
 added to the presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

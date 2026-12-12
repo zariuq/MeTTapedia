@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
 
 /-!
 # Dependent supported-answer preservation under WM computation
@@ -9,6 +11,9 @@ denotations up to the appropriate sorted agreement. Observationally coherent
 support therefore remains equivalent, and the same checked evidence value
 inhabits the supported dependent answer graph after computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +31,7 @@ open Mettapedia.OSLF.Framework.WMCalculusSemantics.WMReading
 open Mettapedia.OSLF.Framework.WMCalculusNativeCapability
 open Mettapedia.OSLF.Framework.LangMorphism
 
-private abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 variable {State Query V : Type} {R : WMReading State Query V}

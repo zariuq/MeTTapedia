@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadApplications
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadApplications
 
 /-!
 # Demanded inference and the comparison argument's exact frame observation
@@ -7,6 +9,8 @@ The inferred-read relation below contains actual scoped-reader executions.
 It is used only by the inference arm of argument admission. Successful
 metatype cuts remain separate and do not manufacture replies for this port.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

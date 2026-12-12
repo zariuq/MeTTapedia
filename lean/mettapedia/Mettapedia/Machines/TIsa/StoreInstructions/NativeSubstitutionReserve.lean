@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionFrame
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionFrame
 
 /-!
 # Reserving a changed application from the staged counts
@@ -8,6 +10,9 @@ the actual arity against the edge capacity minus the staged edge
 count. The subtraction is exact, and neither failure writes
 memory. The old edge count doubles as the new span's ordinal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

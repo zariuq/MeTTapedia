@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.LocalStrategyBudget
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyBudget
 
 /-! # Unique budget observations with a single contraction at each root
 
@@ -6,6 +8,9 @@ Every reached focus inherits the source's root frontier. If each frontier
 has at most one candidate, a source execution at a fixed guest budget can
 have at most one result and one ordered occurrence history.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy.Budget
 open Mettapedia.Machines.Refocusing (Configuration)
@@ -77,7 +82,7 @@ theorem unique_loaded (single : ∀ t, (l.roots t).length ≤ 1) {start fuel w z
 
 namespace Controls
 
-private def fork : Language Bool Unit Unit Bool where
+def fork : Language Bool Unit Unit Bool where
   word _ t := if t then [.root] else []
   locate _ _ := none
   readback h := by contradiction

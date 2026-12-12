@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.TerminalPhase
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredBagConfluenceEdits
+module
+
+public import Mettapedia.Logic.Relation.TerminalPhase
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredBagConfluenceEdits
 
 /-! # Does it matter when a catalogue is replaced?
 A phase change is an always available update of the selected code, *not*
@@ -8,6 +10,9 @@ To certify finite-run confluence it suffices to check confluence of the
 last catalogue and reconcile each retired rule's minimum input with its
 output under the last rules. This is stronger than separately certifying
 each individual catalogue. Earlier catalogues need not terminate. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceEdits.Phases
 open GroundBagConfluence _root_.Relation

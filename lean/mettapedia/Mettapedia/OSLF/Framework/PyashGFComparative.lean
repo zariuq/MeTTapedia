@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.PyashGF
-import Mettapedia.OSLF.Framework.PyashGFInventory
-import Mettapedia.OSLF.Framework.PyashGFEnglishFragment
+module
+
+public import Mettapedia.OSLF.Framework.PyashGF
+public import Mettapedia.OSLF.Framework.PyashGFInventory
+public import Mettapedia.OSLF.Framework.PyashGFEnglishFragment
 
 /-!
 # Pyash vs English Comparative Claims (Focused GF Corpus)
@@ -8,6 +10,9 @@ import Mettapedia.OSLF.Framework.PyashGFEnglishFragment
 Focused comparative claims over the current PyashGF bridge and lexical inventories.
 These are lightweight theorem-level claims intended for canary-level regression checks.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PyashGFComparative
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.RevisionDependencySet
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.RevisionDependencySet
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Reusing revision-scoped, mode-specific pure facts
@@ -25,6 +27,8 @@ change-propagation algorithm.
 See https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html
 and https://arxiv.org/abs/1503.07792.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

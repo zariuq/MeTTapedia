@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowUpdate
 
 /-!
 # Narrowing the newest declaration keeps the weight rank and the permuted Miller class
@@ -16,6 +18,9 @@ is a type of the smaller universe and whose right side holds the newest unknown 
 equation at the top of the store and the newest unknown; an unknown that is not the newest, an applied unknown and
 an equation under an abstraction are not covered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

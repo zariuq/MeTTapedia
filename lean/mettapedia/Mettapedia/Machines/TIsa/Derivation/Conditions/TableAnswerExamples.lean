@@ -1,8 +1,13 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableAnswers
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
-import Mettapedia.Machines.TIsa.Derivation.Conditions.PendingObservation
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableAnswers
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.PendingObservation
 
 /-! Examples of multiplicity, refusal, and first-answer sensitivity for tabled conditions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

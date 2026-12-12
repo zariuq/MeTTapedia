@@ -1,15 +1,21 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.SchematicIndex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.QueryProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.NativeHeadIndex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.QuantifierControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NativeMatchControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.SchematicIndex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.QueryProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.NativeHeadIndex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.QuantifierControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NativeMatchControls
 
 /-! # Candidate controls: unknowns, captures, binders and duplicate occurrences -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.IndexControls
 
+open Mettapedia.Algorithms.Search.Enumeration
 open Mettapedia.Logic.LP
 open RuleSyntax.Controls (atoms)
 
@@ -69,18 +75,18 @@ open SourceLanguage.Elaboration SourceLanguage.Toolkit
 open SourceLanguage.NativeQuery
 
 theorem binder_query_survives :
-    ContextualIndex.permits MatchControls.pattern MatchControls.row.atom = true :=
-  ContextualIndex.row_problem_survives 0 [] MatchControls.pattern MatchControls.row MatchControls.binding_match_live
+    SourceLanguage.ContextualIndex.permits MatchControls.pattern MatchControls.row.atom = true :=
+  SourceLanguage.ContextualIndex.row_problem_survives 0 [] MatchControls.pattern MatchControls.row MatchControls.binding_match_live
 
 theorem wrong_constructor_rejected_before_opening :
-    ContextualIndex.permits (num 1) MatchControls.row.atom = false := by decide
+    SourceLanguage.ContextualIndex.permits (num 1) MatchControls.row.atom = false := by decide
 
 theorem duplicate_native_query_has_no_discarded_rows :
-    QueryProjection.discarded (D := MatchControls.D) MatchControls.duplicateWorld [] (csym "space") (num 1)
+    SourceLanguage.QueryProjection.discarded (D := MatchControls.D) MatchControls.duplicateWorld [] (csym "space") (num 1)
       (.ret (num 7) : SourceLanguage.Comp mkeys [] () MTy) [] [] = 0 := by
-  simp [QueryProjection.discarded, MatchControls.duplicateWorld, MatchControls.duplicateRow,
-    ContextualIndex.permits,
-    ContextualIndex.head, num]
+  simp [SourceLanguage.QueryProjection.discarded, MatchControls.duplicateWorld, MatchControls.duplicateRow,
+    SourceLanguage.ContextualIndex.permits,
+    SourceLanguage.ContextualIndex.head, num]
 
 #print axioms complete_index_keeps_distinct_equal_rows
 #print axioms passing_the_index_does_not_admit_a_capture

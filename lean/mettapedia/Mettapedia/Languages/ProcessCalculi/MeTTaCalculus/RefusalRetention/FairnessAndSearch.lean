@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RefusalRetention.PollLoop
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
-import Mettapedia.Machines.RefusalObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RefusalRetention.PollLoop
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+public import Mettapedia.Machines.RefusalObservation
 
 /-!
 # The retained refusal is a fair run; the counted refusal is the existing refusal semantics
@@ -40,6 +42,8 @@ environment event changes its context. The `wait` and `complete` steps are exact
   it on every refused call (`poll_departs_from_refusalObservation`): the search is observed
   incomplete; the native reader is never observed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

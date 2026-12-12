@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualYoneda
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextualControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedQuotientModelControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualYoneda
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextualControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedQuotientModelControls
 
 /-!
 # Native dependent sections at actual typed substitutions
@@ -16,6 +18,8 @@ class. The tower's set model, under its explicit cofinal-inaccessibles
 hypothesis, distinguishes the resulting x and y sections. The native
 construction itself does not require that set-model hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -138,8 +142,8 @@ theorem selector_reads_newest :
     (CwfYoneda.decodeTerm (QuotientCwf.cwf levels) (QType.mk levels memberType)
       (QuotientCwf.project selector)
       ((nativeSection levels memberValue).val
-        ⟨op (CwfYoneda.context (QuotientCwf.cwf levels) (context extendedContext)),
-          QuotientCwf.project selector⟩)).val =
+        { obj := op (CwfYoneda.context (QuotientCwf.cwf levels) (context extendedContext)),
+          val := QuotientCwf.project selector })).val =
         QTerm.mk levels (⟨.var (0 : Fin 3), .var (0 : Fin 3)⟩ :
           Term extendedContext (memberType.reindex selector)) :=
   section_readout levels memberValue selector
@@ -148,8 +152,8 @@ theorem projection_reads_older :
     (CwfYoneda.decodeTerm (QuotientCwf.cwf levels) (QType.mk levels memberType)
       (QuotientCwf.project oldProjection)
       ((nativeSection levels memberValue).val
-        ⟨op (CwfYoneda.context (QuotientCwf.cwf levels) (context extendedContext)),
-          QuotientCwf.project oldProjection⟩)).val =
+        { obj := op (CwfYoneda.context (QuotientCwf.cwf levels) (context extendedContext)),
+          val := QuotientCwf.project oldProjection })).val =
         QTerm.mk levels (⟨.var (1 : Fin 3), .var (1 : Fin 3)⟩ :
           Term extendedContext (memberType.reindex oldProjection)) :=
   section_readout levels memberValue oldProjection

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
+module
+
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
 
 /-!
 # Boolean checker transition systems and their GSLTs
@@ -18,6 +20,8 @@ the checker belongs to an admitted `AuthorityFamily`.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKGSLT`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKGSLT`; it is now `Mettapedia.GSLT.LanguageDef.CheckerGSLT`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CheckerGSLT
 

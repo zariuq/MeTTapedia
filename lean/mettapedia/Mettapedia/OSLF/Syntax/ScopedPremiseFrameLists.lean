@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedStepConstructorFrame
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedStepConstructorFrame
 
 /-!
 # Ordered constructor frames for conditional premises
@@ -9,6 +11,9 @@ contributes a selected base result. The inductive list retains intermediate
 assignments and each event in order. Its inhabitation is compared with the
 actual premise runner, rather than assumed from a rule-algebra field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

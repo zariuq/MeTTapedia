@@ -1,4 +1,6 @@
-import Mettapedia.Machines.LiveRegionAdmission
+module
+
+public import Mettapedia.Machines.LiveRegionAdmission
 
 /-!
 # Live admission under interleaved environment changes
@@ -14,6 +16,8 @@ The theorem does not enlarge atomic regions or erase permitted yield points.
 Physical work, validation and transfer costs are not logical operation counts.
 No fairness or eventual completion follows from an arbitrary scheduler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,18 @@
-import Mettapedia.Util.LinearHash
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.Languages.MeTTa.OSLFCore.RewriteRules
-import Mettapedia.Languages.MeTTa.OSLFCore.Types
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.GSLT.Parsing.SourceSExprPatternCodec
-import Std.Data.String.ToInt
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.Util.LinearHash
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.Languages.MeTTa.OSLFCore.RewriteRules
+public import Mettapedia.Languages.MeTTa.OSLFCore.Types
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.GSLT.Parsing.SourceSExprPatternCodec
+public import Std.Data.String.ToInt
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.Int.Repr
+import all Init.Data.String.Basic
 
 /-!
 # MeTTaCore ↔ MeTTaIL Bridge
@@ -42,6 +48,9 @@ Integration between MeTTaCore (interpreter specification) and MeTTaIL
 * Meta-MeTTa paper: "MeTTa evaluates LanguageDefs"
 * MeTTaIL Rust implementation
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore.Bridge
 
@@ -119,10 +128,10 @@ namespace GroundData
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Algorithms.MeTTa.Simple.Parser (SExpr)
 
-private def literal (value : String) : Pattern :=
+def literal (value : String) : Pattern :=
   Mettapedia.GSLT.Parsing.SourceSExprPatternCodec.encode (.atom value)
 
-private def readLiteral (pattern : Pattern) : Option String :=
+def readLiteral (pattern : Pattern) : Option String :=
   match Mettapedia.GSLT.Parsing.SourceSExprPatternCodec.decode pattern with
   | some (.atom value) => some value
   | _ => none
@@ -158,7 +167,7 @@ mutual
 end
 
 mutual
-  private def decodeRaw : Pattern → Option Atom
+  def decodeRaw : Pattern → Option Atom
     | .apply "ground-atom-symbol-v1" [name] => .symbol <$> readLiteral name
     | .apply "ground-atom-variable-v1" [name] => .var <$> readLiteral name
     | .apply "ground-atom-integer-v1" [value] => do
@@ -175,7 +184,7 @@ mutual
     | _ => none
   termination_by pattern => sizeOf pattern
 
-  private def decodeListRaw : List Pattern → Option (List Atom)
+  def decodeListRaw : List Pattern → Option (List Atom)
     | [] => some []
     | value :: values => do
         return (← decodeRaw value) :: (← decodeListRaw values)
@@ -353,7 +362,7 @@ theorem grounded_integer_and_symbol_distinct (value : Int) :
 
 /-! ### Declared carrier for the ground data codec -/
 
-private def dataConstructor (label category : String) (parameters : List TermParam) :
+def dataConstructor (label category : String) (parameters : List TermParam) :
     GrammarRule :=
   { label, category, params := parameters, syntaxPattern := [] }
 

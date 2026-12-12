@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtension
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Crossing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtension
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Crossing
 
 /-!
 # Scope support and preservation of unreachable caller components
@@ -12,6 +14,8 @@ equations: merely omitting a written root does not hide its passed alias.
 Solver relevance fixes variables outside the solver's complete input support.
 It must not be applied only to new equations while ignoring old aliases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionShapes
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionShapes
 
 /-! Encoded source states contain no pending substitutions, open collection
 rests or runtime binders. Their ordinary constructor/vector shape supplies
 the object and canonical-metadata evidence used by shared root matching.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

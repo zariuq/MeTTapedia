@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Core
+module
+
+public import Mettapedia.Logic.LP.Core
 
 /-!
 # Executable structural equality of first-order terms
@@ -7,6 +9,8 @@ Function arguments are compared at every declared finite position. This is
 equality of the existing term type, including its variable identities and
 function arities, rather than unifiability or equality after substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

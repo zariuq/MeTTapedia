@@ -1,4 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialWEquivalence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialWEquivalence
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialWEquivalence
+@[expose] public section
 
 /-!
 # Material W signature controls on the infinite observed site
@@ -78,8 +83,8 @@ noncomputable def varyingW : Equivalence (first.w varyingPositions arrows) (seco
 def oldShape : first.family.obj Growing.old :=
   ⟨Growing.emptySection.val Growing.old, Growing.emptySection.val Growing.old⟩
 
-def oldArgument : first.extension.base.Elements := ⟨Growing.old.1, ⟨Growing.old.2, oldShape⟩⟩
-def newArgument : first.extension.base.Elements := ⟨point.1, ⟨point.2, shape⟩⟩
+def oldArgument : first.extension.base.Elements := { obj := Growing.old.1, val := ⟨Growing.old.2, oldShape⟩ }
+def newArgument : first.extension.base.Elements := { obj := point.1, val := ⟨point.2, shape⟩ }
 
 theorem old_position_carrier : (varyingPositions.model oldArgument).carrier = {∅} := Growing.identity_old_carrier
 theorem new_position_carrier : (varyingPositions.model newArgument).carrier = ∅ := Growing.identity_new_carrier
@@ -119,3 +124,5 @@ theorem leaf_not_unary : ¬ Nonempty ((first.w unary arrows).family.obj point) :
   exact HSet.notMem_empty _ belongs
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialWEquivalenceControls
+
+end

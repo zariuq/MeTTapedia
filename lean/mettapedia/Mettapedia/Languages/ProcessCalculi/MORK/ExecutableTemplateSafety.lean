@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSubtermSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSubtermSafety
+
+@[expose] public section
 
 /-!
 # Static executable-template safety
@@ -232,14 +236,6 @@ end
 
 /-! ## Controls -/
 
-private def controlDirective : Atom :=
-  .expression [.symbol "exec", .symbol "location",
-    .expression [.symbol "I"], .expression [.symbol "O"]]
-
-private def controlRawDirective : RawExecFact :=
-  ⟨controlDirective, .symbol "location",
-    .expression [.symbol "I"], .expression [.symbol "O"]⟩
-
 /-- A fixed directive already present in the declared inventory is accepted. -/
 theorem fixed_authorized_directive_template_is_safe :
     executableTemplateSafe [controlRawDirective] controlDirective = true := by
@@ -277,3 +273,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.ProcessCalculi.MORK.Conformance.Computable
+
+end

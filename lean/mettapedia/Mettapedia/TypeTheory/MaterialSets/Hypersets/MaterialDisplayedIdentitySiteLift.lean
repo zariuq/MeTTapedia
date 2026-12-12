@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentitySiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentitySiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentitySiteLift
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+@[expose] public section
 
 /-!
 # Actual material motive values in successor-site identity elimination
@@ -46,23 +52,23 @@ theorem context_base : (identityContext domain).base = DisplayedPresheafIdentity
 
 private theorem extension_label {context : LabelledContext C} (family : MaterialFamily context)
     (point : family.extension.base.Elements) : family.extension.labels.reading point =
-      HSet.kpair (context.labels.reading ⟨point.1, point.2.1⟩) ((family.model ⟨point.1, point.2.1⟩).value point.2.2) := by
+      HSet.kpair (context.labels.reading { obj := point.1, val := point.2.1 }) ((family.model { obj := point.1, val := point.2.1 }).value point.2.2) := by
   change HSet.mk (AccessiblePointedGraph.kpairGraph _ _) = _
   rw [AccessiblePointedGraph.mk_kpairGraph, PresentedType.mk_termGraph]
   rfl
 
 theorem context_label (point : (identityContext domain).base.Elements) :
     (identityContext domain).labels.reading point = HSet.kpair
-      (HSet.kpair (HSet.kpair (original.labels.reading ⟨point.1, point.2.1.1.1⟩)
-        ((domain.model ⟨point.1, point.2.1.1.1⟩).value point.2.1.1.2))
-        ((domain.model ⟨point.1, point.2.1.1.1⟩).value point.2.1.2)) ∅ := by
-  have witnessValue : ((witnesses domain).model ⟨point.1, point.2.1⟩).value point.2.2 = ∅ :=
+      (HSet.kpair (HSet.kpair (original.labels.reading { obj := point.1, val := point.2.1.1.1 })
+        ((domain.model { obj := point.1, val := point.2.1.1.1 }).value point.2.1.1.2))
+        ((domain.model { obj := point.1, val := point.2.1.1.1 }).value point.2.1.2)) ∅ := by
+  have witnessValue : ((witnesses domain).model { obj := point.1, val := point.2.1 }).value point.2.2 = ∅ :=
     (PresheafIdentityWitness.member_condition point.2.2).1
   exact (extension_label (witnesses domain) point).trans
-    (congrArg₂ HSet.kpair ((extension_label (second domain) ⟨point.1, point.2.1⟩).trans
+    (congrArg₂ HSet.kpair ((extension_label (second domain) { obj := point.1, val := point.2.1 }).trans
       (congrArg (fun originalLabel => HSet.kpair originalLabel
-        ((domain.model ⟨point.1, point.2.1.1.1⟩).value point.2.1.2))
-        (extension_label domain ⟨point.1, point.2.1.1⟩))) witnessValue)
+        ((domain.model { obj := point.1, val := point.2.1.1.1 }).value point.2.1.2))
+        (extension_label domain { obj := point.1, val := point.2.1.1 }))) witnessValue)
 
 abbrev upperContext := identityContext (ContextualSiteLiftMaterial.family domain)
 
@@ -175,3 +181,5 @@ theorem J_substitution_beta : PowerClassPresheafProducts.reindexSection
 end Substitution
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialDisplayedIdentitySiteLift
+
+end

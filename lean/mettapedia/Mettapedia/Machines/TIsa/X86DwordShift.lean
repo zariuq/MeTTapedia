@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Shift32Instruction
-import Mettapedia.Machines.TIsa.X86FetchEntry
+module
+
+public import Mettapedia.Machines.TIsa.X86Shift32Instruction
+public import Mettapedia.Machines.TIsa.X86FetchEntry
 
 /-!
 # Exact dword shift code at a framed instruction entry
@@ -8,6 +10,9 @@ The optional REX prefix, ModRM byte and immediate are read from the supplied
 code list. The instruction count is one for either byte length. Source count
 admission and carrier normalization remain part of the enclosing template.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86DwordShift

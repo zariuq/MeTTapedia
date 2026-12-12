@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.PreparedSchematicInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.PreparedSchematicInference
 
 /-!
 # Complete certificates over prepared schematic rules
@@ -13,6 +15,9 @@ It does not claim that a search strategy enumerates all answers, that the
 installed rules are logically conservative extensions of another calculus,
 or that an untrusted serialized prepared table authenticates itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -93,12 +98,12 @@ mutual
               children?_agrees formed context hypotheses children]
             by_cases valid : invocation.arguments.length = rule.row.vars.length ∧
                 checkArgumentTypes language context invocation.arguments rule.variableTypes = true
-            · rw [if_pos valid]
+            · rw [ite_eq_left valid]
               cases result : SortedFirstOrderRules.children? language rules context hypotheses children with
               | none => rfl
               | some premises =>
                   simp [apply_compiled wellFormed, valid]
-            · rw [if_neg valid]
+            · rw [ite_eq_right valid]
               cases result : SortedFirstOrderRules.children? language rules context hypotheses children with
               | none => rfl
               | some premises =>

@@ -1,8 +1,10 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
-import Mettapedia.Machines.ResumableRegion
-import Mettapedia.Machines.SnapshotBatch
-import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
+public import Mettapedia.Machines.ResumableRegion
+public import Mettapedia.Machines.SnapshotBatch
+public import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
 
 /-!
 # Shared return continuations with branch-local contexts
@@ -27,6 +29,8 @@ actually performed. The shared arena allocates at most one frame node per step,
 regardless of branch width. These are model transition and node counts, not
 native instruction, byte, synchronization or elapsed-time costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

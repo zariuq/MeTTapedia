@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonPrograms
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonPrograms
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Type-valued classification and ordinary Set semantics
@@ -10,6 +12,9 @@ actual selected program carriers. Its events are the endpoint fibers of the
 model's event objects. The comparison identifies classifying values with
 ordered valuations and classifying arrows with valuation transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -168,7 +173,7 @@ theorem pullback_represented :
   rw [same]
   rfl
 
-private def modelHomOfEq {A : BindingCloneAlgebra.Algebra.{u + 1} S}
+def modelHomOfEq {A : BindingCloneAlgebra.Algebra.{u + 1} S}
     {X Y : SubstitutionModel.{u + 1, u} R A} (same : X = Y) :
     SubstitutionModel.Hom R A X Y where
   evidence := {

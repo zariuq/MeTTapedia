@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLGenericProofPreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLGenericProofPreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
 
 /-!
 # Identity interpretation of represented equality
@@ -21,6 +23,9 @@ represented formula computes to its reading (`decodes`).  In every host of the
 proof family, decoding an equation preserves typing, and native reflexivity
 realizes `∀ x. eq x x`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsEnumerations
-import Mettapedia.GSLT.Compilation.Uniform.ExecutableQueryRules
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsEnumerations
+public import Mettapedia.GSLT.Compilation.Uniform.ExecutableQueryRules
 
 /-!
 # The rows of PeTTa's query catalogue, enumerated
@@ -29,6 +31,9 @@ asked row, and their answers depend on the input positions alone (`EvalOnTheStep
 Control: the empty enumeration is sound but not complete. At a store where a question is asked and
 its table has a row, it loses that row (`PeTTaLookup.lookup_needs_answers`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

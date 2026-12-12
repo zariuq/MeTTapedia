@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHitAbstractFrame
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHitAbstractFrame
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 
 /-!
 # Canonical generated frame for an arbitrary speculative proof hit
@@ -10,6 +12,9 @@ symbolic commuting theorem.  The assembled MM2 space is a pure function of
 the direct-hit context and the represented proof occurrence; its exact
 supported inventory and match are derived from that construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

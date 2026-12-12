@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineStepExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineStepExecution
 
 /-! The CHR machine source executes as `Mettapedia.Languages.CHR.Machine`:
 occurrence scans. A scan of an occurrence whose rule has heads starts its
 partner search with every candidate of the first head. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.DeploymentAcceptance
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.DeploymentAcceptance
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
 
 /-!
 # Exhaustive static deployment analysis
@@ -16,6 +18,9 @@ the concrete runtime: only COMM substitution opens a bound drop.  A different
 paper-level resolver would therefore require a separately named analysis and a
 new soundness bridge.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 
@@ -140,7 +145,7 @@ inductive Valid : Nat → List RawTraceComponent → StaticCallTree → Prop whe
 
 /-- Sequence a list of candidates whose child analyses may have failed,
 retaining the candidate attached to every successful child. -/
-private def collectChildren {α β : Type}
+def collectChildren {α β : Type}
     : List (α × Option β) → Option (List (α × β))
   | [] => some []
   | (key, some value) :: rest =>

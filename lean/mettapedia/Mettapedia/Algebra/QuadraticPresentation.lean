@@ -1,7 +1,11 @@
-import Algebra.QuadraticPresentation
+module
+
+public import Algebra.QuadraticPresentation
 
 /-! The quadratic algebra construction and its preservation laws live in the
 standalone inference foundation. This module exposes that canonical API. -/
+
+@[expose] public section
 namespace Mettapedia.Algebra.QuadraticPresentation
 export _root_.Algebra.QuadraticPresentation
   (Controls.field_not_quadratic Controls.productUnitBasis Controls.product_basis_relation Controls.product_has_quadratic_presentation

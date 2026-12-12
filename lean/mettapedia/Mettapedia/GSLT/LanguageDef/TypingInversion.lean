@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Inversion of typing and of renaming at a constructor application
@@ -8,6 +10,8 @@ comes from a declared constructor with that label, whose parameters type the
 arguments.  A renamed pattern that is an application is the renaming of an
 application, argument by argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

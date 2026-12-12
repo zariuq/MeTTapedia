@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
+module
+
+public import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
 
 /-!
 # Command-line direct SUMO elaboration check
@@ -11,26 +13,29 @@ failures, but discards successful native trees after checking so a large
 ontology need not remain resident twice.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.SUMO.Native.SourceElaborationCheck
 
 open Mettapedia.Languages.SUMO.Native.SourceElaboration
 
-private structure SourceUnit where
+structure SourceUnit where
   path : String
   parsed : KIF.Parsed
   declarations : List KIF.SuoDeclaration
   declarationErrors : List KIF.DeclarationError
 
-private def positionText (position : KIF.SourcePos) : String :=
+def positionText (position : KIF.SourcePos) : String :=
   s!"{position.line}:{position.column}"
 
-private def spanText (span : KIF.SourceSpan) : String :=
+def spanText (span : KIF.SourceSpan) : String :=
   s!"{positionText span.start}-{positionText span.stop}"
 
-private def elaborationText (failure : ElaborationIssue) : String :=
+def elaborationText (failure : ElaborationIssue) : String :=
   s!"{spanText failure.span}: {reprStr failure.kind}"
 
-private unsafe def readUnit (path : String) : IO (Except String SourceUnit) := do
+unsafe def readUnit (path : String) : IO (Except String SourceUnit) := do
   let source <- IO.FS.readFile path
   match KIF.lex source with
   | .error failure =>
@@ -40,7 +45,7 @@ private unsafe def readUnit (path : String) : IO (Except String SourceUnit) := d
       let inventory := KIF.declarationInventory parsed
       pure (.ok ⟨path, parsed, inventory.declarations, inventory.errors⟩)
 
-private unsafe def readUnits : List String -> IO (Except String (List SourceUnit))
+unsafe def readUnits : List String -> IO (Except String (List SourceUnit))
   | [] => pure (.ok [])
   | path :: rest => do
       match <- readUnit path with
@@ -50,12 +55,12 @@ private unsafe def readUnits : List String -> IO (Except String (List SourceUnit
           | .error message => pure (.error message)
           | .ok units => pure (.ok (unit :: units))
 
-private structure ElaborationCounts where
+structure ElaborationCounts where
   accepted : Nat
   failures : List ElaborationIssue
   guardIssues : List (KIF.SourceSpan × DomainGuardElaboration.GuardIssueKind)
 
-private def checkForms (signature : SourceSignature) :
+def checkForms (signature : SourceSignature) :
     List KIF.Term -> ElaborationCounts -> ElaborationCounts
   | [], counts => counts
   | source :: rest, counts =>
@@ -71,7 +76,7 @@ private def checkForms (signature : SourceSignature) :
           checkForms signature rest
             { counts with failures := failure :: counts.failures }
 
-private unsafe def reportUnit
+unsafe def reportUnit
     (signature : SourceSignature) (unit : SourceUnit) : IO Bool := do
   IO.println s!"source: {unit.path}"
   IO.println s!"top-level forms: {unit.parsed.forms.length}"

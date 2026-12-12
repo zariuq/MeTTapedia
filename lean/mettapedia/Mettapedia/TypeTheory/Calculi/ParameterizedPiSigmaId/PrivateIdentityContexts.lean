@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
 
 /-!
 # Private identities over dependent telescopes
@@ -9,6 +11,8 @@ forgets presentations and identities after resolving their positions. Formation
 is checked before that translation, and includes distinct private identities.
 This is a scope-resolved mathematical interface, not a runtime reader model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

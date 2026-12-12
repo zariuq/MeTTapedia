@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-!
 # Supported substitution for authored contextual equations
@@ -10,6 +13,9 @@ provides every variable lookup, while the pointwise hypothesis is stable under
 the exact de Bruijn weakening performed when an assigned value crosses
 additional binders.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -4410,19 +4416,6 @@ theorem substitute_patterns
 
 end AvailableOpenArguments
 
-/-- Concatenation preserves homogeneous element typing. -/
-theorem ElementsHaveType.append
-    {language : LanguageDef} {free : FreeTypeContext}
-    {bound : List TypeExpr} {elementType : TypeExpr}
-    {left right : List Pattern}
-    (leftTyped : ElementsHaveType language free bound left elementType)
-    (rightTyped : ElementsHaveType language free bound right elementType) :
-    ElementsHaveType language free bound (left ++ right) elementType :=
-  match leftTyped with
-  | .nil _ _ => rightTyped
-  | .cons headTyped tailTyped =>
-      .cons headTyped (tailTyped.append rightTyped)
-
 /-- A homogeneous bare-collection spine whose typing and quote-visible scope
 certificates travel with its raw elements. -/
 structure AvailableOpenElements (profile : ReflectionProfile) (language : LanguageDef)
@@ -5390,8 +5383,8 @@ mutual
   termination_by 4 * substitutionPatternMeasure pattern
   decreasing_by
     all_goals try simp_wf
-    all_goals try subst pattern
-    all_goals try simp only [substitutionPatternMeasure]
+    all_goals subst pattern
+    all_goals simp only [substitutionPatternMeasure]
     all_goals omega
 
   theorem AvailableOpenArgument.equationSetoid_substitute_pointwise
@@ -5464,11 +5457,12 @@ mutual
                 rw [leftEndpoint, rightEndpoint] at packed
                 exact packed
             | abstractionNamed binderName bodyName parameterTypeExpression =>
-                obtain ⟨body, patternShape⟩ :=
+                obtain ⟨label, body, patternShape⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff
                     binderName bodyName parameterTypeExpression pattern).mp
                       representation
                 subst pattern
+                obtain ⟨rfl, -⟩ := lambda_canonical_iff.mp canonical
                 let originalSafe := safe
                 cases safe with
                 | @lambda bound binder body domain codomain bodyTyped
@@ -5539,11 +5533,12 @@ mutual
                       exact packed
             | multiAbstractionNamed binderNames bodyName
                 parameterTypeExpression =>
-                obtain ⟨arity, body, patternShape⟩ :=
+                obtain ⟨arity, labels, body, patternShape⟩ :=
                   (matchesParameterRepresentation_multiAbstractionNamed_iff
                     binderNames bodyName parameterTypeExpression pattern).mp
                       representation
                 subst pattern
+                obtain ⟨rfl, -⟩ := multiLambda_canonical_iff.mp canonical
                 let originalSafe := safe
                 cases safe with
                 | @multiLambda bound arity binders body domain codomain
@@ -5621,10 +5616,10 @@ mutual
                       exact packed
   termination_by 4 * substitutionPatternMeasure argument.term.pattern + 2
   decreasing_by
-    all_goals try subst argument
-    all_goals try subst term
+    all_goals subst argument
+    all_goals subst term
     all_goals try subst pattern
-    all_goals try simp only [substitutionPatternMeasure]
+    all_goals simp only [substitutionPatternMeasure]
     all_goals omega
 
   theorem ArgumentsHaveTypes.ReflectiveSupportSafeAt.availableEquationForall₂_substitute_pointwise
@@ -5747,9 +5742,9 @@ mutual
         exact combined
   termination_by 4 * substitutionPatternListMeasure sourceArguments + 3
   decreasing_by
-    all_goals try simp_wf
-    all_goals try subst sourceArguments
-    all_goals try simp only [substitutionPatternListMeasure]
+    all_goals simp_wf
+    all_goals subst sourceArguments
+    all_goals simp only [substitutionPatternListMeasure]
     all_goals omega
 
   theorem ElementsHaveType.ReflectiveSupportSafeAt.availableEquationForall₂_substitute_pointwise
@@ -5860,8 +5855,8 @@ mutual
   termination_by 4 * substitutionPatternListMeasure sourceElements + 3
   decreasing_by
     all_goals try simp_wf
-    all_goals try subst sourceElements
-    all_goals try simp only [substitutionPatternListMeasure]
+    all_goals subst sourceElements
+    all_goals simp only [substitutionPatternListMeasure]
     all_goals omega
 end
 

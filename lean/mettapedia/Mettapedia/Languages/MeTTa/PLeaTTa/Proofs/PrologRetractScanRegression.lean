@@ -7,7 +7,12 @@ Purpose: Inhabit the decision-coupled retract scan with one real rejection
 Trusted boundary: none
 [SPEC metta.pl:279-280]
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractScanBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractScanBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRetractScanRegression
 
@@ -62,7 +67,7 @@ def selectedCandidate : RetractClauseCandidate := candidate 0
     ((versionedClause id value).clause.freshCopy 0).nextFresh = 0 := by
   rfl
 
-private theorem clauseAgrees (id : Nat) (value : Int) :
+theorem clauseAgrees (id : Nat) (value : Int) :
     RetractOccurrenceAgrees (versionedClause id value) (candidate value) := by
   refine
     { predicate := rfl
@@ -77,13 +82,13 @@ private theorem clauseAgrees (id : Nat) (value : Int) :
       LocalClause.variables, resolutionClauseVars, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom.vars,
       specializationGoalsVars, termsVariables, termVariables, goalsVariables]
 
-private theorem clauseReading (value : Int) :
+theorem clauseReading (value : Int) :
     RetractSyntaxRuntimeReading []
       (Term.denote (clauseSyntaxTerm (referenceClause value)))
       (retractClauseSyntaxAtom "p" (executableClause value)) := by
   exact .clause (.cons (.integer value) .nil) .nil
 
-private theorem copiedClauseReading (id counter : Nat) (value : Int) :
+theorem copiedClauseReading (id counter : Nat) (value : Int) :
     RetractSyntaxRuntimeReading []
       (Term.denote
         (clauseSyntaxTerm
@@ -103,17 +108,17 @@ private theorem copiedClauseReading (id counter : Nat) (value : Int) :
   simpa [executableRetractCopy, candidate, ground_freshCopy_clause,
     Mettapedia.Languages.MeTTa.PLeaTTa.subst_nil, renamed] using clauseReading value
 
-private theorem emptyAlphaShared : SharedRuntimeAlpha [] := by
+theorem emptyAlphaShared : SharedRuntimeAlpha [] := by
   constructor <;> intro <;> simp_all
 
-private theorem emptyFreshFrontier (reference executable : Nat) :
+theorem emptyFreshFrontier (reference executable : Nat) :
     AlphaFreshFrontier [] reference executable := by
   constructor
   · intro index member
     simp at member
   · simp [resolutionSeedHighWaterNames]
 
-private theorem rejectedClash :
+theorem rejectedClash :
     ¬ ∃ binding,
       ComputesDenotationalMgu
         [(clauseSyntaxTerm pattern,
@@ -149,7 +154,7 @@ private theorem selectedComputed :
   subst equation
   rfl
 
-private def rejectedInspection :
+def rejectedInspection :
     RetractCandidateInspection [] pattern executablePattern []
       0 7 rejectedSource rejectedCandidate := by
   refine
@@ -169,7 +174,7 @@ private def rejectedInspection :
   · intro binding computed
     exact False.elim (rejectedClash ⟨binding, computed⟩)
 
-private theorem selectedExecutableComputed :
+theorem selectedExecutableComputed :
     Mettapedia.Languages.MeTTa.PLeaTTa.unifyB [] executablePattern
         (executableRetractCopy 8 selectedCandidate) = some [] := by
   have closed :
@@ -186,7 +191,7 @@ private theorem selectedExecutableComputed :
   simp [executablePattern, executableRetractCopy, selectedCandidate,
     candidate, renamed, Mettapedia.Languages.MeTTa.PLeaTTa.unifyB, Mettapedia.Languages.MeTTa.PLeaTTa.unifyTopExact_self]
 
-private def selectedInspection :
+def selectedInspection :
     RetractCandidateInspection [] pattern executablePattern []
       0 8 selectedSource selectedCandidate := by
   refine
@@ -206,7 +211,7 @@ private def selectedInspection :
   · intro binding computed
     exact ⟨[], selectedExecutableComputed⟩
 
-private def spine :
+def spine :
     RetractScanSpine [] pattern executablePattern [] 0 7
       [rejectedSource, selectedSource]
       [rejectedCandidate, selectedCandidate] :=

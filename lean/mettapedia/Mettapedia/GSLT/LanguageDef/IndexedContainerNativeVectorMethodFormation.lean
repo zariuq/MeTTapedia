@@ -1,6 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedTransport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedMethodContexts
-import Mettapedia.GSLT.LanguageDef.IndexedContainerAnnotatedFormationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedTransport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedMethodContexts
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerAnnotatedFormationControls
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # A concrete native-Vector provider for complete method formation
@@ -239,3 +244,5 @@ theorem closed_original_all_typed :
 #print axioms closed_original_all_typed
 
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodFormation
+
+end

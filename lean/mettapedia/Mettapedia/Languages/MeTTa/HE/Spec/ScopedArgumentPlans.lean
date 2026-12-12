@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-! Ordered applicability checks under exact singleton lookups. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.KHintikka
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.KHintikka
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CompletenessRegression
 

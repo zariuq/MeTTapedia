@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
-import Mettapedia.Languages.MeTTa.HE.Types
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+public import Mettapedia.Languages.MeTTa.HE.Types
 
 /-!
 # Computational data in MeTTa atoms
@@ -9,6 +11,9 @@ Expression and list spines are explicit constructor data. The round trip and
 binding laws concern the existing MeTTa atom model; textual parsing and native
 evaluation are separate boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

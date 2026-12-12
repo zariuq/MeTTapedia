@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.PreparedJoinRegions
+module
+
+public import Mettapedia.GSLT.Dynamics.PreparedJoinRegions
 
 /-!
 # Indexed feasibility and occurrence annotations at join leaves
@@ -10,6 +12,8 @@ never takes that partial-assignment fallback at a leaf. Weighted answers
 use the same retained occurrence leaves and preserve the independently
 defined authored witness interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

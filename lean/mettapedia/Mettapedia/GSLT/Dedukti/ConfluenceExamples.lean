@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.ConfluenceApplied
+module
+
+public import Mettapedia.GSLT.Dedukti.ConfluenceApplied
 
 /-!
 # Orthogonal theories: positive and negative examples
@@ -23,6 +25,9 @@ For the seventh, `leftLinear`, the rule `eq x x ⟶ t` fails the condition
 (`equalRule_not_leftLinear`).  That this rule destroys confluence of the
 untyped calculus is Klop's theorem; it is not proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

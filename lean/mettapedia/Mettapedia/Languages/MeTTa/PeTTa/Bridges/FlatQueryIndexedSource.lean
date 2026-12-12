@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQuerySourceExecution
-import Mettapedia.GSLT.Dynamics.ConjunctiveBindingObservation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQuerySourceExecution
+public import Mettapedia.GSLT.Dynamics.ConjunctiveBindingObservation
 
 /-!
 # Indexed counting from actual flat PeTTa conjunctions
@@ -15,6 +17,8 @@ valid only for the captured snapshot. Exact evaluator pages, open stored
 terms and unsupported scalar values are outside this route. Index preparation
 and validation costs remain separate from the completed-result theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

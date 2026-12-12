@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GreenhouseHistory
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+module
+
+public import Mettapedia.CognitiveArchitecture.GreenhouseHistory
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
 
 /-! # Two controllers built from ordinary rho sends and receives
 
@@ -8,25 +10,28 @@ ports for activating a valve. All four channel names are quotes of closed
 processes. Wiring the continuations implements the two greenhouse tasks.
 A visible valve is a top-level output on one of the designated valve ports.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.GreenhouseRho
 open GreenhouseHistory
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
-private def zero : Pattern := .apply "PZero" []
-private def pulse (channel : Pattern) : Pattern := .apply "POutput" [channel,zero]
-private def nextName (channel : Pattern) : Pattern := .apply "NQuote" [pulse channel]
+def zero : Pattern := .apply "PZero" []
+def pulse (channel : Pattern) : Pattern := .apply "POutput" [channel,zero]
+def nextName (channel : Pattern) : Pattern := .apply "NQuote" [pulse channel]
 
-private def cuePort : Bed → Pattern
+def cuePort : Bed → Pattern
   | .west => .apply "NQuote" [zero]
   | .east => nextName (.apply "NQuote" [zero])
 
-private def valvePort : Bed → Pattern
+def valvePort : Bed → Pattern
   | .west => nextName (cuePort .east)
   | .east => nextName (nextName (cuePort .east))
 
-private def wire (lamp valve : Bed) : Pattern :=
+def wire (lamp valve : Bed) : Pattern :=
   .apply "PInput" [cuePort lamp, .lambda none (pulse (valvePort valve))]
 
 /-- Route each lamp port to its own installed valve continuation. -/

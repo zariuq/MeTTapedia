@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryMeaning
-import Mettapedia.CategoryTheory.CartesianEqualizerPullback
-import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryMeaning
+public import Mettapedia.CategoryTheory.CartesianEqualizerPullback
+public import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
 
 /-!
 # Actual target categories from local evidence diagrams
@@ -10,6 +12,8 @@ triples. Endpoint admission earns their complete source and target readouts.
 Two finite unit diagrams and one triple diagram then derive associativity
 at every context and construct an actual internal category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

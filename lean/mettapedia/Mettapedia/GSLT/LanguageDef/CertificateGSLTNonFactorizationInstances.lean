@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTCyclic
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionTier
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTCyclic
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionTier
 
 /-!
 # The compiled obstructions, as instances of one criterion
@@ -25,6 +27,9 @@ through the rule table alone.  Stating that as fibre-constancy over the same
 definitions makes "what a projection loses" and "what it keeps" comparable
 claims rather than differently-shaped ones.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.NonFactorizationInstances
 

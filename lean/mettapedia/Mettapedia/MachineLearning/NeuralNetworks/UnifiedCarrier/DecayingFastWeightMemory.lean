@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.FastWeightMemory
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.FastWeightMemory
 
 /-!
 # Decaying fast-weight memory
@@ -21,6 +23,9 @@ The results are finite exact-real algebra.  They do not establish empirical
 memory capacity, convergence of the source inner settling loop, or
 floating-point implementation correspondence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

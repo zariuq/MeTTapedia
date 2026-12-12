@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaStatements
-import Mettapedia.Languages.C11.LocatedExpressionDataControls
+module
+
+public import Mettapedia.Languages.C11.CestaStatements
+public import Mettapedia.Languages.C11.LocatedExpressionDataControls
 
 /-!
 # Full-expression, structured loop and saved-control checks
@@ -10,6 +12,9 @@ continue and skipped increment after break. Terminal outcomes and source
 unsequenced conflicts retain their saved expression state. Unsupported CStmt
 declarations and nonlocal control are refused rather than discarded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,37 +39,37 @@ def zero : IntegerScalar.Value model.parameters := ⟨.int, ⟨0, by decide⟩�
 def one : IntegerScalar.Value model.parameters := ⟨.int, ⟨1, by decide⟩⟩
 def minusIntOne : IntegerScalar.Value model.parameters := ⟨.int, ⟨-1, by decide⟩⟩
 
-private def memoryOf : Configuration model → ObjectAccessMemory.State model.characters
+def memoryOf : Configuration model → ObjectAccessMemory.State model.characters
   | .statement _ _ memory _ | .flow _ _ memory _ | .returned _ memory _ => memory
   | .expression _ saved _ _ => saved.memory
 
-private def returned : Configuration model → Option (Option Int)
+def returned : Configuration model → Option (Option Int)
   | .returned value _ _ => some (value.map (fun scalar => scalar.integer.value))
   | _ => none
 
-private def pending : Configuration model → List IndexData
+def pending : Configuration model → List IndexData
   | .expression expression saved _ _ => saved.pending.map (encodeIndex expression)
   | _ => []
 
-private def terminal : Configuration model → Option LocatedExpressionData.OutcomeData
+def terminal : Configuration model → Option LocatedExpressionData.OutcomeData
   | .expression _ saved _ _ => saved.halted.map (fun stopped => encodeOutcome stopped.2)
   | _ => none
 
-private def selected : Configuration model → List IndexData
+def selected : Configuration model → List IndexData
   | .statement _ _ _ choices | .flow _ _ _ choices | .expression _ _ _ choices | .returned _ _ choices => choices
 
-private def advance : Nat → Configuration model → Option (Configuration model)
+def advance : Nat → Configuration model → Option (Configuration model)
   | 0, configuration => some configuration
   | count + 1, configuration => do
       let (_, following) ← execute intervalReductionPolicy configuration
       advance count following
 
-private structure Driven where
+structure Driven where
   saved : Configuration model
   receipts : List (Receipt model)
   deliveries : Nat
 
-private def drive (policy : SignedConversionPolicy) : Nat → Configuration model → Driven
+def drive (policy : SignedConversionPolicy) : Nat → Configuration model → Driven
   | 0, configuration => ⟨configuration, [], 0⟩
   | count + 1, configuration =>
       match (machine model policy).step configuration with
@@ -80,12 +85,12 @@ private def drive (policy : SignedConversionPolicy) : Nat → Configuration mode
           | _, _ => ⟨saved, [], 0⟩
       | _ => ⟨configuration, [], 0⟩
 
-private def writes (receipts : List (Receipt model)) : List Int := receipts.filterMap (fun receipt =>
+def writes (receipts : List (Receipt model)) : List Int := receipts.filterMap (fun receipt =>
   match receipt.event with
   | .occurrence _ _ (.stored scalar) => some scalar.integer.value
   | _ => none)
 
-private def integerRead (configuration : Configuration model) : Option Int :=
+def integerRead (configuration : Configuration model) : Option Int :=
   (IntegerMemoryModel.load model (memoryOf configuration) IntegerMemoryControls.integer).bind (fun loaded =>
     match loaded with
     | .value scalar _ => some scalar.integer.value
@@ -117,7 +122,7 @@ theorem result_prefix_contains_no_committed_store : writes resultPrefix.1 = [] :
 theorem resumed_prefix_commits_pending_store_once :
     resumedResultPrefix.map (fun result => writes result.1) = some [-1] := by cbv
 
-private def prefixSaved : Configuration model := match resultPrefix.2 with
+def prefixSaved : Configuration model := match resultPrefix.2 with
   | .exhausted saved => saved
   | _ => conditionalAssignment
 
@@ -208,7 +213,7 @@ theorem complete_expression_boundary_keeps_unused_future_choices :
       ⟨[], memory, [(0, .value one)], none⟩ (.discard .stop) [.leaf 0]) =
       some (some (.boundary .discard (.value one) one), .flow .normal .stop memory [.leaf 0]) := by cbv
 
-private def replaceSelections (choices : List IndexData) : Configuration model → Configuration model
+def replaceSelections (choices : List IndexData) : Configuration model → Configuration model
   | .statement statement continuation memory _ => .statement statement continuation memory choices
   | .flow flow continuation memory _ => .flow flow continuation memory choices
   | .expression expression saved continuation _ => .expression expression saved continuation choices

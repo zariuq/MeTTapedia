@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCoverage
 
 /-!
 # Exhausting the real scoped matcher in equation coverage proofs
@@ -7,6 +9,9 @@ This explicit completion strategy follows the actual small-step matcher until
 its agenda is empty. Its structural work measure is earned from the matcher
 syntax, and the resulting list retains every trace and answer position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

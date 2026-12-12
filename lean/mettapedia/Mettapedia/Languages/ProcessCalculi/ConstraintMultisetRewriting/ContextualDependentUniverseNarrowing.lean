@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
 
 /-!
 # Every solution lowers the unknown: the semantic half of narrowing a declaration
@@ -20,6 +22,9 @@ a typed substitution into the narrowed context, `CtxNarrows.substMor`), and read
 components of the rank. Positions under a binder (the codomain of a Π type) need the same statement with the
 instance of `y` weakened, hence a strengthening of typing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

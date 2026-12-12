@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
+module
+
+public import Mettapedia.TypeTheory.PresheafSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
 
 /-!
 # Full contextual W trees on the constructed successor site
@@ -10,6 +12,9 @@ arbitrary infinite branch carriers. Hereditary naturality and restriction
 commute with these constructed operations. The comparison is independent
 of material label dictionaries; no inverse for a host world is selected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

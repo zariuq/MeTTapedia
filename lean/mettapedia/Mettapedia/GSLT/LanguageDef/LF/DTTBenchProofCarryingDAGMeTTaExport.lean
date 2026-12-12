@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.InferenceProofDAGCompilation
-import Mettapedia.GSLT.LanguageDef.InferencePatternSharing
-import Mettapedia.GSLT.LanguageDef.LF.DTTBenchProofCarryingConversionReplay
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderMeTTaRender
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceProofDAGCompilation
+public import Mettapedia.GSLT.LanguageDef.InferencePatternSharing
+public import Mettapedia.GSLT.LanguageDef.LF.DTTBenchProofCarryingConversionReplay
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderMeTTaRender
 
 /-!
 # Compact MeTTa export for the proof-carrying DTTBench calibration replay
@@ -13,6 +15,9 @@ artifact must still pass the live source-indexed DAG checker and the indexed
 LF kernel.  Shared patterns and final-use releases are untrusted transport
 optimizations, not trusted shortcuts.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFDTTBenchProofCarryingDAGMeTTaExport
 
@@ -26,38 +31,38 @@ open Mettapedia.GSLT.LanguageDef.LFFirstOrderContextualConversion
 open Mettapedia.GSLT.LanguageDef.LFFirstOrderMeTTaRender
 open Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 
-private def requireSome (message : String) : Option α → Except String α
+def requireSome (message : String) : Option α → Except String α
   | some value => pure value
   | none => throw message
 
-private def requireFixture (message : String) (fixture : Bool) :
+def requireFixture (message : String) (fixture : Bool) :
     Except String Unit :=
   if fixture then pure () else throw message
 
-private def dagChunkSize : Nat := 64
-private def processDagChunkSize : Nat := 64
-private def patternExpansionDepth : Nat := 2
+def dagChunkSize : Nat := 64
+def processDagChunkSize : Nat := 64
+def patternExpansionDepth : Nat := 2
 
-private structure RenderedDAGConvertedWitness where
+structure RenderedDAGConvertedWitness where
   transportDefinitions : String
   witness : String
 
-private structure RenderedProcessBundle where
+structure RenderedProcessBundle where
   common : String
   termTemplates : List String
   typeTemplates : List String
   finalTemplate : String
 
-private def streamStatePlaceholder : String :=
+def streamStatePlaceholder : String :=
   "__GIC_PURE_STREAM_STATE__"
 
-private def termStatePlaceholder : String :=
+def termStatePlaceholder : String :=
   "__GIC_PURE_TERM_STATE__"
 
-private def typeStatePlaceholder : String :=
+def typeStatePlaceholder : String :=
   "__GIC_PURE_TYPE_STATE__"
 
-private def renderDAGConvertedWitness
+def renderDAGConvertedWitness
     (index : Nat)
     (signature : String)
     (termCertificate typeCertificate :
@@ -92,7 +97,7 @@ private def renderDAGConvertedWitness
         s!"    {shared.right.rootId}\n" ++
         s!"    {renderReferencedStreamingDAGChunkReferences typeChunkStem typeChunks})" }
 
-private def renderProcessChunkTemplate
+def renderProcessChunkTemplate
     (patternStem : String)
     (chunk : List ReferencedStreamingDAGNode) : String :=
   "!(import! &self common.metta)\n\n" ++
@@ -103,7 +108,7 @@ private def renderProcessChunkTemplate
     s!"  {streamStatePlaceholder}\n" ++
     "  (dtt-pc-process-chunk))\n"
 
-private def renderProcessBundle
+def renderProcessBundle
     (index : Nat)
     (signature : String)
     (termCertificate typeCertificate :
@@ -148,7 +153,7 @@ private def renderProcessBundle
       typeChunks.map (renderProcessChunkTemplate patternStem)
     finalTemplate }
 
-private def renderEntry
+def renderEntry
     (indexed : LFDTTBenchConversionReplay.ReplayCase × Nat) :
     Except String String := do
   let entry := indexed.1
@@ -171,7 +176,7 @@ private def renderEntry
       s!"{renderTerm certificate.left.target} " ++
       s!"{renderTerm certificate.right.target})))\n"
 
-private def validateProducer : Except String Unit := do
+def validateProducer : Except String Unit := do
   requireFixture "duplicated-subproof sharing fixture failed"
     duplicatedSharingFixture
   requireFixture "distinct-argument separation fixture failed"
@@ -179,7 +184,7 @@ private def validateProducer : Except String Unit := do
   requireFixture "final-use annotation fixture failed"
     finalUseAnnotationFixture
 
-private def renderHeader : String :=
+def renderHeader : String :=
   "!(import! &self kernel_signature_lf_indexed_conversion_frontend_bridge_lib_v0)\n\n" ++
     s!"(= (dtt-pc-dag-source) {renderGSLTSource source})\n" ++
     "(= (dtt-pc-dag-check $witness)\n" ++
@@ -189,19 +194,19 @@ private def renderHeader : String :=
     "  (gslt-source-validation-v1 (dtt-pc-dag-source))\n" ++
     "  SourceAcceptedV1)\n\n"
 
-private def renderFooter : String :=
+def renderFooter : String :=
   "\n!(DTTBenchProofCarryingConversionDAGLiveSummary 31 31 0)\n"
 
-private def renderShardFooter (index : Nat) : String :=
+def renderShardFooter (index : Nat) : String :=
   s!"\n!(DTTBenchProofCarryingConversionDAGShardLiveSummary {index} 1 1 0)\n"
 
-private def shardIndex (index : Nat) : String :=
+def shardIndex (index : Nat) : String :=
   if index < 10 then "0" ++ toString index else toString index
 
-private def shardFileName (index : Nat) : String :=
+def shardFileName (index : Nat) : String :=
   s!"dttbench_proof_carrying_conversion_dag_shard_{shardIndex index}_generated_v0.metta"
 
-private def processChunkFileName
+def processChunkFileName
     (kind : String) (index : Nat) : String :=
   let suffix :=
     if index < 10 then s!"00{index}"
@@ -209,7 +214,7 @@ private def processChunkFileName
     else toString index
   s!"{kind}_chunk_{suffix}.template.metta"
 
-private def writeEntries
+def writeEntries
     (handle : IO.FS.Handle) :
     List (LFDTTBenchConversionReplay.ReplayCase × Nat) →
       Nat → IO (Except String Nat)
@@ -225,7 +230,7 @@ private def writeEntries
             handle.putStr "\n"
             writeEntries handle entries (bytes + output.toUTF8.size + 1)
 
-private def writeShard
+def writeShard
     (outputDirectory : String)
     (indexed : LFDTTBenchConversionReplay.ReplayCase × Nat) :
     IO (Except String Nat) :=
@@ -241,7 +246,7 @@ private def writeShard
       pure (.ok (renderHeader.toUTF8.size + output.toUTF8.size +
         footer.toUTF8.size))
 
-private def writeShards
+def writeShards
     (outputDirectory : String) :
     List (LFDTTBenchConversionReplay.ReplayCase × Nat) →
       Nat → IO (Except String Nat)
@@ -252,7 +257,7 @@ private def writeShards
       | .ok shardBytes =>
           writeShards outputDirectory entries (bytes + shardBytes)
 
-private def writeProcessTemplates
+def writeProcessTemplates
     (outputDirectory kind : String) :
     List (String × Nat) → IO Nat
   | [] => pure 0
@@ -264,7 +269,7 @@ private def writeProcessTemplates
       let rest ← writeProcessTemplates outputDirectory kind templates
       pure (indexed.1.toUTF8.size + rest)
 
-private def writeProcessBundle
+def writeProcessBundle
     (outputDirectory : String)
     (indexed : LFDTTBenchConversionReplay.ReplayCase × Nat) :
     IO (Except String Nat) :=

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
 
 /-!
 # Active public input observations of the authored rho semantics
@@ -8,6 +10,9 @@ subject. It inspects neither the suspended handler nor quotation contents.
 The canonical observation is exactly membership of an actual input in a
 header frontier, including its actual channel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

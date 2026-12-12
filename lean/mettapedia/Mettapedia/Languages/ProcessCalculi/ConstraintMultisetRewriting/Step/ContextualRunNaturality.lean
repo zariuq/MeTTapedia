@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualTensorInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualTensorInterpretation
 
 /-!
 # Whole-run transport from local contextual morphisms
@@ -7,6 +9,8 @@ The contract contains only placement maps, candidate covariance, the framing
 domain and advancement. The complete target plan and native similarity are
 constructed by induction. No whole-run covariance law is a contract field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

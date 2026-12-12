@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareBytes
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlValueWireShapes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareBytes
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlValueWireShapes
 
 /-! The already-supported string value shape delegates to the existing
 lexicographic byte service. Source-string frontend admission is separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

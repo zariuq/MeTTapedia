@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexUniformFutures
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexUniformFutures
 
 /-!
 # Histories and local dominance of suspended regex continuations
@@ -7,6 +9,8 @@ A prefix certifies the actual capture snapshot of a suspended continuation.
 Its point list excludes its endpoint, so concatenation does not duplicate the
 join point. These certificates are independent of the frontier scheduler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -210,18 +214,18 @@ theorem Trace.avoids_earlier_positions {graph : State → Node State Class Asser
 
 namespace Controls
 
-private def probe : Probe Unit Unit 1 :=
+def probe : Probe Unit Unit 1 :=
   ⟨fun _ position => position.val < 1, fun _ _ => false⟩
 
-private def graph : Fin 3 → Node (Fin 3) Unit Unit Nat := fun state =>
+def graph : Fin 3 → Node (Fin 3) Unit Unit Nat := fun state =>
   match state.val with
   | 0 => .save 0 1
   | 1 => .consume () 2
   | _ => .accept 9
 
-private def preferred : Thread (Fin 3) 1 := ⟨(0, 0), fun _ => none, [false]⟩
-private def discarded : Thread (Fin 3) 1 := ⟨(0, 0), fun _ => some 1, [true]⟩
-private def discardedLast : Thread (Fin 3) 1 :=
+def preferred : Thread (Fin 3) 1 := ⟨(0, 0), fun _ => none, [false]⟩
+def discarded : Thread (Fin 3) 1 := ⟨(0, 0), fun _ => some 1, [true]⟩
+def discardedLast : Thread (Fin 3) 1 :=
   { discarded.saved 1 0 with point := (2, 1) }
 
 theorem preferred_snapshot_replays_a_shared_accepting_suffix :

@@ -1,5 +1,37 @@
-import Mettapedia.GSLT.Compilation.EvaluationRegisteredQueries
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationReflection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRegisteredQueries
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationReflection
+
+import all Mettapedia.GSLT.Compilation.EvaluationRegisteredQueries
+import all Mettapedia.GSLT.Compilation.EvaluationStoredEquationReflection
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mettapedia.GSLT.Compilation.EvaluationWireDeclarations
+@[expose] public section
 
 /-! # The named declaration read and the encoded addressed firing
 
@@ -136,3 +168,5 @@ theorem physical_outputs (m : Machine) (ordinary : OrdinarySource m.language) (f
     exact ⟨_,fired⟩
 
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths
+
+end

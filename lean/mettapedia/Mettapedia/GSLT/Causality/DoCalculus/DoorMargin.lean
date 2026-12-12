@@ -1,7 +1,9 @@
-import Mathlib.Data.ENNReal.Real
-import Mathlib.Tactic.NormNum
-import Mettapedia.GSLT.Causality.DoCalculus.BackDoorAny
-import Mettapedia.GSLT.Causality.DoCalculus.WeightReading
+module
+
+public import Mathlib.Data.ENNReal.Real
+public import Mathlib.Tactic.NormNum
+public import Mettapedia.GSLT.Causality.DoCalculus.BackDoorAny
+public import Mettapedia.GSLT.Causality.DoCalculus.WeightReading
 
 /-!
 # The back-door weight is the interventional count
@@ -10,6 +12,9 @@ import Mettapedia.GSLT.Causality.DoCalculus.WeightReading
 reads the back-door formula off the observed margin of that joint. The value
 is `1 / 2`, and that is the strength of `backDoorCounts`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

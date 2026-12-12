@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.ConditionalMutualInformation
-import KnuthSkilling.Information.DivergenceMathlib
+module
+
+public import Mettapedia.InformationTheory.ConditionalMutualInformation
+public import KnuthSkilling.Information.DivergenceMathlib
 
 /-!
 # Extended-valued meaning of finite divergence
@@ -9,6 +11,8 @@ absolute-continuity domain. Unsupported atoms instead give infinite measure
 divergence; the total real logarithm's value at zero must not hide that case.
 The measure construction is the existing Knuth–Skilling discrete bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.FiniteRV
 

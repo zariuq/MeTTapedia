@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSGenericInputs
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSGenericInputs
 
 /-!
 # Complete successor interpolation for finite GSOS readouts
@@ -9,6 +11,8 @@ successor set while agreeing on every name read by the target. Conversely,
 a bounded name carrier can retain those names and still receive a surjective
 slot map. Complete target equality is obtained from finite tree support.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

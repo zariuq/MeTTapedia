@@ -1,5 +1,7 @@
-import Lean
-import Lean.Meta.Transform
+module
+
+public meta import Lean
+public meta import Lean.Meta.Transform
 
 /-!
 # Selective definitional staging of data
@@ -10,6 +12,8 @@ mentions a noncomputable semantic interface. Both type and value are checked
 by definitional equality. `stagedHEq%` produces a reflexivity proof that the
 kernel checks against the two original values; the elaborator adds no axiom.
 -/
+
+public meta section
 
 set_option autoImplicit false
 namespace Mettapedia.Tools.StageData

@@ -1,4 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofRawFixtureCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofRawFixtureCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofRawFixtureCanary
+import all Mettapedia.Languages.Metamath.MM2SourceEventTransformation
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

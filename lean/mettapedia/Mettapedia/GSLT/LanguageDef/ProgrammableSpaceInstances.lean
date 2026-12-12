@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceRewrite
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ReceiptControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceRewrite
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ReceiptControls
+
+@[expose] public section
 
 /-!
 # Authored rewriting and MM2 agendas in the same space
@@ -163,3 +167,5 @@ theorem retained_event_has_source_and_policy : SoundHistory languages policies a
   step_history_sound languages policies actual_rewrite_action (by simp [SoundHistory, registered, start, initial])
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceInstances
+
+end

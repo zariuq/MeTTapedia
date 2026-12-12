@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mettapedia.Computability.FragmentwiseComputationalTrinity
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mettapedia.Computability.FragmentwiseComputationalTrinity
 
 /-!
 # The computational trinity of the HOL kernel over substitution contexts
@@ -59,6 +61,8 @@ identity stays on the presentation. The fragment of
 hypothesis-free proofs is substitution-stable and is carried by both maps into
 the unconditional semantic sequents (`closedFragment`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

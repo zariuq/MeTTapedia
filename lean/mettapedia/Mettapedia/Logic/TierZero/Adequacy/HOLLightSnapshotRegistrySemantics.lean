@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotSemantics
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotRouting
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotSemantics
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotRouting
 
 /-!
 # Rooted canonical-registry meaning survives the actual snapshot replacement
@@ -10,6 +12,9 @@ fallback cannot later become a different licensed context. Actual selected
 source premises earn the new context/path licenses; public cache entries do
 not acquire authority merely by being present in the request data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

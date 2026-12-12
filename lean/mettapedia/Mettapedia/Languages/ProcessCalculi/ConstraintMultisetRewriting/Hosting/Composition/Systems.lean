@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Represents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Represents
 
 /-!
 # A hosted program is its rules and its rows; the hosting of a union is the union of the hostings
@@ -9,12 +11,14 @@ matches reads those rows by an absence check, so the rows are part of the hosted
 the rules are. The start of a query (`HostedSystem.start`) is the rows, numbered `0, …, k - 1`, and the
 query's alternative at `k`; it is the folder's `start` (`start_hosted`).
 
-**The union of two hosted systems** (`HostedSystem.union`) has the union of their rules, and the rows
+**The union of two hosted systems** (`HostedSystem.union`) has the sum of their rules, and the rows
 of the first followed by the rows of the second, renumbered past the first's, their private names
-moved with them (`shiftNames`).
+moved with them (`shiftNames`). The sum keeps both copies of the control rules; a transition sees only
+which rules occur, so the copies change no transition.
 
-* `hosted_union`: **the hosted system of `P.union Q` is the union of the hosted systems of `P` and
-  `Q`**: the rules are those of `translate_union`, the rows those of `equationRows_union`.
+* `hosted_union`: **the hosted system of `P.union Q` and the union of the hosted systems of `P` and
+  `Q` have the same rules and the same rows**: the rules by `translate_union`, the rows by
+  `equationRows_union`.
 * `start_union`: so the start of a query of the union is the start of the union of the systems.
 
 The correspondence theorems (`runs_forward`, `runs_reflected`, the arrow forms) apply to `P.union Q`
@@ -22,6 +26,8 @@ because it is a program; this theorem adds the decomposition of its hosted syste
 parts. The rules alone do not compose: a system whose rules are those of a union and whose rows are
 those of one part answers what the union never answers (`Composition.Controls.mixed_answers_g`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -32,11 +38,13 @@ open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open SourceLanguage
 
+universe u
+
 variable {S : Signature} {Γ : Ctx S} {star : S.Srt} (N : Nodes S Γ star) {κ : Keys S} {Ty : Type}
 
 /-- **A hosted system**: rules of the step, and rows at the start frame. -/
 structure HostedSystem (S : Signature) (κ : Keys S) where
-  rules : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)
+  rules : RuleSyntax.Program.{_, _, u} (RuleSyntax.Contextual.Terms S)
   rows : List (Observation S (startArity κ))
 
 /-- **The equation rows of a program**: equation `i`'s left side at the private names of row `i`. -/
@@ -53,10 +61,10 @@ def shiftNames (m : ℕ) : Assignment (startArity κ) (startArity κ)
   | .inl x => generator (startArity κ) (.inl x)
   | .inr p => generator (startArity κ) (.inr (p.1 + m, p.2))
 
-/-- **The union of hosted systems**: the union of the rules; the rows of the first, then the rows of
+/-- **The union of hosted systems**: the sum of the rules; the rows of the first, then the rows of
 the second, renumbered past the first's. -/
 def HostedSystem.union (H₁ H₂ : HostedSystem S κ) : HostedSystem S κ :=
-  ⟨H₁.rules ∪ H₂.rules, H₁.rows ++ H₂.rows.map (instantiateObservation (shiftNames H₁.rows.length))⟩
+  ⟨H₁.rules + H₂.rules, H₁.rows ++ H₂.rows.map (instantiateObservation (shiftNames H₁.rows.length))⟩
 
 /-- **The start of a query in a hosted system**: no knowledge, the rows `0, …, k - 1` and the query's
 alternative at `k`, for `k` rows. -/
@@ -115,20 +123,29 @@ theorem equationRows_union (P Q : SourceLanguage.Program κ Γ star Ty) :
     simp only [List.getElem_mapIdx, List.getElem_map]
     rw [shift_row]
 
-/-- **The hosting of a union is the union of the hostings**: the hosted system of `P.union Q` is the
-union of the hosted systems of `P` and `Q`. The correspondence theorems apply to `P.union Q` because
-it is a program; this theorem adds the decomposition: its rules are the union of the rules
-(`translate_union`), and its rows are the rows of `P` followed by the rows of `Q` renumbered past
-them. -/
+/-- **The hosting of a union is the union of the hostings**: the hosted system of `P.union Q` and the
+union of the hosted systems of `P` and `Q` have the same rules and the same rows. The correspondence
+theorems apply to `P.union Q` because it is a program; this theorem adds the decomposition: its rules
+are those of the two parts (`translate_union`), and its rows are the rows of `P` followed by the rows
+of `Q` renumbered past them. -/
 theorem hosted_union (P Q : SourceLanguage.Program κ Γ star Ty) :
-    hosted N (P.union Q) = (hosted N P).union (hosted N Q) := by
-  unfold hosted HostedSystem.union
-  rw [translate_union, equationRows_union]
+    (hosted N (P.union Q)).rules.support = ((hosted N P).union (hosted N Q)).rules.support ∧
+      (hosted N (P.union Q)).rows = ((hosted N P).union (hosted N Q)).rows := by
+  refine ⟨?_, equationRows_union N P Q⟩
+  show (translate N (P.union Q)).support = (translate N P + translate N Q).support
+  rw [translate_union, RuleSyntax.Program.support_add]
+
+/-- The start of a query in a hosted system reads only its rows. -/
+theorem HostedSystem.start_of_rows {H H' : HostedSystem S κ} (rows : H.rows = H'.rows)
+    (q : Comp κ Γ star Ty) : H.start N q = H'.start N q := by
+  unfold HostedSystem.start
+  rw [rows]
 
 /-- **The start of a query of a union is the start of the union of the hosted systems.** -/
 theorem start_union (P Q : SourceLanguage.Program κ Γ star Ty) (q : Comp κ Γ star Ty) :
     start N (P.union Q) q = ((hosted N P).union (hosted N Q)).start N q := by
-  rw [start_hosted, hosted_union]
+  rw [start_hosted]
+  exact HostedSystem.start_of_rows N (hosted_union N P Q).2 q
 
 #print axioms start_hosted
 #print axioms equationRows_union

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalLinearizationCertificate
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteTrajectoryAcceleration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalLinearizationCertificate
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteTrajectoryAcceleration
 
 /-!
 # Preconditioned and branch-stable regional contraction
@@ -17,6 +19,9 @@ contraction certificate.  Separately, an executable finite backtracking search
 is proved equal to its initial fixed-rate proposal whenever that proposal is
 accepted; a local contraction transfers across this regional equality.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

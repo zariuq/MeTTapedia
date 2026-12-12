@@ -1,8 +1,23 @@
-import MeTTailCore.MeTTaIL.Match
-import MeTTailCore.MeTTaIL.RecursiveSpecialize
-import MeTTailCore.MeTTaIL.RecursiveConstructors
+module
+
+meta import MeTTailCore.MeTTaIL.Syntax
+meta import MeTTailCore.Tools.ReprMatchers
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.Basic
+import all Init.Data.Repr
+import all MeTTailCore.MeTTaIL.Syntax
+public import MeTTailCore.MeTTaIL.Match
+public import MeTTailCore.MeTTaIL.RecursiveSpecialize
+import all MeTTailCore.MeTTaIL.RecursiveSpecialize
+public import MeTTailCore.MeTTaIL.RecursiveConstructors
+public meta import MeTTailCore.MeTTaIL.RecursiveConstructors
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaIL.RecursiveAnswerSets
+
+attribute [local cbv_eval] MeTTailCore.MeTTaIL.Match.startsWithChars MeTTailCore.MeTTaIL.RecursiveConstructors.decodeQuotedStringAtom?_list
 
 open MeTTailCore.MeTTaIL.Syntax
 open MeTTailCore.MeTTaIL.Match
@@ -22,7 +37,8 @@ structure ChoiceAlt where
   sourceRule : String
   guard : Pattern
   body : Pattern
-deriving Repr, DecidableEq, BEq
+derive_exposed_repr ChoiceAlt
+deriving instance @[expose] DecidableEq, @[expose] BEq for ChoiceAlt
 
 /-- A visible batch of staged nondeterministic alternatives for one concrete
 call. -/

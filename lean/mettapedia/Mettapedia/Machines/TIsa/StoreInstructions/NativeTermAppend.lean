@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapCopy
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapCopy
 
 /-!
 # Appending the record for copied application edges
@@ -8,6 +10,9 @@ selects one reserved record in the same array, and four fetched
 stores fill it only after the corresponding edge words have
 been prepared. This block has no publication of a live length.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

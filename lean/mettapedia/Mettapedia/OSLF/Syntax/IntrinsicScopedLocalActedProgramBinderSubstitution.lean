@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialMeaning
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningApplication
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialMeaning
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningApplication
 
 /-!
 # Actual evaluation and retained-binder substitution
@@ -8,6 +10,9 @@ Selected evaluation is the existing quotient clone's ordinary substitution.
 The comparison keeps both the authored parameter order and every operational
 stage explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

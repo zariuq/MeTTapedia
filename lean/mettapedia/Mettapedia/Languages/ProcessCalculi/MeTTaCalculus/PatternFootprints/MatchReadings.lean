@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Kinds
-import Mettapedia.GSLT.Causality.ResourceSelection
-import Mathlib.Logic.Function.DependsOn
-import Mathlib.Algebra.Group.Indicator
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Kinds
+public import Mettapedia.GSLT.Causality.ResourceSelection
+public import Mathlib.Logic.Function.DependsOn
+public import Mathlib.Algebra.Group.Indicator
 
 /-!
 # Two readings of a match
@@ -49,6 +51,9 @@ of that set.
   (`allAnswers_stillHas_iff_readsKept`): the complete read is exactly as
   sensitive as its footprint, and the positive read is less.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

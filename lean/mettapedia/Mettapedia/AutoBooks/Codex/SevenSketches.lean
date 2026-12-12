@@ -1,4 +1,6 @@
-import Mettapedia.AutoBooks.Codex.SevenSketches.Chapter1
+module
+
+public import Mettapedia.AutoBooks.Codex.SevenSketches.Chapter1
 
 /-!
 # Seven Sketches in Codex

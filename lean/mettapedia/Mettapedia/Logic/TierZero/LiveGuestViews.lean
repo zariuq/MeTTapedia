@@ -1,9 +1,13 @@
-import Std
+module
+
+public import Std
 
 /-! Live calling conventions for a guest proof kernel. The input values are
 session-local operands after the public seal check. A guest supplies its
 primitive issuer and its operand signatures. Logical refusal, resource limits
 and loss of the worker remain different observations. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.LiveGuestViews
 
 inductive PortSort where

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OccurrenceMachine
+module
+
+public import Mettapedia.Machines.OccurrenceMachine
 
 /-!
 # Hereditary admission on actual occurrence machines
@@ -9,6 +11,8 @@ once a state is refused, no later state on that branch can be admitted.
 The proved finite observation is exactly the original ordered answer list
 filtered by answer admission, including duplicate answer occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

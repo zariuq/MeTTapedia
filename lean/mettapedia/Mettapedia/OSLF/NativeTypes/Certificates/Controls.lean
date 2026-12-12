@@ -1,17 +1,58 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
-import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementJudgmentControls
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
-import Mettapedia.OSLF.Syntax.PatternSubstEquation
-import Mettapedia.OSLF.Syntax.BindingEqualityWire
-import Mettapedia.OSLF.Syntax.BindingWireString
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+public import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementJudgmentControls
+public meta import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementJudgmentControls
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public meta import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
+public meta import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
+public import Mettapedia.OSLF.Syntax.PatternSubstEquation
+public meta import Mettapedia.OSLF.Syntax.PatternSubstEquation
+public import Mettapedia.OSLF.Syntax.BindingEqualityWire
+public meta import Mettapedia.OSLF.Syntax.BindingEqualityWire
+public import Mettapedia.OSLF.Syntax.BindingWireString
+public meta import Mettapedia.OSLF.Syntax.BindingWireString
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureInterpretation
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntax
+public meta import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntax
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+public meta import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+public import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
+public import Mettapedia.OSLF.NativeTypes.Certificates.Coding
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.Coding
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public meta import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public meta import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionConstantExpansion
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionConstantExpansion
+import all Init.Prelude
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Rules
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Rules
 
 /-!
 # Native certificate execution and rejecting controls
@@ -21,6 +62,9 @@ derivation witnesses. Raw certificates are checked computationally, including
 conditional refinements and higher-order quantified predicates. Damaged premise
 trees and incorrect requested judgments are rejected without semantic oracles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -438,16 +482,16 @@ open BindingSignatureEmbedding ClosedOperators
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
 open StructuralConversionCode
 
-private def noRoot : {n : Nat} → Empty → Option (Tm Nat n × Tm Nat n) :=
+def noRoot : {n : Nat} → Empty → Option (Tm Nat n × Tm Nat n) :=
   fun code => nomatch code
 
-private def body : Tm Nat 2 := .lam (.var 1)
-private def argument : Tm Nat 1 := .var 0
-private def program : Tm Nat 1 :=
+def body : Tm Nat 2 := .lam (.var 1)
+def argument : Tm Nat 1 := .var 0
+def program : Tm Nat 1 :=
   .app (.app (liftClosed Derived.identity) (.lam body)) argument
-private def evidence : Code Nat (fun _ => Empty) 1 := Derived.substitutionCode body argument
-private def correct : Tm Nat 1 := .lam (.var 1)
-private def captured : Tm Nat 1 := .lam (.var 0)
+def evidence : Code Nat (fun _ => Empty) 1 := Derived.substitutionCode body argument
+def correct : Tm Nat 1 := .lam (.var 1)
+def captured : Tm Nat 1 := .lam (.var 0)
 
 /-- The inner binder remains bound and the ambient variable shifts beneath it. -/
 theorem capture_avoided : evidence.check (fun _ _ => False) noRoot program correct = true := by
@@ -522,13 +566,13 @@ namespace Mettapedia.OSLF.NativeTypes.Certificates.Controls.ConstantInterpretati
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open ConstantExpansion StructuralConversionCode
 
-private def noRoot : {n : Nat} → Empty → Option (Tm Nat n × Tm Nat n) := fun code => nomatch code
-private def bodies : Bodies Nat := fun name =>
+def noRoot : {n : Nat} → Empty → Option (Tm Nat n × Tm Nat n) := fun code => nomatch code
+def bodies : Bodies Nat := fun name =>
   if name = `Left ∨ name = `Right then .lam (.var 0) else .const name
-private def malformed : Code Nat (fun _ => Empty) 0 :=
+def malformed : Code Nat (fun _ => Empty) 0 :=
   .trans (.refl (.const `Left)) (.refl (.const `Right))
-private def original : Tm Nat 0 := .const `Left
-private def merged : Tm Nat 0 := .lam (.var 0)
+def original : Tm Nat 0 := .const `Left
+def merged : Tm Nat 0 := .lam (.var 0)
 
 /-- Distinct original middle terms are not repaired by admission, even when
 an interpretation deliberately identifies their constant bodies. -/
@@ -567,13 +611,13 @@ private def betaBoth : Code Nat (fun _ => Empty) 1 := .trans beta (.symm beta)
   (expand bodies betaLeft) (expand bodies betaLeft)
 #guard (betaBoth.expandConstants bodies (fun code => code)).stepCount == 2
 
-private def sourceRoot : {n : Nat} → Unit → Option (Tm Nat n × Tm Nat n) :=
+def sourceRoot : {n : Nat} → Unit → Option (Tm Nat n × Tm Nat n) :=
   fun _ => some (.const `Left, .const `Right)
-private def targetRoot : {n : Nat} → Unit → Option (Tm Nat n × Tm Nat n) :=
+def targetRoot : {n : Nat} → Unit → Option (Tm Nat n × Tm Nat n) :=
   fun _ => some (liftClosed merged, liftClosed merged)
 private def unrelatedRoot : {n : Nat} → Unit → Option (Tm Nat n × Tm Nat n) :=
   fun _ => some (.const `Other, .const `Other)
-private def root : Code Nat (fun _ => Unit) 0 := .single (.root ())
+def root : Code Nat (fun _ => Unit) 0 := .single (.root ())
 
 theorem root_decoder_agrees {n : Nat} (code : Unit) :
     targetRoot (n := n) code = mapEndpoints (expand bodies) (sourceRoot code) := by
@@ -605,17 +649,17 @@ open BindingSignatureEmbedding ClosedOperators
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
 open ContextualPrograms
 
-private def bodies : ConstantExpansion.Bodies Tower.Head := fun name =>
+def bodies : ConstantExpansion.Bodies Tower.Head := fun name =>
   if name = operatorName (.lamOp (some "q")) then Derived.identity else .const name
-private def images : Images patSig Tower.Head := fun operator => bodies (nativeNames.operator operator)
-private def valuation : Sub patSig [PatSrt.pat, PatSrt.pat] [PatSrt.pat, PatSrt.pat] :=
+def images : Images patSig Tower.Head := fun operator => bodies (nativeNames.operator operator)
+def valuation : Sub patSig [PatSrt.pat, PatSrt.pat] [PatSrt.pat, PatSrt.pat] :=
   fun _ position => .var position
-private def schema : Term (withMetas patSig metas) [PatSrt.pat, PatSrt.pat] PatSrt.pat :=
+def schema : Term (withMetas patSig metas) [PatSrt.pat, PatSrt.pat] PatSrt.pat :=
   .op (.inr (.mk metaIndex)) (.cons (.var (.succ .zero)) .nil)
-private def emitted := Schema.program bodies nativeNames body ambient valuation schema
-private def evidence := Schema.evidence bodies nativeNames body ambient valuation schema
-private def result := compile images ContextualPrograms.result
-private def captured := compile images ContextualPrograms.captured
+def emitted := Schema.program bodies nativeNames body ambient valuation schema
+def evidence := Schema.evidence bodies nativeNames body ambient valuation schema
+def result := compile images ContextualPrograms.result
+protected def captured := compile images ContextualPrograms.captured
 
 /-- The retained source fixture has both a dependency and a distinct ambient
 value; its inner binder is preserved by the original instantiator. -/
@@ -646,7 +690,7 @@ private def shiftedResult := compile images
   (ContextualAssignment.instantiate body shiftedEnvironment shiftedValuation nested)
 
 #guard evidence.check (fun _ _ => False) FormationCheckedTelescopePrograms.noRoot emitted result
-#guard !(evidence.check (fun _ _ => False) FormationCheckedTelescopePrograms.noRoot emitted captured)
+#guard !(evidence.check (fun _ _ => False) FormationCheckedTelescopePrograms.noRoot emitted DerivedSchemaPrograms.captured)
 #guard !(evidence.check (fun _ _ => False) FormationCheckedTelescopePrograms.noRoot emitted (.var 0))
 #guard !(evidence.check (fun _ _ => False) FormationCheckedTelescopePrograms.noRoot result emitted)
 #guard evidence.stepCount == 2
@@ -676,18 +720,18 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.BindingSi
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
 open ConstantSubstitution TelescopeAbstraction FormationCheckedTelescopePrograms Declaration
 
-private def sourceOperator : PatOp .pat := .applyOp "K" 2
-private def sourceRules := rules [sourceOperator]
-private def targetRules := rules []
-private def carrier : Tm Tower.Head 0 := sortType names PatSrt.pat
-private def functionType : Tm Tower.Head 0 := closedArrow carrier (closedArrow carrier carrier)
+def sourceOperator : PatOp .pat := .applyOp "K" 2
+def sourceRules := rules [sourceOperator]
+def targetRules := rules []
+def carrier : Tm Tower.Head 0 := sortType names PatSrt.pat
+def functionType : Tm Tower.Head 0 := closedArrow carrier (closedArrow carrier carrier)
 private def sourceContext : Ctx Tower.Head 2 :=
   typeContext (namedTypes (Head := Tower.Head) names) [PatSrt.pat, PatSrt.pat]
-private def parameters : Ctx Tower.Head 1 := .snoc .nil functionType
-private def positions (name : DeclName) : Option (Fin 1) :=
+def parameters : Ctx Tower.Head 1 := .snoc .nil functionType
+def positions (name : DeclName) : Option (Fin 1) :=
   if name = operatorName sourceOperator then some 0 else none
-private def sourceBody : Tm Tower.Head 2 := .app (.app (.const (operatorName sourceOperator)) (.var 1)) (.var 0)
-private def sourceProgram : Tm Tower.Head 0 := .lam (.lam sourceBody)
+def sourceBody : Tm Tower.Head 2 := .app (.app (.const (operatorName sourceOperator)) (.var 1)) (.var 0)
+def sourceProgram : Tm Tower.Head 0 := .lam (.lam sourceBody)
 
 private theorem source_program_typed :
     FormationSensitive.Typing sourceRules .nil sourceProgram functionType := by
@@ -783,14 +827,14 @@ private theorem primitive_parameters_typed :
     TypedValues sourceRules targetRules parameters (parameterValues positions) :=
   primitive_parameters_from_declarations
 
-private def program := parameterProgram parameters positions sourceProgram
-private def firstProjection : Tm Tower.Head 0 := .lam (.lam (.var 1))
+def program := parameterProgram parameters positions sourceProgram
+def firstProjection : Tm Tower.Head 0 := .lam (.lam (.var 1))
 private def secondProjection : Tm Tower.Head 0 := .lam (.lam (.var 0))
-private def firstArguments : Sub Tower.Head 1 0 := fun _ => firstProjection
+def firstArguments : Sub Tower.Head 1 0 := fun _ => firstProjection
 private def secondArguments : Sub Tower.Head 1 0 := fun _ => secondProjection
 private def evidenceFirst := applicationCode parameters firstArguments (parameterTerm positions sourceProgram)
 private def evidenceSecond := applicationCode parameters secondArguments (parameterTerm positions sourceProgram)
-private def applicationFirst := applyClosed parameters firstArguments (liftClosed program)
+def applicationFirst := applyClosed parameters firstArguments (liftClosed program)
 private def applicationSecond := applyClosed parameters secondArguments (liftClosed program)
 private def resultFirst := interpret (specializedValues positions firstArguments) Fin.elim0 sourceProgram
 private def resultSecond := interpret (specializedValues positions secondArguments) Fin.elim0 sourceProgram
@@ -923,15 +967,15 @@ private def merge : Values Nat 1 := fun _ => .var 0
 #guard (malformed.interpretParameters merge Fin.elim0).check (fun _ _ => False) noRoot (.var 0) (.var 0)
 #guard (malformed.interpretFor? (fun _ _ => False) (.const `First) (.const `Second) merge Fin.elim0).isNone
 
-private def closed : Code Nat (fun _ => Empty) 0 :=
+def closed : Code Nat (fun _ => Empty) 0 :=
   .single (.betaPi (.app (.const `K) (.var 0)) (.const `A))
-private def closedFirst : Tm Nat 0 := .app (.lam (.app (.const `K) (.var 0))) (.const `A)
+def closedFirst : Tm Nat 0 := .app (.lam (.app (.const `K) (.var 0))) (.const `A)
 private def closedLast : Tm Nat 0 := .app (.const `K) (.const `A)
-private def positions (name : DeclName) : Option (Fin 1) := if name = `K then some 0 else none
-private def firstValues : Sub Nat 1 0 := fun _ => .lam (.var 0)
+def positions (name : DeclName) : Option (Fin 1) := if name = `K then some 0 else none
+def firstValues : Sub Nat 1 0 := fun _ => .lam (.var 0)
 private def lastValues : Sub Nat 1 0 := fun _ => .lam (.const `B)
-private def firstProgram : Tm Nat 0 := .app (.lam (.app (.lam (.var 0)) (.var 0))) (.const `A)
-private def firstResult : Tm Nat 0 := .app (.lam (.var 0)) (.const `A)
+def firstProgram : Tm Nat 0 := .app (.lam (.app (.lam (.var 0)) (.var 0))) (.const `A)
+def firstResult : Tm Nat 0 := .app (.lam (.var 0)) (.const `A)
 private def lastProgram : Tm Nat 0 := .app (.lam (.app (.lam (.const `B)) (.var 0))) (.const `A)
 private def lastResult : Tm Nat 0 := .app (.lam (.const `B)) (.const `A)
 
@@ -951,8 +995,8 @@ theorem first_specialization_checked :
 
 open TelescopeAbstraction
 
-private def context : Ctx Nat 1 := .snoc .nil (.pi (.head 0) (.head 0))
-private def firstApplication : Tm Nat 0 :=
+def context : Ctx Nat 1 := .snoc .nil (.pi (.head 0) (.head 0))
+def firstApplication : Tm Nat 0 :=
   applyClosed context firstValues (liftClosed (closeTerm context (parameterTerm positions closedFirst)))
 private def lastApplication : Tm Nat 0 :=
   applyClosed context lastValues (liftClosed (closeTerm context (parameterTerm positions closedFirst)))
@@ -1085,8 +1129,8 @@ open BindingSignatureEmbedding ClosedOperators StructuralConversionCode
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
 open ContextualPrograms
 
-private def firstPrograms : Fin metas.length → Tm Tower.Head 0 := fun _ => .lam (.lam (.var 1))
-private def lastPrograms : Fin metas.length → Tm Tower.Head 0 := fun _ => .lam (.lam (.var 0))
+def firstPrograms : Fin metas.length → Tm Tower.Head 0 := fun _ => .lam (.lam (.var 1))
+def lastPrograms : Fin metas.length → Tm Tower.Head 0 := fun _ => .lam (.lam (.var 0))
 private def primitive : ConstantExpansion.Bodies Tower.Head := fun name => .const name
 private def first := Schema.programWithPrograms primitive nativeNames firstPrograms
   ambient DerivedSchemaPrograms.valuation DerivedSchemaPrograms.schema
@@ -1139,15 +1183,15 @@ open BindingSignatureEmbedding ConstantSubstitution StructuralConversionCode
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
 open ContextualPrograms
 
-private def metaNames : Fin metas.length → DeclName := fun _ => .num .anonymous 0
-private def positions (name : DeclName) : Option (Fin metas.length) :=
+def metaNames : Fin metas.length → DeclName := fun _ => .num .anonymous 0
+def positions (name : DeclName) : Option (Fin metas.length) :=
   if name = .num .anonymous 0 then some metaIndex else none
-private def templates : Fin metas.length → Tm Tower.Head 0 := fun index => .const (metaNames index)
-private def identity : Sub patSig [PatSrt.pat, PatSrt.pat] [PatSrt.pat, PatSrt.pat] :=
+def templates : Fin metas.length → Tm Tower.Head 0 := fun index => .const (metaNames index)
+def identity : Sub patSig [PatSrt.pat, PatSrt.pat] [PatSrt.pat, PatSrt.pat] :=
   fun _ position => .var position
-private def schema : Term (withMetas patSig metas) [PatSrt.pat, PatSrt.pat] PatSrt.pat :=
+def schema : Term (withMetas patSig metas) [PatSrt.pat, PatSrt.pat] PatSrt.pat :=
   .op (.inr (.mk metaIndex)) (.cons (.var (.succ .zero)) .nil)
-private def nested : Term (withMetas patSig metas) [PatSrt.pat, PatSrt.pat] PatSrt.pat :=
+def nested : Term (withMetas patSig metas) [PatSrt.pat, PatSrt.pat] PatSrt.pat :=
   .op (.inl (.lamOp (some "q"))) (.cons
     (.op (.inr (.mk metaIndex)) (.cons (.var (.succ (.succ .zero))) .nil)) .nil)
 
@@ -1162,14 +1206,14 @@ private theorem operators_not_selected {sort : patSig.Srt} (operator : patSig.Op
   | substOp => rfl
   | collOp kind => cases kind <;> rfl
 
-private def actualValues : Values Tower.Head 2 := specializedValues positions
+def actualValues : Values Tower.Head 2 := specializedValues positions
   (Schema.ambientFunctions nativeNames (Schema.bodyPrograms nativeNames body) ambient)
-private def template := Schema.fixedTemplate nativeNames templates schema
-private def nestedTemplate := Schema.fixedTemplate nativeNames templates nested
-private def emitted := interpret actualValues (encodeSub nativeNames identity) template
-private def original : Tm Tower.Head 2 := Schema.compile nativeNames body ambient identity schema
-private def nestedEmitted := interpret actualValues (encodeSub nativeNames identity) nestedTemplate
-private def nestedOriginal : Tm Tower.Head 2 := Schema.compile nativeNames body ambient identity nested
+def template := Schema.fixedTemplate nativeNames templates schema
+def nestedTemplate := Schema.fixedTemplate nativeNames templates nested
+def emitted := interpret actualValues (encodeSub nativeNames identity) template
+def original : Tm Tower.Head 2 := Schema.compile nativeNames body ambient identity schema
+def nestedEmitted := interpret actualValues (encodeSub nativeNames identity) nestedTemplate
+def nestedOriginal : Tm Tower.Head 2 := Schema.compile nativeNames body ambient identity nested
 
 theorem original_compiler_agrees : emitted = original := by
   exact Schema.fixedTemplate_specialize nativeNames metaNames positions operators_not_selected
@@ -1179,26 +1223,26 @@ theorem nested_original_compiler_agrees : nestedEmitted = nestedOriginal := by
   exact Schema.fixedTemplate_specialize nativeNames metaNames positions operators_not_selected
     (fun index => by fin_cases index; rfl) body ambient identity nested
 
-private def action : Sub patSig [PatSrt.pat, PatSrt.pat] [PatSrt.pat] :=
+def action : Sub patSig [PatSrt.pat, PatSrt.pat] [PatSrt.pat] :=
   fun _ position => match position with
     | .zero => .var .zero
     | .succ .zero => .op (.fvarOp "external") .nil
-private def nextEnvironment := fun sort position => bind action (ambient sort position)
-private def nextValues : Values Tower.Head 1 := specializedValues positions
+def nextEnvironment := fun sort position => bind action (ambient sort position)
+def nextValues : Values Tower.Head 1 := specializedValues positions
   (Schema.ambientFunctions nativeNames (Schema.bodyPrograms nativeNames body) nextEnvironment)
-private def next := interpret nextValues (encodeSub nativeNames action) template
+def next := interpret nextValues (encodeSub nativeNames action) template
 private def nextNested := interpret nextValues (encodeSub nativeNames action) nestedTemplate
 
 theorem changed_caller_agrees : next = Schema.compile nativeNames body nextEnvironment action schema :=
   Schema.fixedTemplate_specialize nativeNames metaNames positions operators_not_selected
     (fun index => by fin_cases index; rfl) body nextEnvironment action schema
 
-private def emptyBody : ContextualAssignment patSig metas [] :=
+def emptyBody : ContextualAssignment patSig metas [] :=
   EqualityCertificates.Bodies.read (.cons (.var .zero) .nil)
-private def emptyValues : Values Tower.Head 2 := specializedValues positions
+def emptyValues : Values Tower.Head 2 := specializedValues positions
   (Schema.ambientFunctions nativeNames (Schema.bodyPrograms nativeNames emptyBody) (Schema.emptyEnvironment (target := [PatSrt.pat, PatSrt.pat])))
-private def emptyEmitted := interpret emptyValues (encodeSub nativeNames identity) template
-private def originalEvidence : Code Tower.Head (fun _ => Empty) 2 := Schema.compileEvidence nativeNames body ambient identity schema
+def emptyEmitted := interpret emptyValues (encodeSub nativeNames identity) template
+def originalEvidence : Code Tower.Head (fun _ => Empty) 2 := Schema.compileEvidence nativeNames body ambient identity schema
 private def nextEvidence : Code Tower.Head (fun _ => Empty) 1 := Schema.compileEvidence nativeNames body nextEnvironment action schema
 private def nestedEvidence : Code Tower.Head (fun _ => Empty) 2 := Schema.compileEvidence nativeNames body ambient identity nested
 
@@ -1257,17 +1301,17 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open BindingSignatureEmbedding ConstantSubstitution Declaration
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
 
-private def leftAtom : Term patSig [] PatSrt.pat := .op (.applyOp "A" 0) .nil
-private def rightAtom : Term patSig [] PatSrt.pat := .op (.applyOp "B" 0) .nil
-private def nested : Term patSig [] PatSrt.pat :=
+def leftAtom : Term patSig [] PatSrt.pat := .op (.applyOp "A" 0) .nil
+def rightAtom : Term patSig [] PatSrt.pat := .op (.applyOp "B" 0) .nil
+def nested : Term patSig [] PatSrt.pat :=
   .op (.multiLamOp 2 ["x", "y"]) (.cons (.var (.succ .zero)) .nil)
-private def captured : Term patSig [] PatSrt.pat :=
+def captured : Term patSig [] PatSrt.pat :=
   .op (.multiLamOp 2 ["x", "y"]) (.cons (.var .zero) .nil)
-private def originalSubstitution : Term patSig [] PatSrt.pat :=
+def originalSubstitution : Term patSig [] PatSrt.pat :=
   .op .substOp (.cons (.var .zero) (.cons leftAtom .nil))
-private def inventory : List (PatOp .pat) :=
+def inventory : List (PatOp .pat) :=
   [.applyOp "A" 0, .applyOp "B" 0, .multiLamOp 2 ["x", "y"], .substOp]
-private def originalRules := rules inventory
+def originalRules := rules inventory
 
 private theorem noRoot : RootFree originalRules.computation := by
   intro scope first last step
@@ -1325,9 +1369,9 @@ theorem original_substitution_constructor_is_literal :
   have encoded := congrArg (encode (Head := Tower.Head) names) same
   cases encoded
 
-private def nativeNested : Tm Tower.Head 0 := encode names nested
+def nativeNested : Tm Tower.Head 0 := encode names nested
 private def nativeCaptured : Tm Tower.Head 0 := encode names captured
-private def outsideImage : Tm Tower.Head 0 := .app (.lam (.var 0)) nativeNested
+def outsideImage : Tm Tower.Head 0 := .app (.lam (.var 0)) nativeNested
 private def beta : StructuralConversionCode.Code Tower.Head (fun _ => Empty) 0 :=
   .single (.betaPi (.var 0) nativeNested)
 private def detour := StructuralConversionCode.Code.trans (.symm beta) beta
@@ -1358,7 +1402,7 @@ theorem any_checked_detour_reflects (first last : Term patSig [] PatSrt.pat)
     ⟨fun {_ _} impossible => impossible.elim⟩ first last).mp ⟨code, checked⟩
 
 /-- Fresh constructor identities are essential to syntax reflection. -/
-private def colliding : Names patSig where
+def colliding : Names patSig where
   sort := names.sort
   operator := fun _ => `Collision
 
@@ -1369,7 +1413,7 @@ theorem colliding_names_lose_injection :
 #guard encode (Head := Tower.Head) colliding leftAtom == encode colliding rightAtom
 
 /-- Adding an explicit constructor equation changes the conversion theory. -/
-private def extraRoot : RootComputation Tower.Head where
+def extraRoot : RootComputation Tower.Head where
   step := fun first last => first = .const (operatorName (.applyOp "A" 0)) ∧
     last = .const (operatorName (.applyOp "B" 0))
   rename := by
@@ -1381,7 +1425,7 @@ private def extraRoot : RootComputation Tower.Head where
     rcases held with ⟨rfl, rfl⟩
     exact ⟨rfl, rfl⟩
 
-private def withEquation : Rules Tower.Head := { originalRules with computation := extraRoot }
+def withEquation : Rules Tower.Head := { originalRules with computation := extraRoot }
 
 theorem extra_equation_loses_literal_conversion_reflection :
     leftAtom ≠ rightAtom ∧

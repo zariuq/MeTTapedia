@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Tactic
 
 /-!
 # Transfer, interference, and the finite-step boundary
@@ -25,6 +27,8 @@ The source's Meta-Experience Replay sampling process, Reptile approximation,
 reservoir distribution, second-order meta-objective, and empirical results are
 not formalized here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

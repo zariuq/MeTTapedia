@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalContextRegistry
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalLicenseWorld
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedRootControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalContextRegistry
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalLicenseWorld
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedRootControls
 
 /-! # Source admission creates one canonical context/path record and reuses it -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

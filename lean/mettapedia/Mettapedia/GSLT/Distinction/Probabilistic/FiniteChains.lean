@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Distinction.Probabilistic.LogicalDistance
-import Mettapedia.GSLT.Distinction.Probabilistic.System
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Distinction.Probabilistic.LogicalDistance
+public import Mettapedia.GSLT.Distinction.Probabilistic.System
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Finite labelled Markov chains are probabilistic GSLTs
@@ -28,6 +30,9 @@ sets.
 
 `Classical.choice` enters through `ℝ` and the decidability of the relations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

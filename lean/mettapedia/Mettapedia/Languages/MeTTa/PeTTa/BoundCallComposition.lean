@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BoundCalls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BoundCalls
 
 /-!
 # Composition and conservative transport for captured authored calls
@@ -12,6 +14,8 @@ Old execution paths transport only when none of their source controls requests
 captured dispatch. This is an explicit path certificate, not an assumption that
 the two evaluators agree on every program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

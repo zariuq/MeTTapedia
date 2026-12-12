@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightChance
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorWeightHarris
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightChance
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorWeightHarris
 
 /-!
 # Harris's inequality for the parts of a cut whose grades shrink
@@ -10,6 +12,8 @@ random surrounding with positively correlated chances (`cut_harris_of_shrinking`
 runs shrink (`AbsenceAlong.down_closed`); counting candidates need not
 (`counting_does_not_shrink`, `counts_two_candidate_is_not_monotone`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

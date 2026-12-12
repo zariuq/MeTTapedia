@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.RawMatchingDomain
-import Mettapedia.Languages.MeTTa.OSLFCore.Subatoms
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawMatchingDomain
+public import Mettapedia.Languages.MeTTa.OSLFCore.Subatoms
 
 /-! Every raw request supplies the finite domain used in the convergence
 proof. The actual checker receives only the request and its search depth. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,10 +18,10 @@ open RawMatchingInventory (Alphabet Within duplicateSlots assignmentNames)
 open RawMatchingSearch (Request)
 open Spec.Match.Merge (Constraint)
 
-private def maximum {A : Type*} (measure : A → Nat) (items : List A) : Nat :=
+def maximum {A : Type*} (measure : A → Nat) (items : List A) : Nat :=
   (items.map measure).foldr max 0
 
-private theorem le_maximum {A : Type*} (measure : A → Nat) {items : List A} {item : A} (present : item ∈ items) :
+theorem le_maximum {A : Type*} (measure : A → Nat) {items : List A} {item : A} (present : item ∈ items) :
     measure item ≤ maximum measure items := by
   induction items with
   | nil => cases present
@@ -26,34 +31,34 @@ private theorem le_maximum {A : Type*} (measure : A → Nat) {items : List A} {i
     · exact Nat.le_max_left ..
     · exact Nat.le_trans (ih later) (Nat.le_max_right ..)
 
-private def arity : Atom → Nat
+def arity : Atom → Nat
   | .expression args => args.length
   | _ => 0
 
-private def variableName : Atom → Option String
+def variableName : Atom → Option String
   | .var name => some name
   | _ => none
 
-private def assignmentTerms (slot : String × Atom) : List Atom := [.var slot.1, slot.2]
-private def equalityTerms (edge : String × String) : List Atom := [.var edge.1, .var edge.2]
+def assignmentTerms (slot : String × Atom) : List Atom := [.var slot.1, slot.2]
+def equalityTerms (edge : String × String) : List Atom := [.var edge.1, .var edge.2]
 
-private def constraintTerms : Constraint → List Atom
+def constraintTerms : Constraint → List Atom
   | .value name a => assignmentTerms (name, a)
   | .equality x y => equalityTerms (x, y)
 
-private def recordTerms (record : Bindings) : List Atom :=
+def recordTerms (record : Bindings) : List Atom :=
   record.assignments.flatMap assignmentTerms ++ record.equalities.flatMap equalityTerms
 
-private structure Inputs where
+structure Inputs where
   terms : List Atom
   seeds : List Bindings
   order : List Constraint
   initialArity : Nat
 
-private def Inputs.support (i : Inputs) : List Atom :=
+def Inputs.support (i : Inputs) : List Atom :=
   i.terms ++ i.seeds.flatMap recordTerms ++ i.order.flatMap constraintTerms
 
-private def Inputs.domain (i : Inputs) : Domain :=
+def Inputs.domain (i : Inputs) : Domain :=
   let atoms := subatomLists i.support
   ⟨⟨atoms.filterMap variableName, atoms, maximum (fun r => r.assignments.length) i.seeds⟩,
     max i.initialArity (maximum arity atoms), i.order.length,

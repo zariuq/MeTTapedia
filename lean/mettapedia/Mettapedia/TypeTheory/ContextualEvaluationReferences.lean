@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualComputationKleisli
+module
+
+public import Mettapedia.TypeTheory.ContextualComputationKleisli
 
 /-!
 # Origin and evaluation references over contextual computations
@@ -17,6 +19,8 @@ storage location does not automatically determine it. No runtime allocation,
 history retention, or per-operation environment copying follows from this
 mathematical reader representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

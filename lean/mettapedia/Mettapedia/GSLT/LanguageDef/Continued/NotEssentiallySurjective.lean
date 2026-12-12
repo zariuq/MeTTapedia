@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Continued.CutShape
-import Mettapedia.GSLT.LanguageDef.Continued.Forget
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.DeepContact
-import Mettapedia.GSLT.LanguageDef.TypingInversion
-import Mettapedia.Languages.Calculator.Cut
-import Mettapedia.Languages.InteractionCategory.Interaction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.CutShape
+public import Mettapedia.GSLT.LanguageDef.Continued.Forget
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.DeepContact
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
+public import Mettapedia.Languages.Calculator.Cut
+public import Mettapedia.Languages.InteractionCategory.Interaction
 
 /-!
 # The forgetful functors to interactive theories are not essentially surjective
@@ -31,6 +33,9 @@ A static equivalence with no computable section is treated separately: the
 definition of a continued theory here does not ask its section to be
 computable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

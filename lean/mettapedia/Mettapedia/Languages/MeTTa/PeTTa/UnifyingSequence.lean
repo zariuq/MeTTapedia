@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRetainedFrames
-import Mettapedia.Machines.OrderedProtocol
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRetainedFrames
+public import Mettapedia.Machines.OrderedProtocol
 
 /-!
 # Ordered completed controls in the actual source machine
@@ -8,6 +10,8 @@ Each child is justified by its own source path and returns its own binding
 packets. The next child starts in the world actually reached by the previous
 one. These laws do not assume termination of arbitrary source computations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

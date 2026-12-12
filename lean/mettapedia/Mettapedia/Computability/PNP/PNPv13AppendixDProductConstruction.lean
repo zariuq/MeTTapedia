@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDPublicSyntaxDiscipline
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDPublicSyntaxDiscipline
 
 /-!
 # PNP v13: Appendix D product construction
@@ -10,6 +12,8 @@ promise follows from locked-message rigidity of the locked core, and a
 counterexample to locked-message rigidity lifts through the product relation
 when the extra layers are trivial.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

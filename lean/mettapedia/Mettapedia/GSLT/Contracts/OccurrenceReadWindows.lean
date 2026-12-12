@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.ReadWindowCuts
-import Mettapedia.GSLT.Contracts.MarkedReadCuts
+module
+
+public import Mettapedia.GSLT.Contracts.ReadWindowCuts
+public import Mettapedia.GSLT.Contracts.MarkedReadCuts
 
 /-!
 # Local read windows on executed occurrence histories
@@ -12,6 +14,8 @@ matches, equal endpoint epochs give the exact ordered occurrence read.
 The computed epochs witness the abstract stamp discipline. They are not a
 prescribed implementation of counters, snapshots, or synchronization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

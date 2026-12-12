@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderProgram
+module
+
+public import Mettapedia.Logic.Prolog.ReaderProgram
 
 /-!
 # The PeTTa type-clause source profile
@@ -8,6 +10,9 @@ the source interpreter. The small prelude is the single-pattern space
 match, relational append, and the recursive specialization of `maplist`
 to `get-type`. Nothing here executes a type query on a separate evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

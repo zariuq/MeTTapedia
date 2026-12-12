@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
-import Mettapedia.OSLF.Syntax.LambdaRuleLocalPremiseComparison
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
+public import Mettapedia.OSLF.Syntax.LambdaRuleLocalPremiseComparison
 
 /-!
 # Chapter 7 lambda premises as an exact finite rule list
@@ -10,6 +12,9 @@ identified for each constructor. The finite-list polynomial and the existing
 intrinsic polynomial have equivalent complete derivation trees; in particular,
 the LamCong child remains in the context extended by its term binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,13 +33,13 @@ def premises : {j : Judgment} → RuleShape j → List Judgment
   | _, .appCongR _ source target => [judgment source target]
   | _, .lamCong source target => [judgment source target]
 
-private def emptyPositions : Empty ≃ Fin 0 where
+def emptyPositions : Empty ≃ Fin 0 where
   toFun := fun impossible => impossible.elim
   invFun := fun impossible => impossible.elim0
   left_inv := fun impossible => impossible.elim
   right_inv := fun impossible => impossible.elim0
 
-private def onePosition : Unit ≃ Fin 1 where
+def onePosition : Unit ≃ Fin 1 where
   toFun := fun _ => ⟨0, by decide⟩
   invFun := fun _ => ()
   left_inv := by

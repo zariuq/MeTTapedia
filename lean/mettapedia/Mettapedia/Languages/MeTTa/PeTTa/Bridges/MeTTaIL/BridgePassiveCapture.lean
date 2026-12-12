@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
 
 /-! Calls whose arguments are captured variables or literals preserve
 declared demand while reusing an execution proved at their captured values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

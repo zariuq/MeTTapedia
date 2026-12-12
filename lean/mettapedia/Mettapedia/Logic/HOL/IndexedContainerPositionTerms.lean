@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedConstructorTerms
-import Mettapedia.Logic.HOL.OrderedPositionPrograms
-import Mettapedia.TypeTheory.IndexedPositiveContainerPositions
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorTerms
+public import Mettapedia.Logic.HOL.OrderedPositionPrograms
+public import Mettapedia.TypeTheory.IndexedPositiveContainerPositions
 
 /-!
 # Structural count and index programs for registered containers
@@ -10,6 +12,8 @@ nested container. A nested shape is not a source index variable. Per-entry
 count programs are primitive readings; the complete ordered field plan is
 generated from the source description rather than supplied as a premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

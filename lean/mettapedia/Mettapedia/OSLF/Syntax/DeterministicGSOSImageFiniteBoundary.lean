@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCounterexample
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCounterexample
 
 /-!
 # Infinitely many finite rules versus image-finite rules
@@ -9,6 +11,8 @@ witness, so ordinary finite-premise rules present it. At the all-disabled
 guard no uniform finite observation bound decides absence; consequently
 no image-finite rule presentation exists. Actions remain countably infinite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

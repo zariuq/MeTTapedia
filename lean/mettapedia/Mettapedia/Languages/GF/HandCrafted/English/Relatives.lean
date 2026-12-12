@@ -13,8 +13,11 @@ Key constructions:
 - GF RelativeEng.gf: RelVP, RelSlash, IdRP
 - GF ResEng.gf: SlashVP, RCase, RAgr
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Relatives
 

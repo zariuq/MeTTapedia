@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.LocatedPermittedHistory
+module
+
+public import Mettapedia.GSLT.Causality.LocatedPermittedHistory
 
 /-!
 # Located permission, exact payment and retained ordering controls
@@ -9,6 +11,8 @@ original firing lists. The final cell account recovers total spending and
 does not recover that list. Separate controls reject an unpermitted firing,
 the correct key at another place and a correct key buried below the head.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

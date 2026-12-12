@@ -20,6 +20,10 @@ Important source wart, kept explicit: `kernel.sml` lines 309-311 list `array_ope
 index 9, but `exec.sml` lines 290-292 place `loop_f` last in `array_execv`.  The `arraySignature`
 below follows the evaluator order, because executable semantics are the ground truth for `Ins` ids.
 -/
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierE1
 
@@ -34,7 +38,8 @@ inductive Prim where
   | x | y | z
   | array | assign
   | next | prev | write | read
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.GauthierE1.Prim
 
 /-- One operator table entry.  `hoArity` counts leading higher-order children.
     The semantics tag is parametric so all Gauthier substrates share one parser. -/
@@ -43,7 +48,7 @@ structure Entry (σ : Type u) where
   arity : Nat
   hoArity : Nat
   prim : σ
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.GauthierE1.Entry
 
 abbrev Signature (σ : Type u) := List (Entry σ)
 
@@ -62,7 +67,7 @@ def entryAt {σ : Type u} (sig : Signature σ) (id : Nat) : Option (Entry σ) :=
 /-- The term grammar `T`: QSynt-style `Ins (id,args)` trees over table indices. -/
 inductive Prog where
   | node : Nat → List Prog → Prog
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.GauthierE1.Prog
 
 /-- Structural well-formedness: every operator id exists and has the table-prescribed arity. -/
 inductive WellFormed {σ : Type u} (sig : Signature σ) : Prog → Prop where
@@ -503,7 +508,7 @@ def setAt {α : Type u} : List α → Nat → α → List α
 structure Store where
   tape : List Int
   ptr : Nat
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.GauthierE1.Store
 
 namespace Store
 
@@ -553,7 +558,7 @@ structure Config where
   x : Int
   y : Int
   z : Int
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.GauthierE1.Config
 
 def seed (x : Int) : Config := { x := x, y := 0, z := 0 }
 

@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Logic.SeparationTransport
-import Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpoint
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+module
+
+public import Mettapedia.GSLT.Logic.SeparationTransport
+public import Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpoint
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+
+@[expose] public section
 
 /-!
 # Spatial observations of the maintained pi-to-rho compiler
@@ -173,3 +177,5 @@ theorem not_preserves_all_wands (namespaceName valueName : String) :
     ((resourceMap namespaceName valueName).liftsExtensions_iff_pull_wand.mpr preserves)
 
 end Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoSpatial
+
+end

@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationConstructorTyping
-import Mettapedia.GSLT.Compilation.EvaluationPublicSourceTyping
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationConstructorTyping
+import all Mettapedia.GSLT.Compilation.EvaluationConstructorTyping
+public import Mettapedia.GSLT.Compilation.EvaluationPublicSourceTyping
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Declarative typings for every generated administrative rule -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -11,10 +20,12 @@ open Control.AuthoredEvaluation (Spec Machine)
 open LanguageDef.WellSorted
 open LanguageDef.EquationSemantics (BinderScope)
 open Administration (operands kont vars_rows)
-open private BaseParams from Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
-open private sortCtors app var_ from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (BaseParams)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (var_)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (app)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 open private ordinary_gate from Mettapedia.GSLT.Compilation.EvaluationConstructorTyping
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 
 private theorem fixed_binary {l : LanguageDef} {s : Spec} {ty : String} {free : FreeTypeContext}
     (known : ty ∈ l.typeNames) (h : String) (control : h = (layout l).eval ty ∨ h = (layout l).ret ty ∨ h = (layout l).reduce ty)

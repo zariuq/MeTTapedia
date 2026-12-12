@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
-import Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
+public import Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
 
 /-!
 # The policy-indexed include / source-DAG GSLT
@@ -57,6 +59,9 @@ the compatibility profile — and `expandFile_compat_ok` proves the two
 profiles coincide on every input the compatibility profile accepts.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
 
 open Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
@@ -65,7 +70,7 @@ open Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
 
 /-! ## Byte-level token classification -/
 
-private def planBytes (literal : CompiledLiteral) : List UInt8 :=
+def planBytes (literal : CompiledLiteral) : List UInt8 :=
   literal.codepoints.map UInt8.ofNat
 
 def dollarByte : UInt8 := UInt8.ofNat dollarCodepoint

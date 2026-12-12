@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeTerm
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Logic.LP.RuntimeTerm
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Graph-wide acyclicity at one term root
@@ -9,6 +11,8 @@ branch is ordinary sharing. Scan all outgoing references without reifying
 the graph as a finite tree, and distinguish an invalid address or an
 insufficient depth window from a detected cycle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

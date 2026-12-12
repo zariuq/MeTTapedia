@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Inductive
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Inductive
 
 /-!
 # Types of one shape
@@ -53,6 +55,8 @@ The weak-head normal forms of interpreted types (`TypeForm`), among them the
 forms at which the transport returns its method (`MethodForm`), are named here,
 before the facts of an interpretation that mention them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

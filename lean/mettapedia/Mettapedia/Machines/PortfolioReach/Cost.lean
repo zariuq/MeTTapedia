@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PortfolioReach.Reads
+module
+
+public import Mettapedia.Machines.PortfolioReach.Reads
 
 /-!
 # Cost of the portfolio on the widened fragment
@@ -25,6 +27,8 @@ are the same state. When a call costs an expansion of its own before the branch 
 adds one level and one unit to each round and changes no answer and no batch
 (`prefixed_bounded`, `prefixed_work`, `prefixed_batch`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

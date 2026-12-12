@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.ArgumentCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ArgumentCorrespondence
 
 /-! # Boundness, saturation, sort and arity controls for authored MM0 arguments -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,8 +17,8 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => argumentProgram
 local notation "H" => computationalHost
 
-private def table : SignatureTable := [(0, ⟨[.regular 0 ∅], 1, ∅⟩), (1, ⟨[], 1, ∅⟩)]
-private def target : Context := [.bound 0, .regular 1 {0}]
+def table : SignatureTable := [(0, ⟨[.regular 0 ∅], 1, ∅⟩), (1, ⟨[], 1, ∅⟩)]
+def target : Context := [.bound 0, .regular 1 {0}]
 
 private theorem binder_checked (expression : Preterm) (binder : Kernel.Binder) (result : Bool)
     (checked : Preterm.checkBinder (signatureOf table) target expression binder = result) :

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AdditiveFoldSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldCallbackExtraction
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AdditiveFoldSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldCallbackExtraction
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
 
 /-!
 # Captured fold-surface classification and its portfolio
@@ -12,6 +14,9 @@ The classifier reads the actual source Atom and captured operands; it refuses
 unsupported shapes, binder aliases, missing captures and non-natural inputs
 to the additive worker. It does not implement general evaluator dispatch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

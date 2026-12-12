@@ -1,4 +1,7 @@
-import Mathlib
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib
 
 /-!
 # Exactly-once boundaries for task-free plateau consolidation
@@ -24,6 +27,8 @@ is representative, that importance estimates are calibrated, or that the
 method retains benchmark performance.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.ContinualLearning
 
 namespace TaskFreePlateauGate
@@ -36,7 +41,8 @@ noncomputable section
 plateau may consolidate. -/
 structure GateState where
   armed : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.ContinualLearning.TaskFreePlateauGate.GateState
 
 /-- Statistics and thresholds read by the two sequential tests in
 Algorithm 1. -/

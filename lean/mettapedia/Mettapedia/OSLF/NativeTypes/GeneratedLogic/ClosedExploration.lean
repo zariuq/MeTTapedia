@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Exploration
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Exploration
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
 
 /-!
 # Closed regions decide forward formulas
@@ -18,6 +20,9 @@ A region is grown from a term by adding the successors of its states and the par
 rounds (`grow`). When it closes,
 `decideFrom` returns the exact verdict (`decideFrom_sound`); otherwise it returns nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

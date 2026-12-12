@@ -1,8 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsSemiNaiveControls
-import Lean.Util.CollectAxioms
-import Lean.Compiler.Old
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsSemiNaiveControls
+public import Lean.Util.CollectAxioms
+public import Lean.Compiler.Old
 
 /-! Declaration-origin qualification of the frontier construction and controls. -/
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -38,11 +42,14 @@ run_cmd do
         throwError "Unexpected compiler companion: {name}"
       companions := companions + 1
       continue
-    if let .axiomInfo _ := info then throwError "Added axiom: {name}"
+    -- Imported theorems arrive without their proofs, as axioms; a real axiom is its own axiom.
+    if let .axiomInfo _ := info then
+      if (← collectAxioms name).contains name then
+        throwError "Added axiom: {name}"
     for dependency in ← collectAxioms name do
       unless allowed.contains dependency do throwError "Unexpected axiom {dependency} in {name}"
     declarations := declarations + 1
-    if let .thmInfo _ := info then
+    if info matches .thmInfo _ || info matches .axiomInfo _ then
       theorems := theorems + 1
       if origin.toString.endsWith "Controls" then controls := controls + 1
   let anchors := ([`round_known, `round_invariant, `rounds_eq_stage,
@@ -51,8 +58,9 @@ run_cmd do
       `Controls.wrong_frontier_invalid, `Controls.finite_seed_never_stops] : List Name).map
     (fun suffix => root ++ `KernelRounds.SemiNaive ++ suffix)
   for anchor in anchors do
-    let some (.thmInfo _) := environment.find? anchor
-      | throwError "Missing frontier theorem: {anchor}"
+    match environment.find? anchor with
+    | some (.thmInfo _) | some (.axiomInfo _) => pure ()
+    | _ => throwError "Missing frontier theorem: {anchor}"
   unless declarations > 0 do throwError "Frontier qualification omitted declarations"
   unless theorems ≥ 20 do throwError "Frontier qualification omitted theorems"
   unless controls ≥ 8 do throwError "Frontier qualification omitted controls"

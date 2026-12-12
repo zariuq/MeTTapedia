@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissibleProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissibleProgram
 
 /-!
 # Exact indexed entries for the dependency matrix
@@ -8,6 +10,9 @@ and retains their unbounded natural positions. It computes zip followed by
 indexed enumeration, including the truncated result on unequal lists. The
 full admissibility operation checks exact arity before using these entries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

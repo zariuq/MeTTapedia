@@ -1,4 +1,8 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.EnumIndex
+public import Mathlib.Tactic
 
 /-!
 # Online switching under a fixed bulk cost
@@ -14,6 +18,8 @@ selective progress. A separate executed control shows why a price that changes
 with the retained state invalidates that theorem.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algorithms.OnlineBulkSwitch
@@ -21,7 +27,8 @@ namespace Mettapedia.Algorithms.OnlineBulkSwitch
 inductive Decision where
   | selective
   | bulk
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algorithms.OnlineBulkSwitch.Decision
+derive_enum_index _root_.Mettapedia.Algorithms.OnlineBulkSwitch.Decision
 
 def choose (price spent : Nat) : Decision :=
   if spent < price then .selective else .bulk
@@ -29,7 +36,8 @@ def choose (price spent : Nat) : Decision :=
 structure Receipt where
   selective : Nat
   bulk : Nat
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algorithms.OnlineBulkSwitch.Receipt
+deriving instance DecidableEq for _root_.Mettapedia.Algorithms.OnlineBulkSwitch.Receipt
 
 def Receipt.total (receipt : Receipt) : Nat := receipt.selective + receipt.bulk
 

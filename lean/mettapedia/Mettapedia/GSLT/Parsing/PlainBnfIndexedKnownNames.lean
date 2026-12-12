@@ -1,6 +1,39 @@
-import Mettapedia.GSLT.Parsing.PlainBnfNameIndexOrdered
-import Mettapedia.GSLT.Parsing.PlainBnfOrderedGraphDiscovery
-import Mathlib.Data.String.Basic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfNameIndexOrdered
+public import Mettapedia.GSLT.Parsing.PlainBnfOrderedGraphDiscovery
+public import Mathlib.Data.String.Basic
+
+public meta import Mettapedia.GSLT.Parsing.PlainBnfNameIndexOrdered
+import all Mettapedia.GSLT.Parsing.PlainBnfNameIndexOrdered
+public meta import Mettapedia.GSLT.Parsing.PlainBnfOrderedGraphDiscovery
+import all Mettapedia.GSLT.Parsing.PlainBnfOrderedGraphDiscovery
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Indexed known names with unchanged ordered observations
@@ -195,21 +228,21 @@ theorem index_order_is_not_discovery_order :
     (ofList [2, 1]).names = [2, 1] ∧
       PlainBnfNameIndex.bindings (ofList [2, 1]).index = [(1, 1), (2, 2)] := by decide
 
-private def wrongPayload : State Nat := ⟨[2], .two .empty 2 9 .empty⟩
+def wrongPayload : State Nat := ⟨[2], .two .empty 2 9 .empty⟩
 
 theorem wrong_payload_is_not_valid : ¬ Valid wrongPayload := by
   intro valid
   have found := valid.lookup_exact 2
   simp [wrongPayload, lookup, PlainBnfNameIndex.lookup] at found
 
-private def cascade : Grammar 3 := fun position =>
+protected def cascade : Grammar 3 := fun position =>
   if position = 1 then [⟨[0], true⟩] else [⟨[], true⟩]
 
 theorem indexed_cascade_preserves_order :
-    (sweepIndexed cascade (List.finRange 3) (ofList [])).state.names = [0, 1, 2] ∧
-      runIndexed cascade 3 (ofList []) 0 0 = [⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 2⟩] := by decide
+    (sweepIndexed PlainBnfIndexedKnownNames.cascade (List.finRange 3) (ofList [])).state.names = [0, 1, 2] ∧
+      runIndexed PlainBnfIndexedKnownNames.cascade 3 (ofList []) 0 0 = [⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 2⟩] := by decide
 
-private def seededDependency : Grammar 2 := fun position =>
+def seededDependency : Grammar 2 := fun position =>
   if position = 0 then [⟨[], false⟩] else [⟨[0], true⟩]
 
 /-- The index actually supplies execution's membership decisions. A stale
@@ -219,3 +252,5 @@ theorem stale_index_changes_execution :
       runIndexed seededDependency 2 (ofList [0]) 0 0 = [⟨0, 1⟩] := by decide
 
 end Mettapedia.GSLT.Parsing.PlainBnfIndexedKnownNames
+
+end

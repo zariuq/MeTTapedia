@@ -1,5 +1,9 @@
-import Mettapedia.Logic.ASP.RUP
-import Mettapedia.Logic.ASP.HallStep
+module
+
+public import Mettapedia.Logic.ASP.RUP
+public import Mettapedia.Logic.ASP.HallStep
+
+@[expose] public section
 
 /-!
 # Answer set refutation certificates: LRAT, loop-nogood and Hall additions
@@ -480,3 +484,5 @@ end Program
 end Checker
 
 end Mettapedia.Logic.ASP
+
+end

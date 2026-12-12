@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILMultiworldObservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelNondeterministicWorlds
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILMultiworldObservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelNondeterministicWorlds
 
 /-!
 # GSLT-IL elaboration worlds composed with native execution worlds
@@ -15,6 +17,9 @@ realization retains the elaboration world, the original execution world, and
 both relation witnesses.  It neither selects a meaning nor identifies raw rho
 alternatives whose realized observations happen to coincide.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILMultiworldNativeRealization
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.LanguageDef.CompilationTraceAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.LanguageDef.CompilationTraceAuthority
 
 /-!
 # Endpoint-certified staged pipelines
@@ -25,6 +27,9 @@ faithful partial codec already required by `encodedCombinedFrontend`.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKStagedPipeline`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKStagedPipeline`; it is now `Mettapedia.GSLT.LanguageDef.EndpointCertifiedPipeline`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.EndpointCertifiedPipeline
 
@@ -522,12 +527,12 @@ def authoredFamily : AuthorityFamily AuthoredKind where
 
 def authoredFrontend := Frontend.typed authoredFamily
 
-private def evenGoal : GoalState :=
+def evenGoal : GoalState :=
   [.apply "Even" [.apply "z" []]]
 
-private def zeroPattern : Pattern := .apply "z" []
+def zeroPattern : Pattern := .apply "z" []
 
-private def evenLaws : ReductionRespectsEquations
+def evenLaws : ReductionRespectsEquations
     Example.evenNumbers.toLanguageDef :=
   ReductionRespectsEquations.of_equation_free rfl
 
@@ -612,7 +617,7 @@ theorem authored_even_cannot_be_malformed :
     ((authoredEvenMachine.toRefinement).completes_iff _ _).mp path
   cases impossible
 
-private def boolDenotes (state machine : Bool) : Prop :=
+def boolDenotes (state machine : Bool) : Prop :=
   state = machine
 
 /-- Negative: equality under a coarse observation does not recover an
@@ -644,7 +649,7 @@ def authoredEndpointDenotation : EndpointDenotation authoredFrontend
 
 /-- A proof-producing compiler whose certificate mode selects exactly the
 artifact returned by its normal compile function. -/
-private def authoredCompile :
+def authoredCompile :
     MachineCompilationCorrectness.Canary.BuildState ->
       MachineCompilationCorrectness.Canary.BuildState
   | _ => .artifact

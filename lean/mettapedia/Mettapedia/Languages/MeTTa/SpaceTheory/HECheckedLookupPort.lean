@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
-import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedUnification
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETypedPlanPorts
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
+public import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedUnification
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETypedPlanPorts
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
 
 /-!
 # Compute and resume licensed HE lookup plans
@@ -10,6 +12,9 @@ The invocation's query is checked at the reached space. Its complete frontier is
 while its bodies run. To resume one selected occurrence, compute its annotated unification
 from that saved work, without looking up the equation again in the new world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

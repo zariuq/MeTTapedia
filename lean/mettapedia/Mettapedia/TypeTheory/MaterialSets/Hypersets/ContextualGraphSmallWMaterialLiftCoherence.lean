@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWCarrierLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWCarrierLift
 
 /-!
 # W compatibility with the common material family universe lift
@@ -9,6 +11,9 @@ Actual native maps compare the raised lower W family with the freshly
 formed upper W family; their material carrier and whole-section squares
 use the constructed W observation comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.InferenceExtraction
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker.Core
+public meta import Mettapedia.GSLT.LanguageDef.InferenceChecker.Core
 
 /-!
 # Source-binding to inference-schema instantiation
@@ -14,6 +18,9 @@ as HOL's `AbsTerm` remain ordinary constructors.  Meta-level binders, explicit
 substitution nodes, and collection rests are outside this fragment because
 their source and checker operations intentionally have different semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
 

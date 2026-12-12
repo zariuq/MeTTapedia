@@ -1,7 +1,9 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.SelectorSpec
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
-import Mettapedia.PLN.InferenceControl.PremiseSelection.RankingStability
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.SelectorSpec
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.RankingStability
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
 
 /-!
 # Chapter 13 Inference-Control Canaries
@@ -14,6 +16,8 @@ Executable fixture theorems for Chapter-13 inference-control behavior:
 4. Coverage objective insertion law on a finite fixture.
 5. Selector default gate range sanity check.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCanary
 

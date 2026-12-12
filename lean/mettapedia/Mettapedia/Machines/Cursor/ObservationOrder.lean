@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.FairObservation
+module
+
+public import Mettapedia.Machines.Cursor.FairObservation
 
 /-!
 # Search-order qualification for bounded and effectful observations
@@ -14,6 +16,9 @@ effects is a different transformation. Equal complete answer bags alone do
 not justify it. The branching canary uses the existing search machine and the
 same transition system under two schedulers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

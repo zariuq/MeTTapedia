@@ -6,8 +6,13 @@ Purpose: Inhabit exact payload-indexed local landing with a real retained
   sibling selected by the executable resolver
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadLandingBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadLandingBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadLandingRegression
 

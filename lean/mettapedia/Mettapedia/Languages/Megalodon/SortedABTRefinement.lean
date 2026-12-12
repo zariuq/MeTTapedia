@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.EnumIndex
+public import Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Megalodon two-sorted ABT refinement
@@ -18,6 +22,8 @@ requires all-sort lifting under type binders; the separate Henkin semantic
 results retain their supported-syntax and typed-erasure premises.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.Megalodon.SortedABTRefinement
 
 set_option autoImplicit false
@@ -29,7 +35,8 @@ open Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT
 inductive VarSort where
   | type
   | term
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.SortedABTRefinement.VarSort
+derive_enum_index _root_.Mettapedia.Languages.Megalodon.SortedABTRefinement.VarSort
 
 /-- Structural heads in the sorted physical carrier. -/
 inductive Head where
@@ -48,7 +55,8 @@ inductive Head where
   | termTypeApp
   | termTypeLam
   | termTypeAll
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.SortedABTRefinement.Head
+deriving instance DecidableEq for _root_.Mettapedia.Languages.Megalodon.SortedABTRefinement.Head
 
 abbrev ABT := Term VarSort Head
 abbrev ABTFields := Fields VarSort Head
@@ -75,50 +83,57 @@ private def two (head : Head)
 
 @[simp] private theorem lift_leaf (target : VarSort) (cutoff amount : Nat)
     (head : Head) :
-    Term.lift target cutoff amount (leaf head) = leaf head := by
-  simp [leaf, Term.lift, Term.Fields.lift]
+    Term.lift target cutoff amount (Term.node head Fields.nil : ABT) = (Term.node head Fields.nil : ABT) := by
+  simp [Term.lift, Term.Fields.lift]
 
 @[simp] private theorem instantiateAt_leaf (target : VarSort) (depth : Nat)
     (replacement : ABT) (head : Head) :
-    Term.instantiateAt target depth replacement (leaf head) = leaf head := by
-  simp [leaf, Term.instantiateAt, Term.Fields.instantiateAt]
+    Term.instantiateAt target depth replacement (Term.node head Fields.nil : ABT) = (Term.node head Fields.nil : ABT) := by
+  simp [Term.instantiateAt, Term.Fields.instantiateAt]
 
 @[simp] private theorem dropAt_leaf (target : VarSort) (cutoff : Nat)
     (head : Head) :
-    Term.dropAt? target cutoff (leaf head) = some (leaf head) := by
-  simp [leaf, Term.dropAt?, Term.Fields.dropAt?]
+    Term.dropAt? target cutoff (Term.node head Fields.nil : ABT) = some (Term.node head Fields.nil : ABT) := by
+  simp [Term.dropAt?, Term.Fields.dropAt?]
 
 @[simp] private theorem supportedAt_leaf (depth : VarSort → Nat)
     (head : Head) :
-    Term.supportedAt depth (leaf head) = true := by
-  simp [leaf, Term.supportedAt, Term.Fields.supportedAt]
+    Term.supportedAt depth (Term.node head Fields.nil : ABT) = true := by
+  simp [Term.supportedAt, Term.Fields.supportedAt]
 
 /-! ## Exact lowering and decoding -/
 
+local notation "abtLeaf" => (fun (head : Head) => (Term.node head Fields.nil : ABT))
+local notation "abtOne" => (fun (head : Head) (binders : List VarSort) (field : ABT) =>
+  (Term.node head (Fields.cons binders field Fields.nil) : ABT))
+local notation "abtTwo" => (fun (head : Head) (leftBinders : List VarSort) (left : ABT)
+    (rightBinders : List VarSort) (right : ABT) =>
+  (Term.node head (Fields.cons leftBinders left (Fields.cons rightBinders right Fields.nil)) : ABT))
+
 def encodeType : Tp → ABT
   | .var index => .idx .type index
-  | .prop => leaf .typeProp
-  | .base index => one .typeBase [] (leaf (.dataNat index))
+  | .prop => abtLeaf .typeProp
+  | .base index => abtOne .typeBase [] (abtLeaf (.dataNat index))
   | .arr domain codomain =>
-      two .typeArr [] (encodeType domain) [] (encodeType codomain)
-  | .all body => one .typeAll [.type] (encodeType body)
+      abtTwo .typeArr [] (encodeType domain) [] (encodeType codomain)
+  | .all body => abtOne .typeAll [.type] (encodeType body)
 
 def encode : Tm → ABT
   | .db index => .idx .term index
-  | .named name => one .termNamed [] (leaf (.dataName name))
-  | .prim index => one .termPrim [] (leaf (.dataNat index))
+  | .named name => abtOne .termNamed [] (abtLeaf (.dataName name))
+  | .prim index => abtOne .termPrim [] (abtLeaf (.dataNat index))
   | .app function argument =>
-      two .termApp [] (encode function) [] (encode argument)
+      abtTwo .termApp [] (encode function) [] (encode argument)
   | .lam type body =>
-      two .termLam [] (encodeType type) [.term] (encode body)
+      abtTwo .termLam [] (encodeType type) [.term] (encode body)
   | .imp domain codomain =>
-      two .termImp [] (encode domain) [] (encode codomain)
+      abtTwo .termImp [] (encode domain) [] (encode codomain)
   | .all type body =>
-      two .termAll [] (encodeType type) [.term] (encode body)
+      abtTwo .termAll [] (encodeType type) [.term] (encode body)
   | .typeApp function type =>
-      two .termTypeApp [] (encode function) [] (encodeType type)
-  | .typeLam body => one .termTypeLam [.type] (encode body)
-  | .typeAll body => one .termTypeAll [.type] (encode body)
+      abtTwo .termTypeApp [] (encode function) [] (encodeType type)
+  | .typeLam body => abtOne .termTypeLam [.type] (encode body)
+  | .typeAll body => abtOne .termTypeAll [.type] (encode body)
 
 def decodeType? : ABT → Option Tp
   | .idx .type index => some (.var index)
@@ -704,8 +719,8 @@ theorem polymorphicIdentityGoal_supported :
   rfl
 
 def wrongTypeBinderSort : ABT :=
-  one .termTypeAll [.term]
-    (two .termImp [] (.idx .type 0) [] (.idx .type 0))
+  abtOne .termTypeAll [.term]
+    (abtTwo .termImp [] (.idx .type 0) [] (.idx .type 0))
 
 /-- A type abstraction decorated as a term binder is rejected by decoding. -/
 theorem wrongTypeBinderSort_rejected :

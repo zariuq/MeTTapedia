@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mettapedia.GSLT.LanguageDef.OperationalAdmission
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mettapedia.GSLT.LanguageDef.OperationalAdmission
 
 /-!
 # Revision-indexed admission of executable policy families
@@ -26,6 +28,9 @@ silently inferred from policy sufficiency.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKPolicyFamilyAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKPolicyFamilyAdmission`; it is now `Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

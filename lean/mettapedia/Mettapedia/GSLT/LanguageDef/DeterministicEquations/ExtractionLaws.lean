@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
 
 /-!
 # Proof constructors for extraction of typed computations
@@ -10,6 +12,8 @@ source value. These laws do not assert correspondence for an extracted
 function. The extracting elaborator must build that proof from its actual
 defining equations and recursion principle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

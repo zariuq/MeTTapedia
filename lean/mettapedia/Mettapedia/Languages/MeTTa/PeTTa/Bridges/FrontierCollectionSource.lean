@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
 
 /-!
 # Source frontier collection after ordered effectful visits
@@ -9,6 +11,8 @@ binding; the body visits run in order against the current state. Only their
 completed answer packet is deduplicated. Refusal of a private worker is not
 an empty frontier and grants no rollback permission after native publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

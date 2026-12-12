@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationApplicationTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationApplicationTransport
 
 /-!
 # Complete publication results under coherent helper transport
@@ -9,6 +11,9 @@ same solver target frame. Principal realizations preserve the full set of
 knowledge models; residual realizations retain the exact residual list.
 The result comparison is derived from the publication implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

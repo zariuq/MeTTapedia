@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Control.AuthoredFocusContexts
+module
+
+public import Mettapedia.GSLT.Control.AuthoredFocusContexts
 
 /-! # Reconstructing the chain in clause order, with an independent rank certificate -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Focus
 open Declaration (FieldContext fieldContexts)
@@ -17,7 +22,7 @@ def scanResult (before : List Nat) (rows : List FieldContext) : Nat → Except (
     | none => .error before
     | some row => (scanResult (before ++ [row.hole]) (rows.erase row) n).map (row.hole :: ·)
 
-private def scan (before : List Nat) (rows : List FieldContext) (n : Nat) :=
+def scan (before : List Nat) (rows : List FieldContext) (n : Nat) :=
   (scanResult before rows n).toOption
 
 private theorem scan_succ (before : List Nat) (rows : List FieldContext) (n : Nat) :

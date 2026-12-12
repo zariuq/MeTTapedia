@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
 
 /-!
 # The presented GSLT: steps modulo equality in the model
@@ -18,6 +20,9 @@ takes presented steps (`step_of_normalized`), for every plan whose extrusions ar
 kinds that flatten: the standard form is sound (`CanonicalBags.to_standardForm`). Unlike
 `Normalized.NormalizedStep`, this needs no restriction to languages without declared laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

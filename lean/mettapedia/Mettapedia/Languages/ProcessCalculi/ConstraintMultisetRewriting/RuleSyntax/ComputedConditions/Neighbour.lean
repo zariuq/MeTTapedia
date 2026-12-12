@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelEvaluation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelEvaluation
 
 /-!
 # Control: two cells at one key, and the true function makes two values
@@ -14,6 +16,9 @@ rule's own patterns match. The state violates exactly one hypothesis of the mach
 (`Machine.not_invariants_of_two_cells` is the same failure on the bags of `Machine`). What is trusted is the
 function together with the store's invariants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,7 +57,7 @@ def dupChoice : Choice ℕ (Subst rowSig) := ⟨Subst.id rowSig, [0, 1], [4, 5, 
 /-- Both evaluated rules are rules of the program the true interpretation evaluates. -/
 theorem both_members :
     addStep.evalAt addPoints ∈ evaluated addI {addStep} ∧ addStep.evalAt dupPoints ∈ evaluated addI {addStep} :=
-  ⟨KernelEvaluation.evalAt_member, ⟨addStep, rfl, dupPoints, rfl, fun q inside => by
+  ⟨KernelEvaluation.evalAt_member, mem_evaluated.mpr ⟨addStep, rfl, dupPoints, rfl, fun q inside => by
     simp only [addStep, dupPoints, List.zip_cons_cons, List.zip_nil_left, List.mem_singleton] at inside
     subst inside
     exact ⟨rfl, rfl⟩, rfl⟩⟩
@@ -60,7 +65,7 @@ theorem both_members :
 /-- The rule at the point `add 2 3 5` fires at the state with two cells, reading the first. -/
 theorem first_point_admitted :
     (step X ℕ E {addStep.at rows (addStep.pointRows addPoints)}).Admits (s := twoCells)
-      (pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows addPoints) (Set.mem_singleton _)
+      (pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows addPoints) (Program.singletonOccurrence _)
         addChoice) := by
   refine (admits_iff _).mpr ⟨identity_fresh twoCells_ground rfl _ rfl, ⟨by decide, by decide, rfl, rfl, rfl, rfl⟩,
     ?_, ⟨PUnit.unit, lift θ, models_lift twoCells_ground (fun _ inside => absurd inside List.not_mem_nil) _ rfl θ
@@ -87,7 +92,7 @@ theorem first_point_admitted :
 /-- The rule at the point `add 7 3 10` fires at the same state, reading the second. -/
 theorem second_point_admitted :
     (step X ℕ E {addStep.at rows (addStep.pointRows dupPoints)}).Admits (s := twoCells)
-      (pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows dupPoints) (Set.mem_singleton _)
+      (pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows dupPoints) (Program.singletonOccurrence _)
         dupChoice) := by
   refine (admits_iff _).mpr ⟨identity_fresh twoCells_ground rfl _ rfl, ⟨by decide, by decide, rfl, rfl, rfl, rfl⟩,
     ?_, ⟨PUnit.unit, lift θDup, models_lift twoCells_ground (fun _ inside => absurd inside List.not_mem_nil) _ rfl
@@ -115,18 +120,18 @@ theorem second_point_admitted :
 function, the graph held by the program, no table row stored; the difference is the operand cell read. -/
 theorem two_values_admitted :
     (step X ℕ E {addStep.evalAt addPoints}).Admits (s := twoCells)
-        (evalFiring addStep addPoints (Set.mem_singleton _) addChoice) ∧
+        (evalFiring addStep addPoints (Program.singletonOccurrence _) addChoice) ∧
       (step X ℕ E {addStep.evalAt dupPoints}).Admits (s := twoCells)
-        (evalFiring addStep dupPoints (Set.mem_singleton _) dupChoice) :=
+        (evalFiring addStep dupPoints (Program.singletonOccurrence _) dupChoice) :=
   ⟨(eval_iff_point twoCells addStep addPoints rfl (fun q inside => by
         simp only [addStep, addPoints, List.zip_cons_cons, List.zip_nil_left, List.mem_singleton] at inside
         subst inside
-        rfl) (Set.mem_singleton _) (Set.mem_singleton _) addChoice twoCells_ground addStep_anchored).mpr
+        rfl) (Program.singletonOccurrence _) (Program.singletonOccurrence _) addChoice twoCells_ground addStep_anchored).mpr
       first_point_admitted,
     (eval_iff_point twoCells addStep dupPoints rfl (fun q inside => by
         simp only [addStep, dupPoints, List.zip_cons_cons, List.zip_nil_left, List.mem_singleton] at inside
         subst inside
-        rfl) (Set.mem_singleton _) (Set.mem_singleton _) dupChoice twoCells_ground addStep_anchored).mpr
+        rfl) (Program.singletonOccurrence _) (Program.singletonOccurrence _) dupChoice twoCells_ground addStep_anchored).mpr
       second_point_admitted⟩
 
 /-- The two evaluated rules tell the made value two different rows. -/

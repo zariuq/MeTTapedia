@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
-import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.LanguageDef.SortedStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+public import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.SortedStep
 
 /-!
 # Controls: declared equations the reference relation reads as the sorted theory does
@@ -32,6 +34,9 @@ A condition that the produced side's metavariables and rests be bound by the mat
 collection of its kind, is not needed: the typing against the declaration and the sorted bindings of a declared
 instance already give it (`coverRight_of_declaredTyping`).
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls
@@ -119,7 +124,8 @@ theorem twice_profile : ReferenceProfile twiceLanguage := by
   intro rule member
   simp [twiceLanguage] at member
 
-theorem twice_aligned : OrientationsAligned twiceLanguage := by decide +kernel
+theorem twice_aligned : OrientationsAligned twiceLanguage :=
+  orientationsAligned_of_check (by decide +kernel)
 
 /-- **Raw comparison accepts a non-instance**: the plain matcher binds `X` once on `twiceSource`. -/
 theorem twice_plain_accepts :
@@ -261,7 +267,8 @@ theorem stray_profile : ReferenceProfile strayLanguage := by
   intro rule member
   simp [strayLanguage] at member
 
-theorem stray_aligned : OrientationsAligned strayLanguage := by decide +kernel
+theorem stray_aligned : OrientationsAligned strayLanguage :=
+  orientationsAligned_of_check (by decide +kernel)
 
 /-- **The sorted theory exchanges the binders**: the reduct reads the declaration, which the typing admits. -/
 theorem stray_sorted (relEnv : RelationEnv) :

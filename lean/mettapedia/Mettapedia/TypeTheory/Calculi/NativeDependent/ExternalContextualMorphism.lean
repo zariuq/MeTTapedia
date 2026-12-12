@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualInterpretation
-import Mettapedia.TypeTheory.ContextualCwfUniverseLift
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
-import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualInterpretation
+public import Mettapedia.TypeTheory.ContextualCwfUniverseLift
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
 
 /-!
 # The generated dependent-model morphism
@@ -11,6 +13,9 @@ and family components. Successful telescope extension evaluation earns the
 chosen comprehension comparison. Both models use the checked common-level
 carrier lift, so mixed native size presentations retain all values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

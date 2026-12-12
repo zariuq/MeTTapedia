@@ -1,9 +1,11 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativePreservationQualification
-import Mettapedia.Languages.Agda.SourceMetatheory.Audit
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctionControls
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentAdjunction
-import Mettapedia.Languages.Agda.Structural.AdministrativeDependentObjectControls
-import Mettapedia.OSLF.Syntax.FiniteRuleProofWireControls
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativePreservationQualification
+public import Mettapedia.Languages.Agda.SourceMetatheory.Audit
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctionControls
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentAdjunction
+public import Mettapedia.Languages.Agda.Structural.AdministrativeDependentObjectControls
+public import Mettapedia.OSLF.Syntax.FiniteRuleProofWireControls
 
 /-!
 # Native foundation qualification
@@ -24,6 +26,9 @@ executable instances require effective shape codecs, judgment equality and
 ordered-premise computation. No concrete Agda codec, proof-producing checker,
 full normalization/decision theorem or source-host qualification is included.
 -/
+
+
+@[expose] public section
 
 open Lean Lean.Elab.Command
 

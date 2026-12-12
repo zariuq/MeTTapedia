@@ -1,7 +1,44 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Environment Machine with Closures and Stratified Normal Forms (`smalltt`-Style NbE)
@@ -1173,18 +1210,9 @@ theorem whEval_sound :
                     WhVal.betaPi_toTm R env' body' (.clos env a)
                   exact appRed.trans (.head hBetaStep (whEval_sound h))
               | _ =>
-                  have hMatch :
-                      (match valF with
-                      | .lam env' body' => whEval R root fuel (env'.snoc (.clos env a)) body'
-                      | _ =>
-                          match root (Tm.app valF.toTm (WhEntry.clos env a).toTm) with
-                          | none => pure (.app valF (.clos env a))
-                          | some next => whEval R root fuel (WhEnv.idEnv n) next.val) =
-                      (match root (Tm.app valF.toTm (WhEntry.clos env a).toTm) with
-                      | none => pure (.app valF (.clos env a))
-                      | some next => whEval R root fuel (WhEnv.idEnv n) next.val) := by
-                    rw [hValF]
-                  rw [hMatch] at h
+                  split at h
+                  next => cases hValF
+                  next =>
                   cases hRoot : root (Tm.app valF.toTm (WhEntry.clos env a).toTm) with
                   | none =>
                       rw [hRoot] at h
@@ -1907,3 +1935,5 @@ end InstrumentedCost
 end Mettapedia.TypeTheory.NbE
 
 
+
+end

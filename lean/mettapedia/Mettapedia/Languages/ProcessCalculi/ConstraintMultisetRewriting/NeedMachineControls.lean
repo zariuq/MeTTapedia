@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachine
 
 /-!
 # A physical control, copy and requested-edit episode
@@ -8,6 +10,9 @@ snapshot with cached 42, then resumes a continuation whose saved branch
 still points to the old snapshot. All worlds below are actual ordinary
 firing results, with the complete prior equation store retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

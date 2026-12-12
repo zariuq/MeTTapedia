@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Dynamic activation origins, physical routing and publication controls
@@ -10,6 +12,9 @@ The kernel publishes through that computed instance, while a nonwriter cannot.
 A fabricated concrete rule has no activation origin. An equal payload in a
 different physical space cannot supply the declared theorem-space premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

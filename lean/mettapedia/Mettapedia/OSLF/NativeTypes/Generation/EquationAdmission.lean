@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Core
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

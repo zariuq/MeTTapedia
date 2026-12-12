@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSemantics
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.HeytingAlgebra
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSemantics
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.HeytingAlgebra
+
+@[expose] public section
 
 /-!
 # Heyting Algebra Structure for Topological Semantics
@@ -145,7 +149,7 @@ private theorem castCarrier_right_inv
   cases h
   rfl
 
-private theorem continuous_castCarrier
+private theorem continuous_castCarrier_heyting
     {E F : EtaleSpace X}
     (h : E = F)
     {Y : Type*} [TopologicalSpace Y]
@@ -154,14 +158,6 @@ private theorem continuous_castCarrier
     Continuous fun y => cast (congrArg EtaleSpace.Carrier h) (g y) := by
   cases h
   simpa using hg
-
-private theorem proj_castCarrier
-    {E F : EtaleSpace X}
-    (h : E = F)
-    (p : E.Carrier) :
-    F.proj (cast (congrArg EtaleSpace.Carrier h) p) = E.proj p := by
-  cases h
-  rfl
 
 /--
 Cast a proposition-valued term evaluation from `space .prop` into the explicit
@@ -209,7 +205,7 @@ theorem continuous_propCarrierCast
     {g : Y → (I.space .prop).Carrier}
     (hg : Continuous g) :
     Continuous fun y => I.propCarrierCast (g y) := by
-  exact continuous_castCarrier I.space_prop hg
+  exact continuous_castCarrier_heyting I.space_prop hg
 
 /-- Continuity of the cast from `propSpace` back to `space .prop`. -/
 theorem continuous_propCarrierUncast
@@ -218,7 +214,7 @@ theorem continuous_propCarrierUncast
     {g : Y → I.propSpace.Carrier}
     (hg : Continuous g) :
     Continuous fun y => I.propCarrierUncast (g y) := by
-  exact continuous_castCarrier I.space_prop.symm hg
+  exact continuous_castCarrier_heyting I.space_prop.symm hg
 
 /--
 Evaluate a proposition-valued context term into the explicit proposition space.
@@ -2573,3 +2569,5 @@ The connection between Layer 2 and Layer 3 uses Stone duality:
 -/
 
 end Mettapedia.AutoBooks.Codex.IntuitionisticHOL
+
+end

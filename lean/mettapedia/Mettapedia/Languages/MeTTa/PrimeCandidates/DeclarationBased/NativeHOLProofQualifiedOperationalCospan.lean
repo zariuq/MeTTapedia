@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLRecursiveProofQualification
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLRecursiveProofQualification
 
 /-!
 # Proof-qualified operational cospans
@@ -21,6 +23,9 @@ Aczel-valued observation.  A distinct accepted HOL proof is an explicit
 negative control: the operational observation remains available, but that
 proof does not qualify the map-fusion transformation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

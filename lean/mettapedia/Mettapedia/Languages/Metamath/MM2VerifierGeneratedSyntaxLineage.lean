@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2VerifierLineageOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenLineageExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2VerifierLineageOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenLineageExecution
 
 /-!
 # Generated MM2 syntax pipeline for the fixed Metamath verifier
@@ -8,6 +10,8 @@ This module instantiates the generated MM2 parser-to-rule-scoped-execution
 lineage theorem with the exact fixed Metamath verifier compiler output once an
 independent renderer-domain witness has been supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

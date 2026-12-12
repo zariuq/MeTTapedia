@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQueryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQueryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQueryControls
 
 /-! Source guards distinguish false from no answers, keep the source copy
 boundary, and preserve outer alternatives and preceding effects. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

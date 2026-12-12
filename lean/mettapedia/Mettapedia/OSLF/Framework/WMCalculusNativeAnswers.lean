@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
 
 /-!
 # The dependent query/answer family of a WM reading
@@ -10,6 +12,9 @@ unique evidence answer. This is dependent data: the admissible evidence value
 is indexed by both the state and the query. No probability or computation
 strategy is built into the graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +31,7 @@ open Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
 open Mettapedia.OSLF.PresheafNativeType
 open Mettapedia.GSLT.Topos
 
-private abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- State-query pairs in the same constructor-indexed presheaf category as

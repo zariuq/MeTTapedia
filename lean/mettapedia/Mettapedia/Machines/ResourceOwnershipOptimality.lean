@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
+module
+
+public import Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
 
 /-!
 # Exact tracing minimizes retained cells under complete path observations
@@ -18,6 +20,8 @@ program contexts. A different observation or realization class needs its own
 comparison. Each current allocation set is finite; the address universe need
 not be finite and no future growth bound is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

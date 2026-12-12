@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Translators
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Translators
 
 /-!
 # Where the identity on text is not a translator
@@ -30,6 +32,8 @@ On the same rows the translators of `ScopePolicies.Translators` apply: the
 translation of row 23c under lexical fresh has no answer, as rule M has none
 on the source (`row23c_translated`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

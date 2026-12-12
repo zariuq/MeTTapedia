@@ -1,5 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorMeaning
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorMeaning
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorMeaning
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorMeaning
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestControls
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestControls
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestControls
+
+@[expose] public section
 
 /-!
 # Dependent meaning and forward-execution boundary controls
@@ -232,9 +240,9 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Meaning
 
-private abbrev indices := Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Controls.Vector.indexSyntax
-private abbrev quoteData := Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Controls.Vector.quoteData (n := 0)
-private abbrev quoteIndex := Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Controls.numeral (n := 0)
+abbrev indices := Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Controls.Vector.indexSyntax
+abbrev quoteData := Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Controls.Vector.quoteData (n := 0)
+abbrev quoteIndex := Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Controls.numeral (n := 0)
 
 theorem mixed_quoted : QuotedCode indices quoteData quoteIndex mixedCode := by
   exact ⟨Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Controls.Vector.indexCompatibility _,
@@ -273,3 +281,5 @@ def verdicts : List (String × Bool) :=
       (results mixedCode mixedShape (fun _ => (7 : Nat)) = [7, 7]))]
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.MeaningControls.PositionCodec
+
+end

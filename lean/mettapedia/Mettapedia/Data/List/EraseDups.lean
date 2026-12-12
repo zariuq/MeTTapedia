@@ -9,7 +9,7 @@ The result of `List.eraseDups` is a duplicate-free sublist. A list is fixed by
 this operation exactly when it already has no duplicates.
 -/
 
-public section
+@[expose] public section
 
 namespace List
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RegistryIndexCost
-import Mettapedia.Machines.RelationCapturedRoots
+module
+
+public import Mettapedia.Machines.RegistryIndexCost
+public import Mettapedia.Machines.RelationCapturedRoots
 
 /-!
 # Semantic root census over the indexed provider registry
@@ -11,6 +13,8 @@ the native encoding and completeness of the external owner census remain
 representation obligations. The registry's cost model alone does not prove
 that every live snapshot has enrolled its provider.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

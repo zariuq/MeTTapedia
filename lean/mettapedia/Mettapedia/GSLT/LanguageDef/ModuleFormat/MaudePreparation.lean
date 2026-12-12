@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
 
 /-! Successful preparation retains the actual authored equation and rule
 tables. The source positions are those used by the compiler, before algebra
 equations and context rules are appended. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

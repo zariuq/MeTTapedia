@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+module
 
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
 /-!
 # The platform presentation passes its own validation gate
 
@@ -15,6 +17,9 @@ structurally, `Pattern.freeFvarNames` and `LanguageDef.patternBinderNames`
 through their list forms, so after the generated premises are exposed the
 validation run is `decide +kernel`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 1000000

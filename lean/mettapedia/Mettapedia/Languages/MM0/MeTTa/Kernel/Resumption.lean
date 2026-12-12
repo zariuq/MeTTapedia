@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
-import Mettapedia.Languages.MeTTa.PeTTa.Resumption
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
+public import Mettapedia.Languages.MeTTa.PeTTa.Resumption
 
 /-!
 # Resumption of the actual authored MM0 proof checker
@@ -13,6 +15,9 @@ This is a theorem about the retained PeTTa source machine. Native Prime
 translation and a native dependent proof representation require their own
 correspondence; these results do not silently assert either of them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

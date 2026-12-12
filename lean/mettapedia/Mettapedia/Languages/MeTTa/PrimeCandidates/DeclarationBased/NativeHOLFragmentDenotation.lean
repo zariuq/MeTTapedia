@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
+import all Init.Prelude
 
 /-!
 # Constructorwise denotation of the declared native HOL fragment
@@ -17,6 +20,9 @@ not identify HOL satisfaction with a dependent proof inhabitant. Scopes and
 supported HOL types are unrestricted; native universe levels are not collapsed
 into a two-level model.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

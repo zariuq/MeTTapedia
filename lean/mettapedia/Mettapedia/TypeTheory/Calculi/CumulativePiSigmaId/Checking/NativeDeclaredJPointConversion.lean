@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayContextConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayContextConversion
 
 /-!
 # Retyping a declared J telescope after replacing its base point
@@ -12,6 +14,9 @@ casts for P and D and checks all four argument images as one telescope.
 The formations and the point certificate are inputs. No erased term is
 elaborated and no conversion or formation is silently inferred.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

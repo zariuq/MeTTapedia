@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
 
 /-!
 # Categorical continuation arrows of the five name-passing constructors
@@ -13,6 +15,8 @@ This constructs the categorical constructor interpretation. Target structural
 and operational equations are additional model obligations, rather than
 implicit fields of this constructor algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

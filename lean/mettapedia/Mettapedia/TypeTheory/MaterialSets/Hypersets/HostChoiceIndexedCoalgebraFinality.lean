@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceMaterialCoalgebraFinality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipient
-import Mathlib.CategoryTheory.Comma.Over.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceMaterialCoalgebraFinality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipient
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 /-!
 # Indexed final coalgebras for the optional host-Choice profile
@@ -19,6 +21,9 @@ raw representatives, constructive Collection, or native foundation is inferred.
 The common Mathlib over-category interface also carries host Choice in its
 transitive dependency manifest, including the indexed endofunctor wrapper.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

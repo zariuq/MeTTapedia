@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringPi
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringPi
 
 /-!
 # Solving a metavariable in place, with the later declarations instantiated
@@ -26,6 +28,9 @@ first of the pattern, prune and exchange rules on the strengthened store. The **
 runs the Π round of the fragment solver, and when that is stuck, prepares the store and runs the
 in-place rule. Every progress removes a declaration, every refutation is certified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

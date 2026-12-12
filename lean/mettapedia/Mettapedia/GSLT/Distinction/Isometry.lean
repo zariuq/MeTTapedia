@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.BehaviouralMetric
-import Mettapedia.GSLT.Distinction.RouteGrades
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.GSLT.Distinction.BehaviouralMetric
+public import Mettapedia.GSLT.Distinction.RouteGrades
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Observation-preserving functional bisimulations are isometries
@@ -37,6 +39,8 @@ the zig-zag maps of `GSLT.Core.FunctionalBisimulation`.
 
 The controls, one for each dropped requirement, are in `IsometryControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

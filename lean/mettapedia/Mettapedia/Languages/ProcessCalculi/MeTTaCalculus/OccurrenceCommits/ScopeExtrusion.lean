@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
 
 /-!
 # Dynamic rights and scope extrusion
@@ -42,6 +44,9 @@ owner, answered under the closed world of its scope, is then falsified by one se
 exactly the way into a scope: if no occurrence in the process's closed scope carries a name, the
 process never acquires it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

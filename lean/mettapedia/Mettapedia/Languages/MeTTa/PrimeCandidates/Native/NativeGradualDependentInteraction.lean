@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualDependentCapability
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionObservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILInteractionTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualDependentCapability
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionObservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILInteractionTransport
 
 /-!
 # Gradual dependent interaction as a displayed native capability
@@ -21,6 +23,9 @@ Thus `Compρ` construction, route transport, occurrence observation, and lazy
 checking share one proof-relevant carrier without adding unknowns to kernel
 conversion or turning an observation into an execution gate.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeGradualDependentInteraction

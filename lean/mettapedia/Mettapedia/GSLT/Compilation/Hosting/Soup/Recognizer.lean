@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Corpus.Rho
-import Mettapedia.GSLT.Corpus.CCS
+module
+
+public import Mettapedia.GSLT.Corpus.Rho
+public import Mettapedia.GSLT.Corpus.CCS
 
 /-!
 # The soup class, decided from the presentation
@@ -41,6 +43,9 @@ with a reason (`Refusal`). It reads only the presentation.
 `NonPrincipal` shows that both refused matchings are not principal in the equational theory of their
 presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

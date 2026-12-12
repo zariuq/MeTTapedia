@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mettapedia.TypeTheory.IndexedContainer
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mettapedia.TypeTheory.IndexedContainer
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Physical values for the registered List and Vector containers
@@ -10,6 +12,8 @@ decoder recovers a List container's shape and checks a Vector container's
 declared output length. Both directions retain the element codec contract;
 neither creates evidence that an arbitrary payload has a guest type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

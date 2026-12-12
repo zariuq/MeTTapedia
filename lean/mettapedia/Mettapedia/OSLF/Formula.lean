@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.Framework.ToposReduction
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.Framework.ToposReduction
 
 /-!
 # OSLF Formula Language + Verified Bounded Model Checker
@@ -50,6 +52,9 @@ Soundness: `check = .sat → sem` (proven generically).
 - Meredith & Stay, "Operational Semantics in Logical Form" §4, §6
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Formula
 

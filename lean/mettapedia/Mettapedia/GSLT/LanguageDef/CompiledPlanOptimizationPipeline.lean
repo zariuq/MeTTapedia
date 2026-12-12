@@ -1,17 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanFiniteSupportCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanFixedHeadIndexCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanEpochSlotCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanFlatHeadCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanGroundCacheCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanGroundDenseCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanActivationViewCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanDenseActivationViewCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanSparseEffectTrail
-import Mettapedia.GSLT.LanguageDef.CompiledPlanConstructorGuidedCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanRigidHeadPrefilter
-import Mettapedia.GSLT.LanguageDef.CompiledPlanRigidCoordinateCompilation
-import Mettapedia.GSLT.LanguageDef.IndexedInstructionStreamCompilation
-import Mettapedia.GSLT.LanguageDef.ContiguousSliceCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanFiniteSupportCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanFixedHeadIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanEpochSlotCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanFlatHeadCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanGroundCacheCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanGroundDenseCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanActivationViewCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanDenseActivationViewCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanSparseEffectTrail
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanConstructorGuidedCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanRigidHeadPrefilter
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanRigidCoordinateCompilation
+public import Mettapedia.GSLT.LanguageDef.IndexedInstructionStreamCompilation
+public import Mettapedia.GSLT.LanguageDef.ContiguousSliceCompilation
 
 /-!
 # Composed certified optimization pipeline for compiled plans
@@ -40,6 +42,8 @@ derived invariant rather than retained after the packet is admitted.  This
 matches the generic runtime: persistent rule buckets survive loading, while
 one packed support buffer is reused and then released.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanOptimizationPipeline
 

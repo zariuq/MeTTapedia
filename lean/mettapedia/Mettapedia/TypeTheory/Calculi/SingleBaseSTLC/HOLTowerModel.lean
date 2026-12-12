@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.HOLConversionBubble
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.TypedEqualityEmbedding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.HOLConversionBubble
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.TypedEqualityEmbedding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
 
 /-!
 # The simple conversion comparison reaches the set-tower model
@@ -14,6 +16,9 @@ The model hypothesis is used on this semantic edge, not by the simple
 conversion checker. This does not reflect arbitrary set truth or higher
 identity structure, or identify the tower with a native HOTG proof checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

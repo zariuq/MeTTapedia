@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativePreservation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativePreservation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointControls
 
 /-! Regression controls for actual-row classification and source-preserving
 administration. A wrong constructor, result variant or pattern identity
 cannot be hidden by choosing a different prepared declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

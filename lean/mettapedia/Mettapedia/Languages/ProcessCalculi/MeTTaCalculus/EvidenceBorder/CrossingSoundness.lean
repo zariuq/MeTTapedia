@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Causality.DoCalculus.BowBound
-import Mettapedia.GSLT.Causality.DoCalculus.DoorMargin
-import Mettapedia.GSLT.Causality.DoCalculus.ExchangeDelete
-import Mettapedia.GSLT.Causality.DoCalculus.RuleControls
-import Mettapedia.GSLT.Causality.DoCalculus.WeightReading
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.CoordinateCrossing
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.BowBound
+public import Mettapedia.GSLT.Causality.DoCalculus.DoorMargin
+public import Mettapedia.GSLT.Causality.DoCalculus.ExchangeDelete
+public import Mettapedia.GSLT.Causality.DoCalculus.RuleControls
+public import Mettapedia.GSLT.Causality.DoCalculus.WeightReading
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.CoordinateCrossing
 
 /-!
 # When a crossing publication is sound
@@ -18,6 +20,9 @@ for a family of models when the count it publishes into the interventional
 coordinate has the strength of the interventional query in every model with
 that table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

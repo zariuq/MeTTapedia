@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Nodup
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Tactic
 
 /-!
 # Counted ordered deletion and bounded selection
@@ -13,6 +15,8 @@ a separate policy; shortage refuses without exposing a partial result.
 The predicate is pure and completed. A failed or interrupted matcher is not a
 false predicate value, and effectful predicate evaluation needs another model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

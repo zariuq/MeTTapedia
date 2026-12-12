@@ -1,12 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.SourceExecQuote
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.SourceExecQuote
 
 /-! Build the decoded directive from the same quotation that supplies its rule atom. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.SourceExecQuote
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private theorem emptyDirective_isSome (location : Atom) :
+theorem emptyDirective_isSome (location : Atom) :
     (extractSupportedSourceExecFact (encode location [] [])).isSome := by
   cases location <;> simp [encode, extractSupportedSourceExecFact, extractRawExecFact,
     decodeSupportedSourceExec, parseSupportedInput, parseTemplate_output]

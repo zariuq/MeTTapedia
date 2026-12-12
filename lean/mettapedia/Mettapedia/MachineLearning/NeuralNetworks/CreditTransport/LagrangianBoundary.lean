@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic
 
 /-!
 # Discrete Lagrangian boundary residuals
@@ -20,6 +22,8 @@ It makes the boundary-condition distinction explicit:
 No continuous differentiability, ODE solver, or Hamiltonian equivalence is
 claimed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

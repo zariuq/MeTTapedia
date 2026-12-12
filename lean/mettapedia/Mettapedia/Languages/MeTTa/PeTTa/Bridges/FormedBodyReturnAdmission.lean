@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnFunction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnFunction
 
 /-!
 # Return admission indexed by the compiler's body-entry policy
@@ -13,6 +15,9 @@ absence or from an assumed successful body run.
 This is the existing source compiler's profile. Native explicit-function
 execution escapes require additional body-entry correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -99,14 +104,14 @@ theorem checked_evaluated_payload (program : SpaceSemantics.Program) (index fuel
 
 namespace Controls
 
-private def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private def declaration (range : Atom) : Atom := call ":" [.symbol "f", call "->" [.symbol "Atom", range]]
-private def equation (body : Atom) : SpaceSemantics.Equation := ⟨"f", [.var "x"], body⟩
-private def held (body : Atom) : SpaceSemantics.Program :=
+def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+def declaration (range : Atom) : Atom := call ":" [.symbol "f", call "->" [.symbol "Atom", range]]
+def equation (body : Atom) : SpaceSemantics.Equation := ⟨"f", [.var "x"], body⟩
+def held (body : Atom) : SpaceSemantics.Program :=
   {equations := [equation body], declarations := [declaration (.symbol "Atom")]}
-private def eager (body : Atom) : SpaceSemantics.Program :=
+def eager (body : Atom) : SpaceSemantics.Program :=
   {equations := [equation body], declarations := [declaration (.symbol "%Undefined%")]}
-private def prefixBody : Atom := call "let" [.var "ignored", call "println!" [.symbol "effect"], .var "x"]
+def prefixBody : Atom := call "let" [.var "ignored", call "println!" [.symbol "effect"], .var "x"]
 
 theorem held_leaf_is_admitted : checksHead (held (.var "x")) "f" 0 2 = true := by cbv
 

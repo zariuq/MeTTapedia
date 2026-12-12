@@ -1,5 +1,9 @@
-import MeTTailCore.MeTTaIL.Syntax
-import MeTTailCore.MeTTaSyntax.CommandIR
+module
+
+public import MeTTailCore.MeTTaIL.Syntax
+public import MeTTailCore.MeTTaSyntax.CommandIR
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaSyntax
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.FreeWhiskeredCellCoherenceObservation
-import Mettapedia.TypeTheory.LocallyThinCellReflection
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalTwoComputad
+module
+
+public import Mettapedia.TypeTheory.FreeWhiskeredCellCoherenceObservation
+public import Mettapedia.TypeTheory.LocallyThinCellReflection
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalTwoComputad
 
 /-!
 # Local thinness boundary for the operational/intensional/extensional cells
@@ -23,6 +25,8 @@ Choosing a proof-relevant final mode theory still requires a discriminator
 that survives the selected coherence laws and acts differently on a required
 dependent consumer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

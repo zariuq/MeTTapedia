@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
 
 /-!
 # Soft mixtures of experts
@@ -19,6 +21,8 @@ weights are not interchangeable even though they arise from the same matrix.
 No theorem here identifies positive soft routing with discrete sparsity,
 hardware cost, learned specialization, or the source's empirical results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns
-import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns
+public import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
 
 /-! # Public Transform reachability for an already-valued input -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax
@@ -36,7 +41,8 @@ theorem value_query_exact {lib : ModuleProgram.Library} {d : LanguageDef.ModuleS
   obtain rfl := Except.ok.inj (loaded.symm.trans selected)
   simp only [valueQuery,Bool.and_eq_true] at ok
   obtain ⟨⟨⟨⟨⟨passed,free⟩,typed⟩,val⟩,input⟩,output⟩ := ok
-  have source := published_iff env passed (recognizes_iff .. |>.mp val) (checkOpenPatternWellSorted_sound typed).1 goal
+  have object := checkOpenPatternWellSorted_sound typed
+  have source := published_iff env passed (recognizes_iff .. |>.mp val) object.1 object.2.1 goal
   have reach := ModuleProgram.equationFree_reach_exact target free env rows data [] nil_mem_collectionFreeContexts_empty
     ⟨_,checkOpenPatternWellSorted_sound input⟩ ⟨_,checkOpenPatternWellSorted_sound output⟩
   exact ⟨reach.1.trans source,fun f n no eq => reach.2 f n no (source.mpr eq),em⟩

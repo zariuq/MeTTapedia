@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
 
 /-!
 # Rho's canonical section on the one-root semantic carrier
@@ -10,6 +12,9 @@ changes only proof witnesses, so this file transports the canonical section
 without introducing a second syntax, equation theory, or representative
 choice.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
 
@@ -68,6 +73,20 @@ private theorem rhoDrop_argument_hasSort
   | collection elementsTyped => cases patternEquality
   | collectionConstructor membership parameterShape elementsTyped =>
       cases patternEquality
+
+/-- An input is a process whatever display name its binder carries: typing
+reads the erased form. -/
+theorem rho_input_hasSort_labelled
+    {free : FreeTypeContext} {bound : List TypeExpr}
+    {channel body : Pattern} {binder : Option String}
+    (channelTyped : HasSort rhoCalc free bound channel "Name")
+    (bodyTyped : HasSort rhoCalc free (TypeExpr.name :: bound) body "Proc") :
+    HasSort rhoCalc free bound
+      (.apply "PInput" [channel, .lambda binder body]) "Proc" :=
+  HasType.of_eraseBinderMetadata _ (by
+    simpa [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList] using
+      rho_input_hasSort (HasType.eraseBinderMetadata channelTyped)
+        (HasType.eraseBinderMetadata bodyTyped))
 
 /-- Orienting quote/drop cancellation preserves the declaration-derived name
 sort in arbitrary open typing contexts. -/
@@ -494,7 +513,7 @@ mutual
           simpa [isObjectPattern] using
             And.intro object.1 elementsObject
 
-  private theorem canonicalize_hasCanonicalBinderMetadata
+  theorem canonicalize_hasCanonicalBinderMetadata
       {pattern : Pattern}
       (canonical : pattern.hasCanonicalBinderMetadata = true) :
       (canonicalize pattern).hasCanonicalBinderMetadata = true := by
@@ -560,6 +579,128 @@ mutual
             isParallel]
           simpa [Pattern.hasCanonicalBinderMetadata] using elementsCanonical
 end
+
+/-! ## Canonicalization reflects the absence of binder display names -/
+
+/-- Normalizing a quote keeps exactly the binder display names of the quoted process. -/
+private theorem normalizeQuote_hasCanonicalBinderMetadata_eq (process : Pattern) :
+    (normalizeQuote process).hasCanonicalBinderMetadata = process.hasCanonicalBinderMetadata := by
+  cases process with
+  | apply constructor arguments =>
+      cases arguments with
+      | nil =>
+          simp [normalizeQuote, Pattern.hasCanonicalBinderMetadata,
+            Pattern.hasCanonicalBinderMetadataList]
+      | cons argument arguments =>
+          cases arguments with
+          | nil =>
+              by_cases isDrop : constructor = "PDrop"
+              · subst constructor
+                simp [normalizeQuote, Pattern.hasCanonicalBinderMetadata,
+                  Pattern.hasCanonicalBinderMetadataList]
+              · simp [normalizeQuote, isDrop, Pattern.hasCanonicalBinderMetadata,
+                  Pattern.hasCanonicalBinderMetadataList]
+          | cons second remainder =>
+              simp [normalizeQuote, Pattern.hasCanonicalBinderMetadata,
+                Pattern.hasCanonicalBinderMetadataList]
+  | _ =>
+      simp [normalizeQuote, Pattern.hasCanonicalBinderMetadata,
+        Pattern.hasCanonicalBinderMetadataList]
+
+/-- The members of a collapsed bag carry no binder display name when the collapsed bag carries none. -/
+private theorem canonical_of_collapseBag :
+    ∀ {processes : List Pattern}, (collapseBag processes).hasCanonicalBinderMetadata = true →
+      ∀ process ∈ processes, process.hasCanonicalBinderMetadata = true
+  | [], _ => fun _ member => by simp at member
+  | [process], canonical => fun other member => by
+      simp only [List.mem_singleton] at member
+      subst member
+      simpa [collapseBag] using canonical
+  | _ :: _ :: _, canonical =>
+      canonicalBinderMetadataList_iff_forall_mem.mp
+        (by simpa [collapseBag, Pattern.hasCanonicalBinderMetadata] using canonical)
+
+/-- A pattern carries no binder display name when the members of its splice carry none. -/
+private theorem canonical_of_bagSplice {process : Pattern}
+    (canonical : ∀ member ∈ bagSplice process, member.hasCanonicalBinderMetadata = true) :
+    process.hasCanonicalBinderMetadata = true := by
+  by_cases isBag : ∃ elements, process = .collection .hashBag elements none
+  · obtain ⟨elements, rfl⟩ := isBag
+    simp only [Pattern.hasCanonicalBinderMetadata]
+    exact canonicalBinderMetadataList_iff_forall_mem.mpr fun member inside =>
+      canonical member (by simpa [bagSplice] using inside)
+  · have single : bagSplice process = [process] := by
+      cases process with
+      | collection collectionType elements rest =>
+          cases collectionType <;> cases rest <;> simp_all [bagSplice]
+      | _ => rfl
+    exact canonical process (by simp [single])
+
+/-- A member of a spliced element other than inaction survives bag normalization. -/
+private theorem mem_normalizeBagElements_of_splice {patterns : List Pattern} {source member : Pattern}
+    (sourceMember : source ∈ patterns) (spliced : member ∈ bagSplice source)
+    (notZero : member ≠ .apply "PZero" []) : member ∈ normalizeBagElements patterns := by
+  unfold normalizeBagElements
+  exact sortPatterns_mem_iff.mpr
+    (List.mem_filter.mpr ⟨List.mem_flatMap.mpr ⟨source, sourceMember, spliced⟩, by simpa using notZero⟩)
+
+/-- **Canonicalization reflects the absence of binder display names**: it keeps every binder with its display name,
+and drops only inaction in bags and the quote of a drop. -/
+theorem hasCanonicalBinderMetadata_of_canonicalize {pattern : Pattern}
+    (canonical : (canonicalize pattern).hasCanonicalBinderMetadata = true) :
+    pattern.hasCanonicalBinderMetadata = true := by
+  induction pattern using Pattern.inductionOn with
+  | hbvar index => rfl
+  | hfvar name => rfl
+  | happly constructor arguments inductionHypothesis =>
+      by_cases isQuote : constructor = "NQuote" ∧ ∃ argument, arguments = [argument]
+      · obtain ⟨rfl, argument, rfl⟩ := isQuote
+        change (normalizeQuote (canonicalize argument)).hasCanonicalBinderMetadata = true at canonical
+        rw [normalizeQuote_hasCanonicalBinderMetadata_eq] at canonical
+        have argumentCanonical := inductionHypothesis argument (by simp) canonical
+        simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList, argumentCanonical]
+      · rw [canonicalize_apply_general constructor arguments isQuote] at canonical
+        simp only [Pattern.hasCanonicalBinderMetadata] at canonical ⊢
+        rw [canonicalBinderMetadataList_iff_forall_mem] at canonical ⊢
+        intro argument member
+        exact inductionHypothesis argument member
+          (canonical _ (by rw [canonicalizeList_eq_map]; exact List.mem_map_of_mem member))
+  | hlambda binder body inductionHypothesis =>
+      simp only [canonicalize, Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical ⊢
+      exact ⟨canonical.1, inductionHypothesis canonical.2⟩
+  | hmultiLambda arity binders body inductionHypothesis =>
+      simp only [canonicalize, Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical ⊢
+      exact ⟨canonical.1, inductionHypothesis canonical.2⟩
+  | hsubst body replacement bodyInduction replacementInduction =>
+      simp only [canonicalize, Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical ⊢
+      exact ⟨bodyInduction canonical.1, replacementInduction canonical.2⟩
+  | hcollection collectionType elements rest inductionHypothesis =>
+      simp only [Pattern.hasCanonicalBinderMetadata]
+      rw [canonicalBinderMetadataList_iff_forall_mem]
+      intro element elementMember
+      have canonicalMember : canonicalize element ∈ canonicalizeList elements := by
+        rw [canonicalizeList_eq_map]
+        exact List.mem_map_of_mem elementMember
+      apply inductionHypothesis element elementMember
+      by_cases isParallel : collectionType = .hashBag ∧ rest = none
+      · obtain ⟨rfl, rfl⟩ := isParallel
+        change (collapseBag (normalizeBagElements (canonicalizeList elements))).hasCanonicalBinderMetadata = true
+          at canonical
+        have normalCanonical := canonical_of_collapseBag canonical
+        apply canonical_of_bagSplice
+        intro member spliced
+        by_cases isZero : member = .apply "PZero" []
+        · subst isZero
+          rfl
+        · exact normalCanonical member (mem_normalizeBagElements_of_splice canonicalMember spliced isZero)
+      · rw [canonicalize_collection_general collectionType elements rest isParallel] at canonical
+        simp only [Pattern.hasCanonicalBinderMetadata] at canonical
+        exact canonicalBinderMetadataList_iff_forall_mem.mp canonical _ canonicalMember
+
+/-- **A term and its canonical form carry binder display names together.** -/
+theorem canonicalize_hasCanonicalBinderMetadata_iff {pattern : Pattern} :
+    (canonicalize pattern).hasCanonicalBinderMetadata = true ↔ pattern.hasCanonicalBinderMetadata = true :=
+  ⟨hasCanonicalBinderMetadata_of_canonicalize, canonicalize_hasCanonicalBinderMetadata⟩
 
 mutual
   /-- Rho canonicalization preserves the declaration-derived name sort in
@@ -696,18 +837,14 @@ mutual
                   subst bodyType
                   cases abstraction with
                   | lambda binder body =>
-                      cases binder with
-                      | none =>
-                          cases abstractionTyped with
-                          | lambda bodyTyped =>
-                              simp [isObjectPattern, isObjectPatternList] at object
-                              simpa [canonicalize, canonicalizeList] using
-                                rho_input_hasSort
-                                  (canonicalize_name_hasSort channelTyped
-                                    object.1)
-                                  (canonicalize_proc_hasSort bodyTyped object.2)
-                      | some binderName =>
-                          simp [MatchesParameterRepresentation] at bodyRepresentation
+                      cases abstractionTyped with
+                      | lambda bodyTyped =>
+                          simp [isObjectPattern, isObjectPatternList] at object
+                          simpa [canonicalize, canonicalizeList] using
+                            rho_input_hasSort_labelled
+                              (canonicalize_name_hasSort channelTyped
+                                object.1)
+                              (canonicalize_proc_hasSort bodyTyped object.2)
                   | bvar index =>
                       simp [MatchesParameterRepresentation] at bodyRepresentation
                   | fvar name =>

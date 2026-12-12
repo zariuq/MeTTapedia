@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Datalog.GroundInstancesComplete
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Multiset.Count
+module
+
+public import Mettapedia.Languages.Datalog.GroundInstancesComplete
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Multiset.Count
 
 /-! Finite logical firing support is independent of validation positions.
 The actual producer retains those positions; this observation projects keys
 and conclusions only. It does not enumerate unfolded derivation trees. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

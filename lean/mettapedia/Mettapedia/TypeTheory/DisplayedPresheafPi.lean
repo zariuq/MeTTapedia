@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
-import Mettapedia.TypeTheory.DisplayedPresheafCwf
-import Mettapedia.TypeTheory.ContextualTypeOperations
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
+public import Mettapedia.TypeTheory.DisplayedPresheafCwf
+public import Mettapedia.TypeTheory.ContextualTypeOperations
 
 /-!
 # Dependent functions in the existing displayed-presheaf CwF
@@ -12,6 +14,9 @@ body. These operations inhabit the library's shared CwF interfaces and retain
 proof-relevant values. Formation is stable up to canonical isomorphism;
 strict equality of the chosen right-Kan representatives is not assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

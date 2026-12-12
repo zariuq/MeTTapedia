@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwiceAsWritten
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwiceAsWritten
 
 /-!
 # A function variable bound to a function that holds its parameter
@@ -27,6 +29,8 @@ So naming a function that holds a parameter changes its call under the clause by
 the first when the variable's declared type holds nothing, and the code of the second when it holds
 the parameter (`declared_none`, `declared_holding`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

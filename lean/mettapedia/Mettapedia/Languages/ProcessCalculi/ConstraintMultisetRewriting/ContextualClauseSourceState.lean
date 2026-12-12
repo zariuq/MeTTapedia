@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceAdmission
 
 /-!
 # A resolved clause's source state update, before native allocation
@@ -12,6 +14,8 @@ schema; shared outputs retain the source references.
 The update is constructed from source syntax and admission. It does not
 call the native solver or project a native target state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

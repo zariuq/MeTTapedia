@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
-import Mettapedia.Logic.TierZero.ScopedTransform
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
+public import Mettapedia.Logic.TierZero.ScopedTransform
 
 /-! Addressed HOL equality elimination as an ordinary Transform rule.
 Persistent reads match the two application nodes, equality declaration
 identity, both arrow nodes, boolean result type, both closed operands and the
 two prior theorem occurrences. The publication cursor and request are consumed.
 The matcher needs no prevalidated equality or conversion fact. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysical
 
 open HOLNativeTermGraph

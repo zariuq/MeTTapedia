@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
 
 /-!
 # Reduction of annotated terms, and its erasure
@@ -22,6 +24,8 @@ Every annotated term has a head redex of this kind, or is an elimination of a
 variable or a constant (`CSpine`), an introduction or a type former (`CIntro`),
 or an elimination of an introduction of the wrong kind (`CStuck`): `CTm.classify`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

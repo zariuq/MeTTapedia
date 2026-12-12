@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Renaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Renaming
 
 /-!
 # Substituting neutral terms creates no weak-head redex
@@ -28,6 +30,8 @@ term (`NeutralReflecting.of_constructors`), and a weak-head reduction of an
 instance is the instance of a weak-head reduction of the term
 (`WhRed.of_neutralSub`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

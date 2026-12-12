@@ -1,6 +1,8 @@
-import Mettapedia.Machines.QueryState
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.QueryState
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Tactic
 
 /-!
 # Shared worlds, isolated branches, and observation-qualified reordering
@@ -20,6 +22,8 @@ The atomicity assumption is explicit in the action type. No theorem here
 implements concurrent publication, resolves races, or derives authority from
 channel syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

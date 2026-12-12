@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CellHeapEnvSteps
-import Mettapedia.Machines.CellHeapSnapshots
+module
+
+public import Mettapedia.Machines.CellHeapEnvSteps
+public import Mettapedia.Machines.CellHeapSnapshots
 
 /-!
 # The cell choice stack represents nested saved environments
@@ -10,6 +12,8 @@ rollback. Their invariant relates each saved environment to the result of
 executing the corresponding undo, not to the current values of its cells.
 This compares nested retries; it does not make discarded choices resumable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

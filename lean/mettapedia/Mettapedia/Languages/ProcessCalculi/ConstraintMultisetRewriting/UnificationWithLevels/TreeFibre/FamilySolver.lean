@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Families
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Families
 
 /-!
 # The tree's driver with delete and inversion: progress by shape on grouped families
@@ -28,6 +30,9 @@ compatible groups of the codes model, at one domain per equation.
 Nothing in the rule choice reads a level valuation: the only comparison is `S.R.cumulative`. A comparison that is
 not decided either way leaves the solver stuck, and the store is postponed with an exact residual.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRulePoints
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBoundContexts
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRulePoints
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBoundContexts
 
 /-!
 # Rule occurrences commute with arbitrary generalized stage changes
@@ -8,6 +10,9 @@ Captured contextual bodies and closing values specialize naturally along every
 map of stage presheaves. The occurrence retains its original declaration and
 complete telescope under this comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

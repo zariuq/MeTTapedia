@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ShortProgramObstruction
+module
+
+public import Mettapedia.Computability.PNP.ShortProgramObstruction
 
 /-!
 # P vs NP crux: exact metagraph/interface quotients have state explosion
@@ -20,6 +22,8 @@ metagraph/message quotient can cover the full interface-semantic space unless
 the ambient parameter `m`, so the quotient cannot be finite-state or polylog by
 default.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

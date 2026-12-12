@@ -1,8 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CalculusPresentation
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.Languages.HOLLight.FirstOrder.CalculusControls
-import Mettapedia.NARS.Bridges.GSLT.ScopedRevisionCalculus
-import Mettapedia.PLN.Bridges.GSLT.EvidenceCalculusModule
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CalculusPresentation
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.Languages.HOLLight.FirstOrder.CalculusControls
+public import Mettapedia.NARS.Bridges.GSLT.ScopedRevisionCalculus
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceCalculusModule
+import all Init.Data.Repr
 
 /-!
 # Controls: proof calculi decided as goal-stack rewriting
@@ -34,6 +37,9 @@ only by moded rules (`pln_moded`).
 - With nothing known about their overlap, there are no exact revised counts
   (`pln_revision_needs_disjointness`), only a lower bound (`pln_lower_bound`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

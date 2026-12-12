@@ -1,6 +1,8 @@
-import Mettapedia.Machines.RegisterCode
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.RegisterCode
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Tactic
 
 /-!
 # Direct execution of deterministic MeTTa operation regions
@@ -36,6 +38,8 @@ trace construction. The interpreters share primitive meaning, not control.
 The current C singleton route already avoids a choice snapshot; the modeled
 four administrative phases are not a claim about four native instructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.DeterministicRegion
 

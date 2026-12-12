@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Datalog.Closure
+module
+
+public import Mettapedia.Languages.Datalog.Closure
 
 /-! Least positive fact closure and finite one-step explanation support.
 The source judgment uses clause matching and premise derivations; its rules
 do not invoke the executable producer. Cyclic proof trees are not enumerated
 by the finite logical key observation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

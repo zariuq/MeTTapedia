@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamSource
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamSource
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! Literal versus dynamic superposition, stable uniqueness, effects and residuals.
 The tests use closed values; generative open-variable identities belong to the
 separate scoped-unifier profile. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

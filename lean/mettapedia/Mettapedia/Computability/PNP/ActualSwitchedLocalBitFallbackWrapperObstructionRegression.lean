@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperObstruction
 
 /-!
 # Regression checks for bit-coded fallback wrapper obstructions
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperObstruc
 These wrappers keep the zero-sample and one-sample fallback consequences
 available as small manuscript-facing entry points.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.BitFallbackWrapperObstructionRegression
 

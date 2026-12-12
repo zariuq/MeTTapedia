@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsAllocationGuards
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsAllocationGuards
+import all Batteries.Data.Except
 
 /-!
 Ordered reserve-slot planning for the compact native allocation table. Counter
@@ -7,6 +10,9 @@ checks are distinct. A successful plan either retains the existing table or
 requests a new table. Allocation callbacks and rehashing have subsequent
 stateful effects. The cell width is a positive parameter of the declared ABI.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,8 +37,8 @@ theorem doubling_correspondence (capacity : Word) :
   simp only [BitVec.lt_def, BitVec.toNat_udiv, BitVec.toNat_allOnes,
     two, encode_toNat, bound]
   by_cases overflow : (2 ^ 64 - 1) / 2 < capacity.val
-  · simp only [overflow, if_true, Except.map]
-  · simp only [overflow, if_false, Except.map]
+  · simp only [overflow, ite_true, Except.map]
+  · simp only [overflow, ite_false, Except.map]
     apply congrArg Except.ok
     apply Fin.ext
     simp only [BitVec.val_toFin, BitVec.toNat_mul, encode_toNat, bounded, two]
@@ -57,11 +63,11 @@ theorem next_capacity_correspondence (capacity occupied : Word) :
   by_cases grow : ¬ capacity.val = 0 ∧ capacity.val / 2 < (occupied.val + 1) % (2 ^ 64)
   · simp only [grow]
     exact doubling_correspondence capacity
-  · simp only [grow, if_false]
+  · simp only [grow, ite_false]
     by_cases zero : capacity.val = 0
-    · simp only [zero, if_true, Except.map]
+    · simp only [zero, ite_true, Except.map]
       rfl
-    · simp only [zero, if_false, Except.map]
+    · simp only [zero, ite_false, Except.map]
       rfl
 
 def sourcePlan (capacity occupied deleted : Word) (width : CellWidth) :
@@ -101,7 +107,7 @@ theorem reservation_correspondence (capacity occupied deleted : Word) (width : C
       (occupied.val + deleted.val + 1) % (2 ^ 64) ≤ capacity.val / 2
   · simp only [keep]
     rfl
-  · simp only [keep, if_false]
+  · simp only [keep, ite_false]
     cases next : targetNext (encode capacity) (encode occupied) with
     | error fault =>
         have source := next_capacity_correspondence capacity occupied
@@ -113,9 +119,9 @@ theorem reservation_correspondence (capacity occupied deleted : Word) (width : C
         simp only [← source, BitVec.lt_def, BitVec.toNat_udiv,
           BitVec.toNat_allOnes, encode_toNat, BitVec.val_toFin]
         by_cases overflow : (2 ^ 64 - 1) / width.val.val < value.toNat
-        · simp only [overflow, if_true]
+        · simp only [overflow, ite_true]
           rfl
-        · simp only [overflow, if_false]
+        · simp only [overflow, ite_false]
           rfl
 
 theorem doubling_success_exact {capacity next : Word}
@@ -123,9 +129,9 @@ theorem doubling_success_exact {capacity next : Word}
     next.val = capacity.val * 2 ∧ capacity.val * 2 < bound := by
   unfold sourceDouble at success
   by_cases overflow : (bound - 1) / 2 < capacity.val
-  · rw [if_pos overflow] at success
+  · rw [ite_eq_left overflow] at success
     cases success
-  · rw [if_neg overflow] at success
+  · rw [ite_eq_right overflow] at success
     have same : bounded 64 (capacity.val * 2) = next := Except.ok.inj success
     have capacityBound := capacity.isLt
     change capacity.val < bound at capacityBound
@@ -140,8 +146,8 @@ theorem doubling_success_exact {capacity next : Word}
       exact Nat.mod_eq_of_lt safe
     · exact safe
 
-private def word (value : Nat) : Word := bounded 64 value
-private def cellWidth : CellWidth := ⟨word 16, by decide +kernel⟩
+def word (value : Nat) : Word := bounded 64 value
+def cellWidth : CellWidth := ⟨word 16, by decide +kernel⟩
 
 theorem first_table_has_sixteen_cells : sourcePlan 0 0 0 cellWidth = .ok (some 16) :=
   by decide +kernel

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataHeadExtension
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataHeadExtension
 
 /-!
 # More depth preserves completed selected generated execution
@@ -8,6 +10,9 @@ list are fixed. Additional proof-model depth preserves completed evaluation
 and calls. This is not an equivalence for exhausted or unsupported outcomes,
 nor an extension of the finite semideterministic once profile.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaDepthMonotonicity
 

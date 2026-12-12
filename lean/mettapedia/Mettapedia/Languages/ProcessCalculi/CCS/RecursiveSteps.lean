@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.RecursiveReflection
-import Mettapedia.Languages.ProcessCalculi.CCS.Steps
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.DecomposeSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.RecursiveReflection
+public import Mettapedia.Languages.ProcessCalculi.CCS.Steps
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.DecomposeSubstitution
 
 /-!
 # Steps of CCS with recursion through the canonical form
@@ -22,6 +24,9 @@ with the same canonical form (`simulation`).
 - R. Milner, *Communicating and Mobile Systems: The π-Calculus*, Cambridge University Press, 1999
   (structural congruence normal forms and reaction semantics).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -820,11 +825,10 @@ theorem step_block (admitted : admits definitions = true) {source target : Patte
       exact ⟨count, redex, _, stepBlock.inBag i hi typed objects⟩
   | @res binder source target inner recurse =>
       intro free bound context typed object
-      cases restriction_binder (block := ccsBlock) typed
       have bodyTyped := restriction_body (block := ccsBlock) typed
       have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
       obtain ⟨count, redex, rest, stepBlock⟩ := recurse (context.cons "Name") bodyTyped bodyObject
-      exact ⟨count + 1, redex, rest, stepBlock.restrict⟩
+      exact ⟨count + 1, redex, rest, stepBlock.restrict_named binder bodyTyped⟩
 
 /-- **A step keeps a typed object process a typed object process.** -/
 theorem typed_of_raw (admitted : admits definitions = true) {source target : Pattern}
@@ -883,7 +887,6 @@ theorem typed_of_raw (admitted : admits definitions = true) {source target : Pat
         · exact objects element (List.mem_of_mem_eraseIdx inRest)
   | @res binder source target inner recurse =>
       intro free bound typed object
-      cases restriction_binder (block := ccsBlock) typed
       have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
       obtain ⟨innerTyped, innerObject⟩ := recurse (restriction_body (block := ccsBlock) typed) bodyObject
       exact ⟨ccsRecBlockLanguage.restrict_typed innerTyped, by rwa [isObject_restriction]⟩

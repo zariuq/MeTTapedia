@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedActivation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStore
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedActivation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStore
 
 /-!
 # Canonical private context rows: one read equals positive count presence
@@ -10,6 +12,9 @@ Under that representation, a successful metadata lookup has one unification
 read witness and exactly the core's count-one observation. This does not claim
 the same equivalence for arbitrary duplicated private rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

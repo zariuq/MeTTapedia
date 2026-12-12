@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.TypeTheory.ContextualProductComparison
-import Mettapedia.TypeTheory.ContextualSumComparison
-import Mettapedia.GSLT.Core.ContextualTypeReindexing
-import Mettapedia.TypeTheory.ContextualTypeOperations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.TypeTheory.ContextualProductComparison
+public import Mettapedia.TypeTheory.ContextualSumComparison
+public import Mettapedia.GSLT.Core.ContextualTypeReindexing
+public import Mettapedia.TypeTheory.ContextualTypeOperations
 
 /-!
 # Material hyperset contexts and dependent families
@@ -22,6 +24,8 @@ Its identity laws are ordinary Lean identity in this extensional semantic
 model.  They do not assert higher identity rules for a native language or
 select a set-theory axiom package.  All carriers stay at `Type (u + 1)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

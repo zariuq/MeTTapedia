@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.BayesianAgents.HistoryProbability
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents.HistoryProbability
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 /-!
 # Posterior Sampling / Thompson Sampling (History-Level)
@@ -20,6 +22,8 @@ This construction is intended to be shared between:
 - bandit instances (finite/parametric `ι`),
 - general RL environment classes (countable `ι`, e.g. reflective-oracle environments).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.BayesianAgents
 

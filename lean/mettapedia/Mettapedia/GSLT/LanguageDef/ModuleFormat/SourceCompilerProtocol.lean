@@ -1,13 +1,18 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtomRead
-import Mettapedia.GSLT.LanguageDef.CettaWireData
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCertifiedVerification
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
-import Mettapedia.Data.HexBytes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtomRead
+public import Mettapedia.GSLT.LanguageDef.CettaWireData
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCertifiedVerification
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
+public import Mettapedia.Data.HexBytes
 
 /-! Language-independent parts of the in-process source compiler protocol:
 the reply envelope, physical data payloads, module-value payloads and the
 independent source-catalogue verification request. Each language package
 supplies its own source reader, preparation and observation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Dynamics.EpochSweepAccounting
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochSweepAccounting
 
 /-! One suspended root can pin a whole old epoch through arbitrarily many closes. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceCommit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceCommit
 
 /-!
 # The REFL correspondence at the name frame: reflection of the child's segment
@@ -16,6 +18,9 @@ So, from the child's heated state on, the hosting quotes exactly a one-step COMM
 one its commit chose. Not covered here: the heating before the commit (any order of splits), firings at other
 locations interleaved with the segment, and a commit by an inner close.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

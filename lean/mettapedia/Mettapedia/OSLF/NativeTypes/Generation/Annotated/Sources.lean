@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Modal.DescentAnnotations
-import Mettapedia.OSLF.NativeTypes.Generation.Core
-import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.NameBridge
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.DescentAnnotations
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.NameBridge
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

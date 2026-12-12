@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Displayed source sites of authored rewrites
@@ -14,6 +16,8 @@ definition and therefore does not claim to implement the OSLF generation
 functor.  Later generators can consume a finite `DisplayedSiteSelection` and
 prove their output adequate for exactly those requested sites.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

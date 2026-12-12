@@ -1,6 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
 
 /-!
 # Compiler generated-variable freshness regression
@@ -9,6 +12,9 @@ The pinned source language permits variables whose names resemble the
 executable compiler's `_qN` temporaries.  Source-facing compilation must seed
 its allocation supply beyond those variables before emitting any temporary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerFreshnessRegression
 

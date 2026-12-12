@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyPowers
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyPowers
 
 /-!
 # Independent substitution of small complete-future powers
@@ -12,6 +14,9 @@ The parameter's actual value and each actual future arrow remain retained.
 No injectivity, selected receipt inverse or native equality reflection is
 required for this substitution comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

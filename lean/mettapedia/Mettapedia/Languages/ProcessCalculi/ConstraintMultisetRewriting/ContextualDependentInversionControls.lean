@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTypedInversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTypedInversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
 
 /-!
 # Dependency-sensitive inversion controls
@@ -12,6 +14,8 @@ its type variable fails type reconstruction. Separate controls exercise a
 permutation under a binder and a beta redex whose discarded argument prevents
 raw inversion even though its reduct is in scope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

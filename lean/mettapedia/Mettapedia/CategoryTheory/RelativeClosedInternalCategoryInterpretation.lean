@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryEquationReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryEquationReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
 
 /-!
 # Exact seven-diagram admission of generated categories
@@ -9,6 +11,8 @@ Its admission is equivalent to the independently supplied finite endpoint,
 unit and triple diagrams. Restriction recovers every original arrow, while
 the diagrams construct the actual target category at all generalized stages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

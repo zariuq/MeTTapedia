@@ -1,13 +1,15 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Real.Basic
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mettapedia.UniversalAI.BayesianAgents
-import Mettapedia.UniversalAI.BayesianAgents.InfiniteHistoryCompat
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mettapedia.UniversalAI.BayesianAgents.InfiniteHistoryCompat
 
 /-!
 # Important Problem Classes (Hutter 2005, Chapter 6)
@@ -60,6 +62,8 @@ Learn relations R ⊆ Z × V from examples:
   - Environment presents (z_k, v_k) ∈ R or (z_k, ?) for queries
   - Agent outputs prediction y_k, receives reward r_k = δ(z_k, y_k) ∈ R
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.ProblemClasses
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Corpus.HOLRPrefix
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews
+module
+
+public import Mettapedia.GSLT.Corpus.HOLRPrefix
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews
 
 /-! # The assembled HOL byte-stream reader
 
@@ -7,6 +9,9 @@ The seven components use the pinned prefix, kernel identifier, schema and
 byte-equality declarations from the same HOL data instance. The module
 loader retains each direct import's actual library.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 6000000

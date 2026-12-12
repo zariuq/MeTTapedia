@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricMatches
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FreshResultNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricMatches
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FreshResultNames
 
 /-!
 # Resource identities retained by symmetric CMR match classes
@@ -9,6 +11,8 @@ after tells. Equal classes consume the same source resources; their newly
 made occurrence identities can be renamed while fixing the whole source.
 Payload/model preservation is proved separately, not inferred from this map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,37 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionBackendSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Candidates
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentExpand
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Positions
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+import all Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionBackendSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionBackendSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionBackendSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Candidates
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Candidates
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Candidates
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentExpand
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentExpand
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentExpand
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Positions
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Positions
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Positions
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
+import all Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Native collection matcher backend
@@ -13,6 +40,9 @@ The backend turns one checked collection allocation into an ordinary scoped
 matcher request.  Its returned answers are therefore suitable for the shared
 typed/premise/reduct continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -44,7 +74,7 @@ def library : BridgeKit.Library := RetainedMatchingWire.interpretedLibrary
 
 theorem checked : library.check = true := RetainedMatchingWire.interpreted_checked
 
-private def backendObservedInheritedHeads : List String :=
+def backendObservedInheritedHeads : List String :=
   ((source.program.equations.flatMap (fun row => CompleteExecution.sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(source.program.equations.map (·.head)).contains head)).eraseDups
 
@@ -56,7 +86,7 @@ def backendProofInheritedHeads : List String :=
 theorem backendProofInheritedHeads_derived :
     backendObservedInheritedHeads = backendProofInheritedHeads := by decide +kernel
 
-private def backendMetadataBase : SpaceSemantics.Program where
+def backendMetadataBase : SpaceSemantics.Program where
   equations :=
     [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
      RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel),
@@ -102,7 +132,7 @@ theorem backendProof_agreement :
       Mettapedia.Languages.ProcessCalculi.MORK.matchAtom bindings (.var name) value := by
   cases value <;> simp [SpaceSemantics.matchValue]
 
-private abbrev patternValue (pattern : Pattern) : Atom :=
+abbrev patternValue (pattern : Pattern) : Atom :=
   encoded (InferenceCettaWire.encodePattern pattern)
 
 def rawOrdinaryTarget (request : ScopedCollectionMachine.Request)
@@ -351,7 +381,7 @@ theorem answers_returns (state : State)
   metta_call_in backendProof_checked using backendProof_agreement
   metta_eval [answered, filtered] with backendProof_checked in backendProof_agreement unfolding [backendAnswers]
 
-private def certifiedValues {request : GeneralScopedMatchMachine.Request}
+def certifiedValues {request : GeneralScopedMatchMachine.Request}
     (answers : List {answer : GeneralScopedMatchMachine.Answer // answer.Valid request}) :
     List GeneralScopedMatchMachine.Answer :=
   answers.map Subtype.val

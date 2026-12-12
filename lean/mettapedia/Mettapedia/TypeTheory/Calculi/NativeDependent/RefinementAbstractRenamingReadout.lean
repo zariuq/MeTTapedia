@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractRenamingEvaluation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractRenamingEvaluation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
 
 /-!
 # Weakening and predicate restriction of actual evaluations
@@ -8,6 +10,9 @@ An assumption restricts every data value and predicate along its actual
 guarded context inclusion. Weakening uses the actual comprehension projection.
 Variable type lookup follows these maps through arbitrary mixed contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

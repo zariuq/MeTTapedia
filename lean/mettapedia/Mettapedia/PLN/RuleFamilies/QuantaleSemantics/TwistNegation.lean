@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners
+module
+
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners
 
 /-!
 # Two negations on evidence: strong and intuitionistic
@@ -64,6 +66,8 @@ N. Galatos and M. Marcos, *Twist structures and Nelson conuclei* (2021);
 J. Westerhoff, *Nāgārjuna's Madhyamaka: A Philosophical Investigation*, PhD thesis,
 SOAS, University of London (2007), ch. 4.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

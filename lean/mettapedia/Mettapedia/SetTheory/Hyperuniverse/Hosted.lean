@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Hyperuniverse.Inside
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
+module
+
+public import Mettapedia.SetTheory.Hyperuniverse.Inside
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
 
 /-!
 # Strong extensionality of the limit, and the copy inside one hyperset
@@ -9,6 +11,8 @@ agree at every finite stage. The picture of the limit is therefore injective.
 The picture of the universal set belongs to itself, its members copy the
 limit, and it is not a set of every hyperset.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

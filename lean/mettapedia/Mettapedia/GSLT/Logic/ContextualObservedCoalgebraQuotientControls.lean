@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
 
 /-!
 # Dependent consumers of infinite observed execution classes
@@ -15,6 +17,9 @@ A raw provenance-bit consumer has no natural factor through this quotient,
 although the dependent numeric-result family and a whole result-value
 section do. Quotient coverage does not choose a raw occurrence inverse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Generic
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Generic
 
 /-!
 # Facts about the weak-head forms of types
@@ -25,6 +27,8 @@ From the facts alone:
 * a type equal to a neutral type in weak-head form is neutral when it is in
   weak-head form itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Linear mode-connectivity objectives and their boundaries
@@ -27,6 +29,8 @@ trained minima are linearly connected, that sampled quadrature approximates
 the source integral to a declared tolerance, or that MC-SGD improves
 continual-learning performance.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

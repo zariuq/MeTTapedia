@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Core.RankedDependency
-import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
+module
+
+public import Mettapedia.GSLT.Core.RankedDependency
+public import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
+
+@[expose] public section
 
 /-!
 # Capture-time stratification for delayed values
@@ -232,3 +236,5 @@ example :
 end Canaries
 
 end Mettapedia.GSLT.LanguageDef.StratifiedDelayedCapture
+
+end

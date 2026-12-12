@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Validation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Validation
 
 /-!
 # Waves and races
@@ -33,6 +35,9 @@ accepted.  So the result depends on the order of publication, and the refusal
 has to be reported.  `Controls.takers_race`: two takers of one token are not
 independent, and the second to be published is refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

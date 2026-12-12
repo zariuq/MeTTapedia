@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
 
 /-!
 # Structural names and a concrete rho representation
@@ -15,6 +18,8 @@ The candidate definitions are independent of the rho-calculus definitions.  The
 bridge at the end maps candidate syntax into rho patterns and proves the two
 quote/drop directions using rho's existing subject equivalences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.UniversalName
 
@@ -68,12 +73,13 @@ inductive NameExpr where
   | natural : Nat → NameExpr
   | metavar : String → NameExpr
   | app : NameExpr → List NameExpr → NameExpr
-deriving Repr
+
+derive_partial_repr_matchers _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.UniversalName.NameExpr
 
 namespace NameExpr
 
 mutual
-  private def decEq : (left right : NameExpr) → Decidable (left = right)
+  def decEq : (left right : NameExpr) → Decidable (left = right)
     | .symbol left, .symbol right =>
         if h : left = right then isTrue (by subst right; rfl)
         else isFalse (by intro eq; cases eq; exact h rfl)
@@ -114,7 +120,7 @@ mutual
     | .app _ _, .natural _ => isFalse NameExpr.noConfusion
     | .app _ _, .metavar _ => isFalse NameExpr.noConfusion
 
-  private def decEqList : (left right : List NameExpr) → Decidable (left = right)
+  def decEqList : (left right : List NameExpr) → Decidable (left = right)
     | [], [] => isTrue rfl
     | [], _ :: _ => isFalse (by intro h; cases h)
     | _ :: _, [] => isFalse (by intro h; cases h)
@@ -180,7 +186,8 @@ inductive NamedTerm (N : Type u) where
   | var : N → NamedTerm N
   | app : NamedTerm N → NamedTerm N → NamedTerm N
   | lam : N → NamedTerm N → NamedTerm N
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.UniversalName.NamedTerm
 
 /-- Canonical result of named elaboration.  Binder names are absent. -/
 inductive CoreTerm where
@@ -188,7 +195,8 @@ inductive CoreTerm where
   | bvar : Nat → CoreTerm
   | app : CoreTerm → CoreTerm → CoreTerm
   | lam : CoreTerm → CoreTerm
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.UniversalName.CoreTerm
 
 namespace NamedTerm
 
@@ -286,7 +294,8 @@ inductive StagedTerm where
   | free : String → StagedTerm
   | app : StagedTerm → StagedTerm → StagedTerm
   | quoted : CandidateName → StagedTerm
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.UniversalName.StagedTerm
 
 namespace StagedTerm
 

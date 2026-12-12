@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHandleReuse
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHandleReuse
 
 /-! # Code cache hits and misses preserve dispatch on a shared heap
 The cache contains decoded syntax, never a saved firing or an entitlement
 to a code occurrence. On a hit no subtree decoder is called. The value
 table is the model's interpretation of immutable heap records; no native
 implementation or complexity bound is assumed by this comparison. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHeapDispatch
 open Publication RulePositions RuleDomains RuleData LiveRuleDispatch RuleHandleReuse
 open GroundLiveDispatcher RuleDomains.ClosedValues

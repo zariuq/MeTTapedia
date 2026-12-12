@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.SpineRenaming
-import Mettapedia.Languages.Agda.Structural.StaticTypedSubstitution
+module
+
+public import Mettapedia.Languages.Agda.Structural.SpineRenaming
+public import Mettapedia.Languages.Agda.Structural.StaticTypedSubstitution
 
 /-!
 # Typed substitution for combined spine statics
@@ -9,6 +11,9 @@ typed image for every variable. The canonical rule algebra is reused through
 the actual presentation inclusion. The six additional cases recursively
 transform all combined premises, including spine input/output conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRuns
 
 /-! # Installing the fixed rule table over an existing store of subjects
 
@@ -6,6 +8,9 @@ Every source-rule ordinal gets a separate physical occurrence. Existing data
 roots keep their own namespace and can have arbitrary values, including the
 same value at several roots.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL

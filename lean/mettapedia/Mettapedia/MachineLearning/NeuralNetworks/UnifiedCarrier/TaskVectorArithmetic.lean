@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Task-vector arithmetic
@@ -28,6 +30,8 @@ No theorem here claims that arithmetic edits improve task performance,
 preserve control-task behavior, identify causal mechanisms, or establish the
 source's empirical results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

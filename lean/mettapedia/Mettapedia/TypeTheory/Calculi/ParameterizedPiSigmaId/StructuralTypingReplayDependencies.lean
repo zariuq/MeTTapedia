@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeDependencies
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeDependencies
 
 /-!
 # Declaration-local reuse of dependent judgment certificates
@@ -14,6 +16,8 @@ change; qualification of the target conversion decoder remains necessary to
 interpret a successful replay as a target judgment. The collector is sufficient
 support, not a minimal dynamic read trace, and does not reconstruct certificates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

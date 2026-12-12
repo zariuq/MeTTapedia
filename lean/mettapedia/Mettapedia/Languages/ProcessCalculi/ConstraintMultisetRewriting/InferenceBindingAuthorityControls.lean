@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceBindingAuthority
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedFrameControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceBindingAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedFrameControls
 
 /-!
 # A valid inference can still fail the caller's binding policy
@@ -9,6 +11,9 @@ the original conclusion. It passes a policy protecting a closed value, but
 fails a policy protecting that variable. The failure comes from the actual
 returned assignment, not from a different execution or an assumed solver.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

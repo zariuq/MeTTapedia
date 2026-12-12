@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NativePublic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramHeads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NativePublic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramHeads
 
 /-!
 # Actual public protocol executions and rejected non-done replies
@@ -8,6 +10,9 @@ These controls test the query protocol independently of object evaluation.
 A reached done reply becomes a public answer through real source and native
 execution. An unrelated literal reply cannot be presented as a result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,6 +23,8 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interf
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open SourceLanguage SourceLanguage.Elaboration
+open SourceLanguage.HeadSeparation
+open SourceLanguage.TerminalAnswers
 
 theorem fixedSeparated : HeadSeparated (ProgramLayout.rows [] []) activeTag doneTag :=
   ProgramHeads.assembled [] [] (fun _ member => (List.not_mem_nil member).elim)

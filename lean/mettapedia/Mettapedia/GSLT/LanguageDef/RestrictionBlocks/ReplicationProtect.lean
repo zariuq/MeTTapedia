@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationUnfolding
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ProtectedRemoval
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationUnfolding
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ProtectedRemoval
 
 /-!
 # Copy groups removed around protected components, on blocks
@@ -8,6 +10,9 @@ Removing copy groups from some of a block's components keeps the canonical form 
 (`normal_restrict_from`). So a removal that avoids the components a redex takes keeps the canonical form both of the
 block with the redex and of the block with what the redex leaves in its place (`normal_replace_avoiding`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

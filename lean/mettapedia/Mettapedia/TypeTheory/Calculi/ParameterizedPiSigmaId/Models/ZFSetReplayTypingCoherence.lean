@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
 
 /-!
 # Why semantic typing of extracted result types requires coherence
@@ -14,6 +16,8 @@ of a in A give membership of the pair. No general typing-soundness or coherence
 assumption is made. The result identifies a necessary obligation, rather than
 introducing an alternative semantic model or restricting accepted programs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

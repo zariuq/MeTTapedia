@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ReplicaMerge
+module
+
+public import Mettapedia.GSLT.Coordination.ReplicaMerge
 
 /-!
 # Sagas: what compensation guarantees, and exactly what it does not
@@ -34,6 +36,8 @@ keeps nothing, has no predicate query, and makes occurrences carrying the labels
   labels, with new identities. Whatever referred to the identities the step took (a claim, a
   fencing token) stays dead after the compensation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

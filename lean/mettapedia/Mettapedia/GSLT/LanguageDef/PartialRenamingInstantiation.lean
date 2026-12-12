@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PartialRenaming
-import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundary
+module
+
+public import Mettapedia.OSLF.Syntax.PartialRenaming
+public import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundary
 
 /-!
 # Recovered contextual bodies instantiate at their actual arguments
@@ -9,6 +11,8 @@ The existing strengthening operation is connected to the existing argument spine
 explicit variable maps. No authoring convention or dependency inference is
 introduced, and assignments retain their existing representation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

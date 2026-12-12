@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetProjectionProofInterpretation
-import Mettapedia.SetTheory.ZFSet.OrderedPairDefaults
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetProjectionProofInterpretation
+public import Mettapedia.SetTheory.ZFSet.OrderedPairDefaults
 
 /-!
 # Total agreement of the selected and component-collecting projections
@@ -8,6 +10,9 @@ The comparison uses the specified `epsilonSet` interpretation, including its
 empty default when the predicate has no witness. Retained computation on
 actual pairs only needs the selection law and does not fix that default.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

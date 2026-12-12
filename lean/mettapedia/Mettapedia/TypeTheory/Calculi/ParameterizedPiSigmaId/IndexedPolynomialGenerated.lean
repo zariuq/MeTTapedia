@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialInduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationLists
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialInduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationLists
 
 /-!
 # Polynomial interpretation of generated simple-inductive recursors
@@ -16,6 +18,9 @@ Closed field interpretations and their encodings remain explicit parameters;
 this theorem does not infer a universe policy or the meaning of arbitrary guest
 closed types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

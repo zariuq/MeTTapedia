@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoOperationalClosure
-import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
-import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+module
+
+public import Mettapedia.OSLF.Syntax.RhoOperationalClosure
+public import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 
 /-!
 # Contextual scope in the two Chapter 7 rho presentations
@@ -12,6 +14,9 @@ declared parallel-bag `ParCong` rule. These are different operational
 presentations even after adding the source's Drop rule to both. A concrete
 COMM firing below an output payload separates them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

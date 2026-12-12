@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public meta import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.Basic
+public meta import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.Basic
 
 /-!
 # Proof-carrying GSLT source admission
@@ -10,6 +15,9 @@ identity to an independently specified source relation.  Its purpose is to
 prevent a validated definition from being detached from, or replaced inside,
 the source package consumed by the generic checker.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CheckedSource
 

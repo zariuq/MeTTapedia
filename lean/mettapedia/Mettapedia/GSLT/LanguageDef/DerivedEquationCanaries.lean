@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # Canaries for presentation-derived equations
@@ -16,6 +18,9 @@ Two minimal presentations discriminate the derived laws.
 The rho presentation is the live instance: it declares a bag, it declares the
 parallel algebra, and it is therefore not equation free.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DerivedEquationCanaries
 

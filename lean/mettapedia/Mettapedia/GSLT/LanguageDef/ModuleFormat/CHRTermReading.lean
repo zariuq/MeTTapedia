@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRLiteralReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRLiteralReading
 
 /-! Source instantiation and compiled head substitution commute. Variable
 readings relate the independent source environment to the retained physical
 assignment. The law is structural, including nested tuples and shared names;
 it is not a statement about the compiler agreeing with itself. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

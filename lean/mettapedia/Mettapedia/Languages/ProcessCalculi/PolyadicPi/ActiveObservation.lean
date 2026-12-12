@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
 
 /-!
 # Equation-invariant active header observations
@@ -16,6 +18,9 @@ copied guards into a persistent server. Public predicates distinguish a
 queried ambient name from the private marker and inhabit the existing native
 logic of the operational theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

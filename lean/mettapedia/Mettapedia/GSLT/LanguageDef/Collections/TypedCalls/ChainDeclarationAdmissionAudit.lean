@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainDeclarationAdmissionControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainDeclarationAdmissionControls
 
 /-! # Axiom audit for declaration-derived checked chain admission -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainDeclarationAdmission
 

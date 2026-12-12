@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointReadout
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedServiceControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointReadout
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedServiceControls
 
 /-! A source value persists across request, answer and ordinary encoding.
 A known source fault can still have pending administrative work; only the
 zero-rank point supplies the ordinary source-state readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

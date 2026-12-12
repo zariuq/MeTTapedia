@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsGrades
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
-import Mettapedia.Algebra.RationalComplexAmplitude
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsGrades
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
+public import Mettapedia.Algebra.RationalComplexAmplitude
 
 /-!
 # Amplitudes over runs: exact complex grades, sums over causal histories, interference guards
@@ -67,6 +69,9 @@ of `RationalComplexAmplitude`, and its Born weight is the norm `born`.
   sum (`incomplete_never_zero`, `incomplete_never_cancels`), and a certified cancellation holds over
   every terminal causal history (`certifiesCancellation_iff`, `certifiedAmplitude_eq_zero_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

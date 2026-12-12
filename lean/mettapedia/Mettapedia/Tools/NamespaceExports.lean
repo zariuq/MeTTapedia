@@ -1,6 +1,10 @@
-import Lean
+module
+
+public import Lean
 
 /-! Compatibility names share the canonical declarations and data carriers. -/
+
+@[expose] public section
 
 open Lean Elab Command
 

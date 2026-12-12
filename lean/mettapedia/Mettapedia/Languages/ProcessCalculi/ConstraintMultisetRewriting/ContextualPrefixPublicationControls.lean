@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixIsolation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldCompilerSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixIsolation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldCompilerSteps
 
 /-!
 # An earlier schema must not inherit a later caller binding
@@ -9,6 +11,8 @@ The next clause binds the caller's X to 1. The stored schema still matches
 box(2). A naive fused ordinary output using the final problem does not.
 A separate private variable for the saved schema restores that answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

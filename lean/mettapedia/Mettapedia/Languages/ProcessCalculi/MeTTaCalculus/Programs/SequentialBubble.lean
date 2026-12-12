@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Success
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Success
 
 /-!
 # Sequential code as a bubble
@@ -53,6 +55,9 @@ bubble (`Controls.outside_the_bubble`).
   extensionally, behaviour up to bisimulation and testing (`OccurrenceCommits.Equivalence`, and the
   may and must tests of `Success`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

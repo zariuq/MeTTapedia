@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.CarveOuts.Sites.Bridge
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sites.Bridge
 
 /-!
 # Sets and `G`-sets: the same truth values, different objects
@@ -28,6 +30,8 @@ and trivially (`trivialBool`). Their frame readings are both `Bool`, and they ar
 also what carries global elements: both force "something exists", and only the trivial one has
 a fixed point (`fiber_frameReading_globalElement`, `exists_without_global_element`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

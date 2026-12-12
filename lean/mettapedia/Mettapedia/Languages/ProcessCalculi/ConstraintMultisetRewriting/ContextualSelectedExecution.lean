@@ -1,7 +1,39 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedNormalization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedScopes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationProducers
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedNormalization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedScopes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationProducers
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedNormalization
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedScopes
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationProducers
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+import all Mettapedia.OSLF.Syntax.ContextualRigidTerms
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+import all Mettapedia.GSLT.Causality.DiscreteDoublePushout
+import all Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
+import all Mettapedia.OSLF.Syntax.ContextualFamily
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.GSLT.Causality.FactLinearResources
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+import all Mettapedia.OSLF.Syntax.ContextualFamilySupport
+import all Mettapedia.OSLF.Syntax.BindingSignature
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeErasure
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshening
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRigid
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixModels
+import all Mettapedia.OSLF.Syntax.Strengthening
+import all Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+import all Mettapedia.Logic.LP.TotalUnification
+import all Mettapedia.OSLF.Syntax.BindingSignatureABT
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternFragment
+import all Mettapedia.OSLF.Syntax.EquationTransport
+import all Mettapedia.Logic.LP.UnificationComplete
+import all Mettapedia.OSLF.Syntax.BindingScopePullback
+import all Mettapedia.OSLF.Syntax.EquationalQuotient
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidNormalForm
+@[expose] public section
 
 /-!
 # Actual contextual firings with rigid selected row views
@@ -45,7 +77,7 @@ namespace Interaction
 
 variable {before : Endpoint locals O Γ sort}
 
-def selection (interaction : Interaction before) : Selection O := ⟨interaction.taken, interaction.read, interaction.made⟩
+@[expose] def selection (interaction : Interaction before) : Selection O := ⟨interaction.taken, interaction.read, interaction.made⟩
 def scope (_interaction : Interaction before) := ContextualActivationScopes.start before.occupied
 def rule (interaction : Interaction before) :
     RuleInstance (Term (signature S (ContextualSelectionViews.source locals before.declarations)) Γ sort) :=
@@ -179,7 +211,7 @@ def prepared (interaction : Interaction before) (prior : List (Term S Γ sort))
   fuel := 1
   update := by
     letI := before.equality
-    exact ContextualFrameWorklist.normalizationUpdate (by
+    exact ContextualFrameWorklist.normalizationUpdate (remaining := []) (by
       rw [interaction.problem_is_complete_diagonals prior incoming]
       exact normalize_diagonals _ _)
   computed := by
@@ -222,8 +254,10 @@ theorem target_equations (interaction : Interaction before) (prior : List (Term 
 theorem target_world (interaction : Interaction before) (prior : List (Term S Γ sort))
     (incoming : before.inventory.configuration.equations = diagonals before.declarations prior) :
     (interaction.target prior incoming).inventory.configuration.present =
-      fire before.inventory.configuration.present (interaction.selection.commit (T := Unit)) := rfl
+      fire before.inventory.configuration.present (interaction.selection.commit (T := Unit)) := by rfl
 
 end Interaction
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedExecution
+
+end

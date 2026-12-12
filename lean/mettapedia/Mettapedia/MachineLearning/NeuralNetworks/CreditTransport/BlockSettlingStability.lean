@@ -30,8 +30,11 @@ Results:
   strictly contracting under the global rate.  Directional departure needs
   curvature spread, not degenerate conditioning.
 -/
+module
 
-import Mathlib.Tactic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.BlockSettlingStability
 

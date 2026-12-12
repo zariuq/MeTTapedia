@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingWireData
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementDecidableSyntax
-import Mathlib.Tactic.DeriveEncodable
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireData
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementDecidableSyntax
+public import Mathlib.Tactic.DeriveEncodable
 
 /-!
 # Complete scoped native syntax wire representation
@@ -9,6 +11,8 @@ This codec represents the existing dependent grammar, rather than declaring a
 second grammar. Primitive codes, all annotations, bound indices and ordered
 arguments survive exact decoding. Decoding checks each requested scope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

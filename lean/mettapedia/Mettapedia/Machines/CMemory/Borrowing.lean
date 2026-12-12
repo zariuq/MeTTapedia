@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CMemory.Block
-import Mettapedia.Machines.CMemory.SpatialLoans
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Machines.CMemory.Block
+public import Mettapedia.Machines.CMemory.SpatialLoans
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Allocation ranges and scoped loans
@@ -19,6 +21,8 @@ This is a permission model, not an interpretation of arbitrary C or an unsafe
 pointer aliasing model. The connection to the separation heap below establishes
 the resource law on which exclusive access relies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -100,10 +104,7 @@ def Access (loans : List Loan) (id : Nat) (part : Region) (writing : Bool) : Pro
 
 instance (loans : List Loan) (id : Nat) (part : Region) (writing : Bool) :
     Decidable (Access loans id part writing) :=
-  inferInstanceAs (Decidable (∃ l ∈ loans, l.id = id ∧ l.region.Contains part ∧
-    (writing = true → l.mode = .exclusive) ∧
-    ∀ other ∈ loans, other.id ≠ id → ¬part.Disjoint other.region →
-      other.id ∈ l.ancestors ∨ (writing = false ∧ other.mode = .shared)))
+  inferInstanceAs (Decidable (AccessIn regionGeometry loans id part writing))
 
 theorem access_has_live_loan {loans : List Loan} {id : Nat} {r : Region} {w : Bool}
     (h : Access loans id r w) : ∃ l ∈ loans, l.id = id ∧ l.region.Contains r := by

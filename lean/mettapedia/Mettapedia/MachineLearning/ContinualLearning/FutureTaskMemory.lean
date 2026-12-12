@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.TaskRelativeMemory
-import Mettapedia.MachineLearning.ContinualLearning.OptimalContinualLearning
+module
+
+public import Mettapedia.GSLT.Logic.TaskRelativeMemory
+public import Mettapedia.MachineLearning.ContinualLearning.OptimalContinualLearning
 
 /-!
 # Memory for future task intersections
@@ -18,6 +20,8 @@ Definition 8 and its counterexample remain in `OptimalContinualLearning`.
 Reference: Knoblauch, Husain and Diethe, *Optimal Continual Learning has
 Perfect Memory and is NP-hard* (2020), https://proceedings.mlr.press/v119/knoblauch20a.html.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

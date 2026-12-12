@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Propositions.ComponentBases
-import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalContent
+module
+
+public import Mettapedia.Logic.Propositions.ComponentBases
+public import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalContent
 
 /-!
 # Component scrutability of explicitly indexed phenomenal descriptions
@@ -27,6 +29,8 @@ distinguish the scenarios.  Pain-only reports can agree while the distinct
 global-suffering facet remains different.  Subject and time indexicals remain
 explicit rather than being inferred from a report's values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ProjectionLawsControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ProjectionLawsControls
 
 /-!
 # Controls for the eliminators as constants that carry their types
@@ -48,6 +50,8 @@ that the constant is an element of its declared type:
 `holds (eq@num U U)` the contractum `Id num U U` is not a type, and the decoding
 differs from it (`decode_eq_needs_right`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

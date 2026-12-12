@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.LambdaAuthoredCanonicalFreeComparison
-import Mettapedia.OSLF.Syntax.LambdaPatternRendering
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredCanonicalFreeComparison
+public import Mettapedia.OSLF.Syntax.LambdaPatternRendering
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Intrinsic lambda terms in the authored typing judgment
@@ -10,6 +12,9 @@ four-rule authored language, at the exact context obtained by mapping its
 sorts to authored type expressions. The proof uses the declaration-derived
 checker and then its established soundness theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def termType : TypeExpr := .base "Term"
+def termType : TypeExpr := .base "Term"
 
 /-- The authored context corresponding to an intrinsic one-sort context. -/
 def contextTypes (Γ : Ctx sig) : List TypeExpr :=
@@ -91,7 +96,7 @@ private theorem check_lam {Γ : Ctx sig} (body : Pattern)
     parameterType?, checkHasType, termType]
   simpa only [termType] using hbody
 
-private def ArgsChecked : ∀ {arity : List (List Srt × Srt)}
+def ArgsChecked : ∀ {arity : List (List Srt × Srt)}
     {Γ : Ctx sig}, Args sig arity Γ → Prop
   | _, _, .nil => True
   | _, Γ, .cons (bs := bs) head tail =>

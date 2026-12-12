@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageStrictHalf
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageStrictHalf
 
 /-!
 # Residual side-information resolution cost: visible-pair symmetry blockers
 
 Supportwise visible-pair invariance blocks positive doubled advantage and strict half-accuracy advantage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

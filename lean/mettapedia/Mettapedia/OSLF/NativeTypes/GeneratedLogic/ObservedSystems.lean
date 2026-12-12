@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
 
 /-!
 # Transition systems with declared observations at the front door
@@ -17,6 +19,9 @@ consumer's system is asked through the front door, with the front door's strateg
   `◇(inRelation name)` (`EncodedSystem.sat_possibly_iff`); in general `◇` and `□` at an encoded configuration range
   over the encodings of its successors (`sat_possibly_encode_iff`, `sat_necessarily_encode_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

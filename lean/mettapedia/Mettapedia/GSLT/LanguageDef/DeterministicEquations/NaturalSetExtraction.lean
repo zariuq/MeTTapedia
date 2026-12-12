@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.EliminationExtraction
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalSetLibrary
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalMembershipProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.EliminationExtraction
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalSetLibrary
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalMembershipProgram
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
 
 /-! # Checked finite-set library programs
 
@@ -8,6 +11,8 @@ Canonical union is extracted from shared sorted insertion. Membership reuses
 the existing natural-list program through the exact sorted-set codec. The
 bridges are standard-library lowering laws, not guest checker callbacks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +39,7 @@ theorem set_union_computes (left right : Finset Nat) :
       "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Library.unionProgram"
       [encodeDependencies left, encodeDependencies right]
       (encodeDependencies (natSetUnion left right)) := by
-  simpa only [encodeDependencies, encodeNaturals, encodeList, natSetUnion,
+  simpa only [encodeDependencies_eq_sort, encodeNaturals, encodeList, natSetUnion,
     unionNaturals_canonical] using
     union_computes (left.sort (· ≤ ·)) (right.sort (· ≤ ·))
 
@@ -68,7 +73,7 @@ theorem set_member_computes (index : Nat) (values : Finset Nat) :
       [⟨"set-member", memberHead, [.var "index", .var "values"],
         named "nik:nat-member" [.var "index", .var "values"]⟩] [] productDivisionHost
       (by decide) (by decide) "nik:nat-member" (by decide) _ _ memberRun
-    simpa only [memberProgram, List.append_nil, encodeDependencies, encodeNaturals,
+    simpa only [memberProgram, List.append_nil, encodeDependencies_eq_sort, encodeNaturals,
       natSetMember_sorted] using framed
   refine Applies.equation (equation := memberProgram[0])
     (environment := [("index", natural index), ("values", encodeDependencies values)])

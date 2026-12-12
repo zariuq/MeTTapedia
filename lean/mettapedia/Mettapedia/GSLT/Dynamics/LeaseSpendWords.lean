@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ParallelFuelLease
+module
+
+public import Mettapedia.GSLT.Dynamics.ParallelFuelLease
 
 /-!
 # Complete nonnegative charge words in an existing fuel lease
@@ -8,6 +10,8 @@ sum gives the same final balances and irreversibly spent work. The sum fits
 exactly when this word has an admitted execution from a valid ledger, and
 every prefix remains valid. Refunding a reservation returns live fuel only.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeAbstractionProofs
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeAbstractionProofs
+
+@[expose] public section
 
 /-!
 # Retained typed source beta equality
@@ -35,7 +39,7 @@ def betaAt {n : Nat} (domain : CTm Head n) (body : CTm Head (n+1)) (argument : C
   have third := SetTraceProofs.beta core epsilon a f x sets admitted
   have fourth : ProofSyntax (PrimitiveSymbol Head) Δ (.eq (.app f x) (code (CTm.inst0 argument body) bound)) := by
     apply ProofSyntax.castIndices rfl ?_ (.beta x (opened body bound))
-    dsimp only [code,opened]
+    dsimp only [AbstractionProofs.code, opened]
     rw [AnnotatedCodedReading.readAt_inst0]
   exact .eqTrans first (.eqTrans second (.eqTrans third fourth))
 
@@ -132,3 +136,5 @@ theorem betaJudgment_free {n : Nat} (context : CCtx Head n) (domain : CTm Head n
       (sets.prepend_free _ setsFree) ((ProofSyntax.functionExtensionalityFree_mono _ bodyProof).mpr bodyFree) trivial)
 
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedHOL.SetCode.ReductionProofs
+
+end

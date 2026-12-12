@@ -1,5 +1,18 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReachableCoalgebras
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebrasControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReachableCoalgebras
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebrasControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReachableCoalgebras
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebrasControls
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Reachable material subcoalgebra and retained receipt controls
@@ -39,7 +52,7 @@ theorem cyclicValue_quine : cyclicValue.val.val = HSet.quineAtom := new_cyclic_m
 
 theorem genuine_future_child :
     (reachCoalgebra.app initialPoint oldValue).val.holds
-      ⟨⟨observedPoint model worldCoding futureRaw, futureArrow⟩, cyclicValue⟩ :=
+      { obj := ⟨observedPoint model worldCoding futureRaw, futureArrow⟩, val := cyclicValue } :=
   (ContextualReachableCoalgebras.cover_future_iff wide allCoalgebra branchEnumerations seed initialPoint
     rootReceipt ⟨observedPoint model worldCoding futureRaw, futureArrow⟩ cyclicValue).mpr
       ⟨newCyclicReceipt, generated_cyclic_future, rfl⟩
@@ -89,8 +102,10 @@ theorem no_value_decoder_reconstructs_all_receipts :
 theorem varying_reachable_material_model :
     oldValue.val.val = ∅ ∧ cyclicValue.val.val = HSet.quineAtom ∧
       (reachCoalgebra.app initialPoint oldValue).val.holds
-        ⟨⟨observedPoint model worldCoding futureRaw, futureArrow⟩, cyclicValue⟩ ∧
+        { obj := ⟨observedPoint model worldCoding futureRaw, futureArrow⟩, val := cyclicValue } ∧
       ¬ Function.Injective (reachCover.app (observedPoint model worldCoding futureRaw)) :=
   ⟨oldValue_empty, cyclicValue_quine, genuine_future_child, cover_not_injective⟩
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReachableCoalgebrasControls
+
+end

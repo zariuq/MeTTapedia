@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Contract
-import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Coverage
-import Mettapedia.Languages.MeTTa.PeTTa.CheckedCardinality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Contract
+public import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Coverage
+public import Mettapedia.Languages.MeTTa.PeTTa.CheckedCardinality
 
 /-!
 # Determinism grades of function bodies (`lib_det`)
@@ -16,6 +18,8 @@ function's heads, cannot fail where a sound coverage test (`Coverage.lean`) says
 declared type. `det_validation_sound`: if every function validates, every answer list of a call
 is allowed by the callee's declaration. Effect-polymorphic arrows `-[$e]->` are not modelled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

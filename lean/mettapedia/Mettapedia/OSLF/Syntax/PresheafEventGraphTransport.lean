@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FreePresheafEventImage
-import Mettapedia.OSLF.Syntax.RhoSourceEquationLexClassification
-import Mettapedia.OSLF.Syntax.RhoEventQuotientDescentBoundary
+module
+
+public import Mettapedia.OSLF.Syntax.FreePresheafEventImage
+public import Mettapedia.OSLF.Syntax.RhoSourceEquationLexClassification
+public import Mettapedia.OSLF.Syntax.RhoEventQuotientDescentBoundary
 
 /-!
 # Reindexing event graphs along context and program comparisons
@@ -11,6 +13,9 @@ substitution contexts. Reindexing and transport along a program-object
 isomorphism carry the full event graph across that comparison. Their
 endpoint images obey the corresponding pointwise image laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

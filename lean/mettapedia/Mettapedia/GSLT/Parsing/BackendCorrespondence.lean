@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GroundedChart
+module
+
+public import Mettapedia.GSLT.Parsing.GroundedChart
 
 /-!
 # Certified packed-backend correspondence
@@ -13,6 +15,9 @@ Extra backend data is harmless because accepted results still require
 independent certificate replay against the compiled presentation.  Missing
 reference data is rejected because it could lose a source parse.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.BackendCorrespondence
 

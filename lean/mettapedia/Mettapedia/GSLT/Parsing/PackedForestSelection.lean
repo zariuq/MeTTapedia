@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForestKBest
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestContract
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForestKBest
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestContract
 
 /-!
 # Policy-directed extraction from immutable packed storage
@@ -12,6 +14,9 @@ provenance is pruned. This is a selection theorem, not parser completeness.
 Finite unfolding depth is an explicit reference parameter. No finite depth is
 asserted complete for arbitrary cyclic packed storage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -139,16 +144,16 @@ theorem rejected_family_performs_no_child_expansion {Key : Type u} {Family : Typ
 
 namespace Controls
 
-private def families : Nat → List Nat
+def families : Nat → List Nat
   | 0 => [10, 11]
   | 1 => [20, 21]
   | _ => []
 
-private def children : Nat → List Nat
+def children : Nat → List Nat
   | 10 | 11 => [1, 1]
   | _ => []
 
-private def keep (family : Nat) : Bool := family != 20
+def keep (family : Nat) : Bool := family != 20
 
 theorem child_filter_precedes_cartesian_product :
     (extract families children keep 2 0).length = 2 ∧

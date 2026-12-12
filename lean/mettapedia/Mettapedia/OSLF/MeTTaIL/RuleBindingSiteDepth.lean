@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-!
 # Premise-local binder prefixes at authored occurrence sites
@@ -8,6 +10,8 @@ pattern. An authored step premise may already have opened binders before that
 path begins. These laws account for both contributions without reconstructing
 scope from a metavariable's first occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

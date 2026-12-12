@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationCodes
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationCodes
 
 /-!
 # Decoding quantified codes in the domain
@@ -11,6 +13,8 @@ the code `f x` (`Ideal.app_allConst`), a type when `A` is (`Ideal.typeGenerated_
 hypothesis on the family (`Ideal.decode_allConst`): `holds (all@A f)` denotes the
 dependent function type over `A` whose value at `x` is `holds (f x)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

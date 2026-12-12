@@ -1,9 +1,18 @@
-import Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
-import Mettapedia.GSLT.Compilation.DispatchRunControls
-import Mettapedia.GSLT.Compilation.ServiceReplyCoverage
-import Mettapedia.GSLT.Compilation.DispatchStoreDomain
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
+public meta import Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
+public import Mettapedia.GSLT.Compilation.DispatchRunControls
+public meta import Mettapedia.GSLT.Compilation.DispatchRunControls
+public import Mettapedia.GSLT.Compilation.ServiceReplyCoverage
+public meta import Mettapedia.GSLT.Compilation.ServiceReplyCoverage
+public import Mettapedia.GSLT.Compilation.DispatchStoreDomain
+public meta import Mettapedia.GSLT.Compilation.DispatchStoreDomain
 
 /-! # Competing service rules and repeated publications -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchBranchingRefinement.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -13,7 +22,7 @@ open AuthoredDispatchMachine (Interface modeName)
 open DispatchSourceResolution (Result)
 open DispatchRunRefinement (Budget)
 
-private def term (name : String) : Pattern := .apply name []
+def term (name : String) : Pattern := .apply name []
 private def trials (entry names : String) (mode : Mode) (f : Interface := {}) (limits : Budget := ⟨1,4,32⟩) :=
   let input := {DispatchRunRefinement.Controls.EffectfulDispatch.module with entry := some ([entry],[])}
   let strategy := "(dispatch (arms " ++ names ++ ") (effects " ++ modeName mode ++ "))"
@@ -21,8 +30,8 @@ private def trials (entry names : String) (mode : Mode) (f : Interface := {}) (l
     check out RelationEnv.empty limits (term "Clean")
 
 private def both := "\"Draft\" \"Offer\""
-private def committed (arm answer world : String) : Result := (.commit arm (term answer),term world)
-private def first := committed "Offer" "ReadWritten" "Written"
+def committed (arm answer world : String) : Result := (.commit arm (term answer),term world)
+def first := committed "Offer" "ReadWritten" "Written"
 private def second := committed "Offer" "ReadClean" "Written"
 
 #guard trials "Trials" both .immediate = some [first]
@@ -42,13 +51,13 @@ open scoped LanguageDef.ModuleSource.ComputedViews
 open DeterministicSegments (successors successors_exact firstReply)
 open DispatchSourceResolution (Source Resolves MustResolve)
 
-private def cyclingInput : LanguageDef.ModuleSource.Module :=
+def cyclingInput : LanguageDef.ModuleSource.Module :=
   {DispatchRunRefinement.Controls.EffectfulDispatch.module with entry := some (["Cycling"],[])}
-private def cyclingLanguage : LanguageDef :=
+def cyclingLanguage : LanguageDef :=
   module_language_view% (LanguageDef.ModuleSource.elaborate [] cyclingInput).toOption
-private def src : Source := ⟨cyclingLanguage,RelationEnv.empty,{},.immediate⟩
-private def initial := term "Clean"
-private def asking := src.guardTerm "Draft" initial
+def src : Source := ⟨cyclingLanguage,RelationEnv.empty,{},.immediate⟩
+def initial := term "Clean"
+def asking := src.guardTerm "Draft" initial
 
 #guard DispatchStoreDomain.worlds cyclingLanguage "Store" = some [term "Clean",term "Written"]
 #guard DispatchStoreDomain.worlds cyclingLanguage "Trial" = none

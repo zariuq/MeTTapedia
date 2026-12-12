@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.ModuleReachability
-import Mettapedia.GSLT.LanguageDef.PositiveInterface
-import Mettapedia.GSLT.LanguageDef.SortedStepInclusion
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepInclusion
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleReachability
+public import Mettapedia.GSLT.LanguageDef.PositiveInterface
+public import Mettapedia.GSLT.LanguageDef.SortedStepInclusion
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepInclusion
 
 /-! # Positive observations under a checked behavioral inclusion
 
@@ -10,6 +12,9 @@ variables keep their free and bound contexts, and recursive premises keep
 their witnesses' endpoints. A supplying program can discover the same reached
 object at a different search budget.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositiveInterfaceQueries
 open Mettapedia.OSLF.MeTTaIL.Syntax

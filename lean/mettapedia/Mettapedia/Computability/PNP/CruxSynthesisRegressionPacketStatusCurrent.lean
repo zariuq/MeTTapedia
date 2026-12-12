@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
 
 /-!
 # Regression checks for the current PNP crux packet
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
 Current local-packet status wrappers extracted from the historical packet-status
 regression module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

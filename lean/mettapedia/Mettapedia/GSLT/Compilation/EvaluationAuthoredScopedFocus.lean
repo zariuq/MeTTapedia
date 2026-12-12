@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCommit
-import Mettapedia.GSLT.Compilation.EvaluationScopedFocusedCommit
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCommit
+public import Mettapedia.GSLT.Compilation.EvaluationScopedFocusedCommit
 
 /-! # Exact addressed observations at a live evaluation port
 
@@ -7,6 +9,9 @@ A call identifies the redex selected in the guest evaluation. Its typed
 cut must agree with the selection. The resulting proposal reads the body
 inside that redex and rewrites just the redex at its physical address.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding

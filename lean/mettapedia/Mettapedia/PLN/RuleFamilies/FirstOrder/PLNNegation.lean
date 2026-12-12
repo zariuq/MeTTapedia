@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # PLN Negation: BinaryEvidence Swap
@@ -20,6 +22,8 @@ This gives the expected probabilistic behavior:
 
 - Goertzel et al., "Probabilistic Logic Networks" (2009), Chapter 10
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNegation
 

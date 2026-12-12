@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraExtraction
-import Mettapedia.GSLT.LanguageDef.EquationInvariant
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.GSLT.LanguageDef.BagNormalForm
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraExtraction
+public import Mettapedia.GSLT.LanguageDef.EquationInvariant
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.GSLT.LanguageDef.BagNormalForm
+public import Mettapedia.OSLF.MeTTaIL.CollectionLaws
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionLaws
+import all Mathlib.Data.List.Sort
 
 /-!
 # Forward typing and bare readback have different domains
@@ -15,6 +20,9 @@ available even though the language has no bare carrier. The stricter witness
 needed to insert bare collections is unavailable. These are typing controls;
 the compiler's declared-law extraction still excludes this wrapped row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -792,8 +800,9 @@ def holder : GrammarRule :=
     params := [.abstractionNamed none "body" (.arrow termType termType)] }
 def holderLanguage : LanguageDef := {unprotectedLanguage with terms := unprotectedLanguage.terms ++ [holder]}
 def holderSubject : Pattern := .apply "Holder" [lambdaSubject]
-def malformedHolder : Pattern := .apply "Holder" [
+def labelledHolder : Pattern := .apply "Holder" [
   .lambda (some "named") (.collection .hashBag [.collection .hashBag [.bvar 0,.apply "A" []] none] none)]
+def unboundHolder : Pattern := .apply "Holder" [.apply "A" []]
 
 theorem constructor_binder_slot : reduceAt unprotectedLaws [] holderLanguage FreeTypeContext.empty [] holderSubject termType =
     .apply "Holder" [.lambda none (.collection .hashBag [.bvar 0,.apply "A" []] none)] := by cbv
@@ -801,13 +810,20 @@ theorem constructor_binder_slot : reduceAt unprotectedLaws [] holderLanguage Fre
 theorem constructor_binder_source_typed : HasType holderLanguage FreeTypeContext.empty [] holderSubject termType :=
   checkSchemaType_sound (domains := []) (by cbv)
 
-theorem malformed_binder_slot_retained :
-    reduceAt unprotectedLaws [] holderLanguage FreeTypeContext.empty [] malformedHolder termType = malformedHolder := by cbv
+/-- A binder label is presentation data: the labelled slot is typed. -/
+theorem labelled_binder_slot_typed : HasType holderLanguage FreeTypeContext.empty [] labelledHolder termType :=
+  checkSchemaType_sound (domains := []) (by cbv)
 
-theorem malformed_binder_slot_untyped : ¬ HasType holderLanguage FreeTypeContext.empty [] malformedHolder termType := by
+/-- The labelled slot is normalized as the unlabelled one is, its label kept. -/
+theorem labelled_binder_slot_normalized :
+    reduceAt unprotectedLaws [] holderLanguage FreeTypeContext.empty [] labelledHolder termType =
+      .apply "Holder" [.lambda (some "named") (.collection .hashBag [.bvar 0,.apply "A" []] none)] := by cbv
+
+/-- Negative control: the slot's shape is still read; a slot without a binder is untyped. -/
+theorem unbound_slot_untyped : ¬ HasType holderLanguage FreeTypeContext.empty [] unboundHolder termType := by
   intro typed
   have checked := checkHasType_complete_of_object typed (by decide)
-  have rejected : checkHasType holderLanguage FreeTypeContext.empty [] malformedHolder termType = false := by cbv
+  have rejected : checkHasType holderLanguage FreeTypeContext.empty [] unboundHolder termType = false := by cbv
   rw [rejected] at checked
   cases checked
 
@@ -853,8 +869,9 @@ theorem data_unit_kept : reduceAt unprotectedLaws [] unprotectedLanguage FreeTyp
 #print axioms substitution_typed_after_missing_domain
 #print axioms constructor_binder_slot
 #print axioms constructor_binder_source_typed
-#print axioms malformed_binder_slot_retained
-#print axioms malformed_binder_slot_untyped
+#print axioms labelled_binder_slot_typed
+#print axioms labelled_binder_slot_normalized
+#print axioms unbound_slot_untyped
 #print axioms captured_scope_kept
 #print axioms captured_name_kept
 #print axioms singleton_and_empty_boundaries_kept

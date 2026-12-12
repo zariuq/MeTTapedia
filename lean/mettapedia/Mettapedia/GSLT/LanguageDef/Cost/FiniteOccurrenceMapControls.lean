@@ -1,6 +1,37 @@
-import Mathlib.Tactic.FinCases
-import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceTokens
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteRegionBoundaryControls
+module
+
+public import Mathlib.Tactic.FinCases
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceTokens
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteRegionBoundaryControls
+
+import all Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceTokens
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteRegionBoundaryControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Copied, permuted and omitted synchronous boundary origins
@@ -20,7 +51,7 @@ open FiniteRegionBoundaryControls
 open Synchronous
 open CostRegionBoundaryEvidence.TypedCostRegionBoundaryTable.Values
 
-private theorem same_boundary (first second : Slot table) :
+theorem same_boundary (first second : Slot table) :
     (table.entries.get first).boundary = (table.entries.get second).boundary := by
   change Fin 2 at first second
   fin_cases first <;> fin_cases second <;> rfl
@@ -117,3 +148,5 @@ theorem tokens_distinguish_permutation : assignment table permuted ≠ assignmen
 
 end TokenRestoration
 end Mettapedia.GSLT.LanguageDef.ContinuationDecorationProfile.FiniteOccurrenceMapControls
+
+end

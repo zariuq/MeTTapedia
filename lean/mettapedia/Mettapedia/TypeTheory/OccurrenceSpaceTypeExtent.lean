@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.TypeTheory.ExtensionalReadout
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.TypeTheory.ExtensionalReadout
 
 /-!
 # Occurrence support and type extents
@@ -35,6 +37,8 @@ this module reduces general set-theoretic mathematics to those observations.
 No choice of dependent type theory, object-language set theory, revision
 algebra, or surface namespace is fixed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

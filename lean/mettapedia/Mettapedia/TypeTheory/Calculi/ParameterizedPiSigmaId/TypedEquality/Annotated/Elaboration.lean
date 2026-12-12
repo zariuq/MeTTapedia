@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
 
 /-!
 # Syntactic elaboration of annotations
@@ -31,6 +33,8 @@ type with that knowledge. A first-order left side (built from variables,
 constants, heads, applications and reflexivity) has no abstraction, and its
 elaboration is its only annotation (`elab_firstOrder`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

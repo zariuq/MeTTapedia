@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
 
 /-!
 # Typed zero initialization
@@ -10,6 +12,8 @@ pointees. By-value recursive records have no finite zero derivation; source
 admission separately excludes such layouts. These relations impose no depth
 limit on guest terms or on execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

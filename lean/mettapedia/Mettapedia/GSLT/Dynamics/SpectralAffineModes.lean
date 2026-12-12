@@ -1,8 +1,10 @@
-import Mettapedia.Algebra.MatrixAffineSummary
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Algebra.MatrixAffineSummary
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Exact modes for a coupled affine region
@@ -18,6 +20,8 @@ The arithmetic-operation benefit of powering does not remove the bit size of
 its rational result. Native floating arithmetic requires a separate rounding
 contract, and a hole that reads or mutates the state requires decoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

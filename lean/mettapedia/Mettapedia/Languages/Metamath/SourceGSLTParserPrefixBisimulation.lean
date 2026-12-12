@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Metamath.SourceGSLTReaderTraceBinding
-import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCoEvolution
-import Mettapedia.Languages.Metamath.SourceGSLTRuntimeProofTransport
-import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCompressedTransport
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedReflection
-import Mettapedia.Languages.Metamath.InferenceNormalByteReflection
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTReaderTraceBinding
+public import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCoEvolution
+public import Mettapedia.Languages.Metamath.SourceGSLTRuntimeProofTransport
+public import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCompressedTransport
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedReflection
+public import Mettapedia.Languages.Metamath.InferenceNormalByteReflection
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -3205,7 +3209,7 @@ theorem ReaderVerifiedNormalStatement.final_mode_ne_proof
 
 /-- Internal formula-prefix replay used by the complete normal-statement
 transition below and exposed publicly after that transition. -/
-private noncomputable def SpelledCallTrace.provableFormulaAnchorCore
+protected noncomputable def SpelledCallTrace.provableFormulaAnchorCore
     {fileId : String} {source : SourceState} {db : DB}
     {label typecode : LocatedName} {body : List LocatedName}
     {bodySymbols : List Sym}

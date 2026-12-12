@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.WrapperReflective
-import Mettapedia.OSLF.MeTTaIL.QuoteDropInstantiation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.WrapperReflective
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropInstantiation
 
 /-!
 # Instantiating right sides with wrapper normal captures
@@ -13,6 +15,9 @@ bodies (`BinderRespectsWrapper`): the ordinary one and the reflective one of eve
 Below binders, where no substitution occurs, the result moves by a forward chain without any scope
 condition (`instantiateWith?_plain`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

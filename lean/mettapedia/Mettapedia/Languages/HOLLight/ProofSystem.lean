@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.ProofExecution
-import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.Languages.HOLLight.ProofExecution
+public import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # HOL Light's proof graphs as an exact checker
@@ -24,6 +26,9 @@ replayed by `ExportReplay`, and this checker works within one theory.
   checker computes each step's unique result and compares; it never searches for a
   conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

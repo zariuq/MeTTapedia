@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
 
 /-!
 # Estimator-in-envelope selectors for certified PLN chaining
@@ -9,6 +11,8 @@ This module proves the yes-go counterpart to the certified-chaining no-go
 theorems: a learned selector may choose a sharper point estimate, but only as a
 convex mixture of already certified in-envelope points.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
 

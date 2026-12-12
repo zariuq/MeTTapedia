@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.OccurrenceResolution
-import Mettapedia.CategoryTheory.StrictCoGrothendieck
-import Mathlib.Order.Category.Preord
+module
+
+public import Mettapedia.GSLT.Core.OccurrenceResolution
+public import Mettapedia.CategoryTheory.StrictCoGrothendieck
+public import Mathlib.Order.Category.Preord
 
 /-! # The fibration of history restrictions over proof-relevant GSLTs
 
@@ -10,6 +12,9 @@ map of occurrences in a translation, including parallel events with equal
 endpoints. Intersection describes independent tests of the same history.
 The Grothendieck projection is a fibration for this semantic fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.OccurrenceProfiles
@@ -161,7 +166,7 @@ theorem fragment_fibered (D : Fragment.{u} O) (closed : Stable D) :
 namespace Controls
 open OccurrenceControls
 
-private def selected : Profile parallelEvents Unit :=
+def selected : Profile parallelEvents Unit :=
   ⟨fun _ => ⟨fun _ e => e.val = true,fun _ _ => True⟩⟩
 
 /-- The nonidentity exchange acts even though it preserves all object terms. -/
@@ -174,7 +179,7 @@ theorem exchange_changes_profile : reindex exchange selected ≠ selected := by
 /-- A two-declaration fragment can allow all events or just the distinguished
 label. Both declarations admit the true-labelled occurrence. The exchange
 pullback rejects it, so there is no transported declaration in this syntax. -/
-private def twoDeclarations (restricted : Bool) : Profile parallelEvents Unit :=
+def twoDeclarations (restricted : Bool) : Profile parallelEvents Unit :=
   ⟨fun _ => ⟨fun _ e => !restricted || e.val, fun _ _ => True⟩⟩
 
 theorem two_declarations_not_closed :

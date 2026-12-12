@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceTensorSequent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ActivatedHornProofs
+module
+
+public import Mettapedia.GSLT.Causality.ResourceTensorSequent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ActivatedHornProofs
 
 /-!
 # Ordinary CMR has the positive tensor-sequent proof presentation
@@ -13,6 +15,8 @@ The comparison uses one global complete-store model. Reads, checks,
 contextual stored-schema views, arbitrary MLL formulas and native execution
 are outside this result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeCongruence
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeCongruence
 
 /-!
 # Liftings of α-equivalent processes
@@ -8,6 +10,9 @@ Processes with the same locally nameless translation and the same skeleton of pa
 components correspond, a restriction is lifted with the same new name, and guarded processes with equal translations
 are related.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityGeneration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityGeneration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCoherence
 
 /-!
 # Checked identity fibres with structural computed endpoints
@@ -11,6 +13,8 @@ values. The resulting identity truth code is therefore independent of the
 identity certificates as well. This is a certificate-comparison theorem, not
 an equality-reflection or general semantic-typing principle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

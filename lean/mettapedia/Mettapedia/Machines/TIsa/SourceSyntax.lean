@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Scalar
-import Mettapedia.Machines.TIsa.Outcome
+module
+
+public import Mettapedia.Machines.TIsa.Scalar
+public import Mettapedia.Machines.TIsa.Outcome
 
 /-!
 # Structured source data for the actual t-ISA export
@@ -17,6 +19,9 @@ to this same instruction and statement syntax. The profile index excludes
 store effects from word-only programs, rather than inventing a default result
 for an unsupported operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -251,7 +256,7 @@ export Statement (fundPoints costBound boundFits reportedBound reportedBound_exa
 end Stmt
 
 namespace Controls
-private def maximum : Stmt :=
+def maximum : Stmt :=
   .seq (.counted 1 2 (4294967295#32) (.fund (4294967295#32)))
     (.counted 3 4 (2#32) (.fund (4294967295#32)))
 

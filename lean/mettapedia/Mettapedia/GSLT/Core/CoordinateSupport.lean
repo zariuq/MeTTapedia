@@ -10,7 +10,7 @@ set. A coordinate in that set is indispensable precisely when two assignments
 can differ there. The statement includes singleton fibres and empty products.
 -/
 
-public section
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.NonFactorization
 

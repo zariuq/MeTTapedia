@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # A candidate state: worlds, and a shared space whose rows are rules
@@ -24,6 +26,8 @@ space, the steps to one world and an empty space are exactly the steps of the pr
 same results (`liftW_admits_iff`, `liftW_result`, `firing_of_empty`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Worlds
@@ -42,8 +46,8 @@ structure WState (Tm : Obj → Type uT) (O : Type uOcc) where
   worlds : List (State Tm O)
   space : List (Rule Tm)
 
-/-- The program a world runs: the program and the space's rows. -/
-def withSpace (P : Program Tm) (space : List (Rule Tm)) : Program Tm := {r | r ∈ P ∨ r ∈ space}
+/-- The program a world runs: the program and the space's rows, one site per row. -/
+def withSpace (P : Program Tm) (space : List (Rule Tm)) : Program Tm := P + Program.ofList space
 
 variable {O : Type uOcc}
 
@@ -130,15 +134,14 @@ variable (X : Frames Tm Hom) {E : Extensions.{uO, uH, uE} Hom} {P : Program Tm}
 
 /-- A firing of the program as a firing of the program with a space. -/
 def liftW (space : List (Rule Tm)) {a : Obj} (f : Firing O E P a) : Firing O E (withSpace P space) a :=
-  ⟨f.rule, Or.inl f.member, f.ext, f.opening, f.selection, f.seen⟩
+  f.inl
 
 omit [DecidableEq O] in
 /-- With an empty space, every firing is a firing of the program. -/
 theorem firing_of_empty {a : Obj} (g : Firing O E (withSpace P []) a) : ∃ f : Firing O E P a, g = liftW [] f := by
-  obtain ⟨rule, member, ext, opening, selection, seen⟩ := g
-  rcases member with inP | inSpace
-  · exact ⟨⟨rule, inP, ext, opening, selection, seen⟩, rfl⟩
-  · cases inSpace
+  obtain ⟨rule, ⟨i | i, holds⟩, ext, opening, selection, seen⟩ := g
+  · exact ⟨⟨rule, ⟨i, holds⟩, ext, opening, selection, seen⟩, rfl⟩
+  · cases i
 
 /-- **Admission does not see the space**: a lifted firing is admitted exactly when the firing is. -/
 theorem liftW_admits_iff (space : List (Rule Tm)) (s : State Tm O) (f : Firing O E P s.frame) :

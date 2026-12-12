@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsStages
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsStages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
 
 /-!
 # Actual set-store commits and immediate-consequence rounds
@@ -14,6 +16,8 @@ occurrence admission, not a replacement evaluator.
 It does not allow arbitrary pauses before closure. Step counts exclude the
 terminal no-change probe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -72,14 +76,14 @@ def EveryAdvance (timing : SetStore.AskTiming) (P : Program (Terms (Term signatu
 
 theorem every_advance_eq_immediate (slots : signature.vars ≃ Nat)
     (timing : SetStore.AskTiming) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     {rows after : Finset (Term signature)} (ground : GroundRows rows)
     (advance : EveryAdvance timing P rows after) :
     (after : Set (Term signature)) = immediate (consequence (P := P)) (rows : Set (Term signature)) := by
   rcases advance with transition | ⟨same, terminal⟩
   · exact every_step_eq_immediate pure ground transition
   · subst after
-    have closed := (discipline_terminal_iff_closed slots .every timing rows ground pure rules covers
+    have closed := (discipline_terminal_iff_closed slots .every timing rows ground pure sites covers
       (by intro impossible; cases impossible)).mp terminal
     apply Set.Subset.antisymm (immediate_extensive _ _)
     intro value member
@@ -96,39 +100,39 @@ theorem every_advance_preserves_ground {timing : SetStore.AskTiming}
 
 theorem exists_every_advance (slots : signature.vars ≃ Nat) (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (rows : Finset (Term signature)) (ground : GroundRows rows) :
     ∃ after, EveryAdvance timing P rows after := by
   classical
   by_cases closed : SetStoreClosure.Closed (consequence (P := P)) rows
   · exact ⟨rows, Or.inr ⟨rfl,
-      (discipline_terminal_iff_closed slots .every timing rows ground pure rules covers
+      (discipline_terminal_iff_closed slots .every timing rows ground pure sites covers
         (by intro impossible; cases impossible)).mpr closed⟩⟩
-  · obtain ⟨after, transition⟩ := discipline_progress slots .every timing rows ground pure rules covers
+  · obtain ⟨after, transition⟩ := discipline_progress slots .every timing rows ground pure sites covers
       (by intro impossible; cases impossible) closed
     exact ⟨after, Or.inl transition⟩
 
 /-- Existence comes from actual admitted commits; terminal repetitions add no steps. -/
 theorem exists_every_execution (slots : signature.vars ≃ Nat) (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (seed : Finset (Term signature)) (ground : GroundRows seed) :
     ∃ execution : Nat → Finset (Term signature), execution 0 = seed ∧
       ∀ n, EveryAdvance timing P (execution n) (execution (n + 1)) := by
   classical
   let chooseNext (state : {rows : Finset (Term signature) // GroundRows rows}) :
       {rows : Finset (Term signature) // GroundRows rows} :=
-    let offered := exists_every_advance slots timing pure rules covers state.val state.property
+    let offered := exists_every_advance slots timing pure sites covers state.val state.property
     ⟨Classical.choose offered, every_advance_preserves_ground pure state.property (Classical.choose_spec offered)⟩
   let states : Nat → {rows : Finset (Term signature) // GroundRows rows} :=
     Nat.rec ⟨seed, ground⟩ (fun _ state => chooseNext state)
   refine ⟨fun n => (states n).val, rfl, ?_⟩
   intro n
-  exact Classical.choose_spec (exists_every_advance slots timing pure rules covers (states n).val (states n).property)
+  exact Classical.choose_spec (exists_every_advance slots timing pure sites covers (states n).val (states n).property)
 
 theorem every_run_stage (slots : signature.vars ≃ Nat) (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (execution : Nat → Finset (Term signature)) (ground : GroundRows (execution 0))
     (advances : ∀ n, EveryAdvance timing P (execution n) (execution (n + 1))) (n : Nat) :
     GroundRows (execution n) ∧
@@ -137,7 +141,7 @@ theorem every_run_stage (slots : signature.vars ≃ Nat) (timing : SetStore.AskT
   | zero => exact ⟨ground, rfl⟩
   | succ n ih =>
     refine ⟨every_advance_preserves_ground pure ih.1 (advances n), ?_⟩
-    rw [every_advance_eq_immediate slots timing pure rules covers ih.1 (advances n), stage_succ, ih.2]
+    rw [every_advance_eq_immediate slots timing pure sites covers ih.1 (advances n), stage_succ, ih.2]
 
 theorem discipline_prefix_bound (discipline : Discipline) (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, Propagates rule)

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
 
 /-! Completion stability for the corrected intrinsic-query boundary. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

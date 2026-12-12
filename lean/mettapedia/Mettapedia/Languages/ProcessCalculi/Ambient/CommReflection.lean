@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullReflection
-import Mettapedia.Languages.ProcessCalculi.Ambient.Comm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullReflection
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Comm
 
 /-!
 # The rule firings of mobile ambients with communication, by occurrence
@@ -14,6 +16,9 @@ of an ambient. The authored rules fire exactly as the specification says
 (`step_iff_raw`), and every firing of the pure calculus is one here
 (`AmbNuRawStep.toComm`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

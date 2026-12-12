@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.Identifiability
+module
+
+public import Mettapedia.GSLT.Causality.Identifiability
 
 /-!
 # Context operators at the top: presentations, composition, impact, authority
@@ -47,6 +49,8 @@ arbitrary presentation of its contexts, what the context operators do.
   separates less (`agree_antitone`, `interventionalDistance_mono`,
   `saturatedGraded_logicalDistance_mono`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

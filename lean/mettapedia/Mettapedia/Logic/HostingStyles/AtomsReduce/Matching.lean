@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Encoding
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Encoding
 
 /-!
 # Rules as equations in a space of the candidate, and what the matching evaluator answers
@@ -27,6 +29,9 @@ bound variables of the pattern and are carried by the bindings as they are.
   assigned terms have to be lifted, which the instantiation of the evaluator
   does not do (`applyBindings_captures`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

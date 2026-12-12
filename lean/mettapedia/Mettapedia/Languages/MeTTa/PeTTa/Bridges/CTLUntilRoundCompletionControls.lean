@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundCompletion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmissionControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilWordUpdateControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundCompletion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmissionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilWordUpdateControls
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStoreCapacity
+public meta import Mettapedia.Languages.MeTTa.MetavariableFrameStoreCapacity
 
 /-!
 The eight physical candidate occurrences receive completion and a final copy
@@ -8,6 +12,9 @@ receipt from the usable-capacity theorem. Smaller or unusable allocations
 remain observable resource failures; the complete run is not reduced to prove
 the existence theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.Canonical
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.Canonical
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.Canonical
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnView
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRawEntry
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnView
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRawEntry
 
 /-!
 # Source choices while typed callers retain the outer return
@@ -8,6 +10,9 @@ With an empty typed stack the earned source recipe theorem applies. With a
 saved typed caller, actual logical record refinement transports its unchanged
 continuation. This distinction covers arbitrary intermediate callee values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

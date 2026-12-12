@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryConcentrationObstruction
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.FinitePMFPointMassBound
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryConcentrationObstruction
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.FinitePMFPointMassBound
 
 /-!
 # P vs NP route obstruction: recovery packets force near-uniform concentration
@@ -22,6 +24,8 @@ On the full-rule `BitVec n` endpoint this specializes to
 So the recovery-side agreement threshold must already be extremely close to `1`
 once the visible exact surface is large.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,0 +1,138 @@
+--- a/src/eval_he_execution.inc
++++ b/src/eval_he_execution.inc
+@@ -4997,9 +4997,15 @@
+     }
+ }
+ 
++#ifdef CETTA_HE_FIRST_DEMAND_PREPARED
++static bool he_shared_execution_try_mode(Space *space, Arena *arena, Atom *source,
++    Atom *type, int fuel, const Bindings *environment, bool preserve_bindings,
++    OutcomeSet *outcomes, bool terminal_only) {
++#else
+ static bool he_shared_execution_try(Space *space, Arena *arena, Atom *source,
+     Atom *type, int fuel, const Bindings *environment, bool preserve_bindings,
+     OutcomeSet *outcomes) {
++#endif
+     if (!he_shared_execution_candidate(space, source, type, fuel))
+         return false;
+     /* The source qualification and the program observation form one read
+@@ -5011,12 +5017,23 @@
+     if (!he_shared_execution_admit_environment(space, arena, source, preserve_bindings,
+                                                environment, &plan))
+         return false;
++#ifdef CETTA_HE_FIRST_DEMAND_PREPARED
++    /* A first receiver may try the existing single-result program.
++     * It must not ask the ordinary shared answer producer to drain. */
++    if (terminal_only && (plan.open_root || plan.effects ||
++            plan.native_resource_operations || plan.typed_dispatch))
++        return false;
++#endif
+     CettaCount result_start = outcomes->len;
+     SymbolId source_head = atom_head_symbol_id(source);
+     /* HE's closed collapse consumes the complete, ordered bag. Try the
+      * prepared producer at the collector itself, before allocating a
+      * search episode. Its unmarked tuple keeps each completed item's mark. */
+-    if (source_head == g_builtin_syms.collapse && source->expr.len == 2u &&
++    if (
++#ifdef CETTA_HE_FIRST_DEMAND_PREPARED
++        !terminal_only &&
++#endif
++        source_head == g_builtin_syms.collapse && source->expr.len == 2u &&
+         !plan.open_root && !plan.effects && !plan.typed_dispatch &&
+         !plan.native_resource_operations && !preserve_bindings &&
+         plan.result_provenance == HE_RETURN_COLLECTED &&
+@@ -5053,6 +5070,10 @@
+         }
+         if (eval_unwinding() || eval_cancel_check())
+             return true;
++#ifdef CETTA_HE_FIRST_DEMAND_PREPARED
++        if (terminal_only)
++            return false;
++#endif
+         CettaPreparedPureAnswersResult answers = prepared_pure_closed_answers_try(
+             space, arena, source, fuel, cache, outer, preserve_bindings, outcomes);
+         if (answers == CETTA_PREPARED_PURE_ANSWERS_COMPLETE ||
+@@ -5061,6 +5082,10 @@
+             return true;
+         }
+     }
++#ifdef CETTA_HE_FIRST_DEMAND_PREPARED
++    if (terminal_only)
++        return false;
++#endif
+     if (!g_library_context->petta_program)
+         g_library_context->petta_program = petta_program_new_with_rules(eval_admitted_rule_forms());
+     if (!g_library_context->petta_program ||
+@@ -5085,3 +5110,12 @@
+     he_shared_complete_returns(arena, outcomes, result_start, plan.result_provenance);
+     return complete;
+ }
++
++#ifdef CETTA_HE_FIRST_DEMAND_PREPARED
++static bool he_shared_execution_try(Space *space, Arena *arena, Atom *source,
++    Atom *type, int fuel, const Bindings *environment, bool preserve_bindings,
++    OutcomeSet *outcomes) {
++    return he_shared_execution_try_mode(space, arena, source, type, fuel, environment,
++        preserve_bindings, outcomes, false);
++}
++#endif
+--- a/src/eval_he_canonical.inc
++++ b/src/eval_he_canonical.inc
+@@ -3416,6 +3416,24 @@
+         preserve, typed, target, NULL);
+ }
+ 
++#ifdef CETTA_HE_FIRST_DEMAND_PREPARED
++/* Keep a refused probe cheap. This read only predicts which call is worth
++ * attempting; the compiler rechecks current declarations and its entire
++ * single-result capability. This helper lends no rule or body past its read. */
++static bool he_first_terminal_leaf_hint(Space *s, SymbolId head) {
++    CETTA_SCOPED_SPACE_OBSERVE(first_hint_read, s);
++    Atom *equation = space_single_linear_equation(s, head);
++    if (!equation || equation->kind != ATOM_EXPR || equation->expr.len != 3u)
++        return false;
++    Atom *body = equation->expr.elems[2];
++    if (atom_eval_is_immediate_value(body, -1))
++        return true;
++    SymbolId primitive = atom_head_symbol_id(body);
++    return primitive != SYMBOL_ID_NONE && is_grounded_op(primitive) &&
++        he_execution_plain_arguments(body);
++}
++#endif
++
+ static __attribute__((noinline)) bool he_first_equation_visit(
+     Space *s, Arena *a, Atom *source, int fuel,
+     OrderedOutcomeVisitor visitor, void *ctx, CettaCount *visited) {
+@@ -3433,8 +3451,30 @@
+     OutcomeSet returns;
+     outcome_set_init(&returns);
+     HeFirstEquationDemand first = {0};
+-    he_canonical_run_with_demand(HE_CANONICAL_BIND, s, a, source, NULL,
+-        fuel, NULL, true, false, &returns, &first);
++#ifdef CETTA_HE_FIRST_DEMAND_PREPARED
++    /* A single declaration can have a branching body; only the ordinary
++     * compiler admits a complete single-result realization of this call. */
++    static _Thread_local int prefer_prepared = -1;
++    if (prefer_prepared < 0) {
++        const char *selected = getenv("CETTA_HE_FIRST_DEMAND_PREPARED");
++        prefer_prepared = !selected || strcmp(selected, "0") != 0;
++    }
++    if (prefer_prepared && fuel < 0 &&
++        he_first_terminal_leaf_hint(s, head) &&
++        he_execution_plain_arguments(source) && !atom_has_vars(source) &&
++        he_shared_execution_try_mode(s, a, source, NULL, fuel, NULL, true, &returns, true)) {
++        if (!eval_unwinding() && !eval_cancel_check() &&
++            (!g_eval_completion_tracker ||
++             g_eval_completion_tracker->completion == CETTA_EVAL_COMPLETE)) {
++            he_mark_answers_of(a, source, &returns, 0u);
++            he_first_equation_observe(a, &returns, &first);
++            first.chosen = first.success || first.saw_error;
++            if (!first.success) first.found = first.saved;
++        }
++    } else
++#endif
++        he_canonical_run_with_demand(HE_CANONICAL_BIND, s, a, source, NULL,
++            fuel, NULL, true, false, &returns, &first);
+     /* Once entered, never restart an interrupted producer through the
+      * completed fallback: its earlier effects have already happened. */
+     if (first.chosen) {

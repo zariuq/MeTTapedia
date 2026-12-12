@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HostingStyles.TermsAsDerivations
-import Mettapedia.Logic.HostingStyles.UnionExhausting
-import Mettapedia.Logic.HostingStyles.AuthoredCertificates
-import Mettapedia.Languages.TuringMachine.UniversalHosting
-import Mettapedia.GSLT.Dedukti.TableEvaluator
+module
+
+public import Mettapedia.Logic.HostingStyles.TermsAsDerivations
+public import Mettapedia.Logic.HostingStyles.UnionExhausting
+public import Mettapedia.Logic.HostingStyles.AuthoredCertificates
+public import Mettapedia.Languages.TuringMachine.UniversalHosting
+public import Mettapedia.GSLT.Dedukti.TableEvaluator
 
 /-!
 # Universal hosts, as statements of one form
@@ -33,6 +35,9 @@ The hosting relation between theories is a preorder (`HostedBy.refl`,
   a table (existing `orthogonal_strictly_below`) and does not host a mutable
   space (existing `space_not_hosted_by_tableEvaluator`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

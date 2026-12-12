@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Theory
-import Mettapedia.ProbabilityTheory.Hypercube.MeasurableModels
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Theory
+public import Mettapedia.ProbabilityTheory.Hypercube.MeasurableModels
 
 /-!
 # Laws recorded by the probability hypercube
@@ -9,6 +11,9 @@ space of outcomes are separate carriers. A profile specifies laws on those
 carriers. A strict separation between profiles also requires a countermodel to
 the stronger law.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 

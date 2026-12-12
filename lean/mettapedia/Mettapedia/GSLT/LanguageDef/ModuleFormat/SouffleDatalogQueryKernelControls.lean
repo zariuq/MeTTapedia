@@ -1,8 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
 
 /-! The lowered operation uses the established finite-provider profile.
 These controls distinguish absent premises, repeated kept facts and an
 incorrect provider snapshot. They do not qualify an ordinary-source frontend. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

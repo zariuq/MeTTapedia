@@ -1,7 +1,9 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
-import Mettapedia.Cybernetics.ApproximateAdequacy.DefectLaws
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mathlib.CategoryTheory.SingleObj
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DefectLaws
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mathlib.CategoryTheory.SingleObj
 
 /-!
 # Worked example: a delivery over a slippery bridge
@@ -38,6 +40,9 @@ bridge route, tomorrow's goal, it is `1/5`, and the cached conclusion "the
 bridge route delivers with probability at least `17/20`" fails both by
 composition and in the world, where the probability is `7/10`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

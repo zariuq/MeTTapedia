@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalMachineLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalMachineLaws
 
 /-!
 # Source derivations implemented by the scoped Need machine
@@ -9,6 +11,9 @@ including effects, choice occurrences and retry receipts. Native consumers
 and outer stacks are arbitrary. Finite path length and work counters are
 existential; this interface does not claim cost equivalence or termination.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

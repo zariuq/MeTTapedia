@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPositiveContainer
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
+module
+
+public import Mettapedia.TypeTheory.IndexedPositiveContainer
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
 
 /-!
 # Annotated source types for indexed positive descriptions
@@ -9,6 +11,8 @@ fields. Source binders retain their dependent annotations. Index syntax and
 registered field/bundle syntax have their own scoped substitution laws;
 constructor and method generation follow the description's actual order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

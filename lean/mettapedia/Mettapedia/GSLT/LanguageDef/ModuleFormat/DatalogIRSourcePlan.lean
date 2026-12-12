@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseFiring
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPlanReading
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralRootReceipt
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseFiring
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPlanReading
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootReceipt
 
 /-! Every authorized source clause is present in the prepared program and
 selected by a complete shared plan. Its elaborated metadata supplies the
 actual firing; declaration indices are not inferred from rule names. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.SelfModification.Main
-import Mathlib.Basic.Logic.Basic
+module
+
+public import Mettapedia.UniversalAI.SelfModification.Main
+public import Mathlib.Basic.Logic.Basic
 
 /-!
 # Gödel Machine: Proof-Backed Improvement Core
@@ -37,6 +39,8 @@ We build on the SelfModification module:
 - Steunebrink & Schmidhuber (2011), "A Family of Gödel Machine Implementations"
 - Everitt et al. (2016), "Self-Modification of Policy and Utility Function"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine
 

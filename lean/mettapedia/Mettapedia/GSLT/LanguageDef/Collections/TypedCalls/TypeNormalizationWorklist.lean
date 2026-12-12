@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationScope
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationScope
 
 /-!
 # Explicit postorder normalization and retained continuations
@@ -15,6 +17,9 @@ Partial execution retains the exact remaining normalization. The transition
 count is administrative; allocator failure, pointer reuse, array capacity,
 and the primitive implementations are not identified with this model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

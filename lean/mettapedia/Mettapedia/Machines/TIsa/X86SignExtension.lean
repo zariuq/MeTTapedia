@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Alu
+module
+
+public import Mettapedia.Machines.TIsa.X86Alu
 
 /-!
 # Signed interpretation from the original Sail extension helper
@@ -7,6 +9,9 @@ The integer bit test identifies the sign bit of every positive-width word.
 The original loghead and binary_logext bodies then compute its unsigned
 residue and signed integer interpretation without changing architectural state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86SignExtension

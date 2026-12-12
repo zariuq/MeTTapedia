@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Waves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Waves
 
 /-!
 # Waves on the step: the cells are not flag, and Helly gives every order
@@ -20,6 +22,8 @@ Two readings of joint waves on the step itself.
   tellers of `NativeIteratedControls`, which are pairwise clear and admit no order, the shadows meet
   two by two at the state's information frame, and no ternary operation makes all three convex.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

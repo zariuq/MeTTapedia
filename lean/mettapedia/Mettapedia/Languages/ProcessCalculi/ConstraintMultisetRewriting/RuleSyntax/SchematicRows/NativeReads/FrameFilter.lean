@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.Enumeration
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ReadModels
+module
+
+public import Mettapedia.Algorithms.Search.Enumeration
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ReadModels
 
 /-!
 # Candidate exclusion is relative to every future frame
@@ -10,10 +12,13 @@ actual selected-information theorem supplies the reading used below; guard,
 freshness and resource admission are not replaced by the index.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.FrameFilter
 
+open Mettapedia.Algorithms.Search.Enumeration
 open Interface (Frames)
 
 universe uO uT uH uE uOcc

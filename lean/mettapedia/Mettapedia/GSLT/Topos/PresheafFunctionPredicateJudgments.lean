@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.PresheafFunctionPredicateConsumer
+module
+
+public import Mettapedia.GSLT.Topos.PresheafFunctionPredicateConsumer
 
 /-!
 # Which judgments execute, which need proofs, and which are interpretation
@@ -46,6 +48,8 @@ One artifact, two readings, deliberately not duplicated.  The example is
 arithmetic because the rejection has to be recognisable; nothing here depends
 on the choice of arithmetic.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory Opposite
 

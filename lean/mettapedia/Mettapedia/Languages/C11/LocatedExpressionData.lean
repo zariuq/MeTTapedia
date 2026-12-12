@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ExpressionSourceExecution
-import Mettapedia.Languages.C11.ReadExpressionData
+module
+
+public import Mettapedia.Languages.C11.ExpressionSourceExecution
+public import Mettapedia.Languages.C11.ReadExpressionData
 
 /-!
 # Checked packets for located integer-expression execution
@@ -16,6 +18,9 @@ not a declaration, execution history, current-world dependency or ownership
 authority. Ordinary C source parsing and general source elaboration remain
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -143,13 +148,13 @@ inductive IndexData where
   | right (following : IndexData)
   deriving DecidableEq, Repr
 
-private structure IndexCodec (Index : Type) where
+structure IndexCodec (Index : Type) where
   encode : Index → IndexData
   decode : IndexData → Option Index
   decode_encode : ∀ index, decode (encode index) = some index
   encode_decode : ∀ data index, decode data = some index → encode index = data
 
-private def finiteCodec (count : Nat) : IndexCodec (Fin count) where
+def finiteCodec (count : Nat) : IndexCodec (Fin count) where
   encode index := .leaf index.val
   decode
     | .leaf ordinal => if valid : ordinal < count then some ⟨ordinal, valid⟩ else none
@@ -166,7 +171,7 @@ private def finiteCodec (count : Nat) : IndexCodec (Fin count) where
         · simp only [dite_eq_right valid] at decoded
           cases decoded
 
-private def sumCodec {First Second : Type} (first : IndexCodec First) (second : IndexCodec Second) :
+def sumCodec {First Second : Type} (first : IndexCodec First) (second : IndexCodec Second) :
     IndexCodec (First ⊕ Second) where
   encode
     | .inl index => .left (first.encode index)
@@ -187,7 +192,7 @@ private def sumCodec {First Second : Type} (first : IndexCodec First) (second : 
         obtain ⟨source, accepted, rfl⟩ := Option.map_eq_some_iff.mp decoded
         exact congrArg IndexData.right (second.encode_decode _ _ accepted)
 
-private def indexCodec {model : Model} (expression : Expression model) : IndexCodec (Index expression) :=
+def indexCodec {model : Model} (expression : Expression model) : IndexCodec (Index expression) :=
   match expression with
   | .value _ | .load _ => finiteCodec 1
   | .arithmetic _ first second | .comma first second => sumCodec (sumCodec (indexCodec first) (indexCodec second)) (finiteCodec 1)

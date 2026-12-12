@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.FiniteBayes
-import Mettapedia.Algorithms.FiniteBayesRefinement
+module
+
+public import Mettapedia.Algorithms.FiniteBayes
+public import Mettapedia.Algorithms.FiniteBayesRefinement
 
 /-!
 # Validation of rational joint tables
@@ -8,6 +10,8 @@ The input table is ordinary rational data. Acceptance checks nonnegativity and
 both marginals. The returned mathematical coupling is constructed from those
 checks; its correctness is not supplied as an input to the algorithm.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteCoupling
 

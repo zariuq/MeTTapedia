@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.MultiRewrite
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.GSLT.Core.MultiRewrite
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Multi-argument rewrites as a coGSLT *declaration* layer
@@ -22,6 +24,9 @@ Honest limits of `denotedGSLT` in this file:
 
 Quotation is an exact section.  Invalid libraries fail at elaboration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -85,7 +90,7 @@ def authoringGSLT : DeclarationAuthoringGSLT MultiRewriteDecl :=
 def documentGSLT : GSLT :=
   authoringGSLT.authoring.theory
 
-private def elaborateLibrary? (_language : LanguageDef)
+def elaborateLibrary? (_language : LanguageDef)
     (source : DeclarationDocument MultiRewriteSyntax) :
     Option AdmittedLibrary :=
   let declarations := multiRewriteCodec.elaborate source
@@ -94,7 +99,7 @@ private def elaborateLibrary? (_language : LanguageDef)
   else
     none
 
-private def quoteLibrary (_language : LanguageDef)
+def quoteLibrary (_language : LanguageDef)
     (library : AdmittedLibrary) :
     DeclarationDocument MultiRewriteSyntax :=
   multiRewriteCodec.quote library.1
@@ -153,15 +158,15 @@ def denotedGSLT (language : LanguageDef) (library : AdmittedLibrary) : GSLT :=
 
 /-! ## Canaries -/
 
-private def exampleLanguage : LanguageDef :=
+def exampleLanguage : LanguageDef :=
   LanguageDef.empty "multi-rewrite-example"
 
-private def commDecl : MultiRewriteDecl :=
+def commDecl : MultiRewriteDecl :=
   { name := "comm"
     sources := [.fvar "out", .fvar "inp"]
     targets := [.fvar "body"] }
 
-private def commLibrary : AdmittedLibrary :=
+def commLibrary : AdmittedLibrary :=
   ⟨[commDecl], by decide⟩
 
 example :

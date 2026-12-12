@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DestinationPassingControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.DestinationPassingControls
 
 /-!
 # Closed arguments do not erase the result observer
@@ -13,6 +15,8 @@ that demand loses an answer.
 The fresh-result control agrees in both machines. These are machine-model
 controls, not a verification of the C evaluator or its admission predicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

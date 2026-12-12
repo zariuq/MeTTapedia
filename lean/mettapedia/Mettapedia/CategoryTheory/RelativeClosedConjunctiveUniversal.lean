@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveNativePredicates
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionCoherent
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveNativePredicates
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionCoherent
 
 /-!
 # Coherent extension from independently supplied conjunctive declarations
@@ -18,6 +20,9 @@ universal property is supplied as an admission field. This is the relative
 conjunctive layer; the full modal/structural free-forgetful construction is
 a separate extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

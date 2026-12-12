@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueries
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueries
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
 
 /-!
 # Source queries through the existing retained cursor
@@ -15,6 +17,9 @@ runtime still owes the complete region scanner, view lifetime and atomic
 validation/execution boundary. The bounds below count region reads and the
 return inspection, not the internal work of matching or pure computed sources.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

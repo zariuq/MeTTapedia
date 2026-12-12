@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwice
 
 /-!
 # `twice` as written, under the clause that runs the tuple when it is reached
@@ -12,6 +14,8 @@ of it as code evaluates the inner call at its own arrow. A run ends, quiescent, 
 The right-hand side of `twice` is a `run`: the program is outside the fragment with arrows
 (`not_arrows`), so the run theorems of the translation do not apply to it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.CompressedByteClassifierMM2Adapter
+module
+
+public import Mettapedia.Languages.Metamath.CompressedByteClassifierMM2Adapter
 
 /-!
 # Compact compressed-byte semantic trace in MM2 classifier-row vocabulary
@@ -16,6 +18,9 @@ verdicts, and it does not run the MM2 scheduler or inspect a fixture name.
 An invalid byte remains an explicit semantic classifier trace event and stops
 the source-relative artifact at that occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

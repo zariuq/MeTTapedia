@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
-import Mettapedia.GSLT.LanguageDef.EquationSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
+public import Mettapedia.GSLT.LanguageDef.EquationSimulation
 
 /-!
 # When a space extends its base theory
@@ -8,6 +10,9 @@ Extension includes the original grammar, equations and directed rewrites.
 It is a structural map between validated presentations, not a promise
 that the new definitions cannot distinguish previously inert terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

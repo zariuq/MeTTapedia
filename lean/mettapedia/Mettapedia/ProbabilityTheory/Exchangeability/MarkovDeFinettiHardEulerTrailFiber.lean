@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEulerTrails
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEulerTrails
 
 /-! LLM primer:
 - `graphOfState (stateOfTraj xs) a b = transCount xs a b` (definitionally via rfl chain)
@@ -17,6 +19,8 @@ import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEulerTrai
 - `trajToEdgeTokN_isEulerTrail` : the canonical labeling is an Euler trail
 - `trailVertexSeq_trajToEdgeTokN` : left inverse (trail of canonical labeling = original traj)
 -/
+
+@[expose] public section
 
 noncomputable section
 

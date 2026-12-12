@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DecidableIdentityRouteStructure
+module
+
+public import Mettapedia.TypeTheory.DecidableIdentityRouteStructure
 
 /-!
 # Ordinary equality as a decidable identity-route structure
@@ -13,6 +15,8 @@ strict endpoint-equality face without identifying operational paths,
 conversion histories, or revision traces with identity proofs.  The negative
 control records that unequal endpoints have no route in this layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Premises
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Premises
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
 
 /-!
 # MeTTa-calculus premise adequacy
@@ -38,6 +40,9 @@ Without that supply a residual name is fresh for the redex only and can be a
 free name of the surrounding bag (`EngineControls.supply_keeps_residuals_fresh`).
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Adequacy
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -47,10 +52,10 @@ open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Premises
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm (pvars)
 
-private def runtimeImplementsRel (rel : String) : Bool :=
+def runtimeImplementsRel (rel : String) : Bool :=
   rel == relMettaComm || rel == relMettaStepNoReflect
 
-private def runtimeImplementsBuiltin (name : String) : Bool :=
+def runtimeImplementsBuiltin (name : String) : Bool :=
   name == builtinMettaCommWitness || name == builtinMettaCommOnlyStep
 
 theorem runtime_covers_declared_relations :
@@ -84,7 +89,7 @@ def correctedCommWitness (supply : List String) : List Pattern → List Pattern
         (Corrected.close (pFor u pZero q))).filterMap witnessOf
   | _ => []
 
-private def commTuples (supply : List String) : List Pattern → List (List Pattern)
+def commTuples (supply : List String) : List Pattern → List (List Pattern)
   | [t, u, p, q, _, _] =>
       (correctedCommWitness supply [t, u, p, q]).filterMap fun witness =>
         match witness with
@@ -92,7 +97,7 @@ private def commTuples (supply : List String) : List Pattern → List (List Patt
         | _ => none
   | _ => []
 
-private def commOnlyRelEnv (supply : List String) : RelationEnv where
+def commOnlyRelEnv (supply : List String) : RelationEnv where
   tuples := fun rel args =>
     if rel == relMettaComm then commTuples supply args else []
 
@@ -111,7 +116,7 @@ def correctedBuiltinMany (supply : List String) (builtin : String) (args : List 
   else
     []
 
-private def stepNoReflectTuples (supply : List String) : List Pattern → List (List Pattern)
+def stepNoReflectTuples (supply : List String) : List Pattern → List (List Pattern)
   | [src, _] => (correctedBuiltinMany supply builtinMettaCommOnlyStep [src]).map fun tgt => [src, tgt]
   | _ => []
 

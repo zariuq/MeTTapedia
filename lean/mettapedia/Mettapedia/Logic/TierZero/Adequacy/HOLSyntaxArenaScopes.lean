@@ -1,9 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaSemantics
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaSemantics
 
 /-! # Physical binder identities in a checked HOL arena
 
 Every open term or scope identifies distinct, previously introduced binder
 rows. Type instantiation retains those physical identities. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArena
 open Mettapedia.Languages.OpenTheory

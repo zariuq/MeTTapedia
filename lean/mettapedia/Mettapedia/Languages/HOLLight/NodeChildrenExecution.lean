@@ -1,6 +1,37 @@
-import Mettapedia.Languages.HOLLight.OriginalChildJobs
-import Mettapedia.Languages.HOLLight.RuleNodeAdmission
-import Mettapedia.Computability.FramedFieldSelection
+module
+
+public import Mettapedia.Languages.HOLLight.OriginalChildJobs
+public import Mettapedia.Languages.HOLLight.RuleNodeAdmission
+public import Mettapedia.Computability.FramedFieldSelection
+
+public meta import Mettapedia.Languages.HOLLight.OriginalChildJobs
+import all Mettapedia.Languages.HOLLight.OriginalChildJobs
+public meta import Mettapedia.Languages.HOLLight.RuleNodeAdmission
+import all Mettapedia.Languages.HOLLight.RuleNodeAdmission
+public meta import Mettapedia.Computability.FramedFieldSelection
+import all Mettapedia.Computability.FramedFieldSelection
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mathlib.Logic.Equiv.Defs
+public section
 
 /-!
 # Executed child jobs from the actual source rule instance
@@ -34,62 +65,62 @@ attribute [local implicit_reducible] StackMachineComposition.machine StackMachin
   FramedFieldSelection.machine OriginalChildJobs.machine
   RuleNodeAdmission.machine RuleInstantiationExecution.machine
 
-def childWire (children : List RawOpenProof) := encodeWith (Codec.list CertificateDataEncoding.proofCodec) children
-def fields (ruleInstance : RuleInstance) (goal : Pattern) (children : List RawOpenProof) : Fin 3 → List Alphabet :=
+@[expose] def childWire (children : List RawOpenProof) := encodeWith (Codec.list CertificateDataEncoding.proofCodec) children
+@[expose] def fields (ruleInstance : RuleInstance) (goal : Pattern) (children : List RawOpenProof) : Fin 3 → List Alphabet :=
   ![RuleInstantiationExecution.inputWire ruleInstance,RuleNodeAdmission.goalWire goal,childWire children]
-def inputWire (ruleInstance : RuleInstance) (goal : Pattern) (children : List RawOpenProof) :=
+@[expose] def inputWire (ruleInstance : RuleInstance) (goal : Pattern) (children : List RawOpenProof) :=
   Indexed.argumentWire (fields ruleInstance goal children)
 def nodeSelector : List (Fin 3) := [0,1]
 local instance : Fintype ((FramedFieldSelection.machine (Γ := Alphabet) nodeSelector).Γ
     (FramedFieldSelection.machine (Γ := Alphabet) nodeSelector).k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance : Inhabited ((FramedFieldSelection.machine (Γ := Alphabet) nodeSelector).Γ
     (FramedFieldSelection.machine (Γ := Alphabet) nodeSelector).k₁) := inferInstanceAs (Inhabited (Option Alphabet))
-def selectedNodeMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine
+@[expose] def selectedNodeMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine
   (FramedFieldSelection.machine nodeSelector) (RuleNodeAdmission.machine definition) (Equiv.refl (Option Alphabet))
 attribute [local implicit_reducible] selectedNodeMachine
 local instance (definition : CalculusLanguageDef) : Fintype ((selectedNodeMachine definition).Γ (selectedNodeMachine definition).k₁) := inferInstanceAs (Fintype Bool)
 local instance (definition : CalculusLanguageDef) : Inhabited ((selectedNodeMachine definition).Γ (selectedNodeMachine definition).k₀) := inferInstanceAs (Inhabited (Option Alphabet))
 local instance (definition : CalculusLanguageDef) : Inhabited ((selectedNodeMachine definition).Γ (selectedNodeMachine definition).k₁) := inferInstanceAs (Inhabited Bool)
-def savedNodeMachine (definition : CalculusLanguageDef) := RetainedWordExecution.machine (selectedNodeMachine definition) (fun accepted => accepted)
+@[expose] def savedNodeMachine (definition : CalculusLanguageDef) := RetainedWordExecution.machine (selectedNodeMachine definition) (fun accepted => accepted)
 attribute [local implicit_reducible] savedNodeMachine
 local instance (definition : CalculusLanguageDef) : Fintype ((savedNodeMachine definition).Γ (savedNodeMachine definition).k₁) := inferInstanceAs (Fintype (Option Alphabet ⊕ Bool))
 local instance (definition : CalculusLanguageDef) : Inhabited ((savedNodeMachine definition).Γ (savedNodeMachine definition).k₁) := inferInstanceAs (Inhabited (Option Alphabet ⊕ Bool))
 def statusCell : Option Alphabet ⊕ Bool → List (Option Alphabet)
   | .inl value => [value]
   | .inr accepted => [some (if accepted then 1 else 0)]
-def testedNodeMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine (savedNodeMachine definition)
+@[expose] def testedNodeMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine (savedNodeMachine definition)
   (WordHomomorphismMachine.machine statusCell) (Equiv.refl (Option Alphabet ⊕ Bool))
 
 def instanceSelector : Indexed.Template Alphabet 3 := [.inr 0]
 local instance : Fintype ((Indexed.machine instanceSelector).Γ (Indexed.machine instanceSelector).k₁) := inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited ((Indexed.machine instanceSelector).Γ (Indexed.machine instanceSelector).k₁) := inferInstanceAs (Inhabited Alphabet)
-def selectedInstantiationMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine
+@[expose] def selectedInstantiationMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine
   (Indexed.machine instanceSelector) (RuleInstantiationExecution.machine definition) (Equiv.refl Alphabet)
 attribute [local implicit_reducible] selectedInstantiationMachine
 local instance (definition : CalculusLanguageDef) : Fintype ((selectedInstantiationMachine definition).Γ (selectedInstantiationMachine definition).k₁) := inferInstanceAs (Fintype Alphabet)
 local instance (definition : CalculusLanguageDef) : Inhabited ((selectedInstantiationMachine definition).Γ (selectedInstantiationMachine definition).k₁) := inferInstanceAs (Inhabited Alphabet)
 abbrev premiseField := CertificateDataTraversal.ProductField.machine false
-def premiseMachine := StackMachineComposition.Dispatch.machine premiseField RuleInstantiationExecution.accept [(0 : Alphabet)]
-def selectedPremiseMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine (selectedInstantiationMachine definition)
+@[expose] def premiseMachine := StackMachineComposition.Dispatch.machine premiseField RuleInstantiationExecution.accept [(0 : Alphabet)]
+@[expose] def selectedPremiseMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine (selectedInstantiationMachine definition)
   premiseMachine (Equiv.refl Alphabet)
 attribute [local implicit_reducible] selectedPremiseMachine
 local instance (definition : CalculusLanguageDef) : Fintype ((selectedPremiseMachine definition).Γ (selectedPremiseMachine definition).k₁) := inferInstanceAs (Fintype Alphabet)
 local instance (definition : CalculusLanguageDef) : Inhabited ((selectedPremiseMachine definition).Γ (selectedPremiseMachine definition).k₀) := inferInstanceAs (Inhabited (Option Alphabet))
 local instance (definition : CalculusLanguageDef) : Inhabited ((selectedPremiseMachine definition).Γ (selectedPremiseMachine definition).k₁) := inferInstanceAs (Inhabited Alphabet)
-def retainedPremiseMachine (definition : CalculusLanguageDef) := RetainedWordExecution.WithOutput.Framed.machine
+@[expose] def retainedPremiseMachine (definition : CalculusLanguageDef) := RetainedWordExecution.WithOutput.Framed.machine
   (selectedPremiseMachine definition) (Equiv.refl (Option Alphabet)) (Equiv.refl Alphabet)
 
 def responseSelector : Indexed.Template Alphabet 4 := [.inr 3]
-def rawIdentity := WordHomomorphismMachine.machine (fun value : Alphabet => [value])
-def stripMachine := StackMachineComposition.Dispatch.machine rawIdentity RuleInstantiationExecution.accept [(0 : Alphabet)]
+@[expose] def rawIdentity := WordHomomorphismMachine.machine (fun value : Alphabet => [value])
+@[expose] def stripMachine := StackMachineComposition.Dispatch.machine rawIdentity RuleInstantiationExecution.accept [(0 : Alphabet)]
 local instance : Fintype ((Indexed.machine responseSelector).Γ (Indexed.machine responseSelector).k₁) := inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited ((Indexed.machine responseSelector).Γ (Indexed.machine responseSelector).k₁) := inferInstanceAs (Inhabited Alphabet)
-def selectedStripMachine := StackMachineComposition.machine (Indexed.machine responseSelector) stripMachine (Equiv.refl Alphabet)
+@[expose] def selectedStripMachine := StackMachineComposition.machine (Indexed.machine responseSelector) stripMachine (Equiv.refl Alphabet)
 attribute [local implicit_reducible] selectedStripMachine
 local instance : Fintype (selectedStripMachine.Γ selectedStripMachine.k₁) := inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited (selectedStripMachine.Γ selectedStripMachine.k₀) := inferInstanceAs (Inhabited (Option Alphabet))
 local instance : Inhabited (selectedStripMachine.Γ selectedStripMachine.k₁) := inferInstanceAs (Inhabited Alphabet)
-def retainedStripMachine := RetainedWordExecution.WithOutput.Framed.machine selectedStripMachine
+@[expose] def retainedStripMachine := RetainedWordExecution.WithOutput.Framed.machine selectedStripMachine
   (Equiv.refl (Option Alphabet)) (Equiv.refl Alphabet)
 attribute [local implicit_reducible] retainedPremiseMachine retainedStripMachine
 local instance (definition : CalculusLanguageDef) : Fintype ((retainedPremiseMachine definition).Γ (retainedPremiseMachine definition).k₁) := inferInstanceAs (Fintype (Option Alphabet))
@@ -97,7 +128,7 @@ local instance (definition : CalculusLanguageDef) : Inhabited ((retainedPremiseM
 local instance : Fintype (retainedStripMachine.Γ retainedStripMachine.k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance : Inhabited (retainedStripMachine.Γ retainedStripMachine.k₁) := inferInstanceAs (Inhabited (Option Alphabet))
 def childSelector : List (Fin 5) := [4,2]
-def preparedPremiseMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine (retainedPremiseMachine definition)
+@[expose] def preparedPremiseMachine (definition : CalculusLanguageDef) := StackMachineComposition.machine (retainedPremiseMachine definition)
   retainedStripMachine (Equiv.refl (Option Alphabet))
 attribute [local implicit_reducible] preparedPremiseMachine
 local instance (definition : CalculusLanguageDef) : Fintype ((preparedPremiseMachine definition).Γ (preparedPremiseMachine definition).k₁) := inferInstanceAs (Fintype (Option Alphabet))
@@ -106,22 +137,22 @@ local instance : Fintype ((FramedFieldSelection.machine (Γ := Alphabet) childSe
     (FramedFieldSelection.machine (Γ := Alphabet) childSelector).k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance : Inhabited ((FramedFieldSelection.machine (Γ := Alphabet) childSelector).Γ
     (FramedFieldSelection.machine (Γ := Alphabet) childSelector).k₁) := inferInstanceAs (Inhabited (Option Alphabet))
-def selectedChildrenMachine (arity : Nat) := StackMachineComposition.machine
+@[expose] def selectedChildrenMachine (arity : Nat) := StackMachineComposition.machine
   (FramedFieldSelection.machine childSelector) (OriginalChildJobs.machine arity) (Equiv.refl (Option Alphabet))
 attribute [local implicit_reducible] selectedChildrenMachine
-def payloadMachine (definition : CalculusLanguageDef) (arity : Nat) := StackMachineComposition.machine (preparedPremiseMachine definition)
+@[expose] def payloadMachine (definition : CalculusLanguageDef) (arity : Nat) := StackMachineComposition.machine (preparedPremiseMachine definition)
   (selectedChildrenMachine arity) (Equiv.refl (Option Alphabet))
 attribute [local implicit_reducible] payloadMachine
 local instance (definition : CalculusLanguageDef) (arity : Nat) : Fintype ((payloadMachine definition arity).Γ (payloadMachine definition arity).k₁) := inferInstanceAs (Fintype PairCell)
 local instance (definition : CalculusLanguageDef) (arity : Nat) : Inhabited ((payloadMachine definition arity).Γ (payloadMachine definition arity).k₀) := inferInstanceAs (Inhabited (Option Alphabet))
 local instance (definition : CalculusLanguageDef) (arity : Nat) : Inhabited ((payloadMachine definition arity).Γ (payloadMachine definition arity).k₁) := inferInstanceAs (Inhabited PairCell)
 def accepted (symbol : Option Alphabet) := decide (symbol = some 1)
-def guardedMachine (definition : CalculusLanguageDef) (arity : Nat) := StackMachineComposition.Dispatch.machine
+@[expose] def guardedMachine (definition : CalculusLanguageDef) (arity : Nat) := StackMachineComposition.Dispatch.machine
   (payloadMachine definition arity) accepted [(.inr false : PairCell)]
 attribute [local implicit_reducible] testedNodeMachine
 local instance (definition : CalculusLanguageDef) : Fintype ((testedNodeMachine definition).Γ (testedNodeMachine definition).k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance (definition : CalculusLanguageDef) : Inhabited ((testedNodeMachine definition).Γ (testedNodeMachine definition).k₁) := inferInstanceAs (Inhabited (Option Alphabet))
-def machine (definition : CalculusLanguageDef) (arity : Nat) := StackMachineComposition.machine (testedNodeMachine definition)
+@[expose] def machine (definition : CalculusLanguageDef) (arity : Nat) := StackMachineComposition.machine (testedNodeMachine definition)
   (guardedMachine definition arity) (Equiv.refl (Option Alphabet))
 
 def nodeClock (definition : CalculusLanguageDef) (ruleInstance : RuleInstance) (goal : Pattern) (children : List RawOpenProof) :=
@@ -393,7 +424,7 @@ noncomputable def payloadOutputs (definition : ValidatedCalculusLanguageDef) (fi
       simpa only [List.map_id] using childrenOutputs definition arity ruleInstance goal children premises)
   exact ran
 
-def resultWire (definition : ValidatedCalculusLanguageDef) (arity : Nat)
+@[expose] def resultWire (definition : ValidatedCalculusLanguageDef) (arity : Nat)
     (ruleInstance : RuleInstance) (goal : Pattern) (children : List RawOpenProof) : List PairCell :=
   if RuleNodeAdmission.result definition ruleInstance goal then
     match instantiateRule? definition ruleInstance with
@@ -708,3 +739,5 @@ end Controls
 
 end Mettapedia.Languages.HOLLight.NodeChildrenExecution
 
+
+end

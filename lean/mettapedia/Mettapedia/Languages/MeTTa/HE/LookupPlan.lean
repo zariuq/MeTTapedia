@@ -1,21 +1,28 @@
-import MeTTailCore
-import Mettapedia.Languages.MeTTa.HE.HEPremises
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.MeTTa.HE.HEPremises
+public meta import Mettapedia.Languages.MeTTa.HE.HEPremises
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.LookupPlan
 
 open MeTTailCore.MeTTaIL.LookupPlan
 open Mettapedia.OSLF.MeTTaIL.PremiseDatalog
 
-private def argB (pos : Nat) : SignatureArg :=
+def argB (pos : Nat) : SignatureArg :=
   { position := pos, mode := .bound }
 
-private def argF (pos : Nat) : SignatureArg :=
+def argF (pos : Nat) : SignatureArg :=
   { position := pos, mode := .free }
 
-private def relArity? (prog : PremiseProgram) (name : String) : Option Nat :=
+def relArity? (prog : PremiseProgram) (name : String) : Option Nat :=
   (prog.relations.find? fun r => r.name == name).map (fun r => r.paramTypes.length)
 
-private def ruleHasComputeManyBuiltin (r : PRule) (builtin : String) : Bool :=
+def ruleHasComputeManyBuiltin (r : PRule) (builtin : String) : Bool :=
   r.body.any fun
     | .computeMany b _ _ => b == builtin
     | _ => false
@@ -25,17 +32,17 @@ private def ruleHasComputeBuiltin (r : PRule) (builtin : String) : Bool :=
     | .compute b _ _ => b == builtin
     | _ => false
 
-private def ruleHasRelQuery (r : PRule) (rel : String) : Bool :=
+def ruleHasRelQuery (r : PRule) (rel : String) : Bool :=
   r.body.any fun
     | .relQuery qRel _ => qRel == rel
     | _ => false
 
-private def ruleHasNotInRel (r : PRule) (rel : String) : Bool :=
+def ruleHasNotInRel (r : PRule) (rel : String) : Bool :=
   r.body.any fun
     | .notIn qRel _ => qRel == rel
     | _ => false
 
-private def hasRuleWithComputeMany (prog : PremiseProgram)
+def hasRuleWithComputeMany (prog : PremiseProgram)
     (rel builtin : String) : Bool :=
   (prog.rulesFor rel).any (fun r => ruleHasComputeManyBuiltin r builtin)
 
@@ -43,15 +50,15 @@ private def hasRuleWithCompute (prog : PremiseProgram)
     (rel builtin : String) : Bool :=
   (prog.rulesFor rel).any (fun r => ruleHasComputeBuiltin r builtin)
 
-private def hasRuleWithRelQuery (prog : PremiseProgram)
+def hasRuleWithRelQuery (prog : PremiseProgram)
     (rel depRel : String) : Bool :=
   (prog.rulesFor rel).any (fun r => ruleHasRelQuery r depRel)
 
-private def hasRuleWithNotInRel (prog : PremiseProgram)
+def hasRuleWithNotInRel (prog : PremiseProgram)
     (rel depRel : String) : Bool :=
   (prog.rulesFor rel).any (fun r => ruleHasNotInRel r depRel)
 
-private def mkHeEqQueryFamily (payloadArity : Nat) : LookupFamilyPlan :=
+def mkHeEqQueryFamily (payloadArity : Nat) : LookupFamilyPlan :=
   { family := "eqQuery"
     logicalRelationId := "he.eq_query"
     factRelation := "spaceFact"

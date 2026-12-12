@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.Scoping
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.Scoping
 
 /-!
 # Two spaces in one term, without an equation
@@ -32,6 +34,9 @@ them: `App(run(first, f), run(second, x))` is a term.
   of applications whose leaves are runs steps by a step of one leaf in the
   member at the space of that leaf.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

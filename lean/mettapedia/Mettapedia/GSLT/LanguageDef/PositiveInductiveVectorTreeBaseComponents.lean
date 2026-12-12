@@ -1,8 +1,18 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeReplayComponents
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeAlignmentComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeReplayComponents
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeReplayComponents
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeAlignmentComponents
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeAlignmentComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Retained Vector-tree base continuation
 
@@ -11,6 +21,9 @@ of the original bounded producer. The same retained codes are independently
 replayed before composing the base case application. Acceptance of the whole
 branch bundle remains a separate check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

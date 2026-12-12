@@ -55,8 +55,12 @@ a communication rule it collapses the calculus — which is `defect`, proved
 axiom-free in `Basic.lean`. So a target must exclude it, and the check is at the
 level of a declared name rather than a semantic search.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CollapsedConstructor
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CollapsedConstructor
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+
+@[expose] public section
 
 set_option autoImplicit false
 

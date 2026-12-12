@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentHelpers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSubjectReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentHelpers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSubjectReduction
 
 /-!
 # State typing at dependent frames
@@ -37,6 +39,8 @@ respective language adapters.
   that package, so a configuration labelling an occurrence by it is not typed. Typing is not a
   property of every labelling.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

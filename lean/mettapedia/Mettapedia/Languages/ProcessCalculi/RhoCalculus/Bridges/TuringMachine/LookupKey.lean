@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Stack
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DropFreeTermination
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Stack
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DropFreeTermination
 
 /-!
 # Reflective keys for state-symbol lookup
@@ -11,6 +13,8 @@ weights recover its state and symbol separately, so different pairs remain
 different even modulo structural congruence. No finite alphabet bound is
 needed. These keys also differ from every numeral-coded protocol port.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

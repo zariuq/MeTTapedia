@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentThreeEventCell
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentThreeEventCell
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunControls
 
 /-!
 # Three actual dependent publication events
@@ -8,6 +10,9 @@ The first block publishes a path helper, the second and third publish
 independent point helpers under different occurrence identities. The pair
 exchange retains the third event and all three published occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

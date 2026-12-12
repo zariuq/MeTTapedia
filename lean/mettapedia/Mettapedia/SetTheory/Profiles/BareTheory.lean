@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.HOLTypeDerivedConsequence
-import Mettapedia.Logic.HOL.LindenbaumSet
+module
+
+public import Mettapedia.GSLT.LanguageDef.HOLTypeDerivedConsequence
+public import Mettapedia.Logic.HOL.LindenbaumSet
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

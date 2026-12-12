@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierSyntax
-import Mettapedia.CategoryTheory.RelativeClosedRawInterpretation
-import Mettapedia.CategoryTheory.InternalPredicateQuantifier
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierSyntax
+public import Mettapedia.CategoryTheory.RelativeClosedRawInterpretation
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifier
 
 /-!
 # Independent complete function readouts at generated raw scopes
@@ -11,6 +13,8 @@ conjunction and precomposition at arbitrary generated scopes. Context-first
 raw abstraction is compared with the actual argument-first evaluation.
 No all-expression compatibility law is assumed in these local interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

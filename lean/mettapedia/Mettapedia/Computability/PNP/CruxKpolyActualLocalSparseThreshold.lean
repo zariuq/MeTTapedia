@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySparseThresholdERMObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySparseThresholdERMObstruction
 
 
 /-!
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySpars
 
 Visible-budget and half-width barriers for shared exact sparse-threshold ERM data on actual-local endpoints.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

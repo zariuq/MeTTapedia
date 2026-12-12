@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
 
 /-!
 # Contextual coalgebra of bare material membership
@@ -19,6 +21,9 @@ future membership-image law. Naturality into this constant material family
 requires denotation preservation. No contextual finality or surjectivity
 onto all stable future predicates is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

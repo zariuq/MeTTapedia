@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ContextualSchemaTelescopes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualCwf
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUniverseFrames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
+module
+
+public import Mettapedia.TypeTheory.ContextualSchemaTelescopes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualCwf
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUniverseFrames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
 
 /-!
 # Schema comprehension with the frame's actual equality
@@ -12,6 +14,9 @@ A substitution-stable equivalence on judged CwF terms supplies that equality.
 The constructions below retain the real raw-conversion and typed-beta-eta
 frame instances. The strict semantic model remains a separate instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

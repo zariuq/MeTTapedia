@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelRuleInstances
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelRuleInstances
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
 
 /-!
 # Source proofs for the maintained MM0 nonbinding HOL rules
@@ -14,6 +16,8 @@ This is the local rule interpretation. Native theorem-table licensing,
 agreement with the instantiated native statement, binding rules and checked
 definition conversions are separate obligations of proof-tree readback.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.Algorithms.Compression.Framing
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Algorithms.Compression.Framing
 
 /-!
 # Recursive records for compression artifacts
@@ -13,6 +16,8 @@ The native byte instance restricts leaf payloads and tags to byte-aligned bit
 strings. Nested records are already aligned by the common framing layer.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Algorithms.Compression.FramedTree
 
 open KolmogorovComplexity
@@ -20,7 +25,7 @@ open KolmogorovComplexity
 inductive Tree where
   | leaf : BinString → Tree
   | node : BinString → List Tree → Tree
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Algorithms.Compression.FramedTree.Tree
 
 def nodeMarker : BinString := List.replicate 7 false ++ [true]
 

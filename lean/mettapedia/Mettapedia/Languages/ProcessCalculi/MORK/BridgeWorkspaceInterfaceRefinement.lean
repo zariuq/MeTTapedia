@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.PathMapBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.PathMapBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
 
 /-!
 # Bridge Workspace Interface Refinement
@@ -17,6 +19,9 @@ Positive example: inserting a ground atom makes it immediately available to an
 exact live match.
 Negative example: removing that atom makes the same exact live match disappear.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -53,8 +58,8 @@ noncomputable abbrev liveStep : LiveWorkspace → Option LiveWorkspace :=
 noncomputable abbrev liveRun : Nat → LiveWorkspace → LiveWorkspace × Nat :=
   workQueueRunN
 
-private abbrev PJ := @Mettapedia.PathMap.PathMapLattice.pjoin LiveWorkspace _
-private abbrev PS := @Mettapedia.PathMap.PathMapDistributiveLattice.psubtract LiveWorkspace _
+protected abbrev PJ := @Mettapedia.PathMap.PathMapLattice.pjoin LiveWorkspace _
+protected abbrev PS := @Mettapedia.PathMap.PathMapDistributiveLattice.psubtract LiveWorkspace _
 
 theorem liveInsertAtom_eq_union_singleton (s : LiveWorkspace) (a : Atom) :
     liveInsertAtom s a = s ∪ {a} := rfl
@@ -78,14 +83,14 @@ theorem liveRemoveAtom_absent (s : LiveWorkspace) (a : Atom) :
 /-- Positive example: live insertion factors through the same singleton-join law
 underlying the PathMap carrier. -/
 theorem liveInsertAtom_eq_pathmap_join (s : LiveWorkspace) (a : Atom) :
-    ((PJ s {a}).resolve s {a}).getD s = liveInsertAtom s a := by
+    ((BridgeWorkspaceInterfaceRefinement.PJ s {a}).resolve s {a}).getD s = liveInsertAtom s a := by
   rw [pjoin_singleton_resolves]
   simp [liveInsertAtom]
 
 /-- Negative example: live removal is exactly the singleton subtract/erase law,
 not some unrelated host-side effect. -/
 theorem liveRemoveAtom_eq_pathmap_subtract (s : LiveWorkspace) (a : Atom) :
-    ((PS s {a}).resolve s {a}).getD ∅ = liveRemoveAtom s a := by
+    ((BridgeWorkspaceInterfaceRefinement.PS s {a}).resolve s {a}).getD ∅ = liveRemoveAtom s a := by
   simpa [liveRemoveAtom] using psubtract_singleton_erase s a
 
 theorem liveMatchAtom_ground_mem (s : LiveWorkspace) (a : Atom)

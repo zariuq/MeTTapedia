@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetInductive
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DefinedConstants
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetInductive
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DefinedConstants
 
 /-!
 # A definition by equations has a set model when a term satisfies its equations
@@ -43,6 +45,9 @@ an equation `c = imp c Q` whose consequent is false in the model has no set mode
 (`equals_own_negation_no_setModel`). The true truth value satisfies `c = imp c True`
 (`imp_true_has_value`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

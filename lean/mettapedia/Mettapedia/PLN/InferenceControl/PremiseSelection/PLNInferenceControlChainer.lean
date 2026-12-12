@@ -1,4 +1,6 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms
 
 /-!
 # Chapter 13 Chainer Interfaces
@@ -7,6 +9,8 @@ Typed forward/backward chainer interfaces over the Chapter-13 greedy theorem spi
 These operators expose MeTTa/PeTTa-style step/search entry points while preserving
 formal links to the existing coverage and ranking guarantees.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlChainer
 

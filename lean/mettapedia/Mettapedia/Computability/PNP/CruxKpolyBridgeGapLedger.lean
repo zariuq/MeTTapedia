@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
 
 /-!
 # PNP crux gap-completed ledger packet
@@ -8,6 +10,8 @@ named gap as covered by construction.  It is deliberately separate from the
 live status surface so normal imports do not mistake this ledger object for
 mathematical closure of the missing repairs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 /-- The formal packet obtained by adding precisely the current gap list to the

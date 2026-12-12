@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Semantics
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Semantics
 
 /-!
 # Firings of the rule of a reaction, at every presentation
@@ -21,6 +23,9 @@ reaction; the heating rule and the two clearing rules are rules of reactions too
   knowledge makes similar to an instance of the taken members. `canonical_admits` reduces admission of the
   canonically opened rule to the solvability of its information.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -264,22 +269,22 @@ variable (K : Similarity S) {Prog : RuleSyntax.Program (RuleSyntax.Contextual.Te
 
 /-- **The canonical opening is fresh at every state**, at the knowledge of every similarity. -/
 theorem canonical_fresh (s : SoupState S) (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S))
-    (member : r ∈ Prog) (selection : Selection ℕ) (seen : List (Finset ℕ)) :
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member selection seen).Fresh (knowledgeOf K) s := by
+    (occurrence : Prog.Occurrences r) (selection : Selection ℕ) (seen : List (Finset ℕ)) :
+    (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection seen).Fresh (knowledgeOf K) s := by
   intro B g h
   obtain ⟨u, state, rule⟩ :=
-    RuleSyntax.Contextual.canonical_fresh (S := S) s r member selection seen B g h
+    RuleSyntax.Contextual.canonical_fresh (S := S) s r occurrence selection seen B g h
   refine ⟨u, fun t mentioned => ?_, fun t inside => ?_⟩
   · have same : instantiateObservation u (instantiateObservation
         ((RuleSyntax.Contextual.declarations S).weaken
-          (RuleSyntax.Contextual.canonical (F := s.frame) r member selection seen).ext) t) =
+          (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection seen).ext) t) =
         instantiateObservation g t := state t mentioned
     show ∀ g' : Assignment _ (noUnknowns S), K.similar (instantiateObservation g' (instantiateObservation u
       (instantiateObservation _ t))) (instantiateObservation g' (instantiateObservation g t))
     rw [same]
     exact fun _ => K.equivalence.refl _
   · have same : instantiateObservation u (instantiateObservation
-        (RuleSyntax.Contextual.canonical (F := s.frame) r member selection seen).opening t) =
+        (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection seen).opening t) =
         instantiateObservation h t := rule t inside
     show ∀ g' : Assignment _ (noUnknowns S), K.similar (instantiateObservation g' (instantiateObservation u
       (instantiateObservation _ t))) (instantiateObservation g' (instantiateObservation h t))
@@ -289,7 +294,7 @@ theorem canonical_fresh (s : SoupState S) (r : RuleSyntax.Rule (RuleSyntax.Conte
 /-- **A canonically opened rule with no reads, checks or collects is admitted** at a well-shaped selection once its
 information is solvable. -/
 theorem canonical_admits {s : SoupState S} (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S))
-    (member : r ∈ Prog) (selection : Selection ℕ) (noRead : selection.read = [])
+    (occurrence : Prog.Occurrences r) (selection : Selection ℕ) (noRead : selection.read = [])
     (noChecks : r.body.checks = []) (noCollect : r.collect = [])
     (takenNodup : selection.taken.Nodup) (madeNodup : selection.made.Nodup)
     (takeLen : r.body.take.length = selection.taken.length) (readLen : r.body.read.length = 0)
@@ -297,9 +302,9 @@ theorem canonical_admits {s : SoupState S} (r : RuleSyntax.Rule (RuleSyntax.Cont
     (takenPresent : ∀ o ∈ selection.taken, o ∈ s.present)
     (madeFresh : ∀ o ∈ selection.made, o ∉ s.present)
     (solvable : (knowledgeOf K).Solvable
-      ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).information (knowledgeOf K) s)) :
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).Admits (knowledgeOf K) s := by
-  refine ⟨⟨canonical_fresh K s r member selection [], takenNodup, madeNodup, takeLen, ?_, produceLen,
+      ((RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection []).information (knowledgeOf K) s)) :
+    (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection []).Admits (knowledgeOf K) s := by
+  refine ⟨⟨canonical_fresh K s r occurrence selection [], takenNodup, madeNodup, takeLen, ?_, produceLen,
     by simp [RuleSyntax.Contextual.canonical, noCollect]⟩, ⟨?_, ?_, ?_, ?_, ?_⟩, solvable, ?_⟩
   · show r.body.read.length = selection.read.length
     rw [readLen, noRead]
@@ -316,10 +321,10 @@ theorem canonical_admits {s : SoupState S} (r : RuleSyntax.Rule (RuleSyntax.Cont
     simp [RuleSyntax.Contextual.canonical, Selection.commit] at inside
   · intro _ _ _
     have noOpenedChecks : (RuleSyntax.Firing.opened (knowledgeOf K)
-        (RuleSyntax.Contextual.canonical (F := s.frame) r member selection [])).checks = [] := by
+        (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection [])).checks = [] := by
       simp [RuleSyntax.Firing.opened, RuleInstance.map, RuleSyntax.Contextual.canonical, noChecks]
     have noOpenedCollect : (RuleSyntax.Firing.collectOpened (knowledgeOf K)
-        (RuleSyntax.Contextual.canonical (F := s.frame) r member selection [])) = [] := by
+        (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection [])) = [] := by
       simp [RuleSyntax.Firing.collectOpened, RuleSyntax.Contextual.canonical, noCollect]
     refine ⟨fun c inside => ?_, fun q inside => ?_⟩
     · rw [noOpenedChecks] at inside
@@ -330,13 +335,13 @@ theorem canonical_admits {s : SoupState S} (r : RuleSyntax.Rule (RuleSyntax.Cont
 /-- **The grounding of a canonical firing**: a solution of the knowledge and a grounding of the rule's unknowns that
 makes each take pattern similar to the label of its occurrence. -/
 theorem copair_solves {s : SoupState S} (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S))
-    (member : r ∈ Prog) (selection : Selection ℕ) (noRead : selection.read = [])
+    (occurrence : Prog.Occurrences r) (selection : Selection ℕ) (noRead : selection.read = [])
     (noTell : r.body.tell = []) (g₀ : Grounding S s.frame) (known : K.Solves g₀ s.knowledge)
     (h : Grounding S r.locals)
     (takes : ∀ p o, (p, o) ∈ r.body.take.zip selection.taken →
       K.similar (instantiateObservation h p) (instantiateObservation g₀ (s.label o))) :
     K.Solves (RuleSyntax.Contextual.copair S (B := groundFrame S) g₀ h)
-      ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).information
+      ((RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection []).information
         (knowledgeOf K) s) := by
   intro e inside
   unfold RuleSyntax.Firing.information at inside
@@ -579,7 +584,7 @@ theorem Presentation.Reads.fires (P : Presentation S) (inhabited : ∀ s : S.Srt
         value value' ∧
       P.Reads (f.result (knowledgeOf P.similarity) s) value' := by
   classical
-  obtain ⟨rule, member, ext, opening, ⟨taken, readSel, made⟩, seen⟩ := f
+  obtain ⟨rule, site, ext, opening, ⟨taken, readSel, made⟩, seen⟩ := f
   change rule = P.former.reactionRule x at isRule
   subst isRule
   obtain ⟨⟨fresh, takenNodup, madeNodup, takeLen, readLen, produceLen, collectLen⟩, enabled, solvable,
@@ -588,7 +593,7 @@ theorem Presentation.Reads.fires (P : Presentation S) (inhabited : ∀ s : S.Srt
   have produceLen' : x.make.length = made.length := by simpa using produceLen
   have noRead : readSel = [] := List.eq_nil_of_length_eq_zero (by simpa using readLen.symm)
   subst noRead
-  let fir : SoupFiring Prog s := ⟨P.former.reactionRule x, member, ext, opening, ⟨taken, [], made⟩, seen⟩
+  let fir : SoupFiring Prog s := ⟨P.former.reactionRule x, site, ext, opening, ⟨taken, [], made⟩, seen⟩
   have shapes : fir.Shapes (knowledgeOf P.similarity) s :=
     ⟨fresh, takenNodup, madeNodup, takeLen, readLen, produceLen, collectLen⟩
   have takenPresent : ∀ o ∈ taken, o ∈ s.present := fun o inside =>
@@ -647,9 +652,9 @@ theorem instantiateObservation_obs (B : BagFormer S) {V W : Type} {D : V → Met
 
 /-- **The canonical firing of the rule of a reaction**, at given taken and made occurrences. -/
 abbrev reactionFiring (B : BagFormer S) {Prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
-    (s : SoupState S) (x : Reaction S B.proc) (member : B.reactionRule x ∈ Prog) (taken made : List ℕ) :
-    SoupFiring Prog s :=
-  RuleSyntax.Contextual.canonical (F := s.frame) (B.reactionRule x) member ⟨taken, [], made⟩ []
+    (s : SoupState S) (x : Reaction S B.proc) (occurrence : Prog.Occurrences (B.reactionRule x))
+    (taken made : List ℕ) : SoupFiring Prog s :=
+  RuleSyntax.Contextual.canonical (F := s.frame) (B.reactionRule x) occurrence ⟨taken, [], made⟩ []
 
 /-- The grounding of the frame of a canonical firing from a grounding of the state and one of the reaction. -/
 abbrev firingGrounding (B : BagFormer S) {s : SoupState S} (x : Reaction S B.proc)
@@ -660,7 +665,7 @@ abbrev firingGrounding (B : BagFormer S) {s : SoupState S} (x : Reaction S B.pro
 section Existence
 
 variable (K : Similarity S) (B : BagFormer S) {Prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
-  {s : SoupState S} (x : Reaction S B.proc) (member : B.reactionRule x ∈ Prog)
+  {s : SoupState S} (x : Reaction S B.proc) (occurrence : Prog.Occurrences (B.reactionRule x))
 
 /-- A solution of the knowledge and an instance of the taken members similar to the labels of the taken occurrences
 solve the information of the canonical firing. -/
@@ -669,8 +674,8 @@ theorem reactionFiring_solves {g₀ : Grounding S s.frame} (known : K.Solves g�
     (matched : List.Forall₂ (fun t o => K.similar (B.obs (instantiate h t))
       (instantiateObservation g₀ (s.label o))) x.take taken) :
     K.Solves (firingGrounding B x g₀ h)
-      ((reactionFiring B s x member taken made).information (knowledgeOf K) s) :=
-  copair_solves K (B.reactionRule x) member ⟨taken, [], made⟩ rfl rfl g₀ known h (by
+      ((reactionFiring B s x occurrence taken made).information (knowledgeOf K) s) :=
+  copair_solves K (B.reactionRule x) occurrence ⟨taken, [], made⟩ rfl rfl g₀ known h (by
     intro p o inside
     have inside' : (p, o) ∈ (x.take.map B.obs).zip taken := inside
     rw [List.zip_map_left] at inside'
@@ -687,48 +692,50 @@ theorem reactionFiring_admits {g₀ : Grounding S s.frame} (known : K.Solves g�
     (matched : List.Forall₂ (fun t o => K.similar (B.obs (instantiate h t))
       (instantiateObservation g₀ (s.label o))) x.take taken)
     (madeNodup : made.Nodup) (madeFresh : ∀ o ∈ made, o ∉ s.present) (madeLen : made.length = x.make.length) :
-    (reactionFiring B s x member taken made).Admits (knowledgeOf K) s :=
-  canonical_admits K (s := s) (B.reactionRule x) member ⟨taken, [], made⟩ rfl rfl rfl nodup madeNodup
+    (reactionFiring B s x occurrence taken made).Admits (knowledgeOf K) s :=
+  canonical_admits K (s := s) (B.reactionRule x) occurrence ⟨taken, [], made⟩ rfl rfl rfl nodup madeNodup
     (by simpa using (List.forall₂_iff_zip.mp matched).1) rfl (by simpa using madeLen.symm) present madeFresh
-    (K.solvable_of_solves (reactionFiring_solves K B x member known h made matched))
+    (K.solvable_of_solves (reactionFiring_solves K B x occurrence known h made matched))
 
 /-- **The result of the canonical firing, under the grounding that fired it**: a kept occurrence has its old label,
 and the made occurrences have the instance of the reaction's made members. -/
 theorem reactionFiring_labels (g₀ : Grounding S s.frame) (h : Grounding S x.frame) {taken made : List ℕ}
-    (shapes : (reactionFiring B s x member taken made).Shapes (knowledgeOf K) s) :
+    (shapes : (reactionFiring B s x occurrence taken made).Shapes (knowledgeOf K) s) :
     (∀ o, o ∉ made → instantiateObservation (firingGrounding B x g₀ h)
-        (((reactionFiring B s x member taken made).result (knowledgeOf K) s).label o) =
+        (((reactionFiring B s x occurrence taken made).result (knowledgeOf K) s).label o) =
           instantiateObservation g₀ (s.label o)) ∧
       made.map (fun o => instantiateObservation (firingGrounding B x g₀ h)
-        (((reactionFiring B s x member taken made).result (knowledgeOf K) s).label o)) =
+        (((reactionFiring B s x occurrence taken made).result (knowledgeOf K) s).label o)) =
           x.make.map fun u => B.obs (instantiate h u) := by
   constructor
   · intro o kept
-    rw [RuleSyntax.Firing.result_label_other (reactionFiring B s x member taken made) kept]
+    rw [RuleSyntax.Firing.result_label_other (reactionFiring B s x occurrence taken made) kept]
     exact RuleSyntax.Contextual.copair_weaken S (B := groundFrame S) g₀ h (s.label o)
   · have produceLen : (x.make.map B.obs).length = made.length := shapes.2.2.2.2.2.1
     rw [List.length_map] at produceLen
     refine map_eq_of_zip produceLen.symm fun o u pair => ?_
-    have inside : (o, (knowledgeOf K).act (reactionFiring B s x member taken made).opening (B.obs u)) ∈
-        made.zip ((reactionFiring B s x member taken made).opened (knowledgeOf K)).produce := by
+    have inside : (o, (knowledgeOf K).act (reactionFiring B s x occurrence taken made).opening (B.obs u)) ∈
+        made.zip ((reactionFiring B s x occurrence taken made).opened (knowledgeOf K)).produce := by
       show (o, (knowledgeOf K).act _ (B.obs u)) ∈
         made.zip ((x.make.map B.obs).map ((knowledgeOf K).act _))
       rw [List.map_map, List.zip_map_right]
       exact List.mem_map.mpr ⟨(o, u), pair, rfl⟩
-    rw [RuleSyntax.Firing.result_label_made (reactionFiring B s x member taken made) shapes inside]
+    rw [RuleSyntax.Firing.result_label_made (reactionFiring B s x occurrence taken made) shapes inside]
     exact RuleSyntax.Contextual.copair_opening S (B := groundFrame S) g₀ h (B.obs u)
 
-include member in
 /-- **The rule of a reaction fires** at distinct present occurrences whose labels a solution of the knowledge makes
 similar to an instance of the reaction's taken members. -/
-theorem reaction_fires {g₀ : Grounding S s.frame} (known : K.Solves g₀ s.knowledge)
+theorem reaction_fires (member : B.reactionRule x ∈ Prog) {g₀ : Grounding S s.frame}
+    (known : K.Solves g₀ s.knowledge)
     (h : Grounding S x.frame) {taken : List ℕ} (nodup : taken.Nodup) (present : ∀ o ∈ taken, o ∈ s.present)
     (matched : List.Forall₂ (fun t o => K.similar (B.obs (instantiate h t))
       (instantiateObservation g₀ (s.label o))) x.take taken) :
     ∃ f : SoupFiring Prog s, f.rule = B.reactionRule x ∧ f.Admits (knowledgeOf K) s ∧
       f.selection.taken = taken := by
+  obtain ⟨i, atSite⟩ := member
   obtain ⟨made, madeLen, madeNodup, madeFresh⟩ := exists_fresh s.present x.make.length
-  exact ⟨_, rfl, reactionFiring_admits K B x member known h nodup present matched madeNodup madeFresh madeLen, rfl⟩
+  exact ⟨_, rfl,
+    reactionFiring_admits K B x ⟨i, atSite⟩ known h nodup present matched madeNodup madeFresh madeLen, rfl⟩
 
 end Existence
 

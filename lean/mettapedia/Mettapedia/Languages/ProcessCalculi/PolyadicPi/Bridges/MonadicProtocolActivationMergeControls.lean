@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolActivationMerge
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRetirement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolActivationMerge
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRetirement
 
 /-!
 # Continuation activation and duplicate-owner retirement controls
@@ -10,6 +12,9 @@ readbacks, but remain pending; activation does not inspect their suspended
 readbacks. Retiring one released call leaves another equal call's occurrence,
 actual target state and remaining communication debt intact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

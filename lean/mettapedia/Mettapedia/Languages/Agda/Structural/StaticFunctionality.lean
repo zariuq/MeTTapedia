@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.StaticEqualSubstitution
-import Mettapedia.Languages.Agda.Structural.StaticLambdaCongruence
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticEqualSubstitution
+public import Mettapedia.Languages.Agda.Structural.StaticLambdaCongruence
 
 /-!
 # Equality-respecting substitution for canonical structural statics
@@ -14,6 +16,9 @@ is proved here; an extension must also discharge functionality for its added
 typing constructors. In particular this module does not assert functionality
 or subject reduction for arbitrary administrative spine typing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

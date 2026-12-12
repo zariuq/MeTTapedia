@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # the two-sort experiment: Binder Operations
@@ -9,6 +11,9 @@ Locally nameless helper operations and lemmas for the two-sort fragment.
 This file stays below typing/conversion so higher metatheory can share
 the same binder interface without introducing import cycles.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.BinderOps
 

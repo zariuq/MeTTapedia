@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 
 /-! Address and provenance laws shared by primitive inference and conservative
 declarations. One sequent can have distinct issuance events. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open HOLNativeTermGraph
 

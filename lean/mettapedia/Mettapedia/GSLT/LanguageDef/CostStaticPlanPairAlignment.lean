@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
-import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
-import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
+public import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
 
 /-!
 # Paired nonlinear context views of static-region plans
@@ -26,6 +28,9 @@ position function whose values recover the retained entries, so repeated
 equal typed boundary entries keep distinct replayable positions and no
 dependent cast can conflate them after the fact.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -170,7 +175,7 @@ theorem position_injective {source : CIGSLT} {color : CostStaticColor}
 end CostStaticPlanEntryEmbedding
 
 /-- Two spellings of one boundary list have exactly transferable lengths. -/
-private theorem map_eq_map_length {α β γ : Type _} {f : α → γ} {g : β → γ}
+theorem map_eq_map_length {α β γ : Type _} {f : α → γ} {g : β → γ}
     {left : List α} {right : List β}
     (spelling : left.map f = right.map g) : left.length = right.length := by
   simpa using congrArg List.length spelling

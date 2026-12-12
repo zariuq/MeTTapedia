@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSiteWReindexing
-import Mettapedia.TypeTheory.WiderContextualWAlgebras
+module
+
+public import Mettapedia.TypeTheory.ContextualSiteWReindexing
+public import Mettapedia.TypeTheory.WiderContextualWAlgebras
 
 /-!
 # Full contextual W algebras and folds across successor sites
@@ -10,6 +12,9 @@ constructor equation and equality of independently defined folds. Algebra
 values may occupy an arbitrary universe; the original tree carrier remains
 at its original bound and the raised tree carrier at its successor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

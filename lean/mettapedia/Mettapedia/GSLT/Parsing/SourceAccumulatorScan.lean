@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Parsing.SourceScanSegments
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.Parsing.SourceScanSegments
 
 /-!
 Replay laws for the original source scanner with an arbitrary accumulator.
@@ -6,6 +9,8 @@ A local transition never needs to reduce the preceding source history. The
 retained characters are explicit, so this interface also distinguishes source
 input from the text retained by comment handling.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,9 @@ structure Point where
   escaped : Bool
   started : Bool
   startLine : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr Point
 
 def Point.state (point : Point) (current : List Char) (forms : List (Nat × String)) : ScanState :=
   makeScanState point.line point.depth point.inComment point.inString point.escaped

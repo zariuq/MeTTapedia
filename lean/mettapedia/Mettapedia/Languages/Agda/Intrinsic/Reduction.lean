@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Intrinsic.Syntax
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Syntax
 
 /-!
 # Operational rules of the structural dependent core
@@ -9,6 +11,8 @@ not the old checker's weak-head strategy. Typed eta belongs to conversion,
 not to this untyped reduction relation. Global unfolding requires an admitted
 signature and is not part of this signature-free fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

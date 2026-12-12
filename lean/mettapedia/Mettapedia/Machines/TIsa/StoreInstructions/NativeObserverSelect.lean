@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardReuse
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverStep
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardReuse
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverStep
+
+@[expose] public section
 
 /-!
 # Selecting an all-solutions observer
@@ -131,3 +135,5 @@ theorem keep_roots {d : Descriptor} {before after : Native} {regs : Finset Regis
   exact ⟨held.descriptor.kept run (field 16 (by decide)) (field 17 (by decide)), held.words.kept run root⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverSelect
+
+end

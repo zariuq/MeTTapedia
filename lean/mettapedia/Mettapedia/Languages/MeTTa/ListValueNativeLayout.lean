@@ -1,4 +1,7 @@
-import Mettapedia.Logic.Unification.ListSpliceTerms
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.Unification.ListSpliceTerms
 
 /-!
 # Sealed list tags and public sequence views
@@ -15,6 +18,8 @@ evaluation machine. The negative raw-field example captures why an ordinary
 expression prepend is not a list-aware `cons-atom` implementation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.ListValueNativeLayout
@@ -27,19 +32,20 @@ variable {Leaf Var : Type}
 inductive Tag where
   | list
   | rest
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.ListValueNativeLayout.Tag
 
 /-- One root storage field. A public payload cannot be an internal tag. -/
 inductive Field (Leaf Var : Type) where
   | tag : Tag → Field Leaf Var
   | payload : Term Leaf Var → Field Leaf Var
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.ListValueNativeLayout.Field
 
 inductive Root (Leaf Var : Type) where
   | atom : Leaf → Root Leaf Var
   | var : Var → Root Leaf Var
   | expression : List (Field Leaf Var) → Root Leaf Var
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.ListValueNativeLayout.Root
 
 /-- Physical root fields, before requiring the open-spine invariant. -/
 def rawLayout : Term Leaf Var → Root Leaf Var
@@ -174,7 +180,8 @@ theorem list_layout_ne_expr (xs ys : List (Term Leaf Var)) :
 inductive SequenceKind where
   | expression
   | list
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.ListValueNativeLayout.SequenceKind
 
 def sequenceView : Term Leaf Var → Option (SequenceKind × List (Term Leaf Var))
   | .expr xs => some (.expression, xs)

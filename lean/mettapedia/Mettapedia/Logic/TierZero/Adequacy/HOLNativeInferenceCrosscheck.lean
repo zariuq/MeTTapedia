@@ -1,23 +1,31 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
-import Mettapedia.Languages.HOLLight.ExportReplay
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public meta import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public meta import Mettapedia.Languages.HOLLight.ExportReplay
 
 /-! Independent executable regression of graph-issued theorems against the
 HOL Light source primitives. The tree observations below belong solely to
 this comparison. They are never called by the native machine. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference.Crosscheck
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph
 
-private structure Trees where
+structure Trees where
   types : Array Ty
   terms : Array DBTerm
   named : Array SourceTerm
 
 /-- This fixture's external signature contains precisely the primitive type
 constructors and equality. Unknown symbol tokens refuse here. -/
-private def expand (g : Graph) : Option Trees := do
+def expand (g : Graph) : Option Trees := do
   let mut tys := #[]
   for k in g.types do
     let ty ← (do match k with
@@ -45,9 +53,9 @@ private def expand (g : Graph) : Option Trees := do
     ns := ns.push t
   return ⟨tys,ts,ns⟩
 
-private def term (d : Trees) (i : Id) : Option CanonicalTerm := d.terms[i]? >>= CanonicalTerm.ofDB?
+def term (d : Trees) (i : Id) : Option CanonicalTerm := d.terms[i]? >>= CanonicalTerm.ofDB?
 
-private def observe (d : Trees) (grants : Array Id) (p : Parts) : Option Theorem := do
+def observe (d : Trees) (grants : Array Id) (p : Parts) : Option Theorem := do
   let seq := ⟨(← p.hypotheses.mapM (term d)).toFinset,← term d p.conclusion⟩
   let support ← p.grants.mapM fun i => do return (⟨∅,← term d (← grants[i]?)⟩ : Sequent)
   if ok : support.all Sequent.isBoolB = true then
@@ -55,7 +63,7 @@ private def observe (d : Trees) (grants : Array Id) (p : Parts) : Option Theorem
       (List.all_eq_true.mp ok s (List.mem_toFinset.mp m)),seq⟩
   else none
 
-private def source (d : Trees) (grants : Array Id) : Primitive → List Theorem → Option RuleRequest
+def source (d : Trees) (grants : Array Id) : Primitive → List Theorem → Option RuleRequest
   | .refl i, [] => return .inference (.refl (← term d i))
   | .assume i, [] => return .inference (.assume (← term d i))
   | .axiom i, [] => return .axiom ⟨∅,← term d (← grants[i]?)⟩
@@ -74,11 +82,11 @@ private def source (d : Trees) (grants : Array Id) : Primitive → List Theorem 
     return .inference (.instType ms p)
   | _,_ => none
 
-private structure Run where
+structure Run where
   actual : State
   reference : Array Theorem := #[]
 
-private def audit (grants : Array Id) (s : Run) (i : Instruction) : Option Run := do
+def audit (grants : Array Id) (s : Run) (i : Instruction) : Option Run := do
   let before ← expand s.actual.graph
   let rq ← source before grants i.rule (← i.parents.mapM fun k => s.reference[k]?)
   let ax ← grants.toList.mapM fun t => do return (⟨∅,← term before t⟩ : Sequent)
@@ -103,12 +111,12 @@ structure Fixture where
   x : Id
   alternateRedex : Id
 
-private abbrev Build := StateT Graph Option
+abbrev Build := StateT Graph Option
 
-private def issue (op : Graph → Option (Graph × Id)) : Build Id :=
+def issue (op : Graph → Option (Graph × Id)) : Build Id :=
   fun g => (op g).map fun (out,id) => (id,out)
 
-private def inputs : Build (Id × Id × Id × Id × Id × Id × Id × Id × Id × Id) := do
+def inputs : Build (Id × Id × Id × Id × Id × Id × Id × Id × Id × Id) := do
   let b ← issue fun g => some (boolTy g)
   let a ← issue fun g => mkType g (.var (.global "A"))
   let fty ← issue fun g => mkArrow g b b

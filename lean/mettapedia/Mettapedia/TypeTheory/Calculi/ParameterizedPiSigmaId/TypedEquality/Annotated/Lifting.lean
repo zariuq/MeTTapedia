@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RootPreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Coherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.RootPreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Coherence
 
 /-!
 # Lifting derivations to the annotation: the Church–Curry correspondence
@@ -47,6 +49,8 @@ weak-head forms consumes: types lift (`lift_isType`) and equations of types lift
 **Rigid terms** (`CTm.eq_liftTm_of_lamFree`): a term whose erasure has no abstraction is the
 annotation of that erasure without domains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

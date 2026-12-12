@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedIdentitySampleKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedIdentitySampleKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
 
 /-!
 # Saturated Frontier for the Diagonal One-Sample Kernel
@@ -9,6 +11,8 @@ older diagonal one-sample shell.  Since the diagonal sampled kernel keeps both
 seed and live anchors equal to the identity, it is just the one-point instance
 of the identity-anchor sampled family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

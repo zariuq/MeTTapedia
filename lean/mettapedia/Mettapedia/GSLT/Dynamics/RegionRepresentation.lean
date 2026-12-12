@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.GSLT.Dynamics.CertifiedRepresentationPlanning
-import Mettapedia.Machines.ShapeCutComposition
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.GSLT.Dynamics.CertifiedRepresentationPlanning
+public import Mettapedia.Machines.ShapeCutComposition
 
 /-!
 # Representation routes and occurrence-preserving storage portfolios
@@ -12,6 +14,8 @@ chooses among reversible skeleton cuts without contracting duplicates.
 Selection is optimal for supplied catalogue scores only. Neither catalogue
 completeness nor physical memory optimality is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

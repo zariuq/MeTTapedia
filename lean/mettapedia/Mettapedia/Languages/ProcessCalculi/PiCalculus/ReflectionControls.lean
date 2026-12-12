@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.FrontierCompleteness
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ObservationBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.FrontierCompleteness
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ObservationBoundary
 
 /-!
 # Controls for exhaustive pi execution and native observations
@@ -12,6 +14,9 @@ contains it. Atomic canonical observations accept singleton name wrappers
 and reject the inaction-valued message. An atomic endpoint can nevertheless
 have a non-atomic predecessor in the full one-sort GSLT.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.ReflectionControls

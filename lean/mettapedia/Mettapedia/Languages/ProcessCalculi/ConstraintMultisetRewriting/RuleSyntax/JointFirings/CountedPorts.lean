@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupationCounting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupationCounting
 
 /-! # Counted observation of labelled occurrences
 
@@ -7,6 +9,9 @@ The rows of one label form a fibre. Takes are injections into the fibre; reads
 may alias other reads but not a take. The product counts concrete assignments,
 not distinct projected values. Grouping by labels never decides guards about
 unsolved variables or allocates fresh output identities. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CountedPorts
 open ResourceOccupationCounting

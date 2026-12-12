@@ -1,8 +1,30 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
-import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+public meta import Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
+import all Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Collection allocation source and execution
@@ -11,6 +33,9 @@ The source operations execute in the shared interpreted library. Its wire retain
 physical indices, explicit set retention, ordered selected values and residual.
 This module's execution statements are against the Lean PeTTa semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -66,11 +91,11 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open SpaceSemantics (Program Equation)
 open Eval BridgeKit
 
-private def selectionProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[5]'(by decide +kernel)).program
+def selectionProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[5]'(by decide +kernel)).program
 
 theorem selectionProof_source_quote : selectionProofSource = source.program := by rfl
 
-private def selectionObservedInheritedHeads : List String :=
+def selectionObservedInheritedHeads : List String :=
   ((selectionProofSource.equations.flatMap (fun row => CompleteExecution.sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(selectionProofSource.equations.map (·.head)).contains head)).eraseDups
 
@@ -86,23 +111,23 @@ theorem selectionProof_inherited_count : selectionObservedInheritedHeads.length 
   rw [selectionProofInheritedHeads_derived]
   decide +kernel
 
-private def selectionScopedMetadataEquations : List SpaceSemantics.Equation :=
+def selectionScopedMetadataEquations : List SpaceSemantics.Equation :=
   [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[65]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[120]'(by decide +kernel)]
 
-private def selectionPriorMetadataEquations : List SpaceSemantics.Equation :=
+def selectionPriorMetadataEquations : List SpaceSemantics.Equation :=
   []
 
-private def selectionScopedMetadataDeclarations : List Atom :=
+def selectionScopedMetadataDeclarations : List Atom :=
   [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[65]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[120]'(by decide +kernel)]
 
-private def selectionPriorMetadataDeclarations : List Atom :=
+def selectionPriorMetadataDeclarations : List Atom :=
   []
 
-private def selectionMetadataBase : Program where
+def selectionMetadataBase : Program where
   equations := selectionScopedMetadataEquations ++ selectionPriorMetadataEquations
   declarations := selectionScopedMetadataDeclarations ++ selectionPriorMetadataDeclarations
 

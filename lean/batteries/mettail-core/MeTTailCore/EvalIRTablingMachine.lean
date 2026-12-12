@@ -1,4 +1,9 @@
-import MeTTailCore.EvalIRMachine
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.EvalIRMachine
+
+@[expose] public section
 
 namespace MeTTailCore.EvalIRTablingMachine
 
@@ -39,7 +44,8 @@ inductive Fact where
   | open        : CallKey → Fact
   | active      : CallKey → Fact
   | driverReady : Fact
-deriving DecidableEq, Repr
+deriving @[expose] DecidableEq
+derive_repr_matchers _root_.MeTTailCore.EvalIRTablingMachine.Fact
 
 /-- A tabling-machine configuration is still a list-backed atom space. -/
 abbrev Config := List Fact

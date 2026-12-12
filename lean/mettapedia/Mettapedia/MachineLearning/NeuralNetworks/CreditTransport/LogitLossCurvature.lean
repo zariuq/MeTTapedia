@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CompositeTaskCurvature
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CompositeTaskCurvature
 
 /-!
 # Curvature certificates for logit losses
@@ -12,6 +14,8 @@ logits.  The construction is phrased along a line so that the same theorem can
 serve finite-dimensional categorical losses without choosing coordinates for
 the surrounding neural parameter space.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

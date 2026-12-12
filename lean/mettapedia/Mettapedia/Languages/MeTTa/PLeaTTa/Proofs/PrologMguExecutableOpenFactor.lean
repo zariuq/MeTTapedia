@@ -13,7 +13,12 @@ Main exports:
   unifyTopExact_open_factor_of_ordered_shared_alpha,
   unifyB_result_has_open_factor_of_ordered_shared_alpha
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguTopology
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguTopology
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguExecutableOpenFactor
 
@@ -497,17 +502,17 @@ theorem FreshenedClauseAlphaAgrees.unifyB_result_has_open_factor
 
 /-! ### Anti-vacuity: the factor remains open -/
 
-private def openWitnessX : LogicVar := .source "X"
+def openWitnessX : LogicVar := .source "X"
 
-private def openWitnessY : LogicVar := .source "Y"
+def openWitnessY : LogicVar := .source "Y"
 
-private def openWitnessAlpha : List (LogicVar × String) :=
+def openWitnessAlpha : List (LogicVar × String) :=
   [(openWitnessX, "X"), (openWitnessY, "Y")]
 
 private def openWitnessEquations : List (Term × Term) :=
   [(.variable openWitnessX, .variable openWitnessY)]
 
-private def openWitnessCanonical : TreeSubstitution :=
+def openWitnessCanonical : TreeSubstitution :=
   [(openWitnessX, .variable openWitnessY)]
 
 private theorem openWitnessShared :

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedRootRule
-import Mettapedia.GSLT.Compilation.EvaluationScopedPortDispatch
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedRootRule
+public import Mettapedia.GSLT.Compilation.EvaluationScopedPortDispatch
 
 /-! # Exact publication of a scoped root proposal with a live write grant
 
@@ -7,6 +9,9 @@ The dispatcher receives an occurrence and the inner port read by the
 scoped rule. Its actual issue operation returns a unique updated store on
 a grant and refuses on a denial. The admission proof checks both live reads.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedRootRule
 open Mettapedia.OSLF.Binding
@@ -16,7 +21,7 @@ open RuleDomains.ClosedValues (ground)
 open ScopedHeapTransfer (coded)
 open RulePositions (anywhere anywhere_exact)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
-private abbrev E := Extensions.identity.{0,0,0,0} ground
+abbrev E := Extensions.identity.{0,0,0,0} ground
 variable {S : Signature} {V : Type} {d : V → MetaArity S} {x : V} {A Γ Θ : Ctx S} {i : S.Srt}
 variable {O : Type} (hc : Presentation.Intrinsic.HeadPresentation (ScopedRuleUse.Ext S d))
 

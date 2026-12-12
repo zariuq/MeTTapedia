@@ -1,8 +1,12 @@
-import Mettapedia.Data.Nat.DoublingDivisionStep
+module
+
+public import Mettapedia.Data.Nat.DoublingDivisionStep
 
 /-! Exact arithmetic controls distinguish the divisor, quotient and
 remainder, including values beyond machine-word multiplication precision.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

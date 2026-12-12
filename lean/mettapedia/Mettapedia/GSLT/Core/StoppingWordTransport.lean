@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.StoppingMonitor
+module
+
+public import Mettapedia.GSLT.Core.StoppingMonitor
 
 /-! # Administrative moves, macro steps and stopping
 
@@ -7,6 +9,9 @@ source step. Substituting a word for each letter preserves verdicts at
 the ends of blocks. A transient success inside a block can be retained by
 recording acceptance before abstracting the block.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.StoppingMonitor.WordTransport
 

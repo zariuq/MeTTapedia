@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.SourceCursor
+module
+
+public import Mettapedia.Languages.Megalodon.SourceCursor
 
 /-!
 # Complete local graphs for protected source proofs
@@ -8,6 +10,8 @@ is established separately: protected proofs of the original inductive judgment
 produce admitted graphs, and admitted graphs reconstruct those original proofs.
 The guard is therefore a representation boundary, not a replacement logic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingTransitionRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawUnify
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingTransitionRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawUnify
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+
+@[expose] public section
 
 /-!
 # Coherent renaming through indexed offers and their consumers
@@ -204,3 +208,5 @@ theorem capture_renamed {p : Equiv.Perm String} {first second : Profile}
 #print axioms capture_renamed
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawUnify
+
+end

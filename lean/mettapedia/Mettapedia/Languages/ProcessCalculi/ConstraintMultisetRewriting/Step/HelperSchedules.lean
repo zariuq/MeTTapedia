@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRightEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRightEffects
 
 /-!
 # Typed interleavings of two complete source-local helper runs
@@ -7,6 +9,8 @@ The schedule retains the source event on each side. Its plan stores actual
 joint admission at every prefix. Interpretation constructs a native run and
 an endpoint isomorphism; neither is supplied as an assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

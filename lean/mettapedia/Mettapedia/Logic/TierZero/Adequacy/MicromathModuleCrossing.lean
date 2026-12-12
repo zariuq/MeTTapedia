@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.Corpus.MicromathKernel
-import Mettapedia.GSLT.LanguageDef.CollectionReadRelation
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.Logic.TierZero.Adequacy.MicromathFrames
+module
+
+public import Mettapedia.GSLT.Corpus.MicromathKernel
+public meta import Mettapedia.GSLT.Corpus.MicromathKernel
+public import Mettapedia.GSLT.LanguageDef.CollectionReadRelation
+public meta import Mettapedia.GSLT.LanguageDef.CollectionReadRelation
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public meta import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.Logic.TierZero.Adequacy.MicromathFrames
+public meta import Mettapedia.Logic.TierZero.Adequacy.MicromathFrames
 
 /-! # Authored `MicromathKernel.module` fresh-allocation crossing and `DeclHistory` correspondence
 
@@ -18,6 +24,9 @@ This module closes the authored `.module` crossing for `MicromathKernel.module`:
 4. End-to-end execution controls tying authored module runs directly to `MicromathTransport`
    (`replayStream`, `checkCertificate_forces`, `checkCertificate_conservative`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,7 +47,7 @@ open Mettapedia.Logic.TierZero.Adequacy.MicromathTransport
 def symAtom (k : Nat) : String :=
   String.ofList ('s' :: 'y' :: 'm' :: '_' :: List.replicate k 'a')
 
-private def decodeAs : List Char → Option Nat
+def decodeAs : List Char → Option Nat
   | [] => some 0
   | 'a' :: rest => (decodeAs rest).map Nat.succ
   | _ => none

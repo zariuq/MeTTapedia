@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.MQCalculus
-import Mettapedia.Languages.ProcessCalculi.MORK.MORKCommBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.MQCalculus
+public import Mettapedia.Languages.ProcessCalculi.MORK.MORKCommBridge
 
 /-!
 # MQ-Calculus Interoperability Bridges
@@ -10,6 +12,8 @@ with the existing MORK binary-fold semantics.
 This module is intentionally theorem-only: it reuses already-proven bridges
 without introducing duplicate operational definitions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 

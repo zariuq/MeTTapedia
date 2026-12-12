@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramSource
 
 /-!
 # Adequacy of the program core on the step, determinism, and administrative termination
@@ -16,6 +18,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Prog
   rules (lookup, pushing frames, forming values) strictly decrease a measure; only β, let binding,
   activation, choice, effects, suspension and definitions are not administrative.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

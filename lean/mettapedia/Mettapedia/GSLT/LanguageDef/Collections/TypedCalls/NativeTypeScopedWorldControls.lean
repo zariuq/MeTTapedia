@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedWorld
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReadControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedWorld
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReadControls
 
 /-! # Scope, world and unfinished-run controls for recursive inference -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

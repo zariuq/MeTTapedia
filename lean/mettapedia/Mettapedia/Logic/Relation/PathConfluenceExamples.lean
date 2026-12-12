@@ -1,4 +1,7 @@
-import Mettapedia.Logic.Relation.PathConfluence
+module
+
+public import Mettapedia.Logic.Relation.PathConfluence
+public meta import Mettapedia.Logic.Relation.PathConfluence
 
 /-!
 # Nondegenerate computed path joins and a divergent fork
@@ -8,6 +11,9 @@ The joining algorithm computes a rectangle while retaining distinct orders of
 increment. A terminal fork has no such operation, so the construction's input
 cannot be replaced by arbitrary local transitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

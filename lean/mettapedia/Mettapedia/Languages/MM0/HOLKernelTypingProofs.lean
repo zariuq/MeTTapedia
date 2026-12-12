@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelTypingRules
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTypingRules
 
 /-!
 # Checked HOL typing proofs in the maintained MM0 theory
@@ -8,6 +10,9 @@ conclusion. Applications retain the declaration's argument order and ordered
 premise proofs. Abstraction and quantification require complete occurrence
 independence of their context and type arguments from the bound variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -90,7 +95,7 @@ def abstractionTyping (signature : Signature sorts terms)
     simp [Rule.declaration, typed, entails, hasType, conjunction, functionType, applySymbol,
       Preterm.applyArgs, Preterm.substitute, Substitution.ofList]
 
-private def constantTyping (signature : Signature sorts terms)
+def constantTyping (signature : Signature sorts terms)
     (rules : Rules theorems signature.symbol signature.ids)
     (rule : Rule) (symbol : Symbol)
     (schema : rule.declaration signature.symbol signature.ids =
@@ -127,7 +132,7 @@ def falsityTyping (signature : Signature sorts terms)
   constantTyping (definitions := definitions) (hypotheses := hypotheses)
     signature rules .falsity .falsity rfl antecedent antecedentSorted
 
-private def binaryTyping (signature : Signature sorts terms)
+def binaryTyping (signature : Signature sorts terms)
     (rules : Rules theorems signature.symbol signature.ids)
     (rule : Rule) (symbol : Symbol)
     (schema : rule.declaration signature.symbol signature.ids = binaryDeclaration signature.symbol signature.ids symbol)
@@ -232,7 +237,7 @@ def equalityTyping (signature : Signature sorts terms)
     simp [Rule.declaration, typed, entails, hasType, boolType, applySymbol,
       Preterm.applyArgs, Preterm.substitute, Substitution.ofList]
 
-private def quantifierTyping (signature : Signature sorts terms)
+def quantifierTyping (signature : Signature sorts terms)
     (rules : Rules theorems signature.symbol signature.ids)
     (rule : Rule) (symbol : Symbol)
     (schema : rule.declaration signature.symbol signature.ids = quantifierDeclaration signature.symbol signature.ids symbol)

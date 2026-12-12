@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RelationCapturedRoots
+module
+
+public import Mettapedia.Machines.RelationCapturedRoots
 
 /-!
 # Native metadata is a separate lifetime from the terms it enumerates
@@ -14,6 +16,8 @@ Native pointer access and the runtime's lease/registration mechanisms must
 realize the supplied protections; no C allocator or synchronization proof is
 claimed by these finite-heap laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

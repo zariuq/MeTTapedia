@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationRetryCursor
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAlignedEquationPublication
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationRetryCursor
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAlignedEquationPublication
 
 /-! # Independently named native offers at the original call boundary
 Check the complete order once. Only private syntax and binding names are
 transported; the slot, rank, destination and raw declaration stay literal.
 The resulting word can enter the ordinary retained-retry law. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEAlignedRetryOrigins
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

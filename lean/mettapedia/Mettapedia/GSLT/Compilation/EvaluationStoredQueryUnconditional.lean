@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySource
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationCommit
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySource
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationCommit
 
 /-! # The existing unconditional program as the zero-premise case
 
@@ -7,6 +9,9 @@ Query receipts keep the fact identities used for premise evaluation.
 An unconditional receipt already keeps the left-matching binding. The
 comparison projects the latter onto the common address and result fields.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

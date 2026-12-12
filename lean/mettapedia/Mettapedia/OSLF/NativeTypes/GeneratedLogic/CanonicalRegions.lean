@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
 
 /-!
 # Closed regions modulo equations
@@ -41,6 +43,9 @@ forward, singletons, fixed points and the connectives (`Formula.behaviouralForwa
   `identity_coherent`). A language with equations needs a canonicalizer for them and a proof of
   coherence for its rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

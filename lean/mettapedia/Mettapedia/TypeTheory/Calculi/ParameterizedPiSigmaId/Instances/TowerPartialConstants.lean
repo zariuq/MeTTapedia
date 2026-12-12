@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # The witness is necessary
@@ -8,6 +10,8 @@ Over the cumulative tower, `Π (X : U₀). X` is a closed type with no closed
 inhabitant of the tower itself. Adding a constant at that type makes the type
 inhabited, by the constant itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

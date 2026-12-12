@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.FirstPassageComparison
-import Mettapedia.ProbabilityTheory.Hypercube.RectangularFirstPassage
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.FirstPassageComparison
+public import Mettapedia.ProbabilityTheory.Hypercube.RectangularFirstPassage
 
 /-! # Unbounded reachability under rectangular transition uncertainty
 
@@ -9,6 +11,8 @@ eventual hit probabilities are attained by deterministic stationary choices.
 The maximizing argument uses strict policy improvement to prevent an
 arbitrary Bellman tie from selecting a nonterminating loop.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.RectangularEventual
 

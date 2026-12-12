@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneComposition
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneEvaluation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneComposition
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneEvaluation
 
 /-!
 # Independent fixed-point meaning of arbitrary checked native operators
@@ -9,6 +11,9 @@ pre-fixed or post-fixed guard. Hereditary monotonicity is earned by the
 checked native proposition. Complete predicate naming proves the converse
 inequalities against the independently defined lattice fixed points.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

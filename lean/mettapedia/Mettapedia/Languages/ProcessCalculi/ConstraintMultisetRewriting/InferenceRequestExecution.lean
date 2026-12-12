@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaKernel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaKernel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
 
 /-!
 # Ordinary clients post data and the same kernel executes an inference request
@@ -11,6 +13,9 @@ realized by an ordinary client-post step followed by the existing kernel's
 ordinary consume/read/produce step. Earlier occurrences are retained and
 multiple premise positions may read the same physical occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

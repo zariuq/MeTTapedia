@@ -1,5 +1,38 @@
-import Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderAuthority
-import Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderAuthority
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
+
+public meta import Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderAuthority
+import all Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderAuthority
+public meta import Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
+import all Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The decidable atomless first-order authority inside ultrainfinitist MSO
@@ -162,9 +195,9 @@ def strictNonzeroPart {arity : Nat}
     (.conjunction (below small large)
       (.negation (termEquation small large)))
 
-private def outerElement : Term (Fin 1) := .atom 0
-private def innerPart : Term (Fin 2) := .atom 0
-private def innerElement : Term (Fin 2) := .atom (Fin.succ 0)
+def outerElement : Term (Fin 1) := .atom 0
+def innerPart : Term (Fin 2) := .atom 0
+def innerElement : Term (Fin 2) := .atom (Fin.succ 0)
 
 @[simp] private theorem eval_outerElement
     {B : Type u} [BooleanAlgebra B] (element : B) :
@@ -370,3 +403,5 @@ theorem no_firstOrder_formula_represents_existsUFAx :
 #print axioms no_firstOrder_formula_represents_existsUFAx
 
 end Mettapedia.GSLT.LanguageDef.AtomlessBooleanMSOSemanticBridge
+
+end

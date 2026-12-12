@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Lean.Lean4LeanEnvironmentGrowth
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
-import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
+module
+
+public import Mettapedia.Languages.Lean.Lean4LeanEnvironmentGrowth
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
+public import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
 
 /-!
 # Directed Lean reduction as a GSLT and OSLF/NTT input
@@ -24,6 +26,9 @@ Lean4Lean's current `WHRed` and executable environment-verification crowns
 depend on unfinished metatheory, so they are comparison candidates rather
 than imported authority here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Lean4LeanDirectedReduction
 

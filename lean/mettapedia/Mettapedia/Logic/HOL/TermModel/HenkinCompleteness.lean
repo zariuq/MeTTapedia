@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.TermModel.Fundamental
-import Mettapedia.Logic.HOL.ClassicalWorld
-import Mettapedia.Logic.HOL.Semantics.Extensionality
+module
+
+public import Mettapedia.Logic.HOL.TermModel.Fundamental
+public import Mettapedia.Logic.HOL.ClassicalWorld
+public import Mettapedia.Logic.HOL.Semantics.Extensionality
 
 /-!
 # Classical Henkin completeness for HOL
@@ -14,6 +16,8 @@ gives **Henkin completeness in model-existence form**:
 
 This is Henkin's 1950 theorem for the theory of types, here machine-verified.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace ClosedTheorySet

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExtraction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExtraction
 
 /-! Admission controls distinguish source fuel, probe work, row support and
 the declared observer. Different relation names use the same proved family. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
 
 /-! Snapshot operations depend on program state and an ordered population
 of stored frames. Equivalent frames may share a handle without conflating
 handle identity or rolling back the current program state. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

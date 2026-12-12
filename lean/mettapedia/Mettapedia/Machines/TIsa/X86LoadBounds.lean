@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.X86SubImmediate
-import Mettapedia.Machines.TIsa.X86DwordLoad
-import Mettapedia.Machines.TIsa.X86BranchCondition
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86FrameArithmetic
+module
+
+public import Mettapedia.Machines.TIsa.X86SubImmediate
+public import Mettapedia.Machines.TIsa.X86DwordLoad
+public import Mettapedia.Machines.TIsa.X86BranchCondition
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86FrameArithmetic
 
 /-!
 # Shared observation records for t-ISA bounds checks
@@ -15,6 +17,9 @@ region-descriptor and pointer facts at a fetch position with an explicit image
 extent, the readable data word of a U32 load, the handler table and the
 unsigned-above flag sense used by the range test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

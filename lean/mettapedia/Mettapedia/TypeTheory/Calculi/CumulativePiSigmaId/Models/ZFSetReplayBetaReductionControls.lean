@@ -1,7 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayVariableMembership
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayApplicationComparisonControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayVariableMembership
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayApplicationComparisonControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayInterpretationControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Prelude
 
 /-!
 # Executing root beta contraction on retained certificates
@@ -11,6 +15,9 @@ universe domains, cumulative result wrappers, and capture-avoiding returned
 closures. An ignored ill-typed argument demonstrates why successful mechanical
 contraction, even to an accepted reduct, does not authorize the source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -109,10 +116,10 @@ theorem pair_certificates_coherent (h : CofinalInaccessibles.{u})
 
 end PairProgram
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev ground {n : Nat} : Tower.Tm n := .head .legacyGround
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev ground {n : Nat} : Tower.Tm n := .head .legacyGround
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 namespace CumulativeResult
 

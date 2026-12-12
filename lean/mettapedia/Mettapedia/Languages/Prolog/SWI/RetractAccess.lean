@@ -1,4 +1,8 @@
-import Mettapedia.Machines.GracePeriodPins
+module
+
+public import Mettapedia.Machines.GracePeriodPins
+
+@[expose] public section
 
 set_option autoImplicit false
 

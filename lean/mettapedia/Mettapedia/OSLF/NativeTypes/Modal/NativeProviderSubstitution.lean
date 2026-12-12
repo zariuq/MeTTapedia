@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalAdmission
-import Mettapedia.OSLF.NativeTypes.Modal.NativeContextualSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalAdmission
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeContextualSubstitution
 
 /-!
 # Fixed closed providers under ambient substitution
@@ -9,6 +11,9 @@ ambient substitution, including values with nested binders. Ordered provider
 rows and their original indices remain unchanged. These are forward data and
 typing laws; they do not infer that unmatched queries stay unmatched.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -85,11 +85,15 @@ Bridge to FOET (Foundations of Ethics) ontology:
 - Kant, "Groundwork of the Metaphysics of Morals" (1785)
 -/
 
-import Mettapedia.CognitiveArchitecture.Values.Basic
-import Mettapedia.CognitiveArchitecture.Values.SchwartzValues
-import Mettapedia.CognitiveArchitecture.Values.MoralFoundations
-import Mettapedia.CognitiveArchitecture.Values.DeontologicalLayer
-import Mettapedia.CognitiveArchitecture.Values.RelationalValues
-import Mettapedia.CognitiveArchitecture.Values.TemporalValues
-import Mettapedia.CognitiveArchitecture.Values.MetaValues
-import Mettapedia.CognitiveArchitecture.Values.FOETBridge
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
+public import Mettapedia.CognitiveArchitecture.Values.SchwartzValues
+public import Mettapedia.CognitiveArchitecture.Values.MoralFoundations
+public import Mettapedia.CognitiveArchitecture.Values.DeontologicalLayer
+public import Mettapedia.CognitiveArchitecture.Values.RelationalValues
+public import Mettapedia.CognitiveArchitecture.Values.TemporalValues
+public import Mettapedia.CognitiveArchitecture.Values.MetaValues
+public import Mettapedia.CognitiveArchitecture.Values.FOETBridge
+
+@[expose] public section

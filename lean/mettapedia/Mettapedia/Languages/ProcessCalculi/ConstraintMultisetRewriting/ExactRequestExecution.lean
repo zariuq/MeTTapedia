@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
 
 /-!
 # Physical execution of an exact locally computed request result
@@ -10,6 +12,9 @@ preserve duplicates; the construction does not classify data as proof or grant
 publication authority. Its caller must still provide the installed activation
 and output permissions of the actual authority system.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

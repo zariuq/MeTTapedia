@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
+public import Mettapedia.GSLT.LanguageDef.CaptureScope
 
 /-!
 # Controls of totality
@@ -12,7 +15,11 @@ import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
   - `askingUnder_steps`: a query's argument holds a binder; `Under(λ.a)` steps to `λ.a`.
   - `hidingFresh_steps`: a freshness test reads a term with a bag, its rest one the left side matched; `Hide(m, {a, b})`
     steps to `{a, b}`.
-  - `substituting_steps`: a query's argument is an explicit substitution; `Sub(c[a])` steps to `c`.
+  - `substituting_steps`: a query's argument is an explicit substitution, `Sub(x) ~> b` when `x = b[v]`; `Sub(c[a])`
+    steps to `c`. The rule moves `b` out from under the substitution's binder, and the compiled clause lowers it there,
+    as the reference does. `substituting_needs_lowering` shows why the rule needs lowering, not a copy: an outer
+    reference in `b` moves from index 1 to 0 (`substituting_lowers`: `Sub(f(#1)[a])` steps to `f(#0)`), and a `b` that
+    uses the substituted variable has no reduct (`substituting_refuses_binder_use`: no step from `Sub(f(#0)[a])`).
   - `collapsingSoups_compiles`: an equation one orientation of which leaves a rest unbound compiles through the other.
     The unbound orientation has no clauses, so its shape is not read (`collapseBackward_refused` shows that shape alone
     would be refused).
@@ -27,6 +34,16 @@ import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
     its compiled triple reads it by the capture convention; it is not compilable.
   - `declaring_untyped` (negative): over no grammar, a declared equation is typed nowhere and refused as untyped
     (`equationUntyped`); the presentation does not validate, and it is not compilable.
+* **A step premise and the depth at which it steps** (`premiseStepDepths`).
+  - `stepInPlace_compiles` (positive): `Abs(λ.t) ~> Abs(λ.u)` when `t ~> u`, its source read where it was captured, is
+    well-formed and compilable.
+  - `stepUnder_not_wellFormed` (negative): with the source `G(t)`, stepped at depth zero, shallower than `t`'s capture,
+    a typing of the premise at its step depth would give `t` the empty scope, so the rule is not well-formed.
+  - `stepUnder_lowers` (positive) and `stepUnder_refuses_binder_use` (negative): the compiler reads the same rule by the
+    capture convention, as the reference does. `Abs(λ.G(a))` steps to `Abs(λ.H(a))`, `t`'s value lowered to the
+    premise's depth; `Abs(λ.G(#0))` takes no step, its value naming the binder it would leave.
+  - `stepUnderScoped_steps` (positive): the same step under one declared binder steps at `t`'s capture; it is
+    well-formed and compilable, and `Abs(λ.G(#0))` steps to `Abs(λ.H(#0))`.
 * **Shapes the compiler refuses, which are not compilable or not well-formed** (each with its refusal):
   - `binderSides_not_compilable`: an equation both of whose sides are binders, so its sides determine no sort; it is
     well-formed, and not compilable;
@@ -38,6 +55,9 @@ import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
   `rho_compilable`), so totality applies to it (`rho_total`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
@@ -46,7 +66,7 @@ namespace Mettapedia.GSLT.Compilation.Uniform.TotalityControls
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step checkStep_eq_some_iff)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step checkStep_eq_some_iff ruleReduct? captureSites premiseStepDepth?)
 open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext)
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
@@ -68,6 +88,23 @@ def vec (items : List Pattern) : Pattern := .collection .vec items none
 
 /-- A constant. -/
 def atom (label : String) : Pattern := .apply label []
+
+/-! ## An explicit premise's result sort -/
+
+open Mettapedia.GSLT.LanguageDef.SortedRewritingControls (rhoTyped commSource commTarget)
+
+private theorem rho_communication_premise_sorted :
+    WellFormedCheck.checkPremiseTypingAt rhoTyped [] .empty [] []
+      (.scopedStep (.root TypeExpr.proc commSource commTarget)) = true := by
+  decide +kernel
+
+private theorem rho_communication_wrong_sort_refused :
+    WellFormedCheck.checkPremiseTypingAt rhoTyped [] .empty [] []
+      (.scopedStep (.root TypeExpr.name commSource commTarget)) = false := by
+  decide +kernel
+
+#print axioms rho_communication_premise_sorted
+#print axioms rho_communication_wrong_sort_refused
 
 /-! ## A bag rest bound whole, spliced into a request -/
 
@@ -228,7 +265,9 @@ def substitutingQuery : RewriteRule where
 def substituting : LanguageDef := { LanguageDef.empty "substituting" with rewrites := [substitutingQuery] }
 
 /-- **Positive**: `Sub(c[a])` steps to `c`: the request instantiates the substitution, as the source's request does,
-and the argument is matched against the row structurally; the compiled program derives the step. -/
+and the argument is matched against the row structurally. `b` is captured under the binder of the explicit
+substitution `b[v]` and used outside it, so the compiled clause lowers its value past that binder, as the reference
+step does; the compiled program derives the step. -/
 theorem substituting_steps : ∃ program, clausesOf substituting [] = .ok program ∧
     Step RelationEnv.empty substituting (.apply "Sub" [.subst (atom "c") (atom "a")]) (atom "c") ∧
     Derives (premiseRelations RelationEnv.empty substituting) program stepRelation
@@ -241,6 +280,229 @@ theorem substituting_steps : ∃ program, clausesOf substituting [] = .ok progra
   exact ⟨program, computed, stepped, (derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, stepped⟩⟩
+
+/-- The final bindings of `Sub(b[a])`: the query binds `b` under the substitution's binder. -/
+def substitutionBindings (b : Pattern) : Bindings := [("v", atom "a"), ("b", b), ("x", .subst b (atom "a"))]
+
+/-- **Why the rule needs lowering, not a copy.** With `b := f(#1)`, a reference to a binder outside the substitution,
+the rule's reduct lowers `b` past the substitution's binder to `f(#0)`; an unlowered copy, as the compiler's clause read
+the rule before, gives `f(#1)`, a reference to the wrong binder. With `b := f(#0)`, which uses the substituted variable,
+the rule has no reduct; the copy gives `f(#0)`, which captures the reference. -/
+theorem substituting_needs_lowering :
+    ruleReduct? substitutingQuery (substitutionBindings (.apply "f" [.bvar 1])) = some (.apply "f" [.bvar 0]) ∧
+      applyBindings (substitutionBindings (.apply "f" [.bvar 1])) substitutingQuery.right = .apply "f" [.bvar 1] ∧
+      ruleReduct? substitutingQuery (substitutionBindings (.apply "f" [.bvar 0])) = none ∧
+      applyBindings (substitutionBindings (.apply "f" [.bvar 0])) substitutingQuery.right = .apply "f" [.bvar 0] := by
+  decide +kernel
+
+/-- `Sub(b[a])`. -/
+def substitutedAt (b : Pattern) : Pattern := .apply "Sub" [.subst b (atom "a")]
+
+/-- **Positive, a value lowered**: in `Sub(f(#1)[a])`, `b := f(#1)` refers to a binder outside the substitution. The
+rule lowers it past the substitution's binder to `f(#0)`, and the compiled program derives exactly that step, not the
+copy `f(#1)`. -/
+theorem substituting_lowers : ∃ program, clausesOf substituting [] = .ok program ∧
+    Step RelationEnv.empty substituting (substitutedAt (.apply "f" [.bvar 1])) (.apply "f" [.bvar 0]) ∧
+    Derives (premiseRelations RelationEnv.empty substituting) program stepRelation
+      (encode (substitutedAt (.apply "f" [.bvar 1]))) (encode (.apply "f" [.bvar 0])) := by
+  obtain ⟨program, computed⟩ : ∃ program, clausesOf substituting [] = .ok program := ⟨_, rfl⟩
+  have stepped : Step RelationEnv.empty substituting (substitutedAt (.apply "f" [.bvar 1])) (.apply "f" [.bvar 0]) :=
+    ⟨.rule 0 [("x", .subst (.apply "f" [.bvar 1]) (atom "a"))] [.base (substitutionBindings (.apply "f" [.bvar 1]))],
+      (checkStep_eq_some_iff _ substituting _).mp (by decide +kernel)⟩
+  exact ⟨program, computed, stepped, (derives_step_iff (empty_dataRows _)
+    (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
+    (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, stepped⟩⟩
+
+/-- **Negative, a value that uses the binder**: in `Sub(f(#0)[a])`, `b := f(#0)` uses the substituted variable, so the
+rule has no reduct there. The reference does not step `Sub(f(#0)[a])`, and the compiled program derives no step from
+it: its lowering of `b` fails. -/
+theorem substituting_refuses_binder_use {program : List DemandTransformation.Clause}
+    (computed : clausesOf substituting [] = .ok program) :
+    (∀ t, ¬ Step RelationEnv.empty substituting (substitutedAt (.apply "f" [.bvar 0])) t) ∧
+      ∀ w, ¬ Derives (premiseRelations RelationEnv.empty substituting) program stepRelation
+        (encode (substitutedAt (.apply "f" [.bvar 0]))) w := by
+  have none_ : ∀ t, ¬ Step RelationEnv.empty substituting (substitutedAt (.apply "f" [.bvar 0])) t := by
+    intro t stepped
+    rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.step_iff_mem_of_enough (fuel := 1) (by decide +kernel)] at stepped
+    have empty : (Mettapedia.OSLF.MeTTaIL.ReferenceStep.stepsAt RelationEnv.empty substituting 1
+        (substitutedAt (.apply "f" [.bvar 0]))).map (·.2) = [] := by decide +kernel
+    rw [empty] at stepped
+    exact List.not_mem_nil stepped
+  refine ⟨none_, fun w derived => ?_⟩
+  obtain ⟨t, -, step⟩ := (derives_step_iff (empty_dataRows _)
+    (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
+    (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mp derived
+  exact none_ t step
+
+/-! ## A step premise and the depth at which it steps -/
+
+/-- An abstraction `Abs(λ.body)` over terms of sort `T`. -/
+def absRule : GrammarRule :=
+  { label := "Abs", category := "T", params := [.abstraction "body" (.arrow (.base "T") (.base "T"))],
+    syntaxPattern := [] }
+
+/-- A unary constructor `G(x)` of sort `T`. -/
+def gRule : GrammarRule := { label := "G", category := "T", params := [.simple "x" (.base "T")], syntaxPattern := [] }
+
+/-- A unary constructor `H(x)` of sort `T`. -/
+def hRule : GrammarRule := { label := "H", category := "T", params := [.simple "x" (.base "T")], syntaxPattern := [] }
+
+/-- `G(x) ~> H(x)`. -/
+def gToH : RewriteRule where
+  name := "gToH"
+  typeContext := [("x", .base "T")]
+  premises := []
+  left := .apply "G" [.fvar "x"]
+  right := .apply "H" [.fvar "x"]
+
+/-- `Abs(λ.t) ~> Abs(λ.u)` when `t ~> u`: the premise's source is `t` itself. -/
+def stepInPlace : RewriteRule where
+  name := "stepInPlace"
+  typeContext := [("t", .base "T"), ("u", .base "T")]
+  premises := [.congruence (.fvar "t") (.fvar "u")]
+  left := .apply "Abs" [.lambda none (.fvar "t")]
+  right := .apply "Abs" [.lambda none (.fvar "u")]
+
+def steppingInPlace : LanguageDef :=
+  { LanguageDef.empty "steppingInPlace" with
+    types := [{ name := "T" }], terms := [absRule, gRule], rewrites := [stepInPlace] }
+
+/-- **Positive**: `Abs(λ.t) ~> Abs(λ.u)` when `t ~> u`. The premise steps where its source `t` was captured, under the
+binder above both its endpoints, and is typed there: the rule is well-formed and compilable, and its clauses are
+computed. -/
+theorem stepInPlace_compiles : WellFormed [] steppingInPlace ∧ Compilable steppingInPlace ∧
+    ∃ program, clausesOf steppingInPlace [] = .ok program := by
+  have wellFormed : WellFormed [] steppingInPlace := wellFormed_of_check (by decide_cbv)
+  have compilable : Compilable steppingInPlace := compilable_iff_check.mpr (by decide_cbv)
+  exact ⟨wellFormed, compilable, clausesOf_total wellFormed compilable []⟩
+
+/-- `Abs(λ.G(t)) ~> Abs(λ.u)` when `G(t) ~> u`: the premise's source is a term holding `t`. -/
+def stepUnder : RewriteRule where
+  name := "stepUnder"
+  typeContext := [("t", .base "T"), ("u", .base "T")]
+  premises := [.congruence (.apply "G" [.fvar "t"]) (.fvar "u")]
+  left := .apply "Abs" [.lambda none (.apply "G" [.fvar "t"])]
+  right := .apply "Abs" [.lambda none (.fvar "u")]
+
+def steppingUnder : LanguageDef :=
+  { LanguageDef.empty "steppingUnder" with
+    types := [{ name := "T" }], terms := [absRule, gRule, hRule], rewrites := [stepUnder, gToH] }
+
+/-- The step of `G(t)` to `u` under one declared binder of sort `T`. -/
+def underOneBinder : ScopedStepPremise where
+  binders := [.base "T"]
+  resultType := .base "T"
+  source := .apply "G" [.fvar "t"]
+  target := .fvar "u"
+
+/-- `Abs(λ.G(t)) ~> Abs(λ.u)` when `G(t) ~> u` under one declared binder. -/
+def stepUnderScoped : RewriteRule where
+  name := "stepUnderScoped"
+  typeContext := [("t", .base "T"), ("u", .base "T")]
+  premises := [.scopedStep underOneBinder]
+  left := .apply "Abs" [.lambda none (.apply "G" [.fvar "t"])]
+  right := .apply "Abs" [.lambda none (.fvar "u")]
+
+def steppingUnderScoped : LanguageDef :=
+  { LanguageDef.empty "steppingUnderScoped" with
+    types := [{ name := "T" }], terms := [absRule, gRule, hRule], rewrites := [stepUnderScoped, gToH] }
+
+/-- **The depths at which the premises step**: `t ~> u` at `t`'s capture under `Abs`'s binder; `G(t) ~> u` at depth
+zero, its source a term; the same step under one declared binder at depth one; a relation query at none. -/
+theorem premiseStepDepths :
+    premiseStepDepth? (captureSites stepInPlace) (.congruence (.fvar "t") (.fvar "u")) = some 1 ∧
+      premiseStepDepth? (captureSites stepUnder) (.congruence (.apply "G" [.fvar "t"]) (.fvar "u")) = some 0 ∧
+      premiseStepDepth? (captureSites stepUnderScoped) (.scopedStep underOneBinder) = some 1 ∧
+      premiseStepDepth? (captureSites takeWhole)
+        (.relationQuery "eq" [.fvar "x", .collection .hashBag [.fvar "p"] (some "m")]) = none := by
+  decide +kernel
+
+/-- `Abs(λ.G(a))`: the source's value is closed. -/
+def closedUnder : Pattern := .apply "Abs" [.lambda none (.apply "G" [atom "a"])]
+
+/-- `Abs(λ.G(#0))`: the source's value names `Abs`'s binder. -/
+def boundUnder : Pattern := .apply "Abs" [.lambda none (.apply "G" [.bvar 0])]
+
+/-- **Negative**: `Abs(λ.G(t)) ~> Abs(λ.u)` when `G(t) ~> u` is not well-formed, against any relation signatures. Its
+premise steps at depth zero, so a typing of it is under no binder, where `t` would have the empty scope; the left side
+captures `t` under `Abs`'s binder. -/
+theorem stepUnder_not_wellFormed (signatures : List LogicRelationDecl) : ¬ WellFormed signatures steppingUnder := by
+  intro wellFormed
+  obtain ⟨scope, type, sorted⟩ := (wellFormed.rules stepUnder List.mem_cons_self).sorted
+  obtain ⟨binders, typed, -, atDepth⟩ := sorted.premisesTyped _ List.mem_cons_self
+  have shallow : binders.length = 0 := atDepth 0 (Option.mem_def.mpr (by decide +kernel))
+  cases typed with
+  | congruence stepTyped =>
+      have captured : (scope "t").length = 1 :=
+        Mettapedia.GSLT.LanguageDef.CaptureScope.ScopedHasType.captureDepth_length sorted.typed.left
+          (by decide +kernel)
+      have read : (scope "t").length = binders.length :=
+        Mettapedia.GSLT.LanguageDef.CaptureScope.ScopedHasType.captureDepth_length stepTyped.sourceTyped
+          (by simp [captureDepth, captureDepthList])
+      omega
+
+/-- **Positive**: the compiler reads `stepUnder` by the capture convention, and the rule is compilable. At
+`Abs(λ.G(a))`, `t`'s value `a` is lowered from `t`'s capture to the premise's depth unchanged, `G(a)` steps to `H(a)`,
+and the compiled program derives the step to `Abs(λ.H(a))`. -/
+theorem stepUnder_lowers : Compilable steppingUnder ∧ ∃ program, clausesOf steppingUnder [] = .ok program ∧
+    Step RelationEnv.empty steppingUnder closedUnder (.apply "Abs" [.lambda none (.apply "H" [atom "a"])]) ∧
+    Derives (premiseRelations RelationEnv.empty steppingUnder) program stepRelation (encode closedUnder)
+      (encode (.apply "Abs" [.lambda none (.apply "H" [atom "a"])])) := by
+  obtain ⟨program, computed⟩ : ∃ program, clausesOf steppingUnder [] = .ok program := ⟨_, rfl⟩
+  have stepped : Step RelationEnv.empty steppingUnder closedUnder
+      (.apply "Abs" [.lambda none (.apply "H" [atom "a"])]) := by
+    have listed : (.apply "Abs" [.lambda none (.apply "H" [atom "a"])] : Pattern) ∈
+        (Mettapedia.OSLF.MeTTaIL.ReferenceStep.stepsAt RelationEnv.empty steppingUnder 2 closedUnder).map (·.2) := by
+      decide +kernel
+    obtain ⟨⟨witness, _⟩, member, rfl⟩ := List.mem_map.mp listed
+    exact ⟨witness, Mettapedia.OSLF.MeTTaIL.ReferenceStep.stepValid_of_mem_stepsAt RelationEnv.empty steppingUnder
+      member⟩
+  exact ⟨compilable_iff_check.mpr (by decide_cbv), program, computed, stepped, (derives_step_iff (empty_dataRows _)
+    (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
+    (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, stepped⟩⟩
+
+/-- **Negative**: `Abs(λ.G(#0))` takes no step: `#0` names `Abs`'s binder, which lowering `t`'s value to the premise's
+depth would leave, so the premise has no instance, and `gToH` does not match at the root. The compiled program derives
+no step from it either. -/
+theorem stepUnder_refuses_binder_use {program : List DemandTransformation.Clause}
+    (computed : clausesOf steppingUnder [] = .ok program) :
+    (∀ t, ¬ Step RelationEnv.empty steppingUnder boundUnder t) ∧
+      ∀ w, ¬ Derives (premiseRelations RelationEnv.empty steppingUnder) program stepRelation (encode boundUnder) w := by
+  have none_ : ∀ t, ¬ Step RelationEnv.empty steppingUnder boundUnder t := by
+    intro t stepped
+    rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.step_iff_mem_of_enough (fuel := 1) (by decide +kernel)] at stepped
+    have empty : (Mettapedia.OSLF.MeTTaIL.ReferenceStep.stepsAt RelationEnv.empty steppingUnder 1
+        boundUnder).map (·.2) = [] := by decide +kernel
+    rw [empty] at stepped
+    exact List.not_mem_nil stepped
+  refine ⟨none_, fun w derived => ?_⟩
+  obtain ⟨t, -, step⟩ := (derives_step_iff (empty_dataRows _)
+    (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
+    (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mp derived
+  exact none_ t step
+
+/-- **Positive**: under one declared binder the step is at `t`'s capture, where the premise is typed under the
+declared binder: the rule is well-formed and compilable. At `Abs(λ.G(#0))` the source is `G(#0)` as it was captured,
+it steps to `H(#0)`, and the compiled program derives the step to `Abs(λ.H(#0))`. -/
+theorem stepUnderScoped_steps : WellFormed [] steppingUnderScoped ∧ Compilable steppingUnderScoped ∧
+    ∃ program, clausesOf steppingUnderScoped [] = .ok program ∧
+      Step RelationEnv.empty steppingUnderScoped boundUnder (.apply "Abs" [.lambda none (.apply "H" [.bvar 0])]) ∧
+      Derives (premiseRelations RelationEnv.empty steppingUnderScoped) program stepRelation (encode boundUnder)
+        (encode (.apply "Abs" [.lambda none (.apply "H" [.bvar 0])])) := by
+  obtain ⟨program, computed⟩ : ∃ program, clausesOf steppingUnderScoped [] = .ok program := ⟨_, rfl⟩
+  have stepped : Step RelationEnv.empty steppingUnderScoped boundUnder
+      (.apply "Abs" [.lambda none (.apply "H" [.bvar 0])]) := by
+    have listed : (.apply "Abs" [.lambda none (.apply "H" [.bvar 0])] : Pattern) ∈
+        (Mettapedia.OSLF.MeTTaIL.ReferenceStep.stepsAt RelationEnv.empty steppingUnderScoped 2 boundUnder).map
+          (·.2) := by
+      decide +kernel
+    obtain ⟨⟨witness, _⟩, member, rfl⟩ := List.mem_map.mp listed
+    exact ⟨witness, Mettapedia.OSLF.MeTTaIL.ReferenceStep.stepValid_of_mem_stepsAt RelationEnv.empty
+      steppingUnderScoped member⟩
+  exact ⟨wellFormed_of_check (by decide_cbv), compilable_iff_check.mpr (by decide_cbv), program, computed, stepped,
+    (derives_step_iff (empty_dataRows _)
+      (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
+      (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, stepped⟩⟩
 
 /-! ## Equations under binding declarations -/
 
@@ -337,7 +599,7 @@ theorem swappingRestrictions_not_compilable :
     clausesOf swappingRestrictions [] = .error (.declaredBinding "swapRestrictions") ∧
       ¬ Compilable swappingRestrictions :=
   ⟨eq_error_of_refusalOf (by decide_cbv), fun compilable =>
-    absurd (compilable.rules _ List.mem_cons_self).byCapture (by decide_cbv)⟩
+    absurd ((compilable.rules _ List.mem_cons_self).byCapture rfl) (by decide_cbv)⟩
 
 /-- `ν.(M) = ν.(M)` with a declared binding dependency of `M`, over no grammar. -/
 def declared : Equation where
@@ -455,10 +717,10 @@ theorem rho_total (supply : List String) : ∃ program, clausesOf rho supply = .
 section
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (leftByCapture matchRule)
 
-private def pairUnderTwo (x y : Pattern) : Pattern :=
+def pairUnderTwo (x y : Pattern) : Pattern :=
   .lambda none (.lambda none (.apply "Pair" [x,y]))
 
-private def permutedPair (second : List Pattern) : RewriteRule where
+def permutedPair (second : List Pattern) : RewriteRule where
   name := "repeatedUnderTwo"
   typeContext := [("x",.base "Term")]
   premises := []
@@ -507,6 +769,15 @@ end Mettapedia.GSLT.Compilation.Uniform.TotalityControls
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.collapseBackward_refused
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.collapsingSoups_compiles
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.substituting_steps
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.substituting_needs_lowering
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.substituting_lowers
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.substituting_refuses_binder_use
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.stepInPlace_compiles
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.premiseStepDepths
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.stepUnder_not_wellFormed
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.stepUnder_lowers
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.stepUnder_refuses_binder_use
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.stepUnderScoped_steps
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.exchangingRestrictions_total
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.exchangeBesideRest_refused
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityControls.exchangeBesideRest_not_compilable

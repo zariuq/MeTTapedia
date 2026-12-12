@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessReplay
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessReplay
 
 /-! # Checking the source domain before native compilation
 
@@ -6,11 +8,14 @@ This pass consumes the source vocabulary, grant manifest, claim and receipts.
 It computes formation witnesses without building a native graph or running
 a native inference. Source HOL proof admission remains a separate checker.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Domain
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 open Mettapedia.OSLF.Binding.WireCodec.Binary
 
-private def located {α : Type} (o : Option α) : Option {x : α // o = some x} :=
+def located {α : Type} (o : Option α) : Option {x : α // o = some x} :=
   match o with | none => none | some x => some ⟨x,rfl⟩
 
 mutual
@@ -26,7 +31,7 @@ mutual
     | t :: ts => do return ⟨.cons (← type? v ops t).down (← types? v ops ts).down⟩
 end
 
-private def sameTy (a b : Ty) : Option (PLift (a = b)) :=
+def sameTy (a b : Ty) : Option (PLift (a = b)) :=
   if e : a.same b = true then some ⟨(Ty.same_eq_true_iff ..).mp e⟩ else none
 
 def term? (v : Vocabulary) (ops : Builtins) (ctx : List Ty) : (t : DBTerm) →
@@ -61,12 +66,12 @@ def named? (v : Vocabulary) (ops : Builtins) : (t : SourceTerm) → Option {a : 
     let eq ← sameTy at' d
     return ⟨c,.app ((Ty.eq_function_of_destFunction? isFn) ▸ fn) (eq.down ▸ arg)⟩
 
-private def canonical? (v : Vocabulary) (os : Builtins) (t : CanonicalTerm) : Option (PLift (ClosedForm v os t)) := do
+def canonical? (v : Vocabulary) (os : Builtins) (t : CanonicalTerm) : Option (PLift (ClosedForm v os t)) := do
   let ⟨a,d⟩ ← term? v os [] t.term
   let e ← sameTy a t.ty
   return ⟨show Formed v os [] t.term t.ty from e.down ▸ d⟩
 
-private def each {α : Type} {P : α → Prop} (checker : (x : α) → Option (PLift (P x))) :
+def each {α : Type} {P : α → Prop} (checker : (x : α) → Option (PLift (P x))) :
     (xs : List α) → Option (PLift (∀ x ∈ xs, P x))
   | [] => some ⟨by simp⟩
   | x :: xs => do
@@ -74,7 +79,7 @@ private def each {α : Type} {P : α → Prop} (checker : (x : α) → Option (P
     let tail ← each checker xs
     return ⟨List.forall_mem_cons.mpr ⟨head.down,tail.down⟩⟩
 
-private def claim? (v : Vocabulary) (os : Builtins) (ms : Array Sequent) (t : Theorem) :
+def claim? (v : Vocabulary) (os : Builtins) (ms : Array Sequent) (t : Theorem) :
     Option (PLift (ClaimForm v os ms t)) := do
   let c ← canonical? v os t.sequent.concl
   let hs ← each (canonical? v os) (t.sequent.hyp.sort (encodedLe SyntaxEncoding.canonicalCodec))
@@ -82,17 +87,17 @@ private def claim? (v : Vocabulary) (os : Builtins) (ms : Array Sequent) (t : Th
     (t.axioms.sort (encodedLe SyntaxEncoding.sequentCodec))
   return ⟨⟨c.down,fun s m => hs.down _ (by simpa using m),fun q m => ax.down _ (by simpa using m)⟩⟩
 
-private def grant? (v : Vocabulary) (os : Builtins) (q : Sequent) : Option (PLift (GrantForm v os q)) := do
+def grant? (v : Vocabulary) (os : Builtins) (q : Sequent) : Option (PLift (GrantForm v os q)) := do
   if e : q.hyp = ∅ then
     if b : q.concl.isBoolB = true then return ⟨⟨e,(CanonicalTerm.isBoolB_eq_true_iff ..).mp b,(← canonical? v os q.concl).down⟩⟩
     else none
   else none
 
-private def entry? (v : Vocabulary) (os : Builtins) : (s : SourceSubstitution.TermMaplet) → Option (PLift (EntryForm v os s))
+def entry? (v : Vocabulary) (os : Builtins) : (s : SourceSubstitution.TermMaplet) → Option (PLift (EntryForm v os s))
   | (x,.var n t) => do return ⟨⟨(← canonical? v os x.canonical).down,n,t,rfl,(← type? v os t).down⟩⟩
   | _ => none
 
-private def request? (v : Vocabulary) (os : Builtins) (ms : Array Sequent) : (r : RuleRequest) → Option (PLift (RequestForm v os ms r))
+def request? (v : Vocabulary) (os : Builtins) (ms : Array Sequent) : (r : RuleRequest) → Option (PLift (RequestForm v os ms r))
   | .axiom q => if m : q ∈ ms.toList then some ⟨.grant m⟩ else none
   | .inference (.refl t) => do return ⟨.refl (← canonical? v os t).down⟩
   | .inference (.assume t) => do return ⟨.assume (← canonical? v os t).down⟩

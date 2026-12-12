@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ProspectiveResidualSemantics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ProspectiveResidualSemantics
 
 /-!
 # A two-layer predictive-credit boundary for dependent-proof ranking
@@ -13,6 +15,9 @@ first-layer credit at that scale, while the second layer is evaluated at the
 settled hidden state and can therefore define a genuinely different update.
 The final fixture proves that this distinction is non-vacuous.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

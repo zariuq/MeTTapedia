@@ -1,8 +1,14 @@
-import Mettapedia.Data.List.OptionMapMReflection
-import Mettapedia.GSLT.LanguageDef.NativeOpsAdmissionLaws
-import Lean.Elab.Command
+module
+
+public import Mettapedia.Data.List.OptionMapMReflection
+public meta import Mettapedia.Data.List.OptionMapMReflection
+public import Mettapedia.GSLT.LanguageDef.NativeOpsAdmissionLaws
+public meta import Mettapedia.GSLT.LanguageDef.NativeOpsAdmissionLaws
+public meta import Lean.Elab.Command
 
 /-! Compose checked declaration rows in their authored order. -/
+
+public meta section
 
 set_option autoImplicit false
 

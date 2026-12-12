@@ -1,6 +1,11 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblems
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblems
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,7 +35,7 @@ open Mettapedia.Logic.MarkovLogicInfiniteSpecification
 open Mettapedia.Logic.MarkovLogicAbstract
 
 /-- Small helper for active-goal practical claims. -/
-private def mkActiveGoalClaim
+def mkActiveGoalClaim
     {World : Type} (φ : Formula World)
     (ground : EthicalGround Nat := .asserted)
     (normativeForm : NormativeForm := .unmodalized) :

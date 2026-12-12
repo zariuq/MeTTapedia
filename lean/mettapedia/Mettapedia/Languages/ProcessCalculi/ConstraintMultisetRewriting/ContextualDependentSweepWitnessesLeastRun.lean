@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesLeast
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesUniverseStuck
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesLeast
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesLeast
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesUniverseStuck
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesUniverseStuck
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The raised store is repaired: kernel statements
 
@@ -9,6 +13,9 @@ in its first round (`raised_stuck`), and the family that reads every equation at
 (`raised_least_committed`). Both runs are evaluated by the kernel, at budget 16. The same for `raisedPiStore`,
 `X ≐ Π (_ : A). A` at `U1` (`raisedPi_repaired`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

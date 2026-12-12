@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformStep
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformStep
 
 /-!
 # A transform call is a run of occurrence commits
@@ -34,6 +36,8 @@ proposals, both branches fire), `Controls.one_take_one_copy`, and the refusal
 `Controls.take_and_read_refused` (a take and a read of one atom with one copy stored: the
 proposal is refused and the store is left as it was).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

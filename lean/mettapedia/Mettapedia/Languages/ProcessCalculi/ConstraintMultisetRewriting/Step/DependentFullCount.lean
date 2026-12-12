@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibre
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibre
 
 /-!
 # Counting queries through the fibre join
@@ -28,6 +30,9 @@ collect queries, under those decisions, first-order admission is the shape condi
 labels together with dependent admission of the translation. No exclusion of counting checks
 remains.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

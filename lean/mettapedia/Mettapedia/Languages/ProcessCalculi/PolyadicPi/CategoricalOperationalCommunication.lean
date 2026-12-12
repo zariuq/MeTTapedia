@@ -1,6 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalGraph
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationsReadout
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleFirings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalGraph
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationsReadout
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleFirings
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredOperationalProfile
+
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalGraph
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationsReadout
+import all Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleFirings
+
+@[expose] public section
 
 /-!
 # Complete native unary and binary COMM receipts
@@ -36,8 +45,8 @@ abbrev unaryBodies : Ambient := CategoricalOperations.unaryBodies algebra
 abbrev binaryBodies : Ambient := CategoricalOperations.binaryBodies algebra
 
 def unaryOccurrence (world : Base) (channel datum : names.obj world)
-    (body : unaryBodies.obj world) : Instance rules algebra where
-  index := ⟨0, by decide⟩
+    (body : unaryBodies.obj world) : Instance AuthoredOperationalProfile.rules algebra where
+  index := ⟨0, Nat.zero_lt_succ 4⟩
   ambient := world.unop.context
   valuation
     | ⟨0, _⟩ => CategoricalOperations.unaryBody algebra world body
@@ -50,8 +59,8 @@ def unaryOccurrence (world : Base) (channel datum : names.obj world)
     | _, .succ .zero => programsAtEquiv algebra .nm world datum
 
 def binaryOccurrence (world : Base) (channel first second : names.obj world)
-    (body : binaryBodies.obj world) : Instance rules algebra where
-  index := ⟨1, by decide⟩
+    (body : binaryBodies.obj world) : Instance AuthoredOperationalProfile.rules algebra where
+  index := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 3)⟩
   ambient := world.unop.context
   valuation
     | ⟨0, _⟩ => algebra.operation Op.nil .nil
@@ -66,7 +75,7 @@ def binaryOccurrence (world : Base) (channel first second : names.obj world)
 
 def unaryEvent (world : Base) (channel datum : names.obj world)
     (body : unaryBodies.obj world) : edges.obj world :=
-  ⟨⟨.pr, (conclusionJudgment rules algebra
+  ⟨⟨.pr, (conclusionJudgment AuthoredOperationalProfile.rules algebra
     (unaryOccurrence world channel datum body)).2.2,
       Mettapedia.TypeTheory.IndexedPolynomial.Fix.roll
         ⟨unaryOccurrence world channel datum body, rfl⟩
@@ -74,7 +83,7 @@ def unaryEvent (world : Base) (channel datum : names.obj world)
 
 def binaryEvent (world : Base) (channel first second : names.obj world)
     (body : binaryBodies.obj world) : edges.obj world :=
-  ⟨⟨.pr, (conclusionJudgment rules algebra
+  ⟨⟨.pr, (conclusionJudgment AuthoredOperationalProfile.rules algebra
     (binaryOccurrence world channel first second body)).2.2,
       Mettapedia.TypeTheory.IndexedPolynomial.Fix.roll
         ⟨binaryOccurrence world channel first second body, rfl⟩
@@ -111,11 +120,11 @@ theorem unaryOccurrence_substitution {world future : Base} (change : world ⟶ f
     (channel datum : names.obj world) (body : unaryBodies.obj world) :
     unaryOccurrence future (names.map change channel) (names.map change datum)
         (unaryBodies.map change body) =
-      Instance.subst rules (unaryOccurrence world channel datum body)
+      Instance.subst AuthoredOperationalProfile.rules (unaryOccurrence world channel datum body)
         (fromPositions world.unop.context change.unop) := by
   have values : (unaryOccurrence future (names.map change channel) (names.map change datum)
       (unaryBodies.map change body)).valuation =
-      (Instance.subst rules (unaryOccurrence world channel datum body)
+      (Instance.subst AuthoredOperationalProfile.rules (unaryOccurrence world channel datum body)
         (fromPositions world.unop.context change.unop)).valuation := by
     funext index
     rcases index with ⟨index, bound⟩
@@ -131,7 +140,7 @@ theorem unaryOccurrence_substitution {world future : Base} (change : world ⟶ f
           (fromPositions world.unop.context change.unop) [.nm, .nm]) Op.nil .nil).symm
   have close : (unaryOccurrence future (names.map change channel) (names.map change datum)
       (unaryBodies.map change body)).close =
-      (Instance.subst rules (unaryOccurrence world channel datum body)
+      (Instance.subst AuthoredOperationalProfile.rules (unaryOccurrence world channel datum body)
         (fromPositions world.unop.context change.unop)).close := by
     funext sort position
     cases position with
@@ -140,17 +149,17 @@ theorem unaryOccurrence_substitution {world future : Base} (change : world ⟶ f
       | zero => rfl
       | succ position => nomatch position
   exact congrArg₂ (fun valuation close =>
-    (⟨⟨0, by decide⟩, future.unop.context, valuation, close⟩ : Instance rules algebra)) values close
+    (⟨⟨0, by decide⟩, future.unop.context, valuation, close⟩ : Instance AuthoredOperationalProfile.rules algebra)) values close
 
 theorem binaryOccurrence_substitution {world future : Base} (change : world ⟶ future)
     (channel first second : names.obj world) (body : binaryBodies.obj world) :
     binaryOccurrence future (names.map change channel) (names.map change first)
         (names.map change second) (binaryBodies.map change body) =
-      Instance.subst rules (binaryOccurrence world channel first second body)
+      Instance.subst AuthoredOperationalProfile.rules (binaryOccurrence world channel first second body)
         (fromPositions world.unop.context change.unop) := by
   have values : (binaryOccurrence future (names.map change channel) (names.map change first)
       (names.map change second) (binaryBodies.map change body)).valuation =
-      (Instance.subst rules (binaryOccurrence world channel first second body)
+      (Instance.subst AuthoredOperationalProfile.rules (binaryOccurrence world channel first second body)
         (fromPositions world.unop.context change.unop)).valuation := by
     funext index
     rcases index with ⟨index, bound⟩
@@ -166,7 +175,7 @@ theorem binaryOccurrence_substitution {world future : Base} (change : world ⟶ 
     · exact binaryBody_substitution change body
   have close : (binaryOccurrence future (names.map change channel) (names.map change first)
       (names.map change second) (binaryBodies.map change body)).close =
-      (Instance.subst rules (binaryOccurrence world channel first second body)
+      (Instance.subst AuthoredOperationalProfile.rules (binaryOccurrence world channel first second body)
         (fromPositions world.unop.context change.unop)).close := by
     funext sort position
     cases position with
@@ -177,7 +186,7 @@ theorem binaryOccurrence_substitution {world future : Base} (change : world ⟶ 
         | zero => rfl
         | succ position => nomatch position
   exact congrArg₂ (fun valuation close =>
-    (⟨⟨1, by decide⟩, future.unop.context, valuation, close⟩ : Instance rules algebra)) values close
+    (⟨⟨1, by decide⟩, future.unop.context, valuation, close⟩ : Instance AuthoredOperationalProfile.rules algebra)) values close
 
 theorem unaryEvent_substitution {world future : Base} (change : world ⟶ future)
     (channel datum : names.obj world) (body : unaryBodies.obj world) :
@@ -188,13 +197,13 @@ theorem unaryEvent_substitution {world future : Base} (change : world ⟶ future
   let second := unaryOccurrence future (names.map change channel) (names.map change datum)
     (unaryBodies.map change body)
   let sigma := fromPositions world.unop.context change.unop
-  have same : Instance.subst rules first sigma = second :=
+  have same : Instance.subst AuthoredOperationalProfile.rules first sigma = second :=
     (unaryOccurrence_substitution change channel datum body).symm
-  have conclusion : substJudgment (conclusionJudgment rules algebra first) sigma =
-      conclusionJudgment rules algebra second :=
-    (conclusionJudgment_subst rules first sigma).symm.trans
-      (congrArg (conclusionJudgment rules algebra) same)
-  apply sortedEvent_ext rules model future
+  have conclusion : substJudgment (conclusionJudgment AuthoredOperationalProfile.rules algebra first) sigma =
+      conclusionJudgment AuthoredOperationalProfile.rules algebra second :=
+    (conclusionJudgment_subst AuthoredOperationalProfile.rules first sigma).symm.trans
+      (congrArg (conclusionJudgment AuthoredOperationalProfile.rules algebra) same)
+  apply sortedEvent_ext AuthoredOperationalProfile.rules model future
   · exact (sortEventJudgment_reindex algebra model.toAction change _).trans conclusion
   · have original := sortEventEvidence_reindex algebra model.toAction change
       (unaryEvent world channel datum body)
@@ -203,18 +212,18 @@ theorem unaryEvent_substitution {world future : Base} (change : world ⟶ future
         (unaryEvent world channel datum body))
       rfl HEq.rfl HEq.rfl conclusion rfl conclusion
     have law := model.act_rules
-      (⟨first, rfl⟩ : Shape rules algebra (conclusionJudgment rules algebra first))
+      (⟨first, rfl⟩ : Shape AuthoredOperationalProfile.rules algebra (conclusionJudgment AuthoredOperationalProfile.rules algebra first))
       (fun position => by change Fin 0 at position; exact position.elim0)
-      sigma (conclusionJudgment rules algebra second) conclusion
+      sigma (conclusionJudgment AuthoredOperationalProfile.rules algebra second) conclusion
     have compared := IntrinsicScopedLocalSubstitutionModel.rulesAct_congr_instance
       algebra model.rules same
-      ((conclusionJudgment_subst rules first sigma).trans conclusion) rfl
-      (fun position => model.act (childJudgment rules algebra first position)
+      ((conclusionJudgment_subst AuthoredOperationalProfile.rules first sigma).trans conclusion) rfl
+      (fun position => model.act (childJudgment AuthoredOperationalProfile.rules algebra first position)
         (by change Fin 0 at position; exact position.elim0)
         (algebra.substitution.liftEnvironment sigma
-          ((rules.get first.index).2.premises.get position).binders)
-        (childJudgment rules algebra (Instance.subst rules first sigma) position)
-        (childJudgment_subst rules first sigma position).symm)
+          ((AuthoredOperationalProfile.rules.get first.index).2.premises.get position).binders)
+        (childJudgment AuthoredOperationalProfile.rules algebra (Instance.subst AuthoredOperationalProfile.rules first sigma) position)
+        (childJudgment_subst AuthoredOperationalProfile.rules first sigma position).symm)
       (fun position => by change Fin 0 at position; exact position.elim0)
       (by intro position; change Fin 0 at position; exact position.elim0)
     exact original.trans (changed.trans ((heq_of_eq law).trans (heq_of_eq compared)))
@@ -228,13 +237,13 @@ theorem binaryEvent_substitution {world future : Base} (change : world ⟶ futur
   let second := binaryOccurrence future (names.map change channel) (names.map change firstName)
     (names.map change secondName) (binaryBodies.map change body)
   let sigma := fromPositions world.unop.context change.unop
-  have same : Instance.subst rules first sigma = second :=
+  have same : Instance.subst AuthoredOperationalProfile.rules first sigma = second :=
     (binaryOccurrence_substitution change channel firstName secondName body).symm
-  have conclusion : substJudgment (conclusionJudgment rules algebra first) sigma =
-      conclusionJudgment rules algebra second :=
-    (conclusionJudgment_subst rules first sigma).symm.trans
-      (congrArg (conclusionJudgment rules algebra) same)
-  apply sortedEvent_ext rules model future
+  have conclusion : substJudgment (conclusionJudgment AuthoredOperationalProfile.rules algebra first) sigma =
+      conclusionJudgment AuthoredOperationalProfile.rules algebra second :=
+    (conclusionJudgment_subst AuthoredOperationalProfile.rules first sigma).symm.trans
+      (congrArg (conclusionJudgment AuthoredOperationalProfile.rules algebra) same)
+  apply sortedEvent_ext AuthoredOperationalProfile.rules model future
   · exact (sortEventJudgment_reindex algebra model.toAction change _).trans conclusion
   · have original := sortEventEvidence_reindex algebra model.toAction change
       (binaryEvent world channel firstName secondName body)
@@ -243,18 +252,18 @@ theorem binaryEvent_substitution {world future : Base} (change : world ⟶ futur
         (binaryEvent world channel firstName secondName body))
       rfl HEq.rfl HEq.rfl conclusion rfl conclusion
     have law := model.act_rules
-      (⟨first, rfl⟩ : Shape rules algebra (conclusionJudgment rules algebra first))
+      (⟨first, rfl⟩ : Shape AuthoredOperationalProfile.rules algebra (conclusionJudgment AuthoredOperationalProfile.rules algebra first))
       (fun position => by change Fin 0 at position; exact position.elim0)
-      sigma (conclusionJudgment rules algebra second) conclusion
+      sigma (conclusionJudgment AuthoredOperationalProfile.rules algebra second) conclusion
     have compared := IntrinsicScopedLocalSubstitutionModel.rulesAct_congr_instance
       algebra model.rules same
-      ((conclusionJudgment_subst rules first sigma).trans conclusion) rfl
-      (fun position => model.act (childJudgment rules algebra first position)
+      ((conclusionJudgment_subst AuthoredOperationalProfile.rules first sigma).trans conclusion) rfl
+      (fun position => model.act (childJudgment AuthoredOperationalProfile.rules algebra first position)
         (by change Fin 0 at position; exact position.elim0)
         (algebra.substitution.liftEnvironment sigma
-          ((rules.get first.index).2.premises.get position).binders)
-        (childJudgment rules algebra (Instance.subst rules first sigma) position)
-        (childJudgment_subst rules first sigma position).symm)
+          ((AuthoredOperationalProfile.rules.get first.index).2.premises.get position).binders)
+        (childJudgment AuthoredOperationalProfile.rules algebra (Instance.subst AuthoredOperationalProfile.rules first sigma) position)
+        (childJudgment_subst AuthoredOperationalProfile.rules first sigma position).symm)
       (fun position => by change Fin 0 at position; exact position.elim0)
       (by intro position; change Fin 0 at position; exact position.elim0)
     exact original.trans (changed.trans ((heq_of_eq law).trans (heq_of_eq compared)))

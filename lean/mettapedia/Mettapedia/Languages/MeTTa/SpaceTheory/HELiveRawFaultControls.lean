@@ -1,7 +1,24 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultEvaluation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbeddedMetta
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultEvaluation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbeddedMetta
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeSchedule
+-- cbv reduces diagnostic string formatting (String/Repr/Int.Repr)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.Int.Repr
+import all Init.Data.ToString.Extra
 
 /-!
 # Malformed HE primitives through their actual receivers
@@ -10,6 +27,8 @@ An unavailable kind read does not decide a primitive. Once the reached
 view excludes the handle's kind, the same invocation returns its error
 through its caller without using a type, match, or equation query.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2000
@@ -37,21 +56,24 @@ open HERawTypedPreparation (CastReads)
 open HERawFunctionFrames (Cursor)
 open ScheduledAlternatives (Offer EvalAgenda EvalWork)
 
-private def address (_ : Unit) : GroundedValue := .custom "Space" "attached"
+protected def address (_ : Unit) : GroundedValue := .custom "Space" "attached"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (address)
 
-private def representation : Bool → PayloadKind → GroundedValue → Option Bool
+protected def representation : Bool → PayloadKind → GroundedValue → Option Bool
   | true, .space, .int _ => some false
   | true, .nativeFunction, .int _ => some false
   | _, _, _ => none
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (representation)
 
-private def diagnostics : Access Bool address where
+protected def diagnostics : Access Bool address where
   kind := representation
   excludesSpace := by
     intro world token known label
     cases world <;> cases token <;> simp_all [representation, address]
   display := fun _ input => some input.erase.toString
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (diagnostics)
 
-private def env : Environment Unit Bool where
+protected def env : Environment Unit Bool where
   view := fun _ _ => Space.empty
   services := {contextPayload := address, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
@@ -59,36 +81,54 @@ private def env : Environment Unit Bool where
   equations := fun _ _ _ _ _ => none
   classes := fun _ _ => RawBindingReconciliation.structural
   diagnostics := diagnostics
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (env)
 
-private def source : HEImportedPullApplicability.TypeSource TypeSubst where
+protected def source : HEImportedPullApplicability.TypeSource TypeSubst where
   external := fun kind detail => .grounded (.custom kind detail)
   freshName := "guard"
   comparisons := .structural (· == ·)
   probes := 0
   matcher := HEInferenceFamilies.Matcher.ofTotal [] (fun before actual wanted => if actual = wanted then [before] else []) TypeSubst.apply
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
-private def casts : Unit → CastReads Bool := fun _ => ⟨TypeSubst,source,⟨0,0⟩,fun _ => snapshot.read,none⟩
-private def scope : List String := ["receipt"]
-private def frame : RawBindingScopeExit.Frame := [⟨scope,"receipt",some (.symbol "kept")⟩]
-private def sig : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Unit Nat := ⟨0,.head ⟨⟨[],scope,.active,.symbol "outer",[],Atom.atomType⟩,sig⟩,(),[],[],none,none⟩
-private def before : Session Bool Nat := {ambient := false, names := ⟨[],0⟩, parentScope := fun _ => some scope}
-private def reached : Session Bool Nat := {before with ambient := true}
+protected def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (snapshot)
+protected def casts : Unit → CastReads Bool := fun _ => ⟨TypeSubst,HELiveRawFaultControls.source,⟨0,0⟩,fun _ => snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (casts)
+protected def scope : List String := ["receipt"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (scope)
+protected def frame : RawBindingScopeExit.Frame := [⟨scope,"receipt",some (.symbol "kept")⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (frame)
+protected def sig : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (sig)
+protected def site : Site Unit Nat := ⟨0,.head ⟨⟨[],scope,.active,.symbol "outer",[],Atom.atomType⟩,sig⟩,(),[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (site)
+protected def before : Session Bool Nat := {ambient := false, names := ⟨[],0⟩, parentScope := fun _ => some scope}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (before)
+protected def reached : Session Bool Nat := {before with ambient := true}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (reached)
 
-private abbrev base := Instruction (Parent := Nat) env .ready casts 0
-private abbrev physical := machineInstruction (Parent := Nat) env .ready casts 0
-private def error (subject : Value) (text : String) : Value := .expression .active [.symbol "Error",subject,.symbol text]
+protected abbrev base := Instruction (Parent := Nat) env .ready casts 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (base)
+protected abbrev physical := machineInstruction (Parent := Nat) env .ready casts 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (physical)
+protected def error (subject : Value) (text : String) : Value := .expression .active [.symbol "Error",subject,.symbol text]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (error)
 
-private def wrongMetta : Value :=
+protected def wrongMetta : Value :=
   .expression .held [.symbol "metta",.symbol "unvisited",.symbol "Atom",.grounded (.int 19)]
-private def kindFault : Value := error wrongMetta "expected: (metta atom type space), found: (metta unvisited Atom 19)"
-private def call : Call := ⟨wrongMetta,Atom.atomType,[],scope,frame⟩
-private def demand : ReturnDemand := ReturnDemand.ofCall call call.range
-private def entered (state : Session Bool Nat) := typedPrimitiveReplacement env site () state scope call
-private def embeddedCursor (state : Session Bool Nat) := (entered state).activation.cursor
-private def body (state : Session Bool Nat) : Work Unit Nat :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (wrongMetta)
+protected def kindFault : Value := error wrongMetta "expected: (metta atom type space), found: (metta unvisited Atom 19)"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (kindFault)
+protected def call : Call := ⟨wrongMetta,Atom.atomType,[],scope,frame⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (call)
+def demand : ReturnDemand := ReturnDemand.ofCall call call.range
+protected def entered (state : Session Bool Nat) := typedPrimitiveReplacement env site () state scope call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (entered)
+protected def embeddedCursor (state : Session Bool Nat) := (entered state).activation.cursor
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (embeddedCursor)
+protected def body (state : Session Bool Nat) : Work Unit Nat :=
   .functionBody (entered state).evalc.site demand (embeddedCursor state) frame
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (body)
 
 private theorem same_input : call.input = wrongMetta := by cbv
 private theorem clean : Receiver.mayInvoke call.reduced .typed := by
@@ -219,11 +259,14 @@ theorem malformed_kind_is_a_reached_transform_report :
     reached (entered reached).evalc.state (.invoke site call) [] [(kindFault,[])]).mp
     ⟨_,known_wrong_payload_returns_through_the_parent,by cbv⟩
 
-private def badCons : Value :=
+protected def badCons : Value :=
   .expression .held [.symbol "cons-atom",.expression .held [.symbol "held"],.symbol "tail"]
-private def consFault : Value := error badCons
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (badCons)
+protected def consFault : Value := error badCons
   "expected: (cons-atom <head> (: <tail> Expression)), found: (cons-atom (held) tail)"
-private def child : Cursor := ⟨badCons,scope,[],.operandResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (consFault)
+protected def child : Cursor := ⟨badCons,scope,[],.operandResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls (child)
 
 theorem malformed_tail_returns_its_unread_subject_to_the_receiver :
     base (.functionBody site demand child frame) before
@@ -275,38 +318,49 @@ namespace WrapperInstallation
 
 open HERawFunctionFrames (WrapperKind WrapperFrame Installation plan)
 
-private def leaf : Value := .expression .held [.symbol "eval",.var "shared"]
-private def innerTemplate : Value := .expression .held [.symbol "inner",.var "shared"]
-private def outerTemplate : Value := .expression .held [.symbol "outer",.var "shared",.var "onlyTemplate"]
-private def inner : Value := .expression .held [.symbol "chain",leaf,.var "innerResult",innerTemplate]
-private def wrapped : Value := .expression .active [.symbol "function",inner]
-private def outer : Value := .expression .held [.symbol "chain",wrapped,.var "outerResult",outerTemplate]
+protected def leaf : Value := .expression .held [.symbol "eval",.var "shared"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (leaf)
+protected def innerTemplate : Value := .expression .held [.symbol "inner",.var "shared"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (innerTemplate)
+protected def outerTemplate : Value := .expression .held [.symbol "outer",.var "shared",.var "onlyTemplate"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (outerTemplate)
+protected def inner : Value := .expression .held [.symbol "chain",leaf,.var "innerResult",innerTemplate]
+protected def wrapped : Value := .expression .active [.symbol "function",WrapperInstallation.inner]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (wrapped)
+protected def outer : Value := .expression .held [.symbol "chain",wrapped,.var "outerResult",outerTemplate]
 
-private def outerFrame : WrapperFrame := .chain ⟨"outerResult",outerTemplate,["visible","shared","shared"],.held⟩
-private def functionFrame : WrapperFrame := .function .active ["visible","shared","shared"]
-private def innerFrame : WrapperFrame := .chain ⟨"innerResult",innerTemplate,["visible","shared","shared","shared"],.held⟩
+protected def outerFrame : WrapperFrame := .chain ⟨"outerResult",outerTemplate,["visible","shared","shared"],.held⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (outerFrame)
+protected def functionFrame : WrapperFrame := .function .active ["visible","shared","shared"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (functionFrame)
+protected def innerFrame : WrapperFrame := .chain ⟨"innerResult",innerTemplate,["visible","shared","shared","shared"],.held⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (innerFrame)
 
 theorem mixed_wrappers_install_the_actual_three_parents :
-    plan .throughFunctions ["visible"] outer [] = ⟨.pending leaf,[innerFrame,functionFrame,outerFrame]⟩ ∧
+    plan .throughFunctions ["visible"] WrapperInstallation.outer [] = ⟨.pending leaf,[innerFrame,functionFrame,outerFrame]⟩ ∧
     outerFrame.savedAtom = .expression .held [.symbol "chain",.symbol "%Nested%",.var "outerResult",outerTemplate] := by
   constructor <;> cbv
 
-private def malformedFunction : Value := .expression .held [.symbol "function",.symbol "not-a-body"]
-private def malformedChain : Value :=
+protected def malformedFunction : Value := .expression .held [.symbol "function",.symbol "not-a-body"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (malformedFunction)
+protected def malformedChain : Value :=
   .expression .held [.symbol "chain",.symbol "never",.symbol "notBinder",.symbol "keptTemplate"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (malformedChain)
 
 theorem malformed_child_keeps_outer_chain_without_allocating_its_own :
     let input : Value := .expression .held [.symbol "chain",malformedFunction,.var "r",.var "r"]
     plan .throughFunctions ["visible"] input [] =
       ⟨.rejected .function malformedFunction,[.chain ⟨"r",.var "r",["visible"],.held⟩]⟩ := by cbv
 
-private def functionError : Value := error malformedFunction
+protected def functionError : Value := error malformedFunction
   "expected: (function (: <body> Expression)), found: (function not-a-body)"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (functionError)
 private def chainError : Value := error malformedChain
   "expected: (chain <nested> (: <var> Variable) <templ>), found: (chain never notBinder keptTemplate)"
-private def badBodyWrapper : Value := .expression .held [.symbol "function",malformedChain]
+protected def badBodyWrapper : Value := .expression .held [.symbol "function",malformedChain]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (badBodyWrapper)
 private def rejectedCursor : Cursor := ⟨malformedChain,scope,[],.functionResult .held⟩
-private def noReturn : Value := .expression .active [.symbol "Error",call.input,.symbol "NoReturn"]
+protected def noReturn : Value := .expression .active [.symbol "Error",call.input,.symbol "NoReturn"]
 
 private theorem follow_offer {first next : Work Unit Nat} {reports : List Answer}
     {start entered finished : Session Bool Nat}
@@ -348,7 +402,7 @@ theorem malformed_function_returns_its_error_without_running_a_body :
 
 theorem malformed_child_returns_to_the_installed_function :
     ExpressionCollection.CompletedCall base expression (Opens .ready env.dispatch)
-      reached (.produced site .typed demand .emitted badBodyWrapper frame) [.raw (noReturn,frame)] reached := by
+      reached (.produced site .typed demand .emitted badBodyWrapper frame) [.raw (WrapperInstallation.noReturn,frame)] reached := by
   have opened : base (.produced site .typed demand .emitted badBodyWrapper frame) reached
       [.pending (.functionValue site demand rejectedCursor chainError frame)] reached := by
     refine Instruction.emittedFunction (visible := scope) (status := .held) (bodyStatus := .held)
@@ -360,22 +414,25 @@ theorem malformed_child_returns_to_the_installed_function :
       [.pending (.functionChild site demand rejectedCursor chainError frame)] reached :=
     .functionValue (schedule := ⟨scope,[]⟩) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
   have terminal : base (.functionChild site demand rejectedCursor chainError frame) reached
-      [.pending (.returned site demand noReturn frame)] reached :=
+      [.pending (.returned site demand WrapperInstallation.noReturn frame)] reached :=
     .frameDone rfl rfl (by cbv)
   apply ExpressionCollection.completed_call_iff.mpr
-  exact follow_offer opened (follow_offer childExits (follow_offer terminal (returns_error noReturn
+  exact follow_offer opened (follow_offer childExits (follow_offer terminal (returns_error WrapperInstallation.noReturn
     ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)) (by cbv; exact ⟨_,rfl⟩))))
 
-theorem malformed_wrapper_and_malformed_child_do_not_have_the_same_report : functionError ≠ noReturn := by
+theorem malformed_wrapper_and_malformed_child_do_not_have_the_same_report : functionError ≠ WrapperInstallation.noReturn := by
   intro same
   have erased := congrArg Value.erase same
-  simp [functionError,noReturn,error,malformedFunction,same_input,wrongMetta,Value.erase] at erased
+  simp [functionError,WrapperInstallation.noReturn,error,malformedFunction,same_input,wrongMetta,Value.erase] at erased
 
 private def captureChild : Cursor := ⟨malformedFunction,scope,[],.operandResult (some .capture)⟩
-private def captureCursor : Cursor :=
+protected def captureCursor : Cursor :=
   ⟨.expression .active [.symbol "collapse-bind",malformedFunction],scope,[],.operandResult⟩
-private def savedFailure := RawBindingSnapshots.capture reached.snapshots [(functionError,frame)]
-private def afterCapture : Session Bool Nat := {reached with snapshots := savedFailure.2}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (captureCursor)
+protected def savedFailure := RawBindingSnapshots.capture reached.snapshots [(functionError,frame)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (savedFailure)
+protected def afterCapture : Session Bool Nat := {reached with snapshots := savedFailure.2}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation (afterCapture)
 
 theorem capture_keeps_the_installer_diagnostic_in_its_packet :
     ExpressionCollection.CompletedCall base expression (Opens .ready env.dispatch)
@@ -429,29 +486,38 @@ theorem capture_keeps_the_installer_diagnostic_in_its_packet :
 
 namespace NestedReturn
 
-private def terminal : Value := .expression .held [.symbol "no-explicit-return"]
-private def nested : Value := .expression .active [.symbol "function",terminal]
-private def template : Value := .expression .active [.symbol "return",.var "answer"]
-private def outerBody : Value := .expression .held [.symbol "chain",nested,.var "answer",template]
-private def emitted : Value := .expression .active [.symbol "function",outerBody]
-private def retainedChain : HERawFunctionFrames.Chain := ⟨"answer",template,scope,.held⟩
-private def actualParent := (WrapperFrame.chain retainedChain).savedAtom
-private def nestedDemand : ReturnDemand := {demand with savedParent := some (.fixed actualParent)}
+protected def terminal : Value := .expression .held [.symbol "no-explicit-return"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn (terminal)
+protected def nested : Value := .expression .active [.symbol "function",terminal]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn (nested)
+protected def template : Value := .expression .active [.symbol "return",.var "answer"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn (template)
+protected def outerBody : Value := .expression .held [.symbol "chain",nested,.var "answer",template]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn (outerBody)
+protected def emitted : Value := .expression .active [.symbol "function",outerBody]
+protected def retainedChain : HERawFunctionFrames.Chain := ⟨"answer",template,scope,.held⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn (retainedChain)
+protected def actualParent := (WrapperFrame.chain retainedChain).savedAtom
+protected def nestedDemand : ReturnDemand := {demand with savedParent := some (.fixed NestedReturn.actualParent)}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn (nestedDemand)
 private def nestedCursor : Cursor := ⟨terminal,scope,[],.functionResult⟩
-private def waiting : Cursor := ⟨(WrapperFrame.function .active scope).savedAtom,scope,[retainedChain],.functionResult⟩
+protected def waiting : Cursor := ⟨(WrapperFrame.function .active scope).savedAtom,scope,[retainedChain],.functionResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn (waiting)
 private def saved : LocalParents := [(demand,waiting)]
-private def diagnosis : Value := .expression .active [.symbol "Error",actualParent,.symbol "NoReturn"]
-private def answer : Value := .var "answer"
+protected def diagnosis : Value := .expression .active [.symbol "Error",NestedReturn.actualParent,.symbol "NoReturn"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn (diagnosis)
+protected def answer : Value := .var "answer"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn (answer)
 private def resumed : Cursor := ⟨template,scope ++ scope,[],.functionResult⟩
 private def activation : BodyActivation := ⟨.pending terminal,nestedDemand,nestedCursor,saved⟩
 
 theorem the_actual_saved_parent_is_the_held_chain_with_its_hole :
-    actualParent = .expression .held [.symbol "chain",.symbol "%Nested%",.var "answer",template] ∧
+    NestedReturn.actualParent = .expression .held [.symbol "chain",.symbol "%Nested%",.var "answer",template] ∧
     nestedDemand.complete terminal = .returned diagnosis := by constructor <;> cbv
 
 theorem the_parent_diagnostic_makes_the_singleton_binding_cyclic :
     HERawFunctionFrames.fill "answer" diagnosis template = template ∧
-      HERawFunctionFrames.fill "answer" noReturn template = .expression .active [.symbol "return",noReturn] := by
+      HERawFunctionFrames.fill "answer" WrapperInstallation.noReturn template = .expression .active [.symbol "return",WrapperInstallation.noReturn] := by
   constructor <;> cbv
 
 private theorem returns_the_unbound_answer :
@@ -468,8 +534,8 @@ private theorem returns_the_unbound_answer :
 
 theorem nested_function_preserves_the_cyclic_binder_on_return :
     ExpressionCollection.CompletedCall base expression (Opens .ready env.dispatch) reached
-      (.produced site .typed demand .emitted emitted frame) [.raw (answer,frame)] reached := by
-  have opens : base (.produced site .typed demand .emitted emitted frame) reached
+      (.produced site .typed demand .emitted NestedReturn.emitted frame) [.raw (answer,frame)] reached := by
+  have opens : base (.produced site .typed demand .emitted NestedReturn.emitted frame) reached
       [.pending (.functionBody site nestedDemand nestedCursor frame saved)] reached := by
     refine Instruction.emittedFunction (visible := scope) (status := .active) (bodyStatus := .held)
       (children := [.symbol "chain",nested,.var "answer",template]) (activation := activation)
@@ -502,49 +568,59 @@ theorem mixed_function_preserves_the_unbound_answer_in_transform :
     let machine := ScheduledAlternatives.machine Unit physical
     ∃ (first last : Fired machine) (path : Quiver.Path first last),
       Represents first (ScheduledAlternatives.quiescent Unit
-        ⟨reached,[.ordinary (.produced site .typed demand .emitted emitted frame)],[]⟩) ∧
+        ⟨reached,[.ordinary (.produced site .typed demand .emitted NestedReturn.emitted frame)],[]⟩) ∧
       Represents last (ScheduledAlternatives.quiescent Unit ⟨reached,[],observePath (publication machine) path⟩) ∧
       HELiveRawPublicReports.word .ready [] (observePath (publication machine) path) = [(answer,[])] :=
   (HELiveRawPublicReports.completed_public_word_iff Unit env .ready casts 0 reached reached
-    (.produced site .typed demand .emitted emitted frame) [] [(answer,[])]).mp
+    (.produced site .typed demand .emitted NestedReturn.emitted frame) [] [(answer,[])]).mp
       ⟨_,nested_function_preserves_the_cyclic_binder_on_return,by cbv⟩
 
-theorem replacing_the_nearest_parent_with_the_invocation_changes_the_answer : diagnosis ≠ noReturn := by
+theorem replacing_the_nearest_parent_with_the_invocation_changes_the_answer : diagnosis ≠ WrapperInstallation.noReturn := by
   intro same
   have different := congrArg Value.erase same
-  simp [diagnosis,noReturn,actualParent,retainedChain,WrapperFrame.savedAtom,
+  simp [diagnosis,WrapperInstallation.noReturn,NestedReturn.actualParent,retainedChain,WrapperFrame.savedAtom,
     HERawFunctionFrames.Chain.savedAtom,same_input,wrongMetta,Value.erase] at different
 
 namespace Reinstalled
 
-private def seed : Value := .symbol "seed"
-private def restartTemplate : Value := .expression .held [.symbol "function",.expression .held [.symbol "item",.var "x"]]
-private def firstChain : HERawFunctionFrames.Chain := ⟨"x",restartTemplate,scope,.active⟩
-private def first : Value := .expression .active [.symbol "chain",seed,.var "x",restartTemplate]
-private def sourceBody : Value := .expression .held [.symbol "chain",first,.var "answer",template]
-private def source : Value := .expression .held [.symbol "function",sourceBody]
-private def start : Cursor := ⟨seed,scope,[firstChain,retainedChain],.functionResult .held⟩
-private def selected : Value := .expression .active [.symbol "item",seed]
-private def fresh : Cursor := ⟨selected,scope ++ scope,[],.functionResult .active⟩
-private def wait : Cursor := {waiting with finish := .functionResult .held}
-private def callers : LocalParents := [(demand,wait)]
+protected def seed : Value := .symbol "seed"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (seed)
+protected def restartTemplate : Value := .expression .held [.symbol "function",.expression .held [.symbol "item",.var "x"]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (restartTemplate)
+protected def firstChain : HERawFunctionFrames.Chain := ⟨"x",restartTemplate,scope,.active⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (firstChain)
+protected def first : Value := .expression .active [.symbol "chain",seed,.var "x",restartTemplate]
+protected def sourceBody : Value := .expression .held [.symbol "chain",Reinstalled.first,.var "answer",template]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (sourceBody)
+protected def source : Value := .expression .held [.symbol "function",sourceBody]
+protected def start : Cursor := ⟨seed,scope,[firstChain,retainedChain],.functionResult .held⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (start)
+protected def selected : Value := .expression .active [.symbol "item",seed]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (selected)
+protected def fresh : Cursor := ⟨selected,scope ++ scope,[],.functionResult .active⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (fresh)
+protected def wait : Cursor := {waiting with finish := .functionResult .held}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (wait)
+protected def callers : LocalParents := [(demand,wait)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (callers)
 private def lastCursor : Cursor := {resumed with finish := .functionResult .held}
-private def launch : BodyActivation := ⟨.pending selected,nestedDemand,fresh,callers⟩
+protected def launch : BodyActivation := ⟨.pending selected,nestedDemand,fresh,callers⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.NestedReturn.Reinstalled (launch)
 
 theorem the_filled_template_opens_a_marked_function_over_the_surviving_chain :
     reinstallChain (env.diagnostics.display reached.ambient) reached.sharedScopes
         start firstChain [retainedChain] seed demand [] = some (launch,reached.sharedScopes) ∧
-      launch.demand.savedParent = some (.fixed actualParent) ∧
+      launch.demand.savedParent = some (.fixed NestedReturn.actualParent) ∧
       fresh.scope = scope ++ scope ∧ wait.scope = scope := by
   exact ⟨by cbv,rfl,rfl,rfl⟩
 
 theorem chain_template_reinstallation_finishes_through_its_original_chain :
     ExpressionCollection.CompletedCall base expression (Opens .ready env.dispatch) reached
-      (.produced site .typed demand .emitted source frame) [.raw (answer,frame)] reached := by
-  have enters : base (.produced site .typed demand .emitted source frame) reached
+      (.produced site .typed demand .emitted Reinstalled.source frame) [.raw (answer,frame)] reached := by
+  have enters : base (.produced site .typed demand .emitted Reinstalled.source frame) reached
       [.pending (.functionBody site demand start frame)] reached := by
     refine Instruction.emittedFunction (visible := scope) (status := .held) (bodyStatus := .held)
-      (children := [.symbol "chain",first,.var "answer",template]) (activation := ⟨.pending seed,demand,start,[]⟩)
+      (children := [.symbol "chain",Reinstalled.first,.var "answer",template]) (activation := ⟨.pending seed,demand,start,[]⟩)
       (schedule := ⟨scope,[]⟩) rfl rfl (by cbv) ?_
     exact (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
   have producesSeed : base (.functionBody site demand start frame) reached
@@ -583,23 +659,26 @@ end NestedReturn
 
 namespace EmbeddedAgain
 
-private def result : Value := .symbol "done"
-private def delivered : Value := .expression .active [.symbol "return",result]
-private def childBody : Value := .expression .held [.symbol "return",delivered]
+protected def result : Value := .symbol "done"
+protected def delivered : Value := .expression .active [.symbol "return",EmbeddedAgain.result]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.EmbeddedAgain (delivered)
+protected def childBody : Value := .expression .held [.symbol "return",delivered]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.EmbeddedAgain (childBody)
 private def operand : Value := .expression .active [.symbol "function",childBody]
-private def constructorBody : Value := .expression .active [.symbol "cons-atom",.symbol "function",.expression .held [childBody]]
-private def emitted : Value := .expression .held [.symbol "function",constructorBody]
+protected def constructorBody : Value := .expression .active [.symbol "cons-atom",.symbol "function",.expression .held [childBody]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawFaultControls.WrapperInstallation.EmbeddedAgain (constructorBody)
+protected def emitted : Value := .expression .held [.symbol "function",constructorBody]
 private def cursor : Cursor := ⟨constructorBody,scope,[],.functionResult .held⟩
-private def actualParent := (WrapperFrame.function .held scope).savedAtom
-private def childDemand : ReturnDemand := {demand with savedParent := some (.fixed actualParent)}
-private def inner : Cursor := ⟨childBody,scope,[],.functionResult .active⟩
-private def outer : Cursor := ⟨(WrapperFrame.function .active scope).savedAtom,scope,[],.functionResult .held⟩
-private def parents : LocalParents := [(demand,outer)]
+protected def actualParent := (WrapperFrame.function .held scope).savedAtom
+private def childDemand : ReturnDemand := {demand with savedParent := some (.fixed EmbeddedAgain.actualParent)}
+protected def inner : Cursor := ⟨childBody,scope,[],.functionResult .active⟩
+protected def outer : Cursor := ⟨(WrapperFrame.function .active scope).savedAtom,scope,[],.functionResult .held⟩
+private def parents : LocalParents := [(demand,EmbeddedAgain.outer)]
 
 theorem a_function_runs_the_new_wrapper_constructed_by_its_child :
     ExpressionCollection.CompletedCall base expression (Opens .ready env.dispatch) reached
-      (.produced site .typed demand .emitted emitted frame) [.raw (result,frame)] reached := by
-  have starts : base (.produced site .typed demand .emitted emitted frame) reached
+      (.produced site .typed demand .emitted EmbeddedAgain.emitted frame) [.raw (EmbeddedAgain.result,frame)] reached := by
+  have starts : base (.produced site .typed demand .emitted EmbeddedAgain.emitted frame) reached
       [.pending (.functionBody site demand cursor frame)] reached := by
     refine Instruction.emittedFunction (visible := scope) (status := .held) (bodyStatus := .active)
       (children := [.symbol "cons-atom",.symbol "function",.expression .held [childBody]])
@@ -612,28 +691,28 @@ theorem a_function_runs_the_new_wrapper_constructed_by_its_child :
       [.pending (.functionChild site demand cursor operand frame)] reached :=
     .functionValue (schedule := ⟨scope,[]⟩) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
   have entersAgain : base (.functionChild site demand cursor operand frame) reached
-      [.pending (.functionBody site childDemand inner frame parents)] reached :=
-    .functionAgain (activation := ⟨.pending childBody,childDemand,inner,parents⟩) rfl rfl (by cbv) (by cbv)
-  have childFinishes : base (.functionBody site childDemand inner frame parents) reached
-      [.pending (.functionChild site childDemand inner childBody frame parents)] reached :=
+      [.pending (.functionBody site childDemand EmbeddedAgain.inner frame parents)] reached :=
+    .functionAgain (activation := ⟨.pending childBody,childDemand,EmbeddedAgain.inner,parents⟩) rfl rfl (by cbv) (by cbv)
+  have childFinishes : base (.functionBody site childDemand EmbeddedAgain.inner frame parents) reached
+      [.pending (.functionChild site childDemand EmbeddedAgain.inner childBody frame parents)] reached :=
     .bodyTerminal (schedule := ⟨scope,[]⟩) (body_depth_unbounded ..) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
-  have childReturns : base (.functionChild site childDemand inner childBody frame parents) reached
-      [.pending (.functionValue site demand outer delivered frame)] reached :=
+  have childReturns : base (.functionChild site childDemand EmbeddedAgain.inner childBody frame parents) reached
+      [.pending (.functionValue site demand EmbeddedAgain.outer delivered frame)] reached :=
     .frameDoneInside rfl rfl (by cbv)
-  have parentReceives : base (.functionValue site demand outer delivered frame) reached
-      [.pending (.functionChild site demand outer delivered frame)] reached :=
+  have parentReceives : base (.functionValue site demand EmbeddedAgain.outer delivered frame) reached
+      [.pending (.functionChild site demand EmbeddedAgain.outer delivered frame)] reached :=
     .functionValue (schedule := ⟨scope,[]⟩) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
-  have parentReturns : base (.functionChild site demand outer delivered frame) reached
-      [.pending (.returned site demand result frame)] reached := .frameDone rfl rfl (by cbv)
-  have reachesCaller : base (.returned site demand result frame) reached [.pending (.entry site demand result frame)] reached := by
+  have parentReturns : base (.functionChild site demand EmbeddedAgain.outer delivered frame) reached
+      [.pending (.returned site demand EmbeddedAgain.result frame)] reached := .frameDone rfl rfl (by cbv)
+  have reachesCaller : base (.returned site demand EmbeddedAgain.result frame) reached [.pending (.entry site demand EmbeddedAgain.result frame)] reached := by
     have step := Instruction.projectReturn (env := env) (policy := .ready) (casts := casts) (bounds := 0)
-      (site := site) (demand := demand) (before := reached) (visible := scope) (value := result) (frame := frame)
-      (schedule := ⟨scope,[]⟩) (projected := result) (kept := frame) rfl
+      (site := site) (demand := demand) (before := reached) (visible := scope) (value := EmbeddedAgain.result) (frame := frame)
+      (schedule := ⟨scope,[]⟩) (projected := EmbeddedAgain.result) (kept := frame) rfl
       ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
-    have queued : afterReturn site demand result frame = [.pending (.entry site demand result frame)] := by cbv
+    have queued : afterReturn site demand EmbeddedAgain.result frame = [.pending (.entry site demand EmbeddedAgain.result frame)] := by cbv
     rw [queued] at step
     exact step
-  have reports : base (.entry site demand result frame) reached [.finished (.raw (result,frame))] reached :=
+  have reports : base (.entry site demand EmbeddedAgain.result frame) reached [.finished (.raw (EmbeddedAgain.result,frame))] reached :=
     .deliver (origin := .callReturn) (Spec.Eval.Entry.atom_demand ..)
   apply ExpressionCollection.completed_call_iff.mpr
   exact follow_offer starts <| follow_offer builds <| follow_offer receives <| follow_offer entersAgain <|
@@ -644,11 +723,11 @@ theorem a_reinstalled_embedded_wrapper_has_the_same_public_transform_result :
     let machine := ScheduledAlternatives.machine Unit physical
     ∃ (first last : Fired machine) (path : Quiver.Path first last),
       Represents first (ScheduledAlternatives.quiescent Unit
-        ⟨reached,[.ordinary (.produced site .typed demand .emitted emitted frame)],[]⟩) ∧
+        ⟨reached,[.ordinary (.produced site .typed demand .emitted EmbeddedAgain.emitted frame)],[]⟩) ∧
       Represents last (ScheduledAlternatives.quiescent Unit ⟨reached,[],observePath (publication machine) path⟩) ∧
-      HELiveRawPublicReports.word .ready [] (observePath (publication machine) path) = [(result,[])] :=
+      HELiveRawPublicReports.word .ready [] (observePath (publication machine) path) = [(EmbeddedAgain.result,[])] :=
   (HELiveRawPublicReports.completed_public_word_iff Unit env .ready casts 0 reached reached
-    (.produced site .typed demand .emitted emitted frame) [] [(result,[])]).mp
+    (.produced site .typed demand .emitted EmbeddedAgain.emitted frame) [] [(EmbeddedAgain.result,[])]).mp
       ⟨_,a_function_runs_the_new_wrapper_constructed_by_its_child,by cbv⟩
 
 theorem an_unavailable_capture_parent_is_not_replaced_by_the_invocation :
@@ -661,7 +740,7 @@ theorem an_unavailable_capture_parent_is_not_replaced_by_the_invocation :
   let capture := Value.expression .held [.symbol "collapse-bind",.expression .active [],.symbol "saved-bindings"]
   let saved := (WrapperFrame.function .active scope).savedAtom
   let outer := (⟨saved,scope,[],.operandResult (some (.fixed capture))⟩ : Cursor)
-  exact ⟨⟨.pending childBody,{demand with savedParent := some (.fixed capture)},inner,[(demand,outer)]⟩,rfl,rfl⟩
+  exact ⟨⟨.pending childBody,{demand with savedParent := some (.fixed capture)},EmbeddedAgain.inner,[(demand,outer)]⟩,rfl,rfl⟩
 
 end EmbeddedAgain
 

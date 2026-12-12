@@ -10,9 +10,14 @@ Main exports:
   RepresentativeAssertionReady,
   RepresentativeActivePayloadState.afterAssertion
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologDatabaseActionStepBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologDatabaseActionStepBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCurrentSessionAssertionTransitionBridge
 

@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectShape
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Realizers
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectShape
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Realizers
+import all Init.Prelude
 
 /-!
 # The object package on the realizer side
@@ -12,6 +15,9 @@ the package's computation. Every computing constant of the object package takes
 at least one argument, so a constant that does not compute is strongly
 normalizing (`const_sn`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

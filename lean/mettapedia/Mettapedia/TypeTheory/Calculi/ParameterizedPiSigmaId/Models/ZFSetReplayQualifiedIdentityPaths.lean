@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
 
 /-!
 # Identity fibres with independently computed endpoints
@@ -13,6 +15,8 @@ comparison transports the resulting equalities into the truth codes.
 All four paths and the validity of the source context are explicit. This
 does not claim unrestricted certificate coherence or identity conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

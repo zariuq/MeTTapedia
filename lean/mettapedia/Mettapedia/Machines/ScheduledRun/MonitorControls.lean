@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScheduledRun.Detection
-import Mettapedia.Machines.ScheduledRun.Controls
+module
+
+public import Mettapedia.Machines.ScheduledRun.Detection
+public import Mettapedia.Machines.ScheduledRun.Controls
 
 /-!
 # Executable controls for resetting the visit record
@@ -8,6 +10,8 @@ The no-reset mutant retains residues computed under different moduli. Its
 false report on the period-change fixture is checked by computation. Infinite
 growth supplies the negative control for finite-state completeness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepLeast
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSortFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepLeast
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSortFamily
 
 /-!
 # The family with the refutation of a universe, as a compiled program, and its sweep
@@ -10,6 +12,9 @@ The round of `sortFamily` restated with the rank fixed in the types (`sortRoundC
 (`endingSort`), which is the ending of the family's run at every budget and number of rounds (`endingSort_run`);
 and the verdict of a problem under the family (`Problem.verdictSort`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

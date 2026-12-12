@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityEquation
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzDissipationViscous
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityEquation
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzDissipationViscous
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # BKM vorticity-growth estimates from the standard vorticity equation
@@ -11,6 +13,8 @@ standard transport/diffusion/stretching vorticity equation, the remaining
 pointwise growth term is exactly the stretching term.  This module proves that
 bridge and reuses the checked stretching estimates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

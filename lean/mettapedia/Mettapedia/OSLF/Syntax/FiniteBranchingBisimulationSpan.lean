@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingBisimulation
-import Mettapedia.CategoryTheory.FinitePowersetSpan
-import Mettapedia.TypeTheory.IndexedGSOSCoalgebraMonad
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBisimulation
+public import Mettapedia.CategoryTheory.FinitePowersetSpan
+public import Mettapedia.TypeTheory.IndexedGSOSCoalgebraMonad
 
 /-!
 # Finite bisimulation spans through actual free GSOS lifting
@@ -10,6 +12,8 @@ endpoint images. The actual free-term coalgebra functor therefore lifts an
 admitted bisimulation span. Complete successor images are compared; no
 final coalgebra, cofree existence, or quotient decoder is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

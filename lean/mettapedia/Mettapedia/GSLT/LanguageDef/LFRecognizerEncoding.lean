@@ -21,7 +21,11 @@ structural recursion on the AST with a `<`-guard), so it is the right first real
 Integrity: 0 sorry / 0 native_decide; corpus closed by `rfl` (kernel computation on the certified
 normalizer).
 -/
-import MeTTaIL.Semantics.Eval
+module
+
+public import MeTTaIL.Semantics.Eval
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFEnc
 

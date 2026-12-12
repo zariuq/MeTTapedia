@@ -1,0 +1,8 @@
+(define sameParity (-> N N Prop) (intro (a b) (Eq N (rem2 a) (rem2 b))))
+(define QP Type (quotient sameParity))
+(define par (-> QP N) (lift sameParity rem2 (intro (a b h) h)))
+(prove example#1 (Eq N (par (representative sameParity (s (s (s (s z)))))) z) (refl N z))
+(prove example#2 (Eq N (par (representative sameParity (s (s (s (s (s (s (s z))))))))) (s z)) (refl N (s z)))
+(prove example#3 (Eq QP (representative sameParity z) (representative sameParity (s (s z)))) (sound sameParity z (s (s z)) (refl N z)))
+(prove example#4 (forall ((q QP)) (lt (par q) (s (s z))))
+  (qind sameParity (fn ((q QP)) (lt (par q) (s (s z)))) bound))

@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFiberEventBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiKernelUniqueness
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFiberEventBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiKernelUniqueness
 
 /-!
 # Markov de Finetti: Representation Theorem Assembly
@@ -28,6 +30,9 @@ The full theorem is already proved elsewhere in the codebase through the
 successor-matrix / PE route. This file records an alternative direct rowwise
 route: there, Step 5 is the only genuinely nontrivial local obligation.
 -/
+
+
+@[expose] public section
 
 noncomputable section
 

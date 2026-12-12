@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.IndexedOccurrenceReuse
-import Mettapedia.GSLT.Memo.ReuseEconomics
+module
+
+public import Mettapedia.GSLT.Memo.IndexedOccurrenceReuse
+public import Mettapedia.GSLT.Memo.ReuseEconomics
 
 /-!
 # Pricing an index and retained answers on the same demand history
@@ -10,6 +12,9 @@ and edit maintenance are distinct. A posting list includes retired candidates.
 The history is an accounting oracle, not the algorithm used to measure itself.
 Memory is not capacity-constrained here; copying costs are not a model of eviction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Memo.IndexedReuseCost
@@ -186,9 +191,9 @@ theorem bestPlan_minimal (indexed memo : Bool) :
   split <;> cases indexed <;> dsimp only <;> omega
 end Portfolio
 
-private def prices : Prices := ⟨5,1,1,1,2,3,2,8,1,2⟩
-private def four : State Nat := run initial [.put [0],.put [1],.put [2],.put [3]]
-private def ask (k : Nat) : Event Nat := .ask k
+def prices : Prices := ⟨5,1,1,1,2,3,2,8,1,2⟩
+def four : State Nat := run initial [.put [0],.put [1],.put [2],.put [3]]
+def ask (k : Nat) : Event Nat := .ask k
 def portfolio (p : Prices) (s : State K) (es : List (Event K)) (column := 0) : List Nat :=
   [cost p column false false s es, cost p column true false s es,
    cost p column false true s es, cost p column true true s es]

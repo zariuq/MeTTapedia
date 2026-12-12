@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaFocus
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaFocus
 
 /-!
 # Total finite checking of an authored instantiated focus
@@ -8,6 +10,9 @@ It evaluates the selected authored subpattern with the actual completed
 assignment and emits its independent FocusInstance evidence. It never
 substitutes a raw endpoint position for the authored context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

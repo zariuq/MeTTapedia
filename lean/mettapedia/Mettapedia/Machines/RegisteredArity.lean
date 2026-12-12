@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Nat.Bitwise
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Nat.Bitwise
 
 /-!
 # Applications of a function name, by arity
@@ -30,6 +32,8 @@ by disjunction (`Answer.or`) and reads the application from the combination
   number answers by testing bits: the count's own bit, any bit above it,
   any bit below it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

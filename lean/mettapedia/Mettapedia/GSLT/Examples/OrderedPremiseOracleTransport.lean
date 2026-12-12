@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.OraclePremiseTransport
-import Mettapedia.GSLT.Examples.TypedPremiseOutput
-import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OraclePremiseTransport
+public import Mettapedia.GSLT.Examples.TypedPremiseOutput
+public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
 
 /-!
 # A relation output consumed by a later scoped step premise
@@ -11,6 +13,9 @@ produces `Z`. Duplicating the selected step answer moves the old result to
 ordinal one while the root event stays at ordinal zero. The final lambda
 retains the ambient variable supplied before its binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,18 +29,18 @@ open Mettapedia.OSLF.MeTTaIL.OracleOccurrenceEmbedding
 open Mettapedia.OSLF.MeTTaIL.OraclePremiseTransport
 open Mettapedia.GSLT.Examples.TypedPremiseOutput
 
-private abbrev term : TypeExpr := .base "Term"
+protected abbrev term : TypeExpr := .base "Term"
 
 /-- The second premise has an explicit empty local binder context; its
 source is supplied by the preceding equality query in the caller's context. -/
 def orderedRule : RewriteRule :=
   { sortedPremiseRule with
     «name» := "ordered-root-output-then-step"
-    typeContext := [("X", term), ("Y", term), ("Z", term)]
+    typeContext := [("X", OrderedPremiseOracleTransport.term), ("Y", OrderedPremiseOracleTransport.term), ("Z", OrderedPremiseOracleTransport.term)]
     premises :=
       [.relationQuery "eq" [.fvar "X", .fvar "Y"],
        .scopedStep
-        { binders := [], resultType := term,
+        { binders := [], resultType := OrderedPremiseOracleTransport.term,
           source := .fvar "Y", target := .fvar "Z" }]
     right := .lambda none (.fvar "Z")
     «bindings» := some
@@ -77,7 +82,7 @@ theorem ordered_rule_admitted :
 theorem ordered_rule_schema_typed :
     Mettapedia.GSLT.LanguageDef.RestAwareTyping.RewriteHasType
       orderedLanguage orderedRule := by
-  refine ⟨.arrow term term, ?_, ?_⟩
+  refine ⟨.arrow OrderedPremiseOracleTransport.term OrderedPremiseOracleTransport.term, ?_, ?_⟩
   · exact Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkSchemaHasType_sound
       (by decide +kernel)
   · exact Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkSchemaHasType_sound
@@ -90,7 +95,7 @@ theorem ordered_premises_compile :
       orderedLanguage orderedRule =
       some [.relationQuery "eq" [.fvar "X", .fvar "Y"],
         .step
-          { binders := [], resultType := term,
+          { binders := [], resultType := OrderedPremiseOracleTransport.term,
             source := .fvar "Y", target := .fvar "Z" }] := by
   decide +kernel
 
@@ -178,7 +183,7 @@ def missingRootOutputRule : RewriteRule :=
     premises :=
       [.relationQuery "missing" [.fvar "X", .fvar "Y"],
        .scopedStep
-        { binders := [], resultType := term,
+        { binders := [], resultType := OrderedPremiseOracleTransport.term,
           source := .fvar "Y", target := .fvar "Z" }] }
 
 def missingRootOutputLanguage : LanguageDef :=

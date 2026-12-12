@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.TransitionProfile
-import Mettapedia.Logic.HostingStyles.ContextShape
+module
+
+public import Mettapedia.GSLT.Contexts.TransitionProfile
+public import Mettapedia.Logic.HostingStyles.ContextShape
 
 /-!
 # The sum of a family of theories presented through their contexts
@@ -23,6 +25,9 @@ Contexts are compared by what they do, as the laws of a theory read them.
 terms alone; this module is the same construction for theories that have
 contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

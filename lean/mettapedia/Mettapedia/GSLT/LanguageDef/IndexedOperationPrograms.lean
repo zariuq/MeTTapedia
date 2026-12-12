@@ -1,8 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairNativeProfiles
-import Mettapedia.GSLT.LanguageDef.IndexedOperations
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralFoldCases
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.HostedAppend
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairNativeProfiles
+public meta import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairNativeProfiles
+public import Mettapedia.GSLT.LanguageDef.IndexedOperations
+public meta import Mettapedia.GSLT.LanguageDef.IndexedOperations
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralFoldCases
+public meta import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralFoldCases
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.HostedAppend
+public meta import Mettapedia.GSLT.LanguageDef.DependentSignatures.HostedAppend
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-! # The three checked indexed backends under in-module interfaces
 
@@ -12,6 +21,9 @@ Linking verifies the resulting closed type against the known implementation
 and retains the original backend's finite Transform program. Changing the
 declared result or the raw rewrite inventory can disable that link.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -33,20 +45,20 @@ variable {H : Type}
 /-- The expected type and checked body of an interpreted library name.
 Introducing a fresh transparent declaration lets the ordinary application
 checker type its partial applications, including inside another signature. -/
-private structure DefinedName (R : Rules H) where
+structure DefinedName (R : Rules H) where
   symbolName : Lean.Name
   meaning : Implementation R
   fresh : R.constantType symbolName = none
 
-private def DefinedName.entries {H : Type} {R : Rules H} (a : DefinedName R) :
+def DefinedName.entries {H : Type} {R : Rules H} (a : DefinedName R) :
     List (DeclName × Declaration.Entry H) := [(a.symbolName,⟨a.meaning.type,some a.meaning.body⟩)]
 
-private abbrev DefinedName.signature {H : Type} {R : Rules H} (a : DefinedName R) := Declaration.Signature.ofList a.entries
-private abbrev DefinedName.rules {H : Type} {R : Rules H} (a : DefinedName R) := Declaration.extendRules R a.signature
-private abbrev DefinedName.decoder {H : Type} {R : Rules H} (a : DefinedName R)
+abbrev DefinedName.signature {H : Type} {R : Rules H} (a : DefinedName R) := Declaration.Signature.ofList a.entries
+abbrev DefinedName.rules {H : Type} {R : Rules H} (a : DefinedName R) := Declaration.extendRules R a.signature
+abbrev DefinedName.decoder {H : Type} {R : Rules H} (a : DefinedName R)
     (D : StructuralConversionCode.RootDecoder R.computation) := DeclarationConversionCode.ofList R D a.entries
 
-private def DefinedName.choices {H : Type} {R : Rules H} [DecidableEq H] [DecidableRel R.headEq]
+def DefinedName.choices {H : Type} {R : Rules H} [DecidableEq H] [DecidableRel R.headEq]
     (a : DefinedName R) (D : StructuralConversionCode.RootDecoder R.computation)
     (base : FormationSensitiveElaboration.Choices H D.Code) :
     FormationSensitiveElaboration.Choices H (a.decoder D).Code :=
@@ -57,16 +69,16 @@ private def DefinedName.choices {H : Type} {R : Rules H} [DecidableEq H] [Decida
     normalize := fun fuel term => (StructuralConversionSearch.produce (a.decoder D).decode step fuel term).term
     conversion := fun fuel l r => StructuralConversionSearch.compare (a.decoder D) step (headEq := R.headEq) fuel l r }
 
-private def DefinedName.includeBody {H : Type} {R : Rules H} (a : DefinedName R) (p : Implementation R) : Implementation a.rules :=
+def DefinedName.includeBody {H : Type} {R : Rules H} (a : DefinedName R) (p : Implementation R) : Implementation a.rules :=
   ⟨p.body,p.type,by
     simpa only [Ctx.mapHead_id,Tm.mapHead_id] using p.typed.mapHead (Declaration.includeMorphism R a.signature)⟩
 
 #module_file "../../../../../metta/gslt/examples/IndexedOperationInterfaces.module"
 
-private def rowsFor (theoryName : String) : Option (List Operation) :=
+def rowsFor (theoryName : String) : Option (List Operation) :=
   (ModuleSource.elaborateOperations [] {IndexedOperationInterfaces.module with entry := some ([theoryName],[])}).toOption
 
-private def execute (selected : Option FramedTransform.Machine) (input : NamesOnTheStep.Expr) : List NamesOnTheStep.Expr :=
+def execute (selected : Option FramedTransform.Machine) (input : NamesOnTheStep.Expr) : List NamesOnTheStep.Expr :=
   selected.elim [] (fun m => Executable.successors m.hooks m.rows input)
 
 section Discovery
@@ -148,7 +160,7 @@ local instance : ∀ a b c, Decidable (Programs.rules.join a b c) := fun a b c =
 local instance : DecidableRel Programs.rules.cumulative := fun a b => inferInstanceAs (Decidable (Tower.rules.cumulative a b))
 local instance : DecidableRel Programs.rules.headEq := fun a b => inferInstanceAs (Decidable (Tower.rules.headEq a b))
 
-private def addAlias : DefinedName Programs.rules where
+def addAlias : DefinedName Programs.rules where
   symbolName := qualify "Add"
   meaning := ⟨.lam (.lam (Programs.add (.var 1) (.var 0))),.pi natTm (.pi natTm natTm),
     ConvertedConstructorPlaces.checks_sound (R := Programs.rules) Programs.decoder Programs.choices 192 (by decide +kernel)⟩
@@ -156,13 +168,13 @@ private def addAlias : DefinedName Programs.rules where
 
 /-- Add is itself an authored operation. Its name resolves through the
 operation group when it occurs in the declared result type of Append. -/
-private def declaredGlobals : Globals Tower.Head
+def declaredGlobals : Globals Tower.Head
   | "Type" => some (sortTm elementLevel)
   | _ => none
 
-private abbrev externalRules := addAlias.rules
-private abbrev externalDecoder := addAlias.decoder Programs.decoder
-private abbrev externalChoices := addAlias.choices Programs.decoder Programs.choices
+abbrev externalRules := addAlias.rules
+abbrev externalDecoder := addAlias.decoder Programs.decoder
+abbrev externalChoices := addAlias.choices Programs.decoder Programs.choices
 local instance : DecidableRel externalRules.headTyping := fun a b => inferInstanceAs (Decidable (Tower.rules.headTyping a b))
 local instance : DecidablePred externalRules.isUniverse := fun a => inferInstanceAs (Decidable (Tower.rules.isUniverse a))
 local instance : ∀ a b c, Decidable (externalRules.join a b c) := fun a b c => inferInstanceAs (Decidable (Tower.rules.join a b c))
@@ -348,19 +360,19 @@ attribute [local instance]
   StructuralFoldCases.VectorTree.instDecidableRelHeadCumulativeCheckingRules
   StructuralFoldCases.VectorTree.instDecidableRelHeadHeadEqCheckingRules
 
-private def vectorAlias : DefinedName checkingRules where
+def vectorAlias : DefinedName checkingRules where
   symbolName := `IndexedOperations.VectorByLength
   meaning := ⟨.lam (.lam (NativeNaturalVectorFamilies.vecApp (.var 0) (.var 1))),
     .pi NativeNaturalVectorFamilies.natTm (.pi (sortTm level) (sortTm level)),
     ConvertedConstructorPlaces.checks_sound (R := checkingRules) checkingDecoder declarationChoices 192 (by decide +kernel)⟩
   fresh := by decide +kernel
 
-private def declaredGlobals (spelling : String) : Option (Tower.Tm 0) :=
+def declaredGlobals (spelling : String) : Option (Tower.Tm 0) :=
   if spelling = "Vector" then some (.const vectorAlias.symbolName) else globals spelling
 
-private abbrev externalRules := vectorAlias.rules
-private abbrev externalDecoder := vectorAlias.decoder checkingDecoder
-private abbrev externalChoices := vectorAlias.choices checkingDecoder declarationChoices
+abbrev externalRules := vectorAlias.rules
+abbrev externalDecoder := vectorAlias.decoder checkingDecoder
+abbrev externalChoices := vectorAlias.choices checkingDecoder declarationChoices
 section OperationChecking
 local instance : DecidableRel externalRules.headTyping := fun a b => inferInstanceAs (Decidable (Tower.rules.headTyping a b))
 local instance : DecidablePred externalRules.isUniverse := fun a => inferInstanceAs (Decidable (Tower.rules.isUniverse a))

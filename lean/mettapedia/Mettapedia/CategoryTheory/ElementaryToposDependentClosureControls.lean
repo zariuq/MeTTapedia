@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.ElementaryToposDependentProducts
-import Mettapedia.CategoryTheory.TypeSubobjectClassifier
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposDependentProducts
+public import Mettapedia.CategoryTheory.TypeSubobjectClassifier
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Varying fibres and complete dependent-function controls
@@ -13,6 +15,8 @@ supplied dependent body. A second profile has a function on one fibre but
 has no global base-preserving function, excluding a global-extension model
 of slice exponentials.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

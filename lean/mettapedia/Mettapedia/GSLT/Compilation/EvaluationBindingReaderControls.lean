@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
-import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
-import Mettapedia.GSLT.Compilation.DerivedEvaluatorControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+public import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+public import Mettapedia.GSLT.Compilation.DerivedEvaluatorControls
+public meta import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+public meta import Mettapedia.GSLT.Compilation.DerivedEvaluatorControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
 
 /-! # A binding slot with different domain, codomain and constructor category
 
@@ -9,6 +15,9 @@ returns a box. The public reader attaches the body's sort Expr and keeps
 the containing Box at sort Object. Two occurrences of the same key
 in a term do not turn Expr into Key.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ReaderControls
 open Mettapedia.OSLF.MeTTaIL

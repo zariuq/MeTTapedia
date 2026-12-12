@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlex
 
 /-!
 # Finding a flexible-variable definition in an equation store
@@ -12,6 +14,8 @@ successful update. Every returned update factors all original solutions.
 This selects one newest-variable definition. It is not the complete dynamic
 pattern worklist, and an unfinished search is never a refutation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

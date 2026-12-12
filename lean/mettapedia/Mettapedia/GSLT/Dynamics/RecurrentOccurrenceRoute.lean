@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.InferenceRecording
-import Mettapedia.GSLT.Dynamics.SemanticPhysicalRouteBinding
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTCheckerCapabilities
+module
+
+public import Mettapedia.GSLT.Core.InferenceRecording
+public import Mettapedia.GSLT.Dynamics.SemanticPhysicalRouteBinding
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTCheckerCapabilities
 
 /-!
 # Recurrent GSLT certificates as productive occurrence routes
@@ -32,6 +34,9 @@ yielding bound, or by the existing Büchi checker.  Iteration on an unbounded
 carrier, and a finite label that recurs while a chosen identity is never
 admitted, stay outside that claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

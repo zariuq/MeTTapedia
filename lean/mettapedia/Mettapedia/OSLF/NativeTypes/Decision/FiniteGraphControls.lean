@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraph
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraph
+public meta import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraph
 
 /-!
 # Cyclic reachability and incoming invariants on a finite authored graph
@@ -8,6 +11,9 @@ against that relation. State zero can loop or finish; state two can enter it;
 state three is isolated. A least-fixed-point witness does not make the
 underlying process well-founded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsSyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordLayouts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsSyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordLayouts
 
 /-! Exact information and admission of the constrained-information queue
 profile. Source witnesses satisfy the actual accumulated knowledge; the
 permission function remains fixed. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -11,16 +16,19 @@ set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeRecordRuns
 
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
-open NativeClauseData NativeFieldSchema InterpretedFrames
+open NativeFieldSchema InterpretedFrames
 open MeTTaCalculus.OccurrenceCommits (Enabled)
 
 universe u v w
 
-attribute [local irreducible] NativeClauseData.signature
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
 
+attribute [local irreducible] RecordSignature.signature
+
+omit [DecidableEq Field] [FieldIndex Field] in
 theorem matching_satisfies_at {Value : Type v} {old locals later : Frame.{u}}
-    (patterns : List (Terms Value locals)) (selected : List Occurrence)
-    (rows : Occurrence → Terms Value old) (opening : Hom locals later) (weakening : Hom old later)
+    (patterns : List (Terms Value locals)) (selected : List (Occurrence Field))
+    (rows : (Occurrence Field) → Terms Value old) (opening : Hom locals later) (weakening : Hom old later)
     (environment : later.Carrier) :
     Satisfies (patterns.zipWith (fun pattern occurrence =>
       (pattern ∘ opening, rows occurrence ∘ weakening)) selected) environment ↔
@@ -37,13 +45,13 @@ theorem matching_satisfies_at {Value : Type v} {old locals later : Frame.{u}}
 namespace ViewData
 
 variable {Cell : Field → Type u} {Event : Type u}
-    {state : RuleSyntax.State (Terms (AtomData Cell Event)) Occurrence} {layout : Layout}
+    {state : RuleSyntax.State (Terms (AtomData Cell Event)) (Occurrence Field)} {layout : (Layout Field)}
     {environment : state.frame.Carrier} {fields : (name : Field) → Cell name}
     {cursor : Nat} {pending : List Event}
     (view : ViewData state layout environment fields cursor pending)
 
 include view in
-theorem pending_slot {occurrence : Occurrence} (present : occurrence ∈ state.present)
+theorem pending_slot {occurrence : (Occurrence Field)} (present : occurrence ∈ state.present)
     (otherCursor : Nat) (otherPending : List Event)
     (matched : AtomData.pending otherCursor otherPending = state.label occurrence environment) :
     occurrence = layout.request ∧ otherCursor = cursor ∧ otherPending = pending := by
@@ -58,7 +66,7 @@ theorem pending_slot {occurrence : Occurrence} (present : occurrence ∈ state.p
     cases impossible
 
 include view in
-theorem field_slot {occurrence : Occurrence} (present : occurrence ∈ state.present)
+theorem field_slot {occurrence : (Occurrence Field)} (present : occurrence ∈ state.present)
     (name : Field) (value : Cell name)
     (matched : AtomData.field name value = state.label occurrence environment) :
     occurrence = layout.field name := by
@@ -75,24 +83,25 @@ theorem field_slot {occurrence : Occurrence} (present : occurrence ∈ state.pre
 
 end ViewData
 
+omit [DecidableEq Field] [FieldIndex Field] in
 theorem atom_field_injective {Cell : Field → Type u} {Event : Type u} (name : Field) :
     Function.Injective (AtomData.field (Cell := Cell) (Event := Event) name) := by
   intro first second same
   exact eq_of_heq (AtomData.field.inj same).2
 
-def selectionFor (writes : List Field) (generation : Field → Nat) (cursor : Nat) : Selection Occurrence where
+def selectionFor (writes : List Field) (generation : Field → Nat) (cursor : Nat) : Selection (Occurrence Field) where
   taken := .request cursor :: writes.map (row generation)
-  read := (Field.all.filter (fun field => field ∉ writes)).map (row generation)
+  read := (FieldIndex.all.filter (fun field => field ∉ writes)).map (row generation)
   made := .request (cursor+1) :: writes.map (nextRow generation)
 
-def selectionAt (layout : Layout) (writes : List Field) (made : List Occurrence) : Selection Occurrence where
+def selectionAt (layout : (Layout Field)) (writes : List Field) (made : List (Occurrence Field)) : Selection (Occurrence Field) where
   taken := layout.request :: writes.map layout.field
-  read := (Field.all.filter (fun name => name ∉ writes)).map layout.field
+  read := (FieldIndex.all.filter (fun name => name ∉ writes)).map layout.field
   made := made
 
-theorem selectionAt_enabled (layout : Layout) (writes : List Field) (made : List Occurrence)
+theorem selectionAt_enabled (layout : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
     (fresh : Disjoint made.toFinset layout.support) :
-    Enabled (fun _ : Occurrence => ()) layout.support ((selectionAt layout writes made).commit (T := Unit)) := by
+    Enabled (fun _ : (Occurrence Field) => ()) layout.support ((selectionAt layout writes made).commit (T := Unit)) := by
   refine ⟨?_, ?_, ?_, fresh, ?_⟩
   · intro occurrence member
     rcases List.mem_cons.mp (List.mem_toFinset.mp member) with rfl | member
@@ -189,24 +198,24 @@ namespace QueueClause
 variable {Cell : Field → Type u} {Record : Type u} {Effect : Frame.{u}}
     (clause : QueueClause Cell Record Effect)
     {rules : RuleSyntax.Program (Terms (AtomData Cell (Record × Effect.Carrier)))}
-    (member : clause.rule ∈ rules)
+    (site : rules.Occurrences clause.rule)
 
-def firing {old : Frame.{u}} (selected : Selection Occurrence) :
-    RuleSyntax.Firing Occurrence extensions rules old := canonical clause.rule member selected
+def firing {old : Frame.{u}} (selected : Selection (Occurrence Field)) :
+    RuleSyntax.Firing (Occurrence Field) extensions rules old := canonical clause.rule site selected
 
 /-- Every actual opening and selection of this rule has this form. No
 canonical-opening restriction is imposed on the inversion results. -/
 def firingAt {old : Frame.{u}} (extension : Frame.{u})
-    (opening : Hom clause.localFrame (extend old extension)) (selected : Selection Occurrence)
-    (seen : List (Finset Occurrence)) : RuleSyntax.Firing Occurrence extensions rules old :=
-  ⟨clause.rule, member, extension, opening, selected, seen⟩
+    (opening : Hom clause.localFrame (extend old extension)) (selected : Selection (Occurrence Field))
+    (seen : List (Finset (Occurrence Field))) : RuleSyntax.Firing (Occurrence Field) extensions rules old :=
+  ⟨clause.rule, site, extension, opening, selected, seen⟩
 
 theorem information_at_iff
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
     (extension : Frame.{u}) (opening : Hom clause.localFrame (extend state.frame extension))
-    (selected : Selection Occurrence) (seen : List (Finset Occurrence))
+    (selected : Selection (Occurrence Field)) (seen : List (Finset (Occurrence Field)))
     (environment : (extend state.frame extension).Carrier) :
-    Satisfies ((clause.firingAt member extension opening selected seen).information
+    Satisfies ((clause.firingAt site extension opening selected seen).information
       (frames (AtomData Cell (Record × Effect.Carrier))) state) environment ↔
       Satisfies state.knowledge environment.1 ∧
       PreparedRules.Matches clause.rule.body.take selected.taken
@@ -222,13 +231,13 @@ theorem information_at_iff
   rw [matching_satisfies_at, matching_satisfies_at]
   simp [Satisfies, rule, guardTerm, truthTerm, and_assoc]
 
-omit member in
+omit site in
 theorem matched_field_positions
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (layout : Layout) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (layout : (Layout Field)) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
     (cursor : Nat) (pending : List (Record × Effect.Carrier))
     (view : ViewData state layout environment fields cursor pending) (locals : clause.localFrame.Carrier)
-    (names : List Field) (selected : List Occurrence) (lengths : names.length = selected.length)
+    (names : List Field) (selected : List (Occurrence Field)) (lengths : names.length = selected.length)
     (present : ∀ occurrence ∈ selected, occurrence ∈ state.present)
     (matched : PreparedRules.Matches (names.map clause.beforeTerm) selected
       (fun occurrence => state.label occurrence environment) locals) :
@@ -249,10 +258,10 @@ theorem matched_field_positions
             (fun next inside => present next (List.mem_cons_of_mem _ inside)) tailMatch
           exact congrArg₂ List.cons firstPosition later
 
-omit member in
+omit site in
 theorem matches_fields_at_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (layout : Layout) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (layout : (Layout Field)) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
     (cursor : Nat) (pending : List (Record × Effect.Carrier))
     (view : ViewData state layout environment fields cursor pending) (locals : clause.localFrame.Carrier)
     (same : ∀ name, fields name = clause.before name locals.values) (names : List Field) :
@@ -264,14 +273,14 @@ theorem matches_fields_at_view
   obtain ⟨name, _, rfl⟩ := List.mem_map.mp inside
   exact (congrArg (AtomData.field name) (same name).symm).trans (view.field name).symm
 
-omit member in
+omit site in
 theorem matches_at_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (layout : Layout) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (layout : (Layout Field)) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
     (cursor : Nat) (pending : List (Record × Effect.Carrier))
     (view : ViewData state layout environment fields cursor pending) (locals : clause.localFrame.Carrier)
     (same : ∀ name, fields name = clause.before name locals.values) (sameCursor : locals.cursor = cursor)
-    (samePending : pending = (clause.record locals.values, locals.effect) :: locals.tail) (made : List Occurrence) :
+    (samePending : pending = (clause.record locals.values, locals.effect) :: locals.tail) (made : List (Occurrence Field)) :
     PreparedRules.Matches clause.rule.body.take (selectionAt layout clause.writes made).taken
         (fun occurrence => state.label occurrence environment) locals ∧
       PreparedRules.Matches clause.rule.body.read (selectionAt layout clause.writes made).read
@@ -287,26 +296,26 @@ theorem matches_at_view
   · exact clause.matches_fields_at_view state layout environment fields cursor pending view locals same _
 
 structure InputData
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (layout : Layout) (fields : (name : Field) → Cell name) (cursor : Nat)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (layout : (Layout Field)) (fields : (name : Field) → Cell name) (cursor : Nat)
     (pending : List (Record × Effect.Carrier)) (locals : clause.localFrame.Carrier)
-    (selected : Selection Occurrence) : Prop where
+    (selected : Selection (Occurrence Field)) : Prop where
   taken : selected.taken = layout.request :: clause.writes.map layout.field
-  read : selected.read = (Field.all.filter (fun name => name ∉ clause.writes)).map layout.field
+  read : selected.read = (FieldIndex.all.filter (fun name => name ∉ clause.writes)).map layout.field
   cursorSame : locals.cursor = cursor
   pendingSame : pending = (clause.record locals.values, locals.effect) :: locals.tail
   fieldsSame : ∀ name, fields name = clause.before name locals.values
 
-omit member in
+omit site in
 theorem input_inversion
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (layout : Layout) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (layout : (Layout Field)) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
     (cursor : Nat) (pending : List (Record × Effect.Carrier))
     (view : ViewData state layout environment fields cursor pending) (locals : clause.localFrame.Carrier)
-    (selected : Selection Occurrence)
+    (selected : Selection (Occurrence Field))
     (takeLength : clause.rule.body.take.length = selected.taken.length)
     (readLength : clause.rule.body.read.length = selected.read.length)
-    (enabled : Enabled (fun _ : Occurrence => ()) state.present (selected.commit (T := Unit)))
+    (enabled : Enabled (fun _ : (Occurrence Field) => ()) state.present (selected.commit (T := Unit)))
     (takes : PreparedRules.Matches clause.rule.body.take selected.taken
       (fun occurrence => state.label occurrence environment) locals)
     (reads : PreparedRules.Matches clause.rule.body.read selected.read
@@ -336,7 +345,7 @@ theorem input_inversion
         exact ⟨congrArg₂ List.cons firstPosition.1 tailPositions,
           firstPosition.2.1, firstPosition.2.2.symm⟩
   have readPositions := clause.matched_field_positions state layout environment fields cursor pending view locals
-    (Field.all.filter (fun name => name ∉ clause.writes)) selected.read
+    (FieldIndex.all.filter (fun name => name ∉ clause.writes)) selected.read
     (by simpa only [rule, List.length_map] using readLength)
     (fun occurrence inside => enabled.kept_subset (List.mem_toFinset.mpr inside)) reads
   refine ⟨takeData.1, readPositions, takeData.2.1, takeData.2.2, ?_⟩
@@ -350,40 +359,40 @@ theorem input_inversion
         (clause.writes.map clause.beforeTerm).zip (clause.writes.map layout.field)
       rw [List.zip_map']
       exact List.mem_map.mpr ⟨name, written, rfl⟩
-    · have inside : name ∈ Field.all.filter (fun field => field ∉ clause.writes) :=
+    · have inside : name ∈ FieldIndex.all.filter (fun field => field ∉ clause.writes) :=
         List.mem_filter.mpr ⟨NativeFieldExecution.field_member name, by simpa using written⟩
       apply reads (clause.beforeTerm name, layout.field name)
       rw [readPositions]
       change (clause.beforeTerm name, layout.field name) ∈
-        ((Field.all.filter (fun field => field ∉ clause.writes)).map clause.beforeTerm).zip
-          ((Field.all.filter (fun field => field ∉ clause.writes)).map layout.field)
+        ((FieldIndex.all.filter (fun field => field ∉ clause.writes)).map clause.beforeTerm).zip
+          ((FieldIndex.all.filter (fun field => field ∉ clause.writes)).map layout.field)
       rw [List.zip_map']
       exact List.mem_map.mpr ⟨name, inside, rfl⟩
   exact (atom_field_injective name (matched.trans (view.field name))).symm
 
 theorem result_at_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
     (extension : Frame.{u}) (opening : Hom clause.localFrame (extend state.frame extension))
-    (selected : Selection Occurrence) (seen : List (Finset Occurrence))
-    (admitted : (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) Occurrence extensions rules).Admits
-      (s := state) (clause.firingAt member extension opening selected seen))
+    (selected : Selection (Occurrence Field)) (seen : List (Finset (Occurrence Field)))
+    (admitted : (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field) extensions rules).Admits
+      (s := state) (clause.firingAt site extension opening selected seen))
     (environment : (extend state.frame extension).Carrier)
-    (satisfies : Satisfies ((clause.firingAt member extension opening selected seen).result
+    (satisfies : Satisfies ((clause.firingAt site extension opening selected seen).result
       (frames (AtomData Cell (Record × Effect.Carrier))) state).knowledge environment)
-    (layout : Layout) (fields : (name : Field) → Cell name) (cursor : Nat)
+    (layout : (Layout Field)) (fields : (name : Field) → Cell name) (cursor : Nat)
     (pending : List (Record × Effect.Carrier))
     (view : ViewData state layout environment.1 fields cursor pending)
     (input : clause.InputData state layout fields cursor pending (opening environment) selected)
     (replacement : NativeRecordLayouts.Replacement layout clause.writes selected.made) :
-    ViewData ((clause.firingAt member extension opening selected seen).result
+    ViewData ((clause.firingAt site extension opening selected seen).result
       (frames (AtomData Cell (Record × Effect.Carrier))) state) replacement.next environment
       (fun name => clause.after name (opening environment).values) (cursor+1) (opening environment).tail := by
-  let active := clause.firingAt member extension opening selected seen
+  let active := clause.firingAt site extension opening selected seen
   let after := active.result (frames (AtomData Cell (Record × Effect.Carrier))) state
   have reordered : selected.made.zip (active.opened (frames (AtomData Cell (Record × Effect.Carrier)))).produce =
       (replacement.next.request :: clause.writes.map replacement.next.field).zip
         (active.opened (frames (AtomData Cell (Record × Effect.Carrier)))).produce :=
-    congrArg (fun made : List Occurrence => made.zip
+    congrArg (fun made : List (Occurrence Field) => made.zip
       (active.opened (frames (AtomData Cell (Record × Effect.Carrier)))).produce) replacement.made_eq
   refine ⟨?_, satisfies, ?_, ?_⟩
   · change (state.present \ selected.taken.toFinset) ∪ selected.made.toFinset = replacement.next.support
@@ -431,34 +440,34 @@ theorem result_at_view
       (congrArg (fun serial => serial+1) input.cursorSame))
 
 structure InversionAtData
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
     (extension : Frame.{u}) (opening : Hom clause.localFrame (extend state.frame extension))
-    (selected : Selection Occurrence) (seen : List (Finset Occurrence))
-    (environment : (extend state.frame extension).Carrier) (layout : Layout)
+    (selected : Selection (Occurrence Field)) (seen : List (Finset (Occurrence Field)))
+    (environment : (extend state.frame extension).Carrier) (layout : (Layout Field))
     (fields : (name : Field) → Cell name) (cursor : Nat) (pending : List (Record × Effect.Carrier)) where
   input : clause.InputData state layout fields cursor pending (opening environment) selected
   valid : clause.guard (opening environment).values (opening environment).effect
   replacement : NativeRecordLayouts.Replacement layout clause.writes selected.made
-  result : ViewData ((clause.firingAt member extension opening selected seen).result
+  result : ViewData ((clause.firingAt site extension opening selected seen).result
       (frames (AtomData Cell (Record × Effect.Carrier))) state) replacement.next environment
     (fun name => clause.after name (opening environment).values) (cursor+1) (opening environment).tail
 
 /-- Inversion of one actual firing at any exact current layout and any
 satisfying result point. Replacement uses its actual ordered made list. -/
 def invert_at
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
     (extension : Frame.{u}) (opening : Hom clause.localFrame (extend state.frame extension))
-    (selected : Selection Occurrence) (seen : List (Finset Occurrence))
-    (admitted : (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) Occurrence extensions rules).Admits
-      (s := state) (clause.firingAt member extension opening selected seen))
+    (selected : Selection (Occurrence Field)) (seen : List (Finset (Occurrence Field)))
+    (admitted : (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field) extensions rules).Admits
+      (s := state) (clause.firingAt site extension opening selected seen))
     (environment : (extend state.frame extension).Carrier)
-    (satisfies : Satisfies ((clause.firingAt member extension opening selected seen).result
+    (satisfies : Satisfies ((clause.firingAt site extension opening selected seen).result
       (frames (AtomData Cell (Record × Effect.Carrier))) state).knowledge environment)
-    (layout : Layout) (fields : (name : Field) → Cell name) (cursor : Nat)
+    (layout : (Layout Field)) (fields : (name : Field) → Cell name) (cursor : Nat)
     (pending : List (Record × Effect.Carrier))
     (view : ViewData state layout environment.1 fields cursor pending) :
-    clause.InversionAtData member state extension opening selected seen environment layout fields cursor pending := by
-  have information := (clause.information_at_iff member state extension opening selected seen environment).mp satisfies
+    clause.InversionAtData site state extension opening selected seen environment layout fields cursor pending := by
+  have information := (clause.information_at_iff site state extension opening selected seen environment).mp satisfies
   have input := clause.input_inversion state layout environment.1 fields cursor pending view (opening environment)
     selected admitted.1.2.2.2.1 admitted.1.2.2.2.2.1 admitted.2.1 information.2.1 information.2.2.1
   have length : selected.made.length = 1 + clause.writes.length := by
@@ -471,13 +480,13 @@ def invert_at
     input := input
     valid := information.2.2.2
     replacement := replacement
-    result := clause.result_at_view member state extension opening selected seen admitted environment satisfies
+    result := clause.result_at_view site state extension opening selected seen admitted environment satisfies
       layout fields cursor pending view input replacement }
 
 theorem information_iff
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (selected : Selection Occurrence) (environment : (extend state.frame clause.localFrame).Carrier) :
-    Satisfies ((clause.firing member (old := state.frame) selected).information
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (selected : Selection (Occurrence Field)) (environment : (extend state.frame clause.localFrame).Carrier) :
+    Satisfies ((clause.firing site (old := state.frame) selected).information
       (frames (AtomData Cell (Record × Effect.Carrier))) state) environment ↔
       Satisfies state.knowledge environment.1 ∧
       PreparedRules.Matches clause.rule.body.take selected.taken
@@ -495,10 +504,10 @@ theorem information_iff
   simp [Satisfies, rule, guardTerm, truthTerm, and_assoc]
 
 theorem holds_iff
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (selected : Selection Occurrence) {later : Frame.{u}}
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (selected : Selection (Occurrence Field)) {later : Frame.{u}}
     (substitution : Hom (extend state.frame clause.localFrame) later) :
-    (clause.firing member (old := state.frame) selected).Holds
+    (clause.firing site (old := state.frame) selected).Holds
       (frames (AtomData Cell (Record × Effect.Carrier))) state substitution ↔
       ∀ environment, clause.guard (substitution environment).2.values (substitution environment).2.effect := by
   change ((∀ check ∈ [Check.equal
@@ -507,7 +516,7 @@ theorem holds_iff
     (fun _ => AtomData.proposition True)],
       RuleSyntax.checkHolds (frames (AtomData Cell (Record × Effect.Carrier))) substitution _ state.present check) ∧
       ∀ query ∈ ([] : List (Terms (AtomData Cell (Record × Effect.Carrier))
-        (extend state.frame clause.localFrame) × Finset Occurrence)),
+        (extend state.frame clause.localFrame) × Finset (Occurrence Field))),
         RuleSyntax.matchesAt (frames (AtomData Cell (Record × Effect.Carrier))) substitution _
           state.present query.1 = query.2) ↔ _
   simp only [List.mem_singleton, forall_eq, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
@@ -523,24 +532,24 @@ theorem holds_iff
     exact propext ⟨fun _ => trivial, fun _ => valid environment⟩
 
 theorem asks_from_information
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (selected : Selection Occurrence) :
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (selected : Selection (Occurrence Field)) :
     (frames (AtomData Cell (Record × Effect.Carrier))).Entails
-      ((clause.firing member (old := state.frame) selected).information
+      ((clause.firing site (old := state.frame) selected).information
         (frames (AtomData Cell (Record × Effect.Carrier))) state)
-      (fun _ substitution => (clause.firing member (old := state.frame) selected).Holds
+      (fun _ substitution => (clause.firing site (old := state.frame) selected).Holds
         (frames (AtomData Cell (Record × Effect.Carrier))) state substitution) := by
   intro later substitution modeled
-  apply (clause.holds_iff member state selected substitution).mpr
+  apply (clause.holds_iff site state selected substitution).mpr
   intro environment
   have satisfies := (InterpretedFrames.models_iff substitution _).mp modeled environment
-  exact ((clause.information_iff member state selected (substitution environment)).mp satisfies).2.2.2
+  exact ((clause.information_iff site state selected (substitution environment)).mp satisfies).2.2.2
 
 theorem information_solvable_iff
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (selected : Selection Occurrence) :
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (selected : Selection (Occurrence Field)) :
     (frames (AtomData Cell (Record × Effect.Carrier))).Solvable
-      ((clause.firing member (old := state.frame) selected).information
+      ((clause.firing site (old := state.frame) selected).information
         (frames (AtomData Cell (Record × Effect.Carrier))) state) ↔
       ∃ (old : state.frame.Carrier) (locals : clause.localFrame.Carrier),
         Satisfies state.knowledge old ∧
@@ -553,32 +562,32 @@ theorem information_solvable_iff
   constructor
   · rintro ⟨environment, satisfies⟩
     exact ⟨environment.1, environment.2,
-      (clause.information_iff member state selected environment).mp satisfies⟩
+      (clause.information_iff site state selected environment).mp satisfies⟩
   · rintro ⟨old, locals, satisfies⟩
-    exact ⟨(old, locals), (clause.information_iff member state selected (old, locals)).mpr satisfies⟩
+    exact ⟨(old, locals), (clause.information_iff site state selected (old, locals)).mpr satisfies⟩
 
 theorem satisfies_at_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (layout : Layout) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (layout : (Layout Field)) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
     (cursor : Nat) (pending : List (Record × Effect.Carrier))
     (view : ViewData state layout environment fields cursor pending) (locals : clause.localFrame.Carrier)
     (same : ∀ name, fields name = clause.before name locals.values) (sameCursor : locals.cursor = cursor)
     (samePending : pending = (clause.record locals.values, locals.effect) :: locals.tail)
-    (valid : clause.guard locals.values locals.effect) (made : List Occurrence) :
-    Satisfies ((clause.firing member (old := state.frame) (selectionAt layout clause.writes made)).information
+    (valid : clause.guard locals.values locals.effect) (made : List (Occurrence Field)) :
+    Satisfies ((clause.firing site (old := state.frame) (selectionAt layout clause.writes made)).information
       (frames (AtomData Cell (Record × Effect.Carrier))) state) (environment, locals) := by
   have matched := clause.matches_at_view state layout environment fields cursor pending view locals same
     sameCursor samePending made
-  exact (clause.information_iff member state _ (environment, locals)).mpr
+  exact (clause.information_iff site state _ (environment, locals)).mpr
     ⟨view.solved, matched.1, matched.2, valid⟩
 
 theorem shapes_at_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (layout : Layout) (made : List Occurrence) (length : made.length = 1 + clause.writes.length)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (layout : (Layout Field)) (made : List (Occurrence Field)) (length : made.length = 1 + clause.writes.length)
     (distinct : made.Nodup) :
-    (clause.firing member (old := state.frame) (selectionAt layout clause.writes made)).Shapes
+    (clause.firing site (old := state.frame) (selectionAt layout clause.writes made)).Shapes
       (frames (AtomData Cell (Record × Effect.Carrier))) state := by
-  refine ⟨canonical_fresh state clause.rule member _, ?_, distinct, ?_, ?_, ?_, rfl⟩
+  refine ⟨canonical_fresh state clause.rule site _, ?_, distinct, ?_, ?_, ?_, rfl⟩
   · change (layout.request :: clause.writes.map layout.field).Nodup
     apply List.nodup_cons.mpr
     refine ⟨?_, clause.writes_distinct.map layout.field_injective⟩
@@ -591,28 +600,28 @@ theorem shapes_at_view
     simpa only [rule, List.length_cons, List.length_map, Nat.add_comm] using length.symm
 
 theorem admitted_at_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
-    (layout : Layout) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
+    (layout : (Layout Field)) (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
     (cursor : Nat) (pending : List (Record × Effect.Carrier))
     (view : ViewData state layout environment fields cursor pending) (locals : clause.localFrame.Carrier)
     (same : ∀ name, fields name = clause.before name locals.values) (sameCursor : locals.cursor = cursor)
     (samePending : pending = (clause.record locals.values, locals.effect) :: locals.tail)
-    (valid : clause.guard locals.values locals.effect) (made : List Occurrence)
+    (valid : clause.guard locals.values locals.effect) (made : List (Occurrence Field))
     (length : made.length = 1 + clause.writes.length) (distinct : made.Nodup)
     (fresh : Disjoint made.toFinset layout.support) :
-    (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) Occurrence extensions rules).Admits
-      (s := state) (clause.firing member (selectionAt layout clause.writes made)) := by
-  have satisfied := clause.satisfies_at_view member state layout environment fields cursor pending view locals
+    (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field) extensions rules).Admits
+      (s := state) (clause.firing site (selectionAt layout clause.writes made)) := by
+  have satisfied := clause.satisfies_at_view site state layout environment fields cursor pending view locals
     same sameCursor samePending valid made
-  refine ⟨clause.shapes_at_view member state layout made length distinct, ?_,
+  refine ⟨clause.shapes_at_view site state layout made length distinct, ?_,
     (InterpretedFrames.solvable_iff _).mpr ⟨(environment, locals), satisfied⟩,
-    clause.asks_from_information member state _⟩
+    clause.asks_from_information site state _⟩
   change Enabled _ state.present ((selectionAt layout clause.writes made).commit (T := Unit))
   exact view.exact.symm ▸ selectionAt_enabled layout clause.writes made fresh
 
-omit member in
+omit site in
 theorem matches_fields_of_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
     (generation : Field → Nat) (cursor : Nat) (environment : state.frame.Carrier)
     (fields : (name : Field) → Cell name) (pending : List (Record × Effect.Carrier))
     (view : ViewData state (canonicalLayout generation cursor) environment fields cursor pending)
@@ -628,9 +637,9 @@ theorem matches_fields_of_view
     state.label (row generation name) environment
   exact (congrArg (AtomData.field name) (same name).symm).trans (view.field name).symm
 
-omit member in
+omit site in
 theorem matches_of_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
     (generation : Field → Nat) (cursor : Nat) (environment : state.frame.Carrier)
     (fields : (name : Field) → Cell name) (pending : List (Record × Effect.Carrier))
     (view : ViewData state (canonicalLayout generation cursor) environment fields cursor pending)
@@ -660,7 +669,7 @@ theorem matches_of_view
   · exact clause.matches_fields_of_view state generation cursor environment fields pending view locals same _
 
 theorem satisfies_of_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
     (generation : Field → Nat) (cursor : Nat) (environment : state.frame.Carrier)
     (fields : (name : Field) → Cell name) (pending : List (Record × Effect.Carrier))
     (view : ViewData state (canonicalLayout generation cursor) environment fields cursor pending)
@@ -669,33 +678,33 @@ theorem satisfies_of_view
     (sameCursor : locals.cursor = cursor)
     (samePending : pending = (clause.record locals.values, locals.effect) :: locals.tail)
     (valid : clause.guard locals.values locals.effect) :
-    Satisfies ((clause.firing member (old := state.frame)
+    Satisfies ((clause.firing site (old := state.frame)
       (selectionFor clause.writes generation cursor)).information
       (frames (AtomData Cell (Record × Effect.Carrier))) state) (environment, locals) := by
   have matched := clause.matches_of_view state generation cursor environment fields pending view locals
     same sameCursor samePending
-  exact (clause.information_iff member state _ (environment, locals)).mpr
+  exact (clause.information_iff site state _ (environment, locals)).mpr
     ⟨view.solved, matched.1, matched.2, valid⟩
 
 theorem result_view
-    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) Occurrence)
+    (state : RuleSyntax.State (Terms (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field))
     (generation : Field → Nat) (cursor : Nat)
-    (admitted : (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) Occurrence extensions rules).Admits
-      (s := state) (clause.firing member (selectionFor clause.writes generation cursor)))
+    (admitted : (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field) extensions rules).Admits
+      (s := state) (clause.firing site (selectionFor clause.writes generation cursor)))
     (environment : (extend state.frame clause.localFrame).Carrier)
-    (satisfies : Satisfies ((clause.firing member (old := state.frame)
+    (satisfies : Satisfies ((clause.firing site (old := state.frame)
       (selectionFor clause.writes generation cursor)).result
       (frames (AtomData Cell (Record × Effect.Carrier))) state).knowledge environment)
     (fields : (name : Field) → Cell name) (pending : List (Record × Effect.Carrier))
     (view : ViewData state (canonicalLayout generation cursor) environment.1 fields cursor pending) :
-    ViewData ((clause.firing member (old := state.frame)
+    ViewData ((clause.firing site (old := state.frame)
         (selectionFor clause.writes generation cursor)).result
         (frames (AtomData Cell (Record × Effect.Carrier))) state)
       (canonicalLayout (generationAfter clause.writes generation) (cursor+1)) environment
       (fun name => clause.after name environment.2.values) (cursor+1) environment.2.tail := by
-  let active := clause.firing member (old := state.frame) (selectionFor clause.writes generation cursor)
+  let active := clause.firing site (old := state.frame) (selectionFor clause.writes generation cursor)
   let after := active.result (frames (AtomData Cell (Record × Effect.Carrier))) state
-  have information := (clause.information_iff member state _ environment).mp satisfies
+  have information := (clause.information_iff site state _ environment).mp satisfies
   have headMatch : clause.pendingTerm environment.2 =
       state.label (Occurrence.request cursor) environment.1 := by
     exact information.2.1 (clause.pendingTerm, Occurrence.request cursor) List.mem_cons_self
@@ -736,13 +745,13 @@ theorem result_view
           have equal := Occurrence.field.inj same
           rcases equal with ⟨rfl, impossible⟩
           omega
-      have readMember : name ∈ Field.all.filter (fun field => field ∉ clause.writes) :=
+      have readMember : name ∈ FieldIndex.all.filter (fun field => field ∉ clause.writes) :=
         List.mem_filter.mpr ⟨NativeFieldExecution.field_member name, by simpa using written⟩
       have readPair : (clause.beforeTerm name, row generation name) ∈
           clause.rule.body.read.zip (selectionFor clause.writes generation cursor).read := by
         change (clause.beforeTerm name, row generation name) ∈
-          ((Field.all.filter (fun field => field ∉ clause.writes)).map clause.beforeTerm).zip
-            ((Field.all.filter (fun field => field ∉ clause.writes)).map (row generation))
+          ((FieldIndex.all.filter (fun field => field ∉ clause.writes)).map clause.beforeTerm).zip
+            ((FieldIndex.all.filter (fun field => field ∉ clause.writes)).map (row generation))
         rw [List.zip_map']
         exact List.mem_map.mpr ⟨name, readMember, rfl⟩
       have matched := information.2.2.1 _ readPair
@@ -761,17 +770,17 @@ theorem result_view
 
 end QueueClause
 
-variable {ops : Operations} (table : Fin 29 → Syntax ops)
+variable {R : RecordSignature Field} (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
     (domains : model.InhabitedDomains)
-    (contract : NativeInstanceReadback.Signature (signature ops))
-    (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model)
+    (contract : NativeInstanceReadback.Signature (R.signature))
+    (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model)
 
-theorem information_iff (state : RuleSyntax.State (Terms (Atom ops model)) Occurrence)
-    (index : Fin 29) (generation : Field → Nat) (cursor : Nat)
+theorem information_iff (state : RuleSyntax.State (Terms (Atom R model)) (Occurrence Field))
+    (index : Fin n) (generation : Field → Nat) (cursor : Nat)
     (environment : (extend state.frame (localFrame table model domains index)).Carrier) :
     Satisfies ((firing table model domains contract allow (old := state.frame) index generation cursor).information
-      (frames (Atom ops model)) state) environment ↔
+      (frames (Atom R model)) state) environment ↔
       Satisfies state.knowledge environment.1 ∧
       PreparedRules.Matches (rule table model domains contract allow index).body.take
         (selection table index generation cursor).taken
@@ -781,31 +790,31 @@ theorem information_iff (state : RuleSyntax.State (Terms (Atom ops model)) Occur
         (fun occurrence => state.label occurrence environment.1) environment.2 ∧
       obligation table model contract allow index environment.2.values environment.2.effect := by
   exact QueueClause.information_iff (nativeClause table model domains contract allow index)
-    (rule_member table model domains contract allow index) state
+    (ruleSite table model domains contract allow index) state
     (selection table index generation cursor) environment
 
-theorem holds_iff (state : RuleSyntax.State (Terms (Atom ops model)) Occurrence)
-    (index : Fin 29) (generation : Field → Nat) (cursor : Nat)
+theorem holds_iff (state : RuleSyntax.State (Terms (Atom R model)) (Occurrence Field))
+    (index : Fin n) (generation : Field → Nat) (cursor : Nat)
     {later : Frame.{w+1}}
     (substitution : Hom (extend state.frame (localFrame table model domains index)) later) :
     (firing table model domains contract allow (old := state.frame) index generation cursor).Holds
-      (frames (Atom ops model)) state substitution ↔
+      (frames (Atom R model)) state substitution ↔
       ∀ environment, obligation table model contract allow index
         (substitution environment).2.values (substitution environment).2.effect := by
   exact QueueClause.holds_iff (nativeClause table model domains contract allow index)
-    (rule_member table model domains contract allow index) state
+    (ruleSite table model domains contract allow index) state
     (selection table index generation cursor) substitution
 
 /-- The told equality is part of the actual information. It constrains the
 same locals at every later solution, including the result and permission. -/
-theorem asks_from_information (state : RuleSyntax.State (Terms (Atom ops model)) Occurrence)
-    (index : Fin 29) (generation : Field → Nat) (cursor : Nat) :
-    (frames (Atom ops model)).Entails
+theorem asks_from_information (state : RuleSyntax.State (Terms (Atom R model)) (Occurrence Field))
+    (index : Fin n) (generation : Field → Nat) (cursor : Nat) :
+    (frames (Atom R model)).Entails
       ((firing table model domains contract allow (old := state.frame) index generation cursor).information
-        (frames (Atom ops model)) state)
+        (frames (Atom R model)) state)
       (fun _ substitution =>
         (firing table model domains contract allow (old := state.frame) index generation cursor).Holds
-          (frames (Atom ops model)) state substitution) := by
+          (frames (Atom R model)) state substitution) := by
   intro later substitution modeled
   apply (holds_iff table model domains contract allow state index generation cursor substitution).mpr
   intro environment
@@ -816,11 +825,11 @@ theorem asks_from_information (state : RuleSyntax.State (Terms (Atom ops model))
 /-- This existential is obtained from the interpreted frame's actual
 solvability judgment. It includes the old knowledge and every field/request
 equation, rather than a supplied admitted-transition predicate. -/
-theorem information_solvable_iff (state : RuleSyntax.State (Terms (Atom ops model)) Occurrence)
-    (index : Fin 29) (generation : Field → Nat) (cursor : Nat) :
-    (frames (Atom ops model)).Solvable
+theorem information_solvable_iff (state : RuleSyntax.State (Terms (Atom R model)) (Occurrence Field))
+    (index : Fin n) (generation : Field → Nat) (cursor : Nat) :
+    (frames (Atom R model)).Solvable
       ((firing table model domains contract allow (old := state.frame) index generation cursor).information
-        (frames (Atom ops model)) state) ↔
+        (frames (Atom R model)) state) ↔
       ∃ (old : state.frame.Carrier) (locals : Local table model index),
         Satisfies state.knowledge old ∧
         PreparedRules.Matches (rule table model domains contract allow index).body.take
@@ -829,12 +838,12 @@ theorem information_solvable_iff (state : RuleSyntax.State (Terms (Atom ops mode
           (selection table index generation cursor).read (fun occurrence => state.label occurrence old) locals ∧
         obligation table model contract allow index locals.values locals.effect := by
   exact QueueClause.information_solvable_iff (nativeClause table model domains contract allow index)
-    (rule_member table model domains contract allow index) state (selection table index generation cursor)
+    (ruleSite table model domains contract allow index) state (selection table index generation cursor)
 
-theorem firing_shapes (state : RuleSyntax.State (Terms (Atom ops model)) Occurrence)
-    (index : Fin 29) (generation : Field → Nat) (cursor : Nat) :
+theorem firing_shapes (state : RuleSyntax.State (Terms (Atom R model)) (Occurrence Field))
+    (index : Fin n) (generation : Field → Nat) (cursor : Nat) :
     (firing table model domains contract allow (old := state.frame) index generation cursor).Shapes
-      (frames (Atom ops model)) state := by
+      (frames (Atom R model)) state := by
   refine ⟨firing_fresh table model domains contract allow state index generation cursor,
     ?_, ?_, ?_, ?_, ?_, rfl⟩
   · change (Occurrence.request cursor :: (table index).writes.map (row generation)).Nodup
@@ -849,14 +858,13 @@ theorem firing_shapes (state : RuleSyntax.State (Terms (Atom ops model)) Occurre
   · simp only [firing, canonical, rule_unfold, selection, List.length_map]
   · simp only [firing, canonical, rule_unfold, selection, List.length_cons, List.length_map]
 
-theorem field_in_support (layout : Layout) (field : Field) : layout.field field ∈ layout.support := by
+theorem field_in_support (layout : (Layout Field)) (field : Field) : layout.field field ∈ layout.support := by
   apply Finset.mem_insert_of_mem
   apply Finset.mem_image.mpr
-  refine ⟨field, List.mem_toFinset.mpr ?_, rfl⟩
-  cases field <;> simp [Field.all]
+  exact ⟨field, List.mem_toFinset.mpr (FieldIndex.mem_all field), rfl⟩
 
-theorem physical_enabled (index : Fin 29) (generation : Field → Nat) (cursor : Nat) :
-    Enabled (fun _ : Occurrence => ()) (canonicalLayout generation cursor).support
+theorem physical_enabled (index : Fin n) (generation : Field → Nat) (cursor : Nat) :
+    Enabled (fun _ : (Occurrence Field) => ()) (canonicalLayout generation cursor).support
       ((selection table index generation cursor).commit (T := Unit)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · change (Occurrence.request cursor :: (table index).writes.map (row generation)).toFinset ⊆ _
@@ -902,15 +910,15 @@ theorem physical_enabled (index : Fin 29) (generation : Field → Nat) (cursor :
   · intro query member
     cases member
 
-theorem admission_iff (state : RuleSyntax.State (Terms (Atom ops model)) Occurrence)
-    (index : Fin 29) (generation : Field → Nat) (cursor : Nat)
+theorem admission_iff (state : RuleSyntax.State (Terms (Atom R model)) (Occurrence Field))
+    (index : Fin n) (generation : Field → Nat) (cursor : Nat)
     (present : state.present = (canonicalLayout generation cursor).support) :
-    (RuleSyntax.step (frames (Atom ops model)) Occurrence extensions
+    (RuleSyntax.step (frames (Atom R model)) (Occurrence Field) extensions
       (program table model domains contract allow)).Admits
       (s := state) (firing table model domains contract allow index generation cursor) ↔
-      (frames (Atom ops model)).Solvable
+      (frames (Atom R model)).Solvable
         ((firing table model domains contract allow (old := state.frame) index generation cursor).information
-          (frames (Atom ops model)) state) := by
+          (frames (Atom R model)) state) := by
   constructor
   · intro admitted
     exact admitted.2.2.1
@@ -921,16 +929,16 @@ theorem admission_iff (state : RuleSyntax.State (Terms (Atom ops model)) Occurre
     rw [present]
     exact physical_enabled table index generation cursor
 
-theorem admitted_of_view (state : RuleSyntax.State (Terms (Atom ops model)) Occurrence)
-    (index : Fin 29) (generation : Field → Nat) (cursor : Nat) (environment : state.frame.Carrier)
-    (fields : NativeFieldPacking.Fields ops model) (pending : List (Event ops model))
+theorem admitted_of_view (state : RuleSyntax.State (Terms (Atom R model)) (Occurrence Field))
+    (index : Fin n) (generation : Field → Nat) (cursor : Nat) (environment : state.frame.Carrier)
+    (fields : NativeFieldPacking.Fields R model) (pending : List (Event R model))
     (view : View model state (canonicalLayout generation cursor) environment fields cursor pending)
     (locals : Local table model index)
     (same : ∀ name, fields name = model.denote ((table index).before name) locals.values)
     (sameCursor : locals.cursor = cursor)
     (samePending : pending = (recordValue table model index locals.values, locals.effect) :: locals.tail)
     (valid : obligation table model contract allow index locals.values locals.effect) :
-    (RuleSyntax.step (frames (Atom ops model)) Occurrence extensions
+    (RuleSyntax.step (frames (Atom R model)) (Occurrence Field) extensions
       (program table model domains contract allow)).Admits
       (s := state) (firing table model domains contract allow index generation cursor) := by
   have matched := QueueClause.matches_of_view (nativeClause table model domains contract allow index)

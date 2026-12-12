@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Distinction.OrderedSimulation
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Distinction.OrderedSimulation
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
 /-!
 # Native types of ordered machines
@@ -35,6 +38,8 @@ that a formula separates. The positive occurrence control uses the imported
 machine and a two-equal-successor machine agree on every existing formula and
 are not related by an identity occurrence simulation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -271,7 +276,8 @@ theorem reordered_transports_canHalt :
 /-- One successor, or two occurrences of that same successor. Both copies halt. -/
 inductive Node where
   | start | copy
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.OrderedSystemNativeTypes.Controls.Node
 
 def oneSuccessor : OrderedSystem Node where
   step

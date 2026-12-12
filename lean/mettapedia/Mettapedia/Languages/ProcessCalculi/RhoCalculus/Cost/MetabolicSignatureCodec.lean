@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalBag
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mathlib.Logic.Encodable.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalBag
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mathlib.Logic.Encodable.Basic
 
 /-!
 # Closed rho codes for complete signature multisets
@@ -10,6 +12,9 @@ Signing atoms have an explicit countable encoding. Each atom becomes a closed
 output chain; a signature becomes a parallel bag of those chains. Decoding
 retains repeated atoms. These are data processes, not minted funding resources.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

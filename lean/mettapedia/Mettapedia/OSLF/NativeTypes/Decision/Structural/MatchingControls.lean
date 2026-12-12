@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Structural.Matching
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Structural.Matching
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Structural.Matching
 
 /-!
 # Suspended matcher controls
@@ -8,6 +11,9 @@ Repeated bindings reject incompatible choices. Vector rests, explicit
 substitutions and binder-arity mismatches exercise the same original matcher
 comparison beyond the COMM pattern.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.Logic.Equiv.Nat
-import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
-import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
-import Mettapedia.Logic.MarkovLogicInfiniteBeliefLineExample
+module
+
+public import Mathlib.Logic.Equiv.Nat
+public import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
+public import Mettapedia.Logic.MarkovLogicInfiniteBeliefLineExample
 
 /-!
 # Variable-Neighborhood World of Views
@@ -29,6 +31,9 @@ a unique global belief equilibrium.
 **Negative example.**  A hub agent receiving strong trust from thousands
 may push the incoming budget past 1.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialTheoryStateComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialTheoryStateComposition
 
 /-!
 # Signature-extending theory transformations for official TSTP
@@ -13,6 +15,9 @@ The generic model theory is connected to the exact `new_symbols` delta already
 checked by the official status-indexed derivation service.  It contains no
 Skolemization algorithm and no inference-rule implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

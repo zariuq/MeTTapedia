@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.EtaPostponement
+module
+
+public import Mettapedia.Logic.HOL.EtaPostponement
 
 /-!
 # Strong normalization of typed beta/eta reduction
@@ -11,6 +13,8 @@ interleaving on intrinsically typed HOL terms.
 The relation leaves named constants opaque. Definition unfolding and prefix
 type-level computation need separate hypotheses and comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

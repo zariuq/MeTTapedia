@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.ContextualCarrierClaims
-import Mettapedia.OSLF.Framework.ContextualFamilyApplication
-import Mettapedia.OSLF.Framework.ContextualModalSignatureCompiler
-import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
+module
+
+public import Mettapedia.OSLF.Framework.ContextualCarrierClaims
+public import Mettapedia.OSLF.Framework.ContextualFamilyApplication
+public import Mettapedia.OSLF.Framework.ContextualModalSignatureCompiler
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
 
 /-!
 # Profile-sensitive contextual native-type calculus
@@ -22,6 +24,9 @@ The output is one flat `CalculusLanguageDef`.  Carrier generation, modal
 signature generation, contextual claims, and profile rules remain visible as
 lawful construction factors, but they are not separate runtime objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -283,8 +288,10 @@ def supportTerms {source : ValidatedLanguageDef}
 
 /-! ## Context rows derived from the exact rely telescope -/
 
-private def gamma : ContextSchema := .hole "Gamma"
-private def delta : ContextSchema := .hole "Delta"
+protected def gamma : ContextSchema := .hole "Gamma"
+protected def delta : ContextSchema := .hole "Delta"
+
+open Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus (gamma delta)
 
 def relyVariableClaims {source : ValidatedLanguageDef}
     (demand : SelectedNativeTypeDemand source) (slot : Occurrence demand) :
@@ -759,7 +766,7 @@ theorem middle_compiledCarrierName :
     CarrierObjectLanguageDef.Naming.indexedName,
     middle_carrier_objects]
 
-private abbrev middleCarrierName : String :=
+abbrev middleCarrierName : String :=
   CarrierObjectLanguageDef.Naming.indexedNameAt 0
 
 theorem middle_grouped_types :
@@ -968,7 +975,7 @@ theorem middle_bridge_rule_validIn :
     SelectedModalNaming.label]
   decide
 
-private abbrev middleSlot : Occurrence (middleDemand .star) :=
+abbrev middleSlot : Occurrence (middleDemand .star) :=
   ⟨0, by simp [middleDemand]⟩
 
 theorem middle_formation_rule_locallyValid :

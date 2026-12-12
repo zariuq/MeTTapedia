@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Datalog.FactInput
-import Mettapedia.Languages.Datalog.StaticTyping
+module
+
+public import Mettapedia.Languages.Datalog.FactInput
+public import Mettapedia.Languages.Datalog.StaticTyping
 
 /-! Whole fact-file reading preserves and reflects independent record
 framing, typed field meanings, order and duplicates. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

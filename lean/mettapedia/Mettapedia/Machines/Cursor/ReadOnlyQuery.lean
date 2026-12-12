@@ -1,15 +1,18 @@
-import Mettapedia.Machines.Cursor.QueryCore
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.Cursor.FairObservation
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.Machines.RevisionDependencySet
-import Mettapedia.Machines.OrderedDependencyStore
-import Mettapedia.GSLT.Contracts.IndexedAuthority
-import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
-import Mettapedia.GSLT.Contracts.ReifiedActions
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
-import Mettapedia.Languages.MeTTa.MetavariableFrameStore
+module
+
+public import Mettapedia.Machines.Cursor.QueryCore
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.Cursor.FairObservation
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.Machines.RevisionDependencySet
+public import Mettapedia.Machines.OrderedDependencyStore
+public import Mettapedia.GSLT.Contracts.IndexedAuthority
+public import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
+public import Mettapedia.GSLT.Contracts.ReifiedActions
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStore
+import all Batteries.Data.Except
 
 /-!
 # Resumable adaptive queries with retained read certificates
@@ -27,6 +30,9 @@ validated revision may change unread dependencies while preserving every
 recorded read. Validation and subsequent execution use the same new store
 view; making that boundary atomic in a mutable runtime is a separate duty.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -419,7 +425,7 @@ namespace Controls
 
 open Mettapedia.Machines.ReadOnlyQuery.Controls (adaptive original absenceQuery)
 
-private def execute (fuel : Nat) :=
+def execute (fuel : Nat) :=
   advance (provider original) client (readCharge original) (base := .unit)
     fuel ⟨.unit, adaptive, []⟩
 
@@ -508,7 +514,7 @@ def echo : Program BorrowKey Reply (List Reply) :=
   .read presentKey fun before => .read presentKey fun again =>
     .read missingKey fun absent => .pure [before, again, absent]
 
-private def savedPrefix :=
+def savedPrefix :=
   advance (provider original) client (readCharge original) (base := .unit) 1 ⟨.unit, echo, []⟩
 
 /-- Every future grant retains the same selected continuation and accumulated
@@ -1344,7 +1350,7 @@ theorem identity (previous : Saved authority required A) :
       | error fault => rfl
       | ok program => simp [saved, outcome, control, Prog.bind_ret]
 
-private def readout (f : A → B) :
+def readout (f : A → B) :
     ((Except Fault A ⊕ Except Fault (Prog (Request Entry size) Reply A)) × State authority Entry size) →
     ((Except Fault B ⊕ Except Fault (Prog (Request Entry size) Reply B)) × State authority Entry size)
   | (.inl value, state) => (.inl (value.map f), state)
@@ -5683,15 +5689,15 @@ theorem earned_split_eq_fixed (sample : Context → Key → Value × Context) (p
 namespace Controls
 
 /-- Key 1 changes after the first sample. Key 0 remains unchanged. -/
-private def viewAt (clock key : Nat) : Nat :=
+def viewAt (clock key : Nat) : Nat :=
   if key = 0 then 1 else if key = 1 then (if clock = 0 then 2 else 11) else 0
 
-private def changing (clock key : Nat) : Nat × Nat := (viewAt clock key, clock + 1)
-private def tariff (key : Nat) : Nat := key + 1
-private def adaptive : Program Nat Nat (List Nat) :=
+def changing (clock key : Nat) : Nat × Nat := (viewAt clock key, clock + 1)
+def tariff (key : Nat) : Nat := key + 1
+def adaptive : Program Nat Nat (List Nat) :=
   .read 0 fun first => .read first fun second => .pure [first, second]
-private def actual := advance changing tariff 3 adaptive 0 []
-private def firstCut := advance changing tariff 1 adaptive 0 []
+def actual := advance changing tariff 3 adaptive 0 []
+def firstCut := advance changing tariff 1 adaptive 0 []
 
 theorem actual_changing_provider_records_its_replies :
     completed? changing actual.2 = some ⟨[1, 11], [(0, 1), (1, 11)]⟩ ∧
@@ -5740,10 +5746,10 @@ theorem zero_resume_keeps_context_log_and_invoice :
 theorem changed_selected_reply_rejects_log :
     checkReads (Function.update (viewAt 2) 0 8) (recorded changing actual.2) = false := by decide
 
-private def repeated : Program Nat Nat (List Nat) :=
+def repeated : Program Nat Nat (List Nat) :=
   .read 0 fun first => .read 0 fun second => .pure [first, second]
-private def increments (clock : Nat) (_key : Nat) : Nat × Nat := (clock, clock + 1)
-private def conflicting := advance increments (fun _ => 1) 3 repeated 0 []
+def increments (clock : Nat) (_key : Nat) : Nat × Nat := (clock, clock + 1)
+def conflicting := advance increments (fun _ => 1) 3 repeated 0 []
 
 theorem conflicting_repeat_has_no_fixed_view (store : Nat → Nat) :
     ¬ Agrees store (recorded increments conflicting.2) := by
@@ -5758,18 +5764,18 @@ theorem conflicting_repeat_is_not_silently_deduplicated :
     recorded increments conflicting.2 = [(0, 0), (0, 1)] ∧
       checkReads (fun _ => 0) (recorded increments conflicting.2) = false := by decide
 
-private def optionalRepeated : Program Nat (Option Nat) (List (Option Nat)) :=
+def optionalRepeated : Program Nat (Option Nat) (List (Option Nat)) :=
   .read 0 fun first => .read 0 fun second => .pure [first, second]
-private def presenceChanges (clock : Nat) (_key : Nat) : Option Nat × Nat :=
+def presenceChanges (clock : Nat) (_key : Nat) : Option Nat × Nat :=
   (if clock = 0 then none else some 9, clock + 1)
-private def absentThenPresent := advance presenceChanges (fun _ => 1) 3 optionalRepeated 0 []
+def absentThenPresent := advance presenceChanges (fun _ => 1) 3 optionalRepeated 0 []
 
 theorem negative_reply_is_part_of_actual_certificate :
     recorded presenceChanges absentThenPresent.2 = [(0, none), (0, some 9)] ∧
       checkReads (fun _ => some 9) (recorded presenceChanges absentThenPresent.2) = false := by decide
 
-private def oneRead : Program Nat Nat Nat := .read 0 .pure
-private def constantReply (hop clock : Nat) (_key : Nat) : Nat × Nat := (7, clock + hop)
+def oneRead : Program Nat Nat Nat := .read 0 .pure
+def constantReply (hop clock : Nat) (_key : Nat) : Nat × Nat := (7, clock + hop)
 
 /-- Read agreement does not transport the sampler's arbitrary context effects. -/
 theorem equal_replies_do_not_identify_provider_contexts :
@@ -5785,9 +5791,9 @@ theorem account_condition_is_separate_from_reply_agreement :
       (advance (constantReply 1) (fun _ => 2) 2 oneRead 0 []).1 ≠
         (fixedAdvance (fun _ => 7) (fun _ => 1) 2 oneRead []).1 := ⟨rfl, by decide⟩
 
-private def scopeStore (key : Nat × Nat) : Nat := key.1 + key.2 + 1
-private def oldScope : Program (Nat × Nat) Nat Nat := .read (0, 0) .pure
-private def otherScope : Program (Nat × Nat) Nat Nat := .read (1, 0) .pure
+def scopeStore (key : Nat × Nat) : Nat := key.1 + key.2 + 1
+def oldScope : Program (Nat × Nat) Nat Nat := .read (0, 0) .pure
+def otherScope : Program (Nat × Nat) Nat Nat := .read (1, 0) .pure
 
 theorem validated_old_scope_does_not_replace_the_query_scope :
     checkReads scopeStore [( (0, 0), 1)] = true ∧
@@ -5799,10 +5805,10 @@ namespace LateCheck
 open Mettapedia.Machines.AuthorityObservationControls
 open Mettapedia.Machines.RevisionDependencySetCanary (Store environment)
 
-private def sample (state : State) (key : Store) : Nat × State := lateObserve key state
-private def program : Program Store Nat (Nat × Nat) :=
+def sample (state : State) (key : Store) : Nat × State := lateObserve key state
+def program : Program Store Nat (Nat × Nat) :=
   .read .evidence fun evidence => .read .model fun model => .pure (evidence, model)
-private def earned := advance sample (fun _ => 1) 3 program initial []
+def earned := advance sample (fun _ => 1) 3 program initial []
 
 theorem actual_late_observer_returns_truthful_earlier_replies :
     completed? sample earned.2 = some ⟨(7, 3), [(.evidence, 7), (.model, 3)]⟩ ∧

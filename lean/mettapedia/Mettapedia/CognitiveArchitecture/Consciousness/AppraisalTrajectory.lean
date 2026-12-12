@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Consciousness.Valence
-import Mettapedia.CognitiveArchitecture.ProtectedMindAgentWave
+module
+
+public import Mettapedia.CognitiveArchitecture.Consciousness.Valence
+public import Mettapedia.CognitiveArchitecture.ProtectedMindAgentWave
 
 /-!
 # Chronological assessments and path protection
@@ -25,6 +27,9 @@ segment is beneficial under the stated relation; the repair does not erase a
 previous violation.  A separately specified coordinate translation preserves
 the complete profiles, rather than merely their totals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

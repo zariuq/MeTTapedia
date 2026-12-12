@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateReading
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateReading
 
 /-!
 # The original natural telescope and computation rows in the predicate reading
@@ -9,6 +11,9 @@ target products retain all guards, and the four parameter roles keep their
 source order. The reading witnesses compose with the generic simultaneous
 substitution law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

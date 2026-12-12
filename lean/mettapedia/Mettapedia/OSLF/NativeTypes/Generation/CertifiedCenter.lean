@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Laws
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerRenaming
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableQuotient
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Laws
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerRenaming
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableQuotient
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionSemantics
 
 /-!
 # Proof-producing compiler for authored cumulative-tower candidate substitution
@@ -9,6 +11,9 @@ checker.  The compiler is not trusted: its output is ordinary data, and each
 universal acceptance theorem is proved against the validated authored rule
 inventory.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

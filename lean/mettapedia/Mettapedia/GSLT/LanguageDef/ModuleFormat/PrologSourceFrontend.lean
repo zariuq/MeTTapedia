@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSourceLowering
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RetainedSourceLowering
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSourceLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RetainedSourceLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
+public import Mettapedia.Logic.LP.TermEquality
 
 /-! Prolog uses the same independently checked source boundary as Datalog
 and the other Gold frontends. Source syntax is retained beside the LP term;
 execution and Datalog admission remain downstream. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

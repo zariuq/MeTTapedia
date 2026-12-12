@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ExecutionSemantics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ExecutionSemantics
 
 /-!
 # Autonomous control and scheduled execution
@@ -12,6 +14,8 @@ under which observations identify the command schedule.
 The results are finite and transition-level.  They do not assume a
 continuous-time heteroclinic realization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

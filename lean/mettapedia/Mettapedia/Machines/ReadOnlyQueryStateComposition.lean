@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQueryExpansion
+module
+
+public import Mettapedia.Machines.ReadOnlyQueryExpansion
 
 /-!
 # Composition of stateful partial query expansion
@@ -7,6 +9,8 @@ An unavailable subquery returns its reached private state without
 evaluating the continuation. A successful expansion threads that
 state into the continuation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelSourceAdequacy
-import Mettapedia.OSLF.Syntax.RhoScopedEquationBindingControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelSourceAdequacy
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationBindingControls
 
 /-!
 # Controls for actual scoped rho least-context transitions
@@ -10,6 +12,9 @@ padding control rejects a nonleast bound. A separate original process-class
 bound is least before variable identification and nonleast afterwards;
 recomputing labels is therefore necessary under general substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

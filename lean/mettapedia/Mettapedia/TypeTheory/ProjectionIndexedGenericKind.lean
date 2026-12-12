@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ProjectionIndexedComprehension
-import Mettapedia.CategoryTheory.PredicateDoctrine
+module
+
+public import Mettapedia.TypeTheory.ProjectionIndexedComprehension
+public import Mettapedia.CategoryTheory.PredicateDoctrine
 
 /-!
 # Generic predicates based on actual terminal kinds
@@ -9,6 +11,8 @@ their common base. The domain of an actual type over a terminal object
 is compared after the supplied base functor. Classification is transported
 along that domain isomorphism and its uniqueness is derived.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

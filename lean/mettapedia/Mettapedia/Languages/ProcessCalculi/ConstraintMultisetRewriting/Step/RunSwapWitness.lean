@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangement
 
 /-!
 # Witnessed swaps with alike residuals
@@ -9,6 +11,8 @@ explicit similarity of continuations. It factors into two witnessed
 similarities and one canonical interchange. This retains the prescribed
 event permutation rather than choosing an arbitrary trace witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

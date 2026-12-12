@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Epilogue
-import Mettapedia.Machines.TIsa.ImportedImages
+module
+
+public import Mettapedia.Machines.TIsa.X86Epilogue
+public import Mettapedia.Machines.TIsa.ImportedImages
 
 /-!
 # Checked native images supply the public epilogue contract
@@ -12,6 +14,9 @@ and returns without assuming an execution result. An altered POP byte is refused
 Saved-stack provenance from the prologue, complete source/control/ABI
 composition and physical memory installation remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -65,8 +70,8 @@ theorem executes_checked (other : _root_.X86Registers.OtherOpcodeHandlers) (vect
   ⟨_, X86Epilogue.executes other vector state input, X86Epilogue.finished_result state input⟩
 
 namespace Controls
-private noncomputable def image : Image := ImportedImages.images[0]'(by rw [ImportedImages.image_count]; decide)
-private noncomputable def changed : View := ⟨image.size, fun index =>
+noncomputable def image : Image := ImportedImages.images[0]'(by rw [ImportedImages.image_count]; decide)
+noncomputable def changed : View := ⟨image.size, fun index =>
   if index = image.epilogueOffset + 7 then some (0x5d#8) else image.view.read index⟩
 
 theorem actual_image_checked : image.layoutCheck = true := by kernel_reflexivity

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorSpine
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRecoveryFrames
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorSpine
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRecoveryFrames
 
 /-!
 # Constructor operand prefixes and escaping faults
@@ -10,6 +12,8 @@ compute the same caller recovery and retain the same reached world. A nested
 handler remains in charge until the fault has escaped it. General reflection
 of arbitrary constructor runs is not inferred from these transport laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
 
 /-!
 # Weak Bisimilarity Infrastructure for π→ρ Encoding
@@ -19,6 +21,8 @@ Buildable bisimulation layer for the active π→ρ development.
 Forward simulation here is intentionally scoped to the restriction-free (RF)
 fragment and reuses the proved theorems from `ForwardSimulation.lean`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

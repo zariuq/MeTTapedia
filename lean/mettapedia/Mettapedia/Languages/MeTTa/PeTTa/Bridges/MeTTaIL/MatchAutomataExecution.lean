@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBindingExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataInventoryExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBottomExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBindingExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataInventoryExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBottomExecution
 
 /-!
 # Exact observations of the retained matching drivers
@@ -10,6 +12,9 @@ and canonical binding completion. Their observations retain the authored row
 order, subterm positions, duplicate occurrences and binding lists. The state
 and input/output components are included in the execution correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,14 +32,14 @@ open MatchAutomataCompilationExecution (shapeTerm subjectTerm)
 open MatchAutomataDerivativeExecution (positionTerm obligationTerm locationTerm goalTerm finishedTerm)
 open MatchAutomataBindingExecution (matchesTerm)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
+abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
 private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternsValue (patterns : List PatternPlan) : Atom :=
+abbrev patternsValue (patterns : List PatternPlan) : Atom :=
   encoded (InferenceCettaWire.encodePatterns (erasePatterns patterns))
-private abbrev patternValue (subject : PatternPlan) : Atom :=
+abbrev patternValue (subject : PatternPlan) : Atom :=
   encoded (InferenceCettaWire.encodePattern subject.erase)
 
 /-- The complete observable result carries bindings and explicit source counters.
@@ -139,21 +144,21 @@ private theorem completed_captured (caller : Subst) (state : State)
     decide +kernel
   · simp [captured]
 
-private def structuralPatterns (patterns : List PatternPlan) :
+def structuralPatterns (patterns : List PatternPlan) :
     List (OrderedPatternMatrixCompilation.Pattern Term) :=
   patterns.map MatchAutomataInventoryExecution.patternView
 
-private def topObservations (subject : PatternPlan) :
+def topObservations (subject : PatternPlan) :
     List (TopDownMatchDerivatives.Observation Term) :=
   TopDownMatchDerivatives.observe (MatchAutomataInventoryExecution.subjectView subject)
 
-private def topSeeds (patterns : List PatternPlan) (subject : PatternPlan) :
+def topSeeds (patterns : List PatternPlan) (subject : PatternPlan) :
     List (TopDownMatchDerivatives.Goal Term) :=
   (topObservations subject).flatMap fun observation =>
     TopDownMatchDerivatives.seed observation.position 0
       ((structuralPatterns patterns).map TopDownMatchDerivatives.compile)
 
-private def topExecuted (patterns : List PatternPlan) (subject : PatternPlan) :=
+def topExecuted (patterns : List PatternPlan) (subject : PatternPlan) :=
   TopDownMatchDerivatives.executeCounted (topObservations subject) (topSeeds patterns subject)
 
 /-- The canonical binding observation and the independently counted derivative run. -/
@@ -340,7 +345,7 @@ theorem top_captured_returns (caller : Subst) (state : State) (patterns : List P
       (encoded (topRunTerm patterns subject)) :=
   driver_call .top caller state patterns subject arguments _ captured (top_body_returns state patterns subject)
 
-private def bottomInventory (patterns : List PatternPlan) :=
+def bottomInventory (patterns : List PatternPlan) :=
   BottomUpMatchAutomaton.inventory (structuralPatterns patterns)
 
 /-- Canonical bindings together with the actual bottom-up inspection and test counts. -/
@@ -863,16 +868,16 @@ theorem language_bottom_derivation_iff (state : State) (language : LanguageDef)
 
 section Controls
 
-private def paired : PatternPlan :=
+def paired : PatternPlan :=
   .application "Pair" [.metavariable "x", .metavariable "x"]
 
-private def agreeing : PatternPlan :=
+def agreeing : PatternPlan :=
   .application "Pair" [.application "Value" [], .application "Value" []]
 
-private def conflicting : PatternPlan :=
+def conflicting : PatternPlan :=
   .application "Pair" [.application "Value" [], .application "Other" []]
 
-private def duplicateResults : List MeTTaILSubtermMatchAutomata.BoundMatch :=
+def duplicateResults : List MeTTaILSubtermMatchAutomata.BoundMatch :=
   [⟨⟨[], 0⟩, [("x", .apply "Value" [])]⟩, ⟨⟨[], 1⟩, [("x", .apply "Value" [])]⟩]
 
 /-- Interning structural controls retains duplicate authored rule occurrences. -/

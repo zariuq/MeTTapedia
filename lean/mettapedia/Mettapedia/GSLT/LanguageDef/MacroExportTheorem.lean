@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MacroExportCorrect
+module
+
+public import Mettapedia.GSLT.LanguageDef.MacroExportCorrect
 
 /-!
 # The readable export of every admitted rule is correct
@@ -16,6 +18,8 @@ under those captures (`MacroExportCorrect.lower_sim`), and corresponding
 terms behave the same (`MacroExportCorrect.sim_agrees`); the items the
 exporter adds after the template only check types or name the result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroExportTheorem
 

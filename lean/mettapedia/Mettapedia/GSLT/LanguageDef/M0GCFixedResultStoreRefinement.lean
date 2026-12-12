@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCNativeReplayAdequacy
-import Mettapedia.GSLT.LanguageDef.M0GCWordAddressedMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCNativeReplayAdequacy
+public import Mettapedia.GSLT.LanguageDef.M0GCWordAddressedMemory
 
 /-!
 # Fixed-capacity addressed result storage for the M0GC checker
@@ -17,6 +19,9 @@ semantics, generated C, compiler correctness, object code, an OS, or hardware.
 Later target memories must refine this addressed store and its prefix
 observation; they must not inherit this Lean representation as an ABI.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

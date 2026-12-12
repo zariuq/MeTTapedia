@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationSubstitution
 
 /-!
 # Actual runtime successors retain serialized admission
@@ -9,6 +11,9 @@ selected tail still has its accepted ordered keys at the same fixed location.
 The traced successor combines those tails with the admitted communication
 contractum and the exact retained source occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

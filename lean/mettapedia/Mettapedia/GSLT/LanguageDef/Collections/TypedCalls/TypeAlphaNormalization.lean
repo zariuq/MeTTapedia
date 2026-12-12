@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeAlphaComparison
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeAlphaComparison
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationNames
 
 /-!
 # Alpha-test and operand-selection normalization contracts
@@ -11,6 +13,9 @@ than silently becoming an unavailable operation. These are value-projection
 laws; the native raised-result marker, scalar codecs and graph-walker
 implementation remain separately observed boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

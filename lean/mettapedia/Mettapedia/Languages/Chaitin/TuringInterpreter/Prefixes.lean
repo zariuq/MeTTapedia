@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Chaitin.TuringInterpreter.Environment
+module
+
+public import Mettapedia.Languages.Chaitin.TuringInterpreter.Environment
 
 /-!
 # One iteration of the ordinary Lisp tape interpreter
@@ -7,6 +9,9 @@ Row search and tape motion are evaluated by the already checked Lisp
 procedures. The prefixes stop either at the returned configuration or at the
 next recursive call, retaining its actual dynamic environment and caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Multi-argument rewrite theories (ordered / pre-net rung)
@@ -24,6 +26,8 @@ live in `MultiRewrite.Comm`.  They are not a second kernel GSLT.
 
 This module does not change `GSLT` and does not import LanguageDef.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -136,14 +140,14 @@ structure WindowWitness (M : MultiRewriteTheory)
 def WindowStep (M : MultiRewriteTheory) (source target : List M.Term) : Prop :=
   Nonempty (WindowWitness M source target)
 
-private theorem pointwise_trans {α : Type u} (s : Setoid α)
+theorem pointwise_trans {α : Type u} (s : Setoid α)
     {xs ys zs : List α}
     (hxy : Pointwise s.r xs ys) (hyz : Pointwise s.r ys zs) :
     Pointwise s.r xs zs :=
   Pointwise.trans (r := s.r)
     (fun {a b c} (hab : s.r a b) (hbc : s.r b c) => s.trans hab hbc) hxy hyz
 
-private theorem pointwise_symm {α : Type u} (s : Setoid α)
+theorem pointwise_symm {α : Type u} (s : Setoid α)
     {xs ys : List α} (h : Pointwise s.r xs ys) : Pointwise s.r ys xs :=
   Pointwise.symm (r := s.r) (fun {a b} (h' : s.r a b) => s.symm h') h
 

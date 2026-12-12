@@ -14,8 +14,13 @@ Main exports:
   prepareCall_resolveAlts_prefilter,
   prepareCall_resolveAlts_supported_prefilter
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallStepBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallStepBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPrefilterCallBridge
 
@@ -723,7 +728,7 @@ theorem taskCall_callEnter_prefilter_correspondence
 
 /-! ### Anti-vacuity: supported source is a real restriction -/
 
-private def collidingVisibleClause (index : Nat) : VersionedClause :=
+def collidingVisibleClause (index : Nat) : VersionedClause :=
   { id := 0
     clause :=
       { predicate := "collision"

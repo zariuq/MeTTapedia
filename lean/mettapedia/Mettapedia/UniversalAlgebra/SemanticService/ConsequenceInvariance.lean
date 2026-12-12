@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
-import Mettapedia.UniversalAlgebra.ConsequenceEquivalence
-import Mettapedia.UniversalAlgebra.SemanticService.Authority
+module
+
+public import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+public import Mettapedia.UniversalAlgebra.ConsequenceEquivalence
+public import Mettapedia.UniversalAlgebra.SemanticService.Authority
 
 /-!
 # SemanticService authority invariance under equational consequence equivalence
@@ -20,6 +22,9 @@ checker executions are definitionally equal.
 Formerly `Mettapedia.UniversalAlgebra.NIK.ConsequenceInvariance`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.UniversalAlgebra.NIK`; it is now `Mettapedia.UniversalAlgebra.SemanticService`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

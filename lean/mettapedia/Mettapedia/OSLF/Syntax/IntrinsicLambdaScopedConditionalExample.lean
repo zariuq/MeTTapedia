@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
-import Mettapedia.OSLF.Syntax.PositionEnumeration
-import Mettapedia.OSLF.Syntax.LambdaAuthoredLamCongExecutionComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredLamCongExecutionComparison
 
 /-!
 # A binder-local lambda rule in the intrinsic conditional presentation
@@ -11,6 +13,9 @@ allowed to depend on the lambda-bound variable. Its unique recursive premise
 is a step in the context extended by that binder. The concrete open beta
 instance retains that variable in the requested child judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -179,7 +184,7 @@ theorem pair_conditional_sound (Γ : Ctx sig)
   rw [sourceEq, targetEq]
   exact LambdaContextualRung.Step.lamCong child
 
-private def openBeta : Term sig [Srt.term] Srt.term :=
+def openBeta : Term sig [Srt.term] Srt.term :=
   appT (lamT (.var .zero)) (.var .zero)
 
 /-- A concrete open beta firing, used to test the free conditional-rule
@@ -202,7 +207,7 @@ def openBetaValuation :
   | ⟨1, _⟩ => .var .zero
   | ⟨_ + 2, impossible⟩ => by simp [metas] at impossible
 
-private def openBetaRuleValuation :
+def openBetaRuleValuation :
     Valuation (M := metas) (BindingCloneAlgebra.terms sig) [Srt.term] :=
   fun
   | ⟨0, _⟩ => Term.var Var.zero
@@ -230,7 +235,7 @@ theorem beta_concludes_lam_child :
         lamOccurrence ⟨0, by decide⟩ := by
   rfl
 
-private abbrev concretePolynomial :=
+abbrev concretePolynomial :=
   IntrinsicScopedConditionalPolynomial.rules betaAndLamCong
     (BindingCloneAlgebra.terms sig)
 

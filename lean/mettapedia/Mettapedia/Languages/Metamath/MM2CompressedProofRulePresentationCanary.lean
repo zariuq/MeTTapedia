@@ -1,4 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivationCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivationCanary
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

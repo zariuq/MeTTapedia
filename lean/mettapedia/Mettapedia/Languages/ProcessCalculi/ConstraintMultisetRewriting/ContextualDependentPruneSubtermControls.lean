@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSubterm
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSubterm
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneControls
 
 /-!
 # Pruning a flexible subterm: `F c x ≐ c (G x y)`
@@ -10,6 +12,9 @@ flexible subterm `G x y` under the rigid head `c`. Every solution, in every futu
 `G` a value that ignores its second argument, because `y` is not an argument of `F`. The actual
 pruning answer is `G := λ a b. H a` with `H : T → T`; `F` and `T` stay open.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedPositionProofs
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionProofs
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Retained conversion of ordered position plans
@@ -9,6 +11,9 @@ than by host syntactic equality. The existing compiler preserves this evidence
 through every segment, including the existential scope of later positions.
 No normalization algorithm or conversion oracle is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

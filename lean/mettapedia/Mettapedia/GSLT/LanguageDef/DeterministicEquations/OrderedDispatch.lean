@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Norm
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Norm
 
 /-!
 # Ordered equation dispatch over argument vectors
@@ -13,6 +15,8 @@ This is the dispatch component of lowering. It does not identify the source
 matcher with a concrete MeTTa matcher, establish lexical renaming, or prove
 the data, control, parser or runtime boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

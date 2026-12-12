@@ -1,14 +1,16 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Finset.Dedup
-import Mathlib.Data.List.ProdSigma
-import Mathlib.Data.Nat.Find
-import Mathlib.Basic.Logic.Basic
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.List.ProdSigma
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Basic.Logic.Basic
 
 /-!
 # Büchi automata over ω-words
@@ -56,6 +58,8 @@ matrix on codes in `Fin (guessCard n)`. `toRankGuess` reads a code as a
 Büchi's theorem for the whole monadic second-order language over `(ℕ, succ)`
 is not proved in this file.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

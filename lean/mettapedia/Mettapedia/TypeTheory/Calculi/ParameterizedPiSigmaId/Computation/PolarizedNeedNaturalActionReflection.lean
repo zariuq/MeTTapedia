@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMeaning
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMeaning
 
 /-!
 # Source reconstruction for reference actions
@@ -9,6 +11,9 @@ retains allocation, selected worlds, lexical bodies and raw mismatch faults.
 Matching computation-function applications are excluded by the local-transition
 test, not assigned an artificial pure meaning.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

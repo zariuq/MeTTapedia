@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursRenamed
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursFullUnder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpoints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursRenamed
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursFullUnder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpoints
 
 /-!
 # The occurs rule for a side held at the bound variable of the other side
@@ -35,6 +37,9 @@ Abstractions are merged only when their types are one code, and a bound variable
 abstraction, when the domain is the code of its type. A pattern with two arguments of different types, both held at
 bound variables, is not read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

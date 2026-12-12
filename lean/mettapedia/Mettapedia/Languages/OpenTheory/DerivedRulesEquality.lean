@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
+module
+
+public import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
 
 /-!
 # Derived equality rules of the OpenTheory primitive kernel
@@ -28,6 +30,9 @@ eta libraries: closed terms are fixed by `instantiateAt` and by `closeFreeAt`
 of an absent variable, and every finite set of terms has a fresh variable
 (`exists_fresh_var`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

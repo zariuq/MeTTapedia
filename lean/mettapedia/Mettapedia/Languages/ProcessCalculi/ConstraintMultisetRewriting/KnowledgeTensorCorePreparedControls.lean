@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCorePreparedFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCorePreparedFirstOrder
 
 /-!
 # Control: an admission that reads the store as a list has no leafwise grade
@@ -20,6 +22,9 @@ So `placed_proof_runs_iff_graded` fails for this admission (`the_graded_reading_
 admission is not invariant (`reads_syntax_is_not_invariant`). The admission of the first-order
 step is invariant (`FirstOrder.admission_invariant`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

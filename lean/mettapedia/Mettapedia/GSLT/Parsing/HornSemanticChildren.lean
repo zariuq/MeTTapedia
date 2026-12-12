@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornProgramChildren
+module
+
+public import Mettapedia.GSLT.Parsing.HornProgramChildren
 
 /-!
 # Semantic child reflection through compiler head matches
@@ -8,6 +10,8 @@ to a certificate-independent Horn specialization.  Together with the MGU and
 range-safety results, it is the bridge from semantic recursive child calls to
 the executable program-derived child universe.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornSemanticChildren
 

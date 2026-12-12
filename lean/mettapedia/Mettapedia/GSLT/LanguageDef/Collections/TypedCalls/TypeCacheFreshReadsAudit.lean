@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeCacheFreshReads
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeCacheFreshReads
 
 /-! # Occurrence-allocator and retained-row result audit -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeCacheFreshReads.allocated_variant_permutation
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeCacheFreshReads.variant_rows_permutations

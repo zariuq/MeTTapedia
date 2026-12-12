@@ -1,4 +1,6 @@
-import Mettapedia.Computability.WordTemplateMachine
+module
+
+public import Mettapedia.Computability.WordTemplateMachine
 
 /-!
 # Removing a fixed suffix from delimiter-framed words
@@ -8,6 +10,8 @@ Every field must end in the supplied fixed suffix. The machine copies the
 remaining original symbols in order, retains every field delimiter, and
 returns a distinct success or refusal tag. Dynamic fields live on stacks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -298,14 +302,14 @@ theorem copied_length_le (first last : Γ) (bodies : List (List Γ)) :
   | cons body bodies ih => simp only [source_cons, copied_cons, List.length_append,
       List.length_map, List.length_cons, List.length_nil] at *; omega
 
-private theorem init_eq (first last : Γ) (input : List (Symbol (Γ := Γ))) :
+theorem init_eq (first last : Γ) (input : List (Symbol (Γ := Γ))) :
     initList (machine first last) input = config first last (some .read) initial input [] [] := by
   simp only [initList, machine, config]
   congr 1
   funext key
   cases key <;> simp
 
-private theorem halt_eq (first last : Γ) (result : List (Output (Γ := Γ))) :
+theorem halt_eq (first last : Γ) (result : List (Output (Γ := Γ))) :
     haltList (machine first last) result = config first last none initial [] [] result := by
   simp only [haltList, machine, config]
   congr 1

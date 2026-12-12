@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.TopLevel
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.DelegatedReads
-import Mettapedia.GSLT.Timing.IdleWaitCost
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.KeepOnlyCommBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.TopLevel
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.DelegatedReads
+public import Mettapedia.GSLT.Timing.IdleWaitCost
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.KeepOnlyCommBoundary
 
 /-!
 # Success is an observation, not termination
@@ -52,6 +54,9 @@ In a conflict-free system, whether an await fires, and the store it leaves, do n
 schedule (`await_determinate`). The system theorem of `Determinacy` gives conflict-freedom when the
 awaited region is a Kahn or monotone name and the processes are determinate on their own.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
 
 /-!
 # PNP route bridge: actual switched-history wrappers
@@ -19,6 +21,8 @@ already available in the library:
   visible threshold and the fielded switching premise is actually true, then
   the wrapper is impossible.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

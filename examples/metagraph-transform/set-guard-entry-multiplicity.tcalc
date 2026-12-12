@@ -1,0 +1,20 @@
+; The check in the linking firing counts two entry presences. A later
+; firing counts only one: the previous commit published their common image.
+(step one)
+(store set)
+(left $x)
+(right $y)
+(slot $x)
+(slot $y)
+(start)
+
+(rule link
+  (take (start))
+  (read (left $a) (right $b))
+  (tell (= $a red) (= $b red))
+  (count 2 (slot red))
+  (make (saw two)))
+(rule inspect
+  (take (saw two))
+  (count 1 (slot red))
+  (make (landed one)))

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleImage
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackPolynomialEnvelope
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleImage
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackPolynomialEnvelope
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 
 /-!
 # PNP `Kpoly` bit-fallback zero-sample obstruction anchors
@@ -9,6 +11,8 @@ import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 This module contains the zero-sample fallback-bit lower bound and canonical
 exact-visible decoder finite-cover/realization obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

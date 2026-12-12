@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ObjectAccessMemory
+module
+
+public import Mettapedia.Languages.C11.ObjectAccessMemory
 
 /-!
 # Scoped identifier lvalues and typed accesses
@@ -16,6 +18,8 @@ identifier-lvalue connection; expression evaluation, parameter binding,
 source declaration elaboration and the Cesta syntax adapter are additional
 parts of the full source machine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

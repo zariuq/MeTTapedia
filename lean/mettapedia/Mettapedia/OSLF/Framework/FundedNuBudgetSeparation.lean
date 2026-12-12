@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InfiniteChainInspection
-import Mettapedia.OSLF.Framework.FundedNuInstructionAssays
+module
+
+public import Mettapedia.OSLF.Framework.InfiniteChainInspection
+public import Mettapedia.OSLF.Framework.FundedNuInstructionAssays
 
 /-!
 # A proved observational ceiling for funded unfolding tests
@@ -15,6 +17,9 @@ about all HML formulas, unrestricted contexts, raw instruction inspection or
 structural access to the supplied state. Compilation and physical time have
 their own accounts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

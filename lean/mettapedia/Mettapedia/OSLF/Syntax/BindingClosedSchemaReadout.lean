@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedSchemaExpressions
-import Mettapedia.OSLF.Syntax.BindingClosedContextSemantics
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaExpressions
+public import Mettapedia.OSLF.Syntax.BindingClosedContextSemantics
 
 /-!
 # Readouts of schema environments and complete function arguments
@@ -9,6 +11,8 @@ environment extensions, applications and abstractions as the actual categorical
 binding operations. These comparisons hold at arbitrary supplied stages and
 retain every ordered binder and the complete function-valued argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

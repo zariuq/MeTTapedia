@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Term
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Elaboration
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Evaluation
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Corpus
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
-import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
-import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Lists
-import Mettapedia.GSLT.LanguageDef.TemplateScope.ListsCorpus
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Term
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Elaboration
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Evaluation
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Corpus
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumCorpus
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Lists
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.ListsCorpus
 
 /-!
 # Template scope and the environment action

@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
 
 /-!
 # Transported shear residual-curl obstructions
@@ -14,6 +16,8 @@ amplitude fails the heat ODE, the exact pressure residual has nonzero curl at
 the transported phase point, so no smooth pressure field can make that velocity
 occupy any of these exact target slots.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

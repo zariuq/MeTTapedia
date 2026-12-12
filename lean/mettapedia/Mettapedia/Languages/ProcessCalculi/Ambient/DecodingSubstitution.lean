@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingEncode
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSubstitution
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.DecomposeSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingEncode
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSubstitution
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.DecomposeSubstitution
 
 /-!
 # Reading back commutes with receiving a message
@@ -16,6 +18,9 @@ block substituted past its restrictions; a substituted component sits at the sub
 names stay names and messages stay messages, so the components placed at a location stay the components placed there
 and the reading is substituted component by component (`decode_substitute`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -680,7 +685,7 @@ theorem decode_substitute : ∀ (fuel : Nat),
             cases placed
             obtain ⟨sort, bodyTyped⟩ : ∃ sort : String,
                 HasType locatedCalc free (.base sort :: (List.replicate count nameType ++ bound)) body procType := by
-              rcases (pair_inv componentTyped).2 with ⟨sort, body', -, same, typed'⟩ | ⟨sort, listed', -⟩
+              rcases (pair_inv componentTyped).2 with ⟨sort, binder', body', -, same, typed'⟩ | ⟨sort, listed', -⟩
               · simp only [Pattern.lambda.injEq] at same
                 obtain ⟨-, rfl⟩ := same
                 exact ⟨sort, typed'⟩
@@ -703,7 +708,7 @@ theorem decode_substitute : ∀ (fuel : Nat),
               simp [messageOf, listed])).1
             obtain ⟨sort, sorted, messageTyped⟩ : ∃ sort : String, (sort = "Name" ∨ sort = "Cap") ∧
                 HasType locatedCalc free (List.replicate count nameType ++ bound) message (.base sort) := by
-              rcases (pair_inv componentTyped).2 with ⟨sort, body', listed', -, -⟩ | ⟨sort, listed', typed'⟩
+              rcases (pair_inv componentTyped).2 with ⟨sort, binder', body', listed', -, -⟩ | ⟨sort, listed', typed'⟩
               · exact absurd (by
                   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed'
                   rcases listed' with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp [inputs]) (not_input_of_output listed)

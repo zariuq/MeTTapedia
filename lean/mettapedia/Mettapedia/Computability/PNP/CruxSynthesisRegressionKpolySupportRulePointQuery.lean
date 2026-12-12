@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePointQuery
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePointQuery
 
 /-!
 # CruxSynthesisRegressionKpolySupportRulePointQuery
 
 Point/query decoder reachability regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

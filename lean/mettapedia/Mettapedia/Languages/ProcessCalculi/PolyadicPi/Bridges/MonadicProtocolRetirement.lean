@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
-import Mathlib.Data.List.FinRange
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Releasing a continuation without reusing an occurrence identity
@@ -11,6 +13,9 @@ owner is updated in place; every other owner, including an equal call, is
 retained. Both comparisons are about the supplied source and closed target
 terms, and the completed slot contributes no administrative debt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

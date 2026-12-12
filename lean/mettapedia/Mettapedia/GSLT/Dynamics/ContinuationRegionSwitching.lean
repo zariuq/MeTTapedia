@@ -1,6 +1,8 @@
-import Mettapedia.Machines.SharedContinuation
-import Mettapedia.GSLT.Dynamics.ContextIndexedSwitching
-import Mettapedia.GSLT.Dynamics.CertifiedRepresentationPlanning
+module
+
+public import Mettapedia.Machines.SharedContinuation
+public import Mettapedia.GSLT.Dynamics.ContextIndexedSwitching
+public import Mettapedia.GSLT.Dynamics.CertifiedRepresentationPlanning
 
 /-!
 # Incremental continuation transfer along realization routes
@@ -20,6 +22,8 @@ This is a runtime realization theorem. A structural GSLT-IL `via` morphism alone
 does not supply this runtime evidence, a capture map or an ownership lease.
 Source-language hosting and native frame lifetime remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

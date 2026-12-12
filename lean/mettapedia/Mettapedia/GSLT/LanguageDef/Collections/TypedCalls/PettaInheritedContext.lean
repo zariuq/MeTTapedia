@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodySourceEmbedding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodySourceEmbedding
 
 /-!
 # Owned and inherited typed-call contexts in the same host state
@@ -12,6 +14,9 @@ Inherited frames contribute their operands to local protection. When such a
 frame becomes active, the local region must hand off rather than publish an
 answer or ignore the caller's typed protocol.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

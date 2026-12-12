@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RunContracts.Runner
+module
+
+public import Mettapedia.Machines.RunContracts.Runner
 
 /-!
 # Documents containing independently contracted queries
@@ -18,6 +20,8 @@ native event production, serializers, OS delivery and concrete C correspondence
 remain separate obligations. Query arrival order does not promise that effectful
 queries can be reordered during execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

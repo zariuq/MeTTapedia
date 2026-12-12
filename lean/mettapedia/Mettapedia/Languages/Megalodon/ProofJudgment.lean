@@ -1,4 +1,7 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Context-indexed native Megalodon proof judgments
@@ -10,6 +13,8 @@ changes and its bounded normalization operations. Proposition formation and
 admission of the selected environment remain separate checks.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Megalodon.ProofJudgment
@@ -20,7 +25,8 @@ structure Context where
   typeDepth : Nat
   terms : List Tp
   hypotheses : List Tm
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.ProofJudgment.Context
 
 def Context.termBinder (context : Context) (type : Tp) : Context :=
   ⟨context.typeDepth, type :: context.terms, context.hypotheses.map (Tm.shift 0 1)⟩

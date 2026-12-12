@@ -1,12 +1,16 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Logic.Equiv.Basic
 
 /-! # When changing partners preserves an additive observation
 
 Two equally numerous finite populations interact once each. A pairing
 is a bijection. The contribution at a pair may depend jointly on both
 participants. No subtraction in the value type is required. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.MatchingExchanges
 
 variable {I J A : Type*}

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Control.StructuralEvaluationTransport
-import Mettapedia.GSLT.Control.StructuralContractionFrontiers
-import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+module
+
+public import Mettapedia.GSLT.Control.StructuralEvaluationTransport
+public import Mettapedia.GSLT.Control.StructuralContractionFrontiers
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
 
 /-! # Ordered successor occurrences under a field permutation -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues.Layout
 variable {V : TermView} {E : Type}

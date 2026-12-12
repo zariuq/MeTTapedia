@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CellReadingIsTheReference
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CellReadingIsTheReference
 
 /-!
 # The pattern unifier by cells, for every value
@@ -32,6 +34,9 @@ Controls, each measured on both hosts with `cons-atom`: an unknown becomes a cel
 opens; a cell whose rest is no list opens; a symbol and the empty list are refused; a
 second view of an unknown gives the same parts; the list closes when its parts are known.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

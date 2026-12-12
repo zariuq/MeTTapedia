@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
 
 /-!
 # Influence under expansion of clause occurrences
@@ -7,6 +9,9 @@ An expansion partitions the finite support into fibres. A fibre retains the
 atom set of its old clause and splits its absolute log-weight. Thus every
 weighted sum that observes only the atom set has the same value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ScheduledObjects
+module
+
+public import Mettapedia.Languages.C11.ScheduledObjects
 
 /-!
 # Exact scheduled object histories and occurrence conservation
@@ -13,6 +15,8 @@ identity at most once. Its remaining occurrence count plus receipt count is
 exactly the initial count. These are general laws for arbitrary admitted
 finite operation plans, not only the concrete two-operation controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

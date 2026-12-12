@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingArgumentSlots
+module
+
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlots
 
 /-!
 # Renaming cannot change a binding term's root shape
@@ -7,6 +9,8 @@ The variable case complements the existing operator-root inversion law.
 Both expose the original common binding term rather than reconstructing
 terms in a separate syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

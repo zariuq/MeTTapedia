@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
 
 /-!
 # Finite candidate unfolding with complete alternatives at every cut
@@ -14,6 +16,8 @@ configurations of a prime event structure: read/take precedence, inhibition,
 and joint consistency cannot be replaced by pairwise symmetric conflict.
 In particular a depth frontier is not a certificate of completed search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

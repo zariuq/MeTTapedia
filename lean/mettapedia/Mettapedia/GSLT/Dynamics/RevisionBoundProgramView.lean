@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.StableOccurrenceIdentityIndex
+module
+
+public import Mettapedia.GSLT.Dynamics.StableOccurrenceIdentityIndex
 
 /-!
 # Revision-bound programs over stable occurrence families
@@ -16,6 +18,8 @@ declined compiled payloads select the generic realization.  The negative
 controls show why neither revision nor store identity may be omitted from the
 key, and why occurrence identities must not be conflated with payloads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.Compilation.BagRewritesOnTheStep
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSharedOutputControls
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.Compilation.BagRewritesOnTheStep
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSharedOutputControls
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-!
 # The petri plan compiled to the transform step
@@ -14,6 +16,9 @@ step to one rewriting of the encoded rows (`planStep_iff_rewrites`).
 The observation is which successors are possible. Order and the number of
 matches are not preserved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

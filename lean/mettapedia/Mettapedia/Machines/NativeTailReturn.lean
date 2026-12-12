@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NativeCallReturn
+module
+
+public import Mettapedia.Machines.NativeCallReturn
 
 /-!
 # Terminal native entry through an existing caller
@@ -14,6 +16,8 @@ The refinements below cover that stage boundary, including native failure and
 frontiers. They do not model source fuel, physical allocation, named callee
 admission, C pointers or the dialect's subsequent completion of the packet.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

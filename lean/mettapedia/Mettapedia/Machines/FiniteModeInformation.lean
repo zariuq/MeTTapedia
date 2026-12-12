@@ -1,7 +1,9 @@
-import Mettapedia.Machines.BinaryModeInformation
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Machines.BinaryModeInformation
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Finite-label mode and its future-addition information
@@ -13,6 +15,9 @@ occupancy observation is retained separately. This contract does not permit
 extending the label universe, observing total counts, or deleting votes without
 additional information.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

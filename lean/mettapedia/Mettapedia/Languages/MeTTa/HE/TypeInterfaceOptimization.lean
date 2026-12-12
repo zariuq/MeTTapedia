@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Machines.OrderedGuardPipeline
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Machines.OrderedGuardPipeline
 
 /-!
 # HE type-interface optimization boundaries
@@ -16,6 +18,9 @@ original actual-type list. Root wildcard checks are not recursive wildcards.
 This is not a correspondence proof for the entire C HE inference service or
 its extension profiles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

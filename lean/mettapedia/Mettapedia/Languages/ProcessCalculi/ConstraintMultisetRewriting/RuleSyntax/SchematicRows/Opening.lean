@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
 
 /-!
 # The information of a fresh schematic-row activation
@@ -8,6 +10,8 @@ extensions, openings and information. A premiseless row activation tells only
 its local knowledge and the equations identifying its parameters with ambient
 arguments. Length agreement prevents a truncated zip from dropping a capture.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

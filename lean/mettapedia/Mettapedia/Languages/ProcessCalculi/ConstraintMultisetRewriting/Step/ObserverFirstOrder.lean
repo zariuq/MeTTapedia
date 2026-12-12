@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeObservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverRespect
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeObservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverRespect
 
 /-!
 # The one-frame instance with renamed occurrences, relative to what the environment recorded
@@ -32,6 +34,8 @@ At `{5, 6}`, both labelled `0`, take one occurrence and sight both.
   exchange of `6` and `7` is an isomorphism of the configuration and no escape-relative isomorphism
   renames by it: it carries the sighted set onto `{5, 7}`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

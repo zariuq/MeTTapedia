@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.Context
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Context
 
 /-!
 # MM0 expression typing
@@ -11,6 +13,8 @@ and definition admission, not ordinary constructor application.
 The signature here exposes previously admitted term declarations. Its
 well-formedness and the admission of new declarations are separate judgments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

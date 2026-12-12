@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.MetagraphObstruction
+module
+
+public import Mettapedia.Computability.PNP.MetagraphObstruction
 
 /-!
 # Regression checks for exact metagraph/interface quotient obstructions
@@ -8,6 +10,8 @@ finite quotient state, and an interpreter may map that state to exact boundary
 behavior.  Exact coverage still forces the quotient state space itself to be as
 large as the full boundary-map class.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.MetagraphObstructionRegression
 

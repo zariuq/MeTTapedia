@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
 
 /-! Sort preservation and reflection at the independent Maude IR boundary.
 These are properties of arbitrary constructor terms and contexts, not just
 the prepared acceptance examples. Equational and operational correspondence
 are separate obligations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

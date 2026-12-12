@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+public import Mathlib.Data.List.Basic
 
 /-!
 # Co-Reference Preservation Under Canonical Storage
@@ -22,6 +24,9 @@ and distinctness (different variables stay different).
 - `table_store.c`: `TableVarMap` assigns fresh ordinals → injective
 - Injectivity guarantees co-reference preservation without traversing the atom tree
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

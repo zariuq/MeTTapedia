@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.Basic
-import Mettapedia.GSLT.GraphTheory.FiniteSupportProjections
+module
+
+public import Mettapedia.GSLT.GraphTheory.Basic
+public import Mettapedia.GSLT.GraphTheory.FiniteSupportProjections
 
 /-!
 # Partial pairs and disjoint-union coding
@@ -9,6 +11,8 @@ Section 3 Definition 5 combines factor coding only on same-component supports
 and outputs. This file constructs that partial pair, not its completion or a
 total weak-product graph model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

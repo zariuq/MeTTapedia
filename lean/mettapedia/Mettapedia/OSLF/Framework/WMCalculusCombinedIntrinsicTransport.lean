@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedSortedBoundary
-import Mettapedia.OSLF.Framework.WMCalculusSortedBoundary
-import Mettapedia.OSLF.Framework.WMCalculusStructuralPresentation
-import Mettapedia.GSLT.LanguageDef.BindingSignatureTransport
-import Mettapedia.GSLT.LanguageDef.StructuralSimulation
-import Mettapedia.OSLF.Syntax.EquationTransport
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedSortedBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusSortedBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusStructuralPresentation
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureTransport
+public import Mettapedia.GSLT.LanguageDef.StructuralSimulation
+public import Mettapedia.OSLF.Syntax.EquationTransport
 
 /-!
 # Intrinsic transport from the WM core to the combined overlap/scope vertex
@@ -14,6 +16,9 @@ so the existing binding-signature transport carries core typed terms and
 their substitution action into the overlap/scope extension. The extra constructors
 remain distinct additions, not changes to core operators.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
 
@@ -106,11 +111,11 @@ def coreSignatureMap :
 abbrev CombinedSignature :=
   signatureOf (wmExtVertexLanguageDef combinedVertex)
 
-private abbrev State := TypeExpr.base "State"
-private abbrev Query := TypeExpr.base "Query"
-private abbrev Evidence := TypeExpr.base "BinaryEvidence"
-private abbrev Overlap := TypeExpr.base "Overlap"
-private abbrev Scope := TypeExpr.base "Scope"
+abbrev State := TypeExpr.base "State"
+abbrev Query := TypeExpr.base "Query"
+abbrev Evidence := TypeExpr.base "BinaryEvidence"
+abbrev Overlap := TypeExpr.base "Overlap"
+abbrev Scope := TypeExpr.base "Scope"
 
 /-- The core constructors enter the larger signature through the structural
 map, so the extension does not re-author their declarations. -/

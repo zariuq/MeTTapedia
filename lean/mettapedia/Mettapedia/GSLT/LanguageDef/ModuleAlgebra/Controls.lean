@@ -1,24 +1,29 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Semantics
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Semantics
 
 /-! # Positive and negative controls for origin-sensitive composition -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Controls
 
 open Mettapedia.GSLT
 open Mettapedia.GSLT.LanguageDef.Extension
 
-private abbrev Spec := Nat × Nat
-private abbrev P := Presentation Nat String Spec
+abbrev Spec := Nat × Nat
+abbrev P := Presentation Nat String Spec
 
-private def carrier : Entry Nat String Spec := ⟨0, "Elem", (9, 9)⟩
-private def firstRule : Entry Nat String Spec := ⟨1, "First", (0, 1)⟩
-private def secondRule : Entry Nat String Spec := ⟨2, "Second", (1, 2)⟩
+def carrier : Entry Nat String Spec := ⟨0, "Elem", (9, 9)⟩
+def firstRule : Entry Nat String Spec := ⟨1, "First", (0, 1)⟩
+def secondRule : Entry Nat String Spec := ⟨2, "Second", (1, 2)⟩
 
-private def left : P := ⟨{carrier, firstRule}, by decide⟩
-private def right : P := ⟨{carrier, secondRule}, by decide⟩
-private def whole : P := ⟨{carrier, firstRule, secondRule}, by decide⟩
+def left : P := ⟨{carrier, firstRule}, by decide⟩
+def right : P := ⟨{carrier, secondRule}, by decide⟩
+def whole : P := ⟨{carrier, firstRule, secondRule}, by decide⟩
 
 /-- A diamond import shares the carrier once and keeps both independent rules. -/
 theorem shared_ancestor_join : join left right = some whole := by
@@ -47,13 +52,13 @@ theorem inconsistent_shared_interpretations_cannot_glue :
 
 theorem self_sharing : join left left = some left := join_self left
 
-private def copied : P := ⟨{⟨3, "First", (0, 1)⟩}, by decide⟩
+def copied : P := ⟨{⟨3, "First", (0, 1)⟩}, by decide⟩
 
 /-- Matching text and bodies do not grant identity to an independently created declaration. -/
 theorem identical_content_collision : join left copied = none := by decide
 
-private def renamed : P := ⟨{⟨1, "Renamed", (0, 1)⟩}, by decide⟩
-private def original : P := ⟨{firstRule}, by decide⟩
+def renamed : P := ⟨{⟨1, "Renamed", (0, 1)⟩}, by decide⟩
+def original : P := ⟨{firstRule}, by decide⟩
 
 theorem divergent_shared_replacement : join original renamed = none := by decide
 
@@ -70,17 +75,17 @@ theorem incompatible_meet_not_commutative : meet original renamed ≠ meet renam
 
 theorem difference_uses_origin : (diff original renamed).val = ∅ := by decide
 
-private def template : P := ⟨{⟨1, "One", (0, 1)⟩, ⟨2, "Mult", (1, 2)⟩}, by decide⟩
-private def multiplicative := stampPresentation 2 template
-private def additive : Presentation (Nat × Nat) String Spec :=
+def template : P := ⟨{⟨1, "One", (0, 1)⟩, ⟨2, "Mult", (1, 2)⟩}, by decide⟩
+def multiplicative := stampPresentation 2 template
+def additive : Presentation (Nat × Nat) String Spec :=
   ⟨{⟨(1, 1), "Zero", (0, 1)⟩, ⟨(1, 2), "Plus", (1, 2)⟩}, by decide⟩
-private def sharedBase : Presentation (Nat × Nat) String Spec :=
+def sharedBase : Presentation (Nat × Nat) String Spec :=
   ⟨{⟨(0, 0), "Elem", (9, 9)⟩}, by decide⟩
-private def additiveBase : Presentation (Nat × Nat) String Spec :=
+def additiveBase : Presentation (Nat × Nat) String Spec :=
   ⟨sharedBase.val ∪ additive.val, by decide⟩
-private def multiplicativeBase : Presentation (Nat × Nat) String Spec :=
+def multiplicativeBase : Presentation (Nat × Nat) String Spec :=
   ⟨sharedBase.val ∪ multiplicative.val, by decide⟩
-private def rigFragment : Presentation (Nat × Nat) String Spec :=
+def rigFragment : Presentation (Nat × Nat) String Spec :=
   ⟨sharedBase.val ∪ additive.val ∪ multiplicative.val, by decide⟩
 
 /-- Two applications give independent operations while the imported carrier remains shared. -/
@@ -122,9 +127,9 @@ theorem failure_associativity :
     (join left right).bind (fun p => join p copied) =
       (join right copied).bind (fun p => join left p) := join_assoc left right copied
 
-private def core : GSLT := GSLT.stepFree Nat
+def core : GSLT := GSLT.stepFree Nat
 
-private def meaning : RuleSemantics Spec core where
+def meaning : RuleSemantics Spec core where
   step := fun spec source target => source = spec.1 ∧ target = spec.2
   respectsLeft := by
     intro body source source' target equal step
@@ -135,13 +140,13 @@ private def meaning : RuleSemantics Spec core where
     subst target'
     exact step
 
-private def sameEndpoints : P :=
+def sameEndpoints : P :=
   ⟨{firstRule, ⟨3, "Alternative", (0, 1)⟩}, by decide⟩
 
-private def firstEvidence : (retained meaning sameEndpoints).steps.Evidence (0 : Nat) (1 : Nat) :=
+def firstEvidence : (retained meaning sameEndpoints).steps.Evidence (0 : Nat) (1 : Nat) :=
   ⟨⟨firstRule, by decide⟩, ⟨⟨rfl, rfl⟩⟩⟩
 
-private def alternativeEvidence : (retained meaning sameEndpoints).steps.Evidence (0 : Nat) (1 : Nat) :=
+def alternativeEvidence : (retained meaning sameEndpoints).steps.Evidence (0 : Nat) (1 : Nat) :=
   ⟨⟨⟨3, "Alternative", (0, 1)⟩, by decide⟩, ⟨⟨rfl, rfl⟩⟩⟩
 
 /-- Endpoint agreement does not identify retained declaration occurrences. -/

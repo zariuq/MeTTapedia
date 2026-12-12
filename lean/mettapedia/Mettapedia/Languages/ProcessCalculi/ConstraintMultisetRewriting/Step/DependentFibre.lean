@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentControls
 
 /-!
 # The non-dependent fibre of the dependent helper step
@@ -25,6 +27,8 @@ Controls: the consumer's firings have closed types and are admitted in the fibre
 (`Consumer.first_fibre`); the dependent firing `y : Id (g → g) x x` leaves the fibre: the frame it
 makes is not simple (`Consumer.dependent_leaves_fibre`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

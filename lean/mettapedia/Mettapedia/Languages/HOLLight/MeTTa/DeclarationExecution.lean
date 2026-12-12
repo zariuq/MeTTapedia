@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorization
-import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorization
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
 
 /-!
 # Registered declarations through the authored HOL state operations
@@ -11,6 +13,9 @@ dependencies and origins under that extension. This module concerns global
 source names and resolved schema syntax; definition admission and model
 extension are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

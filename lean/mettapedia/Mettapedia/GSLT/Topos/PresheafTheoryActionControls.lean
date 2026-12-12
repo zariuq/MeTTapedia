@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Topos.PresheafTheoryPseudofunctor
-import Mettapedia.GSLT.Topos.PresheafTheoryKanAdjunctions
-import Mettapedia.GSLT.Core.LambdaTheoryClosedControls
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
-import Mettapedia.CategoryTheory.PredicateDoctrineClosed
-import Mathlib.CategoryTheory.Limits.Lattice
+module
+
+public import Mettapedia.GSLT.Topos.PresheafTheoryPseudofunctor
+public import Mettapedia.GSLT.Topos.PresheafTheoryKanAdjunctions
+public import Mettapedia.GSLT.Core.LambdaTheoryClosedControls
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+public import Mettapedia.CategoryTheory.PredicateDoctrineClosed
+public import Mathlib.CategoryTheory.Limits.Lattice
 
 /-!
 # Actual theory restriction, universal Kan readouts and logical boundaries
@@ -14,6 +16,8 @@ has a genuine noninvertible cell whose presheaf direction is reversed.
 The same theory map loses a future test and fails to preserve implication,
 despite preserving every presheaf limit and colimit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

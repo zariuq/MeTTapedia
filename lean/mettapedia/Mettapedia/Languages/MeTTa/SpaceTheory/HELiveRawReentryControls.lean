@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # Raw function-to-range execution
@@ -11,6 +13,8 @@ declaration. The original binding participates throughout. Re-entry at
 an evaluated expression and at a retained literal type variable are
 distinct from interpreting them at their erased or substituted syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 1600
@@ -38,40 +42,68 @@ open HERawFunctionFrames (Cursor Chain)
 open HEImportedPullControls (a f x signature snapshot source thread)
 open ScheduledAlternatives (Offer SourceStep Source)
 
-private def typestate := snapshot a 1 []
-private def context := typestate.visible.node.toSpace typestate.visible.source
-private def env : Environment Space Unit where
+protected def typestate := snapshot a 1 []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (typestate)
+protected def context := typestate.visible.node.toSpace typestate.visible.source
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (context)
+protected def env : Environment Space Unit where
   toWorldEnvironment := .readOnly ⟨fun _ => .int 0,fun _ => .int 0,fun _ _ _ _ _ => False⟩
     {executable := fun _ => False,outcome := fun _ _ _ => False} scopedLookup
   equations := fun _ _ => HELiveRawEquationFixtures.authored []
   classes := fun _ _ => RawBindingReconciliation.structural
-private def limits : HEPullRawCast.Limits := ⟨12,16⟩
-private def casts : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => typestate.read,none⟩
-private def result : Value := .symbol "x"
-private def head : Value := .symbol "f"
-private def reach : HERawTypedPreparation.Site := ⟨[],["saved"],.active,head,[result],Atom.undefinedType⟩
-private def target : ReturnTo := .operand ⟨reach,signature a⟩ head [] ⟨result,.ofAtom a⟩ []
-private def site : Site Space Nat := ⟨0,target,context,[],[],none,none⟩
-private def scope : List String := ["saved"]
-private def start : Session Unit Nat := { ambient := (), names := thread, parentScope := fun _ => some scope }
-private def original : Value := .expression .active [.symbol "f",.var "saved"]
-private def demand : ReturnDemand := ⟨.expression [f,.symbol "written"],original,a,[],none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (env)
+protected def limits : HEPullRawCast.Limits := ⟨12,16⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (limits)
+protected def casts : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => typestate.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (casts)
+protected def result : Value := .symbol "x"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (result)
+protected def head : Value := .symbol "f"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (head)
+protected def reach : HERawTypedPreparation.Site := ⟨[],["saved"],.active,head,[result],Atom.undefinedType⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (reach)
+protected def target : ReturnTo := .operand ⟨reach,signature a⟩ head [] ⟨result,.ofAtom a⟩ []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (target)
+protected def site : Site Space Nat := ⟨0,target,context,[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (site)
+protected def scope : List String := ["saved"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (scope)
+protected def start : Session Unit Nat := { ambient := (), names := thread, parentScope := fun _ => some scope }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (start)
+protected def original : Value := .expression .active [.symbol "f",.var "saved"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (original)
+def demand : ReturnDemand := ⟨.expression [f,.symbol "written"],original,a,[],none⟩
 
-private def carried : Value := .symbol "kept"
-private def group : RawBindingScopeExit.Class := ⟨["saved"],"saved",some carried⟩
-private def retained : RawBindingScopeExit.Frame := [group]
-private def record := Bindings.empty.assign "saved" carried.erase
-private def template : Value := .expression .active [.symbol "return",.var "binder"]
-private def programArgs : List Atom := [.symbol "chain",x,.var "binder",template.erase]
-private def program : Atom := .expression programArgs
-private def function : Atom := .expression [.symbol "function",program]
-private def queryKey := "query-result#0"
-private def mergedFrame : RawBindingScopeExit.Frame := [⟨[queryKey],queryKey,some (.ofAtom function)⟩,group]
-private def hit : HERawSpaceQuery.Hit := ⟨0,.ofAtom function,mergedFrame⟩
-private def chain : Chain := ⟨"binder",template,scope,.active⟩
-private def first : Cursor := ⟨result,scope,[chain],.functionResult⟩
-private def terminal : Value := .expression .active [.symbol "return",result]
-private def last : Cursor := ⟨terminal,scope ++ scope,[],.functionResult⟩
+protected def carried : Value := .symbol "kept"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (carried)
+protected def group : RawBindingScopeExit.Class := ⟨["saved"],"saved",some carried⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (group)
+protected def retained : RawBindingScopeExit.Frame := [group]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (retained)
+protected def record := Bindings.empty.assign "saved" carried.erase
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (record)
+protected def template : Value := .expression .active [.symbol "return",.var "binder"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (template)
+protected def programArgs : List Atom := [.symbol "chain",x,.var "binder",template.erase]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (programArgs)
+protected def program : Atom := .expression programArgs
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (program)
+protected def function : Atom := .expression [.symbol "function",program]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (function)
+protected def queryKey := "query-result#0"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (queryKey)
+protected def mergedFrame : RawBindingScopeExit.Frame := [⟨[queryKey],queryKey,some (.ofAtom function)⟩,group]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (mergedFrame)
+protected def hit : HERawSpaceQuery.Hit := ⟨0,.ofAtom function,mergedFrame⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (hit)
+protected def chain : Chain := ⟨"binder",template,scope,.active⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (chain)
+protected def first : Cursor := ⟨result,scope,[chain],.functionResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (first)
+protected def terminal : Value := .expression .active [.symbol "return",result]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (terminal)
+protected def last : Cursor := ⟨terminal,scope ++ scope,[],.functionResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (last)
 
 private theorem presents : Presents record retained := by
   have same : RawBindingReadout.ofRecord record = RawBindingScopeExit.graph retained := by cbv
@@ -80,9 +112,12 @@ private theorem presents : Presents record retained := by
   rcases List.mem_singleton.mp foundIn with rfl
   exact ⟨by decide +kernel,by decide +kernel⟩
 
-private def request := ReturnDemand.request demand scope result record
-private def reached := (run typestate.read (HEPullRawCast.plan source limits request 24 thread)).answer.2
-private def finish : Session Unit Nat := {start with names := reached}
+protected def request := ReturnDemand.request demand scope result record
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (request)
+protected def reached := (run typestate.read (HEPullRawCast.plan source limits request 24 thread)).answer.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (reached)
+protected def finish : Session Unit Nat := {start with names := reached}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (finish)
 private theorem typed_result : HEPullRawCast.Read typestate.read source limits request thread reached [(result,record)] := by
   apply (HEPullRawCast.read_exact _ _ _ _ _ _ _).mpr
   refine ⟨24,.selected (.matched a record []),?_,?_⟩ <;> cbv
@@ -94,14 +129,17 @@ private theorem cast_kind : Rel Policy.ready.reentry result.status result.erase 
   intro impossible
   cases impossible
 
-private abbrev Task := Work Space Nat
-private abbrev State := Session Unit Nat
-private abbrev Conf := Source State Task Answer
-private def instruction : ScheduledAlternatives.Instruction State Task Answer := Instruction env .ready (fun _ => casts) 16
-private abbrev Path := Relation.ReflTransGen (SourceStep instruction)
+protected abbrev Task := Work Space Nat
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (State)
+protected abbrev Conf := Source State HELiveRawReentryControls.Task Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (Conf)
+protected def instruction : ScheduledAlternatives.Instruction State HELiveRawReentryControls.Task Answer := Instruction env .ready (fun _ => casts) 16
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (instruction)
+protected abbrev Path := Relation.ReflTransGen (SourceStep instruction)
 
-private theorem pop {before after : State} {work : Task} {word : List (Offer Task Answer)}
-    (ran : instruction work before word after) (older : List Task) :
+private theorem pop {before after : State} {work : HELiveRawReentryControls.Task} {word : List (Offer HELiveRawReentryControls.Task Answer)}
+    (ran : instruction work before word after) (older : List HELiveRawReentryControls.Task) :
     SourceStep instruction ⟨before,older ++ [work],[]⟩
       ⟨after,older ++ word.filterMap Offer.work?, word.filterMap Offer.answer?⟩ := by
   simpa only [ScheduledAlternatives.pushes_exact,List.nil_append] using
@@ -161,10 +199,12 @@ private theorem delivers : instruction (.castReturn site (result,record)) finish
     ((RawBindingScopeExit.exit_exact ..).mpr ?_)
   cbv
 
-private def begins : Conf := ⟨start,[.equationResult site demand hit],[]⟩
-private def ends : Conf := ⟨finish,[],[.raw (result,retained)]⟩
+protected def begins : Conf := ⟨start,[.equationResult site demand hit],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (begins)
+protected def ends : Conf := ⟨finish,[],[.raw (result,retained)]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (ends)
 
-theorem function_then_cast_retains_the_caller : Path begins ends := by
+theorem function_then_cast_retains_the_caller : HELiveRawReentryControls.Path begins ends := by
   have matched := pop reads_body []
   have body := pop enters_function []
   have child := pop finishes_child []
@@ -196,20 +236,26 @@ theorem a_chain_opens_only_the_rebuilt_ancestor :
     HERawFunctionFrames.fill "binder" held (.expression .held [.symbol "outer",.var "binder"]) =
       .expression .active [.symbol "outer",held] := by cbv
 
-private def frozen : Value := .expression .held [.symbol "unreduced", .var "saved"]
+protected def frozen : Value := .expression .held [.symbol "unreduced", .var "saved"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (frozen)
 
-theorem the_reached_held_value_does_not_enter_a_cast {after : State} {word : List (Offer Task Answer)}
+theorem the_reached_held_value_does_not_enter_a_cast {after : State} {word : List (Offer HELiveRawReentryControls.Task Answer)}
     (ran : instruction (.entry site demand frozen retained) start word after) :
     after = start ∧ word = [.finished (.raw (frozen,retained))] := by
   apply deliver_does_not_reopen ?_ ran
   simp only [frozen,Policy.ready,demand,Value.status,Value.erase,List.map_cons,List.map_nil]
   exact .held (by simp [IsEmptyOrErrorRel, IsErrorRel,Atom.empty]) (by decide) rfl rfl
 
-private def variableDemand : ReturnDemand := {demand with expected := .var "wanted"}
-private def fixedRecord : Bindings := record.assign "wanted" Atom.atomType
-private def rawRequest := ReturnDemand.request variableDemand (scope ++ ["wanted"]) result fixedRecord
-private def diagnostic : Value := .ofAtom (mkError x (.badType (.var "wanted") a))
-private def checkedRaw := (run typestate.read (HEPullRawCast.plan source limits rawRequest 24 thread)).answer.2
+protected def variableDemand : ReturnDemand := {demand with expected := .var "wanted"}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (variableDemand)
+protected def fixedRecord : Bindings := record.assign "wanted" Atom.atomType
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (fixedRecord)
+protected def rawRequest := ReturnDemand.request variableDemand (scope ++ ["wanted"]) result fixedRecord
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (rawRequest)
+protected def diagnostic : Value := .ofAtom (mkError x (.badType (.var "wanted") a))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (diagnostic)
+protected def checkedRaw := (run typestate.read (HEPullRawCast.plan source limits rawRequest 24 thread)).answer.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (checkedRaw)
 
 theorem an_unmaterialized_range_variable_still_casts :
     HEPullRawCast.Read typestate.read source limits rawRequest thread checkedRaw [(diagnostic,fixedRecord)] ∧
@@ -217,17 +263,23 @@ theorem an_unmaterialized_range_variable_still_casts :
   refine ⟨(HEPullRawCast.read_exact _ _ _ _ _ _ _).mpr ⟨24,.exhausted [a],?_,?_⟩,
     Spec.Eval.Entry.atom_demand _ _ _⟩ <;> cbv
 
-private def unknown : Value := .symbol "unmatched"
+protected def unknown : Value := .symbol "unmatched"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (unknown)
 private def sentinel : Value := .ofAtom Atom.notReducible
-private def evalCursor : Cursor := ⟨.expression .active [.symbol "eval",unknown],scope,[chain],.functionResult⟩
-private def lookupCall := HELiveRawBodies.evalCall demand evalCursor unknown retained
-private def evalTarget := HERawSpaceQuery.queryTarget lookupCall thread
-private def evalReached := (IndexedSpaceQuery.beginQuery evalTarget.supply evalTarget.term).supply
-private def afterEval : State := {start with names := evalReached}
+protected def evalCursor : Cursor := ⟨.expression .active [.symbol "eval",unknown],scope,[chain],.functionResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (evalCursor)
+protected def lookupCall := HELiveRawBodies.evalCall demand evalCursor unknown retained
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (lookupCall)
+protected def evalTarget := HERawSpaceQuery.queryTarget lookupCall thread
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (evalTarget)
+protected def evalReached := (IndexedSpaceQuery.beginQuery evalTarget.supply evalTarget.term).supply
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (evalReached)
+protected def afterEval : State := {start with names := evalReached}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReentryControls (afterEval)
 private def sentinelReturn : Value := .expression .active [.symbol "return",sentinel]
 private def returnCursor : Cursor := ⟨sentinelReturn,scope ++ scope,[],.functionResult⟩
 
-private def evaluator : Task := .invoke site lookupCall (.minimal demand evalCursor [])
+private def evaluator : HELiveRawReentryControls.Task := .invoke site lookupCall (.minimal demand evalCursor [])
 
 private theorem eval_goes_to_invocation : instruction (.functionBody site demand evalCursor retained) start
     [.pending evaluator] start :=
@@ -245,7 +297,7 @@ private theorem eval_offers_its_sentinel : instruction evaluator start
   · cbv
 
 theorem eval_sentinel_is_consumed_by_chain_then_restores_the_call :
-    Path ⟨start,[.functionBody site demand evalCursor retained],[]⟩
+    HELiveRawReentryControls.Path ⟨start,[.functionBody site demand evalCursor retained],[]⟩
       ⟨afterEval,[],[.raw (original,retained)]⟩ := by
   have requested := pop eval_goes_to_invocation []
   have offered := pop eval_offers_its_sentinel []

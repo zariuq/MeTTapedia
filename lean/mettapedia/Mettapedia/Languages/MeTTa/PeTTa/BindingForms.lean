@@ -1,8 +1,11 @@
-import Mettapedia.TypeTheory.BindingDispatch
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.EffectfulLet
-import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
-import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.TypeTheory.BindingDispatch
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.EffectfulLet
+public import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
+public import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Binding, invocation and value occurrences
@@ -14,6 +17,8 @@ the separate ground-store controls use an implemented refinement operation.
 Non-ground unification and evaluation of pattern subterms remain outside
 this module's correspondence claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

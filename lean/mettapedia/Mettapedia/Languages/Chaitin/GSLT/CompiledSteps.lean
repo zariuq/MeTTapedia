@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.Languages.Chaitin.GSLT.LanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.Languages.Chaitin.GSLT.LanguageDef
 
 /-!
 # Exact finite compilation of the authored Lisp configuration rules
@@ -9,6 +11,9 @@ independent of contextual derivation depth. The correspondence below checks
 the matcher and binding application, rather than postulating the encoded
 configuration relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

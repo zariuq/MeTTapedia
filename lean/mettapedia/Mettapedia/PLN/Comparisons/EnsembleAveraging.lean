@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointBalancedInformation
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointBalancedInformation
 
 /-!
 # Pooling, conditioning and nonlinear deduction
@@ -8,6 +10,8 @@ PLN deduction from the carrier-weighting contribution of conditioning a joint
 mixture. The finite-table control has zero conditional mutual information in
 each component but a half-unit error after pooling the premise readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

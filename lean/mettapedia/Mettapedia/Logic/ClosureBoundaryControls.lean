@@ -1,9 +1,13 @@
-import Mettapedia.Logic.FiniteHornClosureCharacterization
-import Mathlib.Data.Set.Finite.Lattice
+module
+
+public import Mettapedia.Logic.FiniteHornClosureCharacterization
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-! Sharp semantic boundaries for closure responses. An infinite-carrier
 closure can require genuinely infinite support. Visible absence can also
 destroy monotonicity even when every transition only adds facts. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

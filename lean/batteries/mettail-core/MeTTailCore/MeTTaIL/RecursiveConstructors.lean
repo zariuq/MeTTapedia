@@ -1,7 +1,28 @@
-import MeTTailCore.MeTTaIL.Match
-import MeTTailCore.EvalIR
+module
+
+meta import MeTTailCore.MeTTaIL.Syntax
+meta import MeTTailCore.Tools.ReprMatchers
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.Basic
+import all Init.Data.Repr
+public import MeTTailCore.MeTTaIL.Match
+import all MeTTailCore.MeTTaIL.Match
+public import MeTTailCore.EvalIR
+public meta import MeTTailCore.EvalIR
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaIL.RecursiveConstructors
+
+attribute [local cbv_eval] MeTTailCore.MeTTaIL.Match.startsWithChars
+
+@[local cbv_eval] private theorem sliceInterior (s : String) (start finish : Nat) :
+    ((s.drop start).dropEnd finish).toString =
+      String.ofList ((s.toList.drop start).take ((s.toList.drop start).length - finish)) := by
+  apply String.toList_inj.mp
+  rw [String.Slice.toString_eq]
+  simp
 
 open MeTTailCore.MeTTaIL.Syntax
 open MeTTailCore.MeTTaIL.Match
@@ -77,6 +98,13 @@ def decodeQuotedStringAtom? (atom : String) : Option String :=
   else
     none
 
+@[local cbv_eval] theorem decodeQuotedStringAtom?_list (atom : String) :
+    decodeQuotedStringAtom? atom =
+      if atom.length ≥ 2 && atom.toList.head? == some '"' && atom.back == '"' then
+        some (String.ofList ((atom.toList.drop 1).take ((atom.toList.drop 1).length - 1)))
+      else none := by
+  simp only [decodeQuotedStringAtom?, sliceInterior]
+
 /-- String equality in the current stable core is explicit, not polymorphic. -/
 def isStringLiteralPattern : Pattern → Bool
   | .apply ctor [] => (decodeQuotedStringAtom? ctor).isSome
@@ -86,7 +114,7 @@ structure ConstructorSpecState where
   nextId : Nat := 0
   seen : List (Pattern × String) := []
   outRules : List EvalRule := []
-deriving Repr
+derive_exposed_repr ConstructorSpecState
 
 mutual
 

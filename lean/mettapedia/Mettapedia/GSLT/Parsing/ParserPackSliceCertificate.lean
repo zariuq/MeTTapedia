@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ParserPackSelectedValue
+module
+
+public import Mettapedia.GSLT.Parsing.ParserPackSelectedValue
 
 /-!
 # Transport of token-local ParserPack certificates
@@ -14,6 +16,8 @@ binding of span tags, and completeness of a local forest remain separate
 obligations. No parser or external-witness acceptance rule is introduced.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.ParserPackSliceCertificate
@@ -23,7 +27,7 @@ open ClassAwareParserPackCertificate
 open ClassAwarePackedForest (ProductionRef)
 open ParserProfileSemantics (ParserProfileLayer)
 open PresentationExprSemantics (CST)
-open ParserPackSelectedValue
+open ParserPackSelectedValue hiding controlProfile controlPlan controlRows controlActions
 open LanguageDefSyntaxCompiler (CompiledRule)
 
 /-- One exact bounded scalar slice of the immutable full input. -/
@@ -376,14 +380,15 @@ theorem selectCatalogue_shift {full : List Nat} {profile : ParserProfileLayer}
 
 /-! ## Calibration and corruption controls -/
 
-private def controlProfile : ParserProfileLayer := {
+protected def controlProfile : ParserProfileLayer := {
   name := "SliceCertificate"
   startSort := "Value"
   classes := []
   states := []
 }
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (controlProfile)
 
-private def controlPlan : CompiledParserPackPlan := {
+protected def controlPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "SliceCertificate"
     startSort := "Value"
@@ -400,19 +405,23 @@ private def controlPlan : CompiledParserPackPlan := {
     source := { label := "body", category := "Value", params := [], syntaxPattern := [] }
   }]
 }
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (controlPlan)
 
-private def controlCertificate : Certificate :=
+protected def controlCertificate : Certificate :=
   .structural 0 0 2
     (.nonterminal "Letter" 0 1 (.lexical 1 (.char 65) 0 1)
       (.terminal (.char 66) 1 2 (.terminal .eof 2 2 (.nil 2))))
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (controlCertificate)
 
-private def controlTree : CST :=
+protected def controlTree : CST :=
   .node "body" 0 2 [.node "letter" 0 1 [.terminal [65] 0 1]]
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (controlTree)
 
-private def controlSlice : Slice [90, 65, 66] := ⟨1, 3, by decide, by decide⟩
+protected def controlSlice : Slice [90, 65, 66] := ⟨1, 3, by decide, by decide⟩
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (controlSlice)
 
 private def controlLocalReplay :
-    Replays controlProfile controlPlan controlSlice.input controlCertificate "Value" 0 2
+    Replays ParserPackSliceCertificate.controlProfile ParserPackSliceCertificate.controlPlan controlSlice.input controlCertificate "Value" 0 2
       controlTree :=
   .structural 0 (by decide) rfl rfl
     (.nonterminal
@@ -426,7 +435,7 @@ theorem control_checked_shift :
           (.terminal (.char 66) 2 3 (.terminal .eof 3 3 (.nil 3))))) := by decide
 
 theorem control_replay_at_absolute_span :
-    Nonempty (Replays controlProfile controlPlan [90, 65, 66]
+    Nonempty (Replays ParserPackSliceCertificate.controlProfile ParserPackSliceCertificate.controlPlan [90, 65, 66]
       (shiftCertificate 1 controlCertificate) "Value" 1 3 (shiftTree 1 controlTree)) :=
   (checkedShift_sound controlSlice controlLocalReplay (by decide)).2.2
 
@@ -435,91 +444,97 @@ theorem control_physical_positions :
 
 /-- Equal row payloads stay distinct physical occurrences after transport. -/
 theorem control_equal_payload_positions_remain_distinct :
-    controlPlan.lexical.productions[0]? = controlPlan.lexical.productions[1]? ∧
+    ParserPackSliceCertificate.controlPlan.lexical.productions[0]? = ParserPackSliceCertificate.controlPlan.lexical.productions[1]? ∧
       shiftCertificate 1 (.lexical 0 (.char 65) 0 1) ≠
         shiftCertificate 1 (.lexical 1 (.char 65) 0 1) := by decide
 
-private def controlActions : ActionTable :=
+protected def controlActions : ActionTable :=
   ⟨[.slot 0, .slot 0], [.apply "tuple" [.slot 0, .slot 1, .slot 2]]⟩
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (controlActions)
 
 /-- The structural character and EOF contribute physical action slots even
 though they are absent from the corresponding structural CST children. -/
 theorem control_absolute_value :
-    certificateValue? controlActions [90, 65, 66] (shiftCertificate 1 controlCertificate) =
+    certificateValue? ParserPackSliceCertificate.controlActions [90, 65, 66] (shiftCertificate 1 controlCertificate) =
       some (.expression [.symbol "tuple",
         .expression [.symbol "cp", .grounded (.int 65)],
         .expression [.symbol "cp", .grounded (.int 66)], .symbol "eof"]) := by decide
 
 theorem control_value_transport :
-    certificateValue? controlActions [90, 65, 66] (shiftCertificate 1 controlCertificate) =
-      certificateValue? controlActions controlSlice.input controlCertificate :=
-  checkedShift_value controlSlice controlActions controlLocalReplay (by decide)
+    certificateValue? ParserPackSliceCertificate.controlActions [90, 65, 66] (shiftCertificate 1 controlCertificate) =
+      certificateValue? ParserPackSliceCertificate.controlActions controlSlice.input controlCertificate :=
+  checkedShift_value controlSlice ParserPackSliceCertificate.controlActions controlLocalReplay (by decide)
 
-private def controlAlternateCertificate : Certificate :=
+protected def controlAlternateCertificate : Certificate :=
   .structural 0 0 2
     (.nonterminal "Letter" 0 1 (.lexical 0 (.char 65) 0 1)
       (.terminal (.char 66) 1 2 (.terminal .eof 2 2 (.nil 2))))
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (controlAlternateCertificate)
 
 private def controlAlternateReplay :
-    Replays controlProfile controlPlan controlSlice.input controlAlternateCertificate
+    Replays ParserPackSliceCertificate.controlProfile ParserPackSliceCertificate.controlPlan controlSlice.input controlAlternateCertificate
       "Value" 0 2 controlTree :=
   .structural 0 (by decide) rfl rfl
     (.nonterminal
       (.lexical 0 (by decide) rfl rfl rfl ⟨.char (by decide), rfl⟩)
       (.terminal (.char (by decide)) (.terminal (.eof rfl) .nil)))
 
-private def controlRows : Catalogue :=
+protected def controlRows : Catalogue :=
   [(controlCertificate, controlTree), (controlAlternateCertificate, controlTree)]
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (controlRows)
 
 theorem control_catalogue_transport :
-    selectCatalogue? controlActions [90, 65, 66] (shiftCatalogue 1 controlRows) =
-      selectCatalogue? controlActions controlSlice.input controlRows := by
-  apply selectCatalogue_shift (profile := controlProfile) (plan := controlPlan)
-    controlSlice controlActions controlRows
+    selectCatalogue? ParserPackSliceCertificate.controlActions [90, 65, 66] (shiftCatalogue 1 ParserPackSliceCertificate.controlRows) =
+      selectCatalogue? ParserPackSliceCertificate.controlActions controlSlice.input ParserPackSliceCertificate.controlRows := by
+  apply selectCatalogue_shift (profile := ParserPackSliceCertificate.controlProfile) (plan := ParserPackSliceCertificate.controlPlan)
+    controlSlice ParserPackSliceCertificate.controlActions ParserPackSliceCertificate.controlRows
   · intro row member
-    simp only [controlRows, List.mem_cons, List.not_mem_nil, or_false] at member
+    simp only [ParserPackSliceCertificate.controlRows, List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl
     · exact ⟨controlLocalReplay⟩
     · exact ⟨controlAlternateReplay⟩
   · intro row member
-    simp only [controlRows, List.mem_cons, List.not_mem_nil, or_false] at member
+    simp only [ParserPackSliceCertificate.controlRows, List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl <;> decide
 
 theorem control_equal_values_preserve_multiplicity :
-    (shiftCatalogue 1 controlRows).length = 2 ∧
-      selectCatalogue? controlActions [90, 65, 66] (shiftCatalogue 1 controlRows) =
-        certificateValue? controlActions controlSlice.input controlCertificate := by decide
+    (shiftCatalogue 1 ParserPackSliceCertificate.controlRows).length = 2 ∧
+      selectCatalogue? ParserPackSliceCertificate.controlActions [90, 65, 66] (shiftCatalogue 1 ParserPackSliceCertificate.controlRows) =
+        certificateValue? ParserPackSliceCertificate.controlActions controlSlice.input controlCertificate := by decide
 
-private def conflictingActions : ActionTable :=
+protected def conflictingActions : ActionTable :=
   ⟨[.apply "different" [], .slot 0], [.apply "tuple" [.slot 0, .slot 1, .slot 2]]⟩
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (conflictingActions)
 
 theorem control_distinct_values_remain_ambiguous :
-    selectCatalogue? conflictingActions controlSlice.input controlRows = none ∧
+    selectCatalogue? conflictingActions controlSlice.input ParserPackSliceCertificate.controlRows = none ∧
       selectCatalogue? conflictingActions [90, 65, 66]
-        (shiftCatalogue 1 controlRows) = none := by decide
+        (shiftCatalogue 1 ParserPackSliceCertificate.controlRows) = none := by decide
 
 theorem control_missing_action_remains_unavailable :
-    evaluateCatalogue? ⟨[.slot 0, .slot 0], []⟩ controlSlice.input controlRows = none ∧
+    evaluateCatalogue? ⟨[.slot 0, .slot 0], []⟩ controlSlice.input ParserPackSliceCertificate.controlRows = none ∧
       evaluateCatalogue? ⟨[.slot 0, .slot 0], []⟩ [90, 65, 66]
-        (shiftCatalogue 1 controlRows) = none := by decide
+        (shiftCatalogue 1 ParserPackSliceCertificate.controlRows) = none := by decide
 
-private def nonsuffixSlice : Slice [90, 65, 66] := ⟨1, 2, by decide, by decide⟩
+protected def nonsuffixSlice : Slice [90, 65, 66] := ⟨1, 2, by decide, by decide⟩
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (nonsuffixSlice)
 
 theorem control_nonsuffix_consuming_leaf :
     checkedShift? [90, 65, 66] nonsuffixSlice (.lexical 1 (.char 65) 0 1) =
       some (.lexical 1 (.char 65) 1 2) := by decide
 
-private def wrongEndSlice : Slice [90, 65, 66, 67] := ⟨1, 3, by decide, by decide⟩
+protected def wrongEndSlice : Slice [90, 65, 66, 67] := ⟨1, 3, by decide, by decide⟩
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (wrongEndSlice)
 
 /-- The same local parse is valid, but its EOF is internal to the full input. -/
 theorem control_local_eof_does_not_authorize_global_eof :
-    Nonempty (Replays controlProfile controlPlan wrongEndSlice.input controlCertificate
+    Nonempty (Replays ParserPackSliceCertificate.controlProfile ParserPackSliceCertificate.controlPlan wrongEndSlice.input controlCertificate
       "Value" 0 2 controlTree) ∧
       checkedShift? [90, 65, 66, 67] wrongEndSlice controlCertificate = none :=
   ⟨⟨controlLocalReplay⟩, by decide⟩
 
 theorem control_unchecked_wrong_eof_not_replayed :
-    ¬ Nonempty (Replays controlProfile controlPlan [90, 65, 66, 67]
+    ¬ Nonempty (Replays ParserPackSliceCertificate.controlProfile ParserPackSliceCertificate.controlPlan [90, 65, 66, 67]
       (shiftCertificate 1 controlCertificate) "Value" 1 3 (shiftTree 1 controlTree)) := by
   rintro ⟨replay⟩
   cases replay with
@@ -533,16 +548,17 @@ theorem control_unchecked_wrong_eof_not_replayed :
                   cases matched with
                   | eof atEnd => simp at atEnd
 
-private def wrongSeamCertificate : Certificate :=
+protected def wrongSeamCertificate : Certificate :=
   .structural 0 0 2
     (.nonterminal "Letter" 0 2 (.lexical 1 (.char 65) 0 1)
       (.terminal (.char 66) 1 2 (.terminal .eof 2 2 (.nil 2))))
+open Mettapedia.GSLT.Parsing.ParserPackSliceCertificate (wrongSeamCertificate)
 
 /-- Bounds checking never repairs a nonterminal's claimed stop from its child. -/
 theorem control_wrong_seam_not_replayed :
     checkedShift? [90, 65, 66] controlSlice wrongSeamCertificate =
       some (shiftCertificate 1 wrongSeamCertificate) ∧
-      ¬ Nonempty (Replays controlProfile controlPlan controlSlice.input
+      ¬ Nonempty (Replays ParserPackSliceCertificate.controlProfile ParserPackSliceCertificate.controlPlan controlSlice.input
         wrongSeamCertificate "Value" 0 2 controlTree) := by
   refine ⟨by decide, ?_⟩
   rintro ⟨replay⟩
@@ -555,13 +571,13 @@ theorem control_out_of_range_local_span_refused :
     checkedShift? [90, 65, 66] nonsuffixSlice (.lexical 1 (.char 65) 0 2) = none := by decide
 
 theorem control_invalid_physical_position_not_replayed :
-    ¬ Nonempty (Replays controlProfile controlPlan nonsuffixSlice.input
+    ¬ Nonempty (Replays ParserPackSliceCertificate.controlProfile ParserPackSliceCertificate.controlPlan nonsuffixSlice.input
       (.lexical 2 (.char 65) 0 1) "Letter" 0 1
       (.node "letter" 0 1 [.terminal [65] 0 1])) := by
   rintro ⟨replay⟩
   cases replay with
   | lexical position valid matcherExact sortExact labelExact matched =>
-      simp [controlPlan] at valid
+      simp [ParserPackSliceCertificate.controlPlan] at valid
 
 #print axioms checkedShift_sound
 #print axioms checkedShift_value

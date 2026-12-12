@@ -1,14 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceStepNormalized
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeNormalized
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlTerminalNoStep
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTerminal
-import Mettapedia.Languages.OCaml.CompletedProgress
-import Mettapedia.Languages.OCaml.MachineCompleteness
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceStepNormalized
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeNormalized
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlTerminalNoStep
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTerminal
+public import Mettapedia.Languages.OCaml.CompletedProgress
+public import Mettapedia.Languages.OCaml.MachineCompleteness
 
 /-! Every normalized step retains the result of an independent finite source
 run. Source-step witnesses come from that actual run; administrative steps
 preserve its current state. This is preservation, not target termination.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

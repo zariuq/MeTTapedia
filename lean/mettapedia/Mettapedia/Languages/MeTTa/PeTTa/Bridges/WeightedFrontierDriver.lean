@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierRefinement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierRefinement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationSource
 
 /-!
 # Repeated weighted source phases
@@ -8,6 +10,9 @@ Each authored driver activation binds only its frontier and round counter.
 The phase introduces the distance-space capture locally and retains it through
 the ordered queries. Name separation is checked independently of graph data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

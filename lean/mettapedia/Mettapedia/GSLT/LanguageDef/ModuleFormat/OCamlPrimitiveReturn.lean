@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBoolean
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBoolean
 
 /-! Primitive answer dispatch preserves values and faults. This proves
 the answer-consumption boundary; correctness of the installed primitive
 provider and its MeTTa implementation is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

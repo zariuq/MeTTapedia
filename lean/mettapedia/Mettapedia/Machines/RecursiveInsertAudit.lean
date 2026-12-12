@@ -1,9 +1,13 @@
-import Mettapedia.Machines.RecursiveInsertRegion
-import Mettapedia.Machines.RecursiveInsertIncremental
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.RecursiveInsertRegion
+public import Mettapedia.Machines.RecursiveInsertIncremental
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Module-owned audit of recursive insertion, delta closure and qualified
 observations. Runtime counterparts are inventoried separately from proofs. -/
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.RecursiveInsert.handle_potential_lt
 #print axioms Mettapedia.Machines.RecursiveInsert.run_add

@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTape
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTape
 
 /-! # Exact observations of duplicated and unknown atoms -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,7 +13,7 @@ namespace Mettapedia.Machines.TIsa.StoreInstructions.ObserverTape.Examples
 
 open Mettapedia.Logic.LP
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   vars := â„•
   constants := Bool
   relationSymbols := Empty
@@ -20,9 +25,9 @@ private instance : DecidableEq signature.vars := inferInstanceAs (DecidableEq â„
 private instance : DecidableEq signature.constants := inferInstanceAs (DecidableEq Bool)
 private instance : DecidableEq signature.functionSymbols := inferInstanceAs (DecidableEq Empty)
 
-private def duplicateAtoms : List (SymbolicExecution.Atom signature) := [(7, .const true), (9, .const true)]
+def duplicateAtoms : List (SymbolicExecution.Atom signature) := [(7, .const true), (9, .const true)]
 
-private def run (tasks : List (Task (Term signature))) (atoms : List (SymbolicExecution.Atom signature)) :
+def run (tasks : List (Task (Term signature))) (atoms : List (SymbolicExecution.Atom signature)) :
     Option (List Claim) :=
   let tape := compile tasks
   observe (patterns := tape.roots) (Subst.id signature) atoms tape.operations

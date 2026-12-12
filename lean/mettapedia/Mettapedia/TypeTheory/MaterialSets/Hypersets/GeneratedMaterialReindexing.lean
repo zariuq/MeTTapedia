@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedMaterialCumulativity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedMaterialCumulativity
 
 /-!
 # Actual material-family reindexing of cumulative core interpretations
@@ -13,6 +15,9 @@ is compared to the interpretation of its actual lifted family at `u + 2`.
 Its existing code enclosure at `u + 2` embeds in the lifted-family code
 enclosure at `u + 3`. All displayed bounds are external successor bounds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,7 +35,7 @@ structure Translation (A' : Type (u + 1)) (B' : A' → Type (u + 1)) (T : Type u
   derivation : CoreGeneration A' B' Target
   comparison : Target ≃ T
 
-private def castEquiv {T S : Type u} (same : T = S) : T ≃ S where
+def castEquiv {T S : Type u} (same : T = S) : T ≃ S where
   toFun := cast same
   invFun := cast same.symm
   left_inv term := by cases same; rfl

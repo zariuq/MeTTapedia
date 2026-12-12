@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteCommandData
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteCommandData
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextControls
 
 /-!
 # Finite command data: actual source declaration and certificate controls
@@ -9,6 +11,9 @@ premise. A missing premise remains a refusal for every finite graph. Local
 annotation checks reject a malformed instance certificate; unused provider
 questions are not confused with the finite observation that is encoded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

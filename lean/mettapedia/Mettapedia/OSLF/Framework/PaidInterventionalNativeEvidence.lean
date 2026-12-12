@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.PaidInterventionalDescriptions
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.OSLF.Framework.PaidInterventionalDescriptions
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Native families of complete paid experimental receipts
@@ -11,6 +13,9 @@ not just the truth of the answer. Budget inclusions retain this origin and
 admit the actual replay with the extra purse. Semantic comprehension and
 dependent sums use the shared native presheaf constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

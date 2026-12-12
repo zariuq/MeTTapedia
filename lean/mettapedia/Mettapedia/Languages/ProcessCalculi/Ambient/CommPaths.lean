@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Comm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Comm
 
 /-!
 # The path normal form
@@ -13,6 +15,9 @@ stays.
   without capability prefixes is the term itself (`pathNF_of_capFree`).
 - **The normal form is idempotent** (`pathNF_pathNF`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

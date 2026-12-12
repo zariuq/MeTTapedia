@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.Machines.ImprovementSourceProgram
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.Machines.ImprovementSourceProgram
 
 /-!
 # Keyed upsert as a completed-block portfolio instance
@@ -14,6 +16,8 @@ The input store is isolated for this completed block. A concurrent physical
 implementation still needs the validation and publication law; this adapter
 does not declare all remove/add sequences atomic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

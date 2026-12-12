@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.RunsOfAtoms
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.RunsOfAtoms
 
 /-!
 # Scoping: in the scoped presentation a run steps by its own space and by the ambient space
@@ -27,6 +29,9 @@ import Mettapedia.Logic.HostingStyles.AmbientRegions.RunsOfAtoms
   two rules of choice.  So the scoped presentation is not contained
   (`scoped_run_depends_on_ambient`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

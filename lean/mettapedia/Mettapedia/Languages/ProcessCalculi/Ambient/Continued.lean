@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Interaction
-import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
-import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Interaction
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+public import Mettapedia.GSLT.LanguageDef.Continued.Presentation
 
 /-!
 # Mobile ambients are a continued interactive GSLT in the sense of the three clauses
@@ -9,6 +11,9 @@ Dissolution is an interaction cut; the bag normal form is a section of the
 static equivalence; and the contractum is covered by the continuation
 signature and has the wrapped sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

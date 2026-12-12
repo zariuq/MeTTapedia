@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RewriteEventHistory
-import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
-import Mettapedia.CategoryTheory.RunAccount
+module
+
+public import Mettapedia.OSLF.Syntax.RewriteEventHistory
+public import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
+public import Mettapedia.CategoryTheory.RunAccount
 
 /-!
 # Finite event histories under forward operational interpretations
@@ -11,6 +13,8 @@ state lift back to the source. The latter is a separate coverage property.
 This module extends the existing authored event-history construction with
 the ordinary forward maps used by semantic model interpretations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -375,11 +379,11 @@ theorem firstCommForward_event :
       firstCommunicationEvent := by
   rfl
 
-private def sourceState :
+def sourceState :
     State (authoredSystem rho.toUnpositioned Srt.pr) :=
   ⟨parT commInput commOutput⟩
 
-private def targetState :
+def targetState :
     State (authoredSystem rho.toUnpositioned Srt.pr) :=
   ⟨commTarget⟩
 

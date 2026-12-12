@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
 
 /-!
 # Conservativity for outputs already typed in their frame
@@ -7,6 +9,9 @@ An old schema's judged output annotations become retained source annotations.
 The identity residual update keeps all information, including nonprincipal
 constraints. No principal answer is required for this embedding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Algebra.AsymptoticSpectrum.Tables
-import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
-import OAI.LinearAlgebra.SpectralBooks.Spectrum
-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
+module
+
+public import Mettapedia.Algebra.AsymptoticSpectrum.Tables
+public import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
+public import OAI.LinearAlgebra.SpectralBooks.Spectrum
+public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
+public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
 
 /-!
 # Spectral points of tables
@@ -28,6 +30,9 @@ This module reads tables into that semiring:
 References: Strassen, *The asymptotic spectrum of tensors* (1988); Wigderson and Zuiddam, *Asymptotic spectra:
 theory, applications and extensions* (2023).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.AsymptoticSpectrum
 

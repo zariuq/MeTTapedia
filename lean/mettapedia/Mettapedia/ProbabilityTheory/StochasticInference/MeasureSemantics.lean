@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Finite
-import Mettapedia.PLN.WorldModel.BayesianObservationLedger
-import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Finite
+public import Mettapedia.PLN.WorldModel.BayesianObservationLedger
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 
 /-!
 # Finite factor states as Bayesian measures
@@ -9,6 +11,8 @@ The counting measure on assignments is scored by the state weight.
 The executable evidence step is density updating. Numerator and normalizer
 are the measure of the query set and of all assignments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

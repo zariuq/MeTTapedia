@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.PartialPairCompletion
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPairCompletion
 
 /-!
 # Full-input reflection for codes landing in the original partial pair
@@ -8,6 +10,8 @@ support and output in the original carrier, with an already-defined original
 code. This reflects arbitrary completed inputs, rather than assuming that
 the input already lies in an old stage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.CompletionCodeReflection
 

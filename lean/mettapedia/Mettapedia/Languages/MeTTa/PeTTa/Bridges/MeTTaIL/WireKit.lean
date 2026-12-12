@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
 
 /-!
 # Wire values in bridge proofs
@@ -9,6 +11,8 @@ every library bridge needs: reading a bound variable, natural equality, comparis
 predecessor. Each holds for every program, since the arithmetic heads are native and evaluate their
 arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

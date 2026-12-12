@@ -1,9 +1,13 @@
-import Mettapedia.Logic.WitnessObservations
-import Mathlib.Data.Finset.Prod
+module
+
+public import Mettapedia.Logic.WitnessObservations
+public import Mathlib.Data.Finset.Prod
 
 /-! Joint witness coverage is measured in one shared model. Independent
 component coverage and prefix-dependent semijoins both suffice; aggregate
 absence alone cannot recover all physical witness tuples. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

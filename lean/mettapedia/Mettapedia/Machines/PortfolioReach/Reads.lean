@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PortfolioReach.EntryTyping
+module
+
+public import Mettapedia.Machines.PortfolioReach.EntryTyping
 
 /-!
 # Reads in a fragment that writes nothing, and the order of a read
@@ -31,6 +33,8 @@ number of expansions, and the walk, served first in every round with the same qu
 them no later: for an ordered producer the portfolio gains nothing over the plain cursor, and
 ordered reads are excluded from admission (`admitsBag`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

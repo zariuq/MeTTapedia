@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeVariableExact
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeVariableExact
 
 /-! Prepared source programs supply their own admission evidence to
 provider replacement and actual shared matcher execution. No caller needs
 to assert plan completeness at these source-facing entries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

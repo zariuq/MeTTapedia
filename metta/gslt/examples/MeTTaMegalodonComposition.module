@@ -1,0 +1,16 @@
+import "../module/Lean.module" as surfaceLean
+import "../module/MeTTaCore.module" as surfaceMeTTa
+import "../module/LeanExportToMegalodon.module" as reading
+import "../module/LeanToLeanExport.module" as exportStage
+import "../module/MeTTaToLean.module" as leanStage
+import "../module/MeTTaToMegalodon.module" as composition
+
+Module MeTTaMegalodonComposition {
+  Theory Translation() {
+    let last = reading.Reading() in
+    let middle = exportStage.RulesOver(surfaceLean.Syntax(last)) in
+    let stages = leanStage.RulesOver(surfaceMeTTa.Core(middle)) in
+    composition.ComposeOver(stages, stages)
+  }
+  theory Translation()
+}

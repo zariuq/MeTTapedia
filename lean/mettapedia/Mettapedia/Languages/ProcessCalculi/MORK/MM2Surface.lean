@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+import all Init.Data.Repr
 
 /-!
 # Ordinary MM2 surface programs
@@ -15,13 +18,16 @@ program.  Unsupported output is refused instead of being silently printed as
 a different atom.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.ProcessCalculi.MORK
 open Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
 
-private def classAcceptsChar (className : String) (character : Char) : Bool :=
+def classAcceptsChar (className : String) (character : Char) : Bool :=
   (mm2ParserProfile.classAccepts? className character.toNat).getD false
 
 def isWhitespace (character : Char) : Bool :=
@@ -228,7 +234,7 @@ theorem two_fact_program_renders :
     atomSafe, atomsSafe,
     pSafe, aSafe, qSafe, bSafe, first, second]
 
-private def sixtyFiveVariablesAcrossForms : List Atom :=
+def sixtyFiveVariablesAcrossForms : List Atom :=
   (List.range 65).map fun index => .var s!"v{index}"
 
 /-- Distinct names in separate top-level forms do not share a reader context. -/
@@ -236,7 +242,7 @@ theorem sixty_five_distinct_variables_across_forms_fit_the_budget :
     programVariableBudget sixtyFiveVariablesAcrossForms = true := by
   decide +kernel
 
-private def sixtyFiveVariablesInOneForm : Atom :=
+def sixtyFiveVariablesInOneForm : Atom :=
   .expression [
     .expression ((List.range 33).map fun index => .var s!"v{index}"),
     .expression ((List.range 32).map fun index => .var s!"v{index + 33}")]

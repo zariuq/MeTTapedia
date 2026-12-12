@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedRepresentability
-import Mettapedia.OSLF.Syntax.CategoricalBindingStageMaps
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedRepresentability
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStageMaps
 
 /-!
 # Maps of models of a rule-local operational presentation
@@ -14,6 +16,9 @@ At every stage a map of models is a map of classifier targets. It therefore
 acts on valuations, naturally along classifier arrows and in the stage, and
 induces a natural transformation of classifying functors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

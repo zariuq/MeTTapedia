@@ -1,0 +1,43 @@
+; A typed expression is a value or takes a step. Only the tested operand
+; needs its induction hypothesis; both branches of an if can remain open.
+(theorem progress () ((h (typed ?t ?T))) (ready ?t)
+  (induct h
+    (T_True () (done (left (bv_true))))
+    (T_False () (done (left (bv_false))))
+    (T_Zero () (done (right (nv_zero))))
+    (T_If (cond yes no)
+      (have (r (ready ?h.c)) (ih cond) (cases r
+        (moves (s) (moves (ST_If (at ?h.b ?h.a) s)))
+        (done (v) (have (b (bvalue ?h.c)) (bool_canonical v cond) (cases b
+          (bv_true () (moves (ST_IfTrue (at ?h.b ?h.a))))
+          (bv_false () (moves (ST_IfFalse (at ?h.b ?h.a))))))))))
+    (T_Succ (arg)
+      (have (r (ready ?h.t)) (ih arg) (cases r
+        (moves (s) (moves (ST_Succ s)))
+        (done (v) (done (right (nv_succ (nat_canonical v arg))))))))
+    (T_Pred (arg)
+      (have (r (ready ?h.t)) (ih arg) (cases r
+        (moves (s) (moves (ST_Pred s)))
+        (done (v) (have (n (nvalue ?h.t)) (nat_canonical v arg) (cases n
+          (nv_zero () (moves (ST_PredZero)))
+          (nv_succ (tail) (moves (ST_PredSucc tail)))))))))
+    (T_Iszero (arg)
+      (have (r (ready ?h.t)) (ih arg) (cases r
+        (moves (s) (moves (ST_Iszero s)))
+        (done (v) (have (n (nvalue ?h.t)) (nat_canonical v arg) (cases n
+          (nv_zero () (moves (ST_IszeroZero)))
+          (nv_succ (tail) (moves (ST_IszeroSucc tail)))))))))))
+(theorem preservation () ((h (typed ?t ?T)) (s (step ?t ?u))) (typed ?u ?T)
+  (induct h
+    (T_True () (cases s)) (T_False () (cases s)) (T_Zero () (cases s))
+    (T_If (cond yes no) (cases s
+      (ST_IfTrue () yes) (ST_IfFalse () no)
+      (ST_If (inside) (T_If (ih cond inside) yes no))))
+    (T_Succ (arg) (cases s (ST_Succ (inside) (T_Succ (ih arg inside)))))
+    (T_Pred (arg) (cases s
+      (ST_PredZero () (T_Zero))
+      (ST_PredSucc (val) (cases arg (T_Succ (tail) tail)))
+      (ST_Pred (inside) (T_Pred (ih arg inside)))))
+    (T_Iszero (arg) (cases s
+      (ST_IszeroZero () (T_True)) (ST_IszeroSucc (val) (T_False))
+      (ST_Iszero (inside) (T_Iszero (ih arg inside)))))))

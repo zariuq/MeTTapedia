@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.OSLF.MeTTaIL.Complete.Graph
 
 /-!
 # Search-independent runner and explorer data
@@ -8,6 +10,9 @@ Retained search states and receipts are encoded by their realization.  The
 runner, explorer and graph envelopes do not inspect either representation.
 The existing wire constructors are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

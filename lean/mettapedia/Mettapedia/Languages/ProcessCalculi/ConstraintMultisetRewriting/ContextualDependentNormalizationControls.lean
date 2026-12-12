@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizationTower
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizedFlexControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizationTower
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizedFlexControls
 
 /-!
 # Normalization changes real annotations and composes with the solver
@@ -9,6 +11,9 @@ Unfinished normalization keeps the original endpoint. Heterogeneous and
 repeated equations are retained, and normalization composes with the actual
 flexible-variable rule to earn a principal answer for the original input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

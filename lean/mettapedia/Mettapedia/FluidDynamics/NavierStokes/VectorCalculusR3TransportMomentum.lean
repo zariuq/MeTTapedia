@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
 
 /-!
 # Vector Calculus R3: Transport Momentum
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
 This module contains convection, momentum-equation, and pressure-residual
 identities for transported heat-shear fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

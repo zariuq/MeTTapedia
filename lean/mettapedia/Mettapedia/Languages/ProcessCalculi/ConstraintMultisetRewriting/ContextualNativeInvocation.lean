@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramExecution
 
 /-!
 # Completion consumes the selected invocation's control occurrence
@@ -13,6 +15,8 @@ Standing-rule installation and fresh invocation creation remain separate
 resource policies. This result introduces no occurrence lifetime or new
 interaction primitive. The completion facts hold for every compiled body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

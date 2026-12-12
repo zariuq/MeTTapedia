@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
+public meta import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
 
 /-!
 # HE MeTTa Premises as PremiseProgram
@@ -46,6 +49,8 @@ type applicability, equation query, grounded dispatch, etc.
   that compile directly to Ascent pattern matching.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.Premises
 
 open Mettapedia.OSLF.MeTTaIL.PremiseDatalog
@@ -54,14 +59,14 @@ open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 /-! ## Atom Predicate Relations -/
 
 /-- `isEmpty(atom)`: atom is the Empty sentinel. -/
-private def isEmptyRules : List PRule :=
+def isEmptyRules : List PRule :=
   [ { headRel := "isEmpty"
       headArgs := [.var "atom"]
       body := [.eq (.var "atom") (.ctor "Empty" [])]
       clauseName := some "isEmpty_check" } ]
 
 /-- `isError(atom)`: atom matches ErrorAtom(source, code). -/
-private def isErrorRules : List PRule :=
+def isErrorRules : List PRule :=
   [ { headRel := "isError"
       headArgs := [.var "atom"]
       body := [.deconstruct (.var "atom") "ErrorAtom" ["_source", "_code"]]
@@ -69,7 +74,7 @@ private def isErrorRules : List PRule :=
 
 /-- `changedToEmpty(orig, new)`:
     short-circuit guard used by interpretArgs: new == Empty and new != orig. -/
-private def changedToEmptyRules : List PRule :=
+def changedToEmptyRules : List PRule :=
   [ { headRel := "changedToEmpty"
       headArgs := [.var "orig", .var "new"]
       body := [ .relQuery "isEmpty" [.var "new"]
@@ -78,7 +83,7 @@ private def changedToEmptyRules : List PRule :=
 
 /-- `changedToError(orig, new)`:
     short-circuit guard used by interpretArgs: new is Error and new != orig. -/
-private def changedToErrorRules : List PRule :=
+def changedToErrorRules : List PRule :=
   [ { headRel := "changedToError"
       headArgs := [.var "orig", .var "new"]
       body := [ .relQuery "isError" [.var "new"]
@@ -89,7 +94,7 @@ private def changedToErrorRules : List PRule :=
 
 /-- `metaType(atom, mt)`: intrinsic metatype of atom.
     Ref: metta.md `get_meta_type`. -/
-private def metaTypeRules : List PRule :=
+def metaTypeRules : List PRule :=
   [ -- Symbol atoms → "Symbol"
     { headRel := "metaType"
       headArgs := [.var "atom", .ctor "SymbolType" []]
@@ -165,7 +170,7 @@ private def metaTypeRules : List PRule :=
     `matchTypes`-style `typeOf`/`typeMismatch` path, not in early `metta`
     dispatch, otherwise untyped expressions short-circuit before
     `interpretExpression` / `mettaCall`. -/
-private def typeMatchesMetaOrAtomRules : List PRule :=
+def typeMatchesMetaOrAtomRules : List PRule :=
   [ -- type == Atom
     { headRel := "typeMatchesMetaOrAtom"
       headArgs := [.var "atom", .var "ty"]
@@ -185,7 +190,7 @@ private def typeMatchesMetaOrAtomRules : List PRule :=
 
 /-- `typeNotMatchesMetaOrAtom(atom, type)`:
     explicit positive complement for dispatch, avoiding negation cycles. -/
-private def typeNotMatchesMetaOrAtomRules : List PRule :=
+def typeNotMatchesMetaOrAtomRules : List PRule :=
   [ { headRel := "typeNotMatchesMetaOrAtom"
       headArgs := [.var "atom", .var "ty"]
       body := [ .relQuery "metaType" [.var "atom", .var "mt"]
@@ -197,7 +202,7 @@ private def typeNotMatchesMetaOrAtomRules : List PRule :=
 /-- `needsTypeCast(atom, type)`:
     metatype ∈ {Symbol, Grounded} AND NOT typeMatchesMetaOrAtom.
     Ref: metta.md line 259. -/
-private def needsTypeCastRules : List PRule :=
+def needsTypeCastRules : List PRule :=
   [ -- Symbol atom, type doesn't match
     { headRel := "needsTypeCast"
       headArgs := [.var "atom", .var "ty"]
@@ -221,7 +226,7 @@ private def needsTypeCastRules : List PRule :=
 /-- `needsInterpExpr(atom, type)`:
     metatype == Expression AND NOT typeMatchesMetaOrAtom.
     Ref: metta.md lines 261-272. -/
-private def needsInterpExprRules : List PRule :=
+def needsInterpExprRules : List PRule :=
   [ { headRel := "needsInterpExpr"
       headArgs := [.var "atom", .var "ty"]
       body := [ .relQuery "metaType" [.var "atom", .ctor "ExpressionType" []]
@@ -231,7 +236,7 @@ private def needsInterpExprRules : List PRule :=
 /-! ## InterpExpr Dispatch Relations -/
 
 /-- `notExpression(atom)`: atom is not an Expression. -/
-private def notExpressionRules : List PRule :=
+def notExpressionRules : List PRule :=
   [ { headRel := "notExpression"
       headArgs := [.var "atom"]
       body := [ .relQuery "metaType" [.var "atom", .var "mt"]
@@ -242,14 +247,14 @@ private def notExpressionRules : List PRule :=
 
 /-- `isExecutable(op)`: op is an executable grounded atom.
     In HE, grounded atoms with execute capability are executable. -/
-private def isExecutableRules : List PRule :=
+def isExecutableRules : List PRule :=
   [ { headRel := "isExecutable"
       headArgs := [.var "op"]
       body := [.compute "checkExecutable" [.var "op"] "_"]
       clauseName := some "isExecutable_grounded" } ]
 
 /-- `notExecutable(op)`: negation of isExecutable. -/
-private def notExecutableRules : List PRule :=
+def notExecutableRules : List PRule :=
   [ { headRel := "notExecutable"
       headArgs := [.var "op"]
       body := [.compute "checkNotExecutable" [.var "op"] "_"]
@@ -259,7 +264,7 @@ private def notExecutableRules : List PRule :=
 
 /-- `typeOfRaw(space, atom, type)`: raw type annotation lookup.
     Looks for (: atom type) entries in the space's atom list. -/
-private def typeOfRawRules : List PRule :=
+def typeOfRawRules : List PRule :=
   [ { headRel := "typeOfRaw"
       headArgs := [.var "sp", .var "atom", .var "ty"]
       body := [ .deconstruct (.var "sp") "Space" ["atoms"]
@@ -267,7 +272,7 @@ private def typeOfRawRules : List PRule :=
       clauseName := some "typeOfRaw_annotation" } ]
 
 /-- `typeOf(space, atom, type)`: atom has type annotation in space. -/
-private def typeOfRules : List PRule :=
+def typeOfRules : List PRule :=
   [ { headRel := "typeOf"
       headArgs := [.var "sp", .var "atom", .var "ty"]
       body := [ .relQuery "typeOfRaw" [.var "sp", .var "atom", .var "ty"] ]
@@ -276,7 +281,7 @@ private def typeOfRules : List PRule :=
 /-- `typeMismatch(space, atom, expectedType, actualType)`:
     atom has type actualType != expectedType in space.
     Used to produce BadType errors. -/
-private def typeMismatchRules : List PRule :=
+def typeMismatchRules : List PRule :=
   [ { headRel := "typeMismatch"
       headArgs := [.var "sp", .var "atom", .var "expected", .var "actual"]
       body := [ .relQuery "typeOf" [.var "sp", .var "atom", .var "actual"]
@@ -285,7 +290,7 @@ private def typeMismatchRules : List PRule :=
 
 /-- `funcArgTypes(opType, argTypes)`:
     structural extractor for ArrowType argument lists. -/
-private def funcArgTypesRules : List PRule :=
+def funcArgTypesRules : List PRule :=
   [ { headRel := "funcArgTypes"
       headArgs := [.var "opType", .var "argTypes"]
       body := [ .deconstruct (.var "opType") "ArrowType" ["argTypes", "_ret"] ]
@@ -297,7 +302,7 @@ private def funcArgTypesRules : List PRule :=
     Equation query: finds (= pattern rhs) in space where pattern matches atom.
     Returns the resolved rhs (with bindings applied).
     Ref: metta.md line 538. -/
-private def eqQueryRawRules : List PRule :=
+def eqQueryRawRules : List PRule :=
   [ { headRel := "eqQueryRaw"
       headArgs := [.var "sp", .var "atom", .var "rhs"]
       body := [ .computeMany "queryEquationsInSpace" [.var "sp", .var "atom"] "rhs" ]
@@ -305,21 +310,21 @@ private def eqQueryRawRules : List PRule :=
 
 /-- `eqQueryResult(space, atom, rhs)`:
     projected equation query relation derived from `eqQueryRaw`. -/
-private def eqQueryResultRules : List PRule :=
+def eqQueryResultRules : List PRule :=
   [ { headRel := "eqQueryResult"
       headArgs := [.var "sp", .var "atom", .var "rhs"]
       body := [ .relQuery "eqQueryRaw" [.var "sp", .var "atom", .var "rhs"] ]
       clauseName := some "eqQueryResult_from_raw" } ]
 
 /-- `eqQueryHas(space, atom)`: witness that an equation query has at least one rhs. -/
-private def eqQueryHasRules : List PRule :=
+def eqQueryHasRules : List PRule :=
   [ { headRel := "eqQueryHas"
       headArgs := [.var "sp", .var "atom"]
       body := [ .relQuery "eqQueryRaw" [.var "sp", .var "atom", .wild] ]
       clauseName := some "eqQueryHas_witness" } ]
 
 /-- `noEqQuery(space, atom)`: no equations match in space. -/
-private def noEqQueryRules : List PRule :=
+def noEqQueryRules : List PRule :=
   [ { headRel := "noEqQuery"
       headArgs := [.var "sp", .var "atom"]
       body := [ .notIn "eqQueryHas" [.var "sp", .var "atom"] ]
@@ -332,7 +337,7 @@ Recursive evaluation is encoded in `HELanguageDef.lean` rewrite transitions. -/
 
 /-- `applicableFuncTypeRaw(space, atom, expectedType, opType_retType)`:
     Raw lookup for applicable function type candidates (packed pair). -/
-private def applicableFuncTypeRawRules : List PRule :=
+def applicableFuncTypeRawRules : List PRule :=
   [ { headRel := "applicableFuncTypeRaw"
       headArgs := [.var "sp", .var "atom", .var "ty", .var "opType_retType"]
       body := [ .compute "findApplicableFuncType"
@@ -341,7 +346,7 @@ private def applicableFuncTypeRawRules : List PRule :=
 
 /-- `applicableFuncType(space, atom, expectedType, opType, retType)`:
     Projected relation derived from raw applicable function-type lookup. -/
-private def applicableFuncTypeRules : List PRule :=
+def applicableFuncTypeRules : List PRule :=
   [ { headRel := "applicableFuncType"
       headArgs := [.var "sp", .var "atom", .var "ty", .var "opType", .var "retType"]
       body := [ .relQuery "applicableFuncTypeRaw"
@@ -351,7 +356,7 @@ private def applicableFuncTypeRules : List PRule :=
 
 /-- `applicableFuncTypeHas(space, atom, expectedType)`:
     Witness that at least one applicable function type exists. -/
-private def applicableFuncTypeHasRules : List PRule :=
+def applicableFuncTypeHasRules : List PRule :=
   [ { headRel := "applicableFuncTypeHas"
       headArgs := [.var "sp", .var "atom", .var "ty"]
       body := [ .relQuery "applicableFuncTypeRaw"
@@ -361,7 +366,7 @@ private def applicableFuncTypeHasRules : List PRule :=
 /-- `needsTupleInterp(space, atom, type)`:
     No applicable function type AND has non-function types.
     Ref: metta.md lines 350-355. -/
-private def needsTupleInterpRules : List PRule :=
+def needsTupleInterpRules : List PRule :=
   [ { headRel := "needsTupleInterp"
       headArgs := [.var "sp", .var "atom", .var "ty"]
       body := [ .compute "hasNonFuncTypes" [.var "sp", .var "atom"] "ty"
@@ -374,7 +379,7 @@ private def needsTupleInterpRules : List PRule :=
     defined heads like `(id 5)` to reach `mettaCall`.
     Ref: upstream Hyperon HE evaluates `(= (id $x) $x)` / `!(id 5)` to `5`
     without requiring `(: id ...)`. -/
-private def noTypeAtAllRules : List PRule :=
+def noTypeAtAllRules : List PRule :=
   [ { headRel := "noTypeAtAll"
       headArgs := [.var "sp", .var "atom"]
       body := [ .compute "checkNoTypeAtAll" [.var "sp", .var "atom"] "_" ]
@@ -383,7 +388,7 @@ private def noTypeAtAllRules : List PRule :=
 /-- `groundedCallResult(space, atom, result)`:
     Grounded dispatch result.
     Extracts op and args from expression, calls grounded dispatch. -/
-private def groundedCallResultRules : List PRule :=
+def groundedCallResultRules : List PRule :=
   [ { headRel := "groundedCallResult"
       headArgs := [.var "sp", .var "atom", .var "result"]
       body := [ .deconstruct (.var "atom") "ExprCons" ["op", "argsTail"]
@@ -399,7 +404,7 @@ in HELanguageDef.lean. Ref: Interpreter.lean:342-396. -/
 /-- `parseSwitchMinimalCall(atom, scrutinee, rawCases)`:
     Recognizes (switch-minimal scrutinee rawCases) or (switch scrutinee rawCases).
     Extracts scrutinee and rawCases from the expression. -/
-private def parseSwitchMinimalCallRules : List PRule :=
+def parseSwitchMinimalCallRules : List PRule :=
   [ { headRel := "parseSwitchMinimalCall"
       headArgs := [.var "atom", .var "scrutinee", .var "rawCases"]
       body := [ .compute "parseSwitchMinimalCallArgs" [.var "atom"] "packed"
@@ -408,7 +413,7 @@ private def parseSwitchMinimalCallRules : List PRule :=
 
 /-- `parseCaseCall(atom, scrutinee, rawCases)`:
     Recognizes (case scrutinee rawCases). Extracts components. -/
-private def parseCaseCallRules : List PRule :=
+def parseCaseCallRules : List PRule :=
   [ { headRel := "parseCaseCall"
       headArgs := [.var "atom", .var "scrutinee", .var "rawCases"]
       body := [ .compute "parseCaseCallArgs" [.var "atom"] "packed"
@@ -417,7 +422,7 @@ private def parseCaseCallRules : List PRule :=
 
 /-- `parseAssertCall(atom, asserted)`:
     Recognizes (assert asserted). Extracts the asserted expression. -/
-private def parseAssertCallRules : List PRule :=
+def parseAssertCallRules : List PRule :=
   [ { headRel := "parseAssertCall"
       headArgs := [.var "atom", .var "asserted"]
       body := [ .compute "parseAssertCallArg" [.var "atom"] "asserted" ]
@@ -426,7 +431,7 @@ private def parseAssertCallRules : List PRule :=
 /-- `selectSwitchResult(scrutinee, rawCases, template)`:
     Pattern-match scrutinee against case patterns in rawCases.
     Returns first matching template (nondeterministic within a match). -/
-private def selectSwitchResultRules : List PRule :=
+def selectSwitchResultRules : List PRule :=
   [ { headRel := "selectSwitchResult"
       headArgs := [.var "scrutinee", .var "rawCases", .var "template"]
       body := [ .computeMany "selectSwitchTemplate"
@@ -435,7 +440,7 @@ private def selectSwitchResultRules : List PRule :=
 
 /-- `isNotReducible(atom)`: atom is the sentinel SymAtom("NotReducible").
     Used by switch-minimal to detect exhausted case list. -/
-private def isNotReducibleRules : List PRule :=
+def isNotReducibleRules : List PRule :=
   [ { headRel := "isNotReducible"
       headArgs := [.var "atom"]
       body := [ .compute "checkIsNotReducible" [.var "atom"] "_" ]
@@ -443,7 +448,7 @@ private def isNotReducibleRules : List PRule :=
 
 /-- `isReducible(atom)`: atom is NOT the NotReducible sentinel.
     Positive complement of isNotReducible. -/
-private def isReducibleRules : List PRule :=
+def isReducibleRules : List PRule :=
   [ { headRel := "isReducible"
       headArgs := [.var "atom"]
       body := [ .compute "checkIsReducible" [.var "atom"] "_" ]
@@ -451,7 +456,7 @@ private def isReducibleRules : List PRule :=
 
 /-- `assertMatchesTrue(atom)`: atom matches the True atom.
     Used by MC_Assert_True. -/
-private def assertMatchesTrueRules : List PRule :=
+def assertMatchesTrueRules : List PRule :=
   [ { headRel := "assertMatchesTrue"
       headArgs := [.var "atom"]
       body := [ .eq (.var "atom") (.ctor "True" []) ]
@@ -459,7 +464,7 @@ private def assertMatchesTrueRules : List PRule :=
 
 /-- `assertNotTrue(atom)`: atom does NOT match True.
     Used by MC_Assert_NotTrue. -/
-private def assertNotTrueRules : List PRule :=
+def assertNotTrueRules : List PRule :=
   [ { headRel := "assertNotTrue"
       headArgs := [.var "atom"]
       body := [ .neq (.var "atom") (.ctor "True" []) ]
@@ -469,7 +474,7 @@ private def assertNotTrueRules : List PRule :=
     Construct the HE assert error shape:
     (Error (assert asserted) (assertedVal "not" "True"))
     Ref: Interpreter.lean:74-76 -/
-private def mkAssertErrorRules : List PRule :=
+def mkAssertErrorRules : List PRule :=
   [ { headRel := "mkAssertError"
       headArgs := [.var "asserted", .var "assertedVal", .var "errAtom"]
       body := [ .compute "buildAssertError"
@@ -486,7 +491,7 @@ Ref: OpProfile.lean — category: minimalInstruction. -/
 /-- `parseSuperpose(atom, elem)`:
     Recognizes `(superpose (e1 e2 ...))`, yields one binding per element.
     Multi-result premise: template engine gets N bindings for N elements. -/
-private def parseSuperoseRules : List PRule :=
+def parseSuperoseRules : List PRule :=
   [ { headRel := "parseSuperpose"
       headArgs := [.var "atom", .var "elem"]
       body := [ .computeMany "parseSuperposElements" [.var "atom"] "elem" ]
@@ -494,7 +499,7 @@ private def parseSuperoseRules : List PRule :=
 
 /-- `isSuperpose_empty(atom)`:
     Recognizes `(superpose ())` — superpose with empty argument list. -/
-private def isSuperpose_emptyRules : List PRule :=
+def isSuperpose_emptyRules : List PRule :=
   [ { headRel := "isSuperpose_empty"
       headArgs := [.var "atom"]
       body := [ .compute "checkSuperposeEmpty" [.var "atom"] "_" ]
@@ -504,7 +509,7 @@ private def isSuperpose_emptyRules : List PRule :=
     Recognizes `(match spaceRef pattern template)`.
     Extracts pattern and template; spaceRef is checked but resolved
     via the runtime space object (not a template variable). -/
-private def parseMatchCallRules : List PRule :=
+def parseMatchCallRules : List PRule :=
   [ { headRel := "parseMatchCall"
       headArgs := [.var "atom", .var "pattern", .var "template"]
       body := [ .compute "parseMatchCallArgs" [.var "atom"] "packed"
@@ -514,7 +519,7 @@ private def parseMatchCallRules : List PRule :=
 /-- `spaceQueryMatch(pattern, template, result)`:
     Multi-result: iterates space atoms, matches pattern against each,
     substitutes bindings into template. Yields one result per match. -/
-private def spaceQueryMatchRules : List PRule :=
+def spaceQueryMatchRules : List PRule :=
   [ { headRel := "spaceQueryMatch"
       headArgs := [.var "pattern", .var "template", .var "result"]
       body := [ .computeMany "spacePatternQuery"
@@ -523,7 +528,7 @@ private def spaceQueryMatchRules : List PRule :=
 
 /-- `spaceQueryNoMatch(pattern)`:
     Predicate: no space atom matches pattern. -/
-private def spaceQueryNoMatchRules : List PRule :=
+def spaceQueryNoMatchRules : List PRule :=
   [ { headRel := "spaceQueryNoMatch"
       headArgs := [.var "pattern"]
       body := [ .compute "checkSpaceNoMatch" [.var "pattern"] "_" ]
@@ -532,7 +537,7 @@ private def spaceQueryNoMatchRules : List PRule :=
 /-- `parseUnifyCall(atom, target, pattern, success, failure)`:
     Recognizes `(unify target pattern success failure)`.
     Extracts all four arguments. -/
-private def parseUnifyCallRules : List PRule :=
+def parseUnifyCallRules : List PRule :=
   [ { headRel := "parseUnifyCall"
       headArgs := [.var "atom", .var "target", .var "pattern",
                    .var "success", .var "failure"]
@@ -545,7 +550,7 @@ private def parseUnifyCallRules : List PRule :=
 /-- `localMatch(target, pattern, success, result)`:
     Single `metta_match(pattern, target)` + `metta_subst(success, bindings)`.
     Returns substituted success template. -/
-private def localMatchRules : List PRule :=
+def localMatchRules : List PRule :=
   [ { headRel := "localMatch"
       headArgs := [.var "target", .var "pattern",
                    .var "success", .var "result"]
@@ -555,7 +560,7 @@ private def localMatchRules : List PRule :=
 
 /-- `localNoMatch(target, pattern)`:
     Predicate: `metta_match(pattern, target)` returns None. -/
-private def localNoMatchRules : List PRule :=
+def localNoMatchRules : List PRule :=
   [ { headRel := "localNoMatch"
       headArgs := [.var "target", .var "pattern"]
       body := [ .compute "checkLocalNoMatch" [.var "target", .var "pattern"] "_" ]
@@ -563,7 +568,7 @@ private def localNoMatchRules : List PRule :=
 
 /-- `parseCollapseCall(atom, expr)`:
     Recognizes `(collapse expr)`. Extracts the expression to evaluate. -/
-private def parseCollapseCallRules : List PRule :=
+def parseCollapseCallRules : List PRule :=
   [ { headRel := "parseCollapseCall"
       headArgs := [.var "atom", .var "expr"]
       body := [ .compute "parseCollapseCallArg" [.var "atom"] "expr" ]
@@ -573,7 +578,7 @@ private def parseCollapseCallRules : List PRule :=
     Oracle premise: runs nested `run_transition_graph()` on expr,
     collects all terminal Return(value) states, packs as MeTTa list.
     The Rust evaluator handles the actual nested evaluation. -/
-private def collapseBindRules : List PRule :=
+def collapseBindRules : List PRule :=
   [ { headRel := "collapseBind"
       headArgs := [.var "expr", .var "ty", .var "packed"]
       body := [ .compute "evalCollapseBind"
@@ -582,7 +587,7 @@ private def collapseBindRules : List PRule :=
 
 /-! ## Builtin Functions -/
 
-private def heBuiltins : List BuiltinFn :=
+def heBuiltins : List BuiltinFn :=
   [ { name := "checkExecutable", arity := 1 }
   , { name := "checkNotExecutable", arity := 1 }
   , { name := "findTypeAnnotation", arity := 2 }
@@ -612,7 +617,7 @@ private def heBuiltins : List BuiltinFn :=
   , { name := "evalCollapseBind", arity := 2 }
   ]
 
-private def heAscentHints : List BackendHint :=
+def heAscentHints : List BackendHint :=
   [ { builtinName := "checkExecutable", backend := "ascent"
       template := "is_executable_grounded({0})" }
   , { builtinName := "checkNotExecutable", backend := "ascent"

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQueryReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQueryReading
 
 /-! Actual comparison-provider rows justify source guards. Operand readback
 uses the same final assignment as positive body atoms and the conclusion. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

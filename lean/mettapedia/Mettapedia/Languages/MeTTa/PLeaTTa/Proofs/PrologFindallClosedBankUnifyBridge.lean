@@ -10,7 +10,12 @@ Main exports:
   ClosedLiteralFindallReadyRelates.selectedUnifyFailure,
   closed_success_bank_empty_iff_no_residual
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallClosedBankBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallClosedBankBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallClosedBankUnifyBridge
 

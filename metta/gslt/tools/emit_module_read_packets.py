@@ -7,6 +7,33 @@ import re
 import subprocess
 
 
+def read_with_grammar(binary, library, grammar, inputs, driver, timeout=None):
+    """Open one parser and request one result per input, in inventory order."""
+    quote = lambda path: json.dumps(str(path), ensure_ascii=False)
+    program = [
+        f"!(import! &self {quote(library)})",
+        f"""!(bind! &module-fixture-parser (let $read (lbnf:read-file {quote(grammar)})
+  (case (lbnf:finish-read $read)
+    (((LbnfReadValueV1 $binding $origin $document)
+      (let $syntax (lbnf:lower-document $document "ModuleV1" "ModuleFile" (SyntaxLexicalPolicyV1 bnfc-documented))
+        (case $syntax (((SyntaxGSLTAdmittedV1 $entry) (langdef:load-syntax-gslt-parser $syntax)) ($other $other)))))
+     ($other $other)))))""",
+        *(f"!(langdef:parse-authored-file &module-fixture-parser {quote(p.resolve())})" for p in inputs),
+        "!(langdef:close-parser &module-fixture-parser)",
+    ]
+    driver.write_text("\n".join(program) + "\n")
+    verdict = subprocess.run([str(binary), "--lang", "he", "--profile", "extended", str(driver)],
+                             capture_output=True, timeout=timeout)
+    driver.with_suffix(".out").write_bytes(verdict.stdout)
+    driver.with_suffix(".err").write_bytes(verdict.stderr)
+    verdict.check_returncode()
+    rows = [line for line in verdict.stdout.splitlines()
+            if line.startswith((b"[(LangDef:AuthoredParse", b"[(LangDef:AuthoredLexicalRefusedV1"))]
+    if len(rows) != len(inputs):
+        raise SystemExit(f"expected {len(inputs)} parser results, got {len(rows)}")
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cetta", type=Path)
@@ -19,27 +46,10 @@ def main():
     if not inputs or len(set(p.resolve() for p in inputs)) != len(inputs):
         parser.error("missing or repeated .module fixture")
     binary = args.cetta.resolve()
-    quote = lambda path: json.dumps(str(path), ensure_ascii=False)
-    program = [
-        f"!(import! &self {quote(binary.parent / 'lib/lib_lbnf.metta')})",
-        f"""!(bind! &module-fixture-parser (let $read (lbnf:read-file {quote(tool.parent / 'module/module_v1.cf')})
-  (case (lbnf:finish-read $read)
-    (((LbnfReadValueV1 $binding $origin $document)
-      (let $syntax (lbnf:lower-document $document "ModuleV1" "ModuleFile" (SyntaxLexicalPolicyV1 bnfc-documented))
-        (case $syntax (((SyntaxGSLTAdmittedV1 $entry) (langdef:load-syntax-gslt-parser $syntax)) ($other $other)))))
-     ($other $other)))))""",
-        *(f"!(langdef:parse-authored-file &module-fixture-parser {quote(p.resolve())})" for p in inputs),
-        "!(langdef:close-parser &module-fixture-parser)",
-    ]
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    driver = out / "read_modules.metta"
-    driver.write_text("\n".join(program) + "\n")
-    verdict = subprocess.run([str(binary), "--lang", "he", "--profile", "extended", str(driver)],
-                             capture_output=True, check=True)
-    rows = [line for line in verdict.stdout.splitlines() if line.startswith(b"[(LangDef:AuthoredParse")]
-    if len(rows) != len(inputs):
-        raise SystemExit(f"expected {len(inputs)} parser results, got {len(rows)}")
+    rows = read_with_grammar(binary, binary.parent / "lib/lib_lbnf.metta",
+                             tool.parent / "module/module_v1.cf", inputs, out / "read_modules.metta")
     packet = re.compile(rb'^\[\(LangDef:AuthoredParseAccepted ModuleV1 "([0-9a-f]{64})" "([0-9a-f]{64})" ')
     grammar_ids = set()
     for path, row in zip(inputs, rows):

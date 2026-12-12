@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.Bridges.HOL.Introspection
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Bridges.HOL.Introspection
 
 /-!
 # WM-4 introspection curriculum example
@@ -8,6 +10,8 @@ This wrapper makes the proof-witness query interface easy to find from the PLN
 examples room: why, how strongly, what breaks, and whether re-derivation is
 worth the budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.WM4IntrospectionCurriculum
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86StoreRepresentation
+module
+
+public import Mettapedia.Machines.TIsa.X86StoreRepresentation
 
 /-!
 # Existing store recipes realized by complete native blocks
@@ -8,6 +10,9 @@ output bytes. Byte observations establish the canonical target area. Explicit
 descriptor exclusions retain the source representation after the actual store.
 No initial destination-byte values or native result are separately assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86BoundedStoreSource

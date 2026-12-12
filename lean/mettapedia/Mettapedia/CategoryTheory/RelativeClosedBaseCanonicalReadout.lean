@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
 
 /-!
 # Complete native inverse readouts of a weak closed base map
@@ -10,6 +12,8 @@ The right-oriented abstraction is compared with Mathlib's left-oriented
 exponential comparison through the genuine exchange square. No literal
 identification of selected choices is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,9 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeDeclarations
-import Mettapedia.Logic.TierZero.LiveGuestViews
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeDeclarations
+public import Mettapedia.Logic.TierZero.LiveGuestViews
 
 /-! Scheduling addressed Dedukti typing and explicit conversion evidence.
 Term, context and rule addresses in the instruction select its operands.
 The proof ports alone are supplied by citations, registers or a return frame. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative.Views
 
 open LiveGuestViews

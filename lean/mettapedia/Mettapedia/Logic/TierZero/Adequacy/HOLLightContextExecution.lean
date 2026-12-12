@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactRequestExecution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactRequestExecution
 
 /-!
 # Constructive physical execution of every activated registered HOL command
@@ -10,6 +12,9 @@ request and selected protected premises are present. Duplicate output values
 receive distinct fresh occurrences. The request is consumed while every old
 protected theorem remains available.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

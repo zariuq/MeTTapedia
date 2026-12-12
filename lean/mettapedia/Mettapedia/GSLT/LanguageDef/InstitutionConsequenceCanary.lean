@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.Logic.InstitutionCanary
-import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.Logic.InstitutionCanary
+public import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

@@ -1,11 +1,23 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairReceiptSearch
+module
 
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairReceiptSearch
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.FairReceiptSearch
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Finset.Defs
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundReachability
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.ReceiptCodecs
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
 /-! # Fair receipt sources for the authored native indexed examples
 
 The ambient root-code grammar is explicit for each profile. Nat/Vec uses
 a selected iota row with its scoped arguments. The tree profiles extend
 their independently defined List or Vector roots with named declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.FairNativeProfiles
@@ -21,8 +33,8 @@ abbrev heads := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec.W
 
 abbrev term (n : Nat) := throughPattern (PatternCodec.WithScalars.tmCodec PatternCodec.binaryScalars heads n)
 
-private def emptyCode : Codec Empty := ⟨Empty.elim,fun _ => none,fun e => nomatch e⟩
-private def name := throughPattern PatternCodec.binaryScalars.declaration
+def emptyCode : Codec Empty := ⟨Empty.elim,fun _ => none,fun e => nomatch e⟩
+def name := throughPattern PatternCodec.binaryScalars.declaration
 
 /-- Inherited, named unfolding, and declared reductions remain distinguishable. -/
 def withDeclarations {B P : Nat → Type} (base : ∀ n, Codec (B n)) (declared : ∀ n, Codec (P n)) (n : Nat) :
@@ -49,21 +61,21 @@ def natVec : Symbols Tower.Head NativeNaturalVectorFamilies.Programs.decoder.Cod
 def vectorTree : Symbols Tower.Head PositiveInductiveVectorTreeGuest.ResultFold.checkingDecoder.Code :=
   symbolsOf heads (withDeclarations vectorRoots (fun _ => emptyCode))
 
-private def indexedPut {n : Nat} : NativeIndexedFamilies.Intrinsic.IotaEvidenceCode n → Nat × List (Tower.Tm n)
+def indexedPut {n : Nat} : NativeIndexedFamilies.Intrinsic.IotaEvidenceCode n → Nat × List (Tower.Tm n)
   | .nil a m z s => (0,[a,m,z,s])
   | .cons a m z s h t => (1,[a,m,z,s,h,t])
   | .identity a p m r => (2,[a,p,m,r])
 
-private def indexedGet {n : Nat} : Nat × List (Tower.Tm n) → Option (NativeIndexedFamilies.Intrinsic.IotaEvidenceCode n)
+def indexedGet {n : Nat} : Nat × List (Tower.Tm n) → Option (NativeIndexedFamilies.Intrinsic.IotaEvidenceCode n)
   | (0,[a,m,z,s]) => some (.nil a m z s)
   | (1,[a,m,z,s,h,t]) => some (.cons a m z s h t)
   | (2,[a,p,m,r]) => some (.identity a p m r)
   | _ => none
 
-private def indexedCode (n : Nat) : Codec (NativeIndexedFamilies.Intrinsic.IotaEvidenceCode n) :=
+def indexedCode (n : Nat) : Codec (NativeIndexedFamilies.Intrinsic.IotaEvidenceCode n) :=
   (Codec.prod Codec.nat (Codec.list (term n))).mapped indexedPut indexedGet (fun c => by cases c <;> rfl)
 
-private def relatorCode (n : Nat) : Codec (NativeRelatorRootConversionCode.Code n) where
+def relatorCode (n : Nat) : Codec (NativeRelatorRootConversionCode.Code n) where
   put
     | .indexed c => .pair (.atom 0) ((indexedCode n).put c)
     | .relNil s t r m z f => .pair (.atom 1) ((Codec.list (term n)).put [s,t,r,m,z,f])

@@ -1,5 +1,34 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLRetainedCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeUniformListStateSubstitutionControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLRetainedCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeUniformListStateSubstitutionControls
+
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLRetainedCompilation
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeUniformListStateSubstitutionControls
+import all Mettapedia.Logic.HOL.DerivationExtensionality
+import all Mettapedia.Tools.ExposedRepr
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.Nat.Sqrt
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Finset.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Finset.Insert
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Finset.Card
+import all Mathlib.Data.Finset.Fold
+import all Mathlib.Data.Finset.Image
+import all Mathlib.Data.Finset.Lattice.Fold
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Multiset.Basic
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Multiset.AddSub
+import all Mathlib.Data.List.Nodup
+import all Mathlib.Data.List.Dedup
+import all Mathlib.Data.List.Perm.Basic
+import all Init.Prelude
+public section
 
 /-!
 # Retained branching compilation with different hypothesis occurrences
@@ -41,12 +70,12 @@ inductive Method : Goal → Type
       (represented : represent signature argument = some code) :
       Method ⟨gamma, delta, HOL.instantiate argument body⟩
 
-def methods : ∀ goal, Method goal → Refinement Solution goal
+@[expose] def methods : ∀ goal, Method goal → Refinement Solution goal
   | _, .implication antecedent conclusion => ProofObligations.HOL.impE antecedent conclusion
   | _, .universal body argument _ _ => ProofObligations.HOL.allE body argument
 
 def objectInputs (goal : Goal) : Sub Tower.Head goal.context.length 4 := fun _ => .var 3
-def hypothesisInputs (goal : Goal) : Fin goal.hypotheses.length → Tower.Tm 4 :=
+@[expose] def hypothesisInputs (goal : Goal) : Fin goal.hypotheses.length → Tower.Tm 4 :=
   fun index => if index.val = 0 then .var 0 else if index.val = 1 then .var 1 else .var 2
 
 def assembly : LocalAssembly signature proofName operations methods objectInputs hypothesisInputs := by
@@ -75,16 +104,16 @@ def transportedAssembly {scope : Nat} (sigma : Sub Tower.Head 4 scope) :
         (children ⟨0⟩)).2
 
 abbrev gamma : SourceContext := [count]
-def argument : HOL.Term Symbol gamma count := .var .vz
-def body : Formula (count :: gamma) := .eq (.var .vz) (.var .vz)
-def minorFormula : Formula gamma := .all body
-def majorFormula : Formula gamma := .all (.imp body body)
-def conclusion : Formula gamma := HOL.instantiate argument body
-def delta : List (Formula gamma) := [majorFormula, minorFormula, minorFormula]
-def root : Goal := ⟨gamma, delta, conclusion⟩
-def outer : Method root := .implication conclusion conclusion
+@[expose] def argument : HOL.Term Symbol gamma count := .var .vz
+@[expose] def body : Formula (count :: gamma) := .eq (.var .vz) (.var .vz)
+@[expose] def minorFormula : Formula gamma := .all body
+@[expose] def majorFormula : Formula gamma := .all (.imp body body)
+@[expose] def conclusion : Formula gamma := HOL.instantiate argument body
+@[expose] def delta : List (Formula gamma) := [majorFormula, minorFormula, minorFormula]
+@[expose] def root : Goal := ⟨gamma, delta, conclusion⟩
+@[expose] def outer : Method root := .implication conclusion conclusion
 
-def composite : PolynomialPlans.CompositeRoutes methods root := by
+@[expose] def composite : PolynomialPlans.CompositeRoutes methods root := by
   refine ⟨outer, ?_⟩
   intro occurrence
   rcases occurrence with ⟨occurrence⟩
@@ -95,12 +124,12 @@ def composite : PolynomialPlans.CompositeRoutes methods root := by
 
 abbrev route := PolynomialPlans.compositeMethods methods root composite
 
-def major : Retained signature proofName operations
+@[expose] def major : Retained signature proofName operations
     (goal := ⟨gamma, delta, majorFormula⟩)
     (objectInputs ⟨gamma, delta, majorFormula⟩) (hypothesisInputs ⟨gamma, delta, majorFormula⟩) :=
   ⟨HOL.ProofSyntax.hyp (Const := Symbol) (Δ := delta) ⟨0, by decide⟩, .var 0, rfl⟩
 
-def minor (older : Bool) : Retained signature proofName operations
+@[expose] def minor (older : Bool) : Retained signature proofName operations
     (goal := ⟨gamma, delta, minorFormula⟩)
     (objectInputs ⟨gamma, delta, minorFormula⟩) (hypothesisInputs ⟨gamma, delta, minorFormula⟩) :=
   if older then ⟨HOL.ProofSyntax.hyp (Const := Symbol) (Δ := delta) ⟨2, by decide⟩, .var 2, rfl⟩
@@ -130,10 +159,10 @@ noncomputable def retained (older : Bool) :=
   assemblePlan signature proofName operations methods objectInputs hypothesisInputs assembly
     (fun _ _ receipt => receipt) () root (expandedPlan older)
 
-def expected (older : Bool) : Tower.Tm 4 :=
+@[expose] def expected (older : Bool) : Tower.Tm 4 :=
   .app (.app (.var 0) (.var 3)) (.app (if older then .var 2 else .var 1) (.var 3))
 
-def expectedProof (older : Bool) : Solution root :=
+@[expose] def expectedProof (older : Bool) : Solution root :=
   .impE (.allE argument major.1) (.allE argument (minor older).1)
 
 theorem actual_output (older : Bool) : (retained older).2.1 = expected older := by
@@ -222,7 +251,7 @@ theorem assemble_after_transport (older : Bool) (objectTerm : Tower.Tm 0) :
 
 theorem transported_major_keeps_source (objectTerm : Tower.Tm 0) :
     (transportRetained signature proofName operations UniformList.rawOperations_natural
-      (substitution objectTerm) major).1 = major.1 := rfl
+      (substitution objectTerm) major).1 = major.1 := by exact Eq.refl _
 
 universe u
 
@@ -341,7 +370,7 @@ def expectedSource : HOL.ProofSyntax Symbol [] (.imp predicate predicate) :=
     (HOL.ProofSyntax.hyp (Const := Symbol) (Δ := HOL.weakenHyps (σ := count) [predicate])
       ⟨0, by simp [HOL.weakenHyps]⟩)))
 
-theorem mixed_binders_retain_source : introducedProof.1 = expectedSource := rfl
+theorem mixed_binders_retain_source : introducedProof.1 = expectedSource := by exact Eq.refl _
 
 theorem mixed_binders_actual_compiler_receipt :
     compile signature proofName operations expectedSource
@@ -349,7 +378,7 @@ theorem mixed_binders_actual_compiler_receipt :
       some (.lam (.lam (.app (.var 1) (.var 0)))) := introducedProof.2.2
 
 theorem mixed_binders_preserve_distinct_roles :
-    introducedProof.2.1 = (.lam (.lam (.app (.var 1) (.var 0))) : Tower.Tm 0) := rfl
+    introducedProof.2.1 = (.lam (.lam (.app (.var 1) (.var 0))) : Tower.Tm 0) := by exact Eq.refl _
 
 /-- A new object binder does not turn the older proof into the new variable. -/
 theorem wrong_mixed_binder_order_rejected :
@@ -362,3 +391,5 @@ theorem wrong_mixed_binder_order_rejected :
 end BinderControls
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PolynomialHOLRetainedCompilationControls
+
+end

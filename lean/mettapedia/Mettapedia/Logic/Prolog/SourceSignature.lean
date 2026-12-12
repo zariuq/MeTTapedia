@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.Syntax
+module
+
+public import Mettapedia.Logic.Prolog.Syntax
 
 /-!
 # Concrete source signature for Prolog text
@@ -14,6 +16,8 @@ A reader can therefore share repeated named variables while assigning every
 anonymous `_` occurrence a distinct identity before the ordinary LP
 standardize-apart pass adds an activation scope.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.SourceSignature
 

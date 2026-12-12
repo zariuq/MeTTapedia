@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnFrames
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnFrames
 
 /-!
 # Actual typed-call continuation operations preserve the saved return
@@ -7,6 +9,9 @@ The returned type stores may be absent, empty, singleton or repeated. The
 proof concerns each real produced work occurrence and keeps the reached
 term record. It does not presume a guard succeeds or choose a guard answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

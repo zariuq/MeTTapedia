@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.SourceGSLTOperations
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTOperations
 
 /-!
 # Source-derived Metamath statement plan
@@ -9,6 +11,9 @@ from the operation bindings already checked against the sole authored
 `SourceGSLT.sourceProductions` list.  A changed or missing production makes
 the compiler fail closed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

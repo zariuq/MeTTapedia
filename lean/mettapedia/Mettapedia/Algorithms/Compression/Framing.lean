@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
 
 /-!
 # Canonical framing for binary records
@@ -12,6 +14,8 @@ The fields are arbitrary bit strings. Application schemas separately assign
 meaning to signatures, literal payloads, definitions and residuals. This layer
 does not obtain any such data from an uncharged external dictionary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.Framing
 

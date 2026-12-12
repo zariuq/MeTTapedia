@@ -1,7 +1,9 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Logic.Prolog.RuntimeControlSoundness
-import Mettapedia.Logic.Prolog.SourceRuntime
-import Mettapedia.Logic.LP.RuntimeExceptionSoundness
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Logic.Prolog.RuntimeControlSoundness
+public import Mettapedia.Logic.Prolog.SourceRuntime
+public import Mettapedia.Logic.LP.RuntimeExceptionSoundness
 
 /-!
 # Trusted-base audit for canonical runtime grounding
@@ -9,6 +11,9 @@ import Mettapedia.Logic.LP.RuntimeExceptionSoundness
 These commands make the axiom dependencies of the executable conservation and
 least-model endpoint visible in ordinary Lean build output.
 -/
+
+
+@[expose] public section
 
 #audit_standard_axioms [
   Mettapedia.Logic.LP.RuntimeDatabase,

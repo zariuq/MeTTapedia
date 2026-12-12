@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
-import Mettapedia.Logic.Bridges.WMNativeGSLTILMorphism
-import Mettapedia.OSLF.Framework.WMCalculusCapabilityCategory
+module
+
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
+public import Mettapedia.Logic.Bridges.WMNativeGSLTILMorphism
+public import Mettapedia.OSLF.Framework.WMCalculusCapabilityCategory
 
 /-!
 # Capability-preserving maps of proof-relevant WM answer routes
@@ -10,6 +12,9 @@ syntax-to-answer route, preserving its actual semantic middle request.
 The map is forward only: widening support can add answers without making
 the previously unsupported requests valid in the source backend.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,7 +75,7 @@ theorem termCapability_support_forward
 
 /-! ## Strict one-way support control -/
 
-private def booleanModel :
+def booleanModel :
     Mettapedia.OSLF.Framework.WMCalculusReadingCategory.LawfulReading where
   State := Bool
   Query := Unit

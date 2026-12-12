@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportComposition
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportComposition
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
 
 /-!
 # Closed functors compare complete return-indexed internal categories
@@ -13,6 +15,8 @@ matching-pair, unit and composition squares retain the complete edges.
 Object sizes are independent. The hom size is shared, as required by the
 underlying canonical closed-functor comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

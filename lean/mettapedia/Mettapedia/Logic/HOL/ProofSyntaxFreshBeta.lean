@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxCut
-import Mettapedia.Logic.HOL.WitnessedExtension
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxCut
+public import Mettapedia.Logic.HOL.WitnessedExtension
 
 /-!
 # Retained beta at a freshly opened variable
@@ -7,6 +9,8 @@ import Mettapedia.Logic.HOL.WitnessedExtension
 Opening a weakened abstraction at the fresh variable returns its original
 body. The receipt has one inference node and needs no extensionality rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.ProofSyntax

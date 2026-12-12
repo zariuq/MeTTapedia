@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsArrayAllocation
-import Mettapedia.Languages.VibeITP.Native.TermHeapExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsArrayAllocation
+public import Mettapedia.Languages.VibeITP.Native.TermHeapExtension
 
 /-! System allocation preserves previously represented symbols and term graphs. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

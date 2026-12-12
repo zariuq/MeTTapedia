@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # PLN vs Quantale Operations: Divergence Analysis
@@ -38,6 +40,8 @@ Quantale operations give correct **bounds**:
 This is the **right relationship**: quantale provides algebraic skeleton,
 PLN fills in probabilistic flesh.
 -/
+
+@[expose] public section
 
 noncomputable section
 

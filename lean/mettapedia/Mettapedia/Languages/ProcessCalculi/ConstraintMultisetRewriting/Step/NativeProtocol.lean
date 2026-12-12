@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeFreshness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeFreshness
 
 /-!
 # The commit protocol and the native diamond
@@ -18,6 +20,8 @@ the native diamond.
   native orders publish, and the two native composite states are the one joint state carried
   (`LiveFiring.closing`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

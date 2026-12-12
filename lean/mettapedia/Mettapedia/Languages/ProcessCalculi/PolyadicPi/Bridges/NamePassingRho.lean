@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMonadic
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCompiler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMonadic
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCompiler
 
 /-!
 # The composed name-passing lambda compiler into core rho syntax
@@ -15,6 +17,9 @@ NamePassingSpine separately proves execution correspondence using the
 initial world's checked channel separation and the source-derived tuple
 roles. Syntax totality alone does not establish those execution laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearIncompressibleExamples
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearIncompressibleExamples
 
 /-!
 # Picard-Lindelof local coefficient solutions reconstructed as spatial finite-mode velocity fields.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

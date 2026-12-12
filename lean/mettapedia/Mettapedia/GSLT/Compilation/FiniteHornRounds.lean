@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.Glue
-import Mettapedia.GSLT.Parsing.HornGroundMatching
-import Mettapedia.GSLT.Parsing.HornCertificateGSLT
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.Glue
+public import Mettapedia.GSLT.Parsing.HornGroundMatching
+public import Mettapedia.GSLT.Parsing.HornCertificateGSLT
+public import Mettapedia.Data.List.OptionMapM
 
 /-! # Positive Horn rounds over a finite fact exchange
 
@@ -9,6 +11,9 @@ Each part reads the facts already published. A round covers the immediately
 enabled instances, and may also compute further consequences of its own rules.
 At a stable round, the two parts give the least model of the whole program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

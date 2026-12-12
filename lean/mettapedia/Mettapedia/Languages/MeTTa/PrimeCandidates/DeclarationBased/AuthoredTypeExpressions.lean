@@ -1,14 +1,71 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeSequenceBindings
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.BindingSignaturePackage
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
-import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
-import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeSequenceBindings
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.BindingSignaturePackage
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Finset.Basic
+
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingDeclarations
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeSequenceBindings
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeSequenceBindings
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.BindingSignaturePackage
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.BindingSignaturePackage
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
+public meta import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
+public meta import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureWire
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
+public meta import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+import all Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Native meanings of the original authored type expressions
@@ -1269,7 +1326,7 @@ namespace ConstructorPrograms
 
 /-- Transport only a proved context length; all domains still come from the
 original admitted source types and the common native context constructor. -/
-private def alignedContext (sorts : List (DeclaredSort language)) (count : Nat)
+def alignedContext (sorts : List (DeclaredSort language)) (count : Nat)
     (length : sorts.length = count) : Tower.Ctx count :=
   length ▸ ClosedOperators.typeContext (S := sourceSignature language)
     (nativeType (language := language)) sorts
@@ -2481,7 +2538,7 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 
 variable {language : LanguageDef}
 
-private theorem collection_element_formed (result : DeclaredSort language) (kind : CollType)
+theorem collection_element_formed (result : DeclaredSort language) (kind : CollType)
     (element : TypeExpr) (read : result.val = .collection kind element) :
     DeclaredType language element := by
   have formed : DeclaredType language (.collection kind element) := read ▸ result.property
@@ -2768,3 +2825,5 @@ end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredTypeExpr
 
 set_option autoImplicit false
 
+
+end

@@ -9,7 +9,12 @@ Main exports:
   SourceControlResourcePayloadContextAgrees.cellCount_cons_of_tail_handoff,
   SourceControlResourcePayloadContextAgrees.two_nested_payload_pushes_exact
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallEntryPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallEntryPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologNestedCallChainBridge
 

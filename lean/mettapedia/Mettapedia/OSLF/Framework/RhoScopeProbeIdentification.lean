@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoScopeProbeLearner
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeProbeLearner
 
 /-!
 # Identification by actually answered separating scope questions
@@ -10,6 +12,9 @@ Affordable supplied campaigns then identify the offered name within that
 prior. Neither prior coverage nor semantic separation is manufactured by the
 controller, and this result concerns the declared scope observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

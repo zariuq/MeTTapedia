@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedDependencyStore
+module
+
+public import Mettapedia.Machines.OrderedDependencyStore
 
 /-!
 # Nested ordered dependency overlays
@@ -12,6 +14,8 @@ clocks jointly certify this view.
 Clocks are unbounded natural numbers. A concrete finite-width implementation
 must refuse rollover or advance a lifetime identity before reusing a stamp.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

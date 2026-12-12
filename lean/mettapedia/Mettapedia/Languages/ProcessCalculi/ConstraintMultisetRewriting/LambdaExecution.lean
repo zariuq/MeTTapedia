@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionEndpoints
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionEndpoints
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
 
 /-!
 # Retained contextual states for ordinary lambda reduction
@@ -18,6 +20,8 @@ answer exposes the next ordinary source input as a structural pattern.
 The context-indexed rule family does not choose a demanded evaluation
 strategy or supply the effects and sharing of the full Prime language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

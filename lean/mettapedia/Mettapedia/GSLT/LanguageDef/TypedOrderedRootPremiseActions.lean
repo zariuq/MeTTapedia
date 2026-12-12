@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypedOrderedPremiseExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedOrderedPremiseExecution
 
 /-!
 # Root premise actions in ordered scoped execution
@@ -10,6 +12,9 @@ the same ordered fold used by binder-local step premises. The oracle contract
 is indexed by the current assignment: later root premises may consume values
 produced by earlier scoped premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

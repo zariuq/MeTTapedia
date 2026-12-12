@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageSimulation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchingControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageSimulation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchingControls
 
 /-! A nonlinear many-sorted row exercises inferred capture sorts and source
 readback. A raw match containing Nat values cannot authorize an Element step. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

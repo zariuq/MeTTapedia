@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
 
 /-! Successful clause-pattern requests construct actual root receipts.
 The remaining clause list is typed and retained separately from the ordered
 bindings published by the successful source pattern.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

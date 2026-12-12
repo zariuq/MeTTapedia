@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
 
 /-!
 # Retained observations and field recovery for constructor payloads
@@ -7,6 +9,8 @@ Applying an encoded constructor to a typed handler vector computes the
 selected handler on the original fields. The retained beta proof follows
 the complete constructor inventory and its original occurrence address.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Symbolic.Message
+module
+
+public import Mettapedia.Protocols.Symbolic.Message
 
 /-!
 # Worked example: a signed and sealed message
@@ -49,6 +51,8 @@ The proof instantiates `InvariantProof` (`proof`): name labels, the signing pred
 network or received is publishable and that every acceptance was preceded by the matching send or
 by the sender's corruption.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic.SealedMessage
 

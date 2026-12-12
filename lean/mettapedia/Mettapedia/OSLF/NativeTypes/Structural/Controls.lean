@@ -1,6 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Structural.Execution
-import Mettapedia.OSLF.NativeTypes.Structural.AC
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationSeparators
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.Execution
+public import Mettapedia.OSLF.NativeTypes.Structural.ControlFixtures
+public import Mettapedia.OSLF.NativeTypes.Structural.AC
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationSeparators
+import all Batteries.Data.Except
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -24,9 +31,9 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.OSLF.MeTTaIL.GeneralEquationSeparators
 
-private def unitFormer : Former := ⟨2, unitLanguage.terms[2]'(by decide)⟩
-private def atomTerm : Pattern := .apply "Atom" []
-private def zeroTerm : Pattern := .apply "Zero" []
+def unitFormer : Former := ⟨2, unitLanguage.terms[2]'(by decide)⟩
+def atomTerm : Pattern := .apply "Atom" []
+def zeroTerm : Pattern := .apply "Zero" []
 
 private theorem unitFormer_member : unitFormer ∈ structuralFormers unitLanguage := by
   apply (mem_structuralFormers_iff _ _).mpr
@@ -79,7 +86,6 @@ theorem free_split_is_positional (bound : List TypeExpr) :
     subst right
     simp [unitFormer, unitLanguage, atomTerm, zeroTerm] at same
 
-private def noAtoms : Nat → Option TypeExpr := fun _ => none
 
 /-- A true proposition can fail to elaborate because negation is outside the
 chosen finite-limit fragment. -/
@@ -104,7 +110,7 @@ theorem admitted_false_formula (term : Pattern) :
     exact .bottom _ (by decide)
   · exact formed_bottom_is_false _ _
 
-private def bindingLanguage : LanguageDef where
+def bindingLanguage : LanguageDef where
   name := "BindingStructural"
   types := [TypeDecl.plain "Name", TypeDecl.plain "Proc"]
   terms := [
@@ -118,9 +124,9 @@ private def bindingLanguage : LanguageDef where
   equations := []
   rewrites := []
 
-private def token : Pattern := .apply "Token" []
-private def binder : Pattern := .lambda none (.apply "Use" [.bvar 0])
-private def bindingFormer : Former := ⟨2, bindingLanguage.terms[2]'(by decide)⟩
+def token : Pattern := .apply "Token" []
+def binder : Pattern := .lambda none (.apply "Use" [.bvar 0])
+def bindingFormer : Former := ⟨2, bindingLanguage.terms[2]'(by decide)⟩
 
 private theorem token_typed (bound : List TypeExpr) :
     HasType bindingLanguage FreeTypeContext.empty bound token (.base "Name") := by
@@ -164,24 +170,24 @@ theorem binder_representation_rejected (bound : List TypeExpr) :
   simp [constructorArguments?, bindingFormer, bindingLanguage, usesBareCollection?,
     checkArgumentsHaveTypes, matchesParameterRepresentation?, parameterType?, token, checkHasType]
 
-private def commEquation : Equation where
+def commEquation : Equation where
   name := "comm"
   typeContext := [("P", .base "Proc"), ("Q", .base "Proc")]
   premises := []
   left := commLeft "Parallel"
   right := commRight "Parallel"
 
-private def assocEquation : Equation where
+def assocEquation : Equation where
   name := "assoc"
   typeContext := [("P", .base "Proc"), ("Q", .base "Proc"), ("R", .base "Proc")]
   premises := []
   left := assocLeft "Parallel"
   right := assocRight "Parallel"
 
-private def acLanguage : LanguageDef :=
+def acLanguage : LanguageDef :=
   { unitLanguage with name := "ACStructural", equations := [commEquation, assocEquation] }
 
-private def acFormer : Former := ⟨2, acLanguage.terms[2]'(by decide)⟩
+def acFormer : Former := ⟨2, acLanguage.terms[2]'(by decide)⟩
 
 /-- Both separating laws come from detected authored equations, for all
 inhabitants and every ambient binding context. -/

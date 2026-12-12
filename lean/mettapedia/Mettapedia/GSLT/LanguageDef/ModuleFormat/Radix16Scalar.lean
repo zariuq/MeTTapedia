@@ -1,9 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+import all Mettapedia.GSLT.Parsing.ParserProfileSemantics
 /-! Unicode and profile-class formation above the fixed authored word codec.
 A closed word alone is not scalar-formation evidence. Out-of-range values,
 surrogates, undefined classes and wrong-class scalars are refused explicitly. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -81,7 +87,7 @@ theorem class_roundtrip (profile : ParserProfileLayer) (className : String) (poi
     (encodeClass? profile className point).bind decode? = some point := by
   simpa only [encodeClass?, ite_eq_left evidence] using scalar_roundtrip point (classEvidence_scalar _ _ _ evidence)
 
-private def control : ParserProfileLayer := {
+def control : ParserProfileLayer := {
   name := "ScalarControl", startSort := "Start",
   classes := [⟨"Digit", .points [48,49,50,51,52,53,54,55,56,57]⟩,
     ⟨"String", .except [10,13,34,92]⟩], states := [] }

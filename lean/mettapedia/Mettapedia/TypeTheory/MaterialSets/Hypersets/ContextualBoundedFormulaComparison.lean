@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
 
 /-!
 # Full-future bounded formulas under material membership embeddings
@@ -10,6 +12,8 @@ quantification still retain all future contexts. The hypotheses do not require
 surjectivity onto the larger value carrier and do not license unbounded
 first-order reflection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticProductReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticProductReadout
 
 /-!
 # Source dependent sum section readouts
@@ -7,6 +9,9 @@ Reified first components determine the type of each supplied second component.
 Generated type conversion and mixed annotation congruence then reconstruct the
 authored pair and projections from their complete native classes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
-import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
+public import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
 
 /-!
 # Nonconstant separation and collection controls
@@ -16,6 +18,9 @@ at every point while its row family has no natural section. Coverage does
 not manufacture coherent dependent choice. No inverse decoder from material
 natural members to host natural numbers is chosen or assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

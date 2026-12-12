@@ -1,6 +1,10 @@
-import Mettapedia.Machines.OrderedProtocol
+module
+
+public import Mettapedia.Machines.OrderedProtocol
 
 /-! Executable priority selection on a completed batch. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

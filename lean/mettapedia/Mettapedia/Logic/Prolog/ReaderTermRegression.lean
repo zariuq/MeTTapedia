@@ -1,4 +1,10 @@
-import Mettapedia.Logic.Prolog.ReaderTerm
+module
+
+public import Mettapedia.Logic.Prolog.ReaderTerm
+public meta import Mettapedia.Logic.Prolog.ReaderTerm
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderTermRegression
 

@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Collections.BoundedSequenceUnification
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Algebra.Collections.BoundedSequenceUnification
+public import Mathlib.Data.List.Basic
 
 /-!
 # Bounded sequence families over actual input variable names
@@ -10,6 +12,8 @@ existing bounded solver then enumerates its symbolic families. Completeness
 constrains only original active names; variables outside that inventory are
 not part of the equation and remain unrestricted in its instances.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

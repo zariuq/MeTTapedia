@@ -1,0 +1,115 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -2891,7 +2891,7 @@
+        TCALC_FACT_FIRST_SCAN_OFFER, TCALC_FACT_FIRST_SCAN_REFUSED,
+        TCALC_FACT_FIRST_SCAN_DECODE, TCALC_FACT_FIRST_SCAN_NONPLAIN,
+        TCALC_FACT_FIRST_SCAN_CALLABLE, TCALC_FACT_FIRST_SCAN_MATCH_FAILED,
+-       TCALC_FACT_FIRST_SCAN_MATCHED };
++       TCALC_FACT_FIRST_SCAN_MATCHED, TCALC_FACT_FIRST_CURRENT_PROJECTION };
+ void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
+ #define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
+ 
+@@ -3300,6 +3300,25 @@
+ #endif
+ }
+ 
++static inline bool tcalc_data_projection_current(
++        const TcalcSpaceCacheEntry *entry, Space *space, const TcalcDataRelIndex *rel,
++        uint64_t eq_rev
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++        , TcalcResidentRead read
++#endif
++        ) {
++    bool current = rel->ready && rel->head_stamp.active &&
++        (entry->language_id != CETTA_LANGUAGE_HE || rel->he_eq_rev == eq_rev) &&
++        space_theory_head_set_clock_current(space, &rel->rel_sym, 1u, &rel->head_stamp);
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++    if (current && !tcalc_resident_current(&rel->resident, read.owner)) {
++        TCALC_FACT_EVENT(TCALC_FACT_RETIRED, rel->atom_len);
++        current = false;
++    }
++#endif
++    return current;
++}
++
+ static bool tcalc_space_refresh_data_facts(TcalcSpaceCacheEntry *entry,
+                                            Space *space, char *err,
+                                            size_t err_cap
+@@ -3327,16 +3346,11 @@
+     bool stale_flags[TCALC_SPACE_MAX_HEADS];
+     for (uint32_t r = lower; r < upper; r++) {
+         TcalcDataRelIndex *rel = &entry->data_rels[r];
+-        bool cur = rel->ready && rel->head_stamp.active &&
+-            (entry->language_id != CETTA_LANGUAGE_HE || rel->he_eq_rev == eq_rev) &&
+-            space_theory_head_set_clock_current(
+-                space, &rel->rel_sym, 1u, &rel->head_stamp);
++        bool cur = tcalc_data_projection_current(entry, space, rel, eq_rev
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+-        if (cur && !tcalc_resident_current(&rel->resident, read.owner)) {
+-            TCALC_FACT_EVENT(TCALC_FACT_RETIRED, rel->atom_len);
+-            cur = false;
+-        }
++                                                 , read
+ #endif
++                                                 );
+         stale_flags[r] = !cur;
+         if (!cur) stale_count++;
+     }
+@@ -5029,7 +5043,8 @@
+             ? getenv("CETTA_TCALC_FIRST_FACTS") : NULL;
+         bool reached_facts = selected_facts && strcmp(selected_facts, "reached") == 0;
+ #ifdef TCALC_FIRST_NATIVE_SCAN
+-        bool native_scan = selected_facts && strcmp(selected_facts, "scan") == 0;
++        bool prefer_current = selected_facts && strcmp(selected_facts, "hybrid") == 0;
++        bool native_scan = prefer_current || (selected_facts && strcmp(selected_facts, "scan") == 0);
+         reached_facts |= native_scan;
+ #endif
+         bool refreshed = reached_facts || tcalc_space_refresh_data_facts(
+@@ -5074,7 +5089,7 @@
+                         TcalcFirstFactRead reached = {
+                             .resident = resident, .message = message, .capacity = sizeof message,
+ #ifdef TCALC_FIRST_NATIVE_SCAN
+-                            .native_scan = native_scan,
++                            .native_scan = native_scan, .prefer_current = prefer_current,
+ #endif
+                         };
+                         handled = tcalc_space_exec_first(entry, call_tc, a, out, &reached);
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -825,7 +825,7 @@
+     size_t capacity;
+     uint64_t checked[(TCALC_SPACE_MAX_HEADS + 63u) / 64u];
+ #ifdef TCALC_FIRST_NATIVE_SCAN
+-    bool native_scan;
++    bool native_scan, prefer_current;
+ #endif
+ } TcalcFirstFactRead;
+ #endif
+@@ -1687,11 +1687,22 @@
+     /* A strict called operand validated its entire footprint on entry;
+      * a strict inline operand is not a result-query site. */
+     if (st->first && st->first->facts && st->first->facts->native_scan &&
+-        next_pc && cl->ops[next_pc - 1u].result_query &&
+-        !(st->first->facts->checked[rel_idx / 64u] & (UINT64_C(1) << (rel_idx % 64u))) &&
+-        tcalc_first_try_scan(st, caller_id, clause_idx, branch_ord, next_pc, locals,
+-            sub_off, sub_len, query_depth, join, leg_pos, rel_idx, pat_tc))
+-        return;
++        next_pc && cl->ops[next_pc - 1u].result_query) {
++        TcalcFirstFactRead *facts = st->first->facts;
++        uint64_t mask = UINT64_C(1) << (rel_idx % 64u);
++        uint64_t *checked = &facts->checked[rel_idx / 64u];
++        if (!(*checked & mask)) {
++            Space *space = entry->space;
++            if (facts->prefer_current && tcalc_data_projection_current(entry, space,
++                    &entry->data_rels[rel_idx], space_equation_revision(space), facts->resident)) {
++                TCALC_FACT_EVENT(TCALC_FACT_FIRST_CURRENT_PROJECTION, 1u);
++                *checked |= mask;
++            } else if (tcalc_first_try_scan(st, caller_id, clause_idx, branch_ord, next_pc, locals,
++                    sub_off, sub_len, query_depth, join, leg_pos, rel_idx, pat_tc)) {
++                return;
++            }
++        }
++    }
+ #endif
+ #ifdef TCALC_FIRST_REACHED_FACTS
+     if (st->first && st->first->facts && !tcalc_first_demand_rel(st, rel_idx)) {

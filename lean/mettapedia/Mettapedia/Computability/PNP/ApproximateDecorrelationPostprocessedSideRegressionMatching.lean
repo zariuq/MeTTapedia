@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideSkewThresholds
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideSkewThresholds
 
 /-!
 # Postprocessed-Side Matching/Threshold Regression Wrappers
 
 Regression wrappers for the postprocessed-side approximate decorrelation layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ApproximateDecorrelationObstructionRegression
 

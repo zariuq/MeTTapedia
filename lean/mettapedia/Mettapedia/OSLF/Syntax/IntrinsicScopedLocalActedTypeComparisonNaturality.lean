@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparison
 
 /-!
 # Naturality of the categorical and Set interpretation comparison
@@ -7,6 +9,9 @@ Model maps act through their binding and event components at the one-point
 stage. Transporting those actual maps through the program and event valuation
 equivalence gives the maps of the corresponding ordinary Set semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -220,7 +225,7 @@ theorem valueEquiv_modelMap (f : M ⟶ N) (a : Classifier R equations)
     (f.valuation) ((ordinarySemanticsMap f).app a)
     (stageValueEquiv_modelMap f a) (fun value => (ordinarySemanticsMap_valuationEquiv f a value).symm) x
 
-private def classificationStageNatIso : categoricalSemanticsFunctor (R := R) (equations := equations) ≅
+def classificationStageNatIso : categoricalSemanticsFunctor (R := R) (equations := equations) ≅
     stageSemanticsFunctor :=
   NatIso.ofComponents (fun M => equivalencesNatIso M.classifyingFunctor (M.stageTarget PUnit).semantics
     (stageValueEquiv M) (stageValueEquiv_map M)) (fun {M N} f => by
@@ -231,7 +236,7 @@ private def classificationStageNatIso : categoricalSemanticsFunctor (R := R) (eq
     funext x
     exact stageValueEquiv_modelMap f a x)
 
-private def valuationNatIso : stageSemanticsFunctor (R := R) (equations := equations) ≅
+def valuationNatIso : stageSemanticsFunctor (R := R) (equations := equations) ≅
     ordinarySemanticsFunctor :=
   NatIso.ofComponents (fun M => valuationIso M) (fun {M N} f => by
     change stageSemanticsMap f ≫ (valuationIso N).hom =

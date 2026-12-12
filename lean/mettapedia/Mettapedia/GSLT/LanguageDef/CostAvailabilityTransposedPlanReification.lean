@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedSemanticAtoms
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedSemanticAtoms
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
 
 /-!
 # Reifying availability-transposed static-plan skeletons
@@ -11,6 +13,9 @@ module gives the structural eliminator between those layers.  Only the two
 leaf forms need semantic evidence; every constructor and ordered list spine
 is transported without rebuilding or comparing boundary names.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLinearRootPatterns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLinearRootPatterns
 
 /-! # Structural equality at a repeated variable in a constructor rule
 
@@ -7,11 +9,46 @@ Distinct heads select the negative continuation. Equal heads replace one
 pair by its pairs of fields. Exhausting the list selects the positive
 continuation. Each comparison inspects one pair of heads.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ConstructorEquality
 open Mettapedia.OSLF.MeTTaIL Syntax
 open CoreReduction (nodeCount nodeCountList)
 abbrev Signature := String → Option (String × List String)
+
+namespace Wire
+
+def ordinarySort : TermParam → Option String
+  | .simple _ (.base s) => some s
+  | _ => none
+
+def declarations (l : LanguageDef) : List (String × (String × List String)) :=
+  l.terms.filterMap fun g => do return (g.label,g.category,← g.params.mapM ordinarySort)
+
+def signature (l : LanguageDef) : Signature := fun h => ((declarations l).find? fun e => e.1 == h).map Prod.snd
+
+end Wire
+
+namespace Probe
+
+def sortOf (r : RewriteRule) (x : String) : String :=
+  match r.typeContext.lookup x with | some (.base s) => s | _ => ""
+
+end Probe
+
+mutual
+/-- Sort each metavariable occurrence at its authored position. -/
+def sortedPattern (sig : Signature) (sort : String → String) (s : String) : Pattern → Bool
+  | .fvar x => sort x == s
+  | .apply h ps => (sig h).any fun (owner,ss) => owner == s && sortedArgs sig sort ss ps
+  | _ => false
+def sortedArgs (sig : Signature) (sort : String → String) : List String → List Pattern → Bool
+  | [],[] => true
+  | s::ss,p::ps => sortedPattern sig sort s p && sortedArgs sig sort ss ps
+  | _,_ => false
+end
 
 mutual
 inductive Object (sig : Signature) : String → Pattern → Prop where

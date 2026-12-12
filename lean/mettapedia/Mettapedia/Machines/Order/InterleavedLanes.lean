@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # The walk of a drain over interleaved lanes
@@ -19,6 +21,8 @@ read never walks as far as a gather of its lane would cost once the lane holds
 to an index's rows, keeping only those standing after `p`, every answer is
 given exactly once: the answers at or before `p` were given by the walk.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

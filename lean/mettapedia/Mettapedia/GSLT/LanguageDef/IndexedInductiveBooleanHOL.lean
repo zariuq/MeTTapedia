@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLFacts
-import Mettapedia.Logic.HOL.BooleanFacts
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLFacts
+public import Mettapedia.Logic.HOL.BooleanFacts
+public import Mathlib.Tactic.FinCases
 
 /-!
 # The admitted Boolean family and its selected HOL interpretation
@@ -10,6 +12,9 @@ family. Its comparison with Boolean data is an equivalence, and the selected
 structural manifest retains recursion, induction and no-confusion. Finiteness
 rules out the infinity witness used by the separate natural-number profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

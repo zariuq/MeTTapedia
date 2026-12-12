@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CollectionOfferScheduling
+module
+
+public import Mettapedia.Machines.CollectionOfferScheduling
 
 /-!
 # Collection policy through an early due gate
@@ -14,6 +16,8 @@ Heap roots, finite native counters, concrete scope tracking and collector
 correctness remain separate obligations. The ordinary production floor is
 parameterized and is not changed by this result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

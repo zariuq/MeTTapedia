@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
 
 /-!
 # PNP residual-side-information anchors: balanced witness failures
@@ -7,6 +9,8 @@ These counterexamples show that prediction-separation witnesses and supported
 obstruction packages for a concrete classifier still need the visible-balancing
 obstruction ruled out.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

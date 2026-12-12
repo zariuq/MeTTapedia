@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.HOLHubTyping
-import Mettapedia.Logic.HOL.ProofSyntaxModulo
+module
+
+public import Mettapedia.GSLT.Dedukti.HOLHubTyping
+public import Mettapedia.Logic.HOL.ProofSyntaxModulo
 
 /-!
 # HOL proofs as terms of the STTfa hub
@@ -48,6 +50,9 @@ undeclared, so the right side `λ t. etap (p t)` of the definition of `eta` was
 not typed, and the decoding `eta c` of a code, a type, reduced to a term that
 is not typed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

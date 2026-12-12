@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterface
 
 /-!
 # Which resumption law: one-shot or per demand
@@ -16,6 +18,9 @@ So the right law for a suspended continuation resumed on demand is: take the dem
 continuation. A one-shot continuation is the separate law "resume at most once"; a read demand has no
 bound at all.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

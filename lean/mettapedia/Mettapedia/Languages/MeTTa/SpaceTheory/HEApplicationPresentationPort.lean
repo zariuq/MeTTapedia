@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MeTTa.HE.InvocationPresentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedApplicationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECastPresentationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEPresentationReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnPresentation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.InvocationPresentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedApplicationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECastPresentationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEPresentationReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnPresentation
 
 /-! Invoke the existing checked application catalogue across a change of
 activation presentation. The argument service's ordered selection and
 the independently permitted direct tuple reply remain different rules. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

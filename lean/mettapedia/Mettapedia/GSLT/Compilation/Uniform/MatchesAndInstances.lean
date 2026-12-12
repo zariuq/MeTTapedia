@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
 
 /-!
 # Facts of the source's matcher
@@ -19,6 +21,9 @@ explicit substitution (`noExplicitSubst`):
 * an instance is matched, by bindings the instantiation values (`match_complete`): each element of a bag or a set
   is picked first, from where the instance put it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

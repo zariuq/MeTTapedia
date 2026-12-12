@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Derivation
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.Logic.Derivation
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Definitional conversion read back as propositional equality
@@ -43,6 +45,8 @@ judgments read as themselves, the strong judgment holds exactly when the
 carved checker accepts some certificate (`strongChecker_authority`).  Neither
 statement decides whether a certificate exists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

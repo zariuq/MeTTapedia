@@ -1,7 +1,9 @@
-import Mettapedia.Evidence.SourceScopeProbabilityBoundary
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDischarge
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FiniteDSeparation
+module
+
+public import Mettapedia.Evidence.SourceScopeProbabilityBoundary
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDischarge
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FiniteDSeparation
 
 /-!
 # Probability side conditions as dischargeable GSLT obligations
@@ -24,6 +26,9 @@ It does not pretend that such a native checker has already been selected.
 The negative control reuses the correlated-packet model to show why
 source-disjoint provenance cannot implement this semantic authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

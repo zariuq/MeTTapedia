@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.Regex
+module
+
+public import Mettapedia.Computability.RegularLanguages.Regex
 
 /-!
 # Typed structural regex rules
@@ -13,6 +15,8 @@ matcher and, through it, to independent language semantics. The raw
 `LanguageDef` presentation and its source correspondence are separate
 obligations; no textual parser or runtime host callback is defined here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

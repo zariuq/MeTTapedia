@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
 
 /-!
 # A strong saturation criterion for class-aware packed forests
@@ -14,6 +16,9 @@ therefore does not characterize the live GLL/GLR forest and must not be used
 as its completeness gate. `ClassAwareGroundedChart` provides root-relative
 reference coverage; this module supplies the global closure criterion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -459,14 +464,14 @@ theorem validateRuleSaturation_root_complete
 
 /-! ## Saturation controls -/
 
-private def saturationCanaryProfile : ParserProfileLayer := {
+def saturationCanaryProfile : ParserProfileLayer := {
   name := "PackedForestSaturationCanary"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def saturationCanaryPlan : CompiledParserPackPlan := {
+def saturationCanaryPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "PackedForestSaturationCanary"
     startSort := "Value"
@@ -492,17 +497,17 @@ private def saturationCanaryPlan : CompiledParserPackPlan := {
   }]
 }
 
-private def saturationCanaryLexical : Certificate :=
+def saturationCanaryLexical : Certificate :=
   .lexical 0 (.char 65) 0 1
 
-private def saturationCanaryRoot : Certificate :=
+def saturationCanaryRoot : Certificate :=
   .structural 0 0 1
     (.nonterminal "Atom" 0 1 saturationCanaryLexical (.nil 1))
 
-private def saturationCanaryForest : Forest :=
+def saturationCanaryForest : Forest :=
   pack [("Value", saturationCanaryRoot)]
 
-private def saturationCanaryOmitted : Forest := {
+def saturationCanaryOmitted : Forest := {
   roots := saturationCanaryForest.roots
   families := [certificateFamily "Atom" saturationCanaryLexical]
 }
@@ -521,7 +526,7 @@ theorem missing_structural_family_is_rejected :
       saturationCanaryPlan [65] = false := by
   decide
 
-private def saturationCanaryMutation : CompiledParserPackPlan :=
+def saturationCanaryMutation : CompiledParserPackPlan :=
   { saturationCanaryPlan with
     lexical := { saturationCanaryPlan.lexical with
       productions := saturationCanaryPlan.lexical.productions ++ [{

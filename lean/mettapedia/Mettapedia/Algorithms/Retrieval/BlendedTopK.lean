@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Retrieval.TopKSelection
+module
+
+public import Mettapedia.Algorithms.Retrieval.TopKSelection
 
 /-!
 # Certified top-k for a similarity/attention blend
@@ -17,6 +19,8 @@ every unseen node, and the certificate covers the whole store.
 The certificate concerns the supplied walk and similarities. It does not
 establish that the selection is useful, and it need not fire at a tie.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.Algorithms.Retrieval.BlendedTopK

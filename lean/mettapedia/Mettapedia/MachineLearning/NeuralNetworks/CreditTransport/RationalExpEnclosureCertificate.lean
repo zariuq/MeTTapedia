@@ -1,5 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegisteredUnaryExpressionCertificate
-import Mathlib.Analysis.Complex.Exponential
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegisteredUnaryExpressionCertificate
+public import Mathlib.Analysis.Complex.Exponential
+
+@[expose] public section
 
 /-!
 # Rational Taylor enclosures for the real exponential
@@ -149,3 +153,5 @@ theorem outOfRegion_is_rejected : outOfRegion.check = false := by
 end RationalExpEnclosureCertificate
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

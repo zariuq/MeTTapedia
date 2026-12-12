@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEAssignedRangeReturn
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedConstructorSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEAssignedRangeReturn
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedConstructorSource
 
 /-!
 # A constructor whose two formals share one private type variable
@@ -10,6 +12,8 @@ lookup introduces another name, and both middle occurrences are matched.
 The raw match records both equalities; the enclosing source merge sees the
 deduplicated constraint packet. No suffix-only arrow lemma is applied here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

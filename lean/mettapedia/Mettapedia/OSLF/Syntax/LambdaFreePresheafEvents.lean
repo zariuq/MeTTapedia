@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
-import Mathlib.CategoryTheory.Subfunctor.Subobject
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
+public import Mathlib.CategoryTheory.Subfunctor.Subobject
 
 /-!
 # Free adjoining of the Chapter 7 lambda derivation events
@@ -12,6 +14,8 @@ exactly the least contextual reduction subobject, at every context.
 This is the free event-graph layer, not a free finite-limit cartesian-closed
 classifying category for the full lambda presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

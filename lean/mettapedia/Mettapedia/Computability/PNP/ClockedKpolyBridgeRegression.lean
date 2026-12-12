@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ClockedKpolyBridge
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyBridge
 
 /-!
 # Regression checks for the clocked `Kpoly` bridge kernel
@@ -8,6 +10,8 @@ a clocked `s`-bit family, the existing finite-uniform recovery bounds apply.
 They do not assert that any manuscript decoder has been realized by such a
 family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ClockedKpolyBridgeRegression
 

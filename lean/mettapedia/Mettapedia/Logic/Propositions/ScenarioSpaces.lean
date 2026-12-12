@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Propositions.Scrutability
+module
+
+public import Mettapedia.Logic.Propositions.Scrutability
 
 /-!
 # Changing the space of scenarios
@@ -25,6 +27,8 @@ The morning-star example shows that leaving a scenario out makes more a priori
 and merges senses (`MorningStar.identity_aPriori_oneBody`,
 `MorningStar.fregean_identity_eq_oneBody`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

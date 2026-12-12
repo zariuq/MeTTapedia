@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineComposition
+module
+
+public import Mettapedia.Computability.StackMachineComposition
 
 /-!
 # Recovering the first physical execution from a completed composition
@@ -8,6 +10,8 @@ control. A completed composite therefore contains an actual halting prefix
 of that first program. The extraction is bounded by the composite's executed
 steps and makes no termination assumption about competing input programs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

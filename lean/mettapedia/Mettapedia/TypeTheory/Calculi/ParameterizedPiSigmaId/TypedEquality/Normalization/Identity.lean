@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Pairs
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Pairs
 
 /-!
 # Validity of identity types
@@ -8,6 +10,8 @@ reducible at the same level, with the type's pack as its carrier pack. From
 this: validity of identity-type formation, of reflexivity, and of their
 congruences. The eliminator is a declared constant and is not treated here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

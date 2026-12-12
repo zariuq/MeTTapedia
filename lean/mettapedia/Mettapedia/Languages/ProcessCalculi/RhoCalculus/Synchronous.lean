@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.EquationalAdmission
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.Interaction.Migration
-import Mettapedia.GSLT.LanguageDef.Interaction.IntroducedOperands
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.EquationalAdmission
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.Interaction.Migration
+public import Mettapedia.GSLT.LanguageDef.Interaction.IntroducedOperands
 
 /-!
 # The synchronous rho calculus as an interactive GSLT
@@ -22,6 +24,9 @@ the contraction does with what the output holds: the sent process is quoted
 and substituted into the body of the input, and the process after the output
 is released as it was.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

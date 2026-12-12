@@ -1,4 +1,7 @@
-import Mettapedia.Languages.LazyArithPair.Semantics
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.LazyArithPair.Semantics
 
 /-!
 # Demand and effects in reference computations
@@ -52,6 +55,8 @@ Proof-technique notes from the beta-a ladder (scrutinee-substitution traps,
 IH fixation under nested case-splits, single-step-then-`≤`-induction for
 fuel monotonicity) are recorded in the sibling module's docstrings.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.DemandObligations
 
@@ -154,7 +159,8 @@ inductive PTerm where
   | rcar : PTerm → PTerm
   | rcdr : PTerm → PTerm
   | choice : PTerm → PTerm → PTerm
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.DemandObligations.PTerm
+deriving instance DecidableEq for _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.DemandObligations.PTerm
 
 /-- Outcomes of a *single* per-occurrence demand: a value, genuine
 stuckness, or a budget report.  A superposed demand yields a list of these —
@@ -163,7 +169,8 @@ inductive POutcome where
   | done : PTerm → POutcome
   | stuck : POutcome
   | outOfFuel : POutcome
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.DemandObligations.POutcome
+deriving instance DecidableEq for _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.DemandObligations.POutcome
 
 /-- The set-valued fuel-indexed demand evaluator.  Superposition
 concatenates branch demand-sets; every other position demands its

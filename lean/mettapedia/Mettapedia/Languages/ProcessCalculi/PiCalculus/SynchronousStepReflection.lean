@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Synchronous
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Synchronous
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
 
 /-!
 # Reflecting synchronous π's rule firings
@@ -12,6 +14,9 @@ step inside a bag; a step under a restriction. The authored rules fire exactly
 these steps (`piSync_step_iff_raw`). A replicated process takes part through its
 unfolding, a law, not a rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

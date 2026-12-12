@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBuildSteps
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBuildSteps
 
 /-! Final tuple and variant gathering realizes one source-machine step
 through two administrative GSLT steps. Source arity and constructor
 formation are explicit; the ordered value suffix and continuation agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

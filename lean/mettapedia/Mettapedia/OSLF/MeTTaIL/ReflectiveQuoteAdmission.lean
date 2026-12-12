@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
 
 /-!
 # Admission of quotations under a closed quote scope
@@ -28,6 +30,9 @@ a hypothesis of the theorems about substitution that need it.
   `procWellSorted_withQuoteScope_iff`); admission does
   (`quoteAdmits_reads_quoteScope`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -858,10 +863,10 @@ section Controls
 open DerivedPresentationSyntax
 
 /-- `y!(0)`, where `y` is the enclosing binder. -/
-private def openCode : Pattern := .apply "POutput" [.bvar 0, .apply "PZero" []]
+def openCode : Pattern := .apply "POutput" [.bvar 0, .apply "PZero" []]
 
 /-- `*y`, where `y` is the enclosing binder. -/
-private def exposedCode : Pattern := .apply "PDrop" [.bvar 0]
+def exposedCode : Pattern := .apply "PDrop" [.bvar 0]
 
 /-- `@(y!(0))` under the binder of `y` is a rho name, and its code is not closed. -/
 theorem sorted_not_admitted :

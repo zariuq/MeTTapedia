@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.Abstraction
+module
+
+public import Mettapedia.GSLT.Causality.Abstraction
 
 /-!
 # Controls for the causal ladder and for causal abstraction
@@ -45,6 +47,9 @@ TCS 2005):
   this term map (`Forgetful.no_saturatedMap`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Causality.AbstractionControls
@@ -57,14 +62,14 @@ open Mettapedia.GSLT.Distinction
 open Mettapedia.GSLT.Causality.Hierarchy
 open Mettapedia.GSLT.Causality.Abstraction
 
-private abbrev eqGSLT (Term : Type) (rewrites : Term → Term → Prop) : GSLT where
+abbrev eqGSLT (Term : Type) (rewrites : Term → Term → Prop) : GSLT where
   Term := Term
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := rewrites
   rewrites_resp_left := fun {_ _ target} eq step => ⟨target, eq ▸ step, rfl⟩
   rewrites_resp_right := fun {_ _ _} step eq => eq ▸ step
 
-private abbrev boolSwitchRules {Term : Type} {rewrites : Term → Term → Prop}
+abbrev boolSwitchRules {Term : Type} {rewrites : Term → Term → Prop}
     (plug : Bool → Term → Term)
     (hId : ∀ t, plug false t = t)
     (hComp : ∀ a b t, plug (xor a b) t = plug a (plug b t)) :
@@ -82,7 +87,7 @@ private abbrev boolSwitchRules {Term : Type} {rewrites : Term → Term → Prop}
   fires_resp_right := fun _ {_ _ _} step eq => eq ▸ step
   fires_step := id
 
-private abbrev indicatorReadings {Term : Type} {rewrites : Term → Term → Prop}
+abbrev indicatorReadings {Term : Type} {rewrites : Term → Term → Prop}
     (pred : Term → Prop) [DecidablePred pred] : GradedObservations (eqGSLT Term rewrites) where
   Atom := Unit
   value _ t := if pred t then 1 else 0

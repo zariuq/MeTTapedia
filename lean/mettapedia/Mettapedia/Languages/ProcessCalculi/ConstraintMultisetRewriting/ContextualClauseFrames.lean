@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationPlan
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationPlan
 
 /-!
 # Source clause variables enter the actual activation frame
@@ -11,6 +13,8 @@ row bank. Its activation scopes are allocated from the current endpoint.
 The maps below preserve the source terms, their object binders and exact
 capture identities; unused native declarations stay genuinely unused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

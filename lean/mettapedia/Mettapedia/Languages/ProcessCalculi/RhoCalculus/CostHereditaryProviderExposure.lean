@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderLeftCollapsing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderLeftCollapsing
 
 /-!
 # Partner-shape reduction for the collapsing-leaf exposure obligation
@@ -46,6 +48,9 @@ strictly-decreasing callback nor an induction principle on the endpoint pair.
 falsification handle: a single mixed pair whose hereditary normal forms
 differ refutes the obligation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

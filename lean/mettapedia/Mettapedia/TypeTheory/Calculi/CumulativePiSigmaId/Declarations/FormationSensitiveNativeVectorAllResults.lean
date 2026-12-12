@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
+module
 
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
 
 /-!
 # Constant-motive results from the actual native Vector All bundle
@@ -10,6 +12,9 @@ computation and substitution laws are proved here. Independent typing replay
 is in the checking companion; source-fold adaptation and arbitrary open-term
 semantic decoding remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAll.ResultView
@@ -21,7 +26,7 @@ open Mettapedia.TypeTheory.IndexedContainer
 
 universe uWitness
 
-private def weaken5 {n : Nat} (term : Tower.Tm n) : Tower.Tm (n + 5) :=
+def weaken5 {n : Nat} (term : Tower.Tm n) : Tower.Tm (n + 5) :=
   rename wk (NativeVectorAll.weaken4 term)
 
 def predicate {n : Nat} (result : Tower.Tm n) : Tower.Tm n :=

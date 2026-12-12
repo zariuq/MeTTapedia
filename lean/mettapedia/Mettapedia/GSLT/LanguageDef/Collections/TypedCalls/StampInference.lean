@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ShapeTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ShapeTyping
 
 /-!
 # Ordered first-match inference and its stamp cache
@@ -23,6 +25,9 @@ transition table is keyed by declaration revision, question, head and child
 stamps; recording and validated lookup preserve the inference. The existing
 arena/epoch theorem applies to this judgment as well.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

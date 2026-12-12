@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.SliceFunctorSumComparison
+module
+
+public import Mettapedia.CategoryTheory.SliceFunctorSumComparison
 
 /-!
 # Coherent complete dependent-sum comparisons
@@ -9,6 +11,8 @@ than their object endpoints. Complete domain-map readouts fix the whole
 slice comparison, and the independent functor composition laws determine
 the displayed triangles.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

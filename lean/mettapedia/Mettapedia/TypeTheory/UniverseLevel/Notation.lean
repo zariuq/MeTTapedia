@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Offsets
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Offsets
 
 /-!
 # Ordinal notations below ε₀ as universe levels
@@ -29,6 +31,8 @@ examples: `1 + ω` written with increasing exponents is not a normal form, the c
 places that tree strictly between `1` and `2` although no level lies there (it denotes
 `ω`), and `ω` is the successor of no level.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

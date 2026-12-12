@@ -1,15 +1,22 @@
-import Std.Data.String.ToNat
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Binding
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Substitution
+module
+
+public import Std.Data.String.ToNat
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Binding
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Substitution
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-! The article reader expands general beta conversion into a variable BETA and
 one simultaneous, capture-avoiding INST. Its fresh-name test uses typed
 variables, including cases with a namesake at a different type. -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleBinding
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.Languages.HOLLight.PrimitiveTransport
 open OpenTheorySubstitution
@@ -70,7 +77,7 @@ private theorem empty_apply (t : DBTerm) :
     (TermSubst.mk TypeSubst.empty []).applyDB t = t := by
   induction t <;> simp_all [TermSubst.applyDB,TypeSubst.applyVar,TermSubst.lookup]
 
-private def variableTerm (v : SourceVar) : CanonicalTerm := ⟨.free v,v.ty,by simp⟩
+def variableTerm (v : SourceVar) : CanonicalTerm := ⟨.free v,v.ty,by simp⟩
 
 /-- The ordinary OpenTheory beta theorem at a typed redex. -/
 def betaTheorem (a b : Ty) (body : DBTerm) (checked : body.inferType [a] = some b)
@@ -383,17 +390,17 @@ theorem different_typed_namesake_allowed :
     occursIn (encVar (readerVariable Ty.bool 0))
       (encDB (.free (readerVariable (Ty.function Ty.bool Ty.bool) 0))) = false := by decide +kernel
 
-private def x : SourceVar := ⟨Name.global "x",Ty.bool⟩
-private def xt : CanonicalTerm := variableTerm x
-private def reflexive (t : CanonicalTerm) := CanonicalTerm.equalityOfSameType t t rfl
-private def sourceRefl := Theorem.emptyResult ∅ (reflexive xt)
-private def sourceAbs := Theorem.emptyResult ∅ (reflexive (xt.abstractFree x))
+def x : SourceVar := ⟨Name.global "x",Ty.bool⟩
+def xt : CanonicalTerm := variableTerm x
+def reflexive (t : CanonicalTerm) := CanonicalTerm.equalityOfSameType t t rfl
+def sourceRefl := Theorem.emptyResult ∅ (reflexive xt)
+def sourceAbs := Theorem.emptyResult ∅ (reflexive (xt.abstractFree x))
 
 private theorem absStep : PrimitiveStep (.binding (.abs x sourceRefl)) sourceAbs :=
   ⟨.binding (.abs (by rintro ⟨t,ht,_⟩; change t ∈ (∅ : Finset CanonicalTerm) at ht; simp at ht)
     xt xt (xt.abstractFree x) (xt.abstractFree x) _ ⟨rfl,rfl⟩ rfl rfl ⟨rfl,rfl⟩ ⟨rfl,rfl,rfl⟩)⟩
 
-/-- The receiving checker and Kernel2 recognize abstraction of a reflexivity
+/-- The receiving checker and LogicalFramework recognize abstraction of a reflexivity
 theorem. The walk constructs its premise and the variable type itself. -/
 theorem abs_both_checkers :
     checkPrimitive (.binding (.abs x sourceRefl)) = some sourceAbs ∧
@@ -403,7 +410,7 @@ theorem abs_both_checkers :
       (jd "hol.thm" [setT [],encCT sourceAbs.sequent.concl]) = true :=
   ⟨(checkPrimitive_eq_some_iff _ _).mpr absStep, by decide +kernel⟩
 
-private noncomputable def withHyp := Theorem.emptyResult {xt} (reflexive xt)
+noncomputable def withHyp := Theorem.emptyResult {xt} (reflexive xt)
 
 /-- Adding x as a hypothesis makes both checkers refuse abstraction at x. -/
 theorem abs_both_refuse :

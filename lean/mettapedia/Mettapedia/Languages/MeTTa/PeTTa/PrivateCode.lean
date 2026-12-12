@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
 
 /-!
 # Translator-installed clauses outside the public atomspace
@@ -9,6 +11,8 @@ from its store. Installation belongs to translation; ordinary execution and
 every suspended prefix retain the same inventory. This module connects that
 distinction to actual source transitions, without defining another evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

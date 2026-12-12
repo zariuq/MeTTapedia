@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaActivation
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaActivation
 
 /-!
 # Source-level let continuations preserve the reached world and binding packets
@@ -9,6 +11,8 @@ replaced with a value-only callback. Successful, clashing and exhausted binding
 outcomes are distinct. A successful one-value initializer reaches the body as
 an evaluation request, including when the body names an authored operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.GraphTheory.Coloring
+module
+
+public import Mettapedia.GraphTheory.Coloring
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.ColoringRegression
 

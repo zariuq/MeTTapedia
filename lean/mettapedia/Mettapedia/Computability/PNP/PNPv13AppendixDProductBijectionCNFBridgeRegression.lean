@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDProductBijectionCNFBridge
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDProductBijectionCNFBridge
 
 /-!
 # Regression checks for bijective CNF realization of Appendix D product witnesses
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

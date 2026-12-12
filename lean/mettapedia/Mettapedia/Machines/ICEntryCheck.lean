@@ -1,5 +1,33 @@
-import Mettapedia.Machines.ICPreparedCheck
-import Mettapedia.Computability.E2PairMachine
+module
+
+public import Mettapedia.Machines.ICPreparedCheck
+public import Mettapedia.Computability.E2PairMachine
+
+public meta import Mettapedia.Machines.ICPreparedCheck
+import all Mettapedia.Machines.ICPreparedCheck
+public meta import Mettapedia.Computability.E2PairMachine
+import all Mettapedia.Computability.E2PairMachine
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # The checked IC entry machine with physical candidate admission
@@ -11,6 +39,7 @@ parsing and every handoff are included in this worker-transition clock.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Machines.ICEntryCheck
@@ -25,14 +54,14 @@ variable {algorithm : ConditionalAlgorithm}
 local instance : Fintype (E2PairMachine.machine.Γ E2PairMachine.machine.k₁) := inferInstanceAs (Fintype (Option Bool))
 local instance : Inhabited (E2PairMachine.machine.Γ E2PairMachine.machine.k₁) := inferInstanceAs (Inhabited (Option Bool))
 
-def machine (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm) : FinTM2 :=
+@[expose] def machine (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm) : FinTM2 :=
   StackMachineComposition.machine E2PairMachine.machine (ICPreparedCheck.machine source) (Equiv.refl (Option Bool))
 
 attribute [local implicit_reducible] machine E2PairMachine.machine ICPreparedCheck.machine
 
 def input (word original : BinString) : List (Option Bool) := Indexed.frame [word, original]
 
-def wordCost (descriptive feature original residual rebuilt : BinString) : Nat :=
+@[expose] def wordCost (descriptive feature original residual rebuilt : BinString) : Nat :=
   320 * ((pairCode descriptive feature).length + original.length + residual.length + rebuilt.length + 9)
 
 theorem pair_contains_payloads (descriptive feature : BinString) :
@@ -129,3 +158,5 @@ theorem no_publication_if_candidate_invalid
       simp [autoencoder, invalid] at meaning
 
 end Mettapedia.Machines.ICEntryCheck
+
+end

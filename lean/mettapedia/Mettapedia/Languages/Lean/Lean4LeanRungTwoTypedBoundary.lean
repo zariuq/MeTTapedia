@@ -1,5 +1,9 @@
-import Lean4Lean.Theory.Typing.Strong
-import Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
+module
+
+public import Lean4Lean.Theory.Typing.Strong
+public import Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
+import all Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
+@[expose] public section
 
 /-!
 # Typed boundary after executable Lean GSLT rung one
@@ -23,13 +27,13 @@ open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 open Mettapedia.Languages.Lean.Lean4LeanDirectedReduction
 open Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
 
-private abbrev source : VExpr :=
+abbrev source : VExpr :=
   Lean4LeanDirectedReduction.Canary.betaSource
 
-private abbrev target : VExpr :=
+abbrev target : VExpr :=
   Lean4LeanDirectedReduction.Canary.betaTarget
 
-private abbrev expectedType : VExpr :=
+abbrev expectedType : VExpr :=
   Lean4LeanDirectedReduction.Canary.betaType
 
 /-- The raw beta event needs no environment typing authority. -/
@@ -125,3 +129,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Lean.Lean4LeanRungTwoTypedBoundary
+
+end

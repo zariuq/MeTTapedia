@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Structural
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualIdentity
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Structural
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualIdentity
 
 /-!
 # A proof-relevant semantic universe for regular two-sort
@@ -19,6 +21,9 @@ Semantic contexts retain the candidate selected for every telescope entry.
 These are the proof-relevant objects needed by the simultaneous formation and
 typing fundamental lemma; that lemma is deliberately not claimed here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

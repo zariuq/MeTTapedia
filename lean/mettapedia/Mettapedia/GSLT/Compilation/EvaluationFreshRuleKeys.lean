@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationDeclarationKeys
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationDeclarationKeys
 
 /-! # Distinct rewrite headers for every stage and source occurrence -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.DeclarationKeys
 open Mettapedia.OSLF.MeTTaIL.Syntax

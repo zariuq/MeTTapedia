@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesProgram
 
 /-! # Authored resolution of every declared MM0 binding image -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

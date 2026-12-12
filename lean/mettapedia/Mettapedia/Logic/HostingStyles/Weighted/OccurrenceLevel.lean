@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.Catamorphisms
-import Mettapedia.Logic.HostingStyles.ProofNodes
+module
+
+public import Mettapedia.Logic.HostingStyles.Catamorphisms
+public import Mettapedia.Logic.HostingStyles.ProofNodes
 
 /-!
 # Occurrences, between derivations and provability
@@ -15,6 +17,8 @@ strict steps of this order, it does not. The identity map is hosting at every
 level. Size factors through the occurrence quotient and does not factor
 through provability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

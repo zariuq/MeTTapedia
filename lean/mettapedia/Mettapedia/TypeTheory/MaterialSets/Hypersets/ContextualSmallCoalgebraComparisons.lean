@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraGenerators
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraGenerators
 
 /-!
 # Comparing small coalgebra presentations through a common execution
@@ -12,6 +14,9 @@ The comparison is constructed through the actual matching pullback
 coalgebra. It neither chooses a presentation of an arbitrary large source
 nor proves indexed finality or internal Collection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.RuntimeExec
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeExec
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
 
 /-!
 # PeTTa Space Core Fragment
@@ -25,14 +27,17 @@ Negative example:
   Lean PeTTa stack.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
 
 open Mettapedia.Languages.MeTTa.RuntimeExec
 open Mettapedia.Languages.ProcessCalculi.MORK
 
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+protected abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 private abbrev ILBindings := Mettapedia.OSLF.MeTTaIL.Match.Bindings
-private abbrev CSpace :=
+protected abbrev CSpace :=
   Mettapedia.Languages.ProcessCalculi.MORK.Conformance.Computable.CSpace
 
 /-- The first explicit PeTTa space-query core fragment.
@@ -44,14 +49,14 @@ This packages the simplest non-sham atomspace/query fragment:
 - or the current stored atom is returned directly via `(get-atoms &self)`
 -/
 inductive PeTTaSpaceCoreQuery (s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace) :
-    ILPattern → ILPattern → Prop where
-  | anyFactMatch (x : String) (tmpl atom q : ILPattern)
+    SpaceCoreFragment.ILPattern → SpaceCoreFragment.ILPattern → Prop where
+  | anyFactMatch (x : String) (tmpl atom q : SpaceCoreFragment.ILPattern)
       (hatom : atom ∈ s.storedAtoms)
       (htrans_tmpl : morkTranslatable tmpl = true)
       (hq : Mettapedia.OSLF.MeTTaIL.Match.applyBindings [(x, atom)] tmpl = q) :
       PeTTaSpaceCoreQuery s
         (.apply "match" [.apply "&self" [], .fvar x, tmpl]) q
-  | getAtoms (atom : ILPattern)
+  | getAtoms (atom : SpaceCoreFragment.ILPattern)
       (hatom : atom ∈ s.storedAtoms) :
       PeTTaSpaceCoreQuery s (.apply "get-atoms" [.apply "&self" []]) atom
 
@@ -63,7 +68,7 @@ abbrev PeTTaSpaceCoreQueryStar (s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace)
 matching a single stored atom against `.fvar x`. -/
 theorem anyFactMatch_mem_spaceMatch
     {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {x : String} {tmpl atom q : ILPattern}
+    {x : String} {tmpl atom q : SpaceCoreFragment.ILPattern}
     (hatom : atom ∈ s.storedAtoms)
     (hq : Mettapedia.OSLF.MeTTaIL.Match.applyBindings [(x, atom)] tmpl = q) :
     q ∈ s.spaceMatch (.fvar x) tmpl := by
@@ -74,7 +79,7 @@ theorem anyFactMatch_mem_spaceMatch
 /-- Forget the packaged fragment back to the raw `spaceMatch` semantics. -/
 theorem toSpaceMatch
     {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {p q : ILPattern} (h : PeTTaSpaceCoreQuery s p q) :
+    {p q : SpaceCoreFragment.ILPattern} (h : PeTTaSpaceCoreQuery s p q) :
     match p with
     | .apply "match" [.apply "&self" [], .fvar _, _] =>
         q ∈ s.spaceMatch (.fvar (match p with
@@ -95,7 +100,7 @@ theorem toSpaceMatch
 seam. -/
 theorem anyFactMatch_toMorkSourceQuery
     {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {x : String} {tmpl atom q : ILPattern}
+    {x : String} {tmpl atom q : SpaceCoreFragment.ILPattern}
     (_hatom : atom ∈ s.storedAtoms)
     (htrans_tmpl : morkTranslatable tmpl = true)
     (hq : Mettapedia.OSLF.MeTTaIL.Match.applyBindings [(x, atom)] tmpl = q)
@@ -120,11 +125,11 @@ theorem anyFactMatch_toMorkSourceQuery
 /-- Computable version of the same MORK source-query witness on list spaces. -/
 theorem anyFactMatch_toComputableSourceQuery
     {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {x : String} {tmpl atom q : ILPattern}
+    {x : String} {tmpl atom q : SpaceCoreFragment.ILPattern}
     (hatom : atom ∈ s.storedAtoms)
     (htrans_tmpl : morkTranslatable tmpl = true)
     (hq : Mettapedia.OSLF.MeTTaIL.Match.applyBindings [(x, atom)] tmpl = q)
-    {workspace : CSpace}
+    {workspace : SpaceCoreFragment.CSpace}
     (hatom_in : morkPatternToAtom atom ∈ workspace) :
     let src := morkRuntimeQueryExec0.baseSourceFactor (.fvar x)
     ∃ σ a,
@@ -140,9 +145,9 @@ theorem anyFactMatch_toComputableSourceQuery
 seam: any fact can be witnessed by a single free-variable source factor. -/
 theorem getAtoms_toComputableSourceQuery
     {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {atom : ILPattern}
+    {atom : SpaceCoreFragment.ILPattern}
     (_hatom : atom ∈ s.storedAtoms)
-    {workspace : CSpace}
+    {workspace : SpaceCoreFragment.CSpace}
     (hatom_in : morkPatternToAtom atom ∈ workspace) :
     let src := morkRuntimeQueryExec0.baseSourceFactor (.fvar "__fact")
     ∃ σ a,

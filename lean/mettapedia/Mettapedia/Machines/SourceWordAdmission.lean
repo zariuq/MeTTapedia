@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ContextualSourceAdmission
-import Mettapedia.Machines.SourceAccounting
+module
+
+public import Mettapedia.Machines.ContextualSourceAdmission
+public import Mettapedia.Machines.SourceAccounting
 
 /-!
 # Source admission around a common computation word
@@ -17,6 +19,8 @@ already present in the raw operation is refused, rather than charged twice.
 This joins annotation erasure to the existing metered kernel; C goal selection,
 dialect elaboration and pointer/collection correspondence remain obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.FragmentAdequacyV1
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.FragmentAdequacyV1
+public meta import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.FragmentAdequacyV1
+public import Mathlib.Data.String.Defs
 
 /-!
 # CeTTa V1 calibration: certificate-boundary correspondence
@@ -9,6 +13,9 @@ derived package, exact source snapshot, dialect, inert program pattern,
 checked judgment, and raw derivation.  Its semantic theorem reduces accepted
 canonical certificates to the independently defined fragment evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

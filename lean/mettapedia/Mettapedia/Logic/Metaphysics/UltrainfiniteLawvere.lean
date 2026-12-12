@@ -1,6 +1,8 @@
-import Mathlib.Logic.Unique
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Data.Set.Defs
+module
+
+public import Mathlib.Basic.Unique
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Data.Set.Defs
 
 /-!
 # Lawvere's fixed-point theorem for types: the diagonal limit
@@ -32,6 +34,8 @@ F. W. Lawvere, *Diagonal arguments and cartesian closed categories*, Lecture Not
 Mathematics 92, 1969; N. Yanofsky, *A universal approach to self-referential paradoxes,
 incompleteness and fixed points*, Bulletin of Symbolic Logic 9, 2003.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,7 +110,10 @@ theorem not_surjective_prop {A : Sort u} (e : A → A → Prop) : ¬ Function.Su
 
 /-- Mathlib's `Function.cantor_surjective`, recovered. -/
 theorem cantor_surjective {α : Type u} (f : α → Set α) : ¬ Function.Surjective f :=
-  not_surjective_prop f
+  fun surjective =>
+    not_surjective_prop (fun a x => x ∈ f a) fun p =>
+      let ⟨a, equality⟩ := surjective (Set.ofPred p)
+      ⟨a, congrArg (fun s : Set α => fun x => x ∈ s) equality⟩
 
 /-- Cantor for `Bool`: no `A → (A → Bool)` is surjective, since `not` has no fixed point. -/
 theorem not_surjective_bool {A : Sort u} (e : A → A → Bool) : ¬ Function.Surjective e :=

@@ -1,4 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2SourceDVPairValidation
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceDVPairValidation
+
+import all Mettapedia.Languages.Metamath.MM2SourceDVPairValidation
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+
+@[expose] public section
 
 /-!
 # Active floating-hypothesis lookup in ordinary MM2
@@ -20,8 +27,8 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.Metamath.MM2DataEncoding
 open Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
 open Mettapedia.Languages.Metamath.MM2SourceEventTransformation
-open Mettapedia.Languages.Metamath.MM2SourceObjectLookup
-open Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+open Mettapedia.Languages.Metamath.MM2SourceObjectLookup hiding hitCanaryAtoms missingCanaryAtoms
+open Mettapedia.Languages.Metamath.MM2SourceScopeExecution hiding mkRule selfTemplate sinkAtom
 open Mettapedia.Languages.Metamath.InferenceProjection
 open Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
 open Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
@@ -70,35 +77,44 @@ def activeFloatingMissingAtom (owner request : Atom)
 
 /-! ## Linked scan -/
 
-private def hitLocation : Atom :=
+protected def hitLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-source-active-floating-hit"]
-private def missingLocation : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (hitLocation)
+protected def missingLocation : Atom :=
   .expression [.symbol "01", .symbol "mm-source-active-floating-missing"]
-private def advanceLocation : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (missingLocation)
+protected def advanceLocation : Atom :=
   .expression [.symbol "02", .symbol "mm-source-active-floating-advance"]
-private def reloadLocation : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (advanceLocation)
+protected def reloadLocation : Atom :=
   .expression [.symbol "35", .symbol "mm-source-active-floating-reload"]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (reloadLocation)
 
-private def candidateTemplate : Atom :=
+protected def candidateTemplate : Atom :=
   .expression
     [.symbol "mm-source-name", .var "candidate-span",
       .var "candidate-name"]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (candidateTemplate)
 
-private def lookupTemplate (cursor frontier : Atom) : Atom :=
+protected def lookupTemplate (cursor frontier : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-active-floating-lookup", .var "source",
       .var "request", candidateTemplate, cursor, frontier]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (lookupTemplate)
 
-private def lookupAtCursorTemplate : Atom :=
+protected def lookupAtCursorTemplate : Atom :=
   lookupTemplate (.var "cursor") (.var "frontier")
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (lookupAtCursorTemplate)
 
-private def lookupAtFrontierTemplate : Atom :=
+protected def lookupAtFrontierTemplate : Atom :=
   lookupTemplate (.var "frontier") (.var "frontier")
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (lookupAtFrontierTemplate)
 
-private def activeOwnerTemplate : Atom :=
+protected def activeOwnerTemplate : Atom :=
   .expression [.symbol "mm-source-active-hypothesis-ledger", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (activeOwnerTemplate)
 
-private def floatingRuntimeTemplate : Atom :=
+protected def floatingRuntimeTemplate : Atom :=
   .expression
     [.symbol "mm-hypothesis-lookup", .var "source",
       .var "floating-label",
@@ -109,66 +125,78 @@ private def floatingRuntimeTemplate : Atom :=
               .expression
                 [.symbol "mm-variable", .var "candidate-name"],
               .expression [.symbol "mm-nil"]]]]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (floatingRuntimeTemplate)
 
-private def floatingHypothesisTemplate : Atom :=
+protected def floatingHypothesisTemplate : Atom :=
   .expression
     [.symbol "mm-floating", .var "floating-label",
       .var "floating-typecode", .var "candidate-name"]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (floatingHypothesisTemplate)
 
-private def matchingLinkTemplate : Atom :=
+protected def matchingLinkTemplate : Atom :=
   .expression
     [.symbol "mm-source-active-hypothesis-link", activeOwnerTemplate,
       .var "cursor", .var "next-cursor", floatingHypothesisTemplate,
       floatingRuntimeTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (matchingLinkTemplate)
 
-private def anyLinkTemplate : Atom :=
+protected def anyLinkTemplate : Atom :=
   .expression
     [.symbol "mm-source-active-hypothesis-link", activeOwnerTemplate,
       .var "cursor", .var "next-cursor", .var "encoded-hypothesis",
       .var "hypothesis-runtime-row"]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (anyLinkTemplate)
 
-private def frontierTemplate : Atom :=
+protected def frontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-activity-frontier", activeOwnerTemplate,
       .var "frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (frontierTemplate)
 
-private def foundTemplate : Atom :=
+protected def foundTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-active-floating-found", .var "source",
       .var "request", candidateTemplate, floatingRuntimeTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (foundTemplate)
 
-private def missingTemplate : Atom :=
+protected def missingTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-active-floating-missing", .var "source",
       .var "request", candidateTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (missingTemplate)
 
-private def nextLookupTemplate : Atom :=
+protected def nextLookupTemplate : Atom :=
   lookupTemplate (.var "next-cursor") (.var "frontier")
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (nextLookupTemplate)
 
-private def reloadTriggerTemplate : Atom :=
+protected def reloadTriggerTemplate : Atom :=
   .expression [.symbol "mm-reload-source-active-floating", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (reloadTriggerTemplate)
 
 def activeFloatingReloadTriggerAtom (owner : Atom) : Atom :=
   .expression [.symbol "mm-reload-source-active-floating", owner]
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+protected def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (selfTemplate)
 
-private def sinkAtom : Sink → Atom
+protected def sinkAtom : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom => .expression [.symbol "head", natAtom count, atom]
   | .tail count atom => .expression [.symbol "tail", natAtom count, atom]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (sinkAtom)
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
       .expression (.symbol "O" :: sinks.map sinkAtom)]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (mkRule)
 
-private def mkCompatDirective (atom loc : Atom) (priority : Nat)
+protected def mkCompatDirective (atom loc : Atom) (priority : Nat)
     (name : String) (patterns : List Atom) (sinks : List Sink) :
     SourceExecFact :=
   { atom
@@ -179,25 +207,32 @@ private def mkCompatDirective (atom loc : Atom) (priority : Nat)
         input := .compat (mkPattern patterns)
         guards := []
         tmpl := mkTemplate sinks } }
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (mkCompatDirective)
 
-private def hitSelf : Atom := selfTemplate hitLocation "active-floating-hit"
-private def hitPatterns : List Atom :=
+protected def hitSelf : Atom := selfTemplate hitLocation "active-floating-hit"
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (hitSelf)
+protected def hitPatterns : List Atom :=
   [hitSelf, lookupAtCursorTemplate, matchingLinkTemplate]
-private def hitSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (hitPatterns)
+protected def hitSinks : List Sink :=
   [.add hitSelf, .remove lookupAtCursorTemplate, .add foundTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (hitSinks)
 
 def activeFloatingHitRule : Atom := mkRule hitLocation hitPatterns hitSinks
 def activeFloatingHitDirective : SourceExecFact :=
   mkCompatDirective activeFloatingHitRule hitLocation 0
     "mm-source-active-floating-hit" hitPatterns hitSinks
 
-private def missingSelf : Atom :=
+protected def missingSelf : Atom :=
   selfTemplate missingLocation "active-floating-missing"
-private def missingPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (missingSelf)
+protected def missingPatterns : List Atom :=
   [missingSelf, lookupAtFrontierTemplate, frontierTemplate]
-private def missingSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (missingPatterns)
+protected def missingSinks : List Sink :=
   [.add missingSelf, .remove lookupAtFrontierTemplate,
     .add missingTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (missingSinks)
 
 def activeFloatingMissingRule : Atom :=
   mkRule missingLocation missingPatterns missingSinks
@@ -205,13 +240,16 @@ def activeFloatingMissingDirective : SourceExecFact :=
   mkCompatDirective activeFloatingMissingRule missingLocation 1
     "mm-source-active-floating-missing" missingPatterns missingSinks
 
-private def advanceSelf : Atom :=
+protected def advanceSelf : Atom :=
   selfTemplate advanceLocation "active-floating-advance"
-private def advancePatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (advanceSelf)
+protected def advancePatterns : List Atom :=
   [advanceSelf, lookupAtCursorTemplate, anyLinkTemplate]
-private def advanceSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (advancePatterns)
+protected def advanceSinks : List Sink :=
   [.remove lookupAtCursorTemplate, .add nextLookupTemplate,
     .add reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (advanceSinks)
 
 def activeFloatingAdvanceRule : Atom :=
   mkRule advanceLocation advancePatterns advanceSinks
@@ -247,17 +285,21 @@ def activeFloatingRuleRow (rule : Atom) : Atom :=
 def activeFloatingStaticRows : List Atom :=
   activeFloatingScanRules.map activeFloatingRuleRow
 
-private def reloadSelf : Atom :=
+protected def reloadSelf : Atom :=
   selfTemplate reloadLocation "active-floating-reload"
-private def reloadRuleTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (reloadSelf)
+protected def reloadRuleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-active-floating-rule",
       .var "active-floating-rule"]
-private def reloadPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (reloadRuleTemplate)
+protected def reloadPatterns : List Atom :=
   [reloadSelf, reloadTriggerTemplate, reloadRuleTemplate]
-private def reloadSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (reloadPatterns)
+protected def reloadSinks : List Sink :=
   [.add reloadSelf, .remove reloadTriggerTemplate,
     .add (.var "active-floating-rule")]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (reloadSinks)
 
 def activeFloatingReloadRule : Atom :=
   mkRule reloadLocation reloadPatterns reloadSinks
@@ -280,32 +322,36 @@ theorem activeFloatingRules_extract_exact :
 
 /-! ## Bounded positive and negative controls -/
 
-private def fixtureOwner : Atom := .symbol "active-floating-source"
-private def fixtureRequest : Atom := .symbol "endpoint-request"
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+protected def fixtureOwner : Atom := .symbol "active-floating-source"
+protected def fixtureRequest : Atom := .symbol "endpoint-request"
+protected def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "active-floating.mm", start, stop }
-private def xName : LocatedName :=
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (fixtureSpan)
+protected def xName : LocatedName :=
   { span := fixtureSpan 10 11, name := "x" }
-private def yName : LocatedName :=
+protected def yName : LocatedName :=
   { span := fixtureSpan 12 13, name := "y" }
-private def floating : HypothesisView := .floating "wx" "wff" "x"
-private def runtimeRow : Atom := hypothesisLookupRow fixtureOwner floating
-private def nextCursor : Atom :=
+protected def floating : HypothesisView := .floating "wx" "wff" "x"
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (floating)
+protected def runtimeRow : Atom := hypothesisLookupRow MM2SourceActiveFloatingLookup.fixtureOwner floating
+protected def nextCursor : Atom :=
   .expression [.symbol "source-hypothesis-occurrence", natAtom 4]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (nextCursor)
 
-private def hitCanaryAtoms : List Atom :=
+protected def hitCanaryAtoms : List Atom :=
   [activeFloatingHitRule,
-    activeFloatingLookupAtom fixtureOwner fixtureRequest xName objectRootKey
+    activeFloatingLookupAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.xName objectRootKey
       nextCursor,
-    activeHypothesisLinkAtom fixtureOwner objectRootKey nextCursor floating]
-private def hitCanarySpace : Space := hitCanaryAtoms.toFinset
+    activeHypothesisLinkAtom MM2SourceActiveFloatingLookup.fixtureOwner objectRootKey nextCursor floating]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (hitCanaryAtoms)
+protected def hitCanarySpace : Space := hitCanaryAtoms.toFinset
 private theorem hitCanaryAtoms_nodup : hitCanaryAtoms.Nodup := by
   decide +kernel
 private theorem hitCanaryAtoms_supported :
     cSupportedSourceExecFacts hitCanaryAtoms =
       [activeFloatingHitDirective] := by rfl
 theorem hitCanary_selects_directive :
-    selectNextScheduled (supportedSourceExecFactsOfSpace hitCanarySpace) =
+    selectNextScheduled (supportedSourceExecFactsOfSpace MM2SourceActiveFloatingLookup.hitCanarySpace) =
       some activeFloatingHitDirective := by
   exact reflective_selects_of_computable_supported_singleton
     hitCanaryAtoms activeFloatingHitDirective hitCanaryAtoms_nodup
@@ -313,7 +359,7 @@ theorem hitCanary_selects_directive :
 private theorem hitCanary_fire_agreement :
     (cFireReflectiveSourceExecFact hitCanaryAtoms
         activeFloatingHitDirective).toFinset =
-      fireReflectiveSourceExecFact hitCanarySpace
+      fireReflectiveSourceExecFact MM2SourceActiveFloatingLookup.hitCanarySpace
         activeFloatingHitDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
     hitCanaryAtoms activeFloatingHitDirective hitCanaryAtoms_nodup
@@ -323,28 +369,29 @@ private theorem hitCanary_fire_agreement :
       hitCanaryAtoms activeFloatingHitDirective hitCanaryAtoms_nodup)
 
 theorem hitCanary_finds_exact_runtime_row :
-    activeFloatingFoundAtom fixtureOwner fixtureRequest xName runtimeRow ∈
-      fireReflectiveSourceExecFact hitCanarySpace
+    activeFloatingFoundAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.xName MM2SourceActiveFloatingLookup.runtimeRow ∈
+      fireReflectiveSourceExecFact MM2SourceActiveFloatingLookup.hitCanarySpace
         activeFloatingHitDirective := by
   rw [← hitCanary_fire_agreement]
   exact List.mem_toFinset.mpr (by decide +kernel)
 
 theorem hitCanary_inhabits_target_native_type :
     (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltOSLF
-        (reflectiveSourceExecGSLT .leaveInert)).satisfies hitCanarySpace
+        (reflectiveSourceExecGSLT .leaveInert)).satisfies MM2SourceActiveFloatingLookup.hitCanarySpace
       (reflectiveSourceExecExactTargetNativeType
-        (fireReflectiveSourceExecFact hitCanarySpace
+        (fireReflectiveSourceExecFact MM2SourceActiveFloatingLookup.hitCanarySpace
           activeFloatingHitDirective)).pred := by
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected hitCanary_selects_directive)
 
-private def missingCanaryAtoms : List Atom :=
+protected def missingCanaryAtoms : List Atom :=
   [activeFloatingMissingRule,
-    activeFloatingLookupAtom fixtureOwner fixtureRequest yName nextCursor
+    activeFloatingLookupAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.yName nextCursor
       nextCursor,
-    sourceActivityFrontierAtom (activeHypothesisLedgerOwner fixtureOwner)
+    sourceActivityFrontierAtom (activeHypothesisLedgerOwner MM2SourceActiveFloatingLookup.fixtureOwner)
       nextCursor]
-private def missingCanarySpace : Space := missingCanaryAtoms.toFinset
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (missingCanaryAtoms)
+protected def missingCanarySpace : Space := missingCanaryAtoms.toFinset
 private theorem missingCanaryAtoms_nodup : missingCanaryAtoms.Nodup := by
   decide +kernel
 private theorem missingCanaryAtoms_supported :
@@ -353,7 +400,7 @@ private theorem missingCanaryAtoms_supported :
 private theorem missingCanary_fire_agreement :
     (cFireReflectiveSourceExecFact missingCanaryAtoms
         activeFloatingMissingDirective).toFinset =
-      fireReflectiveSourceExecFact missingCanarySpace
+      fireReflectiveSourceExecFact MM2SourceActiveFloatingLookup.missingCanarySpace
         activeFloatingMissingDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
     missingCanaryAtoms activeFloatingMissingDirective missingCanaryAtoms_nodup
@@ -364,25 +411,26 @@ private theorem missingCanary_fire_agreement :
       missingCanaryAtoms_nodup)
 
 theorem missingCanary_emits_exact_missing_observation :
-    activeFloatingMissingAtom fixtureOwner fixtureRequest yName ∈
-      fireReflectiveSourceExecFact missingCanarySpace
+    activeFloatingMissingAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.yName ∈
+      fireReflectiveSourceExecFact MM2SourceActiveFloatingLookup.missingCanarySpace
         activeFloatingMissingDirective := by
   rw [← missingCanary_fire_agreement]
   exact List.mem_toFinset.mpr (by decide +kernel)
 
-private def wrongVariableCanaryAtoms : List Atom :=
+protected def wrongVariableCanaryAtoms : List Atom :=
   [activeFloatingHitRule,
-    activeFloatingLookupAtom fixtureOwner fixtureRequest yName
+    activeFloatingLookupAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.yName
       objectRootKey nextCursor,
-    activeHypothesisLinkAtom fixtureOwner objectRootKey nextCursor floating]
-private def wrongVariableCanarySpace : Space :=
+    activeHypothesisLinkAtom MM2SourceActiveFloatingLookup.fixtureOwner objectRootKey nextCursor floating]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (wrongVariableCanaryAtoms)
+protected def wrongVariableCanarySpace : Space :=
   wrongVariableCanaryAtoms.toFinset
 private theorem wrongVariableCanaryAtoms_nodup :
     wrongVariableCanaryAtoms.Nodup := by decide +kernel
 private theorem wrongVariableCanary_fire_agreement :
     (cFireReflectiveSourceExecFact wrongVariableCanaryAtoms
         activeFloatingHitDirective).toFinset =
-      fireReflectiveSourceExecFact wrongVariableCanarySpace
+      fireReflectiveSourceExecFact MM2SourceActiveFloatingLookup.wrongVariableCanarySpace
         activeFloatingHitDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
     wrongVariableCanaryAtoms activeFloatingHitDirective
@@ -394,12 +442,12 @@ private theorem wrongVariableCanary_fire_agreement :
       wrongVariableCanaryAtoms_nodup)
 
 theorem hitRule_cannot_masquerade_different_variable :
-    activeFloatingFoundAtom fixtureOwner fixtureRequest yName runtimeRow ∉
-      fireReflectiveSourceExecFact wrongVariableCanarySpace
+    activeFloatingFoundAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.yName MM2SourceActiveFloatingLookup.runtimeRow ∉
+      fireReflectiveSourceExecFact MM2SourceActiveFloatingLookup.wrongVariableCanarySpace
         activeFloatingHitDirective := by
   rw [← wrongVariableCanary_fire_agreement]
   simpa using (show
-    activeFloatingFoundAtom fixtureOwner fixtureRequest yName runtimeRow ∉
+    activeFloatingFoundAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.yName MM2SourceActiveFloatingLookup.runtimeRow ∉
       (cFireReflectiveSourceExecFact wrongVariableCanaryAtoms
         activeFloatingHitDirective).toFinset by decide +kernel)
 
@@ -407,21 +455,23 @@ theorem hitRule_cannot_masquerade_different_variable :
 floating hypothesis.  The semantic hypothesis retained in the active ledger
 prevents that lossy projection from manufacturing floating-variable evidence. -/
 
-private def sameRuntimeEssential : HypothesisView :=
+protected def sameRuntimeEssential : HypothesisView :=
   .essential "wx" { typecode := "wff", body := [.var "x"] }
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (sameRuntimeEssential)
 
 private theorem sameRuntimeEssential_runtimeRow_eq :
-    hypothesisLookupRow fixtureOwner sameRuntimeEssential = runtimeRow := by
+    hypothesisLookupRow MM2SourceActiveFloatingLookup.fixtureOwner sameRuntimeEssential = MM2SourceActiveFloatingLookup.runtimeRow := by
   rfl
 
-private def essentialMasqueradeCanaryAtoms : List Atom :=
+protected def essentialMasqueradeCanaryAtoms : List Atom :=
   [activeFloatingHitRule,
-    activeFloatingLookupAtom fixtureOwner fixtureRequest xName objectRootKey
+    activeFloatingLookupAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.xName objectRootKey
       nextCursor,
-    activeHypothesisLinkAtom fixtureOwner objectRootKey nextCursor
+    activeHypothesisLinkAtom MM2SourceActiveFloatingLookup.fixtureOwner objectRootKey nextCursor
       sameRuntimeEssential]
+open Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup (essentialMasqueradeCanaryAtoms)
 
-private def essentialMasqueradeCanarySpace : Space :=
+protected def essentialMasqueradeCanarySpace : Space :=
   essentialMasqueradeCanaryAtoms.toFinset
 
 private theorem essentialMasqueradeCanaryAtoms_nodup :
@@ -431,7 +481,7 @@ private theorem essentialMasqueradeCanaryAtoms_nodup :
 private theorem essentialMasqueradeCanary_fire_agreement :
     (cFireReflectiveSourceExecFact essentialMasqueradeCanaryAtoms
         activeFloatingHitDirective).toFinset =
-      fireReflectiveSourceExecFact essentialMasqueradeCanarySpace
+      fireReflectiveSourceExecFact MM2SourceActiveFloatingLookup.essentialMasqueradeCanarySpace
         activeFloatingHitDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
     essentialMasqueradeCanaryAtoms activeFloatingHitDirective
@@ -443,12 +493,12 @@ private theorem essentialMasqueradeCanary_fire_agreement :
       essentialMasqueradeCanaryAtoms_nodup)
 
 theorem hitRule_cannot_masquerade_essential_with_same_runtime_row :
-    activeFloatingFoundAtom fixtureOwner fixtureRequest xName runtimeRow ∉
-      fireReflectiveSourceExecFact essentialMasqueradeCanarySpace
+    activeFloatingFoundAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.xName MM2SourceActiveFloatingLookup.runtimeRow ∉
+      fireReflectiveSourceExecFact MM2SourceActiveFloatingLookup.essentialMasqueradeCanarySpace
         activeFloatingHitDirective := by
   rw [← essentialMasqueradeCanary_fire_agreement]
   simpa [sameRuntimeEssential_runtimeRow_eq] using (show
-    activeFloatingFoundAtom fixtureOwner fixtureRequest xName runtimeRow ∉
+    activeFloatingFoundAtom MM2SourceActiveFloatingLookup.fixtureOwner MM2SourceActiveFloatingLookup.fixtureRequest MM2SourceActiveFloatingLookup.xName MM2SourceActiveFloatingLookup.runtimeRow ∉
       (cFireReflectiveSourceExecFact essentialMasqueradeCanaryAtoms
         activeFloatingHitDirective).toFinset by decide +kernel)
 

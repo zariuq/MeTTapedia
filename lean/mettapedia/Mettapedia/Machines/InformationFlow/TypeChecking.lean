@@ -1,4 +1,6 @@
-import Mettapedia.Machines.InformationFlow.CheckedRegion
+module
+
+public import Mettapedia.Machines.InformationFlow.CheckedRegion
 
 /-!
 # Executable security type checking and checked command construction
@@ -12,6 +14,8 @@ This is a compilation interface for the modeled fragment. It does not infer
 dependencies of arbitrary MeTTa closures, authenticate a space policy, or prove
 a wall-clock bound for native operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

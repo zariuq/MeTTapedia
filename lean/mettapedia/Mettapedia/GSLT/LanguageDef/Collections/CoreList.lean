@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mettapedia.Languages.MeTTa.HE.ListManifestation
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTermAlgebra
-import Mettapedia.Logic.Unification.ListSpliceTerms
+module
+
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mettapedia.Languages.MeTTa.HE.ListManifestation
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTermAlgebra
+public import Mettapedia.Logic.Unification.ListSpliceTerms
 
 /-!
 # The LanguageDef core list and its form in each MeTTa dialect
@@ -34,6 +36,8 @@ Controls: a list value is not the expression of its elements
 is a three-element expression, not the list `[a b]`
 (`Controls.spelled_cons_is_data`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

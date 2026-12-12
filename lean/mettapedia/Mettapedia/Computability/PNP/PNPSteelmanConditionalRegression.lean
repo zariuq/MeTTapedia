@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPSteelmanConditional
+module
+
+public import Mettapedia.Computability.PNP.PNPSteelmanConditional
 
 /-!
 # Regression checks for the PNP steelman conditional
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

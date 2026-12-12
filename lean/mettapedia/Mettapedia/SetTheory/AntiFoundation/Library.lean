@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
 
 /-!
 # The full Aczel model, reexported
@@ -8,6 +10,8 @@ has one decoration there. The one-node loop and the two-node cycle both denote
 the unique Quine atom, and the graphs themselves are not equal. This module
 only imports that development.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

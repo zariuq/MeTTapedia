@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.InferenceCompiler
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceCompiler
+
+@[expose] public section
 
 /-!
 # Chronological controller for the concrete HOL emitter

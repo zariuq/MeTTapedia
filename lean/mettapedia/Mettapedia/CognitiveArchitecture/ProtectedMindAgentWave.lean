@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ForegroundBackgroundParallelWave
-import Mettapedia.CognitiveArchitecture.Agent.WellbeingObserverTransformationBoundary
+module
+
+public import Mettapedia.CognitiveArchitecture.ForegroundBackgroundParallelWave
+public import Mettapedia.CognitiveArchitecture.Agent.WellbeingObserverTransformationBoundary
 
 /-!
 # Falsifiable protected constraints on mind-agent waves
@@ -17,6 +19,9 @@ small progress constraint.  A second, genuinely serializable and funded
 parallel wave rewinds foreground progress and is rejected solely at this
 additional boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

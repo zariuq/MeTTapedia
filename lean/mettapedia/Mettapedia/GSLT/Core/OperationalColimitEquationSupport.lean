@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalColimitRelationSupport
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitRelationSupport
 
 /-!
 # Finite-stage witnesses for generated ambient equations
@@ -13,6 +15,8 @@ This is an existence theorem for equation witnesses in the constructed
 operational colimit. It is not a computable stage selector, a compactness
 theorem for authored syntax, or an effective Ind realization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

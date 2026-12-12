@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
 
 /-!
 # Chronology is not determined by a parallel receipt
@@ -10,6 +12,8 @@ linearization, even when restricted to serializations of this one wave.
 This does not change the causal receipt or impose an order on independent
 events: a chronological observation is additional information.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

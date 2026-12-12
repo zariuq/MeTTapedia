@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Amplitude
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Amplitude
 
 /-!
 # Gauge freedom in the weights
@@ -13,6 +15,8 @@ so the same factors appear in every term.
 
 Everything is uniform in the vertex set.
 -/
+
+@[expose] public section
 
 namespace Gauge
 

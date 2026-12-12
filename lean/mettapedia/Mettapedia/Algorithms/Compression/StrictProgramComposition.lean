@@ -1,10 +1,14 @@
-import Mettapedia.Algorithms.Compression.CompactDag
+module
+
+public import Mettapedia.Algorithms.Compression.CompactDag
 
 /-! Pure partial-program composition with ordered failure propagation. The
 analysis distinguishes constant values, input-dominant terms and terms with
 no certified demand property. It does not infer totality of constant-only
 operations. Physical TP1 decoding, type admission and index relabelling are
 separate interfaces; compact traversal uses the existing unfolding theorem. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

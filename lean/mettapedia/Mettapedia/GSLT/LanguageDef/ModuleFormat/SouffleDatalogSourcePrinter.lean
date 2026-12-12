@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontend
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePolicy
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontend
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePolicy
 
 /-! Canonical source printing from independent program IR. The visitor builds
 transient grammar constructor data; the shared declared printer supplies all
 punctuation. Names and unsupported source forms receive explicit diagnostics. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

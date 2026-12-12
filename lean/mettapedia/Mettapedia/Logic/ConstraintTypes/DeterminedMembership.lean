@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ConstraintTypes.ConstructorTyping
+module
+
+public import Mettapedia.Logic.ConstraintTypes.ConstructorTyping
 
 /-!
 # Field-determined membership as a compiled instance of constructor typing
@@ -11,6 +13,8 @@ general checker; no unsupported field invariant is assumed. The grammar
 state space may be infinite: field determination does not assert regularity
 or a finite-automaton complexity bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

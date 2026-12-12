@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubePresheafCode
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubePresheafCode
 
 /-!
 # Universal property of the actual free cube code presheaf
@@ -7,6 +9,8 @@ Every natural interpretation of operational generators, sort constants and
 authored former operations extends uniquely to the generated code presheaf.
 The source carrier injection is retained pointwise and is injective.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.AlgorithmicTyping
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.AlgorithmicTyping
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services
 

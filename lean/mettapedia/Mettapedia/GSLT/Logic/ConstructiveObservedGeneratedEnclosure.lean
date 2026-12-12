@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedEnclosure
+module
+
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedEnclosure
 
 /-!
 # Generated enclosure coherence for the constructive observed model
@@ -14,6 +16,9 @@ future fibres. A present carrier therefore cannot decode generated families.
 Enlarging that carrier cannot repair the missing information. Whole member
 decoding instead retains the generated code and its restriction maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Indexed cursor execution as an ordered labelled run
@@ -13,6 +15,8 @@ A provider transition remains atomic at this interface. Neither the cursor's
 inspection budget nor these request receipts bound work inside that transition.
 Waiting and failure belong to the chosen protocol's reply and return types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

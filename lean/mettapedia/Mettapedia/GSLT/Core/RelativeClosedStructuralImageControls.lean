@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageNativeMeaning
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalControlData
-import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageLocalModels
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalModelControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageNativeMeaning
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalControlData
+public import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageLocalModels
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalModelControls
 
 /-!
 # Complete generated constructor predicates with two independent inputs
@@ -14,6 +16,9 @@ child predicates retain both numbers and a changing parameter. Empty input
 and constant-truth alternatives discriminate the defining admission.
 Distinct authored names may have equal images when their bodies agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsStrictBinaryChildren
-import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsStrictBinaryChildren
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldProfiles
 
 /-!
 # Strict binary execution over established child implementations
@@ -7,6 +9,9 @@ import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldProfiles
 This composition retains operand order, numeric guards, first-fault returns
 and temporary values. It applies to justified memory reads as well as scalars.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

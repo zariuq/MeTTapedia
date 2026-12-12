@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.ModelImport
-import Mettapedia.Machines.TIsa.Widths
+module
+
+public import Mettapedia.Machines.TIsa.ModelImport
+public import Mettapedia.Machines.TIsa.Widths
 
 /-!
 # Scalar agreement with pinned riscv-lean definitions
@@ -11,11 +13,13 @@ These scalar equations do not yet prove instruction decoding or the separate
 upstream Sail correspondence. Those require their own checked imports.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.Pinned
 
-tisa_model_source% "../../../repos/riscv-lean/RISCV/Instructions.lean"
+tisa_model_source% "../externals/riscv-lean/RISCV/Instructions.lean"
   sha256 "b2f0381335adcefa62acfdc10bb51d89de984e434aecb4759ef02b3bdc3c24e5"
 
 -- The upstream file leaves its namespace open at end of file.

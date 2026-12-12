@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.LambdaIntrinsicPresentation
-import Mettapedia.OSLF.Syntax.JsonTermRung
-import Mettapedia.OSLF.Syntax.MonoidEquationRung
-import Mettapedia.OSLF.Syntax.ContextualReductionSubobject
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaIntrinsicPresentation
+public import Mettapedia.OSLF.Syntax.JsonTermRung
+public import Mettapedia.OSLF.Syntax.MonoidEquationRung
+public import Mettapedia.OSLF.Syntax.ContextualReductionSubobject
 
 /-!
 # The Chapter 7 ladder in the reduction-subobject model
@@ -12,6 +14,9 @@ The ambient presheaf construction retains event witnesses before taking their
 endpoint image; this comparison does not claim that the presheaf model is the
 free finite-limit cartesian-closed classifying category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

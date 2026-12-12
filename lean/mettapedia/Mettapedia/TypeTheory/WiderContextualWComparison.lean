@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.WiderContextualWAlgebras
+module
+
+public import Mettapedia.TypeTheory.WiderContextualWAlgebras
 
 /-!
 # Comparison with the original small-result W algebra model
@@ -7,6 +9,9 @@ The complete branch tables have explicit inverses, preserving every arrow
 and position. Evaluation induction compares the separately constructed
 folds on the same actual contextual trees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

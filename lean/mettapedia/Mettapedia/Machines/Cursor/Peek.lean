@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Sequence
+module
+
+public import Mettapedia.Machines.Cursor.Sequence
 
 /-!
 # A retained witness for an existential observation
@@ -12,6 +14,8 @@ This uses the existing sequence protocol. A native machine's suspension and
 failure replies must remain distinct from this protocol's exhaustion. Native
 ownership, binding transport and bounded-word arithmetic are separate duties.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

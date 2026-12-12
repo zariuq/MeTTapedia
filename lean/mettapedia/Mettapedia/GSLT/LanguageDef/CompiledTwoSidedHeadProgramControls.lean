@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledHeadCodeTree
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledHeadCodeTree
 
 /-!
 # Controls for compiled two-sided equation heads
@@ -29,6 +31,8 @@ query.  Query variables are `0, 1, ...`; the fresh supply starts at `10`.
 `entry_controls` shows every query here satisfies the activation theorems'
 entry condition, so `activation_exact` covers each of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -99,14 +103,14 @@ theorem unifyTotal_app_var_occurs {function : Fn}
     (occurs : (Term.app (σ := sig) function children).occursIn v = true) :
     unifyTotal [(Term.app (σ := sig) function children, Term.var v)] = none := by
   rw [unifyTotal.eq_def (σ := sig)]
-  simp only [occurs, if_true]
+  simp only [occurs, ite_true]
 
 theorem unifyTotal_app_var {function : Fn} {children : Fin (Fn.arity function) → Term sig}
     {v : ℕ} (notOccurs : (Term.app (σ := sig) function children).occursIn v = false) :
     unifyTotal [(Term.app (σ := sig) function children, Term.var v)] =
       some (Subst.id sig ∘ₛ Subst.single v (.app function children)) := by
   rw [unifyTotal.eq_def (σ := sig)]
-  simp only [notOccurs, Bool.false_eq_true, if_false, Subst.applyEqs, List.map_nil]
+  simp only [notOccurs, Bool.false_eq_true, ite_false, Subst.applyEqs, List.map_nil]
   rw [unifyTotal.eq_def (σ := sig)]
 
 /-! ## The entry condition -/
@@ -155,7 +159,7 @@ theorem occursCheck_compiled :
     Subst.single, Fn.arity]
   rw [unifyTotal.eq_def (σ := sig)]
   simp only [Term.occursIn, List.any_eq_true, List.mem_finRange, true_and]
-  rw [if_pos ⟨⟨0, by decide⟩, by simp [freshVariables, Term.occursIn]⟩]
+  rw [ite_eq_left ⟨⟨0, by decide⟩, by simp [freshVariables, Term.occursIn]⟩]
 
 theorem occursCheck_source :
     sourceActivation id noPrim noTest headOccurs [.var 0, .var 0] (Subst.id sig) 10 = none := by

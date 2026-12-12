@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.OSLF.Syntax.PresentationSemantics
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.OSLF.Syntax.PresentationSemantics
 
 /-!
 # The reflective calculus as a binding signature, and its communication schema
@@ -26,6 +28,8 @@ apply to it unchanged.
 The rule is recorded with its redex position, as a `PositionedRewrite`, so the
 data the generator reads is the data the rule supplies.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableConservativity
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableConservativity
 
 /-!
 # Original-arrow families in the equation-extended dependent presentation
@@ -8,6 +10,9 @@ extended-tree family readout retains a complete source inhabitant satisfying
 the supplied target index. Substitution acts on these families and their
 sections through the same full context quotient as the original functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

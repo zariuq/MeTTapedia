@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.HistoryContextControls
-import Mettapedia.GSLT.Distinction.HistoryCappedStage
-import Mettapedia.GSLT.Distinction.HistoryCoverageControls
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryContextControls
+public import Mettapedia.GSLT.Distinction.HistoryCappedStage
+public import Mettapedia.GSLT.Distinction.HistoryCoverageControls
 
 /-!
 # The multiset history instance as a host profile of the contextual model
@@ -38,6 +40,9 @@ that uses the multiset firing relation lists `Classical.choice`.
   failure one material value; the contextual model's exact kernel separates
   them under the signed readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

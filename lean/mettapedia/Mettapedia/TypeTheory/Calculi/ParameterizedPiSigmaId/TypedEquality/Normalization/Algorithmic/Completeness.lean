@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Instance
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Instance
 
 /-!
 # Completeness of the algorithmic equality
@@ -23,6 +25,8 @@ normalization model supplies for semantic constants
 and its agreement with the typed equality on typed terms, follow from it and
 from the facts about weak-head forms of types, whichever model supplies them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

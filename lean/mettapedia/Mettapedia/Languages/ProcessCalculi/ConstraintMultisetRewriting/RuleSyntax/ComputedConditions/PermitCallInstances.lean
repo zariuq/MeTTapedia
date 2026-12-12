@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.PermitCalls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.CallInstances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.PermitCalls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.CallInstances
 
 /-!
 # Rules that answer, and the call that asks once at instances
@@ -28,6 +30,9 @@ run of the call from there (`pred_waits`). At `item (s 5)` the function has the 
 with the permit of `tok`, a request at `cell 1` leaves a bag that is not related to the atomic bag: the row
 `tok` is no longer covered at the argument `2`, where the atomic evaluation may still fire.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Unifying
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Unifying
 
 /-!
 # The rules of PeTTa by two-way unification, and their runs
@@ -15,6 +17,8 @@ configuration; an uncaught fault is terminal too. A recoverable runtime-call
 fault instead takes its recovery step. Running out of fuel is the machine's
 `exhausted` outcome, never a derivation (`no_exhausted_derivation`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -401,7 +405,7 @@ theorem transition_step {registry : Program} {source target : Configuration}
   case data_enter bindings head arguments control notControl notCallable =>
     simp only [step, control]
     split <;> simp_all [sourceControlForm]
-    all_goals aesop
+    aesop
   case dynamic_native bindings callee supplied head control resolved native =>
     simp [step, control, resolved, partial?, native]
   case dynamic_equations bindings callee supplied head selected used control resolved notNative registered chosen =>
@@ -703,14 +707,16 @@ theorem step_transition {registry : Program} {source target : Configuration}
             simp_all only [Atom.expression.injEq]
             apply Transition.call_enter rfl _ (by assumption)
             simp only [sourceControlForm]
-            split <;> (simp only [Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at * <;> aesop)
+            split <;> simp only [Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at *
+            all_goals aesop
           · rename_i notCallable
             cases computed
             simp_all only [Atom.expression.injEq]
             subst_vars
             apply Transition.data_enter rfl _ (Bool.eq_false_iff.mpr notCallable)
             simp only [sourceControlForm]
-            split <;> (simp only [Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at * <;> aesop)
+            split <;> simp only [Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at *
+            all_goals aesop
         · rename_i scannedExpression scannedItems notLet notLetStar notCase notIf
             notCollapse notSuperpose notEmpty notQuote notMatch unheaded same
           have sameItems : items = scannedItems := Atom.expression.inj same
@@ -827,6 +833,51 @@ theorem run_succ_of_step (registry : Program) (fuel : Nat)
           · simp [step] at transition
           · simp only [run, transition]
       | _ => simp only [run, transition]
+
+namespace PreparedCondition
+
+/-- The caller at the return port, after the condition has already run. -/
+def source (caller : Configuration) (answers : List Answer) (yes no : Atom) : Configuration :=
+  { caller with control := .returned answers, frames := .branch yes no :: caller.frames }
+
+def selectedBody (answer : Answer) (yes no : Atom) : Control :=
+  .evaluate answer.bindings (if answer.value == Effects.boolean true then yes else no)
+
+/-- A single completed Boolean can select the authored body immediately. The
+condition's live store and its answer-local bindings both remain in use. -/
+def resume (caller : Configuration) (answer : Answer) (yes no : Atom) : Configuration :=
+  { caller with control := selectedBody answer yes no, frames := .sequence [] [] :: caller.frames }
+
+theorem entered_exact (registry : SpaceSemantics.Program) (caller : Configuration)
+    (answer : Answer) (yes no : Atom) (fuel : Nat) :
+    run registry (fuel + 2) (source caller [answer] yes no) =
+      run registry fuel (resume caller answer yes no) := by
+  let selected : Configuration := { caller with
+    control := .sequence [selectedBody answer yes no] [] }
+  have choose : step registry (source caller [answer] yes no) = some selected := rfl
+  have enter : step registry selected = some (resume caller answer yes no) := rfl
+  rw [show fuel + 2 = (fuel + 1) + 1 by rfl, run_succ_of_step _ _ _ _ choose,
+    run_succ_of_step _ _ _ _ enter]
+
+/-- A condition that produces no answer cannot pick either arm. -/
+theorem empty_selection (registry : SpaceSemantics.Program) (caller : Configuration)
+    (yes no : Atom) :
+    step registry (source caller [] yes no) = some { caller with control := .sequence [] [] } := rfl
+
+theorem ordered_selection (registry : SpaceSemantics.Program) (caller : Configuration)
+    (answers : List Answer) (yes no : Atom) :
+    step registry (source caller answers yes no) =
+      some { caller with
+        control := .sequence (answers.map fun answer => selectedBody answer yes no) [] } := rfl
+
+example (caller : Configuration) (yes no : Atom) :
+    (resume caller ⟨Effects.boolean true, [("x", .symbol "local")]⟩ yes no).control =
+      .evaluate [("x", .symbol "local")] yes := rfl
+
+example (caller : Configuration) (yes no : Atom) :
+    (resume caller ⟨Effects.boolean false, []⟩ yes no).control = .evaluate [] no := rfl
+
+end PreparedCondition
 
 theorem derivation_has_run {registry : Program} {source : Configuration} {result : Outcome}
     (derivation : Runs registry source result) :

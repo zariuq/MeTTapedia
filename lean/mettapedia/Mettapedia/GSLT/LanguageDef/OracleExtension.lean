@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Oracle libraries as a coGSLT-authored language-definition extension
@@ -18,6 +20,8 @@ empty names, duplicate declarations, and type references outside the base.
 Quotation is an exact section, while native realization remains a separate
 consumer of the admitted interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.OracleExtension
 
@@ -92,7 +96,7 @@ def oracleAuthoringGSLT : DeclarationAuthoringGSLT OracleDecl :=
 def oracleDocumentGSLT : GSLT :=
   oracleAuthoringGSLT.authoring.theory
 
-private def elaborateLibrary? (language : LanguageDef)
+def elaborateLibrary? (language : LanguageDef)
     (source : DeclarationDocument OracleSyntax) :
     Option (AdmittedLibrary language) :=
   let declarations := oracleCodec.elaborate source
@@ -101,7 +105,7 @@ private def elaborateLibrary? (language : LanguageDef)
   else
     none
 
-private def quoteLibrary (language : LanguageDef)
+def quoteLibrary (language : LanguageDef)
     (library : AdmittedLibrary language) :
     DeclarationDocument OracleSyntax :=
   oracleCodec.quote library.1
@@ -143,16 +147,16 @@ structure NativeRealization (language : LanguageDef)
 
 /-! ## Positive and negative canaries -/
 
-private def exampleLanguage : LanguageDef :=
+def exampleLanguage : LanguageDef :=
   { LanguageDef.empty "oracle-example" with
     types := [TypeDecl.plain "Term", TypeDecl.plain "Truth"] }
 
-private def truthOracle : OracleDecl :=
+def truthOracle : OracleDecl :=
   { name := "truth"
     argTypes := [.base "Term"]
     resultType := .base "Truth" }
 
-private def truthLibrary : AdmittedLibrary exampleLanguage :=
+def truthLibrary : AdmittedLibrary exampleLanguage :=
   ⟨[truthOracle], by decide⟩
 
 /-- Positive: an admitted declaration quotes and elaborates back to the same
@@ -175,13 +179,13 @@ example :
     LibraryAdmissible exampleLanguage [truthOracle, truthOracle] = false := by
   decide
 
-private def noOracleLibrary : AdmittedLibrary exampleLanguage :=
+def noOracleLibrary : AdmittedLibrary exampleLanguage :=
   ⟨[], by decide⟩
 
-private def noOracleAttached : layer.Total :=
+def noOracleAttached : layer.Total :=
   layer.attach exampleLanguage noOracleLibrary
 
-private def truthOracleAttached : layer.Total :=
+def truthOracleAttached : layer.Total :=
   layer.attach exampleLanguage truthLibrary
 
 /-- The oracle library is genuine extension data: erasing it leaves the same

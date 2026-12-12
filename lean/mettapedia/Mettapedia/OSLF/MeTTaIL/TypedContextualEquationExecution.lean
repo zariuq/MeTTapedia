@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
 
 /-!
 # Conditional execution at licensed typed occurrence sites
@@ -16,6 +18,9 @@ slot is reduction-active, nor a complete site generator for every language.
 Concrete admitted profiles construct their finite site families and earn
 coverage separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

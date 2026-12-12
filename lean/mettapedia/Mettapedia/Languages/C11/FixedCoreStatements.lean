@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.FixedCore
+module
+
+public import Mettapedia.Languages.C11.FixedCore
 
 /-!
 # The fixed C core: statements, lifetimes, calls, allocation and interaction
@@ -17,6 +19,9 @@ object, and whether an allocation succeeds. The executable step receives them as
 an explicit `Choice`; the independent judgment allows every admissible choice.
 Object layouts are the selected ABI's, supplied as a parameter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

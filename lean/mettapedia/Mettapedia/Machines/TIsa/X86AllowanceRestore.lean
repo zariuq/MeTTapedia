@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.X86Sub1Exit
+module
+
+public import Mettapedia.Machines.TIsa.X86Sub1Exit
+
+@[expose] public section
 
 /-!
 # Restoring six saved registers from a prepared native frame
@@ -117,3 +121,5 @@ theorem restores (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
   exact X86Stack.pop_value native 5 entry.rbp entry.stack (address entry.code.toInt 1)
 
 end Mettapedia.Machines.TIsa.X86AllowanceRestore
+
+end

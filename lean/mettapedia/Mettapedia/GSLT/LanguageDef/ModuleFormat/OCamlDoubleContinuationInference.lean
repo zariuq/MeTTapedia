@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
-import Mettapedia.OSLF.MeTTaIL.GeneralEmptyContextInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralEmptyContextInference
 
 /-! Branch and let continuations retain two closed payloads before their
 shared environment/continuation captures. Actual grammar descent fixes
 those capture sorts and positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiteralBlock
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveLeaf
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiteralBlock
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveLeaf
 
 /-!
 # Reinitialize a resolver workspace without copying the graph
@@ -9,6 +11,9 @@ alternative. A new attempt installs its lengths, empty
 binding trail, and original rooted operands. Stale records
 outside these lengths are not read or cleared.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2800000

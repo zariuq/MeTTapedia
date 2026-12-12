@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeEndpointRegularity
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeEndpointRegularity
 
 /-!
 # Native generation for elimination typing and conditional actions
@@ -11,6 +13,9 @@ An empty action yields an ordered chain of actual type-equality receipts or
 an empty chain. The latter requires no formation premise. Applying a chain
 to existing typing/equality evidence performs the native conversion rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

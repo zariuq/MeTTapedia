@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
-import Mettapedia.Languages.TuringMachine.UniversalTable
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
+public import Mettapedia.Languages.TuringMachine.UniversalTable
 
 /-!
 # Turing tables in the shared GSLT-IL execution boundary
@@ -15,6 +17,9 @@ and its numbered input family remains undecidable. Unknown stages are inert.
 This module does not claim preservation of arbitrary ambient contexts or a
 particular C implementation of the relation interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

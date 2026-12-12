@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigma
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigma
 
 /-!
 # Typed opening and abstraction at a supplied dependent Pi annotation
@@ -9,6 +11,8 @@ metadata are retained. Fresh application and abstraction compute directly on
 syntax. Beta, eta, congruence, and reindexing use the native typed judgment;
 no normalization, closed inhabitant, or choice of a new universe is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

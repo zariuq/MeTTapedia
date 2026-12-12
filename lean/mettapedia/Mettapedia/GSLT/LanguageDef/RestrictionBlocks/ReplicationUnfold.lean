@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMolecules
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMolecules
 
 /-!
 # Unfolding a replication
@@ -9,6 +11,9 @@ a block that is no replication is a copy of its replicated molecule beside the b
 beside its replicated molecules reads canonically as the replicated molecules alone (`normal_par_replicatedOf`):
 `P | !P = !P` on canonical blocks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

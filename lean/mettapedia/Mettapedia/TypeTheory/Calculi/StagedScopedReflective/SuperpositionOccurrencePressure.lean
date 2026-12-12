@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.MultiscaleGoal
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
+module
+
+public import Mettapedia.Cybernetics.MultiscaleGoal
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
 
 /-!
 # Occurrence pressure on staged-reflective superposition typing
@@ -19,6 +21,9 @@ occurrence fibre could all satisfy the demonstrated requirement.  What is
 ruled out is relying on the current branch type alone wherever multiplicity
 is semantically observable.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

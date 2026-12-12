@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OutcomeContract
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OutcomeContract
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
+import all Init.Prelude
 
 /-!
 # cumulative-tower candidate's authority metatheory as ordinary indexed data
@@ -18,6 +21,9 @@ contextual universe codes, and raw subject preservation remain later layers.
 Keeping those boundaries explicit prevents either a semantic model or a
 formed candidate from masquerading as checked computational authority.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Free-name substitution and locally nameless binders
@@ -8,6 +10,8 @@ commutes with disjoint binders; freshening a binder protects a colliding
 replacement. These laws apply to raw patterns without explicit substitutions,
 whose execution would otherwise change the constructor structure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.Substitution
 

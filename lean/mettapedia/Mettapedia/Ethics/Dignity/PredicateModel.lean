@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.Core
+module
+
+public import Mettapedia.Ethics.Core
 
 /-!
 # A predicate-parametrized dignity model
@@ -9,6 +11,8 @@ its elementary logical consequences; a substantive account of dignity must
 justify the chosen predicate and connect it to an articulated ethical theory.
 The public `Ethics.Dignity` module retains that open theory boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 universe u v

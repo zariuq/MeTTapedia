@@ -1,10 +1,14 @@
-import Mettapedia.Languages.CHR.MachineTick
+module
+
+public import Mettapedia.Languages.CHR.MachineTick
 
 /-! Seed identifiers and publication. The machine posts the seeds in order;
 the `k`-th posted identifier names the occurrence of the `k`-th seed, and an
 occurrence with that identifier, while stored, is that seed's constraint.
 Every other stored occurrence is new. Operational steps keep or drop stored
 occurrences, or add ones with fresh identifiers. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

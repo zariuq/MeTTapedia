@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.Computability.PNP.NoThreadingLemma
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Computability.PNP.NoThreadingLemma
 
 /-!
 # Coarse-projection obstruction for the PNP steelman
@@ -17,6 +19,8 @@ conditioning only on the coarse `(z, a_i)` statistic.  The checked content is:
 The final ensemble-level statement keeps the two open inputs explicit:
 `EnsembleCoarseNeutral` and `StarSWImpliesSeparation`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

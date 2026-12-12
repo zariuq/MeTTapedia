@@ -8,7 +8,12 @@ Trusted boundary: none
 Main exports:
   SpinedPostFailureFrontierPayloadResourceRelatesAt.activateSelectedHead
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionFailurePayloadTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionFailurePayloadTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCurrentSessionPostFailureActivationBridge
 

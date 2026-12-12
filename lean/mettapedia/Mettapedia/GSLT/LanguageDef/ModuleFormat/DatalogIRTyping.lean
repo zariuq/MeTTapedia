@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIR
-import Mettapedia.Languages.Datalog.IRCodec
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mathlib.Tactic.FinCases
-import Mathlib.Data.Fintype.Fin
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIR
+public import Mettapedia.Languages.Datalog.IRCodec
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fintype.Fin
 
 /-! Declared primitive carriers type compact semantic IR payloads directly.
 This bridge uses the shared carrier judgment; selecting a native realization
 for that judgment is a separate executor obligation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

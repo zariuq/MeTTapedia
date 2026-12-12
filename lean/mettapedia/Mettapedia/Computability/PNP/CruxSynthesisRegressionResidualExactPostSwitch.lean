@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchActiveOrbit
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchFork
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchActiveOrbit
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchFork
 
 /-!
 # Regression checks for PNP residual-side-information anchors: exact post-switch active-orbit residual package checks
@@ -9,6 +11,8 @@ This module is part of the decomposed residual-side-information regression
 ledger.  It keeps the historical `CruxSynthesisRegression` theorem namespace
 while separating residual-anchor checks by mathematical role.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

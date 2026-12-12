@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
 
 /-!
 # Canonical value-ID query compilation
@@ -16,6 +19,8 @@ semantic equality: the round-trip law says that the exact value lookup owns
 that judgment.  A physical implementation must additionally validate the raw
 column and ID bounds before entering the typed model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CanonicalValueIdQueryCompilation
 
@@ -36,7 +41,8 @@ inductive Operand (Value : Type uValue) where
   | encoded (value : Value)
   | literal (value : Value)
   | sourceColumn (column : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CanonicalValueIdQueryCompilation.Operand
 
 /-- Decidable local recognizer for the direct-ID fragment. -/
 def directColumn? : Operand Value → Option Nat
@@ -471,7 +477,8 @@ inductive WitnessValue where
   | equationBody
   | hornClause
   | missing
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CanonicalValueIdQueryCompilation.WitnessValue
 
 inductive WitnessId where
   | assertionId
@@ -479,7 +486,8 @@ inductive WitnessId where
   | equationHeadId
   | equationBodyId
   | hornClauseId
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CanonicalValueIdQueryCompilation.WitnessId
 
 def witnessDecode : WitnessId → WitnessValue
   | .assertionId => .assertion

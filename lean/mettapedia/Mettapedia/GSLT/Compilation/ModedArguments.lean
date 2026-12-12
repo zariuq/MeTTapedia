@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # A mode is a faithful split of the original relation columns
@@ -8,6 +10,8 @@ order is retained within each side and the mask fixes their original
 positions. A short mask, missing field, or leftover field is refused.
 There is no prefix-only restriction or loss of alignment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixUnification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixUnification
 
 /-! # The existing first-order checks on a prefix of a round
 The occurrence name is its entry ID or its make number, never its term
 value. Two equal atoms at different live IDs give two elements of the
 observation. Guard semantics is the existing first-order licence. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixGuards
 open Mettapedia.Logic.LP
 open RoundPrefixView RoundPrefixUnification

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalExecPrefixOrder
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalExecPrefixOrder
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

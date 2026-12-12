@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointInventory
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointInventory
+public import Std.Data.HashMap.Lemmas
 
 /-! # Check the provenance of the scope numbers in a live request
 Index by original, unique allocation ticket. The same index may be used
 for another ordering of those events, but the availability test must be
 made in that ordering. A missing original is not an empty footprint. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Activations
 open Mettapedia.OSLF.Binding

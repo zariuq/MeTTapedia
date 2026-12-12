@@ -1,0 +1,4 @@
+Strategy CallByName for Lambda {
+  Value { Lam(_); Ok; }
+  Eval { seq App(function); }
+}

@@ -1,8 +1,18 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxHeightBound
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxHeightBound
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+
+import all Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxHeightBound
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+
+@[expose] public section
 
 /-!
 # MM2 CST to canonical atom semantics
@@ -45,11 +55,11 @@ inductive ElaborationOutcome where
   | malformedCST
   deriving Repr, DecidableEq
 
-private inductive ElaborationError where
+inductive ElaborationError where
   | malformedCST
   deriving Repr, DecidableEq
 
-private inductive Attribute where
+inductive Attribute where
   | terminal (codepoints : List Nat)
   | unit
   | scalar (codepoint : Nat)
@@ -68,7 +78,7 @@ private theorem codepointsToString_112 : codepointsToString [112] = "p" := by
 private theorem codepointsToString_120 : codepointsToString [120] = "x" := by
   apply String.toList_injective; simp [codepointsToString]
 
-private def lexicalScalar? (className : String)
+def lexicalScalar? (className : String)
     (children : List Attribute) : Option Nat :=
   match children with
   | [.terminal [codepoint]] =>
@@ -78,7 +88,7 @@ private def lexicalScalar? (className : String)
         none
   | _ => none
 
-private def elaborateLexicalNode? (label : String)
+def elaborateLexicalNode? (label : String)
     (children : List Attribute) : Option Attribute :=
   let className? :=
     match label with
@@ -95,7 +105,7 @@ private def elaborateLexicalNode? (label : String)
   | none => none
   | some className => (lexicalScalar? className children).map .scalar
 
-private def elaborateNode (label : String)
+def elaborateNode (label : String)
     (children : List Attribute) : Except ElaborationError Attribute :=
   match elaborateLexicalNode? label children with
   | some lexical => .ok lexical
@@ -152,7 +162,7 @@ private def elaborateNode (label : String)
     | _, _ => .error .malformedCST
 
 mutual
-  private def elaborateTrees :
+  def elaborateTrees :
       List CST → Except ElaborationError (List Attribute)
     | [] => .ok []
     | tree :: trees =>
@@ -163,7 +173,7 @@ mutual
             | .error error => .error error
             | .ok tail => .ok (head :: tail)
 
-  private def elaborateTree : CST → Except ElaborationError Attribute
+  def elaborateTree : CST → Except ElaborationError Attribute
     | .terminal codepoints _ _ => .ok (.terminal codepoints)
     | .node label _ _ children =>
         match elaborateTrees children with
@@ -171,12 +181,12 @@ mutual
         | .ok attributes => elaborateNode label attributes
 end
 
-private def finishAttribute : Attribute → ElaborationOutcome
+def finishAttribute : Attribute → ElaborationOutcome
   | .program atoms =>
       if programSafe atoms then .program atoms else .unsupportedRepresentation
   | _ => .malformedCST
 
-private def finishElaboration :
+def finishElaboration :
     Except ElaborationError Attribute → ElaborationOutcome
   | .ok result => finishAttribute result
   | .error _ => .malformedCST
@@ -247,34 +257,34 @@ def canonicalProgramScalars : List Atom → List Nat
   | atom :: rest => canonicalAtomScalars atom ++ 10 ::
       canonicalProgramScalars rest
 
-private def canonicalNode (label : String) (start stop : Nat)
+def canonicalNode (label : String) (start stop : Nat)
     (children : List CST := []) : CST :=
   .node label start stop children
 
-private def canonicalLexical (label : String) (character : Char)
+def canonicalLexical (label : String) (character : Char)
     (start : Nat) : CST :=
   canonicalNode label start (start + 1)
     [.terminal [character.toNat] start (start + 1)]
 
-private def canonicalGapEmpty (cursor : Nat) : CST :=
+def canonicalGapEmpty (cursor : Nat) : CST :=
   canonicalNode "mm2:gap-empty" cursor cursor
 
-private def canonicalFinalGapEmpty (cursor : Nat) : CST :=
+def canonicalFinalGapEmpty (cursor : Nat) : CST :=
   canonicalNode "mm2:final-gap-regular" cursor cursor
     [canonicalGapEmpty cursor]
 
-private def canonicalWhitespaceGap (character : Char)
+def canonicalWhitespaceGap (character : Char)
     (cursor : Nat) : CST :=
   canonicalNode "mm2:gap-cons" cursor (cursor + 1)
     [canonicalNode "mm2:gap-whitespace" cursor (cursor + 1)
       [canonicalLexical "mm2:lex-whitespace" character cursor],
      canonicalGapEmpty (cursor + 1)]
 
-private def canonicalFinalLineFeedGap (cursor : Nat) : CST :=
+def canonicalFinalLineFeedGap (cursor : Nat) : CST :=
   canonicalNode "mm2:final-gap-regular" cursor (cursor + 1)
     [canonicalWhitespaceGap '\n' cursor]
 
-private def canonicalBareTailCST : List Char → Nat → CST
+def canonicalBareTailCST : List Char → Nat → CST
   | [], cursor => canonicalNode "mm2:bare-tail-empty" cursor cursor
   | character :: rest, cursor =>
       canonicalNode "mm2:bare-tail-cons" cursor
@@ -282,7 +292,7 @@ private def canonicalBareTailCST : List Char → Nat → CST
         [canonicalLexical "mm2:lex-bare-char" character cursor,
          canonicalBareTailCST rest (cursor + 1)]
 
-private def canonicalVariableCharsCST : List Char → Nat → CST
+def canonicalVariableCharsCST : List Char → Nat → CST
   | [], cursor => canonicalNode "mm2:variable-chars-empty" cursor cursor
   | character :: rest, cursor =>
       canonicalNode "mm2:variable-chars-cons" cursor
@@ -341,7 +351,7 @@ mutual
                canonicalAtomsCST rest (atomStop + 1)]
 end
 
-private def canonicalProgramTailCST : List Atom → Nat → CST
+def canonicalProgramTailCST : List Atom → Nat → CST
   | [], cursor =>
       canonicalNode "mm2:program-empty" cursor (cursor + 1)
         [canonicalFinalLineFeedGap cursor]
@@ -1092,7 +1102,7 @@ theorem elaborateBranches_branch_local
 
 /-- Whether an atom CST ends with a delimiter of its own.  Expressions end
 with `)`, and quoted symbols end with an unescaped quotation mark. -/
-private def atomTreeRightDelimited : CST → Bool
+def atomTreeRightDelimited : CST → Bool
   | .node label _ _ children =>
       if label == "mm2:atom-expression" then true
       else if label == "mm2:atom-symbol" then
@@ -1104,18 +1114,18 @@ private def atomTreeRightDelimited : CST → Bool
 
 /-- An immediately following expression begins with `(`, which terminates an
 ordinary bare symbol or variable token without intervening whitespace. -/
-private def atomTreeStartsWithReaderDelimiter : CST → Bool
+def atomTreeStartsWithReaderDelimiter : CST → Bool
   | .node label _ _ _ => label == "mm2:atom-expression"
   | .terminal _ _ _ => false
 
-private def regularGapIsEmpty : CST → Bool
+def regularGapIsEmpty : CST → Bool
   | .node label _ _ _ => label == "mm2:gap-empty"
   | .terminal _ _ _ => false
 
 /-- A regular gap begins with a reader delimiter precisely when its first
 unit is whitespace.  A semicolon begins a comment only when the reader is
 already between tokens; it cannot terminate a preceding bare token. -/
-private def regularGapStartsWithWhitespace : CST → Bool
+def regularGapStartsWithWhitespace : CST → Bool
   | .node label _ _ children =>
       if label == "mm2:gap-cons" then
         match children with
@@ -1124,7 +1134,7 @@ private def regularGapStartsWithWhitespace : CST → Bool
       else false
   | .terminal _ _ _ => false
 
-private def finalGapIsEmpty : CST → Bool
+def finalGapIsEmpty : CST → Bool
   | .node label _ _ children =>
       if label == "mm2:final-gap-regular" then
         match children with
@@ -1133,7 +1143,7 @@ private def finalGapIsEmpty : CST → Bool
       else false
   | .terminal _ _ _ => false
 
-private def finalGapStartsWithWhitespace : CST → Bool
+def finalGapStartsWithWhitespace : CST → Bool
   | .node label _ _ children =>
       if label == "mm2:final-gap-regular" ||
           label == "mm2:final-gap-comment" then
@@ -1143,16 +1153,16 @@ private def finalGapStartsWithWhitespace : CST → Bool
       else false
   | .terminal _ _ _ => false
 
-private def endBoundaryAdmitted (atom finalGap : CST) : Bool :=
+def endBoundaryAdmitted (atom finalGap : CST) : Bool :=
   atomTreeRightDelimited atom || finalGapIsEmpty finalGap ||
     finalGapStartsWithWhitespace finalGap
 
-private def followingBoundaryAdmitted (atom gap nextAtom : CST) : Bool :=
+def followingBoundaryAdmitted (atom gap nextAtom : CST) : Bool :=
   atomTreeRightDelimited atom || regularGapStartsWithWhitespace gap ||
     atomTreeStartsWithReaderDelimiter nextAtom
 
 /-- Boundary check for one top-level atom and the recursive program tail. -/
-private def programBoundaryAdmitted (atom rest : CST) : Bool :=
+def programBoundaryAdmitted (atom rest : CST) : Bool :=
   match rest with
   | .node label _ _ children =>
       if label == "mm2:program-empty" then
@@ -1167,7 +1177,7 @@ private def programBoundaryAdmitted (atom rest : CST) : Bool :=
   | .terminal _ _ _ => false
 
 /-- Boundary check for one expression-body atom and the recursive atom tail. -/
-private def atomsBoundaryAdmitted (atom gap rest : CST) : Bool :=
+def atomsBoundaryAdmitted (atom gap rest : CST) : Bool :=
   match rest with
   | .node label _ _ children =>
       if label == "mm2:atoms-empty" then
@@ -1523,13 +1533,13 @@ theorem render_parse_execution_commutes
 
 /-! ## Exact parser and lowering canaries -/
 
-private def lexical (label : String) (codepoint start : Nat) : CST :=
+def lexical (label : String) (codepoint start : Nat) : CST :=
   canonicalNode label start (start + 1) [.terminal [codepoint] start (start + 1)]
 
-private def emptyProgramTree : CST :=
+def emptyProgramTree : CST :=
   canonicalNode "mm2:program-empty" 0 0 [canonicalFinalGapEmpty 0]
 
-private def emptyExpressionTree : CST :=
+def emptyExpressionTree : CST :=
   canonicalNode "mm2:program-cons" 0 2
     [canonicalGapEmpty 0,
      canonicalNode "mm2:atom-expression" 0 2
@@ -1537,7 +1547,7 @@ private def emptyExpressionTree : CST :=
          [canonicalGapEmpty 1, canonicalNode "mm2:atoms-empty" 1 1]],
      canonicalNode "mm2:program-empty" 2 2 [canonicalFinalGapEmpty 2]]
 
-private def pVariableXTree : CST :=
+def pVariableXTree : CST :=
   canonicalNode "mm2:program-cons" 0 6
     [canonicalGapEmpty 0,
      canonicalNode "mm2:atom-expression" 0 6
@@ -1587,7 +1597,7 @@ theorem symbol_variable_expression_elaborates_exactly :
     decide]
   simp
 
-private def emptyVariableTree : CST :=
+def emptyVariableTree : CST :=
   canonicalNode "mm2:program-cons" 0 1
     [canonicalGapEmpty 0,
      canonicalNode "mm2:atom-variable" 0 1
@@ -1600,13 +1610,13 @@ and canonical lowering preserves that exact atom. -/
 theorem empty_variable_elaborates_exactly :
     elaborateRootCST emptyVariableTree = .program [.var ""] := rfl
 
-private def malformedProgramTree : CST :=
+def malformedProgramTree : CST :=
   canonicalNode "mm2:program-empty" 0 0 []
 
 theorem malformed_program_tree_is_rejected :
     elaborateRootCST malformedProgramTree = .malformedCST := rfl
 
-private def eofCommentPTree : CST :=
+def eofCommentPTree : CST :=
   canonicalNode "mm2:program-empty" 0 2
     [canonicalNode "mm2:final-gap-comment" 0 2
       [canonicalGapEmpty 0,
@@ -1649,7 +1659,7 @@ theorem generated_parser_empty_program_has_semantic_derivation :
       emptyProgramTree) :=
   derivation_of_enumerated generated_parser_accepts_empty_program
 
-private def emptyExpressionInput : List Nat := [40, 41]
+def emptyExpressionInput : List Nat := [40, 41]
 
 theorem generated_parser_accepts_empty_expression :
     ∃ row ∈ enumerateRootWithin 11 mm2ParserProfile mm2ParserPackPlan
@@ -1662,7 +1672,7 @@ theorem generated_parser_empty_expression_has_semantic_derivation :
       emptyExpressionInput emptyExpressionTree) :=
   derivation_of_enumerated generated_parser_accepts_empty_expression
 
-private def pVariableXInput : List Nat := [40, 112, 32, 36, 120, 41]
+def pVariableXInput : List Nat := [40, 112, 32, 36, 120, 41]
 
 theorem generated_parser_accepts_symbol_variable_expression :
     ∃ row ∈ enumerateRootWithin 28 mm2ParserProfile mm2ParserPackPlan
@@ -1682,7 +1692,7 @@ theorem generated_symbol_variable_expression_is_admitted :
     tokenBoundaries := by rw [treeExact]; decide +kernel
     lowering := treeExact ▸ symbol_variable_expression_elaborates_exactly }⟩
 
-private def eofCommentPInput : List Nat := [59, 112]
+def eofCommentPInput : List Nat := [59, 112]
 
 theorem generated_parser_keeps_eof_comment_tail_inert :
     ∃ row ∈ enumerateRootWithin 14 mm2ParserProfile mm2ParserPackPlan
@@ -1696,11 +1706,11 @@ theorem generated_eof_comment_cannot_expose_code :
       elaborateRootCST row.tree ≠ .program [.symbol "p"] := by
   decide +kernel
 
-private def generatedTreesWithin (fuel : Nat) (input : List Nat) : List CST :=
+def generatedTreesWithin (fuel : Nat) (input : List Nat) : List CST :=
   (enumerateRootWithin fuel mm2ParserProfile mm2ParserPackPlan input).map
     fun row => row.tree
 
-private def pDollarXInput : List Nat := [112, 36, 120]
+def pDollarXInput : List Nat := [112, 36, 120]
 
 /-- The underlying scannerless grammar deliberately retains all physical
 parses.  Without reader-token admission, `p$x` has four distinct atom
@@ -1718,7 +1728,7 @@ theorem generated_pDollarX_is_unique_after_boundary_admission :
       .unique [.symbol "p$x"] := by
   decide +kernel
 
-private def pSemicolonXInput : List Nat := [112, 59, 120]
+def pSemicolonXInput : List Nat := [112, 59, 120]
 
 /-- A semicolon inside a bare token is not retroactively a comment boundary.
 The admitted parser therefore agrees with the ordinary reader on `p;x`. -/
@@ -1778,3 +1788,5 @@ theorem missing_right_parenthesis_has_no_bounded_parse :
 #print axioms missing_right_parenthesis_has_no_bounded_parse
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxSemantics
+
+end

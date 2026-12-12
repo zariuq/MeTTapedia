@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.PaidProbeCampaign
+module
+
+public import Mettapedia.GSLT.Causality.PaidProbeCampaign
 
 /-!
 # Fully supplied and affordable campaigns complete their actual tests
@@ -9,6 +11,8 @@ price fits the initial purse, the completed controller emits one actual
 response per request and spends exactly that total. All intermediate purses
 are supplied by the retained real occurrence ledgers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

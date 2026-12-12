@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.HenkinInstitutionDerivation
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.HenkinInstitutionDerivation
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Discriminators for the fixed-base Henkin institution
@@ -11,6 +13,8 @@ the same, while an extensional source model keeps their interpretations
 distinct.  Thus arbitrary signature maps are institution morphisms without
 silently becoming conservative embeddings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

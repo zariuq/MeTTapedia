@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledRowOrigin
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledRowOrigin
 
 /-! Constructor-specific inverses for every prepared administrative family.
 These classify actual root firings; no rule-selection oracle is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

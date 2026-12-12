@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Emission
-import Mettapedia.Logic.DerivationGraph
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Emission
+public import Mettapedia.Logic.DerivationGraph
 
 /-!
 # Finite rule presentations on the shared derivation-graph machine
@@ -9,6 +11,9 @@ occurrence. It connects the generated indexed derivations and the existing
 judgment-table checker to the generic chronological graph replay. It does not
 identify different source calculi or confer native authority on ordinary data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

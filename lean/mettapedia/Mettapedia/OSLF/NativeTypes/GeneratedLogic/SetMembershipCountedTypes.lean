@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTypes
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTypes
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
 
 /-!
 # Types that count members up to a cap
@@ -25,6 +27,9 @@ each type:
   of its other members from a rich stage (`exists_container_counted`), and some set has a formula of the closure
   exactly when some set of a rich stage has it (`sometimeBefore_iff_rich`, `someOf_iff_rich` and their duals).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

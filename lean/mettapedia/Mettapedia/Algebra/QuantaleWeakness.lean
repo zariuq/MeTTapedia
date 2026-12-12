@@ -38,8 +38,8 @@ module
 
 public import Mathlib.Algebra.Order.Quantale
 public import Mathlib.Order.Hom.CompleteLattice
-public import Mathlib.Data.ENNReal.Basic
-public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Basic.ENNReal.Basic
+public import Mathlib.Basic.ENNReal.Inv
 public import Mathlib.Order.CompleteBooleanAlgebra
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Fintype.Basic

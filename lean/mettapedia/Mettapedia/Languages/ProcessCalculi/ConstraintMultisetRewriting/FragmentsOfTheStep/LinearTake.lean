@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.GroundFirings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.GroundFirings
 
 /-!
 # Linear take: monotone under union, and independent firings interchange
@@ -21,6 +23,9 @@ equality: no absence and no count. It may take, read, make and tell.
   absent) and a maker of `U` have non-interfering footprints, run in one order, and not in the other.
   With `Composition.absence_not_monotone`, absence also breaks monotonicity under union.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

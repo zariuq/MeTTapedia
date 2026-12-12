@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchange
 
 /-!
 # Declaration-shape observations of actual helper executions
@@ -8,6 +10,8 @@ names. It preserves the ordered input/output sorts of every helper. This
 observation therefore compares histories without assuming any identity
 normalization of the native result isomorphisms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

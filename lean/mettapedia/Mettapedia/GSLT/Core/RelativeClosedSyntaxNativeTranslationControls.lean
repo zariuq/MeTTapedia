@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeExtension
-import Mettapedia.GSLT.Core.RelativeClosedSyntaxTranslationBaseControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeExtension
+public import Mettapedia.GSLT.Core.RelativeClosedSyntaxTranslationBaseControls
 
 /-!
 # Complete data readouts of an actual coded weak native augmentation
@@ -10,6 +12,9 @@ independent fresh Boolean data and actual negation arrow. Its full semantic
 arrow is compared before reading either supplied value; replacing its
 complete output by a constant is rejected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

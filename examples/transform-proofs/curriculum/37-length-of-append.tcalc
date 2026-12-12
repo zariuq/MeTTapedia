@@ -1,0 +1,3 @@
+; Keep ys fixed when the induction passes to the tail of xs.
+(given xs List) (given ys List)
+(prove length-append (= (len (append xs ys)) (+ (len xs) (len ys))) (induct xs))

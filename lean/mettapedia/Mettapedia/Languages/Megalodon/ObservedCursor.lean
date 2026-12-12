@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.RuleObservation
-import Mettapedia.Languages.Megalodon.BudgetIndependent
+module
+
+public import Mettapedia.Languages.Megalodon.RuleObservation
+public import Mettapedia.Languages.Megalodon.BudgetIndependent
+
+@[expose] public section
 
 /-!
 # Resumable checking with distinct resource outcomes
@@ -214,3 +218,5 @@ theorem finished_has_no_suffix {Origin : Type} (environment : Environment) (fuel
           all_goals cases finished
 
 end Mettapedia.Languages.Megalodon.ObservedCursor
+
+end

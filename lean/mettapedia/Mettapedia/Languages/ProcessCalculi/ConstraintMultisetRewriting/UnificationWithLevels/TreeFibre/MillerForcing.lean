@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerOpening
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInstance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalEqualizer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerOpening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInstance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalEqualizer
 
 /-!
 # What a Miller equation forces, read by substitution
@@ -27,6 +29,9 @@ other local to an **inhabitant** of its universe (`Inhabitants`: a head typed in
   and a variable and a head have different supports (`equal_support`).
 * `locals_refute`: `λ ȳ. y_l ≐ λ ȳ. y_m` with `l ≠ m` has no solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

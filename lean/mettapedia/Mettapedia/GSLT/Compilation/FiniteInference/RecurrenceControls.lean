@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses
-import Mettapedia.GSLT.Compilation.FiniteInference.GaussianFirstPassage
-import Mettapedia.Logic.Relation.GeneralizedBuchi
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses
+public import Mettapedia.GSLT.Compilation.FiniteInference.GaussianFirstPassage
+public import Mettapedia.Logic.Relation.GeneralizedBuchi
 
 /-! # Support lassos and quantitative recurrence
 
@@ -8,6 +10,8 @@ At state zero each step either repeats or goes to the absorbing state
 one, each with probability one half. Repeating forever is a legal
 accepting lasso for one recurrence condition and violates the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteInference.RecurrenceControls

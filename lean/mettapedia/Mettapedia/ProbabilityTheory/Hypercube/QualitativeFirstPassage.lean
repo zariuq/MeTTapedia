@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteStopping
-import Mettapedia.Logic.Relation.FiniteReachability
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteStopping
+public import Mettapedia.Logic.Relation.FiniteReachability
 
 /-! # Qualitative first passage in a finite Markov chain
 
@@ -7,6 +9,8 @@ The probability of hitting by time n increases to a harmonic limit off
 the target. Its values zero and one can be detected from the positive
 edges of the stopped chain. Only states visited before a hit matter.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.QualitativeFirstPassage
 

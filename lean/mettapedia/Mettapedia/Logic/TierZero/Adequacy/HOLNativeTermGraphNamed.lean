@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
-import Mettapedia.Languages.HOLLight.InferenceAdapters
-import Mettapedia.Languages.OpenTheory.SourceBinding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
+public import Mettapedia.Languages.HOLLight.InferenceAdapters
+public import Mettapedia.Languages.OpenTheory.SourceBinding
 
 /-! # Named syntax and HOL Light's source-sensitive BETA instruction
 
@@ -9,6 +11,9 @@ keeps those spellings for primitive BETA. Each named child is entered as a
 standalone term before abstraction, so the valid reduct is already available
 at the child's canonical handle.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 

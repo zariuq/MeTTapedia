@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.ModuleSpace
-import Mettapedia.Machines.OrderedDependencyStore
-import Mettapedia.Machines.OrderedDependencyProjection
-import Mettapedia.Machines.OrderedDependencyOverlay
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+public import Mettapedia.Machines.OrderedDependencyStore
+public import Mettapedia.Machines.OrderedDependencyProjection
+public import Mettapedia.Machines.OrderedDependencyOverlay
 
 /-!
 # HE module observations and finite store notifications
@@ -14,6 +16,9 @@ An accepted read stamp after the executable store update algorithm preserves the
 existing ordered HE module observation, including its annotation lookups. This
 is an adapter theorem for the model, not a refinement proof for C execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

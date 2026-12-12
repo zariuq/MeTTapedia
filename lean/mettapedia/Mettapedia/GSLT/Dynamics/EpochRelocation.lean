@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.EpochScopedSweep
-import Mettapedia.Machines.MovingCollectionForwarding
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochScopedSweep
+public import Mettapedia.Machines.MovingCollectionForwarding
 
 /-!
 # Relocating one holder's private storage
@@ -10,6 +12,9 @@ The sweep chooses retired epochs from the same census that includes the holder's
 The result has exactly the relocated reachable graph of the swept universe, not just equal
 unfolded values. Other owners and shared epochs need no pointer rewrite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

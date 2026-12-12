@@ -1,7 +1,9 @@
-import Mettapedia.CognitiveArchitecture.RecurrentMindAgentBackpressure
-import Mettapedia.CognitiveArchitecture.RecurringValuedCostedPremiseService
-import Mettapedia.GSLT.Core.AgePrioritySchedule
-import Mettapedia.GSLT.Core.ResourceBackpressureScheduling
+module
+
+public import Mettapedia.CognitiveArchitecture.RecurrentMindAgentBackpressure
+public import Mettapedia.CognitiveArchitecture.RecurringValuedCostedPremiseService
+public import Mettapedia.GSLT.Core.AgePrioritySchedule
+public import Mettapedia.GSLT.Core.ResourceBackpressureScheduling
 
 /-!
 # Fair backpressure for a continually regenerating mind-agent portfolio
@@ -20,6 +22,9 @@ the foreground occurrence's debt when fresh background work arrives.  It is
 lawful as a complete occurrence permutation but is not the fairness witness.
 The separate FIFO age lane supplies that duty.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

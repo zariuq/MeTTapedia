@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
+public meta import Mettapedia.GSLT.Compilation.ModuleProgram
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
+-- the kernel decisions read elaborated equation rows, whose names carry their index
+-- (`Rename@0`, rendered by Nat.repr, which is not exposed upstream)
+import all Init.Data.Repr
 
 /-! # Source binder scope and the sort of a grammar field
 
@@ -9,6 +18,9 @@ A fixed abstraction slot expects a particular argument type. A function
 may also appear in a simple field of arrow type. Scope checking of the
 authored names precedes erasure even if the erased term has the right sort.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxHeartbeats 3000000
 set_option cbv.maxSteps 3000000
@@ -47,12 +59,14 @@ Module BinderRows {
   theory Fixed()
 }
 
-private def entry (theoryName : String) : ModuleData :=
+protected def entry (theoryName : String) : ModuleData :=
   { BinderRows.module with
     theories := BinderRows.module.theories.filter (fun t => t.name == "Grammar" || t.name == theoryName)
     entry := some ([theoryName],[]) }
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (entry)
 
-private def compiles (theoryName : String) := (ModuleProgram.compileAt [] (entry theoryName) (.base "A") []).toOption.isSome
+protected def compiles (theoryName : String) := (ModuleProgram.compileAt [] (entry theoryName) (.base "A") []).toOption.isSome
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (compiles)
 
 #guard ["Fixed","Curried","PairSpelling","SimpleArrow","Preserved"].all compiles
 #guard ["Scalar","TooMany","TooManyRight","PairOver"].all (fun theoryName => !compiles theoryName)
@@ -72,10 +86,12 @@ theorem simultaneous_at_fixed_slot {l : LanguageDef} {ctx : LanguageDef.WellSort
   intro h
   cases h
 
-private def sorted (theoryName : String) := (withEntry [] (entry theoryName) (fun n v => inferSorts (represent n v))).toOption
+protected def sorted (theoryName : String) := (withEntry [] (entry theoryName) (fun n v => inferSorts (represent n v))).toOption
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (sorted)
 
-private def checked (theoryName : String) : Option (Except CoreReduction.Failure Unit) := (sorted theoryName).map fun t =>
+protected def checked (theoryName : String) : Option (Except CoreReduction.Failure Unit) := (sorted theoryName).map fun t =>
   (CheckedBindingRead.install t.2.1.relationDeclarations t.1).map (fun _ => ())
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (checked)
 
 theorem lost_dependency :
     checked "Lost" = some (.error (.outOfScope "Go" "p" "x")) ∧ checked "Preserved" = some (.ok ()) := by decide_cbv
@@ -93,12 +109,15 @@ theorem erasure_loses_obligation :
       Uniform.CompiledGSLT.checks t.2.1.relationDeclarations t.1.eraseBinderMetadata (.base "A") []) = [true,true] := by
   decide_cbv
 
-private def row : RewriteRule :=
+protected def row : RewriteRule :=
   ⟨"Identity",[("p",.base "A")],[],.fvar "p",.fvar "p",none⟩
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (row)
 
-private def grammar : LanguageDef := ⟨"A",[⟨"A",.ast⟩],[],[],[]⟩
-private def explicitSpec : RuleBindingSpec :=
+protected def grammar : LanguageDef := ⟨"A",[⟨"A",.ast⟩],[],[],[]⟩
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (grammar)
+protected def explicitSpec : RuleBindingSpec :=
   ⟨[("p",[])],[⟨"p",.left,[],[]⟩,⟨"p",.right,[],[]⟩]⟩
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (explicitSpec)
 
 theorem explicit_when_names_erased :
     CheckedBindingRead.declaration .rewrite [] grammar {row with bindings := some explicitSpec} = .ok (some explicitSpec) ∧
@@ -163,13 +182,15 @@ private theorem publicFailure_of_read {theoryName : String} (accept : CoreReduct
     cases err <;> simp [publicFailure,ModuleProgram.compileAt,sourceFailure,h] at found ⊢
     assumption
 
-private def lostName : CoreReduction.Failure → Bool
+protected def lostName : CoreReduction.Failure → Bool
   | .outOfScope "Go" "p" "x" => true
   | _ => false
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (lostName)
 
-private def lostEquationName : CoreReduction.Failure → Bool
+protected def lostEquationName : CoreReduction.Failure → Bool
   | .outOfScope _ "p" "x" => true
   | _ => false
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (lostEquationName)
 
 private theorem read_lost : sourceFailure "Lost" = some (.outOfScope "Go" "p" "x") := by decide +kernel
 
@@ -184,10 +205,11 @@ theorem public_binding_gate :
   rw [read_lost]
   decide
 
-private def originalAndCore (m : ModuleData) : Option (RewriteRule × RewriteRule) := do
+protected def originalAndCore (m : ModuleData) : Option (RewriteRule × RewriteRule) := do
   let l ← (elaborate [] m).toOption
   let c ← l.toCore.toOption.map (·.language)
   return (← l.rewrites.head?, ← c.rewrites.head?)
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (originalAndCore)
 
 private def grown : LanguageDef := module_language_view% (elaborate [] (entry "AnonymousGrowth")).toOption
 private def grownCore : LanguageDef := module_language_view% (grown.toCore.toOption.map (·.language))
@@ -195,7 +217,8 @@ private def grownCore : LanguageDef := module_language_view% (grown.toCore.toOpt
 private theorem grown_loaded : (elaborate [] (entry "AnonymousGrowth")).toOption = some grown := by decide +kernel
 private theorem grown_core_loaded : grown.toCore.toOption.map (·.language) = some grownCore := by decide +kernel
 
-private def box (body : Pattern) : Pattern := .apply "Box" [.lambda none body]
+protected def box (body : Pattern) : Pattern := .apply "Box" [.lambda none body]
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (box)
 
 /-- At the new inner binder the current core uses the nearest anonymous
 position. Transport by ordinary capture instead keeps the old outer
@@ -212,14 +235,16 @@ theorem anonymous_occurrence_arguments :
   rw [grown_core_loaded]
   decide_cbv
 
-private def identitySpec : RuleBindingSpec :=
+protected def identitySpec : RuleBindingSpec :=
   ⟨[("p",[])],[⟨"p",.left,[0],[]⟩,⟨"p",.right,[0],[]⟩]⟩
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (identitySpec)
 
-private def identityModule : ModuleData :=
+protected def identityModule : ModuleData :=
   let tag : GrammarRule := {label := "Tag", category := "A", params := [.simple "p" (.base "A")], syntaxPattern := []}
   let identity : RewriteRule := ⟨"R",[("p",.base "A")],[],.apply "Tag" [.fvar "p"],.apply "Tag" [.fvar "p"],some identitySpec⟩
   { imports := [], name := "Annotated", theories := [⟨"T",[],.extend none [.types [⟨"A",.ast⟩],
         .terms [tag], .rewrites [identity]]⟩], entry := some (["T"],[]) }
+open Mettapedia.GSLT.Compilation.BindingAdmissionControls (identityModule)
 
 /-- An authored AST may explicitly supply exactly the capture convention.
 Both the elaborator and the standalone core retain its explicit evidence.

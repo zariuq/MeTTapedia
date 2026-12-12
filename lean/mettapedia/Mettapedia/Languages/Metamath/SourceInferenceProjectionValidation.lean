@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Metamath.SourceInferenceProjection
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
-import Mathlib.Data.List.Nodup
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.Metamath.SourceInferenceProjection
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+public import Mathlib.Data.List.Nodup
+public import Std.Data.String.ToNat
 
 /-!
 # Validation of source-generated inference languages
@@ -11,6 +13,9 @@ This module proves that passing those gates produces a contextually valid
 calculus language, so proof reflection can construct the required validated target
 rather than receive it from a caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

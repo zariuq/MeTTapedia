@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16Wire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16ValueRecovery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16Wire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16ValueRecovery
 
 /-! The actual word decoder combines bounded little-endian digits using
 exact integer multiplication and addition, preserving the compiler codec.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

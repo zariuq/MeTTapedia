@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.QueryLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.QueryLaws
 
 /-!
 # Binding by role: one generic elaboration
@@ -70,6 +72,8 @@ assigns every occurrence the slot the resolution predicts is not proved here;
 `arrow test`, `rel`; `LamMode.lexical` and `clause` are the frame policies of
 the same names (`RolesMeTTa` proves the elaborations equal).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Roles
 

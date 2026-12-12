@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadder
-import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadder
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
 
 /-!
 # Judgment boundaries over a contextual structure
@@ -13,6 +15,8 @@ For a simple type theory, the same interface uses its constant type families.
 No dependent object-language constructors or decision procedure are imposed by
 the interface. Rule modes and algorithmic admissibility are separate data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

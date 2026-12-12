@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ActualCausation
+module
+
+public import Mettapedia.GSLT.Causality.ActualCausation
 
 /-!
 # Degree of responsibility and blame on footprinted traces
@@ -47,6 +49,9 @@ on natural-number weights.
   Journal for the Philosophy of Science 66(2) (2015), 413–457 (normality
   ranking of witnesses).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -139,12 +144,12 @@ def searchDegree {α : Type} [DecidableEq α] (cands : List (List α))
 def properSubB {α : Type} [DecidableEq α] (Y X : List α) : Bool :=
   Y.all (fun i => decide (i ∈ X)) && X.any (fun i => decide (i ∉ Y))
 
-private def ac1Bool {Id Cell Value Channel : Type} [DecidableEq Id]
+def ac1Bool {Id Cell Value Channel : Type} [DecidableEq Id]
     (O : Occurrences Id Cell Value Channel) (actual : List Id)
     (initial : Store Id Cell Value) (φB : Store Id Cell Value → Bool) (X : List Id) : Bool :=
   !X.isEmpty && X.all (fun i => decide (i ∈ actual)) && φB (O.final actual initial)
 
-private def ac2Bool {Id Cell Value Channel : Type} [DecidableEq Id]
+def ac2Bool {Id Cell Value Channel : Type} [DecidableEq Id]
     (O : Occurrences Id Cell Value Channel) (actual : List Id)
     (initial : Store Id Cell Value) (φB : Store Id Cell Value → Bool)
     (alts : List (List Id)) (retainedB : List Id → List Id → Bool) (X : List Id) : Bool :=
@@ -155,7 +160,7 @@ private def ac2Bool {Id Cell Value Channel : Type} [DecidableEq Id]
         X.all (fun i => decide (i ∉ alt)) &&
         !φB (pinWrites O (fun i => decide (i ∈ pinned)) actual (O.final alt initial))
 
-private def ac3Bool {α : Type} [DecidableEq α] (ac1 ac2 : List α → Bool) (X : List α) : Bool :=
+def ac3Bool {α : Type} [DecidableEq α] (ac1 ac2 : List α → Bool) (X : List α) : Bool :=
   (subsets X).all fun Y => !properSubB Y X || !(ac1 Y && ac2 Y)
 
 /-! ## Late preemption: Suzy 1, Billy 0 -/

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaDispatcherExecution
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaNameEncoding
-import MettaHyperonFull.Proofs.IndexingComplete
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaDispatcherExecution
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaNameEncoding
+public import MettaHyperonFull.Proofs.IndexingComplete
+public import Mettapedia.Util.LinearHash
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.HypercubeHOLHub
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.TypeTheory.HypercubeHOLHub
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # LF formation profiles as MeTTa data
@@ -21,6 +23,9 @@ Conversion bubbles are separate inputs.  Serializing or joining a formation
 profile here grants no beta, eta, iota, delta, equality-reflection or logical
 authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -255,7 +260,7 @@ theorem coc_mettaKernelPrototype_join_encoded_refused :
       (encode mettaKernelKindResultPrototype) = none := by
   decide
 
-private def conflictingTypeAxiomProfile : Profile where
+def conflictingTypeAxiomProfile : Profile where
   sortAxiom
     | .type => some .type
     | .kind => none

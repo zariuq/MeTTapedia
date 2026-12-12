@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Logical observations of cells and flat blocks
@@ -17,6 +19,8 @@ numeric conversion, rational terms and matching modulo program equations need
 their own observation interpretations. No such feature is forbidden by the
 interface or silently treated as a rigid structural clash here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

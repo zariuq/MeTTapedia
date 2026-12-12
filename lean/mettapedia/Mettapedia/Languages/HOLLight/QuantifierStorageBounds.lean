@@ -1,7 +1,11 @@
-import Mettapedia.Languages.HOLLight.QuantifierExpansion
-import Mettapedia.Languages.HOLLight.StorageSize
-import Mettapedia.Languages.HOLLight.PrimitiveStorageBounds
-import Mettapedia.Languages.HOLLight.EqualityStorageBounds
+module
+
+public import Mettapedia.Languages.HOLLight.QuantifierExpansion
+public import Mettapedia.Languages.HOLLight.StorageSize
+public import Mettapedia.Languages.HOLLight.PrimitiveStorageBounds
+public import Mettapedia.Languages.HOLLight.EqualityStorageBounds
+
+@[expose] public section
 
 /-!
 # Stored payload bounds for universal-instantiation certificates

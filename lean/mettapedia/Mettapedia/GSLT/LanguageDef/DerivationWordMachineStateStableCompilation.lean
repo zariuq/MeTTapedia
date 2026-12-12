@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineFiniteExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineFiniteExecution
 
 /-!
 # State-stable compilation for the derivation word machine
@@ -12,6 +14,9 @@ The hypothesis is program-local.  It does not claim that the service is
 globally stateless: a different program may contain instructions which move
 the service state and require a larger proof-local state arena.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

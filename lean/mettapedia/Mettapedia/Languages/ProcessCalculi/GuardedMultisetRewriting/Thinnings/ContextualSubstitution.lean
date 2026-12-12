@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatterns
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ScopedApplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatterns
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ScopedApplication
 
 /-!
 # Substitution of contextual pattern interfaces
@@ -10,6 +12,8 @@ contexts. The existing sorted ABT substitution supplies binder lifting.
 The main law proves that instantiating a substituted contextual pattern is
 substituting its instance, for every permitted ambient substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

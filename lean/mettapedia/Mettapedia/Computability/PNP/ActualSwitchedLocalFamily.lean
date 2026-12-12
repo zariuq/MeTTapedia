@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ClockedKpolyActualGapClosure
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyActualGapClosure
 
 /-!
 # PNP grassroots: the actual switched local family interface
@@ -17,6 +19,8 @@ It then separates two facts:
 * the locality shape alone is insufficient, because it still permits the full
   Boolean rule family on the exact visible surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

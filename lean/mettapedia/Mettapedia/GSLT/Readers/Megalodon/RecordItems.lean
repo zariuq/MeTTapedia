@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Readers.Megalodon.RecordUnique
+module
+
+public import Mettapedia.GSLT.Readers.Megalodon.RecordUnique
 
 /-!
 # Every line of Megalodon's record is read as the line Megalodon printed
@@ -10,6 +12,9 @@ QEDWITHADMITS, or ADMITTED), as `megalodon.ml` prints them with `-sexprinfo`. Th
 Megalodon's printing of every line with the line's own tree (`Item.reads`, `Item.checks`), and that
 tree is the only one (`Item.reading_is_tree`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.RestrictionQuotientSearch
+module
+
+public import Mettapedia.GSLT.Compilation.RestrictionQuotientSearch
 
 /-! # Exact representative search for CCS and π reactions modulo structural equations
 
@@ -8,6 +10,9 @@ CCS explores the standard form directly. π enumerates the presentations
 of its replicated form before taking communications. A unit of search
 depth counts one such reaction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RestrictionQuotientSearch.Regions

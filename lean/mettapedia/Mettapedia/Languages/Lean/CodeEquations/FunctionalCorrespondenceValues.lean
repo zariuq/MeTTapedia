@@ -1,5 +1,7 @@
-import Mettapedia.Machines.FunctionalCorrespondenceRuns
-import Mettapedia.Languages.Lean.CodeEquations.Value
+module
+
+public import Mettapedia.Machines.FunctionalCorrespondenceRuns
+public import Mettapedia.Languages.Lean.CodeEquations.Value
 
 /-!
 # Complete source-machine values for differential execution
@@ -8,6 +10,8 @@ The observers retain control, environment, continuation, transition count
 and outcome. Display instances serve the generated kernel-checked equality
 controls; the PeTTa spelling follows the source constructor identities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.CodeEquations
 

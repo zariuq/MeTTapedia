@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
-import Mettapedia.Computability.PNP.V13ConditionalClash
-import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
+public import Mettapedia.Computability.PNP.V13ConditionalClash
+public import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+
+@[expose] public section
 
 /-!
 # PNP v15 legacy real-ensemble staging spine
@@ -14217,7 +14221,7 @@ theorem
 /-! Independent expected field sequences for the exact list audits below.
 These literals are kept separate from the construction's field tables. -/
 
-private abbrev expectedMechanicalEvidenceFields : List String :=
+abbrev expectedMechanicalEvidenceFields : List String :=
   [ "law",
     "transcript",
     "observerBit",
@@ -14232,7 +14236,7 @@ private abbrev expectedMechanicalEvidenceFields : List String :=
     "gaugeBound",
     "gaugePredicateTotal" ]
 
-private abbrev expectedStructuralTransferFields : List String :=
+abbrev expectedStructuralTransferFields : List String :=
   [ "singleMessage",
     "noPublicTargetTags",
     "atomCompleteness",
@@ -14240,14 +14244,14 @@ private abbrev expectedStructuralTransferFields : List String :=
     "admissibleHistories",
     "gaugePredicateTotalCarried" ]
 
-private abbrev expectedFrontierHypothesisFields : List String :=
+abbrev expectedFrontierHypothesisFields : List String :=
   [ "starSWHardness",
     "safeQSSM",
     "boundedGaugeIncidence",
     "boundaryMixing" ]
 
 /-- Ordered evidence fields shared by the real mechanical construction interfaces. -/
-private def realM4MechanicalEvidenceFieldNames : List String :=
+def realM4MechanicalEvidenceFieldNames : List String :=
   [ "law",
     "transcript",
     "observerBit",
@@ -14263,7 +14267,7 @@ private def realM4MechanicalEvidenceFieldNames : List String :=
     "gaugePredicateTotal" ]
 
 /-- Ordered structural witnesses transferred by the named mechanical interface. -/
-private def realM4StructuralTransferFieldNames : List String :=
+def realM4StructuralTransferFieldNames : List String :=
   [ "singleMessage",
     "noPublicTargetTags",
     "atomCompleteness",
@@ -14272,7 +14276,7 @@ private def realM4StructuralTransferFieldNames : List String :=
     "gaugePredicateTotalCarried" ]
 
 /-- The hardness and analytic hypotheses at the real v15/M4 frontier. -/
-private def realM4FrontierHypothesisNames : List String :=
+def realM4FrontierHypothesisNames : List String :=
   [ "starSWHardness",
     "safeQSSM",
     "boundedGaugeIncidence",
@@ -19922,3 +19926,5 @@ theorem realM4_deterministicReadoutOnly_counterexample :
       ambiguousAppendixDLockedCore_not_lockedMessageRigidity⟩
 
 end Mettapedia.Computability.PNP
+
+end

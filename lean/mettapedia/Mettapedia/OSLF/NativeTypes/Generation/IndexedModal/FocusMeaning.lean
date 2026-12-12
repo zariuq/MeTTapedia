@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.OriginLaws
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFocusChecking
-import Mettapedia.OSLF.NativeTypes.Modal.Rules
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.OriginLaws
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFocusChecking
+public import Mettapedia.OSLF.NativeTypes.Modal.Rules
 
 /-!
 # Source semantics of indexed contextual classifiers
@@ -12,6 +14,9 @@ selected declaration's complete source receipt and the actual local focus.
 The source specification below uses the independent firing judgment and
 scoped instantiation, without referring to a certificate checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

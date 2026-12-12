@@ -1,18 +1,28 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedBindingProjection
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.TerminalReadout
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.UnificationObservation
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.OrderedQueryReadout
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CICGuestBridge
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedAtomMatchTactic
-import MettaHyperonFull.Minimal.Stdlib
-import MettaHyperonFull.Operational.Properties
-import MettaHyperonFull.Proofs.Correspondence
-import MettaHyperonFull.Proofs.IndexingComplete
-import MettaHyperonFull.Proofs.Substitution
-import MettaHyperonFull.Proofs.TypeSoundness
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QuotedArgumentRows
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.StateObservation
-import Std.Data.HashMap.Lemmas
+module
+
+import all Init.Data.ToString.Name
+import Mathlib.Data.List.Nodup
+import all Init.Prelude
+meta import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CICGuestBridge
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedBindingProjection
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.TerminalReadout
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.UnificationObservation
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.OrderedQueryReadout
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CICGuestBridge
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedAtomMatchTactic
+public import MettaHyperonFull.Minimal.Stdlib
+public import MettaHyperonFull.Operational.Properties
+public import MettaHyperonFull.Proofs.Correspondence
+public import MettaHyperonFull.Proofs.IndexingComplete
+public import MettaHyperonFull.Proofs.Substitution
+public import MettaHyperonFull.Proofs.TypeSoundness
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QuotedArgumentRows
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.StateObservation
+public import Std.Data.HashMap.Lemmas
+meta import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedAtomMatchTactic
+
+@[expose] public section
+
 /-!
 # LeaTTa-backed DIndG artifact evaluator
 
@@ -307,8 +317,12 @@ theorem closedValueBindings_restrictBnd_of_resolve_closed
                 vars.contains x && vars.contains y
             | _ => false)
           b) := by
-    rw [hEqFilter]
-    exact ClosedValueBindings.nil
+    have closed : ClosedValueBindings _ :=
+      Eq.mpr (congrArg ClosedValueBindings hEqFilter) ClosedValueBindings.nil
+    refine Eq.mp (congrArg ClosedValueBindings ?_) closed
+    apply List.filter_congr
+    intro relation _
+    cases relation <;> rfl
   have hraw : ClosedValueBindings (restrictBndRaw vars b) := by
     unfold restrictBndRaw
     exact ClosedValueBindings.append hsolved heqsClosed
@@ -1512,7 +1526,7 @@ def nfQuery (sig : DIndGArtifactSig) (term : DIndGArtifactTerm) : Metta.Atom :=
   simp [nfQuery, mExpr, mSym, AtomFloatFree, sigAtom_floatFree,
     termAtom_floatFree]
 
-private def cicStage3IndGZeroRawRuntime : DIndGArtifactTerm :=
+def cicStage3IndGZeroRawRuntime : DIndGArtifactTerm :=
   .indG `nat [] (.srt .type) [] [] (.con `z)
 
 def inferQuery (sig : DIndGArtifactSig) (term : DIndGArtifactTerm) : Metta.Atom :=
@@ -1570,7 +1584,7 @@ private def convReadoutAfterNx
             , mBool false
             , mExpr "==" [nx, mVar "ny"] ] ] ]
 
-private def convReadoutAfterNxNamed
+def convReadoutAfterNxNamed
     (nyBinder : String)
     (sig : DIndGArtifactSig)
     (rawRight : DIndGArtifactTerm)
@@ -1586,7 +1600,7 @@ private def convReadoutAfterNxNamed
             , mBool false
             , mExpr "==" [nx, mVar nyBinder] ] ] ]
 
-private def convReadoutNamed
+def convReadoutNamed
     (nxBinder nyBinder : String)
     (sig : DIndGArtifactSig)
     (rawLeft rawRight : DIndGArtifactTerm) : Metta.Atom :=
@@ -1595,7 +1609,7 @@ private def convReadoutNamed
     , mExpr "nf" [sigAtom sig, termAtom rawLeft]
     , convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder) ]
 
-private def convReadoutAfterNxNy
+def convReadoutAfterNxNy
     (nx ny : Metta.Atom) : Metta.Atom :=
   mExpr "if"
     [ mExpr "is-bad" [nx]
@@ -2031,76 +2045,76 @@ def nfRootReadoutNameFree (sig : DIndGArtifactSig) : DIndGArtifactTerm → Metta
   | .lam rawDomain rawBody => nfLamReadout sig rawDomain rawBody
   | raw => termAtom raw
 
-private def nfPiRuleLhs : Metta.Atom :=
+def nfPiRuleLhs : Metta.Atom :=
   mExpr "nf" [mVar "sig", mExpr "Pi" [mVar "A", mVar "B"]]
 
-private def nfPiRuleRhs : Metta.Atom :=
+def nfPiRuleRhs : Metta.Atom :=
   mExpr "Pi"
     [ mExpr "nf" [mVar "sig", mVar "A"]
     , mExpr "nf" [mVar "sig", mVar "B"] ]
 
-private def nfPiRuleBindings
+def nfPiRuleBindings
     (sig : DIndGArtifactSig) (rawDomain rawBody : DIndGArtifactTerm) :
     Metta.Bindings :=
   [ Metta.BindingRel.val "A" (termAtom rawDomain)
   , Metta.BindingRel.val "B" (termAtom rawBody)
   , Metta.BindingRel.val "sig" (sigAtom sig) ]
 
-private def nfLamRuleLhs : Metta.Atom :=
+def nfLamRuleLhs : Metta.Atom :=
   mExpr "nf" [mVar "sig", mExpr "Lam" [mVar "A", mVar "b"]]
 
-private def nfLamRuleRhs : Metta.Atom :=
+def nfLamRuleRhs : Metta.Atom :=
   mExpr "Lam"
     [ mExpr "nf" [mVar "sig", mVar "A"]
     , mExpr "nf" [mVar "sig", mVar "b"] ]
 
-private def nfLamRuleBindings
+def nfLamRuleBindings
     (sig : DIndGArtifactSig) (rawDomain rawBody : DIndGArtifactTerm) :
     Metta.Bindings :=
   [ Metta.BindingRel.val "A" (termAtom rawDomain)
   , Metta.BindingRel.val "b" (termAtom rawBody)
   , Metta.BindingRel.val "sig" (sigAtom sig) ]
 
-private def nfVarRuleBindings (sig : DIndGArtifactSig) (k : Nat) :
+def nfVarRuleBindings (sig : DIndGArtifactSig) (k : Nat) :
     Metta.Bindings :=
   [ Metta.BindingRel.val "k" (mNat k)
   , Metta.BindingRel.val "sig" (sigAtom sig) ]
 
-private def nfSrtRuleBindings (sig : DIndGArtifactSig) (sort : DIndGArtifactSort) :
+def nfSrtRuleBindings (sig : DIndGArtifactSig) (sort : DIndGArtifactSort) :
     Metta.Bindings :=
   [ Metta.BindingRel.val "s" (sortAtom sort)
   , Metta.BindingRel.val "sig" (sigAtom sig) ]
 
-private def nfConRuleBindings (sig : DIndGArtifactSig)
+def nfConRuleBindings (sig : DIndGArtifactSig)
     (name : Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax.DeclName) :
     Metta.Bindings :=
   [ Metta.BindingRel.val "x" (declNameAtom name)
   , Metta.BindingRel.val "sig" (sigAtom sig) ]
 
-private def nfDefRuleBindings (sig : DIndGArtifactSig)
+def nfDefRuleBindings (sig : DIndGArtifactSig)
     (name : Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax.DeclName) :
     Metta.Bindings :=
   [ Metta.BindingRel.val "x" (declNameAtom name)
   , Metta.BindingRel.val "sig" (sigAtom sig) ]
 
-private def nfBadRuleBindings (sig : DIndGArtifactSig) (reason : String) :
+def nfBadRuleBindings (sig : DIndGArtifactSig) (reason : String) :
     Metta.Bindings :=
   [ Metta.BindingRel.val "e" (mSym reason)
   , Metta.BindingRel.val "sig" (sigAtom sig) ]
 
-private def nfVarRulePair : Metta.Atom × Metta.Atom :=
+def nfVarRulePair : Metta.Atom × Metta.Atom :=
   (mExpr "nf" [mVar "sig", mExpr "Var" [mVar "k"]], mExpr "Var" [mVar "k"])
 
-private def nfSrtRulePair : Metta.Atom × Metta.Atom :=
+def nfSrtRulePair : Metta.Atom × Metta.Atom :=
   (mExpr "nf" [mVar "sig", mExpr "Srt" [mVar "s"]], mExpr "Srt" [mVar "s"])
 
-private def nfConRulePair : Metta.Atom × Metta.Atom :=
+def nfConRulePair : Metta.Atom × Metta.Atom :=
   (mExpr "nf" [mVar "sig", mExpr "Con" [mVar "x"]], mExpr "Con" [mVar "x"])
 
-private def nfDefRuleLhs : Metta.Atom :=
+def nfDefRuleLhs : Metta.Atom :=
   mExpr "nf" [mVar "sig", mExpr "Def" [mVar "x"]]
 
-private def nfDefRuleRhs : Metta.Atom :=
+def nfDefRuleRhs : Metta.Atom :=
   mExpr "let"
     [ mVar "body"
     , mExpr "def-body-of" [mVar "sig", mVar "x"]
@@ -2109,26 +2123,26 @@ private def nfDefRuleRhs : Metta.Atom :=
         , mExpr "Bad" [mSym "unknown-definition"]
         , mExpr "nf" [mVar "sig", mVar "body"] ] ]
 
-private def nfDefRulePair : Metta.Atom × Metta.Atom :=
+def nfDefRulePair : Metta.Atom × Metta.Atom :=
   (nfDefRuleLhs, nfDefRuleRhs)
 
-private def nfIndGZeroIotaRuleLhs : Metta.Atom :=
+def nfIndGZeroIotaRuleLhs : Metta.Atom :=
   mExpr "nf" [mVar "sig", termAtom cicStage3IndGZeroRawRuntime]
 
-private def nfIndGZeroIotaRuleRhs : Metta.Atom :=
+def nfIndGZeroIotaRuleRhs : Metta.Atom :=
   termAtom (.con `z)
 
-private def nfIndGZeroIotaRulePair : Metta.Atom × Metta.Atom :=
+def nfIndGZeroIotaRulePair : Metta.Atom × Metta.Atom :=
   (nfIndGZeroIotaRuleLhs, nfIndGZeroIotaRuleRhs)
 
-private def nfIndGZeroIotaRuleBindings (sig : DIndGArtifactSig) :
+def nfIndGZeroIotaRuleBindings (sig : DIndGArtifactSig) :
     Metta.Bindings :=
   [Metta.BindingRel.val "sig" (sigAtom sig)]
 
-private def nfIndGZeroIotaReadout : Metta.Atom :=
+def nfIndGZeroIotaReadout : Metta.Atom :=
   termAtom (.con `z)
 
-private def nfDefRootReadout (sig : DIndGArtifactSig)
+def nfDefRootReadout (sig : DIndGArtifactSig)
     (name : Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax.DeclName) :
     Metta.Atom :=
   mExpr "let"
@@ -2139,32 +2153,32 @@ private def nfDefRootReadout (sig : DIndGArtifactSig)
         , mExpr "Bad" [mSym "unknown-definition"]
         , mExpr "nf" [sigAtom sig, mVar "body"] ] ]
 
-private def sigWithHeadDecl (decl : DIndGArtifactDecl) (rest : DIndGArtifactSig) :
+def sigWithHeadDecl (decl : DIndGArtifactDecl) (rest : DIndGArtifactSig) :
     DIndGArtifactSig :=
   { decls := decl :: rest.decls
     nameTranslates := rest.nameTranslates
     translatedSpecs := rest.translatedSpecs
     translatedContracts := rest.translatedContracts }
 
-private def defBodyOfQueryAtom (sig name : Metta.Atom) : Metta.Atom :=
+def defBodyOfQueryAtom (sig name : Metta.Atom) : Metta.Atom :=
   mExpr "def-body-of" [sig, name]
 
-private def defBodyOfDDefRuleLhs : Metta.Atom :=
+def defBodyOfDDefRuleLhs : Metta.Atom :=
   defBodyOfQueryAtom
     (mExpr "SCons"
       [mExpr "DDef" [mVar "c", mVar "T", mVar "body"], mVar "rest"])
     (mVar "x")
 
-private def defBodyOfDDefRuleRhs : Metta.Atom :=
+def defBodyOfDDefRuleRhs : Metta.Atom :=
   mExpr "if"
     [ mExpr "==" [mVar "x", mVar "c"]
     , mVar "body"
     , defBodyOfQueryAtom (mVar "rest") (mVar "x") ]
 
-private def defBodyOfDDefRulePair : Metta.Atom × Metta.Atom :=
+def defBodyOfDDefRulePair : Metta.Atom × Metta.Atom :=
   (defBodyOfDDefRuleLhs, defBodyOfDDefRuleRhs)
 
-private def defBodyOfDDefRuleBindings
+def defBodyOfDDefRuleBindings
     (rest : DIndGArtifactSig)
     (defName : Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax.DeclName)
     (type body : DIndGArtifactTerm)
@@ -2176,7 +2190,7 @@ private def defBodyOfDDefRuleBindings
   , Metta.BindingRel.val "c" (declNameAtom defName)
   , Metta.BindingRel.val "rest" (sigAtom rest) ]
 
-private def defBodyOfDDefReadout
+def defBodyOfDDefReadout
     (rest : DIndGArtifactSig)
     (defName : Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax.DeclName)
     (_type body : DIndGArtifactTerm)
@@ -2187,28 +2201,28 @@ private def defBodyOfDDefReadout
     , termAtom body
     , defBodyOfQueryAtom (sigAtom rest) (declNameAtom queryName) ]
 
-private def nfLamRulePair : Metta.Atom × Metta.Atom :=
+def nfLamRulePair : Metta.Atom × Metta.Atom :=
   (nfLamRuleLhs, nfLamRuleRhs)
 
-private def nfBadRulePair : Metta.Atom × Metta.Atom :=
+def nfBadRulePair : Metta.Atom × Metta.Atom :=
   (mExpr "nf" [mVar "sig", mExpr "Bad" [mVar "e"]], mExpr "Bad" [mVar "e"])
 
-private def nfPiCandidatePre : List (Metta.Atom × Metta.Atom) :=
+def nfPiCandidatePre : List (Metta.Atom × Metta.Atom) :=
   [nfVarRulePair, nfSrtRulePair, nfConRulePair]
 
-private def nfPiCandidatePost : List (Metta.Atom × Metta.Atom) :=
+def nfPiCandidatePost : List (Metta.Atom × Metta.Atom) :=
   [nfLamRulePair, nfBadRulePair]
 
-private def nfLamCandidatePre : List (Metta.Atom × Metta.Atom) :=
+def nfLamCandidatePre : List (Metta.Atom × Metta.Atom) :=
   nfPiCandidatePre ++ [(nfPiRuleLhs, nfPiRuleRhs)]
 
-private def nfLamCandidatePost : List (Metta.Atom × Metta.Atom) :=
+def nfLamCandidatePost : List (Metta.Atom × Metta.Atom) :=
   [nfBadRulePair]
 
-private def nfDefCandidatePre : List (Metta.Atom × Metta.Atom) :=
+def nfDefCandidatePre : List (Metta.Atom × Metta.Atom) :=
   nfLamCandidatePre ++ [nfLamRulePair, nfBadRulePair]
 
-private def nfDefCandidatePreWithIndGZeroIota : List (Metta.Atom × Metta.Atom) :=
+def nfDefCandidatePreWithIndGZeroIota : List (Metta.Atom × Metta.Atom) :=
   nfDefCandidatePre ++ [nfIndGZeroIotaRulePair]
 
 def runtimeDecls : List Metta.Atom :=
@@ -2217,7 +2231,7 @@ def runtimeDecls : List Metta.Atom :=
   , mTypeDecl "infer" [mSym "Atom", mSym "Atom", mSym "Atom", mSym "Atom"]
   , mTypeDecl "conv" [mSym "Atom", mSym "Atom", mSym "Atom", mSym "Bool"] ]
 
-private def isBadRulePair : Metta.Atom × Metta.Atom :=
+def isBadRulePair : Metta.Atom × Metta.Atom :=
   ( mExpr "is-bad" [mVar "x"]
   , mExpr "unify" [mVar "x", mExpr "Bad" [mVar "e"], mBool true, mBool false] )
 
@@ -2335,10 +2349,10 @@ def ruleConv : Metta.Atom :=
                     , mBool false
                     , mExpr "==" [mVar "nx", mVar "ny"] ] ] ] ] ]
 
-private def convRuleLhs : Metta.Atom :=
+def convRuleLhs : Metta.Atom :=
   mExpr "conv" [mVar "sig", mVar "x", mVar "y"]
 
-private def convRuleRhs : Metta.Atom :=
+def convRuleRhs : Metta.Atom :=
   mExpr "let"
     [ mVar "nx"
     , mExpr "nf" [mVar "sig", mVar "x"]
@@ -2353,26 +2367,26 @@ private def convRuleRhs : Metta.Atom :=
                 , mBool false
                 , mExpr "==" [mVar "nx", mVar "ny"] ] ] ] ]
 
-private def convRuleBindings
+def convRuleBindings
     (sig : DIndGArtifactSig) (rawLeft rawRight : DIndGArtifactTerm) :
     Metta.Bindings :=
   [ Metta.BindingRel.val "y" (termAtom rawRight)
   , Metta.BindingRel.val "x" (termAtom rawLeft)
   , Metta.BindingRel.val "sig" (sigAtom sig) ]
 
-private def ifTrueRulePair : Metta.Atom × Metta.Atom :=
+def ifTrueRulePair : Metta.Atom × Metta.Atom :=
   (mExpr "if" [mBool true, mVar "t", mVar "e"], mVar "t")
 
 def ruleIfTrue : Metta.Atom :=
   mExpr "=" [ifTrueRulePair.1, ifTrueRulePair.2]
 
-private def ifFalseRulePair : Metta.Atom × Metta.Atom :=
+def ifFalseRulePair : Metta.Atom × Metta.Atom :=
   (mExpr "if" [mBool false, mVar "t", mVar "e"], mVar "e")
 
 def ruleIfFalse : Metta.Atom :=
   mExpr "=" [ifFalseRulePair.1, ifFalseRulePair.2]
 
-private def letRulePair : Metta.Atom × Metta.Atom :=
+def letRulePair : Metta.Atom × Metta.Atom :=
   ( mExpr "let" [mVar "pattern", mVar "atom", mVar "template"]
   , mExpr "unify" [mVar "atom", mVar "pattern", mVar "template", mSym "Empty"] )
 
@@ -2536,7 +2550,7 @@ def ruleInferApplyArgsDecl : Metta.Atom :=
   mTypeDecl "infer-apply-args"
     [mSym "Atom", mSym "Atom", mSym "Atom", mSym "Atom", mSym "Atom"]
 
-private def inferApplyArgsNilRulePair : Metta.Atom × Metta.Atom :=
+def inferApplyArgsNilRulePair : Metta.Atom × Metta.Atom :=
   ( mExpr "infer-apply-args" [mVar "sig", mVar "ctx", mVar "T", mSym "ArgsNil"]
   , mExpr "nf" [mVar "sig", mVar "T"] )
 
@@ -2616,7 +2630,7 @@ def ruleInferIndgParamsDecl : Metta.Atom :=
     , mSym "Atom", mSym "Atom", mSym "Atom", mSym "Atom", mSym "Atom"
     , mSym "Atom" ]
 
-private def inferIndgParamsArgsNilRulePair : Metta.Atom × Metta.Atom :=
+def inferIndgParamsArgsNilRulePair : Metta.Atom × Metta.Atom :=
   ( mExpr "infer-indg-params"
       [ mVar "sig"
       , mVar "ctx"
@@ -3866,7 +3880,7 @@ theorem let_rule_match_ny (atom template : Metta.Atom)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     hPatternAtom hTemplateAtom hPatternTemplate hAtomTemplate
 
-private def letRuleBindings
+def letRuleBindings
     (binder : String) (atom template : Metta.Atom) : Metta.Bindings :=
   [ Metta.BindingRel.val "template" template
   , Metta.BindingRel.val "atom" atom
@@ -7656,7 +7670,7 @@ theorem interpretStack1_eval_embedded_unify_open
   simp [embedded, isEmbeddedOp, mExpr, mSym]
 
 /-- The `(eval a)` work item with an explicit binding environment. -/
-private def evalItemBnd (b : Metta.Bindings) (a : Metta.Atom) : Item :=
+def evalItemBnd (b : Metta.Bindings) (a : Metta.Atom) : Item :=
   { stack := atomToStack (Atom.expr [Atom.sym "eval", a]) [], bnd := b }
 
 /-- The stack frame for evaluating one atom. -/
@@ -7664,7 +7678,7 @@ private def evalFrame (a : Metta.Atom) : Frame :=
   { atom := Atom.expr [Atom.sym "eval", a] }
 
 /-- The embedded `unify` work item with an explicit binding environment. -/
-private def embeddedUnifyItem
+def embeddedUnifyItem
     (b : Metta.Bindings) (atom pattern template elseAtom : Metta.Atom) : Item :=
   { stack := atomToStack (mExpr "unify" [atom, pattern, template, elseAtom]) [], bnd := b }
 
@@ -8645,7 +8659,7 @@ def evaluator : DIndGArtifactEvaluator where
 
 /-- The declaration calculus observes only the translated endpoints of an
 accepted conversion for this signature. -/
-private abbrev declarationConversionSound (sig : DIndGArtifactSig) : Prop :=
+abbrev declarationConversionSound (sig : DIndGArtifactSig) : Prop :=
   ∀ {rawLeft rawRight : DIndGArtifactTerm} {left right : ScopedTerm 0},
     evaluator.conv sig rawLeft rawRight →
     DIndGArtifactTermTranslates sig.nameTranslates 0 rawLeft left →
@@ -8773,7 +8787,7 @@ theorem typeCheckArgsOutcome_one_atom
 
 /-- Detailed runtime type-checking succeeds without changing the private theory for two
 arguments declared as `Atom`. -/
-private theorem typeCheckArgsOutcome_two_atoms
+theorem typeCheckArgsOutcome_two_atoms
     (env : MinEnv) (w : World) (a b : Metta.Atom) :
     typeCheckArgsOutcome env w [Metta.Atom.sym "Atom", Metta.Atom.sym "Atom"]
       0 [] [a, b] = .success [] := by
@@ -8785,7 +8799,7 @@ theorem typeCheckArgs_one_atom
     typeCheckArgs env w [Metta.Atom.sym "Atom"] 0 [] [a] = none := by
   simp [typeCheckArgs, typeCheckArgsOutcome_one_atom]
 
-private theorem instantiate_mSym (tb : Metta.Bindings) (s : String) :
+theorem instantiate_mSym (tb : Metta.Bindings) (s : String) :
     Metta.instantiate tb (mSym s) = mSym s := by
   unfold Metta.instantiate Metta.Bindings.resolveAtom
   rfl
@@ -8863,7 +8877,7 @@ theorem mettaEvalExpected_eq_of_atom_args_bool_eval
   rw [mettaEvalExpected_eq_mettaEval_of_atom_args_bool env fuel st op args hTypes]
   exact hEval
 
-private theorem typeCheckArgsOutcome_bool_atom_atom_of_bool_mem
+theorem typeCheckArgsOutcome_bool_atom_atom_of_bool_mem
     (env : MinEnv) (w : World) (cond thenA elseA : Metta.Atom)
     (hBool : mSym "Bool" ∈ getTypes env (typePrep w cond)) :
     ∃ tb, typeCheckArgsOutcome env w [mSym "Bool", mSym "Atom", mSym "Atom"] 0 []
@@ -8908,7 +8922,7 @@ private theorem typeCheckArgs_bool_atom_atom_of_bool_mem
     ⟨tb, htb⟩
   simp [typeCheckArgs, htb]
 
-private theorem typeCheckArgsOutcome_atom_undefined_atom
+theorem typeCheckArgsOutcome_atom_undefined_atom
     (env : MinEnv) (w : World) (pattern atom template : Metta.Atom) :
     typeCheckArgsOutcome env w [mSym "Atom", mSym "%Undefined%", mSym "Atom"] 0 []
       [pattern, atom, template] = .success [] := by
@@ -8925,7 +8939,7 @@ private theorem typeCheckArgs_atom_undefined_atom
       [pattern, atom, template] = none := by
   simp [typeCheckArgs, typeCheckArgsOutcome_atom_undefined_atom]
 
-private theorem typeCheckArgsOutcome_four_atoms
+theorem typeCheckArgsOutcome_four_atoms
     (env : MinEnv) (w : World) (a b c d : Metta.Atom) :
     typeCheckArgsOutcome env w
         [mSym "Atom", mSym "Atom", mSym "Atom", mSym "Atom"] 0 []
@@ -8934,7 +8948,7 @@ private theorem typeCheckArgsOutcome_four_atoms
 
 /-- Detailed runtime type-checking succeeds without changing the private theory for three
 arguments declared as `Atom`. -/
-private theorem typeCheckArgsOutcome_three_atoms
+theorem typeCheckArgsOutcome_three_atoms
     (env : MinEnv) (w : World) (a b c : Metta.Atom) :
     typeCheckArgsOutcome env w [mSym "Atom", mSym "Atom", mSym "Atom"] 0 []
       [a, b, c] = .success [] := by
@@ -9095,7 +9109,7 @@ def kernelEnv_let_exactPolicy
 /-- The concrete selected payload shared by the kernel `let` suppliers is recursion-neutral:
 only the `%Undefined%` argument is evaluated, while both `Atom` arguments are quoted and the
 result check is `%Undefined%`. -/
-private theorem letSelectedType_recursionNeutral :
+theorem letSelectedType_recursionNeutral :
     SelectedApplicationRecursionNeutral
       { functionType := mExpr "->"
           [mSym "Atom", mSym "%Undefined%", mSym "Atom", mSym "%Undefined%"]
@@ -13710,7 +13724,7 @@ theorem cicStage3_nf_runtime_readout_exists_of_visible_bounded
         CicStage3NfRuntimeReadout.resolved
           (CicStage3ResolvedNfRuntimeOutput.bad reason)⟩
 
-private def cicStage3NonWitnessDefnStuckReadout
+def cicStage3NonWitnessDefnStuckReadout
     (name : DeclName) : Metta.Atom :=
   mExpr "nf"
     [ sigAtom cicStage3RawArtifactSigWithPropToType0Witness
@@ -15943,19 +15957,15 @@ theorem cicStage3RawNameWithPropToType0WitnessBounded_eq_of_toString_eq
       Lean.Name.toString (show Lean.Name from left) false =
         Lean.Name.toString (show Lean.Name from right) false) :
     left = right := by
-  rcases hLeft with
-    hNatL | hRecL | hZeroL | hSuccL | hPropL | hUnivL | hTermL | hWitnessL
-  all_goals
-    rcases hRight with
-      hNatR | hRecR | hZeroR | hSuccR | hPropR | hUnivR | hTermR | hWitnessR
-  all_goals
-    subst left
-    subst right
-    first
-    | rfl
-    | exact False.elim
-        ((by decide :
-          Lean.Name.toString _ false ≠ Lean.Name.toString _ false) hEq)
+  let names : List DeclName :=
+    [`nat, `nat.rec, `z, `s, cicPropName, cicUnivName, cicTermName,
+      cicStage3PropToType0WitnessName]
+  let render (n : DeclName) := Lean.Name.toString n false
+  have mem (n : DeclName) (h : cicStage3RawNameWithPropToType0WitnessBounded n) :
+      n ∈ names := by
+    simpa [names, cicStage3RawNameWithPropToType0WitnessBounded] using h
+  have distinct : (names.map render).Nodup := by decide
+  exact List.inj_on_of_nodup_map distinct (mem _ hLeft) (mem _ hRight) hEq
 
 /-- Encoded artifact terms are injective on the Stage-3 resolved `nf`
 subfragment that excludes declaration-name payload comparison. -/
@@ -17424,7 +17434,7 @@ theorem def_body_of_ddef_root_kernel_step
     (gt := stdGroundings)).2
       (def_body_of_ddef_root_mops_step rest defName type body queryName)
 
-private def cicStage3RawArtifactSigWithPropToType0WitnessRest : DIndGArtifactSig :=
+def cicStage3RawArtifactSigWithPropToType0WitnessRest : DIndGArtifactSig :=
   { decls := cicStage3RawArtifactDecls
     nameTranslates := cicStage3RawNameTranslatesWithPropToType0Witness
     translatedSpecs := cicStage3PropToType0WitnessSpecs
@@ -19006,7 +19016,7 @@ theorem nf_eq_fragment_nameFree_mettaEval_decl_conv
 
 /-! ## Smallest infer-family use of the `nf` bridge -/
 
-private def inferApplyArgsNilRuleBindings
+def inferApplyArgsNilRuleBindings
     (sig : DIndGArtifactSig) (rawType : DIndGArtifactTerm) : Metta.Bindings :=
   [ BindingRel.val "T" (termAtom rawType)
   , BindingRel.val "ctx" ctxNilAtom
@@ -20287,7 +20297,7 @@ theorem KernelDefControlEnvTypeWorld.conv
   have hp := h "conv" (by simp [kernelDefControlEnvOperatorInventory])
   simpa [OperatorTypesPinned, kernelDefControlEnv_conv_types] using hp
 
-private def convFreshReadoutAt (counter : Nat)
+def convFreshReadoutAt (counter : Nat)
     (sig : DIndGArtifactSig) (rawLeft rawRight : DIndGArtifactTerm) :
     Metta.Atom :=
   Metta.instantiate
@@ -24673,7 +24683,7 @@ theorem kernelDefControlEnv_def_body_of_types :
     ruleIfTrue, ruleIfFalse, ruleLet, ifTrueRulePair, ifFalseRulePair,
     letRulePair, Std.HashMap.getD_insert]
 
-private def exactApplicationPolicy_atom_atom_undefined
+def exactApplicationPolicy_atom_atom_undefined
     (env : MinEnv) (st : St) (op : String) (a b : Metta.Atom)
     (hPinned : OperatorTypesPinned env st.world op
       [mExpr "->" [mSym "Atom", mSym "Atom", mSym "%Undefined%"]]) :
@@ -24700,7 +24710,7 @@ private def exactApplicationPolicy_atom_atom_undefined
     decide
   exact ⟨.selected selected hSelected, hMask, hReturns⟩
 
-private def recursionNeutralApplicationPolicy_atom_atom_undefined
+def recursionNeutralApplicationPolicy_atom_atom_undefined
     (env : MinEnv) (st : St) (op : String) (a b : Metta.Atom)
     (hPinned : OperatorTypesPinned env st.world op
       [mExpr "->" [mSym "Atom", mSym "Atom", mSym "%Undefined%"]]) :
@@ -30805,6 +30815,18 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
             simp [hArg]
           simpa [bodyQuery, hArg1] using hqMem⟩
 
+/-- The ordered argument row of the first named readout. -/
+private abbrev namedConvLeftRow (nxBinder nyBinder : String) (sig : DIndGArtifactSig)
+    (rawLeft rawRight : DIndGArtifactTerm) : List Metta.Atom :=
+  [mVar nxBinder, nfQuery sig rawLeft,
+    convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]
+
+/-- Resume the retained `let` after observing its left argument. -/
+private abbrev namedConvLeftResume (nxBinder nyBinder : String) (sig : DIndGArtifactSig)
+    (rawRight : DIndGArtifactTerm) (nx : Metta.Atom) (partBnd : Metta.Bindings) : Metta.Atom :=
+  .expr (.sym "let" :: [mVar nxBinder, nx,
+    Metta.instantiate partBnd (convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder))])
+
 private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists_with_noerr
     (fuel : Nat) (st : St)
     (hTypes : KernelDefControlEnvTypeWorld st.world)
@@ -30821,47 +30843,31 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           (nfQuery sig rawLeft)).1 ∧
       partBnd =
         restrictBnd
-          (([mVar nxBinder, nfQuery sig rawLeft,
-              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+          (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
             Metta.Atom.vars)
           ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
       (([mVar nxBinder, nx,
             Metta.instantiate partBnd
               (convReadoutAfterNxNamed nyBinder sig rawRight
                 (mVar nxBinder))].zip
-          [mVar nxBinder, nfQuery sig rawLeft,
-            convReadoutAfterNxNamed nyBinder sig rawRight
-              (mVar nxBinder)]).find?
+          (namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).find?
           (fun ho : Metta.Atom × Metta.Atom =>
             (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none ∧
       interpretFuel kernelDefControlEnv (fuel + 1) stPart
           [{ stack := atomToStack
               (Metta.Atom.expr
                 [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    (Metta.Atom.sym "let" ::
-                      [ mVar nxBinder
-                      , nx
-                      , Metta.instantiate partBnd
-                          (convReadoutAfterNxNamed nyBinder sig rawRight
-                            (mVar nxBinder)) ]) ]) [],
+                , (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd) ]) [],
              bnd := [] }] [] =
         (pairs, stRoot) ∧
       (root, rootBnd) ∈ pairs ∧
       (root == notReducibleA) = false ∧
       (root ==
-          Metta.Atom.expr
-            (Metta.Atom.sym "let" ::
-              [ mVar nxBinder
-              , nx
-              , Metta.instantiate partBnd
-                  (convReadoutAfterNxNamed nyBinder sig rawRight
-                    (mVar nxBinder)) ])) = false ∧
+          (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd)) = false ∧
       (mBool true, recBnd) ∈
         (mettaEval kernelDefControlEnv fuel stBefore
           (restrictBnd
-            (([mVar nxBinder, nfQuery sig rawLeft,
-                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+            (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
               Metta.Atom.vars)
             ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
           root).1 := by
@@ -30930,38 +30936,24 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           (nfQuery sig rawLeft)).1 ∧
       partBnd =
         restrictBnd
-          (([mVar nxBinder, nfQuery sig rawLeft,
-              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+          (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
             Metta.Atom.vars)
           ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
       interpretFuel kernelDefControlEnv (fuel + 1) stPart
           [{ stack := atomToStack
               (Metta.Atom.expr
                 [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    (Metta.Atom.sym "let" ::
-                      [ mVar nxBinder
-                      , nx
-                      , Metta.instantiate partBnd
-                          (convReadoutAfterNxNamed nyBinder sig rawRight
-                            (mVar nxBinder)) ]) ]) [],
+                , (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd) ]) [],
              bnd := [] }] [] =
         (pairs, stRoot) ∧
       (root, rootBnd) ∈ pairs ∧
       (root == notReducibleA) = false ∧
       (root ==
-          Metta.Atom.expr
-            (Metta.Atom.sym "let" ::
-              [ mVar nxBinder
-              , nx
-              , Metta.instantiate partBnd
-                  (convReadoutAfterNxNamed nyBinder sig rawRight
-                    (mVar nxBinder)) ])) = false ∧
+          (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd)) = false ∧
       (mBool true, recBnd) ∈
         (mettaEval kernelDefControlEnv fuel stBefore
           (restrictBnd
-            (([mVar nxBinder, nfQuery sig rawLeft,
-                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+            (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
               Metta.Atom.vars)
             ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
           root).1 := by
@@ -31016,9 +31008,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
             Metta.instantiate partBnd
               (convReadoutAfterNxNamed nyBinder sig rawRight
                 (mVar nxBinder))].zip
-          [mVar nxBinder, nfQuery sig rawLeft,
-            convReadoutAfterNxNamed nyBinder sig rawRight
-              (mVar nxBinder)]).find?
+          (namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).find?
           (fun ho : Metta.Atom × Metta.Atom =>
             (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none ∧
       P stPart ∧
@@ -31027,38 +31017,24 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           (nfQuery sig rawLeft)).1 ∧
       partBnd =
         restrictBnd
-          (([mVar nxBinder, nfQuery sig rawLeft,
-              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+          (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
             Metta.Atom.vars)
           ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
       interpretFuel kernelDefControlEnv (fuel + 1) stPart
           [{ stack := atomToStack
               (Metta.Atom.expr
                 [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    (Metta.Atom.sym "let" ::
-                      [ mVar nxBinder
-                      , nx
-                      , Metta.instantiate partBnd
-                          (convReadoutAfterNxNamed nyBinder sig rawRight
-                            (mVar nxBinder)) ]) ]) [],
+                , (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd) ]) [],
              bnd := [] }] [] =
         (pairs, stRoot) ∧
       (root, rootBnd) ∈ pairs ∧
       (root == notReducibleA) = false ∧
       (root ==
-          Metta.Atom.expr
-            (Metta.Atom.sym "let" ::
-              [ mVar nxBinder
-              , nx
-              , Metta.instantiate partBnd
-                  (convReadoutAfterNxNamed nyBinder sig rawRight
-                    (mVar nxBinder)) ])) = false ∧
+          (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd)) = false ∧
       (mBool true, recBnd) ∈
         (mettaEval kernelDefControlEnv fuel stBefore
           (restrictBnd
-            (([mVar nxBinder, nfQuery sig rawLeft,
-                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+            (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
               Metta.Atom.vars)
             ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
           root).1 := by
@@ -31240,38 +31216,24 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           (nfQuery sig rawLeft)).1 ∧
       partBnd =
         restrictBnd
-          (([mVar nxBinder, nfQuery sig rawLeft,
-              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+          (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
             Metta.Atom.vars)
           ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
       interpretFuel kernelDefControlEnv (fuel + 1) stPart
           [{ stack := atomToStack
               (Metta.Atom.expr
                 [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    (Metta.Atom.sym "let" ::
-                      [ mVar nxBinder
-                      , nx
-                      , Metta.instantiate partBnd
-                          (convReadoutAfterNxNamed nyBinder sig rawRight
-                            (mVar nxBinder)) ]) ]) [],
+                , (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd) ]) [],
              bnd := [] }] [] =
         (pairs, stRoot) ∧
       (root, rootBnd) ∈ pairs ∧
       (root == notReducibleA) = false ∧
       (root ==
-          Metta.Atom.expr
-            (Metta.Atom.sym "let" ::
-              [ mVar nxBinder
-              , nx
-              , Metta.instantiate partBnd
-                  (convReadoutAfterNxNamed nyBinder sig rawRight
-                    (mVar nxBinder)) ])) = false ∧
+          (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd)) = false ∧
       (mBool true, recBnd) ∈
         (mettaEval kernelDefControlEnv fuel stBefore
           (restrictBnd
-            (([mVar nxBinder, nfQuery sig rawLeft,
-                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+            (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
               Metta.Atom.vars)
             ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
           root).1 := by
@@ -31419,9 +31381,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
             Metta.instantiate partBnd
               (convReadoutAfterNxNamed nyBinder sig rawRight
                 (mVar nxBinder))].zip
-          [mVar nxBinder, nfQuery sig rawLeft,
-            convReadoutAfterNxNamed nyBinder sig rawRight
-              (mVar nxBinder)]).find?
+          (namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).find?
           (fun ho : Metta.Atom × Metta.Atom =>
             (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none ∧
       P stPart ∧
@@ -31431,38 +31391,24 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           (nfQuery sig rawLeft)).1 ∧
       partBnd =
         restrictBnd
-          (([mVar nxBinder, nfQuery sig rawLeft,
-              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+          (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
             Metta.Atom.vars)
           ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
       interpretFuel kernelDefControlEnv (fuel + 1) stPart
           [{ stack := atomToStack
               (Metta.Atom.expr
                 [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    (Metta.Atom.sym "let" ::
-                      [ mVar nxBinder
-                      , nx
-                      , Metta.instantiate partBnd
-                          (convReadoutAfterNxNamed nyBinder sig rawRight
-                            (mVar nxBinder)) ]) ]) [],
+                , (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd) ]) [],
              bnd := [] }] [] =
         (pairs, stRoot) ∧
       (root, rootBnd) ∈ pairs ∧
       (root == notReducibleA) = false ∧
       (root ==
-          Metta.Atom.expr
-            (Metta.Atom.sym "let" ::
-              [ mVar nxBinder
-              , nx
-              , Metta.instantiate partBnd
-                  (convReadoutAfterNxNamed nyBinder sig rawRight
-                    (mVar nxBinder)) ])) = false ∧
+          (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd)) = false ∧
       (mBool true, recBnd) ∈
         (mettaEval kernelDefControlEnv fuel stBefore
           (restrictBnd
-            (([mVar nxBinder, nfQuery sig rawLeft,
-                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+            (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
               Metta.Atom.vars)
             ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
           root).1 := by
@@ -31667,38 +31613,24 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           (nfQuery sig rawLeft)).1 ∧
       partBnd =
         restrictBnd
-          (([mVar nxBinder, nfQuery sig rawLeft,
-              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+          (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
             Metta.Atom.vars)
           ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
       interpretFuel kernelDefControlEnv (fuel + 1) stPart
           [{ stack := atomToStack
               (Metta.Atom.expr
                 [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    (Metta.Atom.sym "let" ::
-                      [ mVar nxBinder
-                      , nx
-                      , Metta.instantiate partBnd
-                          (convReadoutAfterNxNamed nyBinder sig rawRight
-                            (mVar nxBinder)) ]) ]) [],
+                , (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd) ]) [],
              bnd := [] }] [] =
         (pairs, stRoot) ∧
       (root, rootBnd) ∈ pairs ∧
       (root == notReducibleA) = false ∧
       (root ==
-          Metta.Atom.expr
-            (Metta.Atom.sym "let" ::
-              [ mVar nxBinder
-              , nx
-              , Metta.instantiate partBnd
-                  (convReadoutAfterNxNamed nyBinder sig rawRight
-                    (mVar nxBinder)) ])) = false ∧
+          (namedConvLeftResume nxBinder nyBinder sig rawRight nx partBnd)) = false ∧
       (mBool true, recBnd) ∈
         (mettaEval kernelDefControlEnv fuel stBefore
           (restrictBnd
-            (([mVar nxBinder, nfQuery sig rawLeft,
-                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+            (((namedConvLeftRow nxBinder nyBinder sig rawLeft rawRight)).flatMap
               Metta.Atom.vars)
             ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
           root).1 := by
@@ -45224,7 +45156,7 @@ theorem mettaEval_kernelDefControlEnv_def_body_of_nonWitness_body_any
           rfl⟩,
       termAtom_beq_self_true leattaDefControlNonWitnessBody⟩
 
-private def leattaDefControlNonWitnessNfDefFreshBinder : String :=
+def leattaDefControlNonWitnessNfDefFreshBinder : String :=
   counterSuffix (St.init.counter + nfDefCandidatePreWithIndGZeroIota.length) "body"
 
 private def leattaDefControlNonWitnessNfDefFreshRoot : Metta.Atom :=
@@ -51087,7 +51019,7 @@ theorem evaluator_nf_nonWitness_def_body :
   simpa using
     mettaEval_kernelDefControlEnv_nonWitness_nf_def_body_any 0
 
-private def leattaDefControlPropToType0WitnessNfDefFreshBinder : String :=
+def leattaDefControlPropToType0WitnessNfDefFreshBinder : String :=
   counterSuffix (St.init.counter + nfDefCandidatePreWithIndGZeroIota.length) "body"
 
 private def leattaDefControlPropToType0WitnessNfDefFreshRoot : Metta.Atom :=
@@ -54202,6 +54134,55 @@ theorem mettaEval_kernelDefControlEnv_conv_tail_true_eq_pair_keyed_ambient
   exact ⟨eqIncoming, finalBnd, hEqIncomingClosed, by
     simpa [stRoot₁, stRoot₂, Nat.add_assoc] using hEqMem⟩
 
+/-- A fresh variable at a specified allocation is distinct from the
+original binder. The offset is part of the proof obligation. -/
+abbrev ConvTailFreshSlot (st : St) (binder : String) (offset : Nat) : Prop :=
+  ∀ {v : String}, v = "e" ∨ v = "t" → counterSuffix (st.counter + offset) v ≠ binder
+
+/-- The selected tail has closed bindings on one named key and must avoid
+that key at both fresh allocation sites. -/
+abbrev ConvTailBindingFence (st : St) (ambient : Metta.Bindings) (binder : String) : Prop :=
+  ClosedValueBindings ambient ∧
+  (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
+  ConvTailFreshSlot st binder 2 ∧ ConvTailFreshSlot st binder 5
+
+/-- The residual execution seen by either tail classifier. Both readouts,
+the original closed-world condition, and the keyed tail remain observable. -/
+abbrev ConvTailResidual (rawLeft rawRight : DIndGArtifactTerm) : Prop :=
+  ∃ rawLeftNf rawRightNf fuelBase st binder ambient,
+    st.world = St.init.world ∧
+    ClosedValueBindings ambient ∧
+    (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
+    ConvTailFreshSlot st binder 2 ∧ ConvTailFreshSlot st binder 5 ∧
+    CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
+    CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
+    mBool true ∈
+      (mettaEval kernelDefControlEnv (fuelBase + 5) st ambient
+        (convReadoutAfterNxNy
+          (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)
+
+/-- The common input telescope for named conversion readout. An observer
+chooses which result of the run it exposes without changing the premises. -/
+abbrev ConvNamedTruthPlan (sig : DIndGArtifactSig) (minFuel : Nat)
+    (observe : Nat → DIndGArtifactTerm → DIndGArtifactTerm →
+      ScopedTerm 0 → ScopedTerm 0 → St → String → String → Prop) : Prop :=
+  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
+      {left right : ScopedTerm 0},
+    minFuel ≤ fuel →
+    DIndGArtifactTermTranslates sig.nameTranslates 0 rawLeft left →
+    DIndGArtifactTermTranslates sig.nameTranslates 0 rawRight right →
+    let nxBinder := counterSuffix St.init.counter "nx"
+    let nyBinder := counterSuffix St.init.counter "ny"
+    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
+    ConvReadoutNamedNfExtractionObligations
+        (fuel + 2) stNamed nxBinder nyBinder sig rawLeft rawRight →
+    ConvReadoutNamedNfExtractionWorldObligations
+        (fuel + 2) stNamed nxBinder nyBinder sig rawLeft rawRight →
+    mBool true ∈
+      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
+        (convReadoutNamed nxBinder nyBinder sig rawLeft rawRight)).1.map (·.1) →
+    observe fuel rawLeft rawRight left right stNamed nxBinder nyBinder
+
 theorem mettaEval_kernelDefControlEnv_conv_tail_true_canonical_beq_true_keyed_ambient
     (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
     {left right : ScopedTerm 0}
@@ -54225,12 +54206,7 @@ theorem mettaEval_kernelDefControlEnv_conv_tail_true_canonical_beq_true_keyed_am
           (convReadoutAfterNxNy nx ny)).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     (nx == ny) = true := by
   have hLeftRaw :
       DIndGArtifactTermTranslates
@@ -54328,12 +54304,7 @@ theorem mettaEval_kernelDefControlEnv_conv_tail_true_canonicalForSig_beq_true_ke
           (convReadoutAfterNxNy nx ny)).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     (nx == ny) = true := by
   have hLeftNotBad : ∀ reason, rawLeft ≠ .bad reason := by
     intro reason hBad
@@ -54439,12 +54410,7 @@ theorem convSoundWithPropToType0Witness_canonical_frontier_tail_convDecl_defn_de
             (cicStage3NonWitnessDefnStuckReadout rightName))).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     ConvDecl
       (envOfSpecs
         cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
@@ -62366,7 +62332,7 @@ theorem infer_apply_args_nil_srt_type_contextual_kernel :
 
 /-! ## D4a: consume the `ArgsNil` helper inside the next IndG helper -/
 
-private def inferIndgParamsArgsNilRuleBindings
+def inferIndgParamsArgsNilRuleBindings
     (sig : DIndGArtifactSig) (name : DeclName)
     (motive : DIndGArtifactTerm)
     (cases : List (DeclName × DIndGArtifactTerm))
@@ -63400,7 +63366,7 @@ theorem infer_srt_type_core_mettaEval_readout :
     infer_srt_type_queryVars_concat_empty, restrictBnd_nil_vars,
     ctxNilAtom, termAtom, sortAtom, mExpr, mSym]
 
-private def cicStage3RawArtifactSigWithPropToType0WitnessAtom : Metta.Atom :=
+def cicStage3RawArtifactSigWithPropToType0WitnessAtom : Metta.Atom :=
   Metta.Atom.expr
     [ Metta.Atom.sym "SCons"
     , declAtom cicStage3RawPropToType0WitnessDecl
@@ -65895,12 +65861,12 @@ theorem evaluator_infer_false_of_readout_self
     simp [inferQuery, termAtom, sortAtom, ctxNilAtom, mExpr, mSym, mNat,
       declNameAtom] at hinfer
 
-private abbrev InferTerminalRefusal (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm) : Prop :=
+abbrev InferTerminalRefusal (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm) : Prop :=
   queryOp kernelCoreEnv St.init [] (inferQuery sig raw) [] =
     ([{ stack := [{ atom := notReducibleA, fin := true }] }],
       { counter := 3, world := St.init.world })
 
-private abbrev InferRetainsQuery (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm) : Prop :=
+abbrev InferRetainsQuery (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm) : Prop :=
   (mettaEval kernelCoreEnv 1 St.init [] (inferQuery sig raw)).1.map (·.1) =
     [inferQuery sig raw]
 
@@ -66274,7 +66240,7 @@ theorem convSoundWithPropToType0Witness_runtimeExtraction_of_resolved
 /-! The named readout fixes the seed and initial state. Its raw result
 includes bindings, which callers may retain or project to values. -/
 
-private abbrev initialNamedConversionReadout (sig : DIndGArtifactSig)
+abbrev initialNamedConversionReadout (sig : DIndGArtifactSig)
     (runFuel : Nat) (rawLeft rawRight : DIndGArtifactTerm) : List (Metta.Atom × Metta.Bindings) :=
   let nxBinder := counterSuffix St.init.counter "nx"
   let nyBinder := counterSuffix St.init.counter "ny"
@@ -66282,23 +66248,23 @@ private abbrev initialNamedConversionReadout (sig : DIndGArtifactSig)
   (mettaEval kernelDefControlEnv runFuel stNamed []
     (convReadoutNamed nxBinder nyBinder sig rawLeft rawRight)).1
 
-private abbrev namedReadoutFuelLowerBound (sig : DIndGArtifactSig) (minimum : Nat) : Prop :=
+abbrev namedReadoutFuelLowerBound (sig : DIndGArtifactSig) (minimum : Nat) : Prop :=
   ∀ {runFuel : Nat} {rawLeft rawRight : DIndGArtifactTerm} {outBnd : Metta.Bindings},
     (mBool true, outBnd) ∈ initialNamedConversionReadout sig runFuel rawLeft rawRight →
     minimum ≤ runFuel
 
-private abbrev namedReadoutRefusesBefore (sig : DIndGArtifactSig) (minimum : Nat) : Prop :=
+abbrev namedReadoutRefusesBefore (sig : DIndGArtifactSig) (minimum : Nat) : Prop :=
   ∀ {runFuel : Nat} {rawLeft rawRight : DIndGArtifactTerm} {outBnd : Metta.Bindings},
     runFuel < minimum →
     (mBool true, outBnd) ∈ initialNamedConversionReadout sig runFuel rawLeft rawRight → False
 
-private abbrev namedReadoutRefusesBetween
+abbrev namedReadoutRefusesBetween
     (sig : DIndGArtifactSig) (lower upper : Nat) : Prop :=
   ∀ {runFuel : Nat} {rawLeft rawRight : DIndGArtifactTerm} {outBnd : Metta.Bindings},
     lower ≤ runFuel → runFuel < upper →
     (mBool true, outBnd) ∈ initialNamedConversionReadout sig runFuel rawLeft rawRight → False
 
-private abbrev namedReadoutHasFuel (sig : DIndGArtifactSig) (minimum : Nat) : Prop :=
+abbrev namedReadoutHasFuel (sig : DIndGArtifactSig) (minimum : Nat) : Prop :=
   ∀ {rawLeft rawRight : DIndGArtifactTerm} {left right : ScopedTerm 0},
     evaluator.conv sig rawLeft rawRight →
     DIndGArtifactTermTranslates sig.nameTranslates 0 rawLeft left →
@@ -66409,44 +66375,10 @@ def ConvSoundWithPropToType0WitnessNamedReadoutObligations : Prop :=
         cicStage3RawArtifactSigWithPropToType0Witness rawLeft rawRight
 
 def ConvSoundWithPropToType0WitnessNamedReadoutRuntimeExtraction : Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSigWithPropToType0Witness.nameTranslates 0
-      rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSigWithPropToType0Witness.nameTranslates 0
-      rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSigWithPropToType0Witness rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSigWithPropToType0Witness rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSigWithPropToType0Witness
-          rawLeft rawRight)).1.map (·.1) →
-    (∃ rawLeftNf rawRightNf fuelBase st binder ambient,
-      st.world = St.init.world ∧
-      ClosedValueBindings ambient ∧
-      (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 5) v ≠ binder) ∧
-      CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
-      CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuelBase + 5) st ambient
-          (convReadoutAfterNxNy
-            (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
-      left = right
+  ConvNamedTruthPlan cicStage3RawArtifactSigWithPropToType0Witness 4
+    (fun _fuel rawLeft rawRight left right _stNamed _nxBinder _nyBinder =>
+      ConvTailResidual rawLeft rawRight ∨
+        left = right)
 
 def ConvSoundWithPropToType0WitnessExtractedTailRuntimeSplit : Prop :=
   ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
@@ -66477,26 +66409,8 @@ def ConvSoundWithPropToType0WitnessExtractedTailRuntimeSplit : Prop :=
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
     (∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder)) →
-    (∃ rawLeftNf rawRightNf fuelBase st binder ambient,
-      st.world = St.init.world ∧
-      ClosedValueBindings ambient ∧
-      (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 5) v ≠ binder) ∧
-      CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
-      CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuelBase + 5) st ambient
-          (convReadoutAfterNxNy
-            (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
+      ConvTailBindingFence tailStBefore tailValueEnv binder) →
+    ConvTailResidual rawLeft rawRight ∨
       left = right
 
 def ConvSoundWithPropToType0WitnessExtractedTailRuntimeConvDeclSplit : Prop :=
@@ -66528,26 +66442,8 @@ def ConvSoundWithPropToType0WitnessExtractedTailRuntimeConvDeclSplit : Prop :=
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
     (∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder)) →
-    (∃ rawLeftNf rawRightNf fuelBase st binder ambient,
-      st.world = St.init.world ∧
-      ClosedValueBindings ambient ∧
-      (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 5) v ≠ binder) ∧
-      CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
-      CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuelBase + 5) st ambient
-          (convReadoutAfterNxNy
-            (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
+      ConvTailBindingFence tailStBefore tailValueEnv binder) →
+    ConvTailResidual rawLeft rawRight ∨
       ConvDecl
         (envOfSpecs
           cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
@@ -66582,71 +66478,32 @@ def ConvSoundWithPropToType0WitnessExtractedTailRuntimeConvDeclSplitGeNine : Pro
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
     (∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder)) →
-    (∃ rawLeftNf rawRightNf fuelBase st binder ambient,
-      st.world = St.init.world ∧
-      ClosedValueBindings ambient ∧
-      (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 5) v ≠ binder) ∧
-      CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
-      CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuelBase + 5) st ambient
-          (convReadoutAfterNxNy
-            (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
+      ConvTailBindingFence tailStBefore tailValueEnv binder) →
+    ConvTailResidual rawLeft rawRight ∨
       ConvDecl
         (envOfSpecs
           cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
         left right
 
 def ConvSoundWithPropToType0WitnessNamedReadoutTailValues : Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSigWithPropToType0Witness.nameTranslates 0
-      rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSigWithPropToType0Witness.nameTranslates 0
-      rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSigWithPropToType0Witness rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSigWithPropToType0Witness rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSigWithPropToType0Witness
-          rawLeft rawRight)).1.map (·.1) →
-    ∃ nx ny seed stBefore tailStBefore tailValueEnv,
-      ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSigWithPropToType0Witness
-        rawRight seed stBefore ∧
-      stBefore.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      nx ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery cicStage3RawArtifactSigWithPropToType0Witness
-            rawLeft)).1.map (·.1) ∧
-      ny ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
-          (nfQuery cicStage3RawArtifactSigWithPropToType0Witness
-            rawRight)).1.map (·.1) ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1)
+  ConvNamedTruthPlan cicStage3RawArtifactSigWithPropToType0Witness 4
+    (fun fuel rawLeft rawRight _left _right stNamed _nxBinder _nyBinder =>
+      ∃ nx ny seed stBefore tailStBefore tailValueEnv,
+        ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSigWithPropToType0Witness
+          rawRight seed stBefore ∧
+        stBefore.world = St.init.world ∧
+        tailStBefore.world = St.init.world ∧
+        nx ∈
+          (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+            (nfQuery cicStage3RawArtifactSigWithPropToType0Witness
+              rawLeft)).1.map (·.1) ∧
+        ny ∈
+          (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
+            (nfQuery cicStage3RawArtifactSigWithPropToType0Witness
+              rawRight)).1.map (·.1) ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+            (convReadoutAfterNxNy nx ny)).1.map (·.1))
 
 theorem convSoundWithPropToType0Witness_namedReadoutTailValues :
     ConvSoundWithPropToType0WitnessNamedReadoutTailValues := by
@@ -66661,52 +66518,26 @@ theorem convSoundWithPropToType0Witness_namedReadoutTailValues :
       hStatic hWorld hNamedTrue
 
 def ConvSoundWithPropToType0WitnessNamedReadoutTailValuesWithKeys : Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSigWithPropToType0Witness.nameTranslates 0
-      rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSigWithPropToType0Witness.nameTranslates 0
-      rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSigWithPropToType0Witness rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSigWithPropToType0Witness rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSigWithPropToType0Witness
-          rawLeft rawRight)).1.map (·.1) →
-    ∃ nx ny seed stBefore tailStBefore tailValueEnv,
-      ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSigWithPropToType0Witness
-        rawRight seed stBefore ∧
-      stBefore.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      nx ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery cicStage3RawArtifactSigWithPropToType0Witness
-            rawLeft)).1.map (·.1) ∧
-      ny ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
-          (nfQuery cicStage3RawArtifactSigWithPropToType0Witness
-            rawRight)).1.map (·.1) ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1) ∧
-      (∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder))
+  ConvNamedTruthPlan cicStage3RawArtifactSigWithPropToType0Witness 4
+    (fun fuel rawLeft rawRight _left _right stNamed _nxBinder _nyBinder =>
+      ∃ nx ny seed stBefore tailStBefore tailValueEnv,
+        ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSigWithPropToType0Witness
+          rawRight seed stBefore ∧
+        stBefore.world = St.init.world ∧
+        tailStBefore.world = St.init.world ∧
+        nx ∈
+          (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+            (nfQuery cicStage3RawArtifactSigWithPropToType0Witness
+              rawLeft)).1.map (·.1) ∧
+        ny ∈
+          (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
+            (nfQuery cicStage3RawArtifactSigWithPropToType0Witness
+              rawRight)).1.map (·.1) ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+            (convReadoutAfterNxNy nx ny)).1.map (·.1) ∧
+        (∃ binder,
+          ConvTailBindingFence tailStBefore tailValueEnv binder))
 
 def ConvSoundWithPropToType0WitnessExtractedTailRuntimeSplitFromValues : Prop :=
   ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
@@ -66736,20 +66567,7 @@ def ConvSoundWithPropToType0WitnessExtractedTailRuntimeSplitFromValues : Prop :=
     mBool true ∈
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
-    (∃ rawLeftNf rawRightNf fuelBase st binder ambient,
-      st.world = St.init.world ∧
-      ClosedValueBindings ambient ∧
-      (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 5) v ≠ binder) ∧
-      CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
-      CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuelBase + 5) st ambient
-          (convReadoutAfterNxNy
-            (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
+    ConvTailResidual rawLeft rawRight ∨
       left = right
 
 def ConvSoundWithPropToType0WitnessNfValueRuntimeExtraction : Prop :=
@@ -67157,12 +66975,7 @@ def ConvSoundWithPropToType0WitnessCanonicalFrontierTailAgreementWithKeys : Prop
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
     (∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder)) →
+      ConvTailBindingFence tailStBefore tailValueEnv binder) →
     CicStage3CanonicalNfRuntimeReadout rawLeft nx →
     CicStage3CanonicalNfRuntimeReadout rawRight ny →
     (CicStage3NfSoundnessFrontier rawLeft ∨
@@ -67196,12 +67009,7 @@ def ConvSoundWithPropToType0WitnessCanonicalFrontierTailConvDeclAgreementWithKey
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
     (∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder)) →
+      ConvTailBindingFence tailStBefore tailValueEnv binder) →
     CicStage3CanonicalNfRuntimeReadout rawLeft nx →
     CicStage3CanonicalNfRuntimeReadout rawRight ny →
     (CicStage3NfSoundnessFrontier rawLeft ∨
@@ -67397,38 +67205,17 @@ def ConvSoundWithPropToType0WitnessTailValueRuntimeExtraction : Prop :=
       left = right
 
 def ConvSoundWithPropToType0WitnessNamedReadoutTailValueRuntimeExtraction : Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSigWithPropToType0Witness.nameTranslates 0
-      rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSigWithPropToType0Witness.nameTranslates 0
-      rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSigWithPropToType0Witness rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSigWithPropToType0Witness rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSigWithPropToType0Witness
-          rawLeft rawRight)).1.map (·.1) →
-    (∃ rawLeftNf rawRightNf fuelBase st,
-      st.world = St.init.world ∧
-      CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
-      CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuelBase + 5) st []
-          (convReadoutAfterNxNy
-            (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
-      left = right
+  ConvNamedTruthPlan cicStage3RawArtifactSigWithPropToType0Witness 4
+    (fun _fuel rawLeft rawRight left right _stNamed _nxBinder _nyBinder =>
+      (∃ rawLeftNf rawRightNf fuelBase st,
+        st.world = St.init.world ∧
+        CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
+        CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuelBase + 5) st []
+            (convReadoutAfterNxNy
+              (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
+        left = right)
 
 def ConvSoundWithPropToType0WitnessExtractedTailValueRuntimeSplitFromValues : Prop :=
   ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
@@ -69342,7 +69129,7 @@ theorem bad_inv {nameTranslates : DeclName → DeclName → Prop}
 
 end DIndGArtifactTermTranslates
 
-private def cicStage3IndGZeroRaw : DIndGArtifactTerm :=
+def cicStage3IndGZeroRaw : DIndGArtifactTerm :=
   cicStage3IndGZeroRawRuntime
 
 theorem not_cicStage3_canonical_nf_runtime_readout_all_resolved :
@@ -70838,12 +70625,7 @@ theorem convSoundWithPropToType0Witness_canonical_frontier_tail_convDecl_indG_in
                 scrutineeRight)))).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     ConvDecl
       (envOfSpecs
         cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
@@ -70916,12 +70698,7 @@ theorem convSoundWithPropToType0Witness_canonical_frontier_tail_convDecl_app_app
               (.app fnRight argRight)))).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     ConvDecl
       (envOfSpecs
         cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
@@ -72635,12 +72412,7 @@ theorem cicStage3RawArtifactSig_conv_tail_true_nfQuery_beq_true_keyed_ambient
             (nfQuery cicStage3RawArtifactSig rawRight))).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     (nfQuery cicStage3RawArtifactSig rawLeft ==
       nfQuery cicStage3RawArtifactSig rawRight) = true := by
   rcases hTailKeys with ⟨binder, hClosed, hKeys, hFresh, hFreshInner⟩
@@ -72749,12 +72521,7 @@ theorem cicStage3RawArtifactSig_frontier_tail_convDecl_indG_indG_with_keys
                 scrutineeRight)))).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     ConvDecl
       (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
       left right := by
@@ -72803,12 +72570,7 @@ theorem cicStage3RawArtifactSig_frontier_tail_convDecl_app_app_with_keys
             (nfQuery cicStage3RawArtifactSig (.app fnRight argRight)))).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     ConvDecl
       (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
       left right := by
@@ -72831,40 +72593,22 @@ theorem cicStage3RawArtifactSig_frontier_tail_convDecl_app_app_with_keys
       (by simpa [rawRight] using hRight)
 
 def ConvSoundCicStage3RawArtifactSigNamedReadoutTailValues : Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSig rawLeft rawRight)).1.map (·.1) →
-    ∃ nx ny seed stBefore tailStBefore tailValueEnv,
-      ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
-        rawRight seed stBefore ∧
-      stBefore.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      nx ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
-      ny ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
-          (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1)
+  ConvNamedTruthPlan cicStage3RawArtifactSig 4
+    (fun fuel rawLeft rawRight _left _right stNamed _nxBinder _nyBinder =>
+      ∃ nx ny seed stBefore tailStBefore tailValueEnv,
+        ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
+          rawRight seed stBefore ∧
+        stBefore.world = St.init.world ∧
+        tailStBefore.world = St.init.world ∧
+        nx ∈
+          (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+            (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
+        ny ∈
+          (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
+            (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+            (convReadoutAfterNxNy nx ny)).1.map (·.1))
 
 theorem convSoundCicStage3RawArtifactSig_namedReadoutTailValues :
     ConvSoundCicStage3RawArtifactSigNamedReadoutTailValues := by
@@ -72880,42 +72624,24 @@ theorem convSoundCicStage3RawArtifactSig_namedReadoutTailValues :
 
 def ConvSoundCicStage3RawArtifactSigNamedReadoutTailValuesAndNoErrors :
     Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSig rawLeft rawRight)).1.map (·.1) →
-    ∃ nx ny seed stBefore tailStBefore tailValueEnv,
-      ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
-        rawRight seed stBefore ∧
-      stBefore.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      nx ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
-      (nx == emptyA || nx.isError) = false ∧
-      ny ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
-          (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
-      (ny == emptyA || ny.isError) = false ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1)
+  ConvNamedTruthPlan cicStage3RawArtifactSig 4
+    (fun fuel rawLeft rawRight _left _right stNamed _nxBinder _nyBinder =>
+      ∃ nx ny seed stBefore tailStBefore tailValueEnv,
+        ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
+          rawRight seed stBefore ∧
+        stBefore.world = St.init.world ∧
+        tailStBefore.world = St.init.world ∧
+        nx ∈
+          (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+            (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
+        (nx == emptyA || nx.isError) = false ∧
+        ny ∈
+          (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
+            (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
+        (ny == emptyA || ny.isError) = false ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+            (convReadoutAfterNxNy nx ny)).1.map (·.1))
 
 theorem convSoundCicStage3RawArtifactSig_namedReadoutTailValuesAndNoErrors :
     ConvSoundCicStage3RawArtifactSigNamedReadoutTailValuesAndNoErrors := by
@@ -72931,58 +72657,40 @@ theorem convSoundCicStage3RawArtifactSig_namedReadoutTailValuesAndNoErrors :
 
 def ConvSoundCicStage3RawArtifactSigNamedReadoutTailValueShapeAndNoErrors :
     Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSig rawLeft rawRight)).1.map (·.1) →
-    ∃ nx ny seed stBefore tailStBefore tailValueEnv tailPartBnd tailRootBnd,
-      let sourceArgs :=
-        [mVar nyBinder, nfQuery cicStage3RawArtifactSig rawRight,
-          convReadoutAfterNxNy nx (mVar nyBinder)]
-      let patternOut := Metta.instantiate seed (mVar nyBinder)
-      let queryVars := expectedApplicationRetentionScope seed sourceArgs
-      let tailTemplate :=
-        Metta.instantiate tailPartBnd
-          (convReadoutAfterNxNy nx (mVar nyBinder))
-      let tailRecursiveEnv :=
-        restrictBnd queryVars
-          ((Metta.Bindings.merge tailPartBnd tailRootBnd).head?.getD
-            tailRootBnd)
-      ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
-        rawRight seed stBefore ∧
-      stBefore.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      nx ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
-      (nx == emptyA || nx.isError) = false ∧
-      ny ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
-          (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
-      (ny == emptyA || ny.isError) = false ∧
-      tailValueEnv =
-        restrictBnd (([ny, patternOut, tailTemplate,
-            mSym "Empty"]).flatMap Metta.Atom.vars)
-          ((Metta.Bindings.merge tailRecursiveEnv tailRootBnd).head?.getD tailRootBnd) ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1)
+  ConvNamedTruthPlan cicStage3RawArtifactSig 4
+    (fun fuel rawLeft rawRight _left _right stNamed _nxBinder nyBinder =>
+      ∃ nx ny seed stBefore tailStBefore tailValueEnv tailPartBnd tailRootBnd,
+        let sourceArgs :=
+          [mVar nyBinder, nfQuery cicStage3RawArtifactSig rawRight,
+            convReadoutAfterNxNy nx (mVar nyBinder)]
+        let patternOut := Metta.instantiate seed (mVar nyBinder)
+        let queryVars := expectedApplicationRetentionScope seed sourceArgs
+        let tailTemplate :=
+          Metta.instantiate tailPartBnd
+            (convReadoutAfterNxNy nx (mVar nyBinder))
+        let tailRecursiveEnv :=
+          restrictBnd queryVars
+            ((Metta.Bindings.merge tailPartBnd tailRootBnd).head?.getD
+              tailRootBnd)
+        ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
+          rawRight seed stBefore ∧
+        stBefore.world = St.init.world ∧
+        tailStBefore.world = St.init.world ∧
+        nx ∈
+          (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+            (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
+        (nx == emptyA || nx.isError) = false ∧
+        ny ∈
+          (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
+            (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
+        (ny == emptyA || ny.isError) = false ∧
+        tailValueEnv =
+          restrictBnd (([ny, patternOut, tailTemplate,
+              mSym "Empty"]).flatMap Metta.Atom.vars)
+            ((Metta.Bindings.merge tailRecursiveEnv tailRootBnd).head?.getD tailRootBnd) ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+            (convReadoutAfterNxNy nx ny)).1.map (·.1))
 
 theorem convSoundCicStage3RawArtifactSig_namedReadoutTailValueShapeAndNoErrors :
     ConvSoundCicStage3RawArtifactSigNamedReadoutTailValueShapeAndNoErrors := by
@@ -73013,67 +72721,49 @@ theorem convSoundCicStage3RawArtifactSig_namedReadoutTailValueShapeAndNoErrors :
 
 def ConvSoundCicStage3RawArtifactSigNamedReadoutTailShapeRootAndNoErrors :
     Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSig rawLeft rawRight)).1.map (·.1) →
-    ∃ nx nxBnd seed stBefore ny nyBnd tailStBefore tailValueEnv
-        tailPartBnd tailRootBnd matchBindings,
-      let sourceArgs :=
-        [mVar nyBinder, nfQuery cicStage3RawArtifactSig rawRight,
-          convReadoutAfterNxNy nx (mVar nyBinder)]
-      let patternOut := Metta.instantiate seed (mVar nyBinder)
-      let queryVars := expectedApplicationRetentionScope seed sourceArgs
-      let tailTemplate :=
-        Metta.instantiate tailPartBnd
-          (convReadoutAfterNxNy nx (mVar nyBinder))
-      let tailRecursiveEnv :=
-        restrictBnd queryVars
-          ((Metta.Bindings.merge tailPartBnd tailRootBnd).head?.getD
-            tailRootBnd)
-      ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
-        rawRight seed stBefore ∧
-      stBefore.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      (nx, nxBnd) ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery cicStage3RawArtifactSig rawLeft)).1 ∧
-      (nx == emptyA || nx.isError) = false ∧
-      (ny, nyBnd) ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
-          (nfQuery cicStage3RawArtifactSig rawRight)).1 ∧
-      (ny == emptyA || ny.isError) = false ∧
-      tailValueEnv =
-        restrictBnd (([ny, patternOut, tailTemplate,
-            mSym "Empty"]).flatMap Metta.Atom.vars)
-          ((Metta.Bindings.merge tailRecursiveEnv tailRootBnd).head?.getD tailRootBnd) ∧
-      tailPartBnd =
-        restrictBnd queryVars
-          ((Metta.Bindings.merge seed nyBnd).head?.getD nyBnd) ∧
-      Metta.matchAtoms ny patternOut = [matchBindings] ∧
-      Metta.Bindings.merge tailRecursiveEnv matchBindings = [tailRootBnd] ∧
-      Metta.Bindings.hasLoop tailRootBnd = false ∧
-      Metta.instantiate tailRootBnd (Metta.instantiate tailRootBnd tailTemplate) =
-        convReadoutAfterNxNy nx ny ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1)
+  ConvNamedTruthPlan cicStage3RawArtifactSig 4
+    (fun fuel rawLeft rawRight _left _right stNamed _nxBinder nyBinder =>
+      ∃ nx nxBnd seed stBefore ny nyBnd tailStBefore tailValueEnv
+          tailPartBnd tailRootBnd matchBindings,
+        let sourceArgs :=
+          [mVar nyBinder, nfQuery cicStage3RawArtifactSig rawRight,
+            convReadoutAfterNxNy nx (mVar nyBinder)]
+        let patternOut := Metta.instantiate seed (mVar nyBinder)
+        let queryVars := expectedApplicationRetentionScope seed sourceArgs
+        let tailTemplate :=
+          Metta.instantiate tailPartBnd
+            (convReadoutAfterNxNy nx (mVar nyBinder))
+        let tailRecursiveEnv :=
+          restrictBnd queryVars
+            ((Metta.Bindings.merge tailPartBnd tailRootBnd).head?.getD
+              tailRootBnd)
+        ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
+          rawRight seed stBefore ∧
+        stBefore.world = St.init.world ∧
+        tailStBefore.world = St.init.world ∧
+        (nx, nxBnd) ∈
+          (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+            (nfQuery cicStage3RawArtifactSig rawLeft)).1 ∧
+        (nx == emptyA || nx.isError) = false ∧
+        (ny, nyBnd) ∈
+          (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
+            (nfQuery cicStage3RawArtifactSig rawRight)).1 ∧
+        (ny == emptyA || ny.isError) = false ∧
+        tailValueEnv =
+          restrictBnd (([ny, patternOut, tailTemplate,
+              mSym "Empty"]).flatMap Metta.Atom.vars)
+            ((Metta.Bindings.merge tailRecursiveEnv tailRootBnd).head?.getD tailRootBnd) ∧
+        tailPartBnd =
+          restrictBnd queryVars
+            ((Metta.Bindings.merge seed nyBnd).head?.getD nyBnd) ∧
+        Metta.matchAtoms ny patternOut = [matchBindings] ∧
+        Metta.Bindings.merge tailRecursiveEnv matchBindings = [tailRootBnd] ∧
+        Metta.Bindings.hasLoop tailRootBnd = false ∧
+        Metta.instantiate tailRootBnd (Metta.instantiate tailRootBnd tailTemplate) =
+          convReadoutAfterNxNy nx ny ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+            (convReadoutAfterNxNy nx ny)).1.map (·.1))
 
 theorem convSoundCicStage3RawArtifactSig_namedReadoutTailShapeRootAndNoErrors :
     ConvSoundCicStage3RawArtifactSigNamedReadoutTailShapeRootAndNoErrors := by
@@ -73130,12 +72820,7 @@ theorem cicStage3RawArtifactSig_conv_tail_true_canonicalForSig_beq_true_keyed_am
           (convReadoutAfterNxNy nx ny)).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     (nx == ny) = true := by
   exact
     mettaEval_kernelDefControlEnv_conv_tail_true_canonicalForSig_beq_true_keyed_ambient
@@ -73206,12 +72891,7 @@ theorem cicStage3RawArtifactSig_frontier_tail_convDecl_defn_defn_with_keys
               cicStage3RawArtifactSig rightName))).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     ConvDecl
       (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
       left right := by
@@ -73305,12 +72985,7 @@ theorem cicStage3RawArtifactSig_frontier_tail_convDecl_pi_pi_with_keys
             (mExpr "Pi" [domainOutRight, bodyOutRight]))).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     ConvDecl
       (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
       (.pi domainLeft bodyLeft) (.pi domainRight bodyRight) := by
@@ -73407,12 +73082,7 @@ theorem cicStage3RawArtifactSig_frontier_tail_convDecl_lam_lam_with_keys
             (mExpr "Lam" [domainOutRight, bodyOutRight]))).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     ConvDecl
       (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
       (.lam bodyLeft) (.lam bodyRight) := by
@@ -75688,12 +75358,7 @@ theorem cicStage3RawArtifactSig_conv_tail_true_primaryReadout_beq_true_keyed_amb
           (convReadoutAfterNxNy nx ny)).1.map (·.1))
     (hTailKeys :
       ∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder)) :
+        ConvTailBindingFence tailStBefore tailValueEnv binder) :
     (nx == ny) = true := by
   have hLeftNotBad : ∀ reason, rawLeft ≠ .bad reason := by
     intro reason hBad
@@ -76203,7 +75868,7 @@ private theorem convSoundCicStage3RawArtifactSig_namedReadoutFuelFalseAt_two :
           (by rw [hPartWorld]; rfl)
           (nfQuery_not_var cicStage3RawArtifactSig rawLeft)
           hFresh
-          (by simpa [evalItemNil, mExpr, mSym, Metta.instantiate_nil] using hRoot)
+          (by simpa [namedConvLeftResume, evalItemNil, mExpr, mSym, Metta.instantiate_nil] using hRoot)
           hRootMem with
       ⟨hRootEq, hRootBndEq, _hStRootEq⟩
     have hPatternNx :
@@ -76599,93 +76264,47 @@ def ConvSoundCicStage3RawArtifactSigNamedReadoutObligations : Prop :=
         cicStage3RawArtifactSig rawLeft rawRight
 
 def ConvSoundCicStage3RawArtifactSigNamedReadoutTailValuesWithKeys : Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSig rawLeft rawRight)).1.map (·.1) →
-    ∃ nx ny seed stBefore tailStBefore tailValueEnv,
-      ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
-        rawRight seed stBefore ∧
-      stBefore.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      nx ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
-      ny ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
-          (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1) ∧
-      (∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder))
+  ConvNamedTruthPlan cicStage3RawArtifactSig 4
+    (fun fuel rawLeft rawRight _left _right stNamed _nxBinder _nyBinder =>
+      ∃ nx ny seed stBefore tailStBefore tailValueEnv,
+        ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
+          rawRight seed stBefore ∧
+        stBefore.world = St.init.world ∧
+        tailStBefore.world = St.init.world ∧
+        nx ∈
+          (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+            (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
+        ny ∈
+          (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
+            (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+            (convReadoutAfterNxNy nx ny)).1.map (·.1) ∧
+        (∃ binder,
+          ConvTailBindingFence tailStBefore tailValueEnv binder))
 
 def ConvSoundCicStage3RawArtifactSigNamedReadoutTailValuesWithKeysAndNoErrors :
     Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSig rawLeft rawRight)).1.map (·.1) →
-    ∃ nx ny seed stBefore tailStBefore tailValueEnv,
-      ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
-        rawRight seed stBefore ∧
-      stBefore.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      nx ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
-      (nx == emptyA || nx.isError) = false ∧
-      ny ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
-          (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
-      (ny == emptyA || ny.isError) = false ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1) ∧
-      (∃ binder,
-        ClosedValueBindings tailValueEnv ∧
-        (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-        (∀ {v : String}, v = "e" ∨ v = "t" →
-          counterSuffix (tailStBefore.counter + 5) v ≠ binder))
+  ConvNamedTruthPlan cicStage3RawArtifactSig 4
+    (fun fuel rawLeft rawRight _left _right stNamed _nxBinder _nyBinder =>
+      ∃ nx ny seed stBefore tailStBefore tailValueEnv,
+        ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
+          rawRight seed stBefore ∧
+        stBefore.world = St.init.world ∧
+        tailStBefore.world = St.init.world ∧
+        nx ∈
+          (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+            (nfQuery cicStage3RawArtifactSig rawLeft)).1.map (·.1) ∧
+        (nx == emptyA || nx.isError) = false ∧
+        ny ∈
+          (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
+            (nfQuery cicStage3RawArtifactSig rawRight)).1.map (·.1) ∧
+        (ny == emptyA || ny.isError) = false ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+            (convReadoutAfterNxNy nx ny)).1.map (·.1) ∧
+        (∃ binder,
+          ConvTailBindingFence tailStBefore tailValueEnv binder))
 
 theorem convSoundCicStage3RawArtifactSig_namedReadoutTailValuesWithKeys_of_with_no_errors
     (hTailValues :
@@ -76724,12 +76343,7 @@ private theorem convSoundCicStage3RawArtifactSig_tailValueEnv_keyed_ambient_of_c
           mSym "Empty"]).flatMap Metta.Atom.vars)
           ((Metta.Bindings.merge [] tailRootBnd).head?.getD tailRootBnd)) :
     ∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder) := by
+      ConvTailBindingFence tailStBefore tailValueEnv binder := by
   let nyBinder := counterSuffix St.init.counter "ny"
   let tailTemplate :=
     Metta.instantiate tailPartBnd
@@ -76807,67 +76421,49 @@ def ConvSoundCicStage3RawArtifactSigCanonicalNfValueRuntimeExtractionGeOneNonErr
 
 def ConvSoundCicStage3RawArtifactSigNamedReadoutTailPrimaryReadoutsAndRoot :
     Prop :=
-  ∀ (fuel : Nat) {rawLeft rawRight : DIndGArtifactTerm}
-      {left right : ScopedTerm 0},
-    4 ≤ fuel →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawLeft left →
-    DIndGArtifactTermTranslates
-      cicStage3RawArtifactSig.nameTranslates 0 rawRight right →
-    let nxBinder := counterSuffix St.init.counter "nx"
-    let nyBinder := counterSuffix St.init.counter "ny"
-    let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-    ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder
-        cicStage3RawArtifactSig rawLeft rawRight →
-    mBool true ∈
-      (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-        (convReadoutNamed nxBinder nyBinder
-          cicStage3RawArtifactSig rawLeft rawRight)).1.map (·.1) →
-    ∃ nx nxBnd seed stBefore ny nyBnd tailStBefore tailValueEnv
-        tailPartBnd tailRootBnd matchBindings,
-      let sourceArgs :=
-        [mVar nyBinder, nfQuery cicStage3RawArtifactSig rawRight,
-          convReadoutAfterNxNy nx (mVar nyBinder)]
-      let patternOut := Metta.instantiate seed (mVar nyBinder)
-      let queryVars := expectedApplicationRetentionScope seed sourceArgs
-      let tailTemplate :=
-        Metta.instantiate tailPartBnd
-          (convReadoutAfterNxNy nx (mVar nyBinder))
-      let tailRecursiveEnv :=
-        restrictBnd queryVars
-          ((Metta.Bindings.merge tailPartBnd tailRootBnd).head?.getD
-            tailRootBnd)
-      ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
-        rawRight seed stBefore ∧
-      stBefore.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      (nx, nxBnd) ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery cicStage3RawArtifactSig rawLeft)).1 ∧
-      CicStage3RawArtifactSigPrimaryNfRuntimeReadout rawLeft nx ∧
-      (ny, nyBnd) ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
-          (nfQuery cicStage3RawArtifactSig rawRight)).1 ∧
-      CicStage3RawArtifactSigPrimaryNfRuntimeReadout rawRight ny ∧
-      tailValueEnv =
-        restrictBnd (([ny, patternOut, tailTemplate,
-            mSym "Empty"]).flatMap Metta.Atom.vars)
-          ((Metta.Bindings.merge tailRecursiveEnv tailRootBnd).head?.getD tailRootBnd) ∧
-      tailPartBnd =
-        restrictBnd queryVars
-          ((Metta.Bindings.merge seed nyBnd).head?.getD nyBnd) ∧
-      Metta.matchAtoms ny patternOut = [matchBindings] ∧
-      Metta.Bindings.merge tailRecursiveEnv matchBindings = [tailRootBnd] ∧
-      Metta.Bindings.hasLoop tailRootBnd = false ∧
-      Metta.instantiate tailRootBnd (Metta.instantiate tailRootBnd tailTemplate) =
-        convReadoutAfterNxNy nx ny ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1)
+  ConvNamedTruthPlan cicStage3RawArtifactSig 4
+    (fun fuel rawLeft rawRight _left _right stNamed _nxBinder nyBinder =>
+      ∃ nx nxBnd seed stBefore ny nyBnd tailStBefore tailValueEnv
+          tailPartBnd tailRootBnd matchBindings,
+        let sourceArgs :=
+          [mVar nyBinder, nfQuery cicStage3RawArtifactSig rawRight,
+            convReadoutAfterNxNy nx (mVar nyBinder)]
+        let patternOut := Metta.instantiate seed (mVar nyBinder)
+        let queryVars := expectedApplicationRetentionScope seed sourceArgs
+        let tailTemplate :=
+          Metta.instantiate tailPartBnd
+            (convReadoutAfterNxNy nx (mVar nyBinder))
+        let tailRecursiveEnv :=
+          restrictBnd queryVars
+            ((Metta.Bindings.merge tailPartBnd tailRootBnd).head?.getD
+              tailRootBnd)
+        ConvReadoutNfContinuation (fuel + 2) cicStage3RawArtifactSig
+          rawRight seed stBefore ∧
+        stBefore.world = St.init.world ∧
+        tailStBefore.world = St.init.world ∧
+        (nx, nxBnd) ∈
+          (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+            (nfQuery cicStage3RawArtifactSig rawLeft)).1 ∧
+        CicStage3RawArtifactSigPrimaryNfRuntimeReadout rawLeft nx ∧
+        (ny, nyBnd) ∈
+          (mettaEval kernelDefControlEnv (fuel + 2) stBefore seed
+            (nfQuery cicStage3RawArtifactSig rawRight)).1 ∧
+        CicStage3RawArtifactSigPrimaryNfRuntimeReadout rawRight ny ∧
+        tailValueEnv =
+          restrictBnd (([ny, patternOut, tailTemplate,
+              mSym "Empty"]).flatMap Metta.Atom.vars)
+            ((Metta.Bindings.merge tailRecursiveEnv tailRootBnd).head?.getD tailRootBnd) ∧
+        tailPartBnd =
+          restrictBnd queryVars
+            ((Metta.Bindings.merge seed nyBnd).head?.getD nyBnd) ∧
+        Metta.matchAtoms ny patternOut = [matchBindings] ∧
+        Metta.Bindings.merge tailRecursiveEnv matchBindings = [tailRootBnd] ∧
+        Metta.Bindings.hasLoop tailRootBnd = false ∧
+        Metta.instantiate tailRootBnd (Metta.instantiate tailRootBnd tailTemplate) =
+          convReadoutAfterNxNy nx ny ∧
+        mBool true ∈
+          (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+            (convReadoutAfterNxNy nx ny)).1.map (·.1))
 
 theorem convSoundCicStage3RawArtifactSig_namedReadoutTailPrimaryReadoutsAndRoot_of_shape_root_extract
     (hShapeRoot :
@@ -76970,26 +76566,8 @@ def ConvSoundCicStage3RawArtifactSigExtractedTailRuntimeConvDeclSplit : Prop :=
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
     (∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder)) →
-    (∃ rawLeftNf rawRightNf fuelBase st binder ambient,
-      st.world = St.init.world ∧
-      ClosedValueBindings ambient ∧
-      (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 5) v ≠ binder) ∧
-      CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
-      CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuelBase + 5) st ambient
-          (convReadoutAfterNxNy
-            (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
+      ConvTailBindingFence tailStBefore tailValueEnv binder) →
+    ConvTailResidual rawLeft rawRight ∨
       ConvDecl
         (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
         left right
@@ -77022,26 +76600,8 @@ def ConvSoundCicStage3RawArtifactSigExtractedTailRuntimeConvDeclSplitNonError :
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
     (∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder)) →
-    (∃ rawLeftNf rawRightNf fuelBase st binder ambient,
-      st.world = St.init.world ∧
-      ClosedValueBindings ambient ∧
-      (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 5) v ≠ binder) ∧
-      CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
-      CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuelBase + 5) st ambient
-          (convReadoutAfterNxNy
-            (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
+      ConvTailBindingFence tailStBefore tailValueEnv binder) →
+    ConvTailResidual rawLeft rawRight ∨
       ConvDecl
         (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
         left right
@@ -77072,26 +76632,8 @@ def ConvSoundCicStage3RawArtifactSigExtractedTailRuntimeConvDeclSplitGeNine :
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
     (∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder)) →
-    (∃ rawLeftNf rawRightNf fuelBase st binder ambient,
-      st.world = St.init.world ∧
-      ClosedValueBindings ambient ∧
-      (∀ x, x ∈ bindingValueKeys ambient → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (st.counter + 5) v ≠ binder) ∧
-      CicStage3ResolvedNfRuntimeOutput rawLeft rawLeftNf ∧
-      CicStage3ResolvedNfRuntimeOutput rawRight rawRightNf ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuelBase + 5) st ambient
-          (convReadoutAfterNxNy
-            (termAtom rawLeftNf) (termAtom rawRightNf))).1.map (·.1)) ∨
+      ConvTailBindingFence tailStBefore tailValueEnv binder) →
+    ConvTailResidual rawLeft rawRight ∨
       ConvDecl
         (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
         left right
@@ -77185,12 +76727,7 @@ def ConvSoundCicStage3RawArtifactSigCanonicalFrontierTailConvDeclAgreementWithKe
       (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
         (convReadoutAfterNxNy nx ny)).1.map (·.1) →
     (∃ binder,
-      ClosedValueBindings tailValueEnv ∧
-      (∀ x, x ∈ bindingValueKeys tailValueEnv → x = binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 2) v ≠ binder) ∧
-      (∀ {v : String}, v = "e" ∨ v = "t" →
-        counterSuffix (tailStBefore.counter + 5) v ≠ binder)) →
+      ConvTailBindingFence tailStBefore tailValueEnv binder) →
     CicStage3RawArtifactSigPrimaryNfRuntimeReadout rawLeft nx →
     CicStage3RawArtifactSigPrimaryNfRuntimeReadout rawRight ny →
     (CicStage3NfSoundnessFrontier rawLeft ∨
@@ -77666,7 +77203,7 @@ theorem conv_sound_cicStage3RawArtifactSig_of_mid_fuel_false_obligations_tail_va
         hMidFalse)
       hNamedObligations hTailValues hExtract hContinuationExtract
 
-private def cicStage3RawArtifactSigAtom : Metta.Atom :=
+def cicStage3RawArtifactSigAtom : Metta.Atom :=
   Metta.Atom.expr
     [Metta.Atom.sym "SCons", declAtom cicStage3RawNatDecl, Metta.Atom.sym "SNil"]
 

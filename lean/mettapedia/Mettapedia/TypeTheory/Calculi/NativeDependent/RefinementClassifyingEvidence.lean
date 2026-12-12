@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelMapCorrectedComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafCertificateSubstitution
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelMapCorrectedComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafCertificateSubstitution
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
 
 /-!
 # Complete source-class images of generated refinement certificates
@@ -17,6 +19,9 @@ The retained tree and source class have separate roles: generated equations
 identify semantic term classes, while certificates retain their supplied
 trees individually. No guest typing or runtime evidence update is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

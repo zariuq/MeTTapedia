@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorEncoding
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorEncoding
 
 /-!
 # Nonempty Boolean controls for the typed payload encoder
@@ -7,6 +9,8 @@ The constant-free Boolean fragment has distinct truth values and two distinct
 constructor occurrences. Its well-typed constant-false payload is outside the
 constructor image. No data carrier or source family is assumed inhabited.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

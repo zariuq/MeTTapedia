@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionDependencyLaws
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionLibraryLaws
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalSetLibrary
-import Lean
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionDependencyLaws
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionDependencyLaws
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionLibraryLaws
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionLibraryLaws
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalSetLibrary
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalSetLibrary
+public import Lean
+public meta import Lean
+public meta import Lean.Meta.CasesInfo
 
 /-!
 # Extraction from kernel-checked defining equations
@@ -15,6 +22,8 @@ The compiler is elaboration code, not part of the logical trust boundary.
 An extracted program requires a separately kernel-checked proof assembled
 by the proof producer below; quotation or inspection is not that proof.
 -/
+
+public meta section
 
 set_option autoImplicit false
 
@@ -533,7 +542,9 @@ partial def compileBody (root : Root) (bindings : Bindings) (original : Lean.Exp
     return named "Some" [someIR]
   let type ← whnf (← inferType value)
   if type.getAppFn.isConstOf ``Finset && type.getAppArgs[0]!.isConstOf ``Nat then
-    if function.isConstOf ``Union.union then
+    -- Since Mathlib 4.36, `∪` on `Finset ℕ` can elaborate to `Max.max` (sup is `max`); the
+    -- `isDefEq` guard below still refuses any instance that is not the finite-set union.
+    if function.isConstOf ``Union.union || function.isConstOf ``Max.max then
       unless arguments.size ≥ 2 do throwError "unsaturated finite-set union"
       let left := arguments[arguments.size - 2]!
       let right := arguments[arguments.size - 1]!
@@ -1076,7 +1087,9 @@ def registerDependency (entry : DependencyEntry) : Elab.Term.TermElabM Unit := d
   unless ← isDefEq (← inferType (mkConst entry.programName)) (mkConst ``Program) do
     throwError "dependency does not name an equation program"
   let info ← getConstInfo entry.certificateName
-  unless info matches .thmInfo _ do throwError "dependency certificate must be a checked theorem"
+  -- An imported theorem is exported without its proof (as an axiom); its original kind is recorded.
+  unless info matches .thmInfo _ || wasOriginallyTheorem (← getEnv) entry.certificateName do
+    throwError "dependency certificate must be a checked theorem"
   let root ← inspectRoot entry.sourceName entry.head entry.adapter
   let sourceInfo ← getConstInfo entry.sourceName
   let expected ← forallTelescopeReducing sourceInfo.type fun original _ => do
@@ -1208,13 +1221,17 @@ syntax (name := extractCandidate) "extract_candidate " ident " from " ident : co
     let declarationName := (← getCurrNamespace) ++ name
     let root ← inspectRoot source ("nik:extracted:" ++ declarationName.toString)
     let program ← compileRoot root
-    addAndCompile <| .defnDecl {
+    let decl : Declaration := .defnDecl {
       name := declarationName
       levelParams := []
       type := mkConst ``Program
       value := quoteProgram program
       hints := .abbrev
       safety := .safe }
+    -- The extracted program is data that its controls and dependents evaluate: expose its body,
+    -- as an `@[expose]` definition would be.
+    addDecl decl (forceExpose := true)
+    compileDecl decl
 
 syntax (name := extractSpecializedCandidate)
   "extract_specialized_candidate " ident " from " ident " using " ident : command
@@ -1227,12 +1244,16 @@ syntax (name := extractSpecializedCandidate)
     let declarationName := (← getCurrNamespace) ++ name
     let root ← inspectRoot source ("nik:extracted:" ++ declarationName.toString) (some adapter)
     let program ← compileRoot root
-    addAndCompile <| .defnDecl {
+    let decl : Declaration := .defnDecl {
       name := declarationName
       levelParams := []
       type := mkConst ``Program
       value := quoteProgram program
       hints := .abbrev
       safety := .safe }
+    -- The extracted program is data that its controls and dependents evaluate: expose its body,
+    -- as an `@[expose]` definition would be.
+    addDecl decl (forceExpose := true)
+    compileDecl decl
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction

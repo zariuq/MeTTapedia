@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
-import Mettapedia.OSLF.Framework.SelectedNativeTypeCalculusCompiler
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeCalculusCompiler
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Generated native-type calculus for the PeTTa call-guard compiler
@@ -17,6 +20,9 @@ generated from the cold source language and its explicit finite native-type
 demand.  It is not a handwritten PeTTa typing calculus and it is not the
 semantic `gsltOSLF` interpretation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileNTT
 

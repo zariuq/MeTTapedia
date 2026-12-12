@@ -1,5 +1,7 @@
-import Mathlib.Basic.Logic.Basic
-import Mathlib.Computability.Halting
+module
+
+public import Mathlib.Basic.Logic.Basic
+public import Mathlib.Computability.Halting
 
 /-!
 # Omniscience principles: constructive reverse mathematics
@@ -41,6 +43,8 @@ developments on Markov's principle and omniscience (Forster, Kirst, Smolka,
 CPP 2019; Cohen, Forster, Kirst, Da Rocha Paiva, Rahli, *Separating Markov's
 principles*, LICS 2024).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,16 @@
-import Mettapedia.Languages.Maude.Semantics
+module
+
+public import Mettapedia.Languages.Maude.Semantics
+public import Mettapedia.Languages.Maude.Syntax
+public meta import Mettapedia.Languages.Maude.Syntax
 
 /-! Separating controls for many-sorted equality. Raw unit schemas alone
 admit a reverse step that puts a Nat inside an Element operator. The typed
 operational relation refuses that step, while retaining the Element unit law.
 Undeclared constructors cannot supply contexts either. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

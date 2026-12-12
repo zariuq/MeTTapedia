@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoTyping
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoTyping
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

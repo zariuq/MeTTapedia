@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # The existing first-order unifier as an equation-store solver
@@ -9,6 +11,8 @@ calculus. Its total occurs-checked solver is sound, complete and principal.
 Other term theories may have several principal branches or residual problems;
 the equation-store interface does not impose this profile on them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

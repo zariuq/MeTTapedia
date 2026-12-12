@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Identity computation as authored GSLT structure
@@ -18,6 +20,9 @@ must therefore consume the operational rules and prove correspondence to an
 independent typing/model authority.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.IdentityComputationCalibration
@@ -25,13 +30,13 @@ namespace Mettapedia.GSLT.LanguageDef.IdentityComputationCalibration
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 
-private def ty : TypeExpr := .base "Ty"
-private def tm : TypeExpr := .base "Tm"
+def ty : TypeExpr := .base "Ty"
+def tm : TypeExpr := .base "Tm"
 
-private def simple (name : String) (type : TypeExpr) : TermParam :=
+def simple (name : String) (type : TypeExpr) : TermParam :=
   .simple name type
 
-private def grammar : List GrammarRule :=
+def grammar : List GrammarRule :=
   [ { label := "Type0", category := "Ty", params := [],
       syntaxPattern := [.terminal "Type0"] }
   , { label := "Point", category := "Tm", params := [],
@@ -57,14 +62,14 @@ private def grammar : List GrammarRule :=
         .nonTerminal "proof"] }
   ]
 
-private def common (name : String) (rewrites : List RewriteRule) : LanguageDef :=
+def common (name : String) (rewrites : List RewriteRule) : LanguageDef :=
   { name := name
     types := ["Ty", "Tm"]
     terms := grammar
     equations := []
     rewrites := rewrites }
 
-private def properIota : RewriteRule :=
+def properIota : RewriteRule :=
   { name := "J-iota"
     typeContext := [("motive", tm), ("base", tm), ("point", tm)]
     premises := []
@@ -73,7 +78,7 @@ private def properIota : RewriteRule :=
         .apply "Refl" [.fvar "point"]]
     right := .fvar "base" }
 
-private def indiscriminateIota : RewriteRule :=
+def indiscriminateIota : RewriteRule :=
   { name := "J-indiscriminate"
     typeContext := [("motive", tm), ("base", tm),
       ("left", tm), ("right", tm), ("proof", tm)]

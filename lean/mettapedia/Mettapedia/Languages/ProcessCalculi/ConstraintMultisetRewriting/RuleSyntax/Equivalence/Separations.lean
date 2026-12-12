@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Strong
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Strong
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Contexts that separate closed bisimilar systems, each named in its statement, at one frame
@@ -42,6 +44,8 @@ label are interchangeable (`rename_congruent`), so their pair of continuations w
 congruent here. The phenomenon those controls exhibit, that closed equivalence is not preserved by a
 context, is what this module shows for three kinds of context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -147,7 +151,7 @@ theorem moves_of_congruent {S T : Sys} (related : Cong S T) (moving : Moves S) :
 /-- A system with no rules does not move. -/
 theorem empty_stuck (s : State Tm ℕ) : ¬ Moves ⟨∅, s⟩ := by
   rintro ⟨T, -, f, -, -⟩
-  exact Set.notMem_empty _ f.member
+  exact Program.notMem_empty f.member
 
 /-- An identity absent from a finite set. -/
 theorem fresh_identity (W : Finset ℕ) : W.sup id + 1 ∉ W := by
@@ -202,9 +206,9 @@ theorem spawnGuarded_fresh {P : Program Tm} (s : State Tm ℕ) (f : Firing ℕ E
 theorem spawn_answers (s : State Tm ℕ) (ext : PUnit) (ι : Subst atoms) (selection : Selection ℕ)
     (seen : List (Finset ℕ))
     (admitted : (step X ℕ E ({spawnGuarded} : Program Tm)).Admits (s := s)
-      ⟨spawnGuarded, Set.mem_singleton _, ext, ι, selection, seen⟩) :
+      ⟨spawnGuarded, Program.singletonOccurrence _, ext, ι, selection, seen⟩) :
     (step X ℕ E ({spawn} : Program Tm)).Admits (s := s)
-      ⟨spawn, Set.mem_singleton _, ext, ι, selection, seen⟩ := by
+      ⟨spawn, Program.singletonOccurrence _, ext, ι, selection, seen⟩ := by
   obtain ⟨-, shapes, enabled, solvable, -, -⟩ := (admits_iff _).mp admitted
   refine (admits_iff _).mpr ⟨spawnGuarded_fresh s _ (Or.inr rfl), shapes, enabled, solvable,
     fun c member => absurd member List.not_mem_nil, fun q member => ?_⟩
@@ -217,9 +221,9 @@ theorem spawn_answers (s : State Tm ℕ) (ext : PUnit) (ι : Subst atoms) (selec
 theorem guarded_answers (s : State Tm ℕ) (fives : Fives s) (ext : PUnit) (ι : Subst atoms)
     (selection : Selection ℕ) (seen : List (Finset ℕ))
     (admitted : (step X ℕ E ({spawn} : Program Tm)).Admits (s := s)
-      ⟨spawn, Set.mem_singleton _, ext, ι, selection, seen⟩) :
+      ⟨spawn, Program.singletonOccurrence _, ext, ι, selection, seen⟩) :
     (step X ℕ E ({spawnGuarded} : Program Tm)).Admits (s := s)
-      ⟨spawnGuarded, Set.mem_singleton _, ext, ι, selection, seen⟩ := by
+      ⟨spawnGuarded, Program.singletonOccurrence _, ext, ι, selection, seen⟩ := by
   obtain ⟨-, shapes, enabled, solvable, -, collect⟩ := (admits_iff _).mp admitted
   refine (admits_iff _).mpr ⟨spawnGuarded_fresh s _ (Or.inl rfl), shapes, enabled, solvable,
     fun check member => ?_, collect⟩
@@ -276,8 +280,8 @@ theorem spawn_bisimilar : Bisim ⟨{spawnGuarded}, empty⟩ ⟨{spawn}, empty⟩
     · exact ⟨s, fives, Or.inl ⟨rfl, rfl⟩⟩
   · rintro S T ⟨s, -, (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)⟩ β holds <;> exact holds
   · rintro S T ⟨s, fives, (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)⟩ S' ⟨same, f, admitted, reached⟩
-    · obtain ⟨rule, member, ext, ι, selection, seen⟩ := f
-      have isRule : rule = spawnGuarded := member
+    · obtain ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ := f
+      have isRule : rule = spawnGuarded := member.symm
       subst isRule
       have answered := spawn_answers s ext ι selection seen admitted
       refine ⟨⟨{spawn}, S'.state⟩, ⟨rfl, _, answered, reached⟩, S'.state, ?_, Or.inl ⟨?_, rfl⟩⟩
@@ -286,8 +290,8 @@ theorem spawn_bisimilar : Bisim ⟨{spawnGuarded}, empty⟩ ⟨{spawn}, empty⟩
       · cases S'
         simp only at same
         rw [same]
-    · obtain ⟨rule, member, ext, ι, selection, seen⟩ := f
-      have isRule : rule = spawn := member
+    · obtain ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ := f
+      have isRule : rule = spawn := member.symm
       subst isRule
       have answered := guarded_answers s fives ext ι selection seen admitted
       refine ⟨⟨{spawnGuarded}, S'.state⟩, ⟨rfl, _, answered, reached⟩, S'.state, ?_, Or.inr ⟨?_, rfl⟩⟩
@@ -300,8 +304,9 @@ theorem spawn_bisimilar : Bisim ⟨{spawnGuarded}, empty⟩ ⟨{spawn}, empty⟩
 /-- The unguarded spawn moves at every state with solvable knowledge. -/
 theorem spawn_moves {P : Program Tm} (member : spawn ∈ P) (s : State Tm ℕ)
     (solvable : X.Solvable s.knowledge) : Moves ⟨P, s⟩ := by
+  obtain ⟨i, atSite⟩ := member
   let f : Firing ℕ E P s.frame :=
-    ⟨spawn, member, PUnit.unit, Subst.id atoms, ⟨[], [], [s.present.sup id + 1]⟩, []⟩
+    ⟨spawn, ⟨i, atSite⟩, PUnit.unit, Subst.id atoms, ⟨[], [], [s.present.sup id + 1]⟩, []⟩
   have admitted : f.Admits X s := by
     refine (admits_iff f).mpr ⟨spawnGuarded_fresh s f (Or.inr rfl),
       ⟨List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_, ?_⟩
@@ -325,8 +330,8 @@ theorem spawn_moves {P : Program Tm} (member : spawn ∈ P) (s : State Tm ℕ)
 /-- **A row `9` stops the guarded spawn.** -/
 theorem guarded_stuck_nine (W : Finset ℕ) (ℓ : ℕ → Term atoms) (nine : ∃ o ∈ W, ℓ o = c 9) :
     ¬ Moves ⟨{spawnGuarded}, ⟨PUnit.unit, [], W, ℓ⟩⟩ := by
-  rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  have isRule : rule = spawnGuarded := member
+  rintro ⟨T, -, ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩, admitted, -⟩
+  have isRule : rule = spawnGuarded := member.symm
   subst isRule
   obtain ⟨-, -, -, -, checks, -⟩ := (admits_iff _).mp admitted
   obtain ⟨o, present, label⟩ := nine
@@ -348,7 +353,7 @@ theorem row_kind : Separates [nineRow] ⟨{spawnGuarded}, empty⟩ ⟨{spawn}, e
     .cons (Finset.disjoint_empty_right _) (.nil _)
   refine ⟨spawn_bisimilar, applies _, applies _, fun related => ?_⟩
   have moving : Moves ⟨{spawn}, addRows empty {0} (fun _ => c 9)⟩ :=
-    spawn_moves (Set.mem_singleton _) _
+    spawn_moves (Program.mem_singleton.mpr rfl) _
       ⟨PUnit.unit, Subst.id atoms, fun e inside => absurd inside List.not_mem_nil⟩
   exact guarded_stuck_nine (∅ ∪ {0}) (fun o => if o ∈ ({0} : Finset ℕ) then c 9 else c 0)
     ⟨0, by simp, by simp⟩ (related.symm.moves moving)
@@ -387,9 +392,9 @@ theorem matchesAt_sevens (σ : Subst atoms) (W : Finset ℕ) :
   rw [mem_matchesAt]
   exact ⟨fun inside => inside.1, fun inside => ⟨inside, rfl⟩⟩
 
-theorem countOne_moves : Moves ⟨∅ ∪ {countOne}, oneSeven⟩ := by
-  let f : Firing ℕ E (∅ ∪ {countOne}) oneSeven.frame :=
-    ⟨countOne, Or.inr (Set.mem_singleton _), PUnit.unit, Subst.id atoms, ⟨[], [], [1]⟩, []⟩
+theorem countOne_moves : Moves ⟨∅ + {countOne}, oneSeven⟩ := by
+  let f : Firing ℕ E (∅ + {countOne}) oneSeven.frame :=
+    ⟨countOne, ⟨.inr PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [], [1]⟩, []⟩
   have admitted : f.Admits X oneSeven := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩,
       ?_, ⟨PUnit.unit, Subst.id atoms, fun e inside => absurd inside List.not_mem_nil⟩, ?_, ?_⟩
@@ -414,11 +419,11 @@ theorem countOne_moves : Moves ⟨∅ ∪ {countOne}, oneSeven⟩ := by
       exact absurd inside List.not_mem_nil
   exact ⟨_, reduces_of_admits f admitted⟩
 
-theorem countOne_stuck : ¬ Moves ⟨∅ ∪ {countOne}, twoSevens⟩ := by
+theorem countOne_stuck : ¬ Moves ⟨∅ + {countOne}, twoSevens⟩ := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  rcases (Set.mem_union _ _ _).mp member with none | isRule
-  · exact Set.notMem_empty _ none
-  have same : rule = countOne := isRule
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with none | isRule
+  · exact Program.notMem_empty none
+  have same : rule = countOne := Program.mem_singleton.mp isRule
   subst same
   obtain ⟨-, -, -, -, checks, -⟩ := (admits_iff _).mp admitted
   have holds := checks (.count (c 7) 1) (List.mem_singleton_self _) PUnit.unit (Subst.id atoms)
@@ -524,19 +529,19 @@ def besideFeeder : List (Basic Tm ℕ E) :=
 finds no `1`. -/
 theorem nine_stuck (s : State Tm ℕ) (present : s.present = {1})
     (nine : ∀ σ : Subst atoms, Subst.applyTerm σ (s.label 1) = c 9) :
-    ¬ Moves ⟨{spawnGuarded} ∪ {feeder}, s⟩ := by
+    ¬ Moves ⟨{spawnGuarded} + {feeder}, s⟩ := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
   obtain ⟨-, ⟨-, -, takeLength, -, -, -⟩, enabled, ⟨b, σ, solved⟩, checks, -⟩ :=
     (admits_iff _).mp admitted
-  rcases (Set.mem_union _ _ _).mp member with isGuarded | isFeeder
-  · have same : rule = spawnGuarded := isGuarded
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with isGuarded | isFeeder
+  · have same : rule = spawnGuarded := Program.mem_singleton.mp isGuarded
     subst same
     have holds := checks (.predicate .none (c 9)) (List.mem_singleton_self _) b σ solved
     apply holds 1 (by rw [present]; exact Finset.mem_singleton_self 1)
     show Subst.applyTerm σ (c 9) = Subst.applyTerm σ (Subst.applyTerm (Subst.id atoms) (s.label 1))
     rw [Subst.applyTerm_id, nine σ]
     rfl
-  · have same : rule = feeder := isFeeder
+  · have same : rule = feeder := Program.mem_singleton.mp isFeeder
     subst same
     obtain ⟨o, taken⟩ := List.length_eq_one_iff.mp takeLength.symm
     have taken' : selection.taken = [o] := taken
@@ -556,11 +561,11 @@ theorem nine_stuck (s : State Tm ℕ) (present : s.present = {1})
 /-- **The feeder fires** beside the guarded spawn, and leaves one row `9`, at identity `1`. -/
 theorem feeder_fires : ∃ X₁ : Sys,
     Reduces X ℕ E (applyAll X besideFeeder ⟨{spawnGuarded}, empty⟩) X₁ ∧
-      X₁.program = {spawnGuarded} ∪ {feeder} ∧ X₁.state.present = {1} ∧
+      X₁.program = {spawnGuarded} + {feeder} ∧ X₁.state.present = {1} ∧
       ∀ σ : Subst atoms, Subst.applyTerm σ (X₁.state.label 1) = c 9 := by
   let s := (applyAll X besideFeeder ⟨({spawnGuarded} : Program Tm), empty⟩).state
-  let f : Firing ℕ E ({spawnGuarded} ∪ {feeder}) s.frame :=
-    ⟨feeder, Or.inr (Set.mem_singleton _), PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
+  let f : Firing ℕ E ({spawnGuarded} + {feeder}) s.frame :=
+    ⟨feeder, ⟨.inr PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
   have admitted : f.Admits X s := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_singleton _, List.nodup_singleton _, rfl, rfl, rfl,
       rfl⟩, ?_, ?_, ?_, ?_⟩
@@ -587,7 +592,7 @@ theorem feeder_fires : ∃ X₁ : Sys,
       exact absurd inside List.not_mem_nil
     · intro q inside
       exact absurd inside List.not_mem_nil
-  refine ⟨⟨{spawnGuarded} ∪ {feeder}, f.result X s⟩, ⟨rfl, f, admitted, rfl⟩, rfl, ?_, fun σ => rfl⟩
+  refine ⟨⟨{spawnGuarded} + {feeder}, f.result X s⟩, ⟨rfl, f, admitted, rfl⟩, rfl, ?_, fun σ => rfl⟩
   show fire (∅ ∪ {0}) ((⟨[0], [], [1]⟩ : Selection ℕ).commit (T := Unit)) = {1}
   decide
 
@@ -606,7 +611,7 @@ theorem beside_separates : Separates besideFeeder ⟨{spawnGuarded}, empty⟩ �
   obtain ⟨program, g, admittedG, reached⟩ := moved
   have spawnIn : spawn ∈ T'.program := by
     rw [program]
-    exact Or.inl (Set.mem_singleton _)
+    exact Program.mem_add.mpr (.inl (Program.mem_singleton.mpr rfl))
   have solvable : X.Solvable T'.state.knowledge := by
     rw [← reached]
     exact ((admits_iff g).mp admittedG).2.2.2.1

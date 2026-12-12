@@ -1,5 +1,7 @@
-import Mettapedia.Languages.FiniteChoice.FrontierAlgebra
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullKinds
+module
+
+public import Mettapedia.Languages.FiniteChoice.FrontierAlgebra
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullKinds
 
 /-!
 # Scoped observations of finite producers
@@ -11,6 +13,8 @@ its remaining work. Point lookup checks keys, including misses in nonempty
 stores. The model is independent of the C representation and does not assert
 that native coordinates alone authenticate a report.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -236,7 +240,7 @@ theorem graph_join_creates_witness :
     ¬ twoEdgePath [(0, 1)] ∧ ¬ twoEdgePath [(1, 2)] ∧
       twoEdgePath ([(0, 1)] ++ [(1, 2)]) := by
   unfold twoEdgePath
-  decide
+  refine ⟨?_, ?_, ?_⟩ <;> decide
 
 theorem empty_left_pending_three_right :
     let left : Report Nat Nat := ⟨0, [], .exhausted, [0]⟩

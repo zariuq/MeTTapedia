@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualProducts
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSumElimination
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPropositionModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementModel
-import Mettapedia.TypeTheory.ContextualPredicateModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualProducts
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSumElimination
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPropositionModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementModel
+public import Mettapedia.TypeTheory.ContextualPredicateModel
 
 /-!
 # The local dependent model of generated judgments
@@ -14,6 +16,9 @@ one local dependent model. Its chosen product equations and substitution
 qualification come from the generated rules, independently of any semantic
 interpreter or classifying assertion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

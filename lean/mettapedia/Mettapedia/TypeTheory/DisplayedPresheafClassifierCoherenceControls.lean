@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafClassifierCoherence
-import Mettapedia.TypeTheory.DependentProductRestrictionControls
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafClassifierCoherence
+public import Mettapedia.TypeTheory.DependentProductRestrictionControls
 
 /-!
 # A strict truth-comparison inclusion
@@ -10,6 +12,9 @@ sieve gives bottom through one truth comparison and top through the other
 path of the displayed comparison square. Thus the general inclusion law
 cannot be replaced by equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

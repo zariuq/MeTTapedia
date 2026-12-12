@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSiteW
-import Mettapedia.TypeTheory.ContextualSmallFamilyWTypes
-import Mettapedia.TypeTheory.ContextualSiteWReindexing
+module
+
+public import Mettapedia.TypeTheory.ContextualSiteW
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWTypes
+public import Mettapedia.TypeTheory.ContextualSiteWReindexing
 
 /-!
 # Complete future cone W transport with wider retained parameters
@@ -11,6 +13,9 @@ continuation arrow are kept. Independently formed future signatures compare
 through those category maps; structural indexed W transport then compares
 their complete natural trees at the roots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

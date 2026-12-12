@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.SharedAffineFeatureFamilies
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import Mettapedia.Computability.PNP.SharedAffineFeatureFamilies
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # P vs NP grassroots: a raw exact-data domain decision-list family on `(a, b)`
@@ -19,6 +21,8 @@ On top of that fixed extractor we define the fixed-order decision-list family:
 The resulting exact-data domain family has explicit code budget `2k + 1`, and the
 weighted exact-recovery theorem applies to it immediately.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

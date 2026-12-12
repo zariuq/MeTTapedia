@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.DispatchPublicStages
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchPublicStages
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
 
 /-! # Dispatch state readback at intermediate evaluator configurations
 
@@ -8,6 +11,9 @@ reachable source dispatch state. Conversely, each reachable dispatch state
 has a reachable evaluator configuration with precisely that plugged term.
 Different visits to the same term may have different histories.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchPublicStages.Prepared
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

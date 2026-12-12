@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.Causality.ContextOperatorsControls
-import Mettapedia.GSLT.Causality.ContextOperatorsWeighted
-import Mettapedia.GSLT.Causality.StructuralModels
-import Mettapedia.GSLT.Causality.AdaptiveContexts
-import Mettapedia.GSLT.Causality.AbstractionControls
-import Mettapedia.GSLT.Causality.ProbabilitiesOfCausation
-import Mettapedia.GSLT.Distinction.DemandStrategies
-import Mettapedia.GSLT.Distinction.Probabilistic
-import Mettapedia.GSLT.Distinction.HistoryObserverControls
+module
+
+public import Mettapedia.GSLT.Causality.ContextOperatorsControls
+public import Mettapedia.GSLT.Causality.ContextOperatorsWeighted
+public import Mettapedia.GSLT.Causality.StructuralModels
+public import Mettapedia.GSLT.Causality.AdaptiveContexts
+public import Mettapedia.GSLT.Causality.AbstractionControls
+public import Mettapedia.GSLT.Causality.ProbabilitiesOfCausation
+public import Mettapedia.GSLT.Distinction.DemandStrategies
+public import Mettapedia.GSLT.Distinction.Probabilistic
+public import Mettapedia.GSLT.Distinction.HistoryObserverControls
 
 /-!
 # Choice points of the context operators: what each restriction keeps and loses
@@ -59,6 +61,9 @@ the regime per branch, and so express the query; when it is not, the policy
 is beyond the formula.  That dependence is recorded as an argument, not as a
 theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

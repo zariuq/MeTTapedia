@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ProspectiveInterference
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ProspectiveInterference
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
 
 /-!
 # Hybrid monotone refinement and checker inheritance
@@ -15,6 +17,9 @@ cost, and ranked acceptance remains exactly checker acceptance.  Thus learned
 scores may order refinements while neither the energy refinement nor the
 decoder changes the accepted language.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

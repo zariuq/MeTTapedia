@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedArgumentAdmission
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatternInterfaces
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedArgumentAdmission
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatternInterfaces
 
 /-!
 # MM0 templates with per-formal contextual occurrence spines
@@ -13,6 +15,8 @@ those bodies reconstructs exactly the independent simultaneous substitution.
 The original ambient-spine presentation is retained only as a comparison.
 Forward graft itself continues to allow general argument expressions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

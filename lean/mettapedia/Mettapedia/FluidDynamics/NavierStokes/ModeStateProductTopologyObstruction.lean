@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.GeometricModeApproximation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.GeometricModeApproximation
 
 /-!
 # Product-Topology Obstruction on the Same Mode State
@@ -10,6 +12,8 @@ topology, truncations converge to the target state. However, a stronger
 tail-sensitive observable detecting the presence of any nonzero coefficient is
 not continuous, and neither is the associated Cole-Hopf datum.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

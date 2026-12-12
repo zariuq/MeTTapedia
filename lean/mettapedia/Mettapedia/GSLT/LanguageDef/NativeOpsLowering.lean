@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsIR
-import Mettapedia.GSLT.LanguageDef.NativeOpsTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsIR
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTyping
 
 /-!
 # Ordered lowering of the authored operational fragment
@@ -9,6 +11,8 @@ initialization loops, scopes and jumps. Generated-C admission and operational
 preservation/reflection are separate obligations. This construction does not
 execute guest functions or select canned semantic bodies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

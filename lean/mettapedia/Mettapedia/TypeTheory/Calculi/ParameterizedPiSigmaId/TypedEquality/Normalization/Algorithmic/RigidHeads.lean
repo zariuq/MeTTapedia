@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
 
 /-!
 # Rigid heads are discriminated
@@ -15,6 +17,8 @@ at any type and without any hypothesis on the types of the two terms.
 The rigidity hypothesis is necessary: a constant with a defining computation
 is equal to its unfolding, whose head is another constant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

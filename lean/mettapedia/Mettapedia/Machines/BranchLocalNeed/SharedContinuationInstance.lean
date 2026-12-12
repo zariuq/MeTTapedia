@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SharedContinuation
-import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
+module
+
+public import Mettapedia.Machines.SharedContinuation
+public import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
 
 /-!
 # The branch-local need machine as a shared-continuation program
@@ -84,6 +86,9 @@ The need execution machine of `NeedExecution`, with optional receipts, is an ins
 (`step`, `isHalted`, ...), so `NeedReference` is opened selectively. Nested
 matches of the need step need `dsimp only` before the next `cases`, and its
 private helpers are closed by `rfl`. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

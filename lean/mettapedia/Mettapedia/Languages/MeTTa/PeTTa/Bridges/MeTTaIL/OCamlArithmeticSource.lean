@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerArithmetic
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerArithmetic
 
 /-! The loaded arithmetic profile maps to the independent OCaml operators.
 Its target result representation is exactly the source primitive-result IR.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

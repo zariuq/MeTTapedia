@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarations
-import Mettapedia.TypeTheory.CwfYonedaCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarations
+public import Mettapedia.TypeTheory.CwfYonedaCoherence
 
 /-!
 # Generated declarations of an arbitrary source CwF
@@ -11,6 +13,9 @@ The source substitution universe is the context universe; type and term
 universes remain independent. Interpretation and its universal properties
 are separate from this raw judgment presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

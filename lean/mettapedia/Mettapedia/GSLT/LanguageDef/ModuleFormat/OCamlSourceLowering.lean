@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
-import Mettapedia.Languages.OCaml.ExpressionTree
-import Mettapedia.Languages.OCaml.Scope
-import Mettapedia.Languages.OCaml.NamedPattern
-import Mettapedia.Data.Except.CheckedMap
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
+public import Mettapedia.Languages.OCaml.ExpressionTree
+public import Mettapedia.Languages.OCaml.Scope
+public import Mettapedia.Languages.OCaml.NamedPattern
+public import Mettapedia.Data.Except.CheckedMap
 
 /-! A selected OCaml source packet lowers to a concrete expression tree.
 Assembly and the final arena formation check are separate stages. Source
@@ -11,6 +13,9 @@ names and declarations remain frontend data; runtime instructions contain
 environment indices and constructor identifiers. Grammar readback, selection,
 binding lowering and execution retain separate correspondence boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -28,20 +33,20 @@ structure Context where
   constructors : List (String × Constructor) := []
   types : Nat := 0
 
-private def description : Lower Portable.SyntaxDescription :=
+def description : Lower Portable.SyntaxDescription :=
   requireSome "OCaml syntax description is unavailable" GoldCoreSyntax.OCaml.description?
 
-private def text (sort : String) (source : Packet) : Lower String :=
+def text (sort : String) (source : Packet) : Lower String :=
   SourcePacketView.text description sort source
 
-private def keepField : Mettapedia.OSLF.MeTTaIL.Syntax.TermParam → Bool
+def keepField : Mettapedia.OSLF.MeTTaIL.Syntax.TermParam → Bool
     | .simple _ (.base "SrcTrivia") | .simple _ (.base "SrcSpacing") => false
     | _ => true
 
-private def view (source : Packet) : Lower (String × List Packet) :=
+def view (source : Packet) : Lower (String × List Packet) :=
   SourcePacketView.view description keepField source
 
-private def sequence (single more leading empty : String) : Nat → Packet → Lower (List Packet)
+def sequence (single more leading empty : String) : Nat → Packet → Lower (List Packet)
   | 0, _ => .error "source sequence exceeds its packet size"
   | fuel + 1, source => do
       let (label, fields) ← view source
@@ -78,10 +83,10 @@ theorem resolveConstructorName_ok (context : Context) (name : String) (construct
       | nil => simp
       | cons second tail => simp
 
-private def resolveConstructor (context : Context) (source : Packet) : Lower Constructor := do
+def resolveConstructor (context : Context) (source : Packet) : Lower Constructor := do
   resolveConstructorName context (← text "SrcUpperName" source)
 
-private def distinct (names : List String) : Bool := names.eraseDups.length == names.length
+def distinct (names : List String) : Bool := names.eraseDups.length == names.length
 
 def namedPatternFuel : Nat → Context → Packet → Lower NamedPattern
   | 0, _, _ => .error "pattern exceeds its packet size"
@@ -141,7 +146,7 @@ def extendNames (context : Context) (names : List String) : Context :=
 
 def resolveName? (context : Context) (name : String) : Option Nat := context.names.idxOf? name
 
-private def primitive? : String → Option Primitive
+def primitive? : String → Option Primitive
   | "ocaml-src:OcAdd-op0" => some .add
   | "ocaml-src:OcAdd-op1" => some .subtract
   | "ocaml-src:OcMultiply-op0" => some .multiply
@@ -155,7 +160,7 @@ private def primitive? : String → Option Primitive
   | "ocaml-src:OcCompare-op5" => some .greaterEqual
   | _ => none
 
-private def unwrap : Nat → Packet → Lower Packet
+def unwrap : Nat → Packet → Lower Packet
   | 0, _ => .error "expression wrapper exceeds its packet size"
   | fuel + 1, source => do
       let (label, fields) ← view source
@@ -167,7 +172,7 @@ private def unwrap : Nat → Packet → Lower Packet
       | "ocaml-src:apply-base", [child] | "ocaml-src:parenthesized", [child] => unwrap fuel child
       | _, _ => pure source
 
-private def recFlag (source : Packet) : Lower Bool := do
+def recFlag (source : Packet) : Lower Bool := do
   match ← view source with
   | ("ocaml-src:rec-none", []) => pure false
   | ("ocaml-src:rec-some", []) => pure true
@@ -178,7 +183,7 @@ structure BindingGroup where
   wrap : ExpressionTree → ExpressionTree
 
 mutual
-  private def expression : Nat → Context → Packet → Lower ExpressionTree
+  def expression : Nat → Context → Packet → Lower ExpressionTree
     | 0, _, _ => .error "expression exceeds its packet size"
     | fuel + 1, context, source => do
         let source ← unwrap fuel source
@@ -256,7 +261,7 @@ mutual
             pure (ExpressionTree.primitive primitive [← lower left, ← lower right])
         | _, _ => .error s!"unsupported expression {label}"
 
-  private def lambdas : Nat → Context → List Packet → Packet → Lower ExpressionTree
+  def lambdas : Nat → Context → List Packet → Packet → Lower ExpressionTree
     | 0, _, _, _ => .error "parameters exceed their packet size"
     | fuel + 1, context, parameters, body => do
         match parameters with
@@ -265,7 +270,7 @@ mutual
             let (parameter, names) ← patternFuel fuel context first
             pure (ExpressionTree.lambda parameter (← lambdas fuel (extendNames context names) rest body))
 
-  private def binding : Nat → Context → Packet → Lower (MatchPattern × List String × ExpressionTree)
+  def binding : Nat → Context → Packet → Lower (MatchPattern × List String × ExpressionTree)
     | 0, _, _ => .error "binding exceeds its packet size"
     | fuel + 1, context, source => do
         match ← view source with
@@ -278,7 +283,7 @@ mutual
             pure (.bind, [name], ← lambdas fuel context parameters body)
         | (label, _) => .error s!"unsupported binding {label}"
 
-  private def bindingGroup : Nat → Context → Bool → Packet → Lower BindingGroup
+  def bindingGroup : Nat → Context → Bool → Packet → Lower BindingGroup
     | 0, _, _, _ => .error "binding group exceeds its packet size"
     | fuel + 1, context, recursive, source => do
         let sources ← sequence "ocaml-src:bindings-one" "ocaml-src:bindings-more" "" "" fuel source
@@ -316,7 +321,7 @@ mutual
           pure ⟨extendNames context names, wrap⟩
 end
 
-private def typeArity : Nat → Packet → Lower Nat
+def typeArity : Nat → Packet → Lower Nat
   | 0, _ => .error "constructor type exceeds its packet size"
   | fuel + 1, source => do
       match ← view source with
@@ -324,7 +329,7 @@ private def typeArity : Nat → Packet → Lower Nat
           pure ((← typeArity fuel left) + (← typeArity fuel right))
       | _ => pure 1
 
-private def declareType (fuel : Nat) (context : Context) (variants : Packet) : Lower Context := do
+def declareType (fuel : Nat) (context : Context) (variants : Packet) : Lower Context := do
   let variants ← sequence "ocaml-src:variant-one" "ocaml-src:variant-more"
     "ocaml-src:variant-leading-bar" "" fuel variants
   let declarations ← variants.mapIdxM fun ordinal source => do
@@ -337,7 +342,7 @@ private def declareType (fuel : Nat) (context : Context) (variants : Packet) : L
   unless distinct (declarations.map (·.1)) do .error "repeated constructor in type declaration"
   pure {context with types := context.types + 1, constructors := declarations ++ context.constructors}
 
-private def file : Nat → Context → Packet → Lower (ExpressionTree × Context)
+def file : Nat → Context → Packet → Lower (ExpressionTree × Context)
   | 0, _, _ => .error "source file exceeds its packet size"
   | fuel + 1, context, source => do
       match ← view source with

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.Development
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
+module
+
+public import Mettapedia.Logic.Relation.Development
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
 
 /-!
 # Conversion boundaries from parallel constructor views
@@ -9,6 +11,8 @@ as authored conversion. Its diamond gives common parallel reducts.
 Inverting the constructor at those reducts recovers component conversions
 and separates dependent functions and pairs from universe heads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

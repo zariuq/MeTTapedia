@@ -1,0 +1,3 @@
+; The same operation name can have different instances. Read the law from the selected one.
+(given a Nat) (given b Nat)
+(prove commute (= (op a b) (op b a)) comm)

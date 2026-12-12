@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.Corpus.Radix16
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.Corpus.Radix16
+public meta import Mettapedia.GSLT.Corpus.Radix16
 
 /-!
 # The data of Erlang: the certified view of `ErlangData.module`
@@ -11,6 +14,9 @@ elaborated value (`erlangData_loaded`), with the relation signatures elaboration
 (`erlangDataSignatures`, `erlangData_signatures`); its binders carry no display names, so it is its own canonical
 presentation (`erlangData_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

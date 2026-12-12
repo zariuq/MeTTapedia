@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeCellRelocation
-import Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
+module
+
+public import Mettapedia.Logic.LP.RuntimeCellRelocation
+public import Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
 
 /-!
 # Packing live and saved logic-programming memories
@@ -10,6 +12,9 @@ same rank map. The chronological source trail is transported without
 coalescing or filtering it. These laws apply before normalizing the
 source trail into intervals that omit writes outside a saved prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

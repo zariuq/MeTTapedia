@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorCompositionDomain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorPlanData
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunObservations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunCompositionControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperBlockTransportControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTrace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorCompositionDomain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorPlanData
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunObservations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunCompositionControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperBlockTransportControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTrace
 
 /-!
 # Four native contextual blocks and a forbidden output collision
@@ -15,6 +17,8 @@ forty-two. The native schedules differ, while the actual tensor theorem
 relates their complete histories. Reusing a left output identity on the right
 is locally admissible and fails the joint tensor's exact domain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

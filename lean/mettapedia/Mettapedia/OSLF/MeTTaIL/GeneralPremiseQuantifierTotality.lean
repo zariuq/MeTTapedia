@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticFlow
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticFlow
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping
 
 /-!
 # Typed finite quantifier representations
@@ -8,6 +10,9 @@ Actual finite collection reads preserve element typing and object syntax.
 The checked collection and parameter declarations justify every local binding;
 restoring the lexical parameter preserves the outer representation refinements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

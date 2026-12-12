@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCoherentSubstitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCoherentSubstitution
 
 /-!
 # Binder-eliminating reflective instantiation
@@ -14,6 +16,8 @@ The ambient and closed interpreters share the resolution and the whole-name
 test. Only ambient instantiation removes a binder level and lifts the payload.
 Ordinary scope and admission as a sealed literal quotation remain distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

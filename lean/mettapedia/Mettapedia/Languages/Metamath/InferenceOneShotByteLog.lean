@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
 
 /-!
 # Exact byte-loop event logging for the pure Metamath checker
@@ -17,6 +19,8 @@ not assert a physical source-span theorem.  Such a theorem can be stated for
 the one-shot `checkBytesCore` route, whose initial character parser is `.ws`
 and whose single `feedAll` call starts at byte offset zero.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -399,8 +403,26 @@ structure FeedRun (base : Nat) (bytes : ByteArray) (cursor : Nat)
 def feedLogged (base : Nat) (bytes : ByteArray) (cursor : Nat)
     (scan : ParserState.FeedState) (before : ParserState) :
     FeedRun base bytes cursor scan before :=
+  let finish (hcursor : ¬ cursor < bytes.size) : FeedRun base bytes cursor scan before :=
+    match scan with
+    | .ws =>
+        { final := { before with charp := .ws }
+          calls := []
+          trace := .endWs base bytes cursor before hcursor }
+    | .token (.this start) =>
+        { final := {
+            before with charp := .token base (ByteSliceT.mk bytes start) }
+          calls := []
+          trace := .endCurrent base bytes cursor start before hcursor }
+    | .token (.old oldBase start oldBytes) =>
+        { final := ({ before with charp :=
+            (CharParser.token oldBase
+              (ByteSliceT.mk (oldBytes ++ bytes) start)) } : ParserState)
+          calls := []
+          trace := .endCarried base bytes cursor oldBase start oldBytes
+            before hcursor }
   if hcursor : cursor < bytes.size then
-    if hspace : before.db.config.isWhitespace bytes[cursor] then
+    if hspace : before.db.config.isWhitespace (bytes[cursor]'hcursor) then
       match scan with
       | .ws =>
           let rest := feedLogged base bytes (cursor + 1) .ws
@@ -459,24 +481,7 @@ def feedLogged (base : Nat) (bytes : ByteArray) (cursor : Nat)
             calls := rest.calls
             trace := .nonWhitespaceToken base bytes cursor oldToken before
               rest.final rest.calls hcursor hspaceFalse rest.trace }
-  else
-    match scan with
-    | .ws =>
-        { final := { before with charp := .ws }
-          calls := []
-          trace := .endWs base bytes cursor before hcursor }
-    | .token (.this start) =>
-        { final := {
-            before with charp := .token base (ByteSliceT.mk bytes start) }
-          calls := []
-          trace := .endCurrent base bytes cursor start before hcursor }
-    | .token (.old oldBase start oldBytes) =>
-        { final := ({ before with charp :=
-            (CharParser.token oldBase
-              (ByteSliceT.mk (oldBytes ++ bytes) start)) } : ParserState)
-          calls := []
-          trace := .endCarried base bytes cursor oldBase start oldBytes
-            before hcursor }
+  else finish hcursor
 termination_by bytes.size - cursor
 
 /-! ## Structurally complete `feedAll` and `done` traces -/

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
 
 /-!
 # Conditional rule families with local metavariable telescopes
@@ -14,6 +16,9 @@ The selected-rule adapter uses the existing intrinsic rule interpretation.
 The resulting heterogeneous family uses the existing indexed polynomial,
 cartesian presentation maps, and free firing trees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

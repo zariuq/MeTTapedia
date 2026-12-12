@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicates
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualCwf
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicates
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualCwf
 
 /-!
 # First-class propositions in the generated source model
@@ -10,6 +12,8 @@ and generated predicate classes. The term fibre also compares to the constructed
 category with families. No internal type universe or unrestricted subobject
 classifier on the raw source category is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

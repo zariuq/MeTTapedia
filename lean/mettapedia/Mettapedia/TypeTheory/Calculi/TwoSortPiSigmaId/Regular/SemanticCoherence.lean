@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SemanticUniverse
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SemanticUniverse
 
 /-!
 # Conversion coherence for the regular semantic universe
@@ -13,6 +15,9 @@ codes inherit the existing Church--Rosser injectivity theorems, and equivalent
 domain meanings induce the identity substitution between their contextual
 extensions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

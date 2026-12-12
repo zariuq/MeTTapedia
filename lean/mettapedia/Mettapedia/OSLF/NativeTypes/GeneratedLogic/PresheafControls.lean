@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
 
 /-!
 # Controls: where the presheaf reading agrees with the classical one, and where it parts
@@ -16,6 +18,9 @@ In the language `coins` (sides `H` and `T`, `Toss` stepping to either side), at 
   at the terminal stage, since the generic side `x` is a successor of `Toss` at the stage `x : Side`
   (`toss_not_forced`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

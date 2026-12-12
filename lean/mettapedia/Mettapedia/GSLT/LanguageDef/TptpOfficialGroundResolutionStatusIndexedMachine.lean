@@ -1,7 +1,40 @@
-import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionStatusIndexedService
-import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
-import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedComposition
-import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionStatusIndexedService
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedComposition
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedProjection
+
+public meta import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionStatusIndexedService
+import all Mettapedia.GSLT.LanguageDef.TptpGroundResolutionStatusIndexedService
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedComposition
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedComposition
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedProjection
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedProjection
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Batteries.Data.Except
+@[expose] public section
 
 /-!
 # Official ground resolution through the status-indexed derivation machine
@@ -418,3 +451,5 @@ end Canary
 #print axioms acceptedEmptyRoot_unsatisfiable
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionStatusIndexedMachine
+
+end

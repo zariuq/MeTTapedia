@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignatureABT
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignatureABT
 
 /-!
 # Typed context variables and finite declaration positions
@@ -8,6 +10,8 @@ and forgetting its sort are inverse operations, with explicit sort transport.
 This metadata supports finite scope computations without requiring the set of
 sorts itself to be finite or decidable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ListCells
+module
+
+public import Mettapedia.Machines.Cursor.ListCells
 
 /-!
 # Value equality observes logical list representations
@@ -12,6 +14,8 @@ Opaque quote/closure policy, numerical leaf equality and native ownership are
 separate boundaries; this model does not reinterpret syntax beneath them or
 claim verification of native C execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionControls
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionControls
 
 /-!
 # Authored equation instances with an explicit ambient context
@@ -11,6 +13,8 @@ instance. These sides commute with substitution, and recover every old
 closed-body instance exactly. The generated equation closure admits these
 contextual instances through its single axiom constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

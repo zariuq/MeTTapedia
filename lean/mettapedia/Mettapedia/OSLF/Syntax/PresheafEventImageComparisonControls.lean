@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.PresheafEventImageComparisonBridge
-import Mettapedia.GSLT.Topos.PresheafEventModalControls
-import Mettapedia.OSLF.Programs.NativeType
-import Mathlib.CategoryTheory.Functor.Const
+module
+
+public import Mettapedia.OSLF.Syntax.PresheafEventImageComparisonBridge
+public import Mettapedia.GSLT.Topos.PresheafEventModalControls
+public import Mettapedia.OSLF.Programs.NativeType
+public import Mathlib.CategoryTheory.Functor.Const
 
 /-!
 # Discriminating reduction-image and modal controls
@@ -12,6 +14,9 @@ shared may-step operation agrees with the OSLF program modality. Consequently
 the existing additional-step interpretation supplies an actual failure of
 exact diamond transport through this same presheaf graph interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

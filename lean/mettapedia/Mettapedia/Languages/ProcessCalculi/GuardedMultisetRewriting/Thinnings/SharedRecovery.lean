@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedRenaming
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualRecovery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedRenaming
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualRecovery
 
 /-!
 # Contextual inverse matching entirely on shared references
@@ -9,6 +11,8 @@ verification compares canonical references, not expanded trees. Failed recovery
 still returns its canonical store extension, so allocated nodes have an explicit
 owner. The specification is the existing exact contextual recovery operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementJudgmentControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementJudgmentControls
 
 /-!
 # Native scalar, dependent finite fibre and guarded declaration models
@@ -11,6 +13,9 @@ is earned by raw context and variable evaluation. Mixed assumption scopes
 restrict the scalar values to positive inputs before refinement introduction.
 The negative introduction test uses an explicitly supplied world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

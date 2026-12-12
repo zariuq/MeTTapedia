@@ -1,6 +1,8 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
 
 /-!
 # Continuous evidential opinions for the unified carrier
@@ -35,6 +37,8 @@ empirical and executable obligations.
 Source artifact SHA-256:
 `5b7034752f90d4ca12e30cbf943f7fc06c8eec0a2afb3393d908f164f65098a4`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

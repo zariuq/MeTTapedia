@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFiringExplorer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveTraceAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFiringExplorer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveTraceAdmission
 
 /-! # The alarm can swap while a different witness remains
 The test reads the occurrence requirements, not two computed endpoints.
@@ -7,6 +9,9 @@ It permits two takes of distinct live tokens; it permits an alarm and a
 take only when the *other* token will still witness the guard. On this
 program these local certificates are exact for distinct, co-executable
 pairs. The fixed-independence reducer remains a conservative alternative. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveTraceFiringExplorer
 open JointRound JointRound.Model TraceFiringExplorer TraceFrontiers PrefixExchange
 open RuleDomains.ClosedValues (ground)

@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedRoots
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.TwoSpaces
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedRoots
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.TwoSpaces
+
+@[expose] public section
 
 /-!
 # With headed root steps: contained at every ambient space, under the unchanged evaluator
@@ -892,3 +896,5 @@ theorem headed_weak_contained_static :
 #print axioms takeAll_step
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

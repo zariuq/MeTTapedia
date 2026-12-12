@@ -1,4 +1,6 @@
-import Mettapedia.Languages.TuringMachine.Bridges.Computability.ConditionalPrefix
+module
+
+public import Mettapedia.Languages.TuringMachine.Bridges.Computability.ConditionalPrefix
 
 /-!
 # Controls for prefix-language compilation
@@ -8,6 +10,9 @@ rejected by the compiled table. Its halting mass is exactly one half.
 A constantly returning general table accepts both the empty program and a
 proper extension, separating effectiveness from prefix-freeness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

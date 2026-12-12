@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyProducts
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyProducts
 
 /-!
 # Material dependent products of actual contextual element denotations
@@ -13,6 +15,9 @@ set attaches the resulting full graphs rather than terminal receipt tags.
 Single-valued material application additionally requires compatibility of
 argument and output readings; that refinement is constructed separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

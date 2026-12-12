@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
-import Mettapedia.Machines.MatchIndexProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+public import Mettapedia.Machines.MatchIndexProjection
 
 /-!
 # Partial argument observations for ordered candidate selection
@@ -13,6 +15,8 @@ The native adapter must establish faithful observations at the positions it
 keeps. Its representation metadata and the ordinary matcher's effects,
 bindings and lifetime behavior are separate implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.PartialArgumentSelection

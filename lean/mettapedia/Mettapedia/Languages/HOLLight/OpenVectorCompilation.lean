@@ -1,6 +1,13 @@
-import Mettapedia.Languages.HOLLight.InterpretedCompilation
-import Mettapedia.Languages.HOLLight.NaturalRecursorCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefixConversion
+module
+
+public import Mettapedia.Languages.HOLLight.InterpretedCompilation
+public import Mettapedia.Languages.HOLLight.NaturalRecursorCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefixConversion
+import all Mettapedia.Languages.HOLLight.InterpretedCompilation
+import all Mettapedia.Languages.HOLLight.NaturalRecursorCompilation
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefixConversion
+
+@[expose] public section
 
 /-!
 # Native interpretation of the original open vector proofs
@@ -159,3 +166,5 @@ theorem reduced_reader_agrees : readMembership? raw NativeVectorOpenPrefix.Conve
 #print axioms computation_accepted
 #print axioms reduced_accepted
 end Mettapedia.Languages.HOLLight.OpenVectorCompilation
+
+end

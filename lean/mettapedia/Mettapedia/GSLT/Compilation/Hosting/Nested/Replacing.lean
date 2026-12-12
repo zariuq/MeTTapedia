@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Store
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Store
 
 /-!
 # Replacing a world: a move takes the world of the run whole
@@ -30,6 +32,8 @@ Controls (`Controls`), on the move `0 ⇝ 1`: on the nested store the move from 
 holding `1` alone, and so does every firing from there (`Controls.nested_leaves_nothing`); on the flat store the move
 from `0` beside the atom `2` ends at `1` and `2`, and never at `1` alone (`Controls.flat_leaves_junk`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

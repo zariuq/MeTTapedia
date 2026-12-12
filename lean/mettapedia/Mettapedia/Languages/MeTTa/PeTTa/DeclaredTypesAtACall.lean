@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CalleeDemand
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeRows
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CalleeDemand
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeRows
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 
 /-!
 # Declared types at a call: what they can and cannot change
@@ -48,6 +50,9 @@ declared `(-> Number Number)`:
   (`an_argument_of_another_type_is_no_answer`);
 * `(= (f $x) (+ $x 1))`, `(f 4)`: the answer `5` once (`a_well_typed_call_answers`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

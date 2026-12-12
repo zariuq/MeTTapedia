@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
-import Mettapedia.GSLT.LanguageDef.ReflectiveConstructorSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
+public import Mettapedia.GSLT.LanguageDef.ReflectiveConstructorSupport
 
 /-!
 # Constructor-fragment stability of open canonical sections
@@ -10,6 +12,9 @@ a constructor outside that fragment.  The property is about the authored
 normalizer itself; it is deliberately independent of Cost and can be proved by
 any canonicalization algorithm.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

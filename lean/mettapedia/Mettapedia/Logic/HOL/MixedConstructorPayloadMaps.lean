@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.GuardedRetraction
+module
+
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.GuardedRetraction
 
 /-!
 # Retained maps of the middle field of a mixed constructor payload
@@ -9,6 +11,8 @@ proofs compute it on the original number/element/number encoding. A supplied
 field recovery proof then gives an explicit payload recovery derivation.
 Neither payload injectivity nor constructor uniqueness is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

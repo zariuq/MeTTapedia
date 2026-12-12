@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraComparisons
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadout
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraComparisons
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
 
 /-!
 # A constructed material carrier for all small contextual coalgebras
@@ -22,6 +24,9 @@ small context and its actual arrows are retained.
 The full proposition-valued filters, range and union at the raised graph
 bound are part of this construction. Same-level Collection is not asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

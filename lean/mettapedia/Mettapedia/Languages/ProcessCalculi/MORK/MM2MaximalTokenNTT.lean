@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSyntax
 
 /-!
 # GSLT and generated native types for maximal-token MM2 syntax
@@ -8,6 +10,9 @@ LanguageDef-to-GSLT and OSLF constructions.  Syntax has no rewrite rules;
 execution remains the responsibility of the independently authored MM2
 work-queue GSLT.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -49,10 +54,10 @@ def programNativeType : langNativeType language "MM2Program" where
     checkHasType language WellSorted.FreeTypeContext.empty [] term
       (.base "MM2Program") = true
 
-private def emptyProgram : Pattern :=
+def emptyProgram : Pattern :=
   .apply "mm2:program-empty" []
 
-private def emptyAtomList : Pattern :=
+def emptyAtomList : Pattern :=
   .apply "mm2:atoms-empty" []
 
 theorem empty_program_inhabits_native_type :

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryModes
-import Mettapedia.Languages.MeTTa.PeTTa.TypedCheckElimination
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryModes
+public import Mettapedia.Languages.MeTTa.PeTTa.TypedCheckElimination
+
+@[expose] public section
 
 /-!
 # Fresh type-query support with bound recursive argument checks

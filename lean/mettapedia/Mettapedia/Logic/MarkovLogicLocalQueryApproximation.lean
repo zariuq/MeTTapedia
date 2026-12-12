@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicFiniteVolumeContraction
+module
+
+public import Mettapedia.Logic.MarkovLogicFiniteVolumeContraction
 
 /-!
 # A finite shell approximates a local query under uniform Dobrushin contraction
@@ -7,6 +9,9 @@ This packages the established restricted-DLR comparison; it introduces no new
 convergence argument. The model must have a uniform influence bound C < 1.
 It is not a convergence theorem for a loopy belief-propagation implementation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicLocalQueryApproximation
 open Mettapedia.Logic.MarkovLogicClauseSemantics

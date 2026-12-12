@@ -1,11 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SemanticCalculi
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RacePair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceCopying
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceDeterminate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistories
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakBranching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceStepControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SemanticCalculi
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RacePair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceCopying
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceDeterminate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistories
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakBranching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceStepControls
 
 /-!
 # The race programs are programs of the ordinary step
@@ -24,6 +26,8 @@ modulo the knowledge relative to the identities its firings name is a bisimulati
   (`milner_ordinary`), the weak controls (`weak_ordinary`, `inert_ordinary`) and the step controls
   (`step₃_ordinary`, `step₄_ordinary`). No firing in those modules carries a predicate query.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

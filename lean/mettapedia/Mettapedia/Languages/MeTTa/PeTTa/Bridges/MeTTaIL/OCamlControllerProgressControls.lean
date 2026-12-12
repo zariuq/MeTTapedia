@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerResultInvariant
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlOccurrenceProgressControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerResultInvariant
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlOccurrenceProgressControls
 
 /-! The loaded controller's arbitrary advance pages retain the independent
 capture result. Its public reader cannot publish the argument in place of
 the captured value, even across service epochs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

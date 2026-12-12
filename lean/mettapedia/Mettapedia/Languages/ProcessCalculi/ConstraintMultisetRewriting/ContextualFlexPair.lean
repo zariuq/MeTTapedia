@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
-import Mettapedia.OSLF.Syntax.BindingScopePullback
-import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
+public import Mettapedia.OSLF.Syntax.BindingScopePullback
+public import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
 
 /-!
 # A flexible pair factors through its shared parameter interface
@@ -13,6 +15,8 @@ This is a frame-changing solver case on the existing binding terms. It does
 not claim a complete solver or erase the current frame when choosing a fresh
 helper. Endomorphic execution uses an explicit retained interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

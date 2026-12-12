@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback
+module
+
+public import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback
 
 /-!
 # Kernel-checked controls of the CeTTa frame writeback
 -/
+
+@[expose] public section
 
 
 section
@@ -18,16 +22,18 @@ open Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared (Token)
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore
 namespace ExpressionControls
 
-private def root : Address := ⟨71, 0, []⟩
-private def items : Address := ⟨72, 4, []⟩
-private def left : Address := ⟨73, 0, []⟩
-private def right : Address := ⟨74, 0, []⟩
-private def parent : BindingValueView := ⟨some root, 19, 1⟩
+protected def root : Address := ⟨71, 0, []⟩
+protected def items : Address := ⟨72, 4, []⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ExpressionControls (items)
+protected def left : Address := ⟨73, 0, []⟩
+protected def right : Address := ⟨74, 0, []⟩
+protected def parent : BindingValueView := ⟨some ExpressionControls.root, 19, 1⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ExpressionControls (parent)
 
-private def memory (kind count : BitVec 64) (elements : Option Address)
+protected def memory (kind count : BitVec 64) (elements : Option Address)
     (entries : List (Option Address)) : TargetMemory :=
   ⟨fun storage index =>
-    if storage = root.storage ∧ index = 0 then
+    if storage = ExpressionControls.root.storage ∧ index = 0 then
       some (.record "Atom" [.word kind, .word 0, .word 0, .word 0, .word 0,
         .reference none, .word 0, .word 0,
         .record "expr" [.reference elements, .word count]])
@@ -37,21 +43,21 @@ private def memory (kind count : BitVec 64) (elements : Option Address)
     fun _ => none⟩
 
 theorem order_repeats_and_context_are_retained :
-    readExpressionChildren? (memory 3 3 (some items) [some left, some right, some left]) parent =
-      some [parent.child (some left), parent.child (some right), parent.child (some left)] := by
+    readExpressionChildren? (ExpressionControls.memory 3 3 (some items) [some ExpressionControls.left, some ExpressionControls.right, some ExpressionControls.left]) parent =
+      some [parent.child (some ExpressionControls.left), parent.child (some ExpressionControls.right), parent.child (some ExpressionControls.left)] := by
   decide
 
 theorem zero_length_has_no_pointer_read :
-    readExpressionChildren? (memory 3 0 none []) parent = some [] := by decide
+    readExpressionChildren? (ExpressionControls.memory 3 0 none []) parent = some [] := by decide
 
 theorem null_child_is_present_before_graph_admission :
-    readExpressionChildren? (memory 3 1 (some items) [none]) parent =
+    readExpressionChildren? (ExpressionControls.memory 3 1 (some items) [none]) parent =
       some [parent.child none] ∧
-    readExpressionChildren? (memory 3 1 (some items) []) parent = none := by decide
+    readExpressionChildren? (ExpressionControls.memory 3 1 (some items) []) parent = none := by decide
 
 theorem missing_array_or_wrong_parent_is_refused :
-    readExpressionChildren? (memory 3 1 none []) parent = none ∧
-    readExpressionChildren? (memory 2 1 (some items) [some left]) parent = none := by decide
+    readExpressionChildren? (ExpressionControls.memory 3 1 none []) parent = none ∧
+    readExpressionChildren? (ExpressionControls.memory 2 1 (some items) [some ExpressionControls.left]) parent = none := by decide
 
 end ExpressionControls
 end NativeFrames
@@ -73,23 +79,28 @@ open Mettapedia.Languages.MeTTa.MetavariableFrameStore
 namespace OrdinaryBindings
 namespace Controls
 
-private def bindings : Address := ⟨81, 0, []⟩
-private def shared : Address := ⟨82, 4, []⟩
-private def owned : Address := ⟨83, 7, []⟩
-private def payload : Address := ⟨84, 0, []⟩
-private def old : Row := ⟨5, ⟨some payload, 13, 1⟩⟩
-private def other : Row := ⟨6, ⟨some payload, 17, 2⟩⟩
-private def cleared : Row := ⟨5, ⟨none, 19, 1⟩⟩
+protected def bindings : Address := ⟨81, 0, []⟩
+protected def shared : Address := ⟨82, 4, []⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.OrdinaryBindings.Controls (shared)
+protected def owned : Address := ⟨83, 7, []⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.OrdinaryBindings.Controls (owned)
+protected def payload : Address := ⟨84, 0, []⟩
+protected def old : Row := ⟨5, ⟨some Controls.payload, 13, 1⟩⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.OrdinaryBindings.Controls (old)
+protected def other : Row := ⟨6, ⟨some Controls.payload, 17, 2⟩⟩
+protected def cleared : Row := ⟨5, ⟨none, 19, 1⟩⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.OrdinaryBindings.Controls (cleared)
 
-private def rowRecord (row : Row) : TargetValue :=
+protected def rowRecord (row : Row) : TargetValue :=
   .record "Binding" [.word row.identifier, .word 0, .reference none,
     .record "BindingValue" [.reference row.value.skeleton,
       .word row.value.epoch, .word row.value.kind]]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.OrdinaryBindings.Controls (rowRecord)
 
-private def memory (count sharedCount : BitVec 64) (entries sharedEntries : Option Address)
+protected def memory (count sharedCount : BitVec 64) (entries sharedEntries : Option Address)
     (sharedRows ownedRows : List Row) : TargetMemory :=
   ⟨fun storage index =>
-    if storage = bindings.storage ∧ index = bindings.element then
+    if storage = Controls.bindings.storage ∧ index = Controls.bindings.element then
       some (.record "Bindings" [.reference none, .reference entries, .word count, .word count,
         .reference none, .word 0, .word 0, .byte 0,
         .record "rhs_variable_bloom" [.byte 0, .byte 0, .byte 0], .word 0, .word 0,
@@ -103,28 +114,28 @@ private def memory (count sharedCount : BitVec 64) (entries sharedEntries : Opti
     fun _ => none⟩
 
 theorem shared_prefix_and_owned_suffix_keep_order_and_duplicates :
-    readback? (memory 4 2 (some owned) (some shared) [old, other] [old, cleared]) bindings =
-      some [old, other, old, cleared] := by decide
+    readback? (Controls.memory 4 2 (some owned) (some shared) [old, Controls.other] [old, cleared]) Controls.bindings =
+      some [old, Controls.other, old, cleared] := by decide
 
 theorem last_null_row_shadows_shared_value :
-    lookup? [old, other, cleared] 5 = some cleared.value ∧
-      (lookup? [old, other, cleared] 5).bind BindingValueView.payload = none ∧
-      lookup? [old, other] 5 = some old.value ∧ lookup? [old, other] 9 = none := by decide
+    lookup? [old, Controls.other, cleared] 5 = some cleared.value ∧
+      (lookup? [old, Controls.other, cleared] 5).bind BindingValueView.payload = none ∧
+      lookup? [old, Controls.other] 5 = some old.value ∧ lookup? [old, Controls.other] 9 = none := by decide
 
 theorem empty_segments_need_no_pointer :
-    readback? (memory 0 0 none none [] []) bindings = some [] ∧
-    readback? (memory 1 1 none (some shared) [old] []) bindings = some [old] ∧
-    readback? (memory 1 0 (some owned) none [] [old]) bindings = some [old] := by decide
+    readback? (Controls.memory 0 0 none none [] []) Controls.bindings = some [] ∧
+    readback? (Controls.memory 1 1 none (some shared) [old] []) Controls.bindings = some [old] ∧
+    readback? (Controls.memory 1 0 (some owned) none [] [old]) Controls.bindings = some [old] := by decide
 
 theorem inconsistent_counts_are_refused :
-    readback? (memory 1 2 (some owned) (some shared) [old, other] []) bindings = none ∧
-    readHeader? (memory (2 ^ 32) 0 none none [] []) bindings = none := by decide
+    readback? (Controls.memory 1 2 (some owned) (some shared) [old, Controls.other] []) Controls.bindings = none ∧
+    readHeader? (Controls.memory (2 ^ 32) 0 none none [] []) Controls.bindings = none := by decide
 
 theorem missing_or_inadmissible_row_is_not_silently_dropped :
-    readback? (memory 2 1 (some owned) (some shared) [old] []) bindings = none ∧
-    readback? (memory 1 0 none none [] [old]) bindings = none ∧
-    readback? (memory 1 1 none none [old] []) bindings = none ∧
-    readback? (memory 1 0 (some owned) none [] [⟨5, ⟨some payload, 0, 3⟩⟩]) bindings =
+    readback? (Controls.memory 2 1 (some owned) (some shared) [old] []) Controls.bindings = none ∧
+    readback? (Controls.memory 1 0 none none [] [old]) Controls.bindings = none ∧
+    readback? (Controls.memory 1 1 none none [old] []) Controls.bindings = none ∧
+    readback? (Controls.memory 1 0 (some owned) none [] [⟨5, ⟨some Controls.payload, 0, 3⟩⟩]) Controls.bindings =
       none := by decide
 
 end Controls
@@ -147,7 +158,7 @@ open Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared (Token)
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore
 namespace ReadbackControls
 
-private def address : Address := ⟨19, 0, []⟩
+protected def address : Address := ⟨19, 0, []⟩
 
 theorem directory_clock_survives_empty_inventory :
     readFrameDirectory? (.record "BindingsFrameDirectoryStateView"
@@ -157,7 +168,7 @@ theorem directory_clock_survives_empty_inventory :
       [.reference (some ⟨1, 0, []⟩), .reference none, .word 0, .word 0, .word 31])).isSome =
         false := by decide
 
-private def header (token : Token) (slots schemaSlots clock boundary : Nat)
+protected def header (token : Token) (slots schemaSlots clock boundary : Nat)
     (hasBoundary : Bool := true) : TargetValue :=
   .record "BindingsFrameStateView"
     [.reference (some ⟨1, 0, []⟩), .reference (some ⟨2, 0, []⟩),
@@ -166,11 +177,11 @@ private def header (token : Token) (slots schemaSlots clock boundary : Nat)
      .word 7, .word (BitVec.ofNat 64 clock), .word (BitVec.ofNat 64 boundary),
      .bool hasBoundary, .bool true, .bool false]
 
-private def value (skeleton : Option Address) (epoch kind : Nat) : TargetValue :=
+protected def value (skeleton : Option Address) (epoch kind : Nat) : TargetValue :=
   .record "BindingValue" [.reference skeleton, .word (BitVec.ofNat 64 epoch),
     .word (BitVec.ofNat 64 kind)]
 
-private def slot (token : Token) (source spelling : Nat) (declared : Bool)
+protected def slot (token : Token) (source spelling : Nat) (declared : Bool)
     (payload : TargetValue) (version : Nat) (qualified : Option Nat := none) : TargetValue :=
   .record "BindingsFrameSlotStateView"
     [.word (BitVec.ofNat 64 source),
@@ -178,11 +189,12 @@ private def slot (token : Token) (source spelling : Nat) (declared : Bool)
      .word (BitVec.ofNat 64 spelling), .reference none, .bool declared,
      payload, .word (BitVec.ofNat 64 version)]
 
-private def sparseRows : List TargetValue :=
-  [slot ⟨5, 2⟩ 9 3 true (value none 3145740 2) 13,
-   slot ⟨5, 2⟩ 27 3 true (value (some address) 0 0) 16]
+protected def sparseRows : List TargetValue :=
+  [ReadbackControls.slot ⟨5, 2⟩ 9 3 true (ReadbackControls.value none 3145740 2) 13,
+   ReadbackControls.slot ⟨5, 2⟩ 27 3 true (ReadbackControls.value (some ReadbackControls.address) 0 0) 16]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (sparseRows)
 
-private def directory (count revision clock : Nat) : TargetValue :=
+protected def directory (count revision clock : Nat) : TargetValue :=
   .record "BindingsFrameDirectoryStateView"
     [.reference (some ⟨1, 0, []⟩), .reference (some ⟨2, 0, []⟩),
      .word (BitVec.ofNat 64 count), .word (BitVec.ofNat 64 revision),
@@ -190,104 +202,108 @@ private def directory (count revision clock : Nat) : TargetValue :=
 
 /-- Only the observed Atom-header prefix is supplied here. A missing VarId
 field remains a missing reading, and no ownership is inferred from storage. -/
-private def variableMemory (kind : BitVec 64) (identifier : Option (BitVec 64)) : TargetMemory :=
-  ⟨fun storage position => if storage = address.storage ∧ position = 0 then
+protected def variableMemory (kind : BitVec 64) (identifier : Option (BitVec 64)) : TargetMemory :=
+  ⟨fun storage position => if storage = ReadbackControls.address.storage ∧ position = 0 then
       some (.record "Atom" ([.word kind, .word 0] ++
         identifier.toList.map TargetValue.word)) else none,
     fun _ => none⟩
 
 theorem contextual_variable_replaces_the_previous_epoch :
-    readVariableId? (variableMemory 1 (some (BitVec.ofNat 64 (99 * 2 ^ 32 + 9))))
-      ⟨some address, encode ⟨5, 2⟩, 1⟩ =
+    readVariableId? (ReadbackControls.variableMemory 1 (some (BitVec.ofNat 64 (99 * 2 ^ 32 + 9))))
+      ⟨some ReadbackControls.address, encode ⟨5, 2⟩, 1⟩ =
         some (BitVec.ofNat 64 ((encode ⟨5, 2⟩).toNat * 2 ^ 32 + 9)) ∧
-    readVariableId? (variableMemory 1 (some (BitVec.ofNat 64 (99 * 2 ^ 32 + 9))))
-      ⟨some address, encode ⟨6, 3⟩, 2⟩ =
+    readVariableId? (ReadbackControls.variableMemory 1 (some (BitVec.ofNat 64 (99 * 2 ^ 32 + 9))))
+      ⟨some ReadbackControls.address, encode ⟨6, 3⟩, 2⟩ =
         some (BitVec.ofNat 64 ((encode ⟨6, 3⟩).toNat * 2 ^ 32 + 9)) := by decide
 
 theorem materialized_variable_keeps_its_full_identifier :
-    readVariableId? (variableMemory 1 (some (BitVec.ofNat 64 (99 * 2 ^ 32 + 9))))
-      ⟨some address, encode ⟨5, 2⟩, 0⟩ =
+    readVariableId? (ReadbackControls.variableMemory 1 (some (BitVec.ofNat 64 (99 * 2 ^ 32 + 9))))
+      ⟨some ReadbackControls.address, encode ⟨5, 2⟩, 0⟩ =
         some (BitVec.ofNat 64 (99 * 2 ^ 32 + 9)) := by decide
 
 theorem sparse_variable_edges_keep_exact_slot_history :
-    ((readDirectory? (directory 1 7 17) 6 [(header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
-      (fun image => image.readVariableSlot? (variableMemory 1 (some 9))
-        ⟨some address, encode ⟨5, 2⟩, 1⟩)) =
+    ((readDirectory? (ReadbackControls.directory 1 7 17) 6 [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
+      (fun image => image.readVariableSlot? (ReadbackControls.variableMemory 1 (some 9))
+        ⟨some ReadbackControls.address, encode ⟨5, 2⟩, 1⟩)) =
         some ⟨none, 13, 17, some 11⟩ ∧
-    ((readDirectory? (directory 1 7 17) 6 [(header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
-      (fun image => image.readVariableSlot? (variableMemory 1 (some 27))
-        ⟨some address, encode ⟨5, 2⟩, 2⟩)) =
-        some ⟨some ⟨some address, 0, 0⟩, 16, 17, some 11⟩ := by decide
+    ((readDirectory? (ReadbackControls.directory 1 7 17) 6 [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
+      (fun image => image.readVariableSlot? (ReadbackControls.variableMemory 1 (some 27))
+        ⟨some ReadbackControls.address, encode ⟨5, 2⟩, 2⟩)) =
+        some ⟨some ⟨some ReadbackControls.address, 0, 0⟩, 16, 17, some 11⟩ := by decide
 
 theorem identical_variable_pointer_keeps_context_and_selected_world :
-    ((readDirectory? (directory 2 7 17) 7
-      [(header ⟨5, 2⟩ 2 2 17 11, sparseRows),
-       (header ⟨6, 3⟩ 1 1 17 12,
-        [slot ⟨6, 3⟩ 9 3 true (value (some address) 0 0) 15])]).bind
-      (fun image => image.readVariableSlot? (variableMemory 1 (some 9))
-        ⟨some address, encode ⟨6, 3⟩, 1⟩)) =
-        some ⟨some ⟨some address, 0, 0⟩, 15, 17, some 12⟩ ∧
-    ((readDirectory? (directory 1 7 19) 6
-      [(header ⟨5, 2⟩ 1 1 19 11,
-        [slot ⟨5, 2⟩ 9 3 true (value (some address) 0 0) 19])]).bind
-      (fun image => image.readVariableSlot? (variableMemory 1 (some 9))
-        ⟨some address, encode ⟨5, 2⟩, 1⟩)) =
-        some ⟨some ⟨some address, 0, 0⟩, 19, 19, some 11⟩ := by decide
+    ((readDirectory? (ReadbackControls.directory 2 7 17) 7
+      [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows),
+       (ReadbackControls.header ⟨6, 3⟩ 1 1 17 12,
+        [ReadbackControls.slot ⟨6, 3⟩ 9 3 true (ReadbackControls.value (some ReadbackControls.address) 0 0) 15])]).bind
+      (fun image => image.readVariableSlot? (ReadbackControls.variableMemory 1 (some 9))
+        ⟨some ReadbackControls.address, encode ⟨6, 3⟩, 1⟩)) =
+        some ⟨some ⟨some ReadbackControls.address, 0, 0⟩, 15, 17, some 12⟩ ∧
+    ((readDirectory? (ReadbackControls.directory 1 7 19) 6
+      [(ReadbackControls.header ⟨5, 2⟩ 1 1 19 11,
+        [ReadbackControls.slot ⟨5, 2⟩ 9 3 true (ReadbackControls.value (some ReadbackControls.address) 0 0) 19])]).bind
+      (fun image => image.readVariableSlot? (ReadbackControls.variableMemory 1 (some 9))
+        ⟨some ReadbackControls.address, encode ⟨5, 2⟩, 1⟩)) =
+        some ⟨some ⟨some ReadbackControls.address, 0, 0⟩, 19, 19, some 11⟩ := by decide
 
 theorem stale_missing_or_ambient_variable_edges_are_refused :
-    ((readDirectory? (directory 1 7 17) 6 [(header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
-      (fun image => image.readVariableSlot? (variableMemory 1 (some 9))
-        ⟨some address, encode ⟨5, 1⟩, 1⟩)) = none ∧
-    ((readDirectory? (directory 1 7 17) 6 [(header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
-      (fun image => image.readVariableSlot? (variableMemory 1 (some 10))
-        ⟨some address, encode ⟨5, 2⟩, 1⟩)) = none ∧
-    ((readDirectory? (directory 1 7 17) 6 [(header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
-      (fun image => image.readVariableSlot? (variableMemory 1 (some 9))
-        ⟨some address, 0, 0⟩)) = none := by decide
+    ((readDirectory? (ReadbackControls.directory 1 7 17) 6 [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
+      (fun image => image.readVariableSlot? (ReadbackControls.variableMemory 1 (some 9))
+        ⟨some ReadbackControls.address, encode ⟨5, 1⟩, 1⟩)) = none ∧
+    ((readDirectory? (ReadbackControls.directory 1 7 17) 6 [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
+      (fun image => image.readVariableSlot? (ReadbackControls.variableMemory 1 (some 10))
+        ⟨some ReadbackControls.address, encode ⟨5, 2⟩, 1⟩)) = none ∧
+    ((readDirectory? (ReadbackControls.directory 1 7 17) 6 [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).bind
+      (fun image => image.readVariableSlot? (ReadbackControls.variableMemory 1 (some 9))
+        ⟨some ReadbackControls.address, 0, 0⟩)) = none := by decide
 
 theorem malformed_or_allocating_variable_edges_are_refused :
-    readVariableId? (variableMemory 1 none) ⟨some address, 0, 0⟩ = none ∧
-    readVariableId? (variableMemory 1 (some 9)) ⟨none, 0, 0⟩ = none ∧
-    readVariableId? (variableMemory 1 (some 9)) ⟨some address, 0, 3⟩ = none ∧
-    readVariableId? (variableMemory 1 (some 0)) ⟨some address, encode ⟨5, 2⟩, 1⟩ = none ∧
-    readVariableId? (variableMemory 0 none) ⟨some address, 0, 0⟩ = none := by decide
+    readVariableId? (ReadbackControls.variableMemory 1 none) ⟨some ReadbackControls.address, 0, 0⟩ = none ∧
+    readVariableId? (ReadbackControls.variableMemory 1 (some 9)) ⟨none, 0, 0⟩ = none ∧
+    readVariableId? (ReadbackControls.variableMemory 1 (some 9)) ⟨some ReadbackControls.address, 0, 3⟩ = none ∧
+    readVariableId? (ReadbackControls.variableMemory 1 (some 0)) ⟨some ReadbackControls.address, encode ⟨5, 2⟩, 1⟩ = none ∧
+    readVariableId? (ReadbackControls.variableMemory 0 none) ⟨some ReadbackControls.address, 0, 0⟩ = none := by decide
 
 theorem directory_assembly_keeps_native_handle_and_clock :
-    ((readDirectory? (directory 1 7 17) 6 [(header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).map
+    ((readDirectory? (ReadbackControls.directory 1 7 17) 6 [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).map
       (fun readback => readback.toImage.readSlot? (Token.ref ⟨5, 2⟩ 0))) =
       some (some ⟨none, 13, 17, some 11⟩) ∧
-    ((readDirectory? (directory 0 12 31) 0 []).map
+    ((readDirectory? (ReadbackControls.directory 0 12 31) 0 []).map
       (fun readback => readback.toImage.writeClock)) = some 31 := by decide
 
 theorem partial_duplicate_or_mismatched_directory_is_refused :
-    (readDirectory? (directory 1 7 17) 6 []).isSome = false ∧
-    (readDirectory? (directory 2 7 17) 6
-      [(header ⟨5, 2⟩ 2 2 17 11, sparseRows),
-       (header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).isSome = false ∧
-    (readDirectory? (directory 1 7 19) 6
-      [(header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).isSome = false ∧
-    (readDirectory? (directory 1 7 17) 5
-      [(header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).isSome = false := by decide
+    (readDirectory? (ReadbackControls.directory 1 7 17) 6 []).isSome = false ∧
+    (readDirectory? (ReadbackControls.directory 2 7 17) 6
+      [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows),
+       (ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).isSome = false ∧
+    (readDirectory? (ReadbackControls.directory 1 7 19) 6
+      [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).isSome = false ∧
+    (readDirectory? (ReadbackControls.directory 1 7 17) 5
+      [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).isSome = false := by decide
 
 namespace AliasControls
 
 open RootResolution
 open Mettapedia.Machines.ReadOnlyQuery (run checkReads)
 
-private def term : BindingValueView := ⟨some ⟨20, 0, []⟩, 0, 0⟩
-private def first : BindingValueView := ⟨some address, 0, 0⟩
-private def duplicate : BindingValueView := ⟨some ⟨21, 0, []⟩, 0, 0⟩
-private def second : BindingValueView := ⟨some ⟨22, 0, []⟩, 0, 0⟩
-private def framed : BindingValueView := ⟨some address, encode ⟨5, 2⟩, 1⟩
-private def stale : BindingValueView := ⟨some address, encode ⟨5, 1⟩, 1⟩
+protected def term : BindingValueView := ⟨some ⟨20, 0, []⟩, 0, 0⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls.AliasControls (term)
+protected def first : BindingValueView := ⟨some ReadbackControls.address, 0, 0⟩
+protected def duplicate : BindingValueView := ⟨some ⟨21, 0, []⟩, 0, 0⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls.AliasControls (duplicate)
+protected def second : BindingValueView := ⟨some ⟨22, 0, []⟩, 0, 0⟩
+protected def framed : BindingValueView := ⟨some ReadbackControls.address, encode ⟨5, 2⟩, 1⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls.AliasControls (framed)
+protected def stale : BindingValueView := ⟨some ReadbackControls.address, encode ⟨5, 1⟩, 1⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls.AliasControls (stale)
 
-private def inventory : DirectoryReadback :=
-  ((readDirectory? (directory 1 7 17) 6
-    [(header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).get (by decide +kernel))
+protected def inventory : DirectoryReadback :=
+  ((readDirectory? (ReadbackControls.directory 1 7 17) 6
+    [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, sparseRows)]).get (by decide +kernel))
 
 /-- A real ordinary-row memory view is present beside three variable headers
 and a terminal expression header. The terminal's children need no readback. -/
-private def memory (rows : List OrdinaryBindings.Row) : TargetMemory :=
+protected def memory (rows : List OrdinaryBindings.Row) : TargetMemory :=
   ⟨fun storage index =>
     if storage = 1 ∧ index = 0 then
       some (.record "Bindings" [.reference none, .reference (some ⟨23, 0, []⟩),
@@ -306,87 +322,87 @@ private def memory (rows : List OrdinaryBindings.Row) : TargetMemory :=
     else none,
     fun _ => none⟩
 
-private def current (rows : List OrdinaryBindings.Row) : Query.Key → Query.Reply :=
-  Query.store (memory rows) (lookup inventory rows)
+protected def current (rows : List OrdinaryBindings.Row) : Query.Key → Query.Reply :=
+  Query.store (AliasControls.memory rows) (lookup AliasControls.inventory rows)
 
 theorem actual_rows_feed_the_alias_query :
-    OrdinaryBindings.readback? (memory [⟨27, term⟩]) inventory.directory.bindings =
+    OrdinaryBindings.readback? (AliasControls.memory [⟨27, term⟩]) AliasControls.inventory.directory.bindings =
       some [⟨27, term⟩] ∧
-    ((Query.readStore? (memory [⟨27, term⟩]) inventory).map fun provider =>
+    ((Query.readStore? (AliasControls.memory [⟨27, term⟩]) AliasControls.inventory).map fun provider =>
       (run provider (Query.walk 2 framed)).answer) = some (.resolved term) := by decide +kernel
 
 theorem frame_to_ordinary_to_terminal_preserves_context :
-    Query.resolve (memory [⟨27, term⟩]) (lookup inventory [⟨27, term⟩]) 2 framed =
+    Query.resolve (AliasControls.memory [⟨27, term⟩]) (lookup AliasControls.inventory [⟨27, term⟩]) 2 framed =
       .resolved term ∧
-    Query.resolve (memory [⟨27, term⟩]) (lookup inventory [⟨27, term⟩]) 1 framed =
+    Query.resolve (AliasControls.memory [⟨27, term⟩]) (lookup AliasControls.inventory [⟨27, term⟩]) 1 framed =
       .refused := by decide +kernel
 
 theorem terminal_children_are_not_traversed :
-    (run (current []) (Query.walk 0 term)).answer = .resolved term ∧
-    (run (current []) (Query.walk 0 term)).reads =
+    (run (AliasControls.current []) (Query.walk 0 term)).answer = .resolved term ∧
+    (run (AliasControls.current []) (Query.walk 0 term)).reads =
       [(.field ⟨20, 0, [0]⟩, .field (some 3))] := by decide +kernel
 
 theorem zero_allowance_still_distinguishes_open_self_and_proper_alias :
-    (run (current []) (Query.walk 0 first)).answer = .resolved first ∧
-    (run (current [⟨27, duplicate⟩]) (Query.walk 0 first)).answer = .resolved first ∧
-    (run (current [⟨27, term⟩]) (Query.walk 0 first)).answer = .refused ∧
-    first ≠ duplicate := by decide +kernel
+    (run (AliasControls.current []) (Query.walk 0 AliasControls.first)).answer = .resolved AliasControls.first ∧
+    (run (AliasControls.current [⟨27, duplicate⟩]) (Query.walk 0 AliasControls.first)).answer = .resolved AliasControls.first ∧
+    (run (AliasControls.current [⟨27, term⟩]) (Query.walk 0 AliasControls.first)).answer = .refused ∧
+    AliasControls.first ≠ duplicate := by decide +kernel
 
 theorem longer_cycle_refuses_without_reclassifying_self_links :
-    (run (current [⟨27, second⟩, ⟨28, first⟩]) (Query.walk 7 first)).answer = .refused ∧
-    (run (current [⟨27, duplicate⟩]) (Query.walk 7 first)).answer = .resolved first := by decide +kernel
+    (run (AliasControls.current [⟨27, AliasControls.second⟩, ⟨28, AliasControls.first⟩]) (Query.walk 7 AliasControls.first)).answer = .refused ∧
+    (run (AliasControls.current [⟨27, duplicate⟩]) (Query.walk 7 AliasControls.first)).answer = .resolved AliasControls.first := by decide +kernel
 
 theorem stale_frame_cannot_use_an_ordinary_impostor :
-    (run (current [⟨BitVec.ofNat 64 ((encode ⟨5, 1⟩).toNat * 2 ^ 32 + 27), term⟩])
+    (run (AliasControls.current [⟨BitVec.ofNat 64 ((encode ⟨5, 1⟩).toNat * 2 ^ 32 + 27), term⟩])
       (Query.walk 0 stale)).answer = .resolved stale := by decide +kernel
 
 theorem private_variant_ids_are_ordinary :
     hasFrame (BitVec.ofNat 64 (0xFFFFA11A * 2 ^ 32 + 27)) = false ∧
-    lookup inventory [⟨BitVec.ofNat 64 (0xFFFFA11A * 2 ^ 32 + 27), term⟩]
+    lookup AliasControls.inventory [⟨BitVec.ofNat 64 (0xFFFFA11A * 2 ^ 32 + 27), term⟩]
       (BitVec.ofNat 64 (0xFFFFA11A * 2 ^ 32 + 27)) = some term := by decide +kernel
 
 theorem empty_newest_row_does_not_reveal_the_old_alias :
-    (run (current [⟨27, term⟩, ⟨27, ⟨none, 19, 1⟩⟩]) (Query.walk 1 first)).answer =
-      .resolved first := by decide +kernel
+    (run (AliasControls.current [⟨27, term⟩, ⟨27, ⟨none, 19, 1⟩⟩]) (Query.walk 1 AliasControls.first)).answer =
+      .resolved AliasControls.first := by decide +kernel
 
 theorem missing_header_is_not_an_open_variable :
-    (run (current []) (Query.walk 1 ⟨some ⟨99, 0, []⟩, 0, 0⟩)).answer = .unreadable ∧
-    (run (current []) (Query.walk 1 first)).answer = .resolved first := by decide +kernel
+    (run (AliasControls.current []) (Query.walk 1 ⟨some ⟨99, 0, []⟩, 0, 0⟩)).answer = .unreadable ∧
+    (run (AliasControls.current []) (Query.walk 1 AliasControls.first)).answer = .resolved AliasControls.first := by decide +kernel
 
-private def saved := Mettapedia.Machines.ReadCertifiedQueryReuse.populate
-  Query.family (9 : Nat) (1, first) (current [⟨27, duplicate⟩])
+protected def saved := Mettapedia.Machines.ReadCertifiedQueryReuse.populate
+  Query.family (9 : Nat) (1, AliasControls.first) (AliasControls.current [⟨27, duplicate⟩])
 
 theorem validated_cache_keeps_pointer_identity_and_ignores_unread_rows :
-    Mettapedia.Machines.ReadCertifiedQueryReuse.reuse Query.family 9 (1, first)
-      (current [⟨27, duplicate⟩, ⟨28, term⟩]) saved = (.resolved first, 0) ∧
+    Mettapedia.Machines.ReadCertifiedQueryReuse.reuse Query.family 9 (1, AliasControls.first)
+      (AliasControls.current [⟨27, duplicate⟩, ⟨28, term⟩]) AliasControls.saved = (.resolved AliasControls.first, 0) ∧
     Mettapedia.Machines.ReadCertifiedQueryReuse.reuse Query.family 9 (1, duplicate)
-      (current [⟨27, duplicate⟩]) saved = (.resolved duplicate, 1) := by decide +kernel
+      (AliasControls.current [⟨27, duplicate⟩]) AliasControls.saved = (.resolved duplicate, 1) := by decide +kernel
 
 theorem changed_binding_or_owner_recomputes :
-    Mettapedia.Machines.ReadCertifiedQueryReuse.reuse Query.family 9 (1, first)
-      (current [⟨27, term⟩]) saved = (.resolved term, 1) ∧
-    Mettapedia.Machines.ReadCertifiedQueryReuse.reuse Query.family 10 (1, first)
-      (current [⟨27, duplicate⟩]) saved = (.resolved first, 1) := by decide +kernel
+    Mettapedia.Machines.ReadCertifiedQueryReuse.reuse Query.family 9 (1, AliasControls.first)
+      (AliasControls.current [⟨27, term⟩]) AliasControls.saved = (.resolved term, 1) ∧
+    Mettapedia.Machines.ReadCertifiedQueryReuse.reuse Query.family 10 (1, AliasControls.first)
+      (AliasControls.current [⟨27, duplicate⟩]) AliasControls.saved = (.resolved AliasControls.first, 1) := by decide +kernel
 
 theorem cursor_completion_agrees_with_the_mixed_alias_walk :
-    ((Mettapedia.Machines.Cursor.ReadOnlyQuery.completed? (current [⟨27, term⟩])
-      (Query.advance (memory [⟨27, term⟩]) inventory [⟨27, term⟩] 2 20 framed).2).map
+    ((Mettapedia.Machines.Cursor.ReadOnlyQuery.completed? (AliasControls.current [⟨27, term⟩])
+      (Query.advance (AliasControls.memory [⟨27, term⟩]) AliasControls.inventory [⟨27, term⟩] 2 20 framed).2).map
         Mettapedia.Machines.ReadOnlyQuery.Observation.answer) = some (.resolved term) ∧
-    ((Mettapedia.Machines.Cursor.ReadOnlyQuery.completed? (current [⟨27, term⟩])
-      (Query.advance (memory [⟨27, term⟩]) inventory [⟨27, term⟩] 2 2 framed).2).map
+    ((Mettapedia.Machines.Cursor.ReadOnlyQuery.completed? (AliasControls.current [⟨27, term⟩])
+      (Query.advance (AliasControls.memory [⟨27, term⟩]) AliasControls.inventory [⟨27, term⟩] 2 2 framed).2).map
         Mettapedia.Machines.ReadOnlyQuery.Observation.answer) = none := by decide +kernel
 
 /-- The absence read was already performed, even though the cursor has not
 yet returned. A later binding invalidates this retained continuation. -/
 theorem performed_absence_rejects_a_revised_binding :
-    checkReads (current [⟨27, term⟩])
-      (Mettapedia.Machines.Cursor.ReadOnlyQuery.recorded (current [])
-        (Query.advance (memory []) inventory [] 1 3 first).2) = false := by decide +kernel
+    checkReads (AliasControls.current [⟨27, term⟩])
+      (Mettapedia.Machines.Cursor.ReadOnlyQuery.recorded (AliasControls.current [])
+        (Query.advance (AliasControls.memory []) AliasControls.inventory [] 1 3 AliasControls.first).2) = false := by decide +kernel
 
 theorem refused_revision_keeps_the_complete_saved_cursor :
-    Mettapedia.Machines.Cursor.ReadOnlyQuery.resumeValidated (current [])
-      (current [⟨27, term⟩]) 20 (Query.advance (memory []) inventory [] 1 3 first) =
-        .error (Query.advance (memory []) inventory [] 1 3 first) :=
+    Mettapedia.Machines.Cursor.ReadOnlyQuery.resumeValidated (AliasControls.current [])
+      (AliasControls.current [⟨27, term⟩]) 20 (Query.advance (AliasControls.memory []) AliasControls.inventory [] 1 3 AliasControls.first) =
+        .error (Query.advance (AliasControls.memory []) AliasControls.inventory [] 1 3 AliasControls.first) :=
   Mettapedia.Machines.Cursor.ReadOnlyQuery.resumeValidated_refused _ _ _ _
     performed_absence_rejects_a_revised_binding
 
@@ -394,64 +410,66 @@ end AliasControls
 
 /-- Sparse authored IDs and identical spelling remain distinct coordinates. -/
 theorem sparse_inventory_keeps_unbound_history :
-    ((readFrame? (header ⟨5, 2⟩ 2 2 17 11) sparseRows).map
+    ((readFrame? (ReadbackControls.header ⟨5, 2⟩ 2 2 17 11) sparseRows).map
       (fun readback => readback.toEntry.readSlot? readback.view.writeClock 0)) =
         some (some ⟨none, 13, 17, some 11⟩) ∧
-    ((readFrame? (header ⟨5, 2⟩ 2 2 17 11) sparseRows).map
+    ((readFrame? (ReadbackControls.header ⟨5, 2⟩ 2 2 17 11) sparseRows).map
       (fun readback => readback.toEntry.readSlot? readback.view.writeClock 1)) =
-        some (some ⟨some ⟨some address, 0, 0⟩, 16, 17, some 11⟩) := by decide
+        some (some ⟨some ⟨some ReadbackControls.address, 0, 0⟩, 16, 17, some 11⟩) := by decide
 
 theorem unbound_sidecar_keeps_epoch_and_kind :
-    ((readFrame? (header ⟨5, 2⟩ 2 2 17 11) sparseRows).bind
+    ((readFrame? (ReadbackControls.header ⟨5, 2⟩ 2 2 17 11) sparseRows).bind
       (fun readback => readback.slots[0]?)).map FrameSlotView.value =
         some ⟨none, BitVec.ofNat 64 3145740, 2⟩ := by decide
 
 /-- Neither a materialized epoch nor a boundary beyond the current clock is
 silently normalized. Any protocol restriction on them is a further law. -/
 theorem independent_raw_metadata_survives :
-    ((readFrame? (header ⟨5, 2⟩ 1 1 3 23)
-      [slot ⟨5, 2⟩ 9 0 true (value (some address) 41 0) 0]).map
+    ((readFrame? (ReadbackControls.header ⟨5, 2⟩ 1 1 3 23)
+      [ReadbackControls.slot ⟨5, 2⟩ 9 0 true (ReadbackControls.value (some ReadbackControls.address) 41 0) 0]).map
         (fun readback => readback.toEntry.readSlot? readback.view.writeClock 0)) =
-      some (some ⟨some ⟨some address, 41, 0⟩, 0, 3, some 23⟩) := by decide
+      some (some ⟨some ⟨some ReadbackControls.address, 41, 0⟩, 0, 3, some 23⟩) := by decide
 
 theorem identical_skeletons_keep_distinct_contexts :
-    readBindingValue? (value (some address) 1048581 1) ≠
-      readBindingValue? (value (some address) 2097157 1) ∧
-    readBindingValue? (value (some address) 0 1) =
-      some ⟨some address, 0, 1⟩ := by decide
+    readBindingValue? (ReadbackControls.value (some ReadbackControls.address) 1048581 1) ≠
+      readBindingValue? (ReadbackControls.value (some ReadbackControls.address) 2097157 1) ∧
+    readBindingValue? (ReadbackControls.value (some ReadbackControls.address) 0 1) =
+      some ⟨some ReadbackControls.address, 0, 1⟩ := by decide
 
-private def grownRows : List TargetValue :=
-  [slot ⟨8, 1⟩ 1 3 true (value none 0 0) 2,
-   slot ⟨8, 1⟩ 2 0 false (value none 0 0) 4,
-   slot ⟨8, 1⟩ 3 0 false (value (some address) 0 0) 5]
+protected def grownRows : List TargetValue :=
+  [ReadbackControls.slot ⟨8, 1⟩ 1 3 true (ReadbackControls.value none 0 0) 2,
+   ReadbackControls.slot ⟨8, 1⟩ 2 0 false (ReadbackControls.value none 0 0) 4,
+   ReadbackControls.slot ⟨8, 1⟩ 3 0 false (ReadbackControls.value (some ReadbackControls.address) 0 0) 5]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (grownRows)
 
 theorem grown_slots_need_no_synthetic_presentation :
-    (readFrame? (header ⟨8, 1⟩ 3 1 7 2) grownRows).isSome = true ∧
-    ((readFrame? (header ⟨8, 1⟩ 3 1 7 2) grownRows).map
+    (readFrame? (ReadbackControls.header ⟨8, 1⟩ 3 1 7 2) grownRows).isSome = true ∧
+    ((readFrame? (ReadbackControls.header ⟨8, 1⟩ 3 1 7 2) grownRows).map
       (fun readback => readback.toEntry.readSlot? readback.view.writeClock 1)) =
         some (some ⟨none, 4, 7, some 2⟩) := by decide
 
 theorem partial_or_inconsistent_inventory_is_refused :
-    (readFrame? (header ⟨5, 2⟩ 2 2 17 11) (sparseRows.take 1)).isSome = false ∧
-    (readFrame? (header ⟨5, 2⟩ 1 1 17 11)
-      [slot ⟨5, 2⟩ 9 0 true (value none 0 0) 13 (some 9)]).isSome = false ∧
-    (readFrame? (header ⟨5, 2⟩ 2 2 17 11)
-      [slot ⟨5, 2⟩ 9 0 true (value none 0 0) 13,
-       slot ⟨5, 2⟩ 9 0 true (value none 0 0) 16]).isSome = false ∧
-    (readFrame? (header ⟨8, 1⟩ 3 1 7 2)
-      [slot ⟨8, 1⟩ 9 3 true (value none 0 0) 2,
-       slot ⟨8, 1⟩ 2 0 false (value none 0 0) 4,
-       slot ⟨8, 1⟩ 3 0 false (value none 0 0) 5]).isSome = false ∧
-    (readFrame? (header ⟨8, 1⟩ 0 0 0 0) []).isSome = false := by decide
+    (readFrame? (ReadbackControls.header ⟨5, 2⟩ 2 2 17 11) (sparseRows.take 1)).isSome = false ∧
+    (readFrame? (ReadbackControls.header ⟨5, 2⟩ 1 1 17 11)
+      [ReadbackControls.slot ⟨5, 2⟩ 9 0 true (ReadbackControls.value none 0 0) 13 (some 9)]).isSome = false ∧
+    (readFrame? (ReadbackControls.header ⟨5, 2⟩ 2 2 17 11)
+      [ReadbackControls.slot ⟨5, 2⟩ 9 0 true (ReadbackControls.value none 0 0) 13,
+       ReadbackControls.slot ⟨5, 2⟩ 9 0 true (ReadbackControls.value none 0 0) 16]).isSome = false ∧
+    (readFrame? (ReadbackControls.header ⟨8, 1⟩ 3 1 7 2)
+      [ReadbackControls.slot ⟨8, 1⟩ 9 3 true (ReadbackControls.value none 0 0) 2,
+       ReadbackControls.slot ⟨8, 1⟩ 2 0 false (ReadbackControls.value none 0 0) 4,
+       ReadbackControls.slot ⟨8, 1⟩ 3 0 false (ReadbackControls.value none 0 0) 5]).isSome = false ∧
+    (readFrame? (ReadbackControls.header ⟨8, 1⟩ 0 0 0 0) []).isSome = false := by decide
 
-private def activationRecord (boundary : Nat)
+protected def activationRecord (boundary : Nat)
     (epoch : BitVec 64 := encode ⟨5, 2⟩) : TargetValue :=
   .record "BindingsActivationView"
     [.reference (some ⟨60, 0, []⟩), .reference (some ⟨61, 0, []⟩),
      .record "BindingsFrameRef" [.word (encode ⟨5, 2⟩)], .word 2, .word 9, .bool false,
      .word epoch, .word 1, .word 0, .word (BitVec.ofNat 64 boundary)]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationRecord)
 
-private def activationMemory (boundary : Nat) (flags : BitVec 64)
+protected def activationMemory (boundary : Nat) (flags : BitVec 64)
     (missing : Bool := false) (epoch : BitVec 64 := encode ⟨5, 2⟩) : TargetMemory :=
   ⟨fun storage position =>
     if storage = 60 then
@@ -470,32 +488,37 @@ private def activationMemory (boundary : Nat) (flags : BitVec 64)
       else if storage = 100 then some (.record "Atom" [.word 1, .word 1, .word 9])
       else if storage = 101 then some (.record "Atom" [.word 1, .word 1, .word 27])
       else if storage = 102 then some (.record "Atom" [.word 1, .word 1, .word 32])
-      else if storage = address.storage then some (.record "Atom" [.word 3, .word flags])
+      else if storage = ReadbackControls.address.storage then some (.record "Atom" [.word 3, .word flags])
       else none
     else none,
     fun _ => none⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationMemory)
 
-private def activationRows (payloadKind : Nat) : List TargetValue :=
-  [slot ⟨5, 2⟩ 9 3 true (value none 0 0) 13,
-   slot ⟨5, 2⟩ 27 3 true (value (some address) 0 payloadKind) 16]
+protected def activationRows (payloadKind : Nat) : List TargetValue :=
+  [ReadbackControls.slot ⟨5, 2⟩ 9 3 true (ReadbackControls.value none 0 0) 13,
+   ReadbackControls.slot ⟨5, 2⟩ 27 3 true (ReadbackControls.value (some ReadbackControls.address) 0 payloadKind) 16]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationRows)
 
-private def activationProbe (boundary root scope context payloadKind : Nat)
+protected def activationProbe (boundary root scope context payloadKind : Nat)
     (flags : BitVec 64) (missing : Bool := false) : Option Activation.Action :=
-  (readDirectory? (directory 1 7 17) 6
-    [(header ⟨5, 2⟩ 2 2 17 11, activationRows payloadKind)]).bind fun image =>
+  (readDirectory? (ReadbackControls.directory 1 7 17) 6
+    [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, activationRows payloadKind)]).bind fun image =>
     Activation.readContextRoot? (activationMemory boundary flags missing) image
       ⟨context, 0, []⟩ ⟨some ⟨root, 0, []⟩, some ⟨scope, 0, []⟩⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationProbe)
 
-private def activationHeader : FrameStateView :=
+protected def activationHeader : FrameStateView :=
   ⟨⟨1, 0, []⟩, ⟨2, 0, []⟩, ⟨5, 2⟩, 2, 2, 7, 17, 11, true, true, false⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationHeader)
 
-private def activationSlots (kind : Fin 3) : List FrameSlotView :=
+protected def activationSlots (kind : Fin 3) : List FrameSlotView :=
   [⟨9, BitVec.ofNat 64 ((encode ⟨5, 2⟩).toNat * 2 ^ 32 + 9), 3, none, true,
       ⟨none, 0, 0⟩, 13⟩,
    ⟨27, BitVec.ofNat 64 ((encode ⟨5, 2⟩).toNat * 2 ^ 32 + 27), 3, none, true,
-      ⟨some address, 0, BitVec.ofNat 64 kind.val⟩, 16⟩]
+      ⟨some ReadbackControls.address, 0, BitVec.ofNat 64 kind.val⟩, 16⟩]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationSlots)
 
-private def activationFrame (kind : Fin 3) : FrameReadback where
+protected def activationFrame (kind : Fin 3) : FrameReadback where
   view := activationHeader
   slots := activationSlots kind
   admitted := by
@@ -505,23 +528,25 @@ private def activationFrame (kind : Fin 3) : FrameReadback where
     · exact (by decide : InventoryAgrees activationHeader (activationSlots (⟨0, Nat.zero_lt_succ 2⟩ : Fin 3)))
     · exact (by decide : InventoryAgrees activationHeader (activationSlots (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ : Fin 3)))
     · exact (by decide : InventoryAgrees activationHeader (activationSlots (⟨2, Nat.lt_succ_self 2⟩ : Fin 3)))
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationFrame)
 
-private def activationDirectory (kind : Fin 3) : DirectoryReadback where
+protected def activationDirectory (kind : Fin 3) : DirectoryReadback where
   directory := ⟨⟨1, 0, []⟩, some ⟨2, 0, []⟩, 1, 7, 17⟩
   capacity := 6
   frames := [activationFrame kind]
   admitted := by
     simp [DirectoryAgrees, FrameDirectoryView.Admissible, FrameStateView.Compatible,
       activationFrame, activationHeader]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationDirectory)
 
 private theorem activationHeader_read :
-    readFrameState? (header ⟨5, 2⟩ 2 2 17 11) = some activationHeader := by
+    readFrameState? (ReadbackControls.header ⟨5, 2⟩ 2 2 17 11) = some activationHeader := by
   change (decode? (encode ⟨5, 2⟩)).bind (fun token =>
     if ({ activationHeader with token := token } : FrameStateView).Admissible
       then some { activationHeader with token := token } else none) = _
   rw [decode_encode (by decide : Representable ⟨5, 2⟩)]
   change (if activationHeader.Admissible then some activationHeader else none) = _
-  rw [if_pos (by decide : activationHeader.Admissible)]
+  rw [ite_eq_left (by decide : activationHeader.Admissible)]
 
 private theorem activationSlots_read (kind : Fin 3) :
     readFrameSlots? (activationRows kind.val) = some (activationSlots kind) := by
@@ -533,7 +558,7 @@ private theorem activationSlots_read (kind : Fin 3) :
   · exact (by decide : readFrameSlots? (activationRows 2) = some (activationSlots (⟨2, Nat.lt_succ_self 2⟩ : Fin 3)))
 
 private theorem activationFrame_read (kind : Fin 3) :
-    readFrame? (header ⟨5, 2⟩ 2 2 17 11) (activationRows kind.val) =
+    readFrame? (ReadbackControls.header ⟨5, 2⟩ 2 2 17 11) (activationRows kind.val) =
       some (activationFrame kind) := by
   unfold readFrame?
   rw [activationHeader_read, activationSlots_read]
@@ -543,12 +568,12 @@ private theorem activationFrame_read (kind : Fin 3) :
   · next refused => exact False.elim (refused (activationFrame kind).admitted)
 
 private theorem activationDirectory_read (kind : Fin 3) :
-    readDirectory? (directory 1 7 17) 6
-      [(header ⟨5, 2⟩ 2 2 17 11, activationRows kind.val)] =
+    readDirectory? (ReadbackControls.directory 1 7 17) 6
+      [(ReadbackControls.header ⟨5, 2⟩ 2 2 17 11, activationRows kind.val)] =
         some (activationDirectory kind) := by
-  have directoryRead : readFrameDirectory? (directory 1 7 17) =
+  have directoryRead : readFrameDirectory? (ReadbackControls.directory 1 7 17) =
       some (activationDirectory kind).directory := by
-    change readFrameDirectory? (directory 1 7 17) =
+    change readFrameDirectory? (ReadbackControls.directory 1 7 17) =
       some ⟨⟨1, 0, []⟩, some ⟨2, 0, []⟩, 1, 7, 17⟩
     decide
   unfold readDirectory?
@@ -559,10 +584,11 @@ private theorem activationDirectory_read (kind : Fin 3) :
   · rfl
   · next refused => exact False.elim (refused (activationDirectory kind).admitted)
 
-private def activationView (boundary : Nat)
+protected def activationView (boundary : Nat)
     (epoch : BitVec 64 := encode ⟨5, 2⟩) : Activation.View :=
   ⟨some ⟨60, 0, []⟩, some ⟨61, 0, []⟩, encode ⟨5, 2⟩, 2, 9, false,
     epoch, 1, 0, boundary⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationView)
 
 private def activationInventory (boundary : Nat) (bounded : boundary < 2 ^ 64) :
     Activation.Inventory where
@@ -582,7 +608,7 @@ private theorem activationView_read (boundary : Nat) (bounded : boundary < 2 ^ 6
   unfold activationRecord Activation.readView?
   simp only [boundaryWord]
   change (if (activationView boundary).Admissible then some (activationView boundary) else none) = _
-  rw [if_pos valid]
+  rw [ite_eq_left valid]
 
 private theorem activationInventory_read (boundary : Nat) (bounded : boundary < 2 ^ 64)
     (flags : BitVec 64) :
@@ -665,7 +691,7 @@ private theorem activation_bound_lookup (kind : Fin 3) (boundary : Nat)
     Activation.readValue? (activationDirectory kind) (activationMemory boundary flags)
       (activationInventory boundary bounded) ⟨101, 0, []⟩ =
         some (.known (if boundary < 16 then
-          some ⟨some address, 0, BitVec.ofNat 64 kind.val⟩ else none)) := by
+          some ⟨some ReadbackControls.address, 0, BitVec.ofNat 64 kind.val⟩ else none)) := by
   have read := Activation.readValue?_source_slot (activationDirectory kind)
     (activationMemory boundary flags) (activationInventory boundary bounded) ⟨101, 0, []⟩
     (activationFrame kind) (by simp [activationDirectory]) (⟨1, Nat.lt_succ_self 1⟩ : Fin 2) rfl
@@ -702,7 +728,7 @@ private theorem activation_bound_pipeline (kind : Fin 3) (boundary : Nat)
       Activation.nextAction? (activationMemory boundary flags)
         ⟨some ⟨101, 0, []⟩, some ⟨scope, 0, []⟩⟩
           (.known (if boundary < 16 then
-            some ⟨some address, 0, BitVec.ofNat 64 kind.val⟩ else none)) := by
+            some ⟨some ReadbackControls.address, 0, BitVec.ofNat 64 kind.val⟩ else none)) := by
   rw [activationProbe_read kind, activationContextRoot_eq kind boundary bounded flags
     101 scope context selected, activationInventory_read boundary bounded flags]
   dsimp only [Option.bind]
@@ -710,9 +736,9 @@ private theorem activation_bound_pipeline (kind : Fin 3) (boundary : Nat)
 
 /-- Equal view contents do not replace the native pointer-equality check. -/
 theorem activation_same_metadata_requires_selected_scope :
-    activationProbe 11 101 50 40 0 0 = some (.outer address) ∧
+    activationProbe 11 101 50 40 0 0 = some (.outer ReadbackControls.address) ∧
     activationProbe 11 101 51 40 0 0 = none ∧
-    activationProbe 11 101 51 41 0 0 = some (.outer address) := by
+    activationProbe 11 101 51 41 0 0 = some (.outer ReadbackControls.address) := by
   constructor
   · rw [activation_bound_pipeline (⟨0, Nat.zero_lt_succ 2⟩ : Fin 3) 11 (by decide) 0 50 40 (Or.inl ⟨rfl, rfl⟩)]
     rfl
@@ -736,7 +762,7 @@ theorem activation_known_open_is_not_unknown :
         some (.stay ⟨some ⟨100, 0, []⟩, some ⟨50, 0, []⟩⟩) ∧
     activationProbe 16 101 50 40 0 0 =
         some (.stay ⟨some ⟨101, 0, []⟩, some ⟨50, 0, []⟩⟩) ∧
-    activationProbe 15 101 50 40 0 0 = some (.outer address) ∧
+    activationProbe 15 101 50 40 0 0 = some (.outer ReadbackControls.address) ∧
     activationProbe 11 102 50 40 0 0 = some .fallback := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [activationProbe_read (⟨0, Nat.zero_lt_succ 2⟩ : Fin 3),
@@ -759,8 +785,8 @@ theorem activation_known_open_is_not_unknown :
 theorem activation_contextual_flags_decide_the_next_action :
     activationProbe 11 101 50 40 1 1 = some .defer ∧
     activationProbe 11 101 50 40 2 1 = some .defer ∧
-    activationProbe 11 101 50 40 1 0 = some (.outer address) ∧
-    activationProbe 11 101 50 40 0 1 = some (.outer address) ∧
+    activationProbe 11 101 50 40 1 0 = some (.outer ReadbackControls.address) ∧
+    activationProbe 11 101 50 40 0 1 = some (.outer ReadbackControls.address) ∧
     activationProbe 11 101 50 40 1 (BitVec.ofNat 64 (2 ^ 32)) = none := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [activation_bound_pipeline (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ : Fin 3) 11 (by decide) 1 50 40 (Or.inl ⟨rfl, rfl⟩)]
@@ -778,8 +804,8 @@ theorem activation_contextual_flags_decide_the_next_action :
 theorem activation_missing_inventory_is_not_an_open_slot :
     activationProbe 11 100 50 40 0 0 true = none ∧
     Activation.readCursor? (.record "CettaGsltTermCursorV1"
-      [.reference (some address), .reference (some ⟨50, 0, []⟩)]) =
-        some ⟨some address, some ⟨50, 0, []⟩⟩ := by
+      [.reference (some ReadbackControls.address), .reference (some ⟨50, 0, []⟩)]) =
+        some ⟨some ReadbackControls.address, some ⟨50, 0, []⟩⟩ := by
   constructor
   · rw [activationProbe_read (⟨0, Nat.zero_lt_succ 2⟩ : Fin 3) 11 100 50 40 0 true,
       activationContextRoot_eq (⟨0, Nat.zero_lt_succ 2⟩ : Fin 3) 11 (by decide) 0 100 50 40 (Or.inl ⟨rfl, rfl⟩) true]
@@ -800,7 +826,7 @@ private theorem activationView_fields (ids pointers : Option Address)
        .word firstEntry, .word firstWrite]) =
         some ⟨ids, pointers, authority, count.toNat, first, contiguous,
           epoch, kind, firstEntry.toNat, firstWrite.toNat⟩ := by
-  simp only [Activation.readView?, if_pos admitted]
+  simp only [Activation.readView?, ite_eq_left admitted]
 
 private theorem activationInventory_fields (memory : TargetMemory) (inventory : Activation.Inventory)
     (observed : Activation.readSourceIds? memory inventory.view = some inventory.sources) :
@@ -819,8 +845,9 @@ private theorem activationAuthority_zero (view : Activation.View) (image : Direc
   rw [zero, decodeZero]
   rfl
 
-private def activationEmptyView : Activation.View :=
+protected def activationEmptyView : Activation.View :=
   ⟨none, none, 0, 0, 0, false, encode ⟨5, 2⟩, 1, 0, 0⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationEmptyView)
 
 private def activationEmptyInventory : Activation.Inventory :=
   ⟨activationEmptyView, [], by
@@ -854,12 +881,13 @@ theorem activation_zero_count_needs_no_authority :
   apply Activation.readValue?_unknown _ _ _ _ 27 (by rfl)
   exact List.not_mem_nil
 
-private def activationOtherInventory : Activation.Inventory :=
+protected def activationOtherInventory : Activation.Inventory :=
   ⟨activationView 11 (encode ⟨6, 3⟩), [9, 27], by
     have authorityFits := encode_fits_uint32 (by decide : Representable ⟨5, 2⟩)
     have epochFits := encode_fits_uint32 (by decide : Representable ⟨6, 3⟩)
     simp [Activation.InventoryAgrees, activationView, Activation.View.Admissible]
     exact ⟨authorityFits, epochFits⟩⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.ReadbackControls (activationOtherInventory)
 
 /-- The actual view record may carry another epoch. Known-slot selection
 still reads through its separate authority in the admitted current image. -/
@@ -870,7 +898,7 @@ theorem activation_authority_is_not_the_view_epoch :
       (activationView 11 (encode ⟨6, 3⟩)).epoch ∧
     Activation.readValue? (activationDirectory ⟨0, Nat.zero_lt_succ 2⟩)
       (activationMemory 11 0 false (encode ⟨6, 3⟩)) activationOtherInventory ⟨101, 0, []⟩ =
-        some (.known (some ⟨some address, 0, 0⟩)) := by
+        some (.known (some ⟨some ReadbackControls.address, 0, 0⟩)) := by
   refine ⟨?_, ?_, ?_⟩
   · exact activationView_fields (some ⟨60, 0, []⟩) (some ⟨61, 0, []⟩)
       (encode ⟨5, 2⟩) 2 9 (encode ⟨6, 3⟩) 1 0 11 false
@@ -908,37 +936,39 @@ namespace Controls
 
 open _root_.CategoryTheory
 
-private def header : FrameStateView :=
+protected def header : FrameStateView :=
   ⟨⟨1, 0, []⟩, ⟨2, 0, []⟩, ⟨5, 2⟩, 2, 2, 7, 17, 11, true, true, true⟩
 
-private def first : FrameSlotView :=
-  ⟨5, BitVec.ofNat 64 ((encode header.token).toNat * 2 ^ 32 + 5),
+protected def first : FrameSlotView :=
+  ⟨5, BitVec.ofNat 64 ((encode Controls.header.token).toNat * 2 ^ 32 + 5),
     99, none, true, ⟨none, 777, 2⟩, 13⟩
 
-private def second : FrameSlotView :=
-  ⟨9, BitVec.ofNat 64 ((encode header.token).toNat * 2 ^ 32 + 9),
+protected def second : FrameSlotView :=
+  ⟨9, BitVec.ofNat 64 ((encode Controls.header.token).toNat * 2 ^ 32 + 9),
     99, none, true, ⟨some ⟨41, 0, []⟩, 20, 1⟩, 16⟩
 
-private def caller : FrameReadback := ⟨header, [first, second], by decide⟩
+def caller : FrameReadback := ⟨Controls.header, [Controls.first, Controls.second], by decide⟩
 
-private def directory : DirectoryReadback :=
+protected def directory : DirectoryReadback :=
   ⟨⟨⟨1, 0, []⟩, some ⟨2, 0, []⟩, 1, 7, 17⟩, 6, [caller], by decide⟩
 
-private def reply : BindingValueView := ⟨some ⟨42, 0, []⟩, 100, 2⟩
+protected def reply : BindingValueView := ⟨some ⟨42, 0, []⟩, 100, 2⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (reply)
 
-private def wanted : Destination := destination caller ⟨0, by decide⟩
+protected def wanted : Destination := destination caller ⟨0, by decide⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (wanted)
 
 theorem receipt_keeps_context_and_other_slot :
     (receive? caller wanted reply).map (fun after =>
       (after.toEntry.readSlot? after.view.writeClock 0,
        after.toEntry.readSlot? after.view.writeClock 1)) =
       some (some ⟨some reply, 18, 18, some 11⟩,
-        some ⟨second.value.payload, 16, 18, some 11⟩) := by decide
+        some ⟨Controls.second.value.payload, 16, 18, some 11⟩) := by decide
 
 theorem directory_receipt_uses_handle_not_enumeration_position :
     (receive? caller wanted reply).map (fun after =>
-      ((commitImage directory.toImage after).readSlot? (header.token.ref 0),
-       (commitImage directory.toImage after).lookup ⟨0, 2, 0⟩)) =
+      ((commitImage Controls.directory.toImage after).readSlot? (Controls.header.token.ref 0),
+       (commitImage Controls.directory.toImage after).lookup ⟨0, 2, 0⟩)) =
       some (some ⟨some reply, 18, 18, some 11⟩, none) := by decide
 
 theorem dropping_context_changes_the_received_value :
@@ -947,7 +977,7 @@ theorem dropping_context_changes_the_received_value :
         (fun after => after.toEntry.values[0]?) := by decide
 
 theorem equal_spelling_is_not_equal_destination :
-    first.spelling = second.spelling ∧
+    Controls.first.spelling = Controls.second.spelling ∧
     destination caller ⟨0, by decide⟩ ≠ destination caller ⟨1, by decide⟩ ∧
     (receive? caller { wanted with slot := 1 } reply).isSome = false := by decide
 
@@ -961,23 +991,26 @@ theorem reacquired_directory_accepts_same_destination :
     (relocateDirectory caller ⟨3, 0, []⟩).view.directory ≠ caller.view.directory ∧
     (receive? (relocateDirectory caller ⟨3, 0, []⟩) wanted reply).isSome = true := by decide
 
-private def full : FrameReadback :=
-  ⟨{ header with writeClock := 2 ^ 64 - 1 }, [first, second], by decide⟩
+protected def full : FrameReadback :=
+  ⟨{ Controls.header with writeClock := 2 ^ 64 - 1 }, [Controls.first, Controls.second], by decide⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (full)
 
 theorem native_clock_does_not_wrap :
     (receive? full wanted reply).isSome = false := by decide
 
-private def script : Client (P := protocol) (Return := fun _ _ => List Bool) where
+protected def script : Client (P := protocol) (Return := fun _ _ => List Bool) where
   V _ _ := List (Destination × BindingValueView) × List Bool
   str := fun _ _ => ↾fun (remaining, accepted) =>
     match remaining with
     | [] => ⟨.inl accepted.reverse, fun impossible => nomatch impossible⟩
     | request :: rest => ⟨.inr request, fun reply => (rest, reply :: accepted)⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (script)
 
-private def start (requests : List (Destination × BindingValueView)) :
+protected def start (requests : List (Destination × BindingValueView)) :
     Packet provider script () := ⟨(), (requests, []), caller⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (start)
 
-private def observed (result : Nat × Outcome provider script ()) :
+protected def observed (result : Nat × Outcome provider script ()) :
     Nat × Bool × Nat × List Bool × Nat :=
   match result.2 with
   | .paused ⟨_, (remaining, replies), frame⟩ =>
@@ -987,9 +1020,9 @@ private def observed (result : Nat × Outcome provider script ()) :
 /-- Two equal payloads at equal destinations still denote two receipts.
 The suspended client retains the second request and its already paid prefix. -/
 theorem pause_and_resume_keep_receipt_occurrences :
-    observed (advance provider script (fun _ _ => 1) 1
+    Controls.observed (advance provider script (fun _ _ => 1) 1
       (start [(wanted, reply), (wanted, reply)])) = (1, false, 1, [true], 18) ∧
-    observed (resume provider script (fun _ _ => 1) 2
+    Controls.observed (resume provider script (fun _ _ => 1) 2
       (advance provider script (fun _ _ => 1) 1
         (start [(wanted, reply), (wanted, reply)]))) = (2, true, 0, [true, true], 19) := by
   decide
@@ -997,44 +1030,52 @@ theorem pause_and_resume_keep_receipt_occurrences :
 /-- A failed return does not consume a write version; its continuation can
 submit a valid destination against the retained image. -/
 theorem refusal_retains_image_for_following_receipt :
-    observed (advance provider script (fun _ _ => 1) 3
+    Controls.observed (advance provider script (fun _ _ => 1) 3
       (start [({ wanted with token := ⟨5, 1⟩ }, reply), (wanted, reply)])) =
       (2, true, 0, [false, true], 18) := by decide
 
-private def siblingHeader : FrameStateView :=
-  { header with token := ⟨8, 2⟩, activationWriteBoundary := 12 }
+protected def siblingHeader : FrameStateView :=
+  { Controls.header with token := ⟨8, 2⟩, activationWriteBoundary := 12 }
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (siblingHeader)
 
-private def siblingFirst : FrameSlotView :=
-  { first with varId := BitVec.ofNat 64 ((encode siblingHeader.token).toNat * 2 ^ 32 + 5) }
+protected def siblingFirst : FrameSlotView :=
+  { Controls.first with varId := BitVec.ofNat 64 ((encode siblingHeader.token).toNat * 2 ^ 32 + 5) }
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (siblingFirst)
 
-private def siblingSecond : FrameSlotView :=
-  { second with varId := BitVec.ofNat 64 ((encode siblingHeader.token).toNat * 2 ^ 32 + 9) }
+protected def siblingSecond : FrameSlotView :=
+  { Controls.second with varId := BitVec.ofNat 64 ((encode siblingHeader.token).toNat * 2 ^ 32 + 9) }
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (siblingSecond)
 
-private def sibling : FrameReadback :=
+protected def sibling : FrameReadback :=
   ⟨siblingHeader, [siblingFirst, siblingSecond], by decide⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (sibling)
 
-private def siblings : DirectoryReadback :=
-  ⟨{ directory.directory with frameCount := 2 }, 9, [caller, sibling], by decide⟩
+protected def siblings : DirectoryReadback :=
+  ⟨{ Controls.directory.directory with frameCount := 2 }, 9, [caller, sibling], by decide⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (siblings)
 
-private def siblingDestination : Destination := destination sibling ⟨0, by decide⟩
+protected def siblingDestination : Destination := destination sibling ⟨0, by decide⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (siblingDestination)
 
-private def siblingReply : BindingValueView := ⟨some ⟨43, 0, []⟩, 101, 1⟩
+protected def siblingReply : BindingValueView := ⟨some ⟨43, 0, []⟩, 101, 1⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (siblingReply)
 
-private def interleaved : Option DirectoryReadback := do
-  let first ← receiveDirectory? siblings wanted reply
-  receiveDirectory? first siblingDestination siblingReply
+protected def interleaved : Option DirectoryReadback := do
+  let Controls.first ← receiveDirectory? siblings wanted reply
+  receiveDirectory? Controls.first siblingDestination siblingReply
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (interleaved)
 
 /-- Interleaved receipts use one shared clock, and preserve both contextual
 payloads and the untouched slots of both frames. -/
 theorem sibling_receipts_stamp_consecutively :
     interleaved.map (fun after =>
-      (after.toImage.readSlot? (header.token.ref 0),
+      (after.toImage.readSlot? (Controls.header.token.ref 0),
        after.toImage.readSlot? (siblingHeader.token.ref 0),
-       after.toImage.readSlot? (header.token.ref 1),
+       after.toImage.readSlot? (Controls.header.token.ref 1),
        after.toImage.readSlot? (siblingHeader.token.ref 1))) =
       some (some ⟨some reply, 18, 19, some 11⟩,
         some ⟨some siblingReply, 19, 19, some 12⟩,
-        some ⟨second.value.payload, 16, 19, some 11⟩,
+        some ⟨Controls.second.value.payload, 16, 19, some 11⟩,
         some ⟨siblingSecond.value.payload, 16, 19, some 12⟩) := by decide
 
 /-- Independent old frame snapshots duplicate the write stamp: they cannot
@@ -1051,13 +1092,14 @@ theorem receipt_refreshes_sibling_header_only :
        after.frames[1]?.map FrameReadback.toEntry)) =
       some (some 18, some sibling.toEntry) := by rfl
 
-private def directoryStart (requests : List (Destination × BindingValueView)) :
+protected def directoryStart (requests : List (Destination × BindingValueView)) :
     Packet directoryProvider script () := ⟨(), (requests, []), siblings⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (directoryStart)
 
-private def directoryObserved (result : Nat × Outcome directoryProvider script ()) :
+protected def directoryObserved (result : Nat × Outcome directoryProvider script ()) :
     Nat × Bool × Nat × List Bool × Nat × Option Nat × Option Nat :=
   let observe := fun world : DirectoryReadback =>
-    ((world.toImage.readSlot? (header.token.ref 0)).map SlotReadbackOf.writeVersion,
+    ((world.toImage.readSlot? (Controls.header.token.ref 0)).map SlotReadbackOf.writeVersion,
      (world.toImage.readSlot? (siblingHeader.token.ref 0)).map SlotReadbackOf.writeVersion)
   match result.2 with
   | .paused ⟨_, (remaining, replies), world⟩ =>
@@ -1065,6 +1107,7 @@ private def directoryObserved (result : Nat × Outcome directoryProvider script 
       (observe world).1, (observe world).2)
   | .done ⟨_, replies, world⟩ =>
     (result.1, true, 0, replies, world.directory.writeClock, (observe world).1, (observe world).2)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (directoryObserved)
 
 /-- A pause keeps the complete world, while an equal repeated receipt remains
 a distinct occurrence and receives its own write version. -/
@@ -1103,82 +1146,92 @@ theorem directory_reheader_rejects_changed_world_or_clock :
     (reheaderDirectory? siblings { siblings.directory with directory := none }).isSome = false := by
   decide
 
-private def variableAddress : Address := ⟨50, 0, []⟩
+protected def variableAddress : Address := ⟨50, 0, []⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (variableAddress)
 
 /-- A borrowed Atom header whose old packed epoch differs from the contextual
 binding epoch. The readback does not synthesize ownership from these cells. -/
-private def variableMemory : Mettapedia.GSLT.LanguageDef.NativeOps.TargetMemory :=
+protected def variableMemory : Mettapedia.GSLT.LanguageDef.NativeOps.TargetMemory :=
   ⟨fun storage position =>
     if storage = variableAddress.storage ∧ position = 0 then
       some (.record "Atom" [.word 1, .word 0, .word (BitVec.ofNat 64 (99 * 2 ^ 32 + 5))])
     else none,
     fun _ => none⟩
 
-private def variableOperand : BindingValueView :=
-  ⟨some variableAddress, encode header.token, 1⟩
+protected def variableOperand : BindingValueView :=
+  ⟨some variableAddress, encode Controls.header.token, 1⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (variableOperand)
 
 theorem contextual_variable_reads_received_child :
     (receiveDirectory? siblings wanted reply).map
-      (fun after => after.readVariableSlot? variableMemory variableOperand) =
+      (fun after => after.readVariableSlot? Controls.variableMemory variableOperand) =
       some (some ⟨some reply, 18, 18, some 11⟩) ∧
-    interleaved.map (fun after => after.readVariableSlot? variableMemory variableOperand) =
+    interleaved.map (fun after => after.readVariableSlot? Controls.variableMemory variableOperand) =
       some (some ⟨some reply, 18, 19, some 11⟩) := by decide
 
 theorem receipt_preserves_both_variable_coordinates :
     interleaved.map (fun after =>
-      (after.variableCoordinate? first.varId, after.variableCoordinate? siblingFirst.varId)) =
-      some (some (header.token.ref 0), some (siblingHeader.token.ref 0)) := by decide
+      (after.variableCoordinate? Controls.first.varId, after.variableCoordinate? siblingFirst.varId)) =
+      some (some (Controls.header.token.ref 0), some (siblingHeader.token.ref 0)) := by decide
 
 theorem receipt_does_not_repair_lost_context_or_stale_generation :
-    interleaved.map (fun after => after.readVariableSlot? variableMemory
+    interleaved.map (fun after => after.readVariableSlot? Controls.variableMemory
       { variableOperand with kind := 0 }) = some none ∧
-    interleaved.map (fun after => after.readVariableSlot? variableMemory
+    interleaved.map (fun after => after.readVariableSlot? Controls.variableMemory
       { variableOperand with epoch := encode ⟨5, 1⟩ }) = some none := by decide
 
 /-! The source holds one count for each actual frame; whole capture constructs
 the second counts before either source owner is released. Atom storage is still
 borrowed and is not licensed by this separate frame-identity allocator. -/
 
-private def sourceFree : Shared.Allocator :=
+protected def sourceFree : Shared.Allocator :=
   ⟨Array.replicate 9 ⟨2, 0⟩, 4095⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (sourceFree)
 
-private def sourceFirst : Shared.Allocator × Shared.Token :=
-  (Shared.allocate? sourceFree header.token.handle).get (by decide)
+protected def sourceFirst : Shared.Allocator × Shared.Token :=
+  (Shared.allocate? sourceFree Controls.header.token.handle).get (by decide)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (sourceFirst)
 
-private def sourceSecond : Shared.Allocator × Shared.Token :=
+protected def sourceSecond : Shared.Allocator × Shared.Token :=
   (Shared.allocate? sourceFirst.1 siblingHeader.token.handle).get (by decide)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (sourceSecond)
 
-private def writtenDirectory : DirectoryReadback := interleaved.get (by decide)
+protected def writtenDirectory : DirectoryReadback := interleaved.get (by decide)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (writtenDirectory)
 
-private def wholeCapture : Shared.Allocator × Shared.ImageOf BindingValueView :=
+protected def wholeCapture : Shared.Allocator × Shared.ImageOf BindingValueView :=
   (writtenDirectory.toImage.captureAll? sourceSecond.1).get (by decide)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (wholeCapture)
 
-private def rawCapture : Shared.Allocator × Shared.ImageOf BindingValueView :=
+protected def rawCapture : Shared.Allocator × Shared.ImageOf BindingValueView :=
   (siblings.toImage.captureAll? sourceSecond.1).get (by decide)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (rawCapture)
 
-private def sourceReleasedFirst : Shared.Allocator :=
-  (Shared.release? wholeCapture.1 header.token).get (by decide)
+protected def sourceReleasedFirst : Shared.Allocator :=
+  (Shared.release? wholeCapture.1 Controls.header.token).get (by decide)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (sourceReleasedFirst)
 
-private def sourceReleasedSecond : Shared.Allocator :=
+protected def sourceReleasedSecond : Shared.Allocator :=
   (Shared.release? sourceReleasedFirst siblingHeader.token).get (by decide)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (sourceReleasedSecond)
 
 /-- Both source releases are held histories for both escaped frame tokens. -/
 theorem whole_capture_source_releases_keep_every_count :
     ∀ token ∈ writtenDirectory.toImage.inventory,
       Shared.HeldTrace token wholeCapture.1 sourceReleasedSecond := by
   intro token member
-  have inventory : writtenDirectory.toImage.inventory = [header.token, siblingHeader.token] :=
+  have inventory : writtenDirectory.toImage.inventory = [Controls.header.token, siblingHeader.token] :=
     by decide
   rw [inventory] at member
   simp only [List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl
-  · have first : Shared.HeldStep header.token wholeCapture.1 sourceReleasedFirst :=
+  · have first : Shared.HeldStep Controls.header.token wholeCapture.1 sourceReleasedFirst :=
       .releaseShared (cell := ⟨2, 2⟩) (by decide) (by decide) (by decide)
-    have second : Shared.HeldStep header.token sourceReleasedFirst sourceReleasedSecond :=
+    have second : Shared.HeldStep Controls.header.token sourceReleasedFirst sourceReleasedSecond :=
       .releaseOther (other := siblingHeader.token) (by decide) (by decide)
     exact .next (.next (.refl _) first) second
   · have first : Shared.HeldStep siblingHeader.token wholeCapture.1 sourceReleasedFirst :=
-      .releaseOther (other := header.token) (by decide) (by decide)
+      .releaseOther (other := Controls.header.token) (by decide) (by decide)
     have second : Shared.HeldStep siblingHeader.token sourceReleasedFirst sourceReleasedSecond :=
       .releaseShared (cell := ⟨2, 2⟩) (by decide) (by decide) (by decide)
     exact .next (.next (.refl _) first) second
@@ -1187,55 +1240,57 @@ theorem whole_capture_source_releases_keep_every_count :
 two source releases. Their interleaved write stamps share the captured clock. -/
 theorem whole_capture_contextual_readback_after_source_releases :
     readCapturedVariableSlot? writtenDirectory wholeCapture.2 sourceReleasedSecond
-      variableMemory variableOperand = some ⟨some reply, 18, 19, some 11⟩ ∧
+      Controls.variableMemory variableOperand = some ⟨some reply, 18, 19, some 11⟩ ∧
     readCapturedVariableSlot? writtenDirectory wholeCapture.2 sourceReleasedSecond
-      variableMemory { variableOperand with epoch := encode siblingHeader.token } =
+      Controls.variableMemory { variableOperand with epoch := encode siblingHeader.token } =
         some ⟨some siblingReply, 19, 19, some 12⟩ := by
   have success : writtenDirectory.toImage.captureAll? sourceSecond.1 = some wholeCapture :=
     (Option.some_get (by decide)).symm
   constructor
   · exact (captureAll_readVariableSlot writtenDirectory success
-      whole_capture_source_releases_keep_every_count variableMemory variableOperand).trans
+      whole_capture_source_releases_keep_every_count Controls.variableMemory variableOperand).trans
         (by decide)
   · exact (captureAll_readVariableSlot writtenDirectory success
-      whole_capture_source_releases_keep_every_count variableMemory
+      whole_capture_source_releases_keep_every_count Controls.variableMemory
       { variableOperand with epoch := encode siblingHeader.token }).trans (by decide)
 
 /-- Capture retains a valid unbound slot's stamp and boundary too, rather than
 collapsing it into a missing frame. Frame counts do not create Atom owners. -/
 theorem whole_capture_unbound_metadata_and_independent_storage :
     readCapturedVariableSlot? siblings rawCapture.2 sourceReleasedSecond
-      variableMemory variableOperand = some ⟨none, 13, 17, some 11⟩ ∧
+      Controls.variableMemory variableOperand = some ⟨none, 13, 17, some 11⟩ ∧
     sourceReleasedSecond.cells[5]? = some ⟨2, 1⟩ ∧
     sourceReleasedSecond.cells[8]? = some ⟨2, 1⟩ ∧
-    variableMemory.owned variableAddress.storage = none := by decide
+    Controls.variableMemory.owned variableAddress.storage = none := by decide
 
-private def finalFirstRelease : Shared.Allocator :=
-  (Shared.release? sourceReleasedSecond header.token).get (by decide)
+protected def finalFirstRelease : Shared.Allocator :=
+  (Shared.release? sourceReleasedSecond Controls.header.token).get (by decide)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (finalFirstRelease)
 
-private def reusedFirst : Shared.Allocator × Shared.Token :=
-  (Shared.allocate? finalFirstRelease header.token.handle).get (by decide)
+protected def reusedFirst : Shared.Allocator × Shared.Token :=
+  (Shared.allocate? finalFirstRelease Controls.header.token.handle).get (by decide)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.Controls (reusedFirst)
 
 /-- Final release revokes the captured first frame while the sibling remains
 held. Reallocation at that handle cannot revive the old contextual operand. -/
 theorem whole_capture_final_release_and_reuse_revoke_old_variable :
     readCapturedVariableSlot? writtenDirectory wholeCapture.2 finalFirstRelease
-      variableMemory variableOperand = none ∧
+      Controls.variableMemory variableOperand = none ∧
     readCapturedVariableSlot? writtenDirectory wholeCapture.2 finalFirstRelease
-      variableMemory { variableOperand with epoch := encode siblingHeader.token } =
+      Controls.variableMemory { variableOperand with epoch := encode siblingHeader.token } =
         some ⟨some siblingReply, 19, 19, some 12⟩ ∧
     reusedFirst.2 = ⟨5, 3⟩ ∧
     readCapturedVariableSlot? writtenDirectory wholeCapture.2 reusedFirst.1
-      variableMemory variableOperand = none ∧
+      Controls.variableMemory variableOperand = none ∧
     writtenDirectory.toImage.captureAll? reusedFirst.1 = none := by decide
 
 /-- Lost context or a stale packed generation cannot select an owned captured
 slot; retaining both current tokens does not repair either operand. -/
 theorem whole_capture_refuses_lost_context_and_stale_operand :
     readCapturedVariableSlot? writtenDirectory wholeCapture.2 sourceReleasedSecond
-      variableMemory { variableOperand with kind := 0 } = none ∧
+      Controls.variableMemory { variableOperand with kind := 0 } = none ∧
     readCapturedVariableSlot? writtenDirectory wholeCapture.2 sourceReleasedSecond
-      variableMemory { variableOperand with epoch := encode ⟨5, 1⟩ } = none := by decide
+      Controls.variableMemory { variableOperand with epoch := encode ⟨5, 1⟩ } = none := by decide
 
 end Controls
 end Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback
@@ -2173,66 +2228,69 @@ open Mettapedia.Machines.CMemory.ProductiveBlocks
 open Mettapedia.Machines.CMemory.ExecutableStorage
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-private def output : Ptr := ⟨93, 0⟩
-private def storage : Storage CVal := [(93, ⟨true, [none, none, none]⟩)]
-private def initial : State CVal Bool := ⟨partsProgram 1048577 output, storage, []⟩
-private def saved : State CVal Bool :=
-  match (machine.run 2 initial).2 with
+protected def output : Ptr := ⟨93, 0⟩
+protected def storage : Storage CVal := [(93, ⟨true, [none, none, none]⟩)]
+protected def initial : State CVal Bool := ⟨partsProgram 1048577 Controls.output, Controls.storage, []⟩
+protected def saved : State CVal Bool :=
+  match (machine.run 2 Controls.initial).2 with
   | .exhausted state => state
-  | _ => initial
-private def tag {A : Type} : Outcome (State CVal A) (Verdict CVal A) (AllocationRequest CVal) → Nat
+  | _ => Controls.initial
+protected def tag {A : Type} : Outcome (State CVal A) (Verdict CVal A) (AllocationRequest CVal) → Nat
   | .exhausted _ => 0
   | .finished (.returned _) => 1
   | .finished (.fault _) => 2
   | _ => 3
-private def returned {A : Type} : Outcome (State CVal A) (Verdict CVal A) (AllocationRequest CVal) → Option A
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentityRead.Controls (tag)
+protected def returned {A : Type} : Outcome (State CVal A) (Verdict CVal A) (AllocationRequest CVal) → Option A
   | .finished (.returned final) => some final.answer
   | _ => none
-private def stores (events : List (Receipt CVal)) : Nat :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentityRead.Controls (returned)
+protected def stores (events : List (Receipt CVal)) : Nat :=
   (events.filter (fun event => match event.operation with | .store _ _ => true | _ => false)).length
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentityRead.Controls (stores)
 
-theorem two_stores_are_not_completed : tag (machine.run 2 initial).2 = 0 := rfl
+theorem two_stores_are_not_completed : tag (machine.run 2 Controls.initial).2 = 0 := rfl
 
 theorem partial_cells_are_retained :
-    (saved.storage.lookup 93).map Block.cells = some [some (.u32 1), some (.u32 1), none] := by
+    (Controls.saved.storage.lookup 93).map Block.cells = some [some (.u32 1), some (.u32 1), none] := by
   decide +kernel
 
 theorem resume_retains_exact_validation_occurrences :
-    (machine.run 7 saved).1.map (fun event => event.operation) =
-      [.store (output + 2) (.u32 2046), .load output, .load output,
-       .load (output + 1), .load (output + 1), .load (output + 2)] ∧
-    returned (machine.run 7 saved).2 = some true := by
+    (machine.run 7 Controls.saved).1.map (fun event => event.operation) =
+      [.store (Controls.output + 2) (.u32 2046), .load Controls.output, .load Controls.output,
+       .load (Controls.output + 1), .load (Controls.output + 1), .load (Controls.output + 2)] ∧
+    returned (machine.run 7 Controls.saved).2 = some true := by
   constructor
   · rfl
   · decide +kernel
 
 theorem restart_would_replay_prior_writes :
-    stores (machine.run 7 saved).1 = 1 ∧
-      stores (machine.run 9 { saved with control := partsProgram 1048577 output }).1 = 3 := by
+    stores (machine.run 7 Controls.saved).1 = 1 ∧
+      stores (machine.run 9 { Controls.saved with control := partsProgram 1048577 Controls.output }).1 = 3 := by
   constructor <;> decide +kernel
 
 theorem malformed_prefix_writes_before_false :
-    returned (machine.run 4 ⟨partsProgram 4026531841 output, storage, []⟩).2 = some false ∧
-    stores (machine.run 4 ⟨partsProgram 4026531841 output, storage, []⟩).1 = 3 := by
+    returned (machine.run 4 ⟨partsProgram 4026531841 Controls.output, Controls.storage, []⟩).2 = some false ∧
+    stores (machine.run 4 ⟨partsProgram 4026531841 Controls.output, Controls.storage, []⟩).1 = 3 := by
   constructor <;> decide +kernel
 
 theorem malformed_prefix_handle_wrapper_still_returns_written_handle :
-    returned (machine.run 5 ⟨handleProgram 4026531841 output, storage, []⟩).2 = some 152043521 := by
+    returned (machine.run 5 ⟨handleProgram 4026531841 Controls.output, Controls.storage, []⟩).2 = some 152043521 := by
   decide +kernel
 
 theorem reserved_generation_is_not_issuable_but_is_readable :
-    returned (machine.run 9 ⟨partsProgram 2146435073 output, storage, []⟩).2 = some false ∧
-    returned (machine.run 10 ⟨generationProgram 2146435073 output, storage, []⟩).2 = some 2047 := by
+    returned (machine.run 9 ⟨partsProgram 2146435073 Controls.output, Controls.storage, []⟩).2 = some false ∧
+    returned (machine.run 10 ⟨generationProgram 2146435073 Controls.output, Controls.storage, []⟩).2 = some 2047 := by
   constructor <;> decide +kernel
 
 theorem dead_local_storage_is_a_fault :
-    tag (machine.run 4 ⟨partsProgram 1048577 output, [(93, ⟨false, [none, none, none]⟩)], []⟩).2 = 2 ∧
-    (machine.run 4 ⟨partsProgram 1048577 output, [(93, ⟨false, [none, none, none]⟩)], []⟩).1 = [] := by
+    tag (machine.run 4 ⟨partsProgram 1048577 Controls.output, [(93, ⟨false, [none, none, none]⟩)], []⟩).2 = 2 ∧
+    (machine.run 4 ⟨partsProgram 1048577 Controls.output, [(93, ⟨false, [none, none, none]⟩)], []⟩).1 = [] := by
   constructor <;> rfl
 
 theorem undersized_local_keeps_first_two_stores_then_faults :
-    tag (machine.run 4 ⟨partsProgram 1048577 output, [(93, ⟨true, [none, none]⟩)], []⟩).2 = 2 ∧
-    stores (machine.run 4 ⟨partsProgram 1048577 output, [(93, ⟨true, [none, none]⟩)], []⟩).1 = 2 := by
+    tag (machine.run 4 ⟨partsProgram 1048577 Controls.output, [(93, ⟨true, [none, none]⟩)], []⟩).2 = 2 ∧
+    stores (machine.run 4 ⟨partsProgram 1048577 Controls.output, [(93, ⟨true, [none, none]⟩)], []⟩).1 = 2 := by
   constructor <;> decide +kernel
 
 end Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentityRead.Controls
@@ -2282,28 +2340,29 @@ open Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
 open Mettapedia.GSLT.Logic.AbstractSeparationLogic
 open ObjectBindings
 
-private def output : Ptr := ⟨94, 0⟩
-private def oldParts : Binding := .scalar ⟨"uint32_t".toList, 0⟩ (some (.u32 99))
-private def context (identity : UInt32) : Context := fun name =>
+protected def output : Ptr := ⟨94, 0⟩
+protected def oldParts : Binding := .scalar ⟨"uint32_t".toList, 0⟩ (some (.u32 99))
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentityWrapper.Controls (oldParts)
+protected def context (identity : UInt32) : Context := fun name =>
   if name = "identity".toList then some (.scalar ⟨"CettaFrameIdentity".toList, 0⟩ (some (.u32 identity)))
   else if name = "parts".toList then some oldParts else none
-private def enter : Name → Nat → CProg CVal Ptr := fun _ _ => pure output
-private def leave : Name → Ptr → Nat → CProg CVal Unit := fun _ address _ => CProg.free (some address)
-private def program (identity : UInt32) : CProg CVal (ReadBlock.Result Context) :=
-  executeScopedWith (service 0 (AutomaticRegion.bracket enter leave)) IdentityRead.layout 0 3
-    (context identity) IdentitySource.handleBody
+protected def enter : Name → Nat → CProg CVal Ptr := fun _ _ => pure Controls.output
+protected def leave : Name → Ptr → Nat → CProg CVal Unit := fun _ address _ => CProg.free (some address)
+def program (identity : UInt32) : CProg CVal (ReadBlock.Result Context) :=
+  executeScopedWith (service 0 (AutomaticRegion.bracket Controls.enter Controls.leave)) IdentityRead.layout 0 3
+    (Controls.context identity) IdentitySource.handleBody
 
 theorem actual_wrapper_operations (identity : UInt32) : program identity =
-    (IdentityRead.handleProgram identity output >>= fun word =>
-      CProg.free (some output) >>= fun _ =>
-        pure (.finished (.returned (context identity) (some (.u32 word))))) := by
+    (IdentityRead.handleProgram identity Controls.output >>= fun word =>
+      CProg.free (some Controls.output) >>= fun _ =>
+        pure (.finished (.returned (Controls.context identity) (some (.u32 word))))) := by
   unfold program
-  rw [actual_handle_body 0 0 enter leave (context identity) identity (by simp only [context, ↓reduceIte])]
-  simp only [enter, leave, Prog.bind_eq, Prog.pure_eq, Prog.ret_bind]
+  rw [actual_handle_body 0 0 Controls.enter Controls.leave (Controls.context identity) identity (by simp only [Controls.context, ↓reduceIte])]
+  simp only [Controls.enter, Controls.leave, Prog.bind_eq, Prog.pure_eq, Prog.ret_bind]
 
-private def initial (identity : UInt32) : State CVal (ReadBlock.Result Context) :=
+protected def initial (identity : UInt32) : State CVal (ReadBlock.Result Context) :=
   ⟨program identity, [(94, ⟨true, [none, none, none]⟩)], []⟩
-private def observation : Outcome (State CVal (ReadBlock.Result Context))
+protected def observation : Outcome (State CVal (ReadBlock.Result Context))
     (Verdict CVal (ReadBlock.Result Context)) (AllocationRequest CVal) →
       Nat × Option CVal × Bool × Option Bool
   | .finished (.returned final) =>
@@ -2315,39 +2374,39 @@ private def observation : Outcome (State CVal (ReadBlock.Result Context))
   | .finished (.fault saved) => (3, none, false, (saved.storage.lookup 94).map Block.live)
   | _ => (4, none, false, none)
 
-private def saved : State CVal (ReadBlock.Result Context) :=
-  match (machine.run 2 (initial 1048577)).2 with
+protected def saved : State CVal (ReadBlock.Result Context) :=
+  match (machine.run 2 (Controls.initial 1048577)).2 with
   | .exhausted state => state
-  | _ => initial 1048577
+  | _ => Controls.initial 1048577
 
 theorem actual_wrapper_returns_field_and_restores_shadowed_binding :
-    observation (machine.run 11 (initial 1048577)).2 = (1, some (.u32 1), true, some false) := by
-  unfold initial
+    Controls.observation (machine.run 11 (Controls.initial 1048577)).2 = (1, some (.u32 1), true, some false) := by
+  unfold Controls.initial
   rw [actual_wrapper_operations]
   decide +kernel
 
 theorem paused_wrapper_keeps_automatic_storage_live :
-    observation (machine.run 2 (initial 1048577)).2 = (0, none, false, some true) := by
-  unfold initial
+    Controls.observation (machine.run 2 (Controls.initial 1048577)).2 = (0, none, false, some true) := by
+  unfold Controls.initial
   rw [actual_wrapper_operations]
   decide +kernel
 
 theorem resumed_wrapper_runs_remaining_store_reads_and_exit_once :
-    (machine.run 9 saved).1.map (fun event => event.operation) =
-      [.store (output + 2) (.u32 2046), .load output, .load output,
-       .load (output + 1), .load (output + 1), .load (output + 2), .load output,
-       .free (some output)] ∧
-    observation (machine.run 9 saved).2 = (1, some (.u32 1), true, some false) := by
-  unfold saved initial
+    (machine.run 9 Controls.saved).1.map (fun event => event.operation) =
+      [.store (Controls.output + 2) (.u32 2046), .load Controls.output, .load Controls.output,
+       .load (Controls.output + 1), .load (Controls.output + 1), .load (Controls.output + 2), .load Controls.output,
+       .free (some Controls.output)] ∧
+    Controls.observation (machine.run 9 Controls.saved).2 = (1, some (.u32 1), true, some false) := by
+  unfold Controls.saved Controls.initial
   rw [actual_wrapper_operations]
   constructor
   · rfl
   · decide +kernel
 
 theorem actual_wrapper_returns_malformed_handle_after_false :
-    observation (machine.run 6 (initial 4026531841)).2 =
+    Controls.observation (machine.run 6 (Controls.initial 4026531841)).2 =
       (1, some (.u32 152043521), true, some false) := by
-  unfold initial
+  unfold Controls.initial
   rw [actual_wrapper_operations]
   decide +kernel
 
@@ -3035,7 +3094,7 @@ theorem source_program (identity : UInt32) : sourceProgram identity =
     rfl
   simp only [parameterEnter, parameterLeave, bodyOperations, Prog.bind_eq, Prog.bind_assoc,
     Prog.pure_eq, Prog.ret_bind, enter, leave,
-    if_neg (by decide : RefArgument.refName ≠ "parts".toList), ↓reduceIte, after]
+    ite_eq_right (by decide : RefArgument.refName ≠ "parts".toList), ↓reduceIte, after]
 
 def storage : Storage CVal :=
   [(96, ⟨true, [none]⟩), (97, ⟨true, [some (.bool false)]⟩),

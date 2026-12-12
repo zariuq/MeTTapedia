@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeShift
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeShift
 
 /-!
 # Capture-avoiding zero substitution by finite source equation runs
@@ -7,6 +9,9 @@ The comparison walks indices until it finds the variable being replaced.
 Only that branch invokes the already proved shift program. Constructor
 traversal retains the current depth and increments it at actual binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

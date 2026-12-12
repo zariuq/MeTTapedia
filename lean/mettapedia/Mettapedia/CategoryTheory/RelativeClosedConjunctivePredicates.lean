@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctivePresentation
-import Mathlib.Order.Lattice
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctivePresentation
+public import Mathlib.Order.Lattice
 
 /-!
 # Generated conjunctive predicates and satisfying contexts
@@ -13,6 +15,8 @@ with monic inclusion and the full guarded-arrow factorization bijection.
 These predicates are the definable fragment. No assertion identifies them
 with every subobject of the generated category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

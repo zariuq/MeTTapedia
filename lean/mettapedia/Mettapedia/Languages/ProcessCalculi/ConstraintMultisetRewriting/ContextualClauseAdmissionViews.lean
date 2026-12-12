@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseGuardViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseGuardViews
 
 /-!
 # Subsequent clause admission is invariant under the state comparison
@@ -7,6 +9,8 @@ The comparison includes a joint model for every selected port and all
 future models used by guards. It preserves physical selections and their
 original observation world, rather than merely comparing isolated answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
